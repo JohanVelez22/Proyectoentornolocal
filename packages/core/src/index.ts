@@ -136,6 +136,7 @@ export { QWEN_CODE } from './agentes/qwenCode';
 export { COPILOT_CLI } from './agentes/copilotCli';
 export { ANTIGRAVITY } from './agentes/antigravity';
 export * from './php/ini';
+export * from './php/actualizarParche';
 export * from './php/extensiones';
 export * from './php/poolSitio';
 export * from './php/xdebug';

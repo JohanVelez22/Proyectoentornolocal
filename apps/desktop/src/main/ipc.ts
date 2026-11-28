@@ -100,6 +100,7 @@ import {
   idSitioNginx,
   versionVhost,
   ramaPhpIni,
+  confirmadoParchePhp,
   respaldoIni,
   textoIni,
   valoresRapidos,
@@ -1435,6 +1436,17 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const r = ramaPhpIni(rama);
     return n.extensionesPhp.instalar(r, nombreExtensionPhp(nombre));
   },
+  // ---- Parche de PHP al lado: el renderer manda solo la rama (y la confirmación) ----
+  'php.parchePlan': (n, _s, rama) => n.actualizadorPhp.plan(ramaPhpIni(rama)),
+  'php.parchePreparar': (n, _s, rama) => n.actualizadorPhp.preparar(ramaPhpIni(rama)),
+  'php.parcheCambiar': (n, _s, rama, confirmado) =>
+    n.actualizadorPhp.cambiar(ramaPhpIni(rama), {
+      confirmado: confirmadoParchePhp(confirmado),
+    }),
+  'php.parcheVolver': (n, _s, rama, confirmado) =>
+    n.actualizadorPhp.volver(ramaPhpIni(rama), {
+      confirmado: confirmadoParchePhp(confirmado),
+    }),
   // ---- PHP por sitio: el renderer manda el id del sitio; carpetas y rutas las arma el núcleo ----
   'sitios.phpSitio': (n, _s, id) => n.phpSitio(idSitioPhp(id)),
   'sitios.guardarPhpIni': (n, _s, id, valores) => {

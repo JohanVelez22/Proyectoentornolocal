@@ -452,6 +452,10 @@ const api: ApiEntorno = {
     extensionActivar: (rama, nombre, activa) =>
       invocar('php.extensionActivar', rama, nombre, activa),
     extensionInstalar: (rama, nombre) => invocar('php.extensionInstalar', rama, nombre),
+    parchePlan: (rama) => invocar('php.parchePlan', rama),
+    parchePreparar: (rama) => invocar('php.parchePreparar', rama),
+    parcheCambiar: (rama, confirmado) => invocar('php.parcheCambiar', rama, confirmado),
+    parcheVolver: (rama, confirmado) => invocar('php.parcheVolver', rama, confirmado),
   },
   git: {
     disponible: () => invocar('git.disponible'),

@@ -26,6 +26,11 @@ import type {
   Aviso,
   ClaveRapida,
   ExtensionPhp,
+  PlanParchePhp,
+  ParchePreparado,
+  ResultadoCambioParche,
+  SitioAfectado,
+  AvisoExtensionPhp,
   RespaldoIni,
   BaseProyecto,
   IdTerminal,
@@ -300,6 +305,11 @@ export type {
   XdebugSitio,
   ClaveRapida,
   ExtensionPhp,
+  PlanParchePhp,
+  ParchePreparado,
+  ResultadoCambioParche,
+  SitioAfectado,
+  AvisoExtensionPhp,
   RespaldoIni,
   EstadoAgente,
   IdAgente,
@@ -1490,6 +1500,14 @@ export interface ApiEntorno {
     extensionActivar(rama: string, nombre: string, activa: boolean): Promise<void>;
     /** Solo del catálogo (variante de la compilación, host permitido y SHA-256). */
     extensionInstalar(rama: string, nombre: string): Promise<void>;
+    /** Qué parche hay, qué sitios afectaría y si ya está preparado (solo lee). */
+    parchePlan(rama: string): Promise<PlanParchePhp>;
+    /** Descarga el parche con huella verificada y lo deja al lado: no cambia nada. */
+    parchePreparar(rama: string): Promise<ParchePreparado>;
+    /** Cambia a lo preparado (exige `confirmado === true`); si algo falla, vuelve solo. */
+    parcheCambiar(rama: string, confirmado: boolean): Promise<ResultadoCambioParche>;
+    /** Vuelve a la versión anterior guardada (exige `confirmado === true`). */
+    parcheVolver(rama: string, confirmado: boolean): Promise<ResultadoCambioParche>;
   };
   /** Editor del vhost de Nginx de un sitio (el renderer manda el id y el texto, nunca rutas). */
   nginx: {
@@ -2447,6 +2465,10 @@ export const RUTAS_IPC = [
   'php.extensiones',
   'php.extensionActivar',
   'php.extensionInstalar',
+  'php.parchePlan',
+  'php.parchePreparar',
+  'php.parcheCambiar',
+  'php.parcheVolver',
 ] as const;
 /** Lo que manda el asistente de nuevo proyecto: la carpeta es la padre (de un diálogo). */
 export type PedidoProyectoIpc = Omit<PedidoProyecto, 'carpeta'> & { carpetaPadre: string };

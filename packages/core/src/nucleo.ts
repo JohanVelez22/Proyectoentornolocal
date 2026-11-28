@@ -227,6 +227,7 @@ import {
   vistaLaunchJson,
   type XdebugSitio,
 } from './php/xdebug';
+import { ActualizadorPhp, crearProbarPhp, procesosPhpDeCarpeta } from './php/actualizarParche';
 import { ExtensionesPhp } from './php/extensiones';
 import { IniPhp } from './php/ini';
 import { puertoResponde } from './procesos/sonda';
@@ -550,6 +551,8 @@ interface ModulosNucleo {
   ajustesPhpSitio: AjustesPhpSitio;
   /** Extensiones de PHP de cada rama (ext/ y catálogo de terceros). */
   extensionesPhp: ExtensionesPhp;
+  /** Actualización de un parche de PHP al lado, con cambio confirmado y vuelta atrás (F1). */
+  actualizadorPhp: ActualizadorPhp;
   /** Agentes de programación (Claude Code, Codex CLI, Hermes, Opencode, Gemini CLI, Qwen Code, Copilot CLI, Antigravity). */
   agentes: Agentes;
   asistentes: Asistentes;
@@ -828,6 +831,8 @@ export class Nucleo {
   readonly iniPhp: IniPhp;
   /** Extensiones de PHP: activar, desactivar e instalar del catálogo. */
   readonly extensionesPhp: ExtensionesPhp;
+  /** Parche nuevo de PHP: preparar al lado, cambiar con confirmación y volver a la anterior. */
+  readonly actualizadorPhp: ActualizadorPhp;
   /** Pools de php-cgi propios de los sitios (ini por sitio y Xdebug). */
   readonly poolsSitio: PoolsSitio;
   private readonly ajustesPhpSitio: AjustesPhpSitio;
@@ -956,6 +961,7 @@ export class Nucleo {
     this.iniPhp = m.iniPhp;
     this.editorVhost = m.editorVhost;
     this.extensionesPhp = m.extensionesPhp;
+    this.actualizadorPhp = m.actualizadorPhp;
     this.poolsSitio = m.poolsSitio;
     this.ajustesPhpSitio = m.ajustesPhpSitio;
     this.depsPasos = m.depsPasos;
@@ -1505,6 +1511,36 @@ export class Nucleo {
       catalogo: catalogo.extensionesPhp,
       ...(o.fetch ? { fetch: (u, i) => o.fetch!(u, i) } : {}),
     });
+    // Actualizar un parche de PHP: se prepara al lado y solo se cambia con confirmación (F1).
+    const actualizadorPhp = new ActualizadorPhp({
+      rutas,
+      instalador,
+      catalogo: { listar: (s, f) => catalogoRef.listar(s, f) },
+      sitios: () => sitios.listar(),
+      // Solo procesos propios, por id del supervisor: el servicio y los PHP propios de los sitios.
+      ramaEnUso: async (r) => {
+        const propios = new Set(
+          (await sitios.listar()).filter((x) => x.php === r).map((x) => x.id),
+        );
+        return supervisor.ids().some((id) => {
+          if (!vivo(id)) return false;
+          if (id.startsWith(`php-${r}-`)) return true;
+          const pool = /^php-sitio-(.+)-\d+$/.exec(id);
+          return pool !== null && propios.has(pool[1]!);
+        });
+      },
+      detenerRama: (r) => servicios.detener(`php-${r}`),
+      arrancarRama: (r) => servicios.iniciar(`php-${r}`),
+      // Cualquier php.exe o php-cgi.exe que siga corriendo desde la carpeta de la rama (también los
+      // de los proyectos): se lee, nunca se detiene.
+      procesosVivos: async (r) =>
+        procesosPhpDeCarpeta(await plat.procesosDelUsuario(), rutas.bin('php', r)),
+      instantanea: async () => {
+        await nucleoRef?.instantaneaEntorno('actualizar');
+      },
+      probarPhp: crearProbarPhp(exec, nombreEjecutable('php')),
+      cerrojos: cerrojosServicio,
+    });
     /** Puertos del rango de los pools de sitio que Windows reserva (Hyper-V…), leídos una vez. */
     let reservadosSistema: Promise<number[]> | null = null;
     const puertosSistema = (): Promise<number[]> => {
@@ -1685,6 +1721,7 @@ export class Nucleo {
       poolsSitio: pools,
       ajustesPhpSitio,
       extensionesPhp,
+      actualizadorPhp,
       agentes: new Agentes({
         plataforma: plat,
         exec,

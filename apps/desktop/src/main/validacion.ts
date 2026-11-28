@@ -855,6 +855,17 @@ export function ramaPhpIni(v: unknown): string {
   return v;
 }
 
+/**
+ * Confirmación del cambio de parche de PHP: solo `true` exacto. Cualquier otra cosa se rechaza
+ * aquí y, por si acaso, el núcleo la vuelve a exigir.
+ */
+export function confirmadoParchePhp(v: unknown): true {
+  if (v !== true) {
+    throw new ErrorWolf('php.parche_sin_confirmar', 'Falta la confirmación del cambio de PHP.');
+  }
+  return true;
+}
+
 /** Texto completo de un php.ini: sin NUL y de hasta `MAX_BYTES_INI`. */
 export function textoIni(v: unknown): string {
   if (typeof v !== 'string' || v.includes('\0') || Buffer.byteLength(v, 'utf8') > MAX_BYTES_INI) {

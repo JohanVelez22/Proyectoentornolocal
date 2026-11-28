@@ -20,7 +20,8 @@ import { ErrorWolf } from '../errores';
 import { renombrarConReintentos } from '../https/confianza';
 import type { Rutas } from '../rutas';
 import type { Sitio } from '../tipos';
-import { copiaIni } from './ini';
+import type { Ejecutor, ProcesoUsuario } from '../plataforma/tipos';
+import { ARGS_PRUEBA_INI, ARGS_PRUEBA_INI_SITIO, copiaIni, salidaConFallos } from './ini';
 import { extensionesActivas } from './extensiones';
 import { medirCarpeta } from '../servicios/actualizar';
 
@@ -150,6 +151,48 @@ export async function apiDeBinario(ruta: string): Promise<string | null> {
   }
   const m = /API4?(\d{8}),(?:NTS|TS)(?:,[A-Z0-9]+)?/.exec(datos.toString('latin1'));
   return m ? m[0].replace(/^API4/, 'API') : null;
+}
+
+/**
+ * `probarPhp` real: ejecuta `php -v` con el ejecutable de la carpeta (ruta absoluta, sin shell) y,
+ * con ini, `-c <ini>` con los avisos de arranque por stderr. Devuelve la versión que informa;
+ * lanza si no arranca, si el ini da avisos de arranque (una DLL que no carga) o si no hay versión.
+ */
+export function crearProbarPhp(
+  exec: Ejecutor,
+  ejecutable: string,
+): DepsActualizadorPhp['probarPhp'] {
+  return async (carpeta, ini) => {
+    const args =
+      ini === null ? ['-v'] : ['-c', ini, ...ARGS_PRUEBA_INI, ...ARGS_PRUEBA_INI_SITIO, '-v'];
+    const res = await exec(path.join(carpeta, ejecutable), args, {
+      timeoutMs: 20000,
+      cwd: carpeta,
+    });
+    const salida = `${res.stderr}\n${res.stdout}`.trim();
+    const version = /^PHP (\d+\.\d+\.\d+)/m.exec(res.stdout)?.[1];
+    if (res.codigo !== 0 || salidaConFallos(salida) || !version) {
+      const lineas = salida.split(/\r?\n/).filter((x) => x.trim() !== '');
+      const fallos = lineas.filter((l) => salidaConFallos(l));
+      throw new Error((fallos[0] ?? lineas[0] ?? `código ${res.codigo}`).slice(0, 200));
+    }
+    return version;
+  };
+}
+
+const NOMBRES_PHP = new Set(['php.exe', 'php-cgi.exe', 'php-win.exe']);
+const normalizarRuta = (r: string): string => path.resolve(r).replace(/\\/g, '/').toLowerCase();
+
+/**
+ * PIDs de procesos `php.exe`/`php-cgi.exe` que corren desde `carpeta` (por ruta de ejecutable,
+ * nunca por nombre solo). Un php sin ruta legible cuenta: no se sabe de dónde es.
+ */
+export function procesosPhpDeCarpeta(procesos: ProcesoUsuario[], carpeta: string): number[] {
+  const raiz = normalizarRuta(carpeta) + '/';
+  return procesos
+    .filter((p) => NOMBRES_PHP.has(p.nombre.toLowerCase()))
+    .filter((p) => p.ruta === null || normalizarRuta(p.ruta).startsWith(raiz))
+    .map((p) => p.pid);
 }
 
 const escribirEstadoReal = async (ruta: string, texto: string): Promise<void> => {
