@@ -119,26 +119,26 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
 
 <style scoped>
 .panel {
-  margin-bottom: 18px;
+  margin-bottom: var(--wc-esp-4);
 }
 .panel-cabecera {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
+  gap: var(--wc-esp-3);
+  margin-bottom: var(--wc-esp-2);
 }
 .panel-cabecera h2 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--wc-texto-lg);
   font-weight: 600;
 }
 .nota {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .esperando {
-  margin: 8px 0 0;
+  margin: var(--wc-esp-2) 0 0;
 }
 .titulo-metrica {
   display: inline-flex;
@@ -150,45 +150,45 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
 .metricas {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: var(--wc-esp-3);
 }
 .metrica {
-  border-radius: 12px;
+  border-radius: var(--wc-radio-lg);
 }
 .metrica-cabeza {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: var(--wc-esp-2);
 }
 .etiqueta {
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
   opacity: 0.76;
 }
 .valor {
-  font-size: 20px;
+  font-size: var(--wc-texto-xl);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
 .detalle {
   display: block;
-  margin-top: 6px;
-  font-size: 11.5px;
+  margin-top: var(--wc-esp-2);
+  font-size: var(--wc-texto-xs);
   opacity: 0.75;
   font-variant-numeric: tabular-nums;
 }
 .leyenda {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
 }
 .leyenda i {
   display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: 2px;
-  margin-right: 5px;
+  margin-right: var(--wc-esp-1);
 }
 @media (max-width: 1080px) {
   .metricas {

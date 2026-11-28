@@ -300,25 +300,25 @@ function abrir(url: string): void {
 
 <style scoped>
 .nuevo-proyecto {
-  margin-bottom: 14px;
+  margin-bottom: var(--wc-esp-3);
 }
 .bienvenida {
-  margin: 0 0 18px;
+  margin: 0 0 var(--wc-esp-4);
   opacity: 0.75;
 }
 .tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 18px;
+  gap: var(--wc-esp-3);
+  margin-bottom: var(--wc-esp-4);
 }
 .tile {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  padding: 16px 18px;
-  border-radius: 12px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-4) var(--wc-esp-4);
+  border-radius: var(--wc-radio-lg);
   border: 1px solid rgba(128, 128, 128, 0.2);
   background: rgba(128, 128, 128, 0.05);
   color: inherit;
@@ -343,7 +343,7 @@ function abrir(url: string): void {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--wc-radio-md);
   background: rgba(128, 128, 128, 0.12);
 }
 .tono-ok .tile-icono {
@@ -358,41 +358,41 @@ function abrir(url: string): void {
   border-color: rgba(217, 119, 6, 0.45);
 }
 .tile-valor {
-  font-size: 28px;
+  font-size: var(--wc-texto-2xl);
   font-weight: 650;
   line-height: 1.1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .tile-valor small {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   font-weight: 400;
   opacity: 0.72;
   letter-spacing: 0;
-  margin-left: 4px;
+  margin-left: var(--wc-esp-1);
 }
 .tile-etiqueta {
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
   opacity: 0.76;
 }
 .aviso-hosts {
-  margin-bottom: 18px;
+  margin-bottom: var(--wc-esp-4);
 }
 .dominios {
-  margin: 8px 0 12px;
+  margin: var(--wc-esp-2) 0 var(--wc-esp-3);
 }
 .workspaces {
-  margin-bottom: 14px;
+  margin-bottom: var(--wc-esp-3);
 }
 .descripcion {
-  margin: 0 0 12px;
-  font-size: 12.5px;
+  margin: 0 0 var(--wc-esp-3);
+  font-size: var(--wc-texto-sm);
   opacity: 0.76;
 }
 .rejilla-workspaces {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .columnas {
   display: grid;
@@ -400,7 +400,7 @@ function abrir(url: string): void {
   gap: var(--wc-esp-4);
 }
 .tarjeta {
-  border-radius: 12px;
+  border-radius: var(--wc-radio-lg);
 }
 .lista {
   list-style: none;
@@ -410,8 +410,8 @@ function abrir(url: string): void {
 .lista li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 9px 0;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-2) 0;
   border-top: 1px solid rgba(128, 128, 128, 0.14);
 }
 .lista li:first-child {
@@ -440,11 +440,11 @@ function abrir(url: string): void {
 }
 .meta {
   font-family: var(--fuente-mono);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .url {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   font-weight: 400;
   color: inherit;
   opacity: 0.76;
@@ -453,7 +453,7 @@ function abrir(url: string): void {
   white-space: nowrap;
 }
 .vacio {
-  margin: 6px 0;
+  margin: var(--wc-esp-2) 0;
   opacity: 0.72;
 }
 @media (max-width: 1080px) {

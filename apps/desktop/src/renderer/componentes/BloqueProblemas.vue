@@ -146,7 +146,7 @@ function finalizar(a: AlertaPanel): void {
 }
 .alerta-botones {
   display: inline-flex;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   flex: none;
 }
 </style>
