@@ -55,7 +55,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
               <NTooltip>
                 <template #trigger>
                   <NButton
-                    size="tiny"
+                    size="small"
                     quaternary
                     :loading="ocupadoVersion"
                     class="ver-version"
@@ -120,7 +120,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       </NButton>
       <span class="separador" />
       <!-- Un solo camino de escritura: «Conectar asistentes» (vista previa y confirmación). -->
-      <NButton v-if="a.mcpSoportado" size="small" quaternary @click="emit('conectar')">
+      <NButton v-if="a.mcpSoportado" size="small" secondary @click="emit('conectar')">
         <template #icon
           ><NIcon><LinkOutline /></NIcon
         ></template>

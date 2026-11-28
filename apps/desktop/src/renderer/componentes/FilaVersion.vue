@@ -92,7 +92,7 @@ const huellaTexto = computed(() =>
       <span v-if="f.instalada" class="marca ok">{{ t.marcas.instalada }}</span>
       <NButton
         v-else
-        size="tiny"
+        size="small"
         secondary
         :disabled="ocupada"
         :aria-label="`${t.instalar} ${f.version}`"
@@ -120,7 +120,7 @@ const huellaTexto = computed(() =>
         <span class="etiqueta-puerto">{{ t.puerto }}</span>
         <NInputNumber
           v-model:value="puerto"
-          size="tiny"
+          size="small"
           class="puerto"
           :min="1024"
           :max="65535"
@@ -130,7 +130,7 @@ const huellaTexto = computed(() =>
         />
         <NButton
           v-if="puertoCambiado"
-          size="tiny"
+          size="small"
           secondary
           :disabled="ocupada"
           @click="emit('puerto', puerto!)"
@@ -141,7 +141,7 @@ const huellaTexto = computed(() =>
 
       <NButton
         v-if="f.bloqueada"
-        size="tiny"
+        size="small"
         type="error"
         :disabled="ocupada"
         @click="emit('resolver')"
@@ -150,7 +150,7 @@ const huellaTexto = computed(() =>
       </NButton>
       <NButton
         v-if="f.actualizacion"
-        size="tiny"
+        size="small"
         type="warning"
         :disabled="ocupada || f.bloqueada"
         @click="emit('actualizar')"
@@ -159,7 +159,7 @@ const huellaTexto = computed(() =>
       </NButton>
       <NTooltip v-if="!f.instancia && instanciaDeRama">
         <template #trigger>
-          <NButton size="tiny" secondary :disabled="ocupada" @click="emit('usar')">{{
+          <NButton size="small" secondary :disabled="ocupada" @click="emit('usar')">{{
             t.usarEsta
           }}</NButton>
         </template>
@@ -178,7 +178,7 @@ const huellaTexto = computed(() =>
       <NTooltip v-if="interruptor !== 'instancias' || f.instancia">
         <template #trigger>
           <NButton
-            size="tiny"
+            size="small"
             quaternary
             circle
             :type="f.predeterminada ? 'warning' : 'default'"
@@ -196,7 +196,7 @@ const huellaTexto = computed(() =>
       </NTooltip>
 
       <NButton
-        size="tiny"
+        size="small"
         quaternary
         class="desinstalar"
         :disabled="ocupada || f.encendida"

@@ -131,7 +131,7 @@ describe('Versiones compactas (D38a)', () => {
 
   it('la versión y la firma van en una línea con Instalar pequeño a la derecha', () => {
     expect(tarjeta).toMatch(
-      /<div class="linea">[\s\S]*class="numero"[\s\S]*class="firma[\s\S]*class="espacio"[\s\S]*<NButton[\s\S]*size="tiny"[\s\S]*t\.instalar/,
+      /<div class="linea">[\s\S]*class="numero"[\s\S]*class="firma[\s\S]*class="espacio"[\s\S]*<NButton[\s\S]*size="small"[\s\S]*t\.instalar/,
     );
     expect(tarjeta).toMatch(/\.espacio\s*\{[^}]*flex:\s*1/);
     expect(tarjeta).toContain('data-foco');
