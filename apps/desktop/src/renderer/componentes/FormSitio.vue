@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { conEj } from '../utilidades/ejemplo';
 import { CodeSlash, FolderOpen, LockClosed, Sparkles } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -355,7 +356,11 @@ function alCambiarVisible(v: boolean): void {
               :feedback="error('dominio')"
               :validation-status="error('dominio') ? 'error' : undefined"
             >
-              <NInput v-model:value="dominioBase" :placeholder="t.dominioPlaceholder" class="mono">
+              <NInput
+                v-model:value="dominioBase"
+                :placeholder="conEj(t.dominioPlaceholder)"
+                class="mono"
+              >
                 <template #suffix>
                   <span class="sufijo">{{ SUFIJO }}</span>
                 </template>

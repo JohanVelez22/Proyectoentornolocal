@@ -28,6 +28,7 @@ export const itExtra: TextosParciales = {
     problemasInicio: (n: number) => plural(n, 'problema in Home', 'problemi in Home'),
   },
   acciones: {
+    ejemploPrefijo: 'Es.:',
     copiarCompleto: 'Copia il testo completo',
   },
   errores: {

@@ -62,6 +62,7 @@ export const fr: Textos = {
     aviso: 'Attention',
   },
   acciones: {
+    ejemploPrefijo: 'Ex. :',
     encender: 'Allumer',
     apagar: 'Éteindre',
     iniciarTodo: 'Tout démarrer',

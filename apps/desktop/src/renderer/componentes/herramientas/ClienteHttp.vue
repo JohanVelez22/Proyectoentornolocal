@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { conEj } from '../../utilidades/ejemplo';
 import {
   METODOS_HTTP,
   PLAZO_HTTP_DEFECTO_SEG,
@@ -408,7 +409,7 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
         <NInput
           v-model:value="borrador.url"
           class="herr-mono url"
-          :placeholder="t.urlPlaceholder"
+          :placeholder="conEj(t.urlPlaceholder)"
           :aria-label="t.url"
           data-testid="http-url"
         />

@@ -26,7 +26,10 @@ export const trExtra: TextosParciales = {
     irAlServicio: 'Hizmete git',
     problemasInicio: (n: number) => `Başlangıç’ta ${n} sorun`,
   },
-  acciones: { copiarCompleto: 'Metnin tamamını kopyala' },
+  acciones: {
+    ejemploPrefijo: 'Örn.:',
+    copiarCompleto: 'Metnin tamamını kopyala',
+  },
   errores: {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',

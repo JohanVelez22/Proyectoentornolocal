@@ -23,7 +23,10 @@ export const jaExtra: TextosParciales = {
     irAlServicio: 'サービスへ移動',
     problemasInicio: (n: number) => `ホームに ${n} 件の問題`,
   },
-  acciones: { copiarCompleto: '全文をコピー' },
+  acciones: {
+    ejemploPrefijo: '例:',
+    copiarCompleto: '全文をコピー',
+  },
   errores: {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',

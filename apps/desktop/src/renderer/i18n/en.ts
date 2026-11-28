@@ -57,6 +57,7 @@ export const en: Textos = {
     aviso: 'Attention',
   },
   acciones: {
+    ejemploPrefijo: 'e.g.',
     encender: 'Start',
     apagar: 'Stop',
     iniciarTodo: 'Start all',
@@ -210,7 +211,7 @@ export const en: Textos = {
       'bd.mongosh_faltante': 'mongosh is missing: install it from Services to manage MongoDB.',
       'tuneles.sitio_no_encontrado': 'The project was not found.',
       'tuneles.sitio_no_confiable':
-        '{dominio} is not trusted yet: tick «I trust this repository» in the project before publishing it.',
+        '{dominio} is not trusted yet: tick “I trust this repository” in the project before publishing it.',
       'tuneles.confirmacion_requerida':
         'Publishing {dominio} on the internet must be confirmed in WolfCore Dev.',
       'tuneles.confirmacion_obsoleta':
@@ -315,7 +316,7 @@ export const en: Textos = {
       'laboratoriogit.ruta_insegura':
         'The lab folder is not the expected one, so it is left alone.',
       'laboratoriogit.fallo_sistema':
-        'The system did not allow the lab folder to be prepared or used. Try «Reset lab».',
+        'The system did not allow the lab folder to be prepared or used. Try “Reset lab”.',
       'herramientas.pid_invalido': 'The PID is not valid.',
       'herramientas.pid_sistema': 'PID {pid} belongs to the system and cannot be ended.',
       'herramientas.proceso_propio': 'You cannot end WolfCore Dev or the process that started it.',
@@ -2095,7 +2096,7 @@ export const en: Textos = {
     sinNginx: 'Start Nginx first',
     sinCloudflared: 'Install cloudflared in Services',
     sinConfianza:
-      'This project is not trusted: tick «I trust this repository» to be able to publish it.',
+      'This project is not trusted: tick “I trust this repository” to be able to publish it.',
     abrirUrl: 'Open the public link',
     copiarUrl: 'Copy the public link',
     verQr: 'Show the QR code of the link',
@@ -4833,7 +4834,7 @@ export const en: Textos = {
           opcion_ignorada: (d: string) => `Option ignored: ${d}`,
           archivo_ignorado: (d: string) => `Files on the disk are not read: ${d}`,
           inseguro_ignorado:
-            '-k/--insecure was ignored. If you need it, turn on «Ignore certificate errors» by hand.',
+            '-k/--insecure was ignored. If you need it, turn on “Ignore certificate errors” by hand.',
           comando_cortado: 'Whatever follows a shell operator (|, ;, &, >) was ignored.',
           sin_evaluar:
             'The text had $(…), backticks or shell variables: they are not evaluated and stay as text.',
@@ -5480,7 +5481,7 @@ export const en: Textos = {
   },
   depuracion: {
     descripcion:
-      'See the dump(), dd() and wd() calls of your PHP sites and the wolfdump calls of your Python processes, with file and line. The page keeps responding the same.',
+      'See the dump(), dd() and wd() calls of your PHP sites and the wolfdump calls of your Python processes, with file and line. The page stays responsive.',
     receptor: 'Dump capture',
     escuchando: (direccion: string, puerto: number) => `Listening on ${direccion}:${puerto}`,
     apagado: 'Off',

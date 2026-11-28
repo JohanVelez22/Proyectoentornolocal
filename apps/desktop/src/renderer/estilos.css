@@ -237,3 +237,12 @@ body {
   min-height: 32px;
   font-size: 14px;
 }
+
+/*
+ * Ejemplos de los campos monoespaciados (F2, M4): en cursiva y con «Ej.:» delante, para que no se
+ * lean como un valor ya escrito.
+ */
+.mono .n-input__placeholder,
+.herr-mono .n-input__placeholder {
+  font-style: italic;
+}

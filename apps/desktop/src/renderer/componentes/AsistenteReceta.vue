@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { conEj } from '../utilidades/ejemplo';
 import { ArrowDown, ArrowUp, DocumentText, Open, TrashOutline } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -525,7 +526,7 @@ function alCambiarVisible(v: boolean): void {
                 size="small"
                 class="mono"
                 :disabled="soloLectura"
-                :placeholder="textos.formSitio.dominioPlaceholder"
+                :placeholder="conEj(textos.formSitio.dominioPlaceholder)"
               >
                 <template #suffix><span class="sufijo">.test</span></template>
               </NInput>

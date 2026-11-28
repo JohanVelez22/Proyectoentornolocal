@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { conEj } from '../utilidades/ejemplo';
 import { FolderOpen } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -435,7 +436,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             v-model:value="form.nombre"
             size="small"
             class="mono"
-            :placeholder="t.campos.nombrePlaceholder"
+            :placeholder="conEj(t.campos.nombrePlaceholder)"
             :input-props="{ spellcheck: false, autocomplete: 'off' }"
           />
           <small class="nota">{{

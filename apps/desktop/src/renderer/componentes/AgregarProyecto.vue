@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { conEj } from '../utilidades/ejemplo';
 import { CheckmarkCircle, FolderOpen, Key, LogoGithub, Warning } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -425,7 +426,7 @@ function alCambiarVisible(v: boolean): void {
             size="small"
             class="mono"
             :disabled="clonando"
-            :placeholder="ta.nombrePlaceholder"
+            :placeholder="conEj(ta.nombrePlaceholder)"
             :status="nombreCarpeta && !nombreValido ? 'error' : undefined"
           />
         </label>

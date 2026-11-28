@@ -23,7 +23,10 @@ export const zhExtra: TextosParciales = {
     irAlServicio: '前往该服务',
     problemasInicio: (n: number) => `首页有 ${n} 个问题`,
   },
-  acciones: { copiarCompleto: '复制全文' },
+  acciones: {
+    ejemploPrefijo: '例如：',
+    copiarCompleto: '复制全文',
+  },
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {

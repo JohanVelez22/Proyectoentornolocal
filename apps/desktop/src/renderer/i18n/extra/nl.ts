@@ -29,6 +29,7 @@ export const nlExtra: TextosParciales = {
     problemasInicio: (n: number) => plural(n, 'probleem in Start', 'problemen in Start'),
   },
   acciones: {
+    ejemploPrefijo: 'Bijv.:',
     copiarCompleto: 'De volledige tekst kopiëren',
   },
   errores: {

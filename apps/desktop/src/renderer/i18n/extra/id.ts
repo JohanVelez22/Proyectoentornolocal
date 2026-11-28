@@ -25,7 +25,10 @@ export const idExtra: TextosParciales = {
     irAlServicio: 'Buka layanan',
     problemasInicio: (n: number) => `${n} masalah di Beranda`,
   },
-  acciones: { copiarCompleto: 'Salin seluruh teks' },
+  acciones: {
+    ejemploPrefijo: 'Mis.:',
+    copiarCompleto: 'Salin seluruh teks',
+  },
   errores: {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',

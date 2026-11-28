@@ -25,7 +25,10 @@ export const hiExtra: TextosParciales = {
     irAlServicio: 'सेवा पर जाएँ',
     problemasInicio: (n: number) => `होम में ${n} समस्या`,
   },
-  acciones: { copiarCompleto: 'पूरा पाठ कॉपी करें' },
+  acciones: {
+    ejemploPrefijo: 'उदा.:',
+    copiarCompleto: 'पूरा पाठ कॉपी करें',
+  },
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {

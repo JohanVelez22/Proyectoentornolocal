@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { conEj } from '../../utilidades/ejemplo';
 import { NButton, NInput } from 'naive-ui';
 import AvisoPlegable from '../AvisoPlegable.vue';
 import { computed, ref } from 'vue';
@@ -56,7 +57,7 @@ function abrirCarpeta(): void {
         type="textarea"
         class="herr-mono"
         :autosize="{ minRows: 3, maxRows: 8 }"
-        :placeholder="t.ejemplo"
+        :placeholder="conEj(t.ejemplo)"
       />
       <p v-if="tocado && validacion.error" class="herr-error">{{ validacion.error }}</p>
     </div>

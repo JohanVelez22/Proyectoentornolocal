@@ -61,6 +61,7 @@ export const pt: Textos = {
     aviso: 'Atenção',
   },
   acciones: {
+    ejemploPrefijo: 'Ex.:',
     encender: 'Ligar',
     apagar: 'Desligar',
     iniciarTodo: 'Iniciar tudo',

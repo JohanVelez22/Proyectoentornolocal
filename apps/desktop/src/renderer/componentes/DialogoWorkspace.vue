@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { conEj } from '../utilidades/ejemplo';
 import { NAlert, NButton, NCheckbox, NForm, NFormItem, NInput, NModal } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { ElementoWorkspace, Workspace } from '../../shared/api';
@@ -136,7 +137,7 @@ async function guardar(): Promise<void> {
       >
         <NInput
           v-model:value="nombre"
-          :placeholder="t.nombrePlaceholder"
+          :placeholder="conEj(t.nombrePlaceholder)"
           maxlength="60"
           :disabled="ocupado('guardar')"
         />

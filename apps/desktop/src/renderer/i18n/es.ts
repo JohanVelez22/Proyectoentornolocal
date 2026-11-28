@@ -56,6 +56,7 @@ export const es = {
     aviso: 'Atención',
   },
   acciones: {
+    ejemploPrefijo: 'Ej.:',
     encender: 'Encender',
     apagar: 'Apagar',
     iniciarTodo: 'Iniciar todo',

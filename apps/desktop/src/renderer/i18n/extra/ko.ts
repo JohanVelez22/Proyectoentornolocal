@@ -23,7 +23,10 @@ export const koExtra: TextosParciales = {
     irAlServicio: '서비스로 이동',
     problemasInicio: (n: number) => `홈에 문제 ${n}건`,
   },
-  acciones: { copiarCompleto: '전체 텍스트 복사' },
+  acciones: {
+    ejemploPrefijo: '예:',
+    copiarCompleto: '전체 텍스트 복사',
+  },
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {

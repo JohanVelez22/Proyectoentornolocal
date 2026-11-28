@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { diccionarios } from '../src/renderer/i18n';
+import { conEjemplo } from '../src/renderer/utilidades/ejemplo';
 
 const fuente = (...r: string[]): string =>
   readFileSync(join(__dirname, '..', 'src', 'renderer', ...r), 'utf8');
@@ -73,5 +74,52 @@ describe('menores de la auditoría (F2, idea 7): paleta y avisos vacíos', () =>
     const a = fuente('componentes', 'PanelAvisos.vue');
     expect(a).toContain('<div v-if="avisos.lista.length > 0" class="acciones">');
     expect(a).not.toContain(':disabled="avisos');
+  });
+});
+
+describe('menores de la auditoría (F2, idea 7): «Ej.:», comillas e inglés calcado', () => {
+  it('M4: conEjemplo antepone el prefijo del idioma al valor de ejemplo', () => {
+    expect(conEjemplo(diccionarios.es.acciones.ejemploPrefijo, 'Bot FastAPI')).toBe(
+      'Ej.: Bot FastAPI',
+    );
+    expect(conEjemplo(diccionarios.en.acciones.ejemploPrefijo, 'my-project')).toBe(
+      'e.g. my-project',
+    );
+    for (const [id, d] of Object.entries(diccionarios)) {
+      expect(d.acciones.ejemploPrefijo.length, id).toBeGreaterThan(1);
+    }
+  });
+
+  it('M4: los marcadores de ejemplo de Nuevo workspace, Agregar proyecto, Certificados y Cliente HTTP salen con «Ej.:»', () => {
+    const sitios: [string[], string][] = [
+      [['componentes', 'DialogoWorkspace.vue'], ':placeholder="conEj(t.nombrePlaceholder)"'],
+      [['componentes', 'AgregarProyecto.vue'], ':placeholder="conEj(ta.nombrePlaceholder)"'],
+      [
+        ['componentes', 'AsistenteNuevoProyecto.vue'],
+        ':placeholder="conEj(t.campos.nombrePlaceholder)"',
+      ],
+      [['componentes', 'FormSitio.vue'], ':placeholder="conEj(t.dominioPlaceholder)"'],
+      [
+        ['componentes', 'AsistenteReceta.vue'],
+        ':placeholder="conEj(textos.formSitio.dominioPlaceholder)"',
+      ],
+      [['componentes', 'herramientas', 'Certificados.vue'], ':placeholder="conEj(t.ejemplo)"'],
+      [
+        ['componentes', 'herramientas', 'ClienteHttp.vue'],
+        ':placeholder="conEj(t.urlPlaceholder)"',
+      ],
+    ];
+    for (const [ruta, trozo] of sitios) expect(fuente(...ruta), ruta.join('/')).toContain(trozo);
+  });
+
+  it('M13: el inglés usa comillas inglesas y no las angulares del español', () => {
+    const en = JSON.stringify(diccionarios.en);
+    expect(en).not.toMatch(/[«»]/);
+    expect(diccionarios.en.agentes.notaMcp).toContain('“wolfcore”');
+  });
+
+  it('M13: la frase calcada de Depuración está en inglés natural', () => {
+    expect(JSON.stringify(diccionarios.en)).not.toContain('keeps responding the same');
+    expect(JSON.stringify(diccionarios.en)).toContain('The page stays responsive.');
   });
 });
