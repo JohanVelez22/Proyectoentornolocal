@@ -1,5 +1,14 @@
 import { existsSync } from 'node:fs';
-import { copyFile, mkdir, readdir, readFile, rm, statfs } from 'node:fs/promises';
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  statfs,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import type { VersionDisponible } from '../catalogo/catalogo';
 import { compararVersionesDesc, claveValida, RAMA_VALIDA } from '../catalogo/comun';
@@ -8,6 +17,7 @@ import type { CerrojosServicio } from '../catalogo/cerrojo';
 import type { Instalador } from '../catalogo/instalador';
 import type { CatalogoVivo } from '../catalogo/vivo';
 import { ErrorWolf } from '../errores';
+import { renombrarConReintentos } from '../https/confianza';
 import type { Rutas } from '../rutas';
 import type { Sitio } from '../tipos';
 import { copiaIni } from './ini';
@@ -141,6 +151,11 @@ export async function apiDeBinario(ruta: string): Promise<string | null> {
   const m = /API4?(\d{8}),(?:NTS|TS)(?:,[A-Z0-9]+)?/.exec(datos.toString('latin1'));
   return m ? m[0].replace(/^API4/, 'API') : null;
 }
+
+const escribirEstadoReal = async (ruta: string, texto: string): Promise<void> => {
+  await mkdir(path.dirname(ruta), { recursive: true });
+  await writeFile(ruta, texto, 'utf8');
+};
 
 export class ActualizadorPhp {
   constructor(private readonly d: DepsActualizadorPhp) {}
@@ -388,5 +403,188 @@ export class ActualizadorPhp {
       copiadas.push(archivo);
     }
     return copiadas;
+  }
+
+  /**
+   * Cambia la rama al parche preparado (confirmado === true). La anterior queda guardada en
+   * `bin/php-parches/<rama>/<anterior>` para `volver`; solo se conserva UNA (la más antigua se
+   * borra al terminar bien). Si algo falla se deshace todo y la rama sigue como antes.
+   */
+  cambiar(rama: string, o: { confirmado: boolean }): Promise<ResultadoCambioParche> {
+    return this.intercambiar(rama, 'cambiar', o);
+  }
+
+  /** «Volver a la versión anterior»: el mismo intercambio al revés (confirmado === true). */
+  volver(rama: string, o: { confirmado: boolean }): Promise<ResultadoCambioParche> {
+    return this.intercambiar(rama, 'volver', o);
+  }
+
+  private async intercambiar(
+    rama: string,
+    modo: 'cambiar' | 'volver',
+    o: { confirmado: boolean } | undefined,
+  ): Promise<ResultadoCambioParche> {
+    // Sin la confirmación explícita no se toca nada (ni se detienen procesos).
+    if (o?.confirmado !== true) {
+      throw new ErrorWolf(
+        'php.parche_sin_confirmar',
+        'Falta la confirmación del cambio de PHP; no se tocó nada.',
+      );
+    }
+    this.validarRama(rama);
+    return this.d.cerrojos.con('php', () => this.intercambiarBajoCerrojo(rama, modo));
+  }
+
+  private async intercambiarBajoCerrojo(
+    rama: string,
+    modo: 'cambiar' | 'volver',
+  ): Promise<ResultadoCambioParche> {
+    const { rutas } = this.d;
+    const actual = await this.d.instalador.versionInstalada('php', rama);
+    const guardados = await this.guardados(rama);
+    const anterior = await this.anteriorDe(rama, guardados);
+    let destino: string;
+    if (modo === 'cambiar') {
+      const preparados = guardados.filter((g) => g !== anterior && masNueva(g, actual));
+      if (!preparados[0]) {
+        throw new ErrorWolf('php.parche_no_preparado', `No hay parche preparado de PHP ${rama}.`, {
+          rama,
+        });
+      }
+      destino = preparados[0];
+    } else {
+      if (anterior === null) {
+        throw new ErrorWolf('php.parche_sin_anterior', `PHP ${rama} no tiene versión anterior.`, {
+          rama,
+        });
+      }
+      destino = anterior;
+    }
+    const carpetaBin = rutas.bin('php', rama);
+    const carpetaDestino = rutas.parchePhp(rama, destino);
+    const carpetaGuardada = rutas.parchePhp(rama, actual);
+    if (existsSync(carpetaGuardada)) {
+      // Ya hay otra carpeta con la versión actual: no se pisa nada.
+      throw new ErrorWolf(
+        'php.parche_revertido',
+        `Ya existe ${carpetaGuardada}; no se cambió nada.`,
+        {
+          rama,
+        },
+      );
+    }
+
+    const habiaProcesos = await this.d.ramaEnUso(rama);
+    await this.d.instantanea();
+
+    // 1) Detener la rama y comprobar que no queda ningún php vivo (tampoco de proyectos).
+    let detenida = false;
+    const reanudar = async (): Promise<void> => {
+      if (habiaProcesos && detenida) await this.d.arrancarRama(rama);
+    };
+    try {
+      if (habiaProcesos) {
+        detenida = true;
+        await this.d.detenerRama(rama);
+      }
+      if ((await this.d.procesosVivos(rama)).length > 0) {
+        throw new ErrorWolf(
+          'php.parche_en_uso',
+          `Quedan procesos de PHP ${rama} en marcha; no se cambió nada.`,
+          { rama },
+        );
+      }
+    } catch (e) {
+      await reanudar().catch(() => undefined);
+      if (e instanceof ErrorWolf) throw e;
+      throw new ErrorWolf('php.parche_revertido', 'No se pudo detener PHP; no se cambió nada.', {
+        rama,
+      });
+    }
+
+    // 2) Intercambiar las carpetas, con la deshecha lista en una pila.
+    const deshacer: (() => Promise<void>)[] = [];
+    let arranqueIntentado = false;
+    const mover = (de: string, a: string): Promise<void> =>
+      renombrarConReintentos(
+        de,
+        a,
+        this.d.renombrar ?? rename,
+        this.d.intentosRenombrar ?? 150,
+        this.d.esperar,
+      );
+    const rutaIni = existsSync(rutas.phpIni(rama)) ? rutas.phpIni(rama) : null;
+    try {
+      await mkdir(rutas.parchesPhp(rama), { recursive: true });
+      await mover(carpetaBin, carpetaGuardada);
+      deshacer.push(() => mover(carpetaGuardada, carpetaBin));
+      await mover(carpetaDestino, carpetaBin);
+      deshacer.push(() => mover(carpetaBin, carpetaDestino));
+      const informada = await this.d.probarPhp(carpetaBin, rutaIni).catch((e: unknown) => {
+        throw new ErrorWolf(
+          'php.parche_no_arranca',
+          `PHP ${destino} no arranca: ${e instanceof Error ? e.message : String(e)}`,
+          { rama },
+        );
+      });
+      if (numerica(informada) !== numerica(destino)) {
+        throw new ErrorWolf(
+          'php.parche_no_arranca',
+          `PHP ${rama} informa ${informada} en vez de ${destino}.`,
+          { rama },
+        );
+      }
+      if (habiaProcesos) {
+        arranqueIntentado = true;
+        await this.d.arrancarRama(rama);
+      }
+      const nuevoAnterior = modo === 'cambiar' ? actual : null;
+      await (this.d.escribirEstado ?? escribirEstadoReal)(
+        this.rutaEstado(rama),
+        JSON.stringify({
+          anterior: nuevoAnterior,
+          nueva: destino,
+          fecha: (this.d.ahora ?? (() => new Date()))().toISOString(),
+        }),
+      );
+    } catch (e) {
+      let fallos = 0;
+      if (arranqueIntentado) await this.d.detenerRama(rama).catch(() => undefined);
+      for (const paso of deshacer.reverse()) {
+        await paso().catch(() => {
+          fallos += 1;
+        });
+      }
+      if (habiaProcesos) {
+        await this.d.arrancarRama(rama).catch(() => {
+          fallos += 1;
+        });
+      }
+      if (fallos > 0) {
+        throw new ErrorWolf(
+          'php.parche_no_revertido',
+          `No se pudo cambiar PHP ${rama} ni volver atrás del todo: ${e instanceof Error ? e.message : String(e)}`,
+          { rama },
+        );
+      }
+      if (e instanceof ErrorWolf && e.codigo === 'php.parche_no_arranca') throw e;
+      throw new ErrorWolf(
+        'php.parche_revertido',
+        `No se pudo cambiar PHP ${rama}; se deshizo todo: ${e instanceof Error ? e.message : String(e)}`,
+        { rama },
+      );
+    }
+
+    // 3) Solo se conserva UNA versión anterior: al cambiar, se borra la más antigua.
+    let borrada: string | null = null;
+    if (modo === 'cambiar' && anterior !== null && anterior !== actual) {
+      await rm(rutas.parchePhp(rama, anterior), { recursive: true, force: true }).then(
+        () => {
+          borrada = anterior;
+        },
+        () => undefined,
+      );
+    }
+    return { rama, anterior: actual, nueva: destino, reiniciado: habiaProcesos, borrada };
   }
 }
