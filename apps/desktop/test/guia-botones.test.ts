@@ -37,7 +37,9 @@ describe('guía de botones: Versiones y IA › Agentes', () => {
     const s = fuente('componentes', 'FilaVersion.vue');
     expect(s).not.toContain('size="tiny"');
     expect(s).toContain(GUIA_BOTONES.iconos.instalar);
-    const instalar = botones(s).find((b) => b.includes("emit('instalar')") || b.includes('t.instalar'));
+    const instalar = botones(s).find(
+      (b) => b.includes("emit('instalar')") || b.includes('t.instalar'),
+    );
     expect(instalar).toMatch(/size="small"/);
     expect(instalar).toMatch(/\ssecondary\b/);
   });
