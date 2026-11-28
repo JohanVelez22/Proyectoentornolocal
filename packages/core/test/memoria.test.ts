@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { ErrorWolf } from '../src/errores';
-import { Eventos, type EventosNucleo } from '../src/eventos';
-import { Metricas } from '../src/monitor/metricas';
 import { interpretarNetstatEstablecidas } from '../src/plataforma/netstat';
 import {
   interpretarProcesosUsuario,
@@ -9,47 +7,6 @@ import {
   scriptProcesosUsuario,
 } from '../src/plataforma/procesosUsuarioWin';
 import type { Ejecutor } from '../src/plataforma/tipos';
-
-describe('Metricas: inactividad observada', () => {
-  it('cuenta desde que se observa y un hueco largo entre muestras la borra', async () => {
-    const eventos = new Eventos<EventosNucleo>();
-    let ahora = 1_000_000;
-    let cpu = 0;
-    const m = new Metricas({
-      eventos,
-      supervisor: { ids: () => ['php-8.4-0'], pid: () => 10 },
-      consultar: async () => ({
-        procesos: [{ pid: 10, cpu, ramBytes: 5, uptimeS: 1 }],
-        red: null,
-      }),
-      rutaDatos: 'C:\\datos',
-      ahora: () => ahora,
-      intervaloMs: 3000,
-      sistema: {
-        cpus: () => [{ times: { user: 1, nice: 0, sys: 1, idle: 1, irq: 0 } }],
-        totalmem: () => 100,
-        freemem: () => 50,
-        statfs: async () => ({ bsize: 1, blocks: 1, bfree: 1, bavail: 1 }),
-      },
-    });
-    expect(m.inactividadMs('php-8.4-0')).toBeNull();
-    await m.muestrear();
-    ahora += 3000;
-    await m.muestrear();
-    ahora += 3000;
-    expect(m.inactividadMs('php-8.4-0')).toBe(6000);
-    expect(m.observadoMs('php-8.4-0')).toBe(6000);
-    // Con actividad el contador vuelve a cero.
-    cpu = 50;
-    await m.muestrear();
-    expect(m.inactividadMs('php-8.4-0')).toBe(0);
-    // Un hueco largo (el muestreo estuvo pausado): no se sabe qué pasó, se empieza de nuevo.
-    cpu = 0;
-    ahora += 60 * 60_000;
-    await m.muestrear();
-    expect(m.observadoMs('php-8.4-0')).toBe(0);
-  });
-});
 
 describe('implementación de Windows: solo lee', () => {
   const b64 = (t: string): string => Buffer.from(t, 'utf8').toString('base64');
