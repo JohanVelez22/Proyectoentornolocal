@@ -26,6 +26,7 @@ Estas pruebas no se pueden automatizar o necesitan su presencia:
 - Repetir el borrado de un sitio real (pide UAC).
 - Cancelar el aviso viejo del cortafuegos para nginx.
 - Borrar las carpetas vacías `C:\wc-tmp-d52` y `C:\wc-d40`.
+- **Primera actualización real de PHP (F1):** preparar, cambiar y volver de parche se prueban con el usuario, con un sitio de prueba y su `php.ini` real respaldado. Las pruebas automáticas nunca usan el PHP real ni `%LOCALAPPDATA%\WolfCoreDev`. Hay que mirar en especial: PHP encendido durante el cambio, Xdebug u otra DLL de terceros, un `php.ini` en cp1252, un `php-cgi` de proyecto vivo y volver a la versión anterior.
 
 ## 2. Cómo empezar en otro equipo
 
@@ -97,28 +98,31 @@ El 2026-11-28 el usuario levantó la protección de los otros 7 archivos (`Inici
 - La caché de unidades vive en `stores/metricas.ts`: caduca a los 5 minutos, las consultas simultáneas comparten una lectura y los fallos no se guardan.
 - «Iniciar todo» y el contador «por arrancar» usan el mismo criterio del núcleo (`Servicios.porArrancar()`), con el mismo orden de arranque y el mismo manejo de errores, probado. Ahora el contador incluye también los servicios con inicio automático (por ejemplo, Mailpit) y los procesos de proyecto.
 
+### 4.1b Hecho en F1 (2026-11-28, sin push)
+
+Plan: `docs/superpowers/plans/2026-11-28-etapa-f1.md`. Decisiones:
+
+- **Idea 8:** `Metricas.inactividadMs` y `observadoMs` se quitaron: nadie los leía.
+- **Idea 9:** motivo nuevo `cpu-limite` (la RAM sobra y lo que limita es la CPU); `ram-justo` queda solo para la RAM sin margen.
+- **Idea 10, PHP al lado con cambio confirmado:**
+  - «Preparar» descarga el parche (huella SHA-256 del catálogo en vivo) en `bin/php-parches/<versión 8.x>/<parche>`, fuera de `bin/php/`, y no toca la actual. Antes comprueba el espacio libre (zip, lo extraído y un margen).
+  - Copia el `php.ini` byte a byte (con sus marcas intactas) y pasa al parche las DLL de terceros que el `php.ini` referencia. Avisa si su API de PHP no coincide con la del parche. Nunca activa ni desactiva extensiones.
+  - «Cambiar» exige `confirmado === true` en el núcleo y en el IPC. Toma la instantánea del entorno, detiene la versión, comprueba que no queda ningún `php.exe` ni `php-cgi.exe` vivo (tampoco de proyectos), intercambia las carpetas con reintentos, prueba `php -v` con el `php.ini`, vuelve a encender y escribe `parche.json`. Si algo falla se deshace todo.
+  - Solo se conserva UNA versión anterior por versión de PHP; el diálogo lo avisa. «Volver a la versión anterior» es el mismo intercambio al revés.
+- **Idea 2:** ancho único de 1600 px (`--wc-ancho-vista`); `AvisoPlegable` en los avisos informativos de más de 140 caracteres sin acción (el resto se queda a la vista, con la razón en `test/avisos-largos.test.ts`); «sin instalar» ya no se repite; separador del disco sin « · »; el aviso de «Iniciar todo» se escribe junto al botón; entorno DOM con `happy-dom` solo en los archivos que lo piden.
+- **Idea 3:** índice fijo en Ajustes alineado a la izquierda con el título (columna de 180 px; pestañas fijas si el contenedor mide menos de 900 px) y títulos de tarjeta con icono.
+
 ### 4.2 Etapa F (solo Windows, primero)
 
 Del plan de etapas (`docs/superpowers/roadmap/2026-11-19-plan-etapas.md`) más lo que salió de la Etapa D:
 
-- **Interfaz:**
-  - ancho de vista único a 1600 px;
-  - índice fijo en Ajustes;
-  - aplicar `AvisoPlegable` al resto de avisos largos;
-  - «sin instalar» repetido en las tarjetas de Herramientas;
-  - separador «·» del disco en los idiomas distintos del inglés (se ve «C: · 382 GB libres»);
-  - el aviso «No hay servicios instalados que encender» del botón «Iniciar todo», que ahora también cuenta procesos de proyecto;
-  - pruebas con DOM de los plegables.
 - **Funciones anotadas:**
   - puente `wolf mcp` por stdio;
   - diagrama de bases al estilo DBeaver;
-  - botón «Actualizar a 8.3.x» de PHP;
   - idiomas vi, th, sv, cs, ro y el;
   - WSL, Sandbox, grabación de terminal, Oh My Posh;
   - instalador de reglas y vídeos de guía;
-  - texto del motivo de CPU en «ram-justo» (D55);
-  - Job Object para cloudflared;
-  - `Metricas.inactividadMs`, que no se usa.
+  - Job Object para cloudflared.
 - **Del plan original:**
   - DNS propio y comodín `*.proyecto.test`;
   - Apache/Caddy y `.htaccess`;
