@@ -730,7 +730,7 @@ function abrirCarpeta(): void {
 
 <style scoped>
 .fila {
-  border-radius: 12px;
+  border-radius: var(--wc-radio-lg);
   border: 1px solid rgba(128, 128, 128, 0.2);
   background: rgba(128, 128, 128, 0.045);
   transition: border-color 0.15s ease;
@@ -744,29 +744,29 @@ function abrirCarpeta(): void {
 .principal {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  padding: 14px 16px 12px;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-3) var(--wc-esp-4) var(--wc-esp-3);
 }
 .punto {
-  margin-top: 7px;
+  margin-top: var(--wc-esp-2);
 }
 .cuerpo {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .linea {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: var(--wc-esp-2) var(--wc-esp-2);
   min-width: 0;
 }
 .nombre {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--wc-texto-md);
   font-weight: 600;
   min-width: 0;
   max-width: 100%;
@@ -775,7 +775,7 @@ function abrirCarpeta(): void {
   font-family: var(--fuente-mono);
 }
 .secundaria {
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
 }
 .dominio {
   font-family: var(--fuente-mono);
@@ -785,18 +785,18 @@ function abrirCarpeta(): void {
 .dominio.seguro {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   color: var(--texto-ok);
 }
 .candado {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
 }
 .https-pendiente {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   color: var(--texto-aviso);
 }
 .https-pendiente .n-icon {
@@ -818,7 +818,7 @@ function abrirCarpeta(): void {
   border-radius: 4px;
 }
 .alias {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.75;
   cursor: default;
 }
@@ -827,13 +827,13 @@ function abrirCarpeta(): void {
 }
 .nota {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.75;
 }
 .acciones {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   flex: none;
 }
 /* Terminal + elegir terminal: un solo control partido. */
@@ -853,19 +853,19 @@ function abrirCarpeta(): void {
 }
 .ruta {
   font-family: var(--fuente-mono);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
 }
 .avisos {
   margin: 2px 0 0;
   padding: 0;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   color: var(--texto-aviso);
 }
 .avisos li {
   list-style: none;
   display: flex;
   align-items: flex-start;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .avisos .n-icon {
   margin-top: 2px;
@@ -874,11 +874,11 @@ function abrirCarpeta(): void {
 .receta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
+  gap: var(--wc-esp-2);
+  font-size: var(--wc-texto-sm);
 }
 .receta-titulo {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
   opacity: 0.76;
 }
@@ -891,8 +891,8 @@ function abrirCarpeta(): void {
 .pie {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 16px 10px 38px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2) var(--wc-esp-4) var(--wc-esp-2) var(--wc-esp-8);
   border-top: 1px solid rgba(128, 128, 128, 0.14);
 }
 </style>

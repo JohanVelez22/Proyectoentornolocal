@@ -155,17 +155,17 @@ function confirmarBorrar(): void {
 .workspace {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
   border: 1px solid rgba(128, 128, 128, 0.2);
-  border-radius: 12px;
+  border-radius: var(--wc-radio-lg);
   background: rgba(128, 128, 128, 0.04);
 }
 .cabecera {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .titulo {
   display: flex;
@@ -183,34 +183,34 @@ function confirmarBorrar(): void {
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .resultado {
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-radius: var(--wc-radio-md);
   background: rgba(128, 128, 128, 0.08);
 }
 .resultado-titulo {
-  margin: 0 0 6px;
-  font-size: 12.5px;
+  margin: 0 0 var(--wc-esp-2);
+  font-size: var(--wc-texto-sm);
   font-weight: 600;
 }
 .filas {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin: 0 0 6px;
+  gap: var(--wc-esp-1);
+  margin: 0 0 var(--wc-esp-2);
   padding: 0;
   list-style: none;
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
 }
 .filas li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 10px;
+  gap: 2px var(--wc-esp-2);
 }
 .filas li.mal .fila-texto {
   color: var(--texto-error, #dc2626);
@@ -228,6 +228,6 @@ function confirmarBorrar(): void {
 .acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--wc-esp-2);
 }
 </style>
