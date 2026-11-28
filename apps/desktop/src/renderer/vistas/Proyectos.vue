@@ -191,18 +191,20 @@ onMounted(() => {
           <span class="vacio-texto">{{ tp.vacio }}</span>
         </template>
         <template #extra>
-          <NButton type="primary" size="large" @click="creandoProyecto = true">
-            <template #icon
-              ><NIcon><Sparkles /></NIcon
-            ></template>
-            {{ textos.nuevoProyecto.boton }}
-          </NButton>
-          <NButton size="large" @click="nuevo">
-            <template #icon
-              ><NIcon><Add /></NIcon
-            ></template>
-            {{ tp.agregar }}
-          </NButton>
+          <div class="vacio-acciones">
+            <NButton type="primary" size="large" @click="creandoProyecto = true">
+              <template #icon
+                ><NIcon><Sparkles /></NIcon
+              ></template>
+              {{ textos.nuevoProyecto.boton }}
+            </NButton>
+            <NButton size="large" @click="nuevo">
+              <template #icon
+                ><NIcon><Add /></NIcon
+              ></template>
+              {{ tp.agregar }}
+            </NButton>
+          </div>
         </template>
       </NEmpty>
     </div>
@@ -281,6 +283,12 @@ onMounted(() => {
   padding: var(--wc-esp-8) 0 var(--wc-esp-8);
   border: 1px dashed rgba(128, 128, 128, 0.3);
   border-radius: var(--wc-radio-lg);
+}
+.vacio-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--wc-esp-3);
 }
 .vacio-titulo {
   display: block;
