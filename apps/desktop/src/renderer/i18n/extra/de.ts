@@ -32,6 +32,25 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'php.parche_destino_invalido':
+        'Der Ordner der PHP-Aktualisierung ist ungültig; es wurde nichts installiert.',
+      'php.parche_sin_novedad': 'PHP {rama} ist bereits auf dem neuesten verfügbaren Patch.',
+      'php.parche_no_arranca':
+        'Der neue PHP-{rama}-Patch startet mit Ihrer php.ini nicht; er wurde verworfen und alles bleibt wie zuvor.',
+      'php.parche_sin_espacio':
+        'Es ist nicht genug freier Speicher für die PHP-Aktualisierung vorhanden: ≈{necesarios} MB nötig, {libres} MB frei.',
+      'php.parche_sin_confirmar':
+        'Die PHP-Änderung wurde nicht bestätigt; es wurde nichts verändert.',
+      'php.parche_no_preparado':
+        'Für PHP {rama} ist noch kein Patch vorbereitet. Bereiten Sie ihn zuerst vor.',
+      'php.parche_sin_anterior':
+        'Für PHP {rama} ist keine frühere Version gespeichert, zu der zurückgekehrt werden könnte.',
+      'php.parche_en_uso':
+        'Es laufen noch PHP-{rama}-Prozesse (zum Beispiel von einem Projekt). Beenden Sie diese und versuchen Sie es erneut; es wurde nichts geändert.',
+      'php.parche_revertido':
+        'Die Änderung von PHP {rama} konnte nicht abgeschlossen werden; alles wurde rückgängig gemacht und die vorherige Version läuft weiter.',
+      'php.parche_no_revertido':
+        'Die Änderung von PHP {rama} konnte weder abgeschlossen noch vollständig rückgängig gemacht werden. Prüfen Sie Dienste und die PHP-Protokolle.',
       'bd.vector_sin_bases': 'Wählen Sie mindestens eine Datenbank.',
       'bd.vector_demasiadas': 'Zu viele Datenbanken in einem einzigen Vorgang.',
       'bd.vector_ocupado':

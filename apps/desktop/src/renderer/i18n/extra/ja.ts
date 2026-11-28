@@ -25,6 +25,23 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'php.parche_destino_invalido':
+        'PHP の更新用フォルダーが正しくありません。何もインストールしていません。',
+      'php.parche_sin_novedad': 'PHP {rama} はすでに利用可能な最新のパッチです。',
+      'php.parche_no_arranca':
+        '新しい PHP {rama} のパッチは php.ini では起動しません。破棄し、すべて元のままです。',
+      'php.parche_sin_espacio':
+        'PHP の更新を準備するための空き容量が足りません。約 {necesarios} MB が必要ですが、残りは {libres} MB です。',
+      'php.parche_sin_confirmar': 'PHP の切り替えが確認されていません。何も変更していません。',
+      'php.parche_no_preparado':
+        'PHP {rama} 用に準備されたパッチはまだありません。先に準備してください。',
+      'php.parche_sin_anterior': 'PHP {rama} には戻れる以前のバージョンが保存されていません。',
+      'php.parche_en_uso':
+        'PHP {rama} のプロセスがまだ実行中です（たとえばプロジェクトのもの）。終了してからもう一度お試しください。何も変更していません。',
+      'php.parche_revertido':
+        'PHP {rama} の切り替えを完了できませんでした。すべて元に戻し、以前のバージョンが引き続き動作しています。',
+      'php.parche_no_revertido':
+        'PHP {rama} の切り替えを完了できず、完全に元に戻すこともできませんでした。サービスと PHP のログをご確認ください。',
       'bd.vector_sin_bases': 'データベースを 1 つ以上選択してください。',
       'bd.vector_demasiadas': '1 回の操作に含まれるデータベースが多すぎます。',
       'bd.vector_ocupado': '別の pgvector 操作が実行中です。終了するまでお待ちください。',

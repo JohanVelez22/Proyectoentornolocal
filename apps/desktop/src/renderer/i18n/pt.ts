@@ -953,6 +953,24 @@ export const pt: Textos = {
       'php.sitio_no_arranco':
         'O PHP próprio de {sitio} não respondeu com a alteração; o estado anterior foi restaurado.',
       'php.sin_puertos_sitio': 'Não restam portas livres para os PHPs próprios dos sites.',
+      'php.parche_destino_invalido':
+        'A pasta da atualização do PHP não é válida; nada foi instalado.',
+      'php.parche_sin_novedad': 'O PHP {rama} já está no último patch disponível.',
+      'php.parche_no_arranca':
+        'O novo patch do PHP {rama} não arranca com o seu php.ini; foi descartado e tudo continua como antes.',
+      'php.parche_sin_espacio':
+        'Não há espaço livre suficiente para preparar a atualização do PHP: são precisos ≈{necesarios} MB e restam {libres} MB.',
+      'php.parche_sin_confirmar': 'Falta a confirmação da mudança do PHP; nada foi alterado.',
+      'php.parche_no_preparado':
+        'Ainda não há um patch preparado para o PHP {rama}. Prepare-o primeiro.',
+      'php.parche_sin_anterior':
+        'O PHP {rama} não tem uma versão anterior guardada para a qual voltar.',
+      'php.parche_en_uso':
+        'Ainda há processos do PHP {rama} em execução (por exemplo, de um projeto). Feche-os e tente novamente; nada foi alterado.',
+      'php.parche_revertido':
+        'Não foi possível concluir a mudança do PHP {rama}; tudo foi desfeito e a versão anterior continua a funcionar.',
+      'php.parche_no_revertido':
+        'Não foi possível concluir a mudança do PHP {rama} nem voltar totalmente atrás. Verifique Serviços e os registos do PHP.',
       'xdebug.launch_invalido':
         'O .vscode/launch.json do projeto não pode ser interpretado; nada foi alterado.',
       'xdebug.launch_no_seguro':

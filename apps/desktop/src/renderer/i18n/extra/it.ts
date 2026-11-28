@@ -31,6 +31,24 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'php.parche_destino_invalido':
+        'La cartella dell’aggiornamento di PHP non è valida; non è stato installato nulla.',
+      'php.parche_sin_novedad': 'PHP {rama} è già all’ultima patch disponibile.',
+      'php.parche_no_arranca':
+        'La nuova patch di PHP {rama} non si avvia con il suo php.ini; è stata scartata e tutto resta come prima.',
+      'php.parche_sin_espacio':
+        'Non c’è abbastanza spazio libero per preparare l’aggiornamento di PHP: servono ≈{necesarios} MB e ne restano {libres} MB.',
+      'php.parche_sin_confirmar':
+        'Manca la conferma del cambio di PHP; non è stato modificato nulla.',
+      'php.parche_no_preparado':
+        'Non c’è ancora una patch preparata per PHP {rama}. La prepari prima.',
+      'php.parche_sin_anterior': 'PHP {rama} non ha una versione precedente salvata a cui tornare.',
+      'php.parche_en_uso':
+        'Ci sono ancora processi PHP {rama} in esecuzione (ad esempio di un progetto). Li chiuda e riprovi; non è stato modificato nulla.',
+      'php.parche_revertido':
+        'Non è stato possibile completare il cambio di PHP {rama}; tutto è stato annullato e la versione precedente continua a funzionare.',
+      'php.parche_no_revertido':
+        'Il cambio di PHP {rama} non è stato completato né annullato del tutto. Controlli Servizi e i registri di PHP.',
       'bd.vector_sin_bases': 'Scelga almeno un database.',
       'bd.vector_demasiadas': 'Troppi database in una sola operazione.',
       'bd.vector_ocupado': 'È già in corso un’altra operazione di pgvector. Attenda che termini.',

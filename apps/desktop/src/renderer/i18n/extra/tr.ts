@@ -28,6 +28,21 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'php.parche_destino_invalido': 'PHP güncelleme klasörü geçerli değil; hiçbir şey kurulmadı.',
+      'php.parche_sin_novedad': 'PHP {rama} zaten mevcut en son yamada.',
+      'php.parche_no_arranca':
+        'PHP {rama} için yeni yama php.ini dosyanızla başlamıyor; atıldı ve her şey eskisi gibi kalıyor.',
+      'php.parche_sin_espacio':
+        'PHP güncellemesini hazırlamak için yeterli boş alan yok: ≈{necesarios} MB gerekiyor, {libres} MB kaldı.',
+      'php.parche_sin_confirmar': 'PHP değişikliği onaylanmadı; hiçbir şeye dokunulmadı.',
+      'php.parche_no_preparado': 'PHP {rama} için henüz hazırlanmış bir yama yok. Önce hazırlayın.',
+      'php.parche_sin_anterior': 'PHP {rama} için geri dönülecek kayıtlı bir önceki sürüm yok.',
+      'php.parche_en_uso':
+        'PHP {rama} süreçleri hâlâ çalışıyor (örneğin bir projeden). Bunları kapatıp yeniden deneyin; hiçbir şey değiştirilmedi.',
+      'php.parche_revertido':
+        'PHP {rama} değişikliği tamamlanamadı; her şey geri alındı ve önceki sürüm çalışmaya devam ediyor.',
+      'php.parche_no_revertido':
+        'PHP {rama} değişikliği ne tamamlanabildi ne de tamamen geri alınabildi. Hizmetler’i ve PHP günlüklerini kontrol edin.',
       'bd.vector_sin_bases': 'En az bir veritabanı seçin.',
       'bd.vector_demasiadas': 'Tek işlemde çok fazla veritabanı var.',
       'bd.vector_ocupado': 'Başka bir pgvector işlemi zaten sürüyor. Bitmesini bekleyin.',

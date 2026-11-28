@@ -944,6 +944,24 @@ export const es = {
       'php.sitio_no_arranco':
         'El PHP propio de {sitio} no respondió con el cambio; se volvió a lo anterior.',
       'php.sin_puertos_sitio': 'No quedan puertos libres para los PHP propios de los sitios.',
+      'php.parche_destino_invalido':
+        'La carpeta de la actualización de PHP no es válida; no se instaló nada.',
+      'php.parche_sin_novedad': 'PHP {rama} ya está en el último parche disponible.',
+      'php.parche_no_arranca':
+        'El parche nuevo de PHP {rama} no arranca con su php.ini; se descartó y todo sigue como antes.',
+      'php.parche_sin_espacio':
+        'No hay espacio libre suficiente para preparar la actualización de PHP: hacen falta ≈{necesarios} MB y quedan {libres} MB.',
+      'php.parche_sin_confirmar': 'Falta la confirmación del cambio de PHP; no se tocó nada.',
+      'php.parche_no_preparado':
+        'Todavía no hay un parche preparado para PHP {rama}. Prepárelo primero.',
+      'php.parche_sin_anterior':
+        'PHP {rama} no tiene una versión anterior guardada a la que volver.',
+      'php.parche_en_uso':
+        'Todavía hay procesos de PHP {rama} en marcha (por ejemplo, de un proyecto). Ciérrelos y vuelva a intentarlo; no se cambió nada.',
+      'php.parche_revertido':
+        'No se pudo completar el cambio de PHP {rama}; se deshizo todo y la versión anterior sigue funcionando.',
+      'php.parche_no_revertido':
+        'No se pudo completar el cambio de PHP {rama} ni volver atrás del todo. Revise Servicios y los registros de PHP.',
       'xdebug.launch_invalido':
         'El .vscode/launch.json del proyecto no se puede interpretar; no se cambió nada.',
       'xdebug.launch_no_seguro':

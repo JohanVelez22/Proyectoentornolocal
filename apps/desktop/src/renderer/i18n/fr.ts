@@ -997,6 +997,25 @@ export const fr: Textos = {
       'php.sitio_no_arranco':
         'Le PHP propre de {sitio} n’a pas répondu avec le changement ; l’état précédent a été rétabli.',
       'php.sin_puertos_sitio': 'Il ne reste aucun port libre pour les PHP propres des sites.',
+      'php.parche_destino_invalido':
+        'Le dossier de la mise à jour de PHP n’est pas valide ; rien n’a été installé.',
+      'php.parche_sin_novedad': 'PHP {rama} est déjà au dernier correctif disponible.',
+      'php.parche_no_arranca':
+        'Le nouveau correctif de PHP {rama} ne démarre pas avec votre php.ini ; il a été écarté et tout reste comme avant.',
+      'php.parche_sin_espacio':
+        'Il n’y a pas assez d’espace libre pour préparer la mise à jour de PHP : il faut ≈{necesarios} Mo et il en reste {libres} Mo.',
+      'php.parche_sin_confirmar':
+        'Le changement de PHP n’a pas été confirmé ; rien n’a été modifié.',
+      'php.parche_no_preparado':
+        'Aucun correctif n’est encore préparé pour PHP {rama}. Préparez-le d’abord.',
+      'php.parche_sin_anterior':
+        'PHP {rama} n’a pas de version précédente enregistrée à laquelle revenir.',
+      'php.parche_en_uso':
+        'Des processus PHP {rama} sont encore en cours (par exemple, ceux d’un projet). Fermez-les et réessayez ; rien n’a été modifié.',
+      'php.parche_revertido':
+        'Le changement de PHP {rama} n’a pas pu aboutir ; tout a été annulé et la version précédente fonctionne toujours.',
+      'php.parche_no_revertido':
+        'Le changement de PHP {rama} n’a pas pu aboutir ni être entièrement annulé. Consultez Services et les journaux de PHP.',
       'xdebug.launch_invalido':
         'Le .vscode/launch.json du projet ne peut pas être interprété ; rien n’a été modifié.',
       'xdebug.launch_no_seguro':

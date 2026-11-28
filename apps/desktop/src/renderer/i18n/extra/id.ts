@@ -27,6 +27,23 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'php.parche_destino_invalido': 'Folder pembaruan PHP tidak valid; tidak ada yang dipasang.',
+      'php.parche_sin_novedad': 'PHP {rama} sudah menggunakan patch terbaru yang tersedia.',
+      'php.parche_no_arranca':
+        'Patch PHP {rama} yang baru tidak dapat berjalan dengan php.ini Anda; patch dibuang dan semuanya tetap seperti semula.',
+      'php.parche_sin_espacio':
+        'Ruang kosong tidak cukup untuk menyiapkan pembaruan PHP: dibutuhkan ≈{necesarios} MB dan tersisa {libres} MB.',
+      'php.parche_sin_confirmar': 'Perubahan PHP belum dikonfirmasi; tidak ada yang diubah.',
+      'php.parche_no_preparado':
+        'Belum ada patch yang disiapkan untuk PHP {rama}. Siapkan terlebih dahulu.',
+      'php.parche_sin_anterior':
+        'PHP {rama} tidak memiliki versi sebelumnya yang tersimpan untuk dikembalikan.',
+      'php.parche_en_uso':
+        'Masih ada proses PHP {rama} yang berjalan (misalnya dari sebuah proyek). Tutup lalu coba lagi; tidak ada yang diubah.',
+      'php.parche_revertido':
+        'Perubahan PHP {rama} tidak dapat diselesaikan; semuanya dibatalkan dan versi sebelumnya tetap berfungsi.',
+      'php.parche_no_revertido':
+        'Perubahan PHP {rama} tidak dapat diselesaikan dan tidak dapat dibatalkan sepenuhnya. Periksa Layanan dan log PHP.',
       'bd.vector_sin_bases': 'Pilih setidaknya satu basis data.',
       'bd.vector_demasiadas': 'Terlalu banyak basis data dalam satu operasi.',
       'bd.vector_ocupado': 'Operasi pgvector lain sedang berjalan. Tunggu hingga selesai.',

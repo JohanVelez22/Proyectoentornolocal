@@ -26,6 +26,21 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'php.parche_destino_invalido': 'PHP अपडेट का फ़ोल्डर मान्य नहीं है; कुछ भी इंस्टॉल नहीं हुआ।',
+      'php.parche_sin_novedad': 'PHP {rama} पहले से उपलब्ध नवीनतम पैच पर है।',
+      'php.parche_no_arranca':
+        'PHP {rama} का नया पैच आपकी php.ini के साथ शुरू नहीं होता; उसे हटा दिया गया और सब कुछ पहले जैसा है।',
+      'php.parche_sin_espacio':
+        'PHP अपडेट तैयार करने के लिए पर्याप्त खाली जगह नहीं है: ≈{necesarios} MB चाहिए और {libres} MB बचे हैं।',
+      'php.parche_sin_confirmar': 'PHP बदलाव की पुष्टि नहीं हुई; कुछ भी नहीं बदला गया।',
+      'php.parche_no_preparado': 'PHP {rama} के लिए अभी कोई पैच तैयार नहीं है। पहले उसे तैयार करें।',
+      'php.parche_sin_anterior': 'PHP {rama} के लिए वापस जाने हेतु कोई पिछला संस्करण सहेजा हुआ नहीं है।',
+      'php.parche_en_uso':
+        'PHP {rama} की प्रक्रियाएँ अभी भी चल रही हैं (उदाहरण के लिए किसी प्रोजेक्ट की)। उन्हें बंद करके फिर प्रयास करें; कुछ नहीं बदला गया।',
+      'php.parche_revertido':
+        'PHP {rama} का बदलाव पूरा नहीं हो सका; सब कुछ पहले जैसा कर दिया गया और पिछला संस्करण चल रहा है।',
+      'php.parche_no_revertido':
+        'PHP {rama} का बदलाव न पूरा हो सका और न ही पूरी तरह वापस लिया जा सका। सेवाएँ और PHP लॉग देखें।',
       'bd.vector_sin_bases': 'कम से कम एक डेटाबेस चुनें।',
       'bd.vector_demasiadas': 'एक ही ऑपरेशन में बहुत अधिक डेटाबेस हैं।',
       'bd.vector_ocupado': 'pgvector का एक और ऑपरेशन पहले से चल रहा है। उसके पूरा होने तक प्रतीक्षा करें।',

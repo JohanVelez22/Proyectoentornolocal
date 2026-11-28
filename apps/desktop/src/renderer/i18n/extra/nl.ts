@@ -32,6 +32,24 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'php.parche_destino_invalido':
+        'De map van de PHP-update is ongeldig; er is niets geïnstalleerd.',
+      'php.parche_sin_novedad': 'PHP {rama} heeft al de nieuwste beschikbare patch.',
+      'php.parche_no_arranca':
+        'De nieuwe PHP {rama}-patch start niet met uw php.ini; hij is verwijderd en alles blijft zoals voorheen.',
+      'php.parche_sin_espacio':
+        'Er is niet genoeg vrije ruimte om de PHP-update voor te bereiden: ≈{necesarios} MB nodig, {libres} MB vrij.',
+      'php.parche_sin_confirmar': 'De PHP-wijziging is niet bevestigd; er is niets aangeraakt.',
+      'php.parche_no_preparado':
+        'Er is nog geen voorbereide patch voor PHP {rama}. Bereid hem eerst voor.',
+      'php.parche_sin_anterior':
+        'PHP {rama} heeft geen opgeslagen vorige versie om naar terug te keren.',
+      'php.parche_en_uso':
+        'Er draaien nog PHP {rama}-processen (bijvoorbeeld van een project). Sluit ze af en probeer het opnieuw; er is niets gewijzigd.',
+      'php.parche_revertido':
+        'De wijziging van PHP {rama} kon niet worden voltooid; alles is ongedaan gemaakt en de vorige versie blijft werken.',
+      'php.parche_no_revertido':
+        'De wijziging van PHP {rama} kon niet worden voltooid en ook niet volledig worden teruggedraaid. Controleer Services en de PHP-logs.',
       'bd.vector_sin_bases': 'Kies minstens één database.',
       'bd.vector_demasiadas': 'Te veel databases in één bewerking.',
       'bd.vector_ocupado': 'Er loopt al een andere pgvector-bewerking. Wacht tot die klaar is.',

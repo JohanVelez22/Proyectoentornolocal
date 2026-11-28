@@ -682,6 +682,17 @@ export const PARAMETROS_ERROR = {
   'php.descarga_fallida': ['detalle'],
   'php.extension_en_uso': ['nombre', 'rama'],
   'php.extension_sin_dll': ['nombre', 'rama'],
+  // Actualización de un parche de PHP al lado (F1)
+  'php.parche_destino_invalido': [],
+  'php.parche_sin_novedad': ['rama'],
+  'php.parche_no_arranca': ['rama'],
+  'php.parche_sin_espacio': ['necesarios', 'libres'],
+  'php.parche_sin_confirmar': [],
+  'php.parche_no_preparado': ['rama'],
+  'php.parche_sin_anterior': ['rama'],
+  'php.parche_en_uso': ['rama'],
+  'php.parche_revertido': ['rama'],
+  'php.parche_no_revertido': ['rama'],
   // Ini por sitio y Xdebug (Task 11)
   'php.sitio_sin_php': [],
   'php.sitio_no_arranco': ['sitio'],

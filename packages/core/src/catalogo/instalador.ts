@@ -131,6 +131,13 @@ export interface OpcionesInstalar {
   sinInstantaneaEntorno?: true;
   /** Cancela la instalación (hoy solo la de Rust la usa para cortar rustup). */
   senal?: AbortSignal;
+  /**
+   * Solo PHP: instala el parche en esta carpeta (dentro de `bin/php-parches/<rama>`) en vez de en
+   * `bin/php/<rama>`. No mira ni reemplaza la rama instalada y no toma instantánea del entorno:
+   * los sitios siguen con la versión actual hasta que se cambie a este parche (ver
+   * `ActualizadorPhp`).
+   */
+  carpetaApartada?: string;
 }
 
 const MARCA = '.pel-version';
@@ -357,8 +364,22 @@ export class Instalador {
         ...(o.confirmarSinHuella ? { confirmarSinHuella: true as const } : {}),
         ...(o.senal ? { senal: o.senal } : {}),
       });
-    const destino = this.rutas.bin(v.servicio, clave);
-    if (await this.instalado(v.servicio, clave)) {
+    const apartado = o.carpetaApartada !== undefined;
+    if (apartado) this.validarCarpetaApartada(v, clave, o.carpetaApartada!);
+    const destino = apartado ? o.carpetaApartada! : this.rutas.bin(v.servicio, clave);
+    if (apartado) {
+      // Idempotente: el parche ya está listo (misma marca) en su carpeta.
+      const marca = await readFile(path.join(destino, MARCA), 'utf8').catch(() => null);
+      const exeApartado = ejecutableDe(v.servicio);
+      if (
+        marca?.trim() === v.version &&
+        exeApartado &&
+        existsSync(path.join(destino, exeApartado))
+      ) {
+        this.emitir(v, 'listo', 100);
+        return;
+      }
+    } else if (await this.instalado(v.servicio, clave)) {
       // Idempotente, salvo que PHP traiga un parche distinto al instalado.
       const actual = await readFile(path.join(destino, MARCA), 'utf8').catch(() => null);
       if (v.servicio !== 'php' || actual === null || actual === v.version) {
@@ -449,6 +470,7 @@ export class Instalador {
     if (
       (v.servicio === 'php' || v.servicio === 'nginx') &&
       !o.sinInstantaneaEntorno &&
+      !apartado &&
       (await this.instalado(v.servicio, clave))
     ) {
       try {
@@ -544,7 +566,7 @@ export class Instalador {
             );
           }
           // Una instalación concurrente ganó: se da por instalada.
-          if (await this.instalado(v.servicio, clave)) return;
+          if (!apartado && (await this.instalado(v.servicio, clave))) return;
           throw e;
         }
       });
@@ -559,6 +581,25 @@ export class Instalador {
       if (reemplazado && !conservarPrevio)
         await rm(previo, { recursive: true, force: true }).catch(() => undefined);
     }
+  }
+
+  /** La carpeta apartada solo vale para PHP y dentro de `bin/php-parches/<rama>`, sin `..`. */
+  private validarCarpetaApartada(v: VersionDisponible, rama: string, carpeta: string): void {
+    const invalido = (): ErrorWolf =>
+      new ErrorWolf(
+        'php.parche_destino_invalido',
+        'La carpeta de destino de la actualización de PHP no es válida; no se instaló nada.',
+      );
+    if (v.servicio !== 'php' || typeof carpeta !== 'string' || carpeta === '') throw invalido();
+    if (carpeta.split(/[\\/]/).includes('..')) throw invalido();
+    let raiz: string;
+    try {
+      raiz = path.resolve(this.rutas.parchesPhp(rama));
+    } catch {
+      throw invalido();
+    }
+    const destino = path.resolve(carpeta);
+    if (!destino.startsWith(raiz + path.sep) || destino === raiz) throw invalido();
   }
 
   private anilloDe(fuente: FuenteFirma): readonly ClavePublica[] {

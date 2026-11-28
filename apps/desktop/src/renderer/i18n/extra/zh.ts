@@ -24,6 +24,20 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'php.parche_destino_invalido': 'PHP 更新文件夹无效；未安装任何内容。',
+      'php.parche_sin_novedad': 'PHP {rama} 已是可用的最新补丁版本。',
+      'php.parche_no_arranca':
+        '新的 PHP {rama} 补丁无法使用您的 php.ini 启动；已丢弃，一切保持原样。',
+      'php.parche_sin_espacio':
+        '可用空间不足，无法准备 PHP 更新：需要约 {necesarios} MB，仅剩 {libres} MB。',
+      'php.parche_sin_confirmar': '尚未确认 PHP 切换；未改动任何内容。',
+      'php.parche_no_preparado': '尚未为 PHP {rama} 准备补丁，请先准备。',
+      'php.parche_sin_anterior': 'PHP {rama} 没有可返回的已保存旧版本。',
+      'php.parche_en_uso':
+        '仍有 PHP {rama} 进程在运行（例如来自某个项目）。请先关闭它们再重试；未做任何更改。',
+      'php.parche_revertido': '无法完成 PHP {rama} 的切换；已撤销全部操作，旧版本仍可正常使用。',
+      'php.parche_no_revertido':
+        'PHP {rama} 的切换既未能完成，也未能完全撤销。请查看“服务”和 PHP 日志。',
       'bd.vector_sin_bases': '请至少选择一个数据库。',
       'bd.vector_demasiadas': '单次操作中的数据库过多。',
       'bd.vector_ocupado': '已有另一个 pgvector 操作正在进行。请等待其完成。',

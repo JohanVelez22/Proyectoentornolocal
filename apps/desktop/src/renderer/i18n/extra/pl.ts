@@ -37,6 +37,24 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'php.parche_destino_invalido':
+        'Folder aktualizacji PHP jest nieprawidłowy; nic nie zainstalowano.',
+      'php.parche_sin_novedad': 'PHP {rama} ma już najnowszą dostępną poprawkę.',
+      'php.parche_no_arranca':
+        'Nowa poprawka PHP {rama} nie uruchamia się z Państwa plikiem php.ini; została odrzucona i wszystko pozostaje jak wcześniej.',
+      'php.parche_sin_espacio':
+        'Brakuje wolnego miejsca na przygotowanie aktualizacji PHP: potrzeba ≈{necesarios} MB, a dostępne jest {libres} MB.',
+      'php.parche_sin_confirmar': 'Zmiana PHP nie została potwierdzona; niczego nie zmieniono.',
+      'php.parche_no_preparado':
+        'Nie ma jeszcze przygotowanej poprawki dla PHP {rama}. Proszę ją najpierw przygotować.',
+      'php.parche_sin_anterior':
+        'PHP {rama} nie ma zapisanej poprzedniej wersji, do której można wrócić.',
+      'php.parche_en_uso':
+        'Nadal działają procesy PHP {rama} (na przykład z projektu). Proszę je zamknąć i spróbować ponownie; nic nie zmieniono.',
+      'php.parche_revertido':
+        'Nie udało się dokończyć zmiany PHP {rama}; wszystko cofnięto i poprzednia wersja nadal działa.',
+      'php.parche_no_revertido':
+        'Nie udało się dokończyć zmiany PHP {rama} ani w pełni jej cofnąć. Proszę sprawdzić Usługi i dzienniki PHP.',
       'bd.vector_sin_bases': 'Wybierz co najmniej jedną bazę.',
       'bd.vector_demasiadas': 'Zbyt wiele baz w jednej operacji.',
       'bd.vector_ocupado': 'Trwa już inna operacja pgvector. Proszę poczekać na jej zakończenie.',

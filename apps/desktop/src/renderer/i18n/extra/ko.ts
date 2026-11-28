@@ -24,6 +24,23 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'php.parche_destino_invalido':
+        'PHP 업데이트 폴더가 올바르지 않습니다. 아무것도 설치하지 않았습니다.',
+      'php.parche_sin_novedad': 'PHP {rama}은(는) 이미 사용 가능한 최신 패치입니다.',
+      'php.parche_no_arranca':
+        '새 PHP {rama} 패치가 php.ini로 시작되지 않아 폐기했으며 모든 것이 이전 그대로입니다.',
+      'php.parche_sin_espacio':
+        'PHP 업데이트를 준비할 여유 공간이 부족합니다. 약 {necesarios}MB가 필요하지만 {libres}MB만 남아 있습니다.',
+      'php.parche_sin_confirmar': 'PHP 변경이 확인되지 않아 아무것도 건드리지 않았습니다.',
+      'php.parche_no_preparado':
+        'PHP {rama}용으로 준비된 패치가 아직 없습니다. 먼저 준비해 주세요.',
+      'php.parche_sin_anterior': 'PHP {rama}에는 되돌아갈 이전 버전이 저장되어 있지 않습니다.',
+      'php.parche_en_uso':
+        'PHP {rama} 프로세스가 아직 실행 중입니다(예: 프로젝트의 프로세스). 종료한 뒤 다시 시도해 주세요. 아무것도 변경하지 않았습니다.',
+      'php.parche_revertido':
+        'PHP {rama} 변경을 완료하지 못했습니다. 모든 것을 되돌렸으며 이전 버전이 계속 작동합니다.',
+      'php.parche_no_revertido':
+        'PHP {rama} 변경을 완료하지 못했고 완전히 되돌리지도 못했습니다. 서비스와 PHP 로그를 확인해 주세요.',
       'bd.vector_sin_bases': '데이터베이스를 하나 이상 선택하십시오.',
       'bd.vector_demasiadas': '한 번의 작업에 데이터베이스가 너무 많습니다.',
       'bd.vector_ocupado': '다른 pgvector 작업이 이미 진행 중입니다. 끝날 때까지 기다리십시오.',

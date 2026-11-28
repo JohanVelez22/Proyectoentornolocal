@@ -1,6 +1,7 @@
 import { realpathSync } from 'node:fs';
 import { mkdir, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { RAMA_VALIDA, claveValida } from './catalogo/comun';
 import { ErrorWolf } from './errores';
 
 import { NOMBRE_CARPETA_ANTERIOR } from './plataforma/carpetas';
@@ -122,6 +123,18 @@ export class Rutas {
 
   bin(servicio: string, version: string): string {
     return path.join(this.base, 'bin', servicio, version);
+  }
+  /**
+   * Parches de PHP instalados al lado (`bin/php-parches/<rama>`), fuera de `bin/php/`: ninguna
+   * lista de versiones los lee, así que no se pueden elegir ni usar hasta que se cambia a ellos.
+   */
+  parchesPhp(rama: string): string {
+    if (!RAMA_VALIDA.test(rama)) throw new Error(`Versión 8.x de PHP no válida: ${String(rama)}`);
+    return path.join(this.base, 'bin', 'php-parches', rama);
+  }
+  parchePhp(rama: string, parche: string): string {
+    if (!claveValida(parche)) throw new Error(`Parche de PHP no válido: ${String(parche)}`);
+    return path.join(this.parchesPhp(rama), parche);
   }
   /**
    * Datos de un servicio: data/<servicio>/<clave>. La clave sale de `claveDatos(version)` (la

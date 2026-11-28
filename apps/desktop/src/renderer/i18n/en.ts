@@ -937,6 +937,21 @@ export const en: Textos = {
       'php.sitio_no_arranco':
         'The own PHP of {sitio} did not respond with the change; the previous settings were restored.',
       'php.sin_puertos_sitio': "There are no free ports left for the sites' own PHP.",
+      'php.parche_destino_invalido': 'The PHP update folder is not valid; nothing was installed.',
+      'php.parche_sin_novedad': 'PHP {rama} is already on the latest available patch.',
+      'php.parche_no_arranca':
+        'The new PHP {rama} patch does not start with your php.ini; it was discarded and everything stays as before.',
+      'php.parche_sin_espacio':
+        'There is not enough free space to prepare the PHP update: ≈{necesarios} MB are needed and {libres} MB are left.',
+      'php.parche_sin_confirmar': 'The PHP change was not confirmed; nothing was touched.',
+      'php.parche_no_preparado': 'There is no prepared patch for PHP {rama} yet. Prepare it first.',
+      'php.parche_sin_anterior': 'PHP {rama} has no saved previous version to go back to.',
+      'php.parche_en_uso':
+        'There are still PHP {rama} processes running (for example, from a project). Close them and try again; nothing was changed.',
+      'php.parche_revertido':
+        'The PHP {rama} change could not be completed; everything was undone and the previous version keeps working.',
+      'php.parche_no_revertido':
+        'The PHP {rama} change could not be completed and could not be fully undone either. Check Services and the PHP logs.',
       'xdebug.launch_invalido':
         'The project .vscode/launch.json cannot be parsed; nothing was changed.',
       'xdebug.launch_no_seguro':
