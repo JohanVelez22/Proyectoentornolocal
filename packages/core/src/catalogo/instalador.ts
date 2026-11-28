@@ -344,6 +344,15 @@ export class Instalador {
       if (servicio === 'php' && RAMA_VALIDA.test(version)) {
         // Los parches guardados al lado y el diario de esa versión no sobreviven a desinstalarla.
         await rm(this.rutas.parchesPhp(version), { recursive: true, force: true });
+        // Una sonda de renombrado suelta y las copias del php.ini que hizo la actualización.
+        await rm(path.join(path.dirname(this.rutas.parchesPhp(version)), `.probe-${version}`), {
+          recursive: true,
+          force: true,
+        });
+        await rm(path.join(path.dirname(this.rutas.phpIni(version)), 'copias-parche'), {
+          recursive: true,
+          force: true,
+        });
         await rm(path.join(path.dirname(this.rutas.phpIni(version)), 'parche.json'), {
           force: true,
         });

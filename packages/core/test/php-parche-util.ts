@@ -186,3 +186,7 @@ export async function montar(
     estado,
   };
 }
+
+/** Donde la prueba en seco deja la carpeta mientras dura (nombre que no es una versión). */
+export const rutaSonda = (rutas: Rutas, rama: string): string =>
+  path.join(path.dirname(rutas.parchesPhp(rama)), `.probe-${rama}`);

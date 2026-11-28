@@ -483,3 +483,26 @@ describe('B8: la copia previa del php.ini no rota las copias del usuario', () =>
     expect(quedan).not.toContain('php.ini-2026-01-01T10-00-00-000Z.txt');
   });
 });
+
+describe('A2: DLL de dependencias en la raíz de PHP', () => {
+  it('copia también las DLL de la raíz que el zip no trae (p. ej. las de imagick) y las lista', async () => {
+    const m = await nuevo();
+    await escribirArbol(m.rutas.bin('php', '8.3'), {
+      'CORE_RL_MagickCore_.dll': 'dependencia de imagick',
+      'LEEME.txt': 'no es una DLL',
+    });
+    const r = await m.actual.preparar('8.3');
+    expect(r.extensionesCopiadas).toContain('CORE_RL_MagickCore_.dll');
+    expect(await readFile(path.join(r.carpeta, 'CORE_RL_MagickCore_.dll'), 'utf8')).toBe(
+      'dependencia de imagick',
+    );
+    expect(existsSync(path.join(r.carpeta, 'LEEME.txt'))).toBe(false);
+    // Lo que el zip ya trae no se pisa.
+    expect(await readFile(path.join(r.carpeta, 'php8.dll'), 'utf8')).toContain(API);
+    const lista = JSON.parse(
+      await readFile(path.join(r.carpeta, '.pel-extensiones-ajenas.json'), 'utf8'),
+    );
+    expect(lista.raiz).toEqual(['CORE_RL_MagickCore_.dll']);
+    expect(lista.ext).toContain('php_xdebug.dll');
+  });
+});

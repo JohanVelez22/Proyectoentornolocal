@@ -73,6 +73,10 @@ const ES: Diccionario = {
         }[String(d['motivo'])] ?? 'no se cumplen las condiciones'
       }.`,
     }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'Un cambio de PHP quedó a medias y no se pudo recuperar',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: no se pudo terminar ni deshacer un cambio de versión interrumpido. Abra Servicios y revise PHP: la versión anterior sigue guardada en la carpeta de parches.`,
+    }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: 'Se recuperó un cambio de PHP interrumpido',
       cuerpo:
@@ -276,6 +280,10 @@ const EN: Diccionario = {
         }[String(d['motivo'])] ?? 'the conditions are not met'
       }.`,
     }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'A PHP change was left half done and could not be recovered',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: an interrupted version change could be neither finished nor undone. Open Services and check PHP: the previous version is still kept in the patches folder.`,
+    }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: 'An interrupted PHP change was recovered',
       cuerpo:
@@ -473,6 +481,10 @@ const PT: Diccionario = {
           carpeta: 'a pasta do projeto não existe',
         }[String(d['motivo'])] ?? 'as condições não são cumpridas'
       }.`,
+    }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'Uma mudança do PHP ficou a meio e não foi possível recuperá-la',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: não foi possível concluir nem desfazer uma mudança de versão interrompida. Abra Serviços e verifique o PHP: a versão anterior continua guardada na pasta de patches.`,
     }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: 'Foi recuperada uma mudança do PHP interrompida',
@@ -685,6 +697,10 @@ const FR: Diccionario = {
         }[String(d['motivo'])] ?? 'les conditions ne sont pas remplies'
       }.`,
     }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'Un changement de PHP est resté inachevé et n’a pas pu être récupéré',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: un changement de version interrompu n’a pu être ni terminé ni annulé. Ouvrez Services et vérifiez PHP : la version précédente reste conservée dans le dossier des correctifs.`,
+    }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: 'Un changement de PHP interrompu a été récupéré',
       cuerpo:
@@ -895,6 +911,10 @@ const DE: Diccionario = {
         }[String(d['motivo'])] ?? 'die Bedingungen sind nicht erfüllt'
       }.`,
     }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'Eine PHP-Änderung blieb unvollständig und konnte nicht behoben werden',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: eine unterbrochene Versionsänderung konnte weder abgeschlossen noch rückgängig gemacht werden. Öffnen Sie Dienste und prüfen Sie PHP: Die vorherige Version bleibt im Patch-Ordner gespeichert.`,
+    }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: 'Eine unterbrochene PHP-Änderung wurde behoben',
       cuerpo:
@@ -1103,6 +1123,10 @@ const IT: Diccionario = {
         }[String(d['motivo'])] ?? 'le condizioni non sono soddisfatte'
       }.`,
     }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'Un cambio di PHP è rimasto a metà e non è stato possibile ripristinarlo',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: un cambio di versione interrotto non si è potuto né completare né annullare. Apra Servizi e controlli PHP: la versione precedente resta conservata nella cartella delle patch.`,
+    }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: 'È stato ripristinato un cambio di PHP interrotto',
       cuerpo:
@@ -1310,6 +1334,10 @@ const RU: Diccionario = {
         }[String(d['motivo'])] ?? 'условия не выполнены'
       }.`,
     }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'Смена PHP осталась незавершённой и не была восстановлена',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: прерванную смену версии не удалось ни завершить, ни отменить. Откройте «Службы» и проверьте PHP: предыдущая версия сохранена в папке исправлений.`,
+    }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: 'Восстановлена прерванная смена PHP',
       cuerpo:
@@ -1513,6 +1541,10 @@ const ZH: Diccionario = {
           carpeta: '项目文件夹不存在',
         }[String(d['motivo'])] ?? '不满足执行条件'
       }。`,
+    }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'PHP 切换中途中断，无法自动恢复',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}：被中断的版本切换既无法完成也无法撤销。请打开“服务”检查 PHP：旧版本仍保存在补丁文件夹中。`,
     }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: '已恢复被中断的 PHP 切换',
@@ -1720,6 +1752,10 @@ const JA: Diccionario = {
           carpeta: 'プロジェクトフォルダが存在しません',
         }[String(d['motivo'])] ?? '実行条件を満たしていません'
       }。`,
+    }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'PHP の切り替えが途中で止まり、復旧できませんでした',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}：中断されたバージョンの切り替えを完了することも元に戻すこともできませんでした。サービスを開いて PHP をご確認ください。以前のバージョンはパッチ用フォルダーに残っています。`,
     }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: '中断された PHP の切り替えを復旧しました',
@@ -1929,6 +1965,10 @@ const KO: Diccionario = {
         }[String(d['motivo'])] ?? '조건을 충족하지 않습니다'
       }.`,
     }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'PHP 전환이 중간에 멈췄고 복구하지 못했습니다',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: 중단된 버전 전환을 끝내지도 되돌리지도 못했습니다. 서비스를 열어 PHP를 확인해 주세요. 이전 버전은 패치 폴더에 그대로 보관되어 있습니다.`,
+    }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: '중단된 PHP 전환을 복구했습니다',
       cuerpo:
@@ -2135,6 +2175,10 @@ const HI: Diccionario = {
           carpeta: 'प्रोजेक्ट का फ़ोल्डर मौजूद नहीं है',
         }[String(d['motivo'])] ?? 'शर्तें पूरी नहीं हुई हैं'
       }।`,
+    }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'PHP का बदलाव अधूरा रह गया और सुधारा नहीं जा सका',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: रुके हुए संस्करण-बदलाव को न पूरा किया जा सका और न पूर्ववत। सेवाएँ खोलकर PHP जाँचें: पिछला संस्करण पैच फ़ोल्डर में सुरक्षित है।`,
     }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: 'रुके हुए PHP बदलाव को सुधारा गया',
@@ -2343,6 +2387,10 @@ const TR: Diccionario = {
           carpeta: 'proje klasörü mevcut değil',
         }[String(d['motivo'])] ?? 'koşullar sağlanmadı'
       }.`,
+    }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'Bir PHP değişikliği yarım kaldı ve kurtarılamadı',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: yarıda kalan bir sürüm değişikliği ne tamamlanabildi ne de geri alınabildi. Hizmetler’i açıp PHP’yi denetleyin: önceki sürüm yama klasöründe saklanıyor.`,
     }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: 'Yarıda kalan bir PHP değişikliği düzeltildi',
@@ -2554,6 +2602,10 @@ const ID: Diccionario = {
         }[String(d['motivo'])] ?? 'ketentuan tidak terpenuhi'
       }.`,
     }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'Perubahan PHP terhenti di tengah jalan dan tidak dapat dipulihkan',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: perubahan versi yang terhenti tidak dapat diselesaikan maupun dibatalkan. Buka Layanan dan periksa PHP: versi sebelumnya masih tersimpan di folder patch.`,
+    }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: 'Perubahan PHP yang terhenti telah dipulihkan',
       cuerpo:
@@ -2760,6 +2812,10 @@ const PL: Diccionario = {
           carpeta: 'folder projektu nie istnieje',
         }[String(d['motivo'])] ?? 'warunki nie zostały spełnione'
       }.`,
+    }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'Zmiana PHP została przerwana w połowie i nie udało się jej odzyskać',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: przerwanej zmiany wersji nie dało się ani dokończyć, ani cofnąć. Proszę otworzyć Usługi i sprawdzić PHP: poprzednia wersja nadal jest przechowywana w folderze poprawek.`,
     }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: 'Odzyskano przerwaną zmianę PHP',
@@ -2971,6 +3027,10 @@ const NL: Diccionario = {
         }[String(d['motivo'])] ?? 'er wordt niet aan de voorwaarden voldaan'
       }.`,
     }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'Een PHP-wijziging bleef half af en kon niet worden hersteld',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: een onderbroken versiewijziging kon niet worden voltooid of ongedaan gemaakt. Open Services en controleer PHP: de vorige versie blijft bewaard in de patchmap.`,
+    }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: 'Een onderbroken PHP-wijziging is hersteld',
       cuerpo:
@@ -3177,6 +3237,10 @@ const UK: Diccionario = {
           carpeta: 'папка проєкту не існує',
         }[String(d['motivo'])] ?? 'умови не виконано'
       }.`,
+    }),
+    'avisos.php_cambio_no_recuperado': (d) => ({
+      titulo: 'Зміна PHP залишилася незавершеною й не була відновлена',
+      cuerpo: `PHP ${limpio(d['rama'], '?')}: перервану зміну версії не вдалося ні завершити, ні скасувати. Відкрийте «Служби» й перевірте PHP: попередня версія збережена в папці виправлень.`,
     }),
     'avisos.php_cambio_recuperado': (d) => ({
       titulo: 'Відновлено перервану зміну PHP',

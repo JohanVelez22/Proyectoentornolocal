@@ -3,7 +3,7 @@ import { readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { escribirEstadoAtomico, type EstadoParche } from '../src/php/actualizarParche';
-import { escribirArbol, montar, type Montaje } from './php-parche-util';
+import { escribirArbol, montar, rutaSonda, type Montaje } from './php-parche-util';
 
 const montajes: Montaje[] = [];
 afterEach(async () => {
@@ -181,14 +181,14 @@ describe('recuperación al arrancar tras un cierre a mitad del cambio', () => {
     await expect(m.actual.plan('8.3')).resolves.toMatchObject({ actual: '8.3.14' });
   });
 
-  it('el cierre durante la prueba en seco deja bin.probe: se devuelve a su sitio', async () => {
+  it('el cierre durante la prueba en seco deja la sonda: se devuelve a su sitio', async () => {
     const m = await preparado();
     await simularCierre(m, 'nada', 'preparado');
-    await rename(bin(m), `${bin(m)}.probe`);
+    await rename(bin(m), rutaSonda(m.rutas, '8.3'));
     const r = await m.actual.recuperarInterrumpidos();
     expect(r[0]?.accion).toBe('revertido');
     expect(await version(bin(m))).toBe('8.3.14');
-    expect(existsSync(`${bin(m)}.probe`)).toBe(false);
+    expect(existsSync(rutaSonda(m.rutas, '8.3'))).toBe(false);
   });
 
   it('sin diario, o con un parche.json ilegible, no hace nada y no lanza', async () => {
@@ -235,5 +235,111 @@ describe('el núcleo recupera antes de encender nada', () => {
     expect(iRec).toBeLessThan(src.indexOf('await supervisor.readoptar()'));
     expect(iRec).toBeLessThan(src.indexOf('nucleo.arranqueAutomatico = nucleo'));
     expect(src).toContain("codigo: 'avisos.php_cambio_recuperado'");
+  });
+});
+
+describe('N1: un diario pendiente bloquea preparar, cambiar y volver hasta recuperarlo', () => {
+  it('cambiar con un diario pendiente recupera primero y luego cambia', async () => {
+    const m = await preparado();
+    await simularCierre(m, 'renombrado2', 'destino-a-bin');
+    const r = await m.actual.cambiar('8.3', { confirmado: true });
+    expect(r.nueva).toBe('8.3.20');
+    expect(await version(bin(m))).toBe('8.3.20');
+    expect((await leerEstado(m)).enCurso).toBeUndefined();
+  });
+
+  it('preparar y volver con un diario pendiente también recuperan antes', async () => {
+    const m = await preparado();
+    await simularCierre(m, 'renombrado1', 'bin-a-guardada');
+    await m.actual.preparar('8.3');
+    expect(await version(bin(m))).toBe('8.3.14');
+    expect((await leerEstado(m)).enCurso).toBeUndefined();
+    await simularCierre(m, 'renombrado2', 'destino-a-bin');
+    await expect(m.actual.volver('8.3', { confirmado: true })).rejects.toMatchObject({
+      codigo: 'php.parche_sin_anterior',
+    });
+    expect(await version(bin(m))).toBe('8.3.14');
+  });
+
+  it('si el diario no se puede recuperar, no se toca nada y se dice php.parche_rama_en_cambio', async () => {
+    const m = await preparado();
+    m.instalar.mockClear();
+    await simularCierre(m, 'nada', 'preparado');
+    // Estado imposible: la versión de bin no es ni la de antes ni la de después.
+    await writeFile(path.join(bin(m), '.pel-version'), '8.3.99');
+    await expect(m.actual.cambiar('8.3', { confirmado: true })).rejects.toMatchObject({
+      codigo: 'php.parche_rama_en_cambio',
+    });
+    await expect(m.actual.preparar('8.3')).rejects.toMatchObject({
+      codigo: 'php.parche_rama_en_cambio',
+    });
+    expect(m.detenerRama).not.toHaveBeenCalled();
+    expect(m.instalar).not.toHaveBeenCalled();
+    expect((await leerEstado(m)).enCurso).toBeDefined();
+  });
+
+  it('la purga de huérfanas no borra las carpetas del diario (de y a)', async () => {
+    const m = await preparado();
+    // Con el diario pendiente y bin a la versión «a», la guardada «de» y «a» no se tocan.
+    await simularCierre(m, 'renombrado2', 'validado');
+    await m.actual.preparar('8.3').catch(() => undefined);
+    expect(existsSync(m.rutas.parchePhp('8.3', '8.3.14'))).toBe(true);
+  });
+});
+
+describe('N3: diario ilegible o con forma inválida', () => {
+  it('un enCurso con forma inválida no se obedece y se avisa como «ilegible»', async () => {
+    const m = await preparado();
+    await escribirEstadoAtomico(
+      rutaEstado(m),
+      JSON.stringify({
+        anterior: null,
+        enCurso: { modo: 'borrar', de: '../x', a: 7, paso: 'xx', previo: 3 },
+      }),
+    );
+    const r = await m.actual.recuperarInterrumpidos();
+    expect(r).toEqual([{ rama: '8.3', accion: 'ilegible', de: '', a: '' }]);
+    expect(await version(bin(m))).toBe('8.3.14');
+    expect(existsSync(m.rutas.parchePhp('8.3', '8.3.20'))).toBe(true);
+  });
+
+  it('un parche.json cortado con bin ausente se avisa como «ilegible» en vez de repetirse en silencio', async () => {
+    const m = await preparado();
+    await rename(bin(m), m.rutas.parchePhp('8.3', '8.3.14'));
+    await writeFile(rutaEstado(m), '{ cortado');
+    const r = await m.actual.recuperarInterrumpidos();
+    expect(r).toEqual([{ rama: '8.3', accion: 'ilegible', de: '', a: '' }]);
+  });
+
+  it('el aviso del núcleo para lo no recuperado tiene código propio', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(path.join(__dirname, '..', 'src', 'nucleo.ts'), 'utf8');
+    expect(src).toContain("codigo: 'avisos.php_cambio_no_recuperado'");
+  });
+});
+
+describe('N5: la sonda no es una versión', () => {
+  it('vive fuera de bin/php y su nombre no es una clave de versión', async () => {
+    const { claveValida } = await import('../src/catalogo/comun');
+    const m = await preparado();
+    const s = rutaSonda(m.rutas, '8.3');
+    expect(claveValida(path.basename(s))).toBe(false);
+    expect(path.dirname(s)).not.toBe(path.dirname(bin(m)));
+  });
+
+  it('una sonda que coexiste con bin se borra al arrancar', async () => {
+    const m = await preparado();
+    await escribirArbol(rutaSonda(m.rutas, '8.3'), { 'php-cgi.exe': 'resto' });
+    await m.actual.recuperarInterrumpidos();
+    expect(existsSync(rutaSonda(m.rutas, '8.3'))).toBe(false);
+    expect(await version(bin(m))).toBe('8.3.14');
+  });
+
+  it('una sonda sin diario y con bin ausente se devuelve a su sitio', async () => {
+    const m = await preparado();
+    await rename(bin(m), rutaSonda(m.rutas, '8.3'));
+    const r = await m.actual.recuperarInterrumpidos();
+    expect(r.map((x) => x.accion)).toEqual(['revertido']);
+    expect(await version(bin(m))).toBe('8.3.14');
   });
 });

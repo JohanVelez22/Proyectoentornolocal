@@ -2078,13 +2078,13 @@ export class Nucleo {
     try {
       for (const r of await this.actualizadorPhp.recuperarInterrumpidos()) {
         if (r.accion === 'limpiado') continue;
-        if (r.accion === 'fallido') {
+        if (r.accion === 'fallido' || r.accion === 'ilegible') {
           console.error(`No se pudo recuperar el cambio de PHP ${r.rama} (${r.de} → ${r.a}).`);
           this.avisos.publicar({
             nivel: 'error',
             tipo: 'servicio-caido',
-            codigo: 'avisos.servicio_caido',
-            datos: { fuente: `php-${r.rama}`, nombre: `PHP ${r.rama}` },
+            codigo: 'avisos.php_cambio_no_recuperado',
+            datos: { fuente: `php-${r.rama}`, rama: r.rama },
             accion: { ruta: 'servicios' },
           });
           continue;

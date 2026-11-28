@@ -307,9 +307,47 @@ export interface EstadoParche {
 /** Qué hizo la recuperación del arranque con un cambio que se interrumpió. */
 export interface RecuperacionPhp {
   rama: string;
-  accion: 'revertido' | 'terminado' | 'limpiado' | 'fallido';
+  accion: 'revertido' | 'terminado' | 'limpiado' | 'fallido' | 'ilegible';
   de: string;
   a: string;
+}
+
+const PASOS_DIARIO: readonly string[] = [
+  'preparado',
+  'bin-a-guardada',
+  'destino-a-bin',
+  'validado',
+];
+const versionOpcional = (v: unknown): v is string | null =>
+  v === null || (typeof v === 'string' && claveValida(v));
+
+/** La forma COMPLETA del diario; cualquier otra cosa no se obedece. */
+function validarEnCurso(x: unknown): EnCursoPhp | null {
+  if (x === null || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  const previo = o['previo'];
+  if (previo === null || typeof previo !== 'object') return null;
+  const p = previo as Record<string, unknown>;
+  if (
+    (o['modo'] !== 'cambiar' && o['modo'] !== 'volver') ||
+    typeof o['de'] !== 'string' ||
+    !claveValida(o['de']) ||
+    typeof o['a'] !== 'string' ||
+    !claveValida(o['a']) ||
+    typeof o['paso'] !== 'string' ||
+    !PASOS_DIARIO.includes(o['paso']) ||
+    !versionOpcional(p['anterior']) ||
+    !versionOpcional(p['nueva'])
+  ) {
+    return null;
+  }
+  return {
+    modo: o['modo'],
+    de: o['de'],
+    a: o['a'],
+    paso: o['paso'] as PasoDiario,
+    previo: { anterior: p['anterior'], nueva: p['nueva'] },
+  };
 }
 
 export class ActualizadorPhp {
@@ -323,6 +361,45 @@ export class ActualizadorPhp {
       throw new ErrorWolf(
         'php.parche_destino_invalido',
         'La carpeta de la actualización de PHP no es válida; no se instaló nada.',
+      );
+    }
+  }
+
+  /**
+   * Dónde deja la carpeta la prueba en seco de renombrado: fuera de `bin/php/` (que lista las
+   * versiones instaladas) y con un nombre que no es una versión.
+   */
+  protected rutaSonda(rama: string): string {
+    return path.join(path.dirname(this.d.rutas.parchesPhp(rama)), `.probe-${rama}`);
+  }
+
+  /**
+   * Un diario pendiente (cierre a mitad de un cambio) se recupera ANTES de preparar, cambiar o
+   * volver. Si no se puede recuperar, no se toca nada: `php.parche_rama_en_cambio`.
+   */
+  protected async exigirSinDiario(rama: string): Promise<void> {
+    const bruto = await this.leerEstadoBruto(rama);
+    const sonda = this.rutaSonda(rama);
+    const hay = bruto.estado?.enCurso;
+    if (bruto.ilegible && bruto.conEnCurso) {
+      throw new ErrorWolf(
+        'php.parche_rama_en_cambio',
+        `Hay un cambio de PHP ${rama} sin terminar y su diario no se puede leer.`,
+        { rama },
+      );
+    }
+    let accion: RecuperacionPhp['accion'] | null = null;
+    try {
+      if (hay) accion = (await this.recuperarRama(rama, bruto.estado!, hay)).accion;
+      else if (existsSync(sonda)) accion = (await this.recuperarSonda(rama)).accion;
+    } catch {
+      accion = 'fallido';
+    }
+    if (accion === 'fallido') {
+      throw new ErrorWolf(
+        'php.parche_rama_en_cambio',
+        `Hay un cambio de PHP ${rama} sin terminar que no se pudo recuperar.`,
+        { rama },
       );
     }
   }
@@ -379,24 +456,41 @@ export class ActualizadorPhp {
 
   /** `parche.json` de la rama, o null si no existe o no se puede leer. */
   protected async leerEstado(rama: string): Promise<EstadoParche | null> {
+    return (await this.leerEstadoBruto(rama)).estado;
+  }
+
+  /**
+   * Como `leerEstado`, y además dice si el diario es de fiar: `ilegible` si el JSON está cortado o
+   * si trae un `enCurso` con la forma incompleta o inválida (que entonces no se obedece).
+   */
+  protected async leerEstadoBruto(
+    rama: string,
+  ): Promise<{ estado: EstadoParche | null; ilegible: boolean; conEnCurso: boolean }> {
     const texto = await readFile(this.rutaEstado(rama), 'utf8').catch(() => null);
-    if (texto === null) return null;
+    if (texto === null) return { estado: null, ilegible: false, conEnCurso: false };
+    let e: unknown;
     try {
-      const e: unknown = JSON.parse(texto);
-      if (e === null || typeof e !== 'object') return null;
-      const o = e as Record<string, unknown>;
-      const enCurso = o['enCurso'] as EnCursoPhp | undefined;
-      return {
+      e = JSON.parse(texto);
+    } catch {
+      return { estado: null, ilegible: true, conEnCurso: false };
+    }
+    if (e === null || typeof e !== 'object') {
+      return { estado: null, ilegible: true, conEnCurso: false };
+    }
+    const o = e as Record<string, unknown>;
+    const crudo = o['enCurso'];
+    const conEnCurso = crudo !== undefined;
+    const enCurso = conEnCurso ? validarEnCurso(crudo) : null;
+    return {
+      estado: {
         anterior: typeof o['anterior'] === 'string' ? o['anterior'] : null,
         nueva: typeof o['nueva'] === 'string' ? o['nueva'] : null,
         ...(typeof o['fecha'] === 'string' ? { fecha: o['fecha'] } : {}),
-        ...(enCurso && typeof enCurso === 'object' && typeof enCurso.de === 'string'
-          ? { enCurso }
-          : {}),
-      };
-    } catch {
-      return null;
-    }
+        ...(enCurso ? { enCurso } : {}),
+      },
+      ilegible: conEnCurso && enCurso === null,
+      conEnCurso,
+    };
   }
 
   /** Escribe `parche.json` de forma atómica. */
@@ -428,7 +522,8 @@ export class ActualizadorPhp {
     let ajenas: string[] = [];
     try {
       const l: unknown = JSON.parse(await readFile(path.join(carpeta, MARCA_AJENAS), 'utf8'));
-      if (Array.isArray(l)) ajenas = l.filter((x): x is string => typeof x === 'string');
+      const ext = Array.isArray(l) ? l : (l as { ext?: unknown } | null)?.ext;
+      if (Array.isArray(ext)) ajenas = ext.filter((x): x is string => typeof x === 'string');
     } catch {
       return [];
     }
@@ -528,6 +623,8 @@ export class ActualizadorPhp {
   }
 
   private async prepararBajoCerrojo(rama: string): Promise<ParchePreparado> {
+    this.validarRama(rama);
+    await this.exigirSinDiario(rama);
     const plan = await this.plan(rama);
     if (plan.nueva === null) {
       throw new ErrorWolf('php.parche_sin_novedad', `PHP ${rama} ya está al día.`, { rama });
@@ -611,9 +708,14 @@ export class ActualizadorPhp {
       );
       // Solo ahora, con el parche nuevo ya arrancado, se borra lo que quedó superado o a medias:
       // se conserva la versión anterior y este parche, nada más (una sola por delante).
+      const enCurso = (await this.leerEstado(rama))?.enCurso;
       await this.purgarHuerfanas(
         rama,
-        new Set([nueva, ...(plan.anteriorGuardado ? [plan.anteriorGuardado] : [])]),
+        new Set([
+          nueva,
+          ...(plan.anteriorGuardado ? [plan.anteriorGuardado] : []),
+          ...(enCurso ? [enCurso.de, enCurso.a] : []),
+        ]),
       );
       return {
         rama,
@@ -649,8 +751,23 @@ export class ActualizadorPhp {
       await copyFile(path.join(origen, archivo), path.join(destino, archivo));
       copiadas.push(archivo);
     }
-    await writeFile(path.join(carpeta, MARCA_AJENAS), JSON.stringify(copiadas), 'utf8');
-    return copiadas;
+    // Dependencias en la raíz de PHP que el zip no trae (p. ej. las CORE_RL_* de imagick).
+    const raizOrigen = this.d.rutas.bin('php', rama);
+    const enRaiz = new Set(
+      (await readdir(carpeta).catch(() => [] as string[])).map((n) => n.toLowerCase()),
+    );
+    const raiz: string[] = [];
+    for (const archivo of (await readdir(raizOrigen).catch(() => [] as string[])).sort()) {
+      if (!/\.dll$/i.test(archivo) || enRaiz.has(archivo.toLowerCase())) continue;
+      await copyFile(path.join(raizOrigen, archivo), path.join(carpeta, archivo));
+      raiz.push(archivo);
+    }
+    await writeFile(
+      path.join(carpeta, MARCA_AJENAS),
+      JSON.stringify({ ext: copiadas, raiz }),
+      'utf8',
+    );
+    return [...copiadas, ...raiz];
   }
 
   /**
@@ -691,6 +808,7 @@ export class ActualizadorPhp {
     modo: 'cambiar' | 'volver',
   ): Promise<ResultadoCambioParche> {
     const { rutas } = this.d;
+    await this.exigirSinDiario(rama);
     const actual = await this.d.instalador.versionInstalada('php', rama);
     const guardados = await this.guardados(rama);
     const anterior = await this.anteriorDe(rama, guardados);
@@ -769,7 +887,7 @@ export class ActualizadorPhp {
     const deshacer: (() => Promise<void>)[] = [];
     let arranqueIntentado = false;
     let sondaFuera = false;
-    const sonda = `${carpetaBin}.probe`;
+    const sonda = this.rutaSonda(rama);
     const mover = (de: string, a: string): Promise<void> =>
       renombrarConReintentos(
         de,
@@ -924,26 +1042,69 @@ export class ActualizadorPhp {
    * proyecto): si un cambio quedó a medias (diario `enCurso` en `parche.json`), lo termina si el
    * PHP nuevo ya estaba validado y, si no, lo deshace. Decide por el último paso confirmado y por
    * lo que hay de verdad en disco (la marca de versión de `bin/php/<versión>`), no por
-   * suposiciones. Devuelve lo que hizo en cada versión para avisar al usuario.
+   * suposiciones. Una sonda de renombrado suelta se devuelve a su sitio (o se borra si bin ya
+   * está). Un diario que no se puede leer, o con la forma inválida, se avisa como `ilegible`.
+   * Devuelve lo que hizo en cada versión para avisar al usuario.
    */
   recuperarInterrumpidos(): Promise<RecuperacionPhp[]> {
     return this.d.cerrojos.con('php', async () => {
       const raiz = path.dirname(path.dirname(this.d.rutas.phpIni('_')));
+      const parches = path.dirname(this.d.rutas.parchesPhp('0.0'));
+      const ramas = new Set<string>();
+      for (const n of await readdir(raiz).catch(() => [] as string[])) {
+        if (RAMA_VALIDA.test(n) && n.includes('.')) ramas.add(n);
+      }
+      for (const n of await readdir(parches).catch(() => [] as string[])) {
+        const m = /^\.probe-(\d{1,4}\.\d{1,4})$/.exec(n);
+        if (m) ramas.add(m[1]!);
+      }
       const res: RecuperacionPhp[] = [];
-      for (const rama of await readdir(raiz).catch(() => [] as string[])) {
-        if (!RAMA_VALIDA.test(rama) || !rama.includes('.')) continue;
-        const estado = await this.leerEstado(rama);
-        if (!estado?.enCurso) continue;
-        const e = estado.enCurso;
+      for (const rama of [...ramas].sort()) {
+        const bruto = await this.leerEstadoBruto(rama);
+        const enCurso = bruto.estado?.enCurso;
+        const sinDatos = { rama, de: '', a: '' };
         try {
-          res.push(await this.recuperarRama(rama, estado, e));
+          if (enCurso) {
+            res.push(await this.recuperarRama(rama, bruto.estado!, enCurso));
+          } else if (bruto.ilegible && bruto.conEnCurso) {
+            // Un diario con la forma inválida no se obedece: se avisa, no se adivina.
+            res.push({ ...sinDatos, accion: 'ilegible' });
+          } else if (existsSync(this.rutaSonda(rama))) {
+            res.push(await this.recuperarSonda(rama));
+          } else if (bruto.ilegible && !existsSync(this.d.rutas.bin('php', rama))) {
+            // parche.json cortado y la versión no está: algo se interrumpió y no se puede leer.
+            res.push({ ...sinDatos, accion: 'ilegible' });
+          }
         } catch {
           // Se deja el diario para el próximo arranque.
-          res.push({ rama, accion: 'fallido', de: e.de, a: e.a });
+          res.push({ rama, accion: 'fallido', de: enCurso?.de ?? '', a: enCurso?.a ?? '' });
         }
       }
       return res;
     });
+  }
+
+  /** Una sonda sin diario: se devuelve a bin si falta; si bin existe, la sonda sobra y se borra. */
+  private async recuperarSonda(rama: string): Promise<RecuperacionPhp> {
+    const carpetaBin = this.d.rutas.bin('php', rama);
+    const sonda = this.rutaSonda(rama);
+    const base = { rama, de: '', a: '' };
+    if (existsSync(carpetaBin)) {
+      await (this.d.borrar ?? borrarCarpeta)(sonda);
+      return { ...base, accion: 'limpiado' };
+    }
+    await this.moverSinPerder(sonda, carpetaBin);
+    return { ...base, accion: 'revertido' };
+  }
+
+  private moverSinPerder(de: string, a: string): Promise<void> {
+    return renombrarConReintentos(
+      de,
+      a,
+      this.d.renombrar ?? rename,
+      this.d.intentosRenombrar ?? 150,
+      this.d.esperar,
+    );
   }
 
   private async recuperarRama(
@@ -955,15 +1116,8 @@ export class ActualizadorPhp {
     const carpetaBin = rutas.bin('php', rama);
     const guardada = this.rutaParche(rama, e.de);
     const destino = this.rutaParche(rama, e.a);
-    const sonda = `${carpetaBin}.probe`;
-    const mover = (de: string, a: string): Promise<void> =>
-      renombrarConReintentos(
-        de,
-        a,
-        this.d.renombrar ?? rename,
-        this.d.intentosRenombrar ?? 150,
-        this.d.esperar,
-      );
+    const sonda = this.rutaSonda(rama);
+    const mover = (de: string, a: string): Promise<void> => this.moverSinPerder(de, a);
     const resultado = (accion: RecuperacionPhp['accion']): RecuperacionPhp => ({
       rama,
       accion,
@@ -982,9 +1136,10 @@ export class ActualizadorPhp {
       }
     };
 
-    // Un cierre durante la prueba en seco de renombrado deja la carpeta como `bin.probe`.
+    // Un cierre durante la prueba en seco de renombrado deja la carpeta como sonda.
     const desdeSonda = existsSync(sonda) && !existsSync(carpetaBin);
     if (desdeSonda) await mover(sonda, carpetaBin);
+    else if (existsSync(sonda)) await (this.d.borrar ?? borrarCarpeta)(sonda);
 
     if (!existsSync(carpetaBin)) {
       // Entre los dos renombrados: la versión que había está guardada al lado.

@@ -215,8 +215,14 @@ describe('B6: desinstalar una versión de PHP limpia lo suyo', () => {
     const estado = path.join(path.dirname(rutas.phpIni('8.3')), 'parche.json');
     await mkdir(path.dirname(estado), { recursive: true });
     await writeFile(estado, '{"anterior":null}');
+    const sonda = path.join(path.dirname(rutas.parchesPhp('8.3')), '.probe-8.3');
+    await mkdir(sonda, { recursive: true });
+    const copias = path.join(path.dirname(rutas.phpIni('8.3')), 'copias-parche');
+    await mkdir(copias, { recursive: true });
     const inst = new Instalador(rutas, eventos, fetchDe(zipNuevo));
     await inst.desinstalar('php', '8.3');
+    expect(existsSync(sonda)).toBe(false);
+    expect(existsSync(copias)).toBe(false);
     expect(existsSync(rutas.bin('php', '8.3'))).toBe(false);
     expect(existsSync(rutas.parchesPhp('8.3'))).toBe(false);
     expect(existsSync(estado)).toBe(false);

@@ -2,7 +2,15 @@ import { existsSync } from 'node:fs';
 import { readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { API, fotoDe, INI, montar, versionCatalogo, type Montaje } from './php-parche-util';
+import {
+  API,
+  fotoDe,
+  INI,
+  montar,
+  rutaSonda,
+  versionCatalogo,
+  type Montaje,
+} from './php-parche-util';
 
 const montajes: Montaje[] = [];
 afterEach(async () => {
@@ -161,7 +169,7 @@ describe('ActualizadorPhp.cambiar', () => {
             renombrar: async (de, a) => {
               llamadasRename += 1;
               const n = llamadasRename;
-              // Las llamadas 1 y 2 son la prueba en seco (bin → bin.probe → bin).
+              // Las llamadas 1 y 2 son la prueba en seco (bin → sonda → bin).
               if (i === 1 && n === 3) throw errno('EIO');
               if (i === 2 && n === 4) throw errno('ENOSPC');
               await rename(de, a);
@@ -333,13 +341,13 @@ describe('una sola versión anterior por rama', () => {
 });
 
 describe('M3 y M4: bloqueos que impiden cambiar', () => {
-  it('la prueba en seco (bin → bin.probe → bin) detecta un bloqueo y aborta con php.parche_en_uso sin tocar nada', async () => {
+  it('la prueba en seco (bin → sonda → bin) detecta un bloqueo y aborta con php.parche_en_uso sin tocar nada', async () => {
     const llamadas: string[] = [];
     const m = await preparado({
       extra: {
         renombrar: async (de, a) => {
           llamadas.push(`${path.basename(de)}→${path.basename(a)}`);
-          if (a.endsWith('.probe')) throw errno('EPERM'); // un proceso (elevado, de otro usuario) la tiene abierta
+          if (a.includes('.probe-')) throw errno('EPERM'); // un proceso (elevado, de otro usuario) la tiene abierta
           await rename(de, a);
         },
       },
@@ -350,10 +358,10 @@ describe('M3 y M4: bloqueos que impiden cambiar', () => {
     await expect(m.actual.cambiar('8.3', { confirmado: true })).rejects.toMatchObject({
       codigo: 'php.parche_en_uso',
     });
-    expect(llamadas).toEqual(['8.3→8.3.probe']);
+    expect(llamadas).toEqual(['8.3→.probe-8.3']);
     expect(await fotoDe(bin(m))).toEqual(antesBin);
     expect(await fotoDe(m.rutas.parchesPhp('8.3'))).toEqual(antesParches);
-    expect(existsSync(`${bin(m)}.probe`)).toBe(false);
+    expect(existsSync(rutaSonda(m.rutas, '8.3'))).toBe(false);
     expect(m.llamadas.at(-1)).toBe('arrancarRama');
     expect(existsSync(estadoJson(m))).toBe(false);
   });
@@ -362,7 +370,7 @@ describe('M3 y M4: bloqueos que impiden cambiar', () => {
     const m = await preparado({
       extra: {
         renombrar: async (de, a) => {
-          if (de.endsWith('.probe')) throw errno('EIO');
+          if (de.includes('.probe-')) throw errno('EIO');
           await rename(de, a);
         },
       },
@@ -370,7 +378,7 @@ describe('M3 y M4: bloqueos que impiden cambiar', () => {
     await expect(m.actual.cambiar('8.3', { confirmado: true })).rejects.toMatchObject({
       codigo: 'php.parche_no_revertido',
     });
-    expect(existsSync(`${bin(m)}.probe`)).toBe(true);
+    expect(existsSync(rutaSonda(m.rutas, '8.3'))).toBe(true);
     const e = JSON.parse(await readFile(estadoJson(m), 'utf8'));
     expect(e.enCurso.paso).toBe('preparado');
   });
@@ -381,7 +389,7 @@ describe('M3 y M4: bloqueos que impiden cambiar', () => {
       extra: {
         intentosRenombrar: 150,
         renombrar: async (de, a) => {
-          if (a.endsWith('.probe') || de.endsWith('.probe')) return rename(de, a);
+          if (a.includes('.probe-') || de.includes('.probe-')) return rename(de, a);
           if (de === bin(m0.m)) {
             intentos += 1;
             throw errno('EBUSY');
