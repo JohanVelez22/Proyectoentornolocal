@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import {
   copyFile,
@@ -197,10 +198,50 @@ export function procesosPhpDeCarpeta(procesos: ProcesoUsuario[], carpeta: string
     .map((p) => p.pid);
 }
 
-const escribirEstadoReal = async (ruta: string, texto: string): Promise<void> => {
+/**
+ * Escritura atómica (archivo temporal y renombrado): un cierre a mitad no deja un `parche.json`
+ * cortado. Es lo que usa el diario del cambio.
+ */
+export async function escribirEstadoAtomico(ruta: string, texto: string): Promise<void> {
   await mkdir(path.dirname(ruta), { recursive: true });
-  await writeFile(ruta, texto, 'utf8');
-};
+  const tmp = `${ruta}.tmp-${randomUUID().slice(0, 8)}`;
+  try {
+    await writeFile(tmp, texto, 'utf8');
+    await renombrarConReintentos(tmp, ruta, rename, 20);
+  } catch (e) {
+    await rm(tmp, { force: true }).catch(() => undefined);
+    throw e;
+  }
+}
+
+/** Último paso confirmado del intercambio (el diario se escribe antes de cada paso siguiente). */
+export type PasoDiario = 'preparado' | 'bin-a-guardada' | 'destino-a-bin' | 'validado';
+
+export interface EnCursoPhp {
+  modo: 'cambiar' | 'volver';
+  /** Versión que estaba en `bin/php/<rama>` al empezar. */
+  de: string;
+  /** Versión a la que se cambia. */
+  a: string;
+  paso: PasoDiario;
+  /** Lo que decía el estado antes de empezar (para volver a ello si se deshace). */
+  previo: { anterior: string | null; nueva: string | null };
+}
+
+export interface EstadoParche {
+  anterior: string | null;
+  nueva?: string | null;
+  fecha?: string;
+  enCurso?: EnCursoPhp;
+}
+
+/** Qué hizo la recuperación del arranque con un cambio que se interrumpió. */
+export interface RecuperacionPhp {
+  rama: string;
+  accion: 'revertido' | 'terminado' | 'limpiado' | 'fallido';
+  de: string;
+  a: string;
+}
 
 export class ActualizadorPhp {
   constructor(private readonly d: DepsActualizadorPhp) {}
@@ -231,14 +272,40 @@ export class ActualizadorPhp {
 
   /** Lo guardado por un cambio anterior (`parche.json`): el parche previo, si sigue ahí. */
   protected async anteriorDe(rama: string, guardados: string[]): Promise<string | null> {
+    // Siempre del diario (`parche.json`), y solo si esa carpeta sigue ahí con su marca de versión
+    // intacta (`guardados`): nunca se deduce por el orden de las carpetas.
+    const a = (await this.leerEstado(rama))?.anterior;
+    return typeof a === 'string' && guardados.includes(a) ? a : null;
+  }
+
+  /** `parche.json` de la rama, o null si no existe o no se puede leer. */
+  protected async leerEstado(rama: string): Promise<EstadoParche | null> {
     const texto = await readFile(this.rutaEstado(rama), 'utf8').catch(() => null);
     if (texto === null) return null;
     try {
-      const a: unknown = (JSON.parse(texto) as { anterior?: unknown }).anterior;
-      return typeof a === 'string' && guardados.includes(a) ? a : null;
+      const e: unknown = JSON.parse(texto);
+      if (e === null || typeof e !== 'object') return null;
+      const o = e as Record<string, unknown>;
+      const enCurso = o['enCurso'] as EnCursoPhp | undefined;
+      return {
+        anterior: typeof o['anterior'] === 'string' ? o['anterior'] : null,
+        nueva: typeof o['nueva'] === 'string' ? o['nueva'] : null,
+        ...(typeof o['fecha'] === 'string' ? { fecha: o['fecha'] } : {}),
+        ...(enCurso && typeof enCurso === 'object' && typeof enCurso.de === 'string'
+          ? { enCurso }
+          : {}),
+      };
     } catch {
       return null;
     }
+  }
+
+  /** Escribe `parche.json` de forma atómica. */
+  protected escribirEstado(rama: string, estado: EstadoParche): Promise<void> {
+    return (this.d.escribirEstado ?? escribirEstadoAtomico)(
+      this.rutaEstado(rama),
+      JSON.stringify(estado),
+    );
   }
 
   private async versionCatalogo(rama: string, actual: string): Promise<VersionDisponible | null> {
@@ -547,7 +614,9 @@ export class ActualizadorPhp {
       });
     }
 
-    // 2) Intercambiar las carpetas, con la deshecha lista en una pila.
+    // 2) Intercambiar las carpetas. El diario (`parche.json` con `enCurso`) se escribe de forma
+    // atómica antes de CADA paso, con el último paso confirmado: si el proceso muere a mitad, el
+    // arranque lo termina o lo deshace (`recuperarInterrumpidos`).
     const deshacer: (() => Promise<void>)[] = [];
     let arranqueIntentado = false;
     const mover = (de: string, a: string): Promise<void> =>
@@ -559,12 +628,23 @@ export class ActualizadorPhp {
         this.d.esperar,
       );
     const rutaIni = existsSync(rutas.phpIni(rama)) ? rutas.phpIni(rama) : null;
+    const estadoPrevio = await this.leerEstado(rama);
+    const previo = { anterior: estadoPrevio?.anterior ?? null, nueva: estadoPrevio?.nueva ?? null };
+    const diario = (paso: PasoDiario): Promise<void> =>
+      this.escribirEstado(rama, {
+        ...previo,
+        ...(estadoPrevio?.fecha ? { fecha: estadoPrevio.fecha } : {}),
+        enCurso: { modo, de: actual, a: destino, paso, previo },
+      });
     try {
       await mkdir(rutas.parchesPhp(rama), { recursive: true });
+      await diario('preparado');
       await mover(carpetaBin, carpetaGuardada);
       deshacer.push(() => mover(carpetaGuardada, carpetaBin));
+      await diario('bin-a-guardada');
       await mover(carpetaDestino, carpetaBin);
       deshacer.push(() => mover(carpetaBin, carpetaDestino));
+      await diario('destino-a-bin');
       const informada = await this.d.probarPhp(carpetaBin, rutaIni).catch((e: unknown) => {
         throw new ErrorWolf(
           'php.parche_no_arranca',
@@ -579,19 +659,16 @@ export class ActualizadorPhp {
           { rama },
         );
       }
+      await diario('validado');
       if (habiaProcesos) {
         arranqueIntentado = true;
         await this.d.arrancarRama(rama);
       }
-      const nuevoAnterior = modo === 'cambiar' ? actual : null;
-      await (this.d.escribirEstado ?? escribirEstadoReal)(
-        this.rutaEstado(rama),
-        JSON.stringify({
-          anterior: nuevoAnterior,
-          nueva: destino,
-          fecha: (this.d.ahora ?? (() => new Date()))().toISOString(),
-        }),
-      );
+      await this.escribirEstado(rama, {
+        anterior: modo === 'cambiar' ? actual : null,
+        nueva: destino,
+        fecha: (this.d.ahora ?? (() => new Date()))().toISOString(),
+      });
     } catch (e) {
       let fallos = 0;
       if (arranqueIntentado) await this.d.detenerRama(rama).catch(() => undefined);
@@ -606,11 +683,21 @@ export class ActualizadorPhp {
         });
       }
       if (fallos > 0) {
+        // El diario se queda: el próximo arranque termina de deshacerlo.
         throw new ErrorWolf(
           'php.parche_no_revertido',
           `No se pudo cambiar PHP ${rama} ni volver atrás del todo: ${e instanceof Error ? e.message : String(e)}`,
           { rama },
         );
+      }
+      // Deshecho del todo: el diario ya no hace falta (si no se puede borrar, la recuperación lo limpia).
+      if (estadoPrevio === null) {
+        await rm(this.rutaEstado(rama), { force: true }).catch(() => undefined);
+      } else {
+        await this.escribirEstado(rama, {
+          ...previo,
+          ...(estadoPrevio.fecha ? { fecha: estadoPrevio.fecha } : {}),
+        }).catch(() => undefined);
       }
       if (e instanceof ErrorWolf && e.codigo === 'php.parche_no_arranca') throw e;
       throw new ErrorWolf(
@@ -631,5 +718,107 @@ export class ActualizadorPhp {
       );
     }
     return { rama, anterior: actual, nueva: destino, reiniciado: habiaProcesos, borrada };
+  }
+  /**
+   * Al arrancar el núcleo, ANTES de encender ningún PHP (autoarranque, «Iniciar todo», procesos de
+   * proyecto): si un cambio quedó a medias (diario `enCurso` en `parche.json`), lo termina si el
+   * PHP nuevo ya estaba validado y, si no, lo deshace. Decide por el último paso confirmado y por
+   * lo que hay de verdad en disco (la marca de versión de `bin/php/<versión>`), no por
+   * suposiciones. Devuelve lo que hizo en cada versión para avisar al usuario.
+   */
+  recuperarInterrumpidos(): Promise<RecuperacionPhp[]> {
+    return this.d.cerrojos.con('php', async () => {
+      const raiz = path.dirname(path.dirname(this.d.rutas.phpIni('_')));
+      const res: RecuperacionPhp[] = [];
+      for (const rama of await readdir(raiz).catch(() => [] as string[])) {
+        if (!RAMA_VALIDA.test(rama) || !rama.includes('.')) continue;
+        const estado = await this.leerEstado(rama);
+        if (!estado?.enCurso) continue;
+        const e = estado.enCurso;
+        try {
+          res.push(await this.recuperarRama(rama, estado, e));
+        } catch {
+          // Se deja el diario para el próximo arranque.
+          res.push({ rama, accion: 'fallido', de: e.de, a: e.a });
+        }
+      }
+      return res;
+    });
+  }
+
+  private async recuperarRama(
+    rama: string,
+    estado: EstadoParche,
+    e: EnCursoPhp,
+  ): Promise<RecuperacionPhp> {
+    const { rutas } = this.d;
+    const carpetaBin = rutas.bin('php', rama);
+    const guardada = rutas.parchePhp(rama, e.de);
+    const destino = rutas.parchePhp(rama, e.a);
+    const sonda = `${carpetaBin}.probe`;
+    const mover = (de: string, a: string): Promise<void> =>
+      renombrarConReintentos(
+        de,
+        a,
+        this.d.renombrar ?? rename,
+        this.d.intentosRenombrar ?? 150,
+        this.d.esperar,
+      );
+    const resultado = (accion: RecuperacionPhp['accion']): RecuperacionPhp => ({
+      rama,
+      accion,
+      de: e.de,
+      a: e.a,
+    });
+    /** El diario ya no hace falta: el estado vuelve a lo que era antes de empezar. */
+    const dejarComoAntes = async (): Promise<void> => {
+      if (e.previo.anterior === null && e.previo.nueva === null && !estado.fecha) {
+        await rm(this.rutaEstado(rama), { force: true });
+      } else {
+        await this.escribirEstado(rama, {
+          ...e.previo,
+          ...(estado.fecha ? { fecha: estado.fecha } : {}),
+        });
+      }
+    };
+
+    // Un cierre durante la prueba en seco de renombrado deja la carpeta como `bin.probe`.
+    const desdeSonda = existsSync(sonda) && !existsSync(carpetaBin);
+    if (desdeSonda) await mover(sonda, carpetaBin);
+
+    if (!existsSync(carpetaBin)) {
+      // Entre los dos renombrados: la versión que había está guardada al lado.
+      if (!existsSync(guardada)) return resultado('fallido');
+      await mover(guardada, carpetaBin);
+      await dejarComoAntes();
+      return resultado('revertido');
+    }
+    const version = await this.d.instalador.versionInstalada('php', rama);
+    if (version === e.de) {
+      // No llegó a moverse nada (o ya estaba deshecho).
+      await dejarComoAntes();
+      return resultado(desdeSonda ? 'revertido' : 'limpiado');
+    }
+    if (version !== e.a) return resultado('fallido');
+    if (e.paso === 'validado') {
+      // El PHP nuevo ya había arrancado bien: se da el cambio por hecho.
+      await this.escribirEstado(rama, {
+        anterior: e.modo === 'cambiar' ? e.de : null,
+        nueva: e.a,
+        fecha: (this.d.ahora ?? (() => new Date()))().toISOString(),
+      });
+      if (e.modo === 'cambiar' && e.previo.anterior && e.previo.anterior !== e.de) {
+        await rm(rutas.parchePhp(rama, e.previo.anterior), { recursive: true, force: true }).catch(
+          () => undefined,
+        );
+      }
+      return resultado('terminado');
+    }
+    // El PHP nuevo estaba activo sin validar: se vuelve a la versión que había.
+    if (!existsSync(guardada) || existsSync(destino)) return resultado('fallido');
+    await mover(carpetaBin, destino);
+    await mover(guardada, carpetaBin);
+    await dejarComoAntes();
+    return resultado('revertido');
   }
 }

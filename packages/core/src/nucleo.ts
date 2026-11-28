@@ -1962,6 +1962,8 @@ export class Nucleo {
     // Solo consulta motores que ya mostraron contenedores en marcha (nada si nunca se abrió la pantalla).
     nucleo.contenedores.iniciarVigilancia();
     o.alIniciar?.(eventos);
+    // Antes que nada: un cambio de PHP a medias se termina o se deshace (sin PHP encendido).
+    await nucleo.recuperarCambiosPhp();
     try {
       await supervisor.readoptar();
       void nucleo.limpiarUsuariosTemporales();
@@ -2050,6 +2052,38 @@ export class Nucleo {
         return errores;
       });
     return nucleo;
+  }
+
+  /**
+   * Un cambio de PHP que se interrumpió (cierre, corte de luz) se termina o se deshace ANTES de
+   * encender nada, y se le dice al usuario qué se hizo.
+   */
+  private async recuperarCambiosPhp(): Promise<void> {
+    try {
+      for (const r of await this.actualizadorPhp.recuperarInterrumpidos()) {
+        if (r.accion === 'limpiado') continue;
+        if (r.accion === 'fallido') {
+          console.error(`No se pudo recuperar el cambio de PHP ${r.rama} (${r.de} → ${r.a}).`);
+          this.avisos.publicar({
+            nivel: 'error',
+            tipo: 'servicio-caido',
+            codigo: 'avisos.servicio_caido',
+            datos: { fuente: `php-${r.rama}`, nombre: `PHP ${r.rama}` },
+            accion: { ruta: 'servicios' },
+          });
+          continue;
+        }
+        this.avisos.publicar({
+          nivel: 'aviso',
+          tipo: 'servicio-caido',
+          codigo: 'avisos.php_cambio_recuperado',
+          datos: { fuente: `php-${r.rama}`, rama: r.rama, accion: r.accion },
+          accion: { ruta: 'servicios' },
+        });
+      }
+    } catch (e) {
+      console.error('No se pudo revisar si había un cambio de PHP a medias:', mensajeDe(e));
+    }
   }
 
   /**
