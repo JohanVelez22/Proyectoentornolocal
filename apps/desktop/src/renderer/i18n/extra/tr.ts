@@ -280,7 +280,8 @@ export const trExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `${nombre} projesine git` },
   },
   servicios: {
-    sinParaEncender: 'Başlatılacak yüklü hizmet yok',
+    sinParaEncenderTodo:
+      'Başlatılacak bir şey yok: otomatik başlayan hizmet de proje işlemi de yok.',
     franjaExternos: {
       texto:
         "Henüz web sunucusunu veya PHP'yi yüklemediniz. Harici motorlar otomatik olarak algılandı.",
@@ -514,7 +515,7 @@ export const trExtra: TextosParciales = {
       sistema: 'Sistem',
       datos: 'WolfCore verileri',
       ambos: 'Sistem ve WolfCore verileri',
-      libre: (unidad, libre, pct) => `${unidad} · ${libre} boş (%${pct})`,
+      libre: (unidad, libre, pct) => `${unidad} ${libre} boş (%${pct})`,
       poco: 'Boş alan az',
       casiLleno: 'Alan neredeyse bitti',
       liberar: 'Yer aç',

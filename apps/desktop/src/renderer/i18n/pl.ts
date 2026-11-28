@@ -1318,7 +1318,6 @@ export const pl: TextosParciales = {
       detalle: 'Menedżer zależności PHP',
       instalado: 'Zainstalowano',
       noInstalado: 'Nie zainstalowano',
-      sinVersion: 'niezainstalowany',
       uso: 'Użycie',
       usoTexto: 'composer',
       ayuda:

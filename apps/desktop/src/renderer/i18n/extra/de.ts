@@ -323,7 +323,8 @@ export const deExtra: TextosParciales = {
     },
   },
   servicios: {
-    sinParaEncender: 'Es sind keine installierten Dienste zum Starten vorhanden',
+    sinParaEncenderTodo:
+      'Es gibt nichts zu starten: weder Dienste mit automatischem Start noch Projektprozesse.',
     franjaExternos: {
       texto:
         'Sie haben den Webserver oder PHP noch nicht installiert. Externe Engines wurden automatisch erkannt.',
@@ -578,7 +579,7 @@ export const deExtra: TextosParciales = {
       sistema: 'System',
       datos: 'WolfCore-Daten',
       ambos: 'System und WolfCore-Daten',
-      libre: (unidad, libre, pct) => `${unidad} · ${libre} frei (${pct} %)`,
+      libre: (unidad, libre, pct) => `${unidad} ${libre} frei (${pct} %)`,
       poco: 'Wenig freier Speicher',
       casiLleno: 'Fast kein Speicher mehr',
       liberar: 'Speicher freigeben',

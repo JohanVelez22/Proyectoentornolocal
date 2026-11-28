@@ -1301,7 +1301,6 @@ export const ja: TextosParciales = {
       detalle: 'PHP依存関係マネージャー',
       instalado: 'インストール済み',
       noInstalado: '未インストール',
-      sinVersion: '未インストール',
       uso: '使い方',
       usoTexto: 'composer',
       ayuda:

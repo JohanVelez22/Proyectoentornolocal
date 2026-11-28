@@ -1260,7 +1260,6 @@ export const ko: TextosParciales = {
       detalle: 'PHP 의존성 관리자',
       instalado: '설치됨',
       noInstalado: '미설치',
-      sinVersion: '미설치',
       uso: '사용법',
       usoTexto: 'composer',
       ayuda: '프로젝트에서 "터미널"을 사용하거나 설정에서 WolfCore Dev를 PATH에 추가하십시오.',

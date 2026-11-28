@@ -638,7 +638,7 @@ onBeforeUnmount(() => {
 }
 :deep(.contenido-interno) {
   padding: 4px 28px 32px;
-  max-width: 1180px;
+  max-width: var(--wc-ancho-vista);
 }
 .vista-enter-active,
 .vista-leave-active {

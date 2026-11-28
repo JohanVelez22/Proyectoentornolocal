@@ -1278,7 +1278,6 @@ export const ru: TextosParciales = {
       detalle: 'Менеджер зависимостей PHP',
       instalado: 'Установлено',
       noInstalado: 'Не установлено',
-      sinVersion: 'не установлено',
       uso: 'Использование',
       usoTexto: 'composer',
       ayuda:

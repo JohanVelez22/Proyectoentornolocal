@@ -1210,7 +1210,6 @@ export const hi: TextosParciales = {
       detalle: 'PHP डिपेंडेंसी प्रबंधक',
       instalado: 'इंस्टॉल किया गया',
       noInstalado: 'इंस्टॉल नहीं है',
-      sinVersion: 'इंस्टॉल नहीं है',
       uso: 'उपयोग',
       usoTexto: 'composer',
       ayuda: 'किसी प्रोजेक्ट में “टर्मिनल” का उपयोग करें, या सेटिंग्स में WolfCore Dev को PATH में जोड़ें।',

@@ -1467,7 +1467,8 @@ export const pt: Textos = {
     },
     puerto: 'Porta',
     /** «Iniciar tudo» sem nada para iniciar. */
-    sinParaEncender: 'Não há serviços instalados para ligar',
+    sinParaEncenderTodo:
+      'Não há nada para ligar: nem serviços com início automático nem processos de projeto.',
     /** Faixa quando só existem motores externos (D54a). */
     franjaExternos: {
       texto:
@@ -1546,7 +1547,6 @@ export const pt: Textos = {
       detalle: 'Gerenciador de dependências do PHP',
       instalado: 'Instalado',
       noInstalado: 'Não instalado',
-      sinVersion: 'não instalado',
       uso: 'Uso',
       usoTexto: 'composer',
       ayuda: 'Use «Terminal» em um projeto ou adicione o WolfCore Dev ao PATH em Configurações.',
@@ -3522,8 +3522,7 @@ export const pt: Textos = {
       sistema: 'Sistema',
       datos: 'Dados do WolfCore',
       ambos: 'Sistema e dados do WolfCore',
-      libre: (unidad: string, libre: string, pct: number) =>
-        `${unidad} · ${libre} livres (${pct} %)`,
+      libre: (unidad: string, libre: string, pct: number) => `${unidad} ${libre} livres (${pct} %)`,
       poco: 'Pouco espaço livre',
       casiLleno: 'Quase sem espaço',
       liberar: 'Liberar espaço',

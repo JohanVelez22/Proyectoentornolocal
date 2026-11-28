@@ -306,7 +306,7 @@ export const ukExtra: TextosParciales = {
         meilisearch: 'усі індекси Meilisearch',
       },
     },
-    sinParaEncender: 'Немає встановлених служб для запуску',
+    sinParaEncenderTodo: 'Запускати нічого: немає ні служб з автозапуском, ні процесів проєктів.',
     franjaExternos: {
       texto: 'Ви ще не встановили вебсервер або PHP. Зовнішні рушії виявлено автоматично.',
       accion: 'Встановити Nginx і PHP',
@@ -544,8 +544,7 @@ export const ukExtra: TextosParciales = {
       sistema: 'Система',
       datos: 'Дані WolfCore',
       ambos: 'Система й дані WolfCore',
-      libre: (unidad: string, libre: string, pct: number) =>
-        `${unidad} · вільно ${libre} (${pct} %)`,
+      libre: (unidad: string, libre: string, pct: number) => `${unidad} вільно ${libre} (${pct} %)`,
       poco: 'Мало вільного місця',
       casiLleno: 'Місце майже закінчилося',
       liberar: 'Звільнити місце',

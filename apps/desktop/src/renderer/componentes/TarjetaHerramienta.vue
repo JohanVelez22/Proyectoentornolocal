@@ -13,7 +13,7 @@ import { useAccion } from '../composables/useAccion';
 import { textos as tx } from '../i18n';
 import { useServicios } from '../stores/servicios';
 import { textoPma } from '../utilidades/phpmyadmin';
-import { esNumeroVersion } from '../utilidades/version';
+import { esNumeroVersion, textoVersionHerramienta } from '../utilidades/version';
 import EstadoPunto from './EstadoPunto.vue';
 
 /** Composer, Adminer y phpMyAdmin: no son procesos, pero se instalan y se usan desde aquí. */
@@ -149,9 +149,12 @@ watch(
       ></span>
       <div class="titulo">
         <h3>{{ textos.nombre }}</h3>
-        <span class="version" :class="{ numero: esNumeroVersion(version) }">{{
-          version ?? t.composer.sinVersion
-        }}</span>
+        <span
+          v-if="textoVersionHerramienta(version)"
+          class="version"
+          :class="{ numero: esNumeroVersion(version) }"
+          >{{ textoVersionHerramienta(version) }}</span
+        >
       </div>
       <NSkeleton v-if="!cargada" text :width="70" />
       <EstadoPunto v-else :estado="estado.punto" :etiqueta="estado.etiqueta" />

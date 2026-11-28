@@ -114,7 +114,7 @@ describe('Inicio: avisos agrupados, disco y memoria (D54a)', () => {
       expect(p.alertas.grupo(3), id).toContain('3');
       expect(p.alertas.verTodos(5), id).toContain('5');
       expect(d.servicios.franjaExternos.accion.length, id).toBeGreaterThan(5);
-      expect(d.servicios.sinParaEncender.length, id).toBeGreaterThan(10);
+      expect(d.servicios.sinParaEncenderTodo.length, id).toBeGreaterThan(10);
     }
   });
 });

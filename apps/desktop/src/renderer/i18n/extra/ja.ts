@@ -291,7 +291,8 @@ export const jaExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `${nombre} プロジェクトへ移動` },
   },
   servicios: {
-    sinParaEncender: '起動できるインストール済みのサービスがありません',
+    sinParaEncenderTodo:
+      '起動するものがありません。自動起動のサービスも、プロジェクトのプロセスもありません。',
     franjaExternos: {
       texto:
         'Web サーバーと PHP はまだインストールされていません。外部のエンジンを自動的に検出しました。',
@@ -524,7 +525,7 @@ export const jaExtra: TextosParciales = {
       sistema: 'システム',
       datos: 'WolfCore のデータ',
       ambos: 'システムと WolfCore のデータ',
-      libre: (unidad, libre, pct) => `${unidad} · 空き ${libre}（${pct} %）`,
+      libre: (unidad, libre, pct) => `${unidad} 空き ${libre}（${pct} %）`,
       poco: '空き容量が少なくなっています',
       casiLleno: '空き容量がほとんどありません',
       liberar: '容量を空ける',

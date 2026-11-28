@@ -237,7 +237,7 @@ export const zhExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `前往 ${nombre} 项目` },
   },
   servicios: {
-    sinParaEncender: '没有可启动的已安装服务',
+    sinParaEncenderTodo: '没有可启动的内容：既没有自动启动的服务，也没有项目进程。',
     franjaExternos: {
       texto: '您尚未安装 Web 服务器或 PHP。已自动检测到外部引擎。',
       accion: '安装 Nginx 和 PHP',
@@ -447,7 +447,7 @@ export const zhExtra: TextosParciales = {
       sistema: '系统',
       datos: 'WolfCore 数据',
       ambos: '系统和 WolfCore 数据',
-      libre: (unidad, libre, pct) => `${unidad} · 可用 ${libre}（${pct} %）`,
+      libre: (unidad, libre, pct) => `${unidad} 可用 ${libre}（${pct} %）`,
       poco: '可用空间不足',
       casiLleno: '空间几乎已满',
       liberar: '释放空间',

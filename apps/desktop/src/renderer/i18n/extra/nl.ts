@@ -309,7 +309,8 @@ export const nlExtra: TextosParciales = {
     },
   },
   servicios: {
-    sinParaEncender: 'Er zijn geen geïnstalleerde diensten om te starten',
+    sinParaEncenderTodo:
+      'Er is niets om te starten: geen services met automatische start en geen projectprocessen.',
     franjaExternos: {
       texto:
         'U hebt de webserver of PHP nog niet geïnstalleerd. Externe engines zijn automatisch gedetecteerd.',
@@ -565,7 +566,7 @@ export const nlExtra: TextosParciales = {
       sistema: 'Systeem',
       datos: 'WolfCore-gegevens',
       ambos: 'Systeem en WolfCore-gegevens',
-      libre: (unidad, libre, pct) => `${unidad} · ${libre} vrij (${pct} %)`,
+      libre: (unidad, libre, pct) => `${unidad} ${libre} vrij (${pct} %)`,
       poco: 'Weinig vrije ruimte',
       casiLleno: 'Bijna geen ruimte meer',
       liberar: 'Ruimte vrijmaken',

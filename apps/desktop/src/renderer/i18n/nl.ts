@@ -1314,7 +1314,6 @@ export const nl: TextosParciales = {
       detalle: 'PHP-pakketbeheerder',
       instalado: 'Geïnstalleerd',
       noInstalado: 'Niet geïnstalleerd',
-      sinVersion: 'niet geïnstalleerd',
       uso: 'Gebruik',
       usoTexto: 'composer',
       ayuda:

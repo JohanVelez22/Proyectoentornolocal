@@ -1303,7 +1303,6 @@ export const it: TextosParciales = {
       detalle: 'Gestore delle dipendenze PHP',
       instalado: 'Installato',
       noInstalado: 'Non installato',
-      sinVersion: 'non installato',
       uso: 'Uso',
       usoTexto: 'composer',
       ayuda:

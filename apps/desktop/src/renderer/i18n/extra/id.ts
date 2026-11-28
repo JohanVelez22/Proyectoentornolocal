@@ -281,7 +281,8 @@ export const idExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `Buka proyek ${nombre}` },
   },
   servicios: {
-    sinParaEncender: 'Tidak ada layanan terpasang untuk dinyalakan',
+    sinParaEncenderTodo:
+      'Tidak ada yang perlu dinyalakan: tidak ada layanan dengan mulai otomatis maupun proses proyek.',
     franjaExternos: {
       texto: 'Anda belum memasang server web atau PHP. Mesin eksternal terdeteksi secara otomatis.',
       accion: 'Pasang Nginx dan PHP',
@@ -507,7 +508,7 @@ export const idExtra: TextosParciales = {
       sistema: 'Sistem',
       datos: 'Data WolfCore',
       ambos: 'Sistem dan data WolfCore',
-      libre: (unidad, libre, pct) => `${unidad} · ${libre} kosong (${pct} %)`,
+      libre: (unidad, libre, pct) => `${unidad} ${libre} kosong (${pct} %)`,
       poco: 'Ruang kosong sedikit',
       casiLleno: 'Ruang hampir habis',
       liberar: 'Kosongkan ruang',

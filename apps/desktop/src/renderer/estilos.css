@@ -25,6 +25,8 @@
    * Letra: etiquetas y metadatos, descripciones y ayudas, texto base, título de tarjeta,
    * título de pantalla y cifras de Inicio.
    */
+  /* Ancho máximo del contenido de cualquier vista (una sola fuente; Ajustes lo calcula con su índice). */
+  --wc-ancho-vista: 1600px;
   --wc-texto-xs: 12px;
   --wc-texto-sm: 13px;
   --wc-texto-md: 14px;

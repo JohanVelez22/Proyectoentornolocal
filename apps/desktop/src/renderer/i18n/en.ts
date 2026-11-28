@@ -1449,7 +1449,8 @@ export const en: Textos = {
     },
     puerto: 'Port',
     /** "Start all" with nothing to start. */
-    sinParaEncender: 'There are no installed services to start',
+    sinParaEncenderTodo:
+      'There is nothing to start: no services set to start automatically and no project processes.',
     /** Strip shown when only external engines exist (D54a). */
     franjaExternos: {
       texto:
@@ -1528,7 +1529,6 @@ export const en: Textos = {
       detalle: 'PHP dependency manager',
       instalado: 'Installed',
       noInstalado: 'Not installed',
-      sinVersion: 'not installed',
       uso: 'Usage',
       usoTexto: 'composer',
       ayuda: 'Use "Terminal" on a project, or add WolfCore Dev to the PATH in Settings.',

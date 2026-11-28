@@ -18,6 +18,7 @@ import { textos } from '../i18n';
 import { useServicios, type GrupoServicios, type InstalableCatalogo } from '../stores/servicios';
 import { useTuneles } from '../stores/tuneles';
 import { esServicioConVersiones, useVersiones } from '../stores/versiones';
+import { avisoIniciarTodo } from '../utilidades/iniciarTodo';
 
 const t = textos.servicios;
 const servicios = useServicios();
@@ -151,33 +152,40 @@ onMounted(() => {
   <div v-else class="servicios">
     <div class="barra">
       <p class="descripcion">{{ t.descripcion }}</p>
-      <NSpace size="small" :wrap="false">
-        <NButton
-          size="small"
-          :disabled="!servicios.resumen.porArrancar || ocupado('detenerTodo')"
-          :title="servicios.resumen.porArrancar ? undefined : t.sinParaEncender"
-          :loading="ocupado('iniciarTodo')"
-          type="primary"
-          @click="iniciarTodo"
+      <div class="acciones">
+        <span
+          v-if="avisoIniciarTodo(servicios.resumen.porArrancar)"
+          class="aviso-nada"
+          role="status"
+          >{{ t.sinParaEncenderTodo }}</span
         >
-          <template #icon
-            ><NIcon><Play /></NIcon
-          ></template>
-          {{ textos.acciones.iniciarTodo }}
-        </NButton>
-        <NButton
-          size="small"
-          secondary
-          :disabled="!algunoEncendido || ocupado('iniciarTodo')"
-          :loading="ocupado('detenerTodo')"
-          @click="detenerTodo"
-        >
-          <template #icon
-            ><NIcon><Stop /></NIcon
-          ></template>
-          {{ textos.acciones.detenerTodo }}
-        </NButton>
-      </NSpace>
+        <NSpace size="small" :wrap="false">
+          <NButton
+            size="small"
+            :disabled="!servicios.resumen.porArrancar || ocupado('detenerTodo')"
+            :loading="ocupado('iniciarTodo')"
+            type="primary"
+            @click="iniciarTodo"
+          >
+            <template #icon
+              ><NIcon><Play /></NIcon
+            ></template>
+            {{ textos.acciones.iniciarTodo }}
+          </NButton>
+          <NButton
+            size="small"
+            secondary
+            :disabled="!algunoEncendido || ocupado('iniciarTodo')"
+            :loading="ocupado('detenerTodo')"
+            @click="detenerTodo"
+          >
+            <template #icon
+              ><NIcon><Stop /></NIcon
+            ></template>
+            {{ textos.acciones.detenerTodo }}
+          </NButton>
+        </NSpace>
+      </div>
     </div>
 
     <EstadoVacio
@@ -281,6 +289,19 @@ onMounted(() => {
 .descripcion {
   margin: 0;
   opacity: 0.75;
+}
+.acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.aviso-nada {
+  max-width: 420px;
+  font-size: var(--wc-texto-sm);
+  opacity: 0.75;
+  text-align: right;
 }
 .grupo {
   margin-bottom: 22px;

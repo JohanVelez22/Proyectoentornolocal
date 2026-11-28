@@ -309,7 +309,7 @@ export const ruExtra: TextosParciales = {
         meilisearch: 'все индексы Meilisearch',
       },
     },
-    sinParaEncender: 'Нет установленных служб для запуска',
+    sinParaEncenderTodo: 'Запускать нечего: нет ни служб с автозапуском, ни процессов проектов.',
     franjaExternos: {
       texto: 'Вы ещё не установили веб-сервер или PHP. Внешние движки обнаружены автоматически.',
       accion: 'Установить Nginx и PHP',
@@ -544,7 +544,7 @@ export const ruExtra: TextosParciales = {
       datos: 'Данные WolfCore',
       ambos: 'Система и данные WolfCore',
       libre: (unidad: string, libre: string, pct: number) =>
-        `${unidad} · свободно ${libre} (${pct} %)`,
+        `${unidad} свободно ${libre} (${pct} %)`,
       poco: 'Мало свободного места',
       casiLleno: 'Место почти закончилось',
       liberar: 'Освободить место',

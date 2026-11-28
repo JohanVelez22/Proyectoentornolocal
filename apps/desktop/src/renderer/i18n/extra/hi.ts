@@ -262,7 +262,7 @@ export const hiExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `प्रोजेक्ट ${nombre} पर जाएँ` },
   },
   servicios: {
-    sinParaEncender: 'शुरू करने के लिए कोई इंस्टॉल की गई सेवा नहीं है',
+    sinParaEncenderTodo: 'शुरू करने के लिए कुछ नहीं है: न ऑटो-स्टार्ट वाली सेवाएँ और न प्रोजेक्ट प्रक्रियाएँ।',
     franjaExternos: {
       texto: 'आपने अभी तक वेब सर्वर या PHP इंस्टॉल नहीं किया है। बाहरी इंजन अपने-आप पहचाने गए।',
       accion: 'Nginx और PHP इंस्टॉल करें',
@@ -482,7 +482,7 @@ export const hiExtra: TextosParciales = {
       sistema: 'सिस्टम',
       datos: 'WolfCore डेटा',
       ambos: 'सिस्टम और WolfCore डेटा',
-      libre: (unidad, libre, pct) => `${unidad} · ${libre} खाली (${pct} %)`,
+      libre: (unidad, libre, pct) => `${unidad} ${libre} खाली (${pct} %)`,
       poco: 'खाली जगह कम है',
       casiLleno: 'जगह लगभग खत्म',
       liberar: 'जगह खाली करें',

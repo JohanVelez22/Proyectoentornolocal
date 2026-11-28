@@ -1332,7 +1332,6 @@ export const de: TextosParciales = {
       detalle: 'Abhängigkeitsmanager für PHP',
       instalado: 'Installiert',
       noInstalado: 'Nicht installiert',
-      sinVersion: 'nicht installiert',
       uso: 'Verwendung',
       usoTexto: 'composer',
       ayuda:

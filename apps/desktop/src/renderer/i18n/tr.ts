@@ -1250,7 +1250,6 @@ export const tr: TextosParciales = {
       detalle: 'PHP bağımlılık yöneticisi',
       instalado: 'Yüklü',
       noInstalado: 'Yüklü değil',
-      sinVersion: 'yüklü değil',
       uso: 'Kullanım',
       usoTexto: 'composer',
       ayuda:

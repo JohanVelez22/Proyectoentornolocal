@@ -1461,7 +1461,8 @@ export const es = {
     },
     puerto: 'Puerto',
     /** «Iniciar todo» sin nada que arrancar. */
-    sinParaEncender: 'No hay servicios instalados que encender',
+    sinParaEncenderTodo:
+      'No hay nada por encender: ni servicios con inicio automático ni procesos de proyecto.',
     /** Franja cuando solo hay motores externos (D54a). */
     franjaExternos: {
       texto: 'Aún no instaló el servidor web ni PHP. Los motores externos se detectaron solos.',
@@ -1539,7 +1540,6 @@ export const es = {
       detalle: 'Gestor de dependencias de PHP',
       instalado: 'Instalado',
       noInstalado: 'No instalado',
-      sinVersion: 'sin instalar',
       uso: 'Uso',
       usoTexto: 'composer',
       ayuda: 'Use «Terminal» en un proyecto, o agregue WolfCore Dev al PATH en Ajustes.',
@@ -3509,8 +3509,7 @@ export const es = {
       sistema: 'Sistema',
       datos: 'Datos de WolfCore',
       ambos: 'Sistema y datos de WolfCore',
-      libre: (unidad: string, libre: string, pct: number) =>
-        `${unidad} · ${libre} libres (${pct} %)`,
+      libre: (unidad: string, libre: string, pct: number) => `${unidad} ${libre} libres (${pct} %)`,
       poco: 'Poco espacio libre',
       casiLleno: 'Casi sin espacio',
       liberar: 'Liberar espacio',

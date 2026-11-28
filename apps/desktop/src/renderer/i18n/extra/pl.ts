@@ -314,7 +314,8 @@ export const plExtra: TextosParciales = {
         meilisearch: 'wszystkie indeksy Meilisearch',
       },
     },
-    sinParaEncender: 'Brak zainstalowanych usług do uruchomienia',
+    sinParaEncenderTodo:
+      'Nie ma czego uruchamiać: ani usług z automatycznym startem, ani procesów projektów.',
     franjaExternos: {
       texto:
         'Nie zainstalowano jeszcze serwera WWW ani PHP. Zewnętrzne silniki wykryto automatycznie.',
@@ -553,8 +554,7 @@ export const plExtra: TextosParciales = {
       sistema: 'System',
       datos: 'Dane WolfCore',
       ambos: 'System i dane WolfCore',
-      libre: (unidad: string, libre: string, pct: number) =>
-        `${unidad} · wolne ${libre} (${pct} %)`,
+      libre: (unidad: string, libre: string, pct: number) => `${unidad} wolne ${libre} (${pct} %)`,
       poco: 'Mało wolnego miejsca',
       casiLleno: 'Miejsce prawie się skończyło',
       liberar: 'Zwolnij miejsce',

@@ -1264,7 +1264,6 @@ export const uk: TextosParciales = {
       detalle: 'Менеджер залежностей PHP',
       instalado: 'Встановлено',
       noInstalado: 'Не встановлено',
-      sinVersion: 'не встановлено',
       uso: 'Використання',
       usoTexto: 'composer',
       ayuda:

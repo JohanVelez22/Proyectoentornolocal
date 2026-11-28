@@ -1099,7 +1099,6 @@ export const zh: TextosParciales = {
       detalle: 'PHP 依赖管理工具',
       instalado: '已安装',
       noInstalado: '未安装',
-      sinVersion: '未安装',
       uso: '用法',
       usoTexto: 'composer',
       ayuda: '在项目中使用“终端”，或在“设置”中将 WolfCore Dev 添加到 PATH。',

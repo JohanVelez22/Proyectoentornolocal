@@ -304,7 +304,8 @@ export const itExtra: TextosParciales = {
     },
   },
   servicios: {
-    sinParaEncender: 'Non ci sono servizi installati da avviare',
+    sinParaEncenderTodo:
+      'Non c’è nulla da avviare: né servizi con avvio automatico né processi di progetto.',
     franjaExternos: {
       texto:
         'Non ha ancora installato il server web o PHP. Sono stati rilevati automaticamente motori esterni.',
@@ -559,7 +560,7 @@ export const itExtra: TextosParciales = {
       sistema: 'Sistema',
       datos: 'Dati di WolfCore',
       ambos: 'Sistema e dati di WolfCore',
-      libre: (unidad, libre, pct) => `${unidad} · ${libre} liberi (${pct} %)`,
+      libre: (unidad, libre, pct) => `${unidad} ${libre} liberi (${pct} %)`,
       poco: 'Poco spazio libero',
       casiLleno: 'Spazio quasi esaurito',
       liberar: 'Libera spazio',

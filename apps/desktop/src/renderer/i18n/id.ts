@@ -1270,7 +1270,6 @@ export const id: TextosParciales = {
       detalle: 'Pengelola dependensi PHP',
       instalado: 'Terpasang',
       noInstalado: 'Belum terpasang',
-      sinVersion: 'belum terpasang',
       uso: 'Penggunaan',
       usoTexto: 'composer',
       ayuda:

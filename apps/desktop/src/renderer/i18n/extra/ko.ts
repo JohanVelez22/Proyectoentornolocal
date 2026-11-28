@@ -279,7 +279,7 @@ export const koExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `${nombre} 프로젝트로 이동` },
   },
   servicios: {
-    sinParaEncender: '시작할 수 있는 설치된 서비스가 없습니다',
+    sinParaEncenderTodo: '시작할 것이 없습니다. 자동 시작 서비스도, 프로젝트 프로세스도 없습니다.',
     franjaExternos: {
       texto: '웹 서버와 PHP를 아직 설치하지 않았습니다. 외부 엔진을 자동으로 감지했습니다.',
       accion: 'Nginx와 PHP 설치',
@@ -503,7 +503,7 @@ export const koExtra: TextosParciales = {
       sistema: '시스템',
       datos: 'WolfCore 데이터',
       ambos: '시스템 및 WolfCore 데이터',
-      libre: (unidad, libre, pct) => `${unidad} · ${libre} 여유(${pct} %)`,
+      libre: (unidad, libre, pct) => `${unidad} ${libre} 여유(${pct} %)`,
       poco: '여유 공간 부족',
       casiLleno: '공간이 거의 없음',
       liberar: '공간 확보',

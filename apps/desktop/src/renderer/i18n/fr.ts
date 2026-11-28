@@ -1527,7 +1527,8 @@ export const fr: Textos = {
     },
     puerto: 'Port',
     /** « Tout démarrer » sans rien à démarrer. */
-    sinParaEncender: 'Aucun service installé à démarrer',
+    sinParaEncenderTodo:
+      'Il n’y a rien à démarrer : ni services au démarrage automatique ni processus de projet.',
     /** Bandeau quand il n’y a que des moteurs externes (D54a). */
     franjaExternos: {
       texto:
@@ -1606,7 +1607,6 @@ export const fr: Textos = {
       detalle: 'Gestionnaire de dépendances PHP',
       instalado: 'Installé',
       noInstalado: 'Non installé',
-      sinVersion: 'non installé',
       uso: 'Utilisation',
       usoTexto: 'composer',
       ayuda: 'Utilisez « Terminal » dans un projet, ou ajoutez WolfCore Dev au PATH dans Réglages.',
@@ -3612,8 +3612,7 @@ export const fr: Textos = {
       sistema: 'Système',
       datos: 'Données de WolfCore',
       ambos: 'Système et données de WolfCore',
-      libre: (unidad: string, libre: string, pct: number) =>
-        `${unidad} · ${libre} libres (${pct} %)`,
+      libre: (unidad: string, libre: string, pct: number) => `${unidad} ${libre} libres (${pct} %)`,
       poco: 'Peu d’espace libre',
       casiLleno: 'Presque plus d’espace',
       liberar: 'Libérer de l’espace',
