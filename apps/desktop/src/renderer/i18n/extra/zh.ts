@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const zhExtra: TextosParciales = {
+  tareas: {
+    repoEjecutaResumen: '仓库中的内容会原样执行',
+  },
   app: { lema: '本地开发环境，随时待命' },
   resumenGlobal: {
     cortoApagado: '全部已关闭',
@@ -544,6 +547,15 @@ export const zhExtra: TextosParciales = {
     hacerRespaldo: '立即备份',
   },
   herramientas: {
+    conversor: {
+      avisoLibreOfficeResumen: '此转换使用已安装的 LibreOffice',
+    },
+    bom: {
+      explicacionResumen: '显示哪些文件带有 BOM，并在清理前保留副本',
+    },
+    certificados: {
+      explicacionResumen: '使用 WolfCore Dev 本地 CA 为证书签名',
+    },
     entorno: {
       discos: {
         titulo: '磁盘健康状况',
@@ -853,6 +865,7 @@ export const zhExtra: TextosParciales = {
       topeBytes: '已达到读取上限：请缩小搜索范围。',
     },
     compartir: {
+      explicacionResumen: '将文件夹或文件发布到互联网，只读并使用临时链接',
       explicacion:
         '通过临时链接，在互联网上发布此电脑中的文件夹或文件。内容为只读：拿到链接的任何人都可以查看和下载，但不能上传或更改任何内容。链接带有密钥码，在您选定的时间到期，并在您退出 WolfCore Dev 时关闭。.env 文件、密钥、.git 文件夹和含真实数据的站点永远不会被共享。',
       eleccion: '共享内容',
@@ -905,6 +918,7 @@ export const zhExtra: TextosParciales = {
       },
     },
     miRed: {
+      explicacionResumen: '查看您的网络而不控制任何电脑：仅读取和查询',
       explicacion:
         '您可以查看自己的网络，而无需控制任何设备：本机共享的文件夹、本地网络中的设备以及网速测试。本功能只读取和查询：没有远程控制、远程桌面，也不会在其他设备上执行任何操作。',
       carpetas: {
@@ -1025,6 +1039,7 @@ export const zhExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      explicacionResumen: '显示什么占用了空间：只读取名称和大小，不更改任何内容',
       explicacion:
         '显示驱动器或文件夹中什么占用了空间。它只读取名称和大小（绝不读取内容），不会跟随链接或联接点，并在单独的进程中运行。不会删除、移动或更改任何内容。',
       unidades: '驱动器',
@@ -1087,6 +1102,7 @@ export const zhExtra: TextosParciales = {
       sinContenido: { titulo: '没有可统计的内容', texto: '该文件夹中没有可读取的文件。' },
     },
     diffCarpetas: {
+      explicacionResumen: '比较两个文件夹，不更改其中任何内容',
       explicacion:
         '比较两个文件夹，不会更改其中的任何内容：显示仅存在于一方、仅存在于另一方以及内容不同的项目。不会跟随链接，并在单独的进程中运行。',
       carpetaA: '文件夹 A',

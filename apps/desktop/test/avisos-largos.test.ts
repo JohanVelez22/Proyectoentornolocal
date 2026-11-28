@@ -1,0 +1,143 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { diccionarios } from '../src/renderer/i18n';
+import { es } from '../src/renderer/i18n/es';
+
+const base = path.join(__dirname, '..', 'src', 'renderer');
+const leer = (rel: string): string => readFileSync(path.join(base, rel), 'utf8');
+
+/** Avisos largos que pasan a `AvisoPlegable`: archivo → [clave del cuerpo, clave del título]. */
+const CONVERTIDOS: Record<string, [string, string][]> = {
+  'componentes/DialogoTarea.vue': [
+    ['textos.tareas.repoEjecuta', 'textos.tareas.repoEjecutaResumen'],
+  ],
+  'componentes/herramientas/Compartir.vue': [['t.explicacion', 't.explicacionResumen']],
+  'componentes/herramientas/MiRed.vue': [['t.explicacion', 't.explicacionResumen']],
+  'componentes/herramientas/UsoDisco.vue': [['t.explicacion', 't.explicacionResumen']],
+  'componentes/herramientas/DiffCarpetas.vue': [['t.explicacion', 't.explicacionResumen']],
+  'componentes/herramientas/Certificados.vue': [['t.explicacion', 't.explicacionResumen']],
+  'componentes/herramientas/Bom.vue': [['t.explicacion', 't.explicacionResumen']],
+  'componentes/herramientas/Conversor.vue': [['t.avisoLibreOffice', 't.avisoLibreOfficeResumen']],
+};
+
+/**
+ * Avisos de más de 140 caracteres que se quedan como `NAlert` a la vista, y por qué: piden una
+ * decisión (confirmaciones), hablan de privacidad o seguridad, o el usuario consiente con ellos.
+ * Un aviso informativo o de advertencia sin acción que pase de 140 caracteres y no esté aquí debe
+ * ser un `AvisoPlegable`.
+ */
+const SE_QUEDAN_A_LA_VISTA: Record<string, string> = {
+  'componentes/herramientas/MiRed.vue|t.carpetas.confirmar.uac': 'confirmación (UAC)',
+  'componentes/herramientas/MiRed.vue|t.equipos.confirmar.limites': 'confirmación',
+  'componentes/herramientas/QrWifi.vue|t.aviso': 'privacidad: el QR lleva la contraseña',
+  'componentes/DialogoTarea.vue|t.advertencia': 'consentimiento: autoriza un comando',
+  'componentes/herramientas/ClienteHttp.vue|t.opciones.ignorarAviso': 'seguridad: certificado',
+};
+
+const ARCHIVOS_A_REVISAR = [
+  'componentes/DialogoTarea.vue',
+  'componentes/DialogoTunel.vue',
+  'vistas/Herramientas.vue',
+  'componentes/SeccionMcp.vue',
+  'vistas/Agentes.vue',
+  ...readdirSync(path.join(base, 'componentes/herramientas'))
+    .filter((f) => f.endsWith('.vue'))
+    .map((f) => `componentes/herramientas/${f}`),
+];
+
+function texto(obj: unknown, ruta: string): string | null {
+  let v = obj;
+  for (const p of ruta.split('.')) v = (v as Record<string, unknown> | undefined)?.[p];
+  return typeof v === 'string' ? v : null;
+}
+/** Resuelve `t.clave` o `textos.a.b` contra el diccionario en español. */
+function textoEs(src: string, expr: string): string | null {
+  const t = /const t = textos\.([\w.]+)/.exec(src)?.[1];
+  const ruta = expr.startsWith('t.') ? `${t}.${expr.slice(2)}` : expr.replace(/^textos\./, '');
+  return texto(es, ruta);
+}
+
+describe('avisos largos con AvisoPlegable (F1)', () => {
+  it('cada archivo convertido importa AvisoPlegable y ya no tiene un NAlert con ese texto', () => {
+    for (const [archivo, claves] of Object.entries(CONVERTIDOS)) {
+      const src = leer(archivo);
+      expect(src, archivo).toMatch(
+        /import AvisoPlegable from '\.{1,2}\/(?:\.\.\/)?(?:componentes\/)?AvisoPlegable\.vue'/,
+      );
+      for (const [cuerpo, titulo] of claves) {
+        const alertas = [...src.matchAll(/<NAlert[^>]*>([\s\S]*?)<\/NAlert>/g)].map((m) => m[1]);
+        expect(
+          alertas.some(
+            (c) =>
+              c!.includes(`{{ ${cuerpo} }}`) || c!.replace(/\s+/g, ' ').includes(`{{ ${cuerpo} }}`),
+          ),
+          `${archivo} aún tiene un NAlert con ${cuerpo}`,
+        ).toBe(false);
+        const plegables = [...src.matchAll(/<AvisoPlegable([^>]*)>([\s\S]*?)<\/AvisoPlegable>/g)];
+        const uno = plegables.find((m) => m[2]!.replace(/\s+/g, ' ').includes(`{{ ${cuerpo} }}`));
+        expect(uno, `${archivo}: ${cuerpo} dentro de un AvisoPlegable`).toBeDefined();
+        expect(uno![1], archivo).toContain(`:titulo="${titulo}"`);
+      }
+    }
+  });
+
+  it('cada título (…Resumen) mide ≤ 90 caracteres en español y ≤ 110 en los otros 15 idiomas', () => {
+    for (const [archivo, claves] of Object.entries(CONVERTIDOS)) {
+      const src = leer(archivo);
+      for (const [, titulo] of claves) {
+        const t = textoEs(src, titulo);
+        expect(t, `${archivo} ${titulo}`).not.toBeNull();
+        expect(t!.length, `${archivo} ${titulo} (es)`).toBeLessThanOrEqual(90);
+        const t0 = /const t = textos\.([\w.]+)/.exec(src)?.[1];
+        const ruta = titulo.startsWith('t.')
+          ? `${t0}.${titulo.slice(2)}`
+          : titulo.replace(/^textos\./, '');
+        for (const [id, d] of Object.entries(diccionarios)) {
+          const x = texto(d, ruta);
+          expect(x, `${id} ${ruta}`).toBeTruthy();
+          expect(x!.length, `${id} ${ruta}`).toBeLessThanOrEqual(110);
+        }
+      }
+    }
+  });
+
+  it('el cuerpo no cambia: los textos que se pliegan son los de siempre', () => {
+    for (const [archivo, claves] of Object.entries(CONVERTIDOS)) {
+      const src = leer(archivo);
+      for (const [cuerpo] of claves) expect(textoEs(src, cuerpo)!.length).toBeGreaterThan(140);
+    }
+  });
+
+  it('ningún AvisoPlegable lleva un error dentro: los errores se ven siempre', () => {
+    for (const archivo of [
+      ...ARCHIVOS_A_REVISAR,
+      'vistas/Tuneles.vue',
+      'componentes/SeccionCaptadores.vue',
+    ]) {
+      const src = leer(archivo);
+      for (const m of src.matchAll(/<AvisoPlegable[^>]*>([\s\S]*?)<\/AvisoPlegable>/g)) {
+        expect(m[1], archivo).not.toMatch(/<DetalleError|error\.value|mensajeError|type="error"/);
+      }
+    }
+  });
+
+  it('los avisos informativos o de advertencia de más de 140 caracteres que quedan están justificados', () => {
+    const injustificados: string[] = [];
+    for (const archivo of ARCHIVOS_A_REVISAR) {
+      const src = leer(archivo);
+      const tpl = src.slice(src.indexOf('<template>'));
+      for (const m of tpl.matchAll(/<NAlert([^>]*)>([\s\S]*?)<\/NAlert>/g)) {
+        if (/type="(error|success)"/.test(m[1]!)) continue;
+        const expr = /\{\{\s*([\w.]+)\s*\}\}/.exec(m[2]!)?.[1];
+        if (!expr) continue;
+        const t = textoEs(src, expr);
+        if (t === null || t.length <= 140) continue;
+        if (!Object.hasOwn(SE_QUEDAN_A_LA_VISTA, `${archivo}|${expr}`)) {
+          injustificados.push(`${archivo}: ${expr} (${t.length})`);
+        }
+      }
+    }
+    expect(injustificados).toEqual([]);
+  });
+});

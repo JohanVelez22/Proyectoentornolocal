@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NAlert, NButton } from 'naive-ui';
+import { NButton } from 'naive-ui';
+import AvisoPlegable from '../AvisoPlegable.vue';
 import { BYTES_TEXTO_DIFF } from '@pel/core';
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import type {
@@ -218,7 +219,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="raiz" class="herr">
-    <NAlert type="info" :show-icon="false">{{ t.explicacion }}</NAlert>
+    <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
 
     <div class="herr-columnas">
       <div v-for="lado in ['a', 'b'] as const" :key="lado">

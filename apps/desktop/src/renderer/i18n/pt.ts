@@ -1185,6 +1185,7 @@ export const pt: Textos = {
     titulo: 'Aviso do WolfCore Dev',
   },
   tareas: {
+    repoEjecutaResumen: 'O que está no repositório é executado tal como está',
     titulo: 'Tarefas agendadas',
     resumen: (n: number) => (n === 0 ? 'Sem tarefas' : n === 1 ? '1 tarefa' : `${n} tarefas`),
     mostrar: 'Ver tarefas',
@@ -4128,6 +4129,7 @@ export const pt: Textos = {
       vacio: 'Não há portas em uso ou não foi possível lê-las.',
     },
     bom: {
+      explicacionResumen: 'Mostra que ficheiros têm BOM e guarda uma cópia antes de limpar',
       explicacion:
         'Primeiro é mostrado quais arquivos têm BOM; ao limpar, é salva uma cópia .bak-bom de cada um. node_modules, vendor, .git e binários são ignorados.',
       elegirArchivos: 'Escolher arquivos',
@@ -4143,6 +4145,7 @@ export const pt: Textos = {
       copia: 'Cópia',
     },
     certificados: {
+      explicacionResumen: 'Assina um certificado com a CA local do WolfCore Dev',
       explicacion:
         'Assina um certificado com a CA local do WolfCore Dev. O .crt é salvo onde você escolher e a chave (.key) ao lado dele; a chave nunca passa pela interface.',
       dominios: 'Nomes ou IPs (separados por espaço, vírgula ou linha)',
@@ -4392,6 +4395,8 @@ export const pt: Textos = {
         `em ${archivos} ${archivos === 1 ? 'arquivo' : 'arquivos'} (${examinados} verificados)`,
     },
     compartir: {
+      explicacionResumen:
+        'Publica uma pasta ou ficheiro na internet, só de leitura e com ligação temporária',
       explicacion:
         'Publica na internet, com um link temporário, uma pasta ou um arquivo deste computador. É somente leitura: quem tiver o link pode ver e baixar, mas não enviar nem alterar nada. O link leva um código secreto, vence na hora que escolher e é fechado ao sair do WolfCore Dev. Arquivos .env, chaves, a pasta .git e sites com dados reais nunca são compartilhados.',
       eleccion: 'O que compartilhar',
@@ -4449,6 +4454,7 @@ export const pt: Textos = {
       },
     },
     miRed: {
+      explicacionResumen: 'Veja a sua rede sem controlar nenhum computador: só lê e consulta',
       explicacion:
         'Veja a sua rede sem controlar nenhum computador: as pastas que este computador compartilha, os computadores da rede local e um teste de velocidade. Só lê e consulta: não há controle remoto, área de trabalho remota nem execução em outros computadores.',
       carpetas: {
@@ -4573,6 +4579,7 @@ export const pt: Textos = {
       },
     },
     usoDisco: {
+      explicacionResumen: 'O que ocupa espaço: só lê nomes e tamanhos, não altera nada',
       explicacion:
         'Mostra o que ocupa espaço em uma unidade ou em uma pasta. Lê apenas nomes e tamanhos (nunca o conteúdo), não segue links nem junções e trabalha em um processo separado. Não apaga, move nem altera nada.',
       unidades: 'Unidades',
@@ -4648,6 +4655,7 @@ export const pt: Textos = {
       },
     },
     diffCarpetas: {
+      explicacionResumen: 'Compara duas pastas sem alterar nada nelas',
       explicacion:
         'Compara duas pastas sem alterar nada nelas: o que só está em uma, o que só está na outra e o que é diferente. Não segue links e trabalha em um processo separado.',
       carpetaA: 'Pasta A',
@@ -5020,6 +5028,7 @@ export const pt: Textos = {
       guardado: (archivo: string) => `Salvo em ${archivo}`,
     },
     conversor: {
+      avisoLibreOfficeResumen: 'Esta conversão usa o LibreOffice já instalado',
       ayuda:
         'A conversão é feita neste computador: o documento não é enviado a lugar nenhum. O original não é modificado; o resultado é um arquivo novo e um existente nunca é sobrescrito.',
       elegir: 'Escolher documento',

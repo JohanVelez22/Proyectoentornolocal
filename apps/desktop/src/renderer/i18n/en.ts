@@ -1167,6 +1167,7 @@ export const en: Textos = {
     titulo: 'WolfCore Dev notice',
   },
   tareas: {
+    repoEjecutaResumen: 'What is in the repository runs as it is',
     titulo: 'Scheduled tasks',
     resumen: (n: number) => (n === 0 ? 'No tasks' : n === 1 ? '1 task' : `${n} tasks`),
     mostrar: 'Show tasks',
@@ -4083,6 +4084,7 @@ export const en: Textos = {
       vacio: 'No ports in use, or they could not be read.',
     },
     bom: {
+      explicacionResumen: 'Shows which files have a BOM and keeps a copy before cleaning',
       explicacion:
         'First it shows which files have a BOM; cleaning saves a .bak-bom copy of each one. node_modules, vendor, .git and binaries are skipped.',
       elegirArchivos: 'Choose files',
@@ -4098,6 +4100,7 @@ export const en: Textos = {
       copia: 'Copy',
     },
     certificados: {
+      explicacionResumen: 'Signs a certificate with the local WolfCore Dev CA',
       explicacion:
         'Signs a certificate with the WolfCore Dev local CA. The .crt is saved where you choose and the key (.key) next to it; the key never passes through the UI.',
       dominios: 'Names or IPs (separated by space, comma or line)',
@@ -4343,6 +4346,7 @@ export const en: Textos = {
         `in ${archivos} ${archivos === 1 ? 'file' : 'files'} (${examinados} checked)`,
     },
     compartir: {
+      explicacionResumen: 'Publishes a folder or file online, read-only and with a temporary link',
       explicacion:
         'Publishes a folder or a file from this computer on the internet with a temporary link. It is read-only: anyone with the link can view and download, not upload or change anything. The link carries a secret code, expires at the time you choose and closes when you quit WolfCore Dev. .env files, keys, the .git folder and sites with real data are never shared.',
       eleccion: 'What to share',
@@ -4400,6 +4404,8 @@ export const en: Textos = {
       },
     },
     miRed: {
+      explicacionResumen:
+        'See your network without controlling any computer: it only reads and queries',
       explicacion:
         'See your network without controlling any device: the folders this computer shares, the devices on the local network and a speed test. It only reads and queries: there is no remote control, remote desktop or execution on other devices.',
       carpetas: {
@@ -4524,6 +4530,7 @@ export const en: Textos = {
       },
     },
     usoDisco: {
+      explicacionResumen: 'What takes up space: it only reads names and sizes and changes nothing',
       explicacion:
         'Shows what takes up space on a drive or in a folder. It only reads names and sizes (never contents), does not follow links or junctions and works in a separate process. It does not delete, move or change anything.',
       unidades: 'Drives',
@@ -4600,6 +4607,7 @@ export const en: Textos = {
       },
     },
     diffCarpetas: {
+      explicacionResumen: 'Compares two folders without changing anything in them',
       explicacion:
         'Compares two folders without changing anything in them: what is only in one, only in the other and what differs. It does not follow links and works in a separate process.',
       carpetaA: 'Folder A',
@@ -4972,6 +4980,7 @@ export const en: Textos = {
       guardado: (archivo: string) => `Saved to ${archivo}`,
     },
     conversor: {
+      avisoLibreOfficeResumen: 'This conversion uses the LibreOffice already installed',
       ayuda:
         'Conversion happens on this computer: the document is not uploaded anywhere. The original is not modified; the result is a new file and an existing one is never overwritten.',
       elegir: 'Choose document',

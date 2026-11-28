@@ -2,6 +2,7 @@
 import { Wifi, Refresh, Search, Speedometer } from '@vicons/ionicons5';
 import { PLAN_VELOCIDAD } from '@pel/core';
 import { NAlert, NButton, NCheckbox, NIcon, NModal, NTag } from 'naive-ui';
+import AvisoPlegable from '../AvisoPlegable.vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import type {
   CarpetaCompartida,
@@ -217,7 +218,7 @@ const perfilTexto = (p: string | null): string =>
 
 <template>
   <div class="herr mi-red" data-testid="mi-red">
-    <NAlert type="info" :show-icon="false">{{ t.explicacion }}</NAlert>
+    <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
 
     <!-- Carpetas compartidas de este equipo -->
     <section class="bloque" data-testid="mi-red-carpetas">

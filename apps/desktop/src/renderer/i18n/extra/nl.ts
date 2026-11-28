@@ -9,6 +9,9 @@ const plural = (n: number, een: string, meerdere: string): string =>
   `${n} ${n === 1 ? een : meerdere}`;
 
 export const nlExtra: TextosParciales = {
+  tareas: {
+    repoEjecutaResumen: 'Wat in de repository staat, wordt ongewijzigd uitgevoerd',
+  },
   app: {
     lema: 'Uw lokale stack, klaar om te werken',
   },
@@ -669,6 +672,16 @@ export const nlExtra: TextosParciales = {
     hacerRespaldo: 'Nu een back-up maken',
   },
   herramientas: {
+    conversor: {
+      avisoLibreOfficeResumen: 'Deze conversie gebruikt het al geïnstalleerde LibreOffice',
+    },
+    bom: {
+      explicacionResumen:
+        'Toont welke bestanden een BOM hebben en bewaart een kopie voor het opschonen',
+    },
+    certificados: {
+      explicacionResumen: 'Ondertekent een certificaat met de lokale WolfCore Dev-CA',
+    },
     entorno: {
       discos: {
         titulo: 'Gezondheid van de schijven',
@@ -1012,6 +1025,8 @@ export const nlExtra: TextosParciales = {
       topeBytes: 'De leeslimiet is bereikt: verfijn de zoekopdracht.',
     },
     compartir: {
+      explicacionResumen:
+        'Publiceert een map of bestand op internet, alleen-lezen en met een tijdelijke link',
       explicacion:
         'Publiceert een map of een bestand van deze computer op internet met een tijdelijke link. Alleen-lezen: iedereen met de link kan bekijken en downloaden, maar niets uploaden of wijzigen. De link bevat een geheime code, verloopt op het door u gekozen tijdstip en wordt gesloten wanneer u WolfCore Dev afsluit. .env-bestanden, sleutels, de map .git en sites met echte gegevens worden nooit gedeeld.',
       eleccion: 'Wat te delen',
@@ -1079,6 +1094,8 @@ export const nlExtra: TextosParciales = {
       },
     },
     miRed: {
+      explicacionResumen:
+        'Bekijk uw netwerk zonder een computer te besturen: alleen lezen en opvragen',
       explicacion:
         'Bekijk uw netwerk zonder een apparaat te besturen: de mappen die deze computer deelt, de apparaten in het lokale netwerk en een snelheidstest. Er wordt alleen gelezen en opgevraagd: er is geen beheer op afstand, geen extern bureaublad en geen uitvoering op andere apparaten.',
       carpetas: {
@@ -1207,6 +1224,7 @@ export const nlExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      explicacionResumen: 'Wat ruimte inneemt: leest alleen namen en groottes en wijzigt niets',
       explicacion:
         'Toont wat ruimte inneemt op een station of in een map. Leest alleen namen en groottes (nooit inhoud), volgt geen koppelingen of junctions en werkt in een apart proces. Het verwijdert, verplaatst of wijzigt niets.',
       unidades: 'Stations',
@@ -1284,6 +1302,7 @@ export const nlExtra: TextosParciales = {
       },
     },
     diffCarpetas: {
+      explicacionResumen: 'Vergelijkt twee mappen zonder iets erin te wijzigen',
       explicacion:
         'Vergelijkt twee mappen zonder er iets in te wijzigen: wat alleen in de ene staat, alleen in de andere en wat verschilt. Volgt geen koppelingen en werkt in een apart proces.',
       carpetaA: 'Map A',

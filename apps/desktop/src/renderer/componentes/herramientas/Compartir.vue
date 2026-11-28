@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Copy, FolderOpenOutline, ShareSocial, Stop } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NInput, NModal, NRadioButton, NRadioGroup } from 'naive-ui';
+import AvisoPlegable from '../AvisoPlegable.vue';
 import QRCode from 'qrcode';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type {
@@ -151,7 +152,7 @@ const recientes = computed(() => [...accesos.value].reverse());
 
 <template>
   <div class="herr compartir">
-    <NAlert type="info" :show-icon="false">{{ t.explicacion }}</NAlert>
+    <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
     <p class="herr-tenue">{{ t.grandes }}</p>
     <NAlert type="warning" :show-icon="false" data-testid="compartir-comprimidos">{{
       t.comprimidos

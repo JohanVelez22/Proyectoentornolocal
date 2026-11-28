@@ -9,6 +9,9 @@ const plural = (n: number, tekil: string, cogul: string): string =>
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const trExtra: TextosParciales = {
+  tareas: {
+    repoEjecutaResumen: 'Depodakiler olduğu gibi çalıştırılır',
+  },
   app: { lema: 'Yerel geliştirme ortamınız, çalışmaya hazır' },
   resumenGlobal: {
     cortoApagado: 'Hepsi kapalı',
@@ -614,6 +617,16 @@ export const trExtra: TextosParciales = {
     hacerRespaldo: 'Şimdi yedek al',
   },
   herramientas: {
+    conversor: {
+      avisoLibreOfficeResumen: 'Bu dönüştürme, kurulu olan LibreOffice’i kullanır',
+    },
+    bom: {
+      explicacionResumen:
+        'Hangi dosyaların BOM içerdiğini gösterir ve temizlemeden önce kopya saklar',
+    },
+    certificados: {
+      explicacionResumen: 'Bir sertifikayı WolfCore Dev yerel CA’sı ile imzalar',
+    },
     entorno: {
       discos: {
         titulo: 'Disk sağlığı',
@@ -956,6 +969,8 @@ export const trExtra: TextosParciales = {
       topeBytes: 'Okuma sınırına ulaşıldı: aramayı daraltın.',
     },
     compartir: {
+      explicacionResumen:
+        'Bir klasörü veya dosyayı internette yayınlar: salt okunur ve geçici bağlantıyla',
       explicacion:
         "Bu bilgisayardaki bir klasörü veya dosyayı geçici bir bağlantıyla internette yayınlar. Salt okunurdur: bağlantıya sahip herkes görüntüleyip indirebilir, ancak yükleyemez veya bir şeyi değiştiremez. Bağlantı gizli bir kod taşır, seçtiğiniz zamanda sona erer ve WolfCore Dev'den çıktığınızda kapanır. .env dosyaları, anahtarlar, .git klasörü ve gerçek veri içeren siteler asla paylaşılmaz.",
       eleccion: 'Ne paylaşılacak',
@@ -1012,6 +1027,8 @@ export const trExtra: TextosParciales = {
       },
     },
     miRed: {
+      explicacionResumen:
+        'Hiçbir bilgisayarı denetlemeden ağınızı görün: yalnızca okur ve sorgular',
       explicacion:
         'Hiçbir cihazı denetlemeden ağınızı görün: bu bilgisayarın paylaştığı klasörler, yerel ağdaki cihazlar ve bir hız testi. Yalnızca okur ve sorgular: uzaktan denetim, uzak masaüstü veya diğer cihazlarda çalıştırma yoktur.',
       carpetas: {
@@ -1137,6 +1154,8 @@ export const trExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      explicacionResumen:
+        'Neyin yer kapladığı: yalnızca adları ve boyutları okur, hiçbir şeyi değiştirmez',
       explicacion:
         'Bir sürücüde veya klasörde yeri neyin kapladığını gösterir. Yalnızca adları ve boyutları okur (içeriği asla), bağlantıları veya birleşim noktalarını izlemez ve ayrı bir işlemde çalışır. Hiçbir şeyi silmez, taşımaz veya değiştirmez.',
       unidades: 'Sürücüler',
@@ -1209,6 +1228,7 @@ export const trExtra: TextosParciales = {
       },
     },
     diffCarpetas: {
+      explicacionResumen: 'İki klasörü içlerinde hiçbir şeyi değiştirmeden karşılaştırır',
       explicacion:
         'İki klasörü, içlerinde hiçbir şeyi değiştirmeden karşılaştırır: yalnızca birinde olanlar, yalnızca diğerinde olanlar ve farklı olanlar. Bağlantıları izlemez ve ayrı bir işlemde çalışır.',
       carpetaA: 'A klasörü',

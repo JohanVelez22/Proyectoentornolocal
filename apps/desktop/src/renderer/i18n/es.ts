@@ -1179,6 +1179,7 @@ export const es = {
     titulo: 'Aviso de WolfCore Dev',
   },
   tareas: {
+    repoEjecutaResumen: 'Lo que hay en el repositorio se ejecuta tal cual',
     titulo: 'Tareas programadas',
     resumen: (n: number) => (n === 0 ? 'Sin tareas' : n === 1 ? '1 tarea' : `${n} tareas`),
     mostrar: 'Ver tareas',
@@ -4112,6 +4113,7 @@ export const es = {
       vacio: 'No hay puertos en uso o no se pudieron leer.',
     },
     bom: {
+      explicacionResumen: 'Muestra qué archivos tienen BOM y guarda una copia antes de limpiar',
       explicacion:
         'Primero se muestra qué archivos tienen BOM; al limpiar se guarda una copia .bak-bom de cada uno. Se omiten node_modules, vendor, .git y binarios.',
       elegirArchivos: 'Elegir archivos',
@@ -4127,6 +4129,7 @@ export const es = {
       copia: 'Copia',
     },
     certificados: {
+      explicacionResumen: 'Firma un certificado con la CA local de WolfCore Dev',
       explicacion:
         'Firma un certificado con la CA local de WolfCore Dev. El .crt se guarda donde elija y la clave (.key) junto a él; la clave nunca pasa por la interfaz.',
       dominios: 'Nombres o IP (separados por espacio, coma o línea)',
@@ -4376,6 +4379,8 @@ export const es = {
         `en ${archivos} ${archivos === 1 ? 'archivo' : 'archivos'} (${examinados} revisados)`,
     },
     compartir: {
+      explicacionResumen:
+        'Publica una carpeta o archivo en internet, de solo lectura y con enlace temporal',
       explicacion:
         'Publica en internet, con un enlace temporal, una carpeta o un archivo de este equipo. Es de solo lectura: quien tenga el enlace puede ver y descargar, no subir ni cambiar nada. El enlace lleva un código secreto, vence a la hora que elija y se cierra al salir de WolfCore Dev. Nunca se comparten archivos .env, claves, la carpeta .git ni sitios con datos reales.',
       eleccion: 'Qué compartir',
@@ -4432,6 +4437,7 @@ export const es = {
       },
     },
     miRed: {
+      explicacionResumen: 'Vea su red sin controlar ningún equipo: solo lee y consulta',
       explicacion:
         'Vea su red sin controlar ningún equipo: las carpetas que este equipo comparte, los equipos de la red local y una prueba de velocidad. Solo lee y consulta: no hay control remoto, escritorio remoto ni ejecución en otros equipos.',
       carpetas: {
@@ -4556,6 +4562,7 @@ export const es = {
       },
     },
     usoDisco: {
+      explicacionResumen: 'Qué ocupa espacio: solo lee nombres y tamaños, no cambia nada',
       explicacion:
         'Muestra qué ocupa espacio en una unidad o en una carpeta. Solo lee nombres y tamaños (nunca el contenido), no sigue enlaces ni uniones y trabaja en un proceso aparte. No borra, mueve ni cambia nada.',
       unidades: 'Unidades',
@@ -4631,6 +4638,7 @@ export const es = {
       },
     },
     diffCarpetas: {
+      explicacionResumen: 'Compara dos carpetas sin cambiar nada en ellas',
       explicacion:
         'Compara dos carpetas sin cambiar nada en ellas: lo que solo está en una, lo que solo está en la otra y lo que es distinto. No sigue enlaces y trabaja en un proceso aparte.',
       carpetaA: 'Carpeta A',
@@ -5003,6 +5011,7 @@ export const es = {
       guardado: (archivo: string) => `Guardado en ${archivo}`,
     },
     conversor: {
+      avisoLibreOfficeResumen: 'Esta conversión usa el LibreOffice ya instalado',
       ayuda:
         'Se convierte en este equipo: el documento no se sube a ningún sitio. El original no se modifica; el resultado es un archivo nuevo y nunca se sobrescribe uno existente.',
       elegir: 'Elegir documento',

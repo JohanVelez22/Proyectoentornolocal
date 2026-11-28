@@ -8,6 +8,9 @@ import type { TextosParciales } from '../es';
 const plural = (n: number, uno: string, molti: string): string => `${n} ${n === 1 ? uno : molti}`;
 
 export const itExtra: TextosParciales = {
+  tareas: {
+    repoEjecutaResumen: 'Ciò che c’è nel repository viene eseguito così com’è',
+  },
   app: {
     lema: 'Il suo stack locale, pronto per lavorare',
   },
@@ -663,6 +666,15 @@ export const itExtra: TextosParciales = {
     hacerRespaldo: 'Eseguire il backup ora',
   },
   herramientas: {
+    conversor: {
+      avisoLibreOfficeResumen: 'Questa conversione usa LibreOffice, già installato',
+    },
+    bom: {
+      explicacionResumen: 'Mostra quali file hanno un BOM e conserva una copia prima di pulire',
+    },
+    certificados: {
+      explicacionResumen: 'Firma un certificato con la CA locale di WolfCore Dev',
+    },
     entorno: {
       discos: {
         titulo: 'Stato di salute dei dischi',
@@ -1008,6 +1020,8 @@ export const itExtra: TextosParciales = {
       topeBytes: 'È stato raggiunto il limite di lettura: restringa la ricerca.',
     },
     compartir: {
+      explicacionResumen:
+        'Pubblica una cartella o un file su Internet, in sola lettura e con un link temporaneo',
       explicacion:
         "Pubblica su internet una cartella o un file di questo computer con un link temporaneo. È di sola lettura: chiunque abbia il link può vedere e scaricare, ma non caricare né modificare nulla. Il link contiene un codice segreto, scade all'ora che sceglie e si chiude quando esce da WolfCore Dev. I file .env, le chiavi, la cartella .git e i siti con dati reali non vengono mai condivisi.",
       eleccion: 'Cosa condividere',
@@ -1073,6 +1087,8 @@ export const itExtra: TextosParciales = {
       },
     },
     miRed: {
+      explicacionResumen:
+        'Veda la sua rete senza controllare alcun computer: legge e interroga soltanto',
       explicacion:
         'Veda la sua rete senza controllare alcun dispositivo: le cartelle condivise da questo computer, i dispositivi della rete locale e un test di velocità. Si limita a leggere e consultare: non ci sono controllo remoto, desktop remoto né esecuzione su altri dispositivi.',
       carpetas: {
@@ -1199,6 +1215,7 @@ export const itExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      explicacionResumen: 'Cosa occupa spazio: legge solo nomi e dimensioni, non modifica nulla',
       explicacion:
         "Mostra cosa occupa spazio in un'unità o in una cartella. Legge solo nomi e dimensioni (mai i contenuti), non segue collegamenti né junction e lavora in un processo separato. Non elimina, sposta né modifica nulla.",
       unidades: 'Unità',
@@ -1276,6 +1293,7 @@ export const itExtra: TextosParciales = {
       },
     },
     diffCarpetas: {
+      explicacionResumen: 'Confronta due cartelle senza modificare nulla al loro interno',
       explicacion:
         "Confronta due cartelle senza modificare nulla al loro interno: cosa c'è solo in una, solo nell'altra e cosa è diverso. Non segue i collegamenti e lavora in un processo separato.",
       carpetaA: 'Cartella A',

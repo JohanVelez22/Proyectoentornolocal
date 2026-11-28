@@ -8,6 +8,9 @@ const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const hiExtra: TextosParciales = {
+  tareas: {
+    repoEjecutaResumen: 'रिपॉज़िटरी में जो है वह जस का तस चलता है',
+  },
   app: { lema: 'आपका लोकल स्टैक, काम के लिए तैयार' },
   resumenGlobal: {
     cortoApagado: 'सब बंद',
@@ -582,6 +585,15 @@ export const hiExtra: TextosParciales = {
     hacerRespaldo: 'अभी बैकअप लें',
   },
   herramientas: {
+    conversor: {
+      avisoLibreOfficeResumen: 'यह रूपांतरण पहले से इंस्टॉल LibreOffice का उपयोग करता है',
+    },
+    bom: {
+      explicacionResumen: 'दिखाता है कि किन फ़ाइलों में BOM है और सफ़ाई से पहले प्रति रखता है',
+    },
+    certificados: {
+      explicacionResumen: 'WolfCore Dev की स्थानीय CA से प्रमाणपत्र पर हस्ताक्षर करता है',
+    },
     entorno: {
       discos: {
         titulo: 'डिस्क की सेहत',
@@ -905,6 +917,8 @@ export const hiExtra: TextosParciales = {
       topeBytes: 'पढ़ने की सीमा पूरी हो गई: खोज को सीमित करें।',
     },
     compartir: {
+      explicacionResumen:
+        'किसी फ़ोल्डर या फ़ाइल को इंटरनेट पर प्रकाशित करता है: केवल पढ़ने के लिए और अस्थायी लिंक के साथ',
       explicacion:
         'इस कंप्यूटर के किसी फ़ोल्डर या फ़ाइल को अस्थायी लिंक के साथ इंटरनेट पर प्रकाशित करता है। यह केवल पढ़ने के लिए है: लिंक वाला कोई भी व्यक्ति देख और डाउनलोड कर सकता है, पर अपलोड या कुछ बदल नहीं सकता। लिंक में एक गोपनीय कोड होता है, वह आपके चुने समय पर समाप्त हो जाता है और WolfCore Dev बंद करने पर बंद हो जाता है। .env फ़ाइलें, कुंजियाँ, .git फ़ोल्डर और वास्तविक डेटा वाली साइटें कभी साझा नहीं की जातीं।',
       eleccion: 'क्या साझा करें',
@@ -961,6 +975,7 @@ export const hiExtra: TextosParciales = {
       },
     },
     miRed: {
+      explicacionResumen: 'किसी कंप्यूटर को नियंत्रित किए बिना अपना नेटवर्क देखें: केवल पढ़ता और पूछताछ करता है',
       explicacion:
         'किसी भी डिवाइस को नियंत्रित किए बिना अपना नेटवर्क देखें: इस कंप्यूटर के साझा फ़ोल्डर, स्थानीय नेटवर्क के डिवाइस और एक स्पीड टेस्ट। यह केवल पढ़ता और पूछताछ करता है: इसमें रिमोट कंट्रोल, रिमोट डेस्कटॉप या अन्य डिवाइस पर कुछ चलाने की सुविधा नहीं है।',
       carpetas: {
@@ -1084,6 +1099,7 @@ export const hiExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      explicacionResumen: 'जगह कौन घेरता है: केवल नाम और आकार पढ़ता है, कुछ नहीं बदलता',
       explicacion:
         'दिखाता है कि ड्राइव या फ़ोल्डर में जगह क्या लेता है। वह केवल नाम और आकार पढ़ता है (सामग्री कभी नहीं), लिंक या जंक्शन का अनुसरण नहीं करता और अलग प्रोसेस में चलता है। वह कुछ भी हटाता, हिलाता या बदलता नहीं है।',
       unidades: 'ड्राइव',
@@ -1150,6 +1166,7 @@ export const hiExtra: TextosParciales = {
       },
     },
     diffCarpetas: {
+      explicacionResumen: 'दो फ़ोल्डरों की तुलना करता है, उनमें कुछ नहीं बदलता',
       explicacion:
         'दो फ़ोल्डरों की तुलना करता है, उनमें कुछ भी बदले बिना: क्या केवल एक में है, केवल दूसरे में है और क्या भिन्न है। वह लिंक का अनुसरण नहीं करता और अलग प्रोसेस में चलता है।',
       carpetaA: 'फ़ोल्डर A',

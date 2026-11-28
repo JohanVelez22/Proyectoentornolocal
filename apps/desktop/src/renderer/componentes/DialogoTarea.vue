@@ -10,6 +10,7 @@ import {
   NModal,
   NSwitch,
 } from 'naive-ui';
+import AvisoPlegable from './AvisoPlegable.vue';
 import { computed, ref, watch } from 'vue';
 import type { PropuestaTarea, TareaSitio, VistaTarea } from '../../shared/api';
 import { api } from '../api';
@@ -355,9 +356,9 @@ async function aceptar(): Promise<void> {
       </div>
 
       <NAlert type="warning" :show-icon="false" class="advertencia">{{ t.advertencia }}</NAlert>
-      <NAlert type="info" :show-icon="false" class="advertencia">{{
+      <AvisoPlegable :titulo="textos.tareas.repoEjecutaResumen" class="advertencia">{{
         textos.tareas.repoEjecuta
-      }}</NAlert>
+      }}</AvisoPlegable>
       <NCheckbox v-if="soloLectura" v-model:checked="revisado" class="revisado">
         {{ t.revise }}
       </NCheckbox>

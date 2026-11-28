@@ -1239,6 +1239,7 @@ export const fr: Textos = {
     titulo: 'Avis de WolfCore Dev',
   },
   tareas: {
+    repoEjecutaResumen: 'Ce qui se trouve dans le dépôt s’exécute tel quel',
     titulo: 'Tâches planifiées',
     resumen: (n: number) => (n === 0 ? 'Aucune tâche' : n === 1 ? '1 tâche' : `${n} tâches`),
     mostrar: 'Voir les tâches',
@@ -4235,6 +4236,7 @@ export const fr: Textos = {
       vacio: 'Aucun port utilisé, ou ils n’ont pas pu être lus.',
     },
     bom: {
+      explicacionResumen: 'Montre quels fichiers ont un BOM et garde une copie avant de nettoyer',
       explicacion:
         'On commence par afficher quels fichiers ont un BOM ; au nettoyage, une copie .bak-bom de chacun est enregistrée. node_modules, vendor, .git et les binaires sont ignorés.',
       elegirArchivos: 'Choisir des fichiers',
@@ -4250,6 +4252,7 @@ export const fr: Textos = {
       copia: 'Copie',
     },
     certificados: {
+      explicacionResumen: 'Signe un certificat avec l’autorité locale de WolfCore Dev',
       explicacion:
         'Signe un certificat avec la CA locale de WolfCore Dev. Le .crt est enregistré où vous voulez et la clé (.key) à côté ; la clé ne passe jamais par l’interface.',
       dominios: 'Noms ou IP (séparés par un espace, une virgule ou un saut de ligne)',
@@ -4499,6 +4502,8 @@ export const fr: Textos = {
         `dans ${archivos} ${archivos === 1 ? 'fichier' : 'fichiers'} (${examinados} examinés)`,
     },
     compartir: {
+      explicacionResumen:
+        'Publie un dossier ou un fichier sur Internet, en lecture seule et avec un lien temporaire',
       explicacion:
         'Publie sur internet, avec un lien temporaire, un dossier ou un fichier de cet ordinateur. C’est en lecture seule : celui qui a le lien peut consulter et télécharger, mais pas envoyer ni modifier quoi que ce soit. Le lien contient un code secret, expire à l’heure que vous choisissez et se ferme quand vous quittez WolfCore Dev. Les fichiers .env, les clés, le dossier .git et les sites avec des données réelles ne sont jamais partagés.',
       eleccion: 'Que partager',
@@ -4558,6 +4563,8 @@ export const fr: Textos = {
       },
     },
     miRed: {
+      explicacionResumen:
+        'Voyez votre réseau sans contrôler aucun ordinateur : lecture et consultation seulement',
       explicacion:
         'Consultez votre réseau sans contrôler aucun appareil : les dossiers que cet ordinateur partage, les appareils du réseau local et un test de débit. Seules la lecture et la consultation sont possibles : il n’y a ni contrôle à distance, ni bureau à distance, ni exécution sur d’autres appareils.',
       carpetas: {
@@ -4683,6 +4690,8 @@ export const fr: Textos = {
       },
     },
     usoDisco: {
+      explicacionResumen:
+        'Ce qui occupe de l’espace : lit seulement les noms et les tailles, ne modifie rien',
       explicacion:
         'Montre ce qui occupe de la place sur un lecteur ou dans un dossier. Il ne lit que les noms et les tailles (jamais le contenu), ne suit ni les liens ni les jonctions et travaille dans un processus séparé. Il ne supprime, ne déplace et ne modifie rien.',
       unidades: 'Lecteurs',
@@ -4760,6 +4769,7 @@ export const fr: Textos = {
       },
     },
     diffCarpetas: {
+      explicacionResumen: 'Compare deux dossiers sans rien y modifier',
       explicacion:
         'Compare deux dossiers sans rien modifier dedans : ce qui n’est que dans l’un, ce qui n’est que dans l’autre et ce qui diffère. Il ne suit pas les liens et travaille dans un processus séparé.',
       carpetaA: 'Dossier A',
@@ -5138,6 +5148,7 @@ export const fr: Textos = {
       guardado: (archivo: string) => `Enregistré dans ${archivo}`,
     },
     conversor: {
+      avisoLibreOfficeResumen: 'Cette conversion utilise LibreOffice, déjà installé',
       ayuda:
         'La conversion se fait sur cet ordinateur : le document n’est envoyé nulle part. L’original n’est pas modifié ; le résultat est un nouveau fichier et un fichier existant n’est jamais écrasé.',
       elegir: 'Choisir un document',

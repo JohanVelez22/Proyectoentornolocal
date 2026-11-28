@@ -9,6 +9,9 @@ const plural = (n: number, eins: string, mehrere: string): string =>
   `${n} ${n === 1 ? eins : mehrere}`;
 
 export const deExtra: TextosParciales = {
+  tareas: {
+    repoEjecutaResumen: 'Was im Repository liegt, wird unverändert ausgeführt',
+  },
   app: {
     lema: 'Ihr lokaler Stack, bereit zum Arbeiten',
   },
@@ -682,6 +685,16 @@ export const deExtra: TextosParciales = {
     hacerRespaldo: 'Jetzt Sicherung erstellen',
   },
   herramientas: {
+    conversor: {
+      avisoLibreOfficeResumen: 'Diese Konvertierung nutzt das bereits installierte LibreOffice',
+    },
+    bom: {
+      explicacionResumen:
+        'Zeigt, welche Dateien eine BOM haben, und sichert vor dem Bereinigen eine Kopie',
+    },
+    certificados: {
+      explicacionResumen: 'Signiert ein Zertifikat mit der lokalen WolfCore-Dev-CA',
+    },
     entorno: {
       discos: {
         titulo: 'Zustand der Laufwerke',
@@ -1028,6 +1041,8 @@ export const deExtra: TextosParciales = {
       topeBytes: 'Die Lesegrenze wurde erreicht: Engen Sie die Suche ein.',
     },
     compartir: {
+      explicacionResumen:
+        'Veröffentlicht einen Ordner oder eine Datei im Internet, schreibgeschützt und mit temporärem Link',
       explicacion:
         'Veröffentlicht einen Ordner oder eine Datei dieses Computers mit einem temporären Link im Internet. Der Zugriff ist schreibgeschützt: Wer den Link hat, kann ansehen und herunterladen, aber nichts hochladen oder ändern. Der Link enthält einen geheimen Code, läuft zur gewählten Zeit ab und wird beim Beenden von WolfCore Dev geschlossen. .env-Dateien, Schlüssel, der Ordner .git und Sites mit echten Daten werden nie freigegeben.',
       eleccion: 'Was freigegeben werden soll',
@@ -1095,6 +1110,8 @@ export const deExtra: TextosParciales = {
       },
     },
     miRed: {
+      explicacionResumen:
+        'Sehen Sie Ihr Netzwerk, ohne einen Computer zu steuern: nur lesen und abfragen',
       explicacion:
         'Sehen Sie Ihr Netzwerk, ohne ein Gerät zu steuern: die Ordner, die dieser Computer freigibt, die Geräte im lokalen Netzwerk und einen Geschwindigkeitstest. Es wird nur gelesen und abgefragt: Es gibt keine Fernsteuerung, keinen Remotedesktop und keine Ausführung auf anderen Geräten.',
       carpetas: {
@@ -1221,6 +1238,7 @@ export const deExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      explicacionResumen: 'Was Platz belegt: liest nur Namen und Größen und ändert nichts',
       explicacion:
         'Zeigt, was auf einem Laufwerk oder in einem Ordner Platz belegt. Es liest nur Namen und Größen (nie Inhalte), folgt keinen Verknüpfungen oder Junctions und läuft in einem eigenen Prozess. Es löscht, verschiebt oder ändert nichts.',
       unidades: 'Laufwerke',
@@ -1299,6 +1317,7 @@ export const deExtra: TextosParciales = {
       },
     },
     diffCarpetas: {
+      explicacionResumen: 'Vergleicht zwei Ordner, ohne etwas an ihnen zu ändern',
       explicacion:
         'Vergleicht zwei Ordner, ohne etwas darin zu ändern: was nur in einem, nur im anderen und was unterschiedlich ist. Es folgt keinen Verknüpfungen und läuft in einem eigenen Prozess.',
       carpetaA: 'Ordner A',

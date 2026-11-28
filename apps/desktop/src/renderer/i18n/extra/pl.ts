@@ -13,6 +13,9 @@ const plural = (n: number, one: string, few: string, many: string): string => {
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const plExtra: TextosParciales = {
+  tareas: {
+    repoEjecutaResumen: 'To, co jest w repozytorium, jest uruchamiane bez zmian',
+  },
   app: {
     lema: 'Lokalne środowisko, gotowe do pracy',
   },
@@ -658,6 +661,15 @@ export const plExtra: TextosParciales = {
     hacerRespaldo: 'Wykonaj kopię zapasową teraz',
   },
   herramientas: {
+    conversor: {
+      avisoLibreOfficeResumen: 'Ta konwersja używa zainstalowanego już programu LibreOffice',
+    },
+    bom: {
+      explicacionResumen: 'Pokazuje, które pliki mają BOM, i zachowuje kopię przed czyszczeniem',
+    },
+    certificados: {
+      explicacionResumen: 'Podpisuje certyfikat lokalnym urzędem certyfikacji WolfCore Dev',
+    },
     entorno: {
       discos: {
         titulo: 'Kondycja dysków',
@@ -1002,6 +1014,8 @@ export const plExtra: TextosParciales = {
       topeBytes: 'Osiągnięto limit odczytu: zawęź wyszukiwanie.',
     },
     compartir: {
+      explicacionResumen:
+        'Publikuje folder lub plik w internecie, tylko do odczytu i z tymczasowym linkiem',
       explicacion:
         'Publikuje folder lub plik z tego komputera w internecie tymczasowym linkiem. Tylko do odczytu: każdy, kto ma link, może przeglądać i pobierać, ale nie przesyłać ani niczego zmieniać. Link zawiera tajny kod, wygasa o wybranej porze i zamyka się po zamknięciu WolfCore Dev. Pliki .env, klucze, folder .git i strony z prawdziwymi danymi nigdy nie są udostępniane.',
       eleccion: 'Co udostępnić',
@@ -1068,6 +1082,8 @@ export const plExtra: TextosParciales = {
       },
     },
     miRed: {
+      explicacionResumen:
+        'Proszę zobaczyć sieć bez sterowania żadnym komputerem: tylko odczyt i zapytania',
       explicacion:
         'Proszę zobaczyć swoją sieć bez sterowania żadnym urządzeniem: foldery udostępniane przez ten komputer, urządzenia w sieci lokalnej i test szybkości. Aplikacja tylko odczytuje i odpytuje: nie ma zdalnego sterowania, pulpitu zdalnego ani uruchamiania na innych urządzeniach.',
       carpetas: {
@@ -1192,6 +1208,8 @@ export const plExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      explicacionResumen:
+        'Co zajmuje miejsce: odczytuje tylko nazwy i rozmiary, niczego nie zmienia',
       explicacion:
         'Pokazuje, co zajmuje miejsce na dysku lub w folderze. Odczytuje tylko nazwy i rozmiary (nigdy zawartość), nie podąża za dowiązaniami ani punktami połączenia i działa w osobnym procesie. Niczego nie usuwa, nie przenosi ani nie zmienia.',
       unidades: 'Dyski',
@@ -1269,6 +1287,7 @@ export const plExtra: TextosParciales = {
       },
     },
     diffCarpetas: {
+      explicacionResumen: 'Porównuje dwa foldery, niczego w nich nie zmieniając',
       explicacion:
         'Porównuje dwa foldery, niczego w nich nie zmieniając: co jest tylko w jednym, tylko w drugim i co się różni. Nie podąża za dowiązaniami i działa w osobnym procesie.',
       carpetaA: 'Folder A',

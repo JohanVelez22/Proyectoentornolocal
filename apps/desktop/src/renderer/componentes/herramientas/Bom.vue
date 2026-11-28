@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NAlert, NButton, NPopconfirm } from 'naive-ui';
+import { NButton, NPopconfirm } from 'naive-ui';
+import AvisoPlegable from '../AvisoPlegable.vue';
 import { computed, ref } from 'vue';
 import type { ResultadoBom } from '../../../shared/api';
 import { api } from '../../api';
@@ -57,7 +58,7 @@ const limpiados = computed(() => limpieza.value?.filter((r) => r.teniaBom && !r.
 
 <template>
   <div class="herr">
-    <NAlert type="info" :show-icon="false">{{ t.explicacion }}</NAlert>
+    <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
     <div class="herr-fila">
       <NButton secondary :loading="ocupado('elegir')" @click="elegirArchivos">{{
         t.elegirArchivos

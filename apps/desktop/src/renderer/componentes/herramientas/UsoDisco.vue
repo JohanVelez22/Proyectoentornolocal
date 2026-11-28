@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronDown, ChevronForward, Copy, FolderOpenOutline, PieChart } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NTab, NTabs } from 'naive-ui';
+import AvisoPlegable from '../AvisoPlegable.vue';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import type { AnalisisDisco, NodoUsoUi, ProgresoUsoDisco, UnidadDisco } from '../../../shared/api';
@@ -160,7 +161,7 @@ function irAVersiones(): void {
 
 <template>
   <div class="herr uso-disco">
-    <NAlert type="info" :show-icon="false">{{ t.explicacion }}</NAlert>
+    <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
 
     <div class="herr-etiqueta">{{ t.unidades }}</div>
     <div class="herr-fila">

@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const koExtra: TextosParciales = {
+  tareas: {
+    repoEjecutaResumen: '저장소에 있는 것은 그대로 실행됩니다',
+  },
   app: { lema: '로컬 환경을 바로 사용할 수 있도록' },
   resumenGlobal: {
     cortoApagado: '모두 꺼짐',
@@ -603,6 +606,15 @@ export const koExtra: TextosParciales = {
     hacerRespaldo: '지금 백업',
   },
   herramientas: {
+    conversor: {
+      avisoLibreOfficeResumen: '이 변환은 이미 설치된 LibreOffice를 사용합니다',
+    },
+    bom: {
+      explicacionResumen: 'BOM이 있는 파일을 보여 주고 정리하기 전에 사본을 보관합니다',
+    },
+    certificados: {
+      explicacionResumen: 'WolfCore Dev 로컬 CA로 인증서에 서명합니다',
+    },
     entorno: {
       discos: {
         titulo: '디스크 상태',
@@ -937,6 +949,7 @@ export const koExtra: TextosParciales = {
       topeBytes: '읽기 한도에 도달했습니다. 검색 범위를 좁히십시오.',
     },
     compartir: {
+      explicacionResumen: '폴더나 파일을 읽기 전용 임시 링크로 인터넷에 게시합니다',
       explicacion:
         '이 컴퓨터의 폴더 또는 파일을 임시 링크로 인터넷에 게시합니다. 읽기 전용이므로 링크가 있는 사람은 누구나 보고 다운로드할 수 있지만 업로드하거나 변경할 수는 없습니다. 링크에는 비밀 코드가 포함되며, 선택한 시간에 만료되고 WolfCore Dev를 종료하면 닫힙니다. .env 파일, 키, .git 폴더, 실제 데이터가 있는 사이트는 공유하지 않습니다.',
       eleccion: '공유할 항목',
@@ -994,6 +1007,7 @@ export const koExtra: TextosParciales = {
       },
     },
     miRed: {
+      explicacionResumen: '어떤 컴퓨터도 제어하지 않고 네트워크를 확인합니다. 읽기와 조회만 합니다',
       explicacion:
         '장치를 제어하지 않고 네트워크를 확인하실 수 있습니다. 이 컴퓨터가 공유하는 폴더, 로컬 네트워크의 장치, 속도 테스트를 보여 드립니다. 읽기와 조회만 하며, 원격 제어, 원격 데스크톱, 다른 장치에서의 실행은 없습니다.',
       carpetas: {
@@ -1118,6 +1132,8 @@ export const koExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      explicacionResumen:
+        '무엇이 공간을 차지하는지 보여 줍니다. 이름과 크기만 읽고 아무것도 바꾸지 않습니다',
       explicacion:
         '드라이브 또는 폴더에서 공간을 차지하는 항목을 보여 줍니다. 이름과 크기만 읽고(내용은 읽지 않음), 링크나 정션을 따라가지 않으며, 별도의 프로세스에서 동작합니다. 아무것도 삭제, 이동 또는 변경하지 않습니다.',
       unidades: '드라이브',
@@ -1186,6 +1202,7 @@ export const koExtra: TextosParciales = {
       },
     },
     diffCarpetas: {
+      explicacionResumen: '두 폴더를 아무것도 바꾸지 않고 비교합니다',
       explicacion:
         '두 폴더를 내용을 변경하지 않고 비교합니다. 한쪽에만 있는 항목, 다른 쪽에만 있는 항목, 서로 다른 항목을 보여 줍니다. 링크를 따라가지 않으며 별도의 프로세스에서 동작합니다.',
       carpetaA: '폴더 A',

@@ -8,6 +8,9 @@ const plural = (n: number, texto: string): string => `${n} ${texto}`;
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const idExtra: TextosParciales = {
+  tareas: {
+    repoEjecutaResumen: 'Isi repositori dijalankan apa adanya',
+  },
   app: { lema: 'Lingkungan lokal Anda, siap dipakai' },
   resumenGlobal: {
     cortoApagado: 'Semua mati',
@@ -609,6 +612,16 @@ export const idExtra: TextosParciales = {
     hacerRespaldo: 'Buat cadangan sekarang',
   },
   herramientas: {
+    conversor: {
+      avisoLibreOfficeResumen: 'Konversi ini memakai LibreOffice yang sudah terpasang',
+    },
+    bom: {
+      explicacionResumen:
+        'Menampilkan berkas yang memiliki BOM dan menyimpan salinan sebelum dibersihkan',
+    },
+    certificados: {
+      explicacionResumen: 'Menandatangani sertifikat dengan CA lokal WolfCore Dev',
+    },
     entorno: {
       discos: {
         titulo: 'Kesehatan disk',
@@ -953,6 +966,8 @@ export const idExtra: TextosParciales = {
       topeBytes: 'Batas pembacaan tercapai: persempit pencarian.',
     },
     compartir: {
+      explicacionResumen:
+        'Memublikasikan folder atau berkas ke internet, hanya-baca dan dengan tautan sementara',
       explicacion:
         'Memublikasikan folder atau berkas dari komputer ini di internet dengan tautan sementara. Hanya baca: siapa pun yang memiliki tautan dapat melihat dan mengunduh, tetapi tidak dapat mengunggah atau mengubah apa pun. Tautan membawa kode rahasia, kedaluwarsa pada waktu yang Anda pilih, dan ditutup saat Anda keluar dari WolfCore Dev. Berkas .env, kunci, folder .git, dan situs dengan data nyata tidak pernah dibagikan.',
       eleccion: 'Yang dibagikan',
@@ -1010,6 +1025,8 @@ export const idExtra: TextosParciales = {
       },
     },
     miRed: {
+      explicacionResumen:
+        'Lihat jaringan Anda tanpa mengendalikan komputer mana pun: hanya membaca dan menanyakan',
       explicacion:
         'Lihat jaringan Anda tanpa mengendalikan perangkat apa pun: folder yang dibagikan komputer ini, perangkat di jaringan lokal, dan uji kecepatan. Hanya membaca dan menanyakan: tidak ada kendali jarak jauh, desktop jarak jauh, atau eksekusi di perangkat lain.',
       carpetas: {
@@ -1136,6 +1153,8 @@ export const idExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      explicacionResumen:
+        'Apa yang memakan ruang: hanya membaca nama dan ukuran, tidak mengubah apa pun',
       explicacion:
         'Menampilkan apa yang memakan ruang di drive atau folder. Hanya membaca nama dan ukuran (tidak pernah isinya), tidak mengikuti tautan atau junction, dan berjalan di proses terpisah. Tidak menghapus, memindahkan, atau mengubah apa pun.',
       unidades: 'Drive',
@@ -1205,6 +1224,7 @@ export const idExtra: TextosParciales = {
       },
     },
     diffCarpetas: {
+      explicacionResumen: 'Membandingkan dua folder tanpa mengubah apa pun di dalamnya',
       explicacion:
         'Membandingkan dua folder tanpa mengubah apa pun di dalamnya: apa yang hanya ada di satu, hanya di yang lain, dan apa yang berbeda. Tidak mengikuti tautan dan berjalan di proses terpisah.',
       carpetaA: 'Folder A',

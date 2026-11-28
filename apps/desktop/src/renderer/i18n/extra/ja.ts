@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const jaExtra: TextosParciales = {
+  tareas: {
+    repoEjecutaResumen: 'リポジトリ内のものはそのまま実行されます',
+  },
   app: { lema: 'すぐに使えるローカル環境' },
   resumenGlobal: {
     cortoApagado: 'すべて停止中',
@@ -626,6 +629,15 @@ export const jaExtra: TextosParciales = {
     hacerRespaldo: '今すぐバックアップ',
   },
   herramientas: {
+    conversor: {
+      avisoLibreOfficeResumen: 'この変換はインストール済みの LibreOffice を使用します',
+    },
+    bom: {
+      explicacionResumen: 'BOM のあるファイルを表示し、クリーンアップ前にコピーを保存します',
+    },
+    certificados: {
+      explicacionResumen: 'WolfCore Dev のローカル CA で証明書に署名します',
+    },
     entorno: {
       discos: {
         titulo: 'ディスクの健全性',
@@ -965,6 +977,8 @@ export const jaExtra: TextosParciales = {
       topeBytes: '読み取りの上限に達しました。検索範囲を絞ってください。',
     },
     compartir: {
+      explicacionResumen:
+        'フォルダーやファイルを読み取り専用の一時リンクでインターネットに公開します',
       explicacion:
         'このコンピューター上のフォルダーまたはファイルを、一時リンクでインターネットに公開します。読み取り専用で、リンクを知っている人は誰でも閲覧とダウンロードができますが、アップロードや変更はできません。リンクには秘密のコードが含まれ、指定した時刻に失効し、WolfCore Dev を終了すると閉じられます。.env ファイル、鍵、.git フォルダー、実データを持つサイトは共有されません。',
       eleccion: '共有するもの',
@@ -1023,6 +1037,8 @@ export const jaExtra: TextosParciales = {
       },
     },
     miRed: {
+      explicacionResumen:
+        'どのコンピューターも操作せずにネットワークを確認できます。読み取りと照会のみ行います',
       explicacion:
         '機器を操作することなく、ネットワークの状況を確認できます。このコンピューターが共有しているフォルダー、ローカルネットワーク上の機器、速度テストを表示します。読み取りと照会のみを行い、リモート操作、リモートデスクトップ、他の機器での実行は一切ありません。',
       carpetas: {
@@ -1148,6 +1164,7 @@ export const jaExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      explicacionResumen: '何が容量を使っているか。名前とサイズを読み取るだけで、何も変更しません',
       explicacion:
         'ドライブやフォルダーで容量を使っているものを表示します。読み取るのは名前とサイズのみ（内容は読み取りません）で、リンクやジャンクションは辿らず、別のプロセスで動作します。何も削除、移動、変更しません。',
       unidades: 'ドライブ',
@@ -1224,6 +1241,7 @@ export const jaExtra: TextosParciales = {
       },
     },
     diffCarpetas: {
+      explicacionResumen: '2 つのフォルダーを、何も変更せずに比較します',
       explicacion:
         '2 つのフォルダーを、中身を変更せずに比較します。片方のみにあるもの、もう片方のみにあるもの、内容が異なるものを表示します。リンクは辿らず、別のプロセスで動作します。',
       carpetaA: 'フォルダー A',

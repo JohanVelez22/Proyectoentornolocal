@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NAlert, NButton, NInput } from 'naive-ui';
+import { NButton, NInput } from 'naive-ui';
+import AvisoPlegable from '../AvisoPlegable.vue';
 import { computed, ref } from 'vue';
 import type { CertificadoGuardado } from '../../../shared/api';
 import { api } from '../../api';
@@ -47,7 +48,7 @@ function abrirCarpeta(): void {
 
 <template>
   <div class="herr">
-    <NAlert type="info" :show-icon="false">{{ t.explicacion }}</NAlert>
+    <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
     <div>
       <div class="herr-etiqueta">{{ t.dominios }}</div>
       <NInput

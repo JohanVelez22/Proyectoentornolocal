@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nombreDeRuta } from '@pel/core';
 import { NAlert, NButton, NRadioButton, NRadioGroup } from 'naive-ui';
+import AvisoPlegable from '../AvisoPlegable.vue';
 import { computed, onMounted, ref } from 'vue';
 import type { Conversion, Formato } from '../../../shared/api';
 import { api } from '../../api';
@@ -85,9 +86,9 @@ async function convertir(): Promise<void> {
           <NRadioButton v-for="c in destinos" :key="c.a" :value="c.a">.{{ c.a }}</NRadioButton>
         </NRadioGroup>
       </div>
-      <NAlert v-if="motor === 'libreoffice'" type="info" :show-icon="false">{{
+      <AvisoPlegable v-if="motor === 'libreoffice'" :titulo="t.avisoLibreOfficeResumen">{{
         t.avisoLibreOffice
-      }}</NAlert>
+      }}</AvisoPlegable>
       <div class="herr-fila">
         <NButton type="primary" :disabled="!a" :loading="ocupado('convertir')" @click="convertir">
           {{ ocupado('convertir') ? t.convirtiendo : t.convertir }}
