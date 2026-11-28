@@ -1624,6 +1624,8 @@ export const deExtra: TextosParciales = {
   },
   versiones: {
     parchePhp: {
+      noBorrada: (version: string) =>
+        `Die Kopie ${version} konnte nicht gelöscht werden (vielleicht ist eine Datei in Benutzung): Sie belegt weiterhin Platz im Patch-Ordner.`,
       titulo: (rama: string, nueva: string) => `PHP ${rama} auf ${nueva} aktualisieren`,
       tituloVolver: (rama: string) => `PHP ${rama}: zur vorherigen Version zurückkehren`,
       cargando: 'Patch wird geprüft…',

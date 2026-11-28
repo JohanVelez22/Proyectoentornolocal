@@ -1594,6 +1594,8 @@ export const itExtra: TextosParciales = {
   },
   versiones: {
     parchePhp: {
+      noBorrada: (version: string) =>
+        `La copia ${version} non si è potuta eliminare (forse un file è in uso): occupa ancora spazio nella cartella delle patch.`,
       titulo: (rama: string, nueva: string) => `Aggiornare PHP ${rama} a ${nueva}`,
       tituloVolver: (rama: string) => `PHP ${rama}: tornare alla versione precedente`,
       cargando: 'Verifica della patch in corso…',

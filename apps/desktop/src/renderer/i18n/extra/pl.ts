@@ -1591,6 +1591,8 @@ export const plExtra: TextosParciales = {
   },
   versiones: {
     parchePhp: {
+      noBorrada: (version: string) =>
+        `Nie udało się usunąć kopii ${version} (być może plik jest używany): nadal zajmuje miejsce w folderze poprawek.`,
       titulo: (rama: string, nueva: string) => `Aktualizacja PHP ${rama} do ${nueva}`,
       tituloVolver: (rama: string) => `PHP ${rama}: powrót do poprzedniej wersji`,
       cargando: 'Sprawdzanie poprawki…',

@@ -1447,6 +1447,8 @@ export const hiExtra: TextosParciales = {
   },
   versiones: {
     parchePhp: {
+      noBorrada: (version: string) =>
+        `${version} की प्रति हटाई नहीं जा सकी (शायद कोई फ़ाइल उपयोग में है): वह अब भी पैच फ़ोल्डर में जगह घेर रही है।`,
       titulo: (rama: string, nueva: string) => `PHP ${rama} को ${nueva} पर अपडेट करें`,
       tituloVolver: (rama: string) => `PHP ${rama}: पिछले संस्करण पर लौटें`,
       cargando: 'पैच की जाँच हो रही है…',

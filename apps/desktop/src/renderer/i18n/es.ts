@@ -5733,6 +5733,8 @@ export const es = {
       instalarIgual: 'Instalar sin verificar',
     },
     parchePhp: {
+      noBorrada: (version: string) =>
+        `No se pudo borrar la copia ${version} (quizá un archivo en uso): sigue ocupando espacio en la carpeta de parches.`,
       titulo: (rama: string, nueva: string) => `Actualizar PHP ${rama} a ${nueva}`,
       tituloVolver: (rama: string) => `PHP ${rama}: volver a la versión anterior`,
       cargando: 'Comprobando el parche…',

@@ -1517,6 +1517,8 @@ export const idExtra: TextosParciales = {
   },
   versiones: {
     parchePhp: {
+      noBorrada: (version: string) =>
+        `Salinan ${version} tidak dapat dihapus (mungkin ada berkas yang sedang dipakai): masih memakai ruang di folder patch.`,
       titulo: (rama: string, nueva: string) => `Perbarui PHP ${rama} ke ${nueva}`,
       tituloVolver: (rama: string) => `PHP ${rama}: kembali ke versi sebelumnya`,
       cargando: 'Memeriksa patch…',

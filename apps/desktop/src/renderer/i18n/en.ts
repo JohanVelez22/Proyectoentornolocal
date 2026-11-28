@@ -5703,6 +5703,8 @@ export const en: Textos = {
       instalarIgual: 'Install unverified',
     },
     parchePhp: {
+      noBorrada: (version: string) =>
+        `The ${version} copy could not be deleted (perhaps a file is in use): it still takes up space in the patches folder.`,
       titulo: (rama: string, nueva: string) => `Update PHP ${rama} to ${nueva}`,
       tituloVolver: (rama: string) => `PHP ${rama}: go back to the previous version`,
       cargando: 'Checking the patch…',

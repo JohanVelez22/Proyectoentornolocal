@@ -5752,6 +5752,8 @@ export const pt: Textos = {
       instalarIgual: 'Instalar sem verificar',
     },
     parchePhp: {
+      noBorrada: (version: string) =>
+        `Não foi possível apagar a cópia ${version} (talvez um ficheiro em uso): continua a ocupar espaço na pasta de patches.`,
       titulo: (rama: string, nueva: string) => `Atualizar o PHP ${rama} para ${nueva}`,
       tituloVolver: (rama: string) => `PHP ${rama}: voltar à versão anterior`,
       cargando: 'A verificar o patch…',

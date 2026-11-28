@@ -92,6 +92,8 @@ export interface ResultadoCambioParche {
   reiniciado: boolean;
   /** Versión más antigua que se borró para conservar solo una anterior (null si ninguna). */
   borrada: string | null;
+  /** La versión más antigua que NO se pudo borrar (queda ocupando disco): se avisa en la interfaz. */
+  noBorrada: string | null;
 }
 
 export interface DepsActualizadorPhp {
@@ -120,6 +122,8 @@ export interface DepsActualizadorPhp {
   intentosRenombrar?: number;
   espacioLibre?: (carpeta: string) => Promise<number>;
   escribirEstado?: (ruta: string, texto: string) => Promise<void>;
+  /** Borra una carpeta guardada (pruebas: inyectar un fallo). */
+  borrar?: (ruta: string) => Promise<void>;
 }
 
 /** Ejecutable de PHP que instala el catálogo (el nombre sale de la capa de plataforma). */
@@ -237,6 +241,8 @@ export async function escribirEstadoAtomico(ruta: string, texto: string): Promis
     throw e;
   }
 }
+
+const borrarCarpeta = (ruta: string): Promise<void> => rm(ruta, { recursive: true, force: true });
 
 /** Último paso confirmado del intercambio (el diario se escribe antes de cada paso siguiente). */
 export type PasoDiario = 'preparado' | 'bin-a-guardada' | 'destino-a-bin' | 'validado';
@@ -418,7 +424,25 @@ export class ActualizadorPhp {
     };
   }
 
-  async preparar(rama: string): Promise<ParchePreparado> {
+  /**
+   * Descarga el parche y lo deja al lado. Va entero bajo el cerrojo de PHP (el mismo que el cambio
+   * y la vuelta atrás): no se puede preparar mientras se cambia, ni dos preparar a la vez.
+   */
+  preparar(rama: string): Promise<ParchePreparado> {
+    return this.d.cerrojos.con('php', () => this.prepararBajoCerrojo(rama));
+  }
+
+  /** Borra, sin lanzar, las carpetas de `bin/php-parches/<rama>` que no están en `conservar`. */
+  protected async purgarHuerfanas(rama: string, conservar: ReadonlySet<string>): Promise<void> {
+    const dir = this.d.rutas.parchesPhp(rama);
+    for (const n of await readdir(dir).catch(() => [] as string[])) {
+      // Solo carpetas con nombre de versión (las nuestras); lo demás no se toca.
+      if (!claveValida(n) || conservar.has(n)) continue;
+      await (this.d.borrar ?? borrarCarpeta)(path.join(dir, n)).catch(() => undefined);
+    }
+  }
+
+  private async prepararBajoCerrojo(rama: string): Promise<ParchePreparado> {
     const plan = await this.plan(rama);
     if (plan.nueva === null) {
       throw new ErrorWolf('php.parche_sin_novedad', `PHP ${rama} ya está al día.`, { rama });
@@ -459,13 +483,6 @@ export class ActualizadorPhp {
       );
     }
 
-    // Un parche preparado antes y ya superado por este no sirve: solo se guarda uno por delante.
-    for (const g of await this.guardados(rama)) {
-      if (g !== plan.anteriorGuardado && g !== nueva && masNueva(g, plan.actual)) {
-        await rm(this.d.rutas.parchePhp(rama, g), { recursive: true, force: true });
-      }
-    }
-
     // Copia previa del php.ini (bytes tal cual: sin decodificar ni regenerar) y de sus marcas.
     const rutaIni = this.d.rutas.phpIni(rama);
     const bytesIni = await readFile(rutaIni).catch(() => null);
@@ -493,6 +510,12 @@ export class ActualizadorPhp {
           { rama },
         );
       }
+      // Solo ahora, con el parche nuevo ya arrancado, se borra lo que quedó superado o a medias:
+      // se conserva la versión anterior y este parche, nada más (una sola por delante).
+      await this.purgarHuerfanas(
+        rama,
+        new Set([nueva, ...(plan.anteriorGuardado ? [plan.anteriorGuardado] : [])]),
+      );
       return {
         rama,
         nueva,
@@ -721,17 +744,28 @@ export class ActualizadorPhp {
       );
     }
 
-    // 3) Solo se conserva UNA versión anterior: al cambiar, se borra la más antigua.
+    // 3) Solo se conserva UNA versión anterior: al cambiar, se borra la más antigua. Si no se
+    // puede (un archivo bloqueado) no se calla: queda en el resultado.
     let borrada: string | null = null;
+    let noBorrada: string | null = null;
     if (modo === 'cambiar' && anterior !== null && anterior !== actual) {
-      await rm(rutas.parchePhp(rama, anterior), { recursive: true, force: true }).then(
+      await (this.d.borrar ?? borrarCarpeta)(rutas.parchePhp(rama, anterior)).then(
         () => {
           borrada = anterior;
         },
-        () => undefined,
+        () => {
+          noBorrada = anterior;
+        },
       );
     }
-    return { rama, anterior: actual, nueva: destino, reiniciado: habiaProcesos, borrada };
+    return {
+      rama,
+      anterior: actual,
+      nueva: destino,
+      reiniciado: habiaProcesos,
+      borrada,
+      noBorrada,
+    };
   }
   /**
    * Al arrancar el núcleo, ANTES de encender ningún PHP (autoarranque, «Iniciar todo», procesos de

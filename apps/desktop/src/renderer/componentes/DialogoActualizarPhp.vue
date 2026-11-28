@@ -127,6 +127,14 @@ async function ejecutar(cual: 'cambiar' | 'volver'): Promise<void> {
     <NAlert v-if="error" type="error" :bordered="false" class="bloque" role="alert">{{
       error
     }}</NAlert>
+    <NAlert
+      v-if="resultado?.noBorrada"
+      type="warning"
+      :bordered="false"
+      class="bloque"
+      role="status"
+      >{{ t.noBorrada(resultado.noBorrada) }}</NAlert
+    >
     <NAlert v-if="resultado" type="success" :bordered="false" class="bloque" role="status">{{
       t.cambiado(rama, resultado.nueva)
     }}</NAlert>

@@ -1373,6 +1373,8 @@ export const zhExtra: TextosParciales = {
   },
   versiones: {
     parchePhp: {
+      noBorrada: (version: string) =>
+        `无法删除 ${version} 的副本（可能有文件正在使用）：它仍占用补丁文件夹的空间。`,
       titulo: (rama: string, nueva: string) => `将 PHP ${rama} 更新到 ${nueva}`,
       tituloVolver: (rama: string) => `PHP ${rama}：返回上一个版本`,
       cargando: '正在检查补丁…',

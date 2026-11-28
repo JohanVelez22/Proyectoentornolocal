@@ -1603,6 +1603,8 @@ export const nlExtra: TextosParciales = {
   },
   versiones: {
     parchePhp: {
+      noBorrada: (version: string) =>
+        `De kopie ${version} kon niet worden verwijderd (misschien is een bestand in gebruik): ze neemt nog ruimte in de patchmap in.`,
       titulo: (rama: string, nueva: string) => `PHP ${rama} bijwerken naar ${nueva}`,
       tituloVolver: (rama: string) => `PHP ${rama}: terug naar de vorige versie`,
       cargando: 'Patch controleren…',

@@ -5883,6 +5883,8 @@ export const fr: Textos = {
       instalarIgual: 'Installer sans vérification',
     },
     parchePhp: {
+      noBorrada: (version: string) =>
+        `La copie ${version} n’a pas pu être supprimée (peut-être un fichier en cours d’utilisation) : elle occupe toujours de l’espace dans le dossier des correctifs.`,
       titulo: (rama: string, nueva: string) => `Mettre à jour PHP ${rama} vers ${nueva}`,
       tituloVolver: (rama: string) => `PHP ${rama} : revenir à la version précédente`,
       cargando: 'Vérification du correctif…',

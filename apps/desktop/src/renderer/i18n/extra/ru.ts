@@ -1577,6 +1577,8 @@ export const ruExtra: TextosParciales = {
   },
   versiones: {
     parchePhp: {
+      noBorrada: (version: string) =>
+        `Не удалось удалить копию ${version} (возможно, файл используется): она по-прежнему занимает место в папке исправлений.`,
       titulo: (rama: string, nueva: string) => `Обновить PHP ${rama} до ${nueva}`,
       tituloVolver: (rama: string) => `PHP ${rama}: вернуться к предыдущей версии`,
       cargando: 'Проверка исправления…',

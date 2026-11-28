@@ -1516,6 +1516,8 @@ export const trExtra: TextosParciales = {
   },
   versiones: {
     parchePhp: {
+      noBorrada: (version: string) =>
+        `${version} kopyası silinemedi (belki bir dosya kullanımda): yama klasöründe yer kaplamaya devam ediyor.`,
       titulo: (rama: string, nueva: string) => `PHP ${rama} sürümünü ${nueva} sürümüne güncelle`,
       tituloVolver: (rama: string) => `PHP ${rama}: önceki sürüme dön`,
       cargando: 'Yama denetleniyor…',

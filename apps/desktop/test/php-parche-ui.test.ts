@@ -129,6 +129,7 @@ describe('textos del diálogo de PHP', () => {
     'cambioFallo',
     'seccionTitulo',
     'seccionFila',
+    'noBorrada',
   ] as const;
 
   it('están las claves de versiones.parchePhp en los 16 idiomas', () => {

@@ -1573,6 +1573,8 @@ export const ukExtra: TextosParciales = {
   },
   versiones: {
     parchePhp: {
+      noBorrada: (version: string) =>
+        `Не вдалося видалити копію ${version} (можливо, файл використовується): вона й далі займає місце в папці виправлень.`,
       titulo: (rama: string, nueva: string) => `Оновити PHP ${rama} до ${nueva}`,
       tituloVolver: (rama: string) => `PHP ${rama}: повернутися до попередньої версії`,
       cargando: 'Перевірка виправлення…',

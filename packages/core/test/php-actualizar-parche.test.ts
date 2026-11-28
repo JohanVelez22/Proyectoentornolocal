@@ -317,3 +317,96 @@ describe('A2: arrancarRama de verdad (pools de los sitios)', () => {
     expect(src).toContain('pools.sincronizar({ rama: r })');
   });
 });
+
+describe('M1: preparar toma el cerrojo de PHP', () => {
+  it('un preparar en curso hace esperar a cambiar (misma versión, mismo cerrojo)', async () => {
+    const m = await nuevo();
+    await m.actual.preparar('8.3'); // 8.3.20 listo
+    m.llamadas.length = 0;
+    m.estado.versiones = [versionCatalogo('8.3.25')];
+    let soltar: () => void = () => undefined;
+    const puerta = new Promise<void>((r) => (soltar = r));
+    const original = m.deps.instalador.instalar;
+    m.instalar.mockImplementationOnce(async (v, o) => {
+      m.llamadas.push('instalar-empieza');
+      await puerta;
+      await original(v, o);
+      m.llamadas.push('instalar-termina');
+    });
+    const p = m.actual.preparar('8.3');
+    await new Promise((r) => setTimeout(r, 20));
+    const c = m.actual.cambiar('8.3', { confirmado: true });
+    await new Promise((r) => setTimeout(r, 40));
+    expect(m.llamadas).toEqual(['instalar-empieza']);
+    soltar();
+    await Promise.all([p, c]);
+    expect(m.llamadas.indexOf('instalar-termina')).toBeLessThan(m.llamadas.indexOf('instantanea'));
+  });
+
+  it('dos preparar a la vez: la segunda ve el parche ya preparado y no descarga otra vez', async () => {
+    const m = await nuevo();
+    const [a, b] = await Promise.all([m.actual.preparar('8.3'), m.actual.preparar('8.3')]);
+    expect(m.instalar).toHaveBeenCalledTimes(1);
+    expect(a.nueva).toBe('8.3.20');
+    expect(b.nueva).toBe('8.3.20');
+  });
+});
+
+describe('M6: lo superado se borra solo cuando el parche nuevo ya arrancó', () => {
+  it('si la prueba falla, el preparado anterior sigue ahí', async () => {
+    const m = await nuevo();
+    await escribirArbol(m.rutas.parchePhp('8.3', '8.3.18'), {
+      'php-cgi.exe': 'VIEJO',
+      '.pel-version': '8.3.18',
+    });
+    m.probarPhp.mockRejectedValueOnce(new Error('no arranca'));
+    await expect(m.actual.preparar('8.3')).rejects.toMatchObject({
+      codigo: 'php.parche_no_arranca',
+    });
+    expect(existsSync(m.rutas.parchePhp('8.3', '8.3.18'))).toBe(true);
+    await m.actual.preparar('8.3');
+    expect(existsSync(m.rutas.parchePhp('8.3', '8.3.18'))).toBe(false);
+  });
+});
+
+describe('M5: carpetas huérfanas y borrados que fallan', () => {
+  it('preparar purga lo que no es ni la anterior ni el preparado más nuevo', async () => {
+    const m = await nuevo();
+    await escribirArbol(m.rutas.parchesPhp('8.3'), {
+      '8.3.1/sin-marca.txt': 'resto de una instalación cortada',
+      '8.3.5/php-cgi.exe': 'x',
+      '8.3.5/.pel-version': '8.3.5',
+      '8.3.10/php-cgi.exe': 'anterior',
+      '8.3.10/.pel-version': '8.3.10',
+      'ajena/nota.txt': 'no es nuestra: no se toca',
+    });
+    await writeFile(
+      path.join(path.dirname(m.rutas.phpIni('8.3')), 'parche.json'),
+      JSON.stringify({ anterior: '8.3.10', nueva: '8.3.14' }),
+    );
+    await m.actual.preparar('8.3');
+    expect((await readdir(m.rutas.parchesPhp('8.3'))).sort()).toEqual([
+      '8.3.10',
+      '8.3.20',
+      'ajena',
+    ]);
+  });
+
+  it('un borrado de la más antigua que falla se dice en el resultado (no es silencioso)', async () => {
+    const m = await nuevo({
+      extra: {
+        borrar: async (ruta) => {
+          if (ruta.includes('8.3.14')) throw new Error('EBUSY: bloqueado');
+          await rm(ruta, { recursive: true, force: true });
+        },
+      },
+    });
+    await m.actual.preparar('8.3');
+    await m.actual.cambiar('8.3', { confirmado: true }); // 8.3.14 pasa a «anterior»
+    m.estado.versiones = [versionCatalogo('8.3.25')];
+    await m.actual.preparar('8.3');
+    const r = await m.actual.cambiar('8.3', { confirmado: true });
+    expect(r.borrada).toBeNull();
+    expect(r.noBorrada).toBe('8.3.14');
+  });
+});
