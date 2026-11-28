@@ -59,7 +59,7 @@ describe('procesosPhpDeCarpeta', () => {
   const p = (pid: number, nombre: string, ruta: string | null): ProcesoUsuario =>
     ({ pid, nombre, ruta }) as ProcesoUsuario;
 
-  it('cuenta php.exe y php-cgi.exe de esa carpeta, también los de proyectos, y nada más', () => {
+  it('cuenta php.exe y php-cgi.exe de esa carpeta, también los de proyectos, y nada más', async () => {
     const lista = [
       p(1, 'php-cgi.exe', 'C:\\Datos\\bin\\php\\8.3\\php-cgi.exe'),
       p(2, 'php.exe', 'c:\\datos\\BIN\\php\\8.3\\php.exe'),
@@ -68,10 +68,31 @@ describe('procesosPhpDeCarpeta', () => {
       p(5, 'node.exe', 'C:\\Datos\\bin\\php\\8.3\\node.exe'),
       p(6, 'php.exe', 'C:\\Datos\\bin\\php\\8.30\\php.exe'),
     ];
-    expect(procesosPhpDeCarpeta(lista, 'C:\\Datos\\bin\\php\\8.3')).toEqual([1, 2]);
+    expect(await procesosPhpDeCarpeta(lista, 'C:\\Datos\\bin\\php\\8.3')).toEqual([1, 2]);
   });
 
-  it('un php sin ruta legible cuenta: no se sabe de dónde es', () => {
-    expect(procesosPhpDeCarpeta([p(7, 'php.exe', null)], 'C:\\Datos\\bin\\php\\8.3')).toEqual([7]);
+  it('un php sin ruta legible cuenta: no se sabe de dónde es', async () => {
+    expect(await procesosPhpDeCarpeta([p(7, 'php.exe', null)], 'C:\\Datos\\bin\\php\\8.3')).toEqual(
+      [7],
+    );
+  });
+});
+
+describe('B3: la prueba usa el ext/ del parche', () => {
+  it('añade extension_dir=<carpeta>/ext después de -c, aunque el php.ini lo tenga absoluto', async () => {
+    const exec = vi.fn(() => respuesta(0, 'PHP 8.3.20 (cgi-fcgi)\n'));
+    await crearProbarPhp(exec, 'php-cgi.exe')(
+      'C:\\datos\\bin\\php-parches\\8.3\\8.3.20',
+      'C:\\i.ini',
+    );
+    const args = (exec.mock.calls[0] as unknown as [string, string[]])[1];
+    const i = args.indexOf('-c');
+    const d = args.findIndex((a) => a.startsWith('extension_dir='));
+    expect(d).toBeGreaterThan(i);
+    expect(args[d - 1]).toBe('-d');
+    expect(args[d]!.replaceAll('\\', '/')).toBe(
+      'extension_dir=C:/datos/bin/php-parches/8.3/8.3.20/ext',
+    );
+    expect(args.at(-1)).toBe('-v');
   });
 });

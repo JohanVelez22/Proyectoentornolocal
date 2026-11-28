@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { readFile, readdir, rename, rm } from 'node:fs/promises';
+import { readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { API, fotoDe, INI, montar, versionCatalogo, type Montaje } from './php-parche-util';
@@ -25,6 +25,7 @@ async function preparado(o: Parameters<typeof montar>[0] = {}): Promise<Montaje>
 const bin = (m: Montaje): string => m.rutas.bin('php', '8.3');
 const estadoJson = (m: Montaje): string =>
   path.join(path.dirname(m.rutas.phpIni('8.3')), 'parche.json');
+const m0: { m: Montaje } = { m: undefined as unknown as Montaje };
 const errno = (code: string): Error => Object.assign(new Error(code), { code });
 
 describe('ActualizadorPhp.cambiar', () => {
@@ -160,8 +161,9 @@ describe('ActualizadorPhp.cambiar', () => {
             renombrar: async (de, a) => {
               llamadasRename += 1;
               const n = llamadasRename;
-              if (i === 1 && n === 1) throw errno('EIO');
-              if (i === 2 && n === 2) throw errno('ENOSPC');
+              // Las llamadas 1 y 2 son la prueba en seco (bin → bin.probe → bin).
+              if (i === 1 && n === 3) throw errno('EIO');
+              if (i === 2 && n === 4) throw errno('ENOSPC');
               await rename(de, a);
             },
             escribirEstado: async () => {
@@ -190,12 +192,12 @@ describe('ActualizadorPhp.cambiar', () => {
     }
   });
 
-  it('un php-cgi bloqueando la carpeta: reintenta el renombrado y, si puede, termina', async () => {
+  it('un bloqueo pasajero (antivirus) en el segundo renombrado se reintenta y el cambio termina', async () => {
     let fallos = 0;
     const m = await preparado({
       extra: {
         renombrar: async (de, a) => {
-          if (fallos < 3) {
+          if (de.includes('8.3.20') && fallos < 3) {
             fallos += 1;
             throw errno('EBUSY');
           }
@@ -327,5 +329,116 @@ describe('una sola versión anterior por rama', () => {
     m.probarPhp.mockRejectedValueOnce(new Error('x'));
     await expect(m.actual.cambiar('8.3', { confirmado: true })).rejects.toBeTruthy();
     expect((await readdir(m.rutas.parchesPhp('8.3'))).sort()).toEqual(['8.3.14', '8.3.25']);
+  });
+});
+
+describe('M3 y M4: bloqueos que impiden cambiar', () => {
+  it('la prueba en seco (bin → bin.probe → bin) detecta un bloqueo y aborta con php.parche_en_uso sin tocar nada', async () => {
+    const llamadas: string[] = [];
+    const m = await preparado({
+      extra: {
+        renombrar: async (de, a) => {
+          llamadas.push(`${path.basename(de)}→${path.basename(a)}`);
+          if (a.endsWith('.probe')) throw errno('EPERM'); // un proceso (elevado, de otro usuario) la tiene abierta
+          await rename(de, a);
+        },
+      },
+    });
+    m.estado.enUso = true;
+    const antesBin = await fotoDe(bin(m));
+    const antesParches = await fotoDe(m.rutas.parchesPhp('8.3'));
+    await expect(m.actual.cambiar('8.3', { confirmado: true })).rejects.toMatchObject({
+      codigo: 'php.parche_en_uso',
+    });
+    expect(llamadas).toEqual(['8.3→8.3.probe']);
+    expect(await fotoDe(bin(m))).toEqual(antesBin);
+    expect(await fotoDe(m.rutas.parchesPhp('8.3'))).toEqual(antesParches);
+    expect(existsSync(`${bin(m)}.probe`)).toBe(false);
+    expect(m.llamadas.at(-1)).toBe('arrancarRama');
+    expect(existsSync(estadoJson(m))).toBe(false);
+  });
+
+  it('si la prueba en seco no puede devolver la carpeta, lo dice (php.parche_no_revertido) y deja el diario', async () => {
+    const m = await preparado({
+      extra: {
+        renombrar: async (de, a) => {
+          if (de.endsWith('.probe')) throw errno('EIO');
+          await rename(de, a);
+        },
+      },
+    });
+    await expect(m.actual.cambiar('8.3', { confirmado: true })).rejects.toMatchObject({
+      codigo: 'php.parche_no_revertido',
+    });
+    expect(existsSync(`${bin(m)}.probe`)).toBe(true);
+    const e = JSON.parse(await readFile(estadoJson(m), 'utf8'));
+    expect(e.enCurso.paso).toBe('preparado');
+  });
+
+  it('un EPERM/EBUSY persistente en el primer renombrado → php.parche_en_uso, con pocos reintentos', async () => {
+    let intentos = 0;
+    const m = await preparado({
+      extra: {
+        intentosRenombrar: 150,
+        renombrar: async (de, a) => {
+          if (a.endsWith('.probe') || de.endsWith('.probe')) return rename(de, a);
+          if (de === bin(m0.m)) {
+            intentos += 1;
+            throw errno('EBUSY');
+          }
+          await rename(de, a);
+        },
+      },
+    });
+    m0.m = m;
+    await expect(m.actual.cambiar('8.3', { confirmado: true })).rejects.toMatchObject({
+      codigo: 'php.parche_en_uso',
+    });
+    expect(intentos).toBeLessThanOrEqual(6);
+    expect(intentos).toBeGreaterThan(1);
+    expect(await readFile(path.join(bin(m), 'php-cgi.exe'), 'utf8')).toBe('ACTUAL');
+  });
+});
+
+describe('B1: errores propios del catálogo', () => {
+  it('no poder leer los procesos → php.parche_procesos_ilegibles y se rearranca lo detenido', async () => {
+    const m = await preparado();
+    m.estado.enUso = true;
+    m.procesosVivos.mockRejectedValueOnce(new Error('memoria.no_disponible'));
+    await expect(m.actual.cambiar('8.3', { confirmado: true })).rejects.toMatchObject({
+      codigo: 'php.parche_procesos_ilegibles',
+    });
+    expect(m.llamadas.at(-1)).toBe('arrancarRama');
+    expect(await readFile(path.join(bin(m), 'php-cgi.exe'), 'utf8')).toBe('ACTUAL');
+  });
+
+  it('una marca de versión que no es una versión → php.parche_destino_invalido (no un Error plano)', async () => {
+    const m = await preparado();
+    await writeFile(path.join(bin(m), '.pel-version'), '8.3/../x');
+    await expect(m.actual.cambiar('8.3', { confirmado: true })).rejects.toMatchObject({
+      codigo: 'php.parche_destino_invalido',
+    });
+  });
+});
+
+describe('B5: el parche preparado se reverifica antes de renombrar', () => {
+  it('si el ejecutable cambió después de prepararlo, no se cambia y hay que prepararlo otra vez', async () => {
+    const m = await preparado();
+    const nuevo = m.rutas.parchePhp('8.3', '8.3.20');
+    await writeFile(path.join(nuevo, 'php-cgi.exe'), 'ALTERADO');
+    await expect(m.actual.cambiar('8.3', { confirmado: true })).rejects.toMatchObject({
+      codigo: 'php.parche_no_preparado',
+    });
+    expect(await readFile(path.join(bin(m), 'php-cgi.exe'), 'utf8')).toBe('ACTUAL');
+    expect(m.detenerRama).not.toHaveBeenCalled();
+    expect(existsSync(nuevo)).toBe(false);
+  });
+
+  it('un parche sin su huella guardada tampoco se usa', async () => {
+    const m = await preparado();
+    await rm(path.join(m.rutas.parchePhp('8.3', '8.3.20'), '.pel-exe-sha256'));
+    await expect(m.actual.cambiar('8.3', { confirmado: true })).rejects.toMatchObject({
+      codigo: 'php.parche_no_preparado',
+    });
   });
 });

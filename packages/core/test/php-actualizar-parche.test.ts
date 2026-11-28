@@ -410,3 +410,26 @@ describe('M5: carpetas huérfanas y borrados que fallan', () => {
     expect(r.noBorrada).toBe('8.3.14');
   });
 });
+
+describe('B1 y B5: preparar', () => {
+  it('no poder medir el espacio libre → php.parche_espacio_ilegible', async () => {
+    const m = await nuevo({
+      extra: {
+        espacioLibre: async () => {
+          throw new Error('EPERM: statfs');
+        },
+      },
+    });
+    await expect(m.actual.preparar('8.3')).rejects.toMatchObject({
+      codigo: 'php.parche_espacio_ilegible',
+    });
+    expect(m.instalar).not.toHaveBeenCalled();
+  });
+
+  it('guarda la huella del ejecutable del parche', async () => {
+    const m = await nuevo();
+    const r = await m.actual.preparar('8.3');
+    const h = (await readFile(path.join(r.carpeta, '.pel-exe-sha256'), 'utf8')).trim();
+    expect(h).toBe(sha(await readFile(path.join(r.carpeta, 'php-cgi.exe'))));
+  });
+});

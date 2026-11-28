@@ -1,5 +1,5 @@
-import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { createReadStream, existsSync } from 'node:fs';
 import {
   copyFile,
   mkdir,
@@ -21,6 +21,7 @@ import { ErrorWolf } from '../errores';
 import { renombrarConReintentos } from '../https/confianza';
 import type { Rutas } from '../rutas';
 import type { Sitio } from '../tipos';
+import { resolverReal } from '../plataforma/rutaReal';
 import { nombreBibliotecaPhp, nombreEjecutable } from '../plataforma/sistema';
 import type { Ejecutor, ProcesoUsuario } from '../plataforma/tipos';
 import { ARGS_PRUEBA_INI, ARGS_PRUEBA_INI_SITIO, copiaIni, salidaConFallos } from './ini';
@@ -120,6 +121,8 @@ export interface DepsActualizadorPhp {
   /** Espera entre reintentos de un renombrado bloqueado (pruebas). */
   esperar?: (ms: number) => Promise<void>;
   intentosRenombrar?: number;
+  /** Intentos del primer renombrado (bin → guardada): pocos, porque un bloqueo ahí es un php vivo. */
+  intentosPrimerRenombrado?: number;
   espacioLibre?: (carpeta: string) => Promise<number>;
   escribirEstado?: (ruta: string, texto: string) => Promise<void>;
   /** Borra una carpeta guardada (pruebas: inyectar un fallo). */
@@ -131,6 +134,17 @@ const EXE_PHP = ejecutableDe('php') ?? nombreEjecutable('php-cgi');
 const MARCA = '.pel-version';
 /** Lista de las DLL que `preparar` trasladó al parche desde la versión instalada. */
 const MARCA_AJENAS = '.pel-extensiones-ajenas.json';
+/** SHA-256 del ejecutable del parche, guardado al prepararlo y reverificado antes de cambiar. */
+const MARCA_EXE = '.pel-exe-sha256';
+const TRANSITORIOS = new Set(['EPERM', 'EACCES', 'EBUSY']);
+const esTransitorio = (e: unknown): boolean =>
+  TRANSITORIOS.has((e as NodeJS.ErrnoException | null)?.code ?? '');
+
+const sha256DeArchivo = async (ruta: string): Promise<string> => {
+  const hash = createHash('sha256');
+  for await (const trozo of createReadStream(ruta)) hash.update(trozo as Buffer);
+  return hash.digest('hex');
+};
 /** Tamaño estimado del zip de PHP para Windows. */
 export const ZIP_ESTIMADO_BYTES = 40 * 1024 * 1024;
 /** Si no se puede medir la carpeta actual, lo que ocupa un PHP extraído. */
@@ -171,8 +185,20 @@ export function crearProbarPhp(
   ejecutable: string,
 ): DepsActualizadorPhp['probarPhp'] {
   return async (carpeta, ini) => {
+    // Con ini, `extension_dir` va forzado al ext/ de ESTA carpeta (después de -c, así pisa lo que
+    // diga el archivo, aunque lo tenga absoluto hacia otra versión).
     const args =
-      ini === null ? ['-v'] : ['-c', ini, ...ARGS_PRUEBA_INI, ...ARGS_PRUEBA_INI_SITIO, '-v'];
+      ini === null
+        ? ['-v']
+        : [
+            '-c',
+            ini,
+            ...ARGS_PRUEBA_INI,
+            ...ARGS_PRUEBA_INI_SITIO,
+            '-d',
+            `extension_dir=${path.join(carpeta, 'ext')}`,
+            '-v',
+          ];
     const res = await exec(path.join(carpeta, ejecutable), args, {
       timeoutMs: 20000,
       cwd: carpeta,
@@ -216,14 +242,21 @@ const normalizarRuta = (r: string): string => path.resolve(r).replace(/\\/g, '/'
 
 /**
  * PIDs de procesos `php.exe`/`php-cgi.exe` que corren desde `carpeta` (por ruta de ejecutable,
- * nunca por nombre solo). Un php sin ruta legible cuenta: no se sabe de dónde es.
+ * nunca por nombre solo, y por ruta real). Un php sin ruta legible cuenta: no se sabe de dónde es.
  */
-export function procesosPhpDeCarpeta(procesos: ProcesoUsuario[], carpeta: string): number[] {
-  const raiz = normalizarRuta(carpeta) + '/';
-  return procesos
-    .filter((p) => NOMBRES_PHP.has(p.nombre.toLowerCase()))
-    .filter((p) => p.ruta === null || normalizarRuta(p.ruta).startsWith(raiz))
-    .map((p) => p.pid);
+export async function procesosPhpDeCarpeta(
+  procesos: ProcesoUsuario[],
+  carpeta: string,
+): Promise<number[]> {
+  // Ambos lados por su ruta real: una unión, un enlace o un nombre 8.3 no esconden un php vivo.
+  const real = async (r: string): Promise<string> => normalizarRuta((await resolverReal(r)) ?? r);
+  const raiz = (await real(carpeta)) + '/';
+  const res: number[] = [];
+  for (const p of procesos) {
+    if (!NOMBRES_PHP.has(p.nombre.toLowerCase())) continue;
+    if (p.ruta === null || (await real(p.ruta)).startsWith(raiz)) res.push(p.pid);
+  }
+  return res;
 }
 
 /**
@@ -276,6 +309,18 @@ export interface RecuperacionPhp {
 export class ActualizadorPhp {
   constructor(private readonly d: DepsActualizadorPhp) {}
 
+  /** Carpeta de un parche; un nombre que no es una versión es un error del catálogo, no un `Error`. */
+  protected rutaParche(rama: string, version: string): string {
+    try {
+      return this.d.rutas.parchePhp(rama, version);
+    } catch {
+      throw new ErrorWolf(
+        'php.parche_destino_invalido',
+        'La carpeta de la actualización de PHP no es válida; no se instaló nada.',
+      );
+    }
+  }
+
   protected rutaEstado(rama: string): string {
     return path.join(path.dirname(this.d.rutas.phpIni(rama)), 'parche.json');
   }
@@ -283,6 +328,24 @@ export class ActualizadorPhp {
   protected validarRama(rama: unknown): asserts rama is string {
     if (typeof rama !== 'string' || !RAMA_VALIDA.test(rama) || !rama.includes('.')) {
       throw new ErrorWolf('php.argumento_invalido', 'Versión de PHP no válida.', { campo: 'rama' });
+    }
+  }
+
+  /** Reverifica el parche preparado: su ejecutable debe seguir siendo el que se probó al prepararlo. */
+  private async verificarPreparado(rama: string, version: string): Promise<void> {
+    const carpeta = this.rutaParche(rama, version);
+    const esperado = (await readFile(path.join(carpeta, MARCA_EXE), 'utf8').catch(() => ''))
+      .trim()
+      .toLowerCase();
+    const actual = await sha256DeArchivo(path.join(carpeta, EXE_PHP)).catch(() => null);
+    if (esperado === '' || actual !== esperado) {
+      // Alterado (o sin huella): no se usa; hay que prepararlo otra vez.
+      await (this.d.borrar ?? borrarCarpeta)(carpeta).catch(() => undefined);
+      throw new ErrorWolf(
+        'php.parche_no_preparado',
+        `El parche preparado de PHP ${rama} no coincide con lo que se probó: prepárelo otra vez.`,
+        { rama },
+      );
     }
   }
 
@@ -350,7 +413,7 @@ export class ActualizadorPhp {
   }
 
   private async avisosDe(rama: string, nueva: string): Promise<AvisoExtensionPhp[]> {
-    const carpeta = this.d.rutas.parchePhp(rama, nueva);
+    const carpeta = this.rutaParche(rama, nueva);
     const apiPhp =
       (await apiDeBinario(path.join(carpeta, nombreBibliotecaPhp()))) ??
       (await apiDeBinario(path.join(carpeta, EXE_PHP)));
@@ -448,7 +511,7 @@ export class ActualizadorPhp {
       throw new ErrorWolf('php.parche_sin_novedad', `PHP ${rama} ya está al día.`, { rama });
     }
     const nueva = plan.nueva;
-    const carpeta = this.d.rutas.parchePhp(rama, nueva);
+    const carpeta = this.rutaParche(rama, nueva);
     if (plan.preparado) {
       return {
         rama,
@@ -474,7 +537,15 @@ export class ActualizadorPhp {
       ZIP_ESTIMADO_BYTES + Math.max(extraido, 100 * 1048576) + MARGEN_ESPACIO_BYTES;
     const base = path.join(this.d.rutas.base, 'bin');
     await mkdir(base, { recursive: true });
-    const libres = await (this.d.espacioLibre ?? espacioLibreReal)(base);
+    let libres: number;
+    try {
+      libres = await (this.d.espacioLibre ?? espacioLibreReal)(base);
+    } catch {
+      throw new ErrorWolf(
+        'php.parche_espacio_ilegible',
+        'No se pudo comprobar el espacio libre en el disco.',
+      );
+    }
     if (libres < necesarios) {
       throw new ErrorWolf(
         'php.parche_sin_espacio',
@@ -510,6 +581,11 @@ export class ActualizadorPhp {
           { rama },
         );
       }
+      await writeFile(
+        path.join(carpeta, MARCA_EXE),
+        await sha256DeArchivo(path.join(carpeta, EXE_PHP)),
+        'utf8',
+      );
       // Solo ahora, con el parche nuevo ya arrancado, se borra lo que quedó superado o a medias:
       // se conserva la versión anterior y este parche, nada más (una sola por delante).
       await this.purgarHuerfanas(
@@ -610,8 +686,8 @@ export class ActualizadorPhp {
       destino = anterior;
     }
     const carpetaBin = rutas.bin('php', rama);
-    const carpetaDestino = rutas.parchePhp(rama, destino);
-    const carpetaGuardada = rutas.parchePhp(rama, actual);
+    const carpetaDestino = this.rutaParche(rama, destino);
+    const carpetaGuardada = this.rutaParche(rama, actual);
     if (existsSync(carpetaGuardada)) {
       // Ya hay otra carpeta con la versión actual: no se pisa nada.
       throw new ErrorWolf(
@@ -623,6 +699,7 @@ export class ActualizadorPhp {
       );
     }
 
+    if (modo === 'cambiar') await this.verificarPreparado(rama, destino);
     const habiaProcesos = await this.d.ramaEnUso(rama);
     await this.d.instantanea();
 
@@ -636,7 +713,16 @@ export class ActualizadorPhp {
         detenida = true;
         await this.d.detenerRama(rama);
       }
-      if ((await this.d.procesosVivos(rama)).length > 0) {
+      let vivos: number[];
+      try {
+        vivos = await this.d.procesosVivos(rama);
+      } catch {
+        throw new ErrorWolf(
+          'php.parche_procesos_ilegibles',
+          'No se pudo comprobar si hay procesos de PHP en marcha; no se cambió nada.',
+        );
+      }
+      if (vivos.length > 0) {
         throw new ErrorWolf(
           'php.parche_en_uso',
           `Quedan procesos de PHP ${rama} en marcha; no se cambió nada.`,
@@ -656,6 +742,8 @@ export class ActualizadorPhp {
     // arranque lo termina o lo deshace (`recuperarInterrumpidos`).
     const deshacer: (() => Promise<void>)[] = [];
     let arranqueIntentado = false;
+    let sondaFuera = false;
+    const sonda = `${carpetaBin}.probe`;
     const mover = (de: string, a: string): Promise<void> =>
       renombrarConReintentos(
         de,
@@ -676,7 +764,40 @@ export class ActualizadorPhp {
     try {
       await mkdir(rutas.parchesPhp(rama), { recursive: true });
       await diario('preparado');
-      await mover(carpetaBin, carpetaGuardada);
+      // Prueba en seco, sin reintentos: bin → bin.probe → bin. Un proceso que la tenga abierta
+      // (elevado, de otro usuario, un antivirus) hace fallar el renombrado aquí, antes de mover nada.
+      const una = this.d.renombrar ?? rename;
+      try {
+        await una(carpetaBin, sonda);
+      } catch {
+        throw new ErrorWolf(
+          'php.parche_en_uso',
+          `Algo tiene bloqueada la carpeta de PHP ${rama}; no se cambió nada.`,
+          { rama },
+        );
+      }
+      sondaFuera = true;
+      await mover(sonda, carpetaBin);
+      sondaFuera = false;
+      // Primer renombrado real: con pocos reintentos; un bloqueo que persiste es un php vivo.
+      try {
+        await renombrarConReintentos(
+          carpetaBin,
+          carpetaGuardada,
+          this.d.renombrar ?? rename,
+          Math.min(this.d.intentosRenombrar ?? 150, this.d.intentosPrimerRenombrado ?? 6),
+          this.d.esperar,
+        );
+      } catch (e) {
+        if (esTransitorio(e)) {
+          throw new ErrorWolf(
+            'php.parche_en_uso',
+            `Algo tiene bloqueada la carpeta de PHP ${rama}; no se cambió nada.`,
+            { rama },
+          );
+        }
+        throw e;
+      }
       deshacer.push(() => mover(carpetaGuardada, carpetaBin));
       await diario('bin-a-guardada');
       await mover(carpetaDestino, carpetaBin);
@@ -707,7 +828,7 @@ export class ActualizadorPhp {
         fecha: (this.d.ahora ?? (() => new Date()))().toISOString(),
       });
     } catch (e) {
-      let fallos = 0;
+      let fallos = sondaFuera ? 1 : 0;
       if (arranqueIntentado) await this.d.detenerRama(rama).catch(() => undefined);
       for (const paso of deshacer.reverse()) {
         await paso().catch(() => {
@@ -736,7 +857,12 @@ export class ActualizadorPhp {
           ...(estadoPrevio.fecha ? { fecha: estadoPrevio.fecha } : {}),
         }).catch(() => undefined);
       }
-      if (e instanceof ErrorWolf && e.codigo === 'php.parche_no_arranca') throw e;
+      if (
+        e instanceof ErrorWolf &&
+        (e.codigo === 'php.parche_no_arranca' || e.codigo === 'php.parche_en_uso')
+      ) {
+        throw e;
+      }
       throw new ErrorWolf(
         'php.parche_revertido',
         `No se pudo cambiar PHP ${rama}; se deshizo todo: ${e instanceof Error ? e.message : String(e)}`,
@@ -749,7 +875,7 @@ export class ActualizadorPhp {
     let borrada: string | null = null;
     let noBorrada: string | null = null;
     if (modo === 'cambiar' && anterior !== null && anterior !== actual) {
-      await (this.d.borrar ?? borrarCarpeta)(rutas.parchePhp(rama, anterior)).then(
+      await (this.d.borrar ?? borrarCarpeta)(this.rutaParche(rama, anterior)).then(
         () => {
           borrada = anterior;
         },
@@ -801,8 +927,8 @@ export class ActualizadorPhp {
   ): Promise<RecuperacionPhp> {
     const { rutas } = this.d;
     const carpetaBin = rutas.bin('php', rama);
-    const guardada = rutas.parchePhp(rama, e.de);
-    const destino = rutas.parchePhp(rama, e.a);
+    const guardada = this.rutaParche(rama, e.de);
+    const destino = this.rutaParche(rama, e.a);
     const sonda = `${carpetaBin}.probe`;
     const mover = (de: string, a: string): Promise<void> =>
       renombrarConReintentos(
@@ -856,7 +982,7 @@ export class ActualizadorPhp {
         fecha: (this.d.ahora ?? (() => new Date()))().toISOString(),
       });
       if (e.modo === 'cambiar' && e.previo.anterior && e.previo.anterior !== e.de) {
-        await rm(rutas.parchePhp(rama, e.previo.anterior), { recursive: true, force: true }).catch(
+        await rm(this.rutaParche(rama, e.previo.anterior), { recursive: true, force: true }).catch(
           () => undefined,
         );
       }
