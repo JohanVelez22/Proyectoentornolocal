@@ -24,6 +24,7 @@ import { nombreArchivoDeRuta, rutaDentroDe } from '../plataforma/sistema';
 import { entornoDelHijo } from './entorno';
 import { puertoResponde } from './sonda';
 import { decodificarLinea } from '../monitor/decodificar';
+import { sinContexto } from './sinContexto';
 
 export { entornoDelHijo };
 
@@ -510,9 +511,11 @@ export class Supervisor {
 
   private arrancarBucle(): void {
     if (this.bucle) return;
-    this.bucle = setInterval(() => {
-      void this.evaluar();
-    }, this.intervaloMs);
+    this.bucle = sinContexto(() =>
+      setInterval(() => {
+        void this.evaluar();
+      }, this.intervaloMs),
+    );
   }
 
   /** Devuelve null si lanzó, o el detalle del fallo. */
@@ -630,11 +633,14 @@ export class Supervisor {
       entrada.mensaje = `Reiniciando en ${espera / 1000} s`;
       this.emitir(entrada);
       this.guardarEstado();
-      entrada.temporizador = setTimeout(() => {
-        entrada.temporizador = null;
-        if (entrada.detenido || this.cerrado) return;
-        void this.lanzar(entrada).then(() => this.guardarEstado());
-      }, espera);
+      // Fuera del contexto de quien arrancó el proceso (guardia de PHP, cerrojos).
+      entrada.temporizador = sinContexto(() =>
+        setTimeout(() => {
+          entrada.temporizador = null;
+          if (entrada.detenido || this.cerrado) return;
+          void this.lanzar(entrada).then(() => this.guardarEstado());
+        }, espera),
+      );
       return;
     }
     // Sin código y sin motivo de fallo (ni señal ni error de lanzamiento) de un proceso que puede

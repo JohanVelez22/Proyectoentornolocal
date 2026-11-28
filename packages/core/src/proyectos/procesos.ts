@@ -29,6 +29,7 @@ import {
 } from './pasos/comun';
 import { nodeOptionsConEscuchaLocal } from './escuchaLocal';
 import { MENSAJE_NO_CONFIADO, sanear } from './recetas';
+import type { GuardiaRamaPhp } from '../php/guardiaCambio';
 
 /**
  * Ruta relativa de wolfcore.json con los separadores de esta plataforma: el archivo se escribe a
@@ -84,6 +85,8 @@ export type SupervisorProcesos = Pick<
 >;
 
 export interface DepsProcesosProyecto extends DepsEntorno {
+  /** Falla rápido si la versión de PHP del sitio se está cambiando (actualización de parche). */
+  guardiaPhp?: GuardiaRamaPhp;
   supervisor: SupervisorProcesos;
   /** Para emitir `proceso:terminado` (sin él no se avisa de las salidas). */
   eventos?: Eventos<EventosNucleo>;
@@ -240,6 +243,8 @@ export class ProcesosProyecto {
     procesoId: string,
   ): Promise<void> {
     const { sitio, proceso } = await this.buscar(sitioId, procesoId);
+    // Un proceso del proyecto que usa el PHP de una versión en cambio no arranca a mitad del cambio.
+    if (sitio.php) this.d.guardiaPhp?.exigir(sitio.php);
     // Un sitio importado de un perfil (D26) no corre comandos hasta que el usuario confíe en él.
     if (sitio.origen === 'perfil' && (sitio.confiado !== true || sitio.pendiente)) {
       throw new ErrorWolf('proyectos.no_confiado', MENSAJE_NO_CONFIADO);

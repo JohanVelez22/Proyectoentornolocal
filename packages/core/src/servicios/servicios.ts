@@ -36,7 +36,12 @@ import type { ProcesosProyecto } from '../proyectos/procesos';
 import type { UsoBase, UsoSitio } from './usoBases';
 import type { GuardiaRamaPhp } from '../php/guardiaCambio';
 
+/** Cuánto espera «apagar todo» a que termine el cambio de una versión de PHP. */
+const PLAZO_ESPERA_CAMBIO_MS = 60_000;
+
 export interface DepsServicios {
+  /** Plazo de espera de un cambio de PHP en curso al apagar todo (pruebas). */
+  plazoEsperaCambioMs?: number;
   /** Marca «versión de PHP en cambio»: encender o apagar esa versión falla rápido. */
   guardiaPhp?: GuardiaRamaPhp;
   rutas: Rutas;
@@ -313,6 +318,24 @@ export class Servicios {
     }
   }
 
+  /** Espera a que acabe un cambio de PHP en curso; false si no termina en el plazo. */
+  private async esperarFinDeCambio(): Promise<boolean> {
+    const cerrojos = this.d.cerrojos;
+    if (!cerrojos) return false;
+    let temporizador: ReturnType<typeof setTimeout> | undefined;
+    const plazo = new Promise<boolean>((r) => {
+      temporizador = setTimeout(
+        () => r(false),
+        this.d.plazoEsperaCambioMs ?? PLAZO_ESPERA_CAMBIO_MS,
+      );
+    });
+    try {
+      return await Promise.race([cerrojos.con('php', async () => true), plazo]);
+    } finally {
+      clearTimeout(temporizador);
+    }
+  }
+
   private async detenerRama(rama: string): Promise<void> {
     this.d.guardiaPhp?.exigir(rama);
     await this.d.poolsSitio?.detenerRama(rama);
@@ -463,8 +486,9 @@ export class Servicios {
     try {
       await this.nginx.detener();
       for (const v of await this.d.instalador.instalados('php')) {
-        // Una versión que se está cambiando la apaga el propio cambio; apagar todo no se atasca.
-        if (this.d.guardiaPhp?.estaEnCambio(v)) continue;
+        // Una versión en cambio: se espera (con plazo) a que el cambio suelte el cerrojo de PHP y
+        // entonces se apaga, para no dejar php-cgi huérfanos al cerrar. Si no termina, no se atasca.
+        if (this.d.guardiaPhp?.estaEnCambio(v) && !(await this.esperarFinDeCambio())) continue;
         await this.detenerRama(v);
       }
     } catch (e) {

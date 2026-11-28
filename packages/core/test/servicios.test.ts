@@ -15,7 +15,9 @@ import type { DefProceso, EstadoProceso } from '../src/procesos/supervisor';
 import { Rutas } from '../src/rutas';
 import { ErrorPuertoOcupado, ServicioNginx } from '../src/servicios/nginx';
 import { ServicioPhp } from '../src/servicios/php';
-import { Servicios } from '../src/servicios/servicios';
+import { Servicios, type DepsServicios } from '../src/servicios/servicios';
+import { CerrojosServicio } from '../src/catalogo/cerrojo';
+import { GuardiaCambioPhp } from '../src/php/guardiaCambio';
 import { ConfigSchema, type Config } from '../src/tipos';
 
 let base: string;
@@ -546,8 +548,9 @@ describe('ServicioNginx', () => {
 });
 
 describe('Servicios', () => {
-  const crear = (opts: { ramas?: string[] } = {}) =>
+  const crear = (opts: { ramas?: string[] } = {}, extra: Partial<DepsServicios> = {}) =>
     new Servicios({
+      ...extra,
       rutas,
       plataforma: plataforma(),
       supervisor: supervisor(),
@@ -591,6 +594,40 @@ describe('Servicios', () => {
     await s.detenerTodo();
     expect(detenidos[0]).toBe('nginx');
     expect(detenidos.slice(1)).toContain('php-8.4-0');
+  });
+
+  it('detenerTodo espera a que termine el cambio de una versión de PHP y entonces la apaga', async () => {
+    sembrarNginx('1.28.0');
+    sembrarPhp('8.4');
+    const guardia = new GuardiaCambioPhp();
+    const cerrojos = new CerrojosServicio();
+    let soltar: () => void = () => undefined;
+    const puerta = new Promise<void>((r) => (soltar = r));
+    const cambio = cerrojos.con('php', () => guardia.durante('8.4', () => puerta));
+    const s = crear({}, { guardiaPhp: guardia, cerrojos });
+    const apagado = s.detenerTodo();
+    await new Promise((r) => setTimeout(r, 40));
+    expect(detenidos).not.toContain('php-8.4-0');
+    soltar();
+    await cambio;
+    await apagado;
+    expect(detenidos).toContain('php-8.4-0');
+  });
+
+  it('si el cambio no termina en el plazo, detenerTodo sigue y no se atasca', async () => {
+    sembrarNginx('1.28.0');
+    sembrarPhp('8.4');
+    const guardia = new GuardiaCambioPhp();
+    const cerrojos = new CerrojosServicio();
+    let soltar: () => void = () => undefined;
+    const puerta = new Promise<void>((r) => (soltar = r));
+    const cambio = cerrojos.con('php', () => guardia.durante('8.4', () => puerta));
+    const s = crear({}, { guardiaPhp: guardia, cerrojos, plazoEsperaCambioMs: 30 });
+    await s.detenerTodo();
+    expect(detenidos).toContain('nginx');
+    expect(detenidos).not.toContain('php-8.4-0');
+    soltar();
+    await cambio;
   });
 
   it('los PHP propios de los sitios arrancan tras su rama y se apagan antes que ella', async () => {

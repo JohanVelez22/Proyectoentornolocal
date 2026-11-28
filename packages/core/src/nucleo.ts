@@ -1421,6 +1421,7 @@ export class Nucleo {
       ...(o.pidPadre !== undefined ? { pidPadre: o.pidPadre } : {}),
     });
     procesos = new ProcesosProyecto({
+      guardiaPhp,
       escuchaLocal: () => asegurarEscuchaLocal(rutas),
       escuchas: (pids) => puertosHerramienta.escuchasTcpDeArboles(pids),
       confianza,
@@ -1577,6 +1578,7 @@ export class Nucleo {
     const leerIniRama = async (r: string): Promise<Buffer> =>
       readFile(await servicios.php.asegurarPhpIni(r));
     pools = new PoolsSitio({
+      guardia: guardiaPhp,
       rutas,
       plataforma: plat,
       supervisor,
