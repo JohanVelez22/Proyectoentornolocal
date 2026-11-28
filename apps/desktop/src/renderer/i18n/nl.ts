@@ -1242,7 +1242,6 @@ export const nl: TextosParciales = {
       bd: 'Databases',
       correo: 'E-mail',
       ia: 'AI',
-      herramientas: "Hulpprogramma's",
     },
     gruposAyuda: {
       web: 'Server die de .test-domeinen afhandelt.',
@@ -1250,7 +1249,6 @@ export const nl: TextosParciales = {
       bd: 'Luisteren alleen op 127.0.0.1.',
       correo: 'Vangt e-mails op die uw projecten verzenden, zonder dat ze het internet op gaan.',
       ia: 'Taalmodellen op uw eigen apparaat.',
-      herramientas: 'Hulpmiddelen voor dagelijks gebruik.',
     },
     puerto: 'Poort',
     cambiarPuerto: 'Poort wijzigen',

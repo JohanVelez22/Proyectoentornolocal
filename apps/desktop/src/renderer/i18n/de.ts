@@ -1261,7 +1261,6 @@ export const de: TextosParciales = {
       bd: 'Datenbanken',
       correo: 'E-Mail',
       ia: 'KI',
-      herramientas: 'Werkzeuge',
     },
     gruposAyuda: {
       web: 'Server, der .test-Domains ausliefert.',
@@ -1269,7 +1268,6 @@ export const de: TextosParciales = {
       bd: 'Lauschen nur auf 127.0.0.1.',
       correo: 'Fängt E-Mails Ihrer Projekte ab, ohne dass sie ins Internet gelangen.',
       ia: 'Sprachmodelle lokal auf Ihrem Computer.',
-      herramientas: 'Hilfsmittel für den Alltag.',
     },
     puerto: 'Port',
     cambiarPuerto: 'Port ändern',

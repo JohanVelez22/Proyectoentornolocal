@@ -1461,7 +1461,7 @@ export const pt: Textos = {
       bd: 'Bancos de dados',
       correo: 'E-mail',
       ia: 'IA',
-      herramientas: 'Utilitários de desenvolvimento',
+      complementos: 'Complementos',
     },
     gruposAyuda: {
       web: 'Servidor que atende os domínios .test.',
@@ -1469,7 +1469,8 @@ export const pt: Textos = {
       bd: 'Escutam somente em 127.0.0.1.',
       correo: 'Captura os e-mails que os seus projetos enviam, sem que saiam para a internet.',
       ia: 'Modelos de linguagem no seu computador.',
-      herramientas: 'Utilitários para o dia a dia.',
+      complementos:
+        'Programas que acompanham os serviços: FTP, Composer e administradores de bases de dados.',
     },
     puerto: 'Porta',
     /** «Iniciar tudo» sem nada para iniciar. */

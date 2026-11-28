@@ -1455,7 +1455,7 @@ export const es = {
       bd: 'Bases de datos',
       correo: 'Correo',
       ia: 'IA',
-      herramientas: 'Utilidades de desarrollo',
+      complementos: 'Complementos',
     },
     gruposAyuda: {
       web: 'Servidor que atiende los dominios .test.',
@@ -1463,7 +1463,8 @@ export const es = {
       bd: 'Escuchan solo en 127.0.0.1.',
       correo: 'Atrapa los correos que envían sus proyectos, sin que salgan a internet.',
       ia: 'Modelos de lenguaje en su equipo.',
-      herramientas: 'Utilidades para el día a día.',
+      complementos:
+        'Programas que acompañan a sus servicios: FTP, Composer y administradores de bases.',
     },
     puerto: 'Puerto',
     /** «Iniciar todo» sin nada que arrancar. */

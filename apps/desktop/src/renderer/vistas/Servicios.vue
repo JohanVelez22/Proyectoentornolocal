@@ -15,7 +15,12 @@ import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
 import { textos } from '../i18n';
-import { useServicios, type GrupoServicios, type InstalableCatalogo } from '../stores/servicios';
+import {
+  useServicios,
+  type CategoriaUi,
+  type GrupoServicios,
+  type InstalableCatalogo,
+} from '../stores/servicios';
 import { useTuneles } from '../stores/tuneles';
 import { esServicioConVersiones, useVersiones } from '../stores/versiones';
 import { avisoIniciarTodo } from '../utilidades/iniciarTodo';
@@ -56,6 +61,11 @@ function elegirServicioVersiones(s: ServicioVersiones): void {
 }
 
 /** Filas de "Instalar", agrupadas para que la lista larga se lea de un vistazo. */
+/** La categoría interna `herramientas` se muestra como «Complementos» (no es la pantalla Herramientas). */
+function claveGrupo(c: CategoriaUi): Exclude<CategoriaUi, 'herramientas'> | 'complementos' {
+  return c === 'herramientas' ? 'complementos' : c;
+}
+
 const gruposInstalar: { titulo: string; servicios: InstalableCatalogo[] }[] = [
   { titulo: textos.instalar.grupos.web, servicios: ['nginx', 'php'] },
   {
@@ -225,8 +235,8 @@ onMounted(() => {
         :aria-labelledby="`grupo-${g.categoria}`"
       >
         <header class="cabeza-grupo">
-          <h2 :id="`grupo-${g.categoria}`">{{ t.grupos[g.categoria] }}</h2>
-          <small>{{ t.gruposAyuda[g.categoria] }}</small>
+          <h2 :id="`grupo-${g.categoria}`">{{ t.grupos[claveGrupo(g.categoria)] }}</h2>
+          <small>{{ t.gruposAyuda[claveGrupo(g.categoria)] }}</small>
         </header>
         <div class="rejilla" aria-live="polite">
           <TarjetaServicio v-for="s in g.servicios" :key="s.id" :servicio="s" />

@@ -1232,7 +1232,6 @@ export const it: TextosParciales = {
       bd: 'Database',
       correo: 'Email',
       ia: 'IA',
-      herramientas: 'Strumenti',
     },
     gruposAyuda: {
       web: 'Server che gestisce i domini .test.',
@@ -1240,7 +1239,6 @@ export const it: TextosParciales = {
       bd: 'In ascolto solo su 127.0.0.1.',
       correo: 'Cattura le email inviate dai Suoi progetti, senza farle uscire su internet.',
       ia: 'Modelli linguistici sul Suo computer.',
-      herramientas: 'Utilità per il lavoro quotidiano.',
     },
     puerto: 'Porta',
     cambiarPuerto: 'Cambia porta',

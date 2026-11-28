@@ -1229,7 +1229,6 @@ export const ja: TextosParciales = {
       bd: 'データベース',
       correo: 'メール',
       ia: 'AI',
-      herramientas: 'ツール',
     },
     gruposAyuda: {
       web: '.test ドメインを処理するサーバーです。',
@@ -1237,7 +1236,6 @@ export const ja: TextosParciales = {
       bd: '127.0.0.1 のみで待ち受けます。',
       correo: 'プロジェクトから送信されるメールを外部に出さずに捕捉します。',
       ia: 'この PC 上で動作する言語モデルです。',
-      herramientas: '日常の開発に役立つユーティリティです。',
     },
     puerto: 'ポート',
     cambiarPuerto: 'ポートを変更',

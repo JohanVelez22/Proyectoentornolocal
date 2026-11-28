@@ -308,7 +308,11 @@ export const trExtra: TextosParciales = {
     },
     datosConexion: 'Bağlantı bilgileri',
     grupos: {
-      herramientas: 'Geliştirme yardımcıları',
+      complementos: 'Eklentiler',
+    },
+    gruposAyuda: {
+      complementos:
+        'Hizmetlerinizle birlikte çalışan programlar: FTP, Composer ve veritabanı yönetim araçları.',
     },
   },
   bd: {

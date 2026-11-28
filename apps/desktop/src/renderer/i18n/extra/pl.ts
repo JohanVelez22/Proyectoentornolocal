@@ -342,7 +342,11 @@ export const plExtra: TextosParciales = {
     },
     datosConexion: 'Dane połączenia',
     grupos: {
-      herramientas: 'Narzędzia pomocnicze dla programistów',
+      complementos: 'Dodatki',
+    },
+    gruposAyuda: {
+      complementos:
+        'Programy towarzyszące usługom: FTP, Composer i narzędzia do zarządzania bazami danych.',
     },
   },
   bd: {

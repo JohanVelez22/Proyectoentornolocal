@@ -337,7 +337,11 @@ export const itExtra: TextosParciales = {
     },
     datosConexion: 'Dati di connessione',
     grupos: {
-      herramientas: 'Utilità di sviluppo',
+      complementos: 'Componenti aggiuntivi',
+    },
+    gruposAyuda: {
+      complementos:
+        'Programmi che accompagnano i suoi servizi: FTP, Composer e strumenti di amministrazione dei database.',
     },
   },
   bd: {

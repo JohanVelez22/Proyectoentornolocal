@@ -261,7 +261,10 @@ export const zhExtra: TextosParciales = {
     },
     datosConexion: '连接信息',
     grupos: {
-      herramientas: '开发实用工具',
+      complementos: '附加组件',
+    },
+    gruposAyuda: {
+      complementos: '配合您的服务使用的程序：FTP、Composer 和数据库管理工具。',
     },
   },
   bd: {

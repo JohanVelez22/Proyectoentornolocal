@@ -335,7 +335,11 @@ export const ruExtra: TextosParciales = {
     },
     datosConexion: 'Данные подключения',
     grupos: {
-      herramientas: 'Вспомогательные средства разработки',
+      complementos: 'Дополнения',
+    },
+    gruposAyuda: {
+      complementos:
+        'Программы, сопровождающие ваши службы: FTP, Composer и средства администрирования баз данных.',
     },
   },
   bd: {

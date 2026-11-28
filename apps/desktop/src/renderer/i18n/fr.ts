@@ -1521,7 +1521,7 @@ export const fr: Textos = {
       bd: 'Bases de données',
       correo: 'Courrier',
       ia: 'IA',
-      herramientas: 'Utilitaires de développement',
+      complementos: 'Compléments',
     },
     gruposAyuda: {
       web: 'Serveur qui sert les domaines .test.',
@@ -1529,7 +1529,8 @@ export const fr: Textos = {
       bd: 'Elles n’écoutent que sur 127.0.0.1.',
       correo: 'Capture les courriers envoyés par vos projets, sans qu’ils sortent sur Internet.',
       ia: 'Modèles de langage sur votre ordinateur.',
-      herramientas: 'Utilitaires du quotidien.',
+      complementos:
+        'Programmes qui accompagnent vos services : FTP, Composer et outils d’administration de bases de données.',
     },
     puerto: 'Port',
     /** « Tout démarrer » sans rien à démarrer. */

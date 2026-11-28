@@ -799,15 +799,19 @@ async function aplicarPath(activar: boolean): Promise<void> {
 }
 .acerca {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--wc-esp-1);
   margin: 0;
 }
 .acerca dt {
+  font-size: var(--wc-texto-lg);
   font-weight: 600;
 }
 .acerca dd {
   margin: 0;
+  font-size: var(--wc-texto-sm);
   opacity: 0.75;
 }
 .acerca code {

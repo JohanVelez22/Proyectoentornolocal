@@ -1140,7 +1140,6 @@ export const hi: TextosParciales = {
       bd: 'डेटाबेस',
       correo: 'ईमेल',
       ia: 'AI',
-      herramientas: 'टूल',
     },
     gruposAyuda: {
       web: 'वह सर्वर जो .test डोमेन संभालता है।',
@@ -1148,7 +1147,6 @@ export const hi: TextosParciales = {
       bd: 'केवल 127.0.0.1 पर सुनते हैं।',
       correo: 'आपके प्रोजेक्टों द्वारा भेजे गए ईमेल को इंटरनेट पर जाने दिए बिना पकड़ता है।',
       ia: 'आपके कंप्यूटर पर लैंग्वेज मॉडल।',
-      herramientas: 'रोज़मर्रा के उपयोग के टूल।',
     },
     puerto: 'पोर्ट',
     cambiarPuerto: 'पोर्ट बदलें',

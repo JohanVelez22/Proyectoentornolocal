@@ -309,7 +309,11 @@ export const idExtra: TextosParciales = {
     },
     datosConexion: 'Detail koneksi',
     grupos: {
-      herramientas: 'Utilitas pengembangan',
+      complementos: 'Pelengkap',
+    },
+    gruposAyuda: {
+      complementos:
+        'Program pendamping layanan Anda: FTP, Composer, dan alat pengelola basis data.',
     },
   },
   bd: {

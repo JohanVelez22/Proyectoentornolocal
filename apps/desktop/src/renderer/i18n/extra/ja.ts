@@ -320,7 +320,10 @@ export const jaExtra: TextosParciales = {
     },
     datosConexion: '接続情報',
     grupos: {
-      herramientas: '開発ユーティリティ',
+      complementos: 'アドオン',
+    },
+    gruposAyuda: {
+      complementos: 'サービスに付属するプログラム：FTP、Composer、データベース管理ツール。',
     },
   },
   bd: {

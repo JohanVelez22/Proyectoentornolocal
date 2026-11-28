@@ -306,7 +306,10 @@ export const koExtra: TextosParciales = {
     },
     datosConexion: '연결 정보',
     grupos: {
-      herramientas: '개발 유틸리티',
+      complementos: '부가 기능',
+    },
+    gruposAyuda: {
+      complementos: '서비스와 함께 쓰는 프로그램: FTP, Composer, 데이터베이스 관리 도구.',
     },
   },
   bd: {

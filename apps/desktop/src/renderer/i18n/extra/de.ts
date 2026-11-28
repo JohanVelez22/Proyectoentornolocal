@@ -356,7 +356,11 @@ export const deExtra: TextosParciales = {
     },
     datosConexion: 'Verbindungsdaten',
     grupos: {
-      herramientas: 'Entwickler-Hilfsmittel',
+      complementos: 'Zusatzprogramme',
+    },
+    gruposAyuda: {
+      complementos:
+        'Programme, die Ihre Dienste ergänzen: FTP, Composer und Datenbankverwaltungen.',
     },
   },
   bd: {

@@ -77,7 +77,7 @@ describe('Segunda pasada de diseño (D54c): estructura', () => {
 
   it('el grupo Herramientas de Servicios tiene nombre propio, distinto del de la pantalla', () => {
     for (const [id, d] of Object.entries(diccionarios)) {
-      expect(d.servicios.grupos.herramientas, id).not.toBe(d.nav.herramientas);
+      expect(d.servicios.grupos.complementos, id).not.toBe(d.nav.herramientas);
     }
     expect(diccionarios.en.panel.discos.libre('C:', '382 GB', 41)).toBe('C: 382 GB free (41%)');
   });

@@ -288,7 +288,10 @@ export const hiExtra: TextosParciales = {
     },
     datosConexion: 'कनेक्शन विवरण',
     grupos: {
-      herramientas: 'डेवलपमेंट उपयोगिताएँ',
+      complementos: 'ऐड-ऑन',
+    },
+    gruposAyuda: {
+      complementos: 'आपकी सेवाओं के साथ चलने वाले प्रोग्राम: FTP, Composer और डेटाबेस प्रबंधन टूल।',
     },
   },
   bd: {

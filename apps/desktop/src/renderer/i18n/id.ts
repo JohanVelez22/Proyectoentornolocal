@@ -1199,7 +1199,6 @@ export const id: TextosParciales = {
       bd: 'Basis data',
       correo: 'Email',
       ia: 'AI',
-      herramientas: 'Alat',
     },
     gruposAyuda: {
       web: 'Server yang melayani domain .test.',
@@ -1207,7 +1206,6 @@ export const id: TextosParciales = {
       bd: 'Hanya mendengarkan di 127.0.0.1.',
       correo: 'Menangkap email yang dikirim proyek Anda, tanpa keluar ke internet.',
       ia: 'Model bahasa di komputer Anda.',
-      herramientas: 'Utilitas untuk kebutuhan sehari-hari.',
     },
     puerto: 'Port',
     cambiarPuerto: 'Ubah port',

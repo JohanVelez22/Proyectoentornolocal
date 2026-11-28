@@ -1244,7 +1244,6 @@ export const pl: TextosParciales = {
       bd: 'Bazy danych',
       correo: 'Poczta',
       ia: 'AI',
-      herramientas: 'Narzędzia',
     },
     gruposAyuda: {
       web: 'Serwer obsługujący domeny .test.',
@@ -1253,7 +1252,6 @@ export const pl: TextosParciales = {
       correo:
         'Przechwytuje wiadomości e-mail wysyłane przez projekty, bez wysyłania ich do internetu.',
       ia: 'Lokalne modele językowe na tym komputerze.',
-      herramientas: 'Narzędzia do codziennej pracy.',
     },
     puerto: 'Port',
     cambiarPuerto: 'Zmień port',

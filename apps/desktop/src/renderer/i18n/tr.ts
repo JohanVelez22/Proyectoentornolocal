@@ -1179,7 +1179,6 @@ export const tr: TextosParciales = {
       bd: 'Veritabanları',
       correo: 'E-posta',
       ia: 'Yapay Zekâ',
-      herramientas: 'Araçlar',
     },
     gruposAyuda: {
       web: '.test alan adlarını sunan sunucu.',
@@ -1187,7 +1186,6 @@ export const tr: TextosParciales = {
       bd: 'Yalnızca 127.0.0.1 üzerinde dinler.',
       correo: 'Projelerinizin gönderdiği e-postaları internete çıkmadan yakalar.',
       ia: 'Bilgisayarınızda çalışan dil modelleri.',
-      herramientas: 'Günlük kullanım araçları.',
     },
     puerto: 'Bağlantı noktası',
     cambiarPuerto: 'Bağlantı noktasını değiştir',

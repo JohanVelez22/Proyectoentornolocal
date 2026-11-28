@@ -1187,7 +1187,6 @@ export const ko: TextosParciales = {
       bd: '데이터베이스',
       correo: '메일',
       ia: 'AI',
-      herramientas: '도구',
     },
     gruposAyuda: {
       web: '.test 도메인을 처리하는 서버입니다.',
@@ -1195,7 +1194,6 @@ export const ko: TextosParciales = {
       bd: '127.0.0.1에서만 수신 대기합니다.',
       correo: '프로젝트가 보내는 메일을 외부 인터넷으로 발송하지 않고 가로챕니다.',
       ia: '이 컴퓨터에서 실행하는 언어 모델입니다.',
-      herramientas: '일상 개발용 유틸리티입니다.',
     },
     puerto: '포트',
     cambiarPuerto: '포트 변경',

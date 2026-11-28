@@ -332,7 +332,11 @@ export const ukExtra: TextosParciales = {
     },
     datosConexion: 'Дані підключення',
     grupos: {
-      herramientas: 'Допоміжні засоби розробки',
+      complementos: 'Додатки',
+    },
+    gruposAyuda: {
+      complementos:
+        'Програми, що доповнюють ваші служби: FTP, Composer та засоби адміністрування баз даних.',
     },
   },
   bd: {

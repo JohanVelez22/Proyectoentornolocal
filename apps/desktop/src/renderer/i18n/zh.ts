@@ -1030,7 +1030,6 @@ export const zh: TextosParciales = {
       bd: '数据库',
       correo: '邮件',
       ia: 'AI',
-      herramientas: '工具',
     },
     gruposAyuda: {
       web: '处理 .test 域名的服务器。',
@@ -1038,7 +1037,6 @@ export const zh: TextosParciales = {
       bd: '仅监听 127.0.0.1。',
       correo: '捕获项目发送的邮件，不会发送到互联网。',
       ia: '本机运行的大语言模型。',
-      herramientas: '日常开发实用工具。',
     },
     puerto: '端口',
     cambiarPuerto: '更改端口',

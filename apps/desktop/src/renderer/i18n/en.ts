@@ -1443,7 +1443,7 @@ export const en: Textos = {
       bd: 'Databases',
       correo: 'Mail',
       ia: 'AI',
-      herramientas: 'Developer utilities',
+      complementos: 'Add-ons',
     },
     gruposAyuda: {
       web: 'Server that handles the .test domains.',
@@ -1451,7 +1451,7 @@ export const en: Textos = {
       bd: 'Listen on 127.0.0.1 only.',
       correo: 'Catches the emails your projects send, without them reaching the internet.',
       ia: 'Language models on your computer.',
-      herramientas: 'Everyday utilities.',
+      complementos: 'Programs that go with your services: FTP, Composer and database admin tools.',
     },
     puerto: 'Port',
     /** "Start all" with nothing to start. */

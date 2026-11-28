@@ -602,7 +602,7 @@ function cambiarRedLocal(valor: boolean): void {
 }
 .version {
   font-size: var(--wc-texto-xs);
-  opacity: 0.72;
+  opacity: 0.7;
 }
 .version.numero {
   font-family: var(--fuente-mono);

@@ -342,7 +342,11 @@ export const nlExtra: TextosParciales = {
     },
     datosConexion: 'Verbindingsgegevens',
     grupos: {
-      herramientas: 'Ontwikkelhulpmiddelen',
+      complementos: 'Extra’s',
+    },
+    gruposAyuda: {
+      complementos:
+        'Programma’s die uw services aanvullen: FTP, Composer en beheertools voor databases.',
     },
   },
   bd: {

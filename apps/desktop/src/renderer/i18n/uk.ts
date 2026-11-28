@@ -1192,7 +1192,6 @@ export const uk: TextosParciales = {
       bd: 'Бази даних',
       correo: 'Пошта',
       ia: 'ШІ',
-      herramientas: 'Інструменти',
     },
     gruposAyuda: {
       web: 'Сервер, який обслуговує домени .test.',
@@ -1200,7 +1199,6 @@ export const uk: TextosParciales = {
       bd: 'Прослуховують лише 127.0.0.1.',
       correo: 'Перехоплює листи, які надсилають Ваші проєкти, не випускаючи їх в інтернет.',
       ia: "Мовні моделі на Вашому комп'ютері.",
-      herramientas: 'Утиліти для щоденної роботи.',
     },
     puerto: 'Порт',
     cambiarPuerto: 'Змінити порт',
