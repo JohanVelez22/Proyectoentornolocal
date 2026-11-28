@@ -514,6 +514,8 @@ export const deExtra: TextosParciales = {
           'Passt bequem in den Arbeitsspeicher (benötigt ≈{necesario} von {disponible} nutzbar).',
         'ram-justo':
           'Passt in den Arbeitsspeicher, aber nur knapp (benötigt ≈{necesario} von {disponible} nutzbar): kann langsam sein.',
+        'cpu-limite':
+          'Passt mit Reserve in den Arbeitsspeicher (benötigt ≈{necesario} von {disponible} nutzbar), aber ohne nutzbare Grafikkarte rechnet die CPU langsam: kann langsam sein.',
         'sin-memoria': 'Benötigt ≈{necesario} Speicher, Ihr Computer verfügt über ≈{disponible}.',
         'sin-disco':
           'Es ist nicht genug freier Speicherplatz für den Download vorhanden (noch {disponible}).',

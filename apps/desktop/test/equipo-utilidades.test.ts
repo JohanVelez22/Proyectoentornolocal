@@ -120,6 +120,7 @@ describe('textos de «qué cabe en su equipo»', () => {
       'solo-ram',
       'cabe-ram',
       'ram-justo',
+      'cpu-limite',
       'sin-memoria',
       'sin-disco',
       'tamano-desconocido',

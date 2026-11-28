@@ -454,6 +454,8 @@ export const idExtra: TextosParciales = {
           'Muat dengan lega di RAM (butuh ≈{necesario} dari {disponible} yang dapat dipakai).',
         'ram-justo':
           'Muat di RAM, tetapi pas-pasan (butuh ≈{necesario} dari {disponible} yang dapat dipakai): mungkin lambat.',
+        'cpu-limite':
+          'Muat di RAM dengan lega (butuh ≈{necesario} dari {disponible} yang dapat dipakai), tetapi tanpa kartu grafis yang berguna CPU menghitungnya lambat: mungkin lambat.',
         'sin-memoria': 'Butuh memori ≈{necesario}, sedangkan komputer Anda memiliki ≈{disponible}.',
         'sin-disco': 'Ruang kosong di disk tidak cukup untuk mengunduhnya (tersisa {disponible}).',
         'tamano-desconocido':

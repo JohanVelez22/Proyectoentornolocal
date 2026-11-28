@@ -432,6 +432,8 @@ export const hiExtra: TextosParciales = {
         'cabe-ram': 'RAM में आराम से आ जाता है (≈{necesario} चाहिए, {disponible} उपयोग योग्य)।',
         'ram-justo':
           'RAM में आ जाता है, पर बस किसी तरह (≈{necesario} चाहिए, {disponible} उपयोग योग्य): धीमा हो सकता है।',
+        'cpu-limite':
+          'RAM में आराम से आ जाता है (≈{necesario} चाहिए, {disponible} उपयोग योग्य), पर उपयोगी ग्राफ़िक्स कार्ड के बिना CPU इसे धीरे गणना करता है: धीमा हो सकता है।',
         'sin-memoria': '≈{necesario} मेमोरी चाहिए और आपके कंप्यूटर में ≈{disponible} है।',
         'sin-disco': 'डाउनलोड के लिए डिस्क पर पर्याप्त खाली जगह नहीं है ({disponible} बचे हैं)।',
         'tamano-desconocido': 'मॉडल का आकार जाँचा नहीं जा सका (Ollama रजिस्ट्री से कनेक्शन नहीं)।',

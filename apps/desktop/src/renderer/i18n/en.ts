@@ -2992,6 +2992,8 @@ export const en: Textos = {
         'cabe-ram': 'Fits comfortably in RAM (needs ≈{necesario} of {disponible} usable).',
         'ram-justo':
           'Fits in RAM, but only just (needs ≈{necesario} of {disponible} usable): may be slow.',
+        'cpu-limite':
+          'Fits in RAM with room to spare (needs ≈{necesario} of {disponible} usable), but without a usable graphics card the CPU computes it slowly: may be slow.',
         'sin-memoria': 'Needs ≈{necesario} of memory and your computer has ≈{disponible}.',
         'sin-disco': 'There is not enough free disk space to download it ({disponible} left).',
         'tamano-desconocido':

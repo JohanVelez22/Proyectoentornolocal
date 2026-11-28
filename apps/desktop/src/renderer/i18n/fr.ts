@@ -3095,6 +3095,8 @@ export const fr: Textos = {
           'Tient largement dans la RAM (nécessite ≈{necesario} sur {disponible} utilisables).',
         'ram-justo':
           'Tient dans la RAM, mais de justesse (nécessite ≈{necesario} sur {disponible} utilisables) : peut être lent.',
+        'cpu-limite':
+          'Tient dans la RAM avec de la marge (nécessite ≈{necesario} sur {disponible} utilisables), mais sans carte graphique utile le processeur le calcule lentement : peut être lent.',
         'sin-memoria':
           'Nécessite ≈{necesario} de mémoire et votre ordinateur dispose de ≈{disponible}.',
         'sin-disco':

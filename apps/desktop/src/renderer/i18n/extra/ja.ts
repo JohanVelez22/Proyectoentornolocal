@@ -470,6 +470,8 @@ export const jaExtra: TextosParciales = {
           'RAM に余裕を持って収まります（必要量 約 {necesario}、利用可能 {disponible}）。',
         'ram-justo':
           'RAM に収まりますが、ぎりぎりです（必要量 約 {necesario}、利用可能 {disponible}）。遅い場合があります。',
+        'cpu-limite':
+          'RAM には余裕を持って収まりますが（必要量 約 {necesario}、利用可能 {disponible}）、使えるグラフィックスカードがないため CPU の計算は遅くなります。遅い場合があります。',
         'sin-memoria':
           '約 {necesario} のメモリが必要ですが、お使いのコンピューターでは約 {disponible} です。',
         'sin-disco': 'ダウンロードするためのディスクの空き容量が足りません（残り {disponible}）。',

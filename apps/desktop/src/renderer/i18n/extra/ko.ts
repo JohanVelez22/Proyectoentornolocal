@@ -450,6 +450,8 @@ export const koExtra: TextosParciales = {
         'cabe-ram': 'RAM에 여유 있게 들어갑니다(필요 약 {necesario}, 사용 가능 {disponible}).',
         'ram-justo':
           'RAM에 들어가지만 빠듯합니다(필요 약 {necesario}, 사용 가능 {disponible}). 느릴 수 있습니다.',
+        'cpu-limite':
+          'RAM에는 여유 있게 들어가지만(필요 약 {necesario}, 사용 가능 {disponible}), 사용할 수 있는 그래픽 카드가 없어 CPU가 느리게 계산합니다. 느릴 수 있습니다.',
         'sin-memoria':
           '메모리가 약 {necesario} 필요하지만 컴퓨터에는 약 {disponible}이(가) 있습니다.',
         'sin-disco': '다운로드할 디스크 여유 공간이 부족합니다({disponible} 남음).',

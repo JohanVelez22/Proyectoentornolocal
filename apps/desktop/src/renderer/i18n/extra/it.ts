@@ -495,6 +495,8 @@ export const itExtra: TextosParciales = {
           'Entra comodamente nella RAM (richiede ≈{necesario} su {disponible} utilizzabili).',
         'ram-justo':
           'Entra nella RAM, ma appena (richiede ≈{necesario} su {disponible} utilizzabili): potrebbe essere lento.',
+        'cpu-limite':
+          'Entra nella RAM con margine (richiede ≈{necesario} su {disponible} utilizzabili), ma senza una scheda grafica utile la CPU lo calcola lentamente: potrebbe essere lento.',
         'sin-memoria':
           'Richiede ≈{necesario} di memoria e il suo computer dispone di ≈{disponible}.',
         'sin-disco':

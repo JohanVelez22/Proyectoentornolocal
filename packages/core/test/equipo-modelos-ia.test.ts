@@ -78,6 +78,20 @@ describe('clasificarModelo', () => {
     expect(r).toMatchObject({ nivel: 'lento', motivo: 'ram-justo' });
   });
 
+  it('sin GPU: cabe con holgura en la RAM pero pasa del techo de la CPU → cpu-limite', () => {
+    const r = clasificarModelo({ nombre: '14b', tamanoBytes: catorce }, equipo({ ramGiB: 64 }));
+    expect(r).toMatchObject({ nivel: 'lento', motivo: 'cpu-limite', memoria: 'ram' });
+    expect(r.disponibleBytes).toBe(60 * GIB);
+  });
+
+  it('con GPU: nunca devuelve cpu-limite', () => {
+    const r = clasificarModelo(
+      { nombre: '14b', tamanoBytes: catorce },
+      equipo({ ramGiB: 64, vramGiB: 6 }),
+    );
+    expect(r.motivo).toBe('solo-ram');
+  });
+
   it('sin GPU: un 70B en 64 GiB cabe pero en la CPU va a ≈1 token/s → puede ir lento', () => {
     const r = clasificarModelo({ nombre: '70b', tamanoBytes: 45 * GB }, equipo({ ramGiB: 64 }));
     expect(r.nivel).toBe('lento');

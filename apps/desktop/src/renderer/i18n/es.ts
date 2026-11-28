@@ -3010,6 +3010,8 @@ export const es = {
         'cabe-ram': 'Cabe con holgura en la RAM (necesita ≈{necesario} de {disponible} útiles).',
         'ram-justo':
           'Cabe en la RAM, pero justo (necesita ≈{necesario} de {disponible} útiles): puede ir lento.',
+        'cpu-limite':
+          'Cabe en la RAM con holgura (necesita ≈{necesario} de {disponible} útiles), pero sin tarjeta gráfica útil la CPU lo calcula despacio: puede ir lento.',
         'sin-memoria': 'Necesita ≈{necesario} de memoria y su equipo dispone de ≈{disponible}.',
         'sin-disco': 'No hay espacio libre en el disco para descargarlo (quedan {disponible}).',
         'tamano-desconocido':

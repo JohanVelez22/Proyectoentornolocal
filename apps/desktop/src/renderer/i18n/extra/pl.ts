@@ -490,6 +490,8 @@ export const plExtra: TextosParciales = {
           'Mieści się swobodnie w pamięci RAM (potrzeba ≈{necesario} z {disponible} dostępnych).',
         'ram-justo':
           'Mieści się w pamięci RAM, ale na styk (potrzeba ≈{necesario} z {disponible} dostępnych): może działać wolno.',
+        'cpu-limite':
+          'Mieści się w pamięci RAM z zapasem (potrzeba ≈{necesario} z {disponible} dostępnych), ale bez użytecznej karty graficznej procesor liczy powoli: może działać wolno.',
         'sin-memoria': 'Potrzeba ≈{necesario} pamięci, a komputer dysponuje ≈{disponible}.',
         'sin-disco':
           'Brak wystarczającej ilości wolnego miejsca na dysku, aby pobrać model (zostało {disponible}).',

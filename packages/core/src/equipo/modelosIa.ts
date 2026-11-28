@@ -22,7 +22,8 @@ import type { InfoEquipo } from './tipos';
  * - `recomendado`: necesario ≤ 80 % de la VRAM; o, en la RAM (sin GPU o fuera de la VRAM), ≤ 80 %
  *   de la RAM útil Y ≤ 6 GiB (la CPU solo da un ritmo cómodo con modelos de ≈7-8B).
  * - `lento`: cabe, pero sin ese margen (justo), o no cabe en la VRAM y sí en la RAM (parte de
- *   las capas se calcula en la CPU), o cabe en la RAM pero es demasiado grande para la CPU.
+ *   las capas se calcula en la CPU), o cabe en la RAM pero es demasiado grande para la CPU
+ *   (motivo `cpu-limite`: la RAM sobra y lo que limita es la CPU; `ram-justo` es solo RAM sin margen).
  * - Tener GPU nunca empeora el veredicto frente a no tenerla: se toma el mejor de los dos.
  * - `no-cabe`: no entra en ninguna memoria, o no hay espacio en disco para descargarlo.
  * - `desconocido`: falta el tamaño del modelo o los datos del equipo.
@@ -69,6 +70,7 @@ export type MotivoCompat =
   | 'solo-ram'
   | 'cabe-ram'
   | 'ram-justo'
+  | 'cpu-limite'
   | 'sin-memoria'
   | 'sin-disco'
   | 'tamano-desconocido'
@@ -189,6 +191,8 @@ export function clasificarModelo(m: EntradaCompat, equipo: InfoEquipo): Compatib
   const r = enRam();
   if (r) return r;
   const total = ram!;
+  // Cabe con holgura: lo que limita es la CPU (sin GPU útil, por encima del techo de 6 GiB).
+  if (necesario <= MARGEN_HOLGADO * total) return res('lento', 'cpu-limite', 'ram', total);
   if (necesario <= total) return res('lento', 'ram-justo', 'ram', total);
   return res('no-cabe', 'sin-memoria', 'ram', total);
 }

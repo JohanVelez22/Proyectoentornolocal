@@ -399,6 +399,8 @@ export const zhExtra: TextosParciales = {
           '放不进显卡，将在内存中运行（需要约 {necesario}，可用 {disponible}）：速度较慢。',
         'cabe-ram': '可轻松放入内存（需要约 {necesario}，可用 {disponible}）。',
         'ram-justo': '可放入内存，但比较紧张（需要约 {necesario}，可用 {disponible}）：可能较慢。',
+        'cpu-limite':
+          '可从容放入内存（需要约 {necesario}，可用 {disponible}），但没有可用的显卡时由 CPU 计算，速度较慢：可能较慢。',
         'sin-memoria': '需要约 {necesario} 内存，而您的电脑约有 {disponible}。',
         'sin-disco': '磁盘剩余空间不足，无法下载（仅剩 {disponible}）。',
         'tamano-desconocido': '无法查询模型大小（无法连接 Ollama 注册表）。',

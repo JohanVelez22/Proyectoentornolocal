@@ -3019,6 +3019,8 @@ export const pt: Textos = {
         'cabe-ram': 'Cabe com folga na RAM (precisa de ≈{necesario} de {disponible} úteis).',
         'ram-justo':
           'Cabe na RAM, mas por pouco (precisa de ≈{necesario} de {disponible} úteis): pode ser lento.',
+        'cpu-limite':
+          'Cabe na RAM com folga (precisa de ≈{necesario} de {disponible} úteis), mas sem placa gráfica útil a CPU calcula-o devagar: pode ser lento.',
         'sin-memoria':
           'Precisa de ≈{necesario} de memória e o seu computador dispõe de ≈{disponible}.',
         'sin-disco': 'Não há espaço livre no disco para baixá-lo (restam {disponible}).',

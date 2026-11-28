@@ -464,6 +464,8 @@ export const trExtra: TextosParciales = {
         'cabe-ram': 'RAM’e rahatça sığar (≈{necesario} gerekir, {disponible} kullanılabilir).',
         'ram-justo':
           'RAM’e sığar ama zar zor (≈{necesario} gerekir, {disponible} kullanılabilir): yavaş olabilir.',
+        'cpu-limite':
+          'RAM’e rahatça sığar (≈{necesario} gerekir, {disponible} kullanılabilir), ancak kullanılabilir bir ekran kartı olmadan işlemci yavaş hesaplar: yavaş olabilir.',
         'sin-memoria': '≈{necesario} bellek gerekir, bilgisayarınızda ≈{disponible} var.',
         'sin-disco': 'İndirmek için diskte yeterli boş alan yok ({disponible} kaldı).',
         'tamano-desconocido': 'Modelin boyutu sorgulanamadı (Ollama kayıt defterine bağlantı yok).',

@@ -501,6 +501,8 @@ export const nlExtra: TextosParciales = {
           'Past ruim in het werkgeheugen (heeft ≈{necesario} nodig van {disponible} bruikbaar).',
         'ram-justo':
           'Past in het werkgeheugen, maar krap (heeft ≈{necesario} nodig van {disponible} bruikbaar): kan traag zijn.',
+        'cpu-limite':
+          'Past ruim in het werkgeheugen (heeft ≈{necesario} nodig van {disponible} bruikbaar), maar zonder bruikbare videokaart rekent de CPU traag: kan traag zijn.',
         'sin-memoria':
           'Heeft ≈{necesario} geheugen nodig en uw computer beschikt over ≈{disponible}.',
         'sin-disco':
