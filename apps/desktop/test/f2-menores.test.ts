@@ -42,3 +42,36 @@ describe('menores de la auditoría (F2, idea 7): Acerca de, monoespaciado y Comp
     expect(fuente('vistas', 'Servicios.vue')).toContain('complementos');
   });
 });
+
+describe('menores de la auditoría (F2, idea 7): paleta y avisos vacíos', () => {
+  const paleta = fuente('componentes', 'PaletaComandos.vue');
+
+  it('M2: la paleta agrupa con encabezado, pone un icono de 16 px a cada fila y quita la etiqueta de la derecha', () => {
+    expect(paleta).toContain('encabezado-grupo');
+    expect(paleta).toContain('agruparComandos');
+    expect(paleta).toMatch(/<NIcon[^>]*:size="16"/);
+    expect(paleta).not.toMatch(/<NTag[^>]*class="grupo"/);
+  });
+
+  it('M2: los iconos de pantalla de la paleta son los mismos que los del menú lateral', async () => {
+    const { ICONOS_NAV } = await import('../src/renderer/utilidades/iconosNav');
+    const ion = (await import('@vicons/ionicons5')) as unknown as Record<string, unknown>;
+    const marco = fuente('componentes', 'Marco.vue');
+    const alias = Object.fromEntries(
+      [...marco.matchAll(/(\w+) as (Icono\w+)/g)].map((m) => [m[2]!, m[1]!]),
+    );
+    const mapa = Object.fromEntries(
+      [...marco.matchAll(/^\s{2}(\w+): (Icono\w+),$/gm)].map((m) => [m[1]!, m[2]!]),
+    );
+    for (const [seccion, icono] of Object.entries(ICONOS_NAV)) {
+      expect(mapa[seccion], seccion).toBeDefined();
+      expect(icono, seccion).toBe(ion[alias[mapa[seccion]!]!]);
+    }
+  });
+
+  it('M3: el Centro de avisos vacío no muestra «Marcar todo como leído» ni «Limpiar historial»', () => {
+    const a = fuente('componentes', 'PanelAvisos.vue');
+    expect(a).toContain('<div v-if="avisos.lista.length > 0" class="acciones">');
+    expect(a).not.toContain(':disabled="avisos');
+  });
+});

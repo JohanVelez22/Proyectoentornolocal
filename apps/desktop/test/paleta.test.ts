@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   comandoNuevoProyecto,
+  agruparComandos,
   filtrarComandos,
   moverSeleccion,
   normalizar,
@@ -90,5 +91,23 @@ describe('comando «Nuevo proyecto»', () => {
     expect(ids(filtrarComandos(todos, 'nuevo proyecto'))[0]).toBe('nuevo-proyecto');
     void nuevo.ejecutar();
     expect(llamado).toBe(1);
+  });
+});
+
+describe('paleta agrupada (F2, M2)', () => {
+  it('agruparComandos reúne cada grupo en su orden fijo sin cambiar el orden dentro del grupo', () => {
+    const l: Comando[] = [
+      c('a', 'A', { grupo: 'general' }),
+      c('b', 'B', { grupo: 'proyectos' }),
+      c('c', 'C', { grupo: 'navegacion' }),
+      c('d', 'D', { grupo: 'proyectos' }),
+      c('e', 'E', { grupo: 'servicios' }),
+    ];
+    expect(ids(agruparComandos(l))).toEqual(['c', 'e', 'b', 'd', 'a']);
+  });
+
+  it('agruparComandos no pierde ni repite comandos', () => {
+    const r = agruparComandos(COMANDOS);
+    expect(ids(r).sort()).toEqual(ids(COMANDOS).sort());
   });
 });

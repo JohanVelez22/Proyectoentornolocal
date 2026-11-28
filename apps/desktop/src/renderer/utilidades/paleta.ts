@@ -1,10 +1,14 @@
 /** Comandos de la paleta (Ctrl+K) y su búsqueda difusa simple. */
 
+import type { Component } from 'vue';
+
 export type GrupoComando =
   'navegacion' | 'servicios' | 'proyectos' | 'herramientas' | 'github' | 'general';
 
 export interface Comando {
   id: string;
+  /** Icono de la fila; sin él se usa el de su grupo. */
+  icono?: Component;
   grupo: GrupoComando;
   titulo: string;
   /** Texto secundario (dominio, descripción); también se busca en él. */
@@ -72,6 +76,24 @@ export function filtrarComandos<T extends Comando>(
     .sort((a, b) => b.p - a.p || a.i - b.i)
     .slice(0, max)
     .map((x) => x.c);
+}
+
+/** Orden fijo de los grupos de la paleta (el de sus encabezados). */
+export const ORDEN_GRUPOS: readonly GrupoComando[] = [
+  'navegacion',
+  'servicios',
+  'proyectos',
+  'herramientas',
+  'github',
+  'general',
+];
+
+/**
+ * Reúne los comandos por grupo, en `ORDEN_GRUPOS`, sin cambiar el orden dentro de cada uno.
+ * Sin consulta la paleta se ve así, con un encabezado por grupo.
+ */
+export function agruparComandos<T extends Comando>(comandos: readonly T[]): T[] {
+  return ORDEN_GRUPOS.flatMap((g) => comandos.filter((c) => c.grupo === g));
 }
 
 /** Índice siguiente con las flechas, dando la vuelta. */

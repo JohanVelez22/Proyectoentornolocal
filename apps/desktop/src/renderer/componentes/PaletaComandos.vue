@@ -1,7 +1,15 @@
 <script setup lang="ts">
-import { Search } from '@vicons/ionicons5';
-import { NIcon, NInput, NModal, NTag } from 'naive-ui';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+  Albums,
+  ArrowForward,
+  Construct,
+  LogoGithub,
+  Search,
+  Settings,
+  Toggle,
+} from '@vicons/ionicons5';
+import { NIcon, NInput, NModal } from 'naive-ui';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue';
 import { useRouter, type RouteLocationRaw } from 'vue-router';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
@@ -14,11 +22,14 @@ import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
 import { useWorkspaces } from '../stores/workspaces';
 import { accionPrincipal } from '../utilidades/workspaces';
+import { ICONOS_NAV } from '../utilidades/iconosNav';
 import {
+  agruparComandos,
   comandoNuevoProyecto,
   filtrarComandos,
   moverSeleccion,
   type Comando,
+  type GrupoComando,
 } from '../utilidades/paleta';
 import { destinoServicio, destinoSitio, destinoVersion } from '../utilidades/foco';
 import { ordenarSitios, urlLocal } from '../utilidades/sitios';
@@ -62,6 +73,7 @@ const comandos = computed<Comando[]>(() => {
     r.push({
       id: `ir-${k}`,
       grupo: 'navegacion',
+      icono: ICONOS_NAV[k],
       titulo: textos.nav[k],
       claves: k,
       ejecutar: () => ir(k),
@@ -72,6 +84,7 @@ const comandos = computed<Comando[]>(() => {
     r.push({
       id: `ir-${a.id}`,
       grupo: 'navegacion',
+      icono: ICONOS_NAV[a.id],
       titulo: textos.nav[a.id],
       claves: a.id,
       ejecutar: () => irA(a.destino),
@@ -223,7 +236,26 @@ const comandos = computed<Comando[]>(() => {
   return r;
 });
 
-const resultados = computed(() => filtrarComandos(comandos.value, consulta.value));
+/** Icono de las filas que no son una pantalla: el de su grupo. */
+const ICONO_GRUPO: Record<GrupoComando, Component> = {
+  navegacion: ArrowForward,
+  servicios: Toggle,
+  proyectos: Albums,
+  herramientas: Construct,
+  github: LogoGithub,
+  general: Settings,
+};
+
+/** Sin consulta, los comandos van agrupados bajo un encabezado; con ella, por relevancia. */
+const resultados = computed(() => {
+  const encontrados = filtrarComandos(comandos.value, consulta.value);
+  return consulta.value.trim() ? encontrados : agruparComandos(encontrados);
+});
+
+function conEncabezado(i: number): boolean {
+  if (consulta.value.trim()) return false;
+  return i === 0 || resultados.value[i - 1]!.grupo !== resultados.value[i]!.grupo;
+}
 
 watch(consulta, () => {
   seleccion.value = 0;
@@ -304,23 +336,28 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
         ></template>
       </NInput>
       <ul v-if="resultados.length" id="paleta-lista" ref="lista" class="lista" role="listbox">
-        <li
-          v-for="(c, i) in resultados"
-          :key="c.id"
-          role="option"
-          class="item"
-          :class="{ activo: i === seleccion }"
-          :aria-selected="i === seleccion"
-          :data-indice="i"
-          @mousemove="seleccion = i"
-          @click="correr(c)"
-        >
-          <span class="texto">
-            <span class="titulo" :title="c.titulo">{{ c.titulo }}</span>
-            <span v-if="c.detalle" class="detalle">{{ c.detalle }}</span>
-          </span>
-          <NTag size="small" :bordered="false" class="grupo">{{ t.grupos[c.grupo] }}</NTag>
-        </li>
+        <template v-for="(c, i) in resultados" :key="c.id">
+          <li v-if="conEncabezado(i)" class="encabezado-grupo" role="presentation">
+            {{ t.grupos[c.grupo] }}
+          </li>
+          <li
+            role="option"
+            class="item"
+            :class="{ activo: i === seleccion }"
+            :aria-selected="i === seleccion"
+            :data-indice="i"
+            @mousemove="seleccion = i"
+            @click="correr(c)"
+          >
+            <NIcon :size="16" class="icono-fila" aria-hidden="true"
+              ><component :is="c.icono ?? ICONO_GRUPO[c.grupo]"
+            /></NIcon>
+            <span class="texto">
+              <span class="titulo" :title="c.titulo">{{ c.titulo }}</span>
+              <span v-if="c.detalle" class="detalle">{{ c.detalle }}</span>
+            </span>
+          </li>
+        </template>
       </ul>
       <p v-else class="vacio">{{ t.sinResultados }}</p>
       <p class="ayuda">{{ t.ayuda }}</p>
@@ -354,9 +391,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
 .item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 10px;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: 8px;
   cursor: pointer;
   transition: background var(--transicion) ease;
@@ -367,6 +403,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
 .texto {
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-width: 0;
 }
 .titulo {
@@ -382,7 +419,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.grupo {
+.encabezado-grupo {
+  margin: var(--wc-esp-2) 0 var(--wc-esp-1);
+  padding: 0 var(--wc-esp-3);
+  font-size: var(--wc-texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+.encabezado-grupo:first-child {
+  margin-top: 0;
+}
+.icono-fila {
   flex: none;
   opacity: 0.8;
 }
