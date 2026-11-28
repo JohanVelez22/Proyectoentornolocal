@@ -192,3 +192,35 @@ describe('Instalador: parche de PHP al lado (carpetaApartada)', () => {
     expect(existsSync(rutas.parchePhp('8.3', '8.3.20'))).toBe(false);
   });
 });
+
+describe('B7: la subcarpeta del paquete', () => {
+  it('rechaza una subcarpeta con .., absoluta o vacía antes de descargar', async () => {
+    const f = vi.fn(fetchDe(zipNuevo));
+    const inst = new Instalador(rutas, eventos, f as unknown as typeof fetch);
+    for (const subcarpeta of ['../fuera', 'a/../../b', '/abs', 'C:\\x', 'a//b', '']) {
+      await expect(inst.instalar(vPhp(zipNuevo, { subcarpeta }))).rejects.toThrow(
+        'Subcarpeta no válida',
+      );
+    }
+    expect(f).not.toHaveBeenCalled();
+  });
+});
+
+describe('B6: desinstalar una versión de PHP limpia lo suyo', () => {
+  it('borra bin/php-parches/<versión> y el parche.json además de bin/php/<versión>', async () => {
+    await sembrarActual();
+    await mkdir(rutas.parchePhp('8.3', '8.3.20'), { recursive: true });
+    await writeFile(path.join(rutas.parchePhp('8.3', '8.3.20'), 'php-cgi.exe'), 'x');
+    await mkdir(rutas.parchePhp('8.4', '8.4.1'), { recursive: true });
+    const estado = path.join(path.dirname(rutas.phpIni('8.3')), 'parche.json');
+    await mkdir(path.dirname(estado), { recursive: true });
+    await writeFile(estado, '{"anterior":null}');
+    const inst = new Instalador(rutas, eventos, fetchDe(zipNuevo));
+    await inst.desinstalar('php', '8.3');
+    expect(existsSync(rutas.bin('php', '8.3'))).toBe(false);
+    expect(existsSync(rutas.parchesPhp('8.3'))).toBe(false);
+    expect(existsSync(estado)).toBe(false);
+    // Otra versión no se toca.
+    expect(existsSync(rutas.parchePhp('8.4', '8.4.1'))).toBe(true);
+  });
+});

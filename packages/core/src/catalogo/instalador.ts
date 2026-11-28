@@ -23,7 +23,7 @@ import { ejecutorPorDefecto, rutaTarSistema } from '../plataforma/win';
 import { renombrarConReintentos } from '../https/confianza';
 import { catalogo, ejecutableDe, huellaDeEntrada, type VersionDisponible } from './catalogo';
 import { CerrojosServicio } from './cerrojo';
-import { claveValida, rutaRelativaSegura, urlOficial } from './comun';
+import { claveValida, RAMA_VALIDA, rutaRelativaSegura, urlOficial } from './comun';
 import {
   fuenteFirmaDe,
   huellaDe,
@@ -165,6 +165,9 @@ export function validarVersion(v: VersionDisponible, clave: string): void {
   }
   if (v.ejecutable !== undefined && !rutaRelativaSegura(v.ejecutable)) {
     throw new Error(`Ejecutable no válido: ${String(v.ejecutable)}`);
+  }
+  if (v.subcarpeta !== undefined && !rutaRelativaSegura(v.subcarpeta)) {
+    throw new Error(`Subcarpeta no válida: ${String(v.subcarpeta)}`);
   }
   if (typeof v.url !== 'string' || !urlOficial(v.url)) {
     throw new Error('La descarga debe ser https y de un sitio oficial');
@@ -338,6 +341,13 @@ export class Instalador {
         );
       }
       await rm(this.rutas.bin(servicio, version), { recursive: true, force: true });
+      if (servicio === 'php' && RAMA_VALIDA.test(version)) {
+        // Los parches guardados al lado y el diario de esa versión no sobreviven a desinstalarla.
+        await rm(this.rutas.parchesPhp(version), { recursive: true, force: true });
+        await rm(path.join(path.dirname(this.rutas.phpIni(version)), 'parche.json'), {
+          force: true,
+        });
+      }
     });
   }
 

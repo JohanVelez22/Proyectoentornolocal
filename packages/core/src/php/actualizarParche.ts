@@ -24,7 +24,8 @@ import type { Sitio } from '../tipos';
 import { resolverReal } from '../plataforma/rutaReal';
 import { nombreBibliotecaPhp, nombreEjecutable } from '../plataforma/sistema';
 import type { Ejecutor, ProcesoUsuario } from '../plataforma/tipos';
-import { ARGS_PRUEBA_INI, ARGS_PRUEBA_INI_SITIO, copiaIni, salidaConFallos } from './ini';
+import { copiaConFecha } from '../herramientas/copiaConFecha';
+import { ARGS_PRUEBA_INI, ARGS_PRUEBA_INI_SITIO, salidaConFallos } from './ini';
 import { medirCarpeta } from '../servicios/actualizar';
 import type { GuardiaCambioPhp } from './guardiaCambio';
 
@@ -139,6 +140,8 @@ const MARCA = '.pel-version';
 const MARCA_AJENAS = '.pel-extensiones-ajenas.json';
 /** SHA-256 del ejecutable del parche, guardado al prepararlo y reverificado antes de cambiar. */
 const MARCA_EXE = '.pel-exe-sha256';
+/** Copias del php.ini que `preparar` conserva (aparte de las 20 del usuario). */
+const MAX_COPIAS_PARCHE = 5;
 const TRANSITORIOS = new Set(['EPERM', 'EACCES', 'EBUSY']);
 const esTransitorio = (e: unknown): boolean =>
   TRANSITORIOS.has((e as NodeJS.ErrnoException | null)?.code ?? '');
@@ -453,15 +456,17 @@ export class ActualizadorPhp {
     let nueva: string | null = null;
     let preparado = false;
     const huella: PlanParchePhp['huella'] = 'fuerte';
-    if (catalogo) {
-      const h = huellaDe(catalogo);
-      if (!huellaFuerte(h)) {
-        throw new ErrorWolf(
-          'catalogo.sin_huella',
-          'No hay huella publicada para verificar la descarga',
-          { servicio: 'php', version: catalogo.version },
-        );
-      }
+    // Sin huella fuerte no se ofrece el parche; pero si hay algo más que hacer (volver a la anterior
+    // o usar uno ya preparado) el plan no se rompe por eso.
+    const fuerte = catalogo !== null && huellaFuerte(huellaDe(catalogo));
+    if (catalogo && !fuerte && anteriorGuardado === null && !preparados[0]) {
+      throw new ErrorWolf(
+        'catalogo.sin_huella',
+        'No hay huella publicada para verificar la descarga',
+        { servicio: 'php', version: catalogo.version },
+      );
+    }
+    if (catalogo && fuerte) {
       const local = preparados.find((g) => numerica(g) === numerica(catalogo.version));
       nueva = local ?? numerica(catalogo.version);
       preparado = local !== undefined;
@@ -496,6 +501,20 @@ export class ActualizadorPhp {
    */
   preparar(rama: string): Promise<ParchePreparado> {
     return this.d.cerrojos.con('php', () => this.prepararBajoCerrojo(rama));
+  }
+
+  /** Copia con fecha del php.ini en `etc/php/<rama>/copias-parche/` (solo se conservan las últimas). */
+  private async copiaPropiaIni(rama: string, bytes: Buffer, ahora: Date): Promise<string> {
+    const carpeta = path.join(path.dirname(this.d.rutas.phpIni(rama)), 'copias-parche');
+    const ruta = await copiaConFecha(carpeta, 'php.ini', bytes, ahora);
+    const propias = (await readdir(carpeta).catch(() => [] as string[]))
+      .filter((n) => /^php\.ini-.*\.txt$/.test(n))
+      .sort((a, b) => b.localeCompare(a));
+    for (const vieja of propias.slice(MAX_COPIAS_PARCHE)) {
+      if (path.join(carpeta, vieja) === ruta) continue;
+      await rm(path.join(carpeta, vieja), { force: true }).catch(() => undefined);
+    }
+    return ruta;
   }
 
   /** Borra, sin lanzar, las carpetas de `bin/php-parches/<rama>` que no están en `conservar`. */
@@ -560,10 +579,11 @@ export class ActualizadorPhp {
     // Copia previa del php.ini (bytes tal cual: sin decodificar ni regenerar) y de sus marcas.
     const rutaIni = this.d.rutas.phpIni(rama);
     const bytesIni = await readFile(rutaIni).catch(() => null);
+    // Copia PROPIA del parche (no la rotación de 20 de `respaldos/`, que son las del usuario).
     const copia =
       bytesIni === null
         ? null
-        : await copiaIni(this.d.rutas, rama, bytesIni, (this.d.ahora ?? (() => new Date()))());
+        : await this.copiaPropiaIni(rama, bytesIni, (this.d.ahora ?? (() => new Date()))());
 
     try {
       await this.d.instalador.instalar(version, { carpetaApartada: carpeta });

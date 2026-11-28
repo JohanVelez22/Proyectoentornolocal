@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { nombreEjecutable } from '../plataforma/sistema';
 import catalogoCrudo from './catalogo.json' with { type: 'json' };
-import { urlOficial } from './comun';
+import { rutaRelativaSegura, urlOficial } from './comun';
 import { PHP_RELEASES_URL, versionesDeReleasesPhp } from './fuentes/php';
 import type { Huella } from './huellas';
 
@@ -146,7 +146,10 @@ const EntradaSchema = z.object({
   url: z.string().refine(urlOficial, 'La URL debe ser https y de un host oficial'),
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
   formato: z.enum(['zip', 'exe', 'archivo', '7z']),
-  subcarpeta: z.string().optional(),
+  subcarpeta: z
+    .string()
+    .refine(rutaRelativaSegura, 'La subcarpeta debe ser relativa y sin ..')
+    .optional(),
   ejecutable: z.string().min(1),
   /** Versiones de PHP con las que la herramienta funciona (phpMyAdmin: `>=7.2 <8.4`). */
   php: z.object({ min: z.string(), maxExclusivo: z.string() }).optional(),

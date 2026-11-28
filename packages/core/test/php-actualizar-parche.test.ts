@@ -76,7 +76,7 @@ describe('ActualizadorPhp.preparar', () => {
     const r = await m.actual.preparar('8.3');
     expect(r.copiaIni).not.toBeNull();
     expect(
-      r.copiaIni!.startsWith(path.join(path.dirname(m.rutas.phpIni('8.3')), 'respaldos')),
+      r.copiaIni!.startsWith(path.join(path.dirname(m.rutas.phpIni('8.3')), 'copias-parche')),
     ).toBe(true);
     const copia = await readFile(r.copiaIni!);
     expect(Buffer.compare(copia, INI)).toBe(0);
@@ -198,7 +198,7 @@ describe('ActualizadorPhp.preparar', () => {
       datos: { libres: 100 },
     });
     expect(m.instalar).not.toHaveBeenCalled();
-    expect(existsSync(path.join(path.dirname(m.rutas.phpIni('8.3')), 'respaldos'))).toBe(false);
+    expect(existsSync(path.join(path.dirname(m.rutas.phpIni('8.3')), 'copias-parche'))).toBe(false);
   });
 
   it('la estimación de espacio incluye el zip, lo extraído y un margen', async () => {
@@ -431,5 +431,55 @@ describe('B1 y B5: preparar', () => {
     const r = await m.actual.preparar('8.3');
     const h = (await readFile(path.join(r.carpeta, '.pel-exe-sha256'), 'utf8')).trim();
     expect(h).toBe(sha(await readFile(path.join(r.carpeta, 'php-cgi.exe'))));
+  });
+});
+
+describe('B2: sin huella fuerte pero con una anterior guardada', () => {
+  it('el plan no lanza: sin parche nuevo que ofrecer, pero «Volver» sigue disponible', async () => {
+    const m = await nuevo();
+    await m.actual.preparar('8.3');
+    await m.actual.cambiar('8.3', { confirmado: true }); // 8.3.14 queda guardada
+    m.estado.versiones = [{ ...versionCatalogo('8.3.30'), sha256: null, huella: null }];
+    const p = await m.actual.plan('8.3');
+    expect(p.nueva).toBeNull();
+    expect(p.anteriorGuardado).toBe('8.3.14');
+  });
+
+  it('sin anterior guardada ni parche preparado sigue lanzando catalogo.sin_huella', async () => {
+    const m = await nuevo();
+    m.estado.versiones = [{ ...versionCatalogo(), sha256: null, huella: null }];
+    await expect(m.actual.plan('8.3')).rejects.toMatchObject({ codigo: 'catalogo.sin_huella' });
+  });
+});
+
+describe('B8: la copia previa del php.ini no rota las copias del usuario', () => {
+  it('con 20 copias del usuario, preparar no borra ninguna y guarda la suya aparte', async () => {
+    const m = await nuevo();
+    const respaldos = path.join(path.dirname(m.rutas.phpIni('8.3')), 'respaldos');
+    for (let i = 0; i < 20; i++) {
+      const n = String(i).padStart(2, '0');
+      await escribirArbol(respaldos, {
+        [`php.ini-2026-01-${n === '00' ? '01' : n}T10-00-00-000Z.txt`]: `copia ${i}`,
+      });
+    }
+    const antes = (await readdir(respaldos)).sort();
+    const r = await m.actual.preparar('8.3');
+    expect((await readdir(respaldos)).sort()).toEqual(antes);
+    expect(r.copiaIni).not.toBeNull();
+    expect(r.copiaIni!.startsWith(respaldos)).toBe(false);
+    expect(path.basename(path.dirname(r.copiaIni!))).toBe('copias-parche');
+    expect(Buffer.compare(await readFile(r.copiaIni!), INI)).toBe(0);
+  });
+
+  it('de sus propias copias conserva solo las 5 últimas', async () => {
+    const m = await nuevo();
+    const carpeta = path.join(path.dirname(m.rutas.phpIni('8.3')), 'copias-parche');
+    for (let i = 1; i <= 8; i++) {
+      await escribirArbol(carpeta, { [`php.ini-2026-01-0${i}T10-00-00-000Z.txt`]: `c${i}` });
+    }
+    await m.actual.preparar('8.3');
+    const quedan = await readdir(carpeta);
+    expect(quedan).toHaveLength(5);
+    expect(quedan).not.toContain('php.ini-2026-01-01T10-00-00-000Z.txt');
   });
 });
