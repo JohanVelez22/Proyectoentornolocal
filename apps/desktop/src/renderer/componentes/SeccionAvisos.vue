@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { NotificationsOutline } from '@vicons/ionicons5';
+import TituloSeccion from './TituloSeccion.vue';
 import { NCard, NSkeleton, NSwitch, useNotification } from 'naive-ui';
 import { onMounted, ref } from 'vue';
 import type { Config, ServicioVersiones } from '../../shared/api';
@@ -65,45 +67,48 @@ async function guardar(cambios: Parameters<ReturnType<typeof api>['avisos']['con
 </script>
 
 <template>
-  <NCard :title="t.titulo" size="small" class="tarjeta">
-    <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
-    <NSkeleton v-if="!avisos" text :repeat="3" />
-    <template v-else>
-      <label class="fila">
-        <span>
-          <span class="nombre">{{ t.nativas }}</span>
-          <small class="ayuda">{{ t.nativasAyuda }}</small>
-        </span>
-        <NSwitch
-          :value="avisos.nativas"
-          :disabled="guardando"
-          :aria-label="t.nativas"
-          @update:value="(v: boolean) => guardar({ nativas: v })"
-        />
-      </label>
-      <p class="subtitulo">{{ t.tiposTitulo }}</p>
-      <label v-for="tipo in tipos()" :key="tipo" class="fila">
-        <span class="nombre">{{ t.tipos[tipo] ?? tipo }}</span>
-        <NSwitch
-          :value="avisos.tipos[tipo]"
-          :disabled="guardando"
-          :aria-label="t.tipos[tipo] ?? tipo"
-          @update:value="(v: boolean) => guardar({ tipos: { [tipo]: v } })"
-        />
-      </label>
-      <p class="subtitulo">{{ t.versionesTitulo }}</p>
-      <small class="ayuda">{{ t.versionesAyuda }}</small>
-      <label v-for="s in SERVICIOS_CON_VERSIONES" :key="s" class="fila">
-        <span class="nombre">{{ textos.versiones.servicios[s] }}</span>
-        <NSwitch
-          :value="!silenciados.includes(s)"
-          :disabled="guardando || !avisos.tipos['version-nueva']"
-          :aria-label="t.versionesDe(textos.versiones.servicios[s])"
-          @update:value="(v: boolean) => avisarVersiones(s, v)"
-        />
-      </label>
-    </template>
-  </NCard>
+  <section id="ajustes-avisos" class="seccion-ajustes">
+    <NCard size="small" class="tarjeta">
+      <template #header><TituloSeccion :icono="NotificationsOutline" :texto="t.titulo" /></template>
+      <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
+      <NSkeleton v-if="!avisos" text :repeat="3" />
+      <template v-else>
+        <label class="fila">
+          <span>
+            <span class="nombre">{{ t.nativas }}</span>
+            <small class="ayuda">{{ t.nativasAyuda }}</small>
+          </span>
+          <NSwitch
+            :value="avisos.nativas"
+            :disabled="guardando"
+            :aria-label="t.nativas"
+            @update:value="(v: boolean) => guardar({ nativas: v })"
+          />
+        </label>
+        <p class="subtitulo">{{ t.tiposTitulo }}</p>
+        <label v-for="tipo in tipos()" :key="tipo" class="fila">
+          <span class="nombre">{{ t.tipos[tipo] ?? tipo }}</span>
+          <NSwitch
+            :value="avisos.tipos[tipo]"
+            :disabled="guardando"
+            :aria-label="t.tipos[tipo] ?? tipo"
+            @update:value="(v: boolean) => guardar({ tipos: { [tipo]: v } })"
+          />
+        </label>
+        <p class="subtitulo">{{ t.versionesTitulo }}</p>
+        <small class="ayuda">{{ t.versionesAyuda }}</small>
+        <label v-for="s in SERVICIOS_CON_VERSIONES" :key="s" class="fila">
+          <span class="nombre">{{ textos.versiones.servicios[s] }}</span>
+          <NSwitch
+            :value="!silenciados.includes(s)"
+            :disabled="guardando || !avisos.tipos['version-nueva']"
+            :aria-label="t.versionesDe(textos.versiones.servicios[s])"
+            @update:value="(v: boolean) => avisarVersiones(s, v)"
+          />
+        </label>
+      </template>
+    </NCard>
+  </section>
 </template>
 
 <style scoped>

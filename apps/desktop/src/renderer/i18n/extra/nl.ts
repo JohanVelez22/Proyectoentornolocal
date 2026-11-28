@@ -663,6 +663,7 @@ export const nlExtra: TextosParciales = {
     },
   },
   ajustes: {
+    indiceAria: 'Onderdelen van Instellingen',
     avisos: {
       tipos: {
         'salud-disco': 'Meldingen over de schijfgezondheid',

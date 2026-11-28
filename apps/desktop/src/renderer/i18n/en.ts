@@ -2208,6 +2208,7 @@ export const en: Textos = {
     },
   },
   ajustes: {
+    indiceAria: 'Settings sections',
     titulo: 'Settings',
     descripcion: 'Environment preferences.',
     general: 'General',

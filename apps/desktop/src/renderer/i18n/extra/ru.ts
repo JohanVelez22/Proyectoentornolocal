@@ -641,6 +641,7 @@ export const ruExtra: TextosParciales = {
     },
   },
   ajustes: {
+    indiceAria: 'Разделы настроек',
     avisos: {
       tipos: {
         'salud-disco': 'Уведомления о состоянии диска',

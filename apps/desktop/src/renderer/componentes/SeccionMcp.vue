@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Copy, ExtensionPuzzle, Key } from '@vicons/ionicons5';
+import { Copy, ExtensionPuzzleOutline, Key } from '@vicons/ionicons5';
+import TituloSeccion from './TituloSeccion.vue';
 import {
   NButton,
   NCard,
@@ -117,96 +118,95 @@ function regenerar(): void {
 </script>
 
 <template>
-  <NCard size="small" class="tarjeta">
-    <template #header>
-      <span class="titulo-tarjeta">
-        <NIcon :size="16"><ExtensionPuzzle /></NIcon>
-        {{ t.titulo }}
-      </span>
-    </template>
-    <p class="ayuda texto">{{ t.descripcion }}</p>
-    <NForm label-placement="top" :show-feedback="false">
-      <NFormItem :label="t.estado">
-        <div class="fila">
-          <span v-if="errorCarga && !estado" class="ayuda error con-boton">
-            {{ errorCarga }}
-            <NButton size="tiny" secondary :loading="cargando" @click="cargar">
-              {{ textos.acciones.reintentar }}
-            </NButton>
-          </span>
-          <NSkeleton v-else-if="!estado" text :width="140" />
-          <EstadoPunto
-            v-else
-            :estado="estado.activo ? 'encendido' : 'apagado'"
-            :etiqueta="estado.activo ? t.activo : t.inactivo"
-          />
-          <NSwitch
-            :value="estado?.activo ?? false"
-            :disabled="!estado"
-            :loading="ocupado('mcp-activo')"
-            :aria-label="estado?.activo ? t.detener : t.activar"
-            @update:value="cambiarActivo"
-          />
+  <section id="ajustes-mcp" class="seccion-ajustes">
+    <NCard size="small" class="tarjeta">
+      <template #header
+        ><TituloSeccion :icono="ExtensionPuzzleOutline" :texto="t.titulo"
+      /></template>
+      <p class="ayuda texto">{{ t.descripcion }}</p>
+      <NForm label-placement="top" :show-feedback="false">
+        <NFormItem :label="t.estado">
+          <div class="fila">
+            <span v-if="errorCarga && !estado" class="ayuda error con-boton">
+              {{ errorCarga }}
+              <NButton size="tiny" secondary :loading="cargando" @click="cargar">
+                {{ textos.acciones.reintentar }}
+              </NButton>
+            </span>
+            <NSkeleton v-else-if="!estado" text :width="140" />
+            <EstadoPunto
+              v-else
+              :estado="estado.activo ? 'encendido' : 'apagado'"
+              :etiqueta="estado.activo ? t.activo : t.inactivo"
+            />
+            <NSwitch
+              :value="estado?.activo ?? false"
+              :disabled="!estado"
+              :loading="ocupado('mcp-activo')"
+              :aria-label="estado?.activo ? t.detener : t.activar"
+              @update:value="cambiarActivo"
+            />
+          </div>
+        </NFormItem>
+        <div class="dos">
+          <NFormItem :label="t.puerto">
+            <div class="campo">
+              <div class="fila">
+                <NInputNumber
+                  v-model:value="puerto"
+                  :min="1024"
+                  :max="65535"
+                  :disabled="!estado"
+                  :status="puertoValido ? undefined : 'error'"
+                  class="numero"
+                />
+                <NButton
+                  size="small"
+                  type="primary"
+                  :disabled="!puertoCambiado || !puertoValido"
+                  :loading="ocupado('mcp-puerto')"
+                  @click="guardarPuerto"
+                >
+                  {{ textos.acciones.guardar }}
+                </NButton>
+              </div>
+              <small class="ayuda" :class="{ error: !puertoValido }">
+                {{ puertoValido ? t.puertoAyuda : t.puertoRango }}
+              </small>
+            </div>
+          </NFormItem>
+          <NFormItem :label="t.direccion">
+            <NInput :value="direccion" readonly class="ruta" />
+          </NFormItem>
         </div>
-      </NFormItem>
-      <div class="dos">
-        <NFormItem :label="t.puerto">
+        <NFormItem class="separado" :show-label="false">
           <div class="campo">
-            <div class="fila">
-              <NInputNumber
-                v-model:value="puerto"
-                :min="1024"
-                :max="65535"
-                :disabled="!estado"
-                :status="puertoValido ? undefined : 'error'"
-                class="numero"
-              />
+            <div class="botones">
               <NButton
                 size="small"
                 type="primary"
-                :disabled="!puertoCambiado || !puertoValido"
-                :loading="ocupado('mcp-puerto')"
-                @click="guardarPuerto"
+                secondary
+                :loading="ocupado('mcp-copiar')"
+                @click="copiarConfiguracion"
               >
-                {{ textos.acciones.guardar }}
+                <template #icon
+                  ><NIcon><Copy /></NIcon
+                ></template>
+                {{ t.copiarConfig }}
+              </NButton>
+              <NButton size="small" secondary :loading="ocupado('mcp-token')" @click="regenerar">
+                <template #icon
+                  ><NIcon><Key /></NIcon
+                ></template>
+                {{ t.regenerar }}
               </NButton>
             </div>
-            <small class="ayuda" :class="{ error: !puertoValido }">
-              {{ puertoValido ? t.puertoAyuda : t.puertoRango }}
-            </small>
+            <small class="ayuda">{{ t.copiarConfigAyuda }}</small>
           </div>
         </NFormItem>
-        <NFormItem :label="t.direccion">
-          <NInput :value="direccion" readonly class="ruta" />
-        </NFormItem>
-      </div>
-      <NFormItem class="separado" :show-label="false">
-        <div class="campo">
-          <div class="botones">
-            <NButton
-              size="small"
-              type="primary"
-              secondary
-              :loading="ocupado('mcp-copiar')"
-              @click="copiarConfiguracion"
-            >
-              <template #icon
-                ><NIcon><Copy /></NIcon
-              ></template>
-              {{ t.copiarConfig }}
-            </NButton>
-            <NButton size="small" secondary :loading="ocupado('mcp-token')" @click="regenerar">
-              <template #icon
-                ><NIcon><Key /></NIcon
-              ></template>
-              {{ t.regenerar }}
-            </NButton>
-          </div>
-          <small class="ayuda">{{ t.copiarConfigAyuda }}</small>
-        </div>
-      </NFormItem>
-    </NForm>
-  </NCard>
+      </NForm>
+    </NCard>
+  </section>
 </template>
 
 <style scoped>

@@ -641,6 +641,7 @@ export const ukExtra: TextosParciales = {
     },
   },
   ajustes: {
+    indiceAria: 'Розділи налаштувань',
     avisos: {
       tipos: {
         'salud-disco': 'Сповіщення про стан диска',

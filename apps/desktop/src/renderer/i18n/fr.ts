@@ -2300,6 +2300,7 @@ export const fr: Textos = {
     },
   },
   ajustes: {
+    indiceAria: 'Sections des Réglages',
     titulo: 'Réglages',
     descripcion: 'Préférences de l’environnement.',
     general: 'Général',

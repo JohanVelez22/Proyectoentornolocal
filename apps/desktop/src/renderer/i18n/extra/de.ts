@@ -676,6 +676,7 @@ export const deExtra: TextosParciales = {
     },
   },
   ajustes: {
+    indiceAria: 'Bereiche der Einstellungen',
     avisos: {
       tipos: {
         'salud-disco': 'Hinweise zum Laufwerkzustand',

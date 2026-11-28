@@ -537,6 +537,7 @@ export const zhExtra: TextosParciales = {
     },
   },
   ajustes: {
+    indiceAria: '设置分区',
     avisos: {
       tipos: {
         'salud-disco': '磁盘健康状况提醒',

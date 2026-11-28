@@ -608,6 +608,7 @@ export const trExtra: TextosParciales = {
     },
   },
   ajustes: {
+    indiceAria: 'Ayarlar bölümleri',
     avisos: {
       tipos: {
         'salud-disco': 'Disk sağlığı uyarıları',

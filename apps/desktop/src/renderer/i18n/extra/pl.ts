@@ -651,6 +651,7 @@ export const plExtra: TextosParciales = {
     },
   },
   ajustes: {
+    indiceAria: 'Sekcje Ustawień',
     avisos: {
       tipos: {
         'salud-disco': 'Powiadomienia o kondycji dysku',

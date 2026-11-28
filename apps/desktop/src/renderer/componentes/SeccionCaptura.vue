@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Camera } from '@vicons/ionicons5';
+import { CameraOutline } from '@vicons/ionicons5';
+import TituloSeccion from './TituloSeccion.vue';
 import {
   NButton,
   NCard,
-  NIcon,
   NRadioButton,
   NRadioGroup,
   NSkeleton,
@@ -89,52 +89,51 @@ onBeforeUnmount(() => window.removeEventListener('keydown', alPulsar, true));
 </script>
 
 <template>
-  <NCard size="small" class="tarjeta">
-    <template #header>
-      <span class="titulo-tarjeta">
-        <NIcon :size="16"><Camera /></NIcon>
-        {{ t.titulo }}
-      </span>
-    </template>
-    <p class="ayuda texto">{{ t.descripcion }}</p>
-    <span v-if="errorCarga && !estado" class="ayuda error">{{ errorCarga }}</span>
-    <NSkeleton v-else-if="!estado" text :width="200" />
-    <template v-else>
-      <div class="fila">
-        <span class="etiqueta">{{ t.activar }}</span>
-        <NSwitch
-          :value="estado.config.atajo !== null"
-          :aria-label="t.activar"
-          :disabled="!estado.sistema.disponible"
-          @update:value="alternar"
-        />
-      </div>
-      <small class="ayuda">{{ t.activarAyuda }}</small>
-      <div v-if="estado.config.atajo !== null" class="fila">
-        <span class="etiqueta">{{ t.atajo }}</span>
-        <span class="atajo">
-          <kbd>{{ grabando ? t.grabando : estado.config.atajo }}</kbd>
-          <NButton size="small" secondary @click="grabando = !grabando">
-            {{ t.grabar }}
-          </NButton>
-        </span>
-      </div>
-      <small v-if="grabando" class="ayuda">{{ t.grabandoAyuda }}</small>
-      <div class="fila">
-        <span class="etiqueta">{{ t.formato }}</span>
-        <NRadioGroup
-          :value="estado.config.formato"
-          size="small"
-          @update:value="(f: FormatoCaptura) => void guardar({ formato: f })"
-        >
-          <NRadioButton value="png">PNG</NRadioButton>
-          <NRadioButton value="jpg">JPG</NRadioButton>
-        </NRadioGroup>
-      </div>
-      <p v-if="aviso" class="ayuda error" role="alert">{{ aviso }}</p>
-      <small v-if="estado.sistema.permiso !== 'no_aplica'" class="ayuda">{{ t.sinPermiso }}</small>
-    </template>
-  </NCard>
+  <section id="ajustes-captura" class="seccion-ajustes">
+    <NCard size="small" class="tarjeta">
+      <template #header><TituloSeccion :icono="CameraOutline" :texto="t.titulo" /></template>
+      <p class="ayuda texto">{{ t.descripcion }}</p>
+      <span v-if="errorCarga && !estado" class="ayuda error">{{ errorCarga }}</span>
+      <NSkeleton v-else-if="!estado" text :width="200" />
+      <template v-else>
+        <div class="fila">
+          <span class="etiqueta">{{ t.activar }}</span>
+          <NSwitch
+            :value="estado.config.atajo !== null"
+            :aria-label="t.activar"
+            :disabled="!estado.sistema.disponible"
+            @update:value="alternar"
+          />
+        </div>
+        <small class="ayuda">{{ t.activarAyuda }}</small>
+        <div v-if="estado.config.atajo !== null" class="fila">
+          <span class="etiqueta">{{ t.atajo }}</span>
+          <span class="atajo">
+            <kbd>{{ grabando ? t.grabando : estado.config.atajo }}</kbd>
+            <NButton size="small" secondary @click="grabando = !grabando">
+              {{ t.grabar }}
+            </NButton>
+          </span>
+        </div>
+        <small v-if="grabando" class="ayuda">{{ t.grabandoAyuda }}</small>
+        <div class="fila">
+          <span class="etiqueta">{{ t.formato }}</span>
+          <NRadioGroup
+            :value="estado.config.formato"
+            size="small"
+            @update:value="(f: FormatoCaptura) => void guardar({ formato: f })"
+          >
+            <NRadioButton value="png">PNG</NRadioButton>
+            <NRadioButton value="jpg">JPG</NRadioButton>
+          </NRadioGroup>
+        </div>
+        <p v-if="aviso" class="ayuda error" role="alert">{{ aviso }}</p>
+        <small v-if="estado.sistema.permiso !== 'no_aplica'" class="ayuda">{{
+          t.sinPermiso
+        }}</small>
+      </template>
+    </NCard>
+  </section>
 </template>
 
 <style scoped>

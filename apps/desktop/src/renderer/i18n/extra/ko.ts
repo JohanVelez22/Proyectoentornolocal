@@ -596,6 +596,7 @@ export const koExtra: TextosParciales = {
     },
   },
   ajustes: {
+    indiceAria: '설정 섹션',
     avisos: {
       tipos: {
         'salud-disco': '디스크 상태 알림',

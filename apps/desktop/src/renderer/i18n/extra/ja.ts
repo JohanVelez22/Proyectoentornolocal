@@ -620,6 +620,7 @@ export const jaExtra: TextosParciales = {
     },
   },
   ajustes: {
+    indiceAria: '設定のセクション',
     avisos: {
       tipos: {
         'salud-disco': 'ディスクの健全性の通知',

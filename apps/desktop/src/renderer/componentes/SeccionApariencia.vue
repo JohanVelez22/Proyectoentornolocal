@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ColorPaletteOutline } from '@vicons/ionicons5';
+import TituloSeccion from './TituloSeccion.vue';
 import { Checkmark, RocketOutline } from '@vicons/ionicons5';
 import { NButton, NCard, NForm, NFormItem, NIcon, NSwitch, useNotification } from 'naive-ui';
 import { computed } from 'vue';
@@ -45,76 +47,79 @@ async function elegirAcento(claro: string): Promise<void> {
 </script>
 
 <template>
-  <NCard :title="t.titulo" size="small" class="tarjeta">
-    <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
-    <NForm label-placement="top" :show-feedback="false">
-      <div class="dos">
-        <NFormItem :label="t.tema">
-          <SelectorTema />
-        </NFormItem>
-      </div>
-      <NFormItem :label="t.idioma" class="separado">
-        <SelectorIdioma />
-      </NFormItem>
-      <NFormItem :label="t.acento" class="separado">
-        <div class="acentos" role="radiogroup" :aria-label="t.acento">
-          <button
-            v-for="a in ACENTOS"
-            :key="a.id"
-            type="button"
-            role="radio"
-            class="acento"
-            :class="{ activo: actual?.id === a.id }"
-            :aria-checked="actual?.id === a.id"
-            :aria-label="t.acentos[a.id]"
-            :title="t.acentos[a.id]"
-            :style="{ '--muestra': a.claro }"
-            @click="elegirAcento(a.claro)"
-          >
-            <NIcon v-if="actual?.id === a.id" :size="14"><Checkmark /></NIcon>
-          </button>
-          <span v-if="!actual && preferencias.acento" class="propio">
-            {{ t.acentoPropio(preferencias.acento) }}
-          </span>
+  <section id="ajustes-apariencia" class="seccion-ajustes">
+    <NCard size="small" class="tarjeta">
+      <template #header><TituloSeccion :icono="ColorPaletteOutline" :texto="t.titulo" /></template>
+      <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
+      <NForm label-placement="top" :show-feedback="false">
+        <div class="dos">
+          <NFormItem :label="t.tema">
+            <SelectorTema />
+          </NFormItem>
         </div>
-      </NFormItem>
-    </NForm>
-    <div class="asistente">
-      <div>
-        <strong id="etiqueta-avanzadas">{{ t.avanzadas }}</strong>
-        <small class="ayuda">{{ t.avanzadasAyuda }}</small>
+        <NFormItem :label="t.idioma" class="separado">
+          <SelectorIdioma />
+        </NFormItem>
+        <NFormItem :label="t.acento" class="separado">
+          <div class="acentos" role="radiogroup" :aria-label="t.acento">
+            <button
+              v-for="a in ACENTOS"
+              :key="a.id"
+              type="button"
+              role="radio"
+              class="acento"
+              :class="{ activo: actual?.id === a.id }"
+              :aria-checked="actual?.id === a.id"
+              :aria-label="t.acentos[a.id]"
+              :title="t.acentos[a.id]"
+              :style="{ '--muestra': a.claro }"
+              @click="elegirAcento(a.claro)"
+            >
+              <NIcon v-if="actual?.id === a.id" :size="14"><Checkmark /></NIcon>
+            </button>
+            <span v-if="!actual && preferencias.acento" class="propio">
+              {{ t.acentoPropio(preferencias.acento) }}
+            </span>
+          </div>
+        </NFormItem>
+      </NForm>
+      <div class="asistente">
+        <div>
+          <strong id="etiqueta-avanzadas">{{ t.avanzadas }}</strong>
+          <small class="ayuda">{{ t.avanzadasAyuda }}</small>
+        </div>
+        <NSwitch
+          :value="preferencias.seccionesAvanzadas"
+          aria-labelledby="etiqueta-avanzadas"
+          @update:value="cambiarAvanzadas"
+        />
       </div>
-      <NSwitch
-        :value="preferencias.seccionesAvanzadas"
-        aria-labelledby="etiqueta-avanzadas"
-        @update:value="cambiarAvanzadas"
-      />
-    </div>
-    <div class="asistente">
-      <div>
-        <strong id="etiqueta-animacion">{{ t.animacionInicio }}</strong>
-        <small class="ayuda">{{ t.animacionInicioAyuda }}</small>
+      <div class="asistente">
+        <div>
+          <strong id="etiqueta-animacion">{{ t.animacionInicio }}</strong>
+          <small class="ayuda">{{ t.animacionInicioAyuda }}</small>
+        </div>
+        <NSwitch
+          :value="preferencias.animacionInicio"
+          aria-labelledby="etiqueta-animacion"
+          data-animacion-inicio-interruptor
+          @update:value="cambiarAnimacion"
+        />
       </div>
-      <NSwitch
-        :value="preferencias.animacionInicio"
-        aria-labelledby="etiqueta-animacion"
-        data-animacion-inicio-interruptor
-        @update:value="cambiarAnimacion"
-      />
-    </div>
-    <div class="asistente">
-      <div>
-        <strong>{{ t.asistente }}</strong>
-        <small class="ayuda">{{ t.asistenteAyuda }}</small>
+      <div class="asistente">
+        <div>
+          <strong>{{ t.asistente }}</strong>
+          <small class="ayuda">{{ t.asistenteAyuda }}</small>
+        </div>
+        <NButton secondary size="small" @click="solicitudes.asistente = true">
+          <template #icon
+            ><NIcon><RocketOutline /></NIcon
+          ></template>
+          {{ t.asistenteAbrir }}
+        </NButton>
       </div>
-      <NButton secondary size="small" @click="solicitudes.asistente = true">
-        <template #icon
-          ><NIcon><RocketOutline /></NIcon
-        ></template>
-        {{ t.asistenteAbrir }}
-      </NButton>
-    </div>
-  </NCard>
+    </NCard>
+  </section>
 </template>
 
 <style scoped>

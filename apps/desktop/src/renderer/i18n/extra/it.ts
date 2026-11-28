@@ -657,6 +657,7 @@ export const itExtra: TextosParciales = {
     },
   },
   ajustes: {
+    indiceAria: 'Sezioni delle Impostazioni',
     avisos: {
       tipos: {
         'salud-disco': 'Avvisi sulla salute del disco',

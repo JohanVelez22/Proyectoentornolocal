@@ -1,0 +1,229 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import { diccionarios } from '../src/renderer/i18n';
+import {
+  ANCHO_INDICE_PX,
+  ANCHO_MINIMO_INDICE_PX,
+  idDeSeccion,
+  modoIndice,
+  observarSecciones,
+  SECCIONES_AJUSTES,
+  seccionActiva,
+  type SeccionAjustes,
+} from '../src/renderer/utilidades/indiceAjustes';
+
+const fuente = (...p: string[]): string =>
+  readFileSync(path.join(__dirname, '..', 'src', 'renderer', ...p), 'utf8');
+
+describe('seccionActiva', () => {
+  const cajas = [
+    { id: 'apariencia', arriba: -300, abajo: -20 },
+    { id: 'avisos', arriba: -20, abajo: 400 },
+    { id: 'general', arriba: 400, abajo: 900 },
+  ] as const;
+
+  it('la que cruza la línea del margen', () => {
+    expect(seccionActiva(cajas, 16)).toBe('avisos');
+  });
+
+  it('en un hueco entre tarjetas gana la última que quedó por encima', () => {
+    const hueco = [
+      { id: 'apariencia', arriba: -300, abajo: 5 },
+      { id: 'avisos', arriba: 40, abajo: 400 },
+    ] as const;
+    expect(seccionActiva(hueco, 16)).toBe('apariencia');
+  });
+
+  it('arriba del todo (todas más abajo del margen) gana la primera', () => {
+    expect(
+      seccionActiva(
+        [
+          { id: 'apariencia', arriba: 100, abajo: 300 },
+          { id: 'avisos', arriba: 300, abajo: 500 },
+        ],
+        16,
+      ),
+    ).toBe('apariencia');
+  });
+
+  it('lista vacía → null', () => {
+    expect(seccionActiva([], 16)).toBeNull();
+    expect(seccionActiva([], 16, true)).toBeNull();
+  });
+
+  it('al final de la página gana la última aunque no llegue al margen', () => {
+    expect(seccionActiva(cajas, 16, true)).toBe('general');
+  });
+});
+
+describe('modoIndice', () => {
+  it('pestañas por debajo del ancho mínimo, índice desde él', () => {
+    expect(ANCHO_MINIMO_INDICE_PX).toBe(900);
+    expect(modoIndice(ANCHO_MINIMO_INDICE_PX - 1)).toBe('pestanas');
+    expect(modoIndice(ANCHO_MINIMO_INDICE_PX)).toBe('indice');
+    expect(modoIndice(0)).toBe('pestanas');
+    expect(modoIndice(1600)).toBe('indice');
+    expect(ANCHO_INDICE_PX).toBe(180);
+  });
+});
+
+describe('observarSecciones', () => {
+  function elemento(top: number, bottom: number) {
+    return { getBoundingClientRect: () => ({ top, bottom }) };
+  }
+
+  it('observa un elemento por id, avisa de la sección visible y desconecta al terminar', () => {
+    const observados: unknown[] = [];
+    const disconnect = vi.fn();
+    let avisar: () => void = () => undefined;
+    const cajas: Record<string, { top: number; bottom: number }> = {
+      apariencia: { top: -100, bottom: 10 },
+      avisos: { top: 10, bottom: 300 },
+      general: { top: 300, bottom: 600 },
+    };
+    const ids: SeccionAjustes[] = ['apariencia', 'avisos', 'general'];
+    const elementos = new Map(ids.map((id) => [id, { getBoundingClientRect: () => cajas[id]! }]));
+    const cambios: SeccionAjustes[] = [];
+    const parar = observarSecciones(
+      ids,
+      (id) => cambios.push(id),
+      (cb) => {
+        avisar = () => cb([], {} as IntersectionObserver);
+        return { observe: (e) => observados.push(e), disconnect };
+      },
+      (id) => elementos.get(id) ?? null,
+    );
+    expect(observados).toHaveLength(3);
+    expect(cambios).toEqual(['avisos']);
+    // Se desplaza: ahora cruza «general».
+    cajas['avisos'] = { top: -300, bottom: 5 };
+    cajas['general'] = { top: 5, bottom: 400 };
+    avisar();
+    expect(cambios).toEqual(['avisos', 'general']);
+    // Sin cambio de sección no repite.
+    avisar();
+    expect(cambios).toEqual(['avisos', 'general']);
+    parar();
+    expect(disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignora los ids sin elemento y no lanza', () => {
+    const observados: unknown[] = [];
+    const parar = observarSecciones(
+      ['apariencia', 'avisos'],
+      () => undefined,
+      () => ({ observe: (e) => observados.push(e), disconnect: () => undefined }),
+      (id) => (id === 'avisos' ? elemento(0, 100) : null),
+    );
+    expect(observados).toHaveLength(1);
+    expect(() => parar()).not.toThrow();
+  });
+
+  it('sin IntersectionObserver y sin uno inyectado no lanza y devuelve una función vacía', () => {
+    expect(typeof IntersectionObserver).toBe('undefined');
+    const parar = observarSecciones(['apariencia'], () => undefined);
+    expect(typeof parar).toBe('function');
+    expect(() => parar()).not.toThrow();
+  });
+});
+
+describe('estructura de Ajustes', () => {
+  const ajustes = fuente('vistas', 'Ajustes.vue');
+  const todo = [
+    ajustes,
+    ...[
+      'SeccionApariencia',
+      'SeccionAvisos',
+      'SeccionCli',
+      'SeccionCaptura',
+      'SeccionMcp',
+      'SeccionPerfiles',
+    ].map((s) => fuente('componentes', `${s}.vue`)),
+  ].join('\n');
+
+  it('cada sección del índice es un <section id="ajustes-<id>"> en la vista o en un Seccion*', () => {
+    for (const id of SECCIONES_AJUSTES) {
+      expect(todo, id).toContain(`id="${idDeSeccion(id)}"`);
+    }
+    // Y no sobra ninguna sección sin entrada en el índice.
+    const ids = [...todo.matchAll(/<section id="ajustes-(\w+)"/g)].map((m) => m[1]);
+    expect(ids.sort()).toEqual([...SECCIONES_AJUSTES].sort());
+  });
+
+  it('ninguna tarjeta de Ajustes usa :title= plano: todas pasan por TituloSeccion', () => {
+    expect(todo).not.toMatch(/<NCard\s+:title=/);
+    const tarjetas = [...todo.matchAll(/<NCard\b/g)].length;
+    const titulos = [...todo.matchAll(/<TituloSeccion\b/g)].length;
+    expect(tarjetas).toBe(SECCIONES_AJUSTES.length);
+    expect(titulos).toBe(SECCIONES_AJUSTES.length);
+    expect(todo).not.toContain('class="titulo-tarjeta"><NIcon');
+  });
+
+  it('cada etiqueta del índice existe en los 16 idiomas y mide ≤ 28 caracteres', () => {
+    expect(Object.keys(diccionarios)).toHaveLength(16);
+    for (const [id, d] of Object.entries(diccionarios)) {
+      const x = d as unknown as {
+        preferencias: { titulo: string };
+        ajustes: {
+          avisos: { titulo: string };
+          general: string;
+          servicios: string;
+          https: { titulo: string };
+          herramientas: { titulo: string };
+          acerca: string;
+          indiceAria: string;
+        };
+        cli: { titulo: string };
+        captura: { ajustes: { titulo: string } };
+        mcp: { titulo: string };
+        perfiles: { pantalla: { titulo: string } };
+      };
+      const etiquetas = [
+        x.preferencias.titulo,
+        x.ajustes.avisos.titulo,
+        x.ajustes.general,
+        x.ajustes.servicios,
+        x.ajustes.https.titulo,
+        x.ajustes.herramientas.titulo,
+        x.cli.titulo,
+        x.captura.ajustes.titulo,
+        x.mcp.titulo,
+        x.perfiles.pantalla.titulo,
+        x.ajustes.acerca,
+      ];
+      expect(etiquetas).toHaveLength(SECCIONES_AJUSTES.length);
+      for (const e of etiquetas) {
+        expect(e, id).toBeTruthy();
+        // Si un idioma pasa de 28, se acorta la etiqueta; no se agranda la columna.
+        expect(e.length, `${id}: ${e}`).toBeLessThanOrEqual(28);
+      }
+      expect(x.ajustes.indiceAria, id).toBeTruthy();
+    }
+  });
+
+  it('el índice parte las etiquetas largas en dos líneas sin romper los 180px y lleva title', () => {
+    const vue = fuente('componentes', 'IndiceAjustes.vue');
+    expect(vue).toContain('overflow-wrap: anywhere');
+    expect(vue).toContain('min-width: 0');
+    expect(vue).toContain('hyphens: auto');
+    expect(vue).toMatch(/-webkit-line-clamp:\s*2/);
+    expect(vue).toContain(':title="etiquetas[id]"');
+    expect(vue).toMatch(/width:\s*180px/);
+    // Son botones (no enlaces #: el router usa el hash) con aria-current en la activa.
+    expect(vue).toContain('type="button"');
+    expect(vue).not.toMatch(/<a\s/);
+    expect(vue).toContain(':aria-current="activa === id ? \'true\' : undefined"');
+  });
+
+  it('el diseño: índice a la izquierda con el título, sticky, y pestañas fijas bajo el ancho mínimo', () => {
+    expect(ajustes).toMatch(/grid-template-columns:\s*180px minmax\(0,\s*760px\)/);
+    expect(ajustes).toContain('justify-content: start');
+    expect(ajustes).toMatch(/\.columna-indice\s*\{[^}]*position:\s*sticky/);
+    expect(ajustes).toMatch(/\.barra-pestanas\s*\{[^}]*position:\s*sticky/);
+    expect(ajustes).not.toContain('margin-inline: auto');
+    expect(ajustes).toContain('ResizeObserver');
+    // La sección activa se resalta con el acento, no con verde.
+    expect(fuente('componentes', 'IndiceAjustes.vue')).toContain('var(--acento)');
+  });
+});

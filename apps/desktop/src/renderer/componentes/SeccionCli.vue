@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Terminal } from '@vicons/ionicons5';
-import { NButton, NCard, NIcon, NSkeleton, useDialog, useNotification } from 'naive-ui';
+import { CodeSlashOutline } from '@vicons/ionicons5';
+import TituloSeccion from './TituloSeccion.vue';
+import { NButton, NCard, NSkeleton, useDialog, useNotification } from 'naive-ui';
 import { onMounted, ref } from 'vue';
 import type { EstadoCliPath } from '../../shared/api';
 import { api } from '../api';
@@ -74,47 +75,44 @@ async function aplicar(agregar: boolean): Promise<void> {
 </script>
 
 <template>
-  <NCard size="small" class="tarjeta">
-    <template #header>
-      <span class="titulo-tarjeta">
-        <NIcon :size="16"><Terminal /></NIcon>
-        {{ t.titulo }}
-      </span>
-    </template>
-    <p class="ayuda texto">{{ t.descripcion }}</p>
-    <div class="fila">
-      <span v-if="errorCarga && !estado" class="ayuda error con-boton">
-        {{ errorCarga }}
-        <NButton size="tiny" secondary @click="cargar">{{ textos.acciones.reintentar }}</NButton>
-      </span>
-      <NSkeleton v-else-if="!estado" text :width="140" />
-      <EstadoPunto
-        v-else
-        :estado="estado.enPath && estado.activo ? 'encendido' : 'apagado'"
-        :etiqueta="
-          estado.enPath
-            ? !estado.instalado
-              ? t.enPathSinCliente
-              : estado.activo
-                ? t.activo
-                : t.enPathSinServidor
-            : t.inactivo
-        "
-      />
-      <NButton
-        size="small"
-        :type="estado?.enPath && estado.instalado ? 'default' : 'primary'"
-        :secondary="!!estado?.enPath && estado.instalado"
-        :disabled="!estado || estado.aislado"
-        :loading="ocupado('cli-path')"
-        @click="cambiar"
-      >
-        {{ estado?.enPath ? (estado.instalado ? t.quitarBoton : t.reparar) : t.agregarBoton }}
-      </NButton>
-    </div>
-    <small v-if="estado?.aislado" class="ayuda">{{ t.aislado }}</small>
-    <small v-else class="ayuda">{{ t.ayuda }}</small>
-  </NCard>
+  <section id="ajustes-cli" class="seccion-ajustes">
+    <NCard size="small" class="tarjeta">
+      <template #header><TituloSeccion :icono="CodeSlashOutline" :texto="t.titulo" /></template>
+      <p class="ayuda texto">{{ t.descripcion }}</p>
+      <div class="fila">
+        <span v-if="errorCarga && !estado" class="ayuda error con-boton">
+          {{ errorCarga }}
+          <NButton size="tiny" secondary @click="cargar">{{ textos.acciones.reintentar }}</NButton>
+        </span>
+        <NSkeleton v-else-if="!estado" text :width="140" />
+        <EstadoPunto
+          v-else
+          :estado="estado.enPath && estado.activo ? 'encendido' : 'apagado'"
+          :etiqueta="
+            estado.enPath
+              ? !estado.instalado
+                ? t.enPathSinCliente
+                : estado.activo
+                  ? t.activo
+                  : t.enPathSinServidor
+              : t.inactivo
+          "
+        />
+        <NButton
+          size="small"
+          :type="estado?.enPath && estado.instalado ? 'default' : 'primary'"
+          :secondary="!!estado?.enPath && estado.instalado"
+          :disabled="!estado || estado.aislado"
+          :loading="ocupado('cli-path')"
+          @click="cambiar"
+        >
+          {{ estado?.enPath ? (estado.instalado ? t.quitarBoton : t.reparar) : t.agregarBoton }}
+        </NButton>
+      </div>
+      <small v-if="estado?.aislado" class="ayuda">{{ t.aislado }}</small>
+      <small v-else class="ayuda">{{ t.ayuda }}</small>
+    </NCard>
+  </section>
 </template>
 
 <style scoped>

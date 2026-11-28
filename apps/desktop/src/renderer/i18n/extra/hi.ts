@@ -575,6 +575,7 @@ export const hiExtra: TextosParciales = {
     },
   },
   ajustes: {
+    indiceAria: 'सेटिंग्स के अनुभाग',
     avisos: {
       tipos: {
         'salud-disco': 'डिस्क की सेहत की सूचनाएँ',

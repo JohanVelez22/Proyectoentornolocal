@@ -2226,6 +2226,7 @@ export const es = {
     },
   },
   ajustes: {
+    indiceAria: 'Secciones de Ajustes',
     titulo: 'Ajustes',
     descripcion: 'Preferencias del entorno.',
     general: 'General',

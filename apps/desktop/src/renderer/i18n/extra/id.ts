@@ -603,6 +603,7 @@ export const idExtra: TextosParciales = {
     },
   },
   ajustes: {
+    indiceAria: 'Bagian Pengaturan',
     avisos: {
       tipos: {
         'salud-disco': 'Peringatan kesehatan disk',

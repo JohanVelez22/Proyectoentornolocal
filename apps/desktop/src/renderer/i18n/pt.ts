@@ -2232,6 +2232,7 @@ export const pt: Textos = {
     },
   },
   ajustes: {
+    indiceAria: 'Secções das Configurações',
     titulo: 'Configurações',
     descripcion: 'Preferências do ambiente.',
     general: 'Geral',

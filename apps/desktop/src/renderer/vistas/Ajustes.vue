@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import logo from '../assets/logo.png';
-import { FolderOpen, InformationCircle, LockClosed, Terminal } from '@vicons/ionicons5';
+import {
+  FolderOpen,
+  FolderOpenOutline,
+  InformationCircle,
+  InformationCircleOutline,
+  LockClosedOutline,
+  ServerOutline,
+  TerminalOutline,
+} from '@vicons/ionicons5';
 import {
   NButton,
   NCard,
@@ -14,10 +22,11 @@ import {
   useDialog,
   useMessage,
   useNotification,
+  useThemeVars,
   type SelectOption,
 } from 'naive-ui';
 import Desplegable from '../componentes/Desplegable.vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
   PUERTO_ADMINER,
   type Config,
@@ -29,6 +38,8 @@ import {
 } from '../../shared/api';
 import { api } from '../api';
 import EstadoPunto from '../componentes/EstadoPunto.vue';
+import IndiceAjustes from '../componentes/IndiceAjustes.vue';
+import TituloSeccion from '../componentes/TituloSeccion.vue';
 import SeccionApariencia from '../componentes/SeccionApariencia.vue';
 import SeccionAvisos from '../componentes/SeccionAvisos.vue';
 import SeccionCaptura from '../componentes/SeccionCaptura.vue';
@@ -37,11 +48,66 @@ import SeccionMcp from '../componentes/SeccionMcp.vue';
 import SeccionPerfiles from '../componentes/SeccionPerfiles.vue';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
+import {
+  idDeSeccion,
+  modoIndice,
+  observarSecciones,
+  SECCIONES_AJUSTES,
+  type SeccionAjustes,
+} from '../utilidades/indiceAjustes';
 
 const t = textos.ajustes;
 const th = t.https;
 const tt = t.herramientas;
 const { ejecutar, ocupado } = useAccion();
+const tema = useThemeVars();
+
+// ---- Índice fijo (F1): columna con sitio, pestañas sin él ----
+const raiz = ref<HTMLElement | null>(null);
+/** Ancho del contenedor (no de la ventana: el Marco ya resta la barra lateral y el relleno). */
+const ancho = ref(Math.max(0, window.innerWidth - 326));
+const modo = computed(() => modoIndice(ancho.value));
+const activa = ref<SeccionAjustes | null>(null);
+/** Cada etiqueta es el título de su tarjeta (así índice y tarjeta nunca se desmienten). */
+const etiquetas = computed<Record<SeccionAjustes, string>>(() => ({
+  apariencia: textos.preferencias.titulo,
+  avisos: t.avisos.titulo,
+  general: t.general,
+  servicios: t.servicios,
+  https: th.titulo,
+  herramientas: tt.titulo,
+  cli: textos.cli.titulo,
+  captura: textos.captura.ajustes.titulo,
+  mcp: textos.mcp.titulo,
+  perfiles: textos.perfiles.pantalla.titulo,
+  acerca: t.acerca,
+}));
+let medidor: ResizeObserver | null = null;
+let dejarDeObservar: () => void = () => undefined;
+onMounted(() => {
+  if (raiz.value && typeof ResizeObserver !== 'undefined') {
+    ancho.value = raiz.value.clientWidth || ancho.value;
+    medidor = new ResizeObserver((entradas) => {
+      const w = entradas[0]?.contentRect.width;
+      if (w) ancho.value = w;
+    });
+    medidor.observe(raiz.value);
+  }
+  dejarDeObservar = observarSecciones(SECCIONES_AJUSTES, (id) => {
+    activa.value = id;
+  });
+});
+onBeforeUnmount(() => {
+  medidor?.disconnect();
+  dejarDeObservar();
+});
+function irASeccion(id: SeccionAjustes): void {
+  const reducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  document
+    .getElementById(idDeSeccion(id))
+    ?.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
+  activa.value = id;
+}
 const message = useMessage();
 const notification = useNotification();
 const dialog = useDialog();
@@ -332,262 +398,283 @@ async function aplicarPath(activar: boolean): Promise<void> {
 </script>
 
 <template>
-  <div class="ajustes">
-    <p class="descripcion">{{ t.descripcion }}</p>
+  <div ref="raiz" class="ajustes" :class="`modo-${modo}`">
+    <div v-if="modo === 'indice'" class="columna-indice">
+      <IndiceAjustes :modo="modo" :activa="activa" :etiquetas="etiquetas" @ir="irASeccion" />
+    </div>
+    <div class="columna-tarjetas">
+      <div
+        v-if="modo === 'pestanas'"
+        class="barra-pestanas"
+        :style="{ background: tema.bodyColor }"
+      >
+        <IndiceAjustes :modo="modo" :activa="activa" :etiquetas="etiquetas" @ir="irASeccion" />
+      </div>
+      <p class="descripcion">{{ t.descripcion }}</p>
 
-    <SeccionApariencia />
+      <SeccionApariencia />
 
-    <SeccionAvisos />
+      <SeccionAvisos />
 
-    <NCard :title="t.general" size="small" class="tarjeta">
-      <NForm label-placement="top" :show-feedback="false">
-        <NFormItem :label="t.carpetaDatos">
-          <div class="campo">
-            <NSkeleton v-if="!carpeta" text :height="34" />
-            <NInputGroup v-else>
-              <NInput :value="carpeta" readonly class="ruta" />
-              <NButton secondary :loading="ocupado('abrir')" @click="abrirCarpeta">
-                <template #icon
-                  ><NIcon><FolderOpen /></NIcon
-                ></template>
-                {{ textos.acciones.abrirCarpeta }}
-              </NButton>
-            </NInputGroup>
-            <small class="ayuda">{{ t.carpetaDatosAyuda }}</small>
-          </div>
-        </NFormItem>
-      </NForm>
-    </NCard>
-
-    <NCard :title="t.servicios" size="small" class="tarjeta">
-      <NForm label-placement="top" :show-feedback="false" :disabled="!config">
-        <div class="dos">
-          <NFormItem :label="t.puertoNginx">
-            <div class="campo">
-              <NInputNumber v-model:value="puerto" :min="1" :max="65535" />
-              <small class="ayuda">{{ t.puertoNginxAyuda }}</small>
-            </div>
-          </NFormItem>
-          <NFormItem :label="t.trabajadores">
-            <div class="campo">
-              <NInputNumber v-model:value="trabajadores" :min="1" :max="8" />
-              <small class="ayuda">{{ t.trabajadoresAyuda }}</small>
-            </div>
-          </NFormItem>
-        </div>
-      </NForm>
-      <template #action>
-        <div class="pie">
-          <span class="nota">
-            <NIcon :size="16"><InformationCircle /></NIcon>
-            {{ t.nota }}
-          </span>
-          <NButton
-            type="primary"
-            size="small"
-            :disabled="!cambiado || !valido"
-            :loading="ocupado('guardar')"
-            @click="guardar"
-          >
-            {{ textos.acciones.guardar }}
-          </NButton>
-        </div>
-      </template>
-    </NCard>
-
-    <NCard size="small" class="tarjeta">
-      <template #header>
-        <span class="titulo-tarjeta">
-          <NIcon :size="16"><LockClosed /></NIcon>
-          {{ th.titulo }}
-        </span>
-      </template>
-      <NForm label-placement="top" :show-feedback="false">
-        <NFormItem :label="th.autoridad">
-          <div class="campo">
-            <div class="fila-estado">
-              <span v-if="errores.ca && !ca" class="ayuda error">{{ errores.ca }}</span>
-              <NSkeleton v-else-if="!ca" text :width="140" />
-              <EstadoPunto
-                v-else
-                :estado="ca.caInstalada ? 'encendido' : 'apagado'"
-                :etiqueta="ca.caInstalada ? th.instalada : th.noInstalada"
-              />
-              <div class="botones">
-                <NButton
-                  v-if="!ca?.caInstalada"
-                  size="small"
-                  type="primary"
-                  :disabled="!ca"
-                  :loading="ocupado('ca')"
-                  @click="instalarCA"
-                >
-                  {{ th.instalar }}
-                </NButton>
-                <template v-else>
-                  <NButton size="small" secondary :loading="ocupado('ca')" @click="instalarCA">
-                    {{ th.reinstalar }}
+      <section id="ajustes-general" class="seccion-ajustes">
+        <NCard size="small" class="tarjeta">
+          <template #header
+            ><TituloSeccion :icono="FolderOpenOutline" :texto="t.general"
+          /></template>
+          <NForm label-placement="top" :show-feedback="false">
+            <NFormItem :label="t.carpetaDatos">
+              <div class="campo">
+                <NSkeleton v-if="!carpeta" text :height="34" />
+                <NInputGroup v-else>
+                  <NInput :value="carpeta" readonly class="ruta" />
+                  <NButton secondary :loading="ocupado('abrir')" @click="abrirCarpeta">
+                    <template #icon
+                      ><NIcon><FolderOpen /></NIcon
+                    ></template>
+                    {{ textos.acciones.abrirCarpeta }}
                   </NButton>
-                  <NButton
-                    size="small"
-                    secondary
-                    type="error"
-                    :disabled="ocupado('ca')"
-                    @click="quitarCA"
-                  >
-                    {{ th.quitar }}
-                  </NButton>
-                </template>
+                </NInputGroup>
+                <small class="ayuda">{{ t.carpetaDatosAyuda }}</small>
               </div>
+            </NFormItem>
+          </NForm>
+        </NCard>
+      </section>
+
+      <section id="ajustes-servicios" class="seccion-ajustes">
+        <NCard size="small" class="tarjeta">
+          <template #header><TituloSeccion :icono="ServerOutline" :texto="t.servicios" /></template>
+          <NForm label-placement="top" :show-feedback="false" :disabled="!config">
+            <div class="dos">
+              <NFormItem :label="t.puertoNginx">
+                <div class="campo">
+                  <NInputNumber v-model:value="puerto" :min="1" :max="65535" />
+                  <small class="ayuda">{{ t.puertoNginxAyuda }}</small>
+                </div>
+              </NFormItem>
+              <NFormItem :label="t.trabajadores">
+                <div class="campo">
+                  <NInputNumber v-model:value="trabajadores" :min="1" :max="8" />
+                  <small class="ayuda">{{ t.trabajadoresAyuda }}</small>
+                </div>
+              </NFormItem>
             </div>
-            <small class="ayuda">{{ th.autoridadAyuda }}</small>
-          </div>
-        </NFormItem>
-        <NFormItem :label="th.puerto" class="separado">
-          <div class="campo">
-            <div class="fila-estado">
-              <NInputNumber
-                v-model:value="puertoHttps"
-                :min="1"
-                :max="65535"
-                :disabled="!config"
-                :status="puertoHttpsValido ? undefined : 'error'"
-                class="numero"
-              />
+          </NForm>
+          <template #action>
+            <div class="pie">
+              <span class="nota">
+                <NIcon :size="16"><InformationCircle /></NIcon>
+                {{ t.nota }}
+              </span>
               <NButton
-                size="small"
                 type="primary"
-                :disabled="!puertoHttpsCambiado || !puertoHttpsValido"
-                :loading="ocupado('https')"
-                @click="guardarPuertoHttps"
+                size="small"
+                :disabled="!cambiado || !valido"
+                :loading="ocupado('guardar')"
+                @click="guardar"
               >
                 {{ textos.acciones.guardar }}
               </NButton>
             </div>
-            <small class="ayuda" :class="{ error: !puertoHttpsValido }">
-              {{ puertoHttpsValido ? th.puertoAyuda : th.puertoRango }}
-            </small>
-          </div>
-        </NFormItem>
-      </NForm>
-      <template #action>
-        <span class="nota">
-          <NIcon :size="16"><InformationCircle /></NIcon>
-          <span>
-            {{ th.firefox }}
-            <code>security.enterprise_roots.enabled</code>.
-          </span>
-        </span>
-      </template>
-    </NCard>
+          </template>
+        </NCard>
+      </section>
 
-    <NCard size="small" class="tarjeta">
-      <template #header>
-        <span class="titulo-tarjeta">
-          <NIcon :size="16"><Terminal /></NIcon>
-          {{ tt.titulo }}
-        </span>
-      </template>
-      <NForm label-placement="top" :show-feedback="false">
-        <div class="dos">
-          <NFormItem :label="tt.phpPorDefecto">
-            <div class="campo">
-              <Desplegable
-                :value="phpPorDefecto"
-                :options="opcionesPhp"
-                :loading="ramasPhp === null || ocupado('php')"
-                :disabled="!config || !ramasPhp?.length"
-                @update:value="cambiarPhp"
-              />
-              <small v-if="errores.php" class="ayuda error">{{ errores.php }}</small>
-              <small v-else class="ayuda">
-                {{ ramasPhp && !ramasPhp.length ? tt.phpSinInstalar : tt.phpPorDefectoAyuda }}
-              </small>
+      <section id="ajustes-https" class="seccion-ajustes">
+        <NCard size="small" class="tarjeta">
+          <template #header
+            ><TituloSeccion :icono="LockClosedOutline" :texto="th.titulo"
+          /></template>
+          <NForm label-placement="top" :show-feedback="false">
+            <NFormItem :label="th.autoridad">
+              <div class="campo">
+                <div class="fila-estado">
+                  <span v-if="errores.ca && !ca" class="ayuda error">{{ errores.ca }}</span>
+                  <NSkeleton v-else-if="!ca" text :width="140" />
+                  <EstadoPunto
+                    v-else
+                    :estado="ca.caInstalada ? 'encendido' : 'apagado'"
+                    :etiqueta="ca.caInstalada ? th.instalada : th.noInstalada"
+                  />
+                  <div class="botones">
+                    <NButton
+                      v-if="!ca?.caInstalada"
+                      size="small"
+                      type="primary"
+                      :disabled="!ca"
+                      :loading="ocupado('ca')"
+                      @click="instalarCA"
+                    >
+                      {{ th.instalar }}
+                    </NButton>
+                    <template v-else>
+                      <NButton size="small" secondary :loading="ocupado('ca')" @click="instalarCA">
+                        {{ th.reinstalar }}
+                      </NButton>
+                      <NButton
+                        size="small"
+                        secondary
+                        type="error"
+                        :disabled="ocupado('ca')"
+                        @click="quitarCA"
+                      >
+                        {{ th.quitar }}
+                      </NButton>
+                    </template>
+                  </div>
+                </div>
+                <small class="ayuda">{{ th.autoridadAyuda }}</small>
+              </div>
+            </NFormItem>
+            <NFormItem :label="th.puerto" class="separado">
+              <div class="campo">
+                <div class="fila-estado">
+                  <NInputNumber
+                    v-model:value="puertoHttps"
+                    :min="1"
+                    :max="65535"
+                    :disabled="!config"
+                    :status="puertoHttpsValido ? undefined : 'error'"
+                    class="numero"
+                  />
+                  <NButton
+                    size="small"
+                    type="primary"
+                    :disabled="!puertoHttpsCambiado || !puertoHttpsValido"
+                    :loading="ocupado('https')"
+                    @click="guardarPuertoHttps"
+                  >
+                    {{ textos.acciones.guardar }}
+                  </NButton>
+                </div>
+                <small class="ayuda" :class="{ error: !puertoHttpsValido }">
+                  {{ puertoHttpsValido ? th.puertoAyuda : th.puertoRango }}
+                </small>
+              </div>
+            </NFormItem>
+          </NForm>
+          <template #action>
+            <span class="nota">
+              <NIcon :size="16"><InformationCircle /></NIcon>
+              <span>
+                {{ th.firefox }}
+                <code>security.enterprise_roots.enabled</code>.
+              </span>
+            </span>
+          </template>
+        </NCard>
+      </section>
+
+      <section id="ajustes-herramientas" class="seccion-ajustes">
+        <NCard size="small" class="tarjeta">
+          <template #header><TituloSeccion :icono="TerminalOutline" :texto="tt.titulo" /></template>
+          <NForm label-placement="top" :show-feedback="false">
+            <div class="dos">
+              <NFormItem :label="tt.phpPorDefecto">
+                <div class="campo">
+                  <Desplegable
+                    :value="phpPorDefecto"
+                    :options="opcionesPhp"
+                    :loading="ramasPhp === null || ocupado('php')"
+                    :disabled="!config || !ramasPhp?.length"
+                    @update:value="cambiarPhp"
+                  />
+                  <small v-if="errores.php" class="ayuda error">{{ errores.php }}</small>
+                  <small v-else class="ayuda">
+                    {{ ramasPhp && !ramasPhp.length ? tt.phpSinInstalar : tt.phpPorDefectoAyuda }}
+                  </small>
+                </div>
+              </NFormItem>
+              <NFormItem :label="tt.adminer">
+                <div class="campo">
+                  <NInput :value="`127.0.0.1:${PUERTO_ADMINER}`" readonly class="ruta" />
+                  <small class="ayuda">{{ tt.adminerAyuda }}</small>
+                </div>
+              </NFormItem>
             </div>
-          </NFormItem>
-          <NFormItem :label="tt.adminer">
-            <div class="campo">
-              <NInput :value="`127.0.0.1:${PUERTO_ADMINER}`" readonly class="ruta" />
-              <small class="ayuda">{{ tt.adminerAyuda }}</small>
-            </div>
-          </NFormItem>
-        </div>
-        <NFormItem :label="tt.terminal" class="separado">
-          <div class="campo">
-            <Desplegable
-              :value="terminal"
-              :options="opcionesTerminal"
-              :loading="terminales === null || ocupado('terminal')"
-              :disabled="!terminales"
-              class="selector-terminal"
-              @update:value="cambiarTerminal"
-            />
-            <small v-if="errores.terminal" class="ayuda error">{{ errores.terminal }}</small>
-            <small v-else class="ayuda">{{ tt.terminalAyuda }}</small>
+            <NFormItem :label="tt.terminal" class="separado">
+              <div class="campo">
+                <Desplegable
+                  :value="terminal"
+                  :options="opcionesTerminal"
+                  :loading="terminales === null || ocupado('terminal')"
+                  :disabled="!terminales"
+                  class="selector-terminal"
+                  @update:value="cambiarTerminal"
+                />
+                <small v-if="errores.terminal" class="ayuda error">{{ errores.terminal }}</small>
+                <small v-else class="ayuda">{{ tt.terminalAyuda }}</small>
+              </div>
+            </NFormItem>
+            <NFormItem :label="tt.editor" class="separado">
+              <div class="campo">
+                <Desplegable
+                  :value="editor"
+                  :options="opcionesEditor"
+                  :loading="editores === null || ocupado('editor')"
+                  :disabled="!editores"
+                  class="selector-terminal"
+                  @update:value="cambiarEditor"
+                />
+                <small v-if="errores.editor" class="ayuda error">{{ errores.editor }}</small>
+                <small v-else-if="editores && editores.length === 0" class="ayuda">{{
+                  tt.editorNinguno
+                }}</small>
+                <small v-else class="ayuda">{{ tt.editorAyuda }}</small>
+              </div>
+            </NFormItem>
+            <NFormItem :label="tt.path" class="separado">
+              <div class="campo">
+                <div class="fila-estado">
+                  <span v-if="errores.path" class="ayuda error">{{ errores.path }}</span>
+                  <NSkeleton v-else-if="enPath === null" text :width="140" />
+                  <EstadoPunto
+                    v-else
+                    :estado="enPath ? 'encendido' : 'apagado'"
+                    :etiqueta="enPath ? tt.pathActivo : tt.pathInactivo"
+                  />
+                  <NButton
+                    size="small"
+                    :type="enPath ? 'default' : 'primary'"
+                    :secondary="!!enPath"
+                    :disabled="enPath === null"
+                    :loading="ocupado('path')"
+                    @click="cambiarPath"
+                  >
+                    {{ enPath ? tt.pathQuitar : tt.pathAgregar }}
+                  </NButton>
+                </div>
+                <small class="ayuda">{{ tt.pathAyuda }}</small>
+              </div>
+            </NFormItem>
+          </NForm>
+        </NCard>
+      </section>
+
+      <SeccionCli />
+      <SeccionCaptura />
+
+      <SeccionMcp />
+
+      <SeccionPerfiles />
+
+      <section id="ajustes-acerca" class="seccion-ajustes">
+        <NCard size="small" class="tarjeta">
+          <template #header
+            ><TituloSeccion :icono="InformationCircleOutline" :texto="t.acerca"
+          /></template>
+          <div class="acerca-marca">
+            <img :src="logo" alt="" aria-hidden="true" width="96" height="96" />
+            <dl class="acerca">
+              <dt>{{ textos.app.nombre }}</dt>
+              <dd>
+                {{ t.versionPrograma }} <code>{{ version || '…' }}</code>
+              </dd>
+            </dl>
           </div>
-        </NFormItem>
-        <NFormItem :label="tt.editor" class="separado">
-          <div class="campo">
-            <Desplegable
-              :value="editor"
-              :options="opcionesEditor"
-              :loading="editores === null || ocupado('editor')"
-              :disabled="!editores"
-              class="selector-terminal"
-              @update:value="cambiarEditor"
-            />
-            <small v-if="errores.editor" class="ayuda error">{{ errores.editor }}</small>
-            <small v-else-if="editores && editores.length === 0" class="ayuda">{{
-              tt.editorNinguno
-            }}</small>
-            <small v-else class="ayuda">{{ tt.editorAyuda }}</small>
-          </div>
-        </NFormItem>
-        <NFormItem :label="tt.path" class="separado">
-          <div class="campo">
-            <div class="fila-estado">
-              <span v-if="errores.path" class="ayuda error">{{ errores.path }}</span>
-              <NSkeleton v-else-if="enPath === null" text :width="140" />
-              <EstadoPunto
-                v-else
-                :estado="enPath ? 'encendido' : 'apagado'"
-                :etiqueta="enPath ? tt.pathActivo : tt.pathInactivo"
-              />
-              <NButton
-                size="small"
-                :type="enPath ? 'default' : 'primary'"
-                :secondary="!!enPath"
-                :disabled="enPath === null"
-                :loading="ocupado('path')"
-                @click="cambiarPath"
-              >
-                {{ enPath ? tt.pathQuitar : tt.pathAgregar }}
-              </NButton>
-            </div>
-            <small class="ayuda">{{ tt.pathAyuda }}</small>
-          </div>
-        </NFormItem>
-      </NForm>
-    </NCard>
-
-    <SeccionCli />
-    <SeccionCaptura />
-
-    <SeccionMcp />
-
-    <SeccionPerfiles />
-
-    <NCard :title="t.acerca" size="small" class="tarjeta">
-      <div class="acerca-marca">
-        <img :src="logo" alt="" aria-hidden="true" width="96" height="96" />
-        <dl class="acerca">
-          <dt>{{ textos.app.nombre }}</dt>
-          <dd>
-            {{ t.versionPrograma }} <code>{{ version || '…' }}</code>
-          </dd>
-        </dl>
-      </div>
-    </NCard>
+        </NCard>
+      </section>
+    </div>
   </div>
 </template>
 
@@ -601,10 +688,43 @@ async function aplicarPath(activar: boolean): Promise<void> {
   margin: 0 0 16px;
   opacity: 0.75;
 }
-/* Columna de formulario centrada: en ventanas anchas no deja la mitad derecha vacía. */
+/*
+ * Con sitio (contenedor ≥ 900 px): índice de 180 px y tarjetas de hasta 760 px, pegados al borde
+ * izquierdo, el mismo que el del título de la pantalla. Sin sitio, una sola columna con pestañas.
+ */
 .ajustes {
+  /* El contenedor ocupa todo el ancho: es lo que mide el índice (las tarjetas se limitan aparte). */
+  max-width: none;
+}
+.ajustes.modo-indice {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 760px);
+  column-gap: 24px;
+  justify-content: start;
+  align-items: start;
+}
+.columna-indice {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+  min-width: 0;
+}
+.columna-tarjetas {
+  min-width: 0;
   max-width: 760px;
-  margin-inline: auto;
+}
+.barra-pestanas {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-bottom: 8px;
+  padding-top: 4px;
+}
+.ajustes :deep(.seccion-ajustes) {
+  scroll-margin-top: 12px;
+}
+.ajustes.modo-pestanas :deep(.seccion-ajustes) {
+  scroll-margin-top: 56px;
 }
 .tarjeta {
   border-radius: 12px;
