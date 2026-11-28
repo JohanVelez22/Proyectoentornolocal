@@ -427,7 +427,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
                 <NSkeleton v-if="!carpeta" text :height="34" />
                 <NInputGroup v-else>
                   <NInput :value="carpeta" readonly class="ruta" />
-                  <NButton secondary :loading="ocupado('abrir')" @click="abrirCarpeta">
+                  <NButton size="small" secondary :loading="ocupado('abrir')" @click="abrirCarpeta">
                     <template #icon
                       ><NIcon><FolderOpen /></NIcon
                     ></template>

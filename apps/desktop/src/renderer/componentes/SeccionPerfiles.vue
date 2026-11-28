@@ -192,6 +192,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         <div class="acciones">
           <NButton
             type="primary"
+            size="small"
             :disabled="problema !== null"
             :loading="ocupado('exportar')"
             @click="exportar"
@@ -211,7 +212,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         <h3 class="subtitulo">{{ t.importar.titulo }}</h3>
         <p class="ayuda">{{ t.importar.texto }}</p>
         <div class="acciones">
-          <NButton @click="mostrarAsistente = true">{{ t.importar.boton }}</NButton>
+          <NButton size="small" secondary @click="mostrarAsistente = true">{{ t.importar.boton }}</NButton>
         </div>
       </section>
 
@@ -226,7 +227,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         </ul>
         <p v-else class="ayuda">{{ t.instantaneas.vacia }}</p>
         <div class="acciones">
-          <NButton secondary :loading="ocupado('instantanea')" @click="tomarInstantanea">{{
+          <NButton size="small" secondary :loading="ocupado('instantanea')" @click="tomarInstantanea">{{
             t.instantaneas.tomar
           }}</NButton>
         </div>

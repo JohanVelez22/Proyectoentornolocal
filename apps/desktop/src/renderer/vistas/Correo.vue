@@ -126,7 +126,7 @@ function copiar(texto: string): void {
     <section v-if="elegido?.instalado" class="env">
       <div class="env-cabeza">
         <span>{{ t.env }}</span>
-        <NButton size="tiny" secondary @click="copiar(bloque)">
+        <NButton size="small" secondary @click="copiar(bloque)">
           <template #icon
             ><NIcon><Copy /></NIcon
           ></template>

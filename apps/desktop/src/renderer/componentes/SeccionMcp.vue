@@ -129,7 +129,7 @@ function regenerar(): void {
           <div class="fila">
             <span v-if="errorCarga && !estado" class="ayuda error con-boton">
               {{ errorCarga }}
-              <NButton size="tiny" secondary :loading="cargando" @click="cargar">
+              <NButton size="small" secondary :loading="cargando" @click="cargar">
                 {{ textos.acciones.reintentar }}
               </NButton>
             </span>

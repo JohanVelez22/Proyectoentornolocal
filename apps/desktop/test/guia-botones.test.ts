@@ -50,3 +50,38 @@ describe('guía de botones: Versiones y IA › Agentes', () => {
     expect(s).toContain(GUIA_BOTONES.iconos.conectar);
   });
 });
+
+describe('guía de botones: Correo y Ajustes', () => {
+  it('ningún botón de acción de Correo ni de las secciones de Ajustes es de 22 px', () => {
+    for (const f of [
+      ['vistas', 'Correo.vue'],
+      ['vistas', 'Ajustes.vue'],
+      ['componentes', 'SeccionPerfiles.vue'],
+      ['componentes', 'SeccionMcp.vue'],
+      ['componentes', 'SeccionCli.vue'],
+    ]) {
+      expect(fuente(...f), f.join('/')).not.toContain('size="tiny"');
+    }
+  });
+
+  it('todos los botones de Ajustes y de sus secciones declaran tamaño (28 px dentro de tarjetas)', () => {
+    for (const f of [
+      ['vistas', 'Ajustes.vue'],
+      ['componentes', 'SeccionPerfiles.vue'],
+    ]) {
+      const sin = botones(fuente(...f)).filter((b) => !b.includes('size='));
+      expect(sin, f.join('/')).toEqual([]);
+    }
+  });
+
+  it('Perfiles: «Exportar» es el único principal y «Importar» y «Tomar una ahora» son secundarios', () => {
+    const b = botones(fuente('componentes', 'SeccionPerfiles.vue'));
+    const principal = b.filter((x) => /type="primary"/.test(x));
+    expect(principal).toHaveLength(1);
+    expect(principal[0]).toContain("ocupado('exportar')");
+    for (const clave of ['mostrarAsistente = true', 'tomarInstantanea']) {
+      const x = b.find((y) => y.includes(clave));
+      expect(x, clave).toMatch(/\ssecondary\b/);
+    }
+  });
+});
