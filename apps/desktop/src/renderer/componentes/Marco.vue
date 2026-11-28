@@ -367,8 +367,8 @@ onBeforeUnmount(() => {
 .marca {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 18px 18px 14px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-4) var(--wc-esp-4) var(--wc-esp-3);
   min-height: 40px;
 }
 .marca.contraida {
@@ -389,12 +389,12 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 .marca-texto strong {
-  font-size: 14px;
+  font-size: var(--wc-texto-md);
   font-weight: 650;
   letter-spacing: -0.01em;
 }
 .marca-texto span {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
   /* El lema entero, en dos líneas si hace falta: nunca con puntos suspensivos. */
   line-height: 1.25;
@@ -413,8 +413,8 @@ onBeforeUnmount(() => {
   display: none;
 }
 :deep(.n-menu.n-menu--collapsed .n-menu-item-group + .n-menu-item-group) {
-  margin-top: 6px;
-  padding-top: 6px;
+  margin-top: var(--wc-esp-2);
+  padding-top: var(--wc-esp-2);
   border-top: 1px solid rgba(128, 128, 128, 0.22);
 }
 /* El logotipo es oscuro: sobre el fondo del tema oscuro se aclara para que se distinga. */
@@ -446,7 +446,7 @@ onBeforeUnmount(() => {
  */
 .cabecera {
   height: 60px;
-  padding: 0 28px;
+  padding: 0 var(--wc-esp-6);
   container-type: inline-size;
   /* La barra arrastra la ventana; el buscador y los controles no (ver más abajo). */
   -webkit-app-region: drag;
@@ -462,7 +462,7 @@ onBeforeUnmount(() => {
    */
   grid-template-columns: minmax(110px, 1fr) minmax(34px, 2fr) minmax(min-content, 1fr);
   align-items: center;
-  column-gap: 16px;
+  column-gap: var(--wc-esp-4);
   height: 100%;
 }
 .cabecera h1 {
@@ -471,7 +471,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 19px;
+  font-size: var(--wc-texto-xl);
   font-weight: 650;
   letter-spacing: -0.015em;
 }
@@ -485,24 +485,24 @@ onBeforeUnmount(() => {
   flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   -webkit-app-region: no-drag;
 }
 .buscador {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   width: 100%;
   max-width: 520px;
   min-width: 0;
   height: 34px;
-  padding: 0 12px;
+  padding: 0 var(--wc-esp-3);
   border: 1px solid rgba(128, 128, 128, 0.28);
-  border-radius: 999px;
+  border-radius: var(--wc-radio-completo);
   background: rgba(128, 128, 128, 0.07);
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
   cursor: text;
   -webkit-app-region: no-drag;
 }
@@ -525,7 +525,7 @@ onBeforeUnmount(() => {
 .buscador kbd {
   flex: none;
   font-family: var(--fuente);
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.76;
 }
 .pastilla-texto {
@@ -573,10 +573,10 @@ onBeforeUnmount(() => {
     clip-path: inset(50%);
   }
   .pastilla {
-    padding: 8px;
+    padding: var(--wc-esp-2);
   }
   .pastilla.alerta {
-    padding: 0 10px;
+    padding: 0 var(--wc-esp-2);
   }
   .pastilla.alerta .pastilla-largo {
     display: none;
@@ -596,7 +596,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: var(--wc-esp-2);
   height: 28px;
-  padding: 0 10px;
+  padding: 0 var(--wc-esp-2);
   border-radius: var(--wc-radio-completo);
   font: inherit;
   font-size: var(--wc-texto-xs);
@@ -637,7 +637,7 @@ onBeforeUnmount(() => {
   height: calc(100vh - 60px);
 }
 :deep(.contenido-interno) {
-  padding: 4px 28px 32px;
+  padding: var(--wc-esp-1) var(--wc-esp-6) var(--wc-esp-8);
   max-width: var(--wc-ancho-vista);
 }
 .vista-enter-active,
