@@ -34,6 +34,12 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'php.parche_rama_en_cambio':
+        'PHP {rama} sta cambiando versione in questo momento. Attenda la fine e riprovi.',
+      'php.parche_procesos_ilegibles':
+        'Impossibile verificare se ci sono processi PHP in esecuzione; non è stato modificato nulla.',
+      'php.parche_espacio_ilegible':
+        'Impossibile verificare lo spazio libero sul disco; l’aggiornamento non è stato preparato.',
       'php.parche_destino_invalido':
         'La cartella dell’aggiornamento di PHP non è valida; non è stato installato nulla.',
       'php.parche_sin_novedad': 'PHP {rama} è già all’ultima patch disponibile.',

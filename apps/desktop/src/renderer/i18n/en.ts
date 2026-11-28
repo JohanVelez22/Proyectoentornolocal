@@ -952,6 +952,12 @@ export const en: Textos = {
         'The PHP {rama} change could not be completed; everything was undone and the previous version keeps working.',
       'php.parche_no_revertido':
         'The PHP {rama} change could not be completed and could not be fully undone either. Check Services and the PHP logs.',
+      'php.parche_rama_en_cambio':
+        'PHP {rama} is being switched to another version right now. Wait for it to finish and try again.',
+      'php.parche_procesos_ilegibles':
+        'Could not check whether any PHP processes are running; nothing was changed.',
+      'php.parche_espacio_ilegible':
+        'Could not check the free disk space; the update was not prepared.',
       'xdebug.launch_invalido':
         'The project .vscode/launch.json cannot be parsed; nothing was changed.',
       'xdebug.launch_no_seguro':

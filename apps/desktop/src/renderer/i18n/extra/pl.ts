@@ -40,6 +40,12 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'php.parche_rama_en_cambio':
+        'PHP {rama} jest właśnie przełączane na inną wersję. Proszę poczekać na zakończenie i spróbować ponownie.',
+      'php.parche_procesos_ilegibles':
+        'Nie udało się sprawdzić, czy działają procesy PHP; niczego nie zmieniono.',
+      'php.parche_espacio_ilegible':
+        'Nie udało się sprawdzić wolnego miejsca na dysku; aktualizacji nie przygotowano.',
       'php.parche_destino_invalido':
         'Folder aktualizacji PHP jest nieprawidłowy; nic nie zainstalowano.',
       'php.parche_sin_novedad': 'PHP {rama} ma już najnowszą dostępną poprawkę.',

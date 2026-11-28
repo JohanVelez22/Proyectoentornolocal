@@ -27,6 +27,12 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'php.parche_rama_en_cambio':
+        'PHP {rama}의 버전을 지금 전환하고 있습니다. 끝날 때까지 기다린 뒤 다시 시도해 주세요.',
+      'php.parche_procesos_ilegibles':
+        'PHP 프로세스가 실행 중인지 확인하지 못했습니다. 아무것도 변경하지 않았습니다.',
+      'php.parche_espacio_ilegible':
+        '디스크 여유 공간을 확인하지 못했습니다. 업데이트를 준비하지 않았습니다.',
       'php.parche_destino_invalido':
         'PHP 업데이트 폴더가 올바르지 않습니다. 아무것도 설치하지 않았습니다.',
       'php.parche_sin_novedad': 'PHP {rama}은(는) 이미 사용 가능한 최신 패치입니다.',

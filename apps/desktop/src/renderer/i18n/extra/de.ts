@@ -35,6 +35,12 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'php.parche_rama_en_cambio':
+        'PHP {rama} wird gerade auf eine andere Version umgestellt. Warten Sie, bis der Vorgang abgeschlossen ist, und versuchen Sie es erneut.',
+      'php.parche_procesos_ilegibles':
+        'Es konnte nicht geprüft werden, ob PHP-Prozesse laufen; es wurde nichts geändert.',
+      'php.parche_espacio_ilegible':
+        'Der freie Speicherplatz konnte nicht geprüft werden; die Aktualisierung wurde nicht vorbereitet.',
       'php.parche_destino_invalido':
         'Der Ordner der PHP-Aktualisierung ist ungültig; es wurde nichts installiert.',
       'php.parche_sin_novedad': 'PHP {rama} ist bereits auf dem neuesten verfügbaren Patch.',

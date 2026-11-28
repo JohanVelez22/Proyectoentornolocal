@@ -693,6 +693,9 @@ export const PARAMETROS_ERROR = {
   'php.parche_en_uso': ['rama'],
   'php.parche_revertido': ['rama'],
   'php.parche_no_revertido': ['rama'],
+  'php.parche_rama_en_cambio': ['rama'],
+  'php.parche_procesos_ilegibles': [],
+  'php.parche_espacio_ilegible': [],
   // Ini por sitio y Xdebug (Task 11)
   'php.sitio_sin_php': [],
   'php.sitio_no_arranco': ['sitio'],

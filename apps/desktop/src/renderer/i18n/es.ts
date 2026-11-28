@@ -962,6 +962,12 @@ export const es = {
         'No se pudo completar el cambio de PHP {rama}; se deshizo todo y la versión anterior sigue funcionando.',
       'php.parche_no_revertido':
         'No se pudo completar el cambio de PHP {rama} ni volver atrás del todo. Revise Servicios y los registros de PHP.',
+      'php.parche_rama_en_cambio':
+        'PHP {rama} se está cambiando de versión ahora mismo. Espere a que termine y vuelva a intentarlo.',
+      'php.parche_procesos_ilegibles':
+        'No se pudo comprobar si hay procesos de PHP en marcha; no se cambió nada.',
+      'php.parche_espacio_ilegible':
+        'No se pudo comprobar el espacio libre en el disco; no se preparó la actualización.',
       'xdebug.launch_invalido':
         'El .vscode/launch.json del proyecto no se puede interpretar; no se cambió nada.',
       'xdebug.launch_no_seguro':

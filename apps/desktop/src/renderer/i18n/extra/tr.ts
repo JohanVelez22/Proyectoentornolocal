@@ -31,6 +31,11 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'php.parche_rama_en_cambio':
+        'PHP {rama} şu anda başka bir sürüme geçiriliyor. Bitmesini bekleyin ve yeniden deneyin.',
+      'php.parche_procesos_ilegibles':
+        'Çalışan PHP işlemi olup olmadığı denetlenemedi; hiçbir şey değiştirilmedi.',
+      'php.parche_espacio_ilegible': 'Diskteki boş alan denetlenemedi; güncelleme hazırlanmadı.',
       'php.parche_destino_invalido': 'PHP güncelleme klasörü geçerli değil; hiçbir şey kurulmadı.',
       'php.parche_sin_novedad': 'PHP {rama} zaten mevcut en son yamada.',
       'php.parche_no_arranca':

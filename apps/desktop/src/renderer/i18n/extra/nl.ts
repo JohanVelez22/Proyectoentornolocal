@@ -35,6 +35,12 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'php.parche_rama_en_cambio':
+        'PHP {rama} wordt nu naar een andere versie overgezet. Wacht tot het klaar is en probeer het opnieuw.',
+      'php.parche_procesos_ilegibles':
+        'Kon niet controleren of er PHP-processen draaien; er is niets gewijzigd.',
+      'php.parche_espacio_ilegible':
+        'Kon de vrije schijfruimte niet controleren; de update is niet voorbereid.',
       'php.parche_destino_invalido':
         'De map van de PHP-update is ongeldig; er is niets geïnstalleerd.',
       'php.parche_sin_novedad': 'PHP {rama} heeft al de nieuwste beschikbare patch.',

@@ -73,6 +73,13 @@ const ES: Diccionario = {
         }[String(d['motivo'])] ?? 'no se cumplen las condiciones'
       }.`,
     }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: 'Se recuperó un cambio de PHP interrumpido',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: el cambio ya estaba hecho y se dio por bueno. Abra Servicios para comprobar que todo funciona.`
+          : `PHP ${limpio(d['rama'], '?')}: el cambio no había terminado y se volvió a la versión que tenía. Abra Servicios para comprobar que todo funciona.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Puerto ocupado',
       cuerpo: `El puerto ${limpio(d['puerto'], '?')} lo usa ${limpio(d['nombre'], 'otro programa')}: no se pudo iniciar el servicio.`,
@@ -269,6 +276,13 @@ const EN: Diccionario = {
         }[String(d['motivo'])] ?? 'the conditions are not met'
       }.`,
     }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: 'An interrupted PHP change was recovered',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: the change was already done and was kept. Open Services to check that everything works.`
+          : `PHP ${limpio(d['rama'], '?')}: the change had not finished and the previous version was restored. Open Services to check that everything works.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Port in use',
       cuerpo: `Port ${limpio(d['puerto'], '?')} is used by ${limpio(d['nombre'], 'another program')}: the service could not start.`,
@@ -459,6 +473,13 @@ const PT: Diccionario = {
           carpeta: 'a pasta do projeto não existe',
         }[String(d['motivo'])] ?? 'as condições não são cumpridas'
       }.`,
+    }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: 'Foi recuperada uma mudança do PHP interrompida',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: a mudança já estava feita e foi aceite. Abra Serviços para verificar que tudo funciona.`
+          : `PHP ${limpio(d['rama'], '?')}: a mudança não tinha terminado e voltou-se à versão anterior. Abra Serviços para verificar que tudo funciona.`,
     }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Porta ocupada',
@@ -664,6 +685,13 @@ const FR: Diccionario = {
         }[String(d['motivo'])] ?? 'les conditions ne sont pas remplies'
       }.`,
     }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: 'Un changement de PHP interrompu a été récupéré',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: le changement était déjà fait et a été conservé. Ouvrez Services pour vérifier que tout fonctionne.`
+          : `PHP ${limpio(d['rama'], '?')}: le changement n’était pas terminé et la version précédente a été rétablie. Ouvrez Services pour vérifier que tout fonctionne.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Port occupé',
       cuerpo: `Le port ${limpio(d['puerto'], '?')} est utilisé par ${limpio(d['nombre'], 'un autre programme')} : le service n’a pas pu démarrer.`,
@@ -867,6 +895,13 @@ const DE: Diccionario = {
         }[String(d['motivo'])] ?? 'die Bedingungen sind nicht erfüllt'
       }.`,
     }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: 'Eine unterbrochene PHP-Änderung wurde behoben',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: die Änderung war bereits abgeschlossen und wurde beibehalten. Öffnen Sie Dienste, um zu prüfen, ob alles funktioniert.`
+          : `PHP ${limpio(d['rama'], '?')}: die Änderung war nicht abgeschlossen und die vorherige Version wurde wiederhergestellt. Öffnen Sie Dienste, um zu prüfen, ob alles funktioniert.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Port belegt',
       cuerpo: `Port ${limpio(d['puerto'], '?')} wird von ${limpio(d['nombre'], 'einem anderen Programm')} verwendet: Der Dienst konnte nicht starten.`,
@@ -1068,6 +1103,13 @@ const IT: Diccionario = {
         }[String(d['motivo'])] ?? 'le condizioni non sono soddisfatte'
       }.`,
     }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: 'È stato ripristinato un cambio di PHP interrotto',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: il cambio era già completo ed è stato mantenuto. Apra Servizi per verificare che tutto funzioni.`
+          : `PHP ${limpio(d['rama'], '?')}: il cambio non era terminato ed è stata ripristinata la versione precedente. Apra Servizi per verificare che tutto funzioni.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Porta occupata',
       cuerpo: `La porta ${limpio(d['puerto'], '?')} è usata da ${limpio(d['nombre'], 'un altro programma')}: impossibile avviare il servizio.`,
@@ -1268,6 +1310,13 @@ const RU: Diccionario = {
         }[String(d['motivo'])] ?? 'условия не выполнены'
       }.`,
     }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: 'Восстановлена прерванная смена PHP',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: смена уже была выполнена и принята. Откройте «Службы», чтобы убедиться, что всё работает.`
+          : `PHP ${limpio(d['rama'], '?')}: смена не завершилась, и возвращена предыдущая версия. Откройте «Службы», чтобы убедиться, что всё работает.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Порт занят',
       cuerpo: `Порт ${limpio(d['puerto'], '?')} используется ${limpio(d['nombre'], 'другой программой')}: не удалось запустить службу.`,
@@ -1464,6 +1513,13 @@ const ZH: Diccionario = {
           carpeta: '项目文件夹不存在',
         }[String(d['motivo'])] ?? '不满足执行条件'
       }。`,
+    }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: '已恢复被中断的 PHP 切换',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}：切换已完成并予以保留. 请打开“服务”确认一切正常。`
+          : `PHP ${limpio(d['rama'], '?')}：切换未完成，已还原为之前的版本. 请打开“服务”确认一切正常。`,
     }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: '端口被占用',
@@ -1664,6 +1720,13 @@ const JA: Diccionario = {
           carpeta: 'プロジェクトフォルダが存在しません',
         }[String(d['motivo'])] ?? '実行条件を満たしていません'
       }。`,
+    }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: '中断された PHP の切り替えを復旧しました',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}：切り替えはすでに完了しており、そのまま採用しました. サービスを開いて、すべて正常に動作しているかご確認ください。`
+          : `PHP ${limpio(d['rama'], '?')}：切り替えが完了していなかったため、以前のバージョンに戻しました. サービスを開いて、すべて正常に動作しているかご確認ください。`,
     }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'ポートが使用中です',
@@ -1866,6 +1929,13 @@ const KO: Diccionario = {
         }[String(d['motivo'])] ?? '조건을 충족하지 않습니다'
       }.`,
     }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: '중단된 PHP 전환을 복구했습니다',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: 전환이 이미 끝나 있어 그대로 유지했습니다. 서비스를 열어 모든 것이 정상인지 확인해 주세요.`
+          : `PHP ${limpio(d['rama'], '?')}: 전환이 끝나지 않아 이전 버전으로 되돌렸습니다. 서비스를 열어 모든 것이 정상인지 확인해 주세요.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: '포트가 사용 중입니다',
       cuerpo: `${limpio(d['puerto'], '?')} 포트를 ${limpio(d['nombre'], '다른 프로그램')}에서 사용 중이어서 서비스를 시작할 수 없습니다.`,
@@ -2065,6 +2135,13 @@ const HI: Diccionario = {
           carpeta: 'प्रोजेक्ट का फ़ोल्डर मौजूद नहीं है',
         }[String(d['motivo'])] ?? 'शर्तें पूरी नहीं हुई हैं'
       }।`,
+    }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: 'रुके हुए PHP बदलाव को सुधारा गया',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: बदलाव पहले ही हो चुका था और उसे रखा गया. सब कुछ ठीक चल रहा है यह देखने के लिए सेवाएँ खोलें।`
+          : `PHP ${limpio(d['rama'], '?')}: बदलाव पूरा नहीं हुआ था और पिछला संस्करण बहाल किया गया. सब कुछ ठीक चल रहा है यह देखने के लिए सेवाएँ खोलें।`,
     }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'पोर्ट व्यस्त है',
@@ -2266,6 +2343,13 @@ const TR: Diccionario = {
           carpeta: 'proje klasörü mevcut değil',
         }[String(d['motivo'])] ?? 'koşullar sağlanmadı'
       }.`,
+    }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: 'Yarıda kalan bir PHP değişikliği düzeltildi',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: değişiklik zaten tamamlanmıştı ve korundu. Her şeyin çalıştığını denetlemek için Hizmetler’i açın.`
+          : `PHP ${limpio(d['rama'], '?')}: değişiklik tamamlanmamıştı ve önceki sürüm geri yüklendi. Her şeyin çalıştığını denetlemek için Hizmetler’i açın.`,
     }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Bağlantı noktası kullanımda',
@@ -2470,6 +2554,13 @@ const ID: Diccionario = {
         }[String(d['motivo'])] ?? 'ketentuan tidak terpenuhi'
       }.`,
     }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: 'Perubahan PHP yang terhenti telah dipulihkan',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: perubahan sudah selesai dan dipertahankan. Buka Layanan untuk memastikan semuanya berfungsi.`
+          : `PHP ${limpio(d['rama'], '?')}: perubahan belum selesai dan versi sebelumnya dipulihkan. Buka Layanan untuk memastikan semuanya berfungsi.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Port sedang digunakan',
       cuerpo: `Port ${limpio(d['puerto'], '?')} digunakan oleh ${limpio(d['nombre'], 'program lain')}: layanan tidak dapat dimulai.`,
@@ -2669,6 +2760,13 @@ const PL: Diccionario = {
           carpeta: 'folder projektu nie istnieje',
         }[String(d['motivo'])] ?? 'warunki nie zostały spełnione'
       }.`,
+    }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: 'Odzyskano przerwaną zmianę PHP',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: zmiana była już wykonana i została zachowana. Proszę otworzyć Usługi, aby sprawdzić, czy wszystko działa.`
+          : `PHP ${limpio(d['rama'], '?')}: zmiana nie została ukończona i przywrócono poprzednią wersję. Proszę otworzyć Usługi, aby sprawdzić, czy wszystko działa.`,
     }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Port jest zajęty',
@@ -2873,6 +2971,13 @@ const NL: Diccionario = {
         }[String(d['motivo'])] ?? 'er wordt niet aan de voorwaarden voldaan'
       }.`,
     }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: 'Een onderbroken PHP-wijziging is hersteld',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: de wijziging was al klaar en is behouden. Open Services om te controleren of alles werkt.`
+          : `PHP ${limpio(d['rama'], '?')}: de wijziging was niet voltooid en de vorige versie is hersteld. Open Services om te controleren of alles werkt.`,
+    }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Poort in gebruik',
       cuerpo: `Poort ${limpio(d['puerto'], '?')} wordt gebruikt door ${limpio(d['nombre'], 'een ander programma')}: de dienst kon niet worden gestart.`,
@@ -3072,6 +3177,13 @@ const UK: Diccionario = {
           carpeta: 'папка проєкту не існує',
         }[String(d['motivo'])] ?? 'умови не виконано'
       }.`,
+    }),
+    'avisos.php_cambio_recuperado': (d) => ({
+      titulo: 'Відновлено перервану зміну PHP',
+      cuerpo:
+        d['accion'] === 'terminado'
+          ? `PHP ${limpio(d['rama'], '?')}: зміну вже було виконано, і її збережено. Відкрийте «Служби», щоб переконатися, що все працює.`
+          : `PHP ${limpio(d['rama'], '?')}: зміну не було завершено, і повернуто попередню версію. Відкрийте «Служби», щоб переконатися, що все працює.`,
     }),
     'avisos.puerto_ocupado': (d) => ({
       titulo: 'Порт зайнято',

@@ -40,6 +40,12 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'php.parche_rama_en_cambio':
+        'PHP {rama} зараз перемикається на іншу версію. Дочекайтеся завершення й повторіть спробу.',
+      'php.parche_procesos_ilegibles':
+        'Не вдалося перевірити, чи працюють процеси PHP; нічого не змінено.',
+      'php.parche_espacio_ilegible':
+        'Не вдалося перевірити вільне місце на диску; оновлення не підготовлено.',
       'php.parche_destino_invalido': 'Папка оновлення PHP недійсна; нічого не встановлено.',
       'php.parche_sin_novedad': 'PHP {rama} уже має останнє доступне виправлення.',
       'php.parche_no_arranca':

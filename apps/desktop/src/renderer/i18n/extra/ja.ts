@@ -28,6 +28,12 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'php.parche_rama_en_cambio':
+        'PHP {rama} は現在バージョンを切り替えています。完了するまでお待ちのうえ、もう一度お試しください。',
+      'php.parche_procesos_ilegibles':
+        'PHP のプロセスが動作中かどうかを確認できませんでした。何も変更していません。',
+      'php.parche_espacio_ilegible':
+        'ディスクの空き容量を確認できませんでした。更新は準備していません。',
       'php.parche_destino_invalido':
         'PHP の更新用フォルダーが正しくありません。何もインストールしていません。',
       'php.parche_sin_novedad': 'PHP {rama} はすでに利用可能な最新のパッチです。',

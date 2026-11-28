@@ -27,6 +27,9 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'php.parche_rama_en_cambio': 'PHP {rama} 正在切换版本。请等待完成后再试。',
+      'php.parche_procesos_ilegibles': '无法检查是否有 PHP 进程在运行；未做任何更改。',
+      'php.parche_espacio_ilegible': '无法检查磁盘可用空间；未准备更新。',
       'php.parche_destino_invalido': 'PHP 更新文件夹无效；未安装任何内容。',
       'php.parche_sin_novedad': 'PHP {rama} 已是可用的最新补丁版本。',
       'php.parche_no_arranca':

@@ -40,6 +40,12 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'php.parche_rama_en_cambio':
+        'PHP {rama} сейчас переключается на другую версию. Дождитесь завершения и повторите попытку.',
+      'php.parche_procesos_ilegibles':
+        'Не удалось проверить, работают ли процессы PHP; ничего не изменено.',
+      'php.parche_espacio_ilegible':
+        'Не удалось проверить свободное место на диске; обновление не подготовлено.',
       'php.parche_destino_invalido': 'Папка обновления PHP недопустима; ничего не установлено.',
       'php.parche_sin_novedad': 'PHP {rama} уже имеет последнее доступное исправление.',
       'php.parche_no_arranca':

@@ -30,6 +30,12 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'php.parche_rama_en_cambio':
+        'PHP {rama} sedang diganti versinya. Tunggu hingga selesai lalu coba lagi.',
+      'php.parche_procesos_ilegibles':
+        'Tidak dapat memeriksa apakah ada proses PHP yang berjalan; tidak ada yang diubah.',
+      'php.parche_espacio_ilegible':
+        'Tidak dapat memeriksa ruang kosong di disk; pembaruan tidak disiapkan.',
       'php.parche_destino_invalido': 'Folder pembaruan PHP tidak valid; tidak ada yang dipasang.',
       'php.parche_sin_novedad': 'PHP {rama} sudah menggunakan patch terbaru yang tersedia.',
       'php.parche_no_arranca':

@@ -1016,6 +1016,12 @@ export const fr: Textos = {
         'Le changement de PHP {rama} n’a pas pu aboutir ; tout a été annulé et la version précédente fonctionne toujours.',
       'php.parche_no_revertido':
         'Le changement de PHP {rama} n’a pas pu aboutir ni être entièrement annulé. Consultez Services et les journaux de PHP.',
+      'php.parche_rama_en_cambio':
+        'PHP {rama} est en cours de changement de version. Attendez la fin et réessayez.',
+      'php.parche_procesos_ilegibles':
+        'Impossible de vérifier si des processus PHP sont en cours ; rien n’a été modifié.',
+      'php.parche_espacio_ilegible':
+        'Impossible de vérifier l’espace libre sur le disque ; la mise à jour n’a pas été préparée.',
       'xdebug.launch_invalido':
         'Le .vscode/launch.json du projet ne peut pas être interprété ; rien n’a été modifié.',
       'xdebug.launch_no_seguro':

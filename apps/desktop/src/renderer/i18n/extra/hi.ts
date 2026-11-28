@@ -29,6 +29,11 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'php.parche_rama_en_cambio':
+        'PHP {rama} का संस्करण अभी बदला जा रहा है। इसके पूरा होने की प्रतीक्षा करें और फिर प्रयास करें।',
+      'php.parche_procesos_ilegibles':
+        'यह जाँचा नहीं जा सका कि PHP की कोई प्रक्रिया चल रही है या नहीं; कुछ नहीं बदला गया।',
+      'php.parche_espacio_ilegible': 'डिस्क की खाली जगह जाँची नहीं जा सकी; अपडेट तैयार नहीं किया गया।',
       'php.parche_destino_invalido': 'PHP अपडेट का फ़ोल्डर मान्य नहीं है; कुछ भी इंस्टॉल नहीं हुआ।',
       'php.parche_sin_novedad': 'PHP {rama} पहले से उपलब्ध नवीनतम पैच पर है।',
       'php.parche_no_arranca':
