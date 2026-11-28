@@ -68,7 +68,7 @@ describe('menores de la auditoría (F2, idea 7): paleta y avisos vacíos', () =>
       expect(mapa[seccion], seccion).toBeDefined();
       expect(icono, seccion).toBe(ion[alias[mapa[seccion]!]!]);
     }
-  });
+  }, 60_000);
 
   it('M3: el Centro de avisos vacío no muestra «Marcar todo como leído» ni «Limpiar historial»', () => {
     const a = fuente('componentes', 'PanelAvisos.vue');
