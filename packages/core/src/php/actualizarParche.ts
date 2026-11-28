@@ -10,7 +10,7 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
-import type { VersionDisponible } from '../catalogo/catalogo';
+import { ejecutableDe, type VersionDisponible } from '../catalogo/catalogo';
 import { compararVersionesDesc, claveValida, RAMA_VALIDA } from '../catalogo/comun';
 import { huellaDe, huellaFuerte } from '../catalogo/huellas';
 import type { CerrojosServicio } from '../catalogo/cerrojo';
@@ -20,6 +20,7 @@ import { ErrorWolf } from '../errores';
 import { renombrarConReintentos } from '../https/confianza';
 import type { Rutas } from '../rutas';
 import type { Sitio } from '../tipos';
+import { nombreEjecutable } from '../plataforma/sistema';
 import type { Ejecutor, ProcesoUsuario } from '../plataforma/tipos';
 import { ARGS_PRUEBA_INI, ARGS_PRUEBA_INI_SITIO, copiaIni, salidaConFallos } from './ini';
 import { extensionesActivas } from './extensiones';
@@ -121,7 +122,8 @@ export interface DepsActualizadorPhp {
   escribirEstado?: (ruta: string, texto: string) => Promise<void>;
 }
 
-const EXE_PHP = 'php-cgi.exe';
+/** Ejecutable de PHP que instala el catálogo (el nombre sale de la capa de plataforma). */
+const EXE_PHP = ejecutableDe('php') ?? nombreEjecutable('php-cgi');
 const MARCA = '.pel-version';
 /** Tamaño estimado del zip de PHP para Windows. */
 export const ZIP_ESTIMADO_BYTES = 40 * 1024 * 1024;
@@ -180,7 +182,7 @@ export function crearProbarPhp(
   };
 }
 
-const NOMBRES_PHP = new Set(['php.exe', 'php-cgi.exe', 'php-win.exe']);
+const NOMBRES_PHP = new Set(['php', 'php-cgi', 'php-win'].map((n) => nombreEjecutable(n)));
 const normalizarRuta = (r: string): string => path.resolve(r).replace(/\\/g, '/').toLowerCase();
 
 /**
