@@ -20,7 +20,7 @@ const ESCALA = {
 type Tipo = keyof typeof ESCALA;
 
 /** Archivos ya migrados a los tokens (ruta desde `src/renderer`): cero valores fuera de escala. */
-const MIGRADOS: string[] = ['vistas/Inicio.vue', 'componentes/TarjetaDisco.vue', 'componentes/TarjetaServiciosProcesos.vue', 'componentes/PanelRendimiento.vue', 'componentes/BloqueProblemas.vue', 'componentes/BotonMemoria.vue', 'componentes/Marco.vue'];
+const MIGRADOS: string[] = ['vistas/Servicios.vue', 'componentes/TarjetaServicio.vue', 'componentes/VersionesServicio.vue', 'vistas/Inicio.vue', 'componentes/TarjetaDisco.vue', 'componentes/TarjetaServiciosProcesos.vue', 'componentes/PanelRendimiento.vue', 'componentes/BloqueProblemas.vue', 'componentes/BotonMemoria.vue', 'componentes/Marco.vue'];
 
 /**
  * Valores que no son parte de la escala y se admiten, cada uno con su razón. Una excepción nueva

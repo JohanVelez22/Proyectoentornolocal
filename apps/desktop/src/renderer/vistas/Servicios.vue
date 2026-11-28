@@ -274,17 +274,17 @@ onMounted(() => {
 .limpieza {
   display: flex;
   justify-content: flex-end;
-  margin-top: 12px;
+  margin-top: var(--wc-esp-3);
 }
 .pestanas {
-  margin-bottom: 14px;
+  margin-bottom: var(--wc-esp-3);
 }
 .barra {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
+  gap: var(--wc-esp-4);
+  margin-bottom: var(--wc-esp-4);
 }
 .descripcion {
   margin: 0;
@@ -295,7 +295,7 @@ onMounted(() => {
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
 }
 .aviso-nada {
   max-width: 420px;
@@ -304,25 +304,25 @@ onMounted(() => {
   text-align: right;
 }
 .grupo {
-  margin-bottom: 22px;
+  margin-bottom: var(--wc-esp-6);
 }
 .cabeza-grupo {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 4px 10px;
-  margin-bottom: 10px;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-2);
 }
 .cabeza-grupo h2 {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   opacity: 0.75;
 }
 .cabeza-grupo small {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 /* Rejilla uniforme (D54b): columnas iguales, tarjetas de la misma altura dentro de cada fila, separación fija. El mínimo
@@ -332,7 +332,7 @@ onMounted(() => {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   grid-auto-rows: auto;
   align-items: stretch;
-  gap: 16px;
+  gap: var(--wc-esp-4);
 }
 .rejilla > * {
   min-width: 0;
@@ -358,20 +358,20 @@ onMounted(() => {
 }
 
 .esqueleto-titulo {
-  margin-bottom: 10px;
+  margin-bottom: var(--wc-esp-2);
 }
 .vacio {
-  margin-bottom: 14px;
-  padding: 32px 0 24px;
+  margin-bottom: var(--wc-esp-3);
+  padding: var(--wc-esp-8) 0 var(--wc-esp-6);
   border: 1px dashed rgba(128, 128, 128, 0.3);
-  border-radius: 12px;
+  border-radius: var(--wc-radio-lg);
 }
 .instalar {
-  margin-top: 24px;
+  margin-top: var(--wc-esp-6);
   scroll-margin-top: 12px;
 }
 .tarjeta-instalar {
-  border-radius: 12px;
+  border-radius: var(--wc-radio-lg);
 }
 .cabeza-instalar {
   display: flex;
@@ -379,16 +379,16 @@ onMounted(() => {
   gap: 2px;
 }
 .cabeza-instalar small {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   font-weight: 400;
   opacity: 0.72;
 }
 .bloque-instalar + .bloque-instalar {
-  margin-top: 14px;
+  margin-top: var(--wc-esp-3);
 }
 .subtitulo {
   margin: 0 0 2px;
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;

@@ -535,18 +535,18 @@ function cambiarRedLocal(valor: boolean): void {
 
 <style scoped>
 .instancias {
-  margin: 0 0 6px;
-  font-size: 12px;
+  margin: 0 0 var(--wc-esp-2);
+  font-size: var(--wc-texto-xs);
   opacity: 0.76;
 }
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   min-width: 0;
   box-sizing: border-box;
-  padding: 16px;
-  border-radius: 12px;
+  padding: var(--wc-esp-4);
+  border-radius: var(--wc-radio-lg);
   border: 1px solid rgba(128, 128, 128, 0.2);
   background: rgba(128, 128, 128, 0.045);
   transition: border-color 0.2s ease;
@@ -561,7 +561,7 @@ function cambiarRedLocal(valor: boolean): void {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .estado {
   flex: none;
@@ -571,15 +571,15 @@ function cambiarRedLocal(valor: boolean): void {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 8px;
-  margin-top: -6px;
+  gap: var(--wc-esp-2);
+  margin-top: calc(var(--wc-esp-2) * -1);
 }
 .icono {
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 9px;
+  border-radius: var(--wc-radio-md);
   background: rgba(var(--acento-rgb), 0.12);
   color: var(--texto-enlace);
   flex: none;
@@ -597,11 +597,11 @@ function cambiarRedLocal(valor: boolean): void {
 }
 .titulo h3 {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--wc-texto-md);
   font-weight: 600;
 }
 .version {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .version.numero {
@@ -610,14 +610,14 @@ function cambiarRedLocal(valor: boolean): void {
 .datos {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin: 0;
 }
 .datos > div {
   min-width: 0;
 }
 .datos dt {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;
@@ -629,23 +629,23 @@ function cambiarRedLocal(valor: boolean): void {
   min-height: 32px;
   margin: 0;
   font-family: var(--fuente-mono);
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
 }
 .puerto {
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .enlace {
   font-family: var(--fuente);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
 }
 .conflicto {
   display: flex;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 8px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2);
+  border-radius: var(--wc-radio-md);
   background: rgba(217, 119, 6, 0.1);
   border: 1px solid rgba(217, 119, 6, 0.3);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
 }
 .conflicto-icono {
   color: var(--texto-aviso);
@@ -655,48 +655,48 @@ function cambiarRedLocal(valor: boolean): void {
 .conflicto-cuerpo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .conflicto-boton {
   align-self: flex-start;
-  margin-top: 4px;
+  margin-top: var(--wc-esp-1);
 }
 .detalle-error pre {
   margin: 0;
-  padding: 10px;
-  border-radius: 6px;
+  padding: var(--wc-esp-2);
+  border-radius: var(--wc-radio-sm);
   background: rgba(220, 38, 38, 0.08);
   font-family: var(--fuente-mono);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   white-space: pre-wrap;
   word-break: break-word;
 }
 .mensaje {
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.76;
 }
 .opcion {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
+  gap: var(--wc-esp-2);
+  font-size: var(--wc-texto-sm);
   cursor: pointer;
 }
 .opcion-bloque {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .ftp-compartir {
   align-self: flex-start;
 }
 .ayuda {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .pie {
@@ -707,7 +707,7 @@ function cambiarRedLocal(valor: boolean): void {
   align-items: center;
 }
 .externo {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.76;
 }
 .campo-puerto {
@@ -719,9 +719,9 @@ function cambiarRedLocal(valor: boolean): void {
 }
 .advertencia {
   display: flex;
-  gap: 8px;
-  margin: 0 0 14px;
-  font-size: 13px;
+  gap: var(--wc-esp-2);
+  margin: 0 0 var(--wc-esp-3);
+  font-size: var(--wc-texto-sm);
 }
 .advertencia .n-icon {
   color: var(--texto-error);
@@ -730,6 +730,6 @@ function cambiarRedLocal(valor: boolean): void {
 .acciones-dialogo {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

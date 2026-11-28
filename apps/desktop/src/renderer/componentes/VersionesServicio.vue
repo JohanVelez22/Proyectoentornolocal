@@ -377,8 +377,8 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-2);
 }
 .servicio {
   width: 170px;
@@ -390,35 +390,35 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
 .derecha {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin-left: auto;
 }
 .descripcion {
-  margin: 0 0 12px;
-  font-size: 13px;
+  margin: 0 0 var(--wc-esp-3);
+  font-size: var(--wc-texto-sm);
   opacity: 0.75;
 }
 .esqueleto {
-  margin-bottom: 12px;
-  border-radius: 12px;
+  margin-bottom: var(--wc-esp-3);
+  border-radius: var(--wc-radio-lg);
 }
 /* Un grupo por versión mayor: 3 o 4 por fila a 1280 px, uno solo en ventanas estrechas. */
 .grupos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 10px;
+  gap: var(--wc-esp-2);
   align-items: start;
 }
 .respaldos {
-  margin-top: 22px;
+  margin-top: var(--wc-esp-6);
 }
 .respaldos h3 {
-  margin: 0 0 4px;
-  font-size: 13px;
+  margin: 0 0 var(--wc-esp-1);
+  font-size: var(--wc-texto-sm);
   font-weight: 600;
 }
 .vacio {
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
   opacity: 0.72;
 }
 .lista {
@@ -430,10 +430,10 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 6px 0;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2) 0;
   border-top: 1px solid rgba(128, 128, 128, 0.16);
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
 }
 .tipo {
   min-width: 170px;
@@ -444,6 +444,6 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
   opacity: 0.76;
 }
 .aviso-meili {
-  margin-bottom: 12px;
+  margin-bottom: var(--wc-esp-3);
 }
 </style>

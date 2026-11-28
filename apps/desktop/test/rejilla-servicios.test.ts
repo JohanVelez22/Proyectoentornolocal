@@ -26,7 +26,7 @@ describe('rejilla de Servicios: tarjetas independientes y del mismo tamaño (D54
     expect(r).toContain('grid-auto-rows: auto');
     expect(r).toContain('align-items: stretch');
     expect(r).not.toContain('grid-auto-rows: 1fr');
-    expect(r).toMatch(/gap:\s*16px/);
+    expect(r).toMatch(/gap:\s*var\(--wc-esp-4\)/);
   });
 
   it('cada tarjeta puede encogerse (min-width: 0) y no se sale de su celda, así nunca se monta sobre la vecina', () => {
