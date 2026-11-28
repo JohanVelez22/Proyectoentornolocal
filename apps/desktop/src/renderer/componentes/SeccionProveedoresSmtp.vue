@@ -374,7 +374,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
   font-size: 12.5px;
 }
 .resultado.ok {
-  color: var(--texto-exito, #18a058);
+  color: var(--texto-ok);
 }
 .resultado.mal {
   color: var(--texto-error);
