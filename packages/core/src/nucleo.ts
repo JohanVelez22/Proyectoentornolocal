@@ -227,7 +227,12 @@ import {
   vistaLaunchJson,
   type XdebugSitio,
 } from './php/xdebug';
-import { ActualizadorPhp, crearProbarPhp, procesosPhpDeCarpeta } from './php/actualizarParche';
+import {
+  ActualizadorPhp,
+  crearArrancarRama,
+  crearProbarPhp,
+  procesosPhpDeCarpeta,
+} from './php/actualizarParche';
 import { ExtensionesPhp } from './php/extensiones';
 import { IniPhp } from './php/ini';
 import { puertoResponde } from './procesos/sonda';
@@ -1530,7 +1535,11 @@ export class Nucleo {
         });
       },
       detenerRama: (r) => servicios.detener(`php-${r}`),
-      arrancarRama: (r) => servicios.iniciar(`php-${r}`),
+      // Además de la versión, exige que arranquen los PHP propios de los sitios afectados.
+      arrancarRama: crearArrancarRama({
+        iniciar: (r) => servicios.iniciar(`php-${r}`),
+        erroresPools: (r) => pools.sincronizar({ rama: r }),
+      }),
       // Cualquier php.exe o php-cgi.exe que siga corriendo desde la carpeta de la rama (también los
       // de los proyectos): se lee, nunca se detiene.
       procesosVivos: async (r) =>

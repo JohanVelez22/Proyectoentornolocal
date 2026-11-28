@@ -14,6 +14,9 @@ export const sistemaActual = (): NodeJS.Platform => process.platform;
 export const nombreEjecutable = (base: string): string =>
   /\.exe$/i.test(base) ? base : `${base}.exe`;
 
+/** Biblioteca principal de PHP en Windows (lleva la cadena de compilación de la API). */
+export const nombreBibliotecaPhp = (): string => 'php8.dll';
+
 /** Último componente de una ruta, aceptando `\` y `/` (rutas de Windows en cualquier sistema). */
 export const nombreArchivoDeRuta = (ruta: string): string => path.win32.basename(ruta);
 

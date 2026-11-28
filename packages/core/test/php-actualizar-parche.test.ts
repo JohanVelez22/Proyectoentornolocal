@@ -1,7 +1,7 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   API,
   API_OTRA,
@@ -169,7 +169,7 @@ describe('ActualizadorPhp.preparar', () => {
     const m = await nuevo({ sinIni: true });
     const r = await m.actual.preparar('8.3');
     expect(r.copiaIni).toBeNull();
-    expect(r.extensionesCopiadas).toEqual([]);
+    expect(r.extensionesCopiadas).toEqual(['php_xdebug.dll']);
     expect(m.probarPhp).toHaveBeenCalledWith(r.carpeta, null);
     expect(existsSync(m.rutas.phpIni('8.3'))).toBe(false);
   });
@@ -220,5 +220,100 @@ describe('ActualizadorPhp.preparar', () => {
     });
     await m.actual.preparar('8.3');
     expect((await readdir(m.rutas.parchesPhp('8.3'))).sort()).toEqual(['8.3.20']);
+  });
+});
+
+describe('A2: DLL que no están en el php.ini', () => {
+  it('copia toda DLL de ext/ del actual que el zip no trae, referenciada o no (Xdebug por sitio, extensiones inactivas)', async () => {
+    const m = await nuevo();
+    await escribirArbol(path.join(m.rutas.bin('php', '8.3'), 'ext'), {
+      'php_inactiva.dll': `inactiva${API}`,
+      'php_xdebug_sitio-3.3.dll': `sitio${API}`,
+      'LEEME.txt': 'no es una DLL',
+    });
+    const r = await m.actual.preparar('8.3');
+    expect(r.extensionesCopiadas).toEqual([
+      'php_inactiva.dll',
+      'php_xdebug.dll',
+      'php_xdebug_sitio-3.3.dll',
+    ]);
+    for (const f of r.extensionesCopiadas) {
+      expect(existsSync(path.join(r.carpeta, 'ext', f))).toBe(true);
+    }
+    // Las propias de PHP que el zip ya trae no se tocan y lo que no es DLL no se copia.
+    expect(await readFile(path.join(r.carpeta, 'ext', 'php_curl.dll'), 'utf8')).toBe(
+      `curl-nuevo${API}`,
+    );
+    expect(existsSync(path.join(r.carpeta, 'ext', 'LEEME.txt'))).toBe(false);
+  });
+
+  it('también sin php.ini', async () => {
+    const m = await nuevo({ sinIni: true });
+    const r = await m.actual.preparar('8.3');
+    expect(r.extensionesCopiadas).toContain('php_xdebug.dll');
+  });
+
+  it('el aviso de API vale para todas las DLL copiadas, no solo las del php.ini', async () => {
+    const m = await nuevo();
+    await escribirArbol(path.join(m.rutas.bin('php', '8.3'), 'ext'), {
+      'php_inactiva.dll': `inactiva${API_OTRA}`,
+    });
+    const r = await m.actual.preparar('8.3');
+    expect(r.avisosExtensiones).toEqual([
+      { archivo: 'php_inactiva.dll', apiExtension: API_OTRA, apiPhp: API },
+    ]);
+    // Y el plan, con el parche ya preparado, lo sigue listando.
+    expect((await m.actual.plan('8.3')).avisosExtensiones).toHaveLength(1);
+  });
+});
+
+describe('A2: arrancarRama de verdad (pools de los sitios)', () => {
+  it('crearArrancarRama falla si el pool de un sitio no arranca (y el cambio se deshace)', async () => {
+    const { crearArrancarRama } = await import('../src/php/actualizarParche');
+    const iniciar = vi.fn(async () => undefined);
+    const ok = crearArrancarRama({ iniciar, erroresPools: async () => new Map() });
+    await expect(ok('8.3')).resolves.toBeUndefined();
+    expect(iniciar).toHaveBeenCalledWith('8.3');
+    const mal = crearArrancarRama({
+      iniciar,
+      erroresPools: async () => new Map([['sitio-a', new Error('puerto ocupado')]]),
+    });
+    await expect(mal('8.3')).rejects.toMatchObject({
+      codigo: 'php.sitio_no_arranco',
+      datos: { sitio: 'sitio-a' },
+    });
+  });
+
+  it('un cambio cuyo arrancarRama falla por un pool de sitio se deshace del todo', async () => {
+    const { crearArrancarRama } = await import('../src/php/actualizarParche');
+    let intento = 0;
+    const m = await nuevo({
+      extra: {
+        arrancarRama: async (r) => {
+          intento += 1;
+          // El primer arranque (con el PHP nuevo) rompe un pool; el segundo (el restaurado) va bien.
+          await crearArrancarRama({
+            iniciar: async () => undefined,
+            erroresPools: async () =>
+              intento === 1 ? new Map([['s', new Error('x')]]) : new Map(),
+          })(r);
+        },
+      },
+    });
+    await m.actual.preparar('8.3');
+    m.estado.enUso = true;
+    await expect(m.actual.cambiar('8.3', { confirmado: true })).rejects.toMatchObject({
+      codigo: 'php.parche_revertido',
+    });
+    expect(await readFile(path.join(m.rutas.bin('php', '8.3'), 'php-cgi.exe'), 'utf8')).toBe(
+      'ACTUAL',
+    );
+    expect(intento).toBe(2);
+  });
+
+  it('el núcleo usa crearArrancarRama con los errores de los pools', async () => {
+    const src = readFileSync(path.join(__dirname, '..', 'src', 'nucleo.ts'), 'utf8');
+    expect(src).toMatch(/arrancarRama:\s*crearArrancarRama\(/);
+    expect(src).toContain('pools.sincronizar({ rama: r })');
   });
 });

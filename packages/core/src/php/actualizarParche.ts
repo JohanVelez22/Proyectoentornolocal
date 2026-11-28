@@ -21,10 +21,9 @@ import { ErrorWolf } from '../errores';
 import { renombrarConReintentos } from '../https/confianza';
 import type { Rutas } from '../rutas';
 import type { Sitio } from '../tipos';
-import { nombreEjecutable } from '../plataforma/sistema';
+import { nombreBibliotecaPhp, nombreEjecutable } from '../plataforma/sistema';
 import type { Ejecutor, ProcesoUsuario } from '../plataforma/tipos';
 import { ARGS_PRUEBA_INI, ARGS_PRUEBA_INI_SITIO, copiaIni, salidaConFallos } from './ini';
-import { extensionesActivas } from './extensiones';
 import { medirCarpeta } from '../servicios/actualizar';
 
 /**
@@ -126,6 +125,8 @@ export interface DepsActualizadorPhp {
 /** Ejecutable de PHP que instala el catálogo (el nombre sale de la capa de plataforma). */
 const EXE_PHP = ejecutableDe('php') ?? nombreEjecutable('php-cgi');
 const MARCA = '.pel-version';
+/** Lista de las DLL que `preparar` trasladó al parche desde la versión instalada. */
+const MARCA_AJENAS = '.pel-extensiones-ajenas.json';
 /** Tamaño estimado del zip de PHP para Windows. */
 export const ZIP_ESTIMADO_BYTES = 40 * 1024 * 1024;
 /** Si no se puede medir la carpeta actual, lo que ocupa un PHP extraído. */
@@ -180,6 +181,29 @@ export function crearProbarPhp(
       throw new Error((fallos[0] ?? lineas[0] ?? `código ${res.codigo}`).slice(0, 200));
     }
     return version;
+  };
+}
+
+/**
+ * `arrancarRama` del actualizador: enciende la versión y, además, exige que respondan los PHP
+ * propios de los sitios afectados. `Servicios.iniciarRama` se traga esos fallos (la rama ya
+ * responde), pero para un cambio de versión un pool que no arranca es motivo de deshacerlo todo.
+ */
+export function crearArrancarRama(d: {
+  iniciar: (rama: string) => Promise<void>;
+  erroresPools: (rama: string) => Promise<Map<string, unknown>>;
+}): (rama: string) => Promise<void> {
+  return async (rama) => {
+    await d.iniciar(rama);
+    const errores = await d.erroresPools(rama);
+    const primero = [...errores.keys()][0];
+    if (primero !== undefined) {
+      throw new ErrorWolf(
+        'php.sitio_no_arranco',
+        `El PHP propio del sitio ${primero} no arrancó con el cambio.`,
+        { sitio: primero },
+      );
+    }
   };
 }
 
@@ -322,40 +346,24 @@ export class ActualizadorPhp {
   private async avisosDe(rama: string, nueva: string): Promise<AvisoExtensionPhp[]> {
     const carpeta = this.d.rutas.parchePhp(rama, nueva);
     const apiPhp =
-      (await apiDeBinario(path.join(carpeta, 'php8.dll'))) ??
+      (await apiDeBinario(path.join(carpeta, nombreBibliotecaPhp()))) ??
       (await apiDeBinario(path.join(carpeta, EXE_PHP)));
     if (apiPhp === null) return [];
-    const ini = await readFile(this.d.rutas.phpIni(rama), 'latin1').catch(() => null);
-    if (ini === null) return [];
+    // Todas las DLL que se trasladaron al parche (referenciadas o no en el php.ini).
+    let ajenas: string[] = [];
+    try {
+      const l: unknown = JSON.parse(await readFile(path.join(carpeta, MARCA_AJENAS), 'utf8'));
+      if (Array.isArray(l)) ajenas = l.filter((x): x is string => typeof x === 'string');
+    } catch {
+      return [];
+    }
     const avisos: AvisoExtensionPhp[] = [];
-    for (const archivo of await this.dllsReferenciadas(ini, path.join(carpeta, 'ext'))) {
+    for (const archivo of ajenas) {
+      if (archivo !== path.basename(archivo)) continue;
       const api = await apiDeBinario(path.join(carpeta, 'ext', archivo));
-      if (api !== null && api !== apiPhp) {
-        avisos.push({ archivo, apiExtension: api, apiPhp });
-      }
+      if (api !== null && api !== apiPhp) avisos.push({ archivo, apiExtension: api, apiPhp });
     }
     return avisos;
-  }
-
-  /** DLL de `dirExt` que referencia el php.ini (por nombre de extensión o por nombre de archivo). */
-  private async dllsReferenciadas(ini: string, dirExt: string): Promise<string[]> {
-    const presentes = await readdir(dirExt).catch(() => [] as string[]);
-    const minusculas = new Map(presentes.map((n) => [n.toLowerCase(), n]));
-    const res = new Set<string>();
-    for (const nombre of extensionesActivas(ini).keys()) {
-      for (const cand of [`php_${nombre}.dll`, `${nombre}.dll`]) {
-        const real = minusculas.get(cand);
-        if (real) res.add(real);
-      }
-    }
-    // Por nombre de archivo literal (p. ej. php_xdebug-3.3.2-8.3-nts-vs16-x86_64.dll).
-    for (const l of ini.split(/\r?\n/)) {
-      const m = /^\s*(?:zend_)?extension\s*=\s*"?([^";\r\n]*)/.exec(l);
-      const base = m?.[1]?.trim().split(/[\\/]/).pop()?.toLowerCase();
-      const real = base ? minusculas.get(base.endsWith('.dll') ? base : `${base}.dll`) : undefined;
-      if (real) res.add(real);
-    }
-    return [...res].sort();
   }
 
   async plan(rama: string): Promise<PlanParchePhp> {
@@ -468,7 +476,7 @@ export class ActualizadorPhp {
 
     try {
       await this.d.instalador.instalar(version, { carpetaApartada: carpeta });
-      const copiadas = bytesIni === null ? [] : await this.trasladarDll(rama, carpeta, bytesIni);
+      const copiadas = await this.trasladarDll(rama, carpeta);
       const informada = await this.d
         .probarPhp(carpeta, bytesIni === null ? null : rutaIni)
         .catch((e: unknown) => {
@@ -499,21 +507,27 @@ export class ActualizadorPhp {
     }
   }
 
-  /** Pasa a la carpeta del parche las DLL de terceros del php.ini que el zip no trae. */
-  private async trasladarDll(rama: string, carpeta: string, bytesIni: Buffer): Promise<string[]> {
+  /**
+   * Pasa al parche TODA DLL de `ext/` de la versión actual que el zip no trae: las de terceros
+   * (Xdebug, también el de un sitio con su propio PHP) y las extensiones del catálogo aunque estén
+   * inactivas. El php.ini no decide qué se copia. Deja la lista en `.pel-extensiones-ajenas.json`
+   * para avisar de las que no coinciden con la API del PHP nuevo.
+   */
+  private async trasladarDll(rama: string, carpeta: string): Promise<string[]> {
     const origen = path.join(this.d.rutas.bin('php', rama), 'ext');
     const destino = path.join(carpeta, 'ext');
-    const ini = bytesIni.toString('latin1');
     const copiadas: string[] = [];
     const enParche = new Set(
       (await readdir(destino).catch(() => [] as string[])).map((n) => n.toLowerCase()),
     );
     await mkdir(destino, { recursive: true });
-    for (const archivo of await this.dllsReferenciadas(ini, origen)) {
-      if (enParche.has(archivo.toLowerCase())) continue;
+    const presentes = (await readdir(origen).catch(() => [] as string[])).sort();
+    for (const archivo of presentes) {
+      if (!/\.dll$/i.test(archivo) || enParche.has(archivo.toLowerCase())) continue;
       await copyFile(path.join(origen, archivo), path.join(destino, archivo));
       copiadas.push(archivo);
     }
+    await writeFile(path.join(carpeta, MARCA_AJENAS), JSON.stringify(copiadas), 'utf8');
     return copiadas;
   }
 
