@@ -1552,6 +1552,45 @@ export const ruExtra: TextosParciales = {
     },
   },
   versiones: {
+    parchePhp: {
+      titulo: (rama: string, nueva: string) => `Обновить PHP ${rama} до ${nueva}`,
+      tituloVolver: (rama: string) => `PHP ${rama}: вернуться к предыдущей версии`,
+      cargando: 'Проверка исправления…',
+      fallaPlan: 'Не удалось проверить исправление PHP',
+      versiones: (actual: string, nueva: string) => `Текущая версия ${actual}; доступна ${nueva}.`,
+      preparaTexto:
+        'Оно скачивается с проверенным отпечатком и кладётся рядом. Пока ничего не меняется.',
+      preparar: 'Подготовить',
+      prepararFallo: 'Не удалось подготовить исправление',
+      preparado: (actual: string) =>
+        `Исправление подготовлено рядом. Ваши сайты продолжают использовать PHP ${actual}, пока вы не подтвердите переход.`,
+      copiaHecha: 'Перед подготовкой обновления сделана копия вашего php.ini и расширений.',
+      extensionesCopiadas: (lista: string) =>
+        `Сторонние расширения перенесены в исправление: ${lista}.`,
+      avisosTitulo: 'Расширения, которые могут не загрузиться',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo} собрано для ${api}, а этот PHP — ${apiPhp}: оно может не загрузиться. Ничего не включается и не отключается само.`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `Эти сайты используют PHP ${rama} и будут перезапущены: ${n}`,
+      sitiosMas: (n: number) => `и ещё ${n}`,
+      sinSitios: (rama: string) => `Ни один сайт не использует PHP ${rama}.`,
+      enUso: 'PHP используется: он будет остановлен и запущен снова.',
+      noEnUso: 'PHP выключен: перезапускать нечего.',
+      comprobacion:
+        'Перед переходом проверяется, что не работает ни один php.exe или php-cgi.exe этой версии, даже из проекта; если что-то работает, ничего не меняется.',
+      unaAnterior: (version: string) =>
+        `Хранится только одна предыдущая версия: при переходе копия ${version} удаляется.`,
+      cambiar: (nueva: string) => `Перейти на ${nueva}`,
+      confirmarCambio: 'Подтвердить переход',
+      deshacer:
+        'Если что-то пойдёт не так по ходу дела, всё будет отменено, а текущая версия продолжит работать.',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama} теперь ${nueva}.`,
+      volver: (anterior: string) => `Вернуться к предыдущей версии (${anterior})`,
+      confirmarVolver: 'Подтвердить возврат',
+      cambioFallo: 'Не удалось сменить PHP',
+      seccionTitulo: 'Вернуться к предыдущей версии PHP',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama} (текущая ${actual})`,
+    },
     avisoMaven:
       'WolfCore Dev запускает Maven напрямую с JDK и из соображений безопасности не читает .mvn/jvm.config и переменную MAVEN_OPTS. Если они нужны вашему проекту, запускайте Maven из терминала.',
     avisoRuby:

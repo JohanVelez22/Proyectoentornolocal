@@ -5736,6 +5736,45 @@ export const pt: Textos = {
       instalarVerificada: (v: string) => `Instalar ${v} (verificada)`,
       instalarIgual: 'Instalar sem verificar',
     },
+    parchePhp: {
+      titulo: (rama: string, nueva: string) => `Atualizar o PHP ${rama} para ${nueva}`,
+      tituloVolver: (rama: string) => `PHP ${rama}: voltar à versão anterior`,
+      cargando: 'A verificar o patch…',
+      fallaPlan: 'Não foi possível verificar o patch do PHP',
+      versiones: (actual: string, nueva: string) => `Versão atual ${actual}; disponível ${nueva}.`,
+      preparaTexto:
+        'É transferido com a impressão digital verificada e fica ao lado. Ainda não muda nada.',
+      preparar: 'Preparar',
+      prepararFallo: 'Não foi possível preparar o patch',
+      preparado: (actual: string) =>
+        `Patch preparado ao lado. Os seus sites continuam a usar o PHP ${actual} até confirmar a mudança.`,
+      copiaHecha:
+        'Foi feita uma cópia do seu php.ini e das suas extensões antes de preparar a atualização.',
+      extensionesCopiadas: (lista: string) =>
+        `Extensões de terceiros transferidas para o patch: ${lista}.`,
+      avisosTitulo: 'Extensões que podem não carregar',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo} foi compilada para ${api} e este PHP é ${apiPhp}: pode não carregar. Nada é ativado ou desativado por conta própria.`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `Estes sites usam o PHP ${rama} e serão reiniciados: ${n}`,
+      sitiosMas: (n: number) => `e mais ${n}`,
+      sinSitios: (rama: string) => `Nenhum site usa o PHP ${rama}.`,
+      enUso: 'PHP em uso: será parado e iniciado de novo.',
+      noEnUso: 'O PHP está desligado: não há nada para reiniciar.',
+      comprobacion:
+        'Antes de mudar, verifica-se que nenhum php.exe nem php-cgi.exe desta versão continua em execução, nem sequer de um projeto; se algum continuar, nada é alterado.',
+      unaAnterior: (version: string) =>
+        `Só se conserva uma versão anterior: ao mudar, a cópia ${version} é apagada.`,
+      cambiar: (nueva: string) => `Mudar para ${nueva}`,
+      confirmarCambio: 'Confirmar a mudança',
+      deshacer: 'Se algo falhar a meio, tudo é desfeito e a versão atual continua a funcionar.',
+      cambiado: (rama: string, nueva: string) => `O PHP ${rama} é agora ${nueva}.`,
+      volver: (anterior: string) => `Voltar à versão anterior (${anterior})`,
+      confirmarVolver: 'Confirmar o regresso',
+      cambioFallo: 'Não foi possível mudar o PHP',
+      seccionTitulo: 'Voltar à versão anterior do PHP',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama} (atual ${actual})`,
+    },
     dialogoActualizar: {
       titulo: (n: string) => `Atualizar ${n}`,
       tituloRama: (v: string) => `Nova versão: ${v}`,

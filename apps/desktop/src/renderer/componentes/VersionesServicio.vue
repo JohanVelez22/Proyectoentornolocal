@@ -27,6 +27,7 @@ import {
   type FilaVersion,
 } from '../stores/versiones';
 import DialogoActualizar from './DialogoActualizar.vue';
+import DialogoActualizarPhp from './DialogoActualizarPhp.vue';
 import DialogoDesbloquear from './DialogoDesbloquear.vue';
 import DialogoDesinstalar from './DialogoDesinstalar.vue';
 import DialogoSinHuella from './DialogoSinHuella.vue';
@@ -161,9 +162,18 @@ const abierto = computed({
 const dlgActualizar = computed(() =>
   dlg.value?.tipo === 'actualizar' || dlg.value?.tipo === 'nuevaRama' ? dlg.value : null,
 );
+const dlgParchePhp = computed(() => (dlg.value?.tipo === 'parchePhp' ? dlg.value : null));
 const dlgSinHuella = computed(() => (dlg.value?.tipo === 'sinHuella' ? dlg.value : null));
 const dlgDesinstalar = computed(() => (dlg.value?.tipo === 'desinstalar' ? dlg.value : null));
 const dlgDesbloquear = computed(() => (dlg.value?.tipo === 'desbloquear' ? dlg.value : null));
+
+// ---- PHP: versiones con una anterior guardada a la que se puede volver ----
+const phpConAnterior = computed(() =>
+  Object.entries(v.planesPhp)
+    .filter(([, p]) => p.anteriorGuardado !== null)
+    .map(([rama, p]) => ({ rama, actual: p.actual, anterior: p.anteriorGuardado! }))
+    .sort((a, b) => a.rama.localeCompare(b.rama, undefined, { numeric: true })),
+);
 
 // ---- Respaldos de las actualizaciones (servicios de datos) ----
 const borrando = ref<string | null>(null);
@@ -282,6 +292,22 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
       />
     </div>
 
+    <section
+      v-if="servicio === 'php' && phpConAnterior.length"
+      class="respaldos volver-php"
+      aria-labelledby="titulo-volver-php"
+    >
+      <h3 id="titulo-volver-php">{{ t.parchePhp.seccionTitulo }}</h3>
+      <ul class="lista">
+        <li v-for="p in phpConAnterior" :key="p.rama">
+          <span class="tipo">{{ t.parchePhp.seccionFila(p.rama, p.actual) }}</span>
+          <NButton size="small" secondary @click="v.abrirVolverPhp(p.rama)">
+            {{ t.parchePhp.volver(p.anterior) }}
+          </NButton>
+        </li>
+      </ul>
+    </section>
+
     <section v-if="v.conInstancias" class="respaldos" aria-labelledby="titulo-respaldos">
       <h3 id="titulo-respaldos">{{ t.respaldos.titulo }}</h3>
       <p class="descripcion">{{ t.respaldos.descripcion }}</p>
@@ -320,6 +346,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
       :dialogo="dlgActualizar"
       :nombre="nombreDialogo"
     />
+    <DialogoActualizarPhp v-if="dlgParchePhp" v-model:show="abierto" :rama="dlgParchePhp.rama" />
     <DialogoSinHuella
       v-if="dlgSinHuella"
       v-model:show="abierto"

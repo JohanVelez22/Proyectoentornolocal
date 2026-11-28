@@ -1463,6 +1463,42 @@ export const koExtra: TextosParciales = {
     },
   },
   versiones: {
+    parchePhp: {
+      titulo: (rama: string, nueva: string) => `PHP ${rama}을(를) ${nueva}(으)로 업데이트`,
+      tituloVolver: (rama: string) => `PHP ${rama}: 이전 버전으로 돌아가기`,
+      cargando: '패치를 확인하는 중…',
+      fallaPlan: 'PHP 패치를 확인하지 못했습니다',
+      versiones: (actual: string, nueva: string) => `현재 버전 ${actual}, 사용 가능 ${nueva}.`,
+      preparaTexto: '지문을 검증한 뒤 다운로드하여 옆에 둡니다. 아직 아무것도 바뀌지 않습니다.',
+      preparar: '준비',
+      prepararFallo: '패치를 준비하지 못했습니다',
+      preparado: (actual: string) =>
+        `패치를 옆에 준비했습니다. 전환을 확인하기 전까지 사이트는 계속 PHP ${actual}을(를) 사용합니다.`,
+      copiaHecha: '업데이트를 준비하기 전에 php.ini와 확장 프로그램의 사본을 만들었습니다.',
+      extensionesCopiadas: (lista: string) => `서드파티 확장을 패치로 옮겼습니다: ${lista}.`,
+      avisosTitulo: '불러오지 못할 수 있는 확장',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo}은(는) ${api}용으로 빌드되었고 이 PHP는 ${apiPhp}입니다. 불러오지 못할 수 있습니다. 확장을 자동으로 켜거나 끄지 않습니다.`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `다음 사이트가 PHP ${rama}을(를) 사용하며 다시 시작됩니다: ${n}`,
+      sitiosMas: (n: number) => `외 ${n}개`,
+      sinSitios: (rama: string) => `PHP ${rama}을(를) 사용하는 사이트가 없습니다.`,
+      enUso: 'PHP 사용 중: 중지했다가 다시 시작합니다.',
+      noEnUso: 'PHP가 꺼져 있어 다시 시작할 것이 없습니다.',
+      comprobacion:
+        '전환하기 전에 이 버전의 php.exe나 php-cgi.exe가(프로젝트의 것 포함) 실행 중이지 않은지 확인합니다. 남아 있으면 아무것도 변경하지 않습니다.',
+      unaAnterior: (version: string) =>
+        `이전 버전은 하나만 보관합니다. 전환하면 ${version} 사본이 삭제됩니다.`,
+      cambiar: (nueva: string) => `${nueva}(으)로 전환`,
+      confirmarCambio: '전환 확인',
+      deshacer: '도중에 문제가 생기면 모든 것을 되돌리고 현재 버전이 계속 작동합니다.',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama}이(가) 이제 ${nueva}입니다.`,
+      volver: (anterior: string) => `이전 버전으로 돌아가기(${anterior})`,
+      confirmarVolver: '되돌리기 확인',
+      cambioFallo: 'PHP를 전환하지 못했습니다',
+      seccionTitulo: '이전 PHP 버전으로 돌아가기',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama}(현재 ${actual})`,
+    },
     avisoMaven:
       'WolfCore Dev는 JDK로 Maven을 직접 실행하며, 보안을 위해 .mvn/jvm.config 또는 MAVEN_OPTS 변수를 읽지 않습니다. 프로젝트에 필요하면 터미널에서 Maven을 실행하십시오.',
     avisoRuby:

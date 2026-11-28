@@ -1564,6 +1564,45 @@ export const plExtra: TextosParciales = {
     },
   },
   versiones: {
+    parchePhp: {
+      titulo: (rama: string, nueva: string) => `Aktualizacja PHP ${rama} do ${nueva}`,
+      tituloVolver: (rama: string) => `PHP ${rama}: powrót do poprzedniej wersji`,
+      cargando: 'Sprawdzanie poprawki…',
+      fallaPlan: 'Nie udało się sprawdzić poprawki PHP',
+      versiones: (actual: string, nueva: string) => `Bieżąca wersja ${actual}; dostępna ${nueva}.`,
+      preparaTexto:
+        'Jest pobierana ze zweryfikowanym odciskiem i odkładana obok. Na razie nic się nie zmienia.',
+      preparar: 'Przygotuj',
+      prepararFallo: 'Nie udało się przygotować poprawki',
+      preparado: (actual: string) =>
+        `Poprawka przygotowana obok. Państwa witryny nadal używają PHP ${actual}, dopóki Państwo nie potwierdzą zmiany.`,
+      copiaHecha: 'Przed przygotowaniem aktualizacji wykonano kopię pliku php.ini i rozszerzeń.',
+      extensionesCopiadas: (lista: string) =>
+        `Rozszerzenia innych firm przeniesione do poprawki: ${lista}.`,
+      avisosTitulo: 'Rozszerzenia, które mogą się nie załadować',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo} skompilowano dla ${api}, a to PHP to ${apiPhp}: może się nie załadować. Nic nie jest włączane ani wyłączane samoczynnie.`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `Te witryny używają PHP ${rama} i zostaną uruchomione ponownie: ${n}`,
+      sitiosMas: (n: number) => `i ${n} więcej`,
+      sinSitios: (rama: string) => `Żadna witryna nie używa PHP ${rama}.`,
+      enUso: 'PHP jest używane: zostanie zatrzymane i uruchomione ponownie.',
+      noEnUso: 'PHP jest wyłączone: nie ma czego uruchamiać ponownie.',
+      comprobacion:
+        'Przed zmianą sprawdza się, czy nie działa żaden php.exe ani php-cgi.exe tej wersji, także z projektu; jeśli któryś działa, nic nie zostanie zmienione.',
+      unaAnterior: (version: string) =>
+        `Przechowywana jest tylko jedna poprzednia wersja: przy zmianie kopia ${version} zostanie usunięta.`,
+      cambiar: (nueva: string) => `Przełącz na ${nueva}`,
+      confirmarCambio: 'Potwierdź zmianę',
+      deshacer:
+        'Jeśli coś zawiedzie w trakcie, wszystko zostanie cofnięte, a bieżąca wersja nadal będzie działać.',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama} to teraz ${nueva}.`,
+      volver: (anterior: string) => `Wróć do poprzedniej wersji (${anterior})`,
+      confirmarVolver: 'Potwierdź powrót',
+      cambioFallo: 'Nie udało się przełączyć PHP',
+      seccionTitulo: 'Powrót do poprzedniej wersji PHP',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama} (bieżąca ${actual})`,
+    },
     avisoMaven:
       'WolfCore Dev uruchamia Mavena bezpośrednio z JDK i ze względów bezpieczeństwa nie czyta .mvn/jvm.config ani zmiennej MAVEN_OPTS. Jeśli projekt ich potrzebuje, należy uruchomić Mavena z terminala.',
     avisoRuby:

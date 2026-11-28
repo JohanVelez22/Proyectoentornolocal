@@ -1488,6 +1488,45 @@ export const idExtra: TextosParciales = {
     },
   },
   versiones: {
+    parchePhp: {
+      titulo: (rama: string, nueva: string) => `Perbarui PHP ${rama} ke ${nueva}`,
+      tituloVolver: (rama: string) => `PHP ${rama}: kembali ke versi sebelumnya`,
+      cargando: 'Memeriksa patch…',
+      fallaPlan: 'Patch PHP tidak dapat diperiksa',
+      versiones: (actual: string, nueva: string) => `Versi saat ini ${actual}; tersedia ${nueva}.`,
+      preparaTexto:
+        'Patch diunduh dengan sidik jari terverifikasi dan disimpan di sampingnya. Belum ada yang berubah.',
+      preparar: 'Siapkan',
+      prepararFallo: 'Patch tidak dapat disiapkan',
+      preparado: (actual: string) =>
+        `Patch disiapkan di samping. Situs Anda tetap memakai PHP ${actual} sampai Anda mengonfirmasi perpindahan.`,
+      copiaHecha: 'Salinan php.ini dan ekstensi Anda dibuat sebelum menyiapkan pembaruan.',
+      extensionesCopiadas: (lista: string) =>
+        `Ekstensi pihak ketiga dipindahkan ke patch: ${lista}.`,
+      avisosTitulo: 'Ekstensi yang mungkin tidak termuat',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo} dikompilasi untuk ${api} dan PHP ini adalah ${apiPhp}: mungkin tidak termuat. Tidak ada yang diaktifkan atau dinonaktifkan sendiri.`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `Situs ini memakai PHP ${rama} dan akan dimulai ulang: ${n}`,
+      sitiosMas: (n: number) => `dan ${n} lainnya`,
+      sinSitios: (rama: string) => `Tidak ada situs yang memakai PHP ${rama}.`,
+      enUso: 'PHP sedang dipakai: akan dihentikan lalu dijalankan lagi.',
+      noEnUso: 'PHP mati: tidak ada yang perlu dimulai ulang.',
+      comprobacion:
+        'Sebelum berpindah, diperiksa bahwa tidak ada php.exe atau php-cgi.exe versi ini yang masih berjalan, termasuk dari proyek; jika masih ada, tidak ada yang diubah.',
+      unaAnterior: (version: string) =>
+        `Hanya satu versi sebelumnya yang disimpan: saat berpindah, salinan ${version} dihapus.`,
+      cambiar: (nueva: string) => `Pindah ke ${nueva}`,
+      confirmarCambio: 'Konfirmasi perpindahan',
+      deshacer:
+        'Jika ada yang gagal di tengah jalan, semuanya dibatalkan dan versi saat ini tetap berfungsi.',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama} sekarang ${nueva}.`,
+      volver: (anterior: string) => `Kembali ke versi sebelumnya (${anterior})`,
+      confirmarVolver: 'Konfirmasi kembali',
+      cambioFallo: 'PHP tidak dapat diganti',
+      seccionTitulo: 'Kembali ke versi PHP sebelumnya',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama} (saat ini ${actual})`,
+    },
     avisoMaven:
       'WolfCore Dev menjalankan Maven langsung dengan JDK dan, demi keamanan, tidak membaca .mvn/jvm.config atau variabel MAVEN_OPTS. Jika proyek Anda membutuhkannya, jalankan Maven dari terminal.',
     avisoRuby:

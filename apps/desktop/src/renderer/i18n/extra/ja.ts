@@ -1506,6 +1506,44 @@ export const jaExtra: TextosParciales = {
     },
   },
   versiones: {
+    parchePhp: {
+      titulo: (rama: string, nueva: string) => `PHP ${rama} を ${nueva} に更新`,
+      tituloVolver: (rama: string) => `PHP ${rama}: 前のバージョンに戻す`,
+      cargando: 'パッチを確認しています…',
+      fallaPlan: 'PHP のパッチを確認できませんでした',
+      versiones: (actual: string, nueva: string) =>
+        `現在のバージョン ${actual}、利用可能 ${nueva}。`,
+      preparaTexto:
+        'フィンガープリントを検証してダウンロードし、横に置きます。まだ何も変わりません。',
+      preparar: '準備する',
+      prepararFallo: 'パッチを準備できませんでした',
+      preparado: (actual: string) =>
+        `パッチを横に準備しました。切り替えを確定するまで、サイトは PHP ${actual} を使い続けます。`,
+      copiaHecha: '更新を準備する前に、php.ini と拡張機能のコピーを作成しました。',
+      extensionesCopiadas: (lista: string) => `サードパーティ拡張をパッチに移しました: ${lista}。`,
+      avisosTitulo: '読み込めない可能性のある拡張',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo} は ${api} 用にビルドされており、この PHP は ${apiPhp} です。読み込めない可能性があります。拡張が自動で有効化・無効化されることはありません。`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `次のサイトは PHP ${rama} を使用しており、再起動されます: ${n}`,
+      sitiosMas: (n: number) => `他 ${n} 件`,
+      sinSitios: (rama: string) => `PHP ${rama} を使用しているサイトはありません。`,
+      enUso: 'PHP は使用中です。停止してから再び起動します。',
+      noEnUso: 'PHP は停止中です。再起動するものはありません。',
+      comprobacion:
+        '切り替える前に、このバージョンの php.exe や php-cgi.exe が（プロジェクトのものも含めて）動作していないことを確認します。残っている場合は何も変更しません。',
+      unaAnterior: (version: string) =>
+        `以前のバージョンは 1 つだけ保存されます。切り替えると ${version} のコピーが削除されます。`,
+      cambiar: (nueva: string) => `${nueva} に切り替える`,
+      confirmarCambio: '切り替えを確定',
+      deshacer: '途中で失敗した場合はすべて元に戻り、現在のバージョンが引き続き動作します。',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama} は ${nueva} になりました。`,
+      volver: (anterior: string) => `前のバージョンに戻す（${anterior}）`,
+      confirmarVolver: '戻すことを確定',
+      cambioFallo: 'PHP を切り替えられませんでした',
+      seccionTitulo: 'PHP を前のバージョンに戻す',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama}（現在 ${actual}）`,
+    },
     avisoMaven:
       'WolfCore Dev は JDK で Maven を直接起動し、セキュリティのため .mvn/jvm.config や MAVEN_OPTS 変数は読み込みません。プロジェクトで必要な場合は、ターミナルから Maven を実行してください。',
     avisoRuby:

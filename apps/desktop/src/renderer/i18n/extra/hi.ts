@@ -1423,6 +1423,42 @@ export const hiExtra: TextosParciales = {
     },
   },
   versiones: {
+    parchePhp: {
+      titulo: (rama: string, nueva: string) => `PHP ${rama} को ${nueva} पर अपडेट करें`,
+      tituloVolver: (rama: string) => `PHP ${rama}: पिछले संस्करण पर लौटें`,
+      cargando: 'पैच की जाँच हो रही है…',
+      fallaPlan: 'PHP पैच की जाँच नहीं हो सकी',
+      versiones: (actual: string, nueva: string) => `वर्तमान संस्करण ${actual}; उपलब्ध ${nueva}।`,
+      preparaTexto: 'इसे सत्यापित फ़िंगरप्रिंट के साथ डाउनलोड करके बगल में रखा जाता है। अभी कुछ नहीं बदलता।',
+      preparar: 'तैयार करें',
+      prepararFallo: 'पैच तैयार नहीं हो सका',
+      preparado: (actual: string) =>
+        `पैच बगल में तैयार है। आपके साइट तब तक PHP ${actual} का उपयोग करते रहेंगे जब तक आप बदलाव की पुष्टि नहीं करते।`,
+      copiaHecha: 'अपडेट तैयार करने से पहले आपकी php.ini और एक्सटेंशन की प्रति बनाई गई।',
+      extensionesCopiadas: (lista: string) => `तृतीय-पक्ष एक्सटेंशन पैच में ले जाए गए: ${lista}।`,
+      avisosTitulo: 'एक्सटेंशन जो लोड नहीं हो सकते',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo} को ${api} के लिए संकलित किया गया है और यह PHP ${apiPhp} है: यह लोड नहीं हो सकता। अपने आप कुछ भी सक्रिय या निष्क्रिय नहीं किया जाता।`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `ये साइट PHP ${rama} का उपयोग करते हैं और पुनः आरंभ होंगे: ${n}`,
+      sitiosMas: (n: number) => `और ${n} अन्य`,
+      sinSitios: (rama: string) => `कोई साइट PHP ${rama} का उपयोग नहीं करती।`,
+      enUso: 'PHP उपयोग में है: उसे रोककर फिर शुरू किया जाएगा।',
+      noEnUso: 'PHP बंद है: पुनः आरंभ करने को कुछ नहीं है।',
+      comprobacion:
+        'बदलने से पहले जाँचा जाता है कि इस संस्करण का कोई php.exe या php-cgi.exe चालू न हो, किसी प्रोजेक्ट का भी नहीं; कोई चालू हो तो कुछ नहीं बदला जाता।',
+      unaAnterior: (version: string) =>
+        `केवल एक पिछला संस्करण रखा जाता है: बदलने पर ${version} की प्रति हटा दी जाती है।`,
+      cambiar: (nueva: string) => `${nueva} पर बदलें`,
+      confirmarCambio: 'बदलाव की पुष्टि करें',
+      deshacer: 'यदि बीच में कुछ विफल हो, तो सब कुछ पूर्ववत हो जाता है और वर्तमान संस्करण चलता रहता है।',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama} अब ${nueva} है।`,
+      volver: (anterior: string) => `पिछले संस्करण पर लौटें (${anterior})`,
+      confirmarVolver: 'वापसी की पुष्टि करें',
+      cambioFallo: 'PHP बदला नहीं जा सका',
+      seccionTitulo: 'PHP के पिछले संस्करण पर लौटें',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama} (वर्तमान ${actual})`,
+    },
     avisoMaven:
       'WolfCore Dev Maven को सीधे JDK के साथ चलाता है और सुरक्षा के लिए .mvn/jvm.config या MAVEN_OPTS वेरिएबल नहीं पढ़ता। यदि आपके प्रोजेक्ट को उनकी ज़रूरत है, तो Maven को टर्मिनल से चलाएँ।',
     avisoRuby:

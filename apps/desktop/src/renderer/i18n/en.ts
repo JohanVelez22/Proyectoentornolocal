@@ -5686,6 +5686,47 @@ export const en: Textos = {
       instalarVerificada: (v: string) => `Install ${v} (verified)`,
       instalarIgual: 'Install unverified',
     },
+    parchePhp: {
+      titulo: (rama: string, nueva: string) => `Update PHP ${rama} to ${nueva}`,
+      tituloVolver: (rama: string) => `PHP ${rama}: go back to the previous version`,
+      cargando: 'Checking the patch…',
+      fallaPlan: 'Could not check the PHP patch',
+      versiones: (actual: string, nueva: string) =>
+        `Current version ${actual}; available ${nueva}.`,
+      preparaTexto:
+        'It is downloaded with its fingerprint verified and kept alongside. Nothing changes yet.',
+      preparar: 'Prepare',
+      prepararFallo: 'Could not prepare the patch',
+      preparado: (actual: string) =>
+        `Patch prepared alongside. Your sites keep using PHP ${actual} until you confirm the switch.`,
+      copiaHecha:
+        'A copy of your php.ini and your extensions was made before preparing the update.',
+      extensionesCopiadas: (lista: string) =>
+        `Third-party extensions moved to the patch: ${lista}.`,
+      avisosTitulo: 'Extensions that may not load',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo} was built for ${api} and this PHP is ${apiPhp}: it may not load. Nothing is enabled or disabled on its own.`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `These sites use PHP ${rama} and will restart: ${n}`,
+      sitiosMas: (n: number) => `and ${n} more`,
+      sinSitios: (rama: string) => `No site uses PHP ${rama}.`,
+      enUso: 'PHP in use: it will be stopped and started again.',
+      noEnUso: 'PHP is off: there is nothing to restart.',
+      comprobacion:
+        'Before switching, it checks that no php.exe or php-cgi.exe of this version is still running, not even from a project; if any is, nothing is changed.',
+      unaAnterior: (version: string) =>
+        `Only one previous version is kept: switching deletes the ${version} copy.`,
+      cambiar: (nueva: string) => `Switch to ${nueva}`,
+      confirmarCambio: 'Confirm the switch',
+      deshacer:
+        'If anything fails halfway, everything is undone and the current version keeps working.',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama} is now ${nueva}.`,
+      volver: (anterior: string) => `Go back to the previous version (${anterior})`,
+      confirmarVolver: 'Confirm going back',
+      cambioFallo: 'Could not switch PHP',
+      seccionTitulo: 'Go back to the previous PHP version',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama} (current ${actual})`,
+    },
     dialogoActualizar: {
       titulo: (n: string) => `Update ${n}`,
       tituloRama: (v: string) => `New version: ${v}`,

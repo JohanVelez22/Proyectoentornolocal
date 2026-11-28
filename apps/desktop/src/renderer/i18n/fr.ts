@@ -5865,6 +5865,47 @@ export const fr: Textos = {
       instalarVerificada: (v: string) => `Installer ${v} (vérifiée)`,
       instalarIgual: 'Installer sans vérification',
     },
+    parchePhp: {
+      titulo: (rama: string, nueva: string) => `Mettre à jour PHP ${rama} vers ${nueva}`,
+      tituloVolver: (rama: string) => `PHP ${rama} : revenir à la version précédente`,
+      cargando: 'Vérification du correctif…',
+      fallaPlan: 'Impossible de vérifier le correctif de PHP',
+      versiones: (actual: string, nueva: string) =>
+        `Version actuelle ${actual} ; disponible ${nueva}.`,
+      preparaTexto:
+        'Il est téléchargé avec son empreinte vérifiée et placé à côté. Rien ne change encore.',
+      preparar: 'Préparer',
+      prepararFallo: 'Impossible de préparer le correctif',
+      preparado: (actual: string) =>
+        `Correctif préparé à côté. Vos sites continuent d’utiliser PHP ${actual} tant que vous ne confirmez pas le changement.`,
+      copiaHecha:
+        'Une copie de votre php.ini et de vos extensions a été faite avant de préparer la mise à jour.',
+      extensionesCopiadas: (lista: string) =>
+        `Extensions tierces déplacées vers le correctif : ${lista}.`,
+      avisosTitulo: 'Extensions qui pourraient ne pas se charger',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo} a été compilée pour ${api} et ce PHP est ${apiPhp} : elle pourrait ne pas se charger. Rien n’est activé ni désactivé de lui-même.`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `Ces sites utilisent PHP ${rama} et seront redémarrés : ${n}`,
+      sitiosMas: (n: number) => `et ${n} de plus`,
+      sinSitios: (rama: string) => `Aucun site n’utilise PHP ${rama}.`,
+      enUso: 'PHP en cours d’utilisation : il sera arrêté puis redémarré.',
+      noEnUso: 'PHP est arrêté : il n’y a rien à redémarrer.',
+      comprobacion:
+        'Avant de changer, on vérifie qu’aucun php.exe ni php-cgi.exe de cette version ne tourne encore, même celui d’un projet ; s’il en reste un, rien n’est modifié.',
+      unaAnterior: (version: string) =>
+        `Une seule version précédente est conservée : le changement supprime la copie ${version}.`,
+      cambiar: (nueva: string) => `Passer à ${nueva}`,
+      confirmarCambio: 'Confirmer le changement',
+      deshacer:
+        'Si quelque chose échoue en cours de route, tout est annulé et la version actuelle continue de fonctionner.',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama} est maintenant en ${nueva}.`,
+      volver: (anterior: string) => `Revenir à la version précédente (${anterior})`,
+      confirmarVolver: 'Confirmer le retour',
+      cambioFallo: 'Impossible de changer PHP',
+      seccionTitulo: 'Revenir à la version précédente de PHP',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama} (actuelle ${actual})`,
+    },
     dialogoActualizar: {
       titulo: (n: string) => `Mettre à jour ${n}`,
       tituloRama: (v: string) => `Nouvelle version : ${v}`,

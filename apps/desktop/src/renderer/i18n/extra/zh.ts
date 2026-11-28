@@ -1352,6 +1352,40 @@ export const zhExtra: TextosParciales = {
     },
   },
   versiones: {
+    parchePhp: {
+      titulo: (rama: string, nueva: string) => `将 PHP ${rama} 更新到 ${nueva}`,
+      tituloVolver: (rama: string) => `PHP ${rama}：返回上一个版本`,
+      cargando: '正在检查补丁…',
+      fallaPlan: '无法检查 PHP 补丁',
+      versiones: (actual: string, nueva: string) => `当前版本 ${actual}；可用 ${nueva}。`,
+      preparaTexto: '将下载并验证指纹，然后放在一旁。目前不会更改任何内容。',
+      preparar: '准备',
+      prepararFallo: '无法准备补丁',
+      preparado: (actual: string) =>
+        `补丁已在一旁准备好。在您确认切换之前，您的站点仍使用 PHP ${actual}。`,
+      copiaHecha: '准备更新之前，已备份您的 php.ini 和扩展。',
+      extensionesCopiadas: (lista: string) => `已将第三方扩展移入补丁：${lista}。`,
+      avisosTitulo: '可能无法加载的扩展',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo} 是为 ${api} 编译的，而此 PHP 为 ${apiPhp}：可能无法加载。不会自动启用或停用任何扩展。`,
+      sitiosAfectados: (rama: string, n: number) => `这些站点使用 PHP ${rama}，将会重启：${n}`,
+      sitiosMas: (n: number) => `以及另外 ${n} 个`,
+      sinSitios: (rama: string) => `没有站点使用 PHP ${rama}。`,
+      enUso: 'PHP 正在使用：将先停止再重新启动。',
+      noEnUso: 'PHP 已关闭：无需重启任何内容。',
+      comprobacion:
+        '切换前会检查此版本的 php.exe 和 php-cgi.exe 是否仍在运行（包括项目中的）；如有残留，则不做任何更改。',
+      unaAnterior: (version: string) => `只保留一个旧版本：切换时会删除 ${version} 的副本。`,
+      cambiar: (nueva: string) => `切换到 ${nueva}`,
+      confirmarCambio: '确认切换',
+      deshacer: '如果中途出错，所有操作都会撤销，当前版本继续正常运行。',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama} 现在是 ${nueva}。`,
+      volver: (anterior: string) => `返回上一个版本（${anterior}）`,
+      confirmarVolver: '确认返回',
+      cambioFallo: '无法切换 PHP',
+      seccionTitulo: '返回上一个 PHP 版本',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama}（当前 ${actual}）`,
+    },
     avisoMaven:
       'WolfCore Dev 直接通过 JDK 启动 Maven，出于安全考虑，不会读取 .mvn/jvm.config 或 MAVEN_OPTS 变量。如果您的项目需要它们，请在终端中运行 Maven。',
     avisoRuby:

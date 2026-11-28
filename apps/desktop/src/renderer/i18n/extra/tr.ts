@@ -1488,6 +1488,45 @@ export const trExtra: TextosParciales = {
     },
   },
   versiones: {
+    parchePhp: {
+      titulo: (rama: string, nueva: string) => `PHP ${rama} sürümünü ${nueva} sürümüne güncelle`,
+      tituloVolver: (rama: string) => `PHP ${rama}: önceki sürüme dön`,
+      cargando: 'Yama denetleniyor…',
+      fallaPlan: 'PHP yaması denetlenemedi',
+      versiones: (actual: string, nueva: string) =>
+        `Geçerli sürüm ${actual}; kullanılabilir ${nueva}.`,
+      preparaTexto: 'Parmak izi doğrulanarak indirilir ve yanına konur. Henüz hiçbir şey değişmez.',
+      preparar: 'Hazırla',
+      prepararFallo: 'Yama hazırlanamadı',
+      preparado: (actual: string) =>
+        `Yama yanına hazırlandı. Siz geçişi onaylayana kadar siteleriniz PHP ${actual} kullanmaya devam eder.`,
+      copiaHecha:
+        'Güncelleme hazırlanmadan önce php.ini dosyanızın ve uzantılarınızın bir kopyası alındı.',
+      extensionesCopiadas: (lista: string) => `Üçüncü taraf uzantılar yamaya taşındı: ${lista}.`,
+      avisosTitulo: 'Yüklenmeyebilecek uzantılar',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo}, ${api} için derlenmiş ve bu PHP ${apiPhp}: yüklenmeyebilir. Hiçbir şey kendiliğinden etkinleştirilmez veya devre dışı bırakılmaz.`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `Bu siteler PHP ${rama} kullanıyor ve yeniden başlatılacak: ${n}`,
+      sitiosMas: (n: number) => `ve ${n} tane daha`,
+      sinSitios: (rama: string) => `Hiçbir site PHP ${rama} kullanmıyor.`,
+      enUso: 'PHP kullanımda: durdurulacak ve yeniden başlatılacak.',
+      noEnUso: 'PHP kapalı: yeniden başlatılacak bir şey yok.',
+      comprobacion:
+        'Değiştirmeden önce bu sürümün hiçbir php.exe veya php-cgi.exe işleminin, bir projeye ait olanların bile çalışmadığı denetlenir; çalışan varsa hiçbir şey değiştirilmez.',
+      unaAnterior: (version: string) =>
+        `Yalnızca bir önceki sürüm saklanır: değiştirirken ${version} kopyası silinir.`,
+      cambiar: (nueva: string) => `${nueva} sürümüne geç`,
+      confirmarCambio: 'Geçişi onayla',
+      deshacer:
+        'Yarıda bir şey ters giderse her şey geri alınır ve geçerli sürüm çalışmaya devam eder.',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama} artık ${nueva}.`,
+      volver: (anterior: string) => `Önceki sürüme dön (${anterior})`,
+      confirmarVolver: 'Dönüşü onayla',
+      cambioFallo: 'PHP değiştirilemedi',
+      seccionTitulo: 'Önceki PHP sürümüne dön',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama} (geçerli ${actual})`,
+    },
     avisoMaven:
       "WolfCore Dev, Maven'i doğrudan JDK ile başlatır ve güvenlik için .mvn/jvm.config dosyasını veya MAVEN_OPTS değişkenini okumaz. Projeniz bunlara ihtiyaç duyuyorsa Maven'i bir terminalden çalıştırın.",
     avisoRuby:

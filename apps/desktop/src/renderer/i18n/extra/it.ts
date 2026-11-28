@@ -1567,6 +1567,47 @@ export const itExtra: TextosParciales = {
     },
   },
   versiones: {
+    parchePhp: {
+      titulo: (rama: string, nueva: string) => `Aggiornare PHP ${rama} a ${nueva}`,
+      tituloVolver: (rama: string) => `PHP ${rama}: tornare alla versione precedente`,
+      cargando: 'Verifica della patch in corso…',
+      fallaPlan: 'Impossibile verificare la patch di PHP',
+      versiones: (actual: string, nueva: string) =>
+        `Versione attuale ${actual}; disponibile ${nueva}.`,
+      preparaTexto:
+        'Viene scaricata con l’impronta verificata e messa accanto. Per ora non cambia nulla.',
+      preparar: 'Prepara',
+      prepararFallo: 'Impossibile preparare la patch',
+      preparado: (actual: string) =>
+        `Patch preparata accanto. I suoi siti continuano a usare PHP ${actual} finché non conferma il cambio.`,
+      copiaHecha:
+        'Prima di preparare l’aggiornamento è stata fatta una copia del suo php.ini e delle sue estensioni.',
+      extensionesCopiadas: (lista: string) =>
+        `Estensioni di terze parti spostate nella patch: ${lista}.`,
+      avisosTitulo: 'Estensioni che potrebbero non caricarsi',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo} è compilata per ${api} e questo PHP è ${apiPhp}: potrebbe non caricarsi. Nulla viene attivato o disattivato da solo.`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `Questi siti usano PHP ${rama} e verranno riavviati: ${n}`,
+      sitiosMas: (n: number) => `e altri ${n}`,
+      sinSitios: (rama: string) => `Nessun sito usa PHP ${rama}.`,
+      enUso: 'PHP in uso: verrà fermato e riavviato.',
+      noEnUso: 'PHP è spento: non c’è nulla da riavviare.',
+      comprobacion:
+        'Prima del cambio si verifica che nessun php.exe né php-cgi.exe di questa versione sia ancora in esecuzione, nemmeno di un progetto; se ne resta uno, non viene modificato nulla.',
+      unaAnterior: (version: string) =>
+        `Viene conservata una sola versione precedente: con il cambio si elimina la copia ${version}.`,
+      cambiar: (nueva: string) => `Passa a ${nueva}`,
+      confirmarCambio: 'Conferma il cambio',
+      deshacer:
+        'Se qualcosa non va a metà, tutto viene annullato e la versione attuale continua a funzionare.',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama} ora è ${nueva}.`,
+      volver: (anterior: string) => `Torna alla versione precedente (${anterior})`,
+      confirmarVolver: 'Conferma il ritorno',
+      cambioFallo: 'Impossibile cambiare PHP',
+      seccionTitulo: 'Tornare alla versione precedente di PHP',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama} (attuale ${actual})`,
+    },
     avisoMaven:
       'WolfCore Dev avvia Maven direttamente con il JDK e, per sicurezza, non legge .mvn/jvm.config né la variabile MAVEN_OPTS. Se il suo progetto ne ha bisogno, esegua Maven da un terminale.',
     avisoRuby:

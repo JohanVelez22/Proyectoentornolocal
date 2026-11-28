@@ -209,7 +209,7 @@ export class ActualizadorPhp {
 
   protected validarRama(rama: unknown): asserts rama is string {
     if (typeof rama !== 'string' || !RAMA_VALIDA.test(rama) || !rama.includes('.')) {
-      throw new ErrorWolf('php.argumento_invalido', 'Rama de PHP no válida.', { campo: 'rama' });
+      throw new ErrorWolf('php.argumento_invalido', 'Versión de PHP no válida.', { campo: 'rama' });
     }
   }
 

@@ -1575,6 +1575,47 @@ export const nlExtra: TextosParciales = {
     },
   },
   versiones: {
+    parchePhp: {
+      titulo: (rama: string, nueva: string) => `PHP ${rama} bijwerken naar ${nueva}`,
+      tituloVolver: (rama: string) => `PHP ${rama}: terug naar de vorige versie`,
+      cargando: 'Patch controleren…',
+      fallaPlan: 'De PHP-patch kon niet worden gecontroleerd',
+      versiones: (actual: string, nueva: string) =>
+        `Huidige versie ${actual}; beschikbaar ${nueva}.`,
+      preparaTexto:
+        'Hij wordt gedownload met geverifieerde vingerafdruk en ernaast bewaard. Er verandert nog niets.',
+      preparar: 'Voorbereiden',
+      prepararFallo: 'De patch kon niet worden voorbereid',
+      preparado: (actual: string) =>
+        `Patch ernaast voorbereid. Uw sites blijven PHP ${actual} gebruiken tot u de wissel bevestigt.`,
+      copiaHecha:
+        'Voor het voorbereiden van de update is een kopie van uw php.ini en uw extensies gemaakt.',
+      extensionesCopiadas: (lista: string) =>
+        `Extensies van derden naar de patch verplaatst: ${lista}.`,
+      avisosTitulo: 'Extensies die mogelijk niet laden',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo} is gecompileerd voor ${api} en deze PHP is ${apiPhp}: ze laadt mogelijk niet. Er wordt niets uit zichzelf in- of uitgeschakeld.`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `Deze sites gebruiken PHP ${rama} en worden herstart: ${n}`,
+      sitiosMas: (n: number) => `en nog ${n}`,
+      sinSitios: (rama: string) => `Geen enkele site gebruikt PHP ${rama}.`,
+      enUso: 'PHP is in gebruik: het wordt gestopt en opnieuw gestart.',
+      noEnUso: 'PHP staat uit: er valt niets te herstarten.',
+      comprobacion:
+        'Vóór de wissel wordt gecontroleerd dat er geen php.exe of php-cgi.exe van deze versie meer draait, ook niet van een project; draait er nog een, dan wordt niets gewijzigd.',
+      unaAnterior: (version: string) =>
+        `Er wordt maar één vorige versie bewaard: bij de wissel wordt de kopie ${version} verwijderd.`,
+      cambiar: (nueva: string) => `Overschakelen naar ${nueva}`,
+      confirmarCambio: 'Wissel bevestigen',
+      deshacer:
+        'Gaat er halverwege iets mis, dan wordt alles ongedaan gemaakt en blijft de huidige versie werken.',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama} is nu ${nueva}.`,
+      volver: (anterior: string) => `Terug naar de vorige versie (${anterior})`,
+      confirmarVolver: 'Terugkeer bevestigen',
+      cambioFallo: 'PHP kon niet worden gewisseld',
+      seccionTitulo: 'Terug naar de vorige PHP-versie',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama} (huidig ${actual})`,
+    },
     avisoMaven:
       'WolfCore Dev start Maven rechtstreeks met de JDK en leest uit veiligheidsoverwegingen noch .mvn/jvm.config noch de variabele MAVEN_OPTS. Hebt u ze voor uw project nodig, voer Maven dan uit vanuit een terminal.',
     avisoRuby:

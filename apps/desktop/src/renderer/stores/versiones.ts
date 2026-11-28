@@ -5,6 +5,7 @@ import type {
   IdInstancia,
   IdServicioDatos,
   PlanActualizar,
+  PlanParchePhp,
   RefRespaldoDatos,
   RespaldoDatos,
   ServicioVersiones,
@@ -13,6 +14,7 @@ import type {
 import { api } from '../api';
 import { mensajeDeError } from '../utilidades/errores';
 import { textos } from '../i18n';
+import { versionDePhp } from '../utilidades/parchePhp';
 
 /** Una fila de la tabla (la forma la da el núcleo). */
 export type FilaVersion = TablaVersiones['ramas'][number]['versiones'][number];
@@ -201,6 +203,8 @@ export type DialogoVersiones =
       /** Instancias de las que se puede copiar (las otras ramas). */
       origenes: IdInstancia[];
     }
+  /** PHP: preparar un parche al lado, cambiar con confirmación y volver (nunca reemplaza solo). */
+  | { tipo: 'parchePhp'; servicio: 'php'; rama: string }
   | { tipo: 'sinHuella'; servicio: ServicioVersiones; version: string; alternativa: string | null }
   | { tipo: 'desinstalar'; servicio: ServicioVersiones; fila: FilaVersion }
   | {
@@ -222,6 +226,8 @@ export const useVersiones = defineStore('versiones', () => {
   /** Versión resaltada (la que trajo un aviso). */
   const resaltada = ref<string | null>(null);
   const respaldos = ref<RespaldoDatos[]>([]);
+  /** PHP: plan de cada versión instalada con algo que ofrecer (un parche, o volver a la anterior). */
+  const planesPhp = ref<Record<string, PlanParchePhp>>({});
 
   const filas = computed(() => filasDe(tabla.value));
   const conInstancias = computed(() => CON_INSTANCIAS.has(servicio.value));
@@ -243,6 +249,8 @@ export const useVersiones = defineStore('versiones', () => {
           .servicios.respaldosDatos(s as IdServicioDatos)
           .catch(() => []);
       } else respaldos.value = [];
+      if (s === 'php') void cargarPlanesPhp();
+      else planesPhp.value = {};
     } catch (e) {
       error.value = mensajeDeError(e);
       throw e;
@@ -364,6 +372,12 @@ export const useVersiones = defineStore('versiones', () => {
    */
   async function abrirActualizar(nueva: string, instancia: IdInstancia | null): Promise<void> {
     const s = servicio.value;
+    // PHP no se reemplaza en el sitio: se prepara al lado y se cambia con confirmación.
+    if (s === 'php') {
+      const rama = versionDePhp(nueva);
+      if (rama) dialogo.value = { tipo: 'parchePhp', servicio: 'php', rama };
+      return;
+    }
     const destino = fila(nueva);
     const actual =
       (instancia
@@ -383,6 +397,33 @@ export const useVersiones = defineStore('versiones', () => {
       sinHuella: !!destino && !verificada(destino.huella),
       plan,
     };
+  }
+
+  /** «Volver a la versión anterior» de PHP: abre el mismo diálogo, en el paso de volver. */
+  function abrirVolverPhp(rama: string): void {
+    dialogo.value = { tipo: 'parchePhp', servicio: 'php', rama };
+  }
+
+  /**
+   * PHP: lee el plan de cada versión instalada (solo lee). Las que no tienen nada que ofrecer
+   * (ya al día y sin versión anterior) no aparecen; un fallo de una no afecta a las demás.
+   */
+  async function cargarPlanesPhp(): Promise<void> {
+    if (servicio.value !== 'php') return;
+    const ramas = new Set<string>();
+    for (const f of filas.value) {
+      const r = f.instalada ? versionDePhp(f.version) : null;
+      if (r) ramas.add(r);
+    }
+    const planes: Record<string, PlanParchePhp> = {};
+    for (const r of ramas) {
+      try {
+        planes[r] = await api().php.parchePlan(r);
+      } catch {
+        // sin novedades o sin catálogo: esa versión no ofrece nada
+      }
+    }
+    if (servicio.value === 'php') planesPhp.value = planes;
   }
 
   /** Rama nueva de un servicio de datos = instancia nueva (con copia opcional). */
@@ -494,6 +535,7 @@ export const useVersiones = defineStore('versiones', () => {
     dialogo,
     resaltada,
     respaldos,
+    planesPhp,
     filas,
     conInstancias,
     cargar,
@@ -507,6 +549,8 @@ export const useVersiones = defineStore('versiones', () => {
     predeterminar,
     cambiarPuerto,
     abrirActualizar,
+    abrirVolverPhp,
+    cargarPlanesPhp,
     abrirNuevaRama,
     abrirDesdeAviso,
     confirmarActualizar,
