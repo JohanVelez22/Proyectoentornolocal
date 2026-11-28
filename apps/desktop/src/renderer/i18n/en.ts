@@ -4709,6 +4709,7 @@ export const en: Textos = {
       raizUnidadAnalizar: 'Analyze',
     },
     clienteHttp: {
+      mas: 'More',
       pestanas: {
         etiqueta: 'HTTP client sections',
         peticion: 'Request',

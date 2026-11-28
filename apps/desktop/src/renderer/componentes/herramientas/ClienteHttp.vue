@@ -31,6 +31,7 @@ import { desdeHistorial, sinReferencias } from '../../utilidades/clienteHttp';
 import { mensajeDeError } from '../../utilidades/errores';
 import Desplegable from '../Desplegable.vue';
 import EstadoVacio from '../EstadoVacio.vue';
+import MenuDesplegable from '../MenuDesplegable.vue';
 import TextoLargo from '../TextoLargo.vue';
 import AvisoServidorEjemplo from './AvisoServidorEjemplo.vue';
 import CampoSecreto from './clientehttp/CampoSecreto.vue';
@@ -144,6 +145,27 @@ async function guardar(): Promise<void> {
     await cargar();
   } catch (e) {
     message.error(mensajeDeError(e));
+  }
+}
+
+/** Acciones secundarias de la fila de la petición: las mismas que antes eran botones sueltos. */
+const opcionesMas = computed(() => [
+  { label: t.nueva, key: 'nueva' },
+  { label: t.curl.copiar, key: 'copiar' },
+  { label: t.curl.importar, key: 'importar' },
+]);
+
+function elegirMas(clave: string): void {
+  switch (clave) {
+    case 'nueva':
+      nueva();
+      break;
+    case 'copiar':
+      void copiarCurl();
+      break;
+    case 'importar':
+      importando.value = true;
+      break;
   }
 }
 
@@ -405,12 +427,12 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
           maxlength="120"
         />
         <NButton size="small" secondary @click="guardar">{{ t.guardar }}</NButton>
-        <NButton size="small" quaternary @click="nueva">{{ t.nueva }}</NButton>
-        <NButton size="small" secondary @click="copiarCurl">{{ t.curl.copiar }}</NButton>
         <NCheckbox v-model:checked="incluirCredenciales" size="small">{{
           t.curl.incluir
         }}</NCheckbox>
-        <NButton size="small" quaternary @click="importando = true">{{ t.curl.importar }}</NButton>
+        <MenuDesplegable trigger="click" alinear-fin :options="opcionesMas" @select="elegirMas">
+          <NButton size="small" secondary data-testid="http-mas">{{ t.mas }} ▾</NButton>
+        </MenuDesplegable>
       </div>
       <p class="herr-tenue">{{ t.ayudaVariables }}</p>
 

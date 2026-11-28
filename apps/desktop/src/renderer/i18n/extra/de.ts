@@ -1384,6 +1384,7 @@ export const deExtra: TextosParciales = {
       detalleAria: 'Dateiunterschiede',
     },
     clienteHttp: {
+      mas: 'Mehr',
       pestanas: {
         etiqueta: 'Bereiche des HTTP-Clients',
         peticion: 'Anfrage',

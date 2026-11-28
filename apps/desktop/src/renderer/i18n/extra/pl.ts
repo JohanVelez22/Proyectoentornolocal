@@ -1354,6 +1354,7 @@ export const plExtra: TextosParciales = {
       detalleAria: 'Różnice plików',
     },
     clienteHttp: {
+      mas: 'Więcej',
       pestanas: {
         etiqueta: 'Sekcje klienta HTTP',
         peticion: 'Żądanie',

@@ -1152,6 +1152,7 @@ export const zhExtra: TextosParciales = {
       detalleAria: '文件差异',
     },
     clienteHttp: {
+      mas: '更多',
       pestanas: {
         etiqueta: 'HTTP 客户端分区',
         peticion: '请求',

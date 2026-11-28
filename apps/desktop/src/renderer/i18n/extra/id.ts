@@ -1286,6 +1286,7 @@ export const idExtra: TextosParciales = {
       detalleAria: 'Perbedaan berkas',
     },
     clienteHttp: {
+      mas: 'Lainnya',
       pestanas: {
         etiqueta: 'Bagian klien HTTP',
         peticion: 'Permintaan',

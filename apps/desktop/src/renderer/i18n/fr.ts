@@ -4874,6 +4874,7 @@ export const fr: Textos = {
       raizUnidadAnalizar: 'Analyser',
     },
     clienteHttp: {
+      mas: 'Plus',
       pestanas: {
         etiqueta: 'Sections du client HTTP',
         peticion: 'Requête',

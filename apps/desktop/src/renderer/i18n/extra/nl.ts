@@ -1367,6 +1367,7 @@ export const nlExtra: TextosParciales = {
       detalleAria: 'Bestandsverschillen',
     },
     clienteHttp: {
+      mas: 'Meer',
       pestanas: {
         etiqueta: 'Secties van de HTTP-client',
         peticion: 'Verzoek',

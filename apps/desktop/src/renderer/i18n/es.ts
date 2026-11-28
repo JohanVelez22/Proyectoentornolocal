@@ -4739,6 +4739,7 @@ export const es = {
       raizUnidadAnalizar: 'Analizar',
     },
     clienteHttp: {
+      mas: 'Más',
       pestanas: {
         etiqueta: 'Secciones del cliente HTTP',
         peticion: 'Petición',

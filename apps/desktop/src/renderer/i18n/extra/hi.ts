@@ -1218,6 +1218,7 @@ export const hiExtra: TextosParciales = {
       detalleAria: 'फ़ाइल के अंतर',
     },
     clienteHttp: {
+      mas: 'और',
       pestanas: {
         etiqueta: 'HTTP क्लाइंट के अनुभाग',
         peticion: 'अनुरोध',

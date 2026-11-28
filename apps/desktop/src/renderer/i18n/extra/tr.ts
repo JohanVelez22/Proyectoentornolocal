@@ -1284,6 +1284,7 @@ export const trExtra: TextosParciales = {
       detalleAria: 'Dosya farkları',
     },
     clienteHttp: {
+      mas: 'Daha fazla',
       pestanas: {
         etiqueta: 'HTTP istemcisi bölümleri',
         peticion: 'İstek',

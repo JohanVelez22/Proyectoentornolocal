@@ -1299,6 +1299,7 @@ export const jaExtra: TextosParciales = {
       detalleAria: 'ファイルの差分',
     },
     clienteHttp: {
+      mas: 'その他',
       pestanas: {
         etiqueta: 'HTTP クライアントのセクション',
         peticion: 'リクエスト',

@@ -1256,6 +1256,7 @@ export const koExtra: TextosParciales = {
       detalleAria: '파일 차이점',
     },
     clienteHttp: {
+      mas: '더 보기',
       pestanas: {
         etiqueta: 'HTTP 클라이언트 섹션',
         peticion: '요청',

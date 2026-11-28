@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { diccionarios } from '../src/renderer/i18n';
 import { GUIA_BOTONES } from '../src/renderer/utilidades/guiaBotones';
 
 const fuente = (...r: string[]): string =>
@@ -82,6 +83,35 @@ describe('guía de botones: Correo y Ajustes', () => {
     for (const clave of ['mostrarAsistente = true', 'tomarInstantanea']) {
       const x = b.find((y) => y.includes(clave));
       expect(x, clave).toMatch(/\ssecondary\b/);
+    }
+  });
+});
+
+describe('guía de botones: Cliente HTTP con menú «Más ▾»', () => {
+  const s = fuente('componentes', 'herramientas', 'ClienteHttp.vue');
+
+  it('«Guardar» sigue siendo secundario y las otras tres acciones salen del menú', () => {
+    expect(s).toContain('<MenuDesplegable');
+    const b = botones(s);
+    const guardar = b.find((x) => x.includes('@click="guardar"'));
+    expect(guardar).toMatch(/\ssecondary\b/);
+    for (const accion of ['nueva', 'copiarCurl', 'importando = true']) {
+      expect(
+        b.some((x) => x.includes(`@click="${accion}"`)),
+        `${accion} ya no es un botón de la fila`,
+      ).toBe(false);
+    }
+  });
+
+  it('las opciones del menú llaman a las mismas funciones que los botones de antes', () => {
+    expect(s).toMatch(/case 'nueva':\s*nueva\(\)/);
+    expect(s).toMatch(/case 'copiar':\s*void copiarCurl\(\)|case 'copiar':\s*copiarCurl\(\)/);
+    expect(s).toMatch(/case 'importar':\s*importando\.value = true/);
+  });
+
+  it('«Más» existe en los 16 idiomas', () => {
+    for (const [id, d] of Object.entries(diccionarios)) {
+      expect(d.herramientas.clienteHttp.mas.length, id).toBeGreaterThan(1);
     }
   });
 });

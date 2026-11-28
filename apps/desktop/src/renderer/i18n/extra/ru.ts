@@ -1340,6 +1340,7 @@ export const ruExtra: TextosParciales = {
       detalleAria: 'Различия файлов',
     },
     clienteHttp: {
+      mas: 'Ещё',
       pestanas: {
         etiqueta: 'Разделы HTTP-клиента',
         peticion: 'Запрос',

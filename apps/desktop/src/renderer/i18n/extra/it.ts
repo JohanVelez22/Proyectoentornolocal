@@ -1357,6 +1357,7 @@ export const itExtra: TextosParciales = {
       detalleAria: 'Differenze del file',
     },
     clienteHttp: {
+      mas: 'Altro',
       pestanas: {
         etiqueta: 'Sezioni del client HTTP',
         peticion: 'Richiesta',

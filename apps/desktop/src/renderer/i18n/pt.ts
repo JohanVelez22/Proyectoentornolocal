@@ -4757,6 +4757,7 @@ export const pt: Textos = {
       raizUnidadAnalizar: 'Analisar',
     },
     clienteHttp: {
+      mas: 'Mais',
       pestanas: {
         etiqueta: 'Seções do cliente HTTP',
         peticion: 'Requisição',

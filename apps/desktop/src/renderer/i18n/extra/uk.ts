@@ -1337,6 +1337,7 @@ export const ukExtra: TextosParciales = {
       detalleAria: 'Відмінності файлів',
     },
     clienteHttp: {
+      mas: 'Ще',
       pestanas: {
         etiqueta: 'Розділи HTTP-клієнта',
         peticion: 'Запит',
