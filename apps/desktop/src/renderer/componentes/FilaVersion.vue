@@ -213,11 +213,11 @@ const huellaTexto = computed(() =>
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   min-width: 0;
-  padding: 7px 9px;
+  padding: var(--wc-esp-2) var(--wc-esp-2);
   border: 1px solid rgba(128, 128, 128, 0.2);
-  border-radius: 9px;
+  border-radius: var(--wc-radio-md);
 }
 .tarjeta.resaltada {
   background: rgba(var(--acento-rgb), 0.12);
@@ -225,7 +225,7 @@ const huellaTexto = computed(() =>
 .linea {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   min-width: 0;
 }
 .numero {
@@ -234,7 +234,7 @@ const huellaTexto = computed(() =>
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--fuente-mono);
-  font-size: 14px;
+  font-size: var(--wc-texto-md);
   font-weight: 600;
 }
 .tarjeta:not(.instalada) .numero {
@@ -257,18 +257,18 @@ const huellaTexto = computed(() =>
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
   min-width: 0;
 }
 /* Marcas: texto con los colores de contraste AA de cada tema y un borde del mismo color. */
 .marca {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 0 6px;
+  gap: var(--wc-esp-1);
+  padding: 0 var(--wc-esp-2);
   border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: 11.5px;
+  border-radius: var(--wc-radio-completo);
+  font-size: var(--wc-texto-xs);
   line-height: 18px;
   white-space: nowrap;
 }
@@ -285,7 +285,7 @@ const huellaTexto = computed(() =>
   color: var(--texto-peligro);
 }
 .etiqueta-puerto {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.75;
 }
 .puerto {

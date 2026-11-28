@@ -242,11 +242,11 @@ watch(
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   min-width: 0;
   box-sizing: border-box;
-  padding: 16px;
-  border-radius: 12px;
+  padding: var(--wc-esp-4);
+  border-radius: var(--wc-radio-lg);
   border: 1px solid rgba(128, 128, 128, 0.2);
   background: rgba(128, 128, 128, 0.045);
   transition: border-color 0.2s ease;
@@ -257,14 +257,14 @@ watch(
 .cabeza {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .icono {
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 9px;
+  border-radius: var(--wc-radio-md);
   background: rgba(var(--acento-rgb), 0.12);
   color: var(--texto-enlace);
   flex: none;
@@ -275,11 +275,11 @@ watch(
 }
 .titulo h3 {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--wc-texto-md);
   font-weight: 600;
 }
 .version {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .version.numero {
@@ -288,11 +288,11 @@ watch(
 .datos {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin: 0;
 }
 .datos dt {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;
@@ -300,26 +300,26 @@ watch(
 .datos dd {
   margin: 2px 0 0;
   font-family: var(--fuente-mono);
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
 }
 .datos dd.detalle {
   font-family: var(--fuente);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.76;
 }
 .mensaje {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.76;
 }
 .progreso {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 12px;
+  gap: var(--wc-esp-2);
+  font-size: var(--wc-texto-xs);
 }
 .aparte {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.76;
   text-align: right;
 }

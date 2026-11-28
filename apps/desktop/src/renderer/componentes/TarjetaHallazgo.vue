@@ -155,8 +155,8 @@ const resultado = computed(() => {
 
 <style scoped>
 .hallazgo {
-  padding: 14px 16px;
-  border-radius: 12px;
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border-radius: var(--wc-radio-lg);
   border: 1px solid rgba(128, 128, 128, 0.2);
   border-left-width: 4px;
 }
@@ -172,24 +172,24 @@ const resultado = computed(() => {
 .cabeza {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
 .ver {
-  margin-top: 6px;
+  margin-top: var(--wc-esp-2);
 }
 .detalles {
-  margin-top: 4px;
+  margin-top: var(--wc-esp-1);
 }
 .fila-enlaces {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 16px;
+  gap: var(--wc-esp-1) var(--wc-esp-4);
 }
 .evidencia {
-  margin: 4px 0 0;
-  font-size: 12px;
+  margin: var(--wc-esp-1) 0 0;
+  font-size: var(--wc-texto-xs);
   opacity: 0.8;
   overflow-wrap: anywhere;
 }
@@ -198,26 +198,26 @@ const resultado = computed(() => {
 }
 .etiqueta {
   opacity: 0.9;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
 }
 .reparacion p {
-  margin: 10px 0 8px;
+  margin: var(--wc-esp-2) 0 var(--wc-esp-2);
   line-height: 1.5;
 }
 .comando {
-  margin: 0 0 8px;
-  padding: 8px 10px;
-  border-radius: 8px;
+  margin: 0 0 var(--wc-esp-2);
+  padding: var(--wc-esp-2) var(--wc-esp-2);
+  border-radius: var(--wc-radio-md);
   background: rgba(128, 128, 128, 0.12);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .nota {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.75;
 }
 .resultado {
-  margin-top: 10px;
+  margin-top: var(--wc-esp-2);
 }
 </style>

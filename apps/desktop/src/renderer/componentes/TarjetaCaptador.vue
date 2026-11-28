@@ -118,9 +118,9 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: 12px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border-radius: var(--wc-radio-lg);
   border: 1px solid rgba(128, 128, 128, 0.2);
   background: rgba(128, 128, 128, 0.04);
 }
@@ -131,14 +131,14 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .icono {
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 9px;
+  border-radius: var(--wc-radio-md);
   background: rgba(var(--acento-rgb), 0.12);
   color: var(--texto-enlace);
   flex: none;
@@ -152,14 +152,14 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14.5px;
+  font-size: var(--wc-texto-md);
 }
 /* La etiqueta (opcional, elegido) va bajo el nombre; la fila reserva su alto en todas las tarjetas. */
 .etiquetas {
   overflow: hidden;
   display: flex;
   flex-wrap: nowrap;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   min-height: 22px;
   margin-top: 2px;
 }
@@ -177,35 +177,35 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
   white-space: nowrap;
 }
 .tenue {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .aviso {
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
 }
 .datos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 16px;
+  gap: var(--wc-esp-2) var(--wc-esp-4);
   margin: 0;
 }
 .dato dt {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;
 }
 .dato dd {
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
 }
 .dato code {
   font-family: var(--fuente-mono);
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
 }
 .botones {
   margin-top: auto;
   display: flex;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
 </style>
