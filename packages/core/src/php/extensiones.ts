@@ -13,6 +13,7 @@ import { ErrorWolf } from '../errores';
 import type { Ejecutor } from '../plataforma/tipos';
 import type { Rutas } from '../rutas';
 import type { IniPhp } from './ini';
+import type { GuardiaRamaPhp } from './guardiaCambio';
 
 /** Extensiones que PHP carga con `zend_extension` (las demás van con `extension`). */
 const ZEND = new Set(['opcache', 'xdebug']);
@@ -113,6 +114,8 @@ export function varianteDeInfo(info: string): VarianteExtensionPhp | null {
 
 export interface DepsExtensionesPhp {
   rutas: Rutas;
+  /** Falla rápido si la versión se está cambiando (actualización de parche). */
+  guardia?: GuardiaRamaPhp;
   ini: IniPhp;
   exec: Ejecutor;
   phpCli(rama: string): string;
@@ -179,6 +182,7 @@ export class ExtensionesPhp {
 
   /** Activa (solo si la DLL está en ext/ de esa rama) o desactiva una extensión. */
   async activar(rama: string, nombre: string, activa: boolean): Promise<void> {
+    this.d.guardia?.exigir(rama);
     const n = validarNombre(nombre);
     if (typeof activa !== 'boolean') {
       throw new ErrorWolf('php.argumento_invalido', 'Estado no válido.', { campo: 'activa' });
@@ -218,6 +222,7 @@ export class ExtensionesPhp {
    * un host permitido y con su SHA-256) y la activa.
    */
   async instalar(rama: string, nombre: string): Promise<void> {
+    this.d.guardia?.exigir(rama);
     const { n, dll, destino, actual } = await this.descargarParaRama(rama, nombre);
     if (actual?.equals(dll)) {
       await this.activar(rama, n, true);
@@ -240,6 +245,7 @@ export class ExtensionesPhp {
    * como en `instalar` (prueba, reinicio y vuelta atrás). `cambiada`: si la DLL es otra.
    */
   async instalarArchivo(rama: string, nombre: string): Promise<{ cambiada: boolean }> {
+    this.d.guardia?.exigir(rama);
     const { n, dll, destino, actual } = await this.descargarParaRama(rama, nombre);
     if (actual?.equals(dll)) return { cambiada: false };
     if (await this.cambiarSiActiva(rama, n, destino, dll)) return { cambiada: true };

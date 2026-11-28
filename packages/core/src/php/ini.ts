@@ -7,6 +7,7 @@ import { copiaConFecha } from '../herramientas/copiaConFecha';
 import { renombrarConReintentos } from '../https/confianza';
 import type { Ejecutor } from '../plataforma/tipos';
 import type { Rutas } from '../rutas';
+import type { GuardiaRamaPhp } from './guardiaCambio';
 
 /** Tamaño máximo de un php.ini que se acepta para guardar. */
 export const MAX_BYTES_INI = 1024 * 1024;
@@ -323,6 +324,8 @@ export interface RespaldoIni {
 
 export interface DepsIniPhp {
   rutas: Rutas;
+  /** Falla rápido si la versión se está cambiando (actualización de parche). */
+  guardia?: GuardiaRamaPhp;
   exec: Ejecutor;
   /** Ruta del php CLI de la rama (se usa para probar el ini). */
   phpCli(rama: string): string;
@@ -462,6 +465,7 @@ export class IniPhp {
    */
   async guardar(rama: string, nuevo: string): Promise<{ respaldo: string }> {
     const r = await this.rama(rama);
+    this.d.guardia?.exigir(r);
     validarTexto(nuevo);
     return this.enCola(r, () => this.guardarEnCola(r, nuevo));
   }
@@ -547,6 +551,7 @@ export class IniPhp {
   /** Vuelve a aplicar una copia (con la misma prueba, copia previa y vuelta atrás). */
   async restaurar(rama: string, respaldo: string): Promise<{ respaldo: string }> {
     const r = await this.rama(rama);
+    this.d.guardia?.exigir(r);
     const lista = await this.respaldos(r);
     if (typeof respaldo !== 'string' || !lista.some((x) => x.nombre === respaldo)) {
       throw new ErrorWolf('php.respaldo_no_existe', 'Esa copia del php.ini no existe.');

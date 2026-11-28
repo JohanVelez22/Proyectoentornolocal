@@ -234,6 +234,7 @@ import {
   procesosPhpDeCarpeta,
 } from './php/actualizarParche';
 import { ExtensionesPhp } from './php/extensiones';
+import { GuardiaCambioPhp } from './php/guardiaCambio';
 import { IniPhp } from './php/ini';
 import { puertoResponde } from './procesos/sonda';
 import { UrlBase } from './sitios/urlbase';
@@ -1100,6 +1101,8 @@ export class Nucleo {
       ...(o.sonda ? { sonda: o.sonda } : {}),
     });
     const cerrojosServicio = new CerrojosServicio();
+    // Marca «versión de PHP en cambio»: la respetan Servicios, el ini y las extensiones.
+    const guardiaPhp = new GuardiaCambioPhp();
     const instalador = new Instalador(rutas, eventos, o.fetch ?? fetch, {
       cerrojos: cerrojosServicio,
       exec: o.ejecutor ?? ejecutorPorDefecto,
@@ -1196,6 +1199,7 @@ export class Nucleo {
     // eslint-disable-next-line prefer-const
     let lanRef!: GestorLan;
     const servicios: Servicios = new Servicios({
+      guardiaPhp,
       cerrojos: cerrojosServicio,
       instalarVersion: async (servicio, version, opciones) => {
         const v = await catalogoRef.buscar(servicio, version);
@@ -1483,6 +1487,7 @@ export class Nucleo {
     const sondaPhp = o.sonda ?? ((p: number) => puertoResponde(p));
     const phpCli = (r: string): string => path.join(rutas.bin('php', r), nombreEjecutable('php'));
     const iniPhp = new IniPhp({
+      guardia: guardiaPhp,
       rutas,
       exec,
       phpCli,
@@ -1509,6 +1514,7 @@ export class Nucleo {
       },
     });
     const extensionesPhp = new ExtensionesPhp({
+      guardia: guardiaPhp,
       rutas,
       ini: iniPhp,
       exec,
@@ -1518,6 +1524,7 @@ export class Nucleo {
     });
     // Actualizar un parche de PHP: se prepara al lado y solo se cambia con confirmación (F1).
     const actualizadorPhp = new ActualizadorPhp({
+      guardia: guardiaPhp,
       rutas,
       instalador,
       catalogo: { listar: (s, f) => catalogoRef.listar(s, f) },

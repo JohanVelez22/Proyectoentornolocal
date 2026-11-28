@@ -26,6 +26,7 @@ import { nombreBibliotecaPhp, nombreEjecutable } from '../plataforma/sistema';
 import type { Ejecutor, ProcesoUsuario } from '../plataforma/tipos';
 import { ARGS_PRUEBA_INI, ARGS_PRUEBA_INI_SITIO, copiaIni, salidaConFallos } from './ini';
 import { medirCarpeta } from '../servicios/actualizar';
+import type { GuardiaCambioPhp } from './guardiaCambio';
 
 /**
  * Actualización de un parche de PHP sin romper los sitios (F1, idea 10).
@@ -125,6 +126,8 @@ export interface DepsActualizadorPhp {
   intentosPrimerRenombrado?: number;
   espacioLibre?: (carpeta: string) => Promise<number>;
   escribirEstado?: (ruta: string, texto: string) => Promise<void>;
+  /** Marca «versión en cambio» (encender, apagar, ini y extensiones fallan rápido mientras dura). */
+  guardia?: GuardiaCambioPhp;
   /** Borra una carpeta guardada (pruebas: inyectar un fallo). */
   borrar?: (ruta: string) => Promise<void>;
 }
@@ -657,7 +660,10 @@ export class ActualizadorPhp {
       );
     }
     this.validarRama(rama);
-    return this.d.cerrojos.con('php', () => this.intercambiarBajoCerrojo(rama, modo));
+    return this.d.cerrojos.con('php', () => {
+      const hacer = (): Promise<ResultadoCambioParche> => this.intercambiarBajoCerrojo(rama, modo);
+      return this.d.guardia ? this.d.guardia.durante(rama, hacer) : hacer();
+    });
   }
 
   private async intercambiarBajoCerrojo(

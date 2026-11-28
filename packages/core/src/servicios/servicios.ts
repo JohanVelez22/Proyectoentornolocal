@@ -34,8 +34,11 @@ import {
 import { ServicioPhp } from './php';
 import type { ProcesosProyecto } from '../proyectos/procesos';
 import type { UsoBase, UsoSitio } from './usoBases';
+import type { GuardiaRamaPhp } from '../php/guardiaCambio';
 
 export interface DepsServicios {
+  /** Marca «versión de PHP en cambio»: encender o apagar esa versión falla rápido. */
+  guardiaPhp?: GuardiaRamaPhp;
   rutas: Rutas;
   /** Cerrojo por servicio compartido con el instalador y la limpieza de versiones. */
   cerrojos?: CerrojosServicio;
@@ -297,6 +300,7 @@ export class Servicios {
 
   /** Pool compartido de la rama y, detrás, los pools propios de sus sitios. */
   private async iniciarRama(rama: string): Promise<void> {
+    this.d.guardiaPhp?.exigir(rama);
     await this.php.iniciar(rama);
     try {
       await this.d.poolsSitio?.iniciarRama(rama);
@@ -310,6 +314,7 @@ export class Servicios {
   }
 
   private async detenerRama(rama: string): Promise<void> {
+    this.d.guardiaPhp?.exigir(rama);
     await this.d.poolsSitio?.detenerRama(rama);
     await this.php.detener(rama);
   }
@@ -457,7 +462,11 @@ export class Servicios {
     }
     try {
       await this.nginx.detener();
-      for (const v of await this.d.instalador.instalados('php')) await this.detenerRama(v);
+      for (const v of await this.d.instalador.instalados('php')) {
+        // Una versión que se está cambiando la apaga el propio cambio; apagar todo no se atasca.
+        if (this.d.guardiaPhp?.estaEnCambio(v)) continue;
+        await this.detenerRama(v);
+      }
     } catch (e) {
       errores.push(e);
     }
