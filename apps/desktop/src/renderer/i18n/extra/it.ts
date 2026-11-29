@@ -35,6 +35,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'bd.diagrama_invalido':
+        'Non è stato possibile salvare il diagramma: il contenuto non è valido.',
       'ia.combo_cambio':
         "Il .env è cambiato dopo l'anteprima: la riveda prima di applicare il combo.",
       'ia.combo_quita_clave':
@@ -2587,5 +2589,28 @@ export const itExtra: TextosParciales = {
       omitida: (version: string) => `Versione saltata: ${version}`,
       volverAvisar: 'Avvisa di nuovo',
     },
+  },
+  diagramaBd: {
+    boton: 'Vedi diagramma',
+    titulo: (base: string) => `Diagramma di ${base}`,
+    descripcion:
+      'Sola lettura: tabelle, chiavi e relazioni disegnate, con zoom e trascinamento. Nessun dato delle sue tabelle viene letto.',
+    ayuda:
+      'Trascini lo sfondo per spostarsi e usi la rotella del mouse per ingrandire o ridurre. Faccia clic su una tabella per evidenziarne le relazioni.',
+    calculando: 'Calcolo del diagramma…',
+    error: 'Non è stato possibile disegnare il diagramma del database.',
+    recortado: (mostradas: number, total: number) =>
+      `Sono disegnate ${mostradas} tabelle su ${total}: quelle più vicine alla tabella scelta. Scelga un’altra tabella per vederla con le sue relazioni.`,
+    fueraDeVista: (n: number) => `Relazioni con tabelle fuori vista: ${n}`,
+    enfocar: 'Tabella di riferimento',
+    buscar: 'Cerca una tabella…',
+    acercar: 'Ingrandisci',
+    alejar: 'Riduci',
+    ajustar: 'Adatta alla finestra',
+    lienzo: 'Diagramma delle tabelle del database e delle loro relazioni',
+    tabla: (nombre: string, columnas: number) => `Tabella ${nombre} (${columnas} colonne)`,
+    otrasColumnas: (n: number) => `Altre colonne: ${n}`,
+    fk: 'FK',
+    leyenda: 'PK: chiave primaria. FK: chiave esterna.',
   },
 };

@@ -30,6 +30,7 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'bd.diagrama_invalido': '다이어그램을 저장할 수 없습니다. 내용이 올바르지 않습니다.',
       'ia.combo_cambio':
         '미리 보기 이후 .env가 변경되었습니다. 콤보를 적용하기 전에 다시 확인해 주세요.',
       'ia.combo_quita_clave':
@@ -2437,5 +2438,28 @@ export const koExtra: TextosParciales = {
       omitida: (version: string) => `건너뛴 버전: ${version}`,
       volverAvisar: '다시 알림',
     },
+  },
+  diagramaBd: {
+    boton: '다이어그램 보기',
+    titulo: (base: string) => `${base} 다이어그램`,
+    descripcion:
+      '읽기 전용: 테이블, 키, 관계를 확대/축소와 끌기가 가능한 그림으로 표시합니다. 테이블의 데이터는 읽지 않습니다.',
+    ayuda:
+      '배경을 끌어 이동하고 마우스 휠로 확대하거나 축소하십시오. 테이블을 클릭하면 해당 관계가 강조됩니다.',
+    calculando: '다이어그램을 계산하는 중…',
+    error: '데이터베이스 다이어그램을 그릴 수 없습니다.',
+    recortado: (mostradas: number, total: number) =>
+      `테이블 ${total}개 중 ${mostradas}개를 표시합니다(선택한 테이블과 가까운 순). 다른 테이블을 선택하면 해당 테이블과 관계를 볼 수 있습니다.`,
+    fueraDeVista: (n: number) => `화면 밖 테이블과의 관계: ${n}`,
+    enfocar: '중심 테이블',
+    buscar: '테이블 검색…',
+    acercar: '확대',
+    alejar: '축소',
+    ajustar: '창에 맞춤',
+    lienzo: '데이터베이스 테이블과 관계 다이어그램',
+    tabla: (nombre: string, columnas: number) => `테이블 ${nombre}(열 ${columnas}개)`,
+    otrasColumnas: (n: number) => `기타 열: ${n}`,
+    fk: 'FK',
+    leyenda: 'PK: 기본 키. FK: 외래 키.',
   },
 };

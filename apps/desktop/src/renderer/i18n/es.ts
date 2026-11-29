@@ -96,6 +96,7 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'bd.diagrama_invalido': 'No se pudo guardar el diagrama: su contenido no es válido.',
       'ia.combo_cambio':
         'El .env cambió desde la vista previa: vuelva a mirarla antes de aplicar el combo.',
       'ia.combo_quita_clave':
@@ -7528,6 +7529,29 @@ export const es = {
     vacioTitulo: 'Esta base no tiene tablas',
     vacioTexto:
       'Cuando cree tablas (por ejemplo, con las migraciones de su proyecto) aparecerán aquí.',
+  },
+  diagramaBd: {
+    boton: 'Ver diagrama',
+    titulo: (base: string) => `Diagrama de ${base}`,
+    descripcion:
+      'Solo lectura: tablas, claves y relaciones dibujadas, con zoom y arrastre. No se lee ningún dato de sus tablas.',
+    ayuda:
+      'Arrastre el fondo para moverse y use la rueda del ratón para acercar o alejar. Pulse una tabla para resaltar sus relaciones.',
+    calculando: 'Calculando el diagrama…',
+    error: 'No se pudo dibujar el diagrama de la base.',
+    recortado: (mostradas: number, total: number) =>
+      `Se dibujan ${mostradas} de ${total} tablas: las más cercanas a la elegida. Elija otra tabla para verla con sus relaciones.`,
+    fueraDeVista: (n: number) => `Relaciones con tablas fuera de la vista: ${n}`,
+    enfocar: 'Tabla de enfoque',
+    buscar: 'Buscar una tabla…',
+    acercar: 'Acercar',
+    alejar: 'Alejar',
+    ajustar: 'Ajustar a la ventana',
+    lienzo: 'Diagrama de las tablas de la base y sus relaciones',
+    tabla: (nombre: string, columnas: number) => `Tabla ${nombre} (${columnas} columnas)`,
+    otrasColumnas: (n: number) => `Otras columnas: ${n}`,
+    fk: 'FK',
+    leyenda: 'PK: clave primaria. FK: clave foránea.',
   },
   avisoPlegable: {
     verDetalles: 'Ver detalles',

@@ -36,6 +36,7 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'bd.diagrama_invalido': 'Het diagram kon niet worden opgeslagen: de inhoud is ongeldig.',
       'ia.combo_cambio':
         'De .env is gewijzigd sinds het voorbeeld: bekijk het opnieuw voordat u de combo toepast.',
       'ia.combo_quita_clave':
@@ -2605,5 +2606,28 @@ export const nlExtra: TextosParciales = {
       omitida: (version: string) => `Overgeslagen versie: ${version}`,
       volverAvisar: 'Opnieuw melden',
     },
+  },
+  diagramaBd: {
+    boton: 'Diagram bekijken',
+    titulo: (base: string) => `Diagram van ${base}`,
+    descripcion:
+      'Alleen lezen: tabellen, sleutels en relaties worden getekend, met zoomen en slepen. Er worden geen gegevens uit uw tabellen gelezen.',
+    ayuda:
+      'Sleep de achtergrond om te verplaatsen en gebruik het muiswiel om in of uit te zoomen. Klik op een tabel om de relaties te markeren.',
+    calculando: 'Diagram berekenen…',
+    error: 'Het diagram van de database kon niet worden getekend.',
+    recortado: (mostradas: number, total: number) =>
+      `${mostradas} van ${total} tabellen getoond: die het dichtst bij de gekozen tabel liggen. Kies een andere tabel om die met haar relaties te zien.`,
+    fueraDeVista: (n: number) => `Relaties met tabellen buiten beeld: ${n}`,
+    enfocar: 'Focustabel',
+    buscar: 'Tabel zoeken…',
+    acercar: 'Inzoomen',
+    alejar: 'Uitzoomen',
+    ajustar: 'Aan venster aanpassen',
+    lienzo: 'Diagram van de databasetabellen en hun relaties',
+    tabla: (nombre: string, columnas: number) => `Tabel ${nombre} (${columnas} kolommen)`,
+    otrasColumnas: (n: number) => `Overige kolommen: ${n}`,
+    fk: 'FK',
+    leyenda: 'PK: primaire sleutel. FK: vreemde sleutel.',
   },
 };

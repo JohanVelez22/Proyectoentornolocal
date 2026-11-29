@@ -36,6 +36,8 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'bd.diagrama_invalido':
+        'Das Diagramm konnte nicht gespeichert werden: Der Inhalt ist ungültig.',
       'ia.combo_cambio':
         'Die .env hat sich seit der Vorschau geändert: Sehen Sie sich die Vorschau erneut an, bevor Sie die Kombination anwenden.',
       'ia.combo_quita_clave':
@@ -2631,5 +2633,28 @@ export const deExtra: TextosParciales = {
       omitida: (version: string) => `Übersprungene Version: ${version}`,
       volverAvisar: 'Wieder benachrichtigen',
     },
+  },
+  diagramaBd: {
+    boton: 'Diagramm anzeigen',
+    titulo: (base: string) => `Diagramm von ${base}`,
+    descripcion:
+      'Nur Lesezugriff: Tabellen, Schlüssel und Beziehungen werden gezeichnet, mit Zoom und Ziehen. Es werden keine Daten aus Ihren Tabellen gelesen.',
+    ayuda:
+      'Ziehen Sie den Hintergrund, um sich zu bewegen, und nutzen Sie das Mausrad zum Vergrößern oder Verkleinern. Klicken Sie auf eine Tabelle, um ihre Beziehungen hervorzuheben.',
+    calculando: 'Diagramm wird berechnet…',
+    error: 'Das Diagramm der Datenbank konnte nicht gezeichnet werden.',
+    recortado: (mostradas: number, total: number) =>
+      `${mostradas} von ${total} Tabellen werden gezeichnet: die der gewählten am nächsten liegenden. Wählen Sie eine andere Tabelle, um sie mit ihren Beziehungen zu sehen.`,
+    fueraDeVista: (n: number) => `Beziehungen zu Tabellen außerhalb der Ansicht: ${n}`,
+    enfocar: 'Fokustabelle',
+    buscar: 'Tabelle suchen…',
+    acercar: 'Vergrößern',
+    alejar: 'Verkleinern',
+    ajustar: 'An Fenster anpassen',
+    lienzo: 'Diagramm der Datenbanktabellen und ihrer Beziehungen',
+    tabla: (nombre: string, columnas: number) => `Tabelle ${nombre} (${columnas} Spalten)`,
+    otrasColumnas: (n: number) => `Weitere Spalten: ${n}`,
+    fk: 'FK',
+    leyenda: 'PK: Primärschlüssel. FK: Fremdschlüssel.',
   },
 };

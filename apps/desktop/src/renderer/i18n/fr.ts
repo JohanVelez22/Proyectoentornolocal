@@ -103,6 +103,8 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'bd.diagrama_invalido':
+        'Le diagramme n’a pas pu être enregistré : son contenu n’est pas valide.',
       'ia.combo_cambio':
         "Le .env a changé depuis l'aperçu : regardez-le de nouveau avant d'appliquer le combo.",
       'ia.combo_quita_clave':
@@ -7725,6 +7727,29 @@ export const fr: Textos = {
     vacioTitulo: "Cette base n'a aucune table",
     vacioTexto:
       'Lorsque vous créerez des tables (par exemple avec les migrations de votre projet), elles apparaîtront ici.',
+  },
+  diagramaBd: {
+    boton: 'Voir le diagramme',
+    titulo: (base: string) => `Diagramme de ${base}`,
+    descripcion:
+      'Lecture seule : tables, clés et relations dessinées, avec zoom et glisser. Aucune donnée de vos tables n’est lue.',
+    ayuda:
+      'Faites glisser l’arrière-plan pour vous déplacer et utilisez la molette pour zoomer ou dézoomer. Cliquez sur une table pour mettre ses relations en évidence.',
+    calculando: 'Calcul du diagramme…',
+    error: 'Le diagramme de la base n’a pas pu être dessiné.',
+    recortado: (mostradas: number, total: number) =>
+      `${mostradas} tables sur ${total} affichées : les plus proches de celle choisie. Choisissez une autre table pour la voir avec ses relations.`,
+    fueraDeVista: (n: number) => `Relations avec des tables hors de la vue : ${n}`,
+    enfocar: 'Table au centre',
+    buscar: 'Rechercher une table…',
+    acercar: 'Zoom avant',
+    alejar: 'Zoom arrière',
+    ajustar: 'Ajuster à la fenêtre',
+    lienzo: 'Diagramme des tables de la base et de leurs relations',
+    tabla: (nombre: string, columnas: number) => `Table ${nombre} (${columnas} colonnes)`,
+    otrasColumnas: (n: number) => `Autres colonnes : ${n}`,
+    fk: 'FK',
+    leyenda: 'PK : clé primaire. FK : clé étrangère.',
   },
   avisoPlegable: {
     verDetalles: 'Afficher les détails',

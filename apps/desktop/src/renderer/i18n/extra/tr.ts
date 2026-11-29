@@ -34,6 +34,7 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'bd.diagrama_invalido': 'Diyagram kaydedilemedi: içeriği geçerli değil.',
       'ia.combo_cambio':
         '.env önizlemeden sonra değişti: komboyu uygulamadan önce yeniden inceleyin.',
       'ia.combo_quita_clave':
@@ -2486,5 +2487,28 @@ export const trExtra: TextosParciales = {
       omitida: (version: string) => `Atlanan sürüm: ${version}`,
       volverAvisar: 'Yeniden bildir',
     },
+  },
+  diagramaBd: {
+    boton: 'Diyagramı göster',
+    titulo: (base: string) => `${base} diyagramı`,
+    descripcion:
+      'Salt okunur: tablolar, anahtarlar ve ilişkiler yakınlaştırma ve sürükleme ile çizilir. Tablolarınızdaki hiçbir veri okunmaz.',
+    ayuda:
+      'Hareket etmek için arka planı sürükleyin, yakınlaştırmak veya uzaklaştırmak için fare tekerleğini kullanın. İlişkilerini vurgulamak için bir tabloya tıklayın.',
+    calculando: 'Diyagram hesaplanıyor…',
+    error: 'Veritabanı diyagramı çizilemedi.',
+    recortado: (mostradas: number, total: number) =>
+      `${total} tablonun ${mostradas} tanesi çiziliyor: seçilene en yakın olanlar. İlişkileriyle görmek için başka bir tablo seçin.`,
+    fueraDeVista: (n: number) => `Görünümün dışındaki tablolarla ilişkiler: ${n}`,
+    enfocar: 'Odak tablosu',
+    buscar: 'Tablo ara…',
+    acercar: 'Yakınlaştır',
+    alejar: 'Uzaklaştır',
+    ajustar: 'Pencereye sığdır',
+    lienzo: 'Veritabanı tablolarının ve ilişkilerinin diyagramı',
+    tabla: (nombre: string, columnas: number) => `${nombre} tablosu (${columnas} sütun)`,
+    otrasColumnas: (n: number) => `Diğer sütunlar: ${n}`,
+    fk: 'FK',
+    leyenda: 'PK: birincil anahtar. FK: yabancı anahtar.',
   },
 };

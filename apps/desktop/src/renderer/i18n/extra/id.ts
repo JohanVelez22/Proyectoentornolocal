@@ -33,6 +33,7 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'bd.diagrama_invalido': 'Diagram tidak dapat disimpan: isinya tidak valid.',
       'ia.combo_cambio': '.env berubah sejak pratinjau: lihat kembali sebelum menerapkan kombo.',
       'ia.combo_quita_clave':
         'Blok AI di .env berisi kunci tersimpan: menerapkan kombo akan menghapusnya. Konfirmasikan secara terpisah bahwa Anda ingin menghapusnya.',
@@ -2489,5 +2490,28 @@ export const idExtra: TextosParciales = {
       omitida: (version: string) => `Versi yang dilewati: ${version}`,
       volverAvisar: 'Beri tahu lagi',
     },
+  },
+  diagramaBd: {
+    boton: 'Lihat diagram',
+    titulo: (base: string) => `Diagram ${base}`,
+    descripcion:
+      'Hanya baca: tabel, kunci, dan relasi digambar dengan zoom dan seret. Tidak ada data dari tabel Anda yang dibaca.',
+    ayuda:
+      'Seret latar belakang untuk berpindah dan gunakan roda mouse untuk memperbesar atau memperkecil. Klik sebuah tabel untuk menyorot relasinya.',
+    calculando: 'Menghitung diagram…',
+    error: 'Diagram basis data tidak dapat digambar.',
+    recortado: (mostradas: number, total: number) =>
+      `Menampilkan ${mostradas} dari ${total} tabel: yang paling dekat dengan tabel terpilih. Pilih tabel lain untuk melihatnya beserta relasinya.`,
+    fueraDeVista: (n: number) => `Relasi dengan tabel di luar tampilan: ${n}`,
+    enfocar: 'Tabel fokus',
+    buscar: 'Cari tabel…',
+    acercar: 'Perbesar',
+    alejar: 'Perkecil',
+    ajustar: 'Sesuaikan dengan jendela',
+    lienzo: 'Diagram tabel basis data dan relasinya',
+    tabla: (nombre: string, columnas: number) => `Tabel ${nombre} (${columnas} kolom)`,
+    otrasColumnas: (n: number) => `Kolom lainnya: ${n}`,
+    fk: 'FK',
+    leyenda: 'PK: kunci primer. FK: kunci asing.',
   },
 };

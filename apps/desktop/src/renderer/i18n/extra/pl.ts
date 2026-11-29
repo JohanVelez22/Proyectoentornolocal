@@ -41,6 +41,7 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'bd.diagrama_invalido': 'Nie udało się zapisać diagramu: jego zawartość jest nieprawidłowa.',
       'ia.combo_cambio':
         'Plik .env zmienił się od czasu podglądu: obejrzyj go ponownie przed zastosowaniem zestawu.',
       'ia.combo_quita_clave':
@@ -2594,5 +2595,28 @@ export const plExtra: TextosParciales = {
       omitida: (version: string) => `Pominięta wersja: ${version}`,
       volverAvisar: 'Powiadamiaj ponownie',
     },
+  },
+  diagramaBd: {
+    boton: 'Pokaż diagram',
+    titulo: (base: string) => `Diagram bazy ${base}`,
+    descripcion:
+      'Tylko do odczytu: tabele, klucze i relacje są rysowane, z powiększaniem i przeciąganiem. Żadne dane z Państwa tabel nie są odczytywane.',
+    ayuda:
+      'Proszę przeciągnąć tło, aby się przemieszczać, i użyć kółka myszy do powiększania lub pomniejszania. Kliknięcie tabeli wyróżnia jej relacje.',
+    calculando: 'Obliczanie diagramu…',
+    error: 'Nie udało się narysować diagramu bazy.',
+    recortado: (mostradas: number, total: number) =>
+      `Narysowano ${mostradas} z ${total} tabel: najbliższe wybranej. Proszę wybrać inną tabelę, aby zobaczyć ją wraz z relacjami.`,
+    fueraDeVista: (n: number) => `Relacje z tabelami poza widokiem: ${n}`,
+    enfocar: 'Tabela główna',
+    buscar: 'Szukaj tabeli…',
+    acercar: 'Powiększ',
+    alejar: 'Pomniejsz',
+    ajustar: 'Dopasuj do okna',
+    lienzo: 'Diagram tabel bazy danych i ich relacji',
+    tabla: (nombre: string, columnas: number) => `Tabela ${nombre} (kolumny: ${columnas})`,
+    otrasColumnas: (n: number) => `Pozostałe kolumny: ${n}`,
+    fk: 'FK',
+    leyenda: 'PK: klucz główny. FK: klucz obcy.',
   },
 };

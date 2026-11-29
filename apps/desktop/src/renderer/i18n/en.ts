@@ -98,6 +98,7 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'bd.diagrama_invalido': 'The diagram could not be saved: its content is not valid.',
       'ia.combo_cambio':
         'The .env changed since the preview: review it again before applying the combo.',
       'ia.combo_quita_clave':
@@ -7492,6 +7493,29 @@ export const en: Textos = {
     vacioTitulo: 'This database has no tables',
     vacioTexto:
       'When you create tables (for example, with your project migrations) they will appear here.',
+  },
+  diagramaBd: {
+    boton: 'View diagram',
+    titulo: (base: string) => `Diagram of ${base}`,
+    descripcion:
+      'Read-only: tables, keys and relationships drawn with zoom and drag. No data from your tables is read.',
+    ayuda:
+      'Drag the background to move around and use the mouse wheel to zoom in or out. Click a table to highlight its relationships.',
+    calculando: 'Calculating the diagram…',
+    error: 'The database diagram could not be drawn.',
+    recortado: (mostradas: number, total: number) =>
+      `Showing ${mostradas} of ${total} tables: the ones closest to the chosen one. Choose another table to see it with its relationships.`,
+    fueraDeVista: (n: number) => `Relationships with tables out of view: ${n}`,
+    enfocar: 'Focus table',
+    buscar: 'Search for a table…',
+    acercar: 'Zoom in',
+    alejar: 'Zoom out',
+    ajustar: 'Fit to window',
+    lienzo: 'Diagram of the database tables and their relationships',
+    tabla: (nombre: string, columnas: number) => `Table ${nombre} (${columnas} columns)`,
+    otrasColumnas: (n: number) => `Other columns: ${n}`,
+    fk: 'FK',
+    leyenda: 'PK: primary key. FK: foreign key.',
   },
   avisoPlegable: {
     verDetalles: 'Show details',

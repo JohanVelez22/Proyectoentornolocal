@@ -40,6 +40,7 @@ import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
 import type { ServicioActualizador } from './actualizador';
 import { URL_RELEASES } from './actualizadorElectron';
+import { conExtensionDiagrama, nombreSugeridoDiagrama, validarDiagrama } from './diagramaExportar';
 import type { ServicioCaptura } from './captura';
 import { SECRETOS_NO_DISPONIBLES, type AlmacenSecretos } from './secretos';
 import {
@@ -1103,6 +1104,15 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'bd.esquema': (n, _s, motor, base) => {
     const { objetivo, motor: m } = objetivoSql(motor);
     return n.esquemaBd(objetivo, nombreBase(m, base));
+  },
+  // Exportar el diagrama (F5): el proceso principal valida el contenido, abre el diálogo de
+  // guardar y escribe; la ventana no elige la ruta y la ruta no vuelve como «permitida».
+  'bd.exportarDiagrama': async (_n, s, formato, datos, base) => {
+    const { formato: f, bytes } = validarDiagrama(formato, datos);
+    const ruta = await s.guardarArchivo(nombreSugeridoDiagrama(base, f));
+    if (!ruta) return { guardado: false };
+    await writeFile(conExtensionDiagrama(ruta, f), bytes);
+    return { guardado: true };
   },
   'bd.carpetaRespaldos': (n) => n.carpetaRespaldos(),
   'bd.tieneTablas': (n, _s, motor, base) => {

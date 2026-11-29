@@ -31,6 +31,7 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'bd.diagrama_invalido': '図を保存できませんでした。内容が無効です。',
       'ia.combo_cambio':
         'プレビュー後に .env が変更されました。コンボを適用する前にもう一度プレビューをご確認ください。',
       'ia.combo_quita_clave':
@@ -2508,5 +2509,28 @@ export const jaExtra: TextosParciales = {
       omitida: (version: string) => `スキップしたバージョン: ${version}`,
       volverAvisar: '再び通知する',
     },
+  },
+  diagramaBd: {
+    boton: '図を表示',
+    titulo: (base: string) => `${base} の図`,
+    descripcion:
+      '読み取り専用です。テーブル、キー、リレーションを、ズームとドラッグができる図として描画します。テーブルのデータは一切読み取りません。',
+    ayuda:
+      '背景をドラッグして移動し、マウスホイールで拡大・縮小してください。テーブルをクリックすると、そのリレーションが強調表示されます。',
+    calculando: '図を計算しています…',
+    error: 'データベースの図を描画できませんでした。',
+    recortado: (mostradas: number, total: number) =>
+      `${total} 件中 ${mostradas} 件のテーブルを表示しています（選択したテーブルに近いもの）。別のテーブルを選ぶと、そのリレーションとともに表示されます。`,
+    fueraDeVista: (n: number) => `表示範囲外のテーブルとのリレーション：${n}`,
+    enfocar: '中心のテーブル',
+    buscar: 'テーブルを検索…',
+    acercar: '拡大',
+    alejar: '縮小',
+    ajustar: 'ウィンドウに合わせる',
+    lienzo: 'データベースのテーブルとリレーションの図',
+    tabla: (nombre: string, columnas: number) => `テーブル ${nombre}（${columnas} 列）`,
+    otrasColumnas: (n: number) => `その他の列：${n}`,
+    fk: 'FK',
+    leyenda: 'PK：主キー。FK：外部キー。',
   },
 };

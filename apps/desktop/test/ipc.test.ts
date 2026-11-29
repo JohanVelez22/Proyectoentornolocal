@@ -786,6 +786,7 @@ describe('registrarIpc', () => {
         'bd.lentasLeer',
         'bd.lentasLiteral',
         'bd.esquema',
+        'bd.exportarDiagrama',
         'bd.carpetaRespaldos',
         'bd.tieneTablas',
         'bd.formato',

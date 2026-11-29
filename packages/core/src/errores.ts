@@ -73,6 +73,7 @@ export const PARAMETROS_ERROR = {
   'bd.encender_servicio': ['nombre'],
   'bd.sin_credenciales': ['nombre'],
   'bd.confirmacion_borrado': ['nombre'],
+  'bd.diagrama_invalido': [],
   'bd.vector_confirmacion': [],
   'bd.vector_no_instalado': [],
   'bd.vector_sin_bases': [],

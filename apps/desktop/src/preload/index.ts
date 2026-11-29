@@ -111,6 +111,8 @@ const api: ApiEntorno = {
     lentasLeer: (motor) => invocar('bd.lentasLeer', motor),
     lentasLiteral: (motor, id) => invocar('bd.lentasLiteral', motor, id),
     esquema: (motor, base) => invocar('bd.esquema', motor, base),
+    exportarDiagrama: (formato, datos, base) =>
+      invocar('bd.exportarDiagrama', formato, datos, base),
     carpetaRespaldos: () => invocar('bd.carpetaRespaldos'),
     tieneTablas: (motor, base) => invocar('bd.tieneTablas', motor, base),
     formato: (archivo) => invocar('bd.formato', archivo),

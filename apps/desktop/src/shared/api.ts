@@ -939,6 +939,15 @@ export interface ApiEntorno {
     lentasLiteral(motor: ObjetivoSqlIpc, id: string): Promise<string>;
     /** Esquema (solo metadatos) de una base: tablas, columnas, claves, índices y relaciones. */
     esquema(motor: ObjetivoSqlIpc, base: string): Promise<EsquemaBase>;
+    /**
+     * Guarda el diagrama (SVG o PNG en base64). El proceso principal abre el diálogo de guardar y
+     * escribe; la ventana nunca elige la ruta. `guardado` es falso si se canceló el diálogo.
+     */
+    exportarDiagrama(
+      formato: 'svg' | 'png',
+      datos: string,
+      base: string,
+    ): Promise<{ guardado: boolean }>;
     /** Carpeta real de respaldos y copias de seguridad automáticas (Documentos\WolfCore Dev\Respaldos). */
     carpetaRespaldos(): Promise<string>;
     tieneTablas(motor: ObjetivoSqlIpc, base: string): Promise<boolean>;
@@ -2186,6 +2195,7 @@ export const RUTAS_IPC = [
   'bd.lentasLeer',
   'bd.lentasLiteral',
   'bd.esquema',
+  'bd.exportarDiagrama',
   'bd.carpetaRespaldos',
   'bd.tieneTablas',
   'bd.formato',

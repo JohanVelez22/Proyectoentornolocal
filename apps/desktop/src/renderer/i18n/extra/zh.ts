@@ -30,6 +30,7 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'bd.diagrama_invalido': '无法保存关系图：其内容无效。',
       'ia.combo_cambio': '预览之后 .env 已发生变化：应用组合前请重新查看预览。',
       'ia.combo_quita_clave':
         '.env 的 AI 区块中有已保存的密钥：应用组合会将其移除。请另行确认要移除它。',
@@ -2267,5 +2268,26 @@ export const zhExtra: TextosParciales = {
       omitida: (version: string) => `已跳过的版本：${version}`,
       volverAvisar: '重新提醒',
     },
+  },
+  diagramaBd: {
+    boton: '查看关系图',
+    titulo: (base: string) => `${base} 的关系图`,
+    descripcion: '只读：绘制表、键和关系，支持缩放和拖动。不会读取您表中的任何数据。',
+    ayuda: '拖动背景可移动画面，使用鼠标滚轮可放大或缩小。单击某个表可高亮其关系。',
+    calculando: '正在计算关系图…',
+    error: '无法绘制数据库的关系图。',
+    recortado: (mostradas: number, total: number) =>
+      `已绘制 ${total} 个表中的 ${mostradas} 个：与所选表最近的表。请选择其他表，以查看它及其关系。`,
+    fueraDeVista: (n: number) => `与视图之外的表的关系：${n}`,
+    enfocar: '聚焦表',
+    buscar: '搜索表…',
+    acercar: '放大',
+    alejar: '缩小',
+    ajustar: '适应窗口',
+    lienzo: '数据库表及其关系的关系图',
+    tabla: (nombre: string, columnas: number) => `表 ${nombre}（${columnas} 列）`,
+    otrasColumnas: (n: number) => `其他列：${n}`,
+    fk: 'FK',
+    leyenda: 'PK：主键。FK：外键。',
   },
 };

@@ -102,6 +102,7 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'bd.diagrama_invalido': 'Não foi possível salvar o diagrama: o conteúdo não é válido.',
       'ia.combo_cambio':
         'O .env mudou desde a pré-visualização: veja-a de novo antes de aplicar o combo.',
       'ia.combo_quita_clave':
@@ -7536,6 +7537,29 @@ export const pt: Textos = {
     vacioTitulo: 'Este banco não tem tabelas',
     vacioTexto:
       'Quando você criar tabelas (por exemplo, com as migrações do seu projeto), elas aparecerão aqui.',
+  },
+  diagramaBd: {
+    boton: 'Ver diagrama',
+    titulo: (base: string) => `Diagrama de ${base}`,
+    descripcion:
+      'Somente leitura: tabelas, chaves e relações desenhadas, com zoom e arrastar. Nenhum dado das suas tabelas é lido.',
+    ayuda:
+      'Arraste o fundo para se mover e use a roda do mouse para aproximar ou afastar. Clique em uma tabela para destacar suas relações.',
+    calculando: 'Calculando o diagrama…',
+    error: 'Não foi possível desenhar o diagrama do banco.',
+    recortado: (mostradas: number, total: number) =>
+      `Mostrando ${mostradas} de ${total} tabelas: as mais próximas da escolhida. Escolha outra tabela para vê-la com suas relações.`,
+    fueraDeVista: (n: number) => `Relações com tabelas fora da vista: ${n}`,
+    enfocar: 'Tabela de foco',
+    buscar: 'Buscar uma tabela…',
+    acercar: 'Aproximar',
+    alejar: 'Afastar',
+    ajustar: 'Ajustar à janela',
+    lienzo: 'Diagrama das tabelas do banco e suas relações',
+    tabla: (nombre: string, columnas: number) => `Tabela ${nombre} (${columnas} colunas)`,
+    otrasColumnas: (n: number) => `Outras colunas: ${n}`,
+    fk: 'FK',
+    leyenda: 'PK: chave primária. FK: chave estrangeira.',
   },
   avisoPlegable: {
     verDetalles: 'Ver detalhes',
