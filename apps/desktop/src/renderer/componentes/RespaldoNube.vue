@@ -72,7 +72,7 @@ async function usarCarpeta(ruta: string | null): Promise<void> {
   await refrescar();
 }
 async function elegirCarpeta(): Promise<void> {
-  const ruta = await ejecutar('nube-elegir', () => api().sistema.elegirCarpeta());
+  const ruta = await ejecutar('nube-elegir', () => api().respaldoNube.elegirCarpeta());
   await usarCarpeta(ruta ?? null);
 }
 async function cambiarCopias(n: number | null): Promise<void> {

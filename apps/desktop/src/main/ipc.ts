@@ -977,9 +977,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'respaldoNube.config': (n) => n.configRespaldoNube(),
   'respaldoNube.sugerencias': async (n, s) => {
     const lista = await n.sugerenciasRespaldoNube();
-    for (const x of lista) s.elegidas.registrar(x.ruta);
+    // Con su propio propósito: una carpeta elegida para otra cosa no vale para el respaldo.
+    for (const x of lista) s.elegidas.registrar(x.ruta, 'respaldoNube');
     return lista;
   },
+  'respaldoNube.elegirCarpeta': async (_n, s) =>
+    s.elegidas.registrar(await s.elegirCarpeta(), 'respaldoNube'),
   'respaldoNube.guardar': (n, s, o) =>
     n.guardarRespaldoNube(validarGuardarRespaldoNube(o, s.elegidas)),
   'respaldoNube.lista': (n) => n.listarRespaldosNube(),

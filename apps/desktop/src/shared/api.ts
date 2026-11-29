@@ -798,7 +798,9 @@ export interface ApiEntorno {
     config(): Promise<{ carpeta: string | null; conservar: number }>;
     /** Carpetas típicas que existen en el equipo: solo sugerencias. */
     sugerencias(): Promise<SugerenciaNube[]>;
-    /** `carpeta` sale de `sistema.elegirCarpeta` o de las sugerencias. */
+    /** Diálogo de carpeta: la ruta queda registrada solo para el respaldo. */
+    elegirCarpeta(): Promise<string | null>;
+    /** `carpeta` sale de `elegirCarpeta` o de las sugerencias (nunca de otro diálogo). */
     guardar(o: {
       carpeta?: string | null;
       conservar?: number;
@@ -2228,6 +2230,7 @@ export const RUTAS_IPC = [
   'perfiles.quitarCaAnterior',
   'perfiles.instantanea',
   'respaldoNube.config',
+  'respaldoNube.elegirCarpeta',
   'respaldoNube.sugerencias',
   'respaldoNube.guardar',
   'respaldoNube.lista',

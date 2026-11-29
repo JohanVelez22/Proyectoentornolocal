@@ -35,6 +35,7 @@ const api: ApiEntorno = {
   },
   respaldoNube: {
     config: () => invocar('respaldoNube.config'),
+    elegirCarpeta: () => invocar('respaldoNube.elegirCarpeta'),
     sugerencias: () => invocar('respaldoNube.sugerencias'),
     guardar: (o) => invocar('respaldoNube.guardar', o),
     lista: () => invocar('respaldoNube.lista'),

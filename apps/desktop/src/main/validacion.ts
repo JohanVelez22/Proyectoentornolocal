@@ -497,7 +497,7 @@ export function ramaPhp(v: unknown): string | null {
 }
 
 /** Para qué se eligió una ruta: `abrir` (leer, diálogo de abrir) o `guardar` (destino). */
-export type PropositoRuta = 'abrir' | 'guardar' | 'editor' | 'compartir' | 'info';
+export type PropositoRuta = 'abrir' | 'guardar' | 'editor' | 'compartir' | 'info' | 'respaldoNube';
 
 /**
  * Rutas que el usuario eligió en los diálogos de esta sesión. Las rutas que leen o escriben
@@ -2356,7 +2356,8 @@ export function validarGuardarRespaldoNube(
   soloClaves(o, ['carpeta', 'conservar'], 'respaldo');
   const r: { carpeta?: string | null; conservar?: number } = {};
   if (o['carpeta'] !== undefined) {
-    r.carpeta = o['carpeta'] === null ? null : elegidas.exigir(o['carpeta'], 'carpeta');
+    r.carpeta =
+      o['carpeta'] === null ? null : elegidas.exigir(o['carpeta'], 'carpeta', 'respaldoNube');
   }
   if (o['conservar'] !== undefined) r.conservar = enteroEn(o['conservar'], 1, 50, 'conservar');
   return r;

@@ -13,7 +13,7 @@ describe('IPC del respaldo en la nube (F9): validación', () => {
     expect(() => validarGuardarRespaldoNube({ carpeta: 'C:\\Users\\x\\Dropbox' }, e)).toThrow(
       'Elija la carpeta desde el diálogo',
     );
-    e.registrar('C:\\Users\\x\\Dropbox');
+    e.registrar('C:\\Users\\x\\Dropbox', 'respaldoNube');
     expect(validarGuardarRespaldoNube({ carpeta: 'C:\\Users\\x\\Dropbox' }, e)).toEqual({
       carpeta: 'C:\\Users\\x\\Dropbox',
     });
@@ -21,6 +21,16 @@ describe('IPC del respaldo en la nube (F9): validación', () => {
       carpeta: null,
       conservar: 3,
     });
+  });
+
+  it('B4: una carpeta elegida para otra cosa (abrir, guardar…) no vale para el respaldo', () => {
+    const e = new RutasElegidas();
+    for (const otro of ['abrir', 'guardar', 'editor', 'compartir', 'info'] as const) {
+      e.registrar('C:/Users/x/Otra', otro);
+    }
+    expect(() => validarGuardarRespaldoNube({ carpeta: 'C:/Users/x/Otra' }, e)).toThrow(
+      'Elija la carpeta desde el diálogo',
+    );
   });
 
   it('claves cerradas y copias entre 1 y 50', () => {

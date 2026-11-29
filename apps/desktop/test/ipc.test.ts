@@ -736,6 +736,7 @@ describe('registrarIpc', () => {
         'perfiles.quitarCaAnterior',
         'perfiles.instantanea',
         'respaldoNube.config',
+        'respaldoNube.elegirCarpeta',
         'respaldoNube.sugerencias',
         'respaldoNube.guardar',
         'respaldoNube.lista',
