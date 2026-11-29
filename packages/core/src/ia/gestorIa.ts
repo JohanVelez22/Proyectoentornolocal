@@ -13,6 +13,7 @@ import {
   limpiarRespaldosEnv,
   type EstadoGitignore,
 } from './envIa';
+import { diffLineas, type LineaDiff } from '../asistentes/diff';
 import { envContieneClave, errorIa } from './errores';
 import type { FetchIa } from './http';
 import {
@@ -25,6 +26,17 @@ import {
   type ConfigProveedorIa,
   type ResultadoPruebaIa,
 } from './proveedores';
+import {
+  aplicarBloqueReglas,
+  bloqueReglas,
+  escribirReglas,
+  huellaReglas,
+  leerReglas,
+  validarArchivoReglas,
+  type AccionReglas,
+  type ArchivoReglas,
+  type IdiomaReglas,
+} from './reglasIa';
 
 /** Texto fijo del mensaje de prueba: la interfaz nunca elige qué se envía. */
 export const TEXTO_PRUEBA_IA = 'Responde solo con la palabra: ok';
@@ -68,6 +80,17 @@ export interface ResultadoEnvIa {
   respaldo: boolean;
   conflictos: string[];
   gitignoreAgregado: boolean;
+}
+
+export interface VistaPreviaReglas {
+  archivo: ArchivoReglas;
+  existe: boolean;
+  accion: AccionReglas;
+  sinCambios: boolean;
+  /** Solo lo que cambia y su contexto. */
+  lineas: LineaDiff[];
+  /** Huella del texto final: `escribirReglas` la exige para escribir exactamente esto. */
+  huella: string;
 }
 
 export interface ResultadoMensajeIa {
@@ -265,6 +288,47 @@ export class GestorIa {
       aceptarVersionado: o.aceptarVersionado === true,
     });
     return { respaldo: r.respaldo !== null, conflictos: r.conflictos, gitignoreAgregado };
+  }
+
+  /** Vista previa de las reglas de WolfCore Dev en `AGENTS.md`/`CLAUDE.md` del proyecto. No escribe. */
+  async previsualizarReglas(
+    sitioId: string,
+    archivo: ArchivoReglas,
+    idioma: IdiomaReglas,
+  ): Promise<VistaPreviaReglas> {
+    validarArchivoReglas(archivo);
+    const s = await this.sitio(sitioId);
+    const actual = await leerReglas(s.carpeta, archivo);
+    const r = aplicarBloqueReglas(actual, bloqueReglas(idioma), archivo);
+    return {
+      archivo,
+      existe: actual !== null,
+      accion: r.accion,
+      sinCambios: r.accion === 'sin_cambios',
+      lineas: diffLineas(actual ?? '', r.texto),
+      huella: huellaReglas(r.texto),
+    };
+  }
+
+  /**
+   * Escribe el bloque de reglas (atómico, con copia previa con fecha) en el archivo del proyecto.
+   * Exige `confirmado` y la huella de la vista previa; nunca incluye claves.
+   */
+  async escribirReglas(
+    sitioId: string,
+    archivo: ArchivoReglas,
+    idioma: IdiomaReglas,
+    o: { confirmado: true; huella: string },
+  ): Promise<{ respaldo: boolean; accion: AccionReglas }> {
+    validarArchivoReglas(archivo);
+    const s = await this.sitio(sitioId);
+    const r = await escribirReglas(s.carpeta, archivo, bloqueReglas(idioma), {
+      confirmado: o?.confirmado as true,
+      huella: o?.huella,
+      carpetaRespaldos: this.d.carpetaRespaldos(),
+      sitioId: s.id,
+    });
+    return { respaldo: r.respaldo !== null, accion: r.accion };
   }
 
   /** Sitios con alguna copia del .env que contiene la clave (para ofrecer borrarlas). */

@@ -1,4 +1,9 @@
 import { createHash } from 'node:crypto';
+import { lstat, readdir, readFile, rm } from 'node:fs/promises';
+import path from 'node:path';
+import { ErrorWolf } from '../errores';
+import { escribirAtomico } from '../sitios/urlbase';
+import { respaldar, validarSitio } from './envIa';
 import { errorIa } from './errores';
 
 /** Archivos de reglas que se pueden escribir en un proyecto (lista cerrada). */
@@ -95,4 +100,82 @@ export function aplicarBloqueReglas(
   ];
   const texto = bom + salida.join(eol);
   return { texto, accion: texto === actual ? 'sin_cambios' : 'reemplazar' };
+}
+
+/** Más grande que esto no es un archivo de reglas: no se lee ni se modifica. */
+export const MAX_BYTES_REGLAS = 1024 * 1024;
+/** Copias con fecha que se guardan por proyecto y archivo (las más viejas se borran). */
+export const MAX_RESPALDOS_REGLAS = 5;
+
+export function validarArchivoReglas(archivo: unknown): asserts archivo is ArchivoReglas {
+  if (!(ARCHIVOS_REGLAS as readonly unknown[]).includes(archivo)) {
+    throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: archivo', {
+      campo: 'archivo',
+    });
+  }
+}
+
+/** Lee el archivo de reglas del proyecto; null si no existe. No sigue enlaces ni carpetas. */
+export async function leerReglas(carpeta: string, archivo: ArchivoReglas): Promise<string | null> {
+  validarArchivoReglas(archivo);
+  const ruta = path.join(carpeta, archivo);
+  let info;
+  try {
+    info = await lstat(ruta);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw e;
+  }
+  if (!info.isFile()) {
+    throw new ErrorWolf('ia.argumento_invalido', `${archivo} no es un archivo normal`, {
+      campo: 'archivo',
+    });
+  }
+  if (info.size > MAX_BYTES_REGLAS) {
+    throw errorIa('ia.reglas_demasiado_grande', { archivo });
+  }
+  return readFile(ruta, 'utf8');
+}
+
+export interface OpcionesEscribirReglas {
+  /** Lo exige siempre: la interfaz mostró la vista previa. */
+  confirmado: true;
+  /** Huella del texto final que mostró la vista previa (`huellaReglas`). */
+  huella: string;
+  /** Carpeta de las copias (en la carpeta de datos de WolfCore Dev, fuera del proyecto). */
+  carpetaRespaldos: string;
+  /** Id del proyecto: va en el nombre de la copia. */
+  sitioId: string;
+}
+
+/**
+ * Escribe el bloque de reglas en `<carpeta>/<archivo>` de forma atómica, con copia previa con
+ * fecha del archivo anterior. Solo escribe exactamente lo que mostró la vista previa (huella).
+ */
+export async function escribirReglas(
+  carpeta: string,
+  archivo: ArchivoReglas,
+  bloque: string,
+  o: OpcionesEscribirReglas,
+): Promise<{ respaldo: string | null; accion: Exclude<AccionReglas, 'sin_cambios'> }> {
+  if (o?.confirmado !== true) throw errorIa('ia.reglas_sin_confirmar');
+  validarSitio(o.sitioId);
+  const actual = await leerReglas(carpeta, archivo);
+  const r = aplicarBloqueReglas(actual, bloque, archivo);
+  if (huellaReglas(r.texto) !== o.huella) throw errorIa('ia.reglas_cambio');
+  if (r.accion === 'sin_cambios') return { respaldo: null, accion: 'reemplazar' };
+  const destino = path.join(carpeta, archivo);
+  const prefijo = `reglas-${o.sitioId}-${archivo.replace(/\.md$/, '')}`;
+  let respaldo: string | null = null;
+  if (actual !== null) respaldo = await respaldar(destino, o.carpetaRespaldos, prefijo);
+  await escribirAtomico(destino, Buffer.from(r.texto, 'utf8'));
+  if (respaldo) {
+    const literal = prefijo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(String.raw`^${literal}-\d{8}-\d{6}-\d{3}-[0-9a-f]{6}\.respaldo$`);
+    const copias = (await readdir(o.carpetaRespaldos)).filter((n) => re.test(n)).sort();
+    for (const n of copias.slice(0, Math.max(0, copias.length - MAX_RESPALDOS_REGLAS))) {
+      await rm(path.join(o.carpetaRespaldos, n), { force: true });
+    }
+  }
+  return { respaldo, accion: r.accion };
 }
