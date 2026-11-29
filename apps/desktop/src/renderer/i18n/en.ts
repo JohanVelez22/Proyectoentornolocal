@@ -448,6 +448,13 @@ export const en: Textos = {
       'disco.fallo': 'The analysis failed.',
       'terminal.no_abrio': 'The terminal could not be opened.',
       'terminal.no_instalada': '{nombre} is not installed. Choose another terminal in Settings.',
+      'region.pais_invalido': 'Choose a country from the list.',
+      'region.navegador_no_disponible': 'That browser is not installed on this computer.',
+      'region.url_invalida': 'Enter an http or https address, without a user name or password.',
+      'region.limite': 'There are already {max} open sessions. Close one first.',
+      'region.no_abrio':
+        'The browser could not be opened with the simulated region. Nothing was changed and the temporary profile was deleted.',
+      'region.sesion_inexistente': 'That session no longer exists.',
       'terminal.invalida': 'That terminal is not valid.',
       'terminal.powershell_restringido':
         'PowerShell is in Constrained Language Mode on this computer (organization policy or AppLocker): WolfCore Dev cannot open the terminal. Open it yourself in the project folder.',

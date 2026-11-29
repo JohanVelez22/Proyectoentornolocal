@@ -453,6 +453,13 @@ export const es = {
       'disco.fallo': 'El análisis falló.',
       'terminal.no_abrio': 'No se pudo abrir la terminal.',
       'terminal.no_instalada': '{nombre} no está instalada. Elija otra terminal en Ajustes.',
+      'region.pais_invalido': 'Elija un país de la lista.',
+      'region.navegador_no_disponible': 'Ese navegador no está instalado en este equipo.',
+      'region.url_invalida': 'Escriba una dirección http o https, sin usuario ni clave.',
+      'region.limite': 'Ya hay {max} sesiones abiertas. Cierre alguna primero.',
+      'region.no_abrio':
+        'No se pudo abrir el navegador con la región simulada. No se cambió nada y el perfil temporal se borró.',
+      'region.sesion_inexistente': 'Esa sesión ya no existe.',
       'terminal.invalida': 'Esa terminal no es válida.',
       'terminal.powershell_restringido':
         'PowerShell está en modo de lenguaje restringido en este equipo (directiva de la organización o AppLocker): WolfCore Dev no puede abrir la terminal. Ábrala usted en la carpeta del proyecto.',

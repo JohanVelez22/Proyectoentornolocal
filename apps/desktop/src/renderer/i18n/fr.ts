@@ -476,6 +476,14 @@ export const fr: Textos = {
       'terminal.no_abrio': 'Impossible d’ouvrir le terminal.',
       'terminal.no_instalada':
         '{nombre} n’est pas installé. Choisissez un autre terminal dans Réglages.',
+      'region.pais_invalido': 'Choisissez un pays dans la liste.',
+      'region.navegador_no_disponible': 'Ce navigateur n’est pas installé sur cet ordinateur.',
+      'region.url_invalida':
+        'Saisissez une adresse http ou https, sans nom d’utilisateur ni mot de passe.',
+      'region.limite': '{max} sessions sont déjà ouvertes. Fermez-en une d’abord.',
+      'region.no_abrio':
+        'Le navigateur n’a pas pu s’ouvrir avec la région simulée. Rien n’a été modifié et le profil temporaire a été supprimé.',
+      'region.sesion_inexistente': 'Cette session n’existe plus.',
       'terminal.invalida': 'Ce terminal n’est pas valide.',
       'terminal.powershell_restringido':
         'PowerShell est en mode de langage restreint sur cet ordinateur (stratégie de l’organisation ou AppLocker) : WolfCore Dev ne peut pas ouvrir le terminal. Ouvrez-le vous-même dans le dossier du projet.',

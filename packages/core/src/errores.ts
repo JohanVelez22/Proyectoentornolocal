@@ -375,6 +375,13 @@ export const PARAMETROS_ERROR = {
   // terminal
   'terminal.no_abrio': [],
   'terminal.no_instalada': ['nombre'],
+  // F11: simular región
+  'region.pais_invalido': [],
+  'region.navegador_no_disponible': [],
+  'region.url_invalida': [],
+  'region.limite': ['max'],
+  'region.no_abrio': [],
+  'region.sesion_inexistente': [],
   'terminal.invalida': [],
   'terminal.powershell_restringido': [],
   // proyectos

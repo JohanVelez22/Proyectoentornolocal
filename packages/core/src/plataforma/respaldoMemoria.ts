@@ -24,6 +24,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'estadoPantalla'
   | 'rutasLimpieza'
   | 'navegadoresAbiertos'
+  | 'navegadoresRegion'
   | 'esAdministrador'
   | 'unidadesLocales'
   | 'infoEquipo'
@@ -64,6 +65,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   // Limpieza de disco (D37): fuera de Windows aún no hay rutas conocidas, así que no hay nada.
   rutasLimpieza: async () => [],
   navegadoresAbiertos: async () => [],
+  navegadoresRegion: async () => [],
   esAdministrador: async () => false,
   unidadesLocales: async () => [],
   infoEquipo: async () => equipoDesconocido(),

@@ -203,6 +203,8 @@ export * from './herramientas/redimensionar';
 export * from './herramientas/svgGuardar';
 export * from './herramientas/mejoraIa';
 export * from './herramientas/ohMyPosh';
+export * from './region/simular';
+export { PAISES_REGION, paisRegion, type PaisRegion } from './region/paises';
 export * from './herramientas/infoArchivo';
 export * from './herramientas/pdf';
 export * from './herramientas/zip';

@@ -26,6 +26,7 @@ export {
   PLAZO_HTTP_MAX_SEG,
 } from './clientehttp/tipos';
 export { esNombreSecreto, esSoloVariables } from './clientehttp/sensibles';
+export { PAISES_REGION } from './region/paises';
 export { nombreDeRuta, segmentosDeRuta } from './rutas/nombreDeRuta';
 export { PLAN_VELOCIDAD } from './miRed/velocidad';
 export { UMBRALES_DISCO, limiteTemperatura } from './discos/veredicto';

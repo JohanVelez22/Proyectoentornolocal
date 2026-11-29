@@ -64,6 +64,7 @@ import {
   type ReglaPorRestaurar,
   type RegistroProtegido,
 } from './firewallCambiosWin';
+import { navegadoresRegionWindows } from './navegadoresRegionWin';
 import { crearLanzadorOculto, type LanzadorOculto } from './lanzarOculto';
 import { interpretarNetstatTodos, interpretarTasklist, interpretarTasklistTodos } from './netstat';
 import { aBase64, codificarPowerShell, PathUsuarioWindows } from './pathUsuarioWin';
@@ -169,6 +170,7 @@ import type {
   ResultadoVaciadoProceso,
   ProcesoUsuario,
   NavegadorLimpieza,
+  NavegadorRegion,
   RutasCategoriaLimpieza,
   Ejecutor,
   IdCatalogo,
@@ -1245,6 +1247,11 @@ export class PlataformaWindows implements PlataformaCompleta {
   async navegadoresAbiertos(): Promise<NavegadorLimpieza[]> {
     const procesos = await this.procesosUsuario().listar();
     return navegadoresDeProcesos(procesos.map((p) => p.nombre));
+  }
+
+  /** Chrome y Edge instalados (solo mira archivos en rutas conocidas). */
+  async navegadoresRegion(): Promise<NavegadorRegion[]> {
+    return navegadoresRegionWindows(this.entorno, this.existeRuta);
   }
 
   async unidadesLocales(): Promise<UnidadDisco[]> {

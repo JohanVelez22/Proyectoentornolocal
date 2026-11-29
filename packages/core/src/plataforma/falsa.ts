@@ -43,6 +43,7 @@ import type {
   IdentidadUsuario,
   ProcesoUsuario,
   NavegadorLimpieza,
+  NavegadorRegion,
   RutasCategoriaLimpieza,
   IdCatalogo,
   IdTerminal,
@@ -583,6 +584,13 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   async rutasLimpieza(): Promise<RutasCategoriaLimpieza[]> {
     return this.limpieza.map((c) => ({ ...c, rutas: [...c.rutas] }));
+  }
+
+  /** Lo que devuelve navegadoresRegion (por defecto, ninguno). */
+  navegadoresRegionFalsos: NavegadorRegion[] = [];
+
+  async navegadoresRegion(): Promise<NavegadorRegion[]> {
+    return this.navegadoresRegionFalsos.map((n) => ({ ...n }));
   }
 
   async navegadoresAbiertos(): Promise<NavegadorLimpieza[]> {
