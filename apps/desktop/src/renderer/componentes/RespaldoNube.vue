@@ -246,7 +246,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
   font-size: 14px;
 }
 .subtitulo2 {
-  margin: 14px 0 4px;
+  margin: 16px 0 4px;
   font-size: 13px;
 }
 .ayuda {
@@ -262,7 +262,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
   margin: 8px 0;
 }
 .rotulo {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .ruta {
   font-size: 12px;
@@ -285,7 +285,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
   margin: 8px 0;
 }
 .error {
-  margin: 6px 0;
+  margin: 8px 0;
   font-size: 12px;
   color: var(--texto-error);
 }
@@ -297,11 +297,11 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
 .respaldos {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 6px 0;
+  gap: 8px;
+  margin: 8px 0;
   padding: 0;
   list-style: none;
-  font-size: 12.5px;
+  font-size: 13px;
   max-height: 220px;
   overflow: auto;
 }
@@ -309,11 +309,11 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .botones {
   display: inline-flex;
-  gap: 6px;
+  gap: 8px;
   margin-left: auto;
 }
 </style>
