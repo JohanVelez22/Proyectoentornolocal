@@ -41,6 +41,7 @@
     "@zxcvbn-ts/language-common": "4.2.0",
     "bcryptjs": "3.0.3",
     "diff": "9.0.0",
+    "electron-updater": "6.8.12",
     "exceljs": "4.4.0",
     "jszip": "3.10.2",
     "mammoth": "1.13.0",
