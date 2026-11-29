@@ -621,6 +621,14 @@ export const PARAMETROS_ERROR = {
   'ia.mensaje_sin_confirmar': [],
   'ia.clave_ilegible': [],
   'ia.argumento_invalido': ['campo'],
+  // F4: reglas de IA (AGENTS.md / CLAUDE.md) y combos
+  'ia.reglas_sin_confirmar': [],
+  'ia.reglas_cambio': [],
+  'ia.reglas_marcas_rotas': ['archivo'],
+  'ia.reglas_demasiado_grande': ['archivo'],
+  'ia.combo_invalido': [],
+  'ia.combo_no_existe': [],
+  'ia.combo_sin_confirmar': [],
   // correo: proveedores SMTP remotos (D22)
   'correo.auth': [],
   'correo.conexion': [],

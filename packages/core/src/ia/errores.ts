@@ -83,6 +83,16 @@ const MENSAJES: Partial<Record<CodigoError, string>> = {
   'ia.modelo_invalido': 'El nombre del modelo no es válido.',
   'ia.modelo_no_disponible': 'El modelo no existe o su cuenta no tiene acceso a él.',
   'ia.proveedor_invalido': 'La configuración del proveedor no es válida.',
+  'ia.reglas_sin_confirmar': 'Confirme que quiere escribir las reglas en el archivo del proyecto.',
+  'ia.reglas_cambio':
+    'El archivo cambió desde la vista previa: vuelva a mirarla antes de escribir.',
+  'ia.reglas_marcas_rotas':
+    'Las marcas de WolfCore Dev del archivo están incompletas o repetidas: arréglelas a mano; no se modificó nada.',
+  'ia.reglas_demasiado_grande': 'El archivo es demasiado grande (más de 1 MiB): no se modificó.',
+  'ia.combo_invalido':
+    'El combo no es válido: revise el nombre, el proveedor, el modelo y el agente.',
+  'ia.combo_no_existe': 'El combo ya no existe.',
+  'ia.combo_sin_confirmar': 'Confirme que quiere aplicar el combo al archivo .env del proyecto.',
 };
 
 /** ErrorWolf de IA con el mensaje en español de respaldo; `datos` nunca lleva la clave. */
