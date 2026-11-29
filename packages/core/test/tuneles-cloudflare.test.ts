@@ -271,6 +271,11 @@ describe('Cloudflare con nombre: abrir', () => {
     expect(yml).not.toContain(CENTINELA);
   });
 
+  it('el túnel muere con la app (F8): se lanza con moriConApp', async () => {
+    await crear().abrir('wolf', SI);
+    expect(iniciados[0]!.moriConApp).toBe(true);
+  });
+
   it('el túnel se lanza sin heredar TUNNEL_* del usuario', async () => {
     await crear().abrir('wolf', SI);
     expect(iniciados[0]!.quitarEntorno).toEqual(['TUNNEL_']);

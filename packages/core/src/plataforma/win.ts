@@ -152,6 +152,7 @@ import {
 } from './terminalWin';
 import { CLAVE_DESINSTALAR_RUSTUP, desinstalarEnCarpeta } from './rustupRegistro';
 import { nombreEjecutable, sistemaActual } from './sistema';
+import { crearJobDeLaApp, type JobDeLaApp } from './jobWin';
 
 export { interpretarTasklist, interpretarTasklistTodos } from './netstat';
 import type {
@@ -1927,6 +1928,15 @@ export class PlataformaWindows implements PlataformaCompleta {
       ['/PID', String(pid), '/T', '/F'],
       { timeoutMs: 15000 },
     );
+  }
+
+  /** Job Object de la app (F8): se crea la primera vez y vive hasta que la app termina. */
+  private jobApp: Promise<JobDeLaApp | null> | null = null;
+
+  async atarAlCicloDeVida(pid: number): Promise<boolean> {
+    this.jobApp ??= crearJobDeLaApp();
+    const job = await this.jobApp;
+    return job !== null && job.asignar(pid);
   }
 
   async abrirUrl(url: string): Promise<void> {

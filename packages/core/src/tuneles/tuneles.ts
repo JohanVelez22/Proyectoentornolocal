@@ -308,6 +308,7 @@ export class Tuneles {
         ...(l.env ? { env: l.env } : {}),
         ...(l.envSecreto ? { envSecreto: l.envSecreto } : {}),
         quitarEntorno: l.quitarEntorno ?? ['TUNNEL_'],
+        moriConApp: true,
         ...(l.cwd ? { cwd: l.cwd } : {}),
         log: logSalida,
         reiniciar: false,
@@ -680,6 +681,7 @@ export class Tuneles {
         ...(l.envSecreto ? { envSecreto: l.envSecreto } : {}),
         // Un TUNNEL_TOKEN, NGROK_AUTHTOKEN, TS_AUTHKEY… del usuario no debe pisar lo nuestro.
         quitarEntorno: l.quitarEntorno ?? ['TUNNEL_'],
+        moriConApp: true,
         ...(l.cwd ? { cwd: l.cwd } : {}),
         log: logSalida,
         reiniciar: false,

@@ -220,3 +220,17 @@ describe.skipIf(!esWindows)('Job Object (F8): árbol de procesos real, solo Wind
     }
   });
 });
+
+describe.skipIf(!esWindows)('PlataformaWindows.atarAlCicloDeVida (F8), solo Windows', () => {
+  it('ata un proceso propio por PID y rechaza un PID que no existe', async () => {
+    const { PlataformaWindows } = await import('../src/plataforma/win');
+    const p = new PlataformaWindows(undefined, undefined, { entorno: {} });
+    const h = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' });
+    try {
+      expect(await p.atarAlCicloDeVida(h.pid!)).toBe(true);
+      expect(await p.atarAlCicloDeVida(2_000_000_000)).toBe(false);
+    } finally {
+      h.kill();
+    }
+  });
+});

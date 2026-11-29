@@ -639,6 +639,12 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
    */
   rutaProceso?(pid: number): Promise<string | null>;
   matarArbol(pid: number): Promise<void>;
+  /**
+   * Hace que el proceso (y lo que lance después) muera con WolfCore Dev, también si la app se cae
+   * (Job Object con KILL_ON_JOB_CLOSE en Windows). Devuelve false si no se pudo o no existe en
+   * este sistema; nunca lanza. Solo para procesos propios, por PID.
+   */
+  atarAlCicloDeVida?(pid: number): Promise<boolean>;
   abrirUrl(url: string): Promise<void>;
   ejecutable(nombre: 'nginx' | 'php-cgi' | 'php' | 'cloudflared'): string;
   /** Carpeta "Documentos" del usuario (puede estar redirigida, p. ej. a OneDrive). */

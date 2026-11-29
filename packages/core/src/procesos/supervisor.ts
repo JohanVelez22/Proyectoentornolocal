@@ -74,6 +74,13 @@ export interface DefProceso {
    * cero, «dentro de una sentencia» (la cola puede empezar a mitad de una).
    */
   filtrarLog?: (lineas: string[]) => string[];
+  /**
+   * Debe morir con WolfCore Dev, también si la app se cae (los túneles públicos: F8). El
+   * supervisor lo mete en el Job Object de la plataforma justo tras lanzarlo. Sin Job (otro
+   * sistema o la FFI no carga) sigue igual y queda el barrido de huérfanos. Los servidores de
+   * datos NO lo usan: sobreviven a la app por diseño.
+   */
+  moriConApp?: boolean;
 }
 
 /** Mensaje de un proceso sin reinicio que terminó bien (código 0); la interfaz lo traduce. */
@@ -518,6 +525,24 @@ export class Supervisor {
     );
   }
 
+  /** Mete el proceso en el Job de la app si lo pide (`moriConApp`); un fallo solo se anota en su log. */
+  private async atarAlCicloDeVida(entrada: Entrada, pid: number, fd: number): Promise<void> {
+    if (!entrada.def.moriConApp || !this.plataforma.atarAlCicloDeVida) return;
+    let atado = false;
+    try {
+      atado = await this.plataforma.atarAlCicloDeVida(pid);
+    } catch {
+      atado = false;
+    }
+    if (!atado) {
+      writeSync(
+        fd,
+        `--- no se pudo atar ${entrada.def.id} al ciclo de vida de WolfCore Dev: si la app se cae, el barrido de huérfanos lo cierra al volver a abrir ---
+`,
+      );
+    }
+  }
+
   /** Devuelve null si lanzó, o el detalle del fallo. */
   private async lanzar(entrada: Entrada, inicial = false): Promise<string | null> {
     const { def } = entrada;
@@ -553,6 +578,7 @@ export class Supervisor {
           return null;
         }
         entrada.pid = pid;
+        await this.atarAlCicloDeVida(entrada, pid, fd);
         await this.anotarCreacion(entrada, pid);
         this.emitir(entrada);
         return null;
@@ -575,6 +601,7 @@ export class Supervisor {
         fallo = 'el ejecutable no se pudo lanzar';
       } else {
         entrada.pid = pid;
+        await this.atarAlCicloDeVida(entrada, pid, fd);
         this.hijos.set(def.id, hijo);
         hijo.once('exit', (codigo: number | null, senal?: string | null) =>
           this.alMorir(entrada, pid, codigo, senal ? `Terminó por la señal ${senal}` : undefined),

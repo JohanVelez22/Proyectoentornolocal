@@ -228,6 +228,17 @@ export class PlataformaFalsa implements PlataformaCompleta {
     this.procesos.delete(pid);
   }
 
+  /** PID atados al ciclo de vida de la app (F8). */
+  readonly atados: number[] = [];
+  /** Para probar el fallo: `atarAlCicloDeVida` devuelve false. */
+  atarFalla = false;
+
+  async atarAlCicloDeVida(pid: number): Promise<boolean> {
+    if (this.atarFalla) return false;
+    this.atados.push(pid);
+    return true;
+  }
+
   async abrirUrl(url: string): Promise<void> {
     this.urlsAbiertas.push(url);
   }
