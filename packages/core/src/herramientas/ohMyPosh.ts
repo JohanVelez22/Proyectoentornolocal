@@ -56,7 +56,8 @@ export interface DependenciasOhMyPosh {
   inicio: string;
   /** Programa instalado desde el catálogo (ruta absoluta y versión), o null. */
   instalado: () => Promise<{ ruta: string; version: string } | null>;
-  integridad: () => Promise<IntegridadOhMyPosh>;
+  /** `sinCache`: rehashea el ejecutable aunque su tamaño y fecha no hayan cambiado. */
+  integridad: (sinCache?: boolean) => Promise<IntegridadOhMyPosh>;
   /** PowerShell 7 (`pwsh`) está instalado. */
   hayPwsh7: () => Promise<boolean>;
   /** Nombres de los archivos de fuentes instaladas. */
@@ -128,14 +129,14 @@ export class OhMyPosh {
   }
 
   /** El bloque que se escribiría: exige el programa instalado y sin alterar. */
-  private async bloque(accion: AccionOhMyPosh): Promise<string | null> {
+  private async bloque(accion: AccionOhMyPosh, sinCache = false): Promise<string | null> {
     if (accion !== 'poner' && accion !== 'quitar') throw argumentoInvalido('accion');
     if (accion === 'quitar') return null;
     const prog = await this.d.instalado();
     if (!prog) {
       throw new ErrorWolf('herramientas.ohmyposh_no_instalado', 'Oh My Posh no está instalado.');
     }
-    if ((await this.d.integridad()) !== 'ok') {
+    if ((await this.d.integridad(sinCache)) !== 'ok') {
       throw new ErrorWolf(
         'herramientas.ohmyposh_alterado',
         'El programa cambió desde que se instaló: no se escribe en el perfil.',
@@ -157,10 +158,15 @@ export class OhMyPosh {
     id: IdPerfilPowerShell,
     accion: AccionOhMyPosh,
     huella: string,
+    confirmado: boolean,
   ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    // El perfil ejecutará oh-my-posh.exe en cada PowerShell: solo se escribe con la confirmación explícita.
+    if (confirmado !== true)
+      throw new ErrorWolf('ia.reglas_sin_confirmar', 'Confirme que quiere escribir en el perfil.');
     if (!/^[0-9a-f]{64}$/.test(huella)) throw argumentoInvalido('huella');
     const ruta = await this.rutaPerfil(id);
-    const bloque = await this.bloque(accion);
+    // Justo antes de escribir se rehashea el ejecutable, sin la caché de la sesión.
+    const bloque = await this.bloque(accion, true);
     return aplicarPerfil(ruta, bloque, {
       raizSinEnlaces: this.d.inicio,
       huellaEsperada: huella,

@@ -277,3 +277,45 @@ describe('vista previa y aplicar sobre archivos temporales', () => {
     expect(fuente).not.toMatch(/child_process|spawn|execFile|exec\(/);
   });
 });
+
+describe('M1: perfil fuera de la carpeta de inicio (OneDrive en otra unidad, redirección)', () => {
+  it('una unión en un nivel superior de la ruta se rechaza aunque la ruta no cuelgue de la raíz', async () => {
+    const base = await carpetaTemporal('pel-perfil-union-');
+    const inicio = path.join(base, 'inicio');
+    const real = path.join(base, 'real', 'Documents', 'PowerShell');
+    await mkdir(inicio, { recursive: true });
+    await mkdir(real, { recursive: true });
+    await writeFile(path.join(real, 'Microsoft.PowerShell_profile.ps1'), 'x\n');
+    const union = path.join(base, 'enlace');
+    try {
+      await symlink(path.join(base, 'real'), union, 'junction');
+    } catch {
+      return; // sin permiso para crear uniones en este equipo
+    }
+    const perfil = path.join(union, 'Documents', 'PowerShell', 'Microsoft.PowerShell_profile.ps1');
+    await expect(
+      vistaPreviaPerfil(perfil, bloque, { raizSinEnlaces: inicio }),
+    ).rejects.toMatchObject({
+      codigo: 'asistentes.enlace_rechazado',
+    });
+    await expect(
+      aplicarPerfil(perfil, bloque, { raizSinEnlaces: inicio, huellaEsperada: huellaPerfil('x') }),
+    ).rejects.toMatchObject({ codigo: 'asistentes.enlace_rechazado' });
+    expect(await readFile(path.join(real, 'Microsoft.PowerShell_profile.ps1'), 'utf8')).toBe('x\n');
+  });
+
+  it('sin raíz de inicio también se revisa desde la raíz de la unidad', async () => {
+    const base = await carpetaTemporal('pel-perfil-union2-');
+    const real = path.join(base, 'real');
+    await mkdir(real, { recursive: true });
+    const union = path.join(base, 'enlace');
+    try {
+      await symlink(real, union, 'junction');
+    } catch {
+      return;
+    }
+    await expect(vistaPreviaPerfil(path.join(union, 'p.ps1'), bloque)).rejects.toMatchObject({
+      codigo: 'asistentes.enlace_rechazado',
+    });
+  });
+});

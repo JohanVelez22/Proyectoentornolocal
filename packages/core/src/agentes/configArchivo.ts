@@ -72,10 +72,14 @@ export interface OpcionesConfig {
 export async function exigirSinEnlaces(raiz: string, ruta: string): Promise<void> {
   const rel = path.relative(raiz, ruta);
   const dentro = rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
-  const partes = dentro ? rel.split(path.sep) : [];
-  const rutas = dentro
-    ? partes.map((_, i) => path.join(raiz, ...partes.slice(0, i + 1)))
-    : [path.dirname(ruta), ruta];
+  // Fuera de `raiz` (OneDrive en otra unidad, Documentos redirigido por política) se revisa cada
+  // componente desde la raíz de la unidad: una unión en un nivel superior también desviaría la escritura.
+  const base = dentro ? raiz : path.parse(ruta).root;
+  const partes = path
+    .relative(base, ruta)
+    .split(path.sep)
+    .filter((p) => p !== '');
+  const rutas = partes.map((_, i) => path.join(base, ...partes.slice(0, i + 1)));
   for (const r of rutas) {
     let info;
     try {

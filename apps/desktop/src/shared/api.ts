@@ -1747,6 +1747,7 @@ export interface ApiEntorno {
       perfil: IdPerfilPowerShell,
       accion: AccionOhMyPosh,
       huella: string,
+      confirmado: true,
     ): Promise<{ respaldo: string | null; cambiado: boolean }>;
     /**
      * Instala el programa de mejora desde el catálogo (release oficial, con huella). Mientras la

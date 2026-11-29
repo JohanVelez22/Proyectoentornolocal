@@ -2118,12 +2118,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
       unoDe(perfil, ['pwsh7', 'ps5'] as const, 'perfil'),
       unoDe(accion, ['poner', 'quitar'] as const, 'accion'),
     ),
-  'herramientas.ohMyPoshAplicar': (n, _s, perfil, accion, huella) =>
-    n.ohMyPoshAplicar(
+  'herramientas.ohMyPoshAplicar': (n, _s, perfil, accion, huella, confirmado) => {
+    // `confirmado === true` exacto, como en las reglas de IA: sin él no se escribe el perfil.
+    if (confirmado !== true) throw new Error('Argumento no válido: confirmado');
+    return n.ohMyPoshAplicar(
       unoDe(perfil, ['pwsh7', 'ps5'] as const, 'perfil'),
       unoDe(accion, ['poner', 'quitar'] as const, 'accion'),
       huellaDeTarea(huella),
-    ),
+      true,
+    );
+  },
   'herramientas.mejoraInstalar': (n) => n.mejoraInstalar(),
   'herramientas.mejoraEjecutar': (n, _s, bytes, factor, modo) =>
     n.mejoraEjecutar({

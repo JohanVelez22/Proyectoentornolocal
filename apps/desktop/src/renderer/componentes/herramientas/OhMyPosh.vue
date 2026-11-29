@@ -64,7 +64,7 @@ async function aplicar(): Promise<void> {
   const v = vista.value;
   if (!v) return;
   const r = await ejecutar('aplicar', () =>
-    api().herramientas.ohMyPoshAplicar(perfil.value, accionVista.value, v.huella),
+    api().herramientas.ohMyPoshAplicar(perfil.value, accionVista.value, v.huella, true),
   );
   if (!r) return;
   resultado.value = r.respaldo ? `${t.aplicado} ${t.copia(r.respaldo)}` : t.aplicado;
@@ -104,6 +104,15 @@ function copiarComando(): void {
         </NButton>
       </div>
     </section>
+
+    <NAlert
+      v-if="estado?.integridad === 'alterado'"
+      type="error"
+      :show-icon="true"
+      data-testid="omp-alterado"
+    >
+      {{ t.alterado }}
+    </NAlert>
 
     <section class="omp-bloque">
       <div class="herr-etiqueta">{{ t.perfil }}</div>

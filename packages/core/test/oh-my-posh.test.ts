@@ -87,7 +87,7 @@ describe('Oh My Posh: estado', () => {
       hayBloque: false,
     });
     const v = await omp.vista('ps5', 'poner');
-    await omp.aplicar('ps5', 'poner', v.huella);
+    await omp.aplicar('ps5', 'poner', v.huella, true);
     e = await omp.estado();
     expect(e.perfiles.find((p) => p.id === 'ps5')).toMatchObject({ existe: true, hayBloque: true });
   });
@@ -100,11 +100,11 @@ describe('Oh My Posh: vista previa y aplicar', () => {
     const v = await omp.vista('pwsh7', 'poner');
     expect(v.despues).toContain(EXE);
     expect(await readdir(docs)).toEqual([]);
-    const r = await omp.aplicar('pwsh7', 'poner', v.huella);
+    const r = await omp.aplicar('pwsh7', 'poner', v.huella, true);
     expect(r.cambiado).toBe(true);
     expect(await readFile(perfil, 'utf8')).toContain(MARCA_FIN_PERFIL);
     const v2 = await omp.vista('pwsh7', 'quitar');
-    const r2 = await omp.aplicar('pwsh7', 'quitar', v2.huella);
+    const r2 = await omp.aplicar('pwsh7', 'quitar', v2.huella, true);
     expect(r2.respaldo).toMatch(/\.wolfcore-20261129-120000\.bak$/);
     expect(await readFile(perfil, 'utf8')).toBe('');
   });
@@ -132,7 +132,7 @@ describe('Oh My Posh: vista previa y aplicar', () => {
     await expect(omp.vista('ps5', 'borrar' as never)).rejects.toMatchObject({
       codigo: 'ia.argumento_invalido',
     });
-    await expect(omp.aplicar('ps5', 'poner', 'zz')).rejects.toMatchObject({
+    await expect(omp.aplicar('ps5', 'poner', 'zz', true)).rejects.toMatchObject({
       codigo: 'ia.argumento_invalido',
     });
   });
@@ -146,7 +146,7 @@ describe('Oh My Posh: vista previa y aplicar', () => {
 
   it('la huella de otra vista previa no escribe', async () => {
     const { omp, docs } = await montar();
-    await expect(omp.aplicar('ps5', 'poner', 'a'.repeat(64))).rejects.toMatchObject({
+    await expect(omp.aplicar('ps5', 'poner', 'a'.repeat(64), true)).rejects.toMatchObject({
       codigo: 'asistentes.vista_desfasada',
     });
     expect(await readdir(docs)).toEqual([]);
@@ -195,5 +195,43 @@ describe('instalación de Oh My Posh en el núcleo', () => {
     expect(cuerpo).toContain("listar('ohmyposh')");
     expect(cuerpo).toContain('this.instalador.instalar(v)');
     expect(cuerpo).not.toMatch(/confirmarSinHuella|createHash|sha256/);
+  });
+});
+
+describe('B1 y B3: confirmación explícita y ejecutable rehasheado sin caché', () => {
+  it('aplicar sin confirmado === true no escribe nada (núcleo)', async () => {
+    const { omp, docs } = await montar();
+    const v = await omp.vista('ps5', 'poner');
+    for (const malo of [false, undefined, 1, 'true']) {
+      await expect(omp.aplicar('ps5', 'poner', v.huella, malo as never)).rejects.toMatchObject({
+        codigo: 'ia.reglas_sin_confirmar',
+      });
+    }
+    expect(await readdir(docs)).toEqual([]);
+  });
+
+  it('poner pide la integridad SIN caché; la vista previa puede usar la caché', async () => {
+    const llamadas: (boolean | undefined)[] = [];
+    const { omp } = await montar({
+      integridad: async (sinCache) => {
+        llamadas.push(sinCache);
+        return 'ok';
+      },
+    });
+    const v = await omp.vista('ps5', 'poner');
+    await omp.aplicar('ps5', 'poner', v.huella, true);
+    expect(llamadas[0]).toBeFalsy();
+    expect(llamadas.at(-1)).toBe(true);
+  });
+
+  it('un ejecutable alterado entre la vista previa y aplicar bloquea la escritura', async () => {
+    let estado: 'ok' | 'alterado' = 'ok';
+    const { omp, docs } = await montar({ integridad: async () => estado });
+    const v = await omp.vista('ps5', 'poner');
+    estado = 'alterado';
+    await expect(omp.aplicar('ps5', 'poner', v.huella, true)).rejects.toMatchObject({
+      codigo: 'herramientas.ohmyposh_alterado',
+    });
+    expect(await readdir(docs)).toEqual([]);
   });
 });

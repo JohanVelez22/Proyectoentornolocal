@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { stat, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ejecutableDe, type VersionDisponible } from '../src/catalogo/catalogo';
@@ -104,5 +105,28 @@ describe('Instalador con la entrada de Oh My Posh', () => {
     await inst.instalar(v);
     expect(existsSync(exe(v))).toBe(true);
     expect(await inst.integridadEjecutable('ohmyposh', v.version)).toBe('ok');
+  });
+});
+
+describe('integridad sin caché (B3)', () => {
+  it('con el mismo tamaño y fecha la caché da ok; sinCache rehashea y detecta el cambio', async () => {
+    const EXE = Buffer.from('binario falso de prueba');
+    const sha = createHash('sha256').update(EXE).digest('hex');
+    const ctxV = (await fuenteOhMyPosh.listar(ctx))[0]!;
+    const v = { ...ctxV, sha256: sha, huella: { algoritmo: 'sha256' as const, valor: sha } };
+    const ff = fetchFalso({ [v.url]: EXE });
+    const inst = new Instalador(rutas, new Eventos<EventosNucleo>(), ff.f, {
+      esperasReintentoMs: [],
+    });
+    await inst.instalar(v);
+    expect(await inst.integridadEjecutable('ohmyposh', v.version)).toBe('ok');
+    const ruta = path.join(rutas.bin('ohmyposh', v.version), 'oh-my-posh.exe');
+    const antes = await stat(ruta);
+    await writeFile(ruta, Buffer.from('binario FALSO de prueba')); // mismo largo
+    await utimes(ruta, antes.atime, antes.mtime);
+    expect(await inst.integridadEjecutable('ohmyposh', v.version)).toBe('ok'); // caché
+    expect(await inst.integridadEjecutable('ohmyposh', v.version, { sinCache: true })).toBe(
+      'alterado',
+    );
   });
 });

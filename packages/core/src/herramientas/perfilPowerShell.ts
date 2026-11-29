@@ -184,7 +184,7 @@ export interface OpcionesPerfil {
 
 /** Texto del perfil con su BOM como carácter; null si no existe. No sigue enlaces. */
 export async function leerPerfil(ruta: string, o: OpcionesPerfil = {}): Promise<string | null> {
-  if (o.raizSinEnlaces !== undefined) await exigirSinEnlaces(o.raizSinEnlaces, ruta);
+  await exigirSinEnlaces(o.raizSinEnlaces ?? path.parse(ruta).root, ruta);
   let info;
   try {
     info = await lstat(ruta);
@@ -280,8 +280,11 @@ export async function aplicarPerfil(
   await escribirAtomico(ruta, Buffer.from(r.texto, 'utf8'), {
     renombrar: async (tmp, destino) => {
       await ganchos.antesDeReemplazar?.();
-      if (o.raizSinEnlaces !== undefined) await exigirSinEnlaces(o.raizSinEnlaces, ruta);
-      const ahora = await leerPerfil(destino, {});
+      await exigirSinEnlaces(o.raizSinEnlaces ?? path.parse(ruta).root, ruta);
+      const ahora = await leerPerfil(
+        destino,
+        o.raizSinEnlaces === undefined ? {} : { raizSinEnlaces: o.raizSinEnlaces },
+      );
       if (ahora !== actual) {
         throw new ErrorWolf(
           'agentes.config_en_uso',

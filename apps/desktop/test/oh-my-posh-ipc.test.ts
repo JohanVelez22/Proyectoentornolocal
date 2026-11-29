@@ -57,7 +57,7 @@ describe('canales de Oh My Posh', () => {
       [undefined, 'quitar'],
     ]) {
       expect((await llamar('ohMyPoshVista', ...malo)).ok).toBe(false);
-      expect((await llamar('ohMyPoshAplicar', malo[0], malo[1], HUELLA)).ok).toBe(false);
+      expect((await llamar('ohMyPoshAplicar', malo[0], malo[1], HUELLA, true)).ok).toBe(false);
     }
     expect(nucleo.ohMyPoshVista).toHaveBeenCalledTimes(1);
     expect(nucleo.ohMyPoshAplicar).not.toHaveBeenCalled();
@@ -66,10 +66,12 @@ describe('canales de Oh My Posh', () => {
   it('aplicar exige la huella de 64 hex de la vista previa', async () => {
     const { nucleo, llamar } = montar();
     for (const mala of [undefined, '', 'zz', 'A'.repeat(64), 'a'.repeat(63), { x: 1 }]) {
-      expect((await llamar('ohMyPoshAplicar', 'ps5', 'poner', mala)).ok, String(mala)).toBe(false);
+      expect((await llamar('ohMyPoshAplicar', 'ps5', 'poner', mala, true)).ok, String(mala)).toBe(
+        false,
+      );
     }
-    expect((await llamar('ohMyPoshAplicar', 'ps5', 'quitar', HUELLA)).ok).toBe(true);
-    expect(nucleo.ohMyPoshAplicar).toHaveBeenCalledWith('ps5', 'quitar', HUELLA);
+    expect((await llamar('ohMyPoshAplicar', 'ps5', 'quitar', HUELLA, true)).ok).toBe(true);
+    expect(nucleo.ohMyPoshAplicar).toHaveBeenCalledWith('ps5', 'quitar', HUELLA, true);
   });
 });
 
@@ -88,6 +90,24 @@ describe('pantalla de Oh My Posh', () => {
     ]);
   });
   it('escribe solo lo que mostró la vista previa: aplicar usa la huella de la vista', () => {
-    expect(fuente).toContain('ohMyPoshAplicar(perfil.value, accionVista.value, v.huella)');
+    expect(fuente).toContain('ohMyPoshAplicar(perfil.value, accionVista.value, v.huella, true)');
+  });
+});
+
+describe('B1 y B2: confirmación explícita y aviso de ejecutable alterado', () => {
+  it('aplicar sin confirmado === true (exacto) se rechaza en el IPC', async () => {
+    const { nucleo, llamar } = montar();
+    for (const malo of [undefined, false, 1, 'true', {}]) {
+      expect((await llamar('ohMyPoshAplicar', 'ps5', 'quitar', HUELLA, malo)).ok).toBe(false);
+    }
+    expect((await llamar('ohMyPoshAplicar', 'ps5', 'quitar', HUELLA)).ok).toBe(false);
+    expect(nucleo.ohMyPoshAplicar).not.toHaveBeenCalled();
+  });
+  it('la pantalla avisa en rojo cuando el ejecutable está alterado', () => {
+    const fuente = readFileSync(
+      path.join(__dirname, '..', 'src', 'renderer', 'componentes', 'herramientas', 'OhMyPosh.vue'),
+      'utf8',
+    );
+    expect(fuente).toMatch(/v-if="estado\?\.integridad === 'alterado'"\s+type="error"/);
   });
 });

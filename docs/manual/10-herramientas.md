@@ -89,6 +89,15 @@ Hay **26 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 
 [CAPTURA: Panel lateral abierto con la herramienta Cliente HTTP probando un endpoint local en https://mi-tienda.test/api/demo]
 
+### Oh My Posh (Sistema)
+
+**Herramientas → Sistema → Oh My Posh** instala el prompt de Oh My Posh y lo conecta a su perfil de PowerShell.
+
+- **Qué descarga:** solo el programa del release oficial, con su huella SHA-256 comprobada. Si la huella no coincide, no se instala.
+- **Qué escribe:** un único bloque entre las marcas de WolfCore Dev en el perfil de PowerShell 7 o de Windows PowerShell, con vista previa, copia con fecha y escritura atómica. «Quitar el bloque» lo elimina. Lo demás del perfil no se toca.
+- **Qué debe saber:** una vez escrito, **cada terminal de PowerShell que abra ejecutará `oh-my-posh.exe`** al arrancar. WolfCore Dev nunca ejecuta su perfil, pero su PowerShell sí lo hará. Por eso, justo antes de escribir se vuelve a comprobar el programa; si cambió desde que se instaló, la pantalla muestra un aviso en rojo y no se escribe nada.
+- **Fuente:** los iconos necesitan una Nerd Font. La pantalla solo detecta si hay una y explica cómo instalarla por usuario; no instala fuentes.
+
 ## Ejemplo
 
 Quiere probar un endpoint local, inspeccionar su JSON y capturar una pantalla para enviarla al equipo ocultando un token:

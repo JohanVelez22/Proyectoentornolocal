@@ -2968,9 +2968,11 @@ export class Nucleo {
           ? { ruta: path.join(this.rutas.bin('ohmyposh', clave), exe), version: clave }
           : null;
       },
-      integridad: async () => {
+      integridad: async (sinCache) => {
         const [clave] = await this.instalador.instalados('ohmyposh');
-        return clave ? this.instalador.integridadEjecutable('ohmyposh', clave) : 'ausente';
+        return clave
+          ? this.instalador.integridadEjecutable('ohmyposh', clave, { sinCache: sinCache === true })
+          : 'ausente';
       },
       hayPwsh7: async () =>
         (await this.plataforma.terminalesInstaladas()).some((x) => x.id === 'pwsh'),
@@ -3008,8 +3010,9 @@ export class Nucleo {
     perfil: IdPerfilPowerShell,
     accion: AccionOhMyPosh,
     huella: string,
+    confirmado: boolean,
   ): Promise<{ respaldo: string | null; cambiado: boolean }> {
-    return this.ohMyPosh().aplicar(perfil, accion, huella);
+    return this.ohMyPosh().aplicar(perfil, accion, huella, confirmado);
   }
 
   mejoraEstado(): Promise<EstadoMejora> {

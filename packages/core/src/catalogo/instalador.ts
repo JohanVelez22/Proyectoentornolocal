@@ -291,7 +291,11 @@ export class Instalador {
    * `alterado` si su SHA-256 ya no es el de la marca; `ok` si coincide. Una instalación hecha
    * antes de que existiera la marca no se puede comprobar y se da por buena.
    */
-  async integridadEjecutable(servicio: string, version: string): Promise<IntegridadEjecutable> {
+  async integridadEjecutable(
+    servicio: string,
+    version: string,
+    o: { sinCache?: boolean } = {},
+  ): Promise<IntegridadEjecutable> {
     const exe = ejecutableDe(servicio);
     if (!exe || !claveValida(version)) return 'ausente';
     const carpeta = this.rutas.bin(servicio, version);
@@ -302,7 +306,8 @@ export class Instalador {
     // mientras el tamaño y la fecha de todos los archivos sigan igual.
     const firma = await firmaDeCarpeta(carpeta);
     const previo = this.cacheIntegridad.get(carpeta);
-    if (firma !== null && previo?.firma === firma) return previo.resultado;
+    // `sinCache`: antes de escribir algo que lo ejecutará (el perfil), se rehashea siempre.
+    if (o.sinCache !== true && firma !== null && previo?.firma === firma) return previo.resultado;
     const resultado = await this.comprobarIntegridad(servicio, carpeta, ruta);
     if (firma !== null) this.cacheIntegridad.set(carpeta, { firma, resultado });
     else this.cacheIntegridad.delete(carpeta);
