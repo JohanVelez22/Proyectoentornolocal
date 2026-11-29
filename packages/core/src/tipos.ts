@@ -721,6 +721,13 @@ export const ConfigSchema = z.object({
     .object({
       carpeta: z.string().max(1024).nullable().default(null).catch(null),
       conservar: z.number().int().min(1).max(50).default(7).catch(7),
+      /** Id anónimo de este equipo (8 hexadecimales al azar) para etiquetar sus copias. */
+      equipo: z
+        .string()
+        .regex(/^[0-9a-f]{8}$/)
+        .nullable()
+        .default(null)
+        .catch(null),
     })
     .prefault({}),
   /** Editor de código: null = el primero detectado. */

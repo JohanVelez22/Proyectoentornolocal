@@ -5120,7 +5120,8 @@ export class Nucleo {
 
   /** La carpeta elegida y cuántas copias se conservan (nunca la frase). */
   async configRespaldoNube(): Promise<{ carpeta: string | null; conservar: number }> {
-    return { ...(await this.config.leer()).respaldoNube };
+    const { carpeta, conservar } = (await this.config.leer()).respaldoNube;
+    return { carpeta, conservar };
   }
 
   /** Carpetas típicas de Drive, OneDrive y Dropbox: solo sugerencias para el diálogo. */
@@ -5170,7 +5171,18 @@ export class Nucleo {
     ca: boolean;
   }): Promise<ResultadoRespaldoNube> {
     const { conservar } = await this.configRespaldoNube();
+    // Id anónimo de este equipo (nunca su nombre): etiqueta las copias para rotar solo las propias.
+    let equipo = (await this.config.leer()).respaldoNube.equipo;
+    if (!equipo) {
+      equipo = randomBytes(4).toString('hex');
+      const nuevo = equipo;
+      await this.sitios.modificarConfig((c) => {
+        c.respaldoNube.equipo ??= nuevo;
+      });
+      equipo = (await this.config.leer()).respaldoNube.equipo ?? nuevo;
+    }
     return crearRespaldoNube(this.depsRespaldoNube(), {
+      equipo,
       carpeta: await this.carpetaNube(),
       frase: o.frase,
       conservar,

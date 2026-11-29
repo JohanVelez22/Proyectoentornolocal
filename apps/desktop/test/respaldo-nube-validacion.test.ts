@@ -51,6 +51,10 @@ describe('IPC del respaldo en la nube (F9): validación', () => {
       'wolfcore-respaldo-20261129-100000.wolfnube',
     );
     expect(nombreRespaldoNube('wolfcore-respaldo-20261129-100000-2.wolfnube')).toBeTruthy();
+    expect(nombreRespaldoNube('wolfcore-respaldo-20261129-100000-0a1b2c3d.wolfnube')).toBeTruthy();
+    expect(
+      nombreRespaldoNube('wolfcore-respaldo-20261129-100000-0a1b2c3d-2.wolfnube'),
+    ).toBeTruthy();
     for (const malo of [
       'C:\\Windows\\wolfcore-respaldo-20261129-100000.wolfnube',
       '../wolfcore-respaldo-20261129-100000.wolfnube',

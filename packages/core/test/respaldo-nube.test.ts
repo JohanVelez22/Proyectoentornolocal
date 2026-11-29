@@ -22,9 +22,11 @@ import {
   prepararRestauracion,
   verificarRespaldoNube,
   type DepsRespaldoNube,
+  type OpcionesRespaldoNube,
 } from '../src/respaldoNube/respaldoNube';
 
 const FRASE = 'una frase larga de prueba';
+const EQ = 'aaaaaaaa';
 const SECRETO = 'MANIFIESTO-VISIBLE-QUE-NO-DEBE-SALIR-EN-CLARO';
 
 let raiz: string;
@@ -34,6 +36,8 @@ let exportaciones: OpcionesExportarPerfil[];
 let ahora: Date;
 let deps: DepsRespaldoNube;
 
+const crear = (o: Omit<OpcionesRespaldoNube, 'equipo'> & { equipo?: string }) =>
+  crearRespaldoNube(deps, { equipo: EQ, ...o });
 const tmp = (): string => path.join(datos, 'tmp');
 const archivosNube = (): string[] => readdirSync(nube).sort();
 const codigo = async (p: Promise<unknown>): Promise<string> => {
@@ -132,9 +136,9 @@ describe('comprobarCarpetaNube (F9)', () => {
 
 describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
   it('deja UN archivo .wolfnube cifrado: sin el manifiesto, sin la frase y sin parciales', async () => {
-    const r = await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
-    expect(archivosNube()).toEqual(['wolfcore-respaldo-20261129-100000.wolfnube']);
-    expect(r.archivo).toBe(path.join(nube, 'wolfcore-respaldo-20261129-100000.wolfnube'));
+    const r = await crear({ carpeta: nube, frase: FRASE });
+    expect(archivosNube()).toEqual(['wolfcore-respaldo-20261129-100000-aaaaaaaa.wolfnube']);
+    expect(r.archivo).toBe(path.join(nube, 'wolfcore-respaldo-20261129-100000-aaaaaaaa.wolfnube'));
     const bruto = readFileSync(r.archivo);
     expect(bruto.includes(SECRETO)).toBe(false);
     expect(bruto.includes(FRASE)).toBe(false);
@@ -144,9 +148,9 @@ describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
   });
 
   it('sin bases ni CA el perfil de dentro va sin frase; con ellas, con la misma frase', async () => {
-    await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    await crear({ carpeta: nube, frase: FRASE });
     ahora = new Date(2026, 10, 29, 10, 0, 1);
-    await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE, bases: true, ca: true });
+    await crear({ carpeta: nube, frase: FRASE, bases: true, ca: true });
     expect(exportaciones[0]).toMatchObject({ bases: false, ca: false, certificados: false });
     expect(exportaciones[0]!.frase).toBeNull();
     expect(exportaciones[1]).toMatchObject({ bases: true, ca: true, frase: FRASE });
@@ -155,7 +159,7 @@ describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
   });
 
   it('se abre con la frase y da el perfil exacto; con otra frase da frase_incorrecta', async () => {
-    const r = await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    const r = await crear({ carpeta: nube, frase: FRASE });
     const prep = await prepararRestauracion(deps, r.archivo, FRASE);
     expect(readFileSync(prep.archivo, 'utf8')).toBe(`${SECRETO}-1`);
     expect(path.basename(prep.archivo)).toBe('restaurar.wolfperfil');
@@ -168,7 +172,7 @@ describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
   });
 
   it('verificar: bien con la frase, frase_incorrecta con otra y danado si se altera un byte', async () => {
-    const r = await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    const r = await crear({ carpeta: nube, frase: FRASE });
     expect((await verificarRespaldoNube(deps, r.archivo, FRASE)).bytes).toBeGreaterThan(0);
     expect(await codigo(verificarRespaldoNube(deps, r.archivo, 'otra frase equivocada'))).toBe(
       'perfiles.frase_incorrecta',
@@ -182,7 +186,7 @@ describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
   });
 
   it('un archivo truncado o ajeno no se acepta', async () => {
-    const r = await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    const r = await crear({ carpeta: nube, frase: FRASE });
     const bruto = readFileSync(r.archivo);
     writeFileSync(r.archivo, bruto.subarray(0, 40));
     expect(await codigo(verificarRespaldoNube(deps, r.archivo, FRASE))).toBe('perfiles.danado');
@@ -197,31 +201,29 @@ describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
   });
 
   it('frase débil o ausente: no escribe nada', async () => {
-    expect(await codigo(crearRespaldoNube(deps, { carpeta: nube, frase: 'corta' }))).toBe(
-      'perfiles.frase_debil',
-    );
+    expect(await codigo(crear({ carpeta: nube, frase: 'corta' }))).toBe('perfiles.frase_debil');
     expect(archivosNube()).toEqual([]);
     expect(exportaciones).toEqual([]);
   });
 
   it('carpeta inválida: no exporta nada', async () => {
-    expect(await codigo(crearRespaldoNube(deps, { carpeta: datos, frase: FRASE }))).toBe(
+    expect(await codigo(crear({ carpeta: datos, frase: FRASE }))).toBe(
       'respaldo_nube.carpeta_invalida',
     );
     expect(exportaciones).toEqual([]);
   });
 
   it('dos respaldos en el mismo segundo no se pisan', async () => {
-    await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
-    await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    await crear({ carpeta: nube, frase: FRASE });
+    await crear({ carpeta: nube, frase: FRASE });
     expect(archivosNube()).toEqual([
-      'wolfcore-respaldo-20261129-100000-2.wolfnube',
-      'wolfcore-respaldo-20261129-100000.wolfnube',
+      'wolfcore-respaldo-20261129-100000-aaaaaaaa-2.wolfnube',
+      'wolfcore-respaldo-20261129-100000-aaaaaaaa.wolfnube',
     ]);
     const lista = await listarRespaldosNube(nube);
     expect(lista.map((x) => x.nombre)).toEqual([
-      'wolfcore-respaldo-20261129-100000-2.wolfnube',
-      'wolfcore-respaldo-20261129-100000.wolfnube',
+      'wolfcore-respaldo-20261129-100000-aaaaaaaa-2.wolfnube',
+      'wolfcore-respaldo-20261129-100000-aaaaaaaa.wolfnube',
     ]);
   });
 
@@ -230,13 +232,13 @@ describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
     writeFileSync(path.join(nube, 'wolfcore-respaldo-nota.wolfnube'), 'no es de la rotación');
     for (let i = 0; i < 5; i++) {
       ahora = new Date(2026, 10, 29, 10, 0, i);
-      await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE, conservar: 3 });
+      await crear({ carpeta: nube, frase: FRASE, conservar: 3 });
     }
     expect(archivosNube()).toEqual([
       'tesis.docx',
-      'wolfcore-respaldo-20261129-100002.wolfnube',
-      'wolfcore-respaldo-20261129-100003.wolfnube',
-      'wolfcore-respaldo-20261129-100004.wolfnube',
+      'wolfcore-respaldo-20261129-100002-aaaaaaaa.wolfnube',
+      'wolfcore-respaldo-20261129-100003-aaaaaaaa.wolfnube',
+      'wolfcore-respaldo-20261129-100004-aaaaaaaa.wolfnube',
       'wolfcore-respaldo-nota.wolfnube',
     ]);
   });
@@ -244,16 +246,16 @@ describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
   it('el resultado cuenta copias y borradas; conservar se acota entre 1 y 50', async () => {
     for (let i = 0; i < 3; i++) {
       ahora = new Date(2026, 10, 29, 10, 0, i);
-      await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+      await crear({ carpeta: nube, frase: FRASE });
     }
     ahora = new Date(2026, 10, 29, 10, 0, 10);
-    const r = await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE, conservar: 0 });
+    const r = await crear({ carpeta: nube, frase: FRASE, conservar: 0 });
     expect(r).toMatchObject({ copias: 1, borradas: 3 });
     expect(archivosNube()).toHaveLength(1);
   });
 
   it('si la verificación falla no deja el archivo ni borra copias viejas', async () => {
-    await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    await crear({ carpeta: nube, frase: FRASE });
     const antes = archivosNube();
     // El exportador entrega un perfil que cambia mientras se cifra: la huella no coincide.
     const sucio: DepsRespaldoNube = {
@@ -266,7 +268,12 @@ describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
     };
     ahora = new Date(2026, 10, 29, 11, 0, 0);
     // Cualquiera que sea el resultado de la carrera, nunca queda un parcial ni se pierde lo anterior.
-    await crearRespaldoNube(sucio, { carpeta: nube, frase: FRASE, conservar: 50 }).catch(() => 0);
+    await crearRespaldoNube(sucio, {
+      equipo: EQ,
+      carpeta: nube,
+      frase: FRASE,
+      conservar: 50,
+    }).catch(() => 0);
     expect(archivosNube().filter((n) => n.endsWith('.parcial'))).toEqual([]);
     for (const n of antes) expect(archivosNube()).toContain(n);
   });
@@ -288,10 +295,61 @@ describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
         return { archivo: o.destino, bytes: 1, avisos: [] };
       },
     };
-    expect(await codigo(crearRespaldoNube(sabotaje, { carpeta: roto, frase: FRASE }))).toBe(
-      'respaldo_nube.no_escribe',
-    );
+    expect(
+      await codigo(crearRespaldoNube(sabotaje, { equipo: EQ, carpeta: roto, frase: FRASE })),
+    ).toBe('respaldo_nube.no_escribe');
     expect(readdirSync(tmp())).toEqual([]);
+  });
+});
+
+describe('crearRespaldoNube (F9, revisión M2): rotación solo de lo propio', () => {
+  const lleno = (n: string): string => {
+    writeFileSync(path.join(nube, n), 'x');
+    return n;
+  };
+
+  it('no borra copias de otro equipo, aunque sobren', async () => {
+    const ajenos = [
+      lleno('wolfcore-respaldo-20261101-100000-bbbbbbbb.wolfnube'),
+      lleno('wolfcore-respaldo-20261102-100000-bbbbbbbb.wolfnube'),
+      lleno('wolfcore-respaldo-20261103-100000.wolfnube'),
+    ];
+    for (let i = 0; i < 3; i++) {
+      ahora = new Date(2026, 10, 29, 10, 0, i);
+      await crear({ carpeta: nube, frase: FRASE, conservar: 1 });
+    }
+    for (const a of ajenos) expect(archivosNube()).toContain(a);
+    expect(archivosNube().filter((n) => n.includes('-aaaaaaaa'))).toHaveLength(1);
+  });
+
+  it('una copia con fecha futura (2099) no cuenta ni se borra, y no desplaza a las reales', async () => {
+    const futura = lleno('wolfcore-respaldo-20990101-000000-aaaaaaaa.wolfnube');
+    for (let i = 0; i < 3; i++) {
+      ahora = new Date(2026, 10, 29, 10, 0, i);
+      await crear({ carpeta: nube, frase: FRASE, conservar: 2 });
+    }
+    expect(archivosNube()).toContain(futura);
+    expect(
+      archivosNube().filter((n) => n.includes('-aaaaaaaa') && !n.includes('2099')),
+    ).toHaveLength(2);
+  });
+
+  it('listar sigue mostrando todas: de otros equipos y con fecha futura', async () => {
+    lleno('wolfcore-respaldo-20990101-000000-aaaaaaaa.wolfnube');
+    lleno('wolfcore-respaldo-20261103-100000-bbbbbbbb.wolfnube');
+    await crear({ carpeta: nube, frase: FRASE });
+    expect(await listarRespaldosNube(nube)).toHaveLength(3);
+  });
+
+  it('el nombre lleva solo 8 hexadecimales al azar y un equipo mal formado se rechaza', async () => {
+    const r = await crear({ carpeta: nube, frase: FRASE });
+    expect(path.basename(r.archivo)).toMatch(
+      /^wolfcore-respaldo-\d{8}-\d{6}-[0-9a-f]{8}\.wolfnube$/,
+    );
+    expect(path.basename(r.archivo)).not.toContain(os.hostname().toLowerCase());
+    expect(await codigo(crear({ carpeta: nube, frase: FRASE, equipo: 'PC-JOHAN' }))).toBe(
+      'respaldo_nube.archivo_invalido',
+    );
   });
 });
 

@@ -2375,7 +2375,7 @@ export function validarRespaldarNube(v: unknown): { frase: string; bases: boolea
 /** Solo el nombre exacto que WolfCore Dev da a sus respaldos: nunca una ruta. */
 export function nombreRespaldoNube(v: unknown): string {
   const n = textoAcotado(v, 1, 80, 'nombre');
-  if (!/^wolfcore-respaldo-\d{8}-\d{6}(?:-\d{1,3})?\.wolfnube$/.test(n)) {
+  if (!/^wolfcore-respaldo-\d{8}-\d{6}(?:-[0-9a-f]{8})?(?:-\d{1,3})?\.wolfnube$/.test(n)) {
     throw new Error('Argumento no válido: nombre');
   }
   return n;

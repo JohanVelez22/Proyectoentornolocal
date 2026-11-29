@@ -18,8 +18,16 @@ import { resolverReal } from '../plataforma/rutaReal';
  * ni en la configuración, ni en los registros. Sin la frase el archivo no se puede abrir.
  */
 export const EXTENSION_NUBE = '.wolfnube';
-/** `wolfcore-respaldo-AAAAMMDD-HHMMSS[-n].wolfnube`: solo estos nombres se listan y se rotan. */
-const PATRON_NUBE = /^wolfcore-respaldo-(\d{8})-(\d{6})(?:-(\d{1,3}))?\.wolfnube$/;
+/**
+ * `wolfcore-respaldo-AAAAMMDD-HHMMSS[-equipo][-n].wolfnube`: solo estos nombres se listan. `equipo`
+ * son 8 hexadecimales de un id al azar que guarda la configuración de ESTE equipo (nunca el
+ * nombre del equipo ni del usuario): la rotación solo borra los suyos, así que dos equipos que
+ * comparten la carpeta no se borran copias el uno al otro.
+ */
+const PATRON_NUBE =
+  /^wolfcore-respaldo-(\d{8})-(\d{6})(?:-([0-9a-f]{8}))?(?:-(\d{1,3}))?\.wolfnube$/;
+/** Una copia con fecha de más de un día en el futuro no entra en la rotación (reloj mal puesto). */
+const MARGEN_FUTURO_MS = 24 * 60 * 60 * 1000;
 const PREFIJO_TMP = 'respaldo-nube-';
 /** Un respaldo descifrado no puede pasar de esto (el mismo tope de un perfil). */
 const MAX_BYTES_DESCIFRADO = 64 * 1024 * 1024 * 1024;
@@ -38,6 +46,8 @@ export interface OpcionesRespaldoNube {
   carpeta: string;
   /** Frase del usuario: cifra el archivo. Nunca se guarda. */
   frase: string;
+  /** Id estable y anónimo de este equipo: 8 hexadecimales al azar (de la configuración). */
+  equipo: string;
   /** Cuántas copias se conservan (1 a 50). */
   conservar?: number;
   bases?: boolean;
@@ -110,15 +120,17 @@ interface NombreNube {
   nombre: string;
   /** AAAAMMDDHHMMSS y el sufijo, para ordenar. */
   orden: [string, number];
+  /** Etiqueta del equipo que lo hizo (null si no lleva). */
+  equipo: string | null;
 }
 const leerNombre = (nombre: string): NombreNube | null => {
   const m = PATRON_NUBE.exec(nombre);
-  return m ? { nombre, orden: [`${m[1]}${m[2]}`, Number(m[3] ?? 1)] } : null;
+  return m ? { nombre, orden: [`${m[1]}${m[2]}`, Number(m[4] ?? 1)], equipo: m[3] ?? null } : null;
 };
 const masNuevoPrimero = (a: NombreNube, b: NombreNube): number =>
   a.orden[0] === b.orden[0] ? b.orden[1] - a.orden[1] : a.orden[0] < b.orden[0] ? 1 : -1;
 
-function isoDeNombre(nombre: string): string {
+function fechaDeNombre(nombre: string): Date {
   const m = PATRON_NUBE.exec(nombre)!;
   const d = m[1]!;
   const h = m[2]!;
@@ -130,8 +142,9 @@ function isoDeNombre(nombre: string): string {
     Number(h.slice(2, 4)),
     Number(h.slice(4, 6)),
   );
-  return Number.isNaN(f.getTime()) ? new Date(0).toISOString() : f.toISOString();
+  return Number.isNaN(f.getTime()) ? new Date(0) : f;
 }
+const isoDeNombre = (nombre: string): string => fechaDeNombre(nombre).toISOString();
 
 /** Los respaldos de la carpeta (solo archivos normales con el nombre exacto), el más nuevo primero. */
 export async function listarRespaldosNube(carpeta: string): Promise<ItemRespaldoNube[]> {
@@ -178,6 +191,9 @@ export async function crearRespaldoNube(
   o: OpcionesRespaldoNube,
 ): Promise<ResultadoRespaldoNube> {
   const frase = validarFrase(o.frase);
+  if (!/^[0-9a-f]{8}$/.test(o.equipo)) {
+    throw new ErrorWolf('respaldo_nube.archivo_invalido', 'Falta el id de este equipo.');
+  }
   const conservar = Math.min(
     COPIAS_NUBE.maximo,
     Math.max(COPIAS_NUBE.minimo, Math.trunc(o.conservar ?? COPIAS_NUBE.porDefecto)),
@@ -197,7 +213,8 @@ export async function crearRespaldoNube(
     });
     const huella = await sha256Archivo(perfil);
 
-    const base = `wolfcore-respaldo-${sello(d.reloj?.() ?? new Date())}`;
+    const ahora = d.reloj?.() ?? new Date();
+    const base = `wolfcore-respaldo-${sello(ahora)}-${o.equipo}`;
     const existentes = new Set(await readdir(carpeta).catch(() => [] as string[]));
     let nombre = `${base}${EXTENSION_NUBE}`;
     for (let n = 2; existentes.has(nombre) && n < 1000; n++) {
@@ -237,9 +254,15 @@ export async function crearRespaldoNube(
     const bytes = (await stat(destino)).size;
 
     // Rotación: solo tras verificar, solo nombres exactos de WolfCore y nunca el recién hecho.
+    // Solo las de este equipo y sin fechas futuras: lo de otro equipo o con el reloj mal puesto
+    // (un 2099) se muestra pero ni cuenta ni se borra.
+    const limite = ahora.getTime() + MARGEN_FUTURO_MS;
     const lista = (await readdir(carpeta))
       .map(leerNombre)
-      .filter((n): n is NombreNube => n !== null)
+      .filter(
+        (n): n is NombreNube =>
+          n !== null && n.equipo === o.equipo && fechaDeNombre(n.nombre).getTime() <= limite,
+      )
       .sort(masNuevoPrimero);
     let borradas = 0;
     for (const viejo of lista.slice(conservar)) {
