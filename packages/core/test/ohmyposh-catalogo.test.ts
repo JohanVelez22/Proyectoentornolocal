@@ -123,7 +123,7 @@ describe('integridad sin caché (B3)', () => {
     const ruta = path.join(rutas.bin('ohmyposh', v.version), 'oh-my-posh.exe');
     const antes = await stat(ruta);
     await writeFile(ruta, Buffer.from('binario FALSO de prueba')); // mismo largo
-    await utimes(ruta, antes.atime, antes.mtime);
+    await utimes(ruta, antes.atimeMs / 1000, antes.mtimeMs / 1000);
     expect(await inst.integridadEjecutable('ohmyposh', v.version)).toBe('ok'); // caché
     expect(await inst.integridadEjecutable('ohmyposh', v.version, { sinCache: true })).toBe(
       'alterado',
