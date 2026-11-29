@@ -45,7 +45,14 @@ const d = textos.diagramaBd;
 const { ejecutar, ocupado } = useAccion();
 const message = useMessage();
 const ID_FLUJO = 'diagrama-bd';
-const { fitView, zoomIn, zoomOut, getNodes } = useVueFlow({ id: ID_FLUJO });
+const { fitView, zoomIn, zoomOut, getNodes, onNodesInitialized } = useVueFlow({ id: ID_FLUJO });
+/** Ajustar la vista cuando las tablas nuevas ya tienen su tamaño medido (antes no hay con qué). */
+let ajustarAlMedir = false;
+onNodesInitialized(() => {
+  if (!ajustarAlMedir) return;
+  ajustarAlMedir = false;
+  void fitView({ padding: 0.1, maxZoom: 1 });
+});
 
 const esquema = ref<EsquemaBase | null>(null);
 const diagrama = shallowRef<DiagramaEsquema | null>(null);
@@ -145,8 +152,8 @@ async function rearmar(foco: string | null): Promise<void> {
       markerEnd: MarkerType.ArrowClosed,
       data: { columnas: a.columnas },
     }));
+    ajustarAlMedir = true;
     await nextTick();
-    requestAnimationFrame(() => void fitView({ padding: 0.1, maxZoom: 1 }));
   } catch {
     if (mia !== peticion) return;
     error.value = true;
