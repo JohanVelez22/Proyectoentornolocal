@@ -120,6 +120,15 @@ Plan: `docs/superpowers/plans/2026-11-28-etapa-f1.md`. Decisiones:
 - **Idea 2:** ancho único de 1600 px (`--wc-ancho-vista`); `AvisoPlegable` en los avisos informativos de más de 140 caracteres sin acción (el resto se queda a la vista, con la razón en `test/avisos-largos.test.ts`); «sin instalar» ya no se repite; separador del disco sin « · »; el aviso de «Iniciar todo» se escribe junto al botón; entorno DOM con `happy-dom` solo en los archivos que lo piden.
 - **Idea 3:** índice fijo en Ajustes alineado a la izquierda con el título (columna de 180 px; pestañas fijas si el contenedor mide menos de 900 px) y títulos de tarjeta con icono.
 
+### 4.1c Hecho en F3 (2026-11-29, sin push)
+
+Plan: `docs/superpowers/plans/2026-11-29-etapa-f3.md`. Decisiones:
+
+- **Idea 19, actualizador:** `electron-updater` 6.8.12 (MIT) sobre GitHub Releases, con `publish` en `electron-builder.yml` (`npm run dist` no publica nada). `ServicioActualizador` (`apps/desktop/src/main/actualizador.ts`) no importa Electron; el motor real fija `autoDownload`, `autoInstallOnAppQuit`, `allowDowngrade` y `allowPrerelease` en falso y el repositorio fijo `JohanVelez22/Proyectoentornolocal` sin token. «Actualizar ahora» descarga y verifica; «Instalar y reiniciar» es otro clic con `confirmado === true`, y antes hace el respaldo previo (`.wolfperfil` sin bases ni CA en `respaldos/actualizacion`, los 5 más nuevos). Sin firma: la ventana avisa de SmartScreen.
+- **Idea 13, `wolf mcp`:** `POST /mcp` del servidor de órdenes (1 MiB, 8 a la vez) entrega cada mensaje JSON-RPC al MCP local con el token puesto por el núcleo; el cliente (`apps/desktop/src/cli/puenteMcp.ts`) solo conoce el token de la CLI. Claude Desktop y Cursor se conectan con `{ command: wolf.exe | wolf.cmd, args: ['mcp'] }`, sin token ni URL; sin el comando `wolf` instalado el botón queda desactivado (`sin_cli`).
+- **Doctor:** revisión `virtualizacion` (copia aislada MSIX), ver §3.2.
+- **Pruebas pendientes con el usuario:** actualización real con una release de prueba (ventana al abrir, «Más tarde», «Omitir», respaldo previo, SmartScreen); abrir Claude Desktop y Cursor por fuera de la app y comprobar que ven las herramientas; que `claude_desktop_config.json` no tenga el token y haya copia `.bak`; que el instalador real arranque `wolf.exe mcp` con entrada y salida heredadas.
+
 ### 4.2 Etapa F (solo Windows, primero)
 
 Del plan de etapas (`docs/superpowers/roadmap/2026-11-19-plan-etapas.md`) más lo que salió de la Etapa D:

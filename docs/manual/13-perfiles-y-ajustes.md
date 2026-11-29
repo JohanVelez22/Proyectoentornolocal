@@ -53,6 +53,14 @@ La tarjeta **Respaldo y perfiles** permite mover su entorno a otro equipo sin ex
 
 > **Carpeta de datos de prueba (`WOLFCORE_DATOS`):** puede abrir WolfCore Dev con la variable de entorno `WOLFCORE_DATOS=<carpeta>` para probar un perfil en una carpeta aislada sin tocar su carpeta real, ni el archivo `hosts`, ni el PATH ni los certificados del sistema.
 
+### 4. Actualizaciones de WolfCore Dev
+
+**Ajustes → Actualizaciones** busca versiones nuevas solo entre las publicadas oficialmente en GitHub. Nada se instala sin su confirmación.
+
+- Al abrir la aplicación (si la casilla **Buscar actualizaciones al abrir** está marcada) aparece una ventana con **Actualizar ahora**, **Más tarde** y **Omitir esta versión**. «Más tarde» no guarda nada; «Omitir» no vuelve a avisar de esa versión (sí de una más nueva) y se deshace con **Volver a avisar**.
+- **Actualizar ahora** descarga el instalador y comprueba su huella (sha512); todavía no instala. Después aparece **Instalar y reiniciar**: antes de instalar se guarda un respaldo de su configuración (sin contraseñas ni bases de datos) en `respaldos\actualizacion`, y si el respaldo falla no se instala nada.
+- WolfCore Dev todavía no está firmado con un certificado de código, así que Windows puede mostrar una advertencia de SmartScreen al ejecutar el instalador.
+
 ### 4. Liberar memoria
 
 1. En la barra superior derecha, pulse **Liberar memoria**. Se abre un menú con tres niveles.

@@ -54,6 +54,14 @@ Códigos de salida estables:
 - **Publicar un sitio (`wolf share`)** y **cambiar el PHP global (`wolf use php@8.4 --global`)** siempre abren un diálogo de confirmación nativo en la ventana de WolfCore Dev (dispondrá de unos 45 segundos para aprobar o rechazar).
 - Si el sitio tiene **datos reales**, `wolf share` exige además escribir el **dominio exacto** del sitio en la terminal (o mediante `--datos-reales=<dominio>`) y confirmarlo de nuevo en la ventana de la app.
 
+### 5. `wolf mcp`: puente para Claude Desktop y Cursor
+
+`wolf mcp` es un puente MCP por entrada y salida estándar. No se escribe a mano: lo lanza Claude Desktop o Cursor cuando usted los conecta desde **IA › Conectar asistentes**. Lee los mensajes del asistente, se los entrega al servidor MCP de WolfCore Dev (que solo escucha en `127.0.0.1`) y devuelve las respuestas.
+
+- **No usa ni guarda ningún token.** El archivo de Claude Desktop (`claude_desktop_config.json`) o de Cursor (`.cursor\mcp.json`) solo lleva el comando `wolf` con el argumento `mcp`. El token del MCP lo pone WolfCore Dev dentro de la app.
+- Antes de escribir, **Conectar asistentes** muestra una vista previa, guarda una copia con fecha y escribe el archivo de forma atómica; solo toca la entrada `wolfcore`.
+- Necesita el comando `wolf` instalado (**Ajustes → Terminal: comando wolf**), WolfCore Dev abierto y el servidor MCP encendido (**Ajustes → Servidor MCP**). Si falta algo, el asistente recibe un mensaje claro en vez de quedarse esperando.
+
 ## Ejemplo
 
 Flujo rápido desde PowerShell dentro de `C:\Proyectos\mi-tienda`:
@@ -80,6 +88,7 @@ También puede usar la línea de órdenes del ejecutable directamente para arran
 
 ## Si algo falla
 
+- **Claude Desktop o Cursor no ven las herramientas de WolfCore Dev:** compruebe que WolfCore Dev está abierto, que el servidor MCP está encendido y que el comando `wolf` está instalado. Después reinicie el asistente.
 - **PowerShell dice que no reconoce el comando `wolf`:** abra una terminal nueva tras pulsar **Agregar wolf al PATH**. Si sigue sin aparecer, revise **Ajustes → Terminal: comando wolf** y pulse **Reparar** si indica que falta el comando.
 - **«WolfCore Dev no está abierto, o la CLI está apagada» (código 3):** abra la aplicación o añada `--abrir` a su comando (por ejemplo, `wolf status --abrir`).
 - **«WolfCore Dev rechazó el acceso»:** la aplicación se reinició y regeneró su token de sesión; simplemente vuelva a ejecutar la orden.
