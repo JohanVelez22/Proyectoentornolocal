@@ -48,7 +48,7 @@ describe('diálogo del diagrama (F5): solo lectura y acotado', () => {
   it('con recorte, la vista inicial se centra en la tabla de enfoque y sus vecinas, legible', () => {
     expect(dialogo).toContain('vistaInicial');
     expect(dialogo).toMatch(/fitView\(\{\s*nodes:/);
-    expect(dialogo).toContain('minZoom: 0.35');
+    expect(dialogo).toContain('minZoom: 0.5');
   });
 
   it('la vista de bases lo abre', () => {

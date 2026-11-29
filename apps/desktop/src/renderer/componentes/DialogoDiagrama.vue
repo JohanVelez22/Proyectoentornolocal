@@ -57,17 +57,18 @@ onNodesInitialized(() => {
 
 /**
  * Vista inicial: con el diagrama completo, ajustada a todo; con recorte (base grande), centrada
- * en la tabla de enfoque y sus vecinas a un zoom legible. El botón «Ajustar» siempre muestra todo.
+ * en la tabla de enfoque y sus primeras vecinas a un zoom legible. El botón «Ajustar» siempre muestra todo.
  */
 function vistaInicial(): void {
   const dg = diagrama.value;
   if (dg?.recortado && dg.foco) {
     const ids = new Set<string>([dg.foco]);
     for (const a of dg.aristas) {
+      if (ids.size > 10) break;
       if (a.origen === dg.foco) ids.add(a.destino);
       if (a.destino === dg.foco) ids.add(a.origen);
     }
-    void fitView({ nodes: [...ids], padding: 0.2, minZoom: 0.35, maxZoom: 1 });
+    void fitView({ nodes: [...ids], padding: 0.2, minZoom: 0.5, maxZoom: 1 });
     return;
   }
   void fitView({ padding: 0.1, maxZoom: 1 });
