@@ -5,10 +5,14 @@ import type { RutaLobo } from '../../shared/api';
 import { idioma, textos } from '../i18n';
 import { useLobo } from '../stores/lobo';
 import { renderizarRespuestaLobo } from '../utilidades/loboMarkdown';
+import { OJOS_LOBO, crearSeguidorOjos } from '../utilidades/ojosLobo';
+import LoboCabeza from './LoboCabeza.vue';
 
 /**
- * Lobo (F10): asistente flotante de solo lectura sobre WolfCore Dev. Un botón con la marca del
- * lobo que se arrastra (ratón) o se mueve con las flechas (Mayús = paso grande); Intro o Espacio
+ * Lobo (F10): asistente flotante de solo lectura sobre WolfCore Dev. Un botón con la cabeza del
+ * lobo (sin círculo, con un brillo cian suave) cuyos ojos siguen al ratón por toda la ventana
+ * (un solo `pointermove` en el documento, a un cuadro por vez, quietos con «reducir movimiento»);
+ * se arrastra (ratón) o se mueve con las flechas (Mayús = paso grande); Intro o Espacio
  * abren el panel y Esc lo cierra. No es un diálogo modal y queda por debajo de los diálogos de la
  * app, así que nunca tapa una confirmación. Respeta «reducir movimiento». La respuesta es texto
  * (markdown sin HTML, sin enlaces): lo único que navega son los botones «Ir a…», y solo al pulsarlos.
@@ -17,7 +21,7 @@ const t = textos.lobo;
 const lobo = useLobo();
 const router = useRouter();
 
-const TAMANO = 52;
+const TAMANO = 56;
 const MARGEN = 16;
 const PASO = 16;
 const PASO_GRANDE = 64;
@@ -38,13 +42,60 @@ const alRedimensionar = (): void => {
   alto.value = window.innerHeight;
   colocar(derecha.value, abajo.value);
 };
+
+const boton = ref<HTMLButtonElement | null>(null);
+/** Los ojos están mirando (se ven fondo e iris móviles) o en reposo (se ve la imagen original). */
+const mirando = ref(false);
+const quitarOjos: (() => void)[] = [];
+
+/** Los ojos siguen al ratón por toda la ventana: un único listener en el documento. */
+function iniciarOjos(): void {
+  const svg = boton.value?.querySelector<SVGSVGElement>('svg.cabeza-lobo');
+  const pupilas = [
+    boton.value?.querySelector<SVGGElement>('.pupila[data-ojo="i"]'),
+    boton.value?.querySelector<SVGGElement>('.pupila[data-ojo="d"]'),
+  ];
+  if (!svg || !pupilas[0] || !pupilas[1]) return;
+  const reducido = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
+  const s = crearSeguidorOjos({
+    ojos: [OJOS_LOBO.i, OJOS_LOBO.d],
+    medir: () => {
+      const r = svg.getBoundingClientRect();
+      return { left: r.left, top: r.top, width: r.width };
+    },
+    aplicar: (d) =>
+      pupilas.forEach((g, n) =>
+        g?.setAttribute('transform', `translate(${d[n]!.x.toFixed(2)} ${d[n]!.y.toFixed(2)})`),
+      ),
+    alMirar: (m) => (mirando.value = m),
+    reducido: () => reducido?.matches === true,
+    programar: (cb) => requestAnimationFrame(cb),
+    cancelar: (id) => cancelAnimationFrame(id),
+  });
+  const alRaton = (e: PointerEvent): void => s.mover(e.clientX, e.clientY);
+  const alSalir = (): void => s.salir();
+  const alCambiarMovimiento = (): void => s.revisar();
+  document.addEventListener('pointermove', alRaton, { passive: true });
+  document.documentElement.addEventListener('pointerleave', alSalir);
+  reducido?.addEventListener?.('change', alCambiarMovimiento);
+  quitarOjos.push(
+    () => document.removeEventListener('pointermove', alRaton),
+    () => document.documentElement.removeEventListener('pointerleave', alSalir),
+    () => reducido?.removeEventListener?.('change', alCambiarMovimiento),
+    () => s.destruir(),
+  );
+}
+
 onMounted(() => {
   window.addEventListener('resize', alRedimensionar);
   void lobo.cargarEstado();
+  iniciarOjos();
 });
-onBeforeUnmount(() => window.removeEventListener('resize', alRedimensionar));
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', alRedimensionar);
+  quitarOjos.splice(0).forEach((q) => q());
+});
 
-const boton = ref<HTMLButtonElement | null>(null);
 const entrada = ref<HTMLTextAreaElement | null>(null);
 const lista = ref<HTMLElement | null>(null);
 const texto = ref('');
@@ -203,6 +254,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       aria-describedby="lobo-solo-lectura"
     >
       <header class="cabeza">
+        <LoboCabeza class="avatar" :tamano="30" />
         <h2>{{ t.titulo }}</h2>
         <button
           type="button"
@@ -315,23 +367,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       @click="alHacerClic"
       @keydown="alTeclaBoton"
     >
-      <svg viewBox="0 0 200 230" width="30" height="34" aria-hidden="true" focusable="false">
-        <g
-          fill="none"
-          stroke="currentColor"
-          stroke-width="10"
-          stroke-linejoin="round"
-          stroke-linecap="round"
-        >
-          <path
-            d="M100 214 L66 176 L54 150 L30 116 L34 14 L82 56 Q100 50 118 56 L166 14 L170 116 L146 150 L134 176 Z"
-          />
-          <path d="M84 84 L100 74 L116 84" />
-          <path d="M100 74 V186" />
-          <path d="M64 106 L90 118" />
-          <path d="M136 106 L110 118" />
-        </g>
-      </svg>
+      <LoboCabeza :tamano="TAMANO" ojos :pensando="lobo.cargando" :mirando="mirando" />
     </button>
     <span id="lobo-ayuda-mover" class="oculto-visual">{{ t.ayudaMover }}</span>
   </div>
@@ -342,22 +378,26 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   position: fixed;
   /* Por debajo de los diálogos y avisos de la app (Naive usa 2000): nunca tapa una confirmación. */
   z-index: 900;
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
 }
+/* Sin círculo: la cabeza entera flota con un brillo cian suave alrededor (filtro, no un aro). */
 .lobito {
-  width: 52px;
-  height: 52px;
-  border-radius: var(--wc-radio-completo);
-  border: 2px solid var(--sobre-acento);
-  background: var(--acento);
-  color: var(--sobre-acento);
-  display: grid;
-  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--wc-radio-md);
+  background: transparent;
+  display: block;
   cursor: grab;
   touch-action: none;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
   transition: transform var(--transicion) ease;
+}
+.lobito:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
 }
 .lobito:active {
   cursor: grabbing;
@@ -366,11 +406,11 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   transform: scale(1.06);
 }
 .lobito.pensando {
-  animation: lobo-respira 1.4s ease-in-out infinite;
+  animation: lobo-respira 2.4s ease-in-out infinite;
 }
 @keyframes lobo-respira {
   50% {
-    transform: scale(1.1);
+    transform: scale(1.04);
   }
 }
 .panel {
@@ -405,7 +445,11 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   justify-content: space-between;
   gap: var(--wc-esp-2);
 }
+.cabeza .avatar {
+  flex: none;
+}
 .cabeza h2 {
+  flex: 1;
   margin: 0;
   font-size: var(--wc-texto-md);
 }

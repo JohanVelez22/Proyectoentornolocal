@@ -107,7 +107,7 @@ describe('Lobo en un DOM real (F10)', () => {
     for (let i = 0; i < 100; i++) tecla(boton(el), 'ArrowUp', { shiftKey: true });
     await nextTick();
     const b = parseInt(raiz(el).style.bottom, 10);
-    expect(b).toBeLessThanOrEqual(800 - 52);
+    expect(b).toBeLessThanOrEqual(800 - 56);
     expect(b).toBeGreaterThan(0);
     for (let i = 0; i < 100; i++) tecla(boton(el), 'ArrowRight', { shiftKey: true });
     expect(parseInt(raiz(el).style.right, 10)).toBeGreaterThanOrEqual(8);
