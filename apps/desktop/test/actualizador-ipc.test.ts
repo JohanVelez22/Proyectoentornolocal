@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { registrarIpc, type IpcMainLike, type NucleoIpc } from '../src/main/ipc';
 import { RUTAS_IPC } from '../src/shared/api';
-import { URL_RELEASES } from '../src/main/actualizadorElectron';
+import { URL_RELEASES } from '../src/main/repoPublico';
 
 const CANALES = [
   'actualizador.estado',

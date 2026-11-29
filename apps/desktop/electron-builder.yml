@@ -211,13 +211,14 @@ extraResources:
     to: icono.ico
   - from: resources/icono-bandeja.png
     to: icono-bandeja.png
-# Actualizaciones (F3): releases de GitHub del repositorio público. electron-builder genera
-# latest.yml (con el sha512 del instalador) y app-update.yml. `npm run dist` NO publica nada: solo
-# `--publish always` sube, y eso se hace a mano.
+# Actualizaciones (F3): releases de GitHub del repositorio PÚBLICO de instaladores (sin código; es la constante
+# `REPO_PUBLICO_RELEASES` de src/main/repoPublico.ts, una prueba vigila que coincidan). electron-builder genera
+# latest.yml (con el sha512 del instalador) y app-update.yml. `npm run dist` NO publica nada:
+# la release la sube `scripts/publicar-release.mjs` (lo ejecuta el usuario con `gh`).
 publish:
   provider: github
   owner: JohanVelez22
-  repo: Proyectoentornolocal
+  repo: wolfcore-dev
 win:
   target: nsis
   # Firma de código (cuando haya certificado): con `publisherName`, electron-updater exige que el

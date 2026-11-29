@@ -1,16 +1,21 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { load } from 'js-yaml';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
-  REPO_ACTUALIZACIONES,
-  URL_RELEASES,
   crearMotorElectron,
   urlPermitida,
   type AutoUpdaterMinimo,
 } from '../src/main/actualizadorElectron';
+import {
+  PREFIJO_DESCARGAS,
+  REPO_PUBLICO_RELEASES,
+  URL_ISSUES_NUEVO,
+  URL_RELEASES,
+  urlDescargaVersion,
+} from '../src/main/repoPublico';
 import { firmar, generarPar } from '../../../scripts/lib/clavePublicacion.mjs';
 
 const FRASE = 'una frase larga de prueba 123';
@@ -21,7 +26,7 @@ const sha512 = (b: Buffer): string => createHash('sha512').update(b).digest('bas
 const SHA = sha512(CONTENIDO);
 const NOMBRE = 'WolfCore-Dev-Setup-0.3.1.exe';
 const YML = `version: 0.3.1\nfiles:\n  - url: ${NOMBRE}\n    sha512: ${SHA}\n    size: ${CONTENIDO.length}\npath: ${NOMBRE}\nsha512: ${SHA}\nreleaseDate: '2026-11-29T00:00:00.000Z'\n`;
-const BASE_URL = `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases/download/v0.3.1`;
+const BASE_URL = `https://github.com/${REPO_PUBLICO_RELEASES.owner}/${REPO_PUBLICO_RELEASES.repo}/releases/download/v0.3.1`;
 
 const dirs: string[] = [];
 afterAll(() => {
@@ -145,7 +150,7 @@ describe('crearMotorElectron: configuración segura', () => {
   it('solo habla con el repositorio fijo de GitHub y sin token', () => {
     const a = falso();
     motor(a);
-    expect(a.feed).toEqual([{ provider: 'github', ...REPO_ACTUALIZACIONES }]);
+    expect(a.feed).toEqual([{ provider: 'github', ...REPO_PUBLICO_RELEASES }]);
     const f = a.feed[0] as Record<string, unknown>;
     expect(f).not.toHaveProperty('token');
     expect(f).not.toHaveProperty('private');
@@ -155,8 +160,8 @@ describe('crearMotorElectron: configuración segura', () => {
     const yml = readFileSync(path.join(__dirname, '..', 'electron-builder.yml'), 'utf8');
     expect(yml).toMatch(/^publish:\s*$/m);
     expect(yml).toMatch(/^\s+provider:\s*github\s*$/m);
-    expect(yml).toMatch(new RegExp(`^\\s+owner:\\s*${REPO_ACTUALIZACIONES.owner}\\s*$`, 'm'));
-    expect(yml).toMatch(new RegExp(`^\\s+repo:\\s*${REPO_ACTUALIZACIONES.repo}\\s*$`, 'm'));
+    expect(yml).toMatch(new RegExp(`^\\s+owner:\\s*${REPO_PUBLICO_RELEASES.owner}\\s*$`, 'm'));
+    expect(yml).toMatch(new RegExp(`^\\s+repo:\\s*${REPO_PUBLICO_RELEASES.repo}\\s*$`, 'm'));
     expect(yml).not.toMatch(/^\s*token:/im);
   });
 
@@ -179,8 +184,39 @@ describe('crearMotorElectron: configuración segura', () => {
 
   it('la página de versiones es una URL https fija del repositorio', () => {
     expect(URL_RELEASES).toBe(
-      `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases`,
+      `https://github.com/${REPO_PUBLICO_RELEASES.owner}/${REPO_PUBLICO_RELEASES.repo}/releases`,
     );
+  });
+
+  it('todo sale de la misma constante y el repositorio de código ya no aparece', () => {
+    const { owner, repo } = REPO_PUBLICO_RELEASES;
+    expect(URL_RELEASES).toBe(`https://github.com/${owner}/${repo}/releases`);
+    expect(URL_ISSUES_NUEVO).toBe(`https://github.com/${owner}/${repo}/issues/new/choose`);
+    expect(PREFIJO_DESCARGAS).toBe(`/${owner}/${repo}/releases/download/`);
+    expect(urlDescargaVersion('1.2.3')).toBe(
+      `https://github.com/${owner}/${repo}/releases/download/v1.2.3`,
+    );
+    // El dueño y el nombre del repositorio solo se escriben en `repoPublico.ts`.
+    const raiz = path.join(__dirname, '..', 'src');
+    const fuentes: string[] = [];
+    const recorrer = (d: string): void => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const r = path.join(d, e.name);
+        if (e.isDirectory()) recorrer(r);
+        else if (/\.(ts|vue|mjs)$/.test(e.name)) fuentes.push(r);
+      }
+    };
+    recorrer(raiz);
+    const propios = path.join('main', 'repoPublico.ts');
+    for (const f of fuentes) {
+      const txt = readFileSync(f, 'utf8');
+      if (!f.endsWith(propios)) expect(txt, f).not.toContain(owner);
+      expect(txt, f).not.toMatch(/Proyectoentornolocal\//);
+    }
+    // El actualizador no menciona el repositorio de código ni escribe URLs de GitHub a mano.
+    const act = readFileSync(path.join(raiz, 'main', 'actualizadorElectron.ts'), 'utf8');
+    expect(act).not.toContain('Proyectoentornolocal');
+    expect(act).not.toContain('https://github.com/');
   });
 
   it('el registro del motor enmascara secretos', () => {
@@ -196,7 +232,7 @@ describe('crearMotorElectron: configuración segura', () => {
 });
 
 describe('urlPermitida: solo relativas o https de GitHub', () => {
-  const RELEASE = `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases/download`;
+  const RELEASE = `https://github.com/${REPO_PUBLICO_RELEASES.owner}/${REPO_PUBLICO_RELEASES.repo}/releases/download`;
 
   it('acepta relativas y los hosts de GitHub', () => {
     for (const u of [
@@ -233,11 +269,11 @@ describe('urlPermitida: solo relativas o https de GitHub', () => {
   it('en github.com solo la ruta de las descargas del repositorio fijo', () => {
     for (const u of [
       'https://github.com/otro/repo/releases/download/v1/x.exe',
-      `https://github.com/${REPO_ACTUALIZACIONES.owner}/otro/releases/download/v1/x.exe`,
-      `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/raw/main/x.exe`,
-      `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases/tag/v1`,
+      `https://github.com/${REPO_PUBLICO_RELEASES.owner}/otro/releases/download/v1/x.exe`,
+      `https://github.com/${REPO_PUBLICO_RELEASES.owner}/${REPO_PUBLICO_RELEASES.repo}/raw/main/x.exe`,
+      `https://github.com/${REPO_PUBLICO_RELEASES.owner}/${REPO_PUBLICO_RELEASES.repo}/releases/tag/v1`,
       'https://github.com/',
-      'https://github.com/JohanVelez22/Proyectoentornolocal.evil/releases/download/v1/x.exe',
+      `https://github.com/${REPO_PUBLICO_RELEASES.owner}/${REPO_PUBLICO_RELEASES.repo}.evil/releases/download/v1/x.exe`,
     ]) {
       expect(urlPermitida(u), u).toBe(false);
     }
@@ -245,7 +281,7 @@ describe('urlPermitida: solo relativas o https de GitHub', () => {
 
   it('rechaza puerto explícito, % en la ruta (incluidos %2e y %2E) y la ruta con ..', () => {
     for (const u of [
-      'https://github.com:444/JohanVelez22/Proyectoentornolocal/releases/download/v1/x.exe',
+      `https://github.com:444/${REPO_PUBLICO_RELEASES.owner}/${REPO_PUBLICO_RELEASES.repo}/releases/download/v1/x.exe`,
       'https://objects.githubusercontent.com:8443/x',
       `${RELEASE}/v1/%2e%2e/x.exe`,
       `${RELEASE}/v1/%2E%2E/x.exe`,

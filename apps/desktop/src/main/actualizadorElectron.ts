@@ -6,18 +6,7 @@ import { load } from 'js-yaml';
 import { enmascararSecretos, ErrorWolf } from '@pel/core';
 import type { MotorActualizacion, VersionPublicada } from './actualizador';
 import { CLAVE_PUBLICA_RELEASES, claveConfigurada, verificarFirma } from './claveFirma';
-
-/**
- * Repositorio de GitHub del que se aceptan actualizaciones. Es lo único a lo que se conecta el
- * actualizador: coincide con `publish` de `electron-builder.yml` (una prueba lo comprueba).
- */
-export const REPO_ACTUALIZACIONES = {
-  owner: 'JohanVelez22',
-  repo: 'Proyectoentornolocal',
-} as const;
-
-/** Página de las versiones: lo único que se abre en el navegador mientras no haya clave. */
-export const URL_RELEASES = `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases`;
+import { PREFIJO_DESCARGAS, REPO_PUBLICO_RELEASES, urlDescargaVersion } from './repoPublico';
 
 /** Hosts de los que puede venir un archivo de una release (GitHub y su CDN de descargas). */
 const HOSTS_PERMITIDOS: ReadonlySet<string> = new Set([
@@ -25,9 +14,6 @@ const HOSTS_PERMITIDOS: ReadonlySet<string> = new Set([
   'objects.githubusercontent.com',
   'release-assets.githubusercontent.com',
 ]);
-
-/** Ruta de las descargas de las releases del repositorio fijo (en github.com). */
-const PREFIJO_DESCARGAS = `/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases/download/`;
 
 /** `latest.yml` y su firma son pequeños: más de esto no es una release nuestra. */
 const MAX_BYTES_PUBLICACION = 1024 * 1024;
@@ -289,7 +275,7 @@ async function verificarDescargados(
  * Motor real del actualizador sobre `electron-updater`. Fija un comportamiento seguro:
  * - nada se descarga ni se instala solo (`autoDownload` y `autoInstallOnAppQuit` apagados);
  * - sin prerelease ni downgrade ni instaladores web sin firma;
- * - solo el repositorio fijo, sin `token` ni `private`: nunca se lee `GH_TOKEN`;
+ * - solo el repositorio público de instaladores (`REPO_PUBLICO_RELEASES`), sin `token` ni `private`: nunca se lee `GH_TOKEN`;
  * - las URLs de `latest.yml` se validan (relativas o https de GitHub);
  * - AUTENTICIDAD: `latest.yml.sig` (Ed25519, clave pública embebida) debe firmar el `latest.yml`
  *   de esa versión, que lleva el sha512 del instalador; la librería comprueba ese sha512 sobre el
@@ -311,7 +297,7 @@ export function crearMotorElectron(
   actualizador.allowPrerelease = false;
   actualizador.disableWebInstaller = true;
   actualizador.logger = { info: registrar, warn: registrar, error: registrar, debug: registrar };
-  actualizador.setFeedURL({ provider: 'github', ...REPO_ACTUALIZACIONES });
+  actualizador.setFeedURL({ provider: 'github', ...REPO_PUBLICO_RELEASES });
 
   /** Lo que `comprobar` encontró (lo que electron-updater va a usar): contra esto se comprueba lo firmado. */
   let ultima: { version: string; tag: unknown; datos: DatosPublicados } | null = null;
@@ -340,7 +326,7 @@ export function crearMotorElectron(
         );
       }
       const { version, tag, datos } = ultima;
-      const base = `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases/download/v${version}`;
+      const base = urlDescargaVersion(version);
       const yml = await leerPublicacion(pedir, `${base}/latest.yml`);
       const firma = await leerPublicacion(pedir, `${base}/latest.yml.sig`);
       if (!verificarFirma(Buffer.from(yml, 'utf8'), firma, clave)) throw firmaInvalida();

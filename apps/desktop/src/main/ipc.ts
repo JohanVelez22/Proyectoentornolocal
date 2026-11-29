@@ -41,7 +41,7 @@ import {
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
 import type { ServicioActualizador } from './actualizador';
-import { URL_RELEASES } from './actualizadorElectron';
+import { URL_RELEASES } from './repoPublico';
 import {
   conExtensionDiagrama,
   escribirDiagrama,
