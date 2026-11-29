@@ -1,0 +1,149 @@
+/**
+ * Lógica pura de `scripts/publicar-release.mjs` (lo ejecuta el USUARIO): validar la versión, leer el
+ * repositorio público del `publish` de `electron-builder.yml`, armar la lista de archivos de la
+ * release y los argumentos de `gh`. Nada de aquí ejecuta `gh`, compila ni toca la red.
+ */
+/* global Buffer */
+import { createPublicKey, verify } from 'node:crypto';
+import path from 'node:path';
+
+/** Versión de una release: X.Y.Z, sin prerelease ni metadatos (el actualizador no los acepta). */
+const RE_VERSION = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
+const RE_DUENO = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+const RE_REPO = /^[A-Za-z0-9._-]{1,100}$/;
+/** Nombre de archivo de una release: sin carpetas, espacios ni caracteres raros. */
+const RE_ARCHIVO = /^[A-Za-z0-9][A-Za-z0-9._-]{0,150}$/;
+
+/** ¿Es una versión publicable? */
+export function versionValida(v) {
+  return typeof v === 'string' && RE_VERSION.test(v);
+}
+
+/** Repositorio `dueño/nombre` válido para `gh --repo`. */
+export function repoValido(repo) {
+  if (typeof repo !== 'string') return false;
+  const [dueno, nombre, ...resto] = repo.split('/');
+  return (
+    resto.length === 0 &&
+    RE_DUENO.test(dueno ?? '') &&
+    RE_REPO.test(nombre ?? '') &&
+    nombre !== '.' &&
+    nombre !== '..'
+  );
+}
+
+/**
+ * Repositorio público (`dueño/nombre`) del bloque `publish:` de `electron-builder.yml` (texto).
+ * Devuelve null si falta o no es de GitHub.
+ */
+export function repoDePublish(ymlTexto) {
+  const m = /^publish:[ \t]*\r?\n((?:[ \t]+[^\r\n]*\r?\n?)*)/m.exec(ymlTexto);
+  if (!m) return null;
+  const campo = (c) => new RegExp(`^[ \\t]+${c}:[ \\t]*([^\\s#]+)[ \\t]*$`, 'm').exec(m[1])?.[1];
+  if (campo('provider') !== 'github') return null;
+  const repo = `${campo('owner') ?? ''}/${campo('repo') ?? ''}`;
+  return repoValido(repo) ? repo : null;
+}
+
+/** Clave pública embebida (`claveFirma.ts`, texto): la clave en base64 o null si no está configurada. */
+export function clavePublicaEmbebida(tsTexto) {
+  const m = /CLAVE_PUBLICA_RELEASES\s*(?::[^=]+)?=\s*(['"`])([^'"`]*)\1/.exec(tsTexto);
+  const v = m?.[2] ?? '';
+  return /^[A-Za-z0-9+/]{43}=$/.test(v) ? v : null;
+}
+
+const PREFIJO_SPKI = Buffer.from('302a300506032b6570032100', 'hex');
+
+/** ¿Es `firmaBase64` una firma Ed25519 válida de `datos` con la pública cruda (base64)? */
+export function firmaCoincide(datos, firmaBase64, publicaBase64) {
+  try {
+    const cruda = Buffer.from(publicaBase64, 'base64');
+    if (cruda.length !== 32) return false;
+    const clave = createPublicKey({
+      key: Buffer.concat([PREFIJO_SPKI, cruda]),
+      format: 'der',
+      type: 'spki',
+    });
+    return verify(null, datos, clave, Buffer.from(firmaBase64.trim(), 'base64'));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Archivos que se suben. `nombreRemoto` es el instalador tal como lo nombra `latest.yml` (con
+ * guiones: electron-updater lo busca así); en disco electron-builder lo deja con espacios
+ * (`<productName> Setup <versión>.exe`), por eso `locales` da los nombres posibles en disco.
+ * `remoto` es el nombre con el que se sube cada archivo.
+ */
+export function listaArchivos({ version, nombreRemoto, productName }) {
+  if (!versionValida(version)) throw new Error('Versión no válida.');
+  if (!RE_ARCHIVO.test(nombreRemoto) || !nombreRemoto.endsWith('.exe')) {
+    throw new Error('El instalador de latest.yml tiene un nombre no válido.');
+  }
+  const enDisco = `${productName} Setup ${version}.exe`;
+  return [
+    { tipo: 'instalador', locales: [nombreRemoto, enDisco], remoto: nombreRemoto },
+    {
+      tipo: 'blockmap',
+      locales: [`${nombreRemoto}.blockmap`, `${enDisco}.blockmap`],
+      remoto: `${nombreRemoto}.blockmap`,
+    },
+    { tipo: 'latest', locales: ['latest.yml'], remoto: 'latest.yml' },
+    { tipo: 'firma', locales: ['latest.yml.sig'], remoto: 'latest.yml.sig' },
+  ];
+}
+
+/** Etiqueta y título de la release. */
+export const etiquetaDe = (version) => `v${version}`;
+export const tituloDe = (version, producto = 'WolfCore Dev') => `${producto} ${version}`;
+
+/** Notas de la release (Markdown): instalador, huella SHA-256 y cómo verificarla. */
+export function armarNotas({ version, nombreInstalador, sha256 }) {
+  if (!versionValida(version)) throw new Error('Versión no válida.');
+  if (!/^[0-9a-f]{64}$/.test(sha256)) throw new Error('Huella SHA-256 no válida.');
+  return [
+    `## WolfCore Dev ${version}`,
+    '',
+    `Instalador para Windows: \`${nombreInstalador}\`.`,
+    '',
+    '- Si ya tiene WolfCore Dev, la app le avisará sola de esta versión (Ajustes > Actualizaciones).',
+    '- Windows puede mostrar SmartScreen («Windows protegió su PC»): elija «Más información» y «Ejecutar de todas formas».',
+    '',
+    '### Verificar la descarga',
+    '',
+    'Huella SHA-256 del instalador:',
+    '',
+    '```',
+    `${sha256}  ${nombreInstalador}`,
+    '```',
+    '',
+    `En PowerShell: \`Get-FileHash .\\${nombreInstalador} -Algorithm SHA256\``,
+    '',
+  ].join('\n');
+}
+
+/** Argumentos de `gh release create`. `archivos` son rutas locales (ya con el nombre final). */
+export function argumentosGh({ repo, version, archivoNotas, archivos, producto }) {
+  if (!repoValido(repo)) throw new Error('Repositorio no válido.');
+  if (!versionValida(version)) throw new Error('Versión no válida.');
+  if (!Array.isArray(archivos) || archivos.length === 0) throw new Error('Sin archivos que subir.');
+  return [
+    'release',
+    'create',
+    etiquetaDe(version),
+    '--repo',
+    repo,
+    '--title',
+    tituloDe(version, producto),
+    '--notes-file',
+    archivoNotas,
+    ...archivos,
+  ];
+}
+
+/** Texto que el usuario debe escribir para confirmar la subida. */
+export const confirmacionEsperada = (version, repo) => `publicar ${etiquetaDe(version)} en ${repo}`;
+
+/** Nombre de archivo (sin carpetas) de una ruta de `latest.yml`. */
+export const nombreDeRuta = (r) => path.posix.basename(String(r).replace(/\\/g, '/'));
