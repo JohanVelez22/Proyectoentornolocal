@@ -826,6 +826,8 @@ export const fr: Textos = {
       'doctor.disco_atencion': 'Le disque {modelo} demande de l’attention.',
       'doctor.disco_critico':
         'Le disque {modelo} est dans un état critique : faites une sauvegarde dès que possible.',
+      'doctor.entorno_virtualizado':
+        "WolfCore Dev s'exécute dans une copie isolée (paquet MSIX), par exemple lancé depuis le terminal d'une autre application : ses données sont enregistrées dans une copie isolée et non dans le dossier réel. Fermez-le et ouvrez-le depuis le menu Démarrer.",
       'doctor.vcredist_ausente':
         'Microsoft Visual C++ 2015-2022 (x64) manque : PHP et d’autres services ne démarrent pas sans lui.',
       'doctor.enlazador_msvc_ausente':
@@ -5322,6 +5324,7 @@ export const fr: Textos = {
     gravedades: { error: 'Erreurs', aviso: 'Avertissements', info: 'Informations' },
     evidencia: 'Ce qui a été constaté',
     evidencias: {
+      entorno_virtualizado: 'Paquet ou copie isolée : {paquete}',
       texto: '{texto}',
       puerto_dueno: 'Port {puerto} : {proceso} (PID {pid})',
       puerto_dueno_exe: 'Port {puerto} : {proceso} (PID {pid}) — {ejecutable}',
@@ -5391,6 +5394,7 @@ export const fr: Textos = {
       fallida: 'La réparation a échoué.',
     },
     revisiones: {
+      virtualizacion: 'Environnement isolé',
       puertos: 'Ports',
       'rangos-reservados': 'Plages réservées',
       ca: 'Autorité de certification',

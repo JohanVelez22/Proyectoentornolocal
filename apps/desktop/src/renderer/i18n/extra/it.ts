@@ -35,6 +35,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'doctor.entorno_virtualizado':
+        "WolfCore Dev è in esecuzione all'interno di una copia isolata (pacchetto MSIX), ad esempio avviato dal terminale di un'altra app: i dati vengono salvati in una copia isolata e non nella cartella reale. Lo chiuda e lo apra dal menu Start.",
       'php.parche_rama_en_cambio':
         'PHP {rama} sta cambiando versione in questo momento. Attenda la fine e riprovi.',
       'php.parche_procesos_ilegibles':
@@ -1538,9 +1540,11 @@ export const itExtra: TextosParciales = {
   },
   doctor: {
     revisiones: {
+      virtualizacion: 'Ambiente isolato',
       discos: 'Stato di salute dei dischi',
     },
     evidencias: {
+      entorno_virtualizado: 'Pacchetto o copia isolata: {paquete}',
       disco_modelo: '{modelo} (disco {numero})',
       disco_estado: 'Windows segnala lo stato {estado}.',
       disco_operacional: 'Stato operativo: {estado}.',

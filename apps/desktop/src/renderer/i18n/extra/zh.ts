@@ -30,6 +30,8 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'doctor.entorno_virtualizado':
+        'WolfCore Dev 正在隔离副本（MSIX 包）中运行，例如从其他应用的终端启动：其数据保存在隔离副本中，而不是真实文件夹。请关闭后从“开始”菜单重新打开。',
       'php.parche_rama_en_cambio': 'PHP {rama} 正在切换版本。请等待完成后再试。',
       'php.parche_procesos_ilegibles': '无法检查是否有 PHP 进程在运行；未做任何更改。',
       'php.parche_espacio_ilegible': '无法检查磁盘可用空间；未准备更新。',
@@ -1322,9 +1324,11 @@ export const zhExtra: TextosParciales = {
   },
   doctor: {
     revisiones: {
+      virtualizacion: '隔离环境',
       discos: '磁盘健康状况',
     },
     evidencias: {
+      entorno_virtualizado: '包或隔离副本：{paquete}',
       disco_modelo: '{modelo}（磁盘 {numero}）',
       disco_estado: 'Windows 报告状态为 {estado}。',
       disco_operacional: '运行状态：{estado}。',

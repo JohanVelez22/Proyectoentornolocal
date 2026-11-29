@@ -8,6 +8,7 @@ import { open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { arch, homedir, tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { literalPowerShell } from './literalPowerShell';
+import { detectarVirtualizacion, type EntornoVirtualizado } from './virtualizacionWin';
 import { rutaBasePorDefecto } from './carpetas';
 import { editoresWindows } from './editoresWin';
 import {
@@ -788,6 +789,30 @@ export class PlataformaWindows implements PlataformaCompleta {
     } catch {
       return false;
     }
+  }
+
+  async entornoVirtualizado(carpetaDatos: string): Promise<EntornoVirtualizado> {
+    // `process.windowsStore` lo pone Electron cuando el proceso tiene identidad de paquete.
+    const paquete =
+      (process as { windowsStore?: boolean }).windowsStore === true ? 'paquete' : null;
+    return detectarVirtualizacion(
+      {
+        identidadPaquete: () => paquete,
+        carpetaLocal: () =>
+          this.entorno.LOCALAPPDATA || path.win32.join(this.carpetaInicio(), 'AppData', 'Local'),
+        listar: async (dir) => {
+          try {
+            return (await readdir(dir, { withFileTypes: true }))
+              .filter((e) => e.isDirectory())
+              .map((e) => e.name);
+          } catch {
+            return [];
+          }
+        },
+        existe: async (ruta) => (await stat(ruta).catch(() => null))?.isDirectory() === true,
+      },
+      carpetaDatos,
+    );
   }
 
   async vcRedistInstalado(): Promise<boolean> {

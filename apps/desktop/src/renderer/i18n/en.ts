@@ -776,6 +776,8 @@ export const en: Textos = {
       'doctor.disco_atencion': 'The disk {modelo} needs attention.',
       'doctor.disco_critico':
         'The disk {modelo} is in a critical state: make a backup as soon as possible.',
+      'doctor.entorno_virtualizado':
+        "WolfCore Dev is running inside an isolated copy (MSIX package), for example launched from another app's terminal: its data is saved to an isolated copy, not to the real folder. Close it and open it from the Start menu.",
       'doctor.vcredist_ausente':
         'Microsoft Visual C++ 2015-2022 (x64) is missing: PHP and other services will not start without it.',
       'doctor.enlazador_msvc_ausente':
@@ -5151,6 +5153,7 @@ export const en: Textos = {
     gravedades: { error: 'Errors', aviso: 'Warnings', info: 'Information' },
     evidencia: 'What was seen',
     evidencias: {
+      entorno_virtualizado: 'Package or isolated copy: {paquete}',
       texto: '{texto}',
       puerto_dueno: 'Port {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Port {puerto}: {proceso} (PID {pid}) — {ejecutable}',
@@ -5218,6 +5221,7 @@ export const en: Textos = {
       fallida: 'It could not be fixed.',
     },
     revisiones: {
+      virtualizacion: 'Isolated environment',
       puertos: 'Ports',
       'rangos-reservados': 'Reserved ranges',
       ca: 'Certificate authority',

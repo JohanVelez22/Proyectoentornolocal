@@ -27,6 +27,7 @@ import { chmod, mkdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { LanzadorOculto } from './lanzarOculto';
 import { descendientesDeHijos } from './procesosWin';
+import { ENTORNO_REAL, type EntornoVirtualizado } from './virtualizacionWin';
 import type {
   AccesoPathUsuario,
   ComandoManual,
@@ -116,6 +117,8 @@ export class PlataformaFalsa implements PlataformaCompleta {
   rangos: RangoPuertos[] = [];
   servicios = new Map<string, ServicioSistema['estado']>();
   vcRedist = true;
+  /** Lo que devuelve `entornoVirtualizado`. */
+  virtualizado: EntornoVirtualizado = ENTORNO_REAL;
   /** Lo que devuelve `enlazadorMsvc`. */
   enlazador = true;
   /** `UninstallString` de la entrada de rustup en el registro falso (null: no hay). */
@@ -360,6 +363,10 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   async vcRedistInstalado(): Promise<boolean> {
     return this.vcRedist;
+  }
+
+  async entornoVirtualizado(): Promise<EntornoVirtualizado> {
+    return this.virtualizado;
   }
 
   async perfilesFirefox(): Promise<PerfilFirefoxSistema[]> {

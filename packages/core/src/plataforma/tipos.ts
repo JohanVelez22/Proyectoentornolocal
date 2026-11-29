@@ -6,6 +6,7 @@ import type {
 } from './firewallCambiosWin';
 import type { PerfilRed, ReglasEntrada } from './firewallWin';
 import type { Readable } from 'node:stream';
+import type { EntornoVirtualizado } from './virtualizacionWin';
 import type { LanzadorOculto } from './lanzarOculto';
 import type { InfoEquipo } from '../equipo/tipos';
 import type { EventoDisco, LecturaDiscos, ResultadoLecturaAdmin } from '../discos/tipos';
@@ -223,6 +224,11 @@ export interface CapacidadesPlataforma {
   serviciosSistema(nombres: string[]): Promise<ServicioSistema[]>;
   /** ¿Está el redistribuible de Visual C++ 2015+ x64? (siempre true donde no aplica). */
   vcRedistInstalado(): Promise<boolean>;
+  /**
+   * ¿Corre este proceso dentro de una copia aislada de los datos (paquete MSIX)? Solo lee. Recibe
+   * la carpeta de datos para buscar su copia aislada (siempre «no» donde no aplica).
+   */
+  entornoVirtualizado(carpetaDatos: string): Promise<EntornoVirtualizado>;
   /**
    * ¿Está el enlazador de C++ para x64 (Visual Studio Build Tools con las herramientas de C++)?
    * Rust con el toolchain MSVC lo necesita para enlazar (siempre true donde no aplica).

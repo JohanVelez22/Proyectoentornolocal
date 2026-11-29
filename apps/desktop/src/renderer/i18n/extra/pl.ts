@@ -41,6 +41,8 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'doctor.entorno_virtualizado':
+        'WolfCore Dev działa wewnątrz odizolowanej kopii (pakiet MSIX), na przykład uruchomiony z terminala innej aplikacji: jego dane są zapisywane w odizolowanej kopii, a nie w prawdziwym folderze. Proszę go zamknąć i otworzyć z menu Start.',
       'php.parche_rama_en_cambio':
         'PHP {rama} jest właśnie przełączane na inną wersję. Proszę poczekać na zakończenie i spróbować ponownie.',
       'php.parche_procesos_ilegibles':
@@ -1536,9 +1538,11 @@ export const plExtra: TextosParciales = {
   },
   doctor: {
     revisiones: {
+      virtualizacion: 'Odizolowane środowisko',
       discos: 'Kondycja dysków',
     },
     evidencias: {
+      entorno_virtualizado: 'Pakiet lub odizolowana kopia: {paquete}',
       disco_modelo: '{modelo} (dysk {numero})',
       disco_estado: 'System Windows zgłasza stan {estado}.',
       disco_operacional: 'Stan operacyjny: {estado}.',

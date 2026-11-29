@@ -41,6 +41,8 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'doctor.entorno_virtualizado':
+        'WolfCore Dev запущен внутри изолированной копии (пакет MSIX), например из терминала другого приложения: его данные сохраняются в изолированной копии, а не в настоящей папке. Закройте приложение и откройте его из меню «Пуск».',
       'php.parche_rama_en_cambio':
         'PHP {rama} сейчас переключается на другую версию. Дождитесь завершения и повторите попытку.',
       'php.parche_procesos_ilegibles':
@@ -1522,9 +1524,11 @@ export const ruExtra: TextosParciales = {
   },
   doctor: {
     revisiones: {
+      virtualizacion: 'Изолированная среда',
       discos: 'Состояние дисков',
     },
     evidencias: {
+      entorno_virtualizado: 'Пакет или изолированная копия: {paquete}',
       disco_modelo: '{modelo} (диск {numero})',
       disco_estado: 'Windows сообщает состояние {estado}.',
       disco_operacional: 'Рабочее состояние: {estado}.',

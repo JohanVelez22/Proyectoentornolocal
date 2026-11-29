@@ -31,6 +31,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'doctor.entorno_virtualizado':
+        'WolfCore Dev は分離されたコピー（MSIX パッケージ）の中で実行されています。たとえば別のアプリのターミナルから起動した場合です。データは実際のフォルダーではなく、分離されたコピーに保存されます。いったん閉じて、スタート メニューから開いてください。',
       'php.parche_rama_en_cambio':
         'PHP {rama} は現在バージョンを切り替えています。完了するまでお待ちのうえ、もう一度お試しください。',
       'php.parche_procesos_ilegibles':
@@ -1479,9 +1481,11 @@ export const jaExtra: TextosParciales = {
   },
   doctor: {
     revisiones: {
+      virtualizacion: '分離された環境',
       discos: 'ディスクの健全性',
     },
     evidencias: {
+      entorno_virtualizado: 'パッケージまたは分離されたコピー: {paquete}',
       disco_modelo: '{modelo}（ディスク {numero}）',
       disco_estado: 'Windows が {estado} の状態を報告しています。',
       disco_operacional: '動作状態: {estado}。',

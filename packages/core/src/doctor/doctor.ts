@@ -8,6 +8,7 @@ import { revisarPath } from './revisiones/path';
 import { revisarPuertos, revisarRangosReservados } from './revisiones/puertos';
 import { revisarServicios } from './revisiones/servicios';
 import { revisarVcRedist } from './revisiones/vcredist';
+import { revisarVirtualizacion } from './revisiones/virtualizacion';
 import {
   IDS_REVISION,
   lineaTexto,
@@ -35,6 +36,7 @@ const REVISIONES: Record<IdRevision, Revision> = {
   firewall: revisarFirewall,
   servicios: revisarServicios,
   discos: revisarDiscos,
+  virtualizacion: revisarVirtualizacion,
 };
 
 /** Copia pública del hallazgo: sin la función de reparación (viaja por IPC tal cual). */

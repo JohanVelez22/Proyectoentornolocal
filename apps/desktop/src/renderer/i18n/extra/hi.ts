@@ -32,6 +32,8 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'doctor.entorno_virtualizado':
+        'WolfCore Dev एक अलग की गई प्रति (MSIX पैकेज) के अंदर चल रहा है, जैसे किसी अन्य ऐप के टर्मिनल से शुरू किया गया: इसका डेटा असली फ़ोल्डर में नहीं, बल्कि एक अलग प्रति में सहेजा जाता है। इसे बंद करें और स्टार्ट मेन्यू से खोलें।',
       'php.parche_rama_en_cambio':
         'PHP {rama} का संस्करण अभी बदला जा रहा है। इसके पूरा होने की प्रतीक्षा करें और फिर प्रयास करें।',
       'php.parche_procesos_ilegibles':
@@ -1396,9 +1398,11 @@ export const hiExtra: TextosParciales = {
   },
   doctor: {
     revisiones: {
+      virtualizacion: 'अलग किया गया परिवेश',
       discos: 'डिस्क की सेहत',
     },
     evidencias: {
+      entorno_virtualizado: 'पैकेज या अलग प्रति: {paquete}',
       disco_modelo: '{modelo} (डिस्क {numero})',
       disco_estado: 'Windows {estado} स्थिति बता रहा है।',
       disco_operacional: 'संचालन स्थिति: {estado}।',

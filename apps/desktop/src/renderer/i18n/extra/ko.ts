@@ -30,6 +30,8 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'doctor.entorno_virtualizado':
+        'WolfCore Dev가 격리된 복사본(MSIX 패키지) 안에서 실행되고 있습니다. 예를 들어 다른 앱의 터미널에서 실행한 경우입니다. 데이터가 실제 폴더가 아닌 격리된 복사본에 저장됩니다. 앱을 닫고 시작 메뉴에서 다시 여십시오.',
       'php.parche_rama_en_cambio':
         'PHP {rama}의 버전을 지금 전환하고 있습니다. 끝날 때까지 기다린 뒤 다시 시도해 주세요.',
       'php.parche_procesos_ilegibles':
@@ -1434,9 +1436,11 @@ export const koExtra: TextosParciales = {
   },
   doctor: {
     revisiones: {
+      virtualizacion: '격리된 환경',
       discos: '디스크 상태',
     },
     evidencias: {
+      entorno_virtualizado: '패키지 또는 격리된 복사본: {paquete}',
       disco_modelo: '{modelo}(디스크 {numero})',
       disco_estado: 'Windows가 {estado} 상태를 보고했습니다.',
       disco_operacional: '작동 상태: {estado}.',

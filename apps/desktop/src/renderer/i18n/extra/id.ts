@@ -33,6 +33,8 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'doctor.entorno_virtualizado':
+        'WolfCore Dev berjalan di dalam salinan terisolasi (paket MSIX), misalnya diluncurkan dari terminal aplikasi lain: datanya disimpan di salinan terisolasi, bukan di folder yang sebenarnya. Tutup aplikasi ini lalu buka dari menu Start.',
       'php.parche_rama_en_cambio':
         'PHP {rama} sedang diganti versinya. Tunggu hingga selesai lalu coba lagi.',
       'php.parche_procesos_ilegibles':
@@ -1466,9 +1468,11 @@ export const idExtra: TextosParciales = {
   },
   doctor: {
     revisiones: {
+      virtualizacion: 'Lingkungan terisolasi',
       discos: 'Kesehatan disk',
     },
     evidencias: {
+      entorno_virtualizado: 'Paket atau salinan terisolasi: {paquete}',
       disco_modelo: '{modelo} (disk {numero})',
       disco_estado: 'Windows melaporkan status {estado}.',
       disco_operacional: 'Status operasional: {estado}.',

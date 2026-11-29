@@ -89,6 +89,14 @@ Las pruebas de integración de pgvector (`npm run test:win:pgvector`) compilan p
 
 El 2026-11-28 el usuario levantó la protección de los otros 7 archivos (`Inicio.vue`, `PanelRendimiento.vue`, `TarjetaDisco.vue`, `Regex.vue`, `stores/servicios.ts`, `utilidades/disco.ts` y `utilidades/herramientas.ts`). Ya se editan con normalidad, revisando con `git diff` antes de cada `git add` que solo lleven cambios propios.
 
+### 3.2 Trampa: probar dentro de una copia aislada (MSIX)
+
+Si WolfCore Dev (o su instalador) se lanza desde la terminal de otra app empaquetada como MSIX (por ejemplo la app de Claude), Windows virtualiza las escrituras en `%LOCALAPPDATA%`: van a `%LOCALAPPDATA%\Packages\<paquete>\LocalCache\Local\WolfCoreDev` y la carpeta real no cambia. Parece que todo funciona y no se instaló ni se guardó nada donde se espera.
+
+- Probar e instalar siempre fuera de la virtualización: desde el Explorador, el menú Inicio o un proceso no empaquetado (una PowerShell abierta desde el menú Inicio).
+- Comprobar la ruta real de los datos antes de dar algo por probado (que `%LOCALAPPDATA%\WolfCoreDev` tenga los cambios y que `Packages\*\LocalCache\Local\WolfCoreDev` no exista).
+- El Doctor lo avisa («Entorno aislado», revisión `virtualizacion`) cuando detecta la identidad de paquete o una copia aislada de los datos.
+
 ## 4. Lo que falta
 
 ### 4.1 Hecho en D54d (2026-11-28)

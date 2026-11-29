@@ -34,6 +34,8 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'doctor.entorno_virtualizado':
+        'WolfCore Dev yalıtılmış bir kopyanın (MSIX paketi) içinde çalışıyor; örneğin başka bir uygulamanın terminalinden başlatılmış: verileri gerçek klasöre değil, yalıtılmış bir kopyaya kaydedilir. Lütfen uygulamayı kapatın ve Başlat menüsünden açın.',
       'php.parche_rama_en_cambio':
         'PHP {rama} şu anda başka bir sürüme geçiriliyor. Bitmesini bekleyin ve yeniden deneyin.',
       'php.parche_procesos_ilegibles':
@@ -1465,9 +1467,11 @@ export const trExtra: TextosParciales = {
   },
   doctor: {
     revisiones: {
+      virtualizacion: 'Yalıtılmış ortam',
       discos: 'Disk sağlığı',
     },
     evidencias: {
+      entorno_virtualizado: 'Paket veya yalıtılmış kopya: {paquete}',
       disco_modelo: '{modelo} (disk {numero})',
       disco_estado: 'Windows {estado} durumunu bildiriyor.',
       disco_operacional: 'Çalışma durumu: {estado}.',

@@ -106,6 +106,7 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'rangosReservados',
   'serviciosSistema',
   'vcRedistInstalado',
+  'entornoVirtualizado',
   'enlazadorMsvc',
   'limpiarEntradaRustup',
   'perfilesFirefox',

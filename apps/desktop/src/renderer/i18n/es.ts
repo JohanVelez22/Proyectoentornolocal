@@ -780,6 +780,8 @@ export const es = {
       'doctor.disco_atencion': 'El disco {modelo} necesita atención.',
       'doctor.disco_critico':
         'El disco {modelo} está en estado crítico: haga un respaldo cuanto antes.',
+      'doctor.entorno_virtualizado':
+        'WolfCore Dev se está ejecutando dentro de una copia aislada (paquete MSIX), por ejemplo lanzado desde la terminal de otra aplicación: sus datos se guardan en una copia aislada y no en la carpeta real. Ciérrelo y ábralo desde el menú Inicio.',
       'doctor.vcredist_ausente':
         'Falta Microsoft Visual C++ 2015-2022 (x64): PHP y otros servicios no arrancan sin él.',
       'doctor.enlazador_msvc_ausente':
@@ -5182,6 +5184,7 @@ export const es = {
     gravedades: { error: 'Errores', aviso: 'Avisos', info: 'Información' },
     evidencia: 'Lo que se vio',
     evidencias: {
+      entorno_virtualizado: 'Paquete o copia aislada: {paquete}',
       texto: '{texto}',
       puerto_dueno: 'Puerto {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Puerto {puerto}: {proceso} (PID {pid}) — {ejecutable}',
@@ -5251,6 +5254,7 @@ export const es = {
       fallida: 'No se pudo reparar.',
     },
     revisiones: {
+      virtualizacion: 'Entorno aislado',
       puertos: 'Puertos',
       'rangos-reservados': 'Rangos reservados',
       ca: 'Autoridad de certificados',

@@ -19,6 +19,7 @@ export const IDS_REVISION = [
   'firewall',
   'servicios',
   'discos',
+  'virtualizacion',
 ] as const;
 export type IdRevision = (typeof IDS_REVISION)[number];
 
@@ -70,6 +71,7 @@ export const CODIGOS_EVIDENCIA = [
   'disco_desgaste',
   'disco_temperatura',
   'disco_corregidos',
+  'entorno_virtualizado',
 ] as const;
 export type CodigoEvidencia = (typeof CODIGOS_EVIDENCIA)[number];
 

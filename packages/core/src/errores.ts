@@ -558,6 +558,7 @@ export const PARAMETROS_ERROR = {
   'doctor.path_duplicados': ['cantidad'],
   'doctor.path_ajeno_delante': ['programa', 'origen'],
   'doctor.vcredist_ausente': [],
+  'doctor.entorno_virtualizado': [],
   'doctor.disco_atencion': ['modelo'],
   'doctor.disco_critico': ['modelo'],
   'doctor.enlazador_msvc_ausente': [],

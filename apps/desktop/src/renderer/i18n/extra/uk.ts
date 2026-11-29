@@ -41,6 +41,8 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'doctor.entorno_virtualizado':
+        'WolfCore Dev запущено всередині ізольованої копії (пакет MSIX), наприклад із термінала іншого застосунку: його дані зберігаються в ізольованій копії, а не в справжній теці. Закрийте застосунок і відкрийте його з меню «Пуск».',
       'php.parche_rama_en_cambio':
         'PHP {rama} зараз перемикається на іншу версію. Дочекайтеся завершення й повторіть спробу.',
       'php.parche_procesos_ilegibles':
@@ -1518,9 +1520,11 @@ export const ukExtra: TextosParciales = {
   },
   doctor: {
     revisiones: {
+      virtualizacion: 'Ізольоване середовище',
       discos: 'Стан дисків',
     },
     evidencias: {
+      entorno_virtualizado: 'Пакет або ізольована копія: {paquete}',
       disco_modelo: '{modelo} (диск {numero})',
       disco_estado: 'Windows повідомляє стан {estado}.',
       disco_operacional: 'Робочий стан: {estado}.',

@@ -36,6 +36,8 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'doctor.entorno_virtualizado':
+        'WolfCore Dev draait in een geïsoleerde kopie (MSIX-pakket), bijvoorbeeld gestart vanuit de terminal van een andere app: de gegevens worden opgeslagen in een geïsoleerde kopie en niet in de echte map. Sluit de app en open haar via het Startmenu.',
       'php.parche_rama_en_cambio':
         'PHP {rama} wordt nu naar een andere versie overgezet. Wacht tot het klaar is en probeer het opnieuw.',
       'php.parche_procesos_ilegibles':
@@ -1548,9 +1550,11 @@ export const nlExtra: TextosParciales = {
   },
   doctor: {
     revisiones: {
+      virtualizacion: 'Geïsoleerde omgeving',
       discos: 'Gezondheid van de schijven',
     },
     evidencias: {
+      entorno_virtualizado: 'Pakket of geïsoleerde kopie: {paquete}',
       disco_modelo: '{modelo} (schijf {numero})',
       disco_estado: 'Windows meldt de status {estado}.',
       disco_operacional: 'Operationele status: {estado}.',

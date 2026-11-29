@@ -36,6 +36,8 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'doctor.entorno_virtualizado':
+        'WolfCore Dev läuft in einer isolierten Kopie (MSIX-Paket), zum Beispiel aus dem Terminal einer anderen App gestartet: Die Daten werden in einer isolierten Kopie und nicht im echten Ordner gespeichert. Schließen Sie die App und öffnen Sie sie über das Startmenü.',
       'php.parche_rama_en_cambio':
         'PHP {rama} wird gerade auf eine andere Version umgestellt. Warten Sie, bis der Vorgang abgeschlossen ist, und versuchen Sie es erneut.',
       'php.parche_procesos_ilegibles':
@@ -1568,9 +1570,11 @@ export const deExtra: TextosParciales = {
   },
   doctor: {
     revisiones: {
+      virtualizacion: 'Isolierte Umgebung',
       discos: 'Zustand der Laufwerke',
     },
     evidencias: {
+      entorno_virtualizado: 'Paket oder isolierte Kopie: {paquete}',
       disco_modelo: '{modelo} (Laufwerk {numero})',
       disco_estado: 'Windows meldet den Zustand {estado}.',
       disco_operacional: 'Betriebsstatus: {estado}.',
