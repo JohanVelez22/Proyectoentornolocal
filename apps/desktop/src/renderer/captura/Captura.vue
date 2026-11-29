@@ -248,6 +248,8 @@ function alPulsar(e: PointerEvent): void {
       imagen: q,
       valor: '',
     };
+    // El campo se enfoca tras el clic: el `mousedown.prevent` del lienzo evita que el navegador
+    // devuelva el foco al cuerpo y dispare el `blur`, que descartaba el campo vacío al instante.
     void nextTick(() => campo.value?.focus());
     return;
   }
@@ -509,6 +511,7 @@ onBeforeUnmount(() => {
         :class="{ dibujando: fase === 'edicion' }"
         :style="{ width: `${vista.ancho}px`, height: `${vista.alto}px` }"
         @pointerdown="alPulsar"
+        @mousedown.prevent
         @pointermove="alMover"
         @pointerup="alSoltar"
         @pointercancel="alSoltar"
@@ -553,6 +556,18 @@ onBeforeUnmount(() => {
     </template>
 
     <p v-if="aviso && fase !== 'error'" class="aviso" role="status">{{ aviso }}</p>
+
+    <!-- Salida siempre a la vista, en cualquier fase: la ventana no tiene marco ni minimizar. -->
+    <button
+      type="button"
+      class="salir"
+      data-testid="captura-salir"
+      :title="textos.acciones.cerrar"
+      :aria-label="textos.acciones.cerrar"
+      @click="cerrar"
+    >
+      ×
+    </button>
   </main>
 </template>
 
@@ -622,6 +637,26 @@ body,
   background: rgba(24, 24, 27, 0.9);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
+}
+.salir {
+  position: fixed;
+  top: 10px;
+  right: 12px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(24, 24, 27, 0.92);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.salir:hover,
+.salir:focus-visible {
+  background: #b91c1c;
+  outline: none;
 }
 .campo-texto {
   position: fixed;
