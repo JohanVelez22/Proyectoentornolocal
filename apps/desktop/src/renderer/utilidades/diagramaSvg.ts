@@ -120,7 +120,7 @@ export function svgDiagrama(
     const x = c.x + ox;
     const y = c.y + oy;
     partes.push(
-      `<g data-tabla="${escaparXml(n.id).replace(/[()]/g, '').slice(0, 200)}">`,
+      `<g data-tabla="${escaparXml(n.id.replace(/[()]/g, '').slice(0, 100))}">`,
       `<rect x="${num(x)}" y="${num(y)}" width="${c.w}" height="${c.h}" rx="6" fill="${p.nodo}" stroke="${p.borde}"${n.vista ? ' stroke-dasharray="4 3"' : ''}/>`,
       `<rect x="${num(x)}" y="${num(y)}" width="${c.w}" height="${ALTO_CABECERA}" rx="6" fill="${p.cabecera}"/>`,
       `<text x="${num(x + 8)}" y="${num(y + 22)}" font-family="Consolas, monospace" font-weight="700" fill="${p.texto}">${escaparXml(recortar(n.etiqueta, 30))}</text>`,
