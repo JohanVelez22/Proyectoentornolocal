@@ -2182,6 +2182,9 @@ export const es = {
     },
   },
   tunel: {
+    sinAtar: 'Sin atar',
+    sinAtarAyuda:
+      'Este túnel no se pudo atar al cierre de WolfCore Dev: si la aplicación se cae, puede quedar abierto. Al volver a abrirla se cerrará solo.',
     interruptor: (dominio: string) => `Túnel público para ${dominio}`,
     etiqueta: 'Túnel',
     apagadoAyuda: 'Comparta este sitio con un enlace público temporal.',

@@ -504,6 +504,9 @@ export const koExtra: TextosParciales = {
     },
   },
   tunel: {
+    sinAtar: '연동 안 됨',
+    sinAtarAyuda:
+      '이 터널을 WolfCore Dev 종료와 연동하지 못했습니다. 앱이 비정상 종료되면 열린 채로 남을 수 있습니다. 앱을 다시 열면 자동으로 닫힙니다.',
     ngrokAyuda:
       'ngrok은 서비스에서 설치하거나(공식 다운로드, SHA-256 체크섬 검증 완료) 이 컴퓨터에 이미 있는 것을 사용하십시오. authtoken도 같은 곳의 「ngrok 계정 연결」에서 저장합니다. ngrok의 전역 설정은 변경하지 않습니다.',
     sinConfianza:

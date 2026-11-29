@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { Close, Copy, Open, Refresh, SwapHorizontal } from '@vicons/ionicons5';
-import { NButton, NDataTable, NEmpty, NIcon, NTooltip, type DataTableColumns } from 'naive-ui';
+import {
+  NButton,
+  NDataTable,
+  NEmpty,
+  NIcon,
+  NTag,
+  NTooltip,
+  type DataTableColumns,
+} from 'naive-ui';
 import { computed, h, onMounted, type Component, type HTMLAttributes } from 'vue';
 import { useRouter } from 'vue-router';
 import { solicitudes } from '../composables/solicitudes';
@@ -129,7 +137,7 @@ const columnas: DataTableColumns<Fila> = [
     render: (f) => {
       if (f.estado === 'activo' && f.url) {
         const url = f.url;
-        return h(
+        const enlace = h(
           'a',
           {
             class: 'url',
@@ -141,6 +149,17 @@ const columnas: DataTableColumns<Fila> = [
           },
           url,
         );
+        // Si no se pudo atar al ciclo de vida de la app, puede quedar vivo si la app se cae.
+        return f.sinAtar
+          ? h('span', null, [
+              enlace,
+              h(
+                NTag,
+                { size: 'small', type: 'warning', bordered: false, title: tt.sinAtarAyuda },
+                () => tt.sinAtar,
+              ),
+            ])
+          : enlace;
       }
       if (f.estado === 'error') return h('span', { class: 'error' }, f.mensaje || tt.error);
       return h('span', { class: 'tenue' }, tt.abriendo);

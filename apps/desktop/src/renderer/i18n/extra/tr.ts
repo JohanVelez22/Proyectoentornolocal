@@ -506,6 +506,9 @@ export const trExtra: TextosParciales = {
     },
   },
   tunel: {
+    sinAtar: 'Bağlanmadı',
+    sinAtarAyuda:
+      'Bu tünel WolfCore Dev kapanışına bağlanamadı: uygulama çökerse açık kalabilir. Uygulama bir sonraki açılışta tüneli kendiliğinden kapatır.',
     ngrokAyuda:
       'ngrok’u Hizmetler bölümünden kurun (doğrulanmış SHA-256 sağlama toplamıyla resmî indirme) ya da bu bilgisayarda zaten bulunanı kullanın. Authtoken da orada, «ngrok hesabınızı bağlayın» bölümünde kaydedilir. ngrok’un genel yapılandırmasına dokunulmaz.',
     sinConfianza:

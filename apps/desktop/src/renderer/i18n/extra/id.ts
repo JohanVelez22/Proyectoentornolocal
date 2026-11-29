@@ -508,6 +508,9 @@ export const idExtra: TextosParciales = {
     },
   },
   tunel: {
+    sinAtar: 'Tidak terikat',
+    sinAtarAyuda:
+      'Terowongan ini tidak dapat diikat ke penutupan WolfCore Dev: jika aplikasi mogok, terowongan bisa tetap terbuka. Terowongan akan ditutup otomatis saat aplikasi dibuka lagi.',
     ngrokAyuda:
       'Pasang ngrok dari Layanan (unduhan resmi dengan checksum SHA-256 yang telah diverifikasi) atau gunakan ngrok yang sudah ada di komputer ini. Authtoken juga disimpan di sana, pada «Hubungkan akun ngrok Anda». Konfigurasi globalnya tidak diubah.',
     sinConfianza:

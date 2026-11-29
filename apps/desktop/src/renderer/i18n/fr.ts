@@ -2257,6 +2257,9 @@ export const fr: Textos = {
     },
   },
   tunel: {
+    sinAtar: 'Non lié',
+    sinAtarAyuda:
+      "Ce tunnel n'a pas pu être lié à la fermeture de WolfCore Dev : si l'application plante, il peut rester ouvert. Il sera fermé automatiquement à la prochaine ouverture.",
     interruptor: (dominio: string) => `Tunnel public pour ${dominio}`,
     etiqueta: 'Tunnel',
     apagadoAyuda: 'Partagez ce site avec un lien public temporaire.',

@@ -522,6 +522,9 @@ export const jaExtra: TextosParciales = {
     },
   },
   tunel: {
+    sinAtar: '未連動',
+    sinAtarAyuda:
+      'このトンネルを WolfCore Dev の終了に連動させることができませんでした。アプリが異常終了すると開いたままになる場合があります。次にアプリを起動したときに自動的に閉じられます。',
     ngrokAyuda:
       'ngrok は「サービス」からインストールするか（公式ダウンロード、SHA-256 を検証済み）、このコンピューターに既にあるものをお使いください。authtoken も同じ場所の「ngrok アカウントを接続する」で保存します。ngrok のグローバル設定には手を加えません。',
     sinConfianza:

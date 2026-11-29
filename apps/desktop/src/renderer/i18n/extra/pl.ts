@@ -520,6 +520,9 @@ export const plExtra: TextosParciales = {
     },
   },
   tunel: {
+    sinAtar: 'Niepowiązany',
+    sinAtarAyuda:
+      'Nie udało się powiązać tego tunelu z zamknięciem WolfCore Dev: jeśli aplikacja ulegnie awarii, tunel może pozostać otwarty. Przy następnym uruchomieniu zostanie zamknięty automatycznie.',
     ngrokAyuda:
       'Należy zainstalować ngrok w sekcji Usługi (oficjalne pobranie z zweryfikowaną sumą SHA-256) albo użyć programu już obecnego na tym komputerze. Authtoken zapisuje się tam również, w sekcji „Połączenie konta ngrok”. Globalna konfiguracja ngrok nie jest zmieniana.',
     sinConfianza:

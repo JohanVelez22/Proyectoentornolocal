@@ -544,6 +544,9 @@ export const nlExtra: TextosParciales = {
     },
   },
   tunel: {
+    sinAtar: 'Niet gekoppeld',
+    sinAtarAyuda:
+      'Deze tunnel kon niet aan het afsluiten van WolfCore Dev worden gekoppeld: als de app crasht, kan hij open blijven. Bij de volgende start wordt hij automatisch gesloten.',
     ngrokAyuda:
       'Installeer ngrok via Diensten (officiële download met geverifieerde SHA-256-controlesom) of gebruik de versie die al op deze computer staat. Het authtoken wordt daar ook opgeslagen, onder „Uw ngrok-account koppelen”. De globale configuratie van ngrok blijft ongewijzigd.',
     sinConfianza:

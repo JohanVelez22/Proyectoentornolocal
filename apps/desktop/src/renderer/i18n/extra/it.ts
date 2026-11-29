@@ -537,6 +537,9 @@ export const itExtra: TextosParciales = {
     },
   },
   tunel: {
+    sinAtar: 'Non vincolato',
+    sinAtarAyuda:
+      "Non è stato possibile vincolare questo tunnel alla chiusura di WolfCore Dev: se l'applicazione si blocca, potrebbe restare aperto. Alla riapertura verrà chiuso automaticamente.",
     ngrokAyuda:
       'Installi ngrok da Servizi (download ufficiale con impronta SHA-256 verificata) oppure usi quello già presente su questo computer. L’authtoken si salva anche lì, in «Collegare il suo account ngrok». La sua configurazione globale non viene modificata.',
     sinConfianza:

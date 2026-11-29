@@ -2160,6 +2160,9 @@ export const en: Textos = {
     },
   },
   tunel: {
+    sinAtar: 'Not tied',
+    sinAtarAyuda:
+      'This tunnel could not be tied to WolfCore Dev closing: if the app crashes, it may stay open. It is closed on its own the next time the app starts.',
     interruptor: (dominio: string) => `Public tunnel for ${dominio}`,
     etiqueta: 'Tunnel',
     apagadoAyuda: 'Share this site with a temporary public link.',

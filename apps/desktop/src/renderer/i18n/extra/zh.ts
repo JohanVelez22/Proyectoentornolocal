@@ -441,6 +441,9 @@ export const zhExtra: TextosParciales = {
     },
   },
   tunel: {
+    sinAtar: '未绑定',
+    sinAtarAyuda:
+      '无法将此隧道与 WolfCore Dev 的关闭绑定：如果应用崩溃，隧道可能保持开启。下次启动应用时会自动关闭。',
     ngrokAyuda:
       '请在“服务”中安装 ngrok（官方下载，已验证 SHA-256 校验值），或使用这台电脑上已有的 ngrok。authtoken 也在那里的“连接您的 ngrok 账户”中保存。不会改动 ngrok 的全局配置。',
     sinConfianza: '此项目不受信任：请勾选“我信任此仓库”才能发布。',

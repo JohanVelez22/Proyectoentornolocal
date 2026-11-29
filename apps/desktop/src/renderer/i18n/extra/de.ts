@@ -560,6 +560,9 @@ export const deExtra: TextosParciales = {
     },
   },
   tunel: {
+    sinAtar: 'Nicht gekoppelt',
+    sinAtarAyuda:
+      'Dieser Tunnel konnte nicht an das Beenden von WolfCore Dev gekoppelt werden: Stürzt die App ab, kann er offen bleiben. Beim nächsten Start wird er automatisch geschlossen.',
     ngrokAyuda:
       'Installieren Sie ngrok unter Dienste (offizieller Download mit geprüfter SHA-256-Prüfsumme) oder verwenden Sie das bereits auf diesem Computer vorhandene. Der Authtoken wird dort ebenfalls gespeichert, unter „Ihr ngrok-Konto verbinden“. Die globale Konfiguration von ngrok wird nicht angetastet.',
     sinConfianza:

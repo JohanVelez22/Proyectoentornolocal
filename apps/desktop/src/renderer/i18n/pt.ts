@@ -2185,6 +2185,9 @@ export const pt: Textos = {
     },
   },
   tunel: {
+    sinAtar: 'Não vinculado',
+    sinAtarAyuda:
+      'Não foi possível vincular este túnel ao encerramento do WolfCore Dev: se o aplicativo travar, ele pode ficar aberto. Ao abrir o aplicativo novamente, será fechado sozinho.',
     interruptor: (dominio: string) => `Túnel público para ${dominio}`,
     etiqueta: 'Túnel',
     apagadoAyuda: 'Compartilhe este site com um link público temporário.',
