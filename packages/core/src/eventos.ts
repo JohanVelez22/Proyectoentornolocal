@@ -1,3 +1,4 @@
+import type { EstadoActualizador } from './actualizador/tipos';
 import type { Aviso } from './avisos/avisos';
 import type { LineasContenedor } from './contenedores/contenedores';
 import type { MotorBd } from './bd/env';
@@ -85,6 +86,8 @@ export type EventosNucleo = {
   'mcp:confirmar': SolicitudConfirmacion;
   /** Esa confirmación ya no está pendiente (aprobada, rechazada, vencida, cancelada o detenido). */
   'mcp:confirmacion-cerrada': CierreConfirmacion;
+  /** El actualizador de la app cambió de estado (F3). */
+  'actualizador:estado': EstadoActualizador;
   /** Llegó un volcado de dump()/wd()/wolfdump (solo el resumen; el texto se pide con leer). */
   'dump:nuevo': ResumenDump;
   /** Líneas nuevas (saneadas) del registro de un contenedor que se está siguiendo. */

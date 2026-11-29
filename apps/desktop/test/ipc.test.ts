@@ -430,6 +430,7 @@ describe('registrarIpc', () => {
       [CANAL_EVENTO, { nombre: 'servicio:estado', dato: { id: 'nginx' } }],
     ]);
     expect([...oyentes.keys()].sort()).toEqual([
+      'actualizador:estado',
       'aviso:abrir',
       'aviso:inicio',
       'aviso:nuevo',
@@ -852,6 +853,13 @@ describe('registrarIpc', () => {
         'phpmyadmin.instalar',
         'phpmyadmin.disponibilidad',
         'accesoBd.abrir',
+        'actualizador.comprobar',
+        'actualizador.configurar',
+        'actualizador.descargar',
+        'actualizador.estado',
+        'actualizador.instalar',
+        'actualizador.olvidarOmitida',
+        'actualizador.omitir',
         'ftp.activar',
         'ftp.desactivar',
         'ftp.regenerarClave',

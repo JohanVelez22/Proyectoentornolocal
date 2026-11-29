@@ -866,6 +866,41 @@ export function confirmadoParchePhp(v: unknown): true {
   return true;
 }
 
+/**
+ * Confirmación de instalar una actualización de la app: solo `true` exacto. El servicio vuelve a
+ * exigirla.
+ */
+export function confirmadoActualizacion(v: unknown): true {
+  if (v !== true) {
+    throw new ErrorWolf('agentes.sin_confirmar', 'Confirme la acción antes de continuar.');
+  }
+  return true;
+}
+
+/** Versión `x.y.z` (sin prerelease ni metadatos) de la actualización que se omite. */
+export function versionActualizacion(v: unknown): string {
+  if (typeof v !== 'string' || !/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(v)) {
+    throw new ErrorWolf('actualizador.version_invalida', 'La versión no es válida.');
+  }
+  return v;
+}
+
+/** Ajustes del actualizador: solo `buscarAlAbrir` (clave cerrada). */
+export function ajustesActualizacion(v: unknown): { buscarAlAbrir: boolean } {
+  if (v === null || typeof v !== 'object' || Array.isArray(v))
+    throw new Error('Argumento no válido: ajustes');
+  const o = v as Record<string, unknown>;
+  const claves = Object.keys(o);
+  if (
+    claves.length !== 1 ||
+    claves[0] !== 'buscarAlAbrir' ||
+    typeof o['buscarAlAbrir'] !== 'boolean'
+  ) {
+    throw new Error('Argumento no válido: ajustes');
+  }
+  return { buscarAlAbrir: o['buscarAlAbrir'] };
+}
+
 /** Texto completo de un php.ini: sin NUL y de hasta `MAX_BYTES_INI`. */
 export function textoIni(v: unknown): string {
   if (typeof v !== 'string' || v.includes('\0') || Buffer.byteLength(v, 'utf8') > MAX_BYTES_INI) {

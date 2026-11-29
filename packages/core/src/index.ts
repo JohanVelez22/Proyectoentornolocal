@@ -19,6 +19,7 @@ export {
 } from './tuneles/proveedor';
 export * from './avisos/avisos';
 export * from './errores';
+export * from './actualizador/tipos';
 export * from './rutas';
 export * from './rutas/nombreDeRuta';
 export * from './almacen';

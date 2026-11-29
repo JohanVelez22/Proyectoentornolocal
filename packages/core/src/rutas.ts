@@ -248,6 +248,11 @@ export class Rutas {
   papelera(): string {
     return path.join(this.base, 'papelera');
   }
+  /** Respaldo del entorno que se hace antes de instalar una actualización de la app (F3). */
+  respaldosActualizacion(): string {
+    return path.join(this.base, 'respaldos', 'actualizacion');
+  }
+
   /** Copia de la fila de usuario que cambia al restablecer una contraseña (D20): respaldos/auditoria/. */
   respaldosAuditoria(): string {
     return path.join(this.base, 'respaldos', 'auditoria');

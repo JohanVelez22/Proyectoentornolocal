@@ -38,6 +38,7 @@ import {
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
+import type { ServicioActualizador } from './actualizador';
 import type { ServicioCaptura } from './captura';
 import { SECRETOS_NO_DISPONIBLES, type AlmacenSecretos } from './secretos';
 import {
@@ -100,7 +101,10 @@ import {
   idSitioNginx,
   versionVhost,
   ramaPhpIni,
+  ajustesActualizacion,
+  confirmadoActualizacion,
   confirmadoParchePhp,
+  versionActualizacion,
   respaldoIni,
   textoIni,
   valoresRapidos,
@@ -543,6 +547,8 @@ export interface OpcionesIpc {
   /** Laboratorio de Git (D50); sin él se crea uno propio en la carpeta temporal del núcleo. */
   laboratorioGit?: LaboratorioGit;
   metricas?: ControlMetricas;
+  /** Actualizador de la app (F3); sin él, sus canales responden con un error. */
+  actualizador?: ServicioActualizador;
   /** Captura de pantalla (D35); sin ella, la captura no está disponible. */
   captura?: CapturaIpc;
   seguimientos?: Seguimientos;
@@ -570,6 +576,8 @@ type Contexto = ApiSistema & {
   /** Laboratorio de Git: solo la ventana lo usa, ni el MCP ni la CLI. */
   laboratorioGit: () => LaboratorioGit;
   metricas: ControlMetricas;
+  /** Actualizador de la app (F3); lanza si no está disponible (pruebas). */
+  actualizador: () => ServicioActualizador;
   captura: CapturaIpc;
   seguimientos: Seguimientos;
   contenedores: SeguimientosContenedores;
@@ -1447,6 +1455,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.actualizadorPhp.volver(ramaPhpIni(rama), {
       confirmado: confirmadoParchePhp(confirmado),
     }),
+  // ---- Actualizador de la app (F3): el renderer no elige repositorio ni opciones ----
+  'actualizador.estado': (_n, s) => s.actualizador().estado(),
+  'actualizador.comprobar': (_n, s) => s.actualizador().comprobar({ manual: true }),
+  'actualizador.descargar': (_n, s) => s.actualizador().descargar(),
+  'actualizador.instalar': (_n, s, confirmado) =>
+    s.actualizador().instalar(confirmadoActualizacion(confirmado)),
+  'actualizador.omitir': (_n, s, version) => s.actualizador().omitir(versionActualizacion(version)),
+  'actualizador.olvidarOmitida': (_n, s) => s.actualizador().olvidarOmitida(),
+  'actualizador.configurar': (_n, s, ajustes) =>
+    s.actualizador().configurar(ajustesActualizacion(ajustes)),
   // ---- PHP por sitio: el renderer manda el id del sitio; carpetas y rutas las arma el núcleo ----
   'sitios.phpSitio': (n, _s, id) => n.phpSitio(idSitioPhp(id)),
   'sitios.guardarPhpIni': (n, _s, id, valores) => {
@@ -2454,6 +2472,12 @@ export function registrarIpc(
         buscarGit: () => nucleo.git.buscar('git'),
       })),
     metricas: opciones.metricas ?? new ControlMetricas(nucleo),
+    actualizador: () => {
+      if (!opciones.actualizador) {
+        throw new ErrorWolf('actualizador.fallo', 'El actualizador no está disponible.');
+      }
+      return opciones.actualizador;
+    },
     captura: opciones.captura ?? CAPTURA_NO_DISPONIBLE,
     seguimientos,
     contenedores,

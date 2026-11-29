@@ -1,4 +1,14 @@
-import { enmascararSecretos, ErrorWolf, esErrorWolf, type CodigoError } from '@pel/core';
+import {
+  enmascararSecretos,
+  ErrorWolf,
+  esErrorWolf,
+  type CodigoError,
+  type ConfigActualizaciones,
+  type EstadoActualizador,
+  type FaseActualizador,
+} from '@pel/core';
+
+export type { ConfigActualizaciones, EstadoActualizador, FaseActualizador };
 
 /**
  * Actualizador de la app (F3). Esta capa no importa Electron: decide cuándo avisar, qué versión se
@@ -8,13 +18,6 @@ import { enmascararSecretos, ErrorWolf, esErrorWolf, type CodigoError } from '@p
  * Reglas: nunca instala sin `confirmado === true`; antes de instalar hace el respaldo previo y, si
  * falla, no instala; una versión que no es `x.y.z` estricta (prerelease, metadatos) no se ofrece.
  */
-
-export interface ConfigActualizaciones {
-  buscarAlAbrir: boolean;
-  /** La única versión que no avisa sola (sí en «Buscar ahora»). */
-  omitida: string | null;
-  ultimaComprobacion: string | null;
-}
 
 export interface VersionPublicada {
   version: string;
@@ -29,23 +32,6 @@ export interface MotorActualizacion {
   descargar(progreso: (porcentaje: number) => void): Promise<void>;
   /** Cierra la app y ejecuta el instalador. Solo se llama tras la confirmación y el respaldo. */
   instalar(): void;
-}
-
-export type FaseActualizador =
-  'inactivo' | 'comprobando' | 'disponible' | 'descargando' | 'lista' | 'error';
-
-export interface EstadoActualizador {
-  fase: FaseActualizador;
-  actual: string;
-  nueva: string | null;
-  notas: string | null;
-  /** 0-100 mientras descarga. */
-  progreso: number;
-  /** Código del catálogo `actualizador.*` (nunca un texto con datos del motor). */
-  error: CodigoError | null;
-  omitida: string | null;
-  buscarAlAbrir: boolean;
-  ultimaComprobacion: string | null;
 }
 
 export interface DepsActualizador {

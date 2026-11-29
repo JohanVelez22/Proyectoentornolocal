@@ -33,6 +33,9 @@ import { crearBandeja, menuBandeja, type AccionesBandeja, type WorkspaceBandeja 
 import { crearConfirmarCli } from './confirmarCli';
 import { idiomaDeLocale, textosMain } from './textos';
 import { programarDoctorAlIniciar } from './doctorInicio';
+import electronUpdater from 'electron-updater';
+import { ServicioActualizador, type MotorActualizacion } from './actualizador';
+import { crearMotorElectron } from './actualizadorElectron';
 import { ControlMetricas, registrarIpc } from './ipc';
 import { AlmacenSecretos } from './secretos';
 import { crearOrdenes, ordenDeArgs } from './ordenes';
@@ -568,6 +571,31 @@ if (errorCarpetaDatos !== null) {
     } catch (e) {
       console.error('No se pudo registrar el atajo de captura:', e);
     }
+    // Actualizador (F3): en desarrollo no hay motor (nada se consulta). Nunca instala sin que la
+    // ventana lo confirme y hace el respaldo previo antes de instalar.
+    const motorInactivo: MotorActualizacion = {
+      comprobar: () => Promise.resolve(null),
+      descargar: () => Promise.reject(new ErrorWolf('actualizador.fallo', 'Sin motor.')),
+      instalar: () => undefined,
+    };
+    const actualizador = new ServicioActualizador({
+      motor: app.isPackaged
+        ? crearMotorElectron(electronUpdater.autoUpdater, (t) => console.log('[actualizador]', t))
+        : motorInactivo,
+      versionActual: () => app.getVersion(),
+      empaquetada: app.isPackaged,
+      leer: () => n.configActualizaciones(),
+      guardar: (c) => n.guardarActualizaciones(c),
+      respaldoPrevio: () => n.respaldoPreActualizacion(app.getVersion()),
+      emitir: (e) => n.eventos.emit('actualizador:estado', e),
+    });
+    void actualizador.iniciar().then((e) => {
+      if (!app.isPackaged || !e.buscarAlAbrir) return;
+      // Un poco después de abrir, para no competir con el arranque de los servicios.
+      setTimeout(() => {
+        if (!saliendo) void actualizador.comprobar().catch(() => undefined);
+      }, 15_000).unref();
+    });
     registrarIpc(
       n,
       ipcMain,
@@ -578,6 +606,7 @@ if (errorCarpetaDatos !== null) {
       {
         secretos,
         metricas,
+        actualizador,
         captura: servicioCaptura,
         idiomaSistema: () => app.getLocale(),
         aplicarPreferencias,

@@ -1,7 +1,7 @@
 import type * as childProcess from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   Almacen,
@@ -33,6 +33,8 @@ import {
 import { huellaDe } from './catalogo/huellas';
 import { aislarPlataforma } from './plataforma/aislada';
 import { exportarPerfil } from './perfiles/exportar';
+import { EXTENSION_PERFIL } from './perfiles/manifiesto';
+import type { ConfigActualizaciones } from './actualizador/tipos';
 import {
   listarInstantaneasEntorno,
   tomarInstantaneaEntorno,
@@ -4863,6 +4865,46 @@ export class Nucleo {
    */
   exportarPerfil(o: OpcionesExportarPerfil): Promise<ResultadoExportarPerfil> {
     return exportarPerfil(this.depsPerfiles(), o);
+  }
+
+  /** Ajustes del actualizador de la app (F3). */
+  async configActualizaciones(): Promise<ConfigActualizaciones> {
+    return { ...(await this.config.leer()).actualizaciones };
+  }
+
+  async guardarActualizaciones(cambios: Partial<ConfigActualizaciones>): Promise<void> {
+    await this.sitios.modificarConfig((c) => {
+      Object.assign(c.actualizaciones, cambios);
+    });
+  }
+
+  /**
+   * Respaldo antes de instalar una actualización de la app: un `.wolfperfil` (sin bases, sin CA, sin
+   * secretos) en `respaldos/actualizacion/`. Se conservan los 5 más nuevos. Si falla, el que llama
+   * no debe instalar.
+   */
+  async respaldoPreActualizacion(version: string): Promise<string> {
+    const carpeta = this.rutas.respaldosActualizacion();
+    await mkdir(carpeta, { recursive: true });
+    const n = (v: number): string => String(v).padStart(2, '0');
+    const f = new Date();
+    const sello = `${f.getFullYear()}${n(f.getMonth() + 1)}${n(f.getDate())}-${n(f.getHours())}${n(f.getMinutes())}${n(f.getSeconds())}`;
+    const v = /^[0-9.]{1,20}$/.test(version) ? version : 'x';
+    const destino = path.join(carpeta, `pre-${v}-${sello}${EXTENSION_PERFIL}`);
+    await this.exportarPerfil({
+      destino,
+      bases: false,
+      certificados: false,
+      ca: false,
+      frase: null,
+    });
+    const viejos = (await readdir(carpeta))
+      .filter((x) => /^pre-[0-9.]+-\d{8}-\d{6}\.wolfperfil$/.test(x))
+      .sort()
+      .reverse()
+      .slice(5);
+    for (const x of viejos) await rm(path.join(carpeta, x), { force: true }).catch(() => undefined);
+    return destino;
   }
 
   /** Lo que importaría un perfil en esta carpeta de datos (no escribe nada). */

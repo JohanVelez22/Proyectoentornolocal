@@ -263,6 +263,7 @@ import type {
   ResultadoVelocidad,
   ProgresoEscaneoRed,
   ProgresoVelocidad,
+  EstadoActualizador,
 } from '@pel/core';
 import type {
   EstadoCapturaUi,
@@ -1509,6 +1510,19 @@ export interface ApiEntorno {
     /** Vuelve a la versión anterior guardada (exige `confirmado === true`). */
     parcheVolver(rama: string, confirmado: boolean): Promise<ResultadoCambioParche>;
   };
+  /** Actualizador de la app (F3). Nunca instala sin `confirmado === true`. */
+  actualizador: {
+    estado(): Promise<EstadoActualizador>;
+    /** «Buscar ahora»: ignora la versión omitida. */
+    comprobar(): Promise<EstadoActualizador>;
+    /** «Actualizar ahora»: descarga y verifica; todavía no instala. */
+    descargar(): Promise<EstadoActualizador>;
+    /** «Instalar y reiniciar»: respaldo previo y luego el instalador. */
+    instalar(confirmado: boolean): Promise<void>;
+    omitir(version: string): Promise<EstadoActualizador>;
+    olvidarOmitida(): Promise<EstadoActualizador>;
+    configurar(ajustes: { buscarAlAbrir: boolean }): Promise<EstadoActualizador>;
+  };
   /** Editor del vhost de Nginx de un sitio (el renderer manda el id y el texto, nunca rutas). */
   nginx: {
     /** Vhost generado (solo lectura), reglas propias y vhost manual (null = el generado). */
@@ -2469,6 +2483,13 @@ export const RUTAS_IPC = [
   'php.parchePreparar',
   'php.parcheCambiar',
   'php.parcheVolver',
+  'actualizador.estado',
+  'actualizador.comprobar',
+  'actualizador.descargar',
+  'actualizador.instalar',
+  'actualizador.omitir',
+  'actualizador.olvidarOmitida',
+  'actualizador.configurar',
 ] as const;
 /** Lo que manda el asistente de nuevo proyecto: la carpeta es la padre (de un diálogo). */
 export type PedidoProyectoIpc = Omit<PedidoProyecto, 'carpeta'> & { carpetaPadre: string };
@@ -2525,4 +2546,5 @@ export const EVENTOS_IPC = [
   'compartir:estado',
   'compartir:acceso',
   'captura:imagen',
+  'actualizador:estado',
 ] as const satisfies readonly (keyof EventosNucleo)[];

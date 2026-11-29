@@ -457,6 +457,15 @@ const api: ApiEntorno = {
     parcheCambiar: (rama, confirmado) => invocar('php.parcheCambiar', rama, confirmado),
     parcheVolver: (rama, confirmado) => invocar('php.parcheVolver', rama, confirmado),
   },
+  actualizador: {
+    estado: () => invocar('actualizador.estado'),
+    comprobar: () => invocar('actualizador.comprobar'),
+    descargar: () => invocar('actualizador.descargar'),
+    instalar: (confirmado) => invocar('actualizador.instalar', confirmado),
+    omitir: (version) => invocar('actualizador.omitir', version),
+    olvidarOmitida: () => invocar('actualizador.olvidarOmitida'),
+    configurar: (ajustes) => invocar('actualizador.configurar', ajustes),
+  },
   git: {
     disponible: () => invocar('git.disponible'),
     clonar: (url, destino) => invocar('git.clonar', url, destino),
