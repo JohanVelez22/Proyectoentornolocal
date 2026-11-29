@@ -71,7 +71,7 @@ export function revisarSvg(svg: string): ResultadoRevision {
         problemas.push(`valor en ${nombre}`);
     }
   }
-  if (/<!|<\?/.test(svg)) problemas.push('declaración o comentario');
+  if (/<!|<\?/.test(svg)) problemas.push('declaration-or-comment');
   return { ok: problemas.length === 0, problemas };
 }
 
