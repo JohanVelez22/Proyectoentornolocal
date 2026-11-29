@@ -94,11 +94,16 @@ function nodoDe(motor: EsquemaBase['motor'], t: TablaEsquema): NodoDiagrama {
 }
 
 /** Tablas de la base para el buscador del diagrama (id y nombre), en el orden del esquema. */
-export function listaTablas(e: EsquemaBase): { id: string; etiqueta: string }[] {
-  return e.tablas.map((t) => ({
-    id: claveTabla(t.esquema, t.nombre),
-    etiqueta: etiquetaDe(e.motor, t),
-  }));
+export function listaTablas(
+  e: EsquemaBase,
+  esquema: string | null = null,
+): { id: string; etiqueta: string }[] {
+  return e.tablas
+    .filter((t) => !esquema || t.esquema === esquema)
+    .map((t) => ({
+      id: claveTabla(t.esquema, t.nombre),
+      etiqueta: etiquetaDe(e.motor, t),
+    }));
 }
 
 /**
@@ -134,13 +139,26 @@ function elegir(
   return { elegidas, inicio };
 }
 
+/**
+ * Esquemas de una base PostgreSQL para el filtro del diagrama; vacío si hay uno solo o el motor
+ * es MySQL o MariaDB (donde la base ya es el esquema).
+ */
+export function esquemasDe(e: EsquemaBase): string[] {
+  if (e.motor !== 'postgresql') return [];
+  const todos = [...new Set(e.tablas.map((t) => t.esquema))].sort((a, b) => a.localeCompare(b));
+  return todos.length > 1 ? todos : [];
+}
+
 export function construirDiagrama(
   e: EsquemaBase,
-  o: { foco?: string | null; max?: number } = {},
+  o: { foco?: string | null; max?: number; esquema?: string | null } = {},
 ): DiagramaEsquema {
   const tope = Math.max(1, Math.min(o.max ?? MAX_NODOS_DIAGRAMA, MAX_NODOS_DIAGRAMA));
   const porId = new Map<string, TablaEsquema>();
-  for (const t of e.tablas) porId.set(claveTabla(t.esquema, t.nombre), t);
+  for (const t of e.tablas) {
+    if (o.esquema && t.esquema !== o.esquema) continue;
+    porId.set(claveTabla(t.esquema, t.nombre), t);
+  }
 
   // Relaciones entre tablas que sí están (una por FK); las demás solo se cuentan.
   const vecinos = new Map<string, string[]>();

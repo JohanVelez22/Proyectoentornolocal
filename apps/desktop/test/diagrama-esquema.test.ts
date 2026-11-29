@@ -3,6 +3,7 @@ import type { EsquemaBase, TablaEsquema } from '../src/shared/api';
 import {
   claveTabla,
   construirDiagrama,
+  esquemasDe,
   MAX_COLUMNAS_NODO,
   MAX_NODOS_DIAGRAMA,
 } from '../src/renderer/utilidades/diagramaEsquema';
@@ -240,5 +241,65 @@ describe('construirDiagrama: una base de 2000 tablas', () => {
     expect(performance.now() - t0).toBeLessThan(250);
     expect(d.nodos.length).toBe(MAX_NODOS_DIAGRAMA);
     expect(d.aristas).toHaveLength(0);
+  });
+});
+
+describe('construirDiagrama: filtro por esquema (PostgreSQL)', () => {
+  const e: EsquemaBase = {
+    motor: 'postgresql',
+    base: 'app',
+    truncado: false,
+    tablas: [
+      tabla('usuarios', {}, 'public'),
+      tabla(
+        'pedidos',
+        { clavesForaneas: [fk('fk_u', ['u'], 'usuarios', ['id'], 'public')] },
+        'ventas',
+      ),
+      tabla(
+        'lineas',
+        { clavesForaneas: [fk('fk_p', ['p'], 'pedidos', ['id'], 'ventas')] },
+        'ventas',
+      ),
+    ],
+  };
+
+  it('lista los esquemas y solo ofrece el filtro si hay más de uno', () => {
+    expect(esquemasDe(e)).toEqual(['public', 'ventas']);
+    expect(esquemasDe(base([tabla('a')]))).toEqual([]);
+  });
+
+  it('dibuja solo las tablas del esquema y cuenta las relaciones que salen de él', () => {
+    const d = construirDiagrama(e, { esquema: 'ventas' });
+    expect(d.nodos.map((n) => n.etiqueta).sort()).toEqual(['ventas.lineas', 'ventas.pedidos']);
+    expect(d.aristas).toHaveLength(1);
+    expect(d.fueraDeVista).toBe(1);
+    expect(d.total).toBe(2);
+  });
+
+  it('un esquema que no existe da un diagrama vacío, sin romper', () => {
+    expect(construirDiagrama(e, { esquema: 'nada' }).nodos).toEqual([]);
+  });
+});
+
+describe('construirDiagrama: rendimiento medido', () => {
+  it('150 tablas (una base grande normal): todas dibujadas, menos de 100 ms', () => {
+    const e = sintetico(150);
+    const t0 = performance.now();
+    const d = construirDiagrama(e);
+    const ms = performance.now() - t0;
+    console.info(`diagrama 150 tablas: ${ms.toFixed(1)} ms`);
+    expect(ms).toBeLessThan(100);
+    expect(d.nodos).toHaveLength(150);
+    expect(d.recortado).toBe(false);
+  });
+
+  it('2000 tablas (el tope del esquema): menos de 250 ms y recortado', () => {
+    const t0 = performance.now();
+    const d = construirDiagrama(sintetico(2000));
+    const ms = performance.now() - t0;
+    console.info(`diagrama 2000 tablas: ${ms.toFixed(1)} ms`);
+    expect(ms).toBeLessThan(250);
+    expect(d.recortado).toBe(true);
   });
 });

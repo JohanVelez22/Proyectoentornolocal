@@ -138,3 +138,22 @@ describe('posicionesEnWorker', () => {
     expect(Object.keys(await segunda)).toEqual(['b']);
   });
 });
+
+describe('rendimiento medido del layout', () => {
+  it('150 tablas se posicionan en menos de 1000 ms', () => {
+    const d = construirDiagrama(sintetico(150));
+    const t0 = performance.now();
+    const p = calcularPosiciones(
+      d.nodos.map((n) => ({
+        id: n.id,
+        ancho: ANCHO_NODO,
+        alto: alturaNodo(n.columnas.length, n.ocultas),
+      })),
+      d.aristas.map((a) => ({ origen: a.origen, destino: a.destino })),
+    );
+    const ms = performance.now() - t0;
+    console.info(`layout 150 tablas: ${ms.toFixed(0)} ms`);
+    expect(ms).toBeLessThan(1000);
+    expect(Object.keys(p)).toHaveLength(150);
+  });
+});
