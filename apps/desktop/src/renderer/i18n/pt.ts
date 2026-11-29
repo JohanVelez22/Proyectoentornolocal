@@ -102,6 +102,8 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'Não há uma GPU compatível com Vulkan: usa-se o método clássico, que não é IA.',
       'herramientas.redimension_medida': 'A medida para redimensionar não é válida.',
       'herramientas.redimension_salida':
         'O resultado ({ancho}×{alto} px) passaria do limite seguro ({maximo}).',

@@ -41,6 +41,8 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'Не знайдено GPU, сумісного з Vulkan: використовується класичний метод, це не ШІ.',
       'herramientas.redimension_medida': 'Указаний розмір для зміни масштабу недійсний.',
       'herramientas.redimension_salida':
         'Результат ({ancho}×{alto} px) перевищив би безпечну межу ({maximo}).',

@@ -41,6 +41,8 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'Nie znaleziono karty GPU zgodnej z Vulkan: używana jest metoda klasyczna, która nie jest AI.',
       'herramientas.redimension_medida': 'Podany rozmiar do zmiany wymiarów jest nieprawidłowy.',
       'herramientas.redimension_salida':
         'Wynik ({ancho}×{alto} px) przekroczyłby bezpieczny limit ({maximo}).',

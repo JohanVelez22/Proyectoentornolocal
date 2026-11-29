@@ -31,6 +31,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'Vulkan 対応の GPU が見つかりません。従来の方法を使用します（AI ではありません）。',
       'herramientas.redimension_medida': 'リサイズのサイズ指定が正しくありません。',
       'herramientas.redimension_salida':
         '結果（{ancho}×{alto} px）が安全な上限（{maximo}）を超えます。',

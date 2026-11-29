@@ -34,6 +34,8 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'Vulkan uyumlu bir GPU bulunamadı: klasik yöntem kullanılır, bu yapay zekâ değildir.',
       'herramientas.redimension_medida': 'Yeniden boyutlandırma için verilen ölçü geçerli değil.',
       'herramientas.redimension_salida':
         'Sonuç ({ancho}×{alto} px) güvenli sınırı ({maximo}) aşardı.',

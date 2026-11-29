@@ -30,6 +30,7 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'herramientas.mejora_sin_gpu': '未找到支持 Vulkan 的 GPU：将使用传统方法，这不是 AI。',
       'herramientas.redimension_medida': '调整大小所给的尺寸无效。',
       'herramientas.redimension_salida': '结果（{ancho}×{alto} px）将超过安全上限（{maximo}）。',
       'herramientas.svg_invalido': 'SVG 中包含无法保存的元素。',

@@ -32,6 +32,8 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'Vulkan के साथ संगत कोई GPU नहीं मिला: पारंपरिक विधि का उपयोग होगा, जो AI नहीं है।',
       'herramientas.redimension_medida': 'आकार बदलने के लिए दिया गया माप मान्य नहीं है।',
       'herramientas.redimension_salida':
         'परिणाम ({ancho}×{alto} px) सुरक्षित सीमा ({maximo}) से अधिक हो जाएगा।',

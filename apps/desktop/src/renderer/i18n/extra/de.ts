@@ -36,6 +36,8 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'Es wurde keine Vulkan-fähige GPU gefunden: Es wird die klassische Methode verwendet, die keine KI ist.',
       'herramientas.redimension_medida': 'Die Größe für die Skalierung ist ungültig.',
       'herramientas.redimension_salida':
         'Das Ergebnis ({ancho}×{alto} px) würde die sichere Grenze ({maximo}) überschreiten.',

@@ -103,6 +103,8 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'Aucun GPU compatible Vulkan n’a été trouvé : la méthode classique est utilisée, ce qui n’est pas de l’IA.',
       'herramientas.redimension_medida':
         'La taille demandée pour le redimensionnement n’est pas valide.',
       'herramientas.redimension_salida':

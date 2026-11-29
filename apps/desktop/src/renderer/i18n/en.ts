@@ -98,6 +98,8 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'No Vulkan-compatible GPU was found: the classic method is used, which is not AI.',
       'herramientas.redimension_medida': 'The size for resizing is not valid.',
       'herramientas.redimension_salida':
         'The result ({ancho}×{alto} px) would exceed the safe limit ({maximo}).',

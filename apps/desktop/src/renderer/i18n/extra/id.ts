@@ -33,6 +33,8 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'GPU yang kompatibel dengan Vulkan tidak ditemukan: metode klasik digunakan, yang bukan AI.',
       'herramientas.redimension_medida': 'Ukuran untuk mengubah dimensi tidak valid.',
       'herramientas.redimension_salida':
         'Hasilnya ({ancho}×{alto} px) akan melebihi batas aman ({maximo}).',

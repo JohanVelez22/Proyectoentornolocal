@@ -30,6 +30,8 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'Vulkan을 지원하는 GPU를 찾을 수 없어 기존 방식을 사용합니다. 이는 AI가 아닙니다.',
       'herramientas.redimension_medida': '크기 조정 값이 올바르지 않습니다.',
       'herramientas.redimension_salida':
         '결과({ancho}×{alto} px)가 안전 한도({maximo})를 초과합니다.',

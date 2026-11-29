@@ -35,6 +35,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'Non è stata trovata una GPU compatibile con Vulkan: viene usato il metodo classico, che non è IA.',
       'herramientas.redimension_medida': 'La misura per il ridimensionamento non è valida.',
       'herramientas.redimension_salida':
         'Il risultato ({ancho}×{alto} px) supererebbe il limite di sicurezza ({maximo}).',

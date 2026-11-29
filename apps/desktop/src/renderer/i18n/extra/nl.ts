@@ -36,6 +36,8 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'Er is geen Vulkan-compatibele GPU gevonden: de klassieke methode wordt gebruikt, en dat is geen AI.',
       'herramientas.redimension_medida':
         'De opgegeven maat voor het aanpassen van het formaat is ongeldig.',
       'herramientas.redimension_salida':

@@ -41,6 +41,8 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'herramientas.mejora_sin_gpu':
+        'Не найден GPU, совместимый с Vulkan: используется классический метод, это не ИИ.',
       'herramientas.redimension_medida': 'Указанный размер для изменения масштаба недопустим.',
       'herramientas.redimension_salida':
         'Результат ({ancho}×{alto} px) превысил бы безопасный предел ({maximo}).',

@@ -147,7 +147,7 @@ const MARCA = '.pel-version';
  * programas que la aplicación lanza ella misma como túnel.
  */
 const MARCA_EXE = '.pel-exe-sha256';
-const CON_HUELLA_DE_EXE: ReadonlySet<string> = new Set(['ngrok', 'cloudflared']);
+const CON_HUELLA_DE_EXE: ReadonlySet<string> = new Set(['ngrok', 'cloudflared', 'realesrgan']);
 
 /** Estado del ejecutable instalado frente a la huella que se guardó al instalarlo. */
 export type IntegridadEjecutable = 'ok' | 'alterado' | 'ausente';
