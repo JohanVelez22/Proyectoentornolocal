@@ -5,7 +5,8 @@ import type { RutaLobo } from '../../shared/api';
 import { idioma, textos } from '../i18n';
 import { useLobo } from '../stores/lobo';
 import { renderizarRespuestaLobo } from '../utilidades/loboMarkdown';
-import { OJOS_LOBO, crearSeguidorOjos } from '../utilidades/ojosLobo';
+import { inclinacionSuave, puntoDeMirada } from '../utilidades/arrastreLobo';
+import { OJOS_LOBO, crearSeguidorOjos, type SeguidorOjos } from '../utilidades/ojosLobo';
 import LoboCabeza from './LoboCabeza.vue';
 
 /**
@@ -47,6 +48,8 @@ const boton = ref<HTMLButtonElement | null>(null);
 /** Los ojos están mirando (se ven fondo e iris móviles) o en reposo (se ve la imagen original). */
 const mirando = ref(false);
 const quitarOjos: (() => void)[] = [];
+/** Seguidor de ojos: al arrastrar, mira hacia donde va en vez de seguir al puntero. */
+let seguidor: SeguidorOjos | null = null;
 
 /** Los ojos siguen al ratón por toda la ventana: un único listener en el documento. */
 function iniciarOjos(): void {
@@ -72,7 +75,10 @@ function iniciarOjos(): void {
     programar: (cb) => requestAnimationFrame(cb),
     cancelar: (id) => cancelAnimationFrame(id),
   });
-  const alRaton = (e: PointerEvent): void => s.mover(e.clientX, e.clientY);
+  seguidor = s;
+  const alRaton = (e: PointerEvent): void => {
+    if (!arrastre?.movido) s.mover(e.clientX, e.clientY);
+  };
   const alSalir = (): void => s.salir();
   const alCambiarMovimiento = (): void => s.revisar();
   document.addEventListener('pointermove', alRaton, { passive: true });
@@ -83,6 +89,7 @@ function iniciarOjos(): void {
     () => document.documentElement.removeEventListener('pointerleave', alSalir),
     () => reducido?.removeEventListener?.('change', alCambiarMovimiento),
     () => s.destruir(),
+    () => (seguidor = null),
   );
 }
 
@@ -104,12 +111,37 @@ const texto = ref('');
 const panelDebajo = computed(() => abajo.value > alto.value / 2);
 const panelAlaIzquierda = computed(() => derecha.value > ancho.value / 2);
 
-let arrastre: { x: number; y: number; d: number; a: number; movido: boolean } | null = null;
+let arrastre: {
+  x: number;
+  y: number;
+  d: number;
+  a: number;
+  movido: boolean;
+  /** Último punto del puntero, para saber hacia dónde va. */
+  ux: number;
+  uy: number;
+} | null = null;
 let ignorarClic = false;
+
+/** Agarrado (crece y brilla más), inclinación hacia donde va y rebote al soltarlo. */
+const agarrado = ref(false);
+const rebote = ref(false);
+const inclinacion = ref(0);
+let frenar: ReturnType<typeof setTimeout> | undefined;
 
 function alPulsar(e: PointerEvent): void {
   if (e.button !== 0) return;
-  arrastre = { x: e.clientX, y: e.clientY, d: derecha.value, a: abajo.value, movido: false };
+  arrastre = {
+    x: e.clientX,
+    y: e.clientY,
+    d: derecha.value,
+    a: abajo.value,
+    movido: false,
+    ux: e.clientX,
+    uy: e.clientY,
+  };
+  agarrado.value = true;
+  rebote.value = false;
   boton.value?.setPointerCapture?.(e.pointerId);
 }
 function alMover(e: PointerEvent): void {
@@ -119,11 +151,26 @@ function alMover(e: PointerEvent): void {
   if (!arrastre.movido && Math.hypot(dx, dy) < 4) return;
   arrastre.movido = true;
   colocar(arrastre.d - dx, arrastre.a - dy);
+  const mx = e.clientX - arrastre.ux;
+  const my = e.clientY - arrastre.uy;
+  arrastre.ux = e.clientX;
+  arrastre.uy = e.clientY;
+  inclinacion.value = inclinacionSuave(inclinacion.value, mx);
+  const m = puntoDeMirada(e.clientX, e.clientY, mx, my);
+  seguidor?.mover(m.x, m.y);
+  // Si el puntero se detiene, se endereza.
+  clearTimeout(frenar);
+  frenar = setTimeout(() => (inclinacion.value = 0), 90);
 }
 function alSoltar(e: PointerEvent): void {
   if (!arrastre) return;
-  ignorarClic = arrastre.movido;
+  const movido = arrastre.movido;
+  ignorarClic = movido;
   arrastre = null;
+  clearTimeout(frenar);
+  inclinacion.value = 0;
+  agarrado.value = false;
+  if (movido) rebote.value = true;
   boton.value?.releasePointerCapture?.(e.pointerId);
 }
 function alHacerClic(): void {
@@ -356,7 +403,8 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       ref="boton"
       type="button"
       class="lobito"
-      :class="{ pensando: lobo.cargando }"
+      :class="{ pensando: lobo.cargando, agarrado, rebote }"
+      :style="{ '--inclina': `${inclinacion}deg` }"
       :aria-label="lobo.abierto ? t.cerrar : t.abrir"
       :aria-expanded="lobo.abierto"
       :title="`${t.abrir} (${t.ayudaMover})`"
@@ -366,6 +414,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       @pointerup="alSoltar"
       @pointercancel="alSoltar"
       @click="alHacerClic"
+      @animationend="rebote = false"
       @keydown="alTeclaBoton"
     >
       <LoboCabeza :tamano="TAMANO" ojos :pensando="lobo.cargando" :mirando="mirando" />
@@ -408,6 +457,33 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 }
 .lobito.pensando {
   animation: lobo-respira 2.4s ease-in-out infinite;
+}
+/* Agarrado: crece un poco, el brillo cian se intensifica y se inclina hacia donde va. */
+.lobito.agarrado {
+  transform: scale(1.06) rotate(var(--inclina, 0deg));
+  filter: drop-shadow(0 0 11px rgba(34, 211, 238, 0.95)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  transition:
+    transform 110ms ease-out,
+    filter 110ms ease-out;
+  animation: none;
+}
+/* Al soltarlo, un pequeño rebote. */
+.lobito.rebote {
+  animation: lobo-rebote 380ms ease-out 1;
+}
+@keyframes lobo-rebote {
+  0% {
+    transform: scale(1.06);
+  }
+  40% {
+    transform: scale(0.95);
+  }
+  70% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 @keyframes lobo-respira {
   50% {
@@ -616,6 +692,14 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   }
   .lobito:hover {
     transform: none;
+  }
+  /* Con «reducir movimiento» solo cambia el brillo: ni escala, ni inclinación, ni rebote. */
+  .lobito.agarrado {
+    transform: none;
+    transition: none;
+  }
+  .lobito.rebote {
+    animation: none;
   }
 }
 </style>
