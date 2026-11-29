@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { lstat, readdir, readFile, rm } from 'node:fs/promises';
+import { lstat, mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import { escribirAtomico } from '../sitios/urlbase';
@@ -7,7 +7,7 @@ import { respaldar, validarSitio } from './envIa';
 import { errorIa } from './errores';
 
 /** Archivos de reglas que se pueden escribir en un proyecto (lista cerrada). */
-export const ARCHIVOS_REGLAS = ['AGENTS.md', 'CLAUDE.md'] as const;
+export const ARCHIVOS_REGLAS = ['AGENTS.md', 'CLAUDE.md', '.cursor/rules/wolfcore.mdc'] as const;
 export type ArchivoReglas = (typeof ARCHIVOS_REGLAS)[number];
 export type IdiomaReglas = 'es' | 'en';
 
@@ -54,7 +54,12 @@ export function huellaReglas(texto: string): string {
   return createHash('sha256').update(texto, 'utf8').digest('hex');
 }
 
-export type AccionReglas = 'crear' | 'agregar' | 'reemplazar' | 'sin_cambios';
+export type AccionReglas = 'crear' | 'agregar' | 'reemplazar' | 'quitar' | 'sin_cambios';
+/** Poner (crear o actualizar) el bloque o quitarlo. */
+export type ModoReglas = 'poner' | 'quitar';
+
+/** Encabezado de un archivo nuevo de reglas de Cursor (siempre activas). */
+const ENCABEZADO_CURSOR = '---\ndescription: Reglas de WolfCore Dev\nalwaysApply: true\n---\n\n';
 
 const BOM = String.fromCharCode(0xfeff);
 
@@ -69,7 +74,10 @@ export function aplicarBloqueReglas(
   bloque: string,
   archivo: ArchivoReglas = 'AGENTS.md',
 ): { texto: string; accion: AccionReglas } {
-  if (actual === null) return { texto: bloque, accion: 'crear' };
+  if (actual === null) {
+    const previo = archivo.endsWith('.mdc') ? ENCABEZADO_CURSOR : '';
+    return { texto: previo + bloque, accion: 'crear' };
+  }
   const bom = actual.startsWith(BOM) ? BOM : '';
   const cuerpo = actual.slice(bom.length);
   const eol = cuerpo.includes('\r\n') ? '\r\n' : '\n';
@@ -102,6 +110,60 @@ export function aplicarBloqueReglas(
   return { texto, accion: texto === actual ? 'sin_cambios' : 'reemplazar' };
 }
 
+/** Posición del único bloque (índices de línea) o null si no hay; marcas rotas lanzan. */
+function ubicarBloque(
+  lineas: string[],
+  archivo: ArchivoReglas,
+): { ini: number; fin: number } | null {
+  const inicios: number[] = [];
+  const fines: number[] = [];
+  lineas.forEach((l, i) => {
+    const t = l.trim();
+    if (t.startsWith(PREFIJO_INICIO) && t.endsWith('-->')) inicios.push(i);
+    else if (t.startsWith(PREFIJO_FIN) && t.endsWith('-->')) fines.push(i);
+  });
+  if (inicios.length === 0 && fines.length === 0) return null;
+  if (inicios.length !== 1 || fines.length !== 1 || inicios[0]! > fines[0]!) {
+    throw errorIa('ia.reglas_marcas_rotas', { archivo });
+  }
+  return { ini: inicios[0]!, fin: fines[0]! };
+}
+
+/**
+ * Quita el bloque de WolfCore Dev (y la línea en blanco que se añadió antes de él) y deja todo lo
+ * demás igual, con su BOM y su fin de línea. Sin bloque, no hay nada que quitar.
+ */
+export function quitarBloqueReglas(
+  actual: string | null,
+  archivo: ArchivoReglas = 'AGENTS.md',
+): { texto: string; accion: 'quitar' | 'sin_cambios' } {
+  if (actual === null) return { texto: '', accion: 'sin_cambios' };
+  const bom = actual.startsWith(BOM) ? BOM : '';
+  const cuerpo = actual.slice(bom.length);
+  const eol = cuerpo.includes('\r\n') ? '\r\n' : '\n';
+  const lineas = cuerpo.split(/\r?\n/);
+  const donde = ubicarBloque(lineas, archivo);
+  if (donde === null) return { texto: actual, accion: 'sin_cambios' };
+  const antes = lineas.slice(0, donde.ini);
+  if (antes.length > 0 && antes[antes.length - 1]!.trim() === '') antes.pop();
+  const despues = lineas.slice(donde.fin + 1);
+  const salida = [...antes, ...(despues.length > 0 ? despues : [''])];
+  const texto = salida.length === 1 && salida[0] === '' ? '' : bom + salida.join(eol);
+  return { texto, accion: 'quitar' };
+}
+
+/** Pone o quita el bloque según el modo. */
+export function calcularReglas(
+  actual: string | null,
+  bloque: string,
+  archivo: ArchivoReglas,
+  modo: ModoReglas = 'poner',
+): { texto: string; accion: AccionReglas } {
+  return modo === 'quitar'
+    ? quitarBloqueReglas(actual, archivo)
+    : aplicarBloqueReglas(actual, bloque, archivo);
+}
+
 /** Más grande que esto no es un archivo de reglas: no se lee ni se modifica. */
 export const MAX_BYTES_REGLAS = 1024 * 1024;
 /** Copias con fecha que se guardan por proyecto y archivo (las más viejas se borran). */
@@ -115,9 +177,31 @@ export function validarArchivoReglas(archivo: unknown): asserts archivo is Archi
   }
 }
 
+/** Las carpetas intermedias (`.cursor/rules`) deben ser reales: ni enlaces ni archivos. */
+async function exigirDirectoriosReales(carpeta: string, archivo: ArchivoReglas): Promise<void> {
+  const partes = archivo.split('/').slice(0, -1);
+  let ruta = carpeta;
+  for (const parte of partes) {
+    ruta = path.join(ruta, parte);
+    let info;
+    try {
+      info = await lstat(ruta);
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === 'ENOENT') return;
+      throw e;
+    }
+    if (!info.isDirectory()) {
+      throw new ErrorWolf('ia.argumento_invalido', `${parte} no es una carpeta normal`, {
+        campo: 'archivo',
+      });
+    }
+  }
+}
+
 /** Lee el archivo de reglas del proyecto; null si no existe. No sigue enlaces ni carpetas. */
 export async function leerReglas(carpeta: string, archivo: ArchivoReglas): Promise<string | null> {
   validarArchivoReglas(archivo);
+  await exigirDirectoriosReales(carpeta, archivo);
   const ruta = path.join(carpeta, archivo);
   let info;
   try {
@@ -146,6 +230,8 @@ export interface OpcionesEscribirReglas {
   carpetaRespaldos: string;
   /** Id del proyecto: va en el nombre de la copia. */
   sitioId: string;
+  /** Poner (por omisión) o quitar el bloque. */
+  modo?: ModoReglas;
 }
 
 /**
@@ -157,17 +243,21 @@ export async function escribirReglas(
   archivo: ArchivoReglas,
   bloque: string,
   o: OpcionesEscribirReglas,
-): Promise<{ respaldo: string | null; accion: Exclude<AccionReglas, 'sin_cambios'> }> {
+): Promise<{ respaldo: string | null; accion: AccionReglas }> {
   if (o?.confirmado !== true) throw errorIa('ia.reglas_sin_confirmar');
   validarSitio(o.sitioId);
   const actual = await leerReglas(carpeta, archivo);
-  const r = aplicarBloqueReglas(actual, bloque, archivo);
+  const r = calcularReglas(actual, bloque, archivo, o.modo ?? 'poner');
   if (huellaReglas(r.texto) !== o.huella) throw errorIa('ia.reglas_cambio');
-  if (r.accion === 'sin_cambios') return { respaldo: null, accion: 'reemplazar' };
+  if (r.accion === 'sin_cambios') return { respaldo: null, accion: 'sin_cambios' };
   const destino = path.join(carpeta, archivo);
-  const prefijo = `reglas-${o.sitioId}-${archivo.replace(/\.md$/, '')}`;
+  const prefijo = `reglas-${o.sitioId}-${archivo
+    .replace(/\.mdc?$/, '')
+    .replace(/^\.+/, '')
+    .replace(/[^A-Za-z0-9]+/g, '-')}`;
   let respaldo: string | null = null;
   if (actual !== null) respaldo = await respaldar(destino, o.carpetaRespaldos, prefijo);
+  await mkdir(path.dirname(destino), { recursive: true });
   await escribirAtomico(destino, Buffer.from(r.texto, 'utf8'));
   if (respaldo) {
     const literal = prefijo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

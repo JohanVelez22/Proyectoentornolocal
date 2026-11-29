@@ -34,8 +34,8 @@ import {
   type ResultadoPruebaIa,
 } from './proveedores';
 import {
-  aplicarBloqueReglas,
   bloqueReglas,
+  calcularReglas,
   escribirReglas,
   huellaReglas,
   leerReglas,
@@ -43,6 +43,7 @@ import {
   type AccionReglas,
   type ArchivoReglas,
   type IdiomaReglas,
+  type ModoReglas,
 } from './reglasIa';
 
 /** Texto fijo del mensaje de prueba: la interfaz nunca elige qué se envía. */
@@ -409,11 +410,12 @@ export class GestorIa {
     sitioId: string,
     archivo: ArchivoReglas,
     idioma: IdiomaReglas,
+    modo: ModoReglas = 'poner',
   ): Promise<VistaPreviaReglas> {
     validarArchivoReglas(archivo);
     const s = await this.sitio(sitioId);
     const actual = await leerReglas(s.carpeta, archivo);
-    const r = aplicarBloqueReglas(actual, bloqueReglas(idioma), archivo);
+    const r = calcularReglas(actual, bloqueReglas(idioma), archivo, modo);
     return {
       archivo,
       existe: actual !== null,
@@ -432,7 +434,7 @@ export class GestorIa {
     sitioId: string,
     archivo: ArchivoReglas,
     idioma: IdiomaReglas,
-    o: { confirmado: true; huella: string },
+    o: { confirmado: true; huella: string; modo?: ModoReglas },
   ): Promise<{ respaldo: boolean; accion: AccionReglas }> {
     validarArchivoReglas(archivo);
     const s = await this.sitio(sitioId);
@@ -441,6 +443,7 @@ export class GestorIa {
       huella: o?.huella,
       carpetaRespaldos: this.d.carpetaRespaldos(),
       sitioId: s.id,
+      ...(o?.modo ? { modo: o.modo } : {}),
     });
     return { respaldo: r.respaldo !== null, accion: r.accion };
   }

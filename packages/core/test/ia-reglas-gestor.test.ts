@@ -205,3 +205,115 @@ describe('GestorIa: reglas de IA en el proyecto', () => {
     expect(readdirSync(respaldos)).toHaveLength(5);
   });
 });
+
+describe('GestorIa: quitar el bloque y .cursor/rules', () => {
+  it('quitar: vista previa, huella, confirmación y respaldo; deja lo del usuario', async () => {
+    const { gestor, proyecto, respaldos } = montar();
+    const propio = '# Reglas mías\n';
+    writeFileSync(path.join(proyecto, 'AGENTS.md'), propio);
+    const ponerV = await gestor.previsualizarReglas('tienda', 'AGENTS.md', 'es');
+    await gestor.escribirReglas('tienda', 'AGENTS.md', 'es', {
+      confirmado: true,
+      huella: ponerV.huella,
+    });
+
+    const v = await gestor.previsualizarReglas('tienda', 'AGENTS.md', 'es', 'quitar');
+    expect(v).toMatchObject({ accion: 'quitar', sinCambios: false });
+    expect(v.lineas.some((l) => l.tipo === 'menos')).toBe(true);
+    expect(
+      await codigo(
+        gestor.escribirReglas('tienda', 'AGENTS.md', 'es', {
+          confirmado: false as never,
+          huella: v.huella,
+          modo: 'quitar',
+        }),
+      ),
+    ).toBe('ia.reglas_sin_confirmar');
+    // La huella de «poner» no sirve para «quitar».
+    expect(
+      await codigo(
+        gestor.escribirReglas('tienda', 'AGENTS.md', 'es', {
+          confirmado: true,
+          huella: ponerV.huella,
+          modo: 'quitar',
+        }),
+      ),
+    ).toBe('ia.reglas_cambio');
+    const r = await gestor.escribirReglas('tienda', 'AGENTS.md', 'es', {
+      confirmado: true,
+      huella: v.huella,
+      modo: 'quitar',
+    });
+    expect(r).toEqual({ respaldo: true, accion: 'quitar' });
+    expect(readFileSync(path.join(proyecto, 'AGENTS.md'), 'utf8')).toBe(propio);
+    expect(readdirSync(respaldos)).toHaveLength(2);
+    // Ya no hay nada que quitar.
+    const v2 = await gestor.previsualizarReglas('tienda', 'AGENTS.md', 'es', 'quitar');
+    expect(v2.sinCambios).toBe(true);
+  });
+
+  it('quitar sin archivo no crea nada', async () => {
+    const { gestor, proyecto } = montar();
+    const v = await gestor.previsualizarReglas('tienda', 'CLAUDE.md', 'es', 'quitar');
+    expect(v).toMatchObject({ existe: false, sinCambios: true });
+    const r = await gestor.escribirReglas('tienda', 'CLAUDE.md', 'es', {
+      confirmado: true,
+      huella: v.huella,
+      modo: 'quitar',
+    });
+    expect(r).toEqual({ respaldo: false, accion: 'sin_cambios' });
+    expect(readdirSync(proyecto)).toEqual([]);
+  });
+
+  it('crea .cursor/rules/wolfcore.mdc con su encabezado y sin tocar otras reglas de Cursor', async () => {
+    const { gestor, proyecto } = montar();
+    const reglas = path.join(proyecto, '.cursor', 'rules');
+    mkdirSync(reglas, { recursive: true });
+    writeFileSync(path.join(reglas, 'mias.mdc'), 'regla del usuario\n');
+    const v = await gestor.previsualizarReglas('tienda', '.cursor/rules/wolfcore.mdc', 'es');
+    expect(v).toMatchObject({ existe: false, accion: 'crear' });
+    await gestor.escribirReglas('tienda', '.cursor/rules/wolfcore.mdc', 'es', {
+      confirmado: true,
+      huella: v.huella,
+    });
+    const texto = readFileSync(path.join(reglas, 'wolfcore.mdc'), 'utf8');
+    expect(texto.startsWith('---\n')).toBe(true);
+    expect(texto).toContain(MARCA_INICIO_REGLAS);
+    expect(readFileSync(path.join(reglas, 'mias.mdc'), 'utf8')).toBe('regla del usuario\n');
+    expect(readdirSync(reglas).sort()).toEqual(['mias.mdc', 'wolfcore.mdc']);
+  });
+
+  it('crea las carpetas .cursor/rules si faltan', async () => {
+    const { gestor, proyecto } = montar();
+    const v = await gestor.previsualizarReglas('tienda', '.cursor/rules/wolfcore.mdc', 'en');
+    await gestor.escribirReglas('tienda', '.cursor/rules/wolfcore.mdc', 'en', {
+      confirmado: true,
+      huella: v.huella,
+    });
+    expect(existsSync(path.join(proyecto, '.cursor', 'rules', 'wolfcore.mdc'))).toBe(true);
+  });
+
+  it('si .cursor es un archivo o un enlace, no escribe', async () => {
+    const { gestor, proyecto } = montar();
+    writeFileSync(path.join(proyecto, '.cursor'), 'soy un archivo');
+    expect(
+      await codigo(gestor.previsualizarReglas('tienda', '.cursor/rules/wolfcore.mdc', 'es')),
+    ).toBe('ia.argumento_invalido');
+    expect(readFileSync(path.join(proyecto, '.cursor'), 'utf8')).toBe('soy un archivo');
+  });
+
+  it('si .cursor/rules apunta a otra carpeta (enlace), no escribe', async () => {
+    const { gestor, proyecto } = montar();
+    const ajena = temporal();
+    mkdirSync(path.join(proyecto, '.cursor'));
+    try {
+      symlinkSync(ajena, path.join(proyecto, '.cursor', 'rules'), 'junction');
+    } catch {
+      return;
+    }
+    expect(
+      await codigo(gestor.previsualizarReglas('tienda', '.cursor/rules/wolfcore.mdc', 'es')),
+    ).toBe('ia.argumento_invalido');
+    expect(readdirSync(ajena)).toEqual([]);
+  });
+});

@@ -125,6 +125,7 @@ export { DetectorEquipo } from './equipo/detector';
 export * from './ia/proveedores';
 export * from './ia/envIa';
 export * from './ia/gestorIa';
+export * from './ia/reglasIa';
 export * from './agentes/agentes';
 export * from './agentes/configArchivo';
 export * from './asistentes/asistentes';

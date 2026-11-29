@@ -7,6 +7,7 @@ import {
   huellaReglas,
   MARCA_FIN_REGLAS,
   MARCA_INICIO_REGLAS,
+  quitarBloqueReglas,
 } from '../src/ia/reglasIa';
 import { enmascararSecretos } from '../src/patronesSecretos';
 
@@ -44,7 +45,7 @@ describe('bloqueReglas', () => {
   });
 
   it('la lista de archivos es cerrada', () => {
-    expect([...ARCHIVOS_REGLAS]).toEqual(['AGENTS.md', 'CLAUDE.md']);
+    expect([...ARCHIVOS_REGLAS]).toEqual(['AGENTS.md', 'CLAUDE.md', '.cursor/rules/wolfcore.mdc']);
   });
 });
 
@@ -111,5 +112,65 @@ describe('huellaReglas', () => {
     expect(huellaReglas('a')).toBe(huellaReglas('a'));
     expect(huellaReglas('a')).not.toBe(huellaReglas('b'));
     expect(huellaReglas('a')).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+describe('texto del bloque (condiciones de QA)', () => {
+  it.each(['es', 'en'] as const)('(%s) no lleva claves ni rutas de datos reales', (id) => {
+    const b = bloqueReglas(id);
+    expect(b).not.toMatch(/LOCALAPPDATA|AppData|WolfCoreDev[\/]|[A-Za-z]:\|\/Users\/|\/home\//i);
+    expect(b).not.toMatch(/[A-Za-z0-9_-]{32,}/);
+  });
+});
+
+describe('quitarBloqueReglas', () => {
+  it('quita solo el bloque y deja lo del usuario igual (ida y vuelta)', () => {
+    const propio = '# Mi proyecto\n\nReglas mías.\n';
+    const puesto = aplicarBloqueReglas(propio, bloque).texto;
+    expect(quitarBloqueReglas(puesto)).toEqual({ texto: propio, accion: 'quitar' });
+  });
+
+  it('conserva lo que hay después del bloque, el BOM y el CRLF', () => {
+    const actual = `${BOM}# Arriba\r\n\r\n${bloque.replace(/\n/g, '\r\n')}\r\n## Abajo\r\nTexto\r\n`;
+    const r = quitarBloqueReglas(actual);
+    expect(r.accion).toBe('quitar');
+    expect(r.texto).toBe(`${BOM}# Arriba\r\n\r\n## Abajo\r\nTexto\r\n`);
+  });
+
+  it('un archivo que solo tenía el bloque queda vacío (no se borra)', () => {
+    expect(quitarBloqueReglas(bloque)).toEqual({ texto: '', accion: 'quitar' });
+  });
+
+  it('sin bloque o sin archivo no hay nada que quitar', () => {
+    expect(quitarBloqueReglas('# propio\n').accion).toBe('sin_cambios');
+    expect(quitarBloqueReglas('# propio\n').texto).toBe('# propio\n');
+    expect(quitarBloqueReglas(null).accion).toBe('sin_cambios');
+  });
+
+  it('marcas rotas: no devuelve texto', () => {
+    expect(codigoDe(() => quitarBloqueReglas(`${MARCA_INICIO_REGLAS}\nsin fin\n`))).toBe(
+      'ia.reglas_marcas_rotas',
+    );
+  });
+});
+
+describe('.cursor/rules/wolfcore.mdc', () => {
+  it('está en la lista cerrada', () => {
+    expect([...ARCHIVOS_REGLAS]).toContain('.cursor/rules/wolfcore.mdc');
+  });
+
+  it('un archivo nuevo lleva el encabezado de Cursor y el bloque', () => {
+    const r = aplicarBloqueReglas(null, bloque, '.cursor/rules/wolfcore.mdc');
+    expect(r.accion).toBe('crear');
+    expect(r.texto.startsWith('---\n')).toBe(true);
+    expect(r.texto).toContain('alwaysApply: true');
+    expect(r.texto.endsWith(bloque)).toBe(true);
+  });
+
+  it('uno que ya existe sin marcas solo recibe el bloque al final', () => {
+    const propio = '---\nalwaysApply: false\n---\nMi regla\n';
+    const r = aplicarBloqueReglas(propio, bloque, '.cursor/rules/wolfcore.mdc');
+    expect(r.accion).toBe('agregar');
+    expect(r.texto.startsWith(propio)).toBe(true);
   });
 });
