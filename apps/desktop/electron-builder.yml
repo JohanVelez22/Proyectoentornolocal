@@ -214,6 +214,12 @@ publish:
   repo: Proyectoentornolocal
 win:
   target: nsis
+  # Firma de código (cuando haya certificado): con `publisherName`, electron-updater exige que el
+  # instalador descargado esté firmado por ese editor. Hoy NO hay certificado, así que la
+  # autenticidad de las actualizaciones la da la firma Ed25519 de `latest.yml` (ver
+  # docs/CONTINUAR.md). No lo active sin certificado: bloquearía todas las actualizaciones.
+  # signtoolOptions:
+  #   publisherName: ['Nombre exacto del certificado']
   icon: resources/icono.ico
 nsis:
   installerIcon: resources/icono.ico
