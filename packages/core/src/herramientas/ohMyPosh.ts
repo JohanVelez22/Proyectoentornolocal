@@ -1,6 +1,10 @@
-import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import { VERSION_OHMYPOSH } from '../catalogo/fuentes/ohmyposh';
+import {
+  ARCHIVO_PERFIL,
+  PERFILES_POWERSHELL,
+  rutaPerfilPowerShell,
+} from '../plataforma/ohMyPoshWin';
 import {
   aplicarPerfil,
   bloquePerfil,
@@ -61,16 +65,6 @@ export interface DependenciasOhMyPosh {
   ahora?: () => Date;
 }
 
-const NOMBRE: Record<IdPerfilPowerShell, string> = {
-  pwsh7: 'PowerShell 7',
-  ps5: 'Windows PowerShell',
-};
-const CARPETA: Record<IdPerfilPowerShell, string> = {
-  pwsh7: 'PowerShell',
-  ps5: 'WindowsPowerShell',
-};
-const ARCHIVO = 'Microsoft.PowerShell_profile.ps1';
-
 function argumentoInvalido(campo: string): ErrorWolf {
   return new ErrorWolf('ia.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
 }
@@ -85,11 +79,11 @@ export class OhMyPosh {
     const docs = await this.d.documentos();
     if (!docs) {
       throw new ErrorWolf('agentes.config_ilegible', 'No se encontró la carpeta Documentos.', {
-        archivo: ARCHIVO,
+        archivo: ARCHIVO_PERFIL,
         motivo: 'sin_acceso',
       });
     }
-    return path.win32.join(docs, CARPETA[id], ARCHIVO);
+    return rutaPerfilPowerShell(docs, id);
   }
 
   async estado(): Promise<EstadoOhMyPosh> {
@@ -113,7 +107,14 @@ export class OhMyPosh {
       } catch {
         /* sin carpeta Documentos: el perfil se muestra sin ruta */
       }
-      perfiles.push({ id, nombre: NOMBRE[id], instalado, ruta, existe, hayBloque });
+      perfiles.push({
+        id,
+        nombre: PERFILES_POWERSHELL[id].nombre,
+        instalado,
+        ruta,
+        existe,
+        hayBloque,
+      });
     }
     return {
       instalado: prog !== null,

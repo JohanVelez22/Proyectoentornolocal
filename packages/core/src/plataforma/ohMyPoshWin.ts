@@ -10,6 +10,19 @@ import { esRutaDeUnidad, raizSistema } from './raizSistema';
 
 const PLAZO_MS = 8000;
 
+/** Perfiles de PowerShell que se pueden editar: nombre de la marca y carpeta bajo Documentos. */
+export const PERFILES_POWERSHELL = {
+  pwsh7: { nombre: 'PowerShell 7', carpeta: 'PowerShell' },
+  ps5: { nombre: 'Windows PowerShell', carpeta: 'WindowsPowerShell' },
+} as const;
+export type IdPerfilPowerShellWin = keyof typeof PERFILES_POWERSHELL;
+export const ARCHIVO_PERFIL = 'Microsoft.PowerShell_profile.ps1';
+
+/** Ruta del perfil `CurrentUserCurrentHost` de ese PowerShell bajo Documentos (solo se calcula). */
+export function rutaPerfilPowerShell(documentos: string, id: IdPerfilPowerShellWin): string {
+  return path.win32.join(documentos, PERFILES_POWERSHELL[id].carpeta, ARCHIVO_PERFIL);
+}
+
 /** Windows PowerShell 5 del sistema, por ruta absoluta. */
 export function powershellSistema(entorno: NodeJS.ProcessEnv): string {
   return path.win32.join(

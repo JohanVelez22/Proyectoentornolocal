@@ -18,7 +18,7 @@ import type { FuenteVersiones } from './tipos';
 export const RELEASE_OHMYPOSH = 'https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/';
 
 export const VERSION_OHMYPOSH = '33.4.1';
-export const ACTIVO_OHMYPOSH_X64 = 'posh-windows-amd64.exe';
+export const ACTIVO_OHMYPOSH_X64 = nombreEjecutable('posh-windows-amd64');
 /** SHA-256 de `posh-windows-amd64.exe` según el `checksums.txt` oficial de v33.4.1. */
 export const SHA256_OHMYPOSH_X64 =
   '3ae87ffa0b0f0126baf3f0d176fb4e326cb6ec082b13a9cdd10d6cf8aa2f73fc';
