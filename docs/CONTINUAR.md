@@ -10,7 +10,7 @@ Este documento sirve para retomar el proyecto en otro equipo, con otra herramien
   - CI en verde en los 6 trabajos (Windows, Linux y macOS × verificar y empaquetado) en el último commit de cada tanda.
   - Nota de diseño de la interfaz: 7,5/10 (segunda pasada, 2026-11-28), frente a 6,5 en la primera.
 - **Fusión a `main`:** pendiente. Solo la aprueba el usuario.
-- **Plataforma:** solo Windows. El CI corre en los 3 sistemas para que el código siga siendo portable, pero la app solo arranca en Windows (`crearPlataforma` lanza «Plataforma aún no soportada» en los demás).
+- **Plataforma:** solo Windows. El CI corre por defecto solo en Windows (repositorio privado: ver §4.1k); Ubuntu y macOS corren a pedido para que el código siga siendo portable, pero la app solo arranca en Windows (`crearPlataforma` lanza «Plataforma aún no soportada» en los demás).
 
 ### Pendiente con el usuario (pruebas reales)
 
@@ -125,7 +125,7 @@ Plan: `docs/superpowers/plans/2026-11-28-etapa-f1.md`. Decisiones:
 
 Plan: `docs/superpowers/plans/2026-11-29-etapa-f3.md`. Decisiones:
 
-- **Idea 19, actualizador:** `electron-updater` 6.8.12 (MIT) sobre GitHub Releases, con `publish` en `electron-builder.yml` (`npm run dist` no publica nada). `ServicioActualizador` (`apps/desktop/src/main/actualizador.ts`) no importa Electron; el motor real fija `autoDownload`, `autoInstallOnAppQuit`, `allowDowngrade` y `allowPrerelease` en falso y el repositorio fijo `JohanVelez22/Proyectoentornolocal` sin token. «Actualizar ahora» descarga y verifica; «Instalar y reiniciar» es otro clic con `confirmado === true`, y antes hace el respaldo previo (`.wolfperfil` sin bases ni CA en `respaldos/actualizacion`, los 5 más nuevos). Sin firma: la ventana avisa de SmartScreen.
+- **Idea 19, actualizador:** `electron-updater` 6.8.12 (MIT) sobre GitHub Releases, con `publish` en `electron-builder.yml` (`npm run dist` no publica nada). `ServicioActualizador` (`apps/desktop/src/main/actualizador.ts`) no importa Electron; el motor real fija `autoDownload`, `autoInstallOnAppQuit`, `allowDowngrade` y `allowPrerelease` en falso y el repositorio público de instaladores (`REPO_PUBLICO_RELEASES` en `apps/desktop/src/main/repoPublico.ts`, ver §4.1k) sin token. «Actualizar ahora» descarga y verifica; «Instalar y reiniciar» es otro clic con `confirmado === true`, y antes hace el respaldo previo (`.wolfperfil` sin bases ni CA en `respaldos/actualizacion`, los 5 más nuevos). Sin firma: la ventana avisa de SmartScreen.
 - **Idea 13, `wolf mcp`:** `POST /mcp` del servidor de órdenes (1 MiB, 8 a la vez) entrega cada mensaje JSON-RPC al MCP local con el token puesto por el núcleo; el cliente (`apps/desktop/src/cli/puenteMcp.ts`) solo conoce el token de la CLI. Claude Desktop y Cursor se conectan con `{ command: wolf.exe | wolf.cmd, args: ['mcp'] }`, sin token ni URL; sin el comando `wolf` instalado el botón queda desactivado (`sin_cli`).
 - **Doctor:** revisión `virtualizacion` (copia aislada MSIX), ver §3.2.
 - **Pruebas pendientes con el usuario:** actualización real con una release de prueba (ventana al abrir, «Más tarde», «Omitir», respaldo previo, SmartScreen); abrir Claude Desktop y Cursor por fuera de la app y comprobar que ven las herramientas; que `claude_desktop_config.json` no tenga el token y haya copia `.bak`; que el instalador real arranque `wolf.exe mcp` con entrada y salida heredadas.
@@ -138,7 +138,7 @@ Las releases de GitHub no bastan como prueba de autenticidad: alguien con acceso
 - **Generar el par de claves (lo hace el usuario, una vez):**
   1. `node scripts/generar-clave-publicacion.mjs C:\Claves\wolfcore` (una carpeta FUERA del repositorio). Pide una frase de al menos 20 caracteres por consola (sin eco, dos veces), guarda la privada cifrada en `wolfcore-publicacion.key.pem` (PKCS#8, aes-256-cbc), en Windows la deja legible solo por su usuario (`icacls.exe` por ruta absoluta; si no puede, avisa y hay que mover el archivo a una carpeta privada) e imprime solo la clave pública.
   2. Pegar esa clave pública en `CLAVE_PUBLICA_RELEASES` y hacer commit. La privada y la frase nunca van al repositorio, a los registros ni a los secretos de GitHub Actions; guarde copias de la privada y de la frase en un lugar seguro.
-- **Publicar una versión:** `npm run dist:win` (no publica nada), luego `WOLF_CLAVE_PRIVADA=<ruta del .pem> node scripts/firmar-release.mjs <ruta a latest.yml>` (pide la frase por consola) genera `latest.yml.sig`; se suben a la release de GitHub (tag `vX.Y.Z`) el instalador, `latest.yml` y `latest.yml.sig`.
+- **Publicar una versión:** desde §4.1k se hace con `node scripts/publicar-release.mjs` (compila, firma con `firmar-release.mjs` y sube). A mano sería `npm run dist:win` (no publica nada), luego `WOLF_CLAVE_PRIVADA=<ruta del .pem> node scripts/firmar-release.mjs <ruta a latest.yml>` (pide la frase por consola) y subir a la release `vX.Y.Z` el instalador, su `.blockmap`, `latest.yml` y `latest.yml.sig`.
 - **Rotar la clave:** las apps instaladas solo aceptan la clave embebida en ellas. Una clave nueva exige publicar una versión firmada con la clave VIEJA que lleve la pública nueva; las apps que la instalen pasan a aceptar la nueva.
 - **Si se pierde la privada (o se filtra):** las apps instaladas no pueden actualizarse solas a ninguna versión firmada con otra clave. Hay que generar un par nuevo, publicar una versión con la pública nueva y que el usuario la **instale a mano** (descargarla de la página de versiones); desde ahí vuelven las actualizaciones automáticas. Mientras tanto, no firme nada con una clave filtrada.
 - El certificado de código de Windows (SmartScreen) es aparte: `win.signtoolOptions.publisherName` está documentado, comentado, en `electron-builder.yml`.
@@ -211,6 +211,27 @@ Plan: `docs/superpowers/plans/2026-11-29-etapa-f11-f12.md`. Son las últimas tan
 - **Idea 26, Sandbox (solo diseño y guía):** está en el manual (archivo `.wsb`, carpeta compartida de solo lectura por defecto, requiere Pro y activar la función con administrador). No genera ni abre nada.
 - **Idea 20, Telegram (solo diseño):** `docs/superpowers/specs/2026-11-29-telegram-diseno.md`. **Pendiente del usuario:** decidir si se hace (riesgo alto; solo avisos o también control), crear el bot con @BotFather y dar su token a la app cuando exista la pantalla. Nada del diseño necesita el token hoy.
 - **Pruebas pendientes con el usuario:** ver F11 y F12 en `docs/superpowers/aceptacion-f2-lista.md`.
+
+### 4.1k Código privado y repositorio público de instaladores (REL, 2026-11-29, sin push)
+
+Decisión del usuario: el repositorio de **código** pasa a ser **privado** y se crea un repositorio **público solo de instaladores** (sin código): README con capturas, Releases con los ejecutables e Issues abierto para errores y peticiones. El actualizador lee de ese repositorio público. Las versiones las publica el usuario desde su PC; no hay tokens en GitHub Actions.
+
+**Qué cambia en el actualizador (hecho):**
+
+- Una sola constante, `REPO_PUBLICO_RELEASES` (`apps/desktop/src/main/repoPublico.ts`, nombre provisional `JohanVelez22/wolfcore-dev`), de la que salen `setFeedURL`, la validación `urlPermitida` (ruta `/<owner>/<repo>/releases/download/`), la descarga de `latest.yml` y `latest.yml.sig`, el botón «Abrir la página de versiones» y el nuevo enlace de incidencias. El `publish` de `electron-builder.yml` apunta al mismo repositorio (una prueba comprueba que coinciden y que el repositorio de código ya no aparece en el actualizador). `electron-builder` sigue con `--publish never` en todos los scripts.
+- Ajustes › Actualizaciones tiene el botón «Reportar un problema o pedir una función» (16 idiomas) que abre `https://github.com/<repo público>/issues/new/choose`; la URL es fija en el proceso principal (`actualizador.reportarProblema`, sin parámetros del renderer).
+- `scripts/publicar-release.mjs` (lo ejecuta el usuario) y la plantilla del repositorio público en `publico/`.
+- CI: `.github/workflows/ci.yml` corre por defecto solo en `windows-latest` (2000 min/mes gratis en privado y macOS gasta 10×). Ubuntu y macOS corren con «Run workflow» marcando `todos_los_so`, o siempre si se crea la variable de repositorio `CI_TODOS_LOS_SO = true`. Las pruebas multiplataforma del código siguen igual. Un push nuevo cancela la ejecución anterior de la misma rama.
+- **Nombre del repositorio:** si el usuario elige otro, hay que cambiarlo en DOS sitios: `repoPublico.ts` y `publish` de `electron-builder.yml` (la prueba avisa si difieren), y en `publico/.github/ISSUE_TEMPLATE/config.yml` (enlace de seguridad).
+- Un detalle de nombres: `electron-builder` deja en disco `WolfCore Dev Setup X.exe` pero `latest.yml` lo nombra `WolfCore-Dev-Setup-X.exe`; el script sube los archivos con los nombres de `latest.yml` (si no, la descarga automática fallaría).
+
+**Pasos del usuario (en este orden):**
+
+1. **Código privado:** en el repositorio de código, Settings → General → Danger Zone → **Change visibility → Make private**. (Después, `git clone` en otros equipos exige iniciar sesión; el CI sigue funcionando.)
+2. **Repositorio público de instaladores:** crear en GitHub un repositorio **público** con el nombre elegido (por defecto `wolfcore-dev`), copiar dentro el contenido de `publico/` (incluida la carpeta oculta `.github`), añadir las capturas en `docs/capturas/` (`panel.png`, `sitios.png`, `herramientas.png`, `bases-de-datos.png`, `ajustes.png`), revisar `LICENSE-USO.md` (es un borrador), pegar la clave pública en el README (paso 3), hacer el primer commit en su rama principal (`gh` necesita un commit para crear la etiqueta), y activar en Settings: **Issues** y, en Security, **Private vulnerability reporting**.
+3. **Clave de publicación:** `node scripts/generar-clave-publicacion.mjs C:\Claves\wolfcore` (fuera del repositorio; ver §4.1d), pegar la pública en `CLAVE_PUBLICA_RELEASES` (`apps/desktop/src/main/claveFirma.ts`), commit, y copiarla también al README del repositorio público.
+4. **Publicar:** instalar GitHub CLI y `gh auth login`; en PowerShell `$env:WOLF_CLAVE_PRIVADA = 'C:\Claves\wolfcore\wolfcore-publicacion.key.pem'`; ensayo con `node scripts/publicar-release.mjs --simular` (compila y firma, deja los archivos en una carpeta temporal y muestra la orden de `gh`, pero NO sube); y cuando todo cuadre, `node scripts/publicar-release.mjs`, que pide escribir `publicar vX.Y.Z en <repo>` antes de subir. Antes de cada versión nueva, subir `version` en `apps/desktop/package.json` y confirmar los cambios (el script exige árbol limpio y que la etiqueta no exista).
+- **Verificar la primera actualización real:** instalar la versión N, publicar la N+1 y comprobar que la app la ofrece (Ajustes › Actualizaciones › Buscar ahora).
 
 ### 4.2 Etapa F (solo Windows, primero)
 
