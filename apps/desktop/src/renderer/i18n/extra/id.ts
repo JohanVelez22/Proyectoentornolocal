@@ -43,6 +43,13 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'respaldo_nube.carpeta_invalida':
+        'Folder itu tidak dapat digunakan: pilih folder biasa yang sudah ada (bukan tautan, bukan root drive, dan bukan folder data WolfCore Dev).',
+      'respaldo_nube.no_escribe':
+        'Tidak dapat menulis ke folder yang dipilih. Pastikan folder itu ada dan Anda punya izin menulis.',
+      'respaldo_nube.verificacion':
+        'Cadangan tidak lolos verifikasi sehingga tidak disimpan. Tidak ada salinan sebelumnya yang dihapus.',
+      'respaldo_nube.archivo_invalido': 'Berkas itu bukan cadangan WolfCore Dev.',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh belum terpasang: pasang terlebih dahulu.',
       'herramientas.ohmyposh_alterado':
         'Program Oh My Posh berubah sejak dipasang, sehingga profil Anda tidak ditulis. Pasang ulang.',
@@ -2670,5 +2677,33 @@ export const idExtra: TextosParciales = {
     errorExportar: 'Diagram tidak dapat diekspor.',
     topeAlcanzado: (n: number) =>
       `Batas ${n} tabel yang dibaca tercapai: basis data memiliki lebih banyak dan tidak muncul di diagram.`,
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  respaldoNube: {
+    titulo: 'Cadangan terenkripsi di cloud',
+    descripcion:
+      'WolfCore Dev menyimpan berkas terenkripsi di folder yang disinkronkan oleh Google Drive, OneDrive, atau Dropbox. Aplikasi ini tidak masuk ke layanan cloud mana pun dan tidak menyimpan frasa sandi Anda: tanpa frasa itu, tidak ada yang bisa membuka cadangan.',
+    aviso: 'Simpan frasa sandi di tempat yang aman. Jika hilang, cadangan tidak dapat dipulihkan.',
+    carpeta: 'Folder yang disinkronkan',
+    sinCarpeta: 'Anda belum memilih folder.',
+    elegir: 'Pilih folder…',
+    sugeridas: 'Folder yang terdeteksi',
+    copias: 'Jumlah salinan yang disimpan',
+    incluirBases: 'Sertakan basis data',
+    incluirCa: 'Sertakan CA dan sertifikat',
+    frase: 'Frasa sandi enkripsi',
+    fraseRepetida: 'Ulangi frasa sandi',
+    problemas: {
+      frase_corta: (min: number) => `Frasa sandi minimal ${min} karakter.`,
+      distinta: 'Kedua frasa sandi tidak cocok.',
+    },
+    respaldar: 'Cadangkan sekarang',
+    hecho: (copias: number) => `Cadangan disimpan dan diverifikasi. Salinan di folder: ${copias}.`,
+    listaTitulo: 'Cadangan di folder',
+    vacia: 'Tidak ada cadangan di folder ini.',
+    verificar: 'Verifikasi',
+    restaurar: 'Pulihkan…',
+    verificado: 'Cadangan dapat dibuka dengan frasa sandi itu dan masih utuh.',
+    pideFrase: 'Ketik frasa sandi untuk memverifikasi atau memulihkan.',
   },
 };

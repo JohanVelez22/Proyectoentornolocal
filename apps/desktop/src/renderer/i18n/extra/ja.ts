@@ -41,6 +41,14 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'respaldo_nube.carpeta_invalida':
+        'このフォルダーは使用できません。存在する通常のフォルダーを選んでください（リンク、ドライブのルート、WolfCore Dev のデータフォルダーは不可）。',
+      'respaldo_nube.no_escribe':
+        '選択したフォルダーに書き込めませんでした。フォルダーが存在し、書き込み権限があるか確認してください。',
+      'respaldo_nube.verificacion':
+        'バックアップが検証に失敗したため、保存されませんでした。以前のコピーは削除されていません。',
+      'respaldo_nube.archivo_invalido':
+        'このファイルは WolfCore Dev のバックアップではありません。',
       'herramientas.ohmyposh_no_instalado':
         'Oh My Posh がインストールされていません。先にインストールしてください。',
       'herramientas.ohmyposh_alterado':
@@ -2690,5 +2698,34 @@ export const jaExtra: TextosParciales = {
     errorExportar: '図を書き出せませんでした。',
     topeAlcanzado: (n: number) =>
       `読み取るテーブルの上限（${n} 件）に達しました。データベースにはさらにテーブルがありますが、図には表示されません。`,
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  respaldoNube: {
+    titulo: 'クラウドへの暗号化バックアップ',
+    descripcion:
+      'WolfCore Dev は、Google Drive、OneDrive、Dropbox が同期するフォルダーに暗号化したファイルを保存します。どのクラウドにもサインインせず、パスフレーズも保存しません。パスフレーズがなければ誰もバックアップを開けません。',
+    aviso: 'パスフレーズは安全な場所に保管してください。紛失するとバックアップは復元できません。',
+    carpeta: '同期フォルダー',
+    sinCarpeta: 'フォルダーがまだ選択されていません。',
+    elegir: 'フォルダーを選択…',
+    sugeridas: '検出されたフォルダー',
+    copias: '保持するコピーの数',
+    incluirBases: 'データベースを含める',
+    incluirCa: 'CA と証明書を含める',
+    frase: '暗号化のパスフレーズ',
+    fraseRepetida: 'パスフレーズをもう一度入力',
+    problemas: {
+      frase_corta: (min: number) => `パスフレーズは ${min} 文字以上にしてください。`,
+      distinta: '2 つのパスフレーズが一致しません。',
+    },
+    respaldar: '今すぐバックアップ',
+    hecho: (copias: number) =>
+      `バックアップを保存し、検証しました。フォルダー内のコピー数: ${copias}。`,
+    listaTitulo: 'フォルダー内のバックアップ',
+    vacia: 'このフォルダーにバックアップはありません。',
+    verificar: '検証',
+    restaurar: '復元…',
+    verificado: 'このパスフレーズでバックアップを開けます。破損もありません。',
+    pideFrase: '検証または復元するにはパスフレーズを入力してください。',
   },
 };

@@ -51,6 +51,13 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'respaldo_nube.carpeta_invalida':
+        'Nie można użyć tego folderu: wybierz istniejący zwykły folder (nie łącze, nie katalog główny dysku ani folder danych WolfCore Dev).',
+      'respaldo_nube.no_escribe':
+        'Nie udało się zapisać w wybranym folderze. Sprawdź, czy istnieje i czy masz uprawnienia do zapisu.',
+      'respaldo_nube.verificacion':
+        'Kopia zapasowa nie przeszła weryfikacji, więc jej nie zapisano. Żadna wcześniejsza kopia nie została usunięta.',
+      'respaldo_nube.archivo_invalido': 'Ten plik nie jest kopią zapasową WolfCore Dev.',
       'herramientas.ohmyposh_no_instalado':
         'Oh My Posh nie jest zainstalowany: proszę go najpierw zainstalować.',
       'herramientas.ohmyposh_alterado':
@@ -2769,5 +2776,34 @@ export const plExtra: TextosParciales = {
     errorExportar: 'Nie udało się wyeksportować diagramu.',
     topeAlcanzado: (n: number) =>
       `Osiągnięto limit ${n} odczytanych tabel: baza zawiera ich więcej i nie pojawiają się na diagramie.`,
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  respaldoNube: {
+    titulo: 'Szyfrowana kopia zapasowa w chmurze',
+    descripcion:
+      'WolfCore Dev zapisuje zaszyfrowany plik w folderze synchronizowanym przez Google Drive, OneDrive lub Dropbox. Nie loguje się do żadnej chmury i nie przechowuje Pana/Pani hasła: bez niego nikt nie otworzy kopii zapasowej.',
+    aviso:
+      'Proszę przechowywać hasło w bezpiecznym miejscu. Po jego utracie kopii zapasowej nie da się odzyskać.',
+    carpeta: 'Folder synchronizowany',
+    sinCarpeta: 'Nie wybrano jeszcze żadnego folderu.',
+    elegir: 'Wybierz folder…',
+    sugeridas: 'Wykryte foldery',
+    copias: 'Liczba przechowywanych kopii',
+    incluirBases: 'Uwzględnij bazy danych',
+    incluirCa: 'Uwzględnij urząd certyfikacji i certyfikaty',
+    frase: 'Hasło szyfrowania',
+    fraseRepetida: 'Powtórz hasło',
+    problemas: {
+      frase_corta: (min: number) => `Hasło musi mieć co najmniej ${min} znaków.`,
+      distinta: 'Oba hasła nie są takie same.',
+    },
+    respaldar: 'Utwórz kopię teraz',
+    hecho: (copias: number) => `Kopia zapisana i zweryfikowana. Kopie w folderze: ${copias}.`,
+    listaTitulo: 'Kopie zapasowe w folderze',
+    vacia: 'W tym folderze nie ma kopii zapasowych.',
+    verificar: 'Sprawdź',
+    restaurar: 'Przywróć…',
+    verificado: 'Kopię zapasową można otworzyć tym hasłem i jest nienaruszona.',
+    pideFrase: 'Wpisz hasło, aby sprawdzić lub przywrócić.',
   },
 };

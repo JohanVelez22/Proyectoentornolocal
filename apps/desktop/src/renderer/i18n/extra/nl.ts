@@ -46,6 +46,13 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'respaldo_nube.carpeta_invalida':
+        'Die map kan niet worden gebruikt: kies een bestaande gewone map (geen koppeling, geen stationsroot en niet de gegevensmap van WolfCore Dev).',
+      'respaldo_nube.no_escribe':
+        'Schrijven naar de gekozen map is mislukt. Controleer of de map bestaat en of u schrijfrechten hebt.',
+      'respaldo_nube.verificacion':
+        'De back-up is niet door de controle gekomen en is daarom niet opgeslagen. Er is geen eerdere kopie verwijderd.',
+      'respaldo_nube.archivo_invalido': 'Dat bestand is geen back-up van WolfCore Dev.',
       'herramientas.ohmyposh_no_instalado':
         'Oh My Posh is niet geïnstalleerd: installeer het eerst.',
       'herramientas.ohmyposh_alterado':
@@ -2781,5 +2788,34 @@ export const nlExtra: TextosParciales = {
     errorExportar: 'Het diagram kon niet worden geëxporteerd.',
     topeAlcanzado: (n: number) =>
       `De limiet van ${n} gelezen tabellen is bereikt: de database heeft er meer en die staan niet in het diagram.`,
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  respaldoNube: {
+    titulo: 'Versleutelde back-up in de cloud',
+    descripcion:
+      'WolfCore Dev slaat een versleuteld bestand op in een map die Google Drive, OneDrive of Dropbox synchroniseert. Het meldt zich bij geen enkele cloud aan en bewaart uw wachtzin niet: zonder die wachtzin kan niemand de back-up openen.',
+    aviso:
+      'Bewaar de wachtzin op een veilige plek. Als u hem kwijtraakt, kan de back-up niet worden hersteld.',
+    carpeta: 'Gesynchroniseerde map',
+    sinCarpeta: 'U hebt nog geen map gekozen.',
+    elegir: 'Map kiezen…',
+    sugeridas: 'Gevonden mappen',
+    copias: 'Te bewaren kopieën',
+    incluirBases: 'Databases opnemen',
+    incluirCa: 'CA en certificaten opnemen',
+    frase: 'Wachtzin voor versleuteling',
+    fraseRepetida: 'Herhaal de wachtzin',
+    problemas: {
+      frase_corta: (min: number) => `De wachtzin moet minstens ${min} tekens bevatten.`,
+      distinta: 'De twee wachtzinnen komen niet overeen.',
+    },
+    respaldar: 'Nu een back-up maken',
+    hecho: (copias: number) => `Back-up opgeslagen en gecontroleerd. Kopieën in de map: ${copias}.`,
+    listaTitulo: 'Back-ups in de map',
+    vacia: 'Er staan geen back-ups in deze map.',
+    verificar: 'Controleren',
+    restaurar: 'Herstellen…',
+    verificado: 'De back-up opent met die wachtzin en is intact.',
+    pideFrase: 'Typ de wachtzin om te controleren of te herstellen.',
   },
 };

@@ -40,6 +40,13 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'respaldo_nube.carpeta_invalida':
+        '이 폴더는 사용할 수 없습니다. 존재하는 일반 폴더를 선택하십시오(링크, 드라이브 루트, WolfCore Dev 데이터 폴더는 안 됩니다).',
+      'respaldo_nube.no_escribe':
+        '선택한 폴더에 쓸 수 없습니다. 폴더가 존재하는지, 쓰기 권한이 있는지 확인하십시오.',
+      'respaldo_nube.verificacion':
+        '백업이 확인에 실패하여 저장되지 않았습니다. 이전 복사본은 삭제되지 않았습니다.',
+      'respaldo_nube.archivo_invalido': '이 파일은 WolfCore Dev 백업이 아닙니다.',
       'herramientas.ohmyposh_no_instalado':
         'Oh My Posh가 설치되어 있지 않습니다. 먼저 설치해 주세요.',
       'herramientas.ohmyposh_alterado':
@@ -2616,5 +2623,33 @@ export const koExtra: TextosParciales = {
     errorExportar: '다이어그램을 내보낼 수 없습니다.',
     topeAlcanzado: (n: number) =>
       `읽을 수 있는 테이블 한도(${n}개)에 도달했습니다. 데이터베이스에 더 많은 테이블이 있지만 다이어그램에는 표시되지 않습니다.`,
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  respaldoNube: {
+    titulo: '클라우드 암호화 백업',
+    descripcion:
+      'WolfCore Dev는 Google Drive, OneDrive 또는 Dropbox가 동기화하는 폴더에 암호화된 파일을 저장합니다. 어떤 클라우드에도 로그인하지 않으며 암호 문구를 저장하지 않습니다. 암호 문구가 없으면 아무도 백업을 열 수 없습니다.',
+    aviso: '암호 문구는 안전한 곳에 보관하십시오. 분실하면 백업을 복구할 수 없습니다.',
+    carpeta: '동기화 폴더',
+    sinCarpeta: '아직 폴더를 선택하지 않았습니다.',
+    elegir: '폴더 선택…',
+    sugeridas: '감지된 폴더',
+    copias: '보관할 복사본 수',
+    incluirBases: '데이터베이스 포함',
+    incluirCa: 'CA 및 인증서 포함',
+    frase: '암호화 암호 문구',
+    fraseRepetida: '암호 문구를 다시 입력하십시오',
+    problemas: {
+      frase_corta: (min: number) => `암호 문구는 ${min}자 이상이어야 합니다.`,
+      distinta: '두 암호 문구가 일치하지 않습니다.',
+    },
+    respaldar: '지금 백업',
+    hecho: (copias: number) => `백업을 저장하고 확인했습니다. 폴더의 복사본 수: ${copias}.`,
+    listaTitulo: '폴더의 백업',
+    vacia: '이 폴더에는 백업이 없습니다.',
+    verificar: '확인',
+    restaurar: '복원…',
+    verificado: '이 암호 문구로 백업을 열 수 있으며 손상되지 않았습니다.',
+    pideFrase: '확인하거나 복원하려면 암호 문구를 입력하십시오.',
   },
 };

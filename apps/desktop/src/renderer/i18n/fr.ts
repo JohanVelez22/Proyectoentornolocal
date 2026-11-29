@@ -636,6 +636,13 @@ export const fr: Textos = {
         'Impossible de lire le schéma de la base. Vérifiez que le serveur est démarré.',
       'perfiles.destino_invalido': 'Choisissez où enregistrer le profil (un fichier .wolfperfil).',
       'perfiles.frase_debil': 'La phrase de la CA doit comporter au moins {minimo} caractères.',
+      'respaldo_nube.carpeta_invalida':
+        "Ce dossier ne peut pas être utilisé : choisissez un dossier ordinaire existant (ni un lien, ni la racine d'un lecteur, ni le dossier de données de WolfCore Dev).",
+      'respaldo_nube.no_escribe':
+        "Impossible d'écrire dans le dossier choisi. Vérifiez qu'il existe et que vous avez le droit d'y écrire.",
+      'respaldo_nube.verificacion':
+        "La sauvegarde n'a pas réussi la vérification : elle n'a donc pas été enregistrée. Aucune copie précédente n'a été supprimée.",
+      'respaldo_nube.archivo_invalido': "Ce fichier n'est pas une sauvegarde de WolfCore Dev.",
       'perfiles.frase_incorrecta': "La phrase n'est pas correcte : rien n'a été importé.",
       'perfiles.certificados_sin_ca':
         "Les certificats des sites ne voyagent qu'avec la CA chiffrée : incluez la CA avec une phrase.",
@@ -7437,6 +7444,35 @@ export const fr: Textos = {
           'Commencez par démarrer un service ou créer votre premier projet. Vous pouvez revoir cette visite depuis Réglages › Apparence.',
       },
     },
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  respaldoNube: {
+    titulo: 'Sauvegarde chiffrée dans le cloud',
+    descripcion:
+      'WolfCore Dev enregistre un fichier chiffré dans un dossier que Google Drive, OneDrive ou Dropbox synchronise. Il ne se connecte à aucun cloud et ne conserve pas votre phrase : sans elle, personne ne peut ouvrir la sauvegarde.',
+    aviso: 'Conservez la phrase en lieu sûr. Si vous la perdez, la sauvegarde est irrécupérable.',
+    carpeta: 'Dossier synchronisé',
+    sinCarpeta: "Vous n'avez pas encore choisi de dossier.",
+    elegir: 'Choisir un dossier…',
+    sugeridas: 'Dossiers détectés',
+    copias: 'Copies à conserver',
+    incluirBases: 'Inclure les bases de données',
+    incluirCa: "Inclure l'AC et les certificats",
+    frase: 'Phrase de chiffrement',
+    fraseRepetida: 'Répétez la phrase',
+    problemas: {
+      frase_corta: (min: number) => `La phrase doit comporter au moins ${min} caractères.`,
+      distinta: 'Les deux phrases ne correspondent pas.',
+    },
+    respaldar: 'Sauvegarder maintenant',
+    hecho: (copias: number) =>
+      `Sauvegarde enregistrée et vérifiée. Copies dans le dossier : ${copias}.`,
+    listaTitulo: 'Sauvegardes dans le dossier',
+    vacia: 'Ce dossier ne contient aucune sauvegarde.',
+    verificar: 'Vérifier',
+    restaurar: 'Restaurer…',
+    verificado: "La sauvegarde s'ouvre avec cette phrase et elle est intacte.",
+    pideFrase: 'Saisissez la phrase pour vérifier ou restaurer.',
   },
   /** Resultado de importar o exportar un perfil (D26). */
   perfiles: {

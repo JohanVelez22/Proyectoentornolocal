@@ -44,6 +44,13 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'respaldo_nube.carpeta_invalida':
+        'Bu klasör kullanılamaz: var olan sıradan bir klasör seçin (bağlantı, sürücü kökü veya WolfCore Dev veri klasörü olmamalıdır).',
+      'respaldo_nube.no_escribe':
+        'Seçilen klasöre yazılamadı. Klasörün var olduğunu ve yazma izninizin bulunduğunu kontrol edin.',
+      'respaldo_nube.verificacion':
+        'Yedek doğrulamadan geçemedi, bu yüzden kaydedilmedi. Önceki hiçbir kopya silinmedi.',
+      'respaldo_nube.archivo_invalido': 'Bu dosya bir WolfCore Dev yedeği değil.',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh yüklü değil: önce yükleyin.',
       'herramientas.ohmyposh_alterado':
         'Oh My Posh programı yüklendikten sonra değişti, bu yüzden profiliniz yazılmadı. Lütfen yeniden yükleyin.',
@@ -2666,5 +2673,34 @@ export const trExtra: TextosParciales = {
     errorExportar: 'Diyagram dışa aktarılamadı.',
     topeAlcanzado: (n: number) =>
       `${n} tablo okuma sınırına ulaşıldı: veritabanında daha fazlası var ve diyagramda görünmüyor.`,
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  respaldoNube: {
+    titulo: 'Buluta şifreli yedek',
+    descripcion:
+      'WolfCore Dev, Google Drive, OneDrive veya Dropbox tarafından eşitlenen bir klasöre şifreli bir dosya kaydeder. Hiçbir buluta oturum açmaz ve parolanızı saklamaz: parola olmadan kimse yedeği açamaz.',
+    aviso: 'Parolayı güvenli bir yerde saklayın. Kaybederseniz yedek kurtarılamaz.',
+    carpeta: 'Eşitlenen klasör',
+    sinCarpeta: 'Henüz bir klasör seçmediniz.',
+    elegir: 'Klasör seç…',
+    sugeridas: 'Bulunan klasörler',
+    copias: 'Saklanacak kopya sayısı',
+    incluirBases: 'Veritabanlarını ekle',
+    incluirCa: "CA'yı ve sertifikaları ekle",
+    frase: 'Şifreleme parolası',
+    fraseRepetida: 'Parolayı yineleyin',
+    problemas: {
+      frase_corta: (min: number) => `Parola en az ${min} karakter olmalıdır.`,
+      distinta: 'İki parola birbiriyle eşleşmiyor.',
+    },
+    respaldar: 'Şimdi yedekle',
+    hecho: (copias: number) =>
+      `Yedek kaydedildi ve doğrulandı. Klasördeki kopya sayısı: ${copias}.`,
+    listaTitulo: 'Klasördeki yedekler',
+    vacia: 'Bu klasörde yedek yok.',
+    verificar: 'Doğrula',
+    restaurar: 'Geri yükle…',
+    verificado: 'Yedek bu parolayla açılıyor ve bozulmamış.',
+    pideFrase: 'Doğrulamak veya geri yüklemek için parolayı yazın.',
   },
 };

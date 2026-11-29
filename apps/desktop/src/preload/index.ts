@@ -33,6 +33,16 @@ const api: ApiEntorno = {
     instantaneas: () => invocar('perfiles.instantaneas'),
     instantanea: () => invocar('perfiles.instantanea'),
   },
+  respaldoNube: {
+    config: () => invocar('respaldoNube.config'),
+    sugerencias: () => invocar('respaldoNube.sugerencias'),
+    guardar: (o) => invocar('respaldoNube.guardar', o),
+    lista: () => invocar('respaldoNube.lista'),
+    respaldar: (o) => invocar('respaldoNube.respaldar', o),
+    verificar: (nombre, frase) => invocar('respaldoNube.verificar', nombre, frase),
+    preparar: (nombre, frase) => invocar('respaldoNube.preparar', nombre, frase),
+    descartar: (archivo) => invocar('respaldoNube.descartar', archivo),
+  },
   sitios: {
     listar: () => invocar('sitios.listar'),
     guardar: (datos, id) => invocar('sitios.guardar', datos, id),

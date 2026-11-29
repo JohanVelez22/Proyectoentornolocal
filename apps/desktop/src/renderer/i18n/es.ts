@@ -607,6 +607,13 @@ export const es = {
         'No se pudo leer el esquema de la base. Compruebe que el servidor está encendido.',
       'perfiles.destino_invalido': 'Elija dónde guardar el perfil (un archivo .wolfperfil).',
       'perfiles.frase_debil': 'La frase de la CA debe tener al menos {minimo} caracteres.',
+      'respaldo_nube.carpeta_invalida':
+        'No se puede usar esa carpeta: elija una carpeta normal que exista (no un enlace, ni la raíz de una unidad, ni la carpeta de datos de WolfCore Dev).',
+      'respaldo_nube.no_escribe':
+        'No se pudo escribir en la carpeta elegida. Compruebe que existe y que tiene permiso de escritura.',
+      'respaldo_nube.verificacion':
+        'El respaldo no pasó la verificación, así que no se guardó. No se borró ninguna copia anterior.',
+      'respaldo_nube.archivo_invalido': 'Ese archivo no es un respaldo de WolfCore Dev.',
       'perfiles.frase_incorrecta': 'La frase no es correcta: no se importó nada.',
       'perfiles.certificados_sin_ca':
         'Los certificados de los sitios solo viajan junto con la CA cifrada: incluya la CA con una frase.',
@@ -7246,6 +7253,34 @@ export const es = {
           'Empiece por encender un servicio o por crear su primer proyecto. Puede volver a ver este recorrido desde Ajustes › Apariencia.',
       },
     },
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  respaldoNube: {
+    titulo: 'Respaldo cifrado en la nube',
+    descripcion:
+      'WolfCore Dev guarda un archivo cifrado en una carpeta que sincroniza Google Drive, OneDrive o Dropbox. No inicia sesión en ninguna nube y no guarda su frase: sin ella nadie puede abrir el respaldo.',
+    aviso: 'Guarde la frase en un lugar seguro. Si la pierde, el respaldo no se puede recuperar.',
+    carpeta: 'Carpeta sincronizada',
+    sinCarpeta: 'Aún no ha elegido ninguna carpeta.',
+    elegir: 'Elegir carpeta…',
+    sugeridas: 'Carpetas detectadas',
+    copias: 'Copias que se conservan',
+    incluirBases: 'Incluir las bases de datos',
+    incluirCa: 'Incluir la CA y los certificados',
+    frase: 'Frase de cifrado',
+    fraseRepetida: 'Repita la frase',
+    problemas: {
+      frase_corta: (min: number) => `La frase debe tener al menos ${min} caracteres.`,
+      distinta: 'Las dos frases no coinciden.',
+    },
+    respaldar: 'Respaldar ahora',
+    hecho: (copias: number) => `Respaldo guardado y verificado. Copias en la carpeta: ${copias}.`,
+    listaTitulo: 'Respaldos en la carpeta',
+    vacia: 'No hay respaldos en esta carpeta.',
+    verificar: 'Verificar',
+    restaurar: 'Restaurar…',
+    verificado: 'El respaldo se abre con esa frase y está íntegro.',
+    pideFrase: 'Escriba la frase para verificar o restaurar.',
   },
   /** Resultado de importar o exportar un perfil (D26). */
   perfiles: {

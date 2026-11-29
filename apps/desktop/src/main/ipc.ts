@@ -203,6 +203,10 @@ import {
   confirmadoRestablecer,
   ipv4,
   unoDe,
+  validarGuardarRespaldoNube,
+  validarRespaldarNube,
+  nombreRespaldoNube,
+  fraseRespaldoNube,
 } from './validacion';
 
 type MotorBdIpc = ReturnType<typeof motorBd>;
@@ -968,6 +972,33 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'perfiles.instantaneas': (n) => n.instantaneasEntorno(),
   'perfiles.instantanea': (n) => n.instantaneaEntorno('manual'),
+  // Respaldo cifrado en una carpeta sincronizada (F9): la carpeta sale de un diálogo o de las
+  // sugerencias; los archivos se piden por NOMBRE (nunca una ruta) y la frase nunca se guarda.
+  'respaldoNube.config': (n) => n.configRespaldoNube(),
+  'respaldoNube.sugerencias': async (n, s) => {
+    const lista = await n.sugerenciasRespaldoNube();
+    for (const x of lista) s.elegidas.registrar(x.ruta);
+    return lista;
+  },
+  'respaldoNube.guardar': (n, s, o) =>
+    n.guardarRespaldoNube(validarGuardarRespaldoNube(o, s.elegidas)),
+  'respaldoNube.lista': (n) => n.listarRespaldosNube(),
+  'respaldoNube.respaldar': async (n, _s, o) => {
+    const p = validarRespaldarNube(o);
+    return sinClave(p.frase, () => n.respaldarEnNube(p));
+  },
+  'respaldoNube.verificar': async (n, _s, nombre, frase) => {
+    const f = fraseRespaldoNube(frase);
+    return sinClave(f, () => n.verificarRespaldoNube(nombreRespaldoNube(nombre), f));
+  },
+  'respaldoNube.preparar': async (n, s, nombre, frase) => {
+    const f = fraseRespaldoNube(frase);
+    const r = await sinClave(f, () => n.prepararRestauracionNube(nombreRespaldoNube(nombre), f));
+    // El asistente de importar acepta solo rutas elegidas: esta la hizo el proceso principal.
+    s.elegidas.registrar(r.archivo);
+    return r;
+  },
+  'respaldoNube.descartar': (n, _s, archivo) => n.descartarRestauracionNube(archivo),
   'sitios.listar': (n) => n.sitios.listar(),
   'sitios.guardar': (n, _s, datos, id) =>
     n.guardarSitio(

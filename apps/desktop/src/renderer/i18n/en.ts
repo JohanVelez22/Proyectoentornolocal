@@ -597,6 +597,13 @@ export const en: Textos = {
         'The database schema could not be read. Check that the server is running.',
       'perfiles.destino_invalido': 'Choose where to save the profile (a .wolfperfil file).',
       'perfiles.frase_debil': 'The CA passphrase must have at least {minimo} characters.',
+      'respaldo_nube.carpeta_invalida':
+        'That folder cannot be used: choose an existing regular folder (not a link, a drive root or the WolfCore Dev data folder).',
+      'respaldo_nube.no_escribe':
+        'Could not write to the chosen folder. Check that it exists and that you have write permission.',
+      'respaldo_nube.verificacion':
+        'The backup failed verification, so it was not saved. No earlier copy was deleted.',
+      'respaldo_nube.archivo_invalido': 'That file is not a WolfCore Dev backup.',
       'perfiles.frase_incorrecta': 'The passphrase is not correct: nothing was imported.',
       'perfiles.certificados_sin_ca':
         'Site certificates only travel together with the encrypted CA: include the CA with a passphrase.',
@@ -7214,6 +7221,34 @@ export const en: Textos = {
           'Start by turning on a service or creating your first project. You can watch this tour again from Settings › Appearance.',
       },
     },
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  respaldoNube: {
+    titulo: 'Encrypted cloud backup',
+    descripcion:
+      'WolfCore Dev saves an encrypted file in a folder that Google Drive, OneDrive or Dropbox syncs. It does not sign in to any cloud and does not store your passphrase: without it, nobody can open the backup.',
+    aviso: 'Keep the passphrase somewhere safe. If you lose it, the backup cannot be recovered.',
+    carpeta: 'Synced folder',
+    sinCarpeta: 'You have not chosen a folder yet.',
+    elegir: 'Choose folder…',
+    sugeridas: 'Detected folders',
+    copias: 'Copies to keep',
+    incluirBases: 'Include the databases',
+    incluirCa: 'Include the CA and the certificates',
+    frase: 'Encryption passphrase',
+    fraseRepetida: 'Repeat the passphrase',
+    problemas: {
+      frase_corta: (min: number) => `The passphrase must be at least ${min} characters long.`,
+      distinta: 'The two passphrases do not match.',
+    },
+    respaldar: 'Back up now',
+    hecho: (copias: number) => `Backup saved and verified. Copies in the folder: ${copias}.`,
+    listaTitulo: 'Backups in the folder',
+    vacia: 'There are no backups in this folder.',
+    verificar: 'Verify',
+    restaurar: 'Restore…',
+    verificado: 'The backup opens with that passphrase and is intact.',
+    pideFrase: 'Type the passphrase to verify or restore.',
   },
   /** Resultado de importar o exportar un perfil (D26). */
   perfiles: {

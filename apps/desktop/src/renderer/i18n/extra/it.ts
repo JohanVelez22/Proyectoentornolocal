@@ -45,6 +45,13 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'respaldo_nube.carpeta_invalida':
+        "Impossibile usare questa cartella: scelga una cartella normale esistente (non un collegamento, né la radice di un'unità, né la cartella dei dati di WolfCore Dev).",
+      'respaldo_nube.no_escribe':
+        'Impossibile scrivere nella cartella scelta. Verifichi che esista e di avere il permesso di scrittura.',
+      'respaldo_nube.verificacion':
+        'Il backup non ha superato la verifica e quindi non è stato salvato. Nessuna copia precedente è stata eliminata.',
+      'respaldo_nube.archivo_invalido': 'Questo file non è un backup di WolfCore Dev.',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh non è installato: lo installi prima.',
       'herramientas.ohmyposh_alterado':
         'Il programma Oh My Posh è cambiato dopo l’installazione, quindi il suo profilo non viene scritto. Lo reinstalli.',
@@ -2763,5 +2770,34 @@ export const itExtra: TextosParciales = {
     errorExportar: 'Non è stato possibile esportare il diagramma.',
     topeAlcanzado: (n: number) =>
       `È stato raggiunto il limite di ${n} tabelle lette: il database ne contiene di più e non compaiono nel diagramma.`,
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  respaldoNube: {
+    titulo: 'Backup cifrato nel cloud',
+    descripcion:
+      'WolfCore Dev salva un file cifrato in una cartella sincronizzata da Google Drive, OneDrive o Dropbox. Non accede a nessun cloud e non conserva la sua passphrase: senza di essa nessuno può aprire il backup.',
+    aviso:
+      'Conservi la passphrase in un luogo sicuro. Se la perde, il backup non può essere recuperato.',
+    carpeta: 'Cartella sincronizzata',
+    sinCarpeta: 'Non ha ancora scelto nessuna cartella.',
+    elegir: 'Scegli cartella…',
+    sugeridas: 'Cartelle rilevate',
+    copias: 'Copie da conservare',
+    incluirBases: 'Includi i database',
+    incluirCa: 'Includi la CA e i certificati',
+    frase: 'Passphrase di cifratura',
+    fraseRepetida: 'Ripeta la passphrase',
+    problemas: {
+      frase_corta: (min: number) => `La passphrase deve contenere almeno ${min} caratteri.`,
+      distinta: 'Le due passphrase non coincidono.',
+    },
+    respaldar: 'Esegui il backup ora',
+    hecho: (copias: number) => `Backup salvato e verificato. Copie nella cartella: ${copias}.`,
+    listaTitulo: 'Backup nella cartella',
+    vacia: 'In questa cartella non ci sono backup.',
+    verificar: 'Verifica',
+    restaurar: 'Ripristina…',
+    verificado: 'Il backup si apre con questa passphrase ed è integro.',
+    pideFrase: 'Digiti la passphrase per verificare o ripristinare.',
   },
 };

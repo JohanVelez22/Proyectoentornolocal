@@ -2344,3 +2344,43 @@ export function validarGuardarEditor(
     },
   };
 }
+
+/* ───────────── Respaldo cifrado en una carpeta sincronizada (F9) ───────────── */
+
+/** La carpeta sale de un diálogo (o de las sugerencias que el propio proceso principal registró). */
+export function validarGuardarRespaldoNube(
+  v: unknown,
+  elegidas: RutasElegidas,
+): { carpeta?: string | null; conservar?: number } {
+  const o = objetoPlano<Record<string, unknown>>(v, 'respaldo');
+  soloClaves(o, ['carpeta', 'conservar'], 'respaldo');
+  const r: { carpeta?: string | null; conservar?: number } = {};
+  if (o['carpeta'] !== undefined) {
+    r.carpeta = o['carpeta'] === null ? null : elegidas.exigir(o['carpeta'], 'carpeta');
+  }
+  if (o['conservar'] !== undefined) r.conservar = enteroEn(o['conservar'], 1, 50, 'conservar');
+  return r;
+}
+
+export function validarRespaldarNube(v: unknown): { frase: string; bases: boolean; ca: boolean } {
+  const o = objetoPlano<Record<string, unknown>>(v, 'respaldo');
+  soloClaves(o, ['frase', 'bases', 'ca'], 'respaldo');
+  return {
+    frase: textoAcotado(o['frase'], 1, FRASE_PERFIL_MAX, 'frase'),
+    bases: booleano(o['bases'], 'bases'),
+    ca: booleano(o['ca'], 'ca'),
+  };
+}
+
+/** Solo el nombre exacto que WolfCore Dev da a sus respaldos: nunca una ruta. */
+export function nombreRespaldoNube(v: unknown): string {
+  const n = textoAcotado(v, 1, 80, 'nombre');
+  if (!/^wolfcore-respaldo-\d{8}-\d{6}(?:-\d{1,3})?\.wolfnube$/.test(n)) {
+    throw new Error('Argumento no válido: nombre');
+  }
+  return n;
+}
+
+export function fraseRespaldoNube(v: unknown): string {
+  return textoAcotado(v, 1, FRASE_PERFIL_MAX, 'frase');
+}

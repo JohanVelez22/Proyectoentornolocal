@@ -46,6 +46,13 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'respaldo_nube.carpeta_invalida':
+        'Dieser Ordner kann nicht verwendet werden: Wählen Sie einen vorhandenen normalen Ordner (keine Verknüpfung, keinen Laufwerksstamm und nicht den Datenordner von WolfCore Dev).',
+      'respaldo_nube.no_escribe':
+        'Im gewählten Ordner konnte nicht geschrieben werden. Prüfen Sie, ob er existiert und ob Sie Schreibrechte haben.',
+      'respaldo_nube.verificacion':
+        'Das Backup hat die Prüfung nicht bestanden und wurde deshalb nicht gespeichert. Es wurde keine frühere Kopie gelöscht.',
+      'respaldo_nube.archivo_invalido': 'Diese Datei ist kein WolfCore-Dev-Backup.',
       'herramientas.ohmyposh_no_instalado':
         'Oh My Posh ist nicht installiert: Installieren Sie es zuerst.',
       'herramientas.ohmyposh_alterado':
@@ -2810,5 +2817,34 @@ export const deExtra: TextosParciales = {
     errorExportar: 'Das Diagramm konnte nicht exportiert werden.',
     topeAlcanzado: (n: number) =>
       `Das Limit von ${n} gelesenen Tabellen wurde erreicht: Die Datenbank enthält mehr, sie erscheinen nicht im Diagramm.`,
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  respaldoNube: {
+    titulo: 'Verschlüsseltes Cloud-Backup',
+    descripcion:
+      'WolfCore Dev speichert eine verschlüsselte Datei in einem Ordner, den Google Drive, OneDrive oder Dropbox synchronisiert. Es meldet sich bei keiner Cloud an und speichert Ihre Passphrase nicht: Ohne sie kann niemand das Backup öffnen.',
+    aviso:
+      'Bewahren Sie die Passphrase an einem sicheren Ort auf. Wenn Sie sie verlieren, lässt sich das Backup nicht wiederherstellen.',
+    carpeta: 'Synchronisierter Ordner',
+    sinCarpeta: 'Sie haben noch keinen Ordner ausgewählt.',
+    elegir: 'Ordner auswählen…',
+    sugeridas: 'Erkannte Ordner',
+    copias: 'Aufzubewahrende Kopien',
+    incluirBases: 'Datenbanken einbeziehen',
+    incluirCa: 'CA und Zertifikate einbeziehen',
+    frase: 'Passphrase zur Verschlüsselung',
+    fraseRepetida: 'Passphrase wiederholen',
+    problemas: {
+      frase_corta: (min: number) => `Die Passphrase muss mindestens ${min} Zeichen lang sein.`,
+      distinta: 'Die beiden Passphrasen stimmen nicht überein.',
+    },
+    respaldar: 'Jetzt sichern',
+    hecho: (copias: number) => `Backup gespeichert und geprüft. Kopien im Ordner: ${copias}.`,
+    listaTitulo: 'Backups im Ordner',
+    vacia: 'In diesem Ordner gibt es keine Backups.',
+    verificar: 'Prüfen',
+    restaurar: 'Wiederherstellen…',
+    verificado: 'Das Backup lässt sich mit dieser Passphrase öffnen und ist unversehrt.',
+    pideFrase: 'Geben Sie die Passphrase zum Prüfen oder Wiederherstellen ein.',
   },
 };

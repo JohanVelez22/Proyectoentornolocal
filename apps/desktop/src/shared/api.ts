@@ -220,6 +220,9 @@ import type {
   PrefijoRuta,
   ProgresoPerfil,
   ResultadoExportarPerfil,
+  SugerenciaNube,
+  ItemRespaldoNube,
+  ResultadoRespaldoNube,
   ResultadoImportarPerfil,
   VistaPreviaPerfil,
   AvisoPerfil,
@@ -494,6 +497,9 @@ export type {
   OpcionesExportarPerfil,
   OpcionesImportarPerfil,
   PrefijoRuta,
+  SugerenciaNube,
+  ItemRespaldoNube,
+  ResultadoRespaldoNube,
   ResultadoExportarPerfil,
   ResultadoImportarPerfil,
   VistaPreviaPerfil,
@@ -782,6 +788,27 @@ export interface ApiEntorno {
     instantaneas(): Promise<InstantaneaEntorno[]>;
     /** Toma una a mano; devuelve su carpeta (`''` si no había nada que copiar). */
     instantanea(): Promise<string>;
+  };
+  /**
+   * Respaldo cifrado en una carpeta que sincroniza Google Drive, OneDrive o Dropbox (F9). Sin
+   * sesión en ninguna nube: WolfCore Dev solo escribe un archivo cifrado en la carpeta. La frase
+   * viaja en la llamada y nunca se guarda; los archivos se piden por nombre, no por ruta.
+   */
+  respaldoNube: {
+    config(): Promise<{ carpeta: string | null; conservar: number }>;
+    /** Carpetas típicas que existen en el equipo: solo sugerencias. */
+    sugerencias(): Promise<SugerenciaNube[]>;
+    /** `carpeta` sale de `sistema.elegirCarpeta` o de las sugerencias. */
+    guardar(o: {
+      carpeta?: string | null;
+      conservar?: number;
+    }): Promise<{ carpeta: string | null; conservar: number }>;
+    lista(): Promise<ItemRespaldoNube[]>;
+    respaldar(o: { frase: string; bases: boolean; ca: boolean }): Promise<ResultadoRespaldoNube>;
+    verificar(nombre: string, frase: string): Promise<{ bytes: number }>;
+    /** Descifra a un `.wolfperfil` temporal que abre el asistente de importar perfiles. */
+    preparar(nombre: string, frase: string): Promise<{ archivo: string }>;
+    descartar(archivo: string): Promise<void>;
   };
   sitios: {
     listar(): Promise<Sitio[]>;
@@ -2200,6 +2227,14 @@ export const RUTAS_IPC = [
   'perfiles.instantaneas',
   'perfiles.quitarCaAnterior',
   'perfiles.instantanea',
+  'respaldoNube.config',
+  'respaldoNube.sugerencias',
+  'respaldoNube.guardar',
+  'respaldoNube.lista',
+  'respaldoNube.respaldar',
+  'respaldoNube.verificar',
+  'respaldoNube.preparar',
+  'respaldoNube.descartar',
   'sitios.listar',
   'sitios.guardar',
   'sitios.borrar',

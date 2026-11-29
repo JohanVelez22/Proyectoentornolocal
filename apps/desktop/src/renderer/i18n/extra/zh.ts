@@ -40,6 +40,11 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'respaldo_nube.carpeta_invalida':
+        '无法使用该文件夹：请选择一个已存在的普通文件夹（不能是链接、驱动器根目录或 WolfCore Dev 的数据文件夹）。',
+      'respaldo_nube.no_escribe': '无法写入所选文件夹。请检查它是否存在，以及您是否有写入权限。',
+      'respaldo_nube.verificacion': '备份未通过验证，因此没有保存。之前的副本均未被删除。',
+      'respaldo_nube.archivo_invalido': '该文件不是 WolfCore Dev 的备份。',
       'herramientas.ohmyposh_no_instalado': '未安装 Oh My Posh：请先安装。',
       'herramientas.ohmyposh_alterado':
         'Oh My Posh 程序在安装后发生了变化，因此不会写入您的配置文件。请重新安装。',
@@ -2438,5 +2443,33 @@ export const zhExtra: TextosParciales = {
     errorExportar: '无法导出关系图。',
     topeAlcanzado: (n: number) =>
       `已达到读取 ${n} 个表的上限：数据库中还有更多表，它们不会出现在关系图中。`,
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  respaldoNube: {
+    titulo: '云端加密备份',
+    descripcion:
+      'WolfCore Dev 会把加密后的文件保存到由 Google Drive、OneDrive 或 Dropbox 同步的文件夹中。它不会登录任何云服务，也不会保存您的密码短语：没有密码短语，任何人都无法打开备份。',
+    aviso: '请把密码短语保存在安全的地方。一旦丢失，备份将无法恢复。',
+    carpeta: '同步文件夹',
+    sinCarpeta: '您还没有选择文件夹。',
+    elegir: '选择文件夹…',
+    sugeridas: '检测到的文件夹',
+    copias: '保留的副本数量',
+    incluirBases: '包含数据库',
+    incluirCa: '包含 CA 和证书',
+    frase: '加密密码短语',
+    fraseRepetida: '再次输入密码短语',
+    problemas: {
+      frase_corta: (min: number) => `密码短语至少需要 ${min} 个字符。`,
+      distinta: '两次输入的密码短语不一致。',
+    },
+    respaldar: '立即备份',
+    hecho: (copias: number) => `备份已保存并通过验证。文件夹中的副本数：${copias}。`,
+    listaTitulo: '文件夹中的备份',
+    vacia: '此文件夹中没有备份。',
+    verificar: '验证',
+    restaurar: '还原…',
+    verificado: '可以用该密码短语打开备份，且备份完好。',
+    pideFrase: '请输入密码短语以验证或还原。',
   },
 };
