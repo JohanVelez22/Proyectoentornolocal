@@ -142,6 +142,8 @@ import type { InfoEquipo } from './equipo/tipos';
 import { ClienteOllama, SUGERIDOS, type InfoDescargaOllama, type ModeloOllama } from './ia/ollama';
 import { bloqueEnvIa, limpiarRespaldosEnv } from './ia/envIa';
 import { GestorIa } from './ia/gestorIa';
+import { AsistenteLobo } from './lobo/asistente';
+import type { SeccionManual } from './lobo/manual';
 import { GestorSmtp } from './correo/gestorSmtp';
 import { completarPlataforma, crearPlataforma } from './plataforma/index';
 import type {
@@ -3126,6 +3128,34 @@ export class Nucleo {
   async probarModelo(nombre: string, texto: string): Promise<string> {
     await this.refrescarPuertoOllama();
     return this.ollama.probar(nombre, texto);
+  }
+
+  /**
+   * Lobo (F10): asistente de solo lectura. El manual lo trae el proceso principal (va embebido en
+   * el binario); el estado que ve es un resumen de servicios y proyectos, sin rutas ni claves.
+   */
+  crearLobo(manual: readonly SeccionManual[], version: string): AsistenteLobo {
+    return new AsistenteLobo({
+      proveedores: () => this.ia.proveedores(),
+      manual: () => manual,
+      estado: async () => {
+        const g = await this.estadoGeneral();
+        return {
+          version,
+          servicios: g.servicios.map((s) => ({
+            nombre: s.nombre,
+            estado: s.estado,
+            version: s.version,
+          })),
+          proyectos: g.sitios.map((s) => ({ nombre: s.nombre, tipo: s.tipo })),
+        };
+      },
+      modelosLocales: async () => (await this.modelosIa()).map((m) => m.nombre),
+      puertoOllama: async () => {
+        await this.refrescarPuertoOllama();
+        return this.puertoOllama.valor;
+      },
+    });
   }
 
   espacioIa(): Promise<number> {
