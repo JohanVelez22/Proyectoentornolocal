@@ -143,6 +143,7 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'rutasLimpieza',
   'navegadoresAbiertos',
   'navegadoresRegion',
+  'edicionWindows',
   'esAdministrador',
   'unidadesLocales',
   'infoEquipo',

@@ -58,6 +58,7 @@ import type {
   AtributosArchivo,
   UnidadDisco,
 } from './tipos';
+import type { EdicionWindows } from './edicionWin';
 
 export interface OpcionesPlataformaFalsa {
   carpetaDatos?: string;
@@ -584,6 +585,13 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   async rutasLimpieza(): Promise<RutasCategoriaLimpieza[]> {
     return this.limpieza.map((c) => ({ ...c, rutas: [...c.rutas] }));
+  }
+
+  /** Lo que devuelve edicionWindows (por defecto, Pro). */
+  edicionFalsa: EdicionWindows | null = { id: 'Professional', clase: 'pro' };
+
+  async edicionWindows(): Promise<EdicionWindows | null> {
+    return this.edicionFalsa ? { ...this.edicionFalsa } : null;
   }
 
   /** Lo que devuelve navegadoresRegion (por defecto, ninguno). */

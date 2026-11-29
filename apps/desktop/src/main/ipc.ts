@@ -134,6 +134,7 @@ import {
   acotadoJson,
   enteroEn,
   idCorto,
+  datosRegion,
   idCaptador,
   idNoVacio,
   idEditor,
@@ -1865,6 +1866,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'sistema.abrirUrl': (_n, s, url) => s.abrirUrl(urlAbrible(url)),
   // Sin argumentos: el URI de la grabadora es fijo y vive en el proceso principal.
   'sistema.abrirGrabadora': (_n, s) => s.abrirGrabadora(),
+  // Sin argumentos: el URI de Activación es fijo y vive en el proceso principal (F12).
+  'sistema.abrirActivacionWindows': async (_n, s) =>
+    (await s.abrirActivacionWindows?.()) ?? { abierta: false },
   'sistema.abrirCarpeta': async (_n, s, ruta) => s.abrirCarpeta(await carpetaExistente(ruta)),
   'sistema.copiar': (_n, s, t) => s.copiar(texto(t, 'texto')),
   'sistema.version': (_n, s) => s.version(),
@@ -2186,6 +2190,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'herramientas.mejoraEstado': (n) => n.mejoraEstado(),
   // Oh My Posh guiado (F6): perfil y acción de listas cerradas; la huella es la de la vista previa.
   // Instalar nunca confirma «sin huella». Nada de esto ejecuta el perfil.
+  // Edición de Windows (F12): solo lectura, sin argumentos.
+  'herramientas.edicionWindows': (n) => n.edicionWindows(),
+  // Simular región (F11): claves cerradas; el núcleo vuelve a validar país, navegador y URL.
+  'herramientas.regionEstado': (n) => n.regionEstado(),
+  'herramientas.regionAbrir': (n, _s, datos) => n.regionAbrir(datosRegion(datos)),
+  'herramientas.regionCerrar': (n, _s, id) => n.regionCerrar(idCorto(id, 'id', 64)),
   'herramientas.ohMyPoshEstado': (n) => n.ohMyPoshEstado(),
   'herramientas.ohMyPoshInstalar': (n) => n.ohMyPoshInstalar(),
   'herramientas.ohMyPoshVista': (n, _s, perfil, accion) =>

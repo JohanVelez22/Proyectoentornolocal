@@ -6,6 +6,7 @@ import type {
 } from './firewallCambiosWin';
 import type { PerfilRed, ReglasEntrada } from './firewallWin';
 import type { Readable } from 'node:stream';
+import type { EdicionWindows } from './edicionWin';
 import type { EntornoVirtualizado } from './virtualizacionWin';
 import type { LanzadorOculto } from './lanzarOculto';
 import type { InfoEquipo } from '../equipo/tipos';
@@ -390,6 +391,11 @@ export interface CapacidadesPlataforma {
    * trata un fallo como "todos abiertos" (nunca se limpia a ciegas).
    */
   navegadoresAbiertos(): Promise<NavegadorLimpieza[]>;
+  /**
+   * Edición de Windows (F12): solo lee `EditionID`; null si no se pudo leer o no es Windows.
+   * Nunca escribe ni toca claves de licencia.
+   */
+  edicionWindows(): Promise<EdicionWindows | null>;
   /** Chrome y Edge instalados (solo mira archivos en rutas conocidas; no ejecuta nada). */
   navegadoresRegion(): Promise<NavegadorRegion[]>;
   /** ¿Se ejecuta con permisos de administrador? Solo consulta; nunca pide elevación. */

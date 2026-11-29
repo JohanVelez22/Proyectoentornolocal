@@ -63,6 +63,9 @@ import type {
   ModoRedimension,
   EstadoMejora,
   EstadoOhMyPosh,
+  EdicionWindows,
+  EstadoRegion,
+  SesionRegion,
   IdPerfilPowerShell,
   AccionOhMyPosh,
   VistaOhMyPosh,
@@ -711,6 +714,11 @@ export interface ApiSistema {
    * desde el proceso principal); en otros sistemas no hace nada (`abierta: false`, hay guía).
    */
   abrirGrabadora(): Promise<ResultadoGrabadora>;
+  /**
+   * «Home a Pro» (F12): abre `ms-settings:activation`, el único URI posible (fijo, en el proceso
+   * principal). No recibe ni guarda claves. Fuera de Windows devuelve `abierta: false`.
+   */
+  abrirActivacionWindows?(): Promise<{ abierta: boolean }>;
   abrirCarpeta(ruta: string): Promise<void>;
   /**
    * Abre en el Explorador una carpeta compartida de OTRO equipo (`\IP\recurso`, D53) con
@@ -1784,6 +1792,18 @@ export interface ApiEntorno {
     ): Promise<{ archivo: string; bytes: number }>;
     /** Estado de la mejora con IA: instalada o no, GPU con Vulkan, tile y motor (`ia` o `clasico`). */
     mejoraEstado(): Promise<EstadoMejora>;
+    /** Edición de Windows (F12, solo lectura de `EditionID`); null si no se pudo leer. */
+    edicionWindows(): Promise<EdicionWindows | null>;
+    /** Simular región (F11): navegadores instalados y sesiones abiertas (perfiles temporales). */
+    regionEstado(): Promise<EstadoRegion>;
+    /** Abre Chrome o Edge en un perfil temporal con el idioma, la zona y la ubicación del país. */
+    regionAbrir(datos: {
+      navegador: 'chrome' | 'edge';
+      pais: string;
+      url?: string;
+    }): Promise<SesionRegion>;
+    /** Cierra la sesión y borra su perfil temporal. */
+    regionCerrar(id: string): Promise<void>;
     /** Oh My Posh guiado (F6): programa instalado, perfiles de PowerShell y fuente Nerd Font. Solo lee. */
     ohMyPoshEstado(): Promise<EstadoOhMyPosh>;
     /**
@@ -2485,6 +2505,7 @@ export const RUTAS_IPC = [
   'sistema.elegirArchivo',
   'sistema.abrirUrl',
   'sistema.abrirGrabadora',
+  'sistema.abrirActivacionWindows',
   'sistema.abrirCarpeta',
   'sistema.copiar',
   'sistema.version',
@@ -2563,6 +2584,10 @@ export const RUTAS_IPC = [
   'herramientas.guardarImagenJunto',
   'herramientas.guardarSvg',
   'herramientas.mejoraEstado',
+  'herramientas.edicionWindows',
+  'herramientas.regionEstado',
+  'herramientas.regionAbrir',
+  'herramientas.regionCerrar',
   'herramientas.ohMyPoshEstado',
   'herramientas.ohMyPoshInstalar',
   'herramientas.ohMyPoshVista',

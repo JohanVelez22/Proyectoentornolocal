@@ -25,6 +25,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'rutasLimpieza'
   | 'navegadoresAbiertos'
   | 'navegadoresRegion'
+  | 'edicionWindows'
   | 'esAdministrador'
   | 'unidadesLocales'
   | 'infoEquipo'
@@ -66,6 +67,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   rutasLimpieza: async () => [],
   navegadoresAbiertos: async () => [],
   navegadoresRegion: async () => [],
+  edicionWindows: async () => null,
   esAdministrador: async () => false,
   unidadesLocales: async () => [],
   infoEquipo: async () => equipoDesconocido(),

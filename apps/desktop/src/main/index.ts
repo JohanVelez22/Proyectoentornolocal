@@ -49,6 +49,7 @@ import {
   usarCarpetaDatos,
 } from './sesion';
 import { carpetaExistente, urlAbrible, urlHttp } from './validacion';
+import { abrirActivacionWindows } from './activacionWindows';
 import { abrirGrabadora } from './grabadora';
 import { abrirRecursoEnExplorador } from './explorador';
 import { imprimirHtmlAPdf } from './conversorPdf';
@@ -125,6 +126,8 @@ const sistema: ApiSistema = {
     }
   },
   abrirGrabadora: () => abrirGrabadora(process.platform, (uri) => shell.openExternal(uri)),
+  abrirActivacionWindows: () =>
+    abrirActivacionWindows(process.platform, (uri) => shell.openExternal(uri)),
   async abrirCarpeta(ruta) {
     const error = await shell.openPath(await carpetaExistente(ruta));
     if (error) throw new Error(error);

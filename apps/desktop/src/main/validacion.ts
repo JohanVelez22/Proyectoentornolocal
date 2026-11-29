@@ -2436,3 +2436,27 @@ export function peticionLobo(v: unknown): PeticionLoboIpc {
   if (typeof idioma !== 'string' || !/^[a-z]{2}$/.test(idioma)) throw argumentoLobo('idioma');
   return { id, pregunta, proveedorId: prov, confirmadoNube: nube === true, idioma };
 }
+
+/* ───────────── F11: simular región ───────────── */
+
+/**
+ * Datos de «Simular región»: claves cerradas. El navegador es de una lista, el país son dos
+ * letras mayúsculas (el núcleo lo compara con su lista cerrada) y la URL inicial es opcional (el
+ * núcleo exige http o https sin credenciales).
+ */
+export function datosRegion(v: unknown): {
+  navegador: 'chrome' | 'edge';
+  pais: string;
+  url?: string;
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'region');
+  soloClaves(o, ['navegador', 'pais', 'url'], 'region');
+  const pais = textoAcotado(o.pais, 2, 2, 'pais');
+  if (!/^[A-Z]{2}$/.test(pais)) throw new Error('Argumento no válido: pais');
+  const res: { navegador: 'chrome' | 'edge'; pais: string; url?: string } = {
+    navegador: unoDe(o.navegador, ['chrome', 'edge'] as const, 'navegador'),
+    pais,
+  };
+  if (o.url !== undefined && o.url !== '') res.url = textoAcotado(o.url, 1, 2048, 'url');
+  return res;
+}

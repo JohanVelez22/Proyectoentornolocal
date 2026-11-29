@@ -409,6 +409,7 @@ import {
   type VistaOhMyPosh,
 } from './herramientas/ohMyPosh';
 import { carpetaDocumentos, fuentesInstaladas, hayNerdFont } from './plataforma/ohMyPoshWin';
+import type { EdicionWindows } from './plataforma/edicionWin';
 import { SimularRegion, type EstadoRegion, type SesionRegion } from './region/simular';
 import { homedir } from 'node:os';
 import {
@@ -3008,6 +3009,11 @@ export class Nucleo {
       navegadores: () => this.plataforma.navegadoresRegion(),
     });
     return this.regionServ;
+  }
+
+  /** Edición de Windows (F12, solo lectura); null si no se pudo leer. */
+  edicionWindows(): Promise<EdicionWindows | null> {
+    return this.plataforma.edicionWindows();
   }
 
   regionEstado(): Promise<EstadoRegion> {
