@@ -41,6 +41,14 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'actualizador.sin_clave':
+        'Aktualizacje są wyłączone: ta wersja nie ma skonfigurowanego klucza publikacji.',
+      'actualizador.firma_invalida':
+        'Nie udało się zweryfikować podpisu nowej wersji (brak, niezgodność lub inny klucz): nic nie pobrano ani nie zainstalowano.',
+      'actualizador.url_no_permitida':
+        'Nowa wersja wskazuje pobieranie spoza GitHub: została odrzucona i nic nie zainstalowano.',
+      'doctor.copia_aislada_antigua':
+        'Istnieje odizolowana kopia danych WolfCore Dev (z uruchomienia wewnątrz pakietu MSIX): to nie jest prawdziwy folder i może zawierać stare dane. Proszę ją sprawdzić i w razie potrzeby usunąć ręcznie.',
       'asistentes.cli_inactiva':
         'Aby połączyć {asistente}, potrzebne jest polecenie wolf: proszę dodać je do PATH w Ustawieniach i spróbować ponownie.',
       'cli.mcp_apagado':
@@ -1557,7 +1565,8 @@ export const plExtra: TextosParciales = {
       discos: 'Kondycja dysków',
     },
     evidencias: {
-      entorno_virtualizado: 'Pakiet lub odizolowana kopia: {paquete}',
+      proceso_aislado: 'Pakiet: {paquete}',
+      copia_aislada: 'Odizolowana kopia: {ruta}',
       disco_modelo: '{modelo} (dysk {numero})',
       disco_estado: 'System Windows zgłasza stan {estado}.',
       disco_operacional: 'Stan operacyjny: {estado}.',
@@ -2445,8 +2454,8 @@ export const plExtra: TextosParciales = {
     notas: 'Nowości',
     smartscreen:
       'System Windows może wyświetlić ostrzeżenie SmartScreen, ponieważ WolfCore Dev nie jest jeszcze podpisany certyfikatem podpisywania kodu. Pobrany plik jest przed instalacją weryfikowany sumą kontrolną (sha512).',
-    respaldo:
-      'Przed instalacją zapisywana jest kopia zapasowa ustawień, bez haseł i baz danych. Nic nie jest instalowane bez Państwa potwierdzenia.',
+    respaldoSinBases:
+      'Przed instalacją zapisywana jest kopia zapasowa ustawień. Nie obejmuje ona baz danych ani haseł: w razie potrzeby proszę samodzielnie wykonać kopię baz. Nic nie jest instalowane bez Państwa potwierdzenia.',
     masTarde: 'Później',
     omitir: 'Pomiń tę wersję',
     actualizarAhora: 'Zaktualizuj teraz',
@@ -2455,6 +2464,9 @@ export const plExtra: TextosParciales = {
     lista:
       'Aktualizacja została pobrana i zweryfikowana. Podczas instalacji WolfCore Dev zamknie się i otworzy ponownie.',
     ajustes: {
+      sinClave:
+        'Aktualizacje są wyłączone: ta wersja nie ma skonfigurowanego klucza publikacji, więc nie może sprawdzić autentyczności nowej wersji. Mogą Państwo zobaczyć wersje opublikowane na GitHub i zainstalować je ręcznie.',
+      abrirPagina: 'Otwórz stronę z wersjami',
       descripcion:
         'WolfCore Dev szuka nowych wersji wyłącznie wśród oficjalnie opublikowanych na GitHub i nigdy nie instaluje żadnej bez Państwa potwierdzenia.',
       buscarAlAbrir: 'Sprawdzaj aktualizacje po uruchomieniu',

@@ -36,6 +36,14 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'actualizador.sin_clave':
+        'Updates zijn uitgeschakeld: deze versie heeft geen ingestelde publicatiesleutel.',
+      'actualizador.firma_invalida':
+        'De handtekening van de nieuwe versie kon niet worden gecontroleerd (ontbreekt, komt niet overeen of is van een andere sleutel): er is niets gedownload of geïnstalleerd.',
+      'actualizador.url_no_permitida':
+        'De nieuwe versie wijst naar een download buiten GitHub: ze is geweigerd en er is niets geïnstalleerd.',
+      'doctor.copia_aislada_antigua':
+        'Er is een geïsoleerde kopie van de WolfCore Dev-gegevens (van een keer dat het in een MSIX-pakket draaide): het is niet de echte map en kan oude gegevens bevatten. Controleer haar en verwijder haar zo nodig met de hand.',
       'asistentes.cli_inactiva':
         'Om {asistente} te verbinden is het commando wolf nodig: voeg het toe aan het PATH via Instellingen en probeer het opnieuw.',
       'cli.mcp_apagado':
@@ -1568,7 +1576,8 @@ export const nlExtra: TextosParciales = {
       discos: 'Gezondheid van de schijven',
     },
     evidencias: {
-      entorno_virtualizado: 'Pakket of geïsoleerde kopie: {paquete}',
+      proceso_aislado: 'Pakket: {paquete}',
+      copia_aislada: 'Geïsoleerde kopie: {ruta}',
       disco_modelo: '{modelo} (schijf {numero})',
       disco_estado: 'Windows meldt de status {estado}.',
       disco_operacional: 'Operationele status: {estado}.',
@@ -2451,8 +2460,8 @@ export const nlExtra: TextosParciales = {
     notas: 'Wat is er nieuw',
     smartscreen:
       'Windows kan een SmartScreen-waarschuwing tonen omdat WolfCore Dev nog niet is ondertekend met een codeondertekeningscertificaat. De download wordt vóór de installatie gecontroleerd met een controlesom (sha512).',
-    respaldo:
-      'Vóór de installatie wordt een back-up van uw instellingen opgeslagen, zonder wachtwoorden en databases. Er wordt niets geïnstalleerd zonder uw bevestiging.',
+    respaldoSinBases:
+      'Vóór de installatie wordt een back-up van uw instellingen opgeslagen. Die bevat geen databases en geen wachtwoorden: maak zo nodig zelf een back-up van de databases. Er wordt niets geïnstalleerd zonder uw bevestiging.',
     masTarde: 'Later',
     omitir: 'Deze versie overslaan',
     actualizarAhora: 'Nu bijwerken',
@@ -2461,6 +2470,9 @@ export const nlExtra: TextosParciales = {
     lista:
       'De update is gedownload en gecontroleerd. Bij het installeren wordt WolfCore Dev gesloten en opnieuw geopend.',
     ajustes: {
+      sinClave:
+        'Updates zijn uitgeschakeld: deze versie heeft geen ingestelde publicatiesleutel en kan dus niet controleren of een nieuwe versie echt is. U kunt de op GitHub gepubliceerde versies bekijken en handmatig installeren.',
+      abrirPagina: 'Pagina met de versies openen',
       descripcion:
         'WolfCore Dev zoekt alleen naar nieuwe versies onder de officieel op GitHub gepubliceerde versies en installeert er nooit een zonder uw bevestiging.',
       buscarAlAbrir: 'Bij het opstarten naar updates zoeken',

@@ -853,6 +853,7 @@ describe('registrarIpc', () => {
         'phpmyadmin.instalar',
         'phpmyadmin.disponibilidad',
         'accesoBd.abrir',
+        'actualizador.abrirPagina',
         'actualizador.comprobar',
         'actualizador.configurar',
         'actualizador.descargar',

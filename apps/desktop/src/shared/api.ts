@@ -1522,6 +1522,8 @@ export interface ApiEntorno {
     omitir(version: string): Promise<EstadoActualizador>;
     olvidarOmitida(): Promise<EstadoActualizador>;
     configurar(ajustes: { buscarAlAbrir: boolean }): Promise<EstadoActualizador>;
+    /** Abre la página de versiones de GitHub (dirección fija) en el navegador. */
+    abrirPagina(): Promise<void>;
   };
   /** Editor del vhost de Nginx de un sitio (el renderer manda el id y el texto, nunca rutas). */
   nginx: {
@@ -2490,6 +2492,7 @@ export const RUTAS_IPC = [
   'actualizador.omitir',
   'actualizador.olvidarOmitida',
   'actualizador.configurar',
+  'actualizador.abrirPagina',
 ] as const;
 /** Lo que manda el asistente de nuevo proyecto: la carpeta es la padre (de un diálogo). */
 export type PedidoProyectoIpc = Omit<PedidoProyecto, 'carpeta'> & { carpetaPadre: string };

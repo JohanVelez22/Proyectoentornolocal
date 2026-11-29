@@ -34,6 +34,14 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'actualizador.sin_clave':
+        'Güncellemeler kapalı: bu sürümde yapılandırılmış bir yayın anahtarı yok.',
+      'actualizador.firma_invalida':
+        'Yeni sürümün imzası doğrulanamadı (eksik, eşleşmiyor veya başka bir anahtara ait): hiçbir şey indirilmedi veya yüklenmedi.',
+      'actualizador.url_no_permitida':
+        'Yeni sürüm GitHub dışındaki bir indirmeye işaret ediyor: reddedildi ve hiçbir şey yüklenmedi.',
+      'doctor.copia_aislada_antigua':
+        'WolfCore Dev verilerinin yalıtılmış bir kopyası var (MSIX paketi içinde çalıştığı bir seferden kalma): gerçek klasör değildir ve eski veriler içerebilir. İnceleyin ve gerekmiyorsa elle silin.',
       'asistentes.cli_inactiva':
         '{asistente} bağlamak için wolf komutu gerekir: Ayarlar’dan PATH’e ekleyin ve yeniden deneyin.',
       'cli.mcp_apagado':
@@ -1485,7 +1493,8 @@ export const trExtra: TextosParciales = {
       discos: 'Disk sağlığı',
     },
     evidencias: {
-      entorno_virtualizado: 'Paket veya yalıtılmış kopya: {paquete}',
+      proceso_aislado: 'Paket: {paquete}',
+      copia_aislada: 'Yalıtılmış kopya: {ruta}',
       disco_modelo: '{modelo} (disk {numero})',
       disco_estado: 'Windows {estado} durumunu bildiriyor.',
       disco_operacional: 'Çalışma durumu: {estado}.',
@@ -2335,8 +2344,8 @@ export const trExtra: TextosParciales = {
     notas: 'Yenilikler',
     smartscreen:
       'WolfCore Dev henüz bir kod imzalama sertifikasıyla imzalanmadığı için Windows bir SmartScreen uyarısı gösterebilir. İndirilen dosya, yüklenmeden önce bir sağlama toplamıyla (sha512) doğrulanır.',
-    respaldo:
-      'Yüklemeden önce ayarlarınızın bir yedeği, parolalar ve veritabanları olmadan kaydedilir. Onayınız olmadan hiçbir şey yüklenmez.',
+    respaldoSinBases:
+      'Yüklemeden önce ayarlarınızın bir yedeği kaydedilir. Yedek veritabanlarını ve parolaları içermez: gerekirse veritabanlarının kendi yedeğinizi alın. Onayınız olmadan hiçbir şey yüklenmez.',
     masTarde: 'Daha sonra',
     omitir: 'Bu sürümü atla',
     actualizarAhora: 'Şimdi güncelle',
@@ -2345,6 +2354,9 @@ export const trExtra: TextosParciales = {
     lista:
       'Güncelleme indirildi ve doğrulandı. Yükleme sırasında WolfCore Dev kapanır ve yeniden açılır.',
     ajustes: {
+      sinClave:
+        'Güncellemeler kapalı: bu sürümde yapılandırılmış bir yayın anahtarı yok, bu yüzden yeni bir sürümün özgün olduğunu doğrulayamaz. GitHub’da yayımlanan sürümleri görebilir ve elle yükleyebilirsiniz.',
+      abrirPagina: 'Sürümler sayfasını aç',
       descripcion:
         "WolfCore Dev yeni sürümleri yalnızca GitHub'da resmî olarak yayımlananlar arasında arar ve onayınız olmadan hiçbirini yüklemez.",
       buscarAlAbrir: 'Açılışta güncellemeleri denetle',

@@ -1,3 +1,4 @@
+import { ErrorWolf } from '@pel/core';
 import { describe, expect, it } from 'vitest';
 import {
   ServicioActualizador,
@@ -22,6 +23,8 @@ function armar(
     respaldoFalla?: boolean;
     motorFalla?: Error;
     descargaFalla?: Error;
+    sinClave?: boolean;
+    rechazaInstalar?: boolean;
   } = {},
 ) {
   const r: Rastro = {
@@ -56,6 +59,11 @@ function armar(
     motor,
     versionActual: () => o.actual ?? '0.1.0',
     empaquetada: o.empaquetada ?? true,
+    claveConfigurada: !o.sinClave,
+    confirmarInstalacion: async (version) => {
+      r.llamadas.push(`confirmar:${version}`);
+      return !o.rechazaInstalar;
+    },
     leer: async () => ({ ...r.guardado }),
     guardar: async (c) => {
       r.guardado = { ...r.guardado, ...c };
@@ -203,12 +211,22 @@ describe('ServicioActualizador: descargar e instalar', () => {
     expect(r.llamadas).not.toContain('instalar');
   });
 
-  it('el respaldo previo va antes de instalar', async () => {
+  it('la confirmación nativa y el respaldo previo van antes de instalar, en ese orden', async () => {
     const { servicio, r } = armar();
     await servicio.comprobar();
     await servicio.descargar();
     await servicio.instalar(true);
-    expect(r.llamadas.slice(-2)).toEqual(['respaldo', 'instalar']);
+    expect(r.llamadas.slice(-3)).toEqual(['confirmar:0.2.0', 'respaldo', 'instalar']);
+  });
+
+  it('si en el diálogo nativo se cancela, no se hace el respaldo ni se instala y sigue lista', async () => {
+    const { servicio, r } = armar({ rechazaInstalar: true });
+    await servicio.comprobar();
+    await servicio.descargar();
+    await servicio.instalar(true);
+    expect(r.llamadas).not.toContain('respaldo');
+    expect(r.llamadas).not.toContain('instalar');
+    expect(servicio.estado().fase).toBe('lista');
   });
 
   it('si el respaldo falla no se instala y queda el error de respaldo', async () => {
@@ -242,5 +260,41 @@ describe('ServicioActualizador: ajustes', () => {
     const { servicio, r } = armar({ omitida: '0.2.0' });
     await servicio.olvidarOmitida();
     expect(r.guardado.omitida).toBeNull();
+  });
+});
+
+describe('ServicioActualizador: sin clave de publicación', () => {
+  it('queda desactivado: ni consulta ni descarga, ni siquiera en una comprobación manual', async () => {
+    const { servicio, consultas } = armar({ sinClave: true });
+    for (const manual of [false, true]) {
+      const e = await servicio.comprobar({ manual });
+      expect(e.fase).toBe('sin_clave');
+    }
+    expect(consultas()).toBe(0);
+    expect(servicio.estado().fase).toBe('sin_clave');
+  });
+
+  it('el estado inicial ya es sin_clave y descargar e instalar fallan con su código', async () => {
+    const { servicio, r } = armar({ sinClave: true });
+    expect((await servicio.iniciar()).fase).toBe('sin_clave');
+    await expect(servicio.descargar()).rejects.toMatchObject({ codigo: 'actualizador.sin_clave' });
+    await expect(servicio.instalar(true)).rejects.toMatchObject({
+      codigo: 'actualizador.sin_clave',
+    });
+    expect(r.llamadas).toEqual([]);
+  });
+
+  it('un fallo de firma en la descarga sale con su código y no deja la actualización lista', async () => {
+    const { servicio } = armar({
+      descargaFalla: new ErrorWolf('actualizador.firma_invalida', 'x'),
+    });
+    await servicio.comprobar();
+    await expect(servicio.descargar()).rejects.toMatchObject({
+      codigo: 'actualizador.firma_invalida',
+    });
+    expect(servicio.estado()).toMatchObject({
+      fase: 'error',
+      error: 'actualizador.firma_invalida',
+    });
   });
 });

@@ -30,6 +30,14 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'actualizador.sin_clave':
+        '업데이트가 꺼져 있습니다. 이 버전에는 배포 키가 설정되어 있지 않습니다.',
+      'actualizador.firma_invalida':
+        '새 버전의 서명을 확인할 수 없습니다(없거나, 일치하지 않거나, 다른 키의 서명입니다). 아무것도 내려받거나 설치하지 않았습니다.',
+      'actualizador.url_no_permitida':
+        '새 버전이 GitHub 밖의 다운로드를 가리킵니다. 거부되었으며 아무것도 설치되지 않았습니다.',
+      'doctor.copia_aislada_antigua':
+        'WolfCore Dev 데이터의 격리된 복사본이 있습니다(MSIX 패키지 안에서 실행했을 때의 것). 실제 폴더가 아니며 오래된 데이터가 있을 수 있습니다. 확인한 뒤 필요 없으면 직접 삭제하십시오.',
       'asistentes.cli_inactiva':
         '{asistente}을(를) 연결하려면 wolf 명령이 필요합니다. 설정에서 PATH에 추가한 뒤 다시 시도하십시오.',
       'cli.mcp_apagado':
@@ -1454,7 +1462,8 @@ export const koExtra: TextosParciales = {
       discos: '디스크 상태',
     },
     evidencias: {
-      entorno_virtualizado: '패키지 또는 격리된 복사본: {paquete}',
+      proceso_aislado: '패키지: {paquete}',
+      copia_aislada: '격리된 복사본: {ruta}',
       disco_modelo: '{modelo}(디스크 {numero})',
       disco_estado: 'Windows가 {estado} 상태를 보고했습니다.',
       disco_operacional: '작동 상태: {estado}.',
@@ -2288,8 +2297,8 @@ export const koExtra: TextosParciales = {
     notas: '새로운 기능',
     smartscreen:
       'WolfCore Dev가 아직 코드 서명 인증서로 서명되지 않았기 때문에 Windows가 SmartScreen 경고를 표시할 수 있습니다. 내려받은 파일은 설치 전에 체크섬(sha512)으로 검증됩니다.',
-    respaldo:
-      '설치하기 전에 비밀번호와 데이터베이스를 제외한 설정 백업이 저장됩니다. 확인 없이는 아무것도 설치되지 않습니다.',
+    respaldoSinBases:
+      '설치하기 전에 설정 백업이 저장됩니다. 데이터베이스와 비밀번호는 포함되지 않으므로 필요하면 데이터베이스 백업을 따로 만드십시오. 확인 없이는 아무것도 설치되지 않습니다.',
     masTarde: '나중에',
     omitir: '이 버전 건너뛰기',
     actualizarAhora: '지금 업데이트',
@@ -2297,6 +2306,9 @@ export const koExtra: TextosParciales = {
     descargando: (porcentaje: number) => `내려받는 중… ${porcentaje}%`,
     lista: '업데이트를 내려받고 검증했습니다. 설치하면 WolfCore Dev가 종료된 뒤 다시 열립니다.',
     ajustes: {
+      sinClave:
+        '업데이트가 꺼져 있습니다. 이 버전에는 배포 키가 설정되어 있지 않아 새 버전이 진짜인지 확인할 수 없습니다. GitHub에 게시된 버전을 확인하여 직접 설치할 수 있습니다.',
+      abrirPagina: '버전 페이지 열기',
       descripcion:
         'WolfCore Dev는 GitHub에 공식 게시된 버전 중에서만 새 버전을 찾으며, 확인 없이는 설치하지 않습니다.',
       buscarAlAbrir: '시작할 때 업데이트 확인',

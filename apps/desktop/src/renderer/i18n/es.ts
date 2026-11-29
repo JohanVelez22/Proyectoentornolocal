@@ -796,6 +796,14 @@ export const es = {
         'El servidor MCP de WolfCore Dev está apagado. Enciéndalo en Ajustes › Servidor MCP y vuelva a intentarlo.',
       'asistentes.cli_inactiva':
         'Para conectar {asistente} hace falta el comando wolf: agréguelo al PATH desde Ajustes y vuelva a intentarlo.',
+      'actualizador.sin_clave':
+        'Las actualizaciones están desactivadas: esta versión no trae una clave de publicación configurada.',
+      'actualizador.firma_invalida':
+        'No se pudo comprobar la firma de la versión nueva (falta, no coincide o es de otra clave): no se descargó ni se instaló nada.',
+      'actualizador.url_no_permitida':
+        'La versión nueva apunta a una descarga fuera de GitHub: se rechazó y no se instaló nada.',
+      'doctor.copia_aislada_antigua':
+        'Hay una copia aislada de los datos de WolfCore Dev (de una vez que se ejecutó dentro de un paquete MSIX): no es la carpeta real y puede traer datos viejos. Revísela y bórrela a mano si no la necesita.',
       'doctor.vcredist_ausente':
         'Falta Microsoft Visual C++ 2015-2022 (x64): PHP y otros servicios no arrancan sin él.',
       'doctor.enlazador_msvc_ausente':
@@ -5198,7 +5206,8 @@ export const es = {
     gravedades: { error: 'Errores', aviso: 'Avisos', info: 'Información' },
     evidencia: 'Lo que se vio',
     evidencias: {
-      entorno_virtualizado: 'Paquete o copia aislada: {paquete}',
+      proceso_aislado: 'Paquete: {paquete}',
+      copia_aislada: 'Copia aislada: {ruta}',
       texto: '{texto}',
       puerto_dueno: 'Puerto {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Puerto {puerto}: {proceso} (PID {pid}) — {ejecutable}',
@@ -7414,8 +7423,8 @@ export const es = {
     notas: 'Novedades',
     smartscreen:
       'Windows puede mostrar una advertencia de SmartScreen porque WolfCore Dev todavía no está firmado con un certificado de código. La descarga se verifica con una huella (sha512) antes de instalarse.',
-    respaldo:
-      'Antes de instalar se guarda un respaldo de su configuración, sin contraseñas ni bases de datos. Nada se instala sin su confirmación.',
+    respaldoSinBases:
+      'Antes de instalar se guarda un respaldo de su configuración. No incluye las bases de datos ni las contraseñas: haga su propio respaldo de las bases si lo necesita. Nada se instala sin su confirmación.',
     masTarde: 'Más tarde',
     omitir: 'Omitir esta versión',
     actualizarAhora: 'Actualizar ahora',
@@ -7424,6 +7433,9 @@ export const es = {
     lista:
       'La actualización está descargada y verificada. Al instalar, WolfCore Dev se cierra y se vuelve a abrir.',
     ajustes: {
+      sinClave:
+        'Las actualizaciones están desactivadas: esta versión no trae una clave de publicación configurada, así que no puede comprobar que una versión nueva sea auténtica. Puede ver las versiones publicadas en GitHub e instalarlas a mano.',
+      abrirPagina: 'Abrir la página de versiones',
       descripcion:
         'WolfCore Dev busca versiones nuevas solo entre las publicadas oficialmente en GitHub y nunca instala una sin que usted lo confirme.',
       buscarAlAbrir: 'Buscar actualizaciones al abrir',

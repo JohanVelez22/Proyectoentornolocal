@@ -21,6 +21,7 @@ const ultima = computed(() => {
     ? a.nunca
     : a.ultima(f.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }));
 });
+const sinClave = computed(() => e.value?.fase === 'sin_clave');
 const alDia = computed(
   () => e.value !== null && e.value.fase === 'inactivo' && e.value.ultimaComprobacion !== null,
 );
@@ -31,31 +32,37 @@ const alDia = computed(
     <NCard size="small" class="tarjeta">
       <template #header><TituloSeccion :icono="CloudDownloadOutline" :texto="t.titulo" /></template>
       <p class="descripcion">{{ a.descripcion }}</p>
-      <div class="fila">
-        <span>{{ a.buscarAlAbrir }}</span>
-        <NSwitch
-          :value="e?.buscarAlAbrir ?? true"
-          :disabled="act.ocupado !== null || e === null"
-          :aria-label="a.buscarAlAbrir"
-          @update:value="(v: boolean) => act.configurar(v)"
-        />
-      </div>
-      <div class="fila">
-        <span class="estado">{{ alDia ? `${a.alDia} ` : '' }}{{ ultima }}</span>
-        <NButton
-          :loading="act.ocupado === 'comprobar'"
-          :disabled="act.ocupado !== null"
-          @click="act.comprobarAhora()"
-        >
-          {{ a.buscarAhora }}
-        </NButton>
-      </div>
-      <div v-if="e?.omitida" class="fila">
-        <span>{{ a.omitida(e.omitida) }}</span>
-        <NButton quaternary :disabled="act.ocupado !== null" @click="act.olvidarOmitida()">{{
-          a.volverAvisar
-        }}</NButton>
-      </div>
+      <template v-if="sinClave">
+        <NAlert type="warning" :bordered="false" class="aviso">{{ a.sinClave }}</NAlert>
+        <NButton @click="act.abrirPagina()">{{ a.abrirPagina }}</NButton>
+      </template>
+      <template v-else>
+        <div class="fila">
+          <span>{{ a.buscarAlAbrir }}</span>
+          <NSwitch
+            :value="e?.buscarAlAbrir ?? true"
+            :disabled="act.ocupado !== null || e === null"
+            :aria-label="a.buscarAlAbrir"
+            @update:value="(v: boolean) => act.configurar(v)"
+          />
+        </div>
+        <div class="fila">
+          <span class="estado">{{ alDia ? `${a.alDia} ` : '' }}{{ ultima }}</span>
+          <NButton
+            :loading="act.ocupado === 'comprobar'"
+            :disabled="act.ocupado !== null"
+            @click="act.comprobarAhora()"
+          >
+            {{ a.buscarAhora }}
+          </NButton>
+        </div>
+        <div v-if="e?.omitida" class="fila">
+          <span>{{ a.omitida(e.omitida) }}</span>
+          <NButton quaternary :disabled="act.ocupado !== null" @click="act.olvidarOmitida()">{{
+            a.volverAvisar
+          }}</NButton>
+        </div>
+      </template>
       <NAlert v-if="act.errorTexto" type="error" :bordered="false" class="aviso">{{
         act.errorTexto
       }}</NAlert>

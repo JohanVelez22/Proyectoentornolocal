@@ -842,6 +842,14 @@ export const fr: Textos = {
         'Le serveur MCP de WolfCore Dev est arrêté. Démarrez-le dans Réglages › Serveur MCP et réessayez.',
       'asistentes.cli_inactiva':
         'Pour connecter {asistente}, la commande wolf est nécessaire : ajoutez-la au PATH depuis les Réglages et réessayez.',
+      'actualizador.sin_clave':
+        "Les mises à jour sont désactivées : cette version n'a pas de clé de publication configurée.",
+      'actualizador.firma_invalida':
+        "La signature de la nouvelle version n'a pas pu être vérifiée (absente, non concordante ou d'une autre clé) : rien n'a été téléchargé ni installé.",
+      'actualizador.url_no_permitida':
+        "La nouvelle version pointe vers un téléchargement hors de GitHub : elle a été rejetée et rien n'a été installé.",
+      'doctor.copia_aislada_antigua':
+        "Il existe une copie isolée des données de WolfCore Dev (d'une exécution dans un paquet MSIX) : ce n'est pas le dossier réel et elle peut contenir d'anciennes données. Examinez-la et supprimez-la à la main si vous n'en avez pas besoin.",
       'doctor.vcredist_ausente':
         'Microsoft Visual C++ 2015-2022 (x64) manque : PHP et d’autres services ne démarrent pas sans lui.',
       'doctor.enlazador_msvc_ausente':
@@ -5338,7 +5346,8 @@ export const fr: Textos = {
     gravedades: { error: 'Erreurs', aviso: 'Avertissements', info: 'Informations' },
     evidencia: 'Ce qui a été constaté',
     evidencias: {
-      entorno_virtualizado: 'Paquet ou copie isolée : {paquete}',
+      proceso_aislado: 'Paquet : {paquete}',
+      copia_aislada: 'Copie isolée : {ruta}',
       texto: '{texto}',
       puerto_dueno: 'Port {puerto} : {proceso} (PID {pid})',
       puerto_dueno_exe: 'Port {puerto} : {proceso} (PID {pid}) — {ejecutable}',
@@ -7611,8 +7620,8 @@ export const fr: Textos = {
     notas: 'Nouveautés',
     smartscreen:
       "Windows peut afficher un avertissement SmartScreen car WolfCore Dev n'est pas encore signé avec un certificat de signature de code. Le téléchargement est vérifié avec une empreinte (sha512) avant l'installation.",
-    respaldo:
-      "Avant l'installation, une sauvegarde de vos réglages est enregistrée, sans mots de passe ni bases de données. Rien n'est installé sans votre confirmation.",
+    respaldoSinBases:
+      "Avant l'installation, une sauvegarde de vos réglages est enregistrée. Elle n'inclut ni les bases de données ni les mots de passe : faites votre propre sauvegarde des bases si nécessaire. Rien n'est installé sans votre confirmation.",
     masTarde: 'Plus tard',
     omitir: 'Ignorer cette version',
     actualizarAhora: 'Mettre à jour maintenant',
@@ -7621,6 +7630,9 @@ export const fr: Textos = {
     lista:
       "La mise à jour est téléchargée et vérifiée. À l'installation, WolfCore Dev se ferme puis se rouvre.",
     ajustes: {
+      sinClave:
+        "Les mises à jour sont désactivées : cette version n'a pas de clé de publication configurée et ne peut donc pas vérifier l'authenticité d'une nouvelle version. Vous pouvez consulter les versions publiées sur GitHub et les installer à la main.",
+      abrirPagina: 'Ouvrir la page des versions',
       descripcion:
         "WolfCore Dev ne cherche de nouvelles versions que parmi celles publiées officiellement sur GitHub et n'en installe jamais sans votre confirmation.",
       buscarAlAbrir: 'Rechercher les mises à jour au démarrage',

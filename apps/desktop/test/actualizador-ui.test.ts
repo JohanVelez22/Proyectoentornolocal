@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EstadoActualizador } from '@pel/core';
 import type { ApiEntorno } from '../src/shared/api';
+import { diccionarios } from '../src/renderer/i18n';
 import { useActualizador } from '../src/renderer/stores/actualizador';
 
 const base: EstadoActualizador = {
@@ -34,6 +35,7 @@ function montar(inicial: EstadoActualizador = base) {
     omitir: vi.fn(async () => base),
     olvidarOmitida: vi.fn(async () => base),
     configurar: vi.fn(async () => ({ ...base, buscarAlAbrir: false })),
+    abrirPagina: vi.fn(async () => undefined),
   };
   vi.stubGlobal('window', {
     entorno: {
@@ -131,6 +133,18 @@ describe('store del actualizador', () => {
     expect(s.errorTexto).not.toBeNull();
   });
 
+  it('sin clave de publicación: no abre diálogo y la página de versiones se abre por el IPC', async () => {
+    const { actualizador, emitir } = montar({ ...base, fase: 'sin_clave' });
+    const s = useActualizador();
+    await s.iniciar();
+    expect(s.estado?.fase).toBe('sin_clave');
+    expect(s.dialogo).toBe(false);
+    emitir({ ...base, fase: 'sin_clave' });
+    expect(s.dialogo).toBe(false);
+    await s.abrirPagina();
+    expect(actualizador.abrirPagina).toHaveBeenCalledTimes(1);
+  });
+
   it('configurar y olvidarOmitida usan el IPC y actualizan el estado', async () => {
     const { actualizador } = montar();
     const s = useActualizador();
@@ -161,6 +175,20 @@ describe('componentes del actualizador (estructura)', () => {
     }
     // Los datos del núcleo se pintan como texto, nunca como HTML.
     expect(d).not.toContain('v-html');
+  });
+
+  it('el diálogo dice que el respaldo no incluye las bases de datos', () => {
+    expect(leer('componentes/DialogoActualizacion.vue')).toContain('t.respaldoSinBases');
+    for (const [id, d] of Object.entries(diccionarios)) {
+      const t = (d as unknown as { actualizaciones: { respaldoSinBases: string } }).actualizaciones;
+      expect(t.respaldoSinBases, id).toBeTruthy();
+    }
+  });
+
+  it('Ajustes ofrece solo la página de versiones cuando no hay clave', () => {
+    const s = leer('componentes/SeccionActualizaciones.vue');
+    expect(s).toContain("'sin_clave'");
+    expect(s).toContain('act.abrirPagina()');
   });
 
   it('Ajustes tiene la sección Actualizaciones en el índice', () => {

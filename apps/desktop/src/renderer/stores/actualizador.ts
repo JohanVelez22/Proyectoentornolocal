@@ -69,6 +69,11 @@ export const useActualizador = defineStore('actualizador', () => {
     await ejecutar('instalar', () => api().actualizador.instalar(true));
   }
 
+  /** Sin clave de publicación: solo la página de versiones de GitHub (dirección fija en el main). */
+  async function abrirPagina(): Promise<void> {
+    await ejecutar('comprobar', () => api().actualizador.abrirPagina());
+  }
+
   function masTarde(): void {
     pospuesta = estado.value?.nueva ?? null;
     dialogo.value = false;
@@ -107,6 +112,7 @@ export const useActualizador = defineStore('actualizador', () => {
     iniciar,
     detener,
     comprobarAhora,
+    abrirPagina,
     actualizarAhora,
     instalar,
     masTarde,

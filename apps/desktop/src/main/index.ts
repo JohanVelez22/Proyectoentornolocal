@@ -36,6 +36,8 @@ import { programarDoctorAlIniciar } from './doctorInicio';
 import electronUpdater from 'electron-updater';
 import { ServicioActualizador, type MotorActualizacion } from './actualizador';
 import { crearMotorElectron } from './actualizadorElectron';
+import { claveConfigurada } from './claveFirma';
+import { crearConfirmarActualizacion } from './confirmarActualizacion';
 import { ControlMetricas, registrarIpc } from './ipc';
 import { AlmacenSecretos } from './secretos';
 import { crearOrdenes, ordenDeArgs } from './ordenes';
@@ -584,18 +586,28 @@ if (errorCarpetaDatos !== null) {
         : motorInactivo,
       versionActual: () => app.getVersion(),
       empaquetada: app.isPackaged,
+      // Sin clave pública de publicación embebida, el actualizador queda desactivado.
+      claveConfigurada: claveConfigurada(),
+      // El `true` de la ventana no basta: la instalación se confirma en un diálogo nativo.
+      confirmarInstalacion: crearConfirmarActualizacion({
+        mostrar: (o) => dialog.showMessageBox(o),
+        textos: () => textosMain(idioma),
+      }),
       leer: () => n.configActualizaciones(),
       guardar: (c) => n.guardarActualizaciones(c),
       respaldoPrevio: () => n.respaldoPreActualizacion(app.getVersion()),
       emitir: (e) => n.eventos.emit('actualizador:estado', e),
     });
-    void actualizador.iniciar().then((e) => {
-      if (!app.isPackaged || !e.buscarAlAbrir) return;
-      // Un poco después de abrir, para no competir con el arranque de los servicios.
-      setTimeout(() => {
-        if (!saliendo) void actualizador.comprobar().catch(() => undefined);
-      }, 15_000).unref();
-    });
+    void actualizador
+      .iniciar()
+      .then((e) => {
+        if (!app.isPackaged || !e.buscarAlAbrir || e.fase === 'sin_clave') return;
+        // Un poco después de abrir, para no competir con el arranque de los servicios.
+        setTimeout(() => {
+          if (!saliendo) void actualizador.comprobar().catch(() => undefined);
+        }, 15_000).unref();
+      })
+      .catch((e: unknown) => console.error('Actualizador:', e instanceof Error ? e.message : e));
     registrarIpc(
       n,
       ipcMain,

@@ -465,6 +465,7 @@ const api: ApiEntorno = {
     omitir: (version) => invocar('actualizador.omitir', version),
     olvidarOmitida: () => invocar('actualizador.olvidarOmitida'),
     configurar: (ajustes) => invocar('actualizador.configurar', ajustes),
+    abrirPagina: () => invocar('actualizador.abrirPagina'),
   },
   git: {
     disponible: () => invocar('git.disponible'),

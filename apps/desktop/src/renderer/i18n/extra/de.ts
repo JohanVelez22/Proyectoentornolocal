@@ -36,6 +36,14 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'actualizador.sin_clave':
+        'Aktualisierungen sind deaktiviert: Diese Version enthält keinen konfigurierten Veröffentlichungsschlüssel.',
+      'actualizador.firma_invalida':
+        'Die Signatur der neuen Version konnte nicht geprüft werden (fehlt, stimmt nicht überein oder stammt von einem anderen Schlüssel): Es wurde nichts heruntergeladen oder installiert.',
+      'actualizador.url_no_permitida':
+        'Die neue Version verweist auf einen Download außerhalb von GitHub: Sie wurde abgelehnt und es wurde nichts installiert.',
+      'doctor.copia_aislada_antigua':
+        'Es gibt eine isolierte Kopie der WolfCore-Dev-Daten (aus einem Lauf innerhalb eines MSIX-Pakets): Sie ist nicht der echte Ordner und kann alte Daten enthalten. Prüfen Sie sie und löschen Sie sie von Hand, wenn Sie sie nicht brauchen.',
       'asistentes.cli_inactiva':
         'Um {asistente} zu verbinden, wird der Befehl wolf benötigt: Fügen Sie ihn in den Einstellungen zum PATH hinzu und versuchen Sie es erneut.',
       'cli.mcp_apagado':
@@ -1589,7 +1597,8 @@ export const deExtra: TextosParciales = {
       discos: 'Zustand der Laufwerke',
     },
     evidencias: {
-      entorno_virtualizado: 'Paket oder isolierte Kopie: {paquete}',
+      proceso_aislado: 'Paket: {paquete}',
+      copia_aislada: 'Isolierte Kopie: {ruta}',
       disco_modelo: '{modelo} (Laufwerk {numero})',
       disco_estado: 'Windows meldet den Zustand {estado}.',
       disco_operacional: 'Betriebsstatus: {estado}.',
@@ -2477,8 +2486,8 @@ export const deExtra: TextosParciales = {
     notas: 'Neuerungen',
     smartscreen:
       'Windows zeigt möglicherweise eine SmartScreen-Warnung an, weil WolfCore Dev noch nicht mit einem Codesignaturzertifikat signiert ist. Der Download wird vor der Installation mit einer Prüfsumme (sha512) verifiziert.',
-    respaldo:
-      'Vor der Installation wird eine Sicherung Ihrer Einstellungen gespeichert, ohne Passwörter und Datenbanken. Ohne Ihre Bestätigung wird nichts installiert.',
+    respaldoSinBases:
+      'Vor der Installation wird eine Sicherung Ihrer Einstellungen gespeichert. Sie enthält weder die Datenbanken noch die Passwörter: Erstellen Sie bei Bedarf eine eigene Sicherung der Datenbanken. Ohne Ihre Bestätigung wird nichts installiert.',
     masTarde: 'Später',
     omitir: 'Diese Version überspringen',
     actualizarAhora: 'Jetzt aktualisieren',
@@ -2487,6 +2496,9 @@ export const deExtra: TextosParciales = {
     lista:
       'Die Aktualisierung ist heruntergeladen und verifiziert. Bei der Installation wird WolfCore Dev geschlossen und erneut geöffnet.',
     ajustes: {
+      sinClave:
+        'Aktualisierungen sind deaktiviert: Diese Version enthält keinen konfigurierten Veröffentlichungsschlüssel und kann daher nicht prüfen, ob eine neue Version echt ist. Sie können die auf GitHub veröffentlichten Versionen ansehen und von Hand installieren.',
+      abrirPagina: 'Seite mit den Versionen öffnen',
       descripcion:
         'WolfCore Dev sucht nur unter den offiziell auf GitHub veröffentlichten Versionen nach neuen und installiert nie eine ohne Ihre Bestätigung.',
       buscarAlAbrir: 'Beim Start nach Updates suchen',

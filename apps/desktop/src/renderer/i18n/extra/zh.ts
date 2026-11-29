@@ -30,6 +30,12 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'actualizador.sin_clave': '更新已关闭：此版本未配置发布密钥。',
+      'actualizador.firma_invalida':
+        '无法验证新版本的签名（缺失、不匹配或来自其他密钥）：未下载也未安装任何内容。',
+      'actualizador.url_no_permitida': '新版本指向 GitHub 之外的下载：已拒绝，未安装任何内容。',
+      'doctor.copia_aislada_antigua':
+        '存在 WolfCore Dev 数据的隔离副本（来自曾在 MSIX 包内运行的那次）：它不是真实文件夹，可能包含旧数据。请检查，如不需要请手动删除。',
       'asistentes.cli_inactiva':
         '要连接 {asistente}，需要 wolf 命令：请在“设置”中将其添加到 PATH 后重试。',
       'cli.mcp_apagado': 'WolfCore Dev 的 MCP 服务器已关闭。请在“设置 › MCP 服务器”中开启后重试。',
@@ -1337,7 +1343,8 @@ export const zhExtra: TextosParciales = {
       discos: '磁盘健康状况',
     },
     evidencias: {
-      entorno_virtualizado: '包或隔离副本：{paquete}',
+      proceso_aislado: '包：{paquete}',
+      copia_aislada: '隔离副本：{ruta}',
       disco_modelo: '{modelo}（磁盘 {numero}）',
       disco_estado: 'Windows 报告状态为 {estado}。',
       disco_operacional: '运行状态：{estado}。',
@@ -2125,7 +2132,8 @@ export const zhExtra: TextosParciales = {
     notas: '新功能',
     smartscreen:
       '由于 WolfCore Dev 尚未使用代码签名证书签名，Windows 可能会显示 SmartScreen 警告。安装前会用校验和（sha512）验证下载内容。',
-    respaldo: '安装前会保存您的设置备份（不含密码和数据库）。未经您确认，不会安装任何内容。',
+    respaldoSinBases:
+      '安装前会保存您的设置备份。备份不包含数据库和密码：如有需要，请自行备份数据库。未经您确认，不会安装任何内容。',
     masTarde: '稍后',
     omitir: '跳过此版本',
     actualizarAhora: '立即更新',
@@ -2133,6 +2141,9 @@ export const zhExtra: TextosParciales = {
     descargando: (porcentaje: number) => `正在下载… ${porcentaje}%`,
     lista: '更新已下载并通过验证。安装时 WolfCore Dev 会关闭并重新打开。',
     ajustes: {
+      sinClave:
+        '更新已关闭：此版本未配置发布密钥，无法验证新版本是否真实。您可以查看 GitHub 上发布的版本并手动安装。',
+      abrirPagina: '打开版本页面',
       descripcion: 'WolfCore Dev 只在 GitHub 上正式发布的版本中查找新版本，未经您确认绝不会安装。',
       buscarAlAbrir: '启动时检查更新',
       buscarAhora: '立即检查',

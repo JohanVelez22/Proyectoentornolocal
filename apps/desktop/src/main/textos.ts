@@ -3,6 +3,10 @@ import { IDIOMAS_UI, type IdiomaUi } from '@pel/core';
 /** Textos del proceso principal (bandeja y diálogos nativos) en los idiomas de la interfaz. */
 const TEXTOS = {
   es: {
+    actTitulo: 'Instalar la actualización',
+    actMensaje:
+      'WolfCore Dev se cerrará para instalar la versión {version} y los servicios encendidos se apagarán. Antes se guarda un respaldo de su configuración. ¿Continuar?',
+    actInstalar: 'Instalar y reiniciar',
     abrir: 'Abrir',
     iniciarTodo: 'Iniciar todo',
     detenerTodo: 'Detener todo',
@@ -42,6 +46,10 @@ const TEXTOS = {
     capturaNoDisponible: 'La captura de pantalla no está disponible en este equipo.',
   },
   en: {
+    actTitulo: 'Install the update',
+    actMensaje:
+      'WolfCore Dev will close to install version {version} and any running services will be stopped. A backup of your settings is saved first. Continue?',
+    actInstalar: 'Install and restart',
     abrir: 'Open',
     iniciarTodo: 'Start all',
     detenerTodo: 'Stop all',
@@ -81,6 +89,10 @@ const TEXTOS = {
     capturaNoDisponible: 'Screen capture is not available on this computer.',
   },
   pt: {
+    actTitulo: 'Instalar a atualização',
+    actMensaje:
+      'O WolfCore Dev será fechado para instalar a versão {version} e os serviços ligados serão desligados. Antes, é guardado um backup das suas configurações. Continuar?',
+    actInstalar: 'Instalar e reiniciar',
     abrir: 'Abrir',
     iniciarTodo: 'Iniciar tudo',
     detenerTodo: 'Parar tudo',
@@ -120,6 +132,10 @@ const TEXTOS = {
     capturaNoDisponible: 'A captura de tela não está disponível neste computador.',
   },
   fr: {
+    actTitulo: 'Installer la mise à jour',
+    actMensaje:
+      'WolfCore Dev va se fermer pour installer la version {version} et les services en marche seront arrêtés. Une sauvegarde de vos réglages est faite avant. Continuer ?',
+    actInstalar: 'Installer et redémarrer',
     abrir: 'Ouvrir',
     iniciarTodo: 'Tout démarrer',
     detenerTodo: 'Tout arrêter',
@@ -160,6 +176,10 @@ const TEXTOS = {
     capturaNoDisponible: 'La capture d’écran n’est pas disponible sur cet ordinateur.',
   },
   de: {
+    actTitulo: 'Aktualisierung installieren',
+    actMensaje:
+      'WolfCore Dev wird geschlossen, um Version {version} zu installieren, und laufende Dienste werden beendet. Vorher wird eine Sicherung Ihrer Einstellungen gespeichert. Fortfahren?',
+    actInstalar: 'Installieren und neu starten',
     abrir: 'Öffnen',
     iniciarTodo: 'Alle starten',
     detenerTodo: 'Alle stoppen',
@@ -199,6 +219,10 @@ const TEXTOS = {
     capturaNoDisponible: 'Die Bildschirmaufnahme ist auf diesem Computer nicht verfügbar.',
   },
   it: {
+    actTitulo: "Installare l'aggiornamento",
+    actMensaje:
+      'WolfCore Dev si chiuderà per installare la versione {version} e i servizi attivi verranno spenti. Prima viene salvato un backup delle sue impostazioni. Continuare?',
+    actInstalar: 'Installa e riavvia',
     abrir: 'Apri',
     iniciarTodo: 'Avvia tutto',
     detenerTodo: 'Ferma tutto',
@@ -238,6 +262,10 @@ const TEXTOS = {
     capturaNoDisponible: "L'acquisizione dello schermo non è disponibile su questo computer.",
   },
   ru: {
+    actTitulo: 'Установить обновление',
+    actMensaje:
+      'WolfCore Dev закроется, чтобы установить версию {version}, а запущенные службы будут остановлены. Перед этим сохраняется резервная копия ваших настроек. Продолжить?',
+    actInstalar: 'Установить и перезапустить',
     abrir: 'Открыть',
     iniciarTodo: 'Запустить всё',
     detenerTodo: 'Остановить всё',
@@ -276,6 +304,10 @@ const TEXTOS = {
     capturaNoDisponible: 'Захват экрана недоступен на этом компьютере.',
   },
   zh: {
+    actTitulo: '安装更新',
+    actMensaje:
+      'WolfCore Dev 将关闭以安装版本 {version}，正在运行的服务将被停止。此前会保存您的设置备份。是否继续？',
+    actInstalar: '安装并重启',
     abrir: '打开',
     iniciarTodo: '全部启动',
     detenerTodo: '全部停止',
@@ -312,6 +344,10 @@ const TEXTOS = {
     capturaNoDisponible: '此电脑无法使用屏幕截图。',
   },
   ja: {
+    actTitulo: 'アップデートのインストール',
+    actMensaje:
+      'バージョン {version} をインストールするため WolfCore Dev を終了し、実行中のサービスを停止します。事前に設定のバックアップを保存します。続行しますか？',
+    actInstalar: 'インストールして再起動',
     abrir: '開く',
     iniciarTodo: 'すべて起動',
     detenerTodo: 'すべて停止',
@@ -350,6 +386,10 @@ const TEXTOS = {
     capturaNoDisponible: 'このコンピューターでは画面キャプチャを利用できません。',
   },
   ko: {
+    actTitulo: '업데이트 설치',
+    actMensaje:
+      '버전 {version}을(를) 설치하기 위해 WolfCore Dev가 종료되고 실행 중인 서비스가 중지됩니다. 먼저 설정 백업이 저장됩니다. 계속하시겠습니까?',
+    actInstalar: '설치 후 다시 시작',
     abrir: '열기',
     iniciarTodo: '모두 시작',
     detenerTodo: '모두 중지',
@@ -389,6 +429,10 @@ const TEXTOS = {
     capturaNoDisponible: '이 컴퓨터에서는 화면 캡처를 사용할 수 없습니다.',
   },
   hi: {
+    actTitulo: 'अपडेट इंस्टॉल करें',
+    actMensaje:
+      'संस्करण {version} इंस्टॉल करने के लिए WolfCore Dev बंद होगा और चल रही सेवाएँ रोक दी जाएँगी। पहले आपकी सेटिंग्स का बैकअप सहेजा जाता है। जारी रखें?',
+    actInstalar: 'इंस्टॉल करें और पुनः आरंभ करें',
     abrir: 'खोलें',
     iniciarTodo: 'सभी शुरू करें',
     detenerTodo: 'सभी बंद करें',
@@ -426,6 +470,10 @@ const TEXTOS = {
     capturaNoDisponible: 'इस कंप्यूटर पर स्क्रीन कैप्चर उपलब्ध नहीं है।',
   },
   tr: {
+    actTitulo: 'Güncellemeyi yükle',
+    actMensaje:
+      'WolfCore Dev, {version} sürümünü yüklemek için kapanacak ve çalışan hizmetler durdurulacak. Önce ayarlarınızın bir yedeği kaydedilir. Devam edilsin mi?',
+    actInstalar: 'Yükle ve yeniden başlat',
     abrir: 'Aç',
     iniciarTodo: 'Tümünü başlat',
     detenerTodo: 'Tümünü durdur',
@@ -465,6 +513,10 @@ const TEXTOS = {
     capturaNoDisponible: 'Ekran yakalama bu bilgisayarda kullanılamıyor.',
   },
   id: {
+    actTitulo: 'Pasang pembaruan',
+    actMensaje:
+      'WolfCore Dev akan ditutup untuk memasang versi {version} dan layanan yang berjalan akan dihentikan. Cadangan pengaturan Anda disimpan lebih dulu. Lanjutkan?',
+    actInstalar: 'Pasang dan mulai ulang',
     abrir: 'Buka',
     iniciarTodo: 'Mulai semua',
     detenerTodo: 'Hentikan semua',
@@ -505,6 +557,10 @@ const TEXTOS = {
     capturaNoDisponible: 'Tangkapan layar tidak tersedia di komputer ini.',
   },
   pl: {
+    actTitulo: 'Zainstaluj aktualizację',
+    actMensaje:
+      'WolfCore Dev zamknie się, aby zainstalować wersję {version}, a uruchomione usługi zostaną zatrzymane. Wcześniej zapisywana jest kopia zapasowa ustawień. Kontynuować?',
+    actInstalar: 'Zainstaluj i uruchom ponownie',
     abrir: 'Otwórz',
     iniciarTodo: 'Uruchom wszystko',
     detenerTodo: 'Zatrzymaj wszystko',
@@ -545,6 +601,10 @@ const TEXTOS = {
     capturaNoDisponible: 'Przechwytywanie ekranu nie jest dostępne na tym komputerze.',
   },
   nl: {
+    actTitulo: 'Update installeren',
+    actMensaje:
+      'WolfCore Dev wordt gesloten om versie {version} te installeren en draaiende diensten worden gestopt. Eerst wordt een back-up van uw instellingen opgeslagen. Doorgaan?',
+    actInstalar: 'Installeren en opnieuw starten',
     abrir: 'Openen',
     iniciarTodo: 'Alles starten',
     detenerTodo: 'Alles stoppen',
@@ -584,6 +644,10 @@ const TEXTOS = {
     capturaNoDisponible: 'Schermopname is niet beschikbaar op deze computer.',
   },
   uk: {
+    actTitulo: 'Встановити оновлення',
+    actMensaje:
+      'WolfCore Dev закриється, щоб встановити версію {version}, а запущені служби буде зупинено. Перед цим зберігається резервна копія ваших налаштувань. Продовжити?',
+    actInstalar: 'Встановити й перезапустити',
     abrir: 'Відкрити',
     iniciarTodo: 'Запустити все',
     detenerTodo: 'Зупинити все',

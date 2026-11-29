@@ -39,6 +39,7 @@ import {
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
 import type { ServicioActualizador } from './actualizador';
+import { URL_RELEASES } from './actualizadorElectron';
 import type { ServicioCaptura } from './captura';
 import { SECRETOS_NO_DISPONIBLES, type AlmacenSecretos } from './secretos';
 import {
@@ -1457,6 +1458,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
     }),
   // ---- Actualizador de la app (F3): el renderer no elige repositorio ni opciones ----
   'actualizador.estado': (_n, s) => s.actualizador().estado(),
+  // Sin clave de publicación solo se ofrece la página de versiones: URL fija, el renderer no manda nada.
+  'actualizador.abrirPagina': (_n, s) => s.abrirUrl(URL_RELEASES),
   'actualizador.comprobar': (_n, s) => s.actualizador().comprobar({ manual: true }),
   'actualizador.descargar': (_n, s) => s.actualizador().descargar(),
   'actualizador.instalar': (_n, s, confirmado) =>

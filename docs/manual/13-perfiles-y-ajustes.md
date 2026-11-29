@@ -59,6 +59,8 @@ La tarjeta **Respaldo y perfiles** permite mover su entorno a otro equipo sin ex
 
 - Al abrir la aplicación (si la casilla **Buscar actualizaciones al abrir** está marcada) aparece una ventana con **Actualizar ahora**, **Más tarde** y **Omitir esta versión**. «Más tarde» no guarda nada; «Omitir» no vuelve a avisar de esa versión (sí de una más nueva) y se deshace con **Volver a avisar**.
 - **Actualizar ahora** descarga el instalador y comprueba su huella (sha512); todavía no instala. Después aparece **Instalar y reiniciar**: antes de instalar se guarda un respaldo de su configuración (sin contraseñas ni bases de datos) en `respaldos\actualizacion`, y si el respaldo falla no se instala nada.
+- **Autenticidad:** cada versión nueva debe llevar una firma (Ed25519) de quien publica; sin ella o si no coincide, no se descarga ni se instala. Mientras la versión instalada no trae la clave de publicación configurada, el actualizador está desactivado: Ajustes solo ofrece **Abrir la página de versiones** para descargar a mano.
+- Justo antes de instalar, un diálogo nativo de WolfCore Dev vuelve a pedir confirmación. El respaldo previo no incluye las bases de datos ni las contraseñas.
 - WolfCore Dev todavía no está firmado con un certificado de código, así que Windows puede mostrar una advertencia de SmartScreen al ejecutar el instalador.
 
 ### 4. Liberar memoria

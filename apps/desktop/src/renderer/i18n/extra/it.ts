@@ -35,6 +35,14 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'actualizador.sin_clave':
+        'Gli aggiornamenti sono disattivati: questa versione non ha una chiave di pubblicazione configurata.',
+      'actualizador.firma_invalida':
+        "Non è stato possibile verificare la firma della nuova versione (manca, non corrisponde o è di un'altra chiave): non è stato scaricato né installato nulla.",
+      'actualizador.url_no_permitida':
+        'La nuova versione punta a un download fuori da GitHub: è stata rifiutata e non è stato installato nulla.',
+      'doctor.copia_aislada_antigua':
+        'Esiste una copia isolata dei dati di WolfCore Dev (di quando è stato eseguito in un pacchetto MSIX): non è la cartella reale e può contenere dati vecchi. La controlli e la elimini a mano se non le serve.',
       'asistentes.cli_inactiva':
         'Per collegare {asistente} serve il comando wolf: lo aggiunga al PATH da Impostazioni e riprovi.',
       'cli.mcp_apagado':
@@ -1558,7 +1566,8 @@ export const itExtra: TextosParciales = {
       discos: 'Stato di salute dei dischi',
     },
     evidencias: {
-      entorno_virtualizado: 'Pacchetto o copia isolata: {paquete}',
+      proceso_aislado: 'Pacchetto: {paquete}',
+      copia_aislada: 'Copia isolata: {ruta}',
       disco_modelo: '{modelo} (disco {numero})',
       disco_estado: 'Windows segnala lo stato {estado}.',
       disco_operacional: 'Stato operativo: {estado}.',
@@ -2437,8 +2446,8 @@ export const itExtra: TextosParciales = {
     notas: 'Novità',
     smartscreen:
       "Windows può mostrare un avviso di SmartScreen perché WolfCore Dev non è ancora firmato con un certificato di firma del codice. Il download viene verificato con un'impronta (sha512) prima dell'installazione.",
-    respaldo:
-      'Prima di installare viene salvato un backup delle sue impostazioni, senza password né database. Nulla viene installato senza la sua conferma.',
+    respaldoSinBases:
+      'Prima di installare viene salvato un backup delle sue impostazioni. Non include i database né le password: se serve, faccia un backup dei database per conto suo. Nulla viene installato senza la sua conferma.',
     masTarde: 'Più tardi',
     omitir: 'Salta questa versione',
     actualizarAhora: 'Aggiorna ora',
@@ -2447,6 +2456,9 @@ export const itExtra: TextosParciales = {
     lista:
       "L'aggiornamento è stato scaricato e verificato. Durante l'installazione, WolfCore Dev si chiude e si riapre.",
     ajustes: {
+      sinClave:
+        "Gli aggiornamenti sono disattivati: questa versione non ha una chiave di pubblicazione configurata e non può quindi verificare l'autenticità di una nuova versione. Può consultare le versioni pubblicate su GitHub e installarle a mano.",
+      abrirPagina: 'Apri la pagina delle versioni',
       descripcion:
         'WolfCore Dev cerca nuove versioni solo tra quelle pubblicate ufficialmente su GitHub e non ne installa mai una senza la sua conferma.',
       buscarAlAbrir: "Cerca aggiornamenti all'avvio",

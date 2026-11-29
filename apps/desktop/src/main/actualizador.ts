@@ -39,6 +39,16 @@ export interface DepsActualizador {
   versionActual(): string;
   /** `app.isPackaged`: en desarrollo no se consulta nada. */
   empaquetada: boolean;
+  /**
+   * ¿Hay una clave pública de publicación embebida? Sin ella el actualizador queda desactivado:
+   * no consulta, no descarga y no instala (ver `claveFirma.ts`).
+   */
+  claveConfigurada: boolean;
+  /**
+   * Confirmación NATIVA (diálogo del proceso principal) justo antes de instalar: el `true` que manda
+   * la ventana no basta. `false` si el usuario cancela.
+   */
+  confirmarInstalacion(version: string): Promise<boolean>;
   leer(): Promise<ConfigActualizaciones>;
   guardar(cambios: Partial<ConfigActualizaciones>): Promise<void>;
   /** Respaldo del entorno antes de instalar; devuelve su ruta. Si lanza, no se instala. */
@@ -115,11 +125,17 @@ export class ServicioActualizador {
   /** Carga los ajustes guardados (para el estado inicial y la comprobación al abrir). */
   async iniciar(): Promise<EstadoActualizador> {
     this.cfg = await this.d.leer();
+    if (!this.d.claveConfigurada) this.fase = 'sin_clave';
     return this.estado();
   }
 
   comprobar(o: { manual?: boolean } = {}): Promise<EstadoActualizador> {
     if (!this.d.empaquetada) return Promise.resolve(this.estado());
+    // Sin clave de publicación no se consulta ni se descarga nada.
+    if (!this.d.claveConfigurada) {
+      this.fase = 'sin_clave';
+      return Promise.resolve(this.publicar());
+    }
     // Con una descarga en curso o lista no se vuelve a preguntar.
     if (this.fase === 'descargando' || this.fase === 'lista') return Promise.resolve(this.estado());
     this.enCurso ??= this.consultar(o.manual === true).finally(() => {
@@ -160,6 +176,7 @@ export class ServicioActualizador {
 
   /** «Actualizar ahora»: descarga y verifica, pero NO instala. */
   async descargar(): Promise<EstadoActualizador> {
+    this.exigirClave();
     if (this.fase !== 'disponible') {
       throw new ErrorWolf(
         'actualizador.sin_actualizacion',
@@ -194,9 +211,12 @@ export class ServicioActualizador {
         'Confirme la acción en el diálogo antes de continuar.',
       );
     }
+    this.exigirClave();
     if (this.fase !== 'lista') {
       throw new ErrorWolf('actualizador.sin_actualizacion', 'No hay una actualización lista.');
     }
+    // Diálogo nativo del proceso principal: si se cancela, no pasa nada (sigue lista).
+    if (!(await this.d.confirmarInstalacion(this.nueva ?? ''))) return;
     try {
       await this.d.respaldoPrevio();
     } catch {
@@ -209,6 +229,15 @@ export class ServicioActualizador {
       );
     }
     this.d.motor.instalar();
+  }
+
+  private exigirClave(): void {
+    if (!this.d.claveConfigurada) {
+      throw new ErrorWolf(
+        'actualizador.sin_clave',
+        'No hay una clave de publicación configurada: el actualizador está desactivado.',
+      );
+    }
   }
 
   async omitir(version: string): Promise<EstadoActualizador> {

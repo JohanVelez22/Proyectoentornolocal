@@ -129,6 +129,20 @@ Plan: `docs/superpowers/plans/2026-11-29-etapa-f3.md`. Decisiones:
 - **Doctor:** revisión `virtualizacion` (copia aislada MSIX), ver §3.2.
 - **Pruebas pendientes con el usuario:** actualización real con una release de prueba (ventana al abrir, «Más tarde», «Omitir», respaldo previo, SmartScreen); abrir Claude Desktop y Cursor por fuera de la app y comprobar que ven las herramientas; que `claude_desktop_config.json` no tenga el token y haya copia `.bak`; que el instalador real arranque `wolf.exe mcp` con entrada y salida heredadas.
 
+### 4.1d Firma de las actualizaciones (F3, revisión)
+
+Las releases de GitHub no bastan como prueba de autenticidad: alguien con acceso al repositorio podría subir un `latest.yml` y un instalador coherentes. Por eso el actualizador exige una firma Ed25519 de `latest.yml` (que lleva el sha512 del instalador) con una **clave pública embebida** en `apps/desktop/src/main/claveFirma.ts` (`CLAVE_PUBLICA_RELEASES`).
+
+- **Mientras esa constante esté vacía, el actualizador está desactivado**: no consulta ni descarga nada; Ajustes › Actualizaciones muestra «sin clave de publicación» y solo ofrece abrir la página de versiones de GitHub.
+- **Generar el par de claves (lo hace el usuario, una vez):**
+  1. `node scripts/generar-clave-publicacion.mjs C:\Claves\wolfcore` (una carpeta FUERA del repositorio). Pide una frase de al menos 12 caracteres por consola (sin eco, dos veces), guarda la privada cifrada en `wolfcore-publicacion.key.pem` (PKCS#8, aes-256-cbc) e imprime solo la clave pública.
+  2. Pegar esa clave pública en `CLAVE_PUBLICA_RELEASES` y hacer commit. La privada y la frase nunca van al repositorio, a los registros ni a los secretos de GitHub Actions; guarde copias de la privada y de la frase en un lugar seguro.
+- **Publicar una versión:** `npm run dist:win` (no publica nada), luego `WOLF_CLAVE_PRIVADA=<ruta del .pem> node scripts/firmar-release.mjs <ruta a latest.yml>` (pide la frase por consola) genera `latest.yml.sig`; se suben a la release de GitHub (tag `vX.Y.Z`) el instalador, `latest.yml` y `latest.yml.sig`.
+- **Rotar la clave:** las apps instaladas solo aceptan la clave embebida en ellas. Una clave nueva exige publicar una versión firmada con la clave VIEJA que lleve la pública nueva; las apps que la instalen pasan a aceptar la nueva.
+- **Si se pierde la privada (o se filtra):** las apps instaladas no pueden actualizarse solas a ninguna versión firmada con otra clave. Hay que generar un par nuevo, publicar una versión con la pública nueva y que el usuario la **instale a mano** (descargarla de la página de versiones); desde ahí vuelven las actualizaciones automáticas. Mientras tanto, no firme nada con una clave filtrada.
+- El certificado de código de Windows (SmartScreen) es aparte: `win.signtoolOptions.publisherName` está documentado, comentado, en `electron-builder.yml`.
+- Además: confirmación nativa (diálogo del proceso principal) antes de instalar, URLs de `latest.yml` solo relativas o https de GitHub, y `--publish never` en los scripts `dist*`.
+
 ### 4.2 Etapa F (solo Windows, primero)
 
 Del plan de etapas (`docs/superpowers/roadmap/2026-11-19-plan-etapas.md`) más lo que salió de la Etapa D:

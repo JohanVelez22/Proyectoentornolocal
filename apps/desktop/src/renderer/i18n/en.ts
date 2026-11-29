@@ -792,6 +792,14 @@ export const en: Textos = {
         'The WolfCore Dev MCP server is off. Turn it on in Settings › MCP server and try again.',
       'asistentes.cli_inactiva':
         'To connect {asistente} the wolf command is needed: add it to the PATH from Settings and try again.',
+      'actualizador.sin_clave':
+        'Updates are turned off: this version has no publishing key configured.',
+      'actualizador.firma_invalida':
+        'The signature of the new version could not be verified (it is missing, does not match or is from another key): nothing was downloaded or installed.',
+      'actualizador.url_no_permitida':
+        'The new version points to a download outside GitHub: it was rejected and nothing was installed.',
+      'doctor.copia_aislada_antigua':
+        'There is an isolated copy of the WolfCore Dev data (from a time it ran inside an MSIX package): it is not the real folder and may hold old data. Review it and delete it by hand if you do not need it.',
       'doctor.vcredist_ausente':
         'Microsoft Visual C++ 2015-2022 (x64) is missing: PHP and other services will not start without it.',
       'doctor.enlazador_msvc_ausente':
@@ -5167,7 +5175,8 @@ export const en: Textos = {
     gravedades: { error: 'Errors', aviso: 'Warnings', info: 'Information' },
     evidencia: 'What was seen',
     evidencias: {
-      entorno_virtualizado: 'Package or isolated copy: {paquete}',
+      proceso_aislado: 'Package: {paquete}',
+      copia_aislada: 'Isolated copy: {ruta}',
       texto: '{texto}',
       puerto_dueno: 'Port {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Port {puerto}: {proceso} (PID {pid}) — {ejecutable}',
@@ -7380,8 +7389,8 @@ export const en: Textos = {
     notas: 'What is new',
     smartscreen:
       'Windows may show a SmartScreen warning because WolfCore Dev is not yet signed with a code-signing certificate. The download is verified with a checksum (sha512) before it is installed.',
-    respaldo:
-      'Before installing, a backup of your settings is saved, without passwords or databases. Nothing is installed without your confirmation.',
+    respaldoSinBases:
+      'Before installing, a backup of your settings is saved. It does not include the databases or the passwords: make your own database backup if you need one. Nothing is installed without your confirmation.',
     masTarde: 'Later',
     omitir: 'Skip this version',
     actualizarAhora: 'Update now',
@@ -7390,6 +7399,9 @@ export const en: Textos = {
     lista:
       'The update is downloaded and verified. When you install it, WolfCore Dev closes and opens again.',
     ajustes: {
+      sinClave:
+        'Updates are turned off: this version has no publishing key configured, so it cannot check that a new version is authentic. You can see the versions published on GitHub and install them by hand.',
+      abrirPagina: 'Open the releases page',
       descripcion:
         'WolfCore Dev only looks for new versions among those officially published on GitHub, and never installs one without your confirmation.',
       buscarAlAbrir: 'Check for updates on startup',

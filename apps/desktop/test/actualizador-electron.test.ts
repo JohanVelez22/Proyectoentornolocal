@@ -3,22 +3,32 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import {
   REPO_ACTUALIZACIONES,
+  URL_RELEASES,
   crearMotorElectron,
+  urlPermitida,
   type AutoUpdaterMinimo,
 } from '../src/main/actualizadorElectron';
+import { firmar, generarPar } from '../../../scripts/lib/clavePublicacion.mjs';
 
-function falso(
-  o: { version?: string; notas?: unknown; falla?: Error; descargaFalla?: Error } = {},
-): AutoUpdaterMinimo & {
-  llamadas: string[];
-  feed: unknown[];
-  oyentes: Map<string, (p: never) => void>;
-} {
+const FRASE = 'una frase larga de prueba 123';
+const par = generarPar(FRASE);
+const otro = generarPar(FRASE);
+const SHA = 'c2hhNTEyLWRlLXBydWViYQ==';
+const YML = `version: 0.3.1\nfiles:\n  - url: WolfCore-Dev-Setup-0.3.1.exe\n    sha512: ${SHA}\n    size: 123\npath: WolfCore-Dev-Setup-0.3.1.exe\nsha512: ${SHA}\nreleaseDate: '2026-11-29T00:00:00.000Z'\n`;
+const BASE_URL = `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases/download/v0.3.1`;
+
+interface Opciones {
+  version?: string;
+  notas?: unknown;
+  files?: unknown;
+  descargaFalla?: Error;
+}
+
+function falso(o: Opciones = {}) {
   const llamadas: string[] = [];
   const feed: unknown[] = [];
   const oyentes = new Map<string, (p: never) => void>();
   const a = {
-    // Valores «de fábrica» de electron-updater: el motor tiene que apagarlos.
     autoDownload: true,
     autoInstallOnAppQuit: true,
     allowDowngrade: true,
@@ -33,9 +43,12 @@ function falso(
     },
     checkForUpdates: async () => {
       llamadas.push('comprobar');
-      if (o.falla) throw o.falla;
       return {
-        updateInfo: { version: o.version ?? '0.2.0', releaseNotes: o.notas ?? null },
+        updateInfo: {
+          version: o.version ?? '0.3.1',
+          releaseNotes: o.notas ?? null,
+          files: o.files ?? [{ url: 'WolfCore-Dev-Setup-0.3.1.exe', sha512: SHA, size: 123 }],
+        },
       };
     },
     downloadUpdate: async () => {
@@ -56,13 +69,50 @@ function falso(
       return a;
     },
   };
-  return a as unknown as ReturnType<typeof falso>;
+  return a as unknown as AutoUpdaterMinimo & typeof a;
+}
+
+/** `fetch` falso: responde por URL exacta; cualquier otra es un error de red. */
+function fetchDe(
+  mapa: Record<string, string | { cuerpo: string; url?: string; estado?: number }>,
+): typeof fetch & { pedidas: string[] } {
+  const pedidas: string[] = [];
+  const f = (async (url: string | URL) => {
+    const u = String(url);
+    pedidas.push(u);
+    const r = mapa[u];
+    if (r === undefined) return new Response('no', { status: 404 });
+    const {
+      cuerpo,
+      url: final,
+      estado,
+    } = typeof r === 'string' ? { cuerpo: r, url: undefined, estado: 200 } : { estado: 200, ...r };
+    const resp = new Response(cuerpo, { status: estado });
+    Object.defineProperty(resp, 'url', { value: final ?? u });
+    return resp;
+  }) as unknown as typeof fetch & { pedidas: string[] };
+  f.pedidas = pedidas;
+  return f;
+}
+
+const firmaBuena = (yml = YML): string => firmar(Buffer.from(yml), par.privadaPem, FRASE);
+const publicaciones = (yml = YML, firma = firmaBuena(yml)) => ({
+  [`${BASE_URL}/latest.yml`]: yml,
+  [`${BASE_URL}/latest.yml.sig`]: firma,
+});
+
+function motor(
+  a: AutoUpdaterMinimo,
+  f: typeof fetch = fetchDe(publicaciones()),
+  clave = par.publicaBase64,
+) {
+  return crearMotorElectron(a, () => undefined, { clavePublica: clave, fetch: f });
 }
 
 describe('crearMotorElectron: configuración segura', () => {
   it('apaga la descarga y la instalación automáticas, los downgrades y los prerelease', () => {
     const a = falso();
-    crearMotorElectron(a, () => undefined);
+    motor(a);
     expect(a.autoDownload).toBe(false);
     expect(a.autoInstallOnAppQuit).toBe(false);
     expect(a.allowDowngrade).toBe(false);
@@ -72,26 +122,49 @@ describe('crearMotorElectron: configuración segura', () => {
 
   it('solo habla con el repositorio fijo de GitHub y sin token', () => {
     const a = falso();
-    crearMotorElectron(a, () => undefined);
+    motor(a);
     expect(a.feed).toEqual([{ provider: 'github', ...REPO_ACTUALIZACIONES }]);
     const f = a.feed[0] as Record<string, unknown>;
     expect(f).not.toHaveProperty('token');
     expect(f).not.toHaveProperty('private');
   });
 
-  it('el repositorio coincide con el `publish` de electron-builder.yml', () => {
+  it('el repositorio coincide con el `publish` de electron-builder.yml y no hay token', () => {
     const yml = readFileSync(path.join(__dirname, '..', 'electron-builder.yml'), 'utf8');
     expect(yml).toMatch(/^publish:\s*$/m);
     expect(yml).toMatch(/^\s+provider:\s*github\s*$/m);
     expect(yml).toMatch(new RegExp(`^\\s+owner:\\s*${REPO_ACTUALIZACIONES.owner}\\s*$`, 'm'));
     expect(yml).toMatch(new RegExp(`^\\s+repo:\\s*${REPO_ACTUALIZACIONES.repo}\\s*$`, 'm'));
-    expect(yml).not.toMatch(/token/i);
+    expect(yml).not.toMatch(/^\s*token:/im);
+  });
+
+  it('ningún script de empaquetado publica por su cuenta y electron-builder está fijo', () => {
+    const pkg = JSON.parse(readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')) as {
+      scripts: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+    const dist = Object.entries(pkg.scripts).filter(([, v]) => v.includes('electron-builder'));
+    expect(dist.map(([k]) => k).sort()).toEqual(['dist', 'dist:dir', 'dist:win']);
+    for (const [k, v] of dist) expect(v, k).toContain('--publish never');
+    expect(pkg.devDependencies['electron-builder']).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
+  it('el certificado de código está documentado (publisherName) pero sin activar', () => {
+    const yml = readFileSync(path.join(__dirname, '..', 'electron-builder.yml'), 'utf8');
+    expect(yml).toContain('publisherName');
+    expect(yml).not.toMatch(/^\s+publisherName:/m);
+  });
+
+  it('la página de versiones es una URL https fija del repositorio', () => {
+    expect(URL_RELEASES).toBe(
+      `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases`,
+    );
   });
 
   it('el registro del motor enmascara secretos', () => {
     const lineas: string[] = [];
     const a = falso();
-    crearMotorElectron(a, (t) => lineas.push(t));
+    crearMotorElectron(a, (t) => lineas.push(t), { clavePublica: par.publicaBase64 });
     const logger = a.logger as { info(m: unknown): void; error(m: unknown): void };
     logger.info('bajando con ghp_abcdefghijklmnopqrstuvwxyz0123456789');
     logger.error(new Error('Bearer abcdefghijklmnopqrstuvwxyz0123456789ABCDEF falló'));
@@ -100,50 +173,179 @@ describe('crearMotorElectron: configuración segura', () => {
   });
 });
 
-describe('crearMotorElectron: operaciones', () => {
-  it('comprobar devuelve la versión y las notas sin etiquetas HTML', async () => {
-    const a = falso({ version: '0.3.1', notas: '<h2>Novedades</h2><p>Mejoras</p>' });
-    const m = crearMotorElectron(a, () => undefined);
+describe('urlPermitida: solo relativas o https de GitHub', () => {
+  it('acepta relativas y los hosts de GitHub', () => {
+    for (const u of [
+      'WolfCore-Dev-Setup-0.3.1.exe',
+      'sub/carpeta/instalador.exe',
+      'https://github.com/JohanVelez22/Proyectoentornolocal/releases/download/v1/x.exe',
+      'https://objects.githubusercontent.com/github-production-release-asset/x',
+      'https://release-assets.githubusercontent.com/github-production-release-asset/x',
+    ]) {
+      expect(urlPermitida(u), u).toBe(true);
+    }
+  });
+
+  it('rechaza http, otros hosts, protocolo relativo, esquemas raros y rutas con ..', () => {
+    for (const u of [
+      'http://github.com/x.exe',
+      'https://evil.test/x.exe',
+      'https://github.com.evil.test/x.exe',
+      'https://githubusercontent.com/x.exe',
+      'https://user@github.com@evil.test/x.exe',
+      '//evil.test/x.exe',
+      '\\\\servidor\\share\\x.exe',
+      'file:///C:/x.exe',
+      'ftp://github.com/x.exe',
+      '../fuera.exe',
+      'a/../../fuera.exe',
+      '',
+    ]) {
+      expect(urlPermitida(u), u).toBe(false);
+    }
+    expect(urlPermitida(42 as never)).toBe(false);
+  });
+});
+
+describe('crearMotorElectron: comprobar', () => {
+  it('devuelve la versión y las notas sin etiquetas HTML', async () => {
+    const m = motor(falso({ notas: '<h2>Novedades</h2><p>Mejoras</p>' }));
     expect(await m.comprobar()).toEqual({ version: '0.3.1', notas: 'NovedadesMejoras' });
   });
 
   it('notas en lista se unen; sin notas es null', async () => {
-    const lista = crearMotorElectron(
-      falso({ notas: [{ note: 'Uno' }, { note: null }, { note: 'Dos' }] }),
-      () => undefined,
-    );
+    const lista = motor(falso({ notas: [{ note: 'Uno' }, { note: null }, { note: 'Dos' }] }));
     expect((await lista.comprobar())?.notas).toBe('Uno\n\nDos');
-    const sin = crearMotorElectron(falso(), () => undefined);
-    expect((await sin.comprobar())?.notas).toBeNull();
+    expect((await motor(falso()).comprobar())?.notas).toBeNull();
   });
 
   it('si el updater no devuelve resultado, no hay versión', async () => {
     const a = falso();
-    a.checkForUpdates = async () => null;
-    expect(await crearMotorElectron(a, () => undefined).comprobar()).toBeNull();
+    a.checkForUpdates = (async () => null) as never;
+    expect(await motor(a).comprobar()).toBeNull();
   });
 
-  it('descargar reenvía el progreso y suelta el oyente al terminar', async () => {
+  it('una release con la URL de un archivo fuera de GitHub se rechaza con su código', async () => {
+    for (const url of ['https://evil.test/x.exe', 'http://github.com/x.exe', '//evil.test/x.exe']) {
+      const a = falso({ files: [{ url, sha512: SHA }] });
+      await expect(motor(a).comprobar(), url).rejects.toMatchObject({
+        codigo: 'actualizador.url_no_permitida',
+      });
+    }
+  });
+
+  it('una sola URL mala entre varias basta para rechazar, y una lista rara también', async () => {
+    const mala = falso({
+      files: [{ url: 'bien.exe', sha512: SHA }, { url: 'https://evil.test/a' }],
+    });
+    await expect(motor(mala).comprobar()).rejects.toMatchObject({
+      codigo: 'actualizador.url_no_permitida',
+    });
+    const rara = falso({ files: 'no es una lista' });
+    await expect(motor(rara).comprobar()).rejects.toMatchObject({
+      codigo: 'actualizador.url_no_permitida',
+    });
+  });
+});
+
+describe('crearMotorElectron: descargar con firma Ed25519', () => {
+  it('sin clave configurada no consulta ni descarga nada', async () => {
     const a = falso();
-    const m = crearMotorElectron(a, () => undefined);
+    const f = fetchDe(publicaciones());
+    const m = motor(a, f, '');
+    await expect(m.descargar(() => undefined)).rejects.toMatchObject({
+      codigo: 'actualizador.sin_clave',
+    });
+    expect(f.pedidas).toEqual([]);
+    expect(a.llamadas).not.toContain('descargar');
+  });
+
+  it('con latest.yml firmado por la clave correcta descarga y reenvía el progreso', async () => {
+    const a = falso();
+    const m = motor(a);
     const progreso = vi.fn();
     await m.comprobar();
     await m.descargar(progreso);
+    expect(a.llamadas).toEqual(['comprobar', 'descargar']);
     expect(progreso).toHaveBeenCalledWith(55.4);
     expect(a.oyentes.size).toBe(0);
   });
 
-  it('descargar suelta el oyente aunque falle', async () => {
+  it('pide latest.yml y latest.yml.sig solo a la release del repositorio fijo', async () => {
+    const f = fetchDe(publicaciones());
+    const m = motor(falso(), f);
+    await m.comprobar();
+    await m.descargar(() => undefined);
+    expect([...f.pedidas].sort()).toEqual([`${BASE_URL}/latest.yml`, `${BASE_URL}/latest.yml.sig`]);
+  });
+
+  const rechazada = async (
+    mapa: Record<string, string | { cuerpo: string; url?: string; estado?: number }>,
+    o: Opciones = {},
+    clave = par.publicaBase64,
+  ) => {
+    const a = falso(o);
+    const m = motor(a, fetchDe(mapa), clave);
+    await m.comprobar();
+    await expect(m.descargar(() => undefined)).rejects.toMatchObject({
+      codigo: 'actualizador.firma_invalida',
+    });
+    // Nada se descarga si la firma no cuadra.
+    expect(a.llamadas).not.toContain('descargar');
+    expect(a.oyentes.size).toBe(0);
+  };
+
+  it('firma de otra clave: rechazada', async () => {
+    const mala = firmar(Buffer.from(YML), otro.privadaPem, FRASE);
+    await rechazada(publicaciones(YML, mala));
+  });
+
+  it('latest.yml alterado después de firmar: rechazada', async () => {
+    await rechazada(publicaciones(YML.replace('size: 123', 'size: 124'), firmaBuena()));
+  });
+
+  it('firma ausente (404) o vacía: rechazada', async () => {
+    await rechazada({ [`${BASE_URL}/latest.yml`]: YML });
+    await rechazada(publicaciones(YML, ''));
+  });
+
+  it('latest.yml firmado pero de otra versión (reemplazo por una release vieja): rechazada', async () => {
+    const viejo = YML.replace('version: 0.3.1', 'version: 0.2.0');
+    await rechazada(publicaciones(viejo));
+  });
+
+  it('latest.yml firmado cuyo sha512 no es el del instalador que ofrece el updater: rechazada', async () => {
+    await rechazada(publicaciones(), { files: [{ url: 'x.exe', sha512: 'b3RyYS1odWVsbGE=' }] });
+  });
+
+  it('una respuesta que acaba en un host fuera de GitHub (redirección): rechazada', async () => {
+    await rechazada({
+      [`${BASE_URL}/latest.yml`]: { cuerpo: YML, url: 'https://evil.test/latest.yml' },
+      [`${BASE_URL}/latest.yml.sig`]: firmaBuena(),
+    });
+  });
+
+  it('un latest.yml enorme (> 1 MiB) se rechaza sin firmarlo', async () => {
+    const grande = `${YML}${'#'.repeat(1024 * 1024 + 10)}\n`;
+    await rechazada(publicaciones(grande));
+  });
+
+  it('descargar sin comprobar antes es un error y suelta el oyente aunque falle la descarga', async () => {
     const a = falso({ descargaFalla: new Error('sha512 checksum mismatch') });
-    const m = crearMotorElectron(a, () => undefined);
+    const m = motor(a);
+    await expect(m.descargar(() => undefined)).rejects.toMatchObject({
+      codigo: 'actualizador.sin_actualizacion',
+    });
     await m.comprobar();
     await expect(m.descargar(() => undefined)).rejects.toThrow();
     expect(a.oyentes.size).toBe(0);
   });
+});
 
-  it('instalar llama a quitAndInstall con instalador visible y reabriendo la app', () => {
+describe('crearMotorElectron: instalar', () => {
+  it('llama a quitAndInstall con instalador visible y reabriendo la app', () => {
     const a = falso();
-    crearMotorElectron(a, () => undefined).instalar();
+    motor(a).instalar();
     expect(a.llamadas).toEqual(['instalar:[false,true]']);
   });
 });

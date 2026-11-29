@@ -53,7 +53,7 @@ const ocupadoDescarga = computed(
         ></template>
         {{ t.smartscreen }}
       </NAlert>
-      <p class="nota">{{ t.respaldo }}</p>
+      <p class="nota">{{ t.respaldoSinBases }}</p>
       <div v-if="e.fase === 'descargando'" class="progreso">
         <NProgress type="line" :percentage="e.progreso" :show-indicator="false" />
         <span>{{ t.descargando(e.progreso) }}</span>

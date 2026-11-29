@@ -32,6 +32,13 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'actualizador.sin_clave': 'अपडेट बंद हैं: इस संस्करण में प्रकाशन कुंजी कॉन्फ़िगर नहीं है।',
+      'actualizador.firma_invalida':
+        'नए संस्करण का हस्ताक्षर सत्यापित नहीं हो सका (गायब है, मेल नहीं खाता या किसी और कुंजी का है): कुछ भी डाउनलोड या इंस्टॉल नहीं हुआ।',
+      'actualizador.url_no_permitida':
+        'नया संस्करण GitHub के बाहर के डाउनलोड की ओर इशारा करता है: उसे अस्वीकार कर दिया गया और कुछ भी इंस्टॉल नहीं हुआ।',
+      'doctor.copia_aislada_antigua':
+        'WolfCore Dev के डेटा की एक अलग की गई प्रति मौजूद है (MSIX पैकेज के भीतर चलाने के समय की): यह असली फ़ोल्डर नहीं है और इसमें पुराना डेटा हो सकता है। इसे देखें और ज़रूरत न हो तो हाथ से हटा दें।',
       'asistentes.cli_inactiva':
         '{asistente} को जोड़ने के लिए wolf कमांड चाहिए: सेटिंग्स से इसे PATH में जोड़ें और फिर से प्रयास करें।',
       'cli.mcp_apagado':
@@ -1416,7 +1423,8 @@ export const hiExtra: TextosParciales = {
       discos: 'डिस्क की सेहत',
     },
     evidencias: {
-      entorno_virtualizado: 'पैकेज या अलग प्रति: {paquete}',
+      proceso_aislado: 'पैकेज: {paquete}',
+      copia_aislada: 'अलग की गई प्रति: {ruta}',
       disco_modelo: '{modelo} (डिस्क {numero})',
       disco_estado: 'Windows {estado} स्थिति बता रहा है।',
       disco_operacional: 'संचालन स्थिति: {estado}।',
@@ -2235,8 +2243,8 @@ export const hiExtra: TextosParciales = {
     notas: 'नया क्या है',
     smartscreen:
       'Windows SmartScreen चेतावनी दिखा सकता है, क्योंकि WolfCore Dev पर अभी कोड-साइनिंग प्रमाणपत्र से हस्ताक्षर नहीं हैं। इंस्टॉल से पहले डाउनलोड को चेकसम (sha512) से सत्यापित किया जाता है।',
-    respaldo:
-      'इंस्टॉल से पहले आपकी सेटिंग्स का बैकअप सहेजा जाता है, पासवर्ड और डेटाबेस के बिना। आपकी पुष्टि के बिना कुछ भी इंस्टॉल नहीं होता।',
+    respaldoSinBases:
+      'इंस्टॉल से पहले आपकी सेटिंग्स का बैकअप सहेजा जाता है। इसमें डेटाबेस और पासवर्ड शामिल नहीं हैं: ज़रूरत हो तो डेटाबेस का अपना बैकअप खुद बनाएँ। आपकी पुष्टि के बिना कुछ भी इंस्टॉल नहीं होता।',
     masTarde: 'बाद में',
     omitir: 'यह संस्करण छोड़ें',
     actualizarAhora: 'अभी अपडेट करें',
@@ -2244,6 +2252,9 @@ export const hiExtra: TextosParciales = {
     descargando: (porcentaje: number) => `डाउनलोड हो रहा है… ${porcentaje}%`,
     lista: 'अपडेट डाउनलोड और सत्यापित हो चुका है। इंस्टॉल करने पर WolfCore Dev बंद होकर फिर से खुलता है।',
     ajustes: {
+      sinClave:
+        'अपडेट बंद हैं: इस संस्करण में प्रकाशन कुंजी कॉन्फ़िगर नहीं है, इसलिए यह जाँच नहीं सकता कि नया संस्करण प्रामाणिक है। आप GitHub पर प्रकाशित संस्करण देखकर उन्हें हाथ से इंस्टॉल कर सकते हैं।',
+      abrirPagina: 'संस्करणों का पेज खोलें',
       descripcion:
         'WolfCore Dev केवल GitHub पर आधिकारिक रूप से प्रकाशित संस्करणों में नए संस्करण खोजता है और आपकी पुष्टि के बिना कभी कोई संस्करण इंस्टॉल नहीं करता।',
       buscarAlAbrir: 'खोलते समय अपडेट खोजें',

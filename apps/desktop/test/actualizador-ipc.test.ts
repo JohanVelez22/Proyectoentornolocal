@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { registrarIpc, type IpcMainLike, type NucleoIpc } from '../src/main/ipc';
 import { RUTAS_IPC } from '../src/shared/api';
+import { URL_RELEASES } from '../src/main/actualizadorElectron';
 
 const CANALES = [
   'actualizador.estado',
@@ -12,6 +13,7 @@ const CANALES = [
   'actualizador.omitir',
   'actualizador.olvidarOmitida',
   'actualizador.configurar',
+  'actualizador.abrirPagina',
 ];
 
 function montar(conServicio = true) {
@@ -26,12 +28,13 @@ function montar(conServicio = true) {
     olvidarOmitida: vi.fn(async () => ({ fase: 'inactivo' })),
     configurar: vi.fn(async () => ({ fase: 'inactivo' })),
   };
+  const sistema = { abrirUrl: vi.fn(async () => undefined) };
   const nucleo = { eventos: { on: () => () => undefined } } as unknown as NucleoIpc;
   registrarIpc(
     nucleo,
     ipcMain,
     { isDestroyed: () => false, webContents: { send: vi.fn() } },
-    {} as never,
+    sistema as never,
     undefined,
     undefined,
     conServicio ? { actualizador: servicio as never } : {},
@@ -42,11 +45,11 @@ function montar(conServicio = true) {
       valor?: unknown;
       error?: { codigo?: string };
     }>;
-  return { servicio, llamar };
+  return { servicio, sistema, llamar };
 }
 
 describe('IPC del actualizador', () => {
-  it('los siete canales están en la lista cerrada y en el preload', () => {
+  it('los ocho canales están en la lista cerrada y en el preload', () => {
     const preload = readFileSync(path.join(__dirname, '..', 'src', 'preload', 'index.ts'), 'utf8');
     for (const c of CANALES) {
       expect(RUTAS_IPC).toContain(c);
@@ -95,6 +98,14 @@ describe('IPC del actualizador', () => {
     const { servicio, llamar } = montar();
     await llamar('actualizador.comprobar', { repo: 'otro/repositorio' });
     expect(servicio.comprobar).toHaveBeenCalledWith({ manual: true });
+  });
+
+  it('abrirPagina abre siempre la página fija de versiones y no acepta otra dirección', async () => {
+    const { sistema, llamar } = montar();
+    await llamar('actualizador.abrirPagina', 'https://evil.test/');
+    await llamar('actualizador.abrirPagina');
+    expect(sistema.abrirUrl).toHaveBeenCalledTimes(2);
+    for (const c of sistema.abrirUrl.mock.calls) expect(c).toEqual([URL_RELEASES]);
   });
 
   it('sin servicio (pruebas, desarrollo) devuelve un error en vez de caerse', async () => {

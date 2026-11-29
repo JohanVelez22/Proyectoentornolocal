@@ -33,6 +33,14 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'actualizador.sin_clave':
+        'Pembaruan dinonaktifkan: versi ini belum memiliki kunci publikasi yang dikonfigurasi.',
+      'actualizador.firma_invalida':
+        'Tanda tangan versi baru tidak dapat diverifikasi (tidak ada, tidak cocok, atau dari kunci lain): tidak ada yang diunduh atau dipasang.',
+      'actualizador.url_no_permitida':
+        'Versi baru mengarah ke unduhan di luar GitHub: ditolak dan tidak ada yang dipasang.',
+      'doctor.copia_aislada_antigua':
+        'Ada salinan terisolasi dari data WolfCore Dev (dari saat dijalankan di dalam paket MSIX): itu bukan folder yang sebenarnya dan mungkin berisi data lama. Periksa dan hapus secara manual jika tidak diperlukan.',
       'asistentes.cli_inactiva':
         'Untuk menghubungkan {asistente} diperlukan perintah wolf: tambahkan ke PATH dari Pengaturan lalu coba lagi.',
       'cli.mcp_apagado':
@@ -1486,7 +1494,8 @@ export const idExtra: TextosParciales = {
       discos: 'Kesehatan disk',
     },
     evidencias: {
-      entorno_virtualizado: 'Paket atau salinan terisolasi: {paquete}',
+      proceso_aislado: 'Paket: {paquete}',
+      copia_aislada: 'Salinan terisolasi: {ruta}',
       disco_modelo: '{modelo} (disk {numero})',
       disco_estado: 'Windows melaporkan status {estado}.',
       disco_operacional: 'Status operasional: {estado}.',
@@ -2341,8 +2350,8 @@ export const idExtra: TextosParciales = {
     notas: 'Yang baru',
     smartscreen:
       'Windows mungkin menampilkan peringatan SmartScreen karena WolfCore Dev belum ditandatangani dengan sertifikat penandatanganan kode. Unduhan diverifikasi dengan checksum (sha512) sebelum dipasang.',
-    respaldo:
-      'Sebelum memasang, cadangan pengaturan Anda disimpan, tanpa kata sandi dan basis data. Tidak ada yang dipasang tanpa konfirmasi Anda.',
+    respaldoSinBases:
+      'Sebelum memasang, cadangan pengaturan Anda disimpan. Cadangan itu tidak mencakup basis data maupun kata sandi: buat cadangan basis data sendiri bila perlu. Tidak ada yang dipasang tanpa konfirmasi Anda.',
     masTarde: 'Nanti',
     omitir: 'Lewati versi ini',
     actualizarAhora: 'Perbarui sekarang',
@@ -2351,6 +2360,9 @@ export const idExtra: TextosParciales = {
     lista:
       'Pembaruan telah diunduh dan diverifikasi. Saat dipasang, WolfCore Dev ditutup lalu dibuka kembali.',
     ajustes: {
+      sinClave:
+        'Pembaruan dinonaktifkan: versi ini belum memiliki kunci publikasi yang dikonfigurasi, sehingga tidak dapat memeriksa keaslian versi baru. Anda dapat melihat versi yang dipublikasikan di GitHub dan memasangnya secara manual.',
+      abrirPagina: 'Buka halaman versi',
       descripcion:
         'WolfCore Dev hanya mencari versi baru di antara yang dipublikasikan secara resmi di GitHub dan tidak pernah memasangnya tanpa konfirmasi Anda.',
       buscarAlAbrir: 'Periksa pembaruan saat dibuka',

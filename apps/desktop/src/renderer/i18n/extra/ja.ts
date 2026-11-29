@@ -31,6 +31,14 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'actualizador.sin_clave':
+        'アップデートは無効です。このバージョンには公開鍵が設定されていません。',
+      'actualizador.firma_invalida':
+        '新しいバージョンの署名を確認できませんでした（存在しない、一致しない、または別の鍵のものです）。何もダウンロードもインストールもされていません。',
+      'actualizador.url_no_permitida':
+        '新しいバージョンが GitHub 以外のダウンロードを指しています。拒否され、何もインストールされませんでした。',
+      'doctor.copia_aislada_antigua':
+        'WolfCore Dev のデータの分離されたコピーがあります（MSIX パッケージ内で実行したときのもの）。実際のフォルダーではなく、古いデータが含まれている可能性があります。確認し、不要なら手動で削除してください。',
       'asistentes.cli_inactiva':
         '{asistente} を接続するには wolf コマンドが必要です。設定から PATH に追加して、もう一度お試しください。',
       'cli.mcp_apagado':
@@ -1499,7 +1507,8 @@ export const jaExtra: TextosParciales = {
       discos: 'ディスクの健全性',
     },
     evidencias: {
-      entorno_virtualizado: 'パッケージまたは分離されたコピー: {paquete}',
+      proceso_aislado: 'パッケージ: {paquete}',
+      copia_aislada: '分離されたコピー: {ruta}',
       disco_modelo: '{modelo}（ディスク {numero}）',
       disco_estado: 'Windows が {estado} の状態を報告しています。',
       disco_operacional: '動作状態: {estado}。',
@@ -2356,8 +2365,8 @@ export const jaExtra: TextosParciales = {
     notas: '更新内容',
     smartscreen:
       'WolfCore Dev はまだコード署名証明書で署名されていないため、Windows が SmartScreen の警告を表示することがあります。ダウンロードは、インストール前にチェックサム（sha512）で検証されます。',
-    respaldo:
-      'インストールの前に、パスワードやデータベースを含まない設定のバックアップが保存されます。確認なしに何かがインストールされることはありません。',
+    respaldoSinBases:
+      'インストールの前に、設定のバックアップが保存されます。データベースとパスワードは含まれません。必要な場合はデータベースのバックアップを別途作成してください。確認なしに何かがインストールされることはありません。',
     masTarde: '後で',
     omitir: 'このバージョンをスキップ',
     actualizarAhora: '今すぐ更新',
@@ -2366,6 +2375,9 @@ export const jaExtra: TextosParciales = {
     lista:
       '更新のダウンロードと検証が完了しました。インストールすると WolfCore Dev はいったん終了し、再び開きます。',
     ajustes: {
+      sinClave:
+        'アップデートは無効です。このバージョンには公開鍵が設定されていないため、新しいバージョンが本物かどうかを確認できません。GitHub で公開されているバージョンを確認し、手動でインストールできます。',
+      abrirPagina: 'バージョンのページを開く',
       descripcion:
         'WolfCore Dev は GitHub で公式に公開されたバージョンの中からのみ新しいバージョンを探し、確認なしにインストールすることはありません。',
       buscarAlAbrir: '起動時に更新を確認する',

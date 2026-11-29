@@ -560,6 +560,7 @@ export const PARAMETROS_ERROR = {
   'doctor.path_ajeno_delante': ['programa', 'origen'],
   'doctor.vcredist_ausente': [],
   'doctor.entorno_virtualizado': [],
+  'doctor.copia_aislada_antigua': [],
   'doctor.disco_atencion': ['modelo'],
   'doctor.disco_critico': ['modelo'],
   'doctor.enlazador_msvc_ausente': [],
@@ -644,6 +645,9 @@ export const PARAMETROS_ERROR = {
   'agentes.sin_confirmar': [],
   // actualizador (F3)
   'actualizador.sin_actualizacion': [],
+  'actualizador.sin_clave': [],
+  'actualizador.firma_invalida': [],
+  'actualizador.url_no_permitida': [],
   'actualizador.version_invalida': [],
   'actualizador.integridad': [],
   'actualizador.sin_red': [],
