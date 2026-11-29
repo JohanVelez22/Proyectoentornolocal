@@ -5145,10 +5145,10 @@ export const es = {
       elegirLote: 'Elegir varias imágenes…',
       loteElegidas: (n: number) => (n === 1 ? '1 imagen elegida' : `${n} imágenes elegidas`),
       loteProgreso: (h: number, total: number) => `Imagen ${h} de ${total}`,
-      loteResumen: (ok: number, mal: number) =>
-        mal === 0
-          ? `Listo: ${ok} copias creadas.`
-          : `Listo: ${ok} copias creadas y ${mal} con error.`,
+      loteResumen: (ok: number, mal: number) => {
+        const c = ok === 1 ? 'Listo: 1 copia creada' : `Listo: ${ok} copias creadas`;
+        return mal === 0 ? `${c}.` : `${c} y ${mal} con error.`;
+      },
       detener: 'Detener',
       copiaCreada: (archivo: string) => `Copia creada: ${archivo}`,
       midiendo: 'Midiendo la velocidad de este equipo…',

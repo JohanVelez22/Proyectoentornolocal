@@ -1722,8 +1722,10 @@ export const itExtra: TextosParciales = {
       elegirLote: 'Scegli più immagini…',
       loteElegidas: (n) => (n === 1 ? '1 immagine scelta' : `${n} immagini scelte`),
       loteProgreso: (h, total) => `Immagine ${h} di ${total}`,
-      loteResumen: (ok, mal) =>
-        mal === 0 ? `Fatto: ${ok} copie create.` : `Fatto: ${ok} copie create e ${mal} con errore.`,
+      loteResumen: (ok, mal) => {
+        const c = ok === 1 ? 'Fatto: 1 copia creata' : `Fatto: ${ok} copie create`;
+        return mal === 0 ? `${c}.` : `${c} e ${mal} con errore.`;
+      },
       detener: 'Ferma',
       copiaCreada: (archivo) => `Copia creata: ${archivo}`,
       midiendo: 'Misurazione della velocità di questo computer…',

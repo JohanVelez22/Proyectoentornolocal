@@ -5113,8 +5113,10 @@ export const en: Textos = {
       elegirLote: 'Choose several images…',
       loteElegidas: (n) => (n === 1 ? '1 image chosen' : `${n} images chosen`),
       loteProgreso: (h, total) => `Image ${h} of ${total}`,
-      loteResumen: (ok, mal) =>
-        mal === 0 ? `Done: ${ok} copies created.` : `Done: ${ok} copies created and ${mal} failed.`,
+      loteResumen: (ok, mal) => {
+        const c = ok === 1 ? 'Done: 1 copy created' : `Done: ${ok} copies created`;
+        return mal === 0 ? `${c}.` : `${c} and ${mal} failed.`;
+      },
       detener: 'Stop',
       copiaCreada: (archivo) => `Copy created: ${archivo}`,
       midiendo: 'Measuring the speed of this computer…',

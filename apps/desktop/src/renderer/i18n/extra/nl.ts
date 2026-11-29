@@ -1735,10 +1735,10 @@ export const nlExtra: TextosParciales = {
       elegirLote: 'Meerdere afbeeldingen kiezen…',
       loteElegidas: (n) => (n === 1 ? '1 afbeelding gekozen' : `${n} afbeeldingen gekozen`),
       loteProgreso: (h, total) => `Afbeelding ${h} van ${total}`,
-      loteResumen: (ok, mal) =>
-        mal === 0
-          ? `Klaar: ${ok} kopieën gemaakt.`
-          : `Klaar: ${ok} kopieën gemaakt en ${mal} met fout.`,
+      loteResumen: (ok, mal) => {
+        const c = ok === 1 ? 'Klaar: 1 kopie gemaakt' : `Klaar: ${ok} kopieën gemaakt`;
+        return mal === 0 ? `${c}.` : `${c} en ${mal} met fout.`;
+      },
       detener: 'Stoppen',
       copiaCreada: (archivo) => `Kopie gemaakt: ${archivo}`,
       midiendo: 'De snelheid van deze computer wordt gemeten…',

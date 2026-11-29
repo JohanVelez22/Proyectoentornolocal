@@ -1757,10 +1757,10 @@ export const deExtra: TextosParciales = {
       elegirLote: 'Mehrere Bilder auswählen…',
       loteElegidas: (n) => (n === 1 ? '1 Bild ausgewählt' : `${n} Bilder ausgewählt`),
       loteProgreso: (h, total) => `Bild ${h} von ${total}`,
-      loteResumen: (ok, mal) =>
-        mal === 0
-          ? `Fertig: ${ok} Kopien erstellt.`
-          : `Fertig: ${ok} Kopien erstellt, ${mal} mit Fehler.`,
+      loteResumen: (ok, mal) => {
+        const c = ok === 1 ? 'Fertig: 1 Kopie erstellt' : `Fertig: ${ok} Kopien erstellt`;
+        return mal === 0 ? `${c}.` : `${c}, ${mal} mit Fehler.`;
+      },
       detener: 'Anhalten',
       copiaCreada: (archivo) => `Kopie erstellt: ${archivo}`,
       midiendo: 'Die Geschwindigkeit dieses Rechners wird gemessen…',

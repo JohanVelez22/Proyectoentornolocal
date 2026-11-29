@@ -5285,10 +5285,10 @@ export const fr: Textos = {
       elegirLote: 'Choisir plusieurs images…',
       loteElegidas: (n) => (n === 1 ? '1 image choisie' : `${n} images choisies`),
       loteProgreso: (h, total) => `Image ${h} sur ${total}`,
-      loteResumen: (ok, mal) =>
-        mal === 0
-          ? `Terminé : ${ok} copies créées.`
-          : `Terminé : ${ok} copies créées et ${mal} en erreur.`,
+      loteResumen: (ok, mal) => {
+        const c = ok === 1 ? 'Terminé : 1 copie créée' : `Terminé : ${ok} copies créées`;
+        return mal === 0 ? `${c}.` : `${c} et ${mal} en erreur.`;
+      },
       detener: 'Arrêter',
       copiaCreada: (archivo) => `Copie créée : ${archivo}`,
       midiendo: 'Mesure de la vitesse de cet ordinateur…',
