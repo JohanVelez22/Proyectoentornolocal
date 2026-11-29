@@ -576,6 +576,7 @@ export const PARAMETROS_ERROR = {
   'doctor.puerto_flyenv': ['puerto', 'servicio', 'programa', 'alternativo'],
   'doctor.puerto_xampp': ['puerto', 'servicio', 'programa', 'alternativo'],
   'doctor.puerto_skype': ['puerto', 'servicio', 'programa', 'alternativo'],
+  'doctor.puerto_mismo': ['puerto', 'servicio', 'programa', 'alternativo'],
   'doctor.puerto_reservado': ['puerto', 'servicio', 'desde', 'hasta', 'alternativo'],
   'doctor.ca_por_vencer': ['dias'],
   'doctor.ca_vencida': [],

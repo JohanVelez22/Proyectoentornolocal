@@ -44,6 +44,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} は WolfCore Dev の外ですでに起動しています（{programa}）。そのまま使うか、閉じて WolfCore Dev に管理させてください。',
       'respaldo_nube.carpeta_invalida':
         'このフォルダーは使用できません。存在する通常のフォルダーを選んでください（リンク、ドライブのルート、WolfCore Dev のデータフォルダーは不可）。',
       'respaldo_nube.no_escribe':
@@ -778,6 +780,8 @@ export const jaExtra: TextosParciales = {
       ocupaMas: '容量を多く使っているものを確認',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} は WolfCore Dev の外ですでに起動しています（${programa}）。そのまま使うか、閉じて WolfCore Dev に管理させてください。`,
       grupo: (n) => `見つかった問題（${n}）`,
       verTodos: (n) => `${n} 件すべてを表示`,
       verMenos: '表示を減らす',

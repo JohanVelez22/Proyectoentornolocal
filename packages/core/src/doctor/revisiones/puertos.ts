@@ -22,7 +22,7 @@ import {
 /** Servicio de Windows de IIS (World Wide Web Publishing). */
 const SERVICIO_IIS = 'W3SVC';
 
-type Ocupante = 'flyenv' | 'xampp' | 'skype' | 'iis' | 'http_sys' | 'otro';
+type Ocupante = 'flyenv' | 'xampp' | 'skype' | 'iis' | 'http_sys' | 'mismo' | 'otro';
 
 const PROGRAMA: Record<Ocupante, string> = {
   flyenv: 'FlyEnv',
@@ -30,17 +30,32 @@ const PROGRAMA: Record<Ocupante, string> = {
   skype: 'Skype',
   iis: 'IIS',
   http_sys: 'http.sys',
+  mismo: '',
   otro: '',
 };
 
+/**
+ * Servicios que son un programa suelto (Ollama, Mailpit…): si el dueño del puerto es ese mismo
+ * programa abierto fuera de WolfCore Dev, no es un conflicto con «otro programa».
+ */
+const DEMONIOS_SUELTOS: ReadonlySet<string> = new Set(['ollama', 'mailpit', 'meilisearch']);
+const esElMismoPrograma = (nombre: string, servicio: string): boolean =>
+  DEMONIOS_SUELTOS.has(servicio) && nombre.replace(/\.exe$/i, '').toLowerCase() === servicio;
+
 /** Reconoce al dueño por el nombre del proceso o la ruta de su ejecutable. */
-function reconocer(dueno: { pid: number; nombre: string }, ejecutable: string, iis: boolean) {
+function reconocer(
+  dueno: { pid: number; nombre: string },
+  ejecutable: string,
+  iis: boolean,
+  servicio: string,
+) {
   const texto = `${dueno.nombre} ${ejecutable}`;
   if (/flyenv|phpwebstudy/i.test(texto)) return 'flyenv';
   if (/xampp/i.test(texto)) return 'xampp';
   if (/skype/i.test(texto)) return 'skype';
   // El puerto de http.sys (driver del sistema) figura a nombre del proceso System (PID 4).
   if (dueno.pid === 4 || /^system$/i.test(dueno.nombre)) return iis ? 'iis' : 'http_sys';
+  if (esElMismoPrograma(dueno.nombre, servicio)) return 'mismo';
   return 'otro';
 }
 
@@ -124,16 +139,19 @@ export async function revisarPuertos(d: DepsDoctor): Promise<HallazgoInterno[]> 
       const [w3] = await d.plataforma.serviciosSistema([SERVICIO_IIS]);
       iis = w3?.estado === 'corriendo';
     }
-    const quien = reconocer(dueno, ejecutable, iis === true);
+    const quien = reconocer(dueno, ejecutable, iis === true, ps.servicio);
     const base = {
       id: `puertos:${ps.puerto}`,
       revision: 'puertos' as const,
-      gravedad: 'error' as const,
+      // Un programa suelto ya abierto fuera de WolfCore Dev no es una avería: se informa.
+      gravedad: quien === 'mismo' ? ('info' as const) : ('error' as const),
       codigo: `doctor.puerto_${quien === 'otro' ? 'ocupado' : quien}` as CodigoError,
       datos: {
         puerto: ps.puerto,
         servicio: ps.servicio,
-        ...(quien === 'otro' ? { proceso: dueno.nombre } : { programa: PROGRAMA[quien] }),
+        ...(quien === 'otro'
+          ? { proceso: dueno.nombre }
+          : { programa: quien === 'mismo' ? dueno.nombre : PROGRAMA[quien] }),
       },
       evidencia: {
         codigo: (ejecutable ? 'puerto_dueno_exe' : 'puerto_dueno') as Evidencia['codigo'],

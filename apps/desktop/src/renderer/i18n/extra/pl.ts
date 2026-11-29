@@ -54,6 +54,8 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} jest już uruchomiony poza WolfCore Dev ({programa}). Można go używać bez zmian albo zamknąć, aby zarządzał nim WolfCore Dev.',
       'respaldo_nube.carpeta_invalida':
         'Nie można użyć tego folderu: wybierz istniejący zwykły folder (nie łącze, nie katalog główny dysku ani folder danych WolfCore Dev).',
       'respaldo_nube.no_escribe':
@@ -790,6 +792,8 @@ export const plExtra: TextosParciales = {
       ocupaMas: 'Zobacz, co zajmuje najwięcej miejsca',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} jest już uruchomiony poza WolfCore Dev (${programa}). Można go używać bez zmian albo zamknąć, aby zarządzał nim WolfCore Dev.`,
       grupo: (n: number) => `Wykryto problemy (${n})`,
       verTodos: (n: number) => `Pokaż wszystkie (${n})`,
       verMenos: 'Pokaż mniej',

@@ -54,6 +54,8 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} уже запущен вне WolfCore Dev ({programa}). Вы можете использовать его как есть или закрыть, чтобы им управлял WolfCore Dev.',
       'respaldo_nube.carpeta_invalida':
         'Эту папку использовать нельзя: выберите существующую обычную папку (не ссылку, не корень диска и не папку данных WolfCore Dev).',
       'respaldo_nube.no_escribe':
@@ -776,6 +778,8 @@ export const ruExtra: TextosParciales = {
       ocupaMas: 'Посмотреть, что занимает больше всего места',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} уже запущен вне WolfCore Dev (${programa}). Вы можете использовать его как есть или закрыть, чтобы им управлял WolfCore Dev.`,
       grupo: (n: number) => `Найдены проблемы (${n})`,
       verTodos: (n: number) => `Показать все (${n})`,
       verMenos: 'Показать меньше',

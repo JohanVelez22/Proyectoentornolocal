@@ -97,6 +97,8 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} ya está abierto fuera de WolfCore Dev ({programa}). Puede usarlo tal cual o cerrarlo para que lo gestione WolfCore Dev.',
       'herramientas.mejora_sin_gpu':
         'No hay una GPU compatible con Vulkan: se usa el método clásico, que no es IA.',
       'herramientas.redimension_medida': 'La medida para redimensionar no es válida.',
@@ -3741,6 +3743,8 @@ export const es = {
       ocupaMas: 'Ver qué ocupa más',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} ya está abierto fuera de WolfCore Dev (${programa}). Puede usarlo tal cual o cerrarlo para que lo gestione WolfCore Dev.`,
       titulo: 'Alertas',
       conflicto: (servicio: string, puerto: number, programa: string, pid: number) =>
         `El puerto ${puerto} de ${servicio} lo usa otro programa: ${programa} (PID ${pid}).`,

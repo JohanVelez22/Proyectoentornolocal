@@ -99,6 +99,8 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} is already running outside WolfCore Dev ({programa}). You can use it as it is, or close it so WolfCore Dev manages it.',
       'herramientas.mejora_sin_gpu':
         'No Vulkan-compatible GPU was found: the classic method is used, which is not AI.',
       'herramientas.redimension_medida': 'The size for resizing is not valid.',
@@ -3717,6 +3719,8 @@ export const en: Textos = {
       ocupaMas: 'See what takes the most space',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} is already running outside WolfCore Dev (${programa}). You can use it as it is, or close it so WolfCore Dev manages it.`,
       titulo: 'Alerts',
       conflicto: (servicio: string, puerto: number, programa: string, pid: number) =>
         `${servicio} port ${puerto} is used by another program: ${programa} (PID ${pid}).`,

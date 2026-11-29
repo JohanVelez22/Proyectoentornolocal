@@ -47,6 +47,8 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} zaten WolfCore Dev dışında açık ({programa}). Olduğu gibi kullanabilir ya da WolfCore Dev yönetsin diye kapatabilirsiniz.',
       'respaldo_nube.carpeta_invalida':
         'Bu klasör kullanılamaz: var olan sıradan bir klasör seçin (bağlantı, sürücü kökü veya WolfCore Dev veri klasörü olmamalıdır).',
       'respaldo_nube.no_escribe':
@@ -763,6 +765,8 @@ export const trExtra: TextosParciales = {
       ocupaMas: 'En çok yeri neyin kapladığını gör',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} zaten WolfCore Dev dışında açık (${programa}). Olduğu gibi kullanabilir ya da WolfCore Dev yönetsin diye kapatabilirsiniz.`,
       grupo: (n) => `Bulunan sorunlar (${n})`,
       verTodos: (n) => `${n} öğenin tümünü göster`,
       verMenos: 'Daha az göster',

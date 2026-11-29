@@ -43,6 +43,8 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} 已在 WolfCore Dev 之外运行（{programa}）。您可以直接使用它，也可以关闭它，让 WolfCore Dev 来管理。',
       'respaldo_nube.carpeta_invalida':
         '无法使用该文件夹：请选择一个已存在的普通文件夹（不能是链接、驱动器根目录或 WolfCore Dev 的数据文件夹）。',
       'respaldo_nube.no_escribe': '无法写入所选文件夹。请检查它是否存在，以及您是否有写入权限。',
@@ -670,6 +672,8 @@ export const zhExtra: TextosParciales = {
       ocupaMas: '查看占用空间最多的内容',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} 已在 WolfCore Dev 之外运行（${programa}）。您可以直接使用它，也可以关闭它，让 WolfCore Dev 来管理。`,
       grupo: (n) => `发现的问题（${n}）`,
       verTodos: (n) => `显示全部 ${n} 项`,
       verMenos: '收起',

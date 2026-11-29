@@ -146,7 +146,7 @@ export function servicioDeProceso(idSupervisor: string): string {
   return php ? php[1]! : idSupervisor;
 }
 
-export type TipoAlerta = 'conflicto' | 'ramAlta' | 'huerfano';
+export type TipoAlerta = 'conflicto' | 'externo' | 'ramAlta' | 'huerfano';
 
 export interface AlertaPanel {
   clave: string;
@@ -158,6 +158,10 @@ export interface AlertaPanel {
 
 const ta = textos.panel.alertas;
 const esPhpCgi = (nombre: string): boolean => /^php-cgi(\.exe)?$/i.test(nombre);
+/** Programas sueltos: si el dueño del puerto es ese mismo programa, está abierto fuera de la app. */
+const PROGRAMAS_SUELTOS: readonly string[] = ['ollama', 'mailpit', 'meilisearch'];
+const esElMismoPrograma = (proceso: string, servicio: string): boolean =>
+  PROGRAMAS_SUELTOS.includes(servicio) && proceso.replace(/\.exe$/i, '').toLowerCase() === servicio;
 
 /**
  * Alertas del panel:
@@ -181,10 +185,13 @@ export function calcularAlertas(d: {
       const ajeno = ajenoEn.get(puerto);
       if (!ajeno || esPhpCgi(ajeno.nombre)) continue;
       vistos.add(ajeno.pid);
+      const mismo = esElMismoPrograma(ajeno.nombre, s.id);
       alertas.push({
         clave: `conflicto-${s.id}-${puerto}`,
-        tipo: 'conflicto',
-        texto: ta.conflicto(s.nombre, puerto, ajeno.nombre, ajeno.pid),
+        tipo: mismo ? 'externo' : 'conflicto',
+        texto: mismo
+          ? ta.externo(s.nombre, ajeno.nombre)
+          : ta.conflicto(s.nombre, puerto, ajeno.nombre, ajeno.pid),
         proceso: { pid: ajeno.pid, nombre: ajeno.nombre, creado: ajeno.creado },
       });
     }

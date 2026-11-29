@@ -49,6 +49,8 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} läuft bereits außerhalb von WolfCore Dev ({programa}). Sie können es unverändert nutzen oder schließen, damit WolfCore Dev es verwaltet.',
       'respaldo_nube.carpeta_invalida':
         'Dieser Ordner kann nicht verwendet werden: Wählen Sie einen vorhandenen normalen Ordner (keine Verknüpfung, keinen Laufwerksstamm und nicht den Datenordner von WolfCore Dev).',
       'respaldo_nube.no_escribe':
@@ -831,6 +833,8 @@ export const deExtra: TextosParciales = {
       ocupaMas: 'Sehen, was am meisten Platz belegt',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} läuft bereits außerhalb von WolfCore Dev (${programa}). Sie können es unverändert nutzen oder schließen, damit WolfCore Dev es verwaltet.`,
       grupo: (n) => `Gefundene Probleme (${n})`,
       verTodos: (n) => `Alle ${n} anzeigen`,
       verMenos: 'Weniger anzeigen',

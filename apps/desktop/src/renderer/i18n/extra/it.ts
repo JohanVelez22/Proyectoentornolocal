@@ -48,6 +48,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} è già aperto fuori da WolfCore Dev ({programa}). Può usarlo così com’è oppure chiuderlo perché lo gestisca WolfCore Dev.',
       'respaldo_nube.carpeta_invalida':
         "Impossibile usare questa cartella: scelga una cartella normale esistente (non un collegamento, né la radice di un'unità, né la cartella dei dati di WolfCore Dev).",
       'respaldo_nube.no_escribe':
@@ -804,6 +806,8 @@ export const itExtra: TextosParciales = {
       ocupaMas: 'Vedi cosa occupa più spazio',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} è già aperto fuori da WolfCore Dev (${programa}). Può usarlo così com’è oppure chiuderlo perché lo gestisca WolfCore Dev.`,
       grupo: (n) => `Problemi rilevati (${n})`,
       verTodos: (n) => `Mostra tutti (${n})`,
       verMenos: 'Mostra meno',

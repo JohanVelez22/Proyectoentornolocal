@@ -46,6 +46,8 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} sudah berjalan di luar WolfCore Dev ({programa}). Anda dapat memakainya apa adanya atau menutupnya agar dikelola WolfCore Dev.',
       'respaldo_nube.carpeta_invalida':
         'Folder itu tidak dapat digunakan: pilih folder biasa yang sudah ada (bukan tautan, bukan root drive, dan bukan folder data WolfCore Dev).',
       'respaldo_nube.no_escribe':
@@ -756,6 +758,8 @@ export const idExtra: TextosParciales = {
       ocupaMas: 'Lihat apa yang paling banyak memakan ruang',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} sudah berjalan di luar WolfCore Dev (${programa}). Anda dapat memakainya apa adanya atau menutupnya agar dikelola WolfCore Dev.`,
       grupo: (n) => `Masalah ditemukan (${n})`,
       verTodos: (n) => `Tampilkan semua ${n}`,
       verMenos: 'Tampilkan lebih sedikit',

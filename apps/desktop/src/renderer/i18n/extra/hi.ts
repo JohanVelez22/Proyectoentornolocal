@@ -45,6 +45,8 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} पहले से WolfCore Dev के बाहर चल रहा है ({programa})। आप इसे जैसा है वैसा उपयोग कर सकते हैं, या बंद कर दें ताकि WolfCore Dev इसे संभाले।',
       'respaldo_nube.carpeta_invalida':
         'यह फ़ोल्डर उपयोग नहीं किया जा सकता: कोई मौजूदा सामान्य फ़ोल्डर चुनें (लिंक, ड्राइव का रूट या WolfCore Dev का डेटा फ़ोल्डर नहीं)।',
       'respaldo_nube.no_escribe':
@@ -720,6 +722,8 @@ export const hiExtra: TextosParciales = {
       ocupaMas: 'देखें कि सबसे अधिक जगह क्या लेता है',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} पहले से WolfCore Dev के बाहर चल रहा है (${programa})। आप इसे जैसा है वैसा उपयोग कर सकते हैं, या बंद कर दें ताकि WolfCore Dev इसे संभाले।`,
       grupo: (n) => `मिली समस्याएँ (${n})`,
       verTodos: (n) => `सभी ${n} दिखाएँ`,
       verMenos: 'कम दिखाएँ',

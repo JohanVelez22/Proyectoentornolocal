@@ -43,6 +43,8 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio}이(가) 이미 WolfCore Dev 밖에서 실행 중입니다({programa}). 그대로 사용하거나 닫아서 WolfCore Dev가 관리하도록 하실 수 있습니다.',
       'respaldo_nube.carpeta_invalida':
         '이 폴더는 사용할 수 없습니다. 존재하는 일반 폴더를 선택하십시오(링크, 드라이브 루트, WolfCore Dev 데이터 폴더는 안 됩니다).',
       'respaldo_nube.no_escribe':
@@ -749,6 +751,8 @@ export const koExtra: TextosParciales = {
       ocupaMas: '공간을 가장 많이 차지하는 항목 보기',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio}이(가) 이미 WolfCore Dev 밖에서 실행 중입니다(${programa}). 그대로 사용하거나 닫아서 WolfCore Dev가 관리하도록 하실 수 있습니다.`,
       grupo: (n) => `발견된 문제(${n})`,
       verTodos: (n) => `${n}개 모두 표시`,
       verMenos: '간략히 보기',

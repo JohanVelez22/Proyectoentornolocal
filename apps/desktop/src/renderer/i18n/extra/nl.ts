@@ -49,6 +49,8 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} draait al buiten WolfCore Dev ({programa}). U kunt het ongewijzigd gebruiken of sluiten, zodat WolfCore Dev het beheert.',
       'respaldo_nube.carpeta_invalida':
         'Die map kan niet worden gebruikt: kies een bestaande gewone map (geen koppeling, geen stationsroot en niet de gegevensmap van WolfCore Dev).',
       'respaldo_nube.no_escribe':
@@ -816,6 +818,8 @@ export const nlExtra: TextosParciales = {
       ocupaMas: 'Zien wat de meeste ruimte inneemt',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} draait al buiten WolfCore Dev (${programa}). U kunt het ongewijzigd gebruiken of sluiten, zodat WolfCore Dev het beheert.`,
       grupo: (n) => `Gevonden problemen (${n})`,
       verTodos: (n) => `Alle ${n} tonen`,
       verMenos: 'Minder tonen',

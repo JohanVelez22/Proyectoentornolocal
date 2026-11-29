@@ -104,6 +104,8 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} est déjà ouvert en dehors de WolfCore Dev ({programa}). Vous pouvez l’utiliser tel quel ou le fermer pour que WolfCore Dev le gère.',
       'herramientas.mejora_sin_gpu':
         'Aucun GPU compatible Vulkan n’a été trouvé : la méthode classique est utilisée, ce qui n’est pas de l’IA.',
       'herramientas.redimension_medida':
@@ -3850,6 +3852,8 @@ export const fr: Textos = {
       ocupaMas: 'Voir ce qui occupe le plus de place',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} est déjà ouvert en dehors de WolfCore Dev (${programa}). Vous pouvez l’utiliser tel quel ou le fermer pour que WolfCore Dev le gère.`,
       titulo: 'Alertes',
       conflicto: (servicio: string, puerto: number, programa: string, pid: number) =>
         `Le port ${puerto} de ${servicio} est utilisé par un autre programme : ${programa} (PID ${pid}).`,

@@ -54,6 +54,8 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'doctor.puerto_mismo':
+        '{servicio} уже запущено поза WolfCore Dev ({programa}). Ви можете користуватися ним як є або закрити його, щоб ним керував WolfCore Dev.',
       'respaldo_nube.carpeta_invalida':
         'Цю папку не можна використати: виберіть наявну звичайну папку (не посилання, не корінь диска й не папку даних WolfCore Dev).',
       'respaldo_nube.no_escribe':
@@ -777,6 +779,8 @@ export const ukExtra: TextosParciales = {
       ocupaMas: 'Подивитися, що займає найбільше місця',
     },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} уже запущено поза WolfCore Dev (${programa}). Ви можете користуватися ним як є або закрити його, щоб ним керував WolfCore Dev.`,
       grupo: (n: number) => `Виявлено проблеми (${n})`,
       verTodos: (n: number) => `Показати всі (${n})`,
       verMenos: 'Показати менше',

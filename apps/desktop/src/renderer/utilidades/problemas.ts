@@ -26,7 +26,13 @@ export function calcularProblemas(d: {
       : []),
     ...d.alertas
       .filter((a) => a.tipo !== 'ramAlta')
-      .map((a) => ({ clave: a.clave, texto: a.texto, tipo: 'error' as const, alerta: a })),
+      .map((a) => ({
+        clave: a.clave,
+        texto: a.texto,
+        // Un programa suelto ya abierto fuera de la app no es una avería: se informa sin alarma.
+        tipo: a.tipo === 'externo' ? ('info' as const) : ('error' as const),
+        alerta: a,
+      })),
     ...(d.errorPuertos
       ? [{ clave: 'puertos', texto: t.alertas.errorPuertos, tipo: 'info' as const }]
       : []),
