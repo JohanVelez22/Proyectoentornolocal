@@ -28,7 +28,7 @@ import { api, plano } from '../../api';
 import { retenerEjemplo, soltarEjemplo } from '../../composables/servidorEjemplo';
 import { solicitudes } from '../../composables/solicitudes';
 import { formatearFecha, textos } from '../../i18n';
-import { desdeHistorial, sinReferencias } from '../../utilidades/clienteHttp';
+import { debeEnviarConIntro, desdeHistorial, sinReferencias } from '../../utilidades/clienteHttp';
 import { mensajeDeError } from '../../utilidades/errores';
 import Desplegable from '../Desplegable.vue';
 import EstadoVacio from '../EstadoVacio.vue';
@@ -56,8 +56,10 @@ const vacia = (): PeticionHttp => ({
   ignorarCertificado: false,
 });
 
-type Seccion = 'peticion' | 'coleccion' | 'historial' | 'entornos';
+type Seccion = 'peticion' | 'entornos';
 const seccion = ref<Seccion>('peticion');
+/** Lista de la barra lateral: la colección guardada o el historial. */
+const lateral = ref<'coleccion' | 'historial'>('coleccion');
 const interna = ref('params');
 const estado = ref<EstadoClienteHttp>({
   coleccion: [],
@@ -133,6 +135,13 @@ async function enviar(): Promise<void> {
     enviando.value = false;
     void cargar();
   }
+}
+
+/** Intro en la URL envía (Ctrl+Intro, en cualquier campo, sigue enviando por la vista). */
+function alTeclaUrl(e: KeyboardEvent): void {
+  if (!debeEnviarConIntro(e)) return;
+  e.preventDefault();
+  void enviar();
 }
 
 function cancelar(): void {
@@ -371,245 +380,274 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
 <template>
   <div class="herr" @keydown.ctrl.enter.prevent="enviar" @keydown.meta.enter.prevent="enviar">
     <AvisoServidorEjemplo />
-    <div class="herr-fila barra">
-      <NTabs
-        v-model:value="seccion"
-        type="segment"
-        size="small"
-        class="secciones"
-        :aria-label="t.pestanas.etiqueta"
-      >
-        <NTab name="peticion">{{ t.pestanas.peticion }}</NTab>
-        <NTab name="coleccion">{{ t.pestanas.coleccion }} ({{ estado.coleccion.length }})</NTab>
-        <NTab name="historial">{{ t.pestanas.historial }} ({{ estado.historial.length }})</NTab>
-        <NTab name="entornos">{{ t.pestanas.entornos }} ({{ estado.entornos.length }})</NTab>
-      </NTabs>
-      <Desplegable
-        v-model:value="entornoActivo"
-        :options="opcionesEntorno"
-        size="small"
-        class="entorno"
-        :aria-label="t.entorno"
-      />
-    </div>
-
-    <template v-if="seccion === 'peticion'">
-      <NAlert v-if="avisos.length" type="info" closable @close="avisos = []">
-        <ul class="avisos">
-          <li v-for="(a, i) in avisos" :key="i">{{ aviso(a) }}</li>
-        </ul>
-      </NAlert>
-      <div class="herr-fila linea-url">
-        <Desplegable
-          v-model:value="borrador.metodo"
-          :options="opcionesMetodo"
-          class="metodo"
-          :aria-label="t.metodo"
-        />
-        <NInput
-          v-model:value="borrador.url"
-          class="herr-mono url"
-          :placeholder="conEj(t.urlPlaceholder)"
-          :aria-label="t.url"
-          data-testid="http-url"
-        />
-        <NButton v-if="!enviando" type="primary" :disabled="!borrador.url.trim()" @click="enviar">{{
-          t.enviarAtajo
-        }}</NButton>
-        <NButton v-else secondary @click="cancelar">{{ t.cancelar }}</NButton>
-      </div>
-      <div class="herr-fila">
-        <NInput
-          v-model:value="borrador.nombre"
+    <div class="http-marco">
+      <aside class="lateral">
+        <NTabs
+          v-model:value="lateral"
+          type="segment"
           size="small"
-          class="nombre"
-          :placeholder="t.nombrePlaceholder"
-          :aria-label="t.nombre"
-          maxlength="120"
-        />
-        <NButton size="small" secondary @click="guardar">{{ t.guardar }}</NButton>
-        <NCheckbox v-model:checked="incluirCredenciales" size="small">{{
-          t.curl.incluir
-        }}</NCheckbox>
-        <MenuDesplegable trigger="click" alinear-fin :options="opcionesMas" @select="elegirMas">
-          <NButton size="small" secondary data-testid="http-mas">{{ t.mas }} ▾</NButton>
-        </MenuDesplegable>
-      </div>
-      <p class="herr-tenue">{{ t.ayudaVariables }}</p>
+          :aria-label="t.pestanas.etiqueta"
+        >
+          <NTab name="coleccion">{{ t.pestanas.coleccion }} ({{ estado.coleccion.length }})</NTab>
+          <NTab name="historial">{{ t.pestanas.historial }} ({{ estado.historial.length }})</NTab>
+        </NTabs>
 
-      <NTabs v-model:value="interna" type="line" size="small" animated>
-        <NTabPane name="params" :tab="`${t.secciones.params} (${borrador.params.length})`">
-          <EditorPares v-model="borrador.params" />
-        </NTabPane>
-        <NTabPane name="cabeceras" :tab="`${t.secciones.cabeceras} (${borrador.cabeceras.length})`">
-          <EditorPares v-model="borrador.cabeceras" />
-        </NTabPane>
-        <NTabPane name="cuerpo" :tab="t.secciones.cuerpo">
-          <div class="bloque">
+        <template v-if="lateral === 'coleccion'">
+          <EstadoVacio
+            v-if="!estado.coleccion.length"
+            :icono="Archive"
+            :titulo="t.coleccion.vacioTitulo"
+            :texto="t.coleccion.vacioTexto"
+            pequena
+            marco
+          />
+          <ul v-else class="lista" data-testid="http-coleccion">
+            <li v-for="p in estado.coleccion" :key="p.id">
+              <span class="item-cabeza">
+                <NTag size="small" :bordered="false">{{ p.metodo }}</NTag>
+                <strong class="item-nombre">{{ p.nombre }}</strong>
+              </span>
+              <TextoLargo :texto="p.url" mono :copiable="false" />
+              <span class="item-acciones">
+                <NButton size="small" secondary @click="abrir(p)">{{ t.coleccion.abrir }}</NButton>
+                <NButton size="small" quaternary type="error" @click="borrarPeticion(p.id)">{{
+                  t.coleccion.borrar
+                }}</NButton>
+              </span>
+            </li>
+          </ul>
+        </template>
+
+        <template v-else>
+          <EstadoVacio
+            v-if="!estado.historial.length"
+            :icono="Time"
+            :titulo="t.historial.vacioTitulo"
+            :texto="t.historial.vacioTexto"
+            pequena
+            marco
+          />
+          <template v-else>
+            <div class="herr-fila">
+              <NButton size="small" quaternary @click="limpiarHistorial">{{
+                t.historial.limpiar
+              }}</NButton>
+            </div>
+            <ul class="lista" data-testid="http-historial">
+              <li v-for="h in estado.historial" :key="h.id">
+                <span class="item-cabeza">
+                  <NTag size="small" :bordered="false">{{ h.peticion.metodo }}</NTag>
+                  <strong class="item-nombre">{{ etiquetaHistorial(h) }}</strong>
+                  <span class="herr-tenue">{{ formatearFecha(h.fecha, formatoHistorial) }}</span>
+                </span>
+                <TextoLargo :texto="h.peticion.url" mono :copiable="false" />
+                <span class="item-acciones">
+                  <NButton size="small" secondary @click="abrir(h.peticion, true)">{{
+                    t.historial.abrir
+                  }}</NButton>
+                </span>
+              </li>
+            </ul>
+          </template>
+        </template>
+      </aside>
+
+      <div class="principal-http">
+        <div class="herr-fila barra">
+          <NTabs
+            v-model:value="seccion"
+            type="segment"
+            size="small"
+            class="secciones"
+            :aria-label="t.pestanas.etiqueta"
+          >
+            <NTab name="peticion">{{ t.pestanas.peticion }}</NTab>
+            <NTab name="entornos">{{ t.pestanas.entornos }} ({{ estado.entornos.length }})</NTab>
+          </NTabs>
+          <Desplegable
+            v-model:value="entornoActivo"
+            :options="opcionesEntorno"
+            size="small"
+            class="entorno"
+            :aria-label="t.entorno"
+          />
+        </div>
+
+        <template v-if="seccion === 'peticion'">
+          <NAlert v-if="avisos.length" type="info" closable @close="avisos = []">
+            <ul class="avisos">
+              <li v-for="(a, i) in avisos" :key="i">{{ aviso(a) }}</li>
+            </ul>
+          </NAlert>
+          <div class="herr-fila linea-url">
             <Desplegable
-              v-model:value="cuerpoTipo"
-              :options="opcionesCuerpo"
-              size="small"
-              class="corto"
-              :aria-label="t.cuerpo.tipo"
+              v-model:value="borrador.metodo"
+              :options="opcionesMetodo"
+              class="metodo"
+              :aria-label="t.metodo"
             />
             <NInput
-              v-if="cuerpoTipo === 'json' || cuerpoTipo === 'raw'"
-              v-model:value="cuerpoTexto"
-              type="textarea"
-              class="herr-mono"
-              :autosize="{ minRows: 6, maxRows: 16 }"
-              :aria-label="t.cuerpo.texto"
-              data-testid="http-cuerpo-texto"
+              v-model:value="borrador.url"
+              class="herr-mono url"
+              :placeholder="conEj(t.urlPlaceholder)"
+              :aria-label="t.url"
+              data-testid="http-url"
+              @keydown="alTeclaUrl"
             />
-            <NInput
-              v-if="cuerpoTipo === 'raw'"
-              v-model:value="cuerpoTipoContenido"
-              size="small"
-              class="herr-mono"
-              :placeholder="t.cuerpo.tipoContenido"
-              :aria-label="t.cuerpo.tipoContenido"
-            />
-            <template v-if="cuerpoTipo === 'form' || cuerpoTipo === 'multipart'">
-              <EditorPares v-model="cuerpoCampos" />
-              <p v-if="cuerpoTipo === 'multipart'" class="herr-tenue">
-                {{ t.cuerpo.multipartAyuda }}
-              </p>
-            </template>
+            <NButton
+              v-if="!enviando"
+              type="primary"
+              :disabled="!borrador.url.trim()"
+              @click="enviar"
+              >{{ t.enviar }} <kbd class="atajo">Ctrl+Enter</kbd></NButton
+            >
+            <NButton v-else secondary @click="cancelar">{{ t.cancelar }}</NButton>
           </div>
-        </NTabPane>
-        <NTabPane name="auth" :tab="t.secciones.auth">
-          <div class="bloque">
-            <Desplegable
-              v-model:value="authTipo"
-              :options="opcionesAuth"
+          <div class="herr-fila">
+            <NInput
+              v-model:value="borrador.nombre"
               size="small"
-              class="corto"
-              :aria-label="t.auth.tipo"
+              class="nombre"
+              :placeholder="t.nombrePlaceholder"
+              :aria-label="t.nombre"
+              maxlength="120"
             />
-            <template v-if="authTipo !== 'ninguna'">
-              <NInput
-                v-if="authTipo === 'basic'"
-                v-model:value="authUsuario"
-                size="small"
-                :placeholder="t.auth.usuario"
-                :aria-label="t.auth.usuario"
-                autocomplete="off"
-              />
-              <template v-if="authTipo === 'apikey'">
-                <NInput
-                  v-model:value="authNombre"
-                  size="small"
-                  class="herr-mono"
-                  :placeholder="t.auth.nombre"
-                  :aria-label="t.auth.nombre"
-                />
+            <NButton size="small" secondary @click="guardar">{{ t.guardar }}</NButton>
+            <NCheckbox v-model:checked="incluirCredenciales" size="small">{{
+              t.curl.incluir
+            }}</NCheckbox>
+            <MenuDesplegable trigger="click" alinear-fin :options="opcionesMas" @select="elegirMas">
+              <NButton size="small" secondary data-testid="http-mas">{{ t.mas }} ▾</NButton>
+            </MenuDesplegable>
+          </div>
+          <p class="herr-tenue">{{ t.ayudaVariables }}</p>
+
+          <NTabs v-model:value="interna" type="line" size="small" animated>
+            <NTabPane name="params" :tab="`${t.secciones.params} (${borrador.params.length})`">
+              <EditorPares v-model="borrador.params" />
+            </NTabPane>
+            <NTabPane
+              name="cabeceras"
+              :tab="`${t.secciones.cabeceras} (${borrador.cabeceras.length})`"
+            >
+              <EditorPares v-model="borrador.cabeceras" />
+            </NTabPane>
+            <NTabPane name="cuerpo" :tab="t.secciones.cuerpo">
+              <div class="bloque">
                 <Desplegable
-                  v-model:value="authEn"
-                  :options="opcionesEn"
+                  v-model:value="cuerpoTipo"
+                  :options="opcionesCuerpo"
                   size="small"
                   class="corto"
-                  :aria-label="t.auth.en"
+                  :aria-label="t.cuerpo.tipo"
                 />
-              </template>
-              <CampoSecreto
-                v-model:valor="authValor"
-                v-model:referencia="authRef"
-                :etiqueta="etiquetaSecreto"
-              />
-              <p class="herr-tenue">{{ t.auth.ayuda }}</p>
-            </template>
-          </div>
-        </NTabPane>
-        <NTabPane name="opciones" :tab="t.secciones.opciones">
-          <div class="bloque">
-            <div>
-              <div class="herr-etiqueta">{{ t.opciones.plazo }}</div>
-              <NInputNumber
-                v-model:value="plazo"
-                :min="1"
-                :max="PLAZO_HTTP_MAX_SEG"
-                size="small"
-                class="corto"
-                :aria-label="t.opciones.plazo"
-              />
-              <span class="herr-tenue"> {{ t.opciones.plazoAyuda }}</span>
-            </div>
-            <NCheckbox v-model:checked="borrador.ignorarCertificado">{{
-              t.opciones.ignorarCert
-            }}</NCheckbox>
-            <NAlert v-if="borrador.ignorarCertificado" type="warning" :show-icon="true">{{
-              t.opciones.ignorarAviso
-            }}</NAlert>
-            <p class="herr-tenue">{{ t.opciones.limites }}</p>
-          </div>
-        </NTabPane>
-      </NTabs>
+                <NInput
+                  v-if="cuerpoTipo === 'json' || cuerpoTipo === 'raw'"
+                  v-model:value="cuerpoTexto"
+                  type="textarea"
+                  class="herr-mono"
+                  :autosize="{ minRows: 6, maxRows: 16 }"
+                  :aria-label="t.cuerpo.texto"
+                  data-testid="http-cuerpo-texto"
+                />
+                <NInput
+                  v-if="cuerpoTipo === 'raw'"
+                  v-model:value="cuerpoTipoContenido"
+                  size="small"
+                  class="herr-mono"
+                  :placeholder="t.cuerpo.tipoContenido"
+                  :aria-label="t.cuerpo.tipoContenido"
+                />
+                <template v-if="cuerpoTipo === 'form' || cuerpoTipo === 'multipart'">
+                  <EditorPares v-model="cuerpoCampos" />
+                  <p v-if="cuerpoTipo === 'multipart'" class="herr-tenue">
+                    {{ t.cuerpo.multipartAyuda }}
+                  </p>
+                </template>
+              </div>
+            </NTabPane>
+            <NTabPane name="auth" :tab="t.secciones.auth">
+              <div class="bloque">
+                <Desplegable
+                  v-model:value="authTipo"
+                  :options="opcionesAuth"
+                  size="small"
+                  class="corto"
+                  :aria-label="t.auth.tipo"
+                />
+                <template v-if="authTipo !== 'ninguna'">
+                  <NInput
+                    v-if="authTipo === 'basic'"
+                    v-model:value="authUsuario"
+                    size="small"
+                    :placeholder="t.auth.usuario"
+                    :aria-label="t.auth.usuario"
+                    autocomplete="off"
+                  />
+                  <template v-if="authTipo === 'apikey'">
+                    <NInput
+                      v-model:value="authNombre"
+                      size="small"
+                      class="herr-mono"
+                      :placeholder="t.auth.nombre"
+                      :aria-label="t.auth.nombre"
+                    />
+                    <Desplegable
+                      v-model:value="authEn"
+                      :options="opcionesEn"
+                      size="small"
+                      class="corto"
+                      :aria-label="t.auth.en"
+                    />
+                  </template>
+                  <CampoSecreto
+                    v-model:valor="authValor"
+                    v-model:referencia="authRef"
+                    :etiqueta="etiquetaSecreto"
+                  />
+                  <p class="herr-tenue">{{ t.auth.ayuda }}</p>
+                </template>
+              </div>
+            </NTabPane>
+            <NTabPane name="opciones" :tab="t.secciones.opciones">
+              <div class="bloque">
+                <div>
+                  <div class="herr-etiqueta">{{ t.opciones.plazo }}</div>
+                  <NInputNumber
+                    v-model:value="plazo"
+                    :min="1"
+                    :max="PLAZO_HTTP_MAX_SEG"
+                    size="small"
+                    class="corto"
+                    :aria-label="t.opciones.plazo"
+                  />
+                  <span class="herr-tenue"> {{ t.opciones.plazoAyuda }}</span>
+                </div>
+                <NCheckbox v-model:checked="borrador.ignorarCertificado">{{
+                  t.opciones.ignorarCert
+                }}</NCheckbox>
+                <NAlert v-if="borrador.ignorarCertificado" type="warning" :show-icon="true">{{
+                  t.opciones.ignorarAviso
+                }}</NAlert>
+                <p class="herr-tenue">{{ t.opciones.limites }}</p>
+              </div>
+            </NTabPane>
+          </NTabs>
 
-      <PanelRespuesta :respuesta="respuesta" :error="error" :enviando="enviando" />
-    </template>
+          <section class="zona-respuesta" :aria-label="textos.clienteHttpUi.respuesta">
+            <h4 class="zona-titulo">{{ textos.clienteHttpUi.respuesta }}</h4>
+            <PanelRespuesta :respuesta="respuesta" :error="error" :enviando="enviando" />
+          </section>
+        </template>
 
-    <template v-else-if="seccion === 'coleccion'">
-      <EstadoVacio
-        v-if="!estado.coleccion.length"
-        :icono="Archive"
-        :titulo="t.coleccion.vacioTitulo"
-        :texto="t.coleccion.vacioTexto"
-        pequena
-        marco
-      />
-      <ul v-else class="lista" data-testid="http-coleccion">
-        <li v-for="p in estado.coleccion" :key="p.id">
-          <NTag size="small" :bordered="false">{{ p.metodo }}</NTag>
-          <span class="nombre-item">
-            <strong>{{ p.nombre }}</strong>
-            <TextoLargo :texto="p.url" mono :copiable="false" />
-          </span>
-          <NButton size="small" secondary @click="abrir(p)">{{ t.coleccion.abrir }}</NButton>
-          <NButton size="small" quaternary type="error" @click="borrarPeticion(p.id)">{{
-            t.coleccion.borrar
-          }}</NButton>
-        </li>
-      </ul>
-    </template>
-
-    <template v-else-if="seccion === 'historial'">
-      <EstadoVacio
-        v-if="!estado.historial.length"
-        :icono="Time"
-        :titulo="t.historial.vacioTitulo"
-        :texto="t.historial.vacioTexto"
-        pequena
-        marco
-      />
-      <template v-else>
-        <div class="herr-fila">
-          <NButton size="small" quaternary @click="limpiarHistorial">{{
-            t.historial.limpiar
-          }}</NButton>
-        </div>
-        <ul class="lista" data-testid="http-historial">
-          <li v-for="h in estado.historial" :key="h.id">
-            <NTag size="small" :bordered="false">{{ h.peticion.metodo }}</NTag>
-            <span class="nombre-item">
-              <strong>{{ etiquetaHistorial(h) }}</strong>
-              <span class="herr-tenue">{{ formatearFecha(h.fecha, formatoHistorial) }}</span>
-              <TextoLargo :texto="h.peticion.url" mono :copiable="false" />
-            </span>
-            <NButton size="small" secondary @click="abrir(h.peticion, true)">{{
-              t.historial.abrir
-            }}</NButton>
-          </li>
-        </ul>
-      </template>
-    </template>
-
-    <PanelEntornos
-      v-else
-      :entornos="estado.entornos"
-      :activo="estado.entornoActivo"
-      @cambio="cargar"
-    />
+        <PanelEntornos
+          v-else
+          :entornos="estado.entornos"
+          :activo="estado.entornoActivo"
+          @cambio="cargar"
+        />
+      </div>
+    </div>
 
     <NModal
       v-model:show="importando"
@@ -637,6 +675,28 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
 </template>
 
 <style scoped>
+/* Marco de dos columnas (F7): barra lateral de 220 px con colección e historial, y a la derecha la
+   petición arriba y la respuesta en su propia zona debajo, separadas por una línea de 1 px. */
+.http-marco {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--wc-esp-4);
+  align-items: start;
+}
+.lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+  padding-right: var(--wc-esp-4);
+  border-right: 1px solid rgba(128, 128, 128, 0.2);
+}
+.principal-http {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+  min-width: 0;
+}
 .barra {
   justify-content: space-between;
   flex-wrap: nowrap;
@@ -669,12 +729,35 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
 .bloque {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   max-width: 640px;
 }
 .avisos {
   margin: 0;
-  padding-left: 18px;
+  padding-left: var(--wc-esp-4);
+}
+.atajo {
+  margin-left: var(--wc-esp-1);
+  padding: 0 var(--wc-esp-1);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--wc-radio-sm);
+  background: rgba(255, 255, 255, 0.16);
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-xs);
+  line-height: 1.5;
+}
+.zona-respuesta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  min-height: 45vh;
+  padding-top: var(--wc-esp-3);
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+.zona-titulo {
+  margin: 0;
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
 }
 .lista {
   list-style: none;
@@ -682,22 +765,43 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--wc-esp-2);
 }
 .lista li {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  border-radius: 8px;
-}
-.nombre-item {
-  flex: 1;
-  min-width: 0;
-  display: flex;
   flex-direction: column;
-  gap: 2px;
-  font-size: 12.5px;
+  gap: var(--wc-esp-1);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: var(--wc-radio-md);
+  font-size: var(--wc-texto-xs);
+  min-width: 0;
+}
+.item-cabeza {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
+}
+.item-nombre {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.item-acciones {
+  display: flex;
+  gap: var(--wc-esp-2);
+}
+@media (max-width: 900px) {
+  .http-marco {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lateral {
+    padding-right: 0;
+    padding-bottom: var(--wc-esp-3);
+    border-right: 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+    max-height: 260px;
+    overflow: auto;
+  }
 }
 </style>

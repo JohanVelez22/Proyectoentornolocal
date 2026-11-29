@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const roExtra: TextosParciales = {
+  clienteHttpUi: {
+    respuesta: 'Răspuns',
+  },
   tarjetaProyecto: {
     detalles: 'Detalii',
     compartir: 'Distribuie',

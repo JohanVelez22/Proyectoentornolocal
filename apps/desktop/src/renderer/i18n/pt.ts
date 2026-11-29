@@ -7702,6 +7702,9 @@ export const pt: Textos = {
     detalles: 'Detalhes',
     compartir: 'Compartilhar',
   },
+  clienteHttpUi: {
+    respuesta: 'Resposta',
+  },
   guiaVideo: {
     noDisponible: 'Este vídeo não está disponível nesta versão.',
   },

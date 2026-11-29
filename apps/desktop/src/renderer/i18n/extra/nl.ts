@@ -9,6 +9,9 @@ const plural = (n: number, een: string, meerdere: string): string =>
   `${n} ${n === 1 ? een : meerdere}`;
 
 export const nlExtra: TextosParciales = {
+  clienteHttpUi: {
+    respuesta: 'Antwoord',
+  },
   tarjetaProyecto: {
     detalles: 'Details',
     compartir: 'Delen',

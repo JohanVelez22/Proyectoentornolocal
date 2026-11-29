@@ -13,6 +13,9 @@ const plural = (n: number, one: string, few: string, many: string): string => {
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const ukExtra: TextosParciales = {
+  clienteHttpUi: {
+    respuesta: 'Відповідь',
+  },
   tarjetaProyecto: {
     detalles: 'Докладніше',
     compartir: 'Поділитися',

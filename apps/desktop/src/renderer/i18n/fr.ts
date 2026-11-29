@@ -7895,6 +7895,9 @@ export const fr: Textos = {
     detalles: 'Détails',
     compartir: 'Partager',
   },
+  clienteHttpUi: {
+    respuesta: 'Réponse',
+  },
   guiaVideo: {
     noDisponible: 'Cette vidéo n’est pas disponible dans cette version.',
   },

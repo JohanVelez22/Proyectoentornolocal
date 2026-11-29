@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const svExtra: TextosParciales = {
+  clienteHttpUi: {
+    respuesta: 'Svar',
+  },
   tarjetaProyecto: {
     detalles: 'Detaljer',
     compartir: 'Dela',

@@ -57,3 +57,24 @@ export function desdeHistorial(p: PeticionHttp): PeticionHttp {
       c.tipo === 'form' || c.tipo === 'multipart' ? { ...c, campos: c.campos.map(sinMascara) } : c,
   };
 }
+
+/** Lo mínimo de un evento de teclado que se mira (así una prueba pasa un objeto simple). */
+export interface TeclaUrl {
+  key: string;
+  isComposing?: boolean;
+  shiftKey?: boolean;
+  ctrlKey?: boolean;
+  altKey?: boolean;
+  metaKey?: boolean;
+  target?: EventTarget | { tagName?: string } | null;
+}
+
+/**
+ * ¿Una pulsación en el campo de la URL envía la petición? Solo Intro a secas, en un campo de una
+ * línea (nunca en un textarea) y sin estar componiendo con un IME. Ctrl+Intro lo gestiona la vista.
+ */
+export function debeEnviarConIntro(e: TeclaUrl): boolean {
+  if (e.key !== 'Enter' || e.isComposing === true) return false;
+  if (e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return false;
+  return (e.target as { tagName?: string } | null | undefined)?.tagName === 'INPUT';
+}

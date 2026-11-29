@@ -7693,6 +7693,9 @@ export const es = {
     detalles: 'Detalles',
     compartir: 'Compartir',
   },
+  clienteHttpUi: {
+    respuesta: 'Respuesta',
+  },
   guiaVideo: {
     noDisponible: 'Este vídeo no está disponible en esta versión.',
   },

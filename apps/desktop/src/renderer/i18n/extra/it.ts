@@ -8,6 +8,9 @@ import type { TextosParciales } from '../es';
 const plural = (n: number, uno: string, molti: string): string => `${n} ${n === 1 ? uno : molti}`;
 
 export const itExtra: TextosParciales = {
+  clienteHttpUi: {
+    respuesta: 'Risposta',
+  },
   tarjetaProyecto: {
     detalles: 'Dettagli',
     compartir: 'Condividi',

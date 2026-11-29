@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const koExtra: TextosParciales = {
+  clienteHttpUi: {
+    respuesta: '응답',
+  },
   tarjetaProyecto: {
     detalles: '세부 정보',
     compartir: '공유',

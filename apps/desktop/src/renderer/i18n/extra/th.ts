@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const thExtra: TextosParciales = {
+  clienteHttpUi: {
+    respuesta: 'การตอบกลับ',
+  },
   tarjetaProyecto: {
     detalles: 'รายละเอียด',
     compartir: 'แชร์',

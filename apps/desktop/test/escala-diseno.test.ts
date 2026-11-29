@@ -44,6 +44,7 @@ const MIGRADOS: string[] = [
   'componentes/NodoTablaDiagrama.vue',
   'componentes/herramientas/OhMyPosh.vue',
   'componentes/VideoGuia.vue',
+  'componentes/herramientas/ClienteHttp.vue',
 ];
 
 /**

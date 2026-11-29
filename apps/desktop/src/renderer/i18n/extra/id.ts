@@ -8,6 +8,9 @@ const plural = (n: number, texto: string): string => `${n} ${texto}`;
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const idExtra: TextosParciales = {
+  clienteHttpUi: {
+    respuesta: 'Respons',
+  },
   tarjetaProyecto: {
     detalles: 'Detail',
     compartir: 'Bagikan',

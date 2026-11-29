@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const viExtra: TextosParciales = {
+  clienteHttpUi: {
+    respuesta: 'Phản hồi',
+  },
   tarjetaProyecto: {
     detalles: 'Chi tiết',
     compartir: 'Chia sẻ',

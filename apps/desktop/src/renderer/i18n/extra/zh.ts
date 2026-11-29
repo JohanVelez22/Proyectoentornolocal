@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const zhExtra: TextosParciales = {
+  clienteHttpUi: {
+    respuesta: '响应',
+  },
   tarjetaProyecto: {
     detalles: '详情',
     compartir: '共享',
