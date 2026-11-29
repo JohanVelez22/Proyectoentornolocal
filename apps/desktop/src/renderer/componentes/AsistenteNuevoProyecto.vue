@@ -118,27 +118,6 @@ function completarPorDefecto(): void {
 }
 watch([ramasPhp, ramasPy, bases, () => form.nombre], completarPorDefecto);
 
-watch(
-  () => props.show,
-  (v) => {
-    if (!v) return;
-    Object.assign(form, formularioInicial('laravel'));
-    baseEditada.value = false;
-    paso.value = 0;
-    fase.value = 'asistente';
-    errorCreacion.value = null;
-    resultado.value = null;
-    resultadoReceta.value = null;
-    huella.value = null;
-    confirmada.value = false;
-    void ejecutar('versiones', () =>
-      Promise.all([servicios.cargarInstalados('php'), servicios.cargarInstalados('python')]),
-    ).then(completarPorDefecto);
-    void cargarPlantillas();
-  },
-  { immediate: true },
-);
-
 function elegirTipo(tipo: TipoGenerador): void {
   const { nombre, carpetaPadre } = form;
   Object.assign(form, formularioInicial(tipo), { nombre, carpetaPadre });
@@ -256,6 +235,29 @@ interface ErrorCreacion {
   pasoId?: string;
 }
 const errorCreacion = ref<ErrorCreacion | null>(null);
+
+// Va aquí, después de los refs que usa: con `immediate` corre al montar y, declarado antes,
+// lanzaba «Cannot access 'errorCreacion' before initialization».
+watch(
+  () => props.show,
+  (v) => {
+    if (!v) return;
+    Object.assign(form, formularioInicial('laravel'));
+    baseEditada.value = false;
+    paso.value = 0;
+    fase.value = 'asistente';
+    errorCreacion.value = null;
+    resultado.value = null;
+    resultadoReceta.value = null;
+    huella.value = null;
+    confirmada.value = false;
+    void ejecutar('versiones', () =>
+      Promise.all([servicios.cargarInstalados('php'), servicios.cargarInstalados('python')]),
+    ).then(completarPorDefecto);
+    void cargarPlantillas();
+  },
+  { immediate: true },
+);
 
 /** El proyecto que se está creando: el exacto al terminar, el primero nuevo mientras corre. */
 const sitioActivo = computed(
