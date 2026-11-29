@@ -162,7 +162,7 @@ describe('estructura de Ajustes', () => {
   });
 
   it('cada etiqueta del índice existe en los 16 idiomas y mide ≤ 28 caracteres', () => {
-    expect(Object.keys(diccionarios)).toHaveLength(16);
+    expect(Object.keys(diccionarios)).toHaveLength(22);
     for (const [id, d] of Object.entries(diccionarios)) {
       const x = d as unknown as {
         preferencias: { titulo: string };

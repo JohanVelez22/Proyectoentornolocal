@@ -133,7 +133,7 @@ describe('textos del diálogo de PHP', () => {
   ] as const;
 
   it('están las claves de versiones.parchePhp en los 16 idiomas', () => {
-    expect(Object.keys(diccionarios)).toHaveLength(16);
+    expect(Object.keys(diccionarios)).toHaveLength(22);
     for (const [id, d] of Object.entries(diccionarios)) {
       const t = d.versiones.parchePhp as unknown as Record<string, unknown>;
       for (const k of CLAVES) expect(t[k], `${id}.${k}`).toBeTruthy();

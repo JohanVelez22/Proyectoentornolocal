@@ -33,7 +33,7 @@ describe('ancho único de las vistas', () => {
 
 describe('separador del disco', () => {
   it('ningún idioma tiene « · » entre la unidad y el espacio libre', () => {
-    expect(Object.keys(diccionarios)).toHaveLength(16);
+    expect(Object.keys(diccionarios)).toHaveLength(22);
     for (const [id, d] of Object.entries(diccionarios)) {
       const t = d.panel.discos.libre('C:', '382 GB', 45);
       expect(t, id).not.toContain(' · ');

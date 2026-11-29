@@ -16,7 +16,7 @@ const idiomas = Object.keys(diccionarios) as (keyof typeof diccionarios)[];
 
 describe('textos de liberar memoria en los 16 idiomas', () => {
   it('hay 16 idiomas y todos traen las claves nuevas de Profundo, el aviso y el aumento medido', () => {
-    expect(idiomas).toHaveLength(16);
+    expect(idiomas).toHaveLength(22);
     for (const id of idiomas) {
       const t = diccionarios[id].memoria;
       expect(t.liberariaHasta('1 GB'), id).toContain('1 GB');

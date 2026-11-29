@@ -70,8 +70,9 @@ describe('Segunda pasada de diseño (D54c): estructura', () => {
 
   it('Proyectos vacío no repite «Nuevo proyecto» arriba', () => {
     const v = fuente('vistas', 'Proyectos.vue');
+    // F7: «Nuevo proyecto» es la única acción con relleno (type="primary").
     expect(v).toMatch(
-      /v-if="sitios\.lista\.length"\s+size="small"\s+secondary\s+@click="creandoProyecto = true"/,
+      /v-if="sitios\.lista\.length"\s+type="primary"\s+size="small"\s+@click="creandoProyecto = true"/,
     );
   });
 

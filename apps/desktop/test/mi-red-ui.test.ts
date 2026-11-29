@@ -111,7 +111,7 @@ describe('Mi red: textos en los 16 idiomas', () => {
   const ids = Object.keys(diccionarios) as (keyof typeof diccionarios)[];
 
   it('hay 16 idiomas y todos traen los textos con sus parámetros', () => {
-    expect(ids).toHaveLength(16);
+    expect(ids).toHaveLength(22);
     for (const id of ids) {
       const d = diccionarios[id];
       const t = d.herramientas.miRed;
