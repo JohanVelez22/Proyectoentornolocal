@@ -1,10 +1,13 @@
+import { randomBytes } from 'node:crypto';
 import { lstat, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { IDS_AGENTE } from '../agentes/agentes';
 import type { EstiloEnv } from '../bd/env';
 import { ErrorWolf } from '../errores';
 import type { Config, Sitio } from '../tipos';
 import {
   agregarEnvAGitignore,
+  bloqueEnvCombo,
   bloqueEnvIa,
   bloqueEnvIaEnmascarado,
   comprobarEnvIa,
@@ -17,12 +20,16 @@ import { diffLineas, type LineaDiff } from '../asistentes/diff';
 import { envContieneClave, errorIa } from './errores';
 import type { FetchIa } from './http';
 import {
+  ComboIaSchema,
   ConfigProveedorIaSchema,
   crearClienteIa,
+  MAX_COMBOS_IA,
+  TIPOS_CON_CLAVE,
   MAX_TOKENS_PRUEBA,
   probarConexion,
   URL_BASE_POR_DEFECTO,
   validarModeloIa,
+  type ComboIa,
   type ConfigProveedorIa,
   type ResultadoPruebaIa,
 } from './proveedores';
@@ -91,6 +98,17 @@ export interface VistaPreviaReglas {
   lineas: LineaDiff[];
   /** Huella del texto final: `escribirReglas` la exige para escribir exactamente esto. */
   huella: string;
+}
+
+export interface VistaPreviaCombo {
+  /** Bloque que se escribiría: nunca lleva claves. */
+  bloque: string;
+  existeEnv: boolean;
+  /** Variables que el .env ya define con otro valor (hay que confirmar aparte para reemplazarlas). */
+  conflictos: string[];
+  proveedor: string;
+  /** El proveedor usa clave y este bloque no la escribe: el proyecto la necesitará aparte. */
+  avisoClave: boolean;
 }
 
 export interface ResultadoMensajeIa {
@@ -288,6 +306,102 @@ export class GestorIa {
       aceptarVersionado: o.aceptarVersionado === true,
     });
     return { respaldo: r.respaldo !== null, conflictos: r.conflictos, gitignoreAgregado };
+  }
+
+  // ---- Combos: proveedor + modelo + agente, aplicados de una vez al .env de un proyecto ----
+
+  async combos(): Promise<ComboIa[]> {
+    return (await this.d.leerConfig()).ia.combos;
+  }
+
+  private async combo(id: string): Promise<ComboIa> {
+    const c = (await this.combos()).find((x) => x.id === id);
+    if (!c) throw errorIa('ia.combo_no_existe');
+    return c;
+  }
+
+  /** Crea (sin `id`) o actualiza un combo. Solo guarda ids, nombre y modelo: nunca una clave. */
+  async guardarCombo(datos: Omit<ComboIa, 'id'> & { id?: string }): Promise<ComboIa[]> {
+    const previos = await this.combos();
+    const nuevo = !datos.id;
+    const id = datos.id ?? `combo-${randomBytes(4).toString('hex')}`;
+    const r = ComboIaSchema.safeParse({
+      id,
+      nombre: datos.nombre,
+      proveedorId: datos.proveedorId,
+      modelo: datos.modelo,
+      agente: datos.agente,
+    });
+    if (!r.success) throw errorIa('ia.combo_invalido');
+    const combo = r.data;
+    if (combo.agente !== null && !(IDS_AGENTE as readonly string[]).includes(combo.agente)) {
+      throw errorIa('ia.combo_invalido');
+    }
+    await this.proveedor(combo.proveedorId);
+    if (!nuevo && !previos.some((x) => x.id === id)) throw errorIa('ia.combo_no_existe');
+    if (nuevo && previos.length >= MAX_COMBOS_IA) throw errorIa('ia.combo_invalido');
+    await this.d.modificarConfig((c) => {
+      const i = c.ia.combos.findIndex((x) => x.id === id);
+      if (i < 0) c.ia.combos.push(combo);
+      else c.ia.combos[i] = combo;
+    });
+    return this.combos();
+  }
+
+  async borrarCombo(id: string): Promise<void> {
+    await this.combo(id);
+    await this.d.modificarConfig((c) => {
+      c.ia.combos = c.ia.combos.filter((x) => x.id !== id);
+    });
+  }
+
+  private async prepararCombo(sitioId: string, comboId: string) {
+    const s = await this.sitio(sitioId);
+    const c = await this.combo(comboId);
+    const p = await this.proveedor(c.proveedorId);
+    const bloque = bloqueEnvCombo(p, c.modelo ?? undefined, c.agente, estiloDe(s));
+    return { s, p, bloque };
+  }
+
+  /** Vista previa del bloque `.env` de un combo en un proyecto. No escribe nada. */
+  async previsualizarCombo(sitioId: string, comboId: string): Promise<VistaPreviaCombo> {
+    const { s, p, bloque } = await this.prepararCombo(sitioId, comboId);
+    const { conflictos } = await comprobarEnvIa(s.carpeta, bloque, { reemplazarAjenas: true });
+    let existeEnv = false;
+    try {
+      existeEnv = (await lstat(path.join(s.carpeta, '.env'))).isFile();
+    } catch {
+      existeEnv = false;
+    }
+    return {
+      bloque,
+      existeEnv,
+      conflictos,
+      proveedor: p.nombre,
+      avisoClave: TIPOS_CON_CLAVE.has(p.tipo),
+    };
+  }
+
+  /**
+   * Escribe el bloque del combo (sin claves) en `<proyecto>/.env`, atómico y con copia previa.
+   * Exige `confirmado`; una variable ajena con otro valor pide `reemplazarAjenas`. No toca el
+   * `.gitignore`: sin claves, el bloque no filtra nada aunque git siga el archivo.
+   */
+  async aplicarCombo(
+    sitioId: string,
+    comboId: string,
+    o: { confirmado: true; reemplazarAjenas?: boolean },
+  ): Promise<{ respaldo: boolean; conflictos: string[] }> {
+    if (o?.confirmado !== true) throw errorIa('ia.combo_sin_confirmar');
+    const { s, bloque } = await this.prepararCombo(sitioId, comboId);
+    const r = await escribirEnvIa(s.carpeta, bloque, {
+      confirmado: true,
+      reemplazarAjenas: o.reemplazarAjenas === true,
+      carpetaRespaldos: this.d.carpetaRespaldos(),
+      sitioId: s.id,
+      versionado: async () => false,
+    });
+    return { respaldo: r.respaldo !== null, conflictos: r.conflictos };
   }
 
   /** Vista previa de las reglas de WolfCore Dev en `AGENTS.md`/`CLAUDE.md` del proyecto. No escribe. */

@@ -205,8 +205,8 @@ describe('configuración de proveedores', () => {
     });
     expect(c.proveedores.map((p) => p.id)).toEqual(['openai']);
     expect(JSON.stringify(c)).not.toContain(CLAVE);
-    expect(ConfigIaSchema.parse(undefined)).toEqual({ proveedores: [] });
-    expect(ConfigIaSchema.parse({ proveedores: 'x' })).toEqual({ proveedores: [] });
+    expect(ConfigIaSchema.parse(undefined)).toEqual({ proveedores: [], combos: [] });
+    expect(ConfigIaSchema.parse({ proveedores: 'x' })).toEqual({ proveedores: [], combos: [] });
   });
 
   it('un compatible sin URL base no se puede usar', async () => {
@@ -613,7 +613,7 @@ describe('utilidades', () => {
       },
     ]);
     expect(JSON.stringify(c)).not.toContain(CLAVE);
-    expect(ConfigSchema.parse({}).ia).toEqual({ proveedores: [] });
+    expect(ConfigSchema.parse({}).ia).toEqual({ proveedores: [], combos: [] });
     // Una sección ia rota no tira el resto de la configuración.
     expect(ConfigSchema.parse({ ia: 'roto', mcp: { puerto: 7791 } }).mcp.puerto).toBe(7791);
   });

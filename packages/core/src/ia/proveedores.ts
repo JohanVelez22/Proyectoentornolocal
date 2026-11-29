@@ -188,31 +188,64 @@ export const ConfigProveedorIaSchema = z
     }
   });
 
+/** Tope de combos guardados. */
+export const MAX_COMBOS_IA = 50;
+/** Ids de agente (`claude-code`...): el núcleo vuelve a comprobar que existan. */
+export const ID_AGENTE_COMBO = /^[a-z][a-z0-9-]{1,31}$/;
+
 /**
- * `ia` de config.json. Un proveedor inválido (tipo desconocido, id o URL base no válidos) se
- * descarta sin perder los demás ni el resto de la configuración; los campos de más (como una
- * clave pegada por error) se quitan y el proveedor se conserva sin ellos.
+ * Un combo agrupa proveedor, modelo y agente. Solo ids y nombres: nunca una clave (los campos de
+ * más se quitan al leer).
+ */
+export const ComboIaSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
+    nombre: z.string().trim().min(1).max(60),
+    proveedorId: z.string().regex(ID_PROVEEDOR_IA),
+    modelo: z.string().max(200).nullable().default(null),
+    agente: z.string().regex(ID_AGENTE_COMBO).nullable().default(null),
+  })
+  .refine((c) => {
+    try {
+      if (c.modelo !== null) validarModeloIa(c.modelo);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+export type ComboIa = z.output<typeof ComboIaSchema>;
+
+/** Lista de config.json: lo inválido o repetido se descarta sin perder lo demás. */
+function listaValida<T>(esquema: z.ZodType<T>, clave: (x: T) => string, max?: number) {
+  return z
+    .array(z.unknown())
+    .catch([])
+    .default([])
+    .transform((lista) => {
+      const vistos = new Set<string>();
+      const salida: T[] = [];
+      for (const x of lista) {
+        const r = esquema.safeParse(x);
+        if (!r.success || vistos.has(clave(r.data))) continue;
+        if (max !== undefined && salida.length >= max) break;
+        vistos.add(clave(r.data));
+        salida.push(r.data);
+      }
+      return salida;
+    });
+}
+
+/**
+ * `ia` de config.json. Un proveedor o un combo inválido (tipo desconocido, id o URL base no
+ * válidos) se descarta sin perder los demás ni el resto de la configuración; los campos de más
+ * (como una clave pegada por error) se quitan y el elemento se conserva sin ellos.
  */
 export const ConfigIaSchema = z
   .object({
-    proveedores: z
-      .array(z.unknown())
-      .catch([])
-      .default([])
-      .transform((lista) => {
-        const vistos = new Set<string>();
-        const salida: ConfigProveedorIa[] = [];
-        for (const x of lista) {
-          const r = ConfigProveedorIaSchema.safeParse(x);
-          if (r.success && !vistos.has(r.data.id)) {
-            vistos.add(r.data.id);
-            salida.push(r.data);
-          }
-        }
-        return salida;
-      }),
+    proveedores: listaValida(ConfigProveedorIaSchema, (p) => p.id),
+    combos: listaValida(ComboIaSchema, (c) => c.id, MAX_COMBOS_IA),
   })
-  .catch({ proveedores: [] })
+  .catch({ proveedores: [], combos: [] })
   .prefault({});
 
 export interface ModeloIa {

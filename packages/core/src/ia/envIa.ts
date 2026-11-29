@@ -6,6 +6,7 @@ import { ErrorWolf } from '../errores';
 import { escribirAtomico } from '../sitios/urlbase';
 import { enmascararClave, errorIa } from './errores';
 import {
+  ID_AGENTE_COMBO,
   TIPOS_CON_CLAVE,
   URL_BASE_POR_DEFECTO,
   urlBaseDe,
@@ -100,6 +101,24 @@ export function bloqueEnvIaEnmascarado(
   // Un marcador para que la variable se vea aunque todavía no haya clave guardada.
   const marcador = clave || (TIPOS_CON_CLAVE.has(c.tipo) ? 'x' : '');
   return armar(variables(c, marcador, modelo), estilo, enmascararClave(clave));
+}
+
+/**
+ * Bloque `.env` de un combo: el del proveedor SIN ninguna variable de clave (`*_API_KEY`) y con el
+ * agente (`AI_AGENT`). Las claves no se escriben aquí: viven en el almacén de secretos.
+ */
+export function bloqueEnvCombo(
+  c: ConfigProveedorIa,
+  modelo: string | undefined,
+  agente: string | null,
+  estilo: EstiloEnv = 'dotenv',
+): string {
+  const vars = variables(c, '', modelo).filter(([n]) => !esVariableClave(n));
+  if (agente !== null) {
+    if (!ID_AGENTE_COMBO.test(agente)) throw errorIa('ia.combo_invalido');
+    vars.push(['AI_AGENT', agente]);
+  }
+  return armar(vars, estilo);
 }
 
 const escapar = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
