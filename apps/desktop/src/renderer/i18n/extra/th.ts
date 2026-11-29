@@ -140,6 +140,7 @@ export const thExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion: 'พรอมต์ PowerShell พร้อมตัวอย่าง สำเนาสำรอง และบล็อกของตัวเองในโปรไฟล์',
       },
     },

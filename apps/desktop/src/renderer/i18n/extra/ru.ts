@@ -1046,6 +1046,7 @@ export const ruExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion:
           'Приглашение PowerShell с предпросмотром, копией и собственным блоком в вашем профиле.',
       },
@@ -2294,6 +2295,14 @@ export const ruExtra: TextosParciales = {
       'Никогда не затрагиваются: данные, резервные копии, проекты, базы данных и файлы .env. Ссылки не отслеживаются, и ничего вне путей из этого списка не трогается.',
   },
   preferencias: {
+    idiomas: {
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
     asistente: 'Приветственный тур',
     asistenteAyuda:
       'Посмотрите тур по основным экранам ещё раз: службы, проекты, базы данных, инструменты и Doctor.',

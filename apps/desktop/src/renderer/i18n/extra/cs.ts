@@ -144,6 +144,7 @@ export const csExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion:
           'Příkazový řádek PowerShellu s náhledem, zálohou a vlastním blokem ve Vašem profilu.',
       },

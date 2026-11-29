@@ -1085,6 +1085,7 @@ export const nlExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion: 'PowerShell-prompt met voorbeeld, back-up en een eigen blok in uw profiel.',
       },
       chmod: {
@@ -2341,6 +2342,14 @@ export const nlExtra: TextosParciales = {
       'Nooit aangeraakt: gegevens, back-ups, projecten, databases of .env-bestanden. Koppelingen worden niet gevolgd en er wordt niets buiten de paden in deze lijst aangeraakt.',
   },
   preferencias: {
+    idiomas: {
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
     asistente: 'Welkomstrondleiding',
     asistenteAyuda:
       'Bekijk de rondleiding langs de belangrijkste schermen opnieuw: diensten, projecten, databases, hulpmiddelen en Doctor.',

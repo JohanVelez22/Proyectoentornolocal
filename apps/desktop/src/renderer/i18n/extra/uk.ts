@@ -1046,6 +1046,7 @@ export const ukExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion:
           'Запрошення PowerShell із попереднім переглядом, копією та власним блоком у вашому профілі.',
       },
@@ -2286,6 +2287,14 @@ export const ukExtra: TextosParciales = {
       'Ніколи не зачіпаються: дані, резервні копії, проєкти, бази даних і файли .env. Посилання не відстежуються, і нічого поза шляхами з цього списку не чіпається.',
   },
   preferencias: {
+    idiomas: {
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
     asistente: 'Вітальний тур',
     asistenteAyuda:
       'Перегляньте тур основними екранами ще раз: служби, проєкти, бази даних, інструменти та Doctor.',

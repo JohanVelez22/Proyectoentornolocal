@@ -932,6 +932,7 @@ export const zhExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion: '带预览、备份和专属代码块的 PowerShell 提示符。',
       },
       chmod: {
@@ -2049,6 +2050,14 @@ export const zhExtra: TextosParciales = {
       '绝不会触及：数据、备份、项目、数据库或 .env 文件。不会跟随链接，也不会触及此列表所列路径之外的任何内容。',
   },
   preferencias: {
+    idiomas: {
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
     asistente: '欢迎导览',
     asistenteAyuda: '再次观看主要界面的导览：服务、项目、数据库、工具和 Doctor。',
     asistenteAbrir: '观看导览',

@@ -141,6 +141,7 @@ export const viExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion: 'Dấu nhắc PowerShell với xem trước, sao lưu và khối riêng trong hồ sơ.',
       },
     },

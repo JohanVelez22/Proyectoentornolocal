@@ -1029,6 +1029,7 @@ export const trExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion: 'Önizleme, yedek ve profilinizde kendi bloğuyla PowerShell istemi.',
       },
       chmod: {
@@ -2242,6 +2243,14 @@ export const trExtra: TextosParciales = {
       'Asla dokunulmaz: veriler, yedekler, projeler, veritabanları veya .env dosyaları. Bağlantılar izlenmez ve bu listedeki yolların dışındaki hiçbir şeye dokunulmaz.',
   },
   preferencias: {
+    idiomas: {
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
     asistente: 'Karşılama turu',
     asistenteAyuda:
       'Ana ekranların turunu yeniden izleyin: hizmetler, projeler, veritabanları, araçlar ve Doctor.',

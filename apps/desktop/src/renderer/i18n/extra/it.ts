@@ -1073,6 +1073,7 @@ export const itExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion:
           'Prompt di PowerShell con anteprima, copia e un blocco proprio nel suo profilo.',
       },
@@ -2326,6 +2327,14 @@ export const itExtra: TextosParciales = {
       'Mai toccati: dati, backup, progetti, database o file .env. I collegamenti non vengono seguiti e non viene toccato nulla al di fuori dei percorsi di questo elenco.',
   },
   preferencias: {
+    idiomas: {
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
     asistente: 'Tour di benvenuto',
     asistenteAyuda:
       'Riveda il tour delle schermate principali: servizi, progetti, database, strumenti e Doctor.',

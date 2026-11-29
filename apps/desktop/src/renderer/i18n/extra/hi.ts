@@ -983,6 +983,7 @@ export const hiExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion: 'पूर्वावलोकन, बैकअप और अपने ब्लॉक के साथ PowerShell प्रॉम्प्ट।',
       },
       chmod: {
@@ -2149,6 +2150,14 @@ export const hiExtra: TextosParciales = {
       'इन्हें कभी नहीं छुआ जाता: डेटा, बैकअप, प्रोजेक्ट्स, डेटाबेस या .env फ़ाइलें। लिंक का अनुसरण नहीं किया जाता और इस सूची के पथों के बाहर कुछ नहीं छुआ जाता।',
   },
   preferencias: {
+    idiomas: {
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
     asistente: 'स्वागत टूर',
     asistenteAyuda: 'मुख्य स्क्रीनों का टूर फिर से देखें: सेवाएँ, प्रोजेक्ट्स, डेटाबेस, टूल और Doctor।',
     asistenteAbrir: 'टूर देखें',

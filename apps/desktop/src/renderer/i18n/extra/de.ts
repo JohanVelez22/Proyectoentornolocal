@@ -1103,6 +1103,7 @@ export const deExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion: 'PowerShell-Prompt mit Vorschau, Sicherung und eigenem Block in Ihrem Profil.',
       },
       chmod: {
@@ -2365,6 +2366,14 @@ export const deExtra: TextosParciales = {
       'Nie angetastet: Daten, Sicherungen, Projekte, Datenbanken oder .env-Dateien. Verknüpfungen werden nicht verfolgt, und nichts außerhalb der Pfade dieser Liste wird berührt.',
   },
   preferencias: {
+    idiomas: {
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
     asistente: 'Willkommensrundgang',
     asistenteAyuda:
       'Sehen Sie sich den Rundgang durch die wichtigsten Bildschirme erneut an: Dienste, Projekte, Datenbanken, Werkzeuge und Doctor.',

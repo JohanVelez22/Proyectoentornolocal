@@ -1012,6 +1012,7 @@ export const koExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion: '미리보기, 백업, 전용 블록을 갖춘 PowerShell 프롬프트.',
       },
       chmod: {
@@ -2203,6 +2204,14 @@ export const koExtra: TextosParciales = {
       '데이터, 백업, 프로젝트, 데이터베이스, .env 파일은 절대 건드리지 않습니다. 링크를 따라가지 않으며, 이 목록의 경로 밖은 건드리지 않습니다.',
   },
   preferencias: {
+    idiomas: {
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
     asistente: '시작 투어',
     asistenteAyuda: '주요 화면(서비스, 프로젝트, 데이터베이스, 도구, Doctor)의 투어를 다시 봅니다.',
     asistenteAbrir: '투어 보기',

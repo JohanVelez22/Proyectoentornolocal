@@ -1042,6 +1042,7 @@ export const jaExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion: 'プレビュー、バックアップ、専用ブロック付きの PowerShell プロンプト。',
       },
       chmod: {
@@ -2265,6 +2266,14 @@ export const jaExtra: TextosParciales = {
       'データ、バックアップ、プロジェクト、データベース、.env ファイルには一切触れません。リンクは辿らず、この一覧のパス以外にも触れません。',
   },
   preferencias: {
+    idiomas: {
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
     asistente: 'ウェルカムツアー',
     asistenteAyuda:
       '主な画面（サービス、プロジェクト、データベース、ツール、Doctor）のツアーをもう一度見ます。',

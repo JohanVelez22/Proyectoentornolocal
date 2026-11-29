@@ -1059,6 +1059,7 @@ export const plExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion: 'Monit PowerShell z podglądem, kopią zapasową i własnym blokiem w profilu.',
       },
       chmod: {
@@ -2312,6 +2313,14 @@ export const plExtra: TextosParciales = {
       'Nigdy nie są ruszane: dane, kopie zapasowe, projekty, bazy danych ani pliki .env. Dowiązania nie są śledzone i nic poza ścieżkami z tej listy nie jest ruszane.',
   },
   preferencias: {
+    idiomas: {
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
     asistente: 'Wycieczka powitalna',
     asistenteAyuda:
       'Obejrzyj ponownie wycieczkę po głównych ekranach: usługi, projekty, bazy danych, narzędzia i Doctor.',

@@ -141,6 +141,7 @@ export const roExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion:
           'Prompt PowerShell cu previzualizare, copie de rezervă și un bloc propriu în profil.',
       },

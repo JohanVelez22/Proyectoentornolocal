@@ -141,6 +141,7 @@ export const svExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion:
           'PowerShell-prompt med förhandsgranskning, säkerhetskopia och ett eget block i profilen.',
       },

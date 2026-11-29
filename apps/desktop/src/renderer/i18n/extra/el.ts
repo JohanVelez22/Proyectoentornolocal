@@ -143,6 +143,7 @@ export const elExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion:
           'Γραμμή εντολών PowerShell με προεπισκόπηση, αντίγραφο και δικό της μπλοκ στο προφίλ σας.',
       },

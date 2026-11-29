@@ -1022,6 +1022,7 @@ export const idExtra: TextosParciales = {
     },
     lista: {
       ohMyPosh: {
+        nombre: 'Oh My Posh',
         descripcion:
           'Prompt PowerShell dengan pratinjau, cadangan, dan blok sendiri di profil Anda.',
       },
@@ -2241,6 +2242,14 @@ export const idExtra: TextosParciales = {
       'Tidak pernah disentuh: data, cadangan, proyek, basis data, atau berkas .env. Tautan tidak diikuti dan tidak ada yang di luar jalur dalam daftar ini yang disentuh.',
   },
   preferencias: {
+    idiomas: {
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
     asistente: 'Tur selamat datang',
     asistenteAyuda: 'Tonton lagi tur layar utama: layanan, proyek, basis data, alat, dan Doctor.',
     asistenteAbrir: 'Tonton tur',
