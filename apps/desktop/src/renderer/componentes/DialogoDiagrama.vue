@@ -2,7 +2,7 @@
 import { MarkerType, VueFlow, useVueFlow, type Edge, type Node } from '@vue-flow/core';
 import '@vue-flow/core/dist/style.css';
 import { Add, DocumentOutline, Grid, ImageOutline, Remove, ScanOutline } from '@vicons/ionicons5';
-import { NAlert, NButton, NIcon, NModal, NSelect, NSkeleton, useMessage } from 'naive-ui';
+import { NAlert, NButton, NIcon, NModal, NSkeleton, useMessage } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue';
 import type { EsquemaBase, MotorSql, ObjetivoSqlIpc } from '../../shared/api';
 import { api } from '../api';
@@ -23,6 +23,7 @@ import {
 } from '../utilidades/diagramaLayout';
 import { svgDiagrama } from '../utilidades/diagramaSvg';
 import BotonIcono from './BotonIcono.vue';
+import Desplegable from './Desplegable.vue';
 import EstadoVacio from './EstadoVacio.vue';
 import NodoTablaDiagrama from './NodoTablaDiagrama.vue';
 
@@ -261,7 +262,7 @@ const hayNodos = computed(() => (diagrama.value?.nodos.length ?? 0) > 0);
 
     <template v-else-if="esquema">
       <div class="barra">
-        <NSelect
+        <Desplegable
           v-if="esquemas.length"
           class="selector"
           size="small"
@@ -270,7 +271,7 @@ const hayNodos = computed(() => (diagrama.value?.nodos.length ?? 0) > 0);
           :aria-label="d.esquema"
           @update:value="alElegirEsquema"
         />
-        <NSelect
+        <Desplegable
           class="selector ancho"
           size="small"
           filterable

@@ -21,11 +21,10 @@ function crearTrabajador(): Worker {
     if (!espera) return;
     pendientes.delete(e.data.id);
     if (e.data.posiciones) espera.ok(e.data.posiciones);
-    else espera.error(new Error(e.data.error ?? 'Falló el cálculo del diagrama'));
+    else espera.error(new Error(e.data.error ?? 'Diagram layout failed'));
   };
   w.onerror = () => {
-    for (const espera of pendientes.values())
-      espera.error(new Error('Falló el cálculo del diagrama'));
+    for (const espera of pendientes.values()) espera.error(new Error('Diagram layout failed'));
     pendientes.clear();
     w.terminate();
     if (trabajador === w) trabajador = null;
@@ -43,7 +42,7 @@ export async function posicionesEnWorker(
   aristas: AristaSimple[],
 ): Promise<Posiciones> {
   const mia = ++ultima;
-  const cancelada = (): Error => new Error('Cálculo cancelado: hay una petición más nueva');
+  const cancelada = (): Error => new Error('Layout cancelled: a newer request exists');
   if (typeof Worker === 'undefined') {
     const { calcularPosiciones } = await import('./diagramaCalculo');
     if (mia !== ultima) throw cancelada();
@@ -65,7 +64,7 @@ export async function posicionesEnWorker(
 
 /** Libera el Worker (al cerrar el diagrama). */
 export function liberarTrabajadorDiagrama(): void {
-  for (const espera of pendientes.values()) espera.error(new Error('Cálculo cancelado'));
+  for (const espera of pendientes.values()) espera.error(new Error('Layout cancelled'));
   pendientes.clear();
   trabajador?.terminate();
   trabajador = null;
