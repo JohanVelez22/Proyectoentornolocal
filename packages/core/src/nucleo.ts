@@ -2921,7 +2921,6 @@ export class Nucleo {
   }
 
   private mejoraIaServ?: MejoraIa;
-  private mejoraAbort: AbortController | null = null;
 
   /** Mejora de imágenes con Real-ESRGAN (IMG): programa del catálogo, en un proceso aparte. */
   private mejoraIa(): MejoraIa {
@@ -2972,18 +2971,14 @@ export class Nucleo {
     factor: FactorMejora;
     modo: ModoMejora;
   }): Promise<{ motor: 'ia'; bytes: Uint8Array; segundos: number }> {
-    const control = new AbortController();
-    this.mejoraAbort = control;
-    try {
-      return await this.mejoraIa().mejorar({ ...o, senal: control.signal });
-    } finally {
-      if (this.mejoraAbort === control) this.mejoraAbort = null;
-    }
+    // El turno y su control los toma `MejoraIa`: una llamada rechazada por ocupada no toca la
+    // cancelación de la que está en curso.
+    return this.mejoraIa().mejorar(o);
   }
 
-  /** Cancela la mejora en curso (mata solo ese proceso). Sin mejora en curso no hace nada. */
+  /** Cancela la mejora en curso o la medición de `estimar` (mata solo ese proceso). */
   mejoraCancelar(): void {
-    this.mejoraAbort?.abort();
+    this.mejoraIaServ?.cancelar();
   }
 
   mejoraEstimar(e: { ancho: number; alto: number; factor: FactorMejora }): Promise<Estimacion> {

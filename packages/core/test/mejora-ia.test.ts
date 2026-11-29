@@ -144,8 +144,24 @@ describe('MejoraIa.estado', () => {
       motor: 'ia',
       aviso: null,
       gpu: { nombre: 'dedicada', vramBytes: 6 * GIB },
-      tile: 400,
+      // No se sabe cuál es el dispositivo 0: se usa el tile más prudente de todas.
+      tile: 100,
     });
+  });
+  it('con varias GPU dedicadas, el tile es el de la que menos VRAM tiene', async () => {
+    const gpus = [
+      { nombre: 'a', vramBytes: 8 * GIB, origenVram: 'nvidia-smi' as const },
+      { nombre: 'b', vramBytes: 2 * GIB, origenVram: 'nvidia-smi' as const },
+    ];
+    const m = armar(doble(), { equipo: async () => equipo(gpus) });
+    expect((await m.estado()).tile).toBe(128);
+    const d = doble();
+    await armar(d, { equipo: async () => equipo(gpus) }).mejorar({
+      bytes: pngFalso(10, 10),
+      factor: 2,
+      modo: 'foto',
+    });
+    expect(d.llamadas[0]!.args[d.llamadas[0]!.args.indexOf('-t') + 1]).toBe('128');
   });
   it('una GPU integrada o de VRAM desconocida usa el tile prudente', async () => {
     const m = armar(doble(), {
@@ -326,6 +342,48 @@ describe('MejoraIa.mejorar', () => {
     await armar(d).mejorar({ bytes: pngFalso(10, 10), factor: 2, modo: 'foto', senal: c.signal });
     c.abort();
     expect(d.hijo!.kill).not.toHaveBeenCalled();
+  });
+});
+
+describe('cancelación propia (M1, M2)', () => {
+  it('una segunda llamada rechazada por ocupada no quita la cancelación de la primera', async () => {
+    const d = doble({ cuelga: true });
+    const m = armar(d);
+    const primera = m.mejorar({ bytes: pngFalso(10, 10), factor: 2, modo: 'foto' });
+    primera.catch(() => undefined);
+    await new Promise((r) => setTimeout(r, 10));
+    await expect(
+      m.mejorar({ bytes: pngFalso(10, 10), factor: 2, modo: 'foto' }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.mejora_ocupada' });
+    m.cancelar();
+    await expect(primera).rejects.toMatchObject({ codigo: 'herramientas.mejora_cancelada' });
+    expect(d.hijo!.kill).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancelar sin nada en curso no hace nada', () => {
+    expect(() => armar(doble()).cancelar()).not.toThrow();
+  });
+
+  it('la calibración de estimar se puede cancelar y no deja la mejora bloqueada', async () => {
+    const d = doble({ cuelga: true });
+    const m = armar(d);
+    const e = m.estimar({ ancho: 100, alto: 100, factor: 2 });
+    await new Promise((r) => setTimeout(r, 20));
+    m.cancelar();
+    expect(await e).toEqual({ calibrada: false, segundos: null });
+    expect(d.hijo!.kill).toHaveBeenCalledTimes(1);
+    const d2 = doble();
+    await armar(d2).mejorar({ bytes: pngFalso(10, 10), factor: 2, modo: 'foto' });
+  });
+
+  it('la calibración tiene su propio plazo corto', async () => {
+    const d = doble({ cuelga: true });
+    const m = armar(d, { plazoCalibracionMs: 30, plazoMs: 60_000 });
+    expect(await m.estimar({ ancho: 100, alto: 100, factor: 2 })).toEqual({
+      calibrada: false,
+      segundos: null,
+    });
+    expect(d.hijo!.kill).toHaveBeenCalledTimes(1);
   });
 });
 

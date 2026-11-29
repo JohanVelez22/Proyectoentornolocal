@@ -39,6 +39,8 @@ export interface EntradaMejora {
   factor: FactorMejora;
   modo: ModoMejora;
   senal?: AbortSignal;
+  /** Tope de tiempo de esta ejecución (por omisión, el de la dependencia o `PLAZO_MEJORA_MS`). */
+  plazoMs?: number;
 }
 
 export interface Calibracion {
@@ -86,6 +88,8 @@ export interface DependenciasMejora {
   /** Comprueba que el ejecutable no cambió desde que se verificó al instalar. */
   integridad?: () => Promise<'ok' | 'alterado' | 'ausente'>;
   plazoMs?: number;
+  /** Tope de la medición de `estimar` (mucho menor que el de una mejora). */
+  plazoCalibracionMs?: number;
   ahora?: () => number;
 }
 
@@ -94,6 +98,8 @@ const GIB = 1024 ** 3;
 export const PLAZO_MEJORA_MS = 10 * 60 * 1000;
 /** Cuánto se espera a que el proceso muerto suelte la carpeta antes de borrarla. */
 const ESPERA_SALIDA_MS = 3000;
+/** Tope de cada muestra de calibración: medir no puede bloquear una mejora de verdad. */
+export const PLAZO_CALIBRACION_MS = 60_000;
 
 /** Tamaño de bloque según la VRAM: menos VRAM, bloques más chicos (más lento, pero no falla). */
 export function tileSegunVram(vramBytes: number | null, integrada: boolean): number {
@@ -181,6 +187,8 @@ const MUESTRAS = [128, 384] as const;
 
 export class MejoraIa {
   private ocupada = false;
+  /** Control de la ejecución en curso: solo lo crea quien toma el turno. */
+  private control: AbortController | null = null;
   private readonly calibraciones = new Map<FactorMejora, Calibracion>();
 
   constructor(private readonly d: DependenciasMejora) {}
@@ -197,14 +205,16 @@ export class MejoraIa {
     if (!exe) return sinMotor('no-instalada', false);
     if ((await this.d.integridad?.()) === 'alterado') return sinMotor('alterada', true);
     if (!(await this.d.hayVulkan())) return sinMotor('sin-gpu', true);
-    const gpu = mejorGpu((await this.d.equipo().catch(() => null))?.gpus ?? []);
+    const gpus = (await this.d.equipo().catch(() => null))?.gpus ?? [];
+    const gpu = mejorGpu(gpus);
     if (!gpu) return sinMotor('sin-gpu', true);
     return {
       instalada: true,
       motor: 'ia',
       aviso: null,
       gpu: { nombre: gpu.nombre, vramBytes: gpu.vramBytes, integrada: gpu.integrada === true },
-      tile: tileSegunVram(gpu.vramBytes, gpu.integrada === true),
+      // El programa usa `-g 0` y aquí no se sabe cuál de las GPU es: el tile más prudente de todas.
+      tile: Math.min(...gpus.map((g) => tileSegunVram(g.vramBytes, g.integrada === true))),
     };
   }
 
@@ -215,12 +225,25 @@ export class MejoraIa {
         'Ya hay una mejora en curso: espere a que termine.',
       );
     }
+    // El turno se toma antes de nada (sin esperas): solo entonces hay control que cancelar.
     this.ocupada = true;
+    const control = new AbortController();
+    this.control = control;
+    const alAbortarFuera = (): void => control.abort();
+    if (o.senal?.aborted) control.abort();
+    else o.senal?.addEventListener('abort', alAbortarFuera, { once: true });
     try {
-      return await this.ejecutar(o);
+      return await this.ejecutar({ ...o, senal: control.signal });
     } finally {
+      o.senal?.removeEventListener('abort', alAbortarFuera);
+      this.control = null;
       this.ocupada = false;
     }
+  }
+
+  /** Cancela la ejecución en curso (una mejora o la medición de `estimar`); mata solo ese proceso. */
+  cancelar(): void {
+    this.control?.abort();
   }
 
   private async ejecutar(
@@ -292,7 +315,7 @@ export class MejoraIa {
         '-f',
         'png',
       ];
-      await this.correr(exe, args, dir, o.senal);
+      await this.correr(exe, args, dir, o.senal, o.plazoMs);
       const bytes = await leerSalida(salida, dim);
       return { motor: 'ia', bytes, segundos: ((this.d.ahora ?? Date.now)() - inicio) / 1000 };
     } finally {
@@ -308,8 +331,9 @@ export class MejoraIa {
     args: string[],
     cwd: string,
     senal: AbortSignal | undefined,
+    plazo?: number,
   ): Promise<void> {
-    const plazoMs = this.d.plazoMs ?? PLAZO_MEJORA_MS;
+    const plazoMs = plazo ?? this.d.plazoMs ?? PLAZO_MEJORA_MS;
     return new Promise<void>((resolver, rechazar) => {
       let hijo: ProcesoMejora;
       try {
@@ -348,6 +372,8 @@ export class MejoraIa {
         plazoMs,
       );
       senal?.addEventListener('abort', alAbortar, { once: true });
+      // Cancelada mientras se preparaba el lanzamiento: el evento ya pasó.
+      if (senal?.aborted) alAbortar();
       hijo.once('error', () => {
         salio = true;
         terminar(fallo());
@@ -382,7 +408,12 @@ export class MejoraIa {
     for (const lado of MUESTRAS) {
       const t0 = ahora();
       try {
-        await this.mejorar({ bytes: muestraPng(lado), factor, modo: 'foto' });
+        await this.mejorar({
+          bytes: muestraPng(lado),
+          factor,
+          modo: 'foto',
+          plazoMs: this.d.plazoCalibracionMs ?? PLAZO_CALIBRACION_MS,
+        });
       } catch {
         return null;
       }
