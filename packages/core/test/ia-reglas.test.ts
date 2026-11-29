@@ -7,12 +7,15 @@ import {
   huellaReglas,
   MARCA_FIN_REGLAS,
   MARCA_INICIO_REGLAS,
+  MARCA_INICIO_REGLAS_SEP,
   quitarBloqueReglas,
 } from '../src/ia/reglasIa';
 import { enmascararSecretos } from '../src/patronesSecretos';
 
 const BOM = String.fromCharCode(0xfeff);
 const bloque = bloqueReglas('es');
+/** El mismo bloque con la marca que anota «la línea en blanco previa la puso WolfCore». */
+const conSep = (b: string): string => b.replace(MARCA_INICIO_REGLAS, MARCA_INICIO_REGLAS_SEP);
 
 const codigoDe = (f: () => unknown): string | undefined => {
   try {
@@ -59,12 +62,12 @@ describe('aplicarBloqueReglas', () => {
     const propio = '# Mi proyecto\n\nReglas mías.\n';
     const r = aplicarBloqueReglas(propio, bloque);
     expect(r.accion).toBe('agregar');
-    expect(r.texto).toBe(`${propio}\n${bloque}`);
+    expect(r.texto).toBe(`${propio}\n${conSep(bloque)}`);
   });
 
   it('sin salto final añade solo el necesario', () => {
     const r = aplicarBloqueReglas('# Mi proyecto', bloque);
-    expect(r.texto).toBe(`# Mi proyecto\n\n${bloque}`);
+    expect(r.texto).toBe(`# Mi proyecto\n\n${conSep(bloque)}`);
   });
 
   it('reemplaza el bloque viejo en su sitio sin tocar lo de antes ni lo de después', () => {
@@ -131,7 +134,7 @@ describe('quitarBloqueReglas', () => {
   });
 
   it('conserva lo que hay después del bloque, el BOM y el CRLF', () => {
-    const actual = `${BOM}# Arriba\r\n\r\n${bloque.replace(/\n/g, '\r\n')}\r\n## Abajo\r\nTexto\r\n`;
+    const actual = `${BOM}# Arriba\r\n\r\n${conSep(bloque).replace(/\n/g, '\r\n')}\r\n## Abajo\r\nTexto\r\n`;
     const r = quitarBloqueReglas(actual);
     expect(r.accion).toBe('quitar');
     expect(r.texto).toBe(`${BOM}# Arriba\r\n\r\n## Abajo\r\nTexto\r\n`);
@@ -164,7 +167,7 @@ describe('.cursor/rules/wolfcore.mdc', () => {
     expect(r.accion).toBe('crear');
     expect(r.texto.startsWith('---\n')).toBe(true);
     expect(r.texto).toContain('alwaysApply: true');
-    expect(r.texto.endsWith(bloque)).toBe(true);
+    expect(r.texto.endsWith(conSep(bloque))).toBe(true);
   });
 
   it('uno que ya existe sin marcas solo recibe el bloque al final', () => {
@@ -172,5 +175,55 @@ describe('.cursor/rules/wolfcore.mdc', () => {
     const r = aplicarBloqueReglas(propio, bloque, '.cursor/rules/wolfcore.mdc');
     expect(r.accion).toBe('agregar');
     expect(r.texto.startsWith(propio)).toBe(true);
+  });
+});
+
+describe('B3: el idioma se valida también en el núcleo', () => {
+  it('bloqueReglas rechaza un idioma fuera de es y en', () => {
+    for (const idioma of ['fr', 'ES', '', null, undefined, '../x']) {
+      expect(codigoDe(() => bloqueReglas(idioma as never))).toBe('ia.argumento_invalido');
+    }
+  });
+});
+
+describe('B4: quitar solo borra la línea en blanco que puso WolfCore', () => {
+  it('agregar anota la marca; el bloque de un archivo vacío o nuevo no lleva línea en blanco', () => {
+    expect(aplicarBloqueReglas('# A\n', bloque).texto).toContain(MARCA_INICIO_REGLAS_SEP);
+    expect(aplicarBloqueReglas('', bloque).texto).not.toContain(MARCA_INICIO_REGLAS_SEP);
+    expect(aplicarBloqueReglas(null, bloque).texto).not.toContain(MARCA_INICIO_REGLAS_SEP);
+  });
+
+  it('actualizar conserva la anotación de la marca', () => {
+    const puesto = aplicarBloqueReglas('# A\n', bloque).texto;
+    const otra = aplicarBloqueReglas(puesto, bloque);
+    expect(otra.accion).toBe('sin_cambios');
+    expect(otra.texto).toBe(puesto);
+  });
+
+  it('una línea en blanco que puso el usuario (sin anotación) se queda al quitar', () => {
+    const actual = `# A\n\n${bloque}\n## B\n`;
+    expect(quitarBloqueReglas(actual).texto).toBe('# A\n\n\n## B\n');
+  });
+
+  it('un .mdc que creó WolfCore y queda solo con su encabezado se ofrece borrar', () => {
+    const creado = aplicarBloqueReglas(null, bloque, '.cursor/rules/wolfcore.mdc').texto;
+    expect(quitarBloqueReglas(creado, '.cursor/rules/wolfcore.mdc')).toEqual({
+      texto: '',
+      accion: 'borrar',
+    });
+  });
+
+  it('un .mdc con algo más (o con el encabezado editado) no se borra', () => {
+    const creado = aplicarBloqueReglas(null, bloque, '.cursor/rules/wolfcore.mdc').texto;
+    const editado = creado.replace('alwaysApply: true', 'alwaysApply: false');
+    expect(quitarBloqueReglas(editado, '.cursor/rules/wolfcore.mdc').accion).toBe('quitar');
+    const conMas = `${creado}\nMi regla\n`;
+    const r = quitarBloqueReglas(conMas, '.cursor/rules/wolfcore.mdc');
+    expect(r.accion).toBe('quitar');
+    expect(r.texto).toContain('Mi regla');
+  });
+
+  it('AGENTS.md que queda vacío no se borra (solo el .mdc de WolfCore)', () => {
+    expect(quitarBloqueReglas(bloque, 'AGENTS.md')).toEqual({ texto: '', accion: 'quitar' });
   });
 });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { IDS_AGENTE, type IdAgente } from '../agentes/idsAgente';
 import { esErrorWolf, type CodigoError, type DatosErrorWolf } from '../errores';
 import { clienteAnthropic } from './clienteAnthropic';
 import { clienteGemini } from './clienteGemini';
@@ -205,7 +206,10 @@ export const ComboIaSchema = z
     nombre: z.string().trim().min(1).max(60),
     proveedorId: z.string().regex(ID_PROVEEDOR_IA),
     modelo: z.string().max(200).nullable().default(null),
-    agente: z.string().regex(ID_AGENTE_COMBO).nullable().default(null),
+    agente: z
+      .enum(IDS_AGENTE as readonly [IdAgente, ...IdAgente[]])
+      .nullable()
+      .default(null),
     /** Proveedores de respaldo, en orden: se prueban si el anterior falla (hasta 3). */
     respaldos: z.array(z.string().regex(ID_PROVEEDOR_IA)).max(MAX_RESPALDOS_COMBO).default([]),
   })

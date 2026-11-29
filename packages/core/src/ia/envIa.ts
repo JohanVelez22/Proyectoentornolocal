@@ -131,6 +131,18 @@ function valorDeLinea(linea: string): string {
   return v.replace(/\s+#.*$/, '');
 }
 
+/** ¿El bloque de WolfCore Dev del .env trae alguna variable `*_API_KEY` con valor? */
+export function bloqueIaTieneClave(actual: string): boolean {
+  let dentro = false;
+  for (const l of actual.split(/\r?\n/)) {
+    const t = l.trim();
+    if (!dentro && t.startsWith('# >>> WolfCore Dev IA')) dentro = true;
+    else if (dentro && t.startsWith('# <<< WolfCore Dev IA')) dentro = false;
+    else if (dentro && /^(?:export[ \t]+)?[A-Z0-9_]*_API_KEY[ \t]*=[ \t]*\S/.test(t)) return true;
+  }
+  return false;
+}
+
 export interface ResultadoBloqueEnvIa {
   texto: string;
   /** Variables que ya estaban fuera del bloque con otro valor (y se reemplazaron). */
@@ -213,7 +225,7 @@ function sello(f: Date): string {
 }
 
 /** Lee un archivo de texto del proyecto; null si no existe. Se niega a seguir enlaces. */
-async function leerArchivoProyecto(ruta: string): Promise<string | null> {
+export async function leerArchivoProyecto(ruta: string): Promise<string | null> {
   let info;
   try {
     info = await lstat(ruta);

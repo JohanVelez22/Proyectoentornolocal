@@ -1,7 +1,6 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { lstat, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { IDS_AGENTE } from '../agentes/agentes';
 import type { EstiloEnv } from '../bd/env';
 import { ErrorWolf } from '../errores';
 import type { Config, Sitio } from '../tipos';
@@ -10,6 +9,9 @@ import {
   bloqueEnvCombo,
   bloqueEnvIa,
   bloqueEnvIaEnmascarado,
+  aplicarBloqueEnvIa,
+  bloqueIaTieneClave,
+  leerArchivoProyecto,
   comprobarEnvIa,
   escribirEnvIa,
   estadoGitignore,
@@ -113,6 +115,10 @@ export interface VistaPreviaCombo {
   /** Variables que el .env ya define con otro valor (hay que confirmar aparte para reemplazarlas). */
   conflictos: string[];
   proveedor: string;
+  /** El bloque de IA anterior del .env trae una clave: aplicar el combo la quitaría. */
+  quitaClave: boolean;
+  /** Huella de lo que se escribiría: `aplicarCombo` la exige. */
+  huella: string;
   /** El proveedor usa clave y este bloque no la escribe: el proyecto la necesitará aparte. */
   avisoClave: boolean;
 }
@@ -381,9 +387,6 @@ export class GestorIa {
     });
     if (!r.success) throw errorIa('ia.combo_invalido');
     const combo = r.data;
-    if (combo.agente !== null && !(IDS_AGENTE as readonly string[]).includes(combo.agente)) {
-      throw errorIa('ia.combo_invalido');
-    }
     await this.proveedor(combo.proveedorId);
     for (const rid of combo.respaldos) await this.proveedor(rid);
     if (!nuevo && !previos.some((x) => x.id === id)) throw errorIa('ia.combo_no_existe');
@@ -509,20 +512,27 @@ export class GestorIa {
     return { s, p, bloque };
   }
 
+  /** Lo que escribiría un combo: texto final del .env, conflictos, clave que se quitaría y huella. */
+  private async calcularCombo(carpeta: string, bloque: string) {
+    const actual = await leerArchivoProyecto(path.join(carpeta, '.env'));
+    const r = aplicarBloqueEnvIa(actual ?? '', bloque, { reemplazarAjenas: true });
+    const quitaClave = bloqueIaTieneClave(actual ?? '');
+    const huella = createHash('sha256')
+      .update(JSON.stringify({ bloque, conflictos: r.conflictos, quitaClave, texto: r.texto }))
+      .digest('hex');
+    return { existeEnv: actual !== null, conflictos: r.conflictos, quitaClave, huella };
+  }
+
   /** Vista previa del bloque `.env` de un combo en un proyecto. No escribe nada. */
   async previsualizarCombo(sitioId: string, comboId: string): Promise<VistaPreviaCombo> {
     const { s, p, bloque } = await this.prepararCombo(sitioId, comboId);
-    const { conflictos } = await comprobarEnvIa(s.carpeta, bloque, { reemplazarAjenas: true });
-    let existeEnv = false;
-    try {
-      existeEnv = (await lstat(path.join(s.carpeta, '.env'))).isFile();
-    } catch {
-      existeEnv = false;
-    }
+    const c = await this.calcularCombo(s.carpeta, bloque);
     return {
       bloque,
-      existeEnv,
-      conflictos,
+      existeEnv: c.existeEnv,
+      conflictos: c.conflictos,
+      quitaClave: c.quitaClave,
+      huella: c.huella,
       proveedor: p.nombre,
       avisoClave: TIPOS_CON_CLAVE.has(p.tipo),
     };
@@ -530,16 +540,20 @@ export class GestorIa {
 
   /**
    * Escribe el bloque del combo (sin claves) en `<proyecto>/.env`, atómico y con copia previa.
-   * Exige `confirmado`; una variable ajena con otro valor pide `reemplazarAjenas`. No toca el
-   * `.gitignore`: sin claves, el bloque no filtra nada aunque git siga el archivo.
+   * Exige `confirmado` y la huella de la vista previa (solo se escribe lo mostrado). Una variable
+   * ajena con otro valor pide `reemplazarAjenas`, y quitar una clave que dejó «Usar en un
+   * proyecto» pide `quitarClave`. No toca el `.gitignore`: sin claves, el bloque no filtra nada.
    */
   async aplicarCombo(
     sitioId: string,
     comboId: string,
-    o: { confirmado: true; reemplazarAjenas?: boolean },
+    o: { confirmado: true; huella: string; reemplazarAjenas?: boolean; quitarClave?: boolean },
   ): Promise<{ respaldo: boolean; conflictos: string[] }> {
     if (o?.confirmado !== true) throw errorIa('ia.combo_sin_confirmar');
     const { s, bloque } = await this.prepararCombo(sitioId, comboId);
+    const c = await this.calcularCombo(s.carpeta, bloque);
+    if (o.huella !== c.huella) throw errorIa('ia.combo_cambio');
+    if (c.quitaClave && o.quitarClave !== true) throw errorIa('ia.combo_quita_clave');
     const r = await escribirEnvIa(s.carpeta, bloque, {
       confirmado: true,
       reemplazarAjenas: o.reemplazarAjenas === true,

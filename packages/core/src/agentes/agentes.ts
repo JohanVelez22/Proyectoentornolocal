@@ -31,25 +31,8 @@ import {
 } from './configArchivo';
 import { HERMES } from './hermes';
 
-export type IdAgente =
-  | 'claude-code'
-  | 'codex'
-  | 'hermes'
-  | 'opencode'
-  | 'gemini-cli'
-  | 'qwen-code'
-  | 'copilot-cli'
-  | 'antigravity';
-export const IDS_AGENTE: readonly IdAgente[] = [
-  'claude-code',
-  'codex',
-  'hermes',
-  'opencode',
-  'gemini-cli',
-  'qwen-code',
-  'copilot-cli',
-  'antigravity',
-];
+export { IDS_AGENTE, type IdAgente } from './idsAgente';
+import { IDS_AGENTE, type IdAgente } from './idsAgente';
 
 /** Lo que define a cada agente (sus datos fijos: binario, paquete oficial, archivo, CLI). */
 export interface DefAgente {

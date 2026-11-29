@@ -13,7 +13,15 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ErrorWolf } from '../src/errores';
 import { GestorIa } from '../src/ia/gestorIa';
-import { bloqueReglas, MARCA_INICIO_REGLAS, MAX_BYTES_REGLAS } from '../src/ia/reglasIa';
+import {
+  bloqueReglas,
+  escribirReglas,
+  huellaReglas,
+  leerReglas,
+  MARCA_INICIO_REGLAS,
+  MAX_BYTES_REGLAS,
+  aplicarBloqueReglas,
+} from '../src/ia/reglasIa';
 import { ConfigSchema, type Config } from '../src/tipos';
 
 const temporales: string[] = [];
@@ -118,7 +126,7 @@ describe('GestorIa: reglas de IA en el proyecto', () => {
     expect(r.respaldo).toBe(true);
     const final = readFileSync(path.join(proyecto, 'AGENTS.md'), 'utf8');
     expect(final.startsWith(propio)).toBe(true);
-    expect(final).toContain(MARCA_INICIO_REGLAS);
+    expect(final).toContain('WolfCore Dev reglas (no editar a mano)');
     const copias = readdirSync(respaldos);
     expect(copias).toHaveLength(1);
     expect(copias[0]).toMatch(/^reglas-tienda-AGENTS-\d{8}-\d{6}-\d{3}-[0-9a-f]{6}\.respaldo$/);
@@ -278,7 +286,7 @@ describe('GestorIa: quitar el bloque y .cursor/rules', () => {
     });
     const texto = readFileSync(path.join(reglas, 'wolfcore.mdc'), 'utf8');
     expect(texto.startsWith('---\n')).toBe(true);
-    expect(texto).toContain(MARCA_INICIO_REGLAS);
+    expect(texto).toContain('WolfCore Dev reglas (no editar a mano)');
     expect(readFileSync(path.join(reglas, 'mias.mdc'), 'utf8')).toBe('regla del usuario\n');
     expect(readdirSync(reglas).sort()).toEqual(['mias.mdc', 'wolfcore.mdc']);
   });
@@ -315,5 +323,72 @@ describe('GestorIa: quitar el bloque y .cursor/rules', () => {
       await codigo(gestor.previsualizarReglas('tienda', '.cursor/rules/wolfcore.mdc', 'es')),
     ).toBe('ia.argumento_invalido');
     expect(readdirSync(ajena)).toEqual([]);
+  });
+});
+
+describe('B1, B2, B3, B4 en el gestor', () => {
+  it('B1: si .cursor/rules se cambia por un enlace justo antes de escribir, no escribe fuera', async () => {
+    const { proyecto, respaldos } = montar();
+    const ajena = temporal();
+    const bloque = bloqueReglas('es');
+    const texto = aplicarBloqueReglas(null, bloque, '.cursor/rules/wolfcore.mdc').texto;
+    await expect(
+      escribirReglas(proyecto, '.cursor/rules/wolfcore.mdc', bloque, {
+        confirmado: true,
+        huella: huellaReglas(texto),
+        carpetaRespaldos: respaldos,
+        sitioId: 'tienda',
+        // Simula una carrera: entre la comprobación y la escritura la carpeta pasa a ser un enlace.
+        antesDeEscribir: async () => {
+          rmSync(path.join(proyecto, '.cursor', 'rules'), { recursive: true, force: true });
+          symlinkSync(ajena, path.join(proyecto, '.cursor', 'rules'), 'junction');
+        },
+      }),
+    ).rejects.toMatchObject({ codigo: 'ia.argumento_invalido' });
+    expect(readdirSync(ajena)).toEqual([]);
+  });
+
+  it('B2: el límite es exacto (1 MiB entra, 1 MiB + 1 no) y la lectura está acotada', async () => {
+    const { proyecto } = montar();
+    writeFileSync(path.join(proyecto, 'AGENTS.md'), 'x'.repeat(MAX_BYTES_REGLAS));
+    expect((await leerReglas(proyecto, 'AGENTS.md'))!.length).toBe(MAX_BYTES_REGLAS);
+    writeFileSync(path.join(proyecto, 'AGENTS.md'), 'x'.repeat(MAX_BYTES_REGLAS + 1));
+    await expect(leerReglas(proyecto, 'AGENTS.md')).rejects.toMatchObject({
+      codigo: 'ia.reglas_demasiado_grande',
+    });
+  });
+
+  it('B3: un idioma raro falla con ia.argumento_invalido y no escribe', async () => {
+    const { gestor, proyecto } = montar();
+    expect(await codigo(gestor.previsualizarReglas('tienda', 'AGENTS.md', 'fr' as never))).toBe(
+      'ia.argumento_invalido',
+    );
+    expect(
+      await codigo(
+        gestor.escribirReglas('tienda', 'AGENTS.md', 'fr' as never, {
+          confirmado: true,
+          huella: 'a'.repeat(64),
+        }),
+      ),
+    ).toBe('ia.argumento_invalido');
+    expect(readdirSync(proyecto)).toEqual([]);
+  });
+
+  it('B4: quitar el bloque de un .mdc creado por WolfCore borra el archivo (con vista previa y copia)', async () => {
+    const { gestor, proyecto, respaldos } = montar();
+    const mdc = '.cursor/rules/wolfcore.mdc';
+    const v0 = await gestor.previsualizarReglas('tienda', mdc, 'es');
+    await gestor.escribirReglas('tienda', mdc, 'es', { confirmado: true, huella: v0.huella });
+    const v = await gestor.previsualizarReglas('tienda', mdc, 'es', 'quitar');
+    expect(v).toMatchObject({ accion: 'borrar', sinCambios: false });
+    expect(v.lineas.every((l) => l.tipo !== 'mas')).toBe(true);
+    const r = await gestor.escribirReglas('tienda', mdc, 'es', {
+      confirmado: true,
+      huella: v.huella,
+      modo: 'quitar',
+    });
+    expect(r).toEqual({ respaldo: true, accion: 'borrar' });
+    expect(existsSync(path.join(proyecto, mdc))).toBe(false);
+    expect(readdirSync(respaldos)).toHaveLength(1);
   });
 });

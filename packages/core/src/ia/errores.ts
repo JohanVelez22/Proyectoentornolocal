@@ -93,6 +93,10 @@ const MENSAJES: Partial<Record<CodigoError, string>> = {
     'El combo no es válido: revise el nombre, el proveedor, el modelo y el agente.',
   'ia.combo_datos_sensibles':
     'El texto parece contener una clave o un secreto: no se envió nada al proveedor.',
+  'ia.combo_cambio':
+    'El .env cambió desde la vista previa: vuelva a mirarla antes de aplicar el combo.',
+  'ia.combo_quita_clave':
+    'El bloque de IA del .env trae una clave guardada: aplicar el combo la quitaría. Confirme aparte que quiere quitarla.',
   'ia.combo_no_existe': 'El combo ya no existe.',
   'ia.combo_sin_confirmar': 'Confirme que quiere aplicar el combo al archivo .env del proyecto.',
 };

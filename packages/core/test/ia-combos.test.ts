@@ -73,7 +73,24 @@ async function crear(gestor: GestorIa): Promise<string> {
   return lista[lista.length - 1]!.id;
 }
 
-const COMBO = { nombre: 'Trabajo', proveedorId: 'openai', modelo: 'gpt-4o', agente: 'claude-code' };
+const HUELLA_X = 'a'.repeat(64);
+
+/** Vista previa y luego aplicar con su huella (como hace la interfaz). */
+async function aplicarVista(
+  gestor: GestorIa,
+  id: string,
+  o: { reemplazarAjenas?: boolean; quitarClave?: boolean } = {},
+) {
+  const v = await gestor.previsualizarCombo('tienda', id);
+  return gestor.aplicarCombo('tienda', id, { confirmado: true, huella: v.huella, ...o });
+}
+
+const COMBO = {
+  nombre: 'Trabajo',
+  proveedorId: 'openai',
+  modelo: 'gpt-4o',
+  agente: 'claude-code' as const,
+};
 
 describe('esquema de combos', () => {
   it('descarta combos rotos o repetidos sin perder los demás, y quita campos de más', () => {
@@ -111,6 +128,19 @@ describe('esquema de combos', () => {
     });
     expect(c.ia.combos.map((x) => x.id)).toEqual(['a1']);
     expect(JSON.stringify(c)).not.toContain(CENTINELA);
+  });
+
+  it('B6: un agente con forma válida pero desconocido descarta el combo al leer', () => {
+    const c = ConfigSchema.parse({
+      ia: {
+        proveedores: [OPENAI],
+        combos: [
+          { id: 'x1', nombre: 'Raro', proveedorId: 'openai', modelo: null, agente: 'otro-agente' },
+          { id: 'x2', nombre: 'Bueno', proveedorId: 'openai', modelo: null, agente: 'codex' },
+        ],
+      },
+    });
+    expect(c.ia.combos.map((x) => x.id)).toEqual(['x2']);
   });
 
   it('un config viejo sin combos arranca con la lista vacía y no pierde proveedores', () => {
@@ -217,9 +247,11 @@ describe('GestorIa: combos', () => {
   it('aplicar sin confirmado === true no escribe', async () => {
     const { gestor, proyecto } = montar();
     const id = await crear(gestor);
-    expect(await codigo(gestor.aplicarCombo('tienda', id, { confirmado: false as never }))).toBe(
-      'ia.combo_sin_confirmar',
-    );
+    expect(
+      await codigo(
+        gestor.aplicarCombo('tienda', id, { confirmado: false as never, huella: HUELLA_X }),
+      ),
+    ).toBe('ia.combo_sin_confirmar');
     expect(existsSync(path.join(proyecto, '.env'))).toBe(false);
   });
 
@@ -228,7 +260,7 @@ describe('GestorIa: combos', () => {
     const propio = `APP_NAME=Tienda\nDB_PASSWORD=secreto-del-usuario\n`;
     writeFileSync(path.join(proyecto, '.env'), propio);
     const id = await crear(gestor);
-    const r = await gestor.aplicarCombo('tienda', id, { confirmado: true });
+    const r = await aplicarVista(gestor, id);
     expect(r).toEqual({ respaldo: true, conflictos: [] });
     const env = readFileSync(path.join(proyecto, '.env'), 'utf8');
     expect(env.startsWith(propio)).toBe(true);
@@ -247,16 +279,11 @@ describe('GestorIa: combos', () => {
     const id = await crear(gestor);
     const v = await gestor.previsualizarCombo('tienda', id);
     expect(v.conflictos).toEqual(['OPENAI_BASE_URL']);
-    expect(await codigo(gestor.aplicarCombo('tienda', id, { confirmado: true }))).toBe(
-      'ia.env_conflicto',
-    );
+    expect(await codigo(aplicarVista(gestor, id))).toBe('ia.env_conflicto');
     expect(readFileSync(path.join(proyecto, '.env'), 'utf8')).toBe(
       'OPENAI_BASE_URL=http://otro.test/v1\n',
     );
-    const r = await gestor.aplicarCombo('tienda', id, {
-      confirmado: true,
-      reemplazarAjenas: true,
-    });
+    const r = await aplicarVista(gestor, id, { reemplazarAjenas: true });
     expect(r.conflictos).toEqual(['OPENAI_BASE_URL']);
   });
 
@@ -265,9 +292,9 @@ describe('GestorIa: combos', () => {
     const id = await crear(gestor);
     await gestor.borrarProveedor('openai');
     expect(await codigo(gestor.previsualizarCombo('tienda', id))).toBe('ia.proveedor_no_existe');
-    expect(await codigo(gestor.aplicarCombo('tienda', id, { confirmado: true }))).toBe(
-      'ia.proveedor_no_existe',
-    );
+    expect(
+      await codigo(gestor.aplicarCombo('tienda', id, { confirmado: true, huella: HUELLA_X })),
+    ).toBe('ia.proveedor_no_existe');
   });
 
   it('un combo inexistente o un proyecto inexistente fallan con su código', async () => {
@@ -277,5 +304,100 @@ describe('GestorIa: combos', () => {
     );
     const id = await crear(gestor);
     expect(await codigo(gestor.previsualizarCombo('nada', id))).toBe('proyectos.no_existe');
+  });
+
+  describe('M1: no borra en silencio una clave que dejó «Usar en un proyecto»', () => {
+    const CLAVE_ENV = 'sk-falso-CENTINELA-env-0000000000abcd';
+    const conClave = (): string =>
+      `APP_NAME=Tienda\n${MARCA_INICIO_IA}\nOPENAI_API_KEY=${CLAVE_ENV}\nOPENAI_BASE_URL=https://api.openai.com/v1\n${MARCA_FIN_IA}\n`;
+
+    it('la vista previa marca quitaClave y no repite la clave', async () => {
+      const { gestor, proyecto } = montar();
+      writeFileSync(path.join(proyecto, '.env'), conClave());
+      const id = await crear(gestor);
+      const v = await gestor.previsualizarCombo('tienda', id);
+      expect(v.quitaClave).toBe(true);
+      expect(JSON.stringify(v)).not.toContain(CLAVE_ENV);
+    });
+
+    it('sin clave en el bloque anterior (o una clave fuera del bloque) no marca nada', async () => {
+      const { gestor, proyecto } = montar();
+      const id = await crear(gestor);
+      expect((await gestor.previsualizarCombo('tienda', id)).quitaClave).toBe(false);
+      writeFileSync(
+        path.join(proyecto, '.env'),
+        `OPENAI_API_KEY=${CLAVE_ENV}\n${MARCA_INICIO_IA}\nAI_MODEL=x\n${MARCA_FIN_IA}\n`,
+      );
+      expect((await gestor.previsualizarCombo('tienda', id)).quitaClave).toBe(false);
+    });
+
+    it('aplicar sin la confirmación aparte no escribe (ia.combo_quita_clave)', async () => {
+      const { gestor, proyecto } = montar();
+      const original = conClave();
+      writeFileSync(path.join(proyecto, '.env'), original);
+      const id = await crear(gestor);
+      expect(await codigo(aplicarVista(gestor, id))).toBe('ia.combo_quita_clave');
+      expect(readFileSync(path.join(proyecto, '.env'), 'utf8')).toBe(original);
+    });
+
+    it('con la confirmación aparte la quita, y la copia previa la conserva', async () => {
+      const { gestor, proyecto, respaldos } = montar();
+      const original = conClave();
+      writeFileSync(path.join(proyecto, '.env'), original);
+      const id = await crear(gestor);
+      await aplicarVista(gestor, id, { quitarClave: true });
+      const env = readFileSync(path.join(proyecto, '.env'), 'utf8');
+      expect(env).not.toContain(CLAVE_ENV);
+      expect(env).toContain('AI_AGENT=claude-code');
+      const copia = readdirSync(respaldos)[0]!;
+      expect(readFileSync(path.join(respaldos, copia), 'utf8')).toBe(original);
+    });
+  });
+
+  describe('M2: lo que se escribe es lo que se mostró (huella)', () => {
+    it('la vista previa trae una huella estable', async () => {
+      const { gestor } = montar();
+      const id = await crear(gestor);
+      const a = await gestor.previsualizarCombo('tienda', id);
+      const b = await gestor.previsualizarCombo('tienda', id);
+      expect(a.huella).toMatch(/^[0-9a-f]{64}$/);
+      expect(a.huella).toBe(b.huella);
+    });
+
+    it('si el .env cambió después de la vista previa, no escribe (ia.combo_cambio)', async () => {
+      const { gestor, proyecto } = montar();
+      writeFileSync(path.join(proyecto, '.env'), 'APP_NAME=Uno\n');
+      const id = await crear(gestor);
+      const v = await gestor.previsualizarCombo('tienda', id);
+      writeFileSync(
+        path.join(proyecto, '.env'),
+        'APP_NAME=Dos\nOPENAI_BASE_URL=http://otro.test\n',
+      );
+      expect(
+        await codigo(
+          gestor.aplicarCombo('tienda', id, {
+            confirmado: true,
+            huella: v.huella,
+            reemplazarAjenas: true,
+          }),
+        ),
+      ).toBe('ia.combo_cambio');
+      const env = readFileSync(path.join(proyecto, '.env'), 'utf8');
+      expect(env).toContain('APP_NAME=Dos');
+      expect(env).not.toContain('AI_AGENT');
+    });
+
+    it('una huella ausente o inventada no escribe', async () => {
+      const { gestor, proyecto } = montar();
+      const id = await crear(gestor);
+      for (const huella of [undefined, 'zz', HUELLA_X]) {
+        expect(
+          await codigo(
+            gestor.aplicarCombo('tienda', id, { confirmado: true, huella: huella as never }),
+          ),
+        ).toBe('ia.combo_cambio');
+      }
+      expect(existsSync(path.join(proyecto, '.env'))).toBe(false);
+    });
   });
 });

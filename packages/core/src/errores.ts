@@ -630,6 +630,8 @@ export const PARAMETROS_ERROR = {
   'ia.combo_no_existe': [],
   'ia.combo_sin_confirmar': [],
   'ia.combo_datos_sensibles': [],
+  'ia.combo_cambio': [],
+  'ia.combo_quita_clave': [],
   // correo: proveedores SMTP remotos (D22)
   'correo.auth': [],
   'correo.conexion': [],
