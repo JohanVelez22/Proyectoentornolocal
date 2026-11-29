@@ -218,7 +218,6 @@ const INSTALABLES = [
   'php',
   'cloudflared',
   'ngrok',
-  'composer',
   'mysql',
   'mariadb',
   'postgresql',
@@ -250,6 +249,7 @@ const INSTALABLES = [
 /** Todo lo que el catálogo puede dejar en bin/ (también herramientas): para `instalados`. */
 const DEL_CATALOGO = [
   ...INSTALABLES,
+  'composer',
   'adminer',
   'phpmyadmin',
   'pgvector-src',

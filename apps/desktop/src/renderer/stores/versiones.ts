@@ -288,6 +288,13 @@ export const useVersiones = defineStore('versiones', () => {
 
   /** Solo `DialogoSinHuella` pasa `confirmarSinHuella = true` (con la casilla marcada). */
   async function instalar(version: string, confirmarSinHuella: boolean): Promise<void> {
+    // Composer lleva su propia instalación (phar y shims con el PHP elegido): no pasa por el
+    // instalador genérico, que lo rechaza (`servicioInstalable`).
+    if (servicio.value === 'composer') {
+      await api().composer.instalar();
+      await cargar();
+      return;
+    }
     await api().instalador.instalar({
       servicio: servicio.value,
       version,

@@ -640,7 +640,7 @@ body,
 }
 .salir {
   position: fixed;
-  top: 10px;
+  top: 8px;
   right: 12px;
   z-index: 10;
   width: 34px;
@@ -649,7 +649,7 @@ body,
   border-radius: 999px;
   background: rgba(24, 24, 27, 0.92);
   color: #fff;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
 }

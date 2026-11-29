@@ -1170,8 +1170,8 @@ const filasConexion = computed(() => [
 .coincidencias {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 2px 0 0;
+  gap: 8px;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
