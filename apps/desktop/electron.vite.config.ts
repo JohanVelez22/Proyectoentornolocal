@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite';
 import vue from '@vitejs/plugin-vue';
@@ -9,7 +10,14 @@ const coreRenderer = resolve(__dirname, '../../packages/core/src/cliente.ts');
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin({ exclude: ['@pel/core'] })],
-    resolve: { alias: { '@pel/core': core } },
+    // `moment` (lo usa ftp-srv) trae una versión ESM que, al empaquetarse, deja `require('moment')` sin
+    // `utc`/`format`: LIST y MDTM del FTP fallaban con «moment2.utc is not a function». Se fija la UMD.
+    resolve: {
+      alias: [
+        { find: '@pel/core', replacement: core },
+        { find: /^moment$/, replacement: createRequire(import.meta.url).resolve('moment') },
+      ],
+    },
     build: {
       rollupOptions: {
         // Además de la app, el proceso de trabajo del conversor (`utilityProcess`, D34).
