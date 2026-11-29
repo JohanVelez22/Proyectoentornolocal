@@ -53,6 +53,9 @@ jobs:
         run: npm run humo -w @pel/desktop -- --out
       - name: Empaquetar (sin instalador)
         run: npm run dist:dir -w @pel/desktop
+      - name: Comprobar el empaquetado de koffi (solo Windows)
+        if: runner.os == 'Windows'
+        run: node apps/desktop/scripts/comprobar-koffi.mjs
       - name: Prueba de humo del empaquetado (solo Windows)
         if: runner.os == 'Windows'
         run: npm run humo -w @pel/desktop
