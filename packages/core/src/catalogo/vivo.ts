@@ -57,6 +57,7 @@ import {
   type FuenteVersiones,
   type Validadores,
 } from './fuentes/tipos';
+import { fuenteRealesrgan } from './fuentes/realesrgan';
 import { HuellaSchema, huellaFuerte, type Huella } from './huellas';
 
 /** Fuentes oficiales en vivo. Los servicios sin fuente salen siempre de la lista fija. */
@@ -80,6 +81,7 @@ export const FUENTES_VERSIONES: Partial<Record<ServicioInstalable, FuenteVersion
   inbucket: fuenteInbucket,
   papercut: fuentePapercut,
   ollama: fuenteOllama,
+  realesrgan: fuenteRealesrgan,
   meilisearch: fuenteMeilisearch,
   cloudflared: fuenteCloudflared,
   ngrok: fuenteNgrok,

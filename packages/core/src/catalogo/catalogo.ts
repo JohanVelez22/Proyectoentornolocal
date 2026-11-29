@@ -25,6 +25,7 @@ export type ServicioInstalable =
   | 'inbucket'
   | 'papercut'
   | 'ollama'
+  | 'realesrgan'
   | 'meilisearch'
   | 'composer'
   | 'adminer'
@@ -68,6 +69,8 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   inbucket: nombreEjecutable('inbucket'),
   papercut: nombreEjecutable('Papercut.Service'),
   ollama: nombreEjecutable('ollama'),
+  // Mejora de imágenes con IA (IMG): binario del release oficial, con huella obligatoria.
+  realesrgan: nombreEjecutable('realesrgan-ncnn-vulkan'),
   meilisearch: nombreEjecutable('meilisearch'),
   composer: 'composer.phar',
   adminer: 'adminer.php',
@@ -239,6 +242,7 @@ export const CatalogoSchema = z.object({
   inbucket: Lista,
   papercut: Lista,
   ollama: Lista,
+  realesrgan: Lista,
   meilisearch: Lista,
   composer: Lista,
   adminer: Lista,
