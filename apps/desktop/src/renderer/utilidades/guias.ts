@@ -3,6 +3,7 @@
  * empaqueta con la app por importación estática: no hay red ni lectura de archivos en ejecución.
  */
 import type { IdiomaUi } from '@pel/core';
+import { nombreVideoValido } from './videosGuia';
 import gitJson from '../../../../../docs/contenido/git.json';
 import httpJson from '../../../../../docs/contenido/http.json';
 import tunelesEn from '../../../../../docs/contenido/guia-tuneles.en.md?raw';
@@ -88,12 +89,31 @@ export function guiaTuneles(idioma: IdiomaUi): string {
 }
 
 export interface ParteGuia {
-  tipo: 'texto' | 'codigo';
+  tipo: 'texto' | 'codigo' | 'video';
   texto: string;
 }
 
+/** Línea propia `[[video:nombre.webm]]`: un vídeo local de `docs/manual/videos/` (F6). */
+const MARCA_VIDEO = /^\[\[video:([^\]\n]*)\]\][ \t]*$/gm;
+
+/** Parte un trozo de texto en texto y vídeos; un nombre inválido se queda como texto. */
+function conVideos(texto: string, partes: ParteGuia[]): void {
+  let ultimo = 0;
+  for (const m of texto.matchAll(MARCA_VIDEO)) {
+    const nombre = m[1] ?? '';
+    if (!nombreVideoValido(nombre)) continue;
+    const ini = m.index ?? 0;
+    const previo = texto.slice(ultimo, ini);
+    if (previo.trim()) partes.push({ tipo: 'texto', texto: previo });
+    partes.push({ tipo: 'video', texto: nombre });
+    ultimo = ini + m[0].length;
+  }
+  const resto = texto.slice(ultimo);
+  if (resto.trim()) partes.push({ tipo: 'texto', texto: resto });
+}
+
 /**
- * Separa el Markdown en texto y bloques de código. El texto se pinta con el renderizador
+ * Separa el Markdown en texto y bloques de código y los vídeos locales. El texto se pinta con el renderizador
  * sanitizado de Markdown; el código se pinta como texto plano con su botón de copiar.
  */
 export function partesGuia(md: string): ParteGuia[] {
@@ -103,12 +123,11 @@ export function partesGuia(md: string): ParteGuia[] {
   for (const m of md.matchAll(fence)) {
     const ini = m.index ?? 0;
     const previo = md.slice(ultimo, ini);
-    if (previo.trim()) partes.push({ tipo: 'texto', texto: previo });
+    conVideos(previo, partes);
     partes.push({ tipo: 'codigo', texto: (m[1] ?? '').replace(/\n$/, '') });
     ultimo = ini + m[0].length;
   }
-  const resto = md.slice(ultimo);
-  if (resto.trim()) partes.push({ tipo: 'texto', texto: resto });
+  conVideos(md.slice(ultimo), partes);
   return partes;
 }
 

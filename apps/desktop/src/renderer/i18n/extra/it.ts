@@ -8,6 +8,9 @@ import type { TextosParciales } from '../es';
 const plural = (n: number, uno: string, molti: string): string => `${n} ${n === 1 ? uno : molti}`;
 
 export const itExtra: TextosParciales = {
+  guiaVideo: {
+    noDisponible: 'Questo video non è disponibile in questa versione.',
+  },
   tareas: {
     repoEjecutaResumen: 'Ciò che c’è nel repository viene eseguito così com’è',
   },

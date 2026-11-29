@@ -7891,6 +7891,9 @@ export const fr: Textos = {
     topeAlcanzado: (n: number) =>
       `La limite de ${n} tables lues a été atteinte : la base en contient davantage et elles n’apparaissent pas dans le diagramme.`,
   },
+  guiaVideo: {
+    noDisponible: 'Cette vidéo n’est pas disponible dans cette version.',
+  },
   avisoPlegable: {
     verDetalles: 'Afficher les détails',
     ocultarDetalles: 'Masquer les détails',

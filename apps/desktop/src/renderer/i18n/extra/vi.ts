@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const viExtra: TextosParciales = {
+  guiaVideo: {
+    noDisponible: 'Video này không có trong phiên bản này.',
+  },
   app: {
     lema: 'Môi trường cục bộ của quý vị, sẵn sàng làm việc',
   },

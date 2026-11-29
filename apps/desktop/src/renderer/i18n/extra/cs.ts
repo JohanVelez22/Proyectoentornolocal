@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const csExtra: TextosParciales = {
+  guiaVideo: {
+    noDisponible: 'Toto video není v této verzi k dispozici.',
+  },
   app: {
     lema: 'Vaše místní prostředí, připravené k práci',
   },

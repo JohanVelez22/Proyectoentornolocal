@@ -7654,6 +7654,9 @@ export const en: Textos = {
     topeAlcanzado: (n: number) =>
       `The limit of ${n} tables read was reached: the database has more and they do not appear in the diagram.`,
   },
+  guiaVideo: {
+    noDisponible: 'This video is not available in this version.',
+  },
   avisoPlegable: {
     verDetalles: 'Show details',
     ocultarDetalles: 'Hide details',

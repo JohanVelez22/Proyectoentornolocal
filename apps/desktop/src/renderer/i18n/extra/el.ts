@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const elExtra: TextosParciales = {
+  guiaVideo: {
+    noDisponible: 'Αυτό το βίντεο δεν είναι διαθέσιμο σε αυτήν την έκδοση.',
+  },
   app: {
     lema: 'Το τοπικό σας περιβάλλον, έτοιμο για δουλειά',
   },

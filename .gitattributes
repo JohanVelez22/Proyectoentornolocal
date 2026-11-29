@@ -4,3 +4,4 @@
 packages/core/test/fixtures/pgp/** binary
 # Fixtures HTML: bytes tal como los sirve el sitio; Git no los convierte al extraerlos.
 packages/core/test/fixtures/catalogo/*.html -text
+*.webm binary

@@ -7689,6 +7689,9 @@ export const es = {
     topeAlcanzado: (n: number) =>
       `Se alcanzó el límite de ${n} tablas leídas: la base tiene más y no aparecen en el diagrama.`,
   },
+  guiaVideo: {
+    noDisponible: 'Este vídeo no está disponible en esta versión.',
+  },
   avisoPlegable: {
     verDetalles: 'Ver detalles',
     ocultarDetalles: 'Ocultar detalles',

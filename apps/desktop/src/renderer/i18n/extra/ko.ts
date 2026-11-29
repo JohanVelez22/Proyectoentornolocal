@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const koExtra: TextosParciales = {
+  guiaVideo: {
+    noDisponible: '이 버전에서는 이 동영상을 사용할 수 없습니다.',
+  },
   tareas: {
     repoEjecutaResumen: '저장소에 있는 것은 그대로 실행됩니다',
   },

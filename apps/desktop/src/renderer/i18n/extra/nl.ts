@@ -9,6 +9,9 @@ const plural = (n: number, een: string, meerdere: string): string =>
   `${n} ${n === 1 ? een : meerdere}`;
 
 export const nlExtra: TextosParciales = {
+  guiaVideo: {
+    noDisponible: 'Deze video is niet beschikbaar in deze versie.',
+  },
   tareas: {
     repoEjecutaResumen: 'Wat in de repository staat, wordt ongewijzigd uitgevoerd',
   },

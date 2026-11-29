@@ -13,6 +13,9 @@ const plural = (n: number, one: string, few: string, many: string): string => {
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const ukExtra: TextosParciales = {
+  guiaVideo: {
+    noDisponible: 'Це відео недоступне в цій версії.',
+  },
   tareas: {
     repoEjecutaResumen: 'Усе, що є в репозиторії, запускається як є',
   },

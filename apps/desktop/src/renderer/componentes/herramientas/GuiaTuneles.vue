@@ -5,6 +5,7 @@ import { computed } from 'vue';
 import { api } from '../../api';
 import { useCopiar } from '../../composables/useHerramienta';
 import { idioma, textos } from '../../i18n';
+import VideoGuia from '../VideoGuia.vue';
 import { guiaTuneles, partesGuia } from '../../utilidades/guias';
 import { renderizarMarkdown } from '../../utilidades/herramientas';
 
@@ -40,6 +41,7 @@ function alPulsar(e: MouseEvent): void {
     <template v-for="(p, i) in partes" :key="`${idioma}-${i}`">
       <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarMarkdown (sanitizada) -->
       <div v-if="p.tipo === 'texto'" class="md" v-html="p.html"></div>
+      <VideoGuia v-else-if="p.tipo === 'video'" :nombre="p.texto" />
       <div v-else class="bloque">
         <pre><code>{{ p.texto }}</code></pre>
         <NButton

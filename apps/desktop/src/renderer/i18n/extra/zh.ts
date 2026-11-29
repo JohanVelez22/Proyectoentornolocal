@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const zhExtra: TextosParciales = {
+  guiaVideo: {
+    noDisponible: '此版本中没有这个视频。',
+  },
   tareas: {
     repoEjecutaResumen: '仓库中的内容会原样执行',
   },

@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const svExtra: TextosParciales = {
+  guiaVideo: {
+    noDisponible: 'Den här videon finns inte i den här versionen.',
+  },
   app: {
     lema: 'Er lokala miljö, redo att arbeta',
   },

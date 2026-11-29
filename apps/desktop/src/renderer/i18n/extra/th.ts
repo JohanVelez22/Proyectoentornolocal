@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const thExtra: TextosParciales = {
+  guiaVideo: {
+    noDisponible: 'วิดีโอนี้ไม่มีในเวอร์ชันนี้',
+  },
   app: {
     lema: 'สภาพแวดล้อมในเครื่องของท่าน พร้อมใช้งาน',
   },

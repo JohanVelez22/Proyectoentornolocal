@@ -6,6 +6,9 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const roExtra: TextosParciales = {
+  guiaVideo: {
+    noDisponible: 'Acest videoclip nu este disponibil în această versiune.',
+  },
   app: {
     lema: 'Mediul dumneavoastră local, gata de lucru',
   },
