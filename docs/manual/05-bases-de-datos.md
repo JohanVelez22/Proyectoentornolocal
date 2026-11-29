@@ -62,6 +62,10 @@ Puertos predeterminados (y alternativos sugeridos si otro programa los ocupa):
 
 [CAPTURA: Diálogo Ver esquema mostrando la lista de tablas a la izquierda y columnas, índices y relaciones a la derecha]
 
+- **Ver diagrama:** el botón con icono de red (**Ver diagrama**) abre **Diagrama de <base>**: las tablas como cajas con sus columnas, `PK` y `FK`, y las claves foráneas como líneas, con zoom (rueda del ratón o botones) y arrastre. Pulse una tabla para resaltar sus relaciones. Es de **solo lectura** y usa solo el catálogo de la base (`information_schema` o `pg_catalog`): no lee filas. Con más de 250 tablas dibuja las más cercanas a la elegida y lo avisa; use **Buscar una tabla…** para enfocar otra, y en PostgreSQL el filtro **Esquema**. Si la base tiene más de 2000 tablas, un aviso dice que las demás no se leyeron. **Exportar SVG** y **Exportar PNG** abren el cuadro de guardar de Windows (el SVG no lleva scripts).
+
+[CAPTURA: Diálogo Ver diagrama con las tablas de una tienda y sus relaciones]
+
 ## Ejemplo
 
 Antes de ejecutar una migración delicada en `mi_tienda_demo` (MySQL 8.4):

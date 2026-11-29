@@ -45,12 +45,17 @@ La receta propuesta depende del tipo detectado:
 | **Rails** | `Gemfile` con `rails` y `bin/rails` | **Instalar gemas (bundle install)**, crear el sitio | `rails server` en `127.0.0.1` y en el puerto asignado |
 | **Spring Boot** | `pom.xml` (Maven) o `build.gradle(.kts)` (Gradle) con Spring Boot | Solo crear el sitio (no instala ni compila nada antes) | `mvn spring-boot:run` o `gradle bootRun`, solo en `127.0.0.1` |
 | **ASP.NET Core** | `.csproj` con el SDK web de .NET | Solo crear el sitio | `dotnet run` en `http://127.0.0.1:<puerto>` |
+| **Go** | `go.mod` y un `main.go` con `net/http` (o un framework conocido: Gin, Echo, Fiber, Chi, Gorilla, Beego), en la raíz o en `cmd/<nombre>/` | Solo crear el sitio | `go run .` (o `go run ./cmd/<nombre>`) con `PORT` y `HOST=127.0.0.1` |
+| **Rust** | `Cargo.toml` con axum, actix-web, rocket, warp, poem, salvo o tide | **Compilar (cargo build)**, crear el sitio | `cargo run` con `PORT` y `HOST=127.0.0.1` |
+| **Bun** | `package.json` con script `start` o `dev` y `bun.lock`, `bun.lockb` o `bunfig.toml` | **Instalar dependencias de Bun (bun install)**, crear el sitio | `bun run start` (o `bun run dev`) con `PORT` y `HOST=127.0.0.1` |
+| **Deno** | `deno.json` o `deno.jsonc` con una tarea `start` o `dev` | Solo crear el sitio | `deno task start` (o `deno task dev`) con `PORT` y `HOST=127.0.0.1` |
 | **Node (Express o Nest)** | `package.json` con `express` o `@nestjs/core` | `npm ci`, `npm run build` si existe el script, crear el sitio | `npm run start` (o `npm run start:dev` si no hay `start`) |
 | **Node (Vite, Next o Nuxt)** | `package.json` con esas dependencias | `npm ci`, `npm run build` si existe, crear el sitio | Ninguno: el servidor de desarrollo se arranca a mano (por ejemplo, agregando un proceso) |
 | **WordPress, Symfony, sitio estático o PHP personalizado** | `wp-config-sample.php`, `index.php`, etc. | Composer (si hay) y Node (si hay `package.json`), crear el sitio | Ninguno |
 
 Notas sobre estas recetas:
 
+- En Go, Rust, Bun y Deno el programa debe leer `PORT` y `HOST` (la mayoría de los frameworks lo permiten); WolfCore Dev ejecuta `go`, `cargo`, `bun` y `deno` desde el runtime instalado en Servicios (por ruta completa), y si falta le avisa. Si el servidor escucha en toda la red, WolfCore Dev lo detiene.
 - En Rails, Spring Boot y ASP.NET Core el proceso queda como destino del proxy de Nginx y se lanza solo en `127.0.0.1`, en un puerto que WolfCore Dev asigna al sitio. En Express y Nest, WolfCore Dev fuerza además que el servidor escuche solo en `127.0.0.1` aunque su código pida toda la red. Si un proceso de proyecto llega a escuchar en una dirección distinta de `127.0.0.1` o `::1`, WolfCore Dev lo detiene y se lo avisa (*abierto a la red; se detuvo*).
 - Los comandos de arranque son plantillas fijas de WolfCore Dev: nada del repositorio se copia en ellos.
 - **Ruby, Java y .NET se instalan desde Servicios → Versiones:** el proyecto usa la versión que pide su archivo (`.ruby-version` o `Gemfile` para Ruby, `pom.xml` o `build.gradle` para Java, Maven y Gradle, `*.csproj` o `global.json` para .NET, `go.mod` para Go) o la que elija en la tarjeta. Maven y Gradle necesitan además un JDK de WolfCore Dev. Los avisos de versión faltante aparecen en la tarjeta (**Avisos de versiones**).

@@ -153,6 +153,14 @@ Plan: `docs/superpowers/plans/2026-11-29-etapa-f4.md`. Decisiones:
 - **Pruebas pendientes con el usuario:** escribir y quitar reglas en un proyecto de prueba (con un `AGENTS.md` propio) y mirar la vista previa y la copia en `respaldos`; aplicar un combo y revisar el `.env` (sin clave); «Probar la cadena» con un proveedor real y otro de respaldo (por ejemplo, con una clave mala en el principal) y ver el aviso del que respondió.
 - La idea 31 (redimensionar imágenes) va en una tanda de imágenes aparte.
 
+### 4.1f Hecho en F5 (2026-11-29, sin push)
+
+Plan: `docs/superpowers/plans/2026-11-29-etapa-f5.md`. Decisiones:
+
+- **Idea 17, diagrama de la base:** `Bases de datos → Ver diagrama` (`DialogoDiagrama.vue`) con `@vue-flow/core` 1.48.2 y `@dagrejs/dagre` 3.1.4 (MIT). Reutiliza `bd.esquema` (solo catálogo; hay una prueba de que solo se emiten `SELECT` sobre `information_schema` o `pg_catalog`). Tope de 250 tablas dibujadas (las más cercanas a la elegida), layout en un Worker con `longest-path` (con `network-simplex`, 2000 tablas tardan ~10 s), filtro por esquema (PostgreSQL), buscador, avisos del recorte y del tope de 2000, exportar SVG o PNG con `bd.exportarDiagrama` (el proceso principal valida, abre el cuadro de guardar y escribe; el SVG no admite scripts, eventos, enlaces ni objetos).
+- **Idea 28, recetas:** tipos `go`, `rust`, `bun` y `deno` (detección por archivos de la raíz, arranque fijo, `PORT` y `HOST=127.0.0.1`, proxy de Nginx y vigilancia de escucha pública). `resolverPrograma` resuelve `cargo`, `bun` y `deno` por ruta absoluta del runtime del catálogo (antes `deno` iba a secas). Dart, Zig y Kotlin quedan fuera: sus plantillas de servidor no leen `HOST`/`PORT` de forma estándar.
+- **Pruebas pendientes con el usuario:** abrir el diagrama de una base real con varias tablas y claves foráneas en MySQL y en PostgreSQL (con dos esquemas), de una base grande y comprobar que la app no se congela; exportar SVG y PNG y abrirlos; probar un proyecto Go (`go.mod` más `main.go` con `net/http`) y otro de Rust, Bun o Deno con el runtime instalado en Servicios.
+
 ### 4.2 Etapa F (solo Windows, primero)
 
 Del plan de etapas (`docs/superpowers/roadmap/2026-11-19-plan-etapas.md`) más lo que salió de la Etapa D:
