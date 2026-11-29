@@ -1,15 +1,31 @@
 name: CI
 
+# El repositorio de código es PRIVADO: los minutos de Actions son limitados (2000 al mes gratis y macOS
+# gasta 10 veces, Windows 2). Por eso, por defecto SOLO se corre en windows-latest (la plataforma
+# soportada). Ubuntu y macOS corren únicamente a mano (Actions > CI > Run workflow > «todos_los_so»)
+# o si se define la variable del repositorio CI_TODOS_LOS_SO = true (Settings > Variables). Las
+# pruebas multiplataforma del código siguen en el repositorio y corren en esos casos.
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      todos_los_so:
+        description: 'Correr también en ubuntu y macOS (gasta 10 veces más minutos en macOS)'
+        type: boolean
+        default: false
+
+# Un push nuevo a la misma rama cancela la ejecución anterior: no se gastan minutos en lo ya viejo.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verificar:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: ${{ fromJSON((vars.CI_TODOS_LOS_SO == 'true' || (github.event_name == 'workflow_dispatch' && inputs.todos_los_so)) && '["windows-latest","ubuntu-latest","macos-latest"]' || '["windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +38,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-  # Empaquetado (electron-builder --dir: sin instalador ni firma) en los tres sistemas y prueba de humo
+  # Empaquetado (electron-builder --dir: sin instalador ni firma) en Windows (y en los tres sistemas si se pide, ver arriba) y prueba de humo
   # sobre la app empaquetada y sobre out/. La prueba solo corre en Windows: el núcleo aún no tiene
   # plataforma para macOS ni Linux ("Plataforma aún no soportada (fase 4)": la app muestra un error y
   # se cierra, no hay ventana que recorrer; lo vimos en CI al probarlo). En Windows arranca con una
@@ -34,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: ${{ fromJSON((vars.CI_TODOS_LOS_SO == 'true' || (github.event_name == 'workflow_dispatch' && inputs.todos_los_so)) && '["windows-latest","ubuntu-latest","macos-latest"]' || '["windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
