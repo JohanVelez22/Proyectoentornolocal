@@ -551,6 +551,13 @@ const api: ApiEntorno = {
     guardarImagenJunto: (origen, sufijo, datos) =>
       invocar('herramientas.guardarImagenJunto', origen, sufijo, datos),
     guardarSvg: (destino, texto) => invocar('herramientas.guardarSvg', destino, texto),
+    mejoraEstado: () => invocar('herramientas.mejoraEstado'),
+    mejoraInstalar: () => invocar('herramientas.mejoraInstalar'),
+    mejoraEjecutar: (bytes, factor, modo) =>
+      invocar('herramientas.mejoraEjecutar', bytes, factor, modo),
+    mejoraCancelar: () => invocar('herramientas.mejoraCancelar'),
+    mejoraEstimar: (ancho, alto, factor) =>
+      invocar('herramientas.mejoraEstimar', ancho, alto, factor),
     comprimirZip: (origenes, destino) => invocar('herramientas.comprimirZip', origenes, destino),
     optimizarPdf: (origen, destino) => invocar('herramientas.optimizarPdf', origen, destino),
     conversionesDocumento: () => invocar('herramientas.conversionesDocumento'),

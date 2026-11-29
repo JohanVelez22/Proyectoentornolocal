@@ -272,6 +272,11 @@ function nucleoFalso() {
         'tamanoRedimensionado',
         'guardarImagenJunto',
         'guardarSvg',
+        'mejoraEstado',
+        'mejoraInstalar',
+        'mejoraEjecutar',
+        'mejoraCancelar',
+        'mejoraEstimar',
         'comprimirZip',
         'optimizarPdf',
         'conversionesDocumento',
@@ -1120,6 +1125,11 @@ describe('registrarIpc', () => {
         'herramientas.tamanoRedimensionado',
         'herramientas.guardarImagenJunto',
         'herramientas.guardarSvg',
+        'herramientas.mejoraEstado',
+        'herramientas.mejoraInstalar',
+        'herramientas.mejoraEjecutar',
+        'herramientas.mejoraCancelar',
+        'herramientas.mejoraEstimar',
         'herramientas.comprimirZip',
         'herramientas.optimizarPdf',
         'herramientas.conversionesDocumento',
@@ -2028,6 +2038,31 @@ describe('IPC de la Etapa B', () => {
     } finally {
       rmSync(carpeta, { recursive: true, force: true });
     }
+  });
+
+  it('IMG: la mejora con IA valida factor, modo y bytes antes de llegar al núcleo', async () => {
+    const { f, llamar } = montar();
+    const ok = new Uint8Array([1, 2, 3]);
+    expect((await llamar('herramientas.mejoraEjecutar', ok, 4, 'foto')).ok).toBe(true);
+    expect(f['mejoraEjecutar']).toHaveBeenCalledWith({ bytes: ok, factor: 4, modo: 'foto' });
+    for (const [bytes, factor, modo] of [
+      [ok, 3, 'foto'],
+      [ok, '4', 'foto'],
+      [ok, 2, 'rostros'],
+      [new Uint8Array(0), 2, 'foto'],
+      ['texto', 2, 'foto'],
+      [new Uint8Array(31 * 1024 * 1024), 2, 'foto'],
+    ] as const) {
+      expect((await llamar('herramientas.mejoraEjecutar', bytes, factor, modo)).ok).toBe(false);
+    }
+    expect(f['mejoraEjecutar']).toHaveBeenCalledTimes(1);
+    expect((await llamar('herramientas.mejoraEstimar', 100, 50, 2)).ok).toBe(true);
+    expect((await llamar('herramientas.mejoraEstimar', 0, 50, 2)).ok).toBe(false);
+    expect((await llamar('herramientas.mejoraEstimar', 100, 50, 8)).ok).toBe(false);
+    expect((await llamar('herramientas.mejoraInstalar')).ok).toBe(true);
+    // Instalar y cancelar no aceptan argumentos que cambien lo que hacen.
+    expect(f['mejoraInstalar']).toHaveBeenCalledWith();
+    expect((await llamar('herramientas.mejoraCancelar')).ok).toBe(true);
   });
 
   it('imágenes, ZIP y PDF solo aceptan rutas de diálogos, con el propósito correcto', async () => {

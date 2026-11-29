@@ -607,6 +607,16 @@ type Contexto = ApiSistema & {
 };
 
 /** Opciones de ejecución de receta: ids acotados y receta validada (archivos de diálogos). */
+function factorMejora(v: unknown): 2 | 4 {
+  if (v !== 2 && v !== 4) throw new Error('Argumento no válido: factor');
+  return v;
+}
+
+function modoMejora(v: unknown): 'foto' | 'dibujo' {
+  if (v !== 'foto' && v !== 'dibujo') throw new Error('Argumento no válido: modo');
+  return v;
+}
+
 async function opcionesReceta(v: unknown, elegidas: RutasElegidas): Promise<OpcionesReceta> {
   if (v === undefined) return {};
   const o = objetoPlano<Record<string, unknown>>(v, 'opciones');
@@ -2088,6 +2098,23 @@ const TABLA: Record<RutaIpc, Manejador> = {
     ),
   'herramientas.guardarSvg': (n, s, destino, svg) =>
     n.guardarSvg(s.elegidas.exigir(destino, 'archivo', 'guardar'), texto(svg, 'svg')),
+  // Mejora con IA (IMG): el programa lo lanza el núcleo (ruta absoluta, argumentos fijos, tope de
+  // tiempo); aquí solo se validan los argumentos. Instalar nunca confirma «sin huella».
+  'herramientas.mejoraEstado': (n) => n.mejoraEstado(),
+  'herramientas.mejoraInstalar': (n) => n.mejoraInstalar(),
+  'herramientas.mejoraEjecutar': (n, _s, bytes, factor, modo) =>
+    n.mejoraEjecutar({
+      bytes: bytesAcotados(bytes, LIMITES_IMAGEN.bytesEntrada, 'imagen'),
+      factor: factorMejora(factor),
+      modo: modoMejora(modo),
+    }),
+  'herramientas.mejoraCancelar': (n) => n.mejoraCancelar(),
+  'herramientas.mejoraEstimar': (n, _s, ancho, alto, factor) =>
+    n.mejoraEstimar({
+      ancho: enteroEn(ancho, 1, LIMITES_IMAGEN.ladoMax, 'ancho'),
+      alto: enteroEn(alto, 1, LIMITES_IMAGEN.ladoMax, 'alto'),
+      factor: factorMejora(factor),
+    }),
   // ---- Captura de pantalla (D35) ----
   'captura.leer': (_n, s) => s.captura.estadoUi(),
   // El atajo se registra ANTES de guardarlo: si otro programa lo usa no se pisa ni se guarda.

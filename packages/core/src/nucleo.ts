@@ -82,7 +82,7 @@ import {
   type ResultadoRestaurar,
 } from './bd/respaldos';
 import { Instalador } from './catalogo/instalador';
-import type { ServicioInstalable, VersionDisponible } from './catalogo/catalogo';
+import { ejecutableDe, type ServicioInstalable, type VersionDisponible } from './catalogo/catalogo';
 import { Novedades, SERVICIOS_NOVEDADES } from './catalogo/novedades';
 import {
   CatalogoVivo,
@@ -376,6 +376,15 @@ import {
   type Tamano,
 } from './herramientas/redimensionar';
 import { guardarSvg } from './herramientas/svgGuardar';
+import {
+  carpetaTemporalMejora,
+  MejoraIa,
+  type Estimacion,
+  type EstadoMejora,
+  type FactorMejora,
+  type ModoMejora,
+} from './herramientas/mejoraIa';
+import { rutaSistema32 } from './plataforma/raizSistema';
 import {
   calcularHashesRuta,
   leerInfoRuta,
@@ -2909,6 +2918,76 @@ export class Nucleo {
       avisosActivados: async () => (await this.config.leer()).avisos.tipos['salud-disco'],
     });
     return this.saludDiscosServ;
+  }
+
+  private mejoraIaServ?: MejoraIa;
+  private mejoraAbort: AbortController | null = null;
+
+  /** Mejora de imágenes con Real-ESRGAN (IMG): programa del catálogo, en un proceso aparte. */
+  private mejoraIa(): MejoraIa {
+    this.mejoraIaServ ??= new MejoraIa({
+      rutaBinario: async () => {
+        const [clave] = await this.instalador.instalados('realesrgan');
+        const exe = ejecutableDe('realesrgan');
+        return clave && exe ? path.join(this.rutas.bin('realesrgan', clave), exe) : null;
+      },
+      integridad: async () => {
+        const [clave] = await this.instalador.instalados('realesrgan');
+        return clave ? this.instalador.integridadEjecutable('realesrgan', clave) : 'ausente';
+      },
+      equipo: () => this.infoEquipo(),
+      // El cargador de Vulkan lo instala el controlador de la GPU en System32.
+      hayVulkan: async () => existsSync(rutaSistema32(process.env, 'vulkan-1.dll')),
+      carpetaTemporal: async () => {
+        await mkdir(this.rutas.tmp(), { recursive: true });
+        return carpetaTemporalMejora(this.rutas.tmp());
+      },
+    });
+    return this.mejoraIaServ;
+  }
+
+  mejoraEstado(): Promise<EstadoMejora> {
+    return this.mejoraIa().estado();
+  }
+
+  /**
+   * Instala el programa de mejora desde el catálogo. NUNCA pasa `confirmarSinHuella`: mientras la
+   * entrada no tenga una huella oficial fijada, falla con `catalogo.sin_huella` sin descargar.
+   */
+  async mejoraInstalar(): Promise<void> {
+    const v = (await this.catalogoVivo.listar('realesrgan')).versiones[0];
+    if (!v) {
+      throw new ErrorWolf(
+        'catalogo.version_no_encontrada',
+        'No se encontró realesrgan en el catálogo.',
+        { servicio: 'realesrgan', version: '' },
+      );
+    }
+    await this.instalador.instalar(v);
+  }
+
+  /** Mejora una imagen con IA; se puede cancelar con `mejoraCancelar`. */
+  async mejoraEjecutar(o: {
+    bytes: Uint8Array;
+    factor: FactorMejora;
+    modo: ModoMejora;
+  }): Promise<{ motor: 'ia'; bytes: Uint8Array; segundos: number }> {
+    const control = new AbortController();
+    this.mejoraAbort = control;
+    try {
+      return await this.mejoraIa().mejorar({ ...o, senal: control.signal });
+    } finally {
+      if (this.mejoraAbort === control) this.mejoraAbort = null;
+    }
+  }
+
+  /** Cancela la mejora en curso (mata solo ese proceso). Sin mejora en curso no hace nada. */
+  mejoraCancelar(): void {
+    this.mejoraAbort?.abort();
+  }
+
+  mejoraEstimar(e: { ancho: number; alto: number; factor: FactorMejora }): Promise<Estimacion> {
+    return this.mejoraIa().estimar(e);
   }
 
   /** Datos del equipo (D55): una sola lectura, con caché y plazo; lo que falle queda «desconocido». */

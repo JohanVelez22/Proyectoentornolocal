@@ -61,6 +61,10 @@ import type {
   ResultadoBom,
   ImagenLeida,
   ModoRedimension,
+  EstadoMejora,
+  Estimacion,
+  FactorMejora,
+  ModoMejora,
   Tamano as TamanoImagen,
   InfoRuta,
   HashesArchivo,
@@ -1723,6 +1727,27 @@ export interface ApiEntorno {
       sufijo: string,
       datos: Uint8Array,
     ): Promise<{ archivo: string; bytes: number }>;
+    /** Estado de la mejora con IA: instalada o no, GPU con Vulkan, tile y motor (`ia` o `clasico`). */
+    mejoraEstado(): Promise<EstadoMejora>;
+    /**
+     * Instala el programa de mejora desde el catálogo (release oficial, con huella). Mientras la
+     * entrada no tenga huella oficial fijada falla con `catalogo.sin_huella` sin descargar nada.
+     */
+    mejoraInstalar(): Promise<void>;
+    /**
+     * Mejora una imagen PNG/JPEG/WebP ×2 o ×4 con el programa instalado, en un proceso aparte con
+     * tope de tiempo. Devuelve un PNG. Sin GPU o sin programa falla con error del catálogo: quien
+     * llama usa entonces el método clásico y lo dice.
+     */
+    mejoraEjecutar(
+      bytes: Uint8Array,
+      factor: FactorMejora,
+      modo: ModoMejora,
+    ): Promise<{ motor: 'ia'; bytes: Uint8Array; segundos: number }>;
+    /** Cancela la mejora en curso (mata solo ese proceso). */
+    mejoraCancelar(): Promise<void>;
+    /** Segundos que tardará (mide sobre muestras sintéticas la primera vez por factor). */
+    mejoraEstimar(ancho: number, alto: number, factor: FactorMejora): Promise<Estimacion>;
     /** Guarda un SVG vectorizado tras la lista permitida por atributo; el destino sale de «Guardar como». */
     guardarSvg(destino: string, texto: string): Promise<{ archivo: string; bytes: number }>;
     /**
@@ -2454,6 +2479,11 @@ export const RUTAS_IPC = [
   'herramientas.tamanoRedimensionado',
   'herramientas.guardarImagenJunto',
   'herramientas.guardarSvg',
+  'herramientas.mejoraEstado',
+  'herramientas.mejoraInstalar',
+  'herramientas.mejoraEjecutar',
+  'herramientas.mejoraCancelar',
+  'herramientas.mejoraEstimar',
   'herramientas.comprimirZip',
   'herramientas.optimizarPdf',
   'herramientas.conversionesDocumento',
