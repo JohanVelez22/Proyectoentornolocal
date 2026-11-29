@@ -730,6 +730,9 @@ async function usosDeSitios(sitios: Pick<GestorSitios, 'listar'>): Promise<UsoSi
 const AVISO_LANZADOR_BLOQUEADO =
   'El lanzador wolf.exe fue bloqueado (ASR, AppLocker o el antivirus): wolf usa wolf.cmd, que no admite & ni | sin comillas en los argumentos.';
 
+/** Lo más que el puente de `wolf mcp` lee de una respuesta del servidor MCP. */
+export const TOPE_RESPUESTA_MCP = 16 * 1024 * 1024;
+
 export class Nucleo {
   private temporizador: ReturnType<typeof setInterval> | null = null;
   private sondeando = false;
@@ -3438,7 +3441,28 @@ export class Nucleo {
       body: cuerpo,
       signal: AbortSignal.timeout(110_000),
     });
-    return { estado: r.status, cuerpo: await r.text() };
+    // Con tope: un MCP que responde sin fin no agota la memoria de la app.
+    const largo = Number(r.headers.get('content-length') ?? '0');
+    if (largo > TOPE_RESPUESTA_MCP) {
+      await r.body?.cancel().catch(() => undefined);
+      throw new Error('La respuesta del MCP es demasiado grande (tope de 16 MiB).');
+    }
+    const partes: Uint8Array[] = [];
+    let total = 0;
+    const lector = r.body?.getReader();
+    if (lector) {
+      for (;;) {
+        const { done, value } = await lector.read();
+        if (done) break;
+        total += value.length;
+        if (total > TOPE_RESPUESTA_MCP) {
+          await lector.cancel().catch(() => undefined);
+          throw new Error('La respuesta del MCP es demasiado grande (tope de 16 MiB).');
+        }
+        partes.push(value);
+      }
+    }
+    return { estado: r.status, cuerpo: Buffer.concat(partes).toString('utf8') };
   }
 
   async tokenMcp(): Promise<string> {

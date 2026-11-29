@@ -1,14 +1,15 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
-import { Nucleo } from '../src/nucleo';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Nucleo, TOPE_RESPUESTA_MCP } from '../src/nucleo';
 import { PlataformaFalsa } from '../src/plataforma/falsa';
 import { ConfigSchema } from '../src/tipos';
 import { carpetaTemporal } from './temporales';
 
 let nucleo: Nucleo | null = null;
 afterEach(async () => {
+  vi.unstubAllGlobals();
   await nucleo?.cerrar({ detenerServicios: false }).catch(() => undefined);
   nucleo = null;
 });
@@ -68,5 +69,41 @@ describe('Nucleo: puente del MCP para wolf mcp', () => {
     expect(cuerpo.result?.serverInfo).toBeTruthy();
     // El token jamás vuelve en la respuesta.
     expect(r!.cuerpo).not.toContain(await n.tokenMcp());
+  });
+
+  it('una respuesta del MCP que pasa del tope se corta con un error (el servidor de órdenes da 502)', async () => {
+    const n = await crear();
+    await n.iniciarMcp();
+    const trozo = new Uint8Array(1024 * 1024).fill(97);
+    let enviados = 0;
+    const cuerpo = new ReadableStream<Uint8Array>({
+      pull(c) {
+        enviados++;
+        c.enqueue(trozo);
+        if (enviados > TOPE_RESPUESTA_MCP / trozo.length + 5) c.close();
+      },
+    });
+    vi.stubGlobal('fetch', async () => new Response(cuerpo, { status: 200 }));
+    await expect(n.reenviarMcp(INICIAR)).rejects.toThrow(/tope|demasiado/i);
+    // Dejó de leer poco después del tope: no se bajó todo.
+    expect(enviados).toBeLessThan(TOPE_RESPUESTA_MCP / trozo.length + 3);
+  });
+
+  it('un content-length que ya pasa del tope se rechaza sin leer el cuerpo', async () => {
+    const n = await crear();
+    await n.iniciarMcp();
+    vi.stubGlobal(
+      'fetch',
+      async () =>
+        new Response('{}', {
+          status: 200,
+          headers: { 'content-length': String(TOPE_RESPUESTA_MCP + 1) },
+        }),
+    );
+    await expect(n.reenviarMcp(INICIAR)).rejects.toThrow(/tope|demasiado/i);
+  });
+
+  it('el tope es de 16 MiB', () => {
+    expect(TOPE_RESPUESTA_MCP).toBe(16 * 1024 * 1024);
   });
 });
