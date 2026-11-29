@@ -32,7 +32,16 @@ export type TarjetaConPestanas = keyof typeof PESTANAS_TARJETA;
  */
 export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]> = {
   codigo: ['editor', 'buscar', 'comparar', 'regex', 'json', 'markdown'],
-  red: ['clienteHttp', 'puertos', 'websocket', 'certificados', 'compartir', 'miRed', 'guias'],
+  red: [
+    'clienteHttp',
+    'puertos',
+    'websocket',
+    'certificados',
+    'compartir',
+    'miRed',
+    'regionSimulada',
+    'guias',
+  ],
   seguridad: ['contrasenas', 'cripto', 'entorno'],
   archivos: [
     'imagenes',
@@ -45,7 +54,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'captura',
     'grabarPantalla',
   ],
-  sistema: ['limpiezaDisco', 'tiempo', 'chmod', 'ohMyPosh'],
+  sistema: ['limpiezaDisco', 'tiempo', 'chmod', 'ohMyPosh', 'wsl', 'edicionWindows'],
 };
 
 /** Todas las tarjetas en el orden en que se ven. */

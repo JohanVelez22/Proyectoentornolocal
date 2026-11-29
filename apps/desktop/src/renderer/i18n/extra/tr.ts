@@ -10,6 +10,8 @@ const plural = (n: number, tekil: string, cogul: string): string =>
  */
 export const trExtra: TextosParciales = {
   clienteHttpUi: {
+    regionIdioma: 'Ülkeye göre dil (Accept-Language)',
+    regionPlaceholder: 'Bir ülke seçin…',
     respuesta: 'Yanıt',
   },
   tarjetaProyecto: {
@@ -51,6 +53,15 @@ export const trExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'Yedek doğrulamadan geçemedi, bu yüzden kaydedilmedi. Önceki hiçbir kopya silinmedi.',
       'respaldo_nube.archivo_invalido': 'Bu dosya bir WolfCore Dev yedeği değil.',
+      'region.pais_invalido': 'Listeden bir ülke seçin.',
+      'region.navegador_no_disponible': 'Bu tarayıcı bu bilgisayarda yüklü değil.',
+      'region.url_invalida': 'Kullanıcı adı ve parola içermeyen bir http veya https adresi yazın.',
+      'region.limite': 'Zaten {max} oturum açık. Önce birini kapatın.',
+      'region.no_abrio':
+        'Tarayıcı, simüle edilen bölgeyle açılamadı. Hiçbir şey değiştirilmedi ve geçici profil silindi.',
+      'region.sesion_inexistente': 'Bu oturum artık yok.',
+      'wsl.no_disponible': 'WSL bu bilgisayarda kullanılamıyor.',
+      'wsl.distro_invalida': 'Bu dağıtım yok veya açılamıyor.',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh yüklü değil: önce yükleyin.',
       'herramientas.ohmyposh_alterado':
         'Oh My Posh programı yüklendikten sonra değişti, bu yüzden profiliniz yazılmadı. Lütfen yeniden yükleyin.',
@@ -835,6 +846,57 @@ export const trExtra: TextosParciales = {
     hacerRespaldo: 'Şimdi yedek al',
   },
   herramientas: {
+    regionSimulada: {
+      intro:
+        "Chrome veya Edge'i yalnızca o pencere için başka bir dil, saat dilimi ve konumla geçici bir profilde açar. Saati, bölgeyi veya Windows kayıt defterini değiştirmez, VPN ya da proxy kullanmaz ve gerçek profilinize dokunmaz: oturum kapatıldığında geçici profil silinir.",
+      navegador: 'Tarayıcı',
+      pais: 'Ülke',
+      url: 'Başlangıç adresi (isteğe bağlı)',
+      urlAyuda: 'Yalnızca http veya https. Boş bırakılırsa boş bir sayfa açılır.',
+      abrir: 'Bu bölgeyle aç',
+      abriendo: 'Açılıyor…',
+      sinNavegadores: 'Bu bilgisayarda Google Chrome veya Microsoft Edge bulunamadı.',
+      sesiones: 'Açık oturumlar',
+      ninguna: 'Açık oturum yok.',
+      cerrar: 'Kapat ve profili sil',
+      avisoIp:
+        'Bu, IP adresinizi değiştirmez: IP adresini kullanan siteler gerçek konumunuzu görmeye devam eder. Bunun için VPN veya Tor gerekir (kılavuz el kitabında).',
+      nota: 'Her oturum yalnızca 127.0.0.1 üzerinde dinleyen rastgele bir hata ayıklama bağlantı noktası kullanır ve oturumla birlikte kapanır.',
+    },
+    wsl: {
+      intro:
+        'WSL, Windows içinde Linux dağıtımlarını kullanmanızı sağlar. Burada bunları görebilir ve birinin içinde terminal açabilirsiniz. WolfCore Dev dağıtım yüklemez ve Windows özelliklerini etkinleştirmez.',
+      noDisponible: 'WSL bu bilgisayarda kullanılamıyor.',
+      sinDistribuciones: "WSL'de yüklü hiçbir dağıtım yok.",
+      guiaInstalar:
+        "WSL'i etkinleştirmek ve bir dağıtım yüklemek için PowerShell'i yönetici olarak açın, aşağıdaki komutu çalıştırın ve yeniden başlatın. Yönetici izni ve yeniden başlatma gerektirdiği için WolfCore Dev bunu sizin yerinize yapmaz.",
+      distribucion: 'Dağıtım',
+      estado: 'Durum',
+      version: 'Sürüm',
+      porDefecto: 'Varsayılan',
+      interna: "Docker Desktop'a ait dahili: açılmaz",
+      abrirTerminal: 'Terminal aç',
+      puertos:
+        'WSL, bir dağıtımın bağlantı noktalarını kendisi 127.0.0.1 üzerinde yayımlar; WolfCore Dev bağlantı noktası açmaz veya yönlendirmez.',
+      abierta: 'Terminal açıldı.',
+    },
+    edicionWindows: {
+      intro: 'Bu bilgisayarın Windows sürümünü gösterir. Yalnızca okur, yönetici izni gerekmez.',
+      edicion: 'Sürüm',
+      home: 'Windows Home',
+      pro: 'Pro veya üzeri',
+      otra: 'Diğer sürüm',
+      noLeida: 'Windows sürümü okunamadı.',
+      guiaHome:
+        "Bu bilgisayarda Windows Home var. Pro'ya geçmek için satın alma veya size ait geçerli bir ürün anahtarı gerekir. WolfCore Dev yalnızca Windows'un resmi Etkinleştirme ekranını açar.",
+      pasos:
+        'Orada yükseltmeyi satın almak için "Microsoft Store\'a git"e ya da size ait geçerli bir anahtarı girmek için "Ürün anahtarını değiştir"e tıklayabilirsiniz. Windows kendi izinlerini ister ve bilgisayarı yeniden başlatabilir.',
+      abrir: "Windows Etkinleştirme'yi aç",
+      noAbrio: "Açılamadı. Ayarlar › Sistem › Etkinleştirme'yi açın.",
+      yaPro: 'Bu bilgisayarda zaten Pro veya üzeri bir sürüm var.',
+      sinClaves:
+        'WolfCore Dev anahtar, etkinleştirici veya üçüncü taraf araç içermez; ürün anahtarı istemez ve saklamaz.',
+    },
     ohMyPosh: {
       intro:
         'Oh My Posh, PowerShell’de renkli ve Git bilgili bir komut istemi gösterir. WolfCore Dev onu resmî sürümden indirir (doğrulanmış parmak iziyle) ve profilinize yalnızca işaretli tek bir blok yazar; önizleme ve yedek ile birlikte.',
@@ -1059,6 +1121,18 @@ export const trExtra: TextosParciales = {
         'Sunucudaki herhangi bir kullanıcı bunu değiştirebilir: «diğerleri» için yazma izni vermekten kaçının.',
     },
     lista: {
+      regionSimulada: {
+        nombre: 'Bölge simülasyonu',
+        descripcion: 'Chrome veya Edge, geçici bir profilde başka bir dil, saat dilimi ve konumla.',
+      },
+      wsl: {
+        nombre: 'WSL',
+        descripcion: 'Linux dağıtımları ve içlerinde bir terminal.',
+      },
+      edicionWindows: {
+        nombre: "Home'dan Pro'ya",
+        descripcion: "Windows sürümü ve Pro'ya geçiş için resmi kılavuz.",
+      },
       ohMyPosh: {
         nombre: 'Oh My Posh',
         descripcion: 'Önizleme, yedek ve profilinizde kendi bloğuyla PowerShell istemi.',

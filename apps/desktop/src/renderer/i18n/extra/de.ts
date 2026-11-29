@@ -10,6 +10,8 @@ const plural = (n: number, eins: string, mehrere: string): string =>
 
 export const deExtra: TextosParciales = {
   clienteHttpUi: {
+    regionIdioma: 'Sprache nach Land (Accept-Language)',
+    regionPlaceholder: 'Land auswählen…',
     respuesta: 'Antwort',
   },
   tarjetaProyecto: {
@@ -53,6 +55,16 @@ export const deExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'Das Backup hat die Prüfung nicht bestanden und wurde deshalb nicht gespeichert. Es wurde keine frühere Kopie gelöscht.',
       'respaldo_nube.archivo_invalido': 'Diese Datei ist kein WolfCore-Dev-Backup.',
+      'region.pais_invalido': 'Wählen Sie ein Land aus der Liste.',
+      'region.navegador_no_disponible': 'Dieser Browser ist auf diesem Computer nicht installiert.',
+      'region.url_invalida':
+        'Geben Sie eine http- oder https-Adresse ohne Benutzernamen und Kennwort ein.',
+      'region.limite': 'Es sind bereits {max} Sitzungen geöffnet. Schließen Sie zuerst eine.',
+      'region.no_abrio':
+        'Der Browser konnte mit der simulierten Region nicht geöffnet werden. Es wurde nichts geändert und das temporäre Profil wurde gelöscht.',
+      'region.sesion_inexistente': 'Diese Sitzung existiert nicht mehr.',
+      'wsl.no_disponible': 'WSL ist auf diesem Computer nicht verfügbar.',
+      'wsl.distro_invalida': 'Diese Distribution existiert nicht oder kann nicht geöffnet werden.',
       'herramientas.ohmyposh_no_instalado':
         'Oh My Posh ist nicht installiert: Installieren Sie es zuerst.',
       'herramientas.ohmyposh_alterado':
@@ -905,6 +917,58 @@ export const deExtra: TextosParciales = {
     hacerRespaldo: 'Jetzt Sicherung erstellen',
   },
   herramientas: {
+    regionSimulada: {
+      intro:
+        'Öffnet Chrome oder Edge in einem temporären Profil mit anderer Sprache, anderer Zeitzone und anderem Standort, nur für dieses Fenster. Uhrzeit, Region und Windows-Registrierung bleiben unverändert, es werden weder VPN noch Proxys verwendet, und Ihr echtes Profil wird nicht berührt: Beim Schließen der Sitzung wird das temporäre Profil gelöscht.',
+      navegador: 'Browser',
+      pais: 'Land',
+      url: 'Startadresse (optional)',
+      urlAyuda: 'Nur http oder https. Leer öffnet eine leere Seite.',
+      abrir: 'Mit dieser Region öffnen',
+      abriendo: 'Wird geöffnet…',
+      sinNavegadores: 'Auf diesem Computer wurde weder Google Chrome noch Microsoft Edge gefunden.',
+      sesiones: 'Offene Sitzungen',
+      ninguna: 'Es sind keine Sitzungen geöffnet.',
+      cerrar: 'Schließen und Profil löschen',
+      avisoIp:
+        'Ihre IP-Adresse ändert sich dadurch nicht: Websites, die sie auswerten, sehen weiterhin Ihren echten Standort. Dafür wäre ein VPN oder Tor nötig (Anleitung im Handbuch).',
+      nota: 'Jede Sitzung nutzt einen zufälligen Debugging-Port, der nur auf 127.0.0.1 lauscht und mit der Sitzung geschlossen wird.',
+    },
+    wsl: {
+      intro:
+        'WSL ermöglicht Linux-Distributionen unter Windows. Hier sehen Sie sie und können ein Terminal in einer davon öffnen. WolfCore Dev installiert keine Distributionen und aktiviert keine Windows-Features.',
+      noDisponible: 'WSL ist auf diesem Computer nicht verfügbar.',
+      sinDistribuciones: 'In WSL ist keine Distribution installiert.',
+      guiaInstalar:
+        'Um WSL zu aktivieren und eine Distribution zu installieren, öffnen Sie PowerShell als Administrator, führen Sie den folgenden Befehl aus und starten Sie neu. WolfCore Dev übernimmt das nicht, da dafür Administratorrechte und ein Neustart nötig sind.',
+      distribucion: 'Distribution',
+      estado: 'Status',
+      version: 'Version',
+      porDefecto: 'Standard',
+      interna: 'Intern bei Docker Desktop: wird nicht geöffnet',
+      abrirTerminal: 'Terminal öffnen',
+      puertos:
+        'WSL veröffentlicht die Ports einer Distribution selbst auf 127.0.0.1; WolfCore Dev öffnet oder leitet keine Ports weiter.',
+      abierta: 'Terminal geöffnet.',
+    },
+    edicionWindows: {
+      intro:
+        'Zeigt die Windows-Edition dieses Computers an. Nur Lesezugriff, ohne Administratorrechte.',
+      edicion: 'Edition',
+      home: 'Windows Home',
+      pro: 'Pro oder höher',
+      otra: 'Andere Edition',
+      noLeida: 'Die Windows-Edition konnte nicht gelesen werden.',
+      guiaHome:
+        'Dieser Computer läuft mit Windows Home. Der Wechsel zu Pro erfolgt per Kauf oder mit einem rechtmäßigen eigenen Product Key. WolfCore Dev öffnet nur den offiziellen Windows-Aktivierungsbildschirm.',
+      pasos:
+        'Dort können Sie auf „Zum Microsoft Store“ klicken, um das Upgrade zu kaufen, oder auf „Product Key ändern“, um einen rechtmäßigen eigenen Schlüssel einzugeben. Windows fragt selbst nach Berechtigungen und startet den Computer eventuell neu.',
+      abrir: 'Windows-Aktivierung öffnen',
+      noAbrio: 'Das Öffnen ist fehlgeschlagen. Öffnen Sie Einstellungen › System › Aktivierung.',
+      yaPro: 'Dieser Computer hat bereits eine Pro-Edition oder höher.',
+      sinClaves:
+        'WolfCore Dev enthält keine Schlüssel, Aktivatoren oder Drittanbieter-Tools und fragt nie nach Product Keys und speichert sie nie.',
+    },
     ohMyPosh: {
       intro:
         'Oh My Posh zeigt in PowerShell einen farbigen Prompt mit Git-Infos. WolfCore Dev lädt es aus dem offiziellen Release (mit geprüftem Fingerabdruck) und schreibt nur einen markierten Block in Ihr Profil, mit Vorschau und Sicherungskopie.',
@@ -1133,6 +1197,19 @@ export const deExtra: TextosParciales = {
         'Jeder Benutzer des Servers könnte die Datei ändern: Vermeiden Sie Schreibrechte für „Andere“.',
     },
     lista: {
+      regionSimulada: {
+        nombre: 'Region simulieren',
+        descripcion:
+          'Chrome oder Edge mit anderer Sprache, Zeitzone und anderem Standort in einem temporären Profil.',
+      },
+      wsl: {
+        nombre: 'WSL',
+        descripcion: 'Linux-Distributionen und ein Terminal darin.',
+      },
+      edicionWindows: {
+        nombre: 'Home zu Pro',
+        descripcion: 'Windows-Edition und offizielle Anleitung für den Wechsel zu Pro.',
+      },
       ohMyPosh: {
         nombre: 'Oh My Posh',
         descripcion: 'PowerShell-Prompt mit Vorschau, Sicherung und eigenem Block in Ihrem Profil.',

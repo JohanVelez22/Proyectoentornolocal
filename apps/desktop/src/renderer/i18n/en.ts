@@ -3984,6 +3984,57 @@ export const en: Textos = {
       nota: 'Windows does not use this; it is for Linux and macOS servers.',
       avisoOtros: 'Any user on the server could modify it: avoid giving write access to "others".',
     },
+    regionSimulada: {
+      intro:
+        'Opens Chrome or Edge in a temporary profile with another language, time zone and location, for that window only. It does not change the clock, the region or the Windows registry, uses no VPN or proxy, and never touches your real profile: when you close the session, the temporary profile is deleted.',
+      navegador: 'Browser',
+      pais: 'Country',
+      url: 'Start address (optional)',
+      urlAyuda: 'http or https only. Empty opens a blank page.',
+      abrir: 'Open with this region',
+      abriendo: 'Opening…',
+      sinNavegadores: 'Neither Google Chrome nor Microsoft Edge was found on this computer.',
+      sesiones: 'Open sessions',
+      ninguna: 'There are no open sessions.',
+      cerrar: 'Close and delete the profile',
+      avisoIp:
+        'This does not change your IP address: sites that use it will still see your real location. That would take a VPN or Tor (guide in the manual).',
+      nota: 'Each session uses a random debugging port that only listens on 127.0.0.1 and closes with the session.',
+    },
+    wsl: {
+      intro:
+        'WSL lets you run Linux distributions inside Windows. Here you can see them and open a terminal inside one. WolfCore Dev does not install distributions or turn on Windows features.',
+      noDisponible: 'WSL is not available on this computer.',
+      sinDistribuciones: 'WSL has no distributions installed.',
+      guiaInstalar:
+        'To turn on WSL and install a distribution, open PowerShell as administrator, run the command below and restart. WolfCore Dev does not do it for you because it needs administrator rights and a restart.',
+      distribucion: 'Distribution',
+      estado: 'State',
+      version: 'Version',
+      porDefecto: 'Default',
+      interna: 'Internal to Docker Desktop: not opened',
+      abrirTerminal: 'Open terminal',
+      puertos:
+        "WSL publishes a distribution's ports on 127.0.0.1 by itself; WolfCore Dev does not open or forward ports.",
+      abierta: 'Terminal opened.',
+    },
+    edicionWindows: {
+      intro: 'Shows the Windows edition of this computer. Read-only, without administrator rights.',
+      edicion: 'Edition',
+      home: 'Windows Home',
+      pro: 'Pro or higher',
+      otra: 'Other edition',
+      noLeida: 'The Windows edition could not be read.',
+      guiaHome:
+        'This computer runs Windows Home. Moving to Pro takes a purchase or a legitimate product key of your own. WolfCore Dev only opens the official Windows Activation screen.',
+      pasos:
+        'There you can click "Go to the Microsoft Store" to buy the upgrade or "Change product key" to enter a legitimate key of your own. Windows will ask for its own permissions and may restart the computer.',
+      abrir: 'Open Windows Activation',
+      noAbrio: 'It could not be opened. Open Settings › System › Activation.',
+      yaPro: 'This computer already has a Pro or higher edition.',
+      sinClaves:
+        'WolfCore Dev includes no keys, activators or third-party tools, and never asks for or stores product keys.',
+    },
     ohMyPosh: {
       intro:
         'Oh My Posh shows a colorful prompt with Git info in PowerShell. WolfCore Dev downloads it from its official release (with a verified checksum) and only writes one marked block in your profile, with a preview and a backup.',
@@ -4011,6 +4062,19 @@ export const en: Textos = {
       hayBloque: 'This profile already has the WolfCore Dev block.',
     },
     lista: {
+      regionSimulada: {
+        nombre: 'Simulate region',
+        descripcion:
+          'Chrome or Edge with another language, time zone and location, in a temporary profile.',
+      },
+      wsl: {
+        nombre: 'WSL',
+        descripcion: 'Linux distributions and a terminal inside them.',
+      },
+      edicionWindows: {
+        nombre: 'Home to Pro',
+        descripcion: 'Windows edition and the official guide to move to Pro.',
+      },
       ohMyPosh: {
         nombre: 'Oh My Posh',
         descripcion: 'PowerShell prompt with preview, backup and its own block in your profile.',
@@ -7748,6 +7812,8 @@ export const en: Textos = {
     compartir: 'Share',
   },
   clienteHttpUi: {
+    regionIdioma: 'Language by country (Accept-Language)',
+    regionPlaceholder: 'Choose a country…',
     respuesta: 'Response',
   },
   guiaVideo: {

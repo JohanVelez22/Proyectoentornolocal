@@ -9,6 +9,8 @@ const plural = (n: number, texto: string): string => `${n} ${texto}`;
  */
 export const idExtra: TextosParciales = {
   clienteHttpUi: {
+    regionIdioma: 'Bahasa menurut negara (Accept-Language)',
+    regionPlaceholder: 'Pilih negara…',
     respuesta: 'Respons',
   },
   tarjetaProyecto: {
@@ -50,6 +52,15 @@ export const idExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'Cadangan tidak lolos verifikasi sehingga tidak disimpan. Tidak ada salinan sebelumnya yang dihapus.',
       'respaldo_nube.archivo_invalido': 'Berkas itu bukan cadangan WolfCore Dev.',
+      'region.pais_invalido': 'Pilih negara dari daftar.',
+      'region.navegador_no_disponible': 'Peramban itu tidak terpasang di komputer ini.',
+      'region.url_invalida': 'Masukkan alamat http atau https tanpa nama pengguna dan kata sandi.',
+      'region.limite': 'Sudah ada {max} sesi yang terbuka. Tutup salah satunya terlebih dahulu.',
+      'region.no_abrio':
+        'Peramban tidak dapat dibuka dengan wilayah simulasi. Tidak ada yang diubah dan profil sementara telah dihapus.',
+      'region.sesion_inexistente': 'Sesi itu sudah tidak ada.',
+      'wsl.no_disponible': 'WSL tidak tersedia di komputer ini.',
+      'wsl.distro_invalida': 'Distribusi itu tidak ada atau tidak dapat dibuka.',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh belum terpasang: pasang terlebih dahulu.',
       'herramientas.ohmyposh_alterado':
         'Program Oh My Posh berubah sejak dipasang, sehingga profil Anda tidak ditulis. Pasang ulang.',
@@ -829,6 +840,57 @@ export const idExtra: TextosParciales = {
     hacerRespaldo: 'Buat cadangan sekarang',
   },
   herramientas: {
+    regionSimulada: {
+      intro:
+        'Membuka Chrome atau Edge di profil sementara dengan bahasa, zona waktu, dan lokasi lain, hanya untuk jendela itu. Tidak mengubah jam, wilayah, atau registri Windows, tidak memakai VPN maupun proxy, dan tidak menyentuh profil asli Anda: saat sesi ditutup, profil sementara dihapus.',
+      navegador: 'Peramban',
+      pais: 'Negara',
+      url: 'Alamat awal (opsional)',
+      urlAyuda: 'Hanya http atau https. Jika kosong, halaman kosong dibuka.',
+      abrir: 'Buka dengan wilayah ini',
+      abriendo: 'Membuka…',
+      sinNavegadores: 'Google Chrome maupun Microsoft Edge tidak ditemukan di komputer ini.',
+      sesiones: 'Sesi terbuka',
+      ninguna: 'Tidak ada sesi yang terbuka.',
+      cerrar: 'Tutup dan hapus profil',
+      avisoIp:
+        'Ini tidak mengubah alamat IP Anda: situs yang memakainya tetap melihat lokasi asli Anda. Untuk itu diperlukan VPN atau Tor (panduan ada di manual).',
+      nota: 'Setiap sesi memakai port debug acak yang hanya mendengarkan di 127.0.0.1 dan ditutup bersama sesi.',
+    },
+    wsl: {
+      intro:
+        'WSL memungkinkan Anda memakai distribusi Linux di dalam Windows. Di sini Anda dapat melihatnya dan membuka terminal di salah satunya. WolfCore Dev tidak memasang distribusi dan tidak mengaktifkan fitur Windows.',
+      noDisponible: 'WSL tidak tersedia di komputer ini.',
+      sinDistribuciones: 'WSL tidak memiliki distribusi yang terpasang.',
+      guiaInstalar:
+        'Untuk mengaktifkan WSL dan memasang distribusi, buka PowerShell sebagai administrator, jalankan perintah di bawah, lalu mulai ulang. WolfCore Dev tidak melakukannya untuk Anda karena memerlukan hak administrator dan mulai ulang.',
+      distribucion: 'Distribusi',
+      estado: 'Status',
+      version: 'Versi',
+      porDefecto: 'Bawaan',
+      interna: 'Internal Docker Desktop: tidak dibuka',
+      abrirTerminal: 'Buka terminal',
+      puertos:
+        'WSL sendiri menerbitkan port distribusi di 127.0.0.1; WolfCore Dev tidak membuka atau meneruskan port.',
+      abierta: 'Terminal dibuka.',
+    },
+    edicionWindows: {
+      intro: 'Menampilkan edisi Windows di komputer ini. Hanya baca, tanpa hak administrator.',
+      edicion: 'Edisi',
+      home: 'Windows Home',
+      pro: 'Pro atau lebih tinggi',
+      otra: 'Edisi lain',
+      noLeida: 'Edisi Windows tidak dapat dibaca.',
+      guiaHome:
+        'Komputer ini memakai Windows Home. Beralih ke Pro memerlukan pembelian atau kunci produk sah milik Anda sendiri. WolfCore Dev hanya membuka layar Aktivasi Windows resmi.',
+      pasos:
+        'Di sana Anda dapat mengeklik "Buka Microsoft Store" untuk membeli peningkatan atau "Ubah kunci produk" untuk memasukkan kunci sah milik Anda. Windows akan meminta izinnya sendiri dan mungkin memulai ulang komputer.',
+      abrir: 'Buka Aktivasi Windows',
+      noAbrio: 'Tidak dapat dibuka. Buka Pengaturan › Sistem › Aktivasi.',
+      yaPro: 'Komputer ini sudah memiliki edisi Pro atau lebih tinggi.',
+      sinClaves:
+        'WolfCore Dev tidak menyertakan kunci, aktivator, atau alat pihak ketiga, dan tidak pernah meminta maupun menyimpan kunci produk.',
+    },
     ohMyPosh: {
       intro:
         'Oh My Posh menampilkan prompt berwarna dengan info Git di PowerShell. WolfCore Dev mengunduhnya dari rilis resmi (dengan checksum terverifikasi) dan hanya menulis satu blok bertanda di profil Anda, lengkap dengan pratinjau dan cadangan.',
@@ -1052,6 +1114,19 @@ export const idExtra: TextosParciales = {
         'Pengguna mana pun di server dapat mengubahnya: hindari memberi izin tulis kepada «lainnya».',
     },
     lista: {
+      regionSimulada: {
+        nombre: 'Simulasi wilayah',
+        descripcion:
+          'Chrome atau Edge dengan bahasa, zona waktu, dan lokasi lain di profil sementara.',
+      },
+      wsl: {
+        nombre: 'WSL',
+        descripcion: 'Distribusi Linux dan terminal di dalamnya.',
+      },
+      edicionWindows: {
+        nombre: 'Home ke Pro',
+        descripcion: 'Edisi Windows dan panduan resmi untuk beralih ke Pro.',
+      },
       ohMyPosh: {
         nombre: 'Oh My Posh',
         descripcion:

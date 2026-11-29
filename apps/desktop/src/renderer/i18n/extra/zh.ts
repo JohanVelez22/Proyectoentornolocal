@@ -7,6 +7,8 @@ import type { TextosParciales } from '../es';
  */
 export const zhExtra: TextosParciales = {
   clienteHttpUi: {
+    regionIdioma: '按国家/地区设置语言（Accept-Language）',
+    regionPlaceholder: '选择国家/地区…',
     respuesta: '响应',
   },
   tarjetaProyecto: {
@@ -45,6 +47,14 @@ export const zhExtra: TextosParciales = {
       'respaldo_nube.no_escribe': '无法写入所选文件夹。请检查它是否存在，以及您是否有写入权限。',
       'respaldo_nube.verificacion': '备份未通过验证，因此没有保存。之前的副本均未被删除。',
       'respaldo_nube.archivo_invalido': '该文件不是 WolfCore Dev 的备份。',
+      'region.pais_invalido': '请从列表中选择一个国家/地区。',
+      'region.navegador_no_disponible': '此电脑上未安装该浏览器。',
+      'region.url_invalida': '请输入不含用户名和密码的 http 或 https 地址。',
+      'region.limite': '已打开 {max} 个会话。请先关闭一个。',
+      'region.no_abrio': '无法以模拟地区打开浏览器。未更改任何内容，临时配置文件已删除。',
+      'region.sesion_inexistente': '该会话已不存在。',
+      'wsl.no_disponible': '此电脑上无法使用 WSL。',
+      'wsl.distro_invalida': '该发行版不存在或无法打开。',
       'herramientas.ohmyposh_no_instalado': '未安装 Oh My Posh：请先安装。',
       'herramientas.ohmyposh_alterado':
         'Oh My Posh 程序在安装后发生了变化，因此不会写入您的配置文件。请重新安装。',
@@ -741,6 +751,55 @@ export const zhExtra: TextosParciales = {
     hacerRespaldo: '立即备份',
   },
   herramientas: {
+    regionSimulada: {
+      intro:
+        '在临时配置文件中打开 Chrome 或 Edge，并仅为该窗口使用其他语言、时区和位置。不会更改系统时间、区域或 Windows 注册表，不使用 VPN 或代理，也不会触及您的真实配置文件：关闭会话时，临时配置文件会被删除。',
+      navegador: '浏览器',
+      pais: '国家/地区',
+      url: '起始地址（可选）',
+      urlAyuda: '仅限 http 或 https。留空则打开空白页。',
+      abrir: '以此地区打开',
+      abriendo: '正在打开…',
+      sinNavegadores: '此电脑上未找到 Google Chrome 或 Microsoft Edge。',
+      sesiones: '已打开的会话',
+      ninguna: '没有已打开的会话。',
+      cerrar: '关闭并删除配置文件',
+      avisoIp:
+        '这不会更改您的 IP 地址：使用 IP 的网站仍会看到您的真实位置。若要更改需要 VPN 或 Tor（见手册中的指南）。',
+      nota: '每个会话使用一个随机的调试端口，该端口仅在 127.0.0.1 上监听，并随会话关闭。',
+    },
+    wsl: {
+      intro:
+        'WSL 可让您在 Windows 中使用 Linux 发行版。在这里您可以查看它们，并在其中一个里打开终端。WolfCore Dev 不会安装发行版，也不会启用 Windows 功能。',
+      noDisponible: '此电脑上无法使用 WSL。',
+      sinDistribuciones: 'WSL 尚未安装任何发行版。',
+      guiaInstalar:
+        '要启用 WSL 并安装发行版，请以管理员身份打开 PowerShell，运行下面的命令并重新启动。WolfCore Dev 不会代您执行，因为这需要管理员权限和重启。',
+      distribucion: '发行版',
+      estado: '状态',
+      version: '版本',
+      porDefecto: '默认',
+      interna: 'Docker Desktop 内部使用：不会打开',
+      abrirTerminal: '打开终端',
+      puertos: 'WSL 会自行在 127.0.0.1 上发布发行版的端口；WolfCore Dev 不会打开或转发端口。',
+      abierta: '终端已打开。',
+    },
+    edicionWindows: {
+      intro: '显示此电脑的 Windows 版本。只读，无需管理员权限。',
+      edicion: '版本',
+      home: 'Windows 家庭版',
+      pro: '专业版或更高',
+      otra: '其他版本',
+      noLeida: '无法读取 Windows 版本。',
+      guiaHome:
+        '此电脑运行的是 Windows 家庭版。升级到专业版需要购买，或使用您自己的合法产品密钥。WolfCore Dev 只会打开 Windows 的官方激活界面。',
+      pasos:
+        '在那里您可以点击“转到 Microsoft Store”购买升级，或点击“更改产品密钥”输入您自己的合法密钥。Windows 会自行请求权限，并可能重新启动电脑。',
+      abrir: '打开 Windows 激活',
+      noAbrio: '无法打开。请打开 设置 › 系统 › 激活。',
+      yaPro: '此电脑已是专业版或更高版本。',
+      sinClaves: 'WolfCore Dev 不包含密钥、激活工具或第三方工具，也从不索取或保存产品密钥。',
+    },
     ohMyPosh: {
       intro:
         'Oh My Posh 会在 PowerShell 中显示带颜色和 Git 信息的提示符。WolfCore Dev 从其官方发布版下载（已校验指纹），并且只在您的配置文件中写入一个带标记的代码块，提供预览和备份。',
@@ -957,6 +1016,18 @@ export const zhExtra: TextosParciales = {
       avisoOtros: '服务器上的任何用户都可能修改它：请避免给“其他人”写入权限。',
     },
     lista: {
+      regionSimulada: {
+        nombre: '模拟地区',
+        descripcion: '在临时配置文件中，以其他语言、时区和位置打开 Chrome 或 Edge。',
+      },
+      wsl: {
+        nombre: 'WSL',
+        descripcion: 'Linux 发行版及其内部终端。',
+      },
+      edicionWindows: {
+        nombre: '家庭版升级专业版',
+        descripcion: 'Windows 版本以及升级到专业版的官方指南。',
+      },
       ohMyPosh: {
         nombre: 'Oh My Posh',
         descripcion: '带预览、备份和专属代码块的 PowerShell 提示符。',

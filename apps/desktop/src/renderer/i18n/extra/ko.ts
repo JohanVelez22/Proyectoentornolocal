@@ -7,6 +7,8 @@ import type { TextosParciales } from '../es';
  */
 export const koExtra: TextosParciales = {
   clienteHttpUi: {
+    regionIdioma: '국가별 언어(Accept-Language)',
+    regionPlaceholder: '국가 선택…',
     respuesta: '응답',
   },
   tarjetaProyecto: {
@@ -47,6 +49,15 @@ export const koExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         '백업이 확인에 실패하여 저장되지 않았습니다. 이전 복사본은 삭제되지 않았습니다.',
       'respaldo_nube.archivo_invalido': '이 파일은 WolfCore Dev 백업이 아닙니다.',
+      'region.pais_invalido': '목록에서 국가를 선택하십시오.',
+      'region.navegador_no_disponible': '이 브라우저는 이 컴퓨터에 설치되어 있지 않습니다.',
+      'region.url_invalida': '사용자 이름과 비밀번호가 없는 http 또는 https 주소를 입력하십시오.',
+      'region.limite': '이미 세션 {max}개가 열려 있습니다. 먼저 하나를 닫으십시오.',
+      'region.no_abrio':
+        '시뮬레이션한 지역으로 브라우저를 열 수 없었습니다. 변경된 것은 없으며 임시 프로필은 삭제되었습니다.',
+      'region.sesion_inexistente': '해당 세션은 더 이상 없습니다.',
+      'wsl.no_disponible': '이 컴퓨터에서는 WSL을 사용할 수 없습니다.',
+      'wsl.distro_invalida': '해당 배포판이 없거나 열 수 없습니다.',
       'herramientas.ohmyposh_no_instalado':
         'Oh My Posh가 설치되어 있지 않습니다. 먼저 설치해 주세요.',
       'herramientas.ohmyposh_alterado':
@@ -821,6 +832,57 @@ export const koExtra: TextosParciales = {
     hacerRespaldo: '지금 백업',
   },
   herramientas: {
+    regionSimulada: {
+      intro:
+        'Chrome 또는 Edge를 임시 프로필로 열어 해당 창에만 다른 언어, 시간대, 위치를 적용합니다. 시간, 지역, Windows 레지스트리는 변경하지 않고, VPN이나 프록시도 사용하지 않으며, 실제 프로필은 건드리지 않습니다. 세션을 닫으면 임시 프로필이 삭제됩니다.',
+      navegador: '브라우저',
+      pais: '국가',
+      url: '시작 주소(선택 사항)',
+      urlAyuda: 'http 또는 https만 가능합니다. 비워 두면 빈 페이지가 열립니다.',
+      abrir: '이 지역으로 열기',
+      abriendo: '여는 중…',
+      sinNavegadores: '이 컴퓨터에서 Google Chrome과 Microsoft Edge를 찾을 수 없습니다.',
+      sesiones: '열려 있는 세션',
+      ninguna: '열려 있는 세션이 없습니다.',
+      cerrar: '닫고 프로필 삭제',
+      avisoIp:
+        'IP 주소는 바뀌지 않습니다. IP를 사용하는 사이트에는 실제 위치가 그대로 보입니다. 이를 바꾸려면 VPN이나 Tor가 필요합니다(설명서의 안내 참조).',
+      nota: '각 세션은 무작위 디버깅 포트를 사용하며, 이 포트는 127.0.0.1에서만 수신하고 세션과 함께 닫힙니다.',
+    },
+    wsl: {
+      intro:
+        'WSL을 사용하면 Windows 안에서 Linux 배포판을 쓸 수 있습니다. 여기서 배포판을 확인하고 그중 하나에서 터미널을 열 수 있습니다. WolfCore Dev는 배포판을 설치하거나 Windows 기능을 켜지 않습니다.',
+      noDisponible: '이 컴퓨터에서는 WSL을 사용할 수 없습니다.',
+      sinDistribuciones: 'WSL에 설치된 배포판이 없습니다.',
+      guiaInstalar:
+        'WSL을 켜고 배포판을 설치하려면 관리자 권한으로 PowerShell을 열고 아래 명령을 실행한 다음 다시 시작하십시오. 관리자 권한과 다시 시작이 필요하므로 WolfCore Dev가 대신 수행하지 않습니다.',
+      distribucion: '배포판',
+      estado: '상태',
+      version: '버전',
+      porDefecto: '기본',
+      interna: 'Docker Desktop 내부용: 열지 않음',
+      abrirTerminal: '터미널 열기',
+      puertos:
+        'WSL이 배포판의 포트를 스스로 127.0.0.1에 게시합니다. WolfCore Dev는 포트를 열거나 전달하지 않습니다.',
+      abierta: '터미널을 열었습니다.',
+    },
+    edicionWindows: {
+      intro: '이 컴퓨터의 Windows 에디션을 표시합니다. 읽기 전용이며 관리자 권한이 필요 없습니다.',
+      edicion: '에디션',
+      home: 'Windows Home',
+      pro: 'Pro 이상',
+      otra: '기타 에디션',
+      noLeida: 'Windows 에디션을 읽을 수 없습니다.',
+      guiaHome:
+        '이 컴퓨터는 Windows Home입니다. Pro로 전환하려면 구매하거나 본인의 정품 제품 키가 필요합니다. WolfCore Dev는 Windows의 공식 정품 인증 화면만 엽니다.',
+      pasos:
+        '그곳에서 「Microsoft Store로 이동」을 눌러 업그레이드를 구매하거나 「제품 키 변경」으로 본인의 정품 키를 입력할 수 있습니다. Windows가 자체적으로 권한을 요청하며 컴퓨터가 다시 시작될 수 있습니다.',
+      abrir: 'Windows 정품 인증 열기',
+      noAbrio: '열 수 없습니다. 설정 › 시스템 › 정품 인증을 여십시오.',
+      yaPro: '이 컴퓨터는 이미 Pro 이상 에디션입니다.',
+      sinClaves:
+        'WolfCore Dev에는 키, 활성화 도구, 제3자 도구가 포함되어 있지 않으며 제품 키를 요청하거나 저장하지 않습니다.',
+    },
     ohMyPosh: {
       intro:
         'Oh My Posh는 PowerShell에 색상과 Git 정보가 있는 프롬프트를 표시합니다. WolfCore Dev는 공식 릴리스에서 내려받고(체크섬 검증됨), 프로필에는 표시된 블록 하나만 기록하며 미리보기와 백업을 제공합니다.',
@@ -1041,6 +1103,18 @@ export const koExtra: TextosParciales = {
         '서버의 모든 사용자가 수정할 수 있습니다. 「기타 사용자」에게 쓰기 권한을 주지 마십시오.',
     },
     lista: {
+      regionSimulada: {
+        nombre: '지역 시뮬레이션',
+        descripcion: 'Chrome 또는 Edge를 다른 언어, 시간대, 위치의 임시 프로필로 엽니다.',
+      },
+      wsl: {
+        nombre: 'WSL',
+        descripcion: 'Linux 배포판과 그 안의 터미널.',
+      },
+      edicionWindows: {
+        nombre: 'Home에서 Pro로',
+        descripcion: 'Windows 에디션과 Pro로 전환하는 공식 안내.',
+      },
       ohMyPosh: {
         nombre: 'Oh My Posh',
         descripcion: '미리보기, 백업, 전용 블록을 갖춘 PowerShell 프롬프트.',

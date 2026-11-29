@@ -7,6 +7,8 @@ import type { TextosParciales } from '../es';
  */
 export const jaExtra: TextosParciales = {
   clienteHttpUi: {
+    regionIdioma: '国別の言語（Accept-Language）',
+    regionPlaceholder: '国を選択…',
     respuesta: 'レスポンス',
   },
   tarjetaProyecto: {
@@ -49,6 +51,17 @@ export const jaExtra: TextosParciales = {
         'バックアップが検証に失敗したため、保存されませんでした。以前のコピーは削除されていません。',
       'respaldo_nube.archivo_invalido':
         'このファイルは WolfCore Dev のバックアップではありません。',
+      'region.pais_invalido': '一覧から国を選択してください。',
+      'region.navegador_no_disponible':
+        'このブラウザーはこのコンピューターにインストールされていません。',
+      'region.url_invalida':
+        'ユーザー名とパスワードを含まない http または https のアドレスを入力してください。',
+      'region.limite': 'すでに {max} 個のセッションが開いています。先にどれかを閉じてください。',
+      'region.no_abrio':
+        'シミュレートした地域でブラウザーを開けませんでした。何も変更されておらず、一時プロファイルは削除されました。',
+      'region.sesion_inexistente': 'そのセッションはもう存在しません。',
+      'wsl.no_disponible': 'このコンピューターでは WSL を利用できません。',
+      'wsl.distro_invalida': 'そのディストリビューションは存在しないか、開けません。',
       'herramientas.ohmyposh_no_instalado':
         'Oh My Posh がインストールされていません。先にインストールしてください。',
       'herramientas.ohmyposh_alterado':
@@ -849,6 +862,58 @@ export const jaExtra: TextosParciales = {
     hacerRespaldo: '今すぐバックアップ',
   },
   herramientas: {
+    regionSimulada: {
+      intro:
+        'Chrome または Edge を一時プロファイルで開き、そのウィンドウだけ別の言語・タイムゾーン・位置情報を使います。時刻、地域、Windows のレジストリは変更せず、VPN やプロキシも使わず、実際のプロファイルにも触れません。セッションを閉じると一時プロファイルは削除されます。',
+      navegador: 'ブラウザー',
+      pais: '国',
+      url: '開始アドレス（任意）',
+      urlAyuda: 'http または https のみ。空の場合は空白ページを開きます。',
+      abrir: 'この地域で開く',
+      abriendo: '開いています…',
+      sinNavegadores: 'このコンピューターに Google Chrome も Microsoft Edge も見つかりません。',
+      sesiones: '開いているセッション',
+      ninguna: '開いているセッションはありません。',
+      cerrar: '閉じてプロファイルを削除',
+      avisoIp:
+        'IP アドレスは変わりません。IP を利用するサイトには実際の位置が見えたままです。変えるには VPN や Tor が必要です（手順はマニュアルにあります）。',
+      nota: '各セッションはランダムなデバッグ用ポートを使い、127.0.0.1 でのみ待ち受け、セッションとともに閉じます。',
+    },
+    wsl: {
+      intro:
+        'WSL を使うと Windows 内で Linux ディストリビューションを利用できます。ここでは一覧を確認し、いずれかの中でターミナルを開けます。WolfCore Dev はディストリビューションのインストールや Windows の機能の有効化は行いません。',
+      noDisponible: 'このコンピューターでは WSL を利用できません。',
+      sinDistribuciones: 'WSL にディストリビューションがインストールされていません。',
+      guiaInstalar:
+        'WSL を有効にしてディストリビューションをインストールするには、管理者として PowerShell を開き、下のコマンドを実行して再起動してください。管理者権限と再起動が必要なため、WolfCore Dev は代行しません。',
+      distribucion: 'ディストリビューション',
+      estado: '状態',
+      version: 'バージョン',
+      porDefecto: '既定',
+      interna: 'Docker Desktop の内部用：開きません',
+      abrirTerminal: 'ターミナルを開く',
+      puertos:
+        'WSL はディストリビューションのポートを自動で 127.0.0.1 に公開します。WolfCore Dev はポートを開いたり転送したりしません。',
+      abierta: 'ターミナルを開きました。',
+    },
+    edicionWindows: {
+      intro:
+        'このコンピューターの Windows のエディションを表示します。読み取り専用で、管理者権限は不要です。',
+      edicion: 'エディション',
+      home: 'Windows Home',
+      pro: 'Pro 以上',
+      otra: 'その他のエディション',
+      noLeida: 'Windows のエディションを読み取れませんでした。',
+      guiaHome:
+        'このコンピューターは Windows Home です。Pro への変更は、購入またはご自身の正規のプロダクトキーで行います。WolfCore Dev は Windows 公式のライセンス認証画面を開くだけです。',
+      pasos:
+        'そこで「Microsoft Store に移動」を選んでアップグレードを購入するか、「プロダクトキーを変更する」でご自身の正規のキーを入力できます。Windows が独自に許可を求め、コンピューターを再起動することがあります。',
+      abrir: 'Windows のライセンス認証を開く',
+      noAbrio: '開けませんでした。設定 › システム › ライセンス認証を開いてください。',
+      yaPro: 'このコンピューターはすでに Pro 以上のエディションです。',
+      sinClaves:
+        'WolfCore Dev にはキー、アクティベーター、サードパーティ製ツールは含まれず、プロダクトキーの入力要求も保存も行いません。',
+    },
     ohMyPosh: {
       intro:
         'Oh My Posh は PowerShell に色付きで Git 情報を表示するプロンプトです。WolfCore Dev は公式リリースからダウンロードし（ハッシュ検証済み）、プロファイルにはマーク付きのブロックを 1 つだけ書き込みます。プレビューとバックアップ付きです。',
@@ -1072,6 +1137,19 @@ export const jaExtra: TextosParciales = {
         'サーバーのどのユーザーでも変更できてしまいます。「その他」に書き込み権限を与えないでください。',
     },
     lista: {
+      regionSimulada: {
+        nombre: '地域のシミュレーション',
+        descripcion:
+          'Chrome または Edge を、別の言語・タイムゾーン・位置情報の一時プロファイルで開きます。',
+      },
+      wsl: {
+        nombre: 'WSL',
+        descripcion: 'Linux ディストリビューションとその中のターミナル。',
+      },
+      edicionWindows: {
+        nombre: 'Home から Pro へ',
+        descripcion: 'Windows のエディションと、Pro への公式ガイド。',
+      },
       ohMyPosh: {
         nombre: 'Oh My Posh',
         descripcion: 'プレビュー、バックアップ、専用ブロック付きの PowerShell プロンプト。',

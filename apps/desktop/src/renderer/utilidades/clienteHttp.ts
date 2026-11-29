@@ -78,3 +78,28 @@ export function debeEnviarConIntro(e: TeclaUrl): boolean {
   if (e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return false;
   return (e.target as { tagName?: string } | null | undefined)?.tagName === 'INPUT';
 }
+
+/**
+ * Pone el encabezado `Accept-Language` del país elegido (F11, idea 21). Si la petición ya tiene
+ * uno (en cualquier combinación de mayúsculas) lo reemplaza y lo activa; si no, lo añade al final.
+ * Solo escribe el valor de la lista cerrada de países. Con el tope de filas lleno y sin uno que
+ * reemplazar, no cambia nada.
+ */
+export function conAcceptLanguage(
+  cabeceras: readonly ParHttp[],
+  valor: string,
+  maxFilas = 100,
+): ParHttp[] {
+  const esAl = (p: ParHttp): boolean => p.clave.trim().toLowerCase() === 'accept-language';
+  if (cabeceras.some(esAl)) {
+    let puesto = false;
+    return cabeceras.flatMap((p) => {
+      if (!esAl(p)) return [p];
+      if (puesto) return [];
+      puesto = true;
+      return [{ clave: 'Accept-Language', valor, activo: true }];
+    });
+  }
+  if (cabeceras.length >= maxFilas) return [...cabeceras];
+  return [...cabeceras, { clave: 'Accept-Language', valor, activo: true }];
+}

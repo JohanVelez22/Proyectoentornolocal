@@ -9,6 +9,8 @@ const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 
  */
 export const hiExtra: TextosParciales = {
   clienteHttpUi: {
+    regionIdioma: 'देश के अनुसार भाषा (Accept-Language)',
+    regionPlaceholder: 'देश चुनें…',
     respuesta: 'प्रतिक्रिया',
   },
   tarjetaProyecto: {
@@ -49,6 +51,15 @@ export const hiExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'बैकअप सत्यापन में विफल रहा, इसलिए सहेजा नहीं गया। कोई पिछली प्रति नहीं हटाई गई।',
       'respaldo_nube.archivo_invalido': 'यह फ़ाइल WolfCore Dev का बैकअप नहीं है।',
+      'region.pais_invalido': 'सूची से कोई देश चुनें।',
+      'region.navegador_no_disponible': 'यह ब्राउज़र इस कंप्यूटर पर इंस्टॉल नहीं है।',
+      'region.url_invalida': 'उपयोगकर्ता नाम और पासवर्ड के बिना http या https पता लिखें।',
+      'region.limite': 'पहले से {max} सत्र खुले हैं। पहले किसी एक को बंद करें।',
+      'region.no_abrio':
+        'अनुकरण किए गए क्षेत्र के साथ ब्राउज़र नहीं खुल सका। कुछ नहीं बदला और अस्थायी प्रोफ़ाइल हटा दी गई।',
+      'region.sesion_inexistente': 'वह सत्र अब मौजूद नहीं है।',
+      'wsl.no_disponible': 'इस कंप्यूटर पर WSL उपलब्ध नहीं है।',
+      'wsl.distro_invalida': 'वह वितरण मौजूद नहीं है या खोला नहीं जा सकता।',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh इंस्टॉल नहीं है: पहले उसे इंस्टॉल करें।',
       'herramientas.ohmyposh_alterado':
         'Oh My Posh प्रोग्राम इंस्टॉल के बाद बदल गया है, इसलिए आपकी प्रोफ़ाइल में कुछ नहीं लिखा गया। कृपया उसे फिर से इंस्टॉल करें।',
@@ -793,6 +804,57 @@ export const hiExtra: TextosParciales = {
     hacerRespaldo: 'अभी बैकअप लें',
   },
   herramientas: {
+    regionSimulada: {
+      intro:
+        'Chrome या Edge को अस्थायी प्रोफ़ाइल में खोलता है, जिसमें केवल उसी विंडो के लिए दूसरी भाषा, समय क्षेत्र और स्थान होता है। यह समय, क्षेत्र या Windows रजिस्ट्री नहीं बदलता, VPN या प्रॉक्सी का उपयोग नहीं करता और आपकी असली प्रोफ़ाइल को नहीं छूता: सत्र बंद करने पर अस्थायी प्रोफ़ाइल हटा दी जाती है।',
+      navegador: 'ब्राउज़र',
+      pais: 'देश',
+      url: 'प्रारंभिक पता (वैकल्पिक)',
+      urlAyuda: 'केवल http या https। खाली छोड़ने पर खाली पृष्ठ खुलता है।',
+      abrir: 'इस क्षेत्र के साथ खोलें',
+      abriendo: 'खोला जा रहा है…',
+      sinNavegadores: 'इस कंप्यूटर पर Google Chrome या Microsoft Edge नहीं मिला।',
+      sesiones: 'खुले सत्र',
+      ninguna: 'कोई सत्र खुला नहीं है।',
+      cerrar: 'बंद करें और प्रोफ़ाइल हटाएँ',
+      avisoIp:
+        'इससे आपका IP पता नहीं बदलता: IP का उपयोग करने वाली साइटें आपका असली स्थान ही देखेंगी। इसके लिए VPN या Tor चाहिए (गाइड मैनुअल में है)।',
+      nota: 'हर सत्र एक यादृच्छिक डीबग पोर्ट का उपयोग करता है, जो केवल 127.0.0.1 पर सुनता है और सत्र के साथ बंद हो जाता है।',
+    },
+    wsl: {
+      intro:
+        'WSL आपको Windows के भीतर Linux वितरण चलाने देता है। यहाँ आप उन्हें देख सकते हैं और उनमें से किसी एक में टर्मिनल खोल सकते हैं। WolfCore Dev वितरण इंस्टॉल नहीं करता और Windows की सुविधाएँ चालू नहीं करता।',
+      noDisponible: 'इस कंप्यूटर पर WSL उपलब्ध नहीं है।',
+      sinDistribuciones: 'WSL में कोई वितरण इंस्टॉल नहीं है।',
+      guiaInstalar:
+        'WSL चालू करने और वितरण इंस्टॉल करने के लिए PowerShell को प्रशासक के रूप में खोलें, नीचे दिया आदेश चलाएँ और पुनः आरंभ करें। WolfCore Dev यह आपके लिए नहीं करता, क्योंकि इसके लिए प्रशासक अनुमति और पुनः आरंभ चाहिए।',
+      distribucion: 'वितरण',
+      estado: 'स्थिति',
+      version: 'संस्करण',
+      porDefecto: 'डिफ़ॉल्ट',
+      interna: 'Docker Desktop का आंतरिक: नहीं खुलेगा',
+      abrirTerminal: 'टर्मिनल खोलें',
+      puertos:
+        'WSL वितरण के पोर्ट 127.0.0.1 पर स्वयं प्रकाशित करता है; WolfCore Dev पोर्ट न खोलता है, न आगे भेजता है।',
+      abierta: 'टर्मिनल खुल गया।',
+    },
+    edicionWindows: {
+      intro: 'इस कंप्यूटर का Windows संस्करण दिखाता है। केवल पढ़ने के लिए, प्रशासक अनुमति के बिना।',
+      edicion: 'संस्करण',
+      home: 'Windows Home',
+      pro: 'Pro या उससे ऊपर',
+      otra: 'अन्य संस्करण',
+      noLeida: 'Windows संस्करण नहीं पढ़ा जा सका।',
+      guiaHome:
+        'इस कंप्यूटर पर Windows Home है। Pro पर जाने के लिए खरीदारी या आपकी अपनी वैध उत्पाद कुंजी चाहिए। WolfCore Dev केवल Windows की आधिकारिक सक्रियण स्क्रीन खोलता है।',
+      pasos:
+        'वहाँ आप अपग्रेड खरीदने के लिए "Microsoft Store पर जाएँ" या अपनी वैध कुंजी डालने के लिए "उत्पाद कुंजी बदलें" चुन सकते हैं। Windows अपनी अनुमतियाँ स्वयं माँगेगा और कंप्यूटर पुनः आरंभ हो सकता है।',
+      abrir: 'Windows सक्रियण खोलें',
+      noAbrio: 'खोला नहीं जा सका। सेटिंग › सिस्टम › सक्रियण खोलें।',
+      yaPro: 'इस कंप्यूटर पर पहले से Pro या उससे ऊपर का संस्करण है।',
+      sinClaves:
+        'WolfCore Dev में कुंजियाँ, एक्टिवेटर या तृतीय-पक्ष टूल शामिल नहीं हैं, और यह उत्पाद कुंजी न माँगता है, न सहेजता है।',
+    },
     ohMyPosh: {
       intro:
         'Oh My Posh PowerShell में रंगीन प्रॉम्प्ट और Git की जानकारी दिखाता है। WolfCore Dev इसे आधिकारिक रिलीज़ से डाउनलोड करता है (जाँचा हुआ चेकसम) और आपकी प्रोफ़ाइल में केवल एक चिह्नित ब्लॉक लिखता है, पूर्वावलोकन और बैकअप के साथ।',
@@ -1011,6 +1073,18 @@ export const hiExtra: TextosParciales = {
       avisoOtros: 'सर्वर का कोई भी उपयोगकर्ता इसे बदल सकता है: «अन्य» को लिखने की अनुमति देने से बचें।',
     },
     lista: {
+      regionSimulada: {
+        nombre: 'क्षेत्र अनुकरण',
+        descripcion: 'अस्थायी प्रोफ़ाइल में दूसरी भाषा, समय क्षेत्र और स्थान के साथ Chrome या Edge।',
+      },
+      wsl: {
+        nombre: 'WSL',
+        descripcion: 'Linux वितरण और उनके भीतर टर्मिनल।',
+      },
+      edicionWindows: {
+        nombre: 'Home से Pro',
+        descripcion: 'Windows संस्करण और Pro पर जाने की आधिकारिक गाइड।',
+      },
       ohMyPosh: {
         nombre: 'Oh My Posh',
         descripcion: 'पूर्वावलोकन, बैकअप और अपने ब्लॉक के साथ PowerShell प्रॉम्प्ट।',

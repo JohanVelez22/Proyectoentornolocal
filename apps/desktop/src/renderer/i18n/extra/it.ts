@@ -9,6 +9,8 @@ const plural = (n: number, uno: string, molti: string): string => `${n} ${n === 
 
 export const itExtra: TextosParciales = {
   clienteHttpUi: {
+    regionIdioma: 'Lingua per paese (Accept-Language)',
+    regionPlaceholder: 'Scegli un paese…',
     respuesta: 'Risposta',
   },
   tarjetaProyecto: {
@@ -52,6 +54,15 @@ export const itExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'Il backup non ha superato la verifica e quindi non è stato salvato. Nessuna copia precedente è stata eliminata.',
       'respaldo_nube.archivo_invalido': 'Questo file non è un backup di WolfCore Dev.',
+      'region.pais_invalido': 'Scelga un paese dall’elenco.',
+      'region.navegador_no_disponible': 'Questo browser non è installato su questo computer.',
+      'region.url_invalida': 'Inserisca un indirizzo http o https, senza nome utente né password.',
+      'region.limite': 'Ci sono già {max} sessioni aperte. Ne chiuda prima una.',
+      'region.no_abrio':
+        'Non è stato possibile aprire il browser con la regione simulata. Non è stato modificato nulla e il profilo temporaneo è stato eliminato.',
+      'region.sesion_inexistente': 'Questa sessione non esiste più.',
+      'wsl.no_disponible': 'WSL non è disponibile su questo computer.',
+      'wsl.distro_invalida': 'Questa distribuzione non esiste o non può essere aperta.',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh non è installato: lo installi prima.',
       'herramientas.ohmyposh_alterado':
         'Il programma Oh My Posh è cambiato dopo l’installazione, quindi il suo profilo non viene scritto. Lo reinstalli.',
@@ -879,6 +890,58 @@ export const itExtra: TextosParciales = {
     hacerRespaldo: 'Eseguire il backup ora',
   },
   herramientas: {
+    regionSimulada: {
+      intro:
+        'Apre Chrome o Edge in un profilo temporaneo con un’altra lingua, un altro fuso orario e un’altra posizione, solo per quella finestra. Non modifica l’ora, la regione né il registro di Windows, non usa VPN né proxy e non tocca il Suo profilo reale: alla chiusura della sessione il profilo temporaneo viene eliminato.',
+      navegador: 'Browser',
+      pais: 'Paese',
+      url: 'Indirizzo iniziale (facoltativo)',
+      urlAyuda: 'Solo http o https. Se vuoto, apre una pagina vuota.',
+      abrir: 'Apri con questa regione',
+      abriendo: 'Apertura…',
+      sinNavegadores: 'Né Google Chrome né Microsoft Edge sono stati trovati su questo computer.',
+      sesiones: 'Sessioni aperte',
+      ninguna: 'Non ci sono sessioni aperte.',
+      cerrar: 'Chiudi ed elimina il profilo',
+      avisoIp:
+        'Questo non modifica il Suo indirizzo IP: i siti che lo usano continueranno a vedere la Sua posizione reale. Servirebbe una VPN o Tor (guida nel manuale).',
+      nota: 'Ogni sessione usa una porta di debug casuale che ascolta solo su 127.0.0.1 e si chiude con la sessione.',
+    },
+    wsl: {
+      intro:
+        'WSL consente di usare distribuzioni Linux dentro Windows. Qui può vederle e aprire un terminale in una di esse. WolfCore Dev non installa distribuzioni né attiva funzionalità di Windows.',
+      noDisponible: 'WSL non è disponibile su questo computer.',
+      sinDistribuciones: 'WSL non ha alcuna distribuzione installata.',
+      guiaInstalar:
+        'Per attivare WSL e installare una distribuzione, apra PowerShell come amministratore, esegua il comando qui sotto e riavvii. WolfCore Dev non lo fa al Suo posto perché richiede permessi di amministratore e un riavvio.',
+      distribucion: 'Distribuzione',
+      estado: 'Stato',
+      version: 'Versione',
+      porDefecto: 'Predefinita',
+      interna: 'Interna di Docker Desktop: non si apre',
+      abrirTerminal: 'Apri terminale',
+      puertos:
+        'WSL pubblica da sé le porte di una distribuzione su 127.0.0.1; WolfCore Dev non apre né inoltra porte.',
+      abierta: 'Terminale aperto.',
+    },
+    edicionWindows: {
+      intro:
+        'Mostra l’edizione di Windows di questo computer. Sola lettura, senza permessi di amministratore.',
+      edicion: 'Edizione',
+      home: 'Windows Home',
+      pro: 'Pro o superiore',
+      otra: 'Altra edizione',
+      noLeida: 'Impossibile leggere l’edizione di Windows.',
+      guiaHome:
+        'Questo computer usa Windows Home. Il passaggio a Pro richiede un acquisto o una chiave legittima di Sua proprietà. WolfCore Dev apre solo la schermata ufficiale di attivazione di Windows.',
+      pasos:
+        'Lì può fare clic su «Vai a Microsoft Store» per acquistare l’aggiornamento oppure su «Cambia chiave del prodotto» per inserire una chiave legittima di Sua proprietà. Windows chiederà i propri permessi e potrebbe riavviare il computer.',
+      abrir: 'Apri l’attivazione di Windows',
+      noAbrio: 'Impossibile aprire. Apra Impostazioni › Sistema › Attivazione.',
+      yaPro: 'Questo computer ha già un’edizione Pro o superiore.',
+      sinClaves:
+        'WolfCore Dev non include chiavi, attivatori né strumenti di terze parti e non chiede né conserva mai chiavi del prodotto.',
+    },
     ohMyPosh: {
       intro:
         'Oh My Posh mostra in PowerShell un prompt colorato con informazioni su Git. WolfCore Dev lo scarica dalla release ufficiale (con impronta verificata) e scrive solo un blocco contrassegnato nel suo profilo, con anteprima e copia.',
@@ -1102,6 +1165,19 @@ export const itExtra: TextosParciales = {
         'Qualsiasi utente del server potrebbe modificarlo: eviti di dare scrittura a «altri».',
     },
     lista: {
+      regionSimulada: {
+        nombre: 'Simula regione',
+        descripcion:
+          'Chrome o Edge con un’altra lingua, fuso orario e posizione, in un profilo temporaneo.',
+      },
+      wsl: {
+        nombre: 'WSL',
+        descripcion: 'Distribuzioni Linux e un terminale al loro interno.',
+      },
+      edicionWindows: {
+        nombre: 'Da Home a Pro',
+        descripcion: 'Edizione di Windows e guida ufficiale per passare a Pro.',
+      },
       ohMyPosh: {
         nombre: 'Oh My Posh',
         descripcion:

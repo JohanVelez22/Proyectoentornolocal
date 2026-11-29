@@ -2,6 +2,7 @@
 import { conEj } from '../../utilidades/ejemplo';
 import {
   METODOS_HTTP,
+  PAISES_REGION,
   PLAZO_HTTP_DEFECTO_SEG,
   PLAZO_HTTP_MAX_SEG,
   type AvisoCurl,
@@ -27,8 +28,13 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { api, plano } from '../../api';
 import { retenerEjemplo, soltarEjemplo } from '../../composables/servidorEjemplo';
 import { solicitudes } from '../../composables/solicitudes';
-import { formatearFecha, textos } from '../../i18n';
-import { debeEnviarConIntro, desdeHistorial, sinReferencias } from '../../utilidades/clienteHttp';
+import { formatearFecha, localeIntl, textos } from '../../i18n';
+import {
+  conAcceptLanguage,
+  debeEnviarConIntro,
+  desdeHistorial,
+  sinReferencias,
+} from '../../utilidades/clienteHttp';
 import { mensajeDeError } from '../../utilidades/errores';
 import Desplegable from '../Desplegable.vue';
 import EstadoVacio from '../EstadoVacio.vue';
@@ -268,6 +274,24 @@ const cuerpoTipo = computed<TipoCuerpo>({
             : { tipo: 'ninguno' };
   },
 });
+/** Accept-Language por país (F11, idea 21): solo valores de la lista cerrada del núcleo. */
+const opcionesRegionIdioma = computed(() => {
+  let nombres: Intl.DisplayNames | null = null;
+  try {
+    nombres = new Intl.DisplayNames([localeIntl.value], { type: 'region' });
+  } catch {
+    nombres = null;
+  }
+  return PAISES_REGION.map((p) => ({
+    label: `${nombres?.of(p.id) ?? p.id} (${p.idioma})`,
+    value: p.id,
+  }));
+});
+function ponerIdiomaPais(id: string | null): void {
+  const pais = PAISES_REGION.find((p) => p.id === id);
+  if (pais) borrador.value.cabeceras = conAcceptLanguage(borrador.value.cabeceras, pais.aceptar);
+}
+
 const opcionesCuerpo = computed(() =>
   (['ninguno', 'json', 'form', 'multipart', 'raw'] as const).map((v) => ({
     label: t.cuerpo[v],
@@ -530,6 +554,16 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
               name="cabeceras"
               :tab="`${t.secciones.cabeceras} (${borrador.cabeceras.length})`"
             >
+              <Desplegable
+                :value="null"
+                :options="opcionesRegionIdioma"
+                size="small"
+                class="corto"
+                :placeholder="textos.clienteHttpUi.regionPlaceholder"
+                :aria-label="textos.clienteHttpUi.regionIdioma"
+                data-testid="http-region-idioma"
+                @update:value="ponerIdiomaPais"
+              />
               <EditorPares v-model="borrador.cabeceras" />
             </NTabPane>
             <NTabPane name="cuerpo" :tab="t.secciones.cuerpo">
