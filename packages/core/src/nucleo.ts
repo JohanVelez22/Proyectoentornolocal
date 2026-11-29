@@ -34,6 +34,19 @@ import {
 import { huellaDe } from './catalogo/huellas';
 import { aislarPlataforma } from './plataforma/aislada';
 import { exportarPerfil } from './perfiles/exportar';
+import {
+  comprobarCarpetaNube,
+  COPIAS_NUBE,
+  crearRespaldoNube,
+  descartarRestauracion,
+  listarRespaldosNube,
+  prepararRestauracion,
+  verificarRespaldoNube,
+  type DepsRespaldoNube,
+  type ItemRespaldoNube,
+  type ResultadoRespaldoNube,
+} from './respaldoNube/respaldoNube';
+import { sugerirCarpetasNube, type SugerenciaNube } from './respaldoNube/carpetas';
 import { EXTENSION_PERFIL } from './perfiles/manifiesto';
 import type { ConfigActualizaciones } from './actualizador/tipos';
 import {
@@ -5097,6 +5110,96 @@ export class Nucleo {
    */
   exportarPerfil(o: OpcionesExportarPerfil): Promise<ResultadoExportarPerfil> {
     return exportarPerfil(this.depsPerfiles(), o);
+  }
+
+  /* ───────────── Respaldo cifrado en una carpeta sincronizada (F9) ───────────── */
+
+  private depsRespaldoNube(): DepsRespaldoNube {
+    return { rutas: this.rutas, exportar: (o) => this.exportarPerfil(o) };
+  }
+
+  /** La carpeta elegida y cuántas copias se conservan (nunca la frase). */
+  async configRespaldoNube(): Promise<{ carpeta: string | null; conservar: number }> {
+    return { ...(await this.config.leer()).respaldoNube };
+  }
+
+  /** Carpetas típicas de Drive, OneDrive y Dropbox: solo sugerencias para el diálogo. */
+  sugerenciasRespaldoNube(): Promise<SugerenciaNube[]> {
+    return sugerirCarpetasNube({ env: process.env, home: homedir() });
+  }
+
+  /** Guarda la carpeta (comprobada) y/o el número de copias. */
+  async guardarRespaldoNube(cambios: {
+    carpeta?: string | null;
+    conservar?: number;
+  }): Promise<{ carpeta: string | null; conservar: number }> {
+    const carpeta =
+      typeof cambios.carpeta === 'string'
+        ? await comprobarCarpetaNube(cambios.carpeta, this.rutas.base)
+        : cambios.carpeta;
+    const conservar =
+      cambios.conservar === undefined
+        ? undefined
+        : Math.min(COPIAS_NUBE.maximo, Math.max(COPIAS_NUBE.minimo, Math.trunc(cambios.conservar)));
+    await this.sitios.modificarConfig((c) => {
+      if (carpeta !== undefined) c.respaldoNube.carpeta = carpeta;
+      if (conservar !== undefined) c.respaldoNube.conservar = conservar;
+    });
+    return this.configRespaldoNube();
+  }
+
+  private async carpetaNube(): Promise<string> {
+    const { carpeta } = await this.configRespaldoNube();
+    if (!carpeta)
+      throw new ErrorWolf('respaldo_nube.carpeta_invalida', 'Elija una carpeta.', {
+        motivo: 'no_absoluta',
+      });
+    return comprobarCarpetaNube(carpeta, this.rutas.base);
+  }
+
+  /** Los respaldos de la carpeta elegida (solo nombres exactos de WolfCore Dev). */
+  async listarRespaldosNube(): Promise<ItemRespaldoNube[]> {
+    const { carpeta } = await this.configRespaldoNube();
+    return carpeta ? listarRespaldosNube(carpeta) : [];
+  }
+
+  /** Respaldo ahora, en la carpeta guardada y con las copias guardadas. */
+  async respaldarEnNube(o: {
+    frase: string;
+    bases: boolean;
+    ca: boolean;
+  }): Promise<ResultadoRespaldoNube> {
+    const { conservar } = await this.configRespaldoNube();
+    return crearRespaldoNube(this.depsRespaldoNube(), {
+      carpeta: await this.carpetaNube(),
+      frase: o.frase,
+      conservar,
+      bases: o.bases,
+      ca: o.ca,
+      certificados: o.ca,
+    });
+  }
+
+  /** Por nombre (nunca una ruta): el archivo siempre es de la carpeta guardada. */
+  async verificarRespaldoNube(nombre: string, frase: string): Promise<{ bytes: number }> {
+    return verificarRespaldoNube(
+      this.depsRespaldoNube(),
+      path.join(await this.carpetaNube(), path.basename(nombre)),
+      frase,
+    );
+  }
+
+  /** Descifra a un `.wolfperfil` temporal para el asistente de importar; devuelve su ruta. */
+  async prepararRestauracionNube(nombre: string, frase: string): Promise<{ archivo: string }> {
+    return prepararRestauracion(
+      this.depsRespaldoNube(),
+      path.join(await this.carpetaNube(), path.basename(nombre)),
+      frase,
+    );
+  }
+
+  descartarRestauracionNube(archivo: unknown): Promise<void> {
+    return descartarRestauracion(this.depsRespaldoNube(), archivo);
   }
 
   /** Ajustes del actualizador de la app (F3). */

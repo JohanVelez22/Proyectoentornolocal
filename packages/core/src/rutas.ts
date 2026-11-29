@@ -363,7 +363,10 @@ export class Rutas {
       return;
     }
     for (const n of nombres) {
-      if (!/^(importar|restaurar|esquema|plantilla)-/.test(n) && !/^lanzar-.*\.pid$/.test(n))
+      if (
+        !/^(importar|restaurar|esquema|plantilla|respaldo-nube)-/.test(n) &&
+        !/^lanzar-.*\.pid$/.test(n)
+      )
         continue;
       await rm(path.join(this.tmp(), n), {
         recursive: true,

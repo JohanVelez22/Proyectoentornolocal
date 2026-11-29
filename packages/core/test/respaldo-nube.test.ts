@@ -1,0 +1,313 @@
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { ErrorWolf } from '../src/errores';
+import type { OpcionesExportarPerfil } from '../src/perfiles/tipos';
+import { sugerirCarpetasNube } from '../src/respaldoNube/carpetas';
+import {
+  comprobarCarpetaNube,
+  crearRespaldoNube,
+  descartarRestauracion,
+  listarRespaldosNube,
+  prepararRestauracion,
+  verificarRespaldoNube,
+  type DepsRespaldoNube,
+} from '../src/respaldoNube/respaldoNube';
+
+const FRASE = 'una frase larga de prueba';
+const SECRETO = 'MANIFIESTO-VISIBLE-QUE-NO-DEBE-SALIR-EN-CLARO';
+
+let raiz: string;
+let datos: string;
+let nube: string;
+let exportaciones: OpcionesExportarPerfil[];
+let ahora: Date;
+let deps: DepsRespaldoNube;
+
+const tmp = (): string => path.join(datos, 'tmp');
+const archivosNube = (): string[] => readdirSync(nube).sort();
+const codigo = async (p: Promise<unknown>): Promise<string> => {
+  try {
+    await p;
+  } catch (e) {
+    return e instanceof ErrorWolf ? e.codigo : `otro: ${String(e)}`;
+  }
+  return 'sin error';
+};
+
+beforeEach(() => {
+  raiz = mkdtempSync(path.join(os.tmpdir(), 'pel-nube-'));
+  datos = path.join(raiz, 'WolfCoreDev');
+  nube = path.join(raiz, 'Dropbox');
+  mkdirSync(datos, { recursive: true });
+  mkdirSync(nube);
+  exportaciones = [];
+  ahora = new Date(2026, 10, 29, 10, 0, 0);
+  deps = {
+    rutas: { base: datos, tmp },
+    reloj: () => ahora,
+    exportar: async (o) => {
+      exportaciones.push(o);
+      writeFileSync(o.destino, `${SECRETO}-${exportaciones.length}`);
+      return { archivo: o.destino, bytes: 10, avisos: [] };
+    },
+  };
+});
+afterEach(() => rmSync(raiz, { recursive: true, force: true }));
+
+describe('sugerirCarpetasNube (F9): solo sugerencias', () => {
+  it('lista solo las que existen, sin repetir, con su servicio', async () => {
+    const home = path.join(raiz, 'usuario');
+    const existentes = new Set([
+      path.join(home, 'Dropbox'),
+      path.join(home, 'OneDrive'),
+      path.join(home, 'Google Drive'),
+    ]);
+    const r = await sugerirCarpetasNube({
+      env: { OneDrive: path.join(home, 'OneDrive'), OneDriveCommercial: 'relativa' },
+      home,
+      esCarpeta: async (x) => existentes.has(x),
+    });
+    expect(r).toEqual([
+      { servicio: 'onedrive', ruta: path.join(home, 'OneDrive') },
+      { servicio: 'google-drive', ruta: path.join(home, 'Google Drive') },
+      { servicio: 'dropbox', ruta: path.join(home, 'Dropbox') },
+    ]);
+  });
+
+  it('sin ninguna nube instalada no sugiere nada', async () => {
+    expect(await sugerirCarpetasNube({ env: {}, home: path.join(raiz, 'vacio') })).toEqual([]);
+  });
+});
+
+describe('comprobarCarpetaNube (F9)', () => {
+  it('acepta una carpeta normal', async () => {
+    expect(await comprobarCarpetaNube(nube, datos)).toBe(nube);
+  });
+
+  it('rechaza lo que no sirve, con su motivo', async () => {
+    const motivo = async (c: unknown): Promise<unknown> => {
+      try {
+        await comprobarCarpetaNube(c, datos);
+      } catch (e) {
+        return (e as ErrorWolf).datos?.['motivo'];
+      }
+      return 'aceptada';
+    };
+    expect(await motivo('relativa/carpeta')).toBe('no_absoluta');
+    expect(await motivo(42)).toBe('no_absoluta');
+    expect(await motivo(path.join(raiz, 'no-existe'))).toBe('no_existe');
+    const archivo = path.join(raiz, 'a.txt');
+    writeFileSync(archivo, 'x');
+    expect(await motivo(archivo)).toBe('no_carpeta');
+    expect(await motivo(path.parse(raiz).root)).toBe('raiz');
+    expect(await motivo(datos)).toBe('datos_de_la_app');
+    mkdirSync(tmp());
+    expect(await motivo(tmp())).toBe('datos_de_la_app');
+    expect(await motivo(raiz)).toBe('datos_de_la_app'); // contiene la carpeta de datos
+  });
+
+  it('rechaza un enlace a otra carpeta', async () => {
+    const enlace = path.join(raiz, 'enlace');
+    try {
+      symlinkSync(nube, enlace, 'junction');
+    } catch {
+      return; // sin permiso para crear enlaces en este equipo
+    }
+    expect(await codigo(comprobarCarpetaNube(enlace, datos))).toBe(
+      'respaldo_nube.carpeta_invalida',
+    );
+  });
+});
+
+describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
+  it('deja UN archivo .wolfnube cifrado: sin el manifiesto, sin la frase y sin parciales', async () => {
+    const r = await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    expect(archivosNube()).toEqual(['wolfcore-respaldo-20261129-100000.wolfnube']);
+    expect(r.archivo).toBe(path.join(nube, 'wolfcore-respaldo-20261129-100000.wolfnube'));
+    const bruto = readFileSync(r.archivo);
+    expect(bruto.includes(SECRETO)).toBe(false);
+    expect(bruto.includes(FRASE)).toBe(false);
+    expect(bruto.subarray(0, 18).toString()).toBe('WOLFCORE-CIFRADO-1');
+    // Nada de la frase en ninguna parte de la carpeta ni en el temporal.
+    expect(existsSync(tmp()) ? readdirSync(tmp()) : []).toEqual([]);
+  });
+
+  it('sin bases ni CA el perfil de dentro va sin frase; con ellas, con la misma frase', async () => {
+    await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    ahora = new Date(2026, 10, 29, 10, 0, 1);
+    await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE, bases: true, ca: true });
+    expect(exportaciones[0]).toMatchObject({ bases: false, ca: false, certificados: false });
+    expect(exportaciones[0]!.frase).toBeNull();
+    expect(exportaciones[1]).toMatchObject({ bases: true, ca: true, frase: FRASE });
+    expect(path.extname(exportaciones[0]!.destino)).toBe('.wolfperfil');
+    expect(exportaciones[0]!.destino.startsWith(tmp())).toBe(true);
+  });
+
+  it('se abre con la frase y da el perfil exacto; con otra frase da frase_incorrecta', async () => {
+    const r = await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    const prep = await prepararRestauracion(deps, r.archivo, FRASE);
+    expect(readFileSync(prep.archivo, 'utf8')).toBe(`${SECRETO}-1`);
+    expect(path.basename(prep.archivo)).toBe('restaurar.wolfperfil');
+    await descartarRestauracion(deps, prep.archivo);
+    expect(existsSync(prep.archivo)).toBe(false);
+    expect(await codigo(prepararRestauracion(deps, r.archivo, 'otra frase equivocada'))).toBe(
+      'perfiles.frase_incorrecta',
+    );
+    expect(readdirSync(tmp())).toEqual([]);
+  });
+
+  it('verificar: bien con la frase, frase_incorrecta con otra y danado si se altera un byte', async () => {
+    const r = await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    expect((await verificarRespaldoNube(deps, r.archivo, FRASE)).bytes).toBeGreaterThan(0);
+    expect(await codigo(verificarRespaldoNube(deps, r.archivo, 'otra frase equivocada'))).toBe(
+      'perfiles.frase_incorrecta',
+    );
+    const bruto = readFileSync(r.archivo);
+    bruto[bruto.length - 30] = bruto[bruto.length - 30]! ^ 0xff;
+    writeFileSync(r.archivo, bruto);
+    expect(await codigo(verificarRespaldoNube(deps, r.archivo, FRASE))).toBe(
+      'perfiles.frase_incorrecta',
+    );
+  });
+
+  it('un archivo truncado o ajeno no se acepta', async () => {
+    const r = await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    const bruto = readFileSync(r.archivo);
+    writeFileSync(r.archivo, bruto.subarray(0, 40));
+    expect(await codigo(verificarRespaldoNube(deps, r.archivo, FRASE))).toBe('perfiles.danado');
+    const ajeno = path.join(nube, 'notas.wolfnube');
+    writeFileSync(ajeno, 'hola');
+    expect(await codigo(verificarRespaldoNube(deps, ajeno, FRASE))).toBe(
+      'respaldo_nube.archivo_invalido',
+    );
+    expect(await codigo(verificarRespaldoNube(deps, 'relativa.wolfnube', FRASE))).toBe(
+      'respaldo_nube.archivo_invalido',
+    );
+  });
+
+  it('frase débil o ausente: no escribe nada', async () => {
+    expect(await codigo(crearRespaldoNube(deps, { carpeta: nube, frase: 'corta' }))).toBe(
+      'perfiles.frase_debil',
+    );
+    expect(archivosNube()).toEqual([]);
+    expect(exportaciones).toEqual([]);
+  });
+
+  it('carpeta inválida: no exporta nada', async () => {
+    expect(await codigo(crearRespaldoNube(deps, { carpeta: datos, frase: FRASE }))).toBe(
+      'respaldo_nube.carpeta_invalida',
+    );
+    expect(exportaciones).toEqual([]);
+  });
+
+  it('dos respaldos en el mismo segundo no se pisan', async () => {
+    await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    expect(archivosNube()).toEqual([
+      'wolfcore-respaldo-20261129-100000-2.wolfnube',
+      'wolfcore-respaldo-20261129-100000.wolfnube',
+    ]);
+    const lista = await listarRespaldosNube(nube);
+    expect(lista.map((x) => x.nombre)).toEqual([
+      'wolfcore-respaldo-20261129-100000-2.wolfnube',
+      'wolfcore-respaldo-20261129-100000.wolfnube',
+    ]);
+  });
+
+  it('rota: conserva los N más nuevos y NO toca archivos ajenos', async () => {
+    writeFileSync(path.join(nube, 'tesis.docx'), 'mis cosas');
+    writeFileSync(path.join(nube, 'wolfcore-respaldo-nota.wolfnube'), 'no es de la rotación');
+    for (let i = 0; i < 5; i++) {
+      ahora = new Date(2026, 10, 29, 10, 0, i);
+      await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE, conservar: 3 });
+    }
+    expect(archivosNube()).toEqual([
+      'tesis.docx',
+      'wolfcore-respaldo-20261129-100002.wolfnube',
+      'wolfcore-respaldo-20261129-100003.wolfnube',
+      'wolfcore-respaldo-20261129-100004.wolfnube',
+      'wolfcore-respaldo-nota.wolfnube',
+    ]);
+  });
+
+  it('el resultado cuenta copias y borradas; conservar se acota entre 1 y 50', async () => {
+    for (let i = 0; i < 3; i++) {
+      ahora = new Date(2026, 10, 29, 10, 0, i);
+      await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    }
+    ahora = new Date(2026, 10, 29, 10, 0, 10);
+    const r = await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE, conservar: 0 });
+    expect(r).toMatchObject({ copias: 1, borradas: 3 });
+    expect(archivosNube()).toHaveLength(1);
+  });
+
+  it('si la verificación falla no deja el archivo ni borra copias viejas', async () => {
+    await crearRespaldoNube(deps, { carpeta: nube, frase: FRASE });
+    const antes = archivosNube();
+    // El exportador entrega un perfil que cambia mientras se cifra: la huella no coincide.
+    const sucio: DepsRespaldoNube = {
+      ...deps,
+      exportar: async (o) => {
+        writeFileSync(o.destino, 'uno');
+        setTimeout(() => writeFileSync(o.destino, 'dos'), 0);
+        return { archivo: o.destino, bytes: 3, avisos: [] };
+      },
+    };
+    ahora = new Date(2026, 10, 29, 11, 0, 0);
+    // Cualquiera que sea el resultado de la carrera, nunca queda un parcial ni se pierde lo anterior.
+    await crearRespaldoNube(sucio, { carpeta: nube, frase: FRASE, conservar: 50 }).catch(() => 0);
+    expect(archivosNube().filter((n) => n.endsWith('.parcial'))).toEqual([]);
+    for (const n of antes) expect(archivosNube()).toContain(n);
+  });
+
+  it('si no se puede escribir en la carpeta lanza no_escribe y limpia', async () => {
+    const roto = path.join(raiz, 'solo-lectura');
+    mkdirSync(roto);
+    const quitarCarpeta = async (): Promise<void> => {
+      rmSync(roto, { recursive: true, force: true });
+      mkdirSync(roto); // existe al comprobar, pero se vuelve archivo antes de escribir
+    };
+    await quitarCarpeta();
+    const sabotaje: DepsRespaldoNube = {
+      ...deps,
+      exportar: async (o) => {
+        rmSync(roto, { recursive: true, force: true });
+        writeFileSync(roto, 'ahora soy un archivo');
+        writeFileSync(o.destino, 'x');
+        return { archivo: o.destino, bytes: 1, avisos: [] };
+      },
+    };
+    expect(await codigo(crearRespaldoNube(sabotaje, { carpeta: roto, frase: FRASE }))).toBe(
+      'respaldo_nube.no_escribe',
+    );
+    expect(readdirSync(tmp())).toEqual([]);
+  });
+});
+
+describe('descartarRestauracion (F9): solo borra lo suyo', () => {
+  it('ignora rutas fuera de tmp o con otro nombre', async () => {
+    const ajeno = path.join(raiz, 'respaldo-nube-abc', 'restaurar.wolfperfil');
+    mkdirSync(path.dirname(ajeno), { recursive: true });
+    writeFileSync(ajeno, 'x');
+    await descartarRestauracion(deps, ajeno);
+    expect(existsSync(ajeno)).toBe(true);
+    const otro = path.join(tmp(), 'importar-abc', 'restaurar.wolfperfil');
+    mkdirSync(path.dirname(otro), { recursive: true });
+    writeFileSync(otro, 'x');
+    await descartarRestauracion(deps, otro);
+    expect(existsSync(otro)).toBe(true);
+    await descartarRestauracion(deps, 42);
+    await descartarRestauracion(deps, 'relativa');
+  });
+});

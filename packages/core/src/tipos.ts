@@ -713,6 +713,16 @@ export const ConfigSchema = z.object({
       ultimaComprobacion: z.string().max(40).nullable().default(null).catch(null),
     })
     .prefault({}),
+  /**
+   * Respaldo cifrado en una carpeta sincronizada (F9). Solo la carpeta y cuántas copias se
+   * conservan: la frase de cifrado NUNCA se guarda.
+   */
+  respaldoNube: z
+    .object({
+      carpeta: z.string().max(1024).nullable().default(null).catch(null),
+      conservar: z.number().int().min(1).max(50).default(7).catch(7),
+    })
+    .prefault({}),
   /** Editor de código: null = el primero detectado. */
   editor: z
     .object({

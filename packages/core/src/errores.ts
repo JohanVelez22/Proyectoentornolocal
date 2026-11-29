@@ -494,6 +494,11 @@ export const PARAMETROS_ERROR = {
   // perfiles del entorno (D26)
   'perfiles.destino_invalido': [],
   'perfiles.frase_debil': ['minimo'],
+  // respaldo cifrado en una carpeta sincronizada (F9)
+  'respaldo_nube.carpeta_invalida': ['motivo'],
+  'respaldo_nube.no_escribe': [],
+  'respaldo_nube.verificacion': [],
+  'respaldo_nube.archivo_invalido': [],
   'perfiles.frase_incorrecta': [],
   'perfiles.certificados_sin_ca': [],
   'perfiles.no_existe': [],

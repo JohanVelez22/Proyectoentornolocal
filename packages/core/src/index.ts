@@ -20,6 +20,8 @@ export {
 export * from './avisos/avisos';
 export * from './errores';
 export * from './actualizador/tipos';
+export * from './respaldoNube/carpetas';
+export * from './respaldoNube/respaldoNube';
 export * from './rutas';
 export * from './rutas/nombreDeRuta';
 export * from './almacen';
