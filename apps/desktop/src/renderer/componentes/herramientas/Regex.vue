@@ -9,6 +9,7 @@ import {
   textoErrorRegex,
   type ResultadoRegex,
 } from '../../utilidades/herramientas';
+import { conEj } from '../../utilidades/ejemplo';
 
 const t = textos.herramientas.regex;
 const MS_LIMITE = 1500;
@@ -73,7 +74,12 @@ const segmentos = computed(() =>
     <div class="herr-fila">
       <div class="campo-patron">
         <div class="herr-etiqueta">{{ t.patron }}</div>
-        <NInput v-model:value="patron" class="herr-mono" :status="errorMotor ? 'error' : undefined">
+        <NInput
+          v-model:value="patron"
+          class="herr-mono"
+          :placeholder="conEj('\\d+')"
+          :status="errorMotor ? 'error' : undefined"
+        >
           <template #prefix>/</template>
           <template #suffix>/</template>
         </NInput>

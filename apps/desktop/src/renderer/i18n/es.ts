@@ -56,6 +56,7 @@ export const es = {
     aviso: 'Atención',
   },
   acciones: {
+    elegirOpcion: 'Elija una opción',
     ejemploPrefijo: 'Ej.:',
     encender: 'Encender',
     apagar: 'Apagar',

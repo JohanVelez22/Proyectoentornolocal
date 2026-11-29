@@ -36,6 +36,7 @@ export const koExtra: TextosParciales = {
     problemasInicio: (n: number) => `홈에 문제 ${n}건`,
   },
   acciones: {
+    elegirOpcion: '선택해 주세요',
     ejemploPrefijo: '예:',
     copiarCompleto: '전체 텍스트 복사',
   },

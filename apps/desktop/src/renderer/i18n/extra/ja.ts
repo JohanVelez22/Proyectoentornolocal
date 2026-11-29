@@ -36,6 +36,7 @@ export const jaExtra: TextosParciales = {
     problemasInicio: (n: number) => `ホームに ${n} 件の問題`,
   },
   acciones: {
+    elegirOpcion: '選択してください',
     ejemploPrefijo: '例:',
     copiarCompleto: '全文をコピー',
   },

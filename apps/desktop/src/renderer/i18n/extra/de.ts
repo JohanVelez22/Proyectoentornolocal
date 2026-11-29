@@ -41,6 +41,7 @@ export const deExtra: TextosParciales = {
     problemasInicio: (n: number) => plural(n, 'Problem im Start', 'Probleme im Start'),
   },
   acciones: {
+    elegirOpcion: 'Wählen Sie eine Option',
     ejemploPrefijo: 'z. B.',
     copiarCompleto: 'Gesamten Text kopieren',
   },

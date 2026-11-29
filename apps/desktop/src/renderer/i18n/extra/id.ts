@@ -38,6 +38,7 @@ export const idExtra: TextosParciales = {
     problemasInicio: (n: number) => `${n} masalah di Beranda`,
   },
   acciones: {
+    elegirOpcion: 'Pilih salah satu opsi',
     ejemploPrefijo: 'Mis.:',
     copiarCompleto: 'Salin seluruh teks',
   },

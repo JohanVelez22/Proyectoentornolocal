@@ -36,6 +36,7 @@ export const zhExtra: TextosParciales = {
     problemasInicio: (n: number) => `首页有 ${n} 个问题`,
   },
   acciones: {
+    elegirOpcion: '请选择',
     ejemploPrefijo: '例如：',
     copiarCompleto: '复制全文',
   },

@@ -8,6 +8,7 @@ import { api } from '../../api';
 import { textos } from '../../i18n';
 import { useSitios } from '../../stores/sitios';
 import { useTuneles } from '../../stores/tuneles';
+import { conEj } from '../../utilidades/ejemplo';
 
 const t = textos.herramientas.qr;
 const tuneles = useTuneles();
@@ -15,6 +16,7 @@ const sitios = useSitios();
 const message = useMessage();
 
 const texto = ref('');
+const marcador = computed(() => conEj('https://mi-sitio.test'));
 const tunel = ref<string | null>(null);
 const imagen = ref<string | null>(null);
 const error = ref<string | null>(null);
@@ -92,6 +94,7 @@ onMounted(async () => {
       <NInput
         v-model:value="texto"
         type="textarea"
+        :placeholder="marcador"
         :autosize="{ minRows: 2, maxRows: 6 }"
         :maxlength="2000"
         show-count

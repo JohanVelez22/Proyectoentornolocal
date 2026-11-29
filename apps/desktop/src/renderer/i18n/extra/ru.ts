@@ -46,6 +46,7 @@ export const ruExtra: TextosParciales = {
       plural(n, 'проблема на «Главной»', 'проблемы на «Главной»', 'проблем на «Главной»'),
   },
   acciones: {
+    elegirOpcion: 'Выберите вариант',
     ejemploPrefijo: 'Напр.:',
     copiarCompleto: 'Копировать весь текст',
   },

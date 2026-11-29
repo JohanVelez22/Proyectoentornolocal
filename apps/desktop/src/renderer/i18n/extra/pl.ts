@@ -46,6 +46,7 @@ export const plExtra: TextosParciales = {
       plural(n, 'problem w Start', 'problemy w Start', 'problemów w Start'),
   },
   acciones: {
+    elegirOpcion: 'Wybierz opcję',
     ejemploPrefijo: 'Np.:',
     copiarCompleto: 'Kopiuj cały tekst',
   },

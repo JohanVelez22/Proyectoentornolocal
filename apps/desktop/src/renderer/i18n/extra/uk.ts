@@ -46,6 +46,7 @@ export const ukExtra: TextosParciales = {
       plural(n, 'проблема на «Головній»', 'проблеми на «Головній»', 'проблем на «Головній»'),
   },
   acciones: {
+    elegirOpcion: 'Виберіть варіант',
     ejemploPrefijo: 'Напр.:',
     copiarCompleto: 'Копіювати весь текст',
   },

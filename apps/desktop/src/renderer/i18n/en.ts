@@ -57,6 +57,7 @@ export const en: Textos = {
     aviso: 'Attention',
   },
   acciones: {
+    elegirOpcion: 'Choose an option',
     ejemploPrefijo: 'e.g.',
     encender: 'Start',
     apagar: 'Stop',

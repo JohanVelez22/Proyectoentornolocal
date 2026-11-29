@@ -14,6 +14,7 @@ import QRCode from 'qrcode';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { textos } from '../../i18n';
 import { errorWifi, textoQrWifi, type SeguridadWifi } from '../../utilidades/qrWifi';
+import { conEj } from '../../utilidades/ejemplo';
 
 const t = textos.herramientas.qrWifi;
 const message = useMessage();
@@ -99,6 +100,7 @@ onBeforeUnmount(() => {
       <NInput
         v-model:value="ssid"
         :maxlength="32"
+        :placeholder="conEj('MiWiFi')"
         :input-props="{ spellcheck: false, autocomplete: 'off' }"
       />
     </div>

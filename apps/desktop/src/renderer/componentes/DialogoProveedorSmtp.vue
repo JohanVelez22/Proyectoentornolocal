@@ -18,6 +18,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import Desplegable from './Desplegable.vue';
+import { conEj } from '../utilidades/ejemplo';
 
 /**
  * Alta y edición de un proveedor SMTP. La clave se escribe en un campo de contraseña y va directo
@@ -250,7 +251,7 @@ function abrirDocumentacion(): void {
         :validation-status="intentado && errorNombre ? 'error' : undefined"
         :feedback="intentado && errorNombre ? errorNombre : undefined"
       >
-        <NInput v-model:value="nombre" :maxlength="60" />
+        <NInput v-model:value="nombre" :maxlength="60" :placeholder="conEj('Mailtrap')" />
       </NFormItem>
       <div class="par">
         <NFormItem
@@ -282,6 +283,7 @@ function abrirDocumentacion(): void {
         <NInput
           v-model:value="usuario"
           :maxlength="256"
+          :placeholder="conEj('apikey-123')"
           :input-props="{ spellcheck: false, autocomplete: 'off' }"
           class="mono"
         />
@@ -290,6 +292,7 @@ function abrirDocumentacion(): void {
         <NInput
           v-model:value="remitente"
           :maxlength="254"
+          :placeholder="conEj('pruebas@mi-dominio.com')"
           :input-props="{ type: 'email', spellcheck: false, autocomplete: 'off' }"
           class="mono"
         />

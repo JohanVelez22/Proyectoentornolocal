@@ -7,6 +7,7 @@ import { textos } from '../i18n';
 import { useIa } from '../stores/ia';
 import { AGENTES_COMBO } from '../utilidades/ia';
 import Desplegable from './Desplegable.vue';
+import { conEj } from '../utilidades/ejemplo';
 
 /**
  * Crear o editar un combo: proveedor, modelo, agente y hasta 3 proveedores de respaldo. Solo ids
@@ -93,13 +94,18 @@ async function guardar(): Promise<void> {
     :style="{ width: '560px', maxWidth: 'calc(100vw - 32px)' }"
   >
     <NFormItem :label="t.form.nombre">
-      <NInput v-model:value="nombre" maxlength="60" />
+      <NInput v-model:value="nombre" maxlength="60" :placeholder="conEj('codigo-rapido')" />
     </NFormItem>
     <NFormItem :label="t.form.proveedor">
       <Desplegable v-model:value="proveedorId" :options="opcionesProveedor" />
     </NFormItem>
     <NFormItem :label="t.form.modelo" :feedback="t.form.modeloAyuda">
-      <NInput v-model:value="modelo" maxlength="200" class="mono" />
+      <NInput
+        v-model:value="modelo"
+        maxlength="200"
+        class="mono"
+        :placeholder="conEj('gpt-4o-mini')"
+      />
     </NFormItem>
     <NFormItem :label="t.form.agente">
       <Desplegable

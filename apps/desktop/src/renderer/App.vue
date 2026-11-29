@@ -54,7 +54,7 @@ import {
 } from 'naive-ui';
 import { computed, watchEffect } from 'vue';
 import Marco from './componentes/Marco.vue';
-import { idioma } from './i18n';
+import { idioma, textos } from './i18n';
 import { esOscuro, usePreferencias } from './stores/preferencias';
 import { mezclar, primarioDe, temaDe, textoSobre } from './tema';
 
@@ -86,7 +86,20 @@ const LOCALES_NAIVE = {
   ro: [roRO, dateRoRO],
   el: [elGR, dateElGR],
 } as const;
-const locale = computed(() => LOCALES_NAIVE[idioma.value][0]);
+/**
+ * El texto por defecto de Naive («Ingrese datos por favor») es un calco que aparece en cada campo
+ * sin marcador propio: se anula. Los campos que lo necesitan llevan un ejemplo (`conEj`); el
+ * marcador de las listas va en el idioma de la interfaz.
+ */
+const locale = computed(() => {
+  const base = LOCALES_NAIVE[idioma.value][0];
+  return {
+    ...base,
+    Input: { ...base.Input, placeholder: '' },
+    InputNumber: { ...base.InputNumber, placeholder: '' },
+    Select: { ...base.Select, placeholder: textos.acciones.elegirOpcion },
+  };
+});
 const dateLocale = computed(() => LOCALES_NAIVE[idioma.value][1]);
 
 // El acento también llega a los estilos propios (bordes, fondos suaves, el logo).

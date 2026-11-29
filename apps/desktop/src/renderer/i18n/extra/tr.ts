@@ -39,6 +39,7 @@ export const trExtra: TextosParciales = {
     problemasInicio: (n: number) => `Başlangıç’ta ${n} sorun`,
   },
   acciones: {
+    elegirOpcion: 'Bir seçenek seçin',
     ejemploPrefijo: 'Örn.:',
     copiarCompleto: 'Metnin tamamını kopyala',
   },

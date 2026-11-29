@@ -31,6 +31,7 @@ import {
   urlEfectiva,
   type TipoNube,
 } from '../utilidades/ia';
+import { conEj } from '../utilidades/ejemplo';
 
 /**
  * Alta y edición de un proveedor en la nube. La clave se escribe en un campo de contraseña y
@@ -212,7 +213,7 @@ function borrarClave(): void {
         :label="t.nombre"
         :validation-status="intentado && errorNombre ? 'error' : undefined"
       >
-        <NInput v-model:value="nombre" :maxlength="60" />
+        <NInput v-model:value="nombre" :maxlength="60" :placeholder="conEj('OpenRouter')" />
       </NFormItem>
       <NFormItem
         :label="t.urlBase"
@@ -234,6 +235,7 @@ function borrarClave(): void {
         <NInput
           v-model:value="modelo"
           :maxlength="200"
+          :placeholder="conEj('gpt-4o-mini')"
           :input-props="{ spellcheck: false, autocomplete: 'off' }"
           class="mono"
         />

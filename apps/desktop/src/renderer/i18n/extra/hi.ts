@@ -38,6 +38,7 @@ export const hiExtra: TextosParciales = {
     problemasInicio: (n: number) => `होम में ${n} समस्या`,
   },
   acciones: {
+    elegirOpcion: 'एक विकल्प चुनें',
     ejemploPrefijo: 'उदा.:',
     copiarCompleto: 'पूरा पाठ कॉपी करें',
   },
