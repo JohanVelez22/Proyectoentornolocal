@@ -828,6 +828,16 @@ export const fr: Textos = {
         'Le disque {modelo} est dans un état critique : faites une sauvegarde dès que possible.',
       'doctor.entorno_virtualizado':
         "WolfCore Dev s'exécute dans une copie isolée (paquet MSIX), par exemple lancé depuis le terminal d'une autre application : ses données sont enregistrées dans une copie isolée et non dans le dossier réel. Fermez-le et ouvrez-le depuis le menu Démarrer.",
+      'actualizador.sin_actualizacion':
+        "Aucune mise à jour n'est prête pour cette action. Recherchez de nouveau les mises à jour.",
+      'actualizador.version_invalida': "La version indiquée n'est pas valide.",
+      'actualizador.integridad':
+        "Le téléchargement ne correspond pas à l'empreinte publiée (sha512) : il a été écarté et rien n'a été installé.",
+      'actualizador.sin_red':
+        'Impossible de se connecter à GitHub pour rechercher ou télécharger la mise à jour. Vérifiez votre connexion.',
+      'actualizador.respaldo':
+        "La sauvegarde préalable n'a pas pu être faite, donc rien n'a été installé. Libérez de l'espace et réessayez.",
+      'actualizador.fallo': "La mise à jour n'a pas pu être terminée. Réessayez plus tard.",
       'doctor.vcredist_ausente':
         'Microsoft Visual C++ 2015-2022 (x64) manque : PHP et d’autres services ne démarrent pas sans lui.',
       'doctor.enlazador_msvc_ausente':

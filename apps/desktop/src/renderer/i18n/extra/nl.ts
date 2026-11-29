@@ -36,6 +36,16 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'actualizador.sin_actualizacion':
+        'Er staat geen update klaar voor die actie. Zoek opnieuw naar updates.',
+      'actualizador.version_invalida': 'De opgegeven versie is ongeldig.',
+      'actualizador.integridad':
+        'De download komt niet overeen met de gepubliceerde controlesom (sha512): hij is verworpen en er is niets geïnstalleerd.',
+      'actualizador.sin_red':
+        'Kan geen verbinding maken met GitHub om de update te zoeken of te downloaden. Controleer uw verbinding.',
+      'actualizador.respaldo':
+        'De back-up vóór de update kon niet worden gemaakt, dus er is niets geïnstalleerd. Maak ruimte vrij en probeer het opnieuw.',
+      'actualizador.fallo': 'De update kon niet worden voltooid. Probeer het later opnieuw.',
       'doctor.entorno_virtualizado':
         'WolfCore Dev draait in een geïsoleerde kopie (MSIX-pakket), bijvoorbeeld gestart vanuit de terminal van een andere app: de gegevens worden opgeslagen in een geïsoleerde kopie en niet in de echte map. Sluit de app en open haar via het Startmenu.',
       'php.parche_rama_en_cambio':

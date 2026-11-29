@@ -33,6 +33,16 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'actualizador.sin_actualizacion':
+        'Tidak ada pembaruan yang siap untuk tindakan itu. Periksa pembaruan lagi.',
+      'actualizador.version_invalida': 'Versi yang diberikan tidak valid.',
+      'actualizador.integridad':
+        'Unduhan tidak cocok dengan checksum yang dipublikasikan (sha512): unduhan dibuang dan tidak ada yang dipasang.',
+      'actualizador.sin_red':
+        'Tidak dapat terhubung ke GitHub untuk memeriksa atau mengunduh pembaruan. Periksa koneksi Anda.',
+      'actualizador.respaldo':
+        'Pencadangan sebelum pembaruan gagal dibuat, sehingga tidak ada yang dipasang. Kosongkan ruang lalu coba lagi.',
+      'actualizador.fallo': 'Pembaruan tidak dapat diselesaikan. Coba lagi nanti.',
       'doctor.entorno_virtualizado':
         'WolfCore Dev berjalan di dalam salinan terisolasi (paket MSIX), misalnya diluncurkan dari terminal aplikasi lain: datanya disimpan di salinan terisolasi, bukan di folder yang sebenarnya. Tutup aplikasi ini lalu buka dari menu Start.',
       'php.parche_rama_en_cambio':

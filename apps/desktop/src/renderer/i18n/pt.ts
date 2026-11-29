@@ -793,6 +793,16 @@ export const pt: Textos = {
         'O disco {modelo} está em estado crítico: faça um backup o quanto antes.',
       'doctor.entorno_virtualizado':
         'O WolfCore Dev está em execução dentro de uma cópia isolada (pacote MSIX), por exemplo iniciado a partir do terminal de outro aplicativo: os dados são guardados numa cópia isolada e não na pasta real. Feche-o e abra-o pelo menu Iniciar.',
+      'actualizador.sin_actualizacion':
+        'Não há uma atualização pronta para essa ação. Procure atualizações novamente.',
+      'actualizador.version_invalida': 'A versão indicada não é válida.',
+      'actualizador.integridad':
+        'O download não coincide com a impressão digital publicada (sha512): foi descartado e nada foi instalado.',
+      'actualizador.sin_red':
+        'Não foi possível conectar ao GitHub para procurar ou baixar a atualização. Verifique a sua conexão.',
+      'actualizador.respaldo':
+        'Não foi possível fazer o backup prévio, então nada foi instalado. Libere espaço e tente novamente.',
+      'actualizador.fallo': 'Não foi possível concluir a atualização. Tente novamente mais tarde.',
       'doctor.vcredist_ausente':
         'Falta o Microsoft Visual C++ 2015-2022 (x64): o PHP e outros serviços não iniciam sem ele.',
       'doctor.enlazador_msvc_ausente':

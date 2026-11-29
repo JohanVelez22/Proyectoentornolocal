@@ -641,6 +641,13 @@ export const PARAMETROS_ERROR = {
   // agentes
   'agentes.no_existe': [],
   'agentes.sin_confirmar': [],
+  // actualizador (F3)
+  'actualizador.sin_actualizacion': [],
+  'actualizador.version_invalida': [],
+  'actualizador.integridad': [],
+  'actualizador.sin_red': [],
+  'actualizador.respaldo': [],
+  'actualizador.fallo': [],
   'agentes.no_instalable': ['guia'],
   'agentes.sin_node': [],
   'agentes.node_antiguo': ['agente', 'requerida', 'actual'],

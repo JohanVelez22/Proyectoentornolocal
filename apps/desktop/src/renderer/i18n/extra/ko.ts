@@ -30,6 +30,16 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'actualizador.sin_actualizacion':
+        '해당 작업을 수행할 준비된 업데이트가 없습니다. 업데이트를 다시 확인하십시오.',
+      'actualizador.version_invalida': '지정한 버전이 올바르지 않습니다.',
+      'actualizador.integridad':
+        '다운로드가 게시된 체크섬(sha512)과 일치하지 않아 폐기했으며 아무것도 설치하지 않았습니다.',
+      'actualizador.sin_red':
+        '업데이트를 확인하거나 내려받기 위해 GitHub에 연결할 수 없습니다. 연결 상태를 확인하십시오.',
+      'actualizador.respaldo':
+        '업데이트 전 백업을 만들 수 없어 아무것도 설치하지 않았습니다. 공간을 확보한 뒤 다시 시도하십시오.',
+      'actualizador.fallo': '업데이트를 완료할 수 없습니다. 나중에 다시 시도하십시오.',
       'doctor.entorno_virtualizado':
         'WolfCore Dev가 격리된 복사본(MSIX 패키지) 안에서 실행되고 있습니다. 예를 들어 다른 앱의 터미널에서 실행한 경우입니다. 데이터가 실제 폴더가 아닌 격리된 복사본에 저장됩니다. 앱을 닫고 시작 메뉴에서 다시 여십시오.',
       'php.parche_rama_en_cambio':

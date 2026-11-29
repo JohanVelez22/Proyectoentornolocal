@@ -35,6 +35,16 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'actualizador.sin_actualizacion':
+        'Nessun aggiornamento è pronto per questa azione. Cerchi di nuovo gli aggiornamenti.',
+      'actualizador.version_invalida': 'La versione indicata non è valida.',
+      'actualizador.integridad':
+        "Il download non corrisponde all'impronta pubblicata (sha512): è stato scartato e non è stato installato nulla.",
+      'actualizador.sin_red':
+        "Impossibile connettersi a GitHub per cercare o scaricare l'aggiornamento. Controlli la connessione.",
+      'actualizador.respaldo':
+        'Non è stato possibile fare il backup preliminare, quindi non è stato installato nulla. Liberi spazio e riprovi.',
+      'actualizador.fallo': "Non è stato possibile completare l'aggiornamento. Riprovi più tardi.",
       'doctor.entorno_virtualizado':
         "WolfCore Dev è in esecuzione all'interno di una copia isolata (pacchetto MSIX), ad esempio avviato dal terminale di un'altra app: i dati vengono salvati in una copia isolata e non nella cartella reale. Lo chiuda e lo apra dal menu Start.",
       'php.parche_rama_en_cambio':

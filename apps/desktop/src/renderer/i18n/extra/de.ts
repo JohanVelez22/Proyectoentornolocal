@@ -36,6 +36,17 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'actualizador.sin_actualizacion':
+        'Für diese Aktion ist keine Aktualisierung bereit. Suchen Sie erneut nach Updates.',
+      'actualizador.version_invalida': 'Die angegebene Version ist ungültig.',
+      'actualizador.integridad':
+        'Der Download stimmt nicht mit der veröffentlichten Prüfsumme (sha512) überein: Er wurde verworfen und es wurde nichts installiert.',
+      'actualizador.sin_red':
+        'Es konnte keine Verbindung zu GitHub hergestellt werden, um die Aktualisierung zu suchen oder herunterzuladen. Prüfen Sie Ihre Verbindung.',
+      'actualizador.respaldo':
+        'Die Sicherung vor der Aktualisierung konnte nicht erstellt werden, daher wurde nichts installiert. Schaffen Sie Speicherplatz und versuchen Sie es erneut.',
+      'actualizador.fallo':
+        'Die Aktualisierung konnte nicht abgeschlossen werden. Versuchen Sie es später erneut.',
       'doctor.entorno_virtualizado':
         'WolfCore Dev läuft in einer isolierten Kopie (MSIX-Paket), zum Beispiel aus dem Terminal einer anderen App gestartet: Die Daten werden in einer isolierten Kopie und nicht im echten Ordner gespeichert. Schließen Sie die App und öffnen Sie sie über das Startmenü.',
       'php.parche_rama_en_cambio':

@@ -30,6 +30,12 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'actualizador.sin_actualizacion': '没有可用于该操作的就绪更新。请重新检查更新。',
+      'actualizador.version_invalida': '指定的版本无效。',
+      'actualizador.integridad': '下载内容与发布的校验和（sha512）不一致：已丢弃，未安装任何内容。',
+      'actualizador.sin_red': '无法连接到 GitHub 以检查或下载更新。请检查您的网络连接。',
+      'actualizador.respaldo': '无法在更新前创建备份，因此未安装任何内容。请释放空间后重试。',
+      'actualizador.fallo': '无法完成更新。请稍后重试。',
       'doctor.entorno_virtualizado':
         'WolfCore Dev 正在隔离副本（MSIX 包）中运行，例如从其他应用的终端启动：其数据保存在隔离副本中，而不是真实文件夹。请关闭后从“开始”菜单重新打开。',
       'php.parche_rama_en_cambio': 'PHP {rama} 正在切换版本。请等待完成后再试。',

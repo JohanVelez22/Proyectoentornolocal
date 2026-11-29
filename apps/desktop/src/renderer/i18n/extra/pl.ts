@@ -41,6 +41,17 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'actualizador.sin_actualizacion':
+        'Brak aktualizacji gotowej do tej czynności. Proszę ponownie sprawdzić aktualizacje.',
+      'actualizador.version_invalida': 'Podana wersja jest nieprawidłowa.',
+      'actualizador.integridad':
+        'Pobrany plik nie zgadza się z opublikowaną sumą kontrolną (sha512): został odrzucony i nic nie zainstalowano.',
+      'actualizador.sin_red':
+        'Nie udało się połączyć z GitHub, aby sprawdzić lub pobrać aktualizację. Proszę sprawdzić połączenie.',
+      'actualizador.respaldo':
+        'Nie udało się wykonać kopii zapasowej przed aktualizacją, więc nic nie zainstalowano. Proszę zwolnić miejsce i spróbować ponownie.',
+      'actualizador.fallo':
+        'Nie udało się ukończyć aktualizacji. Proszę spróbować ponownie później.',
       'doctor.entorno_virtualizado':
         'WolfCore Dev działa wewnątrz odizolowanej kopii (pakiet MSIX), na przykład uruchomiony z terminala innej aplikacji: jego dane są zapisywane w odizolowanej kopii, a nie w prawdziwym folderze. Proszę go zamknąć i otworzyć z menu Start.',
       'php.parche_rama_en_cambio':

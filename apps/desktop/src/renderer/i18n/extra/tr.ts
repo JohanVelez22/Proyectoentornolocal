@@ -34,6 +34,16 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'actualizador.sin_actualizacion':
+        'Bu eylem için hazır bir güncelleme yok. Lütfen güncellemeleri yeniden denetleyin.',
+      'actualizador.version_invalida': 'Belirtilen sürüm geçerli değil.',
+      'actualizador.integridad':
+        'İndirilen dosya yayımlanan sağlama toplamıyla (sha512) eşleşmiyor: atıldı ve hiçbir şey yüklenmedi.',
+      'actualizador.sin_red':
+        "Güncellemeyi aramak veya indirmek için GitHub'a bağlanılamadı. Lütfen bağlantınızı denetleyin.",
+      'actualizador.respaldo':
+        'Güncellemeden önceki yedek alınamadı, bu yüzden hiçbir şey yüklenmedi. Lütfen yer açıp yeniden deneyin.',
+      'actualizador.fallo': 'Güncelleme tamamlanamadı. Lütfen daha sonra yeniden deneyin.',
       'doctor.entorno_virtualizado':
         'WolfCore Dev yalıtılmış bir kopyanın (MSIX paketi) içinde çalışıyor; örneğin başka bir uygulamanın terminalinden başlatılmış: verileri gerçek klasöre değil, yalıtılmış bir kopyaya kaydedilir. Lütfen uygulamayı kapatın ve Başlat menüsünden açın.',
       'php.parche_rama_en_cambio':

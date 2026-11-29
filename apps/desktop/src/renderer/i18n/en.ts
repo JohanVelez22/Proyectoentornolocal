@@ -778,6 +778,16 @@ export const en: Textos = {
         'The disk {modelo} is in a critical state: make a backup as soon as possible.',
       'doctor.entorno_virtualizado':
         "WolfCore Dev is running inside an isolated copy (MSIX package), for example launched from another app's terminal: its data is saved to an isolated copy, not to the real folder. Close it and open it from the Start menu.",
+      'actualizador.sin_actualizacion':
+        'There is no update ready for that action. Check for updates again.',
+      'actualizador.version_invalida': 'The given version is not valid.',
+      'actualizador.integridad':
+        'The download does not match the published checksum (sha512): it was discarded and nothing was installed.',
+      'actualizador.sin_red':
+        'Could not connect to GitHub to check for or download the update. Check your connection.',
+      'actualizador.respaldo':
+        'The backup before updating could not be made, so nothing was installed. Free up space and try again.',
+      'actualizador.fallo': 'The update could not be completed. Try again later.',
       'doctor.vcredist_ausente':
         'Microsoft Visual C++ 2015-2022 (x64) is missing: PHP and other services will not start without it.',
       'doctor.enlazador_msvc_ausente':

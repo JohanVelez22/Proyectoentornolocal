@@ -31,6 +31,16 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'actualizador.sin_actualizacion':
+        'この操作に対応する準備済みの更新はありません。もう一度更新を確認してください。',
+      'actualizador.version_invalida': '指定されたバージョンは無効です。',
+      'actualizador.integridad':
+        'ダウンロードが公開されたチェックサム（sha512）と一致しません。破棄され、何もインストールされませんでした。',
+      'actualizador.sin_red':
+        '更新の確認またはダウンロードのために GitHub に接続できませんでした。接続を確認してください。',
+      'actualizador.respaldo':
+        '更新前のバックアップを作成できなかったため、何もインストールされませんでした。空き容量を確保して、もう一度お試しください。',
+      'actualizador.fallo': '更新を完了できませんでした。後でもう一度お試しください。',
       'doctor.entorno_virtualizado':
         'WolfCore Dev は分離されたコピー（MSIX パッケージ）の中で実行されています。たとえば別のアプリのターミナルから起動した場合です。データは実際のフォルダーではなく、分離されたコピーに保存されます。いったん閉じて、スタート メニューから開いてください。',
       'php.parche_rama_en_cambio':

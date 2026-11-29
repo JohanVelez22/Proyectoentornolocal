@@ -694,6 +694,17 @@ export const ConfigSchema = z.object({
    * al PATH y se apaga en Ajustes; apagado no escucha ni existe `run/cli.json`.
    */
   cli: z.object({ activo: z.boolean().default(false) }).prefault({}),
+  /**
+   * Actualizador (F3): busca versiones nuevas en los GitHub Releases del proyecto. Nunca instala
+   * sin confirmación. `omitida` es la única versión que no vuelve a avisar sola.
+   */
+  actualizaciones: z
+    .object({
+      buscarAlAbrir: z.boolean().default(true),
+      omitida: z.string().max(40).nullable().default(null).catch(null),
+      ultimaComprobacion: z.string().max(40).nullable().default(null).catch(null),
+    })
+    .prefault({}),
   /** Editor de código: null = el primero detectado. */
   editor: z
     .object({

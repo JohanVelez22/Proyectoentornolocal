@@ -782,6 +782,16 @@ export const es = {
         'El disco {modelo} está en estado crítico: haga un respaldo cuanto antes.',
       'doctor.entorno_virtualizado':
         'WolfCore Dev se está ejecutando dentro de una copia aislada (paquete MSIX), por ejemplo lanzado desde la terminal de otra aplicación: sus datos se guardan en una copia aislada y no en la carpeta real. Ciérrelo y ábralo desde el menú Inicio.',
+      'actualizador.sin_actualizacion':
+        'No hay una actualización lista para esa acción. Busque actualizaciones de nuevo.',
+      'actualizador.version_invalida': 'La versión indicada no es válida.',
+      'actualizador.integridad':
+        'La descarga no coincide con la huella publicada (sha512): se descartó y no se instaló nada.',
+      'actualizador.sin_red':
+        'No se pudo conectar con GitHub para buscar o descargar la actualización. Revise su conexión.',
+      'actualizador.respaldo':
+        'No se pudo hacer el respaldo previo, así que no se instaló nada. Libere espacio y vuelva a intentarlo.',
+      'actualizador.fallo': 'No se pudo completar la actualización. Vuelva a intentarlo más tarde.',
       'doctor.vcredist_ausente':
         'Falta Microsoft Visual C++ 2015-2022 (x64): PHP y otros servicios no arrancan sin él.',
       'doctor.enlazador_msvc_ausente':
