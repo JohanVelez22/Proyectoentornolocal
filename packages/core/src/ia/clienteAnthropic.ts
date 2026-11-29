@@ -54,6 +54,7 @@ export function clienteAnthropic(ctx: ContextoCliente): ClienteIa {
           cuerpo: {
             model: modelo,
             max_tokens: ctx.maxTokens(o),
+            ...(o?.sistema ? { system: o.sistema } : {}),
             messages: [{ role: 'user', content: texto }],
           },
           clave: k,

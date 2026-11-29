@@ -273,12 +273,15 @@ export interface RespuestaMensajeIa {
 export interface ClienteIa {
   /** Lista los modelos (no gasta tokens). */
   modelos(clave: string | null, o?: { senal?: AbortSignal }): Promise<ModeloIa[]>;
-  /** Un mensaje corto; `maxTokens` acota la respuesta (16 por defecto). */
+  /**
+   * Un mensaje corto; `maxTokens` acota la respuesta (16 por defecto). `sistema` son las
+   * instrucciones del asistente, en el campo propio de cada proveedor y aparte del texto del usuario.
+   */
   mensaje(
     clave: string | null,
     modelo: string,
     texto: string,
-    o?: { maxTokens?: number; senal?: AbortSignal },
+    o?: { maxTokens?: number; senal?: AbortSignal; sistema?: string },
   ): Promise<RespuestaMensajeIa>;
 }
 

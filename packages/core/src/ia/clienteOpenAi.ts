@@ -61,7 +61,14 @@ export function clienteOpenAi(ctx: ContextoCliente): ClienteIa {
           url: `${ctx.base}/chat/completions`,
           metodo: 'POST',
           cabeceras: cabeceras(k),
-          cuerpo: { model: modelo, messages: [{ role: 'user', content: texto }], ...limite },
+          cuerpo: {
+            model: modelo,
+            messages: [
+              ...(o?.sistema ? [{ role: 'system', content: o.sistema }] : []),
+              { role: 'user', content: texto },
+            ],
+            ...limite,
+          },
           clave: k,
           ...(o?.senal ? { senal: o.senal } : {}),
           plazoMs: ctx.plazoMs,

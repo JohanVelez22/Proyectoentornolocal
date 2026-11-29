@@ -437,7 +437,10 @@ export function clienteIaOllama(ctx: ContextoCliente): ClienteIa {
           cabeceras: cabeceras(k),
           cuerpo: {
             model: modelo,
-            messages: [{ role: 'user', content: texto }],
+            messages: [
+              ...(o?.sistema ? [{ role: 'system', content: o.sistema }] : []),
+              { role: 'user', content: texto },
+            ],
             stream: false,
             options: { num_predict: ctx.maxTokens(o) },
           },

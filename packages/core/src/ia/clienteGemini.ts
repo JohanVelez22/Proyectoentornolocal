@@ -66,6 +66,7 @@ export function clienteGemini(ctx: ContextoCliente): ClienteIa {
           metodo: 'POST',
           cabeceras: cabeceras(k),
           cuerpo: {
+            ...(o?.sistema ? { systemInstruction: { parts: [{ text: o.sistema }] } } : {}),
             contents: [{ role: 'user', parts: [{ text: texto }] }],
             generationConfig: { maxOutputTokens: ctx.maxTokens(o) },
           },
