@@ -41,6 +41,10 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'herramientas.ohmyposh_no_instalado':
+        'Oh My Posh nie jest zainstalowany: proszę go najpierw zainstalować.',
+      'herramientas.ohmyposh_alterado':
+        'Program Oh My Posh zmienił się po instalacji, więc profil nie został zapisany. Proszę zainstalować go ponownie.',
       'herramientas.mejora_sin_gpu':
         'Nie znaleziono karty GPU zgodnej z Vulkan: używana jest metoda klasyczna, która nie jest AI.',
       'herramientas.redimension_medida': 'Podany rozmiar do zmiany wymiarów jest nieprawidłowy.',
@@ -830,6 +834,32 @@ export const plExtra: TextosParciales = {
     hacerRespaldo: 'Wykonaj kopię zapasową teraz',
   },
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh pokazuje w PowerShellu kolorowy monit z informacjami o Git. WolfCore Dev pobiera go z oficjalnego wydania (ze zweryfikowanym skrótem) i zapisuje w Pana/Pani profilu tylko jeden oznaczony blok, z podglądem i kopią zapasową.',
+      programa: 'Program',
+      instalado: (version: string) => `Zainstalowano (wersja ${version})`,
+      noInstalado: 'Nie zainstalowano',
+      alterado:
+        'Plik zmienił się po instalacji, więc nie będzie używany. Proszę zainstalować go ponownie.',
+      instalar: 'Zainstaluj Oh My Posh',
+      instalando: 'Instalowanie…',
+      perfil: 'Profil PowerShell',
+      perfilNoInstalado: 'niezainstalowany',
+      vistaPrevia: 'Podgląd profilu',
+      sinCambios: 'Bez zmian: profil jest już taki.',
+      poner: 'Zapisz w profilu',
+      quitar: 'Usuń blok',
+      aplicado: 'Profil zaktualizowany. Proszę otworzyć nowy terminal, aby go zobaczyć.',
+      copia: (ruta: string) => `Kopia poprzedniego profilu: ${ruta}`,
+      fuente: 'Czcionka Nerd Font',
+      fuenteDetectada: 'Na tym komputerze jest zainstalowana czcionka Nerd Font.',
+      fuenteNo: 'Nie wykryto czcionki Nerd Font: bez niej ikony Oh My Posh wyglądają jak kwadraty.',
+      fuenteGuia:
+        'WolfCore Dev nie instaluje czcionek. Proszę zainstalować jedną dla swojego użytkownika, bez uprawnień administratora: pobrać ją (np. Meslo LGM) z nerdfonts.com, otworzyć plik .ttf i kliknąć „Zainstaluj” albo uruchomić poniższe polecenie w PowerShellu. Następnie wybrać ją w ustawieniach terminala.',
+      nota: 'WolfCore Dev nigdy nie uruchamia Pana/Pani profilu: zapisuje tylko blok między znacznikami WolfCore Dev, a reszta zostaje bez zmian.',
+      hayBloque: 'Ten profil ma już blok WolfCore Dev.',
+    },
     conversor: {
       avisoLibreOfficeResumen: 'Ta konwersja używa zainstalowanego już programu LibreOffice',
     },
@@ -1028,6 +1058,9 @@ export const plExtra: TextosParciales = {
         'Dowolny użytkownik serwera mógłby go zmienić: lepiej nie nadawać zapisu grupie „inni”.',
     },
     lista: {
+      ohMyPosh: {
+        descripcion: 'Monit PowerShell z podglądem, kopią zapasową i własnym blokiem w profilu.',
+      },
       chmod: {
         nombre: 'Uprawnienia chmod',
         descripcion: 'Pola wyboru, zapis ósemkowy i symboliczny, dla serwerów Linux i macOS.',

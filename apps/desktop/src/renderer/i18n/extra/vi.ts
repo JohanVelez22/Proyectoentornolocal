@@ -104,7 +104,46 @@ export const viExtra: TextosParciales = {
     idioma: 'Ngôn ngữ',
     traduccionAutomatica: 'Dịch máy, đã được rà soát',
   },
+  errores: {
+    codigos: {
+      'herramientas.ohmyposh_no_instalado': 'Oh My Posh chưa được cài đặt: vui lòng cài đặt trước.',
+      'herramientas.ohmyposh_alterado':
+        'Chương trình Oh My Posh đã thay đổi kể từ khi cài đặt nên hồ sơ của quý vị không được ghi. Vui lòng cài đặt lại.',
+    },
+  },
+
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh hiển thị dấu nhắc nhiều màu với thông tin Git trong PowerShell. WolfCore Dev tải về từ bản phát hành chính thức (đã kiểm tra mã băm) và chỉ ghi một khối có đánh dấu vào hồ sơ của quý vị, kèm xem trước và bản sao lưu.',
+      programa: 'Chương trình',
+      instalado: (version: string) => `Đã cài đặt (phiên bản ${version})`,
+      noInstalado: 'Chưa cài đặt',
+      alterado: 'Tệp đã thay đổi kể từ khi cài đặt nên sẽ không được dùng. Vui lòng cài đặt lại.',
+      instalar: 'Cài đặt Oh My Posh',
+      instalando: 'Đang cài đặt…',
+      perfil: 'Hồ sơ PowerShell',
+      perfilNoInstalado: 'chưa cài đặt',
+      vistaPrevia: 'Xem trước hồ sơ',
+      sinCambios: 'Không thay đổi: hồ sơ đã như vậy.',
+      poner: 'Ghi vào hồ sơ',
+      quitar: 'Gỡ khối',
+      aplicado: 'Đã cập nhật hồ sơ. Hãy mở một terminal mới để xem.',
+      copia: (ruta: string) => `Bản sao hồ sơ trước đó: ${ruta}`,
+      fuente: 'Phông Nerd Font',
+      fuenteDetectada: 'Máy này đã cài một Nerd Font.',
+      fuenteNo:
+        'Không phát hiện Nerd Font: nếu thiếu, biểu tượng của Oh My Posh sẽ hiện thành ô vuông.',
+      fuenteGuia:
+        'WolfCore Dev không cài phông chữ. Hãy cài một phông cho người dùng của quý vị, không cần quyền quản trị: tải một phông (ví dụ Meslo LGM) từ nerdfonts.com, mở tệp .ttf rồi bấm “Cài đặt”, hoặc chạy lệnh bên dưới trong PowerShell. Sau đó chọn phông trong cài đặt terminal.',
+      nota: 'WolfCore Dev không bao giờ chạy hồ sơ của quý vị: chỉ ghi khối giữa các dấu của WolfCore Dev, phần còn lại giữ nguyên.',
+      hayBloque: 'Hồ sơ này đã có khối của WolfCore Dev.',
+    },
+    lista: {
+      ohMyPosh: {
+        descripcion: 'Dấu nhắc PowerShell với xem trước, sao lưu và khối riêng trong hồ sơ.',
+      },
+    },
     chmod: {
       archivoPorDefecto: 'tệp',
       setgid:

@@ -2109,6 +2109,21 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // Mejora con IA (IMG): el programa lo lanza el núcleo (ruta absoluta, argumentos fijos, tope de
   // tiempo); aquí solo se validan los argumentos. Instalar nunca confirma «sin huella».
   'herramientas.mejoraEstado': (n) => n.mejoraEstado(),
+  // Oh My Posh guiado (F6): perfil y acción de listas cerradas; la huella es la de la vista previa.
+  // Instalar nunca confirma «sin huella». Nada de esto ejecuta el perfil.
+  'herramientas.ohMyPoshEstado': (n) => n.ohMyPoshEstado(),
+  'herramientas.ohMyPoshInstalar': (n) => n.ohMyPoshInstalar(),
+  'herramientas.ohMyPoshVista': (n, _s, perfil, accion) =>
+    n.ohMyPoshVista(
+      unoDe(perfil, ['pwsh7', 'ps5'] as const, 'perfil'),
+      unoDe(accion, ['poner', 'quitar'] as const, 'accion'),
+    ),
+  'herramientas.ohMyPoshAplicar': (n, _s, perfil, accion, huella) =>
+    n.ohMyPoshAplicar(
+      unoDe(perfil, ['pwsh7', 'ps5'] as const, 'perfil'),
+      unoDe(accion, ['poner', 'quitar'] as const, 'accion'),
+      huellaDeTarea(huella),
+    ),
   'herramientas.mejoraInstalar': (n) => n.mejoraInstalar(),
   'herramientas.mejoraEjecutar': (n, _s, bytes, factor, modo) =>
     n.mejoraEjecutar({

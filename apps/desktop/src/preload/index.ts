@@ -552,6 +552,11 @@ const api: ApiEntorno = {
       invocar('herramientas.guardarImagenJunto', origen, sufijo, datos),
     guardarSvg: (destino, texto) => invocar('herramientas.guardarSvg', destino, texto),
     mejoraEstado: () => invocar('herramientas.mejoraEstado'),
+    ohMyPoshEstado: () => invocar('herramientas.ohMyPoshEstado'),
+    ohMyPoshInstalar: () => invocar('herramientas.ohMyPoshInstalar'),
+    ohMyPoshVista: (perfil, accion) => invocar('herramientas.ohMyPoshVista', perfil, accion),
+    ohMyPoshAplicar: (perfil, accion, huella) =>
+      invocar('herramientas.ohMyPoshAplicar', perfil, accion, huella),
     mejoraInstalar: () => invocar('herramientas.mejoraInstalar'),
     mejoraEjecutar: (bytes, factor, modo) =>
       invocar('herramientas.mejoraEjecutar', bytes, factor, modo),

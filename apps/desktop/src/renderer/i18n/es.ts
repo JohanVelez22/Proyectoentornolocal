@@ -3984,7 +3984,37 @@ export const es = {
       avisoOtros:
         'Cualquier usuario del servidor podría modificarlo: evite dar escritura a «otros».',
     },
+    ohMyPosh: {
+      intro:
+        'Oh My Posh muestra un prompt con colores y datos de Git en PowerShell. WolfCore Dev lo descarga de su release oficial (con huella verificada) y solo escribe un bloque marcado en su perfil, con vista previa y copia.',
+      programa: 'Programa',
+      instalado: (version: string) => `Instalado (versión ${version})`,
+      noInstalado: 'Sin instalar',
+      alterado: 'El archivo cambió desde que se instaló: no se usará. Vuelva a instalarlo.',
+      instalar: 'Instalar Oh My Posh',
+      instalando: 'Instalando…',
+      perfil: 'Perfil de PowerShell',
+      perfilNoInstalado: 'no instalado',
+      vistaPrevia: 'Vista previa del perfil',
+      sinCambios: 'Sin cambios: el perfil ya está así.',
+      poner: 'Escribir en el perfil',
+      quitar: 'Quitar el bloque',
+      aplicado: 'Perfil actualizado. Abra una terminal nueva para verlo.',
+      copia: (ruta: string) => `Copia del perfil anterior: ${ruta}`,
+      fuente: 'Fuente Nerd Font',
+      fuenteDetectada: 'Hay una Nerd Font instalada en este equipo.',
+      fuenteNo:
+        'No se detectó ninguna Nerd Font: sin ella, los iconos de Oh My Posh salen como cuadros.',
+      fuenteGuia:
+        'WolfCore Dev no instala fuentes. Instale una por usuario, sin administrador: descargue una (por ejemplo Meslo LGM) de nerdfonts.com, abra el .ttf y pulse «Instalar», o ejecute el comando de abajo en PowerShell. Después elíjala en la configuración de su terminal.',
+      nota: 'WolfCore Dev nunca ejecuta su perfil: solo escribe el bloque entre las marcas de WolfCore Dev y lo demás queda igual.',
+      hayBloque: 'Este perfil ya tiene el bloque de WolfCore Dev.',
+    },
     lista: {
+      ohMyPosh: {
+        nombre: 'Oh My Posh',
+        descripcion: 'Prompt de PowerShell con vista previa, copia y bloque propio en su perfil.',
+      },
       chmod: {
         nombre: 'Permisos chmod',
         descripcion: 'Casillas, octal y simbólico, para servidores Linux y macOS.',

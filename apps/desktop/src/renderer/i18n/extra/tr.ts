@@ -34,6 +34,9 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.ohmyposh_no_instalado': 'Oh My Posh yüklü değil: önce yükleyin.',
+      'herramientas.ohmyposh_alterado':
+        'Oh My Posh programı yüklendikten sonra değişti, bu yüzden profiliniz yazılmadı. Lütfen yeniden yükleyin.',
       'herramientas.mejora_sin_gpu':
         'Vulkan uyumlu bir GPU bulunamadı: klasik yöntem kullanılır, bu yapay zekâ değildir.',
       'herramientas.redimension_medida': 'Yeniden boyutlandırma için verilen ölçü geçerli değil.',
@@ -801,6 +804,32 @@ export const trExtra: TextosParciales = {
     hacerRespaldo: 'Şimdi yedek al',
   },
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh, PowerShell’de renkli ve Git bilgili bir komut istemi gösterir. WolfCore Dev onu resmî sürümden indirir (doğrulanmış parmak iziyle) ve profilinize yalnızca işaretli tek bir blok yazar; önizleme ve yedek ile birlikte.',
+      programa: 'Program',
+      instalado: (version: string) => `Yüklü (sürüm ${version})`,
+      noInstalado: 'Yüklü değil',
+      alterado:
+        'Dosya yüklendikten sonra değişti, bu yüzden kullanılmayacak. Lütfen yeniden yükleyin.',
+      instalar: 'Oh My Posh’u yükle',
+      instalando: 'Yükleniyor…',
+      perfil: 'PowerShell profili',
+      perfilNoInstalado: 'yüklü değil',
+      vistaPrevia: 'Profil önizlemesi',
+      sinCambios: 'Değişiklik yok: profil zaten böyle.',
+      poner: 'Profile yaz',
+      quitar: 'Bloğu kaldır',
+      aplicado: 'Profil güncellendi. Görmek için yeni bir terminal açın.',
+      copia: (ruta: string) => `Önceki profilin yedeği: ${ruta}`,
+      fuente: 'Nerd Font yazı tipi',
+      fuenteDetectada: 'Bu bilgisayarda bir Nerd Font yüklü.',
+      fuenteNo: 'Nerd Font bulunamadı: olmadan Oh My Posh simgeleri kutu olarak görünür.',
+      fuenteGuia:
+        'WolfCore Dev yazı tipi yüklemez. Yönetici olmadan, kendi kullanıcınız için bir tane yükleyin: nerdfonts.com adresinden (örneğin Meslo LGM) indirin, .ttf dosyasını açıp “Yükle”ye tıklayın veya aşağıdaki komutu PowerShell’de çalıştırın. Ardından terminal ayarlarınızdan seçin.',
+      nota: 'WolfCore Dev profilinizi asla çalıştırmaz: yalnızca WolfCore Dev işaretleri arasına bloğu yazar, geri kalanı olduğu gibi kalır.',
+      hayBloque: 'Bu profilde zaten WolfCore Dev bloğu var.',
+    },
     conversor: {
       avisoLibreOfficeResumen: 'Bu dönüştürme, kurulu olan LibreOffice’i kullanır',
     },
@@ -999,6 +1028,9 @@ export const trExtra: TextosParciales = {
         'Sunucudaki herhangi bir kullanıcı bunu değiştirebilir: «diğerleri» için yazma izni vermekten kaçının.',
     },
     lista: {
+      ohMyPosh: {
+        descripcion: 'Önizleme, yedek ve profilinizde kendi bloğuyla PowerShell istemi.',
+      },
       chmod: {
         nombre: 'chmod izinleri',
         descripcion:

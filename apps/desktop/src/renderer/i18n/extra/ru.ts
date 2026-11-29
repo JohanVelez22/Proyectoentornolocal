@@ -41,6 +41,9 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'herramientas.ohmyposh_no_instalado': 'Oh My Posh не установлен: сначала установите его.',
+      'herramientas.ohmyposh_alterado':
+        'Программа Oh My Posh изменилась после установки, поэтому ваш профиль не записывается. Установите её заново.',
       'herramientas.mejora_sin_gpu':
         'Не найден GPU, совместимый с Vulkan: используется классический метод, это не ИИ.',
       'herramientas.redimension_medida': 'Указанный размер для изменения масштаба недопустим.',
@@ -819,6 +822,32 @@ export const ruExtra: TextosParciales = {
     hacerRespaldo: 'Сделать резервную копию',
   },
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh показывает в PowerShell цветное приглашение с данными Git. WolfCore Dev скачивает его из официального релиза (с проверенной контрольной суммой) и записывает в ваш профиль только один помеченный блок — с предпросмотром и копией.',
+      programa: 'Программа',
+      instalado: (version: string) => `Установлено (версия ${version})`,
+      noInstalado: 'Не установлено',
+      alterado:
+        'Файл изменился после установки, поэтому он не будет использоваться. Установите его заново.',
+      instalar: 'Установить Oh My Posh',
+      instalando: 'Установка…',
+      perfil: 'Профиль PowerShell',
+      perfilNoInstalado: 'не установлен',
+      vistaPrevia: 'Предпросмотр профиля',
+      sinCambios: 'Без изменений: профиль уже такой.',
+      poner: 'Записать в профиль',
+      quitar: 'Удалить блок',
+      aplicado: 'Профиль обновлён. Откройте новый терминал, чтобы увидеть результат.',
+      copia: (ruta: string) => `Копия прежнего профиля: ${ruta}`,
+      fuente: 'Шрифт Nerd Font',
+      fuenteDetectada: 'На этом компьютере установлен шрифт Nerd Font.',
+      fuenteNo: 'Шрифт Nerd Font не найден: без него значки Oh My Posh отображаются квадратами.',
+      fuenteGuia:
+        'WolfCore Dev не устанавливает шрифты. Установите шрифт для своего пользователя, без прав администратора: скачайте его (например, Meslo LGM) на nerdfonts.com, откройте .ttf и нажмите «Установить» либо выполните команду ниже в PowerShell. Затем выберите его в настройках терминала.',
+      nota: 'WolfCore Dev никогда не запускает ваш профиль: он лишь записывает блок между метками WolfCore Dev, остальное остаётся без изменений.',
+      hayBloque: 'В этом профиле уже есть блок WolfCore Dev.',
+    },
     conversor: {
       avisoLibreOfficeResumen: 'Это преобразование использует уже установленный LibreOffice',
     },
@@ -1016,6 +1045,10 @@ export const ruExtra: TextosParciales = {
         'Любой пользователь сервера сможет его изменить: не давайте право записи группе «остальные».',
     },
     lista: {
+      ohMyPosh: {
+        descripcion:
+          'Приглашение PowerShell с предпросмотром, копией и собственным блоком в вашем профиле.',
+      },
       chmod: {
         nombre: 'Права chmod',
         descripcion: 'Флажки, восьмеричная и символьная запись, для серверов Linux и macOS.',

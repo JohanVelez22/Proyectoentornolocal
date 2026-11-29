@@ -84,6 +84,7 @@ const componentes: Record<Clave, Component> = {
   guiaGit: defineAsyncComponent(() => import('../componentes/herramientas/GuiaGit.vue')),
   editor: defineAsyncComponent(() => import('../componentes/herramientas/EditorCodigo.vue')),
   diffCarpetas: defineAsyncComponent(() => import('../componentes/herramientas/DiffCarpetas.vue')),
+  ohMyPosh: defineAsyncComponent(() => import('../componentes/herramientas/OhMyPosh.vue')),
 };
 
 /** Icono de cada tarjeta (las unificadas, `comparar` y `guias`, tienen el suyo). */
@@ -95,6 +96,7 @@ const iconos: Record<string, Component> = {
   comparar: GitCompare,
   tiempo: Time,
   chmod: Terminal,
+  ohMyPosh: Terminal,
   puertos: SwapVertical,
   bom: Brush,
   certificados: ShieldCheckmark,

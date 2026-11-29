@@ -36,6 +36,10 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.ohmyposh_no_instalado':
+        'Oh My Posh ist nicht installiert: Installieren Sie es zuerst.',
+      'herramientas.ohmyposh_alterado':
+        'Das Oh-My-Posh-Programm hat sich seit der Installation geändert, daher wird Ihr Profil nicht geschrieben. Installieren Sie es erneut.',
       'herramientas.mejora_sin_gpu':
         'Es wurde keine Vulkan-fähige GPU gefunden: Es wird die klassische Methode verwendet, die keine KI ist.',
       'herramientas.redimension_medida': 'Die Größe für die Skalierung ist ungültig.',
@@ -870,6 +874,33 @@ export const deExtra: TextosParciales = {
     hacerRespaldo: 'Jetzt Sicherung erstellen',
   },
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh zeigt in PowerShell einen farbigen Prompt mit Git-Infos. WolfCore Dev lädt es aus dem offiziellen Release (mit geprüftem Fingerabdruck) und schreibt nur einen markierten Block in Ihr Profil, mit Vorschau und Sicherungskopie.',
+      programa: 'Programm',
+      instalado: (version: string) => `Installiert (Version ${version})`,
+      noInstalado: 'Nicht installiert',
+      alterado:
+        'Die Datei hat sich seit der Installation geändert und wird nicht verwendet. Installieren Sie sie erneut.',
+      instalar: 'Oh My Posh installieren',
+      instalando: 'Wird installiert…',
+      perfil: 'PowerShell-Profil',
+      perfilNoInstalado: 'nicht installiert',
+      vistaPrevia: 'Vorschau des Profils',
+      sinCambios: 'Keine Änderungen: Das Profil ist bereits so.',
+      poner: 'In das Profil schreiben',
+      quitar: 'Block entfernen',
+      aplicado: 'Profil aktualisiert. Öffnen Sie ein neues Terminal, um es zu sehen.',
+      copia: (ruta: string) => `Kopie des vorherigen Profils: ${ruta}`,
+      fuente: 'Nerd-Font-Schrift',
+      fuenteDetectada: 'Auf diesem Computer ist eine Nerd Font installiert.',
+      fuenteNo:
+        'Keine Nerd Font erkannt: Ohne sie erscheinen die Symbole von Oh My Posh als Kästchen.',
+      fuenteGuia:
+        'WolfCore Dev installiert keine Schriften. Installieren Sie eine für Ihren Benutzer, ohne Administratorrechte: Laden Sie eine (z. B. Meslo LGM) von nerdfonts.com herunter, öffnen Sie die .ttf-Datei und klicken Sie auf „Installieren“, oder führen Sie den Befehl unten in PowerShell aus. Wählen Sie sie danach in den Einstellungen Ihres Terminals aus.',
+      nota: 'WolfCore Dev führt Ihr Profil nie aus: Es schreibt nur den Block zwischen den WolfCore-Dev-Markierungen, alles andere bleibt unverändert.',
+      hayBloque: 'Dieses Profil enthält bereits den WolfCore-Dev-Block.',
+    },
     conversor: {
       avisoLibreOfficeResumen: 'Diese Konvertierung nutzt das bereits installierte LibreOffice',
     },
@@ -1071,6 +1102,9 @@ export const deExtra: TextosParciales = {
         'Jeder Benutzer des Servers könnte die Datei ändern: Vermeiden Sie Schreibrechte für „Andere“.',
     },
     lista: {
+      ohMyPosh: {
+        descripcion: 'PowerShell-Prompt mit Vorschau, Sicherung und eigenem Block in Ihrem Profil.',
+      },
       chmod: {
         nombre: 'chmod-Berechtigungen',
         descripcion: 'Kontrollkästchen, oktal und symbolisch, für Linux- und macOS-Server.',

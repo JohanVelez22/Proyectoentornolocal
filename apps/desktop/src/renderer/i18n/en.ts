@@ -3954,7 +3954,37 @@ export const en: Textos = {
       nota: 'Windows does not use this; it is for Linux and macOS servers.',
       avisoOtros: 'Any user on the server could modify it: avoid giving write access to "others".',
     },
+    ohMyPosh: {
+      intro:
+        'Oh My Posh shows a colorful prompt with Git info in PowerShell. WolfCore Dev downloads it from its official release (with a verified checksum) and only writes one marked block in your profile, with a preview and a backup.',
+      programa: 'Program',
+      instalado: (version: string) => `Installed (version ${version})`,
+      noInstalado: 'Not installed',
+      alterado:
+        'The file changed since it was installed, so it will not be used. Install it again.',
+      instalar: 'Install Oh My Posh',
+      instalando: 'Installing…',
+      perfil: 'PowerShell profile',
+      perfilNoInstalado: 'not installed',
+      vistaPrevia: 'Profile preview',
+      sinCambios: 'No changes: the profile is already like this.',
+      poner: 'Write to the profile',
+      quitar: 'Remove the block',
+      aplicado: 'Profile updated. Open a new terminal to see it.',
+      copia: (ruta: string) => `Backup of the previous profile: ${ruta}`,
+      fuente: 'Nerd Font',
+      fuenteDetectada: 'A Nerd Font is installed on this computer.',
+      fuenteNo: 'No Nerd Font was detected: without one, Oh My Posh icons show as boxes.',
+      fuenteGuia:
+        'WolfCore Dev does not install fonts. Install one for your user, without administrator rights: download one (for example Meslo LGM) from nerdfonts.com, open the .ttf and click “Install”, or run the command below in PowerShell. Then pick it in your terminal settings.',
+      nota: 'WolfCore Dev never runs your profile: it only writes the block between the WolfCore Dev marks and leaves everything else as it was.',
+      hayBloque: 'This profile already has the WolfCore Dev block.',
+    },
     lista: {
+      ohMyPosh: {
+        nombre: 'Oh My Posh',
+        descripcion: 'PowerShell prompt with preview, backup and its own block in your profile.',
+      },
       chmod: {
         nombre: 'chmod permissions',
         descripcion: 'Checkboxes, octal and symbolic, for Linux and macOS servers.',

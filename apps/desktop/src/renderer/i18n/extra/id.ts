@@ -33,6 +33,9 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.ohmyposh_no_instalado': 'Oh My Posh belum terpasang: pasang terlebih dahulu.',
+      'herramientas.ohmyposh_alterado':
+        'Program Oh My Posh berubah sejak dipasang, sehingga profil Anda tidak ditulis. Pasang ulang.',
       'herramientas.mejora_sin_gpu':
         'GPU yang kompatibel dengan Vulkan tidak ditemukan: metode klasik digunakan, yang bukan AI.',
       'herramientas.redimension_medida': 'Ukuran untuk mengubah dimensi tidak valid.',
@@ -795,6 +798,31 @@ export const idExtra: TextosParciales = {
     hacerRespaldo: 'Buat cadangan sekarang',
   },
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh menampilkan prompt berwarna dengan info Git di PowerShell. WolfCore Dev mengunduhnya dari rilis resmi (dengan checksum terverifikasi) dan hanya menulis satu blok bertanda di profil Anda, lengkap dengan pratinjau dan cadangan.',
+      programa: 'Program',
+      instalado: (version: string) => `Terpasang (versi ${version})`,
+      noInstalado: 'Belum terpasang',
+      alterado: 'Berkas berubah sejak dipasang, sehingga tidak akan digunakan. Pasang ulang.',
+      instalar: 'Pasang Oh My Posh',
+      instalando: 'Memasang…',
+      perfil: 'Profil PowerShell',
+      perfilNoInstalado: 'belum terpasang',
+      vistaPrevia: 'Pratinjau profil',
+      sinCambios: 'Tidak ada perubahan: profil sudah seperti ini.',
+      poner: 'Tulis ke profil',
+      quitar: 'Hapus blok',
+      aplicado: 'Profil diperbarui. Buka terminal baru untuk melihatnya.',
+      copia: (ruta: string) => `Cadangan profil sebelumnya: ${ruta}`,
+      fuente: 'Font Nerd Font',
+      fuenteDetectada: 'Sebuah Nerd Font terpasang di komputer ini.',
+      fuenteNo: 'Nerd Font tidak terdeteksi: tanpanya, ikon Oh My Posh tampil sebagai kotak.',
+      fuenteGuia:
+        'WolfCore Dev tidak memasang font. Pasang satu untuk pengguna Anda, tanpa administrator: unduh satu (misalnya Meslo LGM) dari nerdfonts.com, buka .ttf lalu klik “Pasang”, atau jalankan perintah di bawah di PowerShell. Lalu pilih di pengaturan terminal Anda.',
+      nota: 'WolfCore Dev tidak pernah menjalankan profil Anda: hanya menulis blok di antara tanda WolfCore Dev, sisanya tetap sama.',
+      hayBloque: 'Profil ini sudah memiliki blok WolfCore Dev.',
+    },
     conversor: {
       avisoLibreOfficeResumen: 'Konversi ini memakai LibreOffice yang sudah terpasang',
     },
@@ -993,6 +1021,10 @@ export const idExtra: TextosParciales = {
         'Pengguna mana pun di server dapat mengubahnya: hindari memberi izin tulis kepada «lainnya».',
     },
     lista: {
+      ohMyPosh: {
+        descripcion:
+          'Prompt PowerShell dengan pratinjau, cadangan, dan blok sendiri di profil Anda.',
+      },
       chmod: {
         nombre: 'Izin chmod',
         descripcion: 'Kotak centang, oktal, dan simbolis, untuk server Linux dan macOS.',

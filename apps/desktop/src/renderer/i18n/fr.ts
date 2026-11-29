@@ -4094,7 +4094,38 @@ export const fr: Textos = {
       avisoOtros:
         'Tout utilisateur du serveur pourrait le modifier : évitez de donner l’écriture à « autres ».',
     },
+    ohMyPosh: {
+      intro:
+        'Oh My Posh affiche une invite colorée avec des infos Git dans PowerShell. WolfCore Dev le télécharge depuis sa version officielle (empreinte vérifiée) et n’écrit qu’un bloc balisé dans votre profil, avec aperçu et copie.',
+      programa: 'Programme',
+      instalado: (version: string) => `Installé (version ${version})`,
+      noInstalado: 'Non installé',
+      alterado:
+        'Le fichier a changé depuis son installation : il ne sera pas utilisé. Réinstallez-le.',
+      instalar: 'Installer Oh My Posh',
+      instalando: 'Installation…',
+      perfil: 'Profil PowerShell',
+      perfilNoInstalado: 'non installé',
+      vistaPrevia: 'Aperçu du profil',
+      sinCambios: 'Aucun changement : le profil est déjà ainsi.',
+      poner: 'Écrire dans le profil',
+      quitar: 'Retirer le bloc',
+      aplicado: 'Profil mis à jour. Ouvrez un nouveau terminal pour le voir.',
+      copia: (ruta: string) => `Copie du profil précédent : ${ruta}`,
+      fuente: 'Police Nerd Font',
+      fuenteDetectada: 'Une Nerd Font est installée sur cet ordinateur.',
+      fuenteNo:
+        'Aucune Nerd Font détectée : sans elle, les icônes d’Oh My Posh s’affichent en carrés.',
+      fuenteGuia:
+        'WolfCore Dev n’installe pas de polices. Installez-en une pour votre utilisateur, sans administrateur : téléchargez-en une (par exemple Meslo LGM) sur nerdfonts.com, ouvrez le .ttf et cliquez sur « Installer », ou exécutez la commande ci-dessous dans PowerShell. Choisissez-la ensuite dans les paramètres de votre terminal.',
+      nota: 'WolfCore Dev n’exécute jamais votre profil : il écrit seulement le bloc entre les balises WolfCore Dev et le reste ne change pas.',
+      hayBloque: 'Ce profil contient déjà le bloc de WolfCore Dev.',
+    },
     lista: {
+      ohMyPosh: {
+        nombre: 'Oh My Posh',
+        descripcion: 'Invite PowerShell avec aperçu, copie et un bloc dédié dans votre profil.',
+      },
       chmod: {
         nombre: 'Permissions chmod',
         descripcion: 'Cases, octal et symbolique, pour les serveurs Linux et macOS.',

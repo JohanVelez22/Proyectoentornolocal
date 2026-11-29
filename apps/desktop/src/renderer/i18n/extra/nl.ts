@@ -36,6 +36,10 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.ohmyposh_no_instalado':
+        'Oh My Posh is niet geïnstalleerd: installeer het eerst.',
+      'herramientas.ohmyposh_alterado':
+        'Het programma Oh My Posh is na de installatie gewijzigd, dus uw profiel wordt niet geschreven. Installeer het opnieuw.',
       'herramientas.mejora_sin_gpu':
         'Er is geen Vulkan-compatibele GPU gevonden: de klassieke methode wordt gebruikt, en dat is geen AI.',
       'herramientas.redimension_medida':
@@ -855,6 +859,32 @@ export const nlExtra: TextosParciales = {
     hacerRespaldo: 'Nu een back-up maken',
   },
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh toont in PowerShell een kleurrijke prompt met Git-informatie. WolfCore Dev downloadt het van de officiële release (met gecontroleerde vingerafdruk) en schrijft alleen één gemarkeerd blok in uw profiel, met voorbeeld en back-up.',
+      programa: 'Programma',
+      instalado: (version: string) => `Geïnstalleerd (versie ${version})`,
+      noInstalado: 'Niet geïnstalleerd',
+      alterado:
+        'Het bestand is na de installatie gewijzigd en wordt daarom niet gebruikt. Installeer het opnieuw.',
+      instalar: 'Oh My Posh installeren',
+      instalando: 'Installeren…',
+      perfil: 'PowerShell-profiel',
+      perfilNoInstalado: 'niet geïnstalleerd',
+      vistaPrevia: 'Voorbeeld van het profiel',
+      sinCambios: 'Geen wijzigingen: het profiel is al zo.',
+      poner: 'In het profiel schrijven',
+      quitar: 'Blok verwijderen',
+      aplicado: 'Profiel bijgewerkt. Open een nieuwe terminal om het te zien.',
+      copia: (ruta: string) => `Kopie van het vorige profiel: ${ruta}`,
+      fuente: 'Nerd Font-lettertype',
+      fuenteDetectada: 'Er is een Nerd Font geïnstalleerd op deze computer.',
+      fuenteNo: 'Geen Nerd Font gevonden: zonder tonen de pictogrammen van Oh My Posh als vakjes.',
+      fuenteGuia:
+        'WolfCore Dev installeert geen lettertypen. Installeer er een voor uw gebruiker, zonder beheerder: download er een (bijvoorbeeld Meslo LGM) van nerdfonts.com, open het .ttf-bestand en klik op “Installeren”, of voer de onderstaande opdracht uit in PowerShell. Kies het daarna in de instellingen van uw terminal.',
+      nota: 'WolfCore Dev voert uw profiel nooit uit: het schrijft alleen het blok tussen de WolfCore Dev-markeringen en de rest blijft ongewijzigd.',
+      hayBloque: 'Dit profiel bevat al het WolfCore Dev-blok.',
+    },
     conversor: {
       avisoLibreOfficeResumen: 'Deze conversie gebruikt het al geïnstalleerde LibreOffice',
     },
@@ -1054,6 +1084,9 @@ export const nlExtra: TextosParciales = {
         'Elke gebruiker op de server kan het wijzigen: geef «anderen» liever geen schrijfrechten.',
     },
     lista: {
+      ohMyPosh: {
+        descripcion: 'PowerShell-prompt met voorbeeld, back-up en een eigen blok in uw profiel.',
+      },
       chmod: {
         nombre: 'chmod-machtigingen',
         descripcion: 'Selectievakjes, octaal en symbolisch, voor Linux- en macOS-servers.',

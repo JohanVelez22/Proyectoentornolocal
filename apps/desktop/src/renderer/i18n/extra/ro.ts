@@ -104,7 +104,47 @@ export const roExtra: TextosParciales = {
     idioma: 'Limbă',
     traduccionAutomatica: 'Traducere automată, revizuită',
   },
+  errores: {
+    codigos: {
+      'herramientas.ohmyposh_no_instalado': 'Oh My Posh nu este instalat: instalați-l mai întâi.',
+      'herramientas.ohmyposh_alterado':
+        'Programul Oh My Posh s-a schimbat după instalare, deci profilul dumneavoastră nu se scrie. Reinstalați-l.',
+    },
+  },
+
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh afișează în PowerShell un prompt colorat cu informații despre Git. WolfCore Dev îl descarcă din versiunea oficială (cu amprentă verificată) și scrie în profilul dumneavoastră doar un bloc marcat, cu previzualizare și copie de rezervă.',
+      programa: 'Program',
+      instalado: (version: string) => `Instalat (versiunea ${version})`,
+      noInstalado: 'Neinstalat',
+      alterado: 'Fișierul s-a schimbat după instalare, deci nu va fi folosit. Reinstalați-l.',
+      instalar: 'Instalează Oh My Posh',
+      instalando: 'Se instalează…',
+      perfil: 'Profil PowerShell',
+      perfilNoInstalado: 'neinstalat',
+      vistaPrevia: 'Previzualizarea profilului',
+      sinCambios: 'Fără modificări: profilul arată deja așa.',
+      poner: 'Scrie în profil',
+      quitar: 'Elimină blocul',
+      aplicado: 'Profil actualizat. Deschideți un terminal nou pentru a-l vedea.',
+      copia: (ruta: string) => `Copia profilului anterior: ${ruta}`,
+      fuente: 'Font Nerd Font',
+      fuenteDetectada: 'Pe acest calculator este instalat un Nerd Font.',
+      fuenteNo:
+        'Nu a fost detectat niciun Nerd Font: fără el, pictogramele Oh My Posh apar ca pătrate.',
+      fuenteGuia:
+        'WolfCore Dev nu instalează fonturi. Instalați unul pentru utilizatorul dumneavoastră, fără administrator: descărcați unul (de exemplu Meslo LGM) de pe nerdfonts.com, deschideți fișierul .ttf și apăsați „Instalare” sau rulați comanda de mai jos în PowerShell. Apoi alegeți-l în setările terminalului.',
+      nota: 'WolfCore Dev nu rulează niciodată profilul dumneavoastră: scrie doar blocul dintre marcajele WolfCore Dev, iar restul rămâne neschimbat.',
+      hayBloque: 'Acest profil are deja blocul WolfCore Dev.',
+    },
+    lista: {
+      ohMyPosh: {
+        descripcion:
+          'Prompt PowerShell cu previzualizare, copie de rezervă și un bloc propriu în profil.',
+      },
+    },
     chmod: {
       archivoPorDefecto: 'fișier',
       setgid:

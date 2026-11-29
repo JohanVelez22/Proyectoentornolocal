@@ -3993,7 +3993,38 @@ export const pt: Textos = {
       nota: 'No Windows não se aplica; serve para servidores Linux e macOS.',
       avisoOtros: 'Qualquer usuário do servidor poderia modificá-lo: evite dar escrita a «outros».',
     },
+    ohMyPosh: {
+      intro:
+        'O Oh My Posh mostra um prompt colorido com dados do Git no PowerShell. O WolfCore Dev o baixa do release oficial (com checksum verificado) e só grava um bloco marcado no seu perfil, com pré-visualização e cópia.',
+      programa: 'Programa',
+      instalado: (version: string) => `Instalado (versão ${version})`,
+      noInstalado: 'Não instalado',
+      alterado: 'O arquivo mudou desde a instalação, então não será usado. Instale-o novamente.',
+      instalar: 'Instalar o Oh My Posh',
+      instalando: 'Instalando…',
+      perfil: 'Perfil do PowerShell',
+      perfilNoInstalado: 'não instalado',
+      vistaPrevia: 'Pré-visualização do perfil',
+      sinCambios: 'Sem alterações: o perfil já está assim.',
+      poner: 'Gravar no perfil',
+      quitar: 'Remover o bloco',
+      aplicado: 'Perfil atualizado. Abra um terminal novo para ver.',
+      copia: (ruta: string) => `Cópia do perfil anterior: ${ruta}`,
+      fuente: 'Fonte Nerd Font',
+      fuenteDetectada: 'Há uma Nerd Font instalada neste computador.',
+      fuenteNo:
+        'Nenhuma Nerd Font foi detectada: sem ela, os ícones do Oh My Posh aparecem como quadrados.',
+      fuenteGuia:
+        'O WolfCore Dev não instala fontes. Instale uma para o seu usuário, sem administrador: baixe uma (por exemplo Meslo LGM) em nerdfonts.com, abra o .ttf e clique em “Instalar”, ou execute o comando abaixo no PowerShell. Depois escolha-a nas configurações do seu terminal.',
+      nota: 'O WolfCore Dev nunca executa o seu perfil: só grava o bloco entre as marcas do WolfCore Dev e o resto fica igual.',
+      hayBloque: 'Este perfil já tem o bloco do WolfCore Dev.',
+    },
     lista: {
+      ohMyPosh: {
+        nombre: 'Oh My Posh',
+        descripcion:
+          'Prompt do PowerShell com pré-visualização, cópia e bloco próprio no seu perfil.',
+      },
       chmod: {
         nombre: 'Permissões chmod',
         descripcion: 'Caixas, octal e simbólico, para servidores Linux e macOS.',

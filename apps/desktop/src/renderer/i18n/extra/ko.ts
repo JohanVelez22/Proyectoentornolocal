@@ -30,6 +30,10 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.ohmyposh_no_instalado':
+        'Oh My Posh가 설치되어 있지 않습니다. 먼저 설치해 주세요.',
+      'herramientas.ohmyposh_alterado':
+        'Oh My Posh 프로그램이 설치 후 변경되어 프로필에 기록하지 않습니다. 다시 설치해 주세요.',
       'herramientas.mejora_sin_gpu':
         'Vulkan을 지원하는 GPU를 찾을 수 없어 기존 방식을 사용합니다. 이는 AI가 아닙니다.',
       'herramientas.redimension_medida': '크기 조정 값이 올바르지 않습니다.',
@@ -787,6 +791,31 @@ export const koExtra: TextosParciales = {
     hacerRespaldo: '지금 백업',
   },
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh는 PowerShell에 색상과 Git 정보가 있는 프롬프트를 표시합니다. WolfCore Dev는 공식 릴리스에서 내려받고(체크섬 검증됨), 프로필에는 표시된 블록 하나만 기록하며 미리보기와 백업을 제공합니다.',
+      programa: '프로그램',
+      instalado: (version: string) => `설치됨(버전 ${version})`,
+      noInstalado: '설치되지 않음',
+      alterado: '설치한 뒤 파일이 변경되어 사용하지 않습니다. 다시 설치해 주세요.',
+      instalar: 'Oh My Posh 설치',
+      instalando: '설치 중…',
+      perfil: 'PowerShell 프로필',
+      perfilNoInstalado: '설치되지 않음',
+      vistaPrevia: '프로필 미리보기',
+      sinCambios: '변경 사항 없음: 프로필이 이미 이 상태입니다.',
+      poner: '프로필에 쓰기',
+      quitar: '블록 제거',
+      aplicado: '프로필을 업데이트했습니다. 새 터미널을 열어 확인하세요.',
+      copia: (ruta: string) => `이전 프로필 백업: ${ruta}`,
+      fuente: 'Nerd Font 글꼴',
+      fuenteDetectada: '이 컴퓨터에 Nerd Font가 설치되어 있습니다.',
+      fuenteNo: 'Nerd Font를 찾지 못했습니다. 없으면 Oh My Posh 아이콘이 네모로 표시됩니다.',
+      fuenteGuia:
+        'WolfCore Dev는 글꼴을 설치하지 않습니다. 관리자 권한 없이 사용자 계정에 설치해 주세요. nerdfonts.com에서 하나(예: Meslo LGM)를 내려받아 .ttf를 열고 “설치”를 누르거나, 아래 명령을 PowerShell에서 실행하세요. 그런 다음 터미널 설정에서 선택하세요.',
+      nota: 'WolfCore Dev는 프로필을 절대 실행하지 않습니다. WolfCore Dev 표시 사이에 블록만 기록하고 나머지는 그대로 둡니다.',
+      hayBloque: '이 프로필에는 이미 WolfCore Dev 블록이 있습니다.',
+    },
     conversor: {
       avisoLibreOfficeResumen: '이 변환은 이미 설치된 LibreOffice를 사용합니다',
     },
@@ -982,6 +1011,9 @@ export const koExtra: TextosParciales = {
         '서버의 모든 사용자가 수정할 수 있습니다. 「기타 사용자」에게 쓰기 권한을 주지 마십시오.',
     },
     lista: {
+      ohMyPosh: {
+        descripcion: '미리보기, 백업, 전용 블록을 갖춘 PowerShell 프롬프트.',
+      },
       chmod: {
         nombre: 'chmod 권한',
         descripcion: '체크박스, 8진수, 기호 표기. Linux 및 macOS 서버용.',

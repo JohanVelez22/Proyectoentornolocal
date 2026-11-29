@@ -30,6 +30,9 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'herramientas.ohmyposh_no_instalado': '未安装 Oh My Posh：请先安装。',
+      'herramientas.ohmyposh_alterado':
+        'Oh My Posh 程序在安装后发生了变化，因此不会写入您的配置文件。请重新安装。',
       'herramientas.mejora_sin_gpu': '未找到支持 Vulkan 的 GPU：将使用传统方法，这不是 AI。',
       'herramientas.redimension_medida': '调整大小所给的尺寸无效。',
       'herramientas.redimension_salida': '结果（{ancho}×{alto} px）将超过安全上限（{maximo}）。',
@@ -712,6 +715,31 @@ export const zhExtra: TextosParciales = {
     hacerRespaldo: '立即备份',
   },
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh 会在 PowerShell 中显示带颜色和 Git 信息的提示符。WolfCore Dev 从其官方发布版下载（已校验指纹），并且只在您的配置文件中写入一个带标记的代码块，提供预览和备份。',
+      programa: '程序',
+      instalado: (version: string) => `已安装（版本 ${version}）`,
+      noInstalado: '未安装',
+      alterado: '文件在安装后发生了变化，因此不会使用。请重新安装。',
+      instalar: '安装 Oh My Posh',
+      instalando: '正在安装…',
+      perfil: 'PowerShell 配置文件',
+      perfilNoInstalado: '未安装',
+      vistaPrevia: '配置文件预览',
+      sinCambios: '没有更改：配置文件已是此状态。',
+      poner: '写入配置文件',
+      quitar: '移除代码块',
+      aplicado: '配置文件已更新。请打开新的终端查看。',
+      copia: (ruta: string) => `原配置文件的备份：${ruta}`,
+      fuente: 'Nerd Font 字体',
+      fuenteDetectada: '此电脑已安装 Nerd Font。',
+      fuenteNo: '未检测到 Nerd Font：没有它，Oh My Posh 的图标会显示为方框。',
+      fuenteGuia:
+        'WolfCore Dev 不会安装字体。请为您的用户安装一个（无需管理员权限）：从 nerdfonts.com 下载（例如 Meslo LGM），打开 .ttf 并点击“安装”，或在 PowerShell 中运行下面的命令。然后在终端设置中选择它。',
+      nota: 'WolfCore Dev 从不运行您的配置文件：它只在 WolfCore Dev 标记之间写入代码块，其余内容保持不变。',
+      hayBloque: '此配置文件已包含 WolfCore Dev 代码块。',
+    },
     conversor: {
       avisoLibreOfficeResumen: '此转换使用已安装的 LibreOffice',
     },
@@ -903,6 +931,9 @@ export const zhExtra: TextosParciales = {
       avisoOtros: '服务器上的任何用户都可能修改它：请避免给“其他人”写入权限。',
     },
     lista: {
+      ohMyPosh: {
+        descripcion: '带预览、备份和专属代码块的 PowerShell 提示符。',
+      },
       chmod: {
         nombre: 'chmod 权限',
         descripcion: '复选框、八进制和符号表示，适用于 Linux 和 macOS 服务器。',

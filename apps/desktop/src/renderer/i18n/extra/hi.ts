@@ -32,6 +32,9 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'herramientas.ohmyposh_no_instalado': 'Oh My Posh इंस्टॉल नहीं है: पहले उसे इंस्टॉल करें।',
+      'herramientas.ohmyposh_alterado':
+        'Oh My Posh प्रोग्राम इंस्टॉल के बाद बदल गया है, इसलिए आपकी प्रोफ़ाइल में कुछ नहीं लिखा गया। कृपया उसे फिर से इंस्टॉल करें।',
       'herramientas.mejora_sin_gpu':
         'Vulkan के साथ संगत कोई GPU नहीं मिला: पारंपरिक विधि का उपयोग होगा, जो AI नहीं है।',
       'herramientas.redimension_medida': 'आकार बदलने के लिए दिया गया माप मान्य नहीं है।',
@@ -761,6 +764,32 @@ export const hiExtra: TextosParciales = {
     hacerRespaldo: 'अभी बैकअप लें',
   },
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh PowerShell में रंगीन प्रॉम्प्ट और Git की जानकारी दिखाता है। WolfCore Dev इसे आधिकारिक रिलीज़ से डाउनलोड करता है (जाँचा हुआ चेकसम) और आपकी प्रोफ़ाइल में केवल एक चिह्नित ब्लॉक लिखता है, पूर्वावलोकन और बैकअप के साथ।',
+      programa: 'प्रोग्राम',
+      instalado: (version: string) => `इंस्टॉल किया गया (संस्करण ${version})`,
+      noInstalado: 'इंस्टॉल नहीं है',
+      alterado:
+        'इंस्टॉल करने के बाद फ़ाइल बदल गई है, इसलिए उसका उपयोग नहीं किया जाएगा। कृपया इसे फिर से इंस्टॉल करें।',
+      instalar: 'Oh My Posh इंस्टॉल करें',
+      instalando: 'इंस्टॉल हो रहा है…',
+      perfil: 'PowerShell प्रोफ़ाइल',
+      perfilNoInstalado: 'इंस्टॉल नहीं है',
+      vistaPrevia: 'प्रोफ़ाइल का पूर्वावलोकन',
+      sinCambios: 'कोई बदलाव नहीं: प्रोफ़ाइल पहले से ऐसी ही है।',
+      poner: 'प्रोफ़ाइल में लिखें',
+      quitar: 'ब्लॉक हटाएँ',
+      aplicado: 'प्रोफ़ाइल अपडेट हो गई। देखने के लिए नया टर्मिनल खोलें।',
+      copia: (ruta: string) => `पिछली प्रोफ़ाइल का बैकअप: ${ruta}`,
+      fuente: 'Nerd Font फ़ॉन्ट',
+      fuenteDetectada: 'इस कंप्यूटर पर एक Nerd Font इंस्टॉल है।',
+      fuenteNo: 'कोई Nerd Font नहीं मिला: इसके बिना Oh My Posh के आइकन डिब्बों जैसे दिखते हैं।',
+      fuenteGuia:
+        'WolfCore Dev फ़ॉन्ट इंस्टॉल नहीं करता। एडमिनिस्ट्रेटर के बिना, अपने उपयोगकर्ता के लिए एक इंस्टॉल करें: nerdfonts.com से कोई फ़ॉन्ट (जैसे Meslo LGM) डाउनलोड करें, .ttf खोलें और “इंस्टॉल” दबाएँ, या नीचे दिया कमांड PowerShell में चलाएँ। फिर उसे अपने टर्मिनल की सेटिंग में चुनें।',
+      nota: 'WolfCore Dev आपकी प्रोफ़ाइल कभी नहीं चलाता: वह केवल WolfCore Dev के चिह्नों के बीच ब्लॉक लिखता है, बाकी सब जैसा है वैसा रहता है।',
+      hayBloque: 'इस प्रोफ़ाइल में WolfCore Dev का ब्लॉक पहले से है।',
+    },
     conversor: {
       avisoLibreOfficeResumen: 'यह रूपांतरण पहले से इंस्टॉल LibreOffice का उपयोग करता है',
     },
@@ -953,6 +982,9 @@ export const hiExtra: TextosParciales = {
       avisoOtros: 'सर्वर का कोई भी उपयोगकर्ता इसे बदल सकता है: «अन्य» को लिखने की अनुमति देने से बचें।',
     },
     lista: {
+      ohMyPosh: {
+        descripcion: 'पूर्वावलोकन, बैकअप और अपने ब्लॉक के साथ PowerShell प्रॉम्प्ट।',
+      },
       chmod: {
         nombre: 'chmod अनुमतियाँ',
         descripcion: 'चेकबॉक्स, ऑक्टल और प्रतीकात्मक रूप, Linux और macOS सर्वरों के लिए।',

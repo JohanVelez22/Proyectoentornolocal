@@ -41,6 +41,9 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'herramientas.ohmyposh_no_instalado': 'Oh My Posh не встановлено: спершу встановіть його.',
+      'herramientas.ohmyposh_alterado':
+        'Програма Oh My Posh змінилася після встановлення, тому ваш профіль не записано. Встановіть її знову.',
       'herramientas.mejora_sin_gpu':
         'Не знайдено GPU, сумісного з Vulkan: використовується класичний метод, це не ШІ.',
       'herramientas.redimension_medida': 'Указаний розмір для зміни масштабу недійсний.',
@@ -819,6 +822,33 @@ export const ukExtra: TextosParciales = {
     hacerRespaldo: 'Зробити резервну копію',
   },
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh показує в PowerShell кольорове запрошення з даними Git. WolfCore Dev завантажує його з офіційного релізу (з перевіреною контрольною сумою) і записує у ваш профіль лише один позначений блок — із попереднім переглядом і копією.',
+      programa: 'Програма',
+      instalado: (version: string) => `Встановлено (версія ${version})`,
+      noInstalado: 'Не встановлено',
+      alterado:
+        'Файл змінився після встановлення, тому його не буде використано. Встановіть його знову.',
+      instalar: 'Встановити Oh My Posh',
+      instalando: 'Встановлення…',
+      perfil: 'Профіль PowerShell',
+      perfilNoInstalado: 'не встановлено',
+      vistaPrevia: 'Попередній перегляд профілю',
+      sinCambios: 'Без змін: профіль уже такий.',
+      poner: 'Записати в профіль',
+      quitar: 'Видалити блок',
+      aplicado: 'Профіль оновлено. Відкрийте новий термінал, щоб побачити результат.',
+      copia: (ruta: string) => `Копія попереднього профілю: ${ruta}`,
+      fuente: 'Шрифт Nerd Font',
+      fuenteDetectada: 'На цьому комп’ютері встановлено шрифт Nerd Font.',
+      fuenteNo:
+        'Шрифт Nerd Font не виявлено: без нього значки Oh My Posh відображаються квадратами.',
+      fuenteGuia:
+        'WolfCore Dev не встановлює шрифти. Встановіть шрифт для свого користувача, без прав адміністратора: завантажте його (наприклад, Meslo LGM) на nerdfonts.com, відкрийте .ttf і натисніть «Встановити» або виконайте команду нижче в PowerShell. Потім виберіть його в налаштуваннях термінала.',
+      nota: 'WolfCore Dev ніколи не запускає ваш профіль: він лише записує блок між позначками WolfCore Dev, решта лишається без змін.',
+      hayBloque: 'У цьому профілі вже є блок WolfCore Dev.',
+    },
     conversor: {
       avisoLibreOfficeResumen: 'Це перетворення використовує вже встановлений LibreOffice',
     },
@@ -1015,6 +1045,10 @@ export const ukExtra: TextosParciales = {
         'Будь-який користувач сервера зможе його змінити: не надавайте право запису групі «інші».',
     },
     lista: {
+      ohMyPosh: {
+        descripcion:
+          'Запрошення PowerShell із попереднім переглядом, копією та власним блоком у вашому профілі.',
+      },
       chmod: {
         nombre: 'Права chmod',
         descripcion: 'Прапорці, вісімковий і символьний запис, для серверів Linux і macOS.',

@@ -106,7 +106,48 @@ export const csExtra: TextosParciales = {
     idioma: 'Jazyk',
     traduccionAutomatica: 'Strojový překlad, zkontrolováno',
   },
+  errores: {
+    codigos: {
+      'herramientas.ohmyposh_no_instalado':
+        'Oh My Posh není nainstalován: nejprve jej nainstalujte.',
+      'herramientas.ohmyposh_alterado':
+        'Program Oh My Posh se od instalace změnil, proto se Váš profil nezapíše. Nainstalujte jej znovu.',
+    },
+  },
+
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh zobrazuje v PowerShellu barevný příkazový řádek s údaji o Gitu. WolfCore Dev jej stahuje z oficiálního vydání (s ověřeným otiskem) a do Vašeho profilu zapíše jen jeden označený blok, s náhledem a zálohou.',
+      programa: 'Program',
+      instalado: (version: string) => `Nainstalováno (verze ${version})`,
+      noInstalado: 'Nenainstalováno',
+      alterado: 'Soubor se od instalace změnil, proto se nepoužije. Nainstalujte jej znovu.',
+      instalar: 'Nainstalovat Oh My Posh',
+      instalando: 'Instalace…',
+      perfil: 'Profil PowerShellu',
+      perfilNoInstalado: 'nenainstalováno',
+      vistaPrevia: 'Náhled profilu',
+      sinCambios: 'Beze změn: profil už takto vypadá.',
+      poner: 'Zapsat do profilu',
+      quitar: 'Odebrat blok',
+      aplicado: 'Profil byl aktualizován. Otevřete nový terminál a uvidíte jej.',
+      copia: (ruta: string) => `Záloha předchozího profilu: ${ruta}`,
+      fuente: 'Písmo Nerd Font',
+      fuenteDetectada: 'V tomto počítači je nainstalováno písmo Nerd Font.',
+      fuenteNo:
+        'Písmo Nerd Font nebylo nalezeno: bez něj se ikony Oh My Posh zobrazí jako čtverečky.',
+      fuenteGuia:
+        'WolfCore Dev písma neinstaluje. Nainstalujte si jedno pro svého uživatele, bez oprávnění správce: stáhněte jej (například Meslo LGM) z nerdfonts.com, otevřete soubor .ttf a klikněte na „Nainstalovat“, nebo spusťte níže uvedený příkaz v PowerShellu. Poté jej vyberte v nastavení terminálu.',
+      nota: 'WolfCore Dev Váš profil nikdy nespouští: zapíše jen blok mezi značky WolfCore Dev a vše ostatní zůstane beze změny.',
+      hayBloque: 'Tento profil už obsahuje blok WolfCore Dev.',
+    },
+    lista: {
+      ohMyPosh: {
+        descripcion:
+          'Příkazový řádek PowerShellu s náhledem, zálohou a vlastním blokem ve Vašem profilu.',
+      },
+    },
     chmod: {
       archivoPorDefecto: 'soubor',
       setgid:

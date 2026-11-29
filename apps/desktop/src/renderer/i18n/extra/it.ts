@@ -35,6 +35,9 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.ohmyposh_no_instalado': 'Oh My Posh non è installato: lo installi prima.',
+      'herramientas.ohmyposh_alterado':
+        'Il programma Oh My Posh è cambiato dopo l’installazione, quindi il suo profilo non viene scritto. Lo reinstalli.',
       'herramientas.mejora_sin_gpu':
         'Non è stata trovata una GPU compatibile con Vulkan: viene usato il metodo classico, che non è IA.',
       'herramientas.redimension_medida': 'La misura per il ridimensionamento non è valida.',
@@ -846,6 +849,31 @@ export const itExtra: TextosParciales = {
     hacerRespaldo: 'Eseguire il backup ora',
   },
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh mostra in PowerShell un prompt colorato con informazioni su Git. WolfCore Dev lo scarica dalla release ufficiale (con impronta verificata) e scrive solo un blocco contrassegnato nel suo profilo, con anteprima e copia.',
+      programa: 'Programma',
+      instalado: (version: string) => `Installato (versione ${version})`,
+      noInstalado: 'Non installato',
+      alterado: 'Il file è cambiato dopo l’installazione, quindi non verrà usato. Lo reinstalli.',
+      instalar: 'Installa Oh My Posh',
+      instalando: 'Installazione…',
+      perfil: 'Profilo PowerShell',
+      perfilNoInstalado: 'non installato',
+      vistaPrevia: 'Anteprima del profilo',
+      sinCambios: 'Nessuna modifica: il profilo è già così.',
+      poner: 'Scrivi nel profilo',
+      quitar: 'Rimuovi il blocco',
+      aplicado: 'Profilo aggiornato. Apra un nuovo terminale per vederlo.',
+      copia: (ruta: string) => `Copia del profilo precedente: ${ruta}`,
+      fuente: 'Font Nerd Font',
+      fuenteDetectada: 'Su questo computer è installata una Nerd Font.',
+      fuenteNo: 'Nessuna Nerd Font rilevata: senza, le icone di Oh My Posh appaiono come quadrati.',
+      fuenteGuia:
+        'WolfCore Dev non installa font. Ne installi uno per il suo utente, senza amministratore: scarichi un font (per esempio Meslo LGM) da nerdfonts.com, apra il .ttf e faccia clic su «Installa», oppure esegua il comando qui sotto in PowerShell. Poi lo scelga nelle impostazioni del terminale.',
+      nota: 'WolfCore Dev non esegue mai il suo profilo: scrive solo il blocco tra i contrassegni di WolfCore Dev e il resto resta uguale.',
+      hayBloque: 'Questo profilo ha già il blocco di WolfCore Dev.',
+    },
     conversor: {
       avisoLibreOfficeResumen: 'Questa conversione usa LibreOffice, già installato',
     },
@@ -1044,6 +1072,10 @@ export const itExtra: TextosParciales = {
         'Qualsiasi utente del server potrebbe modificarlo: eviti di dare scrittura a «altri».',
     },
     lista: {
+      ohMyPosh: {
+        descripcion:
+          'Prompt di PowerShell con anteprima, copia e un blocco proprio nel suo profilo.',
+      },
       chmod: {
         nombre: 'Permessi chmod',
         descripcion: 'Caselle, ottale e simbolico, per server Linux e macOS.',

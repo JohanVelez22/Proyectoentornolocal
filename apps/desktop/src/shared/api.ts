@@ -62,6 +62,10 @@ import type {
   ImagenLeida,
   ModoRedimension,
   EstadoMejora,
+  EstadoOhMyPosh,
+  IdPerfilPowerShell,
+  AccionOhMyPosh,
+  VistaOhMyPosh,
   Estimacion,
   FactorMejora,
   ModoMejora,
@@ -1729,6 +1733,21 @@ export interface ApiEntorno {
     ): Promise<{ archivo: string; bytes: number }>;
     /** Estado de la mejora con IA: instalada o no, GPU con Vulkan, tile y motor (`ia` o `clasico`). */
     mejoraEstado(): Promise<EstadoMejora>;
+    /** Oh My Posh guiado (F6): programa instalado, perfiles de PowerShell y fuente Nerd Font. Solo lee. */
+    ohMyPoshEstado(): Promise<EstadoOhMyPosh>;
+    /**
+     * Instala Oh My Posh desde su release oficial (URL y SHA-256 fijados en el catálogo). Sin huella
+     * falla con `catalogo.sin_huella` antes de descargar; nunca se confirma «sin huella».
+     */
+    ohMyPoshInstalar(): Promise<void>;
+    /** Vista previa del perfil (antes y después, con huella). No escribe nada ni ejecuta el perfil. */
+    ohMyPoshVista(perfil: IdPerfilPowerShell, accion: AccionOhMyPosh): Promise<VistaOhMyPosh>;
+    /** Escribe exactamente lo que mostró la vista previa (huella), con copia con fecha y escritura atómica. */
+    ohMyPoshAplicar(
+      perfil: IdPerfilPowerShell,
+      accion: AccionOhMyPosh,
+      huella: string,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
     /**
      * Instala el programa de mejora desde el catálogo (release oficial, con huella). Mientras la
      * entrada no tenga huella oficial fijada falla con `catalogo.sin_huella` sin descargar nada.
@@ -2480,6 +2499,10 @@ export const RUTAS_IPC = [
   'herramientas.guardarImagenJunto',
   'herramientas.guardarSvg',
   'herramientas.mejoraEstado',
+  'herramientas.ohMyPoshEstado',
+  'herramientas.ohMyPoshInstalar',
+  'herramientas.ohMyPoshVista',
+  'herramientas.ohMyPoshAplicar',
   'herramientas.mejoraInstalar',
   'herramientas.mejoraEjecutar',
   'herramientas.mejoraCancelar',

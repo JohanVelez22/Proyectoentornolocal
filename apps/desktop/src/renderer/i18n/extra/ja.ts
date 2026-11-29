@@ -31,6 +31,10 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.ohmyposh_no_instalado':
+        'Oh My Posh がインストールされていません。先にインストールしてください。',
+      'herramientas.ohmyposh_alterado':
+        'Oh My Posh プログラムがインストール後に変更されたため、プロファイルには書き込みません。もう一度インストールしてください。',
       'herramientas.mejora_sin_gpu':
         'Vulkan 対応の GPU が見つかりません。従来の方法を使用します（AI ではありません）。',
       'herramientas.redimension_medida': 'リサイズのサイズ指定が正しくありません。',
@@ -814,6 +818,32 @@ export const jaExtra: TextosParciales = {
     hacerRespaldo: '今すぐバックアップ',
   },
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh は PowerShell に色付きで Git 情報を表示するプロンプトです。WolfCore Dev は公式リリースからダウンロードし（ハッシュ検証済み）、プロファイルにはマーク付きのブロックを 1 つだけ書き込みます。プレビューとバックアップ付きです。',
+      programa: 'プログラム',
+      instalado: (version: string) => `インストール済み（バージョン ${version}）`,
+      noInstalado: '未インストール',
+      alterado:
+        'インストール後にファイルが変更されたため、使用されません。もう一度インストールしてください。',
+      instalar: 'Oh My Posh をインストール',
+      instalando: 'インストール中…',
+      perfil: 'PowerShell プロファイル',
+      perfilNoInstalado: '未インストール',
+      vistaPrevia: 'プロファイルのプレビュー',
+      sinCambios: '変更なし：プロファイルはすでにこの状態です。',
+      poner: 'プロファイルに書き込む',
+      quitar: 'ブロックを削除',
+      aplicado: 'プロファイルを更新しました。新しいターミナルを開いて確認してください。',
+      copia: (ruta: string) => `以前のプロファイルのコピー：${ruta}`,
+      fuente: 'Nerd Font フォント',
+      fuenteDetectada: 'このコンピューターには Nerd Font がインストールされています。',
+      fuenteNo: 'Nerd Font が見つかりません。ないと Oh My Posh のアイコンが四角で表示されます。',
+      fuenteGuia:
+        'WolfCore Dev はフォントをインストールしません。管理者権限なしで、ご自身のユーザーにインストールしてください。nerdfonts.com から（例：Meslo LGM）ダウンロードして .ttf を開き「インストール」をクリックするか、下のコマンドを PowerShell で実行します。その後、ターミナルの設定で選択してください。',
+      nota: 'WolfCore Dev はプロファイルを実行しません。WolfCore Dev のマークの間にブロックを書き込むだけで、ほかは変更しません。',
+      hayBloque: 'このプロファイルにはすでに WolfCore Dev のブロックがあります。',
+    },
     conversor: {
       avisoLibreOfficeResumen: 'この変換はインストール済みの LibreOffice を使用します',
     },
@@ -1011,6 +1041,9 @@ export const jaExtra: TextosParciales = {
         'サーバーのどのユーザーでも変更できてしまいます。「その他」に書き込み権限を与えないでください。',
     },
     lista: {
+      ohMyPosh: {
+        descripcion: 'プレビュー、バックアップ、専用ブロック付きの PowerShell プロンプト。',
+      },
       chmod: {
         nombre: 'chmod パーミッション',
         descripcion: 'チェックボックス、8進数、シンボリック表記。Linux と macOS のサーバー向け。',

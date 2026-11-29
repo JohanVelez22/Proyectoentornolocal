@@ -104,7 +104,47 @@ export const svExtra: TextosParciales = {
     idioma: 'Språk',
     traduccionAutomatica: 'Maskinöversättning, granskad',
   },
+  errores: {
+    codigos: {
+      'herramientas.ohmyposh_no_instalado': 'Oh My Posh är inte installerat: installera det först.',
+      'herramientas.ohmyposh_alterado':
+        'Oh My Posh-programmet har ändrats sedan installationen, så Er profil skrivs inte. Installera det igen.',
+    },
+  },
+
   herramientas: {
+    ohMyPosh: {
+      intro:
+        'Oh My Posh visar en färgglad prompt med Git-information i PowerShell. WolfCore Dev hämtar det från den officiella utgåvan (med verifierat kontrollsumma) och skriver bara ett markerat block i Er profil, med förhandsgranskning och säkerhetskopia.',
+      programa: 'Program',
+      instalado: (version: string) => `Installerat (version ${version})`,
+      noInstalado: 'Inte installerat',
+      alterado:
+        'Filen har ändrats sedan installationen och används därför inte. Installera den igen.',
+      instalar: 'Installera Oh My Posh',
+      instalando: 'Installerar…',
+      perfil: 'PowerShell-profil',
+      perfilNoInstalado: 'inte installerat',
+      vistaPrevia: 'Förhandsgranskning av profilen',
+      sinCambios: 'Inga ändringar: profilen ser redan ut så här.',
+      poner: 'Skriv till profilen',
+      quitar: 'Ta bort blocket',
+      aplicado: 'Profilen är uppdaterad. Öppna en ny terminal för att se den.',
+      copia: (ruta: string) => `Kopia av den tidigare profilen: ${ruta}`,
+      fuente: 'Nerd Font-teckensnitt',
+      fuenteDetectada: 'Ett Nerd Font är installerat på den här datorn.',
+      fuenteNo: 'Inget Nerd Font hittades: utan det visas Oh My Posh-ikonerna som rutor.',
+      fuenteGuia:
+        'WolfCore Dev installerar inte teckensnitt. Installera ett för Er användare, utan administratör: hämta ett (till exempel Meslo LGM) från nerdfonts.com, öppna .ttf-filen och klicka på ”Installera”, eller kör kommandot nedan i PowerShell. Välj det sedan i terminalens inställningar.',
+      nota: 'WolfCore Dev kör aldrig Er profil: det skriver bara blocket mellan WolfCore Dev-märkena och allt annat förblir som det var.',
+      hayBloque: 'Den här profilen har redan WolfCore Dev-blocket.',
+    },
+    lista: {
+      ohMyPosh: {
+        descripcion:
+          'PowerShell-prompt med förhandsgranskning, säkerhetskopia och ett eget block i profilen.',
+      },
+    },
     chmod: {
       archivoPorDefecto: 'fil',
       setgid: 'setgid: körs med gruppens behörigheter; i en mapp ärver allt nyskapat gruppen',

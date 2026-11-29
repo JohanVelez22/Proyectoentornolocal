@@ -45,7 +45,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'captura',
     'grabarPantalla',
   ],
-  sistema: ['limpiezaDisco', 'tiempo', 'chmod'],
+  sistema: ['limpiezaDisco', 'tiempo', 'chmod', 'ohMyPosh'],
 };
 
 /** Todas las tarjetas en el orden en que se ven. */
