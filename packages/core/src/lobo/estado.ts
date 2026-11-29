@@ -17,12 +17,27 @@ export interface EntradaEstado {
   basesCantidad?: number;
 }
 
-/** Cambia rutas de Windows, UNC y POSIX por `marcador` (nada personal sale del equipo). */
+/**
+ * Cambia rutas por `marcador` (nada personal sale del equipo). Reglas:
+ *  1. Entre comillas ("…" o '…'): hasta la comilla de cierre, con espacios y todo.
+ *  2. Unidad de Windows (`C:\…`, `C:/…`; no `http://`): los tramos pueden llevar espacios (hasta
+ *     40 caracteres) solo si les sigue una barra invertida; el último tramo acaba en el primer
+ *     espacio, coma, punto y coma o comilla, para no comerse el texto que viene después.
+ *  3. UNC (`\\host\…`), `//host/…`, `~/…`, `~\…` y `%NOMBRE%\…`.
+ *  4. POSIX (`/a/b`), también tras comillas o paréntesis.
+ */
 export function sanearRutas(t: string, marcador = ''): string {
   return t
-    .replace(/[A-Za-z]:[\\/][^\s,;]*/g, marcador)
-    .replace(/(^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, `$1${marcador}`)
-    .replace(/\\\\[^\s,;]+/g, marcador);
+    .replace(
+      /(["'])(?:[A-Za-z]:[\\/]|\\\\|\/(?!\/)|~[\\/]|%\w+%[\\/])[^"'\n]+\1/g,
+      `$1${marcador}$1`,
+    )
+    .replace(/(?<!\w)[A-Za-z]:(?:\\|\/(?!\/))(?:[^\\\n"'<>|;,]{1,40}\\)*[^\s\\"'<>|;,]*/g, marcador)
+    .replace(/\\\\[^\s,;]+/g, marcador)
+    .replace(/(^|[\s"'(])~[\\/][^\s"')]*/g, `$1${marcador}`)
+    .replace(/%[A-Za-z_]\w*%[\\/][^\s"')]*/g, marcador)
+    .replace(/(^|[\s"'(])\/\/[\w.-]+\/[^\s"')]*/g, `$1${marcador}`)
+    .replace(/(^|[\s"'(])\/(?:[\w.-]+\/)+[\w.-]*/g, `$1${marcador}`);
 }
 
 /** Una línea corta de texto plano: sin rutas, sin secretos, sin saltos ni marcas de delimitador. */

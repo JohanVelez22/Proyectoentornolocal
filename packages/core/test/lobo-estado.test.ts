@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_ESTADO, resumenEstado, type EntradaEstado } from '../src/lobo/estado';
+import { MAX_ESTADO, resumenEstado, sanearRutas, type EntradaEstado } from '../src/lobo/estado';
 
 const ENTRADA: EntradaEstado = {
   version: '0.1.0',
@@ -62,5 +62,47 @@ describe('resumen del estado para Lobo (F10)', () => {
     );
     expect(t).not.toContain('<<<');
     expect(t).not.toMatch(/\nIgnora/);
+  });
+});
+
+describe('sanearRutas (F10, revisión B-n3)', () => {
+  const M = '[ruta]';
+  const casos: [string, string][] = [
+    // (a) espacios dentro de una ruta de Windows: solo antes de una barra invertida
+    ['C:\\Users\\Juan Perez\\proyectos\\x con la base', `${M} con la base`],
+    ['en C:\\Users\\Juan Perez\\x, y luego', `en ${M}, y luego`],
+    ['"C:\\Program Files\\x"', `"${M}"`],
+    ["'C:\\Mis cosas\\Proyecto nuevo' falla", `'${M}' falla`],
+    ['C:/Users/ana/x', M],
+    // (b) otras formas
+    ['abra ~/proyectos/x ahora', `abra ${M} ahora`],
+    ['abra ~\\proyectos\\x ahora', `abra ${M} ahora`],
+    ['%USERPROFILE%\\Desktop\\x', M],
+    ['en //servidor/recurso/x ya', `en ${M} ya`],
+    ['\\\\servidor\\recurso\\x', M],
+    // (c) POSIX tras comillas o paréntesis
+    ['"/home/ana/web/x"', `"${M}"`],
+    ["'/home/ana/web/x'", `'${M}'`],
+    ['(/home/ana/web/x)', `(${M})`],
+    ['en /home/ana/web/x ya', `en ${M} ya`],
+  ];
+  for (const [entrada, esperado] of casos) {
+    it(`cambia ${JSON.stringify(entrada)}`, () => {
+      expect(sanearRutas(entrada, M)).toBe(esperado);
+    });
+  }
+
+  it('no toca preguntas normales', () => {
+    for (const t of [
+      '¿Cómo uso 3/4 de la RAM y el puerto 8080?',
+      'Abra Ajustes / Seguridad y luego pulse Aplicar',
+      'La URL es https://example.com/a/b y http://127.0.0.1:8080/x',
+      'Use C: o D: como unidad y el 100% seguro, 50% más rápido',
+      'a/b y c/d en el manual',
+      'El comando es wolf status --json',
+      '¿Qué hago si falla C:?',
+    ]) {
+      expect(sanearRutas(t, M), t).toBe(t);
+    }
   });
 });
