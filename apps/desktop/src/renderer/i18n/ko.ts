@@ -2639,8 +2639,6 @@ export const ko: TextosParciales = {
       copiarEnv: '블록 복사',
       copiarDato: (dato: string) => `${dato} 복사`,
     },
-    etapaB:
-      'Hermes Agent, Claude Code 및 Codex는 단계 B에서 클릭 한 번으로 이 모델들에 연결할 수 있게 됩니다.',
   },
   proyectos: {
     titulo: '프로젝트',

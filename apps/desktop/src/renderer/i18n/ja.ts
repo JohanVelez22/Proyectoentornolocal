@@ -2677,7 +2677,6 @@ export const ja: TextosParciales = {
       copiarEnv: 'ブロックをコピー',
       copiarDato: (dato: string) => `${dato}をコピー`,
     },
-    etapaB: 'Hermes Agent、Claude Code、Codex はステージBでワンクリック接続できるようになります。',
   },
   proyectos: {
     titulo: 'プロジェクト',

@@ -2582,7 +2582,6 @@ export const hi: TextosParciales = {
       copiarEnv: 'ब्लॉक कॉपी करें',
       copiarDato: (dato: string) => `${dato} कॉपी करें`,
     },
-    etapaB: 'चरण B में Hermes Agent, Claude Code और Codex एक क्लिक से इन मॉडल से कनेक्ट हो सकेंगे।',
   },
   proyectos: {
     titulo: 'प्रोजेक्ट',

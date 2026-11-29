@@ -2718,8 +2718,6 @@ export const nl: TextosParciales = {
       copiarEnv: 'Blok kopiëren',
       copiarDato: (dato: string) => `${dato} kopiëren`,
     },
-    etapaB:
-      'Hermes Agent, Claude Code en Codex kunnen in Fase B met één klik verbinding maken met deze modellen.',
   },
   proyectos: {
     titulo: 'Projecten',

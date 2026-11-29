@@ -2412,7 +2412,6 @@ export const zh: TextosParciales = {
       copiarEnv: '复制配置块',
       copiarDato: (dato: string) => `复制 ${dato}`,
     },
-    etapaB: '在阶段 B 中，Hermes Agent、Claude Code 和 Codex 将支持一键连接到这些模型。',
   },
   proyectos: {
     titulo: '项目',

@@ -2661,8 +2661,6 @@ export const uk: TextosParciales = {
       copiarEnv: 'Скопіювати блок',
       copiarDato: (dato: string) => `Скопіювати ${dato}`,
     },
-    etapaB:
-      'Hermes Agent, Claude Code і Codex зможуть підключатися до цих моделей в один клік на Етапі B.',
   },
   proyectos: {
     titulo: 'Проєкти',

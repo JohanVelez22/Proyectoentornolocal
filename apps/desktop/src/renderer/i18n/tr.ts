@@ -2631,8 +2631,6 @@ export const tr: TextosParciales = {
       copiarEnv: 'Bloğu kopyala',
       copiarDato: (dato: string) => `${dato} kopyala`,
     },
-    etapaB:
-      'Hermes Agent, Claude Code ve Codex, Aşama B’de tek tıklamayla bu modellere bağlanabilecektir.',
   },
   proyectos: {
     titulo: 'Projeler',

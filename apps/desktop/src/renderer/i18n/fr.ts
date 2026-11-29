@@ -3424,8 +3424,6 @@ export const fr: Textos = {
       copiarEnv: 'Copier le bloc',
       copiarDato: (dato: string) => `Copier ${dato}`,
     },
-    etapaB:
-      'Hermes Agent, Claude Code et Codex pourront se connecter à ces modèles en un clic à l’étape B.',
   },
   proyectos: {
     titulo: 'Projets',

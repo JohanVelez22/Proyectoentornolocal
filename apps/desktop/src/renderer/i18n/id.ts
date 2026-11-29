@@ -2667,8 +2667,6 @@ export const id: TextosParciales = {
       copiarEnv: 'Salin blok',
       copiarDato: (dato: string) => `Salin ${dato}`,
     },
-    etapaB:
-      'Hermes Agent, Claude Code, dan Codex akan dapat terhubung ke model ini dengan satu klik pada Tahap B.',
   },
   proyectos: {
     titulo: 'Proyek',

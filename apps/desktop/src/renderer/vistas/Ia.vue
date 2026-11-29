@@ -5,7 +5,6 @@ import {
   Close,
   CloudDownload,
   Copy,
-  InformationCircle,
   Power,
   Refresh,
   Send,
@@ -935,10 +934,6 @@ const filasConexion = computed(() => [
         </div>
         <pre class="bloque">{{ bloque ?? textos.inicioExtra.sinDato }}</pre>
         <small class="tenue">{{ t.conexion.envAyuda }}</small>
-        <p class="etapa-b">
-          <NIcon aria-hidden="true"><InformationCircle /></NIcon>
-          <span>{{ t.etapaB }}</span>
-        </p>
       </section>
     </template>
   </div>
@@ -1282,18 +1277,6 @@ const filasConexion = computed(() => [
   white-space: pre-wrap;
   word-break: break-all;
   user-select: text;
-}
-.etapa-b {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: 4px 0 0;
-  font-size: 12.5px;
-  opacity: 0.75;
-}
-.etapa-b .n-icon {
-  margin-top: 2px;
-  flex: none;
 }
 @media (max-width: 900px) {
   .modelos li {
