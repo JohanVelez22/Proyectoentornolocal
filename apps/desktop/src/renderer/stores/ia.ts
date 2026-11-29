@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type {
+  ComboIa,
   ConfigProveedorIa,
   EstadoClaveIa,
   ModeloIa,
@@ -341,6 +342,35 @@ export const useIa = defineStore('ia', () => {
    * Mensaje de prueba (gasta tokens). Solo se llama tras el diálogo de costo: manda la
    * confirmación explícita que exige el proceso principal. Nunca lanza.
    */
+  // ---- Combos: solo ids, nombre y modelo; las claves nunca pasan por aquí ----
+  const combos = ref<ComboIa[] | null>(null);
+  const errorCombos = ref<string | null>(null);
+
+  async function cargarCombos(): Promise<void> {
+    try {
+      combos.value = await api().ia.combos();
+      errorCombos.value = null;
+    } catch (e) {
+      errorCombos.value = mensajeDeError(e);
+    }
+  }
+
+  async function guardarCombo(c: Omit<ComboIa, 'id'> & { id?: string }): Promise<void> {
+    combos.value = await api().ia.guardarCombo({
+      ...(c.id ? { id: c.id } : {}),
+      nombre: c.nombre,
+      proveedorId: c.proveedorId,
+      modelo: c.modelo,
+      agente: c.agente,
+      respaldos: c.respaldos,
+    });
+  }
+
+  async function borrarCombo(id: string): Promise<void> {
+    await api().ia.borrarCombo(id);
+    combos.value = (combos.value ?? []).filter((x) => x.id !== id);
+  }
+
   async function probarMensaje(id: string, modelo: string): Promise<void> {
     const n = turno(`m:${id}`);
     mensajes.value = { ...mensajes.value, [id]: { estado: 'enviando' } };
@@ -415,6 +445,11 @@ export const useIa = defineStore('ia', () => {
     borrarClave,
     probarConexion,
     probarMensaje,
+    combos,
+    errorCombos,
+    cargarCombos,
+    guardarCombo,
+    borrarCombo,
     modelosDe,
     modelosGratisDe,
   };

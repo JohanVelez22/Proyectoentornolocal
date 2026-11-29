@@ -131,3 +131,19 @@ export function idDeNombre(nombre: string, tipo: string, existentes: readonly st
   for (let i = 2; existentes.includes(id); i++) id = `${base}-${i}`;
   return id;
 }
+
+/** Agentes que puede llevar un combo (ids del núcleo, `IDS_AGENTE`) y su nombre propio. */
+export const AGENTES_COMBO: readonly { id: string; nombre: string }[] = [
+  { id: 'claude-code', nombre: 'Claude Code' },
+  { id: 'codex', nombre: 'Codex CLI' },
+  { id: 'hermes', nombre: 'Hermes Agent' },
+  { id: 'opencode', nombre: 'Opencode' },
+  { id: 'gemini-cli', nombre: 'Gemini CLI' },
+  { id: 'qwen-code', nombre: 'Qwen Code' },
+  { id: 'copilot-cli', nombre: 'GitHub Copilot CLI' },
+  { id: 'antigravity', nombre: 'Antigravity CLI' },
+];
+
+/** Nombre del agente de un combo (o su id si no se conoce). */
+export const nombreAgenteCombo = (id: string): string =>
+  AGENTES_COMBO.find((a) => a.id === id)?.nombre ?? id;
