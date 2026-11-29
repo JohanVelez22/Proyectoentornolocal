@@ -9,6 +9,7 @@ import { textos } from '../i18n';
 import type { EstadoReparacion } from '../stores/doctor';
 import { destinoHallazgo, textoEvidencia, textoReparacion } from '../utilidades/doctor';
 import { traducirError } from '../utilidades/errores';
+import { textoPerfilesFirewall } from '../utilidades/perfilesFirewall';
 import { nombreVisibleDeId } from '../utilidades/nombreServicio';
 
 /**
@@ -32,9 +33,15 @@ const TONO = { error: 'error', aviso: 'warning', info: 'info' } as const;
 /** El servicio se nombra como producto («Nginx», «MySQL»), no con su identificador. */
 const datosVisibles = computed(() => {
   const d = props.hallazgo.datos;
-  return d && typeof d['servicio'] === 'string'
-    ? { ...d, servicio: nombreVisibleDeId(d['servicio']) }
-    : d;
+  if (!d) return d;
+  return {
+    ...d,
+    ...(typeof d['servicio'] === 'string' ? { servicio: nombreVisibleDeId(d['servicio']) } : {}),
+    // «Private, Public» → «privado y público».
+    ...(typeof d['perfiles'] === 'string'
+      ? { perfiles: textoPerfilesFirewall(d['perfiles']) }
+      : {}),
+  };
 });
 const titulo = computed(() =>
   traducirError({ codigo: props.hallazgo.codigo, datos: datosVisibles.value }),

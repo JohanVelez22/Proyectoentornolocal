@@ -3105,7 +3105,10 @@ export const ru: TextosParciales = {
     sinFuentes:
       'Журналов пока нет. Они появятся, как только служба, сайт или процесс запишет первую строку.',
     buscar: 'Фильтр по тексту',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: 'Ошибки', warning: 'Предупреждения', info: 'Информация' } as Record<
+      string,
+      string
+    >,
     pausar: 'Пауза',
     reanudar: 'Продолжить',
     pausadoNuevas: (n: number) =>
@@ -3892,7 +3895,7 @@ export const ru: TextosParciales = {
       texto:
         'Windows уже доверяет центру сертификации WolfCore Dev; Node, Python и Firefox используют собственное хранилище.',
       sinCa:
-        'Центр сертификации ещё не создан. Создайте его в разделе HTTPS, чтобы использовать этот раздел.',
+        'Корневого сертификата WolfCore Dev для HTTPS пока нет. Создайте его в разделе «Настройки» › HTTPS, чтобы использовать эту секцию.',
       node: {
         titulo: 'Node',
         proyectos:
@@ -3942,8 +3945,7 @@ export const ru: TextosParciales = {
     descripcion:
       'php.ini и расширения каждой установленной версии PHP. Перед сохранением показывается diff, выполняется проверка через php -v и сохраняется резервная копия с датой; если PHP не запустится снова, восстанавливается предыдущий файл.',
     rama: 'Версия PHP',
-    sinPhp: 'PHP не установлен. Установите его в разделе «Службы».',
-    irServicios: 'Перейти к службам',
+    sinPhp: 'PHP пока нет. Установите его на вкладке «Версии».',
     pestanas: { ini: 'php.ini', extensiones: 'Расширения' },
     rapidosTitulo: 'Быстрые параметры',
     rapidosAyuda: 'Применяются к тексту ниже; ничего не сохраняется до подтверждения diff.',

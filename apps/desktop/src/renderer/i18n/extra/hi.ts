@@ -38,6 +38,7 @@ export const hiExtra: TextosParciales = {
     problemasInicio: (n: number) => `होम में ${n} समस्या`,
   },
   acciones: {
+    irA: (destino: string) => `${destino} पर जाएँ`,
     elegirOpcion: 'एक विकल्प चुनें',
     ejemploPrefijo: 'उदा.:',
     copiarCompleto: 'पूरा पाठ कॉपी करें',
@@ -367,6 +368,7 @@ export const hiExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `प्रोजेक्ट ${nombre} पर जाएँ` },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado} (प्रोसेस ${pid})`,
     sinParaEncenderTodo:
       'कुछ भी लंबित नहीं है: Nginx, PHP और आपके प्रोजेक्ट के डेटाबेस पहले से चालू हैं या इंस्टॉल नहीं हैं। बाकी सेवाएँ उनके अपने “शुरू करें” बटन से चालू करें।',
     franjaExternos: {
@@ -1782,6 +1784,12 @@ export const hiExtra: TextosParciales = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: 'निजी',
+      Public: 'सार्वजनिक',
+      Domain: 'डोमेन',
+      Any: 'कोई भी',
+    },
     revisiones: {
       virtualizacion: 'अलग किया गया परिवेश',
       discos: 'डिस्क की सेहत',
@@ -2767,5 +2775,8 @@ export const hiExtra: TextosParciales = {
     masEnManual: 'मैनुअल में और देखें →',
     capituloNoExiste: 'यह अध्याय मौजूद नहीं है। सूची से कोई चुनें।',
     grupoManual: 'मैनुअल',
+  },
+  depuracion: {
+    elegirPhp: (dominio: string) => `${dominio} के लिए PHP चुनें →`,
   },
 };

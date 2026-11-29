@@ -3062,7 +3062,7 @@ export const tr: TextosParciales = {
     elegirFuente: 'Bir kayıt seçin',
     sinFuentes: 'Henüz kayıt yok. Bir hizmet, site veya işlem ilk satırı yazdığında görünürler.',
     buscar: 'Metne göre filtrele',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: 'Hatalar', warning: 'Uyarılar', info: 'Bilgi' } as Record<string, string>,
     pausar: 'Duraklat',
     reanudar: 'Sürdür',
     pausadoNuevas: (n: number) => `Duraklatılmış ${n} yeni satır`,
@@ -3831,7 +3831,7 @@ export const tr: TextosParciales = {
       texto:
         'Windows, WolfCore Dev sertifika yetkilisine zaten güveniyor; Node, Python ve Firefox kendi sertifika depolarını kullanır.',
       sinCa:
-        'Henüz bir sertifika yetkilisi yok. Bu bölümü kullanmak için HTTPS bölümünden oluşturun.',
+        'HTTPS için henüz bir WolfCore Dev kök sertifikası yok. Bu bölümü kullanmak için Ayarlar › HTTPS içinde oluşturun.',
       node: {
         titulo: 'Node',
         proyectos:
@@ -3878,8 +3878,7 @@ export const tr: TextosParciales = {
     descripcion:
       'Yüklü her PHP sürümü için php.ini ve eklentiler. Kaydetmeden önce diff gösterilir, php -v ile test edilir ve tarihli bir yedek kaydedilir; PHP yeniden başlamazsa önceki dosya geri yüklenir.',
     rama: 'PHP sürümü',
-    sinPhp: 'Yüklü PHP yok. Hizmetler bölümünden yükleyin.',
-    irServicios: 'Hizmetlere git',
+    sinPhp: 'Henüz PHP yok. “Sürümler” sekmesinden kurun.',
     pestanas: { ini: 'php.ini', extensiones: 'Eklentiler' },
     rapidosTitulo: 'Hızlı değerler',
     rapidosAyuda: 'Aşağıdaki metne uygulanır; diff onaylanana kadar hiçbir şey kaydedilmez.',

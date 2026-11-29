@@ -36,6 +36,7 @@ export const zhExtra: TextosParciales = {
     problemasInicio: (n: number) => `首页有 ${n} 个问题`,
   },
   acciones: {
+    irA: (destino: string) => `前往${destino}`,
     elegirOpcion: '请选择',
     ejemploPrefijo: '例如：',
     copiarCompleto: '复制全文',
@@ -327,6 +328,7 @@ export const zhExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `前往 ${nombre} 项目` },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado}（进程 ${pid}）`,
     sinParaEncenderTodo:
       '没有待启动的内容：Nginx、PHP 和您项目使用的数据库已在运行或尚未安装。其他服务请用各自的“启动”按钮开启。',
     franjaExternos: {
@@ -1692,6 +1694,12 @@ export const zhExtra: TextosParciales = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: '专用',
+      Public: '公用',
+      Domain: '域',
+      Any: '任意',
+    },
     revisiones: {
       virtualizacion: '隔离环境',
       discos: '磁盘健康状况',
@@ -2641,5 +2649,8 @@ export const zhExtra: TextosParciales = {
     masEnManual: '在手册中了解更多 →',
     capituloNoExiste: '没有这个章节。请从列表中选择。',
     grupoManual: '手册',
+  },
+  depuracion: {
+    elegirPhp: (dominio: string) => `为 ${dominio} 选择 PHP →`,
   },
 };

@@ -40,6 +40,7 @@ export const itExtra: TextosParciales = {
     problemasInicio: (n: number) => plural(n, 'problema in Home', 'problemi in Home'),
   },
   acciones: {
+    irA: (destino: string) => `Vai a ${destino}`,
     elegirOpcion: "Scelga un'opzione",
     ejemploPrefijo: 'Es.:',
     copiarCompleto: 'Copia il testo completo',
@@ -418,6 +419,7 @@ export const itExtra: TextosParciales = {
     },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado} (processo ${pid})`,
     sinParaEncenderTodo:
       'Non c’è nulla in sospeso: Nginx, PHP e i database dei suoi progetti sono già accesi oppure non installati. Gli altri servizi si avviano con il loro pulsante «Avviare».',
     franjaExternos: {
@@ -1933,6 +1935,12 @@ export const itExtra: TextosParciales = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: 'privato',
+      Public: 'pubblico',
+      Domain: 'di dominio',
+      Any: 'qualsiasi',
+    },
     revisiones: {
       virtualizacion: 'Ambiente isolato',
       discos: 'Stato di salute dei dischi',
@@ -2984,5 +2992,8 @@ export const itExtra: TextosParciales = {
     masEnManual: 'Altro nel manuale →',
     capituloNoExiste: 'Quel capitolo non esiste. Ne scelga uno dall’elenco.',
     grupoManual: 'Manuale',
+  },
+  depuracion: {
+    elegirPhp: (dominio: string) => `Scegli il PHP di ${dominio} →`,
   },
 };

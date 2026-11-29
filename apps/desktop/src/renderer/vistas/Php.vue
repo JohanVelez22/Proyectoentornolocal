@@ -40,7 +40,10 @@ onMounted(() => {
     <NSkeleton v-if="ramas === null" height="120px" :sharp="false" />
     <NEmpty v-else-if="ramas.length === 0" :description="t.sinPhp">
       <template #extra>
-        <NButton @click="router.push('/servicios')">{{ t.irServicios }}</NButton>
+        <NButton
+          @click="router.push({ name: 'servicios.versiones', params: { servicio: 'php' } })"
+          >{{ textos.acciones.irA(textos.versiones.pestana) }}</NButton
+        >
       </template>
     </NEmpty>
     <template v-else-if="rama">

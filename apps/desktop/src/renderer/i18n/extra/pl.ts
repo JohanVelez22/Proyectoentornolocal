@@ -46,6 +46,7 @@ export const plExtra: TextosParciales = {
       plural(n, 'problem w Start', 'problemy w Start', 'problemów w Start'),
   },
   acciones: {
+    irA: (destino: string) => `Przejdź do: ${destino}`,
     elegirOpcion: 'Wybierz opcję',
     ejemploPrefijo: 'Np.:',
     copiarCompleto: 'Kopiuj cały tekst',
@@ -430,6 +431,7 @@ export const plExtra: TextosParciales = {
     },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado} (proces ${pid})`,
     borrarDatos: {
       que: {
         meilisearch: 'wszystkie indeksy Meilisearch',
@@ -1930,6 +1932,12 @@ export const plExtra: TextosParciales = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: 'prywatny',
+      Public: 'publiczny',
+      Domain: 'domenowy',
+      Any: 'dowolny',
+    },
     revisiones: {
       virtualizacion: 'Odizolowane środowisko',
       discos: 'Kondycja dysków',
@@ -3000,5 +3008,8 @@ export const plExtra: TextosParciales = {
     masEnManual: 'Więcej w podręczniku →',
     capituloNoExiste: 'Taki rozdział nie istnieje. Proszę wybrać jeden z listy.',
     grupoManual: 'Podręcznik',
+  },
+  depuracion: {
+    elegirPhp: (dominio: string) => `Wybierz PHP dla ${dominio} →`,
   },
 };

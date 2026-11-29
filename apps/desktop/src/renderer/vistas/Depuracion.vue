@@ -24,13 +24,16 @@ import ListaDumps from '../componentes/ListaDumps.vue';
 import ListaErrores from '../componentes/ListaErrores.vue';
 import VistaDump from '../componentes/VistaDump.vue';
 import { useAccion } from '../composables/useAccion';
+import { useRouter } from 'vue-router';
 import { textos } from '../i18n';
+import { rutaConFoco } from '../utilidades/foco';
 import { useDepuracion } from '../stores/depuracion';
 import { useSitios } from '../stores/sitios';
 import { avisoEditorSustituido } from '../utilidades/editores';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.depuracion;
+const router = useRouter();
 const tv = textos.estadosVacios;
 const dep = useDepuracion();
 const sitios = useSitios();
@@ -229,7 +232,17 @@ function limpiar(): void {
               <NTag size="small" :bordered="false" :type="esPhp(s) ? 'info' : 'success'">
                 {{ esPhp(s) ? t.php : t.python }}
               </NTag>
-              <span v-if="esPhp(s) && !s.php" class="nota">{{ t.sinPhp }}</span>
+              <template v-if="esPhp(s) && !s.php">
+                <span class="nota">{{ t.sinPhp }}</span>
+                <NButton
+                  size="tiny"
+                  text
+                  type="primary"
+                  @click="router.push(rutaConFoco('proyectos', `sitio:${s.id}`))"
+                >
+                  {{ t.elegirPhp(s.dominio) }}
+                </NButton>
+              </template>
             </li>
           </ul>
         </section>

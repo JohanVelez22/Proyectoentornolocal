@@ -46,6 +46,7 @@ export const ruExtra: TextosParciales = {
       plural(n, 'проблема на «Главной»', 'проблемы на «Главной»', 'проблем на «Главной»'),
   },
   acciones: {
+    irA: (destino: string) => `Перейти: ${destino}`,
     elegirOpcion: 'Выберите вариант',
     ejemploPrefijo: 'Напр.:',
     copiarCompleto: 'Копировать весь текст',
@@ -421,6 +422,7 @@ export const ruExtra: TextosParciales = {
     },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado} (процесс ${pid})`,
     borrarDatos: {
       que: {
         meilisearch: 'все индексы Meilisearch',
@@ -1915,6 +1917,12 @@ export const ruExtra: TextosParciales = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: 'частный',
+      Public: 'общедоступный',
+      Domain: 'доменный',
+      Any: 'любой',
+    },
     revisiones: {
       virtualizacion: 'Изолированная среда',
       discos: 'Состояние дисков',
@@ -2978,5 +2986,8 @@ export const ruExtra: TextosParciales = {
     masEnManual: 'Подробнее в руководстве →',
     capituloNoExiste: 'Такого раздела нет. Выберите один из списка.',
     grupoManual: 'Руководство',
+  },
+  depuracion: {
+    elegirPhp: (dominio: string) => `Выбрать PHP для ${dominio} →`,
   },
 };

@@ -603,11 +603,11 @@ export const nl: TextosParciales = {
       'doctor.antivirus_sin_exclusion':
         'De antivirusscanner controleert de gegevensmap van WolfCore Dev: PHP en de diensten kunnen traag opstarten.',
       'doctor.firewall_reglas':
-        "Windows laat binnenkomend netwerkverkeer toe via {cantidad} regel(s) voor programma's van WolfCore Dev (nginx, PHP of databases) in de profielen {perfiles}: die programma's staan open voor het netwerk.",
+        "Windows laat binnenkomend netwerkverkeer toe via {cantidad|regel|regels} voor programma's van WolfCore Dev (nginx, PHP of databases) in de profielen {perfiles}: die programma's staan open voor het netwerk.",
       'doctor.firewall_no_comprobado':
         'De Windows-firewall kon niet worden gecontroleerd (mogelijk zijn administratorrechten vereist).',
       'doctor.firewall_reglas_ajenas':
-        "Er zijn {cantidad} binnenkomende regel(s) van andere programma's (FlyEnv, Laragon, XAMPP of andere) met nginx, PHP of databases in de profielen {perfiles}. Deze zijn niet van WolfCore Dev: ze worden alleen getoond en nooit vanaf hier verwijderd.",
+        "Er zijn {cantidad|binnenkomende regel|binnenkomende regels} van andere programma's (FlyEnv, Laragon, XAMPP of andere) met nginx, PHP of databases in de profielen {perfiles}. Deze zijn niet van WolfCore Dev: ze worden alleen getoond en nooit vanaf hier verwijderd.",
       'doctor.servicio_en_error': '{servicio} bevindt zich in een foutstatus.',
       'doctor.revision_fallida': 'De controle {revision} kon niet worden voltooid.',
       'doctor.confirmacion_requerida': 'Bevestig de reparatie voordat u deze toepast.',
@@ -3162,7 +3162,10 @@ export const nl: TextosParciales = {
     sinFuentes:
       'Nog geen logboeken. Ze verschijnen zodra een dienst, site of proces het eerste bericht schrijft.',
     buscar: 'Filteren op tekst',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: 'Fouten', warning: 'Waarschuwingen', info: 'Informatie' } as Record<
+      string,
+      string
+    >,
     pausar: 'Pauzeren',
     reanudar: 'Hervatten',
     pausadoNuevas: (n: number) =>
@@ -3953,7 +3956,7 @@ export const nl: TextosParciales = {
       texto:
         'Windows vertrouwt de autoriteit van WolfCore Dev al; Node, Python en Firefox gebruiken hun eigen opslag.',
       sinCa:
-        'Er is nog geen certificaatautoriteit. Maak deze aan via HTTPS om deze sectie te gebruiken.',
+        'Er is nog geen WolfCore Dev-basiscertificaat voor HTTPS. Maak het aan onder Instellingen › HTTPS om dit onderdeel te gebruiken.',
       node: {
         titulo: 'Node',
         proyectos:
@@ -4002,8 +4005,7 @@ export const nl: TextosParciales = {
     descripcion:
       'php.ini en extensies van elke geïnstalleerde PHP-versie. Vóór het opslaan wordt de diff getoond, wordt getest met php -v en wordt een gedateerde kopie opgeslagen; als PHP niet opnieuw opstart, wordt de vorige versie hersteld.',
     rama: 'PHP-versie',
-    sinPhp: 'Er is geen PHP geïnstalleerd. Installeer PHP via Diensten.',
-    irServicios: 'Ga naar Diensten',
+    sinPhp: 'Er is nog geen PHP. Installeer het op het tabblad Versies.',
     pestanas: { ini: 'php.ini', extensiones: 'Extensies' },
     rapidosTitulo: 'Snelle waarden',
     rapidosAyuda:

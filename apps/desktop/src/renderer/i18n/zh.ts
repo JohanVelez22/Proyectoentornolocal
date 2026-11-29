@@ -2823,7 +2823,7 @@ export const zh: TextosParciales = {
     elegirFuente: '选择日志',
     sinFuentes: '暂无日志。当服务、站点或进程写入第一条日志时将显示在此处。',
     buscar: '按文本筛选',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: '错误', warning: '警告', info: '信息' } as Record<string, string>,
     pausar: '暂停',
     reanudar: '继续',
     pausadoNuevas: (n: number) => `已暂停，新增 ${n} 行`,
@@ -3555,7 +3555,7 @@ export const zh: TextosParciales = {
       titulo: 'CA 信任',
       texto:
         'Windows 已信任 WolfCore Dev 的证书颁发机构；Node、Python 和 Firefox 各自使用独立的证书库。',
-      sinCa: '尚无证书颁发机构。请先在 HTTPS 区域创建后再使用此功能。',
+      sinCa: '还没有用于 HTTPS 的 WolfCore Dev 根证书。请在“设置”›HTTPS 中创建，以使用此部分。',
       node: {
         titulo: 'Node',
         proyectos: '项目进程与内置终端会自动接收包含本 CA 的 NODE_EXTRA_CA_CERTS。',
@@ -3601,8 +3601,7 @@ export const zh: TextosParciales = {
     descripcion:
       '管理每个已安装 PHP 版本的 php.ini 和扩展。保存前会显示差异、使用 php -v 测试并保存带日期的备份；若 PHP 无法重启，将自动恢复先前配置。',
     rama: 'PHP 版本',
-    sinPhp: '尚未安装 PHP。请在“服务”中安装。',
-    irServicios: '前往服务',
+    sinPhp: '还没有 PHP。请在“版本”标签页中安装。',
     pestanas: { ini: 'php.ini', extensiones: '扩展' },
     rapidosTitulo: '常用快捷项',
     rapidosAyuda: '将应用到下方文本中；确认差异前不会保存。',

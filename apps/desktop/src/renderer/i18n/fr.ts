@@ -63,6 +63,7 @@ export const fr: Textos = {
     aviso: 'Attention',
   },
   acciones: {
+    irA: (destino: string) => `Aller à ${destino}`,
     elegirOpcion: 'Choisissez une option',
     ejemploPrefijo: 'Ex. :',
     encender: 'Allumer',
@@ -931,17 +932,17 @@ export const fr: Textos = {
       'doctor.antivirus_sin_exclusion':
         'L’antivirus analyse le dossier de données de WolfCore Dev : PHP et les services peuvent démarrer lentement.',
       'doctor.firewall_reglas':
-        'Windows laisse entrer depuis le réseau {cantidad} règle(s) de programmes de WolfCore Dev (nginx, PHP ou bases de données) sur les profils {perfiles} : ces programmes sont ouverts au réseau.',
+        'Windows laisse entrer depuis le réseau {cantidad|règle|règles} de programmes de WolfCore Dev (nginx, PHP ou bases de données) sur les profils {perfiles} : ces programmes sont ouverts au réseau.',
       'doctor.firewall_no_comprobado':
         'Impossible de vérifier le pare-feu de Windows (les droits d’administrateur peuvent être nécessaires).',
       'doctor.firewall_reglas_ajenas':
-        'Il y a {cantidad} règle(s) entrante(s) d’autres programmes (FlyEnv, Laragon, XAMPP ou autres) pour nginx, PHP ou des bases de données sur les profils {perfiles}. Elles ne sont pas de WolfCore Dev : elles sont seulement affichées et jamais supprimées d’ici.',
+        'Il y a {cantidad|règle entrante|règles entrantes} d’autres programmes (FlyEnv, Laragon, XAMPP ou autres) pour nginx, PHP ou des bases de données sur les profils {perfiles}. Elles ne sont pas de WolfCore Dev : elles sont seulement affichées et jamais supprimées d’ici.',
       'doctor.firewall_reglas_acotadas':
-        'Il y a {cantidad} règle(s) de programmes de WolfCore Dev limitées au réseau local (profil privé uniquement, sous-réseau local et ports précis), comme celles que l’application recommande elle-même pour partager un site. Elles sont seulement affichées : elles ne sont pas supprimées d’ici.',
+        'Il y a {cantidad|règle|règles} de programmes de WolfCore Dev avec une portée limitée au réseau local (profil privé uniquement, sous-réseau local et ports précis), comme celles que l’application recommande elle-même pour partager un site. Elles sont seulement affichées : elles ne sont pas supprimées d’ici.',
       'doctor.firewall_almacen_inseguro':
         'La copie protégée des règles n’est pas fiable (autorisations ou contenu différents de ce qui était affiché) : aucune règle n’a été créée ni modifiée.',
       'doctor.firewall_quitadas':
-        'WolfCore Dev a supprimé auparavant {cantidad} règle(s) du pare-feu et en a gardé une copie : vous pouvez les recréer si besoin.',
+        'WolfCore Dev a supprimé auparavant {cantidad|règle|règles} du pare-feu et en a gardé une copie : vous pouvez recréer ce dont vous avez besoin.',
       'doctor.firewall_parcial':
         'Certaines règles ont été supprimées, d’autres non : elles ont changé depuis l’affichage de la liste, n’étaient pas de WolfCore Dev ou Windows n’a pas permis de les supprimer. Vérifiez la liste.',
       'doctor.firewall_sin_cambios':
@@ -1612,6 +1613,7 @@ export const fr: Textos = {
     },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado} (processus ${pid})`,
     titulo: 'Services',
     descripcion:
       'Allumez et éteignez le serveur web, PHP, les bases de données et les outils. L’état se met à jour tout seul.',
@@ -3902,7 +3904,10 @@ export const fr: Textos = {
     sinFuentes:
       'Aucun journal pour l’instant. Ils apparaissent lorsqu’un service, un site ou un processus écrit le premier.',
     buscar: 'Filtrer par texte',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: 'Erreurs', warning: 'Avertissements', info: 'Informations' } as Record<
+      string,
+      string
+    >,
     pausar: 'Pause',
     reanudar: 'Reprendre',
     pausadoNuevas: (n: number) =>
@@ -5704,6 +5709,12 @@ export const fr: Textos = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: 'privé',
+      Public: 'public',
+      Domain: 'de domaine',
+      Any: 'tous',
+    },
     descripcion:
       'Recherche les problèmes courants (ports occupés, certificats, fichier hosts, antivirus…) et propose comment les corriger.',
     revisarAhora: 'Vérifier maintenant',
@@ -5835,7 +5846,7 @@ export const fr: Textos = {
       texto:
         'Windows fait déjà confiance à l’autorité de WolfCore Dev ; Node, Python et Firefox utilisent leur propre magasin.',
       sinCa:
-        'Il n’y a pas encore d’autorité de certification. Créez-en une depuis HTTPS pour utiliser cette section.',
+        'Il n’y a pas encore de certificat racine WolfCore Dev pour HTTPS. Créez-le dans Réglages › HTTPS pour utiliser cette section.',
       node: {
         titulo: 'Node',
         proyectos:
@@ -5884,8 +5895,7 @@ export const fr: Textos = {
     descripcion:
       'php.ini et extensions de chaque version de PHP installée. Avant d’enregistrer, le diff est affiché, le résultat est testé avec php -v et une copie datée est conservée ; si PHP ne redémarre pas, l’état précédent est restauré.',
     rama: 'Version de PHP',
-    sinPhp: 'PHP n’est pas installé. Installez-le depuis Services.',
-    irServicios: 'Aller à Services',
+    sinPhp: 'Il n’y a pas encore de PHP. Installez-le dans l’onglet Versions.',
     pestanas: { ini: 'php.ini', extensiones: 'Extensions' },
     rapidosTitulo: 'Valeurs rapides',
     rapidosAyuda:
@@ -6060,6 +6070,7 @@ export const fr: Textos = {
     notaMcpTitulo: 'Comment les agents s’authentifient auprès du MCP',
   },
   depuracion: {
+    elegirPhp: (dominio: string) => `Choisir le PHP de ${dominio} →`,
     descripcion:
       'Voyez ici les dump(), dd() et wd() de vos sites PHP et les wolfdump de vos processus Python, avec fichier et ligne. La page continue de répondre de la même façon.',
     receptor: 'Capture de dumps',

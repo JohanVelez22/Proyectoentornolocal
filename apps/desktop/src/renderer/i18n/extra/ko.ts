@@ -36,6 +36,7 @@ export const koExtra: TextosParciales = {
     problemasInicio: (n: number) => `홈에 문제 ${n}건`,
   },
   acciones: {
+    irA: (destino: string) => `${destino}(으)로 이동`,
     elegirOpcion: '선택해 주세요',
     ejemploPrefijo: '예:',
     copiarCompleto: '전체 텍스트 복사',
@@ -390,6 +391,7 @@ export const koExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `${nombre} 프로젝트로 이동` },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado}(프로세스 ${pid})`,
     sinParaEncenderTodo:
       '대기 중인 항목이 없습니다. Nginx, PHP 및 프로젝트의 데이터베이스는 이미 켜져 있거나 설치되어 있지 않습니다. 나머지 서비스는 각 서비스의 “시작” 버튼으로 켜십시오.',
     franjaExternos: {
@@ -1829,6 +1831,12 @@ export const koExtra: TextosParciales = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: '프라이빗',
+      Public: '공용',
+      Domain: '도메인',
+      Any: '모두',
+    },
     revisiones: {
       virtualizacion: '격리된 환경',
       discos: '디스크 상태',
@@ -2832,5 +2840,8 @@ export const koExtra: TextosParciales = {
     masEnManual: '설명서에서 더 보기 →',
     capituloNoExiste: '해당 장이 없습니다. 목록에서 선택해 주세요.',
     grupoManual: '설명서',
+  },
+  depuracion: {
+    elegirPhp: (dominio: string) => `${dominio}의 PHP 선택 →`,
   },
 };

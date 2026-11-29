@@ -57,6 +57,7 @@ export const es = {
     aviso: 'Atención',
   },
   acciones: {
+    irA: (destino: string): string => `Ir a ${destino}`,
     elegirOpcion: 'Elija una opción',
     ejemploPrefijo: 'Ej.:',
     encender: 'Encender',
@@ -879,17 +880,17 @@ export const es = {
       'doctor.antivirus_sin_exclusion':
         'El antivirus revisa la carpeta de datos de WolfCore Dev: PHP y los servicios pueden arrancar lento.',
       'doctor.firewall_reglas':
-        'Windows deja entrar desde la red a {cantidad} regla(s) de programas de WolfCore Dev (nginx, PHP o bases de datos) en los perfiles {perfiles}: esos programas quedan abiertos a la red.',
+        'Windows deja entrar desde la red a {cantidad|regla|reglas} de programas de WolfCore Dev (nginx, PHP o bases de datos) en los perfiles {perfiles}: esos programas quedan abiertos a la red.',
       'doctor.firewall_no_comprobado':
         'No se pudo comprobar el cortafuegos de Windows (puede hacer falta administrador).',
       'doctor.firewall_reglas_ajenas':
-        'Hay {cantidad} regla(s) de entrada de otros programas (FlyEnv, Laragon, XAMPP u otros) con nginx, PHP o bases de datos en los perfiles {perfiles}. No son de WolfCore Dev: solo se muestran, nunca se quitan desde aquí.',
+        'Hay {cantidad|regla|reglas} de entrada de otros programas (FlyEnv, Laragon, XAMPP u otros) con nginx, PHP o bases de datos en los perfiles {perfiles}. No son de WolfCore Dev: solo se muestran, nunca se quitan desde aquí.',
       'doctor.firewall_reglas_acotadas':
-        'Hay {cantidad} regla(s) de programas de WolfCore Dev acotadas a la red local (solo perfil privado, subred local y puertos concretos), como las que recomienda la propia aplicación para compartir un sitio. Solo se muestran: no se quitan desde aquí.',
+        'Hay {cantidad|regla|reglas} de programas de WolfCore Dev con alcance limitado a la red local (solo perfil privado, subred local y puertos concretos), como las que recomienda la propia aplicación para compartir un sitio. Solo se muestran: no se quitan desde aquí.',
       'doctor.firewall_almacen_inseguro':
         'La copia protegida de las reglas no es de fiar (permisos o contenido distintos de lo mostrado): no se creó ni se cambió ninguna regla.',
       'doctor.firewall_quitadas':
-        'WolfCore Dev quitó antes {cantidad} regla(s) del cortafuegos y guardó una copia: puede volver a crearlas si las necesita.',
+        'WolfCore Dev quitó antes {cantidad|regla|reglas} del cortafuegos y guardó una copia: puede volver a crear lo que necesite.',
       'doctor.firewall_parcial':
         'Se quitaron algunas reglas, pero otras no: cambiaron desde que se mostró la lista, no eran de WolfCore Dev o Windows no dejó quitarlas. Revise la lista.',
       'doctor.firewall_sin_cambios':
@@ -1087,10 +1088,10 @@ export const es = {
       'nginx.caido_tras_restaurar':
         'Nginx no volvió a responder: se restauró el vhost anterior, pero sigue sin responder. Revise Servicios y el registro de Nginx. {salida}',
       'depuracion.puerto_ocupado':
-        'El puerto {puerto} ya está en uso: la captura de dumps no puede escuchar. Cierre el programa que lo usa (p. ej. un server:dump de Symfony).',
-      'depuracion.no_iniciado': 'La captura de dumps está apagada.',
-      'depuracion.tipo_no_soportado': 'La captura de dumps es para sitios PHP y FastAPI.',
-      'depuracion.confirmacion': 'Confirme la captura de dumps en el diálogo.',
+        'El puerto {puerto} ya está en uso: la captura de volcados no puede escuchar. Cierre el programa que lo usa (p. ej. un server:dump de Symfony).',
+      'depuracion.no_iniciado': 'La captura de volcados está apagada.',
+      'depuracion.tipo_no_soportado': 'La captura de volcados es para sitios PHP y FastAPI.',
+      'depuracion.confirmacion': 'Confirme la captura de volcados en el diálogo.',
       'depuracion.argumento_invalido': 'Argumento no válido: {campo}',
       'depuracion.archivo_fuera_del_sitio':
         'Ese archivo no está dentro de la carpeta del sitio: no se abre en el editor.',
@@ -1540,6 +1541,7 @@ export const es = {
     },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number): string => `${estado} (proceso ${pid})`,
     titulo: 'Servicios',
     descripcion:
       'Encienda y apague el servidor web, PHP, las bases de datos y las herramientas. El estado se actualiza solo.',
@@ -3793,7 +3795,7 @@ export const es = {
     sinFuentes:
       'Todavía no hay registros. Aparecen cuando un servicio, sitio o proceso escribe el primero.',
     buscar: 'Filtrar por texto',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: 'Errores', warning: 'Avisos', info: 'Información' } as Record<string, string>,
     pausar: 'Pausar',
     reanudar: 'Reanudar',
     pausadoNuevas: (n: number) =>
@@ -5557,6 +5559,12 @@ export const es = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: 'privado',
+      Public: 'público',
+      Domain: 'de dominio',
+      Any: 'cualquiera',
+    },
     descripcion:
       'Busca problemas habituales (puertos ocupados, certificados, el archivo hosts, el antivirus…) y le propone cómo arreglarlos.',
     revisarAhora: 'Revisar ahora',
@@ -5686,7 +5694,8 @@ export const es = {
       titulo: 'Confianza de la CA',
       texto:
         'Windows ya confía en la autoridad de WolfCore Dev; Node, Python y Firefox usan su propio almacén.',
-      sinCa: 'Todavía no hay autoridad de certificados. Créela desde HTTPS para usar esta sección.',
+      sinCa:
+        'Todavía no hay un certificado raíz de WolfCore Dev para HTTPS. Créelo en Ajustes › HTTPS para usar esta sección.',
       node: {
         titulo: 'Node',
         proyectos:
@@ -5734,8 +5743,7 @@ export const es = {
     descripcion:
       'php.ini y extensiones de cada versión de PHP instalada. Antes de guardar se muestra el diff, se prueba con php -v y se guarda una copia con fecha; si PHP no vuelve a arrancar, se restaura el anterior.',
     rama: 'Versión de PHP',
-    sinPhp: 'No hay PHP instalado. Instálelo desde Servicios.',
-    irServicios: 'Ir a Servicios',
+    sinPhp: 'Todavía no hay PHP. Instálelo en la pestaña Versiones.',
     pestanas: { ini: 'php.ini', extensiones: 'Extensiones' },
     rapidosTitulo: 'Valores rápidos',
     rapidosAyuda: 'Se aplican al texto de abajo; nada se guarda hasta confirmar el diff.',
@@ -5904,9 +5912,10 @@ export const es = {
     notaMcpTitulo: 'Cómo se autentica el MCP de los agentes',
   },
   depuracion: {
+    elegirPhp: (dominio: string): string => `Elegir PHP de ${dominio} →`,
     descripcion:
-      'Vea aquí los dump(), dd() y wd() de sus sitios PHP y los wolfdump de sus procesos Python, con archivo y línea. La página sigue respondiendo igual.',
-    receptor: 'Captura de dumps',
+      'Vea aquí los dump(), dd() y wd() de sus sitios PHP y los wolfdump de sus procesos Python, con archivo y línea. Su sitio no se detiene ni se ralentiza.',
+    receptor: 'Recibir volcados',
     escuchando: (direccion: string, puerto: number) => `Escuchando en ${direccion}:${puerto}`,
     apagado: 'Apagada',
     memoria:
@@ -5928,7 +5937,7 @@ export const es = {
     activar: 'Activar captura',
     cancelar: 'Cancelar',
     filtroSitio: 'Todos los sitios',
-    filtroOrigen: 'Todo origen',
+    filtroOrigen: 'Todos los orígenes',
     buscar: 'Buscar en el texto, archivo o URL',
     limpiar: 'Limpiar',
     confirmarLimpiar: '¿Borrar todos los volcados de la memoria?',

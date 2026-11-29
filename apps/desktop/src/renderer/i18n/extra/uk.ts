@@ -46,6 +46,7 @@ export const ukExtra: TextosParciales = {
       plural(n, 'проблема на «Головній»', 'проблеми на «Головній»', 'проблем на «Головній»'),
   },
   acciones: {
+    irA: (destino: string) => `Перейти до: ${destino}`,
     elegirOpcion: 'Виберіть варіант',
     ejemploPrefijo: 'Напр.:',
     copiarCompleto: 'Копіювати весь текст',
@@ -419,6 +420,7 @@ export const ukExtra: TextosParciales = {
     },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado} (процес ${pid})`,
     borrarDatos: {
       que: {
         meilisearch: 'усі індекси Meilisearch',
@@ -1912,6 +1914,12 @@ export const ukExtra: TextosParciales = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: 'приватний',
+      Public: 'загальний',
+      Domain: 'доменний',
+      Any: 'будь-який',
+    },
     revisiones: {
       virtualizacion: 'Ізольоване середовище',
       discos: 'Стан дисків',
@@ -2972,5 +2980,8 @@ export const ukExtra: TextosParciales = {
     masEnManual: 'Більше в посібнику →',
     capituloNoExiste: 'Такого розділу немає. Виберіть один зі списку.',
     grupoManual: 'Посібник',
+  },
+  depuracion: {
+    elegirPhp: (dominio: string) => `Вибрати PHP для ${dominio} →`,
   },
 };

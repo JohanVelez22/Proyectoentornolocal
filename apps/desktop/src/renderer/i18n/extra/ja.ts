@@ -36,6 +36,7 @@ export const jaExtra: TextosParciales = {
     problemasInicio: (n: number) => `ホームに ${n} 件の問題`,
   },
   acciones: {
+    irA: (destino: string) => `${destino}へ移動`,
     elegirOpcion: '選択してください',
     ejemploPrefijo: '例:',
     copiarCompleto: '全文をコピー',
@@ -409,6 +410,7 @@ export const jaExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `${nombre} プロジェクトへ移動` },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado}（プロセス ${pid}）`,
     sinParaEncenderTodo:
       '保留中のものはありません。Nginx、PHP、プロジェクトのデータベースはすでに起動しているか、インストールされていません。その他のサービスは、それぞれの「起動」ボタンで起動してください。',
     franjaExternos: {
@@ -1884,6 +1886,12 @@ export const jaExtra: TextosParciales = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: 'プライベート',
+      Public: 'パブリック',
+      Domain: 'ドメイン',
+      Any: 'すべて',
+    },
     revisiones: {
       virtualizacion: '分離された環境',
       discos: 'ディスクの健全性',
@@ -2914,5 +2922,8 @@ export const jaExtra: TextosParciales = {
     masEnManual: 'マニュアルで詳しく見る →',
     capituloNoExiste: 'その章はありません。一覧から選んでください。',
     grupoManual: 'マニュアル',
+  },
+  depuracion: {
+    elegirPhp: (dominio: string) => `${dominio} の PHP を選ぶ →`,
   },
 };

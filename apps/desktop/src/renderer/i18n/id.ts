@@ -3103,7 +3103,10 @@ export const id: TextosParciales = {
     sinFuentes:
       'Belum ada log. Log akan muncul saat layanan, situs, atau proses menulis entri pertamanya.',
     buscar: 'Filter berdasarkan teks',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: 'Kesalahan', warning: 'Peringatan', info: 'Informasi' } as Record<
+      string,
+      string
+    >,
     pausar: 'Jeda',
     reanudar: 'Lanjutkan',
     pausadoNuevas: (n: number) => (n === 1 ? '1 baris baru dijeda' : `${n} baris baru dijeda`),
@@ -3881,7 +3884,8 @@ export const id: TextosParciales = {
       titulo: 'Kepercayaan CA',
       texto:
         'Windows sudah memercayai otoritas WolfCore Dev; Node, Python, dan Firefox menggunakan penyimpanan sertifikatnya sendiri.',
-      sinCa: 'Belum ada otoritas sertifikat. Buat melalui HTTPS untuk menggunakan bagian ini.',
+      sinCa:
+        'Belum ada sertifikat root WolfCore Dev untuk HTTPS. Buat di Pengaturan › HTTPS untuk memakai bagian ini.',
       node: {
         titulo: 'Node',
         proyectos:
@@ -3929,8 +3933,7 @@ export const id: TextosParciales = {
     descripcion:
       'php.ini dan ekstensi untuk setiap versi PHP terpasang. Sebelum menyimpan, diff ditampilkan, diuji dengan php -v, dan salinan bertanggal disimpan; jika PHP gagal berjalan kembali, versi sebelumnya dipulihkan.',
     rama: 'Versi PHP',
-    sinPhp: 'Belum ada PHP yang terpasang. Pasang melalui Layanan.',
-    irServicios: 'Buka Layanan',
+    sinPhp: 'Belum ada PHP. Pasang di tab Versi.',
     pestanas: { ini: 'php.ini', extensiones: 'Ekstensi' },
     rapidosTitulo: 'Nilai cepat',
     rapidosAyuda:

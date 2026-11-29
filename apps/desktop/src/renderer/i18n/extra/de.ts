@@ -41,6 +41,7 @@ export const deExtra: TextosParciales = {
     problemasInicio: (n: number) => plural(n, 'Problem im Start', 'Probleme im Start'),
   },
   acciones: {
+    irA: (destino: string) => `Zu ${destino}`,
     elegirOpcion: 'Wählen Sie eine Option',
     ejemploPrefijo: 'z. B.',
     copiarCompleto: 'Gesamten Text kopieren',
@@ -401,11 +402,11 @@ export const deExtra: TextosParciales = {
       'conversor.ocupado':
         'Eine Konvertierung läuft bereits und eine weitere wartet: Warten Sie, bis sie abgeschlossen ist.',
       'doctor.firewall_reglas_acotadas':
-        'Es gibt {cantidad} Regel(n) für Programme von WolfCore Dev, die auf das lokale Netzwerk beschränkt sind (nur privates Profil, lokales Subnetz und bestimmte Ports), wie sie die App selbst zum Freigeben einer Site empfiehlt. Sie werden nur angezeigt: Von hier aus werden sie nicht entfernt.',
+        'Es gibt {cantidad|Regel|Regeln} für Programme von WolfCore Dev, die auf das lokale Netzwerk beschränkt sind (nur privates Profil, lokales Subnetz und bestimmte Ports), wie sie die App selbst zum Freigeben einer Site empfiehlt. Sie werden nur angezeigt: Von hier aus werden sie nicht entfernt.',
       'doctor.firewall_almacen_inseguro':
         'Der geschützten Kopie der Regeln kann nicht vertraut werden (Berechtigungen oder Inhalt weichen von dem Angezeigten ab): Es wurde keine Regel erstellt oder geändert.',
       'doctor.firewall_quitadas':
-        'WolfCore Dev hat zuvor {cantidad} Firewall-Regel(n) entfernt und eine Kopie behalten: Sie können sie bei Bedarf neu erstellen.',
+        'WolfCore Dev hat zuvor {cantidad|Firewall-Regel|Firewall-Regeln} entfernt und eine Kopie behalten: Sie können sie bei Bedarf neu erstellen.',
       'doctor.firewall_parcial':
         'Einige Regeln wurden entfernt, andere nicht: Sie haben sich seit der Anzeige der Liste geändert, stammten nicht von WolfCore Dev oder Windows hat das Entfernen nicht erlaubt. Prüfen Sie die Liste.',
       'doctor.firewall_sin_cambios':
@@ -443,6 +444,7 @@ export const deExtra: TextosParciales = {
     },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado} (Prozess ${pid})`,
     sinParaEncenderTodo:
       'Es steht nichts an: Nginx, PHP und die Datenbanken Ihrer Projekte laufen bereits oder sind nicht installiert. Alle anderen Dienste starten Sie mit ihrer eigenen Schaltfläche „Starten“.',
     franjaExternos: {
@@ -1973,6 +1975,12 @@ export const deExtra: TextosParciales = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: 'privat',
+      Public: 'öffentlich',
+      Domain: 'Domäne',
+      Any: 'alle',
+    },
     revisiones: {
       virtualizacion: 'Isolierte Umgebung',
       discos: 'Zustand der Laufwerke',
@@ -3034,5 +3042,8 @@ export const deExtra: TextosParciales = {
     masEnManual: 'Mehr im Handbuch →',
     capituloNoExiste: 'Dieses Kapitel gibt es nicht. Wählen Sie eines aus der Liste.',
     grupoManual: 'Handbuch',
+  },
+  depuracion: {
+    elegirPhp: (dominio: string) => `PHP für ${dominio} wählen →`,
   },
 };

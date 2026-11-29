@@ -211,6 +211,11 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       <p class="descripcion">{{ tc.texto }}</p>
       <NAlert v-if="conf && !conf.caCreada" type="info" :show-icon="false">
         {{ tc.sinCa }}
+        <div class="sin-ca-accion">
+          <NButton size="small" type="primary" @click="router.push({ name: 'ajustes' })">
+            {{ textos.acciones.irA(textos.nav.ajustes) }}
+          </NButton>
+        </div>
       </NAlert>
       <template v-else-if="conf">
         <div class="bloque">
@@ -367,6 +372,9 @@ h3 {
   gap: 6px;
   margin: 0;
   font-size: 15px;
+}
+.sin-ca-accion {
+  margin-top: var(--wc-esp-2);
 }
 .confianza {
   margin-top: 24px;

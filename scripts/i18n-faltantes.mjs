@@ -98,7 +98,8 @@ function parametros(f) {
     .filter(Boolean);
 }
 
-const marcas = (t) => [...String(t).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+// `{cantidad|regla|reglas}` (plural) cuenta como el marcador `cantidad`.
+const marcas = (t) => [...String(t).matchAll(/\{(\w+)(?:\|[^{}]*)?\}/g)].map((m) => m[1]).sort();
 
 /** Hojas de un diccionario: ruta con puntos → valor. */
 function hojas(o, pre = '', r = {}) {

@@ -37,13 +37,19 @@ function traducirErrorBase(e: ErrorIpc, t: Textos): string {
     e.codigo !== undefined && Object.hasOwn(codigos, e.codigo) ? codigos[e.codigo] : undefined;
   if (plantilla) {
     const detalles = t.errores.detalles as Record<string, string | undefined>;
-    return plantilla.replace(/\{(\w+)\}/g, (marca, k: string) => {
-      const v = e.datos?.[k];
-      if (v === undefined) return marca;
-      // Algunos detalles llegan como código (p. ej. `sintaxis.sobra_llave`): se traducen.
-      const texto = String(v);
-      return Object.hasOwn(detalles, texto) ? (detalles[texto] ?? texto) : texto;
-    });
+    // `{cantidad|regla|reglas}`: el número con su sustantivo en singular o plural (nunca «regla(s)»).
+    return plantilla.replace(
+      /\{(\w+)(?:\|([^{}|]+)\|([^{}|]+))?\}/g,
+      (marca, k: string, uno?: string, varios?: string) => {
+        const v = e.datos?.[k];
+        if (v === undefined) return marca;
+        if (uno !== undefined && varios !== undefined)
+          return `${v} ${Number(v) === 1 ? uno : varios}`;
+        // Algunos detalles llegan como código (p. ej. `sintaxis.sobra_llave`): se traducen.
+        const texto = String(v);
+        return Object.hasOwn(detalles, texto) ? (detalles[texto] ?? texto) : texto;
+      },
+    );
   }
   return e.message || e.mensaje || t.errores.desconocido;
 }

@@ -39,6 +39,7 @@ export const trExtra: TextosParciales = {
     problemasInicio: (n: number) => `Başlangıç’ta ${n} sorun`,
   },
   acciones: {
+    irA: (destino: string) => `${destino} sayfasına git`,
     elegirOpcion: 'Bir seçenek seçin',
     ejemploPrefijo: 'Örn.:',
     copiarCompleto: 'Metnin tamamını kopyala',
@@ -391,6 +392,7 @@ export const trExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `${nombre} projesine git` },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado} (işlem ${pid})`,
     sinParaEncenderTodo:
       'Bekleyen bir şey yok: Nginx, PHP ve projelerinizin veritabanları ya zaten açık ya da kurulu değil. Diğer hizmetleri kendi “Başlat” düğmeleriyle başlatın.',
     franjaExternos: {
@@ -1862,6 +1864,12 @@ export const trExtra: TextosParciales = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: 'özel',
+      Public: 'genel',
+      Domain: 'etki alanı',
+      Any: 'tümü',
+    },
     revisiones: {
       virtualizacion: 'Yalıtılmış ortam',
       discos: 'Disk sağlığı',
@@ -2885,5 +2893,8 @@ export const trExtra: TextosParciales = {
     masEnManual: 'Kılavuzda daha fazlası →',
     capituloNoExiste: 'Bu bölüm yok. Listeden birini seçin.',
     grupoManual: 'Kılavuz',
+  },
+  depuracion: {
+    elegirPhp: (dominio: string) => `${dominio} için PHP seç →`,
   },
 };

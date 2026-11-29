@@ -29,7 +29,7 @@ import { solicitudes } from '../composables/solicitudes';
 import type { EstadoServicio } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
-import { textos } from '../i18n';
+import { localeIntl, textos } from '../i18n';
 import { nombreServicio } from '../utilidades/nombreServicio';
 import { esServicioDatos, puertoAlternativo, useServicios } from '../stores/servicios';
 import { iconoDeServicio } from '../utilidades/iconosServicio';
@@ -88,6 +88,25 @@ const esFtp = computed(() => props.servicio.id === 'ftp');
 /** Servicio propio con puerto, datos y arranque automático (no los externos). */
 const deDatos = computed(() => esServicioDatos(props.servicio.id) && !externo.value);
 const puertoPrincipal = computed(() => props.servicio.puertos[0] ?? null);
+/** «8025 y 1025» (en el idioma activo), no «8025, 1025» partido en dos líneas. */
+const puertosTexto = computed(() => {
+  const p = props.servicio.puertos.map(String);
+  if (p.length === 0) return t.sinPuertos;
+  return p.length === 1
+    ? p[0]!
+    : new Intl.ListFormat(localeIntl.value, { type: 'conjunction' }).format(p);
+});
+/** El PID ya no es un dato de la tarjeta (jerga): sale al pasar el ratón por el estado. */
+const tituloEstado = computed(() =>
+  props.servicio.pid !== null && props.servicio.estado !== 'apagado'
+    ? t.estadoConProceso(textos.estado[props.servicio.estado], props.servicio.pid)
+    : undefined,
+);
+/** Primera línea del mensaje de error (la causa); el resto queda en el detalle plegado. */
+const primeraLinea = computed(() => (props.servicio.mensaje ?? '').split(/\r?\n/)[0]?.trim() ?? '');
+const hayMasDetalle = computed(
+  () => (props.servicio.mensaje ?? '').trim().length > primeraLinea.value.length,
+);
 const alternativo = computed(() =>
   deDatos.value && !encendido.value ? puertoAlternativo(props.servicio.mensaje) : null,
 );
@@ -277,7 +296,7 @@ function cambiarRedLocal(valor: boolean): void {
           servicio.version ?? t.sinVersion
         }}</span>
       </div>
-      <EstadoPunto class="estado" :estado="servicio.estado" />
+      <EstadoPunto class="estado" :estado="servicio.estado" :title="tituloEstado" />
     </header>
 
     <!-- Fila fija de acciones: siempre justo debajo de la cabecera y en el mismo sitio. -->
@@ -319,7 +338,7 @@ function cambiarRedLocal(valor: boolean): void {
       <div>
         <dt>{{ servicio.puertos.length > 1 ? t.puertos : t.puerto }}</dt>
         <dd class="puerto">
-          <span>{{ servicio.puertos.length ? servicio.puertos.join(', ') : t.sinPuertos }}</span>
+          <span class="puertos-lista">{{ puertosTexto }}</span>
           <NButton
             v-if="deDatos"
             text
@@ -333,10 +352,6 @@ function cambiarRedLocal(valor: boolean): void {
             {{ t.cambiarPuerto }}
           </NButton>
         </dd>
-      </div>
-      <div>
-        <dt>{{ t.pid }}</dt>
-        <dd>{{ servicio.pid ?? t.sinPuertos }}</dd>
       </div>
     </dl>
 
@@ -358,11 +373,15 @@ function cambiarRedLocal(valor: boolean): void {
         </NButton>
       </div>
     </div>
-    <NCollapse v-else-if="servicio.estado === 'error' && servicio.mensaje" class="detalle-error">
-      <NCollapseItem :title="t.verDetalle" name="error">
-        <pre>{{ servicio.mensaje }}</pre>
-      </NCollapseItem>
-    </NCollapse>
+    <!-- El error se lee sin desplegar nada: su primera línea siempre, y el detalle completo plegado. -->
+    <div v-else-if="servicio.estado === 'error' && servicio.mensaje" class="detalle-error">
+      <p class="error-linea" role="alert">{{ primeraLinea }}</p>
+      <NCollapse v-if="hayMasDetalle">
+        <NCollapseItem :title="t.verDetalle" name="error">
+          <pre>{{ servicio.mensaje }}</pre>
+        </NCollapseItem>
+      </NCollapse>
+    </div>
     <p v-else-if="servicio.mensaje" class="mensaje">
       {{ servicio.mensaje === MENSAJE_TERMINADO ? t.terminado : servicio.mensaje }}
     </p>
@@ -609,7 +628,7 @@ function cambiarRedLocal(valor: boolean): void {
 }
 .datos {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--wc-esp-2);
   margin: 0;
 }
@@ -672,6 +691,15 @@ function cambiarRedLocal(valor: boolean): void {
   font-size: var(--wc-texto-xs);
   white-space: pre-wrap;
   word-break: break-word;
+}
+.error-linea {
+  margin: 0 0 var(--wc-esp-1);
+  overflow-wrap: anywhere;
+  font-size: var(--wc-texto-sm);
+  color: var(--texto-error);
+}
+.puertos-lista {
+  white-space: nowrap;
 }
 .mensaje {
   margin: 0;

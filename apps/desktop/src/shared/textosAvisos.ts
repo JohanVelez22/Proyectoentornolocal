@@ -23,6 +23,11 @@ function limpio(v: string | number | undefined, respaldo: string): string {
   return t === '' || t.length > 60 || /[\\/]/.test(t) ? respaldo : t;
 }
 
+/** ¿El recuento que llega en los datos es exactamente uno? (para el singular). */
+function esUno(v: string | number | undefined): boolean {
+  return String(v ?? '').trim() === '1';
+}
+
 interface Diccionario {
   porCodigo: Record<string, Plantilla>;
   porTipo: Record<Aviso['tipo'], TextoAviso>;
@@ -191,7 +196,9 @@ const ES: Diccionario = {
     }),
     'doctor.hallazgos': (d) => ({
       titulo: 'El Doctor encontró errores en el entorno',
-      cuerpo: `Hay ${limpio(d['errores'], 'varios')} problemas que pueden impedir que el entorno funcione. Abra el Doctor para ver cómo repararlos.`,
+      cuerpo: esUno(d['errores'])
+        ? 'Hay 1 problema que puede impedir que el entorno funcione. Abra el Doctor para ver cómo corregirlo.'
+        : `Hay ${limpio(d['errores'], 'varios')} problemas que pueden impedir que el entorno funcione. Abra el Doctor para ver cómo corregirlos.`,
     }),
   },
   porTipo: {
@@ -398,7 +405,9 @@ const EN: Diccionario = {
     }),
     'doctor.hallazgos': (d) => ({
       titulo: 'The Doctor found errors in the environment',
-      cuerpo: `${limpio(d['errores'], 'Several')} problems may keep the environment from working. Open the Doctor to see how to fix them.`,
+      cuerpo: esUno(d['errores'])
+        ? 'One problem may keep the environment from working. Open the Doctor to see how to fix it.'
+        : `${limpio(d['errores'], 'Several')} problems may keep the environment from working. Open the Doctor to see how to fix them.`,
     }),
   },
   porTipo: {
@@ -600,7 +609,9 @@ const PT: Diccionario = {
     }),
     'doctor.hallazgos': (d) => ({
       titulo: 'O Doctor encontrou erros no ambiente',
-      cuerpo: `Há ${limpio(d['errores'], 'vários')} problemas que podem impedir o ambiente de funcionar. Abra o Doctor para ver como corrigi-los.`,
+      cuerpo: esUno(d['errores'])
+        ? 'Há 1 problema que pode impedir o ambiente de funcionar. Abra o Doctor para ver como corrigi-lo.'
+        : `Há ${limpio(d['errores'], 'vários')} problemas que podem impedir o ambiente de funcionar. Abra o Doctor para ver como corrigi-los.`,
     }),
   },
   porTipo: {
@@ -815,7 +826,9 @@ const FR: Diccionario = {
     }),
     'doctor.hallazgos': (d) => ({
       titulo: 'Le Doctor a trouvé des erreurs dans l’environnement',
-      cuerpo: `${limpio(d['errores'], 'Plusieurs')} problèmes peuvent empêcher l’environnement de fonctionner. Ouvrez le Doctor pour voir comment les réparer.`,
+      cuerpo: esUno(d['errores'])
+        ? '1 problème peut empêcher l’environnement de fonctionner. Ouvrez le Doctor pour voir comment le corriger.'
+        : `${limpio(d['errores'], 'Plusieurs')} problèmes peuvent empêcher l’environnement de fonctionner. Ouvrez le Doctor pour voir comment les corriger.`,
     }),
   },
   porTipo: {
@@ -1016,7 +1029,9 @@ const DE: Diccionario = {
     }),
     'doctor.hallazgos': (d) => ({
       titulo: 'Doctor hat Fehler in der Umgebung gefunden',
-      cuerpo: `${limpio(d['errores'], 'Mehrere')} Probleme können die Umgebung beeinträchtigen. Öffnen Sie Doctor, um sie zu beheben.`,
+      cuerpo: esUno(d['errores'])
+        ? 'Ein Problem kann die Umgebung beeinträchtigen. Öffnen Sie Doctor, um es zu beheben.'
+        : `${limpio(d['errores'], 'Mehrere')} Probleme können die Umgebung beeinträchtigen. Öffnen Sie Doctor, um sie zu beheben.`,
     }),
     'avisos.proceso_sin_codigo': (d) => ({
       titulo: 'Ein Prozess wurde beendet',
@@ -1228,7 +1243,9 @@ const IT: Diccionario = {
     }),
     'doctor.hallazgos': (d) => ({
       titulo: 'Doctor ha rilevato errori nell’ambiente',
-      cuerpo: `Ci sono ${limpio(d['errores'], 'diversi')} problemi che possono impedire il funzionamento dell’ambiente. Apra Doctor per vedere come risolverli.`,
+      cuerpo: esUno(d['errores'])
+        ? 'C’è 1 problema che può impedire il funzionamento dell’ambiente. Apra Doctor per vedere come risolverlo.'
+        : `Ci sono ${limpio(d['errores'], 'diversi')} problemi che possono impedire il funzionamento dell’ambiente. Apra Doctor per vedere come risolverli.`,
     }),
     'avisos.proceso_sin_codigo': (d) => ({
       titulo: 'Un processo è terminato',
@@ -1439,7 +1456,7 @@ const RU: Diccionario = {
     }),
     'doctor.hallazgos': (d) => ({
       titulo: 'Doctor обнаружил ошибки в среде',
-      cuerpo: `Найдено ${limpio(d['errores'], 'несколько')} проблем, мешающих работе среды. Откройте Doctor, чтобы узнать, как их исправить.`,
+      cuerpo: `Проблем, мешающих работе среды: ${limpio(d['errores'], 'несколько')}. Откройте Doctor, чтобы узнать, как их исправить.`,
     }),
     'avisos.proceso_sin_codigo': (d) => ({
       titulo: 'Процесс завершён',
@@ -2918,7 +2935,7 @@ const PL: Diccionario = {
     }),
     'doctor.hallazgos': (d) => ({
       titulo: 'Doctor wykrył błędy w środowisku',
-      cuerpo: `Wykryto ${limpio(d['errores'], 'kilka')} problemów, które mogą uniemożliwić działanie środowiska. Sposoby naprawy w Doctor.`,
+      cuerpo: `Problemy, które mogą uniemożliwić działanie środowiska: ${limpio(d['errores'], 'kilka')}. Sposoby naprawy w Doctor.`,
     }),
     'avisos.proceso_sin_codigo': (d) => ({
       titulo: 'Proces zakończył działanie',
@@ -3132,7 +3149,9 @@ const NL: Diccionario = {
     }),
     'doctor.hallazgos': (d) => ({
       titulo: 'Doctor heeft fouten in de omgeving gevonden',
-      cuerpo: `Er zijn ${limpio(d['errores'], 'meerdere')} problemen die kunnen verhinderen dat de omgeving werkt. Open Doctor om te zien hoe u deze kunt oplossen.`,
+      cuerpo: esUno(d['errores'])
+        ? 'Er is 1 probleem dat kan verhinderen dat de omgeving werkt. Open Doctor om te zien hoe u het kunt oplossen.'
+        : `Er zijn ${limpio(d['errores'], 'meerdere')} problemen die kunnen verhinderen dat de omgeving werkt. Open Doctor om te zien hoe u deze kunt oplossen.`,
     }),
     'avisos.proceso_sin_codigo': (d) => ({
       titulo: 'Een proces is voltooid',

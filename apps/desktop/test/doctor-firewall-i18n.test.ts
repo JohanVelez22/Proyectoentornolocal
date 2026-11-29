@@ -20,8 +20,10 @@ describe('Doctor: cortafuegos (D46) en es, en, pt y fr', () => {
     it(`${id}: textos de avisos, reparaciones y diálogo`, () => {
       const errores = t.errores.codigos as Record<string, string>;
       for (const c of CODIGOS) expect(errores[c], c).toBeTruthy();
-      expect(errores['doctor.firewall_quitadas']).toContain('{cantidad}');
-      expect(errores['doctor.firewall_reglas_acotadas']).toContain('{cantidad}');
+      // El recuento va con su sustantivo en singular o plural: «{cantidad|regla|reglas}» (G1).
+      expect(errores['doctor.firewall_quitadas']).toMatch(/\{cantidad(\|[^{}]+)?\}/);
+      expect(errores['doctor.firewall_quitadas']).not.toMatch(/\(s\)|\(n\)/);
+      expect(errores['doctor.firewall_reglas_acotadas']).toMatch(/\{cantidad(\|[^{}]+)?\}/);
       const d = t.doctor;
       const rep = d.reparaciones as Record<string, string>;
       expect(rep.firewall).toContain('Cortafuegos');

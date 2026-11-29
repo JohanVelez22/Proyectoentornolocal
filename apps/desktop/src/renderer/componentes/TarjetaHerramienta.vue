@@ -10,6 +10,7 @@ import {
 } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
+import { useRouter } from 'vue-router';
 import { textos as tx } from '../i18n';
 import { useServicios } from '../stores/servicios';
 import { textoPma } from '../utilidades/phpmyadmin';
@@ -21,6 +22,7 @@ const props = defineProps<{ herramienta: 'composer' | 'adminer' | 'phpmyadmin' }
 
 const t = tx.servicios;
 const servicios = useServicios();
+const router = useRouter();
 const { ejecutar, ocupado } = useAccion();
 const message = useMessage();
 
@@ -186,6 +188,15 @@ watch(
 
     <footer class="pie">
       <template v-if="cargada">
+        <!-- Sin PHP no se puede instalar: el botón lleva a donde se instala (nunca un callejón). -->
+        <NButton
+          v-if="!instalada && sinPhp"
+          size="small"
+          type="primary"
+          @click="router.push({ name: 'servicios.versiones', params: { servicio: 'php' } })"
+        >
+          {{ tx.acciones.irA(tx.versiones.pestana) }}
+        </NButton>
         <NTooltip v-if="!instalada" :disabled="!sinPhp">
           <template #trigger>
             <!-- El span recibe el puntero aunque el botón esté deshabilitado. -->

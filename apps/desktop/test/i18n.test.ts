@@ -99,7 +99,9 @@ function hojasTexto(o: unknown, pre = ''): Record<string, string> {
   return r;
 }
 
-const marcas = (t: string): string[] => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).sort();
+// `{cantidad|regla|reglas}` (plural) cuenta como el marcador `cantidad`.
+const marcas = (t: string): string[] =>
+  [...t.matchAll(/\{(\w+)(?:\|[^{}]*)?\}/g)].map((m) => m[1]!).sort();
 const OTROS = { en, pt, fr } as const;
 /** Los idiomas que no son es, en, pt ni fr: pueden ir incompletos (lo mide `scripts/i18n-faltantes.mjs`). */
 const AUTOMATICOS = IDIOMAS_UI.filter((i) => !esIdiomaBase(i));

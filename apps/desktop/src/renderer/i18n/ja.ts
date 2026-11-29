@@ -3108,7 +3108,7 @@ export const ja: TextosParciales = {
     elegirFuente: 'ログを選択',
     sinFuentes: 'ログがまだありません。サービス、サイト、またはプロセスが出力すると表示されます。',
     buscar: 'テキストで絞り込み',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: 'エラー', warning: '警告', info: '情報' } as Record<string, string>,
     pausar: '一時停止',
     reanudar: '再開',
     pausadoNuevas: (n: number) => `一時停止中に新着 ${n} 行`,
@@ -3873,7 +3873,8 @@ export const ja: TextosParciales = {
       titulo: 'CA の信頼',
       texto:
         'Windows は既に WolfCore Dev の認証局を信頼していますが、Node・Python・Firefox はそれぞれ独自のストアを使用します。',
-      sinCa: '認証局がまだありません。この機能を使うには HTTPS セクションで作成してください。',
+      sinCa:
+        'HTTPS 用の WolfCore Dev ルート証明書がまだありません。この機能を使うには「設定」›HTTPS で作成してください。',
       node: {
         titulo: 'Node',
         proyectos:
@@ -3920,8 +3921,7 @@ export const ja: TextosParciales = {
     descripcion:
       'インストール済みの各 PHP バージョンの php.ini と拡張機能を管理します。保存前に差分表示・php -v 検証・日付付きバックアップを行い、再起動に失敗した場合は元に戻します。',
     rama: 'PHP バージョン',
-    sinPhp: 'PHP がインストールされていません。「サービス」からインストールしてください。',
-    irServicios: 'サービスへ移動',
+    sinPhp: 'まだ PHP がありません。「バージョン」タブでインストールしてください。',
     pestanas: { ini: 'php.ini', extensiones: '拡張機能' },
     rapidosTitulo: 'クイック設定',
     rapidosAyuda: '下のテキストに反映されます。差分を確認するまで保存されません。',

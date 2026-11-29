@@ -3171,7 +3171,10 @@ export const pl: TextosParciales = {
     sinFuentes:
       'Nie ma jeszcze żadnych logów. Pojawią się, gdy usługa, strona lub proces zapisze pierwszy wpis.',
     buscar: 'Filtruj według tekstu',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: 'Błędy', warning: 'Ostrzeżenia', info: 'Informacje' } as Record<
+      string,
+      string
+    >,
     pausar: 'Wstrzymaj',
     reanudar: 'Wznów',
     pausadoNuevas: (n: number) =>
@@ -3965,7 +3968,7 @@ export const pl: TextosParciales = {
       texto:
         'System Windows już ufa urzędowi certyfikacji WolfCore Dev; Node, Python i Firefox korzystają z własnego magazynu certyfikatów.',
       sinCa:
-        'Nie ma jeszcze urzędu certyfikacji. Należy utworzyć go w sekcji HTTPS, aby korzystać z tej części.',
+        'Nie ma jeszcze głównego certyfikatu WolfCore Dev dla HTTPS. Proszę go utworzyć w Ustawienia › HTTPS, aby korzystać z tej sekcji.',
       node: {
         titulo: 'Node',
         proyectos:
@@ -4014,8 +4017,7 @@ export const pl: TextosParciales = {
     descripcion:
       'Plik php.ini i rozszerzenia dla każdej zainstalowanej wersji PHP. Przed zapisaniem wyświetlany jest diff, wykonywany jest test php -v i zapisywana jest kopia zapasowa z datą; jeśli PHP nie uruchomi się ponownie, przywracana jest poprzednia wersja.',
     rama: 'Wersja PHP',
-    sinPhp: 'PHP nie jest zainstalowane. Należy zainstalować je w sekcji Usługi.',
-    irServicios: 'Przejdź do Usług',
+    sinPhp: 'Nie ma jeszcze PHP. Proszę go zainstalować na karcie „Wersje”.',
     pestanas: { ini: 'php.ini', extensiones: 'Rozszerzenia' },
     rapidosTitulo: 'Szybkie ustawienia',
     rapidosAyuda:

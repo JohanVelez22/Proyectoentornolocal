@@ -41,6 +41,7 @@ export const nlExtra: TextosParciales = {
     problemasInicio: (n: number) => plural(n, 'probleem in Start', 'problemen in Start'),
   },
   acciones: {
+    irA: (destino: string) => `Ga naar ${destino}`,
     elegirOpcion: 'Kies een optie',
     ejemploPrefijo: 'Bijv.:',
     copiarCompleto: 'De volledige tekst kopiëren',
@@ -385,11 +386,11 @@ export const nlExtra: TextosParciales = {
       'conversor.ocupado':
         'Er loopt al een conversie en er wacht er nog een: wacht tot die klaar is.',
       'doctor.firewall_reglas_acotadas':
-        "Er zijn {cantidad} regel(s) voor programma's van WolfCore Dev die beperkt zijn tot het lokale netwerk (alleen privéprofiel, lokaal subnet en specifieke poorten), zoals de app zelf aanbeveelt om een site te delen. Ze worden alleen getoond: vanaf hier worden ze niet verwijderd.",
+        "Er zijn {cantidad|regel|regels} voor programma's van WolfCore Dev die beperkt zijn tot het lokale netwerk (alleen privéprofiel, lokaal subnet en specifieke poorten), zoals de app zelf aanbeveelt om een site te delen. Ze worden alleen getoond: vanaf hier worden ze niet verwijderd.",
       'doctor.firewall_almacen_inseguro':
         'De beveiligde kopie van de regels is niet te vertrouwen (rechten of inhoud wijken af van wat getoond werd): er is geen regel aangemaakt of gewijzigd.',
       'doctor.firewall_quitadas':
-        'WolfCore Dev heeft eerder {cantidad} firewallregel(s) verwijderd en een kopie bewaard: u kunt ze opnieuw aanmaken als u ze nodig hebt.',
+        'WolfCore Dev heeft eerder {cantidad|firewallregel|firewallregels} verwijderd en een kopie bewaard: u kunt ze opnieuw aanmaken als u ze nodig hebt.',
       'doctor.firewall_parcial':
         'Sommige regels zijn verwijderd, andere niet: ze zijn gewijzigd sinds de lijst werd getoond, waren niet van WolfCore Dev of Windows liet ze niet los. Controleer de lijst.',
       'doctor.firewall_sin_cambios':
@@ -427,6 +428,7 @@ export const nlExtra: TextosParciales = {
     },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado} (proces ${pid})`,
     sinParaEncenderTodo:
       'Er staat niets te wachten: Nginx, PHP en de databases van uw projecten staan al aan of zijn niet geïnstalleerd. Andere diensten start u met hun eigen knop „Inschakelen”.',
     franjaExternos: {
@@ -1948,6 +1950,12 @@ export const nlExtra: TextosParciales = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: 'privé',
+      Public: 'openbaar',
+      Domain: 'domein',
+      Any: 'alle',
+    },
     revisiones: {
       virtualizacion: 'Geïsoleerde omgeving',
       discos: 'Gezondheid van de schijven',
@@ -3004,5 +3012,8 @@ export const nlExtra: TextosParciales = {
     masEnManual: 'Meer in de handleiding →',
     capituloNoExiste: 'Dat hoofdstuk bestaat niet. Kies er een uit de lijst.',
     grupoManual: 'Handleiding',
+  },
+  depuracion: {
+    elegirPhp: (dominio: string) => `PHP voor ${dominio} kiezen →`,
   },
 };

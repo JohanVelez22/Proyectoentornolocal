@@ -38,6 +38,7 @@ export const idExtra: TextosParciales = {
     problemasInicio: (n: number) => `${n} masalah di Beranda`,
   },
   acciones: {
+    irA: (destino: string) => `Buka ${destino}`,
     elegirOpcion: 'Pilih salah satu opsi',
     ejemploPrefijo: 'Mis.:',
     copiarCompleto: 'Salin seluruh teks',
@@ -394,6 +395,7 @@ export const idExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `Buka proyek ${nombre}` },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado} (proses ${pid})`,
     sinParaEncenderTodo:
       'Tidak ada yang tertunda: Nginx, PHP, dan database proyek Anda sudah menyala atau belum terpasang. Layanan lain dinyalakan dengan tombol “Nyalakan” masing-masing.',
     franjaExternos: {
@@ -1863,6 +1865,12 @@ export const idExtra: TextosParciales = {
     },
   },
   doctor: {
+    perfilesFirewall: {
+      Private: 'pribadi',
+      Public: 'publik',
+      Domain: 'domain',
+      Any: 'semua',
+    },
     revisiones: {
       virtualizacion: 'Lingkungan terisolasi',
       discos: 'Kesehatan disk',
@@ -2890,5 +2898,8 @@ export const idExtra: TextosParciales = {
     masEnManual: 'Selengkapnya di manual →',
     capituloNoExiste: 'Bab itu tidak ada. Pilih salah satu dari daftar.',
     grupoManual: 'Manual',
+  },
+  depuracion: {
+    elegirPhp: (dominio: string) => `Pilih PHP untuk ${dominio} →`,
   },
 };

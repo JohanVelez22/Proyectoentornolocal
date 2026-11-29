@@ -59,6 +59,37 @@ describe('diseño y uso (G1a)', () => {
     expect(marco).toContain('dialog.destroyAll()');
   });
 
+  it('S3/S4: la tarjeta de servicio no enseña el PID, junta los puertos con «y» y lee el error sin desplegar', () => {
+    const v = fuente('componentes', 'TarjetaServicio.vue');
+    expect(v).not.toContain('t.pid');
+    expect(v).toContain('t.estadoConProceso(');
+    expect(v).toContain("new Intl.ListFormat(localeIntl.value, { type: 'conjunction' })");
+    expect(v).toContain('class="error-linea"');
+    expect(diccionarios.es.servicios.estadoConProceso('Encendido', 4080)).toBe(
+      'Encendido (proceso 4080)',
+    );
+  });
+
+  it('T7: los callejones sin salida llevan un botón «Ir a…» al sitio donde se resuelven', () => {
+    expect(fuente('vistas', 'Php.vue')).toContain(
+      "name: 'servicios.versiones', params: { servicio: 'php' }",
+    );
+    expect(fuente('componentes', 'TarjetaHerramienta.vue')).toContain(
+      'tx.acciones.irA(tx.versiones.pestana)',
+    );
+    expect(fuente('componentes', 'PestanaCombos.vue')).toContain("destinoIa('nube')");
+    expect(fuente('vistas', 'Doctor.vue')).toContain("router.push({ name: 'ajustes' })");
+    expect(fuente('vistas', 'Depuracion.vue')).toContain(
+      "rutaConFoco('proyectos', `sitio:${s.id}`)",
+    );
+    expect(diccionarios.es.acciones.irA('Versiones')).toBe('Ir a Versiones');
+    expect(diccionarios.es.php.sinPhp).toBe(
+      'Todavía no hay PHP. Instálelo en la pestaña Versiones.',
+    );
+    expect(diccionarios.es.depuracion.elegirPhp('tienda.test')).toBe('Elegir PHP de tienda.test →');
+    expect(diccionarios.es.doctor.confianza.sinCa).not.toMatch(/\bCA\b/);
+  });
+
   it('M4: se reserva abajo el hueco de Lobo para que no tape el último botón', () => {
     expect(fuente('estilos.css')).toMatch(/--wc-hueco-lobo:\s*56px/);
     expect(fuente('componentes', 'Marco.vue')).toMatch(

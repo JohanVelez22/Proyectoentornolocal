@@ -5,6 +5,8 @@ import { computed, onMounted, ref } from 'vue';
 import type { ComboIa, ResultadoCombo } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
+import { useRouter } from 'vue-router';
+import { destinoIa } from '../rutas';
 import { textos } from '../i18n';
 import { useIa } from '../stores/ia';
 import { nombreAgenteCombo } from '../utilidades/ia';
@@ -19,6 +21,7 @@ import EstadoVacio from './EstadoVacio.vue';
 const t = textos.iaProyecto.combos;
 const dialog = useDialog();
 const ia = useIa();
+const router = useRouter();
 const { ejecutar, ocupado } = useAccion();
 
 onMounted(() => {
@@ -101,7 +104,17 @@ function pedirPrueba(c: ComboIa): void {
       :icono="Sparkles"
       :titulo="t.vacio"
       :texto="proveedores.length ? t.intro : t.sinProveedores"
-    />
+    >
+      <!-- Sin proveedor no hay nada que combinar: el botón lleva a Nube. -->
+      <NButton
+        v-if="!proveedores.length"
+        size="small"
+        type="primary"
+        @click="router.push(destinoIa('nube'))"
+      >
+        {{ textos.acciones.irA(textos.ia.pestanas.nube) }}
+      </NButton>
+    </EstadoVacio>
     <ul v-else class="lista">
       <li v-for="c in ia.combos" :key="c.id" class="combo">
         <div class="resumen">

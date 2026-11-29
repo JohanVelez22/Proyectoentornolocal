@@ -620,11 +620,11 @@ export const de: TextosParciales = {
       'doctor.antivirus_sin_exclusion':
         'Das Antivirenprogramm prüft den Datenordner von WolfCore Dev: PHP und Dienste starten möglicherweise langsamer.',
       'doctor.firewall_reglas':
-        'Windows erlaubt eingehende Netzwerkverbindungen über {cantidad} Regel(n) für WolfCore Dev-Programme (nginx, PHP oder Datenbanken) in den Profilen {perfiles}: Diese Programme sind im Netzwerk erreichbar.',
+        'Windows erlaubt eingehende Netzwerkverbindungen über {cantidad|Regel|Regeln} für WolfCore Dev-Programme (nginx, PHP oder Datenbanken) in den Profilen {perfiles}: Diese Programme sind im Netzwerk erreichbar.',
       'doctor.firewall_no_comprobado':
         'Die Windows-Firewall konnte nicht geprüft werden (Administratorrechte erforderlich).',
       'doctor.firewall_reglas_ajenas':
-        'Es gibt {cantidad} eingehende Regel(n) anderer Programme (FlyEnv, Laragon, XAMPP oder andere) für nginx, PHP oder Datenbanken in den Profilen {perfiles}. Sie gehören nicht zu WolfCore Dev und werden hier nur angezeigt, niemals entfernt.',
+        'Es gibt {cantidad|eingehende Regel|eingehende Regeln} anderer Programme (FlyEnv, Laragon, XAMPP oder andere) für nginx, PHP oder Datenbanken in den Profilen {perfiles}. Sie gehören nicht zu WolfCore Dev und werden hier nur angezeigt, niemals entfernt.',
       'doctor.servicio_en_error': '{servicio} befindet sich im Fehlerzustand.',
       'doctor.revision_fallida': 'Die Prüfung {revision} konnte nicht abgeschlossen werden.',
       'doctor.confirmacion_requerida': 'Bestätigen Sie die Reparatur vor der Anwendung.',
@@ -3190,7 +3190,10 @@ export const de: TextosParciales = {
     sinFuentes:
       'Noch keine Protokolle vorhanden. Sie erscheinen, sobald ein Dienst, eine Website oder ein Prozess schreibt.',
     buscar: 'Nach Text filtern',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: 'Fehler', warning: 'Warnungen', info: 'Informationen' } as Record<
+      string,
+      string
+    >,
     pausar: 'Pausieren',
     reanudar: 'Fortsetzen',
     pausadoNuevas: (n: number) => (n === 1 ? '1 neue Zeile pausiert' : `${n} neue Zeilen pausiert`),
@@ -3978,7 +3981,7 @@ export const de: TextosParciales = {
       texto:
         'Windows vertraut der Zertifizierungsstelle von WolfCore Dev bereits; Node, Python und Firefox verwenden ihren eigenen Speicher.',
       sinCa:
-        'Es gibt noch keine Zertifizierungsstelle. Erstellen Sie sie unter HTTPS, um diesen Bereich zu nutzen.',
+        'Es gibt noch kein WolfCore-Dev-Stammzertifikat für HTTPS. Erstellen Sie es unter Einstellungen › HTTPS, um diesen Bereich zu nutzen.',
       node: {
         titulo: 'Node',
         proyectos:
@@ -4027,8 +4030,7 @@ export const de: TextosParciales = {
     descripcion:
       'php.ini und Erweiterungen jeder installierten PHP-Version. Vor dem Speichern wird der Diff angezeigt, mit php -v geprüft und eine datierte Sicherung angelegt; startet PHP nicht wieder, wird die vorherige Version wiederhergestellt.',
     rama: 'PHP-Version',
-    sinPhp: 'Kein PHP installiert. Installieren Sie es unter Dienste.',
-    irServicios: 'Zu Dienste',
+    sinPhp: 'Es ist noch kein PHP vorhanden. Installieren Sie es im Tab „Versionen“.',
     pestanas: { ini: 'php.ini', extensiones: 'Erweiterungen' },
     rapidosTitulo: 'Schnellwerte',
     rapidosAyuda:

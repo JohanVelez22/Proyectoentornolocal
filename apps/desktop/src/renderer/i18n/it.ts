@@ -3134,7 +3134,7 @@ export const it: TextosParciales = {
     sinFuentes:
       'Non ci sono ancora registri. Compaiono appena un servizio, un sito o un processo scrive il primo.',
     buscar: 'Filtra per testo',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: 'Errori', warning: 'Avvisi', info: 'Informazioni' } as Record<string, string>,
     pausar: 'Metti in pausa',
     reanudar: 'Riprendi',
     pausadoNuevas: (n: number) => (n === 1 ? '1 nuova riga in pausa' : `${n} nuove righe in pausa`),
@@ -3912,7 +3912,7 @@ export const it: TextosParciales = {
       texto:
         'Windows si fida già dell’autorità di WolfCore Dev; Node, Python e Firefox usano ciascuno il proprio archivio.',
       sinCa:
-        'Non esiste ancora alcuna autorità di certificazione. La crei da HTTPS per usare questa sezione.',
+        'Non c’è ancora un certificato radice di WolfCore Dev per HTTPS. Lo crei in Impostazioni › HTTPS per usare questa sezione.',
       node: {
         titulo: 'Node',
         proyectos:
@@ -3960,8 +3960,7 @@ export const it: TextosParciales = {
     descripcion:
       'php.ini ed estensioni di ogni versione di PHP installata. Prima di salvare viene mostrato il diff, testato con php -v e salvato un backup datato; se PHP non riparte, viene ripristinato il precedente.',
     rama: 'Versione di PHP',
-    sinPhp: 'Nessun PHP installato. Lo installi da Servizi.',
-    irServicios: 'Vai a Servizi',
+    sinPhp: 'Non c’è ancora PHP. Lo installi nella scheda Versioni.',
     pestanas: { ini: 'php.ini', extensiones: 'Estensioni' },
     rapidosTitulo: 'Valori rapidi',
     rapidosAyuda: 'Si applicano al testo sotto; nulla viene salvato finché non conferma il diff.',

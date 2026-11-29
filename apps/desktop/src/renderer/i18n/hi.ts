@@ -3010,7 +3010,7 @@ export const hi: TextosParciales = {
     sinFuentes:
       'अभी तक कोई लॉग नहीं है। जैसे ही कोई सेवा, साइट या प्रक्रिया पहला लॉग लिखेगी, वह यहां दिखाई देगा।',
     buscar: 'टेक्स्ट से फ़िल्टर करें',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: 'त्रुटियाँ', warning: 'चेतावनियाँ', info: 'जानकारी' } as Record<string, string>,
     pausar: 'विराम दें',
     reanudar: 'फिर शुरू करें',
     pausadoNuevas: (n: number) => (n === 1 ? 'विराम में 1 नई पंक्ति' : `विराम में ${n} नई पंक्तियां`),
@@ -3775,7 +3775,7 @@ export const hi: TextosParciales = {
       texto:
         'Windows पहले से ही WolfCore Dev के प्राधिकरण पर भरोसा करता है; Node, Python और Firefox अपना स्वयं का प्रमाणपत्र भंडार उपयोग करते हैं।',
       sinCa:
-        'अभी तक कोई प्रमाणपत्र प्राधिकरण (CA) नहीं है। इस अनुभाग का उपयोग करने के लिए इसे HTTPS से बनाएँ।',
+        'HTTPS के लिए WolfCore Dev का रूट प्रमाणपत्र अभी नहीं है। इस भाग का उपयोग करने के लिए इसे “सेटिंग्स” › HTTPS में बनाएँ।',
       node: {
         titulo: 'Node',
         proyectos: 'प्रोजेक्ट प्रक्रियाओं और टर्मिनल को प्राधिकरण के साथ NODE_EXTRA_CA_CERTS प्राप्त होता है।',
@@ -3823,8 +3823,7 @@ export const hi: TextosParciales = {
     descripcion:
       'स्थापित प्रत्येक PHP संस्करण की php.ini और एक्सटेंशन। सहेजने से पहले diff दिखाया जाता है, php -v से जाँच होती है और दिनांक सहित एक बैकअप कॉपी सहेजी जाती है; यदि PHP फिर से प्रारंभ नहीं होता, तो पिछली फ़ाइल पुनर्स्थापित कर दी जाती है।',
     rama: 'PHP संस्करण',
-    sinPhp: 'कोई PHP स्थापित नहीं है। इसे सेवाएँ से स्थापित करें।',
-    irServicios: 'सेवाएँ पर जाएँ',
+    sinPhp: 'अभी तक कोई PHP नहीं है। इसे “संस्करण” टैब में इंस्टॉल करें।',
     pestanas: { ini: 'php.ini', extensiones: 'एक्सटेंशन' },
     rapidosTitulo: 'त्वरित मान',
     rapidosAyuda: 'ये नीचे दिए गए टेक्स्ट पर लागू होते हैं; diff की पुष्टि होने तक कुछ भी सहेजा नहीं जाता।',

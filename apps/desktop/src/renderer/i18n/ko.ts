@@ -3073,7 +3073,7 @@ export const ko: TextosParciales = {
     sinFuentes:
       '아직 로그가 없습니다. 서비스, 사이트 또는 프로세스가 첫 로그를 기록하면 여기에 표시됩니다.',
     buscar: '텍스트로 필터링',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: '오류', warning: '경고', info: '정보' } as Record<string, string>,
     pausar: '일시 중지',
     reanudar: '재개',
     pausadoNuevas: (n: number) => `일시 중지 중 새 줄 ${n}개`,
@@ -3845,7 +3845,8 @@ export const ko: TextosParciales = {
       titulo: 'CA 신뢰 설정',
       texto:
         'Windows는 이미 WolfCore Dev 인증 기관을 신뢰합니다. Node, Python 및 Firefox는 자체 저장소를 사용합니다.',
-      sinCa: '아직 인증 기관이 없습니다. 이 섹션을 사용하려면 HTTPS에서 먼저 생성해 주세요.',
+      sinCa:
+        'HTTPS용 WolfCore Dev 루트 인증서가 아직 없습니다. 이 기능을 사용하려면 “설정” › HTTPS에서 만드십시오.',
       node: {
         titulo: 'Node',
         proyectos:
@@ -3892,8 +3893,7 @@ export const ko: TextosParciales = {
     descripcion:
       '설치된 각 PHP 버전의 php.ini 및 확장 기능입니다. 저장하기 전에 diff를 표시하고 php -v로 테스트하며 날짜가 포함된 백업을 저장합니다. PHP가 다시 시작되지 않으면 이전 설정으로 복원됩니다.',
     rama: 'PHP 버전',
-    sinPhp: '설치된 PHP가 없습니다. 서비스에서 설치해 주세요.',
-    irServicios: '서비스로 이동',
+    sinPhp: '아직 PHP가 없습니다. “버전” 탭에서 설치하십시오.',
     pestanas: { ini: 'php.ini', extensiones: '확장 기능' },
     rapidosTitulo: '빠른 설정',
     rapidosAyuda: '아래 텍스트에 적용됩니다. diff를 확인하기 전까지는 저장되지 않습니다.',
