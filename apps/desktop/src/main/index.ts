@@ -627,6 +627,7 @@ if (errorCarpetaDatos !== null) {
         actualizador,
         captura: servicioCaptura,
         idiomaSistema: () => app.getLocale(),
+        versionApp: app.getVersion(),
         aplicarPreferencias,
         alCambiarWorkspaces: programarMenuBandeja,
         alCambiarEditorSinGuardar: (hay) => {

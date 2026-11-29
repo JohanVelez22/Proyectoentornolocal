@@ -7280,6 +7280,36 @@ export const pt: Textos = {
     },
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo, assistente do WolfCore Dev',
+    abrir: 'Abrir o Lobo, o assistente',
+    cerrar: 'Fechar o Lobo',
+    ayudaMover: 'Arraste-o ou use as setas para movê-lo; Esc fecha o painel',
+    soloLectura:
+      'Somente leitura: o Lobo consulta o manual e o estado do app, mas não altera nem executa nada.',
+    conversacion: 'Conversa com o Lobo',
+    vacio:
+      'Pergunte-me sobre o WolfCore Dev: serviços, projetos, bancos de dados, túneis, IA… Se não tiver relação com o app, não responderei.',
+    rechazo: 'Só posso ajudar com o WolfCore Dev. Tente uma pergunta sobre o app.',
+    irA: (pantalla: string) => `Ir para ${pantalla}`,
+    fuentes: 'Fontes do manual',
+    viaLocal: (modelo: string) => `${modelo} respondeu neste computador`,
+    viaNube: (nombre: string) => `${nombre} respondeu (a pergunta saiu do computador)`,
+    pensando: 'O Lobo está procurando no manual…',
+    dondeSeProcesa: 'Onde é processado',
+    local: 'Neste computador (Ollama)',
+    saleDelEquipo: 'sai do computador',
+    sinModeloLocal:
+      'O Ollama não tem nenhum modelo instalado: instale um em IA › Modelos locais ou escolha um provedor na nuvem.',
+    avisoNube: (nombre: string) =>
+      `Sua pergunta, alguns trechos do manual e um resumo do estado sem nomes sairão deste computador para ${nombre}. O Lobo nunca envia chaves nem arquivos .env.`,
+    aceptoNube: 'Entendo que minha pergunta sai deste computador',
+    pregunta: 'Sua pergunta',
+    ejemplo: 'Por exemplo: como crio um banco de dados?',
+    cancelar: 'Cancelar',
+    preguntar: 'Perguntar',
+    enmascarado: 'Parte da resposta foi ocultada porque parecia um segredo.',
+  },
   respaldoNube: {
     titulo: 'Backup criptografado na nuvem',
     descripcion:

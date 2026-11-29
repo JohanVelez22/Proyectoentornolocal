@@ -2637,6 +2637,36 @@ export const koExtra: TextosParciales = {
       `읽을 수 있는 테이블 한도(${n}개)에 도달했습니다. 데이터베이스에 더 많은 테이블이 있지만 다이어그램에는 표시되지 않습니다.`,
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo, WolfCore Dev 어시스턴트',
+    abrir: '어시스턴트 Lobo 열기',
+    cerrar: 'Lobo 닫기',
+    ayudaMover: '끌어서 옮기거나 화살표 키로 이동하세요. Esc로 패널을 닫습니다',
+    soloLectura:
+      '읽기 전용: Lobo는 설명서와 앱 상태를 참고할 뿐 아무것도 변경하거나 실행하지 않습니다.',
+    conversacion: 'Lobo와의 대화',
+    vacio:
+      'WolfCore Dev에 대해 물어보세요: 서비스, 프로젝트, 데이터베이스, 터널, AI… 앱과 관련 없는 질문에는 답하지 않습니다.',
+    rechazo: 'WolfCore Dev에 관한 것만 도와드릴 수 있습니다. 앱에 관해 질문해 보세요.',
+    irA: (pantalla: string) => `${pantalla}(으)로 이동`,
+    fuentes: '설명서 출처',
+    viaLocal: (modelo: string) => `${modelo}이(가) 이 컴퓨터에서 답했습니다`,
+    viaNube: (nombre: string) => `${nombre}이(가) 답했습니다(질문이 컴퓨터 밖으로 전송되었습니다)`,
+    pensando: 'Lobo가 설명서를 찾는 중…',
+    dondeSeProcesa: '처리되는 위치',
+    local: '이 컴퓨터(Ollama)',
+    saleDelEquipo: '컴퓨터 밖으로 전송됨',
+    sinModeloLocal:
+      'Ollama에 설치된 모델이 없습니다. AI › 로컬 모델에서 설치하거나 클라우드 제공업체를 선택하세요.',
+    avisoNube: (nombre: string) =>
+      `질문, 설명서의 일부 발췌, 이름이 없는 상태 요약이 이 컴퓨터에서 ${nombre}(으)로 전송됩니다. Lobo는 키나 .env 파일을 절대 보내지 않습니다.`,
+    aceptoNube: '내 질문이 이 컴퓨터 밖으로 전송됨을 이해합니다',
+    pregunta: '질문',
+    ejemplo: '예: 데이터베이스는 어떻게 만드나요?',
+    cancelar: '취소',
+    preguntar: '질문하기',
+    enmascarado: '비밀 정보처럼 보여 답변의 일부를 숨겼습니다.',
+  },
   respaldoNube: {
     titulo: '클라우드 암호화 백업',
     descripcion:

@@ -7267,6 +7267,36 @@ export const es = {
     },
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo, asistente de WolfCore Dev',
+    abrir: 'Abrir a Lobo, el asistente',
+    cerrar: 'Cerrar a Lobo',
+    ayudaMover: 'Arrástrelo o use las flechas para moverlo; Esc cierra el panel',
+    soloLectura:
+      'Solo lectura: Lobo consulta el manual y el estado de la app, pero no cambia ni ejecuta nada.',
+    conversacion: 'Conversación con Lobo',
+    vacio:
+      'Pregúnteme sobre WolfCore Dev: servicios, proyectos, bases de datos, túneles, IA… Si no tiene que ver con la app, no responderé.',
+    rechazo: 'Solo puedo ayudarle con WolfCore Dev. Pruebe con una pregunta sobre la app.',
+    irA: (pantalla: string) => `Ir a ${pantalla}`,
+    fuentes: 'Fuentes del manual',
+    viaLocal: (modelo: string) => `Respondió ${modelo} en este equipo`,
+    viaNube: (nombre: string) => `Respondió ${nombre} (la pregunta salió del equipo)`,
+    pensando: 'Lobo está buscando en el manual…',
+    dondeSeProcesa: 'Dónde se procesa',
+    local: 'En este equipo (Ollama)',
+    saleDelEquipo: 'sale del equipo',
+    sinModeloLocal:
+      'Ollama no tiene ningún modelo instalado: instale uno en IA › Modelos locales o elija un proveedor de la nube.',
+    avisoNube: (nombre: string) =>
+      `Su pregunta, algunos fragmentos del manual y un resumen del estado sin nombres saldrán de este equipo hacia ${nombre}. Lobo nunca envía claves ni archivos .env.`,
+    aceptoNube: 'Entiendo que mi pregunta sale de este equipo',
+    pregunta: 'Su pregunta',
+    ejemplo: 'Por ejemplo: ¿cómo creo una base de datos?',
+    cancelar: 'Cancelar',
+    preguntar: 'Preguntar',
+    enmascarado: 'Se ocultó una parte de la respuesta porque parecía un secreto.',
+  },
   respaldoNube: {
     titulo: 'Respaldo cifrado en la nube',
     descripcion:

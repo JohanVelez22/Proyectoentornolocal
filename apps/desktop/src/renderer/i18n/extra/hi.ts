@@ -2576,6 +2576,35 @@ export const hiExtra: TextosParciales = {
       `${n} तालिकाएँ पढ़ने की सीमा पूरी हो गई: डेटाबेस में और भी हैं और वे डायग्राम में नहीं दिखतीं।`,
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo, WolfCore Dev सहायक',
+    abrir: 'सहायक Lobo खोलें',
+    cerrar: 'Lobo बंद करें',
+    ayudaMover: 'इसे खींचें या तीर कुंजियों से हिलाएँ; Esc पैनल बंद करता है',
+    soloLectura: 'केवल पढ़ने के लिए: Lobo मैनुअल और ऐप की स्थिति देखता है, पर कुछ बदलता या चलाता नहीं।',
+    conversacion: 'Lobo के साथ बातचीत',
+    vacio:
+      'मुझसे WolfCore Dev के बारे में पूछें: सेवाएँ, प्रोजेक्ट, डेटाबेस, टनल, AI… यदि प्रश्न ऐप से जुड़ा नहीं है, तो मैं उत्तर नहीं दूँगा।',
+    rechazo: 'मैं केवल WolfCore Dev में मदद कर सकता हूँ। ऐप के बारे में कोई प्रश्न पूछकर देखें।',
+    irA: (pantalla: string) => `${pantalla} पर जाएँ`,
+    fuentes: 'मैनुअल के स्रोत',
+    viaLocal: (modelo: string) => `${modelo} ने इसी कंप्यूटर पर उत्तर दिया`,
+    viaNube: (nombre: string) => `${nombre} ने उत्तर दिया (प्रश्न कंप्यूटर से बाहर गया)`,
+    pensando: 'Lobo मैनुअल में खोज रहा है…',
+    dondeSeProcesa: 'प्रोसेसिंग कहाँ होती है',
+    local: 'इसी कंप्यूटर पर (Ollama)',
+    saleDelEquipo: 'कंप्यूटर से बाहर जाता है',
+    sinModeloLocal:
+      'Ollama में कोई मॉडल इंस्टॉल नहीं है: AI › स्थानीय मॉडल में एक इंस्टॉल करें या क्लाउड प्रदाता चुनें।',
+    avisoNube: (nombre: string) =>
+      `आपका प्रश्न, मैनुअल के कुछ अंश और बिना नामों का स्थिति-सारांश इस कंप्यूटर से ${nombre} को भेजे जाएँगे। Lobo कभी कुंजियाँ या .env फ़ाइलें नहीं भेजता।`,
+    aceptoNube: 'मैं समझता हूँ कि मेरा प्रश्न इस कंप्यूटर से बाहर जाता है',
+    pregunta: 'आपका प्रश्न',
+    ejemplo: 'उदाहरण: डेटाबेस कैसे बनाऊँ?',
+    cancelar: 'रद्द करें',
+    preguntar: 'पूछें',
+    enmascarado: 'उत्तर का एक हिस्सा गुप्त जानकारी जैसा लगा, इसलिए छिपा दिया गया।',
+  },
   respaldoNube: {
     titulo: 'क्लाउड में एन्क्रिप्टेड बैकअप',
     descripcion:

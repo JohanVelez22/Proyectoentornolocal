@@ -1,0 +1,557 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import type { RutaLobo } from '../../shared/api';
+import { idioma, textos } from '../i18n';
+import { useLobo } from '../stores/lobo';
+import { renderizarRespuestaLobo } from '../utilidades/loboMarkdown';
+
+/**
+ * Lobo (F10): asistente flotante de solo lectura sobre WolfCore Dev. Un botón con la marca del
+ * lobo que se arrastra (ratón) o se mueve con las flechas (Mayús = paso grande); Intro o Espacio
+ * abren el panel y Esc lo cierra. No es un diálogo modal y queda por debajo de los diálogos de la
+ * app, así que nunca tapa una confirmación. Respeta «reducir movimiento». La respuesta es texto
+ * (markdown sin HTML, sin enlaces): lo único que navega son los botones «Ir a…», y solo al pulsarlos.
+ */
+const t = textos.lobo;
+const lobo = useLobo();
+const router = useRouter();
+
+const TAMANO = 52;
+const MARGEN = 16;
+const PASO = 16;
+const PASO_GRANDE = 64;
+
+/** Posición: distancia a la esquina inferior derecha de la ventana (se mantiene al redimensionar). */
+const derecha = ref(MARGEN);
+const abajo = ref(MARGEN);
+const ancho = ref(window.innerWidth);
+const alto = ref(window.innerHeight);
+
+const limitar = (v: number, max: number): number => Math.min(Math.max(MARGEN / 2, v), max);
+function colocar(d: number, a: number): void {
+  derecha.value = limitar(d, ancho.value - TAMANO - MARGEN / 2);
+  abajo.value = limitar(a, alto.value - TAMANO - MARGEN / 2);
+}
+const alRedimensionar = (): void => {
+  ancho.value = window.innerWidth;
+  alto.value = window.innerHeight;
+  colocar(derecha.value, abajo.value);
+};
+onMounted(() => {
+  window.addEventListener('resize', alRedimensionar);
+  void lobo.cargarEstado();
+});
+onBeforeUnmount(() => window.removeEventListener('resize', alRedimensionar));
+
+const boton = ref<HTMLButtonElement | null>(null);
+const entrada = ref<HTMLTextAreaElement | null>(null);
+const lista = ref<HTMLElement | null>(null);
+const texto = ref('');
+
+// El panel se abre hacia donde hay sitio.
+const panelDebajo = computed(() => abajo.value > alto.value / 2);
+const panelAlaIzquierda = computed(() => derecha.value > ancho.value / 2);
+
+let arrastre: { x: number; y: number; d: number; a: number; movido: boolean } | null = null;
+let ignorarClic = false;
+
+function alPulsar(e: PointerEvent): void {
+  if (e.button !== 0) return;
+  arrastre = { x: e.clientX, y: e.clientY, d: derecha.value, a: abajo.value, movido: false };
+  boton.value?.setPointerCapture?.(e.pointerId);
+}
+function alMover(e: PointerEvent): void {
+  if (!arrastre) return;
+  const dx = e.clientX - arrastre.x;
+  const dy = e.clientY - arrastre.y;
+  if (!arrastre.movido && Math.hypot(dx, dy) < 4) return;
+  arrastre.movido = true;
+  colocar(arrastre.d - dx, arrastre.a - dy);
+}
+function alSoltar(e: PointerEvent): void {
+  if (!arrastre) return;
+  ignorarClic = arrastre.movido;
+  arrastre = null;
+  boton.value?.releasePointerCapture?.(e.pointerId);
+}
+function alHacerClic(): void {
+  if (ignorarClic) {
+    ignorarClic = false;
+    return;
+  }
+  alternar();
+}
+
+function alTeclaBoton(e: KeyboardEvent): void {
+  const paso = e.shiftKey ? PASO_GRANDE : PASO;
+  // Las flechas mueven en la dirección en que apuntan (la posición se mide desde la esquina inferior derecha).
+  if (e.key === 'ArrowLeft') colocar(derecha.value + paso, abajo.value);
+  else if (e.key === 'ArrowRight') colocar(derecha.value - paso, abajo.value);
+  else if (e.key === 'ArrowUp') colocar(derecha.value, abajo.value + paso);
+  else if (e.key === 'ArrowDown') colocar(derecha.value, abajo.value - paso);
+  else return;
+  e.preventDefault();
+}
+
+function alternar(): void {
+  lobo.abierto = !lobo.abierto;
+}
+function cerrar(): void {
+  lobo.abierto = false;
+  void nextTick(() => boton.value?.focus());
+}
+function alTeclaRaiz(e: KeyboardEvent): void {
+  if (e.key === 'Escape' && lobo.abierto) {
+    e.stopPropagation();
+    cerrar();
+  }
+}
+
+/** Colores del tema actual, leídos del body (Naive los pone ahí según claro u oscuro). */
+const colores = ref<Record<string, string>>({});
+function leerColores(): void {
+  const c = getComputedStyle(document.body);
+  colores.value = { '--lobo-fondo': c.backgroundColor, '--lobo-texto': c.color };
+}
+
+watch(
+  () => lobo.abierto,
+  async (abierto) => {
+    if (!abierto) return;
+    leerColores();
+    await nextTick();
+    entrada.value?.focus();
+  },
+);
+// Lo nuevo queda a la vista.
+watch(
+  () => lobo.mensajes.length,
+  async () => {
+    await nextTick();
+    if (lista.value) lista.value.scrollTop = lista.value.scrollHeight;
+  },
+);
+
+async function enviar(): Promise<void> {
+  const q = texto.value;
+  if (!q.trim() || !lobo.puedeEnviar) return;
+  texto.value = '';
+  await lobo.preguntar(q, idioma.value);
+  await nextTick();
+  entrada.value?.focus();
+}
+function alTeclaEntrada(e: KeyboardEvent): void {
+  // Intro envía; Mayús+Intro hace un salto de línea.
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    void enviar();
+  }
+}
+
+const opciones = computed(() => [
+  { id: '', nombre: t.local, sale: false },
+  ...(lobo.estado?.proveedores ?? []).map((p) => ({ id: p.id, nombre: p.nombre, sale: p.sale })),
+]);
+function alElegir(e: Event): void {
+  const v = (e.target as HTMLSelectElement).value;
+  lobo.elegirProveedor(v === '' ? null : v);
+}
+const sinModeloLocal = computed(
+  () => lobo.proveedorId === null && lobo.estado !== null && !lobo.estado.local.disponible,
+);
+
+const PANTALLAS: Record<RutaLobo, string> = {
+  inicio: 'inicio',
+  proyectos: 'proyectos',
+  servicios: 'servicios',
+  basesDeDatos: 'basesDeDatos',
+  correo: 'correo',
+  ia: 'ia',
+  herramientas: 'herramientas',
+  doctor: 'doctor',
+  registros: 'registros',
+  ajustes: 'ajustes',
+};
+const nombrePantalla = (r: RutaLobo): string => textos.nav[r];
+function irA(r: RutaLobo): void {
+  void router.push({ name: PANTALLAS[r] });
+}
+const html = (s: string): string => renderizarRespuestaLobo(s);
+</script>
+
+<template>
+  <div
+    class="lobo"
+    :class="{ 'panel-abajo': panelDebajo, 'panel-izquierda': panelAlaIzquierda }"
+    :style="{ right: `${derecha}px`, bottom: `${abajo}px`, ...colores }"
+    @keydown="alTeclaRaiz"
+  >
+    <section
+      v-if="lobo.abierto"
+      class="panel"
+      role="dialog"
+      aria-modal="false"
+      :aria-label="t.titulo"
+      aria-describedby="lobo-solo-lectura"
+    >
+      <header class="cabeza">
+        <h2>{{ t.titulo }}</h2>
+        <button
+          type="button"
+          class="cerrar"
+          :aria-label="t.cerrar"
+          :title="t.cerrar"
+          @click="cerrar"
+        >
+          ×
+        </button>
+      </header>
+      <p id="lobo-solo-lectura" class="nota">{{ t.soloLectura }}</p>
+
+      <div ref="lista" class="mensajes" role="log" aria-live="polite" :aria-label="t.conversacion">
+        <p v-if="!lobo.mensajes.length" class="vacio">{{ t.vacio }}</p>
+        <article
+          v-for="m in lobo.mensajes"
+          :key="m.id"
+          class="mensaje"
+          :class="[`rol-${m.rol}`, { rechazo: m.rechazada }]"
+        >
+          <p v-if="m.rol === 'usuario'" class="texto-usuario">{{ m.texto }}</p>
+          <p v-else-if="m.rol === 'error'" class="texto-error" role="alert">{{ m.texto }}</p>
+          <p v-else-if="m.rechazada" class="texto-rechazo">{{ t.rechazo }}</p>
+          <template v-else>
+            <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarRespuestaLobo: sin HTML, sin enlaces ni imágenes -->
+            <div class="respuesta" v-html="html(m.texto)"></div>
+            <p v-if="m.enmascarado" class="meta">{{ t.enmascarado }}</p>
+            <div v-if="m.rutas?.length" class="acciones">
+              <button v-for="r in m.rutas" :key="r" type="button" class="ir" @click="irA(r)">
+                {{ t.irA(nombrePantalla(r)) }}
+              </button>
+            </div>
+            <details v-if="m.fuentes?.length" class="fuentes">
+              <summary>{{ t.fuentes }}</summary>
+              <ul>
+                <li v-for="f in m.fuentes" :key="f.id">{{ f.capitulo }} › {{ f.titulo }}</li>
+              </ul>
+            </details>
+            <p v-if="m.via" class="meta">
+              {{ m.via.local ? t.viaLocal(m.via.modelo ?? m.via.nombre) : t.viaNube(m.via.nombre) }}
+            </p>
+          </template>
+        </article>
+        <p v-if="lobo.cargando" class="pensando" role="status">{{ t.pensando }}</p>
+      </div>
+
+      <div class="donde">
+        <label for="lobo-proveedor">{{ t.dondeSeProcesa }}</label>
+        <select
+          id="lobo-proveedor"
+          :value="lobo.proveedorId ?? ''"
+          :disabled="lobo.cargando"
+          @change="alElegir"
+        >
+          <option v-for="o in opciones" :key="o.id" :value="o.id">
+            {{ o.nombre }}{{ o.sale ? ` · ${t.saleDelEquipo}` : '' }}
+          </option>
+        </select>
+      </div>
+      <p v-if="sinModeloLocal" class="aviso" role="note">{{ t.sinModeloLocal }}</p>
+      <div v-if="lobo.saleDelEquipo" class="aviso nube" role="note">
+        <p>{{ t.avisoNube(lobo.proveedorElegido?.nombre ?? '') }}</p>
+        <label class="acepto">
+          <input v-model="lobo.aceptoNube" type="checkbox" />
+          <span>{{ t.aceptoNube }}</span>
+        </label>
+      </div>
+
+      <form class="envio" @submit.prevent="enviar">
+        <label class="oculto-visual" for="lobo-pregunta">{{ t.pregunta }}</label>
+        <textarea
+          id="lobo-pregunta"
+          ref="entrada"
+          v-model="texto"
+          rows="2"
+          maxlength="800"
+          :placeholder="t.ejemplo"
+          @keydown="alTeclaEntrada"
+        ></textarea>
+        <div class="botones">
+          <button v-if="lobo.cargando" type="button" class="secundario" @click="lobo.cancelar()">
+            {{ t.cancelar }}
+          </button>
+          <button
+            v-else
+            type="submit"
+            class="primario"
+            :disabled="!texto.trim() || !lobo.puedeEnviar"
+          >
+            {{ t.preguntar }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <button
+      ref="boton"
+      type="button"
+      class="lobito"
+      :class="{ pensando: lobo.cargando }"
+      :aria-label="lobo.abierto ? t.cerrar : t.abrir"
+      :aria-expanded="lobo.abierto"
+      :title="`${t.abrir} (${t.ayudaMover})`"
+      aria-describedby="lobo-ayuda-mover"
+      @pointerdown="alPulsar"
+      @pointermove="alMover"
+      @pointerup="alSoltar"
+      @pointercancel="alSoltar"
+      @click="alHacerClic"
+      @keydown="alTeclaBoton"
+    >
+      <svg viewBox="0 0 200 230" width="30" height="34" aria-hidden="true" focusable="false">
+        <g
+          fill="none"
+          stroke="currentColor"
+          stroke-width="10"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <path
+            d="M100 214 L66 176 L54 150 L30 116 L34 14 L82 56 Q100 50 118 56 L166 14 L170 116 L146 150 L134 176 Z"
+          />
+          <path d="M84 84 L100 74 L116 84" />
+          <path d="M100 74 V186" />
+          <path d="M64 106 L90 118" />
+          <path d="M136 106 L110 118" />
+        </g>
+      </svg>
+    </button>
+    <span id="lobo-ayuda-mover" class="oculto-visual">{{ t.ayudaMover }}</span>
+  </div>
+</template>
+
+<style scoped>
+.lobo {
+  position: fixed;
+  /* Por debajo de los diálogos y avisos de la app (Naive usa 2000): nunca tapa una confirmación. */
+  z-index: 900;
+  width: 52px;
+  height: 52px;
+}
+.lobito {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--wc-radio-completo);
+  border: 2px solid var(--sobre-acento);
+  background: var(--acento);
+  color: var(--sobre-acento);
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: transform var(--transicion) ease;
+}
+.lobito:active {
+  cursor: grabbing;
+}
+.lobito:hover {
+  transform: scale(1.06);
+}
+.lobito.pensando {
+  animation: lobo-respira 1.4s ease-in-out infinite;
+}
+@keyframes lobo-respira {
+  50% {
+    transform: scale(1.1);
+  }
+}
+.panel {
+  position: absolute;
+  bottom: 64px;
+  right: 0;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(560px, calc(100vh - 96px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3);
+  border-radius: var(--wc-radio-lg);
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  /* Los colores de la página (los fija Naive en el body): el panel siempre es opaco y legible. */
+  background: var(--lobo-fondo, Canvas);
+  color: var(--lobo-texto, CanvasText);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  font-size: var(--wc-texto-sm);
+}
+.panel-abajo .panel {
+  bottom: auto;
+  top: 64px;
+}
+.panel-izquierda .panel {
+  right: auto;
+  left: 0;
+}
+.cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2);
+}
+.cabeza h2 {
+  margin: 0;
+  font-size: var(--wc-texto-md);
+}
+.cerrar {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: var(--wc-texto-xl);
+  line-height: 1;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--wc-radio-sm);
+  cursor: pointer;
+}
+.nota,
+.meta,
+.vacio {
+  margin: 0;
+  font-size: var(--wc-texto-xs);
+  opacity: 0.8;
+}
+.mensajes {
+  overflow: auto;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+}
+.mensaje {
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-radius: var(--wc-radio-md);
+  background: rgba(128, 128, 128, 0.12);
+  word-break: break-word;
+}
+.rol-usuario {
+  background: rgba(var(--acento-rgb), 0.18);
+  align-self: flex-end;
+  max-width: 92%;
+}
+.mensaje p {
+  margin: 0;
+}
+.texto-error {
+  color: #d03050;
+}
+.respuesta :deep(p) {
+  margin: 0 0 var(--wc-esp-2);
+}
+.respuesta :deep(ul),
+.respuesta :deep(ol) {
+  margin: 0 0 var(--wc-esp-2);
+  padding-left: var(--wc-esp-6);
+}
+.respuesta :deep(code) {
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-xs);
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-2);
+}
+.fuentes {
+  margin-top: var(--wc-esp-2);
+  font-size: var(--wc-texto-xs);
+}
+.pensando {
+  margin: 0;
+  font-size: var(--wc-texto-xs);
+}
+.donde {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.donde select {
+  flex: 1;
+  min-width: 0;
+}
+.aviso {
+  margin: 0;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-radius: var(--wc-radio-md);
+  background: rgba(240, 160, 32, 0.16);
+  border: 1px solid rgba(240, 160, 32, 0.5);
+  font-size: var(--wc-texto-xs);
+}
+.aviso p {
+  margin: 0 0 var(--wc-esp-2);
+}
+.acepto {
+  display: flex;
+  gap: var(--wc-esp-2);
+  align-items: flex-start;
+}
+.envio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+}
+.envio textarea {
+  resize: none;
+  font: inherit;
+  padding: var(--wc-esp-2);
+  border-radius: var(--wc-radio-sm);
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  background: transparent;
+  color: inherit;
+}
+.botones {
+  display: flex;
+  justify-content: flex-end;
+}
+.primario,
+.secundario,
+.ir {
+  min-height: 32px;
+  padding: 0 var(--wc-esp-3);
+  border-radius: var(--wc-radio-sm);
+  border: 1px solid var(--acento);
+  cursor: pointer;
+  font: inherit;
+}
+.primario {
+  background: var(--acento);
+  color: var(--sobre-acento);
+}
+.secundario,
+.ir {
+  background: transparent;
+  color: inherit;
+}
+.primario:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.oculto-visual {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lobito,
+  .lobito.pensando {
+    animation: none;
+    transition: none;
+  }
+  .lobito:hover {
+    transform: none;
+  }
+}
+</style>

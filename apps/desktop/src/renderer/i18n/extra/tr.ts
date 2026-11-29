@@ -2687,6 +2687,37 @@ export const trExtra: TextosParciales = {
       `${n} tablo okuma sınırına ulaşıldı: veritabanında daha fazlası var ve diyagramda görünmüyor.`,
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo, WolfCore Dev asistanı',
+    abrir: 'Asistan Lobo’yu aç',
+    cerrar: 'Lobo’yu kapat',
+    ayudaMover: 'Taşımak için sürükleyin veya ok tuşlarını kullanın; Esc paneli kapatır',
+    soloLectura:
+      'Salt okunur: Lobo kılavuza ve uygulamanın durumuna bakar, ancak hiçbir şeyi değiştirmez veya çalıştırmaz.',
+    conversacion: 'Lobo ile sohbet',
+    vacio:
+      'Bana WolfCore Dev hakkında sorun: hizmetler, projeler, veritabanları, tüneller, yapay zekâ… Uygulamayla ilgisi yoksa yanıtlamam.',
+    rechazo:
+      'Yalnızca WolfCore Dev konusunda yardımcı olabilirim. Uygulamayla ilgili bir soru deneyin.',
+    irA: (pantalla: string) => `${pantalla} sayfasına git`,
+    fuentes: 'Kılavuz kaynakları',
+    viaLocal: (modelo: string) => `${modelo} bu bilgisayarda yanıtladı`,
+    viaNube: (nombre: string) => `${nombre} yanıtladı (soru bilgisayardan çıktı)`,
+    pensando: 'Lobo kılavuzda arıyor…',
+    dondeSeProcesa: 'Nerede işlenir',
+    local: 'Bu bilgisayarda (Ollama)',
+    saleDelEquipo: 'bilgisayardan çıkar',
+    sinModeloLocal:
+      'Ollama’da kurulu model yok: Yapay Zekâ › Yerel modeller bölümünden bir tane kurun veya bir bulut sağlayıcısı seçin.',
+    avisoNube: (nombre: string) =>
+      `Sorunuz, kılavuzdan bazı parçalar ve adsız bir durum özeti bu bilgisayardan ${nombre} tarafına gidecek. Lobo anahtarları ve .env dosyalarını asla göndermez.`,
+    aceptoNube: 'Sorumun bu bilgisayardan çıktığını anlıyorum',
+    pregunta: 'Sorunuz',
+    ejemplo: 'Örneğin: veritabanı nasıl oluştururum?',
+    cancelar: 'İptal',
+    preguntar: 'Sor',
+    enmascarado: 'Yanıtın bir kısmı gizli bir bilgiye benzediği için gizlendi.',
+  },
   respaldoNube: {
     titulo: 'Buluta şifreli yedek',
     descripcion:

@@ -2455,6 +2455,33 @@ export const zhExtra: TextosParciales = {
       `已达到读取 ${n} 个表的上限：数据库中还有更多表，它们不会出现在关系图中。`,
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo，WolfCore Dev 助手',
+    abrir: '打开助手 Lobo',
+    cerrar: '关闭 Lobo',
+    ayudaMover: '可拖动或用方向键移动；按 Esc 关闭面板',
+    soloLectura: '只读：Lobo 会查阅手册和应用状态，但不会更改或运行任何内容。',
+    conversacion: '与 Lobo 的对话',
+    vacio: '请向我询问 WolfCore Dev：服务、项目、数据库、隧道、AI……与应用无关的问题我不会回答。',
+    rechazo: '我只能协助处理 WolfCore Dev 相关的问题。请试着询问与应用有关的问题。',
+    irA: (pantalla: string) => `前往${pantalla}`,
+    fuentes: '手册来源',
+    viaLocal: (modelo: string) => `${modelo} 在这台电脑上作答`,
+    viaNube: (nombre: string) => `${nombre} 已作答（问题已离开这台电脑）`,
+    pensando: 'Lobo 正在查阅手册……',
+    dondeSeProcesa: '在哪里处理',
+    local: '在这台电脑上（Ollama）',
+    saleDelEquipo: '会离开这台电脑',
+    sinModeloLocal: 'Ollama 没有安装任何模型：请在 AI › 本地模型中安装，或选择云提供商。',
+    avisoNube: (nombre: string) =>
+      `您的问题、手册的部分摘录以及不含名称的状态摘要将从这台电脑发送到 ${nombre}。Lobo 绝不会发送密钥或 .env 文件。`,
+    aceptoNube: '我了解我的问题会离开这台电脑',
+    pregunta: '您的问题',
+    ejemplo: '例如：如何创建数据库？',
+    cancelar: '取消',
+    preguntar: '提问',
+    enmascarado: '回答的一部分看起来像机密信息，已被隐藏。',
+  },
   respaldoNube: {
     titulo: '云端加密备份',
     descripcion:

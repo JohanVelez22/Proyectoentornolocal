@@ -2790,6 +2790,37 @@ export const plExtra: TextosParciales = {
       `Osiągnięto limit ${n} odczytanych tabel: baza zawiera ich więcej i nie pojawiają się na diagramie.`,
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo, asystent WolfCore Dev',
+    abrir: 'Otwórz Lobo, asystenta',
+    cerrar: 'Zamknij Lobo',
+    ayudaMover: 'Proszę przeciągnąć go lub użyć strzałek, aby go przesunąć; Esc zamyka panel',
+    soloLectura:
+      'Tylko odczyt: Lobo korzysta z podręcznika i stanu aplikacji, ale niczego nie zmienia ani nie uruchamia.',
+    conversacion: 'Rozmowa z Lobo',
+    vacio:
+      'Proszę zapytać mnie o WolfCore Dev: usługi, projekty, bazy danych, tunele, AI… Jeśli pytanie nie dotyczy aplikacji, nie odpowiem.',
+    rechazo:
+      'Mogę pomóc tylko w sprawach WolfCore Dev. Proszę spróbować zadać pytanie o aplikację.',
+    irA: (pantalla: string) => `Przejdź do: ${pantalla}`,
+    fuentes: 'Źródła z podręcznika',
+    viaLocal: (modelo: string) => `${modelo} odpowiedział na tym komputerze`,
+    viaNube: (nombre: string) => `${nombre} odpowiedział (pytanie opuściło komputer)`,
+    pensando: 'Lobo szuka w podręczniku…',
+    dondeSeProcesa: 'Gdzie jest przetwarzane',
+    local: 'Na tym komputerze (Ollama)',
+    saleDelEquipo: 'opuszcza komputer',
+    sinModeloLocal:
+      'Ollama nie ma zainstalowanego żadnego modelu: proszę zainstalować go w IA › Modele lokalne lub wybrać dostawcę w chmurze.',
+    avisoNube: (nombre: string) =>
+      `Pytanie, kilka fragmentów podręcznika i podsumowanie stanu bez nazw opuszczą ten komputer w kierunku: ${nombre}. Lobo nigdy nie wysyła kluczy ani plików .env.`,
+    aceptoNube: 'Rozumiem, że moje pytanie opuszcza ten komputer',
+    pregunta: 'Pytanie',
+    ejemplo: 'Na przykład: jak utworzyć bazę danych?',
+    cancelar: 'Anuluj',
+    preguntar: 'Zadaj pytanie',
+    enmascarado: 'Część odpowiedzi ukryto, bo wyglądała jak sekret.',
+  },
   respaldoNube: {
     titulo: 'Szyfrowana kopia zapasowa w chmurze',
     descripcion:

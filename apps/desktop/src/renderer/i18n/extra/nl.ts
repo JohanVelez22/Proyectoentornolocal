@@ -2802,6 +2802,37 @@ export const nlExtra: TextosParciales = {
       `De limiet van ${n} gelezen tabellen is bereikt: de database heeft er meer en die staan niet in het diagram.`,
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo, de assistent van WolfCore Dev',
+    abrir: 'Lobo, de assistent, openen',
+    cerrar: 'Lobo sluiten',
+    ayudaMover:
+      'Sleep hem of gebruik de pijltjestoetsen om hem te verplaatsen; Esc sluit het paneel',
+    soloLectura:
+      'Alleen lezen: Lobo raadpleegt de handleiding en de status van de app, maar wijzigt of start niets.',
+    conversacion: 'Gesprek met Lobo',
+    vacio:
+      'Stel me een vraag over WolfCore Dev: services, projecten, databases, tunnels, AI… Heeft het niets met de app te maken, dan antwoord ik niet.',
+    rechazo: 'Ik kan alleen helpen met WolfCore Dev. Probeer een vraag over de app.',
+    irA: (pantalla: string) => `Naar ${pantalla}`,
+    fuentes: 'Bronnen uit de handleiding',
+    viaLocal: (modelo: string) => `${modelo} antwoordde op deze computer`,
+    viaNube: (nombre: string) => `${nombre} antwoordde (de vraag verliet de computer)`,
+    pensando: 'Lobo zoekt in de handleiding…',
+    dondeSeProcesa: 'Waar het wordt verwerkt',
+    local: 'Op deze computer (Ollama)',
+    saleDelEquipo: 'verlaat de computer',
+    sinModeloLocal:
+      'Ollama heeft geen model geïnstalleerd: installeer er een bij AI › Lokale modellen of kies een cloudprovider.',
+    avisoNube: (nombre: string) =>
+      `Uw vraag, enkele fragmenten uit de handleiding en een statusoverzicht zonder namen verlaten deze computer richting ${nombre}. Lobo verstuurt nooit sleutels of .env-bestanden.`,
+    aceptoNube: 'Ik begrijp dat mijn vraag deze computer verlaat',
+    pregunta: 'Uw vraag',
+    ejemplo: 'Bijvoorbeeld: hoe maak ik een database aan?',
+    cancelar: 'Annuleren',
+    preguntar: 'Vragen',
+    enmascarado: 'Een deel van het antwoord is verborgen omdat het op een geheim leek.',
+  },
   respaldoNube: {
     titulo: 'Versleutelde back-up in de cloud',
     descripcion:

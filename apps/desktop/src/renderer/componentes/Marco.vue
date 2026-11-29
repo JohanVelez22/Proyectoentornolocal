@@ -43,6 +43,7 @@ import CampanaAvisos from './CampanaAvisos.vue';
 import ConfirmacionMcp from './ConfirmacionMcp.vue';
 import DialogoActualizacion from './DialogoActualizacion.vue';
 import PanelAvisos from './PanelAvisos.vue';
+import Lobo from './Lobo.vue';
 import PaletaComandos from './PaletaComandos.vue';
 import SoltarArchivos from './SoltarArchivos.vue';
 import SelectorIdioma from './SelectorIdioma.vue';
@@ -359,6 +360,8 @@ onBeforeUnmount(() => {
     <PaletaComandos />
     <AsistenteInicio />
     <SoltarArchivos />
+    <!-- Lobo (F10): asistente flotante de solo lectura; se vuelve a montar al cambiar de idioma. -->
+    <Lobo :key="idioma" />
   </NLayout>
 </template>
 

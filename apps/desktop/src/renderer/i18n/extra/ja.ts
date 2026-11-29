@@ -2712,6 +2712,38 @@ export const jaExtra: TextosParciales = {
       `読み取るテーブルの上限（${n} 件）に達しました。データベースにはさらにテーブルがありますが、図には表示されません。`,
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo（WolfCore Dev のアシスタント）',
+    abrir: 'アシスタントの Lobo を開く',
+    cerrar: 'Lobo を閉じる',
+    ayudaMover: 'ドラッグするか矢印キーで移動できます。Esc でパネルを閉じます',
+    soloLectura:
+      '読み取り専用：Lobo はマニュアルとアプリの状態を参照しますが、何も変更・実行しません。',
+    conversacion: 'Lobo との会話',
+    vacio:
+      'WolfCore Dev についてご質問ください（サービス、プロジェクト、データベース、トンネル、AI など）。アプリと関係のない質問にはお答えしません。',
+    rechazo:
+      'お答えできるのは WolfCore Dev に関することだけです。アプリについて質問してみてください。',
+    irA: (pantalla: string) => `${pantalla} へ移動`,
+    fuentes: 'マニュアルの出典',
+    viaLocal: (modelo: string) => `${modelo} がこのコンピューターで回答しました`,
+    viaNube: (nombre: string) =>
+      `${nombre} が回答しました（質問はコンピューターの外に送信されました）`,
+    pensando: 'Lobo がマニュアルを検索しています…',
+    dondeSeProcesa: '処理される場所',
+    local: 'このコンピューター（Ollama）',
+    saleDelEquipo: 'コンピューターの外に送信',
+    sinModeloLocal:
+      'Ollama にモデルがインストールされていません。AI › ローカルモデルでインストールするか、クラウドプロバイダーを選択してください。',
+    avisoNube: (nombre: string) =>
+      `ご質問、マニュアルの一部、名前を含まない状態の概要が、このコンピューターから ${nombre} に送信されます。Lobo がキーや .env ファイルを送信することはありません。`,
+    aceptoNube: '質問がこのコンピューターの外に送信されることを理解しました',
+    pregunta: 'ご質問',
+    ejemplo: '例：データベースを作成するには？',
+    cancelar: 'キャンセル',
+    preguntar: '質問する',
+    enmascarado: '秘密情報に見えたため、回答の一部を非表示にしました。',
+  },
   respaldoNube: {
     titulo: 'クラウドへの暗号化バックアップ',
     descripcion:

@@ -7235,6 +7235,36 @@ export const en: Textos = {
     },
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo, the WolfCore Dev assistant',
+    abrir: 'Open Lobo, the assistant',
+    cerrar: 'Close Lobo',
+    ayudaMover: 'Drag it or use the arrow keys to move it; Esc closes the panel',
+    soloLectura:
+      'Read-only: Lobo looks at the manual and the app status, but never changes or runs anything.',
+    conversacion: 'Conversation with Lobo',
+    vacio:
+      'Ask me about WolfCore Dev: services, projects, databases, tunnels, AI… If it has nothing to do with the app, I will not answer.',
+    rechazo: 'I can only help with WolfCore Dev. Try a question about the app.',
+    irA: (pantalla: string) => `Go to ${pantalla}`,
+    fuentes: 'Manual sources',
+    viaLocal: (modelo: string) => `${modelo} answered on this computer`,
+    viaNube: (nombre: string) => `${nombre} answered (your question left this computer)`,
+    pensando: 'Lobo is searching the manual…',
+    dondeSeProcesa: 'Where it is processed',
+    local: 'On this computer (Ollama)',
+    saleDelEquipo: 'leaves this computer',
+    sinModeloLocal:
+      'Ollama has no model installed: install one in AI › Local models or choose a cloud provider.',
+    avisoNube: (nombre: string) =>
+      `Your question, a few manual excerpts and a status summary without names will leave this computer for ${nombre}. Lobo never sends keys or .env files.`,
+    aceptoNube: 'I understand my question leaves this computer',
+    pregunta: 'Your question',
+    ejemplo: 'For example: how do I create a database?',
+    cancelar: 'Cancel',
+    preguntar: 'Ask',
+    enmascarado: 'Part of the answer was hidden because it looked like a secret.',
+  },
   respaldoNube: {
     titulo: 'Encrypted cloud backup',
     descripcion:

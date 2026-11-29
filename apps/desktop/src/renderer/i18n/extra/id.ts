@@ -2691,6 +2691,37 @@ export const idExtra: TextosParciales = {
       `Batas ${n} tabel yang dibaca tercapai: basis data memiliki lebih banyak dan tidak muncul di diagram.`,
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo, asisten WolfCore Dev',
+    abrir: 'Buka Lobo, sang asisten',
+    cerrar: 'Tutup Lobo',
+    ayudaMover: 'Seret atau gunakan tombol panah untuk memindahkannya; Esc menutup panel',
+    soloLectura:
+      'Hanya-baca: Lobo melihat manual dan status aplikasi, tetapi tidak mengubah atau menjalankan apa pun.',
+    conversacion: 'Percakapan dengan Lobo',
+    vacio:
+      'Tanyakan tentang WolfCore Dev: layanan, proyek, basis data, terowongan, AI… Jika tidak berkaitan dengan aplikasi, saya tidak akan menjawab.',
+    rechazo:
+      'Saya hanya dapat membantu soal WolfCore Dev. Coba ajukan pertanyaan tentang aplikasi.',
+    irA: (pantalla: string) => `Buka ${pantalla}`,
+    fuentes: 'Sumber dari manual',
+    viaLocal: (modelo: string) => `${modelo} menjawab di komputer ini`,
+    viaNube: (nombre: string) => `${nombre} menjawab (pertanyaan keluar dari komputer)`,
+    pensando: 'Lobo sedang mencari di manual…',
+    dondeSeProcesa: 'Tempat pemrosesan',
+    local: 'Di komputer ini (Ollama)',
+    saleDelEquipo: 'keluar dari komputer',
+    sinModeloLocal:
+      'Ollama belum memiliki model terpasang: pasang satu di AI › Model lokal atau pilih penyedia cloud.',
+    avisoNube: (nombre: string) =>
+      `Pertanyaan Anda, beberapa kutipan manual, dan ringkasan status tanpa nama akan keluar dari komputer ini menuju ${nombre}. Lobo tidak pernah mengirim kunci atau berkas .env.`,
+    aceptoNube: 'Saya mengerti pertanyaan saya keluar dari komputer ini',
+    pregunta: 'Pertanyaan Anda',
+    ejemplo: 'Contoh: bagaimana cara membuat basis data?',
+    cancelar: 'Batal',
+    preguntar: 'Tanya',
+    enmascarado: 'Sebagian jawaban disembunyikan karena tampak seperti rahasia.',
+  },
   respaldoNube: {
     titulo: 'Cadangan terenkripsi di cloud',
     descripcion:

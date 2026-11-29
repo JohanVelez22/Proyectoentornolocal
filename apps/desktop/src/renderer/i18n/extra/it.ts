@@ -2784,6 +2784,36 @@ export const itExtra: TextosParciales = {
       `È stato raggiunto il limite di ${n} tabelle lette: il database ne contiene di più e non compaiono nel diagramma.`,
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo, l’assistente di WolfCore Dev',
+    abrir: 'Apri Lobo, l’assistente',
+    cerrar: 'Chiudi Lobo',
+    ayudaMover: 'Lo trascini o usi le frecce per spostarlo; Esc chiude il pannello',
+    soloLectura:
+      'Sola lettura: Lobo consulta il manuale e lo stato dell’app, ma non modifica né esegue nulla.',
+    conversacion: 'Conversazione con Lobo',
+    vacio:
+      'Mi chieda di WolfCore Dev: servizi, progetti, database, tunnel, IA… Se non riguarda l’app, non risponderò.',
+    rechazo: 'Posso aiutarla solo con WolfCore Dev. Provi con una domanda sull’app.',
+    irA: (pantalla: string) => `Vai a ${pantalla}`,
+    fuentes: 'Fonti del manuale',
+    viaLocal: (modelo: string) => `${modelo} ha risposto su questo computer`,
+    viaNube: (nombre: string) => `${nombre} ha risposto (la domanda ha lasciato il computer)`,
+    pensando: 'Lobo sta cercando nel manuale…',
+    dondeSeProcesa: 'Dove viene elaborata',
+    local: 'Su questo computer (Ollama)',
+    saleDelEquipo: 'esce dal computer',
+    sinModeloLocal:
+      'Ollama non ha alcun modello installato: ne installi uno in IA › Modelli locali o scelga un provider cloud.',
+    avisoNube: (nombre: string) =>
+      `La sua domanda, alcuni estratti del manuale e un riepilogo dello stato senza nomi lasceranno questo computer verso ${nombre}. Lobo non invia mai chiavi né file .env.`,
+    aceptoNube: 'Capisco che la mia domanda esce da questo computer',
+    pregunta: 'La sua domanda',
+    ejemplo: 'Ad esempio: come creo un database?',
+    cancelar: 'Annulla',
+    preguntar: 'Chiedi',
+    enmascarado: 'Una parte della risposta è stata nascosta perché sembrava un segreto.',
+  },
   respaldoNube: {
     titulo: 'Backup cifrato nel cloud',
     descripcion:

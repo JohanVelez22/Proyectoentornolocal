@@ -2831,6 +2831,37 @@ export const deExtra: TextosParciales = {
       `Das Limit von ${n} gelesenen Tabellen wurde erreicht: Die Datenbank enthält mehr, sie erscheinen nicht im Diagramm.`,
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo, der Assistent von WolfCore Dev',
+    abrir: 'Lobo, den Assistenten, öffnen',
+    cerrar: 'Lobo schließen',
+    ayudaMover:
+      'Ziehen Sie ihn oder verschieben Sie ihn mit den Pfeiltasten; Esc schließt das Fenster',
+    soloLectura:
+      'Nur Lesen: Lobo sieht das Handbuch und den Status der App an, ändert oder startet aber nichts.',
+    conversacion: 'Unterhaltung mit Lobo',
+    vacio:
+      'Fragen Sie mich zu WolfCore Dev: Dienste, Projekte, Datenbanken, Tunnel, KI … Hat es nichts mit der App zu tun, antworte ich nicht.',
+    rechazo: 'Ich kann nur bei WolfCore Dev helfen. Stellen Sie eine Frage zur App.',
+    irA: (pantalla: string) => `Zu ${pantalla}`,
+    fuentes: 'Quellen im Handbuch',
+    viaLocal: (modelo: string) => `${modelo} hat auf diesem Computer geantwortet`,
+    viaNube: (nombre: string) => `${nombre} hat geantwortet (die Frage hat den Computer verlassen)`,
+    pensando: 'Lobo sucht im Handbuch …',
+    dondeSeProcesa: 'Wo es verarbeitet wird',
+    local: 'Auf diesem Computer (Ollama)',
+    saleDelEquipo: 'verlässt den Computer',
+    sinModeloLocal:
+      'In Ollama ist kein Modell installiert: Installieren Sie eines unter KI › Lokale Modelle oder wählen Sie einen Cloud-Anbieter.',
+    avisoNube: (nombre: string) =>
+      `Ihre Frage, einige Auszüge aus dem Handbuch und eine Statuszusammenfassung ohne Namen verlassen diesen Computer in Richtung ${nombre}. Lobo sendet nie Schlüssel oder .env-Dateien.`,
+    aceptoNube: 'Ich verstehe, dass meine Frage diesen Computer verlässt',
+    pregunta: 'Ihre Frage',
+    ejemplo: 'Zum Beispiel: Wie lege ich eine Datenbank an?',
+    cancelar: 'Abbrechen',
+    preguntar: 'Fragen',
+    enmascarado: 'Ein Teil der Antwort wurde ausgeblendet, weil er wie ein Geheimnis aussah.',
+  },
   respaldoNube: {
     titulo: 'Verschlüsseltes Cloud-Backup',
     descripcion:

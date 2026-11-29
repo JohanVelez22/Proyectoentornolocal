@@ -7458,6 +7458,37 @@ export const fr: Textos = {
     },
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    titulo: 'Lobo, l’assistant de WolfCore Dev',
+    abrir: 'Ouvrir Lobo, l’assistant',
+    cerrar: 'Fermer Lobo',
+    ayudaMover:
+      'Faites-le glisser ou utilisez les flèches pour le déplacer ; Échap ferme le panneau',
+    soloLectura:
+      'Lecture seule : Lobo consulte le manuel et l’état de l’application, mais ne modifie ni n’exécute rien.',
+    conversacion: 'Conversation avec Lobo',
+    vacio:
+      'Posez-moi vos questions sur WolfCore Dev : services, projets, bases de données, tunnels, IA… Si cela n’a rien à voir avec l’application, je ne répondrai pas.',
+    rechazo: 'Je ne peux vous aider que pour WolfCore Dev. Essayez une question sur l’application.',
+    irA: (pantalla: string) => `Aller à ${pantalla}`,
+    fuentes: 'Sources du manuel',
+    viaLocal: (modelo: string) => `${modelo} a répondu sur cet ordinateur`,
+    viaNube: (nombre: string) => `${nombre} a répondu (la question a quitté l’ordinateur)`,
+    pensando: 'Lobo cherche dans le manuel…',
+    dondeSeProcesa: 'Où le traitement a lieu',
+    local: 'Sur cet ordinateur (Ollama)',
+    saleDelEquipo: 'quitte l’ordinateur',
+    sinModeloLocal:
+      'Ollama n’a aucun modèle installé : installez-en un dans IA › Modèles locaux ou choisissez un fournisseur dans le cloud.',
+    avisoNube: (nombre: string) =>
+      `Votre question, quelques extraits du manuel et un résumé de l’état sans noms quitteront cet ordinateur vers ${nombre}. Lobo n’envoie jamais de clés ni de fichiers .env.`,
+    aceptoNube: 'Je comprends que ma question quitte cet ordinateur',
+    pregunta: 'Votre question',
+    ejemplo: 'Par exemple : comment créer une base de données ?',
+    cancelar: 'Annuler',
+    preguntar: 'Demander',
+    enmascarado: 'Une partie de la réponse a été masquée car elle ressemblait à un secret.',
+  },
   respaldoNube: {
     titulo: 'Sauvegarde chiffrée dans le cloud',
     descripcion:

@@ -38,7 +38,7 @@ function montar(
     guardar: vi.fn(),
     borrar: vi.fn(),
   };
-  const crearLobo = vi.fn((_manual: unknown, _version: string) => lobo);
+  const crearLobo = vi.fn<(manual: unknown, version: string) => typeof lobo>(() => lobo);
   const nucleo = { crearLobo, eventos: { on: () => () => undefined } } as unknown as NucleoIpc;
   const baja = registrarIpc(
     nucleo,

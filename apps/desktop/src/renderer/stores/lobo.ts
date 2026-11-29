@@ -1,0 +1,136 @@
+import { defineStore } from 'pinia';
+import { computed, ref } from 'vue';
+import type { EstadoLobo, FuenteLobo, RutaLobo } from '../../shared/api';
+import { api } from '../api';
+import { mensajeDeError } from '../utilidades/errores';
+
+export const MAX_MENSAJES_LOBO = 30;
+
+export interface MensajeLobo {
+  id: number;
+  rol: 'usuario' | 'lobo' | 'error';
+  texto: string;
+  rutas?: RutaLobo[];
+  fuentes?: FuenteLobo[];
+  via?: { nombre: string; local: boolean; modelo: string | null };
+  /** La pregunta no era de WolfCore Dev: el texto lo pone la interfaz, no el modelo. */
+  rechazada?: boolean;
+  enmascarado?: boolean;
+}
+
+/**
+ * Lobo (F10): estado de la conversación. Cada pregunta va sola al núcleo (sin historial); aquí solo
+ * se muestra lo ocurrido. La clave del proveedor nunca pasa por la ventana.
+ */
+export const useLobo = defineStore('lobo', () => {
+  const abierto = ref(false);
+  const estado = ref<EstadoLobo | null>(null);
+  const mensajes = ref<MensajeLobo[]>([]);
+  const cargando = ref(false);
+  /** null = el Ollama local. */
+  const proveedorId = ref<string | null>(null);
+  /** Aceptó que la pregunta sale del equipo (solo vale para el proveedor elegido ahora). */
+  const aceptoNube = ref(false);
+
+  let siguiente = 1;
+  let enCurso: string | null = null;
+  let canceladas = new Set<string>();
+
+  const proveedorElegido = computed(
+    () => estado.value?.proveedores.find((p) => p.id === proveedorId.value) ?? null,
+  );
+  const saleDelEquipo = computed(() => proveedorElegido.value?.sale === true);
+  const puedeEnviar = computed(() => !cargando.value && (!saleDelEquipo.value || aceptoNube.value));
+
+  async function cargarEstado(): Promise<void> {
+    try {
+      estado.value = await api().lobo.estado();
+    } catch {
+      estado.value = { local: { disponible: false, modelo: null }, proveedores: [] };
+    }
+    if (proveedorId.value !== null && !proveedorElegido.value) proveedorId.value = null;
+  }
+
+  function elegirProveedor(id: string | null): void {
+    if (id !== proveedorId.value) aceptoNube.value = false;
+    proveedorId.value = id;
+  }
+
+  function agregar(m: Omit<MensajeLobo, 'id'>): void {
+    mensajes.value = [...mensajes.value, { ...m, id: siguiente++ }].slice(-MAX_MENSAJES_LOBO);
+  }
+
+  async function preguntar(texto: string, idioma: string): Promise<void> {
+    const pregunta = texto.trim();
+    if (!pregunta || !puedeEnviar.value) return;
+    const id = crypto.randomUUID();
+    enCurso = id;
+    cargando.value = true;
+    agregar({ rol: 'usuario', texto: pregunta });
+    try {
+      const r = await api().lobo.preguntar({
+        id,
+        pregunta,
+        proveedorId: proveedorId.value,
+        ...(saleDelEquipo.value && aceptoNube.value ? { confirmadoNube: true as const } : {}),
+        idioma,
+      });
+      if (canceladas.has(id)) return;
+      if (r.estado === 'rechazada') {
+        agregar({ rol: 'lobo', texto: '', rechazada: true });
+      } else {
+        agregar({
+          rol: 'lobo',
+          texto: r.texto,
+          rutas: r.rutas,
+          fuentes: r.fuentes,
+          via: { nombre: r.proveedor.nombre, local: r.proveedor.local, modelo: r.modelo },
+          enmascarado: r.enmascarado,
+        });
+      }
+    } catch (e) {
+      if (!canceladas.has(id)) agregar({ rol: 'error', texto: mensajeDeError(e) });
+    } finally {
+      canceladas.delete(id);
+      if (enCurso === id) {
+        enCurso = null;
+        cargando.value = false;
+      }
+    }
+  }
+
+  async function cancelar(): Promise<void> {
+    const id = enCurso;
+    if (id === null) return;
+    canceladas.add(id);
+    enCurso = null;
+    cargando.value = false;
+    try {
+      await api().lobo.cancelar(id);
+    } catch {
+      /* ya terminó */
+    }
+  }
+
+  function limpiar(): void {
+    mensajes.value = [];
+    canceladas = new Set();
+  }
+
+  return {
+    abierto,
+    estado,
+    mensajes,
+    cargando,
+    proveedorId,
+    aceptoNube,
+    proveedorElegido,
+    saleDelEquipo,
+    puedeEnviar,
+    cargarEstado,
+    elegirProveedor,
+    preguntar,
+    cancelar,
+    limpiar,
+  };
+});

@@ -288,7 +288,10 @@ import type {
   EstadoActualizador,
   EstadoLobo,
   ResultadoLobo,
+  FuenteLobo,
+  RutaLobo,
 } from '@pel/core';
+export type { EstadoLobo, ResultadoLobo, FuenteLobo, RutaLobo };
 import type {
   EstadoCapturaUi,
   ImagenPendiente,
