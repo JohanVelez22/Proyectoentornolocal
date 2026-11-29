@@ -33,6 +33,9 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'ia.combo_cambio': '.env berubah sejak pratinjau: lihat kembali sebelum menerapkan kombo.',
+      'ia.combo_quita_clave':
+        'Blok AI di .env berisi kunci tersimpan: menerapkan kombo akan menghapusnya. Konfirmasikan secara terpisah bahwa Anda ingin menghapusnya.',
       'ia.reglas_sin_confirmar': 'Konfirmasikan bahwa Anda ingin menulis aturan ke berkas proyek.',
       'ia.reglas_cambio': 'Berkas berubah sejak pratinjau: lihat kembali sebelum menulis.',
       'ia.reglas_marcas_rotas':
@@ -498,6 +501,8 @@ export const idExtra: TextosParciales = {
   },
   ia: { pestanas: { etiqueta: 'Bagian AI', agentes: 'Agen', nube: 'Cloud', local: 'Model lokal' } },
   iaProyecto: {
+    hostPrivado:
+      'URL dasar mengarah ke komputer di jaringan lokal Anda atau ke alamat link-local: kunci Anda akan dikirim ke komputer itu. Konfirmasikan bahwa itu milik Anda dan tepercaya.',
     pestanas: {
       combos: 'Kombo',
       reglas: 'Aturan',
@@ -513,6 +518,7 @@ export const idExtra: TextosParciales = {
       vistaPrevia: 'Lihat pratinjau',
       cambios: 'Perubahan',
       acciones: {
+        borrar: 'Berkas akan dihapus: isinya hanya aturan WolfCore Dev.',
         crear: 'Berkas akan dibuat beserta blok.',
         agregar: 'Blok akan ditambahkan di akhir.',
         reemplazar: 'Blok yang ada akan diperbarui.',
@@ -558,6 +564,9 @@ export const idExtra: TextosParciales = {
       borrarTitulo: (nombre: string) => `Hapus kombo "${nombre}"?`,
       borrarTexto: 'Hanya kombo yang dihapus; penyedia dan kuncinya tidak berubah.',
       aplicarDialogo: {
+        quitaClave:
+          'Blok AI saat ini di .env berisi kunci yang ditulis dengan "Gunakan di proyek". Menerapkan kombo menghapusnya dari .env (tetap ada di salinan bertanggal).',
+        quitarClave: 'Hapus kunci dari .env',
         titulo: (nombre: string) => `Terapkan "${nombre}"`,
         proyecto: 'Proyek',
         bloque: 'Blok yang akan ditulis ke .env',

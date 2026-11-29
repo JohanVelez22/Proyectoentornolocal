@@ -31,6 +31,10 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'ia.combo_cambio':
+        'プレビュー後に .env が変更されました。コンボを適用する前にもう一度プレビューをご確認ください。',
+      'ia.combo_quita_clave':
+        '.env の AI ブロックには保存済みのキーが含まれています。コンボを適用するとそのキーが削除されます。削除してよいか、別途ご確認ください。',
       'ia.reglas_sin_confirmar': 'ルールをプロジェクトのファイルに書き込むことを確認してください。',
       'ia.reglas_cambio':
         'プレビュー後にファイルが変更されました。書き込む前にもう一度プレビューをご確認ください。',
@@ -514,6 +518,8 @@ export const jaExtra: TextosParciales = {
     },
   },
   iaProyecto: {
+    hostPrivado:
+      'ベース URL がローカルネットワーク上のコンピューターまたはリンクローカルアドレスを指しています。キーがそのコンピューターに送信されます。お客様のもので、信頼できることをご確認ください。',
     pestanas: {
       combos: 'コンボ',
       reglas: 'ルール',
@@ -529,6 +535,7 @@ export const jaExtra: TextosParciales = {
       vistaPrevia: 'プレビューを表示',
       cambios: '変更内容',
       acciones: {
+        borrar: 'ファイルを削除します。WolfCore Dev のルールだけが入っていました。',
         crear: 'ブロックを含むファイルを作成します。',
         agregar: 'ブロックを末尾に追加します。',
         reemplazar: '既存のブロックを更新します。',
@@ -575,6 +582,9 @@ export const jaExtra: TextosParciales = {
       borrarTitulo: (nombre: string) => `コンボ「${nombre}」を削除しますか？`,
       borrarTexto: '削除されるのはコンボのみです。プロバイダーとそのキーは変わりません。',
       aplicarDialogo: {
+        quitaClave:
+          '.env の現在の AI ブロックには「プロジェクトで使用」で書き込まれたキーがあります。コンボを適用すると .env から削除されます（日付付きのコピーには残ります）。',
+        quitarClave: '.env からキーを削除する',
         titulo: (nombre: string) => `「${nombre}」を適用`,
         proyecto: 'プロジェクト',
         bloque: '.env に書き込まれるブロック',

@@ -30,6 +30,9 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'ia.combo_cambio': '预览之后 .env 已发生变化：应用组合前请重新查看预览。',
+      'ia.combo_quita_clave':
+        '.env 的 AI 区块中有已保存的密钥：应用组合会将其移除。请另行确认要移除它。',
       'ia.reglas_sin_confirmar': '请确认要将规则写入项目文件。',
       'ia.reglas_cambio': '预览之后文件已发生变化：写入前请重新查看预览。',
       'ia.reglas_marcas_rotas':
@@ -431,6 +434,8 @@ export const zhExtra: TextosParciales = {
   },
   ia: { pestanas: { etiqueta: 'AI 分区', agentes: '智能体', nube: '云端', local: '本地模型' } },
   iaProyecto: {
+    hostPrivado:
+      '基础 URL 指向您本地网络中的某台计算机或链路本地地址：您的密钥将发送到那台计算机。请确认它属于您且值得信任。',
     pestanas: {
       combos: '组合',
       reglas: '规则',
@@ -446,6 +451,7 @@ export const zhExtra: TextosParciales = {
       vistaPrevia: '显示预览',
       cambios: '更改内容',
       acciones: {
+        borrar: '将删除该文件：其中只有 WolfCore Dev 的规则。',
         crear: '将创建包含该区块的文件。',
         agregar: '区块将添加到末尾。',
         reemplazar: '现有区块将被更新。',
@@ -491,6 +497,9 @@ export const zhExtra: TextosParciales = {
       borrarTitulo: (nombre: string) => `要删除组合“${nombre}”吗？`,
       borrarTexto: '只会删除组合；提供商及其密钥不会改变。',
       aplicarDialogo: {
+        quitaClave:
+          '.env 当前的 AI 区块中有通过“在项目中使用”写入的密钥。应用组合会将其从 .env 中移除（仍保留在带日期的副本中）。',
+        quitarClave: '从 .env 中移除密钥',
         titulo: (nombre: string) => `应用“${nombre}”`,
         proyecto: '项目',
         bloque: '将写入 .env 的区块',

@@ -147,3 +147,40 @@ export const AGENTES_COMBO: readonly { id: string; nombre: string }[] = [
 /** Nombre del agente de un combo (o su id si no se conoce). */
 export const nombreAgenteCombo = (id: string): string =>
   AGENTES_COMBO.find((a) => a.id === id)?.nombre ?? id;
+
+/** ¿Es una dirección IPv4 privada (10/8, 172.16/12, 192.168/16) o de enlace local (169.254/16)? */
+function ipv4Privada(a: number, b: number): boolean {
+  return (
+    a === 10 ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 169 && b === 254)
+  );
+}
+
+/**
+ * ¿La URL base apunta a un equipo de la red local o a una dirección de enlace local? Cubre
+ * 10/8, 172.16/12, 192.168/16, 169.254/16, fc00::/7 y fe80::/10 (también IPv4 dentro de IPv6).
+ * El bucle local (127.0.0.1, ::1, localhost) no cuenta: es el caso normal de los servidores
+ * locales. Un nombre de host no se resuelve: solo se mira la dirección escrita.
+ */
+export function hostPrivadoDe(url: string): boolean {
+  let host: string;
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (v4) return ipv4Privada(Number(v4[1]), Number(v4[2]));
+  if (!host.startsWith('[') || !host.endsWith(']')) return false;
+  const v6 = host.slice(1, -1);
+  // IPv4 dentro de IPv6 (`::ffff:a00:1` es 10.0.0.1).
+  const mapeada = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(v6);
+  if (mapeada) {
+    const alta = parseInt(mapeada[1]!, 16);
+    return ipv4Privada(alta >> 8, alta & 0xff);
+  }
+  const primero = parseInt(v6.split(':')[0] || '0', 16);
+  return (primero & 0xfe00) === 0xfc00 || (primero & 0xffc0) === 0xfe80;
+}

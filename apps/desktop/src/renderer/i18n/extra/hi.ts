@@ -32,6 +32,9 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'ia.combo_cambio': 'पूर्वावलोकन के बाद .env बदल गई है: कॉम्बो लागू करने से पहले उसे दोबारा देखें।',
+      'ia.combo_quita_clave':
+        '.env के AI ब्लॉक में एक सहेजी हुई कुंजी है: कॉम्बो लागू करने से वह हट जाएगी। हटाने की पुष्टि अलग से करें।',
       'ia.reglas_sin_confirmar': 'पुष्टि करें कि आप नियमों को प्रोजेक्ट की फ़ाइल में लिखना चाहते हैं।',
       'ia.reglas_cambio': 'पूर्वावलोकन के बाद फ़ाइल बदल गई है: लिखने से पहले उसे दोबारा देखें।',
       'ia.reglas_marcas_rotas':
@@ -471,6 +474,8 @@ export const hiExtra: TextosParciales = {
   },
   ia: { pestanas: { etiqueta: 'AI अनुभाग', agentes: 'एजेंट्स', nube: 'क्लाउड', local: 'लोकल मॉडल' } },
   iaProyecto: {
+    hostPrivado:
+      'बेस URL आपके स्थानीय नेटवर्क के किसी कंप्यूटर या लिंक-लोकल पते की ओर इशारा करता है: आपकी कुंजी उस कंप्यूटर को भेजी जाएगी। पुष्टि करें कि वह आपका और भरोसेमंद है।',
     pestanas: {
       combos: 'कॉम्बो',
       reglas: 'नियम',
@@ -486,6 +491,7 @@ export const hiExtra: TextosParciales = {
       vistaPrevia: 'पूर्वावलोकन देखें',
       cambios: 'बदलाव',
       acciones: {
+        borrar: 'फ़ाइल हटा दी जाएगी: उसमें केवल WolfCore Dev के नियम थे।',
         crear: 'फ़ाइल ब्लॉक के साथ बनाई जाएगी।',
         agregar: 'ब्लॉक अंत में जोड़ा जाएगा।',
         reemplazar: 'मौजूदा ब्लॉक अपडेट किया जाएगा।',
@@ -531,6 +537,9 @@ export const hiExtra: TextosParciales = {
       borrarTitulo: (nombre: string) => `क्या कॉम्बो «${nombre}» हटाएँ?`,
       borrarTexto: 'केवल कॉम्बो हटता है; प्रदाता और उनकी कुंजियाँ नहीं बदलतीं।',
       aplicarDialogo: {
+        quitaClave:
+          '.env के मौजूदा AI ब्लॉक में «प्रोजेक्ट में उपयोग करें» से लिखी गई कुंजी है। कॉम्बो लागू करने से वह .env से हट जाती है (वह तारीख़ वाली प्रति में रहती है)।',
+        quitarClave: '.env से कुंजी हटाएँ',
         titulo: (nombre: string) => `«${nombre}» लागू करें`,
         proyecto: 'प्रोजेक्ट',
         bloque: '.env में लिखा जाने वाला ब्लॉक',

@@ -30,6 +30,10 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'ia.combo_cambio':
+        '미리 보기 이후 .env가 변경되었습니다. 콤보를 적용하기 전에 다시 확인해 주세요.',
+      'ia.combo_quita_clave':
+        '.env의 AI 블록에 저장된 키가 있습니다. 콤보를 적용하면 그 키가 제거됩니다. 제거해도 되는지 별도로 확인해 주세요.',
       'ia.reglas_sin_confirmar': '규칙을 프로젝트 파일에 쓰는 것을 확인해 주세요.',
       'ia.reglas_cambio': '미리 보기 이후 파일이 변경되었습니다. 쓰기 전에 다시 확인해 주세요.',
       'ia.reglas_marcas_rotas':
@@ -493,6 +497,8 @@ export const koExtra: TextosParciales = {
     pestanas: { etiqueta: 'AI 섹션', agentes: '에이전트', nube: '클라우드', local: '로컬 모델' },
   },
   iaProyecto: {
+    hostPrivado:
+      '기본 URL이 로컬 네트워크의 컴퓨터 또는 링크 로컬 주소를 가리킵니다. 키가 해당 컴퓨터로 전송됩니다. 본인의 신뢰할 수 있는 컴퓨터인지 확인해 주세요.',
     pestanas: {
       combos: '콤보',
       reglas: '규칙',
@@ -508,6 +514,7 @@ export const koExtra: TextosParciales = {
       vistaPrevia: '미리 보기 표시',
       cambios: '변경 사항',
       acciones: {
+        borrar: '파일이 삭제됩니다. WolfCore Dev 규칙만 들어 있었습니다.',
         crear: '블록이 포함된 파일이 생성됩니다.',
         agregar: '블록이 끝에 추가됩니다.',
         reemplazar: '기존 블록이 업데이트됩니다.',
@@ -553,6 +560,9 @@ export const koExtra: TextosParciales = {
       borrarTitulo: (nombre: string) => `콤보 "${nombre}"을(를) 삭제하시겠습니까?`,
       borrarTexto: '콤보만 삭제되며 제공업체와 키는 변경되지 않습니다.',
       aplicarDialogo: {
+        quitaClave:
+          '.env의 현재 AI 블록에 "프로젝트에서 사용"으로 기록된 키가 있습니다. 콤보를 적용하면 .env에서 제거됩니다(날짜가 붙은 사본에는 남습니다).',
+        quitarClave: '.env에서 키 제거',
         titulo: (nombre: string) => `"${nombre}" 적용`,
         proyecto: '프로젝트',
         bloque: '.env에 쓰일 블록',

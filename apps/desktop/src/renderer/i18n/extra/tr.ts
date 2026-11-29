@@ -34,6 +34,10 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'ia.combo_cambio':
+        '.env önizlemeden sonra değişti: komboyu uygulamadan önce yeniden inceleyin.',
+      'ia.combo_quita_clave':
+        '.env dosyasındaki YZ bloğunda kayıtlı bir anahtar var: komboyu uygulamak onu kaldırır. Kaldırmak istediğinizi ayrıca onaylayın.',
       'ia.reglas_sin_confirmar': 'Kuralları proje dosyasına yazmak istediğinizi onaylayın.',
       'ia.reglas_cambio': 'Dosya önizlemeden sonra değişti: yazmadan önce yeniden inceleyin.',
       'ia.reglas_marcas_rotas':
@@ -508,6 +512,8 @@ export const trExtra: TextosParciales = {
     },
   },
   iaProyecto: {
+    hostPrivado:
+      'Temel URL, yerel ağınızdaki bir bilgisayara veya bağlantı-yerel bir adrese işaret ediyor: anahtarınız o bilgisayara gönderilir. Bilgisayarın size ait ve güvenilir olduğunu onaylayın.',
     pestanas: {
       combos: 'Komboler',
       reglas: 'Kurallar',
@@ -523,6 +529,7 @@ export const trExtra: TextosParciales = {
       vistaPrevia: 'Önizlemeyi göster',
       cambios: 'Değişiklikler',
       acciones: {
+        borrar: 'Dosya silinecek: yalnızca WolfCore Dev kurallarını içeriyordu.',
         crear: 'Dosya blokla birlikte oluşturulacak.',
         agregar: 'Blok sonuna eklenecek.',
         reemplazar: 'Mevcut blok güncellenecek.',
@@ -569,6 +576,9 @@ export const trExtra: TextosParciales = {
       borrarTitulo: (nombre: string) => `"${nombre}" kombosu silinsin mi?`,
       borrarTexto: 'Yalnızca kombo silinir; sağlayıcılar ve anahtarları değişmez.',
       aplicarDialogo: {
+        quitaClave:
+          '.env dosyasındaki mevcut YZ bloğunda "Projede kullan" ile yazılmış bir anahtar var. Komboyu uygulamak onu .env dosyasından kaldırır (tarihli kopyada kalır).',
+        quitarClave: 'Anahtarı .env dosyasından kaldır',
         titulo: (nombre: string) => `"${nombre}" uygula`,
         proyecto: 'Proje',
         bloque: '.env dosyasına yazılacak blok',

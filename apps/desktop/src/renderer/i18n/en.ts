@@ -98,6 +98,10 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'ia.combo_cambio':
+        'The .env changed since the preview: review it again before applying the combo.',
+      'ia.combo_quita_clave':
+        'The .env AI block holds a saved key: applying the combo would remove it. Confirm separately that you want to remove it.',
       'ia.reglas_sin_confirmar': 'Confirm that you want to write the rules to the project file.',
       'ia.reglas_cambio': 'The file changed since the preview: review it again before writing.',
       'ia.reglas_marcas_rotas':
@@ -3003,6 +3007,8 @@ export const en: Textos = {
     },
   },
   iaProyecto: {
+    hostPrivado:
+      'The base URL points to a computer on your local network or a link-local address: your key would be sent to that computer. Confirm it is yours and trusted.',
     pestanas: {
       combos: 'Combos',
       reglas: 'Rules',
@@ -3018,6 +3024,7 @@ export const en: Textos = {
       vistaPrevia: 'Show preview',
       cambios: 'Changes',
       acciones: {
+        borrar: 'The file will be deleted: it only had the WolfCore Dev rules.',
         crear: 'The file will be created with the block.',
         agregar: 'The block will be added at the end.',
         reemplazar: 'The existing block will be updated.',
@@ -3063,6 +3070,9 @@ export const en: Textos = {
       borrarTitulo: (nombre: string) => `Delete the combo "${nombre}"?`,
       borrarTexto: 'Only the combo is deleted; providers and their keys do not change.',
       aplicarDialogo: {
+        quitaClave:
+          'The current AI block in the .env holds a key written with "Use in a project". Applying the combo removes it from the .env (it stays in the dated copy).',
+        quitarClave: 'Remove the key from the .env',
         titulo: (nombre: string) => `Apply "${nombre}"`,
         proyecto: 'Project',
         bloque: 'Block that will be written to the .env',

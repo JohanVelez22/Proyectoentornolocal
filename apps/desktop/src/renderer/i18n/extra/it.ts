@@ -35,6 +35,10 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'ia.combo_cambio':
+        "Il .env è cambiato dopo l'anteprima: la riveda prima di applicare il combo.",
+      'ia.combo_quita_clave':
+        'Il blocco di IA del .env contiene una chiave salvata: applicare il combo la rimuoverebbe. Confermi a parte di volerla rimuovere.',
       'ia.reglas_sin_confirmar': 'Confermi di voler scrivere le regole nel file del progetto.',
       'ia.reglas_cambio': "Il file è cambiato dopo l'anteprima: la riveda prima di scrivere.",
       'ia.reglas_marcas_rotas':
@@ -538,6 +542,8 @@ export const itExtra: TextosParciales = {
     },
   },
   iaProyecto: {
+    hostPrivado:
+      "L'URL di base punta a un computer della sua rete locale o a un indirizzo link-local: la sua chiave verrebbe inviata a quel computer. Confermi che è suo e fidato.",
     pestanas: {
       combos: 'Combo',
       reglas: 'Regole',
@@ -553,6 +559,7 @@ export const itExtra: TextosParciales = {
       vistaPrevia: 'Mostra anteprima',
       cambios: 'Modifiche',
       acciones: {
+        borrar: 'Il file verrà eliminato: conteneva solo le regole di WolfCore Dev.',
         crear: 'Il file verrà creato con il blocco.',
         agregar: 'Il blocco verrà aggiunto alla fine.',
         reemplazar: 'Il blocco esistente verrà aggiornato.',
@@ -598,6 +605,9 @@ export const itExtra: TextosParciales = {
       borrarTitulo: (nombre: string) => `Eliminare il combo «${nombre}»?`,
       borrarTexto: 'Viene eliminato solo il combo; i provider e le loro chiavi non cambiano.',
       aplicarDialogo: {
+        quitaClave:
+          'Il blocco di IA attuale del .env contiene una chiave scritta con «Usare in un progetto». Applicare il combo la rimuove dal .env (resta nella copia con data).',
+        quitarClave: 'Rimuovi la chiave dal .env',
         titulo: (nombre: string) => `Applica «${nombre}»`,
         proyecto: 'Progetto',
         bloque: 'Blocco che verrà scritto nel .env',

@@ -73,7 +73,7 @@ async function guardar(): Promise<void> {
       nombre: nombre.value.trim(),
       proveedorId: proveedorId.value!,
       modelo: m === '' ? null : m,
-      agente: agente.value ? agente.value : null,
+      agente: (agente.value ? agente.value : null) as ComboIa['agente'],
       respaldos: respaldos.value,
     });
     return true;

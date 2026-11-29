@@ -6,6 +6,7 @@ import type { ApiEntorno, ComboIa } from '../src/shared/api';
 import { diccionarios } from '../src/renderer/i18n';
 import { PESTANAS_IA } from '../src/renderer/rutas';
 import { useIa } from '../src/renderer/stores/ia';
+import { hostPrivadoDe } from '../src/renderer/utilidades/ia';
 
 const COMBO: ComboIa = {
   id: 'combo-0a1b2c3d',
@@ -108,4 +109,60 @@ describe('las pantallas nuevas no manejan claves', () => {
       expect(t).not.toMatch(/guardarClave|estadoClave|borrarClave|escribirEnv\(|node:|require\(/);
     });
   }
+});
+
+describe('B5: aviso de URL base hacia un host privado o de enlace local', () => {
+  it.each([
+    'http://10.0.0.5:8080/v1',
+    'https://10.255.255.255/v1',
+    'http://172.16.0.1/v1',
+    'http://172.31.255.254/v1',
+    'http://192.168.1.20:11434',
+    'http://169.254.10.10/v1',
+    'http://[fc00::1]/v1',
+    'http://[fd12:3456::1]/v1',
+    'http://[fe80::1]/v1',
+    'http://[febf::1]/v1',
+    'http://[::ffff:10.0.0.1]/v1',
+    'http://0xA000001/v1',
+  ])('avisa con %s', (url) => {
+    expect(hostPrivadoDe(url)).toBe(true);
+  });
+
+  it.each([
+    'https://api.openai.com/v1',
+    'http://127.0.0.1:11434',
+    'http://[::1]:1234/v1',
+    'http://localhost:1234/v1',
+    'http://172.15.0.1/v1',
+    'http://172.32.0.1/v1',
+    'http://192.169.0.1/v1',
+    'http://11.0.0.1/v1',
+    'http://[2001:db8::1]/v1',
+    'http://[fec0::1]/v1',
+    '',
+    'no es una url',
+  ])('no avisa con %s', (url) => {
+    expect(hostPrivadoDe(url)).toBe(false);
+  });
+});
+
+describe('textos de la revisión (M1, B4, B5)', () => {
+  it('existen y no están vacíos en los 16 idiomas', () => {
+    for (const [id, d] of Object.entries(diccionarios)) {
+      expect(d.iaProyecto.hostPrivado, id).not.toBe('');
+      expect(d.iaProyecto.reglas.acciones.borrar, id).not.toBe('');
+      expect(d.iaProyecto.combos.aplicarDialogo.quitaClave, id).not.toBe('');
+      expect(d.iaProyecto.combos.aplicarDialogo.quitarClave, id).not.toBe('');
+    }
+  });
+
+  it('el diálogo de aplicar manda la huella y pide la confirmación aparte de quitar la clave', () => {
+    const t = readFileSync(
+      path.join(__dirname, '..', 'src', 'renderer', 'componentes', 'DialogoAplicarCombo.vue'),
+      'utf8',
+    );
+    expect(t).toContain('huella: vista.value!.huella');
+    expect(t).toContain('quitarClave');
+  });
 });

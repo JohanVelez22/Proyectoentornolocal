@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { KeyOutline, TrashOutline } from '@vicons/ionicons5';
 import {
+  NAlert,
   NButton,
   NForm,
   NFormItem,
@@ -21,6 +22,7 @@ import { useIa } from '../stores/ia';
 import {
   claveEnmascarada,
   documentacionDePreset,
+  hostPrivadoDe,
   idDeNombre,
   PRESETS_COMPATIBLES,
   TIPOS_CON_CLAVE,
@@ -62,6 +64,10 @@ const opcionesPreset = computed<SelectOption[]>(() => [
   { value: '', label: t.presetOtro },
 ]);
 const enmascarada = computed(() => (props.proveedor ? claveEnmascarada(props.proveedor) : null));
+/** La URL (la escrita o la del tipo) apunta a un equipo de la red local o a enlace local. */
+const hostPrivado = computed(() =>
+  hostPrivadoDe(urlBase.value.trim() || (URL_POR_DEFECTO[tipo.value] ?? '')),
+);
 const errorUrl = computed(() =>
   tipo.value === 'compatible' && !urlBase.value.trim() ? t.urlObligatoria : null,
 );
@@ -221,6 +227,9 @@ function borrarClave(): void {
           class="mono"
         />
       </NFormItem>
+      <NAlert v-if="hostPrivado" type="warning" :show-icon="false" class="aviso-host">
+        {{ textos.iaProyecto.hostPrivado }}
+      </NAlert>
       <NFormItem :label="t.modelo" :feedback="t.modeloAyuda">
         <NInput
           v-model:value="modelo"
@@ -276,6 +285,9 @@ function borrarClave(): void {
 </template>
 
 <style scoped>
+.aviso-host {
+  margin-bottom: var(--wc-esp-3);
+}
 .mono :deep(input) {
   font-family: var(--fuente-mono);
 }

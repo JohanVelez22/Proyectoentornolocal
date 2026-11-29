@@ -102,6 +102,10 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'ia.combo_cambio':
+        'O .env mudou desde a pré-visualização: veja-a de novo antes de aplicar o combo.',
+      'ia.combo_quita_clave':
+        'O bloco de IA do .env tem uma chave guardada: aplicar o combo a removeria. Confirme à parte que quer removê-la.',
       'ia.reglas_sin_confirmar': 'Confirme que quer escrever as regras no arquivo do projeto.',
       'ia.reglas_cambio':
         'O arquivo mudou desde a pré-visualização: veja-a de novo antes de escrever.',
@@ -3034,6 +3038,8 @@ export const pt: Textos = {
     },
   },
   iaProyecto: {
+    hostPrivado:
+      'A URL base aponta para um computador da sua rede local ou para um endereço de link local: a sua chave seria enviada a esse computador. Confirme que é seu e de confiança.',
     pestanas: {
       combos: 'Combos',
       reglas: 'Regras',
@@ -3049,6 +3055,7 @@ export const pt: Textos = {
       vistaPrevia: 'Ver pré-visualização',
       cambios: 'Alterações',
       acciones: {
+        borrar: 'O arquivo será excluído: só tinha as regras do WolfCore Dev.',
         crear: 'O arquivo será criado com o bloco.',
         agregar: 'O bloco será adicionado ao final.',
         reemplazar: 'O bloco existente será atualizado.',
@@ -3094,6 +3101,9 @@ export const pt: Textos = {
       borrarTitulo: (nombre: string) => `Excluir o combo «${nombre}»?`,
       borrarTexto: 'Só o combo é excluído; os provedores e as suas chaves não mudam.',
       aplicarDialogo: {
+        quitaClave:
+          'O bloco de IA atual do .env tem uma chave escrita com «Usar em um projeto». Aplicar o combo a remove do .env (fica na cópia com data).',
+        quitarClave: 'Remover a chave do .env',
         titulo: (nombre: string) => `Aplicar «${nombre}»`,
         proyecto: 'Projeto',
         bloque: 'Bloco que será escrito no .env',

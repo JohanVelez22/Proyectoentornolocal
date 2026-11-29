@@ -36,6 +36,10 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'ia.combo_cambio':
+        'Die .env hat sich seit der Vorschau geändert: Sehen Sie sich die Vorschau erneut an, bevor Sie die Kombination anwenden.',
+      'ia.combo_quita_clave':
+        'Der KI-Block der .env enthält einen gespeicherten Schlüssel: Das Anwenden der Kombination würde ihn entfernen. Bestätigen Sie getrennt, dass Sie ihn entfernen möchten.',
       'ia.reglas_sin_confirmar':
         'Bestätigen Sie, dass die Regeln in die Projektdatei geschrieben werden sollen.',
       'ia.reglas_cambio':
@@ -561,6 +565,8 @@ export const deExtra: TextosParciales = {
     },
   },
   iaProyecto: {
+    hostPrivado:
+      'Die Basis-URL zeigt auf einen Computer in Ihrem lokalen Netzwerk oder auf eine Link-Local-Adresse: Ihr Schlüssel würde an diesen Computer gesendet. Bestätigen Sie, dass er Ihnen gehört und vertrauenswürdig ist.',
     pestanas: {
       combos: 'Kombinationen',
       reglas: 'Regeln',
@@ -576,6 +582,7 @@ export const deExtra: TextosParciales = {
       vistaPrevia: 'Vorschau anzeigen',
       cambios: 'Änderungen',
       acciones: {
+        borrar: 'Die Datei wird gelöscht: Sie enthielt nur die WolfCore-Dev-Regeln.',
         crear: 'Die Datei wird mit dem Block erstellt.',
         agregar: 'Der Block wird am Ende hinzugefügt.',
         reemplazar: 'Der vorhandene Block wird aktualisiert.',
@@ -622,6 +629,9 @@ export const deExtra: TextosParciales = {
       borrarTexto:
         'Nur die Kombination wird gelöscht; Anbieter und ihre Schlüssel bleiben unverändert.',
       aplicarDialogo: {
+        quitaClave:
+          'Der aktuelle KI-Block der .env enthält einen Schlüssel, der mit „In einem Projekt verwenden“ geschrieben wurde. Das Anwenden der Kombination entfernt ihn aus der .env (er bleibt in der Kopie mit Datum).',
+        quitarClave: 'Schlüssel aus der .env entfernen',
         titulo: (nombre: string) => `„${nombre}“ anwenden`,
         proyecto: 'Projekt',
         bloque: 'Block, der in die .env geschrieben wird',

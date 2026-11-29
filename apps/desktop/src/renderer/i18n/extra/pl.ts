@@ -41,6 +41,10 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'ia.combo_cambio':
+        'Plik .env zmienił się od czasu podglądu: obejrzyj go ponownie przed zastosowaniem zestawu.',
+      'ia.combo_quita_clave':
+        'Blok AI w .env zawiera zapisany klucz: zastosowanie zestawu by go usunęło. Potwierdź osobno, że chcesz go usunąć.',
       'ia.reglas_sin_confirmar': 'Potwierdź, że chcesz zapisać reguły w pliku projektu.',
       'ia.reglas_cambio': 'Plik zmienił się od czasu podglądu: obejrzyj go ponownie przed zapisem.',
       'ia.reglas_marcas_rotas':
@@ -534,6 +538,8 @@ export const plExtra: TextosParciales = {
     },
   },
   iaProyecto: {
+    hostPrivado:
+      'Bazowy adres URL wskazuje komputer w Twojej sieci lokalnej lub adres link-local: Twój klucz zostałby wysłany na ten komputer. Potwierdź, że jest Twój i zaufany.',
     pestanas: {
       combos: 'Zestawy',
       reglas: 'Reguły',
@@ -549,6 +555,7 @@ export const plExtra: TextosParciales = {
       vistaPrevia: 'Pokaż podgląd',
       cambios: 'Zmiany',
       acciones: {
+        borrar: 'Plik zostanie usunięty: zawierał tylko reguły WolfCore Dev.',
         crear: 'Plik zostanie utworzony z blokiem.',
         agregar: 'Blok zostanie dodany na końcu.',
         reemplazar: 'Istniejący blok zostanie zaktualizowany.',
@@ -594,6 +601,9 @@ export const plExtra: TextosParciales = {
       borrarTitulo: (nombre: string) => `Usunąć zestaw „${nombre}”?`,
       borrarTexto: 'Usuwany jest tylko zestaw; dostawcy i ich klucze nie zmieniają się.',
       aplicarDialogo: {
+        quitaClave:
+          'Bieżący blok AI w .env zawiera klucz zapisany przez „Użyj w projekcie”. Zastosowanie zestawu usuwa go z .env (zostaje w kopii z datą).',
+        quitarClave: 'Usuń klucz z .env',
         titulo: (nombre: string) => `Zastosuj „${nombre}”`,
         proyecto: 'Projekt',
         bloque: 'Blok, który zostanie zapisany w .env',

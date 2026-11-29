@@ -23,6 +23,7 @@ const { ejecutar, ocupado } = useAccion();
 const sitioId = ref<string | null>(null);
 const vista = ref<VistaPreviaCombo | null>(null);
 const reemplazar = ref(false);
+const quitarClave = ref(false);
 
 const opcionesSitio = computed(() =>
   [...sitios.lista]
@@ -33,6 +34,7 @@ const opcionesSitio = computed(() =>
 async function cargar(): Promise<void> {
   vista.value = null;
   reemplazar.value = false;
+  quitarClave.value = false;
   const id = sitioId.value;
   if (!id) return;
   const v = await ejecutar('vista', () => api().ia.comboVistaPrevia(id, props.combo.id));
@@ -55,11 +57,13 @@ watch(sitioId, () => {
 });
 
 const conflicto = computed(() => (vista.value?.conflictos.length ?? 0) > 0);
+const quitaClave = computed(() => vista.value?.quitaClave === true);
 const puedeEscribir = computed(
   () =>
     !!vista.value &&
     !!sitioId.value &&
     (!conflicto.value || reemplazar.value) &&
+    (!quitaClave.value || quitarClave.value) &&
     !ocupado('aplicar'),
 );
 
@@ -69,7 +73,9 @@ async function aplicar(): Promise<void> {
   const r = await ejecutar('aplicar', () =>
     api().ia.comboAplicar(id, props.combo.id, {
       confirmado: true,
+      huella: vista.value!.huella,
       ...(reemplazar.value ? { reemplazarAjenas: true as const } : {}),
+      ...(quitarClave.value ? { quitarClave: true as const } : {}),
     }),
   );
   if (r) {
@@ -100,6 +106,12 @@ async function aplicar(): Promise<void> {
         <p class="tenue">{{ vista.existeEnv ? t.existeEnv : t.sinEnv }}</p>
         <NAlert v-if="vista.avisoClave" type="info" :show-icon="false" class="aviso">
           {{ t.avisoClave(vista.proveedor) }}
+        </NAlert>
+        <NAlert v-if="quitaClave" type="warning" class="aviso">
+          {{ t.quitaClave }}
+          <NCheckbox v-model:checked="quitarClave" class="reemplazar">{{
+            t.quitarClave
+          }}</NCheckbox>
         </NAlert>
         <NAlert v-if="conflicto" type="warning" class="aviso">
           {{ t.conflictos(vista.conflictos.join(', ')) }}

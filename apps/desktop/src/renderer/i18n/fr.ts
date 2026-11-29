@@ -103,6 +103,10 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'ia.combo_cambio':
+        "Le .env a changé depuis l'aperçu : regardez-le de nouveau avant d'appliquer le combo.",
+      'ia.combo_quita_clave':
+        "Le bloc d'IA du .env contient une clé enregistrée : appliquer le combo la retirerait. Confirmez à part que vous voulez la retirer.",
       'ia.reglas_sin_confirmar':
         'Confirmez que vous voulez écrire les règles dans le fichier du projet.',
       'ia.reglas_cambio':
@@ -3112,6 +3116,8 @@ export const fr: Textos = {
     },
   },
   iaProyecto: {
+    hostPrivado:
+      "L'URL de base pointe vers un ordinateur de votre réseau local ou une adresse de lien local : votre clé serait envoyée à cet ordinateur. Confirmez qu'il est à vous et de confiance.",
     pestanas: {
       combos: 'Combos',
       reglas: 'Règles',
@@ -3127,6 +3133,7 @@ export const fr: Textos = {
       vistaPrevia: "Voir l'aperçu",
       cambios: 'Modifications',
       acciones: {
+        borrar: 'Le fichier sera supprimé : il ne contenait que les règles de WolfCore Dev.',
         crear: 'Le fichier sera créé avec le bloc.',
         agregar: 'Le bloc sera ajouté à la fin.',
         reemplazar: 'Le bloc existant sera actualisé.',
@@ -3172,6 +3179,9 @@ export const fr: Textos = {
       borrarTitulo: (nombre: string) => `Supprimer le combo « ${nombre} » ?`,
       borrarTexto: 'Seul le combo est supprimé ; les fournisseurs et leurs clés ne changent pas.',
       aplicarDialogo: {
+        quitaClave:
+          "Le bloc d'IA actuel du .env contient une clé écrite avec « Utiliser dans un projet ». Appliquer le combo la retire du .env (elle reste dans la copie datée).",
+        quitarClave: 'Retirer la clé du .env',
         titulo: (nombre: string) => `Appliquer « ${nombre} »`,
         proyecto: 'Projet',
         bloque: 'Bloc qui sera écrit dans le .env',

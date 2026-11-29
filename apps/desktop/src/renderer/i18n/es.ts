@@ -96,6 +96,10 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'ia.combo_cambio':
+        'El .env cambió desde la vista previa: vuelva a mirarla antes de aplicar el combo.',
+      'ia.combo_quita_clave':
+        'El bloque de IA del .env trae una clave guardada: aplicar el combo la quitaría. Confirme aparte que quiere quitarla.',
       'ia.reglas_sin_confirmar':
         'Confirme que quiere escribir las reglas en el archivo del proyecto.',
       'ia.reglas_cambio':
@@ -3028,6 +3032,8 @@ export const es = {
     },
   },
   iaProyecto: {
+    hostPrivado:
+      'La URL base apunta a un equipo de su red local o a una dirección de enlace local: su clave se enviaría a ese equipo. Confirme que es suyo y de confianza.',
     pestanas: {
       combos: 'Combos',
       reglas: 'Reglas',
@@ -3043,6 +3049,7 @@ export const es = {
       vistaPrevia: 'Ver vista previa',
       cambios: 'Cambios',
       acciones: {
+        borrar: 'Se borrará el archivo: solo tenía las reglas de WolfCore Dev.',
         crear: 'Se creará el archivo con el bloque.',
         agregar: 'Se agregará el bloque al final.',
         reemplazar: 'Se actualizará el bloque existente.',
@@ -3088,6 +3095,9 @@ export const es = {
       borrarTitulo: (nombre: string) => `¿Borrar el combo «${nombre}»?`,
       borrarTexto: 'Solo se borra el combo; los proveedores y sus claves no cambian.',
       aplicarDialogo: {
+        quitaClave:
+          'El bloque de IA actual del .env trae una clave escrita con «Usar en un proyecto». Aplicar el combo la quita del .env (queda en la copia con fecha).',
+        quitarClave: 'Quitar la clave del .env',
         titulo: (nombre: string) => `Aplicar «${nombre}»`,
         proyecto: 'Proyecto',
         bloque: 'Bloque que se escribirá en el .env',

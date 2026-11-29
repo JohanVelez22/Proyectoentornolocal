@@ -210,7 +210,8 @@ h2 {
 .linea {
   padding: 0 var(--wc-esp-3);
   white-space: pre-wrap;
-  word-break: break-all;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 .marca {
   display: inline-block;

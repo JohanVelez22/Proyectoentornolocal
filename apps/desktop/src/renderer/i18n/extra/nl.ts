@@ -36,6 +36,10 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'ia.combo_cambio':
+        'De .env is gewijzigd sinds het voorbeeld: bekijk het opnieuw voordat u de combo toepast.',
+      'ia.combo_quita_clave':
+        'Het AI-blok van de .env bevat een opgeslagen sleutel: de combo toepassen zou die verwijderen. Bevestig apart dat u haar wilt verwijderen.',
       'ia.reglas_sin_confirmar': 'Bevestig dat u de regels naar het projectbestand wilt schrijven.',
       'ia.reglas_cambio':
         'Het bestand is gewijzigd sinds het voorbeeld: bekijk het opnieuw voordat u schrijft.',
@@ -546,6 +550,8 @@ export const nlExtra: TextosParciales = {
     },
   },
   iaProyecto: {
+    hostPrivado:
+      'De basis-URL wijst naar een computer in uw lokale netwerk of naar een link-local adres: uw sleutel zou naar die computer worden verzonden. Bevestig dat hij van u is en vertrouwd wordt.',
     pestanas: {
       combos: "Combo's",
       reglas: 'Regels',
@@ -561,6 +567,7 @@ export const nlExtra: TextosParciales = {
       vistaPrevia: 'Voorbeeld tonen',
       cambios: 'Wijzigingen',
       acciones: {
+        borrar: 'Het bestand wordt verwijderd: het bevatte alleen de WolfCore Dev-regels.',
         crear: 'Het bestand wordt met het blok aangemaakt.',
         agregar: 'Het blok wordt aan het einde toegevoegd.',
         reemplazar: 'Het bestaande blok wordt bijgewerkt.',
@@ -608,6 +615,9 @@ export const nlExtra: TextosParciales = {
       borrarTexto:
         'Alleen de combo wordt verwijderd; aanbieders en hun sleutels blijven ongewijzigd.',
       aplicarDialogo: {
+        quitaClave:
+          'Het huidige AI-blok van de .env bevat een sleutel die met "Gebruiken in een project" is geschreven. De combo toepassen verwijdert haar uit de .env (ze blijft in de kopie met datum).',
+        quitarClave: 'De sleutel uit de .env verwijderen',
         titulo: (nombre: string) => `"${nombre}" toepassen`,
         proyecto: 'Project',
         bloque: 'Blok dat naar de .env wordt geschreven',
