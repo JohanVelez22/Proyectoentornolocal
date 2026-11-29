@@ -174,7 +174,8 @@ describe('idiomaDeLocale', () => {
     expect(idiomaDeLocale('hi-IN')).toBe('hi');
   });
   it('cualquier otro locale cae al español', () => {
-    expect(idiomaDeLocale('vi-VN')).toBe('es');
+    expect(idiomaDeLocale('vi-VN')).toBe('vi');
+    expect(idiomaDeLocale('et-EE')).toBe('es');
     expect(idiomaDeLocale('estonian')).toBe('es');
     expect(idiomaDeLocale('')).toBe('es');
   });

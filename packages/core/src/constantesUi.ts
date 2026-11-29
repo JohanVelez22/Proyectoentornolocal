@@ -22,6 +22,12 @@ export const IDIOMAS_UI = [
   'pl',
   'nl',
   'uk',
+  'vi',
+  'th',
+  'sv',
+  'cs',
+  'ro',
+  'el',
 ] as const;
 export type IdiomaUi = (typeof IDIOMAS_UI)[number];
 

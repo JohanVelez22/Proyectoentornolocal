@@ -1,0 +1,113 @@
+import type { TextosParciales } from '../es';
+
+/**
+ * th: traducción parcial de lo más visible (navegación, acciones, estados, Inicio, apariencia e
+ * idioma, Oh My Posh). Sin revisión nativa. Lo que falte sale en inglés (ver `completar` en
+ * `i18n/index.ts`).
+ */
+export const thExtra: TextosParciales = {
+  app: {
+    lema: 'สภาพแวดล้อมในเครื่องของท่าน พร้อมใช้งาน',
+  },
+  nav: {
+    inicio: 'หน้าแรก',
+    proyectos: 'โปรเจกต์',
+    agentes: 'เอเจนต์',
+    servicios: 'บริการ',
+    basesDeDatos: 'ฐานข้อมูล',
+    correo: 'อีเมล',
+    php: 'PHP',
+    ia: 'AI',
+    tuneles: 'อุโมงค์',
+    contenedores: 'คอนเทนเนอร์',
+    herramientas: 'เครื่องมือ',
+    doctor: 'Doctor',
+    depuracion: 'ดีบัก',
+    registros: 'บันทึก',
+    ajustes: 'การตั้งค่า',
+    contraer: 'ย่อเมนู',
+    expandir: 'ขยายเมนู',
+  },
+  resumenGlobal: {
+    servicios: (n: number) => `${n} บริการกำลังทำงาน`,
+    tuneles: (n: number) => `${n} อุโมงค์ที่ใช้งานอยู่`,
+    cargando: 'กำลังเชื่อมต่อกับแกนหลัก…',
+    sinConexion: 'ไม่มีการเชื่อมต่อกับแกนหลัก',
+    cortoApagado: 'ปิดทั้งหมด',
+    cortoEncendidos: (n: number) => `${n} ทำงานอยู่`,
+    cortoCargando: 'กำลังเชื่อมต่อ…',
+    cortoSinConexion: 'ออฟไลน์',
+    irAServicios: 'เปิดบริการ',
+  },
+  estado: {
+    encendido: 'กำลังทำงาน',
+    apagado: 'หยุดแล้ว',
+    iniciando: 'กำลังเริ่ม…',
+    error: 'ข้อผิดพลาด',
+    externo: 'ภายนอก',
+    activo: 'ใช้งานอยู่',
+    aviso: 'โปรดทราบ',
+  },
+  acciones: {
+    ejemploPrefijo: 'เช่น',
+    encender: 'เริ่ม',
+    apagar: 'หยุด',
+    iniciarTodo: 'เริ่มทั้งหมด',
+    detenerTodo: 'หยุดทั้งหมด',
+    abrir: 'เปิด',
+    copiar: 'คัดลอก',
+    copiado: 'คัดลอกไปยังคลิปบอร์ดแล้ว',
+    copiarCompleto: 'คัดลอกข้อความทั้งหมด',
+    guardar: 'บันทึก',
+    cerrar: 'ปิด',
+    abrirCarpeta: 'เปิดโฟลเดอร์',
+    instalar: 'ติดตั้ง',
+    reintentar: 'ลองอีกครั้ง',
+    cancelar: 'ยกเลิก',
+    borrar: 'ลบ',
+    editar: 'แก้ไข',
+    duplicar: 'ทำสำเนา',
+    renovar: 'ต่ออายุ',
+    masAcciones: 'การทำงานเพิ่มเติม',
+    actualizar: 'อัปเดต',
+    quitar: 'นำออก',
+    reinstalar: 'ติดตั้งใหม่',
+  },
+  inicio: {
+    titulo: 'หน้าแรก',
+    bienvenida: 'ภาพรวมสภาพแวดล้อมการพัฒนาของท่านในหน้าเดียว',
+    tiles: {
+      servicios: 'บริการที่กำลังทำงาน',
+      serviciosDe: (total: number) => `จาก ${total}`,
+      sitios: 'โปรเจกต์',
+      tuneles: 'อุโมงค์ที่ใช้งานอยู่',
+      hosts: 'hosts ที่รอดำเนินการ',
+      hostsOk: 'ทุกอย่างปกติ',
+      hostsFaltan: 'ต้องตรวจสอบ',
+    },
+  },
+  navGrupos: {
+    trabajo: 'งาน',
+    entorno: 'สภาพแวดล้อม',
+    utilidades: 'ยูทิลิตี้',
+  },
+  barra: {
+    paleta: 'ค้นหาหรือสั่งงานคำสั่ง',
+    tema: 'เปลี่ยนธีม',
+    idioma: 'เปลี่ยนภาษา',
+  },
+  preferencias: {
+    titulo: 'รูปลักษณ์และภาษา',
+    descripcion: 'การเปลี่ยนแปลงมีผลทันทีและบันทึกไว้ในเครื่องนี้',
+    tema: 'ธีม',
+    temas: { sistema: 'ตามระบบ', claro: 'สว่าง', oscuro: 'มืด' },
+    idioma: 'ภาษา',
+    traduccionAutomatica: 'แปลด้วยเครื่อง ผ่านการตรวจทานแล้ว',
+  },
+  herramientas: {
+    chmod: {
+      archivoPorDefecto: 'ไฟล์',
+      setgid: 'setgid: ทำงานด้วยสิทธิ์ของกลุ่ม; ในโฟลเดอร์ สิ่งที่สร้างขึ้นใหม่ภายในจะสืบทอดกลุ่มนั้น',
+    },
+  },
+};

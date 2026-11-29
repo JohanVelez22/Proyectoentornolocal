@@ -1,4 +1,5 @@
 import type { Aviso, IdiomaUi } from '@pel/core';
+import { AVISOS_POR_TIPO_NUEVOS } from './textosAvisosNuevos';
 
 /**
  * Textos de los avisos (centro de avisos y notificación nativa). Se arman solo con el código del
@@ -3423,6 +3424,12 @@ const DICCIONARIOS = {
   pl: PL,
   nl: NL,
   uk: UK,
+  vi: { porCodigo: {}, porTipo: AVISOS_POR_TIPO_NUEVOS.vi },
+  th: { porCodigo: {}, porTipo: AVISOS_POR_TIPO_NUEVOS.th },
+  sv: { porCodigo: {}, porTipo: AVISOS_POR_TIPO_NUEVOS.sv },
+  cs: { porCodigo: {}, porTipo: AVISOS_POR_TIPO_NUEVOS.cs },
+  ro: { porCodigo: {}, porTipo: AVISOS_POR_TIPO_NUEVOS.ro },
+  el: { porCodigo: {}, porTipo: AVISOS_POR_TIPO_NUEVOS.el },
 } satisfies Record<IdiomaUi, Diccionario>;
 
 export const CODIGOS_AVISO = Object.keys(ES.porCodigo);
@@ -3445,13 +3452,19 @@ export const CODIGOS_AVISO_POR_IDIOMA: Record<IdiomaUi, string[]> = {
   pl: Object.keys(PL.porCodigo),
   nl: Object.keys(NL.porCodigo),
   uk: Object.keys(UK.porCodigo),
+  vi: [],
+  th: [],
+  sv: [],
+  cs: [],
+  ro: [],
+  el: [],
 };
 
 export function textoAviso(
   idioma: IdiomaUi | null,
   a: Pick<Aviso, 'tipo' | 'codigo' | 'datos'>,
 ): TextoAviso {
-  const dic = DICCIONARIOS[idioma ?? 'es'];
+  const dic: Diccionario = DICCIONARIOS[idioma ?? 'es'];
   // Un aviso sin texto en ese idioma sale en inglés (los idiomas que no son es, en, pt ni fr pueden ir incompletos).
   const plantilla = dic.porCodigo[a.codigo] ?? EN.porCodigo[a.codigo];
   if (plantilla) return plantilla(a.datos);

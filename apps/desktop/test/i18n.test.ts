@@ -172,6 +172,12 @@ describe('i18n', () => {
       'pl-PL',
       'nl-NL',
       'uk-UA',
+      'vi-VN',
+      'th-TH',
+      'sv-SE',
+      'cs-CZ',
+      'ro-RO',
+      'el-GR',
     ]);
     for (const i of IDIOMAS) {
       expect(i.nombreNativo).not.toBe('');

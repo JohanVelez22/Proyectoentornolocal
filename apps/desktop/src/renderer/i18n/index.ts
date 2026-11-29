@@ -36,6 +36,12 @@ import { ruExtra } from './extra/ru';
 import { trExtra } from './extra/tr';
 import { ukExtra } from './extra/uk';
 import { zhExtra } from './extra/zh';
+import { viExtra } from './extra/vi';
+import { thExtra } from './extra/th';
+import { svExtra } from './extra/sv';
+import { csExtra } from './extra/cs';
+import { roExtra } from './extra/ro';
+import { elExtra } from './extra/el';
 
 export type { Textos, TextosParciales } from './es';
 
@@ -103,6 +109,13 @@ export const fuentes: Record<IdiomaUi, TextosParciales> = {
   pl: fusionar(pl, plExtra),
   nl: fusionar(nl, nlExtra),
   uk: fusionar(uk, ukExtra),
+  // Sin diccionario principal (F6): solo su extra, sobre el que se completa con el inglés.
+  vi: fusionar({}, viExtra),
+  th: fusionar({}, thExtra),
+  sv: fusionar({}, svExtra),
+  cs: fusionar({}, csExtra),
+  ro: fusionar({}, roExtra),
+  el: fusionar({}, elExtra),
 };
 
 /**

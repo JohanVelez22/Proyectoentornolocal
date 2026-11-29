@@ -1,4 +1,5 @@
 import { IDIOMAS_UI, type IdiomaUi } from '@pel/core';
+import { TEXTOS_NUEVOS } from './textosNuevos';
 
 /** Textos del proceso principal (bandeja y diálogos nativos) en los idiomas de la interfaz. */
 const TEXTOS = {
@@ -684,6 +685,7 @@ const TEXTOS = {
     capturaAbrirPreferencias: 'Відкрити налаштування',
     capturaNoDisponible: 'Захоплення екрана недоступне на цьому комп’ютері.',
   },
+  ...TEXTOS_NUEVOS,
 } satisfies Record<IdiomaUi, Record<string, string>>;
 
 export type TextosMain = (typeof TEXTOS)['es'];

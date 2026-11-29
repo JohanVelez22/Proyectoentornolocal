@@ -1,0 +1,113 @@
+import type { TextosParciales } from '../es';
+
+/**
+ * sv: traducción parcial de lo más visible (navegación, acciones, estados, Inicio, apariencia e
+ * idioma, Oh My Posh). Sin revisión nativa. Lo que falte sale en inglés (ver `completar` en
+ * `i18n/index.ts`).
+ */
+export const svExtra: TextosParciales = {
+  app: {
+    lema: 'Er lokala miljö, redo att arbeta',
+  },
+  nav: {
+    inicio: 'Hem',
+    proyectos: 'Projekt',
+    agentes: 'Agenter',
+    servicios: 'Tjänster',
+    basesDeDatos: 'Databaser',
+    correo: 'E-post',
+    php: 'PHP',
+    ia: 'AI',
+    tuneles: 'Tunnlar',
+    contenedores: 'Containrar',
+    herramientas: 'Verktyg',
+    doctor: 'Doctor',
+    depuracion: 'Felsökning',
+    registros: 'Loggar',
+    ajustes: 'Inställningar',
+    contraer: 'Dölj menyn',
+    expandir: 'Visa menyn',
+  },
+  resumenGlobal: {
+    servicios: (n: number) => `${n} ${n === 1 ? 'tjänst körs' : 'tjänster körs'}`,
+    tuneles: (n: number) => `${n} ${n === 1 ? 'aktiv tunnel' : 'aktiva tunnlar'}`,
+    cargando: 'Ansluter till kärnan…',
+    sinConexion: 'Ingen anslutning till kärnan',
+    cortoApagado: 'Allt av',
+    cortoEncendidos: (n: number) => `${n} igång`,
+    cortoCargando: 'Ansluter…',
+    cortoSinConexion: 'Offline',
+    irAServicios: 'Öppna Tjänster',
+  },
+  estado: {
+    encendido: 'Körs',
+    apagado: 'Stoppad',
+    iniciando: 'Startar…',
+    error: 'Fel',
+    externo: 'Extern',
+    activo: 'Aktiv',
+    aviso: 'Obs',
+  },
+  acciones: {
+    ejemploPrefijo: 't.ex.',
+    encender: 'Starta',
+    apagar: 'Stoppa',
+    iniciarTodo: 'Starta alla',
+    detenerTodo: 'Stoppa alla',
+    abrir: 'Öppna',
+    copiar: 'Kopiera',
+    copiado: 'Kopierat till urklipp',
+    copiarCompleto: 'Kopiera hela texten',
+    guardar: 'Spara',
+    cerrar: 'Stäng',
+    abrirCarpeta: 'Öppna mapp',
+    instalar: 'Installera',
+    reintentar: 'Försök igen',
+    cancelar: 'Avbryt',
+    borrar: 'Radera',
+    editar: 'Redigera',
+    duplicar: 'Duplicera',
+    renovar: 'Förnya',
+    masAcciones: 'Fler åtgärder',
+    actualizar: 'Uppdatera',
+    quitar: 'Ta bort',
+    reinstalar: 'Installera om',
+  },
+  inicio: {
+    titulo: 'Hem',
+    bienvenida: 'Er utvecklingsmiljö i överblick.',
+    tiles: {
+      servicios: 'Tjänster som körs',
+      serviciosDe: (total: number) => `av ${total}`,
+      sitios: 'Projekt',
+      tuneles: 'Aktiva tunnlar',
+      hosts: 'Väntande hosts',
+      hostsOk: 'Allt väl',
+      hostsFaltan: 'Kräver uppmärksamhet',
+    },
+  },
+  navGrupos: {
+    trabajo: 'Arbete',
+    entorno: 'Miljö',
+    utilidades: 'Verktyg',
+  },
+  barra: {
+    paleta: 'Sök eller kör ett kommando',
+    tema: 'Byt tema',
+    idioma: 'Byt språk',
+  },
+  preferencias: {
+    titulo: 'Utseende och språk',
+    descripcion: 'Ändringar tillämpas direkt och sparas på den här datorn.',
+    tema: 'Tema',
+    temas: { sistema: 'System', claro: 'Ljust', oscuro: 'Mörkt' },
+    idioma: 'Språk',
+    traduccionAutomatica: 'Maskinöversättning, granskad',
+  },
+  herramientas: {
+    chmod: {
+      archivoPorDefecto: 'fil',
+      setgid: 'setgid: körs med gruppens behörigheter; i en mapp ärver allt nyskapat gruppen',
+    },
+  },
+};

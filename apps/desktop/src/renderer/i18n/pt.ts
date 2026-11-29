@@ -6621,6 +6621,12 @@ export const pt: Textos = {
       pl: 'Polski',
       nl: 'Nederlands',
       uk: 'Українська',
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
     },
     /** Aviso junto a los idiomas que no son es, en, pt ni fr (la traducción es automática y revisada). */
     traduccionAutomatica: 'Tradução automática revisada',

@@ -23,7 +23,7 @@
  * Usa `jiti` (ya instalado como dependencia de las herramientas) para leer los .ts sin compilar.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,8 +67,12 @@ function fusionar(base, extra) {
 }
 
 /** Diccionario tal como lo usa la app: el principal más su `extra/<idioma>.ts`, si existe. */
+const sinPrincipal = (i) => !existsSync(join(DESKTOP, `renderer/i18n/${i}.ts`));
 const cargar = async (i) => {
-  const base = (await jiti.import(join(DESKTOP, `renderer/i18n/${i}.ts`)))[i];
+  // Los idiomas añadidos en F6 no tienen diccionario principal: solo `extra/<id>.ts`.
+  const base = sinPrincipal(i)
+    ? {}
+    : (await jiti.import(join(DESKTOP, `renderer/i18n/${i}.ts`)))[i];
   if (BASE.includes(i)) return base;
   try {
     const extra = (await jiti.import(join(DESKTOP, `renderer/i18n/extra/${i}.ts`)))[`${i}Extra`];
@@ -204,6 +208,7 @@ for (const i of idiomas) {
     desactualizadas: c.desactualizadas.length,
     mainFaltan: mainFaltan.length,
     avisosFaltan: avisosFaltan.length,
+    parcial: sinPrincipal(i),
     porcentajeCompleto: Number((100 * (1 - c.faltan.length / resultado.totalClavesEn)).toFixed(1)),
   };
 }
@@ -220,8 +225,11 @@ if (soloJson) {
   console.log('idioma  faltan  sobran  {x}  func  arr  desact  main  avisos  completo');
   for (const [i, r] of Object.entries(resultado.resumen)) {
     console.log(
-      `${i.padEnd(6)}  ${String(r.faltan).padStart(6)}  ${String(r.sobran).padStart(6)}  ${String(r.placeholders).padStart(3)}  ${String(r.funciones).padStart(4)}  ${String(r.arreglos).padStart(3)}  ${String(r.desactualizadas).padStart(6)}  ${String(r.mainFaltan).padStart(4)}  ${String(r.avisosFaltan).padStart(6)}  ${r.porcentajeCompleto}%`,
+      `${i.padEnd(6)}  ${(r.parcial ? 'resp.' : String(r.faltan)).padStart(6)}  ${String(r.sobran).padStart(6)}  ${String(r.placeholders).padStart(3)}  ${String(r.funciones).padStart(4)}  ${String(r.arreglos).padStart(3)}  ${String(r.desactualizadas).padStart(6)}  ${String(r.mainFaltan).padStart(4)}  ${String(r.avisosFaltan).padStart(6)}  ${r.porcentajeCompleto}%`,
     );
   }
+  console.log(
+    'resp. = idioma sin diccionario principal (vi, th, sv, cs, ro, el): lo que falta sale en inglés.',
+  );
   if (salida) console.log(`Detalle guardado en ${resolve(salida)}`);
 }

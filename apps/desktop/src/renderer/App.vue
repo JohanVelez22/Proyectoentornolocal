@@ -22,6 +22,12 @@ import {
   dateTrTR,
   dateUkUA,
   dateZhCN,
+  dateViVN,
+  dateThTH,
+  dateSvSE,
+  dateCsCZ,
+  dateRoRO,
+  dateElGR,
   deDE,
   enUS,
   esAR,
@@ -38,6 +44,12 @@ import {
   trTR,
   ukUA,
   useOsTheme,
+  viVN,
+  thTH,
+  svSE,
+  csCZ,
+  roRO,
+  elGR,
   zhCN,
 } from 'naive-ui';
 import { computed, ref, watchEffect } from 'vue';
@@ -69,6 +81,12 @@ const LOCALES_NAIVE = {
   pl: [plPL, datePlPL],
   nl: [nlNL, dateNlNL],
   uk: [ukUA, dateUkUA],
+  vi: [viVN, dateViVN],
+  th: [thTH, dateThTH],
+  sv: [svSE, dateSvSE],
+  cs: [csCZ, dateCsCZ],
+  ro: [roRO, dateRoRO],
+  el: [elGR, dateElGR],
 } as const;
 const locale = computed(() => LOCALES_NAIVE[idioma.value][0]);
 const dateLocale = computed(() => LOCALES_NAIVE[idioma.value][1]);

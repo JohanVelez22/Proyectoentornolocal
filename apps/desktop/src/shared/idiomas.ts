@@ -31,6 +31,12 @@ export const IDIOMAS: readonly InfoIdioma[] = [
   { id: 'pl', nombreNativo: 'Polski', localeIntl: 'pl-PL' },
   { id: 'nl', nombreNativo: 'Nederlands', localeIntl: 'nl-NL' },
   { id: 'uk', nombreNativo: 'Українська', localeIntl: 'uk-UA' },
+  { id: 'vi', nombreNativo: 'Tiếng Việt', localeIntl: 'vi-VN' },
+  { id: 'th', nombreNativo: 'ไทย', localeIntl: 'th-TH' },
+  { id: 'sv', nombreNativo: 'Svenska', localeIntl: 'sv-SE' },
+  { id: 'cs', nombreNativo: 'Čeština', localeIntl: 'cs-CZ' },
+  { id: 'ro', nombreNativo: 'Română', localeIntl: 'ro-RO' },
+  { id: 'el', nombreNativo: 'Ελληνικά', localeIntl: 'el-GR' },
 ] satisfies readonly InfoIdioma[];
 
 /** Idiomas con traducción propia y completa: el resto son traducciones automáticas revisadas. */
