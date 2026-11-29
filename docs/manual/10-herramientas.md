@@ -98,6 +98,64 @@ Hay **26 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 - **Qué debe saber:** una vez escrito, **cada terminal de PowerShell que abra ejecutará `oh-my-posh.exe`** al arrancar. WolfCore Dev nunca ejecuta su perfil, pero su PowerShell sí lo hará. Por eso, justo antes de escribir se vuelve a comprobar el programa; si cambió desde que se instaló, la pantalla muestra un aviso en rojo y no se escribe nada.
 - **Fuente:** los iconos necesitan una Nerd Font. La pantalla solo detecta si hay una y explica cómo instalarla por usuario; no instala fuentes.
 
+### Simular región (Red)
+
+**Herramientas → Red → Simular región** abre Google Chrome o Microsoft Edge (los que ya estén instalados) con otro idioma, otra zona horaria y otra ubicación, **solo para esa ventana del navegador**.
+
+- **Perfil temporal propio:** cada sesión usa una carpeta nueva dentro de la carpeta temporal de WolfCore Dev (`tmp\region-…`). **Nunca se usa ni se toca su perfil real** (sus pestañas, contraseñas y cookies no aparecen). Al pulsar **Cerrar y borrar el perfil**, o al cerrar usted el navegador, o al cerrar WolfCore Dev, esa carpeta se borra. Si la aplicación se cerrara de golpe, la siguiente vez que abra la pantalla se barren los perfiles que hayan quedado.
+- **Qué cambia en esa ventana:** el idioma de la interfaz del navegador (`--lang`), el encabezado `Accept-Language`, la zona horaria y la geolocalización que ven las páginas. Para aplicarlo, WolfCore Dev usa el protocolo de depuración del navegador (CDP) en un **puerto aleatorio que solo escucha en 127.0.0.1** y que desaparece con la sesión.
+- **Qué NO cambia:** la hora, la zona horaria, la región ni el registro de Windows; ninguna otra ventana ni otro perfil del navegador. No usa VPN ni proxies. **Tampoco cambia su dirección IP:** los sitios que la usan seguirán viendo su ubicación real.
+- **Se revierte con un clic:** cerrar la sesión borra el perfil y no queda nada que deshacer. Hay un máximo de tres sesiones a la vez.
+- **Cliente HTTP:** en **Cabeceras** hay un selector «Idioma por país (Accept-Language)» que escribe (o reemplaza) el encabezado `Accept-Language` de la petición con el valor del país elegido.
+
+#### Guía corta: cambiar de verdad su dirección IP (Proton VPN gratis o Tor)
+
+WolfCore Dev **no integra ninguna VPN ni Tor**: es una guía para que la haga usted por su cuenta y bajo su responsabilidad.
+
+- **Proton VPN (plan gratuito):** cree una cuenta en protonvpn.com, descargue la aplicación para Windows desde ese sitio, inicie sesión y conéctese a uno de los países del plan gratuito. Mientras esté conectada, **todo el equipo** sale por esa red; desconéctela al terminar. Después puede abrir **Simular región** con el mismo país para que el idioma, la zona horaria y la ubicación del navegador coincidan con la IP.
+- **Tor:** descargue el Navegador Tor desde torproject.org y úselo solo para navegar. No lo combine con «Simular región» (Tor Browser ya uniformiza idioma y zona horaria) ni con sesiones en las que inicie sesión con su cuenta.
+- **Precauciones:** use siempre las páginas oficiales, no instale VPN «gratuitas» de origen dudoso, recuerde que una VPN o Tor pueden infringir los términos de algunos servicios y que no conviene probar pagos reales ni cuentas de producción así.
+
+### WSL (Sistema)
+
+**Herramientas → Sistema → WSL** lista las distribuciones de Linux de WSL y abre la **terminal externa que ya configuró en Ajustes** dentro de una de ellas (`wsl.exe -d <distribución> --cd ~`).
+
+- **Qué hace:** ejecuta `wsl.exe --list --verbose` desde System32 (solo lectura; no arranca ninguna distribución) y muestra nombre, estado y versión. Las distribuciones internas de Docker Desktop (`docker-desktop`) se muestran pero no se abren.
+- **Qué NO hace:** no instala distribuciones ni activa la función de Windows. Eso pide permisos de administrador y un reinicio, así que solo se explica: abra PowerShell como administrador, ejecute `wsl --install` y reinicie.
+- **Puertos:** WSL publica por sí mismo los puertos de una distribución en `127.0.0.1`. WolfCore Dev no abre ni reenvía ningún puerto.
+
+### Home a Pro (Sistema)
+
+**Herramientas → Sistema → Home a Pro** muestra la edición de Windows (lectura de `EditionID` en el registro, sin administrador). Si es **Home**, explica la vía oficial para pasar a Pro y ofrece un botón que abre la pantalla **Configuración › Sistema › Activación** (`ms-settings:activation`), el único enlace que abre.
+
+- En esa pantalla de Windows puede elegir **Ir a Microsoft Store** (comprar la actualización) o **Cambiar clave de producto** (escribir una clave legítima suya). El permiso de administrador y el posible reinicio los gestiona Windows.
+- WolfCore Dev **no incluye claves, activadores KMS ni herramientas de terceros, y nunca pide ni guarda claves de producto.** No ejecuta nada más.
+- Pasar a Pro es lo que habilita Windows Sandbox (siguiente apartado). WSL funciona también en Home.
+
+### Windows Sandbox (diseño y guía, aún sin función en la app)
+
+WolfCore Dev **todavía no abre Windows Sandbox**: esta sección solo documenta cómo sería y qué necesita.
+
+- **Requisitos:** Windows 10/11 **Pro, Enterprise o Education** (no Home), virtualización activada en el BIOS o UEFI y la característica «Windows Sandbox» **activada con permisos de administrador y un reinicio**. WolfCore Dev no la activaría por usted.
+- **Cómo funcionaría:** un archivo de configuración `.wsb` (XML) que describe el entorno desechable. Ejemplo de lo que se generaría para probar un instalador sin tocar el equipo:
+
+  ```xml
+  <Configuration>
+    <VGpu>Disable</VGpu>
+    <Networking>Disable</Networking>
+    <MappedFolders>
+      <MappedFolder>
+        <HostFolder>C:\Users\usted\Descargas\prueba</HostFolder>
+        <SandboxFolder>C:\Users\WDAGUtilityAccount\Desktop\prueba</SandboxFolder>
+        <ReadOnly>true</ReadOnly>
+      </MappedFolder>
+    </MappedFolders>
+  </Configuration>
+  ```
+
+- **Valores por omisión pensados:** carpeta compartida **de solo lectura** (`<ReadOnly>true</ReadOnly>`), sin red, sin GPU virtual, sin portapapeles compartido ni impresoras; la lectura y escritura sobre una carpeta de su equipo solo se ofrecería como opción explícita y confirmada. Al cerrar la ventana de Sandbox todo lo que hubo dentro se descarta.
+- **Qué no haría:** no generaría ni abriría nada hasta que usted lo pida, no escribiría reglas de cortafuegos ni cambiaría la configuración de Windows. Hoy puede hacer esto a mano: cree un archivo con extensión `.wsb` con el contenido de arriba (ajustando las rutas) y ábralo con doble clic.
+
 ## Ejemplo
 
 Quiere probar un endpoint local, inspeccionar su JSON y capturar una pantalla para enviarla al equipo ocultando un token:

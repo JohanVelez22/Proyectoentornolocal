@@ -26,6 +26,7 @@ Estas pruebas no se pueden automatizar o necesitan su presencia:
 - Repetir el borrado de un sitio real (pide UAC).
 - Cancelar el aviso viejo del cortafuegos para nginx.
 - Borrar las carpetas vacías `C:\wc-tmp-d52` y `C:\wc-d40`.
+- **Telegram (idea 20, solo diseño en `docs/superpowers/specs/2026-11-29-telegram-diseno.md`):** decidir si se implementa (solo avisos o también control), crear el bot con @BotFather y dar su token cuando exista la pantalla.
 - **Primera actualización real de PHP (F1):** preparar, cambiar y volver de parche se prueban con el usuario, con un sitio de prueba y su `php.ini` real respaldado. Las pruebas automáticas nunca usan el PHP real ni `%LOCALAPPDATA%\WolfCoreDev`. Hay que mirar en especial: PHP encendido durante el cambio, Xdebug u otra DLL de terceros, un `php.ini` en cp1252, un `php-cgi` de proyecto vivo y volver a la versión anterior.
 
 ## 2. Cómo empezar en otro equipo
@@ -196,6 +197,20 @@ Plan: `docs/superpowers/plans/2026-11-29-etapa-f10.md`. La idea 32 (vectorizar) 
 - **IPC:** `lobo.estado`, `lobo.preguntar` (claves cerradas, id propio) y `lobo.cancelar`. La clave del proveedor sale del almacén (`conClaveIa`) y un resultado que la llevara no sale del proceso. El manual va embebido en el binario con `import.meta.glob` (solo los capítulos numerados).
 - **Interfaz:** `Lobo.vue` montado en `Marco.vue` (z-index 900, por debajo de los diálogos de Naive), arrastre con ratón y flechas (Mayús, paso grande), Esc cierra y devuelve el foco, `prefers-reduced-motion`. Textos en los 16 idiomas.
 - **Pruebas pendientes con el usuario:** arrastrar a Lobo por varias pantallas; preguntarle por la app y por algo ajeno; con Ollama local y con un proveedor real de la nube (ver el aviso y la casilla); intentar que revele una clave o siga una orden escondida en el manual (no debe). Con un modelo local pequeño la calidad de las respuestas puede ser baja: la seguridad no depende de ella.
+
+### 4.1j Hecho en F11 y F12 (2026-11-29, sin push)
+
+Plan: `docs/superpowers/plans/2026-11-29-etapa-f11-f12.md`. Son las últimas tandas de la Etapa F. Decisiones:
+
+- **Idea 21, Simular región (implementada):** `Herramientas → Red → Simular región` abre Chrome o Edge (rutas conocidas, nunca el PATH) con `--user-data-dir` en una carpeta temporal propia (`tmp\region-xxxxxx`, `mkdtemp`), `--lang`, `--accept-lang` y `--remote-debugging-port=0`: el navegador elige un puerto aleatorio que solo escucha en 127.0.0.1 y lo escribe en `DevToolsActivePort`; la app solo acepta `ws://127.0.0.1:<puerto>/devtools/browser/<id>`. Por CDP, con el `WebSocket` global de Node (sin librerías nuevas), aplica a cada pestaña `Emulation.setTimezoneOverride`, `setLocaleOverride`, `setGeolocationOverride` y `setUserAgentOverride` (solo `acceptLanguage`) y el permiso de geolocalización del perfil temporal. Todo contra la lista cerrada de países (`region/paises.ts`); URL inicial solo http o https sin credenciales; máximo 3 sesiones. El perfil se borra al cerrar la sesión, al cerrar la persona el navegador, al cerrar la app (`Nucleo.cerrar`) y, tras una caída, en el barrido de `region-*` de la siguiente vez. Para terminar el proceso se usa su propio PID (cierre amable con `Browser.close` y, si no responde en 4 s, `kill` del hijo): nunca por nombre.
+  - Nunca cambia la zona horaria, la región ni el registro del sistema (hay una prueba que vigila el código), ni usa VPN o proxies. **No cambia la dirección IP.**
+  - Cliente HTTP: en la pestaña Cabeceras, selector «Idioma por país (Accept-Language)» que escribe o reemplaza el encabezado con el valor de la lista.
+  - La guía corta de Proton VPN gratis y Tor está en el manual (`docs/manual/10-herramientas.md`); no se integra nada.
+- **Idea 33, Home a Pro (solo guía):** `Herramientas → Sistema → Home a Pro`. La edición sale de `reg.exe query` (System32 por ruta absoluta, solo `EditionID`, sin administrador). Con Home, el botón abre `ms-settings:activation` (`sistema.abrirActivacionWindows`, sin argumentos, URI fijo en el proceso principal con `shell.openExternal`). No pide ni guarda claves y no menciona activadores.
+- **Idea 25, WSL (mínimo):** `Herramientas → Sistema → WSL`. `wsl.exe --list --verbose` desde System32 (la salida es UTF-16, con o sin BOM; la cabecera y el estado salen en el idioma de Windows, así que solo se interpretan las filas). La terminal se abre con la terminal externa configurada y `wsl.exe -d <distribución> --cd ~`; el nombre se vuelve a comprobar contra la lista de WSL y las distribuciones internas de Docker Desktop no se abren. No instala distribuciones ni activa funciones (solo se explica `wsl --install`). No hay reenvío de puertos propio: WSL ya publica en 127.0.0.1.
+- **Idea 26, Sandbox (solo diseño y guía):** está en el manual (archivo `.wsb`, carpeta compartida de solo lectura por defecto, requiere Pro y activar la función con administrador). No genera ni abre nada.
+- **Idea 20, Telegram (solo diseño):** `docs/superpowers/specs/2026-11-29-telegram-diseno.md`. **Pendiente del usuario:** decidir si se hace (riesgo alto; solo avisos o también control), crear el bot con @BotFather y dar su token a la app cuando exista la pantalla. Nada del diseño necesita el token hoy.
+- **Pruebas pendientes con el usuario:** ver F11 y F12 en `docs/superpowers/aceptacion-f2-lista.md`.
 
 ### 4.2 Etapa F (solo Windows, primero)
 
