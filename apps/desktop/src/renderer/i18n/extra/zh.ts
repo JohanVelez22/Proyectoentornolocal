@@ -2540,6 +2540,16 @@ export const zhExtra: TextosParciales = {
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
   lobo: {
+    fijas: {
+      saludo:
+        '您好！我是 WolfCore Dev 的助手 Lobo。我可以说明如何使用应用、错误或警告的含义，并提出改进建议。有什么可以帮您？',
+      gracias: '不客气！如果还有关于 WolfCore Dev 的问题，我随时在这里。',
+      despedida: '再见！需要我时，点击狼头图标即可。',
+      ayuda:
+        '我是 Lobo，只以只读方式工作：我会查阅手册和应用状态，向您说明如何操作、错误或警告的含义以及适合的改进建议。我不会擅自更改任何内容，也无法讨论其他话题。',
+      sinModelo:
+        '要回答问题，我需要一个 AI 模型，但目前没有可用的模型。方案一（本地、私密）：在“服务”中启动 Ollama，并在“AI › 本地模型”中安装模型（例如 llama3.2）。方案二：在下方的选择框中选择云端提供商。',
+    },
     titulo: 'Lobo，WolfCore Dev 助手',
     abrir: '打开助手 Lobo',
     cerrar: '关闭 Lobo',

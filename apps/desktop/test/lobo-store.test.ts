@@ -132,3 +132,27 @@ describe('store de Lobo (F10)', () => {
     expect(s.mensajes.length).toBeLessThanOrEqual(30);
   });
 });
+
+describe('Lobo contesta siempre (G0)', () => {
+  it('una respuesta fija (saludo, no hay modelo) queda como mensaje de Lobo, nunca en silencio', async () => {
+    for (const fija of ['saludo', 'gracias', 'despedida', 'ayuda', 'sinModelo'] as const) {
+      const { s } = montar(
+        vi.fn<Preguntar>(async () => ({ ...OK, estado: 'fija' as const, fija, texto: '' })),
+      );
+      await s.preguntar('hola', 'es');
+      expect(s.mensajes.map((m) => m.rol)).toEqual(['usuario', 'lobo']);
+      expect(s.mensajes[1]!.fija).toBe(fija);
+      expect(s.cargando).toBe(false);
+    }
+  });
+
+  it('la interfaz tiene el texto de cada respuesta fija en los 16 idiomas', async () => {
+    const { diccionarios } = await import('../src/renderer/i18n');
+    for (const [idioma, d] of Object.entries(diccionarios)) {
+      const f = d.lobo.fijas;
+      for (const k of ['saludo', 'gracias', 'despedida', 'ayuda', 'sinModelo'] as const) {
+        expect(f[k].length, `${idioma}.${k}`).toBeGreaterThan(10);
+      }
+    }
+  });
+});

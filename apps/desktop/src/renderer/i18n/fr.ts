@@ -7553,6 +7553,16 @@ export const fr: Textos = {
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
   lobo: {
+    fijas: {
+      saludo:
+        "Bonjour ! Je suis Lobo, l'assistant de WolfCore Dev. Je peux vous expliquer comment utiliser l'application, ce que signifie une erreur ou un avertissement, et vous suggérer des améliorations. Comment puis-je vous aider ?",
+      gracias: "Avec plaisir ! Si vous avez besoin d'autre chose sur WolfCore Dev, je suis là.",
+      despedida: "À bientôt ! Quand vous aurez besoin de moi, ouvrez-moi avec l'icône du loup.",
+      ayuda:
+        "Je suis Lobo et je travaille en lecture seule : je consulte le manuel et l'état de l'application pour vous expliquer comment faire quelque chose, ce que signifie une erreur ou un avertissement et quelle amélioration vous convient. Je ne modifie rien de moi-même et je ne peux pas parler d'autres sujets.",
+      sinModelo:
+        "Pour répondre, j'ai besoin d'un modèle d'IA et aucun n'est disponible pour le moment. Option 1 (locale et privée) : démarrez Ollama dans Services et installez un modèle dans IA › Modèles locaux (par exemple llama3.2). Option 2 : choisissez un fournisseur cloud dans le sélecteur ci-dessous.",
+    },
     titulo: 'Lobo, l’assistant de WolfCore Dev',
     abrir: 'Ouvrir Lobo, l’assistant',
     cerrar: 'Fermer Lobo',

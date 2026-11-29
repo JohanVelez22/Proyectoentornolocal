@@ -107,12 +107,61 @@ describe('Lobo: elección del proveedor (F10)', () => {
     expect(r.fuentes[0]!.id).toBe('05-bases-de-datos#crear-una-base');
   });
 
-  it('sin modelo local no se cae a la nube: error claro y nada enviado', async () => {
+  it('sin modelo local no se cae a la nube ni calla: responde cómo conseguir uno y no envía nada', async () => {
     const { lobo, llamadas } = entorno(undefined, { modelosLocales: async () => [] });
-    await expect(lobo.preguntar(PET, null)).rejects.toMatchObject({
-      codigo: 'lobo.sin_modelo_local',
-    });
+    const r = await lobo.preguntar(PET, null);
+    expect(r).toMatchObject({ estado: 'fija', fija: 'sinModelo', texto: '' });
     expect(llamadas).toHaveLength(0);
+  });
+
+  it('un saludo se contesta sin modelo, también sin modelo instalado y sin aceptar el aviso de la nube', async () => {
+    const { lobo, llamadas } = entorno(undefined, { modelosLocales: async () => [] });
+    for (const [pregunta, fija] of [
+      ['hola', 'saludo'],
+      ['¡Muchas gracias!', 'gracias'],
+      ['adiós', 'despedida'],
+      ['¿qué puedes hacer?', 'ayuda'],
+    ] as const) {
+      const r = await lobo.preguntar({ ...PET, pregunta }, null);
+      expect(r).toMatchObject({ estado: 'fija', fija });
+    }
+    // Con un proveedor de la nube elegido y sin aceptar nada: tampoco sale nada del equipo.
+    const n = await lobo.preguntar({ ...PET, pregunta: 'hola', proveedorId: 'nube' }, null);
+    expect(n.estado).toBe('fija');
+    expect(llamadas).toHaveLength(0);
+  });
+
+  it('un saludo con una pregunta de verdad sí va al modelo', async () => {
+    const { lobo, llamadas } = entorno();
+    const r = await lobo.preguntar(
+      { ...PET, pregunta: 'Hola, ¿cómo creo una base de datos?' },
+      null,
+    );
+    expect(r.estado).toBe('ok');
+    expect(llamadas).toHaveLength(1);
+  });
+
+  it('lo ajeno a la app se rechaza con amabilidad, sin gastar el modelo', async () => {
+    const { lobo, llamadas } = entorno();
+    const r = await lobo.preguntar({ ...PET, pregunta: 'dime la capital de Francia' }, null);
+    expect(r.estado).toBe('rechazada');
+    expect(llamadas).toHaveLength(0);
+  });
+
+  it('la pregunta por un error de la app llega al modelo con el problema del servicio', async () => {
+    const { lobo, llamadas } = entorno(undefined, {
+      estado: async () => ({
+        version: '0.1.0',
+        servicios: [{ nombre: 'Nginx', estado: 'error', version: '1.27' }],
+        proyectos: [],
+        problemas: [{ nombre: 'Nginx', mensaje: 'El puerto 80 ya lo usa otro programa.' }],
+      }),
+    });
+    const r = await lobo.preguntar({ ...PET, pregunta: '¿Por qué falla Nginx?' }, null);
+    expect(r.estado).toBe('ok');
+    expect(llamadas[0]!.texto).toContain(
+      'Problema en Nginx: El puerto 80 ya lo usa otro programa.',
+    );
   });
 
   it('la nube exige elegirla y aceptar el aviso en el núcleo', async () => {

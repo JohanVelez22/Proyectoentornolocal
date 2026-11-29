@@ -2925,6 +2925,16 @@ export const deExtra: TextosParciales = {
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
   lobo: {
+    fijas: {
+      saludo:
+        'Hallo! Ich bin Lobo, der Assistent von WolfCore Dev. Ich kann Ihnen erklären, wie die App funktioniert, was ein Fehler oder eine Warnung bedeutet, und Verbesserungen vorschlagen. Wie kann ich helfen?',
+      gracias: 'Gern geschehen! Wenn Sie noch etwas zu WolfCore Dev brauchen, bin ich da.',
+      despedida: 'Bis bald! Wenn Sie mich brauchen, öffnen Sie mich über das Wolfssymbol.',
+      ayuda:
+        'Ich bin Lobo und arbeite nur lesend: Ich sehe in das Handbuch und den Status der App, um Ihnen zu erklären, wie etwas geht, was ein Fehler oder eine Warnung bedeutet und welche Verbesserung sinnvoll ist. Ich ändere nichts von selbst und kann über andere Themen nicht sprechen.',
+      sinModelo:
+        'Zum Antworten brauche ich ein KI-Modell, und derzeit ist keines verfügbar. Option 1 (lokal und privat): Starten Sie Ollama unter Dienste und installieren Sie ein Modell unter KI › Lokale Modelle (zum Beispiel llama3.2). Option 2: Wählen Sie unten in der Auswahl einen Cloud-Anbieter.',
+    },
     titulo: 'Lobo, der Assistent von WolfCore Dev',
     abrir: 'Lobo, den Assistenten, öffnen',
     cerrar: 'Lobo schließen',

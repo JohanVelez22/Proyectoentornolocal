@@ -2895,6 +2895,16 @@ export const nlExtra: TextosParciales = {
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
   lobo: {
+    fijas: {
+      saludo:
+        'Hallo! Ik ben Lobo, de assistent van WolfCore Dev. Ik kan uitleggen hoe u de app gebruikt, wat een fout of waarschuwing betekent en verbeteringen voorstellen. Waarmee kan ik helpen?',
+      gracias: 'Graag gedaan! Als u nog iets over WolfCore Dev nodig hebt, ben ik er.',
+      despedida: 'Tot ziens! Als u me nodig hebt, opent u me via het wolfpictogram.',
+      ayuda:
+        'Ik ben Lobo en werk alleen-lezen: ik raadpleeg de handleiding en de status van de app om uit te leggen hoe iets werkt, wat een fout of waarschuwing betekent en welke verbetering past. Ik wijzig zelf niets en kan niet over andere onderwerpen praten.',
+      sinModelo:
+        'Om te antwoorden heb ik een AI-model nodig en er is er nu geen beschikbaar. Optie 1 (lokaal en privé): schakel Ollama in bij Services en installeer een model bij AI › Lokale modellen (bijvoorbeeld llama3.2). Optie 2: kies hieronder een cloudprovider.',
+    },
     titulo: 'Lobo, de assistent van WolfCore Dev',
     abrir: 'Lobo, de assistent, openen',
     cerrar: 'Lobo sluiten',

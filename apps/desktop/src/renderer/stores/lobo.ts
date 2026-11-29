@@ -15,6 +15,8 @@ export interface MensajeLobo {
   via?: { nombre: string; local: boolean; modelo: string | null };
   /** La pregunta no era de WolfCore Dev: el texto lo pone la interfaz, no el modelo. */
   rechazada?: boolean;
+  /** Respuesta sin modelo (saludo, gracias, ayuda, «no hay modelo»): el texto lo pone la interfaz. */
+  fija?: 'saludo' | 'gracias' | 'despedida' | 'ayuda' | 'sinModelo';
   enmascarado?: boolean;
 }
 
@@ -78,6 +80,8 @@ export const useLobo = defineStore('lobo', () => {
       if (canceladas.has(id)) return;
       if (r.estado === 'rechazada') {
         agregar({ rol: 'lobo', texto: '', rechazada: true });
+      } else if (r.estado === 'fija' && r.fija) {
+        agregar({ rol: 'lobo', texto: '', fija: r.fija });
       } else {
         agregar({
           rol: 'lobo',

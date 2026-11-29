@@ -2777,6 +2777,16 @@ export const trExtra: TextosParciales = {
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
   lobo: {
+    fijas: {
+      saludo:
+        'Merhaba! Ben Lobo, WolfCore Dev asistanıyım. Uygulamanın nasıl kullanılacağını, bir hata veya uyarının ne anlama geldiğini açıklayabilir ve iyileştirmeler önerebilirim. Size nasıl yardımcı olabilirim?',
+      gracias: 'Rica ederim! WolfCore Dev ile ilgili başka bir şeye ihtiyacınız olursa buradayım.',
+      despedida: 'Görüşmek üzere! Bana ihtiyacınız olduğunda kurt simgesinden açabilirsiniz.',
+      ayuda:
+        "Ben Lobo'yum ve yalnızca okuma modunda çalışırım: bir şeyin nasıl yapılacağını, bir hata veya uyarının ne anlama geldiğini ve hangi iyileştirmenin size uygun olduğunu açıklamak için kılavuza ve uygulamanın durumuna bakarım. Kendiliğimden hiçbir şeyi değiştirmem ve başka konularda konuşamam.",
+      sinModelo:
+        "Yanıt verebilmem için bir yapay zekâ modeline ihtiyacım var ve şu an hiçbiri yok. Seçenek 1 (yerel ve özel): Hizmetler bölümünde Ollama'yı açın ve YZ › Yerel modeller bölümünden bir model kurun (örneğin llama3.2). Seçenek 2: Aşağıdaki seçiciden bir bulut sağlayıcısı seçin.",
+    },
     titulo: 'Lobo, WolfCore Dev asistanı',
     abrir: 'Asistan Lobo’yu aç',
     cerrar: 'Lobo’yu kapat',

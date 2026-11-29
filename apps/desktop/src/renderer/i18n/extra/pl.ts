@@ -2883,6 +2883,17 @@ export const plExtra: TextosParciales = {
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
   lobo: {
+    fijas: {
+      saludo:
+        'Dzień dobry! Jestem Lobo, asystent WolfCore Dev. Mogę wyjaśnić, jak korzystać z aplikacji, co oznacza błąd lub ostrzeżenie, i podpowiedzieć usprawnienia. W czym mogę pomóc?',
+      gracias:
+        'Cała przyjemność po mojej stronie! Jeśli potrzeba czegoś jeszcze w sprawie WolfCore Dev, jestem tutaj.',
+      despedida: 'Do zobaczenia! Gdy będę potrzebny, proszę otworzyć mnie ikoną wilka.',
+      ayuda:
+        'Jestem Lobo i działam tylko w trybie odczytu: korzystam z podręcznika i stanu aplikacji, aby wyjaśnić, jak coś zrobić, co oznacza błąd lub ostrzeżenie i jakie usprawnienie się przyda. Niczego nie zmieniam sam i nie mogę rozmawiać o innych tematach.',
+      sinModelo:
+        'Aby odpowiedzieć, potrzebuję modelu AI, a teraz żaden nie jest dostępny. Opcja 1 (lokalna i prywatna): proszę włączyć Ollamę w Usługach i zainstalować model w AI › Modele lokalne (na przykład llama3.2). Opcja 2: proszę wybrać dostawcę chmurowego w selektorze poniżej.',
+    },
     titulo: 'Lobo, asystent WolfCore Dev',
     abrir: 'Otwórz Lobo, asystenta',
     cerrar: 'Zamknij Lobo',

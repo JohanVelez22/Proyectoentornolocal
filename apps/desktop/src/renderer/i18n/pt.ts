@@ -7374,6 +7374,17 @@ export const pt: Textos = {
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
   lobo: {
+    fijas: {
+      saludo:
+        'Olá! Sou o Lobo, o assistente do WolfCore Dev. Posso explicar como usar a aplicação, o que significa um erro ou aviso e sugerir melhorias. Em que posso ajudar?',
+      gracias:
+        'Com todo o gosto! Se precisar de mais alguma coisa sobre o WolfCore Dev, estou aqui.',
+      despedida: 'Até breve! Quando precisar de mim, abra-me pelo ícone do lobo.',
+      ayuda:
+        'Sou o Lobo e trabalho apenas em modo de leitura: consulto o manual e o estado da aplicação para explicar como fazer algo, o que significa um erro ou aviso e que melhoria lhe convém. Não altero nada por conta própria e não posso falar de outros assuntos.',
+      sinModelo:
+        'Para responder preciso de um modelo de IA e agora não há nenhum disponível. Opção 1 (local e privada): ligue o Ollama em Serviços e instale um modelo em IA › Modelos locais (por exemplo, llama3.2). Opção 2: escolha um fornecedor na nuvem no seletor abaixo.',
+    },
     titulo: 'Lobo, assistente do WolfCore Dev',
     abrir: 'Abrir o Lobo, o assistente',
     cerrar: 'Fechar o Lobo',

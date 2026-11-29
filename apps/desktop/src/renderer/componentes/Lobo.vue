@@ -279,6 +279,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
           <p v-if="m.rol === 'usuario'" class="texto-usuario">{{ m.texto }}</p>
           <p v-else-if="m.rol === 'error'" class="texto-error" role="alert">{{ m.texto }}</p>
           <p v-else-if="m.rechazada" class="texto-rechazo">{{ t.rechazo }}</p>
+          <p v-else-if="m.fija" class="texto-fija" :data-fija="m.fija">{{ t.fijas[m.fija] }}</p>
           <template v-else>
             <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarRespuestaLobo: sin HTML, sin enlaces ni imágenes -->
             <div class="respuesta" v-html="html(m.texto)"></div>

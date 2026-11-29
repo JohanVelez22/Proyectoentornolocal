@@ -2783,6 +2783,16 @@ export const idExtra: TextosParciales = {
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
   lobo: {
+    fijas: {
+      saludo:
+        'Halo! Saya Lobo, asisten WolfCore Dev. Saya dapat menjelaskan cara memakai aplikasi, arti sebuah galat atau peringatan, dan menyarankan perbaikan. Ada yang bisa saya bantu?',
+      gracias: 'Sama-sama! Jika Anda butuh hal lain tentang WolfCore Dev, saya siap membantu.',
+      despedida: 'Sampai jumpa! Saat Anda membutuhkan saya, buka saya lewat ikon serigala.',
+      ayuda:
+        'Saya Lobo dan hanya bekerja dalam mode baca: saya melihat manual dan status aplikasi untuk menjelaskan cara melakukan sesuatu, arti sebuah galat atau peringatan, dan perbaikan yang cocok untuk Anda. Saya tidak mengubah apa pun sendiri dan tidak dapat membahas topik lain.',
+      sinModelo:
+        'Untuk menjawab, saya memerlukan model AI dan saat ini belum ada yang tersedia. Opsi 1 (lokal dan privat): aktifkan Ollama di Layanan lalu pasang model di AI › Model lokal (misalnya llama3.2). Opsi 2: pilih penyedia cloud pada pemilih di bawah.',
+    },
     titulo: 'Lobo, asisten WolfCore Dev',
     abrir: 'Buka Lobo, sang asisten',
     cerrar: 'Tutup Lobo',

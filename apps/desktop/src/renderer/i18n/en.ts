@@ -7328,6 +7328,16 @@ export const en: Textos = {
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
   lobo: {
+    fijas: {
+      saludo:
+        "Hello! I'm Lobo, the WolfCore Dev assistant. I can explain how to use the app, what an error or warning means, and suggest improvements. How can I help?",
+      gracias: "My pleasure! If you need anything else about WolfCore Dev, I'm here.",
+      despedida: 'See you soon! When you need me, open me from the wolf icon.',
+      ayuda:
+        "I'm Lobo and I work in read-only mode: I look at the manual and the app's status to explain how to do something, what an error or warning means and which improvement suits you. I never change anything on my own, and I can't talk about other topics.",
+      sinModelo:
+        'To answer I need an AI model, and none is available right now. Option 1 (local and private): turn on Ollama in Services and install a model in AI › Local models (for example, llama3.2). Option 2: choose a cloud provider in the selector below.',
+    },
     titulo: 'Lobo, the WolfCore Dev assistant',
     abrir: 'Open Lobo, the assistant',
     cerrar: 'Close Lobo',

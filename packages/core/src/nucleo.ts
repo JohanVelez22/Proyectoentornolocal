@@ -3201,6 +3201,9 @@ export class Nucleo {
             version: s.version,
           })),
           proyectos: g.sitios.map((s) => ({ nombre: s.nombre, tipo: s.tipo })),
+          problemas: g.servicios
+            .filter((s) => s.estado === 'error' && s.mensaje)
+            .map((s) => ({ nombre: s.nombre, mensaje: s.mensaje ?? '' })),
         };
       },
       modelosLocales: async () => (await this.modelosIa()).map((m) => m.nombre),

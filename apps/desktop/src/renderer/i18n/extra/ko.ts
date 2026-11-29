@@ -2726,6 +2726,16 @@ export const koExtra: TextosParciales = {
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
   lobo: {
+    fijas: {
+      saludo:
+        '안녕하세요! 저는 WolfCore Dev 도우미 Lobo입니다. 앱 사용법, 오류나 경고의 의미를 설명하고 개선 사항을 제안해 드릴 수 있습니다. 무엇을 도와드릴까요?',
+      gracias: '별말씀을요! WolfCore Dev에 대해 더 필요하신 것이 있으면 언제든지 말씀해 주십시오.',
+      despedida: '또 뵙겠습니다! 필요하실 때 늑대 아이콘으로 불러 주십시오.',
+      ayuda:
+        '저는 Lobo이며 읽기 전용으로만 작동합니다. 설명서와 앱 상태를 살펴 사용 방법, 오류나 경고의 의미, 알맞은 개선 사항을 알려 드립니다. 스스로 아무것도 변경하지 않으며 다른 주제는 답할 수 없습니다.',
+      sinModelo:
+        '답변하려면 AI 모델이 필요한데 지금은 사용할 수 있는 모델이 없습니다. 방법 1(로컬, 비공개): 서비스에서 Ollama를 켜고 AI › 로컬 모델에서 모델(예: llama3.2)을 설치하십시오. 방법 2: 아래 선택 상자에서 클라우드 공급자를 선택하십시오.',
+    },
     titulo: 'Lobo, WolfCore Dev 어시스턴트',
     abrir: '어시스턴트 Lobo 열기',
     cerrar: 'Lobo 닫기',

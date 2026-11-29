@@ -15,6 +15,8 @@ export interface EntradaEstado {
   servicios: { nombre: string; estado: string; version: string | null }[];
   proyectos: { nombre: string; tipo: string }[];
   basesCantidad?: number;
+  /** Servicios con error y su mensaje (para explicar qué falla); texto libre, se sanea aquí. */
+  problemas?: { nombre: string; mensaje: string }[];
 }
 
 /**
@@ -74,6 +76,11 @@ export function resumenEstado(e: EntradaEstado, destino: 'local' | 'nube'): stri
     }
   }
   if (e.basesCantidad !== undefined) lineas.push(`Bases de datos: ${e.basesCantidad}.`);
+  for (const p of (e.problemas ?? []).slice(0, 5)) {
+    const nombre = limpiar(p.nombre);
+    const mensaje = limpiar(p.mensaje);
+    if (nombre && mensaje) lineas.push(`- Problema en ${nombre}: ${mensaje}`);
+  }
   let texto = '';
   for (const l of lineas) {
     if (texto.length + l.length + 1 > MAX_ESTADO) break;

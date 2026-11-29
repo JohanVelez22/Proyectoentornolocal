@@ -2806,6 +2806,16 @@ export const jaExtra: TextosParciales = {
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
   lobo: {
+    fijas: {
+      saludo:
+        'こんにちは。WolfCore Dev のアシスタント、Lobo です。アプリの使い方、エラーや警告の意味の説明、改善のご提案ができます。何をお手伝いしましょうか。',
+      gracias: 'どういたしまして。WolfCore Dev について他にもご不明な点があれば、いつでもどうぞ。',
+      despedida: 'またお会いしましょう。必要なときは、オオカミのアイコンから呼び出してください。',
+      ayuda:
+        '私は Lobo です。読み取り専用で動作し、マニュアルとアプリの状態を参照して、操作方法、エラーや警告の意味、適した改善案をご説明します。自分から何かを変更することはなく、他の話題にはお答えできません。',
+      sinModelo:
+        'ご回答するには AI モデルが必要ですが、現在利用できるものがありません。方法 1（ローカル・非公開）：「サービス」で Ollama を起動し、「AI › ローカルモデル」でモデル（例：llama3.2）をインストールしてください。方法 2：下の選択欄でクラウドのプロバイダーを選んでください。',
+    },
     titulo: 'Lobo（WolfCore Dev のアシスタント）',
     abrir: 'アシスタントの Lobo を開く',
     cerrar: 'Lobo を閉じる',
