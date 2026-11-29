@@ -9,6 +9,7 @@ import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { MIN_FRASE, problemaExportar, rellenar, tamanoLegible } from '../utilidades/perfiles';
 import AsistenteImportarPerfil from './AsistenteImportarPerfil.vue';
+import RespaldoNube from './RespaldoNube.vue';
 
 /**
  * "Respaldo y perfiles" (Ajustes): exportar el entorno a un .wolfperfil, importar uno con el
@@ -238,6 +239,8 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
           >
         </div>
       </section>
+
+      <RespaldoNube :carpeta-prueba="carpetaPrueba" />
 
       <AsistenteImportarPerfil
         :show="mostrarAsistente"

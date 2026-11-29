@@ -47,7 +47,15 @@ import PasoReasignarRutas from './PasoReasignarRutas.vue';
  * reemplaza, quita o queda pendiente → confirmación (CA, frase) → resultado con los pendientes.
  * La frase solo vive en este componente (nunca en un store) y se borra al terminar o al cerrar.
  */
-const props = defineProps<{ show: boolean; carpetaPrueba: string | null }>();
+/**
+ * `archivoInicial`: un perfil que ya está listo (el respaldo de la nube descifrado, F9): salta el
+ * paso de elegir archivo y va directo a la vista previa.
+ */
+const props = defineProps<{
+  show: boolean;
+  carpetaPrueba: string | null;
+  archivoInicial?: string | null;
+}>();
 const emit = defineEmits<{ cerrar: [] }>();
 
 type Fase = 'archivo' | 'revisar' | 'confirmar' | 'importando' | 'fin';
@@ -144,7 +152,13 @@ function reiniciar(): void {
 
 watch(
   () => props.show,
-  () => reiniciar(),
+  () => {
+    reiniciar();
+    if (props.show && props.archivoInicial) {
+      archivo.value = props.archivoInicial;
+      void cargarVista();
+    }
+  },
   { immediate: true },
 );
 
