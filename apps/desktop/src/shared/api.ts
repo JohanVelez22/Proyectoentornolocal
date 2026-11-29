@@ -60,6 +60,8 @@ import type {
   RepoGithub,
   ResultadoBom,
   ImagenLeida,
+  ModoRedimension,
+  Tamano as TamanoImagen,
   InfoRuta,
   HashesArchivo,
   ResultadoPdf,
@@ -1708,6 +1710,22 @@ export interface ApiEntorno {
      */
     guardarImagen(destino: string, datos: Uint8Array): Promise<{ archivo: string; bytes: number }>;
     /**
+     * Tamaño que sale de redimensionar `origen` por píxeles, porcentaje o DPI. Rechaza medidas
+     * no válidas y resultados de más de 12000 px por lado o 64 Mpx.
+     */
+    tamanoRedimensionado(origen: TamanoImagen, modo: ModoRedimension): Promise<TamanoImagen>;
+    /**
+     * Guarda la imagen procesada JUNTO al original (elegido con `sistema.elegirArchivo(s)`) con el
+     * sufijo dado. Nunca pisa: si el nombre existe, `nombre (1)`.
+     */
+    guardarImagenJunto(
+      origen: string,
+      sufijo: string,
+      datos: Uint8Array,
+    ): Promise<{ archivo: string; bytes: number }>;
+    /** Guarda un SVG vectorizado tras la lista permitida por atributo; el destino sale de «Guardar como». */
+    guardarSvg(destino: string, texto: string): Promise<{ archivo: string; bytes: number }>;
+    /**
      * Comprime archivos y carpetas (elegidos en diálogos) a un `.zip` nuevo sin seguir enlaces y
      * sin pisar uno existente. Devuelve el peso antes y después.
      */
@@ -2433,6 +2451,9 @@ export const RUTAS_IPC = [
   'herramientas.eventosDisco',
   'herramientas.leerImagen',
   'herramientas.guardarImagen',
+  'herramientas.tamanoRedimensionado',
+  'herramientas.guardarImagenJunto',
+  'herramientas.guardarSvg',
   'herramientas.comprimirZip',
   'herramientas.optimizarPdf',
   'herramientas.conversionesDocumento',

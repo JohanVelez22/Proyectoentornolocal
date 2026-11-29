@@ -370,6 +370,13 @@ import {
 import { limpiarBom, type ResultadoBom } from './herramientas/bom';
 import { guardarImagen, leerImagen, type ImagenLeida } from './herramientas/imagenes';
 import {
+  calcularTamano,
+  guardarImagenJunto,
+  type ModoRedimension,
+  type Tamano,
+} from './herramientas/redimensionar';
+import { guardarSvg } from './herramientas/svgGuardar';
+import {
   calcularHashesRuta,
   leerInfoRuta,
   type HashesArchivo,
@@ -4231,6 +4238,25 @@ export class Nucleo {
   /** Guarda una imagen convertida o comprimida en un archivo nuevo (nunca pisa uno existente). */
   guardarImagen(destino: string, datos: Uint8Array): Promise<{ archivo: string; bytes: number }> {
     return guardarImagen(destino, datos);
+  }
+
+  /** Tamaño que sale de redimensionar (píxeles, porcentaje o DPI), con los topes de salida. */
+  tamanoRedimensionado(origen: Tamano, modo: ModoRedimension): Tamano {
+    return calcularTamano(origen, modo);
+  }
+
+  /** Copia procesada junto al original con un sufijo; nunca pisa un archivo existente. */
+  guardarImagenJunto(
+    origen: string,
+    sufijo: string,
+    datos: Uint8Array,
+  ): Promise<{ archivo: string; bytes: number }> {
+    return guardarImagenJunto(origen, sufijo, datos);
+  }
+
+  /** SVG vectorizado en un archivo nuevo, tras la lista permitida por atributo. */
+  guardarSvg(destino: string, texto: string): Promise<{ archivo: string; bytes: number }> {
+    return guardarSvg(destino, texto);
   }
 
   /** `.zip` nuevo con los archivos y carpetas elegidos; no sigue enlaces ni pisa el destino. */

@@ -32,6 +32,7 @@ import {
   type PreferenciasUi,
   PRESETS_SMTP,
   LIMITES_IMAGEN,
+  type ModoRedimension,
   FORMATOS_CONVERSOR,
   NIVELES_MEMORIA,
   validarRutaInfo,
@@ -2072,6 +2073,21 @@ const TABLA: Record<RutaIpc, Manejador> = {
       s.elegidas.exigir(destino, 'archivo', 'guardar'),
       bytesAcotados(datos, LIMITES_IMAGEN.bytesSalida, 'imagen'),
     ),
+  // Tanda de imágenes (IMG): el cálculo del tamaño es puro; la copia sale junto a un original
+  // elegido en un diálogo y el SVG pasa por la lista permitida del núcleo antes de escribirse.
+  'herramientas.tamanoRedimensionado': (n, _s, origen, modo) =>
+    n.tamanoRedimensionado(
+      objetoPlano<{ ancho: number; alto: number }>(origen, 'origen'),
+      objetoPlano<ModoRedimension>(modo, 'modo'),
+    ),
+  'herramientas.guardarImagenJunto': (n, s, origen, sufijo, datos) =>
+    n.guardarImagenJunto(
+      s.elegidas.exigir(origen, 'archivo'),
+      textoLibre(sufijo, 1, 24, 'sufijo'),
+      bytesAcotados(datos, LIMITES_IMAGEN.bytesSalida, 'imagen'),
+    ),
+  'herramientas.guardarSvg': (n, s, destino, svg) =>
+    n.guardarSvg(s.elegidas.exigir(destino, 'archivo', 'guardar'), texto(svg, 'svg')),
   // ---- Captura de pantalla (D35) ----
   'captura.leer': (_n, s) => s.captura.estadoUi(),
   // El atajo se registra ANTES de guardarlo: si otro programa lo usa no se pisa ni se guarda.

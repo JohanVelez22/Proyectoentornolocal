@@ -269,6 +269,9 @@ function nucleoFalso() {
         'limpiarBom',
         'leerImagen',
         'guardarImagen',
+        'tamanoRedimensionado',
+        'guardarImagenJunto',
+        'guardarSvg',
         'comprimirZip',
         'optimizarPdf',
         'conversionesDocumento',
@@ -1114,6 +1117,9 @@ describe('registrarIpc', () => {
         'herramientas.eventosDisco',
         'herramientas.leerImagen',
         'herramientas.guardarImagen',
+        'herramientas.tamanoRedimensionado',
+        'herramientas.guardarImagenJunto',
+        'herramientas.guardarSvg',
         'herramientas.comprimirZip',
         'herramientas.optimizarPdf',
         'herramientas.conversionesDocumento',
@@ -1966,6 +1972,59 @@ describe('IPC de la Etapa B', () => {
       await llamar('sistema.elegirArchivos');
       expect((await llamar('herramientas.limpiarBom', [a], true)).ok).toBe(true);
       expect(f['limpiarBom']).toHaveBeenCalledWith([a], true);
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true });
+    }
+  });
+
+  it('IMG: la copia con sufijo y el SVG solo salen de rutas de diálogos y con argumentos válidos', async () => {
+    const { f, llamar } = montar();
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipcimg-'));
+    const imagen = path.join(carpeta, 'a.png');
+    const destinoSvg = path.join(carpeta, 'a.svg');
+    try {
+      // Sin diálogo previo ninguna ruta sirve.
+      expect(
+        (await llamar('herramientas.guardarImagenJunto', imagen, '-redim', new Uint8Array([1]))).ok,
+      ).toBe(false);
+      expect((await llamar('herramientas.guardarSvg', destinoSvg, '<svg />')).ok).toBe(false);
+      sistema.elegirArchivos.mockResolvedValueOnce([imagen]);
+      await llamar('sistema.elegirArchivos');
+      sistema.guardarArchivo.mockResolvedValueOnce(destinoSvg);
+      await llamar('sistema.guardarArchivo', 'a.svg');
+      expect(
+        (await llamar('herramientas.guardarImagenJunto', imagen, '-redim', new Uint8Array([1]))).ok,
+      ).toBe(true);
+      expect(f['guardarImagenJunto']).toHaveBeenCalledWith(imagen, '-redim', expect.anything());
+      // Sufijo o bytes no válidos: ni se llama al núcleo.
+      for (const [suf, datos] of [
+        ['', new Uint8Array([1])],
+        ['x'.repeat(25), new Uint8Array([1])],
+        [5, new Uint8Array([1])],
+        ['-r', 'texto'],
+        ['-r', new Uint8Array(0)],
+      ] as const) {
+        expect((await llamar('herramientas.guardarImagenJunto', imagen, suf, datos)).ok).toBe(
+          false,
+        );
+      }
+      expect(f['guardarImagenJunto']).toHaveBeenCalledTimes(1);
+      // El SVG: el destino debe ser una ruta de «guardar» y el texto, una cadena.
+      expect((await llamar('herramientas.guardarSvg', destinoSvg, '<svg />')).ok).toBe(true);
+      expect((await llamar('herramientas.guardarSvg', imagen, '<svg />')).ok).toBe(false);
+      expect((await llamar('herramientas.guardarSvg', destinoSvg, 5)).ok).toBe(false);
+      expect(f['guardarSvg']).toHaveBeenCalledTimes(1);
+      // El cálculo del tamaño solo acepta objetos.
+      expect(
+        (
+          await llamar(
+            'herramientas.tamanoRedimensionado',
+            { ancho: 2, alto: 2 },
+            { tipo: 'porcentaje', porcentaje: 50 },
+          )
+        ).ok,
+      ).toBe(true);
+      expect((await llamar('herramientas.tamanoRedimensionado', 5, null)).ok).toBe(false);
     } finally {
       rmSync(carpeta, { recursive: true, force: true });
     }

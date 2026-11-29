@@ -546,6 +546,11 @@ const api: ApiEntorno = {
     eventosDisco: () => invocar('herramientas.eventosDisco'),
     leerImagen: (ruta) => invocar('herramientas.leerImagen', ruta),
     guardarImagen: (destino, datos) => invocar('herramientas.guardarImagen', destino, datos),
+    tamanoRedimensionado: (origen, modo) =>
+      invocar('herramientas.tamanoRedimensionado', origen, modo),
+    guardarImagenJunto: (origen, sufijo, datos) =>
+      invocar('herramientas.guardarImagenJunto', origen, sufijo, datos),
+    guardarSvg: (destino, texto) => invocar('herramientas.guardarSvg', destino, texto),
     comprimirZip: (origenes, destino) => invocar('herramientas.comprimirZip', origenes, destino),
     optimizarPdf: (origen, destino) => invocar('herramientas.optimizarPdf', origen, destino),
     conversionesDocumento: () => invocar('herramientas.conversionesDocumento'),

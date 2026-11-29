@@ -194,6 +194,8 @@ export type { FaseVelocidad, ResultadoVelocidad } from './miRed/velocidad';
 export type { AccesoCompartido } from './compartir/servidor';
 export * from './herramientas/imagenes';
 export * from './herramientas/svgSeguro';
+export * from './herramientas/redimensionar';
+export * from './herramientas/svgGuardar';
 export * from './herramientas/infoArchivo';
 export * from './herramientas/pdf';
 export * from './herramientas/zip';
