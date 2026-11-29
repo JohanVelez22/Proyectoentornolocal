@@ -2532,5 +2532,13 @@ export const jaExtra: TextosParciales = {
     otrasColumnas: (n: number) => `その他の列：${n}`,
     fk: 'FK',
     leyenda: 'PK：主キー。FK：外部キー。',
+    esquema: 'スキーマ',
+    todosEsquemas: 'すべてのスキーマ',
+    exportarSvg: 'SVG を書き出す',
+    exportarPng: 'PNG を書き出す',
+    exportado: '図を保存しました。',
+    errorExportar: '図を書き出せませんでした。',
+    topeAlcanzado: (n: number) =>
+      `読み取るテーブルの上限（${n} 件）に達しました。データベースにはさらにテーブルがありますが、図には表示されません。`,
   },
 };

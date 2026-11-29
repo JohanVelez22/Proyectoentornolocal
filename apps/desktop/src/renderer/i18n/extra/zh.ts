@@ -2289,5 +2289,13 @@ export const zhExtra: TextosParciales = {
     otrasColumnas: (n: number) => `其他列：${n}`,
     fk: 'FK',
     leyenda: 'PK：主键。FK：外键。',
+    esquema: '架构',
+    todosEsquemas: '所有架构',
+    exportarSvg: '导出 SVG',
+    exportarPng: '导出 PNG',
+    exportado: '关系图已保存。',
+    errorExportar: '无法导出关系图。',
+    topeAlcanzado: (n: number) =>
+      `已达到读取 ${n} 个表的上限：数据库中还有更多表，它们不会出现在关系图中。`,
   },
 };

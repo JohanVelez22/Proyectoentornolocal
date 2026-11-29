@@ -2404,5 +2404,13 @@ export const hiExtra: TextosParciales = {
     otrasColumnas: (n: number) => `अन्य कॉलम: ${n}`,
     fk: 'FK',
     leyenda: 'PK: प्राथमिक कुंजी। FK: विदेशी कुंजी।',
+    esquema: 'स्कीमा',
+    todosEsquemas: 'सभी स्कीमा',
+    exportarSvg: 'SVG निर्यात करें',
+    exportarPng: 'PNG निर्यात करें',
+    exportado: 'डायग्राम सहेज लिया गया।',
+    errorExportar: 'डायग्राम निर्यात नहीं किया जा सका।',
+    topeAlcanzado: (n: number) =>
+      `${n} तालिकाएँ पढ़ने की सीमा पूरी हो गई: डेटाबेस में और भी हैं और वे डायग्राम में नहीं दिखतीं।`,
   },
 };

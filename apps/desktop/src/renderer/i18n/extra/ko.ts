@@ -2461,5 +2461,13 @@ export const koExtra: TextosParciales = {
     otrasColumnas: (n: number) => `기타 열: ${n}`,
     fk: 'FK',
     leyenda: 'PK: 기본 키. FK: 외래 키.',
+    esquema: '스키마',
+    todosEsquemas: '모든 스키마',
+    exportarSvg: 'SVG로 내보내기',
+    exportarPng: 'PNG로 내보내기',
+    exportado: '다이어그램을 저장했습니다.',
+    errorExportar: '다이어그램을 내보낼 수 없습니다.',
+    topeAlcanzado: (n: number) =>
+      `읽을 수 있는 테이블 한도(${n}개)에 도달했습니다. 데이터베이스에 더 많은 테이블이 있지만 다이어그램에는 표시되지 않습니다.`,
   },
 };

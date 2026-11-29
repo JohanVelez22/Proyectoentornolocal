@@ -2591,5 +2591,13 @@ export const ukExtra: TextosParciales = {
     otrasColumnas: (n: number) => `Інші стовпці: ${n}`,
     fk: 'FK',
     leyenda: 'PK: первинний ключ. FK: зовнішній ключ.',
+    esquema: 'Схема',
+    todosEsquemas: 'Усі схеми',
+    exportarSvg: 'Експорт у SVG',
+    exportarPng: 'Експорт у PNG',
+    exportado: 'Діаграму збережено.',
+    errorExportar: 'Не вдалося експортувати діаграму.',
+    topeAlcanzado: (n: number) =>
+      `Досягнуто ліміту в ${n} прочитаних таблиць: у базі їх більше, і на діаграмі їх не показано.`,
   },
 };

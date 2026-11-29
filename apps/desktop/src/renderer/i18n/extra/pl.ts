@@ -2618,5 +2618,13 @@ export const plExtra: TextosParciales = {
     otrasColumnas: (n: number) => `Pozostałe kolumny: ${n}`,
     fk: 'FK',
     leyenda: 'PK: klucz główny. FK: klucz obcy.',
+    esquema: 'Schemat',
+    todosEsquemas: 'Wszystkie schematy',
+    exportarSvg: 'Eksportuj SVG',
+    exportarPng: 'Eksportuj PNG',
+    exportado: 'Diagram zapisany.',
+    errorExportar: 'Nie udało się wyeksportować diagramu.',
+    topeAlcanzado: (n: number) =>
+      `Osiągnięto limit ${n} odczytanych tabel: baza zawiera ich więcej i nie pojawiają się na diagramie.`,
   },
 };

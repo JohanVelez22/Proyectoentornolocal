@@ -7750,6 +7750,14 @@ export const fr: Textos = {
     otrasColumnas: (n: number) => `Autres colonnes : ${n}`,
     fk: 'FK',
     leyenda: 'PK : clé primaire. FK : clé étrangère.',
+    esquema: 'Schéma',
+    todosEsquemas: 'Tous les schémas',
+    exportarSvg: 'Exporter en SVG',
+    exportarPng: 'Exporter en PNG',
+    exportado: 'Diagramme enregistré.',
+    errorExportar: 'Le diagramme n’a pas pu être exporté.',
+    topeAlcanzado: (n: number) =>
+      `La limite de ${n} tables lues a été atteinte : la base en contient davantage et elles n’apparaissent pas dans le diagramme.`,
   },
   avisoPlegable: {
     verDetalles: 'Afficher les détails',

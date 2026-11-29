@@ -2629,5 +2629,13 @@ export const nlExtra: TextosParciales = {
     otrasColumnas: (n: number) => `Overige kolommen: ${n}`,
     fk: 'FK',
     leyenda: 'PK: primaire sleutel. FK: vreemde sleutel.',
+    esquema: 'Schema',
+    todosEsquemas: 'Alle schema’s',
+    exportarSvg: 'SVG exporteren',
+    exportarPng: 'PNG exporteren',
+    exportado: 'Diagram opgeslagen.',
+    errorExportar: 'Het diagram kon niet worden geëxporteerd.',
+    topeAlcanzado: (n: number) =>
+      `De limiet van ${n} gelezen tabellen is bereikt: de database heeft er meer en die staan niet in het diagram.`,
   },
 };

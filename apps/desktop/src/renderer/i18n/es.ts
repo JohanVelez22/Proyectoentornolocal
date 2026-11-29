@@ -7552,6 +7552,14 @@ export const es = {
     otrasColumnas: (n: number) => `Otras columnas: ${n}`,
     fk: 'FK',
     leyenda: 'PK: clave primaria. FK: clave foránea.',
+    esquema: 'Esquema',
+    todosEsquemas: 'Todos los esquemas',
+    exportarSvg: 'Exportar SVG',
+    exportarPng: 'Exportar PNG',
+    exportado: 'Diagrama guardado.',
+    errorExportar: 'No se pudo exportar el diagrama.',
+    topeAlcanzado: (n: number) =>
+      `Se alcanzó el límite de ${n} tablas leídas: la base tiene más y no aparecen en el diagrama.`,
   },
   avisoPlegable: {
     verDetalles: 'Ver detalles',

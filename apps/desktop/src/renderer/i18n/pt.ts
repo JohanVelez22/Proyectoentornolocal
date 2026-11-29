@@ -7560,6 +7560,14 @@ export const pt: Textos = {
     otrasColumnas: (n: number) => `Outras colunas: ${n}`,
     fk: 'FK',
     leyenda: 'PK: chave primária. FK: chave estrangeira.',
+    esquema: 'Esquema',
+    todosEsquemas: 'Todos os esquemas',
+    exportarSvg: 'Exportar SVG',
+    exportarPng: 'Exportar PNG',
+    exportado: 'Diagrama salvo.',
+    errorExportar: 'Não foi possível exportar o diagrama.',
+    topeAlcanzado: (n: number) =>
+      `O limite de ${n} tabelas lidas foi atingido: o banco tem mais e elas não aparecem no diagrama.`,
   },
   avisoPlegable: {
     verDetalles: 'Ver detalhes',

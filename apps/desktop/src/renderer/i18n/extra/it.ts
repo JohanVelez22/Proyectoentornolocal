@@ -2612,5 +2612,13 @@ export const itExtra: TextosParciales = {
     otrasColumnas: (n: number) => `Altre colonne: ${n}`,
     fk: 'FK',
     leyenda: 'PK: chiave primaria. FK: chiave esterna.',
+    esquema: 'Schema',
+    todosEsquemas: 'Tutti gli schemi',
+    exportarSvg: 'Esporta SVG',
+    exportarPng: 'Esporta PNG',
+    exportado: 'Diagramma salvato.',
+    errorExportar: 'Non è stato possibile esportare il diagramma.',
+    topeAlcanzado: (n: number) =>
+      `È stato raggiunto il limite di ${n} tabelle lette: il database ne contiene di più e non compaiono nel diagramma.`,
   },
 };

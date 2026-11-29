@@ -6,6 +6,7 @@ import {
   Camera,
   CloudDownload,
   Grid,
+  GitNetworkOutline,
   KeyOutline,
   Layers,
   OpenOutline,
@@ -38,6 +39,7 @@ import type { DisponibilidadAdminer, MotorBd, MotorSql, ObjetivoSqlIpc } from '.
 import { api } from '../api';
 import DialogoConexion from '../componentes/DialogoConexion.vue';
 import DialogoConsultasLentas from '../componentes/DialogoConsultasLentas.vue';
+import DialogoDiagrama from '../componentes/DialogoDiagrama.vue';
 import DialogoEsquema from '../componentes/DialogoEsquema.vue';
 import DialogoImportar from '../componentes/DialogoImportar.vue';
 import DialogoNuevaBase from '../componentes/DialogoNuevaBase.vue';
@@ -178,6 +180,7 @@ const dlgConexion = ref(false);
 const dlgInstantaneas = ref(false);
 const dlgLentas = ref(false);
 const dlgEsquema = ref(false);
+const dlgDiagrama = ref(false);
 const baseFija = ref<string | null>(null);
 const baseElegida = ref('');
 
@@ -220,6 +223,10 @@ function abrirInstantaneas(base: string): void {
 function abrirEsquema(base: string): void {
   baseElegida.value = base;
   dlgEsquema.value = true;
+}
+function abrirDiagrama(base: string): void {
+  baseElegida.value = base;
+  dlgDiagrama.value = true;
 }
 function abrirConexion(base: string): void {
   baseElegida.value = base;
@@ -642,6 +649,22 @@ function irAServicios(): void {
                     </NTooltip>
                     <NTooltip>
                       <template #trigger>
+                        <NButton
+                          size="small"
+                          quaternary
+                          circle
+                          :aria-label="t.acciones.de(textos.diagramaBd.boton, b.nombre)"
+                          @click="abrirDiagrama(b.nombre)"
+                        >
+                          <template #icon
+                            ><NIcon><GitNetworkOutline /></NIcon
+                          ></template>
+                        </NButton>
+                      </template>
+                      {{ textos.diagramaBd.boton }}
+                    </NTooltip>
+                    <NTooltip>
+                      <template #trigger>
                         <span>
                           <NButton
                             size="small"
@@ -783,6 +806,13 @@ function irAServicios(): void {
     <DialogoEsquema
       v-if="motorSql"
       v-model:show="dlgEsquema"
+      :motor="motorSql"
+      :objetivo="bd.objetivo(motorSql) as ObjetivoSqlIpc"
+      :base="baseElegida"
+    />
+    <DialogoDiagrama
+      v-if="motorSql"
+      v-model:show="dlgDiagrama"
       :motor="motorSql"
       :objetivo="bd.objetivo(motorSql) as ObjetivoSqlIpc"
       :base="baseElegida"

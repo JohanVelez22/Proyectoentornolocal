@@ -7516,6 +7516,14 @@ export const en: Textos = {
     otrasColumnas: (n: number) => `Other columns: ${n}`,
     fk: 'FK',
     leyenda: 'PK: primary key. FK: foreign key.',
+    esquema: 'Schema',
+    todosEsquemas: 'All schemas',
+    exportarSvg: 'Export SVG',
+    exportarPng: 'Export PNG',
+    exportado: 'Diagram saved.',
+    errorExportar: 'The diagram could not be exported.',
+    topeAlcanzado: (n: number) =>
+      `The limit of ${n} tables read was reached: the database has more and they do not appear in the diagram.`,
   },
   avisoPlegable: {
     verDetalles: 'Show details',

@@ -40,6 +40,8 @@ const MIGRADOS: string[] = [
   'componentes/BloqueProblemas.vue',
   'componentes/BotonMemoria.vue',
   'componentes/Marco.vue',
+  'componentes/DialogoDiagrama.vue',
+  'componentes/NodoTablaDiagrama.vue',
 ];
 
 /**

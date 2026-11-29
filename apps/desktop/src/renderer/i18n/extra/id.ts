@@ -2513,5 +2513,13 @@ export const idExtra: TextosParciales = {
     otrasColumnas: (n: number) => `Kolom lainnya: ${n}`,
     fk: 'FK',
     leyenda: 'PK: kunci primer. FK: kunci asing.',
+    esquema: 'Skema',
+    todosEsquemas: 'Semua skema',
+    exportarSvg: 'Ekspor SVG',
+    exportarPng: 'Ekspor PNG',
+    exportado: 'Diagram disimpan.',
+    errorExportar: 'Diagram tidak dapat diekspor.',
+    topeAlcanzado: (n: number) =>
+      `Batas ${n} tabel yang dibaca tercapai: basis data memiliki lebih banyak dan tidak muncul di diagram.`,
   },
 };

@@ -2656,5 +2656,13 @@ export const deExtra: TextosParciales = {
     otrasColumnas: (n: number) => `Weitere Spalten: ${n}`,
     fk: 'FK',
     leyenda: 'PK: Primärschlüssel. FK: Fremdschlüssel.',
+    esquema: 'Schema',
+    todosEsquemas: 'Alle Schemas',
+    exportarSvg: 'Als SVG exportieren',
+    exportarPng: 'Als PNG exportieren',
+    exportado: 'Diagramm gespeichert.',
+    errorExportar: 'Das Diagramm konnte nicht exportiert werden.',
+    topeAlcanzado: (n: number) =>
+      `Das Limit von ${n} gelesenen Tabellen wurde erreicht: Die Datenbank enthält mehr, sie erscheinen nicht im Diagramm.`,
   },
 };

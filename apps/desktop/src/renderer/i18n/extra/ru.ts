@@ -2598,5 +2598,13 @@ export const ruExtra: TextosParciales = {
     otrasColumnas: (n: number) => `Другие столбцы: ${n}`,
     fk: 'FK',
     leyenda: 'PK: первичный ключ. FK: внешний ключ.',
+    esquema: 'Схема',
+    todosEsquemas: 'Все схемы',
+    exportarSvg: 'Экспорт в SVG',
+    exportarPng: 'Экспорт в PNG',
+    exportado: 'Диаграмма сохранена.',
+    errorExportar: 'Не удалось экспортировать диаграмму.',
+    topeAlcanzado: (n: number) =>
+      `Достигнут предел в ${n} прочитанных таблиц: в базе их больше, и на диаграмме они не показаны.`,
   },
 };

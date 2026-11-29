@@ -2510,5 +2510,13 @@ export const trExtra: TextosParciales = {
     otrasColumnas: (n: number) => `Diğer sütunlar: ${n}`,
     fk: 'FK',
     leyenda: 'PK: birincil anahtar. FK: yabancı anahtar.',
+    esquema: 'Şema',
+    todosEsquemas: 'Tüm şemalar',
+    exportarSvg: 'SVG olarak dışa aktar',
+    exportarPng: 'PNG olarak dışa aktar',
+    exportado: 'Diyagram kaydedildi.',
+    errorExportar: 'Diyagram dışa aktarılamadı.',
+    topeAlcanzado: (n: number) =>
+      `${n} tablo okuma sınırına ulaşıldı: veritabanında daha fazlası var ve diyagramda görünmüyor.`,
   },
 };
