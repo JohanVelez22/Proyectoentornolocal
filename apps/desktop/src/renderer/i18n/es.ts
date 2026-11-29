@@ -4027,7 +4027,7 @@ export const es = {
       ninguna: 'No hay sesiones abiertas.',
       cerrar: 'Cerrar y borrar el perfil',
       avisoIp:
-        'Esto no cambia su dirección IP: los sitios que la usan seguirán viendo su ubicación real. Para eso haría falta una VPN o Tor (guía en el manual).',
+        'No cambia su dirección IP: los sitios seguirán viendo su ubicación real. Para cambiarla haría falta una VPN o Tor (vea el manual).',
       nota: 'Cada sesión usa un puerto de depuración aleatorio que solo escucha en 127.0.0.1 y se cierra con la sesión.',
     },
     wsl: {

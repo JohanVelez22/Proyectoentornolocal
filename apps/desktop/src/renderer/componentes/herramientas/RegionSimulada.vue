@@ -159,7 +159,7 @@ async function cerrar(id: string): Promise<void> {
 }
 .reg-campos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: var(--wc-esp-3);
 }
 .reg-campo {
@@ -178,7 +178,7 @@ async function cerrar(id: string): Promise<void> {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--wc-esp-2);
 }
 .reg-sesion {
   display: flex;
