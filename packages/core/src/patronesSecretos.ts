@@ -32,7 +32,17 @@ export const PATRONES_SECRETOS: readonly (readonly [RegExp, string])[] = [
   // Claves en la consulta de una URL
   [/([?&](?:key|api_key|apikey|token)=)[^&\s"']+/gi, '$1***'],
   // Líneas de .env o variables: NOMBRE_API_KEY=…, NOMBRE_TOKEN=…, NOMBRE_SECRET=…
-  [/(^|\s)([A-Z0-9_]*(?:API_KEY|TOKEN|SECRET)\s*=\s*)\S+/gm, '$1$2***'],
+  [
+    /(^|\s)((?:[A-Z0-9_]*(?:API_KEY|TOKEN|SECRET|PASSWORD|PASSWD|_PASS|_PWD)|PASS|PWD)\s*=\s*)\S+/gm,
+    '$1$2***',
+  ],
+  // Claves de acceso de AWS
+  [/\bAKIA[0-9A-Z]{16}\b/g, 'AKIA***'],
+  // Claves privadas PEM (con o sin cuerpo; sin cierre, hasta el final del texto)
+  [
+    /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g,
+    '[clave privada omitida]',
+  ],
 ];
 
 /** Aplica todos los patrones de `PATRONES_SECRETOS`. */

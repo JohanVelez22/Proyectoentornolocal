@@ -89,7 +89,7 @@ describe('filtro de la respuesta (F10)', () => {
       'Vaya a Ajustes [[ir:ajustes]] [[ir:ajustes]] [[ir:tuneles]] [[ir:../../etc]] [[ir:Servicios]] [[ir:doctor]]',
       {},
     );
-    expect(r.rutas).toEqual(['ajustes', 'doctor']);
+    expect(r.rutas).toEqual(['ajustes']);
     expect(r.texto).not.toContain('[[ir:');
     expect(RUTAS_LOBO).not.toContain('tuneles');
     expect(RUTAS_LOBO).not.toContain('depuracion');

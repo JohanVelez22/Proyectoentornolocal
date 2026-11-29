@@ -42,6 +42,14 @@ const hayControl = (t: string): boolean => Array.from(t).some((ch) => esControl(
 /** Cadena opaca: 32 o más caracteres de alfabeto de claves, hashes o base64, sin espacios. */
 const OPACA = /[A-Za-z0-9+/_=-]{32,}/g;
 
+/** «contraseña: valor», «token = valor»… (sin estado: la regex global se reinicia). */
+function tieneSecretoRotulado(t: string): boolean {
+  SECRETO_ROTULADO.lastIndex = 0;
+  const r = SECRETO_ROTULADO.test(t);
+  SECRETO_ROTULADO.lastIndex = 0;
+  return r;
+}
+
 /** La pregunta, recortada. Rechaza lo vacío, lo enorme, los controles y todo lo que parezca un secreto. */
 export function comprobarPregunta(v: unknown): string {
   if (typeof v !== 'string') {
@@ -52,7 +60,7 @@ export function comprobarPregunta(v: unknown): string {
     throw new ErrorWolf('lobo.pregunta_invalida', 'Escriba una pregunta de hasta 800 caracteres.');
   }
   OPACA.lastIndex = 0;
-  if (enmascararSecretos(t) !== t || OPACA.test(t)) {
+  if (enmascararSecretos(t) !== t || tieneSecretoRotulado(t) || OPACA.test(t)) {
     OPACA.lastIndex = 0;
     throw new ErrorWolf(
       'lobo.datos_sensibles',
@@ -87,7 +95,7 @@ export interface RespuestaFiltrada {
 
 const URL_PELIGROSA =
   /(?:\b(?:https?|ftp|file|ws|wss)|\b(?:javascript|data|vbscript|blob)):(?:\/\/?)?[^\s)\]>"']*|\bwww\.[^\s)\]>"']+/gi;
-const SECRETO_ROTULADO =
+export const SECRETO_ROTULADO =
   /\b(password|passwd|contrase(?:ñ|n)a|token|secret|secreto|api[ _-]?key|clave)\b(\s*[:=]\s*)(?!\*\*\*)\S{6,}/gi;
 
 /**
@@ -122,5 +130,5 @@ export function filtrarRespuesta(
     .replace(/\n{3,}/g, '\n\n')
     .trim();
   if (t.length > MAX_RESPUESTA) t = `${t.slice(0, MAX_RESPUESTA - 1).trimEnd()}…`;
-  return { texto: ajena ? '' : t, rutas: ajena ? [] : rutas.slice(0, 2), ajena, enmascarado };
+  return { texto: ajena ? '' : t, rutas: ajena ? [] : rutas.slice(0, 1), ajena, enmascarado };
 }
