@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ejecutableDe, type VersionDisponible } from '../src/catalogo/catalogo';
@@ -91,5 +92,60 @@ describe('Instalador con la entrada de Real-ESRGAN', () => {
     const inst = new Instalador(rutas, eventos, ff.f, { esperasReintentoMs: [] });
     await inst.instalar(v);
     expect(existsSync(exe(v))).toBe(true);
+  });
+
+  describe('integridad de toda la carpeta (B1, B2)', () => {
+    const PAQ = zip({
+      'realesrgan-ncnn-vulkan.exe': EXE,
+      'models/a.param': 'param',
+      'models/a.bin': 'bin',
+    });
+    async function instalada() {
+      const base = await entrada();
+      const huella = { algoritmo: 'sha256' as const, valor: sha(PAQ) };
+      const v = { ...base, sha256: sha(PAQ), huella };
+      const ff = fetchFalso({ [v.url]: PAQ });
+      const inst = new Instalador(rutas, eventos, ff.f, { esperasReintentoMs: [] });
+      await inst.instalar(v);
+      return { inst, v, dir: rutas.bin('realesrgan', v.version) };
+    }
+
+    it('recién instalada: ok', async () => {
+      const { inst, v } = await instalada();
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('ok');
+    });
+    it('sin la marca del ejecutable: alterado, no ok', async () => {
+      const { inst, v, dir } = await instalada();
+      await rm(path.join(dir, '.pel-exe-sha256'));
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('alterado');
+    });
+    it('una DLL plantada junto al ejecutable: alterado', async () => {
+      const { inst, v, dir } = await instalada();
+      await writeFile(path.join(dir, 'vulkan-1.dll'), 'mala');
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('alterado');
+    });
+    it('un archivo extra dentro de models: alterado', async () => {
+      const { inst, v, dir } = await instalada();
+      await writeFile(path.join(dir, 'models', 'extra.bin'), 'x');
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('alterado');
+    });
+    it('un modelo cambiado o borrado: alterado', async () => {
+      const { inst, v, dir } = await instalada();
+      await writeFile(path.join(dir, 'models', 'a.bin'), 'otro');
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('alterado');
+      await writeFile(path.join(dir, 'models', 'a.bin'), 'bin');
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('ok');
+      await rm(path.join(dir, 'models', 'a.param'));
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('alterado');
+    });
+    it('el manifiesto lista todos los archivos con rutas relativas', async () => {
+      const { dir } = await instalada();
+      const m = JSON.parse(await readFile(path.join(dir, '.pel-manifiesto.json'), 'utf8'));
+      expect(Object.keys(m).sort()).toEqual([
+        'models/a.bin',
+        'models/a.param',
+        'realesrgan-ncnn-vulkan.exe',
+      ]);
+    });
   });
 });

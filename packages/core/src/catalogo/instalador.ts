@@ -148,6 +148,31 @@ const MARCA = '.pel-version';
  */
 const MARCA_EXE = '.pel-exe-sha256';
 const CON_HUELLA_DE_EXE: ReadonlySet<string> = new Set(['ngrok', 'cloudflared', 'realesrgan']);
+/**
+ * Paquetes con más archivos que el ejecutable (DLL, modelos) que también se lanzan o se cargan:
+ * se guarda el SHA-256 de TODA la carpeta y se verifica antes de usarlos. Un archivo extra (una
+ * DLL plantada junto al ejecutable) o uno cambiado o ausente cuenta como alterado.
+ */
+const CON_MANIFIESTO: ReadonlySet<string> = new Set(['realesrgan']);
+const MARCA_MANIFIESTO = '.pel-manifiesto.json';
+const MARCAS = new Set([MARCA, MARCA_EXE, MARCA_MANIFIESTO]);
+
+/** Ruta relativa (con `/`) → SHA-256 de cada archivo de la carpeta, sin las marcas de instalación. */
+async function manifiestoDeCarpeta(raiz: string): Promise<Record<string, string> | null> {
+  const res: Record<string, string> = {};
+  const entradas = await readdir(raiz, { recursive: true, withFileTypes: true }).catch(() => null);
+  if (!entradas) return null;
+  for (const e of entradas) {
+    const ruta = path.join(e.parentPath, e.name);
+    const rel = path.relative(raiz, ruta).split(path.sep).join('/');
+    if (e.isDirectory()) continue;
+    // Enlaces y otros tipos no son archivos del paquete: no se aceptan.
+    if (!e.isFile()) return null;
+    if (MARCAS.has(rel)) continue;
+    res[rel] = await sha256DeArchivo(ruta);
+  }
+  return res;
+}
 
 /** Estado del ejecutable instalado frente a la huella que se guardó al instalarlo. */
 export type IntegridadEjecutable = 'ok' | 'alterado' | 'ausente';
@@ -252,9 +277,26 @@ export class Instalador {
     const esperada = (await readFile(path.join(carpeta, MARCA_EXE), 'utf8').catch(() => null))
       ?.trim()
       .toLowerCase();
-    if (!esperada) return 'ok';
+    // Sin marca no se puede comprobar: en los paquetes con manifiesto eso es una carpeta tocada.
+    if (!esperada) return CON_MANIFIESTO.has(servicio) ? 'alterado' : 'ok';
     const actual = await sha256DeArchivo(ruta).catch(() => null);
-    return actual === esperada ? 'ok' : 'alterado';
+    if (actual !== esperada) return 'alterado';
+    if (CON_MANIFIESTO.has(servicio)) {
+      let guardado: Record<string, string>;
+      try {
+        guardado = JSON.parse(await readFile(path.join(carpeta, MARCA_MANIFIESTO), 'utf8'));
+      } catch {
+        return 'alterado';
+      }
+      const real = await manifiestoDeCarpeta(carpeta);
+      if (!real) return 'alterado';
+      const a = Object.keys(guardado).sort();
+      const b = Object.keys(real).sort();
+      if (a.length !== b.length || a.some((k, i) => k !== b[i] || guardado[k] !== real[k])) {
+        return 'alterado';
+      }
+    }
+    return 'ok';
   }
 
   async instalados(servicio: string): Promise<string[]> {
@@ -557,6 +599,12 @@ export class Instalador {
           path.join(origen, MARCA_EXE),
           await sha256DeArchivo(path.join(origen, exe)),
         );
+      }
+      if (CON_MANIFIESTO.has(v.servicio)) {
+        const m = await manifiestoDeCarpeta(origen);
+        if (!m)
+          throw new Error('El paquete descargado contiene enlaces u otros tipos no admitidos');
+        await writeFile(path.join(origen, MARCA_MANIFIESTO), JSON.stringify(m));
       }
 
       // Mover la versión a su sitio es lo único que se cruza con la limpieza y el arranque de los
