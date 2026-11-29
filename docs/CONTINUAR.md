@@ -10,7 +10,7 @@ Este documento sirve para retomar el proyecto en otro equipo, con otra herramien
   - CI en verde en los 6 trabajos (Windows, Linux y macOS × verificar y empaquetado) en el último commit de cada tanda.
   - Nota de diseño de la interfaz: 7,5/10 (segunda pasada, 2026-11-28), frente a 6,5 en la primera.
 - **Fusión a `main`:** pendiente. Solo la aprueba el usuario.
-- **Plataforma:** solo Windows. El CI corre por defecto solo en Windows (repositorio privado: ver §4.1k); Ubuntu y macOS corren a pedido para que el código siga siendo portable, pero la app solo arranca en Windows (`crearPlataforma` lanza «Plataforma aún no soportada» en los demás).
+- **Plataforma:** solo Windows. El CI corre en los 3 sistemas para que el código siga siendo portable, pero la app solo arranca en Windows (`crearPlataforma` lanza «Plataforma aún no soportada» en los demás).
 
 ### Pendiente con el usuario (pruebas reales)
 
@@ -212,26 +212,25 @@ Plan: `docs/superpowers/plans/2026-11-29-etapa-f11-f12.md`. Son las últimas tan
 - **Idea 20, Telegram (solo diseño):** `docs/superpowers/specs/2026-11-29-telegram-diseno.md`. **Pendiente del usuario:** decidir si se hace (riesgo alto; solo avisos o también control), crear el bot con @BotFather y dar su token a la app cuando exista la pantalla. Nada del diseño necesita el token hoy.
 - **Pruebas pendientes con el usuario:** ver F11 y F12 en `docs/superpowers/aceptacion-f2-lista.md`.
 
-### 4.1k Código privado y repositorio público de instaladores (REL, 2026-11-29, sin push)
+### 4.1k Propuesta: código privado y repositorio público de instaladores (REL, 2026-11-29, sin push)
 
-Decisión del usuario: el repositorio de **código** pasa a ser **privado** y se crea un repositorio **público solo de instaladores** (sin código): README con capturas, Releases con los ejecutables e Issues abierto para errores y peticiones. El actualizador lee de ese repositorio público. Las versiones las publica el usuario desde su PC; no hay tokens en GitHub Actions.
+**Estado: PROPUESTA PENDIENTE DE DECISIÓN.** El usuario decidirá al final; el repositorio de código SIGUE PÚBLICO y el CI sigue en los 3 sistemas (Windows, Ubuntu y macOS) para seguir con las pruebas de Linux y macOS. Lo que sí está hecho es solo la preparación, que no cambia nada visible hasta que se decida. La propuesta: pasar el código a **privado** y crear un repositorio **público solo de instaladores** (sin código): README con capturas, Releases con los ejecutables e Issues abierto. El actualizador leería de ese repositorio público. Las versiones las publicaría el usuario desde su PC, sin tokens en GitHub Actions.
 
-**Qué cambia en el actualizador (hecho):**
+**Preparación ya hecha (no depende de la decisión):**
 
-- Una sola constante, `REPO_PUBLICO_RELEASES` (`apps/desktop/src/main/repoPublico.ts`, nombre provisional `JohanVelez22/wolfcore-dev`), de la que salen `setFeedURL`, la validación `urlPermitida` (ruta `/<owner>/<repo>/releases/download/`), la descarga de `latest.yml` y `latest.yml.sig`, el botón «Abrir la página de versiones» y el nuevo enlace de incidencias. El `publish` de `electron-builder.yml` apunta al mismo repositorio (una prueba comprueba que coinciden y que el repositorio de código ya no aparece en el actualizador). `electron-builder` sigue con `--publish never` en todos los scripts.
-- Ajustes › Actualizaciones tiene el botón «Reportar un problema o pedir una función» (16 idiomas) que abre `https://github.com/<repo público>/issues/new/choose`; la URL es fija en el proceso principal (`actualizador.reportarProblema`, sin parámetros del renderer).
-- `scripts/publicar-release.mjs` (lo ejecuta el usuario) y la plantilla del repositorio público en `publico/`.
-- CI: `.github/workflows/ci.yml` corre por defecto solo en `windows-latest` (2000 min/mes gratis en privado y macOS gasta 10×). Ubuntu y macOS corren con «Run workflow» marcando `todos_los_so`, o siempre si se crea la variable de repositorio `CI_TODOS_LOS_SO = true`. Las pruebas multiplataforma del código siguen igual. Un push nuevo cancela la ejecución anterior de la misma rama.
-- **Nombre del repositorio:** si el usuario elige otro, hay que cambiarlo en DOS sitios: `repoPublico.ts` y `publish` de `electron-builder.yml` (la prueba avisa si difieren), y en `publico/.github/ISSUE_TEMPLATE/config.yml` (enlace de seguridad).
-- Un detalle de nombres: `electron-builder` deja en disco `WolfCore Dev Setup X.exe` pero `latest.yml` lo nombra `WolfCore-Dev-Setup-X.exe`; el script sube los archivos con los nombres de `latest.yml` (si no, la descarga automática fallaría).
+- Una sola constante, `REPO_PUBLICO_RELEASES` (`apps/desktop/src/main/repoPublico.ts`, nombre provisional `JohanVelez22/wolfcore-dev`), de la que salen `setFeedURL`, la validación `urlPermitida` (ruta `/<owner>/<repo>/releases/download/`), la descarga de `latest.yml` y `latest.yml.sig`, el botón «Abrir la página de versiones» y el enlace de incidencias. El `publish` de `electron-builder.yml` apunta al mismo repositorio (una prueba comprueba que coinciden y que el repositorio de código ya no aparece en el actualizador). `--publish never` sigue en todos los scripts. **Ojo:** el repositorio `wolfcore-dev` todavía no existe; mientras no se cree, el actualizador no encontrará versiones (hoy está desactivado igualmente por no haber clave de publicación).
+- Ajustes › Actualizaciones tiene el botón «Reportar un problema o pedir una función» (16 idiomas) que abre `https://github.com/<repo público>/issues/new/choose`; URL fija en el proceso principal (`actualizador.reportarProblema`).
+- `scripts/publicar-release.mjs` (lo ejecuta el usuario, con `--simular`) y la plantilla del repositorio público en `publico/`.
+- **Nombre del repositorio:** si el usuario elige otro, hay que cambiarlo en `repoPublico.ts` y en `publish` de `electron-builder.yml` (la prueba avisa si difieren) y en `publico/.github/ISSUE_TEMPLATE/config.yml`.
+- `electron-builder` deja en disco `WolfCore Dev Setup X.exe` pero `latest.yml` lo nombra `WolfCore-Dev-Setup-X.exe`; el script sube los archivos con los nombres de `latest.yml`.
 
-**Pasos del usuario (en este orden):**
+**Pasos propuestos para el usuario, cuando decida (en este orden):**
 
-1. **Código privado:** en el repositorio de código, Settings → General → Danger Zone → **Change visibility → Make private**. (Después, `git clone` en otros equipos exige iniciar sesión; el CI sigue funcionando.)
-2. **Repositorio público de instaladores:** crear en GitHub un repositorio **público** con el nombre elegido (por defecto `wolfcore-dev`), copiar dentro el contenido de `publico/` (incluida la carpeta oculta `.github`), añadir las capturas en `docs/capturas/` (`panel.png`, `sitios.png`, `herramientas.png`, `bases-de-datos.png`, `ajustes.png`), revisar `LICENSE-USO.md` (es un borrador), pegar la clave pública en el README (paso 3), hacer el primer commit en su rama principal (`gh` necesita un commit para crear la etiqueta), y activar en Settings: **Issues** y, en Security, **Private vulnerability reporting**.
-3. **Clave de publicación:** `node scripts/generar-clave-publicacion.mjs C:\Claves\wolfcore` (fuera del repositorio; ver §4.1d), pegar la pública en `CLAVE_PUBLICA_RELEASES` (`apps/desktop/src/main/claveFirma.ts`), commit, y copiarla también al README del repositorio público.
-4. **Publicar:** instalar GitHub CLI y `gh auth login`; en PowerShell `$env:WOLF_CLAVE_PRIVADA = 'C:\Claves\wolfcore\wolfcore-publicacion.key.pem'`; ensayo con `node scripts/publicar-release.mjs --simular` (compila y firma, deja los archivos en una carpeta temporal y muestra la orden de `gh`, pero NO sube); y cuando todo cuadre, `node scripts/publicar-release.mjs`, que pide escribir `publicar vX.Y.Z en <repo>` antes de subir. Antes de cada versión nueva, subir `version` en `apps/desktop/package.json` y confirmar los cambios (el script exige árbol limpio y que la etiqueta no exista).
-- **Verificar la primera actualización real:** instalar la versión N, publicar la N+1 y comprobar que la app la ofrece (Ajustes › Actualizaciones › Buscar ahora).
+1. **Repositorio público de instaladores:** crear un repositorio **público** (por defecto `wolfcore-dev`), copiar dentro el contenido de `publico/` (incluida la carpeta oculta `.github`), añadir capturas en `docs/capturas/` (`panel.png`, `sitios.png`, `herramientas.png`, `bases-de-datos.png`, `ajustes.png`), revisar `LICENSE-USO.md` (es un borrador), hacer el primer commit (`gh` necesita uno para crear la etiqueta) y activar Issues y, en Security, Private vulnerability reporting.
+2. **Clave de publicación:** `node scripts/generar-clave-publicacion.mjs C:\Claves\wolfcore` (fuera del repositorio; ver §4.1d), pegar la pública en `CLAVE_PUBLICA_RELEASES` (`apps/desktop/src/main/claveFirma.ts`), commit, y copiarla también al README del repositorio público.
+3. **Publicar:** instalar GitHub CLI y `gh auth login`; en PowerShell `$env:WOLF_CLAVE_PRIVADA = 'C:\Claves\wolfcore\wolfcore-publicacion.key.pem'`; ensayo con `node scripts/publicar-release.mjs --simular` (compila y firma, deja los archivos en una carpeta temporal y muestra la orden de `gh`, pero NO sube); y luego `node scripts/publicar-release.mjs`, que pide escribir `publicar vX.Y.Z en <repo>` antes de subir. Antes de cada versión nueva, subir `version` en `apps/desktop/package.json` y confirmar los cambios (árbol limpio; la etiqueta no debe existir).
+4. **Al final, pasar el código a privado:** Settings → General → Danger Zone → Change visibility → Make private. Si se hace, conviene recortar el CI (2000 min/mes gratis en privado y macOS gasta 10×, Windows 2): por ejemplo, Windows por defecto y Ubuntu/macOS solo con `workflow_dispatch`. Hoy NO se ha tocado `ci.yml`.
+5. **Verificar la primera actualización real:** instalar la versión N, publicar la N+1 y comprobar que la app la ofrece (Ajustes › Actualizaciones › Buscar ahora).
 
 ### 4.2 Etapa F (solo Windows, primero)
 
