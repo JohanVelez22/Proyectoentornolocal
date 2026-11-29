@@ -19,6 +19,7 @@ let base: string;
 let rutas: Rutas;
 let plataforma: PlataformaFalsa;
 let pid: number;
+let hijos: HijoFalso[];
 
 const def = (extra: Partial<DefProceso> = {}): DefProceso => ({
   id: 'tunel-x',
@@ -36,6 +37,7 @@ function crear(oculto: boolean): Supervisor {
     spawn: (() => {
       const h = new HijoFalso(pid++);
       plataforma.procesos.set(h.pid, 'cloudflared.exe');
+      hijos.push(h);
       return h;
     }) as never,
     lanzarOculto: oculto
@@ -55,6 +57,7 @@ beforeEach(() => {
   rutas = new Rutas(base);
   plataforma = new PlataformaFalsa();
   pid = 2000;
+  hijos = [];
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -95,5 +98,43 @@ describe('Supervisor (F8): moriConApp ata el proceso al ciclo de vida de la app'
     const s = crear(true);
     await s.iniciar(def({ moriConApp: true }));
     expect(s.pid('tunel-x')).not.toBeNull();
+  });
+});
+
+describe('Supervisor (F8, revisión): PID reciclado, salida durante el atado y aviso', () => {
+  it('M1: pide comprobar la ruta lanzada y que el proceso se creó tras el lanzamiento', async () => {
+    const antes = Date.now();
+    const s = crear(true);
+    await s.iniciar(def({ moriConApp: true }));
+    expect(plataforma.atadosEsperado).toHaveLength(1);
+    expect(plataforma.atadosEsperado[0]!.ruta).toBe('C:/bin/cloudflared.exe');
+    expect(plataforma.atadosEsperado[0]!.desdeMs).toBeGreaterThanOrEqual(antes);
+  });
+
+  it('B2: si el proceso sale mientras se ata, la salida no se pierde', async () => {
+    let soltar!: (v: boolean) => void;
+    plataforma.atarAlCicloDeVida = () => new Promise<boolean>((r) => (soltar = r));
+    const s = crear(false);
+    const arranque = s.iniciar(def({ moriConApp: true }));
+    await vi.waitFor(() => expect(hijos).toHaveLength(1));
+    await vi.waitFor(() => expect(soltar).toBeTypeOf('function'));
+    hijos[0]!.emit('exit', 1, null);
+    soltar(true);
+    await arranque;
+    expect(s.pid('tunel-x')).toBeNull();
+  });
+
+  it('B3: sinAtar es true solo si se pidió atar y no se pudo', async () => {
+    plataforma.atarFalla = true;
+    const s = crear(true);
+    await s.iniciar(def({ moriConApp: true }));
+    await s.iniciar(def({ id: 'nginx' }));
+    expect(s.sinAtar('tunel-x')).toBe(true);
+    expect(s.sinAtar('nginx')).toBe(false);
+    expect(s.sinAtar('no-existe')).toBe(false);
+    plataforma.atarFalla = false;
+    await s.detener('tunel-x');
+    await s.iniciar(def({ moriConApp: true }));
+    expect(s.sinAtar('tunel-x')).toBe(false);
   });
 });

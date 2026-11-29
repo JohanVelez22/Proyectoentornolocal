@@ -44,6 +44,7 @@ let carpeta: string;
 let rutas: Rutas;
 let eventos: Eventos<EventosNucleo>;
 let iniciados: DefProceso[];
+const sinAtar = new Set<string>();
 let estados: Map<string, EstadoProceso>;
 let pids: Map<string, number>;
 let salidas: Array<(id: string, c: number | null) => void>;
@@ -103,6 +104,7 @@ const supervisor = () =>
     },
     estado: (id: string) => estados.get(id) ?? 'apagado',
     pid: (id: string) => pids.get(id) ?? null,
+    sinAtar: (id: string) => sinAtar.has(id),
     ids: () => [...estados.keys()],
     alSalir: (fn: (id: string, c: number | null) => void) => salidas.push(fn),
   }) as never;
@@ -269,6 +271,20 @@ describe('Cloudflare con nombre: abrir', () => {
     expect(yml).toContain(`tunnel: "${UUID}"`);
     expect(yml).toContain('http_status:404');
     expect(yml).not.toContain(CENTINELA);
+  });
+
+  it('B3 (F8): si no se pudo atar al ciclo de vida, el estado del túnel dice sinAtar', async () => {
+    sinAtar.add('tunel-wolf');
+    try {
+      const e = await crear().abrir('wolf', SI);
+      expect(e.sinAtar).toBe(true);
+    } finally {
+      sinAtar.delete('tunel-wolf');
+    }
+    const ok = await crear()
+      .abrir('wolf2', SI)
+      .catch(() => null);
+    expect(ok?.sinAtar).toBeUndefined();
   });
 
   it('el túnel muere con la app (F8): se lanza con moriConApp', async () => {

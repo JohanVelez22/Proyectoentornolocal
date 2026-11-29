@@ -233,8 +233,15 @@ export class PlataformaFalsa implements PlataformaCompleta {
   /** Para probar el fallo: `atarAlCicloDeVida` devuelve false. */
   atarFalla = false;
 
-  async atarAlCicloDeVida(pid: number): Promise<boolean> {
+  /** Lo que el supervisor pidió comprobar en cada PID. */
+  readonly atadosEsperado: Array<{ ruta: string; desdeMs: number } | undefined> = [];
+
+  async atarAlCicloDeVida(
+    pid: number,
+    esperado?: { ruta: string; desdeMs: number },
+  ): Promise<boolean> {
     if (this.atarFalla) return false;
+    this.atadosEsperado.push(esperado);
     this.atados.push(pid);
     return true;
   }

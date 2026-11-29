@@ -31,7 +31,8 @@ import {
 } from './proveedor';
 
 export interface DepsTuneles {
-  supervisor: Pick<Supervisor, 'iniciar' | 'detener' | 'estado' | 'pid' | 'alSalir' | 'ids'>;
+  supervisor: Pick<Supervisor, 'iniciar' | 'detener' | 'estado' | 'pid' | 'alSalir' | 'ids'> &
+    Partial<Pick<Supervisor, 'sinAtar'>>;
   sitios: Pick<GestorSitios, 'listar'>;
   almacen: Pick<Almacen, 'leer'>;
   instalador: Pick<Instalador, 'instalados'> & Partial<Pick<Instalador, 'integridadEjecutable'>>;
@@ -1000,6 +1001,9 @@ export class Tuneles {
   }
 
   private fijar(e: EstadoTunel): EstadoTunel {
+    // Un túnel que no se pudo atar al ciclo de vida de la app se avisa (la interfaz lo traduce).
+    if (e.estado !== 'apagado' && this.d.supervisor.sinAtar?.(PREFIJO + e.sitioId))
+      e.sinAtar = true;
     this.mapa.set(e.sitioId, e);
     this.d.eventos.emit('tunel:estado', { ...e });
     return { ...e };

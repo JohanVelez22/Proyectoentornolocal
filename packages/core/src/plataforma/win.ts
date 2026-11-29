@@ -1933,10 +1933,13 @@ export class PlataformaWindows implements PlataformaCompleta {
   /** Job Object de la app (F8): se crea la primera vez y vive hasta que la app termina. */
   private jobApp: Promise<JobDeLaApp | null> | null = null;
 
-  async atarAlCicloDeVida(pid: number): Promise<boolean> {
+  async atarAlCicloDeVida(
+    pid: number,
+    esperado?: { ruta: string; desdeMs: number },
+  ): Promise<boolean> {
     this.jobApp ??= crearJobDeLaApp();
     const job = await this.jobApp;
-    return job !== null && job.asignar(pid);
+    return job !== null && job.asignar(pid, esperado);
   }
 
   async abrirUrl(url: string): Promise<void> {

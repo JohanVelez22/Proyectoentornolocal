@@ -150,6 +150,8 @@ interface Entrada {
   detenido: boolean;
   temporizador: ReturnType<typeof setTimeout> | null;
   mensaje?: string;
+  /** Se pidió atarlo al ciclo de vida de la app (`moriConApp`) y no se pudo. */
+  sinAtar?: boolean;
   ultimoEmitido: string;
 }
 
@@ -217,6 +219,11 @@ export class Supervisor {
 
   pid(id: string): number | null {
     return this.entradas.get(id)?.pid ?? null;
+  }
+
+  /** ¿Se pidió que muriera con la app (`moriConApp`) y no se pudo atar? (la interfaz lo avisa). */
+  sinAtar(id: string): boolean {
+    return this.entradas.get(id)?.sinAtar === true;
   }
 
   /** Último mensaje del proceso (p. ej. la cola del log tras un error). */
@@ -527,14 +534,20 @@ export class Supervisor {
 
   /** Mete el proceso en el Job de la app si lo pide (`moriConApp`); un fallo solo se anota en su log. */
   private async atarAlCicloDeVida(entrada: Entrada, pid: number, fd: number): Promise<void> {
+    entrada.sinAtar = false;
     if (!entrada.def.moriConApp || !this.plataforma.atarAlCicloDeVida) return;
     let atado = false;
     try {
-      atado = await this.plataforma.atarAlCicloDeVida(pid);
+      // El PID por sí solo se puede reciclar: se comprueba la ruta y que nació tras el lanzamiento.
+      atado = await this.plataforma.atarAlCicloDeVida(pid, {
+        ruta: entrada.def.comando,
+        desdeMs: entrada.inicio,
+      });
     } catch {
       atado = false;
     }
     if (!atado) {
+      entrada.sinAtar = true;
       writeSync(
         fd,
         `--- no se pudo atar ${entrada.def.id} al ciclo de vida de WolfCore Dev: si la app se cae, el barrido de huérfanos lo cierra al volver a abrir ---
@@ -601,11 +614,12 @@ export class Supervisor {
         fallo = 'el ejecutable no se pudo lanzar';
       } else {
         entrada.pid = pid;
-        await this.atarAlCicloDeVida(entrada, pid, fd);
         this.hijos.set(def.id, hijo);
+        // Antes de cualquier `await`: una salida mientras se ata no puede perderse.
         hijo.once('exit', (codigo: number | null, senal?: string | null) =>
           this.alMorir(entrada, pid, codigo, senal ? `Terminó por la señal ${senal}` : undefined),
         );
+        await this.atarAlCicloDeVida(entrada, pid, fd);
       }
     } catch (e) {
       entrada.pid = null;

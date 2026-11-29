@@ -948,6 +948,8 @@ export interface EstadoTunel {
   estado: 'apagado' | 'iniciando' | 'activo' | 'error';
   url: string | null;
   mensaje?: string;
+  /** Se pidió que el túnel muriera con la app y no se pudo atar: si la app se cae, puede quedar vivo. */
+  sinAtar?: boolean;
 }
 
 export interface ProgresoInstalacion {

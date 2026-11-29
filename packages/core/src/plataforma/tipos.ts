@@ -644,7 +644,7 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
    * (Job Object con KILL_ON_JOB_CLOSE en Windows). Devuelve false si no se pudo o no existe en
    * este sistema; nunca lanza. Solo para procesos propios, por PID.
    */
-  atarAlCicloDeVida?(pid: number): Promise<boolean>;
+  atarAlCicloDeVida?(pid: number, esperado?: { ruta: string; desdeMs: number }): Promise<boolean>;
   abrirUrl(url: string): Promise<void>;
   ejecutable(nombre: 'nginx' | 'php-cgi' | 'php' | 'cloudflared'): string;
   /** Carpeta "Documentos" del usuario (puede estar redirigida, p. ej. a OneDrive). */

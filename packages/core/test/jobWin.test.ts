@@ -5,6 +5,7 @@ import {
   crearJobDeLaApp,
   infoLimiteAlCerrar,
   tamanoInfoLimite,
+  esElProceso,
   type Kernel32Job,
 } from '../src/plataforma/jobWin';
 
@@ -85,6 +86,7 @@ describe('Job Object (F8): sin Windows no hace nada', () => {
         return { proceso: pid };
       },
       asignarProceso: () => true,
+      infoProceso: () => ({ ruta: null, creadoMs: null }),
       cerrarHandle: (h) => llamadas.push(`cerrar ${JSON.stringify(h)}`),
     };
     const j = (await crearJobDeLaApp({ plataforma: 'win32', cargar: async () => k }))!;
@@ -107,6 +109,7 @@ describe('Job Object (F8): sin Windows no hace nada', () => {
         limitarAlCerrar: () => false,
         abrirProceso: () => null,
         asignarProceso: () => false,
+        infoProceso: () => ({ ruta: null, creadoMs: null }),
         cerrarHandle: (h) => cerrados.push(h),
       }),
     });
@@ -122,6 +125,84 @@ describe('Job Object (F8): sin Windows no hace nada', () => {
     expect(b.length).toBe(144);
     expect(b.readUInt32LE(16)).toBe(0x2000);
     expect(b.subarray(0, 16).every((x) => x === 0)).toBe(true);
+  });
+});
+
+describe('Job Object (F8, revisión M1): un PID reciclado no se asigna', () => {
+  const ESPERADO = { ruta: String.raw`C:\bin\cloudflared.exe`, desdeMs: 1_000_000 };
+  const kernel = (info: { ruta: string | null; creadoMs: number | null }) => {
+    const asignados: unknown[] = [];
+    const cerrados: unknown[] = [];
+    const k: Kernel32Job = {
+      crearJob: () => 'job',
+      limitarAlCerrar: () => true,
+      abrirProceso: () => 'proc',
+      infoProceso: () => info,
+      asignarProceso: (_j, p) => {
+        asignados.push(p);
+        return true;
+      },
+      cerrarHandle: (h) => cerrados.push(h),
+    };
+    return { k, asignados, cerrados };
+  };
+  const job = async (k: Kernel32Job) =>
+    (await crearJobDeLaApp({ plataforma: 'win32', cargar: async () => k }))!;
+
+  it('misma ruta (sin distinguir mayúsculas ni barras) y creado después: asigna', async () => {
+    const { k, asignados } = kernel({ ruta: 'c:/BIN/Cloudflared.exe', creadoMs: 1_000_500 });
+    expect((await job(k)).asignar(8, ESPERADO)).toBe(true);
+    expect(asignados).toEqual(['proc']);
+  });
+
+  it('otra ruta (el PID lo tiene ahora otro programa): no asigna y cierra el handle', async () => {
+    const { k, asignados, cerrados } = kernel({
+      ruta: String.raw`C:\Windows\notepad.exe`,
+      creadoMs: 1_000_500,
+    });
+    expect((await job(k)).asignar(8, ESPERADO)).toBe(false);
+    expect(asignados).toEqual([]);
+    expect(cerrados).toEqual(['proc']);
+  });
+
+  it('creado antes del lanzamiento (aunque la ruta coincida): no asigna', async () => {
+    const { k, asignados } = kernel({ ruta: ESPERADO.ruta, creadoMs: 500_000 });
+    expect((await job(k)).asignar(8, ESPERADO)).toBe(false);
+    expect(asignados).toEqual([]);
+  });
+
+  it('sin poder leer ni la ruta ni la hora no se puede confirmar: no asigna', async () => {
+    const { k, asignados } = kernel({ ruta: null, creadoMs: null });
+    expect((await job(k)).asignar(8, ESPERADO)).toBe(false);
+    expect(asignados).toEqual([]);
+  });
+
+  it('con una sola lectura buena y sin contradicción, asigna', () => {
+    expect(esElProceso({ ruta: ESPERADO.ruta, creadoMs: null }, ESPERADO)).toBe(true);
+    expect(esElProceso({ ruta: null, creadoMs: 1_001_000 }, ESPERADO)).toBe(true);
+    // La tolerancia de reloj es de 2 s.
+    expect(esElProceso({ ruta: null, creadoMs: 998_500 }, ESPERADO)).toBe(true);
+    expect(esElProceso({ ruta: null, creadoMs: 997_000 }, ESPERADO)).toBe(false);
+  });
+});
+
+describe.skipIf(!esWindows)('Job Object (F8, revisión M1): handle real, solo Windows', () => {
+  it('asigna el proceso lanzado y rechaza ruta ajena u hora anterior', async () => {
+    const job = (await crearJobDeLaApp())!;
+    const antes = Date.now();
+    const h = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' });
+    try {
+      expect(job.asignar(h.pid!, { ruta: process.execPath, desdeMs: antes })).toBe(true);
+      expect(
+        job.asignar(h.pid!, { ruta: String.raw`C:\Windows\notepad.exe`, desdeMs: antes }),
+      ).toBe(false);
+      expect(job.asignar(h.pid!, { ruta: process.execPath, desdeMs: Date.now() + 3_600_000 })).toBe(
+        false,
+      );
+    } finally {
+      job.cerrar();
+      h.kill();
+    }
   });
 });
 
