@@ -808,7 +808,8 @@ describe('D11: proceso de un proyecto Deno con su runtime', () => {
     const def = a.sup.iniciados[0]!;
     expect(def.env?.DENO_DIR).toBe(join(a.base, 'cache', 'deno'));
     expect(pathDe(def)[0]).toBe(deno);
-    expect(def.comando).toBe('deno');
+    // F5: por ruta absoluta del runtime del catálogo, no «deno» a secas.
+    expect(def.comando).toBe(join(deno, 'deno.exe'));
     expect(def.args).toEqual(['task', 'dev']);
   });
 

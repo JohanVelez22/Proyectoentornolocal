@@ -173,7 +173,7 @@ const CABECERA = [
   ' Puede editarse a mano y guardarse en el repositorio. Campos:',
   '   version   formato de este archivo (siempre 1).',
   '   tipo      laravel, codeigniter3, codeigniter4, wordpress, fastapi, node, rails, springboot,',
-  '             aspnet, estatico, proxy o personalizado.',
+  '             aspnet, go, rust, bun, deno, estatico, proxy o personalizado.',
   '   dominio   dominio local del sitio; termina en .test.',
   '   php, node, python',
   '             versión que pide el proyecto ("8.4", "22", "3.12"); null = la que detecte.',

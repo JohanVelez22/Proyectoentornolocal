@@ -386,6 +386,75 @@ export async function moduloAsgi(carpeta: string): Promise<string | null> {
 /** `--server.address=127.0.0.1 --server.port={puerto}` de Spring Boot. */
 const ARGS_SPRING = '--server.address=127.0.0.1 --server.port={puerto}';
 
+/** Frameworks web de Go que se reconocen en `go.mod` (módulos conocidos, no cualquier texto). */
+const FRAMEWORKS_GO =
+  /github\.com\/(?:gin-gonic\/gin|labstack\/echo|gofiber\/fiber|go-chi\/chi|gorilla\/mux|beego\/beego|julienschmidt\/httprouter|revel\/revel)\b|gofr\.dev\b/;
+/** Un nombre de carpeta de `cmd/` que se acepta en el comando: nada de espacios ni símbolos. */
+const NOMBRE_CMD_GO = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$/;
+
+/**
+ * Servidor de Go: `go.mod` y, o un framework web conocido, o un `main.go` con `net/http`. Arranca
+ * con `go run .` (o `go run ./cmd/<nombre>` si el único `main.go` está en `cmd/`). El servidor
+ * recibe `PORT` y `HOST=127.0.0.1`; si escucha en otra dirección, la vigilancia lo detiene.
+ */
+async function arranqueGo(carpeta: string): Promise<string[] | null> {
+  const mod = await leerTexto(join(carpeta, 'go.mod'));
+  if (mod === null) return null;
+  const main = await leerTexto(join(carpeta, 'main.go'));
+  if (!FRAMEWORKS_GO.test(mod) && !(main !== null && /"net\/http"/.test(main))) return null;
+  if (main !== null) return ['go', 'run', '.'];
+  let entradas: Dirent[];
+  try {
+    entradas = await readdir(join(carpeta, 'cmd'), { withFileTypes: true });
+  } catch {
+    return null;
+  }
+  const nombres = entradas
+    .filter((e) => e.isDirectory() && NOMBRE_CMD_GO.test(e.name))
+    .map((e) => e.name)
+    .sort()
+    .slice(0, 20);
+  for (const n of nombres) {
+    if (await existe(join(carpeta, 'cmd', n, 'main.go'))) return ['go', 'run', `./cmd/${n}`];
+  }
+  return null;
+}
+
+/** Dependencias de Cargo.toml con un framework web de Rust (axum, actix-web, rocket…). */
+const FRAMEWORKS_RUST = 'axum|actix-web|rocket|warp|poem|salvo|tide';
+const DEPENDENCIA_RUST = new RegExp(
+  String.raw`^\s*(?:${FRAMEWORKS_RUST})\s*=|^\s*\[(?:[a-z-]+\.)?dependencies\.(?:${FRAMEWORKS_RUST})\]`,
+  'm',
+);
+
+/** Quita los comentarios de un JSONC sin tocar los textos entre comillas (URLs con `//`). */
+function sinComentariosJsonc(t: string): string {
+  return t.replace(
+    /("(?:[^"\\]|\\.)*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
+    (_m, texto?: string) => texto ?? '',
+  );
+}
+
+/** La primera tarea `start` o `dev` de un `deno.json(c)`; null si no hay ninguna de las dos. */
+async function tareaDeno(carpeta: string): Promise<string | null> {
+  for (const n of ['deno.json', 'deno.jsonc']) {
+    const t = await leerTexto(join(carpeta, n));
+    if (t === null) continue;
+    try {
+      const j: unknown = JSON.parse(sinComentariosJsonc(t));
+      const tareas = (j as { tasks?: unknown } | null)?.tasks;
+      if (tareas && typeof tareas === 'object' && !Array.isArray(tareas)) {
+        for (const nombre of ['start', 'dev']) {
+          if (Object.hasOwn(tareas, nombre)) return nombre;
+        }
+      }
+    } catch {
+      // JSON roto: no es una configuración de Deno que se pueda leer.
+    }
+  }
+  return null;
+}
+
 /** Un `.csproj` de la raíz con el SDK web (`Microsoft.NET.Sdk.Web`): un ASP.NET Core. */
 async function esAspnet(carpeta: string): Promise<boolean> {
   let nombres: string[];
@@ -440,6 +509,15 @@ async function frameworkConProceso(
   if (await esAspnet(carpeta)) {
     return { tipo: 'aspnet', arranque: ['dotnet', 'run', '--urls', 'http://127.0.0.1:{puerto}'] };
   }
+  // Go, Rust y Deno (F5): sin `{puerto}`; el servidor recibe `PORT` y `HOST=127.0.0.1`.
+  const go = await arranqueGo(carpeta);
+  if (go) return { tipo: 'go', arranque: go };
+  const cargo = await leerTexto(join(carpeta, 'Cargo.toml'));
+  if (cargo !== null && DEPENDENCIA_RUST.test(cargo)) {
+    return { tipo: 'rust', arranque: ['cargo', 'run'] };
+  }
+  const tarea = await tareaDeno(carpeta);
+  if (tarea) return { tipo: 'deno', arranque: ['deno', 'task', tarea] };
   return null;
 }
 
@@ -513,6 +591,17 @@ async function tipoDe(
   if (web) return { tipo: web.tipo, urlBaseVar: null, php: null, arranque: web.arranque };
   const indexPhp = await hay('index.php');
   const deps = dependencias(pkg);
+  // Bun (F5): package.json con start o dev y una marca de Bun, sin ser un proyecto de PHP.
+  if (!indexPhp && !(await hay('composer.json')) && pkg) {
+    const marcas = ['bun.lock', 'bun.lockb', 'bunfig.toml'];
+    const scripts = pkg.scripts && typeof pkg.scripts === 'object' ? pkg.scripts : {};
+    const nombre = ['start', 'dev'].find((n) => Object.hasOwn(scripts, n));
+    let hayMarca = false;
+    for (const m of marcas) hayMarca ||= await hay(m);
+    if (nombre && hayMarca) {
+      return { tipo: 'bun', urlBaseVar: null, php: null, arranque: ['bun', 'run', nombre] };
+    }
+  }
   if (
     !indexPhp &&
     !(await hay('composer.json')) &&

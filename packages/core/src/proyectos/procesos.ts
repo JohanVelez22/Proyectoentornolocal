@@ -148,7 +148,16 @@ interface Vigilado {
 }
 
 /** Tipos de sitio cuyo proceso destino del proxy debe escuchar solo en local. */
-const TIPOS_VIGILADOS: readonly string[] = ['rails', 'springboot', 'aspnet', 'node'];
+const TIPOS_VIGILADOS: readonly string[] = [
+  'rails',
+  'springboot',
+  'aspnet',
+  'node',
+  'go',
+  'rust',
+  'bun',
+  'deno',
+];
 /** Direcciones donde se permite escuchar (netstat las da sin corchetes). */
 const DIRECCIONES_LOCALES = new Set(['127.0.0.1', '::1']);
 

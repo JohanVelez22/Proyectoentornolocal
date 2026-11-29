@@ -104,6 +104,10 @@ const ID_PROCESO_ARRANQUE: Partial<Record<Deteccion['tipo'], string>> = {
   springboot: 'spring',
   aspnet: 'dotnet',
   node: 'servidor',
+  go: 'go',
+  rust: 'cargo',
+  bun: 'bun',
+  deno: 'deno',
 };
 
 /**
@@ -207,6 +211,19 @@ export function recetaPorDefecto(det: Deteccion): PasoReceta[] {
       break;
     case 'springboot':
     case 'aspnet':
+    case 'go':
+    case 'deno':
+      sitio(procesosDe(det));
+      break;
+    case 'rust':
+      // Compilar aparte: el primer `cargo run` tardaría más que el plazo del supervisor.
+      paso('comando', 'Compilar (cargo build)', { args: { comando: ['cargo', 'build'] } });
+      sitio(procesosDe(det));
+      break;
+    case 'bun':
+      paso('comando', 'Instalar dependencias de Bun (bun install)', {
+        args: { comando: ['bun', 'install'] },
+      });
       sitio(procesosDe(det));
       break;
     default:

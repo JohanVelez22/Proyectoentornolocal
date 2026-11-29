@@ -160,7 +160,11 @@ export function generarVhost(s: Sitio, o: OpcionesVhost): string {
     case 'node':
     case 'rails':
     case 'springboot':
-    case 'aspnet': {
+    case 'aspnet':
+    case 'go':
+    case 'rust':
+    case 'bun':
+    case 'deno': {
       const puerto = puertoDelProxy(s);
       if (puerto === null) {
         throw new Error(

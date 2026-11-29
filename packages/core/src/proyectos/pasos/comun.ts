@@ -7,6 +7,7 @@ import { ErrorWolf } from '../../errores';
 import type { Lanzador } from '../../plataforma/tipos';
 import type { Rutas } from '../../rutas';
 import { lanzamientoGradle, lanzamientoMaven } from '../../runtimes/lanzadoresJava';
+import { carpetasRustup } from '../../runtimes/rust';
 import { TIPOS_RUNTIME, type Runtimes, type VersionesRuntime } from '../../runtimes/runtimes';
 import type { Sitio } from '../../tipos';
 import { existe } from '../archivos';
@@ -361,6 +362,29 @@ export async function resolverPrograma(
       }
       return {
         cmd: path.join(d.runtimes.rutaBin('go', version), 'bin', nombreEjecutable('go')),
+        args: resto,
+      };
+    }
+    case 'cargo':
+    case 'bun':
+    case 'deno': {
+      // Rust, Bun y Deno: el programa del runtime instalado, por ruta absoluta (nunca el del PATH).
+      const tipo = nombre === 'cargo' ? 'rust' : nombre;
+      const version = h.versiones[tipo];
+      const que = { rust: 'Rust', bun: 'Bun', deno: 'Deno' }[tipo];
+      if (!version) {
+        throw new ErrorWolf(
+          'runtimes.falta_runtime',
+          `No hay ${que} instalado para este proyecto: instálelo desde Servicios.`,
+          { nombre: que },
+        );
+      }
+      const raiz = d.runtimes.rutaBin(tipo, version);
+      return {
+        cmd:
+          tipo === 'rust'
+            ? path.join(carpetasRustup(raiz).cargoHome, 'bin', nombreEjecutable('cargo'))
+            : path.join(raiz, nombreEjecutable(tipo)),
         args: resto,
       };
     }

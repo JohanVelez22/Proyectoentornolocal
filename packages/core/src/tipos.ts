@@ -19,6 +19,10 @@ export const TIPOS_SITIO = [
   'rails',
   'springboot',
   'aspnet',
+  'go',
+  'rust',
+  'bun',
+  'deno',
 ] as const;
 export type TipoSitio = (typeof TIPOS_SITIO)[number];
 
@@ -38,6 +42,10 @@ export const TIPOS_PROXY: readonly TipoSitio[] = [
   'rails',
   'springboot',
   'aspnet',
+  'go',
+  'rust',
+  'bun',
+  'deno',
 ];
 
 /**
