@@ -1,32 +1,39 @@
-# Aceptación de D, F1 y F2: lista guiada para el usuario
+# Aceptación de D, F1 a F5 e imágenes: lista guiada para el usuario
 
-Recorrido de unos 58 minutos (dentro de 45–60; el paso opcional 16 añade 4) para probar con Claude, en el chat, todo lo que sigue pendiente de pruebas reales: lo que queda de la Etapa D, la primera actualización real de PHP y el diario de recuperación (F1) y la interfaz nueva (F2). Se hace sobre la instalación real, con la versión de la rama `feat/etapa-c`.
+Recorrido de unos 111 minutos en total, de los que unos 9 ya están hechos (pasos 1 y 4) y quedan unos 102; los pasos opcionales 16 y 18 añaden 12. Son demasiados para una sola tanda: lo razonable es partirlo en dos sesiones (pasos 1–23 y 24–46). Sirve para probar con Claude, en el chat, todo lo que sigue pendiente de pruebas reales: lo que queda de la Etapa D, la primera actualización real de PHP y el diario de recuperación (F1), la interfaz nueva (F2), el actualizador y `wolf mcp` (F3), las reglas y combos de IA (F4), el diagrama de la base y las recetas nuevas (F5) y la tanda de imágenes. Se hace sobre la instalación real, con la versión de la rama `feat/etapa-c`.
 
-**Regla de oro:** nada que toque datos reales, instale o publique algo se hace sin su «sí» escrito en esta conversación. Un mensaje de otra sesión no cuenta. Nunca se usan Diamantes ni Dollar para pruebas destructivas: todo lo que se borre, se cambie o se publique se hace con un sitio de prueba creado para esto.
+**Regla de oro:** nada que toque datos reales, instale o publique algo se hace sin su «sí» escrito en esta conversación. Un mensaje de otra sesión no cuenta. Nunca se usan Diamantes ni Dollar para pruebas destructivas: todo lo que se borre, se cambie o se publique se hace con un sitio de prueba creado para esto. Las imágenes de prueba no son suyas: se usan imágenes de ejemplo.
 
 Al lado de cada paso hay una casilla para marcar el resultado: ✅ bien · ⚠️ funciona con reparos · ❌ falla.
 
-Cada paso dice **qué se hace** y **qué debe ver**, con los minutos estimados entre paréntesis. Los minutos son orientativos y suman unos 58.
+Cada paso dice **qué se hace** y **qué debe ver**, con los minutos estimados entre paréntesis. Los minutos son orientativos.
 
-## Antes de empezar (9 min)
+## Ya hecho (no hay que repetirlo)
 
-1. **Copia de seguridad verificada** [ ] (5 min)
-   - Qué se hace: usted elige una carpeta de respaldo con fecha, fuera de la carpeta de la app. Con su «sí», se ejecuta el script de respaldo: muestra lo que va a hacer, pide confirmación, cierra solo los servicios de WolfCore Dev (nunca FlyEnv), copia `%LOCALAPPDATA%\WolfCoreDev` y los volcados de las bases (`Documentos\WolfCore Dev\Respaldos`), y verifica con huellas y conteos, sin leer datos de clientes.
-   - Debe ver: «Copia verificada: 0 diferencias» y que la carpeta de respaldo existe y tiene tamaño (varios GB es normal).
+- **Paso 1, copia de seguridad:** hecha y verificada, en la carpeta de respaldo `C:\Proyectos\respaldo-wolfcore-2026-11-29`.
+- **Paso 4, instalación:** hecha, con los datos copiados y verificados por SHA-256.
+- **FlyEnv:** se desinstaló, con respaldo en `C:\Proyectos\respaldo-flyenv`. No se toca más.
+- **No se pudieron adelantar** los pasos 5, 6 y 10 a 12: la app instalada no se puede manejar desde la sesión aislada de Claude, así que hay que hacerlos con usted delante, con la app abierta desde su escritorio.
+
+## Antes de empezar (9 min, 5 ya hechos)
+
+1. **Copia de seguridad verificada** [✅ hecha] (5 min)
+   - Qué se hizo: con su «sí», el script de respaldo cerró solo los servicios de WolfCore Dev (nunca FlyEnv), copió `%LOCALAPPDATA%\WolfCoreDev` y los volcados de las bases, y verificó con huellas y conteos, sin leer datos de clientes.
+   - Debe ver: la carpeta `C:\Proyectos\respaldo-wolfcore-2026-11-29` con tamaño (varios GB es normal).
 2. **Instantánea del entorno** [ ] (2 min)
    - Qué se hace: en la app real, «Instantánea manual» (en Ajustes, sección de perfiles). Es el punto de vuelta si algo sale mal.
    - Debe ver: la instantánea nueva en la lista, con la fecha de hoy.
-3. **Copia del instalador actual** [ ] (2 min)
-   - Qué se hace: se guarda, junto al respaldo, el instalador de la versión que tiene ahora (o una copia de la carpeta del programa instalado) para poder reinstalarla.
+3. **Copia del instalador anterior** [ ] (2 min)
+   - Qué se hace: se guarda, junto al respaldo, el instalador de la versión que tenía antes (o una copia de la carpeta del programa) para poder reinstalarla.
    - Debe ver: el archivo junto al respaldo y con tamaño. También el instalador nuevo, con su huella SHA-256 anotada.
 
-## Instalación (9 min)
+## Instalación (9 min, 4 ya hechos)
 
-4. **Instalar la versión nueva** [ ] (4 min)
-   - Qué se hace: con su «sí», se ejecuta el instalador de esta versión sobre la app actual. Es instalación por usuario: no debería pedir administrador.
-   - Debe ver: el instalador termina sin errores y la app abre sin pérdida de datos.
+4. **Instalar la versión nueva** [✅ hecha] (4 min)
+   - Qué se hizo: instalación por usuario sobre la app anterior, con los datos copiados y verificados por SHA-256.
+   - Debe ver: la app abre sin pérdida de datos.
 5. **Primer arranque y diario de recuperación** [ ] (2 min)
-   - Qué se hace: al abrir, se mira que sus sitios, servicios y bases estén como antes. Si había un cambio de PHP a medias, la app lo recupera antes de encender nada.
+   - Qué se hace: con usted delante, abrir la app y mirar que sus sitios, servicios y bases estén como antes. Si había un cambio de PHP a medias, la app lo recupera antes de encender nada.
    - Debe ver: sus sitios, servicios y bases como antes. **No** debe aparecer ningún aviso de «cambio de PHP recuperado» ni de «cambio sin terminar» (no hubo ninguno). El recorrido de bienvenida no aparece al actualizar con proyectos, por diseño; se abre desde Ajustes › Apariencia.
 6. **Sus 6 proyectos** [ ] (3 min)
    - Qué se hace: abrir WolfCore System, Rents, Coffe, Diamantes, Dollar y el bot de FastAPI en su dominio `.test`, por HTTPS.
@@ -41,7 +48,7 @@ Cada paso dice **qué se hace** y **qué debe ver**, con los minutos estimados e
    - Qué se hace: mirar Inicio, la pastilla de la cabecera y la campana; pasar el ratón por «Iniciar todo».
    - Debe ver: «Problemas detectados» como bloque propio antes de «Rendimiento»; el contador de «por arrancar» incluye los servicios con inicio automático y los procesos de proyecto; los avisos largos y sin acción se pliegan con «Ver más».
 9. **Doctor** [ ] (2 min): abrir el Doctor y leer, sin reparar nada.
-   - Debe ver: sin problemas nuevos; el aviso del cortafuegos de nginx (si sigue) es el antiguo, y se cierra a mano con «Cancelar» (ver el paso 21).
+   - Debe ver: sin problemas nuevos; el aviso del cortafuegos de nginx (si sigue) es el antiguo, y se cierra a mano con «Cancelar» (ver el paso 45).
 
 ## Funciones nuevas de F1 y F2 (18 min)
 
@@ -68,26 +75,119 @@ Cada paso dice **qué se hace** y **qué debe ver**, con los minutos estimados e
     - Solo con el sitio de prueba y su «sí». Inicie un cambio o una vuelta y, a propósito, cierre la app a la fuerza durante el cambio (Administrador de tareas › Finalizar tarea sobre WolfCore Dev, solo sobre esa tarea).
     - Debe ver: al abrir de nuevo, la app recupera sola el cambio antes de encender nada y lo avisa («cambio recuperado»); PHP queda en la versión anterior o en la nueva, nunca a medias, y el sitio de prueba responde. Si no se puede recuperar, no toca nada y lo dice.
 
+## F3: actualizador, Doctor y `wolf mcp` (14 min, 8 más si hay release de prueba)
+
+17. **Actualizador sin clave de publicación** [ ] (2 min)
+    - Qué se hace: Ajustes › Actualizaciones.
+    - Debe ver: el texto «sin clave de publicación» y el botón que abre la página de versiones de GitHub; no consulta ni descarga nada por su cuenta.
+18. **Clave de publicación y release de prueba** [ ] (opcional, 8 min más)
+    - Solo si usted decide publicar: es una decisión suya, no de Claude. Generar el par de claves con `node scripts/generar-clave-publicacion.mjs <carpeta fuera del repositorio>` (pide una frase de al menos 20 caracteres por consola); pegar la clave pública en `CLAVE_PUBLICA_RELEASES`; construir con `npm run dist:win` y firmar con `scripts/firmar-release.mjs`; subir el instalador, `latest.yml` y `latest.yml.sig` a una release de prueba. La privada y la frase nunca van al repositorio.
+    - Qué se hace después: abrir la app con una versión anterior y esperar la ventana de actualización; probar «Más tarde», «Omitir» y «Actualizar ahora».
+    - Debe ver: el **diálogo nativo** de confirmación antes de instalar (el foco empieza en «Cancelar»); el respaldo previo antes de reiniciar; con una firma mala, error `firma_invalida` y nada instalado. Si no decide publicar, este paso se queda sin hacer, y es correcto.
+19. **Doctor: aviso de entorno aislado** [ ] (2 min)
+    - Qué se hace: abrir la app **desde la terminal de Claude** (no desde su escritorio) y abrir el Doctor.
+    - Debe ver: el aviso de «copia aislada» del entorno (la sesión de Claude ve una copia virtualizada de las carpetas de la app, no las reales). Al abrir la app desde su escritorio, ese aviso no aparece.
+20. **`wolf` en el PATH** [ ] (2 min)
+    - Qué se hace: con su «sí», agregar `wolf` al PATH del usuario desde la app; abrir una terminal nueva y escribir `wolf --help`.
+    - Debe ver: el comando responde y la app muestra el PATH como configurado. Sin el comando instalado, el botón de conectar asistentes queda desactivado.
+21. **Conectar asistentes con vista previa** [ ] (4 min)
+    - Qué se hace: «Conectar asistentes» para Claude Desktop y para Cursor; leer la vista previa antes de aplicar.
+    - Debe ver: la vista previa del cambio en `claude_desktop_config.json` y en la configuración de Cursor; una copia `.bak` al aplicar; la entrada con `command` apuntando a `wolf` y `args: ['mcp']`.
+22. **Herramientas visibles y sin token** [ ] (3 min)
+    - Qué se hace: con la app abierta, reiniciar Claude Desktop y Cursor y pedirles la lista de herramientas de WolfCore Dev; abrir el archivo de configuración y buscar un token.
+    - Debe ver: las herramientas del MCP en ambos; **ningún token** ni URL en `claude_desktop_config.json`.
+23. **App cerrada: error claro** [ ] (1 min)
+    - Qué se hace: cerrar WolfCore Dev y pedir una herramienta desde Claude Desktop.
+    - Debe ver: un error claro que dice que la app no está abierta (no un cuelgue ni un mensaje técnico). Al volver a abrirla, funciona de nuevo.
+
+## F4: reglas de IA y combos (9 min)
+
+Pruebas con un proyecto de prueba que tenga un `AGENTS.md` propio (nunca Diamantes ni Dollar). Los cinco pasos salen del informe de F4.
+
+24. **Vista previa de las reglas** [ ] (2 min)
+    - Qué se hace: IA › Reglas, elegir el proyecto de prueba y el archivo `AGENTS.md`; leer la vista previa.
+    - Debe ver: solo se añade un bloque entre las marcas `<!-- >>> WolfCore Dev reglas … -->`; su texto propio queda igual; el bloque no lleva claves ni rutas de datos.
+25. **Escribir y comprobar la copia** [ ] (1 min)
+    - Qué se hace: con su «sí», escribir las reglas.
+    - Debe ver: el bloque en el archivo, y una copia con fecha en la carpeta `respaldos` del proyecto; nada fuera del bloque cambió.
+26. **Quitar las reglas** [ ] (1 min)
+    - Qué se hace: «Quitar» las reglas.
+    - Debe ver: el bloque desaparece y el resto del archivo queda exactamente como antes.
+27. **Aplicar un combo y revisar el `.env`** [ ] (2 min)
+    - Qué se hace: IA › Combos, aplicar un combo al proyecto de prueba y abrir su `.env`.
+    - Debe ver: el bloque de IA con el modelo y `AI_AGENT`, y **ninguna** variable `*_API_KEY` (la clave sigue en el almacén).
+28. **Probar la cadena de respaldo** [ ] (3 min)
+    - Qué se hace: con su «sí» (envía un texto fijo a proveedores reales), poner una clave mala en el proveedor principal y otro real como respaldo, y pulsar «Probar la cadena».
+    - Debe ver: el aviso de qué proveedor respondió; el principal falla por clave o saldo y pasa al siguiente. Ningún texto con aspecto de secreto sale.
+
+## F5: diagrama de la base y recetas (13 min)
+
+29. **Diagrama con bases reales** [ ] (3 min)
+    - Qué se hace: Bases de datos › Ver diagrama de una base real con varias tablas y claves foráneas en MySQL, y en PostgreSQL con dos esquemas (usar el filtro por esquema).
+    - Debe ver: las tablas con sus columnas y una línea por relación; el buscador y la selección de una tabla; solo lectura (no se ejecuta nada fuera del catálogo).
+30. **Base grande** [ ] (2 min)
+    - Qué se hace: abrir el diagrama de la base más grande que tenga.
+    - Debe ver: la app no se congela; empieza centrado en la tabla elegida y sus vecinas; el aviso de recorte si pasa de 250 tablas.
+31. **Exportar SVG y PNG** [ ] (2 min)
+    - Qué se hace: exportar el diagrama a SVG y a PNG (el destino lo elige usted) y abrir ambos.
+    - Debe ver: el SVG se abre en el navegador sin scripts ni enlaces y el PNG está completo, no recortado.
+32. **Recetas Go, Rust, Bun y Deno** [ ] (4 min)
+    - Qué se hace: con el runtime instalado en Servicios, probar un proyecto Go (`go.mod` y `main.go` con `net/http`) y otro de Rust, Bun o Deno.
+    - Debe ver: la receta se detecta sola y el proyecto arranca en su `.test` por el proxy de Nginx, con `PORT` y `HOST=127.0.0.1`.
+33. **Vigilancia de `0.0.0.0`** [ ] (2 min)
+    - Qué se hace: en uno de esos proyectos de prueba, hacer que el servidor escuche en `0.0.0.0` (por ejemplo, quitando `HOST`).
+    - Debe ver: el aviso de que escucha en todas las interfaces; con `127.0.0.1` el aviso no aparece.
+
+## Imágenes: redimensionar, vectorizar y mejorar (15 min)
+
+Todas con imágenes de ejemplo, no con fotos suyas. Herramientas › Imágenes.
+
+34. **Redimensionar por píxeles, porcentaje y DPI** [ ] (3 min)
+    - Qué se hace: elegir una imagen de ejemplo y probar «Por píxeles» (con y sin mantener la proporción), «Por porcentaje» y «Por DPI».
+    - Debe ver: el tamaño del resultado se muestra antes de empezar, junto con el tiempo estimado; se crea una copia junto al original con el sufijo `-redim`; un tamaño fuera de límite da un error claro.
+35. **Lote sin tocar el original** [ ] (3 min)
+    - Qué se hace: «Elegir varias imágenes…» (cuatro o cinco), redimensionar, y repetir con el mismo sufijo.
+    - Debe ver: el progreso «Imagen n de total»; una copia por imagen; **los originales no cambian** (compare tamaño y fecha); al repetir, los nombres nuevos llevan `(1)` y no se pisa nada.
+36. **Vectorizar y abrir el SVG** [ ] (3 min)
+    - Qué se hace: «Vectorizar a SVG» con un logotipo y con una foto; guardar el SVG y abrirlo en el navegador y en otro visor.
+    - Debe ver: el logotipo sale limpio, la foto poco fiel y más pesada (el aviso lo dice); el SVG no trae scripts, enlaces ni estilos.
+37. **Mejora con IA: aviso del método clásico y estimación** [ ] (3 min)
+    - Qué se hace: «Mejorar con IA», ×2 y ×4, y pulsar «Mejorar».
+    - Debe ver: el aviso de que el programa no está instalado y se usa el método clásico (Lanczos), que agranda pero **no es IA**; la estimación de tiempo antes de empezar; el resultado con «antes y después».
+38. **Instalar el programa de mejora: bloqueado** [ ] (1 min)
+    - Qué se hace: pulsar «Instalar el programa de mejora».
+    - Debe ver: un error claro del catálogo por falta de huella publicada (no descarga nada). Es el resultado correcto mientras no haya huella oficial.
+39. **Decisión sobre la huella de Real-ESRGAN** [ ] (2 min)
+    - Qué se hace: usted decide cómo se fija la huella SHA-256 del programa oficial (por ejemplo, comprobándola usted contra la página del proyecto). Hasta entonces, la mejora con IA queda desactivada.
+    - Debe ver: la decisión anotada; con una huella fijada, la instalación real y la mejora en una GPU con Vulkan, con «Cancelar» que mata solo ese proceso, se prueban en otra sesión.
+
 ## Lo que queda de la Etapa D (10 min)
 
-17. **Ollama** [ ] (3 min)
+40. **Ollama** [ ] (3 min)
     - Qué se hace: en IA, descargar un modelo pequeño (`qwen2.5:0.5b`), chatear y borrarlo.
     - Debe ver: aviso del tamaño y del espacio libre antes de empezar, progreso, botón de cancelar; el chat responde; borrar el modelo no da error.
-18. **Compartir carpeta o archivo** [ ] (2 min)
+41. **Compartir carpeta o archivo** [ ] (2 min)
     - Qué se hace: Herramientas › Red, elegir una carpeta de prueba vacía o un archivo inofensivo. Con su «sí», porque abre un túnel público: confirmar (el foco empieza en «Cancelar»), abrir el enlace desde el móvil y pulsar «Dejar de compartir».
     - Debe ver: el enlace abre solo con el código; sin código o con uno inventado da 404; «Dejar de compartir» lo corta al momento.
-19. **Túnel 1A (sitio por túnel rápido)** [ ] (2 min)
+42. **Túnel 1A (sitio por túnel rápido)** [ ] (2 min)
     - Solo con un sitio de prueba vacío creado para esto, nunca Diamantes, Dollar ni otro con datos reales. Con su «sí», publicarlo, abrir la URL desde el móvil, cerrarlo.
     - Debe ver: responde mientras está abierto y deja de responder al cerrarlo, sin `cloudflared` sobrantes.
-20. **«PC nuevo»** [ ] (3 min)
+43. **«PC nuevo»** [ ] (3 min)
     - Qué se hace: exportar el perfil (sin la CA salvo que usted lo decida), cerrar la app real o detener sus servicios (la instancia de prueba usa puertos distintos) e importarlo en una carpeta limpia con `WOLFCORE_DATOS`. No se arranca ninguna base de la instancia de prueba. Después, cerrar esa instancia y volver a la app real.
     - Debe ver: el ZIP sin secretos; los 6 proyectos, las instancias y las bases aparecen; PHP que ya no esté en el catálogo se instala en su última versión de la misma rama, con aviso. La app real no cambió: misma fecha de `config.json`, misma lista de `data/` y los 6 sitios responden.
+
+## Pendiente nuevo (2 min)
+
+44. **omniroute reinstalado** [ ] (2 min)
+    - Qué se hizo: se reinstaló omniroute, pero npm bloqueó los scripts de instalación del paquete.
+    - Qué se hace: con la app, comprobar que omniroute arranca y responde.
+    - Debe ver: el servicio arranca sin error. Si falla, con su «sí» se reinstala con `--allow-scripts` (que permite los scripts de instalación) y se vuelve a probar.
 
 ## Reservado para usted (5 min)
 
 Estas pruebas necesitan su presencia y no las hace Claude:
 
-21. **Pruebas que solo usted puede hacer** [ ]
+45. **Pruebas que solo usted puede hacer** [ ]
     - Aceptar los avisos de UAC reales (por ejemplo, al sincronizar el archivo hosts de un sitio nuevo) y repetir el borrado de un sitio de prueba, que pide UAC.
     - Primer túnel real con ngrok: «Conectar su cuenta» con su propio token (se escribe usted) y «Dejar de compartir».
     - Escanear «Mi red»: antes, cambiar el perfil de la Wi-Fi de Pública a Privada.
@@ -100,10 +200,28 @@ Estas pruebas necesitan su presencia y no las hace Claude:
 
 ## Cierre (1 min)
 
-22. **Anotar y fusionar** [ ] (1 min)
-    - Qué se hace: Claude anota los resultados en `docs/superpowers/auditorias/2026-11-24-aceptacion-etapa-d.md` y en una nota nueva de F1 y F2, sin rutas ni datos privados.
+46. **Anotar y fusionar** [ ] (1 min)
+    - Qué se hace: Claude anota los resultados en `docs/superpowers/auditorias/2026-11-24-aceptacion-etapa-d.md` y en una nota nueva de F1 a F5 e imágenes, sin rutas ni datos privados.
     - Con su «sí», se fusiona `feat/etapa-c` en `main` con el CI en verde. No se publica ninguna release sin un «sí» aparte.
     - Debe ver: `main` en el mismo commit que la rama y el CI en verde en los 6 trabajos.
+
+## Cuenta de minutos
+
+| Bloque | Pasos | Minutos |
+|---|---|---|
+| Antes de empezar | 1–3 | 9 (5 hechos) |
+| Instalación | 4–6 | 9 (4 hechos) |
+| Comprobaciones | 7–9 | 6 |
+| F1 y F2 | 10–16 | 18 (más 4 opcionales) |
+| F3 | 17–23 | 14 (más 8 opcionales) |
+| F4 | 24–28 | 9 |
+| F5 | 29–33 | 13 |
+| Imágenes | 34–39 | 15 |
+| Etapa D | 40–43 | 10 |
+| Pendiente nuevo | 44 | 2 |
+| Reservado | 45 | 5 |
+| Cierre | 46 | 1 |
+| **Total** | | **111** (9 hechos, 102 por hacer, 12 opcionales aparte) |
 
 ## Si algo falla
 
@@ -112,6 +230,7 @@ Estas pruebas necesitan su presencia y no las hace Claude:
   1. **Un cambio de PHP que no gusta:** «Volver a la versión anterior» (paso 15). Si la app se cerró a mitad, al abrirla recupera sola el cambio; no mueva carpetas a mano.
   2. **Un sitio que no responde:** restaurar la instantánea del paso 2.
   3. **La versión nueva no sirve:** cerrar la app y reinstalar la anterior con la copia del paso 3, que está junto al respaldo.
-  4. **Los datos quedaron mal:** con la app cerrada, devolver `%LOCALAPPDATA%\WolfCoreDev` desde la copia del paso 1 y los volcados de las bases desde la misma carpeta de respaldo. Antes de sobrescribir nada, pida a Claude que verifique la copia con huellas.
+  4. **Los datos quedaron mal:** con la app cerrada, devolver `%LOCALAPPDATA%\WolfCoreDev` desde `C:\Proyectos\respaldo-wolfcore-2026-11-29` y los volcados de las bases desde la misma carpeta. Antes de sobrescribir nada, pida a Claude que verifique la copia con huellas.
   5. **Su `php.ini`:** si hiciera falta, se devuelve desde la copia que se hizo al preparar el parche o desde el respaldo del paso 1.
-- Nada de esto toca FlyEnv ni mata procesos por nombre: los procesos propios se cierran por su PID.
+  6. **FlyEnv:** su respaldo está en `C:\Proyectos\respaldo-flyenv`; Claude no lo reinstala ni lo toca sin su «sí».
+- Nada de esto mata procesos por nombre: los procesos propios se cierran por su PID.
