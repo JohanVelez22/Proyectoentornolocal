@@ -107,6 +107,9 @@ export const en: Textos = {
       'herramientas.mejora_entrada_grande':
         'The image ({ancho}×{alto} px) is too large to enhance at that factor: the result would exceed {maximo}.',
       'herramientas.mejora_no_instalada': 'The AI enhancement program is not installed.',
+      'herramientas.ohmyposh_no_instalado': 'Oh My Posh is not installed: install it first.',
+      'herramientas.ohmyposh_alterado':
+        'The Oh My Posh program changed since it was installed, so your profile is not written. Install it again.',
       'herramientas.mejora_fallo': 'The enhancement program could not process the image.',
       'herramientas.mejora_plazo':
         'The enhancement took longer than {segundos} s and was cancelled.',

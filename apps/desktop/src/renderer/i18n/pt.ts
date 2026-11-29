@@ -111,6 +111,9 @@ export const pt: Textos = {
       'herramientas.mejora_entrada_grande':
         'A imagem ({ancho}×{alto} px) é grande demais para ser melhorada com esse fator: o resultado passaria de {maximo}.',
       'herramientas.mejora_no_instalada': 'O programa de melhoria com IA não está instalado.',
+      'herramientas.ohmyposh_no_instalado': 'O Oh My Posh não está instalado: instale-o primeiro.',
+      'herramientas.ohmyposh_alterado':
+        'O programa do Oh My Posh mudou desde a instalação, então o seu perfil não é gravado. Instale-o novamente.',
       'herramientas.mejora_fallo': 'O programa de melhoria não conseguiu processar a imagem.',
       'herramientas.mejora_plazo': 'A melhoria demorou mais de {segundos} s e foi cancelada.',
       'herramientas.mejora_cancelada': 'Melhoria cancelada.',

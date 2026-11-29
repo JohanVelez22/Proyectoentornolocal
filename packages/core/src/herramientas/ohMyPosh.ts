@@ -1,0 +1,171 @@
+import path from 'node:path';
+import { ErrorWolf } from '../errores';
+import { VERSION_OHMYPOSH } from '../catalogo/fuentes/ohmyposh';
+import {
+  aplicarPerfil,
+  bloquePerfil,
+  huellaPerfil,
+  leerPerfil,
+  vistaPreviaPerfil,
+  type VistaPerfil,
+} from './perfilPowerShell';
+
+/**
+ * Oh My Posh guiado (F6, idea 27): estado (programa del catálogo, perfiles de PowerShell, fuente
+ * Nerd Font) y escritura del `$PROFILE` con vista previa. No instala nada por sí mismo (la
+ * descarga la hace el instalador del catálogo, con huella) y nunca ejecuta el perfil.
+ */
+export const IDS_PERFIL_POWERSHELL = ['pwsh7', 'ps5'] as const;
+export type IdPerfilPowerShell = (typeof IDS_PERFIL_POWERSHELL)[number];
+export type AccionOhMyPosh = 'poner' | 'quitar';
+export type IntegridadOhMyPosh = 'ok' | 'alterado' | 'ausente';
+
+export interface PerfilPowerShellEstado {
+  id: IdPerfilPowerShell;
+  /** Nombre de la marca del programa (no se traduce). */
+  nombre: string;
+  /** El programa está instalado en este equipo. */
+  instalado: boolean;
+  ruta: string;
+  existe: boolean;
+  hayBloque: boolean;
+}
+
+export interface EstadoOhMyPosh {
+  instalado: boolean;
+  ejecutable: string | null;
+  version: string | null;
+  integridad: IntegridadOhMyPosh;
+  perfiles: PerfilPowerShellEstado[];
+  fuenteNerd: 'detectada' | 'no-detectada';
+  versionOficial: string;
+}
+
+export interface VistaOhMyPosh extends VistaPerfil {
+  perfil: IdPerfilPowerShell;
+}
+
+export interface DependenciasOhMyPosh {
+  /** Carpeta Documentos del usuario (null si no se pudo saber). */
+  documentos: () => Promise<string | null>;
+  /** Carpeta de inicio del usuario: desde ahí no se admiten enlaces en la ruta del perfil. */
+  inicio: string;
+  /** Programa instalado desde el catálogo (ruta absoluta y versión), o null. */
+  instalado: () => Promise<{ ruta: string; version: string } | null>;
+  integridad: () => Promise<IntegridadOhMyPosh>;
+  /** PowerShell 7 (`pwsh`) está instalado. */
+  hayPwsh7: () => Promise<boolean>;
+  /** Nombres de los archivos de fuentes instaladas. */
+  fuentes: () => Promise<string[]>;
+  hayNerdFont: (nombres: readonly string[]) => boolean;
+  ahora?: () => Date;
+}
+
+const NOMBRE: Record<IdPerfilPowerShell, string> = {
+  pwsh7: 'PowerShell 7',
+  ps5: 'Windows PowerShell',
+};
+const CARPETA: Record<IdPerfilPowerShell, string> = {
+  pwsh7: 'PowerShell',
+  ps5: 'WindowsPowerShell',
+};
+const ARCHIVO = 'Microsoft.PowerShell_profile.ps1';
+
+function argumentoInvalido(campo: string): ErrorWolf {
+  return new ErrorWolf('ia.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
+}
+
+export class OhMyPosh {
+  constructor(private readonly d: DependenciasOhMyPosh) {}
+
+  /** Ruta del perfil `CurrentUserCurrentHost` de ese PowerShell (solo se calcula, no se lee). */
+  private async rutaPerfil(id: IdPerfilPowerShell): Promise<string> {
+    if (!(IDS_PERFIL_POWERSHELL as readonly string[]).includes(id))
+      throw argumentoInvalido('perfil');
+    const docs = await this.d.documentos();
+    if (!docs) {
+      throw new ErrorWolf('agentes.config_ilegible', 'No se encontró la carpeta Documentos.', {
+        archivo: ARCHIVO,
+        motivo: 'sin_acceso',
+      });
+    }
+    return path.win32.join(docs, CARPETA[id], ARCHIVO);
+  }
+
+  async estado(): Promise<EstadoOhMyPosh> {
+    const [prog, integridad, pwsh7, fuentes] = await Promise.all([
+      this.d.instalado(),
+      this.d.integridad(),
+      this.d.hayPwsh7(),
+      this.d.fuentes().catch(() => [] as string[]),
+    ]);
+    const perfiles: PerfilPowerShellEstado[] = [];
+    for (const id of IDS_PERFIL_POWERSHELL) {
+      const instalado = id === 'ps5' ? true : pwsh7;
+      let ruta = '';
+      let existe = false;
+      let hayBloque = false;
+      try {
+        ruta = await this.rutaPerfil(id);
+        const texto = await leerPerfil(ruta, { raizSinEnlaces: this.d.inicio }).catch(() => null);
+        existe = texto !== null;
+        hayBloque = texto !== null && /^#\s*>>>\s*WolfCore Dev: Oh My Posh/m.test(texto);
+      } catch {
+        /* sin carpeta Documentos: el perfil se muestra sin ruta */
+      }
+      perfiles.push({ id, nombre: NOMBRE[id], instalado, ruta, existe, hayBloque });
+    }
+    return {
+      instalado: prog !== null,
+      ejecutable: prog?.ruta ?? null,
+      version: prog?.version ?? null,
+      integridad: prog === null ? 'ausente' : integridad,
+      perfiles,
+      fuenteNerd: this.d.hayNerdFont(fuentes) ? 'detectada' : 'no-detectada',
+      versionOficial: VERSION_OHMYPOSH,
+    };
+  }
+
+  /** El bloque que se escribiría: exige el programa instalado y sin alterar. */
+  private async bloque(accion: AccionOhMyPosh): Promise<string | null> {
+    if (accion !== 'poner' && accion !== 'quitar') throw argumentoInvalido('accion');
+    if (accion === 'quitar') return null;
+    const prog = await this.d.instalado();
+    if (!prog) {
+      throw new ErrorWolf('herramientas.ohmyposh_no_instalado', 'Oh My Posh no está instalado.');
+    }
+    if ((await this.d.integridad()) !== 'ok') {
+      throw new ErrorWolf(
+        'herramientas.ohmyposh_alterado',
+        'El programa cambió desde que se instaló: no se escribe en el perfil.',
+      );
+    }
+    return bloquePerfil({ ejecutable: prog.ruta });
+  }
+
+  /** Vista previa (no escribe nada). */
+  async vista(id: IdPerfilPowerShell, accion: AccionOhMyPosh): Promise<VistaOhMyPosh> {
+    const ruta = await this.rutaPerfil(id);
+    const bloque = await this.bloque(accion);
+    const v = await vistaPreviaPerfil(ruta, bloque, { raizSinEnlaces: this.d.inicio });
+    return { ...v, perfil: id };
+  }
+
+  /** Escribe EXACTAMENTE lo que mostró la vista previa (la huella la identifica). */
+  async aplicar(
+    id: IdPerfilPowerShell,
+    accion: AccionOhMyPosh,
+    huella: string,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    if (!/^[0-9a-f]{64}$/.test(huella)) throw argumentoInvalido('huella');
+    const ruta = await this.rutaPerfil(id);
+    const bloque = await this.bloque(accion);
+    return aplicarPerfil(ruta, bloque, {
+      raizSinEnlaces: this.d.inicio,
+      huellaEsperada: huella,
+      ...(this.d.ahora ? { ahora: this.d.ahora() } : {}),
+    });
+  }
+}
+
+export { huellaPerfil };

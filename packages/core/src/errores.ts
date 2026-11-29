@@ -184,6 +184,9 @@ export const PARAMETROS_ERROR = {
   'herramientas.svg_invalido': [],
   'herramientas.mejora_entrada_grande': ['ancho', 'alto', 'maximo'],
   'herramientas.mejora_no_instalada': [],
+  // F6: Oh My Posh guiado
+  'herramientas.ohmyposh_no_instalado': [],
+  'herramientas.ohmyposh_alterado': [],
   'herramientas.mejora_sin_gpu': [],
   'herramientas.mejora_fallo': [],
   'herramientas.mejora_plazo': ['segundos'],

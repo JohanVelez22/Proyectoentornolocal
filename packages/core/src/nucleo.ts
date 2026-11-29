@@ -386,6 +386,15 @@ import {
 } from './herramientas/mejoraIa';
 import { rutaSistema32 } from './plataforma/raizSistema';
 import {
+  OhMyPosh,
+  type AccionOhMyPosh,
+  type EstadoOhMyPosh,
+  type IdPerfilPowerShell,
+  type VistaOhMyPosh,
+} from './herramientas/ohMyPosh';
+import { carpetaDocumentos, fuentesInstaladas, hayNerdFont } from './plataforma/ohMyPoshWin';
+import { homedir } from 'node:os';
+import {
   calcularHashesRuta,
   leerInfoRuta,
   type HashesArchivo,
@@ -2943,6 +2952,64 @@ export class Nucleo {
       },
     });
     return this.mejoraIaServ;
+  }
+
+  private ohMyPoshServ?: OhMyPosh;
+
+  /** Oh My Posh guiado (F6): programa del catálogo y bloque del `$PROFILE`, con vista previa. */
+  private ohMyPosh(): OhMyPosh {
+    this.ohMyPoshServ ??= new OhMyPosh({
+      documentos: () => carpetaDocumentos(process.env),
+      inicio: process.env.USERPROFILE || homedir(),
+      instalado: async () => {
+        const [clave] = await this.instalador.instalados('ohmyposh');
+        const exe = ejecutableDe('ohmyposh');
+        return clave && exe
+          ? { ruta: path.join(this.rutas.bin('ohmyposh', clave), exe), version: clave }
+          : null;
+      },
+      integridad: async () => {
+        const [clave] = await this.instalador.instalados('ohmyposh');
+        return clave ? this.instalador.integridadEjecutable('ohmyposh', clave) : 'ausente';
+      },
+      hayPwsh7: async () =>
+        (await this.plataforma.terminalesInstaladas()).some((x) => x.id === 'pwsh'),
+      fuentes: () => fuentesInstaladas(process.env),
+      hayNerdFont,
+    });
+    return this.ohMyPoshServ;
+  }
+
+  ohMyPoshEstado(): Promise<EstadoOhMyPosh> {
+    return this.ohMyPosh().estado();
+  }
+
+  /**
+   * Instala Oh My Posh desde el catálogo (release oficial, URL y SHA-256 fijados). NUNCA pasa
+   * `confirmarSinHuella`: si faltara la huella, falla con `catalogo.sin_huella` sin descargar.
+   */
+  async ohMyPoshInstalar(): Promise<void> {
+    const v = (await this.catalogoVivo.listar('ohmyposh')).versiones[0];
+    if (!v) {
+      throw new ErrorWolf(
+        'catalogo.version_no_encontrada',
+        'No se encontró Oh My Posh en el catálogo.',
+        { servicio: 'ohmyposh', version: '' },
+      );
+    }
+    await this.instalador.instalar(v);
+  }
+
+  ohMyPoshVista(perfil: IdPerfilPowerShell, accion: AccionOhMyPosh): Promise<VistaOhMyPosh> {
+    return this.ohMyPosh().vista(perfil, accion);
+  }
+
+  ohMyPoshAplicar(
+    perfil: IdPerfilPowerShell,
+    accion: AccionOhMyPosh,
+    huella: string,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.ohMyPosh().aplicar(perfil, accion, huella);
   }
 
   mejoraEstado(): Promise<EstadoMejora> {
