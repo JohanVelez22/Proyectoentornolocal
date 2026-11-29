@@ -234,14 +234,19 @@ onBeforeUnmount(() => {
 
       <div>
         <div class="herr-etiqueta">{{ t.accion }}</div>
-        <NRadioGroup v-model:value="accion" @update:value="limpiarResultado">
-          <NRadioButton value="ico">{{ t.aIco }}</NRadioButton>
-          <NRadioButton value="png">{{ t.aPng }}</NRadioButton>
-          <NRadioButton value="comprimir">{{ t.comprimir }}</NRadioButton>
-          <NRadioButton value="redimensionar">{{ t.accionRedimensionar }}</NRadioButton>
-          <NRadioButton value="vectorizar">{{ t.accionVectorizar }}</NRadioButton>
-          <NRadioButton value="mejorar">{{ t.accionMejorar }}</NRadioButton>
-        </NRadioGroup>
+        <!-- Dos grupos con el mismo valor: seis botones juntos no caben en el panel. -->
+        <div class="acciones">
+          <NRadioGroup v-model:value="accion" @update:value="limpiarResultado">
+            <NRadioButton value="ico">{{ t.aIco }}</NRadioButton>
+            <NRadioButton value="png">{{ t.aPng }}</NRadioButton>
+            <NRadioButton value="comprimir">{{ t.comprimir }}</NRadioButton>
+          </NRadioGroup>
+          <NRadioGroup v-model:value="accion" @update:value="limpiarResultado">
+            <NRadioButton value="redimensionar">{{ t.accionRedimensionar }}</NRadioButton>
+            <NRadioButton value="vectorizar">{{ t.accionVectorizar }}</NRadioButton>
+            <NRadioButton value="mejorar">{{ t.accionMejorar }}</NRadioButton>
+          </NRadioGroup>
+        </div>
       </div>
 
       <div v-if="accion === 'ico'">
@@ -349,6 +354,11 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .origen {
   display: flex;
   gap: 16px;
