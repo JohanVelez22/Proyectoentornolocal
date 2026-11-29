@@ -898,18 +898,34 @@ export function confirmacionComboProbarIa(v: unknown): true {
 }
 
 /** `{confirmado: true, reemplazarAjenas?}` de `ia.comboAplicar`. */
-export function opcionesComboIa(v: unknown): { confirmado: true; reemplazarAjenas?: true } {
+export function opcionesComboIa(v: unknown): {
+  confirmado: true;
+  huella: string;
+  reemplazarAjenas?: true;
+  quitarClave?: true;
+} {
   const sinConfirmar = (): ErrorWolf =>
     new ErrorWolf(
       'ia.combo_sin_confirmar',
       'Confirme que quiere aplicar el combo al archivo .env del proyecto.',
     );
   if (v === undefined || v === null) throw sinConfirmar();
-  const o = opcionesIa(v, 'opciones', ['confirmado', 'reemplazarAjenas']);
+  const o = opcionesIa(v, 'opciones', ['confirmado', 'huella', 'reemplazarAjenas', 'quitarClave']);
+  if (typeof o['huella'] !== 'string' || !/^[0-9a-f]{64}$/.test(o['huella'])) {
+    if (o['confirmado'] !== true) throw sinConfirmar();
+    throw argumentoIa('huella');
+  }
   if (o['confirmado'] !== true) throw sinConfirmar();
-  return confirmacionOpcional(o['reemplazarAjenas'], 'reemplazarAjenas')
-    ? { confirmado: true, reemplazarAjenas: true }
-    : { confirmado: true };
+  return {
+    confirmado: true,
+    huella: o['huella'],
+    ...(confirmacionOpcional(o['reemplazarAjenas'], 'reemplazarAjenas')
+      ? { reemplazarAjenas: true as const }
+      : {}),
+    ...(confirmacionOpcional(o['quitarClave'], 'quitarClave')
+      ? { quitarClave: true as const }
+      : {}),
+  };
 }
 
 /* ───────────── Etapa C: agentes y commit sugerido ───────────── */

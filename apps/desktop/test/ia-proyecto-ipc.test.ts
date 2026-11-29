@@ -168,22 +168,39 @@ describe('IPC de reglas de IA y combos', () => {
     expect(ia.borrarCombo).not.toHaveBeenCalled();
     expect(ia.previsualizarCombo).not.toHaveBeenCalled();
 
-    for (const o of [undefined, null, {}, { confirmado: 'true' }, { confirmado: true, x: 1 }]) {
+    for (const o of [
+      undefined,
+      null,
+      {},
+      { huella: HUELLA },
+      { confirmado: 'true', huella: HUELLA },
+      { confirmado: true, huella: HUELLA, x: 1 },
+      { confirmado: true },
+      { confirmado: true, huella: 'zz' },
+      { confirmado: true, huella: HUELLA, quitarClave: 'si' },
+    ]) {
       const r = await llamar('ia.comboAplicar', 'tienda', 'combo-0a1b2c3d', o);
       expect(r.ok).toBe(false);
     }
     expect(ia.aplicarCombo).not.toHaveBeenCalled();
-    const r = await llamar('ia.comboAplicar', 'tienda', 'combo-0a1b2c3d', { confirmado: false });
+    const r = await llamar('ia.comboAplicar', 'tienda', 'combo-0a1b2c3d', {
+      confirmado: false,
+      huella: HUELLA,
+    });
     expect(r.error?.codigo).toBe('ia.combo_sin_confirmar');
 
     const ok = await llamar('ia.comboAplicar', 'tienda', 'combo-0a1b2c3d', {
       confirmado: true,
+      huella: HUELLA,
       reemplazarAjenas: true,
+      quitarClave: true,
     });
     expect(ok.ok).toBe(true);
     expect(ia.aplicarCombo).toHaveBeenCalledWith('tienda', 'combo-0a1b2c3d', {
       confirmado: true,
+      huella: HUELLA,
       reemplazarAjenas: true,
+      quitarClave: true,
     });
   });
 

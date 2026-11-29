@@ -1214,7 +1214,7 @@ export interface ApiEntorno {
     comboAplicar(
       sitioId: string,
       comboId: string,
-      opciones: { confirmado: true; reemplazarAjenas?: true },
+      opciones: { confirmado: true; huella: string; reemplazarAjenas?: true; quitarClave?: true },
     ): Promise<{ respaldo: boolean; conflictos: string[] }>;
   };
   mailpit: {
