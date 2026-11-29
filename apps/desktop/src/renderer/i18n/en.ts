@@ -3380,6 +3380,7 @@ export const en: Textos = {
       sinGit: 'Git is not installed. Install it (git-scm.com) and reopen this dialog.',
     },
     github: {
+      comprobando: 'Checking the connection with GitHub…',
       estadoGh: (usuario?: string) =>
         usuario ? `Connected with GitHub CLI as ${usuario}` : 'Connected with GitHub CLI',
       estadoToken: 'Connected with a personal token',
@@ -5530,6 +5531,8 @@ export const en: Textos = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `Checking for ${s} s. The firewall and antivirus checks can take up to 15 seconds.`,
     perfilesFirewall: {
       Private: 'private',
       Public: 'public',

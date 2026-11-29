@@ -811,6 +811,9 @@ export const deExtra: TextosParciales = {
     },
   },
   proyectos: {
+    github: {
+      comprobando: 'Verbindung zu GitHub wird geprüft …',
+    },
     asistente: {
       ruby: 'Ruby',
       maven: 'Maven',
@@ -1975,6 +1978,8 @@ export const deExtra: TextosParciales = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `Prüfung läuft seit ${s} s. Firewall und Virenschutz können bis zu 15 Sekunden dauern.`,
     perfilesFirewall: {
       Private: 'privat',
       Public: 'öffentlich',

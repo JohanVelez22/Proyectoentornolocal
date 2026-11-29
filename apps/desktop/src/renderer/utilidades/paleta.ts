@@ -3,7 +3,7 @@
 import type { Component } from 'vue';
 
 export type GrupoComando =
-  'navegacion' | 'servicios' | 'proyectos' | 'herramientas' | 'github' | 'general';
+  'navegacion' | 'servicios' | 'proyectos' | 'herramientas' | 'github' | 'general' | 'manual';
 
 export interface Comando {
   id: string;
@@ -25,7 +25,7 @@ export function normalizar(s: string): string {
 
 /**
  * Puntaje de `palabra` dentro de `texto` (ambos normalizados), o null si no aparece ni como
- * subsecuencia. Gana lo contiguo, y más aún al comienzo de una palabra.
+ * abreviatura de una palabra. Gana lo contiguo, y más aún al comienzo de una palabra.
  */
 function puntajePalabra(texto: string, palabra: string): number | null {
   const i = texto.indexOf(palabra);
@@ -33,16 +33,30 @@ function puntajePalabra(texto: string, palabra: string): number | null {
     const inicio = i === 0 || !/[a-z0-9]/.test(texto[i - 1]!);
     return 100 + palabra.length * 4 + (inicio ? 50 : 0) - Math.min(i, 30);
   }
-  // Subsecuencia: cada letra en orden; los huecos restan.
-  let pos = -1;
-  let huecos = 0;
-  for (const c of palabra) {
-    const sig = texto.indexOf(c, pos + 1);
-    if (sig < 0) return null;
-    if (pos >= 0) huecos += sig - pos - 1;
-    pos = sig;
+  // Subsecuencia (abreviatura: «ngx» → «nginx»), pero solo dentro de UNA palabra del texto y
+  // empezando por su primera letra. Antes valía repartida por todo el título, y «doc» encontraba
+  // «Idioma: Français» (d, o y c por separado) (G7).
+  if (palabra.length < 3) return null;
+  let mejor: number | null = null;
+  for (const token of texto.split(/[^a-z0-9]+/)) {
+    if (token === '' || token[0] !== palabra[0]) continue;
+    let pos = -1;
+    let huecos = 0;
+    let completo = true;
+    for (const c of palabra) {
+      const sig = token.indexOf(c, pos + 1);
+      if (sig < 0) {
+        completo = false;
+        break;
+      }
+      if (pos >= 0) huecos += sig - pos - 1;
+      pos = sig;
+    }
+    if (!completo) continue;
+    const puntaje = Math.max(1, 40 + palabra.length * 2 - huecos);
+    if (mejor === null || puntaje > mejor) mejor = puntaje;
   }
-  return Math.max(1, 40 + palabra.length * 2 - huecos);
+  return mejor;
 }
 
 /** Puntaje de la consulta (varias palabras, todas deben aparecer); null si no coincide. */
@@ -86,6 +100,7 @@ export const ORDEN_GRUPOS: readonly GrupoComando[] = [
   'herramientas',
   'github',
   'general',
+  'manual',
 ];
 
 /**

@@ -86,6 +86,11 @@ watch(
 
 const sinGit = computed(() => proyectos.disponibilidad !== null && !proyectos.disponibilidad.git);
 const conectado = computed(() => proyectos.conexion !== 'ninguna');
+/**
+ * La primera lectura (gh auth status) puede tardar: hasta que llega no se sabe nada y mostrar
+ * «Sin conexión» es engañoso (G3). Entonces se dice «Comprobando…».
+ */
+const comprobando = computed(() => conectando.value && proyectos.disponibilidad === null);
 
 async function instalarGh(): Promise<void> {
   const ok = await ejecutar('instalarGh', async () => {
@@ -266,7 +271,8 @@ function alCambiarVisible(v: boolean): void {
             <LogoGithub v-else />
           </NIcon>
           <div class="conexion-texto">
-            <strong v-if="proyectos.conexion === 'gh'">
+            <strong v-if="comprobando">{{ tg.comprobando }}</strong>
+            <strong v-else-if="proyectos.conexion === 'gh'">
               {{ tg.estadoGh(proyectos.disponibilidad?.usuario) }}
             </strong>
             <strong v-else-if="proyectos.conexion === 'token'">{{ tg.estadoToken }}</strong>
@@ -276,7 +282,7 @@ function alCambiarVisible(v: boolean): void {
             </template>
           </div>
           <div class="conexion-botones">
-            <template v-if="!conectado">
+            <template v-if="!conectado && !comprobando">
               <NButton
                 v-if="proyectos.disponibilidad && !proyectos.disponibilidad.gh"
                 size="small"

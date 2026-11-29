@@ -658,6 +658,9 @@ export const zhExtra: TextosParciales = {
     },
   },
   proyectos: {
+    github: {
+      comprobando: '正在检查与 GitHub 的连接…',
+    },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
     tarjeta: { verEnBases: '在数据库中查看' },
   },
@@ -1694,6 +1697,7 @@ export const zhExtra: TextosParciales = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) => `已检查 ${s} 秒。防火墙和杀毒软件的检查最长可能需要 15 秒。`,
     perfilesFirewall: {
       Private: '专用',
       Public: '公用',

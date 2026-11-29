@@ -708,6 +708,9 @@ export const hiExtra: TextosParciales = {
     },
   },
   proyectos: {
+    github: {
+      comprobando: 'GitHub से कनेक्शन जाँचा जा रहा है…',
+    },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
     tarjeta: { verEnBases: 'डेटाबेस में देखें' },
   },
@@ -1784,6 +1787,8 @@ export const hiExtra: TextosParciales = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `${s} सेकंड से जाँच जारी है। फ़ायरवॉल और एंटीवायरस की जाँच में 15 सेकंड तक लग सकते हैं।`,
     perfilesFirewall: {
       Private: 'निजी',
       Public: 'सार्वजनिक',

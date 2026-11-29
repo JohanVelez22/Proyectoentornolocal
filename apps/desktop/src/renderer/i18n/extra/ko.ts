@@ -737,6 +737,9 @@ export const koExtra: TextosParciales = {
     },
   },
   proyectos: {
+    github: {
+      comprobando: 'GitHub 연결을 확인하는 중…',
+    },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
     tarjeta: { verEnBases: '데이터베이스에서 보기' },
   },
@@ -1831,6 +1834,8 @@ export const koExtra: TextosParciales = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `${s}초째 검사 중입니다. 방화벽과 백신 검사는 최대 15초가 걸릴 수 있습니다.`,
     perfilesFirewall: {
       Private: '프라이빗',
       Public: '공용',

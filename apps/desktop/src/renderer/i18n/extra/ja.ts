@@ -765,6 +765,9 @@ export const jaExtra: TextosParciales = {
     },
   },
   proyectos: {
+    github: {
+      comprobando: 'GitHub への接続を確認しています…',
+    },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
     tarjeta: { verEnBases: 'データベースで表示' },
   },
@@ -1886,6 +1889,8 @@ export const jaExtra: TextosParciales = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `${s} 秒間確認しています。ファイアウォールとウイルス対策の確認には最大 15 秒かかる場合があります。`,
     perfilesFirewall: {
       Private: 'プライベート',
       Public: 'パブリック',

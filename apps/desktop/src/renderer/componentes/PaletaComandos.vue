@@ -2,14 +2,26 @@
 import {
   Albums,
   ArrowForward,
+  ChevronBack,
+  ChevronForward,
   Construct,
+  HelpCircleOutline,
   LogoGithub,
   Search,
   Settings,
   Toggle,
 } from '@vicons/ionicons5';
 import { NIcon, NInput, NModal } from 'naive-ui';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue';
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+  type Component,
+} from 'vue';
 import { useRouter, type RouteLocationRaw } from 'vue-router';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
@@ -90,6 +102,25 @@ const comandos = computed<Comando[]>(() => {
       ejecutar: () => irA(a.destino),
     });
   }
+  // Atrás y adelante por el historial de pantallas (también Alt+←/→).
+  r.push(
+    {
+      id: 'historial-atras',
+      grupo: 'navegacion',
+      icono: ChevronBack,
+      titulo: textos.barra.atras,
+      claves: 'back atras anterior',
+      ejecutar: () => router.back(),
+    },
+    {
+      id: 'historial-adelante',
+      grupo: 'navegacion',
+      icono: ChevronForward,
+      titulo: textos.barra.adelante,
+      claves: 'forward adelante siguiente',
+      ejecutar: () => router.forward(),
+    },
+  );
   for (const s of servicios.visibles) {
     if (s.estado === 'externo') continue;
     r.push({
@@ -244,25 +275,62 @@ const ICONO_GRUPO: Record<GrupoComando, Component> = {
   herramientas: Construct,
   github: LogoGithub,
   general: Settings,
+  manual: HelpCircleOutline,
 };
 
-/** Sin consulta, los comandos van agrupados bajo un encabezado; con ella, por relevancia. */
+/**
+ * Secciones del manual que responden a lo escrito (G1). El manual (unos 160 KB) se carga la
+ * primera vez que se busca algo, no al arrancar la aplicación.
+ */
+const delManual = shallowRef<Comando[]>([]);
+async function buscarEnElManual(q: string): Promise<void> {
+  if (q.trim().length < 3) {
+    delManual.value = [];
+    return;
+  }
+  const { buscarEnManual } = await import('../utilidades/manual');
+  if (consulta.value !== q) return; // se siguió escribiendo: otra búsqueda toma el relevo
+  delManual.value = buscarEnManual(q, 4).map((r) => ({
+    id: `manual-${r.id}`,
+    grupo: 'manual' as const,
+    titulo: `${r.capitulo} › ${r.titulo}`,
+    detalle: r.contexto,
+    ejecutar: () =>
+      void router.push({
+        name: 'ayuda',
+        params: { capitulo: r.capituloId },
+        ...(r.ancla ? { hash: `#${r.ancla}` } : {}),
+      }),
+  }));
+}
+
+/** Sin consulta, los comandos van agrupados bajo un encabezado; con ella, por relevancia y al final el manual. */
 const resultados = computed(() => {
   const encontrados = filtrarComandos(comandos.value, consulta.value);
-  return consulta.value.trim() ? encontrados : agruparComandos(encontrados);
+  return consulta.value.trim()
+    ? [...encontrados, ...delManual.value]
+    : agruparComandos(encontrados);
 });
 
 function conEncabezado(i: number): boolean {
-  if (consulta.value.trim()) return false;
-  return i === 0 || resultados.value[i - 1]!.grupo !== resultados.value[i]!.grupo;
+  const c = resultados.value[i]!;
+  if (consulta.value.trim()) {
+    // Buscando solo se rotulan las secciones del manual, que no son comandos.
+    return c.grupo === 'manual' && (i === 0 || resultados.value[i - 1]!.grupo !== 'manual');
+  }
+  return i === 0 || resultados.value[i - 1]!.grupo !== c.grupo;
 }
+const encabezadoDe = (g: GrupoComando): string =>
+  g === 'manual' ? textos.ayuda.grupoManual : t.grupos[g];
 
-watch(consulta, () => {
+watch(consulta, (q) => {
   seleccion.value = 0;
+  void buscarEnElManual(q);
 });
 watch(visible, (v) => {
   if (v) {
     consulta.value = '';
+    delManual.value = [];
     seleccion.value = 0;
     // Los workspaces y su estado al abrir la paleta (sin esperar a visitar Inicio).
     void workspaces.cargar().catch(() => undefined);
@@ -338,7 +406,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
       <ul v-if="resultados.length" id="paleta-lista" ref="lista" class="lista" role="listbox">
         <template v-for="(c, i) in resultados" :key="c.id">
           <li v-if="conEncabezado(i)" class="encabezado-grupo" role="presentation">
-            {{ t.grupos[c.grupo] }}
+            {{ encabezadoDe(c.grupo) }}
           </li>
           <li
             role="option"

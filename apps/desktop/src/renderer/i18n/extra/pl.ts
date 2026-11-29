@@ -777,6 +777,9 @@ export const plExtra: TextosParciales = {
     },
   },
   proyectos: {
+    github: {
+      comprobando: 'Sprawdzanie połączenia z GitHub…',
+    },
     asistente: {
       ruby: 'Ruby',
       maven: 'Maven',
@@ -1932,6 +1935,8 @@ export const plExtra: TextosParciales = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `Sprawdzanie trwa ${s} s. Kontrola zapory i antywirusa może potrwać do 15 sekund.`,
     perfilesFirewall: {
       Private: 'prywatny',
       Public: 'publiczny',

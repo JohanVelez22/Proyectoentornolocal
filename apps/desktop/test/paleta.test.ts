@@ -55,6 +55,20 @@ describe('paleta de comandos', () => {
     expect(s[0]).toBe('ir-servicios');
   });
 
+  it('«doc» no encuentra «Idioma: Français»: la abreviatura vale solo dentro de una palabra (G7)', () => {
+    const idiomas = [
+      c('idioma-fr', 'Idioma: Français'),
+      c('idioma-cs', 'Idioma: Čeština'),
+      c('idioma-de', 'Idioma: Deutsch'),
+      c('doctor', 'Ir a Doctor'),
+      c('docs', 'Conversor de documentos'),
+    ];
+    expect(ids(filtrarComandos(idiomas, 'doc'))).toEqual(['doctor', 'docs']);
+    // Una abreviatura de una sola palabra sigue valiendo, y dos letras ya no son difusas.
+    expect(ids(filtrarComandos(COMANDOS, 'ngx'))).toEqual(['enc-nginx']);
+    expect(filtrarComandos(COMANDOS, 'ix')).toEqual([]);
+  });
+
   it('el comienzo de una palabra gana a una coincidencia en medio', () => {
     const a = puntuar({ titulo: 'Encender PHP' }, 'php')!;
     const b = puntuar({ titulo: 'Abrir aphpx' }, 'php')!;

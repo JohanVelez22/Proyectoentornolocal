@@ -3408,6 +3408,7 @@ export const pt: Textos = {
       sinGit: 'O Git não está instalado. Instale-o (git-scm.com) e abra esta janela de novo.',
     },
     github: {
+      comprobando: 'Verificando a conexão com o GitHub…',
       estadoGh: (usuario?: string) =>
         usuario ? `Conectado com o GitHub CLI como ${usuario}` : 'Conectado com o GitHub CLI',
       estadoToken: 'Conectado com um token pessoal',
@@ -5574,6 +5575,8 @@ export const pt: Textos = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `Verificando há ${s} s. O firewall e o antivírus podem levar até 15 segundos.`,
     perfilesFirewall: {
       Private: 'privado',
       Public: 'público',

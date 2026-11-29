@@ -743,6 +743,9 @@ export const idExtra: TextosParciales = {
     },
   },
   proyectos: {
+    github: {
+      comprobando: 'Memeriksa koneksi ke GitHub…',
+    },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
     tarjeta: { verEnBases: 'Lihat di Basis data' },
   },
@@ -1865,6 +1868,8 @@ export const idExtra: TextosParciales = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `Sudah memeriksa selama ${s} dtk. Pemeriksaan firewall dan antivirus dapat memakan waktu hingga 15 detik.`,
     perfilesFirewall: {
       Private: 'pribadi',
       Public: 'publik',

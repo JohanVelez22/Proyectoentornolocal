@@ -784,6 +784,9 @@ export const itExtra: TextosParciales = {
     },
   },
   proyectos: {
+    github: {
+      comprobando: 'Verifica della connessione a GitHub…',
+    },
     asistente: {
       ruby: 'Ruby',
       maven: 'Maven',
@@ -1935,6 +1938,8 @@ export const itExtra: TextosParciales = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `Controllo in corso da ${s} s. Firewall e antivirus possono richiedere fino a 15 secondi.`,
     perfilesFirewall: {
       Private: 'privato',
       Public: 'pubblico',

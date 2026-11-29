@@ -11,7 +11,7 @@ import {
   NTag,
   useMessage,
 } from 'naive-ui';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { Hallazgo, Reparacion } from '../../shared/api';
 import { api } from '../api';
@@ -154,6 +154,29 @@ function confirmarConfianza(): void {
   });
 }
 
+/**
+ * La revisión tarda lo que tarda su área más lenta (el cortafuegos o el antivirus, hasta unos 15 s):
+ * pasados 3 s se dice cuánto lleva y por qué, para que no parezca colgada (G8).
+ */
+const segundosRevisando = ref(0);
+let relojRevision: ReturnType<typeof setInterval> | null = null;
+watch(
+  () => doctor.revisando,
+  (r) => {
+    if (relojRevision) clearInterval(relojRevision);
+    relojRevision = null;
+    segundosRevisando.value = 0;
+    if (!r) return;
+    const inicio = Date.now();
+    relojRevision = setInterval(() => {
+      segundosRevisando.value = Math.floor((Date.now() - inicio) / 1000);
+    }, 1000);
+  },
+);
+onBeforeUnmount(() => {
+  if (relojRevision) clearInterval(relojRevision);
+});
+
 const conf = computed(() => doctor.confianza);
 const firefoxInactivos = computed(() => conf.value?.firefox.some((p) => !p.activo) ?? false);
 const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) ?? false);
@@ -174,6 +197,10 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
         {{ doctor.revisando ? t.revisando : t.revisarAhora }}
       </NButton>
     </div>
+
+    <p v-if="doctor.revisando && segundosRevisando >= 3" class="revisando-lento" role="status">
+      {{ t.revisandoLento(segundosRevisando) }}
+    </p>
 
     <EstadoVacio
       v-if="doctor.hallazgos.length === 0"
@@ -372,6 +399,11 @@ h3 {
   gap: 6px;
   margin: 0;
   font-size: 15px;
+}
+.revisando-lento {
+  margin: 0 0 var(--wc-esp-3);
+  font-size: var(--wc-texto-sm);
+  opacity: 0.8;
 }
 .sin-ca-accion {
   margin-top: var(--wc-esp-2);

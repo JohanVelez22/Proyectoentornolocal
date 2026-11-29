@@ -796,6 +796,9 @@ export const nlExtra: TextosParciales = {
     },
   },
   proyectos: {
+    github: {
+      comprobando: 'Verbinding met GitHub controleren…',
+    },
     asistente: {
       ruby: 'Ruby',
       maven: 'Maven',
@@ -1950,6 +1953,8 @@ export const nlExtra: TextosParciales = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `Controle bezig sinds ${s} s. De controles van firewall en antivirus kunnen tot 15 seconden duren.`,
     perfilesFirewall: {
       Private: 'privé',
       Public: 'openbaar',

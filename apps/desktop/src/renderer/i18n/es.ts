@@ -3387,7 +3387,7 @@ export const es = {
       pestanas: { github: 'GitHub', url: 'URL de Git', carpeta: 'Carpeta' },
       destino: 'Carpeta de destino',
       destinoAyuda: (base: string) =>
-        `Se clona en ${base}. Para otro lugar, use "Elegir carpeta…".`,
+        `Se clona en ${base}. Para otro lugar, use «Elegir carpeta…».`,
       nombreCarpeta: 'Nombre de la carpeta',
       nombrePlaceholder: 'mi-proyecto',
       elegirDestino: 'Elegir carpeta…',
@@ -3401,6 +3401,7 @@ export const es = {
       sinGit: 'Git no está instalado. Instálelo (git-scm.com) y vuelva a abrir este diálogo.',
     },
     github: {
+      comprobando: 'Comprobando la conexión con GitHub…',
       estadoGh: (usuario?: string) =>
         usuario ? `Conectado con GitHub CLI como ${usuario}` : 'Conectado con GitHub CLI',
       estadoToken: 'Conectado con un token personal',
@@ -3412,7 +3413,7 @@ export const es = {
       ghInstalado: 'GitHub CLI instalado. Ahora inicie sesión.',
       iniciarSesion: 'Iniciar sesión',
       sesionAbierta:
-        'Se abrió una ventana para iniciar sesión. Cuando termine, presione "Comprobar de nuevo".',
+        'Se abrió una ventana para iniciar sesión. Cuando termine, presione «Comprobar de nuevo».',
       comprobar: 'Comprobar de nuevo',
       usarToken: 'Usar un token',
       token: 'Token personal de GitHub',
@@ -5559,6 +5560,8 @@ export const es = {
     },
   },
   doctor: {
+    revisandoLento: (s: number): string =>
+      `Revisando desde hace ${s} s. El cortafuegos y el antivirus pueden tardar hasta 15 segundos.`,
     perfilesFirewall: {
       Private: 'privado',
       Public: 'público',

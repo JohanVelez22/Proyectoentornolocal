@@ -99,6 +99,37 @@ describe('diseño y uso (G1a)', () => {
     );
   });
 
+  it('T1: las herramientas a las que se llega desde otra pantalla (o pestaña) ofrecen «Volver a…»', () => {
+    const v = fuente('vistas', 'Herramientas.vue');
+    expect(v).toContain('origenNavegacion');
+    expect(v).toContain('volverAlOrigen(router)');
+    expect(v).toContain('textos.barra.volverA(textos.nav[venia])');
+    // Dentro de la misma herramienta (la guía HTTP lleva al cliente): vuelve a la pestaña.
+    expect(v).toContain('volverPestana');
+    expect(v).toContain('volverA(t.pestanas[volverPestana');
+  });
+
+  it('QA G6/G3/G8: Esc cierra también el editor de código, GitHub dice «Comprobando…» y el Doctor cuenta los segundos', () => {
+    expect(fuente('vistas', 'Herramientas.vue')).toContain(':close-on-esc="true"');
+    const agregar = fuente('componentes', 'AgregarProyecto.vue');
+    expect(agregar).toContain('const comprobando = computed(');
+    expect(agregar).toContain('tg.comprobando');
+    const doctor = fuente('vistas', 'Doctor.vue');
+    expect(doctor).toContain('t.revisandoLento(segundosRevisando)');
+    expect(diccionarios.es.doctor.revisandoLento(7)).toContain('7 s');
+    expect(diccionarios.es.proyectos.github.comprobando).toBe(
+      'Comprobando la conexión con GitHub…',
+    );
+  });
+
+  it('G-3: la paleta busca también en el manual (con su encabezado) y lleva a Atrás y Adelante', () => {
+    const p = fuente('componentes', 'PaletaComandos.vue');
+    expect(p).toContain("await import('../utilidades/manual')");
+    expect(p).toContain("grupo: 'manual'");
+    expect(p).toContain("id: 'historial-atras'");
+    expect(p).toContain("id: 'historial-adelante'");
+  });
+
   it('M4: se reserva abajo el hueco de Lobo para que no tape el último botón', () => {
     expect(fuente('estilos.css')).toMatch(/--wc-hueco-lobo:\s*56px/);
     expect(fuente('componentes', 'Marco.vue')).toMatch(

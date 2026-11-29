@@ -750,6 +750,9 @@ export const trExtra: TextosParciales = {
     },
   },
   proyectos: {
+    github: {
+      comprobando: 'GitHub bağlantısı denetleniyor…',
+    },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
     tarjeta: { verEnBases: 'Veritabanlarında görüntüle' },
   },
@@ -1864,6 +1867,8 @@ export const trExtra: TextosParciales = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `${s} sn’dir denetleniyor. Güvenlik duvarı ve antivirüs denetimleri 15 saniyeye kadar sürebilir.`,
     perfilesFirewall: {
       Private: 'özel',
       Public: 'genel',

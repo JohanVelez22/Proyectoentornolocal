@@ -763,6 +763,9 @@ export const ruExtra: TextosParciales = {
     },
   },
   proyectos: {
+    github: {
+      comprobando: 'Проверка подключения к GitHub…',
+    },
     asistente: {
       ruby: 'Ruby',
       maven: 'Maven',
@@ -1917,6 +1920,8 @@ export const ruExtra: TextosParciales = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `Проверка идёт уже ${s} с. Брандмауэр и антивирус могут занимать до 15 секунд.`,
     perfilesFirewall: {
       Private: 'частный',
       Public: 'общедоступный',

@@ -3499,6 +3499,7 @@ export const fr: Textos = {
         'Git n’est pas installé. Installez-le (git-scm.com) et rouvrez cette boîte de dialogue.',
     },
     github: {
+      comprobando: 'Vérification de la connexion à GitHub…',
       estadoGh: (usuario?: string) =>
         usuario ? `Connecté avec GitHub CLI en tant que ${usuario}` : 'Connecté avec GitHub CLI',
       estadoToken: 'Connecté avec un jeton personnel',
@@ -5709,6 +5710,8 @@ export const fr: Textos = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `Vérification en cours depuis ${s} s. Le pare-feu et l’antivirus peuvent prendre jusqu’à 15 secondes.`,
     perfilesFirewall: {
       Private: 'privé',
       Public: 'public',

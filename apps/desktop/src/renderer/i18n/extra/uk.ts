@@ -765,6 +765,9 @@ export const ukExtra: TextosParciales = {
     },
   },
   proyectos: {
+    github: {
+      comprobando: 'Перевірка з’єднання з GitHub…',
+    },
     asistente: {
       ruby: 'Ruby',
       maven: 'Maven',
@@ -1914,6 +1917,8 @@ export const ukExtra: TextosParciales = {
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `Перевірка триває ${s} с. Перевірка брандмауера й антивірусу може тривати до 15 секунд.`,
     perfilesFirewall: {
       Private: 'приватний',
       Public: 'загальний',

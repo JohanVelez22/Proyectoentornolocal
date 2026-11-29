@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   Archive,
+  ArrowBack,
   Book,
   Brush,
   Create,
@@ -29,9 +30,20 @@ import {
   Videocam,
   Wifi,
 } from '@vicons/ionicons5';
-import { NDrawer, NDrawerContent, NEmpty, NIcon, NInput, NTab, NTabs, useDialog } from 'naive-ui';
+import {
+  NButton,
+  NDrawer,
+  NDrawerContent,
+  NEmpty,
+  NIcon,
+  NInput,
+  NTab,
+  NTabs,
+  useDialog,
+} from 'naive-ui';
 import { computed, defineAsyncComponent, ref, watch, type Component } from 'vue';
-import { onBeforeRouteLeave } from 'vue-router';
+import { onBeforeRouteLeave, useRouter } from 'vue-router';
+import { origenNavegacion, volverAlOrigen } from '../composables/origenNavegacion';
 import IlustracionVacia from '../componentes/IlustracionVacia.vue';
 import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
@@ -139,7 +151,16 @@ function textoDe(tarjeta: string): { nombre: string; descripcion: string } {
 
 const busqueda = ref('');
 /** Tarjeta abierta en el cajón y, si tiene pestañas, la herramienta que se ve. */
+const router = useRouter();
 const abierta = ref<string | null>(null);
+/**
+ * «Volver a …»: si se llegó a esta herramienta desde otra pantalla (una guía, un aviso, la paleta),
+ * el cajón ofrece volver a ella con su nombre. Solo vale para la primera herramienta abierta así.
+ */
+const volverDesde = ref<string | null>(null);
+let primeraSolicitud = true;
+/** Pestaña de la que se saltó a otra de la misma herramienta (p. ej. de la guía HTTP al cliente). */
+const volverPestana = ref<string | null>(null);
 const herramienta = ref<string | null>(null);
 
 const normalizar = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -175,6 +196,20 @@ watch(
     solicitudes.herramienta = null;
     const destino = resolverHerramienta(c);
     if (!destino) return;
+    const venia = origenNavegacion.seccion;
+    volverDesde.value =
+      primeraSolicitud && venia && origenNavegacion.nombre !== 'herramientas'
+        ? textos.barra.volverA(textos.nav[venia])
+        : null;
+    primeraSolicitud = false;
+    // Dentro de la misma herramienta ya abierta (la guía HTTP lleva al cliente): «Volver» a la pestaña.
+    volverPestana.value =
+      abierta.value === destino.tarjeta &&
+      herramienta.value !== null &&
+      destino.herramienta !== undefined &&
+      destino.herramienta !== herramienta.value
+        ? herramienta.value
+        : null;
     // Cambiar de herramienta desde Ctrl+K con cambios sin guardar en el editor: se pregunta antes.
     if (herramienta.value === 'editor' && destino.herramienta !== 'editor') {
       void confirmarSalida().then((ok) => {
@@ -226,6 +261,23 @@ const ancha = computed(
 );
 const esEditor = computed(() => herramienta.value === 'editor');
 
+/** Cierra el cajón (pidiendo confirmar si el editor tiene cambios) y vuelve a donde se estaba. */
+/** Vuelve a la pestaña de la que se vino (la guía, por ejemplo). */
+function volverAPestana(): void {
+  if (volverPestana.value) herramienta.value = volverPestana.value;
+  volverPestana.value = null;
+}
+
+function volverAOrigen(): void {
+  void confirmarSalida().then((ok) => {
+    if (!ok) return;
+    abierta.value = null;
+    herramienta.value = null;
+    volverDesde.value = null;
+    volverAlOrigen(router);
+  });
+}
+
 onBeforeRouteLeave(() => confirmarSalida());
 </script>
 
@@ -275,10 +327,27 @@ onBeforeRouteLeave(() => confirmarSalida());
       v-model:show="visible"
       :width="ancha ? 'min(1000px, 92vw)' : 'min(620px, 92vw)'"
       placement="right"
-      :close-on-esc="!esEditor"
+      :close-on-esc="true"
       :mask-closable="!esEditor"
     >
-      <NDrawerContent v-if="abierta && herramienta" :title="textoDe(abierta).nombre" closable>
+      <NDrawerContent v-if="abierta && herramienta" closable>
+        <template #header>
+          <div class="cabeza-herramienta">
+            <NButton v-if="volverPestana" size="tiny" quaternary @click="volverAPestana">
+              <template #icon
+                ><NIcon><ArrowBack /></NIcon
+              ></template>
+              {{ textos.barra.volverA(t.pestanas[volverPestana as keyof typeof t.pestanas]) }}
+            </NButton>
+            <NButton v-else-if="volverDesde" size="tiny" quaternary @click="volverAOrigen">
+              <template #icon
+                ><NIcon><ArrowBack /></NIcon
+              ></template>
+              {{ volverDesde }}
+            </NButton>
+            <span>{{ textoDe(abierta).nombre }}</span>
+          </div>
+        </template>
         <NTabs
           v-if="pestanas.length"
           v-model:value="herramienta"
@@ -286,6 +355,7 @@ onBeforeRouteLeave(() => confirmarSalida());
           size="small"
           class="pestanas"
           :aria-label="textoDe(abierta).nombre"
+          @update:value="volverPestana = null"
         >
           <NTab v-for="p in pestanas" :key="p" :name="p">{{
             t.pestanas[p as keyof typeof t.pestanas]
@@ -324,6 +394,12 @@ onBeforeRouteLeave(() => confirmarSalida());
 }
 .pestanas {
   margin-bottom: 12px;
+}
+.cabeza-herramienta {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-3);
+  min-width: 0;
 }
 .tarjeta {
   display: flex;
