@@ -77,6 +77,15 @@ export const koExtra: TextosParciales = {
       'ia.combo_invalido':
         '콤보가 올바르지 않습니다. 이름, 제공업체, 모델, 에이전트, 예비를 확인해 주세요.',
       'ia.combo_no_existe': '콤보가 더 이상 존재하지 않습니다.',
+      'lobo.pregunta_invalida': '800자 이내로 질문을 입력해 주세요.',
+      'lobo.datos_sensibles':
+        '질문에 키나 비밀 정보가 포함된 것으로 보입니다. 아무것도 전송되지 않았습니다.',
+      'lobo.nube_sin_confirmar':
+        '클라우드 제공업체를 사용하려면 먼저 안내를 수락해 주세요. 질문이 이 컴퓨터 밖으로 전송됩니다.',
+      'lobo.sin_modelo_local':
+        '사용할 수 있는 로컬 Ollama 모델이 없습니다. Ollama를 켜고 모델을 설치하거나 클라우드 제공업체를 선택해 주세요.',
+      'lobo.sin_respuesta': '어시스턴트가 응답하지 않았습니다. 다시 시도해 주세요.',
+      'lobo.argumento_invalido': '잘못된 값입니다({campo}).',
       'ia.combo_sin_confirmar': '콤보를 프로젝트의 .env 파일에 적용하는 것을 확인해 주세요.',
       'ia.combo_datos_sensibles':
         '텍스트에 키나 비밀 정보가 있는 것으로 보입니다. 제공업체에는 아무것도 전송되지 않았습니다.',

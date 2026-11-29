@@ -89,6 +89,15 @@ export const plExtra: TextosParciales = {
       'ia.combo_invalido':
         'Zestaw jest nieprawidłowy: sprawdź nazwę, dostawcę, model, agenta i rezerwowych.',
       'ia.combo_no_existe': 'Zestaw już nie istnieje.',
+      'lobo.pregunta_invalida': 'Wpisz pytanie o długości do 800 znaków.',
+      'lobo.datos_sensibles':
+        'Pytanie wygląda na zawierające klucz lub sekret: nic nie zostało wysłane.',
+      'lobo.nube_sin_confirmar':
+        'Aby użyć dostawcy w chmurze, najpierw zaakceptuj ostrzeżenie: pytanie opuszcza ten komputer.',
+      'lobo.sin_modelo_local':
+        'Brak lokalnego modelu Ollama: uruchom Ollama i zainstaluj model albo wybierz dostawcę w chmurze.',
+      'lobo.sin_respuesta': 'Asystent nie zwrócił odpowiedzi. Spróbuj ponownie.',
+      'lobo.argumento_invalido': 'Nieprawidłowa wartość ({campo}).',
       'ia.combo_sin_confirmar': 'Potwierdź, że chcesz zastosować zestaw do pliku .env projektu.',
       'ia.combo_datos_sensibles':
         'Tekst wygląda na zawierający klucz lub sekret: nic nie zostało wysłane do dostawcy.',

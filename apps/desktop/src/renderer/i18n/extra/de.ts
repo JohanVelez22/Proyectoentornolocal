@@ -88,6 +88,15 @@ export const deExtra: TextosParciales = {
       'ia.combo_invalido':
         'Die Kombination ist ungültig: Prüfen Sie Name, Anbieter, Modell, Agent und Ersatzanbieter.',
       'ia.combo_no_existe': 'Die Kombination existiert nicht mehr.',
+      'lobo.pregunta_invalida': 'Geben Sie eine Frage mit höchstens 800 Zeichen ein.',
+      'lobo.datos_sensibles':
+        'Die Frage scheint einen Schlüssel oder ein Geheimnis zu enthalten: Es wurde nichts gesendet.',
+      'lobo.nube_sin_confirmar':
+        'Um einen Cloud-Anbieter zu nutzen, bestätigen Sie zuerst den Hinweis: Ihre Frage verlässt diesen Computer.',
+      'lobo.sin_modelo_local':
+        'Es ist kein lokales Ollama-Modell verfügbar: Starten Sie Ollama und installieren Sie ein Modell oder wählen Sie einen Cloud-Anbieter.',
+      'lobo.sin_respuesta': 'Der Assistent hat keine Antwort geliefert. Versuchen Sie es erneut.',
+      'lobo.argumento_invalido': 'Ungültiger Wert ({campo}).',
       'ia.combo_sin_confirmar':
         'Bestätigen Sie, dass die Kombination auf die .env-Datei des Projekts angewendet werden soll.',
       'ia.combo_datos_sensibles':

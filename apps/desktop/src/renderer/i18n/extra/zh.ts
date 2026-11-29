@@ -70,6 +70,13 @@ export const zhExtra: TextosParciales = {
       'ia.reglas_demasiado_grande': '文件过大（超过 1 MiB）：未做任何更改。',
       'ia.combo_invalido': '组合无效：请检查名称、提供商、模型、智能体和备用项。',
       'ia.combo_no_existe': '该组合已不存在。',
+      'lobo.pregunta_invalida': '请输入不超过 800 个字符的问题。',
+      'lobo.datos_sensibles': '问题似乎包含密钥或机密信息：未发送任何内容。',
+      'lobo.nube_sin_confirmar': '要使用云提供商，请先接受提示：您的问题将离开这台电脑。',
+      'lobo.sin_modelo_local':
+        '没有可用的本地 Ollama 模型：请启动 Ollama 并安装模型，或选择云提供商。',
+      'lobo.sin_respuesta': '助手没有返回任何回答。请重试。',
+      'lobo.argumento_invalido': '值无效（{campo}）。',
       'ia.combo_sin_confirmar': '请确认要将该组合应用到项目的 .env 文件。',
       'ia.combo_datos_sensibles': '文本似乎包含密钥或机密信息：未向提供商发送任何内容。',
       'actualizador.sin_clave': '更新已关闭：此版本未配置发布密钥。',

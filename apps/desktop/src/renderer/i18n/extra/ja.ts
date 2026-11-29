@@ -81,6 +81,15 @@ export const jaExtra: TextosParciales = {
       'ia.combo_invalido':
         'コンボが無効です。名前、プロバイダー、モデル、エージェント、予備をご確認ください。',
       'ia.combo_no_existe': 'コンボは既に存在しません。',
+      'lobo.pregunta_invalida': '800 文字以内で質問を入力してください。',
+      'lobo.datos_sensibles':
+        '質問にキーまたはシークレットが含まれているようです。何も送信されませんでした。',
+      'lobo.nube_sin_confirmar':
+        'クラウドプロバイダーを使うには、先に注意事項を承諾してください。質問はこのコンピューターの外に送信されます。',
+      'lobo.sin_modelo_local':
+        '利用できるローカルの Ollama モデルがありません。Ollama を起動してモデルをインストールするか、クラウドプロバイダーを選択してください。',
+      'lobo.sin_respuesta': 'アシスタントから応答がありませんでした。もう一度お試しください。',
+      'lobo.argumento_invalido': '無効な値です（{campo}）。',
       'ia.combo_sin_confirmar':
         'コンボをプロジェクトの .env ファイルに適用することを確認してください。',
       'ia.combo_datos_sensibles':

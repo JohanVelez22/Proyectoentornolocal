@@ -85,6 +85,15 @@ export const itExtra: TextosParciales = {
       'ia.combo_invalido':
         'Il combo non è valido: controlli nome, provider, modello, agente e riserve.',
       'ia.combo_no_existe': 'Il combo non esiste più.',
+      'lobo.pregunta_invalida': 'Scriva una domanda di al massimo 800 caratteri.',
+      'lobo.datos_sensibles':
+        'La domanda sembra contenere una chiave o un segreto: non è stato inviato nulla.',
+      'lobo.nube_sin_confirmar':
+        'Per usare un provider cloud, accetti prima l’avviso: la domanda esce da questo computer.',
+      'lobo.sin_modelo_local':
+        'Nessun modello Ollama locale disponibile: avvii Ollama e installi un modello, oppure scelga un provider cloud.',
+      'lobo.sin_respuesta': 'L’assistente non ha restituito alcuna risposta. Riprovi.',
+      'lobo.argumento_invalido': 'Valore non valido ({campo}).',
       'ia.combo_sin_confirmar': 'Confermi di voler applicare il combo al file .env del progetto.',
       'ia.combo_datos_sensibles':
         'Il testo sembra contenere una chiave o un segreto: non è stato inviato nulla al provider.',

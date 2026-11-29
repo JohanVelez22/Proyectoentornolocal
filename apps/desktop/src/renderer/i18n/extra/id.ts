@@ -79,6 +79,15 @@ export const idExtra: TextosParciales = {
       'ia.reglas_demasiado_grande': 'Berkas terlalu besar (lebih dari 1 MiB): tidak diubah.',
       'ia.combo_invalido': 'Kombo tidak valid: periksa nama, penyedia, model, agen, dan cadangan.',
       'ia.combo_no_existe': 'Kombo sudah tidak ada.',
+      'lobo.pregunta_invalida': 'Ketik pertanyaan maksimal 800 karakter.',
+      'lobo.datos_sensibles':
+        'Pertanyaan tampaknya berisi kunci atau rahasia: tidak ada yang dikirim.',
+      'lobo.nube_sin_confirmar':
+        'Untuk memakai penyedia cloud, setujui dulu pemberitahuannya: pertanyaan Anda keluar dari komputer ini.',
+      'lobo.sin_modelo_local':
+        'Tidak ada model Ollama lokal: nyalakan Ollama dan pasang model, atau pilih penyedia cloud.',
+      'lobo.sin_respuesta': 'Asisten tidak memberikan jawaban. Coba lagi.',
+      'lobo.argumento_invalido': 'Nilai tidak valid ({campo}).',
       'ia.combo_sin_confirmar':
         'Konfirmasikan bahwa Anda ingin menerapkan kombo ke berkas .env proyek.',
       'ia.combo_datos_sensibles':

@@ -139,6 +139,15 @@ export const fr: Textos = {
       'ia.combo_invalido':
         "Le combo n'est pas valide : vérifiez le nom, le fournisseur, le modèle, l'agent et les secours.",
       'ia.combo_no_existe': "Le combo n'existe plus.",
+      'lobo.pregunta_invalida': 'Saisissez une question de 800 caractères au plus.',
+      'lobo.datos_sensibles':
+        'La question semble contenir une clé ou un secret : rien n’a été envoyé.',
+      'lobo.nube_sin_confirmar':
+        'Pour utiliser un fournisseur dans le cloud, acceptez d’abord l’avertissement : votre question quitte cet ordinateur.',
+      'lobo.sin_modelo_local':
+        'Aucun modèle Ollama local n’est disponible : démarrez Ollama et installez un modèle, ou choisissez un fournisseur dans le cloud.',
+      'lobo.sin_respuesta': 'L’assistant n’a renvoyé aucune réponse. Réessayez.',
+      'lobo.argumento_invalido': 'Donnée non valide ({campo}).',
       'ia.combo_sin_confirmar':
         'Confirmez que vous voulez appliquer le combo au fichier .env du projet.',
       'ia.combo_datos_sensibles':

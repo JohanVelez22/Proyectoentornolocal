@@ -652,6 +652,13 @@ export const PARAMETROS_ERROR = {
   'ia.combo_datos_sensibles': [],
   'ia.combo_cambio': [],
   'ia.combo_quita_clave': [],
+  // F10: Lobo, asistente flotante
+  'lobo.pregunta_invalida': [],
+  'lobo.datos_sensibles': [],
+  'lobo.nube_sin_confirmar': [],
+  'lobo.sin_modelo_local': [],
+  'lobo.sin_respuesta': [],
+  'lobo.argumento_invalido': ['campo'],
   // correo: proveedores SMTP remotos (D22)
   'correo.auth': [],
   'correo.conexion': [],

@@ -81,6 +81,15 @@ export const trExtra: TextosParciales = {
       'ia.combo_invalido':
         'Kombo geçerli değil: adı, sağlayıcıyı, modeli, aracıyı ve yedekleri kontrol edin.',
       'ia.combo_no_existe': 'Kombo artık yok.',
+      'lobo.pregunta_invalida': 'En çok 800 karakterlik bir soru yazın.',
+      'lobo.datos_sensibles':
+        'Soru bir anahtar veya sır içeriyor gibi görünüyor: hiçbir şey gönderilmedi.',
+      'lobo.nube_sin_confirmar':
+        'Bir bulut sağlayıcısını kullanmak için önce uyarıyı kabul edin: sorunuz bu bilgisayardan çıkar.',
+      'lobo.sin_modelo_local':
+        'Yerel bir Ollama modeli yok: Ollama’yı başlatıp bir model kurun veya bir bulut sağlayıcısı seçin.',
+      'lobo.sin_respuesta': 'Asistan yanıt vermedi. Yeniden deneyin.',
+      'lobo.argumento_invalido': 'Geçersiz değer ({campo}).',
       'ia.combo_sin_confirmar': 'Komboyu projenin .env dosyasına uygulamak istediğinizi onaylayın.',
       'ia.combo_datos_sensibles':
         'Metin bir anahtar veya gizli bilgi içeriyor gibi görünüyor: sağlayıcıya hiçbir şey gönderilmedi.',

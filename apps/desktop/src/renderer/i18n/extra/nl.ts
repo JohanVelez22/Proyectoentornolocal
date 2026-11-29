@@ -87,6 +87,15 @@ export const nlExtra: TextosParciales = {
       'ia.combo_invalido':
         'De combo is ongeldig: controleer de naam, aanbieder, het model, de agent en de reserves.',
       'ia.combo_no_existe': 'De combo bestaat niet meer.',
+      'lobo.pregunta_invalida': 'Typ een vraag van maximaal 800 tekens.',
+      'lobo.datos_sensibles':
+        'De vraag lijkt een sleutel of geheim te bevatten: er is niets verzonden.',
+      'lobo.nube_sin_confirmar':
+        'Om een cloudprovider te gebruiken, accepteert u eerst de melding: uw vraag verlaat deze computer.',
+      'lobo.sin_modelo_local':
+        'Er is geen lokaal Ollama-model beschikbaar: start Ollama en installeer een model, of kies een cloudprovider.',
+      'lobo.sin_respuesta': 'De assistent gaf geen antwoord. Probeer het opnieuw.',
+      'lobo.argumento_invalido': 'Ongeldige waarde ({campo}).',
       'ia.combo_sin_confirmar':
         'Bevestig dat u de combo wilt toepassen op het .env-bestand van het project.',
       'ia.combo_datos_sensibles':
