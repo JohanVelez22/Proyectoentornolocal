@@ -2454,7 +2454,7 @@ export const itExtra: TextosParciales = {
       'Aggiunge alla barra laterale le schermate usate di rado, come Container. Sono raggiungibili anche con Ctrl+K.',
     animacionInicio: 'Animazione di avvio',
     animacionInicioAyuda:
-      'Disegna il logo con un tratto luminoso all’apertura dell’applicazione. La si salta con un clic o con Esc. Se Windows chiede di ridurre il movimento, compare solo una breve dissolvenza.',
+      'Disegna il logo con un tratto luminoso all’apertura dell’applicazione. La si salta con un clic. Se Windows chiede di ridurre il movimento, compare solo una breve dissolvenza.',
   },
   paleta: {
     irAServicio: (nombre) => `Vai al servizio ${nombre}`,

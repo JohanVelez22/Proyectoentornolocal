@@ -2495,7 +2495,7 @@ export const deExtra: TextosParciales = {
       'Fügt der Seitenleiste die selten genutzten Bildschirme hinzu, etwa Container. Sie sind auch mit Strg+K erreichbar.',
     animacionInicio: 'Startanimation',
     animacionInicioAyuda:
-      'Zeichnet beim Öffnen der Anwendung das Logo mit einem leuchtenden Strich. Mit einem Klick oder Esc wird sie übersprungen. Wenn Windows weniger Bewegung verlangt, erscheint nur eine kurze Überblendung.',
+      'Zeichnet beim Öffnen der Anwendung das Logo mit einem leuchtenden Strich. Mit einem Klick wird sie übersprungen. Wenn Windows weniger Bewegung verlangt, erscheint nur eine kurze Überblendung.',
   },
   paleta: {
     irAServicio: (nombre) => `Zum Dienst ${nombre}`,

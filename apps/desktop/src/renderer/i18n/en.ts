@@ -6730,7 +6730,7 @@ export const en: Textos = {
       'Adds the rarely used screens to the sidebar, such as Containers. They are also reachable with Ctrl+K.',
     animacionInicio: 'Startup animation',
     animacionInicioAyuda:
-      'Draws the logo with a glowing stroke when the app opens. Click or press Esc to skip it. If Windows asks for reduced motion, only a short fade is shown.',
+      'Draws the logo with a glowing stroke when the app opens. Click it to skip it. If Windows asks for reduced motion, only a short fade is shown.',
   },
   paleta: {
     titulo: 'Command palette',

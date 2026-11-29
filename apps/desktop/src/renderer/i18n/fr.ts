@@ -6943,7 +6943,7 @@ export const fr: Textos = {
       'Ajoute à la barre latérale les écrans rarement utilisés, comme Conteneurs. Vous y accédez aussi avec Ctrl+K.',
     animacionInicio: 'Animation de démarrage',
     animacionInicioAyuda:
-      'Dessine le logo d’un trait lumineux à l’ouverture de l’application. Cliquez ou appuyez sur Échap pour l’ignorer. Si Windows demande de réduire les animations, seul un court fondu s’affiche.',
+      'Dessine le logo d’un trait lumineux à l’ouverture de l’application. Cliquez dessus pour l’ignorer. Si Windows demande de réduire les animations, seul un court fondu s’affiche.',
   },
   paleta: {
     titulo: 'Palette de commandes',

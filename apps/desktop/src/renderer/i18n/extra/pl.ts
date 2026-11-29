@@ -2441,7 +2441,7 @@ export const plExtra: TextosParciales = {
       'Dodaje do paska bocznego rzadko używane ekrany, takie jak Kontenery. Są też dostępne przez Ctrl+K.',
     animacionInicio: 'Animacja startowa',
     animacionInicioAyuda:
-      'Rysuje logo świecącą kreską po otwarciu aplikacji. Można ją pominąć kliknięciem lub klawiszem Esc. Jeśli system Windows wymaga ograniczenia ruchu, pojawi się tylko krótkie wygaszenie.',
+      'Rysuje logo świecącą kreską po otwarciu aplikacji. Można ją pominąć kliknięciem. Jeśli system Windows wymaga ograniczenia ruchu, pojawi się tylko krótkie wygaszenie.',
   },
   paleta: {
     irAServicio: (nombre: string) => `Przejdź do usługi ${nombre}`,

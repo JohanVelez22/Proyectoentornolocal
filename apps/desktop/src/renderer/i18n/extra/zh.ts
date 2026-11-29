@@ -2165,7 +2165,7 @@ export const zhExtra: TextosParciales = {
     avanzadasAyuda: '在侧边栏中添加很少使用的界面，例如“容器”。也可以使用 Ctrl+K 打开它们。',
     animacionInicio: '启动动画',
     animacionInicioAyuda:
-      '打开应用时，用发光的线条绘制标志。单击或按 Esc 即可跳过。如果 Windows 要求减少动态效果，则只显示简短的淡出。',
+      '打开应用时，用发光的线条绘制标志。单击即可跳过。如果 Windows 要求减少动态效果，则只显示简短的淡出。',
   },
   paleta: {
     irAServicio: (nombre) => `前往 ${nombre} 服务`,

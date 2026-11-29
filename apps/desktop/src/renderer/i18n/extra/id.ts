@@ -2368,7 +2368,7 @@ export const idExtra: TextosParciales = {
       'Menambahkan layar yang jarang dipakai ke bilah samping, seperti Kontainer. Juga dapat dijangkau dengan Ctrl+K.',
     animacionInicio: 'Animasi awal',
     animacionInicioAyuda:
-      'Menggambar logo dengan goresan bercahaya saat aplikasi dibuka. Klik atau tekan Esc untuk melewatinya. Jika Windows meminta pengurangan gerakan, hanya pudar singkat yang ditampilkan.',
+      'Menggambar logo dengan goresan bercahaya saat aplikasi dibuka. Klik untuk melewatinya. Jika Windows meminta pengurangan gerakan, hanya pudar singkat yang ditampilkan.',
   },
   paleta: {
     irAServicio: (nombre) => `Buka layanan ${nombre}`,

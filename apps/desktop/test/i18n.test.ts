@@ -709,3 +709,13 @@ describe('respaldo en inglés (idiomas con traducción incompleta)', () => {
     }
   });
 });
+
+describe('animación de inicio: la ventana de presentación no recibe foco', () => {
+  it('el texto de Ajustes dice que se salta con un clic y no menciona Esc en ningún idioma', () => {
+    for (const [codigo, d] of Object.entries(diccionarios)) {
+      const texto = (d.preferencias as { animacionInicioAyuda: string }).animacionInicioAyuda;
+      expect(texto, codigo).toBeTruthy();
+      expect(texto, codigo).not.toMatch(/\bEsc\b|Échap/);
+    }
+  });
+});

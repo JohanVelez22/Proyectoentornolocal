@@ -6765,7 +6765,7 @@ export const es = {
       'Añade a la barra lateral las pantallas que casi no se usan, como Contenedores. También se llega a ellas con Ctrl+K.',
     animacionInicio: 'Animación de inicio',
     animacionInicioAyuda:
-      'Dibuja el logo con un trazo luminoso al abrir la aplicación. Se salta con un clic o con Esc. Si Windows pide reducir el movimiento, solo se muestra un fundido corto.',
+      'Dibuja el logo con un trazo luminoso al abrir la aplicación. Se salta con un clic. Si Windows pide reducir el movimiento, solo se muestra un fundido corto.',
   },
   paleta: {
     titulo: 'Paleta de comandos',

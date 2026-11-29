@@ -6782,7 +6782,7 @@ export const pt: Textos = {
       'Adiciona à barra lateral as telas pouco usadas, como Contêineres. Também dá para chegar a elas com Ctrl+K.',
     animacionInicio: 'Animação de abertura',
     animacionInicioAyuda:
-      'Desenha o logotipo com um traço luminoso ao abrir o aplicativo. Clique ou pressione Esc para pular. Se o Windows pedir redução de movimento, só aparece um fade curto.',
+      'Desenha o logotipo com um traço luminoso ao abrir o aplicativo. Clique nela para pular. Se o Windows pedir redução de movimento, só aparece um fade curto.',
   },
   paleta: {
     titulo: 'Paleta de comandos',

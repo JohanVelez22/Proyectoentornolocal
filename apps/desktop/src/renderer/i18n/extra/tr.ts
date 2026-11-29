@@ -2368,7 +2368,7 @@ export const trExtra: TextosParciales = {
       'Kenar çubuğuna Kapsayıcılar gibi nadiren kullanılan ekranları ekler. Ctrl+K ile de erişilebilirler.',
     animacionInicio: 'Açılış animasyonu',
     animacionInicioAyuda:
-      'Uygulama açılırken logoyu parlayan bir çizgiyle çizer. Tıklayarak veya Esc tuşuyla atlanabilir. Windows hareketin azaltılmasını istiyorsa yalnızca kısa bir solma gösterilir.',
+      'Uygulama açılırken logoyu parlayan bir çizgiyle çizer. Tıklayarak atlanabilir. Windows hareketin azaltılmasını istiyorsa yalnızca kısa bir solma gösterilir.',
   },
   paleta: {
     irAServicio: (nombre) => `${nombre} hizmetine git`,
