@@ -2253,6 +2253,7 @@ export const trExtra: TextosParciales = {
       'Asla dokunulmaz: veriler, yedekler, projeler, veritabanları veya .env dosyaları. Bağlantılar izlenmez ve bu listedeki yolların dışındaki hiçbir şeye dokunulmaz.',
   },
   preferencias: {
+    traduccionParcial: 'Kısmi çeviri',
     idiomas: {
       vi: 'Tiếng Việt',
       th: 'ไทย',

@@ -2352,6 +2352,7 @@ export const nlExtra: TextosParciales = {
       'Nooit aangeraakt: gegevens, back-ups, projecten, databases of .env-bestanden. Koppelingen worden niet gevolgd en er wordt niets buiten de paden in deze lijst aangeraakt.',
   },
   preferencias: {
+    traduccionParcial: 'Gedeeltelijke vertaling',
     idiomas: {
       vi: 'Tiếng Việt',
       th: 'ไทย',

@@ -112,7 +112,7 @@ export const roExtra: TextosParciales = {
     tema: 'Temă',
     temas: { sistema: 'Sistem', claro: 'Luminoasă', oscuro: 'Întunecată' },
     idioma: 'Limbă',
-    traduccionAutomatica: 'Traducere automată, revizuită',
+    traduccionParcial: 'Traducere parțială',
   },
   errores: {
     codigos: {

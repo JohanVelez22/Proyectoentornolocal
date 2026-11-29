@@ -2214,6 +2214,7 @@ export const koExtra: TextosParciales = {
       '데이터, 백업, 프로젝트, 데이터베이스, .env 파일은 절대 건드리지 않습니다. 링크를 따라가지 않으며, 이 목록의 경로 밖은 건드리지 않습니다.',
   },
   preferencias: {
+    traduccionParcial: '부분 번역',
     idiomas: {
       vi: 'Tiếng Việt',
       th: 'ไทย',

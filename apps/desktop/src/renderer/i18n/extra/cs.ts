@@ -114,7 +114,7 @@ export const csExtra: TextosParciales = {
     tema: 'Motiv',
     temas: { sistema: 'Systémový', claro: 'Světlý', oscuro: 'Tmavý' },
     idioma: 'Jazyk',
-    traduccionAutomatica: 'Strojový překlad, zkontrolováno',
+    traduccionParcial: 'Částečný překlad',
   },
   errores: {
     codigos: {

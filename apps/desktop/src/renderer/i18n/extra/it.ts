@@ -2337,6 +2337,7 @@ export const itExtra: TextosParciales = {
       'Mai toccati: dati, backup, progetti, database o file .env. I collegamenti non vengono seguiti e non viene toccato nulla al di fuori dei percorsi di questo elenco.',
   },
   preferencias: {
+    traduccionParcial: 'Traduzione parziale',
     idiomas: {
       vi: 'Tiếng Việt',
       th: 'ไทย',

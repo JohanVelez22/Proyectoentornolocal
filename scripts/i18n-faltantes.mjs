@@ -29,6 +29,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 /* global process, console */
 import { createJiti } from 'jiti';
+import { fallosDePuerta } from './lib/i18nPuerta.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DESKTOP = join(RAIZ, 'apps/desktop/src');
@@ -53,6 +54,7 @@ const filtro = valor('--idioma')
 
 const { IDIOMAS_UI } = await jiti.import(join(RAIZ, 'packages/core/src/constantesUi.ts'));
 const BASE = ['es', 'en', 'pt', 'fr'];
+const { IDIOMAS: IDIOMAS_REG } = await jiti.import(join(DESKTOP, 'shared/idiomas.ts'));
 const idiomas = IDIOMAS_UI.filter((i) => i !== 'en' && (!filtro || filtro.includes(i)));
 
 const esNodo = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -208,7 +210,7 @@ for (const i of idiomas) {
     desactualizadas: c.desactualizadas.length,
     mainFaltan: mainFaltan.length,
     avisosFaltan: avisosFaltan.length,
-    parcial: sinPrincipal(i),
+    parcial: IDIOMAS_REG.find((x) => x.id === i)?.parcial === true,
     porcentajeCompleto: Number((100 * (1 - c.faltan.length / resultado.totalClavesEn)).toFixed(1)),
   };
 }
@@ -225,11 +227,18 @@ if (soloJson) {
   console.log('idioma  faltan  sobran  {x}  func  arr  desact  main  avisos  completo');
   for (const [i, r] of Object.entries(resultado.resumen)) {
     console.log(
-      `${i.padEnd(6)}  ${(r.parcial ? 'resp.' : String(r.faltan)).padStart(6)}  ${String(r.sobran).padStart(6)}  ${String(r.placeholders).padStart(3)}  ${String(r.funciones).padStart(4)}  ${String(r.arreglos).padStart(3)}  ${String(r.desactualizadas).padStart(6)}  ${String(r.mainFaltan).padStart(4)}  ${String(r.avisosFaltan).padStart(6)}  ${r.porcentajeCompleto}%`,
+      `${i.padEnd(6)}  ${`${r.faltan}${r.parcial ? '*' : ''}`.padStart(6)}  ${String(r.sobran).padStart(6)}  ${String(r.placeholders).padStart(3)}  ${String(r.funciones).padStart(4)}  ${String(r.arreglos).padStart(3)}  ${String(r.desactualizadas).padStart(6)}  ${String(r.mainFaltan).padStart(4)}  ${String(r.avisosFaltan).padStart(6)}  ${r.porcentajeCompleto}%`,
     );
   }
   console.log(
-    'resp. = idioma sin diccionario principal (vi, th, sv, cs, ro, el): lo que falta sale en inglés.',
+    '* = traducción parcial con respaldo en inglés (vi, th, sv, cs, ro, el): faltan, main y avisos se informan pero no cuentan para la salida.',
   );
   if (salida) console.log(`Detalle guardado en ${resolve(salida)}`);
+}
+
+const parciales = IDIOMAS_REG.filter((x) => x.parcial).map((x) => x.id);
+const fallos = fallosDePuerta(resultado.resumen, parciales);
+if (fallos.length > 0) {
+  console.error(`i18n-faltantes: FALLA (${fallos.length}): ${fallos.slice(0, 12).join(', ')}`);
+  process.exitCode = 1;
 }

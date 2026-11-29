@@ -189,9 +189,15 @@ describe('i18n', () => {
 
   it('el aviso «traducción automática revisada» existe en todos los idiomas, escrito en el propio', () => {
     expect(es.preferencias.traduccionAutomatica).toBe('Traducción automática revisada');
-    const avisos = IDIOMAS_UI.map((id) => fuentes[id].preferencias?.traduccionAutomatica);
+    const avisos = IDIOMAS.map((l) =>
+      l.parcial
+        ? fuentes[l.id].preferencias?.traduccionParcial
+        : fuentes[l.id].preferencias?.traduccionAutomatica,
+    );
     for (const [i, t] of avisos.entries()) expect(t, IDIOMAS_UI[i]).toBeTruthy();
-    expect(new Set(avisos).size).toBe(IDIOMAS_UI.length);
+    // es, en, pt y fr no llevan aviso propio distinto del resto de su grupo: el de los parciales también cuenta.
+    expect(new Set(avisos.filter((_, k) => !IDIOMAS[k]!.parcial)).size).toBe(IDIOMAS_UI.length - 6);
+    expect(new Set(avisos.filter((_, k) => IDIOMAS[k]!.parcial)).size).toBe(6);
   });
 
   it('los marcadores {x} de cada texto coinciden con los de es', () => {

@@ -6612,6 +6612,7 @@ export const en: Textos = {
     },
     /** Aviso junto a los idiomas que no son es, en, pt ni fr (la traducción es automática y revisada). */
     traduccionAutomatica: 'Machine translation, reviewed',
+    traduccionParcial: 'Partial translation',
     acento: 'Accent color',
     acentos: {
       indigo: 'Indigo',

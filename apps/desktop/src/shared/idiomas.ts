@@ -7,6 +7,8 @@ export interface InfoIdioma {
   nombreNativo: string;
   /** Locale de `Intl` para fechas y números. */
   localeIntl: string;
+  /** Traducción parcial con respaldo en inglés (F6): lo que falta sale en inglés, sin revisión nativa. */
+  parcial?: boolean;
 }
 
 /**
@@ -31,12 +33,12 @@ export const IDIOMAS: readonly InfoIdioma[] = [
   { id: 'pl', nombreNativo: 'Polski', localeIntl: 'pl-PL' },
   { id: 'nl', nombreNativo: 'Nederlands', localeIntl: 'nl-NL' },
   { id: 'uk', nombreNativo: 'Українська', localeIntl: 'uk-UA' },
-  { id: 'vi', nombreNativo: 'Tiếng Việt', localeIntl: 'vi-VN' },
-  { id: 'th', nombreNativo: 'ไทย', localeIntl: 'th-TH' },
-  { id: 'sv', nombreNativo: 'Svenska', localeIntl: 'sv-SE' },
-  { id: 'cs', nombreNativo: 'Čeština', localeIntl: 'cs-CZ' },
-  { id: 'ro', nombreNativo: 'Română', localeIntl: 'ro-RO' },
-  { id: 'el', nombreNativo: 'Ελληνικά', localeIntl: 'el-GR' },
+  { id: 'vi', nombreNativo: 'Tiếng Việt', localeIntl: 'vi-VN', parcial: true },
+  { id: 'th', nombreNativo: 'ไทย', localeIntl: 'th-TH', parcial: true },
+  { id: 'sv', nombreNativo: 'Svenska', localeIntl: 'sv-SE', parcial: true },
+  { id: 'cs', nombreNativo: 'Čeština', localeIntl: 'cs-CZ', parcial: true },
+  { id: 'ro', nombreNativo: 'Română', localeIntl: 'ro-RO', parcial: true },
+  { id: 'el', nombreNativo: 'Ελληνικά', localeIntl: 'el-GR', parcial: true },
 ] satisfies readonly InfoIdioma[];
 
 /** Idiomas con traducción propia y completa: el resto son traducciones automáticas revisadas. */
@@ -51,4 +53,9 @@ export function esIdiomaBase(i: IdiomaUi): boolean {
 export function idiomaDeLocale(locale: string): IdiomaUi {
   const base = locale.trim().split(/[-_]/)[0]?.toLowerCase() ?? '';
   return (IDIOMAS_UI as readonly string[]).includes(base) ? (base as IdiomaUi) : 'es';
+}
+
+/** `true` en vi, th, sv, cs, ro y el: traducción parcial (el resto sale en inglés). */
+export function esIdiomaParcial(i: IdiomaUi): boolean {
+  return IDIOMAS.find((x) => x.id === i)?.parcial === true;
 }

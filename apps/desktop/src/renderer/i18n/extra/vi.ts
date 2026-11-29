@@ -112,7 +112,7 @@ export const viExtra: TextosParciales = {
     tema: 'Giao diện',
     temas: { sistema: 'Hệ thống', claro: 'Sáng', oscuro: 'Tối' },
     idioma: 'Ngôn ngữ',
-    traduccionAutomatica: 'Dịch máy, đã được rà soát',
+    traduccionParcial: 'Bản dịch một phần',
   },
   errores: {
     codigos: {

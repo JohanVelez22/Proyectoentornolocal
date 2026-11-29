@@ -49,6 +49,7 @@ export {
   IDIOMAS,
   IDIOMAS_BASE,
   esIdiomaBase,
+  esIdiomaParcial,
   idiomaDeLocale,
   type InfoIdioma,
 } from '../../shared/idiomas';

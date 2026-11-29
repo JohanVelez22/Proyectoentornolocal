@@ -40,7 +40,7 @@ describe('seis idiomas nuevos (F6)', () => {
     const d = diccionarios[id];
     expect(d.nav.inicio).not.toBe(en.nav.inicio);
     expect(d.acciones.guardar).not.toBe(en.acciones.guardar);
-    expect(d.preferencias.traduccionAutomatica).not.toBe(en.preferencias.traduccionAutomatica);
+    expect(d.preferencias.traduccionParcial).not.toBe(en.preferencias.traduccionParcial);
     // Una clave sin traducir (p. ej. un texto largo de Doctor) cae al inglés.
     expect(d.doctor).toEqual(en.doctor);
     for (const [ruta, v] of Object.entries(hojas(d))) {

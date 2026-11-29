@@ -2276,6 +2276,7 @@ export const jaExtra: TextosParciales = {
       'データ、バックアップ、プロジェクト、データベース、.env ファイルには一切触れません。リンクは辿らず、この一覧のパス以外にも触れません。',
   },
   preferencias: {
+    traduccionParcial: '一部翻訳',
     idiomas: {
       vi: 'Tiếng Việt',
       th: 'ไทย',

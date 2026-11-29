@@ -112,7 +112,7 @@ export const elExtra: TextosParciales = {
     tema: 'Θέμα',
     temas: { sistema: 'Σύστημα', claro: 'Φωτεινό', oscuro: 'Σκούρο' },
     idioma: 'Γλώσσα',
-    traduccionAutomatica: 'Αυτόματη μετάφραση, ελεγμένη',
+    traduccionParcial: 'Μερική μετάφραση',
   },
   errores: {
     codigos: {

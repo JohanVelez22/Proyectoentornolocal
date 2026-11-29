@@ -112,7 +112,7 @@ export const thExtra: TextosParciales = {
     tema: 'ธีม',
     temas: { sistema: 'ตามระบบ', claro: 'สว่าง', oscuro: 'มืด' },
     idioma: 'ภาษา',
-    traduccionAutomatica: 'แปลด้วยเครื่อง ผ่านการตรวจทานแล้ว',
+    traduccionParcial: 'แปลบางส่วน',
   },
   errores: {
     codigos: {

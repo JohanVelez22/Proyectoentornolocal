@@ -112,7 +112,7 @@ export const svExtra: TextosParciales = {
     tema: 'Tema',
     temas: { sistema: 'System', claro: 'Ljust', oscuro: 'Mörkt' },
     idioma: 'Språk',
-    traduccionAutomatica: 'Maskinöversättning, granskad',
+    traduccionParcial: 'Delvis översatt',
   },
   errores: {
     codigos: {

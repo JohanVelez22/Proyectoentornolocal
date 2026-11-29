@@ -2376,6 +2376,7 @@ export const deExtra: TextosParciales = {
       'Nie angetastet: Daten, Sicherungen, Projekte, Datenbanken oder .env-Dateien. Verknüpfungen werden nicht verfolgt, und nichts außerhalb der Pfade dieser Liste wird berührt.',
   },
   preferencias: {
+    traduccionParcial: 'Teilweise übersetzt',
     idiomas: {
       vi: 'Tiếng Việt',
       th: 'ไทย',

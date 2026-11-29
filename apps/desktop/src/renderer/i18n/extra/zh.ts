@@ -2060,6 +2060,7 @@ export const zhExtra: TextosParciales = {
       '绝不会触及：数据、备份、项目、数据库或 .env 文件。不会跟随链接，也不会触及此列表所列路径之外的任何内容。',
   },
   preferencias: {
+    traduccionParcial: '部分翻译',
     idiomas: {
       vi: 'Tiếng Việt',
       th: 'ไทย',

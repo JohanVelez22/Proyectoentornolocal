@@ -2323,6 +2323,7 @@ export const plExtra: TextosParciales = {
       'Nigdy nie są ruszane: dane, kopie zapasowe, projekty, bazy danych ani pliki .env. Dowiązania nie są śledzone i nic poza ścieżkami z tej listy nie jest ruszane.',
   },
   preferencias: {
+    traduccionParcial: 'Tłumaczenie częściowe',
     idiomas: {
       vi: 'Tiếng Việt',
       th: 'ไทย',

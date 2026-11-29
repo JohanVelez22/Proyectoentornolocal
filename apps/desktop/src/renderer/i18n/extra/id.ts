@@ -2252,6 +2252,7 @@ export const idExtra: TextosParciales = {
       'Tidak pernah disentuh: data, cadangan, proyek, basis data, atau berkas .env. Tautan tidak diikuti dan tidak ada yang di luar jalur dalam daftar ini yang disentuh.',
   },
   preferencias: {
+    traduccionParcial: 'Terjemahan sebagian',
     idiomas: {
       vi: 'Tiếng Việt',
       th: 'ไทย',

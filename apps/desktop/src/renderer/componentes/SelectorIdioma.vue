@@ -3,7 +3,15 @@ import { LanguageOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, useNotification } from 'naive-ui';
 import { computed, h } from 'vue';
 import { mensajeDeError } from '../composables/useAccion';
-import { IDIOMAS, diccionarios, esIdiomaBase, idioma, textos, type Idioma } from '../i18n';
+import {
+  IDIOMAS,
+  diccionarios,
+  esIdiomaBase,
+  esIdiomaParcial,
+  idioma,
+  textos,
+  type Idioma,
+} from '../i18n';
 import { usePreferencias } from '../stores/preferencias';
 import MenuDesplegable from './MenuDesplegable.vue';
 
@@ -19,10 +27,15 @@ const preferencias = usePreferencias();
 const notification = useNotification();
 
 /** Aviso de un idioma automático, en el idioma activo; '' en los cuatro idiomas base. */
-const avisoDe = (i: Idioma): string => (esIdiomaBase(i) ? '' : t.traduccionAutomatica);
+const avisoDe = (i: Idioma): string =>
+  esIdiomaBase(i) ? '' : esIdiomaParcial(i) ? t.traduccionParcial : t.traduccionAutomatica;
 /** El mismo aviso escrito en el propio idioma (para el `title`). */
 const avisoPropio = (i: Idioma): string =>
-  esIdiomaBase(i) ? '' : diccionarios[i].preferencias.traduccionAutomatica;
+  esIdiomaBase(i)
+    ? ''
+    : esIdiomaParcial(i)
+      ? diccionarios[i].preferencias.traduccionParcial
+      : diccionarios[i].preferencias.traduccionAutomatica;
 
 const opciones = computed(() =>
   IDIOMAS.map((i) => ({

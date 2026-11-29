@@ -2160,6 +2160,7 @@ export const hiExtra: TextosParciales = {
       'इन्हें कभी नहीं छुआ जाता: डेटा, बैकअप, प्रोजेक्ट्स, डेटाबेस या .env फ़ाइलें। लिंक का अनुसरण नहीं किया जाता और इस सूची के पथों के बाहर कुछ नहीं छुआ जाता।',
   },
   preferencias: {
+    traduccionParcial: 'आंशिक अनुवाद',
     idiomas: {
       vi: 'Tiếng Việt',
       th: 'ไทย',
