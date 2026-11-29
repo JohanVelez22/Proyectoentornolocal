@@ -35,11 +35,40 @@ export interface ProgresoReceta {
   suelta?: boolean;
 }
 
+/** Tiempos (ms) de una descarga de modelo por fase: dónde se va la espera. */
+export interface TiemposDescargaIa {
+  /** Desde la petición hasta que Ollama contesta la cabecera. */
+  respuesta: number;
+  /** Desde la petición hasta la primera línea de progreso. */
+  primerDato: number;
+  manifiesto: number;
+  descarga: number;
+  verificacion: number;
+  escritura: number;
+  total: number;
+}
+
+/** Avance de TODAS las capas del modelo juntas (Ollama informa una capa a la vez). */
+export interface AvanceGeneralIa {
+  completado: number;
+  /** Suma de las capas conocidas hasta ahora (crece mientras Ollama las va anunciando). */
+  total: number;
+  /** Velocidad de los últimos segundos; 0 si todavía no se puede calcular. */
+  bytesPorSegundo: number;
+  /** Lo que falta a esa velocidad, o null si no se puede estimar. */
+  segundosRestantes: number | null;
+}
+
 export interface ProgresoIa {
   modelo: string;
   estado: string;
+  /** De la capa que se está bajando. */
   completado: number;
   total: number;
+  /** De todo el modelo (todas las capas). */
+  general?: AvanceGeneralIa;
+  /** Solo en el evento final (`success`). */
+  tiemposMs?: TiemposDescargaIa;
 }
 
 export type EventosNucleo = {

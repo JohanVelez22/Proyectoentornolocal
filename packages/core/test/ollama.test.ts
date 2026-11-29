@@ -94,13 +94,13 @@ describe('ClienteOllama', () => {
       ]);
     });
     await c.descargar('llama3.2');
-    expect(eventos[0]).toEqual({
+    expect(eventos[0]).toMatchObject({
       modelo: 'llama3.2',
       estado: 'pulling ñ',
       completado: 10,
       total: 100,
     });
-    expect(eventos.at(-1)).toEqual({
+    expect(eventos.at(-1)).toMatchObject({
       modelo: 'llama3.2',
       estado: 'success',
       completado: 0,
@@ -337,5 +337,104 @@ describe('ClienteOllama.infoDescarga (tamaño y espacio libre antes de descargar
     );
     await c.infoDescarga('llama3.2');
     expect(urls.some((u) => u.includes('/api/'))).toBe(false);
+  });
+});
+
+describe('progreso general, velocidad y tiempos por fase (G0)', () => {
+  /** Un flujo que entrega cada línea cuando el reloj falso avanza, como Ollama de verdad. */
+  function conReloj(lineas: { dt: number; texto: string }[]) {
+    let ahora = 1_000_000;
+    const enc = new TextEncoder();
+    // El reloj avanza cuando el cliente lee cada línea, como llegarían de la red.
+    const body = {
+      getReader: () => ({
+        read: async () => {
+          const l = lineas.shift();
+          if (!l) return { done: true, value: undefined };
+          ahora += l.dt;
+          return { done: false, value: enc.encode(l.texto + String.fromCharCode(10)) };
+        },
+        cancel: async () => undefined,
+        releaseLock: () => undefined,
+      }),
+      cancel: async () => undefined,
+    } as unknown as ReadableStream<Uint8Array>;
+    return {
+      ahora: () => ahora,
+      resp: { ok: true, status: 200, json: async () => ({}), body } as Resp,
+    };
+  }
+
+  it('suma las capas: el total del modelo, no el de la capa que se baja', async () => {
+    const r = conReloj([
+      { dt: 50, texto: '{"status":"pulling manifest"}' },
+      {
+        dt: 200,
+        texto: '{"status":"pulling aaa","digest":"sha256:aaa","total":1000,"completed":0}',
+      },
+      {
+        dt: 1000,
+        texto: '{"status":"pulling aaa","digest":"sha256:aaa","total":1000,"completed":1000}',
+      },
+      {
+        dt: 1000,
+        texto: '{"status":"pulling bbb","digest":"sha256:bbb","total":3000,"completed":1000}',
+      },
+      { dt: 10, texto: '{"status":"success"}' },
+    ]);
+    const { c, eventos } = cliente(async () => r.resp, { ahora: r.ahora });
+    await c.descargar('llama3.2');
+    const ultimaCapa = eventos.filter((e) => e.estado === 'pulling bbb').at(-1)!;
+    expect(ultimaCapa.total).toBe(3000);
+    expect(ultimaCapa.general).toMatchObject({ completado: 2000, total: 4000 });
+  });
+
+  it('calcula velocidad y tiempo restante con las muestras de los últimos segundos', async () => {
+    const r = conReloj([
+      {
+        dt: 0,
+        texto: '{"status":"pulling aaa","digest":"sha256:aaa","total":10000,"completed":0}',
+      },
+      {
+        dt: 1000,
+        texto: '{"status":"pulling aaa","digest":"sha256:aaa","total":10000,"completed":1000}',
+      },
+      {
+        dt: 1000,
+        texto: '{"status":"pulling aaa","digest":"sha256:aaa","total":10000,"completed":2000}',
+      },
+      { dt: 0, texto: '{"status":"success"}' },
+    ]);
+    const { c, eventos } = cliente(async () => r.resp, { ahora: r.ahora });
+    await c.descargar('llama3.2');
+    const medio = eventos.filter((e) => e.estado === 'pulling aaa').at(-1)!;
+    expect(medio.general?.bytesPorSegundo).toBe(1000);
+    expect(medio.general?.segundosRestantes).toBe(8);
+  });
+
+  it('el evento final trae cuánto tardó cada fase (de dónde viene la lentitud)', async () => {
+    const r = conReloj([
+      { dt: 300, texto: '{"status":"pulling manifest"}' },
+      { dt: 100, texto: '{"status":"pulling aaa","digest":"sha256:aaa","total":10,"completed":1}' },
+      {
+        dt: 4000,
+        texto: '{"status":"pulling aaa","digest":"sha256:aaa","total":10,"completed":10}',
+      },
+      { dt: 50, texto: '{"status":"verifying sha256 digest"}' },
+      { dt: 700, texto: '{"status":"writing manifest"}' },
+      { dt: 20, texto: '{"status":"success"}' },
+    ]);
+    const { c, eventos } = cliente(async () => r.resp, { ahora: r.ahora });
+    await c.descargar('llama3.2');
+    const fin = eventos.at(-1)!;
+    expect(fin.estado).toBe('success');
+    expect(fin.tiemposMs).toMatchObject({
+      primerDato: 300,
+      manifiesto: 400,
+      descarga: 4050,
+      verificacion: 700,
+      escritura: 20,
+      total: 5170,
+    });
   });
 });

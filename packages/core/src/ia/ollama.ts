@@ -1,6 +1,6 @@
 import { readdir, stat, statfs } from 'node:fs/promises';
 import path from 'node:path';
-import type { ProgresoIa } from '../eventos';
+import type { AvanceGeneralIa, ProgresoIa, TiemposDescargaIa } from '../eventos';
 import { forma, numero, objeto, pedirJsonIa } from './http';
 import {
   ordenarModelos,
@@ -23,6 +23,55 @@ const MS_SIN_DATOS = 60_000;
 const REGISTRO_POR_DEFECTO = 'https://registry.ollama.ai';
 const MS_REGISTRO = 8_000;
 const MS_ENTRE_EVENTOS = 100; // como mucho 10 eventos por segundo y modelo
+/** Ventana de las muestras con que se calcula la velocidad de descarga. */
+const MS_VENTANA_VELOCIDAD = 5_000;
+
+type FaseDescarga = 'manifiesto' | 'descarga' | 'verificacion' | 'escritura' | 'fin';
+
+/** Fase de un `status` de `/api/pull` (los textos son los de Ollama, en inglés). */
+export function faseDeEstado(estado: string): FaseDescarga {
+  const e = estado.toLowerCase();
+  if (e === 'success') return 'fin';
+  if (e.startsWith('pulling manifest')) return 'manifiesto';
+  if (e.startsWith('verifying')) return 'verificacion';
+  if (e.startsWith('writing') || e.startsWith('removing')) return 'escritura';
+  return 'descarga';
+}
+
+/**
+ * Suma las capas de un modelo y calcula velocidad y tiempo restante. Ollama informa una capa a la
+ * vez (`digest`, `total`, `completed`); la interfaz quiere el total del modelo, no el de la capa.
+ */
+export class AvanceCapas {
+  private readonly capas = new Map<string, { total: number; completado: number }>();
+  private muestras: { t: number; c: number }[] = [];
+
+  anotar(clave: string, completado: number, total: number, t: number): AvanceGeneralIa {
+    const previa = this.capas.get(clave);
+    const c = Math.min(Math.max(completado, previa?.completado ?? 0), total);
+    this.capas.set(clave, { total: Math.max(total, previa?.total ?? 0), completado: c });
+    return this.general(t);
+  }
+
+  general(t: number): AvanceGeneralIa {
+    let total = 0;
+    let completado = 0;
+    for (const c of this.capas.values()) {
+      total += c.total;
+      completado += c.completado;
+    }
+    this.muestras.push({ t, c: completado });
+    this.muestras = this.muestras.filter((m) => t - m.t <= MS_VENTANA_VELOCIDAD);
+    const primera = this.muestras[0]!;
+    const dt = (t - primera.t) / 1000;
+    const bytesPorSegundo = dt > 0 && completado >= primera.c ? (completado - primera.c) / dt : 0;
+    const segundosRestantes =
+      bytesPorSegundo > 0 && total >= completado
+        ? Math.ceil((total - completado) / bytesPorSegundo)
+        : null;
+    return { completado, total, bytesPorSegundo: Math.round(bytesPorSegundo), segundosRestantes };
+  }
+}
 
 export interface ModeloOllama {
   nombre: string;
@@ -274,6 +323,7 @@ export class ClienteOllama {
         : new ErrorOllama('Descarga cancelada', 'cancelado');
 
     let lector: ReadableStreamDefaultReader<Uint8Array> | undefined;
+    const tInicio = this.ahora();
     try {
       armar();
       let r: RespuestaHttp;
@@ -296,8 +346,15 @@ export class ClienteOllama {
         );
       }
 
+      const tRespuesta = this.ahora();
       lector = r.body.getReader();
       let exito = false;
+      const avance = new AvanceCapas();
+      let general: AvanceGeneralIa | undefined;
+      let primerDato: number | null = null;
+      const acumulado = { manifiesto: 0, descarga: 0, verificacion: 0, escritura: 0 };
+      let faseActual: Exclude<FaseDescarga, 'fin'> = 'manifiesto';
+      let marcaFase = tRespuesta;
       const dec = new TextDecoder('utf-8');
       let resto = '';
       let ultimoEmitido = -Infinity;
@@ -305,7 +362,13 @@ export class ClienteOllama {
 
       const linea = (texto: string): void => {
         if (!texto.trim()) return;
-        let d: { status?: string; completed?: number; total?: number; error?: string };
+        let d: {
+          status?: string;
+          completed?: number;
+          total?: number;
+          error?: string;
+          digest?: string;
+        };
         try {
           d = JSON.parse(texto);
         } catch {
@@ -315,13 +378,28 @@ export class ClienteOllama {
           throw new ErrorOllama(`Ollama no pudo descargar ${nombre}: ${d.error}`);
         }
         if (d.status === 'success') exito = true;
+        const t = this.ahora();
+        primerDato ??= t;
+        const fase = faseDeEstado(d.status ?? '');
+        if (fase !== 'fin') {
+          if (fase !== faseActual) {
+            acumulado[faseActual] += t - marcaFase;
+            faseActual = fase;
+            marcaFase = t;
+          }
+        }
+        const completado = typeof d.completed === 'number' ? d.completed : 0;
+        const total = typeof d.total === 'number' ? d.total : 0;
+        if (total > 0) {
+          general = avance.anotar(d.digest ?? d.status ?? '', completado, total, t);
+        }
         const p: ProgresoIa = {
           modelo: nombre,
           estado: d.status ?? '',
-          completado: typeof d.completed === 'number' ? d.completed : 0,
-          total: typeof d.total === 'number' ? d.total : 0,
+          completado,
+          total,
+          ...(general ? { general } : {}),
         };
-        const t = this.ahora();
         if (t - ultimoEmitido >= MS_ENTRE_EVENTOS) {
           ultimoEmitido = t;
           pendiente = undefined;
@@ -351,8 +429,23 @@ export class ClienteOllama {
       if (!exito) {
         throw new ErrorOllama(`Se interrumpió la descarga de ${nombre}; inténtelo de nuevo.`);
       }
-      // Siempre se emite el estado final.
-      if (pendiente) this.op.emitir?.(pendiente);
+      // Siempre se emite el estado final, con los tiempos de cada fase.
+      const fin = this.ahora();
+      acumulado[faseActual] += fin - marcaFase;
+      const tiemposMs: TiemposDescargaIa = {
+        respuesta: tRespuesta - tInicio,
+        primerDato: (primerDato ?? fin) - tInicio,
+        ...acumulado,
+        total: fin - tInicio,
+      };
+      const ultimo: ProgresoIa = pendiente ?? {
+        modelo: nombre,
+        estado: 'success',
+        completado: 0,
+        total: 0,
+        ...(general ? { general } : {}),
+      };
+      this.op.emitir?.({ ...ultimo, tiemposMs });
     } finally {
       clearTimeout(temporizador);
       if (lector) {
