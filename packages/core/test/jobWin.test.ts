@@ -177,12 +177,17 @@ describe('Job Object (F8, revisión M1): un PID reciclado no se asigna', () => {
     expect(asignados).toEqual([]);
   });
 
-  it('con una sola lectura buena y sin contradicción, asigna', () => {
+  it('N1: sin la ruta leída NO se asigna, aunque la hora de creación cuadre', () => {
+    expect(esElProceso({ ruta: null, creadoMs: 1_001_000 }, ESPERADO)).toBe(false);
+    expect(esElProceso({ ruta: null, creadoMs: null }, ESPERADO)).toBe(false);
+  });
+
+  it('con la ruta leída y correcta asigna; la hora solo es una comprobación extra', () => {
     expect(esElProceso({ ruta: ESPERADO.ruta, creadoMs: null }, ESPERADO)).toBe(true);
-    expect(esElProceso({ ruta: null, creadoMs: 1_001_000 }, ESPERADO)).toBe(true);
+    expect(esElProceso({ ruta: ESPERADO.ruta, creadoMs: 1_001_000 }, ESPERADO)).toBe(true);
     // La tolerancia de reloj es de 2 s.
-    expect(esElProceso({ ruta: null, creadoMs: 998_500 }, ESPERADO)).toBe(true);
-    expect(esElProceso({ ruta: null, creadoMs: 997_000 }, ESPERADO)).toBe(false);
+    expect(esElProceso({ ruta: ESPERADO.ruta, creadoMs: 998_500 }, ESPERADO)).toBe(true);
+    expect(esElProceso({ ruta: ESPERADO.ruta, creadoMs: 997_000 }, ESPERADO)).toBe(false);
   });
 });
 

@@ -2726,7 +2726,7 @@ describe('IPC de la Etapa B', () => {
       ['auditoriaClaves.auditar', ['mysql', 'tienda', { ...sel, extra: 'x' }]],
       ['auditoriaClaves.auditar', ['mysql', 'tienda', { ...sel, tabla: '' }]],
       ['auditoriaClaves.auditar', ['mysql', 'tienda', { ...sel, tabla: 'x'.repeat(129) }]],
-      ['auditoriaClaves.auditar', ['mysql', 'tienda', { ...sel, tabla: 'a b' }]],
+      ['auditoriaClaves.auditar', ['mysql', 'tienda', { ...sel, tabla: 'a\0b' }]],
       ['auditoriaClaves.auditar', ['mysql', 'tienda', 'usuarios']],
       ['auditoriaClaves.vistaPrevia', ['mysql', 'tienda', sel, '']],
       ['auditoriaClaves.vistaPrevia', ['mysql', 'tienda', sel, 'ana', 'si']],
