@@ -43,10 +43,12 @@ export default defineConfig({
     resolve: { alias: { '@': resolve(__dirname, 'src/renderer'), '@pel/core': coreRenderer } },
     build: {
       rollupOptions: {
-        // La ventana principal y la de captura (D35) son dos páginas.
+        // La ventana principal, la de captura (D35) y la de presentación son tres páginas.
         input: {
           index: resolve(__dirname, 'src/renderer/index.html'),
           captura: resolve(__dirname, 'src/renderer/captura/index.html'),
+          // Y la de presentación del arranque (animación «Trazo» sobre el escritorio).
+          presentacion: resolve(__dirname, 'src/renderer/presentacion/index.html'),
         },
       },
     },

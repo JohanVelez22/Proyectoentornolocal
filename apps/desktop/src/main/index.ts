@@ -12,6 +12,7 @@ import {
   nativeTheme,
   safeStorage,
   shell,
+  systemPreferences,
   type Tray,
 } from 'electron';
 import {
@@ -55,8 +56,13 @@ import { abrirRecursoEnExplorador } from './explorador';
 import { imprimirHtmlAPdf } from './conversorPdf';
 import { crearEjecutorUtilityProcess } from './conversorProceso';
 import { crearEjecutorDiffUtilityProcess } from './diffProceso';
-import { PARAMETRO_SIN_ANIMACION } from '../shared/animacion';
 import { carpetaDeHumo, esModoHumo } from './carpetaHumo';
+import {
+  fondoVentanaPrincipal,
+  iniciarPresentacion,
+  type ControlPresentacion,
+} from './presentacion';
+import { crearVentanaPresentacion } from './presentacionElectron';
 import { crearEjecutorDiscoUtilityProcess } from './discoProceso';
 import { registrarIpcCaptura, ServicioCaptura } from './captura';
 import { crearDepsElectron } from './capturaElectron';
@@ -178,6 +184,9 @@ function aplicarPreferencias(p: PreferenciasUi): void {
     menuBandeja(bandeja, accionesBandeja, textosMain(idioma), workspacesBandeja);
 }
 
+/** Ventana de presentación del arranque (null si no hay o ya terminó). */
+let presentacion: ControlPresentacion | null = null;
+
 let temporizadorBandeja: ReturnType<typeof setTimeout> | null = null;
 
 /** Rearma el menú de la bandeja con los workspaces y su estado (agrupa cambios seguidos). */
@@ -226,13 +235,15 @@ function urlPropia(url: string): boolean {
 }
 
 /** `rutas` son las del Nucleo ya creado: si la migración volvió a la carpeta vieja, es esa. */
-function crearVentana(rutas: Rutas): BrowserWindow {
+function crearVentana(rutas: Rutas, alLista: () => void): BrowserWindow {
   const v = new BrowserWindow({
     width: 1200,
     height: 780,
     minWidth: 960,
     minHeight: 640,
     show: false,
+    // Fondo según el tema: sin destello en blanco ni en negro mientras carga.
+    backgroundColor: fondoVentanaPrincipal(nativeTheme.shouldUseDarkColors),
     title: 'WolfCore Dev',
     icon: rutaIcono,
     webPreferences: {
@@ -243,7 +254,8 @@ function crearVentana(rutas: Rutas): BrowserWindow {
     },
   });
   v.setMenuBarVisibility(false);
-  v.once('ready-to-show', () => v.show());
+  // La ventana de presentación decide cuándo se muestra (cuando esta está lista y la animación acabó).
+  v.once('ready-to-show', alLista);
   v.on('close', (e) => {
     if (saliendo) return;
     e.preventDefault();
@@ -297,19 +309,9 @@ function crearVentana(rutas: Rutas): BrowserWindow {
     if (!urlPropia(url)) e.preventDefault();
   });
 
-  // En la prueba de humo la animación de inicio queda apagada (el renderer lee este parámetro).
-  const sinAnimacion = esModoHumo(process.argv);
   const dev = process.env['ELECTRON_RENDERER_URL'];
-  if (dev) {
-    const url = new URL(dev);
-    if (sinAnimacion) url.searchParams.set(PARAMETRO_SIN_ANIMACION, '1');
-    void v.loadURL(url.toString());
-  } else {
-    void v.loadFile(
-      join(__dirname, '../renderer/index.html'),
-      sinAnimacion ? { query: { [PARAMETRO_SIN_ANIMACION]: '1' } } : undefined,
-    );
-  }
+  if (dev) void v.loadURL(dev);
+  else void v.loadFile(join(__dirname, '../renderer/index.html'));
   return v;
 }
 
@@ -320,6 +322,7 @@ function crearVentana(rutas: Rutas): BrowserWindow {
 function cerrarPorSistema(topeMs: number): Promise<void> {
   if (cierreSistema) return cierreSistema;
   saliendo = true;
+  presentacion?.cancelar();
   cierreSistema = (async () => {
     try {
       await Promise.race([
@@ -493,14 +496,36 @@ if (errorCarpetaDatos !== null) {
     }
     const n = nucleo;
     // El tema guardado se aplica antes de crear la ventana (sin destello del tema contrario).
+    let animacionInicio = true;
     try {
       const p = await n.preferenciasUi();
       aplicarTema(p.tema);
       idioma = p.idioma;
+      animacionInicio = p.animacionInicio;
     } catch {
-      // sin preferencias legibles: tema del sistema
+      // sin preferencias legibles: tema del sistema y animación activada
     }
-    const v = crearVentana(n.rutas);
+    // Ventana de presentación (arranque «Trazo»): se crea ANTES que la principal, que sigue oculta
+    // hasta que está lista y la animación terminó. Con el ajuste apagado o en la prueba de humo no
+    // se crea ninguna ventana y la principal sale en cuanto está lista.
+    let reducida = false;
+    try {
+      reducida = systemPreferences.getAnimationSettings().prefersReducedMotion;
+    } catch {
+      // sin ese dato: animación completa
+    }
+    const control = iniciarPresentacion({
+      activada: animacionInicio,
+      humo: esModoHumo(process.argv),
+      reducida,
+      crear: () =>
+        crearVentanaPresentacion({ carpetaRenderer: join(__dirname, '../renderer'), reducida }),
+      mostrarPrincipal: () => {
+        if (!v.isDestroyed()) v.show();
+      },
+    });
+    presentacion = control;
+    const v = crearVentana(n.rutas, () => control.principalLista());
     ventana = v;
     if (carpetaDatos) {
       // Que se vea siempre con qué carpeta corre esta ventana.

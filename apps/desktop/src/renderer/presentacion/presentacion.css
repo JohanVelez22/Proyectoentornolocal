@@ -1,0 +1,181 @@
+/*
+ * Ventana de presentación: el logo dibujado directamente sobre el escritorio. html y body son
+ * transparentes (la ventana también), así que no hay recuadro alrededor del logo. Es CSS puro:
+ * `stroke-dashoffset`, `transform`, `opacity` y un `filter` (resplandor); nada de JS por fotograma.
+ * Animación «Trazo» de 2,5 s. El estado de reposo es el estado FINAL: «saltada» o movimiento
+ * reducido solo tienen que quitar las animaciones.
+ */
+:root {
+  --cian: #22d3ee;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+body {
+  display: grid;
+  place-items: center;
+}
+#logo {
+  display: grid;
+  place-items: center;
+}
+
+.logo-anim {
+  width: 220px;
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+.logo-anim .tf {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.logo-anim .contorno path {
+  fill: none;
+  stroke-width: 1.3;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+  opacity: 0;
+  stroke-linejoin: round;
+}
+.logo-anim .nucleo {
+  fill: #eaffff;
+}
+.logo-anim .halo-nodo {
+  fill: var(--cian);
+  opacity: 0.3;
+}
+
+/* Propuesta 1 · Trazo */
+.p1 {
+  filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.45));
+  animation: p1-brillo 0.7s ease-out 1.95s both;
+}
+.p1 .contorno-i path {
+  animation:
+    p1-dibujo 0.85s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--k) * 30ms) both,
+    p1-apagar 0.35s ease 1.8s both;
+}
+.p1 .contorno-d path {
+  animation:
+    p1-dibujo 0.8s cubic-bezier(0.45, 0, 0.2, 1) calc(0.7s + var(--k) * 30ms) both,
+    p1-apagar 0.35s ease 1.8s both;
+}
+.p1 .relleno-i {
+  animation: p1-entrar 0.5s ease 0.55s both;
+}
+.p1 .relleno-d {
+  animation: p1-entrar 0.5s ease 1.2s both;
+}
+.p1 .nucleo {
+  animation: p1-nodo 0.45s ease-out calc(1.35s + var(--n) * 65ms) both;
+}
+.p1 .halo-nodo {
+  animation: p1-halo 0.7s ease-out calc(1.35s + var(--n) * 65ms) both;
+}
+@keyframes p1-dibujo {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes p1-apagar {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes p1-entrar {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes p1-nodo {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes p1-halo {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  45% {
+    opacity: 0.9;
+    transform: scale(1.4);
+  }
+  to {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+}
+@keyframes p1-brillo {
+  from {
+    filter: drop-shadow(0 0 0 rgba(34, 211, 238, 0));
+  }
+  45% {
+    filter: drop-shadow(0 0 16px rgba(34, 211, 238, 0.95)) brightness(1.3);
+  }
+  to {
+    filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.45));
+  }
+}
+
+/* Saltar (clic): el estado final al instante. */
+.saltada,
+.saltada * {
+  animation: none !important;
+}
+
+/* Movimiento reducido: el logo ya completo, con un fundido de 300 ms y nada más. */
+@keyframes rm-aparecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-anim,
+  .logo-anim * {
+    animation: none !important;
+  }
+  .logo-anim {
+    animation: rm-aparecer 0.3s ease both !important;
+  }
+}
+/* Lo mismo cuando el proceso principal lo pide (?reducida=1) o en las capturas de comparación. */
+.reducida .logo-anim,
+.reducida .logo-anim * {
+  animation: none !important;
+}
+.reducida .logo-anim {
+  animation: rm-aparecer 0.3s ease both !important;
+}
