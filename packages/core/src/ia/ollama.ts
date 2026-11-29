@@ -25,6 +25,8 @@ const MS_REGISTRO = 8_000;
 const MS_ENTRE_EVENTOS = 100; // como mucho 10 eventos por segundo y modelo
 /** Ventana de las muestras con que se calcula la velocidad de descarga. */
 const MS_VENTANA_VELOCIDAD = 5_000;
+/** Tope de capas que se siguen por descarga. */
+const MAX_CAPAS = 64;
 
 type FaseDescarga = 'manifiesto' | 'descarga' | 'verificacion' | 'escritura' | 'fin';
 
@@ -46,13 +48,23 @@ export class AvanceCapas {
   private readonly capas = new Map<string, { total: number; completado: number }>();
   private muestras: { t: number; c: number }[] = [];
 
-  anotar(clave: string, completado: number, total: number, t: number): AvanceGeneralIa {
-    const previa = this.capas.get(clave);
-    const c = Math.min(Math.max(completado, previa?.completado ?? 0), total);
-    this.capas.set(clave, { total: Math.max(total, previa?.total ?? 0), completado: c });
-    return this.general(t);
+  /** Capas que se siguen (tope: un modelo real tiene unas pocas; lo demás se ignora). */
+  get capasGuardadas(): number {
+    return this.capas.size;
+  }
+  get muestrasGuardadas(): number {
+    return this.muestras.length;
   }
 
+  /** Solo guarda el dato de la capa (barato); la suma y la velocidad salen de `general`. */
+  anotar(clave: string, completado: number, total: number): void {
+    const previa = this.capas.get(clave);
+    if (!previa && this.capas.size >= MAX_CAPAS) return;
+    const c = Math.min(Math.max(completado, previa?.completado ?? 0), total);
+    this.capas.set(clave, { total: Math.max(total, previa?.total ?? 0), completado: c });
+  }
+
+  /** Suma, velocidad y tiempo restante en el instante `t`; se llama solo al emitir un evento. */
   general(t: number): AvanceGeneralIa {
     let total = 0;
     let completado = 0;
@@ -350,7 +362,7 @@ export class ClienteOllama {
       lector = r.body.getReader();
       let exito = false;
       const avance = new AvanceCapas();
-      let general: AvanceGeneralIa | undefined;
+      let hayCapas = false;
       let primerDato: number | null = null;
       const acumulado = { manifiesto: 0, descarga: 0, verificacion: 0, escritura: 0 };
       let faseActual: Exclude<FaseDescarga, 'fin'> = 'manifiesto';
@@ -391,19 +403,15 @@ export class ClienteOllama {
         const completado = typeof d.completed === 'number' ? d.completed : 0;
         const total = typeof d.total === 'number' ? d.total : 0;
         if (total > 0) {
-          general = avance.anotar(d.digest ?? d.status ?? '', completado, total, t);
+          avance.anotar(d.digest ?? d.status ?? '', completado, total);
+          hayCapas = true;
         }
-        const p: ProgresoIa = {
-          modelo: nombre,
-          estado: d.status ?? '',
-          completado,
-          total,
-          ...(general ? { general } : {}),
-        };
+        const p: ProgresoIa = { modelo: nombre, estado: d.status ?? '', completado, total };
         if (t - ultimoEmitido >= MS_ENTRE_EVENTOS) {
           ultimoEmitido = t;
           pendiente = undefined;
-          this.op.emitir?.(p);
+          // La suma y la velocidad se calculan solo al emitir (como mucho cada 100 ms).
+          this.op.emitir?.(hayCapas ? { ...p, general: avance.general(t) } : p);
         } else {
           pendiente = p;
         }
@@ -443,9 +451,12 @@ export class ClienteOllama {
         estado: 'success',
         completado: 0,
         total: 0,
-        ...(general ? { general } : {}),
       };
-      this.op.emitir?.({ ...ultimo, tiemposMs });
+      this.op.emitir?.({
+        ...ultimo,
+        ...(hayCapas ? { general: avance.general(fin) } : {}),
+        tiemposMs,
+      });
     } finally {
       clearTimeout(temporizador);
       if (lector) {

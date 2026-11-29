@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ClienteOllama, SUGERIDOS } from '../src/ia/ollama';
+import { AvanceCapas, ClienteOllama, SUGERIDOS } from '../src/ia/ollama';
 import type { ProgresoIa } from '../src/eventos';
 import { carpetaTemporal } from './temporales';
 
@@ -436,5 +436,22 @@ describe('progreso general, velocidad y tiempos por fase (G0)', () => {
       escritura: 20,
       total: 5170,
     });
+  });
+});
+
+describe('AvanceCapas acotado (G0)', () => {
+  it('no guarda más de 64 capas aunque Ollama anuncie cientos', () => {
+    const a = new AvanceCapas();
+    for (let i = 0; i < 300; i++) a.anotar(`sha256:${i}`, 1, 10);
+    expect(a.capasGuardadas).toBeLessThanOrEqual(64);
+    expect(a.general(1000).total).toBe(640);
+  });
+
+  it('anotar es barato: solo general() añade muestras de velocidad', () => {
+    const a = new AvanceCapas();
+    for (let i = 0; i < 5000; i++) a.anotar('x', i, 10_000);
+    expect(a.muestrasGuardadas).toBe(0);
+    a.general(1000);
+    expect(a.muestrasGuardadas).toBe(1);
   });
 });
