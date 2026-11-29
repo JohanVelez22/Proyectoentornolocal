@@ -2,6 +2,7 @@ import type * as childProcess from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { NOMBRE_EXE } from './plataforma/lanzadorWin';
 import path from 'node:path';
 import {
   Almacen,
@@ -3411,7 +3412,7 @@ export class Nucleo {
    * no está. Es el `command` que Claude Desktop y Cursor ejecutan con el argumento `mcp`.
    */
   async comandoWolf(): Promise<string | null> {
-    for (const nombre of ['wolf.exe', NOMBRE_CMD]) {
+    for (const nombre of [NOMBRE_EXE, NOMBRE_CMD]) {
       const ruta = path.join(this.rutas.cliCliente(), nombre);
       const info = await stat(ruta).catch(() => null);
       if (info?.isFile()) return ruta;
