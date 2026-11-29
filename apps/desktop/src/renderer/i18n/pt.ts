@@ -2205,6 +2205,8 @@ export const pt: Textos = {
     },
   },
   tunel: {
+    guardarSinToken: 'Falta o token: cole-o para poder guardar.',
+    guardarSinCuenta: 'Ligue a sua conta Cloudflare para poder guardar.',
     sinAtar: 'Não vinculado',
     sinAtarAyuda:
       'Não foi possível vincular este túnel ao encerramento do WolfCore Dev: se o aplicativo travar, ele pode ficar aberto. Ao abrir o aplicativo novamente, será fechado sozinho.',

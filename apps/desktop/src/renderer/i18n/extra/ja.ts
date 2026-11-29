@@ -547,6 +547,8 @@ export const jaExtra: TextosParciales = {
     },
   },
   tunel: {
+    guardarSinToken: 'トークンがありません。保存するには貼り付けてください。',
+    guardarSinCuenta: '保存するには、Cloudflare アカウントを接続してください。',
     sinAtar: '未連動',
     sinAtarAyuda:
       'このトンネルを WolfCore Dev の終了に連動させることができませんでした。アプリが異常終了すると開いたままになる場合があります。次にアプリを起動したときに自動的に閉じられます。',

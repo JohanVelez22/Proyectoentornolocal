@@ -500,6 +500,8 @@ export const hiExtra: TextosParciales = {
     },
   },
   tunel: {
+    guardarSinToken: 'टोकन नहीं है: सहेजने के लिए उसे चिपकाएँ।',
+    guardarSinCuenta: 'सहेजने के लिए अपना Cloudflare खाता कनेक्ट करें।',
     sinAtar: 'जुड़ा नहीं',
     sinAtarAyuda:
       'यह टनल WolfCore Dev के बंद होने से नहीं जोड़ी जा सकी: ऐप क्रैश हो जाए तो यह खुली रह सकती है। ऐप दोबारा खुलने पर यह अपने आप बंद हो जाएगी।',

@@ -544,6 +544,8 @@ export const plExtra: TextosParciales = {
     },
   },
   tunel: {
+    guardarSinToken: 'Brak tokenu: proszę go wkleić, aby móc zapisać.',
+    guardarSinCuenta: 'Połącz konto Cloudflare, aby móc zapisać.',
     sinAtar: 'Niepowiązany',
     sinAtarAyuda:
       'Nie udało się powiązać tego tunelu z zamknięciem WolfCore Dev: jeśli aplikacja ulegnie awarii, tunel może pozostać otwarty. Przy następnym uruchomieniu zostanie zamknięty automatycznie.',

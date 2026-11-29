@@ -2182,6 +2182,8 @@ export const en: Textos = {
     },
   },
   tunel: {
+    guardarSinToken: 'The token is missing: paste it to be able to save.',
+    guardarSinCuenta: 'Connect your Cloudflare account to be able to save.',
     sinAtar: 'Not tied',
     sinAtarAyuda:
       'This tunnel could not be tied to WolfCore Dev closing: if the app crashes, it may stay open. It is closed on its own the next time the app starts.',

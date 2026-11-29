@@ -532,6 +532,8 @@ export const idExtra: TextosParciales = {
     },
   },
   tunel: {
+    guardarSinToken: 'Token belum ada: tempel token untuk dapat menyimpan.',
+    guardarSinCuenta: 'Hubungkan akun Cloudflare Anda untuk dapat menyimpan.',
     sinAtar: 'Tidak terikat',
     sinAtarAyuda:
       'Terowongan ini tidak dapat diikat ke penutupan WolfCore Dev: jika aplikasi mogok, terowongan bisa tetap terbuka. Terowongan akan ditutup otomatis saat aplikasi dibuka lagi.',

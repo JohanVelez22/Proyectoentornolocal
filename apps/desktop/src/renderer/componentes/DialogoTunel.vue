@@ -15,6 +15,7 @@ import type { EstadoClaveIa, Sitio } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
+import { motivoNoGuardar } from '../utilidades/guardarTunel';
 
 const props = defineProps<{ show: boolean; sitio: Sitio }>();
 const emit = defineEmits<{ 'update:show': [valor: boolean] }>();
@@ -219,6 +220,37 @@ async function usarRapido(): Promise<void> {
   );
   if (ok) aviso.value = t.guardadoRapido;
 }
+
+/** Por qué no se puede guardar todavía (el botón queda desactivado y se explica). */
+const motivo = computed(() =>
+  motivoNoGuardar({
+    elegido: elegido.value,
+    nombre: nombre.value,
+    dominio: dominio.value,
+    cuentaConectada: cuenta.value.conectada,
+    token: token.value,
+    tokenGuardado: estadoToken.value.configurada,
+  }),
+);
+const textoMotivo = computed(() =>
+  motivo.value === 'token'
+    ? t.guardarSinToken
+    : motivo.value === 'cuenta'
+      ? t.guardarSinCuenta
+      : null,
+);
+
+/** Guarda el proveedor elegido (con su token o su nombre si hace falta). */
+async function guardar(): Promise<void> {
+  if (motivo.value !== null) return;
+  if ((elegido.value === 'ngrok' || elegido.value === 'expose') && token.value.trim()) {
+    await guardarToken();
+    if (!estadoToken.value.configurada) return;
+  }
+  if (elegido.value === 'cloudflare-nombre') await crear();
+  else if (elegido.value === 'cloudflare-rapido') await usarRapido();
+  else await usarProveedor();
+}
 </script>
 
 <template>
@@ -305,14 +337,6 @@ async function usarRapido(): Promise<void> {
           <NInput v-model:value="dominio" placeholder="demo.midominio.com" :maxlength="253" />
         </NFormItem>
         <div class="fila">
-          <NButton
-            type="primary"
-            :disabled="!nombreOk || !dominioOk"
-            :loading="ocupado('tunel-crear')"
-            @click="crear"
-          >
-            {{ t.crear }}
-          </NButton>
           <template v-if="sitio.tunel?.nombre">
             <NButton
               secondary
@@ -380,9 +404,6 @@ async function usarRapido(): Promise<void> {
         >
           {{ t.borrarToken }}
         </NButton>
-        <NButton type="primary" :loading="ocupado('tunel-proveedor')" @click="usarProveedor">
-          {{ t.usarProveedor }}
-        </NButton>
       </div>
     </template>
 
@@ -405,22 +426,6 @@ async function usarRapido(): Promise<void> {
         {{ t.tailscaleFunnelAviso }}
       </NAlert>
       <p class="ayuda">{{ t.tailscaleAyudaInstalacion }}</p>
-      <div class="fila">
-        <NButton type="primary" :loading="ocupado('tunel-proveedor')" @click="usarProveedor">
-          {{ t.usarProveedor }}
-        </NButton>
-      </div>
-    </template>
-
-    <template v-else>
-      <NButton
-        v-if="sitio.tunel?.proveedor && sitio.tunel.proveedor !== 'cloudflare-rapido'"
-        secondary
-        :loading="ocupado('tunel-rapido')"
-        @click="usarRapido"
-      >
-        {{ t.usarRapido }}
-      </NButton>
     </template>
 
     <NAlert type="info" :show-icon="false" class="aviso">{{ t.cambiarCierra }}</NAlert>
@@ -428,8 +433,23 @@ async function usarRapido(): Promise<void> {
 
     <template #footer>
       <div class="pie">
-        <NButton type="primary" @click="emit('update:show', false)">
+        <span v-if="textoMotivo" class="motivo" role="status">{{ textoMotivo }}</span>
+        <NButton @click="emit('update:show', false)">
           {{ textos.acciones.cerrar }}
+        </NButton>
+        <NButton
+          type="primary"
+          data-testid="tunel-guardar"
+          :disabled="motivo !== null"
+          :loading="
+            ocupado('tunel-crear') ||
+            ocupado('tunel-rapido') ||
+            ocupado('tunel-proveedor') ||
+            ocupado('tunel-token')
+          "
+          @click="guardar"
+        >
+          {{ textos.acciones.guardar }}
         </NButton>
       </div>
     </template>
@@ -461,6 +481,13 @@ async function usarRapido(): Promise<void> {
 }
 .pie {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 8px;
+}
+.motivo {
+  margin-right: auto;
+  font-size: 12px;
+  opacity: 0.75;
 }
 </style>

@@ -529,6 +529,8 @@ export const trExtra: TextosParciales = {
     },
   },
   tunel: {
+    guardarSinToken: 'Belirteç eksik: kaydedebilmek için yapıştırın.',
+    guardarSinCuenta: 'Kaydedebilmek için Cloudflare hesabınızı bağlayın.',
     sinAtar: 'Bağlanmadı',
     sinAtarAyuda:
       'Bu tünel WolfCore Dev kapanışına bağlanamadı: uygulama çökerse açık kalabilir. Uygulama bir sonraki açılışta tüneli kendiliğinden kapatır.',

@@ -2203,6 +2203,8 @@ export const es = {
     },
   },
   tunel: {
+    guardarSinToken: 'Falta el token: péguelo para poder guardar.',
+    guardarSinCuenta: 'Conecte su cuenta de Cloudflare para poder guardar.',
     sinAtar: 'Sin atar',
     sinAtarAyuda:
       'Este túnel no se pudo atar al cierre de WolfCore Dev: si la aplicación se cae, puede quedar abierto. Al volver a abrirla se cerrará solo.',

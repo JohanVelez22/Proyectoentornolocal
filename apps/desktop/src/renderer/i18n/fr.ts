@@ -2280,6 +2280,8 @@ export const fr: Textos = {
     },
   },
   tunel: {
+    guardarSinToken: 'Le jeton est manquant : collez-le pour pouvoir enregistrer.',
+    guardarSinCuenta: 'Connectez votre compte Cloudflare pour pouvoir enregistrer.',
     sinAtar: 'Non lié',
     sinAtarAyuda:
       "Ce tunnel n'a pas pu être lié à la fermeture de WolfCore Dev : si l'application plante, il peut rester ouvert. Il sera fermé automatiquement à la prochaine ouverture.",

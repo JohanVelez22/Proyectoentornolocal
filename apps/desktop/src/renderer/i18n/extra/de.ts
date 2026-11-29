@@ -585,6 +585,8 @@ export const deExtra: TextosParciales = {
     },
   },
   tunel: {
+    guardarSinToken: 'Das Token fehlt: Fügen Sie es ein, um speichern zu können.',
+    guardarSinCuenta: 'Verbinden Sie Ihr Cloudflare-Konto, um speichern zu können.',
     sinAtar: 'Nicht gekoppelt',
     sinAtarAyuda:
       'Dieser Tunnel konnte nicht an das Beenden von WolfCore Dev gekoppelt werden: Stürzt die App ab, kann er offen bleiben. Beim nächsten Start wird er automatisch geschlossen.',

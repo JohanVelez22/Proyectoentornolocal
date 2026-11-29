@@ -560,6 +560,8 @@ export const itExtra: TextosParciales = {
     },
   },
   tunel: {
+    guardarSinToken: 'Manca il token: lo incolli per poter salvare.',
+    guardarSinCuenta: 'Colleghi il suo account Cloudflare per poter salvare.',
     sinAtar: 'Non vincolato',
     sinAtarAyuda:
       "Non è stato possibile vincolare questo tunnel alla chiusura di WolfCore Dev: se l'applicazione si blocca, potrebbe restare aperto. Alla riapertura verrà chiuso automaticamente.",

@@ -569,6 +569,8 @@ export const nlExtra: TextosParciales = {
     },
   },
   tunel: {
+    guardarSinToken: 'Het token ontbreekt: plak het om te kunnen opslaan.',
+    guardarSinCuenta: 'Koppel uw Cloudflare-account om te kunnen opslaan.',
     sinAtar: 'Niet gekoppeld',
     sinAtarAyuda:
       'Deze tunnel kon niet aan het afsluiten van WolfCore Dev worden gekoppeld: als de app crasht, kan hij open blijven. Bij de volgende start wordt hij automatisch gesloten.',

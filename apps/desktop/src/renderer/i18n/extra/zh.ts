@@ -460,6 +460,8 @@ export const zhExtra: TextosParciales = {
     },
   },
   tunel: {
+    guardarSinToken: '缺少令牌：请粘贴令牌后再保存。',
+    guardarSinCuenta: '请先连接 Cloudflare 账户再保存。',
     sinAtar: '未绑定',
     sinAtarAyuda:
       '无法将此隧道与 WolfCore Dev 的关闭绑定：如果应用崩溃，隧道可能保持开启。下次启动应用时会自动关闭。',
