@@ -39,6 +39,12 @@ const DIA = 24 * HORA;
  * fechas reales quedan viejas y manda la fecha de modificación que pone `archivo`.
  */
 const T0 = Date.now() + 365 * DIA;
+/**
+ * Las pruebas que crean y borran más de 5000 archivos tardan 4-5 s en una máquina libre y mucho más
+ * con la máquina cargada (antivirus, otras pruebas): su plazo es de 2 min, no el de 30 s. Solo evita
+ * el falso fallo por lentitud; un cuelgue real sigue fallando.
+ */
+const PLAZO_MASA = 120_000;
 
 /** Crea un archivo con `bytes` bytes y una antigüedad (horas) dada respecto a `T0`. */
 function archivo(ruta: string, bytes: number, horas = 100): string {
@@ -519,23 +525,27 @@ describe('limpieza de disco: limpiar', () => {
     );
   });
 
-  it('el registro se limita a 5000 rutas y después solo cuenta el total', async () => {
-    const { l, rutas, datos } = await escenario();
-    for (let i = 0; i < 5010; i++) {
-      const r = path.join(rutas.temp, 'masa', `a${i}.tmp`);
-      mkdirSync(path.dirname(r), { recursive: true });
-      writeFileSync(r, 'x');
-      const t = new Date(T0 - 100 * HORA);
-      utimesSync(r, t, t);
-    }
-    await l.analizar(['temp']);
-    const r = await l.limpiar(['temp'], true);
-    expect(r.archivos).toBe(5012);
-    const txt = readFileSync(r.registro, 'utf8');
-    expect(txt).toContain('y 12 mas (solo el total)');
-    expect(txt.split('\n').filter((x) => x.includes('.tmp')).length).toBe(5000);
-    void datos;
-  });
+  it(
+    'el registro se limita a 5000 rutas y después solo cuenta el total',
+    async () => {
+      const { l, rutas, datos } = await escenario();
+      for (let i = 0; i < 5010; i++) {
+        const r = path.join(rutas.temp, 'masa', `a${i}.tmp`);
+        mkdirSync(path.dirname(r), { recursive: true });
+        writeFileSync(r, 'x');
+        const t = new Date(T0 - 100 * HORA);
+        utimesSync(r, t, t);
+      }
+      await l.analizar(['temp']);
+      const r = await l.limpiar(['temp'], true);
+      expect(r.archivos).toBe(5012);
+      const txt = readFileSync(r.registro, 'utf8');
+      expect(txt).toContain('y 12 mas (solo el total)');
+      expect(txt.split('\n').filter((x) => x.includes('.tmp')).length).toBe(5000);
+      void datos;
+    },
+    PLAZO_MASA,
+  );
 
   it('no deja correr dos a la vez', async () => {
     const { l, falsa } = await escenario();
@@ -990,29 +1000,33 @@ describe('limpieza de disco: registro, edades y vetos (revisión de D37)', () =>
     expect(existe(path.join(e.rutas.temp, 'masa'))).toBe(true);
   });
 
-  it('pasadas las 5000 rutas, un fallo del registro también se detecta y se para', async () => {
-    let n = 0;
-    const escrito: string[] = [];
-    const e = await escenario({
-      abrirRegistro: async (destino) => ({
-        ruta: destino,
-        escribir: async (t) => {
-          // Falla la primera línea de cuenta (la de los lotes sin detalle).
-          if (t.includes('rutas sin detalle') && n++ === 0) throw new Error('disco lleno');
-          escrito.push(t);
-        },
-        cerrar: async () => undefined,
-      }),
-    });
-    const archivos = masa(e.rutas.temp, 5600);
-    await e.l.analizar(['temp']);
-    const r = await e.l.limpiar(['temp'], true);
-    expect(r.registroFallido).toBe(true);
-    expect(r.archivos).toBe(rutasEscritas(escrito).length);
-    expect(r.archivos).toBeLessThanOrEqual(5000);
-    expect(r.archivos).toBeGreaterThan(4700);
-    expect(archivos.filter(existe).length).toBeGreaterThanOrEqual(600);
-  });
+  it(
+    'pasadas las 5000 rutas, un fallo del registro también se detecta y se para',
+    async () => {
+      let n = 0;
+      const escrito: string[] = [];
+      const e = await escenario({
+        abrirRegistro: async (destino) => ({
+          ruta: destino,
+          escribir: async (t) => {
+            // Falla la primera línea de cuenta (la de los lotes sin detalle).
+            if (t.includes('rutas sin detalle') && n++ === 0) throw new Error('disco lleno');
+            escrito.push(t);
+          },
+          cerrar: async () => undefined,
+        }),
+      });
+      const archivos = masa(e.rutas.temp, 5600);
+      await e.l.analizar(['temp']);
+      const r = await e.l.limpiar(['temp'], true);
+      expect(r.registroFallido).toBe(true);
+      expect(r.archivos).toBe(rutasEscritas(escrito).length);
+      expect(r.archivos).toBeLessThanOrEqual(5000);
+      expect(r.archivos).toBeGreaterThan(4700);
+      expect(archivos.filter(existe).length).toBeGreaterThanOrEqual(600);
+    },
+    PLAZO_MASA,
+  );
 
   it('las carpetas vacías que se quitan quedan en el registro', async () => {
     const e = await escenario();
