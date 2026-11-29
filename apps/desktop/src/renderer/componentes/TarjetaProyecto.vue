@@ -74,6 +74,7 @@ import SeccionFtpSitio from './SeccionFtpSitio.vue';
 import SeccionTareasSitio from './SeccionTareasSitio.vue';
 import SeccionPhpSitio from './SeccionPhpSitio.vue';
 import { destinoIa } from '../rutas';
+import { abiertaActual, alternarTarjeta } from '../utilidades/proyectosPlegado';
 
 const props = defineProps<{ sitio: Sitio }>();
 const emit = defineEmits<{
@@ -105,6 +106,18 @@ const message = useMessage();
 const notification = useNotification();
 const { ejecutar, ocupado } = useAccion();
 const router = useRouter();
+
+// Plegada por omisión (F7): solo una tarjeta abierta, y se recuerda cuál.
+const abierta = computed(() => abiertaActual.value === props.sitio.id);
+const idDetalle = `detalle-${props.sitio.id}`;
+const alternar = (): void => alternarTarjeta(props.sitio.id);
+/** Un clic en el texto de la tarjeta (no en un enlace, botón ni campo) la despliega o la pliega. */
+function clicCuerpo(e: MouseEvent): void {
+  const objetivo = e.target as HTMLElement | null;
+  if (objetivo?.closest('a, button, input, select, textarea, [role="button"], [tabindex]')) return;
+  if (window.getSelection()?.toString()) return;
+  alternar();
+}
 
 const nginx = computed(() => servicios.porId['nginx']);
 const estado = computed(() =>
@@ -412,7 +425,7 @@ function abrirCarpeta(): void {
   <article class="fila" :class="{ reales: sitio.datosReales }" :data-foco="`sitio:${sitio.id}`">
     <div class="principal">
       <EstadoPunto :estado="estado.punto" :etiqueta="estado.etiqueta" solo-punto class="punto" />
-      <div class="cuerpo">
+      <div class="cuerpo" @click="clicCuerpo">
         <div class="linea">
           <h3 class="nombre"><TextoLargo :texto="nombre" :cola="10" :copiable="false" /></h3>
           <NTag size="small" :bordered="false" class="etiqueta">{{
@@ -579,6 +592,37 @@ function abrirCarpeta(): void {
             </NButton>
           </MenuDesplegable>
         </div>
+        <NButton
+          size="small"
+          quaternary
+          class="detalles"
+          :aria-expanded="abierta"
+          :aria-controls="idDetalle"
+          @click="alternar"
+        >
+          {{ textos.tarjetaProyecto.detalles }}
+          <template #icon
+            ><NIcon class="flecha" :class="{ girada: abierta }" aria-hidden="true"
+              ><ChevronDown /></NIcon
+          ></template>
+        </NButton>
+        <MenuDesplegable trigger="click" :options="opciones" alinear-fin @select="elegir">
+          <NButton
+            size="small"
+            quaternary
+            :aria-label="textos.acciones.masAcciones"
+            :title="textos.acciones.masAcciones"
+          >
+            <template #icon
+              ><NIcon><EllipsisHorizontal /></NIcon
+            ></template>
+          </NButton>
+        </MenuDesplegable>
+      </div>
+    </div>
+
+    <div v-if="abierta" :id="idDetalle" class="pie">
+      <div class="herramientas">
         <div class="grupo">
           <BotonIcono
             :icono="Server"
@@ -641,22 +685,7 @@ function abrirCarpeta(): void {
             </NButton>
           </MenuDesplegable>
         </div>
-        <MenuDesplegable trigger="click" :options="opciones" alinear-fin @select="elegir">
-          <NButton
-            size="small"
-            quaternary
-            :aria-label="textos.acciones.masAcciones"
-            :title="textos.acciones.masAcciones"
-          >
-            <template #icon
-              ><NIcon><EllipsisHorizontal /></NIcon
-            ></template>
-          </NButton>
-        </MenuDesplegable>
       </div>
-    </div>
-
-    <div class="pie">
       <GitProyecto :sitio="sitio" />
       <div class="receta">
         <span class="receta-titulo">{{ tp.tarjeta.receta }}</span>
@@ -719,11 +748,14 @@ function abrirCarpeta(): void {
       <ProcesosProyecto :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionReverb :sitio="sitio" @proponer="(s, v) => emit('proponerEnv', s, v)" />
       <SeccionTareasSitio :sitio="sitio" />
-      <InterruptorTunel :sitio="sitio" />
-      <InterruptorLan :sitio="sitio" />
       <SeccionPhpSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <EditorVhost :sitio="sitio" />
-      <SeccionFtpSitio :sitio="sitio" />
+      <section class="compartir" :aria-label="textos.tarjetaProyecto.compartir">
+        <span class="compartir-titulo">{{ textos.tarjetaProyecto.compartir }}</span>
+        <InterruptorTunel :sitio="sitio" />
+        <InterruptorLan :sitio="sitio" />
+        <SeccionFtpSitio :sitio="sitio" />
+      </section>
     </div>
   </article>
 </template>
@@ -887,6 +919,43 @@ function abrirCarpeta(): void {
 }
 .espacio {
   flex: 1;
+}
+/* Plegada (F7): una fila de 72 px con lo esencial; el detalle se abre con «Detalles». */
+.principal {
+  min-height: var(--wc-alto-tarjeta-plegada);
+  align-items: center;
+}
+.cuerpo {
+  cursor: pointer;
+}
+.detalles .flecha {
+  transition: transform 0.15s ease;
+}
+.detalles .flecha.girada {
+  transform: rotate(180deg);
+}
+.herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.compartir {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  padding-top: var(--wc-esp-2);
+  border-top: 1px solid rgba(128, 128, 128, 0.14);
+}
+.compartir-titulo {
+  font-size: var(--wc-texto-xs);
+  font-weight: 600;
+  opacity: 0.75;
+}
+@media (prefers-reduced-motion: reduce) {
+  .detalles .flecha {
+    transition: none;
+  }
 }
 .pie {
   display: flex;

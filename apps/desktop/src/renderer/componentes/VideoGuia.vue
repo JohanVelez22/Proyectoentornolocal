@@ -31,21 +31,21 @@ const url = computed(() => urlVideoGuia(props.nombre));
 
 <style scoped>
 .video-guia {
-  margin: 12px 0;
+  margin: var(--wc-esp-3) 0;
 }
 .video-guia video {
   display: block;
   width: 100%;
   max-width: 720px;
-  border-radius: 8px;
+  border-radius: var(--wc-radio-md);
   background: #000;
 }
 .video-guia-falta {
   margin: 0;
-  padding: 10px 12px;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   border: 1px dashed rgba(128, 128, 128, 0.4);
-  border-radius: 8px;
+  border-radius: var(--wc-radio-md);
   opacity: 0.8;
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
 }
 </style>

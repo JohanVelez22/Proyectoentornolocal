@@ -8,6 +8,10 @@ import type { TextosParciales } from '../es';
 const plural = (n: number, uno: string, molti: string): string => `${n} ${n === 1 ? uno : molti}`;
 
 export const itExtra: TextosParciales = {
+  tarjetaProyecto: {
+    detalles: 'Dettagli',
+    compartir: 'Condividi',
+  },
   guiaVideo: {
     noDisponible: 'Questo video non è disponibile in questa versione.',
   },

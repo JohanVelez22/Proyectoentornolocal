@@ -205,19 +205,19 @@ function copiarComando(): void {
   margin: 0;
   max-height: 260px;
   overflow: auto;
-  padding: 10px 12px;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   border: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
-  border-radius: 8px;
+  border-radius: var(--wc-radio-md);
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   white-space: pre-wrap;
   word-break: break-all;
 }
 .omp-comando {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: 12px;
-  padding: 4px 8px;
-  border-radius: 6px;
+  font-size: var(--wc-texto-xs);
+  padding: var(--wc-esp-1) var(--wc-esp-2);
+  border-radius: var(--wc-radio-sm);
   background: rgba(128, 128, 128, 0.15);
 }
 </style>

@@ -6,6 +6,10 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const thExtra: TextosParciales = {
+  tarjetaProyecto: {
+    detalles: 'รายละเอียด',
+    compartir: 'แชร์',
+  },
   guiaVideo: {
     noDisponible: 'วิดีโอนี้ไม่มีในเวอร์ชันนี้',
   },

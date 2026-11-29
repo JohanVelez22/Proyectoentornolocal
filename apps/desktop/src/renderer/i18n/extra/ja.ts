@@ -6,6 +6,10 @@ import type { TextosParciales } from '../es';
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const jaExtra: TextosParciales = {
+  tarjetaProyecto: {
+    detalles: '詳細',
+    compartir: '共有',
+  },
   guiaVideo: {
     noDisponible: 'このバージョンではこの動画を利用できません。',
   },

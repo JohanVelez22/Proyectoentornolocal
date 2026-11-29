@@ -6,6 +6,10 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const svExtra: TextosParciales = {
+  tarjetaProyecto: {
+    detalles: 'Detaljer',
+    compartir: 'Dela',
+  },
   guiaVideo: {
     noDisponible: 'Den här videon finns inte i den här versionen.',
   },

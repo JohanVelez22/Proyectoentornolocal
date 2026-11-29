@@ -6,6 +6,10 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const elExtra: TextosParciales = {
+  tarjetaProyecto: {
+    detalles: 'Λεπτομέρειες',
+    compartir: 'Κοινοποίηση',
+  },
   guiaVideo: {
     noDisponible: 'Αυτό το βίντεο δεν είναι διαθέσιμο σε αυτήν την έκδοση.',
   },

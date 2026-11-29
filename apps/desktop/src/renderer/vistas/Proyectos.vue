@@ -159,7 +159,12 @@ onMounted(() => {
       <p class="descripcion">{{ tp.descripcion }}</p>
       <div class="acciones-barra">
         <!-- Sin proyectos, «Nuevo proyecto» ya está en el estado vacío: no se repite arriba (D54c). -->
-        <NButton v-if="sitios.lista.length" size="small" secondary @click="creandoProyecto = true">
+        <NButton
+          v-if="sitios.lista.length"
+          type="primary"
+          size="small"
+          @click="creandoProyecto = true"
+        >
           <template #icon
             ><NIcon><Sparkles /></NIcon
           ></template>
@@ -171,7 +176,7 @@ onMounted(() => {
           ></template>
           {{ textos.importar.boton }}
         </NButton>
-        <NButton v-if="sitios.lista.length" type="primary" size="small" @click="nuevo">
+        <NButton v-if="sitios.lista.length" size="small" secondary @click="nuevo">
           <template #icon
             ><NIcon><Add /></NIcon
           ></template>

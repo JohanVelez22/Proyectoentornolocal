@@ -7698,6 +7698,10 @@ export const pt: Textos = {
     topeAlcanzado: (n: number) =>
       `O limite de ${n} tabelas lidas foi atingido: o banco tem mais e elas não aparecem no diagrama.`,
   },
+  tarjetaProyecto: {
+    detalles: 'Detalhes',
+    compartir: 'Compartilhar',
+  },
   guiaVideo: {
     noDisponible: 'Este vídeo não está disponível nesta versão.',
   },

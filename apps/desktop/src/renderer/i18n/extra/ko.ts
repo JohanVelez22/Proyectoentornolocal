@@ -6,6 +6,10 @@ import type { TextosParciales } from '../es';
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const koExtra: TextosParciales = {
+  tarjetaProyecto: {
+    detalles: '세부 정보',
+    compartir: '공유',
+  },
   guiaVideo: {
     noDisponible: '이 버전에서는 이 동영상을 사용할 수 없습니다.',
   },

@@ -6,6 +6,10 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const csExtra: TextosParciales = {
+  tarjetaProyecto: {
+    detalles: 'Podrobnosti',
+    compartir: 'Sdílet',
+  },
   guiaVideo: {
     noDisponible: 'Toto video není v této verzi k dispozici.',
   },

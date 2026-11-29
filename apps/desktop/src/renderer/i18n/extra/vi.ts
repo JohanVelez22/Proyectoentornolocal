@@ -6,6 +6,10 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const viExtra: TextosParciales = {
+  tarjetaProyecto: {
+    detalles: 'Chi tiết',
+    compartir: 'Chia sẻ',
+  },
   guiaVideo: {
     noDisponible: 'Video này không có trong phiên bản này.',
   },

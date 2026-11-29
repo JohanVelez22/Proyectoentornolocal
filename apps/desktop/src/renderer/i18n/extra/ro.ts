@@ -6,6 +6,10 @@ import type { TextosParciales } from '../es';
  * `i18n/index.ts`).
  */
 export const roExtra: TextosParciales = {
+  tarjetaProyecto: {
+    detalles: 'Detalii',
+    compartir: 'Distribuie',
+  },
   guiaVideo: {
     noDisponible: 'Acest videoclip nu este disponibil în această versiune.',
   },

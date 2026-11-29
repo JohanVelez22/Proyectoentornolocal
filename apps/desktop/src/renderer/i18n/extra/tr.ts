@@ -9,6 +9,10 @@ const plural = (n: number, tekil: string, cogul: string): string =>
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const trExtra: TextosParciales = {
+  tarjetaProyecto: {
+    detalles: 'Ayrıntılar',
+    compartir: 'Paylaş',
+  },
   guiaVideo: {
     noDisponible: 'Bu video bu sürümde mevcut değil.',
   },

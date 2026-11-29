@@ -8,6 +8,10 @@ const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 export const hiExtra: TextosParciales = {
+  tarjetaProyecto: {
+    detalles: 'विवरण',
+    compartir: 'साझा करें',
+  },
   guiaVideo: {
     noDisponible: 'यह वीडियो इस संस्करण में उपलब्ध नहीं है।',
   },
