@@ -41,7 +41,7 @@ import {
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
 import type { ServicioActualizador } from './actualizador';
-import { URL_RELEASES } from './repoPublico';
+import { URL_ISSUES_NUEVO, URL_RELEASES } from './repoPublico';
 import {
   conExtensionDiagrama,
   escribirDiagrama,
@@ -1612,6 +1612,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'actualizador.estado': (_n, s) => s.actualizador().estado(),
   // Sin clave de publicación solo se ofrece la página de versiones: URL fija, el renderer no manda nada.
   'actualizador.abrirPagina': (_n, s) => s.abrirUrl(URL_RELEASES),
+  // Dirección fija: el renderer no manda nada (ni parámetros ni plantilla).
+  'actualizador.reportarProblema': (_n, s) => s.abrirUrl(URL_ISSUES_NUEVO),
   'actualizador.comprobar': (_n, s) => s.actualizador().comprobar({ manual: true }),
   'actualizador.descargar': (_n, s) => s.actualizador().descargar(),
   'actualizador.instalar': (_n, s, confirmado) =>

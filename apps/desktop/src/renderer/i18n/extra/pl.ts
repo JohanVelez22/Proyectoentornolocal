@@ -2828,6 +2828,7 @@ export const plExtra: TextosParciales = {
       sinClave:
         'Aktualizacje są wyłączone: ta wersja nie ma skonfigurowanego klucza publikacji, więc nie może sprawdzić autentyczności nowej wersji. Mogą Państwo zobaczyć wersje opublikowane na GitHub i zainstalować je ręcznie.',
       abrirPagina: 'Otwórz stronę z wersjami',
+      reportar: 'Zgłoś problem lub poproś o funkcję',
       descripcion:
         'WolfCore Dev szuka nowych wersji wyłącznie wśród oficjalnie opublikowanych na GitHub i nigdy nie instaluje żadnej bez Państwa potwierdzenia.',
       buscarAlAbrir: 'Sprawdzaj aktualizacje po uruchomieniu',

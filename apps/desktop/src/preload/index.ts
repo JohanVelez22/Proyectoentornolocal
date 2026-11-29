@@ -496,6 +496,7 @@ const api: ApiEntorno = {
     olvidarOmitida: () => invocar('actualizador.olvidarOmitida'),
     configurar: (ajustes) => invocar('actualizador.configurar', ajustes),
     abrirPagina: () => invocar('actualizador.abrirPagina'),
+    reportarProblema: () => invocar('actualizador.reportarProblema'),
   },
   git: {
     disponible: () => invocar('git.disponible'),

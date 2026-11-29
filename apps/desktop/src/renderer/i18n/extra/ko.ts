@@ -2671,6 +2671,7 @@ export const koExtra: TextosParciales = {
       sinClave:
         '업데이트가 꺼져 있습니다. 이 버전에는 배포 키가 설정되어 있지 않아 새 버전이 진짜인지 확인할 수 없습니다. GitHub에 게시된 버전을 확인하여 직접 설치할 수 있습니다.',
       abrirPagina: '버전 페이지 열기',
+      reportar: '문제 신고 또는 기능 요청',
       descripcion:
         'WolfCore Dev는 GitHub에 공식 게시된 버전 중에서만 새 버전을 찾으며, 확인 없이는 설치하지 않습니다.',
       buscarAlAbrir: '시작할 때 업데이트 확인',

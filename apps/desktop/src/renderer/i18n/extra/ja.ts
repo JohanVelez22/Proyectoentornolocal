@@ -2751,6 +2751,7 @@ export const jaExtra: TextosParciales = {
       sinClave:
         'アップデートは無効です。このバージョンには公開鍵が設定されていないため、新しいバージョンが本物かどうかを確認できません。GitHub で公開されているバージョンを確認し、手動でインストールできます。',
       abrirPagina: 'バージョンのページを開く',
+      reportar: '問題を報告する・機能をリクエストする',
       descripcion:
         'WolfCore Dev は GitHub で公式に公開されたバージョンの中からのみ新しいバージョンを探し、確認なしにインストールすることはありません。',
       buscarAlAbrir: '起動時に更新を確認する',

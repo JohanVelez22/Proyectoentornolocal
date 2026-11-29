@@ -2840,6 +2840,7 @@ export const nlExtra: TextosParciales = {
       sinClave:
         'Updates zijn uitgeschakeld: deze versie heeft geen ingestelde publicatiesleutel en kan dus niet controleren of een nieuwe versie echt is. U kunt de op GitHub gepubliceerde versies bekijken en handmatig installeren.',
       abrirPagina: 'Pagina met de versies openen',
+      reportar: 'Een probleem melden of een functie aanvragen',
       descripcion:
         'WolfCore Dev zoekt alleen naar nieuwe versies onder de officieel op GitHub gepubliceerde versies en installeert er nooit een zonder uw bevestiging.',
       buscarAlAbrir: 'Bij het opstarten naar updates zoeken',

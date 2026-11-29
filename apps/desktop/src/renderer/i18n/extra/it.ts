@@ -2821,6 +2821,7 @@ export const itExtra: TextosParciales = {
       sinClave:
         "Gli aggiornamenti sono disattivati: questa versione non ha una chiave di pubblicazione configurata e non può quindi verificare l'autenticità di una nuova versione. Può consultare le versioni pubblicate su GitHub e installarle a mano.",
       abrirPagina: 'Apri la pagina delle versioni',
+      reportar: 'Segnala un problema o chiedi una funzione',
       descripcion:
         'WolfCore Dev cerca nuove versioni solo tra quelle pubblicate ufficialmente su GitHub e non ne installa mai una senza la sua conferma.',
       buscarAlAbrir: "Cerca aggiornamenti all'avvio",

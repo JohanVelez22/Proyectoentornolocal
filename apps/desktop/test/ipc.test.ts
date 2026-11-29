@@ -879,6 +879,7 @@ describe('registrarIpc', () => {
         'actualizador.instalar',
         'actualizador.olvidarOmitida',
         'actualizador.omitir',
+        'actualizador.reportarProblema',
         'ftp.activar',
         'ftp.desactivar',
         'ftp.regenerarClave',

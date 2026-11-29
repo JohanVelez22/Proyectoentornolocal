@@ -63,6 +63,11 @@ const alDia = computed(
           }}</NButton>
         </div>
       </template>
+      <div class="fila">
+        <NButton quaternary :disabled="act.ocupado !== null" @click="act.reportarProblema()">{{
+          a.reportar
+        }}</NButton>
+      </div>
       <NAlert v-if="act.errorTexto" type="error" :bordered="false" class="aviso">{{
         act.errorTexto
       }}</NAlert>

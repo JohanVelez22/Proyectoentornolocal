@@ -8091,6 +8091,7 @@ export const fr: Textos = {
       sinClave:
         "Les mises à jour sont désactivées : cette version n'a pas de clé de publication configurée et ne peut donc pas vérifier l'authenticité d'une nouvelle version. Vous pouvez consulter les versions publiées sur GitHub et les installer à la main.",
       abrirPagina: 'Ouvrir la page des versions',
+      reportar: 'Signaler un problème ou demander une fonctionnalité',
       descripcion:
         "WolfCore Dev ne cherche de nouvelles versions que parmi celles publiées officiellement sur GitHub et n'en installe jamais sans votre confirmation.",
       buscarAlAbrir: 'Rechercher les mises à jour au démarrage',

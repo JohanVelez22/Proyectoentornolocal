@@ -2728,6 +2728,7 @@ export const idExtra: TextosParciales = {
       sinClave:
         'Pembaruan dinonaktifkan: versi ini belum memiliki kunci publikasi yang dikonfigurasi, sehingga tidak dapat memeriksa keaslian versi baru. Anda dapat melihat versi yang dipublikasikan di GitHub dan memasangnya secara manual.',
       abrirPagina: 'Buka halaman versi',
+      reportar: 'Laporkan masalah atau minta fitur',
       descripcion:
         'WolfCore Dev hanya mencari versi baru di antara yang dipublikasikan secara resmi di GitHub dan tidak pernah memasangnya tanpa konfirmasi Anda.',
       buscarAlAbrir: 'Periksa pembaruan saat dibuka',

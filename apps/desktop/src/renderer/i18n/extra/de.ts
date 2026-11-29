@@ -2870,6 +2870,7 @@ export const deExtra: TextosParciales = {
       sinClave:
         'Aktualisierungen sind deaktiviert: Diese Version enthält keinen konfigurierten Veröffentlichungsschlüssel und kann daher nicht prüfen, ob eine neue Version echt ist. Sie können die auf GitHub veröffentlichten Versionen ansehen und von Hand installieren.',
       abrirPagina: 'Seite mit den Versionen öffnen',
+      reportar: 'Ein Problem melden oder eine Funktion wünschen',
       descripcion:
         'WolfCore Dev sucht nur unter den offiziell auf GitHub veröffentlichten Versionen nach neuen und installiert nie eine ohne Ihre Bestätigung.',
       buscarAlAbrir: 'Beim Start nach Updates suchen',

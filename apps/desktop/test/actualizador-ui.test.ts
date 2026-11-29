@@ -36,6 +36,7 @@ function montar(inicial: EstadoActualizador = base) {
     olvidarOmitida: vi.fn(async () => base),
     configurar: vi.fn(async () => ({ ...base, buscarAlAbrir: false })),
     abrirPagina: vi.fn(async () => undefined),
+    reportarProblema: vi.fn(async () => undefined),
   };
   vi.stubGlobal('window', {
     entorno: {
@@ -145,6 +146,13 @@ describe('store del actualizador', () => {
     expect(actualizador.abrirPagina).toHaveBeenCalledTimes(1);
   });
 
+  it('reportarProblema usa el IPC sin parámetros', async () => {
+    const { actualizador } = montar();
+    const s = useActualizador();
+    await s.reportarProblema();
+    expect(actualizador.reportarProblema).toHaveBeenCalledWith();
+  });
+
   it('configurar y olvidarOmitida usan el IPC y actualizan el estado', async () => {
     const { actualizador } = montar();
     const s = useActualizador();
@@ -189,6 +197,12 @@ describe('componentes del actualizador (estructura)', () => {
     const s = leer('componentes/SeccionActualizaciones.vue');
     expect(s).toContain("'sin_clave'");
     expect(s).toContain('act.abrirPagina()');
+  });
+
+  it('Ajustes ofrece reportar un problema también sin clave de publicación', () => {
+    const s = leer('componentes/SeccionActualizaciones.vue');
+    expect(s).toContain('act.reportarProblema()');
+    expect(s).toContain('a.reportar');
   });
 
   it('Ajustes tiene la sección Actualizaciones en el índice', () => {

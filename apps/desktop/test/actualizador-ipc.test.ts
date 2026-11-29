@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { registrarIpc, type IpcMainLike, type NucleoIpc } from '../src/main/ipc';
 import { RUTAS_IPC } from '../src/shared/api';
-import { URL_RELEASES } from '../src/main/repoPublico';
+import { URL_ISSUES_NUEVO, URL_RELEASES } from '../src/main/repoPublico';
 
 const CANALES = [
   'actualizador.estado',
@@ -14,6 +14,7 @@ const CANALES = [
   'actualizador.olvidarOmitida',
   'actualizador.configurar',
   'actualizador.abrirPagina',
+  'actualizador.reportarProblema',
 ];
 
 function montar(conServicio = true) {
@@ -106,6 +107,17 @@ describe('IPC del actualizador', () => {
     await llamar('actualizador.abrirPagina');
     expect(sistema.abrirUrl).toHaveBeenCalledTimes(2);
     for (const c of sistema.abrirUrl.mock.calls) expect(c).toEqual([URL_RELEASES]);
+  });
+
+  it('reportarProblema abre siempre las incidencias fijas y no acepta parámetros', async () => {
+    const { sistema, llamar } = montar();
+    await llamar('actualizador.reportarProblema', 'https://evil.test/', { plantilla: 'x' });
+    await llamar('actualizador.reportarProblema');
+    expect(sistema.abrirUrl).toHaveBeenCalledTimes(2);
+    for (const c of sistema.abrirUrl.mock.calls) expect(c).toEqual([URL_ISSUES_NUEVO]);
+    expect(URL_ISSUES_NUEVO).toMatch(
+      /^https:\/\/github\.com\/[^/?#]+\/[^/?#]+\/issues\/new\/choose$/,
+    );
   });
 
   it('sin servicio (pruebas, desarrollo) devuelve un error en vez de caerse', async () => {

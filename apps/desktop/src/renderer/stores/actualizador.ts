@@ -74,6 +74,11 @@ export const useActualizador = defineStore('actualizador', () => {
     await ejecutar('comprobar', () => api().actualizador.abrirPagina());
   }
 
+  /** «Reportar un problema o pedir una función»: abre las incidencias del repositorio público. */
+  async function reportarProblema(): Promise<void> {
+    await ejecutar('comprobar', () => api().actualizador.reportarProblema());
+  }
+
   function masTarde(): void {
     pospuesta = estado.value?.nueva ?? null;
     dialogo.value = false;
@@ -113,6 +118,7 @@ export const useActualizador = defineStore('actualizador', () => {
     detener,
     comprobarAhora,
     abrirPagina,
+    reportarProblema,
     actualizarAhora,
     instalar,
     masTarde,

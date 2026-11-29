@@ -2722,6 +2722,7 @@ export const trExtra: TextosParciales = {
       sinClave:
         'Güncellemeler kapalı: bu sürümde yapılandırılmış bir yayın anahtarı yok, bu yüzden yeni bir sürümün özgün olduğunu doğrulayamaz. GitHub’da yayımlanan sürümleri görebilir ve elle yükleyebilirsiniz.',
       abrirPagina: 'Sürümler sayfasını aç',
+      reportar: 'Sorun bildir veya özellik iste',
       descripcion:
         "WolfCore Dev yeni sürümleri yalnızca GitHub'da resmî olarak yayımlananlar arasında arar ve onayınız olmadan hiçbirini yüklemez.",
       buscarAlAbrir: 'Açılışta güncellemeleri denetle',

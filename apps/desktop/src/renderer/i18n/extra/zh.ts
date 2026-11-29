@@ -2489,6 +2489,7 @@ export const zhExtra: TextosParciales = {
       sinClave:
         '更新已关闭：此版本未配置发布密钥，无法验证新版本是否真实。您可以查看 GitHub 上发布的版本并手动安装。',
       abrirPagina: '打开版本页面',
+      reportar: '报告问题或提出功能需求',
       descripcion: 'WolfCore Dev 只在 GitHub 上正式发布的版本中查找新版本，未经您确认绝不会安装。',
       buscarAlAbrir: '启动时检查更新',
       buscarAhora: '立即检查',

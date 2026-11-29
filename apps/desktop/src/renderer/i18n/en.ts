@@ -7850,6 +7850,7 @@ export const en: Textos = {
       sinClave:
         'Updates are turned off: this version has no publishing key configured, so it cannot check that a new version is authentic. You can see the versions published on GitHub and install them by hand.',
       abrirPagina: 'Open the releases page',
+      reportar: 'Report a problem or request a feature',
       descripcion:
         'WolfCore Dev only looks for new versions among those officially published on GitHub, and never installs one without your confirmation.',
       buscarAlAbrir: 'Check for updates on startup',

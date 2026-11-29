@@ -7885,6 +7885,7 @@ export const es = {
       sinClave:
         'Las actualizaciones están desactivadas: esta versión no trae una clave de publicación configurada, así que no puede comprobar que una versión nueva sea auténtica. Puede ver las versiones publicadas en GitHub e instalarlas a mano.',
       abrirPagina: 'Abrir la página de versiones',
+      reportar: 'Reportar un problema o pedir una función',
       descripcion:
         'WolfCore Dev busca versiones nuevas solo entre las publicadas oficialmente en GitHub y nunca instala una sin que usted lo confirme.',
       buscarAlAbrir: 'Buscar actualizaciones al abrir',

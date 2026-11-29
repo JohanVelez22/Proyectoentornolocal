@@ -7894,6 +7894,7 @@ export const pt: Textos = {
       sinClave:
         'As atualizações estão desativadas: esta versão não traz uma chave de publicação configurada e, por isso, não pode verificar se uma versão nova é autêntica. Você pode ver as versões publicadas no GitHub e instalá-las manualmente.',
       abrirPagina: 'Abrir a página de versões',
+      reportar: 'Reportar um problema ou pedir uma função',
       descripcion:
         'O WolfCore Dev procura novas versões apenas entre as publicadas oficialmente no GitHub e nunca instala uma sem a sua confirmação.',
       buscarAlAbrir: 'Procurar atualizações ao abrir',
