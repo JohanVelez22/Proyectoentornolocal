@@ -1982,6 +1982,11 @@ export const idExtra: TextosParciales = {
     anteriores: (n) => `Patch sebelumnya (${n})`,
   },
   memoria: {
+    subtitulos: {
+      liviano: 'Hanya WolfCore Dev dan layanannya',
+      moderado: 'Termasuk program terbuka yang tidak kritis',
+      profundo: 'Ditambah cache berkas Windows',
+    },
     etiqueta: 'Bebaskan memori',
     tituloEtiqueta: 'Bebaskan memori RAM',
     liberando: 'Membebaskan…',
@@ -2855,5 +2860,32 @@ export const idExtra: TextosParciales = {
     restaurar: 'Pulihkan…',
     verificado: 'Cadangan dapat dibuka dengan frasa sandi itu dan masih utuh.',
     pideFrase: 'Ketik frasa sandi untuk memverifikasi atau memulihkan.',
+  },
+  nav: {
+    ayuda: 'Bantuan',
+  },
+  barra: {
+    memoriaAyuda: 'Pilih seberapa banyak: ringan, sedang, atau dalam',
+    discoEtiqueta: 'Bebaskan ruang disk',
+    discoAyuda:
+      'Mencari berkas sementara dan cache yang dapat dihapus, lalu menampilkan daftarnya sebelum menghapus apa pun',
+    atras: 'Kembali (Alt+←)',
+    adelante: 'Maju (Alt+→)',
+    ayuda: 'Bantuan untuk layar ini (F1)',
+    volverA: (pantalla: string) => `Kembali ke ${pantalla}`,
+  },
+  ayuda: {
+    descripcion:
+      'Manual WolfCore Dev, dengan pencarian. Tekan F1 di layar mana pun untuk membuka babnya.',
+    buscar: 'Cari di manual… (mis. “ganti port”, “buat database”)',
+    capitulos: 'Bab',
+    resultados: (n: number) => `${n} hasil`,
+    sinResultados: (q: string) =>
+      `“${q}” tidak ditemukan di manual. Coba kata lain atau tanyakan kepada Lobo.`,
+    preguntarLobo: 'Tanya Lobo',
+    soloEspanol: 'Untuk saat ini, manual hanya tersedia dalam bahasa Spanyol.',
+    masEnManual: 'Selengkapnya di manual →',
+    capituloNoExiste: 'Bab itu tidak ada. Pilih salah satu dari daftar.',
+    grupoManual: 'Manual',
   },
 };

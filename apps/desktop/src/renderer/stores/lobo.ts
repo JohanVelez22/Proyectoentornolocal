@@ -26,6 +26,8 @@ export interface MensajeLobo {
  */
 export const useLobo = defineStore('lobo', () => {
   const abierto = ref(false);
+  /** Pregunta que otra pantalla deja escrita (p. ej. Ayuda sin resultados); Lobo la recoge al verla. */
+  const borrador = ref('');
   const estado = ref<EstadoLobo | null>(null);
   const mensajes = ref<MensajeLobo[]>([]);
   const cargando = ref(false);
@@ -123,6 +125,7 @@ export const useLobo = defineStore('lobo', () => {
 
   return {
     abierto,
+    borrador,
     estado,
     mensajes,
     cargando,

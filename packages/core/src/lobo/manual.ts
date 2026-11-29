@@ -25,7 +25,8 @@ export const MAX_SECCION = 2500;
 
 const sinTildes = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-function ancla(titulo: string): string {
+/** Ancla estable de un título (la misma que usan las secciones y los títulos del manual en pantalla). */
+export function ancla(titulo: string): string {
   const a = sinTildes(titulo.toLowerCase())
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');

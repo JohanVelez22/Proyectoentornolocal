@@ -2096,6 +2096,11 @@ export const deExtra: TextosParciales = {
     anteriores: (n) => `Frühere Patches (${n})`,
   },
   memoria: {
+    subtitulos: {
+      liviano: 'Nur WolfCore Dev und seine Dienste',
+      moderado: 'Auch geöffnete Programme, die nicht kritisch sind',
+      profundo: 'Zusätzlich der Datei-Cache von Windows',
+    },
     etiqueta: 'Speicher freigeben',
     tituloEtiqueta: 'Arbeitsspeicher (RAM) freigeben',
     liberando: 'Wird freigegeben…',
@@ -2998,5 +3003,32 @@ export const deExtra: TextosParciales = {
     restaurar: 'Wiederherstellen…',
     verificado: 'Das Backup lässt sich mit dieser Passphrase öffnen und ist unversehrt.',
     pideFrase: 'Geben Sie die Passphrase zum Prüfen oder Wiederherstellen ein.',
+  },
+  nav: {
+    ayuda: 'Hilfe',
+  },
+  barra: {
+    memoriaAyuda: 'Wählen Sie den Umfang: leicht, mittel oder tief',
+    discoEtiqueta: 'Speicherplatz freigeben',
+    discoAyuda:
+      'Sucht temporäre Dateien und Caches, die gelöscht werden können, und zeigt Ihnen die Liste, bevor etwas gelöscht wird',
+    atras: 'Zurück (Alt+←)',
+    adelante: 'Vorwärts (Alt+→)',
+    ayuda: 'Hilfe zu diesem Bildschirm (F1)',
+    volverA: (pantalla: string) => `Zurück zu ${pantalla}`,
+  },
+  ayuda: {
+    descripcion:
+      'Das Handbuch von WolfCore Dev mit Suche. Drücken Sie auf jedem Bildschirm F1, um das passende Kapitel zu öffnen.',
+    buscar: 'Im Handbuch suchen… (z. B. „Port ändern“, „Datenbank anlegen“)',
+    capitulos: 'Kapitel',
+    resultados: (n: number) => (n === 1 ? '1 Treffer' : `${n} Treffer`),
+    sinResultados: (q: string) =>
+      `Zu „${q}“ gibt es im Handbuch keinen Treffer. Versuchen Sie andere Wörter oder fragen Sie Lobo.`,
+    preguntarLobo: 'Lobo fragen',
+    soloEspanol: 'Das Handbuch ist vorerst nur auf Spanisch verfügbar.',
+    masEnManual: 'Mehr im Handbuch →',
+    capituloNoExiste: 'Dieses Kapitel gibt es nicht. Wählen Sie eines aus der Liste.',
+    grupoManual: 'Handbuch',
   },
 };

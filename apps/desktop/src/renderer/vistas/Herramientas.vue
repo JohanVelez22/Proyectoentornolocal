@@ -42,6 +42,7 @@ import {
   pestanasDe,
   resolverHerramienta,
 } from '../utilidades/herramientasSecciones';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.herramientas;
 type Clave = keyof typeof t.lista;
@@ -230,7 +231,7 @@ onBeforeRouteLeave(() => confirmarSalida());
 
 <template>
   <div class="herramientas">
-    <p class="descripcion">{{ t.descripcion }}</p>
+    <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
     <NInput v-model:value="busqueda" clearable :placeholder="t.buscar" class="buscador">
       <template #prefix
         ><NIcon><Search /></NIcon

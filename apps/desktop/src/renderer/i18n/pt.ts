@@ -14,6 +14,7 @@ export const pt: Textos = {
     version: 'Versão',
   },
   nav: {
+    ayuda: 'Ajuda',
     inicio: 'Início',
     proyectos: 'Projetos',
     agentes: 'Agentes',
@@ -6355,6 +6356,11 @@ export const pt: Textos = {
     sinLeer: 'Não lido',
   },
   memoria: {
+    subtitulos: {
+      liviano: 'Só o WolfCore Dev e seus serviços',
+      moderado: 'Também os programas abertos que não são críticos',
+      profundo: 'Além disso, o cache de arquivos do Windows',
+    },
     etiqueta: 'Liberar memória',
     tituloEtiqueta: 'Liberar memória RAM',
     liberando: 'Liberando…',
@@ -6742,6 +6748,14 @@ export const pt: Textos = {
       'Nunca se toca: dados, backups, projetos, bancos nem arquivos .env. Links não são seguidos e nada fora dos caminhos desta lista é tocado.',
   },
   barra: {
+    memoriaAyuda: 'Escolha quanto: leve, moderado ou profundo',
+    discoEtiqueta: 'Liberar espaço em disco',
+    discoAyuda:
+      'Procura arquivos temporários e caches que podem ser apagados e mostra a lista antes de apagar qualquer coisa',
+    atras: 'Voltar (Alt+←)',
+    adelante: 'Avançar (Alt+→)',
+    ayuda: 'Ajuda sobre esta tela (F1)',
+    volverA: (pantalla: string) => `Voltar para ${pantalla}`,
     paleta: 'Buscar ou executar um comando',
     atajoPaleta: 'Ctrl+K',
     tema: 'Mudar tema',
@@ -7934,5 +7948,19 @@ export const pt: Textos = {
       omitida: (version: string) => `Versão ignorada: ${version}`,
       volverAvisar: 'Avisar novamente',
     },
+  },
+  ayuda: {
+    descripcion:
+      'O manual do WolfCore Dev, com busca. Pressione F1 em qualquer tela para abrir o capítulo correspondente.',
+    buscar: 'Busque no manual… (p. ex. «mudar a porta», «criar um banco»)',
+    capitulos: 'Capítulos',
+    resultados: (n: number) => (n === 1 ? '1 resultado' : `${n} resultados`),
+    sinResultados: (q: string) =>
+      `Não encontramos «${q}» no manual. Tente outras palavras ou pergunte ao Lobo.`,
+    preguntarLobo: 'Perguntar ao Lobo',
+    soloEspanol: 'Por enquanto, o manual só está disponível em espanhol.',
+    masEnManual: 'Mais no manual →',
+    capituloNoExiste: 'Esse capítulo não existe. Escolha um da lista.',
+    grupoManual: 'Manual',
   },
 };

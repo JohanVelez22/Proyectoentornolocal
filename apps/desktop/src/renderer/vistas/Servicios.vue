@@ -24,6 +24,7 @@ import {
 import { useTuneles } from '../stores/tuneles';
 import { esServicioConVersiones, useVersiones } from '../stores/versiones';
 import { avisoIniciarTodo } from '../utilidades/iniciarTodo';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.servicios;
 const servicios = useServicios();
@@ -161,7 +162,7 @@ onMounted(() => {
   </template>
   <div v-else class="servicios">
     <div class="barra">
-      <p class="descripcion">{{ t.descripcion }}</p>
+      <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
       <div class="acciones">
         <NSpace size="small" :wrap="false">
           <NButton

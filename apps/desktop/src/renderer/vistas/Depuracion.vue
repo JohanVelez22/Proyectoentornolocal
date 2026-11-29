@@ -28,6 +28,7 @@ import { textos } from '../i18n';
 import { useDepuracion } from '../stores/depuracion';
 import { useSitios } from '../stores/sitios';
 import { avisoEditorSustituido } from '../utilidades/editores';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.depuracion;
 const tv = textos.estadosVacios;
@@ -188,7 +189,7 @@ function limpiar(): void {
 
 <template>
   <div class="depuracion">
-    <p class="descripcion">{{ t.descripcion }}</p>
+    <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
 
     <NTabs v-model:value="pestana" type="line" class="pestanas" pane-class="pestana">
       <NTabPane name="volcados" :tab="t.pestanaVolcados">

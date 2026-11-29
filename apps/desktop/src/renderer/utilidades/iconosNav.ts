@@ -6,6 +6,7 @@ import {
   Construct,
   Cube,
   DocumentText,
+  HelpCircleOutline,
   Home,
   Mail,
   Medkit,
@@ -39,4 +40,5 @@ export const ICONOS_NAV: Record<SeccionNav, Component> = {
   doctor: Medkit,
   registros: DocumentText,
   ajustes: Settings,
+  ayuda: HelpCircleOutline,
 };

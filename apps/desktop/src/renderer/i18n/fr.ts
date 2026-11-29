@@ -15,6 +15,7 @@ export const fr: Textos = {
     version: 'Version',
   },
   nav: {
+    ayuda: 'Aide',
     inicio: 'Accueil',
     proyectos: 'Projets',
     agentes: 'Agents',
@@ -6501,6 +6502,11 @@ export const fr: Textos = {
     sinLeer: 'Non lu',
   },
   memoria: {
+    subtitulos: {
+      liviano: 'Seulement WolfCore Dev et ses services',
+      moderado: 'Aussi les programmes ouverts non critiques',
+      profundo: 'Et en plus le cache de fichiers de Windows',
+    },
     etiqueta: 'Libérer la mémoire',
     tituloEtiqueta: 'Libérer la mémoire RAM',
     liberando: 'Libération…',
@@ -6902,6 +6908,14 @@ export const fr: Textos = {
       'Jamais touchés : données, sauvegardes, projets, bases ni fichiers .env. Les liens ne sont pas suivis et rien en dehors des chemins de cette liste n’est touché.',
   },
   barra: {
+    memoriaAyuda: 'Choisissez l’ampleur : léger, modéré ou profond',
+    discoEtiqueta: 'Libérer de l’espace disque',
+    discoAyuda:
+      'Cherche les fichiers temporaires et caches supprimables et vous montre la liste avant de supprimer quoi que ce soit',
+    atras: 'Précédent (Alt+←)',
+    adelante: 'Suivant (Alt+→)',
+    ayuda: 'Aide sur cet écran (F1)',
+    volverA: (pantalla: string) => `Retour à ${pantalla}`,
     paleta: 'Rechercher ou exécuter une commande',
     atajoPaleta: 'Ctrl+K',
     tema: 'Changer de thème',
@@ -8130,5 +8144,19 @@ export const fr: Textos = {
       omitida: (version: string) => `Version ignorée : ${version}`,
       volverAvisar: 'Prévenir à nouveau',
     },
+  },
+  ayuda: {
+    descripcion:
+      'Le manuel de WolfCore Dev, avec recherche. Appuyez sur F1 sur n’importe quel écran pour ouvrir son chapitre.',
+    buscar: 'Cherchez dans le manuel… (p. ex. « changer le port », « créer une base »)',
+    capitulos: 'Chapitres',
+    resultados: (n: number) => (n === 1 ? '1 résultat' : `${n} résultats`),
+    sinResultados: (q: string) =>
+      `Aucun résultat pour « ${q} » dans le manuel. Essayez d’autres mots ou demandez à Lobo.`,
+    preguntarLobo: 'Demander à Lobo',
+    soloEspanol: 'Pour l’instant, le manuel n’est disponible qu’en espagnol.',
+    masEnManual: 'Plus dans le manuel →',
+    capituloNoExiste: 'Ce chapitre n’existe pas. Choisissez-en un dans la liste.',
+    grupoManual: 'Manuel',
   },
 };

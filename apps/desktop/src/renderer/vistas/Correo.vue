@@ -12,6 +12,7 @@ import { useNoLeidos } from '../composables/useNoLeidos';
 import { textos } from '../i18n';
 import { CAPTADORES_CORREO, useServicios } from '../stores/servicios';
 import { bloqueEnvCorreo } from '../utilidades/correo';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.correo;
 const router = useRouter();
@@ -75,7 +76,7 @@ function copiar(texto: string): void {
 
 <template>
   <div class="correo">
-    <p class="descripcion">{{ t.descripcion }}</p>
+    <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
 
     <SeccionCaptadores
       :captadores="captadores"

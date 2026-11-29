@@ -23,6 +23,7 @@ import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
 import { useTuneles } from '../stores/tuneles';
 import { motivoTunelBloqueado, usaCloudflared } from '../utilidades/sitios';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.tuneles;
 const tt = textos.tunel;
@@ -215,7 +216,7 @@ const columnas: DataTableColumns<Fila> = [
 
 <template>
   <div class="tuneles">
-    <p class="descripcion">{{ t.descripcion }}</p>
+    <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
 
     <p class="compartir-enlace">
       <NButton text type="primary" data-testid="tuneles-compartir" @click="irACompartir">{{

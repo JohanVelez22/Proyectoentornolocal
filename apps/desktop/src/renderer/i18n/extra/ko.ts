@@ -1947,6 +1947,11 @@ export const koExtra: TextosParciales = {
     anteriores: (n) => `이전 패치(${n})`,
   },
   memoria: {
+    subtitulos: {
+      liviano: 'WolfCore Dev와 그 서비스만',
+      moderado: '열려 있는 비핵심 프로그램도 포함',
+      profundo: '추가로 Windows 파일 캐시까지',
+    },
     etiqueta: '메모리 확보',
     tituloEtiqueta: 'RAM 메모리 확보',
     liberando: '확보하는 중…',
@@ -2798,5 +2803,31 @@ export const koExtra: TextosParciales = {
     restaurar: '복원…',
     verificado: '이 암호 문구로 백업을 열 수 있으며 손상되지 않았습니다.',
     pideFrase: '확인하거나 복원하려면 암호 문구를 입력하십시오.',
+  },
+  nav: {
+    ayuda: '도움말',
+  },
+  barra: {
+    memoriaAyuda: '범위를 선택하세요: 가벼움, 보통 또는 깊음',
+    discoEtiqueta: '디스크 공간 확보',
+    discoAyuda: '삭제할 수 있는 임시 파일과 캐시를 찾아, 삭제하기 전에 목록을 보여 드립니다',
+    atras: '뒤로 (Alt+←)',
+    adelante: '앞으로 (Alt+→)',
+    ayuda: '이 화면 도움말 (F1)',
+    volverA: (pantalla: string) => `${pantalla}(으)로 돌아가기`,
+  },
+  ayuda: {
+    descripcion:
+      'WolfCore Dev 설명서이며 검색할 수 있습니다. 어느 화면에서든 F1 키를 누르면 해당 장이 열립니다.',
+    buscar: '설명서에서 검색… (예: “포트 변경”, “데이터베이스 만들기”)',
+    capitulos: '장',
+    resultados: (n: number) => `결과 ${n}개`,
+    sinResultados: (q: string) =>
+      `설명서에서 “${q}”을(를) 찾지 못했습니다. 다른 단어로 검색하시거나 Lobo에게 물어보십시오.`,
+    preguntarLobo: 'Lobo에게 물어보기',
+    soloEspanol: '설명서는 현재 스페인어로만 제공됩니다.',
+    masEnManual: '설명서에서 더 보기 →',
+    capituloNoExiste: '해당 장이 없습니다. 목록에서 선택해 주세요.',
+    grupoManual: '설명서',
   },
 };

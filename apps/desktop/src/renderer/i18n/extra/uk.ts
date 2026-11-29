@@ -2025,6 +2025,11 @@ export const ukExtra: TextosParciales = {
     anteriores: (n: number) => `Попередні патчі (${n})`,
   },
   memoria: {
+    subtitulos: {
+      liviano: 'Лише WolfCore Dev і його служби',
+      moderado: 'Також відкриті некритичні програми',
+      profundo: 'Плюс файловий кеш Windows',
+    },
     etiqueta: 'Звільнити пам’ять',
     tituloEtiqueta: 'Звільнити оперативну пам’ять',
     liberando: 'Звільнення…',
@@ -2929,5 +2934,32 @@ export const ukExtra: TextosParciales = {
     restaurar: 'Відновити…',
     verificado: 'Копія відкривається цією парольною фразою й не пошкоджена.',
     pideFrase: 'Введіть парольну фразу, щоб перевірити або відновити копію.',
+  },
+  nav: {
+    ayuda: 'Довідка',
+  },
+  barra: {
+    memoriaAyuda: 'Виберіть обсяг: легкий, помірний або глибокий',
+    discoEtiqueta: 'Звільнити місце на диску',
+    discoAyuda:
+      'Знаходить тимчасові файли та кеші, які можна видалити, і показує список до видалення',
+    atras: 'Назад (Alt+←)',
+    adelante: 'Вперед (Alt+→)',
+    ayuda: 'Довідка щодо цього екрана (F1)',
+    volverA: (pantalla: string) => `Повернутися до: ${pantalla}`,
+  },
+  ayuda: {
+    descripcion:
+      'Посібник WolfCore Dev із пошуком. Натисніть F1 на будь-якому екрані, щоб відкрити його розділ.',
+    buscar: 'Пошук у посібнику… (наприклад, «змінити порт», «створити базу»)',
+    capitulos: 'Розділи',
+    resultados: (n: number) => `Знайдено: ${n}`,
+    sinResultados: (q: string) =>
+      `У посібнику не знайдено «${q}». Спробуйте інші слова або запитайте Lobo.`,
+    preguntarLobo: 'Запитати Lobo',
+    soloEspanol: 'Наразі посібник доступний лише іспанською.',
+    masEnManual: 'Більше в посібнику →',
+    capituloNoExiste: 'Такого розділу немає. Виберіть один зі списку.',
+    grupoManual: 'Посібник',
   },
 };

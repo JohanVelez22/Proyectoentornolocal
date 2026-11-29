@@ -2056,6 +2056,11 @@ export const itExtra: TextosParciales = {
     anteriores: (n) => `Patch precedenti (${n})`,
   },
   memoria: {
+    subtitulos: {
+      liviano: 'Solo WolfCore Dev e i suoi servizi',
+      moderado: 'Anche i programmi aperti non critici',
+      profundo: 'Inoltre la cache dei file di Windows',
+    },
     etiqueta: 'Libera memoria',
     tituloEtiqueta: 'Libera memoria RAM',
     liberando: 'Liberazione…',
@@ -2948,5 +2953,32 @@ export const itExtra: TextosParciales = {
     restaurar: 'Ripristina…',
     verificado: 'Il backup si apre con questa passphrase ed è integro.',
     pideFrase: 'Digiti la passphrase per verificare o ripristinare.',
+  },
+  nav: {
+    ayuda: 'Aiuto',
+  },
+  barra: {
+    memoriaAyuda: 'Scelga quanto: leggero, moderato o profondo',
+    discoEtiqueta: 'Libera spazio su disco',
+    discoAyuda:
+      'Cerca file temporanei e cache eliminabili e le mostra l’elenco prima di eliminare qualsiasi cosa',
+    atras: 'Indietro (Alt+←)',
+    adelante: 'Avanti (Alt+→)',
+    ayuda: 'Aiuto su questa schermata (F1)',
+    volverA: (pantalla: string) => `Torna a ${pantalla}`,
+  },
+  ayuda: {
+    descripcion:
+      'Il manuale di WolfCore Dev, con ricerca. Prema F1 in qualsiasi schermata per aprire il relativo capitolo.',
+    buscar: 'Cerchi nel manuale… (ad es. «cambiare la porta», «creare un database»)',
+    capitulos: 'Capitoli',
+    resultados: (n: number) => (n === 1 ? '1 risultato' : `${n} risultati`),
+    sinResultados: (q: string) =>
+      `Non abbiamo trovato «${q}» nel manuale. Provi con altre parole o chieda a Lobo.`,
+    preguntarLobo: 'Chiedi a Lobo',
+    soloEspanol: 'Per ora il manuale è disponibile solo in spagnolo.',
+    masEnManual: 'Altro nel manuale →',
+    capituloNoExiste: 'Quel capitolo non esiste. Ne scelga uno dall’elenco.',
+    grupoManual: 'Manuale',
   },
 };

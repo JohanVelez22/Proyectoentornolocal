@@ -23,6 +23,7 @@ import { textos } from '../i18n';
 import { useDoctor } from '../stores/doctor';
 import { destinoHallazgo, textoReparacion } from '../utilidades/doctor';
 import { traducirError } from '../utilidades/errores';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.doctor;
 const tv = textos.estadosVacios;
@@ -161,7 +162,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
 <template>
   <div class="doctor">
     <div class="cabecera">
-      <p class="descripcion">{{ t.descripcion }}</p>
+      <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
       <NButton
         type="primary"
         :loading="doctor.revisando"

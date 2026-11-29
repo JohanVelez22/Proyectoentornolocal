@@ -33,6 +33,7 @@ export function gruposVisibles(avanzadas: boolean): { grupo: GrupoNav; secciones
 export const SECCIONES_NAV: readonly SeccionNav[] = [
   ...GRUPOS_NAV.flatMap((g) => g.secciones),
   'ajustes',
+  'ayuda',
 ];
 
 /**

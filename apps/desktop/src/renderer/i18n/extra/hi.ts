@@ -1897,6 +1897,11 @@ export const hiExtra: TextosParciales = {
     anteriores: (n) => `पहले के पैच (${n})`,
   },
   memoria: {
+    subtitulos: {
+      liviano: 'केवल WolfCore Dev और उसकी सेवाएँ',
+      moderado: 'साथ में खुले हुए गैर-महत्वपूर्ण प्रोग्राम भी',
+      profundo: 'साथ ही Windows की फ़ाइल कैश',
+    },
     etiqueta: 'मेमोरी खाली करें',
     tituloEtiqueta: 'RAM मेमोरी खाली करें',
     liberando: 'खाली की जा रही है…',
@@ -2735,5 +2740,29 @@ export const hiExtra: TextosParciales = {
     restaurar: 'पुनर्स्थापित करें…',
     verificado: 'बैकअप उस पासफ़्रेज़ से खुलता है और सुरक्षित है।',
     pideFrase: 'सत्यापित या पुनर्स्थापित करने के लिए पासफ़्रेज़ लिखें।',
+  },
+  nav: {
+    ayuda: 'सहायता',
+  },
+  barra: {
+    memoriaAyuda: 'कितना खाली करना है चुनें: हल्का, मध्यम या गहरा',
+    discoEtiqueta: 'डिस्क स्थान खाली करें',
+    discoAyuda: 'हटाई जा सकने वाली अस्थायी फ़ाइलें और कैश खोजता है और कुछ भी हटाने से पहले सूची दिखाता है',
+    atras: 'पीछे (Alt+←)',
+    adelante: 'आगे (Alt+→)',
+    ayuda: 'इस स्क्रीन की सहायता (F1)',
+    volverA: (pantalla: string) => `${pantalla} पर वापस जाएँ`,
+  },
+  ayuda: {
+    descripcion: 'WolfCore Dev का मैनुअल, खोज के साथ। किसी भी स्क्रीन पर F1 दबाएँ, उसका अध्याय खुल जाएगा।',
+    buscar: 'मैनुअल में खोजें… (जैसे “पोर्ट बदलना”, “डेटाबेस बनाना”)',
+    capitulos: 'अध्याय',
+    resultados: (n: number) => `${n} परिणाम`,
+    sinResultados: (q: string) => `मैनुअल में “${q}” नहीं मिला। दूसरे शब्द आज़माएँ या Lobo से पूछें।`,
+    preguntarLobo: 'Lobo से पूछें',
+    soloEspanol: 'फ़िलहाल मैनुअल केवल स्पेनिश में उपलब्ध है।',
+    masEnManual: 'मैनुअल में और देखें →',
+    capituloNoExiste: 'यह अध्याय मौजूद नहीं है। सूची से कोई चुनें।',
+    grupoManual: 'मैनुअल',
   },
 };

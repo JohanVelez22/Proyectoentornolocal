@@ -66,6 +66,7 @@ import {
   MOTORES,
   USUARIO_ADMIN,
 } from '../utilidades/bd';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.bd;
 const router = useRouter();
@@ -329,7 +330,7 @@ function irAServicios(): void {
 <template>
   <div class="bd">
     <div class="barra">
-      <p class="descripcion">{{ t.descripcion }}</p>
+      <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
     </div>
 
     <!-- Sin ningún motor propio instalado -->

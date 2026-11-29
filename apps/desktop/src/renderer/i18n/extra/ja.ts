@@ -2004,6 +2004,11 @@ export const jaExtra: TextosParciales = {
     anteriores: (n) => `以前のパッチ（${n}）`,
   },
   memoria: {
+    subtitulos: {
+      liviano: 'WolfCore Dev とそのサービスのみ',
+      moderado: '開いている重要でないプログラムも対象',
+      profundo: 'さらに Windows のファイルキャッシュも',
+    },
     etiqueta: 'メモリを解放',
     tituloEtiqueta: 'RAM を解放',
     liberando: '解放しています…',
@@ -2880,5 +2885,31 @@ export const jaExtra: TextosParciales = {
     restaurar: '復元…',
     verificado: 'このパスフレーズでバックアップを開けます。破損もありません。',
     pideFrase: '検証または復元するにはパスフレーズを入力してください。',
+  },
+  nav: {
+    ayuda: 'ヘルプ',
+  },
+  barra: {
+    memoriaAyuda: '範囲を選びます: 軽量、中程度、徹底',
+    discoEtiqueta: 'ディスク容量を解放',
+    discoAyuda: '削除できる一時ファイルとキャッシュを探し、削除する前に一覧を表示します',
+    atras: '戻る (Alt+←)',
+    adelante: '進む (Alt+→)',
+    ayuda: 'この画面のヘルプ (F1)',
+    volverA: (pantalla: string) => `${pantalla}に戻る`,
+  },
+  ayuda: {
+    descripcion:
+      'WolfCore Dev のマニュアル（検索付き）。どの画面でも F1 キーを押すと、その章が開きます。',
+    buscar: 'マニュアルを検索…（例:「ポートを変更」「データベースを作成」）',
+    capitulos: '章',
+    resultados: (n: number) => `${n} 件の結果`,
+    sinResultados: (q: string) =>
+      `マニュアルに「${q}」は見つかりませんでした。別の言葉をお試しいただくか、Lobo にお尋ねください。`,
+    preguntarLobo: 'Lobo に聞く',
+    soloEspanol: '現在、マニュアルはスペイン語のみです。',
+    masEnManual: 'マニュアルで詳しく見る →',
+    capituloNoExiste: 'その章はありません。一覧から選んでください。',
+    grupoManual: 'マニュアル',
   },
 };

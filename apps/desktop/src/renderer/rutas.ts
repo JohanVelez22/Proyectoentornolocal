@@ -38,6 +38,8 @@ export const PANTALLAS: readonly PantallaRuta[] = [
   { path: '/doctor', name: 'doctor', seccion: 'doctor' },
   { path: '/registros', name: 'registros', seccion: 'registros' },
   { path: '/ajustes', name: 'ajustes', seccion: 'ajustes' },
+  // El manual dentro de la app; sin capítulo, la portada (el índice).
+  { path: '/ayuda/:capitulo?', name: 'ayuda', seccion: 'ayuda' },
 ];
 
 /** Destino fijo que conserva los parámetros de consulta (`?foco=`, `?sitio=`) y el ancla. */

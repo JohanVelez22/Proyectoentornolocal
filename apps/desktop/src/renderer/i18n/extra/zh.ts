@@ -1805,6 +1805,11 @@ export const zhExtra: TextosParciales = {
     anteriores: (n) => `更早的补丁版本（${n}）`,
   },
   memoria: {
+    subtitulos: {
+      liviano: '仅限 WolfCore Dev 及其服务',
+      moderado: '还包括已打开的非关键程序',
+      profundo: '另外还有 Windows 文件缓存',
+    },
     etiqueta: '释放内存',
     tituloEtiqueta: '释放 RAM 内存',
     liberando: '正在释放…',
@@ -2609,5 +2614,29 @@ export const zhExtra: TextosParciales = {
     restaurar: '还原…',
     verificado: '可以用该密码短语打开备份，且备份完好。',
     pideFrase: '请输入密码短语以验证或还原。',
+  },
+  nav: {
+    ayuda: '帮助',
+  },
+  barra: {
+    memoriaAyuda: '请选择力度：轻度、中度或深度',
+    discoEtiqueta: '释放磁盘空间',
+    discoAyuda: '查找可删除的临时文件和缓存，并在删除任何内容之前向您展示列表',
+    atras: '后退 (Alt+←)',
+    adelante: '前进 (Alt+→)',
+    ayuda: '本页面的帮助 (F1)',
+    volverA: (pantalla: string) => `返回${pantalla}`,
+  },
+  ayuda: {
+    descripcion: 'WolfCore Dev 手册，支持搜索。在任意页面按 F1 即可打开对应章节。',
+    buscar: '在手册中搜索…（例如“更改端口”“创建数据库”）',
+    capitulos: '章节',
+    resultados: (n: number) => `${n} 条结果`,
+    sinResultados: (q: string) => `手册中没有找到“${q}”。请换个说法，或向 Lobo 提问。`,
+    preguntarLobo: '向 Lobo 提问',
+    soloEspanol: '手册目前仅提供西班牙语版本。',
+    masEnManual: '在手册中了解更多 →',
+    capituloNoExiste: '没有这个章节。请从列表中选择。',
+    grupoManual: '手册',
   },
 };

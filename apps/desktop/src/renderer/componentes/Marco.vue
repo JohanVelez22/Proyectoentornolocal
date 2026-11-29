@@ -4,10 +4,13 @@ import {
   Albums as IconoProyectos,
   Bug as IconoDepuracion,
   Chatbubbles as IconoAgentes,
+  ChevronBack as IconoAtras,
+  ChevronForward as IconoAdelante,
   CodeSlash as IconoPhp,
   Construct as IconoHerramientas,
   Cube as IconoContenedores,
   DocumentText as IconoRegistros,
+  HelpCircleOutline as IconoAyuda,
   Home as IconoInicio,
   Mail as IconoCorreo,
   Medkit as IconoDoctor,
@@ -26,6 +29,7 @@ import {
   NLayoutSider,
   NMenu,
   NTooltip,
+  useDialog,
   useNotification,
   type MenuOption,
 } from 'naive-ui';
@@ -35,9 +39,20 @@ import { useRoute, useRouter } from 'vue-router';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { argsDeAviso, useVersiones } from '../stores/versiones';
+import { destinoAyuda } from '../utilidades/ayudaContextual';
+import {
+  atajoEnCampo,
+  estadoHistorial,
+  pasoDeBotonRaton,
+  pasoDeTecla,
+  type PasoHistorial,
+} from '../utilidades/historial';
 import { destinoServicio, destinoVersion, rutaConFoco } from '../utilidades/foco';
+import { recordarOrigen } from '../composables/origenNavegacion';
 import { solicitudes } from '../composables/solicitudes';
 import AsistenteInicio from './AsistenteInicio.vue';
+import BotonDisco from './BotonDisco.vue';
+import BotonIcono from './BotonIcono.vue';
 import BotonMemoria from './BotonMemoria.vue';
 import CampanaAvisos from './CampanaAvisos.vue';
 import ConfirmacionMcp from './ConfirmacionMcp.vue';
@@ -46,8 +61,6 @@ import PanelAvisos from './PanelAvisos.vue';
 import Lobo from './Lobo.vue';
 import PaletaComandos from './PaletaComandos.vue';
 import SoltarArchivos from './SoltarArchivos.vue';
-import SelectorIdioma from './SelectorIdioma.vue';
-import SelectorTema from './SelectorTema.vue';
 import { idioma, textos } from '../i18n';
 import { gruposVisibles } from '../navegacion';
 import { usePreferencias } from '../stores/preferencias';
@@ -68,6 +81,7 @@ const servicios = useServicios();
 const tuneles = useTuneles();
 const { ejecutar } = useAccion();
 const notification = useNotification();
+const dialog = useDialog();
 
 const avisos = useAvisos();
 const problemas = useProblemas();
@@ -114,6 +128,7 @@ const ICONOS: Record<SeccionNav, Component> = {
   doctor: IconoDoctor,
   registros: IconoRegistros,
   ajustes: IconoAjustes,
+  ayuda: IconoAyuda,
 };
 const item = (k: SeccionNav): MenuOption => ({
   key: k,
@@ -130,6 +145,7 @@ const opciones = computed<MenuOption[]>(() => [
     children: g.secciones.map(item),
   })),
   { type: 'divider' as const, key: 'division' },
+  item('ayuda'),
   item('ajustes'),
 ]);
 
@@ -170,6 +186,51 @@ function propsEntrada(o: MenuOption): Record<string, string> {
 function navegar(clave: string): void {
   void router.push({ name: clave });
 }
+
+// ---------------------------------------------------------------- Atrás y adelante (G1)
+const puedeAtras = ref(false);
+const puedeAdelante = ref(false);
+/** Lee `history.state` (el de vue-router): hay a dónde ir si guarda la ruta anterior o la siguiente. */
+function actualizarHistorial(): void {
+  const e = estadoHistorial(window.history.state);
+  puedeAtras.value = e.atras;
+  puedeAdelante.value = e.adelante;
+}
+function irEnHistorial(paso: PasoHistorial): void {
+  if (paso === 'atras' && puedeAtras.value) router.back();
+  if (paso === 'adelante' && puedeAdelante.value) router.forward();
+}
+function alTeclaHistorial(e: KeyboardEvent): void {
+  const paso = pasoDeTecla(e);
+  if (paso && !e.defaultPrevented && !atajoEnCampo(e.target as HTMLElement)) {
+    e.preventDefault();
+    irEnHistorial(paso);
+    return;
+  }
+  // F1: ayuda de esta pantalla (en el manual).
+  if (e.key === 'F1' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    e.preventDefault();
+    abrirAyuda();
+  }
+}
+function alBotonRaton(e: MouseEvent): void {
+  const paso = pasoDeBotonRaton(e.button);
+  if (!paso) return;
+  e.preventDefault();
+  irEnHistorial(paso);
+}
+/** Ayuda de la pantalla en la que se está: su capítulo del manual. */
+function abrirAyuda(): void {
+  if (route.name === 'ayuda') return;
+  void router.push(destinoAyuda(String(route.name ?? 'inicio')));
+}
+// Cambiar de pantalla cierra los diálogos abiertos (se montan fuera de la vista): ninguno queda
+// tapando otra pantalla.
+const bajaRuta = router.afterEach((to, from) => {
+  actualizarHistorial();
+  recordarOrigen(from);
+  if (to.path !== from.path) dialog.destroyAll();
+});
 
 /** Lleva a la pantalla de la acción de un aviso (si su ruta existe en la aplicación). */
 function abrirAviso(a: Aviso): void {
@@ -218,6 +279,10 @@ function alCambiarAncho(e: MediaQueryListEvent): void {
   contraido.value = e.matches;
 }
 onMounted(() => {
+  actualizarHistorial();
+  window.addEventListener('keydown', alTeclaHistorial);
+  window.addEventListener('mouseup', alBotonRaton);
+  window.addEventListener('popstate', actualizarHistorial);
   consultaAncho = window.matchMedia(`(max-width: ${ANCHO_PLEGAR - 1}px)`);
   consultaAncho.addEventListener('change', alCambiarAncho);
   // Los puertos ocupados cuentan como problema en la pastilla y la campana desde cualquier
@@ -261,6 +326,10 @@ async function mostrarAvisoInicio(): Promise<void> {
   notification.info({ title: textos.avisoInicio.titulo, content: aviso, closable: true });
 }
 onBeforeUnmount(() => {
+  bajaRuta();
+  window.removeEventListener('keydown', alTeclaHistorial);
+  window.removeEventListener('mouseup', alBotonRaton);
+  window.removeEventListener('popstate', actualizarHistorial);
   consultaAncho?.removeEventListener('change', alCambiarAncho);
   bajaAviso?.();
   bajaCaptura?.();
@@ -306,7 +375,24 @@ onBeforeUnmount(() => {
     <NLayout class="principal">
       <NLayoutHeader class="cabecera">
         <div class="fila-cabecera">
-          <h1>{{ titulo }}</h1>
+          <div class="titulo-bloque">
+            <!-- Historial: atrás y adelante (también Alt+←/→ y los botones laterales del ratón). -->
+            <div class="navegacion-historial" role="group" :aria-label="textos.barra.atras">
+              <BotonIcono
+                :icono="IconoAtras"
+                :etiqueta="textos.barra.atras"
+                :deshabilitado="!puedeAtras"
+                @click="irEnHistorial('atras')"
+              />
+              <BotonIcono
+                :icono="IconoAdelante"
+                :etiqueta="textos.barra.adelante"
+                :deshabilitado="!puedeAdelante"
+                @click="irEnHistorial('adelante')"
+              />
+            </div>
+            <h1>{{ titulo }}</h1>
+          </div>
           <!-- Buscador general (Ctrl+K) centrado en la barra; en ventanas estrechas queda como icono. -->
           <div class="cabecera-centro">
             <button
@@ -323,9 +409,9 @@ onBeforeUnmount(() => {
           </div>
           <div class="cabecera-acciones">
             <BotonMemoria />
+            <BotonDisco />
             <CampanaAvisos @abrir="panelAvisos = true" />
-            <SelectorIdioma compacto />
-            <SelectorTema compacto />
+            <BotonIcono :icono="IconoAyuda" :etiqueta="textos.barra.ayuda" @click="abrirAyuda" />
             <!-- Estado del entorno siempre con texto corto; al pulsarla lleva a Servicios. -->
             <button
               type="button"
@@ -465,10 +551,22 @@ onBeforeUnmount(() => {
    * ancho. Las tres columnas son fracciones: una columna con tope fijo (p. ej. 520 px) se llevaría
    * el sitio antes que el título.
    */
-  grid-template-columns: minmax(110px, 1fr) minmax(34px, 2fr) minmax(min-content, 1fr);
+  grid-template-columns: minmax(170px, 1fr) minmax(34px, 2fr) minmax(min-content, 1fr);
   align-items: center;
   column-gap: var(--wc-esp-4);
   height: 100%;
+}
+.titulo-bloque {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-3);
+  min-width: 0;
+}
+.navegacion-historial {
+  display: flex;
+  flex: none;
+  gap: var(--wc-esp-1);
+  -webkit-app-region: no-drag;
 }
 .cabecera h1 {
   margin: 0;
@@ -553,7 +651,7 @@ onBeforeUnmount(() => {
 /* Ventana estrecha: el buscador pasa a un icono y deja su sitio al título y a los controles. */
 @container (max-width: 900px) {
   .fila-cabecera {
-    grid-template-columns: minmax(110px, 1fr) 34px minmax(min-content, 1fr);
+    grid-template-columns: minmax(170px, 1fr) 34px minmax(min-content, 1fr);
   }
   .buscador {
     width: 34px;

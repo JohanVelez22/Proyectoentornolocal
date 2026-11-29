@@ -56,6 +56,7 @@ import {
   SECCIONES_AJUSTES,
   type SeccionAjustes,
 } from '../utilidades/indiceAjustes';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.ajustes;
 const th = t.https;
@@ -412,7 +413,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
       >
         <IndiceAjustes :modo="modo" :activa="activa" :etiquetas="etiquetas" @ir="irASeccion" />
       </div>
-      <p class="descripcion">{{ t.descripcion }}</p>
+      <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
 
       <SeccionApariencia />
 

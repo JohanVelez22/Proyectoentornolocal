@@ -19,6 +19,7 @@ import FilaContenedor from '../componentes/FilaContenedor.vue';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useContenedores } from '../stores/contenedores';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.contenedores;
 const tv = textos.estadosVacios;
@@ -119,7 +120,7 @@ watch(
 <template>
   <div class="contenedores">
     <div class="cabecera">
-      <p class="descripcion">{{ t.descripcion }}</p>
+      <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
       <NSpace align="center">
         <NRadioGroup
           v-if="tienda.instalados.length > 1"

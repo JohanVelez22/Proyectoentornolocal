@@ -1981,6 +1981,11 @@ export const trExtra: TextosParciales = {
     anteriores: (n) => `Önceki yamalar (${n})`,
   },
   memoria: {
+    subtitulos: {
+      liviano: 'Yalnızca WolfCore Dev ve hizmetleri',
+      moderado: 'Ayrıca açık olan kritik olmayan programlar',
+      profundo: 'Ayrıca Windows dosya önbelleği',
+    },
     etiqueta: 'Belleği boşalt',
     tituloEtiqueta: 'RAM belleğini boşalt',
     liberando: 'Boşaltılıyor…',
@@ -2850,5 +2855,32 @@ export const trExtra: TextosParciales = {
     restaurar: 'Geri yükle…',
     verificado: 'Yedek bu parolayla açılıyor ve bozulmamış.',
     pideFrase: 'Doğrulamak veya geri yüklemek için parolayı yazın.',
+  },
+  nav: {
+    ayuda: 'Yardım',
+  },
+  barra: {
+    memoriaAyuda: 'Ne kadar olacağını seçin: hafif, orta veya derin',
+    discoEtiqueta: 'Disk alanı aç',
+    discoAyuda:
+      'Silinebilecek geçici dosyaları ve önbellekleri bulur, hiçbir şey silmeden önce listeyi gösterir',
+    atras: 'Geri (Alt+←)',
+    adelante: 'İleri (Alt+→)',
+    ayuda: 'Bu ekranla ilgili yardım (F1)',
+    volverA: (pantalla: string) => `${pantalla} sayfasına dön`,
+  },
+  ayuda: {
+    descripcion:
+      'WolfCore Dev kılavuzu, aramalı. Herhangi bir ekranda F1’e basarak ilgili bölümü açın.',
+    buscar: 'Kılavuzda arayın… (ör. “bağlantı noktasını değiştirme”, “veritabanı oluşturma”)',
+    capitulos: 'Bölümler',
+    resultados: (n: number) => `${n} sonuç`,
+    sinResultados: (q: string) =>
+      `Kılavuzda “${q}” bulunamadı. Başka sözcükler deneyin ya da Lobo’ya sorun.`,
+    preguntarLobo: 'Lobo’ya sor',
+    soloEspanol: 'Kılavuz şimdilik yalnızca İspanyolca olarak sunuluyor.',
+    masEnManual: 'Kılavuzda daha fazlası →',
+    capituloNoExiste: 'Bu bölüm yok. Listeden birini seçin.',
+    grupoManual: 'Kılavuz',
   },
 };

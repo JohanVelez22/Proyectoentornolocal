@@ -29,6 +29,7 @@ import { textos } from '../i18n';
 import { useRegistros } from '../stores/registros';
 import { useSitios } from '../stores/sitios';
 import { agruparFuentes, NIVELES_REGISTRO, type NivelRegistro } from '../utilidades/registros';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.registros;
 const route = useRoute();
@@ -110,7 +111,7 @@ function cambiarNiveles(v: (string | number)[]): void {
 
 <template>
   <div class="registros">
-    <p class="descripcion">{{ t.descripcion }}</p>
+    <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
 
     <div class="barra">
       <Desplegable

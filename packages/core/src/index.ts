@@ -129,7 +129,13 @@ export * from './ia/envIa';
 export * from './ia/gestorIa';
 export * from './lobo/asistente';
 export { RUTAS_LOBO, type RutaLobo } from './lobo/seguridad';
-export { trocearManual, type DocManual, type SeccionManual } from './lobo/manual';
+export {
+  ancla as anclaManual,
+  buscarSecciones,
+  trocearManual,
+  type DocManual,
+  type SeccionManual,
+} from './lobo/manual';
 export * from './ia/reglasIa';
 export * from './agentes/agentes';
 export * from './agentes/configArchivo';

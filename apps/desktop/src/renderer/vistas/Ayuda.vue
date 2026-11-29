@@ -1,0 +1,380 @@
+<script setup lang="ts">
+import { ArrowBack, Search } from '@vicons/ionicons5';
+import { NButton, NIcon, NInput } from 'naive-ui';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { api } from '../api';
+import { origenNavegacion, volverAlOrigen } from '../composables/origenNavegacion';
+import { idioma, textos } from '../i18n';
+import { useLobo } from '../stores/lobo';
+import {
+  buscarEnManual,
+  capitulosManual,
+  capituloPorId,
+  htmlDeCapitulo,
+  ID_INDICE,
+  resaltar,
+  type ResultadoManual,
+} from '../utilidades/manual';
+
+/**
+ * Ayuda (G1): el manual de usuario dentro de la app, con búsqueda. Dos columnas: los capítulos y
+ * el texto del capítulo (o los resultados de la búsqueda). El manual está en español: en los
+ * demás idiomas se avisa arriba, pero el contenido no se oculta. Los enlaces nunca navegan la
+ * ventana: los de otros capítulos son rutas internas y los de internet se abren en el navegador.
+ */
+const t = textos.ayuda;
+const route = useRoute();
+const router = useRouter();
+const lobo = useLobo();
+
+const consulta = ref('');
+const campo = ref<{ focus: () => void } | null>(null);
+const articulo = ref<HTMLElement | null>(null);
+
+const capitulos = capitulosManual().filter((c) => c.id !== ID_INDICE);
+const idCapitulo = computed(() =>
+  typeof route.params['capitulo'] === 'string' && route.params['capitulo']
+    ? route.params['capitulo']
+    : ID_INDICE,
+);
+const existe = computed(() => capituloPorId(idCapitulo.value) !== undefined);
+const html = computed(() => htmlDeCapitulo(idCapitulo.value));
+
+const buscando = computed(() => consulta.value.trim().length >= 2);
+const resultados = computed(() => (buscando.value ? buscarEnManual(consulta.value) : []));
+
+/** Con otro idioma que el español, el manual sigue siendo el español: se avisa, no se oculta. */
+const avisarIdioma = computed(() => idioma.value !== 'es');
+
+const volver = computed(() => {
+  const s = origenNavegacion.seccion;
+  return s && origenNavegacion.nombre !== 'ayuda' ? textos.barra.volverA(textos.nav[s]) : null;
+});
+
+function abrirResultado(r: ResultadoManual): void {
+  consulta.value = '';
+  void router.push({
+    name: 'ayuda',
+    params: { capitulo: r.capituloId },
+    ...(r.ancla ? { hash: `#${r.ancla}` } : {}),
+  });
+}
+
+/** Intro abre el primer resultado; Esc limpia la búsqueda. */
+function alTeclear(e: KeyboardEvent): void {
+  if (e.key === 'Enter' && resultados.value[0]) abrirResultado(resultados.value[0]);
+  else if (e.key === 'Escape' && consulta.value) {
+    e.stopPropagation();
+    consulta.value = '';
+  }
+}
+
+function preguntarALobo(): void {
+  lobo.borrador = consulta.value.trim();
+}
+
+/** Lleva el texto a la sección del `#ancla` de la ruta (o al comienzo del capítulo). */
+async function irAlAncla(): Promise<void> {
+  await nextTick();
+  const ancla = route.hash.replace(/^#/, '');
+  const destino = ancla ? articulo.value?.querySelector(`[id="${CSS.escape(ancla)}"]`) : null;
+  if (destino) destino.scrollIntoView({ block: 'start' });
+  else articulo.value?.scrollIntoView({ block: 'start' });
+}
+watch(
+  () => [idCapitulo.value, route.hash, buscando.value],
+  () => void irAlAncla(),
+);
+
+/** Los enlaces nunca navegan la ventana: el manual a otro capítulo, internet fuera de la app. */
+function alPulsar(e: MouseEvent): void {
+  const a = (e.target as HTMLElement | null)?.closest('a');
+  if (!a) return;
+  const href = a.getAttribute('href') ?? '';
+  if (href.startsWith('#/ayuda/')) {
+    e.preventDefault();
+    void router.push(href.slice(1));
+    return;
+  }
+  e.preventDefault();
+  if (/^https?:\/\//i.test(href))
+    void api()
+      .sistema.abrirUrl(href)
+      .catch(() => undefined);
+  else if (href.startsWith('#') && href.length > 1)
+    articulo.value
+      ?.querySelector(`[id="${CSS.escape(href.slice(1))}"]`)
+      ?.scrollIntoView({ block: 'start' });
+}
+
+onMounted(() => {
+  campo.value?.focus();
+  if (route.hash) void irAlAncla();
+});
+</script>
+
+<template>
+  <div class="ayuda">
+    <div class="barra">
+      <p class="descripcion">{{ t.descripcion }}</p>
+      <NButton v-if="volver" size="small" quaternary @click="volverAlOrigen(router)">
+        <template #icon
+          ><NIcon><ArrowBack /></NIcon
+        ></template>
+        {{ volver }}
+      </NButton>
+    </div>
+    <p v-if="avisarIdioma" class="aviso-idioma" role="note">{{ t.soloEspanol }}</p>
+
+    <NInput
+      ref="campo"
+      v-model:value="consulta"
+      size="large"
+      clearable
+      :placeholder="t.buscar"
+      :input-props="{ 'aria-label': t.buscar, spellcheck: false, autocomplete: 'off' }"
+      class="buscar"
+      @keydown="alTeclear"
+    >
+      <template #prefix
+        ><NIcon aria-hidden="true"><Search /></NIcon
+      ></template>
+    </NInput>
+
+    <div class="cuerpo">
+      <nav class="indice" :aria-label="t.capitulos">
+        <h2>{{ t.capitulos }}</h2>
+        <ul>
+          <li v-for="c in capitulos" :key="c.id">
+            <RouterLink
+              :to="{ name: 'ayuda', params: { capitulo: c.id } }"
+              class="capitulo"
+              :class="{ activo: c.id === idCapitulo }"
+              :aria-current="c.id === idCapitulo ? 'page' : undefined"
+              >{{ c.titulo }}</RouterLink
+            >
+          </li>
+        </ul>
+      </nav>
+
+      <section v-if="buscando" class="lectura" aria-live="polite">
+        <template v-if="resultados.length">
+          <p class="cuenta">{{ t.resultados(resultados.length) }}</p>
+          <ul class="resultados">
+            <li v-for="r in resultados" :key="r.id">
+              <button type="button" class="resultado" @click="abrirResultado(r)">
+                <span class="resultado-titulo">{{ r.capitulo }} › {{ r.titulo }}</span>
+                <span class="resultado-texto">
+                  <template v-for="(tramo, i) in resaltar(r.contexto, consulta)" :key="i">
+                    <mark v-if="tramo.marca">{{ tramo.texto }}</mark>
+                    <template v-else>{{ tramo.texto }}</template>
+                  </template>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </template>
+        <div v-else class="sin-resultados">
+          <p>{{ t.sinResultados(consulta.trim()) }}</p>
+          <NButton size="small" type="primary" @click="preguntarALobo">
+            {{ t.preguntarLobo }}
+          </NButton>
+        </div>
+      </section>
+      <section v-else class="lectura">
+        <p v-if="!existe" class="sin-capitulo" role="alert">{{ t.capituloNoExiste }}</p>
+        <!-- Salida de renderizarMarkdown: sin HTML crudo, enlaces filtrados y sin imágenes. -->
+        <!-- eslint-disable-next-line vue/no-v-html -- markdown-it con html:false -->
+        <article v-else ref="articulo" class="manual" @click="alPulsar" v-html="html"></article>
+      </section>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-4);
+  margin-bottom: var(--wc-esp-3);
+}
+.descripcion {
+  margin: 0;
+  opacity: 0.75;
+}
+.aviso-idioma {
+  margin: 0 0 var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-left: 3px solid var(--acento);
+  border-radius: var(--wc-radio-sm);
+  background: rgba(var(--acento-rgb), 0.08);
+  font-size: var(--wc-texto-sm);
+}
+.buscar {
+  margin-bottom: var(--wc-esp-4);
+}
+.cuerpo {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--wc-esp-6);
+  align-items: start;
+}
+.indice h2 {
+  margin: 0 0 var(--wc-esp-2);
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+  opacity: 0.75;
+}
+.indice ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.capitulo {
+  display: block;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-radius: var(--wc-radio-sm);
+  color: inherit;
+  font-size: var(--wc-texto-sm);
+  text-decoration: none;
+}
+.capitulo:hover {
+  background: rgba(var(--acento-rgb), 0.1);
+}
+.capitulo.activo {
+  background: rgba(var(--acento-rgb), 0.18);
+  font-weight: 600;
+}
+.capitulo:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
+}
+.lectura {
+  min-width: 0;
+  max-width: 760px;
+}
+.cuenta {
+  margin: 0 0 var(--wc-esp-2);
+  font-size: var(--wc-texto-sm);
+  opacity: 0.75;
+}
+.resultados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+}
+.resultado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  width: 100%;
+  padding: var(--wc-esp-3);
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: var(--wc-radio-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.resultado:hover {
+  border-color: rgba(var(--acento-rgb), 0.6);
+}
+.resultado:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+.resultado-titulo {
+  font-weight: 600;
+}
+.resultado-texto {
+  font-size: var(--wc-texto-sm);
+  opacity: 0.85;
+}
+.resultado-texto mark {
+  background: rgba(var(--acento-rgb), 0.28);
+  color: inherit;
+  border-radius: 2px;
+}
+.sin-resultados {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--wc-esp-3);
+}
+.sin-resultados p,
+.sin-capitulo {
+  margin: 0;
+}
+.manual {
+  font-size: var(--wc-texto-md);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.manual :deep(h2) {
+  margin: 1.6em 0 0.5em;
+  font-size: var(--wc-texto-lg);
+  scroll-margin-top: var(--wc-esp-4);
+}
+.manual :deep(h2:first-child) {
+  margin-top: 0;
+}
+.manual :deep(h3) {
+  margin: 1.2em 0 0.4em;
+  font-size: var(--wc-texto-md);
+  scroll-margin-top: var(--wc-esp-4);
+}
+.manual :deep(code) {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(128, 128, 128, 0.14);
+  font-family: var(--fuente-mono);
+  font-size: 0.9em;
+}
+.manual :deep(pre) {
+  padding: var(--wc-esp-3);
+  overflow: auto;
+  border-radius: var(--wc-radio-md);
+  background: rgba(128, 128, 128, 0.12);
+}
+.manual :deep(pre code) {
+  padding: 0;
+  background: transparent;
+}
+.manual :deep(blockquote) {
+  margin: var(--wc-esp-3) 0;
+  padding-left: var(--wc-esp-3);
+  border-left: 3px solid rgba(128, 128, 128, 0.35);
+}
+.manual :deep(a) {
+  color: var(--texto-enlace);
+}
+.manual :deep(table) {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.manual :deep(th),
+.manual :deep(td) {
+  padding: var(--wc-esp-1) var(--wc-esp-2);
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  text-align: left;
+}
+.manual :deep(hr) {
+  border: 0;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+@media (max-width: 760px) {
+  .cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

@@ -106,6 +106,17 @@ onBeforeUnmount(() => {
 const entrada = ref<HTMLTextAreaElement | null>(null);
 const lista = ref<HTMLElement | null>(null);
 const texto = ref('');
+// Otra pantalla (Ayuda sin resultados) deja una pregunta escrita y abre el panel.
+watch(
+  () => lobo.borrador,
+  (b) => {
+    if (!b) return;
+    texto.value = b;
+    lobo.borrador = '';
+    lobo.abierto = true;
+  },
+  { immediate: true },
+);
 
 // El panel se abre hacia donde hay sitio.
 const panelDebajo = computed(() => abajo.value > alto.value / 2);

@@ -2043,6 +2043,11 @@ export const plExtra: TextosParciales = {
     anteriores: (n: number) => `Wcześniejsze poprawki (${n})`,
   },
   memoria: {
+    subtitulos: {
+      liviano: 'Tylko WolfCore Dev i jego usługi',
+      moderado: 'Także otwarte programy, które nie są krytyczne',
+      profundo: 'Do tego pamięć podręczna plików Windows',
+    },
     etiqueta: 'Zwolnij pamięć',
     tituloEtiqueta: 'Zwolnij pamięć RAM',
     liberando: 'Zwalnianie…',
@@ -2957,5 +2962,32 @@ export const plExtra: TextosParciales = {
     restaurar: 'Przywróć…',
     verificado: 'Kopię zapasową można otworzyć tym hasłem i jest nienaruszona.',
     pideFrase: 'Wpisz hasło, aby sprawdzić lub przywrócić.',
+  },
+  nav: {
+    ayuda: 'Pomoc',
+  },
+  barra: {
+    memoriaAyuda: 'Proszę wybrać zakres: lekki, umiarkowany lub głęboki',
+    discoEtiqueta: 'Zwolnij miejsce na dysku',
+    discoAyuda:
+      'Wyszukuje pliki tymczasowe i pamięci podręczne, które można usunąć, i pokazuje listę przed usunięciem czegokolwiek',
+    atras: 'Wstecz (Alt+←)',
+    adelante: 'Dalej (Alt+→)',
+    ayuda: 'Pomoc dotycząca tego ekranu (F1)',
+    volverA: (pantalla: string) => `Wróć do: ${pantalla}`,
+  },
+  ayuda: {
+    descripcion:
+      'Podręcznik WolfCore Dev z wyszukiwarką. Naciśnięcie F1 na dowolnym ekranie otwiera jego rozdział.',
+    buscar: 'Szukaj w podręczniku… (np. „zmiana portu”, „tworzenie bazy”)',
+    capitulos: 'Rozdziały',
+    resultados: (n: number) => `Wyniki: ${n}`,
+    sinResultados: (q: string) =>
+      `Nie znaleziono „${q}” w podręczniku. Proszę spróbować innych słów lub zapytać Lobo.`,
+    preguntarLobo: 'Zapytaj Lobo',
+    soloEspanol: 'Podręcznik jest na razie dostępny tylko po hiszpańsku.',
+    masEnManual: 'Więcej w podręczniku →',
+    capituloNoExiste: 'Taki rozdział nie istnieje. Proszę wybrać jeden z listy.',
+    grupoManual: 'Podręcznik',
   },
 };

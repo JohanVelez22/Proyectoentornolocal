@@ -32,6 +32,7 @@ import {
   type ObjetivoForm,
 } from '../utilidades/sitios';
 import type { ObjetivoAsistente } from '../utilidades/proyectos';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.sitios;
 const tp = textos.proyectos;
@@ -156,7 +157,7 @@ onMounted(() => {
 <template>
   <div class="proyectos">
     <div class="barra">
-      <p class="descripcion">{{ tp.descripcion }}</p>
+      <p class="descripcion">{{ tp.descripcion }} <EnlaceManual /></p>
       <div class="acciones-barra">
         <!-- Sin proyectos, «Nuevo proyecto» ya está en el estado vacío: no se repite arriba (D54c). -->
         <NButton

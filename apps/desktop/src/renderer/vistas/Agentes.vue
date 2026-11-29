@@ -14,6 +14,7 @@ import { useAgentes } from '../stores/agentes';
 import { useIa } from '../stores/ia';
 import { usePreferencias } from '../stores/preferencias';
 import { useSitios } from '../stores/sitios';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 /**
  * Agentes de IA: detección, instalación, registro del MCP y "Abrir en un proyecto". Todo lo que
@@ -129,7 +130,7 @@ function abrir(): void {
 <template>
   <div class="agentes">
     <div class="cabecera">
-      <p class="descripcion">{{ t.descripcion }}</p>
+      <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
       <NButton
         secondary
         :loading="agentes.cargando"

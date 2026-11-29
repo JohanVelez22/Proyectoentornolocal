@@ -2070,6 +2070,11 @@ export const nlExtra: TextosParciales = {
     anteriores: (n) => `Eerdere patches (${n})`,
   },
   memoria: {
+    subtitulos: {
+      liviano: 'Alleen WolfCore Dev en zijn diensten',
+      moderado: 'Ook geopende programma’s die niet kritiek zijn',
+      profundo: 'Plus de bestandscache van Windows',
+    },
     etiqueta: 'Geheugen vrijmaken',
     tituloEtiqueta: 'RAM-geheugen vrijmaken',
     liberando: 'Vrijmaken…',
@@ -2968,5 +2973,32 @@ export const nlExtra: TextosParciales = {
     restaurar: 'Herstellen…',
     verificado: 'De back-up opent met die wachtzin en is intact.',
     pideFrase: 'Typ de wachtzin om te controleren of te herstellen.',
+  },
+  nav: {
+    ayuda: 'Help',
+  },
+  barra: {
+    memoriaAyuda: 'Kies hoeveel: licht, gemiddeld of diep',
+    discoEtiqueta: 'Schijfruimte vrijmaken',
+    discoAyuda:
+      'Zoekt tijdelijke bestanden en caches die kunnen worden verwijderd en toont u de lijst voordat er iets wordt verwijderd',
+    atras: 'Terug (Alt+←)',
+    adelante: 'Vooruit (Alt+→)',
+    ayuda: 'Help bij dit scherm (F1)',
+    volverA: (pantalla: string) => `Terug naar ${pantalla}`,
+  },
+  ayuda: {
+    descripcion:
+      'De handleiding van WolfCore Dev, met zoekfunctie. Druk op F1 op elk scherm om het bijbehorende hoofdstuk te openen.',
+    buscar: 'Zoek in de handleiding… (bijv. „poort wijzigen”, „database maken”)',
+    capitulos: 'Hoofdstukken',
+    resultados: (n: number) => (n === 1 ? '1 resultaat' : `${n} resultaten`),
+    sinResultados: (q: string) =>
+      `We vonden niets voor „${q}” in de handleiding. Probeer andere woorden of vraag het aan Lobo.`,
+    preguntarLobo: 'Vraag het aan Lobo',
+    soloEspanol: 'De handleiding is voorlopig alleen in het Spaans beschikbaar.',
+    masEnManual: 'Meer in de handleiding →',
+    capituloNoExiste: 'Dat hoofdstuk bestaat niet. Kies er een uit de lijst.',
+    grupoManual: 'Handleiding',
   },
 };

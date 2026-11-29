@@ -19,8 +19,10 @@ describe('barra superior con ventana estrecha o escala de Windows alta (D54b)', 
     expect(marco).toContain('.n-menu.n-menu--collapsed .n-menu-item-group-title');
   });
 
-  it('el botón de memoria pierde el texto (no el icono ni la etiqueta accesible) en una barra de 760 px o menos', () => {
-    expect(memoria).toMatch(/@container \(max-width: 760px\)\s*\{\s*\.memoria-texto/);
+  it('el botón de memoria es solo un icono (G1): sin texto en la barra y con la etiqueta accesible', () => {
+    expect(memoria).not.toContain('memoria-texto');
     expect(memoria).toContain(':aria-label="t.tituloEtiqueta"');
+    expect(memoria).toContain('IconoRam.vue');
+    expect(memoria).not.toContain('HardwareChip');
   });
 });

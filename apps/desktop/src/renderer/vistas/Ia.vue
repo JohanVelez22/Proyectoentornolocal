@@ -55,6 +55,7 @@ import { formatearTamano } from '../utilidades/bd';
 import { explicacionCompat, textoSugerencia } from '../utilidades/equipo';
 import { conRetardo, filtrarModelos } from '../utilidades/modelosOllama';
 import { formatearDuracion, formatearFaseMs } from '../utilidades/progresoIa';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 /** Igual que `NOMBRE_MODELO_OLLAMA` del núcleo (que vuelve a validar). */
 const NOMBRE_MODELO = /^[a-z0-9][a-z0-9._:/-]{0,127}$/i;
@@ -543,7 +544,7 @@ const filasConexion = computed(() => [
 
     <template v-else>
       <h2 class="titulo-local">{{ tn.local.titulo }}</h2>
-      <p class="descripcion">{{ t.descripcion }}</p>
+      <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
 
       <NSkeleton v-if="!instaladosListos && !servicio" height="120px" class="esqueleto" />
 

@@ -2028,6 +2028,11 @@ export const ruExtra: TextosParciales = {
     anteriores: (n: number) => `Предыдущие патчи (${n})`,
   },
   memoria: {
+    subtitulos: {
+      liviano: 'Только WolfCore Dev и его службы',
+      moderado: 'А также открытые некритичные программы',
+      profundo: 'Плюс файловый кэш Windows',
+    },
     etiqueta: 'Освободить память',
     tituloEtiqueta: 'Освободить оперативную память',
     liberando: 'Освобождение…',
@@ -2935,5 +2940,32 @@ export const ruExtra: TextosParciales = {
     restaurar: 'Восстановить…',
     verificado: 'Копия открывается этой кодовой фразой и не повреждена.',
     pideFrase: 'Введите кодовую фразу, чтобы проверить или восстановить копию.',
+  },
+  nav: {
+    ayuda: 'Справка',
+  },
+  barra: {
+    memoriaAyuda: 'Выберите глубину: лёгкий, умеренный или глубокий',
+    discoEtiqueta: 'Освободить место на диске',
+    discoAyuda:
+      'Находит временные файлы и кэши, которые можно удалить, и показывает список до удаления',
+    atras: 'Назад (Alt+←)',
+    adelante: 'Вперёд (Alt+→)',
+    ayuda: 'Справка по этому экрану (F1)',
+    volverA: (pantalla: string) => `Вернуться: ${pantalla}`,
+  },
+  ayuda: {
+    descripcion:
+      'Руководство WolfCore Dev с поиском. Нажмите F1 на любом экране, чтобы открыть его раздел.',
+    buscar: 'Поиск по руководству… (например, «сменить порт», «создать базу»)',
+    capitulos: 'Разделы',
+    resultados: (n: number) => `Найдено: ${n}`,
+    sinResultados: (q: string) =>
+      `В руководстве нет результатов по запросу «${q}». Попробуйте другие слова или спросите Lobo.`,
+    preguntarLobo: 'Спросить Lobo',
+    soloEspanol: 'Пока руководство доступно только на испанском языке.',
+    masEnManual: 'Подробнее в руководстве →',
+    capituloNoExiste: 'Такого раздела нет. Выберите один из списка.',
+    grupoManual: 'Руководство',
   },
 };

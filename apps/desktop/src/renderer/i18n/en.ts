@@ -10,6 +10,7 @@ export const en: Textos = {
     version: 'Version',
   },
   nav: {
+    ayuda: 'Help',
     inicio: 'Home',
     proyectos: 'Projects',
     agentes: 'Agents',
@@ -6307,6 +6308,11 @@ export const en: Textos = {
     sinLeer: 'Unread',
   },
   memoria: {
+    subtitulos: {
+      liviano: 'Only WolfCore Dev and its services',
+      moderado: 'Also open programs that are not critical',
+      profundo: 'Plus the Windows file cache',
+    },
     etiqueta: 'Free up memory',
     tituloEtiqueta: 'Free up RAM',
     liberando: 'Freeing up…',
@@ -6690,6 +6696,14 @@ export const en: Textos = {
       'Never touched: data, backups, projects, databases or .env files. Links are not followed and nothing outside the paths in this list is touched.',
   },
   barra: {
+    memoriaAyuda: 'Choose how much: light, moderate or deep',
+    discoEtiqueta: 'Free up disk space',
+    discoAyuda:
+      'Finds temporary files and caches that can be deleted and shows you the list before deleting anything',
+    atras: 'Back (Alt+←)',
+    adelante: 'Forward (Alt+→)',
+    ayuda: 'Help for this screen (F1)',
+    volverA: (pantalla: string) => `Back to ${pantalla}`,
     paleta: 'Search or run a command',
     atajoPaleta: 'Ctrl+K',
     tema: 'Change theme',
@@ -7889,5 +7903,18 @@ export const en: Textos = {
       omitida: (version: string) => `Skipped version: ${version}`,
       volverAvisar: 'Notify me again',
     },
+  },
+  ayuda: {
+    descripcion: 'The WolfCore Dev manual, searchable. Press F1 on any screen to open its chapter.',
+    buscar: 'Search the manual… (e.g. “change the port”, “create a database”)',
+    capitulos: 'Chapters',
+    resultados: (n: number) => (n === 1 ? '1 result' : `${n} results`),
+    sinResultados: (q: string) =>
+      `We found nothing for “${q}” in the manual. Try other words or ask Lobo.`,
+    preguntarLobo: 'Ask Lobo',
+    soloEspanol: 'The manual is only available in Spanish for now.',
+    masEnManual: 'More in the manual →',
+    capituloNoExiste: 'That chapter does not exist. Choose one from the list.',
+    grupoManual: 'Manual',
   },
 };

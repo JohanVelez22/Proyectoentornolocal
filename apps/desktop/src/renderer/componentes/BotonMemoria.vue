@@ -1,17 +1,23 @@
 <script setup lang="ts">
+import { ShieldCheckmark as IconoAdmin } from '@vicons/ionicons5';
 import {
-  ChevronDown as IconoAbrir,
-  HardwareChip as IconoMemoria,
-  ShieldCheckmark as IconoAdmin,
-} from '@vicons/ionicons5';
-import { NAlert, NButton, NIcon, NModal, NPopover, NSpin, useNotification } from 'naive-ui';
-import { computed, nextTick, ref } from 'vue';
+  NAlert,
+  NButton,
+  NIcon,
+  NModal,
+  NPopover,
+  NSpin,
+  NTooltip,
+  useNotification,
+} from 'naive-ui';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import type { NivelMemoria, ResultadoLiberacion } from '../../shared/api';
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { useEstimacionMemoria } from '../composables/useEstimacionMemoria';
 import { textos } from '../i18n';
 import { formatoBytes } from '../utilidades/metricas';
+import IconoMemoria from './iconos/IconoRam.vue';
 
 /**
  * Liberar memoria en tres niveles (D54b). Un botón en la cabecera abre un desplegable con
@@ -48,6 +54,10 @@ const confirmando = ref(false);
 const avisandoPantalla = ref<NivelMemoria | null>(null);
 const resultado = ref<ResultadoLiberacion | null>(null);
 const items = ref<HTMLElement[]>([]);
+/** Tooltip del botón: con el ratón y con el teclado (Tab), no solo al pasar el ratón. */
+const encima = ref(false);
+const foco = ref(false);
+const disparador = ref<{ $el?: HTMLElement } | null>(null);
 
 const trabajando = computed(() => ocupado('memoria-liberar'));
 
@@ -69,6 +79,22 @@ function cancelarEstimacion(): void {
   abierto.value = false;
   cerrar();
 }
+
+/**
+ * Esc cierra el menú esté donde esté el foco (no solo dentro del panel) y el foco vuelve al botón
+ * que lo abrió.
+ */
+function alTeclaEscape(e: KeyboardEvent): void {
+  if (e.key !== 'Escape') return;
+  cancelarEstimacion();
+  previo.value = null;
+  void nextTick(() => disparador.value?.$el?.focus());
+}
+watch(abierto, (visible) => {
+  if (visible) document.addEventListener('keydown', alTeclaEscape);
+  else document.removeEventListener('keydown', alTeclaEscape);
+});
+onBeforeUnmount(() => document.removeEventListener('keydown', alTeclaEscape));
 
 /**
  * «Liberaría ≈ 1,2 GB» (conjunto de trabajo privado), «Liberaría hasta ≈ 1,2 GB» (solo el total) o
@@ -147,22 +173,35 @@ const aumento = (bytes: number | null): string =>
     @update:show="alAbrir"
   >
     <template #trigger>
-      <NButton
-        size="small"
-        secondary
-        class="boton-memoria"
-        :loading="trabajando"
-        :aria-label="t.tituloEtiqueta"
-        :title="t.tituloEtiqueta"
-        aria-haspopup="menu"
-        :aria-expanded="abierto"
-      >
-        <template #icon
-          ><NIcon><IconoMemoria /></NIcon
-        ></template>
-        <span class="memoria-texto">{{ trabajando ? t.liberando : t.etiqueta }}</span>
-        <NIcon class="flecha" :size="14" aria-hidden="true"><IconoAbrir /></NIcon>
-      </NButton>
+      <!-- Solo icono; el tooltip sale con el ratón y con el teclado (Tab), como BotonIcono. -->
+      <NTooltip trigger="manual" :show="(encima || foco) && !abierto" placement="bottom">
+        <template #trigger>
+          <NButton
+            ref="disparador"
+            size="small"
+            secondary
+            class="boton-memoria"
+            :loading="trabajando"
+            :aria-label="t.tituloEtiqueta"
+            aria-haspopup="menu"
+            :aria-expanded="abierto"
+            @mouseenter="encima = true"
+            @mouseleave="encima = false"
+            @focus="foco = true"
+            @blur="foco = false"
+          >
+            <template #icon
+              ><NIcon aria-hidden="true"><IconoMemoria /></NIcon
+            ></template>
+          </NButton>
+        </template>
+        <span class="ayuda-boton">{{
+          trabajando
+            ? t.liberando
+            : `${t.tituloEtiqueta}
+${textos.barra.memoriaAyuda}`
+        }}</span>
+      </NTooltip>
     </template>
 
     <div class="memoria-panel" @keydown.esc="abierto = false">
@@ -182,7 +221,10 @@ const aumento = (bytes: number | null): string =>
           @keydown.down.prevent="moverFoco(i, 1)"
           @keydown.up.prevent="moverFoco(i, -1)"
         >
-          <span class="nivel-nombre">{{ t.niveles[n] }}</span>
+          <span class="nivel-texto">
+            <span class="nivel-nombre">{{ t.niveles[n] }}</span>
+            <span class="nivel-sub">{{ t.subtitulos[n] }}</span>
+          </span>
           <NSpin
             v-if="calculando"
             :size="14"
@@ -211,14 +253,11 @@ const aumento = (bytes: number | null): string =>
         </template>
         <p v-else class="previa-nota">{{ t.sugerencia }}</p>
         <p class="previa-nota">{{ t.notaEstimacion }}</p>
-        <NButton
-          v-if="calculando"
-          size="tiny"
-          quaternary
-          data-cancelar
-          @click="cancelarEstimacion"
-          >{{ t.cancelar }}</NButton
-        >
+        <div v-if="calculando" class="previa-acciones">
+          <NButton size="small" secondary data-cancelar @click="cancelarEstimacion">{{
+            t.cancelar
+          }}</NButton>
+        </div>
       </div>
     </div>
   </NPopover>
@@ -307,16 +346,19 @@ const aumento = (bytes: number | null): string =>
 </template>
 
 <style scoped>
-/* Barra estrecha (ventana pequeña o escala de Windows alta): el botón queda como icono y flecha;
-   el nombre sigue en su título y en la etiqueta accesible. */
-@container (max-width: 760px) {
-  .memoria-texto {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
+.boton-memoria {
+  width: 30px;
+  padding: 0;
+}
+.boton-memoria:focus-visible {
+  outline: 2px solid rgba(var(--acento-rgb), 0.6);
+  outline-offset: 2px;
+}
+.ayuda-boton {
+  display: inline-block;
+  max-width: 320px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 .memoria-panel {
   display: flex;
@@ -333,7 +375,7 @@ const aumento = (bytes: number | null): string =>
   align-items: center;
   justify-content: space-between;
   gap: var(--wc-esp-2);
-  min-height: 36px;
+  min-height: 48px;
   padding: var(--wc-esp-2) var(--wc-esp-2);
   border: 0;
   border-radius: var(--wc-radio-sm);
@@ -352,8 +394,20 @@ const aumento = (bytes: number | null): string =>
   outline: 2px solid var(--acento);
   outline-offset: -2px;
 }
-.flecha {
-  margin-inline-start: 4px;
+.nivel-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.nivel-sub {
+  font-size: var(--wc-texto-xs);
+  font-weight: 400;
+  opacity: 0.8;
+}
+.previa-acciones {
+  display: flex;
+  justify-content: flex-end;
 }
 .nivel-admin {
   display: inline-flex;

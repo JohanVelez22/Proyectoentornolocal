@@ -8,6 +8,7 @@ import EditorIni from '../componentes/EditorIni.vue';
 import ListaExtensiones from '../componentes/ListaExtensiones.vue';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 /** PHP por versión instalada: php.ini (editor con diff y copias) y extensiones. */
 const t = textos.php;
@@ -35,7 +36,7 @@ onMounted(() => {
 
 <template>
   <div class="php">
-    <p class="descripcion">{{ t.descripcion }}</p>
+    <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
     <NSkeleton v-if="ramas === null" height="120px" :sharp="false" />
     <NEmpty v-else-if="ramas.length === 0" :description="t.sinPhp">
       <template #extra>

@@ -27,6 +27,7 @@ const VISTAS: Record<string, RouteRecordRaw['component']> = {
   doctor: () => import('./vistas/Doctor.vue'),
   registros: () => import('./vistas/Registros.vue'),
   ajustes: () => import('./vistas/Ajustes.vue'),
+  ayuda: () => import('./vistas/Ayuda.vue'),
 };
 
 const rutas: RouteRecordRaw[] = [
