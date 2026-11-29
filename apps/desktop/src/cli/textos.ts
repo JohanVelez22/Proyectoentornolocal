@@ -19,6 +19,11 @@ export function idiomaDeLocale(locale: string | undefined): Idioma {
 /** Textos propios de la línea de órdenes. Los errores del núcleo salen del diccionario de la interfaz. */
 export interface TextosCli {
   uso: string;
+  /** `wolf mcp --help`. */
+  usoMcp: string;
+  mcpJsonInvalido: string;
+  mcpNoEsMensaje: string;
+  mcpMuyGrande: string;
   usoIncorrecto: (detalle: string) => string;
   argumentoDesconocido: (a: string) => string;
   faltaArgumento: (cual: string) => string;
@@ -126,6 +131,7 @@ const USO: Record<Idioma, string> = {
   doctor                       Revisa el entorno (solo informa)
   start [workspace|servicio]   Enciende todo, un workspace o un servicio
   stop [workspace|servicio]    Apaga todo, un workspace o un servicio
+  mcp                          Puente MCP por stdio (lo usan Claude Desktop y Cursor; wolf mcp --help)
 
 Opciones generales:
   --json     Salida en JSON
@@ -149,6 +155,7 @@ Commands:
   doctor                       Check the environment (read-only)
   start [workspace|service]    Start everything, a workspace or a service
   stop [workspace|service]     Stop everything, a workspace or a service
+  mcp                          MCP bridge over stdio (used by Claude Desktop and Cursor; wolf mcp --help)
 
 General options:
   --json     JSON output
@@ -172,6 +179,7 @@ Comandos:
   doctor                       Revisa o ambiente (só informa)
   start [workspace|serviço]    Liga tudo, um workspace ou um serviço
   stop [workspace|serviço]     Desliga tudo, um workspace ou um serviço
+  mcp                          Ponte MCP por stdio (usada pelo Claude Desktop e pelo Cursor; wolf mcp --help)
 
 Opções gerais:
   --json     Saída em JSON
@@ -195,6 +203,7 @@ Commandes :
   doctor                       Vérifie l’environnement (lecture seule)
   start [workspace|service]    Démarre tout, un workspace ou un service
   stop [workspace|service]     Arrête tout, un workspace ou un service
+  mcp                          Pont MCP par stdio (utilisé par Claude Desktop et Cursor ; wolf mcp --help)
 
 Options générales :
   --json     Sortie en JSON
@@ -208,6 +217,12 @@ Codes de sortie : 0 réussi, 1 erreur de la commande, 2 mauvaise utilisation, 3 
 export const TEXTOS_CLI: Record<Idioma, TextosCli> = {
   es: {
     uso: USO.es,
+    usoMcp: `Uso: wolf mcp
+
+Puente MCP por stdio: lo lanza Claude Desktop o Cursor (no se escribe a mano). Lee mensajes JSON-RPC por la entrada estándar, los entrega al servidor MCP de WolfCore Dev (127.0.0.1) y escribe las respuestas por la salida estándar. No usa ni guarda ningún token: el servidor lo pone WolfCore Dev. Necesita WolfCore Dev abierto, con la CLI y el servidor MCP encendidos.`,
+    mcpJsonInvalido: 'El mensaje no es un JSON válido.',
+    mcpNoEsMensaje: 'El mensaje no es una petición o notificación JSON-RPC.',
+    mcpMuyGrande: 'El mensaje es demasiado grande y se descartó.',
     cliApagada:
       'WolfCore Dev está abierto, pero la CLI está apagada. Active wolf en Ajustes (agregarlo al PATH la enciende).',
     usoIncorrecto: (d) => `Uso incorrecto: ${d}\nEscriba «wolf --help» para ver las órdenes.`,
@@ -277,6 +292,12 @@ export const TEXTOS_CLI: Record<Idioma, TextosCli> = {
   },
   en: {
     uso: USO.en,
+    usoMcp: `Usage: wolf mcp
+
+MCP bridge over stdio: Claude Desktop or Cursor launches it (you do not type it). It reads JSON-RPC messages from standard input, hands them to the WolfCore Dev MCP server (127.0.0.1) and writes the replies to standard output. It uses and stores no token: WolfCore Dev adds it on the server side. WolfCore Dev must be open, with the CLI and the MCP server turned on.`,
+    mcpJsonInvalido: 'The message is not valid JSON.',
+    mcpNoEsMensaje: 'The message is not a JSON-RPC request or notification.',
+    mcpMuyGrande: 'The message is too large and was discarded.',
     cliApagada:
       'WolfCore Dev is open, but the CLI is off. Turn wolf on in Settings (adding it to the PATH turns it on).',
     usoIncorrecto: (d) => `Wrong usage: ${d}\nType “wolf --help” to see the commands.`,
@@ -342,6 +363,12 @@ export const TEXTOS_CLI: Record<Idioma, TextosCli> = {
   },
   pt: {
     uso: USO.pt,
+    usoMcp: `Uso: wolf mcp
+
+Ponte MCP por stdio: é iniciada pelo Claude Desktop ou pelo Cursor (não se digita). Lê mensagens JSON-RPC da entrada padrão, entrega-as ao servidor MCP do WolfCore Dev (127.0.0.1) e escreve as respostas na saída padrão. Não usa nem guarda nenhum token: o WolfCore Dev o coloca no servidor. Precisa do WolfCore Dev aberto, com a CLI e o servidor MCP ligados.`,
+    mcpJsonInvalido: 'A mensagem não é um JSON válido.',
+    mcpNoEsMensaje: 'A mensagem não é uma requisição nem uma notificação JSON-RPC.',
+    mcpMuyGrande: 'A mensagem é grande demais e foi descartada.',
     cliApagada:
       'O WolfCore Dev está aberto, mas a CLI está desligada. Ative o wolf em Ajustes (adicioná-lo ao PATH a liga).',
     usoIncorrecto: (d) => `Uso incorreto: ${d}\nDigite «wolf --help» para ver os comandos.`,
@@ -408,6 +435,12 @@ export const TEXTOS_CLI: Record<Idioma, TextosCli> = {
   },
   fr: {
     uso: USO.fr,
+    usoMcp: `Utilisation : wolf mcp
+
+Pont MCP par stdio : il est lancé par Claude Desktop ou Cursor (on ne le tape pas). Il lit des messages JSON-RPC sur l’entrée standard, les remet au serveur MCP de WolfCore Dev (127.0.0.1) et écrit les réponses sur la sortie standard. Il n’utilise ni ne conserve aucun jeton : WolfCore Dev l’ajoute côté serveur. WolfCore Dev doit être ouvert, avec la CLI et le serveur MCP activés.`,
+    mcpJsonInvalido: 'Le message n’est pas un JSON valide.',
+    mcpNoEsMensaje: 'Le message n’est ni une requête ni une notification JSON-RPC.',
+    mcpMuyGrande: 'Le message est trop volumineux et a été ignoré.',
     cliApagada:
       'WolfCore Dev est ouvert, mais la CLI est désactivée. Activez wolf dans les Réglages (l’ajouter au PATH l’active).',
     usoIncorrecto: (d) =>

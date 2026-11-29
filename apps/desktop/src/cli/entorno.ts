@@ -5,6 +5,7 @@ import path from 'node:path';
 import readline from 'node:readline';
 import { appAbierta, depsLecturaReales, leerArchivoCliSeguro } from './archivoCli';
 import type { DepsCli } from './cliente';
+import { enviarMcpReal } from './puenteMcp';
 import { esIdioma, idiomaDeLocale, type Idioma } from './textos';
 
 /** Mismo nombre y lugar que `rutaBasePorDefecto` del núcleo (aquí no se trae el núcleo entero). */
@@ -110,5 +111,6 @@ export function depsReales(carpetaScript: string, senal: AbortSignal): DepsCli {
     appAbierta: () => appAbierta(path.join(datos, 'run', 'app.pid'), lectura),
     abrirApp: async () => lanzarApp(env),
     senal,
+    mcp: { entrada: process.stdin, enviar: enviarMcpReal },
   };
 }
