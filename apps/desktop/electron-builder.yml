@@ -205,6 +205,13 @@ extraResources:
     to: icono.ico
   - from: resources/icono-bandeja.png
     to: icono-bandeja.png
+# Actualizaciones (F3): releases de GitHub del repositorio público. electron-builder genera
+# latest.yml (con el sha512 del instalador) y app-update.yml. `npm run dist` NO publica nada: solo
+# `--publish always` sube, y eso se hace a mano.
+publish:
+  provider: github
+  owner: JohanVelez22
+  repo: Proyectoentornolocal
 win:
   target: nsis
   icon: resources/icono.ico
