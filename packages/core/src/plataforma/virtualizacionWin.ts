@@ -7,10 +7,14 @@ import path from 'node:path';
  * espera y se pierden al reinstalar el paquete.
  */
 export interface EntornoVirtualizado {
+  /** ESTE proceso corre aislado (tiene identidad de paquete). */
   virtualizado: boolean;
   /** Nombre completo del paquete si este proceso tiene identidad de paquete. */
   paquete: string | null;
-  /** Carpeta de datos que ya existe dentro de la copia aislada de algún paquete (si la hay). */
+  /**
+   * Carpeta de datos que existe dentro de la copia aislada de algún paquete: puede ser de una
+   * ejecución anterior; no implica que este proceso corra aislado.
+   */
   copiaAislada: string | null;
 }
 
@@ -51,5 +55,5 @@ export async function detectarVirtualizacion(
   } catch {
     // sin poder mirar, solo cuenta la identidad del paquete
   }
-  return { virtualizado: paquete !== null || copiaAislada !== null, paquete, copiaAislada };
+  return { virtualizado: paquete !== null, paquete, copiaAislada };
 }

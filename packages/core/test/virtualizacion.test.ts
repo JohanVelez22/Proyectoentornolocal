@@ -40,10 +40,19 @@ describe('detectarVirtualizacion', () => {
     expect(r).toMatchObject({ virtualizado: true, paquete: 'Claude_pzs8' });
   });
 
-  it('sin identidad pero con una copia aislada de los datos: virtualizado', async () => {
+  it('sin identidad pero con una copia aislada antigua: el proceso NO corre aislado, pero hay copia', async () => {
     const copia = path.win32.join(PAQUETES, 'Claude_pzs8', 'LocalCache', 'Local', 'WolfCoreDev');
     const r = await detectarVirtualizacion(doble({ carpetas: [copia] }), DATOS);
-    expect(r).toEqual({ virtualizado: true, paquete: null, copiaAislada: copia });
+    expect(r).toEqual({ virtualizado: false, paquete: null, copiaAislada: copia });
+  });
+
+  it('con identidad y con copia a la vez: las dos cosas', async () => {
+    const copia = path.win32.join(PAQUETES, 'Claude_pzs8', 'LocalCache', 'Local', 'WolfCoreDev');
+    const r = await detectarVirtualizacion(
+      doble({ identidad: 'Claude_pzs8', carpetas: [copia] }),
+      DATOS,
+    );
+    expect(r).toEqual({ virtualizado: true, paquete: 'Claude_pzs8', copiaAislada: copia });
   });
 
   it('solo lee: únicamente pide listar Packages y comprobar existencia', async () => {
@@ -62,25 +71,57 @@ describe('detectarVirtualizacion', () => {
 });
 
 describe('Doctor: revisión virtualizacion', () => {
-  const depsConEntorno = (virtualizado: boolean, paquete: string | null): DepsDoctor => {
+  const COPIA = path.win32.join(PAQUETES, 'Claude_pzs8', 'LocalCache', 'Local', 'WolfCoreDev');
+  const revisar = async (e: {
+    virtualizado: boolean;
+    paquete: string | null;
+    copiaAislada: string | null;
+  }) => {
     const plataforma = new PlataformaFalsa({ carpetaDatos: DATOS });
-    plataforma.virtualizado = { virtualizado, paquete, copiaAislada: null };
-    return { plataforma, carpetaDatos: DATOS } as unknown as DepsDoctor;
+    plataforma.virtualizado = e;
+    const d = { plataforma, carpetaDatos: DATOS } as unknown as DepsDoctor;
+    return new Doctor(d).revisar(['virtualizacion']);
   };
 
-  it('sin virtualización no hay hallazgo', async () => {
-    expect(await new Doctor(depsConEntorno(false, null)).revisar(['virtualizacion'])).toEqual([]);
+  it('sin virtualización ni copia no hay hallazgo', async () => {
+    expect(await revisar({ virtualizado: false, paquete: null, copiaAislada: null })).toEqual([]);
   });
 
-  it('virtualizado: un aviso con su evidencia y sin reparación', async () => {
-    const [h] = await new Doctor(depsConEntorno(true, 'Claude_pzs8')).revisar(['virtualizacion']);
+  it('el proceso corre aislado: un aviso con su evidencia y sin reparación', async () => {
+    const [h, ...resto] = await revisar({
+      virtualizado: true,
+      paquete: 'Claude_pzs8',
+      copiaAislada: null,
+    });
+    expect(resto).toEqual([]);
     expect(h).toMatchObject({
       id: 'virtualizacion:aislada',
       revision: 'virtualizacion',
       gravedad: 'aviso',
       codigo: 'doctor.entorno_virtualizado',
-      evidencia: { codigo: 'entorno_virtualizado', datos: { paquete: 'Claude_pzs8' } },
+      evidencia: { codigo: 'proceso_aislado', datos: { paquete: 'Claude_pzs8' } },
     });
     expect(h?.reparacion).toBeUndefined();
+  });
+
+  it('solo hay una copia aislada antigua: otro aviso, con otro texto y la ruta', async () => {
+    const [h, ...resto] = await revisar({
+      virtualizado: false,
+      paquete: null,
+      copiaAislada: COPIA,
+    });
+    expect(resto).toEqual([]);
+    expect(h).toMatchObject({
+      id: 'virtualizacion:copia',
+      gravedad: 'aviso',
+      codigo: 'doctor.copia_aislada_antigua',
+      evidencia: { codigo: 'copia_aislada', datos: { ruta: COPIA } },
+    });
+    expect(h?.reparacion).toBeUndefined();
+  });
+
+  it('las dos cosas a la vez dan dos hallazgos distintos', async () => {
+    const hs = await revisar({ virtualizado: true, paquete: 'Claude_pzs8', copiaAislada: COPIA });
+    expect(hs.map((h) => h.id).sort()).toEqual(['virtualizacion:aislada', 'virtualizacion:copia']);
   });
 });

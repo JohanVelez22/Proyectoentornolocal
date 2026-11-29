@@ -71,7 +71,8 @@ export const CODIGOS_EVIDENCIA = [
   'disco_desgaste',
   'disco_temperatura',
   'disco_corregidos',
-  'entorno_virtualizado',
+  'proceso_aislado',
+  'copia_aislada',
 ] as const;
 export type CodigoEvidencia = (typeof CODIGOS_EVIDENCIA)[number];
 

@@ -793,8 +793,7 @@ export class PlataformaWindows implements PlataformaCompleta {
 
   async entornoVirtualizado(carpetaDatos: string): Promise<EntornoVirtualizado> {
     // `process.windowsStore` lo pone Electron cuando el proceso tiene identidad de paquete.
-    const paquete =
-      (process as { windowsStore?: boolean }).windowsStore === true ? 'paquete' : null;
+    const paquete = (process as { windowsStore?: boolean }).windowsStore === true ? 'MSIX' : null;
     return detectarVirtualizacion(
       {
         identidadPaquete: () => paquete,
