@@ -33,6 +33,19 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.redimension_medida': 'Ukuran untuk mengubah dimensi tidak valid.',
+      'herramientas.redimension_salida':
+        'Hasilnya ({ancho}×{alto} px) akan melebihi batas aman ({maximo}).',
+      'herramientas.svg_invalido': 'SVG berisi elemen yang tidak dapat disimpan.',
+      'herramientas.mejora_entrada_grande':
+        'Gambar ({ancho}×{alto} px) terlalu besar untuk ditingkatkan dengan faktor itu: hasilnya akan melebihi {maximo}.',
+      'herramientas.mejora_no_instalada': 'Program peningkatan AI belum terpasang.',
+      'herramientas.mejora_fallo': 'Program peningkatan tidak dapat memproses gambar.',
+      'herramientas.mejora_plazo':
+        'Peningkatan memakan waktu lebih dari {segundos} dtk dan dibatalkan.',
+      'herramientas.mejora_cancelada': 'Peningkatan dibatalkan.',
+      'herramientas.mejora_ocupada':
+        'Sudah ada peningkatan yang berjalan: harap tunggu hingga selesai.',
       'bd.diagrama_invalido': 'Diagram tidak dapat disimpan: isinya tidak valid.',
       'ia.combo_cambio': '.env berubah sejak pratinjau: lihat kembali sebelum menerapkan kombo.',
       'ia.combo_quita_clave':

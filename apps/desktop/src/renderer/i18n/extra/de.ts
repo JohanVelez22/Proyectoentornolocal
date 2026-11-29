@@ -36,6 +36,19 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.redimension_medida': 'Die Größe für die Skalierung ist ungültig.',
+      'herramientas.redimension_salida':
+        'Das Ergebnis ({ancho}×{alto} px) würde die sichere Grenze ({maximo}) überschreiten.',
+      'herramientas.svg_invalido': 'Die SVG enthält Elemente, die nicht gespeichert werden können.',
+      'herramientas.mejora_entrada_grande':
+        'Das Bild ({ancho}×{alto} px) ist zu groß, um es mit diesem Faktor zu verbessern: Das Ergebnis würde {maximo} überschreiten.',
+      'herramientas.mejora_no_instalada': 'Das KI-Verbesserungsprogramm ist nicht installiert.',
+      'herramientas.mejora_fallo': 'Das Verbesserungsprogramm konnte das Bild nicht verarbeiten.',
+      'herramientas.mejora_plazo':
+        'Die Verbesserung dauerte länger als {segundos} s und wurde abgebrochen.',
+      'herramientas.mejora_cancelada': 'Verbesserung abgebrochen.',
+      'herramientas.mejora_ocupada':
+        'Es läuft bereits eine Verbesserung: Warten Sie, bis sie beendet ist.',
       'bd.diagrama_invalido':
         'Das Diagramm konnte nicht gespeichert werden: Der Inhalt ist ungültig.',
       'ia.combo_cambio':

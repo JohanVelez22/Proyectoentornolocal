@@ -96,6 +96,17 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'herramientas.redimension_medida': 'La medida para redimensionar no es válida.',
+      'herramientas.redimension_salida':
+        'El resultado ({ancho}×{alto} px) pasaría del límite seguro ({maximo}).',
+      'herramientas.svg_invalido': 'El SVG contiene elementos que no se pueden guardar.',
+      'herramientas.mejora_entrada_grande':
+        'La imagen ({ancho}×{alto} px) es demasiado grande para mejorarla con ese factor: el resultado pasaría de {maximo}.',
+      'herramientas.mejora_no_instalada': 'El programa de mejora con IA no está instalado.',
+      'herramientas.mejora_fallo': 'El programa de mejora no pudo procesar la imagen.',
+      'herramientas.mejora_plazo': 'La mejora tardó más de {segundos} s y se canceló.',
+      'herramientas.mejora_cancelada': 'Mejora cancelada.',
+      'herramientas.mejora_ocupada': 'Ya hay una mejora en curso: espere a que termine.',
       'bd.diagrama_invalido': 'No se pudo guardar el diagrama: su contenido no es válido.',
       'ia.combo_cambio':
         'El .env cambió desde la vista previa: vuelva a mirarla antes de aplicar el combo.',

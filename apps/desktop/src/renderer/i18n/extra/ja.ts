@@ -31,6 +31,18 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.redimension_medida': 'リサイズのサイズ指定が正しくありません。',
+      'herramientas.redimension_salida':
+        '結果（{ancho}×{alto} px）が安全な上限（{maximo}）を超えます。',
+      'herramientas.svg_invalido': 'SVG に保存できない要素が含まれています。',
+      'herramientas.mejora_entrada_grande':
+        '画像（{ancho}×{alto} px）はこの倍率で高画質化するには大きすぎます。結果が {maximo} を超えます。',
+      'herramientas.mejora_no_instalada': 'AI 高画質化プログラムがインストールされていません。',
+      'herramientas.mejora_fallo': '高画質化プログラムが画像を処理できませんでした。',
+      'herramientas.mejora_plazo':
+        '高画質化に {segundos} 秒以上かかったため、キャンセルされました。',
+      'herramientas.mejora_cancelada': '高画質化をキャンセルしました。',
+      'herramientas.mejora_ocupada': '高画質化がすでに実行中です。終了するまでお待ちください。',
       'bd.diagrama_invalido': '図を保存できませんでした。内容が無効です。',
       'ia.combo_cambio':
         'プレビュー後に .env が変更されました。コンボを適用する前にもう一度プレビューをご確認ください。',

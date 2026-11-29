@@ -32,6 +32,17 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'herramientas.redimension_medida': 'आकार बदलने के लिए दिया गया माप मान्य नहीं है।',
+      'herramientas.redimension_salida':
+        'परिणाम ({ancho}×{alto} px) सुरक्षित सीमा ({maximo}) से अधिक हो जाएगा।',
+      'herramientas.svg_invalido': 'SVG में ऐसे तत्व हैं जिन्हें सहेजा नहीं जा सकता।',
+      'herramientas.mejora_entrada_grande':
+        'छवि ({ancho}×{alto} px) इस गुणक से सुधारने के लिए बहुत बड़ी है: परिणाम {maximo} से अधिक हो जाएगा।',
+      'herramientas.mejora_no_instalada': 'AI सुधार प्रोग्राम स्थापित नहीं है।',
+      'herramientas.mejora_fallo': 'सुधार प्रोग्राम छवि को संसाधित नहीं कर सका।',
+      'herramientas.mejora_plazo': 'सुधार में {segundos} सेकंड से अधिक समय लगा और उसे रद्द कर दिया गया।',
+      'herramientas.mejora_cancelada': 'सुधार रद्द किया गया।',
+      'herramientas.mejora_ocupada': 'एक सुधार पहले से चल रहा है: कृपया उसके पूरा होने की प्रतीक्षा करें।',
       'bd.diagrama_invalido': 'डायग्राम सहेजा नहीं जा सका: उसकी सामग्री मान्य नहीं है।',
       'ia.combo_cambio': 'पूर्वावलोकन के बाद .env बदल गई है: कॉम्बो लागू करने से पहले उसे दोबारा देखें।',
       'ia.combo_quita_clave':

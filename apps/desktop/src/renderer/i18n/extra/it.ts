@@ -35,6 +35,19 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.redimension_medida': 'La misura per il ridimensionamento non è valida.',
+      'herramientas.redimension_salida':
+        'Il risultato ({ancho}×{alto} px) supererebbe il limite di sicurezza ({maximo}).',
+      'herramientas.svg_invalido': 'L’SVG contiene elementi che non possono essere salvati.',
+      'herramientas.mejora_entrada_grande':
+        'L’immagine ({ancho}×{alto} px) è troppo grande per essere migliorata con quel fattore: il risultato supererebbe {maximo}.',
+      'herramientas.mejora_no_instalada': 'Il programma di miglioramento con IA non è installato.',
+      'herramientas.mejora_fallo':
+        'Il programma di miglioramento non è riuscito a elaborare l’immagine.',
+      'herramientas.mejora_plazo':
+        'Il miglioramento ha richiesto più di {segundos} s ed è stato annullato.',
+      'herramientas.mejora_cancelada': 'Miglioramento annullato.',
+      'herramientas.mejora_ocupada': 'Un miglioramento è già in corso: attenda che termini.',
       'bd.diagrama_invalido':
         'Non è stato possibile salvare il diagramma: il contenuto non è valido.',
       'ia.combo_cambio':

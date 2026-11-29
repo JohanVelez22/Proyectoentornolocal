@@ -98,6 +98,18 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'herramientas.redimension_medida': 'The size for resizing is not valid.',
+      'herramientas.redimension_salida':
+        'The result ({ancho}×{alto} px) would exceed the safe limit ({maximo}).',
+      'herramientas.svg_invalido': 'The SVG contains elements that cannot be saved.',
+      'herramientas.mejora_entrada_grande':
+        'The image ({ancho}×{alto} px) is too large to enhance at that factor: the result would exceed {maximo}.',
+      'herramientas.mejora_no_instalada': 'The AI enhancement program is not installed.',
+      'herramientas.mejora_fallo': 'The enhancement program could not process the image.',
+      'herramientas.mejora_plazo':
+        'The enhancement took longer than {segundos} s and was cancelled.',
+      'herramientas.mejora_cancelada': 'Enhancement cancelled.',
+      'herramientas.mejora_ocupada': 'An enhancement is already running: wait for it to finish.',
       'bd.diagrama_invalido': 'The diagram could not be saved: its content is not valid.',
       'ia.combo_cambio':
         'The .env changed since the preview: review it again before applying the combo.',

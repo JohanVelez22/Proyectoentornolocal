@@ -41,6 +41,18 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'herramientas.redimension_medida': 'Указаний розмір для зміни масштабу недійсний.',
+      'herramientas.redimension_salida':
+        'Результат ({ancho}×{alto} px) перевищив би безпечну межу ({maximo}).',
+      'herramientas.svg_invalido': 'У SVG є елементи, які неможливо зберегти.',
+      'herramientas.mejora_entrada_grande':
+        'Зображення ({ancho}×{alto} px) завелике для покращення з таким коефіцієнтом: результат перевищив би {maximo}.',
+      'herramientas.mejora_no_instalada':
+        'Програму покращення зображень за допомогою ШІ не встановлено.',
+      'herramientas.mejora_fallo': 'Програма покращення не змогла обробити зображення.',
+      'herramientas.mejora_plazo': 'Покращення тривало понад {segundos} с і було скасовано.',
+      'herramientas.mejora_cancelada': 'Покращення скасовано.',
+      'herramientas.mejora_ocupada': 'Покращення вже виконується: дочекайтеся його завершення.',
       'bd.diagrama_invalido': 'Не вдалося зберегти діаграму: її вміст недійсний.',
       'ia.combo_cambio':
         'Файл .env змінився після попереднього перегляду: перегляньте його ще раз перед застосуванням комбо.',

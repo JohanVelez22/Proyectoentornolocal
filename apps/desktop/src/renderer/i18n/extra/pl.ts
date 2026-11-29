@@ -41,6 +41,18 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'herramientas.redimension_medida': 'Podany rozmiar do zmiany wymiarów jest nieprawidłowy.',
+      'herramientas.redimension_salida':
+        'Wynik ({ancho}×{alto} px) przekroczyłby bezpieczny limit ({maximo}).',
+      'herramientas.svg_invalido': 'Plik SVG zawiera elementy, których nie można zapisać.',
+      'herramientas.mejora_entrada_grande':
+        'Obraz ({ancho}×{alto} px) jest zbyt duży, aby poprawić go z tym współczynnikiem: wynik przekroczyłby {maximo}.',
+      'herramientas.mejora_no_instalada':
+        'Program do poprawy jakości za pomocą AI nie jest zainstalowany.',
+      'herramientas.mejora_fallo': 'Program do poprawy jakości nie mógł przetworzyć obrazu.',
+      'herramientas.mejora_plazo': 'Poprawa trwała dłużej niż {segundos} s i została anulowana.',
+      'herramientas.mejora_cancelada': 'Poprawa anulowana.',
+      'herramientas.mejora_ocupada': 'Poprawa jest już w toku: proszę poczekać na jej zakończenie.',
       'bd.diagrama_invalido': 'Nie udało się zapisać diagramu: jego zawartość jest nieprawidłowa.',
       'ia.combo_cambio':
         'Plik .env zmienił się od czasu podglądu: obejrzyj go ponownie przed zastosowaniem zestawu.',

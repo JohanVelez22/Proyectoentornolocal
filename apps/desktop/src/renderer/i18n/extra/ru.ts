@@ -41,6 +41,18 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'herramientas.redimension_medida': 'Указанный размер для изменения масштаба недопустим.',
+      'herramientas.redimension_salida':
+        'Результат ({ancho}×{alto} px) превысил бы безопасный предел ({maximo}).',
+      'herramientas.svg_invalido': 'В SVG есть элементы, которые нельзя сохранить.',
+      'herramientas.mejora_entrada_grande':
+        'Изображение ({ancho}×{alto} px) слишком велико для улучшения с таким коэффициентом: результат превысил бы {maximo}.',
+      'herramientas.mejora_no_instalada':
+        'Программа улучшения изображений с помощью ИИ не установлена.',
+      'herramientas.mejora_fallo': 'Программа улучшения не смогла обработать изображение.',
+      'herramientas.mejora_plazo': 'Улучшение заняло более {segundos} с и было отменено.',
+      'herramientas.mejora_cancelada': 'Улучшение отменено.',
+      'herramientas.mejora_ocupada': 'Улучшение уже выполняется: дождитесь его завершения.',
       'bd.diagrama_invalido': 'Не удалось сохранить диаграмму: её содержимое недопустимо.',
       'ia.combo_cambio':
         'Файл .env изменился после предпросмотра: просмотрите его ещё раз перед применением комбо.',

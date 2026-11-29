@@ -103,6 +103,20 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'herramientas.redimension_medida':
+        'La taille demandée pour le redimensionnement n’est pas valide.',
+      'herramientas.redimension_salida':
+        'Le résultat ({ancho}×{alto} px) dépasserait la limite de sécurité ({maximo}).',
+      'herramientas.svg_invalido':
+        'Le SVG contient des éléments qui ne peuvent pas être enregistrés.',
+      'herramientas.mejora_entrada_grande':
+        'L’image ({ancho}×{alto} px) est trop grande pour être améliorée avec ce facteur : le résultat dépasserait {maximo}.',
+      'herramientas.mejora_no_instalada': 'Le programme d’amélioration par IA n’est pas installé.',
+      'herramientas.mejora_fallo': 'Le programme d’amélioration n’a pas pu traiter l’image.',
+      'herramientas.mejora_plazo': 'L’amélioration a duré plus de {segundos} s et a été annulée.',
+      'herramientas.mejora_cancelada': 'Amélioration annulée.',
+      'herramientas.mejora_ocupada':
+        'Une amélioration est déjà en cours : attendez qu’elle se termine.',
       'bd.diagrama_invalido':
         'Le diagramme n’a pas pu être enregistré : son contenu n’est pas valide.',
       'ia.combo_cambio':

@@ -36,6 +36,19 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.redimension_medida':
+        'De opgegeven maat voor het aanpassen van het formaat is ongeldig.',
+      'herramientas.redimension_salida':
+        'Het resultaat ({ancho}×{alto} px) zou de veilige limiet ({maximo}) overschrijden.',
+      'herramientas.svg_invalido': 'De SVG bevat elementen die niet kunnen worden opgeslagen.',
+      'herramientas.mejora_entrada_grande':
+        'De afbeelding ({ancho}×{alto} px) is te groot om met die factor te verbeteren: het resultaat zou {maximo} overschrijden.',
+      'herramientas.mejora_no_instalada': 'Het AI-verbeterprogramma is niet geïnstalleerd.',
+      'herramientas.mejora_fallo': 'Het verbeterprogramma kon de afbeelding niet verwerken.',
+      'herramientas.mejora_plazo':
+        'De verbetering duurde langer dan {segundos} s en is geannuleerd.',
+      'herramientas.mejora_cancelada': 'Verbetering geannuleerd.',
+      'herramientas.mejora_ocupada': 'Er loopt al een verbetering: wacht tot die klaar is.',
       'bd.diagrama_invalido': 'Het diagram kon niet worden opgeslagen: de inhoud is ongeldig.',
       'ia.combo_cambio':
         'De .env is gewijzigd sinds het voorbeeld: bekijk het opnieuw voordat u de combo toepast.',

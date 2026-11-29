@@ -34,6 +34,18 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.redimension_medida': 'Yeniden boyutlandırma için verilen ölçü geçerli değil.',
+      'herramientas.redimension_salida':
+        'Sonuç ({ancho}×{alto} px) güvenli sınırı ({maximo}) aşardı.',
+      'herramientas.svg_invalido': 'SVG, kaydedilemeyen öğeler içeriyor.',
+      'herramientas.mejora_entrada_grande':
+        'Görsel ({ancho}×{alto} px) bu katsayıyla iyileştirilemeyecek kadar büyük: sonuç {maximo} değerini aşardı.',
+      'herramientas.mejora_no_instalada': 'Yapay zekâ iyileştirme programı yüklü değil.',
+      'herramientas.mejora_fallo': 'İyileştirme programı görseli işleyemedi.',
+      'herramientas.mejora_plazo': 'İyileştirme {segundos} sn’den uzun sürdü ve iptal edildi.',
+      'herramientas.mejora_cancelada': 'İyileştirme iptal edildi.',
+      'herramientas.mejora_ocupada':
+        'Zaten devam eden bir iyileştirme var: lütfen bitmesini bekleyin.',
       'bd.diagrama_invalido': 'Diyagram kaydedilemedi: içeriği geçerli değil.',
       'ia.combo_cambio':
         '.env önizlemeden sonra değişti: komboyu uygulamadan önce yeniden inceleyin.',

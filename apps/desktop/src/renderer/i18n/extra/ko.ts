@@ -30,6 +30,17 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.redimension_medida': '크기 조정 값이 올바르지 않습니다.',
+      'herramientas.redimension_salida':
+        '결과({ancho}×{alto} px)가 안전 한도({maximo})를 초과합니다.',
+      'herramientas.svg_invalido': 'SVG에 저장할 수 없는 요소가 들어 있습니다.',
+      'herramientas.mejora_entrada_grande':
+        '이미지({ancho}×{alto} px)가 해당 배율로 개선하기에는 너무 큽니다. 결과가 {maximo}를 초과합니다.',
+      'herramientas.mejora_no_instalada': 'AI 화질 개선 프로그램이 설치되어 있지 않습니다.',
+      'herramientas.mejora_fallo': '화질 개선 프로그램이 이미지를 처리하지 못했습니다.',
+      'herramientas.mejora_plazo': '화질 개선이 {segundos}초보다 오래 걸려 취소되었습니다.',
+      'herramientas.mejora_cancelada': '화질 개선이 취소되었습니다.',
+      'herramientas.mejora_ocupada': '이미 화질 개선이 진행 중입니다. 끝날 때까지 기다려 주십시오.',
       'bd.diagrama_invalido': '다이어그램을 저장할 수 없습니다. 내용이 올바르지 않습니다.',
       'ia.combo_cambio':
         '미리 보기 이후 .env가 변경되었습니다. 콤보를 적용하기 전에 다시 확인해 주세요.',

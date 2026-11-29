@@ -30,6 +30,16 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'herramientas.redimension_medida': '调整大小所给的尺寸无效。',
+      'herramientas.redimension_salida': '结果（{ancho}×{alto} px）将超过安全上限（{maximo}）。',
+      'herramientas.svg_invalido': 'SVG 中包含无法保存的元素。',
+      'herramientas.mejora_entrada_grande':
+        '图片（{ancho}×{alto} px）太大，无法按该倍率增强：结果将超过 {maximo}。',
+      'herramientas.mejora_no_instalada': '未安装 AI 增强程序。',
+      'herramientas.mejora_fallo': '增强程序无法处理该图片。',
+      'herramientas.mejora_plazo': '增强耗时超过 {segundos} 秒，已取消。',
+      'herramientas.mejora_cancelada': '已取消增强。',
+      'herramientas.mejora_ocupada': '已有增强正在进行：请等待其完成。',
       'bd.diagrama_invalido': '无法保存关系图：其内容无效。',
       'ia.combo_cambio': '预览之后 .env 已发生变化：应用组合前请重新查看预览。',
       'ia.combo_quita_clave':
