@@ -45,6 +45,12 @@ describe('diálogo del diagrama (F5): solo lectura y acotado', () => {
     expect(dialogo).toContain("exportar('png')");
   });
 
+  it('con recorte, la vista inicial se centra en la tabla de enfoque y sus vecinas, legible', () => {
+    expect(dialogo).toContain('vistaInicial');
+    expect(dialogo).toMatch(/fitView\(\{\s*nodes:/);
+    expect(dialogo).toContain('minZoom: 0.35');
+  });
+
   it('la vista de bases lo abre', () => {
     const v = leer('vistas/BasesDeDatos.vue');
     expect(v).toContain('<DialogoDiagrama');

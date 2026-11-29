@@ -52,8 +52,26 @@ let ajustarAlMedir = false;
 onNodesInitialized(() => {
   if (!ajustarAlMedir) return;
   ajustarAlMedir = false;
-  void fitView({ padding: 0.1, maxZoom: 1 });
+  vistaInicial();
 });
+
+/**
+ * Vista inicial: con el diagrama completo, ajustada a todo; con recorte (base grande), centrada
+ * en la tabla de enfoque y sus vecinas a un zoom legible. El botón «Ajustar» siempre muestra todo.
+ */
+function vistaInicial(): void {
+  const dg = diagrama.value;
+  if (dg?.recortado && dg.foco) {
+    const ids = new Set<string>([dg.foco]);
+    for (const a of dg.aristas) {
+      if (a.origen === dg.foco) ids.add(a.destino);
+      if (a.destino === dg.foco) ids.add(a.origen);
+    }
+    void fitView({ nodes: [...ids], padding: 0.2, minZoom: 0.35, maxZoom: 1 });
+    return;
+  }
+  void fitView({ padding: 0.1, maxZoom: 1 });
+}
 
 const esquema = ref<EsquemaBase | null>(null);
 const diagrama = shallowRef<DiagramaEsquema | null>(null);
