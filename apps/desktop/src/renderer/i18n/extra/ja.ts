@@ -470,8 +470,20 @@ export const jaExtra: TextosParciales = {
       rails: 'Rails（ローカルポート）',
       springboot: 'Spring Boot（ローカルポート）',
       aspnet: 'ASP.NET Core（ローカルポート）',
+      go: 'Go（ローカルポート）',
+      rust: 'Rust（ローカルポート）',
+      bun: 'Bun（ローカルポート）',
+      deno: 'Deno（ローカルポート）',
     },
-    tiposCortos: { rails: 'Rails', springboot: 'Spring Boot', aspnet: 'ASP.NET' },
+    tiposCortos: {
+      rails: 'Rails',
+      springboot: 'Spring Boot',
+      aspnet: 'ASP.NET',
+      go: 'Go',
+      rust: 'Rust',
+      bun: 'Bun',
+      deno: 'Deno',
+    },
   },
   tunel: {
     ngrokAyuda:

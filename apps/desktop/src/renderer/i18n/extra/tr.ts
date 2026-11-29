@@ -456,8 +456,20 @@ export const trExtra: TextosParciales = {
       rails: 'Rails (yerel bağlantı noktası)',
       springboot: 'Spring Boot (yerel bağlantı noktası)',
       aspnet: 'ASP.NET Core (yerel bağlantı noktası)',
+      go: 'Go (yerel bağlantı noktası)',
+      rust: 'Rust (yerel bağlantı noktası)',
+      bun: 'Bun (yerel bağlantı noktası)',
+      deno: 'Deno (yerel bağlantı noktası)',
     },
-    tiposCortos: { rails: 'Rails', springboot: 'Spring Boot', aspnet: 'ASP.NET' },
+    tiposCortos: {
+      rails: 'Rails',
+      springboot: 'Spring Boot',
+      aspnet: 'ASP.NET',
+      go: 'Go',
+      rust: 'Rust',
+      bun: 'Bun',
+      deno: 'Deno',
+    },
   },
   tunel: {
     ngrokAyuda:

@@ -28,6 +28,10 @@ export const TIPOS: readonly TipoSitio[] = [
   'rails',
   'springboot',
   'aspnet',
+  'go',
+  'rust',
+  'bun',
+  'deno',
 ];
 
 /** Tipos que necesitan una versión de PHP (igual que el núcleo). */
@@ -45,7 +49,11 @@ export const usaProxy = (tipo: TipoSitio): boolean =>
   tipo === 'node' ||
   tipo === 'rails' ||
   tipo === 'springboot' ||
-  tipo === 'aspnet';
+  tipo === 'aspnet' ||
+  tipo === 'go' ||
+  tipo === 'rust' ||
+  tipo === 'bun' ||
+  tipo === 'deno';
 
 export const SUFIJO = '.test';
 

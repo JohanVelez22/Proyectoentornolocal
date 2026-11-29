@@ -454,8 +454,20 @@ export const koExtra: TextosParciales = {
       rails: 'Rails(로컬 포트)',
       springboot: 'Spring Boot(로컬 포트)',
       aspnet: 'ASP.NET Core(로컬 포트)',
+      go: 'Go(로컬 포트)',
+      rust: 'Rust(로컬 포트)',
+      bun: 'Bun(로컬 포트)',
+      deno: 'Deno(로컬 포트)',
     },
-    tiposCortos: { rails: 'Rails', springboot: 'Spring Boot', aspnet: 'ASP.NET' },
+    tiposCortos: {
+      rails: 'Rails',
+      springboot: 'Spring Boot',
+      aspnet: 'ASP.NET',
+      go: 'Go',
+      rust: 'Rust',
+      bun: 'Bun',
+      deno: 'Deno',
+    },
   },
   tunel: {
     ngrokAyuda:

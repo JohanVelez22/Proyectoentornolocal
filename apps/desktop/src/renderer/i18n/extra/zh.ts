@@ -396,8 +396,20 @@ export const zhExtra: TextosParciales = {
       rails: 'Rails（本地端口）',
       springboot: 'Spring Boot（本地端口）',
       aspnet: 'ASP.NET Core（本地端口）',
+      go: 'Go（本地端口）',
+      rust: 'Rust（本地端口）',
+      bun: 'Bun（本地端口）',
+      deno: 'Deno（本地端口）',
     },
-    tiposCortos: { rails: 'Rails', springboot: 'Spring Boot', aspnet: 'ASP.NET' },
+    tiposCortos: {
+      rails: 'Rails',
+      springboot: 'Spring Boot',
+      aspnet: 'ASP.NET',
+      go: 'Go',
+      rust: 'Rust',
+      bun: 'Bun',
+      deno: 'Deno',
+    },
   },
   tunel: {
     ngrokAyuda:

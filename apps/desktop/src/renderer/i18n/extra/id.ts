@@ -457,8 +457,20 @@ export const idExtra: TextosParciales = {
       rails: 'Rails (port lokal)',
       springboot: 'Spring Boot (port lokal)',
       aspnet: 'ASP.NET Core (port lokal)',
+      go: 'Go (port lokal)',
+      rust: 'Rust (port lokal)',
+      bun: 'Bun (port lokal)',
+      deno: 'Deno (port lokal)',
     },
-    tiposCortos: { rails: 'Rails', springboot: 'Spring Boot', aspnet: 'ASP.NET' },
+    tiposCortos: {
+      rails: 'Rails',
+      springboot: 'Spring Boot',
+      aspnet: 'ASP.NET',
+      go: 'Go',
+      rust: 'Rust',
+      bun: 'Bun',
+      deno: 'Deno',
+    },
   },
   tunel: {
     ngrokAyuda:

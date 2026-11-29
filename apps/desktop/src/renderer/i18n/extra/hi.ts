@@ -430,8 +430,20 @@ export const hiExtra: TextosParciales = {
       rails: 'Rails (लोकल पोर्ट)',
       springboot: 'Spring Boot (लोकल पोर्ट)',
       aspnet: 'ASP.NET Core (लोकल पोर्ट)',
+      go: 'Go (लोकल पोर्ट)',
+      rust: 'Rust (लोकल पोर्ट)',
+      bun: 'Bun (लोकल पोर्ट)',
+      deno: 'Deno (लोकल पोर्ट)',
     },
-    tiposCortos: { rails: 'Rails', springboot: 'Spring Boot', aspnet: 'ASP.NET' },
+    tiposCortos: {
+      rails: 'Rails',
+      springboot: 'Spring Boot',
+      aspnet: 'ASP.NET',
+      go: 'Go',
+      rust: 'Rust',
+      bun: 'Bun',
+      deno: 'Deno',
+    },
   },
   tunel: {
     ngrokAyuda:
