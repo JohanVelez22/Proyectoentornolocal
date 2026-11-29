@@ -33,7 +33,9 @@ export const PATRONES_SECRETOS: readonly (readonly [RegExp, string])[] = [
   [/([?&](?:key|api_key|apikey|token)=)[^&\s"']+/gi, '$1***'],
   // Líneas de .env o variables: NOMBRE_API_KEY=…, NOMBRE_TOKEN=…, NOMBRE_SECRET=…
   [
-    /(^|\s)((?:[A-Z0-9_]*(?:API_KEY|TOKEN|SECRET|PASSWORD|PASSWD|_PASS|_PWD)|PASS|PWD)\s*=\s*)\S+/gm,
+    // Insensible a mayúsculas solo en el nombre (el valor es `\S+`). `PWD` suelto no: es el
+    // directorio actual; sí `*_PWD`.
+    /(^|\s)((?:[A-Z0-9_]*(?:API_KEY|TOKEN|SECRET|PASSWORD|PASSWD|_PASS|_PWD)|PASS)\s*=\s*)\S+/gim,
     '$1$2***',
   ],
   // Claves de acceso de AWS

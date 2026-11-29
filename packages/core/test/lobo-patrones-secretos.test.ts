@@ -33,12 +33,22 @@ describe('patrones de secretos nuevos (F10, revisión M1)', () => {
     expect(enmascararSecretos('-----BEGIN PUBLIC KEY-----')).toBe('-----BEGIN PUBLIC KEY-----');
   });
 
-  it('enmascara asignaciones de .env con *_PASS, *_PASSWORD, *_PWD y PASS', () => {
-    for (const v of ['DB_PASS', 'MAIL_PASSWORD', 'REDIS_PWD', 'PASS', 'PWD', 'APP_SECRET']) {
+  it('enmascara asignaciones de .env con *_PASS, *_PASSWORD, *_PWD y PASS (PWD suelto no)', () => {
+    for (const v of ['DB_PASS', 'MAIL_PASSWORD', 'REDIS_PWD', 'PASS', 'APP_SECRET']) {
       const t = enmascararSecretos(`${v}=Valor-Muy-Secreto-1`);
       expect(t, v).not.toContain('Valor-Muy-Secreto-1');
     }
     expect(enmascararSecretos('BYPASS=1')).toBe('BYPASS=1');
+    // Minúsculas: la regla es insensible a mayúsculas solo en el nombre.
+    for (const v of ['db_pass', 'db_pwd', 'mail_password', 'api_token', 'app_secret']) {
+      expect(enmascararSecretos(`${v}=Valor-Muy-Secreto-1`), v).not.toContain(
+        'Valor-Muy-Secreto-1',
+      );
+    }
+    expect(enmascararSecretos('db_name=Valor-Normal-1')).toBe('db_name=Valor-Normal-1');
+    // PWD suelto es el directorio actual: no es un secreto.
+    expect(enmascararSecretos('PWD=/home/ana/proyecto')).toBe('PWD=/home/ana/proyecto');
+    expect(enmascararSecretos('pwd=/tmp')).toBe('pwd=/tmp');
     expect(enmascararSecretos('APP_NAME=Tienda')).toBe('APP_NAME=Tienda');
   });
 });
