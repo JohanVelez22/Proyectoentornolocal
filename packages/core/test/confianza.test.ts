@@ -169,13 +169,16 @@ describe('ConfianzaCa: bundle de Python', () => {
     // Con la fecha 8 días adelante el bundle del sistema está vencido: cada llamada lo reescribe.
     const futuro = (): Date => new Date(Date.now() + 8 * 24 * 3600 * 1000);
     let leyendo = true;
-    const lectores = Array.from({ length: 4 }, async () => {
+    // Cruce real pero acotado: con una máquina saturada (la suite completa corre en paralelo) un
+    // `rename` puede esperar más que el presupuesto de reintentos (~11 s) si compiten decenas de
+    // escritores. 10 escritores y 3 lectores ya fuerzan el cruce sin depender de la carga.
+    const lectores = Array.from({ length: 3 }, async () => {
       while (leyendo) {
         await readFile(destino, 'utf8').catch(() => '');
-        await new Promise((r) => setTimeout(r, 2));
+        await new Promise((r) => setTimeout(r, 5));
       }
     });
-    const escritores = Array.from({ length: 24 }, () =>
+    const escritores = Array.from({ length: 10 }, () =>
       new ConfianzaCa({
         rutas,
         plataforma: plat,

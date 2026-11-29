@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
+import { readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ejecutableDe, type VersionDisponible } from '../src/catalogo/catalogo';
@@ -149,14 +149,17 @@ describe('Instalador con la entrada de Real-ESRGAN', () => {
     it('el resultado se recuerda mientras no cambie el tamaño ni la fecha de ningún archivo (N4)', async () => {
       const { inst, v, dir } = await instalada();
       const f = path.join(dir, 'models', 'a.bin');
+      // Segundos enteros: `utimes` con decimales redondea a 100 ns y el `Math.floor(mtimeMs)` de
+      // la firma de la caché podía caer un milisegundo abajo al restaurar la fecha (fallo raro).
+      const T = 1_767_225_600;
+      await utimes(f, T, T);
       expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('ok');
       // Mismo tamaño y misma fecha: el contenido no se vuelve a leer (el resultado sale de la caché).
-      const antes = await stat(f);
       await writeFile(f, 'xxx');
-      await utimes(f, antes.atimeMs / 1000, antes.mtimeMs / 1000);
+      await utimes(f, T, T);
       expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('ok');
       // Otra fecha invalida la caché y se vuelve a comprobar.
-      await utimes(f, antes.atime, new Date(antes.mtimeMs + 5000));
+      await utimes(f, T, T + 5);
       expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('alterado');
     });
     it('un cambio de tamaño, un archivo nuevo o uno borrado invalidan la caché (N4)', async () => {
