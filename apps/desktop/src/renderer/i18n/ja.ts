@@ -1354,7 +1354,7 @@ export const ja: TextosParciales = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: '新規データベース',
-    restaurar: 'バックアップを復元',
+    restaurar: '新しいデータベースに復元…',
     importar: '別サーバーからインポート',
     soloSql: 'MySQL、MariaDB、PostgreSQL で利用可能',
     enCursoAyuda: '実行中の処理が終わるまでお待ちください',
@@ -1379,7 +1379,7 @@ export const ja: TextosParciales = {
     columnas: { nombre: 'データベース', tamano: 'サイズ', acciones: '操作' },
     acciones: {
       respaldar: 'バックアップ',
-      restaurarAqui: 'ここに復元',
+      restaurarAqui: 'このデータベースに上書き復元…',
       adminer: 'Adminerで開く',
       conexion: '接続情報',
       vector: 'vectorを有効化',
@@ -2681,10 +2681,10 @@ export const ja: TextosParciales = {
     titulo: 'プロジェクト',
     descripcion:
       '各プロジェクトは独自の .test サイト、セットアップレシピ、プロセスを持つフォルダです。',
-    agregar: 'プロジェクトを追加',
+    agregar: '既存のフォルダーまたはリポジトリを使用',
     vacioTitulo: 'プロジェクトがまだありません',
     vacio:
-      'GitHub リポジトリをクローンするかフォルダを選択してください。WolfCore Dev が種別を検出して段階的にセットアップします。',
+      'ゼロからプロジェクトを作成する（Laravel、WordPress、静的サイトなど）か、すでにあるフォルダーまたはリポジトリを使用してください。WolfCore Dev が種類を検出し、手順に沿って準備します。',
     pasos: {
       porTipo: {
         'composer-install': 'PHP 依存関係をインストール (composer install)',
@@ -2725,7 +2725,7 @@ export const ja: TextosParciales = {
       incompleta: 'セットアップ未完了',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'プロジェクトを追加',
+      titulo: '既存のフォルダーまたはリポジトリを使用',
       pestanas: { github: 'GitHub', url: 'Git URL', carpeta: 'フォルダ' },
       destino: '保存先フォルダ',
       destinoAyuda: (base: string) =>
@@ -4477,7 +4477,7 @@ export const ja: TextosParciales = {
   },
   nuevoProyecto: {
     titulo: '新規プロジェクト',
-    boton: '新規プロジェクト',
+    boton: '新しいプロジェクトを作成',
     descripcion:
       'ゼロからプロジェクトを作成します: フォルダ、HTTPS サイト、データベース、接続設定。',
     pasos: { tipo: '種別', datos: '詳細', resumen: '確認', crear: '作成中' },
@@ -4606,7 +4606,7 @@ export const ja: TextosParciales = {
     },
   },
   importar: {
-    boton: 'インポート…',
+    boton: 'Laragon、XAMPP などからインポート…',
     titulo: 'Laragon、XAMPP、Herd からインポート',
     intro:
       'サイトは現在の場所のまま関連付けられます。フォルダの移動・コピー・変更は行いません。必要に応じてデータベースもコピーできます。他プログラムの環境は読み取りのみ行います。',

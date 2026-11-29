@@ -1367,7 +1367,7 @@ export const nl: TextosParciales = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: 'Nieuwe database',
-    restaurar: 'Back-up terugzetten',
+    restaurar: 'Herstellen in een nieuwe database…',
     importar: 'Importeren vanaf een andere server',
     soloSql: 'Beschikbaar voor MySQL, MariaDB en PostgreSQL',
     enCursoAyuda: 'Wacht tot de huidige bewerking is voltooid',
@@ -1392,7 +1392,7 @@ export const nl: TextosParciales = {
     columnas: { nombre: 'Database', tamano: 'Grootte', acciones: 'Acties' },
     acciones: {
       respaldar: 'Back-up maken',
-      restaurarAqui: 'Hier terugzetten',
+      restaurarAqui: 'Herstellen over deze database…',
       adminer: 'Openen in Adminer',
       conexion: 'Verbindingsgegevens',
       vector: 'Vector inschakelen',
@@ -2722,10 +2722,10 @@ export const nl: TextosParciales = {
     titulo: 'Projecten',
     descripcion:
       'Elk project is een map met zijn .test-site, zijn installatierecept en zijn processen.',
-    agregar: 'Project toevoegen',
+    agregar: 'Bestaande map of repository gebruiken',
     vacioTitulo: 'Er zijn nog geen projecten',
     vacio:
-      'Kloon een GitHub-repository of kies een map: WolfCore Dev herkent het projecttype en bereidt het stap voor stap voor.',
+      'Maak een project vanaf nul (Laravel, WordPress, statische site…) of gebruik een map of repository die u al hebt. WolfCore Dev herkent het type en bereidt het stap voor stap voor.',
     pasos: {
       porTipo: {
         'composer-install': 'PHP-afhankelijkheden installeren (composer install)',
@@ -2767,7 +2767,7 @@ export const nl: TextosParciales = {
       incompleta: 'Voorbereiding onvolledig',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'Project toevoegen',
+      titulo: 'Bestaande map of repository gebruiken',
       pestanas: { github: 'GitHub', url: 'Git-URL', carpeta: 'Map' },
       destino: 'Doelmap',
       destinoAyuda: (base: string) =>
@@ -4575,7 +4575,7 @@ export const nl: TextosParciales = {
   },
   nuevoProyecto: {
     titulo: 'Nieuw project',
-    boton: 'Nieuw project',
+    boton: 'Nieuw project maken',
     descripcion:
       'Maak een project vanaf nul aan: de map, de site met HTTPS, de database en de verbinding.',
     pasos: { tipo: 'Type', datos: 'Gegevens', resumen: 'Overzicht', crear: 'Aanmaken' },
@@ -4707,7 +4707,7 @@ export const nl: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Importeren…',
+    boton: 'Importeren uit Laragon, XAMPP…',
     titulo: 'Importeren vanuit Laragon, XAMPP of Herd',
     intro:
       'De sites worden gekoppeld op hun huidige locatie: er wordt geen enkele map verplaatst, gekopieerd of gewijzigd. Indien gewenst worden ook hun databases gekopieerd. WolfCore Dev leest alleen de installaties van de andere programma’s.',

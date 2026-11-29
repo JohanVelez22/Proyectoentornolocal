@@ -1260,7 +1260,7 @@ export const hi: TextosParciales = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: 'नया डेटाबेस',
-    restaurar: 'बैकअप पुनर्स्थापित करें',
+    restaurar: 'नए डेटाबेस में पुनर्स्थापित करें…',
     importar: 'अन्य सर्वर से आयात करें',
     soloSql: 'MySQL, MariaDB और PostgreSQL में उपलब्ध',
     enCursoAyuda: 'चल रहे कार्य के समाप्त होने की प्रतीक्षा करें',
@@ -1284,7 +1284,7 @@ export const hi: TextosParciales = {
     columnas: { nombre: 'डेटाबेस', tamano: 'आकार', acciones: 'क्रियाएँ' },
     acciones: {
       respaldar: 'बैकअप लें',
-      restaurarAqui: 'यहाँ पुनर्स्थापित करें',
+      restaurarAqui: 'इस डेटाबेस पर पुनर्स्थापित करें…',
       adminer: 'Adminer में खोलें',
       conexion: 'कनेक्शन विवरण',
       vector: 'वेक्टर सक्षम करें',
@@ -2586,10 +2586,10 @@ export const hi: TextosParciales = {
     titulo: 'प्रोजेक्ट',
     descripcion:
       'प्रत्येक प्रोजेक्ट एक फ़ोल्डर है जिसमें उसकी .test साइट, उसकी इंस्टॉलेशन रेसिपी और उसकी प्रक्रियाएँ होती हैं।',
-    agregar: 'प्रोजेक्ट जोड़ें',
+    agregar: 'मौजूदा फ़ोल्डर या रिपॉज़िटरी का उपयोग करें',
     vacioTitulo: 'अभी तक कोई प्रोजेक्ट नहीं है',
     vacio:
-      'GitHub रिपॉजिटरी क्लोन करें या कोई फ़ोल्डर चुनें: WolfCore Dev प्रोजेक्ट के प्रकार की पहचान करता है और उसे चरण-दर-चरण तैयार करता है।',
+      'शुरू से प्रोजेक्ट बनाएँ (Laravel, WordPress, स्थिर साइट…) या पहले से मौजूद फ़ोल्डर या रिपॉज़िटरी का उपयोग करें। WolfCore Dev प्रकार पहचानकर उसे चरण-दर-चरण तैयार करता है।',
     pasos: {
       porTipo: {
         'composer-install': 'PHP निर्भरताएँ इंस्टॉल करें (composer install)',
@@ -2630,7 +2630,7 @@ export const hi: TextosParciales = {
       incompleta: 'तैयारी अधूरी है',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'प्रोजेक्ट जोड़ें',
+      titulo: 'मौजूदा फ़ोल्डर या रिपॉज़िटरी का उपयोग करें',
       pestanas: { github: 'GitHub', url: 'Git URL', carpeta: 'फ़ोल्डर' },
       destino: 'गंतव्य फ़ोल्डर',
       destinoAyuda: (base: string) =>
@@ -4382,7 +4382,7 @@ export const hi: TextosParciales = {
   },
   nuevoProyecto: {
     titulo: 'नया प्रोजेक्ट',
-    boton: 'नया प्रोजेक्ट',
+    boton: 'नया प्रोजेक्ट बनाएँ',
     descripcion: 'शुरू से नया प्रोजेक्ट बनाएं: फ़ोल्डर, HTTPS वाली साइट, डेटाबेस और उसका कनेक्शन।',
     pasos: { tipo: 'प्रकार', datos: 'विवरण', resumen: 'सारांश', crear: 'बनाया जा रहा है' },
     tipos: {
@@ -4512,7 +4512,7 @@ export const hi: TextosParciales = {
     },
   },
   importar: {
-    boton: 'आयात करें…',
+    boton: 'Laragon, XAMPP… से आयात करें',
     titulo: 'Laragon, XAMPP या Herd से आयात करें',
     intro:
       'साइटें वहीं लिंक की जाती हैं जहां वे हैं: कोई भी फ़ोल्डर स्थानांतरित, कॉपी या संशोधित नहीं किया जाता। यदि आप चाहें, तो उनके डेटाबेस भी कॉपी किए जाते हैं। WolfCore Dev केवल अन्य प्रोग्राम की इंस्टॉलेशन को पढ़ता है।',

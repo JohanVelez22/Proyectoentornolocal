@@ -1303,7 +1303,7 @@ export const tr: TextosParciales = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: 'Yeni veritabanı',
-    restaurar: 'Yedeği geri yükle',
+    restaurar: 'Yeni bir veritabanına geri yükle…',
     importar: 'Başka sunucudan içe aktar',
     soloSql: 'MySQL, MariaDB ve PostgreSQL için kullanılabilir',
     enCursoAyuda: 'Devam eden işlemin bitmesini bekleyin',
@@ -1329,7 +1329,7 @@ export const tr: TextosParciales = {
     columnas: { nombre: 'Veritabanı', tamano: 'Boyut', acciones: 'İşlemler' },
     acciones: {
       respaldar: 'Yedekle',
-      restaurarAqui: 'Buraya geri yükle',
+      restaurarAqui: 'Bu veritabanının üzerine geri yükle…',
       adminer: 'Adminer ile aç',
       conexion: 'Bağlantı bilgileri',
       vector: 'vector etkinleştir',
@@ -2634,10 +2634,10 @@ export const tr: TextosParciales = {
   proyectos: {
     titulo: 'Projeler',
     descripcion: 'Her proje kendi .test sitesi, kurulum reçetesi ve işlemleri olan bir klasördür.',
-    agregar: 'Proje ekle',
+    agregar: 'Mevcut bir klasörü veya depoyu kullan',
     vacioTitulo: 'Henüz proje yok',
     vacio:
-      'Bir GitHub deposu klonlayın veya bir klasör seçin: WolfCore Dev proje türünü algılar ve adım adım hazırlar.',
+      'Sıfırdan bir proje oluşturun (Laravel, WordPress, statik site…) ya da elinizdeki bir klasörü veya depoyu kullanın. WolfCore Dev türü algılar ve adım adım hazırlar.',
     pasos: {
       porTipo: {
         'composer-install': 'PHP bağımlılıklarını yükle (composer install)',
@@ -2678,7 +2678,7 @@ export const tr: TextosParciales = {
       incompleta: 'Hazırlık yarım kaldı',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'Proje ekle',
+      titulo: 'Mevcut bir klasörü veya depoyu kullan',
       pestanas: { github: 'GitHub', url: 'Git URL', carpeta: 'Klasör' },
       destino: 'Hedef klasör',
       destinoAyuda: (base: string) =>
@@ -4439,7 +4439,7 @@ export const tr: TextosParciales = {
   },
   nuevoProyecto: {
     titulo: 'Yeni proje',
-    boton: 'Yeni proje',
+    boton: 'Yeni proje oluştur',
     descripcion:
       'Sıfırdan bir proje oluşturun: klasör, HTTPS destekli site, veritabanı ve bağlantısı.',
     pasos: { tipo: 'Tür', datos: 'Bilgiler', resumen: 'Özet', crear: 'Oluşturuluyor' },
@@ -4565,7 +4565,7 @@ export const tr: TextosParciales = {
     },
   },
   importar: {
-    boton: 'İçe aktar…',
+    boton: 'Laragon, XAMPP’tan içe aktar…',
     titulo: 'Laragon, XAMPP veya Herd içinden aktar',
     intro:
       'Siteler bulundukları yerde bağlanır: hiçbir klasör taşınmaz, kopyalanmaz veya değiştirilmez. İsterseniz veritabanları da kopyalanır. WolfCore Dev diğer programların kurulumlarını yalnızca okur.',

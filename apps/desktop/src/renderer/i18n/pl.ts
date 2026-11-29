@@ -1371,7 +1371,7 @@ export const pl: TextosParciales = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: 'Nowa baza',
-    restaurar: 'Przywrócić kopię zapasową',
+    restaurar: 'Przywróć do nowej bazy…',
     importar: 'Importować z innego serwera',
     soloSql: 'Dostępne w MySQL, MariaDB i PostgreSQL',
     enCursoAyuda: 'Proszę poczekać na zakończenie bieżącej operacji',
@@ -1397,7 +1397,7 @@ export const pl: TextosParciales = {
     columnas: { nombre: 'Baza', tamano: 'Rozmiar', acciones: 'Akcje' },
     acciones: {
       respaldar: 'Utworzyć kopię zapasową',
-      restaurarAqui: 'Przywrócić tutaj',
+      restaurarAqui: 'Przywróć nad tą bazą…',
       adminer: 'Otworzyć w Adminer',
       conexion: 'Dane połączenia',
       vector: 'Włączyć vector',
@@ -2732,10 +2732,10 @@ export const pl: TextosParciales = {
   proyectos: {
     titulo: 'Projekty',
     descripcion: 'Każdy projekt to folder ze stroną .test, instrukcją instalacji i procesami.',
-    agregar: 'Dodaj projekt',
+    agregar: 'Użyj istniejącego folderu lub repozytorium',
     vacioTitulo: 'Brak projektów',
     vacio:
-      'Proszę sklonować repozytorium z GitHub lub wybrać folder: WolfCore Dev rozpozna typ projektu i przygotuje go krok po kroku.',
+      'Utwórz projekt od zera (Laravel, WordPress, strona statyczna…) albo użyj istniejącego folderu lub repozytorium. WolfCore Dev rozpozna typ i przygotuje projekt krok po kroku.',
     pasos: {
       porTipo: {
         'composer-install': 'Zainstaluj zależności PHP (composer install)',
@@ -2776,7 +2776,7 @@ export const pl: TextosParciales = {
       incompleta: 'Przygotowanie niekompletne',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'Dodaj projekt',
+      titulo: 'Użyj istniejącego folderu lub repozytorium',
       pestanas: { github: 'GitHub', url: 'URL Git', carpeta: 'Folder' },
       destino: 'Folder docelowy',
       destinoAyuda: (base: string) =>
@@ -4588,7 +4588,7 @@ export const pl: TextosParciales = {
   },
   nuevoProyecto: {
     titulo: 'Nowy projekt',
-    boton: 'Nowy projekt',
+    boton: 'Utwórz nowy projekt',
     descripcion:
       'Utworzenie projektu od podstaw: folder, strona z HTTPS, baza danych oraz jej połączenie.',
     pasos: { tipo: 'Typ', datos: 'Dane', resumen: 'Podsumowanie', crear: 'Tworzenie' },
@@ -4719,7 +4719,7 @@ export const pl: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Importuj…',
+    boton: 'Importuj z Laragon, XAMPP…',
     titulo: 'Importuj z Laragon, XAMPP lub Herd',
     intro:
       'Strony są powiązywane w ich obecnej lokalizacji: żaden folder nie jest przenoszony, kopiowany ani modyfikowany. Opcjonalnie można również skopiować bazy danych. WolfCore Dev wyłącznie odczytuje instalacje innych programów.',

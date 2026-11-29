@@ -224,6 +224,10 @@ ${textos.barra.memoriaAyuda}`
           <span class="nivel-texto">
             <span class="nivel-nombre">{{ t.niveles[n] }}</span>
             <span class="nivel-sub">{{ t.subtitulos[n] }}</span>
+            <span v-if="n === 'profundo'" class="nivel-admin">
+              <NIcon :size="14" aria-hidden="true"><IconoAdmin /></NIcon>
+              {{ t.requiereAdmin }}
+            </span>
           </span>
           <NSpin
             v-if="calculando"
@@ -232,10 +236,6 @@ ${textos.barra.memoriaAyuda}`
             data-cargando
             :aria-label="t.calculando"
           />
-          <span v-if="n === 'profundo'" class="nivel-admin">
-            <NIcon :size="14" aria-hidden="true"><IconoAdmin /></NIcon>
-            {{ t.requiereAdmin }}
-          </span>
         </button>
       </div>
 

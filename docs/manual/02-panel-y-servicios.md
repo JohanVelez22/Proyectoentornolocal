@@ -2,7 +2,7 @@
 
 ## Para qué sirve
 
-La pantalla **Inicio** ofrece una vista rápida del estado de todo el entorno (servicios, sitios, túneles, archivo `hosts`, correo, IA, rendimiento y workspaces). La pantalla **Servicios** permite instalar, encender, apagar y configurar el servidor web, PHP, las bases de datos y herramientas clave como Composer, Adminer y phpMyAdmin.
+La pantalla **Inicio** ofrece una vista rápida del estado de todo el entorno (servicios, sitios, túneles, archivo `hosts`, correo, IA, rendimiento y grupos de arranque). La pantalla **Servicios** permite instalar, encender, apagar y configurar el servidor web, PHP, las bases de datos y herramientas clave como Composer, Adminer y phpMyAdmin.
 
 ## Paso a paso
 
@@ -10,7 +10,7 @@ La pantalla **Inicio** ofrece una vista rápida del estado de todo el entorno (s
 
 Al entrar en **Inicio** verá, de arriba hacia abajo:
 
-1. El botón **Nuevo proyecto** para crear un proyecto desde cero sin cambiar de pantalla.
+1. El botón **Crear proyecto nuevo** para crear un proyecto desde cero sin cambiar de pantalla.
 2. **Seis mosaicos de estado** (los que tienen destino se pueden pulsar para ir directo a su pantalla):
    - **Servicios encendidos:** cuántos están encendidos sobre el total de servicios propios (los motores que administra otro programa no cuentan; ver el apartado 3). Es la misma cuenta que muestra la **pastilla de estado** de la barra superior.
    - **Proyectos:** cantidad de proyectos registrados.
@@ -24,19 +24,19 @@ Al entrar en **Inicio** verá, de arriba hacia abajo:
    - Cuatro tarjetas: **CPU**, **Memoria**, **Espacio en disco** y **Red** (con **Bajada** y **Subida**). Si la memoria del equipo está muy alta, la tarjeta de memoria muestra la insignia **Memoria alta** (en vez de un banner).
    - La tarjeta **Espacio en disco** muestra el espacio libre de la unidad del **Sistema** y de la unidad de **Datos de WolfCore** (una sola fila, **Sistema y datos de WolfCore**, si son la misma) con una barra de color. Pasa a ámbar con la etiqueta **Poco espacio libre** (menos del 15 % libre y menos de 30 GB) y a rojo con **Casi sin espacio** (menos del 5 % libre o menos de 5 GB). El botón **Liberar espacio** abre un menú con **Limpiar versiones sin uso**, **Limpiar temporales y cachés de WolfCore** y **Ver qué ocupa más**; las dos últimas abren en **Herramientas** la **Limpieza de disco** y el **Uso del disco** (ver [10 · Herramientas](10-herramientas.md)).
    - La tarjeta **Servicios y procesos**: arriba, lo que está en marcha con su **CPU**, **RAM**, **PID** y **Puerto** (con los botones **Detener** y **Ver registros** en cada fila); debajo, en **Resto de servicios**, los servicios apagados, externos o sin proceso propio con su estado. Su enlace **Ver servicios** lleva a la pantalla **Servicios**. Reúne en una sola tarjeta los servicios y los procesos de proyecto.
-5. **Workspaces de arranque:** conjuntos personalizados de servicios, instancias y procesos que puede encender o apagar con un clic.
+5. **Grupos de arranque:** conjuntos personalizados de servicios, instancias y procesos que puede encender o apagar con un clic.
 6. La tarjeta **Túneles activos**: lista rápida de los enlaces abiertos con botones **Abrir** y **Copiar**.
 
 [CAPTURA: Pantalla Inicio con los 6 mosaicos, la tarjeta de problemas agrupados, las tarjetas de Rendimiento (con Espacio en disco y Liberar espacio), Servicios y procesos, un workspace creado y la tarjeta Túneles activos]
 
-### 2. Crear y usar un workspace de arranque
+### 2. crear y usar un grupo de arranque
 
-Los workspaces le evitan encender 3 o 4 servicios uno por uno cada mañana:
+Los grupos de arranque le evitan encender 3 o 4 servicios uno por uno cada mañana:
 
-1. En **Inicio**, dentro de la tarjeta **Workspaces**, pulse **Nuevo workspace**.
+1. En **Inicio**, dentro de la tarjeta **Grupos de arranque**, pulse **Nuevo grupo**.
 2. Escriba un nombre descriptivo (por ejemplo, `Tienda Laravel`).
 3. Marque los servicios, instancias de bases de datos y procesos de proyecto que quiere agrupar.
-4. Guarde el workspace.
+4. Guarde el grupo.
 5. Desde entonces, puede encenderlo o apagarlo con su botón en **Inicio**, desde el menú de la bandeja, desde la **Paleta de comandos** (`Ctrl+K`) o con `wolf start <workspace>`.
 
 ### 3. Encender y apagar servicios
@@ -77,7 +77,7 @@ Quiere subir archivos de hasta 64 MB en su proyecto PHP 8.4 y arrancar cada día
 1. Vaya a **Servicios → PHP**, elija **PHP 8.4**.
 2. En **Valores rápidos**, cambie `upload_max_filesize` a `64M` y `post_max_size` a `64M`.
 3. Pulse **Aplicar al texto**, luego **Revisar y guardar** y confirme con **Guardar y aplicar**.
-4. Vaya a **Inicio**, pulse **Nuevo workspace**, nómbrelo `Trabajo PHP`, seleccione **Nginx**, **PHP 8.4** y **MySQL 8.4**, y guarde.
+4. Vaya a **Inicio**, pulse **Nuevo grupo**, nómbrelo `Trabajo PHP`, seleccione **Nginx**, **PHP 8.4** y **MySQL 8.4**, y guarde.
 
 ## Si algo falla
 

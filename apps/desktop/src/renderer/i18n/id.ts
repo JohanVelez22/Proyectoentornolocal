@@ -1323,7 +1323,7 @@ export const id: TextosParciales = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: 'Basis data baru',
-    restaurar: 'Pulihkan cadangan',
+    restaurar: 'Pulihkan ke database baru…',
     importar: 'Impor dari server lain',
     soloSql: 'Tersedia di MySQL, MariaDB, dan PostgreSQL',
     enCursoAyuda: 'Tunggu hingga operasi yang sedang berlangsung selesai',
@@ -1348,7 +1348,7 @@ export const id: TextosParciales = {
     columnas: { nombre: 'Basis data', tamano: 'Ukuran', acciones: 'Tindakan' },
     acciones: {
       respaldar: 'Cadangkan',
-      restaurarAqui: 'Pulihkan di sini',
+      restaurarAqui: 'Pulihkan menimpa database ini…',
       adminer: 'Buka di Adminer',
       conexion: 'Detail koneksi',
       vector: 'Aktifkan vektor',
@@ -2671,10 +2671,10 @@ export const id: TextosParciales = {
     titulo: 'Proyek',
     descripcion:
       'Setiap proyek adalah folder dengan situs .test, resep pemasangan, dan prosesnya sendiri.',
-    agregar: 'Tambah proyek',
+    agregar: 'Gunakan folder atau repositori yang ada',
     vacioTitulo: 'Belum ada proyek',
     vacio:
-      'Klon repositori GitHub atau pilih folder: WolfCore Dev mendeteksi jenis proyek dan menyiapkannya langkah demi langkah.',
+      'Buat proyek dari awal (Laravel, WordPress, situs statis…) atau gunakan folder atau repositori yang sudah Anda miliki. WolfCore Dev mendeteksi jenisnya dan menyiapkannya langkah demi langkah.',
     pasos: {
       porTipo: {
         'composer-install': 'Pasang dependensi PHP (composer install)',
@@ -2715,7 +2715,7 @@ export const id: TextosParciales = {
       incompleta: 'Penyiapan belum lengkap',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'Tambah proyek',
+      titulo: 'Gunakan folder atau repositori yang ada',
       pestanas: { github: 'GitHub', url: 'URL Git', carpeta: 'Folder' },
       destino: 'Folder tujuan',
       destinoAyuda: (base: string) =>
@@ -4497,7 +4497,7 @@ export const id: TextosParciales = {
   },
   nuevoProyecto: {
     titulo: 'Proyek baru',
-    boton: 'Proyek baru',
+    boton: 'Buat proyek baru',
     descripcion: 'Buat proyek dari awal: folder, situs dengan HTTPS, basis data, dan koneksinya.',
     pasos: { tipo: 'Jenis', datos: 'Data', resumen: 'Ringkasan', crear: 'Membuat' },
     tipos: {
@@ -4625,7 +4625,7 @@ export const id: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Impor…',
+    boton: 'Impor dari Laragon, XAMPP…',
     titulo: 'Impor dari Laragon, XAMPP, atau Herd',
     intro:
       'Situs ditautkan di lokasinya saat ini: tidak ada folder yang dipindahkan, disalin, atau diubah. Jika mau, basis datanya juga dapat disalin. WolfCore Dev hanya membaca pemasangan program lain.',

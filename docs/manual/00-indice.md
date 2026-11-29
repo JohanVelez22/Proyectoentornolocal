@@ -9,7 +9,7 @@ Este manual explica cómo instalar, configurar y usar **WolfCore Dev**, el entor
 | Capítulo | Contenido principal |
 | --- | --- |
 | [01 · Primeros pasos](01-primeros-pasos.md) | Requisitos, instalación, carpeta de datos, recorrido de bienvenida, barra lateral, barra superior (con la pastilla de estado) y paleta `Ctrl+K`. |
-| [02 · Panel e Inicio y Servicios](02-panel-y-servicios.md) | Mosaicos de Inicio, avisos agrupados, rendimiento en vivo (con espacio en disco y la tarjeta Servicios y procesos), workspaces de arranque, encender/apagar servicios, motores externos y ajustes de PHP (`php.ini` y extensiones). |
+| [02 · Panel e Inicio y Servicios](02-panel-y-servicios.md) | Mosaicos de Inicio, avisos agrupados, rendimiento en vivo (con espacio en disco y la tarjeta Servicios y procesos), grupos de arranque, encender/apagar servicios, motores externos y ajustes de PHP (`php.ini` y extensiones). |
 | [03 · Versiones e instancias](03-versiones.md) | Catálogo en vivo, huellas y firmas PGP, instancias paralelas, actualizar con respaldo, limpieza de versiones sin uso y respaldos de actualización. |
 | [04 · Proyectos y sitios](04-proyectos-y-sitios.md) | Nuevo proyecto, agregar carpeta o clonar desde GitHub, recetas por tipo (Laravel, FastAPI, Node, Rails, Spring Boot, ASP.NET Core…) y `wolfcore.yml`, importar desde Laragon/XAMPP/Herd, plantillas, HTTPS, Xdebug, vhost de Nginx y FTP. |
 | [05 · Bases de datos](05-bases-de-datos.md) | MySQL, MariaDB, PostgreSQL (con pgvector), Redis y MongoDB; crear, respaldar, restaurar, importar, instantáneas, ver esquema, consultas lentas y Adminer/phpMyAdmin. |
@@ -39,7 +39,7 @@ Si quiere levantar un proyecto Laravel desde cero y verlo en `https://mi-tienda.
 
 1. Abra **Servicios** → **Versiones** e instale **Nginx**, **PHP 8.4**, **Composer** y **MySQL 8.4**.
 2. En **Servicios**, pulse **Iniciar todo**.
-3. En **Proyectos**, pulse **Nuevo proyecto**, elija **Laravel**, escriba `mi-tienda` y siga los pasos.
+3. En **Proyectos**, pulse **Crear proyecto nuevo**, elija **Laravel**, escriba `mi-tienda` y siga los pasos.
 4. Al terminar, pulse **Ver el sitio**.
 
 [CAPTURA: Pantalla principal de Inicio de WolfCore Dev con la barra lateral agrupada en Trabajo, Entorno, Utilidades y Ajustes]

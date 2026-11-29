@@ -1312,7 +1312,7 @@ export const ko: TextosParciales = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: '새 데이터베이스',
-    restaurar: '백업 복원',
+    restaurar: '새 데이터베이스로 복원…',
     importar: '다른 서버에서 가져오기',
     soloSql: 'MySQL, MariaDB 및 PostgreSQL에서 사용 가능합니다',
     enCursoAyuda: '진행 중인 작업이 끝날 때까지 기다려 주십시오',
@@ -1337,7 +1337,7 @@ export const ko: TextosParciales = {
     columnas: { nombre: '데이터베이스', tamano: '크기', acciones: '작업' },
     acciones: {
       respaldar: '백업',
-      restaurarAqui: '여기에 복원',
+      restaurarAqui: '이 데이터베이스에 덮어써서 복원…',
       adminer: 'Adminer에서 열기',
       conexion: '연결 정보',
       vector: '벡터 활성화',
@@ -2642,10 +2642,10 @@ export const ko: TextosParciales = {
   proyectos: {
     titulo: '프로젝트',
     descripcion: '각 프로젝트는 .test 사이트, 설치 레시피 및 프로세스를 갖춘 폴더입니다.',
-    agregar: '프로젝트 추가',
+    agregar: '기존 폴더 또는 저장소 사용',
     vacioTitulo: '아직 프로젝트가 없습니다',
     vacio:
-      'GitHub 저장소를 복제하거나 폴더를 선택하십시오. WolfCore Dev가 프로젝트 유형을 감지하여 단계별로 준비합니다.',
+      '처음부터 프로젝트를 만들거나(Laravel, WordPress, 정적 사이트 등) 이미 있는 폴더 또는 저장소를 사용하십시오. WolfCore Dev가 유형을 감지하고 단계별로 준비합니다.',
     pasos: {
       porTipo: {
         'composer-install': 'PHP 의존성 설치 (composer install)',
@@ -2685,7 +2685,7 @@ export const ko: TextosParciales = {
       incompleta: '준비 미완료',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: '프로젝트 추가',
+      titulo: '기존 폴더 또는 저장소 사용',
       pestanas: { github: 'GitHub', url: 'Git URL', carpeta: '폴더' },
       destino: '대상 폴더',
       destinoAyuda: (base: string) =>
@@ -4454,7 +4454,7 @@ export const ko: TextosParciales = {
   },
   nuevoProyecto: {
     titulo: '새 프로젝트',
-    boton: '새 프로젝트',
+    boton: '새 프로젝트 만들기',
     descripcion:
       '처음부터 프로젝트를 만듭니다: 폴더, HTTPS 적용 사이트, 데이터베이스 및 연결 설정.',
     pasos: { tipo: '유형', datos: '정보', resumen: '요약', crear: '생성 중' },
@@ -4581,7 +4581,7 @@ export const ko: TextosParciales = {
     },
   },
   importar: {
-    boton: '가져오기…',
+    boton: 'Laragon, XAMPP 등에서 가져오기…',
     titulo: 'Laragon, XAMPP 또는 Herd에서 가져오기',
     intro:
       '사이트는 현재 위치 그대로 연결됩니다. 어떤 폴더도 이동, 복사 또는 수정하지 않습니다. 원하시면 데이터베이스도 함께 복사합니다. WolfCore Dev는 다른 프로그램의 설치 정보를 읽기만 합니다.',

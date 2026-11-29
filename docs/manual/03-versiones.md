@@ -63,7 +63,7 @@ Cuando hay una versión menor más reciente (por ejemplo, MariaDB `11.4.13` → 
 
 - **Desinstalar una versión:** pulse **Desinstalar** en la fila correspondiente. Por defecto **solo borra los ejecutables (`bin/`) y conserva los datos en disco**. Si además quiere eliminar la carpeta de datos de una instancia, marque **Borrar también los datos**, escriba el identificador exacto de la instancia y confirme (no se puede deshacer).
 - **Limpiar versiones sin uso:** al pie de **Servicios → Versiones**, pulse **Limpiar versiones sin uso…**:
-  1. Revise las versiones que ningún sitio, instancia, plantilla ni workspace utiliza (las versiones encendidas o predeterminadas aparecen bloqueadas).
+  1. Revise las versiones que ningún sitio, instancia, plantilla ni grupo de arranque utiliza (las versiones encendidas o predeterminadas aparecen bloqueadas).
   2. Elija si desea **Mover a la papelera** (recuperables durante 7 días) o **Borrar de forma definitiva** (guarda antes una instantánea de configuración y exige confirmar).
   3. Si movió una versión a la papelera, puede recuperarla desde la sección **En la papelera** con **Recuperar**.
 - **Respaldos de las actualizaciones:** las copias en frío y los volcados de actualizaciones anteriores se muestran aparte en **Respaldos de las actualizaciones**, donde puede borrarlos manualmente cuando ya no los necesite (nunca aparece allí la carpeta activa de una instancia).

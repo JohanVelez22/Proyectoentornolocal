@@ -43,7 +43,7 @@ Este glosario explica en palabras sencillas los términos técnicos que aparecen
 - **Uso del disco:** herramienta de solo lectura que muestra qué ocupa espacio en una unidad o carpeta (árbol, carpetas, archivos y extensiones). No borra nada; para liberar espacio use **Limpieza de disco**.
 - **Vhost (Virtual Host):** archivo de configuración de Nginx que define cómo responder a un dominio `.test` concreto (carpeta raíz, versión de PHP, HTTPS y reglas propias).
 - **Volcado (dump):** puede referirse a un archivo exportado de una base de datos (`mysqldump`, `pg_dump`) o a una salida de depuración enviada con `dump()`, `dd()`, `wd()` o `wolfdump`.
-- **Workspace:** grupo con nombre de servicios, instancias y procesos que se encienden o apagan juntos desde **Inicio**, la bandeja, `Ctrl+K` o `wolf`.
+- **Grupo de arranque** (workspace): conjunto con nombre de servicios, instancias y procesos que se encienden o apagan juntos desde **Inicio**, la bandeja, `Ctrl+K` o `wolf`.
 
 ## Paso a paso para consultar un término dentro de la app
 

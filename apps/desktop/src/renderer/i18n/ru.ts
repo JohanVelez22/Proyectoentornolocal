@@ -1331,7 +1331,7 @@ export const ru: TextosParciales = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: 'Новая база',
-    restaurar: 'Восстановить копию',
+    restaurar: 'Восстановить в новую базу…',
     importar: 'Импорт с другого сервера',
     soloSql: 'Доступно в MySQL, MariaDB и PostgreSQL',
     enCursoAyuda: 'Дождитесь завершения текущей операции',
@@ -1356,7 +1356,7 @@ export const ru: TextosParciales = {
     columnas: { nombre: 'База', tamano: 'Размер', acciones: 'Действия' },
     acciones: {
       respaldar: 'Резервная копия',
-      restaurarAqui: 'Восстановить сюда',
+      restaurarAqui: 'Восстановить поверх этой базы…',
       adminer: 'Открыть в Adminer',
       conexion: 'Данные подключения',
       vector: 'Включить vector',
@@ -2675,10 +2675,10 @@ export const ru: TextosParciales = {
     titulo: 'Проекты',
     descripcion:
       'Каждый проект — это папка со своим сайтом .test, сценарием настройки и процессами.',
-    agregar: 'Добавить проект',
+    agregar: 'Использовать существующую папку или репозиторий',
     vacioTitulo: 'Проектов пока нет',
     vacio:
-      'Клонируйте репозиторий с GitHub или выберите папку: WolfCore Dev определит тип проекта и настроит его шаг за шагом.',
+      'Создайте проект с нуля (Laravel, WordPress, статический сайт…) или используйте уже имеющуюся папку или репозиторий. WolfCore Dev определит тип и подготовит проект шаг за шагом.',
     pasos: {
       porTipo: {
         'composer-install': 'Установить зависимости PHP (composer install)',
@@ -2719,7 +2719,7 @@ export const ru: TextosParciales = {
       incompleta: 'Подготовка не завершена',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'Добавить проект',
+      titulo: 'Использовать существующую папку или репозиторий',
       pestanas: { github: 'GitHub', url: 'URL Git', carpeta: 'Папка' },
       destino: 'Папка назначения',
       destinoAyuda: (base: string) =>
@@ -4507,7 +4507,7 @@ export const ru: TextosParciales = {
   },
   nuevoProyecto: {
     titulo: 'Новый проект',
-    boton: 'Новый проект',
+    boton: 'Создать новый проект',
     descripcion: 'Создайте проект с нуля: папку, сайт с HTTPS, базу данных и её подключение.',
     pasos: { tipo: 'Тип', datos: 'Данные', resumen: 'Итог', crear: 'Создание' },
     tipos: {
@@ -4635,7 +4635,7 @@ export const ru: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Импорт…',
+    boton: 'Импортировать из Laragon, XAMPP…',
     titulo: 'Импорт из Laragon, XAMPP или Herd',
     intro:
       'Сайты привязываются на месте: папки не перемещаются, не копируются и не изменяются. При желании можно скопировать и их базы данных. WolfCore Dev только читает установки других программ.',

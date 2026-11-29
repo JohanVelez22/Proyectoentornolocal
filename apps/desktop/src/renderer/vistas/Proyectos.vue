@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Add, Albums, DownloadOutline, Search, Sparkles } from '@vicons/ionicons5';
+import { Add, Albums, DownloadOutline, FolderOpen, Search } from '@vicons/ionicons5';
 import { NButton, NEmpty, NIcon, NInput } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { ResultadoAplicar, Sitio } from '../../shared/api';
@@ -167,7 +167,7 @@ onMounted(() => {
           @click="creandoProyecto = true"
         >
           <template #icon
-            ><NIcon><Sparkles /></NIcon
+            ><NIcon><Add /></NIcon
           ></template>
           {{ textos.nuevoProyecto.boton }}
         </NButton>
@@ -179,7 +179,7 @@ onMounted(() => {
         </NButton>
         <NButton v-if="sitios.lista.length" size="small" secondary @click="nuevo">
           <template #icon
-            ><NIcon><Add /></NIcon
+            ><NIcon><FolderOpen /></NIcon
           ></template>
           {{ tp.agregar }}
         </NButton>
@@ -200,13 +200,13 @@ onMounted(() => {
           <div class="vacio-acciones">
             <NButton type="primary" size="large" @click="creandoProyecto = true">
               <template #icon
-                ><NIcon><Sparkles /></NIcon
+                ><NIcon><Add /></NIcon
               ></template>
               {{ textos.nuevoProyecto.boton }}
             </NButton>
             <NButton size="large" @click="nuevo">
               <template #icon
-                ><NIcon><Add /></NIcon
+                ><NIcon><FolderOpen /></NIcon
               ></template>
               {{ tp.agregar }}
             </NButton>

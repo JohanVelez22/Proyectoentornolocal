@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import {
   Add,
-  Archive,
   ArrowUndo,
   Camera,
   CloudDownload,
-  Grid,
+  EllipsisHorizontal,
+  Enter,
   GitNetworkOutline,
   KeyOutline,
   Layers,
+  List,
   OpenOutline,
   Power,
   Refresh,
+  Speedometer,
   Sparkles,
-  Timer,
   TrashOutline,
   Warning,
 } from '@vicons/ionicons5';
@@ -33,7 +34,7 @@ import {
   useMessage,
   useNotification,
 } from 'naive-ui';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, h, onMounted, ref, watch, type Component } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { DisponibilidadAdminer, MotorBd, MotorSql, ObjetivoSqlIpc } from '../../shared/api';
 import { api } from '../api';
@@ -44,6 +45,7 @@ import DialogoEsquema from '../componentes/DialogoEsquema.vue';
 import DialogoImportar from '../componentes/DialogoImportar.vue';
 import DialogoNuevaBase from '../componentes/DialogoNuevaBase.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
+import MenuDesplegable from '../componentes/MenuDesplegable.vue';
 import DialogoRespaldar from '../componentes/DialogoRespaldar.vue';
 import DialogoRestaurar from '../componentes/DialogoRestaurar.vue';
 import PanelInstantaneas from '../componentes/PanelInstantaneas.vue';
@@ -234,6 +236,55 @@ function abrirConexion(base: string): void {
   dlgConexion.value = true;
 }
 
+/** Menú «…» de cada base: lo que no cabe a la vista, con su icono y su nombre. */
+function opcionesFila(): Record<string, unknown>[] {
+  const icono = (c: Component) => () => h(NIcon, null, { default: () => h(c) });
+  const ocupada = ocupadaBd.value;
+  return [
+    ...(motorSql.value
+      ? [
+          {
+            key: 'restaurar',
+            label: t.acciones.restaurarAqui,
+            icon: icono(ArrowUndo),
+            disabled: ocupada,
+          },
+          {
+            key: 'instantaneas',
+            label: textos.instantaneas.abrir,
+            icon: icono(Camera),
+            disabled: ocupada,
+          },
+          { key: 'esquema', label: textos.esquemaBd.boton, icon: icono(List) },
+          { key: 'diagrama', label: textos.diagramaBd.boton, icon: icono(GitNetworkOutline) },
+        ]
+      : []),
+    { key: 'conexion', label: t.acciones.conexion, icon: icono(KeyOutline) },
+    ...(activo.value === 'postgresql'
+      ? [
+          {
+            key: 'vector',
+            label: vectorListo.value ? t.acciones.vector : t.vectorSinInstalar,
+            icon: icono(Sparkles),
+            disabled: !vectorListo.value || ocupada,
+          },
+        ]
+      : []),
+    { key: 'separador', type: 'divider' },
+    { key: 'borrar', label: t.acciones.borrar, icon: icono(TrashOutline), disabled: ocupada },
+  ];
+}
+
+function accionFila(clave: string, base: string): void {
+  if (clave === 'restaurar') abrirRestaurar(base);
+  else if (clave === 'instantaneas') abrirInstantaneas(base);
+  else if (clave === 'esquema') abrirEsquema(base);
+  else if (clave === 'diagrama') abrirDiagrama(base);
+  else if (clave === 'conexion') abrirConexion(base);
+  else if (clave === 'vector') void activarVector(base);
+  else if (clave === 'borrar') pedirBorrar(base);
+}
+
 /** La operación se ve en su diálogo; si se cerró o se cambió de pantalla, aquí. */
 const operacionSuelta = computed(
   () => !!bd.operacion && !dlgRestaurar.value && !dlgImportar.value && !dlgRespaldar.value,
@@ -420,7 +471,7 @@ function irAServicios(): void {
                   @click="dlgImportar = true"
                 >
                   <template #icon
-                    ><NIcon><CloudDownload /></NIcon
+                    ><NIcon><Enter /></NIcon
                   ></template>
                   {{ t.importar }}
                 </NButton>
@@ -444,7 +495,7 @@ function irAServicios(): void {
                   @click="dlgLentas = true"
                 >
                   <template #icon
-                    ><NIcon><Timer /></NIcon
+                    ><NIcon><Speedometer /></NIcon
                   ></template>
                   {{ textos.consultasLentas.boton }}
                 </NButton>
@@ -580,165 +631,64 @@ function irAServicios(): void {
               <td class="num">{{ formatearTamano(b.tamanoBytes) }}</td>
               <td class="acc">
                 <div class="acciones">
-                  <template v-if="motorSql">
-                    <NTooltip>
-                      <template #trigger>
+                  <!-- Dos acciones con texto a la vista y el resto en «…», con su icono y su nombre. -->
+                  <NTooltip v-if="motorSql" :disabled="adminerListo">
+                    <template #trigger>
+                      <span>
                         <NButton
                           size="small"
-                          quaternary
-                          circle
+                          secondary
+                          :aria-label="t.acciones.de(t.acciones.adminer, b.nombre)"
+                          :disabled="!adminerListo"
+                          :loading="ocupado('adminer')"
+                          @click="abrirAdminer(b.nombre)"
+                        >
+                          <template #icon
+                            ><NIcon><OpenOutline /></NIcon
+                          ></template>
+                          {{ textos.acciones.abrir }}
+                        </NButton>
+                      </span>
+                    </template>
+                    {{ t.adminerNoDisponible }}
+                  </NTooltip>
+                  <NTooltip v-if="motorSql" :disabled="!ocupadaBd">
+                    <template #trigger>
+                      <span>
+                        <NButton
+                          size="small"
+                          secondary
                           :aria-label="t.acciones.de(t.acciones.respaldar, b.nombre)"
                           :disabled="ocupadaBd"
                           @click="abrirRespaldar(b.nombre)"
                         >
                           <template #icon
-                            ><NIcon><Archive /></NIcon
+                            ><NIcon><CloudDownload /></NIcon
                           ></template>
-                        </NButton>
-                      </template>
-                      {{ ocupadaBd ? t.enCursoAyuda : t.acciones.respaldar }}
-                    </NTooltip>
-                    <NTooltip>
-                      <template #trigger>
-                        <NButton
-                          size="small"
-                          quaternary
-                          circle
-                          :aria-label="t.acciones.de(t.acciones.restaurarAqui, b.nombre)"
-                          :disabled="ocupadaBd"
-                          @click="abrirRestaurar(b.nombre)"
-                        >
-                          <template #icon
-                            ><NIcon><ArrowUndo /></NIcon
-                          ></template>
-                        </NButton>
-                      </template>
-                      {{ ocupadaBd ? t.enCursoAyuda : t.acciones.restaurarAqui }}
-                    </NTooltip>
-                    <NTooltip>
-                      <template #trigger>
-                        <NButton
-                          size="small"
-                          quaternary
-                          circle
-                          :aria-label="t.acciones.de(textos.instantaneas.abrir, b.nombre)"
-                          :disabled="ocupadaBd"
-                          @click="abrirInstantaneas(b.nombre)"
-                        >
-                          <template #icon
-                            ><NIcon><Camera /></NIcon
-                          ></template>
-                        </NButton>
-                      </template>
-                      {{ ocupadaBd ? t.enCursoAyuda : textos.instantaneas.abrir }}
-                    </NTooltip>
-                    <NTooltip>
-                      <template #trigger>
-                        <NButton
-                          size="small"
-                          quaternary
-                          circle
-                          :aria-label="t.acciones.de(textos.esquemaBd.boton, b.nombre)"
-                          @click="abrirEsquema(b.nombre)"
-                        >
-                          <template #icon
-                            ><NIcon><Grid /></NIcon
-                          ></template>
-                        </NButton>
-                      </template>
-                      {{ textos.esquemaBd.boton }}
-                    </NTooltip>
-                    <NTooltip>
-                      <template #trigger>
-                        <NButton
-                          size="small"
-                          quaternary
-                          circle
-                          :aria-label="t.acciones.de(textos.diagramaBd.boton, b.nombre)"
-                          @click="abrirDiagrama(b.nombre)"
-                        >
-                          <template #icon
-                            ><NIcon><GitNetworkOutline /></NIcon
-                          ></template>
-                        </NButton>
-                      </template>
-                      {{ textos.diagramaBd.boton }}
-                    </NTooltip>
-                    <NTooltip>
-                      <template #trigger>
-                        <span>
-                          <NButton
-                            size="small"
-                            quaternary
-                            circle
-                            :aria-label="t.acciones.de(t.acciones.adminer, b.nombre)"
-                            :disabled="!adminerListo"
-                            :loading="ocupado('adminer')"
-                            @click="abrirAdminer(b.nombre)"
-                          >
-                            <template #icon
-                              ><NIcon><OpenOutline /></NIcon
-                            ></template>
-                          </NButton>
-                        </span>
-                      </template>
-                      {{ adminerListo ? t.acciones.adminer : t.adminerNoDisponible }}
-                    </NTooltip>
-                  </template>
-                  <NTooltip>
-                    <template #trigger>
-                      <NButton
-                        size="small"
-                        quaternary
-                        circle
-                        :aria-label="t.acciones.de(t.acciones.conexion, b.nombre)"
-                        @click="abrirConexion(b.nombre)"
-                      >
-                        <template #icon
-                          ><NIcon><KeyOutline /></NIcon
-                        ></template>
-                      </NButton>
-                    </template>
-                    {{ t.acciones.conexion }}
-                  </NTooltip>
-                  <NTooltip v-if="activo === 'postgresql'">
-                    <template #trigger>
-                      <span>
-                        <NButton
-                          size="small"
-                          quaternary
-                          circle
-                          :aria-label="t.acciones.de(t.acciones.vector, b.nombre)"
-                          :disabled="!vectorListo || ocupadaBd"
-                          :loading="ocupado(`vector:${b.nombre}`)"
-                          @click="activarVector(b.nombre)"
-                        >
-                          <template #icon
-                            ><NIcon><Sparkles /></NIcon
-                          ></template>
+                          {{ t.acciones.respaldar }}
                         </NButton>
                       </span>
                     </template>
-                    {{ vectorListo ? t.acciones.vector : t.vectorSinInstalar }}
+                    {{ t.enCursoAyuda }}
                   </NTooltip>
-                  <NTooltip>
-                    <template #trigger>
-                      <NButton
-                        size="small"
-                        quaternary
-                        circle
-                        class="peligro"
-                        :aria-label="t.acciones.de(t.acciones.borrar, b.nombre)"
-                        :disabled="ocupadaBd"
-                        @click="pedirBorrar(b.nombre)"
-                      >
-                        <template #icon
-                          ><NIcon><TrashOutline /></NIcon
-                        ></template>
-                      </NButton>
-                    </template>
-                    {{ ocupadaBd ? t.enCursoAyuda : t.acciones.borrar }}
-                  </NTooltip>
+                  <MenuDesplegable
+                    alinear-fin
+                    trigger="click"
+                    :options="opcionesFila()"
+                    @select="(k: string | number) => accionFila(String(k), b.nombre)"
+                  >
+                    <NButton
+                      size="small"
+                      quaternary
+                      circle
+                      :aria-label="t.acciones.de(textos.acciones.masAcciones, b.nombre)"
+                      :title="textos.acciones.masAcciones"
+                    >
+                      <template #icon
+                        ><NIcon><EllipsisHorizontal /></NIcon
+                      ></template>
+                    </NButton>
+                  </MenuDesplegable>
                 </div>
               </td>
             </tr>

@@ -27,6 +27,8 @@
    */
   /* Ancho máximo del contenido de cualquier vista (una sola fuente; Ajustes lo calcula con su índice). */
   --wc-ancho-vista: 1600px;
+  /* Hueco que se deja abajo para Lobo (56 px de alto más su margen): ningún botón queda debajo. */
+  --wc-hueco-lobo: 56px;
   /* Alto de la tarjeta de proyecto plegada (F7); lo repite `ALTO_TARJETA_PLEGADA`. */
   --wc-alto-tarjeta-plegada: 72px;
   --wc-texto-xs: 12px;

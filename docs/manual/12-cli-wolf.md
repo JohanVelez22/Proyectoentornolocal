@@ -32,8 +32,8 @@ La interfaz de línea de órdenes **`wolf`** permite controlar WolfCore Dev desd
 | `wolf open <sitio>` | Abre el sitio en el navegador predeterminado. |
 | `wolf logs <sitio> [-f]` | Muestra o sigue en vivo (`-f`) los registros del sitio (`--fuente error\|acceso\|laravel\|ci3\|tunel`, `-n <líneas>`). |
 | `wolf doctor` | Ejecuta las revisiones del Doctor en modo de solo lectura (nunca repara desde CLI). |
-| `wolf start [workspace\|servicio]` | Enciende todo, un workspace o un servicio concreto (nunca abre túneles). |
-| `wolf stop [workspace\|servicio]` | Apaga todo, un workspace o un servicio concreto. |
+| `wolf start [workspace\|servicio]` | Enciende todo, un grupo de arranque o un servicio concreto (nunca abre túneles). |
+| `wolf stop [workspace\|servicio]` | Apaga todo, un grupo de arranque o un servicio concreto. |
 
 ### 3. Opciones generales y códigos de salida
 

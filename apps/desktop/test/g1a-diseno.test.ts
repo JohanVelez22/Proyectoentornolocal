@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { diccionarios } from '../src/renderer/i18n';
 
 const fuente = (...r: string[]): string =>
   readFileSync(join(__dirname, '..', 'src', 'renderer', ...r), 'utf8');
@@ -56,5 +57,45 @@ describe('diseño y uso (G1a)', () => {
     expect(marco.indexOf('navegacion-historial')).toBeLessThan(marco.indexOf('<h1>'));
     // Cambiar de pantalla cierra los diálogos abiertos (QA G9).
     expect(marco).toContain('dialog.destroyAll()');
+  });
+
+  it('M4: se reserva abajo el hueco de Lobo para que no tape el último botón', () => {
+    expect(fuente('estilos.css')).toMatch(/--wc-hueco-lobo:\s*56px/);
+    expect(fuente('componentes', 'Marco.vue')).toMatch(
+      /\.contenido-interno\)\s*\{[^}]*calc\(var\(--wc-esp-8\) \+ var\(--wc-hueco-lobo\)\)/s,
+    );
+  });
+
+  it('B1: cada base tiene «Abrir» y «Respaldar» con texto y lo demás en un menú «…» con nombre', () => {
+    const v = fuente('vistas', 'BasesDeDatos.vue');
+    const fila = v.slice(
+      v.indexOf('<td class="acc">'),
+      v.indexOf('</tr>', v.indexOf('<td class="acc">')),
+    );
+    // Solo dos botones con texto y el menú; ninguno de los ocho iconos sueltos de antes.
+    expect(fila).toContain('textos.acciones.abrir');
+    expect(fila).toContain('t.acciones.respaldar');
+    expect(fila).toContain('<MenuDesplegable');
+    for (const icono of ['<Archive', '<Grid', '<Camera', '<KeyOutline', '<TrashOutline'])
+      expect(fila, icono).not.toContain(icono);
+    for (const clave of ['restaurar', 'instantaneas', 'esquema', 'diagrama', 'conexion', 'borrar'])
+      expect(v, clave).toContain(`key: '${clave}'`);
+    expect(diccionarios.es.bd.restaurar).toBe('Restaurar en una base nueva…');
+    expect(diccionarios.es.bd.acciones.restaurarAqui).toBe('Restaurar sobre esta base…');
+  });
+
+  it('P1: «Crear proyecto nuevo», «Usar carpeta o repositorio existente» e «Importar de Laragon, XAMPP…» con su icono único', () => {
+    const v = fuente('vistas', 'Proyectos.vue');
+    expect(v).not.toContain('<Sparkles');
+    expect(v).toContain('<FolderOpen />');
+    expect(diccionarios.es.nuevoProyecto.boton).toBe('Crear proyecto nuevo');
+    expect(diccionarios.es.proyectos.agregar).toBe('Usar carpeta o repositorio existente');
+    expect(diccionarios.es.importar.boton).toBe('Importar de Laragon, XAMPP…');
+    expect(diccionarios.es.proyectos.vacio).toContain('Laravel, WordPress, sitio estático');
+    expect(diccionarios.es.workspaces.titulo).toBe('Grupos de arranque');
+    // La acción principal de Inicio va a la derecha de la descripción.
+    expect(fuente('vistas', 'Inicio.vue')).toMatch(
+      /\.cabecera-inicio\s*\{[^}]*justify-content:\s*space-between/s,
+    );
   });
 });

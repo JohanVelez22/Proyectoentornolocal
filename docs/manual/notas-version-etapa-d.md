@@ -32,7 +32,7 @@
   - Guardar un proyecto como plantilla (receta, ajustes de PHP y Nginx, extensiones y esquema de la base, solo la estructura) y crear proyectos nuevos a partir de ella.
   - Importar sitios desde Laragon, XAMPP o Herd: se vinculan donde están, sin mover ni modificar carpetas, y se pueden copiar sus bases.
   - Editor de variables `.env` con valores secretos enmascarados, copia previa con fecha y bloques de conexión (base, correo, IA, Meilisearch) con vista previa.
-  - Workspaces con nombre (bases, servicios y procesos que se encienden y apagan juntos) y tareas programadas por proyecto.
+  - Grupos de arranque con nombre (bases, servicios y procesos que se encienden y apagan juntos) y tareas programadas por proyecto.
   - Reverb por proyecto (WebSockets de Laravel) y Meilisearch como servicio con datos por versión menor.
 
 - **Versiones de lenguajes y herramientas**

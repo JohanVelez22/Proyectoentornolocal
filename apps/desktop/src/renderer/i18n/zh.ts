@@ -1149,7 +1149,7 @@ export const zh: TextosParciales = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: '新建数据库',
-    restaurar: '恢复备份',
+    restaurar: '恢复到新数据库…',
     importar: '从其他服务器导入',
     soloSql: '仅适用于 MySQL、MariaDB 和 PostgreSQL',
     enCursoAyuda: '请等待当前操作完成',
@@ -1173,7 +1173,7 @@ export const zh: TextosParciales = {
     columnas: { nombre: '数据库', tamano: '大小', acciones: '操作' },
     acciones: {
       respaldar: '备份',
-      restaurarAqui: '恢复到此库',
+      restaurarAqui: '覆盖恢复到此数据库…',
       adminer: '在 Adminer 中打开',
       conexion: '连接信息',
       vector: '启用向量',
@@ -2415,9 +2415,10 @@ export const zh: TextosParciales = {
   proyectos: {
     titulo: '项目',
     descripcion: '每个项目都是一个文件夹，包含对应的 .test 站点、安装配置流程和进程。',
-    agregar: '添加项目',
+    agregar: '使用已有的文件夹或仓库',
     vacioTitulo: '目前还没有项目',
-    vacio: '克隆 GitHub 仓库或选择一个文件夹：WolfCore Dev 会自动检测项目类型并逐步为您准备就绪。',
+    vacio:
+      '您可以从零创建项目（Laravel、WordPress、静态网站等），也可以使用已有的文件夹或仓库。WolfCore Dev 会识别类型并逐步完成准备。',
     pasos: {
       porTipo: {
         'composer-install': '安装 PHP 依赖 (composer install)',
@@ -2457,7 +2458,7 @@ export const zh: TextosParciales = {
       incompleta: '准备未完成',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: '添加项目',
+      titulo: '使用已有的文件夹或仓库',
       pestanas: { github: 'GitHub', url: 'Git URL', carpeta: '文件夹' },
       destino: '目标文件夹',
       destinoAyuda: (base: string) => `将克隆到 ${base}。如需其他位置，请使用“选择文件夹…”。`,
@@ -4136,7 +4137,7 @@ export const zh: TextosParciales = {
   },
   nuevoProyecto: {
     titulo: '新建项目',
-    boton: '新建项目',
+    boton: '创建新项目',
     descripcion: '从零创建项目：文件夹、带 HTTPS 的站点、数据库及其连接配置。',
     pasos: { tipo: '类型', datos: '配置', resumen: '摘要', crear: '创建中' },
     tipos: {
@@ -4256,7 +4257,7 @@ export const zh: TextosParciales = {
     },
   },
   importar: {
-    boton: '导入…',
+    boton: '从 Laragon、XAMPP 等导入…',
     titulo: '从 Laragon、XAMPP 或 Herd 导入',
     intro:
       '站点将就地关联：不会移动、复制或修改任何项目文件夹。如有需要也可复制数据库。WolfCore Dev 仅读取其他程序的安装信息。',

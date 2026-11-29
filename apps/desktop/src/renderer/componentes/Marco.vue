@@ -740,7 +740,11 @@ onBeforeUnmount(() => {
   height: calc(100vh - 60px);
 }
 :deep(.contenido-interno) {
-  padding: var(--wc-esp-1) var(--wc-esp-6) var(--wc-esp-8);
+  /*
+   * Abajo se reserva el hueco de Lobo (56 px más su margen, fijo en la esquina): así, con el final
+   * de la pantalla a la vista, ningún botón queda debajo de él (G1).
+   */
+  padding: var(--wc-esp-1) var(--wc-esp-6) calc(var(--wc-esp-8) + var(--wc-hueco-lobo));
   max-width: var(--wc-ancho-vista);
 }
 .vista-enter-active,

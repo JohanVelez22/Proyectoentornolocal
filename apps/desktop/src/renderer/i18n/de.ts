@@ -1386,7 +1386,7 @@ export const de: TextosParciales = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: 'Neue Datenbank',
-    restaurar: 'Sicherung wiederherstellen',
+    restaurar: 'In neue Datenbank wiederherstellen …',
     importar: 'Von anderem Server importieren',
     soloSql: 'Verfügbar für MySQL, MariaDB und PostgreSQL',
     enCursoAyuda: 'Warten Sie, bis der laufende Vorgang abgeschlossen ist',
@@ -1412,7 +1412,7 @@ export const de: TextosParciales = {
     columnas: { nombre: 'Datenbank', tamano: 'Größe', acciones: 'Aktionen' },
     acciones: {
       respaldar: 'Sichern',
-      restaurarAqui: 'Hier wiederherstellen',
+      restaurarAqui: 'Über diese Datenbank wiederherstellen …',
       adminer: 'In Adminer öffnen',
       conexion: 'Verbindungsdaten',
       vector: 'Vector aktivieren',
@@ -2752,10 +2752,10 @@ export const de: TextosParciales = {
     titulo: 'Projekte',
     descripcion:
       'Jedes Projekt ist ein Ordner mit seiner .test-Website, seinem Einrichtungsrezept und seinen Prozessen.',
-    agregar: 'Projekt hinzufügen',
+    agregar: 'Vorhandenen Ordner oder Repository verwenden',
     vacioTitulo: 'Es gibt noch keine Projekte',
     vacio:
-      'Klonen Sie ein GitHub-Repository oder wählen Sie einen Ordner: WolfCore Dev erkennt den Projekttyp und richtet es Schritt für Schritt ein.',
+      'Erstellen Sie ein Projekt von Grund auf (Laravel, WordPress, statische Website …) oder verwenden Sie einen vorhandenen Ordner oder ein vorhandenes Repository. WolfCore Dev erkennt den Typ und richtet ihn Schritt für Schritt ein.',
     pasos: {
       porTipo: {
         'composer-install': 'PHP-Abhängigkeiten installieren (composer install)',
@@ -2797,7 +2797,7 @@ export const de: TextosParciales = {
       incompleta: 'Einrichtung unvollständig',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'Projekt hinzufügen',
+      titulo: 'Vorhandenen Ordner oder Repository verwenden',
       pestanas: { github: 'GitHub', url: 'Git-URL', carpeta: 'Ordner' },
       destino: 'Zielordner',
       destinoAyuda: (base: string) =>
@@ -4599,7 +4599,7 @@ export const de: TextosParciales = {
   },
   nuevoProyecto: {
     titulo: 'Neues Projekt',
-    boton: 'Neues Projekt',
+    boton: 'Neues Projekt erstellen',
     descripcion:
       'Erstellen Sie ein Projekt von Grund auf: Ordner, Website mit HTTPS, Datenbank und deren Verbindung.',
     pasos: { tipo: 'Typ', datos: 'Daten', resumen: 'Übersicht', crear: 'Erstellung' },
@@ -4733,7 +4733,7 @@ export const de: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Importieren…',
+    boton: 'Aus Laragon, XAMPP … importieren',
     titulo: 'Aus Laragon, XAMPP oder Herd importieren',
     intro:
       'Die Websites werden an ihrem aktuellen Speicherort verknüpft: Kein Ordner wird verschoben, kopiert oder geändert. Auf Wunsch werden auch die Datenbanken kopiert. WolfCore Dev liest die Installationen der anderen Programme ausschließlich.',

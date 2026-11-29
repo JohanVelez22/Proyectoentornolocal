@@ -32,6 +32,7 @@ import { useSitios } from '../stores/sitios';
 import { useTuneles } from '../stores/tuneles';
 import { useWorkspaces } from '../stores/workspaces';
 import type { Workspace } from '../../shared/api';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.inicio;
 const router = useRouter();
@@ -196,13 +197,16 @@ function abrir(url: string): void {
 
 <template>
   <div class="inicio">
-    <p class="bienvenida">{{ t.bienvenida }}</p>
-    <NButton size="small" type="primary" class="nuevo-proyecto" @click="nuevoProyecto">
-      <template #icon
-        ><NIcon><Add /></NIcon
-      ></template>
-      {{ textos.nuevoProyecto.boton }}
-    </NButton>
+    <!-- Descripción a la izquierda y la acción principal a la derecha, como Proyectos y Doctor. -->
+    <div class="cabecera-inicio">
+      <p class="bienvenida">{{ t.bienvenida }} <EnlaceManual /></p>
+      <NButton size="small" type="primary" class="nuevo-proyecto" @click="nuevoProyecto">
+        <template #icon
+          ><NIcon><Add /></NIcon
+        ></template>
+        {{ textos.nuevoProyecto.boton }}
+      </NButton>
+    </div>
 
     <section class="tiles">
       <component
@@ -298,11 +302,18 @@ function abrir(url: string): void {
 </template>
 
 <style scoped>
+.cabecera-inicio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-4);
+  margin-bottom: var(--wc-esp-4);
+}
 .nuevo-proyecto {
-  margin-bottom: var(--wc-esp-3);
+  flex: none;
 }
 .bienvenida {
-  margin: 0 0 var(--wc-esp-4);
+  margin: 0;
   opacity: 0.75;
 }
 .tiles {

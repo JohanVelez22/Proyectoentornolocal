@@ -184,9 +184,14 @@ onMounted(() => {
       </section>
       <section v-else class="lectura">
         <p v-if="!existe" class="sin-capitulo" role="alert">{{ t.capituloNoExiste }}</p>
-        <!-- Salida de renderizarMarkdown: sin HTML crudo, enlaces filtrados y sin imágenes. -->
-        <!-- eslint-disable-next-line vue/no-v-html -- markdown-it con html:false -->
-        <article v-else ref="articulo" class="manual" @click="alPulsar" v-html="html"></article>
+        <template v-else>
+          <h2 v-if="idCapitulo !== ID_INDICE" class="titulo-capitulo">
+            {{ capituloPorId(idCapitulo)?.titulo }}
+          </h2>
+          <!-- Salida de renderizarMarkdown: sin HTML crudo, enlaces filtrados y sin imágenes. -->
+          <!-- eslint-disable-next-line vue/no-v-html -- markdown-it con html:false -->
+          <article ref="articulo" class="manual" @click="alPulsar" v-html="html"></article>
+        </template>
       </section>
     </div>
   </div>
@@ -313,6 +318,11 @@ onMounted(() => {
 .sin-resultados p,
 .sin-capitulo {
   margin: 0;
+}
+.titulo-capitulo {
+  margin: 0 0 var(--wc-esp-3);
+  font-size: var(--wc-texto-xl);
+  font-weight: 650;
 }
 .manual {
   font-size: var(--wc-texto-md);

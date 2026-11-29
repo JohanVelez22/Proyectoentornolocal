@@ -1316,7 +1316,7 @@ export const uk: TextosParciales = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: 'Нова база',
-    restaurar: 'Відновити резервну копію',
+    restaurar: 'Відновити в нову базу…',
     importar: 'Імпортувати з іншого сервера',
     soloSql: 'Доступно для MySQL, MariaDB і PostgreSQL',
     enCursoAyuda: 'Зачекайте завершення поточної операції',
@@ -1341,7 +1341,7 @@ export const uk: TextosParciales = {
     columnas: { nombre: 'База', tamano: 'Розмір', acciones: 'Дії' },
     acciones: {
       respaldar: 'Резервна копія',
-      restaurarAqui: 'Відновити сюди',
+      restaurarAqui: 'Відновити поверх цієї бази…',
       adminer: 'Відкрити в Adminer',
       conexion: 'Дані підключення',
       vector: 'Увімкнути vector',
@@ -2665,10 +2665,10 @@ export const uk: TextosParciales = {
     titulo: 'Проєкти',
     descripcion:
       'Кожен проєкт — це папка зі своїм сайтом .test, сценарієм встановлення та процесами.',
-    agregar: 'Додати проєкт',
+    agregar: 'Використати наявну теку або репозиторій',
     vacioTitulo: 'Проєктів ще немає',
     vacio:
-      'Клонуйте репозиторій із GitHub або оберіть папку: WolfCore Dev визначить тип проєкту та підготує його крок за кроком.',
+      'Створіть проєкт з нуля (Laravel, WordPress, статичний сайт…) або використайте наявну теку чи репозиторій. WolfCore Dev визначить тип і підготує проєкт крок за кроком.',
     pasos: {
       porTipo: {
         'composer-install': 'Встановити залежності PHP (composer install)',
@@ -2709,7 +2709,7 @@ export const uk: TextosParciales = {
       incompleta: 'Підготовку не завершено',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'Додати проєкт',
+      titulo: 'Використати наявну теку або репозиторій',
       pestanas: { github: 'GitHub', url: 'URL Git', carpeta: 'Папка' },
       destino: 'Папка призначення',
       destinoAyuda: (base: string) =>
@@ -4500,7 +4500,7 @@ export const uk: TextosParciales = {
   },
   nuevoProyecto: {
     titulo: 'Новий проєкт',
-    boton: 'Новий проєкт',
+    boton: 'Створити новий проєкт',
     descripcion: 'Створіть проєкт з нуля: папку, сайт із HTTPS, базу даних та її підключення.',
     pasos: { tipo: 'Тип', datos: 'Дані', resumen: 'Підсумок', crear: 'Створення' },
     tipos: {
@@ -4631,7 +4631,7 @@ export const uk: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Імпортувати…',
+    boton: 'Імпортувати з Laragon, XAMPP…',
     titulo: 'Імпорт із Laragon, XAMPP або Herd',
     intro:
       'Сайти прив’язуються на своїх поточних місцях: жодна папка не переміщується, не копіюється і не змінюється. За бажанням також копіюються їхні бази даних. WolfCore Dev лише читає встановлення інших програм.',

@@ -1700,7 +1700,7 @@ export const pt: Textos = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: 'Novo banco',
-    restaurar: 'Restaurar backup',
+    restaurar: 'Restaurar em um banco novo…',
     importar: 'Importar de outro servidor',
     soloSql: 'Disponível no MySQL, MariaDB e PostgreSQL',
     enCursoAyuda: 'Aguarde o fim da operação em andamento',
@@ -1725,7 +1725,7 @@ export const pt: Textos = {
     columnas: { nombre: 'Banco', tamano: 'Tamanho', acciones: 'Ações' },
     acciones: {
       respaldar: 'Fazer backup',
-      restaurarAqui: 'Restaurar aqui',
+      restaurarAqui: 'Restaurar sobre este banco…',
       adminer: 'Abrir no Adminer',
       conexion: 'Dados de conexão',
       vector: 'Ativar vector',
@@ -3344,10 +3344,10 @@ export const pt: Textos = {
     titulo: 'Projetos',
     descripcion:
       'Cada projeto é uma pasta com o site .test, a receita de instalação e os processos dele.',
-    agregar: 'Adicionar projeto',
+    agregar: 'Usar pasta ou repositório existente',
     vacioTitulo: 'Ainda não há projetos',
     vacio:
-      'Clone um repositório do GitHub ou escolha uma pasta: o WolfCore Dev detecta o tipo de projeto e o prepara passo a passo.',
+      'Crie um projeto do zero (Laravel, WordPress, site estático…) ou use uma pasta ou repositório que você já tenha. O WolfCore Dev detecta o tipo e o prepara passo a passo.',
     pasos: {
       porTipo: {
         'composer-install': 'Instalar dependências do PHP (composer install)',
@@ -3388,7 +3388,7 @@ export const pt: Textos = {
       incompleta: 'Preparação incompleta',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'Adicionar projeto',
+      titulo: 'Usar pasta ou repositório existente',
       pestanas: { github: 'GitHub', url: 'URL do Git', carpeta: 'Pasta' },
       destino: 'Pasta de destino',
       destinoAyuda: (base: string) =>
@@ -6852,7 +6852,7 @@ export const pt: Textos = {
   },
   nuevoProyecto: {
     titulo: 'Novo projeto',
-    boton: 'Novo projeto',
+    boton: 'Criar projeto novo',
     descripcion:
       'Crie um projeto do zero: a pasta, o site com HTTPS, o banco de dados e a conexão.',
     pasos: { tipo: 'Tipo', datos: 'Dados', resumen: 'Resumo', crear: 'Criando' },
@@ -6974,7 +6974,7 @@ export const pt: Textos = {
     },
   },
   importar: {
-    boton: 'Importar…',
+    boton: 'Importar do Laragon, XAMPP…',
     titulo: 'Importar do Laragon, XAMPP ou Herd',
     intro:
       'Os sites são vinculados onde estão: nenhuma pasta é movida, copiada ou modificada. Se quiser, seus bancos de dados também são copiados. O WolfCore Dev só lê as instalações dos outros programas.',

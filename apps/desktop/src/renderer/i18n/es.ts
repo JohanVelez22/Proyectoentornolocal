@@ -475,8 +475,8 @@ export const es = {
       'proyectos.no_confiado': 'Marque "Confío en este repositorio" para ejecutar la receta.',
       'proyectos.receta_en_curso': 'Ya hay una receta en curso para este proyecto.',
       'proyectos.paso_no_omitible': 'El paso "Crear el sitio" no se puede omitir.',
-      'workspaces.no_existe': 'No existe ese workspace.',
-      'workspaces.invalido': 'El workspace no es válido: revise su nombre y sus elementos.',
+      'workspaces.no_existe': 'No existe ese grupo de arranque (workspace).',
+      'workspaces.invalido': 'El grupo no es válido: revise su nombre y sus elementos.',
       'workspaces.captadores_exclusivos':
         'Dos captadores de correo no pueden estar encendidos a la vez: solo corre uno.',
       'workspaces.elemento_fallo':
@@ -1430,12 +1430,12 @@ export const es = {
     },
   },
   workspaces: {
-    titulo: 'Workspaces',
+    titulo: 'Grupos de arranque',
     descripcion:
       'Conjuntos con nombre de bases de datos, servicios y procesos que se encienden y se apagan juntos.',
-    nuevo: 'Nuevo workspace',
+    nuevo: 'Nuevo grupo',
     vacio:
-      'Todavía no hay workspaces. Cree uno, por ejemplo «Bot FastAPI» con PostgreSQL, Redis, Ollama y el proceso de su proyecto.',
+      'Todavía no hay grupos de arranque. Cree uno, por ejemplo «Bot FastAPI» con PostgreSQL, Redis, Ollama y el proceso de su proyecto.',
     elementos: (n: number) => (n === 1 ? '1 elemento' : `${n} elementos`),
     sinElementos: 'Sin elementos',
     estado: { apagado: 'Apagado', parcial: 'En parte', encendido: 'Encendido' },
@@ -1449,18 +1449,18 @@ export const es = {
     borrar: {
       titulo: (n: string) => `¿Borrar «${n}»?`,
       texto:
-        'Borrar el workspace no apaga ni borra nada: solo quita el conjunto. Lo que está encendido sigue encendido.',
+        'Borrar el grupo no apaga ni borra nada: solo quita el conjunto. Lo que está encendido sigue encendido.',
       confirmar: 'Borrar',
-      hecho: (n: string) => `Workspace «${n}» borrado.`,
+      hecho: (n: string) => `Grupo «${n}» borrado.`,
     },
     dialogo: {
-      tituloNuevo: 'Nuevo workspace',
-      tituloEditar: 'Editar workspace',
+      tituloNuevo: 'Nuevo grupo',
+      tituloEditar: 'Editar grupo',
       nombre: 'Nombre',
       nombrePlaceholder: 'Bot FastAPI',
       nombreVacio: 'Escriba un nombre.',
       aviso:
-        'Un workspace solo guarda qué encender. No abre túneles, no comparte en la red local y no enciende los procesos de un proyecto en el que no confía.',
+        'Un grupo solo guarda qué encender. No abre túneles, no comparte en la red local y no enciende los procesos de un proyecto en el que no confía.',
       secciones: {
         instancias: 'Bases de datos',
         servicios: 'Servicios',
@@ -1470,7 +1470,7 @@ export const es = {
       captadorUnico: 'Solo un captador de correo a la vez: elegir otro reemplaza al anterior.',
       yaNoExisten: (lista: string) => `Ya no existen y se quitarán al guardar: ${lista}`,
       guardar: 'Guardar',
-      guardado: (n: string) => `Workspace «${n}» guardado.`,
+      guardado: (n: string) => `Grupo «${n}» guardado.`,
     },
     resultado: {
       tituloIniciar: (n: string) => `«${n}»: así quedó al encender`,
@@ -1480,7 +1480,7 @@ export const es = {
       yaEncendido: 'Ya estaba encendido',
       yaApagado: 'Ya estaba apagado',
       noExiste: 'Ya no existe: se ignoró',
-      compartido: 'Sigue encendido: lo usa otro workspace encendido',
+      compartido: 'Sigue encendido: lo usa otro grupo encendido',
       reemplaza: (otro: string) => `Encendido; apagó ${otro}, del mismo grupo de correo`,
       fallo: 'No quedó encendido',
       falloApagar: 'Sigue encendido',
@@ -1697,7 +1697,7 @@ export const es = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: 'Nueva base',
-    restaurar: 'Restaurar respaldo',
+    restaurar: 'Restaurar en una base nueva…',
     importar: 'Importar desde otro servidor',
     soloSql: 'Disponible en MySQL, MariaDB y PostgreSQL',
     enCursoAyuda: 'Espere a que termine la operación en curso',
@@ -1722,7 +1722,7 @@ export const es = {
     columnas: { nombre: 'Base', tamano: 'Tamaño', acciones: 'Acciones' },
     acciones: {
       respaldar: 'Respaldar',
-      restaurarAqui: 'Restaurar aquí',
+      restaurarAqui: 'Restaurar sobre esta base…',
       adminer: 'Abrir en Adminer',
       conexion: 'Datos de conexión',
       vector: 'Activar vector',
@@ -3337,10 +3337,10 @@ export const es = {
     titulo: 'Proyectos',
     descripcion:
       'Cada proyecto es una carpeta con su sitio .test, su receta de instalación y sus procesos.',
-    agregar: 'Agregar proyecto',
+    agregar: 'Usar carpeta o repositorio existente',
     vacioTitulo: 'Todavía no hay proyectos',
     vacio:
-      'Clone un repositorio de GitHub o elija una carpeta: WolfCore Dev detecta el tipo de proyecto y lo prepara paso a paso.',
+      'Cree un proyecto desde cero (Laravel, WordPress, sitio estático…) o use una carpeta o un repositorio que ya tenga. WolfCore Dev detecta el tipo y lo prepara paso a paso.',
     pasos: {
       porTipo: {
         'composer-install': 'Instalar dependencias de PHP (composer install)',
@@ -3381,7 +3381,7 @@ export const es = {
       incompleta: 'Preparación incompleta',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'Agregar proyecto',
+      titulo: 'Usar carpeta o repositorio existente',
       pestanas: { github: 'GitHub', url: 'URL de Git', carpeta: 'Carpeta' },
       destino: 'Carpeta de destino',
       destinoAyuda: (base: string) =>
@@ -6235,7 +6235,7 @@ export const es = {
         sitio: 'La usa un proyecto',
         instancia: 'La usa una instancia (aunque esté apagada)',
         plantilla: 'La usa una plantilla',
-        workspace: 'La usa un workspace',
+        workspace: 'La usa un grupo',
         runtime: 'La usa un proyecto',
         tarea: 'La usa un proyecto con tareas programadas',
         duda: 'No se pudo comprobar: no se toca',
@@ -6818,8 +6818,8 @@ export const es = {
     apagar: (servicio: string) => `Apagar ${servicio}`,
     iniciarTodo: 'Iniciar todos los servicios',
     detenerTodo: 'Detener todos los servicios',
-    iniciarWorkspace: (n: string) => `Encender el workspace ${n}`,
-    detenerWorkspace: (n: string) => `Apagar el workspace ${n}`,
+    iniciarWorkspace: (n: string) => `Encender el grupo ${n}`,
+    detenerWorkspace: (n: string) => `Apagar el grupo ${n}`,
     abrirSitio: (nombre: string) => `Abrir ${nombre} en el navegador`,
     traerCambios: (nombre: string) => `Traer cambios en ${nombre}`,
     irAServicio: (nombre: string) => `Ir al servicio ${nombre}`,
@@ -6827,7 +6827,7 @@ export const es = {
     versionesDe: (nombre: string) => `Versiones de ${nombre}`,
     abrirHerramienta: (nombre: string) => `Abrir ${nombre}`,
     clonar: 'Clonar un repositorio desde GitHub',
-    agregarProyecto: 'Agregar un proyecto',
+    agregarProyecto: 'Usar carpeta o repositorio existente',
     nuevoProyecto: 'Crear un proyecto nuevo',
     tema: (tema: string) => `Tema: ${tema}`,
     idioma: (idioma: string) => `Idioma: ${idioma}`,
@@ -6835,7 +6835,7 @@ export const es = {
   },
   nuevoProyecto: {
     titulo: 'Nuevo proyecto',
-    boton: 'Nuevo proyecto',
+    boton: 'Crear proyecto nuevo',
     descripcion:
       'Cree un proyecto desde cero: la carpeta, el sitio con HTTPS, la base de datos y su conexión.',
     pasos: { tipo: 'Tipo', datos: 'Datos', resumen: 'Resumen', crear: 'Creando' },
@@ -6961,7 +6961,7 @@ export const es = {
     },
   },
   importar: {
-    boton: 'Importar…',
+    boton: 'Importar de Laragon, XAMPP…',
     titulo: 'Importar desde Laragon, XAMPP o Herd',
     intro:
       'Los sitios se vinculan donde están: no se mueve, copia ni modifica ninguna carpeta. Si quiere, también se copian sus bases de datos. WolfCore Dev solo lee las instalaciones de los otros programas.',
@@ -7587,7 +7587,7 @@ export const es = {
         nueva: 'Nueva',
       },
       workspaces: {
-        titulo: 'Workspaces',
+        titulo: 'Grupos de arranque',
         texto:
           'Solo llevan referencias a bases de datos y servicios (los procesos de proyectos no viajan). Se validan contra lo que existe aquí y nunca arrancan solos.',
         existe: 'Ya tiene uno con el mismo id: se conserva el suyo',
@@ -7675,7 +7675,7 @@ export const es = {
           instancias: 'Instancias',
           bases: 'Bases',
           plantillas: 'Plantillas',
-          workspaces: 'Workspaces',
+          workspaces: 'Grupos de arranque',
           env: 'Archivos .env',
           ca: 'CA',
         },
@@ -7706,7 +7706,7 @@ export const es = {
           hecho: 'CA anterior quitada de la confianza.',
         },
         descartadosWorkspace: (lista: string) => `No existe aquí y se quitó: ${lista}`,
-        workspacesInvalidos: (n: number) => `${n} workspaces no válidos no se importaron.`,
+        workspacesInvalidos: (n: number) => `${n} grupos no válidos no se importaron.`,
         sustituida: (v: string) => `Se instaló ${v} en lugar de la versión del perfil.`,
         puerto: (de: number, a: number) => `Puerto ${de} → ${a}`,
         copiaEnv: (ruta: string) => `Copia del .env: ${ruta}`,

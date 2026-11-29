@@ -54,7 +54,9 @@ describe('diálogo del diagrama (F5): solo lectura y acotado', () => {
   it('la vista de bases lo abre', () => {
     const v = leer('vistas/BasesDeDatos.vue');
     expect(v).toContain('<DialogoDiagrama');
-    expect(v).toContain('abrirDiagrama(b.nombre)');
+    // Desde el menú «…» de cada base (clave «diagrama»).
+    expect(v).toContain("clave === 'diagrama'");
+    expect(v).toContain('abrirDiagrama(base)');
   });
 });
 

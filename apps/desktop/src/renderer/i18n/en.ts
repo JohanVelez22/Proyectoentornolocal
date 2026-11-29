@@ -1684,7 +1684,7 @@ export const en: Textos = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: 'New database',
-    restaurar: 'Restore backup',
+    restaurar: 'Restore into a new database…',
     importar: 'Import from another server',
     soloSql: 'Available for MySQL, MariaDB and PostgreSQL',
     enCursoAyuda: 'Wait for the current operation to finish',
@@ -1708,7 +1708,7 @@ export const en: Textos = {
     columnas: { nombre: 'Database', tamano: 'Size', acciones: 'Actions' },
     acciones: {
       respaldar: 'Back up',
-      restaurarAqui: 'Restore here',
+      restaurarAqui: 'Restore over this database…',
       adminer: 'Open in Adminer',
       conexion: 'Connection details',
       vector: 'Enable vector',
@@ -3316,10 +3316,10 @@ export const en: Textos = {
     titulo: 'Projects',
     descripcion:
       'Each project is a folder with its .test site, its install recipe and its processes.',
-    agregar: 'Add project',
+    agregar: 'Use an existing folder or repository',
     vacioTitulo: 'No projects yet',
     vacio:
-      'Clone a GitHub repository or choose a folder: WolfCore Dev detects the project type and sets it up step by step.',
+      'Create a project from scratch (Laravel, WordPress, a static site…) or use a folder or repository you already have. WolfCore Dev detects the type and sets it up step by step.',
     pasos: {
       porTipo: {
         'composer-install': 'Install PHP dependencies (composer install)',
@@ -3360,7 +3360,7 @@ export const en: Textos = {
       incompleta: 'Setup incomplete',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'Add project',
+      titulo: 'Use an existing folder or repository',
       pestanas: { github: 'GitHub', url: 'Git URL', carpeta: 'Folder' },
       destino: 'Destination folder',
       destinoAyuda: (base: string) =>
@@ -6800,7 +6800,7 @@ export const en: Textos = {
   },
   nuevoProyecto: {
     titulo: 'New project',
-    boton: 'New project',
+    boton: 'Create new project',
     descripcion:
       'Create a project from scratch: the folder, the HTTPS site, the database and its connection.',
     pasos: { tipo: 'Type', datos: 'Details', resumen: 'Summary', crear: 'Creating' },
@@ -6929,7 +6929,7 @@ export const en: Textos = {
     },
   },
   importar: {
-    boton: 'Import…',
+    boton: 'Import from Laragon, XAMPP…',
     titulo: 'Import from Laragon, XAMPP or Herd',
     intro:
       'Sites are linked where they are: no folder is moved, copied or modified. If you want, their databases are copied too. WolfCore Dev only reads the other programs’ installations.',

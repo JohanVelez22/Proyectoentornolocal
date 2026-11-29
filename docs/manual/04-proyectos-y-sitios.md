@@ -8,7 +8,7 @@ La pantalla **Proyectos** centraliza todos sus sitios locales `.test`: crear pro
 
 ### 1. Crear un proyecto desde cero (`Nuevo proyecto`)
 
-1. Abra **Proyectos** en la barra lateral y pulse **Nuevo proyecto** (también disponible desde **Inicio** o con `Ctrl+K`).
+1. Abra **Proyectos** en la barra lateral y pulse **Crear proyecto nuevo** (también disponible desde **Inicio** o con `Ctrl+K`).
 2. **Paso 1 · Tipo:** elija un generador (**Laravel**, **CodeIgniter 4**, **CodeIgniter 3**, **Symfony**, **FastAPI**, **WordPress** o **Sitio estático**) o una de **Mis plantillas** si ya guardó alguna.
 3. **Paso 2 · Datos:**
    - Escriba el **Nombre del proyecto** (minúsculas, números y guiones, por ejemplo `mi-tienda`; el dominio será `mi-tienda.test`).
@@ -24,7 +24,7 @@ La pantalla **Proyectos** centraliza todos sus sitios locales `.test`: crear pro
 
 ### 2. Agregar un proyecto existente o clonar desde GitHub
 
-1. En **Proyectos**, pulse **Agregar proyecto** (o **Nuevo** según el estado de la lista).
+1. En **Proyectos**, pulse **Usar carpeta o repositorio existente**.
 2. Elija una de las tres vías:
    - **GitHub:** conecte con GitHub CLI (`gh`) o con un token personal (guardado cifrado con `safeStorage`, nunca en la URL ni en `.git/config`) y elija el repositorio a clonar.
    - **URL de Git:** pegue la URL de un repositorio remoto sin usuario ni contraseña en la URL.
@@ -78,7 +78,7 @@ Además:
 
 ### 4. Importar desde Laragon, XAMPP o Herd
 
-1. En **Proyectos**, pulse **Importar…**.
+1. En **Proyectos**, pulse **Importar de Laragon, XAMPP…**.
 2. WolfCore Dev busca instalaciones conocidas de **Laragon**, **XAMPP** y **Herd** en modo de solo lectura.
 3. Marque los sitios que quiere vincular. **Ninguna carpeta se mueve, copia ni modifica**: los sitios se vinculan en su ubicación actual y nacen sin la marca de confianza hasta que usted los revise.
 4. Si también desea copiar sus bases de datos MySQL/MariaDB, marque **Importar también las bases de datos**, encienda antes el servidor de bases del otro programa, elija el **Servidor de destino** e indique puerto, usuario y clave de origen (la clave solo se usa durante la importación y no se guarda).
