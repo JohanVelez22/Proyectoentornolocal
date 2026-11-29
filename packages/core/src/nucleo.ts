@@ -39,6 +39,7 @@ import {
   COPIAS_NUBE,
   crearRespaldoNube,
   descartarRestauracion,
+  descartarRestauraciones,
   listarRespaldosNube,
   prepararRestauracion,
   verificarRespaldoNube,
@@ -5210,6 +5211,11 @@ export class Nucleo {
     );
   }
 
+  /** Al cerrar: nada descifrado se queda en el disco. */
+  descartarRestauracionesNube(): Promise<void> {
+    return descartarRestauraciones(this.depsRespaldoNube());
+  }
+
   descartarRestauracionNube(archivo: unknown): Promise<void> {
     return descartarRestauracion(this.depsRespaldoNube(), archivo);
   }
@@ -5835,6 +5841,8 @@ export class Nucleo {
     this.usoDiscoServ?.cancelar();
     // El escaneo, los pings y la prueba de velocidad no sobreviven a la app.
     this.miRedServ?.cancelarTodo();
+    // Un respaldo de la nube descifrado a medio restaurar no se queda en el disco.
+    await this.descartarRestauracionesNube().catch(() => undefined);
     // Lo compartido por túnel nunca sobrevive a la app: cierra el servidor y el túnel.
     await this.compartirServ?.cerrar().catch(() => undefined);
     // Un UAC abierto no debe sobrevivir a la app: se corta la PowerShell que lo espera.

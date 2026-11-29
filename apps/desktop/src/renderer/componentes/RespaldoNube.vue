@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NAlert, NButton, NCheckbox, NInput, NInputNumber, NTag } from 'naive-ui';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { ItemRespaldoNube, SugerenciaNube } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
@@ -110,6 +110,9 @@ async function restaurar(nombre: string): Promise<void> {
   limpiarFrase();
   if (r) archivoRestaurar.value = r.archivo;
 }
+// Si la pantalla se cierra con el asistente abierto, lo descifrado no se queda en el disco.
+onBeforeUnmount(() => cerrarAsistente());
+
 function cerrarAsistente(): void {
   const a = archivoRestaurar.value;
   archivoRestaurar.value = null;

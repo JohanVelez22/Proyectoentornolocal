@@ -336,6 +336,17 @@ export async function prepararRestauracion(
   }
 }
 
+/**
+ * Borra todo lo descifrado que haya en `tmp/` (`respaldo-nube-*`): se llama al cerrar la app, para
+ * que un perfil descifrado no se quede en el disco si la ventana se cerró a mitad de restaurar.
+ */
+export async function descartarRestauraciones(d: DepsRespaldoNube): Promise<void> {
+  const nombres = await readdir(d.rutas.tmp()).catch(() => [] as string[]);
+  for (const n of nombres) {
+    if (n.startsWith(PREFIJO_TMP)) await quitar(path.join(d.rutas.tmp(), n));
+  }
+}
+
 /** Borra lo que dejó `prepararRestauracion`; solo dentro de `tmp/` y con su nombre exacto. */
 export async function descartarRestauracion(d: DepsRespaldoNube, archivo: unknown): Promise<void> {
   if (typeof archivo !== 'string' || !path.isAbsolute(archivo)) return;

@@ -18,6 +18,7 @@ import {
   comprobarCarpetaNube,
   crearRespaldoNube,
   descartarRestauracion,
+  descartarRestauraciones,
   listarRespaldosNube,
   prepararRestauracion,
   verificarRespaldoNube,
@@ -350,6 +351,26 @@ describe('crearRespaldoNube (F9, revisión M2): rotación solo de lo propio', ()
     expect(await codigo(crear({ carpeta: nube, frase: FRASE, equipo: 'PC-JOHAN' }))).toBe(
       'respaldo_nube.archivo_invalido',
     );
+  });
+});
+
+describe('descartarRestauraciones (F9, revisión B6): al cerrar no queda nada descifrado', () => {
+  it('borra los restaurar de respaldo-nube-* y nada más de tmp', async () => {
+    const a = path.join(tmp(), 'respaldo-nube-aaa');
+    const b = path.join(tmp(), 'respaldo-nube-bbb');
+    const otro = path.join(tmp(), 'importar-ccc');
+    for (const d of [a, b, otro]) mkdirSync(d, { recursive: true });
+    writeFileSync(path.join(a, 'restaurar.wolfperfil'), 'descifrado');
+    writeFileSync(path.join(b, 'restaurar.wolfperfil'), 'descifrado');
+    writeFileSync(path.join(otro, 'x'), 'ajeno');
+    await descartarRestauraciones(deps);
+    expect(existsSync(a)).toBe(false);
+    expect(existsSync(b)).toBe(false);
+    expect(existsSync(path.join(otro, 'x'))).toBe(true);
+  });
+
+  it('sin carpeta tmp no falla', async () => {
+    await descartarRestauraciones(deps);
   });
 });
 
