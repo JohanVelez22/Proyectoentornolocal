@@ -2385,3 +2385,54 @@ export function nombreRespaldoNube(v: unknown): string {
 export function fraseRespaldoNube(v: unknown): string {
   return textoAcotado(v, 1, FRASE_PERFIL_MAX, 'frase');
 }
+
+// ---- Lobo, asistente flotante (F10) ----
+
+const ID_PETICION_LOBO = /^[0-9a-f-]{8,40}$/;
+/** La pregunta se acota otra vez en el núcleo (800); aquí solo se corta lo absurdo antes de copiarlo. */
+const MAX_PREGUNTA_IPC = 2000;
+
+function argumentoLobo(campo: string): ErrorWolf {
+  return new ErrorWolf('lobo.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
+}
+
+/** Id de una pregunta en curso (lo elige la ventana; sirve para cancelarla). */
+export function idPeticionLobo(v: unknown): string {
+  if (typeof v !== 'string' || !ID_PETICION_LOBO.test(v)) throw argumentoLobo('id');
+  return v;
+}
+
+export interface PeticionLoboIpc {
+  id: string;
+  pregunta: string;
+  /** null = el Ollama local. */
+  proveedorId: string | null;
+  confirmadoNube: boolean;
+  idioma: string;
+}
+
+/** `{id, pregunta, proveedorId, confirmadoNube?, idioma}` de `lobo.preguntar`: claves cerradas. */
+export function peticionLobo(v: unknown): PeticionLoboIpc {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  } catch {
+    throw argumentoLobo('peticion');
+  }
+  const permitidas = ['id', 'pregunta', 'proveedorId', 'confirmadoNube', 'idioma'];
+  for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoLobo('peticion');
+  const id = idPeticionLobo(o['id']);
+  const pregunta = o['pregunta'];
+  if (typeof pregunta !== 'string' || pregunta.length > MAX_PREGUNTA_IPC) {
+    throw argumentoLobo('pregunta');
+  }
+  const prov = o['proveedorId'];
+  if (prov !== null && (typeof prov !== 'string' || !ID_PROVEEDOR_IA.test(prov))) {
+    throw argumentoLobo('proveedor');
+  }
+  const nube = o['confirmadoNube'];
+  if (nube !== undefined && typeof nube !== 'boolean') throw argumentoLobo('confirmadoNube');
+  const idioma = o['idioma'];
+  if (typeof idioma !== 'string' || !/^[a-z]{2}$/.test(idioma)) throw argumentoLobo('idioma');
+  return { id, pregunta, proveedorId: prov, confirmadoNube: nube === true, idioma };
+}

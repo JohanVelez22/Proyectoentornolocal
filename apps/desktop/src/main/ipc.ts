@@ -36,6 +36,7 @@ import {
   FORMATOS_CONVERSOR,
   NIVELES_MEMORIA,
   validarRutaInfo,
+  type AsistenteLobo,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
@@ -48,6 +49,7 @@ import {
   validarDiagrama,
 } from './diagramaExportar';
 import type { ServicioCaptura } from './captura';
+import { manualEmbebido } from './manualLobo';
 import { SECRETOS_NO_DISPONIBLES, type AlmacenSecretos } from './secretos';
 import {
   CANAL_EVENTO,
@@ -93,6 +95,8 @@ import {
   idSitioIa,
   archivoReglasIa,
   confirmacionComboProbarIa,
+  idPeticionLobo,
+  peticionLobo,
   modoReglasIa,
   datosComboIa,
   idComboIa,
@@ -583,6 +587,8 @@ export interface OpcionesIpc {
   alCambiarWorkspaces?: () => void;
   /** La ventana avisa si el editor de código tiene cambios sin guardar (D44, M-A). */
   alCambiarEditorSinGuardar?: (sinGuardar: boolean) => void;
+  /** Versión de la app, para el resumen de estado de Lobo. */
+  versionApp?: string;
 }
 
 /** Lo que ve cada manejador además del núcleo: el sistema, las rutas elegidas y el emisor. */
@@ -608,6 +614,10 @@ type Contexto = ApiSistema & {
   aplicarPreferencias: (p: PreferenciasUi) => void;
   alCambiarWorkspaces: () => void;
   alCambiarEditorSinGuardar: (sinGuardar: boolean) => void;
+  /** Lobo (F10): asistente de solo lectura; se crea la primera vez que se usa. */
+  lobo: () => AsistenteLobo;
+  /** Preguntas de Lobo en curso, por id, para poder cancelarlas. */
+  peticionesLobo: Map<string, AbortController>;
 };
 
 /** Opciones de ejecución de receta: ids acotados y receta validada (archivos de diálogos). */
@@ -1487,6 +1497,31 @@ const TABLA: Record<RutaIpc, Manejador> = {
       }
     }
     return valor;
+  },
+  // ---- Lobo (F10): solo lectura. La clave del proveedor sale del almacén, nunca de la ventana ----
+  'lobo.estado': (_n, s) => s.lobo().estado(),
+  'lobo.preguntar': async (_n, s, peticion) => {
+    const p = peticionLobo(peticion);
+    if (s.peticionesLobo.has(p.id)) {
+      throw new ErrorWolf('lobo.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    }
+    const ctl = new AbortController();
+    s.peticionesLobo.set(p.id, ctl);
+    try {
+      const pet = {
+        pregunta: p.pregunta,
+        proveedorId: p.proveedorId,
+        confirmadoNube: p.confirmadoNube,
+        idioma: p.idioma,
+      };
+      if (p.proveedorId === null) return await s.lobo().preguntar(pet, null, ctl.signal);
+      return await conClaveIa(s, p.proveedorId, (k) => s.lobo().preguntar(pet, k, ctl.signal));
+    } finally {
+      s.peticionesLobo.delete(p.id);
+    }
+  },
+  'lobo.cancelar': (_n, s, id) => {
+    s.peticionesLobo.get(idPeticionLobo(id))?.abort();
   },
   'ia.comboAplicar': (n, _s, sitioId, comboId, opciones) =>
     n.ia.aplicarCombo(idSitioIa(sitioId), idComboIa(comboId), opcionesComboIa(opciones)),
@@ -2634,6 +2669,8 @@ export function registrarIpc(
   let clienteHttp: ClienteHttp | null = opciones.clienteHttp ?? null;
   const servidorEjemplo = opciones.servidorEjemplo ?? new ServidorEjemplo();
   let laboratorioGit: LaboratorioGit | null = opciones.laboratorioGit ?? null;
+  let lobo: AsistenteLobo | null = null;
+  const peticionesLobo = new Map<string, AbortController>();
   const contexto: Omit<Contexto, 'emisor'> = {
     ...sistema,
     elegidas,
@@ -2661,6 +2698,8 @@ export function registrarIpc(
     aplicarPreferencias: opciones.aplicarPreferencias ?? (() => undefined),
     alCambiarWorkspaces: opciones.alCambiarWorkspaces ?? (() => undefined),
     alCambiarEditorSinGuardar: opciones.alCambiarEditorSinGuardar ?? (() => undefined),
+    lobo: () => (lobo ??= nucleo.crearLobo(manualEmbebido(), opciones.versionApp ?? '')),
+    peticionesLobo,
   };
   for (const [ruta, fn] of Object.entries(TABLA) as [RutaIpc, Manejador][]) {
     ipcMain.handle(`${PREFIJO_CANAL}${ruta}`, async (e, ...args) => {
@@ -2686,6 +2725,8 @@ export function registrarIpc(
   );
   return () => {
     bajas.forEach((b) => b());
+    for (const c of peticionesLobo.values()) c.abort();
+    peticionesLobo.clear();
     seguimientos.dejarTodo();
     contenedores.dejarTodo();
     void servidorEjemplo.detener();

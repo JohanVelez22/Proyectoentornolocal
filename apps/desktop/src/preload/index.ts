@@ -237,6 +237,11 @@ const api: ApiEntorno = {
     abrirCaMovil: (ip) => invocar('lan.abrirCaMovil', ip),
     cerrarCaMovil: () => invocar('lan.cerrarCaMovil'),
   },
+  lobo: {
+    estado: () => invocar('lobo.estado'),
+    preguntar: (peticion) => invocar('lobo.preguntar', peticion),
+    cancelar: (id) => invocar('lobo.cancelar', id),
+  },
   ia: {
     modelos: () => invocar('ia.modelos'),
     descargar: (nombre) => invocar('ia.descargar', nombre),

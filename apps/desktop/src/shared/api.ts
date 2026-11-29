@@ -286,6 +286,8 @@ import type {
   ProgresoEscaneoRed,
   ProgresoVelocidad,
   EstadoActualizador,
+  EstadoLobo,
+  ResultadoLobo,
 } from '@pel/core';
 import type {
   EstadoCapturaUi,
@@ -1177,6 +1179,23 @@ export interface ApiEntorno {
     /** Abre el servidor temporal de `ca.crt` (solo ese archivo, 10 minutos como máximo). */
     abrirCaMovil(ip?: string): Promise<CaMovilAbierta>;
     cerrarCaMovil(): Promise<void>;
+  };
+  /** Lobo (F10): asistente flotante de solo lectura sobre WolfCore Dev. */
+  lobo: {
+    /** Qué hay disponible: el modelo local y los proveedores (sin claves). */
+    estado(): Promise<EstadoLobo>;
+    /**
+     * Una pregunta. `id` lo elige la ventana (sirve para cancelarla). Sin `proveedorId` se usa el
+     * Ollama local; con uno que sale del equipo hace falta `confirmadoNube: true`. Nunca lleva claves.
+     */
+    preguntar(peticion: {
+      id: string;
+      pregunta: string;
+      proveedorId: string | null;
+      confirmadoNube?: boolean;
+      idioma: string;
+    }): Promise<ResultadoLobo>;
+    cancelar(id: string): Promise<void>;
   };
   ia: {
     modelos(): Promise<ModeloOllama[]>;
@@ -2388,6 +2407,9 @@ export const RUTAS_IPC = [
   'ia.comboVistaPrevia',
   'ia.comboProbar',
   'ia.comboAplicar',
+  'lobo.estado',
+  'lobo.preguntar',
+  'lobo.cancelar',
   'agentes.estado',
   'agentes.version',
   'agentes.instalar',
