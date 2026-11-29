@@ -2035,6 +2035,29 @@ describe('IPC de la Etapa B', () => {
         ).ok,
       ).toBe(true);
       expect((await llamar('herramientas.tamanoRedimensionado', 5, null)).ok).toBe(false);
+      // B4: los números se validan en el proceso principal, antes del núcleo.
+      const buena = { tipo: 'pixeles', ancho: 10, mantener: true };
+      for (const [o, m] of [
+        [{ ancho: 0, alto: 2 }, buena],
+        [{ ancho: 2, alto: 99999 }, buena],
+        [{ ancho: 2.5, alto: 2 }, buena],
+        [{ ancho: '2', alto: 2 }, buena],
+        [
+          { ancho: 2, alto: 2 },
+          { tipo: 'pixeles', ancho: 0, mantener: true },
+        ],
+        [
+          { ancho: 2, alto: 2 },
+          { tipo: 'pixeles', alto: '5', mantener: true },
+        ],
+        [
+          { ancho: 2, alto: 2 },
+          { tipo: 'pixeles', ancho: 99999, mantener: true },
+        ],
+      ] as const) {
+        expect((await llamar('herramientas.tamanoRedimensionado', o, m)).ok).toBe(false);
+      }
+      expect(f['tamanoRedimensionado']).toHaveBeenCalledTimes(1);
     } finally {
       rmSync(carpeta, { recursive: true, force: true });
     }

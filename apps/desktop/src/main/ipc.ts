@@ -2085,11 +2085,19 @@ const TABLA: Record<RutaIpc, Manejador> = {
     ),
   // Tanda de imágenes (IMG): el cálculo del tamaño es puro; la copia sale junto a un original
   // elegido en un diálogo y el SVG pasa por la lista permitida del núcleo antes de escribirse.
-  'herramientas.tamanoRedimensionado': (n, _s, origen, modo) =>
-    n.tamanoRedimensionado(
-      objetoPlano<{ ancho: number; alto: number }>(origen, 'origen'),
-      objetoPlano<ModoRedimension>(modo, 'modo'),
-    ),
+  'herramientas.tamanoRedimensionado': (n, _s, origen, modo) => {
+    const o = objetoPlano<Record<string, unknown>>(origen, 'origen');
+    const m = objetoPlano<Record<string, unknown>>(modo, 'modo');
+    const lado = (v: unknown, nombre: string): number =>
+      enteroEn(v, 1, LIMITES_IMAGEN.ladoMax, nombre);
+    // Las medidas en píxeles se acotan aquí; el resto (porcentaje, DPI) las revisa el núcleo.
+    if (m['ancho'] !== undefined) lado(m['ancho'], 'ancho');
+    if (m['alto'] !== undefined) lado(m['alto'], 'alto');
+    return n.tamanoRedimensionado(
+      { ancho: lado(o['ancho'], 'ancho'), alto: lado(o['alto'], 'alto') },
+      m as unknown as ModoRedimension,
+    );
+  },
   'herramientas.guardarImagenJunto': (n, s, origen, sufijo, datos) =>
     n.guardarImagenJunto(
       s.elegidas.exigir(origen, 'archivo'),
