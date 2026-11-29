@@ -74,16 +74,17 @@ function preguntarALobo(): void {
   lobo.borrador = consulta.value.trim();
 }
 
-/** Lleva el texto a la sección del `#ancla` de la ruta (o al comienzo del capítulo). */
+/** Lleva el texto a la sección del `#ancla` de la ruta o, sin ella, al comienzo de la pantalla. */
 async function irAlAncla(): Promise<void> {
   await nextTick();
   const ancla = route.hash.replace(/^#/, '');
   const destino = ancla ? articulo.value?.querySelector(`[id="${CSS.escape(ancla)}"]`) : null;
   if (destino) destino.scrollIntoView({ block: 'start' });
-  else articulo.value?.scrollIntoView({ block: 'start' });
+  else document.querySelector('.contenido .n-scrollbar-container')?.scrollTo({ top: 0 });
 }
+// Solo al cambiar de capítulo o de ancla (no al empezar a buscar: la búsqueda no mueve la página).
 watch(
-  () => [idCapitulo.value, route.hash, buscando.value],
+  () => [idCapitulo.value, route.hash],
   () => void irAlAncla(),
 );
 
