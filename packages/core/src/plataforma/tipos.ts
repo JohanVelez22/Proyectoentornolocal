@@ -7,6 +7,7 @@ import type {
 import type { PerfilRed, ReglasEntrada } from './firewallWin';
 import type { Readable } from 'node:stream';
 import type { EdicionWindows } from './edicionWin';
+import type { ResultadoWsl } from './wslWin';
 import type { EntornoVirtualizado } from './virtualizacionWin';
 import type { LanzadorOculto } from './lanzarOculto';
 import type { InfoEquipo } from '../equipo/tipos';
@@ -391,6 +392,8 @@ export interface CapacidadesPlataforma {
    * trata un fallo como "todos abiertos" (nunca se limpia a ciegas).
    */
   navegadoresAbiertos(): Promise<NavegadorLimpieza[]>;
+  /** WSL (F12): distribuciones por `wsl.exe --list --verbose`. Solo lee; no arranca nada. */
+  wslDistribuciones(): Promise<ResultadoWsl>;
   /**
    * Edición de Windows (F12): solo lee `EditionID`; null si no se pudo leer o no es Windows.
    * Nunca escribe ni toca claves de licencia.

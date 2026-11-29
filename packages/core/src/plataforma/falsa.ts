@@ -59,6 +59,7 @@ import type {
   UnidadDisco,
 } from './tipos';
 import type { EdicionWindows } from './edicionWin';
+import type { ResultadoWsl } from './wslWin';
 
 export interface OpcionesPlataformaFalsa {
   carpetaDatos?: string;
@@ -585,6 +586,13 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   async rutasLimpieza(): Promise<RutasCategoriaLimpieza[]> {
     return this.limpieza.map((c) => ({ ...c, rutas: [...c.rutas] }));
+  }
+
+  /** Lo que devuelve wslDistribuciones (por defecto, WSL no disponible). */
+  wslFalso: ResultadoWsl = { estado: 'no-disponible', ruta: null, distribuciones: [] };
+
+  async wslDistribuciones(): Promise<ResultadoWsl> {
+    return structuredClone(this.wslFalso);
   }
 
   /** Lo que devuelve edicionWindows (por defecto, Pro). */

@@ -1140,6 +1140,8 @@ describe('registrarIpc', () => {
         'herramientas.guardarSvg',
         'herramientas.mejoraEstado',
         'herramientas.edicionWindows',
+        'herramientas.wslEstado',
+        'herramientas.wslAbrir',
         'herramientas.regionEstado',
         'herramientas.regionAbrir',
         'herramientas.regionCerrar',

@@ -64,6 +64,7 @@ import type {
   EstadoMejora,
   EstadoOhMyPosh,
   EdicionWindows,
+  ResultadoWsl,
   EstadoRegion,
   SesionRegion,
   IdPerfilPowerShell,
@@ -1794,6 +1795,10 @@ export interface ApiEntorno {
     mejoraEstado(): Promise<EstadoMejora>;
     /** Edición de Windows (F12, solo lectura de `EditionID`); null si no se pudo leer. */
     edicionWindows(): Promise<EdicionWindows | null>;
+    /** WSL (F12): distribuciones (`wsl.exe --list --verbose`). Solo lee; no arranca nada. */
+    wslEstado(): Promise<ResultadoWsl>;
+    /** Abre la terminal externa configurada dentro de una distribución de la lista (no interna). */
+    wslAbrir(distro: string): Promise<void>;
     /** Simular región (F11): navegadores instalados y sesiones abiertas (perfiles temporales). */
     regionEstado(): Promise<EstadoRegion>;
     /** Abre Chrome o Edge en un perfil temporal con el idioma, la zona y la ubicación del país. */
@@ -2585,6 +2590,8 @@ export const RUTAS_IPC = [
   'herramientas.guardarSvg',
   'herramientas.mejoraEstado',
   'herramientas.edicionWindows',
+  'herramientas.wslEstado',
+  'herramientas.wslAbrir',
   'herramientas.regionEstado',
   'herramientas.regionAbrir',
   'herramientas.regionCerrar',

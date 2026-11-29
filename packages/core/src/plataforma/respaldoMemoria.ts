@@ -26,6 +26,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'navegadoresAbiertos'
   | 'navegadoresRegion'
   | 'edicionWindows'
+  | 'wslDistribuciones'
   | 'esAdministrador'
   | 'unidadesLocales'
   | 'infoEquipo'
@@ -68,6 +69,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   navegadoresAbiertos: async () => [],
   navegadoresRegion: async () => [],
   edicionWindows: async () => null,
+  wslDistribuciones: async () => ({ estado: 'no-disponible', ruta: null, distribuciones: [] }),
   esAdministrador: async () => false,
   unidadesLocales: async () => [],
   infoEquipo: async () => equipoDesconocido(),

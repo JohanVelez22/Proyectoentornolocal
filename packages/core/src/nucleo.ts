@@ -410,6 +410,8 @@ import {
 } from './herramientas/ohMyPosh';
 import { carpetaDocumentos, fuentesInstaladas, hayNerdFont } from './plataforma/ohMyPoshWin';
 import type { EdicionWindows } from './plataforma/edicionWin';
+import type { ResultadoWsl } from './plataforma/wslWin';
+import { Wsl } from './wsl/wsl';
 import { SimularRegion, type EstadoRegion, type SesionRegion } from './region/simular';
 import { homedir } from 'node:os';
 import {
@@ -3009,6 +3011,27 @@ export class Nucleo {
       navegadores: () => this.plataforma.navegadoresRegion(),
     });
     return this.regionServ;
+  }
+
+  private wslServ?: Wsl;
+
+  /** WSL mínimo (F12): lista de distribuciones y terminal dentro de una. */
+  private wsl(): Wsl {
+    this.wslServ ??= new Wsl({
+      listar: () => this.plataforma.wslDistribuciones(),
+      abrirTerminal: (cwd, o) => this.plataforma.abrirTerminal(cwd, o),
+      inicio: this.plataforma.carpetaInicio(),
+      terminalPorDefecto: async () => (await this.config.leer()).herramientas.terminal,
+    });
+    return this.wslServ;
+  }
+
+  wslEstado(): Promise<ResultadoWsl> {
+    return this.wsl().estado();
+  }
+
+  wslAbrir(distro: unknown, terminal?: IdTerminal | null): Promise<void> {
+    return this.wsl().abrir(distro, terminal);
   }
 
   /** Edición de Windows (F12, solo lectura); null si no se pudo leer. */

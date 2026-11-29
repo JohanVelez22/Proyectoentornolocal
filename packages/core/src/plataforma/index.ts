@@ -144,6 +144,7 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'navegadoresAbiertos',
   'navegadoresRegion',
   'edicionWindows',
+  'wslDistribuciones',
   'esAdministrador',
   'unidadesLocales',
   'infoEquipo',

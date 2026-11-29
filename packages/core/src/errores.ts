@@ -375,6 +375,9 @@ export const PARAMETROS_ERROR = {
   // terminal
   'terminal.no_abrio': [],
   'terminal.no_instalada': ['nombre'],
+  // F12: WSL
+  'wsl.no_disponible': [],
+  'wsl.distro_invalida': [],
   // F11: simular región
   'region.pais_invalido': [],
   'region.navegador_no_disponible': [],

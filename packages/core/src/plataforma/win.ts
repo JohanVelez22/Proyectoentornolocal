@@ -64,6 +64,7 @@ import {
   type ReglaPorRestaurar,
   type RegistroProtegido,
 } from './firewallCambiosWin';
+import { listarWsl, type ResultadoWsl } from './wslWin';
 import { leerEdicionWindows, type EdicionWindows } from './edicionWin';
 import { navegadoresRegionWindows } from './navegadoresRegionWin';
 import { crearLanzadorOculto, type LanzadorOculto } from './lanzarOculto';
@@ -1248,6 +1249,11 @@ export class PlataformaWindows implements PlataformaCompleta {
   async navegadoresAbiertos(): Promise<NavegadorLimpieza[]> {
     const procesos = await this.procesosUsuario().listar();
     return navegadoresDeProcesos(procesos.map((p) => p.nombre));
+  }
+
+  /** WSL: lista de distribuciones (solo lectura, `wsl.exe` de System32). */
+  wslDistribuciones(): Promise<ResultadoWsl> {
+    return listarWsl(this.entorno, this.existeRuta);
   }
 
   /** Edición de Windows (solo lectura de `EditionID`, sin administrador). */

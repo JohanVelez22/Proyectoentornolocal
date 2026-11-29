@@ -2192,6 +2192,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // Instalar nunca confirma «sin huella». Nada de esto ejecuta el perfil.
   // Edición de Windows (F12): solo lectura, sin argumentos.
   'herramientas.edicionWindows': (n) => n.edicionWindows(),
+  // WSL (F12): la distribución se vuelve a comprobar contra la lista de WSL en el núcleo.
+  'herramientas.wslEstado': (n) => n.wslEstado(),
+  'herramientas.wslAbrir': (n, _s, distro) =>
+    n.wslAbrir(textoAcotado(distro, 1, 64, 'distribucion')),
   // Simular región (F11): claves cerradas; el núcleo vuelve a validar país, navegador y URL.
   'herramientas.regionEstado': (n) => n.regionEstado(),
   'herramientas.regionAbrir': (n, _s, datos) => n.regionAbrir(datosRegion(datos)),

@@ -204,6 +204,8 @@ export * from './herramientas/svgGuardar';
 export * from './herramientas/mejoraIa';
 export * from './herramientas/ohMyPosh';
 export * from './region/simular';
+export * from './wsl/wsl';
+export type { DistroWsl, EstadoWsl, ResultadoWsl } from './plataforma/wslWin';
 export type { ClaseEdicion, EdicionWindows } from './plataforma/edicionWin';
 export { PAISES_REGION, paisRegion, type PaisRegion } from './region/paises';
 export * from './herramientas/infoArchivo';

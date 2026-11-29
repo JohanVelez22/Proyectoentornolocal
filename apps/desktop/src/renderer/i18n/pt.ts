@@ -463,6 +463,8 @@ export const pt: Textos = {
       'region.no_abrio':
         'Não foi possível abrir o navegador com a região simulada. Nada foi alterado e o perfil temporário foi apagado.',
       'region.sesion_inexistente': 'Essa sessão não existe mais.',
+      'wsl.no_disponible': 'O WSL não está disponível neste computador.',
+      'wsl.distro_invalida': 'Essa distribuição não existe ou não pode ser aberta.',
       'terminal.invalida': 'Esse terminal não é válido.',
       'terminal.powershell_restringido':
         'O PowerShell está em modo de linguagem restrito neste computador (política da organização ou AppLocker): o WolfCore Dev não consegue abrir o terminal. Abra-o você mesmo na pasta do projeto.',
