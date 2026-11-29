@@ -117,7 +117,13 @@ export interface DepsProcesosProyecto extends DepsEntorno {
    * Cada cuánto se mira: `intervaloMs` (por omisión 1 s) mientras algún proceso lleve menos de
    * `rapidoMs` (60 s) encendido y `intervaloLentoMs` (12 s) después. Pruebas.
    */
-  vigilancia?: { intervaloMs?: number; intervaloLentoMs?: number; rapidoMs?: number };
+  vigilancia?: {
+    intervaloMs?: number;
+    intervaloLentoMs?: number;
+    rapidoMs?: number;
+    /** Primera comprobación de un proceso nuevo (300 ms). */
+    primeraMs?: number;
+  };
 }
 
 /** Escuchas de herramientas de desarrollo que se abren solas: cómo cerrarlas. */
@@ -145,6 +151,8 @@ interface Vigilado {
   proceso: ProcesoProyecto;
   gen: number;
   desde: number;
+  /** Ya tuvo su primera comprobación de puertos (la rápida, a los ~300 ms). */
+  revisado: boolean;
 }
 
 /** Tipos de sitio cuyo proceso destino del proxy debe escuchar solo en local. */
@@ -299,7 +307,12 @@ export class ProcesosProyecto {
    * y de la tabla de procesos por pasada, sea cual sea el número de procesos vigilados.
    */
   private vigilar(id: string, gen: number, sitio: Sitio, proceso: ProcesoProyecto): void {
-    this.vigilados.set(id, { sitio, proceso, gen, desde: Date.now() });
+    this.vigilados.set(id, { sitio, proceso, gen, desde: Date.now(), revisado: false });
+    // Un proceso nuevo pide una primera comprobación pronta: se adelanta el temporizador.
+    if (this.temporizadorVigilancia !== null) {
+      clearTimeout(this.temporizadorVigilancia);
+      this.temporizadorVigilancia = null;
+    }
     this.programarVigilancia();
   }
 
@@ -309,6 +322,7 @@ export class ProcesosProyecto {
       intervaloMs = 1000,
       intervaloLentoMs = 12_000,
       rapidoMs = 60_000,
+      primeraMs = 300,
     } = this.d.vigilancia ?? {};
     const ahora = Date.now();
     const joven =
@@ -322,7 +336,11 @@ export class ProcesosProyecto {
           this.programarVigilancia();
         });
       },
-      joven ? intervaloMs : intervaloLentoMs,
+      [...this.vigilados.values()].some((v) => !v.revisado)
+        ? Math.min(primeraMs, intervaloMs)
+        : joven
+          ? intervaloMs
+          : intervaloLentoMs,
     );
     t.unref?.();
     this.temporizadorVigilancia = t;
@@ -339,6 +357,7 @@ export class ProcesosProyecto {
       const sup = this.d.supervisor;
       const activos: { id: string; v: Vigilado; pid: number }[] = [];
       for (const [id, v] of this.vigilados) {
+        v.revisado = true;
         const estado = sup.estado(id);
         if (
           (this.generacion.get(id) ?? 0) !== v.gen ||

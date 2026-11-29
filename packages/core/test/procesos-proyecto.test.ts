@@ -977,6 +977,25 @@ describe('D47: precarga de Node y vigilancia de las escuchas', () => {
     expect(a.sup.detenidos).toEqual(['proy-demo-servidor']);
   });
 
+  it('F5: la primera comprobación de puertos llega a los ~300 ms, antes del intervalo normal', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const f = falsas(() => [fila('0.0.0.0', 8080)]);
+    const a = await armar({
+      sitio: { tipo: 'go' },
+      procesos: [vigilado()],
+      extra: {
+        escuchas: f.escuchas,
+        vigilancia: { intervaloMs: 1000, intervaloLentoMs: 12_000, rapidoMs: 60_000 },
+      },
+    });
+    await a.procesos.iniciar('demo', 'servidor');
+    await vi.advanceTimersByTimeAsync(250);
+    expect(f.tomas.length).toBe(0);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(f.tomas.length).toBe(1);
+    expect(a.sup.detenidos).toEqual(['proy-demo-servidor']);
+  });
+
   it('I2: tras un reinicio automático (otro PID) se sigue vigilando y se corta', async () => {
     const f = falsas((pid) => (pid === 5555 ? [fila('0.0.0.0', 8123, pid)] : []));
     const a = await armar({
