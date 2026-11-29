@@ -1,0 +1,63 @@
+/**
+ * Resumen del estado de la app que Lobo puede ver (F10): solo lectura, mínimo y saneado. Sin
+ * rutas, sin `.env`, sin claves, sin mensajes libres de los servicios y con tope de tamaño. Hacia
+ * un proveedor que sale del equipo, además, sin nombres de proyectos ni de bases: solo recuentos.
+ */
+import { enmascararSecretos } from '../patronesSecretos';
+import { sinControles } from './seguridad';
+
+export const MAX_ESTADO = 1500;
+const MAX_NOMBRE = 40;
+const MAX_PROYECTOS_LOCAL = 15;
+
+export interface EntradaEstado {
+  version: string;
+  servicios: { nombre: string; estado: string; version: string | null }[];
+  proyectos: { nombre: string; tipo: string }[];
+  basesCantidad?: number;
+}
+
+/** Una línea corta de texto plano: sin rutas, sin secretos, sin saltos ni marcas de delimitador. */
+function limpiar(t: string): string {
+  const sinRutas = t
+    .replace(/[A-Za-z]:[\\/][^\s,;]*/g, '')
+    .replace(/(?:^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, ' ')
+    .replace(/\\\\[^\s,;]+/g, '');
+  const uno = sinControles(enmascararSecretos(sinRutas))
+    .replace(/[<>[\]{}`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return uno.length > MAX_NOMBRE ? `${uno.slice(0, MAX_NOMBRE)}…` : uno;
+}
+
+export function resumenEstado(e: EntradaEstado, destino: 'local' | 'nube'): string {
+  const lineas: string[] = [`WolfCore Dev ${limpiar(e.version)}`];
+  const encendidos = e.servicios.filter((s) => s.estado === 'encendido').length;
+  lineas.push(`Servicios: ${encendidos} encendidos de ${e.servicios.length}.`);
+  for (const s of e.servicios.slice(0, 30)) {
+    const v = s.version ? ` ${limpiar(s.version)}` : '';
+    lineas.push(`- ${limpiar(s.nombre)}${v}: ${limpiar(s.estado)}`);
+  }
+  lineas.push(`Proyectos: ${e.proyectos.length}.`);
+  const porTipo = new Map<string, number>();
+  for (const p of e.proyectos) {
+    const tipo = limpiar(p.tipo) || 'otro';
+    porTipo.set(tipo, (porTipo.get(tipo) ?? 0) + 1);
+  }
+  if (porTipo.size > 0) {
+    lineas.push(`Tipos de proyecto: ${[...porTipo].map(([t, n]) => `${t} (${n})`).join(', ')}`);
+  }
+  if (destino === 'local') {
+    for (const p of e.proyectos.slice(0, MAX_PROYECTOS_LOCAL)) {
+      const nombre = limpiar(p.nombre);
+      if (nombre) lineas.push(`- Proyecto: ${nombre}`);
+    }
+  }
+  if (e.basesCantidad !== undefined) lineas.push(`Bases de datos: ${e.basesCantidad}.`);
+  let texto = '';
+  for (const l of lineas) {
+    if (texto.length + l.length + 1 > MAX_ESTADO) break;
+    texto += `${texto ? '\n' : ''}${l}`;
+  }
+  return texto;
+}
