@@ -62,3 +62,24 @@ describe('empaquetado del conversor', () => {
     }
   });
 });
+
+describe('empaquetado de koffi (F8, Job Object)', () => {
+  const yml = readFileSync(path.join(__dirname, '..', 'electron-builder.yml'), 'utf8');
+  const lee = (...partes: string[]): { dependencies: Record<string, string> } =>
+    JSON.parse(readFileSync(path.join(...partes, 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
+
+  it('koffi va con la misma versión fija en la app y en el núcleo', () => {
+    expect(lee(__dirname, '..').dependencies['koffi']).toBe('2.16.3');
+    expect(lee(raiz, 'packages', 'core').dependencies['koffi']).toBe('2.16.3');
+  });
+
+  it('su binario va fuera del .asar y solo se empaqueta el de Windows x64', () => {
+    expect(yml).toMatch(/^\s+-\s+node_modules\/koffi\/\*\*\s*$/m);
+    expect(yml).toContain("'!node_modules/koffi/build/koffi/!(win32_x64)/**'");
+    expect(
+      existsSync(path.join(modulos, 'koffi', 'build', 'koffi', 'win32_x64', 'koffi.node')),
+    ).toBe(true);
+  });
+});

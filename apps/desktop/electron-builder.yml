@@ -5,9 +5,15 @@ directories:
   buildResources: resources
 files:
   - out/**
+  # koffi (F8, Job Object de los túneles): solo el binario de Windows x64; los de las otras 17
+  # plataformas (26 MB) no se empaquetan. El código de koffi lo carga con `import('koffi')`.
+  - '!node_modules/koffi/build/koffi/!(win32_x64)/**'
+  - '!node_modules/koffi/{doc,src,vendor}/**'
 # El hilo de trabajo de la auditoría de contraseñas carga bcryptjs por su ruta absoluta desde un
 # `Worker` con `eval`: fuera del .asar para que la ruta sea la de un archivo real.
 asarUnpack:
+  # El .node de koffi (F8) tiene que ser un archivo real.
+  - node_modules/koffi/**
   - node_modules/bcryptjs/**
   # pdf-lib (D33) y sus dependencias también: el hilo que optimiza PDF las carga igual.
   # El conversor de documentos (D34) corre en un `Worker` con `eval` que carga mammoth, exceljs y
