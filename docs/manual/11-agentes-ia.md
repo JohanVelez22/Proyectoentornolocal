@@ -43,6 +43,24 @@ La pantalla **IA** reúne en tres pestañas (**Agentes**, **Nube** y **Modelos l
 
 En el panel Git de cualquier tarjeta en **Proyectos**, puede pedir una sugerencia de mensaje de commit con un proveedor configurado: WolfCore Dev envía únicamente el `git diff --cached` (excluyendo `.env*`, claves y binarios, hasta 20 000 caracteres) y le deja editar el texto antes de confirmar. **Hacer commit** nunca ejecuta `git add` ni `git push`.
 
+### 6. Reglas de IA para un proyecto (`IA → Reglas`)
+
+Escribe las reglas de WolfCore Dev (servicios solo en `127.0.0.1`, uso de la CLI `wolf`, el `.env` no se sube, nada de claves en archivos) en el archivo que leen los agentes: `AGENTS.md`, `CLAUDE.md` o `.cursor/rules/wolfcore.mdc`.
+
+1. Elija el proyecto, el archivo y el idioma del texto.
+2. Pulse **Ver vista previa**: se muestran las líneas que cambian. El texto de las reglas nunca incluye claves ni rutas de sus datos.
+3. Pulse **Escribir en el proyecto** y confirme. Solo cambia el bloque entre las marcas `WolfCore Dev reglas`; lo suyo no se toca. Antes se guarda una copia con fecha del archivo anterior (las 5 más nuevas por proyecto y archivo).
+4. Para deshacerlo, elija **Quitar el bloque**: tiene la misma vista previa, confirmación y copia.
+
+Si el archivo cambió entre la vista previa y la escritura, no se escribe nada: vuelva a mirar la vista previa. Si las marcas están incompletas o repetidas, arréglelas a mano.
+
+### 7. Combos de IA (`IA → Combos`)
+
+Un combo agrupa un proveedor (de **Nube**), un modelo y un agente, y hasta 3 proveedores de **respaldo** por si el principal falla.
+
+- **Aplicar a un proyecto** escribe en su `.env` el bloque de IA (URL base, `AI_MODEL`, `AI_AGENT`) **sin ninguna clave**. Las claves siguen en el almacén cifrado; si su proyecto la necesita, use **Usar en un proyecto** en **Nube**, que pide su confirmación aparte. Hay vista previa y copia con fecha del `.env`.
+- **Probar la cadena** envía un mensaje fijo y muy corto (gasta tokens de su cuenta; nada de su proyecto) por la cadena: un intento por proveedor, hasta 20 s cada uno y 45 s en total. Pasa al siguiente si hay límite de cuota, falta de saldo, tiempo agotado o error del servidor o de la red, y avisa qué proveedor respondió y por qué falló cada uno.
+
 ## Ejemplo
 
 Quiere usar Claude Code en `mi-tienda.test` con acceso controlado a los logs y bases locales de WolfCore Dev:

@@ -144,6 +144,15 @@ Las releases de GitHub no bastan como prueba de autenticidad: alguien con acceso
 - **Qué queda atado a la firma:** antes de descargar, lo que electron-updater va a usar (`files` con url, sha512 y size, `path`, `packages`, sha512 de primer nivel y la versión) debe ser IDÉNTICO al `latest.yml` firmado; la etiqueta de la release debe ser `v<versión>`; cada archivo firmado debe traer sha512. Tras descargar, el sha512 del archivo bajado se compara con la entrada firmada que tiene su nombre; si no coincide se borra y no se da por listo (`actualizador.firma_invalida`).
 - Además: confirmación nativa (diálogo del proceso principal) antes de instalar, URLs de `latest.yml` solo relativas o https de GitHub, y `--publish never` en los scripts `dist*`.
 
+### 4.1e Hecho en F4 (2026-11-29, sin push)
+
+Plan: `docs/superpowers/plans/2026-11-29-etapa-f4.md`. Decisiones:
+
+- **Idea 14, reglas de IA:** `IA → Reglas` escribe o quita el bloque de WolfCore Dev (entre marcas `<!-- >>> WolfCore Dev reglas … -->`) en `AGENTS.md`, `CLAUDE.md` o `.cursor/rules/wolfcore.mdc`. Vista previa, huella (solo se escribe lo mostrado), `confirmado === true` en el núcleo, copia con fecha (5 por proyecto y archivo), escritura atómica, sin enlaces, tope de 1 MiB y marcas rotas = no se toca nada. El texto no lleva claves ni rutas de datos.
+- **Idea 15, combos:** `Config.ia.combos` (solo ids y modelo; tope de 50). Aplicar escribe el bloque `.env` de IA **sin variables `*_API_KEY`** y con `AI_AGENT`; la clave sigue en el almacén y sale solo por «Usar en un proyecto». Cadena de respaldo (hasta 3): «Probar la cadena» envía el texto fijo, un intento por proveedor, 20 s por intento y 45 s en total; pasa al siguiente por 429, saldo, tiempo, 5xx o red y avisa quién respondió. Un texto con aspecto de secreto no sale nunca (`ia.combo_datos_sensibles`).
+- **Pruebas pendientes con el usuario:** escribir y quitar reglas en un proyecto de prueba (con un `AGENTS.md` propio) y mirar la vista previa y la copia en `respaldos`; aplicar un combo y revisar el `.env` (sin clave); «Probar la cadena» con un proveedor real y otro de respaldo (por ejemplo, con una clave mala en el principal) y ver el aviso del que respondió.
+- La idea 31 (redimensionar imágenes) va en una tanda de imágenes aparte.
+
 ### 4.2 Etapa F (solo Windows, primero)
 
 Del plan de etapas (`docs/superpowers/roadmap/2026-11-19-plan-etapas.md`) más lo que salió de la Etapa D:
