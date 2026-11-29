@@ -16,6 +16,7 @@ export const SECCIONES_AJUSTES = [
   'captura',
   'mcp',
   'perfiles',
+  'actualizaciones',
   'acerca',
 ] as const;
 export type SeccionAjustes = (typeof SECCIONES_AJUSTES)[number];

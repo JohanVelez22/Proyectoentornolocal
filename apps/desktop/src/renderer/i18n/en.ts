@@ -7363,4 +7363,33 @@ export const en: Textos = {
     seguridadBuzones: 'Notes on catchers and security',
     sinProveedores: 'No remote SMTP providers yet',
   },
+  actualizaciones: {
+    titulo: 'Updates',
+    dialogoTitulo: 'A new version of WolfCore Dev is available',
+    versiones: (actual: string, nueva: string) =>
+      `Installed version: ${actual}. New version: ${nueva}.`,
+    notas: 'What is new',
+    smartscreen:
+      'Windows may show a SmartScreen warning because WolfCore Dev is not yet signed with a code-signing certificate. The download is verified with a checksum (sha512) before it is installed.',
+    respaldo:
+      'Before installing, a backup of your settings is saved, without passwords or databases. Nothing is installed without your confirmation.',
+    masTarde: 'Later',
+    omitir: 'Skip this version',
+    actualizarAhora: 'Update now',
+    instalar: 'Install and restart',
+    descargando: (porcentaje: number) => `Downloading… ${porcentaje}%`,
+    lista:
+      'The update is downloaded and verified. When you install it, WolfCore Dev closes and opens again.',
+    ajustes: {
+      descripcion:
+        'WolfCore Dev only looks for new versions among those officially published on GitHub, and never installs one without your confirmation.',
+      buscarAlAbrir: 'Check for updates on startup',
+      buscarAhora: 'Check now',
+      alDia: 'WolfCore Dev is up to date.',
+      ultima: (fecha: string) => `Last checked: ${fecha}`,
+      nunca: 'It has not been checked yet.',
+      omitida: (version: string) => `Skipped version: ${version}`,
+      volverAvisar: 'Notify me again',
+    },
+  },
 };

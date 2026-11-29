@@ -2420,4 +2420,33 @@ export const itExtra: TextosParciales = {
   agentes: {
     notaMcpTitulo: 'Come si autenticano gli agenti sull’MCP',
   },
+  actualizaciones: {
+    titulo: 'Aggiornamenti',
+    dialogoTitulo: 'È disponibile una nuova versione di WolfCore Dev',
+    versiones: (actual: string, nueva: string) =>
+      `Versione installata: ${actual}. Nuova versione: ${nueva}.`,
+    notas: 'Novità',
+    smartscreen:
+      "Windows può mostrare un avviso di SmartScreen perché WolfCore Dev non è ancora firmato con un certificato di firma del codice. Il download viene verificato con un'impronta (sha512) prima dell'installazione.",
+    respaldo:
+      'Prima di installare viene salvato un backup delle sue impostazioni, senza password né database. Nulla viene installato senza la sua conferma.',
+    masTarde: 'Più tardi',
+    omitir: 'Salta questa versione',
+    actualizarAhora: 'Aggiorna ora',
+    instalar: 'Installa e riavvia',
+    descargando: (porcentaje: number) => `Download in corso… ${porcentaje}%`,
+    lista:
+      "L'aggiornamento è stato scaricato e verificato. Durante l'installazione, WolfCore Dev si chiude e si riapre.",
+    ajustes: {
+      descripcion:
+        'WolfCore Dev cerca nuove versioni solo tra quelle pubblicate ufficialmente su GitHub e non ne installa mai una senza la sua conferma.',
+      buscarAlAbrir: "Cerca aggiornamenti all'avvio",
+      buscarAhora: 'Cerca ora',
+      alDia: 'WolfCore Dev è aggiornato.',
+      ultima: (fecha: string) => `Ultimo controllo: ${fecha}`,
+      nunca: 'Non è stato ancora controllato.',
+      omitida: (version: string) => `Versione saltata: ${version}`,
+      volverAvisar: 'Avvisa di nuovo',
+    },
+  },
 };

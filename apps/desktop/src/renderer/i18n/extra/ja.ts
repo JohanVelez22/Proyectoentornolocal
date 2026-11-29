@@ -2339,4 +2339,33 @@ export const jaExtra: TextosParciales = {
   agentes: {
     notaMcpTitulo: 'エージェントが MCP で認証される仕組み',
   },
+  actualizaciones: {
+    titulo: 'アップデート',
+    dialogoTitulo: 'WolfCore Dev の新しいバージョンがあります',
+    versiones: (actual: string, nueva: string) =>
+      `インストール済みのバージョン: ${actual}。新しいバージョン: ${nueva}。`,
+    notas: '更新内容',
+    smartscreen:
+      'WolfCore Dev はまだコード署名証明書で署名されていないため、Windows が SmartScreen の警告を表示することがあります。ダウンロードは、インストール前にチェックサム（sha512）で検証されます。',
+    respaldo:
+      'インストールの前に、パスワードやデータベースを含まない設定のバックアップが保存されます。確認なしに何かがインストールされることはありません。',
+    masTarde: '後で',
+    omitir: 'このバージョンをスキップ',
+    actualizarAhora: '今すぐ更新',
+    instalar: 'インストールして再起動',
+    descargando: (porcentaje: number) => `ダウンロード中… ${porcentaje}%`,
+    lista:
+      '更新のダウンロードと検証が完了しました。インストールすると WolfCore Dev はいったん終了し、再び開きます。',
+    ajustes: {
+      descripcion:
+        'WolfCore Dev は GitHub で公式に公開されたバージョンの中からのみ新しいバージョンを探し、確認なしにインストールすることはありません。',
+      buscarAlAbrir: '起動時に更新を確認する',
+      buscarAhora: '今すぐ確認',
+      alDia: 'WolfCore Dev は最新です。',
+      ultima: (fecha: string) => `最終確認: ${fecha}`,
+      nunca: 'まだ確認していません。',
+      omitida: (version: string) => `スキップしたバージョン: ${version}`,
+      volverAvisar: '再び通知する',
+    },
+  },
 };

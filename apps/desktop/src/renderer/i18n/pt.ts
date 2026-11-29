@@ -7407,4 +7407,33 @@ export const pt: Textos = {
     seguridadBuzones: 'Notas sobre captadores e segurança',
     sinProveedores: 'Ainda não há provedores SMTP remotos',
   },
+  actualizaciones: {
+    titulo: 'Atualizações',
+    dialogoTitulo: 'Há uma nova versão do WolfCore Dev',
+    versiones: (actual: string, nueva: string) =>
+      `Versão instalada: ${actual}. Versão nova: ${nueva}.`,
+    notas: 'Novidades',
+    smartscreen:
+      'O Windows pode mostrar um aviso do SmartScreen porque o WolfCore Dev ainda não está assinado com um certificado de código. O download é verificado com uma impressão digital (sha512) antes de ser instalado.',
+    respaldo:
+      'Antes de instalar, é guardado um backup das suas configurações, sem senhas nem bancos de dados. Nada é instalado sem a sua confirmação.',
+    masTarde: 'Mais tarde',
+    omitir: 'Ignorar esta versão',
+    actualizarAhora: 'Atualizar agora',
+    instalar: 'Instalar e reiniciar',
+    descargando: (porcentaje: number) => `Baixando… ${porcentaje}%`,
+    lista:
+      'A atualização foi baixada e verificada. Ao instalar, o WolfCore Dev fecha e abre novamente.',
+    ajustes: {
+      descripcion:
+        'O WolfCore Dev procura novas versões apenas entre as publicadas oficialmente no GitHub e nunca instala uma sem a sua confirmação.',
+      buscarAlAbrir: 'Procurar atualizações ao abrir',
+      buscarAhora: 'Procurar agora',
+      alDia: 'O WolfCore Dev está atualizado.',
+      ultima: (fecha: string) => `Última verificação: ${fecha}`,
+      nunca: 'Ainda não foi verificado.',
+      omitida: (version: string) => `Versão ignorada: ${version}`,
+      volverAvisar: 'Avisar novamente',
+    },
+  },
 };

@@ -43,6 +43,7 @@ import TituloSeccion from '../componentes/TituloSeccion.vue';
 import SeccionApariencia from '../componentes/SeccionApariencia.vue';
 import SeccionAvisos from '../componentes/SeccionAvisos.vue';
 import SeccionCaptura from '../componentes/SeccionCaptura.vue';
+import SeccionActualizaciones from '../componentes/SeccionActualizaciones.vue';
 import SeccionCli from '../componentes/SeccionCli.vue';
 import SeccionMcp from '../componentes/SeccionMcp.vue';
 import SeccionPerfiles from '../componentes/SeccionPerfiles.vue';
@@ -76,6 +77,7 @@ const etiquetas = computed<Record<SeccionAjustes, string>>(() => ({
   servicios: t.servicios,
   https: th.titulo,
   herramientas: tt.titulo,
+  actualizaciones: textos.actualizaciones.titulo,
   cli: textos.cli.titulo,
   captura: textos.captura.ajustes.titulo,
   mcp: textos.mcp.titulo,
@@ -657,6 +659,8 @@ async function aplicarPath(activar: boolean): Promise<void> {
       <SeccionMcp />
 
       <SeccionPerfiles />
+
+      <SeccionActualizaciones />
 
       <section id="ajustes-acerca" class="seccion-ajustes">
         <NCard size="small" class="tarjeta">

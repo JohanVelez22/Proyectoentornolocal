@@ -2401,4 +2401,33 @@ export const ukExtra: TextosParciales = {
   agentes: {
     notaMcpTitulo: 'Як агенти автентифікуються в MCP',
   },
+  actualizaciones: {
+    titulo: 'Оновлення',
+    dialogoTitulo: 'Доступна нова версія WolfCore Dev',
+    versiones: (actual: string, nueva: string) =>
+      `Встановлена версія: ${actual}. Нова версія: ${nueva}.`,
+    notas: 'Що нового',
+    smartscreen:
+      'Windows може показати попередження SmartScreen, оскільки WolfCore Dev ще не підписано сертифікатом підпису коду. Перед встановленням завантаження перевіряється за контрольною сумою (sha512).',
+    respaldo:
+      'Перед встановленням зберігається резервна копія ваших налаштувань, без паролів і баз даних. Без вашого підтвердження нічого не встановлюється.',
+    masTarde: 'Пізніше',
+    omitir: 'Пропустити цю версію',
+    actualizarAhora: 'Оновити зараз',
+    instalar: 'Встановити й перезапустити',
+    descargando: (porcentaje: number) => `Завантаження… ${porcentaje}%`,
+    lista:
+      'Оновлення завантажено й перевірено. Під час встановлення WolfCore Dev закриється й відкриється знову.',
+    ajustes: {
+      descripcion:
+        'WolfCore Dev шукає нові версії лише серед офіційно опублікованих на GitHub і ніколи не встановлює їх без вашого підтвердження.',
+      buscarAlAbrir: 'Перевіряти оновлення під час запуску',
+      buscarAhora: 'Перевірити зараз',
+      alDia: 'WolfCore Dev оновлено до останньої версії.',
+      ultima: (fecha: string) => `Остання перевірка: ${fecha}`,
+      nunca: 'Перевірку ще не виконували.',
+      omitida: (version: string) => `Пропущена версія: ${version}`,
+      volverAvisar: 'Знову сповіщати',
+    },
+  },
 };

@@ -7396,6 +7396,35 @@ export const es = {
     seguridadBuzones: 'Notas sobre captadores y seguridad',
     sinProveedores: 'Aún no hay proveedores SMTP remotos',
   },
+  actualizaciones: {
+    titulo: 'Actualizaciones',
+    dialogoTitulo: 'Hay una versión nueva de WolfCore Dev',
+    versiones: (actual: string, nueva: string) =>
+      `Versión instalada: ${actual}. Versión nueva: ${nueva}.`,
+    notas: 'Novedades',
+    smartscreen:
+      'Windows puede mostrar una advertencia de SmartScreen porque WolfCore Dev todavía no está firmado con un certificado de código. La descarga se verifica con una huella (sha512) antes de instalarse.',
+    respaldo:
+      'Antes de instalar se guarda un respaldo de su configuración, sin contraseñas ni bases de datos. Nada se instala sin su confirmación.',
+    masTarde: 'Más tarde',
+    omitir: 'Omitir esta versión',
+    actualizarAhora: 'Actualizar ahora',
+    instalar: 'Instalar y reiniciar',
+    descargando: (porcentaje: number) => `Descargando… ${porcentaje} %`,
+    lista:
+      'La actualización está descargada y verificada. Al instalar, WolfCore Dev se cierra y se vuelve a abrir.',
+    ajustes: {
+      descripcion:
+        'WolfCore Dev busca versiones nuevas solo entre las publicadas oficialmente en GitHub y nunca instala una sin que usted lo confirme.',
+      buscarAlAbrir: 'Buscar actualizaciones al abrir',
+      buscarAhora: 'Buscar ahora',
+      alDia: 'WolfCore Dev está al día.',
+      ultima: (fecha: string) => `Última comprobación: ${fecha}`,
+      nunca: 'Todavía no se ha comprobado.',
+      omitida: (version: string) => `Versión omitida: ${version}`,
+      volverAvisar: 'Volver a avisar',
+    },
+  },
 };
 
 export type Textos = typeof es;

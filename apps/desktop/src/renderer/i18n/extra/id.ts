@@ -2324,4 +2324,33 @@ export const idExtra: TextosParciales = {
   agentes: {
     notaMcpTitulo: 'Cara agen mengautentikasi ke MCP',
   },
+  actualizaciones: {
+    titulo: 'Pembaruan',
+    dialogoTitulo: 'Tersedia versi baru WolfCore Dev',
+    versiones: (actual: string, nueva: string) =>
+      `Versi terpasang: ${actual}. Versi baru: ${nueva}.`,
+    notas: 'Yang baru',
+    smartscreen:
+      'Windows mungkin menampilkan peringatan SmartScreen karena WolfCore Dev belum ditandatangani dengan sertifikat penandatanganan kode. Unduhan diverifikasi dengan checksum (sha512) sebelum dipasang.',
+    respaldo:
+      'Sebelum memasang, cadangan pengaturan Anda disimpan, tanpa kata sandi dan basis data. Tidak ada yang dipasang tanpa konfirmasi Anda.',
+    masTarde: 'Nanti',
+    omitir: 'Lewati versi ini',
+    actualizarAhora: 'Perbarui sekarang',
+    instalar: 'Pasang dan mulai ulang',
+    descargando: (porcentaje: number) => `Mengunduh… ${porcentaje}%`,
+    lista:
+      'Pembaruan telah diunduh dan diverifikasi. Saat dipasang, WolfCore Dev ditutup lalu dibuka kembali.',
+    ajustes: {
+      descripcion:
+        'WolfCore Dev hanya mencari versi baru di antara yang dipublikasikan secara resmi di GitHub dan tidak pernah memasangnya tanpa konfirmasi Anda.',
+      buscarAlAbrir: 'Periksa pembaruan saat dibuka',
+      buscarAhora: 'Periksa sekarang',
+      alDia: 'WolfCore Dev sudah terbaru.',
+      ultima: (fecha: string) => `Terakhir diperiksa: ${fecha}`,
+      nunca: 'Belum diperiksa.',
+      omitida: (version: string) => `Versi yang dilewati: ${version}`,
+      volverAvisar: 'Beri tahu lagi',
+    },
+  },
 };

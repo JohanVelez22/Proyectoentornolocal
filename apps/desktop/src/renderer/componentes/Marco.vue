@@ -41,6 +41,7 @@ import AsistenteInicio from './AsistenteInicio.vue';
 import BotonMemoria from './BotonMemoria.vue';
 import CampanaAvisos from './CampanaAvisos.vue';
 import ConfirmacionMcp from './ConfirmacionMcp.vue';
+import DialogoActualizacion from './DialogoActualizacion.vue';
 import PanelAvisos from './PanelAvisos.vue';
 import PaletaComandos from './PaletaComandos.vue';
 import SoltarArchivos from './SoltarArchivos.vue';
@@ -354,6 +355,7 @@ onBeforeUnmount(() => {
     <!-- Confirmaciones del servidor MCP: una sola instancia para toda la ventana. -->
     <PanelAvisos v-model:visible="panelAvisos" @abrir="abrirAviso" />
     <ConfirmacionMcp />
+    <DialogoActualizacion />
     <PaletaComandos />
     <AsistenteInicio />
     <SoltarArchivos />

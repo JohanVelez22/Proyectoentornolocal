@@ -2218,4 +2218,32 @@ export const hiExtra: TextosParciales = {
   agentes: {
     notaMcpTitulo: 'एजेंट MCP पर कैसे प्रमाणित होते हैं',
   },
+  actualizaciones: {
+    titulo: 'अपडेट',
+    dialogoTitulo: 'WolfCore Dev का नया संस्करण उपलब्ध है',
+    versiones: (actual: string, nueva: string) =>
+      `इंस्टॉल किया संस्करण: ${actual}। नया संस्करण: ${nueva}।`,
+    notas: 'नया क्या है',
+    smartscreen:
+      'Windows SmartScreen चेतावनी दिखा सकता है, क्योंकि WolfCore Dev पर अभी कोड-साइनिंग प्रमाणपत्र से हस्ताक्षर नहीं हैं। इंस्टॉल से पहले डाउनलोड को चेकसम (sha512) से सत्यापित किया जाता है।',
+    respaldo:
+      'इंस्टॉल से पहले आपकी सेटिंग्स का बैकअप सहेजा जाता है, पासवर्ड और डेटाबेस के बिना। आपकी पुष्टि के बिना कुछ भी इंस्टॉल नहीं होता।',
+    masTarde: 'बाद में',
+    omitir: 'यह संस्करण छोड़ें',
+    actualizarAhora: 'अभी अपडेट करें',
+    instalar: 'इंस्टॉल करें और पुनः आरंभ करें',
+    descargando: (porcentaje: number) => `डाउनलोड हो रहा है… ${porcentaje}%`,
+    lista: 'अपडेट डाउनलोड और सत्यापित हो चुका है। इंस्टॉल करने पर WolfCore Dev बंद होकर फिर से खुलता है।',
+    ajustes: {
+      descripcion:
+        'WolfCore Dev केवल GitHub पर आधिकारिक रूप से प्रकाशित संस्करणों में नए संस्करण खोजता है और आपकी पुष्टि के बिना कभी कोई संस्करण इंस्टॉल नहीं करता।',
+      buscarAlAbrir: 'खोलते समय अपडेट खोजें',
+      buscarAhora: 'अभी खोजें',
+      alDia: 'WolfCore Dev अद्यतित है।',
+      ultima: (fecha: string) => `अंतिम जाँच: ${fecha}`,
+      nunca: 'अभी तक जाँच नहीं की गई है।',
+      omitida: (version: string) => `छोड़ा गया संस्करण: ${version}`,
+      volverAvisar: 'फिर से सूचित करें',
+    },
+  },
 };

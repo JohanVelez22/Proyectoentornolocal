@@ -7593,4 +7593,33 @@ export const fr: Textos = {
     seguridadBuzones: 'Remarques sur les capteurs et la sécurité',
     sinProveedores: 'Aucun fournisseur SMTP distant pour le moment',
   },
+  actualizaciones: {
+    titulo: 'Mises à jour',
+    dialogoTitulo: 'Une nouvelle version de WolfCore Dev est disponible',
+    versiones: (actual: string, nueva: string) =>
+      `Version installée : ${actual}. Nouvelle version : ${nueva}.`,
+    notas: 'Nouveautés',
+    smartscreen:
+      "Windows peut afficher un avertissement SmartScreen car WolfCore Dev n'est pas encore signé avec un certificat de signature de code. Le téléchargement est vérifié avec une empreinte (sha512) avant l'installation.",
+    respaldo:
+      "Avant l'installation, une sauvegarde de vos réglages est enregistrée, sans mots de passe ni bases de données. Rien n'est installé sans votre confirmation.",
+    masTarde: 'Plus tard',
+    omitir: 'Ignorer cette version',
+    actualizarAhora: 'Mettre à jour maintenant',
+    instalar: 'Installer et redémarrer',
+    descargando: (porcentaje: number) => `Téléchargement… ${porcentaje} %`,
+    lista:
+      "La mise à jour est téléchargée et vérifiée. À l'installation, WolfCore Dev se ferme puis se rouvre.",
+    ajustes: {
+      descripcion:
+        "WolfCore Dev ne cherche de nouvelles versions que parmi celles publiées officiellement sur GitHub et n'en installe jamais sans votre confirmation.",
+      buscarAlAbrir: 'Rechercher les mises à jour au démarrage',
+      buscarAhora: 'Rechercher maintenant',
+      alDia: 'WolfCore Dev est à jour.',
+      ultima: (fecha: string) => `Dernière vérification : ${fecha}`,
+      nunca: "Aucune vérification n'a encore été faite.",
+      omitida: (version: string) => `Version ignorée : ${version}`,
+      volverAvisar: 'Prévenir à nouveau',
+    },
+  },
 };

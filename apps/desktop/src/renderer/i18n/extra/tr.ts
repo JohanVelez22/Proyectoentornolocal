@@ -2319,4 +2319,32 @@ export const trExtra: TextosParciales = {
   agentes: {
     notaMcpTitulo: 'Ajanlar MCP’de nasıl kimlik doğrular',
   },
+  actualizaciones: {
+    titulo: 'Güncellemeler',
+    dialogoTitulo: 'WolfCore Dev için yeni bir sürüm var',
+    versiones: (actual: string, nueva: string) => `Yüklü sürüm: ${actual}. Yeni sürüm: ${nueva}.`,
+    notas: 'Yenilikler',
+    smartscreen:
+      'WolfCore Dev henüz bir kod imzalama sertifikasıyla imzalanmadığı için Windows bir SmartScreen uyarısı gösterebilir. İndirilen dosya, yüklenmeden önce bir sağlama toplamıyla (sha512) doğrulanır.',
+    respaldo:
+      'Yüklemeden önce ayarlarınızın bir yedeği, parolalar ve veritabanları olmadan kaydedilir. Onayınız olmadan hiçbir şey yüklenmez.',
+    masTarde: 'Daha sonra',
+    omitir: 'Bu sürümü atla',
+    actualizarAhora: 'Şimdi güncelle',
+    instalar: 'Yükle ve yeniden başlat',
+    descargando: (porcentaje: number) => `İndiriliyor… %${porcentaje}`,
+    lista:
+      'Güncelleme indirildi ve doğrulandı. Yükleme sırasında WolfCore Dev kapanır ve yeniden açılır.',
+    ajustes: {
+      descripcion:
+        "WolfCore Dev yeni sürümleri yalnızca GitHub'da resmî olarak yayımlananlar arasında arar ve onayınız olmadan hiçbirini yüklemez.",
+      buscarAlAbrir: 'Açılışta güncellemeleri denetle',
+      buscarAhora: 'Şimdi denetle',
+      alDia: 'WolfCore Dev güncel.',
+      ultima: (fecha: string) => `Son denetim: ${fecha}`,
+      nunca: 'Henüz denetlenmedi.',
+      omitida: (version: string) => `Atlanan sürüm: ${version}`,
+      volverAvisar: 'Yeniden bildir',
+    },
+  },
 };

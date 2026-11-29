@@ -1,0 +1,139 @@
+<script setup lang="ts">
+import { InformationCircleOutline } from '@vicons/ionicons5';
+import { NAlert, NButton, NIcon, NModal, NProgress } from 'naive-ui';
+import { computed, onBeforeUnmount, onMounted } from 'vue';
+import { textos } from '../i18n';
+import { useActualizador } from '../stores/actualizador';
+
+/**
+ * Ventana de «hay una versión nueva» (F3). Tres pasos y ninguno instala solo: «Actualizar ahora»
+ * descarga y verifica; «Instalar y reiniciar» es otro clic. Las notas vienen de GitHub y se pintan
+ * SIEMPRE como texto, nunca como HTML.
+ */
+const t = textos.actualizaciones;
+const act = useActualizador();
+
+onMounted(() => void act.iniciar());
+onBeforeUnmount(() => act.detener());
+
+const e = computed(() => act.estado);
+const visible = computed(
+  () =>
+    act.dialogo &&
+    e.value !== null &&
+    ['disponible', 'descargando', 'lista', 'error'].includes(e.value.fase),
+);
+const ocupadoDescarga = computed(
+  () => e.value?.fase === 'descargando' || act.ocupado === 'descargar',
+);
+</script>
+
+<template>
+  <NModal
+    :show="visible"
+    preset="card"
+    :title="t.dialogoTitulo"
+    size="small"
+    :bordered="false"
+    :mask-closable="false"
+    :close-on-esc="!ocupadoDescarga"
+    :closable="!ocupadoDescarga"
+    :style="{ width: '540px', maxWidth: 'calc(100vw - 32px)' }"
+    @update:show="(v: boolean) => !v && act.masTarde()"
+  >
+    <template v-if="e">
+      <p class="versiones">{{ t.versiones(e.actual, e.nueva ?? '') }}</p>
+      <div v-if="e.notas" class="notas" tabindex="0">
+        <strong>{{ t.notas }}</strong>
+        <div class="notas-texto">{{ e.notas }}</div>
+      </div>
+      <NAlert type="warning" :bordered="false" class="aviso">
+        <template #icon
+          ><NIcon><InformationCircleOutline /></NIcon
+        ></template>
+        {{ t.smartscreen }}
+      </NAlert>
+      <p class="nota">{{ t.respaldo }}</p>
+      <div v-if="e.fase === 'descargando'" class="progreso">
+        <NProgress type="line" :percentage="e.progreso" :show-indicator="false" />
+        <span>{{ t.descargando(e.progreso) }}</span>
+      </div>
+      <p v-else-if="e.fase === 'lista'" class="nota">{{ t.lista }}</p>
+      <NAlert v-if="act.errorTexto" type="error" :bordered="false" class="aviso">
+        {{ act.errorTexto }}
+      </NAlert>
+    </template>
+    <template #footer>
+      <div class="pie">
+        <NButton
+          v-if="e?.fase === 'disponible'"
+          quaternary
+          :disabled="act.ocupado !== null"
+          @click="act.omitir()"
+          >{{ t.omitir }}</NButton
+        >
+        <NButton
+          v-if="e?.fase !== 'descargando'"
+          :disabled="act.ocupado !== null"
+          @click="act.masTarde()"
+        >
+          {{ e?.fase === 'error' ? textos.acciones.cerrar : t.masTarde }}
+        </NButton>
+        <NButton
+          v-if="e?.fase === 'disponible' || (e?.fase === 'error' && e.nueva && !act.errorTexto)"
+          type="primary"
+          :loading="ocupadoDescarga"
+          :disabled="act.ocupado !== null"
+          @click="act.actualizarAhora()"
+          >{{ t.actualizarAhora }}</NButton
+        >
+        <NButton
+          v-if="e?.fase === 'lista'"
+          type="primary"
+          :loading="act.ocupado === 'instalar'"
+          :disabled="act.ocupado !== null"
+          @click="act.instalar()"
+          >{{ t.instalar }}</NButton
+        >
+      </div>
+    </template>
+  </NModal>
+</template>
+
+<style scoped>
+.versiones {
+  margin: 0 0 12px;
+}
+.notas {
+  max-height: 160px;
+  overflow: auto;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--n-color-embedded, rgba(127, 127, 127, 0.1));
+}
+.notas-texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 4px;
+}
+.aviso {
+  margin: 0 0 12px;
+}
+.nota {
+  margin: 0 0 12px;
+  opacity: 0.85;
+}
+.progreso {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+</style>

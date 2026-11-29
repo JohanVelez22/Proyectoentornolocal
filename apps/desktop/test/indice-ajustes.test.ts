@@ -133,6 +133,7 @@ describe('estructura de Ajustes', () => {
   const todo = [
     ajustes,
     ...[
+      'SeccionActualizaciones',
       'SeccionApariencia',
       'SeccionAvisos',
       'SeccionCli',
@@ -177,6 +178,7 @@ describe('estructura de Ajustes', () => {
         cli: { titulo: string };
         captura: { ajustes: { titulo: string } };
         mcp: { titulo: string };
+        actualizaciones: { titulo: string };
         perfiles: { pantalla: { titulo: string } };
       };
       const etiquetas = [
@@ -190,6 +192,7 @@ describe('estructura de Ajustes', () => {
         x.captura.ajustes.titulo,
         x.mcp.titulo,
         x.perfiles.pantalla.titulo,
+        x.actualizaciones.titulo,
         x.ajustes.acerca,
       ];
       expect(etiquetas).toHaveLength(SECCIONES_AJUSTES.length);

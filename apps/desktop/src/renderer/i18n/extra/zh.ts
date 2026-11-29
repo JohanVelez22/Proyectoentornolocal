@@ -2111,4 +2111,29 @@ export const zhExtra: TextosParciales = {
   agentes: {
     notaMcpTitulo: '代理如何通过 MCP 进行认证',
   },
+  actualizaciones: {
+    titulo: '更新',
+    dialogoTitulo: 'WolfCore Dev 有新版本',
+    versiones: (actual: string, nueva: string) => `已安装版本：${actual}。新版本：${nueva}。`,
+    notas: '新功能',
+    smartscreen:
+      '由于 WolfCore Dev 尚未使用代码签名证书签名，Windows 可能会显示 SmartScreen 警告。安装前会用校验和（sha512）验证下载内容。',
+    respaldo: '安装前会保存您的设置备份（不含密码和数据库）。未经您确认，不会安装任何内容。',
+    masTarde: '稍后',
+    omitir: '跳过此版本',
+    actualizarAhora: '立即更新',
+    instalar: '安装并重启',
+    descargando: (porcentaje: number) => `正在下载… ${porcentaje}%`,
+    lista: '更新已下载并通过验证。安装时 WolfCore Dev 会关闭并重新打开。',
+    ajustes: {
+      descripcion: 'WolfCore Dev 只在 GitHub 上正式发布的版本中查找新版本，未经您确认绝不会安装。',
+      buscarAlAbrir: '启动时检查更新',
+      buscarAhora: '立即检查',
+      alDia: 'WolfCore Dev 已是最新版本。',
+      ultima: (fecha: string) => `上次检查：${fecha}`,
+      nunca: '尚未检查。',
+      omitida: (version: string) => `已跳过的版本：${version}`,
+      volverAvisar: '重新提醒',
+    },
+  },
 };

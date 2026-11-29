@@ -2434,4 +2434,33 @@ export const nlExtra: TextosParciales = {
   agentes: {
     notaMcpTitulo: 'Hoe agents zich bij de MCP authenticeren',
   },
+  actualizaciones: {
+    titulo: 'Updates',
+    dialogoTitulo: 'Er is een nieuwe versie van WolfCore Dev',
+    versiones: (actual: string, nueva: string) =>
+      `Geïnstalleerde versie: ${actual}. Nieuwe versie: ${nueva}.`,
+    notas: 'Wat is er nieuw',
+    smartscreen:
+      'Windows kan een SmartScreen-waarschuwing tonen omdat WolfCore Dev nog niet is ondertekend met een codeondertekeningscertificaat. De download wordt vóór de installatie gecontroleerd met een controlesom (sha512).',
+    respaldo:
+      'Vóór de installatie wordt een back-up van uw instellingen opgeslagen, zonder wachtwoorden en databases. Er wordt niets geïnstalleerd zonder uw bevestiging.',
+    masTarde: 'Later',
+    omitir: 'Deze versie overslaan',
+    actualizarAhora: 'Nu bijwerken',
+    instalar: 'Installeren en opnieuw starten',
+    descargando: (porcentaje: number) => `Downloaden… ${porcentaje}%`,
+    lista:
+      'De update is gedownload en gecontroleerd. Bij het installeren wordt WolfCore Dev gesloten en opnieuw geopend.',
+    ajustes: {
+      descripcion:
+        'WolfCore Dev zoekt alleen naar nieuwe versies onder de officieel op GitHub gepubliceerde versies en installeert er nooit een zonder uw bevestiging.',
+      buscarAlAbrir: 'Bij het opstarten naar updates zoeken',
+      buscarAhora: 'Nu zoeken',
+      alDia: 'WolfCore Dev is up-to-date.',
+      ultima: (fecha: string) => `Laatst gecontroleerd: ${fecha}`,
+      nunca: 'Er is nog niet gecontroleerd.',
+      omitida: (version: string) => `Overgeslagen versie: ${version}`,
+      volverAvisar: 'Opnieuw melden',
+    },
+  },
 };

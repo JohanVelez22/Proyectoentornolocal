@@ -2272,4 +2272,31 @@ export const koExtra: TextosParciales = {
   agentes: {
     notaMcpTitulo: '에이전트가 MCP에 인증하는 방법',
   },
+  actualizaciones: {
+    titulo: '업데이트',
+    dialogoTitulo: 'WolfCore Dev의 새 버전이 있습니다',
+    versiones: (actual: string, nueva: string) => `설치된 버전: ${actual}. 새 버전: ${nueva}.`,
+    notas: '새로운 기능',
+    smartscreen:
+      'WolfCore Dev가 아직 코드 서명 인증서로 서명되지 않았기 때문에 Windows가 SmartScreen 경고를 표시할 수 있습니다. 내려받은 파일은 설치 전에 체크섬(sha512)으로 검증됩니다.',
+    respaldo:
+      '설치하기 전에 비밀번호와 데이터베이스를 제외한 설정 백업이 저장됩니다. 확인 없이는 아무것도 설치되지 않습니다.',
+    masTarde: '나중에',
+    omitir: '이 버전 건너뛰기',
+    actualizarAhora: '지금 업데이트',
+    instalar: '설치 후 다시 시작',
+    descargando: (porcentaje: number) => `내려받는 중… ${porcentaje}%`,
+    lista: '업데이트를 내려받고 검증했습니다. 설치하면 WolfCore Dev가 종료된 뒤 다시 열립니다.',
+    ajustes: {
+      descripcion:
+        'WolfCore Dev는 GitHub에 공식 게시된 버전 중에서만 새 버전을 찾으며, 확인 없이는 설치하지 않습니다.',
+      buscarAlAbrir: '시작할 때 업데이트 확인',
+      buscarAhora: '지금 확인',
+      alDia: 'WolfCore Dev가 최신 상태입니다.',
+      ultima: (fecha: string) => `마지막 확인: ${fecha}`,
+      nunca: '아직 확인하지 않았습니다.',
+      omitida: (version: string) => `건너뛴 버전: ${version}`,
+      volverAvisar: '다시 알림',
+    },
+  },
 };
