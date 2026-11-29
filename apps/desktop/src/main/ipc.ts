@@ -2120,7 +2120,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
     ),
   'herramientas.ohMyPoshAplicar': (n, _s, perfil, accion, huella, confirmado) => {
     // `confirmado === true` exacto, como en las reglas de IA: sin él no se escribe el perfil.
-    if (confirmado !== true) throw new Error('Argumento no válido: confirmado');
+    if (confirmado !== true) {
+      throw new ErrorWolf('ia.reglas_sin_confirmar', 'Confirme que quiere escribir en el perfil.');
+    }
     return n.ohMyPoshAplicar(
       unoDe(perfil, ['pwsh7', 'ps5'] as const, 'perfil'),
       unoDe(accion, ['poner', 'quitar'] as const, 'accion'),

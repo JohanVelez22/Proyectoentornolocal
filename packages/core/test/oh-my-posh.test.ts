@@ -42,15 +42,10 @@ describe('Oh My Posh: estado', () => {
       versionOficial: VERSION_OHMYPOSH,
     });
     expect(e.perfiles.map((p) => [p.id, p.ruta, p.existe, p.hayBloque])).toEqual([
-      [
-        'pwsh7',
-        path.win32.join(docs, 'PowerShell', 'Microsoft.PowerShell_profile.ps1'),
-        false,
-        false,
-      ],
+      ['pwsh7', path.join(docs, 'PowerShell', 'Microsoft.PowerShell_profile.ps1'), false, false],
       [
         'ps5',
-        path.win32.join(docs, 'WindowsPowerShell', 'Microsoft.PowerShell_profile.ps1'),
+        path.join(docs, 'WindowsPowerShell', 'Microsoft.PowerShell_profile.ps1'),
         false,
         false,
       ],

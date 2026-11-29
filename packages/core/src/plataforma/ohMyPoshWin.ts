@@ -20,7 +20,7 @@ export const ARCHIVO_PERFIL = 'Microsoft.PowerShell_profile.ps1';
 
 /** Ruta del perfil `CurrentUserCurrentHost` de ese PowerShell bajo Documentos (solo se calcula). */
 export function rutaPerfilPowerShell(documentos: string, id: IdPerfilPowerShellWin): string {
-  return path.win32.join(documentos, PERFILES_POWERSHELL[id].carpeta, ARCHIVO_PERFIL);
+  return path.join(documentos, PERFILES_POWERSHELL[id].carpeta, ARCHIVO_PERFIL);
 }
 
 /** Windows PowerShell 5 del sistema, por ruta absoluta. */

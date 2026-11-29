@@ -319,3 +319,20 @@ describe('M1: perfil fuera de la carpeta de inicio (OneDrive en otra unidad, red
     });
   });
 });
+
+describe('N2: la propia raíz de inicio no puede ser un enlace', () => {
+  it('una raíz convertida en unión se rechaza', async () => {
+    const base = await carpetaTemporal('pel-perfil-raiz-');
+    const real = path.join(base, 'real');
+    await mkdir(path.join(real, 'Documents'), { recursive: true });
+    const raiz = path.join(base, 'inicio');
+    try {
+      await symlink(real, raiz, 'junction');
+    } catch {
+      return;
+    }
+    await expect(
+      vistaPreviaPerfil(path.join(raiz, 'Documents', 'p.ps1'), bloque, { raizSinEnlaces: raiz }),
+    ).rejects.toMatchObject({ codigo: 'asistentes.enlace_rechazado' });
+  });
+});

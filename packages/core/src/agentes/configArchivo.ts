@@ -67,7 +67,7 @@ export interface OpcionesConfig {
  * Rechaza enlaces (simbólicos o uniones) en cada componente de `ruta` por debajo de `raiz`
  * (la carpeta de inicio del usuario): una carpeta intermedia como `~/.config` convertida en
  * unión también redirigiría la escritura. Se comprueba con `lstat`, sin seguir nada; lo que no
- * existe todavía no puede ser un enlace. La raíz misma no se comprueba.
+ * existe todavía no puede ser un enlace. La raíz de inicio también se comprueba.
  */
 export async function exigirSinEnlaces(raiz: string, ruta: string): Promise<void> {
   const rel = path.relative(raiz, ruta);
@@ -79,7 +79,11 @@ export async function exigirSinEnlaces(raiz: string, ruta: string): Promise<void
     .relative(base, ruta)
     .split(path.sep)
     .filter((p) => p !== '');
-  const rutas = partes.map((_, i) => path.join(base, ...partes.slice(0, i + 1)));
+  // La propia raíz de inicio también se revisa (N2) si es una carpeta y no la raíz de la unidad.
+  const rutas = [
+    ...(dentro ? [base] : []),
+    ...partes.map((_, i) => path.join(base, ...partes.slice(0, i + 1))),
+  ];
   for (const r of rutas) {
     let info;
     try {
