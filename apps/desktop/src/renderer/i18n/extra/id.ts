@@ -387,6 +387,9 @@ export const idExtra: TextosParciales = {
     },
   },
   inicio: {
+    tiles: {
+      hostsSinRegistrar: (n: number) => (n > 0 ? 'domain belum terdaftar' : ''),
+    },
     servicios: { irA: (nombre) => `Buka layanan ${nombre}` },
     tuneles: { irA: (nombre) => `Buka proyek ${nombre}` },
   },

@@ -1482,19 +1482,20 @@ export const en: Textos = {
     titulo: 'Home',
     bienvenida: 'Your development environment at a glance.',
     tiles: {
+      hostsSinRegistrar: (n: number) =>
+        n === 1 ? 'domain not registered' : 'domains not registered',
       servicios: 'Services running',
       serviciosDe: (total: number) => `of ${total}`,
       sitios: 'Projects',
       tuneles: 'Active tunnels',
       hosts: 'Pending hosts',
       hostsOk: 'All good',
-      hostsFaltan: 'Needs attention',
     },
     hosts: {
       titulo: 'Some domains are missing from the hosts file',
       texto:
         'These domains do not point to your computer yet. To fix it, Windows will ask for administrator permission.',
-      corregir: 'Apply pending hosts',
+      corregir: 'Fix',
       reintentarPermiso: 'Retry with permission',
       corregido: 'Hosts file updated',
       fallo: 'Could not update the hosts file',
@@ -5525,7 +5526,7 @@ export const en: Textos = {
   },
   doctor: {
     descripcion:
-      'Checks ports, certificates, the hosts file, PATH, Visual C++, the antivirus and the services, and suggests how to fix them.',
+      'Looks for common problems (busy ports, certificates, the hosts file, antivirus…) and suggests how to fix them.',
     revisarAhora: 'Check now',
     revisando: 'Checking…',
     sinRevision: 'There is no check yet. Click “Check now”.',

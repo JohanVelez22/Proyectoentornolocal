@@ -15,7 +15,6 @@ import { NAlert, NButton, NCard, NIcon, NSpace, NTag } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue';
 import { useRouter } from 'vue-router';
 import { api } from '../api';
-import AvisoHosts from '../componentes/AvisoHosts.vue';
 import BloqueProblemas from '../componentes/BloqueProblemas.vue';
 import DialogoWorkspace from '../componentes/DialogoWorkspace.vue';
 import PanelRendimiento from '../componentes/PanelRendimiento.vue';
@@ -150,7 +149,9 @@ const tiles = computed<Tile[]>(() => [
     clave: 'hosts',
     etiqueta: t.tiles.hosts,
     valor: hosts.pendientes.length,
-    detalle: hosts.pendientes.length ? t.tiles.hostsFaltan : t.tiles.hostsOk,
+    detalle: hosts.pendientes.length
+      ? t.tiles.hostsSinRegistrar(hosts.pendientes.length)
+      : t.tiles.hostsOk,
     icono: hosts.pendientes.length ? Warning : ShieldCheckmark,
     tono: hosts.pendientes.length ? 'aviso' : 'ok',
   },
@@ -223,8 +224,6 @@ function abrir(url: string): void {
         <span class="tile-etiqueta">{{ tile.etiqueta }}</span>
       </component>
     </section>
-
-    <AvisoHosts />
 
     <NAlert v-if="hosts.duplicadosFuera.length" type="info" class="aviso-hosts" :show-icon="true">
       {{ t.hosts.duplicados }}

@@ -1495,19 +1495,20 @@ export const es = {
     titulo: 'Inicio',
     bienvenida: 'Su entorno de desarrollo, de un vistazo.',
     tiles: {
+      hostsSinRegistrar: (n: number): string =>
+        n === 1 ? 'dominio sin registrar' : 'dominios sin registrar',
       servicios: 'Servicios encendidos',
       serviciosDe: (total: number) => `de ${total}`,
       sitios: 'Proyectos',
       tuneles: 'Túneles activos',
       hosts: 'Hosts pendientes',
       hostsOk: 'Todo en orden',
-      hostsFaltan: 'Requiere atención',
     },
     hosts: {
       titulo: 'Hay dominios sin registrar en el archivo hosts',
       texto:
         'Estos dominios todavía no apuntan a su equipo. Al corregirlo, Windows pedirá permiso de administrador.',
-      corregir: 'Aplicar hosts pendientes',
+      corregir: 'Corregir',
       reintentarPermiso: 'Reintentar con permiso',
       corregido: 'Archivo hosts actualizado',
       fallo: 'No se pudo actualizar el archivo hosts',
@@ -5557,7 +5558,7 @@ export const es = {
   },
   doctor: {
     descripcion:
-      'Revisa puertos, certificados, el archivo hosts, el PATH, Visual C++, el antivirus y los servicios, y propone cómo repararlos.',
+      'Busca problemas habituales (puertos ocupados, certificados, el archivo hosts, el antivirus…) y le propone cómo arreglarlos.',
     revisarAhora: 'Revisar ahora',
     revisando: 'Revisando…',
     sinRevision: 'Todavía no hay una revisión. Pulse «Revisar ahora».',
@@ -5613,7 +5614,7 @@ export const es = {
     comandoManual: 'Comando para una consola de administrador (no se ejecuta solo):',
     copiar: 'Copiar comando',
     copiado: 'Comando copiado.',
-    reparar: 'Reparar',
+    reparar: 'Corregir',
     ver: 'Ver',
     verPuertos: 'Ver puertos',
     alternativa: 'Mover el puerto de WolfCore Dev',

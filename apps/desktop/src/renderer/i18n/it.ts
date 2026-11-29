@@ -1186,13 +1186,12 @@ export const it: TextosParciales = {
       tuneles: 'Tunnel attivi',
       hosts: 'Hosts in sospeso',
       hostsOk: 'Tutto in ordine',
-      hostsFaltan: 'Richiede attenzione',
     },
     hosts: {
       titulo: 'Ci sono domini non registrati nel file hosts',
       texto:
         'Questi domini non puntano ancora al Suo computer. Per correggerlo, Windows richiederà i privilegi di amministratore.',
-      corregir: 'Applica hosts in sospeso',
+      corregir: 'Correggi',
       reintentarPermiso: 'Riprova con privilegi',
       corregido: 'File hosts aggiornato',
       fallo: 'Impossibile aggiornare il file hosts',
@@ -3839,7 +3838,7 @@ export const it: TextosParciales = {
   },
   doctor: {
     descripcion:
-      "Controlla porte, certificati, il file hosts, il PATH, Visual C++, l'antivirus e i servizi, e propone come ripararli.",
+      'Cerca i problemi più comuni (porte occupate, certificati, il file hosts, l’antivirus…) e propone come correggerli.',
     revisarAhora: 'Controlla ora',
     revisando: 'Controllo in corso…',
     sinRevision: 'Nessun controllo eseguito finora. Faccia clic su «Controlla ora».',
@@ -3851,7 +3850,7 @@ export const it: TextosParciales = {
       'Comando per una console di amministratore (non viene eseguito automaticamente):',
     copiar: 'Copia comando',
     copiado: 'Comando copiato.',
-    reparar: 'Ripara',
+    reparar: 'Correggi',
     alternativa: 'Sposta la porta di WolfCore Dev',
     soloInforma: 'WolfCore Dev non modifica questo elemento automaticamente: segua le indicazioni.',
     dialogo: {

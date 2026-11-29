@@ -402,6 +402,17 @@ export const ruExtra: TextosParciales = {
     },
   },
   inicio: {
+    tiles: {
+      hostsSinRegistrar: (n: number) => {
+        const m = n % 10;
+        const c = n % 100;
+        return m === 1 && c !== 11
+          ? 'домен не внесён'
+          : m >= 2 && m <= 4 && (c < 12 || c > 14)
+            ? 'домена не внесены'
+            : 'доменов не внесено';
+      },
+    },
     servicios: {
       irA: (nombre: string) => `Перейти к службе ${nombre}`,
     },

@@ -415,6 +415,10 @@ export const nlExtra: TextosParciales = {
     },
   },
   inicio: {
+    tiles: {
+      hostsSinRegistrar: (n: number) =>
+        n === 1 ? 'domein niet geregistreerd' : 'domeinen niet geregistreerd',
+    },
     servicios: {
       irA: (nombre) => `Naar de dienst ${nombre}`,
     },

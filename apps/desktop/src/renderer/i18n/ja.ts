@@ -1184,13 +1184,12 @@ export const ja: TextosParciales = {
       tuneles: 'アクティブなトンネル',
       hosts: '未反映の hosts',
       hostsOk: '問題なし',
-      hostsFaltan: '要対応',
     },
     hosts: {
       titulo: 'hosts ファイルに未登録のドメインがあります',
       texto:
         'これらのドメインはまだこの PC を指していません。修正時に Windows の管理者権限の許可が求められます。',
-      corregir: '未反映の hosts を適用',
+      corregir: '修正',
       reintentarPermiso: '権限を付与して再試行',
       corregido: 'hosts ファイルを更新しました',
       fallo: 'hosts ファイルを更新できませんでした',
@@ -3803,7 +3802,7 @@ export const ja: TextosParciales = {
   },
   doctor: {
     descripcion:
-      'ポート、証明書、hosts ファイル、PATH、Visual C++、ウイルス対策ソフト、サービスを診断し、修復方法を提案します。',
+      'よくある問題（使用中のポート、証明書、hosts ファイル、ウイルス対策など）を調べ、修正方法を提案します。',
     revisarAhora: '今すぐ診断',
     revisando: '診断中…',
     sinRevision: 'まだ診断を実行していません。「今すぐ診断」を押してください。',
@@ -3814,7 +3813,7 @@ export const ja: TextosParciales = {
     comandoManual: '管理者コンソール用コマンド（自動実行されません）:',
     copiar: 'コマンドをコピー',
     copiado: 'コマンドをコピーしました。',
-    reparar: '修復',
+    reparar: '修正',
     alternativa: 'WolfCore Dev のポートを変更',
     soloInforma: 'WolfCore Dev はこれを自動変更しません。案内に従ってください。',
     dialogo: {

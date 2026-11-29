@@ -383,6 +383,9 @@ export const koExtra: TextosParciales = {
     },
   },
   inicio: {
+    tiles: {
+      hostsSinRegistrar: (n: number) => (n > 0 ? '개 도메인 미등록' : ''),
+    },
     servicios: { irA: (nombre) => `${nombre} 서비스로 이동` },
     tuneles: { irA: (nombre) => `${nombre} 프로젝트로 이동` },
   },

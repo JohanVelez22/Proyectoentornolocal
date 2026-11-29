@@ -95,7 +95,6 @@ export const csExtra: TextosParciales = {
       tuneles: 'Aktivní tunely',
       hosts: 'Čekající hosts',
       hostsOk: 'Vše v pořádku',
-      hostsFaltan: 'Vyžaduje pozornost',
     },
   },
   navGrupos: {

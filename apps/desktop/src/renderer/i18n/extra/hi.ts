@@ -360,6 +360,9 @@ export const hiExtra: TextosParciales = {
     },
   },
   inicio: {
+    tiles: {
+      hostsSinRegistrar: (n: number) => (n > 0 ? 'डोमेन पंजीकृत नहीं' : ''),
+    },
     servicios: { irA: (nombre) => `${nombre} सेवा पर जाएँ` },
     tuneles: { irA: (nombre) => `प्रोजेक्ट ${nombre} पर जाएँ` },
   },

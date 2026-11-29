@@ -431,6 +431,10 @@ export const deExtra: TextosParciales = {
     },
   },
   inicio: {
+    tiles: {
+      hostsSinRegistrar: (n: number) =>
+        n === 1 ? 'Domain nicht eingetragen' : 'Domains nicht eingetragen',
+    },
     servicios: {
       irA: (nombre) => `Zum Dienst ${nombre}`,
     },

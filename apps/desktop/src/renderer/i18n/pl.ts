@@ -1199,13 +1199,12 @@ export const pl: TextosParciales = {
       tuneles: 'Aktywne tunele',
       hosts: 'Oczekujące wpisy hosts',
       hostsOk: 'Wszystko w porządku',
-      hostsFaltan: 'Wymaga uwagi',
     },
     hosts: {
       titulo: 'Niektóre domeny nie są zapisane w pliku hosts',
       texto:
         'Te domeny nie wskazują jeszcze na ten komputer. Podczas aktualizacji system Windows poprosi o uprawnienia administratora.',
-      corregir: 'Zastosuj oczekujące wpisy hosts',
+      corregir: 'Napraw',
       reintentarPermiso: 'Ponów z uprawnieniami',
       corregido: 'Plik hosts został zaktualizowany',
       fallo: 'Nie udało się zaktualizować pliku hosts',
@@ -3893,7 +3892,7 @@ export const pl: TextosParciales = {
   },
   doctor: {
     descripcion:
-      'Sprawdza porty, certyfikaty, plik hosts, PATH, Visual C++, program antywirusowy oraz usługi i proponuje sposób naprawy.',
+      'Wyszukuje typowe problemy (zajęte porty, certyfikaty, plik hosts, antywirus…) i podpowiada, jak je naprawić.',
     revisarAhora: 'Sprawdź teraz',
     revisando: 'Sprawdzanie…',
     sinRevision: 'Nie przeprowadzono jeszcze sprawdzenia. Proszę kliknąć „Sprawdź teraz”.',

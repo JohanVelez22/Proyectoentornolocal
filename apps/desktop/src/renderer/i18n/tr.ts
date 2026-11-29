@@ -1135,13 +1135,12 @@ export const tr: TextosParciales = {
       tuneles: 'Aktif tüneller',
       hosts: 'Bekleyen hosts',
       hostsOk: 'Her şey yolunda',
-      hostsFaltan: 'Dikkat gerekiyor',
     },
     hosts: {
       titulo: 'hosts dosyasında kayıtlı olmayan alan adları var',
       texto:
         'Bu alan adları henüz bilgisayarınıza işaret etmiyor. Düzeltirken Windows yönetici izni isteyecektir.',
-      corregir: 'Bekleyen hosts girdilerini uygula',
+      corregir: 'Düzelt',
       reintentarPermiso: 'İzinle yeniden dene',
       corregido: 'hosts dosyası güncellendi',
       fallo: 'hosts dosyası güncellenemedi',
@@ -3758,7 +3757,7 @@ export const tr: TextosParciales = {
   },
   doctor: {
     descripcion:
-      'Bağlantı noktalarını, sertifikaları, hosts dosyasını, PATH’i, Visual C++’ı, antivirüsü ve hizmetleri denetler ve onarım önerir.',
+      'Sık görülen sorunları (dolu bağlantı noktaları, sertifikalar, hosts dosyası, antivirüs…) arar ve nasıl düzeltileceğini önerir.',
     revisarAhora: 'Şimdi denetle',
     revisando: 'Denetleniyor…',
     sinRevision: 'Henüz denetim yok. «Şimdi denetle» düğmesine basın.',
@@ -3769,7 +3768,7 @@ export const tr: TextosParciales = {
     comandoManual: 'Yönetici konsolu için komut (kendiliğinden çalışmaz):',
     copiar: 'Komutu kopyala',
     copiado: 'Komut kopyalandı.',
-    reparar: 'Onar',
+    reparar: 'Düzelt',
     alternativa: 'WolfCore Dev bağlantı noktasını taşı',
     soloInforma: 'WolfCore Dev bunu kendiliğinden değiştirmez: yönergeleri izleyin.',
     dialogo: {

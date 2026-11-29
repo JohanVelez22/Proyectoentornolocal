@@ -1196,13 +1196,12 @@ export const nl: TextosParciales = {
       tuneles: 'Actieve tunnels',
       hosts: 'Openstaande hosts',
       hostsOk: 'Alles in orde',
-      hostsFaltan: 'Vereist aandacht',
     },
     hosts: {
       titulo: 'Er zijn domeinen die niet in het hosts-bestand staan',
       texto:
         'Deze domeinen verwijzen nog niet naar uw apparaat. Bij het herstellen vraagt Windows om beheerdersrechten.',
-      corregir: 'Openstaande hosts toepassen',
+      corregir: 'Herstellen',
       reintentarPermiso: 'Opnieuw proberen met machtiging',
       corregido: 'Hosts-bestand bijgewerkt',
       fallo: 'Het hosts-bestand kon niet worden bijgewerkt',
@@ -3880,7 +3879,7 @@ export const nl: TextosParciales = {
   },
   doctor: {
     descripcion:
-      'Controleert poorten, certificaten, het hosts-bestand, PATH, Visual C++, de antivirus en de diensten, en stelt voor hoe u problemen kunt herstellen.',
+      'Zoekt naar veelvoorkomende problemen (bezette poorten, certificaten, het hosts-bestand, antivirus…) en stelt voor hoe u ze oplost.',
     revisarAhora: 'Nu controleren',
     revisando: 'Controleren…',
     sinRevision: 'Nog geen controle uitgevoerd. Klik op “Nu controleren”.',

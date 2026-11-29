@@ -93,7 +93,6 @@ export const viExtra: TextosParciales = {
       tuneles: 'Đường hầm đang hoạt động',
       hosts: 'Hosts đang chờ',
       hostsOk: 'Mọi thứ ổn',
-      hostsFaltan: 'Cần chú ý',
     },
   },
   navGrupos: {

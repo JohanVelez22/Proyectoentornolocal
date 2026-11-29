@@ -1142,13 +1142,12 @@ export const ko: TextosParciales = {
       tuneles: '활성 터널',
       hosts: '대기 중인 hosts',
       hostsOk: '모두 정상',
-      hostsFaltan: '확인 필요',
     },
     hosts: {
       titulo: 'hosts 파일에 등록되지 않은 도메인이 있습니다',
       texto:
         '이 도메인들은 아직 이 컴퓨터를 가리키고 있지 않습니다. 수정할 때 Windows에서 관리자 권한을 요청합니다.',
-      corregir: '대기 중인 hosts 적용',
+      corregir: '수정',
       reintentarPermiso: '권한으로 다시 시도',
       corregido: 'hosts 파일이 업데이트되었습니다',
       fallo: 'hosts 파일을 업데이트하지 못했습니다',
@@ -3773,7 +3772,7 @@ export const ko: TextosParciales = {
   },
   doctor: {
     descripcion:
-      '포트, 인증서, hosts 파일, PATH, Visual C++, 바이러스 백신 및 서비스를 점검하고 복구 방법을 제안합니다.',
+      '자주 생기는 문제(사용 중인 포트, 인증서, hosts 파일, 백신 등)를 찾아 해결 방법을 제안합니다.',
     revisarAhora: '지금 점검',
     revisando: '점검 중…',
     sinRevision: '아직 점검 기록이 없습니다. "지금 점검"을 누르십시오.',
@@ -3784,7 +3783,7 @@ export const ko: TextosParciales = {
     comandoManual: '관리자 콘솔용 명령어(자동으로 실행되지 않습니다):',
     copiar: '명령어 복사',
     copiado: '명령어를 복사했습니다.',
-    reparar: '복구',
+    reparar: '수정',
     alternativa: 'WolfCore Dev 포트 변경',
     soloInforma:
       'WolfCore Dev가 이 항목을 자동으로 변경하지 않습니다. 안내에 따라 직접 조치하십시오.',

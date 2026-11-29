@@ -93,7 +93,6 @@ export const roExtra: TextosParciales = {
       tuneles: 'Tunele active',
       hosts: 'Hosts în așteptare',
       hostsOk: 'Totul în regulă',
-      hostsFaltan: 'Necesită atenție',
     },
   },
   navGrupos: {

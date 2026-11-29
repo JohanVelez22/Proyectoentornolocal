@@ -11,8 +11,10 @@ import type { FalloHosts } from '../utilidades/sitios';
 /**
  * Aviso persistente de dominios que faltan en el archivo hosts, con "Corregir"/"Reintentar con
  * permiso" y las instrucciones para hacerlo a mano. El fallo puede venir de fuera (al guardar un
- * sitio) con `v-model:fallo`; sin enlazarlo, el componente lo guarda por su cuenta.
+ * sitio) con `v-model:fallo`; sin enlazarlo, el componente lo guarda por su cuenta. Con `fila` se
+ * pinta como una fila del bloque «Problemas detectados» de Inicio (sin su propio recuadro).
  */
+defineProps<{ fila?: boolean }>();
 const fallo = defineModel<FalloHosts | null>('fallo', { default: null });
 
 const t = textos.inicio.hosts;
@@ -45,7 +47,14 @@ function copiar(): void {
 </script>
 
 <template>
-  <NAlert v-if="visible" type="warning" :title="t.titulo" class="aviso-hosts">
+  <component
+    :is="fila ? 'div' : NAlert"
+    v-if="visible"
+    v-bind="
+      fila ? { class: 'hosts-fila' } : { type: 'warning', title: t.titulo, class: 'aviso-hosts' }
+    "
+  >
+    <strong v-if="fila" class="hosts-titulo">{{ t.titulo }}</strong>
     <p class="aviso-texto">{{ t.texto }}</p>
     <NSpace v-if="hosts.pendientes.length" size="small" class="dominios">
       <NTag v-for="d in hosts.pendientes" :key="d" size="small" :bordered="false">{{ d }}</NTag>
@@ -82,12 +91,21 @@ function copiar(): void {
         </NSpace>
       </template>
     </NModal>
-  </NAlert>
+  </component>
 </template>
 
 <style scoped>
 .aviso-hosts {
   margin-bottom: 18px;
+}
+.hosts-fila {
+  flex: 1;
+  min-width: 0;
+  padding: var(--wc-esp-2) 0;
+}
+.hosts-titulo {
+  display: block;
+  margin-bottom: var(--wc-esp-1);
 }
 .aviso-texto {
   margin: 0 0 10px;

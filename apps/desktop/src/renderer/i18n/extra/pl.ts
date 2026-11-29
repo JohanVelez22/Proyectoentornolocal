@@ -411,6 +411,17 @@ export const plExtra: TextosParciales = {
     },
   },
   inicio: {
+    tiles: {
+      hostsSinRegistrar: (n: number) => {
+        const m = n % 10;
+        const c = n % 100;
+        return n === 1
+          ? 'domena niezarejestrowana'
+          : m >= 2 && m <= 4 && (c < 12 || c > 14)
+            ? 'domeny niezarejestrowane'
+            : 'domen niezarejestrowanych';
+      },
+    },
     servicios: {
       irA: (nombre: string) => `Przejdź do usługi ${nombre}`,
     },

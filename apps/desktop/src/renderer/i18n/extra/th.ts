@@ -93,7 +93,6 @@ export const thExtra: TextosParciales = {
       tuneles: 'อุโมงค์ที่ใช้งานอยู่',
       hosts: 'hosts ที่รอดำเนินการ',
       hostsOk: 'ทุกอย่างปกติ',
-      hostsFaltan: 'ต้องตรวจสอบ',
     },
   },
   navGrupos: {

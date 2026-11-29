@@ -406,6 +406,10 @@ export const itExtra: TextosParciales = {
     },
   },
   inicio: {
+    tiles: {
+      hostsSinRegistrar: (n: number) =>
+        n === 1 ? 'dominio non registrato' : 'domini non registrati',
+    },
     servicios: {
       irA: (nombre) => `Vai al servizio ${nombre}`,
     },

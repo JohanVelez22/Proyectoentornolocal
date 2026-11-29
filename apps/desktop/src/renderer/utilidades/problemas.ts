@@ -5,7 +5,8 @@ import type { AlertaPanel } from './metricas';
 export interface Problema {
   clave: string;
   texto: string;
-  tipo: 'error' | 'info';
+  /** `aviso`: algo por hacer que no es una avería (los dominios sin registrar en hosts). */
+  tipo: 'error' | 'info' | 'aviso';
   alerta?: AlertaPanel;
 }
 
@@ -18,9 +19,14 @@ export function calcularProblemas(d: {
   errorMuestreo: string | null;
   errorPuertos: boolean;
   alertas: readonly AlertaPanel[];
+  /** Dominios de los sitios que faltan en el archivo hosts (un solo problema, con su botón). */
+  hostsPendientes?: number;
 }): Problema[] {
   const t = textos.panel;
   return [
+    ...((d.hostsPendientes ?? 0) > 0
+      ? [{ clave: 'hosts', texto: textos.inicio.hosts.titulo, tipo: 'aviso' as const }]
+      : []),
     ...(d.errorMuestreo
       ? [{ clave: 'muestreo', texto: t.errorMuestreo(d.errorMuestreo), tipo: 'error' as const }]
       : []),

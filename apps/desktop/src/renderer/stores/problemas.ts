@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { computed } from 'vue';
 import { calcularAlertas } from '../utilidades/metricas';
 import { calcularProblemas } from '../utilidades/problemas';
+import { useHosts } from './hosts';
 import { useMetricas } from './metricas';
 import { useServicios } from './servicios';
 
@@ -12,6 +13,7 @@ import { useServicios } from './servicios';
 export const useProblemas = defineStore('problemas', () => {
   const metricas = useMetricas();
   const servicios = useServicios();
+  const hosts = useHosts();
 
   const alertas = computed(() =>
     calcularAlertas({
@@ -27,6 +29,7 @@ export const useProblemas = defineStore('problemas', () => {
       errorMuestreo: metricas.errorMuestreo,
       errorPuertos: metricas.errorPuertos,
       alertas: alertas.value,
+      hostsPendientes: hosts.pendientes.length,
     }),
   );
   const total = computed(() => lista.value.length);

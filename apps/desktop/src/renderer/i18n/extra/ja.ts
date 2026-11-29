@@ -402,6 +402,9 @@ export const jaExtra: TextosParciales = {
     },
   },
   inicio: {
+    tiles: {
+      hostsSinRegistrar: (n: number) => (n > 0 ? '件のドメインが未登録' : ''),
+    },
     servicios: { irA: (nombre) => `${nombre} サービスへ移動` },
     tuneles: { irA: (nombre) => `${nombre} プロジェクトへ移動` },
   },

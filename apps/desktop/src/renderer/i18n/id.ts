@@ -1155,13 +1155,12 @@ export const id: TextosParciales = {
       tuneles: 'Terowongan aktif',
       hosts: 'Hosts tertunda',
       hostsOk: 'Semua beres',
-      hostsFaltan: 'Perlu perhatian',
     },
     hosts: {
       titulo: 'Ada domain yang belum terdaftar di file hosts',
       texto:
         'Domain ini belum mengarah ke komputer Anda. Saat memperbaikinya, Windows akan meminta izin administrator.',
-      corregir: 'Terapkan hosts tertunda',
+      corregir: 'Perbaiki',
       reintentarPermiso: 'Coba lagi dengan izin',
       corregido: 'File hosts diperbarui',
       fallo: 'Tidak dapat memperbarui file hosts',
@@ -3810,7 +3809,7 @@ export const id: TextosParciales = {
   },
   doctor: {
     descripcion:
-      'Memeriksa port, sertifikat, file hosts, PATH, Visual C++, antivirus, dan layanan, lalu menyarankan cara memperbaikinya.',
+      'Mencari masalah umum (port terpakai, sertifikat, berkas hosts, antivirus…) dan menyarankan cara memperbaikinya.',
     revisarAhora: 'Periksa sekarang',
     revisando: 'Memeriksa…',
     sinRevision: 'Belum ada pemeriksaan. Klik «Periksa sekarang».',

@@ -384,6 +384,9 @@ export const trExtra: TextosParciales = {
     },
   },
   inicio: {
+    tiles: {
+      hostsSinRegistrar: (n: number) => (n > 0 ? 'alan adı kayıtlı değil' : ''),
+    },
     servicios: { irA: (nombre) => `${nombre} hizmetine git` },
     tuneles: { irA: (nombre) => `${nombre} projesine git` },
   },

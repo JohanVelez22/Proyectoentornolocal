@@ -93,7 +93,6 @@ export const svExtra: TextosParciales = {
       tuneles: 'Aktiva tunnlar',
       hosts: 'Väntande hosts',
       hostsOk: 'Allt väl',
-      hostsFaltan: 'Kräver uppmärksamhet',
     },
   },
   navGrupos: {

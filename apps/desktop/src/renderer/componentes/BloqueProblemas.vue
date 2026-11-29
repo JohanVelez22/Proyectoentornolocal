@@ -11,6 +11,7 @@ import { useMetricas } from '../stores/metricas';
 import { useProblemas } from '../stores/problemas';
 import { agruparAvisos } from '../utilidades/avisosInicio';
 import type { AlertaPanel } from '../utilidades/metricas';
+import AvisoHosts from './AvisoHosts.vue';
 import MenuDesplegable from './MenuDesplegable.vue';
 
 /**
@@ -78,8 +79,10 @@ function finalizar(a: AlertaPanel): void {
     </header>
     <ul class="problemas-lista">
       <li v-for="p in grupo.visibles" :key="p.clave" class="problema">
-        <span class="problema-texto">{{ p.texto }}</span>
-        <span class="alerta-botones">
+        <!-- Los dominios que faltan en hosts: el mismo bloque, con su verbo «Corregir». -->
+        <AvisoHosts v-if="p.clave === 'hosts'" fila />
+        <span v-else class="problema-texto">{{ p.texto }}</span>
+        <span v-if="p.clave !== 'hosts'" class="alerta-botones">
           <NButton v-if="p.alerta" size="small" quaternary @click="verPuertos">
             {{ t.alertas.verPuertos }}
           </NButton>

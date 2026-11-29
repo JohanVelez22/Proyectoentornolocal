@@ -989,12 +989,11 @@ export const zh: TextosParciales = {
       tuneles: '活动隧道',
       hosts: '待处理的 hosts',
       hostsOk: '一切正常',
-      hostsFaltan: '需要处理',
     },
     hosts: {
       titulo: '存在未在 hosts 文件中注册的域名',
       texto: '这些域名尚未指向您的计算机。修复时，Windows 将请求管理员权限。',
-      corregir: '应用待处理的 hosts',
+      corregir: '修复',
       reintentarPermiso: '重新请求权限并重试',
       corregido: 'hosts 文件已更新',
       fallo: '无法更新 hosts 文件',
@@ -3487,7 +3486,7 @@ export const zh: TextosParciales = {
     },
   },
   doctor: {
-    descripcion: '检查端口、证书、hosts 文件、PATH、Visual C++、杀毒软件和服务，并提供修复建议。',
+    descripcion: '查找常见问题（端口被占用、证书、hosts 文件、杀毒软件等），并提供修复建议。',
     revisarAhora: '立即检查',
     revisando: '正在检查…',
     sinRevision: '尚未执行过检查。请点击“立即检查”。',

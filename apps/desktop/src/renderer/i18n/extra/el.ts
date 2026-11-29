@@ -93,7 +93,6 @@ export const elExtra: TextosParciales = {
       tuneles: 'Ενεργές σήραγγες',
       hosts: 'Εκκρεμή hosts',
       hostsOk: 'Όλα καλά',
-      hostsFaltan: 'Χρειάζεται προσοχή',
     },
   },
   navGrupos: {

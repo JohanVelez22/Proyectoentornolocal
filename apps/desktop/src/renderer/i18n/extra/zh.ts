@@ -320,6 +320,9 @@ export const zhExtra: TextosParciales = {
     },
   },
   inicio: {
+    tiles: {
+      hostsSinRegistrar: (n: number) => (n > 0 ? '个域名未登记' : ''),
+    },
     servicios: { irA: (nombre) => `前往 ${nombre} 服务` },
     tuneles: { irA: (nombre) => `前往 ${nombre} 项目` },
   },

@@ -400,6 +400,17 @@ export const ukExtra: TextosParciales = {
     },
   },
   inicio: {
+    tiles: {
+      hostsSinRegistrar: (n: number) => {
+        const m = n % 10;
+        const c = n % 100;
+        return m === 1 && c !== 11
+          ? 'домен не внесено'
+          : m >= 2 && m <= 4 && (c < 12 || c > 14)
+            ? 'домени не внесено'
+            : 'доменів не внесено';
+      },
+    },
     servicios: {
       irA: (nombre: string) => `Перейти до служби ${nombre}`,
     },

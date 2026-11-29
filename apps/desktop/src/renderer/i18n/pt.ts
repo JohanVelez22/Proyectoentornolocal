@@ -1497,19 +1497,20 @@ export const pt: Textos = {
     titulo: 'Início',
     bienvenida: 'O seu ambiente de desenvolvimento, de relance.',
     tiles: {
+      hostsSinRegistrar: (n: number) =>
+        n === 1 ? 'domínio sem registro' : 'domínios sem registro',
       servicios: 'Serviços ligados',
       serviciosDe: (total: number) => `de ${total}`,
       sitios: 'Projetos',
       tuneles: 'Túneis ativos',
       hosts: 'Hosts pendentes',
       hostsOk: 'Tudo em ordem',
-      hostsFaltan: 'Requer atenção',
     },
     hosts: {
       titulo: 'Há domínios não registrados no arquivo hosts',
       texto:
         'Esses domínios ainda não apontam para o seu computador. Ao corrigir, o Windows vai pedir permissão de administrador.',
-      corregir: 'Aplicar hosts pendentes',
+      corregir: 'Corrigir',
       reintentarPermiso: 'Tentar de novo com permissão',
       corregido: 'Arquivo hosts atualizado',
       fallo: 'Não foi possível atualizar o arquivo hosts',
@@ -5572,7 +5573,7 @@ export const pt: Textos = {
   },
   doctor: {
     descripcion:
-      'Verifica portas, certificados, o arquivo hosts, o PATH, o Visual C++, o antivírus e os serviços, e propõe como repará-los.',
+      'Procura problemas comuns (portas ocupadas, certificados, o arquivo hosts, o antivírus…) e sugere como corrigi-los.',
     revisarAhora: 'Verificar agora',
     revisando: 'Verificando…',
     sinRevision: 'Ainda não há uma verificação. Clique em «Verificar agora».',
@@ -5628,7 +5629,7 @@ export const pt: Textos = {
     comandoManual: 'Comando para um console de administrador (não é executado sozinho):',
     copiar: 'Copiar comando',
     copiado: 'Comando copiado.',
-    reparar: 'Reparar',
+    reparar: 'Corrigir',
     ver: 'Ver',
     verPuertos: 'Ver portas',
     alternativa: 'Mover a porta do WolfCore Dev',

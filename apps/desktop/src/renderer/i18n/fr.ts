@@ -1566,19 +1566,20 @@ export const fr: Textos = {
     titulo: 'Accueil',
     bienvenida: 'Votre environnement de développement, en un coup d’œil.',
     tiles: {
+      hostsSinRegistrar: (n: number) =>
+        n === 1 ? 'domaine non enregistré' : 'domaines non enregistrés',
       servicios: 'Services actifs',
       serviciosDe: (total: number) => `sur ${total}`,
       sitios: 'Projets',
       tuneles: 'Tunnels actifs',
       hosts: 'Hosts en attente',
       hostsOk: 'Tout est en ordre',
-      hostsFaltan: 'Nécessite votre attention',
     },
     hosts: {
       titulo: 'Des domaines ne sont pas enregistrés dans le fichier hosts',
       texto:
         'Ces domaines ne pointent pas encore vers votre ordinateur. Pour corriger cela, Windows demandera l’autorisation administrateur.',
-      corregir: 'Appliquer les hosts en attente',
+      corregir: 'Corriger',
       reintentarPermiso: 'Réessayer avec l’autorisation',
       corregido: 'Fichier hosts mis à jour',
       fallo: 'Impossible de mettre à jour le fichier hosts',
@@ -5704,7 +5705,7 @@ export const fr: Textos = {
   },
   doctor: {
     descripcion:
-      'Vérifie les ports, les certificats, le fichier hosts, le PATH, Visual C++, l’antivirus et les services, et propose comment les réparer.',
+      'Recherche les problèmes courants (ports occupés, certificats, fichier hosts, antivirus…) et propose comment les corriger.',
     revisarAhora: 'Vérifier maintenant',
     revisando: 'Vérification…',
     sinRevision: 'Aucune vérification pour l’instant. Cliquez sur « Vérifier maintenant ».',
@@ -5760,7 +5761,7 @@ export const fr: Textos = {
     comandoManual: 'Commande pour une console administrateur (elle ne s’exécute pas toute seule) :',
     copiar: 'Copier la commande',
     copiado: 'Commande copiée.',
-    reparar: 'Réparer',
+    reparar: 'Corriger',
     ver: 'Voir',
     verPuertos: 'Voir les ports',
     alternativa: 'Déplacer le port de WolfCore Dev',

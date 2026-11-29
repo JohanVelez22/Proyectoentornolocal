@@ -1216,13 +1216,12 @@ export const de: TextosParciales = {
       tuneles: 'Aktive Tunnel',
       hosts: 'Ausstehende Hosts',
       hostsOk: 'Alles in Ordnung',
-      hostsFaltan: 'Erfordert Aufmerksamkeit',
     },
     hosts: {
       titulo: 'Es gibt nicht eingetragene Domains in der hosts-Datei',
       texto:
         'Diese Domains zeigen noch nicht auf diesen Computer. Zum Korrigieren fragt Windows nach Administratorrechten.',
-      corregir: 'Ausstehende Hosts anwenden',
+      corregir: 'Beheben',
       reintentarPermiso: 'Mit Berechtigung wiederholen',
       corregido: 'hosts-Datei aktualisiert',
       fallo: 'Die hosts-Datei konnte nicht aktualisiert werden',
@@ -3906,7 +3905,7 @@ export const de: TextosParciales = {
   },
   doctor: {
     descripcion:
-      'Prüft Ports, Zertifikate, hosts-Datei, PATH, Visual C++, Antivirus und Dienste und schlägt Reparaturen vor.',
+      'Sucht nach häufigen Problemen (belegte Ports, Zertifikate, die hosts-Datei, Virenschutz …) und schlägt vor, wie Sie sie beheben.',
     revisarAhora: 'Jetzt prüfen',
     revisando: 'Prüfung läuft…',
     sinRevision: 'Noch keine Prüfung durchgeführt. Klicken Sie auf „Jetzt prüfen“.',
@@ -3917,7 +3916,7 @@ export const de: TextosParciales = {
     comandoManual: 'Befehl für eine Administrator-Konsole (wird nicht automatisch ausgeführt):',
     copiar: 'Befehl kopieren',
     copiado: 'Befehl kopiert.',
-    reparar: 'Reparieren',
+    reparar: 'Beheben',
     alternativa: 'Port von WolfCore Dev verschieben',
     soloInforma: 'WolfCore Dev ändert dies nicht selbstständig: Folgen Sie den Hinweisen.',
     dialogo: {
