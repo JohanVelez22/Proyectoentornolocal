@@ -33,6 +33,8 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'cli.mcp_apagado':
+        'Server MCP WolfCore Dev mati. Nyalakan di Pengaturan › Server MCP lalu coba lagi.',
       'actualizador.sin_actualizacion':
         'Tidak ada pembaruan yang siap untuk tindakan itu. Periksa pembaruan lagi.',
       'actualizador.version_invalida': 'Versi yang diberikan tidak valid.',

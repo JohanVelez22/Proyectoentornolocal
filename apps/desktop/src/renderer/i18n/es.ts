@@ -792,6 +792,8 @@ export const es = {
       'actualizador.respaldo':
         'No se pudo hacer el respaldo previo, así que no se instaló nada. Libere espacio y vuelva a intentarlo.',
       'actualizador.fallo': 'No se pudo completar la actualización. Vuelva a intentarlo más tarde.',
+      'cli.mcp_apagado':
+        'El servidor MCP de WolfCore Dev está apagado. Enciéndalo en Ajustes › Servidor MCP y vuelva a intentarlo.',
       'doctor.vcredist_ausente':
         'Falta Microsoft Visual C++ 2015-2022 (x64): PHP y otros servicios no arrancan sin él.',
       'doctor.enlazador_msvc_ausente':

@@ -34,6 +34,8 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'cli.mcp_apagado':
+        'WolfCore Dev MCP sunucusu kapalı. Ayarlar › MCP sunucusu bölümünden açın ve yeniden deneyin.',
       'actualizador.sin_actualizacion':
         'Bu eylem için hazır bir güncelleme yok. Lütfen güncellemeleri yeniden denetleyin.',
       'actualizador.version_invalida': 'Belirtilen sürüm geçerli değil.',

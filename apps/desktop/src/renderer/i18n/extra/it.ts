@@ -35,6 +35,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'cli.mcp_apagado':
+        'Il server MCP di WolfCore Dev è spento. Lo attivi in Impostazioni › Server MCP e riprovi.',
       'actualizador.sin_actualizacion':
         'Nessun aggiornamento è pronto per questa azione. Cerchi di nuovo gli aggiornamenti.',
       'actualizador.version_invalida': 'La versione indicata non è valida.',

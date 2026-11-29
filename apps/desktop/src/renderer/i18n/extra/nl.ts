@@ -36,6 +36,8 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'cli.mcp_apagado':
+        'De MCP-server van WolfCore Dev staat uit. Zet hem aan onder Instellingen › MCP-server en probeer het opnieuw.',
       'actualizador.sin_actualizacion':
         'Er staat geen update klaar voor die actie. Zoek opnieuw naar updates.',
       'actualizador.version_invalida': 'De opgegeven versie is ongeldig.',

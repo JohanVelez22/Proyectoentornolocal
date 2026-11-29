@@ -41,6 +41,8 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'cli.mcp_apagado':
+        'MCP-сервер WolfCore Dev выключен. Включите его в разделе «Настройки › MCP-сервер» и повторите попытку.',
       'actualizador.sin_actualizacion':
         'Для этого действия нет готового обновления. Проверьте наличие обновлений ещё раз.',
       'actualizador.version_invalida': 'Указанная версия недопустима.',

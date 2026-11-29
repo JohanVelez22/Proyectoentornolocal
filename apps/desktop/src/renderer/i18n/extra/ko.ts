@@ -30,6 +30,8 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'cli.mcp_apagado':
+        'WolfCore Dev의 MCP 서버가 꺼져 있습니다. 설정 › MCP 서버에서 켠 뒤 다시 시도하십시오.',
       'actualizador.sin_actualizacion':
         '해당 작업을 수행할 준비된 업데이트가 없습니다. 업데이트를 다시 확인하십시오.',
       'actualizador.version_invalida': '지정한 버전이 올바르지 않습니다.',

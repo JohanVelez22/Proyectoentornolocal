@@ -41,6 +41,8 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'cli.mcp_apagado':
+        'MCP-сервер WolfCore Dev вимкнено. Увімкніть його в розділі «Налаштування › MCP-сервер» і повторіть спробу.',
       'actualizador.sin_actualizacion':
         'Для цієї дії немає готового оновлення. Перевірте наявність оновлень ще раз.',
       'actualizador.version_invalida': 'Указана версія недійсна.',

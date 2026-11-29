@@ -41,6 +41,8 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'cli.mcp_apagado':
+        'Serwer MCP WolfCore Dev jest wyłączony. Proszę włączyć go w Ustawienia › Serwer MCP i spróbować ponownie.',
       'actualizador.sin_actualizacion':
         'Brak aktualizacji gotowej do tej czynności. Proszę ponownie sprawdzić aktualizacje.',
       'actualizador.version_invalida': 'Podana wersja jest nieprawidłowa.',

@@ -788,6 +788,8 @@ export const en: Textos = {
       'actualizador.respaldo':
         'The backup before updating could not be made, so nothing was installed. Free up space and try again.',
       'actualizador.fallo': 'The update could not be completed. Try again later.',
+      'cli.mcp_apagado':
+        'The WolfCore Dev MCP server is off. Turn it on in Settings › MCP server and try again.',
       'doctor.vcredist_ausente':
         'Microsoft Visual C++ 2015-2022 (x64) is missing: PHP and other services will not start without it.',
       'doctor.enlazador_msvc_ausente':

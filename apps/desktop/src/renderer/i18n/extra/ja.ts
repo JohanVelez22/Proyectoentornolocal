@@ -31,6 +31,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'cli.mcp_apagado':
+        'WolfCore Dev の MCP サーバーはオフです。「設定 › MCP サーバー」でオンにして、もう一度お試しください。',
       'actualizador.sin_actualizacion':
         'この操作に対応する準備済みの更新はありません。もう一度更新を確認してください。',
       'actualizador.version_invalida': '指定されたバージョンは無効です。',

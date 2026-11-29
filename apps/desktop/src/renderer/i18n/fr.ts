@@ -838,6 +838,8 @@ export const fr: Textos = {
       'actualizador.respaldo':
         "La sauvegarde préalable n'a pas pu être faite, donc rien n'a été installé. Libérez de l'espace et réessayez.",
       'actualizador.fallo': "La mise à jour n'a pas pu être terminée. Réessayez plus tard.",
+      'cli.mcp_apagado':
+        'Le serveur MCP de WolfCore Dev est arrêté. Démarrez-le dans Réglages › Serveur MCP et réessayez.',
       'doctor.vcredist_ausente':
         'Microsoft Visual C++ 2015-2022 (x64) manque : PHP et d’autres services ne démarrent pas sans lui.',
       'doctor.enlazador_msvc_ausente':

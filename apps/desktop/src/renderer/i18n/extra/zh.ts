@@ -30,6 +30,7 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'cli.mcp_apagado': 'WolfCore Dev 的 MCP 服务器已关闭。请在“设置 › MCP 服务器”中开启后重试。',
       'actualizador.sin_actualizacion': '没有可用于该操作的就绪更新。请重新检查更新。',
       'actualizador.version_invalida': '指定的版本无效。',
       'actualizador.integridad': '下载内容与发布的校验和（sha512）不一致：已丢弃，未安装任何内容。',

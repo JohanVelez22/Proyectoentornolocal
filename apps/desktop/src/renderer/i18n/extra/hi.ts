@@ -32,6 +32,8 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'cli.mcp_apagado':
+        'WolfCore Dev का MCP सर्वर बंद है। इसे सेटिंग › MCP सर्वर में चालू करें और फिर से प्रयास करें।',
       'actualizador.sin_actualizacion':
         'इस कार्रवाई के लिए कोई अपडेट तैयार नहीं है। कृपया अपडेट फिर से खोजें।',
       'actualizador.version_invalida': 'दी गई संस्करण संख्या मान्य नहीं है।',

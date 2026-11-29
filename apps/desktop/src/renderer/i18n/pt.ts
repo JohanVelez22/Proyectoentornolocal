@@ -803,6 +803,8 @@ export const pt: Textos = {
       'actualizador.respaldo':
         'Não foi possível fazer o backup prévio, então nada foi instalado. Libere espaço e tente novamente.',
       'actualizador.fallo': 'Não foi possível concluir a atualização. Tente novamente mais tarde.',
+      'cli.mcp_apagado':
+        'O servidor MCP do WolfCore Dev está desligado. Ligue-o em Configurações › Servidor MCP e tente novamente.',
       'doctor.vcredist_ausente':
         'Falta o Microsoft Visual C++ 2015-2022 (x64): o PHP e outros serviços não iniciam sem ele.',
       'doctor.enlazador_msvc_ausente':

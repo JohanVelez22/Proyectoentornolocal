@@ -36,6 +36,8 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'cli.mcp_apagado':
+        'Der MCP-Server von WolfCore Dev ist ausgeschaltet. Schalten Sie ihn unter Einstellungen › MCP-Server ein und versuchen Sie es erneut.',
       'actualizador.sin_actualizacion':
         'Für diese Aktion ist keine Aktualisierung bereit. Suchen Sie erneut nach Updates.',
       'actualizador.version_invalida': 'Die angegebene Version ist ungültig.',

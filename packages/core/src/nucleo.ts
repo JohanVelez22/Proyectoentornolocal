@@ -1065,6 +1065,7 @@ export class Nucleo {
         app: this.opcionesCli.version,
         idioma: (await this.config.leer()).ui.idioma,
       }),
+      puenteMcp: (cuerpo) => this.reenviarMcp(cuerpo),
     });
   }
 
@@ -3403,6 +3404,27 @@ export class Nucleo {
 
   /** Token del MCP en etc/credenciales.json (`mcp`); se genera la primera vez (32 bytes). */
   /** Token del MCP (solo para el entorno de un agente que abre el usuario; nunca se emite). */
+  /**
+   * Puente de `wolf mcp`: entrega un mensaje JSON-RPC al servidor MCP local (127.0.0.1) con el
+   * token puesto aquí. El cliente de la CLI nunca ve el token ni lo escribe en ningún archivo. Con
+   * el MCP apagado devuelve null.
+   */
+  async reenviarMcp(cuerpo: string): Promise<{ estado: number; cuerpo: string } | null> {
+    const estado = this.mcp.estado();
+    if (!estado.activo || estado.url === null) return null;
+    const r = await fetch(estado.url, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        authorization: `Bearer ${await this.tokenMcp()}`,
+      },
+      body: cuerpo,
+      signal: AbortSignal.timeout(110_000),
+    });
+    return { estado: r.status, cuerpo: await r.text() };
+  }
+
   async tokenMcp(): Promise<string> {
     const c = await this.almacenCredenciales.obtenerOCrear('mcp', () => ({
       usuario: 'mcp',
