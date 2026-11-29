@@ -2,12 +2,7 @@ import type { CodigoError } from '../errores';
 
 /** Lo que el actualizador de la app (F3) cuenta a la ventana. La lógica vive en `apps/desktop`. */
 export type FaseActualizador =
-  | 'inactivo'
-  | 'comprobando'
-  | 'disponible'
-  | 'descargando'
-  | 'lista'
-  | 'error';
+  'inactivo' | 'comprobando' | 'disponible' | 'descargando' | 'lista' | 'error';
 
 export interface EstadoActualizador {
   fase: FaseActualizador;
