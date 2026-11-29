@@ -440,7 +440,7 @@ export const deExtra: TextosParciales = {
   },
   servicios: {
     sinParaEncenderTodo:
-      'Es gibt nichts zu starten: weder Dienste mit automatischem Start noch Projektprozesse.',
+      'Es steht nichts an: Nginx, PHP und die Datenbanken Ihrer Projekte laufen bereits oder sind nicht installiert. Alle anderen Dienste starten Sie mit ihrer eigenen Schaltfläche „Starten“.',
     franjaExternos: {
       texto:
         'Sie haben den Webserver oder PHP noch nicht installiert. Externe Engines wurden automatisch erkannt.',

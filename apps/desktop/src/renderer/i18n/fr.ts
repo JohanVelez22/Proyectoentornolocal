@@ -1633,7 +1633,7 @@ export const fr: Textos = {
     puerto: 'Port',
     /** « Tout démarrer » sans rien à démarrer. */
     sinParaEncenderTodo:
-      'Il n’y a rien à démarrer : ni services au démarrage automatique ni processus de projet.',
+      'Rien n’est en attente : Nginx, PHP et les bases de vos projets sont déjà allumés ou non installés. Les autres services s’allument avec leur propre bouton « Allumer ».',
     /** Bandeau quand il n’y a que des moteurs externes (D54a). */
     franjaExternos: {
       texto:

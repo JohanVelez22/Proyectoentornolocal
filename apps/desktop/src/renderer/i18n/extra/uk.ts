@@ -413,7 +413,8 @@ export const ukExtra: TextosParciales = {
         meilisearch: 'усі індекси Meilisearch',
       },
     },
-    sinParaEncenderTodo: 'Запускати нічого: немає ні служб з автозапуском, ні процесів проєктів.',
+    sinParaEncenderTodo:
+      'Нічого не очікує запуску: Nginx, PHP і бази даних ваших проєктів уже запущено або не встановлено. Інші служби вмикаються власною кнопкою «Увімкнути».',
     franjaExternos: {
       texto: 'Ви ще не встановили вебсервер або PHP. Зовнішні рушії виявлено автоматично.',
       accion: 'Встановити Nginx і PHP',

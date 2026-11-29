@@ -387,7 +387,8 @@ export const koExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `${nombre} 프로젝트로 이동` },
   },
   servicios: {
-    sinParaEncenderTodo: '시작할 것이 없습니다. 자동 시작 서비스도, 프로젝트 프로세스도 없습니다.',
+    sinParaEncenderTodo:
+      '대기 중인 항목이 없습니다. Nginx, PHP 및 프로젝트의 데이터베이스는 이미 켜져 있거나 설치되어 있지 않습니다. 나머지 서비스는 각 서비스의 “시작” 버튼으로 켜십시오.',
     franjaExternos: {
       texto: '웹 서버와 PHP를 아직 설치하지 않았습니다. 외부 엔진을 자동으로 감지했습니다.',
       accion: 'Nginx와 PHP 설치',

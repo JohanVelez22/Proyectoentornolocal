@@ -415,7 +415,7 @@ export const itExtra: TextosParciales = {
   },
   servicios: {
     sinParaEncenderTodo:
-      'Non c’è nulla da avviare: né servizi con avvio automatico né processi di progetto.',
+      'Non c’è nulla in sospeso: Nginx, PHP e i database dei suoi progetti sono già accesi oppure non installati. Gli altri servizi si avviano con il loro pulsante «Avviare».',
     franjaExternos: {
       texto:
         'Non ha ancora installato il server web o PHP. Sono stati rilevati automaticamente motori esterni.',

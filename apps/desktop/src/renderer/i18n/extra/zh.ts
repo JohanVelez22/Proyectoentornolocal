@@ -324,7 +324,8 @@ export const zhExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `前往 ${nombre} 项目` },
   },
   servicios: {
-    sinParaEncenderTodo: '没有可启动的内容：既没有自动启动的服务，也没有项目进程。',
+    sinParaEncenderTodo:
+      '没有待启动的内容：Nginx、PHP 和您项目使用的数据库已在运行或尚未安装。其他服务请用各自的“启动”按钮开启。',
     franjaExternos: {
       texto: '您尚未安装 Web 服务器或 PHP。已自动检测到外部引擎。',
       accion: '安装 Nginx 和 PHP',

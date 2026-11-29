@@ -1561,7 +1561,7 @@ export const es = {
     puerto: 'Puerto',
     /** «Iniciar todo» sin nada que arrancar. */
     sinParaEncenderTodo:
-      'No hay nada por encender: ni servicios con inicio automático ni procesos de proyecto.',
+      'No hay nada pendiente: Nginx, el PHP y las bases de sus proyectos ya están encendidos o no están instalados. Los demás servicios se encienden con su botón «Encender».',
     /** Franja cuando solo hay motores externos (D54a). */
     franjaExternos: {
       texto: 'Aún no instaló el servidor web ni PHP. Los motores externos se detectaron solos.',

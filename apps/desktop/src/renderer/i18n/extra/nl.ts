@@ -424,7 +424,7 @@ export const nlExtra: TextosParciales = {
   },
   servicios: {
     sinParaEncenderTodo:
-      'Er is niets om te starten: geen services met automatische start en geen projectprocessen.',
+      'Er staat niets te wachten: Nginx, PHP en de databases van uw projecten staan al aan of zijn niet geïnstalleerd. Andere diensten start u met hun eigen knop „Inschakelen”.',
     franjaExternos: {
       texto:
         'U hebt de webserver of PHP nog niet geïnstalleerd. Externe engines zijn automatisch gedetecteerd.',

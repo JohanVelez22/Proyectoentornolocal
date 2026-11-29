@@ -425,7 +425,7 @@ export const plExtra: TextosParciales = {
       },
     },
     sinParaEncenderTodo:
-      'Nie ma czego uruchamiać: ani usług z automatycznym startem, ani procesów projektów.',
+      'Nic nie czeka na uruchomienie: Nginx, PHP i bazy danych projektów są już włączone albo nie są zainstalowane. Pozostałe usługi włącza się własnym przyciskiem „Uruchom”.',
     franjaExternos: {
       texto:
         'Nie zainstalowano jeszcze serwera WWW ani PHP. Zewnętrzne silniki wykryto automatycznie.',

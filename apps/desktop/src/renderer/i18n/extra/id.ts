@@ -392,7 +392,7 @@ export const idExtra: TextosParciales = {
   },
   servicios: {
     sinParaEncenderTodo:
-      'Tidak ada yang perlu dinyalakan: tidak ada layanan dengan mulai otomatis maupun proses proyek.',
+      'Tidak ada yang tertunda: Nginx, PHP, dan database proyek Anda sudah menyala atau belum terpasang. Layanan lain dinyalakan dengan tombol “Nyalakan” masing-masing.',
     franjaExternos: {
       texto: 'Anda belum memasang server web atau PHP. Mesin eksternal terdeteksi secara otomatis.',
       accion: 'Pasang Nginx dan PHP',

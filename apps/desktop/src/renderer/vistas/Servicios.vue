@@ -163,12 +163,6 @@ onMounted(() => {
     <div class="barra">
       <p class="descripcion">{{ t.descripcion }}</p>
       <div class="acciones">
-        <span
-          v-if="avisoIniciarTodo(servicios.resumen.porArrancar)"
-          class="aviso-nada"
-          role="status"
-          >{{ t.sinParaEncenderTodo }}</span
-        >
         <NSpace size="small" :wrap="false">
           <NButton
             size="small"
@@ -195,6 +189,13 @@ onMounted(() => {
             {{ textos.acciones.detenerTodo }}
           </NButton>
         </NSpace>
+        <!-- El motivo va debajo del botón desactivado, a la vista (no en un title). -->
+        <span
+          v-if="avisoIniciarTodo(servicios.resumen.porArrancar)"
+          class="aviso-nada"
+          role="status"
+          >{{ t.sinParaEncenderTodo }}</span
+        >
       </div>
     </div>
 
@@ -302,10 +303,9 @@ onMounted(() => {
 }
 .acciones {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: var(--wc-esp-2) var(--wc-esp-3);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--wc-esp-2);
 }
 .aviso-nada {
   max-width: 420px;

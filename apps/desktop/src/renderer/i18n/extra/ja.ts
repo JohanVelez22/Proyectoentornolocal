@@ -407,7 +407,7 @@ export const jaExtra: TextosParciales = {
   },
   servicios: {
     sinParaEncenderTodo:
-      '起動するものがありません。自動起動のサービスも、プロジェクトのプロセスもありません。',
+      '保留中のものはありません。Nginx、PHP、プロジェクトのデータベースはすでに起動しているか、インストールされていません。その他のサービスは、それぞれの「起動」ボタンで起動してください。',
     franjaExternos: {
       texto:
         'Web サーバーと PHP はまだインストールされていません。外部のエンジンを自動的に検出しました。',

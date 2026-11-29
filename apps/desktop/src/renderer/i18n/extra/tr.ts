@@ -389,7 +389,7 @@ export const trExtra: TextosParciales = {
   },
   servicios: {
     sinParaEncenderTodo:
-      'Başlatılacak bir şey yok: otomatik başlayan hizmet de proje işlemi de yok.',
+      'Bekleyen bir şey yok: Nginx, PHP ve projelerinizin veritabanları ya zaten açık ya da kurulu değil. Diğer hizmetleri kendi “Başlat” düğmeleriyle başlatın.',
     franjaExternos: {
       texto:
         "Henüz web sunucusunu veya PHP'yi yüklemediniz. Harici motorlar otomatik olarak algılandı.",

@@ -1563,7 +1563,7 @@ export const pt: Textos = {
     puerto: 'Porta',
     /** «Iniciar tudo» sem nada para iniciar. */
     sinParaEncenderTodo:
-      'Não há nada para ligar: nem serviços com início automático nem processos de projeto.',
+      'Não há nada pendente: o Nginx, o PHP e os bancos de dados dos seus projetos já estão ligados ou não estão instalados. Os demais serviços são ligados com o botão «Ligar» de cada um.',
     /** Faixa quando só existem motores externos (D54a). */
     franjaExternos: {
       texto:

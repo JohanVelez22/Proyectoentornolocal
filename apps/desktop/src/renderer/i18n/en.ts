@@ -1547,7 +1547,7 @@ export const en: Textos = {
     puerto: 'Port',
     /** "Start all" with nothing to start. */
     sinParaEncenderTodo:
-      'There is nothing to start: no services set to start automatically and no project processes.',
+      'Nothing is pending: Nginx, PHP and your projects’ databases are already on or not installed. Any other service is started with its own “Start” button.',
     /** Strip shown when only external engines exist (D54a). */
     franjaExternos: {
       texto:

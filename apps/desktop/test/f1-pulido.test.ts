@@ -89,8 +89,9 @@ describe('aviso de «Iniciar todo»', () => {
       expect(Object.hasOwn(s, 'sinParaEncender'), id).toBe(false);
     }
     const es = diccionarios.es.servicios.sinParaEncenderTodo;
+    // G1: explica por qué no hay nada y cómo encender lo demás (el botón no «está roto»).
     expect(es).toBe(
-      'No hay nada por encender: ni servicios con inicio automático ni procesos de proyecto.',
+      'No hay nada pendiente: Nginx, el PHP y las bases de sus proyectos ya están encendidos o no están instalados. Los demás servicios se encienden con su botón «Encender».',
     );
     expect(es).not.toContain('servicios instalados');
   });

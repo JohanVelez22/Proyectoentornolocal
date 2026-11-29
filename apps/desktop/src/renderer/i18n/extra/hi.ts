@@ -364,7 +364,8 @@ export const hiExtra: TextosParciales = {
     tuneles: { irA: (nombre) => `प्रोजेक्ट ${nombre} पर जाएँ` },
   },
   servicios: {
-    sinParaEncenderTodo: 'शुरू करने के लिए कुछ नहीं है: न ऑटो-स्टार्ट वाली सेवाएँ और न प्रोजेक्ट प्रक्रियाएँ।',
+    sinParaEncenderTodo:
+      'कुछ भी लंबित नहीं है: Nginx, PHP और आपके प्रोजेक्ट के डेटाबेस पहले से चालू हैं या इंस्टॉल नहीं हैं। बाकी सेवाएँ उनके अपने “शुरू करें” बटन से चालू करें।',
     franjaExternos: {
       texto: 'आपने अभी तक वेब सर्वर या PHP इंस्टॉल नहीं किया है। बाहरी इंजन अपने-आप पहचाने गए।',
       accion: 'Nginx और PHP इंस्टॉल करें',
