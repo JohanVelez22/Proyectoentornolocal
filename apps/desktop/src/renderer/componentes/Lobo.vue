@@ -485,6 +485,18 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 .donde select {
   flex: 1;
   min-width: 0;
+  min-height: 32px;
+  padding: 0 var(--wc-esp-2);
+  border-radius: var(--wc-radio-sm);
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  /* Con los colores del tema (la lista nativa no los hereda sola en el tema oscuro). */
+  background-color: var(--lobo-fondo, Canvas);
+  color: var(--lobo-texto, CanvasText);
+  font: inherit;
+}
+.donde option {
+  background-color: var(--lobo-fondo, Canvas);
+  color: var(--lobo-texto, CanvasText);
 }
 .aviso {
   margin: 0;
