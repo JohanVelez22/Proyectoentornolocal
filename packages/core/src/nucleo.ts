@@ -3202,7 +3202,7 @@ export class Nucleo {
           })),
           proyectos: g.sitios.map((s) => ({ nombre: s.nombre, tipo: s.tipo })),
           problemas: g.servicios
-            .filter((s) => s.estado === 'error' && s.mensaje)
+            .filter((s) => s.estado === 'error')
             .map((s) => ({ nombre: s.nombre, mensaje: s.mensaje ?? '' })),
         };
       },

@@ -106,3 +106,23 @@ describe('sanearRutas (F10, revisión B-n3)', () => {
     }
   });
 });
+
+describe('problemas de servicios en el estado (G0)', () => {
+  const entrada = {
+    version: '0.1.0',
+    servicios: [{ nombre: 'Nginx', estado: 'error', version: '1.27' }],
+    proyectos: [],
+    problemas: [{ nombre: 'Nginx', mensaje: 'clienteX.test: puerto 443 ocupado' }],
+  };
+  it('hacia la nube va solo «Problema en <servicio>», sin el mensaje libre (dominios, proyectos)', () => {
+    const t = resumenEstado(entrada, 'nube');
+    expect(t).toContain('Problema en Nginx');
+    expect(t).not.toContain('clienteX');
+    expect(t).not.toContain('puerto 443');
+  });
+  it('en local sí lleva el mensaje saneado', () => {
+    expect(resumenEstado(entrada, 'local')).toContain(
+      'Problema en Nginx: clienteX.test: puerto 443 ocupado',
+    );
+  });
+});
