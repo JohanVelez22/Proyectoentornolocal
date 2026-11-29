@@ -30,7 +30,7 @@ import {
   type SelectOption,
 } from 'naive-ui';
 import Desplegable from '../componentes/Desplegable.vue';
-import { computed, h, onMounted, ref, watch } from 'vue';
+import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type {
   CompatibilidadModelo,
@@ -54,6 +54,8 @@ import { porcentaje, useIa, veredictoEspacio, type DescargaIa } from '../stores/
 import { useServicios } from '../stores/servicios';
 import { formatearTamano } from '../utilidades/bd';
 import { explicacionCompat, textoSugerencia } from '../utilidades/equipo';
+import { conRetardo, filtrarModelos } from '../utilidades/modelosOllama';
+import { formatearDuracion, formatearFaseMs } from '../utilidades/progresoIa';
 
 /** Igual que `NOMBRE_MODELO_OLLAMA` del núcleo (que vuelve a validar). */
 const NOMBRE_MODELO = /^[a-z0-9][a-z0-9._:/-]{0,127}$/i;
@@ -310,6 +312,26 @@ function elegirSugerencia(n: string): void {
   nombreNuevo.value = n;
 }
 
+// Búsqueda mientras se escribe: filtra la lista conocida en el equipo (sin pedir nada a la red en
+// cada tecla) y espera un instante tras la última para no recalcular con cada letra.
+const coincidencias = ref<string[]>([]);
+const buscarModelos = conRetardo((texto: string) => {
+  coincidencias.value = filtrarModelos(texto, { instalados: modelos.value.map((m) => m.nombre) });
+}, 120);
+watch(nombreNuevo, (v) => {
+  if (!v.trim()) {
+    buscarModelos.cancelar();
+    coincidencias.value = [];
+  } else buscarModelos(v);
+});
+onBeforeUnmount(() => buscarModelos.cancelar());
+const sinCoincidencias = computed(
+  () =>
+    nombreNuevo.value.trim() !== '' &&
+    coincidencias.value.length === 0 &&
+    errorNombre.value === null,
+);
+
 const consultando = ref(false);
 
 /** Antes de descargar se consulta el tamaño del modelo y el espacio libre, y se avisa. */
@@ -369,10 +391,31 @@ function cancelar(d: DescargaIa): void {
 function textoProgreso(d: DescargaIa): string {
   const fase = tp.fases[d.fase] ?? '';
   if (d.estado === 'cancelando') return tp.cancelando;
-  if (d.total > 0 && d.fase === 'descargando') {
-    return `${fase} · ${tp.de(formatearTamano(d.completado), formatearTamano(d.total))}`;
+  if (d.fase === 'descargando') {
+    // Con el total de todas las capas: lo que pesa el modelo, no solo la capa que se baja ahora.
+    const g = d.general ?? (d.total > 0 ? { ...d, bytesPorSegundo: 0 } : null);
+    if (g && g.total > 0) {
+      const partes = [fase, tp.de(formatearTamano(g.completado), formatearTamano(g.total))];
+      if (g.bytesPorSegundo > 0) partes.push(`${formatearTamano(g.bytesPorSegundo)}/s`);
+      if (d.segundosRestantes != null)
+        partes.push(tp.quedan(formatearDuracion(d.segundosRestantes)));
+      return partes.join(' · ');
+    }
   }
   return fase;
+}
+
+/** Tras terminar: cuánto tardó cada fase (de dónde viene la espera). */
+function textoTiempos(d: DescargaIa): string {
+  const x = d.tiemposMs;
+  if (!x) return '';
+  return tp.resumenTiempos(
+    formatearDuracion(x.total / 1000),
+    formatearFaseMs(x.manifiesto),
+    formatearFaseMs(x.descarga),
+    formatearFaseMs(x.verificacion),
+    formatearFaseMs(x.escritura),
+  );
 }
 
 // ---- Probar ----
@@ -712,6 +755,22 @@ const filasConexion = computed(() => [
           </div>
           <small v-if="errorNombre" class="error-campo">{{ errorNombre }}</small>
           <small v-else class="tenue">{{ td.ayuda }}</small>
+          <ul
+            v-if="coincidencias.length"
+            class="coincidencias"
+            role="listbox"
+            :aria-label="td.coincidencias"
+            data-testid="ia-coincidencias"
+          >
+            <li v-for="m in coincidencias" :key="m" role="option">
+              <NButton size="small" secondary round class="mono" @click="elegirSugerencia(m)">
+                {{ m }}
+              </NButton>
+            </li>
+          </ul>
+          <small v-else-if="sinCoincidencias" class="tenue" data-testid="ia-sin-coincidencias">
+            {{ td.sinCoincidencias }}
+          </small>
           <div v-if="ia.sugeridos.length" class="sugerencias">
             <NTooltip v-for="s in ia.sugeridos" :key="s">
               <template #trigger>
@@ -750,6 +809,9 @@ const filasConexion = computed(() => [
                 {{ textoProgreso(d) }}
               </span>
               <span v-else-if="d.estado === 'listo'" class="ok">{{ tp.listo(d.modelo) }}</span>
+              <small v-if="d.estado === 'listo' && d.tiemposMs" class="tenue tiempos">{{
+                textoTiempos(d)
+              }}</small>
               <span v-else-if="d.estado === 'cancelado'" class="tenue">{{
                 tp.cancelado(d.modelo)
               }}</span>
@@ -1102,6 +1164,14 @@ const filasConexion = computed(() => [
   flex-wrap: wrap;
   gap: 4px 16px;
   margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.coincidencias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 0;
   padding: 0;
   list-style: none;
 }

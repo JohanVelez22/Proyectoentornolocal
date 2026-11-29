@@ -691,6 +691,11 @@ export const trExtra: TextosParciales = {
     },
   },
   iaLocal: {
+    progreso: {
+      quedan: (t) => `${t} kaldı`,
+      resumenTiempos: (total, manifiesto, descarga, verificacion, guardado) =>
+        `Süre ${total}: bildirim ${manifiesto}, indirme ${descarga}, doğrulama ${verificacion}, kaydetme ${guardado}.`,
+    },
     compat: {
       sugerenciaVram: 'Bilgisayarınız için: ≈{b}B’ye kadar modeller, ekran kartı belleğine sığar.',
       sugerenciaRam: 'Bilgisayarınız için: ≈{b}B’ye kadar modeller, RAM’de çalışır.',
@@ -722,6 +727,9 @@ export const trExtra: TextosParciales = {
       } as Record<string, string>,
     },
     descargar: {
+      coincidencias: 'Eşleşen modeller',
+      sinCoincidencias:
+        'Eşleşen bilinen model yok: ollama.com/library adresindeki tam adı yazabilirsiniz.',
       confirmarTexto:
         'İndirmeyi istediğiniz zaman iptal edebilirsiniz; o ana kadar indirilenler atılır.',
       tamano: (t) => `İndirme boyutu: ${t}.`,

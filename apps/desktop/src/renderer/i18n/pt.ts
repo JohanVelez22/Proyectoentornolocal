@@ -3257,6 +3257,9 @@ export const pt: Textos = {
       } as Record<string, string>,
     },
     descargar: {
+      coincidencias: 'Modelos correspondentes',
+      sinCoincidencias:
+        'Nenhum modelo conhecido corresponde: pode escrever o nome exato de ollama.com/library.',
       titulo: 'Baixar um modelo',
       campo: 'Nome do modelo',
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
@@ -3284,6 +3287,15 @@ export const pt: Textos = {
       confirmar: 'Baixar',
     },
     progreso: {
+      quedan: (t: string) => `faltam ${t}`,
+      resumenTiempos: (
+        total: string,
+        manifiesto: string,
+        descarga: string,
+        verificacion: string,
+        guardado: string,
+      ) =>
+        `Demorou ${total}: manifesto ${manifiesto}, transferência ${descarga}, verificação ${verificacion}, gravação ${guardado}.`,
       fases: {
         preparando: 'Preparando…',
         descargando: 'Baixando',

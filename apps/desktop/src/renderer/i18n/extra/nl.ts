@@ -729,6 +729,11 @@ export const nlExtra: TextosParciales = {
     },
   },
   iaLocal: {
+    progreso: {
+      quedan: (t) => `nog ${t}`,
+      resumenTiempos: (total, manifiesto, descarga, verificacion, guardado) =>
+        `Duur ${total}: manifest ${manifiesto}, download ${descarga}, controle ${verificacion}, opslaan ${guardado}.`,
+    },
     compat: {
       sugerenciaVram:
         'Voor uw computer: modellen tot ≈{b}B, die in het geheugen van de grafische kaart passen.',
@@ -767,6 +772,9 @@ export const nlExtra: TextosParciales = {
       } as Record<string, string>,
     },
     descargar: {
+      coincidencias: 'Overeenkomende modellen',
+      sinCoincidencias:
+        'Geen bekend model komt overeen: u kunt de exacte naam van ollama.com/library typen.',
       confirmarTexto:
         'U kunt de download op elk moment annuleren; wat al is gedownload, wordt verwijderd.',
       tamano: (t) => `Downloadgrootte: ${t}.`,

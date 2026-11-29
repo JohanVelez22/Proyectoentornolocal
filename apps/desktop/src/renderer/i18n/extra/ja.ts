@@ -700,6 +700,11 @@ export const jaExtra: TextosParciales = {
     },
   },
   iaLocal: {
+    progreso: {
+      quedan: (t) => `残り ${t}`,
+      resumenTiempos: (total, manifiesto, descarga, verificacion, guardado) =>
+        `所要時間 ${total}：マニフェスト ${manifiesto}、ダウンロード ${descarga}、検証 ${verificacion}、保存 ${guardado}。`,
+    },
     compat: {
       sugerenciaVram:
         'お使いのコンピューター向け: 約 {b}B までのモデルが、グラフィックスカードのメモリに収まります。',
@@ -737,6 +742,9 @@ export const jaExtra: TextosParciales = {
       } as Record<string, string>,
     },
     descargar: {
+      coincidencias: '一致するモデル',
+      sinCoincidencias:
+        '一致する既知のモデルはありません。ollama.com/library の正確な名前を入力できます。',
       confirmarTexto:
         'ダウンロードはいつでもキャンセルできます。ダウンロード済みの分は破棄されます。',
       tamano: (t) => `ダウンロードサイズ: ${t}。`,

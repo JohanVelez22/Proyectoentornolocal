@@ -694,6 +694,11 @@ export const ruExtra: TextosParciales = {
     },
   },
   iaLocal: {
+    progreso: {
+      quedan: (t) => `осталось ${t}`,
+      resumenTiempos: (total, manifiesto, descarga, verificacion, guardado) =>
+        `Заняло ${total}: манифест ${manifiesto}, загрузка ${descarga}, проверка ${verificacion}, запись ${guardado}.`,
+    },
     compat: {
       sugerenciaVram: 'Для вашего компьютера: модели до ≈{b}B, помещающиеся в память видеокарты.',
       sugerenciaRam: 'Для вашего компьютера: модели до ≈{b}B, работающие в оперативной памяти.',
@@ -727,6 +732,9 @@ export const ruExtra: TextosParciales = {
       } as Record<string, string>,
     },
     descargar: {
+      coincidencias: 'Подходящие модели',
+      sinCoincidencias:
+        'Подходящих известных моделей нет: вы можете ввести точное название с ollama.com/library.',
       confirmarTexto: 'Скачивание можно отменить в любой момент; уже скачанное будет удалено.',
       tamano: (t: string) => `Размер загрузки: ${t}.`,
       tamanoDesconocido:

@@ -680,6 +680,11 @@ export const idExtra: TextosParciales = {
     },
   },
   iaLocal: {
+    progreso: {
+      quedan: (t) => `sisa ${t}`,
+      resumenTiempos: (total, manifiesto, descarga, verificacion, guardado) =>
+        `Memakan ${total}: manifes ${manifiesto}, unduhan ${descarga}, verifikasi ${verificacion}, penyimpanan ${guardado}.`,
+    },
     compat: {
       sugerenciaVram: 'Untuk komputer Anda: model hingga ≈{b}B, yang muat di memori kartu grafis.',
       sugerenciaRam: 'Untuk komputer Anda: model hingga ≈{b}B, yang berjalan di RAM.',
@@ -715,6 +720,9 @@ export const idExtra: TextosParciales = {
       } as Record<string, string>,
     },
     descargar: {
+      coincidencias: 'Model yang cocok',
+      sinCoincidencias:
+        'Tidak ada model yang dikenal yang cocok: Anda dapat mengetik nama persis dari ollama.com/library.',
       confirmarTexto:
         'Anda dapat membatalkan unduhan kapan saja; bagian yang sudah diunduh akan dibuang.',
       tamano: (t) => `Ukuran unduhan: ${t}.`,

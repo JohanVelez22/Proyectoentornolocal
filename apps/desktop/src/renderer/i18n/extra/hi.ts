@@ -648,6 +648,11 @@ export const hiExtra: TextosParciales = {
     },
   },
   iaLocal: {
+    progreso: {
+      quedan: (t) => `${t} शेष`,
+      resumenTiempos: (total, manifiesto, descarga, verificacion, guardado) =>
+        `कुल ${total}: मैनिफ़ेस्ट ${manifiesto}, डाउनलोड ${descarga}, सत्यापन ${verificacion}, सहेजना ${guardado}।`,
+    },
     compat: {
       sugerenciaVram: 'आपके कंप्यूटर के लिए: लगभग {b}B तक के मॉडल, जो ग्राफ़िक्स कार्ड की मेमोरी में आ जाते हैं।',
       sugerenciaRam: 'आपके कंप्यूटर के लिए: लगभग {b}B तक के मॉडल, जो RAM में चलते हैं।',
@@ -680,6 +685,8 @@ export const hiExtra: TextosParciales = {
       } as Record<string, string>,
     },
     descargar: {
+      coincidencias: 'मेल खाने वाले मॉडल',
+      sinCoincidencias: 'कोई ज्ञात मॉडल मेल नहीं खाता: आप ollama.com/library से सटीक नाम लिख सकते हैं।',
       confirmarTexto:
         'आप डाउनलोड को किसी भी समय रद्द कर सकते हैं; जो हिस्सा पहले डाउनलोड हो चुका है, वह हटा दिया जाता है।',
       tamano: (t) => `डाउनलोड का आकार: ${t}।`,

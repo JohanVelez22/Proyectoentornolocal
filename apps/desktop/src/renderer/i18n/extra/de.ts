@@ -745,6 +745,11 @@ export const deExtra: TextosParciales = {
     },
   },
   iaLocal: {
+    progreso: {
+      quedan: (t) => `noch ${t}`,
+      resumenTiempos: (total, manifiesto, descarga, verificacion, guardado) =>
+        `Dauer ${total}: Manifest ${manifiesto}, Download ${descarga}, Prüfung ${verificacion}, Speichern ${guardado}.`,
+    },
     compat: {
       sugerenciaVram:
         'Für Ihren Computer: Modelle bis ≈{b}B, die in den Speicher der Grafikkarte passen.',
@@ -782,6 +787,9 @@ export const deExtra: TextosParciales = {
       } as Record<string, string>,
     },
     descargar: {
+      coincidencias: 'Passende Modelle',
+      sinCoincidencias:
+        'Kein bekanntes Modell passt: Sie können den genauen Namen von ollama.com/library eingeben.',
       confirmarTexto:
         'Sie können den Download jederzeit abbrechen; bereits Heruntergeladenes wird verworfen.',
       tamano: (t) => `Downloadgröße: ${t}.`,

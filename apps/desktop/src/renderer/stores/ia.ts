@@ -8,6 +8,7 @@ import type {
   ModeloOllama,
   ProgresoIa,
   ProveedorIaPublico,
+  TiemposDescargaIa,
 } from '../../shared/api';
 import { api } from '../api';
 import { mensajeDeError, traducirError } from '../utilidades/errores';
@@ -51,6 +52,12 @@ export interface DescargaIa {
   fase: FaseIa;
   completado: number;
   total: number;
+  /** De todo el modelo (todas las capas juntas): lo que se enseña al usuario. */
+  general?: { completado: number; total: number; bytesPorSegundo: number };
+  /** Segundos que faltan a la velocidad actual (null si no se puede estimar). */
+  segundosRestantes?: number | null;
+  /** Cuánto tardó cada fase; llega con el evento final. */
+  tiemposMs?: TiemposDescargaIa;
   error?: string;
 }
 
@@ -128,11 +135,27 @@ export const useIa = defineStore('ia', () => {
   /** Avance de `ia:progreso`. Un evento tardío no revive una descarga ya terminada o cancelada. */
   function aplicarProgreso(p: ProgresoIa): void {
     const previa = descargas.value[clave(p.modelo)];
+    // Los tiempos por fase viajan en el último evento, que puede llegar justo después de `listo`.
+    if (previa?.estado === 'listo' && p.tiemposMs) {
+      poner(p.modelo, { tiemposMs: p.tiemposMs });
+      return;
+    }
     if (previa && !EN_CURSO.includes(previa.estado)) return;
     poner(p.modelo, {
       fase: faseDe(p.estado),
       // Ollama manda una capa a la vez; con total 0 se conserva lo último conocido.
       ...(p.total > 0 ? { completado: p.completado, total: p.total } : {}),
+      ...(p.general
+        ? {
+            general: {
+              completado: p.general.completado,
+              total: p.general.total,
+              bytesPorSegundo: p.general.bytesPorSegundo,
+            },
+            segundosRestantes: p.general.segundosRestantes,
+          }
+        : {}),
+      ...(p.tiemposMs ? { tiemposMs: p.tiemposMs } : {}),
     });
   }
 

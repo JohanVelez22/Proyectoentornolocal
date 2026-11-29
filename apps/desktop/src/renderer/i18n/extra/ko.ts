@@ -674,6 +674,11 @@ export const koExtra: TextosParciales = {
     },
   },
   iaLocal: {
+    progreso: {
+      quedan: (t) => `${t} 남음`,
+      resumenTiempos: (total, manifiesto, descarga, verificacion, guardado) =>
+        `소요 시간 ${total}: 매니페스트 ${manifiesto}, 다운로드 ${descarga}, 검증 ${verificacion}, 저장 ${guardado}.`,
+    },
     compat: {
       sugerenciaVram:
         '사용 중인 컴퓨터에는 약 {b}B까지의 모델을 권장합니다. 그래픽 카드 메모리에 들어갑니다.',
@@ -709,6 +714,9 @@ export const koExtra: TextosParciales = {
       } as Record<string, string>,
     },
     descargar: {
+      coincidencias: '일치하는 모델',
+      sinCoincidencias:
+        '일치하는 알려진 모델이 없습니다. ollama.com/library의 정확한 이름을 입력하실 수 있습니다.',
       confirmarTexto: '다운로드는 언제든지 취소할 수 있으며, 이미 받은 부분은 삭제됩니다.',
       tamano: (t) => `다운로드 크기: ${t}.`,
       tamanoDesconocido:

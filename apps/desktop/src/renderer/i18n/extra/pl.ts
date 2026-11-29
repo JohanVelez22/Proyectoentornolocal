@@ -705,6 +705,11 @@ export const plExtra: TextosParciales = {
     },
   },
   iaLocal: {
+    progreso: {
+      quedan: (t) => `zostało ${t}`,
+      resumenTiempos: (total, manifiesto, descarga, verificacion, guardado) =>
+        `Czas ${total}: manifest ${manifiesto}, pobieranie ${descarga}, weryfikacja ${verificacion}, zapis ${guardado}.`,
+    },
     compat: {
       sugerenciaVram:
         'Dla tego komputera: modele do ≈{b}B, mieszczące się w pamięci karty graficznej.',
@@ -741,6 +746,9 @@ export const plExtra: TextosParciales = {
       } as Record<string, string>,
     },
     descargar: {
+      coincidencias: 'Pasujące modele',
+      sinCoincidencias:
+        'Żaden znany model nie pasuje: można wpisać dokładną nazwę z ollama.com/library.',
       confirmarTexto:
         'Pobieranie można anulować w dowolnej chwili; to, co już pobrano, zostanie odrzucone.',
       tamano: (t: string) => `Rozmiar pobierania: ${t}.`,

@@ -691,6 +691,11 @@ export const ukExtra: TextosParciales = {
     },
   },
   iaLocal: {
+    progreso: {
+      quedan: (t) => `залишилось ${t}`,
+      resumenTiempos: (total, manifiesto, descarga, verificacion, guardado) =>
+        `Тривало ${total}: маніфест ${manifiesto}, завантаження ${descarga}, перевірка ${verificacion}, запис ${guardado}.`,
+    },
     compat: {
       sugerenciaVram: 'Для вашого комп’ютера: моделі до ≈{b}B, що вміщуються в пам’ять відеокарти.',
       sugerenciaRam: 'Для вашого комп’ютера: моделі до ≈{b}B, що працюють в оперативній пам’яті.',
@@ -728,6 +733,9 @@ export const ukExtra: TextosParciales = {
       } as Record<string, string>,
     },
     descargar: {
+      coincidencias: 'Відповідні моделі',
+      sinCoincidencias:
+        'Відповідних відомих моделей немає: ви можете ввести точну назву з ollama.com/library.',
       confirmarTexto:
         'Завантаження можна скасувати будь-коли; те, що вже завантажено, буде видалено.',
       tamano: (t: string) => `Розмір завантаження: ${t}.`,

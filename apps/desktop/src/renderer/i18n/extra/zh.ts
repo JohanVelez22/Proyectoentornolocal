@@ -602,6 +602,11 @@ export const zhExtra: TextosParciales = {
     },
   },
   iaLocal: {
+    progreso: {
+      quedan: (t) => `剩余 ${t}`,
+      resumenTiempos: (total, manifiesto, descarga, verificacion, guardado) =>
+        `用时 ${total}：清单 ${manifiesto}，下载 ${descarga}，校验 ${verificacion}，写入 ${guardado}。`,
+    },
     compat: {
       sugerenciaVram: '适合您的电脑：最大约 {b}B 的模型，可放入显卡显存。',
       sugerenciaRam: '适合您的电脑：最大约 {b}B 的模型，在内存中运行。',
@@ -631,6 +636,8 @@ export const zhExtra: TextosParciales = {
       } as Record<string, string>,
     },
     descargar: {
+      coincidencias: '匹配的模型',
+      sinCoincidencias: '没有匹配的已知模型：您可以输入 ollama.com/library 上的准确名称。',
       confirmarTexto: '您可以随时取消下载；已下载的部分将被丢弃。',
       tamano: (t) => `下载大小：${t}。`,
       tamanoDesconocido:
