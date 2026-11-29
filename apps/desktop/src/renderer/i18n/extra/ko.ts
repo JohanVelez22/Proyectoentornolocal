@@ -1598,7 +1598,77 @@ export const koExtra: TextosParciales = {
         sinNombre: '환경 이름을 입력하십시오.',
       },
     },
-    imagenes: { nombreCaptura: '스크린샷' },
+    imagenes: {
+      nombreCaptura: '스크린샷',
+      accionRedimensionar: '크기 조정',
+      accionVectorizar: 'SVG로 벡터화',
+      accionMejorar: 'AI로 화질 개선',
+      redimModo: '크기를 바꾸는 방법',
+      porPixeles: '픽셀 단위',
+      porPorcentaje: '비율 단위',
+      porDpi: 'DPI 기준',
+      anchoPx: '너비(px)',
+      altoPx: '높이(px)',
+      mantener: '가로세로 비율 유지',
+      porcentajeEtiqueta: '비율',
+      dpiOrigen: '원본 DPI',
+      dpiDestino: '목표 DPI',
+      sufijoEtiqueta: '사본 접미사',
+      copiaAviso: (s) =>
+        `원본 옆에 접미사 “${s}”를 붙인 사본을 저장합니다. 원본은 절대 수정되거나 덮어써지지 않으며, 같은 이름이 있으면 (1)이 붙습니다.`,
+      tamanoResultado: (a, b) => `결과: ${a}×${b} px`,
+      redimensionar: '크기 조정',
+      redimensionando: '크기 조정 중…',
+      elegirLote: '이미지 여러 개 선택…',
+      loteElegidas: (n) => `이미지 ${n}개 선택됨`,
+      loteProgreso: (h, total) => `이미지 ${total}개 중 ${h}번째`,
+      loteResumen: (ok, mal) =>
+        mal === 0
+          ? `완료: 사본 ${ok}개를 만들었습니다.`
+          : `완료: 사본 ${ok}개를 만들었고 ${mal}개는 오류가 났습니다.`,
+      detener: '중지',
+      copiaCreada: (archivo) => `사본을 만들었습니다: ${archivo}`,
+      midiendo: '이 컴퓨터의 속도를 측정하는 중…',
+      tiempoEstimado: (d) => `예상 시간: ${d}`,
+      colores: '색상 수',
+      detalle: '세부 수준',
+      detalleBajo: '낮음',
+      detalleMedio: '보통',
+      detalleAlto: '높음',
+      vectorizar: '벡터화',
+      vectorizando: '추적 중…',
+      vectorAviso:
+        '추적하기 전에 긴 변이 1200px가 되도록 이미지를 줄입니다. 로고, 그림, 색이 적은 스크린샷에 적합하며, 사진은 정확도가 낮고 파일이 커질 수 있습니다.',
+      trazados: (n) => `경로 ${n}개`,
+      guardarSvg: 'SVG 저장',
+      errorVectorizar: '이 이미지를 벡터화할 수 없습니다(세부 정보가 너무 많을 수 있습니다).',
+      sufijoVectorizada: '-vector',
+      mejoraFactor: '배율',
+      mejoraTipo: '이미지 종류',
+      tipoFoto: '사진',
+      tipoDibujo: '그림',
+      mejoraConIa: (gpu) =>
+        `AI는 그래픽 카드(${gpu})에서 실행됩니다. 어떤 데이터도 이 컴퓨터 밖으로 나가지 않습니다.`,
+      avisoNoInstalada:
+        'AI 화질 개선 프로그램이 설치되어 있지 않습니다. 그동안은 기존 방식(Lanczos)을 사용합니다. 이미지를 키워 주지만 AI가 아니며 새로운 세부 정보를 만들어 내지 않습니다.',
+      avisoSinGpu:
+        'Vulkan을 지원하는 그래픽 카드를 찾을 수 없습니다. 기존 방식(Lanczos)을 사용합니다. 이미지를 키워 주지만 AI가 아니며 새로운 세부 정보를 만들어 내지 않습니다.',
+      avisoAlterada:
+        '화질 개선 프로그램이 설치 후 변경되어 사용하지 않습니다. 기존 방식(Lanczos)을 사용합니다. 이미지를 키워 주지만 AI가 아닙니다.',
+      mejoraDescarga:
+        '공식 프로그램(프로젝트의 GitHub 릴리스)을 선택적으로 내려받으며, SHA-256 지문으로 검증합니다. 용량은 몇 MB이며 이미지는 컴퓨터 밖으로 나가지 않습니다.',
+      instalarMejora: '화질 개선 프로그램 설치',
+      instalandoMejora: '설치 중…',
+      mejoraHonesta:
+        'AI는 그럴듯한 세부 정보를 더할 뿐, 원래 이미지에 없던 내용을 복원하지는 못합니다. 작은 글자나 얼굴에서는 특징을 지어낼 수 있으니 결과를 확인해 주십시오.',
+      mejorar: '화질 개선',
+      mejorando: '개선 중…',
+      cancelarMejora: '취소',
+      mejoraCancelada: '화질 개선이 취소되었습니다.',
+      resultadoIa: (s) => `AI로 ${s}초 만에 개선했습니다.`,
+      resultadoClasico: '기존 방식(Lanczos)으로 확대했습니다. AI가 아닙니다.',
+      sufijoMejorada: '-enhanced',
+    },
   },
   doctor: {
     revisiones: {

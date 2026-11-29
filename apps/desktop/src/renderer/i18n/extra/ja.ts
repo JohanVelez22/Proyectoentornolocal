@@ -1646,7 +1646,78 @@ export const jaExtra: TextosParciales = {
         sinNombre: '環境の名前を入力してください。',
       },
     },
-    imagenes: { nombreCaptura: 'スクリーンショット' },
+    imagenes: {
+      nombreCaptura: 'スクリーンショット',
+      accionRedimensionar: 'リサイズ',
+      accionVectorizar: 'SVG にベクター化',
+      accionMejorar: 'AI で高画質化',
+      redimModo: 'サイズの変更方法',
+      porPixeles: 'ピクセル指定',
+      porPorcentaje: '割合指定',
+      porDpi: 'DPI 指定',
+      anchoPx: '幅（px）',
+      altoPx: '高さ（px）',
+      mantener: '縦横比を維持する',
+      porcentajeEtiqueta: '割合',
+      dpiOrigen: '元の DPI',
+      dpiDestino: '変換後の DPI',
+      sufijoEtiqueta: 'コピーの接尾辞',
+      copiaAviso: (s) =>
+        `元の画像のそばに、接尾辞「${s}」を付けたコピーを保存します。元の画像は変更も上書きもされません。同じ名前がある場合は (1) が付きます。`,
+      tamanoResultado: (a, b) => `結果：${a}×${b} px`,
+      redimensionar: 'リサイズ',
+      redimensionando: 'リサイズ中…',
+      elegirLote: '複数の画像を選択…',
+      loteElegidas: (n) => `${n} 枚の画像を選択済み`,
+      loteProgreso: (h, total) => `${total} 枚中 ${h} 枚目`,
+      loteResumen: (ok, mal) =>
+        mal === 0
+          ? `完了：${ok} 件のコピーを作成しました。`
+          : `完了：${ok} 件のコピーを作成、${mal} 件でエラー。`,
+      detener: '停止',
+      copiaCreada: (archivo) => `コピーを作成しました：${archivo}`,
+      midiendo: 'このコンピューターの速度を測定しています…',
+      tiempoEstimado: (d) => `推定時間：${d}`,
+      colores: '色数',
+      detalle: 'ディテール',
+      detalleBajo: '低',
+      detalleMedio: '中',
+      detalleAlto: '高',
+      vectorizar: 'ベクター化',
+      vectorizando: 'トレース中…',
+      vectorAviso:
+        'トレースの前に、長辺が 1200 px になるまで縮小します。ロゴ、イラスト、色数の少ないスクリーンショットに向いています。写真は再現性が低く、ファイルも大きくなることがあります。',
+      trazados: (n) => `パス ${n} 本`,
+      guardarSvg: 'SVG を保存',
+      errorVectorizar:
+        'この画像をベクター化できませんでした（ディテールが多すぎる可能性があります）。',
+      sufijoVectorizada: '-vector',
+      mejoraFactor: '倍率',
+      mejoraTipo: '画像の種類',
+      tipoFoto: '写真',
+      tipoDibujo: 'イラスト',
+      mejoraConIa: (gpu) =>
+        `AI はお使いのグラフィックスカード（${gpu}）で実行されます。データはこのコンピューターの外に出ません。`,
+      avisoNoInstalada:
+        'AI 高画質化プログラムがインストールされていません。当面は従来の方法（Lanczos）を使用します。画像は拡大されますが、AI ではなく、新しいディテールは生成されません。',
+      avisoSinGpu:
+        'Vulkan 対応のグラフィックスカードが見つかりません。従来の方法（Lanczos）を使用します。画像は拡大されますが、AI ではなく、新しいディテールは生成されません。',
+      avisoAlterada:
+        '高画質化プログラムがインストール後に変更されたため、使用しません。従来の方法（Lanczos）を使用します。画像は拡大されますが、AI ではありません。',
+      mejoraDescarga:
+        '公式プログラム（プロジェクトの GitHub リリース）の任意ダウンロードです。SHA-256 フィンガープリントで検証され、サイズは数 MB です。画像がこのコンピューターの外に出ることはありません。',
+      instalarMejora: '高画質化プログラムをインストール',
+      instalandoMejora: 'インストール中…',
+      mejoraHonesta:
+        'AI はそれらしいディテールを加えますが、元の画像にない情報を復元するわけではありません。小さな文字や顔では特徴を作り出すことがあるため、結果を確認してください。',
+      mejorar: '高画質化',
+      mejorando: '高画質化中…',
+      cancelarMejora: 'キャンセル',
+      mejoraCancelada: '高画質化をキャンセルしました。',
+      resultadoIa: (s) => `AI で高画質化しました（${s} 秒）。`,
+      resultadoClasico: '従来の方法（Lanczos）で拡大しました。AI ではありません。',
+      sufijoMejorada: '-enhanced',
+    },
   },
   doctor: {
     revisiones: {

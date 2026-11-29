@@ -1631,7 +1631,77 @@ export const trExtra: TextosParciales = {
         sinNombre: 'Ortam için bir ad yazın.',
       },
     },
-    imagenes: { nombreCaptura: 'ekran-goruntusu' },
+    imagenes: {
+      nombreCaptura: 'ekran-goruntusu',
+      accionRedimensionar: 'Yeniden boyutlandır',
+      accionVectorizar: 'SVG’ye vektörleştir',
+      accionMejorar: 'Yapay zekâyla iyileştir',
+      redimModo: 'Boyut nasıl değiştirilsin',
+      porPixeles: 'Piksel olarak',
+      porPorcentaje: 'Yüzde olarak',
+      porDpi: 'DPI ile',
+      anchoPx: 'Genişlik (px)',
+      altoPx: 'Yükseklik (px)',
+      mantener: 'En boy oranını koru',
+      porcentajeEtiqueta: 'Yüzde',
+      dpiOrigen: 'Kaynak DPI',
+      dpiDestino: 'Hedef DPI',
+      sufijoEtiqueta: 'Kopya soneki',
+      copiaAviso: (s) =>
+        `Özgün dosyanın yanına “${s}” sonekiyle bir kopya kaydedilir. Özgün dosya asla değiştirilmez veya üzerine yazılmaz; ad zaten varsa (1) eklenir.`,
+      tamanoResultado: (a, b) => `Sonuç: ${a}×${b} px`,
+      redimensionar: 'Yeniden boyutlandır',
+      redimensionando: 'Yeniden boyutlandırılıyor…',
+      elegirLote: 'Birden çok görsel seç…',
+      loteElegidas: (n) => `${n} görsel seçildi`,
+      loteProgreso: (h, total) => `Görsel ${h} / ${total}`,
+      loteResumen: (ok, mal) =>
+        mal === 0
+          ? `Tamamlandı: ${ok} kopya oluşturuldu.`
+          : `Tamamlandı: ${ok} kopya oluşturuldu, ${mal} hatalı.`,
+      detener: 'Durdur',
+      copiaCreada: (archivo) => `Kopya oluşturuldu: ${archivo}`,
+      midiendo: 'Bu bilgisayarın hızı ölçülüyor…',
+      tiempoEstimado: (d) => `Tahmini süre: ${d}`,
+      colores: 'Renkler',
+      detalle: 'Ayrıntı',
+      detalleBajo: 'Düşük',
+      detalleMedio: 'Orta',
+      detalleAlto: 'Yüksek',
+      vectorizar: 'Vektörleştir',
+      vectorizando: 'İzleniyor…',
+      vectorAviso:
+        'İzlemeden önce görselin uzun kenarı 1200 px’e küçültülür. Logolar, çizimler ve az renkli ekran görüntüleri için iyi çalışır; fotoğraf pek aslına uygun çıkmaz ve dosya büyük olabilir.',
+      trazados: (n) => `${n} yol`,
+      guardarSvg: 'SVG’yi kaydet',
+      errorVectorizar: 'Bu görsel vektörleştirilemedi (çok fazla ayrıntı içeriyor olabilir).',
+      sufijoVectorizada: '-vector',
+      mejoraFactor: 'Katsayı',
+      mejoraTipo: 'Görsel türü',
+      tipoFoto: 'Fotoğraf',
+      tipoDibujo: 'Çizim',
+      mejoraConIa: (gpu) =>
+        `Yapay zekâ ekran kartınızda (${gpu}) çalışacak. Hiçbir şey bu bilgisayardan çıkmaz.`,
+      avisoNoInstalada:
+        'Yapay zekâ iyileştirme programı yüklü değil. O zamana kadar klasik yöntem (Lanczos) kullanılır: görseli büyütür, ancak yapay zekâ DEĞİLDİR ve yeni ayrıntı uydurmaz.',
+      avisoSinGpu:
+        'Vulkan uyumlu bir ekran kartı bulunamadı. Klasik yöntem (Lanczos) kullanılır: görseli büyütür, ancak yapay zekâ DEĞİLDİR ve yeni ayrıntı uydurmaz.',
+      avisoAlterada:
+        'İyileştirme programı kurulumdan sonra değişti ve kullanılmıyor. Klasik yöntem (Lanczos) kullanılır: görseli büyütür, ancak yapay zekâ DEĞİLDİR.',
+      mejoraDescarga:
+        'Resmî programın isteğe bağlı indirmesi (projenin GitHub sürümü), SHA-256 parmak iziyle doğrulanır. Birkaç MB boyutundadır ve görselleriniz bilgisayardan çıkmaz.',
+      instalarMejora: 'İyileştirme programını yükle',
+      instalandoMejora: 'Yükleniyor…',
+      mejoraHonesta:
+        'Yapay zekâ inandırıcı ayrıntı ekler; görselde olmayanı geri getirmez. Küçük yazıda veya yüzlerde özellik uydurabilir: sonucu kontrol edin.',
+      mejorar: 'İyileştir',
+      mejorando: 'İyileştiriliyor…',
+      cancelarMejora: 'İptal',
+      mejoraCancelada: 'İyileştirme iptal edildi.',
+      resultadoIa: (s) => `Yapay zekâyla ${s} sn’de iyileştirildi.`,
+      resultadoClasico: 'Klasik yöntemle (Lanczos) büyütüldü. Yapay zekâ değildir.',
+      sufijoMejorada: '-enhanced',
+    },
   },
   doctor: {
     revisiones: {

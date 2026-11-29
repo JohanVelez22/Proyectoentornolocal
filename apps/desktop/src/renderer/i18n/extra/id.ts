@@ -1630,7 +1630,77 @@ export const idExtra: TextosParciales = {
         sinNombre: 'Ketik nama untuk lingkungan.',
       },
     },
-    imagenes: { nombreCaptura: 'tangkapan-layar' },
+    imagenes: {
+      nombreCaptura: 'tangkapan-layar',
+      accionRedimensionar: 'Ubah ukuran',
+      accionVectorizar: 'Vektorkan ke SVG',
+      accionMejorar: 'Tingkatkan dengan AI',
+      redimModo: 'Cara mengubah ukuran',
+      porPixeles: 'Menurut piksel',
+      porPorcentaje: 'Menurut persentase',
+      porDpi: 'Menurut DPI',
+      anchoPx: 'Lebar (px)',
+      altoPx: 'Tinggi (px)',
+      mantener: 'Pertahankan proporsi',
+      porcentajeEtiqueta: 'Persentase',
+      dpiOrigen: 'DPI asal',
+      dpiDestino: 'DPI tujuan',
+      sufijoEtiqueta: 'Akhiran salinan',
+      copiaAviso: (s) =>
+        `Salinan disimpan di samping berkas asli dengan akhiran “${s}”. Berkas asli tidak pernah diubah atau ditimpa; jika nama sudah ada, ditambahkan (1).`,
+      tamanoResultado: (a, b) => `Hasil: ${a}×${b} px`,
+      redimensionar: 'Ubah ukuran',
+      redimensionando: 'Mengubah ukuran…',
+      elegirLote: 'Pilih beberapa gambar…',
+      loteElegidas: (n) => `${n} gambar dipilih`,
+      loteProgreso: (h, total) => `Gambar ${h} dari ${total}`,
+      loteResumen: (ok, mal) =>
+        mal === 0
+          ? `Selesai: ${ok} salinan dibuat.`
+          : `Selesai: ${ok} salinan dibuat dan ${mal} gagal.`,
+      detener: 'Hentikan',
+      copiaCreada: (archivo) => `Salinan dibuat: ${archivo}`,
+      midiendo: 'Mengukur kecepatan komputer ini…',
+      tiempoEstimado: (d) => `Perkiraan waktu: ${d}`,
+      colores: 'Warna',
+      detalle: 'Detail',
+      detalleBajo: 'Rendah',
+      detalleMedio: 'Sedang',
+      detalleAlto: 'Tinggi',
+      vectorizar: 'Vektorkan',
+      vectorizando: 'Menelusuri…',
+      vectorAviso:
+        'Gambar diperkecil hingga sisi terpanjangnya 1200 px sebelum ditelusuri. Cocok untuk logo, gambar, dan tangkapan layar dengan sedikit warna; foto hasilnya kurang akurat dan berkasnya bisa besar.',
+      trazados: (n) => `${n} jalur`,
+      guardarSvg: 'Simpan SVG',
+      errorVectorizar: 'Gambar ini tidak dapat divektorkan (mungkin terlalu banyak detail).',
+      sufijoVectorizada: '-vector',
+      mejoraFactor: 'Faktor',
+      mejoraTipo: 'Jenis gambar',
+      tipoFoto: 'Foto',
+      tipoDibujo: 'Gambar',
+      mejoraConIa: (gpu) =>
+        `AI akan berjalan di kartu grafis Anda (${gpu}). Tidak ada yang keluar dari komputer ini.`,
+      avisoNoInstalada:
+        'Program peningkatan AI belum terpasang. Sementara itu digunakan metode klasik (Lanczos): memperbesar gambar, tetapi BUKAN AI dan tidak menciptakan detail baru.',
+      avisoSinGpu:
+        'Kartu grafis yang kompatibel dengan Vulkan tidak ditemukan. Digunakan metode klasik (Lanczos): memperbesar gambar, tetapi BUKAN AI dan tidak menciptakan detail baru.',
+      avisoAlterada:
+        'Program peningkatan berubah setelah dipasang dan tidak digunakan. Digunakan metode klasik (Lanczos): memperbesar gambar, tetapi BUKAN AI.',
+      mejoraDescarga:
+        'Unduhan opsional program resmi (rilis GitHub proyek), diverifikasi dengan sidik jari SHA-256. Ukurannya hanya beberapa MB dan gambar Anda tidak keluar dari komputer.',
+      instalarMejora: 'Pasang program peningkatan',
+      instalandoMejora: 'Memasang…',
+      mejoraHonesta:
+        'AI menambahkan detail yang masuk akal; ia tidak memulihkan apa yang tidak ada pada gambar. Pada teks kecil atau wajah, ia bisa mengarang ciri: periksa hasilnya.',
+      mejorar: 'Tingkatkan',
+      mejorando: 'Meningkatkan…',
+      cancelarMejora: 'Batal',
+      mejoraCancelada: 'Peningkatan dibatalkan.',
+      resultadoIa: (s) => `Ditingkatkan dengan AI dalam ${s} dtk.`,
+      resultadoClasico: 'Diperbesar dengan metode klasik (Lanczos). Ini bukan AI.',
+      sufijoMejorada: '-enhanced',
+    },
   },
   doctor: {
     revisiones: {
