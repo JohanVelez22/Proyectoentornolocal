@@ -294,7 +294,7 @@ onBeforeUnmount(() => senal?.abort());
 }
 .lista {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 16px;
   overflow-wrap: anywhere;
 }
 </style>

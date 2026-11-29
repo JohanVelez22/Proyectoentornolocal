@@ -314,7 +314,7 @@ onBeforeUnmount(() => {
 }
 .vista {
   max-width: 320px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid rgba(128, 128, 128, 0.25);
   background: repeating-conic-gradient(rgba(128, 128, 128, 0.15) 0% 25%, transparent 0% 50%) 50% /
     16px 16px;

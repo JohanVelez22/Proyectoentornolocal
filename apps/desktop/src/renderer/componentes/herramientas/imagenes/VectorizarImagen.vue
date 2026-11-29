@@ -136,7 +136,7 @@ async function guardar(): Promise<void> {
   max-width: 320px;
   max-height: 240px;
   object-fit: contain;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid rgba(128, 128, 128, 0.25);
   background: #fff;
 }
