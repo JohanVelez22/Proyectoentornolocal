@@ -148,7 +148,12 @@ const MARCA = '.pel-version';
  * programas que la aplicación lanza ella misma como túnel.
  */
 const MARCA_EXE = '.pel-exe-sha256';
-const CON_HUELLA_DE_EXE: ReadonlySet<string> = new Set(['ngrok', 'cloudflared', 'realesrgan']);
+const CON_HUELLA_DE_EXE: ReadonlySet<string> = new Set([
+  'ngrok',
+  'cloudflared',
+  'realesrgan',
+  'ohmyposh',
+]);
 /**
  * Paquetes con más archivos que el ejecutable (DLL, modelos) que también se lanzan o se cargan:
  * se guarda el SHA-256 de TODA la carpeta y se verifica antes de usarlos. Un archivo extra (una

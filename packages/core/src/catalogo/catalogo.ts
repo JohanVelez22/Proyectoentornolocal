@@ -26,6 +26,7 @@ export type ServicioInstalable =
   | 'papercut'
   | 'ollama'
   | 'realesrgan'
+  | 'ohmyposh'
   | 'meilisearch'
   | 'composer'
   | 'adminer'
@@ -71,6 +72,8 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   ollama: nombreEjecutable('ollama'),
   // Mejora de imágenes con IA (IMG): binario del release oficial, con huella obligatoria.
   realesrgan: nombreEjecutable('realesrgan-ncnn-vulkan'),
+  // Oh My Posh (F6): un solo .exe del release oficial, con huella fijada.
+  ohmyposh: nombreEjecutable('oh-my-posh'),
   meilisearch: nombreEjecutable('meilisearch'),
   composer: 'composer.phar',
   adminer: 'adminer.php',
@@ -243,6 +246,7 @@ export const CatalogoSchema = z.object({
   papercut: Lista,
   ollama: Lista,
   realesrgan: Lista,
+  ohmyposh: Lista,
   meilisearch: Lista,
   composer: Lista,
   adminer: Lista,
