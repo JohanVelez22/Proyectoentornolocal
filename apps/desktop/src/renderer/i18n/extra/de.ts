@@ -36,6 +36,20 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'ia.reglas_sin_confirmar':
+        'Bestätigen Sie, dass die Regeln in die Projektdatei geschrieben werden sollen.',
+      'ia.reglas_cambio':
+        'Die Datei hat sich seit der Vorschau geändert: Sehen Sie sich die Vorschau erneut an, bevor Sie schreiben.',
+      'ia.reglas_marcas_rotas':
+        'Die WolfCore-Dev-Markierungen in der Datei sind unvollständig oder doppelt: Korrigieren Sie sie von Hand; es wurde nichts geändert.',
+      'ia.reglas_demasiado_grande': 'Die Datei ist zu groß (über 1 MiB): Sie wurde nicht geändert.',
+      'ia.combo_invalido':
+        'Die Kombination ist ungültig: Prüfen Sie Name, Anbieter, Modell, Agent und Ersatzanbieter.',
+      'ia.combo_no_existe': 'Die Kombination existiert nicht mehr.',
+      'ia.combo_sin_confirmar':
+        'Bestätigen Sie, dass die Kombination auf die .env-Datei des Projekts angewendet werden soll.',
+      'ia.combo_datos_sensibles':
+        'Der Text scheint einen Schlüssel oder ein Geheimnis zu enthalten: Es wurde nichts an den Anbieter gesendet.',
       'actualizador.sin_clave':
         'Aktualisierungen sind deaktiviert: Diese Version enthält keinen konfigurierten Veröffentlichungsschlüssel.',
       'actualizador.firma_invalida':
@@ -544,6 +558,104 @@ export const deExtra: TextosParciales = {
       agentes: 'Agenten',
       nube: 'Cloud',
       local: 'Lokale Modelle',
+    },
+  },
+  iaProyecto: {
+    pestanas: {
+      combos: 'Kombinationen',
+      reglas: 'Regeln',
+    },
+    reglas: {
+      titulo: 'KI-Regeln für ein Projekt',
+      intro:
+        'Schreibt die WolfCore-Dev-Regeln in die Datei, die KI-Agenten lesen. Nur der Block zwischen den WolfCore-Dev-Markierungen ändert sich: Ihr eigener Inhalt bleibt unberührt, und zuvor wird eine Kopie mit Datum gespeichert.',
+      proyecto: 'Projekt',
+      archivo: 'Datei',
+      modoPoner: 'Regeln einfügen oder aktualisieren',
+      modoQuitar: 'Block entfernen',
+      vistaPrevia: 'Vorschau anzeigen',
+      cambios: 'Änderungen',
+      acciones: {
+        crear: 'Die Datei wird mit dem Block erstellt.',
+        agregar: 'Der Block wird am Ende hinzugefügt.',
+        reemplazar: 'Der vorhandene Block wird aktualisiert.',
+        quitar: 'Der Block wird entfernt.',
+        sin_cambios: 'Es gibt nichts zu ändern.',
+      },
+      copia: 'Vor dem Schreiben wird eine Kopie der aktuellen Datei mit Datum gespeichert.',
+      escribir: 'In das Projekt schreiben',
+      quitar: 'Aus dem Projekt entfernen',
+      confirmarEscribir: (archivo: string) => `Regeln in ${archivo} schreiben?`,
+      confirmarQuitar: (archivo: string) => `WolfCore-Dev-Block aus ${archivo} entfernen?`,
+      hecho: (archivo: string) => `${archivo} aktualisiert.`,
+      hechoCopia: 'Eine Kopie der vorherigen Datei wurde gespeichert.',
+      sinProyectos: 'Es gibt noch keine Projekte.',
+    },
+    combos: {
+      titulo: 'KI-Kombinationen',
+      intro:
+        'Eine Kombination fasst einen Anbieter, ein Modell und einen Agenten zusammen, mit Ersatzanbietern für den Fall, dass der Hauptanbieter ausfällt. Sie wird in einem Schritt auf die .env eines Projekts angewendet. Schlüssel werden weder in der Kombination gespeichert noch in die .env geschrieben: Sie bleiben im verschlüsselten Speicher.',
+      nuevo: 'Neue Kombination',
+      vacio: 'Es gibt noch keine Kombinationen.',
+      sinProveedores: 'Fügen Sie zuerst einen Anbieter im Tab „Cloud“ hinzu.',
+      sinModelo: 'Modell des Anbieters',
+      sinAgente: 'ohne Agent',
+      proveedorBorrado: 'Anbieter entfernt',
+      respaldosEtiqueta: 'Ersatzanbieter',
+      editar: 'Bearbeiten',
+      borrar: 'Löschen',
+      aplicar: 'Auf ein Projekt anwenden',
+      probar: 'Kette testen',
+      form: {
+        tituloNuevo: 'Neue Kombination',
+        tituloEditar: 'Kombination bearbeiten',
+        nombre: 'Name',
+        proveedor: 'Anbieter',
+        modelo: 'Modell',
+        modeloAyuda: 'Leer: Das Modell des Anbieters wird verwendet.',
+        agente: 'Agent',
+        respaldos: 'Ersatzanbieter',
+        respaldosAyuda:
+          'Sie werden der Reihe nach versucht, wenn der vorherige wegen Kontingent, Guthaben, Zeitüberschreitung oder Fehler ausfällt. Pro Anbieter nur ein Versuch.',
+      },
+      borrarTitulo: (nombre: string) => `Kombination „${nombre}“ löschen?`,
+      borrarTexto:
+        'Nur die Kombination wird gelöscht; Anbieter und ihre Schlüssel bleiben unverändert.',
+      aplicarDialogo: {
+        titulo: (nombre: string) => `„${nombre}“ anwenden`,
+        proyecto: 'Projekt',
+        bloque: 'Block, der in die .env geschrieben wird',
+        existeEnv: 'Die .env existiert bereits: Eine Kopie mit Datum wird gespeichert.',
+        sinEnv: 'Die .env wird erstellt.',
+        conflictos: (claves: string) =>
+          `Die .env definiert ${claves} bereits mit einem anderen Wert.`,
+        reemplazar: 'Diese Variablen ersetzen',
+        avisoClave: (proveedor: string) =>
+          `Dieser Block schreibt den Schlüssel von ${proveedor} nicht. Wenn Ihr Projekt ihn braucht, verwenden Sie „In einem Projekt verwenden“ im Tab „Cloud“; dort wird Ihre Bestätigung abgefragt.`,
+        escribir: 'In die .env schreiben',
+        hecho: '.env aktualisiert.',
+        hechoCopia: 'Eine Kopie der vorherigen .env wurde gespeichert.',
+      },
+      prueba: {
+        titulo: 'Testnachricht',
+        texto:
+          'Eine sehr kurze Testnachricht wird über die Anbieterkette gesendet und verbraucht Tokens Ihres Kontos. Aus Ihrem Projekt wird nichts gesendet.',
+        enviar: 'Senden',
+        respondio: (nombre: string) => `${nombre} hat geantwortet.`,
+        respondioRespaldo: (nombre: string) => `Ein Ersatzanbieter hat geantwortet: ${nombre}.`,
+        fallo: 'Kein Anbieter hat geantwortet.',
+        intentos: {
+          ok: 'hat geantwortet',
+          limite: 'Kontingent erschöpft',
+          sin_saldo: 'Guthaben erschöpft',
+          plazo: 'hat nicht rechtzeitig geantwortet',
+          sin_red: 'keine Verbindung',
+          error: 'Serverfehler',
+          sin_clave: 'kein Schlüssel gespeichert',
+          sin_modelo: 'kein Modell',
+          tope: 'Zeitlimit erreicht',
+        },
+      },
     },
   },
   iaLocal: {

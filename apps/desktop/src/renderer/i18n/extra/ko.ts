@@ -30,6 +30,17 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'ia.reglas_sin_confirmar': '규칙을 프로젝트 파일에 쓰는 것을 확인해 주세요.',
+      'ia.reglas_cambio': '미리 보기 이후 파일이 변경되었습니다. 쓰기 전에 다시 확인해 주세요.',
+      'ia.reglas_marcas_rotas':
+        '파일의 WolfCore Dev 표식이 불완전하거나 중복되어 있습니다. 직접 수정해 주세요. 아무것도 변경되지 않았습니다.',
+      'ia.reglas_demasiado_grande': '파일이 너무 큽니다(1 MiB 초과). 변경되지 않았습니다.',
+      'ia.combo_invalido':
+        '콤보가 올바르지 않습니다. 이름, 제공업체, 모델, 에이전트, 예비를 확인해 주세요.',
+      'ia.combo_no_existe': '콤보가 더 이상 존재하지 않습니다.',
+      'ia.combo_sin_confirmar': '콤보를 프로젝트의 .env 파일에 적용하는 것을 확인해 주세요.',
+      'ia.combo_datos_sensibles':
+        '텍스트에 키나 비밀 정보가 있는 것으로 보입니다. 제공업체에는 아무것도 전송되지 않았습니다.',
       'actualizador.sin_clave':
         '업데이트가 꺼져 있습니다. 이 버전에는 배포 키가 설정되어 있지 않습니다.',
       'actualizador.firma_invalida':
@@ -480,6 +491,103 @@ export const koExtra: TextosParciales = {
   },
   ia: {
     pestanas: { etiqueta: 'AI 섹션', agentes: '에이전트', nube: '클라우드', local: '로컬 모델' },
+  },
+  iaProyecto: {
+    pestanas: {
+      combos: '콤보',
+      reglas: '규칙',
+    },
+    reglas: {
+      titulo: '프로젝트용 AI 규칙',
+      intro:
+        'WolfCore Dev 규칙을 AI 에이전트가 읽는 파일에 씁니다. WolfCore Dev 표식 사이의 블록만 변경되며, 사용자의 내용은 건드리지 않고 먼저 날짜가 붙은 사본을 저장합니다.',
+      proyecto: '프로젝트',
+      archivo: '파일',
+      modoPoner: '규칙 추가 또는 업데이트',
+      modoQuitar: '블록 제거',
+      vistaPrevia: '미리 보기 표시',
+      cambios: '변경 사항',
+      acciones: {
+        crear: '블록이 포함된 파일이 생성됩니다.',
+        agregar: '블록이 끝에 추가됩니다.',
+        reemplazar: '기존 블록이 업데이트됩니다.',
+        quitar: '블록이 제거됩니다.',
+        sin_cambios: '변경할 내용이 없습니다.',
+      },
+      copia: '쓰기 전에 현재 파일의 날짜가 붙은 사본을 저장합니다.',
+      escribir: '프로젝트에 쓰기',
+      quitar: '프로젝트에서 제거',
+      confirmarEscribir: (archivo: string) => `${archivo}에 규칙을 쓰시겠습니까?`,
+      confirmarQuitar: (archivo: string) => `${archivo}에서 WolfCore Dev 블록을 제거하시겠습니까?`,
+      hecho: (archivo: string) => `${archivo}이(가) 업데이트되었습니다.`,
+      hechoCopia: '이전 파일의 사본을 저장했습니다.',
+      sinProyectos: '아직 프로젝트가 없습니다.',
+    },
+    combos: {
+      titulo: 'AI 콤보',
+      intro:
+        '콤보는 제공업체, 모델, 에이전트를 묶은 것으로, 주 제공업체가 실패할 때를 대비한 예비 제공업체를 둘 수 있습니다. 프로젝트의 .env에 한 번에 적용됩니다. 키는 콤보에 저장되지 않고 .env에도 쓰이지 않으며 암호화된 저장소에 그대로 남습니다.',
+      nuevo: '새 콤보',
+      vacio: '아직 콤보가 없습니다.',
+      sinProveedores: '먼저 클라우드 탭에서 제공업체를 추가해 주세요.',
+      sinModelo: '제공업체 모델',
+      sinAgente: '에이전트 없음',
+      proveedorBorrado: '제공업체가 삭제됨',
+      respaldosEtiqueta: '예비',
+      editar: '편집',
+      borrar: '삭제',
+      aplicar: '프로젝트에 적용',
+      probar: '체인 테스트',
+      form: {
+        tituloNuevo: '새 콤보',
+        tituloEditar: '콤보 편집',
+        nombre: '이름',
+        proveedor: '제공업체',
+        modelo: '모델',
+        modeloAyuda: '비워 두면 제공업체의 모델을 사용합니다.',
+        agente: '에이전트',
+        respaldos: '예비 제공업체',
+        respaldosAyuda:
+          '이전 제공업체가 할당량, 잔액, 시간 초과 또는 오류로 실패하면 순서대로 시도합니다. 제공업체당 한 번만 시도합니다.',
+      },
+      borrarTitulo: (nombre: string) => `콤보 "${nombre}"을(를) 삭제하시겠습니까?`,
+      borrarTexto: '콤보만 삭제되며 제공업체와 키는 변경되지 않습니다.',
+      aplicarDialogo: {
+        titulo: (nombre: string) => `"${nombre}" 적용`,
+        proyecto: '프로젝트',
+        bloque: '.env에 쓰일 블록',
+        existeEnv: '.env가 이미 있습니다. 날짜가 붙은 사본을 저장합니다.',
+        sinEnv: '.env가 생성됩니다.',
+        conflictos: (claves: string) =>
+          `.env에 ${claves}이(가) 이미 다른 값으로 정의되어 있습니다.`,
+        reemplazar: '해당 변수 바꾸기',
+        avisoClave: (proveedor: string) =>
+          `이 블록은 ${proveedor}의 키를 쓰지 않습니다. 프로젝트에 필요하면 클라우드 탭의 "프로젝트에서 사용"을 이용해 주세요. 확인을 요청합니다.`,
+        escribir: '.env에 쓰기',
+        hecho: '.env가 업데이트되었습니다.',
+        hechoCopia: '이전 .env의 사본을 저장했습니다.',
+      },
+      prueba: {
+        titulo: '테스트 메시지',
+        texto:
+          '아주 짧은 테스트 메시지를 제공업체 체인으로 보내며 계정의 토큰이 사용됩니다. 프로젝트의 내용은 전송되지 않습니다.',
+        enviar: '보내기',
+        respondio: (nombre: string) => `${nombre}이(가) 응답했습니다.`,
+        respondioRespaldo: (nombre: string) => `예비 제공업체가 응답했습니다: ${nombre}.`,
+        fallo: '응답한 제공업체가 없습니다.',
+        intentos: {
+          ok: '응답함',
+          limite: '할당량 소진',
+          sin_saldo: '잔액 소진',
+          plazo: '시간 내 응답 없음',
+          sin_red: '연결 없음',
+          error: '서버 오류',
+          sin_clave: '저장된 키 없음',
+          sin_modelo: '모델 없음',
+          tope: '제한 시간 도달',
+        },
+      },
+    },
   },
   iaLocal: {
     compat: {

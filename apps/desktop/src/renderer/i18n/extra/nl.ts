@@ -36,6 +36,20 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'ia.reglas_sin_confirmar': 'Bevestig dat u de regels naar het projectbestand wilt schrijven.',
+      'ia.reglas_cambio':
+        'Het bestand is gewijzigd sinds het voorbeeld: bekijk het opnieuw voordat u schrijft.',
+      'ia.reglas_marcas_rotas':
+        'De WolfCore Dev-markeringen in het bestand zijn onvolledig of dubbel: herstel ze handmatig; er is niets gewijzigd.',
+      'ia.reglas_demasiado_grande':
+        'Het bestand is te groot (meer dan 1 MiB): het is niet gewijzigd.',
+      'ia.combo_invalido':
+        'De combo is ongeldig: controleer de naam, aanbieder, het model, de agent en de reserves.',
+      'ia.combo_no_existe': 'De combo bestaat niet meer.',
+      'ia.combo_sin_confirmar':
+        'Bevestig dat u de combo wilt toepassen op het .env-bestand van het project.',
+      'ia.combo_datos_sensibles':
+        'De tekst lijkt een sleutel of geheim te bevatten: er is niets naar de aanbieder verzonden.',
       'actualizador.sin_clave':
         'Updates zijn uitgeschakeld: deze versie heeft geen ingestelde publicatiesleutel.',
       'actualizador.firma_invalida':
@@ -529,6 +543,104 @@ export const nlExtra: TextosParciales = {
       agentes: 'Agents',
       nube: 'Cloud',
       local: 'Lokale modellen',
+    },
+  },
+  iaProyecto: {
+    pestanas: {
+      combos: "Combo's",
+      reglas: 'Regels',
+    },
+    reglas: {
+      titulo: 'AI-regels voor een project',
+      intro:
+        'Schrijft de WolfCore Dev-regels naar het bestand dat AI-agents lezen. Alleen het blok tussen de WolfCore Dev-markeringen verandert: uw eigen inhoud blijft ongemoeid en eerst wordt een kopie met datum bewaard.',
+      proyecto: 'Project',
+      archivo: 'Bestand',
+      modoPoner: 'Regels plaatsen of bijwerken',
+      modoQuitar: 'Blok verwijderen',
+      vistaPrevia: 'Voorbeeld tonen',
+      cambios: 'Wijzigingen',
+      acciones: {
+        crear: 'Het bestand wordt met het blok aangemaakt.',
+        agregar: 'Het blok wordt aan het einde toegevoegd.',
+        reemplazar: 'Het bestaande blok wordt bijgewerkt.',
+        quitar: 'Het blok wordt verwijderd.',
+        sin_cambios: 'Er is niets te wijzigen.',
+      },
+      copia:
+        'Voordat er wordt geschreven, wordt een kopie met datum van het huidige bestand bewaard.',
+      escribir: 'In het project schrijven',
+      quitar: 'Uit het project verwijderen',
+      confirmarEscribir: (archivo: string) => `De regels naar ${archivo} schrijven?`,
+      confirmarQuitar: (archivo: string) => `Het WolfCore Dev-blok uit ${archivo} verwijderen?`,
+      hecho: (archivo: string) => `${archivo} bijgewerkt.`,
+      hechoCopia: 'Er is een kopie van het vorige bestand bewaard.',
+      sinProyectos: 'Er zijn nog geen projecten.',
+    },
+    combos: {
+      titulo: "AI-combo's",
+      intro:
+        'Een combo bundelt een aanbieder, een model en een agent, met reserveaanbieders voor als de hoofdaanbieder uitvalt. Hij wordt in één keer op de .env van een project toegepast. Sleutels worden niet in de combo bewaard en niet naar de .env geschreven: ze blijven in de versleutelde opslag.',
+      nuevo: 'Nieuwe combo',
+      vacio: "Er zijn nog geen combo's.",
+      sinProveedores: 'Voeg eerst een aanbieder toe op het tabblad Cloud.',
+      sinModelo: 'model van de aanbieder',
+      sinAgente: 'geen agent',
+      proveedorBorrado: 'Aanbieder verwijderd',
+      respaldosEtiqueta: 'Reserves',
+      editar: 'Bewerken',
+      borrar: 'Verwijderen',
+      aplicar: 'Toepassen op een project',
+      probar: 'Keten testen',
+      form: {
+        tituloNuevo: 'Nieuwe combo',
+        tituloEditar: 'Combo bewerken',
+        nombre: 'Naam',
+        proveedor: 'Aanbieder',
+        modelo: 'Model',
+        modeloAyuda: 'Leeg: het model van de aanbieder wordt gebruikt.',
+        agente: 'Agent',
+        respaldos: 'Reserveaanbieders',
+        respaldosAyuda:
+          'Ze worden op volgorde geprobeerd als de vorige uitvalt door quotum, saldo, time-out of fout. Eén poging per aanbieder.',
+      },
+      borrarTitulo: (nombre: string) => `De combo "${nombre}" verwijderen?`,
+      borrarTexto:
+        'Alleen de combo wordt verwijderd; aanbieders en hun sleutels blijven ongewijzigd.',
+      aplicarDialogo: {
+        titulo: (nombre: string) => `"${nombre}" toepassen`,
+        proyecto: 'Project',
+        bloque: 'Blok dat naar de .env wordt geschreven',
+        existeEnv: 'De .env bestaat al: er wordt een kopie met datum bewaard.',
+        sinEnv: 'De .env wordt aangemaakt.',
+        conflictos: (claves: string) => `De .env definieert ${claves} al met een andere waarde.`,
+        reemplazar: 'Die variabelen vervangen',
+        avisoClave: (proveedor: string) =>
+          `Dit blok schrijft de sleutel van ${proveedor} niet. Heeft uw project die nodig, gebruik dan "Gebruiken in een project" op het tabblad Cloud; daar wordt om uw bevestiging gevraagd.`,
+        escribir: 'In de .env schrijven',
+        hecho: '.env bijgewerkt.',
+        hechoCopia: 'Er is een kopie van de vorige .env bewaard.',
+      },
+      prueba: {
+        titulo: 'Testbericht',
+        texto:
+          'Er wordt een heel kort testbericht via de keten van aanbieders verzonden en dat verbruikt tokens van uw account. Er wordt niets van uw project verzonden.',
+        enviar: 'Verzenden',
+        respondio: (nombre: string) => `${nombre} heeft geantwoord.`,
+        respondioRespaldo: (nombre: string) => `Een reserveaanbieder heeft geantwoord: ${nombre}.`,
+        fallo: 'Geen enkele aanbieder heeft geantwoord.',
+        intentos: {
+          ok: 'heeft geantwoord',
+          limite: 'quotum op',
+          sin_saldo: 'saldo op',
+          plazo: 'antwoordde niet op tijd',
+          sin_red: 'geen verbinding',
+          error: 'serverfout',
+          sin_clave: 'geen sleutel opgeslagen',
+          sin_modelo: 'geen model',
+          tope: 'tijdslimiet bereikt',
+        },
+      },
     },
   },
   iaLocal: {

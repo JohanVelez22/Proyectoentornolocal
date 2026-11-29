@@ -103,6 +103,21 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'ia.reglas_sin_confirmar':
+        'Confirmez que vous voulez écrire les règles dans le fichier du projet.',
+      'ia.reglas_cambio':
+        "Le fichier a changé depuis l'aperçu : regardez-le de nouveau avant d'écrire.",
+      'ia.reglas_marcas_rotas':
+        "Les repères WolfCore Dev du fichier sont incomplets ou répétés : corrigez-les à la main ; rien n'a été modifié.",
+      'ia.reglas_demasiado_grande':
+        "Le fichier est trop volumineux (plus de 1 Mio) : il n'a pas été modifié.",
+      'ia.combo_invalido':
+        "Le combo n'est pas valide : vérifiez le nom, le fournisseur, le modèle, l'agent et les secours.",
+      'ia.combo_no_existe': "Le combo n'existe plus.",
+      'ia.combo_sin_confirmar':
+        'Confirmez que vous voulez appliquer le combo au fichier .env du projet.',
+      'ia.combo_datos_sensibles':
+        "Le texte semble contenir une clé ou un secret : rien n'a été envoyé au fournisseur.",
       'asistentes.no_existe': 'Cet assistant n’est pas pris en charge.',
       'asistentes.no_instalado': '{asistente} n’est pas installé.',
       'asistentes.no_compatible': '{asistente} ne peut pas encore être connecté.',
@@ -3094,6 +3109,102 @@ export const fr: Textos = {
       confirmar: 'Écrire la clé',
       escrito: (proyecto: string) => `Bloc d’IA écrit dans le .env de ${proyecto}`,
       copiarComando: 'Copier la commande',
+    },
+  },
+  iaProyecto: {
+    pestanas: {
+      combos: 'Combos',
+      reglas: 'Règles',
+    },
+    reglas: {
+      titulo: "Règles d'IA pour un projet",
+      intro:
+        "Écrit les règles de WolfCore Dev dans le fichier que lisent les agents d'IA. Seul le bloc entre les repères de WolfCore Dev change : votre contenu n'est pas touché et une copie datée est d'abord enregistrée.",
+      proyecto: 'Projet',
+      archivo: 'Fichier',
+      modoPoner: 'Mettre ou actualiser les règles',
+      modoQuitar: 'Retirer le bloc',
+      vistaPrevia: "Voir l'aperçu",
+      cambios: 'Modifications',
+      acciones: {
+        crear: 'Le fichier sera créé avec le bloc.',
+        agregar: 'Le bloc sera ajouté à la fin.',
+        reemplazar: 'Le bloc existant sera actualisé.',
+        quitar: 'Le bloc sera retiré.',
+        sin_cambios: "Il n'y a rien à modifier.",
+      },
+      copia: "Avant d'écrire, une copie datée du fichier actuel est enregistrée.",
+      escribir: 'Écrire dans le projet',
+      quitar: 'Retirer du projet',
+      confirmarEscribir: (archivo: string) => `Écrire les règles dans ${archivo} ?`,
+      confirmarQuitar: (archivo: string) => `Retirer le bloc de WolfCore Dev de ${archivo} ?`,
+      hecho: (archivo: string) => `${archivo} mis à jour.`,
+      hechoCopia: 'Une copie du fichier précédent a été enregistrée.',
+      sinProyectos: "Il n'y a pas encore de projets.",
+    },
+    combos: {
+      titulo: "Combos d'IA",
+      intro:
+        "Un combo regroupe un fournisseur, un modèle et un agent, avec des fournisseurs de secours au cas où le principal échoue. Il s'applique d'un coup au .env d'un projet. Les clés ne sont ni enregistrées dans le combo ni écrites dans le .env : elles restent dans le coffre chiffré.",
+      nuevo: 'Nouveau combo',
+      vacio: "Il n'y a pas encore de combos.",
+      sinProveedores: "Ajoutez d'abord un fournisseur dans l'onglet Cloud.",
+      sinModelo: 'modèle du fournisseur',
+      sinAgente: 'sans agent',
+      proveedorBorrado: 'Fournisseur supprimé',
+      respaldosEtiqueta: 'Secours',
+      editar: 'Modifier',
+      borrar: 'Supprimer',
+      aplicar: 'Appliquer à un projet',
+      probar: 'Tester la chaîne',
+      form: {
+        tituloNuevo: 'Nouveau combo',
+        tituloEditar: 'Modifier le combo',
+        nombre: 'Nom',
+        proveedor: 'Fournisseur',
+        modelo: 'Modèle',
+        modeloAyuda: 'Vide : le modèle du fournisseur est utilisé.',
+        agente: 'Agent',
+        respaldos: 'Fournisseurs de secours',
+        respaldosAyuda:
+          "Ils sont essayés dans l'ordre si le précédent échoue (quota, solde, délai ou erreur). Un seul essai par fournisseur.",
+      },
+      borrarTitulo: (nombre: string) => `Supprimer le combo « ${nombre} » ?`,
+      borrarTexto: 'Seul le combo est supprimé ; les fournisseurs et leurs clés ne changent pas.',
+      aplicarDialogo: {
+        titulo: (nombre: string) => `Appliquer « ${nombre} »`,
+        proyecto: 'Projet',
+        bloque: 'Bloc qui sera écrit dans le .env',
+        existeEnv: 'Le .env existe déjà : une copie datée sera enregistrée.',
+        sinEnv: 'Le .env sera créé.',
+        conflictos: (claves: string) => `Le .env définit déjà ${claves} avec une autre valeur.`,
+        reemplazar: 'Remplacer ces variables',
+        avisoClave: (proveedor: string) =>
+          `Ce bloc n'écrit pas la clé de ${proveedor}. Si votre projet en a besoin, utilisez « Utiliser dans un projet » dans l'onglet Cloud, qui demande votre confirmation.`,
+        escribir: 'Écrire dans le .env',
+        hecho: '.env mis à jour.',
+        hechoCopia: 'Une copie du .env précédent a été enregistrée.',
+      },
+      prueba: {
+        titulo: 'Message de test',
+        texto:
+          "Un message de test très court sera envoyé par la chaîne de fournisseurs et consomme des jetons de votre compte. Rien de votre projet n'est envoyé.",
+        enviar: 'Envoyer',
+        respondio: (nombre: string) => `${nombre} a répondu.`,
+        respondioRespaldo: (nombre: string) => `Un fournisseur de secours a répondu : ${nombre}.`,
+        fallo: "Aucun fournisseur n'a répondu.",
+        intentos: {
+          ok: 'a répondu',
+          limite: 'quota épuisé',
+          sin_saldo: 'solde épuisé',
+          plazo: "n'a pas répondu à temps",
+          sin_red: 'pas de connexion',
+          error: 'erreur du serveur',
+          sin_clave: 'aucune clé enregistrée',
+          sin_modelo: 'aucun modèle',
+          tope: 'limite de temps atteinte',
+        },
+      },
     },
   },
   iaLocal: {

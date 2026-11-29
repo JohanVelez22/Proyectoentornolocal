@@ -33,6 +33,17 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'ia.reglas_sin_confirmar': 'Konfirmasikan bahwa Anda ingin menulis aturan ke berkas proyek.',
+      'ia.reglas_cambio': 'Berkas berubah sejak pratinjau: lihat kembali sebelum menulis.',
+      'ia.reglas_marcas_rotas':
+        'Penanda WolfCore Dev di berkas tidak lengkap atau berulang: perbaiki secara manual; tidak ada yang diubah.',
+      'ia.reglas_demasiado_grande': 'Berkas terlalu besar (lebih dari 1 MiB): tidak diubah.',
+      'ia.combo_invalido': 'Kombo tidak valid: periksa nama, penyedia, model, agen, dan cadangan.',
+      'ia.combo_no_existe': 'Kombo sudah tidak ada.',
+      'ia.combo_sin_confirmar':
+        'Konfirmasikan bahwa Anda ingin menerapkan kombo ke berkas .env proyek.',
+      'ia.combo_datos_sensibles':
+        'Teks tampak berisi kunci atau rahasia: tidak ada yang dikirim ke penyedia.',
       'actualizador.sin_clave':
         'Pembaruan dinonaktifkan: versi ini belum memiliki kunci publikasi yang dikonfigurasi.',
       'actualizador.firma_invalida':
@@ -486,6 +497,102 @@ export const idExtra: TextosParciales = {
     compartirIr: 'Bagikan folder atau berkas dengan tautan sementara',
   },
   ia: { pestanas: { etiqueta: 'Bagian AI', agentes: 'Agen', nube: 'Cloud', local: 'Model lokal' } },
+  iaProyecto: {
+    pestanas: {
+      combos: 'Kombo',
+      reglas: 'Aturan',
+    },
+    reglas: {
+      titulo: 'Aturan AI untuk proyek',
+      intro:
+        'Menulis aturan WolfCore Dev ke berkas yang dibaca agen AI. Hanya blok di antara penanda WolfCore Dev yang berubah: isi Anda sendiri tidak disentuh dan salinan bertanggal disimpan terlebih dahulu.',
+      proyecto: 'Proyek',
+      archivo: 'Berkas',
+      modoPoner: 'Tambahkan atau perbarui aturan',
+      modoQuitar: 'Hapus blok',
+      vistaPrevia: 'Lihat pratinjau',
+      cambios: 'Perubahan',
+      acciones: {
+        crear: 'Berkas akan dibuat beserta blok.',
+        agregar: 'Blok akan ditambahkan di akhir.',
+        reemplazar: 'Blok yang ada akan diperbarui.',
+        quitar: 'Blok akan dihapus.',
+        sin_cambios: 'Tidak ada yang perlu diubah.',
+      },
+      copia: 'Sebelum menulis, salinan bertanggal dari berkas saat ini disimpan.',
+      escribir: 'Tulis ke proyek',
+      quitar: 'Hapus dari proyek',
+      confirmarEscribir: (archivo: string) => `Tulis aturan ke ${archivo}?`,
+      confirmarQuitar: (archivo: string) => `Hapus blok WolfCore Dev dari ${archivo}?`,
+      hecho: (archivo: string) => `${archivo} diperbarui.`,
+      hechoCopia: 'Salinan berkas sebelumnya telah disimpan.',
+      sinProyectos: 'Belum ada proyek.',
+    },
+    combos: {
+      titulo: 'Kombo AI',
+      intro:
+        'Kombo mengelompokkan satu penyedia, satu model, dan satu agen, dengan penyedia cadangan jika yang utama gagal. Kombo diterapkan sekaligus ke .env proyek. Kunci tidak disimpan di kombo dan tidak ditulis ke .env: kunci tetap berada di penyimpanan terenkripsi.',
+      nuevo: 'Kombo baru',
+      vacio: 'Belum ada kombo.',
+      sinProveedores: 'Tambahkan penyedia terlebih dahulu di tab Cloud.',
+      sinModelo: 'model penyedia',
+      sinAgente: 'tanpa agen',
+      proveedorBorrado: 'Penyedia dihapus',
+      respaldosEtiqueta: 'Cadangan',
+      editar: 'Ubah',
+      borrar: 'Hapus',
+      aplicar: 'Terapkan ke proyek',
+      probar: 'Uji rantai',
+      form: {
+        tituloNuevo: 'Kombo baru',
+        tituloEditar: 'Ubah kombo',
+        nombre: 'Nama',
+        proveedor: 'Penyedia',
+        modelo: 'Model',
+        modeloAyuda: 'Kosong: model penyedia digunakan.',
+        agente: 'Agen',
+        respaldos: 'Penyedia cadangan',
+        respaldosAyuda:
+          'Dicoba berurutan jika yang sebelumnya gagal karena kuota, saldo, waktu habis, atau galat. Hanya satu percobaan per penyedia.',
+      },
+      borrarTitulo: (nombre: string) => `Hapus kombo "${nombre}"?`,
+      borrarTexto: 'Hanya kombo yang dihapus; penyedia dan kuncinya tidak berubah.',
+      aplicarDialogo: {
+        titulo: (nombre: string) => `Terapkan "${nombre}"`,
+        proyecto: 'Proyek',
+        bloque: 'Blok yang akan ditulis ke .env',
+        existeEnv: '.env sudah ada: salinan bertanggal akan disimpan.',
+        sinEnv: '.env akan dibuat.',
+        conflictos: (claves: string) => `.env sudah mendefinisikan ${claves} dengan nilai lain.`,
+        reemplazar: 'Ganti variabel tersebut',
+        avisoClave: (proveedor: string) =>
+          `Blok ini tidak menulis kunci ${proveedor}. Jika proyek Anda memerlukannya, gunakan "Gunakan di proyek" di tab Cloud, yang meminta konfirmasi Anda.`,
+        escribir: 'Tulis ke .env',
+        hecho: '.env diperbarui.',
+        hechoCopia: 'Salinan .env sebelumnya telah disimpan.',
+      },
+      prueba: {
+        titulo: 'Pesan uji',
+        texto:
+          'Pesan uji yang sangat singkat akan dikirim melalui rantai penyedia dan menggunakan token akun Anda. Tidak ada data proyek Anda yang dikirim.',
+        enviar: 'Kirim',
+        respondio: (nombre: string) => `${nombre} menjawab.`,
+        respondioRespaldo: (nombre: string) => `Penyedia cadangan menjawab: ${nombre}.`,
+        fallo: 'Tidak ada penyedia yang menjawab.',
+        intentos: {
+          ok: 'menjawab',
+          limite: 'kuota habis',
+          sin_saldo: 'saldo habis',
+          plazo: 'tidak menjawab tepat waktu',
+          sin_red: 'tidak ada koneksi',
+          error: 'galat server',
+          sin_clave: 'tidak ada kunci tersimpan',
+          sin_modelo: 'tanpa model',
+          tope: 'batas waktu tercapai',
+        },
+      },
+    },
+  },
   iaLocal: {
     compat: {
       sugerenciaVram: 'Untuk komputer Anda: model hingga ≈{b}B, yang muat di memori kartu grafis.',

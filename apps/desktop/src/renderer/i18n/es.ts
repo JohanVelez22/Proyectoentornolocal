@@ -96,6 +96,21 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'ia.reglas_sin_confirmar':
+        'Confirme que quiere escribir las reglas en el archivo del proyecto.',
+      'ia.reglas_cambio':
+        'El archivo cambió desde la vista previa: vuelva a mirarla antes de escribir.',
+      'ia.reglas_marcas_rotas':
+        'Las marcas de WolfCore Dev del archivo están incompletas o repetidas: arréglelas a mano; no se modificó nada.',
+      'ia.reglas_demasiado_grande':
+        'El archivo es demasiado grande (más de 1 MiB): no se modificó.',
+      'ia.combo_invalido':
+        'El combo no es válido: revise el nombre, el proveedor, el modelo, el agente y los respaldos.',
+      'ia.combo_no_existe': 'El combo ya no existe.',
+      'ia.combo_sin_confirmar':
+        'Confirme que quiere aplicar el combo al archivo .env del proyecto.',
+      'ia.combo_datos_sensibles':
+        'El texto parece contener una clave o un secreto: no se envió nada al proveedor.',
       'asistentes.no_existe': 'Ese asistente no está soportado.',
       'asistentes.no_instalado': '{asistente} no está instalado.',
       'asistentes.no_compatible': '{asistente} todavía no se puede conectar.',
@@ -3010,6 +3025,102 @@ export const es = {
       confirmar: 'Escribir la clave',
       escrito: (proyecto: string) => `Bloque de IA escrito en el .env de ${proyecto}`,
       copiarComando: 'Copiar comando',
+    },
+  },
+  iaProyecto: {
+    pestanas: {
+      combos: 'Combos',
+      reglas: 'Reglas',
+    },
+    reglas: {
+      titulo: 'Reglas de IA para un proyecto',
+      intro:
+        'Escribe las reglas de WolfCore Dev en el archivo que leen los agentes de IA. Solo cambia el bloque entre las marcas de WolfCore Dev: lo suyo no se toca y antes se guarda una copia con fecha.',
+      proyecto: 'Proyecto',
+      archivo: 'Archivo',
+      modoPoner: 'Poner o actualizar las reglas',
+      modoQuitar: 'Quitar el bloque',
+      vistaPrevia: 'Ver vista previa',
+      cambios: 'Cambios',
+      acciones: {
+        crear: 'Se creará el archivo con el bloque.',
+        agregar: 'Se agregará el bloque al final.',
+        reemplazar: 'Se actualizará el bloque existente.',
+        quitar: 'Se quitará el bloque.',
+        sin_cambios: 'No hay nada que cambiar.',
+      },
+      copia: 'Antes de escribir se guarda una copia con fecha del archivo actual.',
+      escribir: 'Escribir en el proyecto',
+      quitar: 'Quitar del proyecto',
+      confirmarEscribir: (archivo: string) => `¿Escribir las reglas en ${archivo}?`,
+      confirmarQuitar: (archivo: string) => `¿Quitar el bloque de WolfCore Dev de ${archivo}?`,
+      hecho: (archivo: string) => `${archivo} actualizado.`,
+      hechoCopia: 'Se guardó una copia del archivo anterior.',
+      sinProyectos: 'Todavía no hay proyectos.',
+    },
+    combos: {
+      titulo: 'Combos de IA',
+      intro:
+        'Un combo agrupa un proveedor, un modelo y un agente, con proveedores de respaldo por si el principal falla. Se aplica de una vez al .env de un proyecto. Las claves no se guardan en el combo ni se escriben en el .env: siguen en el almacén cifrado.',
+      nuevo: 'Nuevo combo',
+      vacio: 'Todavía no hay combos.',
+      sinProveedores: 'Primero añada un proveedor en la pestaña Nube.',
+      sinModelo: 'modelo del proveedor',
+      sinAgente: 'sin agente',
+      proveedorBorrado: 'Proveedor eliminado',
+      respaldosEtiqueta: 'Respaldos',
+      editar: 'Editar',
+      borrar: 'Borrar',
+      aplicar: 'Aplicar a un proyecto',
+      probar: 'Probar la cadena',
+      form: {
+        tituloNuevo: 'Nuevo combo',
+        tituloEditar: 'Editar combo',
+        nombre: 'Nombre',
+        proveedor: 'Proveedor',
+        modelo: 'Modelo',
+        modeloAyuda: 'Vacío: se usa el modelo del proveedor.',
+        agente: 'Agente',
+        respaldos: 'Proveedores de respaldo',
+        respaldosAyuda:
+          'Se prueban en orden si el anterior falla por cuota, saldo, tiempo o error. Un solo intento por proveedor.',
+      },
+      borrarTitulo: (nombre: string) => `¿Borrar el combo «${nombre}»?`,
+      borrarTexto: 'Solo se borra el combo; los proveedores y sus claves no cambian.',
+      aplicarDialogo: {
+        titulo: (nombre: string) => `Aplicar «${nombre}»`,
+        proyecto: 'Proyecto',
+        bloque: 'Bloque que se escribirá en el .env',
+        existeEnv: 'El .env ya existe: se guardará una copia con fecha.',
+        sinEnv: 'Se creará el .env.',
+        conflictos: (claves: string) => `El .env ya define ${claves} con otro valor.`,
+        reemplazar: 'Reemplazar esas variables',
+        avisoClave: (proveedor: string) =>
+          `Este bloque no escribe la clave de ${proveedor}. Si su proyecto la necesita, use «Usar en un proyecto» en la pestaña Nube, que pide su confirmación.`,
+        escribir: 'Escribir en el .env',
+        hecho: '.env actualizado.',
+        hechoCopia: 'Se guardó una copia del .env anterior.',
+      },
+      prueba: {
+        titulo: 'Mensaje de prueba',
+        texto:
+          'Se enviará un mensaje de prueba muy corto por la cadena de proveedores y gasta tokens de su cuenta. No se envía nada de su proyecto.',
+        enviar: 'Enviar',
+        respondio: (nombre: string) => `Respondió ${nombre}.`,
+        respondioRespaldo: (nombre: string) => `Respondió un proveedor de respaldo: ${nombre}.`,
+        fallo: 'Ningún proveedor respondió.',
+        intentos: {
+          ok: 'respondió',
+          limite: 'sin cuota',
+          sin_saldo: 'sin saldo',
+          plazo: 'no respondió a tiempo',
+          sin_red: 'sin conexión',
+          error: 'error del servidor',
+          sin_clave: 'sin clave guardada',
+          sin_modelo: 'sin modelo',
+          tope: 'tope de tiempo alcanzado',
+        },
+      },
     },
   },
   iaLocal: {

@@ -31,6 +31,19 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'ia.reglas_sin_confirmar': 'ルールをプロジェクトのファイルに書き込むことを確認してください。',
+      'ia.reglas_cambio':
+        'プレビュー後にファイルが変更されました。書き込む前にもう一度プレビューをご確認ください。',
+      'ia.reglas_marcas_rotas':
+        'ファイル内の WolfCore Dev のマーカーが不完全または重複しています。手動で修正してください。何も変更していません。',
+      'ia.reglas_demasiado_grande': 'ファイルが大きすぎます（1 MiB 超）。変更していません。',
+      'ia.combo_invalido':
+        'コンボが無効です。名前、プロバイダー、モデル、エージェント、予備をご確認ください。',
+      'ia.combo_no_existe': 'コンボは既に存在しません。',
+      'ia.combo_sin_confirmar':
+        'コンボをプロジェクトの .env ファイルに適用することを確認してください。',
+      'ia.combo_datos_sensibles':
+        'テキストにキーまたは機密情報が含まれているようです。プロバイダーには何も送信していません。',
       'actualizador.sin_clave':
         'アップデートは無効です。このバージョンには公開鍵が設定されていません。',
       'actualizador.firma_invalida':
@@ -498,6 +511,103 @@ export const jaExtra: TextosParciales = {
       agentes: 'エージェント',
       nube: 'クラウド',
       local: 'ローカルモデル',
+    },
+  },
+  iaProyecto: {
+    pestanas: {
+      combos: 'コンボ',
+      reglas: 'ルール',
+    },
+    reglas: {
+      titulo: 'プロジェクト用の AI ルール',
+      intro:
+        'WolfCore Dev のルールを、AI エージェントが読むファイルに書き込みます。変更されるのは WolfCore Dev のマーカーの間のブロックだけで、お客様の内容には触れず、事前に日付付きのコピーを保存します。',
+      proyecto: 'プロジェクト',
+      archivo: 'ファイル',
+      modoPoner: 'ルールを追加または更新',
+      modoQuitar: 'ブロックを削除',
+      vistaPrevia: 'プレビューを表示',
+      cambios: '変更内容',
+      acciones: {
+        crear: 'ブロックを含むファイルを作成します。',
+        agregar: 'ブロックを末尾に追加します。',
+        reemplazar: '既存のブロックを更新します。',
+        quitar: 'ブロックを削除します。',
+        sin_cambios: '変更する内容はありません。',
+      },
+      copia: '書き込む前に、現在のファイルの日付付きコピーを保存します。',
+      escribir: 'プロジェクトに書き込む',
+      quitar: 'プロジェクトから削除',
+      confirmarEscribir: (archivo: string) => `${archivo} にルールを書き込みますか？`,
+      confirmarQuitar: (archivo: string) =>
+        `${archivo} から WolfCore Dev のブロックを削除しますか？`,
+      hecho: (archivo: string) => `${archivo} を更新しました。`,
+      hechoCopia: '以前のファイルのコピーを保存しました。',
+      sinProyectos: 'プロジェクトはまだありません。',
+    },
+    combos: {
+      titulo: 'AI コンボ',
+      intro:
+        'コンボは、プロバイダー、モデル、エージェントをまとめたもので、メインが失敗した場合の予備プロバイダーも指定できます。プロジェクトの .env に一括で適用されます。キーはコンボに保存されず、.env にも書き込まれません。暗号化ストアに残ります。',
+      nuevo: '新しいコンボ',
+      vacio: 'コンボはまだありません。',
+      sinProveedores: '先にクラウドタブでプロバイダーを追加してください。',
+      sinModelo: 'プロバイダーのモデル',
+      sinAgente: 'エージェントなし',
+      proveedorBorrado: 'プロバイダーは削除されました',
+      respaldosEtiqueta: '予備',
+      editar: '編集',
+      borrar: '削除',
+      aplicar: 'プロジェクトに適用',
+      probar: 'チェーンをテスト',
+      form: {
+        tituloNuevo: '新しいコンボ',
+        tituloEditar: 'コンボを編集',
+        nombre: '名前',
+        proveedor: 'プロバイダー',
+        modelo: 'モデル',
+        modeloAyuda: '空の場合：プロバイダーのモデルを使用します。',
+        agente: 'エージェント',
+        respaldos: '予備プロバイダー',
+        respaldosAyuda:
+          '前のプロバイダーがクォータ、残高、タイムアウト、エラーで失敗した場合、順番に試します。プロバイダーごとに 1 回のみ試行します。',
+      },
+      borrarTitulo: (nombre: string) => `コンボ「${nombre}」を削除しますか？`,
+      borrarTexto: '削除されるのはコンボのみです。プロバイダーとそのキーは変わりません。',
+      aplicarDialogo: {
+        titulo: (nombre: string) => `「${nombre}」を適用`,
+        proyecto: 'プロジェクト',
+        bloque: '.env に書き込まれるブロック',
+        existeEnv: '.env は既に存在します。日付付きのコピーを保存します。',
+        sinEnv: '.env を作成します。',
+        conflictos: (claves: string) => `.env では既に ${claves} が別の値で定義されています。`,
+        reemplazar: 'これらの変数を置き換える',
+        avisoClave: (proveedor: string) =>
+          `このブロックは ${proveedor} のキーを書き込みません。プロジェクトで必要な場合は、クラウドタブの「プロジェクトで使用」をご利用ください。確認が求められます。`,
+        escribir: '.env に書き込む',
+        hecho: '.env を更新しました。',
+        hechoCopia: '以前の .env のコピーを保存しました。',
+      },
+      prueba: {
+        titulo: 'テストメッセージ',
+        texto:
+          'ごく短いテストメッセージをプロバイダーのチェーンで送信します。アカウントのトークンを消費します。プロジェクトの内容は送信されません。',
+        enviar: '送信',
+        respondio: (nombre: string) => `${nombre} が応答しました。`,
+        respondioRespaldo: (nombre: string) => `予備プロバイダーが応答しました：${nombre}。`,
+        fallo: '応答したプロバイダーはありません。',
+        intentos: {
+          ok: '応答しました',
+          limite: 'クォータ切れ',
+          sin_saldo: '残高切れ',
+          plazo: '時間内に応答なし',
+          sin_red: '接続なし',
+          error: 'サーバーエラー',
+          sin_clave: 'キー未保存',
+          sin_modelo: 'モデルなし',
+          tope: '制限時間に到達',
+        },
+      },
     },
   },
   iaLocal: {

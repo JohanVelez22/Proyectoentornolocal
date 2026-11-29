@@ -34,6 +34,17 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'ia.reglas_sin_confirmar': 'Kuralları proje dosyasına yazmak istediğinizi onaylayın.',
+      'ia.reglas_cambio': 'Dosya önizlemeden sonra değişti: yazmadan önce yeniden inceleyin.',
+      'ia.reglas_marcas_rotas':
+        'Dosyadaki WolfCore Dev işaretleri eksik veya yinelenmiş: elle düzeltin; hiçbir şey değiştirilmedi.',
+      'ia.reglas_demasiado_grande': 'Dosya çok büyük (1 MiB üzeri): değiştirilmedi.',
+      'ia.combo_invalido':
+        'Kombo geçerli değil: adı, sağlayıcıyı, modeli, aracıyı ve yedekleri kontrol edin.',
+      'ia.combo_no_existe': 'Kombo artık yok.',
+      'ia.combo_sin_confirmar': 'Komboyu projenin .env dosyasına uygulamak istediğinizi onaylayın.',
+      'ia.combo_datos_sensibles':
+        'Metin bir anahtar veya gizli bilgi içeriyor gibi görünüyor: sağlayıcıya hiçbir şey gönderilmedi.',
       'actualizador.sin_clave':
         'Güncellemeler kapalı: bu sürümde yapılandırılmış bir yayın anahtarı yok.',
       'actualizador.firma_invalida':
@@ -494,6 +505,104 @@ export const trExtra: TextosParciales = {
       agentes: 'Ajanlar',
       nube: 'Bulut',
       local: 'Yerel modeller',
+    },
+  },
+  iaProyecto: {
+    pestanas: {
+      combos: 'Komboler',
+      reglas: 'Kurallar',
+    },
+    reglas: {
+      titulo: 'Bir proje için YZ kuralları',
+      intro:
+        'WolfCore Dev kurallarını YZ aracılarının okuduğu dosyaya yazar. Yalnızca WolfCore Dev işaretleri arasındaki blok değişir: kendi içeriğinize dokunulmaz ve önce tarihli bir kopya kaydedilir.',
+      proyecto: 'Proje',
+      archivo: 'Dosya',
+      modoPoner: 'Kuralları ekle veya güncelle',
+      modoQuitar: 'Bloğu kaldır',
+      vistaPrevia: 'Önizlemeyi göster',
+      cambios: 'Değişiklikler',
+      acciones: {
+        crear: 'Dosya blokla birlikte oluşturulacak.',
+        agregar: 'Blok sonuna eklenecek.',
+        reemplazar: 'Mevcut blok güncellenecek.',
+        quitar: 'Blok kaldırılacak.',
+        sin_cambios: 'Değiştirilecek bir şey yok.',
+      },
+      copia: 'Yazmadan önce geçerli dosyanın tarihli bir kopyası kaydedilir.',
+      escribir: 'Projeye yaz',
+      quitar: 'Projeden kaldır',
+      confirmarEscribir: (archivo: string) => `Kurallar ${archivo} dosyasına yazılsın mı?`,
+      confirmarQuitar: (archivo: string) =>
+        `WolfCore Dev bloğu ${archivo} dosyasından kaldırılsın mı?`,
+      hecho: (archivo: string) => `${archivo} güncellendi.`,
+      hechoCopia: 'Önceki dosyanın bir kopyası kaydedildi.',
+      sinProyectos: 'Henüz proje yok.',
+    },
+    combos: {
+      titulo: 'YZ komboları',
+      intro:
+        'Bir kombo; bir sağlayıcıyı, bir modeli ve bir aracıyı, ana sağlayıcı başarısız olursa devreye girecek yedek sağlayıcılarla birlikte gruplar. Bir projenin .env dosyasına tek seferde uygulanır. Anahtarlar komboda saklanmaz ve .env dosyasına yazılmaz: şifreli depoda kalır.',
+      nuevo: 'Yeni kombo',
+      vacio: 'Henüz kombo yok.',
+      sinProveedores: 'Önce Bulut sekmesinde bir sağlayıcı ekleyin.',
+      sinModelo: 'sağlayıcının modeli',
+      sinAgente: 'aracı yok',
+      proveedorBorrado: 'Sağlayıcı silindi',
+      respaldosEtiqueta: 'Yedekler',
+      editar: 'Düzenle',
+      borrar: 'Sil',
+      aplicar: 'Bir projeye uygula',
+      probar: 'Zinciri sına',
+      form: {
+        tituloNuevo: 'Yeni kombo',
+        tituloEditar: 'Komboyu düzenle',
+        nombre: 'Ad',
+        proveedor: 'Sağlayıcı',
+        modelo: 'Model',
+        modeloAyuda: 'Boş: sağlayıcının modeli kullanılır.',
+        agente: 'Aracı',
+        respaldos: 'Yedek sağlayıcılar',
+        respaldosAyuda:
+          'Önceki kota, bakiye, zaman aşımı veya hata nedeniyle başarısız olursa sırayla denenirler. Sağlayıcı başına yalnızca bir deneme.',
+      },
+      borrarTitulo: (nombre: string) => `"${nombre}" kombosu silinsin mi?`,
+      borrarTexto: 'Yalnızca kombo silinir; sağlayıcılar ve anahtarları değişmez.',
+      aplicarDialogo: {
+        titulo: (nombre: string) => `"${nombre}" uygula`,
+        proyecto: 'Proje',
+        bloque: '.env dosyasına yazılacak blok',
+        existeEnv: '.env zaten var: tarihli bir kopya kaydedilecek.',
+        sinEnv: '.env oluşturulacak.',
+        conflictos: (claves: string) =>
+          `.env zaten ${claves} değişkenlerini başka bir değerle tanımlıyor.`,
+        reemplazar: 'Bu değişkenleri değiştir',
+        avisoClave: (proveedor: string) =>
+          `Bu blok ${proveedor} anahtarını yazmaz. Projeniz buna ihtiyaç duyuyorsa Bulut sekmesindeki "Projede kullan" seçeneğini kullanın; onayınızı ister.`,
+        escribir: '.env dosyasına yaz',
+        hecho: '.env güncellendi.',
+        hechoCopia: 'Önceki .env dosyasının bir kopyası kaydedildi.',
+      },
+      prueba: {
+        titulo: 'Deneme iletisi',
+        texto:
+          'Sağlayıcı zinciri üzerinden çok kısa bir deneme iletisi gönderilecek ve hesabınızın jetonlarını harcar. Projenizden hiçbir şey gönderilmez.',
+        enviar: 'Gönder',
+        respondio: (nombre: string) => `${nombre} yanıt verdi.`,
+        respondioRespaldo: (nombre: string) => `Bir yedek sağlayıcı yanıt verdi: ${nombre}.`,
+        fallo: 'Hiçbir sağlayıcı yanıt vermedi.',
+        intentos: {
+          ok: 'yanıt verdi',
+          limite: 'kota doldu',
+          sin_saldo: 'bakiye bitti',
+          plazo: 'zamanında yanıt vermedi',
+          sin_red: 'bağlantı yok',
+          error: 'sunucu hatası',
+          sin_clave: 'kayıtlı anahtar yok',
+          sin_modelo: 'model yok',
+          tope: 'zaman sınırına ulaşıldı',
+        },
+      },
     },
   },
   iaLocal: {

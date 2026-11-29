@@ -40,6 +40,12 @@ import {
   IDS_SERVICIO_DATOS,
   TIPOS_PROVEEDOR_IA,
   validarModeloIa,
+  ARCHIVOS_REGLAS,
+  ID_AGENTE_COMBO,
+  type ArchivoReglas,
+  type IdiomaReglas,
+  type ModoReglas,
+  MAX_RESPALDOS_COMBO,
   type ConfigProveedorIa,
   type OpcionesEnvIa,
   type PedidoEnv,
@@ -776,6 +782,134 @@ export function opcionesEnvIa(v: unknown): OpcionesEnvIa {
     salida.reemplazarAjenas = true;
   }
   return salida;
+}
+
+/* ───────────── F4: reglas de IA (AGENTS.md / CLAUDE.md) y combos ───────────── */
+
+/** Archivo de reglas: solo los dos nombres de la lista, nunca una ruta. */
+export function archivoReglasIa(v: unknown): ArchivoReglas {
+  if (typeof v !== 'string' || !(ARCHIVOS_REGLAS as readonly string[]).includes(v)) {
+    throw argumentoIa('archivo');
+  }
+  return v as ArchivoReglas;
+}
+
+/** Poner (por omisión) o quitar el bloque de reglas. */
+export function modoReglasIa(v: unknown): ModoReglas {
+  if (v === undefined) return 'poner';
+  if (v !== 'poner' && v !== 'quitar') throw argumentoIa('modo');
+  return v;
+}
+
+export function idiomaReglasIa(v: unknown): IdiomaReglas {
+  if (v !== 'es' && v !== 'en') throw argumentoIa('idioma');
+  return v;
+}
+
+/** `{huella, confirmado: true}` de `ia.reglasEscribir`; sin `true` exacto no se escribe. */
+export function opcionesReglasIa(v: unknown): {
+  confirmado: true;
+  huella: string;
+  modo: ModoReglas;
+} {
+  const sinConfirmar = (): ErrorWolf =>
+    new ErrorWolf(
+      'ia.reglas_sin_confirmar',
+      'Confirme que quiere escribir las reglas en el archivo del proyecto.',
+    );
+  if (v === undefined || v === null) throw sinConfirmar();
+  const o = opcionesIa(v, 'opciones', ['huella', 'confirmado', 'modo']);
+  if (typeof o['huella'] !== 'string' || !/^[0-9a-f]{64}$/.test(o['huella'])) {
+    throw argumentoIa('huella');
+  }
+  if (o['confirmado'] !== true) throw sinConfirmar();
+  return { confirmado: true, huella: o['huella'], modo: modoReglasIa(o['modo']) };
+}
+
+/** Id de un combo (`combo-1a2b3c4d` o uno escrito a mano en config.json). */
+export function idComboIa(v: unknown): string {
+  if (typeof v !== 'string' || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(v)) throw argumentoIa('combo');
+  return v;
+}
+
+export interface DatosComboIa {
+  id?: string;
+  nombre: string;
+  proveedorId: string;
+  modelo: string | null;
+  agente: IdAgente | null;
+  respaldos: string[];
+}
+
+/**
+ * Combo a guardar: solo `id?`, `nombre`, `proveedorId`, `modelo` y `agente`. Una clave pegada (o
+ * cualquier otro campo) se rechaza. El núcleo vuelve a validar que el proveedor y el agente existan.
+ */
+export function datosComboIa(v: unknown): DatosComboIa {
+  const o = opcionesIa(v, 'combo', [
+    'id',
+    'nombre',
+    'proveedorId',
+    'modelo',
+    'agente',
+    'respaldos',
+  ]);
+  const bruto = o['respaldos'] ?? [];
+  if (!Array.isArray(bruto) || bruto.length > MAX_RESPALDOS_COMBO) throw argumentoIa('respaldos');
+  const respaldos = bruto.map((r) => idProveedorIa(r));
+  const nombre = o['nombre'];
+  if (
+    typeof nombre !== 'string' ||
+    nombre.trim() === '' ||
+    nombre.length > 60 ||
+    tieneControl(nombre)
+  ) {
+    throw argumentoIa('nombre');
+  }
+  const modelo = o['modelo'] ?? null;
+  if (modelo !== null && (typeof modelo !== 'string' || modelo.trim() === '')) {
+    throw argumentoIa('modelo');
+  }
+  const agente = o['agente'] ?? null;
+  if (agente !== null && (typeof agente !== 'string' || !ID_AGENTE_COMBO.test(agente))) {
+    throw argumentoIa('agente');
+  }
+  const salida: DatosComboIa = {
+    nombre: nombre.trim(),
+    proveedorId: idProveedorIa(o['proveedorId']),
+    modelo: modelo === null ? null : modeloIa(modelo.trim()),
+    agente: agente as IdAgente | null,
+    respaldos,
+  };
+  if (o['id'] !== undefined) salida.id = idComboIa(o['id']);
+  return salida;
+}
+
+/** `{confirmado: true}` de `ia.comboProbar`: el envío de un mensaje de prueba gasta tokens. */
+export function confirmacionComboProbarIa(v: unknown): true {
+  if (v === undefined || v === null) {
+    throw new ErrorWolf('ia.combo_sin_confirmar', 'Confirme el envío del mensaje de prueba.');
+  }
+  const o = opcionesIa(v, 'opciones', ['confirmado']);
+  if (o['confirmado'] !== true) {
+    throw new ErrorWolf('ia.combo_sin_confirmar', 'Confirme el envío del mensaje de prueba.');
+  }
+  return true;
+}
+
+/** `{confirmado: true, reemplazarAjenas?}` de `ia.comboAplicar`. */
+export function opcionesComboIa(v: unknown): { confirmado: true; reemplazarAjenas?: true } {
+  const sinConfirmar = (): ErrorWolf =>
+    new ErrorWolf(
+      'ia.combo_sin_confirmar',
+      'Confirme que quiere aplicar el combo al archivo .env del proyecto.',
+    );
+  if (v === undefined || v === null) throw sinConfirmar();
+  const o = opcionesIa(v, 'opciones', ['confirmado', 'reemplazarAjenas']);
+  if (o['confirmado'] !== true) throw sinConfirmar();
+  return confirmacionOpcional(o['reemplazarAjenas'], 'reemplazarAjenas')
+    ? { confirmado: true, reemplazarAjenas: true }
+    : { confirmado: true };
 }
 
 /* ───────────── Etapa C: agentes y commit sugerido ───────────── */

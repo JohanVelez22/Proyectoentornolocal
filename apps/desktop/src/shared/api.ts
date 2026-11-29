@@ -167,6 +167,15 @@ import type {
   ResultadoPruebaIa,
   TipoProveedorIa,
   VistaPreviaEnvIa,
+  ArchivoReglas,
+  ComboIa,
+  IdiomaReglas,
+  VistaPreviaCombo,
+  VistaPreviaReglas,
+  AccionReglas,
+  ModoReglas,
+  ResultadoCombo,
+  IntentoCombo,
   EstadoAgente,
   IdAgente,
   OrigenAgente,
@@ -331,6 +340,15 @@ export type {
   ResultadoPruebaIa,
   TipoProveedorIa,
   VistaPreviaEnvIa,
+  ArchivoReglas,
+  ComboIa,
+  IdiomaReglas,
+  VistaPreviaCombo,
+  VistaPreviaReglas,
+  AccionReglas,
+  ModoReglas,
+  ResultadoCombo,
+  IntentoCombo,
   EstadoConfianza,
   Hallazgo,
   Reparacion,
@@ -1168,6 +1186,36 @@ export interface ApiEntorno {
       proveedorId: string,
       opciones: OpcionesEnvIa,
     ): Promise<ResultadoEnvIa>;
+    /** Vista previa de las reglas de WolfCore Dev en AGENTS.md o CLAUDE.md. No escribe nada. */
+    reglasVistaPrevia(
+      sitioId: string,
+      archivo: ArchivoReglas,
+      idioma: IdiomaReglas,
+      modo?: ModoReglas,
+    ): Promise<VistaPreviaReglas>;
+    /** Escribe solo el bloque de WolfCore Dev, con copia previa; exige la huella de la vista previa. */
+    reglasEscribir(
+      sitioId: string,
+      archivo: ArchivoReglas,
+      idioma: IdiomaReglas,
+      opciones: { huella: string; confirmado: true; modo?: ModoReglas },
+    ): Promise<{ respaldo: boolean; accion: AccionReglas }>;
+    /** Combos de IA (proveedor, modelo, agente). Nunca llevan claves. */
+    combos(): Promise<ComboIa[]>;
+    guardarCombo(combo: Omit<ComboIa, 'id'> & { id?: string }): Promise<ComboIa[]>;
+    borrarCombo(id: string): Promise<void>;
+    comboVistaPrevia(sitioId: string, comboId: string): Promise<VistaPreviaCombo>;
+    /**
+     * Envía el mensaje fijo de prueba por la cadena del combo (principal y respaldos): un intento
+     * por proveedor, con plazo y tope total. Gasta tokens: exige la confirmación del diálogo.
+     */
+    comboProbar(comboId: string, opciones: { confirmado: true }): Promise<ResultadoCombo>;
+    /** Escribe el bloque del combo (sin claves) en el .env del proyecto, con copia previa. */
+    comboAplicar(
+      sitioId: string,
+      comboId: string,
+      opciones: { confirmado: true; reemplazarAjenas?: true },
+    ): Promise<{ respaldo: boolean; conflictos: string[] }>;
   };
   mailpit: {
     noLeidos(): Promise<number>;
@@ -2221,6 +2269,14 @@ export const RUTAS_IPC = [
   'ia.probarMensaje',
   'ia.previsualizarEnv',
   'ia.escribirEnv',
+  'ia.reglasVistaPrevia',
+  'ia.reglasEscribir',
+  'ia.combos',
+  'ia.guardarCombo',
+  'ia.borrarCombo',
+  'ia.comboVistaPrevia',
+  'ia.comboProbar',
+  'ia.comboAplicar',
   'agentes.estado',
   'agentes.version',
   'agentes.instalar',

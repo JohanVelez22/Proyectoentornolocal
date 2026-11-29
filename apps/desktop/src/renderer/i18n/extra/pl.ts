@@ -41,6 +41,17 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'ia.reglas_sin_confirmar': 'Potwierdź, że chcesz zapisać reguły w pliku projektu.',
+      'ia.reglas_cambio': 'Plik zmienił się od czasu podglądu: obejrzyj go ponownie przed zapisem.',
+      'ia.reglas_marcas_rotas':
+        'Znaczniki WolfCore Dev w pliku są niekompletne lub powtórzone: popraw je ręcznie; nic nie zostało zmienione.',
+      'ia.reglas_demasiado_grande': 'Plik jest zbyt duży (ponad 1 MiB): nie został zmieniony.',
+      'ia.combo_invalido':
+        'Zestaw jest nieprawidłowy: sprawdź nazwę, dostawcę, model, agenta i rezerwowych.',
+      'ia.combo_no_existe': 'Zestaw już nie istnieje.',
+      'ia.combo_sin_confirmar': 'Potwierdź, że chcesz zastosować zestaw do pliku .env projektu.',
+      'ia.combo_datos_sensibles':
+        'Tekst wygląda na zawierający klucz lub sekret: nic nie zostało wysłane do dostawcy.',
       'actualizador.sin_clave':
         'Aktualizacje są wyłączone: ta wersja nie ma skonfigurowanego klucza publikacji.',
       'actualizador.firma_invalida':
@@ -520,6 +531,102 @@ export const plExtra: TextosParciales = {
       agentes: 'Agenci',
       nube: 'Chmura',
       local: 'Modele lokalne',
+    },
+  },
+  iaProyecto: {
+    pestanas: {
+      combos: 'Zestawy',
+      reglas: 'Reguły',
+    },
+    reglas: {
+      titulo: 'Reguły AI dla projektu',
+      intro:
+        'Zapisuje reguły WolfCore Dev w pliku, który czytają agenci AI. Zmienia się tylko blok między znacznikami WolfCore Dev: Twoja treść nie jest ruszana, a wcześniej zapisywana jest kopia z datą.',
+      proyecto: 'Projekt',
+      archivo: 'Plik',
+      modoPoner: 'Dodaj lub zaktualizuj reguły',
+      modoQuitar: 'Usuń blok',
+      vistaPrevia: 'Pokaż podgląd',
+      cambios: 'Zmiany',
+      acciones: {
+        crear: 'Plik zostanie utworzony z blokiem.',
+        agregar: 'Blok zostanie dodany na końcu.',
+        reemplazar: 'Istniejący blok zostanie zaktualizowany.',
+        quitar: 'Blok zostanie usunięty.',
+        sin_cambios: 'Nie ma nic do zmiany.',
+      },
+      copia: 'Przed zapisem zapisywana jest kopia bieżącego pliku z datą.',
+      escribir: 'Zapisz w projekcie',
+      quitar: 'Usuń z projektu',
+      confirmarEscribir: (archivo: string) => `Zapisać reguły w ${archivo}?`,
+      confirmarQuitar: (archivo: string) => `Usunąć blok WolfCore Dev z ${archivo}?`,
+      hecho: (archivo: string) => `Zaktualizowano ${archivo}.`,
+      hechoCopia: 'Zapisano kopię poprzedniego pliku.',
+      sinProyectos: 'Nie ma jeszcze projektów.',
+    },
+    combos: {
+      titulo: 'Zestawy AI',
+      intro:
+        'Zestaw łączy dostawcę, model i agenta, z dostawcami rezerwowymi na wypadek awarii głównego. Stosuje się go jednym ruchem do pliku .env projektu. Klucze nie są zapisywane w zestawie ani w .env: pozostają w szyfrowanym magazynie.',
+      nuevo: 'Nowy zestaw',
+      vacio: 'Nie ma jeszcze zestawów.',
+      sinProveedores: 'Najpierw dodaj dostawcę na karcie Chmura.',
+      sinModelo: 'model dostawcy',
+      sinAgente: 'bez agenta',
+      proveedorBorrado: 'Dostawca usunięty',
+      respaldosEtiqueta: 'Rezerwowi',
+      editar: 'Edytuj',
+      borrar: 'Usuń',
+      aplicar: 'Zastosuj do projektu',
+      probar: 'Przetestuj łańcuch',
+      form: {
+        tituloNuevo: 'Nowy zestaw',
+        tituloEditar: 'Edytuj zestaw',
+        nombre: 'Nazwa',
+        proveedor: 'Dostawca',
+        modelo: 'Model',
+        modeloAyuda: 'Puste: używany jest model dostawcy.',
+        agente: 'Agent',
+        respaldos: 'Dostawcy rezerwowi',
+        respaldosAyuda:
+          'Są próbowani po kolei, jeśli poprzedni zawiedzie z powodu limitu, salda, przekroczenia czasu lub błędu. Jedna próba na dostawcę.',
+      },
+      borrarTitulo: (nombre: string) => `Usunąć zestaw „${nombre}”?`,
+      borrarTexto: 'Usuwany jest tylko zestaw; dostawcy i ich klucze nie zmieniają się.',
+      aplicarDialogo: {
+        titulo: (nombre: string) => `Zastosuj „${nombre}”`,
+        proyecto: 'Projekt',
+        bloque: 'Blok, który zostanie zapisany w .env',
+        existeEnv: 'Plik .env już istnieje: zostanie zapisana kopia z datą.',
+        sinEnv: 'Plik .env zostanie utworzony.',
+        conflictos: (claves: string) => `Plik .env już definiuje ${claves} z inną wartością.`,
+        reemplazar: 'Zastąp te zmienne',
+        avisoClave: (proveedor: string) =>
+          `Ten blok nie zapisuje klucza dostawcy ${proveedor}. Jeśli projekt go potrzebuje, użyj „Użyj w projekcie” na karcie Chmura, która prosi o Twoje potwierdzenie.`,
+        escribir: 'Zapisz w .env',
+        hecho: 'Zaktualizowano .env.',
+        hechoCopia: 'Zapisano kopię poprzedniego .env.',
+      },
+      prueba: {
+        titulo: 'Wiadomość testowa',
+        texto:
+          'Bardzo krótka wiadomość testowa zostanie wysłana przez łańcuch dostawców i zużywa tokeny Twojego konta. Nic z Twojego projektu nie jest wysyłane.',
+        enviar: 'Wyślij',
+        respondio: (nombre: string) => `Odpowiedział: ${nombre}.`,
+        respondioRespaldo: (nombre: string) => `Odpowiedział dostawca rezerwowy: ${nombre}.`,
+        fallo: 'Żaden dostawca nie odpowiedział.',
+        intentos: {
+          ok: 'odpowiedział',
+          limite: 'limit wyczerpany',
+          sin_saldo: 'saldo wyczerpane',
+          plazo: 'nie odpowiedział na czas',
+          sin_red: 'brak połączenia',
+          error: 'błąd serwera',
+          sin_clave: 'brak zapisanego klucza',
+          sin_modelo: 'brak modelu',
+          tope: 'osiągnięto limit czasu',
+        },
+      },
     },
   },
   iaLocal: {

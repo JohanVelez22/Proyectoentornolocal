@@ -35,6 +35,18 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'ia.reglas_sin_confirmar': 'Confermi di voler scrivere le regole nel file del progetto.',
+      'ia.reglas_cambio': "Il file è cambiato dopo l'anteprima: la riveda prima di scrivere.",
+      'ia.reglas_marcas_rotas':
+        'I segnali di WolfCore Dev nel file sono incompleti o ripetuti: li corregga a mano; non è stato modificato nulla.',
+      'ia.reglas_demasiado_grande':
+        'Il file è troppo grande (oltre 1 MiB): non è stato modificato.',
+      'ia.combo_invalido':
+        'Il combo non è valido: controlli nome, provider, modello, agente e riserve.',
+      'ia.combo_no_existe': 'Il combo non esiste più.',
+      'ia.combo_sin_confirmar': 'Confermi di voler applicare il combo al file .env del progetto.',
+      'ia.combo_datos_sensibles':
+        'Il testo sembra contenere una chiave o un segreto: non è stato inviato nulla al provider.',
       'actualizador.sin_clave':
         'Gli aggiornamenti sono disattivati: questa versione non ha una chiave di pubblicazione configurata.',
       'actualizador.firma_invalida':
@@ -523,6 +535,102 @@ export const itExtra: TextosParciales = {
       agentes: 'Agenti',
       nube: 'Cloud',
       local: 'Modelli locali',
+    },
+  },
+  iaProyecto: {
+    pestanas: {
+      combos: 'Combo',
+      reglas: 'Regole',
+    },
+    reglas: {
+      titulo: 'Regole di IA per un progetto',
+      intro:
+        'Scrive le regole di WolfCore Dev nel file letto dagli agenti di IA. Cambia solo il blocco tra i segnali di WolfCore Dev: il suo contenuto non viene toccato e prima viene salvata una copia con data.',
+      proyecto: 'Progetto',
+      archivo: 'File',
+      modoPoner: 'Inserire o aggiornare le regole',
+      modoQuitar: 'Rimuovere il blocco',
+      vistaPrevia: 'Mostra anteprima',
+      cambios: 'Modifiche',
+      acciones: {
+        crear: 'Il file verrà creato con il blocco.',
+        agregar: 'Il blocco verrà aggiunto alla fine.',
+        reemplazar: 'Il blocco esistente verrà aggiornato.',
+        quitar: 'Il blocco verrà rimosso.',
+        sin_cambios: "Non c'è nulla da cambiare.",
+      },
+      copia: 'Prima di scrivere viene salvata una copia con data del file attuale.',
+      escribir: 'Scrivi nel progetto',
+      quitar: 'Rimuovi dal progetto',
+      confirmarEscribir: (archivo: string) => `Scrivere le regole in ${archivo}?`,
+      confirmarQuitar: (archivo: string) => `Rimuovere il blocco di WolfCore Dev da ${archivo}?`,
+      hecho: (archivo: string) => `${archivo} aggiornato.`,
+      hechoCopia: 'È stata salvata una copia del file precedente.',
+      sinProyectos: 'Non ci sono ancora progetti.',
+    },
+    combos: {
+      titulo: 'Combo di IA',
+      intro:
+        "Un combo raggruppa un provider, un modello e un agente, con provider di riserva nel caso in cui il principale fallisca. Si applica in un colpo solo al .env di un progetto. Le chiavi non vengono salvate nel combo né scritte nel .env: restano nell'archivio cifrato.",
+      nuevo: 'Nuovo combo',
+      vacio: 'Non ci sono ancora combo.',
+      sinProveedores: 'Aggiunga prima un provider nella scheda Cloud.',
+      sinModelo: 'modello del provider',
+      sinAgente: 'senza agente',
+      proveedorBorrado: 'Provider rimosso',
+      respaldosEtiqueta: 'Riserve',
+      editar: 'Modifica',
+      borrar: 'Elimina',
+      aplicar: 'Applica a un progetto',
+      probar: 'Prova la catena',
+      form: {
+        tituloNuevo: 'Nuovo combo',
+        tituloEditar: 'Modifica combo',
+        nombre: 'Nome',
+        proveedor: 'Provider',
+        modelo: 'Modello',
+        modeloAyuda: 'Vuoto: si usa il modello del provider.',
+        agente: 'Agente',
+        respaldos: 'Provider di riserva',
+        respaldosAyuda:
+          'Vengono provati in ordine se il precedente fallisce per quota, saldo, tempo o errore. Un solo tentativo per provider.',
+      },
+      borrarTitulo: (nombre: string) => `Eliminare il combo «${nombre}»?`,
+      borrarTexto: 'Viene eliminato solo il combo; i provider e le loro chiavi non cambiano.',
+      aplicarDialogo: {
+        titulo: (nombre: string) => `Applica «${nombre}»`,
+        proyecto: 'Progetto',
+        bloque: 'Blocco che verrà scritto nel .env',
+        existeEnv: 'Il .env esiste già: verrà salvata una copia con data.',
+        sinEnv: 'Il .env verrà creato.',
+        conflictos: (claves: string) => `Il .env definisce già ${claves} con un altro valore.`,
+        reemplazar: 'Sostituisci queste variabili',
+        avisoClave: (proveedor: string) =>
+          `Questo blocco non scrive la chiave di ${proveedor}. Se il suo progetto ne ha bisogno, usi «Usare in un progetto» nella scheda Cloud, che chiede la sua conferma.`,
+        escribir: 'Scrivi nel .env',
+        hecho: '.env aggiornato.',
+        hechoCopia: 'È stata salvata una copia del .env precedente.',
+      },
+      prueba: {
+        titulo: 'Messaggio di prova',
+        texto:
+          'Verrà inviato un messaggio di prova brevissimo attraverso la catena di provider e consuma token del suo account. Non viene inviato nulla del suo progetto.',
+        enviar: 'Invia',
+        respondio: (nombre: string) => `${nombre} ha risposto.`,
+        respondioRespaldo: (nombre: string) => `Ha risposto un provider di riserva: ${nombre}.`,
+        fallo: 'Nessun provider ha risposto.',
+        intentos: {
+          ok: 'ha risposto',
+          limite: 'quota esaurita',
+          sin_saldo: 'saldo esaurito',
+          plazo: 'non ha risposto in tempo',
+          sin_red: 'nessuna connessione',
+          error: 'errore del server',
+          sin_clave: 'nessuna chiave salvata',
+          sin_modelo: 'nessun modello',
+          tope: 'limite di tempo raggiunto',
+        },
+      },
     },
   },
   iaLocal: {

@@ -250,6 +250,17 @@ const api: ApiEntorno = {
       invocar('ia.previsualizarEnv', sitioId, proveedorId, modelo),
     escribirEnv: (sitioId, proveedorId, opciones) =>
       invocar('ia.escribirEnv', sitioId, proveedorId, opciones),
+    reglasVistaPrevia: (sitioId, archivo, idioma, modo) =>
+      invocar('ia.reglasVistaPrevia', sitioId, archivo, idioma, modo),
+    reglasEscribir: (sitioId, archivo, idioma, opciones) =>
+      invocar('ia.reglasEscribir', sitioId, archivo, idioma, opciones),
+    combos: () => invocar('ia.combos'),
+    guardarCombo: (combo) => invocar('ia.guardarCombo', combo),
+    borrarCombo: (id) => invocar('ia.borrarCombo', id),
+    comboVistaPrevia: (sitioId, comboId) => invocar('ia.comboVistaPrevia', sitioId, comboId),
+    comboProbar: (comboId, opciones) => invocar('ia.comboProbar', comboId, opciones),
+    comboAplicar: (sitioId, comboId, opciones) =>
+      invocar('ia.comboAplicar', sitioId, comboId, opciones),
   },
   mailpit: { noLeidos: () => invocar('mailpit.noLeidos') },
   correo: {

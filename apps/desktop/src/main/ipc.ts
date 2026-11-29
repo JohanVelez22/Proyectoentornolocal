@@ -84,6 +84,14 @@ import {
   mensajeCommit,
   idProveedorIa,
   idSitioIa,
+  archivoReglasIa,
+  confirmacionComboProbarIa,
+  modoReglasIa,
+  datosComboIa,
+  idComboIa,
+  idiomaReglasIa,
+  opcionesComboIa,
+  opcionesReglasIa,
   activaExtension,
   nombreExtensionPhp,
   ajustesPhpSitio,
@@ -1380,6 +1388,48 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const o = opcionesEnvIa(opciones);
     return conClaveIa(s, p, (k) => n.ia.escribirEnv(sitio, p, k, o));
   },
+  // ---- F4: reglas de IA y combos. Ninguna lee el almacén: nunca manejan claves ----
+  'ia.reglasVistaPrevia': (n, _s, sitioId, archivo, idioma, modo) =>
+    n.ia.previsualizarReglas(
+      idSitioIa(sitioId),
+      archivoReglasIa(archivo),
+      idiomaReglasIa(idioma),
+      modoReglasIa(modo),
+    ),
+  'ia.reglasEscribir': (n, _s, sitioId, archivo, idioma, opciones) =>
+    n.ia.escribirReglas(
+      idSitioIa(sitioId),
+      archivoReglasIa(archivo),
+      idiomaReglasIa(idioma),
+      opcionesReglasIa(opciones),
+    ),
+  'ia.combos': (n) => n.ia.combos(),
+  'ia.guardarCombo': (n, _s, datos) => n.ia.guardarCombo(datosComboIa(datos) as never),
+  'ia.borrarCombo': (n, _s, id) => n.ia.borrarCombo(idComboIa(id)),
+  'ia.comboVistaPrevia': (n, _s, sitioId, comboId) =>
+    n.ia.previsualizarCombo(idSitioIa(sitioId), idComboIa(comboId)),
+  // El mensaje de prueba usa las claves de la cadena, leídas aquí y nunca devueltas ni enviadas
+  // a la interfaz. Siempre sale el texto fijo: la interfaz no elige qué se envía.
+  'ia.comboProbar': async (n, s, comboId, opciones) => {
+    const id = idComboIa(comboId);
+    confirmacionComboProbarIa(opciones);
+    const combo = (await n.ia.combos()).find((c) => c.id === id);
+    if (!combo) throw new ErrorWolf('ia.combo_no_existe', 'El combo ya no existe.');
+    const claves: Record<string, string | null> = {};
+    for (const pid of [combo.proveedorId, ...combo.respaldos]) {
+      claves[pid] = s.secretos.hay(`ia:${pid}`) ? await claveIaGuardada(s, pid) : null;
+    }
+    const valor = await n.ia.probarCombo(id, claves, { confirmado: true });
+    const texto = JSON.stringify(valor);
+    for (const k of Object.values(claves)) {
+      if (k && !esClaveCorta(k) && texto.includes(k)) {
+        throw new ErrorWolf('ia.respuesta_rara', 'La respuesta contenía la clave y no se envió.');
+      }
+    }
+    return valor;
+  },
+  'ia.comboAplicar': (n, _s, sitioId, comboId, opciones) =>
+    n.ia.aplicarCombo(idSitioIa(sitioId), idComboIa(comboId), opcionesComboIa(opciones)),
   // ---- Agentes: nunca se abren solos; lo que escribe exige la confirmación del diálogo ----
   'agentes.estado': (n) => n.agentes.estado(),
   'agentes.version': (n, _s, id) => n.agentes.version(idAgente(id)),
