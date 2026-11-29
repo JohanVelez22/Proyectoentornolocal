@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -10,9 +10,16 @@ afterEach(() => {
   for (const c of carpetas.splice(0)) rmSync(c, { recursive: true, force: true });
 });
 
+const FIRMA = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const IEND = Buffer.from([0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]);
+/** Un PNG con la estructura mínima: firma, IHDR (13 bytes) y IEND. */
 const PNG = Buffer.concat([
-  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-  Buffer.alloc(32),
+  FIRMA,
+  Buffer.from([0, 0, 0, 13]),
+  Buffer.from('IHDR'),
+  Buffer.alloc(13),
+  Buffer.alloc(4),
+  IEND,
 ]);
 const SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>';
@@ -59,7 +66,7 @@ describe('bd.exportarDiagrama: guardar con el diálogo del proceso principal', (
     const { llamar, guardarArchivo, registrar } = montar(destino);
     const r = await llamar('svg', SVG, 'mi base');
     expect(r).toMatchObject({ ok: true, valor: { guardado: true } });
-    expect(guardarArchivo).toHaveBeenCalledWith('diagrama-mi-base.svg');
+    expect(guardarArchivo).toHaveBeenCalledWith('diagrama-mi-base.svg', ['svg']);
     expect(readFileSync(destino, 'utf8')).toBe(SVG);
     // La ruta nunca vuelve a la ventana como ruta permitida.
     expect(registrar).not.toHaveBeenCalled();
@@ -122,5 +129,61 @@ describe('bd.exportarDiagrama: guardar con el diálogo del proceso principal', (
     await m.llamar('svg', SVG, String.raw`..\..\Windows\sistema`);
     const nombre = m.guardarArchivo.mock.calls[0]![0]!;
     expect(nombre).toMatch(/^diagrama-[a-z0-9_-]+\.svg$/);
+  });
+
+  it('PNG: rechaza uno sin IHDR o sin IEND al final', async () => {
+    for (const malo of [
+      Buffer.concat([FIRMA, Buffer.alloc(40), IEND]),
+      Buffer.concat([PNG.subarray(0, PNG.length - 12), Buffer.alloc(12)]),
+      Buffer.concat([PNG, Buffer.from('basura')]),
+    ]) {
+      const m = montar(path.join(temporal(), 'x.png'));
+      expect((await m.llamar('png', malo.toString('base64'), 'x')).ok).toBe(false);
+      expect(m.guardarArchivo).not.toHaveBeenCalled();
+    }
+  });
+
+  it('escribe de forma atómica: no deja temporales y no toca el destino si falla', async () => {
+    const dir = temporal();
+    const destino = path.join(dir, 'a.svg');
+    const { llamar } = montar(destino);
+    await llamar('svg', SVG, 'x');
+    expect(readdirSync(dir)).toEqual(['a.svg']);
+    // Un destino que es una carpeta: falla y no queda ningún temporal.
+    const dir2 = temporal();
+    mkdirSync(path.join(dir2, 'b.svg'));
+    const m = montar(path.join(dir2, 'b.svg'));
+    expect((await m.llamar('svg', SVG, 'x')).ok).toBe(false);
+    expect(readdirSync(dir2)).toEqual(['b.svg']);
+  });
+
+  it('SVG: lista permitida de etiquetas y atributos (prefijos, nombres raros, entidades)', async () => {
+    const ns = 'xmlns="http://www.w3.org/2000/svg"';
+    const malos = [
+      `<svg ${ns}><x:script xmlns:x="http://www.w3.org/2000/svg">alert(1)</x:script></svg>`,
+      `<svg ${ns}><svg:foreignObject><div/></svg:foreignObject></svg>`,
+      `<svg ${ns}><foreignObject/></svg>`,
+      `<svg ${ns}><rect onclick="x()"/></svg>`,
+      `<svg ${ns}><rect style="fill:url(#a)"/></svg>`,
+      `<svg ${ns}><rect xlink:href="x"/></svg>`,
+      `<svg ${ns}><?xml-stylesheet href="x"?></svg>`,
+      `<svg ${ns}><!-- c --></svg>`,
+      `<svg ${ns}><![CDATA[x]]></svg>`,
+      `<svg ${ns}><text>&xxe;</text></svg>`,
+      `<svg ${ns}>< script>x</ script></svg>`,
+      `<svg ${ns}><rect width="1" <script>/></svg>`,
+    ];
+    for (const malo of malos) {
+      const m = montar(path.join(temporal(), 'x.svg'));
+      expect((await m.llamar('svg', malo, 'x')).ok, malo).toBe(false);
+      expect(m.guardarArchivo, malo).not.toHaveBeenCalled();
+    }
+  });
+
+  it('SVG: un nombre de tabla como data:x o javascript: sale escapado y sí se guarda', async () => {
+    const ok = `<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><g data-tabla="data:x"><text x="1" y="2">javascript:alert(1) url(x) &amp;&lt;&quot;&#39;</text></g></svg>`;
+    const destino = path.join(temporal(), 'ok.svg');
+    const m = montar(destino);
+    expect((await m.llamar('svg', ok, 'x')).ok).toBe(true);
   });
 });

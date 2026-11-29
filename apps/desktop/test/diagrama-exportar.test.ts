@@ -3,7 +3,8 @@ import type { EsquemaBase, TablaEsquema } from '../src/shared/api';
 import { construirDiagrama } from '../src/renderer/utilidades/diagramaEsquema';
 import { calcularPosiciones } from '../src/renderer/utilidades/diagramaCalculo';
 import { alturaNodo, ANCHO_NODO } from '../src/renderer/utilidades/diagramaLayout';
-import { svgDiagrama } from '../src/renderer/utilidades/diagramaSvg';
+import { validarDiagrama } from '../src/main/diagramaExportar';
+import { escaparXml, svgDiagrama } from '../src/renderer/utilidades/diagramaSvg';
 
 const t = (nombre: string, columnas: string[], fks: TablaEsquema['clavesForaneas'] = []) =>
   ({
@@ -111,5 +112,21 @@ describe('svgDiagrama', () => {
     const oscuro = svgDiagrama(d.nodos, d.aristas, pos, true).svg;
     expect(claro).not.toBe(oscuro);
     expect(oscuro.match(/data-tabla="/g)).toHaveLength(2);
+  });
+
+  it('quita U+FFFE, U+FFFF y sustitutos sueltos, y conserva emojis y acentos', () => {
+    const c = (...n: number[]): string => String.fromCharCode(...n);
+    const t = 'a' + c(0xfffe) + 'b' + c(0xffff) + 'c' + c(0xd800) + 'd' + c(0xdc00) + 'e ñ 😀';
+    expect(escaparXml(t)).toBe('abcde ñ 😀');
+  });
+
+  it('lo que genera svgDiagrama pasa la lista permitida del proceso principal, también con nombres raros', () => {
+    const raro = armar(
+      base([t('data:x', ['javascript:alert(1)', 'url(a)', "a&b<c>'d", 'x:script'])]),
+    );
+    for (const g of [armar(base([t('a', ['id']), t('b', ['id', 'a_id'])])), raro]) {
+      const { svg } = svgDiagrama(g.d.nodos, g.d.aristas, g.pos, true);
+      expect(() => validarDiagrama('svg', svg)).not.toThrow();
+    }
   });
 });

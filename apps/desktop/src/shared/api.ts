@@ -704,7 +704,7 @@ export interface ApiSistema {
    * destino de escritura (no sirve para rutas que leen, como restaurar o quitar el BOM). null si
    * se cancela.
    */
-  guardarArchivo(nombreSugerido?: string): Promise<string | null>;
+  guardarArchivo(nombreSugerido?: string, extensiones?: string[]): Promise<string | null>;
   /** Selector de varios archivos (p. ej. para quitar el BOM); [] si se cancela. */
   elegirArchivos(): Promise<string[]>;
 }

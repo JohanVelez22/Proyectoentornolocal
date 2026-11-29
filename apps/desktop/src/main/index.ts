@@ -140,8 +140,14 @@ const sistema: ApiSistema = {
   async version() {
     return app.getVersion();
   },
-  async guardarArchivo(nombreSugerido) {
-    const opciones = nombreSugerido ? { defaultPath: nombreSugerido } : {};
+  async guardarArchivo(nombreSugerido, extensiones) {
+    // Con extensiones, el cuadro la añade solo y su aviso de «ya existe» es sobre el archivo real.
+    const opciones = {
+      ...(nombreSugerido ? { defaultPath: nombreSugerido } : {}),
+      ...(extensiones?.length
+        ? { filters: [{ name: extensiones.join(', '), extensions: extensiones }] }
+        : {}),
+    };
     const r = ventana
       ? await dialog.showSaveDialog(ventana, opciones)
       : await dialog.showSaveDialog(opciones);

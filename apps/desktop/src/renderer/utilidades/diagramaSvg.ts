@@ -55,7 +55,9 @@ const ESCAPES: Record<string, string> = {
 export const escaparXml = (t: string): string =>
   [...t]
     .filter((c) => {
-      const n = c.charCodeAt(0);
+      const n = c.codePointAt(0)!;
+      // Sin controles, sin U+FFFE y U+FFFF (no son XML válido) ni sustitutos sueltos.
+      if (n === 0xfffe || n === 0xffff || (n >= 0xd800 && n <= 0xdfff)) return false;
       return n >= 32 || n === 9 || n === 10 || n === 13;
     })
     .join('')
