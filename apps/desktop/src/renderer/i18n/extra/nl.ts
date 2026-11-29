@@ -2782,6 +2782,7 @@ export const nlExtra: TextosParciales = {
       'Wanneer u tabellen aanmaakt (bijvoorbeeld met de migraties van uw project), verschijnen ze hier.',
   },
   asistentes: {
+    soloConfiguracion: 'Configuratie gevonden; programma niet gedetecteerd',
     conectadoPuente: 'Verbonden via de wolf mcp-brug: werkt zolang WolfCore Dev geopend is',
     motivoSinCli:
       'Het commando wolf is nodig: voeg het toe aan het PATH via Instellingen (sectie over het commando wolf) en detecteer opnieuw.',

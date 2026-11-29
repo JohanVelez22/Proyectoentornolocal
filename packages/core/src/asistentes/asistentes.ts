@@ -89,6 +89,11 @@ export interface EstadoAsistente {
    * token ni variable; funciona con WolfCore Dev abierto, lo abra quien lo abra.
    */
   puente: boolean;
+  /**
+   * Hay su configuración pero el programa no se detectó (ni Agentes ni el PATH lo ven): se puede
+   * conectar, pero la pantalla dice «configuración encontrada; programa no detectado».
+   */
+  soloConfiguracion?: boolean;
 }
 
 export interface VistaPrevia {
@@ -347,21 +352,37 @@ export class Asistentes {
     return (await infoLstat(ruta).catch(() => null)) !== null;
   }
 
-  private async instalado(def: DefAsistente, deAgentes: Set<string>): Promise<boolean> {
-    if (deAgentes.has(def.id)) return true;
+  /**
+   * ¿Está el programa? Lo da por bueno la pantalla de Agentes (la misma fuente) o un ejecutable en
+   * el PATH. Si solo hay su carpeta o su archivo de configuración, está «instalado» para poder
+   * conectarlo, pero se avisa de que el programa no se detectó (`soloConfiguracion`): así
+   * Agentes («No instalado») y Conectar no se contradicen. Solo cuenta para los agentes de línea
+   * de órdenes, que Agentes sí sabe detectar (Claude Desktop o Cursor son aplicaciones).
+   */
+  private async deteccion(
+    def: DefAsistente,
+    deAgentes: { todos: Set<string>; instalados: Set<string> },
+  ): Promise<{ instalado: boolean; soloConfiguracion: boolean }> {
+    if (deAgentes.instalados.has(def.id)) return { instalado: true, soloConfiguracion: false };
     const p = this.d.plataforma;
-    if ((await this.existe(def.carpeta(p))) || (await this.existe(def.archivo(p)))) return true;
     for (const exe of def.ejecutables ?? []) {
-      if (await p.buscarEjecutable(exe).catch(() => null)) return true;
+      if (await p.buscarEjecutable(exe).catch(() => null)) {
+        return { instalado: true, soloConfiguracion: false };
+      }
     }
-    return false;
+    const hayConfig = (await this.existe(def.carpeta(p))) || (await this.existe(def.archivo(p)));
+    return { instalado: hayConfig, soloConfiguracion: hayConfig && deAgentes.todos.has(def.id) };
   }
 
-  private async instaladosPorAgentes(): Promise<Set<string>> {
+  private async instaladosPorAgentes(): Promise<{ todos: Set<string>; instalados: Set<string> }> {
     try {
-      return new Set((await this.d.agentes.estado()).filter((a) => a.instalado).map((a) => a.id));
+      const l = await this.d.agentes.estado();
+      return {
+        todos: new Set(l.map((a) => a.id)),
+        instalados: new Set(l.filter((a) => a.instalado).map((a) => a.id)),
+      };
     } catch {
-      return new Set();
+      return { todos: new Set(), instalados: new Set() };
     }
   }
 
@@ -396,7 +417,7 @@ export class Asistentes {
     return Promise.all(
       IDS_ASISTENTE.map(async (id) => {
         const def = DEFS[id];
-        const instalado = await this.instalado(def, deAgentes);
+        const { instalado, soloConfiguracion } = await this.deteccion(def, deAgentes);
         const loc = await this.localizar(def);
         const estado: EstadoConexion = !instalado
           ? 'no-instalado'
@@ -421,6 +442,7 @@ export class Asistentes {
           formato: def.formato,
           variable: compatible && def.puente !== true ? VARIABLE_TOKEN_MCP : null,
           puente: def.puente === true,
+          ...(soloConfiguracion ? { soloConfiguracion: true } : {}),
         };
       }),
     );
@@ -456,7 +478,7 @@ export class Asistentes {
       );
     }
     const deAgentes = await this.instaladosPorAgentes();
-    if (!(await this.instalado(def, deAgentes))) {
+    if (!(await this.deteccion(def, deAgentes)).instalado) {
       throw new ErrorWolf('asistentes.no_instalado', `${def.nombre} no está instalado.`, {
         asistente: def.nombre,
       });

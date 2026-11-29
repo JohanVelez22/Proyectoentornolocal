@@ -2777,6 +2777,7 @@ export const plExtra: TextosParciales = {
     },
   },
   asistentes: {
+    soloConfiguracion: 'Znaleziono konfigurację; nie wykryto programu',
     conectadoPuente: 'Połączono przez most wolf mcp: działa, dopóki WolfCore Dev jest otwarty',
     motivoSinCli:
       'Potrzebne jest polecenie wolf: proszę dodać je do PATH w Ustawieniach (sekcja polecenia wolf) i wykryć ponownie.',

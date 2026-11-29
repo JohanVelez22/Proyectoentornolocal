@@ -2758,6 +2758,7 @@ export const ruExtra: TextosParciales = {
     },
   },
   asistentes: {
+    soloConfiguracion: 'Настройки найдены; программа не обнаружена',
     conectadoPuente: 'Подключено через мост wolf mcp: работает, пока открыт WolfCore Dev',
     motivoSinCli:
       'Нужна команда wolf: добавьте её в PATH в настройках (раздел команды wolf) и выполните обнаружение снова.',

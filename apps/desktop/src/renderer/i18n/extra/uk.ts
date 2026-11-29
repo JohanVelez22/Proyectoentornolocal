@@ -2751,6 +2751,7 @@ export const ukExtra: TextosParciales = {
     },
   },
   asistentes: {
+    soloConfiguracion: 'Налаштування знайдено; програму не виявлено',
     conectadoPuente: 'Підключено через міст wolf mcp: працює, поки відкрито WolfCore Dev',
     motivoSinCli:
       'Потрібна команда wolf: додайте її до PATH у налаштуваннях (розділ команди wolf) і виконайте виявлення знову.',

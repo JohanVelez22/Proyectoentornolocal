@@ -2616,6 +2616,7 @@ export const koExtra: TextosParciales = {
     vacioTexto: '테이블을 만들면(예: 프로젝트 마이그레이션으로) 여기에 표시됩니다.',
   },
   asistentes: {
+    soloConfiguracion: '설정은 찾았지만 프로그램은 감지되지 않았습니다',
     conectadoPuente: 'wolf mcp 브리지로 연결됨: WolfCore Dev가 열려 있는 동안 작동합니다',
     motivoSinCli:
       'wolf 명령이 필요합니다. 설정(wolf 명령 섹션)에서 PATH에 추가한 뒤 다시 감지하십시오.',

@@ -102,7 +102,10 @@ const textoEstado = (a: EstadoAsistente): string =>
         ? t.conectadoAppGrafica
         : t.conectado
     : a.estado === 'instalado'
-      ? t.instalado
+      ? // Solo hay su configuración: no se contradice con Agentes («No instalado»).
+        a.soloConfiguracion
+        ? t.soloConfiguracion
+        : t.instalado
       : a.estado === 'ilegible'
         ? t.noSePudoLeer
         : t.noInstalado;

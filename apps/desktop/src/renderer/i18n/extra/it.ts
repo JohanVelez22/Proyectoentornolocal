@@ -2764,6 +2764,7 @@ export const itExtra: TextosParciales = {
       'Quando creerà delle tabelle (ad esempio con le migrazioni del suo progetto) compariranno qui.',
   },
   asistentes: {
+    soloConfiguracion: 'Configurazione trovata; programma non rilevato',
     conectadoPuente: 'Connesso tramite il ponte wolf mcp: funziona finché WolfCore Dev è aperto',
     motivoSinCli:
       'Serve il comando wolf: lo aggiunga al PATH da Impostazioni (sezione del comando wolf) e rilevi di nuovo.',

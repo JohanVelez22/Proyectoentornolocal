@@ -5763,6 +5763,7 @@ export const en: Textos = {
     },
   },
   asistentes: {
+    soloConfiguracion: 'Configuration found; program not detected',
     conectadoPuente: 'Connected through the wolf mcp bridge: it works while WolfCore Dev is open',
     motivoSinCli:
       'It needs the wolf command: add it to the PATH from Settings (the wolf command section) and detect again.',

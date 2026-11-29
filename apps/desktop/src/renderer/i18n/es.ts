@@ -5793,6 +5793,7 @@ export const es = {
     },
   },
   asistentes: {
+    soloConfiguracion: 'Configuración encontrada; programa no detectado',
     conectadoPuente:
       'Conectado por el puente wolf mcp: funciona mientras WolfCore Dev esté abierto',
     motivoSinCli:

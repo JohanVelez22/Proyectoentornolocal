@@ -2691,6 +2691,7 @@ export const jaExtra: TextosParciales = {
       'テーブルを作成すると（たとえばプロジェクトのマイグレーションで）、ここに表示されます。',
   },
   asistentes: {
+    soloConfiguracion: '設定は見つかりましたが、プログラムは検出されませんでした',
     conectadoPuente: 'wolf mcp ブリッジで接続済み: WolfCore Dev が開いている間は動作します',
     motivoSinCli:
       'wolf コマンドが必要です。設定（wolf コマンドのセクション）から PATH に追加して、もう一度検出してください。',

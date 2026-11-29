@@ -5946,6 +5946,7 @@ export const fr: Textos = {
     },
   },
   asistentes: {
+    soloConfiguracion: 'Configuration trouvée ; programme non détecté',
     conectadoPuente:
       'Connecté par le pont wolf mcp : il fonctionne tant que WolfCore Dev est ouvert',
     motivoSinCli:

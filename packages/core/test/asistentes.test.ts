@@ -55,6 +55,22 @@ describe('Asistentes: detección de estados', () => {
     expect(e['claude-code']!.estado).toBe('no-instalado');
   });
 
+  it('solo hay la configuración del agente y el programa no se detecta: se puede conectar pero se dice (G1)', async () => {
+    const m = await montar();
+    // La misma fuente que Agentes: Claude Code no está instalado, pero su archivo existe.
+    escribir(m.ruta('claude-code'), '{}');
+    escribir(m.ruta('claude-desktop'), '{}');
+    m.instalados.add('codex');
+    escribir(m.ruta('codex'), '');
+    const e = Object.fromEntries((await m.as.estado()).map((x) => [x.id, x]));
+    expect(e['claude-code']!.estado).toBe('instalado');
+    expect(e['claude-code']!.soloConfiguracion).toBe(true);
+    // Una aplicación (no un agente de Agentes) con su carpeta cuenta como instalada.
+    expect(e['claude-desktop']!.soloConfiguracion).toBeUndefined();
+    // Con el programa detectado por Agentes, no hay nada que avisar.
+    expect(e['codex']!.soloConfiguracion).toBeUndefined();
+  });
+
   it('un archivo que no se entiende no cuenta como conectado: «no se pudo leer»', async () => {
     const m = await montar();
     escribir(m.ruta('gemini-cli'), '{ no es json');

@@ -2664,6 +2664,7 @@ export const trExtra: TextosParciales = {
     vacioTexto: 'Tablolar oluşturduğunuzda (örneğin proje geçişlerinizle) burada görünecek.',
   },
   asistentes: {
+    soloConfiguracion: 'Yapılandırma bulundu; program algılanamadı',
     conectadoPuente: 'wolf mcp köprüsüyle bağlı: WolfCore Dev açık olduğu sürece çalışır',
     motivoSinCli:
       'wolf komutu gerekiyor: Ayarlar’dan (wolf komutu bölümü) PATH’e ekleyin ve yeniden algılayın.',

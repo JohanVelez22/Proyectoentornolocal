@@ -2809,6 +2809,7 @@ export const deExtra: TextosParciales = {
       'Wenn Sie Tabellen erstellen (zum Beispiel mit den Migrationen Ihres Projekts), erscheinen sie hier.',
   },
   asistentes: {
+    soloConfiguracion: 'Konfiguration gefunden; Programm nicht erkannt',
     conectadoPuente:
       'Über die Brücke wolf mcp verbunden: funktioniert, solange WolfCore Dev geöffnet ist',
     motivoSinCli:

@@ -2670,6 +2670,7 @@ export const idExtra: TextosParciales = {
       'Saat Anda membuat tabel (misalnya, dengan migrasi proyek Anda), tabel itu akan muncul di sini.',
   },
   asistentes: {
+    soloConfiguracion: 'Konfigurasi ditemukan; program tidak terdeteksi',
     conectadoPuente: 'Terhubung melalui jembatan wolf mcp: berfungsi selama WolfCore Dev terbuka',
     motivoSinCli:
       'Perlu perintah wolf: tambahkan ke PATH dari Pengaturan (bagian perintah wolf) lalu deteksi ulang.',

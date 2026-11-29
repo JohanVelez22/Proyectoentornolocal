@@ -90,6 +90,15 @@ describe('diseño y uso (G1a)', () => {
     expect(diccionarios.es.doctor.confianza.sinCa).not.toMatch(/\bCA\b/);
   });
 
+  it('A2: Claude Code no está «instalado» en una pantalla y «sin conectar» en otra: solo hay la configuración', () => {
+    const v = fuente('vistas', 'ConectarAsistentes.vue');
+    expect(v).toContain('a.soloConfiguracion');
+    expect(v).toContain('t.soloConfiguracion');
+    expect(diccionarios.es.asistentes.soloConfiguracion).toBe(
+      'Configuración encontrada; programa no detectado',
+    );
+  });
+
   it('M4: se reserva abajo el hueco de Lobo para que no tape el último botón', () => {
     expect(fuente('estilos.css')).toMatch(/--wc-hueco-lobo:\s*56px/);
     expect(fuente('componentes', 'Marco.vue')).toMatch(

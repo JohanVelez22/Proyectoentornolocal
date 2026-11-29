@@ -1,6 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { Asistentes, type IdAsistente } from '../src/asistentes/asistentes';
+import { IDS_AGENTE } from '../src/agentes/idsAgente';
 import { PlataformaFalsa } from '../src/plataforma/falsa';
 import { carpetaTemporal } from './temporales';
 
@@ -30,7 +31,8 @@ export async function montar(): Promise<Montaje> {
   const as = new Asistentes({
     plataforma: plat,
     agentes: {
-      estado: async () => [...instalados].map((id) => ({ id, instalado: true }) as never),
+      // Como la pantalla de Agentes: lista todos los agentes y dice cuáles están instalados.
+      estado: async () => IDS_AGENTE.map((id) => ({ id, instalado: instalados.has(id) }) as never),
     },
     mcp: { url: async () => URL_MCP, token: async () => TOKEN },
     cli: { comandoWolf: async () => wolf.comando },

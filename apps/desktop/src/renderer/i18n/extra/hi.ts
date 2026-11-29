@@ -2557,6 +2557,7 @@ export const hiExtra: TextosParciales = {
     vacioTexto: 'जब आप टेबल बनाएँगे (उदाहरण के लिए, अपने प्रोजेक्ट के माइग्रेशन से), वे यहाँ दिखेंगी।',
   },
   asistentes: {
+    soloConfiguracion: 'कॉन्फ़िगरेशन मिला; प्रोग्राम नहीं मिला',
     conectadoPuente: 'wolf mcp ब्रिज से जुड़ा है: जब तक WolfCore Dev खुला है, यह काम करता है',
     motivoSinCli:
       'इसके लिए wolf कमांड चाहिए: सेटिंग्स (wolf कमांड वाला अनुभाग) से इसे PATH में जोड़ें और फिर से पहचानें।',

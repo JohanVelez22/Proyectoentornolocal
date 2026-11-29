@@ -2441,6 +2441,7 @@ export const zhExtra: TextosParciales = {
     vacioTexto: '创建表后（例如通过项目的迁移），它们会显示在这里。',
   },
   asistentes: {
+    soloConfiguracion: '已找到配置；未检测到程序',
     conectadoPuente: '已通过 wolf mcp 桥接连接：WolfCore Dev 保持打开时可用',
     motivoSinCli: '需要 wolf 命令：请在“设置”（wolf 命令部分）中将其添加到 PATH，然后重新检测。',
     notaPuente:
