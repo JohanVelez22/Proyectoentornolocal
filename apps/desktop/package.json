@@ -43,6 +43,7 @@
     "diff": "9.0.0",
     "electron-updater": "6.8.12",
     "exceljs": "4.4.0",
+    "js-yaml": "4.3.2",
     "jszip": "3.10.2",
     "mammoth": "1.13.0",
     "markdown-it": "15.0.3",

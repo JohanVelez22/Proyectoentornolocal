@@ -1,6 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { load } from 'js-yaml';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
   REPO_ACTUALIZACIONES,
   URL_RELEASES,
@@ -13,21 +16,36 @@ import { firmar, generarPar } from '../../../scripts/lib/clavePublicacion.mjs';
 const FRASE = 'una frase larga de prueba 123';
 const par = generarPar(FRASE);
 const otro = generarPar(FRASE);
-const SHA = 'c2hhNTEyLWRlLXBydWViYQ==';
-const YML = `version: 0.3.1\nfiles:\n  - url: WolfCore-Dev-Setup-0.3.1.exe\n    sha512: ${SHA}\n    size: 123\npath: WolfCore-Dev-Setup-0.3.1.exe\nsha512: ${SHA}\nreleaseDate: '2026-11-29T00:00:00.000Z'\n`;
+const CONTENIDO = Buffer.from('instalador de prueba, no es un ejecutable real');
+const sha512 = (b: Buffer): string => createHash('sha512').update(b).digest('base64');
+const SHA = sha512(CONTENIDO);
+const NOMBRE = 'WolfCore-Dev-Setup-0.3.1.exe';
+const YML = `version: 0.3.1\nfiles:\n  - url: ${NOMBRE}\n    sha512: ${SHA}\n    size: ${CONTENIDO.length}\npath: ${NOMBRE}\nsha512: ${SHA}\nreleaseDate: '2026-11-29T00:00:00.000Z'\n`;
 const BASE_URL = `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases/download/v0.3.1`;
 
+const dirs: string[] = [];
+afterAll(() => {
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+});
+
 interface Opciones {
-  version?: string;
   notas?: unknown;
-  files?: unknown;
+  /** Campos de `updateInfo` que sustituyen a los que saldrían de `latest.yml` (el atacante). */
+  info?: Record<string, unknown>;
   descargaFalla?: Error;
+  /** Lo que "descarga" electron-updater: contenido y nombre del archivo, o ninguno. */
+  contenido?: Buffer;
+  nombreDescargado?: string;
+  sinArchivos?: boolean;
 }
 
 function falso(o: Opciones = {}) {
   const llamadas: string[] = [];
   const feed: unknown[] = [];
   const oyentes = new Map<string, (p: never) => void>();
+  const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-act-'));
+  dirs.push(carpeta);
+  const descargado = path.join(carpeta, o.nombreDescargado ?? NOMBRE);
   const a = {
     autoDownload: true,
     autoInstallOnAppQuit: true,
@@ -38,6 +56,7 @@ function falso(o: Opciones = {}) {
     llamadas,
     feed,
     oyentes,
+    descargado,
     setFeedURL: (f: unknown) => {
       feed.push(f);
     },
@@ -45,17 +64,20 @@ function falso(o: Opciones = {}) {
       llamadas.push('comprobar');
       return {
         updateInfo: {
-          version: o.version ?? '0.3.1',
+          ...(load(YML) as Record<string, unknown>),
+          tag: 'v0.3.1',
           releaseNotes: o.notas ?? null,
-          files: o.files ?? [{ url: 'WolfCore-Dev-Setup-0.3.1.exe', sha512: SHA, size: 123 }],
-        },
+          ...o.info,
+        } as unknown as { version: string },
       };
     },
     downloadUpdate: async () => {
       llamadas.push('descargar');
       oyentes.get('download-progress')?.({ percent: 55.4 } as never);
       if (o.descargaFalla) throw o.descargaFalla;
-      return [];
+      if (o.sinArchivos) return [];
+      writeFileSync(descargado, o.contenido ?? CONTENIDO);
+      return [descargado];
     },
     quitAndInstall: (...args: unknown[]) => {
       llamadas.push(`instalar:${JSON.stringify(args)}`);
@@ -72,10 +94,10 @@ function falso(o: Opciones = {}) {
   return a as unknown as AutoUpdaterMinimo & typeof a;
 }
 
-/** `fetch` falso: responde por URL exacta; cualquier otra es un error de red. */
-function fetchDe(
-  mapa: Record<string, string | { cuerpo: string; url?: string; estado?: number }>,
-): typeof fetch & { pedidas: string[] } {
+type Mapa = Record<string, string | { cuerpo: string; url?: string; estado?: number }>;
+
+/** `fetch` falso: responde por URL exacta; cualquier otra es un 404. */
+function fetchDe(mapa: Mapa): typeof fetch & { pedidas: string[] } {
   const pedidas: string[] = [];
   const f = (async (url: string | URL) => {
     const u = String(url);
@@ -96,7 +118,7 @@ function fetchDe(
 }
 
 const firmaBuena = (yml = YML): string => firmar(Buffer.from(yml), par.privadaPem, FRASE);
-const publicaciones = (yml = YML, firma = firmaBuena(yml)) => ({
+const publicaciones = (yml = YML, firma = firmaBuena(yml)): Mapa => ({
   [`${BASE_URL}/latest.yml`]: yml,
   [`${BASE_URL}/latest.yml.sig`]: firma,
 });
@@ -174,12 +196,14 @@ describe('crearMotorElectron: configuración segura', () => {
 });
 
 describe('urlPermitida: solo relativas o https de GitHub', () => {
+  const RELEASE = `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases/download`;
+
   it('acepta relativas y los hosts de GitHub', () => {
     for (const u of [
       'WolfCore-Dev-Setup-0.3.1.exe',
       'sub/carpeta/instalador.exe',
-      'https://github.com/JohanVelez22/Proyectoentornolocal/releases/download/v1/x.exe',
-      'https://objects.githubusercontent.com/github-production-release-asset/x',
+      `${RELEASE}/v1/x.exe`,
+      'https://objects.githubusercontent.com/github-production-release-asset/x?X-Amz=1',
       'https://release-assets.githubusercontent.com/github-production-release-asset/x',
     ]) {
       expect(urlPermitida(u), u).toBe(true);
@@ -205,6 +229,36 @@ describe('urlPermitida: solo relativas o https de GitHub', () => {
     }
     expect(urlPermitida(42 as never)).toBe(false);
   });
+
+  it('en github.com solo la ruta de las descargas del repositorio fijo', () => {
+    for (const u of [
+      'https://github.com/otro/repo/releases/download/v1/x.exe',
+      `https://github.com/${REPO_ACTUALIZACIONES.owner}/otro/releases/download/v1/x.exe`,
+      `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/raw/main/x.exe`,
+      `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases/tag/v1`,
+      'https://github.com/',
+      'https://github.com/JohanVelez22/Proyectoentornolocal.evil/releases/download/v1/x.exe',
+    ]) {
+      expect(urlPermitida(u), u).toBe(false);
+    }
+  });
+
+  it('rechaza puerto explícito, % en la ruta (incluidos %2e y %2E) y la ruta con ..', () => {
+    for (const u of [
+      'https://github.com:444/JohanVelez22/Proyectoentornolocal/releases/download/v1/x.exe',
+      'https://objects.githubusercontent.com:8443/x',
+      `${RELEASE}/v1/%2e%2e/x.exe`,
+      `${RELEASE}/v1/%2E%2E/x.exe`,
+      `${RELEASE}/v1/x%2fy.exe`,
+      `${RELEASE}/v1/${'%'}41.exe`,
+      'https://objects.githubusercontent.com/a/%2e%2e/b',
+      'WolfCore%2e%2e/x.exe',
+      'a/%2e%2e/b.exe',
+      `${RELEASE}/v1/../../../evil/x.exe`,
+    ]) {
+      expect(urlPermitida(u), u).toBe(false);
+    }
+  });
 });
 
 describe('crearMotorElectron: comprobar', () => {
@@ -227,7 +281,7 @@ describe('crearMotorElectron: comprobar', () => {
 
   it('una release con la URL de un archivo fuera de GitHub se rechaza con su código', async () => {
     for (const url of ['https://evil.test/x.exe', 'http://github.com/x.exe', '//evil.test/x.exe']) {
-      const a = falso({ files: [{ url, sha512: SHA }] });
+      const a = falso({ info: { files: [{ url, sha512: SHA }] } });
       await expect(motor(a).comprobar(), url).rejects.toMatchObject({
         codigo: 'actualizador.url_no_permitida',
       });
@@ -236,12 +290,12 @@ describe('crearMotorElectron: comprobar', () => {
 
   it('una sola URL mala entre varias basta para rechazar, y una lista rara también', async () => {
     const mala = falso({
-      files: [{ url: 'bien.exe', sha512: SHA }, { url: 'https://evil.test/a' }],
+      info: { files: [{ url: 'bien.exe', sha512: SHA }, { url: 'https://evil.test/a' }] },
     });
     await expect(motor(mala).comprobar()).rejects.toMatchObject({
       codigo: 'actualizador.url_no_permitida',
     });
-    const rara = falso({ files: 'no es una lista' });
+    const rara = falso({ info: { files: 'no es una lista' } });
     await expect(motor(rara).comprobar()).rejects.toMatchObject({
       codigo: 'actualizador.url_no_permitida',
     });
@@ -260,7 +314,7 @@ describe('crearMotorElectron: descargar con firma Ed25519', () => {
     expect(a.llamadas).not.toContain('descargar');
   });
 
-  it('con latest.yml firmado por la clave correcta descarga y reenvía el progreso', async () => {
+  it('con latest.yml firmado por la clave correcta descarga, verifica el archivo y reenvía el progreso', async () => {
     const a = falso();
     const m = motor(a);
     const progreso = vi.fn();
@@ -269,6 +323,7 @@ describe('crearMotorElectron: descargar con firma Ed25519', () => {
     expect(a.llamadas).toEqual(['comprobar', 'descargar']);
     expect(progreso).toHaveBeenCalledWith(55.4);
     expect(a.oyentes.size).toBe(0);
+    expect(existsSync(a.descargado)).toBe(true);
   });
 
   it('pide latest.yml y latest.yml.sig solo a la release del repositorio fijo', async () => {
@@ -279,11 +334,7 @@ describe('crearMotorElectron: descargar con firma Ed25519', () => {
     expect([...f.pedidas].sort()).toEqual([`${BASE_URL}/latest.yml`, `${BASE_URL}/latest.yml.sig`]);
   });
 
-  const rechazada = async (
-    mapa: Record<string, string | { cuerpo: string; url?: string; estado?: number }>,
-    o: Opciones = {},
-    clave = par.publicaBase64,
-  ) => {
+  const rechazada = async (mapa: Mapa, o: Opciones = {}, clave = par.publicaBase64) => {
     const a = falso(o);
     const m = motor(a, fetchDe(mapa), clave);
     await m.comprobar();
@@ -301,7 +352,9 @@ describe('crearMotorElectron: descargar con firma Ed25519', () => {
   });
 
   it('latest.yml alterado después de firmar: rechazada', async () => {
-    await rechazada(publicaciones(YML.replace('size: 123', 'size: 124'), firmaBuena()));
+    await rechazada(
+      publicaciones(YML.replace(`size: ${CONTENIDO.length}`, 'size: 1'), firmaBuena()),
+    );
   });
 
   it('firma ausente (404) o vacía: rechazada', async () => {
@@ -310,12 +363,7 @@ describe('crearMotorElectron: descargar con firma Ed25519', () => {
   });
 
   it('latest.yml firmado pero de otra versión (reemplazo por una release vieja): rechazada', async () => {
-    const viejo = YML.replace('version: 0.3.1', 'version: 0.2.0');
-    await rechazada(publicaciones(viejo));
-  });
-
-  it('latest.yml firmado cuyo sha512 no es el del instalador que ofrece el updater: rechazada', async () => {
-    await rechazada(publicaciones(), { files: [{ url: 'x.exe', sha512: 'b3RyYS1odWVsbGE=' }] });
+    await rechazada(publicaciones(YML.replace('version: 0.3.1', 'version: 0.2.0')));
   });
 
   it('una respuesta que acaba en un host fuera de GitHub (redirección): rechazada', async () => {
@@ -326,8 +374,92 @@ describe('crearMotorElectron: descargar con firma Ed25519', () => {
   });
 
   it('un latest.yml enorme (> 1 MiB) se rechaza sin firmarlo', async () => {
-    const grande = `${YML}${'#'.repeat(1024 * 1024 + 10)}\n`;
-    await rechazada(publicaciones(grande));
+    await rechazada(publicaciones(`${YML}${'#'.repeat(1024 * 1024 + 10)}\n`));
+  });
+
+  describe('lo firmado queda atado a lo que se instala (N1)', () => {
+    it('ataque: otra release con versión legítima, un archivo con solo sha2 y el legítimo detrás', async () => {
+      await rechazada(publicaciones(), {
+        info: {
+          files: [
+            { url: 'evil.exe', sha2: 'AAAA' },
+            { url: NOMBRE, sha512: SHA, size: CONTENIDO.length },
+          ],
+        },
+      });
+    });
+
+    it('un archivo extra con sha512 propio (segundo archivo que electron-updater podría elegir): rechazada', async () => {
+      await rechazada(publicaciones(), {
+        info: {
+          files: [
+            { url: 'evil.exe', sha512: 'ZXZpbA==', size: 1 },
+            { url: NOMBRE, sha512: SHA, size: CONTENIDO.length },
+          ],
+        },
+      });
+    });
+
+    it('la etiqueta del feed no es v<versión> (otra release marcada como latest): rechazada', async () => {
+      await rechazada(publicaciones(), { info: { tag: 'v9.9.9' } });
+      await rechazada(publicaciones(), { info: { tag: 'v0.3.1-evil' } });
+      await rechazada(publicaciones(), { info: { tag: undefined } });
+      await rechazada(publicaciones(), { info: { tag: '0.3.1' } });
+    });
+
+    it('path, sha512 de primer nivel o packages divergentes del firmado: rechazada', async () => {
+      await rechazada(publicaciones(), { info: { path: 'evil.exe' } });
+      await rechazada(publicaciones(), { info: { sha512: 'ZXZpbA==' } });
+      await rechazada(publicaciones(), { info: { packages: { x64: { path: 'evil.exe' } } } });
+    });
+
+    it('size distinto entre lo que ve el updater y lo firmado: rechazada', async () => {
+      await rechazada(publicaciones(), {
+        info: { files: [{ url: NOMBRE, sha512: SHA, size: CONTENIDO.length + 1 }] },
+      });
+    });
+
+    it('un latest.yml firmado con una entrada solo con sha2 (sin sha512) se rechaza aunque coincida', async () => {
+      const yml = `version: 0.3.1\nfiles:\n  - url: ${NOMBRE}\n    sha2: AAAA\n    size: 1\npath: ${NOMBRE}\n`;
+      await rechazada(publicaciones(yml), {
+        info: { ...(load(yml) as Record<string, unknown>), tag: 'v0.3.1' },
+      });
+    });
+
+    it('un latest.yml firmado que no se puede leer como YAML se rechaza', async () => {
+      await rechazada(publicaciones('version: [sin cerrar\n'));
+    });
+
+    it('archivo descargado alterado: no pasa, se borra y el oyente se suelta', async () => {
+      const a = falso({ contenido: Buffer.from('otro contenido, no el firmado') });
+      const m = motor(a);
+      await m.comprobar();
+      await expect(m.descargar(() => undefined)).rejects.toMatchObject({
+        codigo: 'actualizador.firma_invalida',
+      });
+      expect(a.llamadas).toContain('descargar');
+      expect(existsSync(a.descargado)).toBe(false);
+      expect(a.oyentes.size).toBe(0);
+    });
+
+    it('archivo descargado con un nombre que no está en el latest.yml firmado: no pasa y se borra', async () => {
+      const a = falso({ nombreDescargado: 'otro-instalador.exe' });
+      const m = motor(a);
+      await m.comprobar();
+      await expect(m.descargar(() => undefined)).rejects.toMatchObject({
+        codigo: 'actualizador.firma_invalida',
+      });
+      expect(existsSync(a.descargado)).toBe(false);
+    });
+
+    it('si electron-updater no devuelve ningún archivo, no se da por buena', async () => {
+      const a = falso({ sinArchivos: true });
+      const m = motor(a);
+      await m.comprobar();
+      await expect(m.descargar(() => undefined)).rejects.toMatchObject({
+        codigo: 'actualizador.firma_invalida',
+      });
+    });
   });
 
   it('descargar sin comprobar antes es un error y suelta el oyente aunque falle la descarga', async () => {

@@ -6,14 +6,18 @@
  */
 /* global process, Buffer */
 import { createPrivateKey, createPublicKey, generateKeyPairSync, sign } from 'node:crypto';
+import path from 'node:path';
 
 /** Prefijo SPKI de una clave pública Ed25519 (los 32 bytes crudos van detrás). */
 const PREFIJO_SPKI = Buffer.from('302a300506032b6570032100', 'hex');
 
+/** Largo mínimo de la frase que cifra la clave privada. */
+export const MIN_FRASE = 20;
+
 /** Genera un par; devuelve la privada cifrada (PEM) y la pública cruda en base64. */
 export function generarPar(frase) {
-  if (typeof frase !== 'string' || frase.length < 12) {
-    throw new Error('La frase debe tener al menos 12 caracteres.');
+  if (typeof frase !== 'string' || frase.length < MIN_FRASE) {
+    throw new Error(`La frase debe tener al menos ${MIN_FRASE} caracteres.`);
   }
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
   const privadaPem = privateKey.export({
@@ -72,4 +76,38 @@ export async function pedirFrase(pregunta) {
     };
     stdin.on('data', alDato);
   });
+}
+
+const BS = String.fromCharCode(92);
+
+/**
+ * Ruta absoluta de `icacls.exe` en la raíz del sistema (validada: con unidad, sin `..` ni UNC);
+ * si la variable no es de fiar, `C:` + `Windows`. Nunca se busca en el PATH.
+ */
+export function rutaIcacls(env) {
+  const r = env.SystemRoot || env.SYSTEMROOT || env.windir;
+  const valida =
+    typeof r === 'string' &&
+    new RegExp('^[A-Za-z]:' + BS + BS + '[^"<>|?*]*$').test(r) &&
+    !r.split(BS).includes('..');
+  return path.win32.join(valida ? r : 'C:' + BS + 'Windows', 'System32', 'icacls.exe');
+}
+
+/**
+ * Deja el archivo legible solo por el usuario actual. En Windows: `icacls` (ruta absoluta, sin
+ * herencia, solo ese usuario con control total). En otros sistemas el modo 0600 de la escritura ya
+ * basta. Devuelve `{ ok }`: si falla, el que llama debe avisar (el archivo sigue cifrado con la frase).
+ */
+export async function restringirAlUsuario(ruta, { ejecutar, env, plataforma }) {
+  if (plataforma !== 'win32') return { ok: true };
+  const dominio = env.USERDOMAIN;
+  const nombre = env.USERNAME;
+  const usuario = dominio && nombre ? dominio + BS + nombre : nombre;
+  if (!usuario || /[:*?"<>|,/]/.test(usuario)) return { ok: false };
+  try {
+    await ejecutar(rutaIcacls(env), [ruta, '/inheritance:r', '/grant:r', usuario + ':F']);
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
 }

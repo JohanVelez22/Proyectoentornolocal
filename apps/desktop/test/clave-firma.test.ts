@@ -1,8 +1,15 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CLAVE_PUBLICA_RELEASES, claveConfigurada, verificarFirma } from '../src/main/claveFirma';
-import { firmar, generarPar, publicaDe } from '../../../scripts/lib/clavePublicacion.mjs';
+import {
+  MIN_FRASE,
+  firmar,
+  generarPar,
+  publicaDe,
+  restringirAlUsuario,
+  rutaIcacls,
+} from '../../../scripts/lib/clavePublicacion.mjs';
 
 const FRASE = 'una frase larga de prueba 123';
 const DATOS = Buffer.from('version: 0.2.0\nfiles:\n  - sha512: AAAA\n', 'utf8');
@@ -50,8 +57,83 @@ describe('verificación de la firma de las releases (Ed25519)', () => {
     expect(() => firmar(DATOS, par.privadaPem, 'otra frase incorrecta 000')).toThrow();
   });
 
-  it('exige una frase de al menos 12 caracteres', () => {
+  it('exige una frase de al menos 20 caracteres', () => {
+    expect(MIN_FRASE).toBe(20);
     expect(() => generarPar('corta')).toThrow();
+    expect(() => generarPar('a'.repeat(19))).toThrow();
+    expect(() => generarPar('a'.repeat(20))).not.toThrow();
+  });
+
+  describe('permisos de la clave privada en Windows (N2)', () => {
+    const BS = String.fromCharCode(92);
+    const ICACLS = path.win32.join('C:/Windows', 'System32', 'icacls.exe');
+    const env = { SystemRoot: 'C:' + BS + 'Windows', USERDOMAIN: 'PC', USERNAME: 'ana' };
+
+    it('icacls se llama con ruta absoluta de la raíz del sistema; valores hostiles vuelven a la raíz por omisión', () => {
+      expect(rutaIcacls(env)).toBe(ICACLS);
+      expect(rutaIcacls({ SystemRoot: 'D:' + BS + 'WinX' })).toBe(
+        path.win32.join('D:/WinX', 'System32', 'icacls.exe'),
+      );
+      for (const mala of [
+        BS + BS + 'servidor' + BS + 'share',
+        'C:' + BS + '..' + BS + 'x',
+        'relativa',
+        '',
+      ]) {
+        expect(rutaIcacls({ SystemRoot: mala }), mala).toBe(ICACLS);
+      }
+      expect(rutaIcacls({})).toBe(ICACLS);
+    });
+
+    it('quita la herencia y concede control total solo al usuario actual', async () => {
+      const llamadas: [string, string[]][] = [];
+      const r = await restringirAlUsuario('C:/claves/k.pem', {
+        ejecutar: async (c: string, a: string[]) => void llamadas.push([c, a]),
+        env,
+        plataforma: 'win32',
+      });
+      expect(r.ok).toBe(true);
+      expect(llamadas).toEqual([
+        [ICACLS, ['C:/claves/k.pem', '/inheritance:r', '/grant:r', 'PC' + BS + 'ana:F']],
+      ]);
+    });
+
+    it('si icacls falla o el usuario no es usable, avisa (ok false) sin lanzar', async () => {
+      const falla = async () => {
+        throw new Error('denegado');
+      };
+      expect(
+        (await restringirAlUsuario('k.pem', { ejecutar: falla, env, plataforma: 'win32' })).ok,
+      ).toBe(false);
+      for (const USERNAME of ['', 'a:b', 'a,b', 'a|b']) {
+        const ejecutar = async () => {
+          throw new Error('no debería llamarse');
+        };
+        const r = await restringirAlUsuario('k.pem', {
+          ejecutar,
+          env: { ...env, USERNAME },
+          plataforma: 'win32',
+        });
+        expect(r.ok, USERNAME).toBe(false);
+      }
+    });
+
+    it('fuera de Windows no hace nada (el modo 0600 ya basta)', async () => {
+      const ejecutar = vi.fn();
+      expect((await restringirAlUsuario('k.pem', { ejecutar, env, plataforma: 'linux' })).ok).toBe(
+        true,
+      );
+      expect(ejecutar).not.toHaveBeenCalled();
+    });
+
+    it('el script de generación aplica los permisos y avisa si no pudo', () => {
+      const t = readFileSync(
+        path.join(__dirname, '..', '..', '..', 'scripts', 'generar-clave-publicacion.mjs'),
+        'utf8',
+      );
+      expect(t).toContain('restringirAlUsuario');
+      expect(t).toContain('AVISO');
+    });
   });
 
   it('los scripts piden la frase por consola, nunca por argumento, y no imprimen la privada', () => {

@@ -1,3 +1,8 @@
+import { createHash } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { rm } from 'node:fs/promises';
+import path from 'node:path';
+import { load } from 'js-yaml';
 import { enmascararSecretos, ErrorWolf } from '@pel/core';
 import type { MotorActualizacion, VersionPublicada } from './actualizador';
 import { CLAVE_PUBLICA_RELEASES, claveConfigurada, verificarFirma } from './claveFirma';
@@ -21,6 +26,9 @@ const HOSTS_PERMITIDOS: ReadonlySet<string> = new Set([
   'release-assets.githubusercontent.com',
 ]);
 
+/** Ruta de las descargas de las releases del repositorio fijo (en github.com). */
+const PREFIJO_DESCARGAS = `/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases/download/`;
+
 /** `latest.yml` y su firma son pequeños: más de esto no es una release nuestra. */
 const MAX_BYTES_PUBLICACION = 1024 * 1024;
 const PLAZO_PUBLICACION_MS = 30_000;
@@ -35,7 +43,16 @@ export interface AutoUpdaterMinimo {
   logger: unknown;
   setFeedURL(opciones: { provider: 'github'; owner: string; repo: string }): void;
   checkForUpdates(): Promise<{
-    updateInfo: { version: string; releaseNotes?: unknown; files?: unknown; path?: unknown };
+    updateInfo: {
+      version: string;
+      releaseNotes?: unknown;
+      files?: unknown;
+      path?: unknown;
+      packages?: unknown;
+      sha512?: unknown;
+      /** Etiqueta de la release de la que salió `latest.yml` (la pone el proveedor de GitHub). */
+      tag?: unknown;
+    };
   } | null>;
   downloadUpdate(): Promise<unknown>;
   quitAndInstall(silencioso?: boolean, reabrir?: boolean): void;
@@ -59,17 +76,28 @@ export function urlPermitida(u: unknown): boolean {
   if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(u)) {
     try {
       const x = new URL(u);
-      return (
-        x.protocol === 'https:' &&
-        x.username === '' &&
-        x.password === '' &&
-        HOSTS_PERMITIDOS.has(x.hostname)
-      );
+      if (
+        x.protocol !== 'https:' ||
+        x.username !== '' ||
+        x.password !== '' ||
+        x.port !== '' ||
+        !HOSTS_PERMITIDOS.has(x.hostname)
+      ) {
+        return false;
+      }
+      // Se mira el TEXTO original: `new URL` ya habría resuelto %2e%2e y `..`. Nada codificado en la
+      // ruta (%2e%2e, %2f…) ni segmentos `..`: no hay nada legítimo que lo necesite.
+      const rutaCruda = u.split(/[?#]/)[0]!;
+      if (rutaCruda.includes('%') || rutaCruda.split('/').some((t) => t === '..' || t === '.')) {
+        return false;
+      }
+      // En github.com, solo las descargas del repositorio fijo.
+      return x.hostname !== 'github.com' || x.pathname.startsWith(PREFIJO_DESCARGAS);
     } catch {
       return false;
     }
   }
-  if (u.startsWith('/')) return false;
+  if (u.startsWith('/') || u.includes('%')) return false;
   return !u.split('/').includes('..');
 }
 
@@ -79,17 +107,57 @@ const urlsNoPermitidas = (): ErrorWolf =>
     'La release trae una dirección de descarga que no es de GitHub: se rechazó.',
   );
 
-/** Valida `files[*].url` (y `path`) de `latest.yml` y devuelve los sha512 de esos archivos. */
-function validarArchivos(info: { files?: unknown; path?: unknown }): string[] {
+/** Valida `files[*].url` (y `path`) de `latest.yml`. */
+function validarArchivos(info: { files?: unknown; path?: unknown }): void {
   if (!Array.isArray(info.files)) throw urlsNoPermitidas();
-  const shas: string[] = [];
   for (const f of info.files as unknown[]) {
-    const o = f as { url?: unknown; sha512?: unknown } | null;
+    const o = f as { url?: unknown } | null;
     if (o === null || typeof o !== 'object' || !urlPermitida(o.url)) throw urlsNoPermitidas();
-    if (typeof o.sha512 === 'string' && o.sha512 !== '') shas.push(o.sha512);
   }
   if (info.path !== undefined && !urlPermitida(info.path)) throw urlsNoPermitidas();
-  return shas;
+}
+
+/** Lo que `electron-updater` va a usar de `latest.yml`, en una forma comparable. */
+interface DatosPublicados {
+  version: unknown;
+  files: unknown;
+  path: unknown;
+  packages: unknown;
+  sha512: unknown;
+}
+
+/** JSON con las claves ordenadas: dos datos iguales dan el mismo texto. */
+function estable(v: unknown): string {
+  return JSON.stringify(v, (_k, x: unknown) =>
+    x && typeof x === 'object' && !Array.isArray(x)
+      ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : x,
+  );
+}
+
+const recortar = (o: {
+  version?: unknown;
+  files?: unknown;
+  path?: unknown;
+  packages?: unknown;
+  sha512?: unknown;
+}): DatosPublicados => ({
+  version: o.version,
+  files: o.files,
+  path: o.path,
+  packages: o.packages,
+  sha512: o.sha512,
+});
+
+/** Nombre de archivo de la URL de una entrada (sin consulta ni carpetas). */
+const nombreDe = (url: string): string =>
+  decodeURIComponent(url.split(/[?#]/)[0]!.split('/').pop() ?? '');
+
+/** sha512 en base64 de un archivo, leído en flujo. */
+async function sha512DeArchivo(ruta: string): Promise<string> {
+  const h = createHash('sha512');
+  for await (const trozo of createReadStream(ruta)) h.update(trozo as Buffer);
+  return h.digest('base64');
 }
 
 /** Notas de la release como texto plano (GitHub las manda en HTML o como lista). */
@@ -151,6 +219,72 @@ async function leerPublicacion(f: typeof fetch, url: string): Promise<string> {
   return Buffer.concat(partes).toString('utf8');
 }
 
+/** Lee el `latest.yml` ya firmado: debe ser de esa versión y cada archivo traer sha512 y URL permitida. */
+function leerFirmado(
+  yml: string,
+  version: string,
+): {
+  version: unknown;
+  files: { url: string; sha512: string }[];
+  path: unknown;
+  packages: unknown;
+  sha512: unknown;
+} {
+  let doc: unknown;
+  try {
+    doc = load(yml);
+  } catch {
+    throw firmaInvalida();
+  }
+  const o = doc as {
+    version?: unknown;
+    files?: unknown;
+    path?: unknown;
+    packages?: unknown;
+    sha512?: unknown;
+  } | null;
+  if (o === null || typeof o !== 'object' || o.version !== version) throw firmaInvalida();
+  if (!Array.isArray(o.files) || o.files.length === 0) throw firmaInvalida();
+  for (const f of o.files as unknown[]) {
+    const e = f as { url?: unknown; sha512?: unknown } | null;
+    if (
+      e === null ||
+      typeof e !== 'object' ||
+      !urlPermitida(e.url) ||
+      typeof e.sha512 !== 'string' ||
+      e.sha512 === ''
+    ) {
+      throw firmaInvalida();
+    }
+  }
+  if (o.path !== undefined && !urlPermitida(o.path)) throw firmaInvalida();
+  return { ...o, version, files: o.files as { url: string; sha512: string }[] } as never;
+}
+
+/**
+ * Después de descargar: cada archivo que dejó electron-updater debe llamarse como una entrada del
+ * `latest.yml` firmado y tener el sha512 de esa entrada. Si no, se BORRA y no se da por buena.
+ */
+async function verificarDescargados(
+  descargados: unknown,
+  entradas: { url: string; sha512: string }[],
+): Promise<void> {
+  const rutas = Array.isArray(descargados)
+    ? descargados.filter((x): x is string => typeof x === 'string')
+    : [];
+  let bien = rutas.length > 0 && rutas.length === (descargados as unknown[]).length;
+  for (const ruta of rutas) {
+    const entrada = entradas.find((e) => nombreDe(e.url) === path.basename(ruta));
+    const ok =
+      entrada !== undefined && (await sha512DeArchivo(ruta).catch(() => '')) === entrada.sha512;
+    if (!ok) {
+      bien = false;
+      await rm(ruta, { force: true }).catch(() => undefined);
+    }
+  }
+  if (!bien) throw firmaInvalida();
+}
+
 /**
  * Motor real del actualizador sobre `electron-updater`. Fija un comportamiento seguro:
  * - nada se descarga ni se instala solo (`autoDownload` y `autoInstallOnAppQuit` apagados);
@@ -179,16 +313,20 @@ export function crearMotorElectron(
   actualizador.logger = { info: registrar, warn: registrar, error: registrar, debug: registrar };
   actualizador.setFeedURL({ provider: 'github', ...REPO_ACTUALIZACIONES });
 
-  /** Lo que `comprobar` encontró: contra esto se comprueba lo firmado. */
-  let ultima: { version: string; shas: string[] } | null = null;
+  /** Lo que `comprobar` encontró (lo que electron-updater va a usar): contra esto se comprueba lo firmado. */
+  let ultima: { version: string; tag: unknown; datos: DatosPublicados } | null = null;
 
   return {
     async comprobar(): Promise<VersionPublicada | null> {
       ultima = null;
       const r = await actualizador.checkForUpdates();
       if (!r) return null;
-      const shas = validarArchivos(r.updateInfo);
-      ultima = { version: r.updateInfo.version, shas };
+      validarArchivos(r.updateInfo);
+      ultima = {
+        version: r.updateInfo.version,
+        tag: r.updateInfo.tag,
+        datos: recortar(r.updateInfo),
+      };
       return { version: r.updateInfo.version, notas: notasComoTexto(r.updateInfo.releaseNotes) };
     },
     async descargar(progreso): Promise<void> {
@@ -201,26 +339,26 @@ export function crearMotorElectron(
           'No hay una actualización por descargar.',
         );
       }
-      const { version, shas } = ultima;
+      const { version, tag, datos } = ultima;
       const base = `https://github.com/${REPO_ACTUALIZACIONES.owner}/${REPO_ACTUALIZACIONES.repo}/releases/download/v${version}`;
       const yml = await leerPublicacion(pedir, `${base}/latest.yml`);
       const firma = await leerPublicacion(pedir, `${base}/latest.yml.sig`);
-      const versionFirmada = /^version:\s*['"]?([0-9.]+)['"]?\s*$/m.exec(yml)?.[1];
-      if (
-        !verificarFirma(Buffer.from(yml, 'utf8'), firma, clave) ||
-        versionFirmada !== version ||
-        shas.length === 0 ||
-        !shas.every((s) => yml.includes(s))
-      ) {
-        throw firmaInvalida();
-      }
+      if (!verificarFirma(Buffer.from(yml, 'utf8'), firma, clave)) throw firmaInvalida();
+      const firmados = leerFirmado(yml, version);
+      // La release de la que salió lo que ve electron-updater es la de la etiqueta v<versión>.
+      if (tag !== `v${version}`) throw firmaInvalida();
+      // Lo que electron-updater va a descargar es EXACTAMENTE lo firmado (archivos, sha512, tamaños,
+      // path y packages): nada de entradas extra ni de otra release «latest» con la misma versión.
+      if (estable(datos) !== estable(recortar(firmados))) throw firmaInvalida();
       const oyente = (p: { percent: number }): void => progreso(p.percent);
       actualizador.on('download-progress', oyente);
+      let descargados: unknown;
       try {
-        await actualizador.downloadUpdate();
+        descargados = await actualizador.downloadUpdate();
       } finally {
         actualizador.off('download-progress', oyente);
       }
+      await verificarDescargados(descargados, firmados.files);
     },
     instalar(): void {
       // Instalador visible (no silencioso) y la app se vuelve a abrir al terminar.
