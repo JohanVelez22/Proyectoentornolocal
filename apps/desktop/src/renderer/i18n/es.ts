@@ -4028,7 +4028,8 @@ export const es = {
       cerrar: 'Cerrar y borrar el perfil',
       avisoIp:
         'No cambia su dirección IP: los sitios seguirán viendo su ubicación real. Para cambiarla haría falta una VPN o Tor (vea el manual).',
-      nota: 'Cada sesión usa un puerto de depuración aleatorio que solo escucha en 127.0.0.1 y se cierra con la sesión.',
+      nota: 'La simulación se comunica con el navegador por una tubería privada: no abre ningún puerto de red.',
+      instalacionUsuario: 'Instalación por usuario',
     },
     wsl: {
       intro:

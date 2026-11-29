@@ -3999,7 +3999,8 @@ export const en: Textos = {
       cerrar: 'Close and delete the profile',
       avisoIp:
         'This does not change your IP address: sites that use it will still see your real location. That would take a VPN or Tor (guide in the manual).',
-      nota: 'Each session uses a random debugging port that only listens on 127.0.0.1 and closes with the session.',
+      nota: 'The simulation talks to the browser through a private pipe: it opens no network port.',
+      instalacionUsuario: 'Per-user installation',
     },
     wsl: {
       intro:

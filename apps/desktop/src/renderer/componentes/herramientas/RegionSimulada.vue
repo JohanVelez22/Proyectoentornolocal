@@ -37,6 +37,7 @@ const opcionesNavegador = computed(() =>
 );
 const nombreNavegador = (id: string): string =>
   estado.value?.navegadores.find((n) => n.id === id)?.nombre ?? id;
+const elegido = computed(() => estado.value?.navegadores.find((n) => n.id === navegadorSel.value));
 const zonaDe = (id: string): string => PAISES_REGION.find((p) => p.id === id)?.zona ?? '';
 
 async function cargar(): Promise<void> {
@@ -105,6 +106,9 @@ async function cerrar(id: string): Promise<void> {
         />
       </label>
     </div>
+    <p v-if="elegido" class="herr-tenue reg-ruta" data-testid="region-ruta">
+      {{ elegido.ruta }}<template v-if="elegido.deUsuario"> · {{ t.instalacionUsuario }}</template>
+    </p>
     <label class="reg-campo">
       <span class="herr-etiqueta">{{ t.url }}</span>
       <NInput v-model:value="urlInicial" size="small" placeholder="https:&#47;&#47;" />
@@ -161,6 +165,9 @@ async function cerrar(id: string): Promise<void> {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: var(--wc-esp-3);
+}
+.reg-ruta {
+  word-break: break-all;
 }
 .reg-campo {
   display: flex;

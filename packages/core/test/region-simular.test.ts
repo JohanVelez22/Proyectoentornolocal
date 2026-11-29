@@ -2,10 +2,12 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { PassThrough } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { leerPuertoCdp, urlCdpValida, type CanalCdp } from '../src/region/cdp';
+import { canalDesdeTuberias, type CanalCdp } from '../src/region/cdp';
 import { PAISES_REGION } from '../src/region/paises';
 import {
+  STDIO_REGION,
   SimularRegion,
   argumentosRegion,
   urlInicialValida,
@@ -23,50 +25,43 @@ afterEach(async () => {
 });
 
 const NAVEGADORES = [
-  { id: 'chrome' as const, nombre: 'Google Chrome', ruta: String.raw`C:\Fake\chrome.exe` },
-  { id: 'edge' as const, nombre: 'Microsoft Edge', ruta: String.raw`C:\Fake\msedge.exe` },
+  {
+    id: 'chrome' as const,
+    nombre: 'Google Chrome',
+    ruta: String.raw`C:\Fake\chrome.exe`,
+    deUsuario: false,
+  },
+  {
+    id: 'edge' as const,
+    nombre: 'Microsoft Edge',
+    ruta: String.raw`C:\Fake\msedge.exe`,
+    deUsuario: false,
+  },
 ];
-const SOCKET = 'ws://127.0.0.1:41234/devtools/browser/abcdef12-3456-7890';
 
 interface Montaje {
   region: SimularRegion;
   lanzados: { ruta: string; args: string[] }[];
   enviados: { method: string; params: Record<string, unknown>; sessionId?: string }[];
   salir: () => void;
-  conectadoA: string[];
 }
 
 function montar(
-  o: { sinPuerto?: boolean; falloCdp?: boolean; plazoCdpMs?: number; cierraSolo?: boolean } = {},
+  o: {
+    silencioso?: boolean;
+    falloCdp?: boolean;
+    plazoCdpMs?: number;
+    cierraSolo?: boolean;
+    falloLanzar?: boolean;
+    borrar?: (ruta: string) => Promise<void>;
+  } = {},
 ): Montaje {
   const lanzados: Montaje['lanzados'] = [];
   const enviados: Montaje['enviados'] = [];
-  const conectadoA: string[] = [];
   const salidas: (() => void)[] = [];
   let ultimoSalir: () => void = () => undefined;
-  const lanzar = (ruta: string, args: string[]): HijoRegion => {
-    lanzados.push({ ruta, args });
-    const perfil = args.find((a) => a.startsWith('--user-data-dir='))!.slice(16);
-    if (!o.sinPuerto) {
-      void writeFile(
-        path.join(perfil, 'DevToolsActivePort'),
-        `41234\n/devtools/browser/abcdef12-3456-7890\n`,
-      );
-    }
-    const oyentes: (() => void)[] = [];
-    let salio = false;
-    const salir = (): void => {
-      if (salio) return;
-      salio = true;
-      oyentes.forEach((f) => f());
-    };
-    salidas.push(salir);
-    ultimoSalir = salir;
-    return { alSalir: (f) => (salio ? f() : void oyentes.push(f)), matar: salir };
-  };
-  const conectar = async (url: string): Promise<CanalCdp> => {
-    conectadoA.push(url);
-    if (o.falloCdp) throw new Error('sin DevTools');
+
+  const crearCanal = (cerrarHijo: () => void): CanalCdp => {
     let recibe: (t: string) => void = () => undefined;
     const responder = (id: number, result: object): void =>
       void queueMicrotask(() => recibe(JSON.stringify({ id, result })));
@@ -77,6 +72,8 @@ function montar(
       alCerrar: () => undefined,
       cerrar: () => undefined,
       enviar: (texto) => {
+        if (o.falloCdp) throw new Error('tubería rota');
+        if (o.silencioso) return;
         const m = JSON.parse(texto) as {
           id: number;
           method: string;
@@ -106,39 +103,121 @@ function montar(
           });
         } else if (m.method === 'Browser.close') {
           responder(m.id, {});
-          if (!o.cierraSolo) queueMicrotask(() => salidas.forEach((f) => f()));
+          if (!o.cierraSolo) queueMicrotask(cerrarHijo);
         } else responder(m.id, {});
       },
+    };
+  };
+
+  const lanzar = (ruta: string, args: string[]): HijoRegion => {
+    if (o.falloLanzar) throw new Error('no arranca');
+    lanzados.push({ ruta, args });
+    const oyentes: (() => void)[] = [];
+    let salio = false;
+    const salir = (): void => {
+      if (salio) return;
+      salio = true;
+      oyentes.forEach((f) => f());
+    };
+    salidas.push(salir);
+    ultimoSalir = salir;
+    return {
+      alSalir: (f) => (salio ? f() : void oyentes.push(f)),
+      matar: salir,
+      canal: crearCanal(salir),
     };
   };
   const region = new SimularRegion({
     carpetaTmp: tmp,
     navegadores: async () => NAVEGADORES,
     lanzar,
-    conectar,
-    esperaMs: 5,
     plazoCdpMs: o.plazoCdpMs ?? 2000,
     plazoCierreMs: 50,
+    ...(o.borrar ? { borrar: o.borrar } : {}),
   });
-  return { region, lanzados, enviados, salir: () => ultimoSalir(), conectadoA };
+  return { region, lanzados, enviados, salir: () => ultimoSalir() };
 }
 
 const perfiles = async (): Promise<string[]> =>
   (await readdir(tmp)).filter((n) => n.startsWith('region-'));
 
 describe('argumentos del navegador', () => {
-  it('usan solo el perfil temporal propio, un puerto aleatorio y ningún proxy', () => {
+  it('usan el perfil temporal propio, DevTools por tubería (sin puerto TCP) y ningún proxy', () => {
     const mx = PAISES_REGION.find((p) => p.id === 'MX')!;
     const args = argumentosRegion('C:\\tmp\\region-abc123', mx, 'about:blank');
     expect(args).toContain('--user-data-dir=C:\\tmp\\region-abc123');
-    expect(args).toContain('--remote-debugging-port=0');
+    expect(args).toContain('--remote-debugging-pipe');
     expect(args).toContain('--lang=es-MX');
     expect(args).toContain('--accept-lang=es-MX,es,en');
     expect(args.filter((a) => a.startsWith('--user-data-dir'))).toHaveLength(1);
     const todo = args.join(' ');
     expect(todo).not.toMatch(
-      /proxy|remote-debugging-address|remote-allow-origins|--profile-directory/,
+      /remote-debugging-port|remote-debugging-address|remote-allow-origins|proxy|--profile-directory/,
     );
+  });
+
+  it('el navegador se lanza con las tuberías 3 (escritura) y 4 (lectura) y sin consola', () => {
+    expect(STDIO_REGION).toEqual(['ignore', 'ignore', 'ignore', 'pipe', 'pipe']);
+  });
+});
+
+describe('transporte por tuberías', () => {
+  function par() {
+    const haciaNavegador = new PassThrough(); // fd 3: lo que escribimos
+    const desdeNavegador = new PassThrough(); // fd 4: lo que lee la app
+    const canal = canalDesdeTuberias(haciaNavegador, desdeNavegador);
+    const recibidos: string[] = [];
+    let cerrado = 0;
+    canal.alRecibir((t) => recibidos.push(t));
+    canal.alCerrar(() => cerrado++);
+    return { haciaNavegador, desdeNavegador, canal, recibidos, cerrado: () => cerrado };
+  }
+
+  it('envía cada mensaje JSON terminado en \\0', async () => {
+    const { haciaNavegador, canal } = par();
+    const trozos: Buffer[] = [];
+    haciaNavegador.on('data', (c: Buffer) => trozos.push(c));
+    canal.enviar('{"id":1,"method":"Browser.getVersion"}');
+    canal.enviar('{"id":2}');
+    await new Promise((r) => setImmediate(r));
+    const todo = Buffer.concat(trozos).toString('utf8');
+    expect(todo).toBe('{"id":1,"method":"Browser.getVersion"}\0{"id":2}\0');
+  });
+
+  it('recibe mensajes unidos en el mismo trozo', async () => {
+    const { desdeNavegador, recibidos } = par();
+    desdeNavegador.write('{"id":1}\0{"id":2}\0{"id":3}\0');
+    await new Promise((r) => setImmediate(r));
+    expect(recibidos).toEqual(['{"id":1}', '{"id":2}', '{"id":3}']);
+  });
+
+  it('junta mensajes partidos entre trozos, también en mitad de un carácter UTF-8', async () => {
+    const { desdeNavegador, recibidos } = par();
+    const bytes = Buffer.from('{"t":"ñandú"}\0{"id":9}\0', 'utf8');
+    for (let i = 0; i < bytes.length; i += 3) desdeNavegador.write(bytes.subarray(i, i + 3));
+    await new Promise((r) => setImmediate(r));
+    expect(recibidos).toEqual(['{"t":"ñandú"}', '{"id":9}']);
+  });
+
+  it('no entrega un mensaje sin terminar ni mensajes vacíos', async () => {
+    const { desdeNavegador, recibidos } = par();
+    desdeNavegador.write('\0\0{"id":1');
+    await new Promise((r) => setImmediate(r));
+    expect(recibidos).toEqual([]);
+  });
+
+  it('al cerrarse la tubería avisa una sola vez', async () => {
+    const { desdeNavegador, haciaNavegador, cerrado } = par();
+    desdeNavegador.end();
+    haciaNavegador.destroy();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(cerrado()).toBe(1);
+  });
+
+  it('enviar tras cerrarse no lanza', () => {
+    const { haciaNavegador, canal } = par();
+    haciaNavegador.destroy();
+    expect(() => canal.enviar('{"id":1}')).not.toThrow();
   });
 });
 
@@ -154,10 +233,10 @@ describe('abrir y cerrar', () => {
     expect(m.lanzados).toHaveLength(1);
     expect(m.lanzados[0]!.ruta).toBe(NAVEGADORES[0]!.ruta);
     expect(m.lanzados[0]!.args.at(-1)).toBe('https://example.com/a');
+    expect(m.lanzados[0]!.args).toContain('--remote-debugging-pipe');
     const perfil = m.lanzados[0]!.args[0]!.slice(16);
     expect(path.dirname(perfil)).toBe(tmp);
     expect(existsSync(perfil)).toBe(true);
-    expect(m.conectadoA).toEqual([SOCKET]);
     const aplicados = m.enviados.filter((e) => e.sessionId === 'S-T1').map((e) => e.method);
     expect(aplicados).toEqual([
       'Emulation.setTimezoneOverride',
@@ -205,7 +284,7 @@ describe('abrir y cerrar', () => {
     expect((await m.region.estado()).sesiones).toEqual([]);
   });
 
-  it('si DevTools no responde, no deja sesión ni perfil y da un error del catálogo', async () => {
+  it('si DevTools falla, no deja sesión ni perfil y da un error del catálogo', async () => {
     const m = montar({ falloCdp: true });
     await expect(m.region.abrir({ navegador: 'chrome', pais: 'US' })).rejects.toMatchObject({
       codigo: 'region.no_abrio',
@@ -214,8 +293,16 @@ describe('abrir y cerrar', () => {
     expect((await m.region.estado()).sesiones).toEqual([]);
   });
 
-  it('si el navegador nunca escribe su puerto, vence el plazo y se borra todo', async () => {
-    const m = montar({ sinPuerto: true, plazoCdpMs: 60 });
+  it('si el navegador nunca contesta por la tubería, vence el plazo y se borra todo', async () => {
+    const m = montar({ silencioso: true, plazoCdpMs: 60 });
+    await expect(m.region.abrir({ navegador: 'chrome', pais: 'US' })).rejects.toMatchObject({
+      codigo: 'region.no_abrio',
+    });
+    expect(await perfiles()).toEqual([]);
+  });
+
+  it('si el navegador no se puede lanzar, borra el perfil y da un error del catálogo', async () => {
+    const m = montar({ falloLanzar: true });
     await expect(m.region.abrir({ navegador: 'chrome', pais: 'US' })).rejects.toMatchObject({
       codigo: 'region.no_abrio',
     });
@@ -238,6 +325,47 @@ describe('abrir y cerrar', () => {
       codigo: 'region.limite',
     });
     expect(m.lanzados).toHaveLength(3);
+  });
+
+  it('cinco aperturas en paralelo abren solo tres (el hueco se reserva antes del primer await)', async () => {
+    const m = montar();
+    const r = await Promise.allSettled(
+      Array.from({ length: 5 }, () => m.region.abrir({ navegador: 'chrome', pais: 'US' })),
+    );
+    expect(r.filter((x) => x.status === 'fulfilled')).toHaveLength(3);
+    const rechazadas = r.filter((x) => x.status === 'rejected') as PromiseRejectedResult[];
+    expect(rechazadas).toHaveLength(2);
+    for (const x of rechazadas) expect(x.reason).toMatchObject({ codigo: 'region.limite' });
+    expect(m.lanzados).toHaveLength(3);
+    expect(await perfiles()).toHaveLength(3);
+  });
+
+  it('un error al abrir libera el hueco y los datos inválidos no lo gastan', async () => {
+    const m = montar({ falloCdp: true });
+    for (let i = 0; i < 5; i++) {
+      await expect(m.region.abrir({ navegador: 'chrome', pais: 'US' })).rejects.toMatchObject({
+        codigo: 'region.no_abrio',
+      });
+      await expect(m.region.abrir({ navegador: 'chrome', pais: 'XX' })).rejects.toMatchObject({
+        codigo: 'region.pais_invalido',
+      });
+      await expect(m.region.abrir({ navegador: 'firefox', pais: 'US' })).rejects.toMatchObject({
+        codigo: 'region.navegador_no_disponible',
+      });
+    }
+    // Nunca llegó a «limite»: cada intento fallido devolvió su hueco.
+    const ok = montar();
+    for (let i = 0; i < 3; i++) await ok.region.abrir({ navegador: 'chrome', pais: 'US' });
+  });
+
+  it('cerrar una sesión libera su hueco', async () => {
+    const m = montar();
+    const a = await m.region.abrir({ navegador: 'chrome', pais: 'US' });
+    await m.region.abrir({ navegador: 'chrome', pais: 'US' });
+    await m.region.abrir({ navegador: 'chrome', pais: 'US' });
+    await m.region.cerrar(a.id);
+    await m.region.abrir({ navegador: 'chrome', pais: 'US' });
+    expect(m.lanzados).toHaveLength(4);
   });
 });
 
@@ -305,26 +433,24 @@ describe('perfiles huérfanos', () => {
       await rm(fuera, { recursive: true, force: true });
     }
   });
-});
 
-describe('DevToolsActivePort y la URL de DevTools', () => {
-  it('solo acepta 127.0.0.1 y la ruta del navegador', () => {
-    expect(leerPuertoCdp('41234\n/devtools/browser/abcdef12-3456\n')).toBe(
-      'ws://127.0.0.1:41234/devtools/browser/abcdef12-3456',
-    );
-    for (const mal of [
-      '',
-      '41234',
-      'abc\n/devtools/browser/abcdef12',
-      '9\n/otra/ruta\n',
-      '9\n/devtools/browser/../x\n',
-    ]) {
-      expect(leerPuertoCdp(mal), mal).toBeNull();
-    }
-    expect(urlCdpValida('ws://localhost:1/devtools/browser/abcdef12')).toBe(false);
-    expect(urlCdpValida('ws://0.0.0.0:1/devtools/browser/abcdef12')).toBe(false);
-    expect(urlCdpValida('ws://192.168.1.5:1/devtools/browser/abcdef12')).toBe(false);
-    expect(urlCdpValida('wss://127.0.0.1:1/devtools/browser/abcdef12')).toBe(false);
+  it('si el borrado falla (archivo en uso), tras el siguiente cierre se reintenta el barrido', async () => {
+    let fallos = 2; // el borrado de A y su reintento inmediato fallan
+    const m = montar({
+      borrar: async (ruta) => {
+        if (fallos > 0) {
+          fallos--;
+          throw new Error('EBUSY');
+        }
+        await rm(ruta, { recursive: true, force: true });
+      },
+    });
+    const a = await m.region.abrir({ navegador: 'chrome', pais: 'US' });
+    const b = await m.region.abrir({ navegador: 'edge', pais: 'GB' });
+    await m.region.cerrar(a.id);
+    expect(await perfiles()).toHaveLength(2); // la de A sigue ahí (más la de B, abierta)
+    await m.region.cerrar(b.id); // al cerrar B se reintenta el barrido y cae también la de A
+    expect(await perfiles()).toEqual([]);
   });
 });
 
@@ -346,9 +472,25 @@ describe('navegadores instalados', () => {
         id: 'edge',
         nombre: 'Microsoft Edge',
         ruta: String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`,
+        deUsuario: false,
       },
     ]);
     expect(vistos.every((v) => /^C:\\/.test(v))).toBe(true);
+  });
+
+  it('marca como instalación por usuario la que está en %LOCALAPPDATA%', () => {
+    const r = navegadoresRegionWindows(
+      entorno,
+      (ruta) => ruta === String.raw`C:\Users\yo\AppData\Local\Google\Chrome\Application\chrome.exe`,
+    );
+    expect(r).toEqual([
+      {
+        id: 'chrome',
+        nombre: 'Google Chrome',
+        ruta: String.raw`C:\Users\yo\AppData\Local\Google\Chrome\Application\chrome.exe`,
+        deUsuario: true,
+      },
+    ]);
   });
 
   it('ignora variables con rutas que no son de una unidad', () => {
@@ -361,7 +503,7 @@ describe('navegadores instalados', () => {
 });
 
 describe('lo que la simulación NO hace', () => {
-  it('el código no cambia la zona horaria, la región, el registro ni usa proxies', async () => {
+  it('el código no cambia la zona horaria, la región, el registro, no usa proxies ni puertos TCP', async () => {
     const dir = path.resolve(__dirname, '..', 'src', 'region');
     const extra = path.resolve(__dirname, '..', 'src', 'plataforma', 'navegadoresRegionWin.ts');
     const archivos = [...(await readdir(dir)).map((f) => path.join(dir, f)), extra];
@@ -372,7 +514,7 @@ describe('lo que la simulación NO hace', () => {
         .filter((l) => !l.trim().startsWith('//'))
         .join('\n');
       expect(codigo, a).not.toMatch(
-        /tzutil|Set-TimeZone|Set-WinHome|Set-Culture|reg\.exe|\bHKLM\b|\bHKCU\b|proxy-server|--proxy|0\.0\.0\.0|netsh|taskkill|execFile\(/i,
+        /tzutil|Set-TimeZone|Set-WinHome|Set-Culture|reg\.exe|\bHKLM\b|\bHKCU\b|proxy-server|--proxy|0\.0\.0\.0|netsh|taskkill|execFile\(|remote-debugging-port|DevToolsActivePort|WebSocket|ws:\/\//i,
       );
     }
   });

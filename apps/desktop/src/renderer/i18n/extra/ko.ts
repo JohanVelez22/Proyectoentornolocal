@@ -847,7 +847,8 @@ export const koExtra: TextosParciales = {
       cerrar: '닫고 프로필 삭제',
       avisoIp:
         'IP 주소는 바뀌지 않습니다. IP를 사용하는 사이트에는 실제 위치가 그대로 보입니다. 이를 바꾸려면 VPN이나 Tor가 필요합니다(설명서의 안내 참조).',
-      nota: '각 세션은 무작위 디버깅 포트를 사용하며, 이 포트는 127.0.0.1에서만 수신하고 세션과 함께 닫힙니다.',
+      nota: '시뮬레이션은 비공개 파이프로 브라우저와 통신하며 네트워크 포트를 열지 않습니다.',
+      instalacionUsuario: '사용자별 설치',
     },
     wsl: {
       intro:

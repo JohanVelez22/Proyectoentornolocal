@@ -766,7 +766,8 @@ export const zhExtra: TextosParciales = {
       cerrar: '关闭并删除配置文件',
       avisoIp:
         '这不会更改您的 IP 地址：使用 IP 的网站仍会看到您的真实位置。若要更改需要 VPN 或 Tor（见手册中的指南）。',
-      nota: '每个会话使用一个随机的调试端口，该端口仅在 127.0.0.1 上监听，并随会话关闭。',
+      nota: '模拟通过私有管道与浏览器通信：不会打开任何网络端口。',
+      instalacionUsuario: '按用户安装',
     },
     wsl: {
       intro:

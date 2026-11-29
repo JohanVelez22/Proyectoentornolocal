@@ -891,7 +891,8 @@ export const plExtra: TextosParciales = {
       cerrar: 'Zamknij i usuń profil',
       avisoIp:
         'To nie zmienia Pańskiego adresu IP: witryny, które go używają, nadal zobaczą prawdziwą lokalizację. Potrzebny byłby do tego VPN lub Tor (przewodnik w podręczniku).',
-      nota: 'Każda sesja używa losowego portu debugowania, który nasłuchuje tylko na 127.0.0.1 i zamyka się razem z sesją.',
+      nota: 'Symulacja komunikuje się z przeglądarką przez prywatny potok: nie otwiera żadnego portu sieciowego.',
+      instalacionUsuario: 'Instalacja dla użytkownika',
     },
     wsl: {
       intro:

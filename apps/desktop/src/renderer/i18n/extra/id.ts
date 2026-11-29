@@ -855,7 +855,8 @@ export const idExtra: TextosParciales = {
       cerrar: 'Tutup dan hapus profil',
       avisoIp:
         'Ini tidak mengubah alamat IP Anda: situs yang memakainya tetap melihat lokasi asli Anda. Untuk itu diperlukan VPN atau Tor (panduan ada di manual).',
-      nota: 'Setiap sesi memakai port debug acak yang hanya mendengarkan di 127.0.0.1 dan ditutup bersama sesi.',
+      nota: 'Simulasi berkomunikasi dengan peramban lewat pipa privat: tidak membuka port jaringan apa pun.',
+      instalacionUsuario: 'Pemasangan per pengguna',
     },
     wsl: {
       intro:

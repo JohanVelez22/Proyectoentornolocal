@@ -932,7 +932,8 @@ export const deExtra: TextosParciales = {
       cerrar: 'Schließen und Profil löschen',
       avisoIp:
         'Ihre IP-Adresse ändert sich dadurch nicht: Websites, die sie auswerten, sehen weiterhin Ihren echten Standort. Dafür wäre ein VPN oder Tor nötig (Anleitung im Handbuch).',
-      nota: 'Jede Sitzung nutzt einen zufälligen Debugging-Port, der nur auf 127.0.0.1 lauscht und mit der Sitzung geschlossen wird.',
+      nota: 'Die Simulation kommuniziert über eine private Pipe mit dem Browser: Es wird kein Netzwerk-Port geöffnet.',
+      instalacionUsuario: 'Installation pro Benutzer',
     },
     wsl: {
       intro:

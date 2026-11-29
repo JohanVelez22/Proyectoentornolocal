@@ -30,7 +30,11 @@ export function navegadoresRegionWindows(
   const res: NavegadorRegion[] = [];
   for (const id of ['chrome', 'edge'] as const) {
     const ruta = candidatos[id].find((r) => existe(r));
-    if (ruta) res.push({ id, nombre: nombres[id], ruta });
+    if (ruta) {
+      const deUsuario =
+        local !== null && ruta.toLowerCase().startsWith(local.toLowerCase() + path.win32.sep);
+      res.push({ id, nombre: nombres[id], ruta, deUsuario });
+    }
   }
   return res;
 }

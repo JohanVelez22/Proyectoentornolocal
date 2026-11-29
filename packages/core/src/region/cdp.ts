@@ -1,7 +1,11 @@
+import type { Readable, Writable } from 'node:stream';
+import { StringDecoder } from 'node:string_decoder';
+
 /**
- * Mínimo del protocolo DevTools (CDP) para la simulación de región (F11). Son mensajes JSON sobre
- * un WebSocket: se usa el `WebSocket` global (Node 22+ y Electron), sin librerías nuevas. El
- * canal se inyecta para probarlo sin navegador. NUNCA se conecta a otra cosa que 127.0.0.1.
+ * Mínimo del protocolo DevTools (CDP) para la simulación de región (F11). Va por TUBERÍAS
+ * (`--remote-debugging-pipe`): el navegador lee en su descriptor 3 y escribe en el 4, con un
+ * mensaje JSON por cada `\0`. No hay puerto TCP ni archivo `DevToolsActivePort`: nadie más del
+ * equipo puede conectarse. El canal se inyecta para probarlo sin navegador.
  */
 export interface CanalCdp {
   enviar(texto: string): void;
@@ -11,45 +15,52 @@ export interface CanalCdp {
   cerrar(): void;
 }
 
-export type ConectarCdp = (url: string) => Promise<CanalCdp>;
+/** Terminador de cada mensaje (un NUL; en el código siempre como escape, nunca literal). */
+const FIN = '\0';
 
-/** Solo `ws://127.0.0.1:<puerto>/devtools/browser/<id>` (nada de otros equipos ni de `localhost`). */
-export function urlCdpValida(url: string): boolean {
-  return /^ws:\/\/127\.0\.0\.1:\d{1,5}\/devtools\/browser\/[A-Za-z0-9-]{8,64}$/.test(url);
-}
-
-/** Lee `DevToolsActivePort` (puerto y ruta del socket) del perfil temporal. null si es ilegible. */
-export function leerPuertoCdp(contenido: string): string | null {
-  const [puerto, ruta] = contenido.split(/\r?\n/);
-  if (!puerto || !ruta || !/^\d{1,5}$/.test(puerto)) return null;
-  const url = `ws://127.0.0.1:${puerto}${ruta}`;
-  return urlCdpValida(url) ? url : null;
-}
-
-/** Conecta con el `WebSocket` global (solo si la URL pasa `urlCdpValida`). */
-export const conectarCdpReal: ConectarCdp = (url) =>
-  new Promise((resolver, rechazar) => {
-    if (!urlCdpValida(url)) {
-      rechazar(new Error('URL de CDP no válida'));
-      return;
+/**
+ * Canal sobre las dos tuberías del navegador: `escritura` es el descriptor 3 (lo que le mandamos)
+ * y `lectura` el 4 (lo que contesta). Junta los mensajes partidos entre trozos (también en mitad
+ * de un carácter UTF-8), separa los que llegan unidos y avisa una sola vez al cerrarse.
+ */
+export function canalDesdeTuberias(escritura: Writable, lectura: Readable): CanalCdp {
+  let recibe: (t: string) => void = () => undefined;
+  let cierra: () => void = () => undefined;
+  let avisado = false;
+  let pendiente = '';
+  const decodificador = new StringDecoder('utf8');
+  const avisar = (): void => {
+    if (avisado) return;
+    avisado = true;
+    cierra();
+  };
+  lectura.on('data', (trozo: Buffer | string) => {
+    pendiente += typeof trozo === 'string' ? trozo : decodificador.write(trozo);
+    let i: number;
+    while ((i = pendiente.indexOf(FIN)) >= 0) {
+      const mensaje = pendiente.slice(0, i);
+      pendiente = pendiente.slice(i + 1);
+      if (mensaje !== '') recibe(mensaje);
     }
-    const ws = new WebSocket(url);
-    let recibe: (t: string) => void = () => undefined;
-    let cierra: () => void = () => undefined;
-    ws.addEventListener('message', (e) => {
-      if (typeof e.data === 'string') recibe(e.data);
-    });
-    ws.addEventListener('close', () => cierra());
-    ws.addEventListener('error', () => rechazar(new Error('CDP no respondió')));
-    ws.addEventListener('open', () =>
-      resolver({
-        enviar: (t) => ws.send(t),
-        alRecibir: (f) => (recibe = f),
-        alCerrar: (f) => (cierra = f),
-        cerrar: () => ws.close(),
-      }),
-    );
   });
+  lectura.on('end', avisar);
+  lectura.on('close', avisar);
+  lectura.on('error', avisar);
+  escritura.on('error', avisar);
+  escritura.on('close', avisar);
+  return {
+    enviar: (t) => {
+      if (escritura.destroyed || !escritura.writable) return;
+      escritura.write(t + FIN);
+    },
+    alRecibir: (f) => (recibe = f),
+    alCerrar: (f) => (cierra = f),
+    cerrar: () => {
+      escritura.destroy();
+      lectura.destroy();
+    },
+  };
+}
 
 export interface ClienteCdp {
   enviar(metodo: string, params?: object, sessionId?: string): Promise<Record<string, unknown>>;

@@ -1,17 +1,19 @@
 import { spawn } from 'node:child_process';
-import { lstat, mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
+import type { Readable, Writable } from 'node:stream';
 import { randomBytes } from 'node:crypto';
 import { ErrorWolf } from '../errores';
 import type { NavegadorRegion } from '../plataforma/tipos';
-import { clienteCdp, conectarCdpReal, leerPuertoCdp, type ConectarCdp } from './cdp';
+import { canalDesdeTuberias, clienteCdp, type CanalCdp } from './cdp';
 import { paisRegion, type PaisRegion } from './paises';
 
 /**
  * Simular región (F11, idea 21): abre Chrome o Edge en un perfil TEMPORAL propio con otro idioma,
  * zona horaria y geolocalización, y lo borra al cerrar. Solo afecta a esa sesión del navegador:
  * nunca cambia la zona horaria, la región ni el registro del sistema, no usa VPN ni proxies y
- * nunca toca el perfil real. El puerto de DevTools es aleatorio y escucha solo en 127.0.0.1.
+ * nunca toca el perfil real. DevTools va por tuberías (`--remote-debugging-pipe`): no hay puerto
+ * TCP ni archivo de puerto que otro programa del equipo pueda usar.
  */
 export const MAX_SESIONES_REGION = 3;
 /** Los perfiles temporales: `region-` y seis caracteres de `mkdtemp`. */
@@ -22,11 +24,21 @@ export interface HijoRegion {
   alSalir(f: () => void): void;
   /** Termina ESTE proceso (el que lanzamos), nunca otro por su nombre. */
   matar(): void;
+  /** DevTools por las tuberías del navegador. */
+  canal: CanalCdp;
 }
 export type LanzarRegion = (ruta: string, args: string[]) => HijoRegion;
 
+/**
+ * Descriptores del navegador: 0 a 2 sin nada y las tuberías 3 (el navegador lee: escribimos aquí)
+ * y 4 (el navegador escribe: leemos aquí) de `--remote-debugging-pipe`.
+ */
+export const STDIO_REGION = ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] as const;
+
 export const lanzarRegionReal: LanzarRegion = (ruta, args) => {
-  const hijo = spawn(ruta, args, { stdio: 'ignore', windowsHide: false });
+  const hijo = spawn(ruta, args, { stdio: [...STDIO_REGION], windowsHide: false });
+  const haciaNavegador = hijo.stdio[3] as Writable;
+  const desdeNavegador = hijo.stdio[4] as Readable;
   let salio = false;
   const oyentes: (() => void)[] = [];
   const fin = (): void => {
@@ -39,6 +51,7 @@ export const lanzarRegionReal: LanzarRegion = (ruta, args) => {
   return {
     alSalir: (f) => (salio ? f() : void oyentes.push(f)),
     matar: () => void hijo.kill(),
+    canal: canalDesdeTuberias(haciaNavegador, desdeNavegador),
   };
 };
 
@@ -51,7 +64,13 @@ export interface SesionRegion {
 }
 
 export interface EstadoRegion {
-  navegadores: { id: NavegadorRegion['id']; nombre: string }[];
+  /** `ruta` y `deUsuario` (instalación en %LOCALAPPDATA%) para que la persona vea cuál se abre. */
+  navegadores: {
+    id: NavegadorRegion['id'];
+    nombre: string;
+    ruta: string;
+    deUsuario: boolean;
+  }[];
   sesiones: SesionRegion[];
 }
 
@@ -60,12 +79,12 @@ export interface DepsSimularRegion {
   carpetaTmp: string;
   navegadores: () => Promise<NavegadorRegion[]>;
   lanzar?: LanzarRegion;
-  conectar?: ConectarCdp;
-  /** Espera entre lecturas de `DevToolsActivePort` (pruebas: pocos ms). */
-  esperaMs?: number;
+  /** Plazo de cada respuesta de DevTools. */
   plazoCdpMs?: number;
   plazoCierreMs?: number;
   ahora?: () => Date;
+  /** Borra una carpeta de perfil (pruebas: simula un archivo en uso). */
+  borrar?: (ruta: string) => Promise<void>;
 }
 
 interface Interna extends SesionRegion {
@@ -74,6 +93,9 @@ interface Interna extends SesionRegion {
   cdp: { cerrar(): void; enviar(m: string, p?: object): Promise<unknown> } | null;
   fin: Promise<void>;
   terminada: boolean;
+  /** Ya devolvió su hueco del tope de sesiones. */
+  liberada: boolean;
+  limpieza?: Promise<void>;
 }
 
 const urlInvalida = (): ErrorWolf =>
@@ -103,8 +125,8 @@ export function argumentosRegion(perfil: string, pais: PaisRegion, url: string):
     .join(',');
   return [
     `--user-data-dir=${perfil}`,
-    // Puerto aleatorio que elige el navegador; escucha solo en 127.0.0.1 (el valor por omisión).
-    '--remote-debugging-port=0',
+    // DevTools por las tuberías 3 y 4: sin puerto TCP ni archivo de puerto.
+    '--remote-debugging-pipe',
     `--lang=${pais.idioma}`,
     `--accept-lang=${idiomas}`,
     '--no-first-run',
@@ -121,12 +143,14 @@ function publica(s: SesionRegion): SesionRegion {
 export class SimularRegion {
   private readonly sesiones = new Map<string, Interna>();
   private barrido = false;
+  /** Huecos del tope de sesiones ya tomados (también los de una apertura en curso). */
+  private huecos = 0;
+  /** Algún borrado de perfil falló: se reintenta el barrido tras el siguiente cierre. */
+  private pendienteBarrido = false;
   private readonly lanzar: LanzarRegion;
-  private readonly conectar: ConectarCdp;
 
   constructor(private readonly d: DepsSimularRegion) {
     this.lanzar = d.lanzar ?? lanzarRegionReal;
-    this.conectar = d.conectar ?? conectarCdpReal;
   }
 
   async estado(): Promise<EstadoRegion> {
@@ -135,7 +159,12 @@ export class SimularRegion {
       await this.barrerHuerfanos();
     }
     return {
-      navegadores: (await this.d.navegadores()).map(({ id, nombre }) => ({ id, nombre })),
+      navegadores: (await this.d.navegadores()).map(({ id, nombre, ruta, deUsuario }) => ({
+        id,
+        nombre,
+        ruta,
+        deUsuario,
+      })),
       sesiones: [...this.sesiones.values()].filter((s) => !s.terminada).map(publica),
     };
   }
@@ -144,17 +173,35 @@ export class SimularRegion {
     const pais = paisRegion(o.pais);
     if (!pais) throw new ErrorWolf('region.pais_invalido', 'Elija un país de la lista.');
     const url = urlInicialValida(o.url);
-    const nav = (await this.d.navegadores()).find((n) => n.id === o.navegador);
+    // El hueco se toma ANTES del primer await: aperturas en paralelo no pueden pasar del tope.
+    if (this.huecos >= MAX_SESIONES_REGION) {
+      throw new ErrorWolf('region.limite', `Hay ${MAX_SESIONES_REGION} sesiones abiertas.`, {
+        max: MAX_SESIONES_REGION,
+      });
+    }
+    this.huecos++;
+    const estado = { sesion: null as Interna | null };
+    try {
+      return await this.abrirReservado(o.navegador, pais, url, estado);
+    } catch (e) {
+      // Con sesión registrada el hueco lo devuelve `limpiar`; si no llegó a haberla, aquí.
+      if (!estado.sesion) this.huecos--;
+      throw e;
+    }
+  }
+
+  private async abrirReservado(
+    navegador: unknown,
+    pais: PaisRegion,
+    url: string,
+    estado: { sesion: Interna | null },
+  ): Promise<SesionRegion> {
+    const nav = (await this.d.navegadores()).find((n) => n.id === navegador);
     if (!nav) {
       throw new ErrorWolf(
         'region.navegador_no_disponible',
         'Ese navegador no está instalado en este equipo.',
       );
-    }
-    if ([...this.sesiones.values()].filter((s) => !s.terminada).length >= MAX_SESIONES_REGION) {
-      throw new ErrorWolf('region.limite', `Hay ${MAX_SESIONES_REGION} sesiones abiertas.`, {
-        max: MAX_SESIONES_REGION,
-      });
     }
     await mkdir(this.d.carpetaTmp, { recursive: true });
     const perfil = await mkdtemp(path.join(this.d.carpetaTmp, 'region-'));
@@ -178,7 +225,9 @@ export class SimularRegion {
       cdp: null,
       fin: new Promise<void>((r) => (terminar = r)),
       terminada: false,
+      liberada: false,
     };
+    estado.sesion = s;
     this.sesiones.set(s.id, s);
     hijo.alSalir(() => void this.limpiar(s).then(terminar));
     try {
@@ -211,6 +260,7 @@ export class SimularRegion {
     } catch {
       return;
     }
+    this.pendienteBarrido = false;
     for (const n of nombres) {
       if (!PERFIL_TEMPORAL.test(n) || vivos.has(n)) continue;
       const ruta = path.join(this.d.carpetaTmp, n);
@@ -238,13 +288,24 @@ export class SimularRegion {
     await this.limpiar(s);
   }
 
-  /** Idempotente: cierra DevTools, borra el perfil temporal y olvida la sesión. */
-  private async limpiar(s: Interna): Promise<void> {
+  /** Idempotente: cierra DevTools, borra el perfil temporal, devuelve el hueco y olvida la sesión. */
+  private limpiar(s: Interna): Promise<void> {
+    s.limpieza ??= this.limpiarUnaVez(s);
+    return s.limpieza;
+  }
+
+  private async limpiarUnaVez(s: Interna): Promise<void> {
     s.terminada = true;
     s.cdp?.cerrar();
     s.cdp = null;
+    if (!s.liberada) {
+      s.liberada = true;
+      this.huecos--;
+    }
     await this.borrarPerfil(s.perfil);
     this.sesiones.delete(s.id);
+    // Si algún borrado anterior falló (archivo en uso), ahora que algo se cerró se reintenta.
+    if (this.pendienteBarrido) await this.barrerHuerfanos();
   }
 
   /** Solo borra una carpeta `region-xxxxxx` directamente dentro de la carpeta temporal propia. */
@@ -252,26 +313,20 @@ export class SimularRegion {
     if (path.dirname(ruta) !== this.d.carpetaTmp || !PERFIL_TEMPORAL.test(path.basename(ruta))) {
       return;
     }
-    await rm(ruta, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 }).catch(
-      () => undefined,
-    );
+    const borrar =
+      this.d.borrar ??
+      ((r: string) => rm(r, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 }));
+    try {
+      await borrar(ruta);
+    } catch {
+      this.pendienteBarrido = true;
+    }
   }
 
-  /** Espera `DevToolsActivePort`, conecta por 127.0.0.1 y aplica la región a cada pestaña. */
+  /** Habla con el navegador por sus tuberías y aplica la región a cada pestaña. */
   private async configurar(s: Interna, pais: PaisRegion): Promise<void> {
-    const espera = this.d.esperaMs ?? 150;
-    const limite = Date.now() + (this.d.plazoCdpMs ?? 20_000);
-    let url: string | null = null;
-    while (!url) {
-      if (s.terminada) throw new Error('el navegador se cerró');
-      url = leerPuertoCdp(
-        await readFile(path.join(s.perfil, 'DevToolsActivePort'), 'utf8').catch(() => ''),
-      );
-      if (url) break;
-      if (Date.now() > limite) throw new Error('DevTools no apareció');
-      await new Promise((r) => setTimeout(r, espera));
-    }
-    const cdp = clienteCdp(await this.conectar(url));
+    if (s.terminada) throw new Error('el navegador se cerró');
+    const cdp = clienteCdp(s.hijo.canal, this.d.plazoCdpMs ?? 20_000);
     s.cdp = cdp;
     const version = await cdp.enviar('Browser.getVersion');
     const userAgent = typeof version.userAgent === 'string' ? version.userAgent : null;

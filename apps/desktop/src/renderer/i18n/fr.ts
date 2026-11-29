@@ -4140,7 +4140,8 @@ export const fr: Textos = {
       cerrar: 'Fermer et supprimer le profil',
       avisoIp:
         'Votre adresse IP ne change pas : les sites qui l’utilisent verront toujours votre position réelle. Il faudrait pour cela un VPN ou Tor (guide dans le manuel).',
-      nota: 'Chaque session utilise un port de débogage aléatoire qui n’écoute que sur 127.0.0.1 et se ferme avec la session.',
+      nota: 'La simulation dialogue avec le navigateur par un canal privé : elle n’ouvre aucun port réseau.',
+      instalacionUsuario: 'Installation par utilisateur',
     },
     wsl: {
       intro:

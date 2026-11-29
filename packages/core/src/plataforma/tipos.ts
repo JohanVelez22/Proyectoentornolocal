@@ -494,6 +494,8 @@ export interface NavegadorRegion {
   /** Nombre de la marca (no se traduce). */
   nombre: string;
   ruta: string;
+  /** Instalación por usuario (bajo %LOCALAPPDATA%, no en Archivos de programa). */
+  deUsuario: boolean;
 }
 
 export interface RutasCategoriaLimpieza {

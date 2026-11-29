@@ -4037,7 +4037,8 @@ export const pt: Textos = {
       cerrar: 'Fechar e apagar o perfil',
       avisoIp:
         'Isto não altera o seu endereço IP: os sites que o usam continuarão vendo a sua localização real. Para isso seria preciso uma VPN ou o Tor (guia no manual).',
-      nota: 'Cada sessão usa uma porta de depuração aleatória que só escuta em 127.0.0.1 e se fecha com a sessão.',
+      nota: 'A simulação se comunica com o navegador por um canal privado: não abre nenhuma porta de rede.',
+      instalacionUsuario: 'Instalação por usuário',
     },
     wsl: {
       intro:

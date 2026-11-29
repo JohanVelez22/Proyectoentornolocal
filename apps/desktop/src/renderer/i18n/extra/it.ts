@@ -905,7 +905,8 @@ export const itExtra: TextosParciales = {
       cerrar: 'Chiudi ed elimina il profilo',
       avisoIp:
         'Questo non modifica il Suo indirizzo IP: i siti che lo usano continueranno a vedere la Sua posizione reale. Servirebbe una VPN o Tor (guida nel manuale).',
-      nota: 'Ogni sessione usa una porta di debug casuale che ascolta solo su 127.0.0.1 e si chiude con la sessione.',
+      nota: 'La simulazione comunica con il browser tramite una pipe privata: non apre alcuna porta di rete.',
+      instalacionUsuario: 'Installazione per utente',
     },
     wsl: {
       intro:

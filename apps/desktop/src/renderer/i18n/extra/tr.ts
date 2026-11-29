@@ -861,7 +861,8 @@ export const trExtra: TextosParciales = {
       cerrar: 'Kapat ve profili sil',
       avisoIp:
         'Bu, IP adresinizi değiştirmez: IP adresini kullanan siteler gerçek konumunuzu görmeye devam eder. Bunun için VPN veya Tor gerekir (kılavuz el kitabında).',
-      nota: 'Her oturum yalnızca 127.0.0.1 üzerinde dinleyen rastgele bir hata ayıklama bağlantı noktası kullanır ve oturumla birlikte kapanır.',
+      nota: 'Simülasyon tarayıcıyla özel bir boru hattı üzerinden konuşur: hiçbir ağ bağlantı noktası açmaz.',
+      instalacionUsuario: 'Kullanıcı başına kurulum',
     },
     wsl: {
       intro:

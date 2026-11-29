@@ -917,7 +917,8 @@ export const nlExtra: TextosParciales = {
       cerrar: 'Sluiten en profiel verwijderen',
       avisoIp:
         'Uw IP-adres verandert hierdoor niet: sites die het gebruiken, blijven uw echte locatie zien. Daarvoor is een vpn of Tor nodig (handleiding in het handboek).',
-      nota: 'Elke sessie gebruikt een willekeurige foutopsporingspoort die alleen op 127.0.0.1 luistert en met de sessie sluit.',
+      nota: 'De simulatie communiceert met de browser via een privépijp: er wordt geen netwerkpoort geopend.',
+      instalacionUsuario: 'Installatie per gebruiker',
     },
     wsl: {
       intro:
