@@ -1834,6 +1834,7 @@ export const hiExtra: TextosParciales = {
     },
   },
   versiones: {
+    soloUltima: 'Composer हमेशा अपने नवीनतम संस्करण में इंस्टॉल होता है।',
     parchePhp: {
       noBorrada: (version: string) =>
         `${version} की प्रति हटाई नहीं जा सकी (शायद कोई फ़ाइल उपयोग में है): वह अब भी पैच फ़ोल्डर में जगह घेर रही है।`,

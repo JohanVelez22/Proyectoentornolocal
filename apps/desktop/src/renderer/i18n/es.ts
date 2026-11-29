@@ -6009,6 +6009,7 @@ export const es = {
     cerrar: 'Cerrar',
   },
   versiones: {
+    soloUltima: 'Composer se instala siempre en su última versión.',
     pestana: 'Versiones',
     avisoMaven:
       'WolfCore Dev lanza Maven directamente con el JDK y, por seguridad, no lee .mvn/jvm.config ni la variable MAVEN_OPTS. Si su proyecto las necesita, ejecute Maven desde una terminal.',

@@ -2029,6 +2029,7 @@ export const deExtra: TextosParciales = {
     },
   },
   versiones: {
+    soloUltima: 'Composer wird immer in seiner neuesten Version installiert.',
     parchePhp: {
       noBorrada: (version: string) =>
         `Die Kopie ${version} konnte nicht gelöscht werden (vielleicht ist eine Datei in Benutzung): Sie belegt weiterhin Platz im Patch-Ordner.`,

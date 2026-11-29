@@ -1959,6 +1959,7 @@ export const ukExtra: TextosParciales = {
     },
   },
   versiones: {
+    soloUltima: 'Composer завжди встановлюється в останній версії.',
     parchePhp: {
       noBorrada: (version: string) =>
         `Не вдалося видалити копію ${version} (можливо, файл використовується): вона й далі займає місце в папці виправлень.`,

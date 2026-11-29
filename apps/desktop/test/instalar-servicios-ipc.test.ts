@@ -2,7 +2,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SERVICIOS_VERSIONES } from '@pel/core';
 import { servicioInstalable } from '../src/main/validacion';
-import { useVersiones } from '../src/renderer/stores/versiones';
+import { puedeElegirVersion, useVersiones } from '../src/renderer/stores/versiones';
 
 // G0: instalar desde Servicios > Versiones daba «Argumento no válido: servicio» con Composer, que
 // aparece en la lista pero el instalador genérico del IPC no lo acepta (tiene instalación propia).
@@ -28,5 +28,26 @@ describe('instalar desde Servicios > Versiones (G0)', () => {
     await v.instalar('2.8.1', false);
     expect(composer.instalar).toHaveBeenCalledTimes(1);
     expect(instalador.instalar).not.toHaveBeenCalled();
+  });
+});
+
+describe('Composer: la interfaz no promete una versión que no instala (G0)', () => {
+  const fila = (version: string) => ({ version }) as never;
+  const tabla = (versiones: string[]) =>
+    ({ servicio: 'composer', ramas: [{ rama: '2', versiones: versiones.map(fila) }] }) as never;
+
+  it('solo la versión más reciente se puede instalar; las demás quedan desactivadas', () => {
+    const t = tabla(['2.8.1', '2.7.9', '2.2.25']);
+    expect(puedeElegirVersion(t, fila('2.8.1'))).toBe(true);
+    expect(puedeElegirVersion(t, fila('2.7.9'))).toBe(false);
+    expect(puedeElegirVersion(t, fila('2.2.25'))).toBe(false);
+  });
+
+  it('en los demás servicios se puede elegir cualquier versión', () => {
+    const t = {
+      servicio: 'node',
+      ramas: [{ rama: '22', versiones: [fila('22.1.0'), fila('22.0.0')] }],
+    } as never;
+    expect(puedeElegirVersion(t, fila('22.0.0'))).toBe(true);
   });
 });

@@ -1916,6 +1916,7 @@ export const trExtra: TextosParciales = {
     },
   },
   versiones: {
+    soloUltima: 'Composer her zaman en son sürümüyle kurulur.',
     parchePhp: {
       noBorrada: (version: string) =>
         `${version} kopyası silinemedi (belki bir dosya kullanımda): yama klasöründe yer kaplamaya devam ediyor.`,

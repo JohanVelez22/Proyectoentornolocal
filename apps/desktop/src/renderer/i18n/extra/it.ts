@@ -1989,6 +1989,7 @@ export const itExtra: TextosParciales = {
     },
   },
   versiones: {
+    soloUltima: 'Composer viene sempre installato nella sua versione più recente.',
     parchePhp: {
       noBorrada: (version: string) =>
         `La copia ${version} non si è potuta eliminare (forse un file è in uso): occupa ancora spazio nella cartella delle patch.`,

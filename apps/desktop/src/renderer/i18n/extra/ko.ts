@@ -1884,6 +1884,7 @@ export const koExtra: TextosParciales = {
     },
   },
   versiones: {
+    soloUltima: 'Composer는 항상 최신 버전으로 설치됩니다.',
     parchePhp: {
       noBorrada: (version: string) =>
         `${version} 사본을 삭제하지 못했습니다(사용 중인 파일이 있을 수 있습니다). 패치 폴더에서 계속 공간을 차지합니다.`,

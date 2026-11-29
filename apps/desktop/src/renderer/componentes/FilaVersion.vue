@@ -29,6 +29,8 @@ const props = defineProps<{
   instanciaDeRama: string | null;
   resaltada: boolean;
   ocupada: boolean;
+  /** Se puede instalar esta versión (Composer solo instala la última). */
+  instalable: boolean;
 }>();
 const emit = defineEmits<{
   instalar: [];
@@ -94,7 +96,8 @@ const huellaTexto = computed(() =>
         v-else
         size="small"
         secondary
-        :disabled="ocupada"
+        :disabled="ocupada || !instalable"
+        :title="instalable ? undefined : t.soloUltima"
         :aria-label="`${t.instalar} ${f.version}`"
         @click="emit('instalar')"
       >

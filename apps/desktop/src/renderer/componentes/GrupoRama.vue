@@ -3,7 +3,7 @@ import { NTag } from 'naive-ui';
 import { computed } from 'vue';
 import type { TablaVersiones } from '../../shared/api';
 import { textos } from '../i18n';
-import { conInterruptor, type FilaVersion as Fila } from '../stores/versiones';
+import { conInterruptor, puedeElegirVersion, type FilaVersion as Fila } from '../stores/versiones';
 import { partirRama } from '../utilidades/versionesCompactas';
 import FilaVersion from './FilaVersion.vue';
 
@@ -71,6 +71,7 @@ function argumentos(f: Fila) {
     instanciaDeRama: props.tabla.interruptor === 'instancias' ? instanciaDeRama.value : null,
     resaltada: props.resaltada === f.version,
     ocupada: props.ocupada,
+    instalable: puedeElegirVersion(props.tabla, f),
   };
 }
 </script>

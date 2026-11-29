@@ -1962,6 +1962,7 @@ export const ruExtra: TextosParciales = {
     },
   },
   versiones: {
+    soloUltima: 'Composer всегда устанавливается в последней версии.',
     parchePhp: {
       noBorrada: (version: string) =>
         `Не удалось удалить копию ${version} (возможно, файл используется): она по-прежнему занимает место в папке исправлений.`,

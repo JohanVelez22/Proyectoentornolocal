@@ -72,6 +72,15 @@ export function filasDe(t: TablaVersiones | null): FilaVersion[] {
   return t ? t.ramas.flatMap((r) => r.versiones) : [];
 }
 
+/**
+ * ¿Se puede elegir instalar esta versión? Composer solo se instala en su última versión
+ * (`composer.instalar`); la interfaz no ofrece otras, para no prometer lo que no hace.
+ */
+export function puedeElegirVersion(t: TablaVersiones, f: FilaVersion): boolean {
+  if (t.servicio !== 'composer') return true;
+  return filasDe(t)[0]?.version === f.version;
+}
+
 /** Rama de una versión dentro de la tabla. */
 export function ramaDe(t: TablaVersiones, version: string): string | null {
   return t.ramas.find((r) => r.versiones.some((f) => f.version === version))?.rama ?? null;

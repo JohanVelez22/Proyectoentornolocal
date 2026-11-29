@@ -1744,6 +1744,7 @@ export const zhExtra: TextosParciales = {
     },
   },
   versiones: {
+    soloUltima: 'Composer 始终安装其最新版本。',
     parchePhp: {
       noBorrada: (version: string) =>
         `无法删除 ${version} 的副本（可能有文件正在使用）：它仍占用补丁文件夹的空间。`,

@@ -1940,6 +1940,7 @@ export const jaExtra: TextosParciales = {
     },
   },
   versiones: {
+    soloUltima: 'Composer は常に最新バージョンがインストールされます。',
     parchePhp: {
       noBorrada: (version: string) =>
         `${version} のコピーを削除できませんでした（使用中のファイルがある可能性があります）。パッチ用フォルダーの容量を使い続けています。`,

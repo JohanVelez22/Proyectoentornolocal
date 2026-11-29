@@ -1978,6 +1978,7 @@ export const plExtra: TextosParciales = {
     },
   },
   versiones: {
+    soloUltima: 'Composer jest zawsze instalowany w najnowszej wersji.',
     parchePhp: {
       noBorrada: (version: string) =>
         `Nie udało się usunąć kopii ${version} (być może plik jest używany): nadal zajmuje miejsce w folderze poprawek.`,

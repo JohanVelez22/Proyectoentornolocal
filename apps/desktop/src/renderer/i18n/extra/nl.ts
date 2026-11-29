@@ -2003,6 +2003,7 @@ export const nlExtra: TextosParciales = {
     },
   },
   versiones: {
+    soloUltima: 'Composer wordt altijd in de nieuwste versie geïnstalleerd.',
     parchePhp: {
       noBorrada: (version: string) =>
         `De kopie ${version} kon niet worden verwijderd (misschien is een bestand in gebruik): ze neemt nog ruimte in de patchmap in.`,
