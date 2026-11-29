@@ -17,12 +17,17 @@ export interface EntradaEstado {
   basesCantidad?: number;
 }
 
+/** Cambia rutas de Windows, UNC y POSIX por `marcador` (nada personal sale del equipo). */
+export function sanearRutas(t: string, marcador = ''): string {
+  return t
+    .replace(/[A-Za-z]:[\\/][^\s,;]*/g, marcador)
+    .replace(/(^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, `$1${marcador}`)
+    .replace(/\\\\[^\s,;]+/g, marcador);
+}
+
 /** Una línea corta de texto plano: sin rutas, sin secretos, sin saltos ni marcas de delimitador. */
 function limpiar(t: string): string {
-  const sinRutas = t
-    .replace(/[A-Za-z]:[\\/][^\s,;]*/g, '')
-    .replace(/(?:^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, ' ')
-    .replace(/\\\\[^\s,;]+/g, '');
+  const sinRutas = sanearRutas(t);
   const uno = sinControles(enmascararSecretos(sinRutas))
     .replace(/[<>[\]{}`]/g, '')
     .replace(/\s+/g, ' ')

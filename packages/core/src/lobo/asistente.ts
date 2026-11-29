@@ -13,7 +13,7 @@ import { errorIa } from '../ia/errores';
 import type { FetchIa } from '../ia/http';
 import { SUGERIDOS } from '../ia/ollama';
 import { crearClienteIa, type ConfigProveedorIa } from '../ia/proveedores';
-import { resumenEstado, type EntradaEstado } from './estado';
+import { resumenEstado, sanearRutas, type EntradaEstado } from './estado';
 import { buscarSecciones, type SeccionManual } from './manual';
 import {
   comprobarPregunta,
@@ -244,7 +244,8 @@ export class AsistenteLobo {
         '(sin secciones del manual que coincidan con la pregunta)',
     );
     const estado = delimitar('ESTADO', estadoApp || '(sin datos)');
-    const preg = delimitar('PREGUNTA', pregunta);
+    // Hacia la nube, ni una ruta personal pegada en la pregunta.
+    const preg = delimitar('PREGUNTA', local ? pregunta : sanearRutas(pregunta, '[ruta]'));
     const usuario = [manual.texto, estado.texto, preg.texto].join('\n\n');
 
     const r = await crearClienteIa(proveedor, this.d.fetch, {

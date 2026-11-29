@@ -280,6 +280,29 @@ describe('Lobo: prompt injection y filtros de salida (F10)', () => {
   });
 });
 
+describe('Lobo: rutas personales en la pregunta hacia la nube (F10, revisión B2)', () => {
+  const PREGUNTA =
+    '¿Por qué en WolfCore falla el sitio de C:\\Users\\Ana\\proyectos\\blog y /home/ana/web/tienda con la base?';
+
+  it('a la nube las rutas personales se cambian por un marcador', async () => {
+    const { lobo, llamadas } = entorno();
+    await lobo.preguntar(
+      { ...PET, pregunta: PREGUNTA, proveedorId: 'nube', confirmadoNube: true },
+      CLAVE_NUBE,
+    );
+    const u = (llamadas[0]!.cuerpo['messages'] as { content: string }[])[1]!.content;
+    expect(u).not.toMatch(/Ana|ana\/web|proyectos|blog/);
+    expect(u).toContain('[ruta]');
+  });
+
+  it('a Ollama local la pregunta va tal cual', async () => {
+    const { lobo, llamadas } = entorno();
+    await lobo.preguntar({ ...PET, pregunta: PREGUNTA }, null);
+    const u = (llamadas[0]!.cuerpo['messages'] as { content: string }[])[1]!.content;
+    expect(u).toContain('Ana');
+  });
+});
+
 describe('Lobo: tiempo y cancelación (F10)', () => {
   const colgado = (l: Llamada): Promise<string> =>
     new Promise((_r, rechazar) => {
