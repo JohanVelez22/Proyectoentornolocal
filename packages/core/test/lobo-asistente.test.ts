@@ -131,6 +131,14 @@ describe('Lobo: elección del proveedor (F10)', () => {
     expect(llamadas).toHaveLength(0);
   });
 
+  it('la cortesía con la nube elegida no dice que respondió el Ollama local', async () => {
+    const { lobo, llamadas } = entorno();
+    const r = await lobo.preguntar({ ...PET, pregunta: 'hola', proveedorId: 'nube' }, null);
+    expect(r.estado).toBe('fija');
+    expect(r.proveedor).toEqual({ id: 'nube', nombre: 'Nube', local: false });
+    expect(llamadas).toHaveLength(0);
+  });
+
   it('un saludo con una pregunta de verdad sí va al modelo', async () => {
     const { lobo, llamadas } = entorno();
     const r = await lobo.preguntar(

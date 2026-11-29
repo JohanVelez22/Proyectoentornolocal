@@ -165,6 +165,14 @@ export class AsistenteLobo {
     };
   }
 
+  /** El proveedor que la interfaz tenía elegido (sin llamarlo): la cortesía no usa ninguno. */
+  private async quienCortesia(id: string | null): Promise<ResultadoLobo['proveedor']> {
+    const local = { id: ID_OLLAMA_LOCAL, nombre: 'Ollama', local: true };
+    if (id === null) return local;
+    const p = (await this.d.proveedores().catch(() => [])).find((x) => x.id === id);
+    return p ? { id: p.id, nombre: p.nombre, local: esProveedorLocal(p) } : local;
+  }
+
   /** Qué hay disponible: el modelo local y los proveedores configurados (sin claves). */
   async estado(): Promise<EstadoLobo> {
     const modelo = elegirModeloLocal(await this.d.modelosLocales().catch(() => []));
@@ -202,7 +210,7 @@ export class AsistenteLobo {
         texto: '',
         rutas: [],
         fuentes: [],
-        proveedor: { id: ID_OLLAMA_LOCAL, nombre: 'Ollama', local: true },
+        proveedor: await this.quienCortesia(pet.proveedorId),
         modelo: null,
         latenciaMs: Date.now() - inicio,
         enmascarado: false,
