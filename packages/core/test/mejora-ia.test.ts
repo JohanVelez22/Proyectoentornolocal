@@ -51,9 +51,13 @@ function doble(
     const oyentes: Record<string, ((...a: unknown[]) => void)[]> = {};
     const salir = (c: number | null, senal: string | null = null): void =>
       (oyentes['exit'] ?? []).forEach((f) => f(c, senal));
+    // Un proceso muerto no sigue escribiendo: tras `kill` el doble deja de leer y escribir (antes
+    // seguía y, con la carpeta ya borrada, soltaba un ENOENT sin manejar al azar).
+    let muerto = false;
     const hijo = {
       pid: 4242,
       kill: vi.fn(() => {
+        muerto = true;
         setTimeout(() => salir(null, 'SIGTERM'), 0);
         return true;
       }),
@@ -65,17 +69,25 @@ function doble(
     d.hijo = hijo;
     if (!o.cuelga) {
       setTimeout(async () => {
-        if (!o.sinSalida) {
-          const s = Number(args[args.indexOf('-s') + 1]);
-          const entrada = dimensionesImagen(
-            new Uint8Array(await readFile(args[args.indexOf('-i') + 1]!)),
-          )!;
-          await writeFile(
-            args[args.indexOf('-o') + 1]!,
-            pngFalso(entrada.ancho * s, entrada.alto * s),
-          );
+        if (muerto) return;
+        try {
+          if (!o.sinSalida) {
+            const s = Number(args[args.indexOf('-s') + 1]);
+            const entrada = dimensionesImagen(
+              new Uint8Array(await readFile(args[args.indexOf('-i') + 1]!)),
+            )!;
+            if (muerto) return;
+            await writeFile(
+              args[args.indexOf('-o') + 1]!,
+              pngFalso(entrada.ancho * s, entrada.alto * s),
+            );
+          }
+        } catch (e) {
+          // Solo se tolera el fallo de un proceso al que ya se mató; cualquier otro se ve.
+          if (!muerto) throw e;
+          return;
         }
-        salir(o.codigo ?? 0);
+        if (!muerto) salir(o.codigo ?? 0);
       }, o.retardoMs ?? 1);
     }
     return hijo as unknown as ProcesoMejora;
@@ -374,6 +386,31 @@ describe('cancelación propia (M1, M2)', () => {
     expect(d.hijo!.kill).toHaveBeenCalledTimes(1);
     const d2 = doble();
     await armar(d2).mejorar({ bytes: pngFalso(10, 10), factor: 2, modo: 'foto' });
+  });
+
+  it('cancelar con un proceso en marcha no deja errores sin manejar (ENOENT al azar)', async () => {
+    const sueltos: unknown[] = [];
+    const oir = (e: unknown): void => void sueltos.push(e);
+    process.on('unhandledRejection', oir);
+    try {
+      for (let i = 0; i < 15; i++) {
+        const d = doble({ retardoMs: 0 });
+        const c = new AbortController();
+        const p = armar(d).mejorar({
+          bytes: pngFalso(10, 10),
+          factor: 2,
+          modo: 'foto',
+          senal: c.signal,
+        });
+        // Se cancela justo cuando el proceso falso empieza a leer y escribir.
+        setTimeout(() => c.abort(), i % 3);
+        await p.catch(() => undefined);
+      }
+      await new Promise((res) => setTimeout(res, 150));
+    } finally {
+      process.off('unhandledRejection', oir);
+    }
+    expect(sueltos).toEqual([]);
   });
 
   it('cancelar entre dos muestras de la calibración no lanza la segunda (N2)', async () => {
