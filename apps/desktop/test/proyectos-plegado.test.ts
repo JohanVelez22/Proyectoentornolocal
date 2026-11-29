@@ -67,6 +67,8 @@ describe('tarjeta de proyecto plegada', () => {
   it('el alto plegado es de 72 px y el estilo lo usa', () => {
     expect(ALTO_TARJETA_PLEGADA).toBe(72);
     expect(tarjeta).toContain('min-height: var(--wc-alto-tarjeta-plegada)');
+    // Con content-box el padding se sumaría al alto (96 px medidos): la fila mide 72 px en total.
+    expect(tarjeta).toContain('.principal {\n  box-sizing: border-box;');
     expect(fuente('estilos.css')).toContain('--wc-alto-tarjeta-plegada: 72px');
   });
 

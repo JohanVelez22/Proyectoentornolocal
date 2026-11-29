@@ -922,8 +922,12 @@ function abrirCarpeta(): void {
 }
 /* Plegada (F7): una fila de 72 px con lo esencial; el detalle se abre con «Detalles». */
 .principal {
+  box-sizing: border-box;
   min-height: var(--wc-alto-tarjeta-plegada);
   align-items: center;
+}
+.principal .punto {
+  margin-top: 0;
 }
 .cuerpo {
   cursor: pointer;
