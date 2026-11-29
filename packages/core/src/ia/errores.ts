@@ -91,6 +91,8 @@ const MENSAJES: Partial<Record<CodigoError, string>> = {
   'ia.reglas_demasiado_grande': 'El archivo es demasiado grande (más de 1 MiB): no se modificó.',
   'ia.combo_invalido':
     'El combo no es válido: revise el nombre, el proveedor, el modelo y el agente.',
+  'ia.combo_datos_sensibles':
+    'El texto parece contener una clave o un secreto: no se envió nada al proveedor.',
   'ia.combo_no_existe': 'El combo ya no existe.',
   'ia.combo_sin_confirmar': 'Confirme que quiere aplicar el combo al archivo .env del proyecto.',
 };

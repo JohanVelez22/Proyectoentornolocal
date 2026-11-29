@@ -17,6 +17,7 @@ import {
   type EstadoGitignore,
 } from './envIa';
 import { diffLineas, type LineaDiff } from '../asistentes/diff';
+import { enmascararSecretos } from '../patronesSecretos';
 import { envContieneClave, errorIa } from './errores';
 import type { FetchIa } from './http';
 import {
@@ -61,6 +62,10 @@ export interface DepsGestorIa {
   /** Carpeta de las copias del .env (`rutas.respaldosEnv()`), fuera de los proyectos. */
   carpetaRespaldos(): string;
   fetch?: FetchIa;
+  /** Plazo de cada intento de un combo (20 s por omisión; las pruebas lo acortan). */
+  plazoMs?: number;
+  /** Tope de tiempo de toda la cadena de un combo (45 s por omisión). */
+  topeMs?: number;
   /** Reloj en ms (pruebas). */
   ahora?: () => number;
 }
@@ -111,6 +116,44 @@ export interface VistaPreviaCombo {
   /** El proveedor usa clave y este bloque no la escribe: el proyecto la necesitará aparte. */
   avisoClave: boolean;
 }
+
+export type ResultadoIntentoCombo =
+  | 'ok'
+  | 'limite'
+  | 'sin_saldo'
+  | 'plazo'
+  | 'sin_red'
+  | 'error'
+  | 'sin_clave'
+  | 'sin_modelo'
+  | 'tope';
+
+export interface IntentoCombo {
+  proveedorId: string;
+  nombre: string;
+  resultado: ResultadoIntentoCombo;
+  latenciaMs: number;
+}
+
+export interface ResultadoCombo {
+  /** Algún proveedor de la cadena respondió. */
+  ok: boolean;
+  /** Quién respondió (null si falló toda la cadena). */
+  proveedorId: string | null;
+  nombre: string | null;
+  modelo: string | null;
+  texto: string | null;
+  latenciaMs: number;
+  /** Respondió un proveedor de respaldo (la interfaz lo avisa). */
+  huboRespaldo: boolean;
+  intentos: IntentoCombo[];
+}
+
+/** Plazo de cada intento y tope de toda la cadena. Un solo intento por proveedor. */
+export const PLAZO_INTENTO_COMBO_MS = 20_000;
+export const TOPE_COMBO_MS = 45_000;
+/** Largo máximo de un texto de prueba de un combo. */
+const MAX_TEXTO_COMBO = 2000;
 
 export interface ResultadoMensajeIa {
   texto: string;
@@ -322,7 +365,9 @@ export class GestorIa {
   }
 
   /** Crea (sin `id`) o actualiza un combo. Solo guarda ids, nombre y modelo: nunca una clave. */
-  async guardarCombo(datos: Omit<ComboIa, 'id'> & { id?: string }): Promise<ComboIa[]> {
+  async guardarCombo(
+    datos: Omit<ComboIa, 'id' | 'respaldos'> & { id?: string; respaldos?: string[] },
+  ): Promise<ComboIa[]> {
     const previos = await this.combos();
     const nuevo = !datos.id;
     const id = datos.id ?? `combo-${randomBytes(4).toString('hex')}`;
@@ -332,6 +377,7 @@ export class GestorIa {
       proveedorId: datos.proveedorId,
       modelo: datos.modelo,
       agente: datos.agente,
+      respaldos: datos.respaldos ?? [],
     });
     if (!r.success) throw errorIa('ia.combo_invalido');
     const combo = r.data;
@@ -339,6 +385,7 @@ export class GestorIa {
       throw errorIa('ia.combo_invalido');
     }
     await this.proveedor(combo.proveedorId);
+    for (const rid of combo.respaldos) await this.proveedor(rid);
     if (!nuevo && !previos.some((x) => x.id === id)) throw errorIa('ia.combo_no_existe');
     if (nuevo && previos.length >= MAX_COMBOS_IA) throw errorIa('ia.combo_invalido');
     await this.d.modificarConfig((c) => {
@@ -354,6 +401,104 @@ export class GestorIa {
     await this.d.modificarConfig((c) => {
       c.ia.combos = c.ia.combos.filter((x) => x.id !== id);
     });
+  }
+
+  /**
+   * Envía el texto fijo de prueba por la cadena del combo (principal y respaldos). Un solo intento
+   * por proveedor, con plazo propio y un tope total; pasa al siguiente ante cuota, saldo, tiempo,
+   * error del servidor o de la red. `claves` las pone el proceso principal desde el almacén
+   * (nunca se devuelven). Un texto con aspecto de secreto no sale nunca a la nube.
+   */
+  async probarCombo(
+    comboId: string,
+    claves: Record<string, string | null>,
+    o: { confirmado: true; texto?: string },
+  ): Promise<ResultadoCombo> {
+    if (o?.confirmado !== true) throw errorIa('ia.combo_sin_confirmar');
+    const texto = o.texto ?? TEXTO_PRUEBA_IA;
+    if (texto.length > MAX_TEXTO_COMBO || enmascararSecretos(texto) !== texto) {
+      throw errorIa('ia.combo_datos_sensibles');
+    }
+    const c = await this.combo(comboId);
+    const ahora = this.d.ahora ?? (() => performance.now());
+    const plazo = this.d.plazoMs ?? PLAZO_INTENTO_COMBO_MS;
+    const tope = this.d.topeMs ?? TOPE_COMBO_MS;
+    const inicio = ahora();
+    const todos = await this.proveedores();
+    const intentos: IntentoCombo[] = [];
+    const cadena = [c.proveedorId, ...c.respaldos];
+    for (const [i, id] of cadena.entries()) {
+      const p = todos.find((x) => x.id === id);
+      const nombre = p?.nombre ?? id;
+      const intento = (resultado: ResultadoIntentoCombo, desde: number): IntentoCombo => ({
+        proveedorId: id,
+        nombre,
+        resultado,
+        latenciaMs: Math.max(0, Math.round(ahora() - desde)),
+      });
+      const t0 = ahora();
+      const restante = tope - (t0 - inicio);
+      if (restante <= 0) {
+        intentos.push(intento('tope', t0));
+        continue;
+      }
+      if (!p) {
+        intentos.push(intento('error', t0));
+        continue;
+      }
+      const modelo = i === 0 ? (c.modelo ?? p.modelo) : p.modelo;
+      if (!modelo) {
+        intentos.push(intento('sin_modelo', t0));
+        continue;
+      }
+      const clave = claves[id] ?? null;
+      if (TIPOS_CON_CLAVE.has(p.tipo) && !clave) {
+        intentos.push(intento('sin_clave', t0));
+        continue;
+      }
+      try {
+        const r = await crearClienteIa(p, this.d.fetch, {
+          plazoMs: Math.min(plazo, Math.max(1, restante)),
+        }).mensaje(clave, modelo, texto, { maxTokens: MAX_TOKENS_PRUEBA });
+        intentos.push(intento('ok', t0));
+        return {
+          ok: true,
+          proveedorId: id,
+          nombre,
+          modelo,
+          texto: r.texto.slice(0, 500),
+          latenciaMs: Math.round(ahora() - inicio),
+          huboRespaldo: i > 0,
+          intentos,
+        };
+      } catch (e) {
+        const codigo = (e as { codigo?: string } | null)?.codigo;
+        intentos.push(
+          intento(
+            codigo === 'ia.limite'
+              ? 'limite'
+              : codigo === 'ia.sin_saldo'
+                ? 'sin_saldo'
+                : codigo === 'ia.plazo'
+                  ? 'plazo'
+                  : codigo === 'ia.sin_red'
+                    ? 'sin_red'
+                    : 'error',
+            t0,
+          ),
+        );
+      }
+    }
+    return {
+      ok: false,
+      proveedorId: null,
+      nombre: null,
+      modelo: null,
+      texto: null,
+      latenciaMs: Math.round(ahora() - inicio),
+      huboRespaldo: cadena.length > 1,
+      intentos,
+    };
   }
 
   private async prepararCombo(sitioId: string, comboId: string) {

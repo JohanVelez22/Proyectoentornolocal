@@ -118,7 +118,7 @@ describe('huellaReglas', () => {
 describe('texto del bloque (condiciones de QA)', () => {
   it.each(['es', 'en'] as const)('(%s) no lleva claves ni rutas de datos reales', (id) => {
     const b = bloqueReglas(id);
-    expect(b).not.toMatch(/LOCALAPPDATA|AppData|WolfCoreDev[\/]|[A-Za-z]:\|\/Users\/|\/home\//i);
+    expect(b).not.toMatch(/LOCALAPPDATA|AppData|WolfCoreDev[\\/]|[A-Za-z]:\\|\/Users\/|\/home\//i);
     expect(b).not.toMatch(/[A-Za-z0-9_-]{32,}/);
   });
 });

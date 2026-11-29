@@ -188,6 +188,8 @@ export const ConfigProveedorIaSchema = z
     }
   });
 
+/** Proveedores de respaldo que admite un combo. */
+export const MAX_RESPALDOS_COMBO = 3;
 /** Tope de combos guardados. */
 export const MAX_COMBOS_IA = 50;
 /** Ids de agente (`claude-code`...): el núcleo vuelve a comprobar que existan. */
@@ -204,11 +206,15 @@ export const ComboIaSchema = z
     proveedorId: z.string().regex(ID_PROVEEDOR_IA),
     modelo: z.string().max(200).nullable().default(null),
     agente: z.string().regex(ID_AGENTE_COMBO).nullable().default(null),
+    /** Proveedores de respaldo, en orden: se prueban si el anterior falla (hasta 3). */
+    respaldos: z.array(z.string().regex(ID_PROVEEDOR_IA)).max(MAX_RESPALDOS_COMBO).default([]),
   })
   .refine((c) => {
     try {
       if (c.modelo !== null) validarModeloIa(c.modelo);
-      return true;
+      return (
+        new Set(c.respaldos).size === c.respaldos.length && !c.respaldos.includes(c.proveedorId)
+      );
     } catch {
       return false;
     }
