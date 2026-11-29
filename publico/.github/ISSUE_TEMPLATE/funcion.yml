@@ -1,0 +1,41 @@
+name: Pedir una función
+description: Propón una mejora o una función nueva para WolfCore Dev.
+title: '[Función] '
+labels: ['mejora']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cuéntanos qué te falta. Una buena petición explica el problema, no solo la solución.
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué necesitas hacer
+      description: ¿Qué intentas lograr y qué te lo impide hoy?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Cómo imaginas la solución
+      description: Opcional. Si tienes una idea de cómo debería funcionar, descríbela.
+  - type: input
+    id: version
+    attributes:
+      label: Versión de WolfCore Dev
+      placeholder: '0.1.0'
+  - type: dropdown
+    id: importancia
+    attributes:
+      label: Qué tan importante es para ti
+      options:
+        - Me ayudaría mucho
+        - Sería cómodo tenerla
+        - Solo es una idea
+    validations:
+      required: true
+  - type: textarea
+    id: captura
+    attributes:
+      label: Ejemplos o capturas
+      description: Opcional. Capturas de otras herramientas que lo hagan, o un esquema.
