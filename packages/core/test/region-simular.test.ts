@@ -50,7 +50,11 @@ function montar(
   o: {
     silencioso?: boolean;
     falloCdp?: boolean;
-    plazoCdpMs?: number;
+    plazoArranqueMs?: number;
+    plazoMensajeMs?: number;
+    retardoVersionMs?: number;
+    ignorar?: string;
+    listar?: (ruta: string) => Promise<string[]>;
     cierraSolo?: boolean;
     falloLanzar?: boolean;
     borrar?: (ruta: string) => Promise<void>;
@@ -81,8 +85,12 @@ function montar(
           sessionId?: string;
         };
         enviados.push({ method: m.method, params: m.params, sessionId: m.sessionId });
-        if (m.method === 'Browser.getVersion') responder(m.id, { userAgent: 'UA/1.0' });
-        else if (m.method === 'Target.getTargets') {
+        if (m.method === o.ignorar) return;
+        if (m.method === 'Browser.getVersion') {
+          if (o.retardoVersionMs) {
+            setTimeout(() => responder(m.id, { userAgent: 'UA/1.0' }), o.retardoVersionMs);
+          } else responder(m.id, { userAgent: 'UA/1.0' });
+        } else if (m.method === 'Target.getTargets') {
           responder(m.id, {
             targetInfos: [
               { targetId: 'T1', type: 'page' },
@@ -131,9 +139,11 @@ function montar(
     carpetaTmp: tmp,
     navegadores: async () => NAVEGADORES,
     lanzar,
-    plazoCdpMs: o.plazoCdpMs ?? 2000,
+    plazoArranqueMs: o.plazoArranqueMs ?? 2000,
+    plazoMensajeMs: o.plazoMensajeMs ?? 2000,
     plazoCierreMs: 50,
     ...(o.borrar ? { borrar: o.borrar } : {}),
+    ...(o.listar ? { listar: o.listar } : {}),
   });
   return { region, lanzados, enviados, salir: () => ultimoSalir() };
 }
@@ -294,11 +304,35 @@ describe('abrir y cerrar', () => {
   });
 
   it('si el navegador nunca contesta por la tubería, vence el plazo y se borra todo', async () => {
-    const m = montar({ silencioso: true, plazoCdpMs: 60 });
+    const m = montar({ silencioso: true, plazoArranqueMs: 60 });
     await expect(m.region.abrir({ navegador: 'chrome', pais: 'US' })).rejects.toMatchObject({
       codigo: 'region.no_abrio',
     });
     expect(await perfiles()).toEqual([]);
+  });
+
+  it('el plazo de arranque (primera respuesta) es distinto del plazo por mensaje', async () => {
+    const lento = montar({ retardoVersionMs: 120, plazoArranqueMs: 1000, plazoMensajeMs: 40 });
+    await expect(lento.region.abrir({ navegador: 'chrome', pais: 'US' })).resolves.toMatchObject({
+      pais: 'US',
+    });
+    const mudo = montar({
+      ignorar: 'Target.getTargets',
+      plazoArranqueMs: 1000,
+      plazoMensajeMs: 40,
+    });
+    await expect(mudo.region.abrir({ navegador: 'chrome', pais: 'US' })).rejects.toMatchObject({
+      codigo: 'region.no_abrio',
+    });
+    const sinArranque = montar({
+      retardoVersionMs: 200,
+      plazoArranqueMs: 40,
+      plazoMensajeMs: 1000,
+    });
+    await expect(
+      sinArranque.region.abrir({ navegador: 'chrome', pais: 'US' }),
+    ).rejects.toMatchObject({ codigo: 'region.no_abrio' });
+    expect(await perfiles()).toHaveLength(1); // solo la del primero, que sigue abierta
   });
 
   it('si el navegador no se puede lanzar, borra el perfil y da un error del catálogo', async () => {
@@ -434,6 +468,28 @@ describe('perfiles huérfanos', () => {
     }
   });
 
+  it('el barrido no borra el perfil de una apertura que termina mientras el barrido lee la carpeta', async () => {
+    let soltar: () => void = () => undefined;
+    const puerta = new Promise<void>((r) => (soltar = r));
+    const m = montar({
+      listar: async (ruta) => {
+        await puerta; // el barrido «lee» la carpeta cuando la apertura ya creó su perfil
+        return readdir(ruta);
+      },
+    });
+    const barrido = m.region.barrerHuerfanos();
+    await mkdir(path.join(tmp, 'region-Hu3rf4'));
+    const s = await m.region.abrir({ navegador: 'chrome', pais: 'US' });
+    soltar();
+    await barrido;
+    const quedan = await perfiles();
+    expect(quedan).not.toContain('region-Hu3rf4');
+    expect(quedan).toHaveLength(1); // el de la sesión abierta sigue ahí
+    expect(path.basename(m.lanzados[0]!.args[0]!.slice(16))).toBe(quedan[0]);
+    await m.region.cerrar(s.id);
+    expect(await perfiles()).toEqual([]);
+  });
+
   it('si el borrado falla (archivo en uso), tras el siguiente cierre se reintenta el barrido', async () => {
     let fallos = 2; // el borrado de A y su reintento inmediato fallan
     const m = montar({
@@ -517,5 +573,47 @@ describe('lo que la simulación NO hace', () => {
         /tzutil|Set-TimeZone|Set-WinHome|Set-Culture|reg\.exe|\bHKLM\b|\bHKCU\b|proxy-server|--proxy|0\.0\.0\.0|netsh|taskkill|execFile\(|remote-debugging-port|DevToolsActivePort|WebSocket|ws:\/\//i,
       );
     }
+  });
+});
+
+describe('búfer de la tubería', () => {
+  it('pasado el tope de 16 MiB sin terminador, cierra el canal con un error del catálogo', async () => {
+    const haciaNavegador = new PassThrough();
+    const desdeNavegador = new PassThrough();
+    const canal = canalDesdeTuberias(haciaNavegador, desdeNavegador);
+    let error: unknown = null;
+    canal.alRecibir(() => undefined);
+    canal.alCerrar((e) => (error = e ?? null));
+    const trozo = Buffer.alloc(1024 * 1024, 0x61); // 1 MiB de «a» sin NUL
+    for (let i = 0; i < 17; i++) desdeNavegador.write(trozo);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(error).toMatchObject({ codigo: 'region.respuesta_excesiva' });
+    expect(desdeNavegador.destroyed).toBe(true);
+    expect(haciaNavegador.destroyed).toBe(true);
+  });
+
+  it('un mensaje grande pero dentro del tope sí llega entero', async () => {
+    const desdeNavegador = new PassThrough();
+    const canal = canalDesdeTuberias(new PassThrough(), desdeNavegador);
+    const recibidos: number[] = [];
+    canal.alRecibir((t) => recibidos.push(t.length));
+    for (let i = 0; i < 8; i++) desdeNavegador.write(Buffer.alloc(1024 * 1024, 0x62));
+    desdeNavegador.write('\0');
+    await new Promise((r) => setTimeout(r, 50));
+    expect(recibidos).toEqual([8 * 1024 * 1024]);
+  });
+
+  it('muchos trozos pequeños sin terminador no son cuadráticos (busca solo en el trozo nuevo)', async () => {
+    const desdeNavegador = new PassThrough();
+    const canal = canalDesdeTuberias(new PassThrough(), desdeNavegador);
+    let n = 0;
+    canal.alRecibir(() => n++);
+    const t0 = Date.now();
+    const trozo = Buffer.alloc(64, 0x63);
+    for (let i = 0; i < 100_000; i++) desdeNavegador.write(trozo); // ~6 MB en trozos de 64 B
+    desdeNavegador.write('\0');
+    await new Promise((r) => setTimeout(r, 200));
+    expect(n).toBe(1);
+    expect(Date.now() - t0).toBeLessThan(5000);
   });
 });

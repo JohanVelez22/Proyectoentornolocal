@@ -66,6 +66,8 @@ export const plExtra: TextosParciales = {
       'region.limite': 'Otwartych jest już {max} sesji. Proszę najpierw zamknąć jedną z nich.',
       'region.no_abrio':
         'Nie udało się otworzyć przeglądarki z symulowanym regionem. Nic nie zmieniono, a profil tymczasowy został usunięty.',
+      'region.respuesta_excesiva':
+        'Przeglądarka zwróciła zbyt dużą odpowiedź i sesja została zamknięta.',
       'region.sesion_inexistente': 'Ta sesja już nie istnieje.',
       'wsl.no_disponible': 'WSL nie jest dostępny na tym komputerze.',
       'wsl.distro_invalida': 'Ta dystrybucja nie istnieje lub nie można jej otworzyć.',

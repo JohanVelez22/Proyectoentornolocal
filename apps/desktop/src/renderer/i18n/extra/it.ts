@@ -60,6 +60,8 @@ export const itExtra: TextosParciales = {
       'region.limite': 'Ci sono già {max} sessioni aperte. Ne chiuda prima una.',
       'region.no_abrio':
         'Non è stato possibile aprire il browser con la regione simulata. Non è stato modificato nulla e il profilo temporaneo è stato eliminato.',
+      'region.respuesta_excesiva':
+        'Il browser ha restituito una risposta troppo grande e la sessione è stata chiusa.',
       'region.sesion_inexistente': 'Questa sessione non esiste più.',
       'wsl.no_disponible': 'WSL non è disponibile su questo computer.',
       'wsl.distro_invalida': 'Questa distribuzione non esiste o non può essere aperta.',

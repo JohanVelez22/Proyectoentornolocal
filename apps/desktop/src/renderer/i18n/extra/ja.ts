@@ -59,6 +59,8 @@ export const jaExtra: TextosParciales = {
       'region.limite': 'すでに {max} 個のセッションが開いています。先にどれかを閉じてください。',
       'region.no_abrio':
         'シミュレートした地域でブラウザーを開けませんでした。何も変更されておらず、一時プロファイルは削除されました。',
+      'region.respuesta_excesiva':
+        'ブラウザーが大きすぎる応答を返したため、セッションを閉じました。',
       'region.sesion_inexistente': 'そのセッションはもう存在しません。',
       'wsl.no_disponible': 'このコンピューターでは WSL を利用できません。',
       'wsl.distro_invalida': 'そのディストリビューションは存在しないか、開けません。',

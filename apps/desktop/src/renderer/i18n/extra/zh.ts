@@ -52,6 +52,7 @@ export const zhExtra: TextosParciales = {
       'region.url_invalida': '请输入不含用户名和密码的 http 或 https 地址。',
       'region.limite': '已打开 {max} 个会话。请先关闭一个。',
       'region.no_abrio': '无法以模拟地区打开浏览器。未更改任何内容，临时配置文件已删除。',
+      'region.respuesta_excesiva': '浏览器返回的响应过大，会话已关闭。',
       'region.sesion_inexistente': '该会话已不存在。',
       'wsl.no_disponible': '此电脑上无法使用 WSL。',
       'wsl.distro_invalida': '该发行版不存在或无法打开。',

@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
-import { lstat, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdtempSync } from 'node:fs';
+import { lstat, mkdir, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import type { Readable, Writable } from 'node:stream';
 import { randomBytes } from 'node:crypto';
@@ -79,8 +80,12 @@ export interface DepsSimularRegion {
   carpetaTmp: string;
   navegadores: () => Promise<NavegadorRegion[]>;
   lanzar?: LanzarRegion;
-  /** Plazo de cada respuesta de DevTools. */
-  plazoCdpMs?: number;
+  /** Plazo de la primera respuesta de DevTools, mientras el navegador arranca (20 s). */
+  plazoArranqueMs?: number;
+  /** Plazo de cada mensaje de DevTools después del arranque (5 s). */
+  plazoMensajeMs?: number;
+  /** Lista una carpeta (pruebas: retrasa la lectura del barrido). */
+  listar?: (ruta: string) => Promise<string[]>;
   plazoCierreMs?: number;
   ahora?: () => Date;
   /** Borra una carpeta de perfil (pruebas: simula un archivo en uso). */
@@ -147,6 +152,8 @@ export class SimularRegion {
   private huecos = 0;
   /** Algún borrado de perfil falló: se reintenta el barrido tras el siguiente cierre. */
   private pendienteBarrido = false;
+  /** Perfiles creados y aún no limpiados: el barrido nunca los toca (se rellena sin `await`). */
+  private readonly creados = new Set<string>();
   private readonly lanzar: LanzarRegion;
 
   constructor(private readonly d: DepsSimularRegion) {
@@ -204,12 +211,15 @@ export class SimularRegion {
       );
     }
     await mkdir(this.d.carpetaTmp, { recursive: true });
-    const perfil = await mkdtemp(path.join(this.d.carpetaTmp, 'region-'));
+    // Síncrono: el nombre queda anotado en el mismo instante en que existe la carpeta.
+    const perfil = mkdtempSync(path.join(this.d.carpetaTmp, 'region-'));
+    this.creados.add(path.basename(perfil));
     let hijo: HijoRegion;
     try {
       hijo = this.lanzar(nav.ruta, argumentosRegion(perfil, pais, url));
     } catch (e) {
       await this.borrarPerfil(perfil);
+      this.creados.delete(path.basename(perfil));
       throw new ErrorWolf('region.no_abrio', 'No se pudo abrir el navegador.', undefined, {
         cause: e,
       });
@@ -234,6 +244,8 @@ export class SimularRegion {
       await this.configurar(s, pais);
     } catch (e) {
       await this.cerrarInterna(s);
+      // Un error del catálogo (p. ej. respuesta excesiva) se muestra tal cual.
+      if (e instanceof ErrorWolf) throw e;
       throw new ErrorWolf('region.no_abrio', 'No se pudo preparar la región simulada.', undefined, {
         cause: e,
       });
@@ -253,18 +265,20 @@ export class SimularRegion {
 
   /** Borra los perfiles `region-*` de una sesión anterior que no se cerró bien. */
   async barrerHuerfanos(): Promise<void> {
-    const vivos = new Set([...this.sesiones.values()].map((s) => path.basename(s.perfil)));
     let nombres: string[];
     try {
-      nombres = await readdir(this.d.carpetaTmp);
+      nombres = await (this.d.listar ?? ((r: string) => readdir(r)))(this.d.carpetaTmp);
     } catch {
       return;
     }
     this.pendienteBarrido = false;
     for (const n of nombres) {
-      if (!PERFIL_TEMPORAL.test(n) || vivos.has(n)) continue;
+      // Se mira en cada vuelta (no antes de leer la carpeta): una apertura puede crear su perfil
+      // mientras el barrido espera.
+      if (!PERFIL_TEMPORAL.test(n) || this.creados.has(n)) continue;
       const ruta = path.join(this.d.carpetaTmp, n);
       const info = await lstat(ruta).catch(() => null);
+      if (this.creados.has(n)) continue;
       if (info?.isDirectory() && !info.isSymbolicLink()) await this.borrarPerfil(ruta);
     }
   }
@@ -303,6 +317,7 @@ export class SimularRegion {
       this.huecos--;
     }
     await this.borrarPerfil(s.perfil);
+    this.creados.delete(path.basename(s.perfil));
     this.sesiones.delete(s.id);
     // Si algún borrado anterior falló (archivo en uso), ahora que algo se cerró se reintenta.
     if (this.pendienteBarrido) await this.barrerHuerfanos();
@@ -326,9 +341,15 @@ export class SimularRegion {
   /** Habla con el navegador por sus tuberías y aplica la región a cada pestaña. */
   private async configurar(s: Interna, pais: PaisRegion): Promise<void> {
     if (s.terminada) throw new Error('el navegador se cerró');
-    const cdp = clienteCdp(s.hijo.canal, this.d.plazoCdpMs ?? 20_000);
+    const cdp = clienteCdp(s.hijo.canal, this.d.plazoMensajeMs ?? 5000);
     s.cdp = cdp;
-    const version = await cdp.enviar('Browser.getVersion');
+    // La primera respuesta espera a que el navegador arranque: tiene su propio plazo.
+    const version = await cdp.enviar(
+      'Browser.getVersion',
+      {},
+      undefined,
+      this.d.plazoArranqueMs ?? 20_000,
+    );
     const userAgent = typeof version.userAgent === 'string' ? version.userAgent : null;
     // Permiso de geolocalización dentro de ESTE perfil temporal (nada de otros perfiles).
     await cdp.enviar('Browser.grantPermissions', { permissions: ['geolocation'] }).catch(() => {});

@@ -57,6 +57,7 @@ export const hiExtra: TextosParciales = {
       'region.limite': 'पहले से {max} सत्र खुले हैं। पहले किसी एक को बंद करें।',
       'region.no_abrio':
         'अनुकरण किए गए क्षेत्र के साथ ब्राउज़र नहीं खुल सका। कुछ नहीं बदला और अस्थायी प्रोफ़ाइल हटा दी गई।',
+      'region.respuesta_excesiva': 'ब्राउज़र ने बहुत बड़ी प्रतिक्रिया लौटाई, इसलिए सत्र बंद कर दिया गया।',
       'region.sesion_inexistente': 'वह सत्र अब मौजूद नहीं है।',
       'wsl.no_disponible': 'इस कंप्यूटर पर WSL उपलब्ध नहीं है।',
       'wsl.distro_invalida': 'वह वितरण मौजूद नहीं है या खोला नहीं जा सकता।',

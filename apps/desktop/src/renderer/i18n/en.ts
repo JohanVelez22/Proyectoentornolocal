@@ -454,6 +454,8 @@ export const en: Textos = {
       'region.limite': 'There are already {max} open sessions. Close one first.',
       'region.no_abrio':
         'The browser could not be opened with the simulated region. Nothing was changed and the temporary profile was deleted.',
+      'region.respuesta_excesiva':
+        'The browser returned a response that was too large and the session was closed.',
       'region.sesion_inexistente': 'That session no longer exists.',
       'wsl.no_disponible': 'WSL is not available on this computer.',
       'wsl.distro_invalida': 'That distribution does not exist or cannot be opened.',

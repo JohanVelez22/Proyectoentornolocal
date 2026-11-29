@@ -59,6 +59,7 @@ export const trExtra: TextosParciales = {
       'region.limite': 'Zaten {max} oturum açık. Önce birini kapatın.',
       'region.no_abrio':
         'Tarayıcı, simüle edilen bölgeyle açılamadı. Hiçbir şey değiştirilmedi ve geçici profil silindi.',
+      'region.respuesta_excesiva': 'Tarayıcı çok büyük bir yanıt döndürdü ve oturum kapatıldı.',
       'region.sesion_inexistente': 'Bu oturum artık yok.',
       'wsl.no_disponible': 'WSL bu bilgisayarda kullanılamıyor.',
       'wsl.distro_invalida': 'Bu dağıtım yok veya açılamıyor.',

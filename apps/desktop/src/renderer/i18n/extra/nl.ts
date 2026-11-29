@@ -62,6 +62,8 @@ export const nlExtra: TextosParciales = {
       'region.limite': 'Er zijn al {max} sessies geopend. Sluit eerst een sessie.',
       'region.no_abrio':
         'De browser kon niet worden geopend met de gesimuleerde regio. Er is niets gewijzigd en het tijdelijke profiel is verwijderd.',
+      'region.respuesta_excesiva':
+        'De browser gaf een te groot antwoord terug en de sessie is gesloten.',
       'region.sesion_inexistente': 'Die sessie bestaat niet meer.',
       'wsl.no_disponible': 'WSL is niet beschikbaar op deze computer.',
       'wsl.distro_invalida': 'Die distributie bestaat niet of kan niet worden geopend.',

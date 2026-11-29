@@ -58,6 +58,8 @@ export const idExtra: TextosParciales = {
       'region.limite': 'Sudah ada {max} sesi yang terbuka. Tutup salah satunya terlebih dahulu.',
       'region.no_abrio':
         'Peramban tidak dapat dibuka dengan wilayah simulasi. Tidak ada yang diubah dan profil sementara telah dihapus.',
+      'region.respuesta_excesiva':
+        'Peramban mengembalikan respons yang terlalu besar dan sesi ditutup.',
       'region.sesion_inexistente': 'Sesi itu sudah tidak ada.',
       'wsl.no_disponible': 'WSL tidak tersedia di komputer ini.',
       'wsl.distro_invalida': 'Distribusi itu tidak ada atau tidak dapat dibuka.',

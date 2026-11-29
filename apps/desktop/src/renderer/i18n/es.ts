@@ -459,6 +459,8 @@ export const es = {
       'region.limite': 'Ya hay {max} sesiones abiertas. Cierre alguna primero.',
       'region.no_abrio':
         'No se pudo abrir el navegador con la región simulada. No se cambió nada y el perfil temporal se borró.',
+      'region.respuesta_excesiva':
+        'El navegador devolvió una respuesta demasiado grande y se cerró la sesión.',
       'region.sesion_inexistente': 'Esa sesión ya no existe.',
       'wsl.no_disponible': 'WSL no está disponible en este equipo.',
       'wsl.distro_invalida': 'Esa distribución no existe o no se puede abrir.',

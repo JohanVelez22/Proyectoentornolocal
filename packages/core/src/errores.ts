@@ -385,6 +385,7 @@ export const PARAMETROS_ERROR = {
   'region.limite': ['max'],
   'region.no_abrio': [],
   'region.sesion_inexistente': [],
+  'region.respuesta_excesiva': [],
   'terminal.invalida': [],
   'terminal.powershell_restringido': [],
   // proyectos

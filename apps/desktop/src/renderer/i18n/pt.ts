@@ -462,6 +462,8 @@ export const pt: Textos = {
       'region.limite': 'Já há {max} sessões abertas. Feche uma primeiro.',
       'region.no_abrio':
         'Não foi possível abrir o navegador com a região simulada. Nada foi alterado e o perfil temporário foi apagado.',
+      'region.respuesta_excesiva':
+        'O navegador devolveu uma resposta grande demais e a sessão foi fechada.',
       'region.sesion_inexistente': 'Essa sessão não existe mais.',
       'wsl.no_disponible': 'O WSL não está disponível neste computador.',
       'wsl.distro_invalida': 'Essa distribuição não existe ou não pode ser aberta.',

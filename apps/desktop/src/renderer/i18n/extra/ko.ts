@@ -55,6 +55,7 @@ export const koExtra: TextosParciales = {
       'region.limite': '이미 세션 {max}개가 열려 있습니다. 먼저 하나를 닫으십시오.',
       'region.no_abrio':
         '시뮬레이션한 지역으로 브라우저를 열 수 없었습니다. 변경된 것은 없으며 임시 프로필은 삭제되었습니다.',
+      'region.respuesta_excesiva': '브라우저가 너무 큰 응답을 반환하여 세션을 닫았습니다.',
       'region.sesion_inexistente': '해당 세션은 더 이상 없습니다.',
       'wsl.no_disponible': '이 컴퓨터에서는 WSL을 사용할 수 없습니다.',
       'wsl.distro_invalida': '해당 배포판이 없거나 열 수 없습니다.',

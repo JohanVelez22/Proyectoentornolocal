@@ -62,6 +62,8 @@ export const deExtra: TextosParciales = {
       'region.limite': 'Es sind bereits {max} Sitzungen geöffnet. Schließen Sie zuerst eine.',
       'region.no_abrio':
         'Der Browser konnte mit der simulierten Region nicht geöffnet werden. Es wurde nichts geändert und das temporäre Profil wurde gelöscht.',
+      'region.respuesta_excesiva':
+        'Der Browser hat eine zu große Antwort geliefert und die Sitzung wurde geschlossen.',
       'region.sesion_inexistente': 'Diese Sitzung existiert nicht mehr.',
       'wsl.no_disponible': 'WSL ist auf diesem Computer nicht verfügbar.',
       'wsl.distro_invalida': 'Diese Distribution existiert nicht oder kann nicht geöffnet werden.',
