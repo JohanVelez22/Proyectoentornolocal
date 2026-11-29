@@ -27,8 +27,10 @@ describe('ventana de captura: salida y texto (G0)', () => {
     expect(lienzo.slice(0, lienzo.indexOf('></canvas>'))).toContain('@mousedown.prevent');
   });
 
-  it('al abrirse pide el foco de verdad para que Escape llegue a la página', () => {
+  it('al abrirse enfoca solo la ventana de captura, sin robar el foco de toda la app', () => {
     const el = leer('src/main/capturaElectron.ts');
-    expect(el).toContain('app.focus({ steal: true })');
+    expect(el).not.toContain('app.focus');
+    expect(el).toContain('v.focus()');
+    expect(el).toContain('v.moveTop()');
   });
 });

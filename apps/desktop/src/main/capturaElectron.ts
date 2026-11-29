@@ -1,6 +1,5 @@
 import { join } from 'node:path';
 import {
-  app,
   BrowserWindow,
   ClipboardItem,
   Notification,
@@ -161,9 +160,7 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
       denegarPermisos(v.webContents.session);
       v.once('ready-to-show', () => {
         v.show();
-        // Si el atajo se pulsó con la app en segundo plano, Windows no da el foco a una ventana nueva
-        // y Escape nunca llegaría a la página: se pide el foco de verdad.
-        app.focus({ steal: true });
+        // Solo se enfoca la ventana de captura (no se roba el foco de toda la app).
         v.focus();
         v.moveTop();
       });
