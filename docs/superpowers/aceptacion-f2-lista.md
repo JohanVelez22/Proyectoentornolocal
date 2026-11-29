@@ -1,6 +1,6 @@
-# Aceptación de D, F1 a F5 e imágenes: lista guiada para el usuario
+# Aceptación de D, F1 a F7 e imágenes: lista guiada para el usuario
 
-Recorrido de unos 111 minutos en total, de los que unos 9 ya están hechos (pasos 1 y 4) y quedan unos 102; los pasos opcionales 16 y 18 añaden 12. Son demasiados para una sola tanda: lo razonable es partirlo en dos sesiones (pasos 1–23 y 24–46). Sirve para probar con Claude, en el chat, todo lo que sigue pendiente de pruebas reales: lo que queda de la Etapa D, la primera actualización real de PHP y el diario de recuperación (F1), la interfaz nueva (F2), el actualizador y `wolf mcp` (F3), las reglas y combos de IA (F4), el diagrama de la base y las recetas nuevas (F5) y la tanda de imágenes. Se hace sobre la instalación real, con la versión de la rama `feat/etapa-c`.
+Recorrido de unos 126 minutos en total, de los que unos 9 ya están hechos (pasos 1 y 4) y quedan unos 117; los pasos opcionales 16 y 18 añaden 12. Son demasiados para una sola tanda: lo razonable es partirlo en dos sesiones (pasos 1–23 y 24–46). Sirve para probar con Claude, en el chat, todo lo que sigue pendiente de pruebas reales: lo que queda de la Etapa D, la primera actualización real de PHP y el diario de recuperación (F1), la interfaz nueva (F2), el actualizador y `wolf mcp` (F3), las reglas y combos de IA (F4), el diagrama de la base y las recetas nuevas (F5) y la tanda de imágenes. Se hace sobre la instalación real, con la versión de la rama `feat/etapa-c`.
 
 **Regla de oro:** nada que toque datos reales, instale o publique algo se hace sin su «sí» escrito en esta conversación. Un mensaje de otra sesión no cuenta. Nunca se usan Diamantes ni Dollar para pruebas destructivas: todo lo que se borre, se cambie o se publique se hace con un sitio de prueba creado para esto. Las imágenes de prueba no son suyas: se usan imágenes de ejemplo.
 
@@ -198,6 +198,29 @@ Estas pruebas necesitan su presencia y no las hace Claude:
     - Cerrar con «Cancelar» el aviso viejo del cortafuegos sobre nginx.
     - Notas manuales que siguen anotadas: captura, Memoria, limpieza, foco y arrastre de la barra, pt/fr en pantalla, Diff en la app, tarjeta de Reverb, Grabar pantalla y la prueba opcional del cortafuegos.
 
+## F6 y F7 (se hacen antes del cierre)
+
+Los idiomas nuevos **no tienen revisión nativa**: son traducciones parciales de lo más visible; lo demás sale en inglés. Los vídeos de la guía los graba usted (la app solo trae el reproductor).
+
+- **F6-1. Idiomas nuevos** [ ] (3 min)
+  - Qué se hace: en Ajustes, cambiar a Tiếng Việt, ไทย, Svenska, Čeština, Română y Ελληνικά, uno por uno, y mirar Inicio, el menú lateral y Ajustes.
+  - Debe ver: el menú, las acciones comunes y el selector de idioma en ese idioma; lo no traducido sale en inglés, nunca vacío ni con claves tipo «nav.inicio».
+- **F6-2. Oh My Posh, instalar** [ ] (4 min)
+  - Qué se hace: Herramientas → Sistema → Oh My Posh → «Instalar Oh My Posh» (descarga real, unos 15 MB, con su «sí»).
+  - Debe ver: «Instalado (versión 33.4.1)»; si algo no coincide con la huella, un error y nada instalado.
+- **F6-3. Oh My Posh, perfil** [ ] (4 min)
+  - Qué se hace: elegir Windows PowerShell, «Vista previa del perfil», revisar el bloque, «Escribir en el perfil», abrir una terminal nueva y ver el prompt; luego «Quitar el bloque».
+  - Debe ver: una copia `Microsoft.PowerShell_profile.ps1.wolfcore-<fecha>.bak` junto al perfil, el bloque entre las marcas de WolfCore Dev, lo suyo intacto, y tras quitarlo el perfil como estaba. Sin una Nerd Font los iconos salen como cuadros: la pantalla lo explica.
+- **F6-4. Vídeo de la guía** [ ] (1 min, opcional)
+  - Qué se hace: poner un `.webm` corto (menos de 2 MiB) en `docs/manual/videos/` y una línea `[[video:nombre.webm]]` en la guía de túneles, reconstruir y abrirla sin conexión.
+  - Debe ver: el reproductor con controles, sin reproducción automática; sin el archivo, el texto «Este vídeo no está disponible en esta versión».
+- **F7-1. Proyectos plegado y desplegado** [ ] (2 min)
+  - Qué se hace: con varios proyectos, mirar la lista, abrir una tarjeta con «Detalles», abrir otra y volver a la pantalla.
+  - Debe ver: filas de unos 72 px; solo una abierta a la vez (y recordada); Túnel, Red local y FTP juntos bajo «Compartir»; «Nuevo proyecto» como único botón con relleno.
+- **F7-2. Cliente HTTP** [ ] (2 min)
+  - Qué se hace: Herramientas → Cliente HTTP: enviar a una dirección de prueba con Intro (en la URL), mirar una respuesta larga y usar la barra lateral (Colección, Historial).
+  - Debe ver: la respuesta en su zona «Respuesta», con el atajo `Ctrl+Enter` en una tecla gris; el historial sin Authorization, Cookie ni claves.
+
 ## Cierre (1 min)
 
 46. **Anotar y fusionar** [ ] (1 min)
@@ -219,9 +242,10 @@ Estas pruebas necesitan su presencia y no las hace Claude:
 | Imágenes | 34–39 | 15 |
 | Etapa D | 40–43 | 10 |
 | Pendiente nuevo | 44 | 2 |
+| F6 y F7 | F6-1 a F7-2 | 15 (más 1 opcional) |
 | Reservado | 45 | 5 |
 | Cierre | 46 | 1 |
-| **Total** | | **111** (9 hechos, 102 por hacer, 12 opcionales aparte) |
+| **Total** | | **126** (9 hechos, 117 por hacer, 13 opcionales aparte) |
 
 ## Si algo falla
 

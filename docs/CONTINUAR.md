@@ -161,6 +161,18 @@ Plan: `docs/superpowers/plans/2026-11-29-etapa-f5.md`. Decisiones:
 - **Idea 28, recetas:** tipos `go`, `rust`, `bun` y `deno` (detección por archivos de la raíz, arranque fijo, `PORT` y `HOST=127.0.0.1`, proxy de Nginx y vigilancia de escucha pública). `resolverPrograma` resuelve `cargo`, `bun` y `deno` por ruta absoluta del runtime del catálogo (antes `deno` iba a secas). Dart, Zig y Kotlin quedan fuera: sus plantillas de servidor no leen `HOST`/`PORT` de forma estándar.
 - **Pruebas pendientes con el usuario:** abrir el diagrama de una base real con varias tablas y claves foráneas en MySQL y en PostgreSQL (con dos esquemas), de una base grande y comprobar que la app no se congela; exportar SVG y PNG y abrirlos; probar un proyecto Go (`go.mod` más `main.go` con `net/http`) y otro de Rust, Bun o Deno con el runtime instalado en Servicios.
 
+### 4.1g Hecho en F6 y F7 (2026-11-29, sin push)
+
+Plan: `docs/superpowers/plans/2026-11-29-etapa-f6-f7.md`. Decisiones:
+
+- **Idea 29, idiomas:** vi, th, sv, cs, ro y el (22 en total). Solo tienen `i18n/extra/<id>.ts` (traducción parcial de lo más visible: navegación, acciones, estados, Inicio, apariencia, Oh My Posh y la guía de vídeos), más textos propios del proceso principal (`main/textosNuevos.ts`) y avisos por tipo (`shared/textosAvisosNuevos.ts`). Lo demás sale en inglés. **Sin revisión nativa.** `node scripts/i18n-faltantes.mjs` muestra «resp.» en la columna «faltan» de esos seis (no tienen diccionario principal): sobran, marcas y funciones dan 0.
+- **Idea 27, Oh My Posh:** `Herramientas → Sistema → Oh My Posh`. Descarga solo del release oficial `JanDeDobbeleer/oh-my-posh` v33.4.1 (`posh-windows-amd64.exe`) con URL y SHA-256 fijados en `catalogo/fuentes/ohmyposh.ts`; la huella sale del `checksums.txt` del propio release (hay uno publicado y coincide con el `digest` de GitHub), guardado como fixture y comparado en una prueba. Sin huella falla con `catalogo.sin_huella` antes de descargar; nunca `confirmarSinHuella`. No se descarga `themes.zip` (no está en el `checksums.txt`): se usa el tema por omisión del programa. El `$PROFILE` (PowerShell 7 y Windows PowerShell) se escribe con vista previa, huella, copia con fecha (5), escritura atómica y un solo bloque entre marcas `# >>> WolfCore Dev: Oh My Posh … >>>`; «Quitar el bloque» lo deja como estaba (salvo un salto de línea final si el archivo no lo tenía). Nunca se ejecuta el perfil (PowerShell solo se usa con `-NoProfile` para saber dónde está «Documentos»). La fuente Nerd Font **solo se detecta y se explica** (no se instala nada).
+- **Idea 30, vídeos de la guía:** solo la infraestructura (`VideoGuia.vue`, marca `[[video:nombre.webm]]`, `media-src 'self'`, `docs/manual/videos/` con README y topes de 2 MiB por archivo y 8 MiB en total comprobados por prueba). **No se grabó ni se generó ningún vídeo ni captura**: los vídeos los grabará el usuario.
+- **Idea 5, Proyectos:** tarjeta plegada de 72 px (una abierta a la vez, recordada), Base de datos y editor, Compartir (Túnel, Red local y FTP) y la receta pasan al detalle; «Nuevo proyecto» es la única acción con relleno.
+- **Idea 6, Cliente HTTP:** barra lateral de 220 px (Colección e Historial), zona «Respuesta» propia (≥45 % del alto), Intro en la URL envía y el atajo va en `<kbd>`. Condiciones de QA comprobadas con `clientehttp-qa-f7.test.ts`: datos en `etc/clientehttp`, historial y «copiar como curl» sin credenciales, tope de 10 redirecciones, certificado TLS inválido = error visible (solo se ignora si se marca y entonces la respuesta lo avisa).
+- **Fixture `ngrok-archivo.html`:** la suite completa del núcleo no lo modifica en este equipo (se comprobó con `git status` tras correrla); se marcó `-text` en `.gitattributes` y `fixtures-intactos.test.ts` comprueba que usarlo no cambia ni un byte.
+- **Pruebas pendientes con el usuario:** cambiar a cada idioma nuevo; instalar Oh My Posh (descarga real, ver la huella), ver la vista previa del perfil, escribirlo, abrir una terminal nueva y quitar el bloque; grabar y poner un vídeo `.webm` de prueba en `docs/manual/videos/`; Proyectos con varios proyectos; Cliente HTTP con una respuesta larga, Intro y el historial.
+
 ### 4.2 Etapa F (solo Windows, primero)
 
 Del plan de etapas (`docs/superpowers/roadmap/2026-11-19-plan-etapas.md`) más lo que salió de la Etapa D:
@@ -190,7 +202,7 @@ Del plan de etapas (`docs/superpowers/roadmap/2026-11-19-plan-etapas.md`) más l
   - restos técnicos de la CA, FTP y restauración.
 - **Sin probar todavía:**
   - pgvector multibase y herencia desde `template1` contra un PostgreSQL real;
-  - revisión nativa de los textos nuevos en los 14 idiomas no base.
+  - revisión nativa de los textos nuevos en los 18 idiomas no base (los 12 anteriores y los 6 de F6).
 
 ### 4.3 Etapa E (multiplataforma, al final)
 
