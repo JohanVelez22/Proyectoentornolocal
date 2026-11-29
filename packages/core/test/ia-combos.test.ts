@@ -3,7 +3,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ErrorWolf } from '../src/errores';
-import { bloqueEnvCombo, MARCA_FIN_IA, MARCA_INICIO_IA } from '../src/ia/envIa';
+import {
+  bloqueEnvCombo,
+  escribirEnvIa,
+  huellaEnvCombo,
+  MARCA_FIN_IA,
+  MARCA_INICIO_IA,
+} from '../src/ia/envIa';
 import { GestorIa } from '../src/ia/gestorIa';
 import { ComboIaSchema, type ConfigProveedorIa, type TipoProveedorIa } from '../src/ia/proveedores';
 import { ConfigSchema, type Config } from '../src/tipos';
@@ -398,6 +404,43 @@ describe('GestorIa: combos', () => {
         ).toBe('ia.combo_cambio');
       }
       expect(existsSync(path.join(proyecto, '.env'))).toBe(false);
+    });
+  });
+
+  describe('N1: escribirEnvIa comprueba la huella sobre su propia lectura', () => {
+    const opciones = (respaldos: string, huellaEsperada: string) => ({
+      confirmado: true as const,
+      carpetaRespaldos: respaldos,
+      sitioId: 'tienda',
+      versionado: async () => false,
+      huellaEsperada,
+    });
+    const BLOQUE = bloqueEnvCombo(
+      { id: 'openai', tipo: 'openai', nombre: 'OpenAI', urlBase: null, modelo: 'gpt-4o' },
+      'gpt-4o',
+      null,
+    );
+
+    it('si el .env cambió entre la huella y la escritura, no escribe (ia.combo_cambio)', async () => {
+      const { proyecto, respaldos } = montar();
+      const ruta = path.join(proyecto, '.env');
+      writeFileSync(ruta, 'APP_NAME=Uno\n');
+      const huella = huellaEnvCombo('APP_NAME=Uno\n', BLOQUE).huella;
+      writeFileSync(ruta, 'APP_NAME=Dos\n');
+      await expect(
+        escribirEnvIa(proyecto, BLOQUE, opciones(respaldos, huella)),
+      ).rejects.toMatchObject({
+        codigo: 'ia.combo_cambio',
+      });
+      expect(readFileSync(ruta, 'utf8')).toBe('APP_NAME=Dos\n');
+      expect(existsSync(respaldos)).toBe(false);
+    });
+
+    it('con la huella correcta escribe; sin .env previo la huella es la de «sin archivo»', async () => {
+      const { proyecto, respaldos } = montar();
+      const huella = huellaEnvCombo(null, BLOQUE).huella;
+      await escribirEnvIa(proyecto, BLOQUE, opciones(respaldos, huella));
+      expect(readFileSync(path.join(proyecto, '.env'), 'utf8')).toContain('AI_MODEL=gpt-4o');
     });
   });
 });

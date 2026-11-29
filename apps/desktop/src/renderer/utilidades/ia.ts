@@ -148,19 +148,21 @@ export const AGENTES_COMBO: readonly { id: string; nombre: string }[] = [
 export const nombreAgenteCombo = (id: string): string =>
   AGENTES_COMBO.find((a) => a.id === id)?.nombre ?? id;
 
-/** ¿Es una dirección IPv4 privada (10/8, 172.16/12, 192.168/16) o de enlace local (169.254/16)? */
+/** ¿IPv4 privada (10/8, 172.16/12, 192.168/16), de enlace local (169.254/16) o CGNAT (100.64/10)? */
 function ipv4Privada(a: number, b: number): boolean {
   return (
     a === 10 ||
     (a === 172 && b >= 16 && b <= 31) ||
     (a === 192 && b === 168) ||
-    (a === 169 && b === 254)
+    (a === 169 && b === 254) ||
+    // CGNAT (100.64.0.0/10): redes compartidas de operador y de VPN (p. ej. Tailscale).
+    (a === 100 && b >= 64 && b <= 127)
   );
 }
 
 /**
  * ¿La URL base apunta a un equipo de la red local o a una dirección de enlace local? Cubre
- * 10/8, 172.16/12, 192.168/16, 169.254/16, fc00::/7 y fe80::/10 (también IPv4 dentro de IPv6).
+ * 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10 (CGNAT), fc00::/7 y fe80::/10 (también IPv4 dentro de IPv6).
  * El bucle local (127.0.0.1, ::1, localhost) no cuenta: es el caso normal de los servidores
  * locales. Un nombre de host no se resuelve: solo se mira la dirección escrita.
  */

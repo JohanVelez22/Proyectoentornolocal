@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { lstat, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { EstiloEnv } from '../bd/env';
@@ -9,8 +9,7 @@ import {
   bloqueEnvCombo,
   bloqueEnvIa,
   bloqueEnvIaEnmascarado,
-  aplicarBloqueEnvIa,
-  bloqueIaTieneClave,
+  huellaEnvCombo,
   leerArchivoProyecto,
   comprobarEnvIa,
   escribirEnvIa,
@@ -515,12 +514,7 @@ export class GestorIa {
   /** Lo que escribiría un combo: texto final del .env, conflictos, clave que se quitaría y huella. */
   private async calcularCombo(carpeta: string, bloque: string) {
     const actual = await leerArchivoProyecto(path.join(carpeta, '.env'));
-    const r = aplicarBloqueEnvIa(actual ?? '', bloque, { reemplazarAjenas: true });
-    const quitaClave = bloqueIaTieneClave(actual ?? '');
-    const huella = createHash('sha256')
-      .update(JSON.stringify({ bloque, conflictos: r.conflictos, quitaClave, texto: r.texto }))
-      .digest('hex');
-    return { existeEnv: actual !== null, conflictos: r.conflictos, quitaClave, huella };
+    return { existeEnv: actual !== null, ...huellaEnvCombo(actual, bloque) };
   }
 
   /** Vista previa del bloque `.env` de un combo en un proyecto. No escribe nada. */
@@ -560,6 +554,8 @@ export class GestorIa {
       carpetaRespaldos: this.d.carpetaRespaldos(),
       sitioId: s.id,
       versionado: async () => false,
+      // Se vuelve a comprobar sobre la lectura de escribirEnvIa (cierra la ventana entre medias).
+      huellaEsperada: o.huella,
     });
     return { respaldo: r.respaldo !== null, conflictos: r.conflictos };
   }

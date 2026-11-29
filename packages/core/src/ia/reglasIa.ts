@@ -15,6 +15,10 @@ export const MARCA_INICIO_REGLAS = '<!-- >>> WolfCore Dev reglas (no editar a ma
 /**
  * La misma marca con «+sep»: WolfCore puso una línea en blanco antes del bloque, y al quitarlo se
  * quita esa línea (una línea en blanco del usuario no se toca).
+ *
+ * Límite conocido (N2): la anotación es solo texto y alguien puede escribir «+sep» a mano. El peor
+ * efecto es que al quitar el bloque se borre UNA línea en blanco que no era de WolfCore; no toca
+ * contenido y el archivo anterior queda en la copia con fecha.
  */
 export const MARCA_INICIO_REGLAS_SEP = '<!-- >>> WolfCore Dev reglas (no editar a mano) +sep -->';
 export const MARCA_FIN_REGLAS = '<!-- <<< WolfCore Dev reglas -->';

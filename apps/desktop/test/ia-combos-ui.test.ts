@@ -125,6 +125,10 @@ describe('B5: aviso de URL base hacia un host privado o de enlace local', () => 
     'http://[febf::1]/v1',
     'http://[::ffff:10.0.0.1]/v1',
     'http://0xA000001/v1',
+    'http://100.64.0.1/v1',
+    'http://100.100.100.100/v1',
+    'http://100.127.255.254/v1',
+    'http://[::ffff:100.64.0.1]/v1',
   ])('avisa con %s', (url) => {
     expect(hostPrivadoDe(url)).toBe(true);
   });
@@ -138,6 +142,8 @@ describe('B5: aviso de URL base hacia un host privado o de enlace local', () => 
     'http://172.32.0.1/v1',
     'http://192.169.0.1/v1',
     'http://11.0.0.1/v1',
+    'http://100.63.255.255/v1',
+    'http://100.128.0.1/v1',
     'http://[2001:db8::1]/v1',
     'http://[fec0::1]/v1',
     '',
