@@ -193,6 +193,7 @@ export { PLAN_VELOCIDAD, BASE_VELOCIDAD, medirVelocidad } from './miRed/velocida
 export type { FaseVelocidad, ResultadoVelocidad } from './miRed/velocidad';
 export type { AccesoCompartido } from './compartir/servidor';
 export * from './herramientas/imagenes';
+export * from './herramientas/svgSeguro';
 export * from './herramientas/infoArchivo';
 export * from './herramientas/pdf';
 export * from './herramientas/zip';

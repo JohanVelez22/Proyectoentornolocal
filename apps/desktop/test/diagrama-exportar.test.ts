@@ -130,3 +130,30 @@ describe('svgDiagrama', () => {
     }
   });
 });
+
+describe('validarDiagrama: valores de atributo (IMG-1)', () => {
+  const svg = (cuerpo: string): string =>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10">${cuerpo}</svg>`;
+  it.each([
+    ['fill con url()', '<rect fill="url(#a)"/>'],
+    ['stroke con nombre de color', '<rect stroke="red"/>'],
+    ['coordenada no numérica', '<rect x="1px"/>'],
+    ['ruta con una función', '<path d="M 1 1 url(a)"/>'],
+    ['data-tabla con paréntesis', '<g data-tabla="a(b)"/>'],
+  ])('rechaza %s', (_n, cuerpo) => {
+    expect(() => validarDiagrama('svg', svg(cuerpo))).toThrow();
+  });
+  it('rechaza un xmlns ajeno', () => {
+    expect(() =>
+      validarDiagrama('svg', svg('').replace('www.w3.org/2000/svg', 'evil.test/svg')),
+    ).toThrow();
+  });
+});
+
+describe('svgDiagrama con tablas de nombre raro (IMG-1)', () => {
+  it('un nombre con paréntesis o muy largo sigue pasando la lista permitida', () => {
+    const g = armar(base([t('ventas(2024)' + 'x'.repeat(400), ['id'])]));
+    const { svg } = svgDiagrama(g.d.nodos, g.d.aristas, g.pos, false);
+    expect(() => validarDiagrama('svg', svg)).not.toThrow();
+  });
+});
