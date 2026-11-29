@@ -376,6 +376,29 @@ describe('cancelación propia (M1, M2)', () => {
     await armar(d2).mejorar({ bytes: pngFalso(10, 10), factor: 2, modo: 'foto' });
   });
 
+  it('cancelar entre dos muestras de la calibración no lanza la segunda (N2)', async () => {
+    const d = doble();
+
+    let llamadas = 0;
+    const m: MejoraIa = armar(d, {
+      ahora: () => {
+        // La 2.ª lectura del reloj es el fin de la primera muestra: no hay proceso que abortar.
+        if (++llamadas === 2) m.cancelar();
+        return llamadas * 100;
+      },
+    });
+    expect(await m.estimar({ ancho: 100, alto: 100, factor: 2 })).toEqual({
+      calibrada: false,
+      segundos: null,
+    });
+    expect(d.llamadas).toHaveLength(1);
+    // Una cancelación anterior no estropea la medición siguiente.
+    const d2 = doble();
+    const m2 = armar(d2);
+    m2.cancelar();
+    expect((await m2.estimar({ ancho: 100, alto: 100, factor: 2 })).calibrada).toBe(true);
+  });
+
   it('la calibración tiene su propio plazo corto', async () => {
     const d = doble({ cuelga: true });
     const m = armar(d, { plazoCalibracionMs: 30, plazoMs: 60_000 });

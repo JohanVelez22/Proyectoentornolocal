@@ -187,6 +187,8 @@ const MUESTRAS = [128, 384] as const;
 
 export class MejoraIa {
   private ocupada = false;
+  /** Cuenta las cancelaciones: la calibración mira si cambió entre una muestra y la siguiente. */
+  private cancelaciones = 0;
   /** Control de la ejecución en curso: solo lo crea quien toma el turno. */
   private control: AbortController | null = null;
   private readonly calibraciones = new Map<FactorMejora, Calibracion>();
@@ -243,6 +245,7 @@ export class MejoraIa {
 
   /** Cancela la ejecución en curso (una mejora o la medición de `estimar`); mata solo ese proceso. */
   cancelar(): void {
+    this.cancelaciones++;
     this.control?.abort();
   }
 
@@ -405,7 +408,10 @@ export class MejoraIa {
   private async calibrar(factor: FactorMejora): Promise<Calibracion | null> {
     const ahora = this.d.ahora ?? Date.now;
     const puntos: { mpx: number; ms: number }[] = [];
+    const cancelacionesAlEmpezar = this.cancelaciones;
     for (const lado of MUESTRAS) {
+      // Cancelada entre dos muestras (no había proceso que abortar): no se lanza la siguiente.
+      if (this.cancelaciones !== cancelacionesAlEmpezar) return null;
       const t0 = ahora();
       try {
         await this.mejorar({

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { readFile, rm, writeFile } from 'node:fs/promises';
+import { readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ejecutableDe, type VersionDisponible } from '../src/catalogo/catalogo';
@@ -137,6 +137,40 @@ describe('Instalador con la entrada de Real-ESRGAN', () => {
       expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('ok');
       await rm(path.join(dir, 'models', 'a.param'));
       expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('alterado');
+    });
+    it.each([['null'], ['[]'], ['5'], ['"texto"'], ['{"a": 5}']])(
+      'un manifiesto que no es un objeto de textos (%s): alterado, sin excepción',
+      async (contenido) => {
+        const { inst, v, dir } = await instalada();
+        await writeFile(path.join(dir, '.pel-manifiesto.json'), contenido);
+        expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('alterado');
+      },
+    );
+    it('el resultado se recuerda mientras no cambie el tamaño ni la fecha de ningún archivo (N4)', async () => {
+      const { inst, v, dir } = await instalada();
+      const f = path.join(dir, 'models', 'a.bin');
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('ok');
+      // Mismo tamaño y misma fecha: el contenido no se vuelve a leer (el resultado sale de la caché).
+      const antes = await stat(f);
+      await writeFile(f, 'xxx');
+      await utimes(f, antes.atimeMs / 1000, antes.mtimeMs / 1000);
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('ok');
+      // Otra fecha invalida la caché y se vuelve a comprobar.
+      await utimes(f, antes.atime, new Date(antes.mtimeMs + 5000));
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('alterado');
+    });
+    it('un cambio de tamaño, un archivo nuevo o uno borrado invalidan la caché (N4)', async () => {
+      const { inst, v, dir } = await instalada();
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('ok');
+      await writeFile(path.join(dir, 'models', 'a.bin'), 'mas largo que antes');
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('alterado');
+      await writeFile(path.join(dir, 'models', 'a.bin'), 'bin');
+      const f2 = path.join(dir, 'x.dll');
+      await writeFile(f2, 'x');
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('alterado');
+      await rm(f2);
+      // Vuelve el contenido original (otra fecha, pero hash igual): se recalcula y es ok.
+      expect(await inst.integridadEjecutable('realesrgan', v.version)).toBe('ok');
     });
     it('el manifiesto lista todos los archivos con rutas relativas', async () => {
       const { dir } = await instalada();

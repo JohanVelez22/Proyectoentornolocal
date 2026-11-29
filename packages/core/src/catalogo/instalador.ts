@@ -4,6 +4,7 @@ import {
   copyFile,
   mkdir,
   open,
+  lstat,
   readdir,
   readFile,
   rename,
@@ -157,6 +158,24 @@ const CON_MANIFIESTO: ReadonlySet<string> = new Set(['realesrgan']);
 const MARCA_MANIFIESTO = '.pel-manifiesto.json';
 const MARCAS = new Set([MARCA, MARCA_EXE, MARCA_MANIFIESTO]);
 
+/**
+ * Firma barata de una carpeta: ruta relativa, tamaño y fecha de modificación de TODOS sus archivos
+ * (marcas incluidas). Si cualquiera cambia, la firma cambia. null si no se puede leer.
+ */
+async function firmaDeCarpeta(raiz: string): Promise<string | null> {
+  const entradas = await readdir(raiz, { recursive: true, withFileTypes: true }).catch(() => null);
+  if (!entradas) return null;
+  const filas: string[] = [];
+  for (const e of entradas) {
+    if (e.isDirectory()) continue;
+    const ruta = path.join(e.parentPath, e.name);
+    const st = await lstat(ruta).catch(() => null);
+    if (!st) return null;
+    filas.push(`${path.relative(raiz, ruta)}|${st.size}|${Math.floor(st.mtimeMs)}`);
+  }
+  return filas.sort().join('\n');
+}
+
 /** Ruta relativa (con `/`) → SHA-256 de cada archivo de la carpeta, sin las marcas de instalación. */
 async function manifiestoDeCarpeta(raiz: string): Promise<Record<string, string> | null> {
   const res: Record<string, string> = {};
@@ -274,6 +293,27 @@ export class Instalador {
     const ruta = path.join(carpeta, exe);
     if (!existsSync(ruta)) return 'ausente';
     if (!CON_HUELLA_DE_EXE.has(servicio)) return 'ok';
+    // Rehashear decenas de MB en cada consulta es caro: el resultado se recuerda durante la sesión
+    // mientras el tamaño y la fecha de todos los archivos sigan igual.
+    const firma = await firmaDeCarpeta(carpeta);
+    const previo = this.cacheIntegridad.get(carpeta);
+    if (firma !== null && previo?.firma === firma) return previo.resultado;
+    const resultado = await this.comprobarIntegridad(servicio, carpeta, ruta);
+    if (firma !== null) this.cacheIntegridad.set(carpeta, { firma, resultado });
+    else this.cacheIntegridad.delete(carpeta);
+    return resultado;
+  }
+
+  private readonly cacheIntegridad = new Map<
+    string,
+    { firma: string; resultado: IntegridadEjecutable }
+  >();
+
+  private async comprobarIntegridad(
+    servicio: string,
+    carpeta: string,
+    ruta: string,
+  ): Promise<IntegridadEjecutable> {
     const esperada = (await readFile(path.join(carpeta, MARCA_EXE), 'utf8').catch(() => null))
       ?.trim()
       .toLowerCase();
@@ -284,7 +324,19 @@ export class Instalador {
     if (CON_MANIFIESTO.has(servicio)) {
       let guardado: Record<string, string>;
       try {
-        guardado = JSON.parse(await readFile(path.join(carpeta, MARCA_MANIFIESTO), 'utf8'));
+        const crudo: unknown = JSON.parse(
+          await readFile(path.join(carpeta, MARCA_MANIFIESTO), 'utf8'),
+        );
+        // Debe ser un objeto plano de rutas a textos: null, arreglos y números son una carpeta tocada.
+        if (
+          crudo === null ||
+          typeof crudo !== 'object' ||
+          Array.isArray(crudo) ||
+          Object.values(crudo).some((v) => typeof v !== 'string')
+        ) {
+          return 'alterado';
+        }
+        guardado = crudo as Record<string, string>;
       } catch {
         return 'alterado';
       }
