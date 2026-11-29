@@ -122,6 +122,12 @@ function copiarComando(): void {
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border-bottom: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
 }
+.wsl-tabla td:nth-child(2),
+.wsl-tabla td:nth-child(3),
+.wsl-tabla th:nth-child(2),
+.wsl-tabla th:nth-child(3) {
+  white-space: nowrap;
+}
 .wsl-accion {
   text-align: right;
 }
