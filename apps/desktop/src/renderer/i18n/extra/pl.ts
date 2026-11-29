@@ -97,6 +97,8 @@ export const plExtra: TextosParciales = {
       'lobo.sin_modelo_local':
         'Brak lokalnego modelu Ollama: uruchom Ollama i zainstaluj model albo wybierz dostawcę w chmurze.',
       'lobo.sin_respuesta': 'Asystent nie zwrócił odpowiedzi. Spróbuj ponownie.',
+      'lobo.demasiadas':
+        'Lobo ma już pytania w toku: proszę poczekać na ich zakończenie lub je anulować.',
       'lobo.argumento_invalido': 'Nieprawidłowa wartość ({campo}).',
       'ia.combo_sin_confirmar': 'Potwierdź, że chcesz zastosować zestaw do pliku .env projektu.',
       'ia.combo_datos_sensibles':

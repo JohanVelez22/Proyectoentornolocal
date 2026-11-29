@@ -83,6 +83,7 @@ export const hiExtra: TextosParciales = {
       'lobo.sin_modelo_local':
         'कोई स्थानीय Ollama मॉडल उपलब्ध नहीं है: Ollama चालू करके मॉडल इंस्टॉल करें, या क्लाउड प्रदाता चुनें।',
       'lobo.sin_respuesta': 'सहायक ने कोई उत्तर नहीं दिया। फिर से प्रयास करें।',
+      'lobo.demasiadas': 'Lobo के पास पहले से प्रश्न प्रगति में हैं: उनके पूरे होने की प्रतीक्षा करें या उन्हें रद्द करें।',
       'lobo.argumento_invalido': 'अमान्य मान ({campo})।',
       'ia.combo_sin_confirmar': 'पुष्टि करें कि आप कॉम्बो को प्रोजेक्ट की .env फ़ाइल में लागू करना चाहते हैं।',
       'ia.combo_datos_sensibles':

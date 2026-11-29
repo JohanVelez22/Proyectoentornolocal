@@ -76,6 +76,7 @@ export const zhExtra: TextosParciales = {
       'lobo.sin_modelo_local':
         '没有可用的本地 Ollama 模型：请启动 Ollama 并安装模型，或选择云提供商。',
       'lobo.sin_respuesta': '助手没有返回任何回答。请重试。',
+      'lobo.demasiadas': 'Lobo 已有正在处理的问题：请等待其完成或取消。',
       'lobo.argumento_invalido': '值无效（{campo}）。',
       'ia.combo_sin_confirmar': '请确认要将该组合应用到项目的 .env 文件。',
       'ia.combo_datos_sensibles': '文本似乎包含密钥或机密信息：未向提供商发送任何内容。',

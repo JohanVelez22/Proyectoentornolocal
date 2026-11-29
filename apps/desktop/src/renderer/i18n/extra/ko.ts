@@ -85,6 +85,7 @@ export const koExtra: TextosParciales = {
       'lobo.sin_modelo_local':
         '사용할 수 있는 로컬 Ollama 모델이 없습니다. Ollama를 켜고 모델을 설치하거나 클라우드 제공업체를 선택해 주세요.',
       'lobo.sin_respuesta': '어시스턴트가 응답하지 않았습니다. 다시 시도해 주세요.',
+      'lobo.demasiadas': 'Lobo가 이미 질문을 처리 중입니다. 끝날 때까지 기다리거나 취소해 주세요.',
       'lobo.argumento_invalido': '잘못된 값입니다({campo}).',
       'ia.combo_sin_confirmar': '콤보를 프로젝트의 .env 파일에 적용하는 것을 확인해 주세요.',
       'ia.combo_datos_sensibles':

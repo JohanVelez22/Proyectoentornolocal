@@ -87,6 +87,8 @@ export const idExtra: TextosParciales = {
       'lobo.sin_modelo_local':
         'Tidak ada model Ollama lokal: nyalakan Ollama dan pasang model, atau pilih penyedia cloud.',
       'lobo.sin_respuesta': 'Asisten tidak memberikan jawaban. Coba lagi.',
+      'lobo.demasiadas':
+        'Lobo sudah memiliki pertanyaan yang sedang diproses: tunggu hingga selesai atau batalkan.',
       'lobo.argumento_invalido': 'Nilai tidak valid ({campo}).',
       'ia.combo_sin_confirmar':
         'Konfirmasikan bahwa Anda ingin menerapkan kombo ke berkas .env proyek.',

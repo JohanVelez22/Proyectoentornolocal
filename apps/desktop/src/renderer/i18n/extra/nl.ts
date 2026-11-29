@@ -95,6 +95,8 @@ export const nlExtra: TextosParciales = {
       'lobo.sin_modelo_local':
         'Er is geen lokaal Ollama-model beschikbaar: start Ollama en installeer een model, of kies een cloudprovider.',
       'lobo.sin_respuesta': 'De assistent gaf geen antwoord. Probeer het opnieuw.',
+      'lobo.demasiadas':
+        'Lobo heeft al vragen in behandeling: wacht tot ze klaar zijn of annuleer ze.',
       'lobo.argumento_invalido': 'Ongeldige waarde ({campo}).',
       'ia.combo_sin_confirmar':
         'Bevestig dat u de combo wilt toepassen op het .env-bestand van het project.',

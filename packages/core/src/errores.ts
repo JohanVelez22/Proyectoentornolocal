@@ -658,6 +658,7 @@ export const PARAMETROS_ERROR = {
   'lobo.nube_sin_confirmar': [],
   'lobo.sin_modelo_local': [],
   'lobo.sin_respuesta': [],
+  'lobo.demasiadas': [],
   'lobo.argumento_invalido': ['campo'],
   // correo: proveedores SMTP remotos (D22)
   'correo.auth': [],

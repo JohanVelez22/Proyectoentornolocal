@@ -177,6 +177,31 @@ describe('IPC de Lobo (F10)', () => {
     expect((await p).ok).toBe(true);
   });
 
+  it('como mucho dos preguntas a la vez: la tercera se rechaza con un error del catálogo', async () => {
+    const sueltas: (() => void)[] = [];
+    const { llamar, lobo } = montar(
+      () =>
+        new Promise((resolver) => {
+          sueltas.push(() => resolver({ estado: 'ok', texto: 'x' }));
+        }),
+    );
+    const id = (n: number): string => `a1b2c3d4-e5f6-4789-8abc-01234567890${n}`;
+    const p1 = llamar('lobo.preguntar', { ...PET, id: id(1) });
+    const p2 = llamar('lobo.preguntar', { ...PET, id: id(2) });
+    await vi.waitFor(() => expect(sueltas).toHaveLength(2));
+    const r3 = await llamar('lobo.preguntar', { ...PET, id: id(3) });
+    expect(r3.ok).toBe(false);
+    expect(r3.error?.codigo).toBe('lobo.demasiadas');
+    expect(lobo.preguntar).toHaveBeenCalledTimes(2);
+    for (const s of sueltas) s();
+    expect((await p1).ok && (await p2).ok).toBe(true);
+    // Liberado el cupo, vuelve a admitir.
+    const p4 = llamar('lobo.preguntar', { ...PET, id: id(4) });
+    await vi.waitFor(() => expect(sueltas).toHaveLength(3));
+    sueltas[2]!();
+    expect((await p4).ok).toBe(true);
+  });
+
   it('al cerrar la ventana se cancelan las preguntas en curso', async () => {
     let senal: AbortSignal | undefined;
     const { llamar, baja } = montar(

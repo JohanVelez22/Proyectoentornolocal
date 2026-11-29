@@ -946,6 +946,9 @@ function cloudflareNombre(n: NucleoIpc): NonNullable<NucleoIpc['tuneles']['cloud
   return c;
 }
 
+/** Preguntas de Lobo a la vez (cada una puede gastar tokens de la nube). */
+const MAX_PETICIONES_LOBO = 2;
+
 type Manejador = (nucleo: NucleoIpc, sistema: Contexto, ...args: unknown[]) => unknown;
 
 /** Tabla explícita: el renderer solo puede invocar estas rutas; cada una valida sus argumentos. */
@@ -1504,6 +1507,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const p = peticionLobo(peticion);
     if (s.peticionesLobo.has(p.id)) {
       throw new ErrorWolf('lobo.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    }
+    if (s.peticionesLobo.size >= MAX_PETICIONES_LOBO) {
+      throw new ErrorWolf('lobo.demasiadas', 'Lobo ya tiene preguntas en curso: espere o cancele.');
     }
     const ctl = new AbortController();
     s.peticionesLobo.set(p.id, ctl);

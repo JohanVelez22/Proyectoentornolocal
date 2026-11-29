@@ -136,6 +136,8 @@ export const en: Textos = {
       'lobo.sin_modelo_local':
         'No local Ollama model is available: start Ollama and install a model, or choose a cloud provider.',
       'lobo.sin_respuesta': 'The assistant returned no answer. Try again.',
+      'lobo.demasiadas':
+        'Lobo already has questions in progress: wait for them to finish or cancel them.',
       'lobo.argumento_invalido': 'Invalid value ({campo}).',
       'ia.combo_sin_confirmar':
         'Confirm that you want to apply the combo to the project .env file.',

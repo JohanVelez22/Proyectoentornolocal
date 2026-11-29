@@ -89,6 +89,7 @@ export const jaExtra: TextosParciales = {
       'lobo.sin_modelo_local':
         '利用できるローカルの Ollama モデルがありません。Ollama を起動してモデルをインストールするか、クラウドプロバイダーを選択してください。',
       'lobo.sin_respuesta': 'アシスタントから応答がありませんでした。もう一度お試しください。',
+      'lobo.demasiadas': 'Lobo は既に質問を処理中です。完了を待つか、キャンセルしてください。',
       'lobo.argumento_invalido': '無効な値です（{campo}）。',
       'ia.combo_sin_confirmar':
         'コンボをプロジェクトの .env ファイルに適用することを確認してください。',

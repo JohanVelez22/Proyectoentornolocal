@@ -96,6 +96,8 @@ export const ruExtra: TextosParciales = {
       'lobo.sin_modelo_local':
         'Локальная модель Ollama недоступна: запустите Ollama и установите модель либо выберите облачного провайдера.',
       'lobo.sin_respuesta': 'Ассистент не вернул ответ. Повторите попытку.',
+      'lobo.demasiadas':
+        'У Lobo уже есть вопросы в обработке: дождитесь их завершения или отмените их.',
       'lobo.argumento_invalido': 'Недопустимое значение ({campo}).',
       'ia.combo_sin_confirmar': 'Подтвердите, что хотите применить комбо к файлу .env проекта.',
       'ia.combo_datos_sensibles':

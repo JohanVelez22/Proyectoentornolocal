@@ -93,6 +93,7 @@ export const itExtra: TextosParciales = {
       'lobo.sin_modelo_local':
         'Nessun modello Ollama locale disponibile: avvii Ollama e installi un modello, oppure scelga un provider cloud.',
       'lobo.sin_respuesta': 'L’assistente non ha restituito alcuna risposta. Riprovi.',
+      'lobo.demasiadas': 'Lobo ha già domande in corso: attenda che terminino o le annulli.',
       'lobo.argumento_invalido': 'Valore non valido ({campo}).',
       'ia.combo_sin_confirmar': 'Confermi di voler applicare il combo al file .env del progetto.',
       'ia.combo_datos_sensibles':

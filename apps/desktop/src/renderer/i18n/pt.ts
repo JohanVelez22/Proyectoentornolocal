@@ -139,6 +139,7 @@ export const pt: Textos = {
       'lobo.sin_modelo_local':
         'Não há um modelo local do Ollama disponível: ligue o Ollama e instale um modelo, ou escolha um provedor na nuvem.',
       'lobo.sin_respuesta': 'O assistente não devolveu nenhuma resposta. Tente de novo.',
+      'lobo.demasiadas': 'O Lobo já tem perguntas em andamento: espere terminarem ou cancele-as.',
       'lobo.argumento_invalido': 'Dado inválido ({campo}).',
       'ia.combo_sin_confirmar': 'Confirme que quer aplicar o combo ao arquivo .env do projeto.',
       'ia.combo_datos_sensibles':

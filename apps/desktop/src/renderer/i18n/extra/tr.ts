@@ -89,6 +89,8 @@ export const trExtra: TextosParciales = {
       'lobo.sin_modelo_local':
         'Yerel bir Ollama modeli yok: Ollama’yı başlatıp bir model kurun veya bir bulut sağlayıcısı seçin.',
       'lobo.sin_respuesta': 'Asistan yanıt vermedi. Yeniden deneyin.',
+      'lobo.demasiadas':
+        'Lobo’nun zaten devam eden soruları var: bitmelerini bekleyin veya iptal edin.',
       'lobo.argumento_invalido': 'Geçersiz değer ({campo}).',
       'ia.combo_sin_confirmar': 'Komboyu projenin .env dosyasına uygulamak istediğinizi onaylayın.',
       'ia.combo_datos_sensibles':
