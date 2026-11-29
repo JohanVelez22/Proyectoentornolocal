@@ -36,6 +36,8 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'asistentes.cli_inactiva':
+        'Om {asistente} te verbinden is het commando wolf nodig: voeg het toe aan het PATH via Instellingen en probeer het opnieuw.',
       'cli.mcp_apagado':
         'De MCP-server van WolfCore Dev staat uit. Zet hem aan onder Instellingen › MCP-server en probeer het opnieuw.',
       'actualizador.sin_actualizacion':
@@ -2371,6 +2373,11 @@ export const nlExtra: TextosParciales = {
       'Wanneer u tabellen aanmaakt (bijvoorbeeld met de migraties van uw project), verschijnen ze hier.',
   },
   asistentes: {
+    conectadoPuente: 'Verbonden via de wolf mcp-brug: werkt zolang WolfCore Dev geopend is',
+    motivoSinCli:
+      'Het commando wolf is nodig: voeg het toe aan het PATH via Instellingen (sectie over het commando wolf) en detecteer opnieuw.',
+    notaPuente:
+      'Verbindt via de brug «wolf mcp»: het bestand bevat alleen het commando dat hem start, nooit het token, en het werkt ook als u het programma los opent. WolfCore Dev moet open zijn, met de MCP-server aan.',
     pestana: 'Assistenten koppelen',
     explicacion:
       'Door te koppelen kan uw AI-assistent (Claude, Codex…) uw WolfCore Dev-services bekijken en beheren; voor gevoelige acties wordt altijd om uw bevestiging gevraagd.',

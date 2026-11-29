@@ -32,6 +32,8 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'asistentes.cli_inactiva':
+        '{asistente} को जोड़ने के लिए wolf कमांड चाहिए: सेटिंग्स से इसे PATH में जोड़ें और फिर से प्रयास करें।',
       'cli.mcp_apagado':
         'WolfCore Dev का MCP सर्वर बंद है। इसे सेटिंग › MCP सर्वर में चालू करें और फिर से प्रयास करें।',
       'actualizador.sin_actualizacion':
@@ -2160,6 +2162,11 @@ export const hiExtra: TextosParciales = {
     vacioTexto: 'जब आप टेबल बनाएँगे (उदाहरण के लिए, अपने प्रोजेक्ट के माइग्रेशन से), वे यहाँ दिखेंगी।',
   },
   asistentes: {
+    conectadoPuente: 'wolf mcp ब्रिज से जुड़ा है: जब तक WolfCore Dev खुला है, यह काम करता है',
+    motivoSinCli:
+      'इसके लिए wolf कमांड चाहिए: सेटिंग्स (wolf कमांड वाला अनुभाग) से इसे PATH में जोड़ें और फिर से पहचानें।',
+    notaPuente:
+      'यह «wolf mcp» ब्रिज से जुड़ता है: फ़ाइल में केवल उसे चलाने वाला कमांड होता है, टोकन कभी नहीं, और प्रोग्राम को अलग से खोलने पर भी यह काम करता है। WolfCore Dev खुला होना चाहिए और MCP सर्वर चालू होना चाहिए।',
     pestana: 'असिस्टेंट कनेक्ट करें',
     explicacion:
       'कनेक्ट करने से आपका AI असिस्टेंट (Claude, Codex…) आपकी WolfCore Dev सेवाओं को देख और संभाल सकता है; संवेदनशील कार्यों के लिए हमेशा आपकी पुष्टि माँगी जाती है।',

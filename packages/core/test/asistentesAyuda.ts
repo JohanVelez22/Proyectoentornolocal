@@ -8,6 +8,8 @@ import { carpetaTemporal } from './temporales';
 export const TOKEN = 'token-mcp-FALSO-asistentes-00000000000000000000000';
 export const URL_MCP = 'http://127.0.0.1:47123/mcp';
 export const BOM = String.fromCharCode(0xfeff);
+/** Ruta falsa del cliente `wolf` (nunca se ejecuta): lo que va en `command` de Claude Desktop y Cursor. */
+export const WOLF_FALSO = path.win32.join('C:/Datos', 'WolfCoreDev', 'bin', 'cli', 'wolf.exe');
 
 export interface Montaje {
   as: Asistentes;
@@ -15,6 +17,8 @@ export interface Montaje {
   appdata: string;
   ruta(id: IdAsistente): string;
   instalados: Set<string>;
+  /** Lo que devuelve `comandoWolf` (null: el cliente `wolf` no está instalado). */
+  wolf: { comando: string | null };
 }
 
 export async function montar(): Promise<Montaje> {
@@ -22,12 +26,14 @@ export async function montar(): Promise<Montaje> {
   const appdata = await carpetaTemporal('pel-as-appdata-');
   const plat = new PlataformaFalsa({ carpetaInicio: inicio, carpetaConfigApps: appdata });
   const instalados = new Set<string>();
+  const wolf: { comando: string | null } = { comando: WOLF_FALSO };
   const as = new Asistentes({
     plataforma: plat,
     agentes: {
       estado: async () => [...instalados].map((id) => ({ id, instalado: true }) as never),
     },
     mcp: { url: async () => URL_MCP, token: async () => TOKEN },
+    cli: { comandoWolf: async () => wolf.comando },
     ahora: () => new Date(2026, 10, 27, 10, 0, 0),
   });
   const rutas: Record<IdAsistente, string> = {
@@ -41,7 +47,7 @@ export async function montar(): Promise<Montaje> {
     cursor: path.join(inicio, '.cursor', 'mcp.json'),
     'claude-desktop': path.join(appdata, 'Claude', 'claude_desktop_config.json'),
   };
-  return { as, inicio, appdata, ruta: (id) => rutas[id], instalados };
+  return { as, inicio, appdata, ruta: (id) => rutas[id], instalados, wolf };
 }
 
 export function escribir(ruta: string, texto: string): void {

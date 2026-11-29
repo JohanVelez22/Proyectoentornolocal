@@ -30,6 +30,8 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'asistentes.cli_inactiva':
+        '{asistente}을(를) 연결하려면 wolf 명령이 필요합니다. 설정에서 PATH에 추가한 뒤 다시 시도하십시오.',
       'cli.mcp_apagado':
         'WolfCore Dev의 MCP 서버가 꺼져 있습니다. 설정 › MCP 서버에서 켠 뒤 다시 시도하십시오.',
       'actualizador.sin_actualizacion':
@@ -2210,6 +2212,11 @@ export const koExtra: TextosParciales = {
     vacioTexto: '테이블을 만들면(예: 프로젝트 마이그레이션으로) 여기에 표시됩니다.',
   },
   asistentes: {
+    conectadoPuente: 'wolf mcp 브리지로 연결됨: WolfCore Dev가 열려 있는 동안 작동합니다',
+    motivoSinCli:
+      'wolf 명령이 필요합니다. 설정(wolf 명령 섹션)에서 PATH에 추가한 뒤 다시 감지하십시오.',
+    notaPuente:
+      '«wolf mcp» 브리지로 연결됩니다. 파일에는 실행 명령만 들어가며 토큰은 절대 들어가지 않고, 프로그램을 따로 열어도 작동합니다. WolfCore Dev가 열려 있고 MCP 서버가 켜져 있어야 합니다.',
     pestana: '어시스턴트 연결',
     explicacion:
       '연결하면 고객님의 AI 어시스턴트(Claude, Codex 등)가 WolfCore Dev 서비스를 확인하고 관리할 수 있습니다. 중요한 작업은 항상 고객님의 확인을 요청합니다.',

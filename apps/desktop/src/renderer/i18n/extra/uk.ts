@@ -41,6 +41,8 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'asistentes.cli_inactiva':
+        'Щоб підключити {asistente}, потрібна команда wolf: додайте її до PATH у налаштуваннях і повторіть спробу.',
       'cli.mcp_apagado':
         'MCP-сервер WolfCore Dev вимкнено. Увімкніть його в розділі «Налаштування › MCP-сервер» і повторіть спробу.',
       'actualizador.sin_actualizacion':
@@ -2338,6 +2340,11 @@ export const ukExtra: TextosParciales = {
     },
   },
   asistentes: {
+    conectadoPuente: 'Підключено через міст wolf mcp: працює, поки відкрито WolfCore Dev',
+    motivoSinCli:
+      'Потрібна команда wolf: додайте її до PATH у налаштуваннях (розділ команди wolf) і виконайте виявлення знову.',
+    notaPuente:
+      'Підключення йде через міст «wolf mcp»: у файлі лише команда запуску, ніколи не токен, і все працює, навіть якщо програму відкрити окремо. WolfCore Dev має бути відкрито, а MCP-сервер увімкнено.',
     pestana: 'Підключення асистентів',
     explicacion:
       'Після підключення Ваш ШІ-асистент (Claude, Codex…) зможе переглядати служби WolfCore Dev і керувати ними; для всього важливого завжди запитується Ваше підтвердження.',

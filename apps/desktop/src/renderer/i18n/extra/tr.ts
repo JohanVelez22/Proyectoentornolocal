@@ -34,6 +34,8 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'asistentes.cli_inactiva':
+        '{asistente} bağlamak için wolf komutu gerekir: Ayarlar’dan PATH’e ekleyin ve yeniden deneyin.',
       'cli.mcp_apagado':
         'WolfCore Dev MCP sunucusu kapalı. Ayarlar › MCP sunucusu bölümünden açın ve yeniden deneyin.',
       'actualizador.sin_actualizacion':
@@ -2256,6 +2258,11 @@ export const trExtra: TextosParciales = {
     vacioTexto: 'Tablolar oluşturduğunuzda (örneğin proje geçişlerinizle) burada görünecek.',
   },
   asistentes: {
+    conectadoPuente: 'wolf mcp köprüsüyle bağlı: WolfCore Dev açık olduğu sürece çalışır',
+    motivoSinCli:
+      'wolf komutu gerekiyor: Ayarlar’dan (wolf komutu bölümü) PATH’e ekleyin ve yeniden algılayın.',
+    notaPuente:
+      '«wolf mcp» köprüsü üzerinden bağlanır: dosyada yalnızca onu başlatan komut bulunur, belirteç asla yer almaz ve programı ayrıca açsanız da çalışır. WolfCore Dev açık olmalı ve MCP sunucusu etkin olmalıdır.',
     pestana: 'Asistanları bağla',
     explicacion:
       'Bağlandığında yapay zekâ asistanınız (Claude, Codex…) WolfCore Dev hizmetlerinizi görebilir ve yönetebilir; hassas olan her şey için her zaman onayınız istenir.',

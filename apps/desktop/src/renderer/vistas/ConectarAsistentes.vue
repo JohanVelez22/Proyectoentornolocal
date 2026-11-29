@@ -96,9 +96,11 @@ const tipoEstado = (a: EstadoAsistente): 'info' | 'warning' | 'error' | 'default
         : 'default';
 const textoEstado = (a: EstadoAsistente): string =>
   a.estado === 'conectado'
-    ? a.motivo === 'app_grafica'
-      ? t.conectadoAppGrafica
-      : t.conectado
+    ? a.puente
+      ? t.conectadoPuente
+      : a.motivo === 'app_grafica'
+        ? t.conectadoAppGrafica
+        : t.conectado
     : a.estado === 'instalado'
       ? t.instalado
       : a.estado === 'ilegible'
@@ -109,6 +111,7 @@ const notaFila = (a: EstadoAsistente): string | null => {
   if (a.estado === 'ilegible' && a.motivoIlegible) return t.motivoIlegible[a.motivoIlegible];
   if (a.motivo === 'solo_servidores_locales') return t.motivoLocales;
   if (a.motivo === 'app_grafica') return t.motivoAppGrafica;
+  if (a.motivo === 'sin_cli') return t.motivoSinCli;
   return null;
 };
 const puedeConectar = (a: EstadoAsistente): boolean =>
@@ -269,7 +272,9 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
           {{ t.finalesMezclados }}
         </NAlert>
         <p class="tenue">{{ t.copiaPrevia }}</p>
-        <p v-if="pedido.accion === 'conectar'" class="tenue">{{ t.notaVariable }}</p>
+        <p v-if="pedido.accion === 'conectar'" class="tenue">
+          {{ pedido.asistente.puente ? t.notaPuente : t.notaVariable }}
+        </p>
       </template>
     </NModal>
   </div>

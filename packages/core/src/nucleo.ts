@@ -1,7 +1,7 @@
 import type * as childProcess from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   Almacen,
@@ -180,6 +180,7 @@ import type { OperacionesCli, SolicitudCli } from './cli/ordenes';
 import { ConfirmadorCli } from './cli/confirmador';
 import { ServidorCli } from './cli/servidor';
 import {
+  NOMBRE_CMD,
   clienteCliInstalado,
   instalarClienteCli,
   quitarClienteCli,
@@ -1767,6 +1768,7 @@ export class Nucleo {
         plataforma: plat,
         agentes: { estado: () => nucleoRef.agentes.estado() },
         mcp: { url: () => nucleoRef.mcp.url(), token: () => nucleoRef.tokenMcp() },
+        cli: { comandoWolf: () => nucleoRef.comandoWolf() },
       }),
       ia: gestorIa,
       smtp: gestorSmtp,
@@ -3404,6 +3406,19 @@ export class Nucleo {
 
   /** Token del MCP en etc/credenciales.json (`mcp`); se genera la primera vez (32 bytes). */
   /** Token del MCP (solo para el entorno de un agente que abre el usuario; nunca se emite). */
+  /**
+   * Ruta absoluta del cliente `wolf` instalado (`wolf.exe` si existe, si no `wolf.cmd`), o null si
+   * no está. Es el `command` que Claude Desktop y Cursor ejecutan con el argumento `mcp`.
+   */
+  async comandoWolf(): Promise<string | null> {
+    for (const nombre of ['wolf.exe', NOMBRE_CMD]) {
+      const ruta = path.join(this.rutas.cliCliente(), nombre);
+      const info = await stat(ruta).catch(() => null);
+      if (info?.isFile()) return ruta;
+    }
+    return null;
+  }
+
   /**
    * Puente de `wolf mcp`: entrega un mensaje JSON-RPC al servidor MCP local (127.0.0.1) con el
    * token puesto aquí. El cliente de la CLI nunca ve el token ni lo escribe en ningún archivo. Con

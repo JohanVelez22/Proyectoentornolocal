@@ -41,6 +41,8 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'asistentes.cli_inactiva':
+        'Aby połączyć {asistente}, potrzebne jest polecenie wolf: proszę dodać je do PATH w Ustawieniach i spróbować ponownie.',
       'cli.mcp_apagado':
         'Serwer MCP WolfCore Dev jest wyłączony. Proszę włączyć go w Ustawienia › Serwer MCP i spróbować ponownie.',
       'actualizador.sin_actualizacion':
@@ -2365,6 +2367,11 @@ export const plExtra: TextosParciales = {
     },
   },
   asistentes: {
+    conectadoPuente: 'Połączono przez most wolf mcp: działa, dopóki WolfCore Dev jest otwarty',
+    motivoSinCli:
+      'Potrzebne jest polecenie wolf: proszę dodać je do PATH w Ustawieniach (sekcja polecenia wolf) i wykryć ponownie.',
+    notaPuente:
+      'Łączy się przez most «wolf mcp»: plik zawiera tylko polecenie, które go uruchamia, nigdy token, i działa także wtedy, gdy program zostanie otwarty osobno. WolfCore Dev musi być otwarty, z włączonym serwerem MCP.',
     pestana: 'Połącz asystentów',
     explicacion:
       'Po połączeniu asystent AI (Claude, Codex…) może przeglądać usługi WolfCore Dev i nimi zarządzać; każda wrażliwa operacja zawsze wymaga potwierdzenia.',

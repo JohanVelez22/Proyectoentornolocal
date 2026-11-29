@@ -41,6 +41,8 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'asistentes.cli_inactiva':
+        'Чтобы подключить {asistente}, нужна команда wolf: добавьте её в PATH в настройках и повторите попытку.',
       'cli.mcp_apagado':
         'MCP-сервер WolfCore Dev выключен. Включите его в разделе «Настройки › MCP-сервер» и повторите попытку.',
       'actualizador.sin_actualizacion':
@@ -2346,6 +2348,11 @@ export const ruExtra: TextosParciales = {
     },
   },
   asistentes: {
+    conectadoPuente: 'Подключено через мост wolf mcp: работает, пока открыт WolfCore Dev',
+    motivoSinCli:
+      'Нужна команда wolf: добавьте её в PATH в настройках (раздел команды wolf) и выполните обнаружение снова.',
+    notaPuente:
+      'Подключение идёт через мост «wolf mcp»: в файле только команда запуска, никогда не токен, и всё работает, даже если программу открыть отдельно. WolfCore Dev должен быть открыт, а MCP-сервер включён.',
     pestana: 'Подключение ассистентов',
     explicacion:
       'После подключения Ваш ИИ-ассистент (Claude, Codex…) сможет просматривать службы WolfCore Dev и управлять ими; для всего важного всегда запрашивается Ваше подтверждение.',

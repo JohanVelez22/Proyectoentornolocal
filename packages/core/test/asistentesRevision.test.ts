@@ -11,40 +11,138 @@ import path from 'node:path';
 import { parse as parseJsonc } from 'jsonc-parser';
 import { describe, expect, it } from 'vitest';
 import { editarConfigAgente } from '../src/agentes/configArchivo';
-import { aplicar, copias, escribir, leer, montar, TOKEN, URL_MCP } from './asistentesAyuda';
+import {
+  aplicar,
+  BOM,
+  copias,
+  escribir,
+  leer,
+  montar,
+  TOKEN,
+  URL_MCP,
+  WOLF_FALSO,
+} from './asistentesAyuda';
 
 // Revisión de D58: todo en carpetas falsas; nunca se lee ni se escribe una configuración real.
 
-describe('Cursor y Claude Desktop: «Conectar» desactivado', () => {
-  it('Cursor no se puede conectar (app gráfica), pero sí quitar y copiar', async () => {
+describe('Cursor y Claude Desktop: conexión por el puente wolf mcp (F3)', () => {
+  it('Cursor se conecta con command y args, sin URL, cabeceras ni token', async () => {
     const m = await montar();
-    escribir(m.ruta('cursor'), '{"mcpServers":{"wolfcore":{"url":"x"},"b":{"url":"y"}}}');
+    escribir(m.ruta('cursor'), '{"mcpServers":{"b":{"url":"y"}}}');
     const e = (await m.as.estado()).find((x) => x.id === 'cursor')!;
     expect(e).toMatchObject({
-      estado: 'conectado',
+      estado: 'instalado',
       compatible: true,
-      conectable: false,
-      motivo: 'app_grafica',
+      conectable: true,
+      variable: null,
     });
-    await expect(m.as.vistaPrevia('cursor', 'conectar')).rejects.toMatchObject({
-      codigo: 'asistentes.no_compatible',
+    expect(e.motivo).toBeUndefined();
+    await aplicar(m, 'cursor');
+    const t = leer(m.ruta('cursor'));
+    expect(JSON.parse(t)).toEqual({
+      mcpServers: { b: { url: 'y' }, wolfcore: { command: WOLF_FALSO, args: ['mcp'] } },
+    });
+    expect(t).not.toContain(TOKEN);
+    expect(t).not.toContain('Authorization');
+    expect(t).not.toContain('WOLFCORE_MCP_TOKEN');
+  });
+
+  it('Cursor con la entrada vieja de URL se reemplaza por la del puente y se puede quitar', async () => {
+    const m = await montar();
+    escribir(m.ruta('cursor'), '{"mcpServers":{"wolfcore":{"url":"x"},"b":{"url":"y"}}}');
+    const v = await m.as.vistaPrevia('cursor', 'conectar');
+    expect(v.variable).toBeNull();
+    await m.as.aplicar('cursor', 'conectar', v.huella, true);
+    expect(JSON.parse(leer(m.ruta('cursor'))).mcpServers.wolfcore).toEqual({
+      command: WOLF_FALSO,
+      args: ['mcp'],
     });
     await aplicar(m, 'cursor', 'quitar');
     expect(JSON.parse(leer(m.ruta('cursor')))).toEqual({ mcpServers: { b: { url: 'y' } } });
-    expect(await m.as.configuracion('cursor')).toContain('WOLFCORE_MCP_TOKEN');
   });
 
-  it('Claude Desktop: no compatible por servidores locales; el resto sí es conectable', async () => {
+  it('Claude Desktop conserva los otros servidores, la copia previa y escribe de forma atómica', async () => {
     const m = await montar();
-    const e = Object.fromEntries((await m.as.estado()).map((x) => [x.id, x]));
-    expect(e['claude-desktop']).toMatchObject({
-      compatible: false,
-      conectable: false,
-      motivo: 'solo_servidores_locales',
+    const original =
+      '{\n  "mcpServers": {\n    "otro": { "command": "npx", "args": ["-y", "paquete"] }\n  },\n  "globalShortcut": "Ctrl+Space"\n}\n';
+    escribir(m.ruta('claude-desktop'), original);
+    const v = await m.as.vistaPrevia('claude-desktop', 'conectar');
+    // La vista previa no escribe nada.
+    expect(leer(m.ruta('claude-desktop'))).toBe(original);
+    expect(v.lineas.some((l) => l.tipo === 'mas' && l.texto.includes('wolf.exe'))).toBe(true);
+    const r = await m.as.aplicar('claude-desktop', 'conectar', v.huella, true);
+    expect(r.cambiado).toBe(true);
+    const json = JSON.parse(leer(m.ruta('claude-desktop')));
+    expect(json.globalShortcut).toBe('Ctrl+Space');
+    expect(json.mcpServers.otro).toEqual({ command: 'npx', args: ['-y', 'paquete'] });
+    expect(json.mcpServers.wolfcore).toEqual({ command: WOLF_FALSO, args: ['mcp'] });
+    expect(leer(m.ruta('claude-desktop'))).not.toContain(TOKEN);
+    // Copia previa con el contenido original y sin restos temporales.
+    const copia = copias(m.ruta('claude-desktop'));
+    expect(copia).toHaveLength(1);
+    expect(leer(path.join(path.dirname(m.ruta('claude-desktop')), copia[0]!))).toBe(original);
+    expect(
+      readdirSync(path.dirname(m.ruta('claude-desktop'))).filter((n) => n.endsWith('.tmp')),
+    ).toEqual([]);
+  });
+
+  it('Claude Desktop con comentarios y BOM: se conservan', async () => {
+    const m = await montar();
+    escribir(
+      m.ruta('claude-desktop'),
+      `${BOM}{\n  // mis servidores\n  "mcpServers": { "otro": { "command": "x" } }\n}\n`,
+    );
+    const v = await m.as.vistaPrevia('claude-desktop', 'conectar');
+    await m.as.aplicar('claude-desktop', 'conectar', v.huella, true);
+    const t = leer(m.ruta('claude-desktop'));
+    expect(t.startsWith(BOM)).toBe(true);
+    expect(t).toContain('// mis servidores');
+    expect(t).toContain('"otro"');
+    expect(t).toContain(WOLF_FALSO.replace(/\\/g, '\\\\'));
+  });
+
+  it('Claude Desktop: si el archivo cambia entre la vista previa y aplicar, no escribe', async () => {
+    const m = await montar();
+    escribir(m.ruta('claude-desktop'), '{}');
+    const v = await m.as.vistaPrevia('claude-desktop', 'conectar');
+    escribir(m.ruta('claude-desktop'), '{"mcpServers":{"nuevo":{"command":"z"}}}');
+    await expect(m.as.aplicar('claude-desktop', 'conectar', v.huella, true)).rejects.toMatchObject({
+      codigo: 'asistentes.vista_desfasada',
     });
-    for (const id of ['claude-code', 'codex', 'opencode', 'hermes', 'gemini-cli', 'qwen-code']) {
-      expect(e[id]!.conectable, id).toBe(true);
-    }
+    expect(leer(m.ruta('claude-desktop'))).toBe('{"mcpServers":{"nuevo":{"command":"z"}}}');
+  });
+
+  it('sin confirmación no escribe, y con un archivo ilegible tampoco', async () => {
+    const m = await montar();
+    escribir(m.ruta('claude-desktop'), '{}');
+    const v = await m.as.vistaPrevia('claude-desktop', 'conectar');
+    await expect(
+      m.as.aplicar('claude-desktop', 'conectar', v.huella, false as never),
+    ).rejects.toMatchObject({ codigo: 'agentes.sin_confirmar' });
+    expect(leer(m.ruta('claude-desktop'))).toBe('{}');
+    escribir(m.ruta('claude-desktop'), '{ roto');
+    await expect(m.as.vistaPrevia('claude-desktop', 'conectar')).rejects.toMatchObject({
+      codigo: 'agentes.config_ilegible',
+    });
+    expect(leer(m.ruta('claude-desktop'))).toBe('{ roto');
+  });
+
+  it('el comando es el que da la plataforma, tal cual, aunque la ruta lleve espacios o tildes', async () => {
+    const m = await montar();
+    m.wolf.comando = path.win32.join(
+      'C:/Users/Ana Pérez',
+      'AppData',
+      'Local',
+      'WolfCoreDev',
+      'bin',
+      'cli',
+      'wolf.cmd',
+    );
+    escribir(m.ruta('claude-desktop'), '{}');
+    await aplicar(m, 'claude-desktop');
+    expect(JSON.parse(leer(m.ruta('claude-desktop'))).mcpServers.wolfcore.command).toBe(
+      m.wolf.comando,
+    );
   });
 });
 

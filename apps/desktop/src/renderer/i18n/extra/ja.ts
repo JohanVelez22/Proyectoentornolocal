@@ -31,6 +31,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'asistentes.cli_inactiva':
+        '{asistente} を接続するには wolf コマンドが必要です。設定から PATH に追加して、もう一度お試しください。',
       'cli.mcp_apagado':
         'WolfCore Dev の MCP サーバーはオフです。「設定 › MCP サーバー」でオンにして、もう一度お試しください。',
       'actualizador.sin_actualizacion':
@@ -2275,6 +2277,11 @@ export const jaExtra: TextosParciales = {
       'テーブルを作成すると（たとえばプロジェクトのマイグレーションで）、ここに表示されます。',
   },
   asistentes: {
+    conectadoPuente: 'wolf mcp ブリッジで接続済み: WolfCore Dev が開いている間は動作します',
+    motivoSinCli:
+      'wolf コマンドが必要です。設定（wolf コマンドのセクション）から PATH に追加して、もう一度検出してください。',
+    notaPuente:
+      '「wolf mcp」ブリッジ経由で接続します。ファイルには起動コマンドだけが書かれ、トークンは書かれません。プログラムを単独で開いても動作します。WolfCore Dev を開き、MCP サーバーをオンにしておく必要があります。',
     pestana: 'アシスタントを接続',
     explicacion:
       '接続すると、お使いの AI アシスタント（Claude、Codex など）が WolfCore Dev のサービスを確認して操作できるようになります。重要な操作では、必ずお客様の確認をお尋ねします。',

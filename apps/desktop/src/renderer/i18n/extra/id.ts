@@ -33,6 +33,8 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'asistentes.cli_inactiva':
+        'Untuk menghubungkan {asistente} diperlukan perintah wolf: tambahkan ke PATH dari Pengaturan lalu coba lagi.',
       'cli.mcp_apagado':
         'Server MCP WolfCore Dev mati. Nyalakan di Pengaturan › Server MCP lalu coba lagi.',
       'actualizador.sin_actualizacion':
@@ -2262,6 +2264,11 @@ export const idExtra: TextosParciales = {
       'Saat Anda membuat tabel (misalnya, dengan migrasi proyek Anda), tabel itu akan muncul di sini.',
   },
   asistentes: {
+    conectadoPuente: 'Terhubung melalui jembatan wolf mcp: berfungsi selama WolfCore Dev terbuka',
+    motivoSinCli:
+      'Perlu perintah wolf: tambahkan ke PATH dari Pengaturan (bagian perintah wolf) lalu deteksi ulang.',
+    notaPuente:
+      'Terhubung melalui jembatan «wolf mcp»: file hanya berisi perintah yang menjalankannya, tidak pernah token, dan tetap berfungsi meski program dibuka sendiri. WolfCore Dev harus terbuka dengan server MCP menyala.',
     pestana: 'Hubungkan asisten',
     explicacion:
       'Dengan menghubungkan, asisten AI Anda (Claude, Codex…) dapat melihat dan mengelola layanan WolfCore Dev Anda; hal yang sensitif selalu meminta konfirmasi Anda.',

@@ -36,6 +36,8 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'asistentes.cli_inactiva':
+        'Um {asistente} zu verbinden, wird der Befehl wolf benötigt: Fügen Sie ihn in den Einstellungen zum PATH hinzu und versuchen Sie es erneut.',
       'cli.mcp_apagado':
         'Der MCP-Server von WolfCore Dev ist ausgeschaltet. Schalten Sie ihn unter Einstellungen › MCP-Server ein und versuchen Sie es erneut.',
       'actualizador.sin_actualizacion':
@@ -2394,6 +2396,12 @@ export const deExtra: TextosParciales = {
       'Wenn Sie Tabellen erstellen (zum Beispiel mit den Migrationen Ihres Projekts), erscheinen sie hier.',
   },
   asistentes: {
+    conectadoPuente:
+      'Über die Brücke wolf mcp verbunden: funktioniert, solange WolfCore Dev geöffnet ist',
+    motivoSinCli:
+      'Es braucht den Befehl wolf: Fügen Sie ihn in den Einstellungen (Abschnitt zum Befehl wolf) zum PATH hinzu und erkennen Sie erneut.',
+    notaPuente:
+      'Die Verbindung läuft über die Brücke „wolf mcp“: Die Datei enthält nur den Befehl zum Starten, niemals das Token, und es funktioniert auch, wenn Sie das Programm separat öffnen. WolfCore Dev muss geöffnet und der MCP-Server eingeschaltet sein.',
     pestana: 'Assistenten verbinden',
     explicacion:
       'Durch das Verbinden kann Ihr KI-Assistent (Claude, Codex …) Ihre WolfCore-Dev-Dienste einsehen und steuern; bei allem Heiklen wird immer Ihre Bestätigung verlangt.',

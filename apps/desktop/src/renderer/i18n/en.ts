@@ -790,6 +790,8 @@ export const en: Textos = {
       'actualizador.fallo': 'The update could not be completed. Try again later.',
       'cli.mcp_apagado':
         'The WolfCore Dev MCP server is off. Turn it on in Settings › MCP server and try again.',
+      'asistentes.cli_inactiva':
+        'To connect {asistente} the wolf command is needed: add it to the PATH from Settings and try again.',
       'doctor.vcredist_ausente':
         'Microsoft Visual C++ 2015-2022 (x64) is missing: PHP and other services will not start without it.',
       'doctor.enlazador_msvc_ausente':
@@ -5382,6 +5384,11 @@ export const en: Textos = {
     },
   },
   asistentes: {
+    conectadoPuente: 'Connected through the wolf mcp bridge: it works while WolfCore Dev is open',
+    motivoSinCli:
+      'It needs the wolf command: add it to the PATH from Settings (the wolf command section) and detect again.',
+    notaPuente:
+      'It connects through the "wolf mcp" bridge: the file only holds the command that starts it, never the token, and it works even if you open the program on its own. WolfCore Dev must be open, with the MCP server turned on.',
     pestana: 'Connect assistants',
     explicacion:
       'Connecting lets your AI assistant (Claude, Codex…) see and manage your WolfCore Dev services; anything sensitive always asks for your confirmation.',

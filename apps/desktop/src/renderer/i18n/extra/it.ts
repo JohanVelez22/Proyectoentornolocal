@@ -35,6 +35,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'asistentes.cli_inactiva':
+        'Per collegare {asistente} serve il comando wolf: lo aggiunga al PATH da Impostazioni e riprovi.',
       'cli.mcp_apagado':
         'Il server MCP di WolfCore Dev è spento. Lo attivi in Impostazioni › Server MCP e riprovi.',
       'actualizador.sin_actualizacion':
@@ -2358,6 +2360,11 @@ export const itExtra: TextosParciales = {
       'Quando creerà delle tabelle (ad esempio con le migrazioni del suo progetto) compariranno qui.',
   },
   asistentes: {
+    conectadoPuente: 'Connesso tramite il ponte wolf mcp: funziona finché WolfCore Dev è aperto',
+    motivoSinCli:
+      'Serve il comando wolf: lo aggiunga al PATH da Impostazioni (sezione del comando wolf) e rilevi di nuovo.',
+    notaPuente:
+      'Si connette tramite il ponte «wolf mcp»: il file contiene solo il comando che lo avvia, mai il token, e funziona anche se apre il programma per conto suo. WolfCore Dev deve essere aperto, con il server MCP acceso.',
     pestana: 'Collega assistenti',
     explicacion:
       'Collegare permette al Suo assistente IA (Claude, Codex…) di vedere e gestire i Suoi servizi di WolfCore Dev; ciò che è delicato richiede sempre la Sua conferma.',

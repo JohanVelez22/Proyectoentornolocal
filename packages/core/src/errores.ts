@@ -665,6 +665,7 @@ export const PARAMETROS_ERROR = {
   'agentes.config_en_uso': ['archivo'],
   'asistentes.no_existe': [],
   'asistentes.no_instalado': ['asistente'],
+  'asistentes.cli_inactiva': ['asistente'],
   'asistentes.no_compatible': ['asistente'],
   'asistentes.enlace_rechazado': ['archivo'],
   'asistentes.vista_desfasada': [],

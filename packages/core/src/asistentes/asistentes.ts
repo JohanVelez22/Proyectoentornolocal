@@ -58,11 +58,12 @@ export type EstadoConexion = 'conectado' | 'instalado' | 'no-instalado' | 'ilegi
 export type AvisoVistaPrevia = 'comentarios_perdidos' | 'finales_mezclados';
 
 /**
- * Motivo por el que un cliente no se puede conectar todavía: solo admite servidores locales (su
- * archivo obligaría a guardar el token en claro) o es una aplicación gráfica que IA › Agentes no
- * sabe abrir con el token.
+ * Motivo por el que un cliente no se puede conectar ahora. `sin_cli`: Claude Desktop y Cursor se
+ * conectan por el puente `wolf mcp` y hace falta el cliente `wolf` instalado (Ajustes › CLI).
+ * `solo_servidores_locales` y `app_grafica` ya no los usa ningún cliente (eran de antes del
+ * puente); se conservan por los textos ya traducidos.
  */
-export type MotivoIncompatible = 'solo_servidores_locales' | 'app_grafica';
+export type MotivoIncompatible = 'solo_servidores_locales' | 'app_grafica' | 'sin_cli';
 
 export interface EstadoAsistente {
   id: IdAsistente;
@@ -83,6 +84,11 @@ export interface EstadoAsistente {
   formato: FormatoConfig;
   /** Variable de entorno de la que el cliente toma el token (null: no usa token). */
   variable: string | null;
+  /**
+   * Se conecta por el puente `wolf mcp` (stdio): su entrada es `command` + `args` y no lleva ni
+   * token ni variable; funciona con WolfCore Dev abierto, lo abra quien lo abra.
+   */
+  puente: boolean;
 }
 
 export interface VistaPrevia {
@@ -120,7 +126,22 @@ export interface DepsAsistentes {
   >;
   agentes: { estado(): Promise<Pick<EstadoAgente, 'id' | 'instalado'>[]> };
   mcp: { url(): Promise<string>; token(): Promise<string> };
+  /**
+   * Cliente `wolf` instalado: ruta absoluta de `wolf.exe` (o `wolf.cmd`) en la carpeta de datos, o
+   * null si no está. Es lo que van a ejecutar Claude Desktop y Cursor para el puente `wolf mcp`.
+   */
+  cli?: { comandoWolf(): Promise<string | null> };
   ahora?: () => Date;
+}
+
+/** Lo que la entrada de un cliente necesita saber del equipo. */
+interface ContextoEntrada {
+  comandoWolf: string | null;
+}
+
+/** Entrada del puente: el cliente lanza `wolf mcp` y habla con él por stdio. Sin token ni URL. */
+function entradaPuente(ctx: ContextoEntrada): ValorEntradaMcp | null {
+  return ctx.comandoWolf === null ? null : { command: ctx.comandoWolf, args: ['mcp'] };
 }
 
 interface DefAsistente {
@@ -148,8 +169,10 @@ interface DefAsistente {
    * lo ajeno no se altere al escribir.
    */
   huellaSoloEntrada?: boolean;
-  /** null: no se puede conectar todavía. */
-  entrada(url: string): ValorEntradaMcp | null;
+  /** null: no se puede conectar todavía (o, con `puente`, falta el cliente `wolf`). */
+  entrada(url: string, ctx: ContextoEntrada): ValorEntradaMcp | null;
+  /** Se conecta por el puente `wolf mcp`: nunca lleva token ni variable. */
+  puente?: boolean;
   /** Presente: «Conectar» queda desactivado por ese motivo. */
   motivo?: MotivoIncompatible;
   /** Ejecutables que delatan la instalación (además de la carpeta de configuración). */
@@ -227,15 +250,11 @@ const DEFS: Record<IdAsistente, DefAsistente> = {
     seccion: 'mcpServers',
     archivo: (p) => path.join(p.carpetaInicio(), '.cursor', 'mcp.json'),
     carpeta: (p) => path.join(p.carpetaInicio(), '.cursor'),
-    // Cursor expande `${env:NOMBRE}` en `url` y `headers`: el token no queda escrito.
-    entrada: (url) => ({
-      url,
-      headers: { Authorization: `Bearer \${env:${VARIABLE_TOKEN_MCP}}` },
-    }),
+    // Puente `wolf mcp` por stdio: Cursor lanza el comando y el token lo pone WolfCore Dev, así que
+    // no hay variable ni cabecera y funciona aunque Cursor se abra por fuera.
+    entrada: (_url, ctx) => entradaPuente(ctx),
+    puente: true,
     ejecutables: ['cursor'],
-    // Aplicación gráfica: el token solo existe en lo que abre WolfCore Dev y IA › Agentes no sabe
-    // abrir Cursor con él, así que conectarlo no serviría de nada. «Quitar» sigue permitido.
-    motivo: 'app_grafica',
   },
   'claude-desktop': {
     id: 'claude-desktop',
@@ -245,11 +264,10 @@ const DEFS: Record<IdAsistente, DefAsistente> = {
     archivo: (p) => path.join(p.carpetaConfigApps(), 'Claude', 'claude_desktop_config.json'),
     carpeta: (p) => path.join(p.carpetaConfigApps(), 'Claude'),
     raiz: (p) => p.carpetaConfigApps(),
-    // Su archivo solo admite servidores locales (`command`): sin una variable de entorno para
-    // cabeceras ni un lanzador propio de WolfCore Dev, no hay forma de conectarlo sin escribir
-    // el token en claro (prohibido).
-    entrada: () => null,
-    motivo: 'solo_servidores_locales',
+    // Su archivo solo admite servidores locales (`command`): el puente `wolf mcp` lo es y toma el
+    // token de la app, así que no se escribe ninguno.
+    entrada: (_url, ctx) => entradaPuente(ctx),
+    puente: true,
   },
 };
 
@@ -317,6 +335,14 @@ export class Asistentes {
     return DEFS[id as IdAsistente];
   }
 
+  private async contexto(): Promise<ContextoEntrada> {
+    try {
+      return { comandoWolf: (await this.d.cli?.comandoWolf()) ?? null };
+    } catch {
+      return { comandoWolf: null };
+    }
+  }
+
   private async existe(ruta: string): Promise<boolean> {
     return (await infoLstat(ruta).catch(() => null)) !== null;
   }
@@ -366,6 +392,7 @@ export class Asistentes {
 
   async estado(): Promise<EstadoAsistente[]> {
     const deAgentes = await this.instaladosPorAgentes();
+    const ctx = await this.contexto();
     return Promise.all(
       IDS_ASISTENTE.map(async (id) => {
         const def = DEFS[id];
@@ -378,18 +405,22 @@ export class Asistentes {
             : loc.ilegible
               ? 'ilegible'
               : 'instalado';
-        const compatible = def.entrada('') !== null;
+        // Con el puente, sin el cliente `wolf` es compatible pero no conectable todavía.
+        const sinCli = def.puente === true && def.entrada('', ctx) === null;
+        const compatible = def.puente === true || def.entrada('', ctx) !== null;
+        const motivo = sinCli ? 'sin_cli' : def.motivo;
         return {
           id,
           nombre: def.nombre,
           estado,
           compatible,
-          conectable: compatible && def.motivo === undefined,
-          ...(def.motivo ? { motivo: def.motivo } : {}),
+          conectable: compatible && motivo === undefined,
+          ...(motivo ? { motivo } : {}),
           ...(estado === 'ilegible' && loc.ilegible ? { motivoIlegible: loc.ilegible } : {}),
           archivoConfig: loc.archivo,
           formato: def.formato,
-          variable: compatible ? VARIABLE_TOKEN_MCP : null,
+          variable: compatible && def.puente !== true ? VARIABLE_TOKEN_MCP : null,
+          puente: def.puente === true,
         };
       }),
     );
@@ -408,7 +439,15 @@ export class Asistentes {
   private async calcular(id: string, accion: AccionAsistente) {
     const def = this.def(id);
     const url = await this.d.mcp.url();
-    const valor = def.entrada(url);
+    const ctx = await this.contexto();
+    const valor = def.entrada(url, ctx);
+    if (accion === 'conectar' && valor === null && def.puente === true) {
+      throw new ErrorWolf(
+        'asistentes.cli_inactiva',
+        `Para conectar ${def.nombre} hace falta el cliente wolf: agréguelo al PATH desde Ajustes.`,
+        { asistente: def.nombre },
+      );
+    }
     if (accion === 'conectar' && (valor === null || def.motivo !== undefined)) {
       throw new ErrorWolf(
         'asistentes.no_compatible',
@@ -442,7 +481,7 @@ export class Asistentes {
     const token = await this.d.mcp.token();
     const oculto = (t: string): string => (token.length >= 8 ? t.split(token).join('***') : t);
     const perdidos = comentarios(antes).filter((c) => !comentarios(nuevo).includes(c));
-    return { def, archivo, crudo, antes, nuevo, oculto, perdidos, token, calculo, opciones };
+    return { def, ctx, archivo, crudo, antes, nuevo, oculto, perdidos, token, calculo, opciones };
   }
 
   async vistaPrevia(id: IdAsistente, accion: AccionAsistente): Promise<VistaPrevia> {
@@ -462,7 +501,8 @@ export class Asistentes {
         l.tipo === 'omitido' ? l : { ...l, texto: enmascararLinea(l.texto) },
       ),
       avisos,
-      variable: c.def.entrada('x') === null ? null : VARIABLE_TOKEN_MCP,
+      variable:
+        c.def.puente === true || c.def.entrada('x', c.ctx) === null ? null : VARIABLE_TOKEN_MCP,
       huella: c.calculo.huella,
     };
   }
@@ -489,7 +529,9 @@ export class Asistentes {
     }
     const secreto = c.token.length >= 8 && c.antes.includes(c.token) ? c.token : undefined;
     const valor =
-      accion === 'conectar' ? (c.def.entrada(await this.d.mcp.url()) ?? undefined) : undefined;
+      accion === 'conectar'
+        ? (c.def.entrada(await this.d.mcp.url(), c.ctx) ?? undefined)
+        : undefined;
     const raiz = c.def.raiz ? c.def.raiz(this.d.plataforma) : this.d.plataforma.carpetaInicio();
     const r = await editarConfigAgente(
       c.archivo,
@@ -517,7 +559,14 @@ export class Asistentes {
   /** Fragmento para copiar a mano: lleva la variable del token, nunca el token. */
   async configuracion(id: IdAsistente): Promise<string> {
     const def = this.def(id);
-    const valor = def.entrada(await this.d.mcp.url());
+    const valor = def.entrada(await this.d.mcp.url(), await this.contexto());
+    if (valor === null && def.puente === true) {
+      throw new ErrorWolf(
+        'asistentes.cli_inactiva',
+        `Para conectar ${def.nombre} hace falta el cliente wolf: agréguelo al PATH desde Ajustes.`,
+        { asistente: def.nombre },
+      );
+    }
     if (valor === null) {
       throw new ErrorWolf(
         'asistentes.no_compatible',

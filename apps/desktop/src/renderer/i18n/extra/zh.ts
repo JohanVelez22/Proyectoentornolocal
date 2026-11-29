@@ -30,6 +30,8 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'asistentes.cli_inactiva':
+        '要连接 {asistente}，需要 wolf 命令：请在“设置”中将其添加到 PATH 后重试。',
       'cli.mcp_apagado': 'WolfCore Dev 的 MCP 服务器已关闭。请在“设置 › MCP 服务器”中开启后重试。',
       'actualizador.sin_actualizacion': '没有可用于该操作的就绪更新。请重新检查更新。',
       'actualizador.version_invalida': '指定的版本无效。',
@@ -2055,6 +2057,10 @@ export const zhExtra: TextosParciales = {
     vacioTexto: '创建表后（例如通过项目的迁移），它们会显示在这里。',
   },
   asistentes: {
+    conectadoPuente: '已通过 wolf mcp 桥接连接：WolfCore Dev 保持打开时可用',
+    motivoSinCli: '需要 wolf 命令：请在“设置”（wolf 命令部分）中将其添加到 PATH，然后重新检测。',
+    notaPuente:
+      '通过“wolf mcp”桥接连接：文件中只有启动它的命令，绝不包含令牌，即使单独打开该程序也能工作。WolfCore Dev 必须保持打开，并开启 MCP 服务器。',
     pestana: '连接助手',
     explicacion:
       '连接后，您的 AI 助手（Claude、Codex 等）就可以查看并管理您的 WolfCore Dev 服务；涉及敏感操作时，始终会请您确认。',

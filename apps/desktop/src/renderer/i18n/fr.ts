@@ -840,6 +840,8 @@ export const fr: Textos = {
       'actualizador.fallo': "La mise à jour n'a pas pu être terminée. Réessayez plus tard.",
       'cli.mcp_apagado':
         'Le serveur MCP de WolfCore Dev est arrêté. Démarrez-le dans Réglages › Serveur MCP et réessayez.',
+      'asistentes.cli_inactiva':
+        'Pour connecter {asistente}, la commande wolf est nécessaire : ajoutez-la au PATH depuis les Réglages et réessayez.',
       'doctor.vcredist_ausente':
         'Microsoft Visual C++ 2015-2022 (x64) manque : PHP et d’autres services ne démarrent pas sans lui.',
       'doctor.enlazador_msvc_ausente':
@@ -5558,6 +5560,12 @@ export const fr: Textos = {
     },
   },
   asistentes: {
+    conectadoPuente:
+      'Connecté par le pont wolf mcp : il fonctionne tant que WolfCore Dev est ouvert',
+    motivoSinCli:
+      'Il faut la commande wolf : ajoutez-la au PATH depuis les Réglages (section de la commande wolf) puis détectez à nouveau.',
+    notaPuente:
+      'Il se connecte par le pont « wolf mcp » : le fichier ne contient que la commande qui le lance, jamais le jeton, et il fonctionne même si vous ouvrez le programme de votre côté. WolfCore Dev doit être ouvert, avec le serveur MCP activé.',
     pestana: 'Connecter des assistants',
     explicacion:
       'Connecter permet à votre assistant IA (Claude, Codex…) de voir et de gérer vos services WolfCore Dev ; tout ce qui est sensible demande toujours votre confirmation.',

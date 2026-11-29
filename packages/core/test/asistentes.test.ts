@@ -2,7 +2,17 @@ import { mkdirSync, readdirSync, readFileSync, symlinkSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { IDS_ASISTENTE } from '../src/asistentes/asistentes';
-import { aplicar, BOM, copias, escribir, leer, montar, TOKEN, URL_MCP } from './asistentesAyuda';
+import {
+  aplicar,
+  BOM,
+  copias,
+  escribir,
+  leer,
+  montar,
+  TOKEN,
+  URL_MCP,
+  WOLF_FALSO,
+} from './asistentesAyuda';
 
 describe('Asistentes: clientes', () => {
   it('lista los nueve clientes en orden', () => {
@@ -29,7 +39,7 @@ describe('Asistentes: detección de estados', () => {
     expect(readdirSync(m.appdata)).toEqual([]);
   });
 
-  it('instalado sin conectar, conectado y no compatible', async () => {
+  it('instalado sin conectar y conectado', async () => {
     const m = await montar();
     m.instalados.add('codex');
     escribir(m.ruta('gemini-cli'), '{"mcpServers":{"wolfcore":{"url":"x"},"otro":{"url":"y"}}}');
@@ -38,8 +48,9 @@ describe('Asistentes: detección de estados', () => {
     expect(e['codex']!.estado).toBe('instalado');
     expect(e['gemini-cli']!.estado).toBe('conectado');
     expect(e['claude-desktop']!.estado).toBe('instalado');
-    expect(e['claude-desktop']!.compatible).toBe(false);
-    expect(e['claude-desktop']!.motivo).toBeTruthy();
+    expect(e['claude-desktop']!.compatible).toBe(true);
+    expect(e['claude-desktop']!.conectable).toBe(true);
+    expect(e['claude-desktop']!.motivo).toBeUndefined();
     expect(e['gemini-cli']!.compatible).toBe(true);
     expect(e['claude-code']!.estado).toBe('no-instalado');
   });
@@ -359,14 +370,17 @@ describe('Asistentes: confirmación, vista previa y token', () => {
     expect(readdirSync(m.inicio)).toEqual([]);
   });
 
-  it('Claude Desktop no es compatible: conectar falla y no escribe', async () => {
+  it('Claude Desktop sin el cliente wolf: conectar falla con cli_inactiva y no escribe', async () => {
     const m = await montar();
+    m.wolf.comando = null;
     escribir(m.ruta('claude-desktop'), '{}');
+    const e = (await m.as.estado()).find((x) => x.id === 'claude-desktop')!;
+    expect(e).toMatchObject({ compatible: true, conectable: false, motivo: 'sin_cli' });
     await expect(m.as.vistaPrevia('claude-desktop', 'conectar')).rejects.toMatchObject({
-      codigo: 'asistentes.no_compatible',
+      codigo: 'asistentes.cli_inactiva',
     });
     await expect(m.as.configuracion('claude-desktop')).rejects.toMatchObject({
-      codigo: 'asistentes.no_compatible',
+      codigo: 'asistentes.cli_inactiva',
     });
     expect(leer(m.ruta('claude-desktop'))).toBe('{}');
   });
@@ -392,9 +406,12 @@ describe('Asistentes: copiar configuración y carpeta', () => {
     expect(cursor).toContain('WOLFCORE_MCP_TOKEN');
     const codex = await m.as.configuracion('codex');
     expect(codex).toContain('[mcp_servers.wolfcore]');
-    for (const id of IDS_ASISTENTE.filter((x) => x !== 'claude-desktop')) {
+    for (const id of IDS_ASISTENTE) {
       expect(await m.as.configuracion(id)).not.toContain(TOKEN);
     }
+    // Claude Desktop y Cursor no llevan ni variable: solo el comando del puente.
+    const desktop = JSON.parse(await m.as.configuracion('claude-desktop')) as unknown;
+    expect(desktop).toEqual({ mcpServers: { wolfcore: { command: WOLF_FALSO, args: ['mcp'] } } });
   });
 
   it('carpetaConfig solo devuelve carpetas de la lista y que existan', async () => {
