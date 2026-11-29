@@ -57,11 +57,11 @@ La barra lateral izquierda agrupa las pantallas en tres bloques y un acceso fijo
 
 En la barra superior encontrará, de izquierda a derecha:
 
-1. El título de la pantalla actual.
-2. El buscador central (**Buscar o ejecutar un comando**, atajo `Ctrl+K`).
-3. El botón **Liberar memoria** (abre un menú con tres niveles: **Liviano**, **Moderado** y **Profundo**; ver [13 · Perfiles y ajustes](13-perfiles-y-ajustes.md)).
+1. Los botones **Atrás** y **Adelante** (también `Alt+←`, `Alt+→` y los botones laterales del ratón), que recorren las pantallas por las que ya pasó, y el título de la pantalla actual.
+2. El buscador central (**Buscar o ejecutar un comando**, atajo `Ctrl+K`). También encuentra secciones de este manual.
+3. El botón **Liberar memoria** (solo el icono de una memoria RAM; abre un menú con tres niveles: **Liviano**, **Moderado** y **Profundo**; ver [13 · Perfiles y ajustes](13-perfiles-y-ajustes.md)) y, a su lado, el botón **Liberar espacio en disco** (el icono de un disco), que abre la herramienta **Limpieza de disco** y le enseña la lista antes de borrar nada. Con el teclado, el texto de cada botón aparece al llegar con `Tab`.
 4. La campana de **Avisos** (abre el **Centro de avisos**).
-5. Los selectores rápidos de **Cambiar idioma** (muestra el código del idioma activo, por ejemplo `ES`; la interfaz está disponible en 16 idiomas, ver [13 · Perfiles y ajustes](13-perfiles-y-ajustes.md)) y **Cambiar tema** (Claro, Oscuro o Sistema).
+5. El botón de **Ayuda** (`?`, atajo `F1`), que abre este manual en el capítulo de la pantalla en la que está.
 6. La **pastilla de estado** global, siempre visible con un texto corto:
    - **Conectando…** mientras carga y **Sin conexión** si no hay conexión con el núcleo.
    - **Todo apagado** si no hay ningún servicio encendido.
@@ -91,7 +91,7 @@ Un flujo habitual en los primeros 5 minutos tras instalar WolfCore Dev:
 
 1. Pulse `Ctrl+K`, escriba `versiones` y entre en **Servicios → Versiones**.
 2. Instale **Nginx**, **PHP 8.4** y **Composer**.
-3. Pulse el botón de **Cambiar tema** en la barra superior para elegir tema **Oscuro**.
+3. Vaya a **Ajustes → Apariencia e idioma** (o pulse `Ctrl+K` y escriba `tema`) para elegir tema **Oscuro**.
 4. Vaya a **Ajustes → HTTPS** y pulse **Instalar autoridad** para confiar en los certificados locales `.test`.
 
 ## Si algo falla

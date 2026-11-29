@@ -4458,7 +4458,6 @@ export const uk: TextosParciales = {
       uk: 'Українська',
     },
     /** Aviso junto a los idiomas que no son es, en, pt ni fr (la traducción es automática y revisada). */
-    traduccionAutomatica: 'Машинний переклад, перевірено',
     acento: 'Колір акценту',
     acentos: {
       indigo: 'Індиго',

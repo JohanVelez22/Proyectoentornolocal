@@ -4,7 +4,7 @@
 
 - **Interfaz en 16 idiomas**
   - Español, English, Português, Français, Deutsch, Italiano, Русский, 简体中文, 日本語, 한국어, हिन्दी, Türkçe, Bahasa Indonesia, Polski, Nederlands y Українська.
-  - El selector (en **Ajustes → Apariencia e idioma** y en la barra superior) muestra cada idioma con su nombre nativo. Los doce que no son español, inglés, portugués ni francés llevan el aviso «Traducción automática revisada»; si falta algún texto, se ve en inglés.
+  - El selector (en **Ajustes → Apariencia e idioma** y en la paleta `Ctrl+K`) muestra cada idioma con su nombre nativo. Solo los de traducción parcial llevan el aviso «Traducción parcial»; si falta algún texto, se ve en inglés.
   - El menú de la bandeja, los diálogos y los avisos de Windows también cambian de idioma. La ayuda de `wolf` sigue disponible solo en español, inglés, portugués y francés.
 
 - **Inicio más claro**

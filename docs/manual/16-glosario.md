@@ -38,7 +38,7 @@ Este glosario explica en palabras sencillas los términos técnicos que aparecen
 - **Runtime:** lenguaje o herramienta de ejecución asignada a un proyecto (Node.js, Python, Java, .NET, Go, Rust, Bun, Deno, Zig, Kotlin, Dart, Ruby, Maven o Gradle) sin alterar el PATH global del sistema. Maven y Gradle se ejecutan con un JDK de WolfCore Dev.
 - **Servidor de ejemplo:** servidor local en `127.0.0.1`, accesible solo desde su equipo, al que apuntan los ejemplos de la **Guía HTTP** (botón **Probar**). Se apaga al salir o tras 10 minutos sin uso.
 - **Tailnet:** red privada creada con Tailscale entre sus propios dispositivos.
-- **Traducción automática revisada:** aviso que acompaña a los idiomas de la interfaz que no son español, inglés, portugués ni francés (los otros doce de los 16 disponibles). Son traducciones automáticas que se revisaron; si falta algún texto, se muestra en inglés.
+- **Traducción parcial:** aviso que acompaña a los seis idiomas de la interfaz que todavía no están completos (tiếng Việt, ไทย, Svenska, Čeština, Română y Ελληνικά). Lo que falta de traducir se muestra en inglés.
 - **Túnel:** conexión segura que expone temporalmente un sitio local a internet (Cloudflare, ngrok, Expose, Tailscale Funnel) o a su red privada (Tailscale Serve).
 - **Uso del disco:** herramienta de solo lectura que muestra qué ocupa espacio en una unidad o carpeta (árbol, carpetas, archivos y extensiones). No borra nada; para liberar espacio use **Limpieza de disco**.
 - **Vhost (Virtual Host):** archivo de configuración de Nginx que define cómo responder a un dominio `.test` concreto (carpeta raíz, versión de PHP, HTTPS y reglas propias).

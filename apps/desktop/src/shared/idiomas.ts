@@ -41,7 +41,7 @@ export const IDIOMAS: readonly InfoIdioma[] = [
   { id: 'el', nombreNativo: 'Ελληνικά', localeIntl: 'el-GR', parcial: true },
 ] satisfies readonly InfoIdioma[];
 
-/** Idiomas con traducción propia y completa: el resto son traducciones automáticas revisadas. */
+/** Idiomas con traducción propia y completa (el resto no llevan etiqueta, salvo los seis parciales). */
 export const IDIOMAS_BASE = ['es', 'en', 'pt', 'fr'] as const satisfies readonly IdiomaUi[];
 
 /** `true` en es, en, pt y fr, los idiomas completos y obligatorios. */

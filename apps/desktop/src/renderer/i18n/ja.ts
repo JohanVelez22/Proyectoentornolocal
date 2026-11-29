@@ -4433,7 +4433,6 @@ export const ja: TextosParciales = {
       uk: 'Українська',
     },
     /** Aviso junto a los idiomas que no son es, en, pt ni fr (la traducción es automática y revisada). */
-    traduccionAutomatica: '機械翻訳（確認済み）',
     acento: 'アクセントカラー',
     acentos: {
       indigo: 'インディゴ',

@@ -4479,7 +4479,6 @@ export const it: TextosParciales = {
       uk: 'Українська',
     },
     /** Aviso junto a los idiomas que no son es, en, pt ni fr (la traducción es automática y revisada). */
-    traduccionAutomatica: 'Traduzione automatica rivista',
     acento: 'Colore principale',
     acentos: {
       indigo: 'Indaco',

@@ -4533,7 +4533,6 @@ export const nl: TextosParciales = {
       uk: 'Українська',
     },
     /** Aviso junto a los idiomas que no son es, en, pt ni fr (la traducción es automática y revisada). */
-    traduccionAutomatica: 'Automatische vertaling, nagekeken',
     acento: 'Accentkleur',
     acentos: {
       indigo: 'Indigo',

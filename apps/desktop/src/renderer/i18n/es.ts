@@ -6789,7 +6789,6 @@ export const es = {
       el: 'Ελληνικά',
     },
     /** Aviso junto a los idiomas que no son es, en, pt ni fr (la traducción es automática y revisada). */
-    traduccionAutomatica: 'Traducción automática revisada',
     traduccionParcial: 'Traducción parcial',
     acento: 'Color de acento',
     acentos: {

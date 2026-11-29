@@ -4410,7 +4410,6 @@ export const ko: TextosParciales = {
       uk: 'Українська',
     },
     /** Aviso junto a los idiomas que no son es, en, pt ni fr (la traducción es automática y revisada). */
-    traduccionAutomatica: '기계 번역(검토됨)',
     acento: '강조 색상',
     acentos: {
       indigo: '인디고',

@@ -4337,7 +4337,6 @@ export const hi: TextosParciales = {
       uk: 'Українська',
     },
     /** Aviso junto a los idiomas que no son es, en, pt ni fr (la traducción es automática y revisada). */
-    traduccionAutomatica: 'मशीनी अनुवाद, समीक्षित',
     acento: 'एक्सेंट रंग',
     acentos: {
       indigo: 'इंडिगो',

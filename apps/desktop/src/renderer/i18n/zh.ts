@@ -4092,7 +4092,6 @@ export const zh: TextosParciales = {
       uk: 'Українська',
     },
     /** Aviso junto a los idiomas que no son es, en, pt ni fr (la traducción es automática y revisada). */
-    traduccionAutomatica: '机器翻译，已审校',
     acento: '强调色',
     acentos: {
       indigo: '靛蓝',

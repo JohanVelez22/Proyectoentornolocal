@@ -11,7 +11,7 @@ La pantalla **Ajustes** reúne todas las preferencias del entorno (tema, idioma,
 1. Abra **Ajustes** en la parte inferior de la barra lateral.
 2. En **Apariencia e idioma**:
    - Elija **Tema** (**Sistema**, **Claro** u **Oscuro**), **Idioma** y **Color de acento** (**Índigo**, **Azul**, **Verde**, **Violeta**, **Naranja**, **Rosa** o personalizado). Los cambios se aplican al instante y se guardan en este equipo.
-   - **Idioma:** la interfaz está disponible en **16 idiomas**, y cada uno se muestra con su nombre nativo para que pueda reconocerlo aunque la interfaz esté en otro: Español, English, Português, Français, Deutsch, Italiano, Русский, 简体中文, 日本語, 한국어, हिन्दी, Türkçe, Bahasa Indonesia, Polski, Nederlands y Українська. Puede cambiarlo aquí o con el botón **Cambiar idioma** de la barra superior. Los cuatro primeros (español, inglés, portugués y francés) tienen traducción propia y completa; los otros doce llevan junto a su nombre el aviso **Traducción automática revisada** (en el idioma que esté usando y, al pasar el cursor, en el propio idioma). Si a un idioma le falta algún texto, ese texto se muestra en inglés; la guía de HTTP y la de Git avisan **Sin traducción a este idioma: se muestra en inglés** cuando una entrada no está traducida.
+   - **Idioma:** la interfaz está disponible en **16 idiomas**, y cada uno se muestra con su nombre nativo para que pueda reconocerlo aunque la interfaz esté en otro: Español, English, Português, Français, Deutsch, Italiano, Русский, 简体中文, 日本語, 한국어, हिन्दी, Türkçe, Bahasa Indonesia, Polski, Nederlands y Українська. Puede cambiarlo aquí o con la paleta de comandos (`Ctrl+K`, escriba `idioma`). Además hay seis idiomas con traducción parcial (tiếng Việt, ไทย, Svenska, Čeština, Română y Ελληνικά); solo ellos llevan junto a su nombre el aviso **Traducción parcial** (en el idioma que esté usando y, al pasar el cursor, en el propio idioma). Si a un idioma le falta algún texto, ese texto se muestra en inglés; la guía de HTTP y la de Git avisan **Sin traducción a este idioma: se muestra en inglés** cuando una entrada no está traducida.
    - La primera vez que abre WolfCore Dev, el idioma se toma del idioma de su sistema si es uno de los 16; si no, se usa español. Al cambiar de idioma, el menú de la bandeja y los diálogos de la aplicación también cambian.
    - Pulse **Ver el recorrido** para repetir el **Recorrido de bienvenida**.
    - Active **Mostrar secciones avanzadas** si desea ver en la barra lateral pantallas menos habituales como **Contenedores**.
@@ -65,7 +65,7 @@ La tarjeta **Respaldo y perfiles** permite mover su entorno a otro equipo sin ex
 
 ### 4. Liberar memoria
 
-1. En la barra superior derecha, pulse **Liberar memoria**. Se abre un menú con tres niveles.
+1. En la barra superior derecha, pulse el botón **Liberar memoria** (el icono de una memoria RAM). Se abre un menú con tres niveles, cada uno con una línea que dice qué alcanza.
 2. Pase el ratón por un nivel (o enfóquelo con el teclado) para ver qué hace y cuánto liberaría. La cifra se calcula cada vez que abre el menú, con la memoria de ese momento:
    - **Liviano:** recorta la memoria de trabajo de WolfCore Dev y de lo que supervisa (sus servicios, instancias y procesos de proyecto); Windows la recarga cuando haga falta. No pide permiso de administrador.
    - **Moderado:** lo anterior, y además la de los programas abiertos que no son críticos. No cierra ninguno ni pide permiso de administrador.

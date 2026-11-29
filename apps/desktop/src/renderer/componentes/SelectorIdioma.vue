@@ -3,22 +3,15 @@ import { LanguageOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, useNotification } from 'naive-ui';
 import { computed, h } from 'vue';
 import { mensajeDeError } from '../composables/useAccion';
-import {
-  IDIOMAS,
-  diccionarios,
-  esIdiomaBase,
-  esIdiomaParcial,
-  idioma,
-  textos,
-  type Idioma,
-} from '../i18n';
+import { IDIOMAS, diccionarios, esIdiomaParcial, idioma, textos, type Idioma } from '../i18n';
 import { usePreferencias } from '../stores/preferencias';
 import MenuDesplegable from './MenuDesplegable.vue';
 
 /**
  * Idioma de la interfaz (registro IDIOMAS): botón con menú (barra superior) o lista (Ajustes).
- * Cada idioma va con su nombre nativo; los que no son es, en, pt ni fr llevan además el aviso
- * «Traducción automática revisada» en el idioma activo y, al pasar el cursor, en el propio.
+ * Cada idioma va con su nombre nativo; solo los seis de traducción parcial llevan además el aviso
+ * «Traducción parcial» en el idioma activo y, al pasar el cursor, en el propio. (Ya no hay una
+ * etiqueta para los que sí están completos.)
  */
 defineProps<{ compacto?: boolean }>();
 
@@ -26,16 +19,11 @@ const t = textos.preferencias;
 const preferencias = usePreferencias();
 const notification = useNotification();
 
-/** Aviso de un idioma automático, en el idioma activo; '' en los cuatro idiomas base. */
-const avisoDe = (i: Idioma): string =>
-  esIdiomaBase(i) ? '' : esIdiomaParcial(i) ? t.traduccionParcial : t.traduccionAutomatica;
+/** Aviso de un idioma parcial, en el idioma activo; '' en todos los demás. */
+const avisoDe = (i: Idioma): string => (esIdiomaParcial(i) ? t.traduccionParcial : '');
 /** El mismo aviso escrito en el propio idioma (para el `title`). */
 const avisoPropio = (i: Idioma): string =>
-  esIdiomaBase(i)
-    ? ''
-    : esIdiomaParcial(i)
-      ? diccionarios[i].preferencias.traduccionParcial
-      : diccionarios[i].preferencias.traduccionAutomatica;
+  esIdiomaParcial(i) ? diccionarios[i].preferencias.traduccionParcial : '';
 
 const opciones = computed(() =>
   IDIOMAS.map((i) => ({
