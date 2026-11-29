@@ -4,7 +4,7 @@
  * USUARIO desde su PC; no hay tokens en GitHub Actions ni en el repositorio).
  *
  *   $env:WOLF_CLAVE_PRIVADA = 'C:\Claves\wolfcore\wolfcore-publicacion.key.pem'
- *   node scripts/publicar-release.mjs --simular     # hace todo menos subir
+ *   node scripts/publicar-release.mjs --simular     # hace todo menos subir (--limpiar borra la carpeta temporal)
  *   node scripts/publicar-release.mjs               # y luego sube
  *
  * Pasos: comprueba árbol limpio, versión, clave pública embebida, `gh` y su sesión; compila el
@@ -21,6 +21,8 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   copyFileSync,
+  readdirSync,
+  statSync,
   existsSync,
   mkdtempSync,
   readFileSync,
@@ -36,8 +38,12 @@ import {
   armarNotas,
   clavePublicaEmbebida,
   confirmacionEsperada,
+  entornoSinClave,
+  entradasDeYml,
   etiquetaDe,
   firmaCoincide,
+  huellaCoincide,
+  instaladoresABorrar,
   listaArchivos,
   nombreDeRuta,
   repoDePublish,
@@ -60,7 +66,8 @@ function correr(programa, args, { heredar = false, env } = {}) {
     cwd: raiz,
     encoding: 'utf8',
     stdio: heredar ? 'inherit' : 'pipe',
-    env: env ?? process.env,
+    // Por omisión SIN la clave privada: solo `firmar-release.mjs` la recibe (se le pasa aparte).
+    env: env ?? entornoSinClave(process.env),
     shell: false,
   });
   return {
@@ -72,9 +79,13 @@ function correr(programa, args, { heredar = false, env } = {}) {
 
 const args = process.argv.slice(2);
 const simular = args.includes('--simular');
+const limpiar = args.includes('--limpiar');
 for (const a of args) {
-  if (a !== '--simular') abortar(`argumento desconocido «${a}». Solo existe --simular.`);
+  if (a !== '--simular' && a !== '--limpiar') {
+    abortar(`argumento desconocido «${a}». Existen --simular y --limpiar.`);
+  }
 }
+if (limpiar && !simular) abortar('--limpiar solo se usa junto con --simular.');
 
 console.log(simular ? 'MODO SIMULACIÓN: no se subirá nada.\n' : 'Publicación de una versión.\n');
 
@@ -136,9 +147,19 @@ if (!/not found/i.test(existente.salida)) {
 console.log(`Repositorio público: ${repo}`);
 console.log(`Versión: ${version} (rama ${rama}, commit ${commit})\n`);
 
-// 4. Compilar el instalador (npm.cmd necesita shell en Windows; el comando es fijo).
-for (const f of ['latest.yml', 'latest.yml.sig'])
+// 4. Compilar el instalador (npm.cmd necesita shell en Windows; el comando es fijo). Antes se
+// borran latest.yml, su firma y los instaladores de ESTA versión: nada viejo puede llegar a la subida.
+for (const f of ['latest.yml', 'latest.yml.sig']) {
   rmSync(path.join(carpetaRelease, f), { force: true });
+}
+if (existsSync(carpetaRelease)) {
+  const viejos = instaladoresABorrar(readdirSync(carpetaRelease), {
+    version,
+    nombreRemoto: `${producto.replace(/ /g, '-')}-Setup-${version}.exe`,
+    productName: producto,
+  });
+  for (const n of viejos) rmSync(path.join(carpetaRelease, n), { force: true });
+}
 console.log('Compilando el instalador de Windows (npm run dist:win)...\n');
 const compilar = spawnSync(
   esWindows ? 'npm run dist:win -w @pel/desktop' : 'npm',
@@ -147,6 +168,7 @@ const compilar = spawnSync(
     cwd: raiz,
     stdio: 'inherit',
     shell: esWindows,
+    env: entornoSinClave(process.env),
   },
 );
 if (compilar.status !== 0) abortar('falló la compilación del instalador.');
@@ -172,6 +194,22 @@ for (const a of plan) {
   origenes.set(a.remoto, hallado);
 }
 
+// 5b. El instalador elegido debe ser EXACTAMENTE el que describe latest.yml (sha512 y tamaño).
+{
+  const origen = origenes.get(plan[0].remoto);
+  const entrada = entradasDeYml(yml).find((e) => nombreDeRuta(e.url) === plan[0].remoto);
+  const real = {
+    sha512: createHash('sha512').update(readFileSync(origen)).digest('base64'),
+    size: statSync(origen).size,
+  };
+  if (!huellaCoincide(entrada, real)) {
+    abortar(
+      `el instalador ${path.basename(origen)} no coincide con el sha512 o el tamaño de latest.yml: ` +
+        'puede ser un instalador viejo o corrupto. Borre apps/desktop/release y vuelva a empezar.',
+    );
+  }
+}
+
 // 6. Firmar (la frase la pide firmar-release.mjs; aquí no se lee ni se imprime).
 console.log('\nFirmando latest.yml (le pedirá la frase de la clave de publicación)...');
 const firmado = correr(
@@ -179,7 +217,7 @@ const firmado = correr(
   [path.join(raiz, 'scripts', 'firmar-release.mjs'), rutaYml],
   {
     heredar: true,
-    env: { ...process.env, WOLF_CLAVE_PRIVADA: rutaClave },
+    env: { ...entornoSinClave(process.env), WOLF_CLAVE_PRIVADA: rutaClave },
   },
 );
 if (!firmado.ok) abortar('no se pudo firmar latest.yml.');
@@ -218,7 +256,16 @@ console.log(
 );
 
 if (simular) {
-  console.log(`\nSimulación terminada: no se subió nada. Archivos listos en ${temporal}`);
+  console.log('\nSimulación terminada: no se subió nada.');
+  if (limpiar) {
+    rmSync(temporal, { recursive: true, force: true });
+    console.log('Carpeta temporal borrada (--limpiar).');
+  } else {
+    console.log(
+      `Archivos listos en la carpeta temporal ${temporal}\n` +
+        'Ya no hacen falta: puede borrarla, o use --simular --limpiar para que se borre sola.',
+    );
+  }
   process.exit(0);
 }
 

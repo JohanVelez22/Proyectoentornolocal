@@ -7,7 +7,11 @@ import {
   armarNotas,
   clavePublicaEmbebida,
   confirmacionEsperada,
+  entornoSinClave,
+  entradasDeYml,
   firmaCoincide,
+  huellaCoincide,
+  instaladoresABorrar,
   listaArchivos,
   repoDePublish,
   repoValido,
@@ -169,5 +173,87 @@ describe('publicar-release: lógica pura', () => {
     expect(s).toContain('confirmacionEsperada');
     expect(s).not.toMatch(/GH_TOKEN|GITHUB_TOKEN/);
     expect(s).not.toContain('pedirFrase');
+  });
+
+  it('lee sha512 y tamaño de cada entrada de files de latest.yml (con LF o CRLF)', () => {
+    const lineas = [
+      'version: 0.1.0',
+      'files:',
+      '  - url: WolfCore-Dev-Setup-0.1.0.exe',
+      '    sha512: AbC+/=',
+      '    size: 123',
+      '  - url: otro.exe',
+      '    sha512: Zz',
+      '    size: 9',
+      'path: WolfCore-Dev-Setup-0.1.0.exe',
+      'sha512: AbC+/=',
+      '',
+    ];
+    const esperado = [
+      { url: 'WolfCore-Dev-Setup-0.1.0.exe', sha512: 'AbC+/=', size: 123 },
+      { url: 'otro.exe', sha512: 'Zz', size: 9 },
+    ];
+    expect(entradasDeYml(lineas.join('\n'))).toEqual(esperado);
+    expect(entradasDeYml(lineas.join('\r\n'))).toEqual(esperado);
+    expect(entradasDeYml('version: 1.0.0\n')).toEqual([]);
+  });
+
+  it('huellaCoincide exige el mismo sha512 y el mismo tamaño', () => {
+    const e = { url: 'a.exe', sha512: 'AAA', size: 10 };
+    expect(huellaCoincide(e, { sha512: 'AAA', size: 10 })).toBe(true);
+    expect(huellaCoincide(e, { sha512: 'AAB', size: 10 })).toBe(false);
+    expect(huellaCoincide(e, { sha512: 'AAA', size: 11 })).toBe(false);
+    expect(huellaCoincide(undefined, { sha512: 'AAA', size: 10 })).toBe(false);
+  });
+
+  it('antes de compilar se borran solo los instaladores y blockmaps de esa versión', () => {
+    const nombres = [
+      'WolfCore Dev Setup 0.1.0.exe',
+      'WolfCore Dev Setup 0.1.0.exe.blockmap',
+      'WolfCore-Dev-Setup-0.1.0.exe',
+      'WolfCore Dev Setup 0.0.9.exe',
+      'latest.yml',
+      'win-unpacked',
+    ];
+    expect(
+      instaladoresABorrar(nombres, {
+        version: '0.1.0',
+        nombreRemoto: 'WolfCore-Dev-Setup-0.1.0.exe',
+        productName: 'WolfCore Dev',
+      }).sort(),
+    ).toEqual([
+      'WolfCore Dev Setup 0.1.0.exe',
+      'WolfCore Dev Setup 0.1.0.exe.blockmap',
+      'WolfCore-Dev-Setup-0.1.0.exe',
+    ]);
+  });
+
+  it('la clave privada solo la recibe firmar-release.mjs: ni npm ni gh', () => {
+    const env = { PATH: '/bin', WOLF_CLAVE_PRIVADA: 'C:\\k.pem', OTRA: 'x' };
+    expect(entornoSinClave(env)).toEqual({ PATH: '/bin', OTRA: 'x' });
+    expect(env.WOLF_CLAVE_PRIVADA).toBeDefined();
+    const s = readFileSync(path.join(raiz, 'scripts', 'publicar-release.mjs'), 'utf8');
+    // npm run dist:win y gh se lanzan con el entorno sin la clave.
+    expect(s).toContain('entornoSinClave');
+    const usos = s.match(/WOLF_CLAVE_PRIVADA/g) ?? [];
+    expect(usos.length).toBeGreaterThan(0);
+    // correr() (gh y git), el npm de la compilación y el entorno de firmar-release.
+    expect(s.match(/entornoSinClave\(process\.env\)/g)?.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('la simulación avisa de la carpeta temporal y ofrece --limpiar', () => {
+    const s = readFileSync(path.join(raiz, 'scripts', 'publicar-release.mjs'), 'utf8');
+    expect(s).toContain('--limpiar');
+    expect(s).toMatch(/puede borrar/);
+  });
+
+  it('la URL de avisos de seguridad de la plantilla sale del repositorio público', () => {
+    const t = readFileSync(
+      path.join(raiz, 'publico', '.github', 'ISSUE_TEMPLATE', 'config.yml'),
+      'utf8',
+    );
+    expect(t).toContain(
+      `https://github.com/${REPO_PUBLICO_RELEASES.owner}/${REPO_PUBLICO_RELEASES.repo}/security/advisories/new`,
+    );
   });
 });

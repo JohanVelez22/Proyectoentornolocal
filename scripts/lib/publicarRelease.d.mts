@@ -33,3 +33,20 @@ export function argumentosGh(o: {
 }): string[];
 export function confirmacionEsperada(version: string, repo: string): string;
 export function nombreDeRuta(r: string): string;
+export interface EntradaYml {
+  url: string;
+  sha512: string;
+  size: number;
+}
+export function entradasDeYml(ymlTexto: string): EntradaYml[];
+export function huellaCoincide(
+  entrada: EntradaYml | undefined,
+  archivo: { sha512: string; size: number },
+): boolean;
+export function instaladoresABorrar(
+  nombres: string[],
+  datos: { version: string; nombreRemoto: string; productName: string },
+): string[];
+export function entornoSinClave(
+  env: Record<string, string | undefined>,
+): Record<string, string | undefined>;

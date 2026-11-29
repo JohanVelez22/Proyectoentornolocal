@@ -147,3 +147,60 @@ export const confirmacionEsperada = (version, repo) => `publicar ${etiquetaDe(ve
 
 /** Nombre de archivo (sin carpetas) de una ruta de `latest.yml`. */
 export const nombreDeRuta = (r) => path.posix.basename(String(r).replace(/\\/g, '/'));
+
+/** Entradas `files` de `latest.yml` (texto): `{ url, sha512, size }`. Sin dependencias de YAML. */
+export function entradasDeYml(ymlTexto) {
+  const lineas = String(ymlTexto).split(/\r?\n/);
+  const entradas = [];
+  let actual = null;
+  let dentro = false;
+  for (const l of lineas) {
+    if (/^files:\s*$/.test(l)) {
+      dentro = true;
+      continue;
+    }
+    if (!dentro) continue;
+    if (/^\S/.test(l)) break; // otra clave de primer nivel: termina `files`
+    const u = /^\s+-\s+url:\s*['"]?([^\s'"]+)['"]?\s*$/.exec(l);
+    if (u) {
+      actual = { url: u[1], sha512: '', size: NaN };
+      entradas.push(actual);
+      continue;
+    }
+    const h = /^\s+sha512:\s*['"]?([^\s'"]+)['"]?\s*$/.exec(l);
+    if (h && actual) actual.sha512 = h[1];
+    const t = /^\s+size:\s*(\d+)\s*$/.exec(l);
+    if (t && actual) actual.size = Number(t[1]);
+  }
+  return entradas;
+}
+
+/** ¿El archivo (`{ sha512 base64, size }`) es el que describe la entrada de `latest.yml`? */
+export function huellaCoincide(entrada, archivo) {
+  return (
+    !!entrada &&
+    entrada.sha512 !== '' &&
+    entrada.sha512 === archivo.sha512 &&
+    entrada.size === archivo.size
+  );
+}
+
+/**
+ * Archivos de `release/` (nombres) que se borran antes de compilar: instalador y blockmap de ESA
+ * versión, en ambos nombres posibles, para no subir uno viejo por error.
+ */
+export function instaladoresABorrar(nombres, datos) {
+  const propios = new Set(
+    listaArchivos(datos)
+      .filter((a) => a.tipo === 'instalador' || a.tipo === 'blockmap')
+      .flatMap((a) => a.locales),
+  );
+  return nombres.filter((n) => propios.has(n));
+}
+
+/** Copia del entorno SIN la clave privada: solo `firmar-release.mjs` la recibe. */
+export function entornoSinClave(env) {
+  const resto = { ...env };
+  delete resto.WOLF_CLAVE_PRIVADA;
+  return resto;
+}
