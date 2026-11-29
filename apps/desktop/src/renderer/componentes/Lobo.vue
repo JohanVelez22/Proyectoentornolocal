@@ -112,7 +112,14 @@ function alTeclaRaiz(e: KeyboardEvent): void {
 const colores = ref<Record<string, string>>({});
 function leerColores(): void {
   const c = getComputedStyle(document.body);
-  colores.value = { '--lobo-fondo': c.backgroundColor, '--lobo-texto': c.color };
+  // Los controles nativos (lista y casilla) toman el esquema del tema: oscuro si el fondo lo es.
+  const [r = 255, g = 255, b = 255] = (c.backgroundColor.match(/\d+(\.\d+)?/g) ?? []).map(Number);
+  const oscuro = r * 0.299 + g * 0.587 + b * 0.114 < 128;
+  colores.value = {
+    '--lobo-fondo': c.backgroundColor,
+    '--lobo-texto': c.color,
+    colorScheme: oscuro ? 'dark' : 'light',
+  };
 }
 
 watch(
