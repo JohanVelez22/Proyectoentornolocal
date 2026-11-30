@@ -1,0 +1,118 @@
+import { literalPowerShell } from './literalPowerShell';
+import { SALIDA_COPIA } from './hostsAdmin';
+import type { ResultadoEscritura } from './tipos';
+
+/**
+ * Pasos elevados de la guía de WSL y del cambio de edición de Windows (G3s). Un paso es un
+ * programa de una lista CERRADA de `System32` con argumentos fijos: nunca viene texto de la
+ * ventana ni de un archivo. El script elevado (un solo UAC) los corre en orden, cada uno con su
+ * ruta tomada de `[Environment]::SystemDirectory` (la API, no el PATH ni una variable), sin shell
+ * (`UseShellExecute = $false`), sin `Add-Type` y sin escribir en `%TEMP%`. Si un paso falla, se
+ * detiene y sale con `60 + índice`: así quien lo lanzó sabe qué se hizo y qué no.
+ */
+export const PROGRAMAS_ELEVADOS = ['wsl.exe', 'sc.exe', 'net.exe', 'changepk.exe'] as const;
+export type ProgramaElevado = (typeof PROGRAMAS_ELEVADOS)[number];
+
+export interface PasoElevado {
+  programa: ProgramaElevado;
+  args: string[];
+  /** Códigos de salida que cuentan como bien (por omisión, solo 0). */
+  ok?: readonly number[];
+}
+
+/** Salida del script elevado cuando falla el paso 0; el paso n sale con `BASE + n`. */
+export const BASE_SALIDA_PASO = 60;
+export const MAX_PASOS_ELEVADOS = 16;
+
+const ARGUMENTO = /^[A-Za-z0-9._=/-]{1,64}$/;
+
+export function validarPaso(p: PasoElevado): void {
+  if (!(PROGRAMAS_ELEVADOS as readonly string[]).includes(p.programa)) {
+    throw new Error(`Programa elevado no permitido: ${String(p.programa)}`);
+  }
+  for (const a of p.args) {
+    if (typeof a !== 'string' || !ARGUMENTO.test(a)) {
+      throw new Error(`Argumento elevado no permitido: ${JSON.stringify(a)}`);
+    }
+  }
+  for (const c of p.ok ?? []) {
+    if (!Number.isInteger(c) || c < 0 || c > 65535) throw new Error(`Código no válido: ${c}`);
+  }
+}
+
+export const comandoDePaso = (p: PasoElevado): string => [p.programa, ...p.args].join(' ');
+
+/** Script que corre ELEVADO. `limiteUnixMs`: si el permiso se contestó después, no hace nada. */
+export function scriptPasos(pasos: readonly PasoElevado[], limiteUnixMs: number | null): string {
+  if (pasos.length === 0 || pasos.length > MAX_PASOS_ELEVADOS) {
+    throw new Error('Cantidad de pasos elevados no válida');
+  }
+  pasos.forEach(validarPaso);
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    ...(limiteUnixMs === null
+      ? []
+      : [
+          `if ([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() -gt ${Math.floor(limiteUnixMs)}) { exit ${SALIDA_COPIA.vencido} }`,
+        ]),
+    // Solo .NET: el programa sale de la carpeta del sistema que da la API, se espera su final y
+    // se compara su código con los aceptados. Una excepción (no se pudo lanzar) cuenta como fallo.
+    'function Invoke-PasoWolf([string]$f, [string]$a, [int[]]$ok) {',
+    '  try {',
+    '    $i = [Diagnostics.ProcessStartInfo]::new([IO.Path]::Combine([Environment]::SystemDirectory, $f))',
+    '    $i.Arguments = $a',
+    '    $i.UseShellExecute = $false',
+    '    $i.CreateNoWindow = $true',
+    '    $p = [Diagnostics.Process]::Start($i)',
+    '    $p.WaitForExit()',
+    '    return ($ok -contains [int]$p.ExitCode)',
+    '  } catch { return $false }',
+    '}',
+    ...pasos.map(
+      (p, i) =>
+        `if (-not (Invoke-PasoWolf ${literalPowerShell(p.programa)} ${literalPowerShell(p.args.join(' '))} @(${(p.ok ?? [0]).join(', ')}))) { exit ${BASE_SALIDA_PASO + i} }`,
+    ),
+    'exit 0',
+  ].join('\n');
+}
+
+export type ResultadoPaso = 'ok' | 'fallo' | 'no-ejecutado' | 'desconocido';
+
+export interface RegistroPaso {
+  comando: string;
+  resultado: ResultadoPaso;
+}
+
+export type EstadoPasos =
+  | { tipo: 'ok' }
+  | { tipo: 'fallo'; indice: number }
+  /** El permiso se canceló o venció antes de empezar: no se ejecutó nada. */
+  | { tipo: 'nada' }
+  /** Se cortó a medias (plazo): no se sabe hasta dónde llegó. */
+  | { tipo: 'incierto' };
+
+export function registroDePasos(pasos: readonly PasoElevado[], e: EstadoPasos): RegistroPaso[] {
+  return pasos.map((p, i) => {
+    let resultado: ResultadoPaso;
+    switch (e.tipo) {
+      case 'ok':
+        resultado = 'ok';
+        break;
+      case 'fallo':
+        resultado = i < e.indice ? 'ok' : i === e.indice ? 'fallo' : 'no-ejecutado';
+        break;
+      case 'nada':
+        resultado = 'no-ejecutado';
+        break;
+      default:
+        resultado = 'desconocido';
+    }
+    return { comando: comandoDePaso(p), resultado };
+  });
+}
+
+/** Resultado de correr pasos elevados: cómo terminó y qué se hizo con cada uno. */
+export interface ResultadoPasosElevados {
+  resultado: ResultadoEscritura;
+  pasos: RegistroPaso[];
+}
