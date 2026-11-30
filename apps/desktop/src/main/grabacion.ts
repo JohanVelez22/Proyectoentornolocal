@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { constants } from 'node:fs';
+import { constants, realpath as realpathCb } from 'node:fs';
 import {
   copyFile,
   mkdir,
@@ -121,6 +121,10 @@ export interface DepsGrabacion {
   idioma(): IdiomaUi;
   ahora?(): Date;
   registrarError?(e: unknown): void;
+  /** Ruta real (enlaces y nombres cortos resueltos); por defecto `fs.realpath.native`. */
+  rutaReal?(ruta: string): Promise<string>;
+  /** ¿El sistema de archivos no distingue mayúsculas (Windows, macOS)? Por defecto, según el SO. */
+  sinDistinguirMayusculas?: boolean;
 }
 
 interface Sesion {
@@ -146,6 +150,8 @@ interface Sesion {
 }
 
 const MB = 1024 * 1024;
+const realpathNativo = (p: string): Promise<string> =>
+  new Promise((ok, ko) => realpathCb.native(p, (e, r) => (e ? ko(e) : ok(r))));
 const ESCRITURA = (): ErrorWolf =>
   new ErrorWolf('grabacion.escritura_fallo', 'No se pudo escribir la grabación en el disco.');
 const SIN_GRABACION = (): ErrorWolf =>
@@ -698,7 +704,7 @@ export class ServicioGrabacion {
     if (!path.isAbsolute(destino) || destino.includes('\0')) {
       throw new ErrorWolf('grabacion.destino_invalido', 'No se puede guardar en ese destino.');
     }
-    if (path.resolve(path.dirname(destino)) === path.resolve(this.deps.carpetaTemporal)) {
+    if (await this.estaEnCarpetaTemporal(destino)) {
       throw new ErrorWolf('grabacion.destino_invalido', 'No se puede guardar en ese destino.');
     }
     try {
@@ -715,6 +721,36 @@ export class ServicioGrabacion {
     await this.borrar(r.id);
     this.emitir();
     return { archivo: destino };
+  }
+
+  /**
+   * ¿El destino cae en la carpeta temporal o en una subcarpeta? Se compara el `realpath` de ambas
+   * (nombres cortos de Windows, enlaces) y, donde el disco no distingue mayúsculas, sin distinguirlas.
+   */
+  private async estaEnCarpetaTemporal(destino: string): Promise<boolean> {
+    const real = this.deps.rutaReal ?? realpathNativo;
+    const resolver = async (p: string): Promise<string> => {
+      // Un directorio que aún no existe se resuelve por su ancestro más cercano que sí existe.
+      let actual = path.resolve(p);
+      const resto: string[] = [];
+      for (;;) {
+        try {
+          return path.join(await real(actual), ...resto.reverse());
+        } catch {
+          const padre = path.dirname(actual);
+          if (padre === actual) return path.resolve(p);
+          resto.push(path.basename(actual));
+          actual = padre;
+        }
+      }
+    };
+    const insensible =
+      this.deps.sinDistinguirMayusculas ??
+      (process.platform === 'win32' || process.platform === 'darwin');
+    const norm = (p: string): string => (insensible ? p.toLowerCase() : p);
+    const tmp = norm(await resolver(this.deps.carpetaTemporal));
+    const dir = norm(await resolver(path.dirname(destino)));
+    return dir === tmp || dir.startsWith(tmp.endsWith(path.sep) ? tmp : tmp + path.sep);
   }
 
   copiarRuta(): Promise<void> {

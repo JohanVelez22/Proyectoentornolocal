@@ -491,6 +491,27 @@ describe('grabación: terminar, guardar y limpiar (G2g)', () => {
     expect(readdirSync(carpeta).some((f) => f.endsWith('.webm'))).toBe(true);
   });
 
+  it('rechaza un destino dentro de la carpeta temporal aunque llegue por nombre corto, otras mayúsculas o una subcarpeta', async () => {
+    const m = montar();
+    await empezar(m);
+    await m.s.trozo(emisor('g0'), bytes(10));
+    await m.s.reportar(emisor('g0'), { tipo: 'terminada', segundos: 1 });
+    // El sistema resuelve este directorio (nombre corto o enlace) a la carpeta temporal con otras
+    // mayúsculas; la carpeta temporal real se resuelve a sí misma.
+    const alias = path.join(destinoDir, 'ALIAS');
+    m.deps.rutaReal = async (p) => (p === alias ? carpeta.toUpperCase() : p);
+    m.deps.sinDistinguirMayusculas = true;
+    m.destino.valor = path.join(alias, 'x.webm');
+    await expect(m.s.guardar()).rejects.toMatchObject({ codigo: 'grabacion.destino_invalido' });
+    // Una subcarpeta (existente o no) de la temporal tampoco vale.
+    m.destino.valor = path.join(carpeta, 'sub', 'x.webm');
+    await expect(m.s.guardar()).rejects.toMatchObject({ codigo: 'grabacion.destino_invalido' });
+    // Sin mayúsculas equivalentes, otro nombre no es la carpeta temporal.
+    m.deps.sinDistinguirMayusculas = false;
+    m.destino.valor = path.join(destinoDir, 'bien.webm');
+    await expect(m.s.guardar()).resolves.toEqual({ archivo: path.join(destinoDir, 'bien.webm') });
+  });
+
   it('copiar la ruta y abrir la carpeta solo sirven con la grabación ya guardada', async () => {
     const m = montar();
     await empezar(m);
