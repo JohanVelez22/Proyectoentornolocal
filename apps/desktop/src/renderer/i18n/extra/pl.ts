@@ -55,7 +55,8 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
-      'red.red_cambio': 'Sieć zmieniła się podczas wyszukiwania, więc zostało ono zatrzymane. Wyszukaj ponownie.',
+      'red.red_cambio':
+        'Sieć zmieniła się podczas wyszukiwania, więc zostało ono zatrzymane. Wyszukaj ponownie.',
       'proyectos.paso_generar_no_omitible':
         'Kroków tworzących projekt oficjalnym poleceniem nie można pominąć.',
       'proyectos.sin_venv':

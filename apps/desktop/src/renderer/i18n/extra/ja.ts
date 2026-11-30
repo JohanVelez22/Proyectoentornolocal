@@ -45,7 +45,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
-      'red.red_cambio': '検索中にネットワークが変わったため、停止しました。もう一度検索してください。',
+      'red.red_cambio':
+        '検索中にネットワークが変わったため、停止しました。もう一度検索してください。',
       'proyectos.paso_generar_no_omitible':
         '公式コマンドでプロジェクトを作成する手順はスキップできません。',
       'proyectos.sin_venv':

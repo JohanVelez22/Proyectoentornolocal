@@ -106,7 +106,8 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
-      'red.red_cambio': 'Le réseau a changé pendant la recherche, elle a donc été arrêtée. Relancez-la.',
+      'red.red_cambio':
+        'Le réseau a changé pendant la recherche, elle a donc été arrêtée. Relancez-la.',
       'proyectos.paso_generar_no_omitible':
         'Les étapes qui créent le projet avec la commande officielle ne peuvent pas être ignorées.',
       'proyectos.sin_venv':
