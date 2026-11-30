@@ -141,7 +141,9 @@ describe('pantalla de Oh My Posh', () => {
   );
   it('usa solo los siete canales y nunca confirma «sin huella» ni importa nada de Node', () => {
     expect(fuente).not.toMatch(/confirmarSinHuella|from 'node:|require\(|process\./);
-    expect([...fuente.matchAll(/herramientas\.(\w+)\(/g)].map((m) => m[1]).sort()).toEqual([
+    expect(
+      [...new Set([...fuente.matchAll(/herramientas\.(\w+)\(/g)].map((m) => m[1]))].sort(),
+    ).toEqual([
       'ohMyPoshAbrirTerminal',
       'ohMyPoshAplicar',
       'ohMyPoshCorregirPolitica',
@@ -153,6 +155,10 @@ describe('pantalla de Oh My Posh', () => {
   });
   it('escribe solo lo que mostró la vista previa: aplicar usa la huella de la vista', () => {
     expect(fuente).toContain('ohMyPoshAplicar(perfil.value, accionVista.value, v.huella, true)');
+    // Con un tema elegido, el que se mostró en la vista previa (no el que se elija después).
+    expect(fuente).toContain(
+      'ohMyPoshAplicar(perfil.value, accionVista.value, v.huella, true, usado)',
+    );
   });
 });
 

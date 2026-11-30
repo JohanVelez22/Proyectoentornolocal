@@ -4424,6 +4424,103 @@ export const fr: Textos = {
   },
 
   herramientas: {
+    promptWsl: {
+      titulo: 'Dans WSL (Linux dans Windows)',
+      intro:
+        'Installez Oh My Zsh ou Oh My Bash dans une distribution WSL et choisissez son thème. Seul un bloc balisé est écrit dans votre .zshrc ou .bashrc, avec aperçu, copie datée et « Annuler ».',
+      sinWsl:
+        'WSL n’est pas encore prêt sur cet ordinateur : préparez-le d’abord avec l’outil « WSL ».',
+      sinDistros: 'WSL n’a encore aucune distribution installée.',
+      distro: 'Distribution',
+      programa: 'Programme',
+      usuario: 'Utilisateur Linux',
+      porDefecto: 'par défaut',
+      necesarios: 'Programmes nécessaires',
+      hay: 'Présent',
+      falta: 'Manquant',
+      faltan: (l: string) =>
+        `Manquent dans la distribution : ${l}. Installez-les dans un terminal WSL (ils demandent votre mot de passe Linux) puis revenez ici :`,
+      instalado: (n: string) => `${n} est installé pour cet utilisateur.`,
+      noInstalado: (n: string) => `${n} n’est pas installé pour cet utilisateur.`,
+      comandoOficial: 'Commande officielle qui sera exécutée dans la distribution :',
+      aplicar: 'Appliquer dans WSL',
+      confirmarTitulo: (n: string, d: string) => `Installer ${n} dans ${d}`,
+      confirmarTexto:
+        'L’installateur officiel affiché ci-dessus sera exécuté dans la distribution, sans droits d’administrateur. Il télécharge le programme depuis GitHub et, si vous avez déjà un fichier de configuration du shell, l’installateur en garde une copie avant d’en créer un nouveau. Cela peut prendre quelques minutes.',
+      confirmarSi: 'Oui, installer',
+      instalando: 'Installation… (cela peut prendre quelques minutes)',
+      instaladoOk: 'Installé. Vous pouvez maintenant choisir un thème.',
+      yaEstaba: 'Il était déjà installé.',
+      temas: 'Thème',
+      sinTemas: 'Les thèmes apparaissent une fois le programme installé.',
+      temaAyuda:
+        'Certains thèmes (agnoster, par exemple) nécessitent une Nerd Font dans le terminal.',
+      elegirTema: 'Choisissez un thème',
+      temaEnUso: (n: string) => `Thème utilisé : ${n}`,
+      quitar: 'Retirer le thème',
+      abrirTerminal: 'Ouvrir un nouveau terminal dans cette distribution',
+      sinUsuarios: 'Aucun utilisateur trouvé dans /home de cette distribution.',
+    },
+    fuenteTerm: {
+      titulo: 'Utiliser la police dans vos terminaux',
+      ayuda:
+        'Les terminaux ne changent pas de police tout seuls. Ici, on la définit dans Windows Terminal et VS Code en modifiant une seule clé de leur configuration ; rien d’autre n’est touché.',
+      fuente: 'Police à utiliser',
+      sinFuentes: 'Installez d’abord une Nerd Font dans la liste ci-dessus.',
+      sinArchivo:
+        'Sa configuration est introuvable (le programme n’est pas installé ou n’a jamais été ouvert).',
+      noEditable:
+        'Ce fichier ne peut pas être modifié en toute sécurité (une virgule ou une accolade cassée ?). Rien n’est écrit : vérifiez-le à la main.',
+      actual: (f: string) => `Police actuelle : ${f}`,
+      sinFuente: 'Aucune police définie',
+      usar: (n: string) => `Utiliser dans ${n}`,
+      propias: (n: number) =>
+        `Profils avec leur propre police : ${n}. Ceux-là ne prendront pas le changement.`,
+      yaUsa: 'Elle utilise déjà cette police.',
+      notaVsCode:
+        'Dans VS Code, la nouvelle police passe en premier et les anciennes restent en secours.',
+    },
+    temasOmp: {
+      titulo: 'Thème',
+      ayuda:
+        'Choisissez un thème officiel d’Oh My Posh. L’aperçu est approximatif : les vraies icônes sont dessinées par votre police Nerd Font.',
+      buscar: 'Rechercher un thème',
+      porOmision: 'Thème par défaut',
+      enUso: (n: string) => `Thème utilisé dans ce profil : ${n}`,
+      elegido: (n: string) => `Thème choisi : ${n}`,
+      sinResultados: 'Aucun thème ne correspond.',
+      faltan:
+        'Les thèmes officiels ne sont pas encore téléchargés (environ 150 Ko de la même version officielle, empreinte vérifiée).',
+      descargar: 'Télécharger les thèmes',
+      descargando: 'Téléchargement…',
+      alterados:
+        'Les thèmes téléchargés ont changé depuis leur téléchargement, ils ne sont donc pas utilisés. Téléchargez-les de nouveau.',
+      descargados: 'Thèmes téléchargés.',
+      siguiente:
+        'Après avoir choisi un thème, cliquez sur « Aperçu du profil » pour voir exactement ce qui sera écrit.',
+      lista: 'Thèmes disponibles',
+      aproximada: 'Vue approximative',
+      sinPrograma: 'Installez d’abord Oh My Posh pour choisir un thème.',
+    },
+    archivoAjeno: {
+      vistaPrevia: 'Aperçu de la modification',
+      leyenda:
+        'Les lignes marquées − sont supprimées et celles marquées + sont ajoutées ; tout le reste reste identique.',
+      sinCambios: 'C’est déjà ainsi : rien à modifier.',
+      escribir: 'Écrire la modification',
+      deshacer: 'Annuler',
+      deshacerAviso: (c: string) =>
+        `Cela ramène TOUT le fichier à sa dernière copie (${c}) : ce qui a changé ensuite est aussi annulé, comme le montre l’aperçu.`,
+      volverCopia: 'Revenir à la copie',
+      hecho: 'Terminé.',
+      hechoCopia: (c: string) => `Terminé. Copie de sauvegarde : ${c}`,
+      hechoDeshacer: 'Terminé : le fichier est revenu à sa dernière copie.',
+      nuevaTerminal:
+        'Ouvrez un nouveau terminal pour voir la modification : ceux qui sont déjà ouverts ne la prennent pas en compte.',
+      abrirNueva: 'Ouvrir un nouveau terminal',
+      archivo: 'Fichier',
+      diffEtiqueta: 'Différences du fichier',
+    },
     descomprimir: {
       estados: {
         enlace: 'non créé (lien)',
@@ -4491,7 +4588,7 @@ export const fr: Textos = {
     },
     promptTerminal: {
       intro:
-        'Le « prompt » est la ligne où vous saisissez vos commandes. Avec Oh My Posh, Oh My Zsh ou Oh My Bash, il s’affiche avec des couleurs, des icônes et des informations Git. Choisissez votre système et suivez les étapes : les commandes sont les commandes officielles et vous les collez dans votre terminal ; ce guide n’exécute rien de lui-même.',
+        'Un « prompt » est la ligne où vous saisissez vos commandes. Avec Oh My Posh, Oh My Zsh ou Oh My Bash, il s’affiche avec des couleurs, des icônes et des informations Git. Choisissez votre système et suivez les étapes : les commandes sont les commandes officielles et vous les collez dans votre terminal. Sous Windows, vous pouvez aussi le faire depuis WolfCore Dev, avec aperçu et confirmation.',
       sistema: 'Votre système',
       esteEquipo: 'Cet ordinateur',
       notaWsl:
@@ -4540,7 +4637,7 @@ export const fr: Textos = {
         'Si l’installateur a changé votre shell pour Zsh et que vous voulez revenir à Bash :',
       oficial: 'Sites officiels',
       aviso:
-        'Les commandes s’exécutent dans votre terminal, pas dans WolfCore Dev. Lisez-les avant de les coller : certaines téléchargent et exécutent un script du projet officiel.',
+        'Les commandes du guide s’exécutent dans votre terminal, pas dans WolfCore Dev : lisez-les avant de les coller, car certaines téléchargent et exécutent un script du projet officiel. Les boutons de WolfCore Dev (Windows uniquement) écrivent toujours avec aperçu et votre confirmation.',
     },
     fuentesNerd: {
       titulo: 'Choisir une Nerd Font',

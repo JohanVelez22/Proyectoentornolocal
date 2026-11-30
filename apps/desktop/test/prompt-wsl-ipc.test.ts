@@ -68,7 +68,7 @@ describe('canales de Oh My Zsh / Oh My Bash en WSL', () => {
   it('instalar no recibe nada más que esos tres datos aunque la ventana mande otros', async () => {
     const { nucleo, llamar } = montar();
     await llamar('promptWslInstalar', 'ohmyzsh', 'Ubuntu', true, 'rm -rf /', { comando: 'x' });
-    expect(nucleo.promptWslInstalar.mock.calls[0]).toEqual(['ohmyzsh', 'Ubuntu', true]);
+    expect(nucleo.promptWslInstalar!.mock.calls[0]).toEqual(['ohmyzsh', 'Ubuntu', true]);
   });
 
   it('el comando que se muestra y los temas usan solo nombres acotados', async () => {

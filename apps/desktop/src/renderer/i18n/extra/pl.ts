@@ -1224,6 +1224,98 @@ export const plExtra: TextosParciales = {
     hacerRespaldo: 'Wykonaj kopię zapasową teraz',
   },
   herramientas: {
+    promptWsl: {
+      titulo: 'W WSL (Linux wewnątrz Windows)',
+      intro:
+        'Zainstaluj Oh My Zsh lub Oh My Bash w dystrybucji WSL i wybierz motyw. Do Twojego .zshrc lub .bashrc trafia tylko oznaczony blok — z podglądem, kopią z datą i „Cofnij”.',
+      sinWsl:
+        'WSL nie jest jeszcze gotowy na tym komputerze: najpierw przygotuj go narzędziem „WSL”.',
+      sinDistros: 'W WSL nie zainstalowano jeszcze żadnej dystrybucji.',
+      distro: 'Dystrybucja',
+      programa: 'Program',
+      usuario: 'Użytkownik Linuksa',
+      porDefecto: 'domyślna',
+      necesarios: 'Wymagane programy',
+      hay: 'Jest',
+      falta: 'Brak',
+      faltan: (l: string) =>
+        `W dystrybucji brakuje: ${l}. Zainstaluj je w terminalu WSL (poproszą o hasło do Linuksa) i wróć tutaj:`,
+      instalado: (n: string) => `${n} jest zainstalowany dla tego użytkownika.`,
+      noInstalado: (n: string) => `${n} nie jest zainstalowany dla tego użytkownika.`,
+      comandoOficial: 'Oficjalne polecenie, które zostanie uruchomione w dystrybucji:',
+      aplicar: 'Zastosuj w WSL',
+      confirmarTitulo: (n: string, d: string) => `Zainstaluj ${n} w ${d}`,
+      confirmarTexto:
+        'Pokazany wyżej oficjalny instalator zostanie uruchomiony w dystrybucji bez uprawnień administratora. Pobiera program z GitHuba, a jeśli plik konfiguracji powłoki już istnieje, instalator sam zachowuje jego kopię przed utworzeniem nowego. Może to potrwać kilka minut.',
+      confirmarSi: 'Tak, zainstaluj',
+      instalando: 'Instalowanie… (może potrwać kilka minut)',
+      instaladoOk: 'Zainstalowano. Możesz teraz wybrać motyw.',
+      yaEstaba: 'Był już zainstalowany.',
+      temas: 'Motyw',
+      sinTemas: 'Motywy pojawią się po zainstalowaniu programu.',
+      temaAyuda: 'Niektóre motywy (np. agnoster) wymagają czcionki Nerd Font w terminalu.',
+      elegirTema: 'Wybierz motyw',
+      temaEnUso: (n: string) => `Używany motyw: ${n}`,
+      quitar: 'Usuń motyw',
+      abrirTerminal: 'Otwórz nowy terminal w tej dystrybucji',
+      sinUsuarios: 'W /home tej dystrybucji nie znaleziono użytkownika.',
+    },
+    fuenteTerm: {
+      titulo: 'Użyj czcionki w swoich terminalach',
+      ayuda:
+        'Terminale same nie zmieniają czcionki. Tutaj ustawia się ją w Windows Terminal i VS Code, zmieniając jeden klucz ustawień; reszta pozostaje nietknięta.',
+      fuente: 'Czcionka do użycia',
+      sinFuentes: 'Najpierw zainstaluj Nerd Font z listy powyżej.',
+      sinArchivo:
+        'Nie znaleziono ustawień (program nie jest zainstalowany albo nigdy go nie otwarto).',
+      noEditable:
+        'Tego pliku nie można bezpiecznie edytować (zepsuty przecinek lub nawias?). Nic nie jest zapisywane: sprawdź go ręcznie.',
+      actual: (f: string) => `Bieżąca czcionka: ${f}`,
+      sinFuente: 'Brak ustawionej czcionki',
+      usar: (n: string) => `Użyj w ${n}`,
+      propias: (n: number) => `Profile z własną czcionką: ${n}. Te nie przejmą zmiany.`,
+      yaUsa: 'Już używa tej czcionki.',
+      notaVsCode: 'W VS Code nowa czcionka trafia na początek, a poprzednie zostają jako zapasowe.',
+    },
+    temasOmp: {
+      titulo: 'Motyw',
+      ayuda:
+        'Wybierz oficjalny motyw Oh My Posh. Podgląd jest przybliżony: prawdziwe ikony rysuje Twoja czcionka Nerd Font.',
+      buscar: 'Szukaj motywu',
+      porOmision: 'Motyw domyślny',
+      enUso: (n: string) => `Motyw używany w tym profilu: ${n}`,
+      elegido: (n: string) => `Wybrany motyw: ${n}`,
+      sinResultados: 'Żaden motyw nie pasuje.',
+      faltan:
+        'Oficjalne motywy nie zostały jeszcze pobrane (ok. 150 KB z tego samego oficjalnego wydania, z weryfikacją sumy kontrolnej).',
+      descargar: 'Pobierz motywy',
+      descargando: 'Pobieranie…',
+      alterados:
+        'Pobrane motywy zmieniły się po pobraniu, więc nie są używane. Pobierz je ponownie.',
+      descargados: 'Motywy pobrane.',
+      siguiente:
+        'Po wybraniu motywu naciśnij „Podgląd profilu”, aby zobaczyć dokładnie, co zostanie zapisane.',
+      lista: 'Dostępne motywy',
+      aproximada: 'Widok przybliżony',
+      sinPrograma: 'Aby wybrać motyw, najpierw zainstaluj Oh My Posh.',
+    },
+    archivoAjeno: {
+      vistaPrevia: 'Podgląd zmiany',
+      leyenda: 'Wiersze z − są usuwane, a z + dodawane; reszta pozostaje bez zmian.',
+      sinCambios: 'Już tak jest: nie ma czego zmieniać.',
+      escribir: 'Zapisz zmianę',
+      deshacer: 'Cofnij',
+      deshacerAviso: (c: string) =>
+        `Cały plik wraca do ostatniej kopii (${c}): późniejsze zmiany też zostaną cofnięte, jak pokazuje podgląd.`,
+      volverCopia: 'Wróć do kopii',
+      hecho: 'Gotowe.',
+      hechoCopia: (c: string) => `Gotowe. Kopia zapasowa: ${c}`,
+      hechoDeshacer: 'Gotowe: plik wrócił do ostatniej kopii.',
+      nuevaTerminal: 'Otwórz nowy terminal, aby zobaczyć zmianę: już otwarte jej nie przejmują.',
+      abrirNueva: 'Otwórz nowy terminal',
+      archivo: 'Plik',
+      diffEtiqueta: 'Różnice w pliku',
+    },
     descomprimir: {
       estados: {
         enlace: 'nie powstanie (link)',
@@ -1290,7 +1382,7 @@ export const plExtra: TextosParciales = {
     },
     promptTerminal: {
       intro:
-        '„Prompt” to wiersz, w którym wpisuje Pan/Pani polecenia. Z Oh My Posh, Oh My Zsh lub Oh My Bash wyświetla się z kolorami, ikonami i informacjami o Git. Proszę wybrać system i wykonać kroki: polecenia są oficjalne, a Pan/Pani wkleja je do swojego terminala; ten przewodnik niczego nie uruchamia samodzielnie.',
+        '„Prompt” to linia, w której wpisujesz polecenia. Z Oh My Posh, Oh My Zsh lub Oh My Bash wygląda ona z kolorami, ikonami i danymi z Gita. Wybierz swój system i postępuj zgodnie z krokami: polecenia są oficjalne, a Ty wklejasz je do swojego terminala. W Windows możesz to zrobić także w WolfCore Dev, z podglądem i potwierdzeniem.',
       sistema: 'Używany system',
       esteEquipo: 'Ten komputer',
       notaWsl:
@@ -1339,7 +1431,7 @@ export const plExtra: TextosParciales = {
       volShell: 'Jeśli instalator zmienił Twoją powłokę na Zsh, a chcesz wrócić do Bash:',
       oficial: 'Oficjalne strony',
       aviso:
-        'Polecenia uruchamiają się w Twoim terminalu, a nie w WolfCore Dev. Przeczytaj je przed wklejeniem: niektóre pobierają i uruchamiają skrypt oficjalnego projektu.',
+        'Polecenia z przewodnika uruchamiają się w Twoim terminalu, nie w WolfCore Dev: przeczytaj je przed wklejeniem, bo niektóre pobierają i uruchamiają skrypt z oficjalnego projektu. Przyciski WolfCore Dev (tylko Windows) zawsze zapisują z podglądem i Twoim potwierdzeniem.',
     },
     contrasenas: {
       auditar: {

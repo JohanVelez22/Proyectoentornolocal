@@ -81,7 +81,21 @@ describe('estado y detalle', () => {
     await crearUsuario('maria', false);
     await mkdir(path.join(home('maria'), '.oh-my-bash'), { recursive: true });
     await mkdir(path.join(raiz, 'Ubuntu', 'home', 'lost+found'), { recursive: true });
+    await mkdir(path.join(raiz, 'Ubuntu', 'etc'), { recursive: true });
+    await writeFile(
+      path.join(raiz, 'Ubuntu', 'etc', 'passwd'),
+      [
+        'root:x:0:0:root:/root:/bin/bash',
+        'johan:x:1000:1000:,,,:/home/johan:/usr/bin/zsh',
+        'maria:x:1001:1001::/home/maria:/bin/bash',
+        'malo:x:1002:1002::/home/malo',
+      ].join('\n'),
+    );
     const d = await svc.detalle('Ubuntu');
+    expect(d.usuarios.map((u) => [u.nombre, u.shell])).toEqual([
+      ['johan', 'zsh'],
+      ['maria', 'bash'],
+    ]);
     expect(d).toMatchObject({
       distro: 'Ubuntu',
       predeterminado: 'johan',

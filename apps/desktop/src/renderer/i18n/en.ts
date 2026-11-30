@@ -4277,6 +4277,98 @@ export const en: Textos = {
   },
 
   herramientas: {
+    promptWsl: {
+      titulo: 'In WSL (Linux inside Windows)',
+      intro:
+        'Install Oh My Zsh or Oh My Bash inside a WSL distribution and pick its theme. Only a marked block is written to your .zshrc or .bashrc, with a preview, a dated copy and “Undo”.',
+      sinWsl: 'WSL is not ready on this computer yet: set it up first with the “WSL” tool.',
+      sinDistros: 'WSL has no distribution installed yet.',
+      distro: 'Distribution',
+      programa: 'Program',
+      usuario: 'Linux user',
+      porDefecto: 'default',
+      necesarios: 'Required programs',
+      hay: 'Found',
+      falta: 'Missing',
+      faltan: (l: string) =>
+        `Missing in the distribution: ${l}. Install them in a WSL terminal (they ask for your Linux password) and come back here:`,
+      instalado: (n: string) => `${n} is installed for this user.`,
+      noInstalado: (n: string) => `${n} is not installed for this user.`,
+      comandoOficial: 'Official command that will run inside the distribution:',
+      aplicar: 'Apply in WSL',
+      confirmarTitulo: (n: string, d: string) => `Install ${n} in ${d}`,
+      confirmarTexto:
+        'The official installer shown above will run inside the distribution, without administrator rights. It downloads the program from GitHub and, if you already have a shell configuration file, the installer itself keeps a copy before creating the new one. It may take a couple of minutes.',
+      confirmarSi: 'Yes, install',
+      instalando: 'Installing… (this can take a few minutes)',
+      instaladoOk: 'Installed. You can now pick a theme.',
+      yaEstaba: 'It was already installed.',
+      temas: 'Theme',
+      sinTemas: 'Themes appear once the program is installed.',
+      temaAyuda: 'Some themes (agnoster, for example) need a Nerd Font in the terminal.',
+      elegirTema: 'Pick a theme',
+      temaEnUso: (n: string) => `Theme in use: ${n}`,
+      quitar: 'Remove the theme',
+      abrirTerminal: 'Open a new terminal in this distribution',
+      sinUsuarios: 'No user was found in /home of this distribution.',
+    },
+    fuenteTerm: {
+      titulo: 'Use the font in your terminals',
+      ayuda:
+        'Terminals do not switch fonts on their own. Here you set it in Windows Terminal and VS Code by changing a single key of their settings; nothing else is touched.',
+      fuente: 'Font to use',
+      sinFuentes: 'Install a Nerd Font first from the list above.',
+      sinArchivo: 'Its settings were not found (the program is not installed or was never opened).',
+      noEditable:
+        'That file cannot be edited safely (a broken comma or brace?). Nothing is written: check it by hand.',
+      actual: (f: string) => `Current font: ${f}`,
+      sinFuente: 'No font set',
+      usar: (n: string) => `Use in ${n}`,
+      propias: (n: number) => `Profiles with their own font: ${n}. Those will not take the change.`,
+      yaUsa: 'It already uses this font.',
+      notaVsCode: 'In VS Code the new font goes first and the ones it had stay as fallbacks.',
+    },
+    temasOmp: {
+      titulo: 'Theme',
+      ayuda:
+        'Pick an official Oh My Posh theme. The preview is approximate: the real icons are drawn by your Nerd Font.',
+      buscar: 'Search for a theme',
+      porOmision: 'Default theme',
+      enUso: (n: string) => `Theme in use in this profile: ${n}`,
+      elegido: (n: string) => `Chosen theme: ${n}`,
+      sinResultados: 'No theme matches.',
+      faltan:
+        'The official themes have not been downloaded yet (about 150 KB from the same official release, with its checksum verified).',
+      descargar: 'Download the themes',
+      descargando: 'Downloading…',
+      alterados:
+        'The downloaded themes changed since they were downloaded, so they are not used. Download them again.',
+      descargados: 'Themes downloaded.',
+      siguiente:
+        'After choosing a theme, press “Profile preview” to see exactly what will be written.',
+      lista: 'Available themes',
+      aproximada: 'Approximate view',
+      sinPrograma: 'Install Oh My Posh first to pick a theme.',
+    },
+    archivoAjeno: {
+      vistaPrevia: 'Preview of the change',
+      leyenda:
+        'Lines marked − are removed and lines marked + are added; everything else stays the same.',
+      sinCambios: 'It is already like this: nothing to change.',
+      escribir: 'Write the change',
+      deshacer: 'Undo',
+      deshacerAviso: (c: string) =>
+        `This returns the WHOLE file to its latest copy (${c}): anything changed afterwards is reverted too, as the preview shows.`,
+      volverCopia: 'Go back to the copy',
+      hecho: 'Done.',
+      hechoCopia: (c: string) => `Done. Backup copy: ${c}`,
+      hechoDeshacer: 'Done: the file went back to its latest copy.',
+      nuevaTerminal:
+        'Open a new terminal to see the change: terminals that are already open do not pick it up.',
+      abrirNueva: 'Open a new terminal',
+      archivo: 'File',
+      diffEtiqueta: 'File differences',
+    },
     descomprimir: {
       estados: {
         enlace: 'not created (link)',
@@ -4343,7 +4435,7 @@ export const en: Textos = {
     },
     promptTerminal: {
       intro:
-        'A “prompt” is the line where you type your commands. With Oh My Posh, Oh My Zsh or Oh My Bash it shows colours, icons and Git information. Pick your system and follow the steps: the commands are the official ones and you paste them into your terminal; this guide does not run anything on its own.',
+        'A “prompt” is the line where you type your commands. With Oh My Posh, Oh My Zsh or Oh My Bash it shows colors, icons and Git details. Pick your system and follow the steps: the commands are the official ones and you paste them into your terminal. On Windows you can also do it from WolfCore Dev, with a preview and confirmation.',
       sistema: 'Your system',
       esteEquipo: 'This computer',
       notaWsl:
@@ -4391,7 +4483,7 @@ export const en: Textos = {
       volShell: 'If the installer switched your shell to Zsh and you want Bash back:',
       oficial: 'Official websites',
       aviso:
-        'The commands run in your terminal, not in WolfCore Dev. Read them before pasting: some download and run a script from the official project.',
+        'The commands in the guide run in your terminal, not in WolfCore Dev: read them before pasting, because some download and run a script from the official project. WolfCore Dev’s buttons (Windows only) always write with a preview and your confirmation.',
     },
     fuentesNerd: {
       titulo: 'Choose a Nerd Font',

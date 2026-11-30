@@ -1221,6 +1221,102 @@ export const itExtra: TextosParciales = {
     hacerRespaldo: 'Eseguire il backup ora',
   },
   herramientas: {
+    promptWsl: {
+      titulo: 'In WSL (Linux dentro Windows)',
+      intro:
+        'Installi Oh My Zsh o Oh My Bash in una distribuzione WSL e scelga il tema. Nel suo .zshrc o .bashrc viene scritto solo un blocco contrassegnato, con anteprima, copia con data e «Annulla».',
+      sinWsl:
+        'WSL non è ancora pronto su questo computer: lo prepari prima con lo strumento «WSL».',
+      sinDistros: 'WSL non ha ancora nessuna distribuzione installata.',
+      distro: 'Distribuzione',
+      programa: 'Programma',
+      usuario: 'Utente Linux',
+      porDefecto: 'predefinita',
+      necesarios: 'Programmi necessari',
+      hay: 'Presente',
+      falta: 'Manca',
+      faltan: (l: string) =>
+        `Mancano nella distribuzione: ${l}. Li installi in un terminale WSL (chiedono la sua password di Linux) e torni qui:`,
+      instalado: (n: string) => `${n} è installato per questo utente.`,
+      noInstalado: (n: string) => `${n} non è installato per questo utente.`,
+      comandoOficial: 'Comando ufficiale che verrà eseguito nella distribuzione:',
+      aplicar: 'Applica in WSL',
+      confirmarTitulo: (n: string, d: string) => `Installare ${n} in ${d}`,
+      confirmarTexto:
+        'L’installer ufficiale mostrato sopra verrà eseguito nella distribuzione, senza permessi di amministratore. Scarica il programma da GitHub e, se esiste già un file di configurazione della shell, l’installer ne conserva una copia prima di crearne uno nuovo. Può richiedere un paio di minuti.',
+      confirmarSi: 'Sì, installa',
+      instalando: 'Installazione… (può richiedere alcuni minuti)',
+      instaladoOk: 'Installato. Ora può scegliere un tema.',
+      yaEstaba: 'Era già installato.',
+      temas: 'Tema',
+      sinTemas: 'I temi compaiono quando il programma è installato.',
+      temaAyuda: 'Alcuni temi (agnoster, per esempio) richiedono un Nerd Font nel terminale.',
+      elegirTema: 'Scelga un tema',
+      temaEnUso: (n: string) => `Tema in uso: ${n}`,
+      quitar: 'Rimuovi il tema',
+      abrirTerminal: 'Apri un nuovo terminale in questa distribuzione',
+      sinUsuarios: 'Nessun utente trovato in /home di questa distribuzione.',
+    },
+    fuenteTerm: {
+      titulo: 'Usare il carattere nei suoi terminali',
+      ayuda:
+        'I terminali non cambiano carattere da soli. Qui lo imposta in Windows Terminal e VS Code modificando una sola chiave della configurazione; il resto non viene toccato.',
+      fuente: 'Carattere da usare',
+      sinFuentes: 'Installi prima un Nerd Font dall’elenco qui sopra.',
+      sinArchivo:
+        'La configurazione non è stata trovata (il programma non è installato o non è mai stato aperto).',
+      noEditable:
+        'Quel file non si può modificare in sicurezza (una virgola o una graffa rotta?). Non viene scritto nulla: lo controlli a mano.',
+      actual: (f: string) => `Carattere attuale: ${f}`,
+      sinFuente: 'Nessun carattere impostato',
+      usar: (n: string) => `Usa in ${n}`,
+      propias: (n: number) =>
+        `Profili con un proprio carattere: ${n}. Quelli non recepiranno la modifica.`,
+      yaUsa: 'Usa già questo carattere.',
+      notaVsCode:
+        'In VS Code il nuovo carattere va per primo e quelli precedenti restano come alternativa.',
+    },
+    temasOmp: {
+      titulo: 'Tema',
+      ayuda:
+        'Scelga un tema ufficiale di Oh My Posh. L’anteprima è approssimativa: le icone reali le disegna il suo carattere Nerd Font.',
+      buscar: 'Cerca un tema',
+      porOmision: 'Tema predefinito',
+      enUso: (n: string) => `Tema in uso in questo profilo: ${n}`,
+      elegido: (n: string) => `Tema scelto: ${n}`,
+      sinResultados: 'Nessun tema corrisponde.',
+      faltan:
+        'I temi ufficiali non sono ancora stati scaricati (circa 150 KB dalla stessa versione ufficiale, con impronta verificata).',
+      descargar: 'Scarica i temi',
+      descargando: 'Download in corso…',
+      alterados:
+        'I temi scaricati sono cambiati dopo il download, quindi non vengono usati. Li scarichi di nuovo.',
+      descargados: 'Temi scaricati.',
+      siguiente:
+        'Dopo aver scelto un tema, premi «Anteprima del profilo» per vedere esattamente cosa verrà scritto.',
+      lista: 'Temi disponibili',
+      aproximada: 'Vista approssimativa',
+      sinPrograma: 'Installi prima Oh My Posh per scegliere un tema.',
+    },
+    archivoAjeno: {
+      vistaPrevia: 'Anteprima della modifica',
+      leyenda:
+        'Le righe con − vengono rimosse e quelle con + vengono aggiunte; tutto il resto resta uguale.',
+      sinCambios: 'È già così: non c’è nulla da cambiare.',
+      escribir: 'Scrivi la modifica',
+      deshacer: 'Annulla',
+      deshacerAviso: (c: string) =>
+        `Questo riporta TUTTO il file alla sua ultima copia (${c}): anche ciò che è cambiato dopo viene annullato, come mostra l’anteprima.`,
+      volverCopia: 'Torna alla copia',
+      hecho: 'Fatto.',
+      hechoCopia: (c: string) => `Fatto. Copia di sicurezza: ${c}`,
+      hechoDeshacer: 'Fatto: il file è tornato alla sua ultima copia.',
+      nuevaTerminal:
+        'Apra un nuovo terminale per vedere la modifica: quelli già aperti non la recepiscono.',
+      abrirNueva: 'Apri un nuovo terminale',
+      archivo: 'File',
+      diffEtiqueta: 'Differenze del file',
+    },
     descomprimir: {
       estados: {
         enlace: 'non creato (collegamento)',
@@ -1285,7 +1381,7 @@ export const itExtra: TextosParciales = {
     },
     promptTerminal: {
       intro:
-        'Il «prompt» è la riga in cui si digitano i comandi. Con Oh My Posh, Oh My Zsh o Oh My Bash appare con colori, icone e informazioni su Git. Scelga il suo sistema e segua i passaggi: i comandi sono quelli ufficiali e li incolla nel suo terminale; questa guida non esegue nulla da sola.',
+        'Un «prompt» è la riga in cui scrive i comandi. Con Oh My Posh, Oh My Zsh o Oh My Bash appare con colori, icone e dati di Git. Scelga il suo sistema e segua i passaggi: i comandi sono quelli ufficiali e li incolla nel suo terminale. In Windows può farlo anche da WolfCore Dev, con anteprima e conferma.',
       sistema: 'Il suo sistema',
       esteEquipo: 'Questo computer',
       notaWsl:
@@ -1333,7 +1429,7 @@ export const itExtra: TextosParciales = {
       volShell: 'Se l’installatore ha cambiato la sua shell in Zsh e vuole tornare a Bash:',
       oficial: 'Siti ufficiali',
       aviso:
-        'I comandi vengono eseguiti nel suo terminale, non in WolfCore Dev. Li legga prima di incollarli: alcuni scaricano ed eseguono uno script del progetto ufficiale.',
+        'I comandi della guida vengono eseguiti nel suo terminale, non in WolfCore Dev: li legga prima di incollarli, perché alcuni scaricano ed eseguono uno script del progetto ufficiale. I pulsanti di WolfCore Dev (solo Windows) scrivono sempre con anteprima e la sua conferma.',
     },
     contrasenas: {
       auditar: {

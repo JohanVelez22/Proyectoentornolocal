@@ -5,7 +5,9 @@ import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
+import FuenteTerminales from './FuenteTerminales.vue';
 import SelectorFuentes from './SelectorFuentes.vue';
+import TemasOhMyPosh from './TemasOhMyPosh.vue';
 
 /**
  * Oh My Posh guiado (F6): instala el programa del release oficial (huella fijada en el catálogo),
@@ -13,6 +15,7 @@ import SelectorFuentes from './SelectorFuentes.vue';
  * No ejecuta el perfil. La fuente Nerd Font solo se detecta y se explica (no se instala).
  */
 const t = textos.herramientas.ohMyPosh;
+const ta = textos.herramientas.archivoAjeno;
 const { ejecutar, ocupado } = useAccion();
 
 /** Comando que la persona ejecuta si prefiere que el propio programa descargue la fuente. */
@@ -24,6 +27,11 @@ const perfil = ref<IdPerfilPowerShell>('ps5');
 const vista = ref<VistaOhMyPosh | null>(null);
 const accionVista = ref<'poner' | 'quitar'>('poner');
 const resultado = ref<string | null>(null);
+/** Tema oficial elegido (null: el de por omisión) y el que se mostró en la vista previa. */
+const tema = ref<string | null>(null);
+const temaVista = ref<string | null>(null);
+/** Cambia cuando se instala o quita una Nerd Font: el panel de las terminales vuelve a leer. */
+const versionFuentes = ref(0);
 
 const perfilActual = computed(() => estado.value?.perfiles.find((p) => p.id === perfil.value));
 const listo = computed(() => estado.value?.instalado === true && estado.value.integridad === 'ok');
@@ -55,18 +63,28 @@ function limpiar(): void {
 
 async function previsualizar(accion: 'poner' | 'quitar'): Promise<void> {
   resultado.value = null;
-  const v = await ejecutar('vista', () => api().herramientas.ohMyPoshVista(perfil.value, accion));
+  // El tema solo cuenta al poner el bloque; al quitarlo no hace falta.
+  const elegido = accion === 'poner' ? tema.value : null;
+  const v = await ejecutar('vista', () =>
+    elegido === null
+      ? api().herramientas.ohMyPoshVista(perfil.value, accion)
+      : api().herramientas.ohMyPoshVista(perfil.value, accion, elegido),
+  );
   if (v) {
     vista.value = v;
     accionVista.value = accion;
+    temaVista.value = elegido;
   }
 }
 
 async function aplicar(): Promise<void> {
   const v = vista.value;
   if (!v) return;
+  const usado = temaVista.value;
   const r = await ejecutar('aplicar', () =>
-    api().herramientas.ohMyPoshAplicar(perfil.value, accionVista.value, v.huella, true),
+    usado === null
+      ? api().herramientas.ohMyPoshAplicar(perfil.value, accionVista.value, v.huella, true)
+      : api().herramientas.ohMyPoshAplicar(perfil.value, accionVista.value, v.huella, true, usado),
   );
   if (!r) return;
   resultado.value = r.respaldo ? `${t.aplicado} ${t.copia(r.respaldo)}` : t.aplicado;
@@ -144,6 +162,8 @@ function copiarComando(): void {
     >
       {{ t.alterado }}
     </NAlert>
+
+    <TemasOhMyPosh v-model="tema" :listo="listo" :en-uso="perfilActual?.tema ?? null" />
 
     <section class="omp-bloque">
       <div class="herr-etiqueta">{{ t.perfil }}</div>
@@ -242,9 +262,16 @@ function copiarComando(): void {
       </div>
     </section>
 
-    <p v-if="resultado" class="herr-ok" role="status" data-testid="omp-resultado">
-      {{ resultado }}
-    </p>
+    <div v-if="resultado" class="omp-bloque">
+      <p class="herr-ok" role="status" data-testid="omp-resultado">
+        {{ resultado }}
+      </p>
+      <div class="herr-fila">
+        <NButton secondary data-testid="omp-terminal-nueva" @click="abrirTerminal">
+          {{ ta.abrirNueva }}
+        </NButton>
+      </div>
+    </div>
 
     <section class="omp-bloque">
       <div class="herr-etiqueta">{{ t.fuente }}</div>
@@ -282,7 +309,8 @@ function copiarComando(): void {
         <code class="omp-comando">{{ COMANDO_FUENTE }}</code>
         <NButton size="small" @click="copiarComando">{{ textos.acciones.copiar }}</NButton>
       </div>
-      <SelectorFuentes />
+      <SelectorFuentes @cambio="versionFuentes++" />
+      <FuenteTerminales :version="versionFuentes" />
     </section>
 
     <p class="herr-tenue">{{ t.nota }}</p>

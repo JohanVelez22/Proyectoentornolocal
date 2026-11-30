@@ -12,6 +12,8 @@ import { textos } from '../../i18n';
  * usuario. Quitar toca únicamente lo del usuario y pide confirmación. La vista previa usa la
  * propia fuente cuando está instalada; si no, la monoespaciada del sistema (y lo dice).
  */
+/** Se avisa al instalar o quitar una fuente (otros paneles vuelven a leer cuáles hay). */
+const emit = defineEmits<{ cambio: [] }>();
 const t = textos.herramientas.fuentesNerd;
 const message = useMessage();
 const dialog = useDialog();
@@ -36,6 +38,7 @@ async function instalar(id: string, nombre: string): Promise<void> {
   });
   if (ok) message.success(t.instaladaOk(nombre));
   await cargar();
+  emit('cambio');
 }
 
 function pedirQuitar(id: string, nombre: string): void {
@@ -54,6 +57,7 @@ function pedirQuitar(id: string, nombre: string): void {
       d.loading = false;
       if (ok) message.success(t.quitadaOk(nombre));
       await cargar();
+      emit('cambio');
     },
   });
 }

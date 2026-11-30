@@ -1173,6 +1173,98 @@ export const trExtra: TextosParciales = {
     hacerRespaldo: 'Şimdi yedek al',
   },
   herramientas: {
+    promptWsl: {
+      titulo: 'WSL’de (Windows içinde Linux)',
+      intro:
+        'Bir WSL dağıtımının içine Oh My Zsh veya Oh My Bash kurun ve temasını seçin. .zshrc veya .bashrc dosyanıza yalnızca işaretli bir blok yazılır; önizleme, tarihli kopya ve “Geri al” ile.',
+      sinWsl: 'WSL bu bilgisayarda henüz hazır değil: önce “WSL” aracıyla hazırlayın.',
+      sinDistros: 'WSL’de henüz kurulu bir dağıtım yok.',
+      distro: 'Dağıtım',
+      programa: 'Program',
+      usuario: 'Linux kullanıcısı',
+      porDefecto: 'varsayılan',
+      necesarios: 'Gerekli programlar',
+      hay: 'Var',
+      falta: 'Eksik',
+      faltan: (l: string) =>
+        `Dağıtımda eksik olanlar: ${l}. Bunları bir WSL terminalinde kurun (Linux parolanızı ister) ve buraya dönün:`,
+      instalado: (n: string) => `${n} bu kullanıcı için kurulu.`,
+      noInstalado: (n: string) => `${n} bu kullanıcı için kurulu değil.`,
+      comandoOficial: 'Dağıtımın içinde çalıştırılacak resmî komut:',
+      aplicar: 'WSL’de uygula',
+      confirmarTitulo: (n: string, d: string) => `${n} programını ${d} içine kur`,
+      confirmarTexto:
+        'Yukarıda gösterilen resmî kurulum programı, yönetici hakları olmadan dağıtımın içinde çalıştırılır. Programı GitHub’dan indirir; zaten bir kabuk yapılandırma dosyanız varsa yenisini oluşturmadan önce kurulum programı kendisi bir kopyasını saklar. Birkaç dakika sürebilir.',
+      confirmarSi: 'Evet, kur',
+      instalando: 'Kuruluyor… (birkaç dakika sürebilir)',
+      instaladoOk: 'Kuruldu. Artık bir tema seçebilirsiniz.',
+      yaEstaba: 'Zaten kuruluydu.',
+      temas: 'Tema',
+      sinTemas: 'Temalar, program kurulunca görünür.',
+      temaAyuda: 'Bazı temalar (örneğin agnoster) terminalde bir Nerd Font gerektirir.',
+      elegirTema: 'Bir tema seçin',
+      temaEnUso: (n: string) => `Kullanılan tema: ${n}`,
+      quitar: 'Temayı kaldır',
+      abrirTerminal: 'Bu dağıtımda yeni terminal aç',
+      sinUsuarios: 'Bu dağıtımın /home dizininde kullanıcı bulunamadı.',
+    },
+    fuenteTerm: {
+      titulo: 'Yazı tipini terminallerinizde kullanın',
+      ayuda:
+        'Terminaller yazı tipini kendiliğinden değiştirmez. Burada Windows Terminal ve VS Code ayarlarındaki tek bir anahtar değiştirilerek ayarlanır; başka hiçbir şeye dokunulmaz.',
+      fuente: 'Kullanılacak yazı tipi',
+      sinFuentes: 'Önce yukarıdaki listeden bir Nerd Font kurun.',
+      sinArchivo: 'Ayarları bulunamadı (program kurulu değil ya da hiç açılmadı).',
+      noEditable:
+        'Bu dosya güvenle düzenlenemiyor (bozuk bir virgül veya parantez mi?). Hiçbir şey yazılmaz: elle kontrol edin.',
+      actual: (f: string) => `Geçerli yazı tipi: ${f}`,
+      sinFuente: 'Yazı tipi belirlenmemiş',
+      usar: (n: string) => `${n} içinde kullan`,
+      propias: (n: number) => `Kendi yazı tipi olan profiller: ${n}. Bunlar değişikliği almaz.`,
+      yaUsa: 'Zaten bu yazı tipini kullanıyor.',
+      notaVsCode: 'VS Code’da yeni yazı tipi en başa gelir, eskiler yedek olarak kalır.',
+    },
+    temasOmp: {
+      titulo: 'Tema',
+      ayuda:
+        'Resmî bir Oh My Posh teması seçin. Önizleme yaklaşıktır: gerçek simgeleri Nerd Font yazı tipiniz çizer.',
+      buscar: 'Tema ara',
+      porOmision: 'Varsayılan tema',
+      enUso: (n: string) => `Bu profilde kullanılan tema: ${n}`,
+      elegido: (n: string) => `Seçilen tema: ${n}`,
+      sinResultados: 'Eşleşen tema yok.',
+      faltan:
+        'Resmî temalar henüz indirilmedi (aynı resmî sürümden yaklaşık 150 KB, özeti doğrulanır).',
+      descargar: 'Temaları indir',
+      descargando: 'İndiriliyor…',
+      alterados:
+        'İndirilen temalar indirildikten sonra değişti, bu yüzden kullanılmıyor. Yeniden indirin.',
+      descargados: 'Temalar indirildi.',
+      siguiente:
+        'Bir tema seçtikten sonra tam olarak neyin yazılacağını görmek için “Profil önizlemesi”ne basın.',
+      lista: 'Kullanılabilir temalar',
+      aproximada: 'Yaklaşık görünüm',
+      sinPrograma: 'Tema seçmek için önce Oh My Posh’u kurun.',
+    },
+    archivoAjeno: {
+      vistaPrevia: 'Değişiklik önizlemesi',
+      leyenda:
+        '− işaretli satırlar kaldırılır, + işaretli satırlar eklenir; geri kalan her şey aynı kalır.',
+      sinCambios: 'Zaten böyle: değiştirilecek bir şey yok.',
+      escribir: 'Değişikliği yaz',
+      deshacer: 'Geri al',
+      deshacerAviso: (c: string) =>
+        `Dosyanın TAMAMI son kopyasına (${c}) döner: sonradan yapılan değişiklikler de geri alınır, önizlemede görüldüğü gibi.`,
+      volverCopia: 'Kopyaya dön',
+      hecho: 'Tamam.',
+      hechoCopia: (c: string) => `Tamam. Yedek kopya: ${c}`,
+      hechoDeshacer: 'Tamam: dosya son kopyasına döndü.',
+      nuevaTerminal:
+        'Değişikliği görmek için yeni bir terminal açın: zaten açık olanlar bunu almaz.',
+      abrirNueva: 'Yeni terminal aç',
+      archivo: 'Dosya',
+      diffEtiqueta: 'Dosya farkları',
+    },
     descomprimir: {
       estados: {
         enlace: 'oluşturulmaz (bağlantı)',
@@ -1237,7 +1329,7 @@ export const trExtra: TextosParciales = {
     },
     promptTerminal: {
       intro:
-        '«Prompt», komutlarınızı yazdığınız satırdır. Oh My Posh, Oh My Zsh veya Oh My Bash ile renkler, simgeler ve Git bilgileriyle görünür. Sisteminizi seçin ve adımları izleyin: komutlar resmî olanlardır ve siz bunları kendi terminalinize yapıştırırsınız; bu kılavuz kendiliğinden hiçbir şey çalıştırmaz.',
+        '“İstem” (prompt), komutlarınızı yazdığınız satırdır. Oh My Posh, Oh My Zsh veya Oh My Bash ile renkler, simgeler ve Git bilgileriyle görünür. Sisteminizi seçin ve adımları izleyin: komutlar resmî olanlardır ve kendi terminalinize yapıştırırsınız. Windows’ta bunu WolfCore Dev içinden de önizleme ve onayla yapabilirsiniz.',
       sistema: 'Sisteminiz',
       esteEquipo: 'Bu bilgisayar',
       notaWsl:
@@ -1286,7 +1378,7 @@ export const trExtra: TextosParciales = {
       volShell: 'Yükleyici kabuğunuzu Zsh yaptıysa ve Bash’e dönmek istiyorsanız:',
       oficial: 'Resmî siteler',
       aviso:
-        'Komutlar WolfCore Dev’de değil, sizin terminalinizde çalışır. Yapıştırmadan önce okuyun: bazıları resmî projenin bir betiğini indirip çalıştırır.',
+        'Kılavuzdaki komutlar WolfCore Dev’de değil, sizin terminalinizde çalışır: yapıştırmadan önce okuyun, çünkü bazıları resmî projenin bir betiğini indirip çalıştırır. WolfCore Dev düğmeleri (yalnızca Windows) her zaman önizleme ve onayınızla yazar.',
     },
     contrasenas: {
       auditar: {

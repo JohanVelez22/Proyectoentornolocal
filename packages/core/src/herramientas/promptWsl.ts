@@ -1,4 +1,4 @@
-import { readdir, stat } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import type { EjecutarEnWsl } from '../plataforma/promptWslWin';
@@ -92,6 +92,8 @@ export interface ArchivoRcWsl {
 
 export interface UsuarioWsl {
   nombre: string;
+  /** Shell de inicio de sesión según /etc/passwd (`otro` si no es zsh ni bash; null si no se pudo leer). */
+  shell: 'zsh' | 'bash' | 'otro' | null;
   ohMyZsh: boolean;
   ohMyBash: boolean;
   zshrc: ArchivoRcWsl;
@@ -227,6 +229,21 @@ export class PromptWsl {
     return { existe: texto !== null, tema: null, texto };
   }
 
+  /** Shell de inicio de sesión de cada usuario (`/etc/passwd`, solo lectura, con tope de tamaño). */
+  private async shellsDe(distro: string): Promise<Map<string, 'zsh' | 'bash' | 'otro'>> {
+    const r = new Map<string, 'zsh' | 'bash' | 'otro'>();
+    const texto = await readFile(path.join(this.d.raiz(distro), 'etc', 'passwd'), 'utf8').catch(
+      () => '',
+    );
+    for (const l of texto.slice(0, 256 * 1024).split('\n')) {
+      const c = l.split(':');
+      if (c.length < 7 || !NOMBRE_USUARIO.test(c[0]!)) continue;
+      const sh = (c[6] ?? '').trim().split('/').pop();
+      r.set(c[0]!, sh === 'zsh' || sh === 'bash' ? sh : 'otro');
+    }
+    return r;
+  }
+
   async detalle(nombre: unknown): Promise<DetallePromptWsl> {
     const { ruta, distro } = await this.distro(nombre);
     let lineas: string[] = [];
@@ -242,6 +259,7 @@ export class PromptWsl {
     }
     const primero = lineas[0] ?? '';
     const hay = (p: string): boolean => lineas.slice(1).includes(p);
+    const shells = await this.shellsDe(distro.nombre);
     const usuarios: UsuarioWsl[] = [];
     for (const u of await this.nombresUsuario(distro.nombre)) {
       const home = this.carpetaUsuario(distro.nombre, u);
@@ -249,6 +267,7 @@ export class PromptWsl {
       const bash = await this.leerRc(home, PROGRAMA.ohmybash.rc);
       usuarios.push({
         nombre: u,
+        shell: shells.get(u) ?? null,
         ohMyZsh: await esDirectorio(path.join(home, PROGRAMA.ohmyzsh.carpeta)),
         ohMyBash: await esDirectorio(path.join(home, PROGRAMA.ohmybash.carpeta)),
         zshrc: { existe: zsh.existe, tema: temaDeBloqueShell(zsh.texto, 'ohmyzsh') },

@@ -26,12 +26,14 @@ import {
   type SistemaPrompt,
 } from '../../utilidades/guiaPrompts';
 import OhMyPosh from './OhMyPosh.vue';
+import PromptWsl from './PromptWsl.vue';
 
 /**
  * Prompt de terminal (G3s): guía con selector de sistema (Windows, macOS, Linux). Windows suma el
- * panel guiado de Oh My Posh (F6, que sí instala y escribe el perfil con sus comprobaciones);
- * Oh My Zsh y Oh My Bash son solo comandos oficiales para copiar y pegar: esta pantalla no los
- * ejecuta. Los comandos y las páginas oficiales salen de `utilidades/guiaPrompts.ts`.
+ * panel guiado de Oh My Posh (F6, que sí instala y escribe el perfil con sus comprobaciones, con
+ * tema oficial y fuente de las terminales) y el de WSL (G2t: Oh My Zsh y Oh My Bash dentro de una
+ * distribución, con confirmación). En macOS y Linux Oh My Zsh y Oh My Bash son solo comandos
+ * oficiales para copiar y pegar: la aplicación todavía no corre ahí y esta guía no los ejecuta. Los comandos y las páginas oficiales salen de `utilidades/guiaPrompts.ts`.
  */
 const t = textos.herramientas.promptTerminal;
 const tf = textos.herramientas.ohMyPosh;
@@ -150,6 +152,7 @@ function abrirSitio(url: string): void {
     <template v-if="sistema === 'windows'">
       <h3 class="titulo">{{ t.hacerloAqui }}</h3>
       <OhMyPosh />
+      <PromptWsl />
     </template>
 
     <component

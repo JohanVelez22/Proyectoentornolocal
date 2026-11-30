@@ -1158,6 +1158,96 @@ export const koExtra: TextosParciales = {
     hacerRespaldo: '지금 백업',
   },
   herramientas: {
+    promptWsl: {
+      titulo: 'WSL에서(Windows 안의 Linux)',
+      intro:
+        'WSL 배포판 안에 Oh My Zsh 또는 Oh My Bash를 설치하고 테마를 고르세요. .zshrc 또는 .bashrc에는 표시된 블록만 기록되며 미리보기, 날짜가 있는 백업, "실행 취소"가 제공됩니다.',
+      sinWsl: '이 컴퓨터에서는 WSL이 아직 준비되지 않았습니다. 먼저 "WSL" 도구로 준비하세요.',
+      sinDistros: 'WSL에 아직 설치된 배포판이 없습니다.',
+      distro: '배포판',
+      programa: '프로그램',
+      usuario: 'Linux 사용자',
+      porDefecto: '기본',
+      necesarios: '필요한 프로그램',
+      hay: '있음',
+      falta: '없음',
+      faltan: (l: string) =>
+        `배포판에 없는 항목: ${l}. WSL 터미널에서 설치한 뒤(Linux 비밀번호를 요청합니다) 여기로 돌아오세요:`,
+      instalado: (n: string) => `${n}이(가) 이 사용자에게 설치되어 있습니다.`,
+      noInstalado: (n: string) => `${n}이(가) 이 사용자에게 설치되어 있지 않습니다.`,
+      comandoOficial: '배포판 안에서 실행될 공식 명령:',
+      aplicar: 'WSL에서 적용',
+      confirmarTitulo: (n: string, d: string) => `${d}에 ${n} 설치`,
+      confirmarTexto:
+        '위에 표시된 공식 설치 프로그램을 관리자 권한 없이 배포판 안에서 실행합니다. GitHub에서 프로그램을 내려받으며, 셸 설정 파일이 이미 있으면 설치 프로그램이 직접 복사본을 남긴 뒤 새 파일을 만듭니다. 몇 분 걸릴 수 있습니다.',
+      confirmarSi: '예, 설치',
+      instalando: '설치하는 중…(몇 분 걸릴 수 있습니다)',
+      instaladoOk: '설치했습니다. 이제 테마를 고를 수 있습니다.',
+      yaEstaba: '이미 설치되어 있었습니다.',
+      temas: '테마',
+      sinTemas: '프로그램을 설치하면 테마가 표시됩니다.',
+      temaAyuda: '일부 테마(예: agnoster)는 터미널에 Nerd Font가 필요합니다.',
+      elegirTema: '테마 선택',
+      temaEnUso: (n: string) => `사용 중인 테마: ${n}`,
+      quitar: '테마 제거',
+      abrirTerminal: '이 배포판에서 새 터미널 열기',
+      sinUsuarios: '이 배포판의 /home에서 사용자를 찾을 수 없습니다.',
+    },
+    fuenteTerm: {
+      titulo: '터미널에서 글꼴 사용',
+      ayuda:
+        '터미널은 글꼴을 저절로 바꾸지 않습니다. 여기서는 Windows Terminal과 VS Code 설정의 키 하나만 바꿔 글꼴을 지정하며, 나머지는 건드리지 않습니다.',
+      fuente: '사용할 글꼴',
+      sinFuentes: '먼저 위 목록에서 Nerd Font를 설치하세요.',
+      sinArchivo:
+        '설정을 찾을 수 없습니다(프로그램이 설치되지 않았거나 한 번도 열리지 않았습니다).',
+      noEditable:
+        '이 파일은 안전하게 편집할 수 없습니다(쉼표나 중괄호 오류?). 아무것도 기록하지 않습니다. 직접 확인하세요.',
+      actual: (f: string) => `현재 글꼴: ${f}`,
+      sinFuente: '지정된 글꼴 없음',
+      usar: (n: string) => `${n}에서 사용`,
+      propias: (n: number) =>
+        `자체 글꼴을 가진 프로필: ${n}개. 해당 프로필에는 변경이 적용되지 않습니다.`,
+      yaUsa: '이미 이 글꼴을 사용 중입니다.',
+      notaVsCode: 'VS Code에서는 새 글꼴을 맨 앞에 두고 기존 글꼴은 대체용으로 남깁니다.',
+    },
+    temasOmp: {
+      titulo: '테마',
+      ayuda:
+        'Oh My Posh 공식 테마를 선택하세요. 미리보기는 근사치이며 실제 아이콘은 Nerd Font 글꼴이 그립니다.',
+      buscar: '테마 검색',
+      porOmision: '기본 테마',
+      enUso: (n: string) => `이 프로필에서 사용 중인 테마: ${n}`,
+      elegido: (n: string) => `선택한 테마: ${n}`,
+      sinResultados: '일치하는 테마가 없습니다.',
+      faltan: '공식 테마를 아직 내려받지 않았습니다(같은 공식 릴리스의 약 150KB, 해시 검증 포함).',
+      descargar: '테마 내려받기',
+      descargando: '내려받는 중…',
+      alterados: '내려받은 테마가 이후에 변경되어 사용하지 않습니다. 다시 내려받으세요.',
+      descargados: '테마를 내려받았습니다.',
+      siguiente: '테마를 고른 뒤 "프로필 미리보기"를 누르면 정확히 무엇이 기록될지 볼 수 있습니다.',
+      lista: '사용 가능한 테마',
+      aproximada: '근사 보기',
+      sinPrograma: '테마를 고르려면 먼저 Oh My Posh를 설치하세요.',
+    },
+    archivoAjeno: {
+      vistaPrevia: '변경 미리보기',
+      leyenda: '−가 붙은 줄은 삭제되고 +가 붙은 줄은 추가됩니다. 나머지는 그대로입니다.',
+      sinCambios: '이미 이렇게 되어 있습니다. 바꿀 것이 없습니다.',
+      escribir: '변경 내용 쓰기',
+      deshacer: '실행 취소',
+      deshacerAviso: (c: string) =>
+        `파일 전체가 최근 백업(${c})으로 되돌아갑니다. 그 이후의 변경도 함께 되돌려집니다(미리보기 참고).`,
+      volverCopia: '백업으로 되돌리기',
+      hecho: '완료했습니다.',
+      hechoCopia: (c: string) => `완료했습니다. 백업: ${c}`,
+      hechoDeshacer: '완료했습니다. 파일이 최근 백업으로 되돌아갔습니다.',
+      nuevaTerminal:
+        '변경 내용을 보려면 새 터미널을 여세요. 이미 열려 있는 터미널에는 적용되지 않습니다.',
+      abrirNueva: '새 터미널 열기',
+      archivo: '파일',
+      diffEtiqueta: '파일 차이',
+    },
     descomprimir: {
       estados: {
         enlace: '만들지 않음(링크)',
@@ -1221,7 +1311,7 @@ export const koExtra: TextosParciales = {
     },
     promptTerminal: {
       intro:
-        '“프롬프트”는 명령을 입력하는 줄입니다. Oh My Posh, Oh My Zsh, Oh My Bash를 쓰면 색상, 아이콘, Git 정보가 함께 표시됩니다. 사용하는 시스템을 고르고 단계를 따라 하세요. 명령은 공식 명령이며 직접 터미널에 붙여넣어 실행합니다. 이 안내는 아무것도 스스로 실행하지 않습니다.',
+        '"프롬프트"는 명령을 입력하는 줄입니다. Oh My Posh, Oh My Zsh, Oh My Bash를 쓰면 색, 아이콘, Git 정보와 함께 표시됩니다. 사용하는 시스템을 고르고 단계를 따르세요. 명령은 공식 명령이며 직접 터미널에 붙여 넣습니다. Windows에서는 WolfCore Dev에서도 미리보기와 확인을 거쳐 할 수 있습니다.',
       sistema: '사용 중인 시스템',
       esteEquipo: '이 컴퓨터',
       notaWsl:
@@ -1269,7 +1359,7 @@ export const koExtra: TextosParciales = {
       volShell: '설치 프로그램이 셸을 Zsh로 바꿨고 Bash로 되돌리고 싶다면:',
       oficial: '공식 웹사이트',
       aviso:
-        '명령은 WolfCore Dev가 아니라 사용자의 터미널에서 실행됩니다. 붙여넣기 전에 읽어 보세요. 일부는 공식 프로젝트의 스크립트를 내려받아 실행합니다.',
+        '안내의 명령은 WolfCore Dev가 아니라 사용자의 터미널에서 실행됩니다. 공식 프로젝트의 스크립트를 내려받아 실행하는 명령도 있으니 붙여 넣기 전에 읽어 보세요. WolfCore Dev의 버튼(Windows 전용)은 항상 미리보기와 사용자의 확인을 거쳐 기록합니다.',
     },
     contrasenas: {
       auditar: {

@@ -1192,6 +1192,99 @@ export const jaExtra: TextosParciales = {
     hacerRespaldo: '今すぐバックアップ',
   },
   herramientas: {
+    promptWsl: {
+      titulo: 'WSL で（Windows 内の Linux）',
+      intro:
+        'WSL ディストリビューション内に Oh My Zsh または Oh My Bash をインストールし、テーマを選びます。.zshrc または .bashrc に書き込むのは目印付きのブロックだけで、プレビュー、日付付きバックアップ、「元に戻す」があります。',
+      sinWsl:
+        'このパソコンでは WSL の準備がまだできていません。先に「WSL」ツールで準備してください。',
+      sinDistros: 'WSL にはまだディストリビューションがインストールされていません。',
+      distro: 'ディストリビューション',
+      programa: 'プログラム',
+      usuario: 'Linux ユーザー',
+      porDefecto: '既定',
+      necesarios: '必要なプログラム',
+      hay: 'あり',
+      falta: 'なし',
+      faltan: (l: string) =>
+        `ディストリビューションに不足: ${l}。WSL のターミナルでインストールし（Linux のパスワードを求められます）、ここに戻ってください:`,
+      instalado: (n: string) => `${n} はこのユーザーにインストール済みです。`,
+      noInstalado: (n: string) => `${n} はこのユーザーにはインストールされていません。`,
+      comandoOficial: 'ディストリビューション内で実行される公式コマンド:',
+      aplicar: 'WSL で適用',
+      confirmarTitulo: (n: string, d: string) => `${d} に ${n} をインストール`,
+      confirmarTexto:
+        '上に表示した公式インストーラーを、管理者権限なしでディストリビューション内で実行します。GitHub からプログラムをダウンロードし、すでにシェルの設定ファイルがある場合はインストーラー自身がコピーを残してから新しいファイルを作ります。数分かかることがあります。',
+      confirmarSi: 'はい、インストールする',
+      instalando: 'インストール中…（数分かかることがあります）',
+      instaladoOk: 'インストールしました。テーマを選べます。',
+      yaEstaba: 'すでにインストール済みでした。',
+      temas: 'テーマ',
+      sinTemas: 'プログラムをインストールするとテーマが表示されます。',
+      temaAyuda: '一部のテーマ（agnoster など）は、ターミナルに Nerd Font が必要です。',
+      elegirTema: 'テーマを選択',
+      temaEnUso: (n: string) => `使用中のテーマ: ${n}`,
+      quitar: 'テーマを削除',
+      abrirTerminal: 'このディストリビューションで新しいターミナルを開く',
+      sinUsuarios: 'このディストリビューションの /home にユーザーが見つかりません。',
+    },
+    fuenteTerm: {
+      titulo: 'ターミナルでフォントを使う',
+      ayuda:
+        'ターミナルは自動ではフォントを切り替えません。ここでは Windows Terminal と VS Code の設定のキーを 1 つだけ変更して設定します。ほかには触れません。',
+      fuente: '使用するフォント',
+      sinFuentes: 'まず上の一覧から Nerd Font をインストールしてください。',
+      sinArchivo: '設定が見つかりません（プログラムが未インストールか、一度も開かれていません）。',
+      noEditable:
+        'このファイルは安全に編集できません（カンマや波かっこの誤りなど）。何も書き込まれません。手動で確認してください。',
+      actual: (f: string) => `現在のフォント: ${f}`,
+      sinFuente: 'フォント未設定',
+      usar: (n: string) => `${n} で使う`,
+      propias: (n: number) =>
+        `独自のフォントを持つプロファイル: ${n} 件。これらには反映されません。`,
+      yaUsa: 'すでにこのフォントを使っています。',
+      notaVsCode: 'VS Code では新しいフォントを先頭に置き、以前のものは代替として残します。',
+    },
+    temasOmp: {
+      titulo: 'テーマ',
+      ayuda:
+        'Oh My Posh の公式テーマを選んでください。プレビューは近似です。実際のアイコンは Nerd Font が描画します。',
+      buscar: 'テーマを検索',
+      porOmision: '既定のテーマ',
+      enUso: (n: string) => `このプロファイルで使用中のテーマ: ${n}`,
+      elegido: (n: string) => `選択したテーマ: ${n}`,
+      sinResultados: '一致するテーマはありません。',
+      faltan:
+        '公式テーマはまだダウンロードされていません（同じ公式リリースの約 150 KB。ハッシュを検証します）。',
+      descargar: 'テーマをダウンロード',
+      descargando: 'ダウンロード中…',
+      alterados:
+        'ダウンロードしたテーマがダウンロード後に変更されたため、使用されません。もう一度ダウンロードしてください。',
+      descargados: 'テーマをダウンロードしました。',
+      siguiente:
+        'テーマを選んだら「プロファイルのプレビュー」を押すと、書き込まれる内容を正確に確認できます。',
+      lista: '利用できるテーマ',
+      aproximada: '近似表示',
+      sinPrograma: 'テーマを選ぶには、先に Oh My Posh をインストールしてください。',
+    },
+    archivoAjeno: {
+      vistaPrevia: '変更のプレビュー',
+      leyenda: '− の行は削除され、+ の行は追加されます。それ以外は変わりません。',
+      sinCambios: 'すでにこの状態です。変更はありません。',
+      escribir: '変更を書き込む',
+      deshacer: '元に戻す',
+      deshacerAviso: (c: string) =>
+        `ファイル全体が最新のバックアップ（${c}）に戻ります。その後の変更も元に戻ります（プレビューのとおり）。`,
+      volverCopia: 'バックアップに戻す',
+      hecho: '完了しました。',
+      hechoCopia: (c: string) => `完了しました。バックアップ: ${c}`,
+      hechoDeshacer: '完了しました。ファイルは最新のバックアップに戻りました。',
+      nuevaTerminal:
+        '変更を確認するには新しいターミナルを開いてください。すでに開いているものには反映されません。',
+      abrirNueva: '新しいターミナルを開く',
+      archivo: 'ファイル',
+      diffEtiqueta: 'ファイルの差分',
+    },
     descomprimir: {
       estados: {
         enlace: '作成しない（リンク）',
@@ -1256,7 +1349,7 @@ export const jaExtra: TextosParciales = {
     },
     promptTerminal: {
       intro:
-        '「プロンプト」はコマンドを入力する行のことです。Oh My Posh、Oh My Zsh、Oh My Bash を使うと、色やアイコン、Git の情報が表示されます。お使いのシステムを選び、手順に従ってください。コマンドは公式のもので、ご自身のターミナルに貼り付けて使います。このガイドは何も自動では実行しません。',
+        '「プロンプト」はコマンドを入力する行です。Oh My Posh、Oh My Zsh、Oh My Bash を使うと、色やアイコン、Git の情報が表示されます。お使いのシステムを選んで手順に従ってください。コマンドは公式のもので、ご自身のターミナルに貼り付けます。Windows では WolfCore Dev からも、プレビューと確認つきで実行できます。',
       sistema: 'お使いのシステム',
       esteEquipo: 'このコンピューター',
       notaWsl:
@@ -1305,7 +1398,7 @@ export const jaExtra: TextosParciales = {
       volShell: 'インストーラーがシェルを Zsh に変更し、Bash に戻したい場合：',
       oficial: '公式サイト',
       aviso:
-        'コマンドは WolfCore Dev ではなく、ご自身のターミナルで実行されます。貼り付ける前に内容を確認してください。公式プロジェクトのスクリプトをダウンロードして実行するものもあります。',
+        'ガイドのコマンドはお使いのターミナルで実行され、WolfCore Dev では実行されません。公式プロジェクトのスクリプトをダウンロードして実行するものもあるため、貼り付ける前にお読みください。WolfCore Dev のボタン（Windows のみ）は、常にプレビューとお客様の確認のうえで書き込みます。',
     },
     contrasenas: {
       auditar: {

@@ -4303,6 +4303,100 @@ export const es = {
   },
 
   herramientas: {
+    promptWsl: {
+      titulo: 'En WSL (Linux dentro de Windows)',
+      intro:
+        'Instale Oh My Zsh u Oh My Bash dentro de una distribución de WSL y elija su tema. Solo se escribe un bloque marcado en su .zshrc o .bashrc, con vista previa, copia con fecha y «Deshacer».',
+      sinWsl:
+        'WSL todavía no está listo en este equipo: prepárelo primero con la herramienta «WSL».',
+      sinDistros: 'WSL no tiene ninguna distribución instalada todavía.',
+      distro: 'Distribución',
+      programa: 'Programa',
+      usuario: 'Usuario de Linux',
+      porDefecto: 'predeterminada',
+      necesarios: 'Programas necesarios',
+      hay: 'Hay',
+      falta: 'Falta',
+      faltan: (l: string) =>
+        `Faltan en la distribución: ${l}. Instálelos en una terminal de WSL (piden su contraseña de Linux) y vuelva aquí:`,
+      instalado: (n: string) => `${n} está instalado para este usuario.`,
+      noInstalado: (n: string) => `${n} no está instalado para este usuario.`,
+      comandoOficial: 'Comando oficial que se ejecutará dentro de la distribución:',
+      aplicar: 'Aplicar en WSL',
+      confirmarTitulo: (n: string, d: string) => `Instalar ${n} en ${d}`,
+      confirmarTexto:
+        'Se ejecutará el instalador oficial de arriba dentro de la distribución, sin permisos de administrador. Descarga el programa desde GitHub y, si ya tiene un archivo de configuración del shell, el propio instalador guarda una copia antes de crear el nuevo. Puede tardar un par de minutos.',
+      confirmarSi: 'Sí, instalar',
+      instalando: 'Instalando… (puede tardar unos minutos)',
+      instaladoOk: 'Instalado. Ya puede elegir un tema.',
+      yaEstaba: 'Ya estaba instalado.',
+      temas: 'Tema',
+      sinTemas: 'Los temas aparecen cuando el programa está instalado.',
+      temaAyuda: 'Algunos temas (agnoster, por ejemplo) necesitan una Nerd Font en la terminal.',
+      elegirTema: 'Elija un tema',
+      temaEnUso: (n: string) => `Tema en uso: ${n}`,
+      quitar: 'Quitar el tema',
+      abrirTerminal: 'Abrir terminal nueva en esta distribución',
+      sinUsuarios: 'No se encontró ningún usuario en /home de esta distribución.',
+    },
+    fuenteTerm: {
+      titulo: 'Usar la fuente en sus terminales',
+      ayuda:
+        'Las terminales no cambian de fuente solas. Aquí se la pone a Windows Terminal y a VS Code cambiando una sola clave de su configuración; lo demás no se toca.',
+      fuente: 'Fuente a usar',
+      sinFuentes: 'Instale primero una Nerd Font en la lista de arriba.',
+      sinArchivo:
+        'No se encontró su configuración (el programa no está instalado o nunca se abrió).',
+      noEditable:
+        'Ese archivo no se puede editar con seguridad (¿una coma o una llave rota?). No se escribe nada: revíselo a mano.',
+      actual: (f: string) => `Fuente actual: ${f}`,
+      sinFuente: 'Sin fuente definida',
+      usar: (n: string) => `Usar en ${n}`,
+      propias: (n: number) => `Perfiles con su propia fuente: ${n}. Esos no tomarán el cambio.`,
+      yaUsa: 'Ya usa esta fuente.',
+      notaVsCode: 'En VS Code la fuente nueva va primero y las que tenía quedan de respaldo.',
+    },
+    temasOmp: {
+      titulo: 'Tema',
+      ayuda:
+        'Elija un tema oficial de Oh My Posh. La vista previa es aproximada: los iconos reales los dibuja su fuente Nerd Font.',
+      buscar: 'Buscar un tema',
+      porOmision: 'Tema por omisión',
+      enUso: (n: string) => `Tema en uso en este perfil: ${n}`,
+      elegido: (n: string) => `Tema elegido: ${n}`,
+      sinResultados: 'Ningún tema coincide.',
+      faltan:
+        'Los temas oficiales aún no se han descargado (unos 150 KB del mismo lanzamiento oficial, con su huella comprobada).',
+      descargar: 'Descargar los temas',
+      descargando: 'Descargando…',
+      alterados:
+        'Los temas descargados cambiaron desde que se bajaron, así que no se usan. Vuelva a descargarlos.',
+      descargados: 'Temas descargados.',
+      siguiente:
+        'Después de elegir un tema, pulse «Vista previa del perfil» para ver exactamente qué se escribirá.',
+      lista: 'Temas disponibles',
+      aproximada: 'Vista aproximada',
+      sinPrograma: 'Instale primero Oh My Posh para elegir un tema.',
+    },
+    archivoAjeno: {
+      vistaPrevia: 'Vista previa del cambio',
+      leyenda:
+        'Las líneas con − se quitan y las que llevan + se agregan; todo lo demás queda igual.',
+      sinCambios: 'Ya está así: no hay nada que cambiar.',
+      escribir: 'Escribir el cambio',
+      deshacer: 'Deshacer',
+      deshacerAviso: (c: string) =>
+        `Vuelve TODO el archivo a su última copia (${c}): lo que haya cambiado después también se revierte, como muestra la vista previa.`,
+      volverCopia: 'Volver a la copia',
+      hecho: 'Listo.',
+      hechoCopia: (c: string) => `Listo. Copia de seguridad: ${c}`,
+      hechoDeshacer: 'Listo: el archivo volvió a su última copia.',
+      nuevaTerminal:
+        'Abra una terminal nueva para ver el cambio: las que ya están abiertas no lo toman.',
+      abrirNueva: 'Abrir terminal nueva',
+      archivo: 'Archivo',
+      diffEtiqueta: 'Diferencias del archivo',
+    },
     descomprimir: {
       estados: {
         enlace: 'no se crea (enlace)',
@@ -4368,7 +4462,7 @@ export const es = {
     },
     promptTerminal: {
       intro:
-        'Un «prompt» es la línea donde escribe sus comandos. Con Oh My Posh, Oh My Zsh u Oh My Bash se ve con colores, iconos y datos de Git. Elija su sistema y siga los pasos: los comandos son los oficiales y usted los pega en su terminal; esta guía no ejecuta nada por su cuenta.',
+        'Un «prompt» es la línea donde escribe sus comandos. Con Oh My Posh, Oh My Zsh u Oh My Bash se ve con colores, iconos y datos de Git. Elija su sistema y siga los pasos: los comandos son los oficiales y usted los pega en su terminal. En Windows también puede hacerlo desde WolfCore Dev, con vista previa y confirmación.',
       sistema: 'Su sistema',
       esteEquipo: 'Este equipo',
       notaWsl:
@@ -4417,7 +4511,7 @@ export const es = {
       volShell: 'Si el instalador cambió su shell a Zsh y quiere volver a Bash:',
       oficial: 'Páginas oficiales',
       aviso:
-        'Los comandos se ejecutan en su terminal, no en WolfCore Dev. Léalos antes de pegarlos: algunos descargan y ejecutan un script del proyecto oficial.',
+        'Los comandos de la guía se ejecutan en su terminal, no en WolfCore Dev: léalos antes de pegarlos, porque algunos descargan y ejecutan un script del proyecto oficial. Los botones de WolfCore Dev (solo en Windows) escriben siempre con vista previa y su confirmación.',
     },
     fuentesNerd: {
       titulo: 'Elegir una Nerd Font',

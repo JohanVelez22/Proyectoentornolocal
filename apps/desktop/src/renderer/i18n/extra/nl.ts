@@ -1235,6 +1235,103 @@ export const nlExtra: TextosParciales = {
     hacerRespaldo: 'Nu een back-up maken',
   },
   herramientas: {
+    promptWsl: {
+      titulo: 'In WSL (Linux binnen Windows)',
+      intro:
+        'Installeer Oh My Zsh of Oh My Bash in een WSL-distributie en kies het thema. Alleen een gemarkeerd blok wordt naar uw .zshrc of .bashrc geschreven, met voorbeeld, gedateerde kopie en “Ongedaan maken”.',
+      sinWsl:
+        'WSL is nog niet klaar op deze computer: bereid het eerst voor met het hulpprogramma “WSL”.',
+      sinDistros: 'WSL heeft nog geen geïnstalleerde distributie.',
+      distro: 'Distributie',
+      programa: 'Programma',
+      usuario: 'Linux-gebruiker',
+      porDefecto: 'standaard',
+      necesarios: 'Vereiste programma’s',
+      hay: 'Aanwezig',
+      falta: 'Ontbreekt',
+      faltan: (l: string) =>
+        `Ontbreekt in de distributie: ${l}. Installeer ze in een WSL-terminal (ze vragen om uw Linux-wachtwoord) en kom hier terug:`,
+      instalado: (n: string) => `${n} is geïnstalleerd voor deze gebruiker.`,
+      noInstalado: (n: string) => `${n} is niet geïnstalleerd voor deze gebruiker.`,
+      comandoOficial: 'Officiële opdracht die in de distributie wordt uitgevoerd:',
+      aplicar: 'Toepassen in WSL',
+      confirmarTitulo: (n: string, d: string) => `${n} installeren in ${d}`,
+      confirmarTexto:
+        'Het hierboven getoonde officiële installatieprogramma wordt zonder beheerdersrechten in de distributie uitgevoerd. Het downloadt het programma van GitHub en bewaart, als er al een shellconfiguratiebestand is, zelf een kopie voordat het een nieuw maakt. Dit kan een paar minuten duren.',
+      confirmarSi: 'Ja, installeren',
+      instalando: 'Installeren… (dit kan een paar minuten duren)',
+      instaladoOk: 'Geïnstalleerd. U kunt nu een thema kiezen.',
+      yaEstaba: 'Het was al geïnstalleerd.',
+      temas: 'Thema',
+      sinTemas: 'Thema’s verschijnen zodra het programma is geïnstalleerd.',
+      temaAyuda:
+        'Sommige thema’s (bijvoorbeeld agnoster) hebben een Nerd Font in de terminal nodig.',
+      elegirTema: 'Kies een thema',
+      temaEnUso: (n: string) => `Thema in gebruik: ${n}`,
+      quitar: 'Thema verwijderen',
+      abrirTerminal: 'Nieuwe terminal openen in deze distributie',
+      sinUsuarios: 'Er is geen gebruiker gevonden in /home van deze distributie.',
+    },
+    fuenteTerm: {
+      titulo: 'Het lettertype in uw terminals gebruiken',
+      ayuda:
+        'Terminals wisselen niet vanzelf van lettertype. Hier stelt u het in voor Windows Terminal en VS Code door één sleutel van hun instellingen te wijzigen; verder wordt niets aangeraakt.',
+      fuente: 'Te gebruiken lettertype',
+      sinFuentes: 'Installeer eerst een Nerd Font uit de lijst hierboven.',
+      sinArchivo:
+        'De instellingen zijn niet gevonden (het programma is niet geïnstalleerd of nooit geopend).',
+      noEditable:
+        'Dat bestand kan niet veilig worden bewerkt (een kapotte komma of accolade?). Er wordt niets geschreven: controleer het handmatig.',
+      actual: (f: string) => `Huidig lettertype: ${f}`,
+      sinFuente: 'Geen lettertype ingesteld',
+      usar: (n: string) => `Gebruiken in ${n}`,
+      propias: (n: number) =>
+        `Profielen met een eigen lettertype: ${n}. Die nemen de wijziging niet over.`,
+      yaUsa: 'Gebruikt dit lettertype al.',
+      notaVsCode:
+        'In VS Code komt het nieuwe lettertype vooraan en blijven de oude als reserve staan.',
+    },
+    temasOmp: {
+      titulo: 'Thema',
+      ayuda:
+        'Kies een officieel Oh My Posh-thema. Het voorbeeld is bij benadering: de echte pictogrammen tekent uw Nerd Font.',
+      buscar: 'Thema zoeken',
+      porOmision: 'Standaardthema',
+      enUso: (n: string) => `Thema in gebruik in dit profiel: ${n}`,
+      elegido: (n: string) => `Gekozen thema: ${n}`,
+      sinResultados: 'Geen thema komt overeen.',
+      faltan:
+        'De officiële thema’s zijn nog niet gedownload (ongeveer 150 KB uit dezelfde officiële release, met gecontroleerde controlesom).',
+      descargar: 'Thema’s downloaden',
+      descargando: 'Downloaden…',
+      alterados:
+        'De gedownloade thema’s zijn gewijzigd sinds het downloaden en worden daarom niet gebruikt. Download ze opnieuw.',
+      descargados: 'Thema’s gedownload.',
+      siguiente:
+        'Druk na het kiezen van een thema op “Voorbeeld van het profiel” om precies te zien wat er wordt geschreven.',
+      lista: 'Beschikbare thema’s',
+      aproximada: 'Benaderde weergave',
+      sinPrograma: 'Installeer eerst Oh My Posh om een thema te kiezen.',
+    },
+    archivoAjeno: {
+      vistaPrevia: 'Voorbeeld van de wijziging',
+      leyenda:
+        'Regels met − worden verwijderd en regels met + worden toegevoegd; al het andere blijft hetzelfde.',
+      sinCambios: 'Het is al zo: er valt niets te wijzigen.',
+      escribir: 'Wijziging schrijven',
+      deshacer: 'Ongedaan maken',
+      deshacerAviso: (c: string) =>
+        `Het HELE bestand gaat terug naar de laatste kopie (${c}): latere wijzigingen worden ook teruggedraaid, zoals het voorbeeld toont.`,
+      volverCopia: 'Terug naar de kopie',
+      hecho: 'Klaar.',
+      hechoCopia: (c: string) => `Klaar. Back-upkopie: ${c}`,
+      hechoDeshacer: 'Klaar: het bestand is teruggezet naar de laatste kopie.',
+      nuevaTerminal:
+        'Open een nieuwe terminal om de wijziging te zien: terminals die al open zijn nemen die niet over.',
+      abrirNueva: 'Nieuwe terminal openen',
+      archivo: 'Bestand',
+      diffEtiqueta: 'Verschillen in het bestand',
+    },
     descomprimir: {
       estados: {
         enlace: 'wordt niet gemaakt (koppeling)',
@@ -1301,7 +1398,7 @@ export const nlExtra: TextosParciales = {
     },
     promptTerminal: {
       intro:
-        'De “prompt” is de regel waarin u uw opdrachten typt. Met Oh My Posh, Oh My Zsh of Oh My Bash verschijnt hij met kleuren, pictogrammen en Git-informatie. Kies uw systeem en volg de stappen: de opdrachten zijn de officiële en u plakt ze in uw eigen terminal; deze gids voert zelf niets uit.',
+        'Een “prompt” is de regel waarin u uw opdrachten typt. Met Oh My Posh, Oh My Zsh of Oh My Bash verschijnt die met kleuren, pictogrammen en Git-gegevens. Kies uw systeem en volg de stappen: de opdrachten zijn de officiële en u plakt ze in uw eigen terminal. In Windows kunt u het ook vanuit WolfCore Dev doen, met voorbeeld en bevestiging.',
       sistema: 'Uw systeem',
       esteEquipo: 'Deze computer',
       notaWsl:
@@ -1351,7 +1448,7 @@ export const nlExtra: TextosParciales = {
         'Als het installatieprogramma uw shell op Zsh heeft gezet en u terug wilt naar Bash:',
       oficial: 'Officiële websites',
       aviso:
-        'De opdrachten draaien in uw terminal, niet in WolfCore Dev. Lees ze voor het plakken: sommige downloaden en voeren een script van het officiële project uit.',
+        'De opdrachten uit de gids draaien in uw terminal, niet in WolfCore Dev: lees ze voordat u ze plakt, want sommige downloaden en voeren een script van het officiële project uit. De knoppen van WolfCore Dev (alleen Windows) schrijven altijd met voorbeeld en uw bevestiging.',
     },
     contrasenas: {
       auditar: {

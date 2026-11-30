@@ -1172,6 +1172,98 @@ export const idExtra: TextosParciales = {
     hacerRespaldo: 'Buat cadangan sekarang',
   },
   herramientas: {
+    promptWsl: {
+      titulo: 'Di WSL (Linux di dalam Windows)',
+      intro:
+        'Instal Oh My Zsh atau Oh My Bash di dalam distribusi WSL dan pilih temanya. Hanya blok bertanda yang ditulis ke .zshrc atau .bashrc Anda, dengan pratinjau, salinan bertanggal, dan “Urungkan”.',
+      sinWsl: 'WSL belum siap di komputer ini: siapkan dulu dengan alat “WSL”.',
+      sinDistros: 'WSL belum memiliki distribusi yang terpasang.',
+      distro: 'Distribusi',
+      programa: 'Program',
+      usuario: 'Pengguna Linux',
+      porDefecto: 'bawaan',
+      necesarios: 'Program yang diperlukan',
+      hay: 'Ada',
+      falta: 'Tidak ada',
+      faltan: (l: string) =>
+        `Tidak ada di distribusi: ${l}. Instal di terminal WSL (meminta kata sandi Linux Anda) lalu kembali ke sini:`,
+      instalado: (n: string) => `${n} sudah terpasang untuk pengguna ini.`,
+      noInstalado: (n: string) => `${n} belum terpasang untuk pengguna ini.`,
+      comandoOficial: 'Perintah resmi yang akan dijalankan di dalam distribusi:',
+      aplicar: 'Terapkan di WSL',
+      confirmarTitulo: (n: string, d: string) => `Instal ${n} di ${d}`,
+      confirmarTexto:
+        'Penginstal resmi di atas akan dijalankan di dalam distribusi tanpa hak administrator. Program diunduh dari GitHub dan, jika sudah ada berkas konfigurasi shell, penginstal sendiri menyimpan salinannya sebelum membuat yang baru. Bisa memakan beberapa menit.',
+      confirmarSi: 'Ya, instal',
+      instalando: 'Menginstal… (bisa memakan beberapa menit)',
+      instaladoOk: 'Terpasang. Sekarang Anda dapat memilih tema.',
+      yaEstaba: 'Sudah terpasang sebelumnya.',
+      temas: 'Tema',
+      sinTemas: 'Tema muncul setelah program terpasang.',
+      temaAyuda: 'Beberapa tema (misalnya agnoster) membutuhkan Nerd Font di terminal.',
+      elegirTema: 'Pilih tema',
+      temaEnUso: (n: string) => `Tema yang dipakai: ${n}`,
+      quitar: 'Hapus tema',
+      abrirTerminal: 'Buka terminal baru di distribusi ini',
+      sinUsuarios: 'Tidak ada pengguna ditemukan di /home distribusi ini.',
+    },
+    fuenteTerm: {
+      titulo: 'Gunakan fon di terminal Anda',
+      ayuda:
+        'Terminal tidak mengganti fon sendiri. Di sini fon diatur di Windows Terminal dan VS Code dengan mengubah satu kunci pengaturan; yang lain tidak disentuh.',
+      fuente: 'Fon yang dipakai',
+      sinFuentes: 'Instal dulu sebuah Nerd Font dari daftar di atas.',
+      sinArchivo:
+        'Pengaturannya tidak ditemukan (program belum terpasang atau belum pernah dibuka).',
+      noEditable:
+        'Berkas itu tidak dapat diedit dengan aman (koma atau kurung rusak?). Tidak ada yang ditulis: periksa secara manual.',
+      actual: (f: string) => `Fon saat ini: ${f}`,
+      sinFuente: 'Fon belum ditetapkan',
+      usar: (n: string) => `Gunakan di ${n}`,
+      propias: (n: number) =>
+        `Profil dengan fon sendiri: ${n}. Profil itu tidak akan mengikuti perubahan.`,
+      yaUsa: 'Sudah memakai fon ini.',
+      notaVsCode: 'Di VS Code, fon baru ditaruh paling depan dan yang lama tetap sebagai cadangan.',
+    },
+    temasOmp: {
+      titulo: 'Tema',
+      ayuda:
+        'Pilih tema resmi Oh My Posh. Pratinjau ini hanya perkiraan: ikon sebenarnya digambar oleh fon Nerd Font Anda.',
+      buscar: 'Cari tema',
+      porOmision: 'Tema bawaan',
+      enUso: (n: string) => `Tema yang dipakai di profil ini: ${n}`,
+      elegido: (n: string) => `Tema yang dipilih: ${n}`,
+      sinResultados: 'Tidak ada tema yang cocok.',
+      faltan:
+        'Tema resmi belum diunduh (sekitar 150 KB dari rilis resmi yang sama, dengan checksum terverifikasi).',
+      descargar: 'Unduh tema',
+      descargando: 'Mengunduh…',
+      alterados: 'Tema yang diunduh berubah sejak diunduh, jadi tidak dipakai. Unduh ulang.',
+      descargados: 'Tema telah diunduh.',
+      siguiente:
+        'Setelah memilih tema, tekan “Pratinjau profil” untuk melihat persis apa yang akan ditulis.',
+      lista: 'Tema tersedia',
+      aproximada: 'Tampilan perkiraan',
+      sinPrograma: 'Instal Oh My Posh dulu untuk memilih tema.',
+    },
+    archivoAjeno: {
+      vistaPrevia: 'Pratinjau perubahan',
+      leyenda: 'Baris bertanda − dihapus dan baris bertanda + ditambahkan; sisanya tetap sama.',
+      sinCambios: 'Sudah seperti ini: tidak ada yang perlu diubah.',
+      escribir: 'Tulis perubahan',
+      deshacer: 'Urungkan',
+      deshacerAviso: (c: string) =>
+        `SELURUH berkas dikembalikan ke salinan terakhirnya (${c}): perubahan setelahnya ikut dibatalkan, seperti terlihat di pratinjau.`,
+      volverCopia: 'Kembali ke salinan',
+      hecho: 'Selesai.',
+      hechoCopia: (c: string) => `Selesai. Salinan cadangan: ${c}`,
+      hechoDeshacer: 'Selesai: berkas kembali ke salinan terakhirnya.',
+      nuevaTerminal:
+        'Buka terminal baru untuk melihat perubahan: terminal yang sudah terbuka tidak mengambilnya.',
+      abrirNueva: 'Buka terminal baru',
+      archivo: 'Berkas',
+      diffEtiqueta: 'Perbedaan berkas',
+    },
     descomprimir: {
       estados: {
         enlace: 'tidak dibuat (tautan)',
@@ -1236,7 +1328,7 @@ export const idExtra: TextosParciales = {
     },
     promptTerminal: {
       intro:
-        '“Prompt” adalah baris tempat Anda mengetik perintah. Dengan Oh My Posh, Oh My Zsh, atau Oh My Bash, tampilannya memiliki warna, ikon, dan info Git. Pilih sistem Anda lalu ikuti langkahnya: perintahnya adalah perintah resmi dan Anda menempelkannya ke terminal sendiri; panduan ini tidak menjalankan apa pun dengan sendirinya.',
+        '“Prompt” adalah baris tempat Anda mengetik perintah. Dengan Oh My Posh, Oh My Zsh, atau Oh My Bash, prompt tampil dengan warna, ikon, dan info Git. Pilih sistem Anda dan ikuti langkahnya: perintahnya resmi dan Anda menempelkannya di terminal sendiri. Di Windows, Anda juga bisa melakukannya dari WolfCore Dev, dengan pratinjau dan konfirmasi.',
       sistema: 'Sistem Anda',
       esteEquipo: 'Komputer ini',
       notaWsl:
@@ -1285,7 +1377,7 @@ export const idExtra: TextosParciales = {
       volShell: 'Jika pemasang mengubah shell Anda ke Zsh dan Anda ingin kembali ke Bash:',
       oficial: 'Situs resmi',
       aviso:
-        'Perintah dijalankan di terminal Anda, bukan di WolfCore Dev. Bacalah sebelum menempelkan: beberapa mengunduh dan menjalankan skrip dari proyek resmi.',
+        'Perintah di panduan dijalankan di terminal Anda, bukan di WolfCore Dev: bacalah sebelum menempel, karena beberapa mengunduh dan menjalankan skrip dari proyek resmi. Tombol WolfCore Dev (hanya Windows) selalu menulis dengan pratinjau dan konfirmasi Anda.',
     },
     contrasenas: {
       auditar: {

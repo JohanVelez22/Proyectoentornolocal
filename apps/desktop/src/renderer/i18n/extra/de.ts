@@ -1255,6 +1255,102 @@ export const deExtra: TextosParciales = {
     hacerRespaldo: 'Jetzt Sicherung erstellen',
   },
   herramientas: {
+    promptWsl: {
+      titulo: 'In WSL (Linux unter Windows)',
+      intro:
+        'Installieren Sie Oh My Zsh oder Oh My Bash in einer WSL-Distribution und wählen Sie das Design. Es wird nur ein markierter Block in Ihre .zshrc oder .bashrc geschrieben, mit Vorschau, datierter Kopie und „Rückgängig“.',
+      sinWsl:
+        'WSL ist auf diesem Computer noch nicht bereit: Richten Sie es zuerst mit dem Werkzeug „WSL“ ein.',
+      sinDistros: 'In WSL ist noch keine Distribution installiert.',
+      distro: 'Distribution',
+      programa: 'Programm',
+      usuario: 'Linux-Benutzer',
+      porDefecto: 'Standard',
+      necesarios: 'Erforderliche Programme',
+      hay: 'Vorhanden',
+      falta: 'Fehlt',
+      faltan: (l: string) =>
+        `In der Distribution fehlen: ${l}. Installieren Sie sie in einem WSL-Terminal (sie fragen nach Ihrem Linux-Passwort) und kehren Sie hierher zurück:`,
+      instalado: (n: string) => `${n} ist für diesen Benutzer installiert.`,
+      noInstalado: (n: string) => `${n} ist für diesen Benutzer nicht installiert.`,
+      comandoOficial: 'Offizieller Befehl, der in der Distribution ausgeführt wird:',
+      aplicar: 'In WSL anwenden',
+      confirmarTitulo: (n: string, d: string) => `${n} in ${d} installieren`,
+      confirmarTexto:
+        'Das oben gezeigte offizielle Installationsprogramm wird ohne Administratorrechte in der Distribution ausgeführt. Es lädt das Programm von GitHub herunter und legt, falls schon eine Shell-Konfigurationsdatei existiert, selbst eine Kopie an, bevor es eine neue erstellt. Das kann einige Minuten dauern.',
+      confirmarSi: 'Ja, installieren',
+      instalando: 'Wird installiert … (kann einige Minuten dauern)',
+      instaladoOk: 'Installiert. Sie können jetzt ein Design wählen.',
+      yaEstaba: 'Es war bereits installiert.',
+      temas: 'Design',
+      sinTemas: 'Die Designs erscheinen, sobald das Programm installiert ist.',
+      temaAyuda: 'Manche Designs (z. B. agnoster) benötigen eine Nerd Font im Terminal.',
+      elegirTema: 'Design wählen',
+      temaEnUso: (n: string) => `Verwendetes Design: ${n}`,
+      quitar: 'Design entfernen',
+      abrirTerminal: 'Neues Terminal in dieser Distribution öffnen',
+      sinUsuarios: 'In /home dieser Distribution wurde kein Benutzer gefunden.',
+    },
+    fuenteTerm: {
+      titulo: 'Die Schrift in Ihren Terminals verwenden',
+      ayuda:
+        'Terminals wechseln die Schrift nicht von selbst. Hier wird sie in Windows Terminal und VS Code gesetzt, indem ein einziger Schlüssel der Einstellungen geändert wird; sonst wird nichts angefasst.',
+      fuente: 'Zu verwendende Schrift',
+      sinFuentes: 'Installieren Sie zuerst eine Nerd Font aus der Liste oben.',
+      sinArchivo:
+        'Die Einstellungen wurden nicht gefunden (das Programm ist nicht installiert oder wurde nie geöffnet).',
+      noEditable:
+        'Diese Datei lässt sich nicht sicher bearbeiten (ein defektes Komma oder eine Klammer?). Es wird nichts geschrieben: Prüfen Sie sie von Hand.',
+      actual: (f: string) => `Aktuelle Schrift: ${f}`,
+      sinFuente: 'Keine Schrift festgelegt',
+      usar: (n: string) => `In ${n} verwenden`,
+      propias: (n: number) =>
+        `Profile mit eigener Schrift: ${n}. Diese übernehmen die Änderung nicht.`,
+      yaUsa: 'Verwendet diese Schrift bereits.',
+      notaVsCode:
+        'In VS Code steht die neue Schrift an erster Stelle, die bisherigen bleiben als Ersatz.',
+    },
+    temasOmp: {
+      titulo: 'Design',
+      ayuda:
+        'Wählen Sie ein offizielles Oh-My-Posh-Design. Die Vorschau ist nur ungefähr: Die echten Symbole zeichnet Ihre Nerd Font.',
+      buscar: 'Design suchen',
+      porOmision: 'Standarddesign',
+      enUso: (n: string) => `Verwendetes Design in diesem Profil: ${n}`,
+      elegido: (n: string) => `Gewähltes Design: ${n}`,
+      sinResultados: 'Kein Design passt.',
+      faltan:
+        'Die offiziellen Designs wurden noch nicht heruntergeladen (rund 150 KB aus derselben offiziellen Version, mit geprüfter Prüfsumme).',
+      descargar: 'Designs herunterladen',
+      descargando: 'Wird heruntergeladen …',
+      alterados:
+        'Die heruntergeladenen Designs haben sich seit dem Download geändert und werden daher nicht verwendet. Laden Sie sie erneut herunter.',
+      descargados: 'Designs heruntergeladen.',
+      siguiente:
+        'Klicken Sie nach der Wahl eines Designs auf „Vorschau des Profils“, um genau zu sehen, was geschrieben wird.',
+      lista: 'Verfügbare Designs',
+      aproximada: 'Ungefähre Ansicht',
+      sinPrograma: 'Installieren Sie zuerst Oh My Posh, um ein Design zu wählen.',
+    },
+    archivoAjeno: {
+      vistaPrevia: 'Vorschau der Änderung',
+      leyenda:
+        'Zeilen mit − werden entfernt, Zeilen mit + werden hinzugefügt; alles andere bleibt unverändert.',
+      sinCambios: 'Es ist bereits so: Es gibt nichts zu ändern.',
+      escribir: 'Änderung schreiben',
+      deshacer: 'Rückgängig',
+      deshacerAviso: (c: string) =>
+        `Dadurch wird die GESAMTE Datei auf ihre letzte Kopie (${c}) zurückgesetzt: Auch spätere Änderungen werden rückgängig gemacht, wie die Vorschau zeigt.`,
+      volverCopia: 'Zur Kopie zurückkehren',
+      hecho: 'Fertig.',
+      hechoCopia: (c: string) => `Fertig. Sicherungskopie: ${c}`,
+      hechoDeshacer: 'Fertig: Die Datei wurde auf ihre letzte Kopie zurückgesetzt.',
+      nuevaTerminal:
+        'Öffnen Sie ein neues Terminal, um die Änderung zu sehen: Bereits geöffnete übernehmen sie nicht.',
+      abrirNueva: 'Neues Terminal öffnen',
+      archivo: 'Datei',
+      diffEtiqueta: 'Unterschiede der Datei',
+    },
     descomprimir: {
       estados: {
         enlace: 'wird nicht erstellt (Verknüpfung)',
@@ -1320,7 +1416,7 @@ export const deExtra: TextosParciales = {
     },
     promptTerminal: {
       intro:
-        'Der „Prompt“ ist die Zeile, in der Sie Ihre Befehle eingeben. Mit Oh My Posh, Oh My Zsh oder Oh My Bash erscheint er mit Farben, Symbolen und Git-Informationen. Wählen Sie Ihr System und folgen Sie den Schritten: Die Befehle sind die offiziellen und Sie fügen sie in Ihr Terminal ein; diese Anleitung führt nichts von selbst aus.',
+        'Ein „Prompt“ ist die Zeile, in die Sie Ihre Befehle eingeben. Mit Oh My Posh, Oh My Zsh oder Oh My Bash erscheint er mit Farben, Symbolen und Git-Angaben. Wählen Sie Ihr System und folgen Sie den Schritten: Die Befehle sind die offiziellen und Sie fügen sie in Ihr Terminal ein. Unter Windows geht es auch direkt in WolfCore Dev, mit Vorschau und Bestätigung.',
       sistema: 'Ihr System',
       esteEquipo: 'Dieser Rechner',
       notaWsl:
@@ -1372,7 +1468,7 @@ export const deExtra: TextosParciales = {
         'Falls das Installationsskript Ihre Shell auf Zsh umgestellt hat und Sie zu Bash zurückwollen:',
       oficial: 'Offizielle Webseiten',
       aviso:
-        'Die Befehle laufen in Ihrem Terminal, nicht in WolfCore Dev. Lesen Sie sie vor dem Einfügen: Einige laden ein Skript des offiziellen Projekts herunter und führen es aus.',
+        'Die Befehle der Anleitung laufen in Ihrem Terminal, nicht in WolfCore Dev: Lesen Sie sie vor dem Einfügen, denn manche laden ein Skript des offiziellen Projekts herunter und führen es aus. Die Schaltflächen von WolfCore Dev (nur Windows) schreiben immer mit Vorschau und Ihrer Bestätigung.',
     },
     contrasenas: {
       auditar: {
