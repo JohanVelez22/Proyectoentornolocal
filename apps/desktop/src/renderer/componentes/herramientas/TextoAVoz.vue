@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { EstadoVoz, ResultadoVoz, VozLocal } from '@pel/core';
-import { NAlert, NButton, NInput, NSelect, NSlider, useMessage } from 'naive-ui';
+import { NAlert, NButton, NInput, NSlider, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
@@ -8,6 +8,7 @@ import { textos } from '../../i18n';
 import { reproducirWav, type Reproduccion } from '../../utilidades/audioVoz';
 import { rellenar } from '../../utilidades/equipo';
 import { nombreIdioma } from '../../utilidades/nombresIdioma';
+import Desplegable from '../Desplegable.vue';
 import MotorLocal from './MotorLocal.vue';
 
 /**
@@ -168,7 +169,7 @@ onBeforeUnmount(() => {
 
     <template v-if="motorListo">
       <div class="herr-etiqueta">{{ t.voz }}</div>
-      <NSelect
+      <Desplegable
         v-if="opcionesVoz.length"
         v-model:value="vozElegida"
         :options="opcionesVoz"
@@ -285,7 +286,7 @@ onBeforeUnmount(() => {
 .aviso-local {
   margin: 0;
   color: var(--texto-aviso);
-  font-size: 12.5px;
+  font-size: var(--wc-texto-xs);
 }
 .titulo {
   margin: var(--wc-esp-6) 0 var(--wc-esp-1);

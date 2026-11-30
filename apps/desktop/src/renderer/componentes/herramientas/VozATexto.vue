@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nombreDeRuta, type EstadoTranscripcion, type ResultadoTranscripcion } from '@pel/core';
-import { NAlert, NButton, NInput, NProgress, NSelect, useMessage } from 'naive-ui';
+import { NAlert, NButton, NInput, NProgress, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
@@ -9,6 +9,7 @@ import { grabarMicrofono, type GrabacionMicrofono } from '../../utilidades/audio
 import { rellenar } from '../../utilidades/equipo';
 import { nombreIdioma } from '../../utilidades/nombresIdioma';
 import { ATRIBUTO_ZONA } from '../../utilidades/soltarGlobal';
+import Desplegable from '../Desplegable.vue';
 import MotorLocal from './MotorLocal.vue';
 
 /**
@@ -294,7 +295,7 @@ const mmss = (s: number): string =>
     <div class="herr-fila opciones">
       <label class="campo">
         <span class="herr-etiqueta">{{ t.modelo }}</span>
-        <NSelect
+        <Desplegable
           v-model:value="modelo"
           :options="opcionesModelo"
           :disabled="opcionesModelo.length === 0"
@@ -303,7 +304,7 @@ const mmss = (s: number): string =>
       </label>
       <label class="campo">
         <span class="herr-etiqueta">{{ t.idioma }}</span>
-        <NSelect v-model:value="idioma" :options="opcionesIdioma" :aria-label="t.idioma" />
+        <Desplegable v-model:value="idioma" :options="opcionesIdioma" :aria-label="t.idioma" />
       </label>
     </div>
     <p v-if="estado && (!motorListo || modelosInstalados.length === 0)" class="aviso-local">
@@ -451,7 +452,7 @@ const mmss = (s: number): string =>
   display: inline-flex;
   align-items: center;
   gap: var(--wc-esp-2);
-  padding: 10px 18px;
+  padding: var(--wc-esp-3) var(--wc-esp-4);
   border-radius: 999px;
   border: 2px solid var(--acento);
   background: transparent;
@@ -515,7 +516,7 @@ const mmss = (s: number): string =>
 .aviso-local {
   margin: 0;
   color: var(--texto-aviso);
-  font-size: 12.5px;
+  font-size: var(--wc-texto-xs);
 }
 .titulo {
   margin: var(--wc-esp-6) 0 var(--wc-esp-1);

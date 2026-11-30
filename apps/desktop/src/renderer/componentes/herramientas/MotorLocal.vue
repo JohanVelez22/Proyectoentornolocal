@@ -124,7 +124,7 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
   gap: var(--wc-esp-2) var(--wc-esp-3);
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border: 1px solid var(--borde, rgba(128, 128, 128, 0.25));
-  border-radius: 8px;
+  border-radius: var(--wc-radio-md);
 }
 .motor-datos {
   display: flex;
@@ -144,7 +144,7 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
 .aviso-local {
   margin: 0;
   color: var(--texto-aviso);
-  font-size: 12.5px;
+  font-size: var(--wc-texto-xs);
 }
 .titulo {
   margin: var(--wc-esp-6) 0 var(--wc-esp-1);

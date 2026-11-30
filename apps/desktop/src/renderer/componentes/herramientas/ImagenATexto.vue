@@ -351,7 +351,7 @@ onBeforeUnmount(() => {
 .aviso-local {
   margin: 0;
   color: var(--texto-aviso);
-  font-size: 12.5px;
+  font-size: var(--wc-texto-xs);
 }
 .titulo {
   margin: var(--wc-esp-6) 0 var(--wc-esp-1);
