@@ -44,7 +44,6 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'bom',
     'qr',
     'captura',
-    'grabarPantalla',
   ],
   sistema: ['limpiezaDisco', 'tiempo', 'chmod', 'ohMyPosh', 'wsl', 'edicionWindows'],
 };

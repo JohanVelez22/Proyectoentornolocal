@@ -1,12 +1,15 @@
 /// <reference types="vite/client" />
 import type { ApiEntorno } from '../shared/api';
 import type { ApiVentanaCaptura } from '../shared/captura';
+import type { ApiVentanaGrabadora, ApiVistaPrevia } from '../shared/grabacion';
 
 declare global {
   interface Window {
     entorno: ApiEntorno;
     /** Solo existe en la ventana de captura (D35). */
     captura: ApiVentanaCaptura;
+    /** Solo existe en las ventanas de la grabadora (G2g): indicador, ayudante y vista previa. */
+    grabadora: ApiVentanaGrabadora & ApiVistaPrevia;
   }
 }
 

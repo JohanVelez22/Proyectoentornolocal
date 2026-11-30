@@ -209,6 +209,18 @@ export function formatearTiempo(segundos: number): string {
   return h > 0 ? `${h}:${dosDigitos(m)}:${dosDigitos(r)}` : `${dosDigitos(m)}:${dosDigitos(r)}`;
 }
 
+/** `850 KB`, `12.4 MB`, `1.2 GB`: tamaño legible en unidades binarias. */
+export function tamanoLegibleGrabacion(bytes: number): string {
+  const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let v = Number.isFinite(bytes) && bytes > 0 ? bytes : 0;
+  let i = 0;
+  while (v >= 1024 && i < u.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  return `${i === 0 ? Math.round(v) : v.toFixed(1)} ${u[i]}`;
+}
+
 /** `grabacion-20261130-141500.webm`. */
 export function nombreGrabacionSugerido(fecha: Date): string {
   const f =

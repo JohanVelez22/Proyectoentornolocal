@@ -45,6 +45,16 @@ const TEXTOS = {
       'Para capturar la pantalla, macOS pide que WolfCore Dev tenga el permiso de grabación de pantalla. Ábralo en Ajustes del Sistema (Privacidad y seguridad), active WolfCore Dev y vuelva a intentarlo. Nada de lo capturado sale de este equipo.',
     capturaAbrirPreferencias: 'Abrir los ajustes',
     capturaNoDisponible: 'La captura de pantalla no está disponible en este equipo.',
+    grabTitulo: 'Grabación de pantalla',
+    grabAvisoCercaDuracion:
+      'La grabación está por llegar al límite de duración y se detendrá sola.',
+    grabAvisoCercaTamano: 'La grabación está por llegar al límite de tamaño y se detendrá sola.',
+    grabAvisoTopeDuracion:
+      'La grabación se detuvo al llegar al límite de duración. Guárdela desde la vista previa.',
+    grabAvisoTopeTamano:
+      'La grabación se detuvo al llegar al límite de tamaño. Guárdela desde la vista previa.',
+    grabAvisoRecuperada:
+      'Hay una grabación de una sesión anterior sin guardar. Guárdela o descártela en la herramienta de captura, pestaña Grabación.',
   },
   en: {
     actTitulo: 'Install the update',
@@ -88,6 +98,15 @@ const TEXTOS = {
       'To capture the screen, macOS needs WolfCore Dev to have the screen recording permission. Open it in System Settings (Privacy & Security), turn on WolfCore Dev and try again. Nothing you capture leaves this computer.',
     capturaAbrirPreferencias: 'Open settings',
     capturaNoDisponible: 'Screen capture is not available on this computer.',
+    grabTitulo: 'Screen recording',
+    grabAvisoCercaDuracion:
+      'The recording is about to reach the duration limit and will stop on its own.',
+    grabAvisoCercaTamano:
+      'The recording is about to reach the size limit and will stop on its own.',
+    grabAvisoTopeDuracion: 'The recording stopped at the duration limit. Save it from the preview.',
+    grabAvisoTopeTamano: 'The recording stopped at the size limit. Save it from the preview.',
+    grabAvisoRecuperada:
+      'There is an unsaved recording from a previous session. Save or discard it in the capture tool, Recording tab.',
   },
   pt: {
     actTitulo: 'Instalar a atualização',
@@ -131,6 +150,15 @@ const TEXTOS = {
       'Para capturar a tela, o macOS exige que o WolfCore Dev tenha a permissão de gravação de tela. Abra-a em Ajustes do Sistema (Privacidade e segurança), ative o WolfCore Dev e tente de novo. Nada do que for capturado sai deste computador.',
     capturaAbrirPreferencias: 'Abrir os ajustes',
     capturaNoDisponible: 'A captura de tela não está disponível neste computador.',
+    grabTitulo: 'Gravação de tela',
+    grabAvisoCercaDuracion: 'A gravação está perto do limite de duração e vai parar sozinha.',
+    grabAvisoCercaTamano: 'A gravação está perto do limite de tamanho e vai parar sozinha.',
+    grabAvisoTopeDuracion:
+      'A gravação parou ao atingir o limite de duração. Salve-a na visualização.',
+    grabAvisoTopeTamano:
+      'A gravação parou ao atingir o limite de tamanho. Salve-a na visualização.',
+    grabAvisoRecuperada:
+      'Há uma gravação de uma sessão anterior sem salvar. Salve-a ou descarte-a na ferramenta de captura, aba Gravação.',
   },
   fr: {
     actTitulo: 'Installer la mise à jour',
@@ -175,6 +203,17 @@ const TEXTOS = {
       'Pour capturer l’écran, macOS exige que WolfCore Dev ait l’autorisation d’enregistrement de l’écran. Ouvrez-la dans les Réglages Système (Confidentialité et sécurité), activez WolfCore Dev et réessayez. Rien de ce qui est capturé ne quitte cet ordinateur.',
     capturaAbrirPreferencias: 'Ouvrir les réglages',
     capturaNoDisponible: 'La capture d’écran n’est pas disponible sur cet ordinateur.',
+    grabTitulo: 'Enregistrement de l’écran',
+    grabAvisoCercaDuracion:
+      'L’enregistrement approche de la durée maximale et s’arrêtera tout seul.',
+    grabAvisoCercaTamano:
+      'L’enregistrement approche de la taille maximale et s’arrêtera tout seul.',
+    grabAvisoTopeDuracion:
+      'L’enregistrement s’est arrêté à la durée maximale. Sauvegardez-le depuis l’aperçu.',
+    grabAvisoTopeTamano:
+      'L’enregistrement s’est arrêté à la taille maximale. Sauvegardez-le depuis l’aperçu.',
+    grabAvisoRecuperada:
+      'Un enregistrement d’une session précédente n’a pas été sauvegardé. Sauvegardez-le ou supprimez-le dans l’outil de capture, onglet Enregistrement.',
   },
   de: {
     actTitulo: 'Aktualisierung installieren',
@@ -218,6 +257,17 @@ const TEXTOS = {
       'Zum Aufnehmen des Bildschirms verlangt macOS, dass WolfCore Dev die Berechtigung zur Bildschirmaufzeichnung hat. Öffnen Sie sie in den Systemeinstellungen (Datenschutz & Sicherheit), aktivieren Sie WolfCore Dev und versuchen Sie es erneut. Nichts von dem, was Sie aufnehmen, verlässt diesen Computer.',
     capturaAbrirPreferencias: 'Einstellungen öffnen',
     capturaNoDisponible: 'Die Bildschirmaufnahme ist auf diesem Computer nicht verfügbar.',
+    grabTitulo: 'Bildschirmaufnahme',
+    grabAvisoCercaDuracion:
+      'Die Aufnahme erreicht bald die maximale Dauer und wird von selbst gestoppt.',
+    grabAvisoCercaTamano:
+      'Die Aufnahme erreicht bald die maximale Größe und wird von selbst gestoppt.',
+    grabAvisoTopeDuracion:
+      'Die Aufnahme wurde bei der maximalen Dauer gestoppt. Speichern Sie sie in der Vorschau.',
+    grabAvisoTopeTamano:
+      'Die Aufnahme wurde bei der maximalen Größe gestoppt. Speichern Sie sie in der Vorschau.',
+    grabAvisoRecuperada:
+      'Eine Aufnahme aus einer früheren Sitzung ist nicht gespeichert. Speichern oder verwerfen Sie sie im Aufnahmewerkzeug, Reiter Aufnahme.',
   },
   it: {
     actTitulo: "Installare l'aggiornamento",
@@ -261,6 +311,17 @@ const TEXTOS = {
       "Per acquisire lo schermo, macOS richiede che WolfCore Dev abbia l'autorizzazione per la registrazione dello schermo. La apra in Impostazioni di Sistema (Privacy e sicurezza), attivi WolfCore Dev e riprovi. Nulla di ciò che acquisisce lascia questo computer.",
     capturaAbrirPreferencias: 'Apri le impostazioni',
     capturaNoDisponible: "L'acquisizione dello schermo non è disponibile su questo computer.",
+    grabTitulo: 'Registrazione dello schermo',
+    grabAvisoCercaDuracion:
+      'La registrazione sta per raggiungere il limite di durata e si fermerà da sola.',
+    grabAvisoCercaTamano:
+      'La registrazione sta per raggiungere il limite di dimensione e si fermerà da sola.',
+    grabAvisoTopeDuracion:
+      'La registrazione si è fermata al limite di durata. La salvi dall’anteprima.',
+    grabAvisoTopeTamano:
+      'La registrazione si è fermata al limite di dimensione. La salvi dall’anteprima.',
+    grabAvisoRecuperada:
+      'C’è una registrazione di una sessione precedente non salvata. La salvi o la scarti nello strumento di cattura, scheda Registrazione.',
   },
   ru: {
     actTitulo: 'Установить обновление',
@@ -303,6 +364,15 @@ const TEXTOS = {
       'Чтобы захватывать экран, macOS требует, чтобы у WolfCore Dev было разрешение на запись экрана. Откройте его в «Системных настройках» (Конфиденциальность и безопасность), включите WolfCore Dev и повторите попытку. Ничто из захваченного не покидает этот компьютер.',
     capturaAbrirPreferencias: 'Открыть настройки',
     capturaNoDisponible: 'Захват экрана недоступен на этом компьютере.',
+    grabTitulo: 'Запись экрана',
+    grabAvisoCercaDuracion: 'Запись скоро достигнет предела по длительности и остановится сама.',
+    grabAvisoCercaTamano: 'Запись скоро достигнет предела по размеру и остановится сама.',
+    grabAvisoTopeDuracion:
+      'Запись остановлена при достижении предела длительности. Сохраните её в окне просмотра.',
+    grabAvisoTopeTamano:
+      'Запись остановлена при достижении предела размера. Сохраните её в окне просмотра.',
+    grabAvisoRecuperada:
+      'Есть несохранённая запись из предыдущего сеанса. Сохраните или удалите её в инструменте захвата, вкладка «Запись».',
   },
   zh: {
     actTitulo: '安装更新',
@@ -343,6 +413,12 @@ const TEXTOS = {
       '要截取屏幕，macOS 需要 WolfCore Dev 拥有屏幕录制权限。请在“系统设置”（隐私与安全性）中打开该权限，启用 WolfCore Dev 后重试。您截取的任何内容都不会离开此电脑。',
     capturaAbrirPreferencias: '打开设置',
     capturaNoDisponible: '此电脑无法使用屏幕截图。',
+    grabTitulo: '屏幕录制',
+    grabAvisoCercaDuracion: '录制即将达到时长上限，并会自动停止。',
+    grabAvisoCercaTamano: '录制即将达到大小上限，并会自动停止。',
+    grabAvisoTopeDuracion: '录制已在达到时长上限时停止。请在预览中保存。',
+    grabAvisoTopeTamano: '录制已在达到大小上限时停止。请在预览中保存。',
+    grabAvisoRecuperada: '有一段上次会话中未保存的录制。请在截图工具的“录制”选项卡中保存或丢弃。',
   },
   ja: {
     actTitulo: 'アップデートのインストール',
@@ -385,6 +461,13 @@ const TEXTOS = {
       '画面をキャプチャするには、macOS で WolfCore Dev に画面収録の権限が必要です。システム設定（プライバシーとセキュリティ）で権限を開き、WolfCore Dev をオンにして、もう一度お試しください。キャプチャした内容がこのコンピューターの外に出ることはありません。',
     capturaAbrirPreferencias: '設定を開く',
     capturaNoDisponible: 'このコンピューターでは画面キャプチャを利用できません。',
+    grabTitulo: '画面の録画',
+    grabAvisoCercaDuracion: '録画はまもなく時間の上限に達し、自動的に停止します。',
+    grabAvisoCercaTamano: '録画はまもなくサイズの上限に達し、自動的に停止します。',
+    grabAvisoTopeDuracion: '録画は時間の上限で停止しました。プレビューから保存してください。',
+    grabAvisoTopeTamano: '録画はサイズの上限で停止しました。プレビューから保存してください。',
+    grabAvisoRecuperada:
+      '前回のセッションの未保存の録画があります。キャプチャツールの「録画」タブで保存または破棄してください。',
   },
   ko: {
     actTitulo: '업데이트 설치',
@@ -428,6 +511,13 @@ const TEXTOS = {
       '화면을 캡처하려면 macOS에서 WolfCore Dev에 화면 기록 권한이 필요합니다. 시스템 설정(개인정보 보호 및 보안)에서 권한을 열고 WolfCore Dev를 켠 다음 다시 시도하세요. 캡처한 내용은 이 컴퓨터를 벗어나지 않습니다.',
     capturaAbrirPreferencias: '설정 열기',
     capturaNoDisponible: '이 컴퓨터에서는 화면 캡처를 사용할 수 없습니다.',
+    grabTitulo: '화면 녹화',
+    grabAvisoCercaDuracion: '녹화가 곧 시간 제한에 도달하여 자동으로 중지됩니다.',
+    grabAvisoCercaTamano: '녹화가 곧 크기 제한에 도달하여 자동으로 중지됩니다.',
+    grabAvisoTopeDuracion: '녹화가 시간 제한에 도달하여 중지되었습니다. 미리 보기에서 저장하세요.',
+    grabAvisoTopeTamano: '녹화가 크기 제한에 도달하여 중지되었습니다. 미리 보기에서 저장하세요.',
+    grabAvisoRecuperada:
+      '이전 세션의 저장되지 않은 녹화가 있습니다. 캡처 도구의 녹화 탭에서 저장하거나 삭제하세요.',
   },
   hi: {
     actTitulo: 'अपडेट इंस्टॉल करें',
@@ -469,6 +559,13 @@ const TEXTOS = {
       'स्क्रीन कैप्चर करने के लिए macOS में WolfCore Dev को स्क्रीन रिकॉर्डिंग की अनुमति चाहिए। इसे सिस्टम सेटिंग्स (गोपनीयता और सुरक्षा) में खोलें, WolfCore Dev चालू करें और फिर से प्रयास करें। आप जो कुछ कैप्चर करते हैं, वह इस कंप्यूटर से बाहर नहीं जाता।',
     capturaAbrirPreferencias: 'सेटिंग्स खोलें',
     capturaNoDisponible: 'इस कंप्यूटर पर स्क्रीन कैप्चर उपलब्ध नहीं है।',
+    grabTitulo: 'स्क्रीन रिकॉर्डिंग',
+    grabAvisoCercaDuracion: 'रिकॉर्डिंग अवधि की सीमा पर पहुँचने वाली है और अपने आप रुक जाएगी।',
+    grabAvisoCercaTamano: 'रिकॉर्डिंग आकार की सीमा पर पहुँचने वाली है और अपने आप रुक जाएगी।',
+    grabAvisoTopeDuracion: 'रिकॉर्डिंग अवधि की सीमा पर रुक गई। इसे पूर्वावलोकन से सहेजें।',
+    grabAvisoTopeTamano: 'रिकॉर्डिंग आकार की सीमा पर रुक गई। इसे पूर्वावलोकन से सहेजें।',
+    grabAvisoRecuperada:
+      'पिछले सत्र की एक रिकॉर्डिंग सहेजी नहीं गई है। उसे कैप्चर टूल के रिकॉर्डिंग टैब में सहेजें या हटाएँ।',
   },
   tr: {
     actTitulo: 'Güncellemeyi yükle',
@@ -512,6 +609,13 @@ const TEXTOS = {
       'Ekranı yakalamak için macOS, WolfCore Dev’in ekran kaydı iznine sahip olmasını ister. İzni Sistem Ayarları’nda (Gizlilik ve Güvenlik) açın, WolfCore Dev’i etkinleştirin ve yeniden deneyin. Yakaladığınız hiçbir şey bu bilgisayardan çıkmaz.',
     capturaAbrirPreferencias: 'Ayarları aç',
     capturaNoDisponible: 'Ekran yakalama bu bilgisayarda kullanılamıyor.',
+    grabTitulo: 'Ekran kaydı',
+    grabAvisoCercaDuracion: 'Kayıt süre sınırına yaklaşıyor ve kendiliğinden duracak.',
+    grabAvisoCercaTamano: 'Kayıt boyut sınırına yaklaşıyor ve kendiliğinden duracak.',
+    grabAvisoTopeDuracion: 'Kayıt süre sınırına ulaşınca durdu. Önizlemeden kaydedin.',
+    grabAvisoTopeTamano: 'Kayıt boyut sınırına ulaşınca durdu. Önizlemeden kaydedin.',
+    grabAvisoRecuperada:
+      'Önceki oturumdan kaydedilmemiş bir kayıt var. Yakalama aracının Kayıt sekmesinde kaydedin veya silin.',
   },
   id: {
     actTitulo: 'Pasang pembaruan',
@@ -556,6 +660,13 @@ const TEXTOS = {
       'Untuk menangkap layar, macOS mengharuskan WolfCore Dev memiliki izin perekaman layar. Buka izin tersebut di Pengaturan Sistem (Privasi & Keamanan), aktifkan WolfCore Dev, lalu coba lagi. Tidak ada hasil tangkapan yang keluar dari komputer ini.',
     capturaAbrirPreferencias: 'Buka pengaturan',
     capturaNoDisponible: 'Tangkapan layar tidak tersedia di komputer ini.',
+    grabTitulo: 'Perekaman layar',
+    grabAvisoCercaDuracion: 'Perekaman hampir mencapai batas durasi dan akan berhenti sendiri.',
+    grabAvisoCercaTamano: 'Perekaman hampir mencapai batas ukuran dan akan berhenti sendiri.',
+    grabAvisoTopeDuracion: 'Perekaman berhenti di batas durasi. Simpan dari pratinjau.',
+    grabAvisoTopeTamano: 'Perekaman berhenti di batas ukuran. Simpan dari pratinjau.',
+    grabAvisoRecuperada:
+      'Ada rekaman dari sesi sebelumnya yang belum disimpan. Simpan atau buang di alat tangkapan, tab Perekaman.',
   },
   pl: {
     actTitulo: 'Zainstaluj aktualizację',
@@ -600,6 +711,13 @@ const TEXTOS = {
       'Aby przechwytywać ekran, macOS wymaga, aby WolfCore Dev miał uprawnienie do nagrywania ekranu. Należy włączyć WolfCore Dev w Ustawieniach systemowych (Prywatność i ochrona) i spróbować ponownie. Nic z przechwyconych treści nie opuszcza tego komputera.',
     capturaAbrirPreferencias: 'Otwórz ustawienia',
     capturaNoDisponible: 'Przechwytywanie ekranu nie jest dostępne na tym komputerze.',
+    grabTitulo: 'Nagrywanie ekranu',
+    grabAvisoCercaDuracion: 'Nagranie zbliża się do limitu czasu i zatrzyma się samo.',
+    grabAvisoCercaTamano: 'Nagranie zbliża się do limitu rozmiaru i zatrzyma się samo.',
+    grabAvisoTopeDuracion: 'Nagranie zatrzymało się przy limicie czasu. Zapisz je z podglądu.',
+    grabAvisoTopeTamano: 'Nagranie zatrzymało się przy limicie rozmiaru. Zapisz je z podglądu.',
+    grabAvisoRecuperada:
+      'Jest niezapisane nagranie z poprzedniej sesji. Zapisz je lub odrzuć w narzędziu przechwytywania, na karcie Nagrywanie.',
   },
   nl: {
     actTitulo: 'Update installeren',
@@ -643,6 +761,13 @@ const TEXTOS = {
       'Om het scherm vast te leggen vereist macOS dat WolfCore Dev toestemming voor schermopname heeft. Open die bij Systeeminstellingen (Privacy en beveiliging), schakel WolfCore Dev in en probeer het opnieuw. Niets van wat u vastlegt verlaat deze computer.',
     capturaAbrirPreferencias: 'Instellingen openen',
     capturaNoDisponible: 'Schermopname is niet beschikbaar op deze computer.',
+    grabTitulo: 'Schermopname',
+    grabAvisoCercaDuracion: 'De opname bereikt bijna de tijdslimiet en stopt vanzelf.',
+    grabAvisoCercaTamano: 'De opname bereikt bijna de groottelimiet en stopt vanzelf.',
+    grabAvisoTopeDuracion: 'De opname is gestopt bij de tijdslimiet. Sla hem op via het voorbeeld.',
+    grabAvisoTopeTamano: 'De opname is gestopt bij de groottelimiet. Sla hem op via het voorbeeld.',
+    grabAvisoRecuperada:
+      'Er is een niet-opgeslagen opname van een vorige sessie. Sla hem op of verwijder hem in het opnamehulpmiddel, tabblad Opname.',
   },
   uk: {
     actTitulo: 'Встановити оновлення',
@@ -684,6 +809,14 @@ const TEXTOS = {
       'Щоб захоплювати екран, macOS вимагає, щоб WolfCore Dev мав дозвіл на запис екрана. Відкрийте його в «Системних налаштуваннях» (Конфіденційність і безпека), увімкніть WolfCore Dev і спробуйте ще раз. Ніщо із захопленого не залишає цей комп’ютер.',
     capturaAbrirPreferencias: 'Відкрити налаштування',
     capturaNoDisponible: 'Захоплення екрана недоступне на цьому комп’ютері.',
+    grabTitulo: 'Запис екрана',
+    grabAvisoCercaDuracion: 'Запис незабаром досягне межі тривалості й зупиниться сам.',
+    grabAvisoCercaTamano: 'Запис незабаром досягне межі розміру й зупиниться сам.',
+    grabAvisoTopeDuracion:
+      'Запис зупинено на межі тривалості. Збережіть його в попередньому перегляді.',
+    grabAvisoTopeTamano: 'Запис зупинено на межі розміру. Збережіть його в попередньому перегляді.',
+    grabAvisoRecuperada:
+      'Є незбережений запис із попереднього сеансу. Збережіть або видаліть його в інструменті захоплення, вкладка «Запис».',
   },
   ...TEXTOS_NUEVOS,
 } satisfies Record<IdiomaUi, Record<string, string>>;

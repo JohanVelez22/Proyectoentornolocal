@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <!--
+      Ventanas de la grabadora de pantalla (G2g): el indicador flotante, el ayudante de micrófonos y
+      la vista previa. Solo lo propio y el vídeo del esquema propio; ningún origen remoto. Debe
+      coincidir con CSP_GRABADORA (main/grabacion.ts); una prueba lo comprueba.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: wolf-grab:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WolfCore Dev</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

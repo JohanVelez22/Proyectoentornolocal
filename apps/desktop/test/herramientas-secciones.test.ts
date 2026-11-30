@@ -36,7 +36,6 @@ describe('Herramientas por secciones (D38a)', () => {
         'bom',
         'qr',
         'captura',
-        'grabarPantalla',
       ],
       sistema: ['limpiezaDisco', 'tiempo', 'chmod', 'ohMyPosh', 'wsl', 'edicionWindows'],
     });
@@ -158,13 +157,15 @@ describe('Herramientas por secciones (D38a)', () => {
   });
 });
 
-describe('Grabar pantalla en Herramientas (D38a)', () => {
-  it('es una tarjeta de Archivos y medios con panel propio', () => {
-    expect(TARJETAS_POR_SECCION.archivos).toContain('grabarPantalla');
-    expect(resolverHerramienta('grabarPantalla')).toEqual({
-      tarjeta: 'grabarPantalla',
-      herramienta: 'grabarPantalla',
-    });
+describe('Grabar pantalla en Herramientas (D38a, G2g)', () => {
+  it('ya no es una tarjeta aparte: la grabación vive en la herramienta de captura', () => {
+    expect(TARJETAS_POR_SECCION.archivos).not.toContain('grabarPantalla');
+    expect(TARJETAS_POR_SECCION.archivos).toContain('captura');
+    const vista = fuente('src', 'renderer', 'componentes', 'herramientas', 'CapturaPantalla.vue');
+    expect(vista).toContain('PanelGrabacion');
+    // La guía del sistema (Recortes) queda dentro de la pestaña, como alternativa.
+    const panel = fuente('src', 'renderer', 'componentes', 'herramientas', 'PanelGrabacion.vue');
+    expect(panel).toContain('GrabarPantalla');
   });
 
   it('reconoce el sistema por navigator.platform', () => {

@@ -27,7 +27,6 @@ import {
   Terminal,
   Text,
   TrashBin,
-  Videocam,
   Wifi,
 } from '@vicons/ionicons5';
 import { NDrawer, NDrawerContent, NEmpty, NIcon, NInput, NTab, NTabs, useDialog } from 'naive-ui';
@@ -74,9 +73,6 @@ const componentes: Record<Clave, Component> = {
   descomprimir: defineAsyncComponent(() => import('../componentes/herramientas/Descomprimir.vue')),
   conversor: defineAsyncComponent(() => import('../componentes/herramientas/Conversor.vue')),
   captura: defineAsyncComponent(() => import('../componentes/herramientas/CapturaPantalla.vue')),
-  grabarPantalla: defineAsyncComponent(
-    () => import('../componentes/herramientas/GrabarPantalla.vue'),
-  ),
   usoDisco: defineAsyncComponent(() => import('../componentes/herramientas/UsoDisco.vue')),
   compartir: defineAsyncComponent(() => import('../componentes/herramientas/Compartir.vue')),
   miRed: defineAsyncComponent(() => import('../componentes/herramientas/MiRed.vue')),
@@ -122,7 +118,6 @@ const iconos: Record<string, Component> = {
   descomprimir: Archive,
   conversor: DocumentAttach,
   captura: Camera,
-  grabarPantalla: Videocam,
   usoDisco: PieChart,
   compartir: ShareSocial,
   miRed: Wifi,

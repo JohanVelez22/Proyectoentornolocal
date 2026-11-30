@@ -41,6 +41,8 @@ export default defineConfig({
         input: {
           index: resolve(__dirname, 'src/preload/index.ts'),
           captura: resolve(__dirname, 'src/preload/captura.ts'),
+          // Y el de las ventanas de la grabadora de pantalla (G2g).
+          grabadora: resolve(__dirname, 'src/preload/grabadora.ts'),
         },
         output: { format: 'cjs', entryFileNames: '[name].cjs' },
       },
@@ -57,6 +59,8 @@ export default defineConfig({
           captura: resolve(__dirname, 'src/renderer/captura/index.html'),
           // Y la de presentación del arranque (animación «Trazo» sobre el escritorio).
           presentacion: resolve(__dirname, 'src/renderer/presentacion/index.html'),
+          // Y la de las ventanas de la grabadora (indicador flotante y vista previa, G2g).
+          grabadora: resolve(__dirname, 'src/renderer/grabadora/index.html'),
         },
       },
     },

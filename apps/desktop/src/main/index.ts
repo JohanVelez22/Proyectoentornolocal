@@ -10,6 +10,7 @@ import {
   Notification,
   ipcMain,
   nativeTheme,
+  protocol,
   safeStorage,
   shell,
   systemPreferences,
@@ -75,11 +76,15 @@ import { crearVentanaPresentacion } from './presentacionElectron';
 import { crearEjecutorDiscoUtilityProcess } from './discoProceso';
 import { registrarIpcCaptura, ServicioCaptura } from './captura';
 import { crearDepsElectron } from './capturaElectron';
+import { registrarIpcGrabadora, ServicioGrabacion } from './grabacion';
+import { crearDepsGrabacionElectron, ESQUEMA_PRIVILEGIADO } from './grabacionElectron';
 
 // El Node de Electron prueba cada dirección (IPv6 e IPv4) solo 250 ms antes de pasar a la
 // siguiente: con conexiones lentas ninguna llega a tiempo y `fetch` falla con
 // UND_ERR_CONNECT_TIMEOUT (el catálogo caía a la lista fija). Con 1 s por intento conecta.
 setDefaultAutoSelectFamilyAttemptTimeout(1000);
+// El esquema con el que la vista previa de la grabación lee su vídeo se declara antes de `ready`.
+protocol.registerSchemesAsPrivileged([ESQUEMA_PRIVILEGIADO]);
 
 let ventana: BrowserWindow | null = null;
 let bandeja: Tray | null = null;
@@ -94,6 +99,8 @@ let telegram: ServicioTelegram | null = null;
 let accionesBandeja: AccionesBandeja | null = null;
 /** Captura de pantalla (D35): su atajo global se libera al cerrar. */
 let captura: ServicioCaptura | null = null;
+/** Grabación de pantalla (G2g): su atajo, sus ventanas y su temporal se liberan al cerrar. */
+let grabacion: ServicioGrabacion | null = null;
 /** Workspaces del menú de la bandeja (se rearma al cambiar el estado o al editarlos). */
 let workspacesBandeja: WorkspaceBandeja[] = [];
 
@@ -339,6 +346,7 @@ function cerrarPorSistema(topeMs: number): Promise<void> {
       console.error('Error al cerrar el núcleo:', e);
     }
     captura?.liberar();
+    void grabacion?.liberar();
     bandeja?.destroy();
     app.exit();
   })();
@@ -388,6 +396,7 @@ const salida = crearSalida({
       console.error('Error al cerrar el núcleo:', e);
     }
     captura?.liberar();
+    void grabacion?.liberar();
     bandeja?.destroy();
     app.exit();
   },
@@ -449,7 +458,10 @@ if (errorCarpetaDatos !== null) {
     else mostrarVentana();
   });
   // Último recurso: pase lo que pase, el atajo global no queda registrado al salir.
-  app.on('will-quit', () => captura?.liberar());
+  app.on('will-quit', () => {
+    captura?.liberar();
+    void grabacion?.liberar();
+  });
   // Cierre iniciado por el sistema u otra vía (no por nuestro diálogo): se apaga todo.
   app.on('before-quit', (e) => {
     if (saliendo) return;
@@ -617,9 +629,33 @@ if (errorCarpetaDatos !== null) {
         },
         registrarError: (e) => console.error('Captura de pantalla:', e),
       }),
+      // El selector de área de la captura (modo `area`) entrega el rectángulo a la grabación.
+      alElegirArea: (area) => servicioGrabacion.fijarArea(area),
     });
     captura = servicioCaptura;
     registrarIpcCaptura(ipcMain, servicioCaptura);
+    // Grabación de pantalla (G2g): nada graba al arrancar; el atajo para detener solo se registra
+    // mientras se graba y una grabación que quedó sin guardar se ofrece para recuperarla.
+    const depsGrabacion = crearDepsGrabacionElectron({
+      nucleo: () => n,
+      servicio: () => servicioGrabacion,
+      ventanaPrincipal: () => ventana,
+      idioma: () => idioma,
+      textos: () => textosMain(idioma),
+      carpetaTemporal: join(app.getPath('temp'), 'wolfcore-grabaciones'),
+      carpetaPreload: join(__dirname, '../preload'),
+      carpetaRenderer: join(__dirname, '../renderer'),
+      abrirSelectorArea: async () => (await servicioCaptura.iniciar('area')).ok,
+      alCambiar: (e) => n.eventos.emit('grabacion:estado', e),
+      registrarError: (e) => console.error('Grabación de pantalla:', e),
+    });
+    const servicioGrabacion: ServicioGrabacion = new ServicioGrabacion(depsGrabacion);
+    grabacion = servicioGrabacion;
+    depsGrabacion.instalarSesion();
+    registrarIpcGrabadora(ipcMain, servicioGrabacion);
+    void servicioGrabacion
+      .recuperar()
+      .catch((e: unknown) => console.error('Grabación de pantalla:', e));
     try {
       const cfg = await n.capturaConfig();
       if (cfg.atajo) servicioCaptura.registrarAtajo(cfg.atajo, true);
@@ -674,6 +710,7 @@ if (errorCarpetaDatos !== null) {
         metricas,
         actualizador,
         captura: servicioCaptura,
+        grabacion: servicioGrabacion,
         idiomaSistema: () => app.getLocale(),
         versionApp: app.getVersion(),
         aplicarPreferencias,

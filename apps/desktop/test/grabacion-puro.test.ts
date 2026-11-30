@@ -6,6 +6,7 @@ import {
   formatearTiempo,
   nombreGrabacionSugerido,
   recorteEnVideo,
+  tamanoLegibleGrabacion,
   type AreaGrabacion,
 } from '../src/shared/grabacion';
 
@@ -60,6 +61,16 @@ describe('grabación: reglas puras (G2g)', () => {
     expect(nombreGrabacionSugerido(new Date(2026, 10, 30, 14, 5, 9))).toBe(
       'grabacion-20261130-140509.webm',
     );
+  });
+
+  it('muestra el tamaño en unidades binarias', () => {
+    expect(tamanoLegibleGrabacion(0)).toBe('0 B');
+    expect(tamanoLegibleGrabacion(850)).toBe('850 B');
+    expect(tamanoLegibleGrabacion(1536)).toBe('1.5 KB');
+    expect(tamanoLegibleGrabacion(13 * 1024 * 1024)).toBe('13.0 MB');
+    expect(tamanoLegibleGrabacion(3 * 1024 ** 3)).toBe('3.0 GB');
+    expect(tamanoLegibleGrabacion(NaN)).toBe('0 B');
+    expect(tamanoLegibleGrabacion(-5)).toBe('0 B');
   });
 
   it('un área válida cabe en su pantalla y mide al menos 16×16', () => {

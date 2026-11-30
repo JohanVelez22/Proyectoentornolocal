@@ -1,0 +1,651 @@
+<script setup lang="ts">
+import { Mic, Pause, Play, Refresh, Square, Videocam } from '@vicons/ionicons5';
+import {
+  NAlert,
+  NButton,
+  NCollapse,
+  NCollapseItem,
+  NIcon,
+  NInputNumber,
+  NModal,
+  NRadioButton,
+  NRadioGroup,
+  NSelect,
+  NSwitch,
+} from 'naive-ui';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import {
+  CALIDADES_GRABACION,
+  FPS_GRABACION,
+  LIMITES_GRABACION,
+  type CalidadGrabacion,
+  type CambiosGrabacion,
+} from '@pel/core';
+import {
+  formatearTiempo,
+  tamanoLegibleGrabacion,
+  type EstadoGrabacionUi,
+  type FuenteGrabable,
+  type MicrofonoGrabacion,
+  type OrigenGrabacion,
+} from '../../../shared/grabacion';
+import { api } from '../../api';
+import { useAccion } from '../../composables/useAccion';
+import { textos } from '../../i18n';
+import { atajoDePulsacion } from '../../utilidades/atajo';
+import { enCurso, fuenteVigente, pngADataUrl } from '../../utilidades/grabacionUi';
+import GrabarPantalla from './GrabarPantalla.vue';
+
+/**
+ * Pestaña «Grabación» de la herramienta de captura (G2g). Se elige qué grabar (pantalla, ventana o
+ * área), se ajustan las opciones y se CONFIRMA antes de empezar: lo que se graba y con qué audio.
+ * Mientras graba, el indicador flotante y esta pestaña muestran el tiempo; al terminar hay vista
+ * previa, guardar, copiar la ruta, abrir la carpeta y descartar. Nada graba al abrir la app.
+ */
+const t = textos.captura.grabacion;
+const { ejecutar, ocupado } = useAccion();
+
+type TipoOrigen = 'pantalla' | 'ventana' | 'area';
+
+const ui = ref<EstadoGrabacionUi | null>(null);
+const fuentes = ref<FuenteGrabable[]>([]);
+const miniaturas = ref<Record<string, string>>({});
+const tipo = ref<TipoOrigen>('pantalla');
+const idElegido = ref<string | null>(null);
+const microfonos = ref<MicrofonoGrabacion[]>([]);
+const confirmar = ref(false);
+const cambiandoAtajo = ref(false);
+let bajaEstado: (() => void) | null = null;
+
+const estado = computed(() => ui.value?.estado ?? null);
+const config = computed(() => ui.value?.config ?? null);
+const grabando = computed(() => (estado.value ? enCurso(estado.value) : false));
+const terminada = computed(() => estado.value?.fase === 'terminada');
+
+const fuenteElegida = computed(() => fuentes.value.find((f) => f.id === idElegido.value) ?? null);
+const areaElegida = computed(() => estado.value?.area ?? null);
+/** ¿Hay algo elegido que grabar? */
+const origen = computed<OrigenGrabacion | null>(() => {
+  if (tipo.value === 'area') return areaElegida.value ? { tipo: 'area' } : null;
+  return fuenteElegida.value ? { tipo: tipo.value, id: fuenteElegida.value.id } : null;
+});
+const nombreOrigen = computed(() => {
+  if (tipo.value === 'area') {
+    const a = areaElegida.value;
+    return a ? t.areaElegida(a.ancho, a.alto) : '';
+  }
+  return fuenteElegida.value?.nombre ?? '';
+});
+const delTipo = computed(() => fuentes.value.filter((f) => f.tipo === tipo.value));
+const micNombre = computed(() => {
+  const id = config.value?.microfonoId ?? null;
+  return microfonos.value.find((m) => m.id === id)?.nombre ?? t.microfonoPredeterminado;
+});
+const opcionesMicrofono = computed(() => [
+  { label: t.microfonoPredeterminado, value: '' },
+  ...microfonos.value.map((m) => ({ label: m.nombre, value: m.id })),
+]);
+const textoError = computed(() => {
+  const e = estado.value?.error;
+  return e ? t.errores[e] : null;
+});
+
+async function cargar(): Promise<void> {
+  ui.value = (await ejecutar('grab-leer', () => api().grabacion.leer())) ?? null;
+}
+
+async function actualizarFuentes(): Promise<void> {
+  const lista = await ejecutar('grab-fuentes', () => api().grabacion.fuentes());
+  if (!lista) return;
+  fuentes.value = lista;
+  const nuevas: Record<string, string> = {};
+  for (const f of lista) nuevas[f.id] = pngADataUrl(f.miniatura);
+  miniaturas.value = nuevas;
+  if (tipo.value !== 'area') idElegido.value = fuenteVigente(lista, tipo.value, idElegido.value);
+}
+
+async function cambiarTipo(v: TipoOrigen): Promise<void> {
+  tipo.value = v;
+  if (v === 'area') return;
+  idElegido.value = fuenteVigente(fuentes.value, v, idElegido.value);
+  await actualizarFuentes();
+}
+
+async function elegirArea(): Promise<void> {
+  await ejecutar('grab-area', () => api().grabacion.elegirArea());
+}
+
+async function guardarConfig(cambios: CambiosGrabacion): Promise<void> {
+  const nueva = await ejecutar('grab-config', () => api().grabacion.guardarConfig(cambios));
+  if (nueva && ui.value) ui.value = { ...ui.value, config: nueva };
+}
+
+async function buscarMicrofonos(): Promise<void> {
+  const lista = await ejecutar('grab-mic', () => api().grabacion.microfonos());
+  if (lista) microfonos.value = lista;
+}
+
+async function alternarMicrofono(v: boolean): Promise<void> {
+  await guardarConfig({ microfono: v });
+  if (v && microfonos.value.length === 0) await buscarMicrofonos();
+}
+
+async function empezar(): Promise<void> {
+  const o = origen.value;
+  confirmar.value = false;
+  if (!o) return;
+  // El «sí» de esta confirmación es lo único que permite grabar.
+  await ejecutar('grab-iniciar', () => api().grabacion.iniciar(o, true));
+}
+
+const orden = (o: 'pausar' | 'reanudar' | 'detener'): Promise<unknown> =>
+  ejecutar('grab-orden', () => api().grabacion.ordenar(o));
+
+async function guardar(): Promise<void> {
+  await ejecutar('grab-guardar', () => api().grabacion.guardar());
+}
+
+async function nueva(): Promise<void> {
+  await ejecutar('grab-descartar', () => api().grabacion.descartar());
+}
+
+function alPulsar(e: KeyboardEvent): void {
+  if (!cambiandoAtajo.value) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.key === 'Escape') {
+    cambiandoAtajo.value = false;
+    return;
+  }
+  const atajo = atajoDePulsacion(e);
+  if (!atajo) return;
+  cambiandoAtajo.value = false;
+  void guardarConfig({ atajoDetener: atajo });
+}
+
+onMounted(async () => {
+  window.addEventListener('keydown', alPulsar, true);
+  bajaEstado = api().on('grabacion:estado', (e) => {
+    if (ui.value) ui.value = { ...ui.value, estado: e };
+  });
+  await cargar();
+  await actualizarFuentes();
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', alPulsar, true);
+  bajaEstado?.();
+});
+
+const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
+</script>
+
+<template>
+  <div class="herr">
+    <p class="herr-tenue">{{ t.ayuda }}</p>
+
+    <NAlert v-if="ui && !ui.disponible" type="warning" :show-icon="false">
+      {{ t.noDisponible }}
+    </NAlert>
+    <NAlert v-if="textoError" type="error" :show-icon="false" closable>{{ textoError }}</NAlert>
+
+    <!-- Una grabación en marcha -->
+    <section v-if="estado && grabando" class="tarjeta en-curso" :aria-label="t.enCursoTitulo">
+      <div class="fila-estado" role="status" aria-live="polite">
+        <span class="punto" :class="{ pausa: estado.fase === 'pausada' }" aria-hidden="true"></span>
+        <strong>{{
+          estado.fase === 'pausada'
+            ? t.enPausa
+            : estado.fase === 'finalizando'
+              ? t.guardando
+              : estado.fase === 'grabando'
+                ? t.grabando
+                : t.preparando
+        }}</strong>
+        <span class="tiempo">{{ formatearTiempo(estado.segundos) }}</span>
+        <span class="herr-tenue">{{ tamanoLegibleGrabacion(estado.bytes) }}</span>
+      </div>
+      <p class="herr-tenue">
+        <span v-if="estado.origen">{{ estado.origen.nombre }}</span>
+        <span v-if="estado.audioSistema"> · {{ t.audioSistema }}</span>
+        <span v-if="estado.microfono"> · {{ t.microfono }}</span>
+      </p>
+      <p v-if="estado.avisoTope" class="aviso">
+        {{ estado.avisoTope === 'duracion' ? t.cercaDuracion : t.cercaTamano }}
+      </p>
+      <p v-if="estado.atajoDetener" class="herr-tenue">
+        {{
+          estado.atajoDetener.activo ? t.atajoEnCurso(estado.atajoDetener.atajo) : t.atajoOcupado
+        }}
+      </p>
+      <div class="herr-fila">
+        <NButton
+          v-if="estado.fase === 'grabando' || estado.fase === 'pausada'"
+          secondary
+          :loading="ocupado('grab-orden')"
+          @click="orden(estado.fase === 'pausada' ? 'reanudar' : 'pausar')"
+        >
+          <template #icon
+            ><NIcon><component :is="estado.fase === 'pausada' ? Play : Pause" /></NIcon
+          ></template>
+          {{ estado.fase === 'pausada' ? t.reanudar : t.pausar }}
+        </NButton>
+        <NButton
+          type="error"
+          :disabled="estado.fase === 'finalizando'"
+          :loading="ocupado('grab-orden')"
+          @click="orden('detener')"
+        >
+          <template #icon
+            ><NIcon><Square /></NIcon
+          ></template>
+          {{ estado.fase === 'cuenta' ? t.cancelar : t.detener }}
+        </NButton>
+      </div>
+    </section>
+
+    <!-- Una grabación terminada (o recuperada) esperando -->
+    <section
+      v-else-if="estado && terminada && estado.resultado"
+      class="tarjeta"
+      :aria-label="t.terminadaTitulo"
+    >
+      <strong>{{ estado.resultado.recuperada ? t.recuperadaTitulo : t.terminadaTitulo }}</strong>
+      <p class="herr-tenue">
+        {{ formatearTiempo(estado.resultado.segundos) }} ·
+        {{ tamanoLegibleGrabacion(estado.resultado.bytes) }} · WebM
+      </p>
+      <p v-if="estado.resultado.guardadoEn" class="guardada">
+        {{ t.guardadaEn }} <code>{{ estado.resultado.guardadoEn }}</code>
+      </p>
+      <p v-else class="herr-tenue">{{ t.sinGuardar }}</p>
+      <div class="herr-fila">
+        <NButton
+          type="primary"
+          secondary
+          :loading="ocupado('grab-vista')"
+          @click="ejecutar('grab-vista', () => api().grabacion.verVistaPrevia())"
+        >
+          <template #icon
+            ><NIcon><Videocam /></NIcon
+          ></template>
+          {{ t.verVista }}
+        </NButton>
+        <NButton
+          v-if="!estado.resultado.guardadoEn"
+          :loading="ocupado('grab-guardar')"
+          @click="guardar"
+        >
+          {{ t.guardar }}
+        </NButton>
+        <NButton :loading="ocupado('grab-descartar')" @click="nueva">
+          {{ estado.resultado.guardadoEn ? t.nueva : t.descartar }}
+        </NButton>
+      </div>
+    </section>
+
+    <!-- Elegir qué grabar y las opciones -->
+    <template v-else-if="ui && config">
+      <section class="tarjeta" :aria-label="t.queGrabar">
+        <div class="cabecera">
+          <strong>{{ t.queGrabar }}</strong>
+          <NButton
+            v-if="tipo !== 'area'"
+            size="small"
+            quaternary
+            :loading="ocupado('grab-fuentes')"
+            @click="actualizarFuentes"
+          >
+            <template #icon
+              ><NIcon><Refresh /></NIcon
+            ></template>
+            {{ t.actualizarLista }}
+          </NButton>
+        </div>
+        <NRadioGroup :value="tipo" size="small" @update:value="cambiarTipo">
+          <NRadioButton value="pantalla">{{ t.pantalla }}</NRadioButton>
+          <NRadioButton value="ventana">{{ t.ventana }}</NRadioButton>
+          <NRadioButton value="area">{{ t.area }}</NRadioButton>
+        </NRadioGroup>
+
+        <div v-if="tipo !== 'area'" class="fuentes" role="radiogroup" :aria-label="t.queGrabar">
+          <button
+            v-for="f in delTipo"
+            :key="f.id"
+            type="button"
+            role="radio"
+            class="fuente"
+            :class="{ elegida: f.id === idElegido }"
+            :aria-checked="f.id === idElegido"
+            @click="idElegido = f.id"
+          >
+            <img :src="miniaturas[f.id]" alt="" class="miniatura" />
+            <span class="nombre">{{ f.nombre }}</span>
+          </button>
+          <p v-if="delTipo.length === 0" class="herr-tenue">
+            {{ tipo === 'ventana' ? t.sinVentanas : t.sinPantallas }}
+          </p>
+        </div>
+        <div v-else class="herr-fila">
+          <NButton secondary :loading="ocupado('grab-area')" @click="elegirArea">
+            {{ areaElegida ? t.otraArea : t.elegirArea }}
+          </NButton>
+          <span v-if="areaElegida" class="herr-tenue">{{
+            t.areaElegida(areaElegida.ancho, areaElegida.alto)
+          }}</span>
+          <span v-else class="herr-tenue">{{ t.areaAyuda }}</span>
+        </div>
+      </section>
+
+      <section class="tarjeta" :aria-label="t.opciones">
+        <strong>{{ t.opciones }}</strong>
+        <div class="opcion">
+          <span>{{ t.audioSistema }}</span>
+          <NSwitch
+            :value="config.audioSistema && ui.audioSistemaDisponible"
+            :disabled="!ui.audioSistemaDisponible"
+            :aria-label="t.audioSistema"
+            @update:value="(v: boolean) => guardarConfig({ audioSistema: v })"
+          />
+        </div>
+        <small v-if="!ui.audioSistemaDisponible" class="herr-tenue">{{ t.audioSoloWindows }}</small>
+        <div class="opcion">
+          <span>{{ t.microfono }}</span>
+          <NSwitch
+            :value="config.microfono"
+            :aria-label="t.microfono"
+            @update:value="alternarMicrofono"
+          />
+        </div>
+        <div v-if="config.microfono" class="opcion sub">
+          <NSelect
+            size="small"
+            class="selector-mic"
+            :value="config.microfonoId ?? ''"
+            :options="opcionesMicrofono"
+            :aria-label="t.microfonoDispositivo"
+            @update:value="(v: string) => guardarConfig({ microfonoId: v === '' ? null : v })"
+          />
+          <NButton size="small" quaternary :loading="ocupado('grab-mic')" @click="buscarMicrofonos">
+            <template #icon
+              ><NIcon><Mic /></NIcon
+            ></template>
+            {{ t.buscarMicrofonos }}
+          </NButton>
+        </div>
+        <small v-if="config.microfono" class="herr-tenue">{{ t.microfonoAyuda }}</small>
+        <div class="opcion">
+          <span>{{ t.fps }}</span>
+          <NRadioGroup
+            :value="config.fps"
+            size="small"
+            @update:value="(v: 15 | 30 | 60) => guardarConfig({ fps: v })"
+          >
+            <NRadioButton v-for="f in FPS_GRABACION" :key="f" :value="f">{{ f }}</NRadioButton>
+          </NRadioGroup>
+        </div>
+        <div class="opcion">
+          <span>{{ t.calidad }}</span>
+          <NRadioGroup
+            :value="config.calidad"
+            size="small"
+            @update:value="(v: CalidadGrabacion) => guardarConfig({ calidad: v })"
+          >
+            <NRadioButton v-for="c in CALIDADES_GRABACION" :key="c" :value="c">{{
+              calidadNombre(c)
+            }}</NRadioButton>
+          </NRadioGroup>
+        </div>
+        <div class="opcion">
+          <span>{{ t.cuentaAtras }}</span>
+          <NSwitch
+            :value="config.cuentaAtras"
+            :aria-label="t.cuentaAtras"
+            @update:value="(v: boolean) => guardarConfig({ cuentaAtras: v })"
+          />
+        </div>
+        <div class="opcion">
+          <span>{{ t.excluirWolf }}</span>
+          <NSwitch
+            :value="config.excluirWolf"
+            :aria-label="t.excluirWolf"
+            @update:value="(v: boolean) => guardarConfig({ excluirWolf: v })"
+          />
+        </div>
+        <small class="herr-tenue">{{ t.excluirAyuda }}</small>
+        <div class="opcion">
+          <span>{{ t.atajoDetener }}</span>
+          <span class="atajo">
+            <kbd>{{ cambiandoAtajo ? t.pulseAtajo : config.atajoDetener }}</kbd>
+            <NButton size="small" secondary @click="cambiandoAtajo = !cambiandoAtajo">
+              {{ t.cambiar }}
+            </NButton>
+          </span>
+        </div>
+        <small class="herr-tenue">{{ t.atajoAyuda }}</small>
+        <div class="opcion">
+          <span>{{ t.topeDuracion }}</span>
+          <NInputNumber
+            size="small"
+            class="numero"
+            :value="config.maxMinutos"
+            :min="LIMITES_GRABACION.minutos[0]"
+            :max="LIMITES_GRABACION.minutos[1]"
+            :precision="0"
+            :aria-label="t.topeDuracion"
+            @update:value="(v: number | null) => v !== null && guardarConfig({ maxMinutos: v })"
+          >
+            <template #suffix>{{ t.minutos }}</template>
+          </NInputNumber>
+        </div>
+        <div class="opcion">
+          <span>{{ t.topeTamano }}</span>
+          <NInputNumber
+            size="small"
+            class="numero"
+            :value="config.maxMb"
+            :min="LIMITES_GRABACION.megabytes[0]"
+            :max="LIMITES_GRABACION.megabytes[1]"
+            :precision="0"
+            :aria-label="t.topeTamano"
+            @update:value="(v: number | null) => v !== null && guardarConfig({ maxMb: v })"
+          >
+            <template #suffix>MB</template>
+          </NInputNumber>
+        </div>
+      </section>
+
+      <NAlert type="warning" :show-icon="false">{{ t.privacidad }}</NAlert>
+
+      <div class="herr-fila">
+        <NButton
+          type="primary"
+          size="large"
+          :disabled="!origen || !ui.disponible"
+          :loading="ocupado('grab-iniciar')"
+          @click="confirmar = true"
+        >
+          <template #icon
+            ><NIcon><Videocam /></NIcon
+          ></template>
+          {{ t.iniciar }}
+        </NButton>
+      </div>
+    </template>
+
+    <p class="herr-tenue">{{ t.formatoNota }}</p>
+
+    <NCollapse>
+      <NCollapseItem :title="t.alternativaTitulo" name="sistema">
+        <GrabarPantalla />
+      </NCollapseItem>
+    </NCollapse>
+
+    <!-- La confirmación explícita: qué se graba y con qué audio -->
+    <NModal
+      v-model:show="confirmar"
+      preset="card"
+      class="modal-confirmar"
+      :title="t.confirmarTitulo"
+      :style="{ maxWidth: '520px' }"
+      :aria-label="t.confirmarTitulo"
+    >
+      <p>{{ t.confirmarTexto }}</p>
+      <dl v-if="config" class="resumen">
+        <dt>{{ t.queGrabar }}</dt>
+        <dd>{{ nombreOrigen }}</dd>
+        <dt>{{ t.audioSistema }}</dt>
+        <dd>{{ config.audioSistema && ui?.audioSistemaDisponible ? t.si : t.no }}</dd>
+        <dt>{{ t.microfono }}</dt>
+        <dd>{{ config.microfono ? micNombre : t.no }}</dd>
+        <dt>{{ t.fps }} / {{ t.calidad }}</dt>
+        <dd>{{ config.fps }} · {{ calidadNombre(config.calidad) }}</dd>
+        <dt>{{ t.cuentaAtras }}</dt>
+        <dd>{{ config.cuentaAtras ? t.si : t.no }}</dd>
+        <dt>{{ t.confirmarDetener }}</dt>
+        <dd>{{ t.confirmarDetenerValor(config.atajoDetener) }}</dd>
+        <dt>{{ t.confirmarLimite }}</dt>
+        <dd>{{ t.confirmarLimiteValor(config.maxMinutos, config.maxMb) }}</dd>
+      </dl>
+      <p class="herr-tenue">{{ t.privacidad }}</p>
+      <div class="pie-modal">
+        <NButton @click="confirmar = false">{{ t.cancelar }}</NButton>
+        <NButton type="primary" @click="empezar">{{ t.empezar }}</NButton>
+      </div>
+    </NModal>
+  </div>
+</template>
+
+<style scoped>
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.045);
+}
+.tarjeta p {
+  margin: 0;
+}
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fuentes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+.fuente {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fuente:hover,
+.fuente:focus-visible {
+  border-color: var(--color-acento, #818cf8);
+  outline: none;
+}
+.fuente.elegida {
+  border-color: var(--color-acento, #818cf8);
+  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.35);
+}
+.miniatura {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.opcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+}
+.opcion.sub {
+  justify-content: flex-start;
+}
+.selector-mic {
+  min-width: 260px;
+  max-width: 100%;
+}
+.numero {
+  width: 150px;
+}
+.atajo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+kbd {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  background: rgba(128, 128, 128, 0.12);
+  font: 12px var(--fuente-mono);
+}
+.fila-estado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+}
+.punto.pausa {
+  background: #f59e0b;
+}
+.tiempo {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.aviso {
+  color: var(--texto-aviso, #b45309);
+}
+.guardada code {
+  word-break: break-all;
+}
+.resumen {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 8px 0;
+}
+.resumen dt {
+  opacity: 0.7;
+}
+.resumen dd {
+  margin: 0;
+  font-weight: 600;
+}
+.pie-modal {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+</style>

@@ -1091,6 +1091,98 @@ export const deExtra: TextosParciales = {
     },
   },
   captura: {
+    grabacion: {
+      errores: {
+        permiso:
+          'Das System hat die Aufnahme nicht erlaubt. Erteilen Sie die Berechtigung für Bildschirm- (oder Mikrofon-)Aufnahme und versuchen Sie es erneut.',
+        sin_fuente:
+          'Der gewählte Bildschirm oder das Fenster ist nicht mehr vorhanden. Aktualisieren Sie die Liste und wählen Sie neu.',
+        codec: 'Dieser Computer kann kein WebM-Video kodieren.',
+        escritura:
+          'Die Aufnahme konnte nicht auf die Festplatte geschrieben werden. Prüfen Sie den freien Speicherplatz.',
+        otro: 'Die Aufnahme wurde wegen eines Fehlers gestoppt. Das bis dahin Aufgenommene blieb nach Möglichkeit erhalten.',
+      },
+      calidades: {
+        baja: 'Niedrig',
+        media: 'Mittel',
+        alta: 'Hoch',
+      },
+      ayuda:
+        'Nehmen Sie den ganzen Bildschirm, ein Fenster oder einen Bereich als WebM-Video auf. Alles geschieht auf diesem Computer: Nichts wird an einen Dienst gesendet. Ohne Ihre Bestätigung wird nie etwas aufgenommen.',
+      noDisponible: 'Dieser Computer erlaubt gerade keine Bildschirmaufnahme.',
+      queGrabar: 'Was aufnehmen',
+      pantalla: 'Ganzer Bildschirm',
+      ventana: 'Ein Fenster',
+      area: 'Ein Bereich',
+      actualizarLista: 'Liste aktualisieren',
+      sinPantallas: 'Es wurde kein Bildschirm gefunden.',
+      sinVentanas: 'Es sind keine Fenster zum Aufnehmen geöffnet.',
+      elegirArea: 'Bereich wählen …',
+      otraArea: 'Anderen Bereich wählen …',
+      areaAyuda: 'Ziehen Sie auf dem Bildschirm das Rechteck auf, das aufgenommen wird.',
+      areaElegida: (ancho, alto) => `Gewählter Bereich: ${ancho}×${alto} px`,
+      opciones: 'Optionen',
+      audioSistema: 'Systemton',
+      audioSoloWindows: 'Der Systemton kann nur unter Windows aufgenommen werden.',
+      microfono: 'Mikrofon',
+      microfonoDispositivo: 'Mikrofongerät',
+      microfonoPredeterminado: 'Systemstandard',
+      buscarMicrofonos: 'Mikrofone suchen',
+      microfonoAyuda:
+        'Die Suche nutzt das Mikrofon kurz, um die Namen zu lesen; es wird nichts aufgenommen.',
+      fps: 'Bilder pro Sekunde',
+      calidad: 'Qualität',
+      cuentaAtras: '3-Sekunden-Countdown',
+      excluirWolf: 'WolfCore aus der Aufnahme ausblenden',
+      excluirAyuda:
+        'Die WolfCore-Fenster (und die schwebende Anzeige) erscheinen nicht im Video. Sie sehen sie weiterhin.',
+      atajoDetener: 'Tastenkürzel zum Stoppen',
+      pulseAtajo: 'Tasten drücken …',
+      cambiar: 'Ändern',
+      atajoAyuda:
+        'Das Tastenkürzel ist nur während der Aufnahme registriert und wird danach freigegeben.',
+      topeDuracion: 'Maximale Dauer',
+      minutos: 'Min.',
+      topeTamano: 'Maximale Größe',
+      privacidad:
+        'Alles, was auf dem gewählten Bildschirm erscheint, wird aufgenommen, auch Passwörter, Nachrichten und Benachrichtigungen. Schließen Sie vor dem Start, was nicht zu sehen sein soll.',
+      iniciar: 'Aufnahme starten …',
+      formatoNota:
+        'Gespeichert wird als WebM (VP9 oder VP8 mit Opus-Ton). Für MP4 wird ffmpeg benötigt, das noch nicht im WolfCore-Dev-Katalog ist; daher wird nichts umgewandelt oder heruntergeladen.',
+      alternativaTitulo: 'Alternative: der Rekorder Ihres Systems',
+      confirmarTitulo: 'Aufnahme starten?',
+      confirmarTexto:
+        'Prüfen Sie, was aufgenommen wird. Es beginnt nur, wenn Sie «Aufnahme beginnen» drücken.',
+      si: 'Ja',
+      no: 'Nein',
+      confirmarDetener: 'So stoppen Sie',
+      confirmarDetenerValor: (atajo) => `Stopp-Schaltfläche der Anzeige oder ${atajo}`,
+      confirmarLimite: 'Stoppt von selbst bei',
+      confirmarLimiteValor: (minutos, mb) => `${minutos} Min. oder ${mb} MB`,
+      empezar: 'Aufnahme beginnen',
+      cancelar: 'Abbrechen',
+      enCursoTitulo: 'Aufnahme läuft',
+      grabando: 'Aufnahme',
+      enPausa: 'Pausiert',
+      guardando: 'Wird gespeichert …',
+      preparando: 'Wird vorbereitet …',
+      pausar: 'Pausieren',
+      reanudar: 'Fortsetzen',
+      detener: 'Stoppen',
+      cercaDuracion: 'Die maximale Dauer ist fast erreicht: Die Aufnahme stoppt von selbst.',
+      cercaTamano: 'Die maximale Größe ist fast erreicht: Die Aufnahme stoppt von selbst.',
+      atajoEnCurso: (atajo) => `Tastenkürzel zum Stoppen: ${atajo}`,
+      atajoOcupado:
+        'Ein anderes Programm nutzt das Tastenkürzel; verwenden Sie die Stopp-Schaltfläche.',
+      terminadaTitulo: 'Aufnahme beendet',
+      recuperadaTitulo: 'Aufnahme aus der vorigen Sitzung wiederhergestellt',
+      guardadaEn: 'Gespeichert unter',
+      sinGuardar: 'Sie ist noch nicht gespeichert: Sie liegt in einem temporären Ordner.',
+      verVista: 'Vorschau öffnen',
+      guardar: 'Speichern unter …',
+      descartar: 'Verwerfen',
+      nueva: 'Neue Aufnahme',
+    },
     guiaArea: 'Ziehen Sie, um den aufzunehmenden Bereich zu wählen. Esc bricht ab.',
     errorArea: 'Dieser Bereich ist zu klein. Wählen Sie einen anderen.',
     realce: {
@@ -1137,6 +1229,9 @@ export const deExtra: TextosParciales = {
     errorVentana: 'Dieses Fenster konnte nicht aufgenommen werden.',
     dimensiones: (ancho, alto) => `${ancho}×${alto} px`,
     panel: {
+      pestanas: 'Aufnahme oder Aufzeichnung',
+      pestanaCaptura: 'Bildschirmfoto',
+      pestanaGrabacion: 'Aufnahme',
       ayuda:
         'Alles geschieht auf diesem Computer: Die Aufnahme wird nicht zu einem Dienst hochgeladen und erst auf der Festplatte gespeichert, wenn Sie sie speichern. Fenster von WolfCore Dev werden kurz ausgeblendet, damit sie nicht im Bild erscheinen.',
       region: 'Bereich',
@@ -2150,7 +2245,8 @@ export const deExtra: TextosParciales = {
       },
       captura: {
         nombre: 'Bildschirmaufnahme',
-        descripcion: 'Bereich, Fenster oder ganzer Bildschirm, mit einem Schnelleditor.',
+        descripcion:
+          'Bereich, Fenster oder Bildschirm mit Schnelleditor erfassen oder als Video aufnehmen.',
       },
       guiaTuneles: {
         nombre: 'Tunnel-Leitfaden',
@@ -2193,10 +2289,6 @@ export const deExtra: TextosParciales = {
         nombre: 'Ordnervergleich',
         descripcion:
           'Vergleicht zwei Ordner: nur in einem, nur im anderen und unterschiedlich, mit dem Diff jeder Datei.',
-      },
-      grabarPantalla: {
-        nombre: 'Bildschirm aufzeichnen',
-        descripcion: 'Öffnet den Rekorder, den Ihr System bereits mitbringt.',
       },
     },
     secciones: {
@@ -4329,5 +4421,55 @@ export const deExtra: TextosParciales = {
       'Die Frage erscheint nur einmal pro Anbieter. Sie können die Zustimmung jederzeit widerrufen.',
     nubeAceptar: 'Verstanden, fortfahren',
     nubeRevocar: 'Cloud-Hinweis widerrufen',
+  },
+  grabadora: {
+    vista: {
+      titulo: 'Aufnahme beendet',
+      recuperada:
+        'Diese Aufnahme stammt aus einer früheren Sitzung, die vor dem Ende geschlossen wurde.',
+      topeDuracion: 'Bei der maximalen Dauer gestoppt.',
+      topeTamano: 'Bei der maximalen Größe gestoppt.',
+      cortadaPorError:
+        'Wegen eines Fehlers abgebrochen; das bis dahin Aufgenommene blieb erhalten.',
+      reproductor: 'Wiedergabe der Aufnahme',
+      sinVideo: 'Das Video konnte nicht geladen werden.',
+      duracion: 'Dauer',
+      tamano: 'Größe',
+      formato: 'Format',
+      guardadaEn: 'Gespeichert unter',
+      rutaCopiada: 'Pfad kopiert.',
+      errorAccion:
+        'Der Vorgang ließ sich nicht abschließen. Wählen Sie beim Speichern einen anderen Namen oder Ordner und prüfen Sie den freien Speicherplatz.',
+      confirmarDescartar:
+        'Aufnahme verwerfen? Sie wird gelöscht und lässt sich nicht wiederherstellen.',
+      descartarSi: 'Ja, verwerfen',
+      no: 'Nein',
+      guardar: 'Speichern unter …',
+      copiarRuta: 'Pfad kopieren',
+      abrirCarpeta: 'Ordner öffnen',
+      descartar: 'Verwerfen',
+      cerrar: 'Schließen',
+      formatoNota:
+        'WebM lässt sich in Browsern und in VLC öffnen. Für MP4 wird ffmpeg benötigt, das noch nicht im WolfCore-Dev-Katalog ist.',
+    },
+    titulo: 'Bildschirmaufnahme',
+    empiezaEn: 'Start in',
+    enPausa: 'Pausiert',
+    grabando: 'Aufnahme',
+    guardando: 'Wird gespeichert …',
+    preparando: 'Wird vorbereitet …',
+    pausar: 'Pausieren',
+    reanudar: 'Fortsetzen',
+    detener: 'Stoppen',
+    cancelar: 'Abbrechen',
+    atajo: 'Tastenkürzel zum Stoppen',
+    atajoOcupado: 'Ein anderes Programm nutzt das Kürzel: nutzen Sie Stopp',
+    cercaDuracion: 'Nahe der maximalen Dauer',
+    cercaTamano: 'Nahe der maximalen Größe',
+    audioSistema: 'Systemton',
+    microfono: 'Mikrofon',
+    pantalla: 'Bildschirm',
+    ventana: 'Fenster',
+    area: 'Bereich',
   },
 };
