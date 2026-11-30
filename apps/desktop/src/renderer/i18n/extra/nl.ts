@@ -1018,6 +1018,59 @@ export const nlExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        ficha: {
+          estados: {
+            ok: 'In orde',
+            atencion: 'Let op',
+            critico: 'Kritiek',
+            sinDato: 'Geen gegevens',
+          },
+          recomendacion: {
+            excelente: 'U hoeft niets te doen. Blijf uw gebruikelijke back-ups maken.',
+            buena: 'Blijf belangrijke gegevens back-uppen en kijk af en toe naar dit scherm.',
+            regular: 'Maak binnenkort een back-up en controleer deze schijf vaker.',
+            mala: 'Maak nu een back-up van alles wat belangrijk is en plan de vervanging.',
+            noDisponible:
+              'Zonder gegevens kan niets concreets worden aanbevolen; maak back-ups zoals gewoonlijk.',
+          },
+          explicacion: {
+            excelente:
+              'De schijf is in zeer goede staat: Windows ziet geen problemen en er zijn geen tekenen van slijtage.',
+            buena:
+              'De schijf werkt goed. Er is wat normale slijtage door gebruik, maar niets zorgwekkends.',
+            regular:
+              'De schijf geeft waarschuwingen (slijtage, temperatuur of fouten). Hij werkt nog, maar moet in de gaten worden gehouden.',
+            mala: 'De schijf vertoont ernstige tekenen van defecten. Hij kan op elk moment uitvallen.',
+            noDisponible:
+              'Windows gaf onvoldoende gegevens om deze schijf te beoordelen. U kunt het uitlezen met beheerdersrechten proberen.',
+          },
+          niveles: {
+            excelente: 'Uitstekend',
+            buena: 'Goed',
+            regular: 'Matig',
+            mala: 'Slecht',
+            noDisponible: 'Niet beschikbaar',
+          },
+          salud: 'Gezondheid',
+          rendimiento: 'Prestaties',
+          estimado: 'Geschat',
+          tiempoEncendido: 'Aan-tijd (dagen)',
+          escrito: 'Totaal geschreven gegevens',
+          escritoMotivo:
+            'Windows levert deze waarde niet zonder een volledig S.M.A.R.T.-leesprogramma. Dit hulpmiddel installeert niets en vraagt geen extra rechten om haar op te halen.',
+          vidaRestante: 'Geschatte resterende levensduur (jaren)',
+          vidaAgotada: 'Opgebruikt',
+          vidaSinBase: 'Nog niet te schatten: de gemeten slijtage is 0 % of er ontbreken gegevens.',
+          vidaHdd: 'Niet van toepassing: een harde schijf meldt geen slijtage.',
+          vidaUsada: 'Verbruikte levensduur',
+          estimacion:
+            'Gezondheid en prestaties zijn grove schattingen op basis van wat Windows levert (status, temperatuur, fouten en slijtage). Het is geen cijfer van de fabrikant en ook geen snelheidstest.',
+          rendimientoSin: 'Zonder temperatuur- of foutmeting is er geen basis voor een schatting.',
+          atributos: 'Door Windows geleverde kenmerken (S.M.A.R.T.-achtig)',
+          colAtributo: 'Kenmerk',
+          colValor: 'Waarde',
+          colEstado: 'Status',
+        },
         titulo: 'Gezondheid van de schijven',
         intro:
           'De status van elke schijf volgens Windows, zonder iets te installeren. Alleen lezen: er wordt niets op de schijven gewijzigd.',

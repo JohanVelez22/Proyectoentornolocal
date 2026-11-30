@@ -4489,6 +4489,59 @@ export const en: Textos = {
     },
     entorno: {
       discos: {
+        ficha: {
+          estados: {
+            ok: 'OK',
+            atencion: 'Warning',
+            critico: 'Critical',
+            sinDato: 'No data',
+          },
+          recomendacion: {
+            excelente: 'Nothing needs to be done. Keep up your usual backups.',
+            buena: 'Keep backing up what matters and check this screen from time to time.',
+            regular: 'Make a backup soon and check this disk more often.',
+            mala: 'Back up everything important now and plan to replace it.',
+            noDisponible:
+              'Without data nothing specific can be recommended; keep making backups as usual.',
+          },
+          explicacion: {
+            excelente:
+              'The disk is in very good shape: Windows sees no problems and there are no signs of wear.',
+            buena: 'The disk works well. There is some normal wear from use, but nothing worrying.',
+            regular:
+              'The disk has warnings (wear, temperature or errors). It still works, but it should be watched.',
+            mala: 'The disk shows serious signs of failure. It may stop working at any moment.',
+            noDisponible:
+              'Windows did not give enough data to assess this disk. You can try the administrator-permission reading.',
+          },
+          niveles: {
+            excelente: 'Excellent',
+            buena: 'Good',
+            regular: 'Fair',
+            mala: 'Poor',
+            noDisponible: 'Not available',
+          },
+          salud: 'Health',
+          rendimiento: 'Performance',
+          estimado: 'Estimated',
+          tiempoEncendido: 'Power-on time (days)',
+          escrito: 'Total data written',
+          escritoMotivo:
+            'Windows does not provide this value without a full S.M.A.R.T. reader. This tool does not install anything or ask for more permissions to get it.',
+          vidaRestante: 'Estimated remaining life (years)',
+          vidaAgotada: 'Used up',
+          vidaSinBase: 'It cannot be estimated yet: the measured wear is 0% or data is missing.',
+          vidaHdd: 'Not applicable: a hard disk does not report wear.',
+          vidaUsada: 'Life used',
+          estimacion:
+            'Health and performance are rough estimates calculated from what Windows provides (status, temperature, errors and wear). They are not a manufacturer figure or a speed test.',
+          rendimientoSin:
+            'Without a temperature or error reading there is nothing to base an estimate on.',
+          atributos: 'Attributes Windows provides (S.M.A.R.T.-style)',
+          colAtributo: 'Attribute',
+          colValor: 'Value',
+          colEstado: 'Status',
+        },
         titulo: 'Disk health',
         intro:
           'The state of each disk as reported by Windows, with nothing to install. Read-only: nothing on the disks is changed.',

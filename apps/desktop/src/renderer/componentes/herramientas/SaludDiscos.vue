@@ -13,6 +13,7 @@ import {
   TONO_VEREDICTO,
   type FilaContador,
   etiquetasDisco,
+  fichaDeDisco,
   filasContadores,
   hayDatosDeAdministrador,
   nombreDisco,
@@ -60,6 +61,7 @@ const discos = computed(() =>
     motivos: d.motivos.map((m) => textoMotivo(d, m, t)),
     conservado: textoDatoConservado(d, t, fechaCorta),
     respaldo: pideRespaldo(d),
+    ficha: fichaDeDisco(d, resultado.value?.prediccion ?? 'no_disponible', t),
     ...resumirFilas(d),
   })),
 );
@@ -170,15 +172,104 @@ onMounted(() => void cargar());
             {{ textoRespaldo }}
           </NButton>
         </div>
+        <div class="ficha" data-testid="disco-ficha">
+          <div class="barras">
+            <div class="barra-bloque">
+              <div class="barra-cab">
+                <span>{{ t.ficha.salud }}</span>
+                <strong data-testid="disco-salud-pct">{{
+                  x.ficha.saludPct === null ? t.noDisponible : `${x.ficha.saludPct} %`
+                }}</strong>
+                <span class="nivel" :class="`nivel-${x.ficha.nivel}`">{{
+                  x.ficha.nivelTexto
+                }}</span>
+              </div>
+              <div
+                class="barra"
+                role="progressbar"
+                :aria-label="t.ficha.salud"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                :aria-valuenow="x.ficha.saludPct ?? undefined"
+                :aria-valuetext="
+                  x.ficha.saludPct === null
+                    ? t.noDisponible
+                    : `${x.ficha.saludPct} % · ${x.ficha.nivelTexto}`
+                "
+              >
+                <span
+                  class="relleno"
+                  :class="`nivel-${x.ficha.nivel}`"
+                  :style="{ width: `${x.ficha.saludPct ?? 0}%` }"
+                />
+              </div>
+            </div>
+            <div class="barra-bloque">
+              <div class="barra-cab">
+                <span>{{ t.ficha.rendimiento }}</span>
+                <strong data-testid="disco-rendimiento-pct">{{
+                  x.ficha.rendimientoPct === null ? t.noDisponible : `${x.ficha.rendimientoPct} %`
+                }}</strong>
+                <span class="herr-tenue">{{ t.ficha.estimado }}</span>
+              </div>
+              <div
+                class="barra"
+                role="progressbar"
+                :aria-label="t.ficha.rendimiento"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                :aria-valuenow="x.ficha.rendimientoPct ?? undefined"
+              >
+                <span
+                  class="relleno neutro"
+                  :style="{ width: `${x.ficha.rendimientoPct ?? 0}%` }"
+                />
+              </div>
+              <small v-if="x.ficha.rendimientoNota" class="herr-tenue">{{
+                x.ficha.rendimientoNota
+              }}</small>
+            </div>
+          </div>
+          <p class="explicacion">{{ x.ficha.explicacion }}</p>
+          <p class="recomendacion">
+            <strong>{{ x.ficha.recomendacion }}</strong>
+          </p>
+          <dl class="datos-ficha">
+            <div v-for="f in x.ficha.datos" :key="f.clave" class="dato">
+              <dt>{{ f.etiqueta }}</dt>
+              <dd :class="{ sin: !f.disponible }">
+                {{ f.valor }}
+                <small v-if="f.nota" class="herr-tenue">{{ f.nota }}</small>
+              </dd>
+            </div>
+          </dl>
+          <NCollapse>
+            <NCollapseItem :title="t.ficha.atributos" name="atributos">
+              <table class="atributos">
+                <thead>
+                  <tr>
+                    <th>{{ t.ficha.colAtributo }}</th>
+                    <th>{{ t.ficha.colValor }}</th>
+                    <th>{{ t.ficha.colEstado }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="a in x.ficha.atributos" :key="a.clave">
+                    <td>{{ a.etiqueta }}</td>
+                    <td :class="{ sin: a.estado === 'sinDato' }">{{ a.valor }}</td>
+                    <td>
+                      <span class="estado" :class="`estado-${a.estado}`">{{ a.estadoTexto }}</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </NCollapseItem>
+          </NCollapse>
+          <p class="herr-tenue">{{ t.ficha.estimacion }}</p>
+        </div>
         <p v-if="x.sinContadores" class="herr-tenue sin-contadores" data-testid="sin-contadores">
           {{ x.sinContadores }}
         </p>
-        <dl class="herr-datos contadores">
-          <template v-for="f in x.filas" :key="f.clave">
-            <dt>{{ f.etiqueta }}</dt>
-            <dd :class="{ sin: !f.disponible }">{{ f.valor }}</dd>
-          </template>
-        </dl>
       </li>
     </ul>
 
@@ -273,5 +364,117 @@ onMounted(() => void cargar());
 }
 .criterios {
   margin-top: 4px;
+}
+.ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.barras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+.barra-cab {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.barra {
+  height: 10px;
+  margin: 4px 0;
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.22);
+  overflow: hidden;
+}
+.relleno {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--acento);
+}
+.relleno.nivel-excelente,
+.relleno.nivel-buena {
+  background: var(--texto-ok);
+}
+.relleno.nivel-regular {
+  background: var(--texto-aviso);
+}
+.relleno.nivel-mala {
+  background: var(--texto-error);
+}
+.nivel {
+  font-weight: 600;
+}
+.nivel-excelente,
+.nivel-buena {
+  color: var(--texto-ok);
+}
+.nivel-regular {
+  color: var(--texto-aviso);
+}
+.nivel-mala {
+  color: var(--texto-error);
+}
+.explicacion,
+.recomendacion {
+  margin: 0;
+  font-size: 13px;
+}
+.datos-ficha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+}
+.dato dt {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.dato dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.dato dd.sin {
+  font-weight: 400;
+  font-style: italic;
+}
+.dato dd small {
+  display: block;
+  font-weight: 400;
+  font-style: normal;
+}
+.atributos {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.atributos th,
+.atributos td {
+  padding: 4px 8px;
+  text-align: start;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+}
+.atributos td.sin {
+  font-style: italic;
+  opacity: 0.8;
+}
+.estado {
+  font-weight: 600;
+}
+.estado-ok {
+  color: var(--texto-ok);
+}
+.estado-atencion {
+  color: var(--texto-aviso);
+}
+.estado-critico {
+  color: var(--texto-error);
+}
+.estado-sinDato {
+  opacity: 0.8;
 }
 </style>

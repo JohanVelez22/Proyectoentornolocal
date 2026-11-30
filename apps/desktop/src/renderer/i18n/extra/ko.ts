@@ -945,6 +945,58 @@ export const koExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        ficha: {
+          estados: {
+            ok: '정상',
+            atencion: '주의',
+            critico: '위험',
+            sinDato: '데이터 없음',
+          },
+          recomendacion: {
+            excelente: '따로 할 일은 없습니다. 평소처럼 백업을 유지하세요.',
+            buena: '중요한 자료는 계속 백업하고 가끔 이 화면을 확인하세요.',
+            regular: '곧 백업하고 이 디스크를 더 자주 확인하세요.',
+            mala: '지금 중요한 자료를 모두 백업하고 교체를 계획하세요.',
+            noDisponible: '데이터가 없으면 구체적으로 권할 수 없습니다. 평소처럼 백업하세요.',
+          },
+          explicacion: {
+            excelente:
+              '디스크 상태가 매우 좋습니다. Windows가 문제를 감지하지 않았고 마모 징후도 없습니다.',
+            buena:
+              '디스크가 잘 작동합니다. 사용에 따른 정상적인 마모가 있지만 걱정할 정도는 아닙니다.',
+            regular:
+              '디스크에 경고가 있습니다(마모, 온도 또는 오류). 아직 작동하지만 주의 깊게 살펴야 합니다.',
+            mala: '디스크에 심각한 고장 징후가 있습니다. 언제든 작동을 멈출 수 있습니다.',
+            noDisponible:
+              'Windows가 이 디스크를 평가할 만큼 충분한 데이터를 제공하지 않았습니다. 관리자 권한으로 읽어 보세요.',
+          },
+          niveles: {
+            excelente: '매우 좋음',
+            buena: '좋음',
+            regular: '보통',
+            mala: '나쁨',
+            noDisponible: '사용할 수 없음',
+          },
+          salud: '상태',
+          rendimiento: '성능',
+          estimado: '추정',
+          tiempoEncendido: '통전 시간(일)',
+          escrito: '총 기록 데이터',
+          escritoMotivo:
+            'Windows는 완전한 S.M.A.R.T. 읽기 프로그램 없이는 이 값을 제공하지 않습니다. 이 도구는 이를 얻기 위해 아무것도 설치하지 않으며 추가 권한도 요청하지 않습니다.',
+          vidaRestante: '예상 남은 수명(년)',
+          vidaAgotada: '소진됨',
+          vidaSinBase: '아직 추정할 수 없습니다. 측정된 마모율이 0 %이거나 데이터가 없습니다.',
+          vidaHdd: '해당 없음: 하드 디스크는 마모율을 알려 주지 않습니다.',
+          vidaUsada: '사용한 수명',
+          estimacion:
+            '상태와 성능은 Windows가 제공하는 정보(상태, 온도, 오류, 마모)로 계산한 대략적인 추정치입니다. 제조사 수치나 속도 테스트가 아닙니다.',
+          rendimientoSin: '온도나 오류 값을 읽지 못해 추정할 근거가 없습니다.',
+          atributos: 'Windows가 제공하는 속성(S.M.A.R.T. 유형)',
+          colAtributo: '속성',
+          colValor: '값',
+          colEstado: '상태',
+        },
         titulo: '디스크 상태',
         intro:
           'Windows가 보고하는 각 디스크의 상태를 아무것도 설치하지 않고 보여 드립니다. 읽기 전용이며 디스크의 내용은 전혀 변경되지 않습니다.',

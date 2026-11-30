@@ -999,6 +999,61 @@ export const plExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        ficha: {
+          estados: {
+            ok: 'Prawidłowo',
+            atencion: 'Uwaga',
+            critico: 'Krytyczne',
+            sinDato: 'Brak danych',
+          },
+          recomendacion: {
+            excelente: 'Nie trzeba nic robić. Proszę dalej tworzyć zwykłe kopie zapasowe.',
+            buena:
+              'Proszę dalej tworzyć kopie ważnych danych i od czasu do czasu zajrzeć na ten ekran.',
+            regular: 'Proszę wkrótce wykonać kopię zapasową i częściej sprawdzać ten dysk.',
+            mala: 'Proszę natychmiast wykonać kopię wszystkiego, co ważne, i zaplanować wymianę.',
+            noDisponible:
+              'Bez danych nie można niczego konkretnego zalecić; proszę tworzyć kopie zapasowe jak zwykle.',
+          },
+          explicacion: {
+            excelente:
+              'Dysk jest w bardzo dobrym stanie: Windows nie widzi problemów i nie ma oznak zużycia.',
+            buena:
+              'Dysk działa dobrze. Występuje normalne zużycie wynikające z użytkowania, ale nic niepokojącego.',
+            regular:
+              'Dysk zgłasza ostrzeżenia (zużycie, temperatura lub błędy). Nadal działa, ale warto go obserwować.',
+            mala: 'Dysk wykazuje poważne oznaki awarii. Może przestać działać w każdej chwili.',
+            noDisponible:
+              'Windows nie udostępnił wystarczających danych do oceny tego dysku. Można spróbować odczytu z uprawnieniami administratora.',
+          },
+          niveles: {
+            excelente: 'Doskonała',
+            buena: 'Dobra',
+            regular: 'Średnia',
+            mala: 'Zła',
+            noDisponible: 'Niedostępne',
+          },
+          salud: 'Kondycja',
+          rendimiento: 'Wydajność',
+          estimado: 'Szacunek',
+          tiempoEncendido: 'Czas pracy (dni)',
+          escrito: 'Łączna ilość zapisanych danych',
+          escritoMotivo:
+            'Windows nie udostępnia tej wartości bez pełnego programu do odczytu S.M.A.R.T. To narzędzie niczego nie instaluje i nie prosi o dodatkowe uprawnienia, aby ją uzyskać.',
+          vidaRestante: 'Szacowana pozostała żywotność (lata)',
+          vidaAgotada: 'Wyczerpana',
+          vidaSinBase:
+            'Na razie nie można oszacować: zmierzone zużycie wynosi 0 % lub brakuje danych.',
+          vidaHdd: 'Nie dotyczy: dysk twardy nie raportuje zużycia.',
+          vidaUsada: 'Zużyta żywotność',
+          estimacion:
+            'Kondycja i wydajność to przybliżone szacunki obliczone na podstawie danych z Windows (stan, temperatura, błędy i zużycie). Nie są wartością producenta ani testem szybkości.',
+          rendimientoSin: 'Bez odczytu temperatury ani błędów nie ma podstaw do oszacowania.',
+          atributos: 'Atrybuty udostępniane przez Windows (typu S.M.A.R.T.)',
+          colAtributo: 'Atrybut',
+          colValor: 'Wartość',
+          colEstado: 'Stan',
+        },
         titulo: 'Kondycja dysków',
         intro:
           'Stan każdego dysku według systemu Windows, bez instalowania czegokolwiek. Tylko odczyt: na dyskach nic nie jest zmieniane.',

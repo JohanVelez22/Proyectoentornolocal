@@ -960,6 +960,58 @@ export const trExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        ficha: {
+          estados: {
+            ok: 'Normal',
+            atencion: 'Dikkat',
+            critico: 'Kritik',
+            sinDato: 'Veri yok',
+          },
+          recomendacion: {
+            excelente: 'Yapılacak bir şey yok. Olağan yedeklerinizi sürdürün.',
+            buena: 'Önemli verileri yedeklemeye devam edin ve bu ekranı ara sıra kontrol edin.',
+            regular: 'Yakında bir yedek alın ve bu diski daha sık kontrol edin.',
+            mala: 'Önemli her şeyi hemen yedekleyin ve değiştirmeyi planlayın.',
+            noDisponible:
+              'Veri olmadan somut bir öneri yapılamaz; her zamanki gibi yedek almaya devam edin.',
+          },
+          explicacion: {
+            excelente: 'Disk çok iyi durumda: Windows bir sorun görmüyor ve aşınma belirtisi yok.',
+            buena:
+              'Disk iyi çalışıyor. Kullanımdan kaynaklanan normal bir aşınma var, ancak endişe verici bir şey yok.',
+            regular:
+              'Diskte uyarılar var (aşınma, sıcaklık veya hatalar). Hâlâ çalışıyor ama izlenmesi gerekir.',
+            mala: 'Diskte ciddi arıza belirtileri var. Her an çalışmayı durdurabilir.',
+            noDisponible:
+              'Windows bu diski değerlendirmek için yeterli veri vermedi. Yönetici izniyle okumayı deneyebilirsiniz.',
+          },
+          niveles: {
+            excelente: 'Mükemmel',
+            buena: 'İyi',
+            regular: 'Orta',
+            mala: 'Kötü',
+            noDisponible: 'Kullanılamıyor',
+          },
+          salud: 'Sağlık',
+          rendimiento: 'Performans',
+          estimado: 'Tahmini',
+          tiempoEncendido: 'Açık kalma süresi (gün)',
+          escrito: 'Toplam yazılan veri',
+          escritoMotivo:
+            'Windows, tam bir S.M.A.R.T. okuyucu olmadan bu değeri vermez. Bu araç bunu almak için hiçbir şey kurmaz ve ek izin istemez.',
+          vidaRestante: 'Tahmini kalan ömür (yıl)',
+          vidaAgotada: 'Tükenmiş',
+          vidaSinBase: 'Henüz tahmin edilemiyor: ölçülen aşınma %0 veya veri eksik.',
+          vidaHdd: 'Geçerli değil: sabit disk aşınma bilgisi vermez.',
+          vidaUsada: 'Kullanılan ömür',
+          estimacion:
+            'Sağlık ve performans, Windows’un verdiği bilgilerden (durum, sıcaklık, hatalar ve aşınma) hesaplanan yaklaşık tahminlerdir. Üreticinin bir değeri veya hız testi değildir.',
+          rendimientoSin: 'Sıcaklık veya hata okuması olmadan tahmin için bir temel yoktur.',
+          atributos: 'Windows’un verdiği öznitelikler (S.M.A.R.T. benzeri)',
+          colAtributo: 'Öznitelik',
+          colValor: 'Değer',
+          colEstado: 'Durum',
+        },
         titulo: 'Disk sağlığı',
         intro:
           'Windows’a göre her diskin durumu; hiçbir şey kurmadan. Salt okunur: disklerde hiçbir şey değiştirilmez.',

@@ -1005,6 +1005,60 @@ export const itExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        ficha: {
+          estados: {
+            ok: 'Corretto',
+            atencion: 'Attenzione',
+            critico: 'Critico',
+            sinDato: 'Nessun dato',
+          },
+          recomendacion: {
+            excelente: 'Non serve fare nulla. Mantenga il suo backup abituale.',
+            buena:
+              'Continui a fare il backup di ciò che conta e controlli questa schermata di tanto in tanto.',
+            regular: 'Faccia presto un backup e controlli questo disco più spesso.',
+            mala: 'Faccia subito un backup di tutto ciò che è importante e pianifichi la sostituzione.',
+            noDisponible:
+              'Senza dati non si può consigliare nulla di concreto; faccia i backup come sempre.',
+          },
+          explicacion: {
+            excelente:
+              'Il disco è in ottime condizioni: Windows non rileva problemi e non ci sono segni di usura.',
+            buena:
+              'Il disco funziona bene. C’è una normale usura dovuta all’uso, ma nulla di preoccupante.',
+            regular:
+              'Il disco presenta avvisi (usura, temperatura o errori). Funziona ancora, ma conviene tenerlo d’occhio.',
+            mala: 'Il disco mostra segnali seri di guasto. Potrebbe smettere di funzionare in qualsiasi momento.',
+            noDisponible:
+              'Windows non ha fornito dati sufficienti per valutare questo disco. Può provare la lettura con permessi di amministratore.',
+          },
+          niveles: {
+            excelente: 'Eccellente',
+            buena: 'Buona',
+            regular: 'Discreta',
+            mala: 'Scarsa',
+            noDisponible: 'Non disponibile',
+          },
+          salud: 'Salute',
+          rendimiento: 'Prestazioni',
+          estimado: 'Stimato',
+          tiempoEncendido: 'Tempo di accensione (giorni)',
+          escrito: 'Dati scritti in totale',
+          escritoMotivo:
+            'Windows non fornisce questo dato senza un programma completo di lettura S.M.A.R.T. Questo strumento non installa nulla né chiede altri permessi per ottenerlo.',
+          vidaRestante: 'Vita residua stimata (anni)',
+          vidaAgotada: 'Esaurita',
+          vidaSinBase: 'Non ancora stimabile: l’usura misurata è 0 % o mancano dati.',
+          vidaHdd: 'Non applicabile: un disco rigido non segnala l’usura.',
+          vidaUsada: 'Vita utile consumata',
+          estimacion:
+            'Salute e prestazioni sono stime indicative calcolate con ciò che fornisce Windows (stato, temperatura, errori e usura). Non sono un valore del produttore né un test di velocità.',
+          rendimientoSin: 'Senza lettura di temperatura o errori non c’è base per stimarlo.',
+          atributos: 'Attributi forniti da Windows (tipo S.M.A.R.T.)',
+          colAtributo: 'Attributo',
+          colValor: 'Valore',
+          colEstado: 'Stato',
+        },
         titulo: 'Stato di salute dei dischi',
         intro:
           'Lo stato di ogni disco secondo Windows, senza installare nulla. Sola lettura: sui dischi non viene modificato nulla.',

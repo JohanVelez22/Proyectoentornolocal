@@ -120,6 +120,17 @@ export * from './ia/ollama';
 export * from './equipo/tipos';
 export * from './discos/tipos';
 export { UMBRALES_DISCO, evaluarDisco, limiteTemperatura } from './discos/veredicto';
+export {
+  aniosEncendido,
+  nivelDeSalud,
+  NIVELES_SALUD,
+  rendimientoPorcentaje,
+  saludPorcentaje,
+  vidaRestanteEstimada,
+  ANIOS_MAX_VIDA,
+  type NivelSalud,
+  type VidaRestante,
+} from './discos/puntuacion';
 export { DIAS_EVENTOS_DISCO, MAX_EVENTOS_DISCO } from './discos/eventos';
 export { SaludDiscos } from './discos/servicio';
 export * from './equipo/modelosIa';

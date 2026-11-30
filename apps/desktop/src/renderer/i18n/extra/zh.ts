@@ -861,6 +861,54 @@ export const zhExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        ficha: {
+          estados: {
+            ok: '正常',
+            atencion: '注意',
+            critico: '严重',
+            sinDato: '无数据',
+          },
+          recomendacion: {
+            excelente: '无需任何操作。请继续进行日常备份。',
+            buena: '请继续备份重要数据，并不时查看此页面。',
+            regular: '请尽快备份，并更频繁地检查此磁盘。',
+            mala: '请立即备份所有重要数据，并计划更换磁盘。',
+            noDisponible: '没有数据就无法给出具体建议，请照常备份。',
+          },
+          explicacion: {
+            excelente: '磁盘状态非常好：Windows 未发现问题，也没有磨损迹象。',
+            buena: '磁盘运行良好。使用中有一些正常磨损，但没有值得担心的问题。',
+            regular: '磁盘有警告（磨损、温度或错误）。它仍能工作，但需要留意。',
+            mala: '磁盘出现严重的故障迹象，随时可能停止工作。',
+            noDisponible: 'Windows 没有提供足够的数据来评估此磁盘。您可以尝试使用管理员权限读取。',
+          },
+          niveles: {
+            excelente: '优秀',
+            buena: '良好',
+            regular: '一般',
+            mala: '较差',
+            noDisponible: '不可用',
+          },
+          salud: '健康度',
+          rendimiento: '性能',
+          estimado: '估算',
+          tiempoEncendido: '通电时间（天）',
+          escrito: '累计写入数据量',
+          escritoMotivo:
+            '没有完整的 S.M.A.R.T. 读取程序，Windows 不会提供此数据。本工具不会为此安装任何内容，也不会请求更多权限。',
+          vidaRestante: '预计剩余寿命（年）',
+          vidaAgotada: '已耗尽',
+          vidaSinBase: '暂时无法估算：测得的磨损为 0 %，或缺少数据。',
+          vidaHdd: '不适用：机械硬盘不报告磨损。',
+          vidaUsada: '已用寿命',
+          estimacion:
+            '健康度和性能是根据 Windows 提供的信息（状态、温度、错误和磨损）得出的粗略估算，既不是厂商给出的数值，也不是速度测试。',
+          rendimientoSin: '没有温度或错误读数，就无法估算。',
+          atributos: 'Windows 提供的属性（类 S.M.A.R.T.）',
+          colAtributo: '属性',
+          colValor: '值',
+          colEstado: '状态',
+        },
         titulo: '磁盘健康状况',
         intro:
           '按 Windows 报告显示每个磁盘的状态，无需安装任何内容。只读：不会更改磁盘上的任何内容。',

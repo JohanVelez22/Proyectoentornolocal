@@ -954,6 +954,60 @@ export const idExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        ficha: {
+          estados: {
+            ok: 'Normal',
+            atencion: 'Perhatian',
+            critico: 'Kritis',
+            sinDato: 'Tanpa data',
+          },
+          recomendacion: {
+            excelente: 'Tidak perlu melakukan apa pun. Teruskan pencadangan rutin Anda.',
+            buena: 'Terus cadangkan data penting dan periksa layar ini sesekali.',
+            regular: 'Segera buat cadangan dan periksa disk ini lebih sering.',
+            mala: 'Segera cadangkan semua yang penting dan rencanakan penggantiannya.',
+            noDisponible:
+              'Tanpa data tidak ada yang bisa disarankan secara khusus; tetap buat cadangan seperti biasa.',
+          },
+          explicacion: {
+            excelente:
+              'Disk dalam kondisi sangat baik: Windows tidak melihat masalah dan tidak ada tanda keausan.',
+            buena:
+              'Disk berfungsi dengan baik. Ada keausan normal akibat pemakaian, tetapi tidak mengkhawatirkan.',
+            regular:
+              'Disk memiliki peringatan (keausan, suhu, atau kesalahan). Masih berfungsi, tetapi perlu dipantau.',
+            mala: 'Disk menunjukkan tanda-tanda kerusakan yang serius. Bisa berhenti berfungsi kapan saja.',
+            noDisponible:
+              'Windows tidak memberikan data yang cukup untuk menilai disk ini. Anda dapat mencoba pembacaan dengan izin administrator.',
+          },
+          niveles: {
+            excelente: 'Sangat baik',
+            buena: 'Baik',
+            regular: 'Cukup',
+            mala: 'Buruk',
+            noDisponible: 'Tidak tersedia',
+          },
+          salud: 'Kesehatan',
+          rendimiento: 'Kinerja',
+          estimado: 'Perkiraan',
+          tiempoEncendido: 'Waktu menyala (hari)',
+          escrito: 'Total data yang ditulis',
+          escritoMotivo:
+            'Windows tidak memberikan nilai ini tanpa pembaca S.M.A.R.T. lengkap. Alat ini tidak memasang apa pun dan tidak meminta izin tambahan untuk mendapatkannya.',
+          vidaRestante: 'Perkiraan sisa umur (tahun)',
+          vidaAgotada: 'Habis',
+          vidaSinBase: 'Belum dapat diperkirakan: keausan terukur 0 % atau data tidak lengkap.',
+          vidaHdd: 'Tidak berlaku: hard disk tidak melaporkan keausan.',
+          vidaUsada: 'Umur terpakai',
+          estimacion:
+            'Kesehatan dan kinerja adalah perkiraan kasar yang dihitung dari data yang diberikan Windows (status, suhu, kesalahan, dan keausan). Ini bukan angka pabrikan maupun uji kecepatan.',
+          rendimientoSin:
+            'Tanpa pembacaan suhu atau kesalahan, tidak ada dasar untuk memperkirakan.',
+          atributos: 'Atribut yang diberikan Windows (mirip S.M.A.R.T.)',
+          colAtributo: 'Atribut',
+          colValor: 'Nilai',
+          colEstado: 'Status',
+        },
         titulo: 'Kesehatan disk',
         intro:
           'Kondisi setiap disk menurut Windows, tanpa memasang apa pun. Hanya baca: tidak ada yang diubah pada disk.',

@@ -5,6 +5,12 @@
  * muestra o se copia lleva números de serie ni identificadores únicos (el núcleo no los lee).
  */
 import {
+  aniosEncendido,
+  nivelDeSalud,
+  rendimientoPorcentaje,
+  saludPorcentaje,
+  vidaRestanteEstimada,
+  type NivelSalud,
   DIAS_EVENTOS_DISCO,
   MAX_EVENTOS_DISCO,
   limiteTemperatura,
@@ -203,3 +209,175 @@ export function textoCopiaEventos(
 
 export const TOPE_EVENTOS = MAX_EVENTOS_DISCO;
 export const DIAS_EVENTOS = DIAS_EVENTOS_DISCO;
+
+// ---- Ficha al estilo HD Sentinel / CrystalDiskInfo (G1b) ----
+export type TextosFicha = TextosDiscos['ficha'];
+export type EstadoAtributo = 'ok' | 'atencion' | 'critico' | 'sinDato';
+
+export interface DatoFicha {
+  clave: string;
+  etiqueta: string;
+  valor: string;
+  disponible: boolean;
+  /** Por qué no hay dato, o una aclaración corta. */
+  nota?: string;
+}
+
+export interface AtributoFicha {
+  clave: string;
+  etiqueta: string;
+  valor: string;
+  estado: EstadoAtributo;
+  estadoTexto: string;
+}
+
+export interface FichaDisco {
+  saludPct: number | null;
+  nivel: NivelSalud;
+  nivelTexto: string;
+  rendimientoPct: number | null;
+  /** Por qué no hay rendimiento (cuando es null). */
+  rendimientoNota: string | null;
+  explicacion: string;
+  recomendacion: string;
+  datos: DatoFicha[];
+  atributos: AtributoFicha[];
+}
+
+/** Estado de un atributo según los mismos umbrales del veredicto. */
+function estadoAtributo(d: DiscoSalud, f: FilaContador): EstadoAtributo {
+  if (!f.disponible) return 'sinDato';
+  const c = d.contadores;
+  switch (f.clave) {
+    case 'lecturaNoCorregidos':
+      return (c?.erroresLecturaNoCorregidos ?? 0) > 0 ? 'critico' : 'ok';
+    case 'escrituraNoCorregidos':
+      return (c?.erroresEscrituraNoCorregidos ?? 0) > 0 ? 'critico' : 'ok';
+    case 'prediccion':
+      return d.prediccionFallo === true ? 'critico' : 'ok';
+    case 'desgaste':
+      return (c?.desgastePct ?? 0) >= UMBRALES_DISCO.desgasteAtencion ? 'atencion' : 'ok';
+    case 'temperatura': {
+      const limite = limiteTemperatura({ medio: d.medio, bus: d.bus, contadores: c });
+      const temp = c?.temperaturaC ?? null;
+      if (temp === null || limite === null) return 'ok';
+      return (limite.estricto ? temp > limite.valor : temp >= limite.valor) ? 'atencion' : 'ok';
+    }
+    default:
+      return 'ok';
+  }
+}
+
+/** Todo lo que pinta la tarjeta de un disco: barras, datos, explicación y atributos. */
+export function fichaDeDisco(
+  d: DiscoSalud,
+  prediccion: EstadoPrediccion,
+  t: TextosDiscos,
+): FichaDisco {
+  const f = t.ficha;
+  const c = d.contadores ?? d.datoConservado?.contadores ?? null;
+  const saludPct = saludPorcentaje(d);
+  const nivel = nivelDeSalud(saludPct);
+  const rendimientoPct = rendimientoPorcentaje(d);
+  const sin = (nota: string): { valor: string; disponible: false; nota: string } => ({
+    valor: t.noDisponible,
+    disponible: false,
+    nota,
+  });
+  const motivoContadores = d.motivoSinContadores ? t.motivoSin[d.motivoSinContadores] : undefined;
+
+  const datos: DatoFicha[] = [];
+  datos.push(
+    c?.temperaturaC != null
+      ? {
+          clave: 'temperatura',
+          etiqueta: t.contadores.temperatura,
+          valor: `${c.temperaturaC} °C`,
+          disponible: true,
+        }
+      : {
+          clave: 'temperatura',
+          etiqueta: t.contadores.temperatura,
+          ...sin(motivoContadores ?? t.noDisponible),
+        },
+  );
+  datos.push(
+    c?.horasEncendido != null
+      ? {
+          clave: 'encendido',
+          etiqueta: f.tiempoEncendido,
+          valor: `${aniosEncendido(c.horasEncendido).dias} · ${rellenar(t.horasValor, { n: c.horasEncendido })}`,
+          disponible: true,
+        }
+      : {
+          clave: 'encendido',
+          etiqueta: f.tiempoEncendido,
+          ...sin(motivoContadores ?? t.noDisponible),
+        },
+  );
+  datos.push({ clave: 'escrito', etiqueta: f.escrito, ...sin(f.escritoMotivo) });
+  // Vida útil gastada (SSD): lo que Windows llama desgaste; en un HDD no aplica.
+  if (d.medio === 'hdd' && (c?.desgastePct ?? null) === null) {
+    datos.push({
+      clave: 'vidaUsada',
+      etiqueta: f.vidaUsada,
+      valor: t.noAplicaHdd,
+      disponible: false,
+    });
+  } else if (c?.desgastePct != null) {
+    datos.push({
+      clave: 'vidaUsada',
+      etiqueta: f.vidaUsada,
+      valor: textoDesgaste(c.desgastePct),
+      disponible: true,
+    });
+  } else {
+    datos.push({
+      clave: 'vidaUsada',
+      etiqueta: f.vidaUsada,
+      ...sin(motivoContadores ?? t.noDisponible),
+    });
+  }
+  const vida = vidaRestanteEstimada(c?.desgastePct, c?.horasEncendido);
+  if (d.medio === 'hdd' && (c?.desgastePct ?? null) === null) {
+    datos.push({ clave: 'vida', etiqueta: f.vidaRestante, ...sin(f.vidaHdd) });
+  } else if (vida === null) {
+    datos.push({ clave: 'vida', etiqueta: f.vidaRestante, ...sin(f.vidaSinBase) });
+  } else {
+    datos.push({
+      clave: 'vida',
+      etiqueta: f.vidaRestante,
+      valor:
+        vida.tipo === 'agotada'
+          ? f.vidaAgotada
+          : vida.tipo === 'mas'
+            ? `> ${vida.anios}`
+            : String(vida.anios),
+      disponible: true,
+    });
+  }
+
+  const atributos = filasContadores(d, prediccion, t).map((fila) => {
+    const estado = estadoAtributo(d, fila);
+    return {
+      clave: fila.clave,
+      etiqueta: fila.etiqueta,
+      valor: fila.valor,
+      estado,
+      estadoTexto: f.estados[estado],
+    };
+  });
+
+  const clave = nivel === 'no_disponible' ? 'noDisponible' : nivel;
+  return {
+    saludPct,
+    nivel,
+    nivelTexto: f.niveles[clave],
+    rendimientoPct,
+    rendimientoNota: rendimientoPct === null ? f.rendimientoSin : null,
+    explicacion: f.explicacion[clave],
+    recomendacion: f.recomendacion[clave],
+    datos,
+    atributos,
+  };
+}

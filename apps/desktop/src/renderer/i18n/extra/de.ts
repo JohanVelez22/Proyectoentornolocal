@@ -1035,6 +1035,62 @@ export const deExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        ficha: {
+          estados: {
+            ok: 'In Ordnung',
+            atencion: 'Achtung',
+            critico: 'Kritisch',
+            sinDato: 'Kein Wert',
+          },
+          recomendacion: {
+            excelente: 'Es ist nichts zu tun. Behalten Sie Ihre üblichen Sicherungen bei.',
+            buena:
+              'Sichern Sie weiterhin Wichtiges und schauen Sie gelegentlich auf diese Anzeige.',
+            regular: 'Erstellen Sie bald eine Sicherung und prüfen Sie dieses Laufwerk häufiger.',
+            mala: 'Sichern Sie jetzt alles Wichtige und planen Sie den Austausch.',
+            noDisponible:
+              'Ohne Daten lässt sich nichts Konkretes empfehlen; sichern Sie wie gewohnt.',
+          },
+          explicacion: {
+            excelente:
+              'Das Laufwerk ist in sehr gutem Zustand: Windows erkennt keine Probleme und es gibt keine Anzeichen von Verschleiß.',
+            buena:
+              'Das Laufwerk funktioniert gut. Es gibt etwas normalen Verschleiß durch die Nutzung, aber nichts Besorgniserregendes.',
+            regular:
+              'Das Laufwerk zeigt Warnungen (Verschleiß, Temperatur oder Fehler). Es funktioniert noch, sollte aber beobachtet werden.',
+            mala: 'Das Laufwerk zeigt ernste Anzeichen eines Ausfalls. Es kann jederzeit ausfallen.',
+            noDisponible:
+              'Windows lieferte nicht genug Daten, um dieses Laufwerk zu beurteilen. Sie können die Lesung mit Administratorrechten versuchen.',
+          },
+          niveles: {
+            excelente: 'Ausgezeichnet',
+            buena: 'Gut',
+            regular: 'Mäßig',
+            mala: 'Schlecht',
+            noDisponible: 'Nicht verfügbar',
+          },
+          salud: 'Zustand',
+          rendimiento: 'Leistung',
+          estimado: 'Geschätzt',
+          tiempoEncendido: 'Betriebszeit (Tage)',
+          escrito: 'Insgesamt geschriebene Daten',
+          escritoMotivo:
+            'Windows liefert diesen Wert nur mit einem vollständigen S.M.A.R.T.-Leseprogramm. Dieses Werkzeug installiert nichts und verlangt keine zusätzlichen Berechtigungen dafür.',
+          vidaRestante: 'Geschätzte Restlebensdauer (Jahre)',
+          vidaAgotada: 'Aufgebraucht',
+          vidaSinBase:
+            'Noch nicht schätzbar: Der gemessene Verschleiß liegt bei 0 % oder es fehlen Daten.',
+          vidaHdd: 'Nicht zutreffend: Eine Festplatte meldet keinen Verschleiß.',
+          vidaUsada: 'Verbrauchte Lebensdauer',
+          estimacion:
+            'Zustand und Leistung sind grobe Schätzungen aus dem, was Windows liefert (Status, Temperatur, Fehler und Verschleiß). Es sind weder Herstellerwerte noch ein Geschwindigkeitstest.',
+          rendimientoSin:
+            'Ohne gelesene Temperatur oder Fehler gibt es keine Grundlage für eine Schätzung.',
+          atributos: 'Von Windows gelieferte Attribute (S.M.A.R.T.-artig)',
+          colAtributo: 'Attribut',
+          colValor: 'Wert',
+          colEstado: 'Status',
+        },
         titulo: 'Zustand der Laufwerke',
         intro:
           'Der Zustand jedes Laufwerks laut Windows, ohne etwas zu installieren. Nur Lesezugriff: Auf den Laufwerken wird nichts geändert.',

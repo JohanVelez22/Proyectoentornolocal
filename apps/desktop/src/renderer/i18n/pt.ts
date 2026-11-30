@@ -4531,6 +4531,59 @@ export const pt: Textos = {
     },
     entorno: {
       discos: {
+        ficha: {
+          estados: {
+            ok: 'Correto',
+            atencion: 'Atenção',
+            critico: 'Crítico',
+            sinDato: 'Sem dado',
+          },
+          recomendacion: {
+            excelente: 'Não é preciso fazer nada. Mantenha o seu backup habitual.',
+            buena:
+              'Continue a fazer backup do que é importante e consulte este ecrã de vez em quando.',
+            regular: 'Faça um backup em breve e verifique este disco com mais frequência.',
+            mala: 'Faça agora um backup de tudo o que é importante e prepare a sua substituição.',
+            noDisponible:
+              'Sem dados não é possível recomendar nada de concreto; faça backups como sempre.',
+          },
+          explicacion: {
+            excelente:
+              'O disco está em ótimo estado: o Windows não vê problemas e não há sinais de desgaste.',
+            buena: 'O disco funciona bem. Há algum desgaste normal pelo uso, mas nada preocupante.',
+            regular:
+              'O disco tem avisos (desgaste, temperatura ou erros). Ainda funciona, mas convém vigiá-lo.',
+            mala: 'O disco mostra sinais sérios de falha. Pode deixar de funcionar a qualquer momento.',
+            noDisponible:
+              'O Windows não forneceu dados suficientes para avaliar este disco. Pode tentar a leitura com permissões de administrador.',
+          },
+          niveles: {
+            excelente: 'Excelente',
+            buena: 'Boa',
+            regular: 'Regular',
+            mala: 'Ruim',
+            noDisponible: 'Indisponível',
+          },
+          salud: 'Saúde',
+          rendimiento: 'Desempenho',
+          estimado: 'Estimado',
+          tiempoEncendido: 'Tempo ligado (dias)',
+          escrito: 'Total de dados gravados',
+          escritoMotivo:
+            'O Windows não fornece este dado sem um programa completo de leitura S.M.A.R.T. Esta ferramenta não instala nada nem pede mais permissões para obtê-lo.',
+          vidaRestante: 'Vida útil restante estimada (anos)',
+          vidaAgotada: 'Esgotada',
+          vidaSinBase: 'Ainda não é possível estimar: o desgaste medido é 0 % ou faltam dados.',
+          vidaHdd: 'Não se aplica: um disco rígido não informa desgaste.',
+          vidaUsada: 'Vida útil gasta',
+          estimacion:
+            'A saúde e o desempenho são estimativas aproximadas calculadas com o que o Windows fornece (estado, temperatura, erros e desgaste). Não são um valor de fabricante nem um teste de velocidade.',
+          rendimientoSin: 'Sem leitura de temperatura nem de erros não há base para estimar.',
+          atributos: 'Atributos que o Windows fornece (tipo S.M.A.R.T.)',
+          colAtributo: 'Atributo',
+          colValor: 'Valor',
+          colEstado: 'Estado',
+        },
         titulo: 'Saúde dos discos',
         intro:
           'O estado de cada disco segundo o Windows, sem instalar nada. Somente leitura: nada nos discos é alterado.',

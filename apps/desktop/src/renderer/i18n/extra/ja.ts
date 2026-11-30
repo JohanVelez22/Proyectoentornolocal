@@ -977,6 +977,59 @@ export const jaExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        ficha: {
+          estados: {
+            ok: '正常',
+            atencion: '注意',
+            critico: '重大',
+            sinDato: 'データなし',
+          },
+          recomendacion: {
+            excelente: '特に対処は不要です。いつもどおりバックアップを続けてください。',
+            buena: '重要なデータのバックアップを続け、ときどきこの画面を確認してください。',
+            regular: '早めにバックアップを取り、このディスクをより頻繁に確認してください。',
+            mala: '今すぐ重要なデータをすべてバックアップし、交換を計画してください。',
+            noDisponible:
+              'データがないため具体的な推奨はできません。いつもどおりバックアップを取ってください。',
+          },
+          explicacion: {
+            excelente:
+              'ディスクは非常に良好な状態です。Windows は問題を検出しておらず、摩耗の兆候もありません。',
+            buena:
+              'ディスクは問題なく動作しています。使用に伴う通常の摩耗はありますが、心配はありません。',
+            regular:
+              'ディスクに警告があります（摩耗、温度、エラー）。まだ動作しますが、注意が必要です。',
+            mala: 'ディスクに深刻な故障の兆候があります。いつ動作しなくなってもおかしくありません。',
+            noDisponible:
+              'Windows からこのディスクを評価するのに十分なデータが得られませんでした。管理者権限での読み取りをお試しください。',
+          },
+          niveles: {
+            excelente: '優秀',
+            buena: '良い',
+            regular: '普通',
+            mala: '不良',
+            noDisponible: '利用不可',
+          },
+          salud: '健全性',
+          rendimiento: 'パフォーマンス',
+          estimado: '推定',
+          tiempoEncendido: '通電時間（日）',
+          escrito: '総書き込みデータ量',
+          escritoMotivo:
+            'Windows は、完全な S.M.A.R.T. 読み取りプログラムがないとこの値を提供しません。このツールは、これを取得するために何かをインストールしたり、追加の権限を求めたりしません。',
+          vidaRestante: '推定残り寿命（年）',
+          vidaAgotada: '使い切り',
+          vidaSinBase: 'まだ推定できません。測定された摩耗が 0 % か、データが不足しています。',
+          vidaHdd: '該当なし：ハードディスクは摩耗を報告しません。',
+          vidaUsada: '使用済み寿命',
+          estimacion:
+            '健全性とパフォーマンスは、Windows が提供する情報（状態、温度、エラー、摩耗）から算出した目安です。メーカーの数値でも速度テストでもありません。',
+          rendimientoSin: '温度やエラーの読み取りがないため、推定の根拠がありません。',
+          atributos: 'Windows が提供する属性（S.M.A.R.T. 相当）',
+          colAtributo: '属性',
+          colValor: '値',
+          colEstado: '状態',
+        },
         titulo: 'ディスクの健全性',
         intro:
           'Windows が報告する各ディスクの状態を、何もインストールせずに表示します。読み取り専用で、ディスクの内容は一切変更されません。',
