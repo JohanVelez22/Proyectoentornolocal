@@ -573,15 +573,19 @@ export class ServicioChat {
       }
     }
 
-    const { intentos, combo } = await this.resolver(pet.seleccion, o.clave);
-    await this.exigirNube(intentos);
-    if (imagenes.length > 0 && !intentos.every((i) => tieneVision(i.modelo))) {
-      throw new ErrorWolf('chat.sin_vision', 'Este modelo no admite imágenes.');
-    }
-
+    // La marca se pone aquí, sin ningún await entre la comprobación y ella: si no, dos envíos que
+    // llegan a la vez pasarían los dos la comprobación y la liberación del finally quedaría a medias.
+    const marcada = pet.conversacionId;
+    if (marcada !== null) this.ocupadas.add(marcada);
     this.activas++;
     let convId = pet.conversacionId;
     try {
+      const { intentos, combo } = await this.resolver(pet.seleccion, o.clave);
+      await this.exigirNube(intentos);
+      if (imagenes.length > 0 && !intentos.every((i) => tieneVision(i.modelo))) {
+        throw new ErrorWolf('chat.sin_vision', 'Este modelo no admite imágenes.');
+      }
+
       let conv: Conversacion;
       if (regenerar) {
         conv = await this.d.almacen.quitarUltimoDelAsistente(convId!);
@@ -635,6 +639,7 @@ export class ServicioChat {
       });
     } finally {
       this.activas--;
+      if (marcada !== null) this.ocupadas.delete(marcada);
       if (convId !== null) this.ocupadas.delete(convId);
     }
   }

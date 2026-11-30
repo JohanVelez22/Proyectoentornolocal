@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-import { MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT } from '../src/chat/servicio';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  MAX_BYTES_IMAGEN,
+  MAX_IMAGENES_CHAT,
+  MAX_SIMULTANEAS_CHAT,
+  MAX_TEXTO_CHAT,
+} from '../src/chat/servicio';
 import {
   ANTHROPIC,
   CLAVE_OPENAI,
@@ -273,6 +278,45 @@ describe('Chat: respuesta en flujo y guardado', () => {
     m.responder = () => ollamaTexto('ya');
     const r = await m.enviar({ conversacionId: id, texto: '', regenerar: true });
     expect(r.conversacion.mensajes.map((x) => x.texto)).toEqual(['hola', 'ya']);
+  });
+
+  it('dos envíos a la vez a la misma conversación: el segundo es chat.ocupado aunque el primero aún no haya empezado', async () => {
+    const m = montar();
+    const a = await m.enviar({ texto: 'hola' });
+    const liberar: (() => void)[] = [];
+    m.responder = () =>
+      new Promise((r) => {
+        liberar.push(() => r(ollamaTexto('tarde')));
+      });
+    // Sin esperar entre uno y otro: la marca ha de ponerse antes de cualquier await.
+    const primero = m.enviar({ conversacionId: a.conversacion.id, texto: 'uno' });
+    const segundo = fallo(m.enviar({ conversacionId: a.conversacion.id, texto: 'dos' }));
+    expect((await segundo).codigo).toBe('chat.ocupado');
+    await vi.waitFor(() => expect(liberar.length).toBe(1));
+    liberar[0]!();
+    await primero;
+    m.responder = () => ollamaTexto('ok');
+    await m.enviar({ conversacionId: a.conversacion.id, texto: 'tres' });
+  });
+
+  it('no pasan más de MAX_SIMULTANEAS_CHAT envíos a la vez aunque lleguen en el mismo instante', async () => {
+    const m = montar();
+    const liberar: (() => void)[] = [];
+    m.responder = () =>
+      new Promise((r) => {
+        liberar.push(() => r(ollamaTexto('x')));
+      });
+    const envios = Array.from({ length: MAX_SIMULTANEAS_CHAT + 1 }, (_, i) =>
+      m.enviar({ texto: `p${i}` }).then(
+        () => 'ok',
+        (e: unknown) => (e as { codigo?: string }).codigo ?? 'raro',
+      ),
+    );
+    await vi.waitFor(() => expect(liberar.length).toBe(MAX_SIMULTANEAS_CHAT));
+    for (const l of liberar) l();
+    expect((await Promise.all(envios)).sort()).toEqual(
+      [...Array(MAX_SIMULTANEAS_CHAT).fill('ok'), 'chat.demasiadas'].sort(),
+    );
   });
 
   it('no deja enviar dos veces a la vez en la misma conversación', async () => {
