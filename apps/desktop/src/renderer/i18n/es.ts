@@ -5065,7 +5065,7 @@ export const es = {
           'Esta carpeta la puede modificar un programa sin permisos de administrador; añadirla al PATH del sistema es arriesgado.',
         abrirRespaldo: 'Abrir la copia como propuesta',
         respaldoAjeno:
-          'Esa copia es de una sesión anterior: no se aplica con un solo clic. Ábrala como propuesta y guárdela con el camino normal (vista previa, «Sí» y permiso de administrador).',
+          'Esa copia es de una sesión anterior: ábrala como propuesta y guárdela por el camino normal (vista previa, «Sí» y permiso de administrador).',
         rutaRealDe: 'Ruta real: {ruta}',
         deshacerVista: 'Esto es lo que quedará guardado si lo confirma:',
         razones: {
