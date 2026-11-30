@@ -2354,6 +2354,43 @@ export const nlExtra: TextosParciales = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: 'Maak een lege repository.',
+          primerCommit:
+            'Doe uw eerste commit: maak een bestand, bereid het voor met git add en sla het op met git commit -m.',
+          rama: 'Maak een nieuwe branch en schakel ernaar over.',
+          commitEnRama:
+            'Doe een commit op de nieuwe branch (maak nog een bestand, bereid het voor en commit het).',
+          fusionar: 'Ga terug naar main en voeg de nieuwe branch samen met git merge.',
+          deshacer:
+            'Maak de laatste commit op main ongedaan en behoud de wijzigingen (git reset --soft HEAD~1).',
+        },
+        intro:
+          'Oefen git zonder risico: deze simulator leeft alleen in het geheugen en raakt geen enkele repository of bestand op uw computer aan. Typ een commando en zie hoe het diagram verandert.',
+        prompt: 'Typ een commando, bijvoorbeeld: git init',
+        ejecutar: 'Uitvoeren',
+        reiniciar: 'Opnieuw beginnen',
+        terminal: 'Oefenterminal',
+        salidaVacia: 'Hier verschijnt wat git zou afdrukken. Probeer git init.',
+        ayudaTitulo: 'Commando’s die het begrijpt',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status en reset; plus touch, echo tekst > bestand, cat, ls en rm om bestanden te hebben. Typ help voor de lijst.',
+        diagrama: 'Diagram van commits en branches',
+        diagramaVacio:
+          'Er zijn nog geen commits. Maak een bestand, bereid het voor met git add en doe uw eerste commit.',
+        diagramaAyuda:
+          'Elke cirkel is een commit; de labels tonen de branches en waar HEAD staat (het punt waar u werkt).',
+        retosTitulo: 'Begeleide uitdagingen',
+        retoNumero: 'Uitdaging {n} van {total}',
+        retoHecho: 'Uitdaging voltooid!',
+        todosHechos:
+          'U hebt alle uitdagingen voltooid! Blijf zelf experimenteren of begin opnieuw.',
+        verPista: 'Hint tonen',
+        ocultarPista: 'Hint verbergen',
+        saltar: 'Deze uitdaging overslaan',
+      },
+      verSimulador: 'Simulator',
       buscar: 'Zoek een onderwerp of commando',
       verGuia: 'Gids',
       verLaboratorio: 'Lab',

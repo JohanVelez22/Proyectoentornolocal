@@ -2283,6 +2283,41 @@ export const jaExtra: TextosParciales = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: '空のリポジトリを作成してください。',
+          primerCommit:
+            '最初のコミットを行ってください。ファイルを作成し、git add でステージして、git commit -m で保存します。',
+          rama: '新しいブランチを作成して切り替えてください。',
+          commitEnRama:
+            '新しいブランチでコミットしてください（別のファイルを作成し、ステージしてコミット）。',
+          fusionar: 'main に戻り、git merge で新しいブランチをマージしてください。',
+          deshacer:
+            'main の最後のコミットを、変更を残したまま取り消してください（git reset --soft HEAD~1）。',
+        },
+        intro:
+          'リスクなしで git を練習できます。このシミュレーターはメモリ上だけで動き、パソコン内のリポジトリやファイルには一切触れません。コマンドを入力すると図が変わります。',
+        prompt: 'コマンドを入力します（例: git init）',
+        ejecutar: '実行',
+        reiniciar: '最初からやり直す',
+        terminal: '練習用ターミナル',
+        salidaVacia: 'git が出力する内容がここに表示されます。git init を試してください。',
+        ayudaTitulo: '対応コマンド',
+        ayudaTexto:
+          'git の init、add、commit、branch、switch、checkout、merge、log、status、reset と、作業用ファイルを用意する touch、echo テキスト > ファイル、cat、ls、rm に対応しています。help で一覧を表示します。',
+        diagrama: 'コミットとブランチの図',
+        diagramaVacio:
+          'まだコミットがありません。ファイルを作成して git add でステージし、最初のコミットを行ってください。',
+        diagramaAyuda: '各円がコミットです。ラベルはブランチと HEAD（作業中の位置）を示します。',
+        retosTitulo: 'ガイド付きチャレンジ',
+        retoNumero: 'チャレンジ {n}/{total}',
+        retoHecho: 'チャレンジ達成！',
+        todosHechos: 'すべてのチャレンジを達成しました。自由に試すか、最初からやり直してください。',
+        verPista: 'ヒントを見る',
+        ocultarPista: 'ヒントを隠す',
+        saltar: 'このチャレンジをスキップ',
+      },
+      verSimulador: 'シミュレーター',
       buscar: 'トピックまたはコマンドを検索',
       verGuia: 'ガイド',
       verLaboratorio: 'ラボ',

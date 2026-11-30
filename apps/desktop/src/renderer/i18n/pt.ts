@@ -6634,6 +6634,43 @@ export const pt: Textos = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: 'Crie um repositório vazio.',
+          primerCommit:
+            'Faça o seu primeiro commit: crie um arquivo, prepare-o com git add e salve-o com git commit -m.',
+          rama: 'Crie uma branch nova e mude para ela.',
+          commitEnRama:
+            'Faça um commit na branch nova (crie outro arquivo, prepare-o e confirme-o).',
+          fusionar: 'Volte para a main e faça o merge da branch nova com git merge.',
+          deshacer:
+            'Desfaça o último commit da main mantendo as alterações (git reset --soft HEAD~1).',
+        },
+        intro:
+          'Pratique o git sem risco: este simulador vive só na memória e não toca em nenhum repositório nem arquivo do seu computador. Digite um comando e veja o diagrama mudar.',
+        prompt: 'Digite um comando, por exemplo: git init',
+        ejecutar: 'Executar',
+        reiniciar: 'Começar do zero',
+        terminal: 'Terminal de prática',
+        salidaVacia: 'Aqui aparecerá o que o git imprimiria. Experimente git init.',
+        ayudaTitulo: 'Comandos que entende',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status e reset; e touch, echo texto > arquivo, cat, ls e rm para ter arquivos com que trabalhar. Digite help para ver a lista.',
+        diagrama: 'Diagrama de commits e branches',
+        diagramaVacio:
+          'Ainda não há commits. Crie um arquivo, prepare-o com git add e faça o seu primeiro commit.',
+        diagramaAyuda:
+          'Cada círculo é um commit; as etiquetas mostram as branches e onde está o HEAD (o ponto em que você trabalha).',
+        retosTitulo: 'Desafios guiados',
+        retoNumero: 'Desafio {n} de {total}',
+        retoHecho: 'Desafio concluído!',
+        todosHechos:
+          'Você concluiu todos os desafios! Continue experimentando por conta própria ou comece do zero.',
+        verPista: 'Ver a dica',
+        ocultarPista: 'Ocultar a dica',
+        saltar: 'Pular este desafio',
+      },
+      verSimulador: 'Simulador',
       buscar: 'Buscar um tema ou comando',
       verGuia: 'Guia',
       verLaboratorio: 'Laboratório',

@@ -14,10 +14,11 @@ import {
 
 /** Guía de Git y GitHub (D50): contenido estático empaquetado y un laboratorio para practicar. */
 const LaboratorioGit = defineAsyncComponent(() => import('./LaboratorioGit.vue'));
+const SimuladorGit = defineAsyncComponent(() => import('./SimuladorGit.vue'));
 const t = textos.guias.git;
 const copiar = useCopiar();
 
-const modo = ref<'guia' | 'laboratorio'>('guia');
+const modo = ref<'guia' | 'laboratorio' | 'simulador'>('guia');
 const consulta = ref('');
 const grupo = ref<GrupoGit | null>(null);
 
@@ -49,9 +50,20 @@ const temas = computed(() =>
       >
         {{ t.verLaboratorio }}
       </NButton>
+      <NButton
+        size="small"
+        :type="modo === 'simulador' ? 'primary' : 'default'"
+        :secondary="modo === 'simulador'"
+        :aria-pressed="modo === 'simulador'"
+        data-testid="git-modo-simulador"
+        @click="modo = 'simulador'"
+      >
+        {{ t.verSimulador }}
+      </NButton>
     </div>
 
-    <LaboratorioGit v-if="modo === 'laboratorio'" />
+    <SimuladorGit v-if="modo === 'simulador'" />
+    <LaboratorioGit v-else-if="modo === 'laboratorio'" />
 
     <template v-else>
       <NInput v-model:value="consulta" clearable :placeholder="t.buscar" :aria-label="t.buscar">

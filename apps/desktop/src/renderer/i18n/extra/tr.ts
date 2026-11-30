@@ -2258,6 +2258,43 @@ export const trExtra: TextosParciales = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: 'Boş bir depo oluşturun.',
+          primerCommit:
+            'İlk commit’inizi yapın: bir dosya oluşturun, git add ile hazırlayın ve git commit -m ile kaydedin.',
+          rama: 'Yeni bir dal oluşturun ve ona geçin.',
+          commitEnRama:
+            'Yeni dalda bir commit yapın (başka bir dosya oluşturun, hazırlayın ve commit’leyin).',
+          fusionar: 'main’e dönün ve yeni dalı git merge ile birleştirin.',
+          deshacer:
+            'main’deki son commit’i değişiklikleri koruyarak geri alın (git reset --soft HEAD~1).',
+        },
+        intro:
+          'Git’i risksiz deneyin: bu simülatör yalnızca bellekte yaşar ve bilgisayarınızdaki hiçbir depoya ya da dosyaya dokunmaz. Bir komut yazın ve diyagramın nasıl değiştiğini izleyin.',
+        prompt: 'Bir komut yazın, örneğin: git init',
+        ejecutar: 'Çalıştır',
+        reiniciar: 'Baştan başla',
+        terminal: 'Alıştırma terminali',
+        salidaVacia: 'git’in yazdıracakları burada görünür. git init’i deneyin.',
+        ayudaTitulo: 'Anladığı komutlar',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status ve reset; ayrıca üzerinde çalışacak dosyalar için touch, echo metin > dosya, cat, ls ve rm. Listeyi görmek için help yazın.',
+        diagrama: 'Commit ve dal diyagramı',
+        diagramaVacio:
+          'Henüz commit yok. Bir dosya oluşturun, git add ile hazırlayın ve ilk commit’inizi yapın.',
+        diagramaAyuda:
+          'Her daire bir commit’tir; etiketler dalları ve HEAD’in (üzerinde çalıştığınız nokta) nerede olduğunu gösterir.',
+        retosTitulo: 'Rehberli görevler',
+        retoNumero: 'Görev {n}/{total}',
+        retoHecho: 'Görev tamamlandı!',
+        todosHechos:
+          'Tüm görevleri tamamladınız! Kendi başınıza denemeye devam edin veya baştan başlayın.',
+        verPista: 'İpucunu göster',
+        ocultarPista: 'İpucunu gizle',
+        saltar: 'Bu görevi atla',
+      },
+      verSimulador: 'Simülatör',
       buscar: 'Bir konu veya komut ara',
       verGuia: 'Kılavuz',
       verLaboratorio: 'Laboratuvar',

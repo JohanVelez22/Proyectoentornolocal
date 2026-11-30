@@ -6788,6 +6788,43 @@ export const fr: Textos = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: 'Créez un dépôt vide.',
+          primerCommit:
+            'Faites votre premier commit : créez un fichier, préparez-le avec git add et enregistrez-le avec git commit -m.',
+          rama: 'Créez une nouvelle branche et basculez dessus.',
+          commitEnRama:
+            'Faites un commit sur la nouvelle branche (créez un autre fichier, préparez-le et validez-le).',
+          fusionar: 'Revenez sur main et fusionnez la nouvelle branche avec git merge.',
+          deshacer:
+            'Annulez le dernier commit de main en conservant ses modifications (git reset --soft HEAD~1).',
+        },
+        intro:
+          'Pratiquez git sans risque : ce simulateur vit uniquement en mémoire et ne touche aucun dépôt ni fichier de votre ordinateur. Saisissez une commande et regardez le diagramme évoluer.',
+        prompt: 'Saisissez une commande, par exemple : git init',
+        ejecutar: 'Exécuter',
+        reiniciar: 'Repartir de zéro',
+        terminal: 'Terminal d’entraînement',
+        salidaVacia: 'Ce que git afficherait apparaîtra ici. Essayez git init.',
+        ayudaTitulo: 'Commandes comprises',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status et reset ; ainsi que touch, echo texte > fichier, cat, ls et rm pour avoir des fichiers à manipuler. Saisissez help pour voir la liste.',
+        diagrama: 'Diagramme des commits et des branches',
+        diagramaVacio:
+          'Il n’y a pas encore de commit. Créez un fichier, préparez-le avec git add et faites votre premier commit.',
+        diagramaAyuda:
+          'Chaque cercle est un commit ; les étiquettes montrent les branches et où se trouve HEAD (le point où vous travaillez).',
+        retosTitulo: 'Défis guidés',
+        retoNumero: 'Défi {n} sur {total}',
+        retoHecho: 'Défi relevé !',
+        todosHechos:
+          'Vous avez relevé tous les défis ! Continuez à expérimenter ou repartez de zéro.',
+        verPista: 'Voir l’indice',
+        ocultarPista: 'Masquer l’indice',
+        saltar: 'Passer ce défi',
+      },
+      verSimulador: 'Simulateur',
       buscar: 'Chercher un sujet ou une commande',
       verGuia: 'Guide',
       verLaboratorio: 'Laboratoire',

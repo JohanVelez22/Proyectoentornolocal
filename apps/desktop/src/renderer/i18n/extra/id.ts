@@ -2269,6 +2269,42 @@ export const idExtra: TextosParciales = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: 'Buat repositori kosong.',
+          primerCommit:
+            'Buat commit pertama: buat berkas, siapkan dengan git add, lalu simpan dengan git commit -m.',
+          rama: 'Buat cabang baru dan pindah ke sana.',
+          commitEnRama: 'Buat commit di cabang baru (buat berkas lain, siapkan, lalu commit).',
+          fusionar: 'Kembali ke main dan gabungkan cabang baru dengan git merge.',
+          deshacer:
+            'Batalkan commit terakhir di main sambil mempertahankan perubahannya (git reset --soft HEAD~1).',
+        },
+        intro:
+          'Berlatih git tanpa risiko: simulator ini hanya hidup di memori dan tidak menyentuh repositori atau berkas apa pun di komputer Anda. Ketik perintah dan lihat diagram berubah.',
+        prompt: 'Ketik perintah, misalnya: git init',
+        ejecutar: 'Jalankan',
+        reiniciar: 'Mulai dari awal',
+        terminal: 'Terminal latihan',
+        salidaVacia: 'Apa yang akan dicetak git muncul di sini. Coba git init.',
+        ayudaTitulo: 'Perintah yang dipahami',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status, dan reset; serta touch, echo teks > berkas, cat, ls, dan rm untuk menyiapkan berkas. Ketik help untuk melihat daftarnya.',
+        diagrama: 'Diagram commit dan cabang',
+        diagramaVacio:
+          'Belum ada commit. Buat berkas, siapkan dengan git add, lalu buat commit pertama.',
+        diagramaAyuda:
+          'Setiap lingkaran adalah commit; label menunjukkan cabang dan posisi HEAD (titik tempat Anda bekerja).',
+        retosTitulo: 'Tantangan terpandu',
+        retoNumero: 'Tantangan {n} dari {total}',
+        retoHecho: 'Tantangan selesai!',
+        todosHechos:
+          'Anda telah menyelesaikan semua tantangan! Terus bereksperimen sendiri atau mulai dari awal.',
+        verPista: 'Lihat petunjuk',
+        ocultarPista: 'Sembunyikan petunjuk',
+        saltar: 'Lewati tantangan ini',
+      },
+      verSimulador: 'Simulator',
       buscar: 'Cari topik atau perintah',
       verGuia: 'Panduan',
       verLaboratorio: 'Lab',

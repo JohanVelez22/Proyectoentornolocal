@@ -2386,6 +2386,44 @@ export const deExtra: TextosParciales = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: 'Erstellen Sie ein leeres Repository.',
+          primerCommit:
+            'Machen Sie Ihren ersten Commit: Erstellen Sie eine Datei, bereiten Sie sie mit git add vor und speichern Sie sie mit git commit -m.',
+          rama: 'Erstellen Sie einen neuen Branch und wechseln Sie dorthin.',
+          commitEnRama:
+            'Machen Sie einen Commit auf dem neuen Branch (neue Datei erstellen, vorbereiten und committen).',
+          fusionar:
+            'Wechseln Sie zurück zu main und führen Sie den neuen Branch mit git merge zusammen.',
+          deshacer:
+            'Machen Sie den letzten Commit auf main rückgängig und behalten Sie die Änderungen (git reset --soft HEAD~1).',
+        },
+        intro:
+          'Üben Sie Git ohne Risiko: Dieser Simulator existiert nur im Arbeitsspeicher und berührt kein Repository und keine Datei auf Ihrem Computer. Geben Sie einen Befehl ein und sehen Sie, wie sich das Diagramm ändert.',
+        prompt: 'Geben Sie einen Befehl ein, z. B.: git init',
+        ejecutar: 'Ausführen',
+        reiniciar: 'Von vorn beginnen',
+        terminal: 'Übungsterminal',
+        salidaVacia: 'Hier erscheint, was git ausgeben würde. Versuchen Sie git init.',
+        ayudaTitulo: 'Verstandene Befehle',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status und reset sowie touch, echo Text > Datei, cat, ls und rm, um Dateien zum Arbeiten zu haben. Mit help sehen Sie die Liste.',
+        diagrama: 'Diagramm der Commits und Branches',
+        diagramaVacio:
+          'Es gibt noch keine Commits. Erstellen Sie eine Datei, bereiten Sie sie mit git add vor und machen Sie Ihren ersten Commit.',
+        diagramaAyuda:
+          'Jeder Kreis ist ein Commit; die Beschriftungen zeigen die Branches und wo HEAD ist (der Punkt, an dem Sie arbeiten).',
+        retosTitulo: 'Geführte Aufgaben',
+        retoNumero: 'Aufgabe {n} von {total}',
+        retoHecho: 'Aufgabe geschafft!',
+        todosHechos:
+          'Sie haben alle Aufgaben geschafft! Probieren Sie weiter selbst aus oder beginnen Sie von vorn.',
+        verPista: 'Hinweis anzeigen',
+        ocultarPista: 'Hinweis ausblenden',
+        saltar: 'Aufgabe überspringen',
+      },
+      verSimulador: 'Simulator',
       buscar: 'Nach einem Thema oder Befehl suchen',
       verGuia: 'Leitfaden',
       verLaboratorio: 'Labor',

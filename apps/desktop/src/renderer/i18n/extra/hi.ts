@@ -2175,6 +2175,38 @@ export const hiExtra: TextosParciales = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: 'एक खाली रिपॉज़िटरी बनाएँ।',
+          primerCommit: 'पहला कमिट करें: फ़ाइल बनाएँ, git add से तैयार करें और git commit -m से सहेजें।',
+          rama: 'एक नई ब्रांच बनाएँ और उस पर जाएँ।',
+          commitEnRama: 'नई ब्रांच पर एक कमिट करें (एक और फ़ाइल बनाएँ, तैयार करें और कमिट करें)।',
+          fusionar: 'main पर लौटें और git merge से नई ब्रांच को मिलाएँ।',
+          deshacer: 'main के आख़िरी कमिट को उसके बदलाव रखते हुए पूर्ववत करें (git reset --soft HEAD~1)।',
+        },
+        intro:
+          'बिना जोखिम के git का अभ्यास करें: यह सिम्युलेटर केवल मेमोरी में रहता है और आपके कंप्यूटर की किसी रिपॉज़िटरी या फ़ाइल को नहीं छूता। कोई कमांड लिखें और आरेख को बदलते देखें।',
+        prompt: 'कमांड लिखें, उदाहरण: git init',
+        ejecutar: 'चलाएँ',
+        reiniciar: 'शुरू से शुरू करें',
+        terminal: 'अभ्यास टर्मिनल',
+        salidaVacia: 'git जो प्रिंट करता, वह यहाँ दिखेगा। git init आज़माएँ।',
+        ayudaTitulo: 'समझे जाने वाले कमांड',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status और reset; साथ ही काम करने के लिए फ़ाइलें बनाने हेतु touch, echo पाठ > फ़ाइल, cat, ls और rm। सूची के लिए help लिखें।',
+        diagrama: 'कमिट और ब्रांच आरेख',
+        diagramaVacio: 'अभी कोई कमिट नहीं है। एक फ़ाइल बनाएँ, git add से तैयार करें और पहला कमिट करें।',
+        diagramaAyuda:
+          'हर वृत्त एक कमिट है; लेबल ब्रांच और HEAD (जिस बिंदु पर आप काम कर रहे हैं) की जगह दिखाते हैं।',
+        retosTitulo: 'निर्देशित चुनौतियाँ',
+        retoNumero: 'चुनौती {n}/{total}',
+        retoHecho: 'चुनौती पूरी हुई!',
+        todosHechos: 'आपने सभी चुनौतियाँ पूरी कर लीं! अपने आप आज़माते रहें या फिर से शुरू करें।',
+        verPista: 'संकेत देखें',
+        ocultarPista: 'संकेत छिपाएँ',
+        saltar: 'यह चुनौती छोड़ें',
+      },
+      verSimulador: 'सिम्युलेटर',
       buscar: 'कोई विषय या कमांड खोजें',
       verGuia: 'गाइड',
       verLaboratorio: 'लैब',

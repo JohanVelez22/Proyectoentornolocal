@@ -2228,6 +2228,40 @@ export const koExtra: TextosParciales = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: '빈 저장소를 만드세요.',
+          primerCommit:
+            '첫 커밋을 하세요. 파일을 만들고 git add로 준비한 뒤 git commit -m으로 저장합니다.',
+          rama: '새 브랜치를 만들고 그쪽으로 전환하세요.',
+          commitEnRama: '새 브랜치에서 커밋하세요(다른 파일을 만들고 준비한 뒤 커밋).',
+          fusionar: 'main으로 돌아가 git merge로 새 브랜치를 병합하세요.',
+          deshacer:
+            'main의 마지막 커밋을 변경 사항은 유지한 채 취소하세요(git reset --soft HEAD~1).',
+        },
+        intro:
+          '위험 없이 git을 연습하세요. 이 시뮬레이터는 메모리에서만 동작하며 컴퓨터의 저장소나 파일을 건드리지 않습니다. 명령을 입력하면 다이어그램이 바뀝니다.',
+        prompt: '명령을 입력하세요. 예: git init',
+        ejecutar: '실행',
+        reiniciar: '처음부터 다시',
+        terminal: '연습용 터미널',
+        salidaVacia: 'git이 출력할 내용이 여기에 나타납니다. git init을 시도해 보세요.',
+        ayudaTitulo: '지원하는 명령',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status, reset과 작업할 파일을 만드는 touch, echo 텍스트 > 파일, cat, ls, rm을 지원합니다. help를 입력하면 목록이 나옵니다.',
+        diagrama: '커밋과 브랜치 다이어그램',
+        diagramaVacio: '아직 커밋이 없습니다. 파일을 만들고 git add로 준비한 뒤 첫 커밋을 하세요.',
+        diagramaAyuda:
+          '각 원은 커밋이며, 라벨은 브랜치와 HEAD(작업 중인 지점)의 위치를 보여 줍니다.',
+        retosTitulo: '가이드 챌린지',
+        retoNumero: '챌린지 {n}/{total}',
+        retoHecho: '챌린지 완료!',
+        todosHechos: '모든 챌린지를 완료했습니다! 계속 직접 해 보거나 처음부터 다시 시작하세요.',
+        verPista: '힌트 보기',
+        ocultarPista: '힌트 숨기기',
+        saltar: '이 챌린지 건너뛰기',
+      },
+      verSimulador: '시뮬레이터',
       buscar: '주제 또는 명령 검색',
       verGuia: '가이드',
       verLaboratorio: '실습',

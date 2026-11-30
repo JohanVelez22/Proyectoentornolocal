@@ -2338,6 +2338,43 @@ export const plExtra: TextosParciales = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: 'Proszę utworzyć puste repozytorium.',
+          primerCommit:
+            'Proszę wykonać pierwszy commit: utworzyć plik, dodać go przez git add i zapisać przez git commit -m.',
+          rama: 'Proszę utworzyć nową gałąź i przełączyć się na nią.',
+          commitEnRama:
+            'Proszę wykonać commit na nowej gałęzi (utworzyć kolejny plik, dodać go i zatwierdzić).',
+          fusionar: 'Proszę wrócić na main i scalić nową gałąź poleceniem git merge.',
+          deshacer:
+            'Proszę cofnąć ostatni commit na main, zachowując zmiany (git reset --soft HEAD~1).',
+        },
+        intro:
+          'Proszę ćwiczyć git bez ryzyka: ten symulator działa tylko w pamięci i nie dotyka żadnego repozytorium ani pliku na komputerze. Wpisz polecenie i obserwuj zmiany diagramu.',
+        prompt: 'Wpisz polecenie, np.: git init',
+        ejecutar: 'Uruchom',
+        reiniciar: 'Zacznij od nowa',
+        terminal: 'Terminal ćwiczeń',
+        salidaVacia: 'Tutaj pojawi się to, co wypisałby git. Proszę spróbować git init.',
+        ayudaTitulo: 'Obsługiwane polecenia',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status i reset oraz touch, echo tekst > plik, cat, ls i rm, aby mieć pliki do pracy. Wpisz help, aby zobaczyć listę.',
+        diagrama: 'Diagram commitów i gałęzi',
+        diagramaVacio:
+          'Nie ma jeszcze commitów. Proszę utworzyć plik, dodać go przez git add i wykonać pierwszy commit.',
+        diagramaAyuda:
+          'Każde koło to commit; etykiety pokazują gałęzie i miejsce HEAD (punkt, w którym Pan/Pani pracuje).',
+        retosTitulo: 'Wyzwania z przewodnikiem',
+        retoNumero: 'Wyzwanie {n} z {total}',
+        retoHecho: 'Wyzwanie ukończone!',
+        todosHechos:
+          'Ukończył(a) Pan/Pani wszystkie wyzwania! Można eksperymentować dalej samodzielnie lub zacząć od nowa.',
+        verPista: 'Pokaż podpowiedź',
+        ocultarPista: 'Ukryj podpowiedź',
+        saltar: 'Pomiń to wyzwanie',
+      },
+      verSimulador: 'Symulator',
       buscar: 'Szukaj tematu lub polecenia',
       verGuia: 'Przewodnik',
       verLaboratorio: 'Laboratorium',

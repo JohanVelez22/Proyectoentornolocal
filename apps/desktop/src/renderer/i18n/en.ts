@@ -6586,6 +6586,43 @@ export const en: Textos = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: 'Create an empty repository.',
+          primerCommit:
+            'Make your first commit: create a file, stage it with git add and save it with git commit -m.',
+          rama: 'Create a new branch and switch to it.',
+          commitEnRama:
+            'Make a commit on the new branch (create another file, stage it and commit it).',
+          fusionar: 'Go back to main and merge the new branch with git merge.',
+          deshacer:
+            'Undo the last commit on main while keeping its changes (git reset --soft HEAD~1).',
+        },
+        intro:
+          'Practice git with no risk: this simulator lives only in memory and touches no repository or file on your computer. Type a command and watch the diagram change.',
+        prompt: 'Type a command, for example: git init',
+        ejecutar: 'Run',
+        reiniciar: 'Start over',
+        terminal: 'Practice terminal',
+        salidaVacia: 'What git would print will appear here. Try git init.',
+        ayudaTitulo: 'Commands it understands',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status and reset; plus touch, echo text > file, cat, ls and rm to have files to work with. Type help to see the list.',
+        diagrama: 'Commit and branch diagram',
+        diagramaVacio:
+          'There are no commits yet. Create a file, stage it with git add and make your first commit.',
+        diagramaAyuda:
+          'Each circle is a commit; the labels show the branches and where HEAD is (the point you are working at).',
+        retosTitulo: 'Guided challenges',
+        retoNumero: 'Challenge {n} of {total}',
+        retoHecho: 'Challenge completed!',
+        todosHechos:
+          'You have completed all the challenges! Keep experimenting on your own or start over.',
+        verPista: 'Show the hint',
+        ocultarPista: 'Hide the hint',
+        saltar: 'Skip this challenge',
+      },
+      verSimulador: 'Simulator',
       buscar: 'Search for a topic or command',
       verGuia: 'Guide',
       verLaboratorio: 'Lab',

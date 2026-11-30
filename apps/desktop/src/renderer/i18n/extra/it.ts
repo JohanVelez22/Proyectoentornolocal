@@ -2345,6 +2345,43 @@ export const itExtra: TextosParciales = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: 'Crei un repository vuoto.',
+          primerCommit:
+            'Faccia il suo primo commit: crei un file, lo prepari con git add e lo salvi con git commit -m.',
+          rama: 'Crei un nuovo branch e vi si sposti.',
+          commitEnRama:
+            'Faccia un commit sul nuovo branch (crei un altro file, lo prepari e lo confermi).',
+          fusionar: 'Torni su main e unisca il nuovo branch con git merge.',
+          deshacer:
+            'Annulli l’ultimo commit di main conservandone le modifiche (git reset --soft HEAD~1).',
+        },
+        intro:
+          'Si eserciti con git senza rischi: questo simulatore vive solo in memoria e non tocca alcun repository né file del suo computer. Digiti un comando e guardi cambiare il diagramma.',
+        prompt: 'Digiti un comando, ad esempio: git init',
+        ejecutar: 'Esegui',
+        reiniciar: 'Ricomincia da zero',
+        terminal: 'Terminale di pratica',
+        salidaVacia: 'Qui apparirà ciò che git stamperebbe. Provi git init.',
+        ayudaTitulo: 'Comandi che capisce',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status e reset; più touch, echo testo > file, cat, ls e rm per avere file con cui lavorare. Digiti help per vedere l’elenco.',
+        diagrama: 'Diagramma di commit e branch',
+        diagramaVacio:
+          'Non ci sono ancora commit. Crei un file, lo prepari con git add e faccia il suo primo commit.',
+        diagramaAyuda:
+          'Ogni cerchio è un commit; le etichette mostrano i branch e dove si trova HEAD (il punto in cui lavora).',
+        retosTitulo: 'Sfide guidate',
+        retoNumero: 'Sfida {n} di {total}',
+        retoHecho: 'Sfida superata!',
+        todosHechos:
+          'Ha completato tutte le sfide! Continui a provare da solo o ricominci da zero.',
+        verPista: 'Mostra il suggerimento',
+        ocultarPista: 'Nascondi il suggerimento',
+        saltar: 'Salta questa sfida',
+      },
+      verSimulador: 'Simulatore',
       buscar: 'Cerca un argomento o un comando',
       verGuia: 'Guida',
       verLaboratorio: 'Laboratorio',

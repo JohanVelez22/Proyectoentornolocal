@@ -6616,6 +6616,43 @@ export const es = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: 'Cree un repositorio vacío.',
+          primerCommit:
+            'Haga su primer commit: cree un archivo, prepárelo con git add y guárdelo con git commit -m.',
+          rama: 'Cree una rama nueva y cámbiese a ella.',
+          commitEnRama:
+            'Haga un commit en la rama nueva (cree otro archivo, prepárelo y confírmelo).',
+          fusionar: 'Vuelva a main y fusione la rama nueva con git merge.',
+          deshacer:
+            'Deshaga el último commit de main conservando sus cambios (git reset --soft HEAD~1).',
+        },
+        intro:
+          'Practique git sin riesgo: este simulador vive solo en memoria y no toca ningún repositorio ni archivo de su equipo. Escriba un comando y vea cómo cambia el diagrama.',
+        prompt: 'Escriba un comando, por ejemplo: git init',
+        ejecutar: 'Ejecutar',
+        reiniciar: 'Empezar de cero',
+        terminal: 'Terminal de práctica',
+        salidaVacia: 'Aquí aparecerá lo que imprimiría git. Pruebe con git init.',
+        ayudaTitulo: 'Comandos que entiende',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status y reset; y touch, echo texto > archivo, cat, ls y rm para tener archivos con los que trabajar. Escriba help para ver la lista.',
+        diagrama: 'Diagrama de commits y ramas',
+        diagramaVacio:
+          'Todavía no hay commits. Cree un archivo, prepárelo con git add y haga su primer commit.',
+        diagramaAyuda:
+          'Cada círculo es un commit; las etiquetas muestran las ramas y dónde está HEAD (el punto en el que trabaja).',
+        retosTitulo: 'Retos guiados',
+        retoNumero: 'Reto {n} de {total}',
+        retoHecho: '¡Reto superado!',
+        todosHechos:
+          '¡Ha completado todos los retos! Siga probando por su cuenta o empiece de cero.',
+        verPista: 'Ver la pista',
+        ocultarPista: 'Ocultar la pista',
+        saltar: 'Saltar este reto',
+      },
+      verSimulador: 'Simulador',
       buscar: 'Buscar un tema o comando',
       verGuia: 'Guía',
       verLaboratorio: 'Laboratorio',
