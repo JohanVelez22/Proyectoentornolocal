@@ -103,6 +103,8 @@ export interface ProgresoEscaneoRed {
 }
 export interface ProgresoVelocidad {
   fase: FaseVelocidad;
+  /** Medida en vivo de esa fase (ms en la latencia, Mbps en la bajada y la subida); sin él, solo cambia de fase. */
+  valor?: number;
 }
 
 export type MedidorVelocidad = (o: OpcionesVelocidad) => Promise<ResultadoVelocidad>;
@@ -538,6 +540,7 @@ export class MiRed {
       const r = await medir({
         senal: ctl.signal,
         alFase: (fase) => this.deps.alVelocidad?.({ fase }),
+        alMuestra: (m) => this.deps.alVelocidad?.({ fase: m.fase, valor: m.valor }),
       });
       return { ...r, plan: PLAN_VELOCIDAD };
     } catch (e) {

@@ -3,6 +3,8 @@ import { Wifi, Refresh, Search, Speedometer } from '@vicons/ionicons5';
 import { PLAN_VELOCIDAD } from '@pel/core';
 import { NAlert, NButton, NCheckbox, NIcon, NModal, NTag } from 'naive-ui';
 import AvisoPlegable from '../AvisoPlegable.vue';
+import MedidorArco from './MedidorArco.vue';
+import { PASOS_MS } from '../../utilidades/medidor';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import type {
   CarpetaCompartida,
@@ -39,6 +41,18 @@ const pings = ref<Record<string, string>>({});
 const equipoAbierto = ref<{ ip: string; r: ResultadoCarpetasDeEquipo } | null>(null);
 const velocidad = ref<(ResultadoVelocidad & { plan: { totalMb: number } }) | null>(null);
 const faseVelocidad = ref<FaseVel | null>(null);
+/** Última medida en vivo de cada fase (ms o Mbps) mientras dura la prueba. */
+const vivo = ref<Partial<Record<FaseVel, number>>>({});
+const valorMedidor = (f: FaseVel): number | null => {
+  const final = velocidad.value
+    ? f === 'latencia'
+      ? velocidad.value.latenciaMs
+      : f === 'bajada'
+        ? velocidad.value.bajadaMbps
+        : velocidad.value.subidaMbps
+    : null;
+  return midiendo.value ? (vivo.value[f] ?? null) : final;
+};
 const midiendo = ref(false);
 
 const quitando = ref<FilaCarpeta | null>(null);
@@ -72,7 +86,10 @@ const motivoSinEscaneo = computed(() => {
 onMounted(() => {
   bajas = [
     api().on('red:escaneo', (p) => (progreso.value = p)),
-    api().on('red:velocidad', (p) => (faseVelocidad.value = p.fase)),
+    api().on('red:velocidad', (p) => {
+      faseVelocidad.value = p.fase;
+      if (p.valor !== undefined) vivo.value = { ...vivo.value, [p.fase]: p.valor };
+    }),
   ];
   void cargarCarpetas();
 });
@@ -197,6 +214,7 @@ async function medir(): Promise<void> {
   confirmandoVelocidad.value = false;
   midiendo.value = true;
   velocidad.value = null;
+  vivo.value = {};
   faseVelocidad.value = 'latencia';
   try {
     const r = await ejecutar('velocidad', () => api().miRed.medirVelocidad(true));
@@ -470,6 +488,27 @@ const perfilTexto = (p: string | null): string =>
       <p v-if="midiendo && faseVelocidad" class="herr-tenue" role="status">
         {{ t.velocidad.fases[faseVelocidad] }}
       </p>
+      <div v-if="midiendo || velocidad" class="herr-fila medidores" data-testid="mi-red-medidores">
+        <MedidorArco
+          :valor="valorMedidor('latencia')"
+          :etiqueta="t.velocidad.latencia"
+          unidad="ms"
+          :pasos="PASOS_MS"
+          :activo="midiendo && faseVelocidad === 'latencia'"
+        />
+        <MedidorArco
+          :valor="valorMedidor('bajada')"
+          :etiqueta="t.velocidad.bajada"
+          unidad="Mbps"
+          :activo="midiendo && faseVelocidad === 'bajada'"
+        />
+        <MedidorArco
+          :valor="valorMedidor('subida')"
+          :etiqueta="t.velocidad.subida"
+          unidad="Mbps"
+          :activo="midiendo && faseVelocidad === 'subida'"
+        />
+      </div>
       <div v-if="velocidad" class="medidas" data-testid="mi-red-resultado-velocidad">
         <div class="medida">
           <span class="herr-tenue">{{ t.velocidad.latencia }}</span>

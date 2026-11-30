@@ -116,6 +116,27 @@ describe('prueba de velocidad (D53)', () => {
     expect(peticiones.some((p) => p.url === '/__down?bytes=2000000')).toBe(true);
   });
 
+  it('da medidas en vivo de latencia, bajada y subida (el medidor se mueve de verdad)', async () => {
+    const { base, peticiones } = await iniciar();
+    const muestras: Array<{ fase: string; valor: number }> = [];
+    await medirVelocidad({
+      base,
+      bytesBajada: 4_000_000,
+      bytesSubida: 3_000_000,
+      alMuestra: (m) => muestras.push(m),
+    });
+    const de = (f: string) => muestras.filter((m) => m.fase === f);
+    expect(de('latencia')).toHaveLength(5);
+    expect(de('bajada').length).toBeGreaterThanOrEqual(1);
+    // La subida va en trozos de 1 MB: una medida por trozo, con lo subido hasta entonces.
+    expect(de('subida')).toHaveLength(3);
+    expect(peticiones.filter((p) => p.url === '/__up')).toHaveLength(3);
+    expect(peticiones.filter((p) => p.url === '/__up').reduce((a, p) => a + p.recibidos, 0)).toBe(
+      3_000_000,
+    );
+    for (const m of muestras) expect(m.valor).toBeGreaterThan(0);
+  });
+
   it('no envía ningún dato de la persona: sin cookies, credenciales, referencia ni parámetros extra', async () => {
     const { base, peticiones } = await iniciar();
     await medirVelocidad({ base, bytesBajada: 10_000, bytesSubida: 10_000 });

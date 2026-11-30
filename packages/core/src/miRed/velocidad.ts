@@ -41,7 +41,21 @@ export interface ResultadoVelocidad {
   incompleta: boolean;
 }
 
+/** Una medida en vivo: ms en la latencia y Mbps en la bajada y la subida. */
+export interface MuestraVelocidad {
+  fase: FaseVelocidad;
+  valor: number;
+}
+
+/** Cada cuánto se emite una muestra de la bajada y ventana con la que se calcula (ms). */
+export const INTERVALO_MUESTRA_MS = 200;
+export const VENTANA_MUESTRA_MS = 1000;
+/** Tamaño de cada envío de la subida: así hay medidas en vivo sin cambiar lo que se sube. */
+export const TROZO_SUBIDA = 1_000_000;
+
 export interface OpcionesVelocidad {
+  /** Medidas en vivo para el medidor (latencia, bajada y subida). */
+  alMuestra?: (m: MuestraVelocidad) => void;
   /** Solo para pruebas con un servidor falso; el núcleo nunca lo cambia. */
   base?: string;
   senal?: AbortSignal;
@@ -107,7 +121,11 @@ export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<Resulta
       });
       await resp.arrayBuffer();
       if (!resp.ok) throw new Error(`El servidor de la prueba respondió ${resp.status}`);
-      if (i > 0) tiempos.push(performance.now() - t0);
+      if (i > 0) {
+        const ms = performance.now() - t0;
+        tiempos.push(ms);
+        o.alMuestra?.({ fase: 'latencia', valor: Math.round(ms * 10) / 10 });
+      }
     }
   } catch (e) {
     // Cancelar no es un error; un plazo sin ninguna respuesta sí (no hay conexión).
@@ -123,6 +141,8 @@ export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<Resulta
     const senal = con(plazo);
     let inicio = 0;
     let fin = 0;
+    const ventana: Array<{ t: number; b: number }> = [];
+    let ultimaMuestra = 0;
     try {
       const resp = await pedir(`${base}/__down?bytes=${bytes}`, { ...SIN_DATOS, signal: senal });
       if (!resp.ok || !resp.body) {
@@ -135,6 +155,15 @@ export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<Resulta
         if (inicio === 0) inicio = performance.now();
         r.bytesBajados += value.byteLength;
         fin = performance.now();
+        if (o.alMuestra) {
+          ventana.push({ t: fin, b: r.bytesBajados });
+          while (ventana.length > 2 && fin - ventana[0]!.t > VENTANA_MUESTRA_MS) ventana.shift();
+          if (fin - ultimaMuestra >= INTERVALO_MUESTRA_MS && ventana.length >= 2) {
+            const a = ventana[0]!;
+            ultimaMuestra = fin;
+            o.alMuestra({ fase: 'bajada', valor: mbps(r.bytesBajados - a.b, fin - a.t) });
+          }
+        }
         // Un servidor que manda de más no gasta más datos de la persona: se corta al pasar lo
         // pedido más un margen.
         if (r.bytesBajados >= bytes + MARGEN_BAJADA) {
@@ -157,24 +186,33 @@ export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<Resulta
   if (!cancelada()) {
     o.alFase?.('subida');
     const bytes = o.bytesSubida ?? BYTES_SUBIDA;
-    const cuerpo = new Uint8Array(bytes);
+    const trozo = new Uint8Array(Math.min(TROZO_SUBIDA, bytes));
+    const senal = con(o.plazoSubidaMs ?? PLAZO_SUBIDA_MS);
     const t0 = performance.now();
     try {
-      const resp = await pedir(`${base}/__up`, {
-        ...SIN_DATOS,
-        method: 'POST',
-        headers: { 'content-type': 'application/octet-stream' },
-        body: cuerpo,
-        signal: con(o.plazoSubidaMs ?? PLAZO_SUBIDA_MS),
-      });
-      await resp.arrayBuffer();
-      if (!resp.ok) throw new Error(`El servidor de la prueba respondió ${resp.status}`);
-      r.bytesSubidos = bytes;
-      r.subidaMbps = mbps(bytes, performance.now() - t0);
+      while (r.bytesSubidos < bytes) {
+        const n = Math.min(trozo.byteLength, bytes - r.bytesSubidos);
+        const resp = await pedir(`${base}/__up`, {
+          ...SIN_DATOS,
+          method: 'POST',
+          headers: { 'content-type': 'application/octet-stream' },
+          body: n === trozo.byteLength ? trozo : trozo.subarray(0, n),
+          signal: senal,
+        });
+        await resp.arrayBuffer();
+        if (!resp.ok) throw new Error(`El servidor de la prueba respondió ${resp.status}`);
+        r.bytesSubidos += n;
+        o.alMuestra?.({
+          fase: 'subida',
+          valor: mbps(r.bytesSubidos, performance.now() - t0),
+        });
+      }
+      r.subidaMbps = mbps(r.bytesSubidos, performance.now() - t0);
     } catch (e) {
       if (!esCorte(e)) throw e;
       if (cancelada()) r.cancelada = true;
       else r.incompleta = true;
+      if (r.bytesSubidos > 0) r.subidaMbps = mbps(r.bytesSubidos, performance.now() - t0);
     }
   }
   if (cancelada()) r.cancelada = true;
