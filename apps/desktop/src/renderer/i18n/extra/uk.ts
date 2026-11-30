@@ -55,6 +55,18 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'telegram.token_invalido': 'Цей текст не схожий на токен Telegram. Він має виглядати так: 123456789:AAH… (його видає @BotFather).',
+      'telegram.token_rechazado': 'Telegram не приймає цей токен. Перевірте, що його скопійовано повністю, або попросіть новий у @BotFather.',
+      'telegram.sin_token': 'Спершу збережіть токен бота.',
+      'telegram.sin_red': 'Не вдалося підключитися до Telegram. Перевірте підключення до інтернету.',
+      'telegram.plazo': 'Telegram не відповів вчасно. Спробуйте ще раз.',
+      'telegram.respuesta_rara': 'Telegram відповів несподіваним чином (код {estado}).',
+      'telegram.limite': 'Telegram просить зачекати {segundos} с, перш ніж продовжити.',
+      'telegram.conflicto': 'Інша програма читає повідомлення цього бота (або активний вебхук). Використовуйте бота лише для WolfCore Dev.',
+      'telegram.sin_confirmar': 'Підтвердьте дію у діалозі, перш ніж продовжити.',
+      'telegram.chat_no_pendiente': 'Цього чату більше немає у списку очікування. Попросіть знову надіслати боту /start.',
+      'telegram.ya_vinculado': 'Чат уже прив’язано. Відв’яжіть його, перш ніж схвалювати інший.',
+      'telegram.argumento_invalido': 'Недійсний аргумент: {campo}.',
       'wsl.sin_confirmar': 'Підтвердьте дію у діалозі, перш ніж продовжити.',
       'wsl.virtualizacion_apagada':
         'Віртуалізацію вимкнено в мікропрограмі (BIOS/UEFI) цього комп’ютера. Увімкніть її там і спробуйте ще раз.',

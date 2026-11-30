@@ -48,6 +48,18 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'telegram.token_invalido': 'Bu metin bir Telegram belirtecine benzemiyor. 123456789:AAH… gibi görünmelidir (@BotFather verir).',
+      'telegram.token_rechazado': 'Telegram bu belirteci kabul etmiyor. Tamamını kopyaladığınızdan emin olun veya @BotFather’dan yenisini isteyin.',
+      'telegram.sin_token': 'Önce botun belirtecini kaydedin.',
+      'telegram.sin_red': 'Telegram’a bağlanılamadı. İnternet bağlantınızı kontrol edin.',
+      'telegram.plazo': 'Telegram zamanında yanıt vermedi. Tekrar deneyin.',
+      'telegram.respuesta_rara': 'Telegram beklenmedik bir yanıt verdi (kod {estado}).',
+      'telegram.limite': 'Telegram devam etmeden önce {segundos} saniye beklemenizi istiyor.',
+      'telegram.conflicto': 'Başka bir program bu botun iletilerini okuyor (veya etkin bir webhook var). Yalnızca WolfCore Dev için ayrı bir bot kullanın.',
+      'telegram.sin_confirmar': 'Devam etmeden önce eylemi iletişim kutusunda onaylayın.',
+      'telegram.chat_no_pendiente': 'Bu sohbet artık bekleyenler listesinde değil. Bota yeniden /start göndermesini isteyin.',
+      'telegram.ya_vinculado': 'Zaten bağlı bir sohbet var. Başkasını onaylamadan önce bağlantısını kaldırın.',
+      'telegram.argumento_invalido': 'Geçersiz bağımsız değişken: {campo}.',
       'wsl.sin_confirmar': 'Devam etmeden önce eylemi iletişim kutusunda onaylayın.',
       'wsl.virtualizacion_apagada':
         'Bu bilgisayarın üretici yazılımında (BIOS/UEFI) sanallaştırma kapalı. Orada açın ve yeniden deneyin.',

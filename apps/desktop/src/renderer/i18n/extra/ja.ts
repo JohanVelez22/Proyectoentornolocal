@@ -45,6 +45,18 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'telegram.token_invalido': 'このテキストは Telegram のトークンに見えません。123456789:AAH… のような形式です（@BotFather が発行します）。',
+      'telegram.token_rechazado': 'Telegram はこのトークンを受け付けません。全体をコピーしたか確認するか、@BotFather に新しいトークンを依頼してください。',
+      'telegram.sin_token': '先にボットのトークンを保存してください。',
+      'telegram.sin_red': 'Telegram に接続できませんでした。インターネット接続を確認してください。',
+      'telegram.plazo': 'Telegram が時間内に応答しませんでした。もう一度お試しください。',
+      'telegram.respuesta_rara': 'Telegram が予期しない応答を返しました（コード {estado}）。',
+      'telegram.limite': 'Telegram は続行する前に {segundos} 秒待つよう求めています。',
+      'telegram.conflicto': '別のプログラムがこのボットのメッセージを読み取っています（または Webhook が有効です）。WolfCore Dev 専用のボットを使ってください。',
+      'telegram.sin_confirmar': '続行する前に、ダイアログで操作を確認してください。',
+      'telegram.chat_no_pendiente': 'そのチャットは保留リストにありません。もう一度ボットに /start を送ってもらってください。',
+      'telegram.ya_vinculado': 'すでにチャットが連携されています。別のチャットを承認する前に連携を解除してください。',
+      'telegram.argumento_invalido': '無効な引数: {campo}。',
       'wsl.sin_confirmar': '続行する前に、ダイアログで操作を確認してください。',
       'wsl.virtualizacion_apagada':
         'このコンピューターのファームウェア（BIOS/UEFI）で仮想化が無効になっています。そこで有効にしてから、もう一度お試しください。',

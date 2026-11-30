@@ -99,6 +99,18 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'telegram.token_invalido': 'Ese texto no parece un token de Telegram. Debe verse así: 123456789:AAH… (lo entrega @BotFather).',
+      'telegram.token_rechazado': 'Telegram no acepta ese token. Revise que lo copió completo o pida uno nuevo a @BotFather.',
+      'telegram.sin_token': 'Primero guarde el token del bot.',
+      'telegram.sin_red': 'No se pudo conectar con Telegram. Revise su conexión a internet.',
+      'telegram.plazo': 'Telegram no respondió a tiempo. Intente de nuevo.',
+      'telegram.respuesta_rara': 'Telegram respondió algo inesperado (código {estado}).',
+      'telegram.limite': 'Telegram pide esperar {segundos} segundos antes de seguir.',
+      'telegram.conflicto': 'Otro programa está leyendo los mensajes de este bot (o tiene un webhook activo). Use un bot solo para WolfCore Dev.',
+      'telegram.sin_confirmar': 'Confirme la acción en el diálogo antes de continuar.',
+      'telegram.chat_no_pendiente': 'Ese chat ya no está en la lista de pendientes. Pida que escriban /start al bot otra vez.',
+      'telegram.ya_vinculado': 'Ya hay un chat vinculado. Desvincúlelo antes de aprobar otro.',
+      'telegram.argumento_invalido': 'Argumento no válido: {campo}.',
       'wsl.sin_confirmar': 'Confirme la acción en el diálogo antes de continuar.',
       'wsl.virtualizacion_apagada':
         'La virtualización está desactivada en el firmware (BIOS/UEFI) de este equipo. Actívela allí y vuelva a intentarlo.',

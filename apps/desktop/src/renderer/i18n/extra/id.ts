@@ -47,6 +47,18 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'telegram.token_invalido': 'Teks itu tidak terlihat seperti token Telegram. Seharusnya berbentuk 123456789:AAH… (diberikan oleh @BotFather).',
+      'telegram.token_rechazado': 'Telegram tidak menerima token itu. Pastikan Anda menyalinnya secara lengkap atau minta yang baru ke @BotFather.',
+      'telegram.sin_token': 'Simpan token bot terlebih dahulu.',
+      'telegram.sin_red': 'Tidak dapat terhubung ke Telegram. Periksa koneksi internet Anda.',
+      'telegram.plazo': 'Telegram tidak merespons tepat waktu. Coba lagi.',
+      'telegram.respuesta_rara': 'Telegram membalas sesuatu yang tidak terduga (kode {estado}).',
+      'telegram.limite': 'Telegram meminta menunggu {segundos} detik sebelum melanjutkan.',
+      'telegram.conflicto': 'Program lain sedang membaca pesan bot ini (atau ada webhook aktif). Gunakan bot khusus untuk WolfCore Dev.',
+      'telegram.sin_confirmar': 'Konfirmasikan tindakan di dialog sebelum melanjutkan.',
+      'telegram.chat_no_pendiente': 'Obrolan itu tidak lagi ada di daftar tertunda. Minta mereka mengirim /start ke bot lagi.',
+      'telegram.ya_vinculado': 'Sudah ada obrolan yang tertaut. Lepaskan terlebih dahulu sebelum menyetujui yang lain.',
+      'telegram.argumento_invalido': 'Argumen tidak valid: {campo}.',
       'wsl.sin_confirmar': 'Konfirmasikan tindakan di dialog sebelum melanjutkan.',
       'wsl.virtualizacion_apagada':
         'Virtualisasi dinonaktifkan di firmware (BIOS/UEFI) komputer ini. Aktifkan di sana, lalu coba lagi.',

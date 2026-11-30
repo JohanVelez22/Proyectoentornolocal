@@ -46,6 +46,18 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'telegram.token_invalido': 'यह पाठ Telegram टोकन जैसा नहीं दिखता। यह 123456789:AAH… जैसा होना चाहिए (@BotFather देता है)।',
+      'telegram.token_rechazado': 'Telegram इस टोकन को स्वीकार नहीं करता। जाँचें कि आपने इसे पूरा कॉपी किया है, या @BotFather से नया माँगें।',
+      'telegram.sin_token': 'पहले बॉट का टोकन सहेजें।',
+      'telegram.sin_red': 'Telegram से कनेक्ट नहीं हो सका। अपना इंटरनेट कनेक्शन जाँचें।',
+      'telegram.plazo': 'Telegram ने समय पर उत्तर नहीं दिया। फिर से प्रयास करें।',
+      'telegram.respuesta_rara': 'Telegram ने अप्रत्याशित उत्तर दिया (कोड {estado})।',
+      'telegram.limite': 'Telegram आगे बढ़ने से पहले {segundos} सेकंड प्रतीक्षा करने को कहता है।',
+      'telegram.conflicto': 'कोई अन्य प्रोग्राम इस बॉट के संदेश पढ़ रहा है (या वेबहुक सक्रिय है)। केवल WolfCore Dev के लिए अलग बॉट उपयोग करें।',
+      'telegram.sin_confirmar': 'आगे बढ़ने से पहले संवाद में कार्रवाई की पुष्टि करें।',
+      'telegram.chat_no_pendiente': 'वह चैट अब लंबित सूची में नहीं है। उनसे बॉट को फिर से /start भेजने को कहें।',
+      'telegram.ya_vinculado': 'पहले से एक चैट जुड़ी है। दूसरी स्वीकार करने से पहले उसे अलग करें।',
+      'telegram.argumento_invalido': 'अमान्य तर्क: {campo}।',
       'wsl.sin_confirmar': 'आगे बढ़ने से पहले संवाद में कार्रवाई की पुष्टि करें।',
       'wsl.virtualizacion_apagada':
         'इस कंप्यूटर के फ़र्मवेयर (BIOS/UEFI) में वर्चुअलाइज़ेशन बंद है। उसे वहाँ चालू करें और फिर से प्रयास करें।',

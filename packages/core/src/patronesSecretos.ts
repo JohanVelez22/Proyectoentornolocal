@@ -26,6 +26,8 @@ export const PATRONES_SECRETOS: readonly (readonly [RegExp, string])[] = [
   [/\bxai-[A-Za-z0-9_-]{8,}/g, 'xai-***'],
   [/\bpplx-[A-Za-z0-9_-]{8,}/g, 'pplx-***'],
   [/\bhf_[A-Za-z0-9_-]{8,}/g, 'hf_***'],
+  // Token de un bot de Telegram (123456789:AA…), también dentro de una URL `…/bot<token>/método`
+  [/(bot)?\d{5,15}:[A-Za-z0-9_-]{30,60}(?![A-Za-z0-9_-])/g, '$1***'],
   // Cabeceras de autenticación
   [/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi, '$1 ***'],
   [/(x-(?:api|goog-api)-key["']?\s*[:=]\s*["']?)[^\s"',}]+/gi, '$1***'],

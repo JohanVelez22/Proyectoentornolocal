@@ -55,6 +55,18 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'telegram.token_invalido': 'Ten tekst nie wygląda na token Telegrama. Powinien wyglądać tak: 123456789:AAH… (daje go @BotFather).',
+      'telegram.token_rechazado': 'Telegram nie akceptuje tego tokenu. Proszę sprawdzić, czy skopiowano go w całości, lub poprosić @BotFather o nowy.',
+      'telegram.sin_token': 'Najpierw proszę zapisać token bota.',
+      'telegram.sin_red': 'Nie można połączyć się z Telegramem. Proszę sprawdzić połączenie z internetem.',
+      'telegram.plazo': 'Telegram nie odpowiedział na czas. Proszę spróbować ponownie.',
+      'telegram.respuesta_rara': 'Telegram odpowiedział czymś nieoczekiwanym (kod {estado}).',
+      'telegram.limite': 'Telegram prosi o odczekanie {segundos} s przed kontynuowaniem.',
+      'telegram.conflicto': 'Inny program odczytuje wiadomości tego bota (lub aktywny jest webhook). Proszę używać bota tylko dla WolfCore Dev.',
+      'telegram.sin_confirmar': 'Proszę potwierdzić akcję w oknie dialogowym, zanim przejdą Państwo dalej.',
+      'telegram.chat_no_pendiente': 'Ten czat nie znajduje się już na liście oczekujących. Proszę poprosić o ponowne wysłanie /start do bota.',
+      'telegram.ya_vinculado': 'Czat jest już połączony. Proszę go odłączyć, zanim zatwierdzą Państwo inny.',
+      'telegram.argumento_invalido': 'Nieprawidłowy argument: {campo}.',
       'wsl.sin_confirmar':
         'Proszę potwierdzić akcję w oknie dialogowym, zanim przejdą Państwo dalej.',
       'wsl.virtualizacion_apagada':
