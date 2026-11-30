@@ -267,7 +267,18 @@ Del plan de etapas (`docs/superpowers/roadmap/2026-11-19-plan-etapas.md`) más l
 
 Orden final: **G1c → G2 → G3 → G4 → G5 → versión 0.1 probada en otro equipo → Etapa E.** Método: reproducir el caso exacto, prueba que falle, arreglo, revisión opus donde haya riesgo, un solo escritor; lo reservado solo con el «sí» del usuario.
 
-**1b. Más hallazgos**
+**Hecho en G1d (1b y 1g, sin push; los puntos de riesgo esperan la revisión opus):**
+
+- Ayuda bajo Ajustes; botones del proyecto con un solo estilo; «Carpeta vigilada» simple.
+- Editores: Antigravity, VSCodium, Kiro y Trae, y lectura del registro (solo lectura) además de las rutas conocidas. Antes, en un equipo con solo Antigravity no se encontraba ningún editor.
+- Versiones en lista por rama; plantillas «Mi plantilla» desde una carpeta (misma guardia de secretos), cambiar nombre y borrar.
+- Nerd Fonts (8 fuentes, release v3.5.1 con la huella de su `SHA-256.txt`): instalar por usuario y quitar solo las de usuario. No usa `Add-Type`; la fuente la ven los programas que se abran después.
+- Acerca de (CHANGELOG, créditos y licencias generadas con `scripts/generar-licencias.mjs`), SemVer con `CHANGELOG.md` (las notas de la release salen de ahí) y prueba de punta a punta del actualizador contra un servidor local con clave generada en el test.
+- Conversor: icono por tipo, todos los destinos, PDF a PNG/JPG, imágenes entre sí, unir, dividir y girar PDF (nueva dependencia `@napi-rs/canvas` 1.1.1) y LibreOffice como motor OPCIONAL (MSI oficial de TDF con la huella de su `.sha256`, extraído con `msiexec /a`).
+- **Sin probar contra lo real:** la descarga y extracción del MSI de LibreOffice (376 MB; la estructura de carpetas de la imagen administrativa se busca con `localizarRaiz`) y la instalación real de una Nerd Font. Confirmarlo en un equipo.
+- Para publicar una versión: subir el número en los tres `package.json`, escribir su sección en `CHANGELOG.md` y correr `node scripts/generar-licencias.mjs`.
+
+**1b. Más hallazgos** (todo lo de abajo ya está hecho, ver arriba)
 
 - Fuentes: selector de Nerd Fonts con vista previa (FiraCode, JetBrainsMono, CascadiaCode, Hack, Meslo…) desde el release oficial con huella; detectar las instaladas y permitir quitar las de usuario (sin administrador).
 - Proyecto: unificar el estilo de los botones («Repositorio» y «Agregar proceso» sin el borde gris de «Traer cambios» e «Instalar dependencias»).

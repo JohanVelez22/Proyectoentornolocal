@@ -65,7 +65,7 @@ const elegida = computed<ConversionOfrecida | null>(
 );
 const sinMotor = computed(() => (elegida.value ? faltaMotor(elegida.value) : false));
 const motor = computed(() => estado.value?.motor ?? null);
-const mb = computed(() => Math.round((motor.value?.bytes ?? 0) / (1024 * 1024)));
+const mb = computed(() => Math.round((motor.value?.bytes ?? 0) / 1_000_000));
 
 async function cargar(): Promise<void> {
   const r = await ejecutar('listar', () => api().herramientas.conversionesDocumento());
@@ -254,24 +254,29 @@ function quitarMotor(): void {
 
     <template v-if="de && destinos.length">
       <div class="herr-etiqueta">{{ t.convertirA }}</div>
-      <NRadioGroup v-model:value="a" class="destinos" @update:value="resultado = null">
-        <NRadioButton
+      <div class="destinos" role="radiogroup" :aria-label="t.convertirA">
+        <button
           v-for="c in destinos"
           :key="c.a"
-          :value="c.a"
+          type="button"
+          role="radio"
           class="destino"
+          :class="{ activo: c.a === a }"
+          :aria-checked="c.a === a"
           :data-testid="`conv-destino-${c.a}`"
+          @click="
+            a = c.a;
+            resultado = null;
+          "
         >
-          <span class="destino-fila">
-            <NIcon :size="16" class="icono-tipo" :data-tipo="tipoDeFormato(c.a)" aria-hidden="true"
-              ><component :is="ICONOS[tipoDeFormato(c.a)]"
-            /></NIcon>
-            .{{ c.a }}
-            <small v-if="faltaMotor(c)" class="etiqueta aviso">{{ t.necesitaMotor }}</small>
-            <small v-else-if="c.aproximada" class="etiqueta">{{ t.aproximada }}</small>
-          </span>
-        </NRadioButton>
-      </NRadioGroup>
+          <NIcon :size="22" class="icono-tipo" :data-tipo="tipoDeFormato(c.a)" aria-hidden="true"
+            ><component :is="ICONOS[tipoDeFormato(c.a)]"
+          /></NIcon>
+          <strong>.{{ c.a }}</strong>
+          <small v-if="faltaMotor(c)" class="etiqueta aviso">{{ t.necesitaMotor }}</small>
+          <small v-else-if="c.aproximada" class="etiqueta">{{ t.aproximada }}</small>
+        </button>
+      </div>
       <p v-if="de === 'pdf' && (a === 'png' || a === 'jpg')" class="herr-tenue">
         {{ t.variasPaginas }}
       </p>
@@ -457,17 +462,38 @@ function quitarMotor(): void {
   overflow-wrap: anywhere;
 }
 .destinos {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   gap: var(--wc-esp-2);
 }
-.destino-fila {
-  display: inline-flex;
-  align-items: center;
+.destino {
+  display: flex;
+  flex-direction: column;
   gap: var(--wc-esp-1);
+  align-items: flex-start;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: rgba(128, 128, 128, 0.045);
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: var(--wc-radio-md);
+}
+.destino:hover {
+  border-color: rgba(128, 128, 128, 0.5);
+}
+.destino.activo {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 1px var(--acento);
+}
+.destino:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
 }
 .etiqueta {
   padding: 0 var(--wc-esp-2);
+  line-height: 1.5;
   border: 1px solid currentColor;
   border-radius: var(--wc-radio-completo);
   font-size: var(--wc-texto-xs);
