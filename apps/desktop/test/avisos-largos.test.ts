@@ -34,6 +34,7 @@ const SE_QUEDAN_A_LA_VISTA: Record<string, string> = {
   'componentes/DialogoTarea.vue|t.advertencia': 'consentimiento: autoriza un comando',
   'componentes/herramientas/ClienteHttp.vue|t.opciones.ignorarAviso': 'seguridad: certificado',
 };
+  'componentes/herramientas/OhMyPosh.vue|t.politicaRebaja': 'seguridad: se rebaja una política más estricta',
 
 const ARCHIVOS_A_REVISAR = [
   'componentes/DialogoTarea.vue',
