@@ -82,6 +82,16 @@ describe('encender y apagar con confirmación', () => {
     await m.svc.detener();
   });
 
+  it('tras detener() un «Sí» que llegue tarde no enciende nada (no queda servicio huérfano)', async () => {
+    const m = montar();
+    await vinculado(m);
+    await decir(m, '/encender php-8.3', 3);
+    const ok = ultimo(m).botones[0]!.datos;
+    await m.svc.detener();
+    await m.svc['alPulsar']({ id: 'x', chatId: 55, deId: 55, mensajeId: null, datos: ok });
+    expect(m.servicios.iniciados).toEqual([]);
+  });
+
   it('«Sí» ejecuta una sola vez; repetir el botón no hace nada más', async () => {
     const m = montar();
     await vinculado(m);

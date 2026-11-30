@@ -78,7 +78,10 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
         o.senal,
       );
       if (clave && !esClaveCorta(clave) && JSON.stringify(r).includes(clave)) {
-        throw new ErrorWolf('ia.respuesta_rara', 'La respuesta contenía la clave y no se envió.');
+        throw new ErrorWolf('ia.respuesta_rara', 'La respuesta contenía la clave y no se envió.', {
+          estado: 'clave_en_respuesta',
+          detalle: '',
+        });
       }
       return {
         estado: r.estado,

@@ -46,6 +46,7 @@ import { AlmacenSecretos } from './secretos';
 import { crearTelegram } from './telegram';
 import { manualEmbebido } from './manualLobo';
 import { crearOrdenes, ordenDeArgs } from './ordenes';
+import { cerrarNucleoTrasTelegram } from './cierre';
 import { crearSalida } from './salida';
 import {
   carpetaDatosDeEntorno,
@@ -331,13 +332,12 @@ function cerrarPorSistema(topeMs: number): Promise<void> {
   cierreSistema = (async () => {
     try {
       await Promise.race([
-        nucleo?.cerrar({ detenerServicios: true }),
+        cerrarNucleoTrasTelegram(telegram, async () => nucleo?.cerrar({ detenerServicios: true })),
         new Promise<void>((r) => setTimeout(r, topeMs)),
       ]);
     } catch (e) {
       console.error('Error al cerrar el núcleo:', e);
     }
-    await telegram?.detener().catch(() => undefined);
     captura?.liberar();
     bandeja?.destroy();
     app.exit();
@@ -383,11 +383,10 @@ const salida = crearSalida({
   terminar: async (detenerServicios) => {
     saliendo = true;
     try {
-      await nucleo?.cerrar({ detenerServicios });
+      await cerrarNucleoTrasTelegram(telegram, async () => nucleo?.cerrar({ detenerServicios }));
     } catch (e) {
       console.error('Error al cerrar el núcleo:', e);
     }
-    await telegram?.detener().catch(() => undefined);
     captura?.liberar();
     bandeja?.destroy();
     app.exit();
