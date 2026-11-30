@@ -2681,7 +2681,8 @@ export const hiExtra: TextosParciales = {
     tabla: (nombre: string, columnas: number) => `तालिका ${nombre} (${columnas} कॉलम)`,
     otrasColumnas: (n: number) => `अन्य कॉलम: ${n}`,
     fk: 'FK',
-    leyenda: 'PK: प्राथमिक कुंजी। FK: विदेशी कुंजी।',
+    leyenda:
+      'PK: प्राथमिक कुंजी। FK: विदेशी कुंजी। हर रेखा एक फ़ील्ड को उस फ़ील्ड से जोड़ती है जिसकी ओर वह संकेत करता है; 1:N का अर्थ है कि लक्ष्य तालिका की एक पंक्ति से कई संबंधित पंक्तियाँ जुड़ सकती हैं, और 1:1 का अर्थ केवल एक।',
     esquema: 'स्कीमा',
     todosEsquemas: 'सभी स्कीमा',
     exportarSvg: 'SVG निर्यात करें',

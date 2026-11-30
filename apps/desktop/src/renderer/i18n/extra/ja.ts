@@ -2822,7 +2822,8 @@ export const jaExtra: TextosParciales = {
     tabla: (nombre: string, columnas: number) => `テーブル ${nombre}（${columnas} 列）`,
     otrasColumnas: (n: number) => `その他の列：${n}`,
     fk: 'FK',
-    leyenda: 'PK：主キー。FK：外部キー。',
+    leyenda:
+      'PK: 主キー。FK: 外部キー。各線は、フィールドと参照先のフィールドを結びます。1:N は参照先テーブルの 1 行に多くの関連行があり得ること、1:1 は 1 行だけであることを表します。',
     esquema: 'スキーマ',
     todosEsquemas: 'すべてのスキーマ',
     exportarSvg: 'SVG を書き出す',

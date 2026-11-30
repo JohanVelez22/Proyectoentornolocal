@@ -2912,7 +2912,8 @@ export const nlExtra: TextosParciales = {
     tabla: (nombre: string, columnas: number) => `Tabel ${nombre} (${columnas} kolommen)`,
     otrasColumnas: (n: number) => `Overige kolommen: ${n}`,
     fk: 'FK',
-    leyenda: 'PK: primaire sleutel. FK: vreemde sleutel.',
+    leyenda:
+      'PK: primaire sleutel. FK: refererende sleutel. Elke lijn verbindt een veld met het veld waarnaar het verwijst; 1:N betekent dat één rij van de doeltabel veel gekoppelde rijen kan hebben, en 1:1 slechts één.',
     esquema: 'Schema',
     todosEsquemas: 'Alle schema’s',
     exportarSvg: 'SVG exporteren',

@@ -8098,7 +8098,8 @@ export const fr: Textos = {
     tabla: (nombre: string, columnas: number) => `Table ${nombre} (${columnas} colonnes)`,
     otrasColumnas: (n: number) => `Autres colonnes : ${n}`,
     fk: 'FK',
-    leyenda: 'PK : clé primaire. FK : clé étrangère.',
+    leyenda:
+      "PK : clé primaire. FK : clé étrangère. Chaque ligne relie un champ au champ visé ; 1:N signifie qu'une ligne de la table cible peut avoir plusieurs lignes liées, et 1:1 une seule.",
     esquema: 'Schéma',
     todosEsquemas: 'Tous les schémas',
     exportarSvg: 'Exporter en SVG',

@@ -2893,7 +2893,8 @@ export const itExtra: TextosParciales = {
     tabla: (nombre: string, columnas: number) => `Tabella ${nombre} (${columnas} colonne)`,
     otrasColumnas: (n: number) => `Altre colonne: ${n}`,
     fk: 'FK',
-    leyenda: 'PK: chiave primaria. FK: chiave esterna.',
+    leyenda:
+      'PK: chiave primaria. FK: chiave esterna. Ogni linea collega un campo al campo a cui punta; 1:N significa che una riga della tabella di destinazione può avere molte righe collegate, 1:1 una sola.',
     esquema: 'Schema',
     todosEsquemas: 'Tutti gli schemi',
     exportarSvg: 'Esporta SVG',

@@ -2881,7 +2881,8 @@ export const ukExtra: TextosParciales = {
     tabla: (nombre: string, columnas: number) => `Таблиця ${nombre} (стовпців: ${columnas})`,
     otrasColumnas: (n: number) => `Інші стовпці: ${n}`,
     fk: 'FK',
-    leyenda: 'PK: первинний ключ. FK: зовнішній ключ.',
+    leyenda:
+      "PK: первинний ключ. FK: зовнішній ключ. Кожна лінія з'єднує поле з полем, на яке воно посилається; 1:N означає, що один рядок цільової таблиці може мати багато пов'язаних рядків, а 1:1 — лише один.",
     esquema: 'Схема',
     todosEsquemas: 'Усі схеми',
     exportarSvg: 'Експорт у SVG',

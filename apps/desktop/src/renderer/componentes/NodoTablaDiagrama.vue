@@ -37,14 +37,17 @@ const estado = computed<'normal' | 'elegida' | 'vecina' | 'atenuada'>(() => {
     role="group"
     :aria-label="d.tabla(data.etiqueta, data.columnas.length + data.ocultas)"
   >
-    <Handle type="target" :position="Position.Left" class="asa" />
-    <Handle type="source" :position="Position.Right" class="asa" />
+    <Handle id="tabla:t" type="target" :position="Position.Left" class="asa" />
+    <Handle id="tabla:s" type="source" :position="Position.Right" class="asa" />
     <header class="cabecera">
       <span class="nombre" :title="data.etiqueta">{{ data.etiqueta }}</span>
       <span v-if="data.vista" class="chip">{{ e.vista }}</span>
     </header>
     <ul class="columnas">
       <li v-for="c in data.columnas" :key="c.nombre" class="columna">
+        <!-- Anclas por campo: la relación sale de la columna y llega a la columna. -->
+        <Handle :id="`c:${c.nombre}:t`" type="target" :position="Position.Left" class="asa" />
+        <Handle :id="`c:${c.nombre}:s`" type="source" :position="Position.Right" class="asa" />
         <span class="marcas">
           <span v-if="c.pk" class="marca pk">{{ e.pk }}</span>
           <span v-if="c.fk" class="marca fk">{{ d.fk }}</span>
@@ -113,6 +116,7 @@ const estado = computed<'normal' | 'elegida' | 'vecina' | 'atenuada'>(() => {
   list-style: none;
 }
 .columna {
+  position: relative;
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr) minmax(0, 0.8fr);
   align-items: center;

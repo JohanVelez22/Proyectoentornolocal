@@ -2793,7 +2793,8 @@ export const trExtra: TextosParciales = {
     tabla: (nombre: string, columnas: number) => `${nombre} tablosu (${columnas} sütun)`,
     otrasColumnas: (n: number) => `Diğer sütunlar: ${n}`,
     fk: 'FK',
-    leyenda: 'PK: birincil anahtar. FK: yabancı anahtar.',
+    leyenda:
+      'PK: birincil anahtar. FK: yabancı anahtar. Her çizgi bir alanı işaret ettiği alana bağlar; 1:N, hedef tablodaki bir satırın birçok ilişkili satırı olabileceği, 1:1 ise yalnızca bir tane olabileceği anlamına gelir.',
     esquema: 'Şema',
     todosEsquemas: 'Tüm şemalar',
     exportarSvg: 'SVG olarak dışa aktar',

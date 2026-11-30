@@ -107,7 +107,11 @@ const aristas = computed<Edge[]>(() => {
       ...e,
       class: conectada ? 'conectada' : 'tenue',
       animated: conectada,
-      ...(conectada ? { label: String((e.data as { columnas?: string })?.columnas ?? '') } : {}),
+      ...(conectada
+        ? {
+            label: `${String((e.data as { campos?: string })?.campos ?? '')} · ${String(e.label ?? '')}`,
+          }
+        : {}),
     };
   });
 });
@@ -169,8 +173,12 @@ async function rearmar(foco: string | null): Promise<void> {
       source: a.origen,
       target: a.destino,
       type: 'smoothstep',
+      // De campo a campo; sin ancla de columna se une a la tabla.
+      sourceHandle: a.colOrigen === null ? 'tabla:s' : `c:${a.colOrigen}:s`,
+      targetHandle: a.colDestino === null ? 'tabla:t' : `c:${a.colDestino}:t`,
+      label: a.cardinalidad,
       markerEnd: MarkerType.ArrowClosed,
-      data: { columnas: a.columnas },
+      data: { columnas: a.columnas, campos: a.campos, cardinalidad: a.cardinalidad },
     }));
     ajustarAlMedir = true;
     await nextTick();

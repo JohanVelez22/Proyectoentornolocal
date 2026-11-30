@@ -2887,7 +2887,8 @@ export const ruExtra: TextosParciales = {
     tabla: (nombre: string, columnas: number) => `Таблица ${nombre} (столбцов: ${columnas})`,
     otrasColumnas: (n: number) => `Другие столбцы: ${n}`,
     fk: 'FK',
-    leyenda: 'PK: первичный ключ. FK: внешний ключ.',
+    leyenda:
+      'PK: первичный ключ. FK: внешний ключ. Каждая линия соединяет поле с полем, на которое оно ссылается; 1:N означает, что одной строке целевой таблицы может соответствовать много связанных строк, а 1:1 — только одна.',
     esquema: 'Схема',
     todosEsquemas: 'Все схемы',
     exportarSvg: 'Экспорт в SVG',

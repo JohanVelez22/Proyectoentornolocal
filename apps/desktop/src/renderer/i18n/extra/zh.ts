@@ -2556,7 +2556,8 @@ export const zhExtra: TextosParciales = {
     tabla: (nombre: string, columnas: number) => `表 ${nombre}（${columnas} 列）`,
     otrasColumnas: (n: number) => `其他列：${n}`,
     fk: 'FK',
-    leyenda: 'PK：主键。FK：外键。',
+    leyenda:
+      'PK：主键。FK：外键。每条线把一个字段连到它所指向的字段；1:N 表示目标表的一行可以对应多行相关记录，1:1 表示只对应一行。',
     esquema: '架构',
     todosEsquemas: '所有架构',
     exportarSvg: '导出 SVG',

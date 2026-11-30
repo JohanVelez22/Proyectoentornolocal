@@ -7890,7 +7890,8 @@ export const es = {
     tabla: (nombre: string, columnas: number) => `Tabla ${nombre} (${columnas} columnas)`,
     otrasColumnas: (n: number) => `Otras columnas: ${n}`,
     fk: 'FK',
-    leyenda: 'PK: clave primaria. FK: clave foránea.',
+    leyenda:
+      'PK: clave primaria. FK: clave foránea. Cada línea une un campo con el campo al que apunta; 1:N significa que una fila de la tabla de destino puede tener muchas filas relacionadas, y 1:1 que solo una.',
     esquema: 'Esquema',
     todosEsquemas: 'Todos los esquemas',
     exportarSvg: 'Exportar SVG',

@@ -75,6 +75,12 @@ export function svgDiagrama(
 ): { svg: string; ancho: number; alto: number } {
   const p = oscuro ? OSCURA : CLARA;
   const caja = new Map<string, { x: number; y: number; w: number; h: number }>();
+  const columnasDe = new Map(nodos.map((n) => [n.id, n.columnas.map((c) => c.nombre)]));
+  /** Altura (px desde el borde de arriba) de la fila de una columna; sin columna, la mitad de la tabla. */
+  const yDe = (id: string, h: number, col: string | null): number => {
+    const i = col === null ? -1 : (columnasDe.get(id)?.indexOf(col) ?? -1);
+    return i < 0 ? h / 2 : ALTO_CABECERA + i * ALTO_COLUMNA + ALTO_COLUMNA / 2;
+  };
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
@@ -107,12 +113,14 @@ export function svgDiagrama(
     const d = caja.get(a.destino);
     if (!o || !d) continue;
     const x1 = o.x + o.w + ox;
-    const y1 = o.y + o.h / 2 + oy;
+    const y1 = o.y + yDe(a.origen, o.h, a.colOrigen) + oy;
     const x2 = d.x + ox;
-    const y2 = d.y + d.h / 2 + oy;
+    const y2 = d.y + yDe(a.destino, d.h, a.colDestino) + oy;
     const dx = Math.max(40, Math.abs(x2 - x1) / 2);
     partes.push(
       `<path d="M ${num(x1)} ${num(y1)} C ${num(x1 + dx)} ${num(y1)} ${num(x2 - dx)} ${num(y2)} ${num(x2)} ${num(y2)}" fill="none" stroke="${p.linea}" stroke-width="1.5"/>`,
+      // Cardinalidad junto al punto medio de la línea.
+      `<text x="${num((x1 + x2) / 2)}" y="${num((y1 + y2) / 2 - 4)}" text-anchor="middle" font-size="10" font-weight="700" fill="${p.fk}">${escaparXml(a.cardinalidad)}</text>`,
     );
   }
   for (const n of nodos) {

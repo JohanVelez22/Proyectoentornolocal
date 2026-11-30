@@ -2907,7 +2907,8 @@ export const plExtra: TextosParciales = {
     tabla: (nombre: string, columnas: number) => `Tabela ${nombre} (kolumny: ${columnas})`,
     otrasColumnas: (n: number) => `Pozostałe kolumny: ${n}`,
     fk: 'FK',
-    leyenda: 'PK: klucz główny. FK: klucz obcy.',
+    leyenda:
+      'PK: klucz główny. FK: klucz obcy. Każda linia łączy pole z polem, na które wskazuje; 1:N oznacza, że jeden wiersz tabeli docelowej może mieć wiele powiązanych wierszy, a 1:1 — tylko jeden.',
     esquema: 'Schemat',
     todosEsquemas: 'Wszystkie schematy',
     exportarSvg: 'Eksportuj SVG',

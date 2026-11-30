@@ -2799,7 +2799,8 @@ export const idExtra: TextosParciales = {
     tabla: (nombre: string, columnas: number) => `Tabel ${nombre} (${columnas} kolom)`,
     otrasColumnas: (n: number) => `Kolom lainnya: ${n}`,
     fk: 'FK',
-    leyenda: 'PK: kunci primer. FK: kunci asing.',
+    leyenda:
+      'PK: kunci primer. FK: kunci asing. Setiap garis menghubungkan sebuah kolom ke kolom yang dituju; 1:N berarti satu baris tabel tujuan bisa memiliki banyak baris terkait, dan 1:1 hanya satu.',
     esquema: 'Skema',
     todosEsquemas: 'Semua skema',
     exportarSvg: 'Ekspor SVG',

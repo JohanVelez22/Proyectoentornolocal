@@ -7858,7 +7858,8 @@ export const en: Textos = {
     tabla: (nombre: string, columnas: number) => `Table ${nombre} (${columnas} columns)`,
     otrasColumnas: (n: number) => `Other columns: ${n}`,
     fk: 'FK',
-    leyenda: 'PK: primary key. FK: foreign key.',
+    leyenda:
+      'PK: primary key. FK: foreign key. Each line joins a field to the field it points to; 1:N means one row of the target table can have many related rows, and 1:1 means only one.',
     esquema: 'Schema',
     todosEsquemas: 'All schemas',
     exportarSvg: 'Export SVG',

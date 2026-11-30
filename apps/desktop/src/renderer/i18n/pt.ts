@@ -7900,7 +7900,8 @@ export const pt: Textos = {
     tabla: (nombre: string, columnas: number) => `Tabela ${nombre} (${columnas} colunas)`,
     otrasColumnas: (n: number) => `Outras colunas: ${n}`,
     fk: 'FK',
-    leyenda: 'PK: chave primária. FK: chave estrangeira.',
+    leyenda:
+      'PK: chave primária. FK: chave estrangeira. Cada linha liga um campo ao campo para o qual aponta; 1:N significa que uma linha da tabela de destino pode ter várias linhas relacionadas, e 1:1 que só pode ter uma.',
     esquema: 'Esquema',
     todosEsquemas: 'Todos os esquemas',
     exportarSvg: 'Exportar SVG',

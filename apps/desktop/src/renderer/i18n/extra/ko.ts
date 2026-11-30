@@ -2743,7 +2743,8 @@ export const koExtra: TextosParciales = {
     tabla: (nombre: string, columnas: number) => `테이블 ${nombre}(열 ${columnas}개)`,
     otrasColumnas: (n: number) => `기타 열: ${n}`,
     fk: 'FK',
-    leyenda: 'PK: 기본 키. FK: 외래 키.',
+    leyenda:
+      'PK: 기본 키. FK: 외래 키. 각 선은 필드와 그 필드가 가리키는 필드를 연결합니다. 1:N은 대상 테이블의 한 행에 관련된 행이 여러 개일 수 있다는 뜻이고, 1:1은 하나뿐이라는 뜻입니다.',
     esquema: '스키마',
     todosEsquemas: '모든 스키마',
     exportarSvg: 'SVG로 내보내기',

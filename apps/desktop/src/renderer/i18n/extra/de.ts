@@ -2942,7 +2942,8 @@ export const deExtra: TextosParciales = {
     tabla: (nombre: string, columnas: number) => `Tabelle ${nombre} (${columnas} Spalten)`,
     otrasColumnas: (n: number) => `Weitere Spalten: ${n}`,
     fk: 'FK',
-    leyenda: 'PK: Primärschlüssel. FK: Fremdschlüssel.',
+    leyenda:
+      'PK: Primärschlüssel. FK: Fremdschlüssel. Jede Linie verbindet ein Feld mit dem Feld, auf das es verweist; 1:N bedeutet, dass eine Zeile der Zieltabelle mehrere verknüpfte Zeilen haben kann, 1:1 nur eine.',
     esquema: 'Schema',
     todosEsquemas: 'Alle Schemas',
     exportarSvg: 'Als SVG exportieren',

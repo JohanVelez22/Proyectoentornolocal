@@ -303,3 +303,94 @@ describe('construirDiagrama: rendimiento medido', () => {
     expect(d.recortado).toBe(true);
   });
 });
+
+describe('construirDiagrama: de campo a campo y cardinalidad (G1)', () => {
+  const col = (nombre: string, primaria = false): TablaEsquema['columnas'][number] => ({
+    nombre,
+    tipo: 'int',
+    nulo: false,
+    porDefecto: null,
+    primaria,
+  });
+
+  it('una FK normal une cliente_id con id y es 1:N', () => {
+    const e = base([
+      tabla('clientes'),
+      tabla('pedidos', {
+        columnas: [col('id', true), col('cliente_id')],
+        clavesForaneas: [fk('fk_cli', ['cliente_id'], 'clientes')],
+      }),
+    ]);
+    const a = construirDiagrama(e).aristas[0]!;
+    expect(a).toMatchObject({
+      colOrigen: 'cliente_id',
+      colDestino: 'id',
+      cardinalidad: '1:N',
+      campos: 'pedidos.cliente_id → clientes.id',
+    });
+  });
+
+  it('si las columnas de la FK son la clave primaria, es 1:1', () => {
+    const e = base([
+      tabla('usuarios'),
+      tabla('perfiles', {
+        columnas: [col('usuario_id', true)],
+        clavesForaneas: [fk('fk_u', ['usuario_id'], 'usuarios')],
+      }),
+    ]);
+    expect(construirDiagrama(e).aristas[0]!.cardinalidad).toBe('1:1');
+  });
+
+  it('un índice único que cubre justo las columnas de la FK la hace 1:1; uno más ancho no', () => {
+    const base2 = (cols: string[]): EsquemaBase =>
+      base([
+        tabla('usuarios'),
+        tabla('cuentas', {
+          columnas: [col('id', true), col('usuario_id'), col('tipo')],
+          indices: [{ nombre: 'u', unico: true, primario: false, columnas: cols }],
+          clavesForaneas: [fk('fk_u', ['usuario_id'], 'usuarios')],
+        }),
+      ]);
+    expect(construirDiagrama(base2(['usuario_id'])).aristas[0]!.cardinalidad).toBe('1:1');
+    expect(construirDiagrama(base2(['usuario_id', 'tipo'])).aristas[0]!.cardinalidad).toBe('1:N');
+  });
+
+  it('un índice no único no cambia la cardinalidad', () => {
+    const e = base([
+      tabla('usuarios'),
+      tabla('cuentas', {
+        columnas: [col('id', true), col('usuario_id')],
+        indices: [{ nombre: 'i', unico: false, primario: false, columnas: ['usuario_id'] }],
+        clavesForaneas: [fk('fk_u', ['usuario_id'], 'usuarios')],
+      }),
+    ]);
+    expect(construirDiagrama(e).aristas[0]!.cardinalidad).toBe('1:N');
+  });
+
+  it('una FK compuesta lista todos los campos y ancla en el primero', () => {
+    const e = base([
+      tabla('a', { columnas: [col('p', true), col('q', true)] }),
+      tabla('b', {
+        columnas: [col('x'), col('y')],
+        clavesForaneas: [fk('fk', ['x', 'y'], 'a', ['p', 'q'])],
+      }),
+    ]);
+    const a = construirDiagrama(e).aristas[0]!;
+    expect(a.campos).toBe('b(x, y) → a(p, q)');
+    expect(a.colOrigen).toBe('x');
+    expect(a.colDestino).toBe('p');
+  });
+
+  it('si la columna no cabe en la tabla dibujada no hay ancla de campo (se une a la tabla)', () => {
+    const muchas = Array.from({ length: MAX_COLUMNAS_NODO + 3 }, (_, i) => col(`c${i}`));
+    const e = base([
+      tabla('a', { columnas: [col('id', true)] }),
+      tabla('b', {
+        columnas: [...muchas],
+        // la columna de la FK no existe en la lista: nunca se dibuja
+        clavesForaneas: [fk('fk', ['fantasma'], 'a')],
+      }),
+    ]);
+    expect(construirDiagrama(e).aristas[0]!.colOrigen).toBeNull();
+  });
+});

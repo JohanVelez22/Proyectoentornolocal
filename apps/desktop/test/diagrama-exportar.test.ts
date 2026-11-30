@@ -64,6 +64,21 @@ describe('svgDiagrama', () => {
     ]),
   );
 
+  it('dibuja la relación de campo a campo y escribe su cardinalidad', () => {
+    const { svg } = svgDiagrama(d.nodos, d.aristas, pos);
+    expect(svg).toContain('>1:N</text>');
+    const a = d.aristas[0]!;
+    expect(a.colOrigen).toBe('cliente_id');
+    const o = d.nodos.find((n) => n.id === a.origen)!;
+    const oPos = pos[a.origen]!;
+    const fila = o.columnas.findIndex((c) => c.nombre === 'cliente_id');
+    // El trazo arranca en la fila de cliente_id (34 de cabecera + 22 por columna + media fila).
+    const y1 = oPos.y + 34 + fila * 22 + 11;
+    const m = /<path d="M ([0-9.-]+) ([0-9.-]+) C/.exec(svg)!;
+    const minY = Math.min(...Object.values(pos).map((q) => q.y));
+    expect(Number(m[2])).toBeCloseTo(y1 - minY + 24, 0);
+  });
+
   it('es un SVG sin scripts, eventos, enlaces ni objetos incrustados', () => {
     const { svg } = svgDiagrama(d.nodos, d.aristas, pos);
     expect(svg.startsWith('<svg')).toBe(true);

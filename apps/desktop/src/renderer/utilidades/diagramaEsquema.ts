@@ -41,6 +41,37 @@ export interface AristaDiagrama {
   etiqueta: string;
   /** «cliente_id → id». */
   columnas: string;
+  /** Primera columna de la clave foránea (para dibujar la línea de campo a campo); null si no se dibuja en la tabla. */
+  colOrigen: string | null;
+  /** Columna a la que apunta; null si no se dibuja en su tabla. */
+  colDestino: string | null;
+  /** «pedidos.cliente_id → clientes.id». */
+  campos: string;
+  /**
+   * Cardinalidad, del lado de la tabla con la clave foránea: «1:1» si esas columnas son únicas (la
+   * clave primaria o un índice único que las cubre justo) y «1:N» si una fila de la tabla a la que
+   * apunta puede tener muchas.
+   */
+  cardinalidad: '1:1' | '1:N';
+}
+
+const mismas = (a: string[], b: string[]): boolean =>
+  a.length === b.length && a.every((c) => b.includes(c));
+
+/** «tabla.campo» o, si son varias columnas, «tabla(campo1, campo2)». */
+const campo = (tabla: string, columnas: string[]): string =>
+  columnas.length === 1 ? `${tabla}.${columnas[0]}` : `${tabla}(${columnas.join(', ')})`;
+
+/** Las columnas de la FK son únicas: la clave primaria o un índice único que las cubre justo. */
+function esUnica(t: TablaEsquema, columnas: string[]): boolean {
+  if (
+    mismas(
+      columnas,
+      t.columnas.filter((c) => c.primaria).map((c) => c.nombre),
+    )
+  )
+    return true;
+  return t.indices.some((i) => (i.unico || i.primario) && mismas(columnas, i.columnas));
 }
 
 export interface DiagramaEsquema {
@@ -200,11 +231,21 @@ export function construirDiagrama(
           destino,
           etiqueta: f.nombre,
           columnas: `${f.columnas.join(', ')} → ${f.columnasDestino.join(', ')}`,
+          colOrigen: f.columnas[0] ?? null,
+          colDestino: f.columnasDestino[0] ?? null,
+          campos: `${campo(etiquetaDe(e.motor, t), f.columnas)} → ${campo(etiquetaDe(e.motor, porId.get(destino)!), f.columnasDestino)}`,
+          cardinalidad: esUnica(t, f.columnas) ? '1:1' : '1:N',
         });
       } else if (aqui || alla) {
         fueraDeVista++;
       }
     }
+  }
+  // Solo se dibuja de campo a campo si la columna está en la tabla (las claves van primero).
+  const visibles = new Map(nodos.map((n) => [n.id, new Set(n.columnas.map((c) => c.nombre))]));
+  for (const a of aristas) {
+    if (a.colOrigen !== null && !visibles.get(a.origen)?.has(a.colOrigen)) a.colOrigen = null;
+    if (a.colDestino !== null && !visibles.get(a.destino)?.has(a.colDestino)) a.colDestino = null;
   }
   return {
     nodos,
