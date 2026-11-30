@@ -741,6 +741,13 @@ const perfilTexto = (p: string | null): string =>
 .tabla .tenue {
   opacity: 0.7;
 }
+/* IP y MAC no se parten en dos líneas; las acciones van en una sola fila. */
+.tabla td.mono {
+  white-space: nowrap;
+}
+.tabla .acc .herr-fila {
+  flex-wrap: nowrap;
+}
 .tabla .propio {
   background: rgba(128, 128, 128, 0.08);
 }

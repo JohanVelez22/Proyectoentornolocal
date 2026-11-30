@@ -120,14 +120,16 @@ function abrirSitio(url: string): void {
 
     <section class="bloque-sel">
       <div class="herr-etiqueta">{{ t.sistema }}</div>
-      <NRadioGroup v-model:value="sistema" data-testid="prompt-sistema">
-        <NRadioButton v-for="s in SISTEMAS_PROMPT" :key="s" :value="s">
-          {{ NOMBRES_SISTEMA[s] }}
-        </NRadioButton>
-      </NRadioGroup>
-      <NTag v-if="sistema === detectado" size="small" type="info" :bordered="false">
-        {{ t.esteEquipo }}
-      </NTag>
+      <div class="fila-sel">
+        <NRadioGroup v-model:value="sistema" data-testid="prompt-sistema">
+          <NRadioButton v-for="s in SISTEMAS_PROMPT" :key="s" :value="s">
+            {{ NOMBRES_SISTEMA[s] }}
+          </NRadioButton>
+        </NRadioGroup>
+        <NTag v-if="sistema === detectado" size="small" type="info" :bordered="false">
+          {{ t.esteEquipo }}
+        </NTag>
+      </div>
       <p v-if="sistema === 'linux'" class="herr-tenue">{{ t.notaWsl }}</p>
     </section>
 
@@ -236,6 +238,12 @@ function abrirSitio(url: string): void {
   align-items: flex-start;
   gap: var(--wc-esp-2);
 }
+.fila-sel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-3);
+}
 .titulo {
   margin: var(--wc-esp-3) 0 0;
   font-size: var(--wc-texto-md);
@@ -273,7 +281,9 @@ function abrirSitio(url: string): void {
 }
 .cmd code {
   font-family: inherit;
-  white-space: pre;
+  /* Los comandos largos se parten en líneas (solo en pantalla: al copiar sale el comando entero). */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .copiar {
   position: absolute;
