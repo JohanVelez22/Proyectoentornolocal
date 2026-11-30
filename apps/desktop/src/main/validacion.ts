@@ -1,6 +1,7 @@
 import { stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 import { MODOS_CAPTURA, type ModoCaptura } from '../shared/captura';
+import type { OrigenGrabacion } from '../shared/grabacion';
 import {
   CLAVES_RAPIDAS,
   LIMITE_MANUAL,
@@ -200,6 +201,21 @@ export function modoCaptura(v: unknown): ModoCaptura {
     throw new Error('Argumento no válido: modo');
   }
   return v as ModoCaptura;
+}
+
+/** Qué se graba (G2g): una pantalla o ventana de la lista ofrecida, o el área ya elegida. */
+export function origenGrabacion(v: unknown): OrigenGrabacion {
+  const o = objetoPlano<{ tipo?: unknown; id?: unknown }>(v, 'origen');
+  if (o.tipo === 'area') return { tipo: 'area' };
+  if (
+    (o.tipo === 'pantalla' || o.tipo === 'ventana') &&
+    typeof o.id === 'string' &&
+    o.id.length > 0 &&
+    o.id.length <= 300
+  ) {
+    return { tipo: o.tipo, id: o.id };
+  }
+  throw new Error('Argumento no válido: origen');
 }
 
 export function objetoPlano<T extends object>(v: unknown, nombre = 'objeto'): T {

@@ -26,6 +26,8 @@ import {
   SNIPPETS_NGINX,
   validarUrlGit,
   type CambiosCaptura,
+  type CambiosGrabacion,
+  GrabacionConfigSchema,
   type CambiosPreferenciasUi,
   type Nucleo,
   type OpcionesReceta,
@@ -58,6 +60,7 @@ import {
   validarDiagrama,
 } from './diagramaExportar';
 import type { ServicioCaptura } from './captura';
+import type { ServicioGrabacion } from './grabacion';
 import { manualEmbebido } from './manualLobo';
 import { SECRETOS_NO_DISPONIBLES, type AlmacenSecretos } from './secretos';
 import {
@@ -184,6 +187,7 @@ import {
   nombresModelo,
   objetoPlano,
   modoCaptura,
+  origenGrabacion,
   puertoHttps,
   puertoUsuario,
   ramaPhp,
@@ -580,6 +584,58 @@ const CAPTURA_NO_DISPONIBLE: CapturaIpc = {
   tomarPendiente: () => null,
 };
 
+/** Lo que la ventana principal usa de la grabación de pantalla (`ServicioGrabacion`, G2g). */
+export type GrabacionIpc = Pick<
+  ServicioGrabacion,
+  | 'estadoUi'
+  | 'fuentes'
+  | 'elegirArea'
+  | 'microfonos'
+  | 'iniciar'
+  | 'ordenar'
+  | 'guardar'
+  | 'copiarRuta'
+  | 'abrirCarpeta'
+  | 'reabrirVista'
+  | 'descartar'
+>;
+
+const GRABACION_NO_DISPONIBLE = (): never => {
+  throw new ErrorWolf('grabacion.no_disponible', 'La grabación de pantalla no está disponible.');
+};
+
+/** Sin servicio de grabación (pruebas): nada se graba. */
+const SIN_GRABACION_IPC: GrabacionIpc = {
+  estadoUi: async () => ({
+    config: GrabacionConfigSchema.parse({}),
+    estado: {
+      fase: 'inactiva',
+      segundos: 0,
+      bytes: 0,
+      origen: null,
+      audioSistema: false,
+      microfono: false,
+      avisoTope: null,
+      atajoDetener: null,
+      resultado: null,
+      area: null,
+      error: null,
+    },
+    disponible: false,
+    audioSistemaDisponible: false,
+  }),
+  fuentes: async () => [],
+  elegirArea: async () => false,
+  microfonos: async () => [],
+  iniciar: GRABACION_NO_DISPONIBLE,
+  ordenar: async () => undefined,
+  guardar: GRABACION_NO_DISPONIBLE,
+  copiarRuta: GRABACION_NO_DISPONIBLE,
+  abrirCarpeta: GRABACION_NO_DISPONIBLE,
+  reabrirVista: async () => undefined,
+  descartar: async () => undefined,
+};
+
 export interface OpcionesIpc {
   secretos?: SecretosIpc;
   /** Cliente HTTP (D48); sin él se crea uno con la carpeta de datos del núcleo (pruebas). */
@@ -595,6 +651,8 @@ export interface OpcionesIpc {
   telegram?: ServicioTelegram;
   /** Captura de pantalla (D35); sin ella, la captura no está disponible. */
   captura?: CapturaIpc;
+  /** Grabación de pantalla (G2g); sin ella, no se puede grabar. */
+  grabacion?: GrabacionIpc;
   seguimientos?: Seguimientos;
   contenedores?: SeguimientosContenedores;
   /** Carpeta de proyectos sin carpeta vigilada (`C:\\Proyectos`); se puede cambiar en pruebas. */
@@ -627,6 +685,7 @@ type Contexto = ApiSistema & {
   /** Telegram (G3t); lanza si no está disponible (pruebas). */
   telegram: () => ServicioTelegram;
   captura: CapturaIpc;
+  grabacion: GrabacionIpc;
   seguimientos: Seguimientos;
   contenedores: SeguimientosContenedores;
   /** webContents que hizo la llamada (para atar los seguimientos de registros). */
@@ -2625,6 +2684,22 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'captura.iniciar': (_n, s, modo) => s.captura.iniciar(modoCaptura(modo)),
   'captura.tomarPendiente': (_n, s) => s.captura.tomarPendiente(),
+  // ---- Grabación de pantalla (G2g) ----
+  'grabacion.leer': (_n, s) => s.grabacion.estadoUi(),
+  'grabacion.guardarConfig': (n, _s, cambios) =>
+    n.guardarGrabacionConfig(objetoPlano<CambiosGrabacion>(cambios, 'grabacion')),
+  'grabacion.fuentes': (_n, s) => s.grabacion.fuentes(),
+  'grabacion.elegirArea': (_n, s) => s.grabacion.elegirArea(),
+  'grabacion.microfonos': (_n, s) => s.grabacion.microfonos(),
+  // `confirmado` se pasa tal cual: el servicio exige exactamente `true` (el «sí» del usuario).
+  'grabacion.iniciar': (_n, s, origen, confirmado) =>
+    s.grabacion.iniciar(origenGrabacion(origen), confirmado),
+  'grabacion.ordenar': (_n, s, orden) => s.grabacion.ordenar(orden),
+  'grabacion.guardar': (_n, s) => s.grabacion.guardar(),
+  'grabacion.copiarRuta': (_n, s) => s.grabacion.copiarRuta(),
+  'grabacion.abrirCarpeta': (_n, s) => s.grabacion.abrirCarpeta(),
+  'grabacion.verVistaPrevia': (_n, s) => s.grabacion.reabrirVista(),
+  'grabacion.descartar': (_n, s) => s.grabacion.descartar(),
   'herramientas.comprimirZip': (n, s, origenes, destino) =>
     n.comprimirZip(
       listaTextos(origenes, 200, 1024, 'orígenes').map((r) => {
@@ -3231,6 +3306,7 @@ export function registrarIpc(
       return opciones.telegram;
     },
     captura: opciones.captura ?? CAPTURA_NO_DISPONIBLE,
+    grabacion: opciones.grabacion ?? SIN_GRABACION_IPC,
     seguimientos,
     contenedores,
     carpetaProyectosPorDefecto:

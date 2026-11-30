@@ -1,4 +1,5 @@
 import type { EstadoActualizador } from './actualizador/tipos';
+import type { EstadoGrabacion } from './grabacion/tipos';
 import type { Aviso } from './avisos/avisos';
 import type { EventoChat } from './chat/servicio';
 import type { EstadoTelegram } from './telegram/servicio';
@@ -146,6 +147,8 @@ export type EventosNucleo = {
   'compartir:acceso': AccesoCompartido;
   /** Una captura de pantalla espera en el proceso principal para el conversor de imágenes (D35). */
   'captura:imagen': { ancho: number; alto: number };
+  /** Cambió el estado de la grabación de pantalla (fase, tiempo, tamaño o resultado; G2g). */
+  'grabacion:estado': EstadoGrabacion;
 };
 
 export class Eventos<M extends Record<string, unknown>> {

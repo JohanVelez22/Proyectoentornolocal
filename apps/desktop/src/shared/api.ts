@@ -291,7 +291,9 @@ import type {
   SeleccionLimpieza,
   VersionEnPapelera,
   CambiosCaptura,
+  CambiosGrabacion,
   CapturaConfig,
+  GrabacionConfig,
   EstimacionMemoria,
   MemoriaSistema,
   EstadoPantalla,
@@ -372,6 +374,20 @@ import type {
   ResultadoAtajo,
   ResultadoIniciarCaptura,
 } from './captura';
+import type {
+  EstadoGrabacionUi,
+  FuenteGrabable,
+  MicrofonoGrabacion,
+  OrdenGrabadora,
+  OrigenGrabacion,
+} from './grabacion';
+export type {
+  EstadoGrabacionUi,
+  FuenteGrabable,
+  MicrofonoGrabacion,
+  OrdenGrabadora,
+  OrigenGrabacion,
+};
 
 export type {
   LecturaRed,
@@ -622,7 +638,9 @@ export type {
   SeleccionLimpieza,
   VersionEnPapelera,
   CambiosCaptura,
+  CambiosGrabacion,
   CapturaConfig,
+  GrabacionConfig,
   EstimacionMemoria,
   MemoriaSistema,
   EstadoPantalla,
@@ -2461,6 +2479,35 @@ export interface ApiEntorno {
     /** La imagen que la captura dejó para el conversor de imágenes; se entrega una sola vez. */
     tomarPendiente(): Promise<ImagenPendiente | null>;
   };
+  /**
+   * Grabación de pantalla (G2g), dentro de la herramienta de captura. Nada se graba sin el «sí» del
+   * usuario (`iniciar` exige `confirmado: true`); el indicador flotante y la vista previa son
+   * ventanas aparte con sus propios canales.
+   */
+  grabacion: {
+    /** Opciones, estado de la grabación y si el equipo puede grabar. */
+    leer(): Promise<EstadoGrabacionUi>;
+    /** Guarda solo los campos dados (validados) y devuelve las opciones resultantes. */
+    guardarConfig(cambios: CambiosGrabacion): Promise<GrabacionConfig>;
+    /** Pantallas y ventanas que se pueden grabar, con miniaturas pequeñas. */
+    fuentes(): Promise<FuenteGrabable[]>;
+    /** Abre el selector de área; el área elegida llega en `grabacion:estado`. */
+    elegirArea(): Promise<boolean>;
+    /** Busca los micrófonos del equipo (abre un instante un ayudante oculto). */
+    microfonos(): Promise<MicrofonoGrabacion[]>;
+    /** Empieza a grabar lo elegido; `confirmado` debe ser true (el usuario lo vio y aceptó). */
+    iniciar(origen: OrigenGrabacion, confirmado: boolean): Promise<void>;
+    /** Pausa, reanudación o detención de la grabación en curso. */
+    ordenar(orden: OrdenGrabadora): Promise<void>;
+    /** «Guardar como» (nunca pisa un archivo); null si se canceló. */
+    guardar(): Promise<{ archivo: string } | null>;
+    copiarRuta(): Promise<void>;
+    abrirCarpeta(): Promise<void>;
+    /** Vuelve a abrir la vista previa de la grabación terminada. */
+    verVistaPrevia(): Promise<void>;
+    /** Descarta la grabación (borra el temporal) y deja grabar otra. */
+    descartar(): Promise<void>;
+  };
   buscar: {
     /**
      * Empieza una búsqueda en segundo plano y devuelve su id. La raíz es la carpeta de un
@@ -3108,6 +3155,18 @@ export const RUTAS_IPC = [
   'captura.guardarConfig',
   'captura.iniciar',
   'captura.tomarPendiente',
+  'grabacion.leer',
+  'grabacion.guardarConfig',
+  'grabacion.fuentes',
+  'grabacion.elegirArea',
+  'grabacion.microfonos',
+  'grabacion.iniciar',
+  'grabacion.ordenar',
+  'grabacion.guardar',
+  'grabacion.copiarRuta',
+  'grabacion.abrirCarpeta',
+  'grabacion.verVistaPrevia',
+  'grabacion.descartar',
   'buscar.iniciar',
   'buscar.cancelar',
   'buscar.prepararEditor',
@@ -3241,5 +3300,6 @@ export const EVENTOS_IPC = [
   'compartir:estado',
   'compartir:acceso',
   'captura:imagen',
+  'grabacion:estado',
   'actualizador:estado',
 ] as const satisfies readonly (keyof EventosNucleo)[];
