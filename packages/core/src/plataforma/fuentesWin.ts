@@ -10,7 +10,8 @@ import { esRutaDeUnidad, rutaSistema32 } from './raizSistema';
  * `HKCU\Software\Microsoft\Windows NT\CurrentVersion\Fonts`. La lectura usa `reg.exe` del sistema
  * (solo `query`); instalar y quitar usan el PowerShell del sistema con un script FIJO: los únicos
  * datos que le llegan son rutas y nombres que este módulo ya validó, escritos como literales.
- * Nunca se toca HKLM ni la carpeta de fuentes del sistema.
+ * Nunca se toca HKLM ni la carpeta de fuentes del sistema. Sin `Add-Type` ni código nativo: Windows
+ * ve la fuente en los programas que se abran después (una terminal ya abierta no la verá).
  */
 
 export const CLAVE_FUENTES_HKCU = 'HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts';
@@ -68,7 +69,7 @@ export async function fuentesDelUsuario(
 
 const NOMBRE_ARCHIVO = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.(ttf|otf)$/;
 
-/** Script que copia las fuentes a la carpeta del usuario, las registra en HKCU y avisa a Windows. */
+/** Script que copia las fuentes a la carpeta del usuario y las registra en HKCU. */
 export function scriptInstalarFuentes(carpeta: string, origenes: readonly string[]): string {
   for (const o of origenes) {
     if (!esRutaDeUnidad(o) || !NOMBRE_ARCHIVO.test(path.win32.basename(o))) {
@@ -81,20 +82,16 @@ export function scriptInstalarFuentes(carpeta: string, origenes: readonly string
     `$dir = ${literalPowerShell(carpeta)}`,
     'New-Item -ItemType Directory -Force -Path $dir | Out-Null',
     `$clave = ${literalPowerShell(CLAVE_FUENTES_HKCU_PS)}`,
-    'Add-Type -Namespace WolfCore -Name Fuentes -MemberDefinition \'[DllImport("gdi32.dll", CharSet=CharSet.Unicode)] public static extern int AddFontResource(string f); [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeout(IntPtr h, uint m, UIntPtr w, IntPtr l, uint f, uint t, out UIntPtr r);\'',
     `foreach ($origen in @(${lista})) {`,
     '  $nombre = [System.IO.Path]::GetFileName($origen)',
     '  $destino = Join-Path $dir $nombre',
     '  Copy-Item -LiteralPath $origen -Destination $destino -Force',
     "  New-ItemProperty -LiteralPath $clave -Name ([System.IO.Path]::GetFileNameWithoutExtension($nombre) + ' (TrueType)') -Value $destino -PropertyType String -Force | Out-Null",
-    '  [void][WolfCore.Fuentes]::AddFontResource($destino)',
     '}',
-    '$r = [UIntPtr]::Zero',
-    '[void][WolfCore.Fuentes]::SendMessageTimeout([IntPtr]0xffff, 0x1d, [UIntPtr]::Zero, [IntPtr]::Zero, 2, 1000, [ref]$r)',
   ].join('\n');
 }
 
-/** Script que quita estas fuentes del usuario (valor de HKCU y archivo) y avisa a Windows. */
+/** Script que quita estas fuentes del usuario (valor de HKCU y archivo); falla si el archivo sigue ahí. */
 export function scriptQuitarFuentes(carpeta: string, fuentes: readonly FuenteRegistrada[]): string {
   for (const f of fuentes) {
     if (
@@ -110,14 +107,13 @@ export function scriptQuitarFuentes(carpeta: string, fuentes: readonly FuenteReg
   return [
     "$ErrorActionPreference = 'Stop'",
     `$clave = ${literalPowerShell(CLAVE_FUENTES_HKCU_PS)}`,
-    'Add-Type -Namespace WolfCore -Name Fuentes -MemberDefinition \'[DllImport("gdi32.dll", CharSet=CharSet.Unicode)] public static extern int RemoveFontResource(string f); [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeout(IntPtr h, uint m, UIntPtr w, IntPtr l, uint f, uint t, out UIntPtr r);\'',
     `foreach ($fila in @(${filas})) {`,
     '  Remove-ItemProperty -LiteralPath $clave -Name $fila[0] -ErrorAction SilentlyContinue',
-    '  [void][WolfCore.Fuentes]::RemoveFontResource($fila[1])',
     '  Remove-Item -LiteralPath $fila[1] -Force -ErrorAction SilentlyContinue',
+    '  if (Test-Path -LiteralPath $fila[1]) { $enUso = $true }',
     '}',
-    '$r = [UIntPtr]::Zero',
-    '[void][WolfCore.Fuentes]::SendMessageTimeout([IntPtr]0xffff, 0x1d, [UIntPtr]::Zero, [IntPtr]::Zero, 2, 1000, [ref]$r)',
+    // Un archivo que sigue ahí (lo tiene abierto un programa) es un fallo: se avisa en vez de callarlo.
+    'if ($enUso) { exit 3 }',
   ].join('\n');
 }
 

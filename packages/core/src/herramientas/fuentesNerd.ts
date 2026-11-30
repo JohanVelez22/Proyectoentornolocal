@@ -62,7 +62,7 @@ const porId = (id: unknown): FuenteNerd => {
 
 /** ¿Este valor del registro / archivo es de esa fuente? («HackNerdFont-Bold (TrueType)»). */
 export const esDeFuente = (f: FuenteNerd, nombre: string): boolean =>
-  path.win32.basename(nombre).toLowerCase().startsWith(`${f.prefijo.toLowerCase()}-`);
+  (nombre.split(/[\\/]/).pop() ?? '').toLowerCase().startsWith(`${f.prefijo.toLowerCase()}-`);
 
 const sinEspacios = (t: string): string => t.toLowerCase().replace(/[\s_-]/g, '');
 
