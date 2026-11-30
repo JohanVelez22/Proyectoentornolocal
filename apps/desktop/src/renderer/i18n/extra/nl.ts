@@ -50,6 +50,22 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'grabacion.config_invalida': 'De opname-instellingen zijn ongeldig.',
+      'grabacion.sin_confirmar': 'Bevestig eerst wat er wordt opgenomen.',
+      'grabacion.ocupada': 'Er loopt al een opname.',
+      'grabacion.fuente_invalida':
+        'Dit scherm of venster is niet meer beschikbaar. Vernieuw de lijst.',
+      'grabacion.area_invalida': 'Het gekozen gebied is ongeldig. Kies het opnieuw.',
+      'grabacion.no_disponible': 'Het scherm kan op deze computer niet worden opgenomen.',
+      'grabacion.permiso_denegado':
+        'Het systeem staat schermopname niet toe. Geef toestemming in de systeeminstellingen.',
+      'grabacion.sin_grabacion': 'Er is geen opname om op te slaan.',
+      'grabacion.trozo_invalido': 'De recorder stuurde ongeldige gegevens en is gestopt.',
+      'grabacion.escritura_fallo':
+        'De opname kon niet naar schijf worden geschreven. Controleer de vrije ruimte.',
+      'grabacion.destino_invalido': 'Opslaan op die locatie is niet mogelijk.',
+      'grabacion.destino_existe':
+        'Er bestaat al een bestand met die naam; het wordt niet overschreven.',
       'herramientas.wsl_faltan_requisitos':
         'In de distributie ontbreken programma’s ({faltan}). Installeer ze met de opdrachten uit de gids (ze vragen om uw Linux-wachtwoord) en probeer het opnieuw.',
       'herramientas.wsl_instalacion_fallo':

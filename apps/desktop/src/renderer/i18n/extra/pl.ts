@@ -55,6 +55,20 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'grabacion.config_invalida': 'Ustawienia nagrywania są nieprawidłowe.',
+      'grabacion.sin_confirmar': 'Najpierw potwierdź, co zostanie nagrane.',
+      'grabacion.ocupada': 'Nagrywanie już trwa.',
+      'grabacion.fuente_invalida': 'Ten ekran lub okno nie jest już dostępne. Odśwież listę.',
+      'grabacion.area_invalida': 'Wybrany obszar jest nieprawidłowy. Wybierz go ponownie.',
+      'grabacion.no_disponible': 'Na tym komputerze nie można nagrać ekranu.',
+      'grabacion.permiso_denegado':
+        'System nie zezwala na nagrywanie ekranu. Przyznaj uprawnienie w ustawieniach systemu.',
+      'grabacion.sin_grabacion': 'Brak nagrania do zapisania.',
+      'grabacion.trozo_invalido': 'Rejestrator wysłał nieprawidłowe dane i zatrzymał się.',
+      'grabacion.escritura_fallo':
+        'Nie udało się zapisać nagrania na dysku. Sprawdź wolne miejsce.',
+      'grabacion.destino_invalido': 'Nie można zapisać w tej lokalizacji.',
+      'grabacion.destino_existe': 'Plik o tej nazwie już istnieje; nie zostanie nadpisany.',
       'herramientas.wsl_faltan_requisitos':
         'W dystrybucji brakuje programów ({faltan}). Zainstaluj je poleceniami z przewodnika (poproszą o hasło do Linuksa) i spróbuj ponownie.',
       'herramientas.wsl_instalacion_fallo':

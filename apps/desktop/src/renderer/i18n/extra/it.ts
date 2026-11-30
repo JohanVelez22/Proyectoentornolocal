@@ -49,6 +49,21 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'grabacion.config_invalida': 'Le impostazioni della registrazione non sono valide.',
+      'grabacion.sin_confirmar': 'Manca la conferma di ciò che verrà registrato.',
+      'grabacion.ocupada': 'È già in corso una registrazione.',
+      'grabacion.fuente_invalida':
+        'Questo schermo o questa finestra non è più disponibile. Aggiorni l’elenco.',
+      'grabacion.area_invalida': 'L’area scelta non è valida. La scelga di nuovo.',
+      'grabacion.no_disponible': 'Non è possibile registrare lo schermo su questo computer.',
+      'grabacion.permiso_denegado':
+        'Il sistema non consente di registrare lo schermo. Conceda il permesso nelle impostazioni del sistema.',
+      'grabacion.sin_grabacion': 'Non c’è nessuna registrazione da salvare.',
+      'grabacion.trozo_invalido': 'Il registratore ha inviato dati non validi e si è fermato.',
+      'grabacion.escritura_fallo':
+        'Non è stato possibile scrivere la registrazione su disco. Controlli lo spazio libero.',
+      'grabacion.destino_invalido': 'Non è possibile salvare in quella destinazione.',
+      'grabacion.destino_existe': 'Esiste già un file con quel nome; non viene sovrascritto.',
       'herramientas.wsl_faltan_requisitos':
         'Nella distribuzione mancano dei programmi ({faltan}). Li installi con i comandi della guida (chiedono la sua password di Linux) e riprovi.',
       'herramientas.wsl_instalacion_fallo':

@@ -55,6 +55,19 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'grabacion.config_invalida': 'Налаштування запису недійсні.',
+      'grabacion.sin_confirmar': 'Спочатку підтвердьте, що буде записано.',
+      'grabacion.ocupada': 'Запис уже триває.',
+      'grabacion.fuente_invalida': 'Цей екран або вікно більше недоступні. Оновіть список.',
+      'grabacion.area_invalida': 'Вибрана область недійсна. Виберіть її знову.',
+      'grabacion.no_disponible': 'На цьому комп’ютері не можна записати екран.',
+      'grabacion.permiso_denegado':
+        'Система не дозволяє записувати екран. Надайте дозвіл у налаштуваннях системи.',
+      'grabacion.sin_grabacion': 'Немає запису для збереження.',
+      'grabacion.trozo_invalido': 'Рекордер надіслав недійсні дані й зупинився.',
+      'grabacion.escritura_fallo': 'Не вдалося записати відео на диск. Перевірте вільне місце.',
+      'grabacion.destino_invalido': 'У це місце зберегти не можна.',
+      'grabacion.destino_existe': 'Файл із такою назвою вже існує; його не буде перезаписано.',
       'herramientas.wsl_faltan_requisitos':
         'У дистрибутиві бракує програм ({faltan}). Установіть їх командами з посібника (вони запросять ваш пароль Linux) і повторіть спробу.',
       'herramientas.wsl_instalacion_fallo':

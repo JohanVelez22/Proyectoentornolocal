@@ -105,6 +105,21 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'grabacion.config_invalida': 'As configurações da gravação não são válidas.',
+      'grabacion.sin_confirmar': 'Falta confirmar o que será gravado.',
+      'grabacion.ocupada': 'Já há uma gravação em andamento.',
+      'grabacion.fuente_invalida':
+        'Essa tela ou janela não está mais disponível. Atualize a lista.',
+      'grabacion.area_invalida': 'A área escolhida não é válida. Escolha-a novamente.',
+      'grabacion.no_disponible': 'Não é possível gravar a tela neste computador.',
+      'grabacion.permiso_denegado':
+        'O sistema não permite gravar a tela. Conceda a permissão nas configurações do sistema.',
+      'grabacion.sin_grabacion': 'Não há nenhuma gravação para salvar.',
+      'grabacion.trozo_invalido': 'O gravador enviou dados inválidos e parou.',
+      'grabacion.escritura_fallo':
+        'Não foi possível gravar a gravação no disco. Verifique o espaço livre.',
+      'grabacion.destino_invalido': 'Não é possível salvar nesse destino.',
+      'grabacion.destino_existe': 'Já existe um arquivo com esse nome; ele não é sobrescrito.',
       'herramientas.wsl_faltan_requisitos':
         'Faltam programas na distribuição ({faltan}). Instale-os com os comandos do guia (pedem a sua senha do Linux) e tente de novo.',
       'herramientas.wsl_instalacion_fallo':

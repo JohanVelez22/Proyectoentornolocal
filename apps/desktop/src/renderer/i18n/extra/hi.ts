@@ -46,6 +46,19 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'grabacion.config_invalida': 'रिकॉर्डिंग की सेटिंग मान्य नहीं हैं।',
+      'grabacion.sin_confirmar': 'पहले पुष्टि करें कि क्या रिकॉर्ड किया जाएगा।',
+      'grabacion.ocupada': 'एक रिकॉर्डिंग पहले से चल रही है।',
+      'grabacion.fuente_invalida': 'वह स्क्रीन या विंडो अब उपलब्ध नहीं है। सूची को ताज़ा करें।',
+      'grabacion.area_invalida': 'चुना गया क्षेत्र मान्य नहीं है। उसे फिर से चुनें।',
+      'grabacion.no_disponible': 'इस कंप्यूटर पर स्क्रीन रिकॉर्ड नहीं की जा सकती।',
+      'grabacion.permiso_denegado':
+        'सिस्टम स्क्रीन रिकॉर्ड करने की अनुमति नहीं दे रहा है। सिस्टम सेटिंग में अनुमति दें।',
+      'grabacion.sin_grabacion': 'सहेजने के लिए कोई रिकॉर्डिंग नहीं है।',
+      'grabacion.trozo_invalido': 'रिकॉर्डर ने अमान्य डेटा भेजा और रुक गया।',
+      'grabacion.escritura_fallo': 'रिकॉर्डिंग डिस्क पर नहीं लिखी जा सकी। खाली जगह जाँचें।',
+      'grabacion.destino_invalido': 'उस स्थान पर सहेजा नहीं जा सकता।',
+      'grabacion.destino_existe': 'इस नाम की फ़ाइल पहले से मौजूद है; उसे अधिलेखित नहीं किया जाएगा।',
       'herramientas.wsl_faltan_requisitos':
         'डिस्ट्रीब्यूशन में ज़रूरी प्रोग्राम ({faltan}) नहीं हैं। गाइड के कमांड से इन्हें इंस्टॉल करें (ये आपका Linux पासवर्ड माँगते हैं) और फिर कोशिश करें।',
       'herramientas.wsl_instalacion_fallo':

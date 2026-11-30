@@ -47,6 +47,20 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'grabacion.config_invalida': 'Pengaturan perekaman tidak valid.',
+      'grabacion.sin_confirmar': 'Konfirmasikan dulu apa yang akan direkam.',
+      'grabacion.ocupada': 'Sudah ada perekaman yang berjalan.',
+      'grabacion.fuente_invalida':
+        'Layar atau jendela itu tidak tersedia lagi. Segarkan daftarnya.',
+      'grabacion.area_invalida': 'Area yang dipilih tidak valid. Pilih lagi.',
+      'grabacion.no_disponible': 'Layar tidak dapat direkam di komputer ini.',
+      'grabacion.permiso_denegado':
+        'Sistem tidak mengizinkan perekaman layar. Berikan izin di pengaturan sistem.',
+      'grabacion.sin_grabacion': 'Tidak ada rekaman untuk disimpan.',
+      'grabacion.trozo_invalido': 'Perekam mengirim data tidak valid dan berhenti.',
+      'grabacion.escritura_fallo': 'Rekaman tidak dapat ditulis ke disk. Periksa ruang kosong.',
+      'grabacion.destino_invalido': 'Tidak dapat menyimpan ke lokasi itu.',
+      'grabacion.destino_existe': 'Berkas dengan nama itu sudah ada; tidak ditimpa.',
       'herramientas.wsl_faltan_requisitos':
         'Distribusi kekurangan program ({faltan}). Instal dengan perintah di panduan (meminta kata sandi Linux Anda) lalu coba lagi.',
       'herramientas.wsl_instalacion_fallo':

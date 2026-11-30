@@ -44,6 +44,20 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'grabacion.config_invalida': '녹화 설정이 올바르지 않습니다.',
+      'grabacion.sin_confirmar': '녹화할 내용을 먼저 확인해야 합니다.',
+      'grabacion.ocupada': '이미 녹화가 진행 중입니다.',
+      'grabacion.fuente_invalida':
+        '해당 화면 또는 창을 더 이상 사용할 수 없습니다. 목록을 새로 고치세요.',
+      'grabacion.area_invalida': '선택한 영역이 올바르지 않습니다. 다시 선택하세요.',
+      'grabacion.no_disponible': '이 컴퓨터에서는 화면을 녹화할 수 없습니다.',
+      'grabacion.permiso_denegado':
+        '시스템에서 화면 녹화를 허용하지 않습니다. 시스템 설정에서 권한을 허용하세요.',
+      'grabacion.sin_grabacion': '저장할 녹화가 없습니다.',
+      'grabacion.trozo_invalido': '녹화기가 잘못된 데이터를 보내 중지되었습니다.',
+      'grabacion.escritura_fallo': '녹화를 디스크에 쓸 수 없습니다. 남은 공간을 확인하세요.',
+      'grabacion.destino_invalido': '해당 위치에는 저장할 수 없습니다.',
+      'grabacion.destino_existe': '같은 이름의 파일이 이미 있어 덮어쓰지 않습니다.',
       'herramientas.wsl_faltan_requisitos':
         '배포판에 필요한 프로그램({faltan})이 없습니다. 안내의 명령으로 설치한 뒤(Linux 비밀번호를 요청합니다) 다시 시도하세요.',
       'herramientas.wsl_instalacion_fallo':

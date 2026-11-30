@@ -106,6 +106,22 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'grabacion.config_invalida': 'Les réglages de l’enregistrement ne sont pas valides.',
+      'grabacion.sin_confirmar': 'Il faut d’abord confirmer ce qui sera enregistré.',
+      'grabacion.ocupada': 'Un enregistrement est déjà en cours.',
+      'grabacion.fuente_invalida':
+        'Cet écran ou cette fenêtre n’est plus disponible. Actualisez la liste.',
+      'grabacion.area_invalida': 'La zone choisie n’est pas valide. Choisissez-la de nouveau.',
+      'grabacion.no_disponible': 'Impossible d’enregistrer l’écran sur cet ordinateur.',
+      'grabacion.permiso_denegado':
+        'Le système n’autorise pas l’enregistrement de l’écran. Accordez l’autorisation dans les réglages du système.',
+      'grabacion.sin_grabacion': 'Il n’y a aucun enregistrement à sauvegarder.',
+      'grabacion.trozo_invalido':
+        'L’enregistreur a envoyé des données non valides et s’est arrêté.',
+      'grabacion.escritura_fallo':
+        'Impossible d’écrire l’enregistrement sur le disque. Vérifiez l’espace libre.',
+      'grabacion.destino_invalido': 'Impossible d’enregistrer à cet emplacement.',
+      'grabacion.destino_existe': 'Un fichier portant ce nom existe déjà ; il n’est pas écrasé.',
       'herramientas.wsl_faltan_requisitos':
         'Il manque des programmes dans la distribution ({faltan}). Installez-les avec les commandes du guide (elles demandent votre mot de passe Linux), puis réessayez.',
       'herramientas.wsl_instalacion_fallo':

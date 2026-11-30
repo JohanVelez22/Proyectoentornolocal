@@ -44,6 +44,18 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'grabacion.config_invalida': '录制设置无效。',
+      'grabacion.sin_confirmar': '请先确认将要录制的内容。',
+      'grabacion.ocupada': '已有一个录制正在进行。',
+      'grabacion.fuente_invalida': '该屏幕或窗口已不可用。请刷新列表。',
+      'grabacion.area_invalida': '所选区域无效。请重新选择。',
+      'grabacion.no_disponible': '此电脑无法录制屏幕。',
+      'grabacion.permiso_denegado': '系统不允许录制屏幕。请在系统设置中授予权限。',
+      'grabacion.sin_grabacion': '没有可保存的录制内容。',
+      'grabacion.trozo_invalido': '录制器发送了无效数据并已停止。',
+      'grabacion.escritura_fallo': '无法将录制内容写入磁盘。请检查可用空间。',
+      'grabacion.destino_invalido': '无法保存到该位置。',
+      'grabacion.destino_existe': '已存在同名文件，不会覆盖。',
       'herramientas.wsl_faltan_requisitos':
         '发行版中缺少程序（{faltan}）。请用指南中的命令安装（会要求输入 Linux 密码），然后重试。',
       'herramientas.wsl_instalacion_fallo':

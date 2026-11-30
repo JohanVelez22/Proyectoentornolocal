@@ -285,11 +285,14 @@ import type {
 } from './tipos';
 import {
   CambiosCapturaSchema,
+  CambiosGrabacionSchema,
   CambiosPreferenciasUiSchema,
   motivoAtajoCaptura,
   IDS_SERVICIO_DATOS,
   TIPOS_CON_PHP,
   type CambiosCaptura,
+  type CambiosGrabacion,
+  type GrabacionConfig,
   type CapturaConfig,
   type CambiosPreferenciasUi,
   type PreferenciasUi,
@@ -4755,6 +4758,47 @@ export class Nucleo {
       res = nueva;
     });
     return res ?? (await this.config.leer()).captura;
+  }
+
+  // ---- Grabación de pantalla (G2g) ----
+
+  /** Opciones, atajo para detener y topes de la grabación (`config.json` → `grabacion`). */
+  async grabacionConfig(): Promise<GrabacionConfig> {
+    return (await this.config.leer()).grabacion;
+  }
+
+  /** Guarda solo los campos dados (validados) y devuelve la configuración resultante. */
+  async guardarGrabacionConfig(cambios: CambiosGrabacion): Promise<GrabacionConfig> {
+    const atajo = (cambios as { atajoDetener?: unknown }).atajoDetener;
+    if (atajo !== undefined) {
+      const motivo = motivoAtajoCaptura(atajo);
+      if (motivo === 'no_permitido') {
+        throw new ErrorWolf(
+          'captura.atajo_no_permitido',
+          'Ese atajo no se permite: use Ctrl o Super con otro modificador y evite los atajos comunes.',
+        );
+      }
+      if (motivo !== null) {
+        throw new ErrorWolf('captura.atajo_invalido', 'El atajo no es válido.');
+      }
+    }
+    const p = CambiosGrabacionSchema.safeParse(cambios);
+    if (!p.success) {
+      throw new ErrorWolf(
+        'grabacion.config_invalida',
+        'La configuración de la grabación no es válida.',
+      );
+    }
+    let res: GrabacionConfig | null = null;
+    await this.sitios.modificarConfig((c) => {
+      const nueva: GrabacionConfig = { ...c.grabacion };
+      for (const [k, v] of Object.entries(p.data)) {
+        if (v !== undefined) (nueva as Record<string, unknown>)[k] = v;
+      }
+      c.grabacion = nueva;
+      res = nueva;
+    });
+    return res ?? (await this.config.leer()).grabacion;
   }
 
   /** ¿Se puede capturar la pantalla aquí y está el permiso del sistema? */

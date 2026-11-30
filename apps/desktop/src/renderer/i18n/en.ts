@@ -101,6 +101,21 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'grabacion.config_invalida': 'The recording settings are not valid.',
+      'grabacion.sin_confirmar': 'You must first confirm what will be recorded.',
+      'grabacion.ocupada': 'A recording is already in progress.',
+      'grabacion.fuente_invalida':
+        'That screen or window is no longer available. Refresh the list.',
+      'grabacion.area_invalida': 'The chosen area is not valid. Choose it again.',
+      'grabacion.no_disponible': 'The screen cannot be recorded on this computer.',
+      'grabacion.permiso_denegado':
+        'The system does not allow recording the screen. Grant the permission in the system settings.',
+      'grabacion.sin_grabacion': 'There is no recording to save.',
+      'grabacion.trozo_invalido': 'The recorder sent invalid data and stopped.',
+      'grabacion.escritura_fallo':
+        'The recording could not be written to disk. Check the free space.',
+      'grabacion.destino_invalido': 'The recording cannot be saved to that location.',
+      'grabacion.destino_existe': 'A file with that name already exists; it is not overwritten.',
       'herramientas.wsl_faltan_requisitos':
         'The distribution is missing programs ({faltan}). Install them with the commands in the guide (they ask for your Linux password) and try again.',
       'herramientas.wsl_instalacion_fallo':

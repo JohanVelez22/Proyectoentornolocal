@@ -55,6 +55,19 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'grabacion.config_invalida': 'Настройки записи недопустимы.',
+      'grabacion.sin_confirmar': 'Сначала подтвердите, что будет записано.',
+      'grabacion.ocupada': 'Запись уже идёт.',
+      'grabacion.fuente_invalida': 'Этот экран или окно больше недоступны. Обновите список.',
+      'grabacion.area_invalida': 'Выбранная область недопустима. Выберите её заново.',
+      'grabacion.no_disponible': 'На этом компьютере нельзя записать экран.',
+      'grabacion.permiso_denegado':
+        'Система не разрешает запись экрана. Предоставьте разрешение в настройках системы.',
+      'grabacion.sin_grabacion': 'Нет записи для сохранения.',
+      'grabacion.trozo_invalido': 'Рекордер передал недопустимые данные и остановился.',
+      'grabacion.escritura_fallo': 'Не удалось записать видео на диск. Проверьте свободное место.',
+      'grabacion.destino_invalido': 'В это место сохранить нельзя.',
+      'grabacion.destino_existe': 'Файл с таким именем уже существует; он не перезаписывается.',
       'herramientas.wsl_faltan_requisitos':
         'В дистрибутиве не хватает программ ({faltan}). Установите их командами из руководства (они запросят ваш пароль Linux) и повторите попытку.',
       'herramientas.wsl_instalacion_fallo':

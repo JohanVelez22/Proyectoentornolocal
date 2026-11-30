@@ -1534,6 +1534,45 @@ describe('Nucleo (Etapa B)', () => {
     expect(await n.capturaDisponible()).toHaveProperty('disponible');
   });
 
+  it('guarda la configuración de la grabación (G2g) validada y por campos', async () => {
+    const n = await crear();
+    const defecto = {
+      fps: 30,
+      calidad: 'media',
+      cuentaAtras: true,
+      audioSistema: false,
+      microfono: false,
+      microfonoId: null,
+      atajoDetener: 'Ctrl+Shift+F9',
+      maxMinutos: 60,
+      maxMb: 2048,
+      excluirWolf: true,
+    };
+    expect(await n.grabacionConfig()).toEqual(defecto);
+    expect(await n.guardarGrabacionConfig({ fps: 60, audioSistema: true })).toEqual({
+      ...defecto,
+      fps: 60,
+      audioSistema: true,
+    });
+    expect((await n.guardarGrabacionConfig({ maxMinutos: 5 })).fps).toBe(60);
+    await expect(n.guardarGrabacionConfig({ fps: 24 } as never)).rejects.toMatchObject({
+      codigo: 'grabacion.config_invalida',
+    });
+    await expect(n.guardarGrabacionConfig({ maxMb: 1 })).rejects.toMatchObject({
+      codigo: 'grabacion.config_invalida',
+    });
+    await expect(n.guardarGrabacionConfig({ otra: 1 } as never)).rejects.toMatchObject({
+      codigo: 'grabacion.config_invalida',
+    });
+    await expect(n.guardarGrabacionConfig({ atajoDetener: 'S' })).rejects.toMatchObject({
+      codigo: 'captura.atajo_invalido',
+    });
+    await expect(n.guardarGrabacionConfig({ atajoDetener: 'Ctrl+Shift+S' })).rejects.toMatchObject({
+      codigo: 'captura.atajo_no_permitido',
+    });
+    expect(await n.grabacionConfig()).toMatchObject({ fps: 60, maxMinutos: 5 });
+  });
+
   it('al cerrar detiene vigilancia, métricas y registros antes que el MCP', async () => {
     const n = await crear();
     const orden: string[] = [];

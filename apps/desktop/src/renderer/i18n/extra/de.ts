@@ -50,6 +50,23 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'grabacion.config_invalida': 'Die Aufnahmeeinstellungen sind ungültig.',
+      'grabacion.sin_confirmar': 'Bitte bestätigen Sie zuerst, was aufgenommen wird.',
+      'grabacion.ocupada': 'Es läuft bereits eine Aufnahme.',
+      'grabacion.fuente_invalida':
+        'Dieser Bildschirm oder dieses Fenster ist nicht mehr verfügbar. Aktualisieren Sie die Liste.',
+      'grabacion.area_invalida': 'Der gewählte Bereich ist ungültig. Wählen Sie ihn erneut.',
+      'grabacion.no_disponible':
+        'Auf diesem Computer kann der Bildschirm nicht aufgenommen werden.',
+      'grabacion.permiso_denegado':
+        'Das System erlaubt keine Bildschirmaufnahme. Erteilen Sie die Berechtigung in den Systemeinstellungen.',
+      'grabacion.sin_grabacion': 'Es gibt keine Aufnahme zum Speichern.',
+      'grabacion.trozo_invalido': 'Der Rekorder hat ungültige Daten gesendet und wurde angehalten.',
+      'grabacion.escritura_fallo':
+        'Die Aufnahme konnte nicht auf die Festplatte geschrieben werden. Prüfen Sie den freien Speicherplatz.',
+      'grabacion.destino_invalido': 'An diesem Ort kann nicht gespeichert werden.',
+      'grabacion.destino_existe':
+        'Eine Datei mit diesem Namen existiert bereits; sie wird nicht überschrieben.',
       'herramientas.wsl_faltan_requisitos':
         'In der Distribution fehlen Programme ({faltan}). Installieren Sie sie mit den Befehlen aus der Anleitung (sie fragen nach Ihrem Linux-Passwort) und versuchen Sie es erneut.',
       'herramientas.wsl_instalacion_fallo':

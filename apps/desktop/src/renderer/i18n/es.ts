@@ -99,6 +99,21 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'grabacion.config_invalida': 'La configuración de la grabación no es válida.',
+      'grabacion.sin_confirmar': 'Falta confirmar qué se va a grabar.',
+      'grabacion.ocupada': 'Ya hay una grabación en curso.',
+      'grabacion.fuente_invalida':
+        'Esa pantalla o ventana ya no está disponible. Actualice la lista.',
+      'grabacion.area_invalida': 'El área elegida no es válida. Elíjala de nuevo.',
+      'grabacion.no_disponible': 'No se puede grabar la pantalla en este equipo.',
+      'grabacion.permiso_denegado':
+        'El sistema no permite grabar la pantalla. Conceda el permiso en los ajustes del sistema.',
+      'grabacion.sin_grabacion': 'No hay ninguna grabación para guardar.',
+      'grabacion.trozo_invalido': 'La grabadora envió datos no válidos y se detuvo.',
+      'grabacion.escritura_fallo':
+        'No se pudo escribir la grabación en el disco. Revise el espacio libre.',
+      'grabacion.destino_invalido': 'No se puede guardar en ese destino.',
+      'grabacion.destino_existe': 'Ya existe un archivo con ese nombre; no se sobrescribe.',
       'herramientas.wsl_faltan_requisitos':
         'En la distribución faltan programas ({faltan}). Instálelos con los comandos de la guía (piden su contraseña de Linux) y vuelva a intentarlo.',
       'herramientas.wsl_instalacion_fallo':

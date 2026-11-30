@@ -573,6 +573,71 @@ export const CambiosCapturaSchema = z.strictObject({
 });
 export type CambiosCaptura = z.infer<typeof CambiosCapturaSchema>;
 
+/** Cuadros por segundo que ofrece la grabación de pantalla (G2g). */
+export const FPS_GRABACION = [15, 30, 60] as const;
+export type FpsGrabacion = (typeof FPS_GRABACION)[number];
+/** Calidad de la grabación: fija la tasa de bits por píxel (ver `bitsPorSegundoGrabacion`). */
+export const CALIDADES_GRABACION = ['baja', 'media', 'alta'] as const;
+export type CalidadGrabacion = (typeof CALIDADES_GRABACION)[number];
+/** Atajo global para detener: solo está registrado mientras se graba. */
+export const ATAJO_DETENER_GRABACION_POR_DEFECTO = 'Ctrl+Shift+F9';
+/** Topes de duración (minutos) y de tamaño (MB) que se pueden configurar. */
+export const LIMITES_GRABACION = { minutos: [1, 480], megabytes: [50, 20480] } as const;
+
+const fpsGrabacion = z.union([z.literal(15), z.literal(30), z.literal(60)]);
+const minutosGrabacion = z
+  .number()
+  .int()
+  .min(LIMITES_GRABACION.minutos[0])
+  .max(LIMITES_GRABACION.minutos[1]);
+const megabytesGrabacion = z
+  .number()
+  .int()
+  .min(LIMITES_GRABACION.megabytes[0])
+  .max(LIMITES_GRABACION.megabytes[1]);
+
+/**
+ * Grabación de pantalla (`config.json` → `grabacion`). Lo que elige el usuario una vez; qué se
+ * graba (pantalla, ventana o área) se elige cada vez y nunca se guarda. Un valor raro cae al de
+ * fábrica campo a campo.
+ */
+export const GrabacionConfigSchema = z
+  .object({
+    fps: fpsGrabacion.default(30).catch(30),
+    calidad: z.enum(CALIDADES_GRABACION).default('media').catch('media'),
+    cuentaAtras: z.boolean().default(true).catch(true),
+    audioSistema: z.boolean().default(false).catch(false),
+    microfono: z.boolean().default(false).catch(false),
+    /** Dispositivo de micrófono elegido (id de `enumerateDevices`); null = el predeterminado. */
+    microfonoId: z.string().min(1).max(300).nullable().default(null).catch(null),
+    atajoDetener: z
+      .string()
+      .refine(esAtajoCaptura)
+      .default(ATAJO_DETENER_GRABACION_POR_DEFECTO)
+      .catch(ATAJO_DETENER_GRABACION_POR_DEFECTO),
+    maxMinutos: minutosGrabacion.default(60).catch(60),
+    maxMb: megabytesGrabacion.default(2048).catch(2048),
+    /** La ventana indicadora y la principal no salen en la grabación (protección de contenido). */
+    excluirWolf: z.boolean().default(true).catch(true),
+  })
+  .prefault({});
+export type GrabacionConfig = z.infer<typeof GrabacionConfigSchema>;
+
+/** Cambios que pide la interfaz: estrictos. */
+export const CambiosGrabacionSchema = z.strictObject({
+  fps: fpsGrabacion.optional(),
+  calidad: z.enum(CALIDADES_GRABACION).optional(),
+  cuentaAtras: z.boolean().optional(),
+  audioSistema: z.boolean().optional(),
+  microfono: z.boolean().optional(),
+  microfonoId: z.string().min(1).max(300).nullable().optional(),
+  atajoDetener: z.string().refine(esAtajoCaptura).optional(),
+  maxMinutos: minutosGrabacion.optional(),
+  maxMb: megabytesGrabacion.optional(),
+  excluirWolf: z.boolean().optional(),
+});
+export type CambiosGrabacion = z.infer<typeof CambiosGrabacionSchema>;
+
 /**
  * Rango pasivo de FTP por defecto: fuera de los puertos efímeros de Windows (49152-65535), donde
  * el sistema puede estar usando cualquiera de ellos para conexiones salientes.
@@ -873,6 +938,8 @@ export const ConfigSchema = z.object({
   ui: PreferenciasUiSchema.catch(() => PreferenciasUiSchema.parse({})),
   /** Captura de pantalla (D35): atajo global opcional y formato al guardar. */
   captura: CapturaConfigSchema.catch(() => CapturaConfigSchema.parse({})),
+  /** Grabación de pantalla (G2g): opciones, atajo para detener y topes. */
+  grabacion: GrabacionConfigSchema.catch(() => GrabacionConfigSchema.parse({})),
 });
 export type Config = z.infer<typeof ConfigSchema>;
 

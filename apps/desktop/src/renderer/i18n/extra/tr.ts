@@ -48,6 +48,19 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'grabacion.config_invalida': 'Kayıt ayarları geçerli değil.',
+      'grabacion.sin_confirmar': 'Önce nelerin kaydedileceğini onaylamalısınız.',
+      'grabacion.ocupada': 'Zaten devam eden bir kayıt var.',
+      'grabacion.fuente_invalida': 'Bu ekran veya pencere artık kullanılamıyor. Listeyi yenileyin.',
+      'grabacion.area_invalida': 'Seçilen alan geçerli değil. Yeniden seçin.',
+      'grabacion.no_disponible': 'Bu bilgisayarda ekran kaydedilemiyor.',
+      'grabacion.permiso_denegado':
+        'Sistem ekran kaydına izin vermiyor. Sistem ayarlarından izin verin.',
+      'grabacion.sin_grabacion': 'Kaydedilecek bir kayıt yok.',
+      'grabacion.trozo_invalido': 'Kaydedici geçersiz veri gönderdi ve durdu.',
+      'grabacion.escritura_fallo': 'Kayıt diske yazılamadı. Boş alanı kontrol edin.',
+      'grabacion.destino_invalido': 'Bu konuma kaydedilemez.',
+      'grabacion.destino_existe': 'Bu ada sahip bir dosya zaten var; üzerine yazılmaz.',
       'herramientas.wsl_faltan_requisitos':
         'Dağıtımda eksik programlar var ({faltan}). Kılavuzdaki komutlarla kurun (Linux parolanızı ister) ve yeniden deneyin.',
       'herramientas.wsl_instalacion_fallo':

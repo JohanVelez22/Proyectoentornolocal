@@ -45,6 +45,21 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'grabacion.config_invalida': '録画の設定が無効です。',
+      'grabacion.sin_confirmar': '録画する内容を先に確認してください。',
+      'grabacion.ocupada': 'すでに録画中です。',
+      'grabacion.fuente_invalida':
+        'その画面またはウィンドウは利用できなくなりました。一覧を更新してください。',
+      'grabacion.area_invalida': '選択した領域が無効です。選び直してください。',
+      'grabacion.no_disponible': 'このパソコンでは画面を録画できません。',
+      'grabacion.permiso_denegado':
+        'システムが画面の録画を許可していません。システム設定で許可してください。',
+      'grabacion.sin_grabacion': '保存する録画がありません。',
+      'grabacion.trozo_invalido': 'レコーダーが無効なデータを送信して停止しました。',
+      'grabacion.escritura_fallo':
+        '録画をディスクに書き込めませんでした。空き容量を確認してください。',
+      'grabacion.destino_invalido': 'その場所には保存できません。',
+      'grabacion.destino_existe': '同じ名前のファイルがすでにあります。上書きしません。',
       'herramientas.wsl_faltan_requisitos':
         'ディストリビューションに必要なプログラム（{faltan}）がありません。ガイドのコマンドでインストールし（Linux のパスワードを求められます）、もう一度お試しください。',
       'herramientas.wsl_instalacion_fallo':

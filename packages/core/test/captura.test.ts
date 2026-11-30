@@ -4,6 +4,7 @@ import {
   ATAJO_CAPTURA_POR_DEFECTO,
   CambiosCapturaSchema,
   CapturaConfigSchema,
+  GrabacionConfigSchema,
   ConfigSchema,
   esAtajoCaptura,
   motivoAtajoCaptura,
@@ -105,5 +106,46 @@ describe('Plataforma.capturaDisponible', () => {
     expect(await f.capturaDisponible()).toEqual({ disponible: true, permiso: 'no_aplica' });
     f.estadoCaptura = { disponible: true, permiso: 'denegado' };
     expect(await f.capturaDisponible()).toEqual({ disponible: true, permiso: 'denegado' });
+  });
+});
+
+describe('configuración de la grabación (G2g)', () => {
+  it('por defecto: 30 fps, calidad media, cuenta atrás, sin audio ni micrófono y con topes', () => {
+    expect(ConfigSchema.parse({}).grabacion).toEqual({
+      fps: 30,
+      calidad: 'media',
+      cuentaAtras: true,
+      audioSistema: false,
+      microfono: false,
+      microfonoId: null,
+      atajoDetener: 'Ctrl+Shift+F9',
+      maxMinutos: 60,
+      maxMb: 2048,
+      excluirWolf: true,
+    });
+  });
+
+  it('un valor raro cae al de fábrica campo a campo sin dañar el resto', () => {
+    const c = GrabacionConfigSchema.parse({
+      fps: 24,
+      calidad: 'ultra',
+      cuentaAtras: 'si',
+      atajoDetener: 'S',
+      maxMinutos: 100000,
+      maxMb: 3,
+      microfonoId: 5,
+      audioSistema: true,
+    });
+    expect(c).toMatchObject({
+      fps: 30,
+      calidad: 'media',
+      cuentaAtras: true,
+      atajoDetener: 'Ctrl+Shift+F9',
+      maxMinutos: 60,
+      maxMb: 2048,
+      microfonoId: null,
+      audioSistema: true,
+    });
+    expect(ConfigSchema.parse({ grabacion: 'x' }).grabacion.fps).toBe(30);
   });
 });
