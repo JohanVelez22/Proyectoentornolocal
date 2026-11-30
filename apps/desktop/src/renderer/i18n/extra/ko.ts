@@ -999,6 +999,87 @@ export const koExtra: TextosParciales = {
     },
   },
   ajustes: {
+    telegram: {
+      vinculoTitulo: '연결된 채팅',
+      vinculoAyuda:
+        '비공개 채팅 하나만 봇을 사용할 수 있습니다. 본인의 Telegram 계정에서 봇에 /start 를 보내면 여기에 표시되어 승인할 수 있습니다. 승인하기 전에는 봇이 아무것도 하지 않습니다.',
+      esperando: '누군가 봇에 /start 를 보내기를 기다리는 중…',
+      pendientesTitulo: '/start 를 보낸 채팅',
+      sinUsuario: '@사용자 이름 없음',
+      aprobar: '승인',
+      descartar: '무시',
+      aprobarTitulo: '이 채팅을 연결하시겠습니까?',
+      aprobarTexto:
+        '{nombre}({usuario}, id {id})이(가) 서비스 상태를 보고, 켜고 끄고(확인 후), Zen-Pas에게 질문할 수 있게 됩니다. 본인일 때만 승인하십시오.',
+      aprobarConfirmar: '예, 제 채팅입니다',
+      vinculado: '{nombre}({usuario}, id {id})와 연결되었습니다.',
+      desvincular: '연결 해제',
+      desvincularTitulo: '이 채팅 연결을 해제하시겠습니까?',
+      desvincularTexto:
+        '봇이 이 채팅에 더 이상 응답하거나 알림을 보내지 않습니다. 나중에 다른 채팅을 연결할 수 있습니다.',
+      desvincularConfirmar: '연결 해제',
+      avisosTitulo: 'Telegram으로 보내는 알림',
+      avisosAyuda:
+        '종과 같은 알림 중 선택한 것만 보냅니다. 같은 종류는 분당 최대 1건, 시간당 20건까지이며 경로나 키는 포함되지 않습니다.',
+      ordenesTitulo: '채팅 명령',
+      ordenesTexto:
+        '/estado 는 서비스를 보여 줍니다. /encender <서비스> 와 /apagar <서비스> 는 예/아니요 버튼으로 확인을 요청합니다(60초 후 만료되며 한 번만 유효). /ayuda 는 명령 목록입니다. 관리자 권한, 삭제, 설치, 공개 터널, 자유 명령은 없습니다.',
+      iaTitulo: 'Zen-Pas에게 질문',
+      iaAyuda: '채팅에 입력한 자유 텍스트는 Zen-Pas가 같은 규칙과 비밀 보호 장치로 답합니다.',
+      iaModelo: '답변에 사용할 모델',
+      iaLocal: '로컬 모델(Ollama)',
+      iaNube:
+        '이 모델은 클라우드에서 실행됩니다. 질문 내용이 이 컴퓨터 밖으로 전송됩니다. 봇이 처음에 알리고 “예”를 기다립니다.',
+      iaNubeAceptada: '이 모델에 대해 이미 안내를 수락했습니다.',
+      ignorados: '다른 채팅에서 무시한 메시지: {n}',
+      registroTitulo: '로컬 기록',
+      registroAyuda:
+        '연결된 채팅의 수신·송신 내용이며 토큰과 키는 없습니다. 이 컴퓨터에만 저장됩니다.',
+      registroVacio: '아직 기록이 없습니다.',
+      registroBorrar: '기록 지우기',
+      sentidoRecibido: '수신',
+      sentidoEnviado: '송신',
+      sentidoSistema: '시스템',
+      indicadorSin: 'Telegram: 설정되지 않음. 클릭하여 설정하십시오.',
+      indicadorConectado: 'Telegram: 연결됨. 클릭하여 설정을 여십시오.',
+      indicadorDesconectado: 'Telegram: 연결 끊김. 클릭하여 설정을 여십시오.',
+      indicadorError: 'Telegram: 오류. 클릭하여 원인을 확인하십시오.',
+      errorGuardar: 'Telegram 변경 사항을 저장할 수 없습니다',
+      titulo: 'Telegram',
+      descripcion:
+        'WolfCore Dev 알림을 휴대전화로 받고 비공개 채팅에서 서비스를 제어하십시오. 포트를 열지 않으며 앱이 Telegram에 연결만 합니다.',
+      estadoConectado: '연결됨',
+      estadoDesconectado: '연결 끊김',
+      estadoError: '오류',
+      estadoSinConfigurar: '설정되지 않음',
+      pasosTitulo: '봇 만드는 방법(처음 한 번만)',
+      paso1: '1. Telegram에서 @BotFather(파란 인증 표시가 있음)를 찾아 /newbot 을 보내십시오.',
+      paso2:
+        '2. 봇 이름을 정한 다음 “bot”으로 끝나는 사용자 이름(예: my_wolfcore_bot)을 정하십시오.',
+      paso3:
+        '3. @BotFather가 123456789:AAH… 같은 토큰을 보내 줍니다. 복사하십시오. 이 토큰을 가진 사람은 봇을 제어할 수 있으니 공유하지 마십시오.',
+      paso4:
+        '4. 아래에 붙여넣고 “저장 및 테스트”를 누르십시오. 이 컴퓨터에 암호화되어 저장되며 다시 표시되지 않습니다.',
+      tokenEtiqueta: '봇 토큰',
+      tokenPlaceholder: '123456789:AAH…',
+      tokenFormato:
+        'Telegram 토큰처럼 보이지 않습니다. 숫자, 콜론, 문자로 이루어지며 공백이 없어야 합니다.',
+      guardarProbar: '저장 및 테스트',
+      cambiar: '변경',
+      probar: '테스트',
+      quitar: '토큰 삭제',
+      cancelar: '취소',
+      tokenGuardado: '토큰 저장됨(암호화)',
+      botEs: '봇은 @{usuario} 입니다.',
+      abrirBot: 'Telegram에서 t.me/{usuario} 를 열고 /start 를 보내십시오.',
+      probarOk: 'Telegram이 응답했습니다. 봇 @{usuario} 이(가) 작동합니다.',
+      quitarTitulo: 'Telegram 토큰을 삭제하시겠습니까?',
+      quitarTexto:
+        '암호화된 토큰이 삭제되고 채팅 연결이 해제되며 봇이 작동을 멈춥니다. 다시 사용하려면 토큰을 다시 붙여넣어야 합니다.',
+      quitarConfirmar: '토큰 삭제',
+      activo: 'Telegram 사용',
+      activoAyuda: '끄면 WolfCore Dev가 Telegram에 연결하지 않습니다.',
+    },
     herramientas: {
       pathAbrirVariables: '환경 변수 열기',
     },

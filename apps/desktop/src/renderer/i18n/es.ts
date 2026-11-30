@@ -2392,6 +2392,88 @@ export const es = {
     },
   },
   ajustes: {
+    telegram: {
+      vinculoTitulo: 'Chat vinculado',
+      vinculoAyuda:
+        'Solo un chat privado puede usar el bot. Desde su cuenta de Telegram, escríbale /start al bot: aparecerá aquí para que lo apruebe. Mientras no apruebe ninguno, el bot no hace nada.',
+      esperando: 'Esperando que alguien escriba /start al bot…',
+      pendientesTitulo: 'Chats que escribieron /start',
+      sinUsuario: 'sin @usuario',
+      aprobar: 'Aprobar',
+      descartar: 'Descartar',
+      aprobarTitulo: '¿Vincular este chat?',
+      aprobarTexto:
+        '{nombre} ({usuario}, id {id}) podrá ver el estado de sus servicios, encenderlos y apagarlos (con confirmación) y hacerle preguntas a Zen-Pas. Apruébelo solo si es usted.',
+      aprobarConfirmar: 'Sí, es mi chat',
+      vinculado: 'Vinculado con {nombre} ({usuario}, id {id}).',
+      desvincular: 'Desvincular',
+      desvincularTitulo: '¿Desvincular este chat?',
+      desvincularTexto:
+        'El bot dejará de responderle y de enviarle avisos. Podrá vincular otro chat después.',
+      desvincularConfirmar: 'Desvincular',
+      avisosTitulo: 'Avisos que se envían a Telegram',
+      avisosAyuda:
+        'Los mismos de la campana, solo los que marque. Como mucho uno por minuto del mismo tipo y 20 por hora; el texto nunca lleva rutas ni claves.',
+      ordenesTitulo: 'Órdenes del chat',
+      ordenesTexto:
+        '/estado muestra los servicios. /encender <servicio> y /apagar <servicio> piden confirmación con botones Sí/No (caduca a los 60 s y vale una sola vez). /ayuda lista las órdenes. No hay nada de administrador, borrar, instalar, túneles públicos ni comandos libres.',
+      iaTitulo: 'Preguntas a Zen-Pas',
+      iaAyuda:
+        'El texto libre que escriba en el chat lo responde Zen-Pas, con sus mismas reglas y su guardia de secretos.',
+      iaModelo: 'Modelo para responder',
+      iaLocal: 'Modelo local (Ollama)',
+      iaNube:
+        'Este modelo funciona en la nube: el texto de sus preguntas saldrá de su equipo. El bot se lo avisará la primera vez y esperará su «Sí».',
+      iaNubeAceptada: 'Ya aceptó ese aviso para este modelo.',
+      ignorados: 'Mensajes ignorados de otros chats: {n}',
+      registroTitulo: 'Registro local',
+      registroAyuda:
+        'Lo recibido y enviado del chat vinculado, sin el token ni claves. Se guarda solo en este equipo.',
+      registroVacio: 'Todavía no hay movimientos.',
+      registroBorrar: 'Borrar registro',
+      sentidoRecibido: 'Recibido',
+      sentidoEnviado: 'Enviado',
+      sentidoSistema: 'Sistema',
+      indicadorSin: 'Telegram: sin configurar. Clic para configurarlo.',
+      indicadorConectado: 'Telegram: conectado. Clic para abrir los ajustes.',
+      indicadorDesconectado: 'Telegram: desconectado. Clic para abrir los ajustes.',
+      indicadorError: 'Telegram: con error. Clic para ver qué pasa.',
+      errorGuardar: 'No se pudo guardar el cambio de Telegram',
+      titulo: 'Telegram',
+      descripcion:
+        'Reciba avisos de WolfCore Dev en su teléfono y controle sus servicios desde un chat privado. No abre puertos: la app solo se conecta a Telegram.',
+      estadoConectado: 'Conectado',
+      estadoDesconectado: 'Desconectado',
+      estadoError: 'Error',
+      estadoSinConfigurar: 'Sin configurar',
+      pasosTitulo: 'Cómo crear su bot (una sola vez)',
+      paso1:
+        '1. En Telegram, busque a @BotFather (tiene la marca azul de verificación) y escríbale /newbot.',
+      paso2:
+        '2. Elija un nombre para el bot y luego un usuario que termine en «bot», por ejemplo mi_wolfcore_bot.',
+      paso3:
+        '3. @BotFather le responderá con un token, una línea como 123456789:AAH… Cópiela. Quien tenga ese token controla el bot: no la comparta.',
+      paso4:
+        '4. Péguela abajo y pulse «Guardar y probar». Se guarda cifrada en este equipo y no vuelve a mostrarse.',
+      tokenEtiqueta: 'Token del bot',
+      tokenPlaceholder: '123456789:AAH…',
+      tokenFormato: 'No parece un token de Telegram: números, dos puntos y letras, sin espacios.',
+      guardarProbar: 'Guardar y probar',
+      cambiar: 'Cambiar',
+      probar: 'Probar',
+      quitar: 'Quitar token',
+      cancelar: 'Cancelar',
+      tokenGuardado: 'Token guardado (cifrado)',
+      botEs: 'Su bot es @{usuario}.',
+      abrirBot: 'Abra t.me/{usuario} en Telegram y escríbale /start.',
+      probarOk: 'Telegram respondió: el bot @{usuario} funciona.',
+      quitarTitulo: '¿Quitar el token de Telegram?',
+      quitarTexto:
+        'Se borra el token cifrado, se desvincula el chat y el bot deja de funcionar. Si quiere usarlo otra vez, deberá pegar el token de nuevo.',
+      quitarConfirmar: 'Quitar token',
+      activo: 'Telegram activado',
+      activoAyuda: 'Apagado, WolfCore Dev no se conecta a Telegram.',
+    },
     indiceAria: 'Secciones de Ajustes',
     titulo: 'Ajustes',
     descripcion: 'Preferencias del entorno.',

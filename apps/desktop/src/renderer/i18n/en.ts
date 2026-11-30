@@ -2372,6 +2372,89 @@ export const en: Textos = {
     },
   },
   ajustes: {
+    telegram: {
+      vinculoTitulo: 'Linked chat',
+      vinculoAyuda:
+        'Only one private chat can use the bot. From your Telegram account, send /start to the bot: it will appear here for you to approve. Until you approve one, the bot does nothing.',
+      esperando: 'Waiting for someone to send /start to the bot…',
+      pendientesTitulo: 'Chats that sent /start',
+      sinUsuario: 'no @username',
+      aprobar: 'Approve',
+      descartar: 'Dismiss',
+      aprobarTitulo: 'Link this chat?',
+      aprobarTexto:
+        '{nombre} ({usuario}, id {id}) will be able to see the status of your services, turn them on and off (with confirmation) and ask Zen-Pas questions. Approve it only if it is you.',
+      aprobarConfirmar: 'Yes, it is my chat',
+      vinculado: 'Linked with {nombre} ({usuario}, id {id}).',
+      desvincular: 'Unlink',
+      desvincularTitulo: 'Unlink this chat?',
+      desvincularTexto:
+        'The bot will stop replying to it and sending it notifications. You can link another chat afterwards.',
+      desvincularConfirmar: 'Unlink',
+      avisosTitulo: 'Notifications sent to Telegram',
+      avisosAyuda:
+        'The same ones as the bell, only the ones you tick. At most one per minute of the same type and 20 per hour; the text never includes paths or keys.',
+      ordenesTitulo: 'Chat commands',
+      ordenesTexto:
+        '/estado shows the services. /encender <service> and /apagar <service> ask for confirmation with Yes/No buttons (it expires after 60 s and works only once). /ayuda lists the commands. There is nothing for administrator, deleting, installing, public tunnels or free-form commands.',
+      iaTitulo: 'Questions to Zen-Pas',
+      iaAyuda:
+        'Free text you write in the chat is answered by Zen-Pas, with the same rules and secret guard.',
+      iaModelo: 'Model used to answer',
+      iaLocal: 'Local model (Ollama)',
+      iaNube:
+        'This model runs in the cloud: the text of your questions will leave your computer. The bot will warn you the first time and wait for your “Yes”.',
+      iaNubeAceptada: 'You already accepted that notice for this model.',
+      ignorados: 'Messages ignored from other chats: {n}',
+      registroTitulo: 'Local log',
+      registroAyuda:
+        'What was received from and sent to the linked chat, without the token or keys. Stored only on this computer.',
+      registroVacio: 'No activity yet.',
+      registroBorrar: 'Clear log',
+      sentidoRecibido: 'Received',
+      sentidoEnviado: 'Sent',
+      sentidoSistema: 'System',
+      indicadorSin: 'Telegram: not set up. Click to set it up.',
+      indicadorConectado: 'Telegram: connected. Click to open the settings.',
+      indicadorDesconectado: 'Telegram: disconnected. Click to open the settings.',
+      indicadorError: 'Telegram: error. Click to see what is wrong.',
+      errorGuardar: 'Could not save the Telegram change',
+      titulo: 'Telegram',
+      descripcion:
+        'Get WolfCore Dev notifications on your phone and control your services from a private chat. It opens no ports: the app only connects out to Telegram.',
+      estadoConectado: 'Connected',
+      estadoDesconectado: 'Disconnected',
+      estadoError: 'Error',
+      estadoSinConfigurar: 'Not set up',
+      pasosTitulo: 'How to create your bot (just once)',
+      paso1:
+        '1. In Telegram, find @BotFather (it has the blue verified badge) and send it /newbot.',
+      paso2:
+        '2. Pick a name for the bot, then a username ending in “bot”, for example my_wolfcore_bot.',
+      paso3:
+        '3. @BotFather will reply with a token, a line like 123456789:AAH… Copy it. Whoever has that token controls the bot: do not share it.',
+      paso4:
+        '4. Paste it below and press “Save and test”. It is stored encrypted on this computer and never shown again.',
+      tokenEtiqueta: 'Bot token',
+      tokenPlaceholder: '123456789:AAH…',
+      tokenFormato:
+        'This does not look like a Telegram token: numbers, a colon and letters, no spaces.',
+      guardarProbar: 'Save and test',
+      cambiar: 'Change',
+      probar: 'Test',
+      quitar: 'Remove token',
+      cancelar: 'Cancel',
+      tokenGuardado: 'Token saved (encrypted)',
+      botEs: 'Your bot is @{usuario}.',
+      abrirBot: 'Open t.me/{usuario} in Telegram and send it /start.',
+      probarOk: 'Telegram replied: the bot @{usuario} works.',
+      quitarTitulo: 'Remove the Telegram token?',
+      quitarTexto:
+        'The encrypted token is deleted, the chat is unlinked and the bot stops working. To use it again you will have to paste the token again.',
+      quitarConfirmar: 'Remove token',
+      activo: 'Telegram turned on',
+      activoAyuda: 'When off, WolfCore Dev does not connect to Telegram.',
+    },
     indiceAria: 'Settings sections',
     titulo: 'Settings',
     descripcion: 'Environment preferences.',

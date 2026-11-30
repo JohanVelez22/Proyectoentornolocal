@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { NotificationsOutline } from '@vicons/ionicons5';
+import SeccionTelegram from './SeccionTelegram.vue';
 import TituloSeccion from './TituloSeccion.vue';
 import { NCard, NSkeleton, NSwitch, useNotification } from 'naive-ui';
 import { onMounted, ref } from 'vue';
@@ -108,10 +109,16 @@ async function guardar(cambios: Parameters<ReturnType<typeof api>['avisos']['con
         </label>
       </template>
     </NCard>
+    <SeccionTelegram id="ajustes-telegram" />
   </section>
 </template>
 
 <style scoped>
+.tarjeta {
+  border-radius: 12px;
+  margin-bottom: 14px;
+  max-width: 760px;
+}
 .ayuda-tarjeta {
   margin: -4px 0 14px;
   font-size: 12.5px;

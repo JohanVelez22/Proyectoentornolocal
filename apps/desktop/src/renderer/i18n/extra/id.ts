@@ -1012,6 +1012,88 @@ export const idExtra: TextosParciales = {
     },
   },
   ajustes: {
+    telegram: {
+      vinculoTitulo: 'Obrolan tertaut',
+      vinculoAyuda:
+        'Hanya satu obrolan pribadi yang dapat memakai bot. Dari akun Telegram Anda, kirim /start ke bot: akan muncul di sini untuk Anda setujui. Sebelum ada yang disetujui, bot tidak melakukan apa pun.',
+      esperando: 'Menunggu seseorang mengirim /start ke bot…',
+      pendientesTitulo: 'Obrolan yang mengirim /start',
+      sinUsuario: 'tanpa @nama pengguna',
+      aprobar: 'Setujui',
+      descartar: 'Abaikan',
+      aprobarTitulo: 'Tautkan obrolan ini?',
+      aprobarTexto:
+        '{nombre} ({usuario}, id {id}) dapat melihat status layanan, menyalakan dan mematikannya (dengan konfirmasi), serta bertanya kepada Zen-Pas. Setujui hanya jika itu Anda.',
+      aprobarConfirmar: 'Ya, ini obrolan saya',
+      vinculado: 'Tertaut dengan {nombre} ({usuario}, id {id}).',
+      desvincular: 'Lepaskan',
+      desvincularTitulo: 'Lepaskan obrolan ini?',
+      desvincularTexto:
+        'Bot tidak akan lagi membalas atau mengirim pemberitahuan ke obrolan ini. Anda dapat menautkan obrolan lain setelahnya.',
+      desvincularConfirmar: 'Lepaskan',
+      avisosTitulo: 'Pemberitahuan yang dikirim ke Telegram',
+      avisosAyuda:
+        'Sama seperti lonceng, hanya yang Anda centang. Maksimal satu per menit untuk jenis yang sama dan 20 per jam; teks tidak pernah memuat jalur atau kunci.',
+      ordenesTitulo: 'Perintah obrolan',
+      ordenesTexto:
+        '/estado menampilkan layanan. /encender <layanan> dan /apagar <layanan> meminta konfirmasi dengan tombol Ya/Tidak (kedaluwarsa dalam 60 dtk dan hanya berlaku sekali). /ayuda mencantumkan perintah. Tidak ada administrator, hapus, instal, terowongan publik, atau perintah bebas.',
+      iaTitulo: 'Pertanyaan ke Zen-Pas',
+      iaAyuda:
+        'Teks bebas yang Anda tulis di obrolan dijawab Zen-Pas, dengan aturan dan penjaga rahasia yang sama.',
+      iaModelo: 'Model untuk menjawab',
+      iaLocal: 'Model lokal (Ollama)',
+      iaNube:
+        'Model ini berjalan di cloud: teks pertanyaan Anda akan keluar dari komputer. Bot akan memberi tahu pertama kali dan menunggu “Ya” dari Anda.',
+      iaNubeAceptada: 'Anda sudah menerima pemberitahuan itu untuk model ini.',
+      ignorados: 'Pesan dari obrolan lain yang diabaikan: {n}',
+      registroTitulo: 'Log lokal',
+      registroAyuda:
+        'Yang diterima dan dikirim dari obrolan tertaut, tanpa token atau kunci. Hanya disimpan di komputer ini.',
+      registroVacio: 'Belum ada aktivitas.',
+      registroBorrar: 'Hapus log',
+      sentidoRecibido: 'Diterima',
+      sentidoEnviado: 'Dikirim',
+      sentidoSistema: 'Sistem',
+      indicadorSin: 'Telegram: belum diatur. Klik untuk mengaturnya.',
+      indicadorConectado: 'Telegram: terhubung. Klik untuk membuka pengaturan.',
+      indicadorDesconectado: 'Telegram: terputus. Klik untuk membuka pengaturan.',
+      indicadorError: 'Telegram: galat. Klik untuk melihat penyebabnya.',
+      errorGuardar: 'Perubahan Telegram tidak dapat disimpan',
+      titulo: 'Telegram',
+      descripcion:
+        'Terima pemberitahuan WolfCore Dev di ponsel dan kendalikan layanan dari obrolan pribadi. Tidak membuka port: aplikasi hanya terhubung ke Telegram.',
+      estadoConectado: 'Terhubung',
+      estadoDesconectado: 'Terputus',
+      estadoError: 'Galat',
+      estadoSinConfigurar: 'Belum diatur',
+      pasosTitulo: 'Cara membuat bot Anda (hanya sekali)',
+      paso1: '1. Di Telegram, cari @BotFather (bertanda centang biru) lalu kirim /newbot.',
+      paso2:
+        '2. Pilih nama untuk bot, lalu nama pengguna yang berakhiran “bot”, misalnya my_wolfcore_bot.',
+      paso3:
+        '3. @BotFather akan membalas dengan token, baris seperti 123456789:AAH… Salin. Siapa pun yang memegang token itu mengendalikan bot: jangan dibagikan.',
+      paso4:
+        '4. Tempel di bawah lalu tekan “Simpan dan uji”. Disimpan terenkripsi di komputer ini dan tidak ditampilkan lagi.',
+      tokenEtiqueta: 'Token bot',
+      tokenPlaceholder: '123456789:AAH…',
+      tokenFormato:
+        'Tidak terlihat seperti token Telegram: angka, titik dua, dan huruf, tanpa spasi.',
+      guardarProbar: 'Simpan dan uji',
+      cambiar: 'Ubah',
+      probar: 'Uji',
+      quitar: 'Hapus token',
+      cancelar: 'Batal',
+      tokenGuardado: 'Token tersimpan (terenkripsi)',
+      botEs: 'Bot Anda adalah @{usuario}.',
+      abrirBot: 'Buka t.me/{usuario} di Telegram lalu kirim /start.',
+      probarOk: 'Telegram merespons: bot @{usuario} berfungsi.',
+      quitarTitulo: 'Hapus token Telegram?',
+      quitarTexto:
+        'Token terenkripsi dihapus, obrolan dilepas, dan bot berhenti bekerja. Untuk memakainya lagi, tempel token itu lagi.',
+      quitarConfirmar: 'Hapus token',
+      activo: 'Telegram diaktifkan',
+      activoAyuda: 'Saat mati, WolfCore Dev tidak terhubung ke Telegram.',
+    },
     herramientas: {
       pathAbrirVariables: 'Buka Variabel Lingkungan',
     },

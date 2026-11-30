@@ -55,6 +55,7 @@ import BotonDisco from './BotonDisco.vue';
 import BotonIcono from './BotonIcono.vue';
 import BotonMemoria from './BotonMemoria.vue';
 import CampanaAvisos from './CampanaAvisos.vue';
+import IndicadorTelegram from './IndicadorTelegram.vue';
 import ConfirmacionMcp from './ConfirmacionMcp.vue';
 import DialogoActualizacion from './DialogoActualizacion.vue';
 import PanelAvisos from './PanelAvisos.vue';
@@ -70,6 +71,7 @@ import type { SeccionNav } from '../router';
 import { detenerEntorno, iniciarEntorno } from '../stores/entorno';
 import { resumenPastilla } from '../utilidades/pastilla';
 import { useAvisos } from '../stores/avisos';
+import { useTelegram } from '../stores/telegram';
 import { useMetricas, INTERVALO_PUERTOS_MS } from '../stores/metricas';
 import { useProblemas } from '../stores/problemas';
 import { useServicios } from '../stores/servicios';
@@ -85,6 +87,7 @@ const notification = useNotification();
 const dialog = useDialog();
 
 const avisos = useAvisos();
+const telegram = useTelegram();
 const problemas = useProblemas();
 const metricas = useMetricas();
 const panelAvisos = ref(false);
@@ -315,6 +318,7 @@ onMounted(() => {
   // El historial no es imprescindible: si no carga, la campana queda en cero.
   void avisos.cargar().catch(() => undefined);
   avisos.iniciar(abrirAviso);
+  telegram.iniciar();
   void ejecutar(
     'arranque',
     async () => {
@@ -356,6 +360,7 @@ onBeforeUnmount(() => {
   bajaCaptura?.();
   if (vigilaPuertos) clearInterval(vigilaPuertos);
   avisos.detener();
+  telegram.detener();
   detenerEntorno();
 });
 </script>
@@ -452,6 +457,7 @@ onBeforeUnmount(() => {
             <BotonMemoria />
             <BotonDisco />
             <CampanaAvisos @abrir="panelAvisos = true" />
+            <IndicadorTelegram @abrir="router.push(rutaConFoco('ajustes', 'telegram'))" />
             <!-- Tema Sistema / Claro / Oscuro (G2b): de vuelta en la cabecera. -->
             <SelectorTema compacto />
             <BotonIcono :icono="IconoAyuda" :etiqueta="textos.barra.ayuda" @click="abrirAyuda" />

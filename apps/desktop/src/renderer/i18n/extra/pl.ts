@@ -1060,6 +1060,88 @@ export const plExtra: TextosParciales = {
     },
   },
   ajustes: {
+    telegram: {
+      vinculoTitulo: 'Połączony czat',
+      vinculoAyuda:
+        'Z bota może korzystać tylko jeden prywatny czat. Z konta Telegram proszę wysłać botowi /start: pojawi się tutaj do zatwierdzenia. Dopóki żaden nie zostanie zatwierdzony, bot nic nie robi.',
+      esperando: 'Oczekiwanie, aż ktoś wyśle botowi /start…',
+      pendientesTitulo: 'Czaty, które wysłały /start',
+      sinUsuario: 'bez @nazwy',
+      aprobar: 'Zatwierdź',
+      descartar: 'Odrzuć',
+      aprobarTitulo: 'Połączyć ten czat?',
+      aprobarTexto:
+        '{nombre} ({usuario}, id {id}) będzie mógł(a) zobaczyć stan usług, włączać je i wyłączać (z potwierdzeniem) oraz zadawać pytania Zen-Pas. Proszę zatwierdzić tylko, jeśli to Państwo.',
+      aprobarConfirmar: 'Tak, to mój czat',
+      vinculado: 'Połączono z {nombre} ({usuario}, id {id}).',
+      desvincular: 'Odłącz',
+      desvincularTitulo: 'Odłączyć ten czat?',
+      desvincularTexto:
+        'Bot przestanie odpowiadać temu czatowi i wysyłać mu powiadomienia. Później można połączyć inny czat.',
+      desvincularConfirmar: 'Odłącz',
+      avisosTitulo: 'Powiadomienia wysyłane do Telegrama',
+      avisosAyuda:
+        'Te same co przy dzwonku, tylko zaznaczone. Co najwyżej jedno na minutę tego samego typu i 20 na godzinę; tekst nigdy nie zawiera ścieżek ani kluczy.',
+      ordenesTitulo: 'Polecenia czatu',
+      ordenesTexto:
+        '/estado pokazuje usługi. /encender <usługa> i /apagar <usługa> proszą o potwierdzenie przyciskami Tak/Nie (wygasa po 60 s i działa tylko raz). /ayuda wypisuje polecenia. Nie ma administratora, usuwania, instalowania, publicznych tuneli ani dowolnych poleceń.',
+      iaTitulo: 'Pytania do Zen-Pas',
+      iaAyuda:
+        'Na dowolny tekst w czacie odpowiada Zen-Pas, z tymi samymi regułami i ochroną sekretów.',
+      iaModelo: 'Model do odpowiedzi',
+      iaLocal: 'Model lokalny (Ollama)',
+      iaNube:
+        'Ten model działa w chmurze: tekst pytań opuści komputer. Bot ostrzeże za pierwszym razem i poczeka na „Tak”.',
+      iaNubeAceptada: 'Ostrzeżenie dla tego modelu zostało już zaakceptowane.',
+      ignorados: 'Zignorowane wiadomości z innych czatów: {n}',
+      registroTitulo: 'Dziennik lokalny',
+      registroAyuda:
+        'Odebrane i wysłane w połączonym czacie, bez tokenu i kluczy. Zapisane tylko na tym komputerze.',
+      registroVacio: 'Brak jeszcze aktywności.',
+      registroBorrar: 'Wyczyść dziennik',
+      sentidoRecibido: 'Odebrano',
+      sentidoEnviado: 'Wysłano',
+      sentidoSistema: 'System',
+      indicadorSin: 'Telegram: nie skonfigurowano. Kliknij, aby skonfigurować.',
+      indicadorConectado: 'Telegram: połączono. Kliknij, aby otworzyć ustawienia.',
+      indicadorDesconectado: 'Telegram: rozłączono. Kliknij, aby otworzyć ustawienia.',
+      indicadorError: 'Telegram: błąd. Kliknij, aby zobaczyć, co się stało.',
+      errorGuardar: 'Nie udało się zapisać zmiany Telegrama',
+      titulo: 'Telegram',
+      descripcion:
+        'Otrzymuj powiadomienia WolfCore Dev na telefonie i steruj usługami z prywatnego czatu. Nie otwiera portów: aplikacja tylko łączy się z Telegramem.',
+      estadoConectado: 'Połączono',
+      estadoDesconectado: 'Rozłączono',
+      estadoError: 'Błąd',
+      estadoSinConfigurar: 'Nie skonfigurowano',
+      pasosTitulo: 'Jak utworzyć bota (tylko raz)',
+      paso1:
+        '1. W Telegramie proszę znaleźć @BotFather (ma niebieski znaczek weryfikacji) i wysłać mu /newbot.',
+      paso2:
+        '2. Proszę wybrać nazwę bota, a potem nazwę użytkownika kończącą się na „bot”, np. my_wolfcore_bot.',
+      paso3:
+        '3. @BotFather odpowie tokenem, linijką w rodzaju 123456789:AAH… Proszę ją skopiować. Kto ma token, ten steruje botem: nie należy go udostępniać.',
+      paso4:
+        '4. Proszę wkleić go poniżej i nacisnąć „Zapisz i sprawdź”. Jest zapisywany w postaci zaszyfrowanej na tym komputerze i nigdy nie jest ponownie pokazywany.',
+      tokenEtiqueta: 'Token bota',
+      tokenPlaceholder: '123456789:AAH…',
+      tokenFormato: 'To nie wygląda na token Telegrama: cyfry, dwukropek i litery, bez spacji.',
+      guardarProbar: 'Zapisz i sprawdź',
+      cambiar: 'Zmień',
+      probar: 'Sprawdź',
+      quitar: 'Usuń token',
+      cancelar: 'Anuluj',
+      tokenGuardado: 'Token zapisany (zaszyfrowany)',
+      botEs: 'Pański bot to @{usuario}.',
+      abrirBot: 'Proszę otworzyć t.me/{usuario} w Telegramie i wysłać /start.',
+      probarOk: 'Telegram odpowiedział: bot @{usuario} działa.',
+      quitarTitulo: 'Usunąć token Telegrama?',
+      quitarTexto:
+        'Zaszyfrowany token zostanie usunięty, czat odłączony, a bot przestanie działać. Aby znów go używać, trzeba będzie ponownie wkleić token.',
+      quitarConfirmar: 'Usuń token',
+      activo: 'Telegram włączony',
+      activoAyuda: 'Gdy wyłączony, WolfCore Dev nie łączy się z Telegramem.',
+    },
     herramientas: {
       pathAbrirVariables: 'Otwórz zmienne środowiskowe',
     },

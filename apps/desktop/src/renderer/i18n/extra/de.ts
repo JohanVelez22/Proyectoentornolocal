@@ -1093,6 +1093,89 @@ export const deExtra: TextosParciales = {
     },
   },
   ajustes: {
+    telegram: {
+      vinculoTitulo: 'Verknüpfter Chat',
+      vinculoAyuda:
+        'Nur ein privater Chat darf den Bot nutzen. Senden Sie von Ihrem Telegram-Konto /start an den Bot: Er erscheint hier zur Freigabe. Solange Sie keinen freigeben, tut der Bot nichts.',
+      esperando: 'Warte darauf, dass jemand dem Bot /start sendet …',
+      pendientesTitulo: 'Chats, die /start gesendet haben',
+      sinUsuario: 'ohne @Benutzername',
+      aprobar: 'Freigeben',
+      descartar: 'Verwerfen',
+      aprobarTitulo: 'Diesen Chat verknüpfen?',
+      aprobarTexto:
+        '{nombre} ({usuario}, ID {id}) kann den Status Ihrer Dienste sehen, sie ein- und ausschalten (mit Bestätigung) und Zen-Pas Fragen stellen. Geben Sie nur frei, wenn Sie es selbst sind.',
+      aprobarConfirmar: 'Ja, das ist mein Chat',
+      vinculado: 'Verknüpft mit {nombre} ({usuario}, ID {id}).',
+      desvincular: 'Trennen',
+      desvincularTitulo: 'Diesen Chat trennen?',
+      desvincularTexto:
+        'Der Bot antwortet ihm nicht mehr und sendet keine Hinweise mehr. Danach können Sie einen anderen Chat verknüpfen.',
+      desvincularConfirmar: 'Trennen',
+      avisosTitulo: 'An Telegram gesendete Hinweise',
+      avisosAyuda:
+        'Dieselben wie an der Glocke, nur die angekreuzten. Höchstens einer pro Minute je Typ und 20 pro Stunde; der Text enthält nie Pfade oder Schlüssel.',
+      ordenesTitulo: 'Chat-Befehle',
+      ordenesTexto:
+        '/estado zeigt die Dienste. /encender <Dienst> und /apagar <Dienst> fragen mit Ja/Nein-Schaltflächen nach (läuft nach 60 s ab und gilt nur einmal). /ayuda listet die Befehle. Nichts mit Administrator, Löschen, Installieren, öffentlichen Tunneln oder freien Befehlen.',
+      iaTitulo: 'Fragen an Zen-Pas',
+      iaAyuda:
+        'Freien Text im Chat beantwortet Zen-Pas mit denselben Regeln und demselben Schutz vor Geheimnissen.',
+      iaModelo: 'Modell für die Antworten',
+      iaLocal: 'Lokales Modell (Ollama)',
+      iaNube:
+        'Dieses Modell läuft in der Cloud: Der Text Ihrer Fragen verlässt Ihren Computer. Der Bot weist Sie beim ersten Mal darauf hin und wartet auf Ihr „Ja“.',
+      iaNubeAceptada: 'Sie haben diesen Hinweis für dieses Modell bereits akzeptiert.',
+      ignorados: 'Ignorierte Nachrichten aus anderen Chats: {n}',
+      registroTitulo: 'Lokales Protokoll',
+      registroAyuda:
+        'Empfangenes und Gesendetes des verknüpften Chats, ohne Token und Schlüssel. Nur auf diesem Computer gespeichert.',
+      registroVacio: 'Noch keine Aktivität.',
+      registroBorrar: 'Protokoll löschen',
+      sentidoRecibido: 'Empfangen',
+      sentidoEnviado: 'Gesendet',
+      sentidoSistema: 'System',
+      indicadorSin: 'Telegram: nicht eingerichtet. Klicken zum Einrichten.',
+      indicadorConectado: 'Telegram: verbunden. Klicken, um die Einstellungen zu öffnen.',
+      indicadorDesconectado: 'Telegram: getrennt. Klicken, um die Einstellungen zu öffnen.',
+      indicadorError: 'Telegram: Fehler. Klicken, um nachzusehen.',
+      errorGuardar: 'Die Telegram-Änderung konnte nicht gespeichert werden',
+      titulo: 'Telegram',
+      descripcion:
+        'Erhalten Sie Hinweise von WolfCore Dev auf dem Handy und steuern Sie Ihre Dienste aus einem privaten Chat. Es werden keine Ports geöffnet: Die App verbindet sich nur nach außen mit Telegram.',
+      estadoConectado: 'Verbunden',
+      estadoDesconectado: 'Getrennt',
+      estadoError: 'Fehler',
+      estadoSinConfigurar: 'Nicht eingerichtet',
+      pasosTitulo: 'So erstellen Sie Ihren Bot (nur einmal)',
+      paso1:
+        '1. Suchen Sie in Telegram nach @BotFather (mit blauem Verifizierungshaken) und schreiben Sie /newbot.',
+      paso2:
+        '2. Wählen Sie einen Namen für den Bot und dann einen Benutzernamen, der auf „bot“ endet, z. B. mein_wolfcore_bot.',
+      paso3:
+        '3. @BotFather antwortet mit einem Token, einer Zeile wie 123456789:AAH… Kopieren Sie sie. Wer das Token hat, steuert den Bot: Geben Sie es nicht weiter.',
+      paso4:
+        '4. Fügen Sie sie unten ein und klicken Sie auf „Speichern und testen“. Sie wird verschlüsselt auf diesem Computer gespeichert und nie wieder angezeigt.',
+      tokenEtiqueta: 'Bot-Token',
+      tokenPlaceholder: '123456789:AAH…',
+      tokenFormato:
+        'Das sieht nicht wie ein Telegram-Token aus: Zahlen, Doppelpunkt und Buchstaben, ohne Leerzeichen.',
+      guardarProbar: 'Speichern und testen',
+      cambiar: 'Ändern',
+      probar: 'Testen',
+      quitar: 'Token entfernen',
+      cancelar: 'Abbrechen',
+      tokenGuardado: 'Token gespeichert (verschlüsselt)',
+      botEs: 'Ihr Bot ist @{usuario}.',
+      abrirBot: 'Öffnen Sie t.me/{usuario} in Telegram und schreiben Sie /start.',
+      probarOk: 'Telegram hat geantwortet: Der Bot @{usuario} funktioniert.',
+      quitarTitulo: 'Telegram-Token entfernen?',
+      quitarTexto:
+        'Das verschlüsselte Token wird gelöscht, der Chat getrennt und der Bot funktioniert nicht mehr. Zum erneuten Nutzen müssen Sie das Token neu einfügen.',
+      quitarConfirmar: 'Token entfernen',
+      activo: 'Telegram aktiviert',
+      activoAyuda: 'Ausgeschaltet verbindet sich WolfCore Dev nicht mit Telegram.',
+    },
     herramientas: {
       pathAbrirVariables: 'Umgebungsvariablen öffnen',
     },

@@ -79,6 +79,17 @@ La tarjeta **Respaldo y perfiles** permite mover su entorno a otro equipo sin ex
 
 Nada se cierra ni se termina: solo se vacía el conjunto de trabajo de los procesos de su usuario y sesión, comprobando de nuevo cada uno justo antes de actuar. Nunca se tocan los procesos del sistema, los servicios de Windows, los de otros usuarios, los elevados, los antivirus, FlyEnv ni PhpWebStudy. Si algo no se puede vaciar, se omite y el resumen lo cuenta.
 
+## Telegram: avisos y órdenes desde el teléfono
+
+En **Ajustes → Avisos**, la tarjeta **Telegram** conecta WolfCore Dev con un bot propio. No abre puertos: la app solo se conecta a Telegram. Junto a la campana hay un indicador (conectado, desconectado o error) que abre esa tarjeta.
+
+1. En Telegram busque a **@BotFather** y escríbale `/newbot`. Elija un nombre y un usuario que termine en «bot».
+2. @BotFather le da un **token** (algo como `123456789:AAH…`). Péguelo en la tarjeta y pulse **Guardar y probar**. Se guarda cifrado en el equipo; la ventana solo muestra los cuatro últimos caracteres.
+3. Desde su cuenta, escríbale `/start` a su bot. El chat aparece en la tarjeta (nombre, @usuario e id): pulse **Aprobar** y confirme. Solo un chat privado puede usar el bot; mientras no apruebe ninguno, el bot no hace nada. **Desvincular** lo quita.
+4. Marque qué avisos quiere recibir (servicio caído, error de proyecto, receta terminada, versión nueva, salud del disco…). Como mucho llega uno por minuto del mismo tipo y 20 por hora.
+
+Desde el chat aprobado: `/estado` muestra los servicios; `/encender <servicio>` y `/apagar <servicio>` piden confirmación con botones **Sí/No** (caduca a los 60 segundos y vale una sola vez); `/ayuda` lista las órdenes. Todo lo demás que escriba lo responde Zen-Pas con sus mismas reglas y su guardia de secretos; si el modelo elegido está en la nube, el bot avisa la primera vez de que el texto sale del equipo. No hay órdenes de administrador, borrar, instalar ni túneles públicos. La tarjeta guarda un registro local, que puede borrar.
+
 ## Ejemplo
 
 Va a cambiar de computadora y quiere llevar su entorno de desarrollo:

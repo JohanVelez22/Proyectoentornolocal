@@ -56,8 +56,11 @@ import {
   type SeccionAjustes,
 } from '../utilidades/indiceAjustes';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
+import { useFoco } from '../composables/useFoco';
 
 const t = textos.ajustes;
+/** `?foco=telegram` (el indicador junto a la campana) lleva a su tarjeta. */
+useFoco();
 const th = t.https;
 const tt = t.herramientas;
 const { ejecutar, ocupado } = useAccion();

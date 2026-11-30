@@ -1015,6 +1015,87 @@ export const trExtra: TextosParciales = {
     },
   },
   ajustes: {
+    telegram: {
+      vinculoTitulo: 'Bağlı sohbet',
+      vinculoAyuda:
+        'Botu yalnızca bir özel sohbet kullanabilir. Telegram hesabınızdan bota /start yazın: onay için burada görünür. Birini onaylayana kadar bot hiçbir şey yapmaz.',
+      esperando: 'Birinin bota /start yazması bekleniyor…',
+      pendientesTitulo: '/start yazan sohbetler',
+      sinUsuario: '@kullanıcı adı yok',
+      aprobar: 'Onayla',
+      descartar: 'Yoksay',
+      aprobarTitulo: 'Bu sohbet bağlansın mı?',
+      aprobarTexto:
+        '{nombre} ({usuario}, id {id}) hizmetlerinizin durumunu görebilecek, onay alarak açıp kapatabilecek ve Zen-Pas’a soru sorabilecek. Yalnızca siz iseniz onaylayın.',
+      aprobarConfirmar: 'Evet, benim sohbetim',
+      vinculado: '{nombre} ({usuario}, id {id}) ile bağlı.',
+      desvincular: 'Bağlantıyı kaldır',
+      desvincularTitulo: 'Bu sohbetin bağlantısı kaldırılsın mı?',
+      desvincularTexto:
+        'Bot artık ona yanıt vermeyecek ve bildirim göndermeyecek. Daha sonra başka bir sohbet bağlayabilirsiniz.',
+      desvincularConfirmar: 'Bağlantıyı kaldır',
+      avisosTitulo: 'Telegram’a gönderilen bildirimler',
+      avisosAyuda:
+        'Çandakilerle aynı, yalnızca işaretlediklerinizi. Aynı türden dakikada en fazla bir, saatte 20; metinde asla yol veya anahtar olmaz.',
+      ordenesTitulo: 'Sohbet komutları',
+      ordenesTexto:
+        '/estado hizmetleri gösterir. /encender <hizmet> ve /apagar <hizmet> Evet/Hayır düğmeleriyle onay ister (60 sn sonra geçersiz olur ve yalnızca bir kez geçerlidir). /ayuda komutları listeler. Yönetici, silme, kurma, herkese açık tüneller veya serbest komut yoktur.',
+      iaTitulo: 'Zen-Pas’a sorular',
+      iaAyuda:
+        'Sohbete yazdığınız serbest metne Zen-Pas aynı kurallar ve gizli bilgi korumasıyla yanıt verir.',
+      iaModelo: 'Yanıt için model',
+      iaLocal: 'Yerel model (Ollama)',
+      iaNube:
+        'Bu model bulutta çalışır: sorularınızın metni bilgisayarınızdan çıkar. Bot ilk seferde sizi uyarır ve “Evet” yanıtınızı bekler.',
+      iaNubeAceptada: 'Bu model için bu uyarıyı zaten kabul ettiniz.',
+      ignorados: 'Diğer sohbetlerden yok sayılan iletiler: {n}',
+      registroTitulo: 'Yerel kayıt',
+      registroAyuda:
+        'Bağlı sohbetten alınan ve gönderilenler; belirteç ve anahtar yok. Yalnızca bu bilgisayarda saklanır.',
+      registroVacio: 'Henüz hareket yok.',
+      registroBorrar: 'Kaydı sil',
+      sentidoRecibido: 'Alındı',
+      sentidoEnviado: 'Gönderildi',
+      sentidoSistema: 'Sistem',
+      indicadorSin: 'Telegram: kurulmadı. Kurmak için tıklayın.',
+      indicadorConectado: 'Telegram: bağlı. Ayarları açmak için tıklayın.',
+      indicadorDesconectado: 'Telegram: bağlı değil. Ayarları açmak için tıklayın.',
+      indicadorError: 'Telegram: hata. Ne olduğunu görmek için tıklayın.',
+      errorGuardar: 'Telegram değişikliği kaydedilemedi',
+      titulo: 'Telegram',
+      descripcion:
+        'WolfCore Dev bildirimlerini telefonunuzda alın ve hizmetlerinizi özel bir sohbetten yönetin. Port açmaz: uygulama yalnızca Telegram’a bağlanır.',
+      estadoConectado: 'Bağlı',
+      estadoDesconectado: 'Bağlı değil',
+      estadoError: 'Hata',
+      estadoSinConfigurar: 'Kurulmadı',
+      pasosTitulo: 'Botunuzu nasıl oluşturursunuz (yalnızca bir kez)',
+      paso1: '1. Telegram’da @BotFather’ı bulun (mavi doğrulama işareti var) ve ona /newbot yazın.',
+      paso2:
+        '2. Bot için bir ad seçin, ardından “bot” ile biten bir kullanıcı adı seçin, örneğin my_wolfcore_bot.',
+      paso3:
+        '3. @BotFather size 123456789:AAH… gibi bir satır olan belirteci verecek. Kopyalayın. Belirtece sahip olan botu yönetir: paylaşmayın.',
+      paso4:
+        '4. Aşağıya yapıştırın ve “Kaydet ve dene” düğmesine basın. Bu bilgisayarda şifreli olarak saklanır ve bir daha gösterilmez.',
+      tokenEtiqueta: 'Bot belirteci',
+      tokenPlaceholder: '123456789:AAH…',
+      tokenFormato: 'Telegram belirtecine benzemiyor: rakamlar, iki nokta ve harfler, boşluk yok.',
+      guardarProbar: 'Kaydet ve dene',
+      cambiar: 'Değiştir',
+      probar: 'Dene',
+      quitar: 'Belirteci kaldır',
+      cancelar: 'İptal',
+      tokenGuardado: 'Belirteç kaydedildi (şifreli)',
+      botEs: 'Botunuz @{usuario}.',
+      abrirBot: 'Telegram’da t.me/{usuario} adresini açın ve /start yazın.',
+      probarOk: 'Telegram yanıt verdi: @{usuario} botu çalışıyor.',
+      quitarTitulo: 'Telegram belirteci kaldırılsın mı?',
+      quitarTexto:
+        'Şifreli belirteç silinir, sohbetin bağlantısı kalkar ve bot çalışmayı bırakır. Yeniden kullanmak için belirteci tekrar yapıştırmanız gerekir.',
+      quitarConfirmar: 'Belirteci kaldır',
+      activo: 'Telegram etkin',
+      activoAyuda: 'Kapalıyken WolfCore Dev Telegram’a bağlanmaz.',
+    },
     herramientas: {
       pathAbrirVariables: "Ortam Değişkenleri'ni aç",
     },

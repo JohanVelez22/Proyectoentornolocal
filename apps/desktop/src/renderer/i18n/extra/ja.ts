@@ -1032,6 +1032,87 @@ export const jaExtra: TextosParciales = {
     },
   },
   ajustes: {
+    telegram: {
+      vinculoTitulo: '連携済みチャット',
+      vinculoAyuda:
+        'ボットを使えるのはプライベートチャット1つだけです。ご自身の Telegram アカウントからボットに /start を送ると、ここに表示されるので承認してください。承認するまで、ボットは何もしません。',
+      esperando: '誰かがボットに /start を送るのを待っています…',
+      pendientesTitulo: '/start を送ったチャット',
+      sinUsuario: '@ユーザー名なし',
+      aprobar: '承認',
+      descartar: '破棄',
+      aprobarTitulo: 'このチャットを連携しますか？',
+      aprobarTexto:
+        '{nombre}（{usuario}、id {id}）は、サービスの状態の確認、起動と停止（確認あり）、Zen-Pas への質問ができるようになります。ご自身の場合のみ承認してください。',
+      aprobarConfirmar: 'はい、私のチャットです',
+      vinculado: '{nombre}（{usuario}、id {id}）と連携済みです。',
+      desvincular: '連携を解除',
+      desvincularTitulo: 'このチャットの連携を解除しますか？',
+      desvincularTexto:
+        'ボットはこのチャットへの返信と通知をやめます。あとで別のチャットを連携できます。',
+      desvincularConfirmar: '連携を解除',
+      avisosTitulo: 'Telegram に送る通知',
+      avisosAyuda:
+        'ベルと同じ通知のうち、チェックしたものだけです。同じ種類は1分に1件、全体で1時間に20件まで。本文にパスやキーは含まれません。',
+      ordenesTitulo: 'チャットのコマンド',
+      ordenesTexto:
+        '/estado はサービスを表示します。/encender <サービス> と /apagar <サービス> は「はい/いいえ」ボタンで確認します（60秒で失効し、1回のみ有効）。/ayuda はコマンド一覧です。管理者権限、削除、インストール、公開トンネル、自由なコマンドはありません。',
+      iaTitulo: 'Zen-Pas への質問',
+      iaAyuda:
+        'チャットに書いた自由な文章には Zen-Pas が答えます。ルールとシークレット保護は同じです。',
+      iaModelo: '回答に使うモデル',
+      iaLocal: 'ローカルモデル（Ollama）',
+      iaNube:
+        'このモデルはクラウドで動作します。質問の文章はコンピューターの外へ送信されます。ボットは初回に知らせ、「はい」を待ちます。',
+      iaNubeAceptada: 'このモデルについては、すでにこの注意を承諾済みです。',
+      ignorados: '他のチャットから無視したメッセージ：{n}',
+      registroTitulo: 'ローカルの記録',
+      registroAyuda:
+        '連携したチャットの受信・送信内容です。トークンやキーは含まれません。このコンピューターにのみ保存されます。',
+      registroVacio: 'まだ記録はありません。',
+      registroBorrar: '記録を消去',
+      sentidoRecibido: '受信',
+      sentidoEnviado: '送信',
+      sentidoSistema: 'システム',
+      indicadorSin: 'Telegram：未設定。クリックして設定します。',
+      indicadorConectado: 'Telegram：接続済み。クリックして設定を開きます。',
+      indicadorDesconectado: 'Telegram：未接続。クリックして設定を開きます。',
+      indicadorError: 'Telegram：エラー。クリックして内容を確認します。',
+      errorGuardar: 'Telegram の変更を保存できませんでした',
+      titulo: 'Telegram',
+      descripcion:
+        'WolfCore Dev の通知をスマートフォンで受け取り、プライベートチャットからサービスを操作できます。ポートは開きません。アプリは Telegram へ接続するだけです。',
+      estadoConectado: '接続済み',
+      estadoDesconectado: '未接続',
+      estadoError: 'エラー',
+      estadoSinConfigurar: '未設定',
+      pasosTitulo: 'ボットの作り方（最初の一度だけ）',
+      paso1: '1. Telegram で @BotFather（青い認証マーク付き）を探し、/newbot と送ります。',
+      paso2:
+        '2. ボットの名前を決め、次に「bot」で終わるユーザー名（例：my_wolfcore_bot）を決めます。',
+      paso3:
+        '3. @BotFather がトークン（123456789:AAH… のような一行）を返します。コピーしてください。トークンを持つ人はボットを操作できます。共有しないでください。',
+      paso4:
+        '4. 下に貼り付けて「保存してテスト」を押します。暗号化してこのコンピューターに保存され、二度と表示されません。',
+      tokenEtiqueta: 'ボットのトークン',
+      tokenPlaceholder: '123456789:AAH…',
+      tokenFormato: 'Telegram のトークンに見えません。数字、コロン、英字で、空白は含みません。',
+      guardarProbar: '保存してテスト',
+      cambiar: '変更',
+      probar: 'テスト',
+      quitar: 'トークンを削除',
+      cancelar: 'キャンセル',
+      tokenGuardado: 'トークンを保存済み（暗号化）',
+      botEs: 'ボットは @{usuario} です。',
+      abrirBot: 'Telegram で t.me/{usuario} を開き、/start と送ってください。',
+      probarOk: 'Telegram が応答しました。ボット @{usuario} は動作しています。',
+      quitarTitulo: 'Telegram のトークンを削除しますか？',
+      quitarTexto:
+        '暗号化されたトークンを削除し、チャットの連携を解除します。ボットは動作しなくなります。再び使うにはトークンを貼り付け直す必要があります。',
+      quitarConfirmar: 'トークンを削除',
+      activo: 'Telegram を有効化',
+      activoAyuda: 'オフの間、WolfCore Dev は Telegram に接続しません。',
+    },
     herramientas: {
       pathAbrirVariables: '環境変数を開く',
     },

@@ -1075,6 +1075,88 @@ export const nlExtra: TextosParciales = {
     },
   },
   ajustes: {
+    telegram: {
+      vinculoTitulo: 'Gekoppelde chat',
+      vinculoAyuda:
+        'Slechts één privéchat kan de bot gebruiken. Stuur vanaf je Telegram-account /start naar de bot: die verschijnt hier om goed te keuren. Zolang je er geen goedkeurt, doet de bot niets.',
+      esperando: 'Wachten tot iemand /start naar de bot stuurt…',
+      pendientesTitulo: 'Chats die /start stuurden',
+      sinUsuario: 'geen @gebruikersnaam',
+      aprobar: 'Goedkeuren',
+      descartar: 'Negeren',
+      aprobarTitulo: 'Deze chat koppelen?',
+      aprobarTexto:
+        '{nombre} ({usuario}, id {id}) kan de status van je services zien, ze aan- en uitzetten (met bevestiging) en vragen stellen aan Zen-Pas. Keur alleen goed als jij het bent.',
+      aprobarConfirmar: 'Ja, het is mijn chat',
+      vinculado: 'Gekoppeld met {nombre} ({usuario}, id {id}).',
+      desvincular: 'Ontkoppelen',
+      desvincularTitulo: 'Deze chat ontkoppelen?',
+      desvincularTexto:
+        'De bot antwoordt hem niet meer en stuurt geen meldingen meer. Daarna kun je een andere chat koppelen.',
+      desvincularConfirmar: 'Ontkoppelen',
+      avisosTitulo: 'Naar Telegram verstuurde meldingen',
+      avisosAyuda:
+        'Dezelfde als bij de bel, alleen de aangevinkte. Hooguit één per minuut van hetzelfde type en 20 per uur; de tekst bevat nooit paden of sleutels.',
+      ordenesTitulo: 'Chatopdrachten',
+      ordenesTexto:
+        '/estado toont de services. /encender <service> en /apagar <service> vragen bevestiging met Ja/Nee-knoppen (verloopt na 60 s en geldt maar één keer). /ayuda toont de opdrachten. Er is niets met beheerder, verwijderen, installeren, openbare tunnels of vrije opdrachten.',
+      iaTitulo: 'Vragen aan Zen-Pas',
+      iaAyuda:
+        'Vrije tekst in de chat wordt beantwoord door Zen-Pas, met dezelfde regels en dezelfde bescherming van geheimen.',
+      iaModelo: 'Model voor antwoorden',
+      iaLocal: 'Lokaal model (Ollama)',
+      iaNube:
+        'Dit model draait in de cloud: de tekst van je vragen verlaat je computer. De bot waarschuwt je de eerste keer en wacht op je “Ja”.',
+      iaNubeAceptada: 'Je hebt die waarschuwing voor dit model al geaccepteerd.',
+      ignorados: 'Genegeerde berichten van andere chats: {n}',
+      registroTitulo: 'Lokaal logboek',
+      registroAyuda:
+        'Wat de gekoppelde chat ontving en verstuurde, zonder token of sleutels. Alleen op deze computer opgeslagen.',
+      registroVacio: 'Nog geen activiteit.',
+      registroBorrar: 'Logboek wissen',
+      sentidoRecibido: 'Ontvangen',
+      sentidoEnviado: 'Verstuurd',
+      sentidoSistema: 'Systeem',
+      indicadorSin: 'Telegram: niet ingesteld. Klik om in te stellen.',
+      indicadorConectado: 'Telegram: verbonden. Klik om de instellingen te openen.',
+      indicadorDesconectado: 'Telegram: niet verbonden. Klik om de instellingen te openen.',
+      indicadorError: 'Telegram: fout. Klik om te zien wat er aan de hand is.',
+      errorGuardar: 'De Telegram-wijziging kon niet worden opgeslagen',
+      titulo: 'Telegram',
+      descripcion:
+        'Ontvang meldingen van WolfCore Dev op je telefoon en bedien je services vanuit een privéchat. Er worden geen poorten geopend: de app maakt alleen verbinding met Telegram.',
+      estadoConectado: 'Verbonden',
+      estadoDesconectado: 'Niet verbonden',
+      estadoError: 'Fout',
+      estadoSinConfigurar: 'Niet ingesteld',
+      pasosTitulo: 'Je bot maken (slechts één keer)',
+      paso1: '1. Zoek in Telegram naar @BotFather (met het blauwe vinkje) en stuur /newbot.',
+      paso2:
+        '2. Kies een naam voor de bot en daarna een gebruikersnaam die op “bot” eindigt, bijvoorbeeld mijn_wolfcore_bot.',
+      paso3:
+        '3. @BotFather antwoordt met een token, een regel als 123456789:AAH… Kopieer die. Wie het token heeft, bestuurt de bot: deel het niet.',
+      paso4:
+        '4. Plak het hieronder en klik op “Opslaan en testen”. Het wordt versleuteld op deze computer bewaard en nooit meer getoond.',
+      tokenEtiqueta: 'Bot-token',
+      tokenPlaceholder: '123456789:AAH…',
+      tokenFormato:
+        'Dit lijkt niet op een Telegram-token: cijfers, een dubbele punt en letters, zonder spaties.',
+      guardarProbar: 'Opslaan en testen',
+      cambiar: 'Wijzigen',
+      probar: 'Testen',
+      quitar: 'Token verwijderen',
+      cancelar: 'Annuleren',
+      tokenGuardado: 'Token opgeslagen (versleuteld)',
+      botEs: 'Je bot is @{usuario}.',
+      abrirBot: 'Open t.me/{usuario} in Telegram en stuur /start.',
+      probarOk: 'Telegram antwoordde: de bot @{usuario} werkt.',
+      quitarTitulo: 'Telegram-token verwijderen?',
+      quitarTexto:
+        'Het versleutelde token wordt gewist, de chat ontkoppeld en de bot werkt niet meer. Om hem opnieuw te gebruiken moet je het token opnieuw plakken.',
+      quitarConfirmar: 'Token verwijderen',
+      activo: 'Telegram ingeschakeld',
+      activoAyuda: 'Uitgeschakeld maakt WolfCore Dev geen verbinding met Telegram.',
+    },
     herramientas: {
       pathAbrirVariables: 'Omgevingsvariabelen openen',
     },
