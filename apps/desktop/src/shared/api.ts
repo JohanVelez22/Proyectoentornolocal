@@ -2109,6 +2109,8 @@ export interface ApiEntorno {
       duracionMin: DuracionCompartir,
       proveedor: ProveedorCompartir,
       confirmado: true,
+      /** Usuario y contraseña opcionales (Basic) además del código secreto del enlace. */
+      acceso?: { usuario: string; clave: string } | null,
     ): Promise<EstadoCompartir>;
     /** «Dejar de compartir»: cierra el servidor y el túnel. */
     detener(): Promise<EstadoCompartir>;

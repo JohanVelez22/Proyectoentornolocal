@@ -4786,6 +4786,19 @@ export const en: Textos = {
         `in ${archivos} ${archivos === 1 ? 'file' : 'files'} (${examinados} checked)`,
     },
     compartir: {
+      instaladores:
+        'Programs and installers (.exe, .msi) are also shared even above 8 MB, if they really are one by their content.',
+      navegadorBloquea:
+        "Chrome, Edge and SmartScreen may warn about or block downloading programs (.exe, .msi) from little-known addresses: this is a protection in the downloader's browser, not a fault. The downloader can choose “Keep”, or you can send the program inside a .zip.",
+      clave: {
+        pedir: 'Ask for a user name and password as well as the link',
+        usuario: 'User name',
+        clave: 'Password',
+        generar: 'Generate another',
+        copiar: 'Copy password',
+        ayuda:
+          'Whoever opens the link will see a browser box asking for these details. They travel encrypted through the tunnel (HTTPS) and WolfCore Dev never writes them to the log. Share them by another channel, not together with the link.',
+      },
       explicacionResumen: 'Publishes a folder or file online, read-only and with a temporary link',
       explicacion:
         'Publishes a folder or a file from this computer on the internet with a temporary link. It is read-only: anyone with the link can view and download, not upload or change anything. The link carries a secret code, expires at the time you choose and closes when you quit WolfCore Dev. .env files, keys, the .git folder and sites with real data are never shared.',

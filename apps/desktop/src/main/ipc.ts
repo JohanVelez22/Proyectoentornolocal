@@ -212,6 +212,7 @@ import {
   validarRespaldarNube,
   nombreRespaldoNube,
   fraseRespaldoNube,
+  accesoCompartir,
 } from './validacion';
 
 type MotorBdIpc = ReturnType<typeof motorBd>;
@@ -2443,8 +2444,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.compartir.vista(s.elegidas.exigir(ruta, 'carpeta', 'compartir')),
   'compartir.estado': (n) => n.compartir.estado(),
   'compartir.accesos': (n) => n.compartir.accesos(),
-  'compartir.iniciar': (n, s, ruta, duracion, proveedor, confirmacion) =>
+  'compartir.iniciar': (n, s, ruta, duracion, proveedor, confirmacion, acceso) =>
     n.compartir.iniciar({
+      acceso: accesoCompartir(acceso),
       ruta: s.elegidas.exigir(ruta, 'carpeta', 'compartir'),
       duracionMin: enteroPositivo(duracion, 'duración'),
       proveedor: textoAcotado(proveedor, 1, 40, 'proveedor'),

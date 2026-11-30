@@ -4831,6 +4831,19 @@ export const pt: Textos = {
         `em ${archivos} ${archivos === 1 ? 'arquivo' : 'arquivos'} (${examinados} verificados)`,
     },
     compartir: {
+      instaladores:
+        'Os programas e instaladores (.exe, .msi) também são partilhados mesmo acima de 8 MB, se de facto o forem pelo conteúdo.',
+      navegadorBloquea:
+        'O Chrome, o Edge e o SmartScreen podem avisar ou bloquear o download de programas (.exe, .msi) de endereços pouco conhecidos: é uma proteção do navegador de quem baixa, não uma falha. Quem baixa pode escolher «Manter», ou você pode enviar o programa dentro de um .zip.',
+      clave: {
+        pedir: 'Pedir usuário e senha além do link',
+        usuario: 'Usuário',
+        clave: 'Senha',
+        generar: 'Gerar outra',
+        copiar: 'Copiar senha',
+        ayuda:
+          'Quem abrir o link verá uma caixa do navegador a pedir estes dados. Viajam cifrados pelo túnel (HTTPS) e o WolfCore Dev nunca os escreve no registro. Partilhe-os por outro meio, não junto com o link.',
+      },
       explicacionResumen:
         'Publica uma pasta ou ficheiro na internet, só de leitura e com ligação temporária',
       explicacion:

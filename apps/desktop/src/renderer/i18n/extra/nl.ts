@@ -1506,6 +1506,19 @@ export const nlExtra: TextosParciales = {
       topeBytes: 'De leeslimiet is bereikt: verfijn de zoekopdracht.',
     },
     compartir: {
+      instaladores:
+        'Programma’s en installers (.exe, .msi) worden ook boven 8 MB gedeeld, als ze naar hun inhoud echt zo’n bestand zijn.',
+      navegadorBloquea:
+        "Chrome, Edge en SmartScreen kunnen waarschuwen voor of blokkeren van het downloaden van programma's (.exe, .msi) van onbekende adressen: dat is een beveiliging in de browser van de downloader, geen storing. Die kan «Behouden» kiezen, of u stuurt het programma in een .zip.",
+      clave: {
+        pedir: 'Naast de link ook gebruikersnaam en wachtwoord vragen',
+        usuario: 'Gebruikersnaam',
+        clave: 'Wachtwoord',
+        generar: 'Nieuw genereren',
+        copiar: 'Wachtwoord kopiëren',
+        ayuda:
+          'Wie de link opent, ziet een browservenster dat om deze gegevens vraagt. Ze reizen versleuteld door de tunnel (HTTPS) en WolfCore Dev schrijft ze nooit naar het logboek. Deel ze via een ander kanaal, niet samen met de link.',
+      },
       explicacionResumen:
         'Publiceert een map of bestand op internet, alleen-lezen en met een tijdelijke link',
       explicacion:

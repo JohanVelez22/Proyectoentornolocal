@@ -4954,6 +4954,19 @@ export const fr: Textos = {
         `dans ${archivos} ${archivos === 1 ? 'fichier' : 'fichiers'} (${examinados} examinés)`,
     },
     compartir: {
+      instaladores:
+        "Les programmes et installateurs (.exe, .msi) sont aussi partagés au-delà de 8 Mo, s'ils en sont vraiment par leur contenu.",
+      navegadorBloquea:
+        "Chrome, Edge et SmartScreen peuvent avertir ou bloquer le téléchargement de programmes (.exe, .msi) depuis des adresses peu connues : c'est une protection du navigateur de la personne qui télécharge, pas une panne. Elle peut choisir « Conserver », ou vous pouvez envoyer le programme dans un .zip.",
+      clave: {
+        pedir: "Demander un nom d'utilisateur et un mot de passe en plus du lien",
+        usuario: "Nom d'utilisateur",
+        clave: 'Mot de passe',
+        generar: 'En générer un autre',
+        copiar: 'Copier le mot de passe',
+        ayuda:
+          'Toute personne qui ouvre le lien verra une boîte du navigateur demandant ces informations. Elles voyagent chiffrées par le tunnel (HTTPS) et WolfCore Dev ne les écrit jamais dans le journal. Transmettez-les par un autre canal, pas avec le lien.',
+      },
       explicacionResumen:
         'Publie un dossier ou un fichier sur Internet, en lecture seule et avec un lien temporaire',
       explicacion:

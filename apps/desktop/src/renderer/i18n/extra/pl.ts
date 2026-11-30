@@ -1490,6 +1490,19 @@ export const plExtra: TextosParciales = {
       topeBytes: 'Osiągnięto limit odczytu: zawęź wyszukiwanie.',
     },
     compartir: {
+      instaladores:
+        'Programy i instalatory (.exe, .msi) są udostępniane także powyżej 8 MB, jeśli faktycznie nimi są według zawartości.',
+      navegadorBloquea:
+        'Chrome, Edge i SmartScreen mogą ostrzegać przed pobieraniem programów (.exe, .msi) z mało znanych adresów lub je blokować: to ochrona w przeglądarce pobierającego, a nie usterka. Pobierający może wybrać „Zachowaj”, albo Pan/Pani może wysłać program w pliku .zip.',
+      clave: {
+        pedir: 'Wymagaj nazwy użytkownika i hasła oprócz linku',
+        usuario: 'Nazwa użytkownika',
+        clave: 'Hasło',
+        generar: 'Wygeneruj inne',
+        copiar: 'Kopiuj hasło',
+        ayuda:
+          'Osoba otwierająca link zobaczy okno przeglądarki z prośbą o te dane. Są one przesyłane szyfrowanym tunelem (HTTPS), a WolfCore Dev nigdy nie zapisuje ich w dzienniku. Proszę przekazać je innym kanałem, nie razem z linkiem.',
+      },
       explicacionResumen:
         'Publikuje folder lub plik w internecie, tylko do odczytu i z tymczasowym linkiem',
       explicacion:

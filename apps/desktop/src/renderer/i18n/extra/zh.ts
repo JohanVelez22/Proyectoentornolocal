@@ -1302,6 +1302,18 @@ export const zhExtra: TextosParciales = {
       topeBytes: '已达到读取上限：请缩小搜索范围。',
     },
     compartir: {
+      instaladores: '程序和安装包（.exe、.msi）即使超过 8 MB 也会共享，前提是其内容确实如此。',
+      navegadorBloquea:
+        'Chrome、Edge 和 SmartScreen 可能会对来自不常见地址的程序（.exe、.msi）下载发出警告或予以拦截：这是下载方浏览器的保护机制，并非故障。下载方可选择“保留”，您也可以把程序放进 .zip 再发送。',
+      clave: {
+        pedir: '除链接外还要求用户名和密码',
+        usuario: '用户名',
+        clave: '密码',
+        generar: '重新生成',
+        copiar: '复制密码',
+        ayuda:
+          '打开链接的人会看到浏览器弹出的框，要求输入这些信息。它们通过隧道（HTTPS）加密传输，WolfCore Dev 绝不会写入日志。请通过其他渠道分享，不要与链接一起发送。',
+      },
       explicacionResumen: '将文件夹或文件发布到互联网，只读并使用临时链接',
       explicacion:
         '通过临时链接，在互联网上发布此电脑中的文件夹或文件。内容为只读：拿到链接的任何人都可以查看和下载，但不能上传或更改任何内容。链接带有密钥码，在您选定的时间到期，并在您退出 WolfCore Dev 时关闭。.env 文件、密钥、.git 文件夹和含真实数据的站点永远不会被共享。',

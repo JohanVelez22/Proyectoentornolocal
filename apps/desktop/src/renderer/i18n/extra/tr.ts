@@ -1445,6 +1445,19 @@ export const trExtra: TextosParciales = {
       topeBytes: 'Okuma sınırına ulaşıldı: aramayı daraltın.',
     },
     compartir: {
+      instaladores:
+        'Programlar ve yükleyiciler (.exe, .msi), içeriğiyle gerçekten öyleyse 8 MB’ı aşsalar da paylaşılır.',
+      navegadorBloquea:
+        'Chrome, Edge ve SmartScreen, az bilinen adreslerden program (.exe, .msi) indirmeyi uyarabilir veya engelleyebilir: bu, indiren kişinin tarayıcısının bir korumasıdır, arıza değildir. İndiren kişi «Sakla»yı seçebilir veya siz programı bir .zip içinde gönderebilirsiniz.',
+      clave: {
+        pedir: 'Bağlantıya ek olarak kullanıcı adı ve parola iste',
+        usuario: 'Kullanıcı adı',
+        clave: 'Parola',
+        generar: 'Yenisini üret',
+        copiar: 'Parolayı kopyala',
+        ayuda:
+          'Bağlantıyı açan kişi, bu bilgileri isteyen bir tarayıcı kutusu görür. Bilgiler tünelden (HTTPS) şifreli gider ve WolfCore Dev bunları asla kayda yazmaz. Bağlantıyla birlikte değil, başka bir yolla paylaşın.',
+      },
       explicacionResumen:
         'Bir klasörü veya dosyayı internette yayınlar: salt okunur ve geçici bağlantıyla',
       explicacion:

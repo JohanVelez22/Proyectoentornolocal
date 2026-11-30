@@ -1496,6 +1496,19 @@ export const itExtra: TextosParciales = {
       topeBytes: 'È stato raggiunto il limite di lettura: restringa la ricerca.',
     },
     compartir: {
+      instaladores:
+        'Anche i programmi e gli installer (.exe, .msi) si condividono oltre 8 MB, se lo sono davvero per contenuto.',
+      navegadorBloquea:
+        'Chrome, Edge e SmartScreen possono avvisare o bloccare il download di programmi (.exe, .msi) da indirizzi poco noti: è una protezione del browser di chi scarica, non un guasto. Chi scarica può scegliere «Mantieni», oppure lei può inviare il programma in un .zip.',
+      clave: {
+        pedir: 'Richiedi nome utente e password oltre al link',
+        usuario: 'Nome utente',
+        clave: 'Password',
+        generar: "Generane un'altra",
+        copiar: 'Copia password',
+        ayuda:
+          'Chi apre il link vedrà una finestra del browser che chiede questi dati. Viaggiano cifrati attraverso il tunnel (HTTPS) e WolfCore Dev non li scrive mai nel registro. Li condivida con un altro canale, non insieme al link.',
+      },
       explicacionResumen:
         'Pubblica una cartella o un file su Internet, in sola lettura e con un link temporaneo',
       explicacion:

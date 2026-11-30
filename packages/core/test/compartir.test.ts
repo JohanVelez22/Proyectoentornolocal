@@ -160,6 +160,42 @@ describe('confirmación y datos', () => {
   });
 });
 
+describe('usuario y contraseña opcionales (G1)', () => {
+  const ACC = { usuario: 'ana', clave: 'Cl4ve-larga-123' };
+
+  it('con acceso, el enlace pide Basic y el estado lo lleva; sin él, nada cambia', async () => {
+    const e = await iniciar(compartido, { acceso: ACC });
+    expect(e.acceso).toEqual(ACC);
+    expect((await pedir(e.url!)).codigo).toBe(401);
+    await c.detener();
+    const sin = await iniciar();
+    expect(sin.acceso).toBeNull();
+    expect((await pedir(sin.url!)).codigo).toBe(200);
+  });
+
+  it('rechaza usuarios y contraseñas no válidos sin abrir nada', async () => {
+    for (const acceso of [
+      { usuario: '', clave: ACC.clave },
+      { usuario: 'a:b', clave: ACC.clave },
+      { usuario: 'ana', clave: 'corta' },
+      { usuario: 'ana', clave: 'con\nsalto-largo' },
+      { usuario: 'x'.repeat(65), clave: ACC.clave },
+      { usuario: 'ana', clave: 12345678 },
+    ] as unknown[]) {
+      expect(await codigoDe(iniciar(compartido, { acceso: acceso as never }))).toBe(
+        'ia.argumento_invalido',
+      );
+    }
+    expect(tuneles).toHaveLength(0);
+  });
+
+  it('la clave no aparece en el registro de accesos', async () => {
+    const e = await iniciar(compartido, { acceso: ACC });
+    await pedir(e.url!);
+    expect(JSON.stringify(accesos)).not.toContain(ACC.clave);
+  });
+});
+
 describe('ciclo de vida', () => {
   it('inicia, da la URL con el token y registra el vencimiento', async () => {
     const e = await iniciar();

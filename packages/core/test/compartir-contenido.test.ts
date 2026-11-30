@@ -98,7 +98,7 @@ describe('tipoDe', () => {
     }
   });
   it('lo desconocido es octet-stream y se descarga', () => {
-    expect(tipoDe('a.exe')).toEqual({ tipo: 'application/octet-stream', descarga: true });
+    expect(tipoDe('a.xyz')).toEqual({ tipo: 'application/octet-stream', descarga: true });
     expect(tipoDe('sinextension')).toEqual({ tipo: 'application/octet-stream', descarga: true });
     // sin heredar del prototipo
     expect(tipoDe('a.constructor').tipo).toBe('application/octet-stream');

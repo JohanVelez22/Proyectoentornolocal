@@ -1530,6 +1530,19 @@ export const deExtra: TextosParciales = {
       topeBytes: 'Die Lesegrenze wurde erreicht: Engen Sie die Suche ein.',
     },
     compartir: {
+      instaladores:
+        'Programme und Installer (.exe, .msi) werden auch über 8 MB geteilt, wenn sie nach ihrem Inhalt wirklich welche sind.',
+      navegadorBloquea:
+        'Chrome, Edge und SmartScreen können beim Herunterladen von Programmen (.exe, .msi) von unbekannten Adressen warnen oder blockieren: Das ist ein Schutz im Browser des Herunterladenden, kein Fehler. Diese Person kann „Behalten“ wählen, oder Sie senden das Programm in einer .zip-Datei.',
+      clave: {
+        pedir: 'Zusätzlich zum Link Benutzername und Passwort verlangen',
+        usuario: 'Benutzername',
+        clave: 'Passwort',
+        generar: 'Neues erzeugen',
+        copiar: 'Passwort kopieren',
+        ayuda:
+          'Wer den Link öffnet, sieht ein Browserfenster, das diese Daten abfragt. Sie werden verschlüsselt über den Tunnel (HTTPS) übertragen, und WolfCore Dev schreibt sie nie ins Protokoll. Geben Sie sie über einen anderen Kanal weiter, nicht zusammen mit dem Link.',
+      },
       explicacionResumen:
         'Veröffentlicht einen Ordner oder eine Datei im Internet, schreibgeschützt und mit temporärem Link',
       explicacion:

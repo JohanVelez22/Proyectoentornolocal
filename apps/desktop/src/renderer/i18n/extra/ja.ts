@@ -1461,6 +1461,19 @@ export const jaExtra: TextosParciales = {
       topeBytes: '読み取りの上限に達しました。検索範囲を絞ってください。',
     },
     compartir: {
+      instaladores:
+        'プログラムやインストーラー（.exe、.msi）は、内容が実際にそうであれば、8 MB を超えても共有されます。',
+      navegadorBloquea:
+        'Chrome、Edge、SmartScreen は、あまり知られていないアドレスからのプログラム（.exe、.msi）のダウンロードを警告またはブロックすることがあります。これはダウンロードする側のブラウザーの保護機能であり、故障ではありません。相手は「保持」を選べます。または .zip に入れて送ることもできます。',
+      clave: {
+        pedir: 'リンクに加えてユーザー名とパスワードを要求する',
+        usuario: 'ユーザー名',
+        clave: 'パスワード',
+        generar: '別のものを生成',
+        copiar: 'パスワードをコピー',
+        ayuda:
+          'リンクを開いた人には、これらの情報を求めるブラウザーのダイアログが表示されます。情報はトンネル（HTTPS）経由で暗号化されて送られ、WolfCore Dev がログに書き込むことはありません。リンクとは別の方法で共有してください。',
+      },
       explicacionResumen:
         'フォルダーやファイルを読み取り専用の一時リンクでインターネットに公開します',
       explicacion:

@@ -682,8 +682,8 @@ const api: ApiEntorno = {
     vista: (ruta) => invocar('compartir.vista', ruta),
     estado: () => invocar('compartir.estado'),
     accesos: () => invocar('compartir.accesos'),
-    iniciar: (ruta, duracion, proveedor, confirmado) =>
-      invocar('compartir.iniciar', ruta, duracion, proveedor, confirmado),
+    iniciar: (ruta, duracion, proveedor, confirmado, acceso) =>
+      invocar('compartir.iniciar', ruta, duracion, proveedor, confirmado, acceso),
     detener: () => invocar('compartir.detener'),
   },
   captura: {

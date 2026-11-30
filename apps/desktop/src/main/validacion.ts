@@ -2460,3 +2460,14 @@ export function datosRegion(v: unknown): {
   if (o.url !== undefined && o.url !== '') res.url = textoAcotado(o.url, 1, 2048, 'url');
   return res;
 }
+
+/** Usuario y contraseña opcionales de Compartir (G1): claves cerradas; el núcleo valida el contenido. */
+export function accesoCompartir(v: unknown): { usuario: string; clave: string } | null {
+  if (v === undefined || v === null) return null;
+  const o = objetoPlano<Record<string, unknown>>(v, 'acceso');
+  soloClaves(o, ['usuario', 'clave'], 'acceso');
+  return {
+    usuario: textoAcotado(o.usuario, 1, 64, 'usuario'),
+    clave: textoAcotado(o.clave, 1, 128, 'contraseña'),
+  };
+}

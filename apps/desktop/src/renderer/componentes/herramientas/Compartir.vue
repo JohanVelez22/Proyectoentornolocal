@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { Copy, FolderOpenOutline, ShareSocial, Stop } from '@vicons/ionicons5';
-import { NAlert, NButton, NIcon, NInput, NModal, NRadioButton, NRadioGroup } from 'naive-ui';
+import {
+  NAlert,
+  NButton,
+  NCheckbox,
+  NIcon,
+  NInput,
+  NModal,
+  NRadioButton,
+  NRadioGroup,
+} from 'naive-ui';
 import AvisoPlegable from '../AvisoPlegable.vue';
 import QRCode from 'qrcode';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -36,6 +45,10 @@ const duracion = ref<DuracionCompartir>(60);
 const proveedor = ref<ProveedorCompartir>('cloudflare-rapido');
 const ngrokListo = ref(false);
 const confirmando = ref(false);
+/** Usuario y contraseña opcionales (Basic): se generan aquí y la persona puede cambiarlos. */
+const conClave = ref(false);
+const usuario = ref('wolfcore');
+const clave = ref(generarClave());
 /** Lo que el núcleo publicaría con lo elegido (su ruta real), antes de confirmar. */
 const vista = ref<{ real: string; difiere: boolean } | null>(null);
 const qr = ref<string | null>(null);
@@ -43,6 +56,23 @@ const ahora = ref(Date.now());
 const botonCancelar = ref<InstanceType<typeof NButton> | null>(null);
 let bajas: Array<() => void> = [];
 let reloj: ReturnType<typeof setInterval> | null = null;
+
+/** Contraseña aleatoria de 16 caracteres sin signos confusos (Web Crypto de la ventana). */
+function generarClave(): string {
+  const alfabeto = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const azar = crypto.getRandomValues(new Uint32Array(16));
+  return Array.from(azar, (n) => alfabeto[n % alfabeto.length]).join('');
+}
+
+const accesoValido = computed(
+  () =>
+    !conClave.value ||
+    (usuario.value.length >= 1 &&
+      usuario.value.length <= 64 &&
+      !usuario.value.includes(':') &&
+      clave.value.length >= 8 &&
+      clave.value.length <= 128),
+);
 
 const fase = computed(() => estado.value?.fase ?? 'inactiva');
 const activa = computed(() => fase.value === 'activa');
@@ -130,7 +160,13 @@ async function compartir(): Promise<void> {
   if (!e) return;
   confirmando.value = false;
   const r = await ejecutar('compartir', () =>
-    api().compartir.iniciar(e.ruta, duracion.value, proveedor.value, true),
+    api().compartir.iniciar(
+      e.ruta,
+      duracion.value,
+      proveedor.value,
+      true,
+      conClave.value ? { usuario: usuario.value, clave: clave.value } : null,
+    ),
   );
   if (r) estado.value = r;
 }
@@ -146,6 +182,12 @@ async function copiar(): Promise<void> {
   await ejecutar('copiar', () => api().sistema.copiar(url), { exito: textos.acciones.copiado });
 }
 
+async function copiarClave(): Promise<void> {
+  const c = estado.value?.acceso?.clave;
+  if (!c) return;
+  await ejecutar('copiar', () => api().sistema.copiar(c), { exito: textos.acciones.copiado });
+}
+
 const hora = (ms: number): string => formatearFecha(ms, { timeStyle: 'medium' });
 const recientes = computed(() => [...accesos.value].reverse());
 </script>
@@ -153,7 +195,8 @@ const recientes = computed(() => [...accesos.value].reverse());
 <template>
   <div class="herr compartir">
     <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
-    <p class="herr-tenue">{{ t.grandes }}</p>
+    <p class="herr-tenue">{{ t.grandes }} {{ t.instaladores }}</p>
+    <p class="herr-tenue" data-testid="compartir-navegador">{{ t.navegadorBloquea }}</p>
     <NAlert type="warning" :show-icon="false" data-testid="compartir-comprimidos">{{
       t.comprimidos
     }}</NAlert>
@@ -199,10 +242,27 @@ const recientes = computed(() => [...accesos.value].reverse());
         </NRadioGroup>
         <p v-if="!ngrokListo" class="herr-tenue">{{ t.ngrokSinToken }}</p>
 
+        <NCheckbox v-model:checked="conClave" data-testid="compartir-con-clave">{{
+          t.clave.pedir
+        }}</NCheckbox>
+        <div v-if="conClave" class="herr-fila" data-testid="compartir-clave-campos">
+          <NInput v-model:value="usuario" :placeholder="t.clave.usuario" :maxlength="64" />
+          <NInput
+            v-model:value="clave"
+            type="password"
+            show-password-on="click"
+            :placeholder="t.clave.clave"
+            :maxlength="128"
+          />
+          <NButton secondary @click="clave = generarClave()">{{ t.clave.generar }}</NButton>
+        </div>
+        <p v-if="conClave" class="herr-tenue">{{ t.clave.ayuda }}</p>
+
         <div class="herr-fila">
           <NButton
             type="primary"
             :loading="ocupado('compartir')"
+            :disabled="!accesoValido"
             data-testid="compartir-iniciar"
             @click="abrirConfirmacion"
           >
@@ -258,6 +318,13 @@ const recientes = computed(() => [...accesos.value].reverse());
                 ></template>
                 {{ t.copiar }}
               </NButton>
+            </div>
+            <div v-if="estado?.acceso" class="herr-fila" data-testid="compartir-acceso">
+              <span class="herr-tenue">{{ t.clave.usuario }}:</span>
+              <code>{{ estado.acceso.usuario }}</code>
+              <span class="herr-tenue">{{ t.clave.clave }}:</span>
+              <code>{{ estado.acceso.clave }}</code>
+              <NButton size="small" secondary @click="copiarClave">{{ t.clave.copiar }}</NButton>
             </div>
             <div class="herr-fila">
               <NButton

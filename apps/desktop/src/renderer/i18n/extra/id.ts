@@ -1446,6 +1446,19 @@ export const idExtra: TextosParciales = {
       topeBytes: 'Batas pembacaan tercapai: persempit pencarian.',
     },
     compartir: {
+      instaladores:
+        'Program dan penginstal (.exe, .msi) juga dibagikan meski lebih dari 8 MB, jika isinya memang demikian.',
+      navegadorBloquea:
+        'Chrome, Edge, dan SmartScreen dapat memperingatkan atau memblokir unduhan program (.exe, .msi) dari alamat yang kurang dikenal: ini perlindungan di peramban pengunduh, bukan kerusakan. Pengunduh dapat memilih «Simpan», atau Anda dapat mengirim program di dalam .zip.',
+      clave: {
+        pedir: 'Minta nama pengguna dan kata sandi selain tautan',
+        usuario: 'Nama pengguna',
+        clave: 'Kata sandi',
+        generar: 'Buat yang lain',
+        copiar: 'Salin kata sandi',
+        ayuda:
+          'Siapa pun yang membuka tautan akan melihat kotak peramban yang meminta data ini. Data dikirim terenkripsi melalui terowongan (HTTPS) dan WolfCore Dev tidak pernah menuliskannya ke log. Bagikan lewat saluran lain, bukan bersama tautan.',
+      },
       explicacionResumen:
         'Memublikasikan folder atau berkas ke internet, hanya-baca dan dengan tautan sementara',
       explicacion:

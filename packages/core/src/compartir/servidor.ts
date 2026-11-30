@@ -75,6 +75,12 @@ export interface OpcionesServidor {
    * no haya corrido (p. ej. tras suspender el equipo).
    */
   expira?: number;
+  /**
+   * Usuario y contraseña opcionales (Basic). Solo tiene sentido tras un túnel HTTPS: sin ellos la
+   * dirección con el token es todo el acceso. La comparación es de tiempo constante y la clave
+   * nunca llega al registro de accesos.
+   */
+  autenticacion?: { usuario: string; clave: string };
 }
 
 const CABECERAS_COMUNES: Record<string, string> = {
@@ -85,6 +91,18 @@ const CABECERAS_COMUNES: Record<string, string> = {
   'Cross-Origin-Resource-Policy': 'same-origin',
 };
 const CSP_LISTADO = "default-src 'none'; style-src 'unsafe-inline'";
+
+/** Credenciales de una cabecera `Authorization: Basic …` o null si no es una válida. */
+function credencialesBasic(
+  v: string | string[] | undefined,
+): { usuario: string; clave: string } | null {
+  const t = Array.isArray(v) ? v[0] : v;
+  const m = t ? /^Basic ([A-Za-z0-9+/=]{1,1024})$/.exec(t) : null;
+  if (!m) return null;
+  const texto = Buffer.from(m[1]!, 'base64').toString('utf8');
+  const i = texto.indexOf(':');
+  return i < 0 ? null : { usuario: texto.slice(0, i), clave: texto.slice(i + 1) };
+}
 
 function igualTiempoConstante(a: string, b: string): boolean {
   const ha = createHash('sha256').update(a).digest();
@@ -197,6 +215,17 @@ export class ServidorCompartir {
 
       if (metodo !== 'GET' && metodo !== 'HEAD') {
         return vacia(405, '/', { Allow: 'GET, HEAD' });
+      }
+      if (o.autenticacion) {
+        const c = credencialesBasic(req.headers.authorization);
+        // Se comparan siempre las dos partes (sin cortocircuito) y en tiempo constante.
+        const okUsuario = igualTiempoConstante(c?.usuario ?? '', o.autenticacion.usuario);
+        const okClave = igualTiempoConstante(c?.clave ?? '', o.autenticacion.clave);
+        if (!c || !okUsuario || !okClave) {
+          return vacia(401, '/', {
+            'WWW-Authenticate': 'Basic realm="WolfCore Dev", charset="UTF-8"',
+          });
+        }
       }
       if (resto === '') return vacia(302, '/', { Location: `/${o.token}/` });
 

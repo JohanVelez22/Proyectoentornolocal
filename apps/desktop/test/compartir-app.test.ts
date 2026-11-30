@@ -68,6 +68,7 @@ describe('IPC de Compartir (D52)', () => {
       duracionMin: 60,
       proveedor: 'cloudflare-rapido',
       confirmado: true,
+      acceso: null,
     });
   });
 
@@ -160,7 +161,7 @@ describe('Compartir: lo que no debe existir', () => {
     expect(f).toMatch(/compartir-cancelar-inicio/);
     expect(f).toMatch(/:auto-focus="false"/);
     expect(f).toMatch(
-      /api\(\)\.compartir\.iniciar\(e\.ruta, duracion\.value, proveedor\.value, true\)/,
+      /api\(\)\s*\.compartir\.iniciar\(\s*e\.ruta,\s*duracion\.value,\s*proveedor\.value,\s*true,/,
     );
   });
 });

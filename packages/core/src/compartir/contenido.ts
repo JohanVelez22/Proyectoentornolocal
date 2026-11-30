@@ -106,6 +106,15 @@ const BINARIOS_GRANDES = new Set([
   '7z',
   'pdf',
   'gz',
+  // Instaladores y ejecutables (G1): solo si la firma del archivo coincide; siempre se descargan.
+  'exe',
+  'msi',
+  'rar',
+  'xz',
+  'bz2',
+  'docx',
+  'xlsx',
+  'pptx',
 ]);
 export const esBinarioGrande = (nombre: string): boolean =>
   BINARIOS_GRANDES.has(path.extname(nombre).slice(1).toLowerCase());
@@ -156,6 +165,20 @@ export function firmaCoincide(nombre: string, b: Buffer): boolean {
       return bytes(b, 0, [0x50, 0x4b, 0x03, 0x04]) || bytes(b, 0, [0x50, 0x4b, 0x05, 0x06]);
     case 'gz':
       return bytes(b, 0, [0x1f, 0x8b]);
+    case 'exe':
+      return ascii(b, 0, 'MZ');
+    case 'msi':
+      return bytes(b, 0, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
+    case 'rar':
+      return ascii(b, 0, 'Rar!');
+    case 'xz':
+      return bytes(b, 0, [0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x00]);
+    case 'bz2':
+      return ascii(b, 0, 'BZh');
+    case 'docx':
+    case 'xlsx':
+    case 'pptx':
+      return bytes(b, 0, [0x50, 0x4b, 0x03, 0x04]);
     case '7z':
       return bytes(b, 0, [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c]);
     case 'pdf':
@@ -272,6 +295,14 @@ const DESCARGA: Record<string, string> = {
   gz: 'application/gzip',
   tar: 'application/x-tar',
   '7z': 'application/x-7z-compressed',
+  exe: 'application/vnd.microsoft.portable-executable',
+  msi: 'application/x-msi',
+  rar: 'application/vnd.rar',
+  xz: 'application/x-xz',
+  bz2: 'application/x-bzip2',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 };
 
 export interface TipoServido {
