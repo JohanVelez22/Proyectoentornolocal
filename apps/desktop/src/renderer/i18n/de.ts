@@ -2331,8 +2331,9 @@ export const de: TextosParciales = {
       'Der FTP-Server ist ausgeschaltet: Niemand kann sich verbinden, bis Sie ihn einschalten.',
     encender: 'FTP einschalten',
     urlEtiqueta: 'Adresse',
-    urlAyuda: 'Die Adresse enthält nicht das Passwort: Es wird beim Verbinden abgefragt.',
-    abrirUrl: 'In einem FTP-Client öffnen',
+    urlAyuda:
+      'Die Adresse enthält das Passwort nicht: Es wird beim Verbinden abgefragt. Bei FileZilla oder WinSCP verwenden Sie Server, Port, Benutzer und Passwort von oben (FTP-Protokoll).',
+    abrirUrl: 'Im Datei-Explorer öffnen',
     copiarUrl: 'FTP-Adresse kopieren',
     verQr: 'QR-Code der Adresse anzeigen',
     qrTitulo: 'FTP-Adresse dieser Website',

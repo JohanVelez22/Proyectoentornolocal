@@ -2286,8 +2286,9 @@ export const it: TextosParciales = {
     servidorApagado: 'Il server FTP è spento: nessuno potrà connettersi finché non lo avvia.',
     encender: 'Avviare FTP',
     urlEtiqueta: 'Indirizzo',
-    urlAyuda: "L'indirizzo non include la password: viene richiesta al momento della connessione.",
-    abrirUrl: 'Aprire in un client FTP',
+    urlAyuda:
+      "L'indirizzo non include la password: viene richiesta al momento della connessione. Se preferisce FileZilla o WinSCP, usi il server, la porta, l'utente e la password sopra (protocollo FTP).",
+    abrirUrl: 'Apri in Esplora file',
     copiarUrl: "Copiare l'indirizzo FTP",
     verQr: "Mostrare il codice QR dell'indirizzo",
     qrTitulo: 'Indirizzo FTP di questo sito',

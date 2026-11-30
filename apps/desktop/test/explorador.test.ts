@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { abrirRecursoEnExplorador, rutaExplorer } from '../src/main/explorador';
+import {
+  abrirFtpEnExplorador,
+  abrirRecursoEnExplorador,
+  rutaExplorer,
+} from '../src/main/explorador';
 
 /** D53: el lanzador es un doble; ninguna prueba abre el Explorador de verdad. */
 const ENTORNO = { SystemRoot: 'C:\\Windows' } as NodeJS.ProcessEnv;
@@ -34,6 +38,32 @@ describe('abrir un recurso de red con explorer.exe (D53)', () => {
       expect(() => abrirRecursoEnExplorador(mala, lanzar, ENTORNO), String(mala)).toThrowError(
         expect.objectContaining({ codigo: 'red.recurso_no_valido' }),
       );
+    }
+    expect(lanzar).not.toHaveBeenCalled();
+  });
+});
+
+describe('abrir el FTP del sitio en el Explorador (G1c)', () => {
+  it('usa explorer.exe por ruta absoluta con la dirección FTP como único argumento', () => {
+    const lanzar = vi.fn();
+    abrirFtpEnExplorador('ftp://sitio@127.0.0.1:2121/', lanzar, ENTORNO);
+    expect(lanzar).toHaveBeenCalledExactlyOnceWith('C:\\Windows\\explorer.exe', [
+      'ftp://sitio@127.0.0.1:2121/',
+    ]);
+  });
+
+  it('revalida: solo ftp con usuario, IPv4 y puerto, sin clave ni opciones', () => {
+    const lanzar = vi.fn();
+    for (const mala of [
+      'https://ejemplo.com',
+      'ftp://127.0.0.1:2121/',
+      'ftp://u:clave@127.0.0.1:2121/',
+      '/e,C:\\Windows',
+      'ftp://u@host.com:21/',
+      '',
+      42,
+    ]) {
+      expect(() => abrirFtpEnExplorador(mala, lanzar, ENTORNO)).toThrow();
     }
     expect(lanzar).not.toHaveBeenCalled();
   });

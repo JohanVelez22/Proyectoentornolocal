@@ -2769,8 +2769,9 @@ export const es = {
     servidorApagado: 'El servidor FTP está apagado: nadie podrá conectarse hasta que lo encienda.',
     encender: 'Encender FTP',
     urlEtiqueta: 'Dirección',
-    urlAyuda: 'La dirección no incluye la clave: se pide al conectarse.',
-    abrirUrl: 'Abrir en un cliente FTP',
+    urlAyuda:
+      'La dirección no incluye la clave: se pide al conectarse. Si prefiere FileZilla o WinSCP, use el servidor, el puerto, el usuario y la clave de arriba (protocolo FTP).',
+    abrirUrl: 'Abrir en el Explorador de archivos',
     copiarUrl: 'Copiar la dirección FTP',
     verQr: 'Mostrar el código QR de la dirección',
     qrTitulo: 'Dirección FTP de este sitio',

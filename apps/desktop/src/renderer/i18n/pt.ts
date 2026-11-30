@@ -2773,8 +2773,9 @@ export const pt: Textos = {
     servidorApagado: 'O servidor FTP está desligado: ninguém poderá se conectar até você ligá-lo.',
     encender: 'Ligar o FTP',
     urlEtiqueta: 'Endereço',
-    urlAyuda: 'O endereço não inclui a senha: ela é pedida ao conectar.',
-    abrirUrl: 'Abrir num cliente FTP',
+    urlAyuda:
+      'O endereço não inclui a senha: é pedida ao ligar. Se preferir o FileZilla ou o WinSCP, use o servidor, a porta, o usuário e a senha acima (protocolo FTP).',
+    abrirUrl: 'Abrir no Explorador de Arquivos',
     copiarUrl: 'Copiar o endereço FTP',
     verQr: 'Mostrar o código QR do endereço',
     qrTitulo: 'Endereço FTP deste site',

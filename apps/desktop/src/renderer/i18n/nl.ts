@@ -2305,8 +2305,9 @@ export const nl: TextosParciales = {
       'De FTP-server is uitgeschakeld: niemand kan verbinding maken totdat u deze inschakelt.',
     encender: 'FTP inschakelen',
     urlEtiqueta: 'Adres',
-    urlAyuda: 'Het adres bevat niet het wachtwoord: dit wordt gevraagd bij het verbinden.',
-    abrirUrl: 'Openen in een FTP-client',
+    urlAyuda:
+      'Het adres bevat het wachtwoord niet: het wordt gevraagd bij het verbinden. Gebruikt u liever FileZilla of WinSCP, gebruik dan de server, poort, gebruiker en het wachtwoord hierboven (FTP-protocol).',
+    abrirUrl: 'Openen in Verkenner',
     copiarUrl: 'FTP-adres kopiëren',
     verQr: 'QR-code van het adres tonen',
     qrTitulo: 'FTP-adres van deze site',

@@ -2228,8 +2228,9 @@ export const tr: TextosParciales = {
     servidorApagado: 'FTP sunucusu kapalı: başlatana kadar kimse bağlanamaz.',
     encender: 'FTP’yi başlat',
     urlEtiqueta: 'Adres',
-    urlAyuda: 'Adres parolayı içermez: bağlanırken istenir.',
-    abrirUrl: 'FTP istemcisinde aç',
+    urlAyuda:
+      'Adres parolayı içermez: bağlanırken sorulur. FileZilla veya WinSCP tercih ederseniz yukarıdaki sunucu, bağlantı noktası, kullanıcı ve parolayı kullanın (FTP protokolü).',
+    abrirUrl: "Dosya Gezgini'nde aç",
     copiarUrl: 'FTP adresini kopyala',
     verQr: 'Adresin QR kodunu göster',
     qrTitulo: 'Bu sitenin FTP adresi',

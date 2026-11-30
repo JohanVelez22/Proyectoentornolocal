@@ -2855,8 +2855,9 @@ export const fr: Textos = {
       'Le serveur FTP est éteint : personne ne pourra se connecter tant que vous ne l’aurez pas allumé.',
     encender: 'Allumer le FTP',
     urlEtiqueta: 'Adresse',
-    urlAyuda: 'L’adresse n’inclut pas le mot de passe : il est demandé à la connexion.',
-    abrirUrl: 'Ouvrir dans un client FTP',
+    urlAyuda:
+      "L'adresse n'inclut pas le mot de passe : il est demandé à la connexion. Si vous préférez FileZilla ou WinSCP, utilisez le serveur, le port, l'utilisateur et le mot de passe ci-dessus (protocole FTP).",
+    abrirUrl: "Ouvrir dans l'Explorateur de fichiers",
     copiarUrl: 'Copier l’adresse FTP',
     verQr: 'Afficher le code QR de l’adresse',
     qrTitulo: 'Adresse FTP de ce site',

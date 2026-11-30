@@ -2749,8 +2749,9 @@ export const en: Textos = {
     servidorApagado: 'The FTP server is stopped: nobody can connect until you start it.',
     encender: 'Start FTP',
     urlEtiqueta: 'Address',
-    urlAyuda: 'The address does not include the password: it is asked for when connecting.',
-    abrirUrl: 'Open in an FTP client',
+    urlAyuda:
+      'The address does not include the password: it is asked for when connecting. If you prefer FileZilla or WinSCP, use the server, port, user and password above (FTP protocol).',
+    abrirUrl: 'Open in File Explorer',
     copiarUrl: 'Copy the FTP address',
     verQr: 'Show the QR code of the address',
     qrTitulo: 'FTP address of this site',

@@ -2259,8 +2259,9 @@ export const id: TextosParciales = {
       'Server FTP sedang mati: tidak ada yang dapat terhubung sebelum Anda menyalakannya.',
     encender: 'Nyalakan FTP',
     urlEtiqueta: 'Alamat',
-    urlAyuda: 'Alamat ini tidak menyertakan kata sandi: kata sandi akan diminta saat terhubung.',
-    abrirUrl: 'Buka di klien FTP',
+    urlAyuda:
+      'Alamat tidak menyertakan kata sandi: akan ditanyakan saat terhubung. Jika Anda lebih suka FileZilla atau WinSCP, gunakan server, port, pengguna, dan kata sandi di atas (protokol FTP).',
+    abrirUrl: 'Buka di File Explorer',
     copiarUrl: 'Salin alamat FTP',
     verQr: 'Tampilkan kode QR alamat',
     qrTitulo: 'Alamat FTP situs ini',

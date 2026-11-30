@@ -2311,8 +2311,9 @@ export const pl: TextosParciales = {
       'Serwer FTP jest wyłączony — nikt nie będzie mógł się połączyć, dopóki nie zostanie uruchomiony.',
     encender: 'Uruchom FTP',
     urlEtiqueta: 'Adres',
-    urlAyuda: 'Adres nie zawiera hasła — jest ono wymagane przy nawiązywaniu połączenia.',
-    abrirUrl: 'Otwórz w kliencie FTP',
+    urlAyuda:
+      'Adres nie zawiera hasła: jest ono pytane przy łączeniu. Jeśli woli Pan/Pani FileZilla lub WinSCP, proszę użyć serwera, portu, użytkownika i hasła powyżej (protokół FTP).',
+    abrirUrl: 'Otwórz w Eksploratorze plików',
     copiarUrl: 'Kopiuj adres FTP',
     verQr: 'Pokaż kod QR adresu',
     qrTitulo: 'Adres FTP tej strony',

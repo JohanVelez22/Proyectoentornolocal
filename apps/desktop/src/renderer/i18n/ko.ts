@@ -2234,8 +2234,9 @@ export const ko: TextosParciales = {
     servidorApagado: 'FTP 서버가 꺼져 있습니다. 서버를 켜기 전까지는 아무도 연결할 수 없습니다.',
     encender: 'FTP 켜기',
     urlEtiqueta: '주소',
-    urlAyuda: '주소에는 비밀번호가 포함되지 않으며 연결 시 입력하게 됩니다.',
-    abrirUrl: 'FTP 클라이언트에서 열기',
+    urlAyuda:
+      '주소에는 비밀번호가 포함되지 않으며 연결할 때 묻습니다. FileZilla나 WinSCP를 사용하려면 위의 서버, 포트, 사용자, 비밀번호를 사용하세요(FTP 프로토콜).',
+    abrirUrl: '파일 탐색기에서 열기',
     copiarUrl: 'FTP 주소 복사',
     verQr: '주소의 QR 코드 표시',
     qrTitulo: '이 사이트의 FTP 주소',

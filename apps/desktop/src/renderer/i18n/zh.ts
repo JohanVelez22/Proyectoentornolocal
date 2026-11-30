@@ -2027,8 +2027,9 @@ export const zh: TextosParciales = {
     servidorApagado: 'FTP 服务器已关闭：在您启动之前，任何人都无法连接。',
     encender: '启动 FTP',
     urlEtiqueta: '地址',
-    urlAyuda: '地址中不包含密码：连接时会提示输入。',
-    abrirUrl: '在 FTP 客户端中打开',
+    urlAyuda:
+      '该地址不包含密码：连接时会询问。如果您更喜欢 FileZilla 或 WinSCP，请使用上方的服务器、端口、用户名和密码（FTP 协议）。',
+    abrirUrl: '在文件资源管理器中打开',
     copiarUrl: '复制 FTP 地址',
     verQr: '显示地址的二维码',
     qrTitulo: '此站点的 FTP 地址',

@@ -52,7 +52,7 @@ import {
 import { carpetaExistente, urlAbrible, urlHttp } from './validacion';
 import { abrirActivacionWindows } from './activacionWindows';
 import { abrirGrabadora } from './grabadora';
-import { abrirRecursoEnExplorador } from './explorador';
+import { abrirFtpEnExplorador, abrirRecursoEnExplorador } from './explorador';
 import { imprimirHtmlAPdf } from './conversorPdf';
 import { crearEjecutorUtilityProcess } from './conversorProceso';
 import { crearEjecutorDiffUtilityProcess } from './diffProceso';
@@ -116,20 +116,12 @@ const sistema: ApiSistema = {
   },
   async abrirUrl(url) {
     const segura = urlAbrible(url);
-    try {
-      await shell.openExternal(segura);
-    } catch (e) {
-      // Sin cliente asociado al esquema ftp:// el sistema rechaza la apertura.
-      if (segura.startsWith('ftp:')) {
-        throw new ErrorWolf(
-          'sistema.sin_cliente_ftp',
-          'No hay un cliente FTP asociado en este equipo. Instale uno (por ejemplo FileZilla) o copie la dirección.',
-          undefined,
-          { cause: e },
-        );
-      }
-      throw e;
+    // ftp:// va al Explorador de archivos: el navegador por omisión se queda en blanco.
+    if (segura.startsWith('ftp:')) {
+      abrirFtpEnExplorador(segura);
+      return;
     }
+    await shell.openExternal(segura);
   },
   abrirGrabadora: () => abrirGrabadora(process.platform, (uri) => shell.openExternal(uri)),
   abrirActivacionWindows: () =>

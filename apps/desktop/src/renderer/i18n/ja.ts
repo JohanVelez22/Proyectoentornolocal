@@ -2273,8 +2273,9 @@ export const ja: TextosParciales = {
     servidorApagado: 'FTP サーバーが停止中です。起動するまで誰も接続できません。',
     encender: 'FTP を起動',
     urlEtiqueta: 'アドレス',
-    urlAyuda: 'アドレスにパスワードは含まれません。接続時に入力します。',
-    abrirUrl: 'FTP クライアントで開く',
+    urlAyuda:
+      'アドレスにはパスワードが含まれません。接続時に入力を求められます。FileZilla や WinSCP を使う場合は、上のサーバー、ポート、ユーザー、パスワードを使用してください（FTP プロトコル）。',
+    abrirUrl: 'エクスプローラーで開く',
     copiarUrl: 'FTP アドレスをコピー',
     verQr: 'アドレスのQRコードを表示',
     qrTitulo: 'このサイトの FTP アドレス',

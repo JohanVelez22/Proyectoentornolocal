@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { win32 } from 'node:path';
 import { raizSistema, validarRutaRecursoRed } from '@pel/core';
+import { urlFtpSegura } from './validacion';
 
 /**
  * Abre una carpeta compartida de otro equipo (D53, «Mi red») con `explorer.exe` por su ruta
@@ -32,4 +33,18 @@ export function abrirRecursoEnExplorador(
   entorno: NodeJS.ProcessEnv = process.env,
 ): void {
   lanzar(rutaExplorer(entorno), [validarRutaRecursoRed(ruta)]);
+}
+
+/**
+ * Abre la dirección FTP de un sitio con `explorer.exe` (por ruta absoluta, sin shell y con la
+ * dirección como único argumento). `shell.openExternal('ftp://…')` entrega la dirección al
+ * navegador por omisión, que ya no admite FTP y se queda en blanco; el Explorador sí navega FTP.
+ * La dirección se revalida aquí (usuario, IPv4 y puerto; nunca clave).
+ */
+export function abrirFtpEnExplorador(
+  url: unknown,
+  lanzar: LanzadorSinShell = lanzarSinShell,
+  entorno: NodeJS.ProcessEnv = process.env,
+): void {
+  lanzar(rutaExplorer(entorno), [urlFtpSegura(url)]);
 }
