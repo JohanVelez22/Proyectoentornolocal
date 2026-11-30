@@ -382,7 +382,7 @@ async function abrir(nombre: string): Promise<void> {
     >
       <p>
         <strong>{{ t.dlgInstalara }}</strong>
-        <span data-testid="wsl-dlg-eleccion">
+        <span class="wsl-dlg-valor" data-testid="wsl-dlg-eleccion">
           {{ eleccion === SOLO_MOTOR ? t.soloMotor : eleccion }}</span
         >
       </p>
@@ -480,6 +480,9 @@ async function abrir(nombre: string): Promise<void> {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+}
+.wsl-dlg-valor {
+  margin-inline-start: 0.4em;
 }
 .wsl-aviso {
   margin: var(--wc-esp-3) 0;

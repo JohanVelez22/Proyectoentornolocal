@@ -266,6 +266,13 @@ Del plan de etapas (`docs/superpowers/roadmap/2026-11-19-plan-etapas.md`) más l
 
 Orden final: **G1c → G2 → G3 → G4 → G5 → versión 0.1 probada en otro equipo → Etapa E.** Método: reproducir el caso exacto, prueba que falle, arreglo, revisión opus donde haya riesgo, un solo escritor; lo reservado solo con el «sí» del usuario.
 
+**Hecho en G3s (3d WSL guiado y 3e Home a Pro, sin push; esperan la revisión opus de admin/procesos y de admin/licencia):**
+
+- Camino elevado único: `pasosElevadosWin.ts` (programa de una lista cerrada de System32 por `SystemDirectory`, argumentos validados, un solo UAC, sin `Add-Type` ni `%TEMP%`; sale con `60 + paso`) y el registro de lo ejecutado. Todo con `confirmado === true` exigido en el núcleo y ejecutor, elevación y plataforma inyectados en las pruebas.
+- WSL (herramienta «WSL», pasos 1 a 4): estado sin administrador (`wsl.exe --status` y `--list --verbose` en UTF-16LE, características por WMI, virtualización del firmware, reinicio pendiente; lo ilegible es «Desconocido»), «Abrir Características de Windows» (`optionalfeatures.exe`), instalar `wsl.exe --install` (`--no-distribution` o `-d <distro de lista cerrada> --no-launch`) tras diálogo con casilla, y reinicio SOLO a petición (`shutdown.exe /r /t 60`, confirmación separada, cancelable con `/a`).
+- Home a Pro (herramienta «Home a Pro»): solo la clave genérica pública `VK7JG-NPHTM-C97JM-9MPGT-3V66T` (constante en `edicionProWin.ts`; una prueba falla si aparece otra clave, `W269N`, `skms`, `kms`, `slmgr` o `/ato`), aviso de que queda SIN ACTIVAR antes de cualquier acción, punto de restauración elevado (`Checkpoint-Computer`) y diálogo con los cinco comandos exactos y la casilla «Entiendo…». Termina en `ms-settings:activation`.
+- **Sin probar contra lo real (nada de esto se ejecutó en esta máquina):** `wsl --install` elevado, `changepk.exe /productkey` (su código de salida y si reinicia por sí mismo), `net start` ya iniciado (código 2), el punto de restauración con la protección apagada y el límite de 24 horas, y la lectura WMI de características sin administrador.
+
 **Hecho en G1d (1b y 1g, sin push; los puntos de riesgo esperan la revisión opus):**
 
 - Ayuda bajo Ajustes; botones del proyecto con un solo estilo; «Carpeta vigilada» simple.
