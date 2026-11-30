@@ -305,8 +305,23 @@ describe('Windows: fuentes por usuario (solo HKCU y su carpeta)', () => {
     };
     const s = scriptQuitarFuentes(carpeta, [ok]);
     expect(s).toContain("'HackNerdFont-Regular (TrueType)'");
-    expect(s).toContain('Remove-ItemProperty');
+    expect(s).toContain('DeleteValue');
+    expect(s).not.toContain('Remove-ItemProperty');
     expect(s).not.toContain('HKLM');
+    // Nombres con comodines o corchetes: nunca llegan al script.
+    for (const nombre of [
+      '*',
+      '[a]',
+      'Hack* (TrueType)',
+      'a?b (TrueType)',
+      'sin sufijo',
+      "x' (TrueType)",
+    ]) {
+      expect(
+        () => scriptQuitarFuentes(carpeta, [{ nombre, archivo: ok.archivo }]),
+        nombre,
+      ).toThrow();
+    }
     for (const archivo of [
       'C:\\Windows\\Fonts\\arial.ttf',
       `${carpeta}\\..\\..\\x.ttf`,

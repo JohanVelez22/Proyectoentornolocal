@@ -67,6 +67,10 @@ export async function fuentesDelUsuario(
   return valoresDeFuentes(salida).filter((f) => dentroDeCarpeta(carpeta, f.archivo));
 }
 
+const SUBCLAVE_FUENTES = 'Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts';
+
+/** Valor de HKCU de una fuente: sin comodines ni corchetes (nunca se interpreta como patrón). */
+const NOMBRE_VALOR = /^[A-Za-z0-9._ -]+ \(TrueType\)$/;
 const NOMBRE_ARCHIVO = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.(ttf|otf)$/;
 
 /** Script que copia las fuentes a la carpeta del usuario y las registra en HKCU. */
@@ -96,7 +100,8 @@ export function scriptQuitarFuentes(carpeta: string, fuentes: readonly FuenteReg
   for (const f of fuentes) {
     if (
       !dentroDeCarpeta(carpeta, f.archivo) ||
-      !NOMBRE_ARCHIVO.test(path.win32.basename(f.archivo))
+      !NOMBRE_ARCHIVO.test(path.win32.basename(f.archivo)) ||
+      !NOMBRE_VALOR.test(f.nombre)
     ) {
       throw new ErrorWolf('herramientas.fuente_fallo', 'No se puede quitar la fuente.');
     }
@@ -106,9 +111,10 @@ export function scriptQuitarFuentes(carpeta: string, fuentes: readonly FuenteReg
     .join(', ');
   return [
     "$ErrorActionPreference = 'Stop'",
-    `$clave = ${literalPowerShell(CLAVE_FUENTES_HKCU_PS)}`,
+    `$clave = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey(${literalPowerShell(SUBCLAVE_FUENTES)}, $true)`,
     `foreach ($fila in @(${filas})) {`,
-    '  Remove-ItemProperty -LiteralPath $clave -Name $fila[0] -ErrorAction SilentlyContinue',
+    // DeleteValue borra ese nombre EXACTO (Remove-ItemProperty -Name acepta comodines).
+    '  $clave.DeleteValue($fila[0], $false)',
     '  Remove-Item -LiteralPath $fila[1] -Force -ErrorAction SilentlyContinue',
     '  if (Test-Path -LiteralPath $fila[1]) { $enUso = $true }',
     '}',
