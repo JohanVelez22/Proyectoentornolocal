@@ -1,8 +1,19 @@
 import { randomBytes } from 'node:crypto';
 import { constants } from 'node:fs';
-import { copyFile, link, lstat, mkdir, open, realpath, rename, rm, rmdir } from 'node:fs/promises';
+import {
+  copyFile,
+  link,
+  lstat,
+  mkdir,
+  open,
+  realpath,
+  rename,
+  rm,
+  rmdir,
+  type FileHandle,
+} from 'node:fs/promises';
 import path from 'node:path';
-import { Transform } from 'node:stream';
+import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { crc32 } from 'node:zlib';
 import yauzl from 'yauzl';
@@ -21,6 +32,10 @@ import { ErrorWolf } from '../errores';
  * - Nada se pisa sin `sobrescribir === true`, y escribir exige `confirmado === true`.
  * - Cada carpeta del camino se comprueba con `lstat` (un enlace o unión ya existente en el destino
  *   no se atraviesa) y cada archivo se escribe en un `.parcial` que se publica al terminar.
+ * - El archivo se abre UNA sola vez (análisis y extracción comparten el descriptor) y, al extraer,
+ *   se vuelven a contar entradas, bytes declarados y proporción por si cambió en el sitio.
+ * - Si se pisa un archivo, el original se aparta en un `.anterior` aleatorio: si la extracción
+ *   falla vuelve a su sitio, y si termina bien se borra.
  * - Cifrado: ni yauzl ni JSZip descifran; un zip con contraseña se rechaza con una explicación.
  * - Cancelable, con progreso.
  */
@@ -197,15 +212,91 @@ interface Escaneo {
   primerProblema?: string;
 }
 
-const abrirZip = (archivo: string): Promise<yauzl.ZipFile> =>
-  new Promise((resolve, reject) => {
-    yauzl.open(
-      archivo,
-      // Nombres en bruto: se revisan aquí, no en yauzl (que abortaría todo el archivo sin decir qué).
-      { lazyEntries: true, autoClose: false, decodeStrings: false, validateEntrySizes: false },
-      (e, z) => (e || !z ? reject(invalido(e)) : resolve(z)),
-    );
+/**
+ * El archivo abierto UNA sola vez (B1): el análisis y la extracción leen el mismo descriptor, así
+ * que sustituir el archivo por otro entre las dos cosas no cambia lo que se extrae.
+ */
+interface OrigenZip {
+  tamArchivo: number;
+  /** Un lector nuevo sobre el mismo descriptor (con `zip.close()` no se cierra el archivo). */
+  abrir(): Promise<yauzl.ZipFile>;
+  cerrar(): Promise<void>;
+}
+
+// Nombres en bruto: se revisan aquí, no en yauzl (que abortaría todo el archivo sin decir qué).
+const OPCIONES_ZIP = {
+  lazyEntries: true,
+  autoClose: false,
+  decodeStrings: false,
+  validateEntrySizes: false,
+} as const;
+
+/**
+ * Lector de yauzl sobre un descriptor ya abierto. `yauzl.fromFd` cierra el descriptor al cerrar el
+ * lector, y aquí hacen falta varios lectores (análisis y extracción) sobre el mismo archivo.
+ */
+function lectorDe(m: FileHandle): yauzl.RandomAccessReader {
+  const lector = new (yauzl.RandomAccessReader as unknown as new () => yauzl.RandomAccessReader)();
+  (
+    lector as unknown as { _readStreamForRange: (a: number, b: number) => Readable }
+  )._readStreamForRange = (inicio, fin) => flujoDe(m, inicio, fin);
+  return lector;
+}
+
+/** Los bytes [inicio, fin) del archivo abierto, sin cerrarlo nunca (lo cierra quien lo abrió). */
+function flujoDe(m: FileHandle, inicio: number, fin: number): Readable {
+  let pos = inicio;
+  return new Readable({
+    highWaterMark: 64 * 1024,
+    async read() {
+      try {
+        if (pos >= fin) {
+          this.push(null);
+          return;
+        }
+        const largo = Math.min(64 * 1024, fin - pos);
+        const buf = Buffer.allocUnsafe(largo);
+        const { bytesRead } = await m.read(buf, 0, largo, pos);
+        if (bytesRead === 0) {
+          this.push(null);
+          return;
+        }
+        pos += bytesRead;
+        this.push(buf.subarray(0, bytesRead));
+      } catch (e) {
+        this.destroy(e as Error);
+      }
+    },
   });
+}
+
+async function abrirOrigen(archivo: string): Promise<OrigenZip> {
+  let manejador: FileHandle | undefined;
+  try {
+    const st = await lstat(archivo);
+    if (!st.isFile()) throw invalido();
+    manejador = await open(archivo, 'r');
+    const real = await manejador.stat();
+    if (!real.isFile()) throw invalido();
+    const m = manejador;
+    return {
+      tamArchivo: real.size,
+      abrir: async () => {
+        const tam = (await m.stat()).size;
+        return new Promise<yauzl.ZipFile>((resolve, reject) => {
+          yauzl.fromRandomAccessReader(lectorDe(m), tam, OPCIONES_ZIP, (e, z) =>
+            e || !z ? reject(invalido(e)) : resolve(z),
+          );
+        });
+      },
+      cerrar: () => m.close().catch(() => undefined),
+    };
+  } catch (e) {
+    await manejador?.close().catch(() => undefined);
+    if (e instanceof ErrorWolf) throw e;
+    throw invalido(e);
+  }
+}
 
 /** Siguiente entrada, o null al terminar. */
 const siguiente = (zip: yauzl.ZipFile): Promise<yauzl.Entry | null> =>
@@ -275,17 +366,9 @@ function clasificar(e: yauzl.Entry): EntradaArchivo {
 }
 
 /** Lee el directorio central entero (sin descomprimir nada) y junta lo que impide extraer. */
-async function escanear(archivo: string, lim: LimitesDescomprimir): Promise<Escaneo> {
-  let tamArchivo: number;
-  try {
-    const st = await lstat(archivo);
-    if (!st.isFile()) throw invalido();
-    tamArchivo = st.size;
-  } catch (e) {
-    if (e instanceof ErrorWolf) throw e;
-    throw invalido(e);
-  }
-  const zip = await abrirZip(archivo);
+async function escanear(origen: OrigenZip, lim: LimitesDescomprimir): Promise<Escaneo> {
+  const tamArchivo = origen.tamArchivo;
+  const zip = await origen.abrir();
   const r: Escaneo = {
     tamArchivo,
     entradas: [],
@@ -419,7 +502,13 @@ export async function listarArchivo(archivo: string, o: OpcionesLista = {}): Pro
     );
   }
   const limites = acotarLimites(o.limites);
-  const esc = await escanear(archivo, limites);
+  const origen = await abrirOrigen(archivo);
+  let esc: Escaneo;
+  try {
+    esc = await escanear(origen, limites);
+  } finally {
+    await origen.cerrar();
+  }
   const maxLista = o.maxLista ?? 2000;
   let conflictos: string[] = [];
   if (o.destino) {
@@ -472,6 +561,8 @@ export interface OpcionesExtraccion {
   limites?: Partial<LimitesDescomprimir>;
   senal?: AbortSignal;
   alProgreso?: (p: ProgresoDescompresion) => void;
+  /** Solo pruebas: se llama justo después del análisis, antes de leer el archivo para extraer. */
+  despuesDelAnalisis?: () => void | Promise<void>;
 }
 
 export interface ResultadoDescompresion {
@@ -523,16 +614,20 @@ function errorDeBloqueos(esc: Escaneo, lim: LimitesDescomprimir): ErrorWolf | nu
     );
   }
   for (const l of ['entradas', 'bytes', 'proporcion'] as const) {
-    if (b.has(l)) {
-      return new ErrorWolf(
-        'herramientas.descomprimir_demasiado',
-        'El archivo supera los topes de seguridad (entradas, tamaño o proporción de compresión).',
-        { limite: l, maximo: lim[l] },
-      );
-    }
+    if (b.has(l)) return errorDemasiado(l, lim);
   }
   return null;
 }
+
+const errorDemasiado = (
+  l: 'entradas' | 'bytes' | 'proporcion',
+  lim: LimitesDescomprimir,
+): ErrorWolf =>
+  new ErrorWolf(
+    'herramientas.descomprimir_demasiado',
+    'El archivo supera los topes de seguridad (entradas, tamaño o proporción de compresión).',
+    { limite: l, maximo: lim[l] },
+  );
 
 const enlaceOUnion = (st: { isSymbolicLink(): boolean }): boolean => st.isSymbolicLink();
 
@@ -549,14 +644,28 @@ export async function extraerArchivo(o: OpcionesExtraccion): Promise<ResultadoDe
       'Este formato necesita 7-Zip instalado.',
     );
   }
+  const origen = await abrirOrigen(o.archivo);
+  try {
+    return await extraerDesde(o, origen);
+  } finally {
+    await origen.cerrar();
+  }
+}
+
+async function extraerDesde(
+  o: OpcionesExtraccion,
+  origen: OrigenZip,
+): Promise<ResultadoDescompresion> {
   const limites = acotarLimites(o.limites);
-  const esc = await escanear(o.archivo, limites);
+  const esc = await escanear(origen, limites);
   const bloqueo = errorDeBloqueos(esc, limites);
   if (bloqueo) throw bloqueo;
 
   // Destino: una carpeta existente (con lo que se pisaría) o una NUEVA junto al archivo.
   const creadas: string[] = [];
   const archivosNuevos: string[] = [];
+  /** Archivos pisados: el original se aparta en `.anterior` y solo se borra al terminar bien (B2). */
+  const pisados: { final: string; anterior: string }[] = [];
   let raiz: string;
   let raizCreada = false;
   if (o.destino) {
@@ -598,6 +707,11 @@ export async function extraerArchivo(o: OpcionesExtraccion): Promise<ResultadoDe
   }
 
   const limpiar = async (): Promise<void> => {
+    // Lo que se pisó vuelve a ser lo de antes (si no se puede, el `.anterior` se queda: no se pierde).
+    for (const { final, anterior } of pisados.reverse()) {
+      await rm(final, { force: true }).catch(() => undefined);
+      await rename(anterior, final).catch(() => undefined);
+    }
     for (const f of archivosNuevos.reverse()) await rm(f, { force: true }).catch(() => undefined);
     for (const d of creadas.reverse()) await rmdir(d).catch(() => undefined);
     if (raizCreada) await rmdir(raiz).catch(() => undefined);
@@ -659,12 +773,17 @@ export async function extraerArchivo(o: OpcionesExtraccion): Promise<ResultadoDe
     return actual;
   };
 
-  const zip = await abrirZip(o.archivo);
+  await o.despuesDelAnalisis?.();
+  const zip = await origen.abrir();
   try {
     raizReal = await realpath(raiz);
     progreso('');
     const vistos = new Set<string>();
     let reales = 0;
+    // B1: aunque se lea el mismo descriptor, el contenido pudo cambiar en el sitio entre el
+    // análisis y ahora: las entradas, los bytes declarados y la proporción se cuentan otra vez.
+    let entradasVistas = 0;
+    let declarados = 0;
     for (;;) {
       if (o.senal?.aborted) {
         resultado.cancelado = true;
@@ -673,6 +792,7 @@ export async function extraerArchivo(o: OpcionesExtraccion): Promise<ResultadoDe
       const e = await siguiente(zip);
       if (e === null) break;
       const x = clasificar(e);
+      if (++entradasVistas > limites.entradas) throw errorDemasiado('entradas', limites);
       if (x.estado === 'enlace' || x.estado === 'especial') {
         resultado.omitidos++;
         continue;
@@ -687,6 +807,16 @@ export async function extraerArchivo(o: OpcionesExtraccion): Promise<ResultadoDe
       }
       if (vistos.has(clave)) throw peligroso(x.nombre);
       vistos.add(clave);
+      declarados += x.tam;
+      if (declarados > limites.bytes) throw errorDemasiado('bytes', limites);
+      if (
+        (x.tam > limites.umbralProporcion &&
+          x.tam / Math.max(1, x.comprimido) > limites.proporcion) ||
+        (declarados > limites.umbralProporcion &&
+          declarados / Math.max(1, origen.tamArchivo) > limites.proporcion)
+      ) {
+        throw errorDemasiado('proporcion', limites);
+      }
 
       const partes = x.nombre.split('/');
       const nombreArchivo = partes.pop()!;
@@ -743,7 +873,15 @@ export async function extraerArchivo(o: OpcionesExtraccion): Promise<ResultadoDe
         else await pipeline(lectura, contar, salida);
         if (delArchivo !== x.tam || crc !== e.crc32) throw invalido();
         if (previo === 'archivo') {
-          await rename(parcial, final);
+          const anterior = `${final}.${randomBytes(4).toString('hex')}.anterior`;
+          await rename(final, anterior);
+          try {
+            await rename(parcial, final);
+          } catch (err) {
+            await rename(anterior, final).catch(() => undefined);
+            throw err;
+          }
+          pisados.push({ final, anterior });
           resultado.sobrescritos++;
         } else {
           try {
@@ -788,5 +926,7 @@ export async function extraerArchivo(o: OpcionesExtraccion): Promise<ResultadoDe
     throw errorDeContenido(e) ?? e;
   }
   zip.close();
+  // Terminó bien (o se canceló a petición): los originales apartados ya no hacen falta.
+  for (const { anterior } of pisados) await rm(anterior, { force: true }).catch(() => undefined);
   return resultado;
 }

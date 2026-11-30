@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -303,6 +304,62 @@ describe('extraerArchivo', () => {
     expect(arbol(dir)).toEqual(['t.zip']);
   });
 
+  it('B1: el archivo se abre una sola vez; si lo cambian entre el análisis y la extracción, no se extrae lo nuevo', async () => {
+    const original = hacerZip('o.zip', [{ nombre: 'a.txt', datos: 'ORIGINAL' }]);
+    const otro = zipCasero([{ nombre: 'a.txt', datos: 'CAMBIADO' }]);
+    const destino = path.join(dir, 'salida');
+    mkdirSync(destino);
+    const r = await extraerArchivo({
+      archivo: original,
+      destino,
+      ...ABRIR,
+      // Un programa ajeno sustituye el archivo justo después del análisis.
+      despuesDelAnalisis: () => {
+        const nuevo = path.join(dir, 'nuevo.zip');
+        writeFileSync(nuevo, otro);
+        try {
+          renameSync(nuevo, original);
+        } catch {
+          // Windows no deja sustituir un archivo abierto: eso también protege.
+        }
+      },
+    });
+    expect(r.cancelado).toBe(false);
+    expect(readFileSync(path.join(destino, 'a.txt'), 'utf8')).toBe('ORIGINAL');
+  });
+
+  it('B1: si el contenido cambia en el sitio tras el análisis, la extracción vuelve a contar entradas y proporción', async () => {
+    const zip = hacerZip('b.zip', [{ nombre: 'a.txt', datos: 'hola' }]);
+    const muchas = zipCasero(
+      Array.from({ length: 10 }, (_, i) => ({ nombre: `f${i}`, datos: 'x' })),
+    );
+    expect(
+      await codigoDe(
+        extraerArchivo({
+          archivo: zip,
+          limites: { entradas: 3 },
+          ...ABRIR,
+          despuesDelAnalisis: () => writeFileSync(zip, muchas),
+        }),
+      ),
+    ).toBe('herramientas.descomprimir_demasiado');
+    expect(arbol(dir)).toEqual(['b.zip']);
+    // Lo mismo con la proporción de compresión.
+    const mansa = hacerZip('m.zip', [{ nombre: 'a.txt', datos: 'hola' }]);
+    const bomba = zipCasero([{ nombre: 'z.bin', datos: Buffer.alloc(200_000), metodo: 8 }]);
+    expect(
+      await codigoDe(
+        extraerArchivo({
+          archivo: mansa,
+          limites: { proporcion: 10, umbralProporcion: 100 },
+          ...ABRIR,
+          despuesDelAnalisis: () => writeFileSync(mansa, bomba),
+        }),
+      ),
+    ).toBe('herramientas.descomprimir_demasiado');
+    expect(arbol(dir)).toEqual(['b.zip', 'm.zip']);
+  });
+
   it('un tamano declarado falso se corta al contar los bytes reales y limpia lo creado', async () => {
     const zip = hacerZip('mentira.zip', [
       { nombre: 'a.txt', datos: 'hola' },
@@ -372,6 +429,29 @@ describe('extraerArchivo', () => {
       expect(readFileSync(path.join(destino, 'viejo.txt'), 'utf8')).toBe('DEL ZIP');
       expect(readFileSync(path.join(destino, 'nuevo.txt'), 'utf8')).toBe('NUEVO');
       expect(arbol(destino)).toEqual(['nuevo.txt', 'viejo.txt']);
+    });
+
+    it('B2: si la extracción falla después de pisar un archivo, se restaura el original y no queda .anterior', async () => {
+      const zip = hacerZip('f.zip', [
+        { nombre: 'viejo.txt', datos: 'DEL ZIP' },
+        { nombre: 'nuevo.txt', datos: 'NUEVO' },
+        { nombre: 'b.bin', datos: Buffer.alloc(100_000), metodo: 8, tamDeclarado: 10 },
+      ]);
+      const destino = path.join(dir, 'destino');
+      mkdirSync(destino);
+      writeFileSync(path.join(destino, 'viejo.txt'), 'ORIGINAL');
+      expect(
+        await codigoDe(extraerArchivo({ archivo: zip, destino, sobrescribir: true, ...ABRIR })),
+      ).toBe('herramientas.descomprimir_peligroso');
+      expect(readFileSync(path.join(destino, 'viejo.txt'), 'utf8')).toBe('ORIGINAL');
+      expect(arbol(destino)).toEqual(['viejo.txt']);
+    });
+
+    it('B2: si todo sale bien, el .anterior se borra', async () => {
+      const { zip, destino } = preparar();
+      await extraerArchivo({ archivo: zip, destino, sobrescribir: true, ...ABRIR });
+      expect(arbol(destino).filter((n) => n.endsWith('.anterior'))).toEqual([]);
+      expect(readFileSync(path.join(destino, 'viejo.txt'), 'utf8')).toBe('DEL ZIP');
     });
 
     it('un archivo que choca con una carpeta es un error, no se pisa', async () => {
