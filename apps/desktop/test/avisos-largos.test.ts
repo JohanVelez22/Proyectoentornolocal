@@ -30,6 +30,8 @@ const CONVERTIDOS: Record<string, [string, string][]> = {
 const SE_QUEDAN_A_LA_VISTA: Record<string, string> = {
   'componentes/herramientas/MiRed.vue|t.carpetas.confirmar.uac': 'confirmación (UAC)',
   'componentes/herramientas/MiRed.vue|t.equipos.confirmar.limites': 'confirmación',
+  'componentes/herramientas/PromptTerminal.vue|t.aviso':
+    'seguridad: los comandos se ejecutan en la terminal y algunos descargan un script',
   'componentes/herramientas/QrWifi.vue|t.aviso': 'privacidad: el QR lleva la contraseña',
   'componentes/DialogoTarea.vue|t.advertencia': 'consentimiento: autoriza un comando',
   'componentes/herramientas/ClienteHttp.vue|t.opciones.ignorarAviso': 'seguridad: certificado',
