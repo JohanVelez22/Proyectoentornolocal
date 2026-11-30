@@ -89,6 +89,9 @@ describe('D7: urlFtpSegura', () => {
   it('acepta la forma exacta ftp://usuario@ip:puerto/', () => {
     expect(urlFtpSegura('ftp://u@127.0.0.1:2121/')).toBe('ftp://u@127.0.0.1:2121/');
     expect(urlFtpSegura('ftp://a%40b@192.168.1.5:21/')).toBe('ftp://a%40b@192.168.1.5:21/');
+    expect(urlFtpSegura('ftp://sitio.dev_1~x-y@10.0.0.2:2121/')).toBe(
+      'ftp://sitio.dev_1~x-y@10.0.0.2:2121/',
+    );
   });
   it.each([
     'ftp://u:p@127.0.0.1:2121/',
@@ -99,6 +102,16 @@ describe('D7: urlFtpSegura', () => {
     'ftp://u@127.0.0.1:2121/carpeta',
     'ftp://u@127.0.0.1:2121/?a=1',
     'ftp://u@127.0.0.1:2121/#x',
+    // G1: explorer.exe separa argumentos por comas; el usuario no admite signos de argumento.
+    'ftp://evil.example.com,@1.2.3.4:21/',
+    'ftp://a,b@127.0.0.1:21/',
+    'ftp://a;b@127.0.0.1:21/',
+    'ftp://a=b@127.0.0.1:21/',
+    'ftp://a&b@127.0.0.1:21/',
+    'ftp://a!b@127.0.0.1:21/',
+    'ftp://u@1.2.3.4:21/',
+    'ftp://u@8.8.8.8:2121/',
+    'ftp://u@172.32.0.1:21/',
     'ftp://u@evil.example.com:2121/',
     'ftp://u@127.0.0.1/',
     'ftp://u@999.0.0.1:2121/',

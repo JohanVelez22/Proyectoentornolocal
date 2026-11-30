@@ -64,6 +64,7 @@ import {
   type TipoRuntime,
   type TipoSitio,
   esIdInstancia,
+  esPrivadaRfc1918,
   esTipoRuntime,
   esServicioVersiones,
   parsearInstancia,
@@ -317,7 +318,7 @@ export function urlHttp(v: unknown): string {
 
 const OCTETO = String.raw`(?:25[0-5]|2[0-4]\d|1?\d?\d)`;
 const FTP_SEGURA = new RegExp(
-  String.raw`^ftp://([A-Za-z0-9._~%!$&'()*+,;=-]{1,100})@(${OCTETO}(?:\.${OCTETO}){3}):(\d{1,5})/$`,
+  String.raw`^ftp://((?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2}){1,100})@(${OCTETO}(?:\.${OCTETO}){3}):(\d{1,5})/$`,
 );
 // Un usuario decodificado no puede llevar controles ni barras (@ y : sí, van codificados).
 // eslint-disable-next-line no-control-regex
@@ -337,7 +338,19 @@ export function urlFtpSegura(v: unknown): string {
   } catch {
     usuario = '';
   }
-  if (!m || puerto < 1 || puerto > 65535 || !usuario || USUARIO_PROHIBIDO.test(usuario)) {
+  // explorer.exe separa los argumentos por comas: el usuario solo lleva letras, cifras, `._~-` y %XX
+  // (y decodificado nunca una coma), y el servidor es de este equipo (127.x) o de la red privada.
+  const ip = m?.[2] ?? '';
+  const local = /^127\./.test(ip) || esPrivadaRfc1918(ip);
+  if (
+    !m ||
+    !local ||
+    puerto < 1 ||
+    puerto > 65535 ||
+    !usuario ||
+    USUARIO_PROHIBIDO.test(usuario) ||
+    usuario.includes(',')
+  ) {
     throw new Error('La dirección FTP no es válida');
   }
   return t;
