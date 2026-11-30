@@ -328,7 +328,7 @@ describe('Mi red: escaneo activo (D53)', () => {
 
   it('un nombre con marcas bidi, ancho cero o separadores de línea sale limpio (G3s)', async () => {
     const { falsa, servicio } = crear({
-      nombres: { '192.168.1.1': 'router‮.lan ​', '192.168.1.77': '⁦⁩' },
+      nombres: { '192.168.1.1': 'router\u202E.lan\u2028\u200B', '192.168.1.77': '\u2066\u2069' },
     });
     falsa.respuestasPing.set('192.168.1.1', 1);
     falsa.respuestasPing.set('192.168.1.77', 1);
@@ -352,7 +352,7 @@ describe('Mi red: escaneo activo (D53)', () => {
       nombreNetbios: async () => {
         throw new Error('udp caído');
       },
-      nombreMdns: async () => 'router.local',
+      nombreMdns: async () => 'router\u0007.local',
       reloj: relojVirtual(),
     });
     const r = await servicio.escanear(true);
