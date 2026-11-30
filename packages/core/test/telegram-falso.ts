@@ -1,0 +1,153 @@
+/**
+ * Telegram de mentira para las pruebas (G3t): un `fetch` que entiende los cinco métodos del
+ * cliente y guarda lo que se envió. Ninguna prueba toca `api.telegram.org`.
+ */
+import type { FetchTelegram } from '../src/telegram/cliente';
+
+export const TOKEN_PRUEBA = '123456789:AAHk3j_x9QwErTyUiOpAsDfGhJkLzXcVbNm';
+
+export interface LlamadaFalsa {
+  metodo: string;
+  url: string;
+  cuerpo: Record<string, unknown>;
+}
+
+interface Espera {
+  offset: number;
+  resolver: (r: Response) => void;
+  rechazar: (e: Error) => void;
+}
+
+const json = (cuerpo: unknown, estado = 200): Response =>
+  new Response(JSON.stringify(cuerpo), { status: estado });
+
+export class TelegramFalso {
+  readonly llamadas: LlamadaFalsa[] = [];
+  private actualizaciones: Record<string, unknown>[] = [];
+  private siguiente = 100;
+  private mensajeId = 1;
+  private esperas: Espera[] = [];
+  /** Respuestas forzadas para los próximos `getUpdates` (fallos de red o de la API). */
+  fallos: (Response | Error)[] = [];
+  /** Respuesta de `getMe`. */
+  getMe: Response = json({
+    ok: true,
+    result: { id: 4242, is_bot: true, first_name: 'Lobo Bot', username: 'lobo_prueba_bot' },
+  });
+
+  readonly fetch: FetchTelegram = (url, init) => {
+    const metodo = url.split('/').pop() ?? '';
+    const cuerpo = JSON.parse(String(init.body ?? '{}')) as Record<string, unknown>;
+    this.llamadas.push({ metodo, url, cuerpo });
+    if (metodo === 'getMe') return Promise.resolve(this.getMe.clone());
+    if (metodo === 'getUpdates') return this.sondeo(cuerpo, init.signal ?? null);
+    if (metodo === 'sendMessage') {
+      return Promise.resolve(json({ ok: true, result: { message_id: this.mensajeId++ } }));
+    }
+    return Promise.resolve(json({ ok: true, result: true }));
+  };
+
+  private sondeo(cuerpo: Record<string, unknown>, senal: AbortSignal | null): Promise<Response> {
+    const f = this.fallos.shift();
+    if (f !== undefined) return f instanceof Error ? Promise.reject(f) : Promise.resolve(f);
+    const offset = typeof cuerpo['offset'] === 'number' ? cuerpo['offset'] : 0;
+    const hay = this.actualizaciones.filter((u) => (u['update_id'] as number) >= offset);
+    if (hay.length > 0) return Promise.resolve(json({ ok: true, result: hay }));
+    return new Promise<Response>((resolver, rechazar) => {
+      const espera: Espera = { offset, resolver, rechazar };
+      this.esperas.push(espera);
+      senal?.addEventListener(
+        'abort',
+        () => {
+          this.esperas = this.esperas.filter((e) => e !== espera);
+          rechazar(new Error('abortado'));
+        },
+        { once: true },
+      );
+    });
+  }
+
+  private meter(u: Record<string, unknown>): number {
+    const id = this.siguiente++;
+    this.actualizaciones.push({ update_id: id, ...u });
+    const pendientes = this.esperas;
+    this.esperas = [];
+    for (const e of pendientes) {
+      const hay = this.actualizaciones.filter((x) => (x['update_id'] as number) >= e.offset);
+      if (hay.length > 0) e.resolver(json({ ok: true, result: hay }));
+      else this.esperas.push(e);
+    }
+    return id;
+  }
+
+  /** Un mensaje de texto de `de` en el chat `chat`. */
+  escribir(
+    chat: number,
+    texto: string,
+    o: { tipo?: string; de?: number; nombre?: string; usuario?: string } = {},
+  ): number {
+    return this.meter({
+      message: {
+        message_id: this.mensajeId++,
+        chat: { id: chat, type: o.tipo ?? 'private' },
+        from: {
+          id: o.de ?? chat,
+          first_name: o.nombre ?? 'Ana',
+          ...(o.usuario ? { username: o.usuario } : {}),
+        },
+        text: texto,
+      },
+    });
+  }
+
+  /** Un botón en línea pulsado. */
+  pulsar(chat: number, datos: string, de = chat): number {
+    return this.meter({
+      callback_query: {
+        id: `cb${this.siguiente}`,
+        from: { id: de },
+        data: datos,
+        message: { message_id: 9, chat: { id: chat, type: 'private' } },
+      },
+    });
+  }
+
+  /** Lo enviado con `sendMessage`, en orden. */
+  enviados(): { chat: number; texto: string; botones: { texto: string; datos: string }[] }[] {
+    return this.llamadas
+      .filter((l) => l.metodo === 'sendMessage')
+      .map((l) => {
+        const m = l.cuerpo['reply_markup'] as
+          { inline_keyboard: { text: string; callback_data: string }[][] } | undefined;
+        return {
+          chat: l.cuerpo['chat_id'] as number,
+          texto: String(l.cuerpo['text']),
+          botones: (m?.inline_keyboard[0] ?? []).map((b) => ({
+            texto: b.text,
+            datos: b.callback_data,
+          })),
+        };
+      });
+  }
+
+  /** Los `offset` pedidos por `getUpdates`. */
+  offsets(): number[] {
+    return this.llamadas
+      .filter((l) => l.metodo === 'getUpdates')
+      .map((l) => l.cuerpo['offset'] as number);
+  }
+
+  /** ¿Hay un sondeo esperando? */
+  get escuchando(): boolean {
+    return this.esperas.length > 0;
+  }
+}
+
+/** Espera hasta que se cumpla la condición (reloj real, plazo corto). */
+export async function hasta(cond: () => boolean, ms = 3000): Promise<void> {
+  const fin = Date.now() + ms;
+  while (!cond()) {
+    if (Date.now() > fin) throw new Error('la condición no se cumplió a tiempo');
+    await new Promise((r) => setTimeout(r, 2));
+  }
+}

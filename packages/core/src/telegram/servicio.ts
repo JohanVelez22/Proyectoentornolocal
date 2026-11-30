@@ -1,0 +1,748 @@
+/**
+ * Telegram (G3t): avisos y órdenes desde UN chat privado aprobado por la persona.
+ *
+ * - Sondeo largo (`getUpdates`) solo hacia `api.telegram.org`: sin webhook ni puertos abiertos.
+ * - Sin chat aprobado el bot no hace nada: lo único que reconoce es `/start` de un chat privado,
+ *   que queda como PENDIENTE hasta que la persona lo apruebe en la ventana (`confirmado === true`).
+ *   Todo lo demás de otros chats se ignora sin responder (solo se cuenta).
+ * - El token lo guarda quien llama en el almacén cifrado: aquí solo pasa en memoria al cliente y
+ *   nunca se escribe en la configuración, el registro ni los errores.
+ * - Todo está inyectado (fetch, reloj, espera, almacén de secretos, servicios, asistente): las
+ *   pruebas no tocan la red.
+ */
+import { randomBytes } from 'node:crypto';
+import { mkdir, rename, writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { TIPOS_AVISO, type TipoAviso } from '../avisos/tipos';
+import { ErrorWolf, esErrorWolf } from '../errores';
+import { enmascararSecretos } from '../patronesSecretos';
+import {
+  ClienteTelegram,
+  validarTokenTelegram,
+  type BotTelegram,
+  type FetchTelegram,
+  type MensajeTelegram,
+  type PulsacionTelegram,
+} from './cliente';
+
+export type ConexionTelegram = 'conectado' | 'desconectado' | 'error';
+
+export interface ChatTelegram {
+  id: number;
+  nombre: string;
+  usuario: string | null;
+}
+
+export interface PendienteTelegram extends ChatTelegram {
+  fecha: string;
+}
+
+export interface ConfigTelegram {
+  activo: boolean;
+  chat: ChatTelegram | null;
+  bot: { usuario: string | null; nombre: string } | null;
+  avisos: Record<TipoAviso, boolean>;
+  /** Proveedor de IA para las preguntas libres; null = el modelo local. */
+  proveedorIa: string | null;
+  /** La persona ya aceptó que, con un modelo en la nube, el texto sale del equipo. */
+  nubeAceptada: boolean;
+  /** Siguiente `update_id` por leer (se guarda ANTES de procesar: nada se reprocesa). */
+  offset: number;
+}
+
+export interface EstadoTelegram {
+  activo: boolean;
+  token: { configurada: boolean; final: string | null };
+  bot: ConfigTelegram['bot'];
+  conexion: ConexionTelegram;
+  /** Código `telegram.*` del último fallo (null si no hay). */
+  codigoError: string | null;
+  chat: ChatTelegram | null;
+  pendientes: PendienteTelegram[];
+  avisos: Record<TipoAviso, boolean>;
+  proveedorIa: string | null;
+  nubeAceptada: boolean;
+  /** Mensajes de chats no aprobados que se ignoraron (solo el contador). */
+  ignorados: number;
+}
+
+export interface EntradaRegistroTelegram {
+  fecha: string;
+  sentido: 'recibido' | 'enviado' | 'sistema';
+  tipo: 'comando' | 'pregunta' | 'aviso' | 'respuesta' | 'confirmacion' | 'vinculacion' | 'error';
+  chat: number | null;
+  /** Texto corto sin secretos; vacío cuando es de un chat no aprobado. */
+  texto: string;
+}
+
+/** Textos que el bot escribe en el chat (los pone quien llama, en el idioma de la persona). */
+export interface TextosTelegram {
+  solicitudRecibida: string;
+  vinculado: string;
+  ayuda: string;
+}
+
+export interface DepsServicioTelegram {
+  /** Archivo de la configuración (sin el token). */
+  archivoConfig: string;
+  /** Archivo del registro local de lo recibido y enviado (sin el token). */
+  archivoRegistro: string;
+  leerToken(): Promise<string | null>;
+  guardarToken(token: string): Promise<void>;
+  borrarToken(): Promise<void>;
+  /** Si hay token y sus cuatro últimos caracteres (lo único que ve la interfaz). */
+  estadoToken(): Promise<{ configurada: boolean; final: string | null }>;
+  textos(): TextosTelegram;
+  fetch?: FetchTelegram;
+  ahora?: () => number;
+  /** Espera `ms` o hasta que se cancele (nunca rechaza). */
+  esperar?: (ms: number, senal: AbortSignal) => Promise<void>;
+  /** Cambió algo que la interfaz muestra. */
+  alCambiar?: (e: EstadoTelegram) => void;
+}
+
+export const MAX_PENDIENTES = 5;
+export const MAX_REGISTRO = 200;
+export const ESPERA_SONDEO_SEG = 25;
+export const ESPERA_MIN_MS = 1000;
+export const ESPERA_MAX_MS = 60_000;
+const MAX_TEXTO_REGISTRO = 200;
+/** Mensajes por minuto que se atienden del chat aprobado; el resto se ignora. */
+const MAX_MENSAJES_MINUTO = 30;
+
+const ID_PROVEEDOR = /^[a-z0-9][a-z0-9-]{0,62}$/;
+
+const configPorOmision = (): ConfigTelegram => ({
+  activo: false,
+  chat: null,
+  bot: null,
+  avisos: Object.fromEntries(
+    TIPOS_AVISO.map((t) => [
+      t,
+      t === 'servicio-caido' ||
+        t === 'proceso-error' ||
+        t === 'receta-terminada' ||
+        t === 'version-nueva' ||
+        t === 'salud-disco',
+    ]),
+  ) as Record<TipoAviso, boolean>,
+  proveedorIa: null,
+  nubeAceptada: false,
+  offset: 0,
+});
+
+const objeto = (v: unknown): Record<string, unknown> | null =>
+  v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+
+function leerChat(v: unknown): ChatTelegram | null {
+  const o = objeto(v);
+  if (!o || typeof o['id'] !== 'number' || !Number.isSafeInteger(o['id'])) return null;
+  return {
+    id: o['id'],
+    nombre: typeof o['nombre'] === 'string' ? o['nombre'].slice(0, 64) : '',
+    usuario: typeof o['usuario'] === 'string' ? o['usuario'].slice(0, 64) : null,
+  };
+}
+
+/** Configuración válida del archivo (uno editado a mano no debe romper el arranque). */
+function leerConfig(crudo: unknown): ConfigTelegram {
+  const c = configPorOmision();
+  const o = objeto(crudo);
+  if (!o) return c;
+  c.activo = o['activo'] === true;
+  c.chat = leerChat(o['chat']);
+  const b = objeto(o['bot']);
+  if (b && typeof b['nombre'] === 'string') {
+    c.bot = {
+      nombre: b['nombre'].slice(0, 64),
+      usuario: typeof b['usuario'] === 'string' ? b['usuario'].slice(0, 64) : null,
+    };
+  }
+  const av = objeto(o['avisos']);
+  if (av) for (const t of TIPOS_AVISO) if (typeof av[t] === 'boolean') c.avisos[t] = av[t];
+  if (typeof o['proveedorIa'] === 'string' && ID_PROVEEDOR.test(o['proveedorIa'])) {
+    c.proveedorIa = o['proveedorIa'];
+  }
+  c.nubeAceptada = o['nubeAceptada'] === true;
+  if (typeof o['offset'] === 'number' && Number.isSafeInteger(o['offset']) && o['offset'] >= 0) {
+    c.offset = o['offset'];
+  }
+  return c;
+}
+
+const esControl = (c: number): boolean => (c < 0x20 && c !== 0x0a) || c === 0x7f;
+
+/** Texto corto y sin secretos para el registro. */
+export function textoParaRegistro(t: string): string {
+  const limpio = Array.from(enmascararSecretos(t), (ch) =>
+    esControl(ch.charCodeAt(0)) ? ' ' : ch,
+  ).join('');
+  const una = limpio.replace(/\s+/g, ' ').trim();
+  return una.length > MAX_TEXTO_REGISTRO ? `${una.slice(0, MAX_TEXTO_REGISTRO - 1)}…` : una;
+}
+
+const esperaPorOmision = (ms: number, senal: AbortSignal): Promise<void> =>
+  new Promise((resolver) => {
+    if (senal.aborted) return resolver();
+    const t = setTimeout(done, ms);
+    function done(): void {
+      clearTimeout(t);
+      senal.removeEventListener('abort', done);
+      resolver();
+    }
+    senal.addEventListener('abort', done, { once: true });
+  });
+
+export class ServicioTelegram {
+  protected config: ConfigTelegram;
+  protected registroLista: EntradaRegistroTelegram[] = [];
+  private pendientes: PendienteTelegram[] = [];
+  private conexion: ConexionTelegram = 'desconectado';
+  private codigoError: string | null = null;
+  private ignorados = 0;
+  private cola: Promise<void> = Promise.resolve();
+  private colaRegistro: Promise<void> = Promise.resolve();
+  private bucle: Promise<void> | null = null;
+  private control: AbortController | null = null;
+  /** Instante (ms) de los últimos mensajes atendidos del chat aprobado. */
+  private recientes: number[] = [];
+  protected cliente: ClienteTelegram | null = null;
+  protected readonly tareas = new Set<Promise<unknown>>();
+
+  constructor(protected readonly d: DepsServicioTelegram) {
+    try {
+      this.config = leerConfig(JSON.parse(readFileSync(d.archivoConfig, 'utf8')) as unknown);
+    } catch {
+      this.config = configPorOmision();
+    }
+    try {
+      const crudo = JSON.parse(readFileSync(d.archivoRegistro, 'utf8')) as unknown;
+      if (Array.isArray(crudo)) {
+        this.registroLista = crudo.flatMap((x): EntradaRegistroTelegram[] => {
+          const o = objeto(x);
+          if (!o || typeof o['fecha'] !== 'string' || typeof o['texto'] !== 'string') return [];
+          const sentido = o['sentido'];
+          const tipo = o['tipo'];
+          if (sentido !== 'recibido' && sentido !== 'enviado' && sentido !== 'sistema') return [];
+          if (typeof tipo !== 'string') return [];
+          return [
+            {
+              fecha: o['fecha'],
+              sentido,
+              tipo: tipo as EntradaRegistroTelegram['tipo'],
+              chat: typeof o['chat'] === 'number' ? o['chat'] : null,
+              texto: textoParaRegistro(o['texto']),
+            },
+          ];
+        });
+        this.registroLista = this.registroLista.slice(0, MAX_REGISTRO);
+      }
+    } catch {
+      // sin registro o dañado: vacío
+    }
+  }
+
+  protected ahora(): number {
+    return this.d.ahora ? this.d.ahora() : Date.now();
+  }
+
+  // ---------- estado ----------
+
+  async estado(): Promise<EstadoTelegram> {
+    return {
+      activo: this.config.activo,
+      token: await this.d.estadoToken(),
+      bot: this.config.bot,
+      conexion: this.conexion,
+      codigoError: this.codigoError,
+      chat: this.config.chat,
+      pendientes: this.pendientes.map((p) => ({ ...p })),
+      avisos: { ...this.config.avisos },
+      proveedorIa: this.config.proveedorIa,
+      nubeAceptada: this.config.nubeAceptada,
+      ignorados: this.ignorados,
+    };
+  }
+
+  protected async notificar(): Promise<void> {
+    if (!this.d.alCambiar) return;
+    try {
+      this.d.alCambiar(await this.estado());
+    } catch (e) {
+      console.error(
+        'Telegram: no se pudo avisar del cambio de estado:',
+        e instanceof Error ? e.name : e,
+      );
+    }
+  }
+
+  private fijarConexion(c: ConexionTelegram, codigo: string | null): void {
+    if (this.conexion === c && this.codigoError === codigo) return;
+    this.conexion = c;
+    this.codigoError = codigo;
+    void this.notificar();
+  }
+
+  // ---------- persistencia ----------
+
+  protected guardarConfig(): Promise<void> {
+    const texto = JSON.stringify(this.config, null, 2);
+    this.cola = this.cola
+      .then(async () => {
+        await mkdir(path.dirname(this.d.archivoConfig), { recursive: true });
+        const tmp = `${this.d.archivoConfig}.tmp`;
+        await writeFile(tmp, texto, 'utf8');
+        await rename(tmp, this.d.archivoConfig);
+      })
+      .catch((e: unknown) => {
+        console.error(
+          'Telegram: no se pudo guardar la configuración:',
+          e instanceof Error ? e.name : e,
+        );
+      });
+    return this.cola;
+  }
+
+  private guardarRegistro(): void {
+    const texto = JSON.stringify(this.registroLista);
+    this.colaRegistro = this.colaRegistro
+      .then(async () => {
+        await mkdir(path.dirname(this.d.archivoRegistro), { recursive: true });
+        const tmp = `${this.d.archivoRegistro}.tmp`;
+        await writeFile(tmp, texto, 'utf8');
+        await rename(tmp, this.d.archivoRegistro);
+      })
+      .catch(() => undefined);
+  }
+
+  /** Resuelve cuando lo pendiente ya está en disco. */
+  async guardado(): Promise<void> {
+    await this.cola;
+    await this.colaRegistro;
+  }
+
+  // ---------- registro local ----------
+
+  protected registrar(
+    sentido: EntradaRegistroTelegram['sentido'],
+    tipo: EntradaRegistroTelegram['tipo'],
+    chat: number | null,
+    texto = '',
+  ): void {
+    this.registroLista.unshift({
+      fecha: new Date(this.ahora()).toISOString(),
+      sentido,
+      tipo,
+      chat,
+      texto: textoParaRegistro(texto),
+    });
+    if (this.registroLista.length > MAX_REGISTRO) this.registroLista.length = MAX_REGISTRO;
+    this.guardarRegistro();
+  }
+
+  registro(): EntradaRegistroTelegram[] {
+    return this.registroLista.map((e) => ({ ...e }));
+  }
+
+  borrarRegistro(): void {
+    this.registroLista = [];
+    this.guardarRegistro();
+  }
+
+  // ---------- token ----------
+
+  /** Valida el formato y el token con `getMe`; solo entonces lo guarda y empieza a escuchar. */
+  async guardarToken(valor: unknown): Promise<BotTelegram> {
+    const token = validarTokenTelegram(valor);
+    const bot = await new ClienteTelegram(token, this.optsCliente()).getMe();
+    await this.detenerBucle();
+    await this.d.guardarToken(token);
+    this.config.bot = { usuario: bot.usuario, nombre: bot.nombre };
+    this.config.activo = true;
+    // Un bot nuevo numera sus actualizaciones desde cero.
+    this.config.offset = 0;
+    this.pendientes = [];
+    await this.guardarConfig();
+    this.registrar('sistema', 'vinculacion', null, 'token guardado');
+    this.arrancarBucle();
+    await this.notificar();
+    return bot;
+  }
+
+  async borrarToken(): Promise<void> {
+    await this.detenerBucle();
+    await this.d.borrarToken();
+    this.config.activo = false;
+    this.config.bot = null;
+    this.config.offset = 0;
+    this.pendientes = [];
+    this.fijarConexion('desconectado', null);
+    await this.guardarConfig();
+    this.registrar('sistema', 'vinculacion', null, 'token borrado');
+    await this.notificar();
+  }
+
+  /** Comprueba el token guardado con `getMe` (la interfaz solo recibe el resultado). */
+  async probar(): Promise<BotTelegram> {
+    const token = await this.d.leerToken();
+    if (!token) throw new ErrorWolf('telegram.sin_token', 'Primero guarde el token del bot.');
+    const bot = await new ClienteTelegram(token, this.optsCliente()).getMe();
+    this.config.bot = { usuario: bot.usuario, nombre: bot.nombre };
+    await this.guardarConfig();
+    await this.notificar();
+    return bot;
+  }
+
+  /** Activa o desactiva la escucha (con el token ya guardado). */
+  async activar(activo: boolean): Promise<void> {
+    if (activo) {
+      const token = await this.d.leerToken();
+      if (!token) throw new ErrorWolf('telegram.sin_token', 'Primero guarde el token del bot.');
+    }
+    this.config.activo = activo;
+    await this.guardarConfig();
+    if (activo) this.arrancarBucle();
+    else {
+      await this.detenerBucle();
+      this.fijarConexion('desconectado', null);
+    }
+    await this.notificar();
+  }
+
+  // ---------- vinculación ----------
+
+  /** Aprueba un chat pendiente. Solo con `confirmado === true` (el diálogo de la ventana). */
+  async aprobarChat(chatId: unknown, confirmado: unknown): Promise<void> {
+    if (confirmado !== true) {
+      throw new ErrorWolf('telegram.sin_confirmar', 'Confirme la acción en el diálogo.');
+    }
+    if (typeof chatId !== 'number' || !Number.isSafeInteger(chatId)) {
+      throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: chat', {
+        campo: 'chat',
+      });
+    }
+    if (this.config.chat !== null) {
+      throw new ErrorWolf('telegram.ya_vinculado', 'Ya hay un chat vinculado.');
+    }
+    const p = this.pendientes.find((x) => x.id === chatId);
+    if (!p) throw new ErrorWolf('telegram.chat_no_pendiente', 'Ese chat ya no está pendiente.');
+    this.config.chat = { id: p.id, nombre: p.nombre, usuario: p.usuario };
+    this.pendientes = [];
+    await this.guardarConfig();
+    this.registrar('sistema', 'vinculacion', p.id, 'chat vinculado');
+    await this.notificar();
+    await this.enviarAlChat(this.d.textos().vinculado, 'respuesta');
+  }
+
+  /** Quita el chat aprobado. Solo con `confirmado === true`. */
+  async desvincular(confirmado: unknown): Promise<void> {
+    if (confirmado !== true) {
+      throw new ErrorWolf('telegram.sin_confirmar', 'Confirme la acción en el diálogo.');
+    }
+    const id = this.config.chat?.id ?? null;
+    this.config.chat = null;
+    this.pendientes = [];
+    this.alDesvincular();
+    await this.guardarConfig();
+    this.registrar('sistema', 'vinculacion', id, 'chat desvinculado');
+    await this.notificar();
+  }
+
+  /** Gancho de las etapas siguientes: lo pendiente del chat deja de valer. */
+  protected alDesvincular(): void {
+    // nada todavía
+  }
+
+  /** Descarta un chat pendiente sin aprobarlo. */
+  async rechazarPendiente(chatId: unknown): Promise<void> {
+    if (typeof chatId !== 'number') return;
+    this.pendientes = this.pendientes.filter((p) => p.id !== chatId);
+    await this.notificar();
+  }
+
+  // ---------- preferencias ----------
+
+  async configurar(c: {
+    avisos?: Partial<Record<TipoAviso, boolean>>;
+    proveedorIa?: string | null;
+    nubeAceptada?: boolean;
+  }): Promise<void> {
+    if (c.avisos !== undefined) {
+      const o = objeto(c.avisos);
+      if (!o) {
+        throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: avisos', {
+          campo: 'avisos',
+        });
+      }
+      for (const [k, v] of Object.entries(o)) {
+        if (!(TIPOS_AVISO as readonly string[]).includes(k) || typeof v !== 'boolean') {
+          throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: avisos', {
+            campo: 'avisos',
+          });
+        }
+      }
+      for (const t of TIPOS_AVISO) {
+        const v = o[t];
+        if (typeof v === 'boolean') this.config.avisos[t] = v;
+      }
+    }
+    if (c.proveedorIa !== undefined) {
+      if (c.proveedorIa !== null && !ID_PROVEEDOR.test(c.proveedorIa)) {
+        throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: proveedor', {
+          campo: 'proveedor',
+        });
+      }
+      // Otro proveedor es otro aviso de «sale del equipo»: no se hereda la aceptación.
+      if (c.proveedorIa !== this.config.proveedorIa) this.config.nubeAceptada = false;
+      this.config.proveedorIa = c.proveedorIa;
+    }
+    if (c.nubeAceptada !== undefined) {
+      if (typeof c.nubeAceptada !== 'boolean') {
+        throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: nube', {
+          campo: 'nube',
+        });
+      }
+      this.config.nubeAceptada = c.nubeAceptada;
+    }
+    await this.guardarConfig();
+    await this.notificar();
+  }
+
+  // ---------- ciclo de vida ----------
+
+  /** Al abrir la app: escucha si estaba activo y hay token. */
+  async iniciar(): Promise<void> {
+    if (!this.config.activo) return;
+    const token = await this.d.leerToken().catch(() => null);
+    if (!token) return;
+    this.arrancarBucle();
+  }
+
+  /** Apagado limpio: cancela el sondeo y espera a que termine (cierre de la app o desactivar). */
+  async detener(): Promise<void> {
+    await this.detenerBucle();
+    this.fijarConexion('desconectado', null);
+    await this.guardado();
+  }
+
+  /** Espera a las tareas en segundo plano (pruebas). */
+  async reposo(): Promise<void> {
+    while (this.tareas.size > 0) await Promise.allSettled([...this.tareas]);
+  }
+
+  private optsCliente(): { fetch?: FetchTelegram } {
+    return this.d.fetch ? { fetch: this.d.fetch } : {};
+  }
+
+  private arrancarBucle(): void {
+    if (this.bucle) return;
+    const ctl = new AbortController();
+    this.control = ctl;
+    const p = this.sondear(ctl.signal).finally(() => {
+      if (this.control === ctl) {
+        this.bucle = null;
+        this.control = null;
+      }
+    });
+    this.bucle = p;
+  }
+
+  private async detenerBucle(): Promise<void> {
+    const b = this.bucle;
+    this.control?.abort();
+    this.alDetenerBucle();
+    if (b) await b.catch(() => undefined);
+    this.bucle = null;
+    this.control = null;
+    this.cliente = null;
+  }
+
+  /** Gancho de las etapas siguientes: cancelar preguntas en curso. */
+  protected alDetenerBucle(): void {
+    // nada todavía
+  }
+
+  /** Sondeo largo con espera creciente entre fallos. Termina solo al cancelarse o con un token rechazado. */
+  private async sondear(senal: AbortSignal): Promise<void> {
+    const esperar = this.d.esperar ?? esperaPorOmision;
+    let espera = ESPERA_MIN_MS;
+    let token: string | null;
+    try {
+      token = await this.d.leerToken();
+    } catch {
+      this.fijarConexion('error', 'telegram.sin_token');
+      return;
+    }
+    if (!token) {
+      this.fijarConexion('error', 'telegram.sin_token');
+      return;
+    }
+    const cliente = new ClienteTelegram(token, this.optsCliente());
+    this.cliente = cliente;
+    let comprobado = false;
+    while (!senal.aborted) {
+      try {
+        // Primero `getMe`: confirma el token y deja el estado en «conectado» sin esperar un mensaje.
+        if (!comprobado) {
+          await cliente.getMe(senal);
+          comprobado = true;
+          if (senal.aborted) break;
+          this.fijarConexion('conectado', null);
+        }
+        const lote = await cliente.getUpdates(this.config.offset, ESPERA_SONDEO_SEG, senal);
+        if (senal.aborted) break;
+        this.fijarConexion('conectado', null);
+        espera = ESPERA_MIN_MS;
+        for (const u of lote) {
+          if (senal.aborted) break;
+          // Primero el `offset` (en disco), después el trabajo: ninguna orden se repite tras un fallo.
+          this.config.offset = Math.max(this.config.offset, u.id + 1);
+          await this.guardarConfig();
+          try {
+            if (u.mensaje) await this.alMensaje(u.mensaje);
+            else if (u.pulsacion) await this.alPulsar(u.pulsacion);
+          } catch (e) {
+            this.registrar('sistema', 'error', null, esErrorWolf(e) ? e.codigo : 'error');
+          }
+        }
+      } catch (e) {
+        if (senal.aborted) break;
+        const codigo = esErrorWolf(e) ? e.codigo : 'telegram.sin_red';
+        // Tras un fallo se vuelve a comprobar con `getMe`: así «conectado» vuelve en cuanto hay red.
+        comprobado = false;
+        this.fijarConexion('error', codigo);
+        this.registrar('sistema', 'error', null, codigo);
+        // Con el token rechazado reintentar no sirve: se espera a que la persona lo cambie.
+        if (codigo === 'telegram.token_rechazado') return;
+        let ms = espera;
+        if (esErrorWolf(e) && codigo === 'telegram.limite') {
+          const s = e.datos?.['segundos'];
+          if (typeof s === 'number') ms = Math.max(ms, s * 1000);
+        }
+        await esperar(Math.min(ms, ESPERA_MAX_MS), senal);
+        espera = Math.min(espera * 2, ESPERA_MAX_MS);
+      }
+    }
+  }
+
+  // ---------- mensajes entrantes ----------
+
+  /** ¿Cabe otro mensaje del chat aprobado en el minuto actual? */
+  private cabeMensaje(): boolean {
+    const t = this.ahora();
+    this.recientes = this.recientes.filter((x) => t - x < 60_000);
+    if (this.recientes.length >= MAX_MENSAJES_MINUTO) return false;
+    this.recientes.push(t);
+    return true;
+  }
+
+  private esDelChatAprobado(chatId: number | null, deId: number | null): boolean {
+    const c = this.config.chat;
+    return c !== null && chatId === c.id && deId === c.id;
+  }
+
+  private async alMensaje(m: MensajeTelegram): Promise<void> {
+    if (m.chatTipo !== 'private') return this.ignorar();
+    if (this.esDelChatAprobado(m.chatId, m.deId)) {
+      if (!this.cabeMensaje()) return this.ignorar();
+      this.registrar(
+        'recibido',
+        esOrden(m.texto) ? 'comando' : 'pregunta',
+        m.chatId,
+        m.texto ?? '',
+      );
+      await this.manejarMensaje(m);
+      return;
+    }
+    // Sin chat aprobado solo se reconoce `/start`: queda pendiente hasta que la persona lo apruebe.
+    if (this.config.chat === null && m.deId === m.chatId && ordenDe(m.texto) === 'start') {
+      await this.agregarPendiente(m);
+      return;
+    }
+    this.ignorar();
+  }
+
+  private ignorar(): void {
+    this.ignorados += 1;
+  }
+
+  private async agregarPendiente(m: MensajeTelegram): Promise<void> {
+    const ya = this.pendientes.some((p) => p.id === m.chatId);
+    if (ya) return;
+    this.pendientes.unshift({
+      id: m.chatId,
+      nombre: m.nombre,
+      usuario: m.usuario,
+      fecha: new Date(this.ahora()).toISOString(),
+    });
+    if (this.pendientes.length > MAX_PENDIENTES) this.pendientes.length = MAX_PENDIENTES;
+    this.registrar('recibido', 'vinculacion', m.chatId, '/start');
+    await this.notificar();
+    // Un solo acuse, y solo a quien escribió `/start`: dice qué falta, sin ofrecer nada más.
+    await this.responder(m.chatId, this.d.textos().solicitudRecibida);
+  }
+
+  /** Respuesta a un chat concreto (pendiente o aprobado); un fallo se anota, no se propaga. */
+  private async responder(chatId: number, texto: string): Promise<number | null> {
+    if (!this.cliente) return null;
+    try {
+      const id = await this.cliente.enviar(chatId, texto);
+      if (this.esDelChatAprobado(chatId, chatId))
+        this.registrar('enviado', 'respuesta', chatId, texto);
+      return id;
+    } catch (e) {
+      this.registrar('sistema', 'error', chatId, esErrorWolf(e) ? e.codigo : 'error');
+      return null;
+    }
+  }
+
+  /** Mensaje al chat aprobado (si lo hay). */
+  protected async enviarAlChat(
+    texto: string,
+    tipo: EntradaRegistroTelegram['tipo'],
+    botones?: { texto: string; datos: string }[],
+  ): Promise<number | null> {
+    const chat = this.config.chat;
+    if (!chat || !this.cliente) return null;
+    try {
+      const id = await this.cliente.enviar(chat.id, texto, botones);
+      this.registrar('enviado', tipo, chat.id, texto);
+      return id;
+    } catch (e) {
+      this.registrar('sistema', 'error', chat.id, esErrorWolf(e) ? e.codigo : 'error');
+      return null;
+    }
+  }
+
+  /** Lo que el chat aprobado escribió. Las etapas siguientes lo amplían. */
+  protected async manejarMensaje(m: MensajeTelegram): Promise<void> {
+    if (ordenDe(m.texto) === 'start') await this.enviarAlChat(this.d.textos().ayuda, 'respuesta');
+  }
+
+  /** Un botón pulsado en el chat aprobado. Las etapas siguientes lo amplían. */
+  protected async manejarPulsacion(p: PulsacionTelegram): Promise<void> {
+    void p; // las órdenes con confirmación llegan en la etapa siguiente
+  }
+
+  private async alPulsar(p: PulsacionTelegram): Promise<void> {
+    if (!this.esDelChatAprobado(p.chatId, p.deId)) return this.ignorar();
+    if (!this.cabeMensaje()) return this.ignorar();
+    await this.manejarPulsacion(p);
+  }
+
+  /** Id aleatorio de un solo uso (16 hexadecimales). */
+  protected idAleatorio(): string {
+    return randomBytes(8).toString('hex');
+  }
+}
+
+/** Nombre de la orden de un texto («/estado@bot args» → «estado»), o null. */
+export function ordenDe(t: string | null): string | null {
+  const m = t === null ? null : /^\/([A-Za-z_]{1,32})(?:@\w{1,64})?(?:\s|$)/.exec(t.trim());
+  return m ? m[1]!.toLowerCase() : null;
+}
+
+function esOrden(t: string | null): boolean {
+  return t !== null && t.trimStart().startsWith('/');
+}
