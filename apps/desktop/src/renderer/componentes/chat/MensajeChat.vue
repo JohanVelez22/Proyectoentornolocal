@@ -106,6 +106,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .mensaje {
+  box-sizing: border-box;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-1);

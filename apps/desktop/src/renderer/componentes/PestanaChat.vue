@@ -10,7 +10,7 @@ import {
   ShieldCheckmarkOutline,
 } from '@vicons/ionicons5';
 import { NButton, NIcon, NTooltip, useDialog, useMessage } from 'naive-ui';
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT } from '@pel/core';
 import { textos } from '../i18n';
@@ -36,7 +36,26 @@ const dialog = useDialog();
 
 const sugerencias = [t.sug1, t.sug2, t.sug3, t.sug4];
 
+/** Colores del tema actual (Naive los pone en el body): la lista nativa del selector los necesita. */
+const colores = ref<Record<string, string>>({});
+function leerColores(): void {
+  const c = getComputedStyle(document.body);
+  const [r = 255, g = 255, b = 255] = (c.backgroundColor.match(/\d+(\.\d+)?/g) ?? []).map(Number);
+  const oscuro = r * 0.299 + g * 0.587 + b * 0.114 < 128;
+  colores.value = {
+    '--lobo-fondo': c.backgroundColor,
+    '--lobo-texto': c.color,
+    colorScheme: oscuro ? 'dark' : 'light',
+  };
+}
+let observador: MutationObserver | null = null;
+onBeforeUnmount(() => observador?.disconnect());
+
 onMounted(async () => {
+  leerColores();
+  // Un cambio de tema se nota en el atributo de la página; Naive repinta el body un instante después.
+  observador = new MutationObserver(() => setTimeout(leerColores, 80));
+  observador.observe(document.documentElement, { attributes: true });
   chat.iniciar();
   await Promise.all([chat.cargarEstado(), chat.cargarLista()]);
   await nextTick();
@@ -207,7 +226,7 @@ const donde = computed(() => chat.uso.usando);
 </script>
 
 <template>
-  <div class="chat" data-testid="pestana-chat">
+  <div class="chat" :style="colores" data-testid="pestana-chat">
     <aside class="lateral">
       <ListaConversaciones
         :conversaciones="chat.lista"
@@ -460,7 +479,7 @@ const donde = computed(() => chat.uso.usando);
   grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
   gap: var(--wc-esp-4);
   /* El alto de la pantalla menos la cabecera y las pestañas, con un mínimo para ventanas bajas. */
-  height: calc(100vh - 230px);
+  height: calc(100vh - 200px);
   min-height: 460px;
 }
 .lateral {
@@ -533,6 +552,7 @@ const donde = computed(() => chat.uso.usando);
 .mensajes {
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -624,6 +644,7 @@ const donde = computed(() => chat.uso.usando);
   gap: var(--wc-esp-2);
 }
 .campo {
+  box-sizing: border-box;
   flex: 1;
   min-width: 0;
   min-height: 36px;

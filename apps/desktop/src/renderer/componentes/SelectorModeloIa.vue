@@ -170,8 +170,19 @@ function alElegir(e: Event): void {
 }
 .selector-modelo select {
   width: 100%;
+  min-height: 32px;
   font: inherit;
   padding: var(--wc-esp-1) var(--wc-esp-2);
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: var(--wc-radio-sm);
+  /* Con los colores del tema (la lista nativa no los hereda sola en el tema oscuro): los pone quien lo usa. */
+  background-color: var(--lobo-fondo, Canvas);
+  color: var(--lobo-texto, CanvasText);
+}
+.selector-modelo option,
+.selector-modelo optgroup {
+  background-color: var(--lobo-fondo, Canvas);
+  color: var(--lobo-texto, CanvasText);
 }
 .uso,
 .problema {
