@@ -587,6 +587,12 @@ export const jaExtra: TextosParciales = {
       'このプロジェクトは信頼されていません。公開するには「このリポジトリを信頼する」にチェックを入れてください。',
   },
   tuneles: {
+    compartido: {
+      titulo: '現在共有中のフォルダーまたはファイル',
+      dejar: '共有を停止',
+    },
+    manuales: '手動トンネル：フォルダーと FTP…',
+    manualesAyuda: 'cloudflared と ngrok の手順ガイド（FTP と TCP の注意付き）。',
     irAProyectos: 'プロジェクトへ移動',
     compartir: {
       enlace: 'フォルダーまたはファイルを共有…',
@@ -2426,6 +2432,26 @@ export const jaExtra: TextosParciales = {
     cerrar: '閉じる',
   },
   guias: {
+    tunelesManuales: {
+      titulo: '手動トンネル：フォルダーと FTP',
+      intro:
+        'WolfCore Dev が代わりに開かないものは、cloudflared または ngrok で自分でトンネルを開始できます。各コマンドはPCのポートをインターネットに公開します。必要な間だけ使い、Ctrl+C で閉じてください。',
+      carpetaTitulo: 'フォルダーをWebで共有する',
+      carpetaServir: '1. フォルダーをローカルポートで配信します（127.0.0.1 のみ）：',
+      carpetaTunel:
+        '2. cloudflared（無料・アカウント不要）または ngrok（アカウントとトークンが必要）でトンネルを開きます：',
+      carpetaAviso:
+        'リンクを知っている人はフォルダー内のすべてを見られます。パスワード、キー、.env を含むものは共有しないでください。安全で期限付きにするには「ツール › 共有」を使います。',
+      ftpTitulo: 'FTP サーバーを公開する（TCP）',
+      ftpTcp:
+        'FTP は Web ではなく TCP を使います。cloudflared の無料トンネル（trycloudflare.com）は HTTP しか転送しないため、FTP には使えません。ngrok では TCP が有効なアカウントが必要です（確認用のカードを求められることがあります）。cloudflared では自分のドメインのトンネルと、反対側での cloudflared access tcp が必要です。',
+      ftpClaro:
+        'FTP は暗号化されません。ユーザー名とパスワードが平文でインターネットを流れます。後で削除できるテスト用アカウントを使い、本番サーバーのものは絶対に使わないでください。',
+      ftpPasivo:
+        'また FTP は別のデータポート（パッシブモード）を開くため、トンネルで1つのポートだけではほぼ足りません。可能なら SFTP を使うか、フォルダーを Web で共有してください。',
+      ftpEjemplo: 'ngrok の例（テスト用 FTP のポート 2121）：',
+      nota: 'WolfCore Dev はこれらのコマンドを実際のサービスで試していません。変更がないか cloudflared と ngrok のドキュメントで確認してください。',
+    },
     plantillasTuneles: {
       plantillas: {
         tcpAviso:

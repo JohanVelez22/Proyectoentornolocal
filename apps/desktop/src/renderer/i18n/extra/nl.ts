@@ -609,6 +609,13 @@ export const nlExtra: TextosParciales = {
       'Dit project wordt niet vertrouwd: vink "Ik vertrouw deze repository" aan om het te kunnen publiceren.',
   },
   tuneles: {
+    compartido: {
+      titulo: 'Nu gedeelde map of bestand',
+      dejar: 'Stoppen met delen',
+    },
+    manuales: 'Handmatige tunnels: map en FTP…',
+    manualesAyuda:
+      'Stapsgewijze gids met cloudflared en ngrok, met de waarschuwingen over FTP en TCP.',
     irAProyectos: 'Naar Projecten',
     compartir: {
       enlace: 'Map of bestand delen…',
@@ -2493,6 +2500,26 @@ export const nlExtra: TextosParciales = {
     cerrar: 'Sluiten',
   },
   guias: {
+    tunelesManuales: {
+      titulo: 'Handmatige tunnels: map en FTP',
+      intro:
+        'Voor wat WolfCore Dev niet voor je opent, kun je zelf een tunnel starten met cloudflared of ngrok. Elk commando publiceert een poort van je computer op internet: gebruik het alleen zolang nodig en sluit het met Ctrl+C.',
+      carpetaTitulo: 'Een map delen via het web',
+      carpetaServir: '1. Serveer de map op een lokale poort (alleen 127.0.0.1):',
+      carpetaTunel:
+        '2. Open de tunnel met cloudflared (gratis, zonder account) of met ngrok (account en token nodig):',
+      carpetaAviso:
+        'Iedereen met de link ziet alles in de map. Deel niets met wachtwoorden, sleutels of .env-bestanden. Voor iets veiligs en met een vervaldatum gebruik je Hulpmiddelen › Delen.',
+      ftpTitulo: 'Een FTP-server beschikbaar maken (TCP)',
+      ftpTcp:
+        'FTP is geen web: het gebruikt TCP. De gratis cloudflared-tunnel (trycloudflare.com) stuurt alleen HTTP door en werkt dus NIET voor FTP. Met ngrok heb je een account met TCP nodig (mogelijk wordt een verificatiekaart gevraagd). Met cloudflared heb je een tunnel op je eigen domein nodig en aan de andere kant cloudflared access tcp.',
+      ftpClaro:
+        'FTP is niet versleuteld: gebruikersnaam en wachtwoord gaan onversleuteld over internet. Gebruik een testaccount dat je daarna verwijdert, nooit dat van je echte server.',
+      ftpPasivo:
+        'Bovendien opent FTP aparte dataporten (passieve modus): één poort door de tunnel is vrijwel nooit genoeg. Gebruik als het kan SFTP of deel de map via het web.',
+      ftpEjemplo: 'Voorbeeld met ngrok (poort 2121 van je test-FTP):',
+      nota: 'WolfCore Dev heeft deze commando’s niet getest tegen de echte diensten: controleer de documentatie van cloudflared en ngrok voor het geval er iets is veranderd.',
+    },
     plantillasTuneles: {
       plantillas: {
         tcpAviso:

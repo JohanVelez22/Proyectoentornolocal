@@ -222,3 +222,33 @@ describe('G2k: reglas editables y archivos reconocidos', () => {
     expect(() => opcionesEdicionReglasIa(undefined)).toThrow();
   });
 });
+
+describe('G2g: túneles con su proyecto y guía manual', () => {
+  it('cada túnel enseña su proyecto (nombre, dominio y carpeta) y lo compartido aparece con su ruta', () => {
+    const v = fuente('vistas', 'Tuneles.vue');
+    expect(v).toContain("class: 'carpeta'");
+    expect(v).toContain('data-compartido');
+    expect(v).toContain("api().on('compartir:estado'");
+    expect(v).toContain('data-testid="tuneles-manuales"');
+  });
+  it('la guía manual trae cloudflared y ngrok para carpeta y FTP y avisa de TCP y de FTP en claro', async () => {
+    const g = fuente('componentes', 'herramientas', 'GuiaTunelesManuales.vue');
+    for (const c of ['cloudflared tunnel --url', 'ngrok http', 'ngrok tcp', 'http-server']) {
+      expect(g, c).toContain(c);
+    }
+    expect(g).toContain('data-aviso-tcp');
+    expect(g).toContain('data-aviso-claro');
+    expect(fuente('componentes', 'herramientas', 'GuiaTuneles.vue')).toContain(
+      'GuiaTunelesManuales',
+    );
+    const { diccionarios } = await import('../src/renderer/i18n');
+    for (const [id, d] of Object.entries(diccionarios)) {
+      const t = d.guias.tunelesManuales;
+      // La honestidad sobre TCP va en todos los idiomas: se nombra TCP y trycloudflare.
+      expect(t.ftpTcp, id).toContain('TCP');
+      expect(t.ftpTcp, id).toContain('trycloudflare');
+      expect(t.ftpClaro.length, id).toBeGreaterThan(20);
+      expect(d.tuneles.compartido.dejar, id).toBeTruthy();
+    }
+  });
+});

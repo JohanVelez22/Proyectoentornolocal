@@ -571,6 +571,13 @@ export const idExtra: TextosParciales = {
       'Proyek ini tidak dipercaya: centang «Saya percaya repositori ini» agar dapat dipublikasikan.',
   },
   tuneles: {
+    compartido: {
+      titulo: 'Folder atau berkas yang sedang dibagikan',
+      dejar: 'Berhenti berbagi',
+    },
+    manuales: 'Terowongan manual: folder dan FTP…',
+    manualesAyuda:
+      'Panduan langkah demi langkah dengan cloudflared dan ngrok, beserta peringatan FTP dan TCP.',
     irAProyectos: 'Buka Proyek',
     compartir: {
       enlace: 'Bagikan folder atau berkas…',
@@ -2407,6 +2414,26 @@ export const idExtra: TextosParciales = {
     cerrar: 'Tutup',
   },
   guias: {
+    tunelesManuales: {
+      titulo: 'Terowongan manual: folder dan FTP',
+      intro:
+        'Untuk yang tidak dibukakan WolfCore Dev, Anda bisa menjalankan terowongan sendiri dengan cloudflared atau ngrok. Setiap perintah mempublikasikan satu port komputer Anda ke Internet: pakai seperlunya dan tutup dengan Ctrl+C.',
+      carpetaTitulo: 'Bagikan folder lewat web',
+      carpetaServir: '1. Sajikan folder di port lokal (hanya 127.0.0.1):',
+      carpetaTunel:
+        '2. Buka terowongan dengan cloudflared (gratis, tanpa akun) atau ngrok (perlu akun dan tokennya):',
+      carpetaAviso:
+        'Siapa pun yang punya tautan akan melihat semua isi folder. Jangan bagikan apa pun yang berisi kata sandi, kunci, atau berkas .env. Untuk yang aman dan berbatas waktu gunakan Alat › Bagikan.',
+      ftpTitulo: 'Mengekspos server FTP (TCP)',
+      ftpTcp:
+        'FTP bukan web: memakai TCP. Terowongan gratis cloudflared (trycloudflare.com) hanya meneruskan HTTP, jadi TIDAK cocok untuk FTP. Dengan ngrok Anda perlu akun dengan TCP aktif (mungkin meminta kartu verifikasi). Dengan cloudflared diperlukan terowongan di domain Anda sendiri dan, di ujung lain, cloudflared access tcp.',
+      ftpClaro:
+        'FTP tidak terenkripsi: nama pengguna dan kata sandi melintas apa adanya lewat Internet. Gunakan akun uji yang dihapus setelahnya, jangan pernah akun server asli Anda.',
+      ftpPasivo:
+        'Selain itu FTP membuka port data terpisah (mode pasif): satu port lewat terowongan hampir tidak pernah cukup. Jika bisa, gunakan SFTP atau bagikan folder lewat web.',
+      ftpEjemplo: 'Contoh dengan ngrok (port 2121 FTP uji Anda):',
+      nota: 'WolfCore Dev belum menguji perintah ini pada layanan nyata: periksa dokumentasi cloudflared dan ngrok bila ada yang berubah.',
+    },
     plantillasTuneles: {
       plantillas: {
         tcpAviso:

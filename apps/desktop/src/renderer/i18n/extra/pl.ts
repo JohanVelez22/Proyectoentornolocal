@@ -591,6 +591,12 @@ export const plExtra: TextosParciales = {
       'Ten projekt nie jest zaufany: należy zaznaczyć „Ufam temu repozytorium”, aby móc go opublikować.',
   },
   tuneles: {
+    compartido: {
+      titulo: 'Aktualnie udostępniany folder lub plik',
+      dejar: 'Przestań udostępniać',
+    },
+    manuales: 'Tunele ręczne: folder i FTP…',
+    manualesAyuda: 'Przewodnik krok po kroku z cloudflared i ngrok, z ostrzeżeniami o FTP i TCP.',
     irAProyectos: 'Przejdź do Projektów',
     compartir: {
       enlace: 'Udostępnij folder lub plik…',
@@ -2475,6 +2481,26 @@ export const plExtra: TextosParciales = {
     cerrar: 'Zamknij',
   },
   guias: {
+    tunelesManuales: {
+      titulo: 'Tunele ręczne: folder i FTP',
+      intro:
+        'Do tego, czego WolfCore Dev nie otwiera za Ciebie, możesz sam uruchomić tunel przez cloudflared lub ngrok. Każde polecenie publikuje port Twojego komputera w Internecie: używaj go tylko tak długo, jak trzeba, i zamykaj przez Ctrl+C.',
+      carpetaTitulo: 'Udostępnianie folderu przez sieć',
+      carpetaServir: '1. Udostępnij folder na lokalnym porcie (tylko 127.0.0.1):',
+      carpetaTunel:
+        '2. Otwórz tunel przez cloudflared (za darmo, bez konta) lub ngrok (wymaga konta i tokena):',
+      carpetaAviso:
+        'Każdy z linkiem zobaczy całą zawartość folderu. Nie udostępniaj niczego z hasłami, kluczami ani plikami .env. Do bezpiecznego udostępniania z terminem użyj Narzędzia › Udostępnij.',
+      ftpTitulo: 'Udostępnianie serwera FTP (TCP)',
+      ftpTcp:
+        'FTP to nie web: używa TCP. Darmowy tunel cloudflared (trycloudflare.com) przekazuje tylko HTTP, więc NIE nadaje się do FTP. W ngrok potrzebujesz konta z włączonym TCP (może wymagać karty weryfikacyjnej). W cloudflared potrzebny byłby tunel na własnej domenie i po drugiej stronie cloudflared access tcp.',
+      ftpClaro:
+        'FTP nie jest szyfrowany: login i hasło idą przez Internet otwartym tekstem. Użyj konta testowego, które potem usuniesz, nigdy konta prawdziwego serwera.',
+      ftpPasivo:
+        'Ponadto FTP otwiera osobne porty danych (tryb pasywny): pojedynczy port przez tunel prawie nigdy nie wystarcza. Jeśli możesz, użyj SFTP lub udostępnij folder przez sieć.',
+      ftpEjemplo: 'Przykład z ngrok (port 2121 Twojego testowego FTP):',
+      nota: 'WolfCore Dev nie testował tych poleceń na prawdziwych usługach: sprawdź dokumentację cloudflared i ngrok, czy coś się nie zmieniło.',
+    },
     plantillasTuneles: {
       plantillas: {
         tcpAviso:

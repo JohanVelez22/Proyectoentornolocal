@@ -566,6 +566,12 @@ export const koExtra: TextosParciales = {
       '이 프로젝트는 신뢰되지 않았습니다. 게시하려면 "이 저장소를 신뢰합니다"를 선택하십시오.',
   },
   tuneles: {
+    compartido: {
+      titulo: '지금 공유 중인 폴더 또는 파일',
+      dejar: '공유 중지',
+    },
+    manuales: '수동 터널: 폴더와 FTP…',
+    manualesAyuda: 'cloudflared와 ngrok 단계별 안내(FTP·TCP 주의사항 포함).',
     irAProyectos: '프로젝트로 이동',
     compartir: {
       enlace: '폴더 또는 파일 공유…',
@@ -2364,6 +2370,26 @@ export const koExtra: TextosParciales = {
     cerrar: '닫기',
   },
   guias: {
+    tunelesManuales: {
+      titulo: '수동 터널: 폴더와 FTP',
+      intro:
+        'WolfCore Dev가 대신 열어 주지 않는 것은 cloudflared 또는 ngrok으로 직접 터널을 시작할 수 있습니다. 각 명령은 내 컴퓨터의 포트를 인터넷에 공개합니다. 필요한 동안만 쓰고 Ctrl+C로 닫으세요.',
+      carpetaTitulo: '웹으로 폴더 공유하기',
+      carpetaServir: '1. 폴더를 로컬 포트로 제공합니다(127.0.0.1만):',
+      carpetaTunel:
+        '2. cloudflared(무료, 계정 불필요) 또는 ngrok(계정과 토큰 필요)으로 터널을 엽니다:',
+      carpetaAviso:
+        '링크가 있는 사람은 폴더의 모든 내용을 볼 수 있습니다. 비밀번호, 키, .env 파일이 들어 있는 것은 공유하지 마세요. 안전하고 만료가 있는 방식은 도구 › 공유를 사용하세요.',
+      ftpTitulo: 'FTP 서버 노출하기(TCP)',
+      ftpTcp:
+        'FTP는 웹이 아니라 TCP를 씁니다. cloudflared 무료 터널(trycloudflare.com)은 HTTP만 전달하므로 FTP에는 쓸 수 없습니다. ngrok은 TCP가 활성화된 계정이 필요합니다(확인용 카드를 요구할 수 있음). cloudflared는 내 도메인의 터널과 반대편의 cloudflared access tcp가 필요합니다.',
+      ftpClaro:
+        'FTP는 암호화되지 않습니다. 사용자 이름과 비밀번호가 인터넷에서 평문으로 오갑니다. 나중에 지울 테스트 계정을 쓰고, 실제 서버 계정은 절대 쓰지 마세요.',
+      ftpPasivo:
+        '또한 FTP는 별도의 데이터 포트(패시브 모드)를 열기 때문에 터널로 포트 하나만으로는 거의 충분하지 않습니다. 가능하면 SFTP를 쓰거나 폴더를 웹으로 공유하세요.',
+      ftpEjemplo: 'ngrok 예시(테스트 FTP의 2121 포트):',
+      nota: 'WolfCore Dev는 이 명령을 실제 서비스에서 테스트하지 않았습니다. 변경 사항이 없는지 cloudflared와 ngrok 문서를 확인하세요.',
+    },
     plantillasTuneles: {
       plantillas: {
         tcpAviso:

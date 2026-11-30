@@ -9,10 +9,20 @@ import {
   NTooltip,
   type DataTableColumns,
 } from 'naive-ui';
-import { computed, h, onMounted, type Component, type HTMLAttributes } from 'vue';
+import {
+  computed,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  type Component,
+  type HTMLAttributes,
+} from 'vue';
 import { useRouter } from 'vue-router';
 import { solicitudes } from '../composables/solicitudes';
-import type { EstadoTunel, Sitio } from '../../shared/api';
+import type { EstadoCompartir, EstadoTunel, Sitio } from '../../shared/api';
+import { api } from '../api';
+import { useAccion } from '../composables/useAccion';
 import AvisoPlegable from '../componentes/AvisoPlegable.vue';
 import EstadoPunto from '../componentes/EstadoPunto.vue';
 import { useFoco } from '../composables/useFoco';
@@ -37,8 +47,35 @@ useFoco();
 interface Fila extends EstadoTunel {
   nombre: string;
   dominio: string;
+  /** Carpeta del proyecto al que pertenece el túnel (G2g). */
+  carpeta: string;
   datosReales: boolean;
   tunel: Sitio['tunel'];
+}
+
+/** Guía de túneles manuales con cloudflared y ngrok (carpeta y FTP), en Herramientas. */
+function irAManuales(): void {
+  solicitudes.herramienta = 'guiaTuneles';
+  void router.push({ name: 'herramientas' });
+}
+
+// «Compartir carpeta o archivo» también abre un túnel: se muestra aquí con su carpeta o archivo.
+const { ejecutar, ocupado: ocupadoAccion } = useAccion();
+const compartido = ref<EstadoCompartir | null>(null);
+let bajaCompartir: (() => void) | null = null;
+onMounted(() => {
+  void api()
+    .compartir.estado()
+    .then((e) => (compartido.value = e))
+    .catch(() => undefined);
+  bajaCompartir = api().on('compartir:estado', (e: EstadoCompartir) => (compartido.value = e));
+});
+onBeforeUnmount(() => bajaCompartir?.());
+const compartiendo = computed(() => compartido.value?.fase === 'activa' && !!compartido.value.url);
+function dejarDeCompartir(): void {
+  void ejecutar('dejar-compartir', () => api().compartir.detener()).then((e) => {
+    if (e) compartido.value = e;
+  });
 }
 
 /** «Compartir carpeta o archivo» vive en Herramientas › Red. */
@@ -56,6 +93,7 @@ const filas = computed<Fila[]>(() =>
         ...tun,
         nombre: sitio?.nombre || sitio?.dominio || t.sinNombre,
         dominio: sitio?.dominio ?? tun.sitioId,
+        carpeta: sitio?.carpeta ?? '',
         datosReales: sitio?.datosReales ?? false,
         tunel: sitio?.tunel,
       };
@@ -122,6 +160,7 @@ const columnas: DataTableColumns<Fila> = [
       h('div', { class: 'celda-sitio' }, [
         h('strong', null, f.nombre),
         h('span', { class: 'dominio' }, f.dominio),
+        f.carpeta ? h('span', { class: 'carpeta', title: f.carpeta }, f.carpeta) : null,
       ]),
   },
   {
@@ -225,6 +264,34 @@ const columnas: DataTableColumns<Fila> = [
       <span class="compartir-ayuda">{{ t.compartir.ayuda }}</span>
     </p>
 
+    <p class="compartir-enlace">
+      <NButton text type="primary" data-testid="tuneles-manuales" @click="irAManuales">{{
+        t.manuales
+      }}</NButton>
+      <span class="compartir-ayuda">{{ t.manualesAyuda }}</span>
+    </p>
+
+    <!-- Carpeta o archivo que se comparte ahora: también es un túnel (G2g). -->
+    <section v-if="compartiendo && compartido" class="compartido" data-compartido>
+      <strong>{{ t.compartido.titulo }}</strong>
+      <span class="dominio">{{ compartido.rutaReal ?? compartido.ruta }}</span>
+      <a
+        v-if="compartido.url"
+        class="url"
+        :href="compartido.url"
+        @click.prevent="abrirUrl(compartido.url)"
+        >{{ compartido.url }}</a
+      >
+      <NButton
+        size="small"
+        type="error"
+        secondary
+        :loading="ocupadoAccion('dejar-compartir')"
+        @click="dejarDeCompartir"
+        >{{ t.compartido.dejar }}</NButton
+      >
+    </section>
+
     <AvisoPlegable :titulo="textos.avisoPlegable.tunelesRapidos" tipo="info" class="explicacion">
       {{ t.explicacion }}
     </AvisoPlegable>
@@ -306,6 +373,31 @@ const columnas: DataTableColumns<Fila> = [
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+.compartido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-3);
+  margin: var(--wc-esp-3) 0;
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: var(--wc-radio-md);
+}
+.compartido .dominio,
+.compartido .url {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--wc-texto-xs);
+}
+.tabla :deep(.carpeta) {
+  display: block;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--wc-texto-xs);
+  opacity: 0.6;
 }
 .tabla :deep(.dominio) {
   font-family: var(--fuente-mono);

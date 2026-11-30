@@ -495,6 +495,12 @@ export const zhExtra: TextosParciales = {
     sinConfianza: '此项目不受信任：请勾选“我信任此仓库”才能发布。',
   },
   tuneles: {
+    compartido: {
+      titulo: '当前共享的文件夹或文件',
+      dejar: '停止共享',
+    },
+    manuales: '手动隧道：文件夹和 FTP…',
+    manualesAyuda: '使用 cloudflared 和 ngrok 的分步指南，附 FTP 和 TCP 的注意事项。',
     irAProyectos: '前往项目',
     compartir: {
       enlace: '共享文件夹或文件…',
@@ -2196,6 +2202,25 @@ export const zhExtra: TextosParciales = {
     cerrar: '关闭',
   },
   guias: {
+    tunelesManuales: {
+      titulo: '手动隧道：文件夹和 FTP',
+      intro:
+        '对于 WolfCore Dev 不会替你打开的内容，可以自己用 cloudflared 或 ngrok 启动隧道。每条命令都会把你电脑的一个端口发布到互联网：仅在需要时使用，并用 Ctrl+C 关闭。',
+      carpetaTitulo: '通过网页共享文件夹',
+      carpetaServir: '1. 在本地端口提供该文件夹（仅 127.0.0.1）：',
+      carpetaTunel: '2. 用 cloudflared（免费，无需账号）或 ngrok（需要账号和令牌）打开隧道：',
+      carpetaAviso:
+        '任何拥有链接的人都能看到文件夹里的所有内容。不要共享含密码、密钥或 .env 文件的内容。需要安全且有期限的共享，请用“工具 › 共享”。',
+      ftpTitulo: '公开 FTP 服务器（TCP）',
+      ftpTcp:
+        'FTP 不是网页协议，它使用 TCP。cloudflared 的免费隧道（trycloudflare.com）只转发 HTTP，因此不适用于 FTP。ngrok 需要启用了 TCP 的账号（可能要求验证银行卡）。cloudflared 则需要使用你自己域名的隧道，并在另一端运行 cloudflared access tcp。',
+      ftpClaro:
+        'FTP 不加密：用户名和密码会以明文在互联网上传输。请使用事后会删除的测试账号，切勿使用真实服务器的账号。',
+      ftpPasivo:
+        '此外，FTP 会另开数据端口（被动模式）：通过隧道只开一个端口几乎从来不够。如果可以，请使用 SFTP，或通过网页共享文件夹。',
+      ftpEjemplo: 'ngrok 示例（测试 FTP 的 2121 端口）：',
+      nota: 'WolfCore Dev 未在真实服务上测试过这些命令：请查阅 cloudflared 和 ngrok 的文档确认是否有变化。',
+    },
     plantillasTuneles: {
       plantillas: {
         tcpAviso: '注意：隧道开启期间，该端口可从互联网访问。用完请立即关闭。',

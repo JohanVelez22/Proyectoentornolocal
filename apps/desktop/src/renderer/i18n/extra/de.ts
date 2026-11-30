@@ -626,6 +626,13 @@ export const deExtra: TextosParciales = {
       'Diesem Projekt wird nicht vertraut: Aktivieren Sie „Ich vertraue diesem Repository“, um es veröffentlichen zu können.',
   },
   tuneles: {
+    compartido: {
+      titulo: 'Jetzt geteilter Ordner oder Datei',
+      dejar: 'Freigabe beenden',
+    },
+    manuales: 'Manuelle Tunnel: Ordner und FTP …',
+    manualesAyuda:
+      'Schritt-für-Schritt-Anleitung mit cloudflared und ngrok, mit den Hinweisen zu FTP und TCP.',
     irAProyectos: 'Zu Projekte',
     compartir: {
       enlace: 'Ordner oder Datei freigeben…',
@@ -2525,6 +2532,26 @@ export const deExtra: TextosParciales = {
     cerrar: 'Schließen',
   },
   guias: {
+    tunelesManuales: {
+      titulo: 'Manuelle Tunnel: Ordner und FTP',
+      intro:
+        'Für alles, was WolfCore Dev nicht für Sie öffnet, können Sie selbst einen Tunnel mit cloudflared oder ngrok starten. Jeder Befehl veröffentlicht einen Port Ihres Rechners im Internet: Nutzen Sie ihn nur, solange nötig, und beenden Sie ihn mit Strg+C.',
+      carpetaTitulo: 'Einen Ordner im Web teilen',
+      carpetaServir: '1. Stellen Sie den Ordner an einem lokalen Port bereit (nur 127.0.0.1):',
+      carpetaTunel:
+        '2. Öffnen Sie den Tunnel mit cloudflared (kostenlos, ohne Konto) oder ngrok (Konto und Token nötig):',
+      carpetaAviso:
+        'Jeder mit dem Link sieht alles im Ordner. Teilen Sie nichts mit Passwörtern, Schlüsseln oder .env-Dateien. Für etwas Sicheres mit Ablaufdatum nutzen Sie Werkzeuge › Teilen.',
+      ftpTitulo: 'Einen FTP-Server freigeben (TCP)',
+      ftpTcp:
+        'FTP ist kein Web: Es nutzt TCP. Der kostenlose cloudflared-Tunnel (trycloudflare.com) leitet nur HTTP weiter und taugt daher NICHT für FTP. Mit ngrok brauchen Sie ein Konto mit aktiviertem TCP (eventuell wird eine Prüfkarte verlangt). Mit cloudflared bräuchten Sie einen Tunnel auf Ihrer eigenen Domain und am anderen Ende cloudflared access tcp.',
+      ftpClaro:
+        'FTP ist unverschlüsselt: Benutzername und Passwort laufen im Klartext durchs Internet. Nutzen Sie ein Testkonto, das Sie danach löschen, niemals das Ihres echten Servers.',
+      ftpPasivo:
+        'Außerdem öffnet FTP separate Datenports (passiver Modus): Ein einzelner Port durch den Tunnel reicht fast nie. Nutzen Sie wenn möglich SFTP oder teilen Sie den Ordner im Web.',
+      ftpEjemplo: 'Beispiel mit ngrok (Port 2121 Ihres Test-FTP):',
+      nota: 'WolfCore Dev hat diese Befehle nicht gegen die echten Dienste getestet: Prüfen Sie in der Dokumentation von cloudflared und ngrok, ob sich etwas geändert hat.',
+    },
     plantillasTuneles: {
       plantillas: {
         tcpAviso:

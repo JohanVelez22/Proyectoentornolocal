@@ -2347,6 +2347,12 @@ export const es = {
     tituloError: 'No se pudo abrir el túnel',
   },
   tuneles: {
+    compartido: {
+      titulo: 'Carpeta o archivo compartido ahora',
+      dejar: 'Dejar de compartir',
+    },
+    manuales: 'Túneles manuales: carpeta y FTP…',
+    manualesAyuda: 'Guía paso a paso con cloudflared y ngrok, con las advertencias de FTP y TCP.',
     titulo: 'Túneles',
     descripcion: 'Enlaces públicos temporales de Cloudflare para mostrar un sitio fuera de su red.',
     explicacion:
@@ -6753,6 +6759,26 @@ export const es = {
     cerrar: 'Cerrar',
   },
   guias: {
+    tunelesManuales: {
+      titulo: 'Túneles manuales: carpeta y FTP',
+      intro:
+        'Para lo que WolfCore Dev no abre por ti puedes lanzar tú mismo un túnel con cloudflared o con ngrok. Cada comando publica un puerto de tu equipo en Internet: úsalo solo el tiempo que lo necesites y ciérralo con Ctrl+C.',
+      carpetaTitulo: 'Compartir una carpeta por la web',
+      carpetaServir: '1. Sirve la carpeta en un puerto local (solo en 127.0.0.1):',
+      carpetaTunel:
+        '2. Abre el túnel con cloudflared (gratis, sin cuenta) o con ngrok (necesita cuenta y su token):',
+      carpetaAviso:
+        'Quien tenga el enlace verá todo lo de la carpeta. No compartas nada con contraseñas, claves o archivos .env. Para algo seguro y con vencimiento usa Herramientas › Compartir.',
+      ftpTitulo: 'Exponer un servidor FTP (TCP)',
+      ftpTcp:
+        'FTP no es web: usa TCP. El túnel gratuito de cloudflared (trycloudflare.com) solo reenvía HTTP, así que NO sirve para FTP. Con ngrok necesitas una cuenta con TCP habilitado (puede pedir una tarjeta de verificación). Con cloudflared haría falta un túnel con tu propio dominio y, en el otro extremo, cloudflared access tcp.',
+      ftpClaro:
+        'FTP va sin cifrar: el usuario y la contraseña viajan en claro por Internet. Usa una cuenta de prueba que borres después, nunca la de tu servidor real.',
+      ftpPasivo:
+        'Además FTP abre puertos de datos aparte (modo pasivo): un solo puerto por el túnel casi nunca basta. Si puedes, usa SFTP o comparte la carpeta por la web.',
+      ftpEjemplo: 'Ejemplo con ngrok (puerto 2121 de tu FTP de prueba):',
+      nota: 'WolfCore Dev no ha probado estos comandos contra los servicios reales: confirma en la documentación de cloudflared y de ngrok si algo cambió.',
+    },
     plantillasTuneles: {
       plantillas: {
         tcpAviso:

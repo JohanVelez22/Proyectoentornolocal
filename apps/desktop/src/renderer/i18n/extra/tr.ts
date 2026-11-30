@@ -568,6 +568,12 @@ export const trExtra: TextosParciales = {
       'Bu projeye güvenilmiyor: yayınlayabilmek için «Bu depoya güveniyorum» seçeneğini işaretleyin.',
   },
   tuneles: {
+    compartido: {
+      titulo: 'Şu anda paylaşılan klasör veya dosya',
+      dejar: 'Paylaşımı durdur',
+    },
+    manuales: 'Elle tüneller: klasör ve FTP…',
+    manualesAyuda: 'cloudflared ve ngrok ile adım adım kılavuz; FTP ve TCP uyarılarıyla.',
     irAProyectos: 'Projelere git',
     compartir: {
       enlace: 'Klasör veya dosya paylaş…',
@@ -2396,6 +2402,26 @@ export const trExtra: TextosParciales = {
     cerrar: 'Kapat',
   },
   guias: {
+    tunelesManuales: {
+      titulo: 'Elle tüneller: klasör ve FTP',
+      intro:
+        'WolfCore Dev’in sizin için açmadıklarını cloudflared veya ngrok ile kendiniz tünelleyebilirsiniz. Her komut bilgisayarınızın bir portunu İnternet’e açar: yalnızca gerektiği kadar kullanın ve Ctrl+C ile kapatın.',
+      carpetaTitulo: 'Bir klasörü web üzerinden paylaşın',
+      carpetaServir: '1. Klasörü yerel bir portta sunun (yalnızca 127.0.0.1):',
+      carpetaTunel:
+        '2. Tüneli cloudflared (ücretsiz, hesapsız) veya ngrok (hesap ve belirteç gerekir) ile açın:',
+      carpetaAviso:
+        'Bağlantıya sahip herkes klasördeki her şeyi görür. Parola, anahtar veya .env dosyası içeren hiçbir şeyi paylaşmayın. Güvenli ve süreli bir paylaşım için Araçlar › Paylaş’ı kullanın.',
+      ftpTitulo: 'Bir FTP sunucusunu açmak (TCP)',
+      ftpTcp:
+        'FTP web değildir: TCP kullanır. cloudflared’ın ücretsiz tüneli (trycloudflare.com) yalnızca HTTP iletir, bu yüzden FTP için UYGUN DEĞİLDİR. ngrok’ta TCP etkin bir hesap gerekir (doğrulama kartı istenebilir). cloudflared için kendi alan adınızda bir tünel ve diğer uçta cloudflared access tcp gerekir.',
+      ftpClaro:
+        'FTP şifrelenmez: kullanıcı adı ve parola İnternet’te açık metin olarak gider. Sonradan sileceğiniz bir test hesabı kullanın, gerçek sunucunuzunkini asla.',
+      ftpPasivo:
+        'Ayrıca FTP ayrı veri portları açar (pasif mod): tünelden tek bir port neredeyse hiç yetmez. Mümkünse SFTP kullanın veya klasörü web üzerinden paylaşın.',
+      ftpEjemplo: 'ngrok ile örnek (test FTP’nizin 2121 portu):',
+      nota: 'WolfCore Dev bu komutları gerçek hizmetlerde denemedi: bir şey değişmiş olabilir, cloudflared ve ngrok belgelerine bakın.',
+    },
     plantillasTuneles: {
       plantillas: {
         tcpAviso:

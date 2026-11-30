@@ -2327,6 +2327,12 @@ export const en: Textos = {
     tituloError: 'Could not open the tunnel',
   },
   tuneles: {
+    compartido: {
+      titulo: 'Folder or file shared right now',
+      dejar: 'Stop sharing',
+    },
+    manuales: 'Manual tunnels: folder and FTP…',
+    manualesAyuda: 'Step-by-step guide with cloudflared and ngrok, with the FTP and TCP warnings.',
     titulo: 'Tunnels',
     descripcion: 'Temporary public Cloudflare links to show a site outside your network.',
     explicacion:
@@ -6719,6 +6725,26 @@ export const en: Textos = {
     cerrar: 'Close',
   },
   guias: {
+    tunelesManuales: {
+      titulo: 'Manual tunnels: folder and FTP',
+      intro:
+        'For what WolfCore Dev does not open for you, you can start a tunnel yourself with cloudflared or ngrok. Each command publishes a port of your computer on the Internet: use it only while you need it and close it with Ctrl+C.',
+      carpetaTitulo: 'Share a folder over the web',
+      carpetaServir: '1. Serve the folder on a local port (127.0.0.1 only):',
+      carpetaTunel:
+        '2. Open the tunnel with cloudflared (free, no account) or with ngrok (needs an account and its token):',
+      carpetaAviso:
+        'Anyone with the link will see everything in the folder. Do not share anything with passwords, keys or .env files. For something safe and with an expiry use Tools › Share.',
+      ftpTitulo: 'Exposing an FTP server (TCP)',
+      ftpTcp:
+        'FTP is not web: it uses TCP. The free cloudflared tunnel (trycloudflare.com) only forwards HTTP, so it does NOT work for FTP. With ngrok you need an account with TCP enabled (it may ask for a verification card). With cloudflared you would need a tunnel on your own domain and, at the other end, cloudflared access tcp.',
+      ftpClaro:
+        'FTP is not encrypted: the username and password travel in the clear over the Internet. Use a test account you delete afterwards, never the one for your real server.',
+      ftpPasivo:
+        'Also, FTP opens separate data ports (passive mode): a single port through the tunnel is almost never enough. If you can, use SFTP or share the folder over the web.',
+      ftpEjemplo: 'Example with ngrok (port 2121 of your test FTP):',
+      nota: 'WolfCore Dev has not tested these commands against the real services: check the cloudflared and ngrok documentation in case something changed.',
+    },
     plantillasTuneles: {
       plantillas: {
         tcpAviso:
