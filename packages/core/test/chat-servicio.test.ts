@@ -765,6 +765,7 @@ describe('Chat: estado, exportar y conversaciones', () => {
         sale: true,
         vision: true,
         proveedores: ['OpenAI', 'Anthropic'],
+        proveedorIds: ['openai', 'anthropic'],
         nubeAceptada: false,
       }),
     ]);

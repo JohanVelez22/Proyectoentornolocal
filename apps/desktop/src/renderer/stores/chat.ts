@@ -84,8 +84,8 @@ export const useChat = defineStore('chat', () => {
   /** Proveedores cuyo aviso de la nube hay que aceptar antes de enviar. */
   const avisoNube = ref<{ id: string; nombre: string }[] | null>(null);
   let pendiente: EnvioPendiente | null = null;
-  /** Las imágenes del último envío, para poder reintentar con ellas. */
-  let ultimasImagenes: ImagenAdjunta[] = [];
+  /** Las imágenes del último envío de cada conversación, para reintentar con ellas (nunca con las de otra). */
+  const imagenesPorConversacion = new Map<string, ImagenAdjunta[]>();
   let baja: (() => void) | null = null;
 
   const uso = computed(() => usoDelModelo(seleccion.value, estado.value));
@@ -234,10 +234,10 @@ export const useChat = defineStore('chat', () => {
     }
     if (s.tipo === 'combo') {
       const c = e.combos.find((x) => x.id === s.id);
-      // El estado del combo trae los nombres de su cadena; los ids se resuelven por nombre.
+      // Por id: los nombres de la cadena pueden repetirse entre proveedores.
       return c
-        ? c.proveedores.flatMap((n) => {
-            const p = e.proveedores.find((x) => x.nombre === n && x.sale);
+        ? c.proveedorIds.flatMap((id) => {
+            const p = e.proveedores.find((x) => x.id === id && x.sale);
             return p ? [{ id: p.id, nombre: p.nombre }] : [];
           })
         : [];
@@ -280,10 +280,9 @@ export const useChat = defineStore('chat', () => {
       s.tipo === 'proveedor'
         ? [s.id]
         : s.tipo === 'combo'
-          ? (estado.value?.combos.find((c) => c.id === s.id)?.proveedores ?? []).flatMap((n) => {
-              const p = estado.value?.proveedores.find((x) => x.nombre === n && x.sale);
-              return p ? [p.id] : [];
-            })
+          ? (estado.value?.combos.find((c) => c.id === s.id)?.proveedorIds ?? []).filter((id) =>
+              estado.value?.proveedores.some((x) => x.id === id && x.sale),
+            )
           : [];
     for (const id of ids)
       await api()
@@ -303,7 +302,6 @@ export const useChat = defineStore('chat', () => {
     };
     preguntaEnVuelo.value = p.regenerar ? null : p.texto;
     regenerando.value = p.regenerar;
-    ultimasImagenes = p.imagenes;
     const pet: PeticionChat = {
       id,
       conversacionId: actual.value?.id ?? null,
@@ -319,6 +317,7 @@ export const useChat = defineStore('chat', () => {
       const r = await api().chat.enviar(pet);
       convId = r.conversacion.id;
       actual.value = r.conversacion;
+      recordarImagenes(convId, p);
       if (!p.regenerar) {
         borrador.value = '';
         imagenes.value = [];
@@ -333,6 +332,7 @@ export const useChat = defineStore('chat', () => {
           .chat.obtener(guardada)
           .catch(() => actual.value);
       }
+      if (guardada) recordarImagenes(guardada, p);
       if (codigo === 'chat.nube_sin_aceptar') await cargarEstado();
     } finally {
       peticion.value = null;
@@ -343,12 +343,24 @@ export const useChat = defineStore('chat', () => {
     }
   }
 
+  /** Guarda las imágenes de un envío nuevo bajo su conversación (pocas a la vez: pesan). */
+  function recordarImagenes(id: string, p: EnvioPendiente): void {
+    if (p.regenerar) return;
+    imagenesPorConversacion.delete(id);
+    if (p.imagenes.length > 0) imagenesPorConversacion.set(id, p.imagenes);
+    while (imagenesPorConversacion.size > 5) {
+      const mas = imagenesPorConversacion.keys().next().value;
+      if (mas === undefined) break;
+      imagenesPorConversacion.delete(mas);
+    }
+  }
+
   /** Otra respuesta a la última pregunta (con las mismas imágenes, si las tenía). */
   async function reintentar(): Promise<void> {
     if (enCurso.value || !actual.value) return;
     await seguir({
       texto: '',
-      imagenes: ultimasImagenes,
+      imagenes: imagenesPorConversacion.get(actual.value.id) ?? [],
       nubeOk: false,
       regenerar: true,
     });

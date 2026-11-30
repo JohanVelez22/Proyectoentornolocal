@@ -44,6 +44,7 @@ const ESTADO: EstadoChat = {
       sale: true,
       vision: false,
       proveedores: ['OpenAI', 'Groq'],
+      proveedorIds: ['openai', 'groq'],
       nubeAceptada: false,
     },
   ],
@@ -235,6 +236,45 @@ describe('Chat: aviso de la nube en la ventana', () => {
     expect(m.api['enviar']).toHaveBeenCalledTimes(1);
   });
 
+  it('un combo con dos proveedores del mismo nombre usa los ids, no los nombres', async () => {
+    const igual = (id: string, aceptado = false) => ({
+      id,
+      nombre: 'Compatible',
+      modelo: 'm',
+      sale: true,
+      vision: false,
+      nubeAceptada: aceptado,
+    });
+    const m = montar({
+      estado: {
+        ...ESTADO,
+        proveedores: [igual('prov-a'), igual('prov-b')],
+        combos: [
+          {
+            id: 'dup',
+            nombre: 'Dup',
+            sale: true,
+            vision: false,
+            proveedores: ['Compatible', 'Compatible'],
+            proveedorIds: ['prov-a', 'prov-b'],
+            nubeAceptada: false,
+          },
+        ],
+      },
+    });
+    await m.chat.cargarEstado();
+    m.chat.elegirSeleccion({ tipo: 'combo', id: 'dup' });
+    m.chat.borrador = 'hola';
+    await m.chat.enviar();
+    expect(m.chat.avisoNube?.map((p) => p.id)).toEqual(['prov-a', 'prov-b']);
+    await m.chat.resolverNube(true);
+    expect(m.api['aceptarNube']).toHaveBeenCalledWith(['prov-a', 'prov-b'], true);
+    await m.chat.revocarNube();
+    expect(m.api['revocarNube']).toHaveBeenCalledTimes(2);
+    expect(m.api['revocarNube']).toHaveBeenCalledWith('prov-a');
+    expect(m.api['revocarNube']).toHaveBeenCalledWith('prov-b');
+  });
+
   it('un modelo local no pide ningún aviso y la guardia va antes que el aviso', async () => {
     const m = montar({ revisar: [{ tipo: 'clave', inicio: 0, fin: 5, vista: 'sk…', largo: 5 }] });
     await m.chat.cargarEstado();
@@ -417,6 +457,32 @@ describe('Chat: respuesta en flujo', () => {
     await m.chat.reintentar();
     const p = m.api['enviar']!.mock.calls[1]![0] as PeticionChat;
     expect(p).toMatchObject({ regenerar: true, conversacionId: CONV, texto: '' });
+  });
+
+  it('reintentar en otra conversación no lleva las imágenes de la anterior', async () => {
+    const m = montar();
+    await m.chat.cargarEstado();
+    m.chat.elegirSeleccion({ tipo: 'local', motor: 'ollama', modelo: 'llava:7b' });
+    const f = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3])], 'a.png', {
+      type: 'image/png',
+    });
+    expect(await m.chat.adjuntar(f)).toBeNull();
+    m.chat.borrador = 'mira';
+    await m.chat.enviar();
+    expect((m.api['enviar']!.mock.calls[0]![0] as PeticionChat).imagenes).toHaveLength(1);
+    // En la misma conversación, sí se conservan.
+    await m.chat.reintentar();
+    expect((m.api['enviar']!.mock.calls[1]![0] as PeticionChat).imagenes).toHaveLength(1);
+    // Otra conversación: nada de lo de la anterior.
+    await m.chat.abrir('c-otra0123456789ab');
+    await m.chat.reintentar();
+    const p = m.api['enviar']!.mock.calls[2]![0] as PeticionChat;
+    expect(p).toMatchObject({ regenerar: true, conversacionId: 'c-otra0123456789ab' });
+    expect(p.imagenes).toEqual([]);
+    // Al volver a la primera, sus imágenes siguen siendo suyas.
+    await m.chat.abrir(CONV);
+    await m.chat.reintentar();
+    expect((m.api['enviar']!.mock.calls[3]![0] as PeticionChat).imagenes).toHaveLength(1);
   });
 
   it('cambiar de modelo a uno sin visión quita las imágenes adjuntas', async () => {

@@ -112,6 +112,8 @@ export interface ComboChat {
   vision: boolean;
   /** Nombres de los proveedores de la cadena, en orden. */
   proveedores: string[];
+  /** Ids de esos mismos proveedores, en el mismo orden (los nombres pueden repetirse). */
+  proveedorIds: string[];
   nubeAceptada: boolean;
 }
 /** Compatible con el estado de Zen-Pas (el selector de modelo lo entiende), con lo del Chat de más. */
@@ -315,6 +317,7 @@ export class ServicioChat {
               return modelo !== null && tieneVision(modelo);
             }),
           proveedores: cadena.map((p) => p.nombre),
+          proveedorIds: cadena.map((p) => p.id),
           nubeAceptada: nube.length > 0 && nube.every((p) => aceptados.has(p.id)),
         };
       }),
