@@ -1057,6 +1057,8 @@ export const itExtra: TextosParciales = {
     },
   },
   captura: {
+    guiaArea: 'Trascini per scegliere l’area da registrare. Esc annulla.',
+    errorArea: 'Quell’area è troppo piccola. Ne scelga un’altra.',
     realce: {
       titulo: 'Evidenziazione del testo',
       ninguno: 'Nessuno',

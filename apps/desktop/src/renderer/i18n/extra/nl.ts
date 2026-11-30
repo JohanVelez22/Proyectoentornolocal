@@ -1071,6 +1071,8 @@ export const nlExtra: TextosParciales = {
     },
   },
   captura: {
+    guiaArea: 'Sleep om het gebied te kiezen dat wordt opgenomen. Esc annuleert.',
+    errorArea: 'Dat gebied is te klein. Kies een ander gebied.',
     realce: {
       titulo: 'Tekstaccent',
       ninguno: 'Geen',

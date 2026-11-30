@@ -60,7 +60,9 @@ let temporizadorCierre: ReturnType<typeof setTimeout> | null = null;
 const aBitmap = (png: Uint8Array): Promise<ImageBitmap> =>
   createImageBitmap(new Blob([png as BlobPart], { type: 'image/png' }));
 
-const esRegion = computed(() => datos.value?.modo === 'region');
+/** `area` (G2g) elige un rectángulo con el mismo selector, pero no abre el editor: lo entrega a la grabación. */
+const esArea = computed(() => datos.value?.modo === 'area');
+const esRegion = computed(() => datos.value?.modo === 'region' || esArea.value);
 const hayImagen = computed(() => base.value !== null);
 
 /** Escala de la vista: región = toda la pantalla; ventana y pantalla = ajustada con margen. */
@@ -194,7 +196,7 @@ async function cargar(): Promise<void> {
       return;
     }
     if (!d.pantalla) throw new Error('sin imagen');
-    await usarImagen(await aBitmap(d.pantalla.png), d.modo === 'region');
+    await usarImagen(await aBitmap(d.pantalla.png), d.modo === 'region' || d.modo === 'area');
   } catch {
     fase.value = 'error';
     aviso.value = t.errorCargar;
@@ -302,6 +304,7 @@ function alSoltar(e: PointerEvent): void {
     const s = seleccion.value;
     // Un clic sin arrastrar no elige nada.
     if (!s || s.ancho < 6 || s.alto < 6) seleccion.value = null;
+    else if (esArea.value) void entregarArea(s);
     else fase.value = 'edicion';
     pintar();
     return;
@@ -313,6 +316,23 @@ function alSoltar(e: PointerEvent): void {
     hacer([...anotaciones.value, nuevo]);
   }
   pintar();
+}
+
+/** Modo `area`: el rectángulo elegido va a la grabación y esta ventana se cierra. */
+async function entregarArea(s: Rect): Promise<void> {
+  if (ocupado.value) return;
+  ocupado.value = true;
+  aviso.value = null;
+  try {
+    await window.captura.elegirArea({ x: s.x, y: s.y, ancho: s.ancho, alto: s.alto });
+  } catch {
+    // Área demasiado pequeña o fuera de la imagen: se vuelve a elegir.
+    seleccion.value = null;
+    aviso.value = t.errorArea;
+    pintar();
+  } finally {
+    ocupado.value = false;
+  }
 }
 
 /** Estado de la pila para los botones (la clase no es reactiva). */
@@ -518,7 +538,9 @@ onBeforeUnmount(() => {
         @pointerup="alSoltar"
         @pointercancel="alSoltar"
       ></canvas>
-      <p v-if="fase === 'seleccion'" class="guia flotante">{{ t.guiaRegion }}</p>
+      <p v-if="fase === 'seleccion'" class="guia flotante">
+        {{ aviso ?? (esArea ? t.guiaArea : t.guiaRegion) }}
+      </p>
       <input
         v-if="entrada"
         ref="campo"

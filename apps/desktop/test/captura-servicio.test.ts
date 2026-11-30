@@ -498,7 +498,7 @@ describe('canales de la ventana de captura', () => {
     return m;
   }
 
-  it('registra exactamente sus seis canales', () => {
+  it('registra exactamente sus siete canales', () => {
     const c = canales(armar());
     expect([...c.keys()].sort()).toEqual(Object.values(CANALES_CAPTURA).sort());
   });
@@ -624,10 +624,10 @@ describe('seguridad de la ventana de captura', () => {
     expect(html).not.toMatch(/https?:\/\//);
   });
 
-  it('el puente de la ventana solo expone sus seis funciones, por sus canales', () => {
+  it('el puente de la ventana solo expone sus siete funciones, por sus canales', () => {
     const src = readFileSync(join(RAIZ, 'preload/captura.ts'), 'utf8');
     expect(src).toContain("exposeInMainWorld('captura'");
-    expect(src.match(/ipcRenderer\.invoke\(/g)).toHaveLength(6);
+    expect(src.match(/ipcRenderer\.invoke\(/g)).toHaveLength(7);
     expect(src).not.toMatch(/ipcRenderer\.(send|on|sendSync)\(/);
     expect(src).not.toMatch(/require\(|process\./);
   });
@@ -877,5 +877,65 @@ describe('captura pendiente del conversor', () => {
     vi.advanceTimersByTime(CADUCIDAD_PENDIENTE_MS - 10);
     expect(p.servicio.tomarPendiente()).not.toBeNull();
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('área para grabar (G2g)', () => {
+  const pantalla = { png: PNG_1X1, ancho: 1920, alto: 1080 };
+  const fuentes = async (): Promise<{
+    pantalla: typeof pantalla;
+    ventanas: never[];
+    pantallaId: string;
+  }> => ({ pantalla, ventanas: [], pantallaId: '7' });
+
+  it('abre el selector, entrega el área a quien la espera y cierra la ventana', async () => {
+    const recibidas: unknown[] = [];
+    const p = armar({ fuentes, alElegirArea: (a) => void recibidas.push(a) });
+    expect((await p.servicio.iniciar('area')).ok).toBe(true);
+    expect(p.servicio.datosSesion()).toMatchObject({ modo: 'area', pantallaId: '7' });
+    p.servicio.elegirArea({ x: 10, y: 20, ancho: 300, alto: 200 });
+    expect(recibidas).toEqual([
+      {
+        pantallaId: '7',
+        x: 10,
+        y: 20,
+        ancho: 300,
+        alto: 200,
+        anchoPantalla: 1920,
+        altoPantalla: 1080,
+      },
+    ]);
+    expect(p.ventanas[0]!.cerrada).toBe(true);
+    // Una vez entregada no se puede entregar otra vez.
+    expect(() => p.servicio.elegirArea({ x: 10, y: 20, ancho: 300, alto: 200 })).toThrow();
+  });
+
+  it('rechaza áreas que se salen de la pantalla, son diminutas o no son números', async () => {
+    const p = armar({ fuentes, alElegirArea: () => undefined });
+    await p.servicio.iniciar('area');
+    for (const mala of [
+      { x: 1800, y: 0, ancho: 300, alto: 200 },
+      { x: -1, y: 0, ancho: 300, alto: 200 },
+      { x: 0, y: 0, ancho: 4, alto: 200 },
+      { x: 'a', y: 0, ancho: 300, alto: 200 },
+      null,
+    ]) {
+      expect(() => p.servicio.elegirArea(mala), JSON.stringify(mala)).toThrow();
+    }
+    expect(p.ventanas[0]!.cerrada).toBe(false);
+  });
+
+  it('en los demás modos nadie puede elegir un área', async () => {
+    const p = armar({ alElegirArea: () => undefined });
+    await p.servicio.iniciar('region');
+    expect(() => p.servicio.elegirArea({ x: 0, y: 0, ancho: 1, alto: 1 })).toThrow();
+  });
+
+  it('el canal del área solo responde a la ventana de captura', async () => {
+    const p = armar({ fuentes, alElegirArea: () => undefined });
+    const m = new Map<string, (e: unknown, ...a: unknown[]) => unknown>();
+    registrarIpcCaptura({ handle: (c, f) => void m.set(c, f) }, p.servicio);
+    expect(m.has(CANALES_CAPTURA.area)).toBe(true);
+    expect(() => m.get(CANALES_CAPTURA.area)!({ sender: {} }, {})).toThrow(/Origen no permitido/);
   });
 });

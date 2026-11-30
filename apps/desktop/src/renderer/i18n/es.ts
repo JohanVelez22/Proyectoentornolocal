@@ -4233,6 +4233,8 @@ export const es = {
     },
   },
   captura: {
+    guiaArea: 'Arrastre para elegir el área que se grabará. Esc cancela.',
+    errorArea: 'Esa área es demasiado pequeña. Elija otra.',
     realce: {
       titulo: 'Realce del texto',
       ninguno: 'Sin realce',

@@ -1091,6 +1091,8 @@ export const deExtra: TextosParciales = {
     },
   },
   captura: {
+    guiaArea: 'Ziehen Sie, um den aufzunehmenden Bereich zu wählen. Esc bricht ab.',
+    errorArea: 'Dieser Bereich ist zu klein. Wählen Sie einen anderen.',
     realce: {
       titulo: 'Texthervorhebung',
       ninguno: 'Keine',

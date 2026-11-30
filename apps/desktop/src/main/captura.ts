@@ -19,6 +19,7 @@ import {
   type ResultadoIniciarCaptura,
   type VentanaCapturable,
 } from '../shared/captura';
+import { areaValida, type AreaGrabacion } from '../shared/grabacion';
 
 /**
  * Captura de pantalla (D35), 100 % local: la imagen vive en la memoria de este proceso y de la
@@ -193,6 +194,8 @@ export interface VentanaCaptura {
 export interface FuentesCaptura {
   pantalla: ImagenCaptura | null;
   ventanas: VentanaCapturable[];
+  /** Id de la pantalla capturada (para el modo `area`, que la grabación necesita). */
+  pantallaId?: string;
 }
 
 export interface DepsCaptura {
@@ -225,6 +228,8 @@ export interface DepsCaptura {
   ): Promise<string | null>;
   /** `Nucleo.guardarImagen`: archivo nuevo vía `abrirNuevo`. */
   guardarImagen(destino: string, bytes: Uint8Array): Promise<{ archivo: string; bytes: number }>;
+  /** Modo `area` (G2g): el usuario eligió el rectángulo que se va a grabar. */
+  alElegirArea?(area: AreaGrabacion): void;
   /** Avisa a la ventana principal que hay una captura para el conversor y la trae al frente. */
   alConversor(info: { ancho: number; alto: number }): void;
   explicarPermiso(): Promise<void>;
@@ -396,6 +401,7 @@ export class ServicioCaptura {
         // En modo ventana la pantalla entera no se envía: solo las miniaturas de la lista.
         pantalla: modo === 'ventana' ? null : fuentes.pantalla,
         ventanas: modo === 'ventana' ? fuentes.ventanas : [],
+        ...(fuentes.pantallaId !== undefined ? { pantallaId: fuentes.pantallaId } : {}),
       };
       // Los datos se asignan solo cuando la ventana se creó: si `crearVentana` falla no queda nada.
       const v = this.deps.crearVentana();
@@ -447,6 +453,43 @@ export class ServicioCaptura {
     this.caducaPendiente = setTimeout(() => this.soltarPendiente(), CADUCIDAD_PENDIENTE_MS);
     this.caducaPendiente.unref?.();
     this.deps.alConversor({ ancho: d.ancho, alto: d.alto });
+    this.cerrar();
+  }
+
+  /**
+   * Modo `area` (G2g): el rectángulo que el usuario eligió sobre la imagen de su pantalla. Se
+   * valida contra esa imagen (dentro de ella y de al menos 16×16 píxeles) y se entrega una sola
+   * vez a quien lo espera (la grabación); después la ventana se cierra sin guardar nada.
+   */
+  elegirArea(area: unknown): void {
+    const d = this.datos;
+    if (!this.ventana || !d || d.modo !== 'area' || !d.pantalla || d.pantallaId === undefined) {
+      throw new ErrorWolf('grabacion.area_invalida', 'No hay un área que elegir.');
+    }
+    const a = area as Partial<Record<'x' | 'y' | 'ancho' | 'alto', unknown>> | null;
+    const candidata = {
+      pantallaId: d.pantallaId,
+      x: a?.x,
+      y: a?.y,
+      ancho: a?.ancho,
+      alto: a?.alto,
+      anchoPantalla: d.pantalla.ancho,
+      altoPantalla: d.pantalla.alto,
+    };
+    if (!areaValida(candidata)) {
+      throw new ErrorWolf('grabacion.area_invalida', 'El área elegida no es válida.');
+    }
+    const entera: AreaGrabacion = {
+      ...candidata,
+      x: Math.round(candidata.x),
+      y: Math.round(candidata.y),
+      ancho: Math.round(candidata.ancho),
+      alto: Math.round(candidata.alto),
+    };
+    if (!areaValida(entera)) {
+      throw new ErrorWolf('grabacion.area_invalida', 'El área elegida no es válida.');
+    }
+    this.deps.alElegirArea?.(entera);
     this.cerrar();
   }
 
@@ -563,6 +606,10 @@ export function registrarIpcCaptura(ipc: IpcCapturaLike, servicio: ServicioCaptu
   ipc.handle(
     CANALES_CAPTURA.ventana,
     solo((id: unknown) => servicio.capturarVentana(id)),
+  );
+  ipc.handle(
+    CANALES_CAPTURA.area,
+    solo((area: unknown) => servicio.elegirArea(area)),
   );
   ipc.handle(
     CANALES_CAPTURA.copiar,

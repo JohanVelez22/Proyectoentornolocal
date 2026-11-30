@@ -1006,6 +1006,8 @@ export const idExtra: TextosParciales = {
     procesos: { resto: 'Layanan lainnya' },
   },
   captura: {
+    guiaArea: 'Seret untuk memilih area yang akan direkam. Esc membatalkan.',
+    errorArea: 'Area itu terlalu kecil. Pilih area lain.',
     realce: {
       titulo: 'Penekanan teks',
       ninguno: 'Tidak ada',

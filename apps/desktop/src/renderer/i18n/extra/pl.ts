@@ -1058,6 +1058,8 @@ export const plExtra: TextosParciales = {
     },
   },
   captura: {
+    guiaArea: 'Przeciągnij, aby wybrać obszar do nagrania. Esc anuluje.',
+    errorArea: 'Ten obszar jest zbyt mały. Wybierz inny.',
     realce: {
       titulo: 'Wyróżnienie tekstu',
       ninguno: 'Brak',

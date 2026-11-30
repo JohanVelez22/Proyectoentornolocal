@@ -952,6 +952,8 @@ export const hiExtra: TextosParciales = {
     procesos: { resto: 'अन्य सेवाएँ' },
   },
   captura: {
+    guiaArea: 'रिकॉर्ड किए जाने वाले क्षेत्र को चुनने के लिए खींचें। Esc रद्द करता है।',
+    errorArea: 'वह क्षेत्र बहुत छोटा है। कोई दूसरा चुनें।',
     realce: {
       titulo: 'टेक्स्ट हाइलाइट',
       ninguno: 'कोई नहीं',

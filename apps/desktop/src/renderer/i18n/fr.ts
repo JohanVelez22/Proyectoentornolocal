@@ -4355,6 +4355,8 @@ export const fr: Textos = {
     },
   },
   captura: {
+    guiaArea: 'Faites glisser pour choisir la zone à enregistrer. Échap annule.',
+    errorArea: 'Cette zone est trop petite. Choisissez-en une autre.',
     realce: {
       titulo: 'Mise en valeur du texte',
       ninguno: 'Aucun',

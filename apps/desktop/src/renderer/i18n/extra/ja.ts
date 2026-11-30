@@ -1028,6 +1028,8 @@ export const jaExtra: TextosParciales = {
     procesos: { resto: 'その他のサービス' },
   },
   captura: {
+    guiaArea: 'ドラッグして録画する領域を選択します。Esc で取り消します。',
+    errorArea: 'その領域は小さすぎます。別の領域を選んでください。',
     realce: {
       titulo: '文字の強調',
       ninguno: 'なし',

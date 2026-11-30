@@ -1,7 +1,8 @@
 import type { CapturaConfig, EstadoCaptura, FormatoCaptura, IdiomaUi } from '@pel/core';
 
 /** Cómo se elige lo que se captura (D35). */
-export const MODOS_CAPTURA = ['region', 'ventana', 'pantalla'] as const;
+/** `area` solo elige un rectángulo para la grabación (G2g): no abre el editor ni guarda nada. */
+export const MODOS_CAPTURA = ['region', 'ventana', 'pantalla', 'area'] as const;
 export type ModoCaptura = (typeof MODOS_CAPTURA)[number];
 
 /** Una imagen ya codificada (PNG) con su tamaño en píxeles reales. */
@@ -21,8 +22,10 @@ export interface DatosCaptura {
   modo: ModoCaptura;
   formato: FormatoCaptura;
   idioma: IdiomaUi;
-  /** La pantalla bajo el cursor (modos `region` y `pantalla`). */
+  /** La pantalla bajo el cursor (modos `region`, `pantalla` y `area`). */
   pantalla: ImagenCaptura | null;
+  /** Id de esa pantalla (el mismo que usa la grabación para elegir de cuál grabar). */
+  pantallaId?: string;
   /** Las ventanas abiertas con una miniatura (modo `ventana`); el tamaño real se pide al elegir. */
   ventanas: VentanaCapturable[];
 }
@@ -59,6 +62,8 @@ export interface ApiVentanaCaptura {
   datos(): Promise<DatosCaptura | null>;
   /** Modo ventana: la ventana elegida (id de la lista ofrecida) a tamaño real. */
   ventana(id: string): Promise<ImagenCaptura>;
+  /** Modo `area`: el rectángulo elegido, en píxeles de la imagen mostrada; cierra la ventana. */
+  elegirArea(area: { x: number; y: number; ancho: number; alto: number }): Promise<void>;
   copiar(bytes: Uint8Array): Promise<void>;
   /** Abre "Guardar como"; null si se canceló. Nunca pisa un archivo existente. */
   guardar(bytes: Uint8Array, formato: FormatoCaptura): Promise<{ archivo: string } | null>;
@@ -69,6 +74,7 @@ export interface ApiVentanaCaptura {
 /** Canales IPC de la ventana de captura (distintos de `entorno:*`, solo para ella). */
 export const CANALES_CAPTURA = {
   datos: 'captura:datos',
+  area: 'captura:area',
   copiar: 'captura:copiar',
   ventana: 'captura:ventana',
   guardar: 'captura:guardar',

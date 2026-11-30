@@ -1037,6 +1037,8 @@ export const ruExtra: TextosParciales = {
     },
   },
   captura: {
+    guiaArea: 'Перетащите, чтобы выбрать область записи. Esc отменяет.',
+    errorArea: 'Эта область слишком мала. Выберите другую.',
     realce: {
       titulo: 'Выделение текста',
       ninguno: 'Нет',

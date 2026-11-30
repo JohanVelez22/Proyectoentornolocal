@@ -4241,6 +4241,8 @@ export const pt: Textos = {
     },
   },
   captura: {
+    guiaArea: 'Arraste para escolher a área que será gravada. Esc cancela.',
+    errorArea: 'Essa área é muito pequena. Escolha outra.',
     realce: {
       titulo: 'Realce do texto',
       ninguno: 'Nenhum',

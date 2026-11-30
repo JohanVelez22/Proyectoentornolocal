@@ -1009,6 +1009,8 @@ export const trExtra: TextosParciales = {
     procesos: { resto: 'Diğer hizmetler' },
   },
   captura: {
+    guiaArea: 'Kaydedilecek alanı seçmek için sürükleyin. Esc iptal eder.',
+    errorArea: 'Bu alan çok küçük. Başka bir alan seçin.',
     realce: {
       titulo: 'Metin vurgusu',
       ninguno: 'Yok',

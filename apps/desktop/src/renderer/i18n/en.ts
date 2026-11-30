@@ -4207,6 +4207,8 @@ export const en: Textos = {
     },
   },
   captura: {
+    guiaArea: 'Drag to choose the area that will be recorded. Esc cancels.',
+    errorArea: 'That area is too small. Choose another one.',
     realce: {
       titulo: 'Text highlight',
       ninguno: 'None',

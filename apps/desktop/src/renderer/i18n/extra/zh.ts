@@ -889,6 +889,8 @@ export const zhExtra: TextosParciales = {
     procesos: { resto: '其他服务' },
   },
   captura: {
+    guiaArea: '拖动以选择要录制的区域。按 Esc 取消。',
+    errorArea: '该区域太小。请重新选择。',
     realce: {
       titulo: '文字强调',
       ninguno: '无',

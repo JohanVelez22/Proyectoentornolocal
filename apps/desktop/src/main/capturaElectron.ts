@@ -134,7 +134,11 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
       const pantallas = fuentes.filter((s) => s.id.startsWith('screen:'));
       const pantalla =
         pantallas.find((s) => s.display_id === String(display.id)) ?? pantallas[0] ?? null;
-      return { pantalla: pantalla ? aImagen(pantalla) : null, ventanas: [] };
+      return {
+        pantalla: pantalla ? aImagen(pantalla) : null,
+        ventanas: [],
+        pantallaId: String(display.id),
+      };
     },
     async capturarVentana(id: string) {
       if (!id.startsWith('window:') || propias().has(id)) return null;

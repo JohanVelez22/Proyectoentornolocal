@@ -1037,6 +1037,8 @@ export const ukExtra: TextosParciales = {
     },
   },
   captura: {
+    guiaArea: 'Перетягніть, щоб вибрати область запису. Esc скасовує.',
+    errorArea: 'Ця область надто мала. Виберіть іншу.',
     realce: {
       titulo: 'Виділення тексту',
       ninguno: 'Немає',

@@ -995,6 +995,8 @@ export const koExtra: TextosParciales = {
     procesos: { resto: '기타 서비스' },
   },
   captura: {
+    guiaArea: '드래그하여 녹화할 영역을 선택하세요. Esc로 취소합니다.',
+    errorArea: '영역이 너무 작습니다. 다른 영역을 선택하세요.',
     realce: {
       titulo: '텍스트 강조',
       ninguno: '없음',
