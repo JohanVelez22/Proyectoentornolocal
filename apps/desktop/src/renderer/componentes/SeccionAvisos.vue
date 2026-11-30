@@ -115,8 +115,8 @@ async function guardar(cambios: Parameters<ReturnType<typeof api>['avisos']['con
 
 <style scoped>
 .tarjeta {
-  border-radius: 12px;
-  margin-bottom: 14px;
+  border-radius: var(--wc-radio-lg);
+  margin-bottom: var(--wc-esp-4);
   max-width: 760px;
 }
 .ayuda-tarjeta {

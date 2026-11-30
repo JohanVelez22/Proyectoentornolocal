@@ -248,7 +248,7 @@ const hora = (iso: string): string =>
         <small v-if="formatoMal" class="ayuda error">{{ t.tokenFormato }}</small>
         <div class="acciones">
           <NButton
-            type="primary"
+            type="success"
             :loading="ocupado"
             :disabled="ocupado || tokenLimpio === '' || formatoMal"
             @click="guardarToken"
@@ -391,8 +391,8 @@ const hora = (iso: string): string =>
 
 <style scoped>
 .tarjeta {
-  border-radius: 12px;
-  margin-bottom: 14px;
+  border-radius: var(--wc-radio-lg);
+  margin-bottom: var(--wc-esp-4);
   max-width: 760px;
 }
 .ayuda-tarjeta {
@@ -407,7 +407,7 @@ const hora = (iso: string): string =>
 }
 .pasos {
   margin: 0;
-  padding-left: 20px;
+  padding-left: var(--wc-esp-6);
   font-size: var(--wc-texto-sm);
   line-height: 1.5;
   text-align: justify;
@@ -417,7 +417,7 @@ const hora = (iso: string): string =>
   align-items: center;
   justify-content: space-between;
   gap: var(--wc-esp-4);
-  padding: 7px 0;
+  padding: var(--wc-esp-2) 0;
 }
 .campo {
   display: flex;
@@ -483,7 +483,7 @@ const hora = (iso: string): string =>
   display: grid;
   grid-template-columns: 190px 80px 1fr;
   gap: var(--wc-esp-2);
-  padding: 3px 0;
+  padding: var(--wc-esp-1) 0;
   border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
 }
 .registro time {

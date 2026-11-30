@@ -56,7 +56,7 @@ const etiqueta = computed(() => {
   height: 9px;
   border-radius: 50%;
   background: var(--tono);
-  box-shadow: 0 0 0 2px var(--wc-fondo-cabecera, Canvas);
+  box-shadow: 0 0 0 2px Canvas;
 }
 [data-estado='conectado'] {
   --tono: #16a34a;
