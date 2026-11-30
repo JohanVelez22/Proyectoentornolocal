@@ -107,9 +107,25 @@ describe('vinculación', () => {
     let ultimo = 0;
     for (let i = 2; i <= 7; i++) ultimo = m.tg.escribir(i, '/start');
     await procesado(m, ultimo);
-    expect(m.tg.enviados()).toHaveLength(7);
+    // un acuse por chat nuevo, con el tope de acuses (5 cada 10 minutos)
+    expect(m.tg.enviados()).toHaveLength(5);
     const e = await m.svc.estado();
     expect(e.pendientes.map((p) => p.id)).toEqual([7, 6, 5, 4, 3]);
+    await m.svc.detener();
+  });
+
+  it('el acuse a desconocidos tiene límite: 5 cada 10 minutos, el resto en silencio', async () => {
+    const m = montar();
+    await m.svc.guardarToken(TOKEN_PRUEBA);
+    let ultimo = 0;
+    for (let i = 1; i <= 9; i++) ultimo = m.tg.escribir(i, '/start');
+    await procesado(m, ultimo);
+    expect(m.tg.enviados()).toHaveLength(5);
+    // los nueve quedan pendientes (hasta el tope de 5) aunque no se les respondiera
+    expect((await m.svc.estado()).pendientes).toHaveLength(5);
+    m.reloj.t += 600_000;
+    await procesado(m, m.tg.escribir(50, '/start'));
+    expect(m.tg.enviados()).toHaveLength(6);
     await m.svc.detener();
   });
 

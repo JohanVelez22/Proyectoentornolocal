@@ -147,6 +147,9 @@ export const MAX_AVISOS_HORA = 20;
 export const ESPERA_AVISO_MISMO_MS = 60_000;
 const MAX_CLAVES_AVISO = 200;
 export const MAX_PENDIENTES = 5;
+/** Acuses de «solicitud recibida» que se mandan a desconocidos: 5 cada 10 minutos, el resto en silencio. */
+export const MAX_ACUSES = 5;
+export const VENTANA_ACUSES_MS = 600_000;
 export const MAX_REGISTRO = 200;
 export const ESPERA_SONDEO_SEG = 25;
 export const ESPERA_MIN_MS = 1000;
@@ -263,6 +266,7 @@ export class ServicioTelegram {
   private preguntaEnCurso: AbortController | null = null;
   private readonly ultimoAviso = new Map<string, number>();
   private enviadosHora: number[] = [];
+  private acuses: number[] = [];
   private avisosOmitidos = 0;
   protected readonly tareas = new Set<Promise<unknown>>();
 
@@ -755,7 +759,12 @@ export class ServicioTelegram {
     if (this.pendientes.length > MAX_PENDIENTES) this.pendientes.length = MAX_PENDIENTES;
     this.registrar('recibido', 'vinculacion', m.chatId, '/start');
     await this.notificar();
-    // Un solo acuse, y solo a quien escribió `/start`: dice qué falta, sin ofrecer nada más.
+    // Un solo acuse, y solo a quien escribió `/start`: dice qué falta, sin ofrecer nada más. Con
+    // límite: alguien que cambie de cuenta sin parar no hace que el bot le responda sin fin.
+    const t = this.ahora();
+    this.acuses = this.acuses.filter((x) => t - x < VENTANA_ACUSES_MS);
+    if (this.acuses.length >= MAX_ACUSES) return;
+    this.acuses.push(t);
     await this.responder(m.chatId, this.d.textos().solicitudRecibida);
   }
 
