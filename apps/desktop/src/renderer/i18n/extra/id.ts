@@ -47,6 +47,8 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.fuente_no_es_tuya':
+        'Font itu tidak terpasang untuk pengguna Anda: hanya font pengguna yang dapat dihapus.',
       'plantillas.sin_archivos':
         'Folder tidak punya berkas untuk disimpan: semuanya dikecualikan (misalnya .env, vendor, atau node_modules).',
       'herramientas.politica_directiva':
@@ -919,6 +921,27 @@ export const idExtra: TextosParciales = {
     hacerRespaldo: 'Buat cadangan sekarang',
   },
   herramientas: {
+    fuentesNerd: {
+      titulo: 'Pilih Nerd Font',
+      ayuda:
+        'Diunduh dari rilis resmi Nerd Fonts, sidik jari SHA-256-nya diverifikasi, dan dipasang hanya untuk pengguna Anda (tanpa administrator). Lalu pilih di pengaturan terminal atau editor Anda.',
+      peso: 'Ukuran unduhan antara 16 dan 134 MB tergantung font.',
+      vistaPrevia: 'Pratinjau',
+      sinVistaPrevia:
+        'Pratinjau asli muncul setelah dipasang; sementara itu ditampilkan dengan font monospace sistem.',
+      instalada: 'Terpasang',
+      delSistema: 'Terpasang di sistem',
+      noInstalada: 'Belum terpasang',
+      instalar: 'Pasang',
+      instalando: 'Mengunduh dan memasang…',
+      quitar: 'Hapus',
+      quitarTitulo: (nombre: string) => `Hapus ${nombre}?`,
+      quitarTexto:
+        'Hanya salinan pengguna Anda yang dihapus (nilai registri dan folder font Anda). Tidak ada yang disentuh di sistem. Jika terminal memakainya, perubahan terlihat setelah dimulai ulang.',
+      instaladaOk: (nombre: string) => `${nombre} terpasang. Pilih di pengaturan terminal Anda.`,
+      quitadaOk: (nombre: string) => `${nombre} dihapus.`,
+      soloUsuario: 'Font yang terpasang di sistem tidak dapat dihapus dari sini.',
+    },
     regionSimulada: {
       intro:
         'Membuka Chrome atau Edge di profil sementara dengan bahasa, zona waktu, dan lokasi lain, hanya untuk jendela itu. Tidak mengubah jam, wilayah, atau registri Windows, tidak memakai VPN maupun proxy, dan tidak menyentuh profil asli Anda: saat sesi ditutup, profil sementara dihapus.',

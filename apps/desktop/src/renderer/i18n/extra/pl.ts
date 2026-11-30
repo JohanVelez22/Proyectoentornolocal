@@ -55,6 +55,8 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'herramientas.fuente_no_es_tuya':
+        'Ta czcionka nie jest zainstalowana dla Twojego użytkownika: można usunąć tylko czcionki użytkownika.',
       'plantillas.sin_archivos':
         'W folderze nie ma plików do zapisania: wszystko zostało pominięte (na przykład .env, vendor lub node_modules).',
       'herramientas.politica_directiva':
@@ -962,6 +964,28 @@ export const plExtra: TextosParciales = {
     hacerRespaldo: 'Wykonaj kopię zapasową teraz',
   },
   herramientas: {
+    fuentesNerd: {
+      titulo: 'Wybierz Nerd Font',
+      ayuda:
+        'Jest pobierana z oficjalnego wydania Nerd Fonts, jej odcisk SHA-256 jest sprawdzany i instaluje się tylko dla Twojego użytkownika (bez administratora). Potem wybierz ją w ustawieniach terminala lub edytora.',
+      peso: 'Pobieranie waży od 16 do 134 MB, zależnie od czcionki.',
+      vistaPrevia: 'Podgląd',
+      sinVistaPrevia:
+        'Prawdziwy podgląd pojawia się po instalacji; do tego czasu używana jest systemowa czcionka o stałej szerokości.',
+      instalada: 'Zainstalowana',
+      delSistema: 'Zainstalowana w systemie',
+      noInstalada: 'Niezainstalowana',
+      instalar: 'Zainstaluj',
+      instalando: 'Pobieranie i instalowanie…',
+      quitar: 'Usuń',
+      quitarTitulo: (nombre: string) => `Usunąć ${nombre}?`,
+      quitarTexto:
+        'Usuwana jest tylko kopia Twojego użytkownika (wartość w rejestrze i Twój folder czcionek). Nic w systemie nie jest ruszane. Jeśli terminal jej używa, zmiana będzie widoczna po jego ponownym uruchomieniu.',
+      instaladaOk: (nombre: string) =>
+        `Zainstalowano ${nombre}. Wybierz ją w ustawieniach terminala.`,
+      quitadaOk: (nombre: string) => `Usunięto ${nombre}.`,
+      soloUsuario: 'Czcionek zainstalowanych w systemie nie można stąd usunąć.',
+    },
     regionSimulada: {
       intro:
         'Otwiera Chrome lub Edge w profilu tymczasowym z innym językiem, strefą czasową i lokalizacją, tylko dla tego okna. Nie zmienia godziny, regionu ani rejestru systemu Windows, nie używa VPN ani serwerów proxy i nie dotyka Pańskiego prawdziwego profilu: po zamknięciu sesji profil tymczasowy jest usuwany.',

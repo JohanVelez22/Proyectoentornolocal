@@ -27,6 +27,7 @@ export type ServicioInstalable =
   | 'ollama'
   | 'realesrgan'
   | 'ohmyposh'
+  | 'nerdfonts'
   | 'meilisearch'
   | 'composer'
   | 'adminer'
@@ -74,6 +75,8 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   realesrgan: nombreEjecutable('realesrgan-ncnn-vulkan'),
   // Oh My Posh (F6): un solo .exe del release oficial, con huella fijada.
   ohmyposh: nombreEjecutable('oh-my-posh'),
+  // Nerd Fonts (G1d): cada paquete trae su propio archivo de confirmación (`ejecutable` de la versión).
+  nerdfonts: 'README.md',
   meilisearch: nombreEjecutable('meilisearch'),
   composer: 'composer.phar',
   adminer: 'adminer.php',
@@ -247,6 +250,7 @@ export const CatalogoSchema = z.object({
   ollama: Lista,
   realesrgan: Lista,
   ohmyposh: Lista,
+  nerdfonts: Lista,
   meilisearch: Lista,
   composer: Lista,
   adminer: Lista,

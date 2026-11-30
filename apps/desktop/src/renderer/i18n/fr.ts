@@ -106,6 +106,8 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'herramientas.fuente_no_es_tuya':
+        "Cette police n'est pas installée pour votre utilisateur : seules les polices utilisateur peuvent être retirées.",
       'plantillas.sin_archivos':
         "Le dossier n'a aucun fichier à enregistrer : tout a été écarté (par exemple .env, vendor ou node_modules).",
       'herramientas.politica_directiva':
@@ -4169,6 +4171,28 @@ export const fr: Textos = {
   },
 
   herramientas: {
+    fuentesNerd: {
+      titulo: 'Choisir une Nerd Font',
+      ayuda:
+        "Elle est téléchargée depuis la version officielle de Nerd Fonts, son empreinte SHA-256 est vérifiée et elle s'installe uniquement pour votre utilisateur (sans administrateur). Choisissez-la ensuite dans les réglages de votre terminal ou de votre éditeur.",
+      peso: 'Le téléchargement pèse entre 16 et 134 Mo selon la police.',
+      vistaPrevia: 'Aperçu',
+      sinVistaPrevia:
+        "L'aperçu réel apparaît une fois la police installée ; en attendant, la police à chasse fixe du système est utilisée.",
+      instalada: 'Installée',
+      delSistema: 'Installée sur le système',
+      noInstalada: 'Non installée',
+      instalar: 'Installer',
+      instalando: 'Téléchargement et installation…',
+      quitar: 'Retirer',
+      quitarTitulo: (nombre: string) => `Retirer ${nombre} ?`,
+      quitarTexto:
+        "Seule la copie de votre utilisateur est retirée (sa valeur de registre et votre dossier de polices). Rien du système n'est touché. Si un terminal l'utilise, le changement se verra après son redémarrage.",
+      instaladaOk: (nombre: string) =>
+        `${nombre} installée. Choisissez-la dans les réglages de votre terminal.`,
+      quitadaOk: (nombre: string) => `${nombre} retirée.`,
+      soloUsuario: "Les polices installées sur le système ne peuvent pas être retirées d'ici.",
+    },
     descripcion:
       'Utilitaires du quotidien. Ils fonctionnent hors connexion et sans services externes.',
     buscar: 'Rechercher un outil…',

@@ -2256,6 +2256,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
     return n.ohMyPoshInstalarFuente(true);
   },
   'herramientas.ohMyPoshAbrirTerminal': (n) => n.ohMyPoshAbrirTerminal(),
+  // Nerd Fonts (G1d): el id sale de una lista cerrada en el núcleo; quitar exige confirmado === true.
+  'herramientas.fuentesNerdEstado': (n) => n.fuentesNerdEstado(),
+  'herramientas.fuentesNerdInstalar': (n, _s, id) =>
+    n.fuentesNerdInstalar(textoAcotado(id, 1, 40, 'fuente')),
+  'herramientas.fuentesNerdQuitar': (n, _s, id, confirmado) => {
+    if (confirmado !== true) {
+      throw new ErrorWolf('ia.reglas_sin_confirmar', 'Confirme que quiere quitar la fuente.');
+    }
+    return n.fuentesNerdQuitar(textoAcotado(id, 1, 40, 'fuente'), true);
+  },
   'herramientas.mejoraInstalar': (n) => n.mejoraInstalar(),
   'herramientas.mejoraEjecutar': (n, _s, bytes, factor, modo) =>
     n.mejoraEjecutar({

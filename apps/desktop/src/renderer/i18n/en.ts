@@ -101,6 +101,8 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'herramientas.fuente_no_es_tuya':
+        'That font is not installed for your user: only user fonts can be removed.',
       'plantillas.sin_archivos':
         'The folder has no files to save: everything in it was left out (for example .env, vendor or node_modules).',
       'herramientas.politica_directiva':
@@ -4029,6 +4031,27 @@ export const en: Textos = {
   },
 
   herramientas: {
+    fuentesNerd: {
+      titulo: 'Choose a Nerd Font',
+      ayuda:
+        'It is downloaded from the official Nerd Fonts release, its SHA-256 fingerprint is verified and it is installed only for your user (no administrator). Then pick it in your terminal or editor settings.',
+      peso: 'The download is between 16 and 134 MB depending on the font.',
+      vistaPrevia: 'Preview',
+      sinVistaPrevia:
+        'The real preview appears once it is installed; until then it is shown in the system monospace font.',
+      instalada: 'Installed',
+      delSistema: 'Installed system-wide',
+      noInstalada: 'Not installed',
+      instalar: 'Install',
+      instalando: 'Downloading and installing…',
+      quitar: 'Remove',
+      quitarTitulo: (nombre: string) => `Remove ${nombre}?`,
+      quitarTexto:
+        "Only your user's copy is removed (its registry value and your fonts folder). Nothing system-wide is touched. If a terminal is using it, the change shows after restarting it.",
+      instaladaOk: (nombre: string) => `${nombre} installed. Pick it in your terminal settings.`,
+      quitadaOk: (nombre: string) => `${nombre} removed.`,
+      soloUsuario: 'System-wide fonts cannot be removed from here.',
+    },
     descripcion: 'Everyday utilities. They work offline and without external services.',
     buscar: 'Search tools…',
     sinResultados: 'No tool matches the search.',

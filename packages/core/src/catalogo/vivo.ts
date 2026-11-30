@@ -57,6 +57,7 @@ import {
   type FuenteVersiones,
   type Validadores,
 } from './fuentes/tipos';
+import { fuenteNerdFonts } from './fuentes/nerdfonts';
 import { fuenteOhMyPosh } from './fuentes/ohmyposh';
 import { fuenteRealesrgan } from './fuentes/realesrgan';
 import { HuellaSchema, huellaFuerte, type Huella } from './huellas';
@@ -84,6 +85,7 @@ export const FUENTES_VERSIONES: Partial<Record<ServicioInstalable, FuenteVersion
   ollama: fuenteOllama,
   realesrgan: fuenteRealesrgan,
   ohmyposh: fuenteOhMyPosh,
+  nerdfonts: fuenteNerdFonts,
   meilisearch: fuenteMeilisearch,
   cloudflared: fuenteCloudflared,
   ngrok: fuenteNgrok,

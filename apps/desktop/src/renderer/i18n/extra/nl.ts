@@ -50,6 +50,8 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.fuente_no_es_tuya':
+        'Dat lettertype is niet voor uw gebruiker geïnstalleerd: alleen gebruikerslettertypen kunnen worden verwijderd.',
       'plantillas.sin_archivos':
         'De map heeft geen bestanden om op te slaan: alles is weggelaten (bijvoorbeeld .env, vendor of node_modules).',
       'herramientas.politica_directiva':
@@ -981,6 +983,28 @@ export const nlExtra: TextosParciales = {
     hacerRespaldo: 'Nu een back-up maken',
   },
   herramientas: {
+    fuentesNerd: {
+      titulo: 'Een Nerd Font kiezen',
+      ayuda:
+        'Het wordt gedownload van de officiële Nerd Fonts-release, de SHA-256-vingerafdruk wordt gecontroleerd en het wordt alleen voor uw gebruiker geïnstalleerd (zonder beheerder). Kies het daarna in de instellingen van uw terminal of editor.',
+      peso: 'De download is 16 tot 134 MB, afhankelijk van het lettertype.',
+      vistaPrevia: 'Voorbeeld',
+      sinVistaPrevia:
+        'Het echte voorbeeld verschijnt na installatie; tot dan wordt het lettertype met vaste breedte van het systeem gebruikt.',
+      instalada: 'Geïnstalleerd',
+      delSistema: 'Systeembreed geïnstalleerd',
+      noInstalada: 'Niet geïnstalleerd',
+      instalar: 'Installeren',
+      instalando: 'Downloaden en installeren…',
+      quitar: 'Verwijderen',
+      quitarTitulo: (nombre: string) => `${nombre} verwijderen?`,
+      quitarTexto:
+        'Alleen de kopie van uw gebruiker wordt verwijderd (de registerwaarde en uw lettertypemap). Er wordt niets in het systeem aangeraakt. Gebruikt een terminal het lettertype, dan ziet u de wijziging na herstarten.',
+      instaladaOk: (nombre: string) =>
+        `${nombre} geïnstalleerd. Kies het in de instellingen van uw terminal.`,
+      quitadaOk: (nombre: string) => `${nombre} verwijderd.`,
+      soloUsuario: 'Systeembrede lettertypen kunnen hier niet worden verwijderd.',
+    },
     regionSimulada: {
       intro:
         'Opent Chrome of Edge in een tijdelijk profiel met een andere taal, tijdzone en locatie, alleen voor dat venster. De klok, de regio en het Windows-register blijven ongewijzigd, er wordt geen vpn of proxy gebruikt en uw echte profiel wordt niet aangeraakt: bij het sluiten van de sessie wordt het tijdelijke profiel verwijderd.',

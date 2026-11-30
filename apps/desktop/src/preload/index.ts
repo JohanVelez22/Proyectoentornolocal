@@ -592,6 +592,10 @@ const api: ApiEntorno = {
     ohMyPoshInstalarFuente: (confirmado) =>
       invocar('herramientas.ohMyPoshInstalarFuente', confirmado),
     ohMyPoshAbrirTerminal: () => invocar('herramientas.ohMyPoshAbrirTerminal'),
+    fuentesNerdEstado: () => invocar('herramientas.fuentesNerdEstado'),
+    fuentesNerdInstalar: (id) => invocar('herramientas.fuentesNerdInstalar', id),
+    fuentesNerdQuitar: (id, confirmado) =>
+      invocar('herramientas.fuentesNerdQuitar', id, confirmado),
     mejoraInstalar: () => invocar('herramientas.mejoraInstalar'),
     mejoraEjecutar: (bytes, factor, modo) =>
       invocar('herramientas.mejoraEjecutar', bytes, factor, modo),

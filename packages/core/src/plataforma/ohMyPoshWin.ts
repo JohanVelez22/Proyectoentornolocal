@@ -37,7 +37,7 @@ export function powershellSistema(entorno: NodeJS.ProcessEnv): string {
 
 export type EjecutarSalida = (archivo: string, args: string[], plazoMs: number) => Promise<string>;
 
-const ejecutarReal: EjecutarSalida = (archivo, args, plazoMs) =>
+export const ejecutarSalida: EjecutarSalida = (archivo, args, plazoMs) =>
   new Promise((resolver, rechazar) => {
     execFile(
       archivo,
@@ -54,7 +54,7 @@ const ejecutarReal: EjecutarSalida = (archivo, args, plazoMs) =>
  */
 export async function carpetaDocumentos(
   entorno: NodeJS.ProcessEnv = process.env,
-  ejecutar: EjecutarSalida = ejecutarReal,
+  ejecutar: EjecutarSalida = ejecutarSalida,
 ): Promise<string | null> {
   try {
     const salida = await ejecutar(
@@ -100,7 +100,7 @@ function nombresDeRegistro(salida: string): string[] {
  */
 export async function fuentesInstaladas(
   entorno: NodeJS.ProcessEnv = process.env,
-  ejecutar: EjecutarSalida = ejecutarReal,
+  ejecutar: EjecutarSalida = ejecutarSalida,
 ): Promise<string[]> {
   const carpetas: string[] = [];
   if (entorno.LOCALAPPDATA && esRutaDeUnidad(entorno.LOCALAPPDATA)) {
@@ -179,7 +179,7 @@ export function evaluarPolitica(salida: string): EstadoPolitica | null {
 /** Lee la política de ejecución (solo lectura, PowerShell del sistema con `-NoProfile`). */
 export async function leerPolitica(
   entorno: NodeJS.ProcessEnv = process.env,
-  ejecutar: EjecutarSalida = ejecutarReal,
+  ejecutar: EjecutarSalida = ejecutarSalida,
 ): Promise<EstadoPolitica | null> {
   try {
     const salida = await ejecutar(
@@ -205,7 +205,7 @@ export async function leerPolitica(
  */
 export async function ponerPoliticaCurrentUser(
   entorno: NodeJS.ProcessEnv = process.env,
-  ejecutar: EjecutarSalida = ejecutarReal,
+  ejecutar: EjecutarSalida = ejecutarSalida,
 ): Promise<void> {
   await ejecutar(
     powershellSistema(entorno),
@@ -226,7 +226,7 @@ export async function ponerPoliticaCurrentUser(
  */
 export async function instalarFuenteMeslo(
   ejecutable: string,
-  ejecutar: EjecutarSalida = ejecutarReal,
+  ejecutar: EjecutarSalida = ejecutarSalida,
 ): Promise<void> {
   if (
     !esRutaDeUnidad(ejecutable) ||

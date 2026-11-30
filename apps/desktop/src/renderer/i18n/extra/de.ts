@@ -50,6 +50,8 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.fuente_no_es_tuya':
+        'Diese Schrift ist nicht für Ihren Benutzer installiert: Es lassen sich nur Benutzerschriften entfernen.',
       'plantillas.sin_archivos':
         'Der Ordner enthält keine Dateien zum Speichern: alles wurde ausgeschlossen (zum Beispiel .env, vendor oder node_modules).',
       'herramientas.politica_directiva':
@@ -997,6 +999,28 @@ export const deExtra: TextosParciales = {
     hacerRespaldo: 'Jetzt Sicherung erstellen',
   },
   herramientas: {
+    fuentesNerd: {
+      titulo: 'Nerd Font wählen',
+      ayuda:
+        'Sie wird aus dem offiziellen Nerd-Fonts-Release geladen, ihr SHA-256-Fingerabdruck wird geprüft und sie wird nur für Ihren Benutzer installiert (ohne Administrator). Wählen Sie sie danach in den Einstellungen Ihres Terminals oder Editors.',
+      peso: 'Der Download umfasst je nach Schrift 16 bis 134 MB.',
+      vistaPrevia: 'Vorschau',
+      sinVistaPrevia:
+        'Die echte Vorschau erscheint nach der Installation; bis dahin wird die Festbreitenschrift des Systems verwendet.',
+      instalada: 'Installiert',
+      delSistema: 'Systemweit installiert',
+      noInstalada: 'Nicht installiert',
+      instalar: 'Installieren',
+      instalando: 'Wird geladen und installiert …',
+      quitar: 'Entfernen',
+      quitarTitulo: (nombre: string) => `${nombre} entfernen?`,
+      quitarTexto:
+        'Es wird nur die Kopie Ihres Benutzers entfernt (der Registrierungswert und Ihr Schriftenordner). Am System wird nichts angetastet. Nutzt ein Terminal die Schrift, zeigt sich die Änderung nach einem Neustart.',
+      instaladaOk: (nombre: string) =>
+        `${nombre} installiert. Wählen Sie sie in den Terminal-Einstellungen.`,
+      quitadaOk: (nombre: string) => `${nombre} entfernt.`,
+      soloUsuario: 'Systemweit installierte Schriften lassen sich hier nicht entfernen.',
+    },
     regionSimulada: {
       intro:
         'Öffnet Chrome oder Edge in einem temporären Profil mit anderer Sprache, anderer Zeitzone und anderem Standort, nur für dieses Fenster. Uhrzeit, Region und Windows-Registrierung bleiben unverändert, es werden weder VPN noch Proxys verwendet, und Ihr echtes Profil wird nicht berührt: Beim Schließen der Sitzung wird das temporäre Profil gelöscht.',

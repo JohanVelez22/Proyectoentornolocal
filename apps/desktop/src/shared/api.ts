@@ -63,6 +63,7 @@ import type {
   ModoRedimension,
   EstadoMejora,
   EstadoOhMyPosh,
+  EstadoFuentesNerd,
   EstadoPolitica,
   EdicionWindows,
   ResultadoWsl,
@@ -1856,6 +1857,12 @@ export interface ApiEntorno {
     ohMyPoshInstalarFuente(confirmado: true): Promise<void>;
     /** Abre una terminal normal en la carpeta de inicio. */
     ohMyPoshAbrirTerminal(): Promise<void>;
+    /** Nerd Fonts del catálogo oficial: cuáles hay (de usuario o del sistema) y cuáles no. */
+    fuentesNerdEstado(): Promise<EstadoFuentesNerd>;
+    /** Descarga la fuente con su huella SHA-256 oficial e instálala para el usuario (sin administrador). */
+    fuentesNerdInstalar(id: string): Promise<void>;
+    /** Quita SOLO la fuente de usuario (HKCU y su carpeta de fuentes); exige confirmación. */
+    fuentesNerdQuitar(id: string, confirmado: true): Promise<void>;
     /**
      * Instala el programa de mejora desde el catálogo (release oficial, con huella). Mientras la
      * entrada no tenga huella oficial fijada falla con `catalogo.sin_huella` sin descargar nada.
@@ -2640,6 +2647,9 @@ export const RUTAS_IPC = [
   'herramientas.ohMyPoshCorregirPolitica',
   'herramientas.ohMyPoshInstalarFuente',
   'herramientas.ohMyPoshAbrirTerminal',
+  'herramientas.fuentesNerdEstado',
+  'herramientas.fuentesNerdInstalar',
+  'herramientas.fuentesNerdQuitar',
   'herramientas.mejoraInstalar',
   'herramientas.mejoraEjecutar',
   'herramientas.mejoraCancelar',

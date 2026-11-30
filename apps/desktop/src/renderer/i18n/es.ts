@@ -99,6 +99,8 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'herramientas.fuente_no_es_tuya':
+        'Esa fuente no está instalada para su usuario: solo se pueden quitar las de usuario.',
       'plantillas.sin_archivos':
         'La carpeta no tiene archivos que guardar: todo lo que había se dejó fuera (por ejemplo .env, vendor o node_modules).',
       'herramientas.politica_directiva':
@@ -4054,6 +4056,28 @@ export const es = {
   },
 
   herramientas: {
+    fuentesNerd: {
+      titulo: 'Elegir una Nerd Font',
+      ayuda:
+        'Se descarga del release oficial de Nerd Fonts, se verifica su huella SHA-256 y se instala solo para su usuario (sin administrador). Después, elíjala en la configuración de su terminal o de su editor.',
+      peso: 'La descarga pesa entre 16 y 134 MB según la fuente.',
+      vistaPrevia: 'Vista previa',
+      sinVistaPrevia:
+        'La vista previa real aparece al instalarla; mientras tanto se muestra con la fuente monoespaciada del sistema.',
+      instalada: 'Instalada',
+      delSistema: 'Instalada en el sistema',
+      noInstalada: 'No instalada',
+      instalar: 'Instalar',
+      instalando: 'Descargando e instalando…',
+      quitar: 'Quitar',
+      quitarTitulo: (nombre: string) => `¿Quitar ${nombre}?`,
+      quitarTexto:
+        'Se quita solo la copia de su usuario (su valor del registro y su carpeta de fuentes). No se toca nada del sistema. Si una terminal la está usando, el cambio se verá al reiniciarla.',
+      instaladaOk: (nombre: string) =>
+        `${nombre} instalada. Elíjala en la configuración de su terminal.`,
+      quitadaOk: (nombre: string) => `${nombre} quitada.`,
+      soloUsuario: 'Las instaladas en el sistema no se pueden quitar desde aquí.',
+    },
     descripcion: 'Utilidades para el día a día. Funcionan sin conexión y sin servicios externos.',
     buscar: 'Buscar herramienta…',
     sinResultados: 'Ninguna herramienta coincide con la búsqueda.',

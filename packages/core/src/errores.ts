@@ -189,6 +189,7 @@ export const PARAMETROS_ERROR = {
   'herramientas.ohmyposh_alterado': [],
   'herramientas.politica_directiva': [],
   'herramientas.fuente_fallo': [],
+  'herramientas.fuente_no_es_tuya': [],
   'herramientas.mejora_sin_gpu': [],
   'herramientas.mejora_fallo': [],
   'herramientas.mejora_plazo': ['segundos'],

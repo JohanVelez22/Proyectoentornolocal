@@ -1,0 +1,147 @@
+import { readdir } from 'node:fs/promises';
+import path from 'node:path';
+import type { VersionDisponible } from '../catalogo/catalogo';
+import {
+  claveNerd,
+  ESTILOS_NERD,
+  FUENTES_NERD,
+  VERSION_NERDFONTS,
+  type FuenteNerd,
+} from '../catalogo/fuentes/nerdfonts';
+import { ErrorWolf } from '../errores';
+import type { FuenteRegistrada } from '../plataforma/fuentesWin';
+
+/**
+ * Selector de Nerd Fonts (G1d). El paquete sale del release oficial con su huella SHA-256 fijada
+ * (catálogo `nerdfonts`); de él solo se copian los 4 estilos principales a la carpeta de fuentes
+ * del USUARIO (sin administrador) y se registran en HKCU. Quitar toca únicamente lo del usuario
+ * (HKCU y su carpeta de fuentes), con confirmación; lo instalado en el sistema (HKLM) solo se
+ * detecta y nunca se borra.
+ */
+
+export interface EstadoFuenteNerd {
+  id: string;
+  nombre: string;
+  familia: string;
+  /** `usuario`: la puedo quitar; `sistema`: instalada para todos (solo lectura); `no`: no está. */
+  instalada: 'usuario' | 'sistema' | 'no';
+  /** Archivos de la fuente que hay en la carpeta del usuario. */
+  archivos: number;
+}
+
+export interface EstadoFuentesNerd {
+  version: string;
+  fuentes: EstadoFuenteNerd[];
+}
+
+export interface DepsFuentesNerd {
+  /** Versión del catálogo de esa fuente (con su huella) o null si no se ofrece. */
+  version: (clave: string) => Promise<VersionDisponible | null>;
+  /** Descarga con huella y deja el paquete extraído; devuelve su carpeta. */
+  instalarPaquete: (v: VersionDisponible) => Promise<string>;
+  /** Borra el paquete extraído (ya copiado a la carpeta del usuario). */
+  borrarPaquete: (clave: string) => Promise<void>;
+  /** Carpeta de fuentes del usuario; null si no hay. */
+  carpetaUsuario: () => string | null;
+  /** Valores de HKCU que apuntan a archivos de la carpeta del usuario. */
+  delUsuario: () => Promise<FuenteRegistrada[]>;
+  /** Nombres de todas las fuentes instaladas (HKCU, HKLM y carpetas), para detectar las de sistema. */
+  todas: () => Promise<string[]>;
+  copiarYRegistrar: (carpeta: string, origenes: string[]) => Promise<void>;
+  quitar: (carpeta: string, fuentes: FuenteRegistrada[]) => Promise<void>;
+}
+
+const porId = (id: unknown): FuenteNerd => {
+  const f = typeof id === 'string' ? FUENTES_NERD.find((x) => x.id === id) : undefined;
+  if (!f)
+    throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: fuente', {
+      campo: 'fuente',
+    });
+  return f;
+};
+
+/** ¿Este valor del registro / archivo es de esa fuente? («HackNerdFont-Bold (TrueType)»). */
+export const esDeFuente = (f: FuenteNerd, nombre: string): boolean =>
+  path.win32.basename(nombre).toLowerCase().startsWith(`${f.prefijo.toLowerCase()}-`);
+
+const sinEspacios = (t: string): string => t.toLowerCase().replace(/[\s_-]/g, '');
+
+export class FuentesNerd {
+  constructor(private readonly d: DepsFuentesNerd) {}
+
+  async estado(): Promise<EstadoFuentesNerd> {
+    const [usuario, todas] = await Promise.all([
+      this.d.delUsuario().catch(() => [] as FuenteRegistrada[]),
+      this.d.todas().catch(() => [] as string[]),
+    ]);
+    const compactas = todas.map(sinEspacios);
+    return {
+      version: VERSION_NERDFONTS,
+      fuentes: FUENTES_NERD.map((f) => {
+        const mias = usuario.filter((x) => esDeFuente(f, x.archivo));
+        const delSistema = compactas.some((n) => n.includes(sinEspacios(f.prefijo)));
+        return {
+          id: f.id,
+          nombre: f.nombre,
+          familia: f.familia,
+          instalada: mias.length > 0 ? 'usuario' : delSistema ? 'sistema' : 'no',
+          archivos: mias.length,
+        };
+      }),
+    };
+  }
+
+  /** Descarga (con huella), copia los estilos principales y registra la fuente para el usuario. */
+  async instalar(id: unknown): Promise<void> {
+    const f = porId(id);
+    const carpeta = this.d.carpetaUsuario();
+    if (!carpeta) {
+      throw new ErrorWolf('herramientas.fuente_fallo', 'No se encontró la carpeta de fuentes.');
+    }
+    const v = await this.d.version(claveNerd(f.id));
+    if (!v) {
+      throw new ErrorWolf(
+        'catalogo.version_no_encontrada',
+        'No se encontró la fuente en el catálogo.',
+        {
+          servicio: 'nerdfonts',
+          version: claveNerd(f.id),
+        },
+      );
+    }
+    const paquete = await this.d.instalarPaquete(v);
+    try {
+      const nombres = await readdir(paquete);
+      const origenes = ESTILOS_NERD.map((e) => `${f.prefijo}-${e}.ttf`)
+        .filter((n) => nombres.includes(n))
+        .map((n) => path.join(paquete, n));
+      if (!origenes.some((o) => o.endsWith('-Regular.ttf'))) {
+        throw new ErrorWolf('herramientas.fuente_fallo', 'El paquete no trae la fuente esperada.');
+      }
+      await this.d.copiarYRegistrar(carpeta, origenes);
+    } finally {
+      // El paquete pesa decenas de MB y ya está copiado: no se deja duplicado.
+      await this.d.borrarPaquete(v.version).catch(() => undefined);
+    }
+  }
+
+  /** Quita SOLO las de usuario de esa fuente. Exige confirmación. */
+  async quitar(id: unknown, confirmado: unknown): Promise<void> {
+    if (confirmado !== true) {
+      throw new ErrorWolf('ia.reglas_sin_confirmar', 'Confirme que quiere quitar la fuente.');
+    }
+    const f = porId(id);
+    const carpeta = this.d.carpetaUsuario();
+    if (!carpeta) {
+      throw new ErrorWolf('herramientas.fuente_fallo', 'No se encontró la carpeta de fuentes.');
+    }
+    const mias = (await this.d.delUsuario()).filter((x) => esDeFuente(f, x.archivo));
+    if (mias.length === 0) {
+      throw new ErrorWolf(
+        'herramientas.fuente_no_es_tuya',
+        'Esa fuente no está instalada para su usuario.',
+      );
+    }
+    await this.d.quitar(carpeta, mias);
+  }
+}

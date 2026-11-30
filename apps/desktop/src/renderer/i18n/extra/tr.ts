@@ -48,6 +48,8 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.fuente_no_es_tuya':
+        'Bu yazı tipi kullanıcınız için yüklü değil: yalnızca kullanıcı yazı tipleri kaldırılabilir.',
       'plantillas.sin_archivos':
         'Klasörde kaydedilecek dosya yok: her şey dışarıda bırakıldı (örneğin .env, vendor veya node_modules).',
       'herramientas.politica_directiva':
@@ -923,6 +925,27 @@ export const trExtra: TextosParciales = {
     hacerRespaldo: 'Şimdi yedek al',
   },
   herramientas: {
+    fuentesNerd: {
+      titulo: 'Nerd Font seç',
+      ayuda:
+        'Resmî Nerd Fonts sürümünden indirilir, SHA-256 parmak izi doğrulanır ve yalnızca kullanıcınız için kurulur (yönetici gerekmez). Sonra terminal veya düzenleyici ayarlarından seçin.',
+      peso: 'İndirme, yazı tipine göre 16 ile 134 MB arasındadır.',
+      vistaPrevia: 'Önizleme',
+      sinVistaPrevia:
+        'Gerçek önizleme kurulumdan sonra görünür; o zamana kadar sistemin sabit genişlikli yazı tipiyle gösterilir.',
+      instalada: 'Yüklü',
+      delSistema: 'Sistemde yüklü',
+      noInstalada: 'Yüklü değil',
+      instalar: 'Kur',
+      instalando: 'İndiriliyor ve kuruluyor…',
+      quitar: 'Kaldır',
+      quitarTitulo: (nombre: string) => `${nombre} kaldırılsın mı?`,
+      quitarTexto:
+        'Yalnızca kullanıcınızın kopyası kaldırılır (kayıt defteri değeri ve yazı tipi klasörünüz). Sistemde hiçbir şeye dokunulmaz. Bir terminal kullanıyorsa değişiklik yeniden başlatınca görünür.',
+      instaladaOk: (nombre: string) => `${nombre} kuruldu. Terminal ayarlarınızdan seçin.`,
+      quitadaOk: (nombre: string) => `${nombre} kaldırıldı.`,
+      soloUsuario: 'Sistemde yüklü yazı tipleri buradan kaldırılamaz.',
+    },
     regionSimulada: {
       intro:
         "Chrome veya Edge'i yalnızca o pencere için başka bir dil, saat dilimi ve konumla geçici bir profilde açar. Saati, bölgeyi veya Windows kayıt defterini değiştirmez, VPN ya da proxy kullanmaz ve gerçek profilinize dokunmaz: oturum kapatıldığında geçici profil silinir.",

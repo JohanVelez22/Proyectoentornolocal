@@ -44,6 +44,8 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.fuente_no_es_tuya':
+        '이 글꼴은 사용자용으로 설치되어 있지 않습니다. 사용자 글꼴만 제거할 수 있습니다.',
       'plantillas.sin_archivos':
         '저장할 파일이 없습니다. 모두 제외되었습니다(예: .env, vendor, node_modules).',
       'herramientas.politica_directiva':
@@ -908,6 +910,27 @@ export const koExtra: TextosParciales = {
     hacerRespaldo: '지금 백업',
   },
   herramientas: {
+    fuentesNerd: {
+      titulo: 'Nerd Font 선택',
+      ayuda:
+        'Nerd Fonts 공식 릴리스에서 내려받아 SHA-256 지문을 확인한 뒤 사용자에게만 설치합니다(관리자 권한 불필요). 이후 터미널이나 편집기 설정에서 선택하세요.',
+      peso: '다운로드 크기는 글꼴에 따라 16~134MB입니다.',
+      vistaPrevia: '미리보기',
+      sinVistaPrevia:
+        '실제 미리보기는 설치 후에 나타납니다. 그 전에는 시스템 고정폭 글꼴로 표시됩니다.',
+      instalada: '설치됨',
+      delSistema: '시스템에 설치됨',
+      noInstalada: '설치 안 됨',
+      instalar: '설치',
+      instalando: '내려받아 설치하는 중…',
+      quitar: '제거',
+      quitarTitulo: (nombre: string) => `${nombre}을(를) 제거할까요?`,
+      quitarTexto:
+        '사용자의 사본(레지스트리 값과 사용자 글꼴 폴더)만 제거되며 시스템 쪽은 건드리지 않습니다. 터미널이 사용 중이면 다시 시작한 뒤에 반영됩니다.',
+      instaladaOk: (nombre: string) => `${nombre}을(를) 설치했습니다. 터미널 설정에서 선택하세요.`,
+      quitadaOk: (nombre: string) => `${nombre}을(를) 제거했습니다.`,
+      soloUsuario: '시스템에 설치된 글꼴은 여기서 제거할 수 없습니다.',
+    },
     regionSimulada: {
       intro:
         'Chrome 또는 Edge를 임시 프로필로 열어 해당 창에만 다른 언어, 시간대, 위치를 적용합니다. 시간, 지역, Windows 레지스트리는 변경하지 않고, VPN이나 프록시도 사용하지 않으며, 실제 프로필은 건드리지 않습니다. 세션을 닫으면 임시 프로필이 삭제됩니다.',

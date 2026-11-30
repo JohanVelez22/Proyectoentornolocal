@@ -5,6 +5,7 @@ import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
+import SelectorFuentes from './SelectorFuentes.vue';
 
 /**
  * Oh My Posh guiado (F6): instala el programa del release oficial (huella fijada en el catálogo),
@@ -281,6 +282,7 @@ function copiarComando(): void {
         <code class="omp-comando">{{ COMANDO_FUENTE }}</code>
         <NButton size="small" @click="copiarComando">{{ textos.acciones.copiar }}</NButton>
       </div>
+      <SelectorFuentes />
     </section>
 
     <p class="herr-tenue">{{ t.nota }}</p>

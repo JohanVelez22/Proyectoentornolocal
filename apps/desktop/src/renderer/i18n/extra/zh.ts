@@ -44,6 +44,7 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'herramientas.fuente_no_es_tuya': '该字体未为你的用户安装：只能移除用户字体。',
       'plantillas.sin_archivos':
         '该文件夹没有可保存的文件：其中的内容都被排除了（例如 .env、vendor 或 node_modules）。',
       'herramientas.politica_directiva':
@@ -825,6 +826,26 @@ export const zhExtra: TextosParciales = {
     hacerRespaldo: '立即备份',
   },
   herramientas: {
+    fuentesNerd: {
+      titulo: '选择 Nerd Font',
+      ayuda:
+        '从 Nerd Fonts 官方发布下载，校验其 SHA-256 指纹，并仅为你的用户安装（无需管理员）。之后在终端或编辑器设置中选用它。',
+      peso: '下载大小因字体而异，约 16 至 134 MB。',
+      vistaPrevia: '预览',
+      sinVistaPrevia: '安装后才会显示真实预览；在此之前使用系统等宽字体。',
+      instalada: '已安装',
+      delSistema: '已为系统安装',
+      noInstalada: '未安装',
+      instalar: '安装',
+      instalando: '正在下载并安装…',
+      quitar: '移除',
+      quitarTitulo: (nombre: string) => `移除 ${nombre}？`,
+      quitarTexto:
+        '仅移除你的用户副本（注册表值和你的字体文件夹），不会动系统内的任何内容。如果终端正在使用它，重启终端后才会生效。',
+      instaladaOk: (nombre: string) => `${nombre} 已安装。请在终端设置中选用。`,
+      quitadaOk: (nombre: string) => `已移除 ${nombre}。`,
+      soloUsuario: '系统级字体无法在此移除。',
+    },
     regionSimulada: {
       intro:
         '在临时配置文件中打开 Chrome 或 Edge，并仅为该窗口使用其他语言、时区和位置。不会更改系统时间、区域或 Windows 注册表，不使用 VPN 或代理，也不会触及您的真实配置文件：关闭会话时，临时配置文件会被删除。',

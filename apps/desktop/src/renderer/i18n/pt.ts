@@ -105,6 +105,8 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'herramientas.fuente_no_es_tuya':
+        'Essa fonte não está instalada para o seu usuário: só é possível remover as de usuário.',
       'plantillas.sin_archivos':
         'A pasta não tem arquivos para guardar: tudo o que havia ficou de fora (por exemplo .env, vendor ou node_modules).',
       'herramientas.politica_directiva':
@@ -4062,6 +4064,28 @@ export const pt: Textos = {
   },
 
   herramientas: {
+    fuentesNerd: {
+      titulo: 'Escolher uma Nerd Font',
+      ayuda:
+        'É baixada do release oficial do Nerd Fonts, a impressão SHA-256 é verificada e é instalada só para o seu usuário (sem administrador). Depois, escolha-a nas configurações do terminal ou do editor.',
+      peso: 'O download tem entre 16 e 134 MB, conforme a fonte.',
+      vistaPrevia: 'Pré-visualização',
+      sinVistaPrevia:
+        'A pré-visualização real aparece depois de instalada; até lá, usa a fonte monoespaçada do sistema.',
+      instalada: 'Instalada',
+      delSistema: 'Instalada no sistema',
+      noInstalada: 'Não instalada',
+      instalar: 'Instalar',
+      instalando: 'Baixando e instalando…',
+      quitar: 'Remover',
+      quitarTitulo: (nombre: string) => `Remover ${nombre}?`,
+      quitarTexto:
+        'Só é removida a cópia do seu usuário (o valor no registro e a pasta de fontes). Nada do sistema é tocado. Se um terminal a estiver usando, a mudança aparece ao reiniciá-lo.',
+      instaladaOk: (nombre: string) =>
+        `${nombre} instalada. Escolha-a nas configurações do terminal.`,
+      quitadaOk: (nombre: string) => `${nombre} removida.`,
+      soloUsuario: 'As instaladas no sistema não podem ser removidas por aqui.',
+    },
     descripcion: 'Utilitários para o dia a dia. Funcionam sem conexão e sem serviços externos.',
     buscar: 'Buscar ferramenta…',
     sinResultados: 'Nenhuma ferramenta corresponde à busca.',

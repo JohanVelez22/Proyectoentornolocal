@@ -49,6 +49,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.fuente_no_es_tuya':
+        'Questo carattere non è installato per il tuo utente: si possono rimuovere solo quelli utente.',
       'plantillas.sin_archivos':
         'La cartella non ha file da salvare: tutto è stato escluso (per esempio .env, vendor o node_modules).',
       'herramientas.politica_directiva':
@@ -968,6 +970,28 @@ export const itExtra: TextosParciales = {
     hacerRespaldo: 'Eseguire il backup ora',
   },
   herramientas: {
+    fuentesNerd: {
+      titulo: 'Scegli una Nerd Font',
+      ayuda:
+        "Viene scaricata dalla release ufficiale di Nerd Fonts, ne viene verificata l'impronta SHA-256 e si installa solo per il tuo utente (senza amministratore). Poi sceglila nelle impostazioni del terminale o dell'editor.",
+      peso: 'Il download pesa tra 16 e 134 MB a seconda del carattere.',
+      vistaPrevia: 'Anteprima',
+      sinVistaPrevia:
+        "L'anteprima reale compare dopo l'installazione; nel frattempo viene usato il carattere monospazio di sistema.",
+      instalada: 'Installata',
+      delSistema: 'Installata nel sistema',
+      noInstalada: 'Non installata',
+      instalar: 'Installa',
+      instalando: 'Download e installazione…',
+      quitar: 'Rimuovi',
+      quitarTitulo: (nombre: string) => `Rimuovere ${nombre}?`,
+      quitarTexto:
+        'Viene rimossa solo la copia del tuo utente (il valore nel registro e la tua cartella dei caratteri). Non si tocca nulla del sistema. Se un terminale la sta usando, la modifica si vedrà al riavvio.',
+      instaladaOk: (nombre: string) =>
+        `${nombre} installata. Sceglila nelle impostazioni del terminale.`,
+      quitadaOk: (nombre: string) => `${nombre} rimossa.`,
+      soloUsuario: 'I caratteri installati nel sistema non si possono rimuovere da qui.',
+    },
     regionSimulada: {
       intro:
         'Apre Chrome o Edge in un profilo temporaneo con un’altra lingua, un altro fuso orario e un’altra posizione, solo per quella finestra. Non modifica l’ora, la regione né il registro di Windows, non usa VPN né proxy e non tocca il Suo profilo reale: alla chiusura della sessione il profilo temporaneo viene eliminato.',

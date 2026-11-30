@@ -409,13 +409,23 @@ import {
   type IdPerfilPowerShell,
   type VistaOhMyPosh,
 } from './herramientas/ohMyPosh';
+import { FuentesNerd, type EstadoFuentesNerd } from './herramientas/fuentesNerd';
+import {
+  argumentosPowerShell,
+  carpetaFuentesUsuario,
+  fuentesDelUsuario,
+  scriptInstalarFuentes,
+  scriptQuitarFuentes,
+} from './plataforma/fuentesWin';
 import {
   carpetaDocumentos,
+  ejecutarSalida,
   fuentesInstaladas,
   hayNerdFont,
   instalarFuenteMeslo,
   leerPolitica,
   ponerPoliticaCurrentUser,
+  powershellSistema,
   type EstadoPolitica,
 } from './plataforma/ohMyPoshWin';
 import { detectarLocales } from './lobo/localesIa';
@@ -3105,6 +3115,53 @@ export class Nucleo {
   /** `oh-my-posh font install meslo` con el programa verificado (por usuario, sin administrador). */
   ohMyPoshInstalarFuente(confirmado: boolean): Promise<void> {
     return this.ohMyPosh().instalarFuente(confirmado);
+  }
+
+  private fuentesNerdServ?: FuentesNerd;
+
+  /** Selector de Nerd Fonts (G1d): release oficial con huella, instaladas por usuario. */
+  private fuentesNerd(): FuentesNerd {
+    this.fuentesNerdServ ??= new FuentesNerd({
+      version: async (clave) =>
+        (await this.catalogoVivo.listar('nerdfonts')).versiones.find((x) => x.version === clave) ??
+        null,
+      // NUNCA `confirmarSinHuella`: sin huella oficial el instalador falla antes de descargar.
+      instalarPaquete: async (v) => {
+        await this.instalador.instalar(v);
+        return this.rutas.bin('nerdfonts', v.version);
+      },
+      borrarPaquete: (clave) => this.instalador.desinstalar('nerdfonts', clave),
+      carpetaUsuario: () => carpetaFuentesUsuario(process.env),
+      delUsuario: () => fuentesDelUsuario(process.env, ejecutarSalida),
+      todas: () => fuentesInstaladas(process.env),
+      copiarYRegistrar: async (carpeta, origenes) => {
+        await ejecutarSalida(
+          powershellSistema(process.env),
+          argumentosPowerShell(scriptInstalarFuentes(carpeta, origenes)),
+          5 * 60_000,
+        );
+      },
+      quitar: async (carpeta, fuentes) => {
+        await ejecutarSalida(
+          powershellSistema(process.env),
+          argumentosPowerShell(scriptQuitarFuentes(carpeta, fuentes)),
+          60_000,
+        );
+      },
+    });
+    return this.fuentesNerdServ;
+  }
+
+  fuentesNerdEstado(): Promise<EstadoFuentesNerd> {
+    return this.fuentesNerd().estado();
+  }
+
+  fuentesNerdInstalar(id: unknown): Promise<void> {
+    return this.fuentesNerd().instalar(id);
+  }
+
+  fuentesNerdQuitar(id: unknown, confirmado: unknown): Promise<void> {
+    return this.fuentesNerd().quitar(id, confirmado);
   }
 
   ohMyPoshAbrirTerminal(): Promise<void> {

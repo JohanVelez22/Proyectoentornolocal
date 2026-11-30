@@ -45,6 +45,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.fuente_no_es_tuya':
+        'このフォントはユーザー用にインストールされていません。削除できるのはユーザーのフォントだけです。',
       'plantillas.sin_archivos':
         '保存できるファイルがありません。すべて除外されました（例: .env、vendor、node_modules）。',
       'herramientas.politica_directiva':
@@ -940,6 +942,28 @@ export const jaExtra: TextosParciales = {
     hacerRespaldo: '今すぐバックアップ',
   },
   herramientas: {
+    fuentesNerd: {
+      titulo: 'Nerd Font を選ぶ',
+      ayuda:
+        'Nerd Fonts の公式リリースからダウンロードし、SHA-256 のフィンガープリントを確認して、あなたのユーザーだけにインストールします（管理者権限は不要）。その後、ターミナルやエディターの設定で選んでください。',
+      peso: 'ダウンロードサイズはフォントにより 16～134 MB です。',
+      vistaPrevia: 'プレビュー',
+      sinVistaPrevia:
+        '実際のプレビューはインストール後に表示されます。それまではシステムの等幅フォントで表示します。',
+      instalada: 'インストール済み',
+      delSistema: 'システムにインストール済み',
+      noInstalada: '未インストール',
+      instalar: 'インストール',
+      instalando: 'ダウンロードとインストール中…',
+      quitar: '削除',
+      quitarTitulo: (nombre: string) => `${nombre} を削除しますか？`,
+      quitarTexto:
+        '削除されるのはあなたのユーザーのコピー（レジストリ値とユーザーのフォントフォルダー）だけで、システム側には触れません。ターミナルが使用中の場合は、再起動後に反映されます。',
+      instaladaOk: (nombre: string) =>
+        `${nombre} をインストールしました。ターミナルの設定で選んでください。`,
+      quitadaOk: (nombre: string) => `${nombre} を削除しました。`,
+      soloUsuario: 'システムにインストールされたフォントはここから削除できません。',
+    },
     regionSimulada: {
       intro:
         'Chrome または Edge を一時プロファイルで開き、そのウィンドウだけ別の言語・タイムゾーン・位置情報を使います。時刻、地域、Windows のレジストリは変更せず、VPN やプロキシも使わず、実際のプロファイルにも触れません。セッションを閉じると一時プロファイルは削除されます。',
