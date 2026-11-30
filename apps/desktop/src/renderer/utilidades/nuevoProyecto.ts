@@ -28,6 +28,12 @@ export interface InfoTipo {
   motor: MotorBd | null;
   /** Archivo donde queda la conexión a la base (para el resumen). */
   archivoEnv: string | null;
+  /** Dónde se muestra en el primer paso: Frontend, Backend o Estático (G2e). */
+  categoria: 'frontend' | 'backend' | 'estatico';
+  /** Runtime del catálogo que ejecuta su comando oficial (solo las plantillas con comando). */
+  runtime?: 'node' | 'python' | 'go' | 'dotnet' | 'ruby';
+  /** Nombre del runtime para el aviso de «falta instalarlo». */
+  nombreRuntime?: string;
 }
 
 /** Mismos tipos y orden que `TIPOS_GENERADOR` del núcleo (una prueba lo comprueba). */
@@ -39,6 +45,7 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: true,
     motor: 'mysql',
     archivoEnv: '.env',
+    categoria: 'backend',
   },
   {
     id: 'codeigniter4',
@@ -47,6 +54,7 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: true,
     motor: 'mysql',
     archivoEnv: '.env',
+    categoria: 'backend',
   },
   {
     id: 'codeigniter3',
@@ -55,6 +63,7 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: true,
     motor: 'mysql',
     archivoEnv: 'application/config/database.php',
+    categoria: 'backend',
   },
   {
     id: 'symfony',
@@ -63,6 +72,7 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: true,
     motor: 'mysql',
     archivoEnv: '.env.local',
+    categoria: 'backend',
   },
   {
     id: 'fastapi',
@@ -71,6 +81,7 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: true,
     motor: 'postgresql',
     archivoEnv: '.env',
+    categoria: 'backend',
   },
   {
     id: 'wordpress',
@@ -79,6 +90,7 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: true,
     motor: 'mysql',
     archivoEnv: 'wp-config.php',
+    categoria: 'backend',
   },
   {
     id: 'estatico',
@@ -87,6 +99,161 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: false,
     motor: null,
     archivoEnv: null,
+    categoria: 'estatico',
+  },
+  {
+    id: 'react',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'vue',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'svelte',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'angular',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'astro',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'next',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'nuxt',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'express',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'nest',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'django',
+    usaPhp: false,
+    usaPython: true,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'python',
+    nombreRuntime: 'Python',
+  },
+  {
+    id: 'flask',
+    usaPhp: false,
+    usaPython: true,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'python',
+    nombreRuntime: 'Python',
+  },
+  {
+    id: 'go',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'go',
+    nombreRuntime: 'Go',
+  },
+  {
+    id: 'dotnet',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'dotnet',
+    nombreRuntime: '.NET',
+  },
+  {
+    id: 'rails',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'ruby',
+    nombreRuntime: 'Ruby',
   },
 ];
 
@@ -109,6 +276,7 @@ export function infoDePlantilla(pl: Plantilla): InfoTipo {
     usaBase: pl.motorBase !== null,
     motor: pl.motorBase,
     archivoEnv: pl.tipo === 'wordpress' ? null : '.env',
+    categoria: 'backend',
   };
 }
 

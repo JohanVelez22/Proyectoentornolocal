@@ -15,6 +15,7 @@ import {
   useMessage,
 } from 'naive-ui';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
+import type { TerminalDisponible } from '../../shared/api';
 import { useRouter } from 'vue-router';
 import type {
   Plantilla,
@@ -105,6 +106,43 @@ const opcionesBd = computed(() =>
 const baseElegida = computed(() => bases.value.find((b) => b.value === form.objetivoBd) ?? null);
 const info = computed(() => infoDe(form));
 
+/* ───── Runtime del comando oficial (G2e): Node, Go, .NET o Ruby tienen que estar instalados ───── */
+
+const runtimeFalta = computed(() => {
+  const r = info.value.runtime;
+  if (!r || form.plantilla) return null;
+  // Python ya se comprueba con su selector de versión.
+  if (r === 'python') return null;
+  const lista = servicios.instalados[r];
+  return lista !== undefined && lista.length === 0 ? (info.value.nombreRuntime ?? r) : null;
+});
+watch(
+  () => info.value.runtime,
+  (r) => {
+    if (r && r !== 'python') void servicios.cargarInstalados(r).catch(() => undefined);
+  },
+  { immediate: true },
+);
+
+/* ───── Terminal al terminar (G2e): las detectadas, con la predeterminada de Ajustes ───── */
+
+const terminales = ref<TerminalDisponible[]>([]);
+const abrirTerminalAlFinal = ref(false);
+/** Se abre una sola vez por proyecto (el watch del final corre más de una vez). */
+let terminalAbierta = false;
+const terminalElegida = ref<string | null>(null);
+const opcionesTerminal = computed(() =>
+  terminales.value.map((x) => ({ value: x.id, label: x.nombre })),
+);
+async function cargarTerminales(): Promise<void> {
+  const r = await ejecutar('terminales', () => api().terminal.disponibles());
+  if (!r) return;
+  terminales.value = r.disponibles;
+  // La predeterminada de Ajustes, si sigue instalada; si no, la primera detectada.
+  terminalElegida.value =
+    r.disponibles.find((x) => x.id === r.porDefecto)?.id ?? r.disponibles[0]?.id ?? null;
+}
+
 /** Valores por defecto que dependen de lo instalado: solo se llenan si falta el dato. */
 function completarPorDefecto(): void {
   if (info.value.usaPhp && (!form.php || !ramasPhp.value.includes(form.php))) {
@@ -187,10 +225,14 @@ async function elegirCarpeta(): Promise<void> {
 /* ───── Validación ───── */
 
 /** Los datos se validan sin la casilla de WordPress: esa se pide en el resumen. */
-const errorDatos = computed(() =>
-  validarPedido({ ...form, confirmarHuellaDebil: true }, t.errores),
+const textoFaltaRuntime = computed(() =>
+  runtimeFalta.value ? t.faltaRuntime(runtimeFalta.value) : null,
 );
-const errorTotal = computed(() => validarPedido(form, t.errores));
+const errorDatos = computed(
+  () =>
+    validarPedido({ ...form, confirmarHuellaDebil: true }, t.errores) ?? textoFaltaRuntime.value,
+);
+const errorTotal = computed(() => validarPedido(form, t.errores) ?? textoFaltaRuntime.value);
 const sinMotores = computed(() => info.value.usaBase && form.conBase && bases.value.length === 0);
 
 /* ───── Huella débil de WordPress ───── */
@@ -255,12 +297,15 @@ watch(
     errorCreacion.value = null;
     resultado.value = null;
     resultadoReceta.value = null;
+    terminalAbierta = false;
     huella.value = null;
     confirmada.value = false;
     void ejecutar('versiones', () =>
       Promise.all([servicios.cargarInstalados('php'), servicios.cargarInstalados('python')]),
     ).then(completarPorDefecto);
+    abrirTerminalAlFinal.value = false;
     void cargarPlantillas();
+    void cargarTerminales();
   },
   { immediate: true },
 );
@@ -276,6 +321,20 @@ const corriendo = computed(
 const avance = computed(() => (estado.value ? avanceReceta(estado.value) : 0));
 const pasoFallido = computed(() => (estado.value ? pasoConError(estado.value) : undefined));
 const exito = computed(() => resultadoReceta.value?.estado === 'lista');
+
+// Al terminar bien, si se pidió, se abre la terminal elegida en la carpeta del proyecto nuevo.
+watch(
+  () => [exito.value, fase.value] as const,
+  ([ok, f]) => {
+    if (f !== 'fin' || !ok || !abrirTerminalAlFinal.value || terminalAbierta) return;
+    const id = sitioId.value;
+    if (!id) return;
+    terminalAbierta = true;
+    void ejecutar('terminal', () =>
+      api().terminal.abrir(id, (terminalElegida.value ?? null) as never),
+    );
+  },
+);
 
 function errorDe(e: unknown): ErrorCreacion {
   return {
@@ -562,7 +621,12 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
           </template>
         </template>
 
-        <p v-if="errorDatos && form.nombre" class="nota error" role="status">{{ errorDatos }}</p>
+        <p v-if="runtimeFalta" class="nota error" role="status" data-falta-runtime>
+          {{ t.faltaRuntime(runtimeFalta) }}
+        </p>
+        <p v-if="errorDatos && form.nombre && !runtimeFalta" class="nota error" role="status">
+          {{ errorDatos }}
+        </p>
       </section>
 
       <section v-else class="seccion">
@@ -572,6 +636,16 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
           :huella="huella"
           :leyendo-huella="leyendoHuella"
         />
+        <div v-if="terminales.length" class="campo terminal-final" data-terminal-final>
+          <NCheckbox v-model:checked="abrirTerminalAlFinal">{{ t.terminal.abrir }}</NCheckbox>
+          <Desplegable
+            v-if="abrirTerminalAlFinal"
+            v-model:value="terminalElegida"
+            size="small"
+            :options="opcionesTerminal"
+            :aria-label="t.terminal.cual"
+          />
+        </div>
       </section>
 
       <NAlert v-if="errorCreacion" type="error" :bordered="false" class="error-creacion">

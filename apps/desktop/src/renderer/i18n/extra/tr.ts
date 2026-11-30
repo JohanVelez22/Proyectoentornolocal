@@ -3418,4 +3418,74 @@ export const trExtra: TextosParciales = {
     ahoraLibres: (x: string) => `Şimdi ${x} boş.`,
     usados: (u: string, t: string) => `${t} içinde ${u} kullanımda`,
   },
+  nuevoProyecto: {
+    terminal: {
+      abrir: 'Bittiğinde klasörde bir terminal aç',
+      cual: 'Terminal',
+    },
+    faltaRuntime: (n: string) => `${n} eksik: projeyi oluşturmadan önce Hizmetler’den yükleyin.`,
+    categorias: {
+      frontend: 'Ön yüz',
+      backend: 'Arka uç',
+      estatico: 'Statik',
+    },
+    tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+      },
+    },
+  },
 };

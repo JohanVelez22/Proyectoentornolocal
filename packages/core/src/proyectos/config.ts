@@ -45,6 +45,7 @@ export const TIPOS_PASO = [
   'composer-requerir',
   'restaurar-plantilla-archivos',
   'restaurar-esquema-plantilla',
+  'generar-con-comando',
 ] as const;
 export type TipoPaso = (typeof TIPOS_PASO)[number];
 
@@ -62,6 +63,8 @@ export const PASOS_SOLO_GENERADOR: readonly TipoPaso[] = [
   'composer-requerir',
   'restaurar-plantilla-archivos',
   'restaurar-esquema-plantilla',
+  // Solo el id de una plantilla oficial y el índice de su comando: nunca un comando libre.
+  'generar-con-comando',
 ];
 
 export const PasoRecetaSchema = z.object({

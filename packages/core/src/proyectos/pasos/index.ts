@@ -8,6 +8,7 @@ import { pasoConfigBdCrear } from './configBd';
 import { pasoCopiarPlantillaInterna } from './copiarPlantillaInterna';
 import { pasoComposerRequerir, pasoCrearDesdeComposer } from './crearDesdeComposer';
 import { pasoDescargarPlantilla } from './descargarPlantilla';
+import { pasoGenerarConComando } from './generarConComando';
 import { pasoEnvCrear } from './env';
 import { pasoKeyGenerate, pasoMigrar, pasoStorageLink } from './laravel';
 import { pasoNpmBuild, pasoNpmCi } from './node';
@@ -41,6 +42,7 @@ const FABRICAS: Record<TipoPaso, (d: DepsPasos) => ImplementacionPaso> = {
   'config-bd-crear': pasoConfigBdCrear,
   'restaurar-plantilla-archivos': pasoRestaurarPlantillaArchivos,
   'restaurar-esquema-plantilla': pasoRestaurarEsquemaPlantilla,
+  'generar-con-comando': pasoGenerarConComando,
 };
 
 /** Registra las implementaciones reales de todos los tipos de paso y devuelve el registro. */

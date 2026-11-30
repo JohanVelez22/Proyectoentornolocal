@@ -7293,12 +7293,79 @@ export const es = {
     asistente: 'Ver el recorrido de bienvenida',
   },
   nuevoProyecto: {
+    terminal: {
+      abrir: 'Abrir una terminal en la carpeta al terminar',
+      cual: 'Terminal',
+    },
+    faltaRuntime: (n: string) =>
+      `Falta ${n}: instálalo desde Servicios antes de crear el proyecto.`,
+    categorias: {
+      frontend: 'Frontend',
+      backend: 'Backend',
+      estatico: 'Estático',
+    },
     titulo: 'Nuevo proyecto',
     boton: 'Crear proyecto nuevo',
     descripcion:
       'Cree un proyecto desde cero: la carpeta, el sitio con HTTPS, la base de datos y su conexión.',
     pasos: { tipo: 'Tipo', datos: 'Datos', resumen: 'Resumen', crear: 'Creando' },
     tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'Se crea con el comando oficial de su framework.',
+      },
       laravel: {
         nombre: 'Laravel',
         descripcion: 'Con Composer; clave de aplicación, base y migraciones.',

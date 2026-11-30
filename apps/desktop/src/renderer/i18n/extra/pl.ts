@@ -3539,4 +3539,74 @@ export const plExtra: TextosParciales = {
     ahoraLibres: (x: string) => `Teraz wolne: ${x}.`,
     usados: (u: string, t: string) => `Zajęte ${u} z ${t}`,
   },
+  nuevoProyecto: {
+    terminal: {
+      abrir: 'Po zakończeniu otwórz terminal w folderze',
+      cual: 'Terminal',
+    },
+    faltaRuntime: (n: string) => `Brak ${n}: zainstaluj to w Usługach przed utworzeniem projektu.`,
+    categorias: {
+      frontend: 'Frontend',
+      backend: 'Backend',
+      estatico: 'Statyczny',
+    },
+    tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+      },
+    },
+  },
 };

@@ -3364,4 +3364,75 @@ export const koExtra: TextosParciales = {
     ahoraLibres: (x: string) => `이제 ${x}가 비어 있습니다.`,
     usados: (u: string, t: string) => `${t} 중 ${u} 사용`,
   },
+  nuevoProyecto: {
+    terminal: {
+      abrir: '완료되면 폴더에서 터미널 열기',
+      cual: '터미널',
+    },
+    faltaRuntime: (n: string) =>
+      `${n}이(가) 없습니다. 프로젝트를 만들기 전에 서비스에서 설치하세요.`,
+    categorias: {
+      frontend: '프런트엔드',
+      backend: '백엔드',
+      estatico: '정적',
+    },
+    tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+      },
+    },
+  },
 };

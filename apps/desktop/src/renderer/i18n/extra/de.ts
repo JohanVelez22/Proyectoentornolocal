@@ -3580,4 +3580,75 @@ export const deExtra: TextosParciales = {
     ahoraLibres: (x: string) => `Jetzt sind ${x} frei.`,
     usados: (u: string, t: string) => `${u} von ${t} belegt`,
   },
+  nuevoProyecto: {
+    terminal: {
+      abrir: 'Am Ende ein Terminal im Ordner öffnen',
+      cual: 'Terminal',
+    },
+    faltaRuntime: (n: string) =>
+      `${n} fehlt: Installieren Sie es unter Dienste, bevor Sie das Projekt erstellen.`,
+    categorias: {
+      frontend: 'Frontend',
+      backend: 'Backend',
+      estatico: 'Statisch',
+    },
+    tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+      },
+    },
+  },
 };

@@ -252,3 +252,72 @@ describe('G2g: túneles con su proyecto y guía manual', () => {
     }
   });
 });
+
+describe('G2e: Proyecto nuevo con plantillas por categoría y terminal', () => {
+  it('el primer paso agrupa en Frontend, Backend y Estático con las 14 plantillas nuevas', async () => {
+    const { TIPOS_PROYECTO } = await import('../src/renderer/utilidades/nuevoProyecto');
+    const de = (c: string) => TIPOS_PROYECTO.filter((x) => x.categoria === c).map((x) => x.id);
+    expect(de('frontend')).toEqual(['react', 'vue', 'svelte', 'angular', 'astro', 'next', 'nuxt']);
+    expect(de('backend')).toEqual([
+      'laravel',
+      'codeigniter4',
+      'codeigniter3',
+      'symfony',
+      'fastapi',
+      'wordpress',
+      'express',
+      'nest',
+      'django',
+      'flask',
+      'go',
+      'dotnet',
+      'rails',
+    ]);
+    expect(de('estatico')).toEqual(['estatico']);
+    const v = fuente('componentes', 'PasoTipoProyecto.vue');
+    expect(v).toContain('t.categorias[g.id]');
+    expect(v).toContain('data-categoria');
+  });
+  it('las nuevas no piden PHP ni base; Django y Flask piden Python; todas dicen su runtime', async () => {
+    const { TIPOS_PROYECTO, infoTipo } = await import('../src/renderer/utilidades/nuevoProyecto');
+    for (const id of [
+      'react',
+      'next',
+      'express',
+      'go',
+      'dotnet',
+      'rails',
+      'django',
+      'flask',
+    ] as const) {
+      const i = infoTipo(id);
+      expect(i.usaPhp, id).toBe(false);
+      expect(i.usaBase, id).toBe(false);
+      expect(i.runtime, id).toBeTruthy();
+    }
+    expect(infoTipo('django').usaPython).toBe(true);
+    expect(infoTipo('go').usaPython).toBe(false);
+    expect(TIPOS_PROYECTO.length).toBe(21);
+  });
+  it('sin el runtime instalado el asistente lo dice y no deja avanzar; la terminal se elige al final', () => {
+    const a = fuente('componentes', 'AsistenteNuevoProyecto.vue');
+    expect(a).toContain('data-falta-runtime');
+    expect(a).toContain('textoFaltaRuntime');
+    expect(a).toContain('data-terminal-final');
+    expect(a).toContain('api().terminal.disponibles()');
+    // La predeterminada de Ajustes es la que viene elegida.
+    expect(a).toContain('x.id === r.porDefecto');
+    expect(a).toContain('api().terminal.abrir(');
+  });
+  it('los textos nuevos existen en los 16 idiomas', async () => {
+    const { diccionarios } = await import('../src/renderer/i18n');
+    for (const [id, d] of Object.entries(diccionarios)) {
+      const t = d.nuevoProyecto;
+      expect(t.tipos.react.nombre, id).toBe('React');
+      expect(t.tipos.rails.descripcion.length, id).toBeGreaterThan(10);
+      expect(t.categorias.frontend, id).toBeTruthy();
+      expect(t.faltaRuntime('Go'), id).toContain('Go');
+      expect(t.terminal.abrir.length, id).toBeGreaterThan(5);
+    }
+  });
+});

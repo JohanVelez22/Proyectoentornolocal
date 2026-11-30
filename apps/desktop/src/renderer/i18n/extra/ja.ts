@@ -3451,4 +3451,75 @@ export const jaExtra: TextosParciales = {
     ahoraLibres: (x: string) => `現在の空き容量は ${x} です。`,
     usados: (u: string, t: string) => `${t} 中 ${u} 使用`,
   },
+  nuevoProyecto: {
+    terminal: {
+      abrir: '完了したらフォルダーでターミナルを開く',
+      cual: 'ターミナル',
+    },
+    faltaRuntime: (n: string) =>
+      `${n} がありません。プロジェクトを作成する前に「サービス」からインストールしてください。`,
+    categorias: {
+      frontend: 'フロントエンド',
+      backend: 'バックエンド',
+      estatico: '静的',
+    },
+    tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'フレームワーク公式のコマンドで作成します。',
+      },
+    },
+  },
 };

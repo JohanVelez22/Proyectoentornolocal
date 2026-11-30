@@ -1,0 +1,153 @@
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { ErrorWolf } from '../../errores';
+import { esPlantillaCli, PLANTILLAS_CLI, type DefPlantillaCli } from '../generadores/cli';
+import type { ImplementacionPaso } from '../pasos';
+import {
+  argsDe,
+  comprobarSenal,
+  herramientas,
+  lanzar,
+  resolverPrograma,
+  type DepsPasos,
+} from './comun';
+
+/** Mismo patrón que valida `Nucleo.crearProyecto`: minúsculas, dígitos y guiones. */
+const NOMBRE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+/** Variables que quitan avisos de telemetría y preguntas: los generadores no deben quedarse esperando. */
+const ENTORNO_NO_INTERACTIVO: Readonly<Record<string, string>> = {
+  CI: 'true',
+  NG_CLI_ANALYTICS: 'false',
+  NEXT_TELEMETRY_DISABLED: '1',
+  NUXT_TELEMETRY_DISABLED: '1',
+  ASTRO_TELEMETRY_DISABLED: '1',
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1',
+  DOTNET_NOLOGO: '1',
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1',
+  npm_config_update_notifier: 'false',
+  PIP_DISABLE_PIP_VERSION_CHECK: '1',
+};
+
+/** Angular, Nest y .NET piden nombres que no empiecen por un número. */
+export const nombreSeguro = (nombre: string): string =>
+  /^\d/.test(nombre) ? `app-${nombre}` : nombre;
+
+/** Carpeta sin archivos, o solo con el `.venv` que ya creó la receta (Python). */
+async function listaParaGenerar(ruta: string): Promise<boolean> {
+  try {
+    return (await readdir(ruta)).filter((n) => n !== '.venv').length === 0;
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return true;
+    throw e;
+  }
+}
+
+/**
+ * El nombre tal como lo pide cada herramienta: sin número delante y, en Django, un identificador de
+ * Python (guiones bajos en lugar de guiones).
+ */
+export function nombreParaPlantilla(def: DefPlantillaCli, nombre: string): string {
+  if (def.parche === 'django-hosts') {
+    const id = nombre.replace(/-/g, '_');
+    return /^\d/.test(id) ? `app_${id}` : id;
+  }
+  return nombreSeguro(nombre);
+}
+
+/** El comando de verdad: la constante de la plantilla con `{nombre}` puesto. */
+export function comandoDePlantilla(def: DefPlantillaCli, indice: number, nombre: string): string[] {
+  const c = def.comandos[indice];
+  if (!c) throw new Error('El paso no corresponde a ningún comando de la plantilla.');
+  return c.map((a) => a.split('{nombre}').join(nombreParaPlantilla(def, nombre)));
+}
+
+/**
+ * Parches fijos tras generar: el servidor de desarrollo de Django y de Rails rechaza el dominio
+ * `.test` con el que Nginx lo sirve, y sin esto el sitio abriría con un error de «host no permitido».
+ */
+async function parchear(
+  ctx: Parameters<ImplementacionPaso>[0],
+  def: DefPlantillaCli,
+  nombre: string,
+): Promise<void> {
+  if (def.parche === 'django-hosts') {
+    const ruta = path.join(ctx.carpeta, nombreParaPlantilla(def, nombre), 'settings.py');
+    const t = await readFile(ruta, 'utf8').catch(() => null);
+    if (t === null || !t.includes('ALLOWED_HOSTS = []')) {
+      ctx.linea(
+        'Aviso: no se encontró ALLOWED_HOSTS en settings.py; añada su dominio .test a mano.',
+      );
+      return;
+    }
+    await writeFile(
+      ruta,
+      t.replace(
+        'ALLOWED_HOSTS = []',
+        `ALLOWED_HOSTS = ['${nombre}.test', 'localhost', '127.0.0.1']`,
+      ),
+      'utf8',
+    );
+    ctx.linea(`Se permitió ${nombre}.test en ALLOWED_HOSTS.`);
+  } else if (def.parche === 'rails-hosts') {
+    const ruta = path.join(ctx.carpeta, 'config', 'environments', 'development.rb');
+    const t = await readFile(ruta, 'utf8').catch(() => null);
+    if (t === null || t.includes('config.hosts << ".test"')) return;
+    const i = t.lastIndexOf('end');
+    if (i < 0) return;
+    await writeFile(ruta, `${t.slice(0, i)}  config.hosts << ".test"\n${t.slice(i)}`, 'utf8');
+    ctx.linea('Se permitió el dominio .test en config.hosts.');
+  }
+}
+
+/**
+ * Ejecuta el comando OFICIAL de una plantilla de «Nuevo proyecto» (G2e). Recibe solo
+ * `args.plantilla` (id de la lista cerrada), `args.indice` (qué comando de esa plantilla) y
+ * `args.nombre`; el comando sale de una constante, nunca de los argumentos. Se lanza sin shell, con
+ * la ruta absoluta del runtime del catálogo (Node, Python, Go, .NET o Ruby) y en la carpeta del
+ * proyecto, que debe estar vacía para el primer comando (o solo con el `.venv`): nunca pisa un
+ * proyecto. Si falta el runtime, el error dice cuál instalar desde Servicios.
+ */
+export function pasoGenerarConComando(d: DepsPasos): ImplementacionPaso {
+  return async (ctx) => {
+    comprobarSenal(ctx);
+    const args = argsDe(ctx);
+    if (!esPlantillaCli(args.plantilla)) {
+      throw new Error(`Plantilla desconocida: ${String(args.plantilla).slice(0, 40)}`);
+    }
+    const def: DefPlantillaCli = PLANTILLAS_CLI[args.plantilla];
+    const nombre = args.nombre;
+    if (typeof nombre !== 'string' || !NOMBRE.test(nombre)) {
+      throw new Error('El nombre del proyecto no es válido para la plantilla.');
+    }
+    const indice = args.indice;
+    if (typeof indice !== 'number' || !Number.isInteger(indice) || indice < 0) {
+      throw new Error('El paso no corresponde a ningún comando de la plantilla.');
+    }
+    const comando = comandoDePlantilla(def, indice, nombre);
+    if (
+      indice === 0 &&
+      !(await listaParaGenerar(ctx.carpeta)) &&
+      !ctx.marcas?.includes('generado')
+    ) {
+      throw new ErrorWolf(
+        'proyectos.carpeta_no_vacia',
+        'La carpeta ya tiene archivos: vacíela para crear el proyecto de nuevo.',
+      );
+    }
+    // El runtime sale del catálogo aunque la carpeta aún no tenga ningún archivo que lo pida.
+    const sitio = {
+      ...ctx.sitio,
+      runtimes: {
+        ...ctx.sitio.runtimes,
+        [def.runtime]: ctx.sitio.runtimes?.[def.runtime] ?? 'latest',
+      },
+    };
+    const h = await herramientas({ ...ctx, sitio }, d);
+    Object.assign(h.env, ENTORNO_NO_INTERACTIVO);
+    const { cmd, args: argv } = await resolverPrograma(comando, ctx.carpeta, d, h);
+    ctx.marcar?.('generado');
+    await lanzar(ctx, d, h, cmd, argv, comando.join(' '));
+    if (indice === def.comandos.length - 1) await parchear(ctx, def, nombre);
+  };
+}

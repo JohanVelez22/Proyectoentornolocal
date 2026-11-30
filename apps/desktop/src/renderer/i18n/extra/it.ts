@@ -3519,4 +3519,74 @@ export const itExtra: TextosParciales = {
     ahoraLibres: (x: string) => `Ora ci sono ${x} liberi.`,
     usados: (u: string, t: string) => `${u} usati su ${t}`,
   },
+  nuevoProyecto: {
+    terminal: {
+      abrir: 'Apri un terminale nella cartella al termine',
+      cual: 'Terminale',
+    },
+    faltaRuntime: (n: string) => `Manca ${n}: installalo da Servizi prima di creare il progetto.`,
+    categorias: {
+      frontend: 'Frontend',
+      backend: 'Backend',
+      estatico: 'Statico',
+    },
+    tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'Creato con il comando ufficiale del framework.',
+      },
+    },
+  },
 };

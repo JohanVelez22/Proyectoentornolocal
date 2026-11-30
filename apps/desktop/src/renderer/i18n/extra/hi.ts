@@ -3288,4 +3288,74 @@ export const hiExtra: TextosParciales = {
     ahoraLibres: (x: string) => `अब ${x} खाली है।`,
     usados: (u: string, t: string) => `${t} में से ${u} उपयोग में`,
   },
+  nuevoProyecto: {
+    terminal: {
+      abrir: 'समाप्त होने पर फ़ोल्डर में टर्मिनल खोलें',
+      cual: 'टर्मिनल',
+    },
+    faltaRuntime: (n: string) => `${n} नहीं है: प्रोजेक्ट बनाने से पहले इसे सर्विसेज़ से इंस्टॉल करें।`,
+    categorias: {
+      frontend: 'फ्रंटएंड',
+      backend: 'बैकएंड',
+      estatico: 'स्थैतिक',
+    },
+    tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+      },
+    },
+  },
 };

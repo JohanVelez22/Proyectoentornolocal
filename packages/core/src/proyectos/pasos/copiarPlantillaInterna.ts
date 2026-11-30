@@ -2,6 +2,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { archivosEstatico } from '../generadores/plantillas/estatico';
 import { archivosFastapi } from '../generadores/plantillas/fastapi';
+import { archivosFlask } from '../generadores/plantillas/flask';
+import { archivosGo } from '../generadores/plantillas/go';
 import type { ImplementacionPaso } from '../pasos';
 import { motorDe } from '../../bd/basesDeDatos';
 import { argsDe, comprobarSenal, objetivoDe, type DepsPasos } from './comun';
@@ -10,7 +12,7 @@ import { argsDe, comprobarSenal, objetivoDe, type DepsPasos } from './comun';
 const NOMBRE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
 /**
- * Copia los archivos de una plantilla interna (`fastapi` o `estatico`) a la carpeta del proyecto.
+ * Copia los archivos de una plantilla interna (`fastapi`, `estatico`, `flask` o `go`) a la carpeta del proyecto.
  * Nunca sobrescribe: un archivo que ya existe se deja como está y se avisa.
  */
 export function pasoCopiarPlantillaInterna(d: DepsPasos): ImplementacionPaso {
@@ -34,6 +36,12 @@ export function pasoCopiarPlantillaInterna(d: DepsPasos): ImplementacionPaso {
       }
       case 'estatico':
         archivos = archivosEstatico({ nombre });
+        break;
+      case 'flask':
+        archivos = archivosFlask({ nombre });
+        break;
+      case 'go':
+        archivos = archivosGo({ nombre });
         break;
       default:
         throw new Error(`Plantilla interna desconocida: ${String(args.plantilla).slice(0, 40)}`);

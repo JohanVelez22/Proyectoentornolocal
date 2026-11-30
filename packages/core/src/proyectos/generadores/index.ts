@@ -1,11 +1,19 @@
 import { generadorCodeigniter3, generadorCodeigniter4 } from './codeigniter';
 import type { Generador, TipoGenerador } from './comun';
+import { generadorCli, IDS_PLANTILLA_CLI, type TipoPlantillaCli } from './cli';
 import { generadorEstatico } from './estatico';
 import { generadorFastapi } from './fastapi';
 import { generadorLaravel } from './laravel';
 import { generadorSymfony } from './symfony';
 import { generadorWordpress } from './wordpress';
 
+export {
+  PLANTILLAS_CLI,
+  IDS_PLANTILLA_CLI,
+  esPlantillaCli,
+  type DefPlantillaCli,
+  type TipoPlantillaCli,
+} from './cli';
 export { generadorBaseDe, generadorDePlantilla, pasosOmitidosDePlantilla } from './plantilla';
 export {
   TIPOS_GENERADOR,
@@ -23,6 +31,10 @@ const GENERADORES: Record<TipoGenerador, Generador> = {
   fastapi: generadorFastapi,
   wordpress: generadorWordpress,
   estatico: generadorEstatico,
+  ...(Object.fromEntries(IDS_PLANTILLA_CLI.map((id) => [id, generadorCli(id)])) as Record<
+    TipoPlantillaCli,
+    Generador
+  >),
 };
 
 /** El generador de un tipo de proyecto nuevo. */

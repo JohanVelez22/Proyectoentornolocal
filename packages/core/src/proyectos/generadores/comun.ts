@@ -1,5 +1,6 @@
 import type { MotorBd } from '../../bd/env';
 import { usuarioDeProyecto } from '../../bd/usuarioProyecto';
+import type { TipoRuntime } from '../../runtimes/runtimes';
 import type { IdInstancia, TipoSitio } from '../../tipos';
 import type { PasoReceta, TipoPaso } from '../config';
 
@@ -11,6 +12,21 @@ export const TIPOS_GENERADOR = [
   'fastapi',
   'wordpress',
   'estatico',
+  // Plantillas con el comando oficial de cada framework (G2e; ver `cli.ts`).
+  'react',
+  'vue',
+  'svelte',
+  'angular',
+  'astro',
+  'next',
+  'nuxt',
+  'express',
+  'nest',
+  'django',
+  'flask',
+  'go',
+  'dotnet',
+  'rails',
 ] as const;
 export type TipoGenerador = (typeof TIPOS_GENERADOR)[number];
 
@@ -54,6 +70,8 @@ export interface Generador {
   dominio(nombre: string): string;
   /** Tipo de sitio que se crea. */
   tipoSitio: TipoSitio;
+  /** Versiones de runtime que el sitio pide al crearse (`latest` = la más nueva instalada). */
+  runtimes?: Partial<Record<TipoRuntime, string>>;
   /** Motor de base de datos por defecto (null: este tipo no usa base). */
   motorPorDefecto(p: PedidoProyecto): MotorBd | null;
 }

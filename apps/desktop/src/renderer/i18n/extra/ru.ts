@@ -3513,4 +3513,75 @@ export const ruExtra: TextosParciales = {
     ahoraLibres: (x: string) => `Теперь свободно ${x}.`,
     usados: (u: string, t: string) => `Занято ${u} из ${t}`,
   },
+  nuevoProyecto: {
+    terminal: {
+      abrir: 'Открыть терминал в папке по завершении',
+      cual: 'Терминал',
+    },
+    faltaRuntime: (n: string) =>
+      `Не установлен ${n}: установите его в разделе «Службы» перед созданием проекта.`,
+    categorias: {
+      frontend: 'Фронтенд',
+      backend: 'Бэкенд',
+      estatico: 'Статический',
+    },
+    tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'Создаётся официальной командой фреймворка.',
+      },
+    },
+  },
 };

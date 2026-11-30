@@ -5,7 +5,7 @@ import { motorDe, type ObjetivoBd } from '../bd/basesDeDatos';
 import { validarNombreBd } from '../bd/clienteMysql';
 import { ErrorWolf } from '../errores';
 import type { Rutas } from '../rutas';
-import { TIPOS_CON_PHP, type Sitio } from '../tipos';
+import { TIPOS_CON_PHP, TIPOS_PROXY, type Sitio } from '../tipos';
 import type { PasoReceta } from './config';
 import type { SecretosReceta } from './pasos';
 import { phpPorDefecto } from './detectar';
@@ -512,7 +512,11 @@ async function crearProyectoInterno(
       confiado: true,
       git: null,
       procesos: [],
-      runtimes: { ...(plantilla?.runtimes ?? {}), ...(python ? { python } : {}) },
+      runtimes: {
+        ...(plantilla?.runtimes ?? {}),
+        ...(gen.runtimes ?? {}),
+        ...(python ? { python } : {}),
+      },
     };
     sitio = (await d.crearSitio(datos, receta)).sitio;
   } catch (e) {
@@ -590,7 +594,9 @@ async function crearProyectoInterno(
   }
   if (
     resultado.estado === 'lista' &&
-    gen.tipoSitio === 'fastapi' &&
+    // El servidor de un proyecto nuevo (uvicorn, vite, dotnet…) arranca solo: es lo que se espera ver.
+    TIPOS_PROXY.includes(gen.tipoSitio) &&
+    gen.tipoSitio !== 'proxy' &&
     d.iniciarProcesos &&
     !importada
   ) {

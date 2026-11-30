@@ -3433,4 +3433,74 @@ export const idExtra: TextosParciales = {
     ahoraLibres: (x: string) => `Sekarang ${x} tersedia.`,
     usados: (u: string, t: string) => `${u} terpakai dari ${t}`,
   },
+  nuevoProyecto: {
+    terminal: {
+      abrir: 'Buka terminal di folder setelah selesai',
+      cual: 'Terminal',
+    },
+    faltaRuntime: (n: string) => `${n} belum ada: instal dari Layanan sebelum membuat proyek.`,
+    categorias: {
+      frontend: 'Frontend',
+      backend: 'Backend',
+      estatico: 'Statis',
+    },
+    tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'Dibuat dengan perintah resmi framework-nya.',
+      },
+    },
+  },
 };

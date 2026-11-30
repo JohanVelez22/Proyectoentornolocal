@@ -218,6 +218,8 @@ function candidatosWindows(
       ...(apps ? [j(apps, 'pwsh.exe')] : []),
     ],
     cmd: [j(raiz, 'System32', 'cmd.exe')],
+    // WSL (G2e): `wsl.exe --cd <carpeta>` abre la distribución predeterminada en la carpeta.
+    wsl: [j(raiz, 'System32', 'wsl.exe')],
     'git-bash': [
       ...(rutaGit ? [j(rutaGit, 'git-bash.exe')] : []),
       ...programas.map((p) => j(p, 'Git', 'git-bash.exe')),
@@ -232,6 +234,7 @@ const NOMBRES_WINDOWS: Record<string, string> = {
   pwsh: 'PowerShell 7',
   cmd: 'Símbolo del sistema (cmd)',
   'git-bash': 'Git Bash',
+  wsl: 'WSL (Linux)',
 };
 
 /** Terminales de Windows instaladas (solo mira archivos; no ejecuta nada). */
@@ -273,7 +276,7 @@ function lineaPowerShell(cwd: string, comando: string[]): string {
  *   el token de un agente, el PATH del proyecto) nunca se usa `wt`: la ventana la puede crear un
  *   proceso de Windows Terminal ya abierto, con SU entorno, y las variables no llegarían. Se abre
  *   PowerShell, hijo nuestro, que las recibe siempre.
- * - `cmd` y `git-bash` no ejecutan un `comando`: con comando se usa PowerShell.
+ * - `cmd`, `git-bash` y `wsl` no ejecutan un `comando`: con comando se usa PowerShell.
  *
  * Una terminal elegida que no está instalada lanza `terminal.no_instalada`.
  */
@@ -307,6 +310,10 @@ export async function abrirTerminalWindows(
   }
   if (elegida === 'cmd' && comando.length === 0) {
     await d.lanzar(ruta('cmd')!, ['/K'], { cwd, env });
+    return;
+  }
+  if (elegida === 'wsl' && comando.length === 0) {
+    await d.lanzar(ruta('wsl')!, ['--cd', cwd], { cwd, env });
     return;
   }
   if (elegida === 'git-bash' && comando.length === 0) {

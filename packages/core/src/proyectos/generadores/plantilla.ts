@@ -38,7 +38,8 @@ export function pasosOmitidosDePlantilla(pl: Pick<Plantilla, 'receta' | 'origen'
 }
 
 /** Generador base de cada tipo de sitio (para una plantilla sin archivos). */
-const BASE_DEL_TIPO: Record<TipoGenerador, Generador> = {
+/** Las plantillas con comando oficial (React, Django…) no sirven de base: crean desde su comando. */
+const BASE_DEL_TIPO: Partial<Record<TipoGenerador, Generador>> = {
   laravel: generadorLaravel,
   codeigniter3: generadorCodeigniter3,
   codeigniter4: generadorCodeigniter4,
@@ -53,7 +54,8 @@ export function generadorBaseDe(
   pl: Pick<Plantilla, 'tipo' | 'generador'>,
 ): { id: TipoGenerador; gen: Generador } | null {
   const id = pl.generador ?? generadorPorTipo(pl.tipo);
-  return id ? { id, gen: BASE_DEL_TIPO[id] } : null;
+  const gen = id ? BASE_DEL_TIPO[id] : undefined;
+  return id && gen ? { id, gen } : null;
 }
 
 /**

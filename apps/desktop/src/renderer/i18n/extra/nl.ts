@@ -3544,4 +3544,75 @@ export const nlExtra: TextosParciales = {
     ahoraLibres: (x: string) => `Nu ${x} vrij.`,
     usados: (u: string, t: string) => `${u} in gebruik van ${t}`,
   },
+  nuevoProyecto: {
+    terminal: {
+      abrir: 'Open na afloop een terminal in de map',
+      cual: 'Terminal',
+    },
+    faltaRuntime: (n: string) =>
+      `${n} ontbreekt: installeer het via Diensten voordat je het project aanmaakt.`,
+    categorias: {
+      frontend: 'Frontend',
+      backend: 'Backend',
+      estatico: 'Statisch',
+    },
+    tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'Gemaakt met het officiële commando van het framework.',
+      },
+    },
+  },
 };

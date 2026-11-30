@@ -3144,4 +3144,74 @@ export const zhExtra: TextosParciales = {
     ahoraLibres: (x: string) => `现在有 ${x} 可用。`,
     usados: (u: string, t: string) => `已用 ${u} / 共 ${t}`,
   },
+  nuevoProyecto: {
+    terminal: {
+      abrir: '完成后在该文件夹中打开终端',
+      cual: '终端',
+    },
+    faltaRuntime: (n: string) => `缺少 ${n}：请先在“服务”中安装，再创建项目。`,
+    categorias: {
+      frontend: '前端',
+      backend: '后端',
+      estatico: '静态',
+    },
+    tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: '使用该框架的官方命令创建。',
+      },
+    },
+  },
 };

@@ -68,6 +68,7 @@ export const IDS_TERMINAL = [
   'pwsh',
   'cmd',
   'git-bash',
+  'wsl',
   'sistema',
   'gnome-terminal',
   'konsole',

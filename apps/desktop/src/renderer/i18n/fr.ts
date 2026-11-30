@@ -7478,12 +7478,79 @@ export const fr: Textos = {
     asistente: 'Voir la visite de bienvenue',
   },
   nuevoProyecto: {
+    terminal: {
+      abrir: 'Ouvrir un terminal dans le dossier à la fin',
+      cual: 'Terminal',
+    },
+    faltaRuntime: (n: string) =>
+      `${n} est absent : installez-le depuis Services avant de créer le projet.`,
+    categorias: {
+      frontend: 'Frontend',
+      backend: 'Backend',
+      estatico: 'Statique',
+    },
     titulo: 'Nouveau projet',
     boton: 'Créer un nouveau projet',
     descripcion:
       'Créez un projet de zéro : le dossier, le site en HTTPS, la base de données et sa connexion.',
     pasos: { tipo: 'Type', datos: 'Détails', resumen: 'Récapitulatif', crear: 'Création' },
     tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'Créé avec la commande officielle du framework.',
+      },
       laravel: {
         nombre: 'Laravel',
         descripcion: 'Via Composer ; clé de l’application, base et migrations.',

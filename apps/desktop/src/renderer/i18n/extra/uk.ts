@@ -3504,4 +3504,75 @@ export const ukExtra: TextosParciales = {
     ahoraLibres: (x: string) => `Тепер вільно ${x}.`,
     usados: (u: string, t: string) => `Зайнято ${u} із ${t}`,
   },
+  nuevoProyecto: {
+    terminal: {
+      abrir: 'Після завершення відкрити термінал у теці',
+      cual: 'Термінал',
+    },
+    faltaRuntime: (n: string) =>
+      `Немає ${n}: встановіть його в розділі «Служби» перед створенням проєкту.`,
+    categorias: {
+      frontend: 'Фронтенд',
+      backend: 'Бекенд',
+      estatico: 'Статичний',
+    },
+    tipos: {
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'Створюється офіційною командою фреймворку.',
+      },
+    },
+  },
 };

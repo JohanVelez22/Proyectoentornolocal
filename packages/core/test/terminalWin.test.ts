@@ -150,3 +150,39 @@ describe('existeEntrada', () => {
     expect(existeEntrada(path.join(dir, 'nada.exe'))).toBe(false);
   });
 });
+
+describe('WSL como terminal elegible (G2e)', () => {
+  const entorno = { SystemRoot: String.raw`C:\Windows` };
+  it('se detecta si wsl.exe está en System32 y se abre con --cd en la carpeta', async () => {
+    const { abrirTerminalWindows, terminalesWindows } =
+      await import('../src/plataforma/terminalWin');
+    const existe = (r: string): boolean => r.endsWith('wsl.exe') || r.endsWith('cmd.exe');
+    const ids = terminalesWindows(entorno, existe).map((t) => t.id);
+    expect(ids).toContain('wsl');
+    expect(terminalesWindows(entorno, existe).find((t) => t.id === 'wsl')?.nombre).toBe(
+      'WSL (Linux)',
+    );
+    const llamadas: { cmd: string; args: string[] }[] = [];
+    const lanzar = async (cmd: string, args: string[]): Promise<void> => {
+      llamadas.push({ cmd, args });
+    };
+    await abrirTerminalWindows(
+      String.raw`C:\Proyectos\mi-app`,
+      { terminal: 'wsl' },
+      { entorno, existe, lanzar },
+    );
+    expect(llamadas).toHaveLength(1);
+    expect(llamadas[0]!.cmd.endsWith('wsl.exe')).toBe(true);
+    expect(llamadas[0]!.args).toEqual(['--cd', String.raw`C:\Proyectos\mi-app`]);
+  });
+  it('sin wsl.exe, elegirla falla con terminal.no_instalada', async () => {
+    const { abrirTerminalWindows } = await import('../src/plataforma/terminalWin');
+    await expect(
+      abrirTerminalWindows(
+        String.raw`C:\x`,
+        { terminal: 'wsl' },
+        { entorno, existe: () => false, lanzar: async () => undefined },
+      ),
+    ).rejects.toMatchObject({ codigo: 'terminal.no_instalada' });
+  });
+});
