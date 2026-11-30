@@ -34,7 +34,7 @@ const MIGRADOS: string[] = [
   'componentes/TarjetaServicio.vue',
   'componentes/VersionesServicio.vue',
   'vistas/Inicio.vue',
-  'componentes/TarjetaDisco.vue',
+  'componentes/BotonDisco.vue',
   'componentes/TarjetaServiciosProcesos.vue',
   'componentes/PanelRendimiento.vue',
   'componentes/BloqueProblemas.vue',

@@ -73,8 +73,8 @@ describe('caché de unidades de disco en el almacén de métricas (D54d)', () =>
     expect(m.unidades).toEqual([unidad]);
   });
 
-  it('TarjetaDisco ya no tiene su propia caché: lee del almacén', () => {
-    const t = fuente('componentes', 'TarjetaDisco.vue');
+  it('el desplegable de disco no tiene su propia caché: lee del almacén', () => {
+    const t = fuente('componentes', 'BotonDisco.vue');
     expect(t).toContain('cargarUnidades');
     expect(t).not.toContain('discoUso.unidades');
     expect(t).not.toContain('Promise.allSettled');

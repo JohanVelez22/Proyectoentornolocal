@@ -8379,4 +8379,15 @@ export const pt: Textos = {
     abrirManual: 'Abrir o manual',
     abrirRepositorio: 'Repositório e versões',
   },
+  panelDisco: {
+    buscando: 'Procurando o que pode ser limpo…',
+    nada: 'Não há nada seguro para limpar agora.',
+    recientes: 'Arquivos temporários com menos de 24 horas e o que está em uso não são tocados.',
+    limpiarX: (x: string) => `Limpar ${x}`,
+    todoEnUso:
+      'Nada foi liberado: os arquivos estão em uso. Feche esses programas e tente de novo.',
+    soloPapelera: 'Tudo foi para a Lixeira: o espaço volta ao esvaziá-la.',
+    ahoraLibres: (x: string) => `Agora há ${x} livres.`,
+    usados: (u: string, t: string) => `${u} usados de ${t}`,
+  },
 };

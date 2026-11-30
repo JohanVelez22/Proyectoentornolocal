@@ -8334,4 +8334,14 @@ export const en: Textos = {
     abrirManual: 'Open the manual',
     abrirRepositorio: 'Repository and releases',
   },
+  panelDisco: {
+    buscando: 'Looking for what can be cleaned…',
+    nada: 'There is nothing safe to clean right now.',
+    recientes: 'Temporary files newer than 24 hours and anything in use are left alone.',
+    limpiarX: (x: string) => `Clean ${x}`,
+    todoEnUso: 'Nothing was freed: the files are in use. Close those programs and try again.',
+    soloPapelera: 'Everything went to the Recycle Bin: the space returns when you empty it.',
+    ahoraLibres: (x: string) => `Now ${x} free.`,
+    usados: (u: string, t: string) => `${u} used of ${t}`,
+  },
 };

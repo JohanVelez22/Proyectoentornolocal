@@ -3312,4 +3312,15 @@ export const trExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `${nombre} şablonunu yeniden adlandır`,
     },
   },
+  panelDisco: {
+    buscando: 'Temizlenebilecekler aranıyor…',
+    nada: 'Şu anda güvenle temizlenebilecek bir şey yok.',
+    recientes: '24 saatten yeni geçici dosyalara ve kullanımda olanlara dokunulmaz.',
+    limpiarX: (x: string) => `${x} temizle`,
+    todoEnUso:
+      'Hiçbir şey boşaltılmadı: dosyalar kullanımda. Bu programları kapatıp tekrar deneyin.',
+    soloPapelera: 'Her şey Geri Dönüşüm Kutusu’na gitti: boşalttığınızda yer geri döner.',
+    ahoraLibres: (x: string) => `Şimdi ${x} boş.`,
+    usados: (u: string, t: string) => `${t} içinde ${u} kullanımda`,
+  },
 };

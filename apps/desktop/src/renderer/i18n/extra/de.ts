@@ -3471,4 +3471,16 @@ export const deExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `Vorlage ${nombre} umbenennen`,
     },
   },
+  panelDisco: {
+    buscando: 'Suche nach dem, was bereinigt werden kann …',
+    nada: 'Im Moment gibt es nichts, was sich sicher bereinigen lässt.',
+    recientes:
+      'Temporäre Dateien unter 24 Stunden und alles, was in Benutzung ist, bleiben unberührt.',
+    limpiarX: (x: string) => `${x} bereinigen`,
+    todoEnUso:
+      'Nichts wurde freigegeben: Die Dateien sind in Benutzung. Schließen Sie diese Programme und versuchen Sie es erneut.',
+    soloPapelera: 'Alles ging in den Papierkorb: Der Platz wird beim Leeren frei.',
+    ahoraLibres: (x: string) => `Jetzt sind ${x} frei.`,
+    usados: (u: string, t: string) => `${u} von ${t} belegt`,
+  },
 };

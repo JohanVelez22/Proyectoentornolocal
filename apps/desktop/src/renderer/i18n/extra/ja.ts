@@ -3344,4 +3344,15 @@ export const jaExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `テンプレート ${nombre} の名前を変更`,
     },
   },
+  panelDisco: {
+    buscando: 'クリーンアップできるものを探しています…',
+    nada: '今、安全にクリーンアップできるものはありません。',
+    recientes: '24時間以内の一時ファイルと使用中のものは対象外です。',
+    limpiarX: (x: string) => `${x} をクリーンアップ`,
+    todoEnUso:
+      '何も解放されませんでした。ファイルが使用中です。該当プログラムを閉じて再試行してください。',
+    soloPapelera: 'すべてごみ箱に移動しました。空にすると容量が戻ります。',
+    ahoraLibres: (x: string) => `現在の空き容量は ${x} です。`,
+    usados: (u: string, t: string) => `${t} 中 ${u} 使用`,
+  },
 };

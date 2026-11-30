@@ -3044,4 +3044,14 @@ export const zhExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `重命名模板 ${nombre}`,
     },
   },
+  panelDisco: {
+    buscando: '正在查找可清理的内容…',
+    nada: '目前没有可安全清理的内容。',
+    recientes: '不会处理不到 24 小时的临时文件以及正在使用的内容。',
+    limpiarX: (x: string) => `清理 ${x}`,
+    todoEnUso: '没有释放任何空间：文件正在使用。请关闭相关程序后重试。',
+    soloPapelera: '所有内容已移入回收站：清空后才会释放空间。',
+    ahoraLibres: (x: string) => `现在有 ${x} 可用。`,
+    usados: (u: string, t: string) => `已用 ${u} / 共 ${t}`,
+  },
 };

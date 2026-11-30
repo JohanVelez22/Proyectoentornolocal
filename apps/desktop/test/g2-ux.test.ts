@@ -99,3 +99,30 @@ describe('G2h: agentes conectados', () => {
     }
   });
 });
+
+describe('G2a: disco en la cabecera', () => {
+  it('la tarjeta de espacio de Inicio ya no existe y el desplegable ofrece Limpiar, Salud y el resumen', () => {
+    expect(fuente('componentes', 'PanelRendimiento.vue')).not.toContain('TarjetaDisco');
+    const d = fuente('componentes', 'BotonDisco.vue');
+    for (const k of [
+      'data-limpiar',
+      'data-confirmar',
+      'data-salud',
+      'CifraAnimada',
+      'NProgress',
+      'NCheckbox',
+      'veredictoLimpieza',
+    ]) {
+      expect(d, k).toContain(k);
+    }
+    // Borrar exige confirmar y la llamada lleva el `true` explícito.
+    expect(d).toContain('limpiar(ids, true)');
+  });
+  it('los textos nuevos existen en los 16 idiomas', async () => {
+    const { diccionarios } = await import('../src/renderer/i18n');
+    for (const [id, d] of Object.entries(diccionarios)) {
+      expect(typeof d.panelDisco.limpiarX('1 GB'), id).toBe('string');
+      expect(d.panelDisco.nada.length, id).toBeGreaterThan(5);
+    }
+  });
+});

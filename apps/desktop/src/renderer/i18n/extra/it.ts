@@ -3414,4 +3414,14 @@ export const itExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `Rinomina il modello ${nombre}`,
     },
   },
+  panelDisco: {
+    buscando: 'Ricerca di ciò che si può pulire…',
+    nada: 'Al momento non c’è nulla di sicuro da pulire.',
+    recientes: 'I file temporanei di meno di 24 ore e ciò che è in uso non vengono toccati.',
+    limpiarX: (x: string) => `Pulisci ${x}`,
+    todoEnUso: 'Non è stato liberato nulla: i file sono in uso. Chiudi quei programmi e riprova.',
+    soloPapelera: 'Tutto è finito nel cestino: lo spazio torna quando lo svuoti.',
+    ahoraLibres: (x: string) => `Ora ci sono ${x} liberi.`,
+    usados: (u: string, t: string) => `${u} usati su ${t}`,
+  },
 };

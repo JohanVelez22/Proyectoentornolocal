@@ -8582,4 +8582,16 @@ export const fr: Textos = {
     abrirManual: 'Ouvrir le manuel',
     abrirRepositorio: 'Dépôt et versions',
   },
+  panelDisco: {
+    buscando: 'Recherche de ce qui peut être nettoyé…',
+    nada: 'Rien de sûr à nettoyer pour l’instant.',
+    recientes:
+      'Les fichiers temporaires de moins de 24 heures et ce qui est en cours d’utilisation ne sont pas touchés.',
+    limpiarX: (x: string) => `Nettoyer ${x}`,
+    todoEnUso:
+      'Rien n’a été libéré : les fichiers sont utilisés. Fermez ces programmes et réessayez.',
+    soloPapelera: 'Tout est allé à la corbeille : l’espace revient quand vous la videz.',
+    ahoraLibres: (x: string) => `Il y a maintenant ${x} de libre.`,
+    usados: (u: string, t: string) => `${u} utilisés sur ${t}`,
+  },
 };

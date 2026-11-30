@@ -3325,4 +3325,16 @@ export const idExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `Ganti nama templat ${nombre}`,
     },
   },
+  panelDisco: {
+    buscando: 'Mencari yang bisa dibersihkan…',
+    nada: 'Saat ini tidak ada yang aman untuk dibersihkan.',
+    recientes:
+      'File sementara yang berumur kurang dari 24 jam dan yang sedang dipakai tidak disentuh.',
+    limpiarX: (x: string) => `Bersihkan ${x}`,
+    todoEnUso:
+      'Tidak ada yang dibebaskan: berkas sedang dipakai. Tutup program itu lalu coba lagi.',
+    soloPapelera: 'Semuanya masuk ke Keranjang Sampah: ruang kembali setelah dikosongkan.',
+    ahoraLibres: (x: string) => `Sekarang ${x} tersedia.`,
+    usados: (u: string, t: string) => `${u} terpakai dari ${t}`,
+  },
 };

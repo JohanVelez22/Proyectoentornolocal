@@ -83,11 +83,11 @@ describe('Inicio: avisos agrupados, disco y memoria (D54a)', () => {
     expect(ram.indexOf('<NTag')).toBeLessThan(finCabeza);
   });
 
-  it('«Liberar espacio» solo ofrece lo que ya existe y no borra nada por su cuenta', () => {
-    const disco = fuente('componentes', 'TarjetaDisco.vue');
+  it('el desplegable de disco solo ofrece lo que ya existe y no borra sin confirmar', () => {
+    const disco = fuente('componentes', 'BotonDisco.vue');
     expect(disco).toContain('DialogoLimpiarVersiones');
-    expect(disco).toContain("'limpiezaDisco'");
-    expect(disco).toContain("'usoDisco'");
+    expect(disco).toContain("abrirHerramienta('usoDisco')");
+    expect(disco).toContain("abrirHerramienta('entorno')");
     // La lectura (y su caché) viven en el almacén de métricas desde D54d: ahí cada lectura va por
     // su lado y una que falla no deja la tarjeta en «—».
     expect(disco).toContain('cargarUnidades');
@@ -95,10 +95,9 @@ describe('Inicio: avisos agrupados, disco y memoria (D54a)', () => {
     expect(almacen).toContain('discoUso.unidades');
     expect(almacen).toContain('Promise.allSettled');
     expect(almacen).not.toContain('Promise.all(');
-    // El botón lleva el icono a la derecha.
-    expect(disco).toContain('icon-placement="right"');
-    // Ninguna llamada de borrado en esta tarjeta.
-    expect(disco).not.toMatch(/limpiar\(|limpiezaVersiones\.limpiar|eliminar|borrar/);
+    // Limpiar pasa por «Sí, limpiar»: el botón primero pide confirmación y la llamada lleva `true`.
+    expect(disco).toContain("fase.value = 'confirmando'");
+    expect(disco).toContain('limpiar(ids, true)');
   });
 
   it('los textos nuevos existen en los cuatro idiomas y el francés habla de «vous»', () => {

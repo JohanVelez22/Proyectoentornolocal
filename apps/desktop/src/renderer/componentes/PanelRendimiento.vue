@@ -6,7 +6,6 @@ import { useMetricas } from '../stores/metricas';
 import { useProblemas } from '../stores/problemas';
 import { formatoBps, formatoBytes, formatoPorcentaje } from '../utilidades/metricas';
 import GraficaLinea from './GraficaLinea.vue';
-import TarjetaDisco from './TarjetaDisco.vue';
 import TarjetaServiciosProcesos from './TarjetaServiciosProcesos.vue';
 
 /** Panel de rendimiento de Inicio: CPU, RAM, disco y red, alertas y procesos. */
@@ -83,8 +82,6 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
           {{ t.deTotal(formatoBytes(m.ramUsada), formatoBytes(m.ramTotal)) }}
         </small>
       </NCard>
-
-      <TarjetaDisco />
 
       <NCard size="small" class="metrica">
         <div class="metrica-cabeza">

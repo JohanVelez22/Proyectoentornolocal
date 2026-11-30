@@ -3260,4 +3260,15 @@ export const koExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `템플릿 ${nombre} 이름 바꾸기`,
     },
   },
+  panelDisco: {
+    buscando: '정리할 수 있는 항목을 찾는 중…',
+    nada: '지금은 안전하게 정리할 항목이 없습니다.',
+    recientes: '24시간이 지나지 않은 임시 파일과 사용 중인 항목은 건드리지 않습니다.',
+    limpiarX: (x: string) => `${x} 정리`,
+    todoEnUso:
+      '확보된 공간이 없습니다. 파일이 사용 중입니다. 해당 프로그램을 닫고 다시 시도하세요.',
+    soloPapelera: '모두 휴지통으로 이동했습니다. 비우면 공간이 확보됩니다.',
+    ahoraLibres: (x: string) => `이제 ${x}가 비어 있습니다.`,
+    usados: (u: string, t: string) => `${t} 중 ${u} 사용`,
+  },
 };

@@ -33,9 +33,10 @@ describe('diseño y uso (G1a)', () => {
     expect(memoria).toContain("document.addEventListener('keydown', alTeclaEscape)");
     expect(memoria).toContain('t.subtitulos[n]');
     const disco = fuente('componentes', 'BotonDisco.vue');
-    expect(disco).toContain('BotonIcono');
+    // G2a: el disco abre un desplegable como el de la memoria (ya no solo navega).
+    expect(disco).toContain('<NPopover');
+    expect(disco).toContain('<NTooltip trigger="manual"');
     expect(disco).toContain('IconoDisco');
-    expect(disco).toContain("solicitudes.herramienta = 'limpiezaDisco'");
     const marco = fuente('componentes', 'Marco.vue');
     expect(marco.indexOf('<BotonMemoria />')).toBeLessThan(marco.indexOf('<BotonDisco />'));
     expect(marco.indexOf('<BotonDisco />')).toBeLessThan(marco.indexOf('<CampanaAvisos'));

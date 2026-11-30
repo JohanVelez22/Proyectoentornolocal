@@ -3433,4 +3433,15 @@ export const plExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `Zmień nazwę szablonu ${nombre}`,
     },
   },
+  panelDisco: {
+    buscando: 'Szukanie tego, co można wyczyścić…',
+    nada: 'Teraz nie ma nic, co można bezpiecznie wyczyścić.',
+    recientes:
+      'Pliki tymczasowe młodsze niż 24 godziny i wszystko, co jest w użyciu, pozostają nietknięte.',
+    limpiarX: (x: string) => `Wyczyść ${x}`,
+    todoEnUso: 'Nic nie zwolniono: pliki są w użyciu. Zamknij te programy i spróbuj ponownie.',
+    soloPapelera: 'Wszystko trafiło do Kosza: miejsce wróci po jego opróżnieniu.',
+    ahoraLibres: (x: string) => `Teraz wolne: ${x}.`,
+    usados: (u: string, t: string) => `Zajęte ${u} z ${t}`,
+  },
 };

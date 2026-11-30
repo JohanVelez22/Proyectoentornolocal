@@ -3436,4 +3436,16 @@ export const nlExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `Sjabloon ${nombre} hernoemen`,
     },
   },
+  panelDisco: {
+    buscando: 'Zoeken naar wat opgeschoond kan worden…',
+    nada: 'Er is nu niets wat veilig opgeschoond kan worden.',
+    recientes:
+      'Tijdelijke bestanden van minder dan 24 uur en alles wat in gebruik is, blijven ongemoeid.',
+    limpiarX: (x: string) => `${x} opschonen`,
+    todoEnUso:
+      'Er is niets vrijgemaakt: de bestanden zijn in gebruik. Sluit die programma’s en probeer het opnieuw.',
+    soloPapelera: 'Alles ging naar de Prullenbak: de ruimte komt terug als u hem leegt.',
+    ahoraLibres: (x: string) => `Nu ${x} vrij.`,
+    usados: (u: string, t: string) => `${u} in gebruik van ${t}`,
+  },
 };

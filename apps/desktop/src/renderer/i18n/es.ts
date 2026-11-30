@@ -8370,6 +8370,17 @@ export const es = {
     abrirManual: 'Abrir el manual',
     abrirRepositorio: 'Repositorio y versiones',
   },
+  panelDisco: {
+    buscando: 'Buscando qué se puede limpiar…',
+    nada: 'No hay nada seguro que limpiar ahora.',
+    recientes: 'No se tocan los temporales de menos de 24 horas ni lo que está en uso.',
+    limpiarX: (x: string) => `Limpiar ${x}`,
+    todoEnUso:
+      'No se liberó nada: los archivos están en uso. Cierre esos programas y pruebe de nuevo.',
+    soloPapelera: 'Todo fue a la papelera: el espacio vuelve al vaciarla.',
+    ahoraLibres: (x: string) => `Ahora hay ${x} libres.`,
+    usados: (u: string, t: string) => `${u} usados de ${t}`,
+  },
 };
 
 export type Textos = typeof es;
