@@ -421,6 +421,13 @@ import {
   type IdPerfilPowerShell,
   type VistaOhMyPosh,
 } from './herramientas/ohMyPosh';
+import {
+  FuenteTerminales,
+  type EstadoDestinoFuente,
+  type VistaDeshacerFuente,
+  type VistaFuente,
+} from './herramientas/fuenteTerminales';
+import { destinosFuente } from './plataforma/configTerminalesWin';
 import { TemasOhMyPosh, type ListaTemas, type VistaTema } from './herramientas/temasOhMyPosh';
 import { FuentesNerd, type EstadoFuentesNerd } from './herramientas/fuentesNerd';
 import {
@@ -3266,6 +3273,48 @@ export class Nucleo {
     tema?: string | null,
   ): Promise<{ respaldo: string | null; cambiado: boolean }> {
     return this.ohMyPosh().aplicar(perfil, accion, huella, confirmado, tema);
+  }
+
+  private fuenteTerminalesServ?: FuenteTerminales;
+
+  /** Fuente de las terminales (G2t): `settings.json` de Windows Terminal y de VS Code, con vista previa y Deshacer. */
+  private fuenteTerminales(): FuenteTerminales {
+    this.fuenteTerminalesServ ??= new FuenteTerminales({
+      destinos: () => destinosFuente(process.env),
+      inicio: process.env.USERPROFILE || homedir(),
+    });
+    return this.fuenteTerminalesServ;
+  }
+
+  fuenteTerminalesEstado(): Promise<EstadoDestinoFuente[]> {
+    return this.fuenteTerminales().estado();
+  }
+
+  fuenteTerminalesVista(id: unknown, familia: unknown): Promise<VistaFuente> {
+    return this.fuenteTerminales().vista(id, familia);
+  }
+
+  fuenteTerminalesAplicar(
+    id: unknown,
+    familia: unknown,
+    huellaBase: string,
+    huella: string,
+    confirmado: unknown,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.fuenteTerminales().aplicar(id, familia, huellaBase, huella, confirmado);
+  }
+
+  fuenteTerminalesDeshacerVista(id: unknown): Promise<VistaDeshacerFuente> {
+    return this.fuenteTerminales().deshacerVista(id);
+  }
+
+  fuenteTerminalesDeshacer(
+    id: unknown,
+    huellaBase: string,
+    huella: string,
+    confirmado: unknown,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.fuenteTerminales().deshacer(id, huellaBase, huella, confirmado);
   }
 
   private fuentesNerdServ?: FuentesNerd;

@@ -233,6 +233,8 @@ export * from './herramientas/svgGuardar';
 export * from './herramientas/mejoraIa';
 export * from './herramientas/ohMyPosh';
 export * from './herramientas/temasOhMyPosh';
+export * from './herramientas/fuenteTerminales';
+export type { LineaDiff, VistaAjena } from './herramientas/archivoAjeno';
 export type { EstadoFuenteNerd, EstadoFuentesNerd } from './herramientas/fuentesNerd';
 export type { EstadoPolitica } from './plataforma/ohMyPoshWin';
 export * from './wsl/wsl';

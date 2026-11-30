@@ -650,6 +650,15 @@ const api: ApiEntorno = {
     ohMyPoshInstalarFuente: (confirmado) =>
       invocar('herramientas.ohMyPoshInstalarFuente', confirmado),
     ohMyPoshAbrirTerminal: () => invocar('herramientas.ohMyPoshAbrirTerminal'),
+    fuenteTerminalesEstado: () => invocar('herramientas.fuenteTerminalesEstado'),
+    fuenteTerminalesVista: (id, familia) =>
+      invocar('herramientas.fuenteTerminalesVista', id, familia),
+    fuenteTerminalesAplicar: (id, familia, huellaBase, huella, confirmado) =>
+      invocar('herramientas.fuenteTerminalesAplicar', id, familia, huellaBase, huella, confirmado),
+    fuenteTerminalesDeshacerVista: (id) =>
+      invocar('herramientas.fuenteTerminalesDeshacerVista', id),
+    fuenteTerminalesDeshacer: (id, huellaBase, huella, confirmado) =>
+      invocar('herramientas.fuenteTerminalesDeshacer', id, huellaBase, huella, confirmado),
     fuentesNerdEstado: () => invocar('herramientas.fuentesNerdEstado'),
     fuentesNerdInstalar: (id) => invocar('herramientas.fuentesNerdInstalar', id),
     fuentesNerdQuitar: (id, confirmado) =>

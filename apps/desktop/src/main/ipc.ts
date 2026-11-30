@@ -44,6 +44,7 @@ import {
   type AmbitoPath,
   type OpcionesDeshacerPath,
   type OpcionesGuardarPath,
+  DESTINOS_FUENTE,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
@@ -2447,6 +2448,44 @@ const TABLA: Record<RutaIpc, Manejador> = {
     return n.ohMyPoshInstalarFuente(true);
   },
   'herramientas.ohMyPoshAbrirTerminal': (n) => n.ohMyPoshAbrirTerminal(),
+  // Fuente de las terminales (G2t): archivos ajenos con vista previa, huellas y confirmado === true.
+  'herramientas.fuenteTerminalesEstado': (n) => n.fuenteTerminalesEstado(),
+  'herramientas.fuenteTerminalesVista': (n, _s, id, familia) =>
+    n.fuenteTerminalesVista(
+      unoDe(id, DESTINOS_FUENTE, 'destino'),
+      textoAcotado(familia, 1, 64, 'fuente'),
+    ),
+  'herramientas.fuenteTerminalesAplicar': (n, _s, id, familia, huellaBase, huella, confirmado) => {
+    if (confirmado !== true) {
+      throw new ErrorWolf(
+        'herramientas.config_sin_confirmar',
+        'Confirme el cambio antes de continuar.',
+      );
+    }
+    return n.fuenteTerminalesAplicar(
+      unoDe(id, DESTINOS_FUENTE, 'destino'),
+      textoAcotado(familia, 1, 64, 'fuente'),
+      huellaDeTarea(huellaBase),
+      huellaDeTarea(huella),
+      true,
+    );
+  },
+  'herramientas.fuenteTerminalesDeshacerVista': (n, _s, id) =>
+    n.fuenteTerminalesDeshacerVista(unoDe(id, DESTINOS_FUENTE, 'destino')),
+  'herramientas.fuenteTerminalesDeshacer': (n, _s, id, huellaBase, huella, confirmado) => {
+    if (confirmado !== true) {
+      throw new ErrorWolf(
+        'herramientas.config_sin_confirmar',
+        'Confirme el cambio antes de continuar.',
+      );
+    }
+    return n.fuenteTerminalesDeshacer(
+      unoDe(id, DESTINOS_FUENTE, 'destino'),
+      huellaDeTarea(huellaBase),
+      huellaDeTarea(huella),
+      true,
+    );
+  },
   // Nerd Fonts (G1d): el id sale de una lista cerrada en el núcleo; quitar exige confirmado === true.
   'herramientas.fuentesNerdEstado': (n) => n.fuentesNerdEstado(),
   'herramientas.fuentesNerdInstalar': (n, _s, id) =>

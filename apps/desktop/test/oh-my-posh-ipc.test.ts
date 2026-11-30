@@ -173,3 +173,84 @@ describe('B1 y B2: confirmación explícita y aviso de ejecutable alterado', () 
     expect(fuente).toMatch(/v-if="estado\?\.integridad === 'alterado'"\s+type="error"/);
   });
 });
+
+describe('fuente de las terminales (G2t)', () => {
+  function montarFuente() {
+    const canales = new Map<string, (e: unknown, ...a: unknown[]) => unknown>();
+    const ipcMain: IpcMainLike = { handle: (c, fn) => void canales.set(c, fn) };
+    const nucleo = {
+      eventos: { on: () => () => undefined },
+      fuenteTerminalesEstado: vi.fn(async () => []),
+      fuenteTerminalesVista: vi.fn(async () => ({ huella: 'x' })),
+      fuenteTerminalesAplicar: vi.fn(async () => ({ respaldo: null, cambiado: true })),
+      fuenteTerminalesDeshacerVista: vi.fn(async () => ({ huella: 'x' })),
+      fuenteTerminalesDeshacer: vi.fn(async () => ({ respaldo: null, cambiado: true })),
+    };
+    registrarIpc(
+      nucleo as unknown as NucleoIpc,
+      ipcMain,
+      { isDestroyed: () => false, webContents: { send: vi.fn() } },
+      {} as never,
+    );
+    const llamar = (canal: string, ...a: unknown[]) =>
+      canales.get(`entorno:herramientas.${canal}`)!({}, ...a) as Promise<{ ok: boolean }>;
+    return { nucleo, llamar };
+  }
+  const FAM = 'MesloLGM Nerd Font';
+
+  it('los canales están en la lista cerrada y en el preload', () => {
+    const preload = readFileSync(path.join(__dirname, '..', 'src', 'preload', 'index.ts'), 'utf8');
+    for (const c of [
+      'fuenteTerminalesEstado',
+      'fuenteTerminalesVista',
+      'fuenteTerminalesAplicar',
+      'fuenteTerminalesDeshacerVista',
+      'fuenteTerminalesDeshacer',
+    ]) {
+      expect(RUTAS_IPC).toContain(`herramientas.${c}`);
+      expect(preload).toContain(`'herramientas.${c}'`);
+    }
+  });
+
+  it('el destino sale de una lista cerrada y la familia es un texto corto', async () => {
+    const { nucleo, llamar } = montarFuente();
+    expect((await llamar('fuenteTerminalesVista', 'wt', FAM)).ok).toBe(true);
+    for (const malo of ['cmd', '..', undefined, 5, 'WT']) {
+      expect((await llamar('fuenteTerminalesVista', malo, FAM)).ok, String(malo)).toBe(false);
+      expect((await llamar('fuenteTerminalesDeshacerVista', malo)).ok).toBe(false);
+    }
+    for (const mala of ['', 'a'.repeat(65), 5, null]) {
+      expect((await llamar('fuenteTerminalesVista', 'wt', mala)).ok, String(mala)).toBe(false);
+    }
+    expect(nucleo.fuenteTerminalesVista).toHaveBeenCalledTimes(1);
+    expect(nucleo.fuenteTerminalesDeshacerVista).not.toHaveBeenCalled();
+  });
+
+  it('aplicar y deshacer exigen las dos huellas de 64 hex y confirmado === true exacto', async () => {
+    const { nucleo, llamar } = montarFuente();
+    for (const malo of [false, undefined, 1, 'true', {}]) {
+      expect(
+        (await llamar('fuenteTerminalesAplicar', 'vscode', FAM, HUELLA, HUELLA, malo)).ok,
+      ).toBe(false);
+      expect((await llamar('fuenteTerminalesDeshacer', 'vscode', HUELLA, HUELLA, malo)).ok).toBe(
+        false,
+      );
+    }
+    for (const mala of [undefined, '', 'zz', 'A'.repeat(64), 'a'.repeat(63)]) {
+      expect((await llamar('fuenteTerminalesAplicar', 'wt', FAM, mala, HUELLA, true)).ok).toBe(
+        false,
+      );
+      expect((await llamar('fuenteTerminalesAplicar', 'wt', FAM, HUELLA, mala, true)).ok).toBe(
+        false,
+      );
+      expect((await llamar('fuenteTerminalesDeshacer', 'wt', mala, HUELLA, true)).ok).toBe(false);
+    }
+    expect(nucleo.fuenteTerminalesAplicar).not.toHaveBeenCalled();
+    expect(nucleo.fuenteTerminalesDeshacer).not.toHaveBeenCalled();
+    expect((await llamar('fuenteTerminalesAplicar', 'wt', FAM, HUELLA, HUELLA, true)).ok).toBe(
+      true,
+    );
+    expect(nucleo.fuenteTerminalesAplicar).toHaveBeenCalledWith('wt', FAM, HUELLA, HUELLA, true);
+    expect((await llamar('fuenteTerminalesDeshacer', 'wt', HUELLA, HUELLA, true)).ok).toBe(true);
+  });
+});

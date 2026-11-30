@@ -79,6 +79,10 @@ import type {
   AccionOhMyPosh,
   VistaOhMyPosh,
   ListaTemas,
+  EstadoDestinoFuente,
+  IdDestinoFuente,
+  VistaFuente,
+  VistaDeshacerFuente,
   VistaTema,
   Estimacion,
   FactorMejora,
@@ -2056,6 +2060,27 @@ export interface ApiEntorno {
     ohMyPoshInstalarFuente(confirmado: true): Promise<void>;
     /** Abre una terminal normal en la carpeta de inicio. */
     ohMyPoshAbrirTerminal(): Promise<void>;
+    /** Fuente de las terminales: Windows Terminal (estable y Preview) y VS Code. Solo lee. */
+    fuenteTerminalesEstado(): Promise<EstadoDestinoFuente[]>;
+    /** Vista previa (diff, huella base y huella final) del cambio de fuente. No escribe nada. */
+    fuenteTerminalesVista(id: IdDestinoFuente, familia: string): Promise<VistaFuente>;
+    /** Escribe exactamente lo que mostró la vista previa; copia con fecha y escritura atómica. */
+    fuenteTerminalesAplicar(
+      id: IdDestinoFuente,
+      familia: string,
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
+    /** Vista previa de volver a la última copia con fecha. */
+    fuenteTerminalesDeshacerVista(id: IdDestinoFuente): Promise<VistaDeshacerFuente>;
+    /** Vuelve a la última copia (solo si el archivo sigue como en la vista); otra copia del estado actual. */
+    fuenteTerminalesDeshacer(
+      id: IdDestinoFuente,
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
     /** Nerd Fonts del catálogo oficial: cuáles hay (de usuario o del sistema) y cuáles no. */
     fuentesNerdEstado(): Promise<EstadoFuentesNerd>;
     /** Descarga la fuente con su huella SHA-256 oficial e instálala para el usuario (sin administrador). */
@@ -2941,6 +2966,11 @@ export const RUTAS_IPC = [
   'herramientas.ohMyPoshCorregirPolitica',
   'herramientas.ohMyPoshInstalarFuente',
   'herramientas.ohMyPoshAbrirTerminal',
+  'herramientas.fuenteTerminalesEstado',
+  'herramientas.fuenteTerminalesVista',
+  'herramientas.fuenteTerminalesAplicar',
+  'herramientas.fuenteTerminalesDeshacerVista',
+  'herramientas.fuenteTerminalesDeshacer',
   'herramientas.fuentesNerdEstado',
   'herramientas.fuentesNerdInstalar',
   'herramientas.fuentesNerdQuitar',
