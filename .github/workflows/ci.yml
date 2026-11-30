@@ -19,7 +19,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # vue-tsc sobre todo el renderer pasa de los 2 GB de heap por defecto en macOS (arm64).
       - run: npm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
       - run: npm test
 
   # Empaquetado (electron-builder --dir: sin instalador ni firma) en los tres sistemas y prueba de humo
