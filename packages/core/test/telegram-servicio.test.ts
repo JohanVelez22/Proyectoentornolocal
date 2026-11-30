@@ -1,111 +1,17 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ErrorWolf } from '../src/errores';
+import { describe, expect, it } from 'vitest';
+import { TelegramFalso, hasta, TOKEN_PRUEBA } from './telegram-falso';
 import {
-  ServicioTelegram,
-  type DepsServicioTelegram,
-  type TextosTelegram,
-} from '../src/telegram/servicio';
-import { hasta, TelegramFalso, TOKEN_PRUEBA } from './telegram-falso';
+  carpeta,
+  fallo,
+  montar,
+  procesado,
+  usarCarpetaTemporal,
+  vinculado,
+} from './telegram-montaje';
 
-const TEXTOS: TextosTelegram = {
-  solicitudRecibida: 'SOLICITUD',
-  vinculado: 'VINCULADO',
-  ayuda: 'AYUDA',
-};
-
-let carpeta: string;
-
-beforeEach(async () => {
-  carpeta = await mkdtemp(path.join(tmpdir(), 'tg-'));
-});
-afterEach(async () => {
-  await rm(carpeta, { recursive: true, force: true });
-});
-
-interface Montaje {
-  tg: TelegramFalso;
-  svc: ServicioTelegram;
-  secreto: { valor: string | null };
-  esperas: number[];
-  cambios: number;
-}
-
-function montar(
-  extra: Partial<DepsServicioTelegram> = {},
-  tg = new TelegramFalso(),
-  o: { activo?: boolean } = {},
-): Montaje {
-  if (o.activo) {
-    mkdirSync(path.join(carpeta, 'etc'), { recursive: true });
-    writeFileSync(path.join(carpeta, 'etc', 'telegram.json'), JSON.stringify({ activo: true }));
-  }
-  const secreto = { valor: null as string | null };
-  const esperas: number[] = [];
-  const m = { cambios: 0 };
-  const svc = new ServicioTelegram({
-    archivoConfig: path.join(carpeta, 'etc', 'telegram.json'),
-    archivoRegistro: path.join(carpeta, 'run', 'telegram-registro.json'),
-    leerToken: () => Promise.resolve(secreto.valor),
-    guardarToken: (t) => {
-      secreto.valor = t;
-      return Promise.resolve();
-    },
-    borrarToken: () => {
-      secreto.valor = null;
-      return Promise.resolve();
-    },
-    estadoToken: () =>
-      Promise.resolve({
-        configurada: secreto.valor !== null,
-        final: secreto.valor ? secreto.valor.slice(-4) : null,
-      }),
-    textos: () => TEXTOS,
-    fetch: tg.fetch,
-    esperar: (ms) => {
-      esperas.push(ms);
-      return Promise.resolve();
-    },
-    alCambiar: () => {
-      m.cambios += 1;
-    },
-    ...extra,
-  });
-  return {
-    tg,
-    svc,
-    secreto,
-    esperas,
-    get cambios() {
-      return m.cambios;
-    },
-  };
-}
-
-async function fallo(p: Promise<unknown>): Promise<ErrorWolf> {
-  try {
-    await p;
-  } catch (e) {
-    expect(e).toBeInstanceOf(ErrorWolf);
-    return e as ErrorWolf;
-  }
-  throw new Error('debía fallar');
-}
-
-/** Espera a que el sondeo ya haya procesado la actualización `id` (pidió un offset mayor). */
-const procesado = (m: Montaje, id: number): Promise<void> =>
-  hasta(() => m.tg.offsets().some((o) => o > id));
-
-async function vinculado(m: Montaje, chat = 55): Promise<void> {
-  await m.svc.guardarToken(TOKEN_PRUEBA);
-  m.tg.escribir(chat, '/start', { nombre: 'Ana', usuario: 'ana' });
-  await hasta(() => m.tg.enviados().length === 1);
-  await m.svc.aprobarChat(chat, true);
-  await hasta(() => m.tg.enviados().length === 2);
-}
+usarCarpetaTemporal();
 
 describe('token', () => {
   it('guardarToken valida el formato y getMe antes de guardar nada', async () => {
@@ -434,7 +340,6 @@ describe('registro local', () => {
     await procesado(m, m.tg.escribir(55, 'mi clave sk-abcdefghijklmnop1234 por favor'));
     await m.svc.guardado();
     const r = m.svc.registro();
-    expect(r.some((e) => e.sentido === 'enviado' && e.texto === 'AYUDA')).toBe(false);
     const rec = r.find((e) => e.sentido === 'recibido' && e.tipo === 'pregunta');
     expect(rec?.texto).toContain('sk-***');
     expect(rec?.texto).not.toContain('abcdefghijklmnop');

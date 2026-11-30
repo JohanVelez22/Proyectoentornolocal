@@ -25,6 +25,7 @@ import {
   type MensajeTelegram,
   type PulsacionTelegram,
 } from './cliente';
+import { Ordenes, type ServiciosTelegram, type TextosOrdenes } from './ordenes';
 
 export type ConexionTelegram = 'conectado' | 'desconectado' | 'error';
 
@@ -77,10 +78,11 @@ export interface EntradaRegistroTelegram {
 }
 
 /** Textos que el bot escribe en el chat (los pone quien llama, en el idioma de la persona). */
-export interface TextosTelegram {
+export interface TextosTelegram extends TextosOrdenes {
   solicitudRecibida: string;
   vinculado: string;
-  ayuda: string;
+  /** Mensajes que no son de texto (fotos, notas de voz…). */
+  soloTexto: string;
 }
 
 export interface DepsServicioTelegram {
@@ -94,6 +96,8 @@ export interface DepsServicioTelegram {
   /** Si hay token y sus cuatro últimos caracteres (lo único que ve la interfaz). */
   estadoToken(): Promise<{ configurada: boolean; final: string | null }>;
   textos(): TextosTelegram;
+  /** Lista, enciende y apaga servicios (lista cerrada; nada más). */
+  servicios: ServiciosTelegram;
   fetch?: FetchTelegram;
   ahora?: () => number;
   /** Espera `ms` o hasta que se cancele (nunca rechaza). */
@@ -208,9 +212,28 @@ export class ServicioTelegram {
   /** Instante (ms) de los últimos mensajes atendidos del chat aprobado. */
   private recientes: number[] = [];
   protected cliente: ClienteTelegram | null = null;
+  protected readonly ordenes: Ordenes;
   protected readonly tareas = new Set<Promise<unknown>>();
 
   constructor(protected readonly d: DepsServicioTelegram) {
+    this.ordenes = new Ordenes({
+      servicios: d.servicios,
+      textos: () => d.textos(),
+      ahora: () => this.ahora(),
+      idAleatorio: () => this.idAleatorio(),
+      puente: {
+        enviar: (t, b) => this.enviarAlChat(t, 'respuesta', b),
+        quitarBotones: async (id) => {
+          const c = this.config.chat;
+          if (c && this.cliente) await this.cliente.quitarBotones(c.id, id);
+        },
+        responderPulsacion: async (id) => {
+          await this.cliente?.responderPulsacion(id);
+        },
+        registrar: (tipo, texto) =>
+          this.registrar('recibido', tipo, this.config.chat?.id ?? null, texto),
+      },
+    });
     try {
       this.config = leerConfig(JSON.parse(readFileSync(d.archivoConfig, 'utf8')) as unknown);
     } catch {
@@ -451,7 +474,7 @@ export class ServicioTelegram {
 
   /** Gancho de las etapas siguientes: lo pendiente del chat deja de valer. */
   protected alDesvincular(): void {
-    // nada todavía
+    this.ordenes.confirmaciones.anular();
   }
 
   /** Descarta un chat pendiente sin aprobarlo. */
@@ -560,7 +583,7 @@ export class ServicioTelegram {
 
   /** Gancho de las etapas siguientes: cancelar preguntas en curso. */
   protected alDetenerBucle(): void {
-    // nada todavía
+    this.ordenes.confirmaciones.anular();
   }
 
   /** Sondeo largo con espera creciente entre fallos. Termina solo al cancelarse o con un token rechazado. */
@@ -715,14 +738,38 @@ export class ServicioTelegram {
     }
   }
 
-  /** Lo que el chat aprobado escribió. Las etapas siguientes lo amplían. */
+  /** Lo que el chat aprobado escribió: una orden de la lista cerrada o (etapa siguiente) una pregunta. */
   protected async manejarMensaje(m: MensajeTelegram): Promise<void> {
-    if (ordenDe(m.texto) === 'start') await this.enviarAlChat(this.d.textos().ayuda, 'respuesta');
+    const texto = m.texto;
+    if (texto === null) {
+      await this.enviarAlChat(this.d.textos().soloTexto, 'respuesta');
+      return;
+    }
+    const t = texto.trim();
+    if (t.startsWith('/')) {
+      // «/estado@otro_bot»: una orden dirigida a otro bot no es para este.
+      const dest = /^\/[A-Za-z_]+@(\w+)/.exec(t);
+      const yo = this.config.bot?.usuario;
+      if (dest && yo && dest[1]!.toLowerCase() !== yo.toLowerCase()) return;
+      const orden = ordenDe(t) ?? '';
+      const argumento = t.replace(/^\S+\s*/, '');
+      await this.ordenes.orden(orden, argumento, m.chatId);
+      return;
+    }
+    await this.alTextoLibre(m, t);
   }
 
-  /** Un botón pulsado en el chat aprobado. Las etapas siguientes lo amplían. */
+  /** Texto que no es una orden. Las etapas siguientes lo llevan al asistente. */
+  protected async alTextoLibre(m: MensajeTelegram, texto: string): Promise<void> {
+    void m;
+    void texto;
+    await this.enviarAlChat(this.d.textos().ayuda, 'respuesta');
+  }
+
+  /** Un botón pulsado en el chat aprobado. */
   protected async manejarPulsacion(p: PulsacionTelegram): Promise<void> {
-    void p; // las órdenes con confirmación llegan en la etapa siguiente
+    if (p.chatId === null) return;
+    await this.ordenes.confirmaciones.pulsar(p.chatId, p.id, p.datos);
   }
 
   private async alPulsar(p: PulsacionTelegram): Promise<void> {
