@@ -142,6 +142,8 @@ export interface VersionDisponible {
    * cada salto debe pasar `urlEspejoPermitida`.
    */
   espejos?: boolean;
+  /** Tamaño oficial del paquete: la descarga se aborta si lo supera (sin él, tope general). */
+  bytes?: number;
   /** La huella no vino en el listado: se pide a la fuente al instalar (`CatalogoVivo.buscar`). */
   huellaDiferida?: boolean;
   /**

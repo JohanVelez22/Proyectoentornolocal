@@ -214,6 +214,46 @@ describe('Instalador con el MSI de LibreOffice', () => {
     expect(ff.pedidas).toEqual([v.url]);
   });
 
+  it('el tamaño oficial es un tope: lo anunciado o recibido de más aborta la descarga', async () => {
+    const grande = Buffer.alloc(100, 1);
+    const v = {
+      ...(await entrada()),
+      bytes: 40,
+      sha256: sha(grande),
+      huella: { algoritmo: 'sha256' as const, valor: sha(grande) },
+    };
+    expect((await entrada()).bytes).toBe(376_311_808);
+    // Anuncia más de lo debido.
+    const ff1 = fetchFalso({
+      [v.url]: { cuerpo: grande, encabezados: { 'content-length': '100' } },
+    });
+    const i1 = new Instalador(rutas, eventos, ff1.f, {
+      esperasReintentoMs: [],
+      ejecutarMsiexec: msiexecFalso,
+    });
+    await expect(i1.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.respuesta_grande' });
+    // No anuncia nada y manda de más.
+    const ff2 = fetchFalso({
+      [v.url]: () =>
+        new Response(
+          new ReadableStream({
+            start(c) {
+              c.enqueue(new Uint8Array(30));
+              c.enqueue(new Uint8Array(30));
+              c.close();
+            },
+          }),
+        ),
+    });
+    const i2 = new Instalador(rutas, eventos, ff2.f, {
+      esperasReintentoMs: [],
+      ejecutarMsiexec: msiexecFalso,
+    });
+    await expect(i2.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.respuesta_grande' });
+    expect(llamadas).toEqual([]);
+    expect(existsSync(rutas.bin('libreoffice', v.version))).toBe(false);
+  });
+
   it('si msiexec falla no queda nada instalado', async () => {
     const v = await conMsi();
     const espejo = 'https://mirror.ueb.edu.ec/tdf/lo.msi';

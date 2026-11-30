@@ -138,6 +138,7 @@ function esquemaVersion(servicio: ServicioInstalable) {
         origen: z.enum(['vivo', 'cache', 'fija']),
         huellaDiferida: z.literal(true).optional(),
         espejos: z.literal(true).optional(),
+        bytes: z.number().int().positive().optional(),
         publicacion: z
           .string()
           .regex(/^\d{4}-\d{2}-\d{2}$/)

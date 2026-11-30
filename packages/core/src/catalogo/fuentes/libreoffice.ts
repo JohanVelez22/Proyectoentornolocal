@@ -56,6 +56,7 @@ export const fuenteLibreOffice: FuenteVersiones = {
       finSoporte: null,
       origen: 'fija',
       espejos: true,
+      bytes: BYTES_LIBREOFFICE_X64,
     };
     return [v];
   },

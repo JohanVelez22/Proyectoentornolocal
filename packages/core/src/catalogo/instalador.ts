@@ -992,7 +992,19 @@ export class Instalador {
       estado.ultimo = 0;
       await fh.truncate(0);
     }
+    // Tope de tamaño: el oficial si está fijado; si no, uno general. Se corta por lo anunciado y por lo recibido.
+    const tope = v.bytes ?? TOPE_DESCARGA_GENERAL;
+    const excedido = (): ErrorWolf =>
+      new ErrorWolf(
+        'catalogo.respuesta_grande',
+        `La descarga de ${v.servicio} ${v.version} pasa del tamaño esperado`,
+        { maximo: tope },
+      );
     const largo = Number(res.headers.get('content-length') ?? 0);
+    if (largo > 0 && estado.recibido + largo > tope) {
+      await res.body.cancel().catch(() => undefined);
+      throw excedido();
+    }
     const totalRango = Number(/\/(\d+)\s*$/.exec(res.headers.get('content-range') ?? '')?.[1]);
     if (totalRango > 0) estado.total = totalRango;
     else if (largo > 0) estado.total = estado.recibido + largo;
@@ -1014,6 +1026,7 @@ export class Instalador {
         }
         estado.hash.update(trozo);
         estado.recibido += trozo.length;
+        if (estado.recibido > tope) throw excedido();
         if (estado.total > 0) {
           const pct = Math.min(99, Math.floor((estado.recibido / estado.total) * 100));
           if (pct > estado.ultimo) {
@@ -1032,6 +1045,9 @@ export class Instalador {
     }
   }
 }
+
+/** Tope de descarga cuando la entrada no fija su tamaño (2 GiB). */
+const TOPE_DESCARGA_GENERAL = 2 * 1024 ** 3;
 
 /** Esperas entre intentos (ms): 3 reintentos tras el primer intento. */
 const ESPERAS_REINTENTO_MS = [2000, 5000, 15000];
