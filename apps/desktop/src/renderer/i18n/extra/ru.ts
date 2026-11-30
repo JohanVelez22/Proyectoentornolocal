@@ -55,6 +55,7 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'red.red_cambio': 'Сеть изменилась во время поиска, поэтому он был остановлен. Повторите поиск.',
       'proyectos.paso_generar_no_omitible':
         'Шаги, создающие проект официальной командой, нельзя пропустить.',
       'proyectos.sin_venv':

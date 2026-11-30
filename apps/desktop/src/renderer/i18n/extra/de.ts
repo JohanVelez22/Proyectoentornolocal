@@ -50,6 +50,7 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'red.red_cambio': 'Das Netzwerk hat sich während der Suche geändert, daher wurde sie abgebrochen. Suchen Sie erneut.',
       'proyectos.paso_generar_no_omitible':
         'Die Schritte, die das Projekt mit dem offiziellen Befehl erstellen, können nicht übersprungen werden.',
       'proyectos.sin_venv':

@@ -351,6 +351,7 @@ export const PARAMETROS_ERROR = {
   'red.sin_adaptador': [],
   'red.red_publica': [],
   'red.perfil_desconocido': [],
+  'red.red_cambio': [],
   'red.ocupado': [],
   'red.equipo_no_valido': [],
   'red.equipo_desconocido': [],

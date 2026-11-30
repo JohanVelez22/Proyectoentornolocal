@@ -44,6 +44,7 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'red.red_cambio': '검색 중에 네트워크가 바뀌어 중단되었습니다. 다시 검색해 주세요.',
       'proyectos.paso_generar_no_omitible':
         '공식 명령으로 프로젝트를 만드는 단계는 건너뛸 수 없습니다.',
       'proyectos.sin_venv': '.venv 가상 환경이 없습니다. 먼저 “가상 환경 만들기”를 실행하세요.',

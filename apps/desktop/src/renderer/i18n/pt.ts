@@ -105,6 +105,7 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'red.red_cambio': 'A rede mudou durante a busca, então ela foi interrompida. Busque novamente.',
       'proyectos.paso_generar_no_omitible':
         'As etapas que criam o projeto com o comando oficial não podem ser ignoradas.',
       'proyectos.sin_venv':

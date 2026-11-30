@@ -50,6 +50,7 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'red.red_cambio': 'Het netwerk is tijdens het zoeken veranderd, dus het is gestopt. Zoek opnieuw.',
       'proyectos.paso_generar_no_omitible':
         'De stappen die het project met het officiële commando aanmaken, kunnen niet worden overgeslagen.',
       'proyectos.sin_venv':

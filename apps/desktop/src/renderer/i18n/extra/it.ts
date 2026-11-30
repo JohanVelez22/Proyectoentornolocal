@@ -49,6 +49,7 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'red.red_cambio': 'La rete è cambiata durante la ricerca, quindi è stata interrotta. Cerchi di nuovo.',
       'proyectos.paso_generar_no_omitible':
         'I passaggi che creano il progetto con il comando ufficiale non possono essere saltati.',
       'proyectos.sin_venv':

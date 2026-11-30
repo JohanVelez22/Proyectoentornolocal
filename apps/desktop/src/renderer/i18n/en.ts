@@ -101,6 +101,7 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'red.red_cambio': 'The network changed during the search, so it was stopped. Search again.',
       'proyectos.paso_generar_no_omitible':
         'The steps that create the project with the official command cannot be skipped.',
       'proyectos.sin_venv':

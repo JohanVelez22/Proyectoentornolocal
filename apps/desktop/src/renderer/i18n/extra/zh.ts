@@ -44,6 +44,7 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'red.red_cambio': '搜索期间网络发生了变化，因此已停止。请重新搜索。',
       'proyectos.paso_generar_no_omitible': '使用官方命令创建项目的步骤不能跳过。',
       'proyectos.sin_venv': '缺少 .venv 虚拟环境：请先运行“创建虚拟环境”。',
       'ia.reglas_bloque_alterado':

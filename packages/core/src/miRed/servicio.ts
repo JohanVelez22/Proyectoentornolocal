@@ -454,13 +454,18 @@ export class MiRed {
         },
         alAvanzar: (hechos, total) => this.deps.alEscaneo?.({ hechos, total }),
       });
+      await this.revalidarRed(a);
       const todos = (await this.deps.plataforma.vecinosRed()) ?? [];
       // Solo la tabla ARP de la interfaz escaneada y de la /24 escaneada: lo demás (otra interfaz,
       // una VPN, otra subred) ni se lista ni recibe consultas de nombre.
       const vecinos = todos.filter((v) => v.indice === a.indice && enRango(rango, v.ip));
       const ms = new Map(r.vivos.map((v) => [v.ip, v.ms as number | null]));
       let equipos = this.armarEquipos(vecinos, ms, a);
-      if (!r.cancelado) equipos = await this.conNombres(equipos, rango, ctl.signal);
+      if (!r.cancelado) {
+        // La tabla ARP tardó un poco: antes de preguntar nombres, la red sigue siendo la misma.
+        await this.revalidarRed(a);
+        equipos = await this.conNombres(equipos, rango, ctl.signal);
+      }
       this.recordar(equipos);
       return {
         cancelado: r.cancelado,
@@ -471,6 +476,30 @@ export class MiRed {
       };
     } finally {
       this.escaneo = null;
+    }
+  }
+
+  /**
+   * Vuelve a leer la red y comprueba que sigue siendo la que se está escaneando: mismo adaptador,
+   * IP, prefijo y perfil, y todavía explorable (si pasó a pública o a VPN, lanza el error de
+   * siempre). Si no, `red.red_cambio`: no se lee más ni se consulta ningún nombre.
+   */
+  private async revalidarRed(inicial: AdaptadorRed): Promise<void> {
+    const lista = await this.deps.plataforma.adaptadoresRed();
+    if (lista === null) {
+      throw new ErrorWolf('red.lectura_fallo', 'No se pudo leer la red de este equipo.');
+    }
+    const ahora = this.activoExplorable(lista);
+    if (
+      ahora.indice !== inicial.indice ||
+      ahora.ip !== inicial.ip ||
+      ahora.prefijo !== inicial.prefijo ||
+      ahora.perfil !== inicial.perfil
+    ) {
+      throw new ErrorWolf(
+        'red.red_cambio',
+        'La red cambió durante la búsqueda: vuelva a intentarlo.',
+      );
     }
   }
 

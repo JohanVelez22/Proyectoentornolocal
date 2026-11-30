@@ -47,6 +47,7 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'red.red_cambio': 'Jaringan berubah saat pencarian, jadi pencarian dihentikan. Cari lagi.',
       'proyectos.paso_generar_no_omitible':
         'Langkah yang membuat proyek dengan perintah resmi tidak dapat dilewati.',
       'proyectos.sin_venv':

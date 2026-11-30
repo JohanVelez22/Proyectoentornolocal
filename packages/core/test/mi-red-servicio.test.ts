@@ -263,6 +263,69 @@ describe('Mi red: escaneo activo (D53)', () => {
     await rechaza(servicio.ping('192.168.1.60'), 'red.equipo_desconocido');
   });
 
+  describe('la red se revalida a mitad del escaneo (G3s)', () => {
+    function conCambio(cuando: 'pings' | 'tras_arp', cambio: Partial<AdaptadorRed>) {
+      const consultas: string[] = [];
+      const t = crear();
+      t.falsa.respuestasPing.set('192.168.1.1', 1);
+      const mudar = (): void => {
+        t.falsa.adaptadoresFalsos = [{ ...WIFI, ...cambio }];
+      };
+      if (cuando === 'pings') {
+        const ping = t.falsa.pingEquipo.bind(t.falsa);
+        t.falsa.pingEquipo = async (ip, o) => {
+          mudar();
+          return ping(ip, o);
+        };
+      } else {
+        const arp = t.falsa.vecinosRed.bind(t.falsa);
+        t.falsa.vecinosRed = async () => {
+          const v = await arp();
+          mudar();
+          return v;
+        };
+      }
+      const servicio = new MiRed({
+        plataforma: t.falsa,
+        nombreInverso: async (ip) => (consultas.push(`dns ${ip}`), null),
+        nombreNetbios: async (ip) => (consultas.push(`nb ${ip}`), null),
+        nombreMdns: async (ip) => (consultas.push(`mdns ${ip}`), null),
+        nombreEquipo: () => 'MI-PC',
+        reloj: relojVirtual(),
+      });
+      return { t, servicio, consultas };
+    }
+
+    it('si la red pasa a pública durante los pings, no se lee la tabla ARP ni se consulta ningún nombre', async () => {
+      const { t, servicio, consultas } = conCambio('pings', { perfil: 'publico' });
+      const lecturas = t.falsa.lecturasRed;
+      await rechaza(servicio.escanear(true), 'red.red_publica');
+      // Solo la lectura de adaptadores al empezar y la de revalidar: nada de ARP.
+      expect(t.falsa.lecturasRed - lecturas).toBe(2);
+      expect(consultas).toEqual([]);
+    });
+
+    it.each<[string, Partial<AdaptadorRed>]>([
+      ['la IP', { ip: '192.168.1.21' }],
+      ['el prefijo', { prefijo: 25 }],
+      ['la interfaz', { indice: 13 }],
+      ['el perfil', { perfil: 'dominio' as AdaptadorRed['perfil'] }],
+    ])(
+      'si cambia %s durante los pings, se aborta con «la red cambió» y sin consultas',
+      async (_n, cambio) => {
+        const { servicio, consultas } = conCambio('pings', cambio);
+        await rechaza(servicio.escanear(true), 'red.red_cambio');
+        expect(consultas).toEqual([]);
+      },
+    );
+
+    it('si la red cambia justo después de leer la tabla ARP, tampoco se consulta ningún nombre', async () => {
+      const { servicio, consultas } = conCambio('tras_arp', { ip: '10.1.1.5' });
+      await rechaza(servicio.escanear(true), 'red.red_cambio');
+      expect(consultas).toEqual([]);
+    });
+  });
+
   it('una fuente de nombres que falla no estropea el resto ni la lista', async () => {
     const falsa = new PlataformaFalsa();
     falsa.adaptadoresFalsos = [WIFI];

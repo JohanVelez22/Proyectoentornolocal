@@ -48,6 +48,7 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'red.red_cambio': 'Arama sırasında ağ değişti, bu yüzden durduruldu. Yeniden arayın.',
       'proyectos.paso_generar_no_omitible': 'Projeyi resmî komutla oluşturan adımlar atlanamaz.',
       'proyectos.sin_venv':
         '.venv sanal ortamı yok: önce “Sanal ortamı oluştur” adımını çalıştırın.',

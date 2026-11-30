@@ -99,6 +99,7 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'red.red_cambio': 'La red cambió durante la búsqueda, así que se detuvo. Vuelva a buscar.',
       'proyectos.paso_generar_no_omitible':
         'Los pasos que crean el proyecto con el comando oficial no se pueden omitir.',
       'proyectos.sin_venv':

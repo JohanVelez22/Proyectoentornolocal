@@ -55,6 +55,7 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'red.red_cambio': 'Мережа змінилася під час пошуку, тому його зупинено. Повторіть пошук.',
       'proyectos.paso_generar_no_omitible':
         'Кроки, що створюють проєкт офіційною командою, не можна пропустити.',
       'proyectos.sin_venv':
