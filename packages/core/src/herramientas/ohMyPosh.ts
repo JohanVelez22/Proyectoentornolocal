@@ -1,4 +1,5 @@
 import { ErrorWolf } from '../errores';
+import type { EstadoPolitica } from '../plataforma/ohMyPoshWin';
 import { VERSION_OHMYPOSH } from '../catalogo/fuentes/ohmyposh';
 import {
   ARCHIVO_PERFIL,
@@ -43,6 +44,8 @@ export interface EstadoOhMyPosh {
   perfiles: PerfilPowerShellEstado[];
   fuenteNerd: 'detectada' | 'no-detectada';
   versionOficial: string;
+  /** Política de ejecución de PowerShell (null si no se pudo leer). Si bloquea, el perfil no corre. */
+  politica: EstadoPolitica | null;
 }
 
 export interface VistaOhMyPosh extends VistaPerfil {
@@ -64,6 +67,14 @@ export interface DependenciasOhMyPosh {
   fuentes: () => Promise<string[]>;
   hayNerdFont: (nombres: readonly string[]) => boolean;
   ahora?: () => Date;
+  /** Lee la política de ejecución (solo lectura). */
+  politica?: () => Promise<EstadoPolitica | null>;
+  /** Pone RemoteSigned solo en CurrentUser (sin administrador). */
+  ponerPolitica?: () => Promise<void>;
+  /** `oh-my-posh font install meslo` con el programa verificado (sin administrador). */
+  instalarFuente?: (ejecutable: string) => Promise<void>;
+  /** Abre una terminal normal para que se vea el cambio. */
+  abrirTerminal?: () => Promise<void>;
 }
 
 function argumentoInvalido(campo: string): ErrorWolf {
@@ -88,11 +99,12 @@ export class OhMyPosh {
   }
 
   async estado(): Promise<EstadoOhMyPosh> {
-    const [prog, integridad, pwsh7, fuentes] = await Promise.all([
+    const [prog, integridad, pwsh7, fuentes, politica] = await Promise.all([
       this.d.instalado(),
       this.d.integridad(),
       this.d.hayPwsh7(),
       this.d.fuentes().catch(() => [] as string[]),
+      (this.d.politica?.() ?? Promise.resolve(null)).catch(() => null),
     ]);
     const perfiles: PerfilPowerShellEstado[] = [];
     for (const id of IDS_PERFIL_POWERSHELL) {
@@ -125,7 +137,61 @@ export class OhMyPosh {
       perfiles,
       fuenteNerd: this.d.hayNerdFont(fuentes) ? 'detectada' : 'no-detectada',
       versionOficial: VERSION_OHMYPOSH,
+      politica,
     };
+  }
+
+  /**
+   * Corrige la política de ejecución que impide el perfil: RemoteSigned SOLO en CurrentUser (sin
+   * administrador, nunca LocalMachine). Exige `confirmado === true`; con una directiva de grupo
+   * no toca nada. Devuelve la política releída.
+   */
+  async corregirPolitica(confirmado: boolean): Promise<EstadoPolitica | null> {
+    if (confirmado !== true)
+      throw new ErrorWolf('ia.reglas_sin_confirmar', 'Confirme que quiere cambiar la política.');
+    const antes = await this.d.politica?.();
+    if (!antes || !this.d.ponerPolitica) return antes ?? null;
+    if (antes.porDirectiva) {
+      throw new ErrorWolf(
+        'herramientas.politica_directiva',
+        'Una directiva de grupo fija la política de ejecución.',
+      );
+    }
+    if (!antes.bloquea) return antes;
+    await this.d.ponerPolitica();
+    return (await this.d.politica?.()) ?? null;
+  }
+
+  /** Instala la fuente Meslo (Nerd Font) con el programa verificado, por usuario. */
+  async instalarFuente(confirmado: boolean): Promise<void> {
+    if (confirmado !== true)
+      throw new ErrorWolf('ia.reglas_sin_confirmar', 'Confirme que quiere instalar la fuente.');
+    const prog = await this.d.instalado();
+    if (!prog)
+      throw new ErrorWolf('herramientas.ohmyposh_no_instalado', 'Oh My Posh no está instalado.');
+    if ((await this.d.integridad(true)) !== 'ok') {
+      throw new ErrorWolf(
+        'herramientas.ohmyposh_alterado',
+        'El programa cambió desde que se instaló: no se ejecuta.',
+      );
+    }
+    if (!this.d.instalarFuente)
+      throw new ErrorWolf('herramientas.fuente_fallo', 'No se puede instalar la fuente.');
+    try {
+      await this.d.instalarFuente(prog.ruta);
+    } catch (e) {
+      if (e instanceof ErrorWolf) throw e;
+      throw new ErrorWolf(
+        'herramientas.fuente_fallo',
+        'No se pudo instalar la fuente.',
+        undefined,
+        { cause: e },
+      );
+    }
+  }
+
+  async abrirTerminal(): Promise<void> {
+    await this.d.abrirTerminal?.();
   }
 
   /** El bloque que se escribiría: exige el programa instalado y sin alterar. */

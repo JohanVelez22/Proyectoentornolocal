@@ -582,6 +582,11 @@ const api: ApiEntorno = {
     ohMyPoshVista: (perfil, accion) => invocar('herramientas.ohMyPoshVista', perfil, accion),
     ohMyPoshAplicar: (perfil, accion, huella, confirmado) =>
       invocar('herramientas.ohMyPoshAplicar', perfil, accion, huella, confirmado),
+    ohMyPoshCorregirPolitica: (confirmado) =>
+      invocar('herramientas.ohMyPoshCorregirPolitica', confirmado),
+    ohMyPoshInstalarFuente: (confirmado) =>
+      invocar('herramientas.ohMyPoshInstalarFuente', confirmado),
+    ohMyPoshAbrirTerminal: () => invocar('herramientas.ohMyPoshAbrirTerminal'),
     mejoraInstalar: () => invocar('herramientas.mejoraInstalar'),
     mejoraEjecutar: (bytes, factor, modo) =>
       invocar('herramientas.mejoraEjecutar', bytes, factor, modo),

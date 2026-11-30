@@ -63,6 +63,7 @@ import type {
   ModoRedimension,
   EstadoMejora,
   EstadoOhMyPosh,
+  EstadoPolitica,
   EdicionWindows,
   ResultadoWsl,
   EstadoRegion,
@@ -1836,6 +1837,12 @@ export interface ApiEntorno {
       huella: string,
       confirmado: true,
     ): Promise<{ respaldo: string | null; cambiado: boolean }>;
+    /** Pone RemoteSigned SOLO en CurrentUser (sin administrador) si la política impide el perfil. */
+    ohMyPoshCorregirPolitica(confirmado: true): Promise<EstadoPolitica | null>;
+    /** `oh-my-posh font install meslo` con el programa verificado, por usuario y sin administrador. */
+    ohMyPoshInstalarFuente(confirmado: true): Promise<void>;
+    /** Abre una terminal normal en la carpeta de inicio. */
+    ohMyPoshAbrirTerminal(): Promise<void>;
     /**
      * Instala el programa de mejora desde el catálogo (release oficial, con huella). Mientras la
      * entrada no tenga huella oficial fijada falla con `catalogo.sin_huella` sin descargar nada.
@@ -2611,6 +2618,9 @@ export const RUTAS_IPC = [
   'herramientas.ohMyPoshInstalar',
   'herramientas.ohMyPoshVista',
   'herramientas.ohMyPoshAplicar',
+  'herramientas.ohMyPoshCorregirPolitica',
+  'herramientas.ohMyPoshInstalarFuente',
+  'herramientas.ohMyPoshAbrirTerminal',
   'herramientas.mejoraInstalar',
   'herramientas.mejoraEjecutar',
   'herramientas.mejoraCancelar',

@@ -106,6 +106,10 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'herramientas.politica_directiva':
+        "Une stratégie de votre organisation impose la stratégie d'exécution de PowerShell : elle ne peut pas être modifiée ici.",
+      'herramientas.fuente_fallo':
+        "La police n'a pas pu être installée. Vérifiez votre connexion Internet et réessayez.",
       'doctor.puerto_mismo':
         '{servicio} est déjà ouvert en dehors de WolfCore Dev ({programa}). Vous pouvez l’utiliser tel quel ou le fermer pour que WolfCore Dev le gère.',
       'herramientas.mejora_sin_gpu':
@@ -4240,6 +4244,27 @@ export const fr: Textos = {
         'WolfCore Dev n’inclut ni clés, ni activateurs, ni outils tiers, et ne demande ni ne conserve jamais de clés de produit.',
     },
     ohMyPosh: {
+      politica: "Stratégie d'exécution de PowerShell",
+      politicaBloquea: (politica: string) =>
+        `PowerShell n'autorise pas l'exécution de votre profil (stratégie actuelle : ${politica}), donc Oh My Posh n'apparaît pas.`,
+      politicaDirectiva:
+        'Une stratégie de votre organisation impose ce réglage : WolfCore Dev ne peut pas le modifier.',
+      politicaCorregir: 'Autoriser mon profil (RemoteSigned, mon utilisateur seulement)',
+      politicaExplica:
+        "La stratégie passera à RemoteSigned pour votre utilisateur seulement (sans administrateur) : vos propres scripts, comme le profil, pourront s'exécuter et les scripts téléchargés depuis Internet resteront soumis à signature. Rien n'est modifié sur l'ordinateur ni pour les autres utilisateurs.",
+      politicaSi: 'Oui, la modifier pour mon utilisateur',
+      politicaHecha:
+        'Terminé : PowerShell peut maintenant exécuter votre profil. Ouvrez un nouveau terminal pour le vérifier.',
+      politicaSigue:
+        "La stratégie bloque toujours le profil : une autre règle de l'ordinateur la fixe peut-être. Essayez dans un nouveau terminal.",
+      fuenteInstalar: 'Installer la police Meslo',
+      fuenteInstalando: 'Installation de la police…',
+      fuenteInstalada:
+        'Police installée. Choisissez « MesloLGM Nerd Font » dans les paramètres de votre terminal et ouvrez un nouveau terminal.',
+      fuenteAviso:
+        "Le bouton télécharge la police Meslo (Nerd Font) du projet officiel avec Oh My Posh lui-même et l'installe pour votre utilisateur seulement, sans administrateur. Internet est nécessaire.",
+      fuenteSitio: 'Ouvrir nerdfonts.com',
+      abrirTerminal: 'Ouvrir un terminal',
       intro:
         'Oh My Posh affiche une invite colorée avec des infos Git dans PowerShell. WolfCore Dev le télécharge depuis sa version officielle (empreinte vérifiée) et n’écrit qu’un bloc balisé dans votre profil, avec aperçu et copie.',
       programa: 'Programme',
@@ -4262,7 +4287,7 @@ export const fr: Textos = {
       fuenteNo:
         'Aucune Nerd Font détectée : sans elle, les icônes d’Oh My Posh s’affichent en carrés.',
       fuenteGuia:
-        'WolfCore Dev n’installe pas de polices. Installez-en une pour votre utilisateur, sans administrateur : téléchargez-en une (par exemple Meslo LGM) sur nerdfonts.com, ouvrez le .ttf et cliquez sur « Installer », ou exécutez la commande ci-dessous dans PowerShell. Choisissez-la ensuite dans les paramètres de votre terminal.',
+        'Si vous préférez le faire à la main, exécutez cette commande dans PowerShell (sans administrateur) ou téléchargez une police sur nerdfonts.com. Choisissez-la ensuite dans les paramètres de votre terminal.',
       nota: 'WolfCore Dev n’exécute jamais votre profil : il écrit seulement le bloc entre les balises WolfCore Dev et le reste ne change pas.',
       hayBloque: 'Ce profil contient déjà le bloc de WolfCore Dev.',
     },

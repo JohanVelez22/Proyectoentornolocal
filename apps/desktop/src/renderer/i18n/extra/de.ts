@@ -50,6 +50,10 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.politica_directiva':
+        'Eine Richtlinie Ihrer Organisation legt die PowerShell-Ausführungsrichtlinie fest: Sie kann hier nicht geändert werden.',
+      'herramientas.fuente_fallo':
+        'Die Schrift konnte nicht installiert werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.',
       'doctor.puerto_mismo':
         '{servicio} läuft bereits außerhalb von WolfCore Dev ({programa}). Sie können es unverändert nutzen oder schließen, damit WolfCore Dev es verwaltet.',
       'respaldo_nube.carpeta_invalida':
@@ -1032,6 +1036,27 @@ export const deExtra: TextosParciales = {
         'WolfCore Dev enthält keine Schlüssel, Aktivatoren oder Drittanbieter-Tools und fragt nie nach Product Keys und speichert sie nie.',
     },
     ohMyPosh: {
+      politica: 'PowerShell-Ausführungsrichtlinie',
+      politicaBloquea: (politica: string) =>
+        `PowerShell führt Ihr Profil nicht aus (aktuelle Richtlinie: ${politica}), daher erscheint Oh My Posh nicht.`,
+      politicaDirectiva:
+        'Eine Richtlinie Ihrer Organisation legt dies fest: WolfCore Dev kann sie nicht ändern.',
+      politicaCorregir: 'Mein Profil erlauben (RemoteSigned, nur mein Benutzer)',
+      politicaExplica:
+        'Die Richtlinie wird nur für Ihren Benutzer auf RemoteSigned gesetzt (ohne Administrator): Ihre eigenen Skripte, etwa das Profil, können laufen, aus dem Internet geladene Skripte brauchen weiterhin eine Signatur. Am Computer und an anderen Benutzern wird nichts geändert.',
+      politicaSi: 'Ja, für meinen Benutzer ändern',
+      politicaHecha:
+        'Fertig: PowerShell kann Ihr Profil jetzt ausführen. Öffnen Sie zur Kontrolle ein neues Terminal.',
+      politicaSigue:
+        'Die Richtlinie blockiert das Profil weiterhin: Möglicherweise legt eine andere Regel des Computers sie fest. Versuchen Sie es in einem neuen Terminal.',
+      fuenteInstalar: 'Meslo-Schrift installieren',
+      fuenteInstalando: 'Schrift wird installiert…',
+      fuenteInstalada:
+        'Schrift installiert. Wählen Sie „MesloLGM Nerd Font“ in den Einstellungen Ihres Terminals und öffnen Sie ein neues Terminal.',
+      fuenteAviso:
+        'Die Schaltfläche lädt die Meslo-Schrift (Nerd Font) vom offiziellen Projekt mit Oh My Posh selbst herunter und installiert sie nur für Ihren Benutzer, ohne Administrator. Internet ist nötig.',
+      fuenteSitio: 'nerdfonts.com öffnen',
+      abrirTerminal: 'Terminal öffnen',
       intro:
         'Oh My Posh zeigt in PowerShell einen farbigen Prompt mit Git-Infos. WolfCore Dev lädt es aus dem offiziellen Release (mit geprüftem Fingerabdruck) und schreibt nur einen markierten Block in Ihr Profil, mit Vorschau und Sicherungskopie.',
       programa: 'Programm',
@@ -1054,7 +1079,7 @@ export const deExtra: TextosParciales = {
       fuenteNo:
         'Keine Nerd Font erkannt: Ohne sie erscheinen die Symbole von Oh My Posh als Kästchen.',
       fuenteGuia:
-        'WolfCore Dev installiert keine Schriften. Installieren Sie eine für Ihren Benutzer, ohne Administratorrechte: Laden Sie eine (z. B. Meslo LGM) von nerdfonts.com herunter, öffnen Sie die .ttf-Datei und klicken Sie auf „Installieren“, oder führen Sie den Befehl unten in PowerShell aus. Wählen Sie sie danach in den Einstellungen Ihres Terminals aus.',
+        'Wenn Sie es lieber von Hand tun, führen Sie diesen Befehl in PowerShell aus (ohne Administrator) oder laden Sie eine Schrift von nerdfonts.com herunter. Wählen Sie sie danach in den Terminal-Einstellungen aus.',
       nota: 'WolfCore Dev führt Ihr Profil nie aus: Es schreibt nur den Block zwischen den WolfCore-Dev-Markierungen, alles andere bleibt unverändert.',
       hayBloque: 'Dieses Profil enthält bereits den WolfCore-Dev-Block.',
     },

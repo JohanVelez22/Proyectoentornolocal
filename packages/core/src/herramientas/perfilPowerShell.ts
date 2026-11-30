@@ -46,6 +46,8 @@ export function bloquePerfil(o: OpcionesBloquePerfil): string {
   return [
     MARCA_INICIO_PERFIL,
     `if (Test-Path -LiteralPath ${exe}) {`,
+    // Llamada por ruta completa: el alias evita depender del PATH (no se toca el PATH del usuario).
+    `  Set-Alias -Name oh-my-posh -Value ${exe}`,
     `  & ${exe} init pwsh${cfg} | Invoke-Expression`,
     '}',
     MARCA_FIN_PERFIL,

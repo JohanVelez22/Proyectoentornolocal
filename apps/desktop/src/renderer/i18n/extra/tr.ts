@@ -48,6 +48,10 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.politica_directiva':
+        'PowerShell yürütme ilkesi kuruluşunuzun bir ilkesiyle belirlenmiş: buradan değiştirilemez.',
+      'herramientas.fuente_fallo':
+        'Yazı tipi yüklenemedi. İnternet bağlantınızı denetleyip yeniden deneyin.',
       'doctor.puerto_mismo':
         '{servicio} zaten WolfCore Dev dışında açık ({programa}). Olduğu gibi kullanabilir ya da WolfCore Dev yönetsin diye kapatabilirsiniz.',
       'respaldo_nube.carpeta_invalida':
@@ -957,6 +961,27 @@ export const trExtra: TextosParciales = {
         'WolfCore Dev anahtar, etkinleştirici veya üçüncü taraf araç içermez; ürün anahtarı istemez ve saklamaz.',
     },
     ohMyPosh: {
+      politica: 'PowerShell yürütme ilkesi',
+      politicaBloquea: (politica: string) =>
+        `PowerShell profilinizin çalışmasına izin vermiyor (geçerli ilke: ${politica}); bu yüzden Oh My Posh görünmüyor.`,
+      politicaDirectiva:
+        'Bu ilke kuruluşunuzun bir ilkesiyle belirlenmiş: WolfCore Dev bunu değiştiremez.',
+      politicaCorregir: 'Profilime izin ver (RemoteSigned, yalnızca kullanıcım)',
+      politicaExplica:
+        'İlke, yalnızca kullanıcınız için (yönetici olmadan) RemoteSigned olarak değiştirilecek: profil gibi kendi betikleriniz çalışabilecek, internetten indirilen betikler ise imza istemeye devam edecek. Bilgisayarda veya diğer kullanıcılarda hiçbir şey değişmez.',
+      politicaSi: 'Evet, kullanıcım için değiştir',
+      politicaHecha:
+        'Tamam: PowerShell artık profilinizi çalıştırabilir. Denetlemek için yeni bir terminal açın.',
+      politicaSigue:
+        'İlke hâlâ profili engelliyor: bilgisayardaki başka bir kural belirliyor olabilir. Yeni bir terminalde deneyin.',
+      fuenteInstalar: 'Meslo yazı tipini yükle',
+      fuenteInstalando: 'Yazı tipi yükleniyor…',
+      fuenteInstalada:
+        'Yazı tipi yüklendi. Terminal ayarlarınızda «MesloLGM Nerd Font» seçin ve yeni bir terminal açın.',
+      fuenteAviso:
+        'Düğme, resmî projeden Meslo yazı tipini (Nerd Font) Oh My Posh ile indirir ve yönetici olmadan yalnızca kullanıcınız için yükler. İnternet gerekir.',
+      fuenteSitio: "nerdfonts.com'u aç",
+      abrirTerminal: 'Terminali aç',
       intro:
         'Oh My Posh, PowerShell’de renkli ve Git bilgili bir komut istemi gösterir. WolfCore Dev onu resmî sürümden indirir (doğrulanmış parmak iziyle) ve profilinize yalnızca işaretli tek bir blok yazar; önizleme ve yedek ile birlikte.',
       programa: 'Program',
@@ -978,7 +1003,7 @@ export const trExtra: TextosParciales = {
       fuenteDetectada: 'Bu bilgisayarda bir Nerd Font yüklü.',
       fuenteNo: 'Nerd Font bulunamadı: olmadan Oh My Posh simgeleri kutu olarak görünür.',
       fuenteGuia:
-        'WolfCore Dev yazı tipi yüklemez. Yönetici olmadan, kendi kullanıcınız için bir tane yükleyin: nerdfonts.com adresinden (örneğin Meslo LGM) indirin, .ttf dosyasını açıp “Yükle”ye tıklayın veya aşağıdaki komutu PowerShell’de çalıştırın. Ardından terminal ayarlarınızdan seçin.',
+        "Elle yapmayı tercih ederseniz bu komutu PowerShell'de (yönetici olmadan) çalıştırın veya nerdfonts.com'dan bir yazı tipi indirin. Ardından terminal ayarlarınızda seçin.",
       nota: 'WolfCore Dev profilinizi asla çalıştırmaz: yalnızca WolfCore Dev işaretleri arasına bloğu yazar, geri kalanı olduğu gibi kalır.',
       hayBloque: 'Bu profilde zaten WolfCore Dev bloğu var.',
     },

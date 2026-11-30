@@ -50,6 +50,10 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.politica_directiva':
+        'Een organisatiebeleid bepaalt het uitvoeringsbeleid van PowerShell: het kan hier niet worden gewijzigd.',
+      'herramientas.fuente_fallo':
+        'Het lettertype kon niet worden geïnstalleerd. Controleer uw internetverbinding en probeer het opnieuw.',
       'doctor.puerto_mismo':
         '{servicio} draait al buiten WolfCore Dev ({programa}). U kunt het ongewijzigd gebruiken of sluiten, zodat WolfCore Dev het beheert.',
       'respaldo_nube.carpeta_invalida':
@@ -1015,6 +1019,27 @@ export const nlExtra: TextosParciales = {
         "WolfCore Dev bevat geen sleutels, activators of hulpprogramma's van derden en vraagt nooit om productsleutels en slaat ze nooit op.",
     },
     ohMyPosh: {
+      politica: 'Uitvoeringsbeleid van PowerShell',
+      politicaBloquea: (politica: string) =>
+        `PowerShell laat uw profiel niet uitvoeren (huidig beleid: ${politica}), dus Oh My Posh verschijnt niet.`,
+      politicaDirectiva:
+        'Een beleid van uw organisatie bepaalt dit: WolfCore Dev kan het niet wijzigen.',
+      politicaCorregir: 'Mijn profiel toestaan (RemoteSigned, alleen mijn gebruiker)',
+      politicaExplica:
+        'Het beleid wordt alleen voor uw gebruiker op RemoteSigned gezet (zonder beheerder): uw eigen scripts, zoals het profiel, kunnen draaien en van internet gedownloade scripts blijven een handtekening vereisen. Er wordt niets aan de computer of aan andere gebruikers gewijzigd.',
+      politicaSi: 'Ja, wijzig voor mijn gebruiker',
+      politicaHecha:
+        'Klaar: PowerShell kan uw profiel nu uitvoeren. Open een nieuwe terminal om het te controleren.',
+      politicaSigue:
+        'Het beleid blokkeert het profiel nog steeds: mogelijk bepaalt een andere regel op de computer dit. Probeer het in een nieuwe terminal.',
+      fuenteInstalar: 'Meslo-lettertype installeren',
+      fuenteInstalando: 'Lettertype wordt geïnstalleerd…',
+      fuenteInstalada:
+        'Lettertype geïnstalleerd. Kies „MesloLGM Nerd Font” in de instellingen van uw terminal en open een nieuwe terminal.',
+      fuenteAviso:
+        'De knop downloadt het Meslo-lettertype (Nerd Font) van het officiële project met Oh My Posh zelf en installeert het alleen voor uw gebruiker, zonder beheerder. Internet is nodig.',
+      fuenteSitio: 'nerdfonts.com openen',
+      abrirTerminal: 'Terminal openen',
       intro:
         'Oh My Posh toont in PowerShell een kleurrijke prompt met Git-informatie. WolfCore Dev downloadt het van de officiële release (met gecontroleerde vingerafdruk) en schrijft alleen één gemarkeerd blok in uw profiel, met voorbeeld en back-up.',
       programa: 'Programma',
@@ -1036,7 +1061,7 @@ export const nlExtra: TextosParciales = {
       fuenteDetectada: 'Er is een Nerd Font geïnstalleerd op deze computer.',
       fuenteNo: 'Geen Nerd Font gevonden: zonder tonen de pictogrammen van Oh My Posh als vakjes.',
       fuenteGuia:
-        'WolfCore Dev installeert geen lettertypen. Installeer er een voor uw gebruiker, zonder beheerder: download er een (bijvoorbeeld Meslo LGM) van nerdfonts.com, open het .ttf-bestand en klik op “Installeren”, of voer de onderstaande opdracht uit in PowerShell. Kies het daarna in de instellingen van uw terminal.',
+        'Als u het liever met de hand doet, voer dan dit commando uit in PowerShell (zonder beheerder) of download een lettertype van nerdfonts.com. Kies het daarna in de instellingen van uw terminal.',
       nota: 'WolfCore Dev voert uw profiel nooit uit: het schrijft alleen het blok tussen de WolfCore Dev-markeringen en de rest blijft ongewijzigd.',
       hayBloque: 'Dit profiel bevat al het WolfCore Dev-blok.',
     },

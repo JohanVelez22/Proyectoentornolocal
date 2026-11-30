@@ -15,6 +15,8 @@ function montar() {
     ohMyPoshInstalar: vi.fn(async () => undefined),
     ohMyPoshVista: vi.fn(async () => ({ huella: 'x' })),
     ohMyPoshAplicar: vi.fn(async () => ({ respaldo: null, cambiado: true })),
+    ohMyPoshCorregirPolitica: vi.fn(async () => null),
+    ohMyPoshInstalarFuente: vi.fn(async () => undefined),
   };
   registrarIpc(
     nucleo as unknown as NucleoIpc,
@@ -38,6 +40,18 @@ describe('canales de Oh My Posh', () => {
       expect(RUTAS_IPC).toContain(`herramientas.${c}`);
       expect(preload).toContain(`'herramientas.${c}'`);
     }
+  });
+
+  it('la política y la fuente solo van con confirmado === true exacto', async () => {
+    const { nucleo, llamar } = montar();
+    for (const malo of [false, undefined, 1, 'true', {}]) {
+      expect((await llamar('ohMyPoshCorregirPolitica', malo)).ok).toBe(false);
+      expect((await llamar('ohMyPoshInstalarFuente', malo)).ok).toBe(false);
+    }
+    expect(nucleo.ohMyPoshCorregirPolitica).not.toHaveBeenCalled();
+    expect(nucleo.ohMyPoshInstalarFuente).not.toHaveBeenCalled();
+    expect((await llamar('ohMyPoshCorregirPolitica', true)).ok).toBe(true);
+    expect((await llamar('ohMyPoshInstalarFuente', true)).ok).toBe(true);
   });
 
   it('instalar no recibe argumentos aunque la ventana los mande', async () => {
@@ -80,12 +94,15 @@ describe('pantalla de Oh My Posh', () => {
     path.join(__dirname, '..', 'src', 'renderer', 'componentes', 'herramientas', 'OhMyPosh.vue'),
     'utf8',
   );
-  it('usa solo los cuatro canales y nunca confirma «sin huella» ni importa nada de Node', () => {
+  it('usa solo los siete canales y nunca confirma «sin huella» ni importa nada de Node', () => {
     expect(fuente).not.toMatch(/confirmarSinHuella|from 'node:|require\(|process\./);
     expect([...fuente.matchAll(/herramientas\.(\w+)\(/g)].map((m) => m[1]).sort()).toEqual([
+      'ohMyPoshAbrirTerminal',
       'ohMyPoshAplicar',
+      'ohMyPoshCorregirPolitica',
       'ohMyPoshEstado',
       'ohMyPoshInstalar',
+      'ohMyPoshInstalarFuente',
       'ohMyPoshVista',
     ]);
   });

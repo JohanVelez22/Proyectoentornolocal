@@ -16,6 +16,7 @@ const { ejecutar, ocupado } = useAccion();
 
 /** Comando que la persona ejecuta si prefiere que el propio programa descargue la fuente. */
 const COMANDO_FUENTE = 'oh-my-posh font install meslo';
+const URL_NERDFONTS = 'https://www.nerdfonts.com/font-downloads';
 
 const estado = ref<EstadoOhMyPosh | null>(null);
 const perfil = ref<IdPerfilPowerShell>('ps5');
@@ -70,6 +71,35 @@ async function aplicar(): Promise<void> {
   resultado.value = r.respaldo ? `${t.aplicado} ${t.copia(r.respaldo)}` : t.aplicado;
   vista.value = null;
   await cargar();
+}
+
+const confirmandoPolitica = ref(false);
+
+/** Cambia la política solo en CurrentUser (RemoteSigned), tras la confirmación de la persona. */
+async function corregirPolitica(): Promise<void> {
+  const r = await ejecutar('politica', () => api().herramientas.ohMyPoshCorregirPolitica(true));
+  if (r === undefined) return;
+  confirmandoPolitica.value = false;
+  resultado.value = r && !r.bloquea ? t.politicaHecha : t.politicaSigue;
+  await cargar();
+}
+
+async function instalarFuente(): Promise<void> {
+  const ok = await ejecutar('fuente', async () => {
+    await api().herramientas.ohMyPoshInstalarFuente(true);
+    return true;
+  });
+  if (!ok) return;
+  resultado.value = t.fuenteInstalada;
+  await cargar();
+}
+
+function abrirNerdFonts(): void {
+  void ejecutar('nerdfonts', () => api().sistema.abrirUrl(URL_NERDFONTS));
+}
+
+function abrirTerminal(): void {
+  void ejecutar('terminal', () => api().herramientas.ohMyPoshAbrirTerminal());
 }
 
 function copiarComando(): void {
@@ -152,6 +182,39 @@ function copiarComando(): void {
       </div>
     </section>
 
+    <section v-if="estado?.politica?.bloquea" class="omp-bloque" data-testid="omp-politica">
+      <div class="herr-etiqueta">{{ t.politica }}</div>
+      <NAlert type="warning" :show-icon="false" :bordered="false">
+        {{ t.politicaBloquea(estado.politica.efectiva) }}
+      </NAlert>
+      <p v-if="estado.politica.porDirectiva" class="herr-tenue">{{ t.politicaDirectiva }}</p>
+      <template v-else-if="!confirmandoPolitica">
+        <div class="herr-fila">
+          <NButton
+            type="primary"
+            data-testid="omp-politica-abrir"
+            @click="confirmandoPolitica = true"
+          >
+            {{ t.politicaCorregir }}
+          </NButton>
+        </div>
+      </template>
+      <template v-else>
+        <p class="herr-tenue" data-testid="omp-politica-explica">{{ t.politicaExplica }}</p>
+        <div class="herr-fila">
+          <NButton
+            type="success"
+            :loading="ocupado('politica')"
+            data-testid="omp-politica-confirmar"
+            @click="corregirPolitica"
+          >
+            {{ t.politicaSi }}
+          </NButton>
+          <NButton @click="confirmandoPolitica = false">{{ textos.acciones.cancelar }}</NButton>
+        </div>
+      </template>
+    </section>
+
     <section v-if="vista" class="omp-bloque" data-testid="omp-vista">
       <div class="herr-etiqueta">{{ t.vistaPrevia }}</div>
       <p v-if="!vista.cambia" class="herr-tenue">{{ t.sinCambios }}</p>
@@ -188,6 +251,24 @@ function copiarComando(): void {
         {{ t.fuenteNo }}
       </NAlert>
       <p class="herr-tenue">{{ t.fuenteGuia }}</p>
+      <div class="herr-fila">
+        <NButton
+          type="primary"
+          :disabled="!listo || estado?.fuenteNerd === 'detectada'"
+          :loading="ocupado('fuente')"
+          data-testid="omp-fuente-instalar"
+          @click="instalarFuente"
+        >
+          {{ ocupado('fuente') ? t.fuenteInstalando : t.fuenteInstalar }}
+        </NButton>
+        <NButton secondary data-testid="omp-nerdfonts" @click="abrirNerdFonts">
+          {{ t.fuenteSitio }}
+        </NButton>
+        <NButton secondary data-testid="omp-terminal" @click="abrirTerminal">
+          {{ t.abrirTerminal }}
+        </NButton>
+      </div>
+      <p class="herr-tenue">{{ t.fuenteAviso }}</p>
       <div class="herr-fila">
         <code class="omp-comando">{{ COMANDO_FUENTE }}</code>
         <NButton size="small" @click="copiarComando">{{ textos.acciones.copiar }}</NButton>

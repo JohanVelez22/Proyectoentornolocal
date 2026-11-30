@@ -187,6 +187,8 @@ export const PARAMETROS_ERROR = {
   // F6: Oh My Posh guiado
   'herramientas.ohmyposh_no_instalado': [],
   'herramientas.ohmyposh_alterado': [],
+  'herramientas.politica_directiva': [],
+  'herramientas.fuente_fallo': [],
   'herramientas.mejora_sin_gpu': [],
   'herramientas.mejora_fallo': [],
   'herramientas.mejora_plazo': ['segundos'],

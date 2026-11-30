@@ -47,6 +47,10 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.politica_directiva':
+        'Kebijakan organisasi menetapkan kebijakan eksekusi PowerShell: tidak dapat diubah dari sini.',
+      'herramientas.fuente_fallo':
+        'Font tidak dapat diinstal. Periksa koneksi internet Anda lalu coba lagi.',
       'doctor.puerto_mismo':
         '{servicio} sudah berjalan di luar WolfCore Dev ({programa}). Anda dapat memakainya apa adanya atau menutupnya agar dikelola WolfCore Dev.',
       'respaldo_nube.carpeta_invalida':
@@ -953,6 +957,27 @@ export const idExtra: TextosParciales = {
         'WolfCore Dev tidak menyertakan kunci, aktivator, atau alat pihak ketiga, dan tidak pernah meminta maupun menyimpan kunci produk.',
     },
     ohMyPosh: {
+      politica: 'Kebijakan eksekusi PowerShell',
+      politicaBloquea: (politica: string) =>
+        `PowerShell tidak mengizinkan profil Anda berjalan (kebijakan saat ini: ${politica}), sehingga Oh My Posh tidak muncul.`,
+      politicaDirectiva:
+        'Kebijakan organisasi Anda menetapkan hal ini: WolfCore Dev tidak dapat mengubahnya.',
+      politicaCorregir: 'Izinkan profil saya (RemoteSigned, hanya pengguna saya)',
+      politicaExplica:
+        'Kebijakan akan diubah menjadi RemoteSigned hanya untuk pengguna Anda (tanpa administrator): skrip Anda sendiri, seperti profil, dapat berjalan, dan skrip yang diunduh dari internet tetap memerlukan tanda tangan. Tidak ada yang diubah pada komputer atau pengguna lain.',
+      politicaSi: 'Ya, ubah untuk pengguna saya',
+      politicaHecha:
+        'Selesai: PowerShell kini dapat menjalankan profil Anda. Buka terminal baru untuk memeriksanya.',
+      politicaSigue:
+        'Kebijakan masih memblokir profil: mungkin aturan lain di komputer yang menetapkannya. Coba di terminal baru.',
+      fuenteInstalar: 'Instal font Meslo',
+      fuenteInstalando: 'Menginstal font…',
+      fuenteInstalada:
+        'Font terinstal. Pilih «MesloLGM Nerd Font» di pengaturan terminal Anda dan buka terminal baru.',
+      fuenteAviso:
+        'Tombol ini mengunduh font Meslo (Nerd Font) dari proyek resmi dengan Oh My Posh sendiri dan menginstalnya hanya untuk pengguna Anda, tanpa administrator. Memerlukan internet.',
+      fuenteSitio: 'Buka nerdfonts.com',
+      abrirTerminal: 'Buka terminal',
       intro:
         'Oh My Posh menampilkan prompt berwarna dengan info Git di PowerShell. WolfCore Dev mengunduhnya dari rilis resmi (dengan checksum terverifikasi) dan hanya menulis satu blok bertanda di profil Anda, lengkap dengan pratinjau dan cadangan.',
       programa: 'Program',
@@ -973,7 +998,7 @@ export const idExtra: TextosParciales = {
       fuenteDetectada: 'Sebuah Nerd Font terpasang di komputer ini.',
       fuenteNo: 'Nerd Font tidak terdeteksi: tanpanya, ikon Oh My Posh tampil sebagai kotak.',
       fuenteGuia:
-        'WolfCore Dev tidak memasang font. Pasang satu untuk pengguna Anda, tanpa administrator: unduh satu (misalnya Meslo LGM) dari nerdfonts.com, buka .ttf lalu klik “Pasang”, atau jalankan perintah di bawah di PowerShell. Lalu pilih di pengaturan terminal Anda.',
+        'Jika Anda ingin melakukannya manual, jalankan perintah ini di PowerShell (tanpa administrator) atau unduh font dari nerdfonts.com. Lalu pilih di pengaturan terminal Anda.',
       nota: 'WolfCore Dev tidak pernah menjalankan profil Anda: hanya menulis blok di antara tanda WolfCore Dev, sisanya tetap sama.',
       hayBloque: 'Profil ini sudah memiliki blok WolfCore Dev.',
     },

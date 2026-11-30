@@ -44,6 +44,9 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'herramientas.politica_directiva':
+        'PowerShell 执行策略由您所在组织的策略设定，无法在此更改。',
+      'herramientas.fuente_fallo': '无法安装字体。请检查网络连接后重试。',
       'doctor.puerto_mismo':
         '{servicio} 已在 WolfCore Dev 之外运行（{programa}）。您可以直接使用它，也可以关闭它，让 WolfCore Dev 来管理。',
       'respaldo_nube.carpeta_invalida':
@@ -858,6 +861,23 @@ export const zhExtra: TextosParciales = {
       sinClaves: 'WolfCore Dev 不包含密钥、激活工具或第三方工具，也从不索取或保存产品密钥。',
     },
     ohMyPosh: {
+      politica: 'PowerShell 执行策略',
+      politicaBloquea: (politica: string) =>
+        `PowerShell 不允许运行您的配置文件（当前策略：${politica}），因此不会显示 Oh My Posh。`,
+      politicaDirectiva: '此策略由您所在组织的组策略设定：WolfCore Dev 无法更改。',
+      politicaCorregir: '允许我的配置文件（RemoteSigned，仅限当前用户）',
+      politicaExplica:
+        '策略将仅对您的用户（无需管理员）改为 RemoteSigned：您自己的脚本（如配置文件）可以运行，从互联网下载的脚本仍需签名。不会更改计算机或其他用户的任何设置。',
+      politicaSi: '是，为我的用户更改',
+      politicaHecha: '完成：PowerShell 现在可以运行您的配置文件。请打开新的终端进行检查。',
+      politicaSigue: '该策略仍在阻止配置文件：可能是计算机上的其他规则所致。请在新的终端中再试。',
+      fuenteInstalar: '安装 Meslo 字体',
+      fuenteInstalando: '正在安装字体…',
+      fuenteInstalada: '字体已安装。请在终端设置中选择“MesloLGM Nerd Font”，然后打开新的终端。',
+      fuenteAviso:
+        '该按钮通过 Oh My Posh 本身从官方项目下载 Meslo 字体（Nerd Font），并仅为您的用户安装，无需管理员。需要联网。',
+      fuenteSitio: '打开 nerdfonts.com',
+      abrirTerminal: '打开终端',
       intro:
         'Oh My Posh 会在 PowerShell 中显示带颜色和 Git 信息的提示符。WolfCore Dev 从其官方发布版下载（已校验指纹），并且只在您的配置文件中写入一个带标记的代码块，提供预览和备份。',
       programa: '程序',
@@ -878,7 +898,7 @@ export const zhExtra: TextosParciales = {
       fuenteDetectada: '此电脑已安装 Nerd Font。',
       fuenteNo: '未检测到 Nerd Font：没有它，Oh My Posh 的图标会显示为方框。',
       fuenteGuia:
-        'WolfCore Dev 不会安装字体。请为您的用户安装一个（无需管理员权限）：从 nerdfonts.com 下载（例如 Meslo LGM），打开 .ttf 并点击“安装”，或在 PowerShell 中运行下面的命令。然后在终端设置中选择它。',
+        '如果您想手动操作，请在 PowerShell 中运行此命令（无需管理员），或从 nerdfonts.com 下载字体。然后在终端设置中选择该字体。',
       nota: 'WolfCore Dev 从不运行您的配置文件：它只在 WolfCore Dev 标记之间写入代码块，其余内容保持不变。',
       hayBloque: '此配置文件已包含 WolfCore Dev 代码块。',
     },

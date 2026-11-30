@@ -45,6 +45,10 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.politica_directiva':
+        'PowerShell の実行ポリシーは組織のポリシーで設定されているため、ここでは変更できません。',
+      'herramientas.fuente_fallo':
+        'フォントをインストールできませんでした。インターネット接続を確認して、もう一度お試しください。',
       'doctor.puerto_mismo':
         '{servicio} は WolfCore Dev の外ですでに起動しています（{programa}）。そのまま使うか、閉じて WolfCore Dev に管理させてください。',
       'respaldo_nube.carpeta_invalida':
@@ -975,6 +979,27 @@ export const jaExtra: TextosParciales = {
         'WolfCore Dev にはキー、アクティベーター、サードパーティ製ツールは含まれず、プロダクトキーの入力要求も保存も行いません。',
     },
     ohMyPosh: {
+      politica: 'PowerShell の実行ポリシー',
+      politicaBloquea: (politica: string) =>
+        `PowerShell がプロファイルの実行を許可していないため（現在のポリシー: ${politica}）、Oh My Posh は表示されません。`,
+      politicaDirectiva:
+        'このポリシーは組織のグループ ポリシーで設定されているため、WolfCore Dev では変更できません。',
+      politicaCorregir: '自分のプロファイルを許可する（RemoteSigned、自分のユーザーのみ）',
+      politicaExplica:
+        'ポリシーは、お使いのユーザーに対してのみ（管理者権限なしで）RemoteSigned に変更されます。プロファイルなどご自身のスクリプトは実行でき、インターネットからダウンロードしたスクリプトには引き続き署名が必要です。コンピューターや他のユーザーの設定は変更されません。',
+      politicaSi: 'はい、自分のユーザーに対して変更する',
+      politicaHecha:
+        '完了: PowerShell でプロファイルを実行できるようになりました。新しいターミナルを開いて確認してください。',
+      politicaSigue:
+        'ポリシーが引き続きプロファイルをブロックしています。コンピューターの別の規則が設定している可能性があります。新しいターミナルでお試しください。',
+      fuenteInstalar: 'Meslo フォントをインストール',
+      fuenteInstalando: 'フォントをインストール中…',
+      fuenteInstalada:
+        'フォントをインストールしました。ターミナルの設定で「MesloLGM Nerd Font」を選び、新しいターミナルを開いてください。',
+      fuenteAviso:
+        'このボタンは Oh My Posh 自身で公式プロジェクトから Meslo フォント（Nerd Font）をダウンロードし、管理者権限なしで自分のユーザーにのみインストールします。インターネット接続が必要です。',
+      fuenteSitio: 'nerdfonts.com を開く',
+      abrirTerminal: 'ターミナルを開く',
       intro:
         'Oh My Posh は PowerShell に色付きで Git 情報を表示するプロンプトです。WolfCore Dev は公式リリースからダウンロードし（ハッシュ検証済み）、プロファイルにはマーク付きのブロックを 1 つだけ書き込みます。プレビューとバックアップ付きです。',
       programa: 'プログラム',
@@ -996,7 +1021,7 @@ export const jaExtra: TextosParciales = {
       fuenteDetectada: 'このコンピューターには Nerd Font がインストールされています。',
       fuenteNo: 'Nerd Font が見つかりません。ないと Oh My Posh のアイコンが四角で表示されます。',
       fuenteGuia:
-        'WolfCore Dev はフォントをインストールしません。管理者権限なしで、ご自身のユーザーにインストールしてください。nerdfonts.com から（例：Meslo LGM）ダウンロードして .ttf を開き「インストール」をクリックするか、下のコマンドを PowerShell で実行します。その後、ターミナルの設定で選択してください。',
+        '手動で行う場合は、PowerShell で次のコマンドを実行する（管理者権限は不要）か、nerdfonts.com からフォントをダウンロードしてください。その後、ターミナルの設定でそのフォントを選びます。',
       nota: 'WolfCore Dev はプロファイルを実行しません。WolfCore Dev のマークの間にブロックを書き込むだけで、ほかは変更しません。',
       hayBloque: 'このプロファイルにはすでに WolfCore Dev のブロックがあります。',
     },

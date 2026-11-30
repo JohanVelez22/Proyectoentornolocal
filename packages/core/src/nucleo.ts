@@ -409,7 +409,15 @@ import {
   type IdPerfilPowerShell,
   type VistaOhMyPosh,
 } from './herramientas/ohMyPosh';
-import { carpetaDocumentos, fuentesInstaladas, hayNerdFont } from './plataforma/ohMyPoshWin';
+import {
+  carpetaDocumentos,
+  fuentesInstaladas,
+  hayNerdFont,
+  instalarFuenteMeslo,
+  leerPolitica,
+  ponerPoliticaCurrentUser,
+  type EstadoPolitica,
+} from './plataforma/ohMyPoshWin';
 import type { EdicionWindows } from './plataforma/edicionWin';
 import type { ResultadoWsl } from './plataforma/wslWin';
 import { Wsl } from './wsl/wsl';
@@ -2999,6 +3007,13 @@ export class Nucleo {
         (await this.plataforma.terminalesInstaladas()).some((x) => x.id === 'pwsh'),
       fuentes: () => fuentesInstaladas(process.env),
       hayNerdFont,
+      politica: () => leerPolitica(process.env),
+      ponerPolitica: () => ponerPoliticaCurrentUser(process.env),
+      instalarFuente: (exe) => instalarFuenteMeslo(exe),
+      abrirTerminal: async () =>
+        this.plataforma.abrirTerminal(this.plataforma.carpetaInicio(), {
+          terminal: (await this.config.leer()).herramientas.terminal,
+        }),
     });
     return this.ohMyPoshServ;
   }
@@ -3070,6 +3085,20 @@ export class Nucleo {
       );
     }
     await this.instalador.instalar(v);
+  }
+
+  /** Política de ejecución: solo RemoteSigned en CurrentUser, con confirmación, sin administrador. */
+  ohMyPoshCorregirPolitica(confirmado: boolean): Promise<EstadoPolitica | null> {
+    return this.ohMyPosh().corregirPolitica(confirmado);
+  }
+
+  /** `oh-my-posh font install meslo` con el programa verificado (por usuario, sin administrador). */
+  ohMyPoshInstalarFuente(confirmado: boolean): Promise<void> {
+    return this.ohMyPosh().instalarFuente(confirmado);
+  }
+
+  ohMyPoshAbrirTerminal(): Promise<void> {
+    return this.ohMyPosh().abrirTerminal();
   }
 
   ohMyPoshVista(perfil: IdPerfilPowerShell, accion: AccionOhMyPosh): Promise<VistaOhMyPosh> {

@@ -55,6 +55,10 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'herramientas.politica_directiva':
+        'Zasady wykonywania programu PowerShell ustawia polityka organizacji: nie można ich tu zmienić.',
+      'herramientas.fuente_fallo':
+        'Nie udało się zainstalować czcionki. Proszę sprawdzić połączenie z internetem i spróbować ponownie.',
       'doctor.puerto_mismo':
         '{servicio} jest już uruchomiony poza WolfCore Dev ({programa}). Można go używać bez zmian albo zamknąć, aby zarządzał nim WolfCore Dev.',
       'respaldo_nube.carpeta_invalida':
@@ -997,6 +1001,27 @@ export const plExtra: TextosParciales = {
         'WolfCore Dev nie zawiera kluczy, aktywatorów ani narzędzi innych firm i nigdy nie prosi o klucze produktu ani ich nie zapisuje.',
     },
     ohMyPosh: {
+      politica: 'Zasady wykonywania programu PowerShell',
+      politicaBloquea: (politica: string) =>
+        `PowerShell nie pozwala uruchomić Pana/Pani profilu (obecne zasady: ${politica}), dlatego Oh My Posh się nie pojawia.`,
+      politicaDirectiva:
+        'Te zasady ustawia polityka Pana/Pani organizacji: WolfCore Dev nie może ich zmienić.',
+      politicaCorregir: 'Zezwól na mój profil (RemoteSigned, tylko mój użytkownik)',
+      politicaExplica:
+        'Zasady zostaną zmienione na RemoteSigned tylko dla Pana/Pani użytkownika (bez administratora): własne skrypty, takie jak profil, będą mogły się uruchamiać, a skrypty pobrane z internetu nadal będą wymagać podpisu. Nic na komputerze ani u innych użytkowników nie zostanie zmienione.',
+      politicaSi: 'Tak, zmień dla mojego użytkownika',
+      politicaHecha:
+        'Gotowe: PowerShell może już uruchomić Pana/Pani profil. Proszę otworzyć nowy terminal, aby to sprawdzić.',
+      politicaSigue:
+        'Zasady nadal blokują profil: może je ustawiać inna reguła komputera. Proszę spróbować w nowym terminalu.',
+      fuenteInstalar: 'Zainstaluj czcionkę Meslo',
+      fuenteInstalando: 'Instalowanie czcionki…',
+      fuenteInstalada:
+        'Czcionka zainstalowana. Proszę wybrać „MesloLGM Nerd Font” w ustawieniach terminala i otworzyć nowy terminal.',
+      fuenteAviso:
+        'Przycisk pobiera czcionkę Meslo (Nerd Font) z oficjalnego projektu za pomocą samego Oh My Posh i instaluje ją tylko dla Pana/Pani użytkownika, bez administratora. Wymaga internetu.',
+      fuenteSitio: 'Otwórz nerdfonts.com',
+      abrirTerminal: 'Otwórz terminal',
       intro:
         'Oh My Posh pokazuje w PowerShellu kolorowy monit z informacjami o Git. WolfCore Dev pobiera go z oficjalnego wydania (ze zweryfikowanym skrótem) i zapisuje w Pana/Pani profilu tylko jeden oznaczony blok, z podglądem i kopią zapasową.',
       programa: 'Program',
@@ -1018,7 +1043,7 @@ export const plExtra: TextosParciales = {
       fuenteDetectada: 'Na tym komputerze jest zainstalowana czcionka Nerd Font.',
       fuenteNo: 'Nie wykryto czcionki Nerd Font: bez niej ikony Oh My Posh wyglądają jak kwadraty.',
       fuenteGuia:
-        'WolfCore Dev nie instaluje czcionek. Proszę zainstalować jedną dla swojego użytkownika, bez uprawnień administratora: pobrać ją (np. Meslo LGM) z nerdfonts.com, otworzyć plik .ttf i kliknąć „Zainstaluj” albo uruchomić poniższe polecenie w PowerShellu. Następnie wybrać ją w ustawieniach terminala.',
+        'Jeśli woli Pan/Pani zrobić to ręcznie, proszę uruchomić to polecenie w PowerShell (bez administratora) lub pobrać czcionkę z nerdfonts.com. Następnie wybrać ją w ustawieniach terminala.',
       nota: 'WolfCore Dev nigdy nie uruchamia Pana/Pani profilu: zapisuje tylko blok między znacznikami WolfCore Dev, a reszta zostaje bez zmian.',
       hayBloque: 'Ten profil ma już blok WolfCore Dev.',
     },

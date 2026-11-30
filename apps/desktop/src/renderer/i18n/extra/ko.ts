@@ -44,6 +44,10 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.politica_directiva':
+        '조직 정책이 PowerShell 실행 정책을 지정하므로 여기서는 변경할 수 없습니다.',
+      'herramientas.fuente_fallo':
+        '글꼴을 설치하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.',
       'doctor.puerto_mismo':
         '{servicio}이(가) 이미 WolfCore Dev 밖에서 실행 중입니다({programa}). 그대로 사용하거나 닫아서 WolfCore Dev가 관리하도록 하실 수 있습니다.',
       'respaldo_nube.carpeta_invalida':
@@ -942,6 +946,27 @@ export const koExtra: TextosParciales = {
         'WolfCore Dev에는 키, 활성화 도구, 제3자 도구가 포함되어 있지 않으며 제품 키를 요청하거나 저장하지 않습니다.',
     },
     ohMyPosh: {
+      politica: 'PowerShell 실행 정책',
+      politicaBloquea: (politica: string) =>
+        `PowerShell이 프로필 실행을 허용하지 않아(현재 정책: ${politica}) Oh My Posh가 표시되지 않습니다.`,
+      politicaDirectiva:
+        '조직의 그룹 정책이 이 설정을 지정하므로 WolfCore Dev에서 변경할 수 없습니다.',
+      politicaCorregir: '내 프로필 허용(RemoteSigned, 내 사용자만)',
+      politicaExplica:
+        '정책이 관리자 권한 없이 현재 사용자에게만 RemoteSigned로 변경됩니다. 프로필 같은 직접 만든 스크립트는 실행할 수 있고, 인터넷에서 받은 스크립트는 계속 서명이 필요합니다. 컴퓨터나 다른 사용자의 설정은 변경되지 않습니다.',
+      politicaSi: '예, 내 사용자에게 변경',
+      politicaHecha:
+        '완료: 이제 PowerShell이 프로필을 실행할 수 있습니다. 새 터미널을 열어 확인하세요.',
+      politicaSigue:
+        '정책이 여전히 프로필을 차단합니다. 컴퓨터의 다른 규칙이 지정했을 수 있습니다. 새 터미널에서 다시 시도하세요.',
+      fuenteInstalar: 'Meslo 글꼴 설치',
+      fuenteInstalando: '글꼴 설치 중…',
+      fuenteInstalada:
+        "글꼴을 설치했습니다. 터미널 설정에서 'MesloLGM Nerd Font'를 선택하고 새 터미널을 여세요.",
+      fuenteAviso:
+        '이 버튼은 Oh My Posh로 공식 프로젝트에서 Meslo 글꼴(Nerd Font)을 내려받아 관리자 권한 없이 현재 사용자에게만 설치합니다. 인터넷이 필요합니다.',
+      fuenteSitio: 'nerdfonts.com 열기',
+      abrirTerminal: '터미널 열기',
       intro:
         'Oh My Posh는 PowerShell에 색상과 Git 정보가 있는 프롬프트를 표시합니다. WolfCore Dev는 공식 릴리스에서 내려받고(체크섬 검증됨), 프로필에는 표시된 블록 하나만 기록하며 미리보기와 백업을 제공합니다.',
       programa: '프로그램',
@@ -962,7 +987,7 @@ export const koExtra: TextosParciales = {
       fuenteDetectada: '이 컴퓨터에 Nerd Font가 설치되어 있습니다.',
       fuenteNo: 'Nerd Font를 찾지 못했습니다. 없으면 Oh My Posh 아이콘이 네모로 표시됩니다.',
       fuenteGuia:
-        'WolfCore Dev는 글꼴을 설치하지 않습니다. 관리자 권한 없이 사용자 계정에 설치해 주세요. nerdfonts.com에서 하나(예: Meslo LGM)를 내려받아 .ttf를 열고 “설치”를 누르거나, 아래 명령을 PowerShell에서 실행하세요. 그런 다음 터미널 설정에서 선택하세요.',
+        '직접 하시려면 PowerShell(관리자 권한 없이)에서 이 명령을 실행하거나 nerdfonts.com에서 글꼴을 내려받으세요. 그런 다음 터미널 설정에서 선택하세요.',
       nota: 'WolfCore Dev는 프로필을 절대 실행하지 않습니다. WolfCore Dev 표시 사이에 블록만 기록하고 나머지는 그대로 둡니다.',
       hayBloque: '이 프로필에는 이미 WolfCore Dev 블록이 있습니다.',
     },

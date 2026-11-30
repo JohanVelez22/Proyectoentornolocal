@@ -221,6 +221,7 @@ export * from './herramientas/redimensionar';
 export * from './herramientas/svgGuardar';
 export * from './herramientas/mejoraIa';
 export * from './herramientas/ohMyPosh';
+export type { EstadoPolitica } from './plataforma/ohMyPoshWin';
 export * from './region/simular';
 export * from './wsl/wsl';
 export type { DistroWsl, EstadoWsl, ResultadoWsl } from './plataforma/wslWin';

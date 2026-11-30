@@ -2223,6 +2223,20 @@ const TABLA: Record<RutaIpc, Manejador> = {
       true,
     );
   },
+  // Política de ejecución y fuente (G1): solo con `confirmado === true` exacto.
+  'herramientas.ohMyPoshCorregirPolitica': (n, _s, confirmado) => {
+    if (confirmado !== true) {
+      throw new ErrorWolf('ia.reglas_sin_confirmar', 'Confirme que quiere cambiar la política.');
+    }
+    return n.ohMyPoshCorregirPolitica(true);
+  },
+  'herramientas.ohMyPoshInstalarFuente': (n, _s, confirmado) => {
+    if (confirmado !== true) {
+      throw new ErrorWolf('ia.reglas_sin_confirmar', 'Confirme que quiere instalar la fuente.');
+    }
+    return n.ohMyPoshInstalarFuente(true);
+  },
+  'herramientas.ohMyPoshAbrirTerminal': (n) => n.ohMyPoshAbrirTerminal(),
   'herramientas.mejoraInstalar': (n) => n.mejoraInstalar(),
   'herramientas.mejoraEjecutar': (n, _s, bytes, factor, modo) =>
     n.mejoraEjecutar({

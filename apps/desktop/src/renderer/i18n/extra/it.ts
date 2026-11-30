@@ -49,6 +49,10 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.politica_directiva':
+        'Un criterio della sua organizzazione imposta i criteri di esecuzione di PowerShell: non si possono cambiare da qui.',
+      'herramientas.fuente_fallo':
+        'Impossibile installare il font. Verifichi la connessione a Internet e riprovi.',
       'doctor.puerto_mismo':
         '{servicio} è già aperto fuori da WolfCore Dev ({programa}). Può usarlo così com’è oppure chiuderlo perché lo gestisca WolfCore Dev.',
       'respaldo_nube.carpeta_invalida':
@@ -1003,6 +1007,27 @@ export const itExtra: TextosParciales = {
         'WolfCore Dev non include chiavi, attivatori né strumenti di terze parti e non chiede né conserva mai chiavi del prodotto.',
     },
     ohMyPosh: {
+      politica: 'Criteri di esecuzione di PowerShell',
+      politicaBloquea: (politica: string) =>
+        `PowerShell non consente di eseguire il suo profilo (criterio attuale: ${politica}), quindi Oh My Posh non compare.`,
+      politicaDirectiva:
+        'Un criterio della sua organizzazione imposta questa regola: WolfCore Dev non può modificarla.',
+      politicaCorregir: 'Consenti il mio profilo (RemoteSigned, solo il mio utente)',
+      politicaExplica:
+        'Il criterio passerà a RemoteSigned solo per il suo utente (senza amministratore): i suoi script, come il profilo, potranno essere eseguiti e gli script scaricati da Internet continueranno a richiedere una firma. Non viene toccato nulla del computer né degli altri utenti.',
+      politicaSi: 'Sì, modificala per il mio utente',
+      politicaHecha:
+        'Fatto: PowerShell ora può eseguire il suo profilo. Apra un nuovo terminale per verificare.',
+      politicaSigue:
+        "Il criterio continua a bloccare il profilo: forse un'altra regola del computer lo imposta. Provi in un nuovo terminale.",
+      fuenteInstalar: 'Installa il font Meslo',
+      fuenteInstalando: 'Installazione del font…',
+      fuenteInstalada:
+        'Font installato. Scelga «MesloLGM Nerd Font» nelle impostazioni del terminale e apra un nuovo terminale.',
+      fuenteAviso:
+        'Il pulsante scarica il font Meslo (Nerd Font) dal progetto ufficiale con lo stesso Oh My Posh e lo installa solo per il suo utente, senza amministratore. Serve Internet.',
+      fuenteSitio: 'Apri nerdfonts.com',
+      abrirTerminal: 'Apri terminale',
       intro:
         'Oh My Posh mostra in PowerShell un prompt colorato con informazioni su Git. WolfCore Dev lo scarica dalla release ufficiale (con impronta verificata) e scrive solo un blocco contrassegnato nel suo profilo, con anteprima e copia.',
       programa: 'Programma',
@@ -1023,7 +1048,7 @@ export const itExtra: TextosParciales = {
       fuenteDetectada: 'Su questo computer è installata una Nerd Font.',
       fuenteNo: 'Nessuna Nerd Font rilevata: senza, le icone di Oh My Posh appaiono come quadrati.',
       fuenteGuia:
-        'WolfCore Dev non installa font. Ne installi uno per il suo utente, senza amministratore: scarichi un font (per esempio Meslo LGM) da nerdfonts.com, apra il .ttf e faccia clic su «Installa», oppure esegua il comando qui sotto in PowerShell. Poi lo scelga nelle impostazioni del terminale.',
+        'Se preferisce farlo a mano, esegua questo comando in PowerShell (senza amministratore) o scarichi un font da nerdfonts.com. Poi lo scelga nelle impostazioni del terminale.',
       nota: 'WolfCore Dev non esegue mai il suo profilo: scrive solo il blocco tra i contrassegni di WolfCore Dev e il resto resta uguale.',
       hayBloque: 'Questo profilo ha già il blocco di WolfCore Dev.',
     },

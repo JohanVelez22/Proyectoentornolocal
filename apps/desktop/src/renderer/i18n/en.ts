@@ -101,6 +101,10 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'herramientas.politica_directiva':
+        'An organization policy sets the PowerShell execution policy: it cannot be changed from here.',
+      'herramientas.fuente_fallo':
+        'The font could not be installed. Check your internet connection and try again.',
       'doctor.puerto_mismo':
         '{servicio} is already running outside WolfCore Dev ({programa}). You can use it as it is, or close it so WolfCore Dev manages it.',
       'herramientas.mejora_sin_gpu':
@@ -4097,6 +4101,26 @@ export const en: Textos = {
         'WolfCore Dev includes no keys, activators or third-party tools, and never asks for or stores product keys.',
     },
     ohMyPosh: {
+      politica: 'PowerShell execution policy',
+      politicaBloquea: (politica: string) =>
+        `PowerShell does not let your profile run (current policy: ${politica}), so Oh My Posh does not appear.`,
+      politicaDirectiva:
+        'A policy from your organization sets this: WolfCore Dev cannot change it.',
+      politicaCorregir: 'Allow my profile (RemoteSigned, my user only)',
+      politicaExplica:
+        'The policy will change to RemoteSigned for your user only (no administrator): your own scripts, such as the profile, will be able to run, and scripts downloaded from the internet will still require a signature. Nothing on the computer or for other users is touched.',
+      politicaSi: 'Yes, change it for my user',
+      politicaHecha: 'Done: PowerShell can now run your profile. Open a new terminal to check.',
+      politicaSigue:
+        'The policy still blocks the profile: another rule on the computer may set it. Try in a new terminal.',
+      fuenteInstalar: 'Install Meslo font',
+      fuenteInstalando: 'Installing font…',
+      fuenteInstalada:
+        'Font installed. Choose “MesloLGM Nerd Font” in your terminal settings and open a new terminal.',
+      fuenteAviso:
+        'The button downloads the Meslo font (Nerd Font) from the official project using Oh My Posh itself and installs it for your user only, without administrator. It needs internet.',
+      fuenteSitio: 'Open nerdfonts.com',
+      abrirTerminal: 'Open terminal',
       intro:
         'Oh My Posh shows a colorful prompt with Git info in PowerShell. WolfCore Dev downloads it from its official release (with a verified checksum) and only writes one marked block in your profile, with a preview and a backup.',
       programa: 'Program',
@@ -4118,7 +4142,7 @@ export const en: Textos = {
       fuenteDetectada: 'A Nerd Font is installed on this computer.',
       fuenteNo: 'No Nerd Font was detected: without one, Oh My Posh icons show as boxes.',
       fuenteGuia:
-        'WolfCore Dev does not install fonts. Install one for your user, without administrator rights: download one (for example Meslo LGM) from nerdfonts.com, open the .ttf and click “Install”, or run the command below in PowerShell. Then pick it in your terminal settings.',
+        'If you prefer to do it by hand, run this command in PowerShell (no administrator) or download a font from nerdfonts.com. Then choose it in your terminal settings.',
       nota: 'WolfCore Dev never runs your profile: it only writes the block between the WolfCore Dev marks and leaves everything else as it was.',
       hayBloque: 'This profile already has the WolfCore Dev block.',
     },
