@@ -48,6 +48,10 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'ia.reglas_bloque_alterado':
+        'WolfCore Dev bloğu (işaretleri arasındaki) buradan değiştirilemez, kaldırılamaz veya eklenemez: yalnızca dışındakini düzenleyin.',
+      'ia.reglas_secreto':
+        'Yeni metin bir anahtar veya gizli bilgi içeriyor gibi: kaydedilmedi. Bu dosyalar genellikle depoya gönderilir.',
       'ia.plantillas_invalidas':
         'Şablon dosyası geçerli değil veya olmaması gereken bir şey içeriyor (anahtar, güvensiz adres ya da fazla alanlar): hiçbir şey içe aktarılmadı.',
       'ia.plantillas_sin_confirmar': 'Sağlayıcı şablonlarını içe aktarmak istediğinizi onaylayın.',
@@ -668,6 +672,16 @@ export const trExtra: TextosParciales = {
       reglas: 'Kurallar',
     },
     reglas: {
+      modoEditar: 'Dosyayı düzenle',
+      editarAyuda:
+        'Burada dosyanın geri kalanını değiştirebilirsiniz. WolfCore Dev bloğu (işaretleri arasındaki) düzenlenemez: olduğu gibi kalır. Değişiklikler gösterilir ve yazmadan önce tarihli bir kopya kaydedilir.',
+      abrirEditar: 'Düzenlemek için aç',
+      estadoExiste: (kb: string) => `Var · ${kb}`,
+      estadoNuevo: 'Yok: kaydedilirken oluşturulacak',
+      estadoBloque: 'WolfCore Dev bloğuyla',
+      estadoRoto: 'WolfCore Dev işaretleri bozuk: elle düzeltin',
+      guardarCambios: 'Değişiklikleri kaydet',
+      editorEtiqueta: 'Dosya içeriği',
       titulo: 'Bir proje için YZ kuralları',
       intro:
         'WolfCore Dev kurallarını YZ aracılarının okuduğu dosyaya yazar. Yalnızca WolfCore Dev işaretleri arasındaki blok değişir: kendi içeriğinize dokunulmaz ve önce tarihli bir kopya kaydedilir.',

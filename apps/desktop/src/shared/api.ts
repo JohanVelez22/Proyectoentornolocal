@@ -146,6 +146,8 @@ import type {
   CompatibilidadEtiquetada,
   PlantillaProveedor,
   SaludProveedorIa,
+  EstadoArchivoReglas,
+  ReglasEditables,
   EtiquetaModelo,
   CapacidadModelo,
   InfoDescargaOllama,
@@ -479,6 +481,8 @@ export type {
   CompatibilidadEtiquetada,
   PlantillaProveedor,
   SaludProveedorIa,
+  EstadoArchivoReglas,
+  ReglasEditables,
   EtiquetaModelo,
   CapacidadModelo,
   InfoDescargaOllama,
@@ -1318,6 +1322,29 @@ export interface ApiEntorno {
       idioma: IdiomaReglas,
       opciones: { huella: string; confirmado: true; modo?: ModoReglas },
     ): Promise<{ respaldo: boolean; accion: AccionReglas }>;
+    /** Qué archivos de reglas hay en el proyecto (CLAUDE.md, AGENTS.md, .cursorrules…); solo lee. */
+    reglasEstado(sitioId: string): Promise<EstadoArchivoReglas[]>;
+    /** Abre un archivo de reglas para editarlo: texto con LF y la huella para detectar cambios por fuera. */
+    reglasLeer(sitioId: string, archivo: ArchivoReglas): Promise<ReglasEditables>;
+    /** Vista previa de una edición (el bloque de WolfCore Dev no se puede tocar; sin claves nuevas). */
+    reglasEdicionVistaPrevia(
+      sitioId: string,
+      archivo: ArchivoReglas,
+      texto: string,
+    ): Promise<{
+      existe: boolean;
+      sinCambios: boolean;
+      lineas: VistaPreviaReglas['lineas'];
+      huella: string;
+      baseHuella: string;
+    }>;
+    /** Guarda la edición con copia con fecha; exige confirmado, la huella y la del archivo al abrirlo. */
+    reglasEdicionEscribir(
+      sitioId: string,
+      archivo: ArchivoReglas,
+      texto: string,
+      opciones: { huella: string; confirmado: true; baseHuella?: string },
+    ): Promise<{ respaldo: boolean; accion: 'crear' | 'reemplazar' | 'sin_cambios' }>;
     /** Combos de IA (proveedor, modelo, agente). Nunca llevan claves. */
     /** Salud medida en esta sesión de cada proveedor (latencia y fallos); sin enviar datos reales. */
     salud(): Promise<SaludProveedorIa[]>;
@@ -2518,6 +2545,10 @@ export const RUTAS_IPC = [
   'ia.escribirEnv',
   'ia.reglasVistaPrevia',
   'ia.reglasEscribir',
+  'ia.reglasEstado',
+  'ia.reglasLeer',
+  'ia.reglasEdicionVistaPrevia',
+  'ia.reglasEdicionEscribir',
   'ia.salud',
   'ia.combos',
   'ia.guardarCombo',

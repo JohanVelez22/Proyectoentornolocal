@@ -44,6 +44,9 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'ia.reglas_bloque_alterado':
+        'WolfCore Dev 的块（在其标记之间）不能在此更改、删除或添加：请只编辑其外部的内容。',
+      'ia.reglas_secreto': '新文本似乎包含密钥或机密：不予保存。这类文件通常会提交到仓库。',
       'ia.plantillas_invalidas':
         '模板文件无效或含有不应出现的内容（密钥、不安全地址或多余字段）：未导入任何内容。',
       'ia.plantillas_sin_confirmar': '请确认要导入提供商模板。',
@@ -577,6 +580,16 @@ export const zhExtra: TextosParciales = {
       reglas: '规则',
     },
     reglas: {
+      modoEditar: '编辑文件',
+      editarAyuda:
+        '这里可以修改文件的其余部分。WolfCore Dev 的块（在其标记之间）不可编辑，保持原样。写入前会显示更改并保存带日期的副本。',
+      abrirEditar: '打开进行编辑',
+      estadoExiste: (kb: string) => `已存在 · ${kb}`,
+      estadoNuevo: '不存在：保存时将创建',
+      estadoBloque: '含 WolfCore Dev 块',
+      estadoRoto: 'WolfCore Dev 标记已损坏：请手动修复',
+      guardarCambios: '保存更改',
+      editorEtiqueta: '文件内容',
       titulo: '项目的 AI 规则',
       intro:
         '将 WolfCore Dev 的规则写入 AI 智能体读取的文件。只会更改 WolfCore Dev 标记之间的区块：您自己的内容不会被改动，并且会先保存一份带日期的副本。',

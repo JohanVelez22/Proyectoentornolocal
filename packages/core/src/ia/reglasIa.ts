@@ -4,10 +4,19 @@ import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import { escribirAtomico } from '../sitios/urlbase';
 import { respaldar, validarSitio } from './envIa';
+import { enmascararSecretos } from '../patronesSecretos';
 import { errorIa } from './errores';
 
 /** Archivos de reglas que se pueden escribir en un proyecto (lista cerrada). */
-export const ARCHIVOS_REGLAS = ['AGENTS.md', 'CLAUDE.md', '.cursor/rules/wolfcore.mdc'] as const;
+export const ARCHIVOS_REGLAS = [
+  'AGENTS.md',
+  'CLAUDE.md',
+  'GEMINI.md',
+  '.cursorrules',
+  '.windsurfrules',
+  '.github/copilot-instructions.md',
+  '.cursor/rules/wolfcore.mdc',
+] as const;
 export type ArchivoReglas = (typeof ARCHIVOS_REGLAS)[number];
 export type IdiomaReglas = 'es' | 'en';
 
@@ -315,4 +324,145 @@ export async function escribirReglas(
     }
   }
   return { respaldo, accion: r.accion };
+}
+
+export interface EstadoArchivoReglas {
+  archivo: ArchivoReglas;
+  existe: boolean;
+  bytes: number;
+  /** `si`: trae el bloque de WolfCore Dev; `roto`: marcas incompletas o repetidas; `no`: sin bloque. */
+  bloque: 'si' | 'no' | 'roto';
+}
+
+/** Qué archivos de reglas hay en el proyecto (solo lectura; lo ilegible cuenta como inexistente). */
+export async function estadoReglas(carpeta: string): Promise<EstadoArchivoReglas[]> {
+  const res: EstadoArchivoReglas[] = [];
+  for (const archivo of ARCHIVOS_REGLAS) {
+    let texto: string | null = null;
+    try {
+      texto = await leerReglas(carpeta, archivo);
+    } catch {
+      texto = null;
+    }
+    if (texto === null) {
+      res.push({ archivo, existe: false, bytes: 0, bloque: 'no' });
+      continue;
+    }
+    let bloque: EstadoArchivoReglas['bloque'];
+    try {
+      bloque = ubicarBloque(texto.replace(BOM, '').split(/\r?\n/), archivo) === null ? 'no' : 'si';
+    } catch {
+      bloque = 'roto';
+    }
+    res.push({ archivo, existe: true, bytes: Buffer.byteLength(texto, 'utf8'), bloque });
+  }
+  return res;
+}
+
+export interface ReglasEditables {
+  existe: boolean;
+  /** Texto con saltos LF y sin BOM (el editor trabaja así; al guardar se restauran). */
+  texto: string;
+  /** Huella del archivo tal como está en disco (de nada si no existe): detecta cambios por fuera. */
+  baseHuella: string;
+}
+
+/** Abre el archivo para editarlo en la app. */
+export async function leerReglasEditables(
+  carpeta: string,
+  archivo: ArchivoReglas,
+): Promise<ReglasEditables> {
+  const actual = await leerReglas(carpeta, archivo);
+  return {
+    existe: actual !== null,
+    texto: (actual ?? '').replace(BOM, '').replace(/\r\n/g, '\n'),
+    baseHuella: huellaReglas(actual ?? ''),
+  };
+}
+
+/**
+ * Texto final de una edición hecha en la app. Reglas: el bloque de WolfCore Dev (entre sus marcas)
+ * no se toca (si el archivo lo tenía queda idéntico; si no lo tenía, no se puede inventar uno); no
+ * se acepta una clave o secreto nuevo; ni caracteres NUL ni más de 1 MiB. Se conservan el BOM y el
+ * fin de línea del archivo original.
+ */
+export function prepararEdicionReglas(
+  actual: string | null,
+  nuevo: string,
+  archivo: ArchivoReglas,
+): { texto: string } {
+  if (typeof nuevo !== 'string' || nuevo.includes(String.fromCharCode(0))) {
+    throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: texto', { campo: 'texto' });
+  }
+  if (Buffer.byteLength(nuevo, 'utf8') > MAX_BYTES_REGLAS) {
+    throw errorIa('ia.reglas_demasiado_grande', { archivo });
+  }
+  const bom = actual?.startsWith(BOM) ? BOM : '';
+  const cuerpoActual = (actual ?? '').slice(bom.length);
+  const eol = cuerpoActual.includes('\r\n') ? '\r\n' : '\n';
+  const lineasActual = cuerpoActual.split(/\r?\n/);
+  const lineasNuevo = nuevo.replace(/\r\n/g, '\n').split('\n');
+  // El bloque de WolfCore Dev, idéntico o ausente en los dos.
+  const bActual = actual === null ? null : ubicarBloque(lineasActual, archivo);
+  const bNuevo = ubicarBloque(lineasNuevo, archivo);
+  const textoBloque = (l: string[], b: { ini: number; fin: number } | null): string =>
+    b === null ? '' : l.slice(b.ini, b.fin + 1).join('\n');
+  if (textoBloque(lineasActual, bActual) !== textoBloque(lineasNuevo, bNuevo)) {
+    throw errorIa('ia.reglas_bloque_alterado', { archivo });
+  }
+  // Ningún secreto nuevo: una línea con forma de clave que el archivo no tenía.
+  const previas = new Set(lineasActual);
+  for (const l of lineasNuevo) {
+    if (!previas.has(l) && enmascararSecretos(l) !== l) {
+      throw errorIa('ia.reglas_secreto', { archivo });
+    }
+  }
+  return { texto: bom + lineasNuevo.join(eol) };
+}
+
+/**
+ * Guarda una edición hecha en la app: confirmada, con la huella del texto que mostró la vista
+ * previa, copia con fecha del archivo anterior y escritura atómica. `baseHuella` (la del archivo al
+ * abrirlo) detecta que alguien lo cambió por fuera mientras se editaba: en ese caso no escribe.
+ */
+export async function escribirEdicionReglas(
+  carpeta: string,
+  archivo: ArchivoReglas,
+  nuevo: string,
+  o: {
+    confirmado: true;
+    huella: string;
+    baseHuella?: string;
+    carpetaRespaldos: string;
+    sitioId: string;
+  },
+): Promise<{ respaldo: string | null; accion: 'crear' | 'reemplazar' | 'sin_cambios' }> {
+  if (o?.confirmado !== true) throw errorIa('ia.reglas_sin_confirmar');
+  validarSitio(o.sitioId);
+  const actual = await leerReglas(carpeta, archivo);
+  if (o.baseHuella !== undefined && huellaReglas(actual ?? '') !== o.baseHuella) {
+    throw errorIa('ia.reglas_cambio');
+  }
+  const r = prepararEdicionReglas(actual, nuevo, archivo);
+  if (huellaReglas(r.texto) !== o.huella) throw errorIa('ia.reglas_cambio');
+  if (r.texto === actual) return { respaldo: null, accion: 'sin_cambios' };
+  const destino = path.join(carpeta, archivo);
+  const prefijo = `reglas-${o.sitioId}-${archivo
+    .replace(/\.mdc?$/, '')
+    .replace(/^\.+/, '')
+    .replace(/[^A-Za-z0-9]+/g, '-')}`;
+  let respaldo: string | null = null;
+  if (actual !== null) respaldo = await respaldar(destino, o.carpetaRespaldos, prefijo);
+  await mkdir(path.dirname(destino), { recursive: true });
+  await exigirDirectoriosReales(carpeta, archivo);
+  await escribirAtomico(destino, Buffer.from(r.texto, 'utf8'));
+  if (respaldo) {
+    const literal = prefijo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(String.raw`^${literal}-\d{8}-\d{6}-\d{3}-[0-9a-f]{6}\.respaldo$`);
+    const copias = (await readdir(o.carpetaRespaldos)).filter((n) => re.test(n)).sort();
+    for (const n of copias.slice(0, Math.max(0, copias.length - MAX_RESPALDOS_REGLAS))) {
+      await rm(path.join(o.carpetaRespaldos, n), { force: true });
+    }
+  }
+  return { respaldo, accion: actual === null ? 'crear' : 'reemplazar' };
 }

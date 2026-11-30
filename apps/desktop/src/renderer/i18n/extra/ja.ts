@@ -45,6 +45,10 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'ia.reglas_bloque_alterado':
+        'WolfCore Dev のブロック（マーカーの間）はここから変更・削除・追加できません。外側だけを編集してください。',
+      'ia.reglas_secreto':
+        '新しいテキストにキーや秘密情報が含まれているようです。保存しません。これらのファイルは通常リポジトリに公開されます。',
       'ia.plantillas_invalidas':
         'テンプレートファイルが無効か、不要なもの（キー、安全でないアドレス、余分な項目）を含んでいます。何もインポートされませんでした。',
       'ia.plantillas_sin_confirmar':
@@ -680,6 +684,16 @@ export const jaExtra: TextosParciales = {
       reglas: 'ルール',
     },
     reglas: {
+      modoEditar: 'ファイルを編集',
+      editarAyuda:
+        'ここではファイルのそれ以外の部分を変更できます。WolfCore Dev のブロック（マーカーの間）は編集できず、そのまま残ります。書き込む前に変更点を表示し、日付付きのコピーを保存します。',
+      abrirEditar: '編集用に開く',
+      estadoExiste: (kb: string) => `あり · ${kb}`,
+      estadoNuevo: '存在しません：保存時に作成されます',
+      estadoBloque: 'WolfCore Dev のブロックあり',
+      estadoRoto: 'WolfCore Dev のマーカーが壊れています。手動で直してください',
+      guardarCambios: '変更を保存',
+      editorEtiqueta: 'ファイルの内容',
       titulo: 'プロジェクト用の AI ルール',
       intro:
         'WolfCore Dev のルールを、AI エージェントが読むファイルに書き込みます。変更されるのは WolfCore Dev のマーカーの間のブロックだけで、お客様の内容には触れず、事前に日付付きのコピーを保存します。',

@@ -103,6 +103,7 @@ import {
   idiomaReglasIa,
   opcionesComboIa,
   opcionesReglasIa,
+  opcionesEdicionReglasIa,
   activaExtension,
   nombreExtensionPhp,
   ajustesPhpSitio,
@@ -1493,6 +1494,24 @@ const TABLA: Record<RutaIpc, Manejador> = {
       archivoReglasIa(archivo),
       idiomaReglasIa(idioma),
       opcionesReglasIa(opciones),
+    ),
+  // G2k: reconocer y editar los archivos de reglas del proyecto. Nunca manejan claves y rechazan
+  // las que se pegan; el bloque de WolfCore Dev entre sus marcas no se puede tocar.
+  'ia.reglasEstado': (n, _s, sitioId) => n.ia.estadoReglas(idSitioIa(sitioId)),
+  'ia.reglasLeer': (n, _s, sitioId, archivo) =>
+    n.ia.leerReglasEditables(idSitioIa(sitioId), archivoReglasIa(archivo)),
+  'ia.reglasEdicionVistaPrevia': (n, _s, sitioId, archivo, texto) =>
+    n.ia.previsualizarEdicionReglas(
+      idSitioIa(sitioId),
+      archivoReglasIa(archivo),
+      textoLibre(texto, 0, 1_048_576, 'texto'),
+    ),
+  'ia.reglasEdicionEscribir': (n, _s, sitioId, archivo, texto, opciones) =>
+    n.ia.escribirEdicionReglas(
+      idSitioIa(sitioId),
+      archivoReglasIa(archivo),
+      textoLibre(texto, 0, 1_048_576, 'texto'),
+      opcionesEdicionReglasIa(opciones),
     ),
   // Lo medido en esta sesión (sin enviar datos reales): latencia y fallos de cada proveedor.
   'ia.salud': (n) => n.ia.salud(),

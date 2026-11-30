@@ -88,6 +88,10 @@ const MENSAJES: Partial<Record<CodigoError, string>> = {
     'El archivo cambió desde la vista previa: vuelva a mirarla antes de escribir.',
   'ia.reglas_marcas_rotas':
     'Las marcas de WolfCore Dev del archivo están incompletas o repetidas: arréglelas a mano; no se modificó nada.',
+  'ia.reglas_bloque_alterado':
+    'El bloque de WolfCore Dev (entre sus marcas) no se puede cambiar, quitar ni añadir desde aquí: edite solo lo de fuera.',
+  'ia.reglas_secreto':
+    'El texto nuevo parece contener una clave o un secreto: no se guarda. Estos archivos suelen subirse al repositorio.',
   'ia.reglas_demasiado_grande': 'El archivo es demasiado grande (más de 1 MiB): no se modificó.',
   'ia.combo_invalido':
     'El combo no es válido: revise el nombre, el proveedor, el modelo y el agente.',

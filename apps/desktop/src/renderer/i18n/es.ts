@@ -99,6 +99,10 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'ia.reglas_bloque_alterado':
+        'El bloque de WolfCore Dev (entre sus marcas) no se puede cambiar, quitar ni añadir desde aquí: edite solo lo de fuera.',
+      'ia.reglas_secreto':
+        'El texto nuevo parece contener una clave o un secreto: no se guarda. Estos archivos suelen subirse al repositorio.',
       'ia.plantillas_invalidas':
         'El archivo de plantillas no es válido o trae algo que no debe (una clave, una dirección insegura o campos de más): no se importó nada.',
       'ia.plantillas_sin_confirmar': 'Confirme que quiere importar las plantillas de proveedor.',
@@ -3170,6 +3174,16 @@ export const es = {
       reglas: 'Reglas',
     },
     reglas: {
+      modoEditar: 'Editar el archivo',
+      editarAyuda:
+        'Aquí puedes cambiar el resto del archivo. El bloque de WolfCore Dev (entre sus marcas) no se puede editar: queda tal cual. Se muestran los cambios y se guarda una copia con fecha antes de escribir.',
+      abrirEditar: 'Abrir para editar',
+      estadoExiste: (kb: string) => `Existe · ${kb}`,
+      estadoNuevo: 'No existe: se creará al guardar',
+      estadoBloque: 'Con el bloque de WolfCore Dev',
+      estadoRoto: 'Marcas de WolfCore Dev rotas: arréglalas a mano',
+      guardarCambios: 'Guardar cambios',
+      editorEtiqueta: 'Contenido del archivo',
       titulo: 'Reglas de IA para un proyecto',
       intro:
         'Escribe las reglas de WolfCore Dev en el archivo que leen los agentes de IA. Solo cambia el bloque entre las marcas de WolfCore Dev: lo suyo no se toca y antes se guarda una copia con fecha.',

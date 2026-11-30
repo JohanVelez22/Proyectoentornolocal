@@ -179,3 +179,46 @@ describe('G2j: combos con estrategias y salud', () => {
     }
   });
 });
+
+describe('G2k: reglas editables y archivos reconocidos', () => {
+  it('la pestaña reconoce los 7 archivos y permite editar con vista previa y confirmación', () => {
+    const p = fuente('componentes', 'PestanaReglas.vue');
+    for (const a of [
+      'GEMINI.md',
+      '.cursorrules',
+      '.windsurfrules',
+      '.github/copilot-instructions.md',
+      'AGENTS.md',
+      'CLAUDE.md',
+    ]) {
+      expect(p, a).toContain(`'${a}'`);
+    }
+    expect(p).toContain('reglasEstado');
+    expect(p.indexOf('reglasEdicionVistaPrevia')).toBeLessThan(p.indexOf('reglasEdicionEscribir'));
+    expect(p).toContain('baseHuella: base');
+    expect(p).toContain('confirmado: true');
+    // Escribir pasa por el aviso de confirmación (dialog.warning) y por la vista previa.
+    expect(p).toContain('pedirGuardarEdicion');
+  });
+  it('los nuevos errores y textos existen en los 16 idiomas', async () => {
+    const { diccionarios } = await import('../src/renderer/i18n');
+    for (const [id, d] of Object.entries(diccionarios)) {
+      expect(d.errores.codigos['ia.reglas_bloque_alterado'], id).toBeTruthy();
+      expect(d.errores.codigos['ia.reglas_secreto'], id).toBeTruthy();
+      expect(d.iaProyecto.reglas.estadoExiste('1.0 KB'), id).toContain('1.0');
+    }
+  });
+  it('el IPC de escritura exige confirmado exacto y huellas de 64 hex', async () => {
+    const { opcionesEdicionReglasIa } = await import('../src/main/validacion');
+    const h = 'a'.repeat(64);
+    expect(opcionesEdicionReglasIa({ huella: h, confirmado: true, baseHuella: h })).toEqual({
+      huella: h,
+      confirmado: true,
+      baseHuella: h,
+    });
+    expect(() => opcionesEdicionReglasIa({ huella: h, confirmado: 'si' })).toThrow();
+    expect(() => opcionesEdicionReglasIa({ huella: 'xx', confirmado: true })).toThrow();
+    expect(() => opcionesEdicionReglasIa({ huella: h, confirmado: true, extra: 1 })).toThrow();
+    expect(() => opcionesEdicionReglasIa(undefined)).toThrow();
+  });
+});

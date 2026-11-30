@@ -47,6 +47,10 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'ia.reglas_bloque_alterado':
+        'Blok WolfCore Dev (di antara penandanya) tidak dapat diubah, dihapus, atau ditambahkan dari sini: edit hanya yang di luarnya.',
+      'ia.reglas_secreto':
+        'Teks baru tampaknya berisi kunci atau rahasia: tidak disimpan. Berkas ini biasanya diunggah ke repositori.',
       'ia.plantillas_invalidas':
         'Berkas templat tidak valid atau berisi sesuatu yang tidak semestinya (kunci, alamat tidak aman, atau bidang tambahan): tidak ada yang diimpor.',
       'ia.plantillas_sin_confirmar': 'Konfirmasi bahwa Anda ingin mengimpor templat penyedia.',
@@ -660,6 +664,16 @@ export const idExtra: TextosParciales = {
       reglas: 'Aturan',
     },
     reglas: {
+      modoEditar: 'Edit berkas',
+      editarAyuda:
+        'Di sini Anda dapat mengubah sisa berkas. Blok WolfCore Dev (di antara penandanya) tidak dapat diedit: tetap apa adanya. Perubahan ditampilkan dan salinan bertanggal disimpan sebelum menulis.',
+      abrirEditar: 'Buka untuk diedit',
+      estadoExiste: (kb: string) => `Ada · ${kb}`,
+      estadoNuevo: 'Tidak ada: akan dibuat saat menyimpan',
+      estadoBloque: 'Dengan blok WolfCore Dev',
+      estadoRoto: 'Penanda WolfCore Dev rusak: perbaiki secara manual',
+      guardarCambios: 'Simpan perubahan',
+      editorEtiqueta: 'Isi berkas',
       titulo: 'Aturan AI untuk proyek',
       intro:
         'Menulis aturan WolfCore Dev ke berkas yang dibaca agen AI. Hanya blok di antara penanda WolfCore Dev yang berubah: isi Anda sendiri tidak disentuh dan salinan bertanggal disimpan terlebih dahulu.',

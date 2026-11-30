@@ -50,6 +50,10 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'ia.reglas_bloque_alterado':
+        'Der WolfCore-Dev-Block (zwischen seinen Markierungen) kann hier weder geändert noch entfernt oder hinzugefügt werden: Bearbeiten Sie nur, was außerhalb liegt.',
+      'ia.reglas_secreto':
+        'Der neue Text scheint einen Schlüssel oder ein Geheimnis zu enthalten: Er wird nicht gespeichert. Diese Dateien landen oft im Repository.',
       'ia.plantillas_invalidas':
         'Die Vorlagendatei ist ungültig oder enthält Unzulässiges (einen Schlüssel, eine unsichere Adresse oder zusätzliche Felder): Es wurde nichts importiert.',
       'ia.plantillas_sin_confirmar':
@@ -725,6 +729,16 @@ export const deExtra: TextosParciales = {
       reglas: 'Regeln',
     },
     reglas: {
+      modoEditar: 'Datei bearbeiten',
+      editarAyuda:
+        'Hier können Sie den Rest der Datei ändern. Der WolfCore-Dev-Block (zwischen seinen Markierungen) lässt sich nicht bearbeiten: Er bleibt unverändert. Die Änderungen werden angezeigt, und vor dem Schreiben wird eine datierte Kopie gespeichert.',
+      abrirEditar: 'Zum Bearbeiten öffnen',
+      estadoExiste: (kb: string) => `Vorhanden · ${kb}`,
+      estadoNuevo: 'Nicht vorhanden: wird beim Speichern angelegt',
+      estadoBloque: 'Mit dem WolfCore-Dev-Block',
+      estadoRoto: 'WolfCore-Dev-Markierungen defekt: von Hand korrigieren',
+      guardarCambios: 'Änderungen speichern',
+      editorEtiqueta: 'Dateiinhalt',
       titulo: 'KI-Regeln für ein Projekt',
       intro:
         'Schreibt die WolfCore-Dev-Regeln in die Datei, die KI-Agenten lesen. Nur der Block zwischen den WolfCore-Dev-Markierungen ändert sich: Ihr eigener Inhalt bleibt unberührt, und zuvor wird eine Kopie mit Datum gespeichert.',

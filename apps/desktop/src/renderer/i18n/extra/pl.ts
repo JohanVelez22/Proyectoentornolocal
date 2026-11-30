@@ -55,6 +55,10 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'ia.reglas_bloque_alterado':
+        'Blok WolfCore Dev (między jego znacznikami) nie może być stąd zmieniany, usuwany ani dodawany: edytuj tylko to, co jest poza nim.',
+      'ia.reglas_secreto':
+        'Nowy tekst wygląda na zawierający klucz lub sekret: nie został zapisany. Takie pliki zwykle trafiają do repozytorium.',
       'ia.plantillas_invalidas':
         'Plik szablonów jest nieprawidłowy lub zawiera coś niedozwolonego (klucz, niebezpieczny adres lub nadmiarowe pola): nic nie zaimportowano.',
       'ia.plantillas_sin_confirmar': 'Potwierdź, że chcesz zaimportować szablony dostawców.',
@@ -692,6 +696,16 @@ export const plExtra: TextosParciales = {
       reglas: 'Reguły',
     },
     reglas: {
+      modoEditar: 'Edytuj plik',
+      editarAyuda:
+        'Tutaj możesz zmieniać resztę pliku. Blok WolfCore Dev (między jego znacznikami) nie podlega edycji: zostaje bez zmian. Zmiany są pokazywane, a przed zapisem powstaje kopia z datą.',
+      abrirEditar: 'Otwórz do edycji',
+      estadoExiste: (kb: string) => `Istnieje · ${kb}`,
+      estadoNuevo: 'Nie istnieje: zostanie utworzony przy zapisie',
+      estadoBloque: 'Z blokiem WolfCore Dev',
+      estadoRoto: 'Znaczniki WolfCore Dev są uszkodzone: popraw je ręcznie',
+      guardarCambios: 'Zapisz zmiany',
+      editorEtiqueta: 'Zawartość pliku',
       titulo: 'Reguły AI dla projektu',
       intro:
         'Zapisuje reguły WolfCore Dev w pliku, który czytają agenci AI. Zmienia się tylko blok między znacznikami WolfCore Dev: Twoja treść nie jest ruszana, a wcześniej zapisywana jest kopia z datą.',

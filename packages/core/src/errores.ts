@@ -664,6 +664,8 @@ export const PARAMETROS_ERROR = {
   'ia.reglas_cambio': [],
   'ia.reglas_marcas_rotas': ['archivo'],
   'ia.reglas_demasiado_grande': ['archivo'],
+  'ia.reglas_bloque_alterado': ['archivo'],
+  'ia.reglas_secreto': ['archivo'],
   'ia.combo_invalido': [],
   'ia.combo_no_existe': [],
   'ia.plantillas_invalidas': [],

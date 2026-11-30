@@ -48,7 +48,15 @@ describe('bloqueReglas', () => {
   });
 
   it('la lista de archivos es cerrada', () => {
-    expect([...ARCHIVOS_REGLAS]).toEqual(['AGENTS.md', 'CLAUDE.md', '.cursor/rules/wolfcore.mdc']);
+    expect([...ARCHIVOS_REGLAS]).toEqual([
+      'AGENTS.md',
+      'CLAUDE.md',
+      'GEMINI.md',
+      '.cursorrules',
+      '.windsurfrules',
+      '.github/copilot-instructions.md',
+      '.cursor/rules/wolfcore.mdc',
+    ]);
   });
 });
 

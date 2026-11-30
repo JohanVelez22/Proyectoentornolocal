@@ -49,6 +49,12 @@ import {
   huellaReglas,
   leerReglas,
   validarArchivoReglas,
+  escribirEdicionReglas,
+  estadoReglas,
+  leerReglasEditables,
+  prepararEdicionReglas,
+  type EstadoArchivoReglas,
+  type ReglasEditables,
   type AccionReglas,
   type ArchivoReglas,
   type IdiomaReglas,
@@ -691,6 +697,63 @@ export class GestorIa {
       carpetaRespaldos: this.d.carpetaRespaldos(),
       sitioId: s.id,
       ...(o?.modo ? { modo: o.modo } : {}),
+    });
+    return { respaldo: r.respaldo !== null, accion: r.accion };
+  }
+
+  // ---- Reglas: reconocer los archivos del proyecto y editarlos dentro de la app (G2k) ----
+
+  /** Qué archivos de reglas hay en el proyecto (CLAUDE.md, AGENTS.md, .cursorrules…). Solo lee. */
+  async estadoReglas(sitioId: string): Promise<EstadoArchivoReglas[]> {
+    return estadoReglas((await this.sitio(sitioId)).carpeta);
+  }
+
+  /** Abre un archivo de reglas para editarlo (texto con LF y la huella para detectar cambios por fuera). */
+  async leerReglasEditables(sitioId: string, archivo: ArchivoReglas): Promise<ReglasEditables> {
+    validarArchivoReglas(archivo);
+    return leerReglasEditables((await this.sitio(sitioId)).carpeta, archivo);
+  }
+
+  /** Vista previa de una edición: los cambios respecto al archivo y la huella de lo que se escribiría. */
+  async previsualizarEdicionReglas(
+    sitioId: string,
+    archivo: ArchivoReglas,
+    texto: string,
+  ): Promise<{
+    existe: boolean;
+    sinCambios: boolean;
+    lineas: LineaDiff[];
+    huella: string;
+    baseHuella: string;
+  }> {
+    validarArchivoReglas(archivo);
+    const s = await this.sitio(sitioId);
+    const actual = await leerReglas(s.carpeta, archivo);
+    const r = prepararEdicionReglas(actual, texto, archivo);
+    return {
+      existe: actual !== null,
+      sinCambios: r.texto === actual,
+      lineas: diffLineas(actual ?? '', r.texto),
+      huella: huellaReglas(r.texto),
+      baseHuella: huellaReglas(actual ?? ''),
+    };
+  }
+
+  /** Guarda la edición (confirmada, con huella, copia con fecha y escritura atómica). */
+  async escribirEdicionReglas(
+    sitioId: string,
+    archivo: ArchivoReglas,
+    texto: string,
+    o: { confirmado: true; huella: string; baseHuella?: string },
+  ): Promise<{ respaldo: boolean; accion: 'crear' | 'reemplazar' | 'sin_cambios' }> {
+    validarArchivoReglas(archivo);
+    const s = await this.sitio(sitioId);
+    const r = await escribirEdicionReglas(s.carpeta, archivo, texto, {
+      confirmado: o?.confirmado as true,
+      huella: o?.huella,
+      ...(o?.baseHuella !== undefined ? { baseHuella: o.baseHuella } : {}),
+      carpetaRespaldos: this.d.carpetaRespaldos(),
+      sitioId: s.id,
     });
     return { respaldo: r.respaldo !== null, accion: r.accion };
   }

@@ -277,6 +277,12 @@ const api: ApiEntorno = {
       invocar('ia.reglasVistaPrevia', sitioId, archivo, idioma, modo),
     reglasEscribir: (sitioId, archivo, idioma, opciones) =>
       invocar('ia.reglasEscribir', sitioId, archivo, idioma, opciones),
+    reglasEstado: (sitioId) => invocar('ia.reglasEstado', sitioId),
+    reglasLeer: (sitioId, archivo) => invocar('ia.reglasLeer', sitioId, archivo),
+    reglasEdicionVistaPrevia: (sitioId, archivo, texto) =>
+      invocar('ia.reglasEdicionVistaPrevia', sitioId, archivo, texto),
+    reglasEdicionEscribir: (sitioId, archivo, texto, opciones) =>
+      invocar('ia.reglasEdicionEscribir', sitioId, archivo, texto, opciones),
     salud: () => invocar('ia.salud'),
     combos: () => invocar('ia.combos'),
     guardarCombo: (combo) => invocar('ia.guardarCombo', combo),

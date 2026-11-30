@@ -44,6 +44,10 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'ia.reglas_bloque_alterado':
+        'WolfCore Dev 블록(표시 사이)은 여기서 바꾸거나 지우거나 추가할 수 없습니다. 그 바깥만 편집하세요.',
+      'ia.reglas_secreto':
+        '새 텍스트에 키나 비밀이 들어 있는 것 같습니다. 저장하지 않습니다. 이런 파일은 보통 저장소에 올라갑니다.',
       'ia.plantillas_invalidas':
         '템플릿 파일이 올바르지 않거나 있어서는 안 될 내용(키, 안전하지 않은 주소, 불필요한 필드)이 있습니다. 아무것도 가져오지 않았습니다.',
       'ia.plantillas_sin_confirmar': '제공업체 템플릿을 가져올지 확인하세요.',
@@ -651,6 +655,16 @@ export const koExtra: TextosParciales = {
       reglas: '규칙',
     },
     reglas: {
+      modoEditar: '파일 편집',
+      editarAyuda:
+        '여기서 파일의 나머지 부분을 바꿀 수 있습니다. WolfCore Dev 블록(표시 사이)은 편집할 수 없고 그대로 유지됩니다. 변경 사항을 보여 주고, 쓰기 전에 날짜가 붙은 사본을 저장합니다.',
+      abrirEditar: '편집하려고 열기',
+      estadoExiste: (kb: string) => `있음 · ${kb}`,
+      estadoNuevo: '없음: 저장할 때 만들어집니다',
+      estadoBloque: 'WolfCore Dev 블록 있음',
+      estadoRoto: 'WolfCore Dev 표시가 깨졌습니다. 직접 고치세요',
+      guardarCambios: '변경 사항 저장',
+      editorEtiqueta: '파일 내용',
       titulo: '프로젝트용 AI 규칙',
       intro:
         'WolfCore Dev 규칙을 AI 에이전트가 읽는 파일에 씁니다. WolfCore Dev 표식 사이의 블록만 변경되며, 사용자의 내용은 건드리지 않고 먼저 날짜가 붙은 사본을 저장합니다.',

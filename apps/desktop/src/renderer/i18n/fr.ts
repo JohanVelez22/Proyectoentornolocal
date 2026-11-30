@@ -106,6 +106,10 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'ia.reglas_bloque_alterado':
+        'Le bloc WolfCore Dev (entre ses marques) ne peut être ni modifié, ni supprimé, ni ajouté d’ici : modifiez seulement ce qui est en dehors.',
+      'ia.reglas_secreto':
+        'Le nouveau texte semble contenir une clé ou un secret : il n’est pas enregistré. Ces fichiers sont souvent publiés dans le dépôt.',
       'ia.plantillas_invalidas':
         'Le fichier de modèles n’est pas valide ou contient ce qu’il ne devrait pas (une clé, une adresse peu sûre ou des champs en trop) : rien n’a été importé.',
       'ia.plantillas_sin_confirmar':
@@ -3261,6 +3265,16 @@ export const fr: Textos = {
       reglas: 'Règles',
     },
     reglas: {
+      modoEditar: 'Modifier le fichier',
+      editarAyuda:
+        'Ici vous pouvez modifier le reste du fichier. Le bloc de WolfCore Dev (entre ses marques) ne peut pas être modifié : il reste tel quel. Les changements sont affichés et une copie datée est conservée avant d’écrire.',
+      abrirEditar: 'Ouvrir pour modifier',
+      estadoExiste: (kb: string) => `Existe · ${kb}`,
+      estadoNuevo: 'N’existe pas : il sera créé à l’enregistrement',
+      estadoBloque: 'Avec le bloc WolfCore Dev',
+      estadoRoto: 'Marques WolfCore Dev cassées : corrigez-les à la main',
+      guardarCambios: 'Enregistrer les modifications',
+      editorEtiqueta: 'Contenu du fichier',
       titulo: "Règles d'IA pour un projet",
       intro:
         "Écrit les règles de WolfCore Dev dans le fichier que lisent les agents d'IA. Seul le bloc entre les repères de WolfCore Dev change : votre contenu n'est pas touché et une copie datée est d'abord enregistrée.",

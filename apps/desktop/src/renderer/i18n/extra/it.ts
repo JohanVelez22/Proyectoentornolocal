@@ -49,6 +49,10 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'ia.reglas_bloque_alterado':
+        'Il blocco di WolfCore Dev (tra i suoi segnaposto) non si può cambiare, togliere né aggiungere da qui: modifica solo ciò che sta fuori.',
+      'ia.reglas_secreto':
+        'Il nuovo testo sembra contenere una chiave o un segreto: non viene salvato. Questi file di solito finiscono nel repository.',
       'ia.plantillas_invalidas':
         'Il file di modelli non è valido o contiene ciò che non dovrebbe (una chiave, un indirizzo non sicuro o campi in più): non è stato importato nulla.',
       'ia.plantillas_sin_confirmar': 'Conferma di voler importare i modelli di provider.',
@@ -696,6 +700,16 @@ export const itExtra: TextosParciales = {
       reglas: 'Regole',
     },
     reglas: {
+      modoEditar: 'Modifica il file',
+      editarAyuda:
+        'Qui puoi cambiare il resto del file. Il blocco di WolfCore Dev (tra i suoi segnaposto) non si può modificare: resta com’è. Le modifiche vengono mostrate e prima di scrivere si salva una copia con data.',
+      abrirEditar: 'Apri per modificare',
+      estadoExiste: (kb: string) => `Esiste · ${kb}`,
+      estadoNuevo: 'Non esiste: verrà creato al salvataggio',
+      estadoBloque: 'Con il blocco di WolfCore Dev',
+      estadoRoto: 'Segnaposto di WolfCore Dev rotti: correggili a mano',
+      guardarCambios: 'Salva modifiche',
+      editorEtiqueta: 'Contenuto del file',
       titulo: 'Regole di IA per un progetto',
       intro:
         'Scrive le regole di WolfCore Dev nel file letto dagli agenti di IA. Cambia solo il blocco tra i segnali di WolfCore Dev: il suo contenuto non viene toccato e prima viene salvata una copia con data.',

@@ -101,6 +101,10 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'ia.reglas_bloque_alterado':
+        'The WolfCore Dev block (between its marks) cannot be changed, removed or added from here: edit only what is outside it.',
+      'ia.reglas_secreto':
+        'The new text seems to contain a key or a secret: it is not saved. These files are usually pushed to the repository.',
       'ia.plantillas_invalidas':
         'The templates file is not valid or contains something it should not (a key, an unsafe address or extra fields): nothing was imported.',
       'ia.plantillas_sin_confirmar': 'Confirm that you want to import the provider templates.',
@@ -3146,6 +3150,16 @@ export const en: Textos = {
       reglas: 'Rules',
     },
     reglas: {
+      modoEditar: 'Edit the file',
+      editarAyuda:
+        'Here you can change the rest of the file. The WolfCore Dev block (between its marks) cannot be edited: it stays as it is. The changes are shown and a dated copy is saved before writing.',
+      abrirEditar: 'Open to edit',
+      estadoExiste: (kb: string) => `Exists · ${kb}`,
+      estadoNuevo: 'Does not exist: it will be created when saving',
+      estadoBloque: 'With the WolfCore Dev block',
+      estadoRoto: 'WolfCore Dev marks are broken: fix them by hand',
+      guardarCambios: 'Save changes',
+      editorEtiqueta: 'File contents',
       titulo: 'AI rules for a project',
       intro:
         'Writes the WolfCore Dev rules to the file that AI agents read. Only the block between the WolfCore Dev markers changes: your own content is not touched and a dated copy is saved first.',

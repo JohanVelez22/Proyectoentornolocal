@@ -105,6 +105,10 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'ia.reglas_bloque_alterado':
+        'O bloco do WolfCore Dev (entre as suas marcas) não pode ser alterado, removido nem adicionado aqui: edite só o que está fora.',
+      'ia.reglas_secreto':
+        'O novo texto parece conter uma chave ou um segredo: não é guardado. Estes arquivos costumam ir para o repositório.',
       'ia.plantillas_invalidas':
         'O arquivo de predefinições não é válido ou traz algo indevido (uma chave, um endereço inseguro ou campos a mais): nada foi importado.',
       'ia.plantillas_sin_confirmar': 'Confirme que quer importar as predefinições de provedor.',
@@ -3173,6 +3177,16 @@ export const pt: Textos = {
       reglas: 'Regras',
     },
     reglas: {
+      modoEditar: 'Editar o arquivo',
+      editarAyuda:
+        'Aqui você pode alterar o resto do arquivo. O bloco do WolfCore Dev (entre as suas marcas) não pode ser editado: fica como está. As alterações são mostradas e uma cópia com data é guardada antes de escrever.',
+      abrirEditar: 'Abrir para editar',
+      estadoExiste: (kb: string) => `Existe · ${kb}`,
+      estadoNuevo: 'Não existe: será criado ao guardar',
+      estadoBloque: 'Com o bloco do WolfCore Dev',
+      estadoRoto: 'Marcas do WolfCore Dev quebradas: corrija-as à mão',
+      guardarCambios: 'Guardar alterações',
+      editorEtiqueta: 'Conteúdo do arquivo',
       titulo: 'Regras de IA para um projeto',
       intro:
         'Escreve as regras do WolfCore Dev no arquivo que os agentes de IA leem. Só muda o bloco entre as marcas do WolfCore Dev: o seu conteúdo não é tocado e antes é guardada uma cópia com data.',

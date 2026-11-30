@@ -839,6 +839,36 @@ export function opcionesReglasIa(v: unknown): {
   return { confirmado: true, huella: o['huella'], modo: modoReglasIa(o['modo']) };
 }
 
+/** {huella, confirmado: true, baseHuella?} de ia.reglasEdicionEscribir (G2k). */
+export function opcionesEdicionReglasIa(v: unknown): {
+  confirmado: true;
+  huella: string;
+  baseHuella?: string;
+} {
+  const sinConfirmar = (): ErrorWolf =>
+    new ErrorWolf(
+      'ia.reglas_sin_confirmar',
+      'Confirme que quiere escribir las reglas en el archivo del proyecto.',
+    );
+  if (v === undefined || v === null) throw sinConfirmar();
+  const o = opcionesIa(v, 'opciones', ['huella', 'confirmado', 'baseHuella']);
+  if (typeof o['huella'] !== 'string' || !/^[0-9a-f]{64}$/.test(o['huella'])) {
+    throw argumentoIa('huella');
+  }
+  if (o['confirmado'] !== true) throw sinConfirmar();
+  const salida: { confirmado: true; huella: string; baseHuella?: string } = {
+    confirmado: true,
+    huella: o['huella'],
+  };
+  if (o['baseHuella'] !== undefined) {
+    if (typeof o['baseHuella'] !== 'string' || !/^[0-9a-f]{64}$/.test(o['baseHuella'])) {
+      throw argumentoIa('baseHuella');
+    }
+    salida.baseHuella = o['baseHuella'];
+  }
+  return salida;
+}
+
 /** Id de un combo (`combo-1a2b3c4d` o uno escrito a mano en config.json). */
 export function idComboIa(v: unknown): string {
   if (typeof v !== 'string' || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(v)) throw argumentoIa('combo');

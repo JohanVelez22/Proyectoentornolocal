@@ -50,6 +50,10 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'ia.reglas_bloque_alterado':
+        'Het WolfCore Dev-blok (tussen zijn markeringen) kan hier niet worden gewijzigd, verwijderd of toegevoegd: bewerk alleen wat erbuiten staat.',
+      'ia.reglas_secreto':
+        'De nieuwe tekst lijkt een sleutel of geheim te bevatten: hij wordt niet opgeslagen. Deze bestanden gaan meestal naar de repository.',
       'ia.plantillas_invalidas':
         'Het sjabloonbestand is ongeldig of bevat iets wat niet mag (een sleutel, een onveilig adres of extra velden): er is niets geïmporteerd.',
       'ia.plantillas_sin_confirmar': 'Bevestig dat je de aanbiedersjablonen wilt importeren.',
@@ -707,6 +711,16 @@ export const nlExtra: TextosParciales = {
       reglas: 'Regels',
     },
     reglas: {
+      modoEditar: 'Bestand bewerken',
+      editarAyuda:
+        'Hier kun je de rest van het bestand wijzigen. Het WolfCore Dev-blok (tussen zijn markeringen) kan niet worden bewerkt: het blijft zoals het is. De wijzigingen worden getoond en vóór het schrijven wordt een gedateerde kopie bewaard.',
+      abrirEditar: 'Openen om te bewerken',
+      estadoExiste: (kb: string) => `Bestaat · ${kb}`,
+      estadoNuevo: 'Bestaat niet: wordt aangemaakt bij het opslaan',
+      estadoBloque: 'Met het WolfCore Dev-blok',
+      estadoRoto: 'WolfCore Dev-markeringen zijn kapot: herstel ze handmatig',
+      guardarCambios: 'Wijzigingen opslaan',
+      editorEtiqueta: 'Bestandsinhoud',
       titulo: 'AI-regels voor een project',
       intro:
         'Schrijft de WolfCore Dev-regels naar het bestand dat AI-agents lezen. Alleen het blok tussen de WolfCore Dev-markeringen verandert: uw eigen inhoud blijft ongemoeid en eerst wordt een kopie met datum bewaard.',
