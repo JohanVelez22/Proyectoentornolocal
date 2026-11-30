@@ -285,7 +285,7 @@ function pedirEscritura(): void {
               <NAlert type="info" :show-icon="false" class="aviso">{{ t.copia }}</NAlert>
               <div class="acciones">
                 <NButton
-                  type="primary"
+                  type="success"
                   :loading="ocupado('escribir')"
                   :disabled="ocupado('escribir')"
                   data-guardar-edicion

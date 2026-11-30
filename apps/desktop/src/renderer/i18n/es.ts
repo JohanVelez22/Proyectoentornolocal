@@ -2978,12 +2978,12 @@ export const es = {
       importar: 'Importar plantillas',
       exportado: (n: number) => `Plantillas copiadas (${n}), sin claves.`,
       titulo: 'Importar plantillas de proveedor',
-      pegar: 'Pega aquí el texto que exportaste',
+      pegar: 'Pegue aquí el texto que exportó',
       revisar: 'Revisar',
       sinClaves:
-        'Las plantillas no llevan claves: cada proveedor te pedirá la suya. Si el archivo trae algo raro (una clave, una dirección insegura), se rechaza entero.',
+        'Las plantillas no llevan claves: cada proveedor le pedirá la suya. Si el archivo trae algo raro (una clave, una dirección insegura), se rechaza entero.',
       importarN: (n: number) => `Importar ${n}`,
-      importado: (n: number) => `Se importaron ${n} (sin clave: pon la de cada uno).`,
+      importado: (n: number) => `Se importaron ${n} (sin clave: añada la de cada uno).`,
     },
     guia: {
       titulo: 'Guía rápida: IA en la nube',
@@ -3089,10 +3089,10 @@ export const es = {
       nombre: 'Nombre',
       urlBase: 'Dirección del servicio (déjala vacía para usar la oficial)',
       urlAyuda:
-        'Solo https://, o http:// hacia tu propio equipo (127.0.0.1). Si la dejas vacía se usa la dirección oficial del proveedor.',
+        'Solo https://, o http:// hacia su propio equipo (127.0.0.1). Si la deja vacía se usa la dirección oficial del proveedor.',
       urlObligatoria: 'Escriba la URL base del proveedor compatible.',
       modelo: 'Modelo (opcional)',
-      modeloAyuda: 'Si lo dejas vacío, se usa el modelo predeterminado del proveedor.',
+      modeloAyuda: 'Si lo deja vacío, se usa el modelo predeterminado del proveedor.',
       clave: 'Clave de API',
       claveNueva: 'Pegue la clave',
       claveGuardada: (final: string) =>
@@ -3182,12 +3182,12 @@ export const es = {
     reglas: {
       modoEditar: 'Editar el archivo',
       editarAyuda:
-        'Aquí puedes cambiar el resto del archivo. El bloque de WolfCore Dev (entre sus marcas) no se puede editar: queda tal cual. Se muestran los cambios y se guarda una copia con fecha antes de escribir.',
+        'Aquí puede cambiar el resto del archivo. El bloque de WolfCore Dev (entre sus marcas) no se puede editar: queda tal cual. Se muestran los cambios y se guarda una copia con fecha antes de escribir.',
       abrirEditar: 'Abrir para editar',
       estadoExiste: (kb: string) => `Existe · ${kb}`,
       estadoNuevo: 'No existe: se creará al guardar',
       estadoBloque: 'Con el bloque de WolfCore Dev',
-      estadoRoto: 'Marcas de WolfCore Dev rotas: arréglalas a mano',
+      estadoRoto: 'Marcas de WolfCore Dev rotas: arréglelas a mano',
       guardarCambios: 'Guardar cambios',
       editorEtiqueta: 'Contenido del archivo',
       titulo: 'Reglas de IA para un proyecto',
@@ -3224,7 +3224,7 @@ export const es = {
         falla: 'Falla',
         medir: 'Medir',
         ayuda:
-          'Se mide con la lista de modelos (no envía nada tuyo) y con las pruebas de los combos; vale solo en esta sesión.',
+          'Se mide con la lista de modelos (no envía nada suyo) y con las pruebas de los combos; vale solo en esta sesión.',
       },
       titulo: 'Combos de IA',
       intro:
@@ -6762,22 +6762,22 @@ export const es = {
     tunelesManuales: {
       titulo: 'Túneles manuales: carpeta y FTP',
       intro:
-        'Para lo que WolfCore Dev no abre por ti puedes lanzar tú mismo un túnel con cloudflared o con ngrok. Cada comando publica un puerto de tu equipo en Internet: úsalo solo el tiempo que lo necesites y ciérralo con Ctrl+C.',
+        'Para lo que WolfCore Dev no abre por usted puede lanzar un túnel con cloudflared o con ngrok. Cada comando publica un puerto de su equipo en Internet: úselo solo el tiempo que lo necesite y ciérrelo con Ctrl+C.',
       carpetaTitulo: 'Compartir una carpeta por la web',
-      carpetaServir: '1. Sirve la carpeta en un puerto local (solo en 127.0.0.1):',
+      carpetaServir: '1. Sirva la carpeta en un puerto local (solo en 127.0.0.1):',
       carpetaTunel:
-        '2. Abre el túnel con cloudflared (gratis, sin cuenta) o con ngrok (necesita cuenta y su token):',
+        '2. Abra el túnel con cloudflared (gratis, sin cuenta) o con ngrok (necesita cuenta y su token):',
       carpetaAviso:
-        'Quien tenga el enlace verá todo lo de la carpeta. No compartas nada con contraseñas, claves o archivos .env. Para algo seguro y con vencimiento usa Herramientas › Compartir.',
+        'Quien tenga el enlace verá todo lo de la carpeta. No comparta nada con contraseñas, claves o archivos .env. Para algo seguro y con vencimiento use Herramientas › Compartir.',
       ftpTitulo: 'Exponer un servidor FTP (TCP)',
       ftpTcp:
-        'FTP no es web: usa TCP. El túnel gratuito de cloudflared (trycloudflare.com) solo reenvía HTTP, así que NO sirve para FTP. Con ngrok necesitas una cuenta con TCP habilitado (puede pedir una tarjeta de verificación). Con cloudflared haría falta un túnel con tu propio dominio y, en el otro extremo, cloudflared access tcp.',
+        'FTP no es web: funciona sobre TCP. El túnel gratuito de cloudflared (trycloudflare.com) solo reenvía HTTP, así que NO sirve para FTP. Con ngrok hace falta una cuenta con TCP habilitado (puede pedir una tarjeta de verificación). Con cloudflared haría falta un túnel con su propio dominio y, en el otro extremo, cloudflared access tcp.',
       ftpClaro:
-        'FTP va sin cifrar: el usuario y la contraseña viajan en claro por Internet. Usa una cuenta de prueba que borres después, nunca la de tu servidor real.',
+        'FTP va sin cifrar: el usuario y la contraseña viajan en claro por Internet. Use una cuenta de prueba que borre después, nunca la de su servidor real.',
       ftpPasivo:
-        'Además FTP abre puertos de datos aparte (modo pasivo): un solo puerto por el túnel casi nunca basta. Si puedes, usa SFTP o comparte la carpeta por la web.',
-      ftpEjemplo: 'Ejemplo con ngrok (puerto 2121 de tu FTP de prueba):',
-      nota: 'WolfCore Dev no ha probado estos comandos contra los servicios reales: confirma en la documentación de cloudflared y de ngrok si algo cambió.',
+        'Además FTP abre puertos de datos aparte (modo pasivo): un solo puerto por el túnel casi nunca basta. Si puede, use SFTP o comparta la carpeta por la web.',
+      ftpEjemplo: 'Ejemplo con ngrok (puerto 2121 de su FTP de prueba):',
+      nota: 'WolfCore Dev no ha probado estos comandos contra los servicios reales: confirme en la documentación de cloudflared y de ngrok si algo cambió.',
     },
     plantillasTuneles: {
       plantillas: {

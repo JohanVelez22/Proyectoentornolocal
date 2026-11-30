@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// Varias pruebas cargan los 16 diccionarios: con la máquina cargada superan los 5 s por omisión.
+vi.setConfig({ testTimeout: 30_000 });
 
 const fuente = (...t: string[]): string =>
   readFileSync(path.join(__dirname, '..', 'src', 'renderer', ...t), 'utf8');
@@ -91,13 +94,17 @@ describe('G2h: agentes conectados', () => {
       "route.query['accion'] === 'quitar'",
     );
   });
-  it('el botón de quitar de «Conectar asistentes» dice «Desconectar» en los 16 idiomas', async () => {
-    const { diccionarios } = await import('../src/renderer/i18n');
-    for (const [id, d] of Object.entries(diccionarios)) {
-      expect(d.asistentes.quitar, id).not.toBe('Quitar');
-      expect(d.agentes.desconectar.length, id).toBeGreaterThan(1);
-    }
-  });
+  it(
+    'el botón de quitar de «Conectar asistentes» dice «Desconectar» en los 16 idiomas',
+    { timeout: 30_000 },
+    async () => {
+      const { diccionarios } = await import('../src/renderer/i18n');
+      for (const [id, d] of Object.entries(diccionarios)) {
+        expect(d.asistentes.quitar, id).not.toBe('Quitar');
+        expect(d.agentes.desconectar.length, id).toBeGreaterThan(1);
+      }
+    },
+  );
 });
 
 describe('G2a: disco en la cabecera', () => {

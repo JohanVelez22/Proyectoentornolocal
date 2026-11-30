@@ -33,6 +33,10 @@ const SE_QUEDAN_A_LA_VISTA: Record<string, string> = {
   'componentes/herramientas/QrWifi.vue|t.aviso': 'privacidad: el QR lleva la contraseña',
   'componentes/DialogoTarea.vue|t.advertencia': 'consentimiento: autoriza un comando',
   'componentes/herramientas/ClienteHttp.vue|t.opciones.ignorarAviso': 'seguridad: certificado',
+  'componentes/herramientas/GuiaTunelesManuales.vue|t.carpetaAviso':
+    'seguridad: el enlace del túnel es público para quien lo tenga',
+  'componentes/herramientas/GuiaTunelesManuales.vue|t.ftpTcp':
+    'honestidad: el túnel gratuito no sirve para FTP (TCP) y se avisa siempre',
   'componentes/herramientas/OhMyPosh.vue|t.politicaRebaja':
     'seguridad: se rebaja una política más estricta',
 };
