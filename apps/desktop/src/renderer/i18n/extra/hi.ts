@@ -755,6 +755,7 @@ export const hiExtra: TextosParciales = {
   panel: {
     insignias: { memoriaAlta: 'अधिक मेमोरी' },
     discos: {
+      salud: 'डिस्क की सेहत',
       titulo: 'डिस्क स्थान',
       leyendo: 'डिस्क पढ़ी जा रही हैं…',
       sistema: 'सिस्टम',
@@ -974,7 +975,9 @@ export const hiExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} % (निर्माता की चेतावनी सीमा: {u} %)',
         ficha: {
+          estimadoWolf: 'WolfCore का अनुमान',
           estados: {
             ok: 'सामान्य',
             atencion: 'ध्यान दें',
@@ -1046,6 +1049,11 @@ export const hiExtra: TextosParciales = {
           no_disponible: 'उपलब्ध नहीं',
         },
         motivos: {
+          repuesto_bajo:
+            'NVMe का उपलब्ध रिज़र्व घटकर {repuesto} % रह गया (निर्माता की चेतावनी {umbralRepuesto} % पर है)।',
+          errores_medio: 'NVMe ड्राइव में {medio} मीडिया और डेटा अखंडता त्रुटियाँ दर्ज हैं।',
+          aviso_nvme:
+            'NVMe ड्राइव ने अपनी गंभीर चेतावनी दी है (कम रिज़र्व, तापमान, घटी विश्वसनीयता या केवल-पठन)।',
           estado_warning: 'Windows “Warning” (चेतावनी) स्थिति बता रहा है।',
           estado_unhealthy: 'Windows “Unhealthy” (खराब) स्थिति बता रहा है।',
           estado_operacional: 'संचालन स्थिति किसी खराबी का संकेत देती है ({estado})।',
@@ -1056,6 +1064,11 @@ export const hiExtra: TextosParciales = {
           errores_corregidos_suben: 'सुधारी गई पढ़ने की त्रुटियाँ पिछली रीडिंग से बढ़ी हैं (कुल {cantidad})।',
         },
         contadores: {
+          repuesto: 'उपलब्ध रिज़र्व (NVMe)',
+          usoVida: 'उपयोग की गई आयु (NVMe)',
+          erroresMedio: 'मीडिया और अखंडता त्रुटियाँ (NVMe)',
+          datosLeidos: 'कुल पढ़ा गया डेटा (NVMe)',
+          apagados: 'असुरक्षित शटडाउन (NVMe)',
           temperatura: 'तापमान',
           desgaste: 'घिसावट',
           lecturaCorregidos: 'सुधारी गई पढ़ने की त्रुटियाँ',

@@ -822,6 +822,7 @@ export const ukExtra: TextosParciales = {
       memoriaAlta: "Багато пам'яті",
     },
     discos: {
+      salud: 'Стан диска',
       titulo: 'Місце на дисках',
       leyendo: 'Читання дисків…',
       sistema: 'Система',
@@ -1048,7 +1049,9 @@ export const ukExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} % (поріг тривоги виробника: {u} %)',
         ficha: {
+          estimadoWolf: 'Оцінка WolfCore',
           estados: {
             ok: 'Норма',
             atencion: 'Увага',
@@ -1120,6 +1123,11 @@ export const ukExtra: TextosParciales = {
           no_disponible: 'Недоступно',
         },
         motivos: {
+          repuesto_bajo:
+            'Доступний резерв NVMe знизився до {repuesto} % (тривога виробника — при {umbralRepuesto} %).',
+          errores_medio: 'Диск NVMe зареєстрував помилок носія та цілісності даних: {medio}.',
+          aviso_nvme:
+            'Диск NVMe подав власне критичне попередження (малий резерв, температура, знижена надійність або лише читання).',
           estado_warning: 'Windows повідомляє стан «Warning» (попередження).',
           estado_unhealthy: 'Windows повідомляє стан «Unhealthy» (несправний).',
           estado_operacional: 'Робочий стан указує на збій ({estado}).',
@@ -1131,6 +1139,11 @@ export const ukExtra: TextosParciales = {
             'Кількість виправлених помилок читання зросла порівняно з попереднім зчитуванням (усього {cantidad}).',
         },
         contadores: {
+          repuesto: 'Доступний резерв (NVMe)',
+          usoVida: 'Використаний ресурс (NVMe)',
+          erroresMedio: 'Помилки носія та цілісності (NVMe)',
+          datosLeidos: 'Усього прочитано даних (NVMe)',
+          apagados: 'Небезпечні вимкнення (NVMe)',
           temperatura: 'Температура',
           desgaste: 'Знос',
           lecturaCorregidos: 'Виправлені помилки читання',

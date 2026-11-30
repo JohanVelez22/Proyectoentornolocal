@@ -183,6 +183,9 @@ onMounted(() => void cargar());
                 <span class="nivel" :class="`nivel-${x.ficha.nivel}`">{{
                   x.ficha.nivelTexto
                 }}</span>
+                <span class="herr-tenue" data-testid="disco-estimacion">{{
+                  t.ficha.estimadoWolf
+                }}</span>
               </div>
               <div
                 class="barra"

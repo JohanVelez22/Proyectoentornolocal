@@ -869,6 +869,7 @@ export const deExtra: TextosParciales = {
       memoriaAlta: 'Hoher Speicherverbrauch',
     },
     discos: {
+      salud: 'Zustand des Laufwerks',
       titulo: 'Speicherplatz',
       leyendo: 'Laufwerke werden gelesen…',
       sistema: 'System',
@@ -1097,7 +1098,9 @@ export const deExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} % (Herstelleralarm: {u} %)',
         ficha: {
+          estimadoWolf: 'Schätzung von WolfCore',
           estados: {
             ok: 'In Ordnung',
             atencion: 'Achtung',
@@ -1174,6 +1177,12 @@ export const deExtra: TextosParciales = {
           no_disponible: 'Nicht verfügbar',
         },
         motivos: {
+          repuesto_bajo:
+            'Die verfügbare Reserve der NVMe sank auf {repuesto} % (der Herstelleralarm liegt bei {umbralRepuesto} %).',
+          errores_medio:
+            'Das NVMe-Laufwerk verzeichnet {medio} Medien- und Datenintegritätsfehler.',
+          aviso_nvme:
+            'Das NVMe-Laufwerk hat seine eigene kritische Warnung ausgelöst (wenig Reserve, Temperatur, beeinträchtigte Zuverlässigkeit oder schreibgeschützt).',
           estado_warning: 'Windows meldet den Zustand „Warning“ (Warnung).',
           estado_unhealthy: 'Windows meldet den Zustand „Unhealthy“ (fehlerhaft).',
           estado_operacional: 'Der Betriebsstatus weist auf einen Fehler hin ({estado}).',
@@ -1186,6 +1195,11 @@ export const deExtra: TextosParciales = {
             'Die korrigierten Lesefehler sind seit der vorigen Messung gestiegen (insgesamt {cantidad}).',
         },
         contadores: {
+          repuesto: 'Verfügbare Reserve (NVMe)',
+          usoVida: 'Verbrauchte Lebensdauer (NVMe)',
+          erroresMedio: 'Medien- und Integritätsfehler (NVMe)',
+          datosLeidos: 'Gelesene Daten insgesamt (NVMe)',
+          apagados: 'Unsichere Abschaltungen (NVMe)',
           temperatura: 'Temperatur',
           desgaste: 'Verschleiß',
           lecturaCorregidos: 'Korrigierte Lesefehler',

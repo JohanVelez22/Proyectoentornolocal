@@ -3884,6 +3884,7 @@ export const fr: Textos = {
       `Graphique du réseau des 5 dernières minutes ; réception ${bajada}, envoi ${subida}`,
     insignias: { memoriaAlta: 'Mémoire élevée' },
     discos: {
+      salud: 'Santé du disque',
       titulo: 'Espace disque',
       leyendo: 'Lecture des disques…',
       sistema: 'Système',
@@ -4712,7 +4713,9 @@ export const fr: Textos = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} % (alarme du fabricant : {u} %)',
         ficha: {
+          estimadoWolf: 'Estimation de WolfCore',
           estados: {
             ok: 'Correct',
             atencion: 'Attention',
@@ -4788,6 +4791,12 @@ export const fr: Textos = {
           no_disponible: 'Indisponible',
         },
         motivos: {
+          repuesto_bajo:
+            "La réserve disponible du NVMe est tombée à {repuesto} % (l'alarme du fabricant est à {umbralRepuesto} %).",
+          errores_medio:
+            "Le disque NVMe enregistre {medio} erreurs de support et d'intégrité des données.",
+          aviso_nvme:
+            'Le disque NVMe a déclenché sa propre alerte critique (réserve faible, température, fiabilité dégradée ou lecture seule).',
           estado_warning: 'Windows signale l’état « Warning » (avertissement).',
           estado_unhealthy: 'Windows signale l’état « Unhealthy » (défaillant).',
           estado_operacional: 'L’état opérationnel indique une défaillance ({estado}).',
@@ -4800,6 +4809,11 @@ export const fr: Textos = {
             'Les erreurs de lecture corrigées ont augmenté depuis la lecture précédente ({cantidad} au total).',
         },
         contadores: {
+          repuesto: 'Réserve disponible (NVMe)',
+          usoVida: 'Durée de vie utilisée (NVMe)',
+          erroresMedio: "Erreurs de support et d'intégrité (NVMe)",
+          datosLeidos: 'Total des données lues (NVMe)',
+          apagados: 'Arrêts non sécurisés (NVMe)',
           temperatura: 'Température',
           desgaste: 'Usure',
           lecturaCorregidos: 'Erreurs de lecture corrigées',

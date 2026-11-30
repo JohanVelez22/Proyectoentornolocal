@@ -853,6 +853,7 @@ export const nlExtra: TextosParciales = {
       memoriaAlta: 'Hoog geheugengebruik',
     },
     discos: {
+      salud: 'Schijfgezondheid',
       titulo: 'Schijfruimte',
       leyendo: 'Schijven lezen…',
       sistema: 'Systeem',
@@ -1079,7 +1080,9 @@ export const nlExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} % (alarm van de fabrikant: {u} %)',
         ficha: {
+          estimadoWolf: 'Schatting van WolfCore',
           estados: {
             ok: 'In orde',
             atencion: 'Let op',
@@ -1153,6 +1156,11 @@ export const nlExtra: TextosParciales = {
           no_disponible: 'Niet beschikbaar',
         },
         motivos: {
+          repuesto_bajo:
+            'De beschikbare reserve van de NVMe daalde naar {repuesto} % (het alarm van de fabrikant ligt bij {umbralRepuesto} %).',
+          errores_medio: 'De NVMe-schijf registreert {medio} media- en gegevensintegriteitsfouten.',
+          aviso_nvme:
+            'De NVMe-schijf gaf zijn eigen kritieke waarschuwing (weinig reserve, temperatuur, verminderde betrouwbaarheid of alleen-lezen).',
           estado_warning: 'Windows meldt de status “Warning” (waarschuwing).',
           estado_unhealthy: 'Windows meldt de status “Unhealthy” (defect).',
           estado_operacional: 'De operationele status wijst op een storing ({estado}).',
@@ -1165,6 +1173,11 @@ export const nlExtra: TextosParciales = {
             'Gecorrigeerde leesfouten zijn toegenomen ten opzichte van de vorige meting (in totaal {cantidad}).',
         },
         contadores: {
+          repuesto: 'Beschikbare reserve (NVMe)',
+          usoVida: 'Verbruikte levensduur (NVMe)',
+          erroresMedio: 'Media- en integriteitsfouten (NVMe)',
+          datosLeidos: 'Totaal gelezen gegevens (NVMe)',
+          apagados: 'Onveilige uitschakelingen (NVMe)',
           temperatura: 'Temperatuur',
           desgaste: 'Slijtage',
           lecturaCorregidos: 'Gecorrigeerde leesfouten',

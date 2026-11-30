@@ -820,6 +820,7 @@ export const ruExtra: TextosParciales = {
       memoriaAlta: 'Много памяти',
     },
     discos: {
+      salud: 'Состояние диска',
       titulo: 'Место на дисках',
       leyendo: 'Чтение дисков…',
       sistema: 'Система',
@@ -1047,7 +1048,9 @@ export const ruExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} % (порог тревоги производителя: {u} %)',
         ficha: {
+          estimadoWolf: 'Оценка WolfCore',
           estados: {
             ok: 'В норме',
             atencion: 'Внимание',
@@ -1121,6 +1124,11 @@ export const ruExtra: TextosParciales = {
           no_disponible: 'Недоступно',
         },
         motivos: {
+          repuesto_bajo:
+            'Доступный резерв NVMe снизился до {repuesto} % (тревога производителя — при {umbralRepuesto} %).',
+          errores_medio: 'Диск NVMe зарегистрировал ошибок носителя и целостности данных: {medio}.',
+          aviso_nvme:
+            'Диск NVMe выдал собственное критическое предупреждение (малый резерв, температура, сниженная надёжность или только чтение).',
           estado_warning: 'Windows сообщает состояние «Warning» (предупреждение).',
           estado_unhealthy: 'Windows сообщает состояние «Unhealthy» (неисправен).',
           estado_operacional: 'Рабочее состояние указывает на сбой ({estado}).',
@@ -1133,6 +1141,11 @@ export const ruExtra: TextosParciales = {
             'Число исправленных ошибок чтения выросло с предыдущего считывания (всего {cantidad}).',
         },
         contadores: {
+          repuesto: 'Доступный резерв (NVMe)',
+          usoVida: 'Израсходованный ресурс (NVMe)',
+          erroresMedio: 'Ошибки носителя и целостности (NVMe)',
+          datosLeidos: 'Всего прочитано данных (NVMe)',
+          apagados: 'Небезопасные отключения (NVMe)',
           temperatura: 'Температура',
           desgaste: 'Износ',
           lecturaCorregidos: 'Исправленные ошибки чтения',

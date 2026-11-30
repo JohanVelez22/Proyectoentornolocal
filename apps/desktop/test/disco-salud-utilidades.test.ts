@@ -44,6 +44,37 @@ const disco = (extra: Partial<DiscoSalud> = {}): DiscoSalud => ({
   ...extra,
 });
 
+describe('valores NVMe en bruto (G1)', () => {
+  const nvme = {
+    avisoCritico: 0,
+    temperaturaC: 38,
+    repuestoPct: 60,
+    repuestoUmbralPct: 10,
+    usoPct: 5,
+    erroresMedio: 0,
+    horasEncendido: 4321,
+    datosEscritosBytes: 3_000_000_000_000,
+    datosLeidosBytes: 1_000_000_000_000,
+    apagadosInseguros: 12,
+  };
+  it('muestra repuesto con su umbral, uso, errores de medio, datos y apagados', () => {
+    const filas = filasContadores(disco({ nvme, motivoSinContadores: null }), 'ok', t);
+    const por = Object.fromEntries(filas.map((f) => [f.clave, f]));
+    expect(por.repuesto?.valor).toContain('60 %');
+    expect(por.repuesto?.valor).toContain('10 %');
+    expect(por.usoVida?.valor).toBe('5 %');
+    expect(por.erroresMedio?.valor).toBe('0');
+    expect(por.apagados?.valor).toBe('12');
+    expect(por.datosLeidos?.disponible).toBe(true);
+  });
+  it('la frase del motivo lleva los números reales', () => {
+    const d = disco({ nvme, motivos: ['repuesto_bajo'], veredicto: 'atencion' });
+    const f = textoMotivo(d, 'repuesto_bajo', t);
+    expect(f).toContain('60 %');
+    expect(f).toContain('10 %');
+  });
+});
+
 describe('filasContadores', () => {
   it('sin contadores: «No disponible» con el motivo en cada fila, nunca un 0', () => {
     const filas = filasContadores(disco(), 'sin_acceso', t);

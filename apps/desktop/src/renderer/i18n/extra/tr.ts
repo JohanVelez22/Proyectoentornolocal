@@ -799,6 +799,7 @@ export const trExtra: TextosParciales = {
   panel: {
     insignias: { memoriaAlta: 'Yüksek bellek' },
     discos: {
+      salud: 'Disk sağlığı',
       titulo: 'Disk alanı',
       leyendo: 'Diskler okunuyor…',
       sistema: 'Sistem',
@@ -1021,7 +1022,9 @@ export const trExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} % (üretici alarm eşiği: {u} %)',
         ficha: {
+          estimadoWolf: 'WolfCore tahmini',
           estados: {
             ok: 'Normal',
             atencion: 'Dikkat',
@@ -1094,6 +1097,11 @@ export const trExtra: TextosParciales = {
           no_disponible: 'Kullanılamıyor',
         },
         motivos: {
+          repuesto_bajo:
+            "NVMe'nin kullanılabilir yedeği %{repuesto} değerine düştü (üretici alarmı %{umbralRepuesto}).",
+          errores_medio: 'NVMe sürücüsü {medio} ortam ve veri bütünlüğü hatası kaydetmiş.',
+          aviso_nvme:
+            'NVMe sürücüsü kendi kritik uyarısını verdi (düşük yedek, sıcaklık, bozulmuş güvenilirlik veya salt okunur).',
           estado_warning: 'Windows “Warning” (uyarı) durumunu bildiriyor.',
           estado_unhealthy: 'Windows “Unhealthy” (sağlıksız) durumunu bildiriyor.',
           estado_operacional: 'Çalışma durumu bir arızaya işaret ediyor ({estado}).',
@@ -1105,6 +1113,11 @@ export const trExtra: TextosParciales = {
             'Düzeltilen okuma hataları önceki okumaya göre arttı (toplam {cantidad}).',
         },
         contadores: {
+          repuesto: 'Kullanılabilir yedek (NVMe)',
+          usoVida: 'Kullanılan ömür (NVMe)',
+          erroresMedio: 'Ortam ve bütünlük hataları (NVMe)',
+          datosLeidos: 'Toplam okunan veri (NVMe)',
+          apagados: 'Güvenli olmayan kapanmalar (NVMe)',
           temperatura: 'Sıcaklık',
           desgaste: 'Aşınma',
           lecturaCorregidos: 'Düzeltilen okuma hataları',

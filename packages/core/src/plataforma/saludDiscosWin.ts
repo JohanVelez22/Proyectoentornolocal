@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CODIFICACION_UTF8, lineasAlmacen, RUTA_CLAVE_SALUD } from './firewallCambiosWin';
 import { literalPowerShell } from './literalPowerShell';
+import { FIRMAS, lineasPInvoke } from './pinvokeWin';
 import {
   DIAS_EVENTOS_DISCO,
   IDS_EVENTO_DISCO,
@@ -11,6 +12,7 @@ import { modeloSeguro } from '../discos/privacidad';
 import type {
   BusDisco,
   ContadoresDisco,
+  DatosNvme,
   DiscoLeido,
   EstadoPrediccion,
   LecturaDiscos,
@@ -44,8 +46,42 @@ const CABECERA = [
 export const FUNCION_SIN_SERIE =
   'function SinSerie($m, $s) { $m = ([string]$m).Trim(); $s = ([string]$s).Trim(); if ($s.Length -ge 4) { $m = [regex]::Replace($m, [regex]::Escape($s), "", "IgnoreCase") }; return ([regex]::Replace($m, "\\s+", " ")).Trim() }';
 
+/** `IOCTL_STORAGE_QUERY_PROPERTY` (CTL_CODE de dispositivo 0x2D, función 0x500). */
+export const IOCTL_STORAGE_QUERY_PROPERTY = 0x002d1400;
+
+/**
+ * Registro de salud NVMe (log 0x02): `STORAGE_PROPERTY_QUERY` con `StorageDeviceProtocolSpecificProperty`
+ * (50) y `STORAGE_PROTOCOL_SPECIFIC_DATA` (40 bytes: tipo NVMe 3, `NVMeDataTypeLogPage` 2, log 2, desplazamiento
+ * 40, longitud 512). El buffer es de 8 + 40 + 512 = 560 bytes y el registro empieza en el byte 48
+ * de la respuesta. Se abre `\\.\PhysicalDriveN` SIN pedir acceso de lectura ni escritura. Solo
+ * consulta; si Windows lo niega (sin administrador) o el controlador no lo admite, devuelve `$null`.
+ */
+const LECTURA_NVME = [
+  ...lineasPInvoke('nvmeApi', 'WolfNvme', FIRMAS.nvme),
+  'function Leer-NvmeWolf([string]$n) {',
+  '  $M = [Runtime.InteropServices.Marshal]',
+  `  $h = $nvmeApi::CreateFileW('\\\\.\\PhysicalDrive' + $n, 0, 3, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)`,
+  '  if ($h.ToInt64() -eq -1) { return $null }',
+  '  $len = 560',
+  '  $buf = $M::AllocHGlobal($len)',
+  '  try {',
+  '    $M::Copy((New-Object byte[] $len), 0, $buf, $len)',
+  '    $M::WriteInt32($buf, 0, 50); $M::WriteInt32($buf, 4, 0)',
+  '    $M::WriteInt32($buf, 8, 3); $M::WriteInt32($buf, 12, 2); $M::WriteInt32($buf, 16, 2); $M::WriteInt32($buf, 20, 0)',
+  '    $M::WriteInt32($buf, 24, 40); $M::WriteInt32($buf, 28, 512)',
+  '    $ret = 0',
+  `    $ok = $nvmeApi::DeviceIoControl($h, ${IOCTL_STORAGE_QUERY_PROPERTY}, $buf, $len, $buf, $len, [ref]$ret, [IntPtr]::Zero)`,
+  '    if ((-not $ok) -or $ret -lt 560) { return $null }',
+  '    $b = New-Object byte[] 512',
+  '    $M::Copy([IntPtr]::Add($buf, 48), $b, 0, 512)',
+  '    [pscustomobject]@{ cw = [int]$b[0]; t = ([int]$b[1] + 256 * [int]$b[2]) - 273; sp = [int]$b[3]; st = [int]$b[4]; pu = [int]$b[5]; dr = [double][BitConverter]::ToUInt64($b, 32); dw = [double][BitConverter]::ToUInt64($b, 48); poh = [double][BitConverter]::ToUInt64($b, 128); us = [double][BitConverter]::ToUInt64($b, 144); me = [double][BitConverter]::ToUInt64($b, 160) }',
+  '  } catch { return $null } finally { $M::FreeHGlobal($buf); [void]$nvmeApi::CloseHandle($h) }',
+  '}',
+];
+
 /** Cuerpo común: deja el JSON en `$json`. Se usa tal cual con y sin elevación. */
 const CUERPO_SALUD = [
+  ...LECTURA_NVME,
   FUNCION_SIN_SERIE,
   'function L($v) { if ($null -eq $v) { return $null }; try { return [long]$v } catch { return $null } }',
   '$letras = @{}',
@@ -83,6 +119,7 @@ const CUERPO_SALUD = [
   '    oper = @($d.OperationalStatus | ForEach-Object { [string]$_ })',
   '    cs = $cs',
   '    c = if ($null -eq $c) { $null } else { [pscustomobject]@{ t = L $c.Temperature; tm = L $c.TemperatureMax; w = L $c.Wear; rc = L $c.ReadErrorsCorrected; ru = L $c.ReadErrorsUncorrected; wc = L $c.WriteErrorsCorrected; wu = L $c.WriteErrorsUncorrected; h = L $c.PowerOnHours } }',
+  '    nv = if (([string]$d.BusType -eq "NVMe") -or ([string]$d.BusType -eq "17")) { Leer-NvmeWolf $k } else { $null }',
   '    pf = if ($pred.ContainsKey($k)) { $pred[$k] } else { $null }',
   '    letras = @(if ($letras.ContainsKey($k)) { $letras[$k] })',
   '  }',
@@ -212,6 +249,20 @@ export const ESQUEMA_LECTURA_ADMIN = z.strictObject({
             wc: valor,
             wu: valor,
             h: valor,
+          })
+          .nullish(),
+        nv: z
+          .strictObject({
+            cw: valor,
+            t: valor,
+            sp: valor,
+            st: valor,
+            pu: valor,
+            dr: valor,
+            dw: valor,
+            poh: valor,
+            us: valor,
+            me: valor,
           })
           .nullish(),
         pf: z.boolean().nullish(),
@@ -390,6 +441,41 @@ function interpretarContadores(c: unknown): ContadoresDisco | null {
   return Object.values(r).some((x) => x !== null) ? r : null;
 }
 
+/** Unidad de datos NVMe: 1000 bloques de 512 bytes. */
+export const BYTES_POR_UNIDAD_NVME = 512_000;
+
+/** Interpreta el registro NVMe; null si no vino o no tiene ningún valor creíble. */
+export function interpretarNvme(v: unknown): DatosNvme | null {
+  const o = objeto(v);
+  if (Object.keys(o).length === 0) return null;
+  const pct = (x: unknown, max: number): number | null => contador(x, max);
+  const unidades = (x: unknown): number | null => {
+    const n = numeroLocal(x);
+    return n === null || n < 0 || !Number.isFinite(n)
+      ? null
+      : Math.round(n * BYTES_POR_UNIDAD_NVME);
+  };
+  const temp = numeroLocal(o['t']);
+  const r: DatosNvme = {
+    avisoCritico: contador(o['cw'], 255) ?? 0,
+    temperaturaC: temp !== null && temp >= 1 && temp <= 150 ? Math.round(temp) : null,
+    repuestoPct: pct(o['sp'], 100),
+    repuestoUmbralPct: pct(o['st'], 100),
+    usoPct: pct(o['pu'], 255),
+    erroresMedio: contador(o['me']),
+    horasEncendido: contador(o['poh']),
+    datosEscritosBytes: unidades(o['dw']),
+    datosLeidosBytes: unidades(o['dr']),
+    apagadosInseguros: contador(o['us']),
+  };
+  const hayAlgo =
+    r.repuestoPct !== null ||
+    r.usoPct !== null ||
+    r.horasEncendido !== null ||
+    r.erroresMedio !== null;
+  return hayAlgo ? r : null;
+}
+
 function motivoSinContadores(estado: string, bus: BusDisco | null): MotivoSinContadores {
   if (bus === 'usb' || bus === 'raid') return 'bus';
   if (estado === 'admin') return 'admin';
@@ -420,7 +506,21 @@ export function interpretarSaludDiscos(stdout: string): LecturaDiscos | null {
     const numero = numeroLocal(x['n'], true);
     if (numero === null || !Number.isInteger(numero) || numero < 0) continue;
     const bus = busDeDisco(x['bus']);
-    const contadores = interpretarContadores(x['c']);
+    const nvme = interpretarNvme(x['nv']);
+    // El registro NVMe completa lo que Windows no dio: nunca pisa un contador que ya vino.
+    let contadores = interpretarContadores(x['c']);
+    if (nvme) {
+      contadores = {
+        temperaturaC: contadores?.temperaturaC ?? nvme.temperaturaC,
+        temperaturaMaxC: contadores?.temperaturaMaxC ?? null,
+        desgastePct: contadores?.desgastePct ?? nvme.usoPct,
+        erroresLecturaCorregidos: contadores?.erroresLecturaCorregidos ?? null,
+        erroresLecturaNoCorregidos: contadores?.erroresLecturaNoCorregidos ?? null,
+        erroresEscrituraCorregidos: contadores?.erroresEscrituraCorregidos ?? null,
+        erroresEscrituraNoCorregidos: contadores?.erroresEscrituraNoCorregidos ?? null,
+        horasEncendido: contadores?.horasEncendido ?? nvme.horasEncendido,
+      };
+    }
     const pf = x['pf'];
     discos.push({
       numero,
@@ -437,6 +537,7 @@ export function interpretarSaludDiscos(stdout: string): LecturaDiscos | null {
         .map((s) => s.trim().slice(0, 40))
         .filter((s) => s !== ''),
       contadores,
+      ...(nvme ? { nvme } : {}),
       motivoSinContadores:
         contadores === null ? motivoSinContadores(String(x['cs'] ?? ''), bus) : null,
       prediccionFallo: typeof pf === 'boolean' ? pf : null,

@@ -52,11 +52,18 @@ const opciones = computed(() => [
   { label: t.temporales, key: 'temporales' },
   { type: 'divider' as const, key: 'division' },
   { label: t.ocupaMas, key: 'ocupa' },
+  { label: t.salud, key: 'salud' },
 ]);
 
 function elegir(clave: string | number): void {
   if (clave === 'versiones') {
     limpiando.value = true;
+    return;
+  }
+  if (clave === 'salud') {
+    // Salud de los discos (SMART, NVMe): vive en la herramienta Entorno.
+    solicitudes.herramienta = 'entorno';
+    void router.push({ name: 'herramientas' });
     return;
   }
   // Las dos herramientas existentes: la de temporales pide su confirmación de siempre.

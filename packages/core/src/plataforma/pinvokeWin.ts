@@ -142,6 +142,26 @@ export const FIRMAS = {
       parametros: ['ptr', 'ref-ptr'],
     },
   ],
+  /**
+   * Registro de salud NVMe (log 0x02) con `IOCTL_STORAGE_QUERY_PROPERTY` sobre `\.PhysicalDriveN`:
+   * `CreateFileW` sin acceso de lectura ni escritura, `DeviceIoControl` con buffers de
+   * `Marshal.AllocHGlobal` (sin estructuras) y `CloseHandle`. Solo consulta.
+   */
+  nvme: [
+    {
+      nombre: 'CreateFileW',
+      dll: 'kernel32.dll',
+      retorno: 'ptr',
+      parametros: ['str', 'u32', 'u32', 'ptr', 'u32', 'u32', 'ptr'],
+    },
+    {
+      nombre: 'DeviceIoControl',
+      dll: 'kernel32.dll',
+      retorno: 'bool',
+      parametros: ['ptr', 'u32', 'ptr', 'u32', 'ptr', 'u32', 'ref-i32', 'ptr'],
+    },
+    { nombre: 'CloseHandle', dll: 'kernel32.dll', retorno: 'bool', parametros: ['ptr'] },
+  ],
   /** Estado de notificación del usuario (juego o pantalla completa), sin administrador. */
   notificacion: [
     {

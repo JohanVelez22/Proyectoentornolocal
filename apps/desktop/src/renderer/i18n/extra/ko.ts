@@ -784,6 +784,7 @@ export const koExtra: TextosParciales = {
   panel: {
     insignias: { memoriaAlta: '메모리 사용량 높음' },
     discos: {
+      salud: '디스크 상태',
       titulo: '디스크 공간',
       leyendo: '디스크를 읽는 중…',
       sistema: '시스템',
@@ -1004,7 +1005,9 @@ export const koExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} %(제조사 경고 기준: {u} %)',
         ficha: {
+          estimadoWolf: 'WolfCore 추정치',
           estados: {
             ok: '정상',
             atencion: '주의',
@@ -1077,6 +1080,12 @@ export const koExtra: TextosParciales = {
           no_disponible: '사용 불가',
         },
         motivos: {
+          repuesto_bajo:
+            'NVMe의 사용 가능한 예비 공간이 {repuesto} %로 줄었습니다(제조사 경고 기준 {umbralRepuesto} %).',
+          errores_medio:
+            '이 NVMe 드라이브에 미디어 및 데이터 무결성 오류가 {medio}건 기록되어 있습니다.',
+          aviso_nvme:
+            '이 NVMe 드라이브가 자체 심각 경고를 발생시켰습니다(예비 공간 부족, 온도, 신뢰성 저하 또는 읽기 전용).',
           estado_warning: 'Windows가 「Warning」(경고) 상태를 보고했습니다.',
           estado_unhealthy: 'Windows가 「Unhealthy」(결함) 상태를 보고했습니다.',
           estado_operacional: '작동 상태가 오류를 나타냅니다({estado}).',
@@ -1088,6 +1097,11 @@ export const koExtra: TextosParciales = {
           errores_corregidos_suben: '수정된 읽기 오류가 이전 측정보다 늘었습니다(총 {cantidad}건).',
         },
         contadores: {
+          repuesto: '사용 가능한 예비 공간(NVMe)',
+          usoVida: '사용한 수명(NVMe)',
+          erroresMedio: '미디어 및 무결성 오류(NVMe)',
+          datosLeidos: '총 읽은 데이터(NVMe)',
+          apagados: '비정상 종료(NVMe)',
           temperatura: '온도',
           desgaste: '마모도',
           lecturaCorregidos: '수정된 읽기 오류',

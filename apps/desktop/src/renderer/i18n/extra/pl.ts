@@ -834,6 +834,7 @@ export const plExtra: TextosParciales = {
       memoriaAlta: 'Dużo pamięci',
     },
     discos: {
+      salud: 'Stan dysku',
       titulo: 'Miejsce na dyskach',
       leyendo: 'Odczytywanie dysków…',
       sistema: 'System',
@@ -1060,7 +1061,9 @@ export const plExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} % (próg alarmu producenta: {u} %)',
         ficha: {
+          estimadoWolf: 'Szacunek WolfCore',
           estados: {
             ok: 'Prawidłowo',
             atencion: 'Uwaga',
@@ -1136,6 +1139,11 @@ export const plExtra: TextosParciales = {
           no_disponible: 'Niedostępne',
         },
         motivos: {
+          repuesto_bajo:
+            'Dostępna rezerwa NVMe spadła do {repuesto} % (alarm producenta jest przy {umbralRepuesto} %).',
+          errores_medio: 'Dysk NVMe zarejestrował błędów nośnika i integralności danych: {medio}.',
+          aviso_nvme:
+            'Dysk NVMe zgłosił własne ostrzeżenie krytyczne (mała rezerwa, temperatura, obniżona niezawodność lub tylko do odczytu).',
           estado_warning: 'System Windows zgłasza stan „Warning” (ostrzeżenie).',
           estado_unhealthy: 'System Windows zgłasza stan „Unhealthy” (uszkodzony).',
           estado_operacional: 'Stan operacyjny wskazuje na awarię ({estado}).',
@@ -1147,6 +1155,11 @@ export const plExtra: TextosParciales = {
             'Skorygowane błędy odczytu wzrosły względem poprzedniego odczytu (łącznie {cantidad}).',
         },
         contadores: {
+          repuesto: 'Dostępna rezerwa (NVMe)',
+          usoVida: 'Zużycie żywotności (NVMe)',
+          erroresMedio: 'Błędy nośnika i integralności (NVMe)',
+          datosLeidos: 'Łącznie odczytanych danych (NVMe)',
+          apagados: 'Niebezpieczne wyłączenia (NVMe)',
           temperatura: 'Temperatura',
           desgaste: 'Zużycie',
           lecturaCorregidos: 'Skorygowane błędy odczytu',

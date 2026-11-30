@@ -3749,6 +3749,7 @@ export const en: Textos = {
       `Network chart for the last 5 minutes; download ${bajada}, upload ${subida}`,
     insignias: { memoriaAlta: 'High memory' },
     discos: {
+      salud: 'Disk health',
       titulo: 'Disk space',
       leyendo: 'Reading the disks…',
       sistema: 'System',
@@ -4549,7 +4550,9 @@ export const en: Textos = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} % (manufacturer alarm: {u} %)',
         ficha: {
+          estimadoWolf: 'WolfCore estimate',
           estados: {
             ok: 'OK',
             atencion: 'Warning',
@@ -4623,6 +4626,11 @@ export const en: Textos = {
           no_disponible: 'Not available',
         },
         motivos: {
+          repuesto_bajo:
+            'The NVMe available spare dropped to {repuesto} % (the manufacturer alarm is at {umbralRepuesto} %).',
+          errores_medio: 'The NVMe drive records {medio} media and data integrity errors.',
+          aviso_nvme:
+            'The NVMe drive raised its own critical warning (low spare, temperature, degraded reliability or read-only).',
           estado_warning: 'Windows reports the “Warning” state.',
           estado_unhealthy: 'Windows reports the “Unhealthy” state.',
           estado_operacional: 'The operational status indicates a failure ({estado}).',
@@ -4635,6 +4643,11 @@ export const en: Textos = {
             'Corrected read errors went up since the previous reading ({cantidad} in total).',
         },
         contadores: {
+          repuesto: 'Available spare (NVMe)',
+          usoVida: 'Life used (NVMe)',
+          erroresMedio: 'Media and integrity errors (NVMe)',
+          datosLeidos: 'Total data read (NVMe)',
+          apagados: 'Unsafe shutdowns (NVMe)',
           temperatura: 'Temperature',
           desgaste: 'Wear',
           lecturaCorregidos: 'Corrected read errors',

@@ -32,6 +32,7 @@ const TOPE_POR_MOTIVO: Partial<Record<MotivoVeredicto, number>> = {
   estado_unhealthy: 20,
   estado_operacional: 20,
   prediccion_fallo: 15,
+  aviso_nvme: 25,
 };
 
 /**
@@ -42,12 +43,15 @@ const TOPE_POR_MOTIVO: Partial<Record<MotivoVeredicto, number>> = {
  * nunca llega a 70 y «Crítico» nunca llega a 40.
  */
 export function saludPorcentaje(
-  d: Pick<DiscoSalud, 'veredicto' | 'motivos' | 'contadores' | 'datoConservado'>,
+  d: Pick<DiscoSalud, 'veredicto' | 'motivos' | 'contadores' | 'datoConservado'> &
+    Partial<Pick<DiscoSalud, 'nvme'>>,
 ): number | null {
   if (d.veredicto === 'no_disponible') return null;
   const c = d.contadores ?? d.datoConservado?.contadores ?? null;
   let pct = 100;
   if (c?.desgastePct != null) pct = Math.min(pct, 100 - 0.75 * limitar(c.desgastePct));
+  // NVMe: el repuesto disponible limita la salud (con un 40 % de repuesto gastado, a lo sumo 60).
+  if (d.nvme?.repuestoPct != null) pct = Math.min(pct, d.nvme.repuestoPct);
   if (d.motivos.includes('temperatura')) pct -= 10;
   if (d.motivos.includes('errores_corregidos_suben')) pct -= 10;
   for (const m of d.motivos) {

@@ -1,6 +1,7 @@
 import type {
   BusDisco,
   ContadoresDisco,
+  DatosNvme,
   MedioDisco,
   MotivoVeredicto,
   SaludReportada,
@@ -26,6 +27,8 @@ export const UMBRALES_DISCO = {
    * se ignora y se usa el umbral por tipo.
    */
   temperaturaMaxFabricanteMin: 45,
+  /** Repuesto disponible (%) por debajo del cual un NVMe pide atención (el crítico es el umbral del fabricante). */
+  repuestoAtencion: 70,
 } as const;
 
 /** `OperationalStatus` que equivalen a un fallo del disco. */
@@ -46,6 +49,7 @@ export interface EntradaVeredicto {
   bus: BusDisco | null;
   contadores: ContadoresDisco | null;
   prediccionFallo: boolean | null;
+  nvme?: DatosNvme | null;
 }
 
 export interface ResultadoVeredicto {
@@ -127,11 +131,30 @@ export function evaluarDisco(
     criticos.push('errores_sin_corregir');
   }
   if (e.prediccionFallo === true) criticos.push('prediccion_fallo');
+  const nv = e.nvme ?? null;
+  if (nv && nv.avisoCritico !== 0) criticos.push('aviso_nvme');
+  if (
+    nv &&
+    nv.repuestoPct !== null &&
+    nv.repuestoUmbralPct !== null &&
+    nv.repuestoPct <= nv.repuestoUmbralPct
+  ) {
+    criticos.push('repuesto_bajo');
+  }
 
   const atencion: MotivoVeredicto[] = [];
   if (c?.desgastePct != null && c.desgastePct >= UMBRALES_DISCO.desgasteAtencion) {
     atencion.push('desgaste');
   }
+  if (
+    nv &&
+    nv.repuestoPct !== null &&
+    nv.repuestoPct < UMBRALES_DISCO.repuestoAtencion &&
+    !criticos.includes('repuesto_bajo')
+  ) {
+    atencion.push('repuesto_bajo');
+  }
+  if (nv && positivo(nv.erroresMedio)) atencion.push('errores_medio');
   const temp = temperaturaCreible(c?.temperaturaC ?? null);
   const limite = limiteTemperatura(e);
   if (

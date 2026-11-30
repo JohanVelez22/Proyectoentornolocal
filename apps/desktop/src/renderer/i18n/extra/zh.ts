@@ -704,6 +704,7 @@ export const zhExtra: TextosParciales = {
   panel: {
     insignias: { memoriaAlta: '内存占用高' },
     discos: {
+      salud: '磁盘健康',
       titulo: '磁盘空间',
       leyendo: '正在读取磁盘…',
       sistema: '系统',
@@ -915,7 +916,9 @@ export const zhExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} %（厂商警报阈值：{u} %）',
         ficha: {
+          estimadoWolf: 'WolfCore 估算',
           estados: {
             ok: '正常',
             atencion: '注意',
@@ -984,6 +987,10 @@ export const zhExtra: TextosParciales = {
           no_disponible: '不可用',
         },
         motivos: {
+          repuesto_bajo:
+            'NVMe 可用备用空间降至 {repuesto} %（厂商警报阈值为 {umbralRepuesto} %）。',
+          errores_medio: '该 NVMe 磁盘记录了 {medio} 个介质和数据完整性错误。',
+          aviso_nvme: '该 NVMe 磁盘触发了自身的严重警告（备用空间不足、温度、可靠性下降或只读）。',
           estado_warning: 'Windows 报告状态为“Warning”（警告）。',
           estado_unhealthy: 'Windows 报告状态为“Unhealthy”（有故障）。',
           estado_operacional: '运行状态表明存在故障（{estado}）。',
@@ -994,6 +1001,11 @@ export const zhExtra: TextosParciales = {
           errores_corregidos_suben: '已纠正的读取错误比上一次读取有所增加（共 {cantidad} 个）。',
         },
         contadores: {
+          repuesto: '可用备用空间（NVMe）',
+          usoVida: '已用寿命（NVMe）',
+          erroresMedio: '介质与数据完整性错误（NVMe）',
+          datosLeidos: '累计读取数据（NVMe）',
+          apagados: '异常断电次数（NVMe）',
           temperatura: '温度',
           desgaste: '磨损',
           lecturaCorregidos: '已纠正的读取错误',

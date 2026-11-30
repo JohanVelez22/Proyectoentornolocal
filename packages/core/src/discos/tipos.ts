@@ -26,7 +26,13 @@ export type MotivoVeredicto =
   | 'prediccion_fallo'
   | 'desgaste'
   | 'temperatura'
-  | 'errores_corregidos_suben';
+  | 'errores_corregidos_suben'
+  /** NVMe: el repuesto disponible bajó (por debajo del umbral del fabricante es crítico). */
+  | 'repuesto_bajo'
+  /** NVMe: errores de medio e integridad de datos registrados por el disco. */
+  | 'errores_medio'
+  /** NVMe: el disco activó su propio aviso crítico. */
+  | 'aviso_nvme';
 
 /** Por qué faltan los contadores de un disco. */
 export type MotivoSinContadores =
@@ -52,6 +58,28 @@ export interface ContadoresDisco {
   horasEncendido: number | null;
 }
 
+/**
+ * Registro de salud NVMe (log SMART 0x02) leído con `IOCTL_STORAGE_QUERY_PROPERTY`. Son los valores
+ * en bruto que declara el disco; WolfCore Dev solo los convierte de unidades (Kelvin a °C y unidades
+ * de datos de 512 000 bytes a bytes).
+ */
+export interface DatosNvme {
+  /** Byte de aviso crítico (bit 0: repuesto bajo, 1: temperatura, 2: fiabilidad, 3: solo lectura, 4: memoria volátil). */
+  avisoCritico: number;
+  temperaturaC: number | null;
+  /** Repuesto disponible, %. */
+  repuestoPct: number | null;
+  /** Umbral de repuesto del fabricante, %. */
+  repuestoUmbralPct: number | null;
+  /** Porcentaje usado de la vida útil (puede pasar de 100). */
+  usoPct: number | null;
+  erroresMedio: number | null;
+  horasEncendido: number | null;
+  datosEscritosBytes: number | null;
+  datosLeidosBytes: number | null;
+  apagadosInseguros: number | null;
+}
+
 /** Un disco tal como lo leyó el sistema, sin veredicto. */
 export interface DiscoLeido {
   /** Número de disco de Windows (el de «Administración de discos»): no es un identificador único. */
@@ -64,6 +92,8 @@ export interface DiscoLeido {
   /** `OperationalStatus` en inglés tal como lo da Windows (`OK`, `Predictive Failure`…). */
   operacional: string[];
   contadores: ContadoresDisco | null;
+  /** Registro de salud NVMe (solo NVMe y solo si el disco respondió a la consulta). */
+  nvme?: DatosNvme | null;
   motivoSinContadores: MotivoSinContadores | null;
   /** Predicción de fallo del disco (SMART por WMI); null si no se pudo leer. */
   prediccionFallo: boolean | null;

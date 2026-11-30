@@ -87,6 +87,9 @@ export function textoMotivo(d: DiscoSalud, m: MotivoVeredicto, t: TextosDiscos):
     limite:
       limiteTemperatura({ medio: d.medio, bus: d.bus, contadores: c })?.valor ?? t.noDisponible,
     cantidad: dato(c?.erroresLecturaCorregidos),
+    repuesto: dato(d.nvme?.repuestoPct),
+    umbralRepuesto: dato(d.nvme?.repuestoUmbralPct),
+    medio: dato(d.nvme?.erroresMedio),
   });
 }
 
@@ -170,6 +173,41 @@ export function filasContadores(
           disponible: true,
         },
   );
+  // Valores en bruto del registro de salud NVMe (lo que declara el propio disco).
+  const nv = d.nvme;
+  if (nv) {
+    const fila = (clave: string, etiqueta: string, valor: string | null): FilaContador =>
+      valor === null
+        ? { clave, etiqueta, ...sin(null) }
+        : { clave, etiqueta, valor, disponible: true };
+    filas.push(
+      fila(
+        'repuesto',
+        c2.repuesto,
+        nv.repuestoPct === null
+          ? null
+          : nv.repuestoUmbralPct === null
+            ? `${nv.repuestoPct} %`
+            : rellenar(t.repuestoValor, { n: nv.repuestoPct, u: nv.repuestoUmbralPct }),
+      ),
+      fila('usoVida', c2.usoVida, nv.usoPct === null ? null : textoDesgaste(nv.usoPct)),
+      fila(
+        'erroresMedio',
+        c2.erroresMedio,
+        nv.erroresMedio === null ? null : String(nv.erroresMedio),
+      ),
+      fila(
+        'datosLeidos',
+        c2.datosLeidos,
+        nv.datosLeidosBytes === null ? null : formatearTamano(nv.datosLeidosBytes),
+      ),
+      fila(
+        'apagados',
+        c2.apagados,
+        nv.apagadosInseguros === null ? null : String(nv.apagadosInseguros),
+      ),
+    );
+  }
   return filas;
 }
 
@@ -315,7 +353,16 @@ export function fichaDeDisco(
           ...sin(motivoContadores ?? t.noDisponible),
         },
   );
-  datos.push({ clave: 'escrito', etiqueta: f.escrito, ...sin(f.escritoMotivo) });
+  datos.push(
+    d.nvme?.datosEscritosBytes != null
+      ? {
+          clave: 'escrito',
+          etiqueta: f.escrito,
+          valor: formatearTamano(d.nvme.datosEscritosBytes),
+          disponible: true,
+        }
+      : { clave: 'escrito', etiqueta: f.escrito, ...sin(f.escritoMotivo) },
+  );
   // Vida útil gastada (SSD): lo que Windows llama desgaste; en un HDD no aplica.
   if (d.medio === 'hdd' && (c?.desgastePct ?? null) === null) {
     datos.push({

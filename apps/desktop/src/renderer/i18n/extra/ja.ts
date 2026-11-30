@@ -814,6 +814,7 @@ export const jaExtra: TextosParciales = {
   panel: {
     insignias: { memoriaAlta: 'メモリ使用量が多い' },
     discos: {
+      salud: 'ディスクの健全性',
       titulo: 'ディスク容量',
       leyendo: 'ディスクを読み取り中…',
       sistema: 'システム',
@@ -1038,7 +1039,9 @@ export const jaExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} %（メーカーの警告しきい値: {u} %）',
         ficha: {
+          estimadoWolf: 'WolfCore の推定値',
           estados: {
             ok: '正常',
             atencion: '注意',
@@ -1112,6 +1115,12 @@ export const jaExtra: TextosParciales = {
           no_disponible: '取得不可',
         },
         motivos: {
+          repuesto_bajo:
+            'NVMe の予備領域の残りが {repuesto} % に低下しました（メーカーの警告は {umbralRepuesto} %）。',
+          errores_medio:
+            'この NVMe ドライブでは、メディアおよびデータ整合性エラーが {medio} 件記録されています。',
+          aviso_nvme:
+            'この NVMe ドライブが独自の重大警告を出しました（予備領域不足、温度、信頼性低下、または読み取り専用）。',
           estado_warning: 'Windows が「Warning」（警告）の状態を報告しています。',
           estado_unhealthy: 'Windows が「Unhealthy」（異常）の状態を報告しています。',
           estado_operacional: '動作状態が障害を示しています（{estado}）。',
@@ -1124,6 +1133,11 @@ export const jaExtra: TextosParciales = {
             '訂正済みの読み取りエラーが前回の読み取りより増えています（合計 {cantidad} 件）。',
         },
         contadores: {
+          repuesto: '予備領域の残り（NVMe）',
+          usoVida: '使用済み寿命（NVMe）',
+          erroresMedio: 'メディアおよび整合性エラー（NVMe）',
+          datosLeidos: '総読み取りデータ量（NVMe）',
+          apagados: '不正なシャットダウン（NVMe）',
           temperatura: '温度',
           desgaste: '消耗度',
           lecturaCorregidos: '訂正済みの読み取りエラー',

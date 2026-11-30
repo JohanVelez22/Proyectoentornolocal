@@ -793,6 +793,7 @@ export const idExtra: TextosParciales = {
   panel: {
     insignias: { memoriaAlta: 'Memori tinggi' },
     discos: {
+      salud: 'Kesehatan disk',
       titulo: 'Ruang disk',
       leyendo: 'Membaca disk…',
       sistema: 'Sistem',
@@ -1016,7 +1017,9 @@ export const idExtra: TextosParciales = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} % (alarm pabrikan: {u} %)',
         ficha: {
+          estimadoWolf: 'Perkiraan WolfCore',
           estados: {
             ok: 'Normal',
             atencion: 'Perhatian',
@@ -1091,6 +1094,11 @@ export const idExtra: TextosParciales = {
           no_disponible: 'Tidak tersedia',
         },
         motivos: {
+          repuesto_bajo:
+            'Cadangan tersedia NVMe turun menjadi {repuesto} % (alarm pabrikan di {umbralRepuesto} %).',
+          errores_medio: 'Drive NVMe mencatat {medio} kesalahan media dan integritas data.',
+          aviso_nvme:
+            'Drive NVMe mengaktifkan peringatan kritisnya sendiri (cadangan rendah, suhu, keandalan menurun, atau hanya-baca).',
           estado_warning: 'Windows melaporkan status “Warning” (peringatan).',
           estado_unhealthy: 'Windows melaporkan status “Unhealthy” (bermasalah).',
           estado_operacional: 'Status operasional menunjukkan adanya kegagalan ({estado}).',
@@ -1103,6 +1111,11 @@ export const idExtra: TextosParciales = {
             'Galat baca yang dikoreksi meningkat dibandingkan pembacaan sebelumnya (total {cantidad}).',
         },
         contadores: {
+          repuesto: 'Cadangan tersedia (NVMe)',
+          usoVida: 'Masa pakai terpakai (NVMe)',
+          erroresMedio: 'Kesalahan media dan integritas (NVMe)',
+          datosLeidos: 'Total data dibaca (NVMe)',
+          apagados: 'Pemadaman tidak aman (NVMe)',
           temperatura: 'Suhu',
           desgaste: 'Keausan',
           lecturaCorregidos: 'Galat baca yang dikoreksi',

@@ -3782,6 +3782,7 @@ export const pt: Textos = {
       `Gráfico de rede dos últimos 5 minutos; download ${bajada}, upload ${subida}`,
     insignias: { memoriaAlta: 'Memória alta' },
     discos: {
+      salud: 'Saúde do disco',
       titulo: 'Espaço em disco',
       leyendo: 'Lendo os discos…',
       sistema: 'Sistema',
@@ -4591,7 +4592,9 @@ export const pt: Textos = {
     },
     entorno: {
       discos: {
+        repuestoValor: '{n} % (alarme do fabricante: {u} %)',
         ficha: {
+          estimadoWolf: 'Estimativa do WolfCore',
           estados: {
             ok: 'Correto',
             atencion: 'Atenção',
@@ -4665,6 +4668,11 @@ export const pt: Textos = {
           no_disponible: 'Indisponível',
         },
         motivos: {
+          repuesto_bajo:
+            'A reserva disponível do NVMe caiu para {repuesto} % (o alarme do fabricante é em {umbralRepuesto} %).',
+          errores_medio: 'O disco NVMe registra {medio} erros de mídia e integridade de dados.',
+          aviso_nvme:
+            'O disco NVMe ativou o seu próprio aviso crítico (reserva baixa, temperatura, confiabilidade degradada ou somente leitura).',
           estado_warning: 'O Windows informa o estado «Warning» (aviso).',
           estado_unhealthy: 'O Windows informa o estado «Unhealthy» (com falhas).',
           estado_operacional: 'O estado operacional indica uma falha ({estado}).',
@@ -4677,6 +4685,11 @@ export const pt: Textos = {
             'Os erros de leitura corrigidos aumentaram em relação à leitura anterior ({cantidad} no total).',
         },
         contadores: {
+          repuesto: 'Reserva disponível (NVMe)',
+          usoVida: 'Vida útil usada (NVMe)',
+          erroresMedio: 'Erros de mídia e integridade (NVMe)',
+          datosLeidos: 'Total de dados lidos (NVMe)',
+          apagados: 'Desligamentos inseguros (NVMe)',
           temperatura: 'Temperatura',
           desgaste: 'Desgaste',
           lecturaCorregidos: 'Erros de leitura corrigidos',
