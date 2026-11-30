@@ -19,13 +19,13 @@
   },
   {
     "n": "@babel/helper-string-parser",
-    "v": "8.1.3",
+    "v": "8.1.2",
     "l": "MIT",
     "u": "https://babel.dev/docs/en/next/babel-helper-string-parser"
   },
   {
     "n": "@babel/helper-string-parser",
-    "v": "7.29.15",
+    "v": "7.29.14",
     "l": "MIT",
     "u": "https://babel.dev/docs/en/next/babel-helper-string-parser"
   },
@@ -43,25 +43,25 @@
   },
   {
     "n": "@babel/parser",
-    "v": "8.1.3",
+    "v": "8.1.2",
     "l": "MIT",
     "u": "https://babel.dev/docs/en/next/babel-parser"
   },
   {
     "n": "@babel/parser",
-    "v": "7.29.15",
+    "v": "7.29.14",
     "l": "MIT",
     "u": "https://babel.dev/docs/en/next/babel-parser"
   },
   {
     "n": "@babel/types",
-    "v": "8.1.3",
+    "v": "8.1.2",
     "l": "MIT",
     "u": "https://babel.dev/docs/en/next/babel-types"
   },
   {
     "n": "@babel/types",
-    "v": "7.29.15",
+    "v": "7.29.14",
     "l": "MIT",
     "u": "https://babel.dev/docs/en/next/babel-types"
   },
@@ -706,6 +706,12 @@
     "v": "3.4.7",
     "l": "MIT",
     "u": "https://github.com/petkaantonov/bluebird"
+  },
+  {
+    "n": "bmp-js",
+    "v": "0.1.0",
+    "l": "MIT",
+    "u": "https://github.com/shaozilee/bmp-js"
   },
   {
     "n": "body-parser",
@@ -1494,6 +1500,12 @@
     "u": "https://github.com/pillarjs/iconv-lite"
   },
   {
+    "n": "idb-keyval",
+    "v": "6.3.0",
+    "l": "Apache-2.0",
+    "u": "https://github.com/jakearchibald/idb-keyval#readme"
+  },
+  {
     "n": "ieee754",
     "v": "1.2.1",
     "l": "BSD-3-Clause",
@@ -1678,6 +1690,12 @@
     "v": "1.1.15",
     "l": "MIT",
     "u": "https://github.com/inspect-js/is-typed-array"
+  },
+  {
+    "n": "is-url",
+    "v": "1.2.4",
+    "l": "MIT",
+    "u": "https://github.com/segmentio/is-url"
   },
   {
     "n": "is-weakmap",
@@ -2088,6 +2106,12 @@
     "u": ""
   },
   {
+    "n": "node-fetch",
+    "v": "2.7.0",
+    "l": "MIT",
+    "u": "https://github.com/bitinn/node-fetch"
+  },
+  {
     "n": "node-forge",
     "v": "1.4.3",
     "l": "(BSD-3-Clause OR GPL-2.0)",
@@ -2146,6 +2170,12 @@
     "v": "1.4.0",
     "l": "ISC",
     "u": "https://github.com/isaacs/once"
+  },
+  {
+    "n": "opencollective-postinstall",
+    "v": "2.0.3",
+    "l": "MIT",
+    "u": "https://github.com/opencollective/opencollective-postinstall#readme"
   },
   {
     "n": "option",
@@ -2460,6 +2490,12 @@
     "u": "https://github.com/es-shims/Reflect.getPrototypeOf"
   },
   {
+    "n": "regenerator-runtime",
+    "v": "0.13.11",
+    "l": "MIT",
+    "u": "https://github.com/facebook/regenerator/tree/main/packages/runtime"
+  },
+  {
     "n": "regexp.prototype.flags",
     "v": "1.5.4",
     "l": "MIT",
@@ -2742,6 +2778,18 @@
     "u": "https://github.com/mafintosh/tar-stream"
   },
   {
+    "n": "tesseract.js",
+    "v": "7.0.0",
+    "l": "Apache-2.0",
+    "u": "https://github.com/naptha/tesseract.js"
+  },
+  {
+    "n": "tesseract.js-core",
+    "v": "7.0.0",
+    "l": "Apache-2.0",
+    "u": "https://github.com/naptha/tesseract.js-core"
+  },
+  {
     "n": "tiny-typed-emitter",
     "v": "2.1.0",
     "l": "MIT",
@@ -2764,6 +2812,12 @@
     "v": "1.0.1",
     "l": "MIT",
     "u": ""
+  },
+  {
+    "n": "tr46",
+    "v": "0.0.3",
+    "l": "MIT",
+    "u": "https://github.com/Sebmaster/tr46.js#readme"
   },
   {
     "n": "traverse",
@@ -2940,10 +2994,28 @@
     "u": "https://github.com/marijnh/w3c-keyname#readme"
   },
   {
+    "n": "wasm-feature-detect",
+    "v": "1.10.1",
+    "l": "Apache-2.0",
+    "u": ""
+  },
+  {
+    "n": "webidl-conversions",
+    "v": "3.0.1",
+    "l": "BSD-2-Clause",
+    "u": ""
+  },
+  {
     "n": "webpack-virtual-modules",
     "v": "0.6.2",
     "l": "MIT",
     "u": "https://github.com/sysgears/webpack-virtual-modules#readme"
+  },
+  {
+    "n": "whatwg-url",
+    "v": "5.0.0",
+    "l": "MIT",
+    "u": ""
   },
   {
     "n": "which",
@@ -3052,6 +3124,12 @@
     "v": "4.1.1",
     "l": "MIT",
     "u": "https://github.com/archiverjs/node-zip-stream"
+  },
+  {
+    "n": "zlibjs",
+    "v": "0.3.1",
+    "l": "MIT",
+    "u": "https://github.com/imaya/zlib.js"
   },
   {
     "n": "zod",

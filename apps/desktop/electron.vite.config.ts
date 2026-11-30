@@ -28,6 +28,8 @@ export default defineConfig({
           diffTrabajo: resolve(__dirname, 'src/main/diffTrabajo.ts'),
           // Y el de «Uso del disco» (D51).
           discoTrabajo: resolve(__dirname, 'src/main/discoTrabajo.ts'),
+          // Y el de la imagen a texto (G2d, Tesseract.js).
+          ocrTrabajo: resolve(__dirname, 'src/main/ocrTrabajo.ts'),
         },
       },
     },

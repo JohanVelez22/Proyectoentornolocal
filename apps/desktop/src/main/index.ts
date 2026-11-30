@@ -65,6 +65,7 @@ import {
 } from './explorador';
 import { imprimirHtmlAPdf } from './conversorPdf';
 import { crearEjecutorUtilityProcess } from './conversorProceso';
+import { crearEjecutorOcrUtilityProcess } from './ocrProceso';
 import { crearEjecutorDiffUtilityProcess } from './diffProceso';
 import { carpetaDeHumo, esModoHumo } from './carpetaHumo';
 import {
@@ -482,6 +483,8 @@ if (errorCarpetaDatos !== null) {
         ejecutorDiff: crearEjecutorDiffUtilityProcess(join(__dirname, 'diffTrabajo.js')),
         // Y «Uso del disco» (D51): recorre el disco en otro utilityProcess, con progreso y cancelar.
         ejecutorUsoDisco: crearEjecutorDiscoUtilityProcess(join(__dirname, 'discoTrabajo.js')),
+        // La imagen a texto (G2d): Tesseract.js en otro utilityProcess, con plazo y memoria vigilada.
+        ejecutorOcr: crearEjecutorOcrUtilityProcess(join(__dirname, 'ocrTrabajo.js')),
         servidorCli: {
           version: app.getVersion(),
           // El cliente `wolf` compilado (out/cli/wolf.cjs, dentro del paquete) y el ejecutable que lo

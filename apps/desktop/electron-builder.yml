@@ -199,6 +199,21 @@ asarUnpack:
   - node_modules/wrappy/**
   - node_modules/xmlchars/**
   - node_modules/zip-stream/**
+  # Imagen a texto (G2d): Tesseract.js lanza su hilo desde un archivo real; él y todas sus dependencias
+  # (el WASM de tesseract.js-core incluido) fuera del .asar.
+  - node_modules/bmp-js/**
+  - node_modules/idb-keyval/**
+  - node_modules/is-url/**
+  - node_modules/node-fetch/**
+  - node_modules/opencollective-postinstall/**
+  - node_modules/regenerator-runtime/**
+  - node_modules/tesseract.js/**
+  - node_modules/tesseract.js-core/**
+  - node_modules/tr46/**
+  - node_modules/wasm-feature-detect/**
+  - node_modules/webidl-conversions/**
+  - node_modules/whatwg-url/**
+  - node_modules/zlibjs/**
 # El proceso principal va empaquetado por electron-vite y no usa módulos nativos. Sin esto,
 # electron-builder intenta compilar dtrace-provider (opcional de bunyan, vía ftp-srv) y exige
 # Visual Studio en el equipo que arma el instalador.

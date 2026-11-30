@@ -66,6 +66,17 @@ describe('empaquetado del conversor', () => {
     expect(core.dependencies['@napi-rs/canvas']).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  it('Tesseract.js (imagen a texto, G2d) y todas sus dependencias están en asarUnpack y con versión fija', () => {
+    const faltan = cierre(['tesseract.js'])
+      .map((n) => `node_modules/${n}`)
+      .filter((n) => !desempaquetados.has(n));
+    expect(faltan).toEqual([]);
+    const pkg = JSON.parse(readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
+    expect(pkg.dependencies['tesseract.js']).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
   it('las bibliotecas del conversor son dependencias de la aplicación (se empaquetan)', () => {
     const pkg = JSON.parse(readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')) as {
       dependencies: Record<string, string>;
