@@ -1732,6 +1732,21 @@ export const koExtra: TextosParciales = {
         },
       },
       equipos: {
+        copiarIp: 'IP 복사',
+        origen: {
+          dns: '역방향 DNS 이름',
+          netbios: 'NetBIOS 이름',
+          mdns: 'mDNS 이름',
+          este_equipo: '이 컴퓨터의 이름',
+        },
+        estado: {
+          enLinea: '온라인',
+          soloArp: 'ARP 표에서 확인됨',
+          esteEquipo: '이 컴퓨터',
+          puerta: '게이트웨이',
+          ayudaSoloArp:
+            '이 컴퓨터가 최근 이 장치와 통신했지만 ping에 응답하지 않았습니다. 꺼져 있거나 응답하지 않는 설정일 수 있습니다.',
+        },
         titulo: '로컬 네트워크의 장치',
         ayuda:
           '이 컴퓨터의 ARP 테이블(이미 통신한 적이 있는 장치)을 읽습니다. 즉시 완료되며 네트워크로는 아무것도 보내지 않습니다.',
@@ -1761,15 +1776,17 @@ export const koExtra: TextosParciales = {
         vacioTexto:
           '“네트워크 읽기”를 누르시면 네트워크로 아무것도 보내지 않고 이 컴퓨터가 이미 알고 있는 장치를 보여 드립니다. 이미 읽으셨다면 “장치 찾기”를 사용해 보십시오.',
         col: {
+          estado: '상태',
           ip: 'IP 주소',
           nombre: '이름',
           mac: 'MAC',
           fabricante: '제조업체',
-          ping: '마지막 ping',
         },
         ping: 'ping 실행',
         verCarpetas: '폴더 보기',
         confirmar: {
+          nombres:
+            '이름을 알아내기 위해 찾은 컴퓨터에만 이름 조회(DNS, NetBIOS, mDNS)를 보냅니다. 한 번에 16개, 초당 최대 40개 주소입니다.',
           titulo: '네트워크에서 장치 찾기',
           texto: (red: string, cantidad: number) =>
             `장치를 찾기 위해 ${red}의 주소 ${cantidad}개 각각에 속도를 제한하여 차례로 ping을 보냅니다.`,

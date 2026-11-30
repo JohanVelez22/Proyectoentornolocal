@@ -168,6 +168,49 @@ describe('adaptadores y vecinos (D53)', () => {
     ]);
   });
 
+  it('lee la puerta de enlace y la MAC del adaptador (G3s) y descarta lo que no es válido', () => {
+    const r = interpretarAdaptadores(
+      b64([
+        {
+          i: 12,
+          n: 'Wi-Fi',
+          a: '192.168.1.20',
+          p: 24,
+          d: true,
+          c: 'Private',
+          g: '192.168.1.1',
+          m: '3C-52-82-AA-BB-CC',
+        },
+        {
+          i: 5,
+          n: 'Ethernet',
+          a: '10.0.0.5',
+          p: 24,
+          d: false,
+          c: 'Private',
+          g: '8.8.8.8',
+          m: 'no-es-mac',
+        },
+        {
+          i: 6,
+          n: 'Otra',
+          a: '10.1.0.5',
+          p: 24,
+          d: false,
+          c: 'Private',
+          g: '0.0.0.0',
+          m: 'FF-FF-FF-FF-FF-FF',
+        },
+      ]),
+    )!;
+    expect(r[0]).toMatchObject({ puerta: '192.168.1.1', mac: '3c:52:82:aa:bb:cc' });
+    // Una puerta que no es privada, una MAC inválida o de difusión: no se guardan.
+    expect(r[1]).not.toHaveProperty('puerta');
+    expect(r[1]).not.toHaveProperty('mac');
+    expect(r[2]).not.toHaveProperty('puerta');
+    expect(r[2]).not.toHaveProperty('mac');
+  });
+
   it('interpreta los adaptadores con su perfil de red y cuál es el predeterminado', () => {
     const r = interpretarAdaptadores(
       b64([

@@ -1589,6 +1589,20 @@ export const zhExtra: TextosParciales = {
         },
       },
       equipos: {
+        copiarIp: '复制 IP',
+        origen: {
+          dns: '来自反向 DNS 的名称',
+          netbios: '来自 NetBIOS 的名称',
+          mdns: '来自 mDNS 的名称',
+          este_equipo: '此电脑的名称',
+        },
+        estado: {
+          enLinea: '在线',
+          soloArp: '在 ARP 表中',
+          esteEquipo: '此电脑',
+          puerta: '网关',
+          ayudaSoloArp: '此电脑最近与它通信过，但它没有响应 ping：可能已关机或不响应。',
+        },
         titulo: '本地网络中的设备',
         ayuda:
           '读取使用本机的 ARP 表（本机已通信过的设备）：读取立即完成，不会向网络发送任何内容。',
@@ -1616,15 +1630,17 @@ export const zhExtra: TextosParciales = {
         vacioTexto:
           '请点击“读取网络”，查看本机已知的设备，不会向网络发送任何内容。如果已经读取过，请尝试“查找设备”。',
         col: {
+          estado: '状态',
           ip: 'IP 地址',
           nombre: '名称',
           mac: 'MAC',
           fabricante: '制造商',
-          ping: '最近一次 Ping',
         },
         ping: '执行 Ping',
         verCarpetas: '查看文件夹',
         confirmar: {
+          nombres:
+            '为了获取名称，只会向已找到的电脑发送名称查询（DNS、NetBIOS 和 mDNS）。一次最多 16 个，每秒最多 40 个地址。',
           titulo: '在您的网络中查找设备',
           texto: (red: string, cantidad: number) =>
             `将依次向 ${red} 的 ${cantidad} 个地址各发送一次 Ping，并限制速度，以查找设备。`,

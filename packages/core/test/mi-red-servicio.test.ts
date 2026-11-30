@@ -5,6 +5,7 @@ import { Nucleo } from '../src/nucleo';
 import { MiRed, type MedidorVelocidad } from '../src/miRed/servicio';
 import { PlataformaFalsa } from '../src/plataforma/falsa';
 import type { AdaptadorRed, CarpetaCompartida } from '../src/plataforma/redWin';
+import { relojVirtual } from './mi-red-reloj';
 import { carpetaTemporal } from './temporales';
 
 const rechaza = async (p: Promise<unknown>, codigo: string): Promise<void> => {
@@ -21,7 +22,12 @@ const WIFI: AdaptadorRed = {
 };
 
 function crear(
-  opciones: { adaptadores?: AdaptadorRed[] | null; nombres?: Record<string, string> } = {},
+  opciones: {
+    adaptadores?: AdaptadorRed[] | null;
+    nombres?: Record<string, string>;
+    netbios?: Record<string, string>;
+    mdns?: Record<string, string>;
+  } = {},
 ) {
   const falsa = new PlataformaFalsa();
   falsa.adaptadoresFalsos = opciones.adaptadores === undefined ? [WIFI] : opciones.adaptadores;
@@ -36,6 +42,10 @@ function crear(
     alEscaneo: (p) => progreso.push(p),
     alVelocidad: (p) => fases.push(p.fase),
     nombreInverso: async (ip) => opciones.nombres?.[ip] ?? null,
+    nombreNetbios: async (ip) => opciones.netbios?.[ip] ?? null,
+    nombreMdns: async (ip) => opciones.mdns?.[ip] ?? null,
+    nombreEquipo: () => 'MI-PC',
+    reloj: relojVirtual(),
   });
   return { falsa, servicio, progreso, fases };
 }
@@ -54,6 +64,8 @@ describe('Mi red: lectura pasiva (D53)', () => {
     });
     expect(l.equipos.map((e) => [e.ip, e.fabricante, e.nombre, e.ms])).toEqual([
       ['192.168.1.1', 'Raspberry Pi', null, null],
+      // Este equipo va en la lista con el nombre del sistema.
+      ['192.168.1.20', null, 'MI-PC', 0],
       ['192.168.1.40', null, null, null],
     ]);
   });
@@ -104,7 +116,7 @@ describe('Mi red: escaneo activo (D53)', () => {
     expect(falsa.pingsPedidos).toEqual([]);
   });
 
-  it('explora SOLO el /24 de la red activa, de a 32 como máximo, y devuelve equipos con nombre y fabricante', async () => {
+  it('explora SOLO el /24 de la red activa, de a 16 como máximo, y devuelve equipos con nombre y fabricante', async () => {
     const { falsa, servicio, progreso } = crear({
       nombres: { '192.168.1.1': 'router.lan', '192.168.1.77': 'portatil' },
     });
@@ -123,13 +135,131 @@ describe('Mi red: escaneo activo (D53)', () => {
       true,
     );
     expect(falsa.pingsPedidos.some((p) => p.ip === '192.168.1.20')).toBe(false);
-    expect(falsa.maxPingsActivos).toBeLessThanOrEqual(32);
+    expect(falsa.maxPingsActivos).toBeLessThanOrEqual(16);
     expect(progreso.at(-1)).toEqual({ hechos: 253, total: 253 });
     expect(r.equipos.map((e) => [e.ip, e.nombre, e.fabricante, e.ms])).toEqual([
       ['192.168.1.1', 'router.lan', 'Raspberry Pi', 2],
+      ['192.168.1.20', 'MI-PC', null, 0],
       ['192.168.1.40', null, null, null],
       ['192.168.1.77', 'portatil', null, 9],
     ]);
+  });
+
+  it('marca este equipo y la puerta de enlace, y el estado de cada uno (G3s)', async () => {
+    const t = crear({
+      adaptadores: [{ ...WIFI, puerta: '192.168.1.1', mac: '3c:52:82:aa:bb:cc' }],
+    });
+    t.falsa.respuestasPing.set('192.168.1.1', 2);
+    t.falsa.respuestasPing.set('192.168.1.77', 9);
+    const pasivo = await t.servicio.lectura();
+    // Antes de buscar nadie está «en línea», salvo este equipo.
+    expect(pasivo.equipos.map((e) => [e.ip, e.estado, e.esteEquipo, e.puerta])).toEqual([
+      ['192.168.1.1', 'solo_arp', false, true],
+      ['192.168.1.20', 'en_linea', true, false],
+      ['192.168.1.40', 'solo_arp', false, false],
+    ]);
+    const r = await t.servicio.escanear(true);
+    expect(r.equipos.map((e) => [e.ip, e.estado, e.esteEquipo, e.puerta])).toEqual([
+      ['192.168.1.1', 'en_linea', false, true],
+      ['192.168.1.20', 'en_linea', true, false],
+      ['192.168.1.40', 'solo_arp', false, false],
+      ['192.168.1.77', 'en_linea', false, false],
+    ]);
+    const yo = r.equipos.find((e) => e.esteEquipo)!;
+    expect(yo).toMatchObject({
+      mac: '3c:52:82:aa:bb:cc',
+      nombre: 'MI-PC',
+      origenNombre: 'este_equipo',
+    });
+  });
+
+  it('la puerta de enlace sale en la lista aunque no esté en la tabla ARP ni conteste', async () => {
+    const t = crear({ adaptadores: [{ ...WIFI, puerta: '192.168.1.254' }] });
+    const l = await t.servicio.lectura();
+    expect(l.equipos.find((e) => e.ip === '192.168.1.254')).toMatchObject({
+      puerta: true,
+      estado: 'solo_arp',
+      mac: null,
+    });
+  });
+
+  it('el nombre sale del DNS inverso, luego de NetBIOS y luego de mDNS, sin consultar al primero ni a este equipo (G3s)', async () => {
+    const consultas: string[] = [];
+    const falsa = new PlataformaFalsa();
+    falsa.adaptadoresFalsos = [WIFI];
+    falsa.vecinosFalsos = [
+      { ip: '192.168.1.1', mac: 'b8:27:eb:12:34:56', estado: 'Reachable', indice: 12 },
+      { ip: '192.168.1.40', mac: 'da:a1:19:00:00:01', estado: 'Stale', indice: 12 },
+      { ip: '192.168.1.50', mac: 'da:a1:19:00:00:02', estado: 'Stale', indice: 12 },
+    ];
+    for (const ip of ['192.168.1.1', '192.168.1.40', '192.168.1.50'])
+      falsa.respuestasPing.set(ip, 1);
+    const servicio = new MiRed({
+      plataforma: falsa,
+      nombreInverso: async (ip) => {
+        consultas.push(`dns ${ip}`);
+        return ip === '192.168.1.1' ? 'router.lan' : null;
+      },
+      nombreNetbios: async (ip) => {
+        consultas.push(`nb ${ip}`);
+        return ip === '192.168.1.40' ? 'PC-SALA' : null;
+      },
+      nombreMdns: async (ip) => {
+        consultas.push(`mdns ${ip}`);
+        return ip === '192.168.1.50' ? 'iphone-de-ana' : null;
+      },
+      nombreEquipo: () => 'MI-PC',
+      reloj: relojVirtual(),
+    });
+    const r = await servicio.escanear(true);
+    expect(r.equipos.map((e) => [e.ip, e.nombre, e.origenNombre])).toEqual([
+      ['192.168.1.1', 'router.lan', 'dns'],
+      ['192.168.1.20', 'MI-PC', 'este_equipo'],
+      ['192.168.1.40', 'PC-SALA', 'netbios'],
+      ['192.168.1.50', 'iphone-de-ana', 'mdns'],
+    ]);
+    // El primero que contesta corta la cadena; a este equipo no se le pregunta nada.
+    expect(consultas.sort()).toEqual([
+      'dns 192.168.1.1',
+      'dns 192.168.1.40',
+      'dns 192.168.1.50',
+      'mdns 192.168.1.50',
+      'nb 192.168.1.40',
+      'nb 192.168.1.50',
+    ]);
+  });
+
+  it('una fuente de nombres que falla no estropea el resto ni la lista', async () => {
+    const falsa = new PlataformaFalsa();
+    falsa.adaptadoresFalsos = [WIFI];
+    falsa.vecinosFalsos = [
+      { ip: '192.168.1.1', mac: 'b8:27:eb:12:34:56', estado: 'Reachable', indice: 12 },
+    ];
+    falsa.respuestasPing.set('192.168.1.1', 1);
+    const servicio = new MiRed({
+      plataforma: falsa,
+      nombreInverso: async () => {
+        throw new Error('dns caído');
+      },
+      nombreNetbios: async () => {
+        throw new Error('udp caído');
+      },
+      nombreMdns: async () => 'router.local',
+      reloj: relojVirtual(),
+    });
+    const r = await servicio.escanear(true);
+    expect(r.equipos.find((e) => e.ip === '192.168.1.1')).toMatchObject({
+      nombre: 'router.local',
+      origenNombre: 'mdns',
+    });
+  });
+
+  it('a este equipo no se le hace ping ni se le piden carpetas: no es un destino', async () => {
+    const t = crear();
+    await t.servicio.lectura();
+    await rechaza(t.servicio.ping('192.168.1.20'), 'red.equipo_desconocido');
+    await rechaza(t.servicio.carpetasDeEquipo('192.168.1.20'), 'red.equipo_desconocido');
+    expect(t.falsa.pingsPedidos).toEqual([]);
   });
 
   it('una red /16 se recorta al /24 del equipo: nunca se hace ping fuera de él', async () => {
@@ -574,7 +704,12 @@ describe('Mi red en el núcleo (D53)', () => {
       plataforma: falsa,
       sonda: async () => false,
       fetch: (async () => new Response('{}')) as typeof fetch,
-      miRed: { nombreInverso: async () => null },
+      miRed: {
+        nombreInverso: async () => null,
+        nombreNetbios: async () => null,
+        nombreMdns: async () => null,
+        reloj: relojVirtual(),
+      },
     });
     const avances: number[] = [];
     nucleo.eventos.on('red:escaneo', (p) => avances.push(p.hechos));

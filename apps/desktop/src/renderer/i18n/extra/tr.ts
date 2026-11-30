@@ -1761,6 +1761,21 @@ export const trExtra: TextosParciales = {
         },
       },
       equipos: {
+        copiarIp: 'IP’yi kopyala',
+        origen: {
+          dns: 'Ters DNS’ten ad',
+          netbios: 'NetBIOS’tan ad',
+          mdns: 'mDNS’ten ad',
+          este_equipo: 'Bu bilgisayarın adı',
+        },
+        estado: {
+          enLinea: 'Çevrimiçi',
+          soloArp: 'ARP tablosunda görüldü',
+          esteEquipo: 'Bu bilgisayar',
+          puerta: 'Ağ geçidi',
+          ayudaSoloArp:
+            'Bu bilgisayar kısa süre önce onunla konuştu ama ping’e yanıt vermedi: kapalı olabilir veya yanıt vermiyor olabilir.',
+        },
         titulo: 'Yerel ağdaki cihazlar',
         ayuda:
           'Okuma, bu bilgisayarın ARP tablosunu (daha önce iletişim kurduğu cihazlar) kullanır: anında olur ve ağa hiçbir şey göndermez.',
@@ -1790,15 +1805,17 @@ export const trExtra: TextosParciales = {
         vacioTexto:
           'Ağa hiçbir şey göndermeden bu bilgisayarın zaten bildiği cihazları görmek için “Ağı oku” düğmesine tıklayın. Zaten okuduysanız “Cihaz ara” seçeneğini deneyin.',
         col: {
+          estado: 'Durum',
           ip: 'IP adresi',
           nombre: 'Ad',
           mac: 'MAC',
           fabricante: 'Üretici',
-          ping: 'Son ping',
         },
         ping: 'Ping at',
         verCarpetas: 'Klasörleri gör',
         confirmar: {
+          nombres:
+            'Adları öğrenmek için yalnızca bulunan bilgisayarlara ad sorgusu (DNS, NetBIOS ve mDNS) gönderilir. Aynı anda en fazla 16, saniyede en fazla 40 adres.',
           titulo: 'Ağınızda cihaz arayın',
           texto: (red: string, cantidad: number) =>
             `Cihazları bulmak için ${red} içindeki ${cantidad} adresin her birine, hız sınırlı olarak ve sırayla bir ping gönderilecek.`,

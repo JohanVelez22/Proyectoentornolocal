@@ -1865,6 +1865,21 @@ export const deExtra: TextosParciales = {
         },
       },
       equipos: {
+        copiarIp: 'IP kopieren',
+        origen: {
+          dns: 'Name per Reverse-DNS',
+          netbios: 'Name per NetBIOS',
+          mdns: 'Name per mDNS',
+          este_equipo: 'Name dieses Rechners',
+        },
+        estado: {
+          enLinea: 'Online',
+          soloArp: 'In der ARP-Tabelle gesehen',
+          esteEquipo: 'Dieser Rechner',
+          puerta: 'Gateway',
+          ayudaSoloArp:
+            'Dieser Rechner hat kürzlich mit ihm kommuniziert, aber er hat nicht auf den Ping geantwortet: Er ist vielleicht aus oder antwortet nicht.',
+        },
         titulo: 'Geräte im lokalen Netzwerk',
         ayuda:
           'Das Lesen nutzt die ARP-Tabelle dieses Computers (die Geräte, mit denen er bereits kommuniziert hat): Es geschieht sofort und sendet nichts ins Netzwerk.',
@@ -1894,15 +1909,17 @@ export const deExtra: TextosParciales = {
         vacioTexto:
           'Klicken Sie auf „Netzwerk lesen“, um die Geräte zu sehen, die dieser Computer bereits kennt, ohne etwas ins Netzwerk zu senden. Falls Sie das schon getan haben, versuchen Sie „Geräte suchen“.',
         col: {
+          estado: 'Status',
           ip: 'IP-Adresse',
           nombre: 'Name',
           mac: 'MAC',
           fabricante: 'Hersteller',
-          ping: 'Letzter Ping',
         },
         ping: 'Ping senden',
         verCarpetas: 'Ordner anzeigen',
         confirmar: {
+          nombres:
+            'Um die Namen zu ermitteln, wird nur an die gefundenen Rechner eine Namensabfrage (DNS, NetBIOS und mDNS) gesendet. Es sind höchstens 16 gleichzeitig und 40 Adressen pro Sekunde.',
           titulo: 'Geräte in Ihrem Netzwerk suchen',
           texto: (red: string, cantidad: number) =>
             `An jede der ${cantidad} Adressen von ${red} wird nacheinander und mit begrenzter Geschwindigkeit ein Ping gesendet, um Geräte zu finden.`,

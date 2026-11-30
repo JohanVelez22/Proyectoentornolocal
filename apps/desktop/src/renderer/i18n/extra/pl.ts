@@ -1817,6 +1817,21 @@ export const plExtra: TextosParciales = {
         },
       },
       equipos: {
+        copiarIp: 'Kopiuj IP',
+        origen: {
+          dns: 'Nazwa z odwrotnego DNS',
+          netbios: 'Nazwa z NetBIOS',
+          mdns: 'Nazwa z mDNS',
+          este_equipo: 'Nazwa tego komputera',
+        },
+        estado: {
+          enLinea: 'Online',
+          soloArp: 'Widoczny w tabeli ARP',
+          esteEquipo: 'Ten komputer',
+          puerta: 'Brama sieciowa',
+          ayudaSoloArp:
+            'Ten komputer niedawno z nim rozmawiał, ale nie odpowiedział na ping: może być wyłączony albo nie odpowiadać.',
+        },
         titulo: 'Urządzenia w sieci lokalnej',
         ayuda:
           'Odczyt korzysta z tablicy ARP tego komputera (urządzeń, z którymi już się komunikował): jest natychmiastowy i nic nie wysyła do sieci.',
@@ -1845,15 +1860,17 @@ export const plExtra: TextosParciales = {
         vacioTexto:
           'Proszę kliknąć „Odczytaj sieć”, aby zobaczyć urządzenia, które ten komputer już zna, bez wysyłania czegokolwiek do sieci. Jeśli już to zrobiono, proszę spróbować „Szukaj urządzeń”.',
         col: {
+          estado: 'Stan',
           ip: 'Adres IP',
           nombre: 'Nazwa',
           mac: 'MAC',
           fabricante: 'Producent',
-          ping: 'Ostatni ping',
         },
         ping: 'Wyślij ping',
         verCarpetas: 'Pokaż foldery',
         confirmar: {
+          nombres:
+            'Aby poznać nazwy, zapytanie o nazwę (DNS, NetBIOS i mDNS) jest wysyłane tylko do znalezionych komputerów. Po 16 naraz i najwyżej 40 adresów na sekundę.',
           titulo: 'Wyszukiwanie urządzeń w Państwa sieci',
           texto: (red: string, cantidad: number) =>
             `Ping zostanie wysłany pod każdy z ${cantidad} adresów w ${red}, jeden po drugim i z ograniczoną szybkością, aby znaleźć urządzenia.`,

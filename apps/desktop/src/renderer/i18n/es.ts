@@ -5079,6 +5079,21 @@ export const es = {
         },
       },
       equipos: {
+        copiarIp: 'Copiar IP',
+        origen: {
+          dns: 'Nombre por DNS inverso',
+          netbios: 'Nombre por NetBIOS',
+          mdns: 'Nombre por mDNS',
+          este_equipo: 'Nombre de este equipo',
+        },
+        estado: {
+          enLinea: 'En línea',
+          soloArp: 'Visto en la tabla ARP',
+          esteEquipo: 'Este equipo',
+          puerta: 'Puerta de enlace',
+          ayudaSoloArp:
+            'Este equipo habló con él hace poco, pero no respondió al ping: puede estar apagado o no contestar.',
+        },
         titulo: 'Equipos de la red local',
         ayuda:
           'La lectura usa la tabla ARP de este equipo (los equipos con los que ya se comunicó): es inmediata y no envía nada a la red.',
@@ -5107,15 +5122,17 @@ export const es = {
         vacioTexto:
           'Pulse «Leer la red» para ver los equipos que este equipo ya conoce, sin enviar nada a la red. Si ya la leyó, pruebe «Buscar equipos».',
         col: {
+          estado: 'Estado',
           ip: 'Dirección IP',
           nombre: 'Nombre',
           mac: 'MAC',
           fabricante: 'Fabricante',
-          ping: 'Último ping',
         },
         ping: 'Hacer ping',
         verCarpetas: 'Ver carpetas',
         confirmar: {
+          nombres:
+            'Para averiguar los nombres se hace una consulta de nombre (DNS, NetBIOS y mDNS) solo a los equipos encontrados. Va de 16 en 16 y como máximo 40 direcciones por segundo.',
           titulo: 'Buscar equipos en su red',
           texto: (red: string, cantidad: number) =>
             `Se enviará un ping a cada una de las ${cantidad} direcciones de ${red}, una tras otra y con límite de velocidad, para encontrar equipos.`,

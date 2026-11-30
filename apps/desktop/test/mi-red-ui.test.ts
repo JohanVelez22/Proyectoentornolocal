@@ -83,6 +83,31 @@ describe('Mi red: la interfaz', () => {
     expect(VUE).toMatch(/e\.motivo === 'tunel'/);
   });
 
+  it('la tabla marca este equipo y la puerta de enlace, copia la IP y no actúa sobre este equipo (G3s)', () => {
+    expect(VUE).toMatch(/t\.equipos\.estado\.esteEquipo/);
+    expect(VUE).toMatch(/t\.equipos\.estado\.puerta/);
+    expect(VUE).toMatch(/data-testid="mi-red-copiar-ip"/);
+    expect(VUE).toMatch(/@click="copiar\(e\.ip\)"/);
+    // Ping y carpetas solo para los demás equipos.
+    expect(VUE.match(/v-if="!e\.esteEquipo"/g)).toHaveLength(2);
+    expect(VUE).toMatch(/data-testid="mi-red-escaneo-nombres"/);
+  });
+
+  it('solo se envían paquetes UDP de nombre (137 y 5353) a IPv4 privadas, y solo desde nombres.ts (G3s)', () => {
+    const dir = join(RAIZ, 'packages', 'core', 'src', 'miRed');
+    for (const f of fuentes(dir)) {
+      const texto = sinComentarios(readFileSync(f, 'utf8'));
+      if (f.endsWith('nombres.ts')) {
+        expect(texto).toMatch(/PUERTO_NETBIOS = 137/);
+        expect(texto).toMatch(/PUERTO_MDNS = 5353/);
+        expect(texto).toMatch(/esPrivadaRfc1918\(ip\)/);
+        expect(texto).not.toMatch(/\.setBroadcast|addMembership|createSocket\('udp6'\)|node:net\b/);
+      } else {
+        expect(texto, f).not.toMatch(/node:dgram|node:net\b|createSocket/);
+      }
+    }
+  });
+
   it('el MCP y la CLI no exponen nada de Mi red', () => {
     const carpetas = [
       join(RAIZ, 'packages', 'core', 'src', 'mcp'),

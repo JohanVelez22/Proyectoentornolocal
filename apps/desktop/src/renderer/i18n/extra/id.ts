@@ -1763,6 +1763,21 @@ export const idExtra: TextosParciales = {
         },
       },
       equipos: {
+        copiarIp: 'Salin IP',
+        origen: {
+          dns: 'Nama dari DNS terbalik',
+          netbios: 'Nama dari NetBIOS',
+          mdns: 'Nama dari mDNS',
+          este_equipo: 'Nama komputer ini',
+        },
+        estado: {
+          enLinea: 'Online',
+          soloArp: 'Terlihat di tabel ARP',
+          esteEquipo: 'Komputer ini',
+          puerta: 'Gateway',
+          ayudaSoloArp:
+            'Komputer ini baru saja berkomunikasi dengannya, tetapi ia tidak menjawab ping: mungkin mati atau tidak merespons.',
+        },
         titulo: 'Perangkat di jaringan lokal',
         ayuda:
           'Pembacaan menggunakan tabel ARP komputer ini (perangkat yang sudah pernah berkomunikasi dengannya): berlangsung seketika dan tidak mengirim apa pun ke jaringan.',
@@ -1793,15 +1808,17 @@ export const idExtra: TextosParciales = {
         vacioTexto:
           'Klik “Baca jaringan” untuk melihat perangkat yang sudah dikenal komputer ini tanpa mengirim apa pun ke jaringan. Jika sudah membacanya, coba “Cari perangkat”.',
         col: {
+          estado: 'Status',
           ip: 'Alamat IP',
           nombre: 'Nama',
           mac: 'MAC',
           fabricante: 'Produsen',
-          ping: 'Ping terakhir',
         },
         ping: 'Kirim ping',
         verCarpetas: 'Lihat folder',
         confirmar: {
+          nombres:
+            'Untuk mengetahui namanya, kueri nama (DNS, NetBIOS, dan mDNS) hanya dikirim ke komputer yang ditemukan. Maksimal 16 sekaligus dan 40 alamat per detik.',
           titulo: 'Cari perangkat di jaringan Anda',
           texto: (red: string, cantidad: number) =>
             `Satu ping akan dikirim ke masing-masing dari ${cantidad} alamat di ${red}, satu per satu dan dengan kecepatan terbatas, untuk menemukan perangkat.`,

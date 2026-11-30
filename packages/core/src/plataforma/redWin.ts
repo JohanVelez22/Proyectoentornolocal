@@ -39,6 +39,10 @@ export interface AdaptadorRed {
   perfil: PerfilRed | null;
   /** Es un túnel, un PPP o una VPN (por tipo de interfaz o por nombre): no se explora su red. */
   tunel?: boolean;
+  /** Puerta de enlace (siguiente salto de la ruta por defecto) de la red activa; solo IPv4 privada. */
+  puerta?: string;
+  /** MAC de este adaptador, en minúsculas con `:`. */
+  mac?: string;
 }
 
 /** Fila de la tabla ARP (Get-NetNeighbor). La MAC va en minúsculas con `:`. */
@@ -189,8 +193,8 @@ export const SCRIPT_ADAPTADORES = [
   '$ifs = @(Get-NetIPInterface -AddressFamily IPv4 -ErrorAction SilentlyContinue)',
   '$ads = @(Get-NetAdapter -IncludeHidden -ErrorAction SilentlyContinue)',
   '$mejor = $null',
-  'foreach ($r in $rutas) { $im = ($ifs | Where-Object { $_.InterfaceIndex -eq $r.InterfaceIndex } | Select-Object -First 1).InterfaceMetric; $t = [int]$r.RouteMetric + [int]$im; if ($null -eq $mejor -or $t -lt $mejor.t) { $mejor = @{ i = [int]$r.InterfaceIndex; t = $t } } }',
-  "$l = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '169.254.*' -and $_.IPAddress -ne '127.0.0.1' -and [string]$_.AddressState -eq 'Preferred' } | ForEach-Object { $i = [int]$_.InterfaceIndex; $p = $perfiles | Where-Object { [int]$_.InterfaceIndex -eq $i } | Select-Object -First 1; $ad = $ads | Where-Object { [int]$_.ifIndex -eq $i } | Select-Object -First 1; [pscustomobject]@{ i = $i; n = [string]$_.InterfaceAlias; a = [string]$_.IPAddress; p = [int]$_.PrefixLength; d = [bool]($null -ne $mejor -and $mejor.i -eq $i); c = $(if ($p) { [string]$p.NetworkCategory } else { '' }); t = $(if ($ad) { [int]$ad.ifType } else { 0 }); x = $(if ($ad) { [string]$ad.InterfaceDescription } else { '' }) } })",
+  'foreach ($r in $rutas) { $im = ($ifs | Where-Object { $_.InterfaceIndex -eq $r.InterfaceIndex } | Select-Object -First 1).InterfaceMetric; $t = [int]$r.RouteMetric + [int]$im; if ($null -eq $mejor -or $t -lt $mejor.t) { $mejor = @{ i = [int]$r.InterfaceIndex; t = $t; g = [string]$r.NextHop } } }',
+  "$l = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '169.254.*' -and $_.IPAddress -ne '127.0.0.1' -and [string]$_.AddressState -eq 'Preferred' } | ForEach-Object { $i = [int]$_.InterfaceIndex; $p = $perfiles | Where-Object { [int]$_.InterfaceIndex -eq $i } | Select-Object -First 1; $ad = $ads | Where-Object { [int]$_.ifIndex -eq $i } | Select-Object -First 1; [pscustomobject]@{ i = $i; n = [string]$_.InterfaceAlias; a = [string]$_.IPAddress; p = [int]$_.PrefixLength; d = [bool]($null -ne $mejor -and $mejor.i -eq $i); c = $(if ($p) { [string]$p.NetworkCategory } else { '' }); t = $(if ($ad) { [int]$ad.ifType } else { 0 }); x = $(if ($ad) { [string]$ad.InterfaceDescription } else { '' }); g = $(if ($null -ne $mejor -and $mejor.i -eq $i) { $mejor.g } else { '' }); m = $(if ($ad) { [string]$ad.MacAddress } else { '' }) } })",
   '$j = ConvertTo-Json -InputObject $l -Compress',
   SALIDA_BASE64,
 ].join('\n');
@@ -211,6 +215,8 @@ export function interpretarAdaptadores(salida: string): AdaptadorRed[] | null {
     const prefijo = entero(x['p']);
     if (indice === null || prefijo === null || prefijo < 0 || prefijo > 32) continue;
     if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) continue;
+    const puerta = texto(x['g']);
+    const mac = normalizarMac(texto(x['m']));
     res.push({
       indice,
       nombre: texto(x['n']),
@@ -222,6 +228,8 @@ export function interpretarAdaptadores(salida: string): AdaptadorRed[] | null {
       NOMBRE_TUNEL.test(`${texto(x['n'])} ${texto(x['x'])}`)
         ? { tunel: true }
         : {}),
+      ...(esPrivadaRfc1918(puerta) ? { puerta } : {}),
+      ...(mac !== null ? { mac } : {}),
     });
   }
   return res;

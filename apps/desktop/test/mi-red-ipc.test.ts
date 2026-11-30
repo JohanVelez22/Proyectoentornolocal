@@ -52,7 +52,16 @@ function preparar() {
     cancelada: false,
     incompleta: false,
   }));
-  const miRed = new MiRed({ plataforma: falsa, medidor });
+  // Sin red real: ni DNS, ni NetBIOS, ni mDNS, ni esperas de reloj.
+  const miRed = new MiRed({
+    plataforma: falsa,
+    medidor,
+    nombreInverso: async () => null,
+    nombreNetbios: async () => null,
+    nombreMdns: async () => null,
+    nombreEquipo: () => 'MI-PC',
+    reloj: { ahora: () => 0, dormir: async () => undefined },
+  });
   const nucleo = { eventos: { on: () => () => undefined }, miRed } as unknown as NucleoIpc;
   const ventana: VentanaLike = { isDestroyed: () => false, webContents: { send: () => undefined } };
   const abrirRecursoRed = vi.fn(async () => undefined);

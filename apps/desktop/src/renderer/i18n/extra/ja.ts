@@ -1780,6 +1780,21 @@ export const jaExtra: TextosParciales = {
         },
       },
       equipos: {
+        copiarIp: 'IP をコピー',
+        origen: {
+          dns: '逆引き DNS による名前',
+          netbios: 'NetBIOS による名前',
+          mdns: 'mDNS による名前',
+          este_equipo: 'このコンピューターの名前',
+        },
+        estado: {
+          enLinea: 'オンライン',
+          soloArp: 'ARP テーブルにあり',
+          esteEquipo: 'このコンピューター',
+          puerta: 'ゲートウェイ',
+          ayudaSoloArp:
+            'このコンピューターは最近このホストと通信しましたが、ping に応答しませんでした。電源が切れているか、応答しない設定かもしれません。',
+        },
         titulo: 'ローカルネットワーク上の機器',
         ayuda:
           'このコンピューターの ARP テーブル（すでに通信したことのある機器）を読み取ります。すぐに完了し、ネットワークには何も送信しません。',
@@ -1809,15 +1824,17 @@ export const jaExtra: TextosParciales = {
         vacioTexto:
           '「ネットワークを読み取る」をクリックすると、ネットワークに何も送信せずに、このコンピューターがすでに把握している機器を表示します。すでに読み取り済みの場合は「機器を検索」をお試しください。',
         col: {
+          estado: '状態',
           ip: 'IP アドレス',
           nombre: '名前',
           mac: 'MAC',
           fabricante: 'メーカー',
-          ping: '最後の ping',
         },
         ping: 'ping を実行',
         verCarpetas: 'フォルダーを表示',
         confirmar: {
+          nombres:
+            '名前を調べるため、見つかったコンピューターにだけ名前の問い合わせ（DNS、NetBIOS、mDNS）を送ります。同時に 16 件まで、1 秒あたり最大 40 アドレスです。',
           titulo: 'ネットワーク上の機器を検索',
           texto: (red: string, cantidad: number) =>
             `${red} の ${cantidad} 件のアドレスそれぞれに、速度を制限して順番に ping を送信し、機器を探します。`,

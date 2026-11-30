@@ -5045,6 +5045,21 @@ export const en: Textos = {
         },
       },
       equipos: {
+        copiarIp: 'Copy IP',
+        origen: {
+          dns: 'Name from reverse DNS',
+          netbios: 'Name from NetBIOS',
+          mdns: 'Name from mDNS',
+          este_equipo: 'Name of this computer',
+        },
+        estado: {
+          enLinea: 'Online',
+          soloArp: 'Seen in the ARP table',
+          esteEquipo: 'This computer',
+          puerta: 'Gateway',
+          ayudaSoloArp:
+            'This computer talked to it recently, but it did not answer the ping: it may be off or not reply.',
+        },
         titulo: 'Devices on the local network',
         ayuda:
           'Reading uses this computer’s ARP table (the devices it has already talked to): it is immediate and sends nothing to the network.',
@@ -5073,15 +5088,17 @@ export const en: Textos = {
         vacioTexto:
           'Press “Read the network” to see the devices this computer already knows, without sending anything to the network. If you have already read it, try “Find devices”.',
         col: {
+          estado: 'Status',
           ip: 'IP address',
           nombre: 'Name',
           mac: 'MAC',
           fabricante: 'Manufacturer',
-          ping: 'Last ping',
         },
         ping: 'Ping',
         verCarpetas: 'View folders',
         confirmar: {
+          nombres:
+            'To find the names, a name lookup (DNS, NetBIOS and mDNS) is sent only to the computers found. It goes 16 at a time and at most 40 addresses per second.',
           titulo: 'Find devices on your network',
           texto: (red: string, cantidad: number) =>
             `A ping will be sent to each of the ${cantidad} addresses of ${red}, one after another and at a limited rate, to find devices.`,

@@ -307,7 +307,7 @@ Orden final: **G1c → G2 → G3 → G4 → G5 → versión 0.1 probada en otro 
 **3. Nuevo y retirado**
 
 - Quitar «Simular región» (hecho en G3s).
-- Equipos de la red local (estilo Advanced IP Scanner): solo la /24 propia en red privada con la guardia de Mi red; solo lectura y con tope de velocidad.
+- Equipos de la red local (estilo Advanced IP Scanner): solo la /24 propia en red privada con la guardia de Mi red; solo lectura y con tope de velocidad. **Hecho en G3s** sobre lo de D53: concurrencia 16 y 40 pings/s (`escaneo.ts`, reloj inyectable), estado, «Este equipo» y puerta de enlace (`adaptadoresRed` lee `NextHop` y la MAC), nombres por DNS → NetBIOS NBSTAT → mDNS PTR (`miRed/nombres.ts`, UDP 137/5353, solo IPv4 privadas, plazo 800 ms) y copiar IP. La tabla OUI no se amplió (sin fuente verificable offline).
 - Guía de prompts con selector de sistema (Windows, Linux, macOS) y pasos de Oh My Posh, Oh My Zsh y Oh My Bash.
 - WSL guiado: detectar estado, abrir las características de Windows o `wsl --install` elevado con «sí», y avisar del reinicio.
 - Home a Pro según lo acordado (clave genérica oficial, «sí», administrador, avisos, punto de restauración; nunca KMS).

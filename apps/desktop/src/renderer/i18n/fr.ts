@@ -5219,6 +5219,21 @@ export const fr: Textos = {
         },
       },
       equipos: {
+        copiarIp: 'Copier l’IP',
+        origen: {
+          dns: 'Nom par DNS inverse',
+          netbios: 'Nom par NetBIOS',
+          mdns: 'Nom par mDNS',
+          este_equipo: 'Nom de cet ordinateur',
+        },
+        estado: {
+          enLinea: 'En ligne',
+          soloArp: 'Vu dans la table ARP',
+          esteEquipo: 'Cet ordinateur',
+          puerta: 'Passerelle',
+          ayudaSoloArp:
+            'Cet ordinateur a communiqué avec lui récemment, mais il n’a pas répondu au ping : il est peut-être éteint ou ne répond pas.',
+        },
         titulo: 'Appareils du réseau local',
         ayuda:
           'La lecture utilise la table ARP de cet ordinateur (les appareils avec lesquels il a déjà communiqué) : elle est immédiate et n’envoie rien sur le réseau.',
@@ -5248,15 +5263,17 @@ export const fr: Textos = {
         vacioTexto:
           'Cliquez sur « Lire le réseau » pour voir les appareils que cet ordinateur connaît déjà, sans rien envoyer sur le réseau. Si vous l’avez déjà fait, essayez « Rechercher des appareils ».',
         col: {
+          estado: 'État',
           ip: 'Adresse IP',
           nombre: 'Nom',
           mac: 'MAC',
           fabricante: 'Fabricant',
-          ping: 'Dernier ping',
         },
         ping: 'Envoyer un ping',
         verCarpetas: 'Voir les dossiers',
         confirmar: {
+          nombres:
+            'Pour trouver les noms, une requête de nom (DNS, NetBIOS et mDNS) est envoyée uniquement aux ordinateurs trouvés. Elle va par 16 et au maximum 40 adresses par seconde.',
           titulo: 'Rechercher des appareils sur votre réseau',
           texto: (red: string, cantidad: number) =>
             `Un ping sera envoyé à chacune des ${cantidad} adresses de ${red}, l’une après l’autre et à débit limité, pour trouver des appareils.`,

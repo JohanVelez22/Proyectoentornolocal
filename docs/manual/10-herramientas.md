@@ -107,6 +107,14 @@ Instala el prompt de Oh My Posh y lo conecta a su perfil de PowerShell.
 - **Qué debe saber:** una vez escrito, **cada terminal de PowerShell que abra ejecutará `oh-my-posh.exe`** al arrancar. WolfCore Dev nunca ejecuta su perfil, pero su PowerShell sí lo hará. Por eso, justo antes de escribir se vuelve a comprobar el programa; si cambió desde que se instaló, la pantalla muestra un aviso en rojo y no se escribe nada.
 - **Fuente:** los iconos necesitan una Nerd Font. La pantalla solo detecta si hay una y explica cómo instalarla por usuario; no instala fuentes.
 
+### Mi red y equipos de la red (Red)
+
+**Herramientas → Red → Mi red** muestra las carpetas que este equipo comparte, los equipos de su red local (al estilo de Advanced IP Scanner) y una prueba de velocidad. Solo lee y consulta: no hay control remoto ni ejecución en otros equipos.
+
+- **Leer la red** usa la tabla ARP de este equipo y no envía nada a la red. **Buscar equipos** pide confirmación y hace un ping a cada dirección de **su propia red /24**, solo si es privada y su perfil de Windows no es público (en una red pública, una VPN o una dirección que no sea privada no se busca y la pantalla explica por qué). Va de 16 en 16, con un máximo de 40 direcciones por segundo, y se puede cancelar. No se prueban puertos.
+- **La tabla** trae dirección IP, nombre, MAC, fabricante y estado, y marca **Este equipo** y la **Puerta de enlace**. El estado es **En línea** (respondió al ping) o **Visto en la tabla ARP** (habló con él hace poco pero no contestó: puede estar apagado). El botón de copiar deja la IP en el portapapeles.
+- **El nombre** sale del DNS inverso y, si no hay, de NetBIOS (UDP 137) y de mDNS (UDP 5353): una consulta de nombre a cada equipo encontrado, sin instalar nada. El fabricante sale de una tabla pequeña incluida en la aplicación (no se descarga nada); las direcciones aleatorias de los teléfonos salen sin fabricante.
+
 ### Cambiar su dirección IP (Red)
 
 WolfCore Dev ya no incluye «Simular región». El selector «Idioma por país (Accept-Language)» del Cliente HTTP (pestaña **Cabeceras**) sigue escribiendo o reemplazando el encabezado `Accept-Language` de la petición con el valor del país elegido.

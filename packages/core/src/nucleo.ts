@@ -516,7 +516,10 @@ export interface OpcionesNucleo {
    */
   ejecutorUsoDisco?: EjecutorUsoDisco;
   /** Solo pruebas: medidor de velocidad y resolución de nombres falsos de «Mi red» (D53). */
-  miRed?: Pick<DepsMiRed, 'medidor' | 'nombreInverso'>;
+  miRed?: Pick<
+    DepsMiRed,
+    'medidor' | 'nombreInverso' | 'nombreNetbios' | 'nombreMdns' | 'nombreEquipo' | 'reloj'
+  >;
   /** Para pruebas: lanzador de los comandos con streaming (pasos de receta, git). */
   lanzar?: Lanzador;
   /** PID del proceso principal y de su padre (por defecto, los de este proceso). */
@@ -621,7 +624,10 @@ interface ModulosNucleo {
   ejecutorConversor?: EjecutorTrabajo;
   ejecutorDiff?: EjecutorDiff;
   ejecutorUsoDisco?: EjecutorUsoDisco;
-  miRed?: Pick<DepsMiRed, 'medidor' | 'nombreInverso'>;
+  miRed?: Pick<
+    DepsMiRed,
+    'medidor' | 'nombreInverso' | 'nombreNetbios' | 'nombreMdns' | 'nombreEquipo' | 'reloj'
+  >;
   /** Editor del vhost de cada sitio (reglas propias o vhost completo, con nginx -t y vuelta atrás). */
   editorVhost: EditorVhost;
   /** php.ini de cada rama (editor con prueba, copia y vuelta atrás). */
@@ -863,7 +869,12 @@ export class Nucleo {
   private readonly ejecutorConversor: EjecutorTrabajo | undefined;
   private readonly ejecutorDiff: EjecutorDiff | undefined;
   private readonly ejecutorUsoDisco: EjecutorUsoDisco | undefined;
-  private readonly depsMiRed: Pick<DepsMiRed, 'medidor' | 'nombreInverso'> | undefined;
+  private readonly depsMiRed:
+    | Pick<
+        DepsMiRed,
+        'medidor' | 'nombreInverso' | 'nombreNetbios' | 'nombreMdns' | 'nombreEquipo' | 'reloj'
+      >
+    | undefined;
   /** Puerto de Ollama según la configuración (ClienteOllama lo lee de forma síncrona). */
   private readonly puertoOllama: { valor: number };
   /** Servidor MCP local; se maneja con iniciarMcp/detenerMcp (que guardan `mcp.activo`). */

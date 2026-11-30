@@ -1838,6 +1838,21 @@ export const nlExtra: TextosParciales = {
         },
       },
       equipos: {
+        copiarIp: 'IP kopiëren',
+        origen: {
+          dns: 'Naam via omgekeerde DNS',
+          netbios: 'Naam via NetBIOS',
+          mdns: 'Naam via mDNS',
+          este_equipo: 'Naam van deze computer',
+        },
+        estado: {
+          enLinea: 'Online',
+          soloArp: 'Gezien in de ARP-tabel',
+          esteEquipo: 'Deze computer',
+          puerta: 'Gateway',
+          ayudaSoloArp:
+            'Deze computer heeft onlangs met hem gecommuniceerd, maar hij beantwoordde de ping niet: hij staat misschien uit of reageert niet.',
+        },
         titulo: 'Apparaten in het lokale netwerk',
         ayuda:
           'Het lezen gebruikt de ARP-tabel van deze computer (de apparaten waarmee hij al heeft gecommuniceerd): het gaat direct en er wordt niets naar het netwerk verstuurd.',
@@ -1868,15 +1883,17 @@ export const nlExtra: TextosParciales = {
         vacioTexto:
           'Klik op “Netwerk lezen” om de apparaten te zien die deze computer al kent, zonder iets naar het netwerk te sturen. Hebt u dat al gedaan, probeer dan “Apparaten zoeken”.',
         col: {
+          estado: 'Status',
           ip: 'IP-adres',
           nombre: 'Naam',
           mac: 'MAC',
           fabricante: 'Fabrikant',
-          ping: 'Laatste ping',
         },
         ping: 'Ping uitvoeren',
         verCarpetas: 'Mappen bekijken',
         confirmar: {
+          nombres:
+            'Om de namen te achterhalen wordt alleen naar de gevonden computers een naamopvraag (DNS, NetBIOS en mDNS) gestuurd. Maximaal 16 tegelijk en 40 adressen per seconde.',
           titulo: 'Apparaten in uw netwerk zoeken',
           texto: (red: string, cantidad: number) =>
             `Naar elk van de ${cantidad} adressen van ${red} wordt een ping gestuurd, een voor een en met beperkte snelheid, om apparaten te vinden.`,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Wifi, Refresh, Search, Speedometer } from '@vicons/ionicons5';
+import { Copy, Wifi, Refresh, Search, Speedometer } from '@vicons/ionicons5';
 import { PLAN_VELOCIDAD } from '@pel/core';
 import { NAlert, NButton, NCheckbox, NIcon, NModal, NTag } from 'naive-ui';
 import AvisoPlegable from '../AvisoPlegable.vue';
@@ -15,6 +15,7 @@ import type {
 } from '../../../shared/api';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
+import { useCopiar } from '../../composables/useHerramienta';
 import { textos } from '../../i18n';
 import EstadoVacio from '../EstadoVacio.vue';
 
@@ -27,6 +28,7 @@ import EstadoVacio from '../EstadoVacio.vue';
  */
 const t = textos.herramientas.miRed;
 const { ejecutar, ocupado } = useAccion();
+const copiar = useCopiar();
 
 type FilaCarpeta = CarpetaCompartida;
 type FaseVel = 'latencia' | 'bajada' | 'subida';
@@ -384,20 +386,68 @@ const perfilTexto = (p: string | null): string =>
               <th>{{ t.equipos.col.nombre }}</th>
               <th>{{ t.equipos.col.mac }}</th>
               <th>{{ t.equipos.col.fabricante }}</th>
-              <th>{{ t.equipos.col.ping }}</th>
+              <th>{{ t.equipos.col.estado }}</th>
               <th class="acc">{{ t.carpetas.col.acciones }}</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="e in equipos" :key="e.ip">
+            <tr v-for="e in equipos" :key="e.ip" :class="{ propio: e.esteEquipo }">
               <td class="mono">{{ e.ip }}</td>
-              <td class="dato">{{ e.nombre ?? '—' }}</td>
+              <td
+                class="dato"
+                :title="e.origenNombre ? t.equipos.origen[e.origenNombre] : undefined"
+              >
+                {{ e.nombre ?? '—' }}
+              </td>
               <td class="mono dato">{{ e.mac ?? '—' }}</td>
               <td class="dato">{{ e.fabricante ?? '—' }}</td>
-              <td class="dato" data-testid="mi-red-ping-resultado">{{ pings[e.ip] ?? '—' }}</td>
+              <td class="dato estado" data-testid="mi-red-estado">
+                <div class="etiquetas">
+                  <NTag v-if="e.esteEquipo" size="small" type="info" :bordered="false">{{
+                    t.equipos.estado.esteEquipo
+                  }}</NTag>
+                  <NTag v-if="e.puerta" size="small" type="warning" :bordered="false">{{
+                    t.equipos.estado.puerta
+                  }}</NTag>
+                  <NTag
+                    v-if="e.estado === 'en_linea' && !e.esteEquipo"
+                    size="small"
+                    type="success"
+                    :bordered="false"
+                    >{{ t.equipos.estado.enLinea
+                    }}<template v-if="e.ms !== null"> · {{ e.ms }} ms</template></NTag
+                  >
+                  <NTag
+                    v-else-if="e.estado === 'solo_arp'"
+                    size="small"
+                    :bordered="false"
+                    :title="t.equipos.estado.ayudaSoloArp"
+                    >{{ t.equipos.estado.soloArp }}</NTag
+                  >
+                </div>
+                <span
+                  v-if="pings[e.ip]"
+                  class="herr-tenue ping-texto"
+                  data-testid="mi-red-ping-resultado"
+                  >{{ pings[e.ip] }}</span
+                >
+              </td>
               <td class="acc">
                 <div class="herr-fila fin">
                   <NButton
+                    size="small"
+                    quaternary
+                    :aria-label="`${t.equipos.copiarIp} ${e.ip}`"
+                    :title="t.equipos.copiarIp"
+                    data-testid="mi-red-copiar-ip"
+                    @click="copiar(e.ip)"
+                  >
+                    <template #icon
+                      ><NIcon><Copy /></NIcon
+                    ></template>
+                  </NButton>
+                  <NButton
+                    v-if="!e.esteEquipo"
                     size="small"
                     secondary
                     :disabled="!escaneo?.permitido"
@@ -407,6 +457,7 @@ const perfilTexto = (p: string | null): string =>
                     >{{ t.equipos.ping }}</NButton
                   >
                   <NButton
+                    v-if="!e.esteEquipo"
                     size="small"
                     secondary
                     :disabled="!escaneo?.permitido"
@@ -590,6 +641,9 @@ const perfilTexto = (p: string | null): string =>
       <NAlert type="info" :show-icon="false" class="aviso">{{
         t.equipos.confirmar.limites
       }}</NAlert>
+      <p class="herr-tenue" data-testid="mi-red-escaneo-nombres">
+        {{ t.equipos.confirmar.nombres }}
+      </p>
       <template #footer>
         <div class="botones">
           <NButton
@@ -686,6 +740,18 @@ const perfilTexto = (p: string | null): string =>
 }
 .tabla .tenue {
   opacity: 0.7;
+}
+.tabla .propio {
+  background: rgba(128, 128, 128, 0.08);
+}
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ping-texto {
+  display: block;
+  margin-top: 2px;
 }
 .mono {
   font-family: ui-monospace, Consolas, monospace;

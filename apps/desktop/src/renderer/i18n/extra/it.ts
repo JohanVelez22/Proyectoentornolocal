@@ -1820,6 +1820,21 @@ export const itExtra: TextosParciales = {
         },
       },
       equipos: {
+        copiarIp: 'Copia IP',
+        origen: {
+          dns: 'Nome da DNS inverso',
+          netbios: 'Nome da NetBIOS',
+          mdns: 'Nome da mDNS',
+          este_equipo: 'Nome di questo computer',
+        },
+        estado: {
+          enLinea: 'Online',
+          soloArp: 'Visto nella tabella ARP',
+          esteEquipo: 'Questo computer',
+          puerta: 'Gateway',
+          ayudaSoloArp:
+            'Questo computer ha comunicato con lui di recente, ma non ha risposto al ping: potrebbe essere spento o non rispondere.',
+        },
         titulo: 'Dispositivi della rete locale',
         ayuda:
           'La lettura usa la tabella ARP di questo computer (i dispositivi con cui ha già comunicato): è immediata e non invia nulla alla rete.',
@@ -1848,15 +1863,17 @@ export const itExtra: TextosParciales = {
         vacioTexto:
           'Faccia clic su «Leggi la rete» per vedere i dispositivi che questo computer già conosce, senza inviare nulla alla rete. Se l’ha già fatto, provi «Cerca dispositivi».',
         col: {
+          estado: 'Stato',
           ip: 'Indirizzo IP',
           nombre: 'Nome',
           mac: 'MAC',
           fabricante: 'Produttore',
-          ping: 'Ultimo ping',
         },
         ping: 'Esegui ping',
         verCarpetas: 'Vedi cartelle',
         confirmar: {
+          nombres:
+            'Per scoprire i nomi si invia una richiesta di nome (DNS, NetBIOS e mDNS) solo ai computer trovati. Procede a 16 per volta e al massimo 40 indirizzi al secondo.',
           titulo: 'Cercare dispositivi nella sua rete',
           texto: (red: string, cantidad: number) =>
             `Verrà inviato un ping a ciascuno dei ${cantidad} indirizzi di ${red}, uno dopo l’altro e con velocità limitata, per trovare dispositivi.`,

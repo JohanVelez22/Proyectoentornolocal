@@ -1,10 +1,12 @@
 import { lookupService } from 'node:dns/promises';
+import { hostname } from 'node:os';
 import { ErrorWolf } from '../errores';
 import type { PerfilRed } from '../plataforma/firewallWin';
 import type { AdaptadorRed, CarpetaCompartida, RecursoRed, VecinoRed } from '../plataforma/redWin';
 import type { PlataformaCompleta } from '../plataforma/tipos';
-import { escanearRango, PLAZO_PING_ESCANEO_MS } from './escaneo';
+import { escanearRango, PLAZO_PING_ESCANEO_MS, type RelojEscaneo } from './escaneo';
 import { fabricantePorMac } from './fabricante';
+import { nombreMdns, nombreNetbios } from './nombres';
 import { enRango, esPrivadaRfc1918, rangoDeEscaneo } from './rfc1918';
 import { nombreDeRecursoValido, rutaUncRecurso, validarIpPrivada } from './validacion';
 import {
@@ -42,15 +44,31 @@ export interface AdaptadorVista extends AdaptadorRed {
   motivo: MotivoEscaneoNoPermitido | null;
 }
 
+/** De dónde salió el nombre de un equipo (solo tras un escaneo). */
+export type OrigenNombre = 'dns' | 'netbios' | 'mdns' | 'este_equipo';
+
+/**
+ * - `en_linea`: respondió al ping del escaneo (o es este equipo);
+ * - `solo_arp`: solo se ve en la tabla ARP (habló con él hace poco) o es la puerta de enlace sin
+ *   respuesta; puede estar apagado o no contestar al ping.
+ */
+export type EstadoEquipo = 'en_linea' | 'solo_arp';
+
 export interface EquipoRed {
   ip: string;
   /** null si la tabla ARP aún no lo tiene. */
   mac: string | null;
-  /** DNS inverso, solo tras un escaneo. */
+  /** DNS inverso, NetBIOS o mDNS, solo tras un escaneo (este equipo siempre trae el suyo). */
   nombre: string | null;
+  origenNombre: OrigenNombre | null;
   fabricante: string | null;
   /** Milisegundos del ping del escaneo (null: solo se ve en la tabla ARP). */
   ms: number | null;
+  estado: EstadoEquipo;
+  /** Es este equipo (la IP del adaptador activo). No se le hace ping ni se le consulta. */
+  esteEquipo: boolean;
+  /** Es la puerta de enlace (el router) de la red activa. */
+  puerta: boolean;
 }
 
 export interface EstadoEscaneo {
@@ -108,7 +126,7 @@ export interface ProgresoVelocidad {
 }
 
 export type MedidorVelocidad = (o: OpcionesVelocidad) => Promise<ResultadoVelocidad>;
-export type NombreInverso = (ip: string) => Promise<string | null>;
+export type NombreInverso = (ip: string, senal?: AbortSignal) => Promise<string | null>;
 
 type PlataformaRed = Pick<
   PlataformaCompleta,
@@ -128,6 +146,14 @@ export interface DepsMiRed {
   medidor?: MedidorVelocidad;
   /** Por defecto, la resolución inversa del sistema con plazo corto. */
   nombreInverso?: NombreInverso;
+  /** Por defecto, NetBIOS (UDP 137) con plazo corto; las pruebas ponen una falsa. */
+  nombreNetbios?: NombreInverso;
+  /** Por defecto, mDNS por unidifusión (UDP 5353) con plazo corto; las pruebas ponen una falsa. */
+  nombreMdns?: NombreInverso;
+  /** Nombre de este equipo; por defecto, el del sistema. */
+  nombreEquipo?: () => string;
+  /** Reloj del escaneo (tope de velocidad); las pruebas ponen uno virtual. */
+  reloj?: RelojEscaneo;
 }
 
 const sinConfirmar = (): ErrorWolf =>
@@ -245,21 +271,48 @@ export class MiRed {
 
   // ---- Equipos de la red local ----
 
-  private armarEquipos(vecinos: VecinoRed[], extra: Map<string, number | null>): EquipoRed[] {
+  /**
+   * La lista que ve la persona: la tabla ARP, lo que respondió al escaneo, este equipo (con el
+   * nombre del sistema y la MAC de su adaptador) y la puerta de enlace aunque no conteste.
+   */
+  private armarEquipos(
+    vecinos: VecinoRed[],
+    extra: Map<string, number | null>,
+    activo: AdaptadorRed | null,
+  ): EquipoRed[] {
+    const propia = activo?.ip ?? null;
+    const puerta = activo?.puerta ?? null;
+    const nuevo = (ip: string, mac: string | null, ms: number | null): EquipoRed => {
+      const previo = this.ultimosEquipos.get(ip);
+      return {
+        ip,
+        mac,
+        nombre: previo?.nombre ?? null,
+        origenNombre: previo?.origenNombre ?? null,
+        fabricante: mac === null ? null : fabricantePorMac(mac),
+        ms,
+        estado: ms === null ? 'solo_arp' : 'en_linea',
+        esteEquipo: false,
+        puerta: ip === puerta,
+      };
+    };
     const porIp = new Map<string, EquipoRed>();
-    for (const v of vecinos) {
-      porIp.set(v.ip, {
-        ip: v.ip,
-        mac: v.mac,
-        nombre: this.ultimosEquipos.get(v.ip)?.nombre ?? null,
-        fabricante: fabricantePorMac(v.mac),
-        ms: extra.get(v.ip) ?? null,
+    for (const v of vecinos) porIp.set(v.ip, nuevo(v.ip, v.mac, extra.get(v.ip) ?? null));
+    for (const [ip, ms] of extra) if (!porIp.has(ip)) porIp.set(ip, nuevo(ip, null, ms));
+    if (puerta !== null && !porIp.has(puerta)) porIp.set(puerta, nuevo(puerta, null, null));
+    if (propia !== null) {
+      const nombre = limpiarNombre((this.deps.nombreEquipo ?? hostname)(), propia);
+      porIp.set(propia, {
+        ip: propia,
+        mac: activo?.mac ?? null,
+        nombre,
+        origenNombre: nombre === null ? null : 'este_equipo',
+        fabricante: activo?.mac ? fabricantePorMac(activo.mac) : null,
+        ms: 0,
+        estado: 'en_linea',
+        esteEquipo: true,
+        puerta: false,
       });
-    }
-    for (const [ip, ms] of extra) {
-      if (!porIp.has(ip)) {
-        porIp.set(ip, { ip, mac: null, nombre: null, fabricante: null, ms });
-      }
     }
     return [...porIp.values()].sort((a, b) => ordenIp(a.ip) - ordenIp(b.ip));
   }
@@ -273,7 +326,8 @@ export class MiRed {
   private recordar(equipos: EquipoRed[]): void {
     this.ultimosEquipos = new Map(equipos.map((e) => [e.ip, e]));
     this.olvidar();
-    for (const e of equipos) this.conocidos.add(e.ip);
+    // Este equipo se ve en la lista pero no es un destino: nunca se le hace ping ni `net view`.
+    for (const e of equipos) if (!e.esteEquipo) this.conocidos.add(e.ip);
   }
 
   /** El adaptador de la red por la que sale este equipo (el primero con IP privada), o null. */
@@ -351,7 +405,7 @@ export class MiRed {
       escaneable: activo === a && escaneo.permitido,
       motivo: activo === a ? escaneo.motivo : null,
     }));
-    const equipos = this.armarEquipos(vecinos ?? [], new Map());
+    const equipos = this.armarEquipos(vecinos ?? [], new Map(), activo);
     this.recordar(equipos);
     return { adaptadores: vistas, equipos, escaneo };
   }
@@ -380,6 +434,7 @@ export class MiRed {
       const r = await escanearRango({
         rango,
         senal: ctl.signal,
+        ...(this.deps.reloj ? { reloj: this.deps.reloj } : {}),
         ping: async (ip, senal) => {
           const p = await this.deps.plataforma.pingEquipo(ip, {
             intentos: 1,
@@ -392,7 +447,7 @@ export class MiRed {
       });
       const vecinos = (await this.deps.plataforma.vecinosRed()) ?? [];
       const ms = new Map(r.vivos.map((v) => [v.ip, v.ms as number | null]));
-      let equipos = this.armarEquipos(vecinos, ms);
+      let equipos = this.armarEquipos(vecinos, ms, a);
       if (!r.cancelado) equipos = await this.conNombres(equipos, ctl.signal);
       this.recordar(equipos);
       return {
@@ -407,17 +462,37 @@ export class MiRed {
     }
   }
 
+  /**
+   * Nombre de cada equipo (menos este): primero el DNS inverso del sistema y, si no hay, NetBIOS y
+   * mDNS, de uno en uno y cada uno con su plazo corto. Quien ya traía nombre (este equipo) no se
+   * consulta; un nombre que falla o no llega se queda en null.
+   */
   private async conNombres(equipos: EquipoRed[], senal: AbortSignal): Promise<EquipoRed[]> {
-    const resolver = this.deps.nombreInverso ?? nombreInversoDelSistema;
+    const fuentes: [OrigenNombre, NombreInverso][] = [
+      ['dns', this.deps.nombreInverso ?? nombreInversoDelSistema],
+      ['netbios', this.deps.nombreNetbios ?? ((ip, s) => nombreNetbios(ip, undefined, s))],
+      ['mdns', this.deps.nombreMdns ?? ((ip, s) => nombreMdns(ip, undefined, s))],
+    ];
     const res = equipos.map((e) => ({ ...e }));
     let siguiente = 0;
     const trabajar = async (): Promise<void> => {
       while (!senal.aborted && siguiente < res.length) {
         const e = res[siguiente++]!;
-        try {
-          e.nombre = limpiarNombre(await resolver(e.ip), e.ip);
-        } catch {
-          e.nombre = null;
+        if (e.esteEquipo) continue;
+        e.nombre = null;
+        e.origenNombre = null;
+        for (const [origen, resolver] of fuentes) {
+          if (senal.aborted) break;
+          try {
+            const n = limpiarNombre(await resolver(e.ip, senal), e.ip);
+            if (n !== null) {
+              e.nombre = n;
+              e.origenNombre = origen;
+              break;
+            }
+          } catch {
+            // Esa fuente no contestó: se prueba la siguiente.
+          }
         }
       }
     };

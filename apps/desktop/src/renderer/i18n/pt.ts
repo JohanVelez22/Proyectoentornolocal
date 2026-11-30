@@ -5090,6 +5090,21 @@ export const pt: Textos = {
         },
       },
       equipos: {
+        copiarIp: 'Copiar IP',
+        origen: {
+          dns: 'Nome por DNS reverso',
+          netbios: 'Nome por NetBIOS',
+          mdns: 'Nome por mDNS',
+          este_equipo: 'Nome deste computador',
+        },
+        estado: {
+          enLinea: 'Online',
+          soloArp: 'Visto na tabela ARP',
+          esteEquipo: 'Este computador',
+          puerta: 'Gateway',
+          ayudaSoloArp:
+            'Este computador falou com ele há pouco, mas ele não respondeu ao ping: pode estar desligado ou não responder.',
+        },
         titulo: 'Computadores da rede local',
         ayuda:
           'A leitura usa a tabela ARP deste computador (os computadores com os quais ele já se comunicou): é imediata e não envia nada à rede.',
@@ -5118,15 +5133,17 @@ export const pt: Textos = {
         vacioTexto:
           'Clique em «Ler a rede» para ver os computadores que este já conhece, sem enviar nada à rede. Se já leu, tente «Procurar computadores».',
         col: {
+          estado: 'Estado',
           ip: 'Endereço IP',
           nombre: 'Nome',
           mac: 'MAC',
           fabricante: 'Fabricante',
-          ping: 'Último ping',
         },
         ping: 'Fazer ping',
         verCarpetas: 'Ver pastas',
         confirmar: {
+          nombres:
+            'Para descobrir os nomes, é feita uma consulta de nome (DNS, NetBIOS e mDNS) só aos computadores encontrados. Vai de 16 em 16 e no máximo 40 endereços por segundo.',
           titulo: 'Procurar computadores na sua rede',
           texto: (red: string, cantidad: number) =>
             `Será enviado um ping a cada um dos ${cantidad} endereços de ${red}, um após o outro e com limite de velocidade, para encontrar computadores.`,
