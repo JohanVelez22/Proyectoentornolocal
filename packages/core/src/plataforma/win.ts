@@ -10,7 +10,8 @@ import path from 'node:path';
 import { literalPowerShell } from './literalPowerShell';
 import { detectarVirtualizacion, type EntornoVirtualizado } from './virtualizacionWin';
 import { rutaBasePorDefecto } from './carpetas';
-import { editoresWindows } from './editoresWin';
+import { editoresPorRegistro } from './editoresRegistroWin';
+import { editoresWindows, NOMBRES_EDITOR } from './editoresWin';
 import {
   bloquesPem,
   interpretarAntivirus,
@@ -723,7 +724,20 @@ export class PlataformaWindows implements PlataformaCompleta {
   }
 
   async editoresInstalados(): Promise<EditorDisponible[]> {
-    return editoresWindows(this.entorno, { existe: this.existeRuta });
+    const conocidos = editoresWindows(this.entorno, { existe: this.existeRuta });
+    // Lo que las rutas conocidas no ven (otra unidad, otra carpeta, un derivado de VS Code): el
+    // registro, solo lectura. Si falla, queda lo conocido.
+    const delRegistro = await editoresPorRegistro(
+      this.entorno,
+      async (archivo, args, plazoMs) =>
+        (await this.ejecutar(archivo, args, { timeoutMs: plazoMs })).stdout,
+      this.existeRuta,
+    ).catch(() => []);
+    const ids = new Set(conocidos.map((e) => e.id));
+    const orden = Object.keys(NOMBRES_EDITOR);
+    return [...conocidos, ...delRegistro.filter((e) => !ids.has(e.id))].sort(
+      (a, b) => orden.indexOf(a.id) - orden.indexOf(b.id),
+    );
   }
 
   /** Fuera de Windows (solo en pruebas) no hay PowerShell: ninguno. */

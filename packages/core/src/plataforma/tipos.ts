@@ -92,6 +92,12 @@ export const IDS_EDITOR = [
   'sublime',
   'zed',
   'notepadpp',
+  // Derivados de VS Code (mismos argumentos); se añadieron al ver que sin ellos «Abrir en el editor»
+  // no encontraba nada en equipos que solo tienen uno de estos (G1d).
+  'antigravity',
+  'vscodium',
+  'kiro',
+  'trae',
 ] as const;
 export type IdEditor = (typeof IDS_EDITOR)[number];
 

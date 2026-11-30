@@ -3,7 +3,13 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { abrirArchivoDelSitio, abrirEnEditor, type DepsEditor } from '../src/herramientas/editor';
 import { argsAbrir, IDS_EDITOR } from '../src/herramientas/editores';
+import {
+  editoresDeBloques,
+  bloquesDeRegistro,
+  editoresPorRegistro,
+} from '../src/plataforma/editoresRegistroWin';
 import { editoresWindows } from '../src/plataforma/editoresWin';
+import { PlataformaWindows } from '../src/plataforma/win';
 import { PlataformaFalsa } from '../src/plataforma/falsa';
 import type { EditorDisponible } from '../src/plataforma/tipos';
 import { buscarVsCode } from '../src/plataforma/vscodeWin';
@@ -47,7 +53,15 @@ describe('VS Code', () => {
 describe('argsAbrir', () => {
   const f = { ruta: 'C:\\p\\a.php', linea: 7 };
   it('cada editor con sus argumentos', () => {
-    for (const id of ['vscode', 'cursor', 'windsurf'] as const) {
+    for (const id of [
+      'vscode',
+      'cursor',
+      'windsurf',
+      'antigravity',
+      'vscodium',
+      'kiro',
+      'trae',
+    ] as const) {
       expect(argsAbrir(id, 'C:\\p', f), id).toEqual(['C:\\p', '-g', 'C:\\p\\a.php:7']);
     }
     expect(argsAbrir('phpstorm', 'C:\\p', f)).toEqual(['--line', '7', 'C:\\p\\a.php']);
@@ -154,6 +168,10 @@ describe('editoresWindows', () => {
       W.join(local, 'Programs', 'Microsoft VS Code', 'Code.exe'),
       W.join(local, 'Programs', 'Zed', 'zed.exe'),
       W.join(local, 'Programs', 'Windsurf', 'Windsurf.exe'),
+      W.join(local, 'Programs', 'Antigravity IDE', 'Antigravity IDE.exe'),
+      W.join(local, 'Programs', 'VSCodium', 'VSCodium.exe'),
+      W.join(local, 'Programs', 'Kiro', 'Kiro.exe'),
+      W.join(local, 'Programs', 'Trae', 'Trae.exe'),
     ]);
     const lista = editoresWindows(entorno, {
       existe: (r) => rutas.has(r),
@@ -264,5 +282,88 @@ describe('abrir un archivo del sitio en una línea', () => {
         abrirArchivoDelSitio('C:/x', 'C:/x/a.php', l, sin, deps(lanzar)),
       ).rejects.toThrow();
     }
+  });
+});
+
+/** Lo que imprime `reg query ...\Uninstall /s` (un editor, un programa ajeno y una ruta de red). */
+const SALIDA_REG = [
+  '',
+  'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{AA73}_is1',
+  '    DisplayName    REG_SZ    Antigravity IDE (User)',
+  '    InstallLocation    REG_SZ    D:\\Apps\\Antigravity IDE\\',
+  '    DisplayIcon    REG_SZ    D:\\Apps\\Antigravity IDE\\Antigravity IDE.exe',
+  '',
+  'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Otro',
+  '    DisplayName    REG_SZ    Calculadora Rara',
+  '    InstallLocation    REG_SZ    D:\\Rara\\',
+  '',
+  'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Falso',
+  '    DisplayName    REG_SZ    Cursor',
+  '    InstallLocation    REG_SZ    \\\\servidor\\compartido\\Cursor',
+  '',
+].join('\r\n');
+
+describe('editores por el registro (G1d: «Abrir en el editor» no abría)', () => {
+  const existe = (r: string) => r === 'D:\\Apps\\Antigravity IDE\\Antigravity IDE.exe';
+
+  it('encuentra un derivado de VS Code instalado fuera de las rutas conocidas', () => {
+    const e = editoresDeBloques(bloquesDeRegistro(SALIDA_REG), existe);
+    expect(e).toEqual([
+      {
+        id: 'antigravity',
+        nombre: 'Antigravity',
+        ruta: 'D:\\Apps\\Antigravity IDE\\Antigravity IDE.exe',
+      },
+    ]);
+  });
+
+  it('ignora programas ajenos, rutas de red y ejecutables que no existen', () => {
+    expect(editoresDeBloques(bloquesDeRegistro(SALIDA_REG), () => false)).toEqual([]);
+    const solo = (r: string) => r.startsWith('\\\\servidor');
+    expect(editoresDeBloques(bloquesDeRegistro(SALIDA_REG), solo)).toEqual([]);
+  });
+
+  it('lee las tres claves con reg.exe del sistema por ruta absoluta y solo con «query»', async () => {
+    const llamadas: string[][] = [];
+    const lista = await editoresPorRegistro(
+      { SystemRoot: 'C:\\Windows' },
+      async (archivo, args) => {
+        llamadas.push([archivo, ...args]);
+        return SALIDA_REG;
+      },
+      existe,
+    );
+    expect(lista.map((e) => e.id)).toEqual(['antigravity']);
+    expect(llamadas).toHaveLength(3);
+    for (const l of llamadas) {
+      expect(l[0]).toBe('C:\\Windows\\System32\\reg.exe');
+      expect(l[1]).toBe('query');
+      expect(l).not.toContain('add');
+    }
+  });
+
+  it('PlataformaWindows suma lo del registro a lo de las rutas conocidas, en el orden fijo', async () => {
+    const local = 'C:\\Users\\yo\\AppData\\Local';
+    const code = W.join(local, 'Programs', 'Microsoft VS Code', 'Code.exe');
+    const p = new PlataformaWindows(
+      async () => ({ codigo: 0, stdout: SALIDA_REG, stderr: '' }),
+      () => false,
+      {
+        entorno: { LOCALAPPDATA: local, SystemRoot: 'C:\\Windows', PATH: 'C:\\Windows' },
+        existeRuta: (r) => existe(r) || r === code,
+      },
+    );
+    expect((await p.editoresInstalados()).map((e) => e.id)).toEqual(['vscode', 'antigravity']);
+  });
+
+  it('si el registro falla quedan las rutas conocidas', async () => {
+    const p = new PlataformaWindows(
+      async () => {
+        throw new Error('sin reg');
+      },
+      () => false,
+      { entorno: { LOCALAPPDATA: 'C:\\U', SystemRoot: 'C:\\Windows' }, existeRuta: () => false },
+    );
+    expect(await p.editoresInstalados()).toEqual([]);
   });
 });
