@@ -146,7 +146,7 @@ describe('G2i: IA › Nube en lenguaje simple y plantillas', () => {
   it('los textos dicen lo de la dirección vacía y el modelo predeterminado en los 16 idiomas', async () => {
     const { diccionarios } = await import('../src/renderer/i18n');
     expect(diccionarios.es.ia.dialogo.urlBase).toBe(
-      'Dirección del servicio (déjala vacía para usar la oficial)',
+      'Dirección del servicio (déjela vacía para usar la oficial)',
     );
     expect(diccionarios.es.ia.dialogo.modeloAyuda).toContain('predeterminado del proveedor');
     for (const [id, d] of Object.entries(diccionarios)) {

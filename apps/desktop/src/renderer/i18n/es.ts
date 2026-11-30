@@ -3091,7 +3091,7 @@ export const es = {
       presetOtro: 'Otro',
       documentacion: 'Ver documentación',
       nombre: 'Nombre',
-      urlBase: 'Dirección del servicio (déjala vacía para usar la oficial)',
+      urlBase: 'Dirección del servicio (déjela vacía para usar la oficial)',
       urlAyuda:
         'Solo https://, o http:// hacia su propio equipo (127.0.0.1). Si la deja vacía se usa la dirección oficial del proveedor.',
       urlObligatoria: 'Escriba la URL base del proveedor compatible.',
