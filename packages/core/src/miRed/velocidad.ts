@@ -64,6 +64,8 @@ export interface OpcionesVelocidad {
   bytesSubida?: number;
   plazoBajadaMs?: number;
   plazoSubidaMs?: number;
+  /** Reloj en ms (por omisión `performance.now`); las pruebas ponen uno controlado. */
+  ahora?: () => number;
   fetch?: typeof fetch;
 }
 
@@ -94,6 +96,7 @@ const SIN_DATOS: RequestInit = {
 export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<ResultadoVelocidad> {
   const base = (o.base ?? BASE_VELOCIDAD).replace(/\/+$/, '');
   const pedir = o.fetch ?? fetch;
+  const ahora = o.ahora ?? ((): number => performance.now());
   const r: ResultadoVelocidad = {
     latenciaMs: null,
     bajadaMbps: null,
@@ -114,7 +117,7 @@ export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<Resulta
   const tiempos: number[] = [];
   try {
     for (let i = 0; i <= PINGS_LATENCIA && !cancelada(); i++) {
-      const t0 = performance.now();
+      const t0 = ahora();
       const resp = await pedir(`${base}/__down?bytes=0`, {
         ...SIN_DATOS,
         signal: con(PLAZO_LATENCIA_MS),
@@ -122,7 +125,7 @@ export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<Resulta
       await resp.arrayBuffer();
       if (!resp.ok) throw new Error(`El servidor de la prueba respondió ${resp.status}`);
       if (i > 0) {
-        const ms = performance.now() - t0;
+        const ms = ahora() - t0;
         tiempos.push(ms);
         o.alMuestra?.({ fase: 'latencia', valor: Math.round(ms * 10) / 10 });
       }
@@ -152,9 +155,9 @@ export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<Resulta
       for (;;) {
         const { done, value } = await lector.read();
         if (done) break;
-        if (inicio === 0) inicio = performance.now();
+        if (inicio === 0) inicio = ahora();
         r.bytesBajados += value.byteLength;
-        fin = performance.now();
+        fin = ahora();
         if (o.alMuestra) {
           ventana.push({ t: fin, b: r.bytesBajados });
           while (ventana.length > 2 && fin - ventana[0]!.t > VENTANA_MUESTRA_MS) ventana.shift();
@@ -176,10 +179,13 @@ export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<Resulta
       if (!esCorte(e)) throw e;
       if (cancelada()) r.cancelada = true;
       else r.incompleta = true;
-      fin = performance.now();
+      fin = ahora();
     }
-    if (r.bytesBajados > 0 && inicio > 0 && fin > inicio)
+    if (r.bytesBajados > 0 && inicio > 0 && fin > inicio) {
       r.bajadaMbps = mbps(r.bytesBajados, fin - inicio);
+      // Siempre hay al menos la medida final, aunque la descarga acabara antes de la primera ventana.
+      o.alMuestra?.({ fase: 'bajada', valor: r.bajadaMbps });
+    }
   }
 
   // Subida: el cuerpo son ceros; se mide hasta que el servidor confirma.
@@ -188,7 +194,7 @@ export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<Resulta
     const bytes = o.bytesSubida ?? BYTES_SUBIDA;
     const trozo = new Uint8Array(Math.min(TROZO_SUBIDA, bytes));
     const senal = con(o.plazoSubidaMs ?? PLAZO_SUBIDA_MS);
-    const t0 = performance.now();
+    const t0 = ahora();
     try {
       while (r.bytesSubidos < bytes) {
         const n = Math.min(trozo.byteLength, bytes - r.bytesSubidos);
@@ -204,15 +210,15 @@ export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<Resulta
         r.bytesSubidos += n;
         o.alMuestra?.({
           fase: 'subida',
-          valor: mbps(r.bytesSubidos, performance.now() - t0),
+          valor: mbps(r.bytesSubidos, ahora() - t0),
         });
       }
-      r.subidaMbps = mbps(r.bytesSubidos, performance.now() - t0);
+      r.subidaMbps = mbps(r.bytesSubidos, ahora() - t0);
     } catch (e) {
       if (!esCorte(e)) throw e;
       if (cancelada()) r.cancelada = true;
       else r.incompleta = true;
-      if (r.bytesSubidos > 0) r.subidaMbps = mbps(r.bytesSubidos, performance.now() - t0);
+      if (r.bytesSubidos > 0) r.subidaMbps = mbps(r.bytesSubidos, ahora() - t0);
     }
   }
   if (cancelada()) r.cancelada = true;

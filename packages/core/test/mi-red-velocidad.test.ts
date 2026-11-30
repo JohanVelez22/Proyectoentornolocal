@@ -127,7 +127,8 @@ describe('prueba de velocidad (D53)', () => {
     });
     const de = (f: string) => muestras.filter((m) => m.fase === f);
     expect(de('latencia')).toHaveLength(5);
-    expect(de('bajada').length).toBeGreaterThanOrEqual(1);
+    // La bajada depende del ritmo real de la red: la comprobación determinista va abajo.
+    for (const m of de('bajada')) expect(m.valor).toBeGreaterThan(0);
     // La subida va en trozos de 1 MB: una medida por trozo, con lo subido hasta entonces.
     expect(de('subida')).toHaveLength(3);
     expect(peticiones.filter((p) => p.url === '/__up')).toHaveLength(3);
@@ -212,5 +213,73 @@ describe('prueba de velocidad (D53)', () => {
     const r = await medirVelocidad({ base, senal: ctl.signal });
     expect(r.cancelada).toBe(true);
     expect(peticiones).toHaveLength(0);
+  });
+});
+
+describe('medidas en vivo, deterministas (reloj y red controlados)', () => {
+  /** Red falsa: la bajada llega en trozos de 500 kB y cada uno adelanta el reloj `pasoMs`. */
+  function entorno(pasoMs: number) {
+    let t = 0;
+    const ahora = (): number => t;
+    const f = (async (url: string, init?: RequestInit): Promise<Response> => {
+      t += 5;
+      const u = new URL(url);
+      if (u.pathname === '/__down') {
+        const total = Number(u.searchParams.get('bytes'));
+        let enviados = 0;
+        const flujo = new ReadableStream<Uint8Array>({
+          pull(c) {
+            if (enviados >= total) return c.close();
+            t += pasoMs;
+            const n = Math.min(500_000, total - enviados);
+            enviados += n;
+            c.enqueue(new Uint8Array(n));
+          },
+        });
+        return new Response(flujo);
+      }
+      if (u.pathname === '/__up') {
+        t += pasoMs;
+        void init;
+        return new Response('{}');
+      }
+      return new Response(null, { status: 404 });
+    }) as typeof fetch;
+    return { ahora, f };
+  }
+
+  it('con una descarga lenta se emite al menos una medida intermedia y luego la final', async () => {
+    const { ahora, f } = entorno(300);
+    const muestras: number[] = [];
+    const r = await medirVelocidad({
+      base: 'http://127.0.0.1:1',
+      fetch: f,
+      ahora,
+      bytesBajada: 4_000_000,
+      bytesSubida: 2_000_000,
+      alMuestra: (m) => {
+        if (m.fase === 'bajada') muestras.push(m.valor);
+      },
+    });
+    expect(muestras.length).toBeGreaterThanOrEqual(2);
+    expect(muestras.every((v) => v > 0)).toBe(true);
+    expect(muestras[muestras.length - 1]).toBe(r.bajadaMbps);
+  });
+
+  it('con una descarga rápida (antes de la primera ventana) se emite al menos la final', async () => {
+    const { ahora, f } = entorno(1);
+    const muestras: number[] = [];
+    const r = await medirVelocidad({
+      base: 'http://127.0.0.1:1',
+      fetch: f,
+      ahora,
+      bytesBajada: 4_000_000,
+      bytesSubida: 1_000_000,
+      alMuestra: (m) => {
+        if (m.fase === 'bajada') muestras.push(m.valor);
+      },
+    });
+    expect(r.bajadaMbps).toBeGreaterThan(0);
+    expect(muestras).toEqual([r.bajadaMbps]);
   });
 });
