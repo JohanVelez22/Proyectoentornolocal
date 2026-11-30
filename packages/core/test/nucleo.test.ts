@@ -446,7 +446,10 @@ describe('Nucleo', () => {
     });
     const iniciar = n.iniciarTodo();
     const detener = n.detenerTodo();
-    await new Promise((r) => setTimeout(r, 30));
+    // Bajo carga el arranque tarda en empezar: se espera a verlo (no un tiempo fijo) y luego se
+    // deja un margen para comprobar que nada más corre mientras la puerta sigue cerrada.
+    await vi.waitFor(() => expect(orden).toEqual(['arranque:inicio']), { timeout: 5000 });
+    await new Promise((r) => setTimeout(r, 50));
     expect(orden).toEqual(['arranque:inicio']);
     soltar();
     await iniciar;
