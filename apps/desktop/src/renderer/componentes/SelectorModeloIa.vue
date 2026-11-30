@@ -112,12 +112,12 @@ function alElegir(e: Event): void {
 .selector-modelo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .selector-modelo select {
   width: 100%;
   font: inherit;
-  padding: 4px 6px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
 }
 .uso,
 .problema {
@@ -128,7 +128,7 @@ function alElegir(e: Event): void {
 .problema {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   align-items: center;
 }
 .enlace {

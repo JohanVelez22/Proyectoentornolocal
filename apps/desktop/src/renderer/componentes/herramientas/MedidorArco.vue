@@ -54,22 +54,22 @@ const texto = computed(() => (props.valor === null ? '—' : String(props.valor)
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-width: 140px;
+  gap: var(--wc-esp-1);
+  min-width: 0;
 }
 .fondo {
   stroke: rgba(128, 128, 128, 0.25);
 }
 .relleno {
-  stroke: var(--wc-color-acento, #18a058);
+  stroke: var(--acento, #18a058);
   transition: stroke-dashoffset 0.25s ease-out;
 }
 .medidor.activo .relleno {
-  filter: drop-shadow(0 0 3px var(--wc-color-acento, #18a058));
+  filter: drop-shadow(0 0 3px var(--acento, #18a058));
 }
 .cifra {
   font-size: 1.25rem;
-  margin-top: -18px;
+  margin-top: calc(var(--wc-esp-2) * -2);
 }
 .cifra small,
 .etiqueta {

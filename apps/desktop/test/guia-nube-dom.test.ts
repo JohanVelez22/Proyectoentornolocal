@@ -97,7 +97,7 @@ describe('GuiaNube (G1b)', () => {
       { onAnadido: alAnadir },
     );
     expect(document.body.textContent).toContain('3.8.54');
-    expect(document.body.textContent).toContain('Está en marcha');
+    expect(document.body.textContent).toContain('Hay algo escuchando');
     anadir()!.click();
     for (let i = 0; i < 5; i++) await nextTick();
     expect(ia.guardarProveedor).toHaveBeenCalledTimes(1);
