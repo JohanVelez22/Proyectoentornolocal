@@ -11,3 +11,12 @@ export const COMANDOS_HOME_A_PRO: readonly string[] = [
   'net.exe start wuauserv',
   'changepk.exe /productkey VK7JG-NPHTM-C97JM-9MPGT-3V66T',
 ];
+
+/**
+ * El comando que `wsl.exe` recibe al instalar, tal cual se enseña en el diálogo (`null`: solo el
+ * motor). La fuente de verdad es `pasosInstalarWsl()` del núcleo (una prueba comprueba que coinciden).
+ */
+export const comandoInstalarWsl = (distro: string | null): string =>
+  distro === null
+    ? 'wsl.exe --install --no-distribution'
+    : `wsl.exe --install -d ${distro} --no-launch`;

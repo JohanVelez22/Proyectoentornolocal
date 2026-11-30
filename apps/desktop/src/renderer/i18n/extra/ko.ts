@@ -1084,6 +1084,8 @@ export const koExtra: TextosParciales = {
       soloUsuario: '시스템에 설치된 글꼴은 여기서 제거할 수 없습니다.',
     },
     wsl: {
+      rebHora: '예상 다시 시작 시각:',
+      dlgComando: '실행될 명령:',
       comprobar: '다시 확인',
       rebTitulo: '다시 시작이 필요합니다',
       rebTexto:
@@ -1093,7 +1095,7 @@ export const koExtra: TextosParciales = {
       rebRecordatorio: '알겠습니다. 가능할 때 다시 시작하십시오. 그때까지 WSL은 작동하지 않습니다.',
       rebDlgTitulo: '컴퓨터 다시 시작',
       rebDlgTexto:
-        '컴퓨터가 60초 후에 다시 시작됩니다. 지금 작업을 저장하고 닫으십시오. 그 전에는 여기에서 취소할 수 있습니다.',
+        '컴퓨터가 60초 후에 다시 시작되며 Windows는 변경 내용을 저장하지 않고 앱을 닫습니다. 지금 작업을 저장하고 닫으십시오. 그 전에는 여기에서 취소할 수 있습니다.',
       rebDlgBoton: '60초 후 다시 시작',
       rebProgramado: '60초 후에 다시 시작하도록 예약되었습니다.',
       rebCancelar: '다시 시작 취소',
@@ -1171,6 +1173,10 @@ export const koExtra: TextosParciales = {
       abierta: '터미널을 열었습니다.',
     },
     edicionWindows: {
+      puntoDlgTitulo: '복원 지점 만들기',
+      puntoDlgTexto:
+        'Checkpoint-Computer로 복원 지점을 만들기 위해 Windows가 관리자 권한(UAC)을 요청합니다. 다른 것은 변경되지 않으며, 시스템 보호가 꺼져 있으면 만들어지지 않습니다.',
+      puntoDlgBoton: '관리자 권한으로 만들기',
       dlgTitulo: 'Windows Home에서 Pro로 전환',
       dlgPasos: '관리자 권한 요청(UAC)은 한 번뿐이며, 다음 순서로 실행됩니다.',
       dlgClave:

@@ -1101,6 +1101,8 @@ export const trExtra: TextosParciales = {
       soloUsuario: 'Sistemde yüklü yazı tipleri buradan kaldırılamaz.',
     },
     wsl: {
+      rebHora: 'Beklenen yeniden başlatma saati:',
+      dlgComando: 'Çalıştırılacak komut:',
       comprobar: 'Yeniden denetle',
       rebTitulo: 'Yeniden başlatma gerekiyor',
       rebTexto:
@@ -1110,7 +1112,7 @@ export const trExtra: TextosParciales = {
       rebRecordatorio: 'Tamam: uygun olduğunuzda yeniden başlatın. O zamana kadar WSL çalışmaz.',
       rebDlgTitulo: 'Bilgisayarı yeniden başlat',
       rebDlgTexto:
-        'Bilgisayar 60 saniye içinde yeniden başlayacak. Çalışmanızı şimdi kaydedip kapatın. O zamana kadar buradan iptal edebilirsiniz.',
+        'Bilgisayar 60 saniye içinde yeniden başlayacak ve Windows uygulamaları değişiklikleri kaydetmeden kapatacak. Çalışmanızı şimdi kaydedip kapatın. O zamana kadar buradan iptal edebilirsiniz.',
       rebDlgBoton: '60 saniye içinde yeniden başlat',
       rebProgramado: 'Yeniden başlatma 60 saniye sonrasına zamanlandı.',
       rebCancelar: 'Yeniden başlatmayı iptal et',
@@ -1189,6 +1191,10 @@ export const trExtra: TextosParciales = {
       abierta: 'Terminal açıldı.',
     },
     edicionWindows: {
+      puntoDlgTitulo: 'Geri yükleme noktası oluştur',
+      puntoDlgTexto:
+        'Windows, Checkpoint-Computer ile bir geri yükleme noktası oluşturmak için yönetici izni (UAC) isteyecek. Başka hiçbir şey değişmez; Sistem Koruması kapalıysa oluşturulmaz.',
+      puntoDlgBoton: 'Yönetici izinleriyle oluştur',
       dlgTitulo: 'Windows Home’dan Pro’ya geçiş',
       dlgPasos: 'Tek bir yönetici izni (UAC) ile şu sırayla çalıştırılacak:',
       dlgClave:

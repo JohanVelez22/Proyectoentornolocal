@@ -1163,6 +1163,8 @@ export const nlExtra: TextosParciales = {
       soloUsuario: 'Systeembrede lettertypen kunnen hier niet worden verwijderd.',
     },
     wsl: {
+      rebHora: 'Verwachte herstarttijd:',
+      dlgComando: 'Opdracht die wordt uitgevoerd:',
       comprobar: 'Opnieuw controleren',
       rebTitulo: 'Een herstart is nodig',
       rebTexto:
@@ -1172,7 +1174,7 @@ export const nlExtra: TextosParciales = {
       rebRecordatorio: 'Prima: start opnieuw op wanneer het kan. Tot die tijd werkt WSL niet.',
       rebDlgTitulo: 'De computer opnieuw opstarten',
       rebDlgTexto:
-        'De computer start over 60 seconden opnieuw op. Sla je werk nu op en sluit het af. Tot dan kun je het hier annuleren.',
+        'De computer start over 60 seconden opnieuw op en Windows sluit apps af zonder wijzigingen op te slaan. Sla je werk nu op en sluit het af. Tot dan kun je het hier annuleren.',
       rebDlgBoton: 'Over 60 seconden opnieuw opstarten',
       rebProgramado: 'Herstart gepland over 60 seconden.',
       rebCancelar: 'Herstart annuleren',
@@ -1252,6 +1254,10 @@ export const nlExtra: TextosParciales = {
       abierta: 'Terminal geopend.',
     },
     edicionWindows: {
+      puntoDlgTitulo: 'Een herstelpunt maken',
+      puntoDlgTexto:
+        'Windows vraagt om beheerdersrechten (UAC) om met Checkpoint-Computer een herstelpunt te maken. Er verandert verder niets; als Systeembeveiliging uit staat, wordt er geen gemaakt.',
+      puntoDlgBoton: 'Maken met beheerdersrechten',
       dlgTitulo: 'Overstappen van Windows Home naar Pro',
       dlgPasos:
         'Met één enkele vraag om beheerdersrechten (UAC) wordt dit in deze volgorde uitgevoerd:',

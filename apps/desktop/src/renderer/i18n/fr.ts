@@ -4375,6 +4375,8 @@ export const fr: Textos = {
         'Tout utilisateur du serveur pourrait le modifier : évitez de donner l’écriture à « autres ».',
     },
     wsl: {
+      rebHora: 'Heure prévue du redémarrage :',
+      dlgComando: 'Commande qui sera exécutée :',
       comprobar: 'Revérifier',
       rebTitulo: 'Un redémarrage est nécessaire',
       rebTexto:
@@ -4384,7 +4386,7 @@ export const fr: Textos = {
       rebRecordatorio: 'D’accord : redémarrez dès que possible. WSL ne fonctionnera pas d’ici là.',
       rebDlgTitulo: 'Redémarrer l’ordinateur',
       rebDlgTexto:
-        'L’ordinateur redémarrera dans 60 secondes. Enregistrez et fermez votre travail maintenant. D’ici là, vous pouvez annuler depuis ici.',
+        'L’ordinateur redémarrera dans 60 secondes et Windows fermera les applications sans enregistrer les modifications. Enregistrez et fermez votre travail maintenant. D’ici là, vous pouvez annuler depuis ici.',
       rebDlgBoton: 'Redémarrer dans 60 secondes',
       rebProgramado: 'Redémarrage programmé dans 60 secondes.',
       rebCancelar: 'Annuler le redémarrage',
@@ -4464,6 +4466,10 @@ export const fr: Textos = {
       abierta: 'Terminal ouvert.',
     },
     edicionWindows: {
+      puntoDlgTitulo: 'Créer un point de restauration',
+      puntoDlgTexto:
+        'Windows demandera les droits d’administrateur (UAC) pour créer un point de restauration avec Checkpoint-Computer. Rien d’autre ne change ; si la Protection du système est désactivée, il n’est pas créé.',
+      puntoDlgBoton: 'Créer avec les droits d’administrateur',
       dlgTitulo: 'Passer de Windows Famille à Pro',
       dlgPasos:
         'Avec une seule demande de droits d’administrateur (UAC), ceci sera exécuté, dans cet ordre :',

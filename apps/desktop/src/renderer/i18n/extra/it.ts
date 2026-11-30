@@ -1148,6 +1148,8 @@ export const itExtra: TextosParciales = {
       soloUsuario: 'I caratteri installati nel sistema non si possono rimuovere da qui.',
     },
     wsl: {
+      rebHora: 'Ora prevista del riavvio:',
+      dlgComando: 'Comando che verrà eseguito:',
       comprobar: 'Ricontrolla',
       rebTitulo: 'Serve un riavvio',
       rebTexto:
@@ -1157,7 +1159,7 @@ export const itExtra: TextosParciales = {
       rebRecordatorio: 'D’accordo: riavvii quando può. Fino ad allora WSL non funzionerà.',
       rebDlgTitulo: 'Riavviare il computer',
       rebDlgTexto:
-        'Il computer si riavvierà tra 60 secondi. Salvi e chiuda subito il suo lavoro. Nel frattempo può annullare da qui.',
+        'Il computer si riavvierà tra 60 secondi e Windows chiuderà le applicazioni senza salvare le modifiche. Salvi e chiuda subito il suo lavoro. Nel frattempo può annullare da qui.',
       rebDlgBoton: 'Riavvia tra 60 secondi',
       rebProgramado: 'Riavvio programmato tra 60 secondi.',
       rebCancelar: 'Annulla riavvio',
@@ -1237,6 +1239,10 @@ export const itExtra: TextosParciales = {
       abierta: 'Terminale aperto.',
     },
     edicionWindows: {
+      puntoDlgTitulo: 'Creare un punto di ripristino',
+      puntoDlgTexto:
+        'Windows chiederà i privilegi di amministratore (UAC) per creare un punto di ripristino con Checkpoint-Computer. Non cambia nient’altro; se la Protezione sistema è disattivata, non viene creato.',
+      puntoDlgBoton: 'Crea con i privilegi di amministratore',
       dlgTitulo: 'Passare da Windows Home a Pro',
       dlgPasos:
         'Con un’unica richiesta di privilegi di amministratore (UAC) verrà eseguito, in quest’ordine:',

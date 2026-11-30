@@ -1048,6 +1048,8 @@ export const hiExtra: TextosParciales = {
       soloUsuario: 'सिस्टम में इंस्टॉल फ़ॉन्ट यहाँ से नहीं हटाए जा सकते।',
     },
     wsl: {
+      rebHora: 'पुनः प्रारंभ का अनुमानित समय:',
+      dlgComando: 'चलाया जाने वाला कमांड:',
       comprobar: 'फिर से जाँचें',
       rebTitulo: 'पुनः प्रारंभ करना ज़रूरी है',
       rebTexto:
@@ -1057,7 +1059,7 @@ export const hiExtra: TextosParciales = {
       rebRecordatorio: 'ठीक है: जब संभव हो पुनः प्रारंभ करें। तब तक WSL काम नहीं करेगा।',
       rebDlgTitulo: 'कंप्यूटर पुनः प्रारंभ करें',
       rebDlgTexto:
-        'कंप्यूटर 60 सेकंड में पुनः प्रारंभ होगा। अभी अपना काम सहेजें और बंद करें। तब तक आप इसे यहीं से रद्द कर सकते हैं।',
+        'कंप्यूटर 60 सेकंड में पुनः प्रारंभ होगा और Windows बदलाव सहेजे बिना ऐप्स बंद कर देगा। अभी अपना काम सहेजें और बंद करें। तब तक आप इसे यहीं से रद्द कर सकते हैं।',
       rebDlgBoton: '60 सेकंड में पुनः प्रारंभ करें',
       rebProgramado: '60 सेकंड में पुनः प्रारंभ शेड्यूल किया गया।',
       rebCancelar: 'पुनः प्रारंभ रद्द करें',
@@ -1133,6 +1135,10 @@ export const hiExtra: TextosParciales = {
       abierta: 'टर्मिनल खुल गया।',
     },
     edicionWindows: {
+      puntoDlgTitulo: 'पुनर्स्थापना बिंदु बनाएँ',
+      puntoDlgTexto:
+        'Checkpoint-Computer से पुनर्स्थापना बिंदु बनाने के लिए Windows प्रशासक अनुमतियाँ (UAC) माँगेगा। और कुछ नहीं बदलता; यदि सिस्टम सुरक्षा बंद है, तो यह नहीं बनता।',
+      puntoDlgBoton: 'प्रशासक अनुमतियों के साथ बनाएँ',
       dlgTitulo: 'Windows Home से Pro में बदलें',
       dlgPasos: 'एक ही प्रशासक अनुमति (UAC) से यह इसी क्रम में चलेगा:',
       dlgClave:

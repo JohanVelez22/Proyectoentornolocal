@@ -4229,6 +4229,8 @@ export const en: Textos = {
       avisoOtros: 'Any user on the server could modify it: avoid giving write access to "others".',
     },
     wsl: {
+      rebHora: 'Expected restart time:',
+      dlgComando: 'Command that will run:',
       comprobar: 'Check again',
       rebTitulo: 'A restart is needed',
       rebTexto:
@@ -4238,7 +4240,7 @@ export const en: Textos = {
       rebRecordatorio: 'Understood: restart when you can. WSL will not work until then.',
       rebDlgTitulo: 'Restart the computer',
       rebDlgTexto:
-        'The computer will restart in 60 seconds. Save and close your work now. Until then you can cancel it from here.',
+        'The computer will restart in 60 seconds and Windows will close applications without saving changes. Save and close your work now. Until then you can cancel it from here.',
       rebDlgBoton: 'Restart in 60 seconds',
       rebProgramado: 'Restart scheduled in 60 seconds.',
       rebCancelar: 'Cancel restart',
@@ -4315,6 +4317,10 @@ export const en: Textos = {
       abierta: 'Terminal opened.',
     },
     edicionWindows: {
+      puntoDlgTitulo: 'Create a restore point',
+      puntoDlgTexto:
+        'Windows will ask for administrator rights (UAC) to create a restore point with Checkpoint-Computer. Nothing else changes; if System Protection is turned off, it is not created.',
+      puntoDlgBoton: 'Create with administrator rights',
       dlgTitulo: 'Switch from Windows Home to Pro',
       dlgPasos: 'With a single administrator prompt (UAC), this will run, in this order:',
       dlgClave:

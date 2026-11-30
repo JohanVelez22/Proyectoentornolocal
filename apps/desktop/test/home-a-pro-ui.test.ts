@@ -141,3 +141,35 @@ describe('textos de Home a Pro en los idiomas', () => {
     );
   });
 });
+
+describe('G3s revisión: puntos de confirmación y comandos', () => {
+  it('el punto de restauración solo se manda desde su diálogo', () => {
+    expect(VUE.match(/edicionPuntoRestauracion\(/g)).toHaveLength(1);
+    expect(VUE).toMatch(/data-testid="edw-punto"[\s\S]*?@click="dialogoPunto = true"/);
+    expect(VUE).toMatch(/data-testid="edw-punto-confirmar" @click="crearPunto"/);
+  });
+
+  it('el comando que enseña el diálogo de WSL es el del núcleo, para cada distribución y sin ella', async () => {
+    const { comandoInstalarWsl } = await import('../src/renderer/utilidades/comandosEdicion');
+    const { pasosInstalarWsl, CATALOGO_DISTROS_WSL } =
+      await import('../../../packages/core/src/plataforma/wslGuiadoWin');
+    for (const d of [null, ...CATALOGO_DISTROS_WSL]) {
+      expect(comandoInstalarWsl(d)).toBe(comandoDePaso(pasosInstalarWsl(d)[0]!));
+    }
+    const wsl = readFileSync(
+      join(RAIZ, 'apps', 'desktop', 'src', 'renderer', 'componentes', 'herramientas', 'Wsl.vue'),
+      'utf8',
+    );
+    expect(wsl).toMatch(/comandoInstalarWsl\(/);
+    // El reinicio programado se recupera del estado al volver a la vista.
+    expect(wsl).toMatch(/reinicioMs\.value = e\.reinicioProgramadoMs/);
+    for (const [id, d] of Object.entries(diccionarios)) {
+      const w = d.herramientas.wsl as Record<string, unknown>;
+      const e = d.herramientas.edicionWindows as Record<string, unknown>;
+      for (const k of ['rebHora', 'dlgComando']) expect(w[k], `${id}:${k}`).toBeTruthy();
+      for (const k of ['puntoDlgTitulo', 'puntoDlgTexto', 'puntoDlgBoton']) {
+        expect(e[k], `${id}:${k}`).toBeTruthy();
+      }
+    }
+  });
+});

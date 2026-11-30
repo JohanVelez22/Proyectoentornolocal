@@ -1120,6 +1120,8 @@ export const jaExtra: TextosParciales = {
       soloUsuario: 'システムにインストールされたフォントはここから削除できません。',
     },
     wsl: {
+      rebHora: '再起動の予定時刻：',
+      dlgComando: '実行されるコマンド：',
       comprobar: '再確認',
       rebTitulo: '再起動が必要です',
       rebTexto:
@@ -1130,7 +1132,7 @@ export const jaExtra: TextosParciales = {
         'わかりました。都合のよいときに再起動してください。それまで WSL は動作しません。',
       rebDlgTitulo: 'コンピューターの再起動',
       rebDlgTexto:
-        'コンピューターは 60 秒後に再起動します。今すぐ作業内容を保存して閉じてください。それまでの間は、ここから取り消せます。',
+        'コンピューターは 60 秒後に再起動し、Windows は変更を保存せずにアプリを閉じます。今すぐ作業内容を保存して閉じてください。それまでの間は、ここから取り消せます。',
       rebDlgBoton: '60 秒後に再起動',
       rebProgramado: '60 秒後に再起動するよう予約しました。',
       rebCancelar: '再起動を取り消す',
@@ -1208,6 +1210,10 @@ export const jaExtra: TextosParciales = {
       abierta: 'ターミナルを開きました。',
     },
     edicionWindows: {
+      puntoDlgTitulo: '復元ポイントの作成',
+      puntoDlgTexto:
+        'Checkpoint-Computer で復元ポイントを作成するため、Windows が管理者権限（UAC）を要求します。他は何も変更されません。システムの保護が無効の場合は作成されません。',
+      puntoDlgBoton: '管理者権限で作成',
       dlgTitulo: 'Windows Home から Pro への変更',
       dlgPasos: '管理者権限の確認（UAC）は 1 回だけで、次の順に実行されます。',
       dlgClave:

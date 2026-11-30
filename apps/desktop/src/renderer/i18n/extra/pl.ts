@@ -1146,6 +1146,8 @@ export const plExtra: TextosParciales = {
       soloUsuario: 'Czcionek zainstalowanych w systemie nie można stąd usunąć.',
     },
     wsl: {
+      rebHora: 'Przewidywana godzina ponownego uruchomienia:',
+      dlgComando: 'Polecenie, które zostanie uruchomione:',
       comprobar: 'Sprawdź ponownie',
       rebTitulo: 'Potrzebne jest ponowne uruchomienie',
       rebTexto:
@@ -1156,7 +1158,7 @@ export const plExtra: TextosParciales = {
         'W porządku: proszę uruchomić ponownie, kiedy to będzie możliwe. Do tego czasu WSL nie zadziała.',
       rebDlgTitulo: 'Ponowne uruchomienie komputera',
       rebDlgTexto:
-        'Komputer zostanie uruchomiony ponownie za 60 sekund. Proszę teraz zapisać i zamknąć pracę. W międzyczasie można to anulować stąd.',
+        'Komputer zostanie uruchomiony ponownie za 60 sekund, a system Windows zamknie aplikacje bez zapisywania zmian. Proszę teraz zapisać i zamknąć pracę. W międzyczasie można to anulować stąd.',
       rebDlgBoton: 'Uruchom ponownie za 60 sekund',
       rebProgramado: 'Zaplanowano ponowne uruchomienie za 60 sekund.',
       rebCancelar: 'Anuluj ponowne uruchomienie',
@@ -1235,6 +1237,10 @@ export const plExtra: TextosParciales = {
       abierta: 'Terminal otwarty.',
     },
     edicionWindows: {
+      puntoDlgTitulo: 'Utwórz punkt przywracania',
+      puntoDlgTexto:
+        'System Windows poprosi o uprawnienia administratora (UAC), aby utworzyć punkt przywracania za pomocą Checkpoint-Computer. Nic innego się nie zmienia; jeśli Ochrona systemu jest wyłączona, punkt nie zostanie utworzony.',
+      puntoDlgBoton: 'Utwórz z uprawnieniami administratora',
       dlgTitulo: 'Przejście z Windows Home na Pro',
       dlgPasos:
         'Przy jednym monicie o uprawnienia administratora (UAC) zostanie uruchomione, w tej kolejności:',

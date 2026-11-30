@@ -1099,6 +1099,8 @@ export const idExtra: TextosParciales = {
       soloUsuario: 'Font yang terpasang di sistem tidak dapat dihapus dari sini.',
     },
     wsl: {
+      rebHora: 'Perkiraan waktu mulai ulang:',
+      dlgComando: 'Perintah yang akan dijalankan:',
       comprobar: 'Periksa lagi',
       rebTitulo: 'Perlu mulai ulang',
       rebTexto:
@@ -1109,7 +1111,7 @@ export const idExtra: TextosParciales = {
         'Baik: mulai ulang saat Anda bisa. WSL tidak akan berfungsi sampai saat itu.',
       rebDlgTitulo: 'Mulai ulang komputer',
       rebDlgTexto:
-        'Komputer akan dimulai ulang dalam 60 detik. Simpan dan tutup pekerjaan Anda sekarang. Sementara itu Anda dapat membatalkannya dari sini.',
+        'Komputer akan dimulai ulang dalam 60 detik dan Windows akan menutup aplikasi tanpa menyimpan perubahan. Simpan dan tutup pekerjaan Anda sekarang. Sementara itu Anda dapat membatalkannya dari sini.',
       rebDlgBoton: 'Mulai ulang dalam 60 detik',
       rebProgramado: 'Mulai ulang dijadwalkan dalam 60 detik.',
       rebCancelar: 'Batalkan mulai ulang',
@@ -1187,6 +1189,10 @@ export const idExtra: TextosParciales = {
       abierta: 'Terminal dibuka.',
     },
     edicionWindows: {
+      puntoDlgTitulo: 'Buat titik pemulihan',
+      puntoDlgTexto:
+        'Windows akan meminta hak administrator (UAC) untuk membuat titik pemulihan dengan Checkpoint-Computer. Tidak ada hal lain yang berubah; jika Perlindungan Sistem nonaktif, titik tidak dibuat.',
+      puntoDlgBoton: 'Buat dengan hak administrator',
       dlgTitulo: 'Beralih dari Windows Home ke Pro',
       dlgPasos:
         'Dengan satu permintaan hak administrator (UAC), ini akan dijalankan dalam urutan berikut:',

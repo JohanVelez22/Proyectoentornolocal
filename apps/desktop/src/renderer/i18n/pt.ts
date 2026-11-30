@@ -4265,6 +4265,8 @@ export const pt: Textos = {
       avisoOtros: 'Qualquer usuário do servidor poderia modificá-lo: evite dar escrita a «outros».',
     },
     wsl: {
+      rebHora: 'Hora prevista da reinicialização:',
+      dlgComando: 'Comando que será executado:',
       comprobar: 'Verificar novamente',
       rebTitulo: 'É necessário reiniciar',
       rebTexto:
@@ -4274,7 +4276,7 @@ export const pt: Textos = {
       rebRecordatorio: 'Certo: reinicie quando puder. O WSL não funcionará até lá.',
       rebDlgTitulo: 'Reiniciar o computador',
       rebDlgTexto:
-        'O computador será reiniciado em 60 segundos. Salve e feche seu trabalho agora. Até lá, você pode cancelar por aqui.',
+        'O computador será reiniciado em 60 segundos e o Windows fechará os aplicativos sem salvar as alterações. Salve e feche seu trabalho agora. Até lá, você pode cancelar por aqui.',
       rebDlgBoton: 'Reiniciar em 60 segundos',
       rebProgramado: 'Reinicialização agendada para daqui a 60 segundos.',
       rebCancelar: 'Cancelar reinicialização',
@@ -4353,6 +4355,10 @@ export const pt: Textos = {
       abierta: 'Terminal aberto.',
     },
     edicionWindows: {
+      puntoDlgTitulo: 'Criar um ponto de restauração',
+      puntoDlgTexto:
+        'O Windows pedirá permissões de administrador (UAC) para criar um ponto de restauração com Checkpoint-Computer. Nada mais muda; se a Proteção do Sistema estiver desativada, ele não é criado.',
+      puntoDlgBoton: 'Criar com permissões de administrador',
       dlgTitulo: 'Mudar do Windows Home para o Pro',
       dlgPasos: 'Com uma única permissão de administrador (UAC) será executado, nesta ordem:',
       dlgClave:

@@ -985,6 +985,8 @@ export const zhExtra: TextosParciales = {
       soloUsuario: '系统级字体无法在此移除。',
     },
     wsl: {
+      rebHora: '预计重启时间：',
+      dlgComando: '将执行的命令：',
       comprobar: '重新检查',
       rebTitulo: '需要重启',
       rebTexto:
@@ -993,7 +995,8 @@ export const zhExtra: TextosParciales = {
       rebAhora: '立即重启…',
       rebRecordatorio: '好的：方便时请重启。在此之前 WSL 无法使用。',
       rebDlgTitulo: '重启电脑',
-      rebDlgTexto: '电脑将在 60 秒后重启。请立即保存并关闭您的工作。在此之前您可以在这里取消。',
+      rebDlgTexto:
+        '电脑将在 60 秒后重启，Windows 会在不保存更改的情况下关闭应用。请立即保存并关闭您的工作。在此之前您可以在这里取消。',
       rebDlgBoton: '60 秒后重启',
       rebProgramado: '已安排在 60 秒后重启。',
       rebCancelar: '取消重启',
@@ -1066,6 +1069,10 @@ export const zhExtra: TextosParciales = {
       abierta: '终端已打开。',
     },
     edicionWindows: {
+      puntoDlgTitulo: '创建还原点',
+      puntoDlgTexto:
+        'Windows 会请求管理员权限（UAC），以便用 Checkpoint-Computer 创建还原点。不会更改其他内容；如果“系统保护”已关闭，则不会创建。',
+      puntoDlgBoton: '以管理员权限创建',
       dlgTitulo: '从 Windows 家庭版改为专业版',
       dlgPasos: '只需一次管理员权限请求（UAC），将按以下顺序执行：',
       dlgClave: '该密钥是微软公开的版本升级通用密钥；它不是许可证，也不会激活 Windows。',

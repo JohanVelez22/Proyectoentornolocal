@@ -7,6 +7,7 @@ import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import RegistroPasos from './RegistroPasos.vue';
+import { comandoInstalarWsl } from '../../utilidades/comandosEdicion';
 
 /**
  * WSL guiado (G3s): estado y requisitos sin administrador, instalación con UN permiso de
@@ -31,14 +32,21 @@ const resultado = ref<'instalado' | 'cancelado' | 'tiempo' | 'fallo' | null>(nul
 const pasos = ref<RegistroPaso[]>([]);
 const reinicioNecesario = ref(false);
 const reinicioAplazado = ref(false);
-const reinicioProgramado = ref(false);
+const reinicioMs = ref<number | null>(null);
+const reinicioProgramado = computed(() => reinicioMs.value !== null);
+const horaReinicio = computed(() =>
+  reinicioMs.value === null ? '' : new Date(reinicioMs.value).toLocaleTimeString(),
+);
 const reinicioCancelado = ref(false);
 
 const etapa = computed(() => estado.value?.etapa ?? null);
 
 async function cargar(): Promise<void> {
   const e = await ejecutar('estado', () => api().herramientas.wslGuiadoEstado());
-  if (e) estado.value = e;
+  if (e) {
+    estado.value = e;
+    reinicioMs.value = e.reinicioProgramadoMs;
+  }
   if (ofrecidas.value.length === 0) {
     const d = await ejecutar('ofrecidas', () => api().herramientas.wslDistrosOfrecidas());
     if (d) {
@@ -124,7 +132,9 @@ const filas = computed(() => {
 const mostrarInstalar = computed(() => etapa.value !== null && etapa.value !== 'listo');
 const mostrarReinicio = computed(
   () =>
-    etapa.value === 'reinicio-pendiente' || (reinicioNecesario.value && etapa.value !== 'listo'),
+    reinicioProgramado.value ||
+    etapa.value === 'reinicio-pendiente' ||
+    (reinicioNecesario.value && etapa.value !== 'listo'),
 );
 const mostrarUso = computed(() => etapa.value === 'listo' || etapa.value === 'sin-distribucion');
 
@@ -156,7 +166,7 @@ async function reiniciarAhora(): Promise<void> {
   dialogoReiniciar.value = false;
   const r = await ejecutar('reiniciar', () => api().herramientas.wslReiniciar(true));
   if (r) {
-    reinicioProgramado.value = true;
+    reinicioMs.value = Date.now() + 60_000;
     reinicioCancelado.value = false;
   }
 }
@@ -164,7 +174,7 @@ async function reiniciarAhora(): Promise<void> {
 async function cancelarReinicio(): Promise<void> {
   const r = await ejecutar('cancelar-reinicio', () => api().herramientas.wslCancelarReinicio());
   if (r) {
-    reinicioProgramado.value = false;
+    reinicioMs.value = null;
     reinicioCancelado.value = true;
   }
 }
@@ -303,6 +313,9 @@ async function abrir(nombre: string): Promise<void> {
         <span class="herr-ok" role="status" data-testid="wsl-reinicio-programado">{{
           t.rebProgramado
         }}</span>
+        <span class="herr-tenue" data-testid="wsl-reinicio-hora"
+          >{{ t.rebHora }} {{ horaReinicio }}</span
+        >
         <NButton
           :loading="ocupado('cancelar-reinicio')"
           data-testid="wsl-reinicio-cancelar"
@@ -386,6 +399,12 @@ async function abrir(nombre: string): Promise<void> {
         <span class="wsl-dlg-valor" data-testid="wsl-dlg-eleccion">
           {{ eleccion === SOLO_MOTOR ? t.soloMotor : eleccion }}</span
         >
+      </p>
+      <p>
+        {{ t.dlgComando }}
+        <code class="wsl-comando" data-testid="wsl-dlg-comando">{{
+          comandoInstalarWsl(eleccion === SOLO_MOTOR ? null : eleccion)
+        }}</code>
       </p>
       <p>{{ t.dlgEfecto }}</p>
       <NAlert type="warning" :show-icon="false" class="wsl-aviso">{{ t.dlgUac }}</NAlert>
@@ -481,6 +500,14 @@ async function abrir(nombre: string): Promise<void> {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+}
+.wsl-comando {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: var(--wc-texto-xs);
+  padding: var(--wc-esp-1) var(--wc-esp-2);
+  border-radius: var(--wc-radio-sm);
+  background: rgba(128, 128, 128, 0.15);
+  overflow-wrap: anywhere;
 }
 .wsl-dlg-valor {
   margin-inline-start: 0.4em;

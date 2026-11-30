@@ -42,7 +42,10 @@ async function abrirActivacion(): Promise<void> {
   noAbrio.value = r?.abierta !== true;
 }
 
+const dialogoPunto = ref(false);
+
 async function crearPunto(): Promise<void> {
+  dialogoPunto.value = false;
   punto.value = null;
   const r = await ejecutar('punto', () => api().herramientas.edicionPuntoRestauracion(true));
   if (r) punto.value = r.estado;
@@ -101,7 +104,7 @@ async function cambiar(): Promise<void> {
             secondary
             :loading="ocupado('punto')"
             data-testid="edw-punto"
-            @click="crearPunto"
+            @click="dialogoPunto = true"
           >
             {{ t.puntoBoton }}
           </NButton>
@@ -203,6 +206,30 @@ async function cambiar(): Promise<void> {
     </p>
 
     <p class="herr-tenue">{{ t.sinClaves }}</p>
+
+    <!-- Punto de restauración: confirmación corta -->
+    <NModal
+      :show="dialogoPunto"
+      preset="card"
+      :title="t.puntoDlgTitulo"
+      style="max-width: 520px"
+      :auto-focus="false"
+      :mask-closable="false"
+      :close-on-esc="true"
+      @update:show="(v: boolean) => !v && (dialogoPunto = false)"
+    >
+      <p>{{ t.puntoDlgTexto }}</p>
+      <template #footer>
+        <div class="edw-botones">
+          <NButton data-testid="edw-punto-cancelar" @click="dialogoPunto = false">{{
+            textos.acciones.cancelar
+          }}</NButton>
+          <NButton type="primary" data-testid="edw-punto-confirmar" @click="crearPunto">{{
+            t.puntoDlgBoton
+          }}</NButton>
+        </div>
+      </template>
+    </NModal>
 
     <!-- Confirmación firme: explicación, comandos exactos y casilla -->
     <NModal

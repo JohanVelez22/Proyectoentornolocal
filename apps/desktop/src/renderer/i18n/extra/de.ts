@@ -1183,6 +1183,8 @@ export const deExtra: TextosParciales = {
       soloUsuario: 'Systemweit installierte Schriften lassen sich hier nicht entfernen.',
     },
     wsl: {
+      rebHora: 'Voraussichtliche Neustartzeit:',
+      dlgComando: 'Auszuführender Befehl:',
       comprobar: 'Erneut prüfen',
       rebTitulo: 'Ein Neustart ist nötig',
       rebTexto:
@@ -1193,7 +1195,7 @@ export const deExtra: TextosParciales = {
         'In Ordnung: Starten Sie neu, sobald es geht. Bis dahin funktioniert WSL nicht.',
       rebDlgTitulo: 'Computer neu starten',
       rebDlgTexto:
-        'Der Computer startet in 60 Sekunden neu. Speichern und schließen Sie jetzt Ihre Arbeit. Bis dahin können Sie den Neustart hier abbrechen.',
+        'Der Computer startet in 60 Sekunden neu, und Windows schließt Anwendungen, ohne Änderungen zu speichern. Speichern und schließen Sie jetzt Ihre Arbeit. Bis dahin können Sie den Neustart hier abbrechen.',
       rebDlgBoton: 'In 60 Sekunden neu starten',
       rebProgramado: 'Neustart in 60 Sekunden geplant.',
       rebCancelar: 'Neustart abbrechen',
@@ -1274,6 +1276,10 @@ export const deExtra: TextosParciales = {
       abierta: 'Terminal geöffnet.',
     },
     edicionWindows: {
+      puntoDlgTitulo: 'Wiederherstellungspunkt erstellen',
+      puntoDlgTexto:
+        'Windows fragt nach Administratorrechten (UAC), um mit Checkpoint-Computer einen Wiederherstellungspunkt zu erstellen. Sonst ändert sich nichts; ist der Computerschutz ausgeschaltet, wird keiner erstellt.',
+      puntoDlgBoton: 'Mit Administratorrechten erstellen',
       dlgTitulo: 'Von Windows Home zu Pro wechseln',
       dlgPasos:
         'Mit einer einzigen Administratorabfrage (UAC) wird in dieser Reihenfolge Folgendes ausgeführt:',
