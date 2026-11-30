@@ -503,6 +503,8 @@ describe('i18n', () => {
         'git/laboratorio.ts',
         'renderer/utilidades/conflictoGuiado.ts',
         'renderer/componentes/herramientas/LaboratorioGit.vue',
+        // Simulador de Git (G1b): imprime los mensajes de git, que dicen «branch»; no es la palabra «rama» de la app.
+        'renderer/utilidades/gitSim.ts',
       ]);
       /** Líneas de Git en otros archivos: se justifica cada una aquí, con la palabra de Git. */
       const LINEAS_GIT = [/\bgit (?:fetch|pull)\b/i, /repositorio del proyecto/i];
