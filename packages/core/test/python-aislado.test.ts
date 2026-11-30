@@ -51,7 +51,8 @@ describe.skipIf(python === null)('python -I con un proyecto hostil', () => {
     expect(v.status).toBe(0);
     expect(p.status === 0 || p.status === 1).toBe(true);
     expect(existsSync(centinela)).toBe(false);
-  });
+    // `pip --version` con Python real tardó 65 s en el runner de Windows de CI.
+  }, 120_000);
 
   it('el flujo de python-venv (venv sin pip + ensurepip desde fuera, pip con -I -X utf8) no importa nada del proyecto', async () => {
     const { carpeta, centinela } = await proyecto();
