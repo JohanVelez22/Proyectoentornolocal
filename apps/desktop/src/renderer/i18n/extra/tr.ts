@@ -2182,6 +2182,48 @@ export const trExtra: TextosParciales = {
     cerrar: 'Kapat',
   },
   guias: {
+    plantillasTuneles: {
+      plantillas: {
+        httpTitulo: 'Web sayfası (HTTP)',
+        http: 'Bunu WolfCore Dev sizin yerinize yapar: sitenizi açın ve “Paylaş”ı kullanın. Her sağlayıcı olur; en kolayı Cloudflare hızlıdır.',
+        tcpTitulo: 'Herhangi bir port (TCP)',
+        tcp: 'Web olmayan kendi hizmetiniz için. Yalnızca TCP tüneli sunan sağlayıcılar bunu verir (ngrok, doğrulanmış hesap ve plana göre; Tailscale, özel ağınızda). 8080 yerine kendi portunuzu yazın.',
+        ftpTitulo: 'Deneme FTP’si',
+        ftp: 'FTP veri için ikinci bir kanal kullanır: TCP tüneli üzerinden yalnızca pasif modda ve sabit bir veri portuyla çalışır; parola şifresiz iletilir. Denemeler için boş bir site kullanın; mümkünse SFTP (SSH) tercih edin.',
+        bdTitulo: 'Veritabanı',
+        bd: 'Güvendiğiniz birine bir süreliğine veri göstermek için yararlıdır. İnternete açık bir veritabanı hemen erişim denemeleri alır: güçlü bir parola, salt okunur bir kullanıcı kullanın ve işiniz bitince tüneli kapatın. Özel bir ağ daha da iyidir.',
+        sshTitulo: 'SSH',
+        ssh: 'Dışarıdan bu bilgisayara girişe izin verir. Yalnızca anahtarlar veya güçlü parolalarla kullanın ve işiniz bitince tüneli kapatın. Cloudflare’de bağlanan kişinin cloudflared’e ihtiyacı vardır; ngrok’ta TCP için doğrulanmış hesap gerekir.',
+      },
+      proveedores: {
+        cloudflareRapido:
+          'Cloudflare hızlı: yalnızca HTTP/HTTPS ve hesapsız. Adres her kullanımda değişir ve erişilebilirlik garantisi yoktur. TCP, FTP, veritabanları veya SSH için uygun değildir.',
+        cloudflareNombre:
+          'Cloudflare adlandırılmış: Cloudflare’de hesap ve alan adı gerekir. HTTP yayımlar; SSH veya TCP için bağlanan kişi Cloudflare Access ile cloudflared (veya WARP) kullanmalıdır: her istemcinin açabileceği genel bir port değildir.',
+        ngrok:
+          'ngrok: HTTP ücretsiz hesapla çalışır. TCP tünelleri (SSH, veritabanı, FTP) doğrulanmış bir hesap ister ve sınırlar plana bağlıdır. Adres ve port değişebilir.',
+        expose:
+          'Expose: HTTP hesabınızla çalışır. TCP tünelleri plana bağlıdır: güvenmeden önce belgelerine bakın.',
+        tailscale:
+          'Tailscale: Serve yalnızca özel ağınızdaki cihazlarla paylaşır (diğer cihazda da Tailscale varsa SSH, veritabanları ve FTP için uygundur). Funnel internette yayımlar ve çoğunlukla HTTPS içindir.',
+      },
+      valores: {
+        si: 'Evet',
+        no: 'Hayır',
+        cond: 'Koşullu',
+      },
+      titulo: 'Web sayfası olmayan bir şeyi paylaşma',
+      ahora:
+        'Bugün WolfCore Dev siteleriniz için HTTP tünelleri açar. TCP, FTP, veritabanları ve SSH için bu rehber, terminalinizde sizin çalıştıracağınız komutu verir: WolfCore Dev onu çalıştırmaz ve sizin yerinize hiçbir port açmaz.',
+      matrizTitulo: 'Her sağlayıcı neye izin verir?',
+      colProveedor: 'Sağlayıcı',
+      colBd: 'Veritabanı',
+      leyenda:
+        'Koşullu: planınıza veya hesabınıza, ya da bağlanan kişinin de bir program kullanmasına veya özel ağınızda olmasına bağlıdır. Her sağlayıcının notunu okuyun.',
+      comandoNota: 'Kendiniz terminalde çalıştırın; WolfCore Dev bunu başlatmaz.',
+      seguridad:
+        'Güçlü parolalar olmadan bir veritabanını, SSH’yi veya FTP’yi internete açmayın ve açık bırakmayın: işiniz bitince kapatın. Mümkünse Tailscale gibi özel bir ağ kullanın.',
+    },
     tuneles: { titulo: 'Tünel kılavuzu', copiar: 'Komutu kopyala' },
     http: {
       buscar: 'Numaraya, ada veya metne göre ara',

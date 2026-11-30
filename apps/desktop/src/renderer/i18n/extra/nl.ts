@@ -2275,6 +2275,48 @@ export const nlExtra: TextosParciales = {
     cerrar: 'Sluiten',
   },
   guias: {
+    plantillasTuneles: {
+      plantillas: {
+        httpTitulo: 'Webpagina (HTTP)',
+        http: 'Dit doet WolfCore Dev voor u: open uw site en gebruik „Delen”. Elke provider werkt; Cloudflare snel is de eenvoudigste.',
+        tcpTitulo: 'Een willekeurige poort (TCP)',
+        tcp: 'Voor een eigen dienst die geen web is. Alleen providers met TCP-tunnels bieden dit (ngrok met geverifieerd account, afhankelijk van het abonnement; Tailscale in uw privénetwerk). Vervang 8080 door uw poort.',
+        ftpTitulo: 'Test-FTP',
+        ftp: 'FTP gebruikt een tweede kanaal voor de gegevens: via een TCP-tunnel werkt het alleen in passieve modus met een vaste datapoort en het wachtwoord gaat onversleuteld over. Gebruik voor tests een lege site; kies indien mogelijk SFTP (SSH).',
+        bdTitulo: 'Database',
+        bd: 'Handig om een tijdje gegevens aan iemand die u vertrouwt te laten zien. Een database die openstaat op internet krijgt meteen inlogpogingen: gebruik een sterk wachtwoord, een alleen-lezen gebruiker en sluit de tunnel na afloop. Een privénetwerk is nog beter.',
+        sshTitulo: 'SSH',
+        ssh: 'Hiermee kan iemand van buitenaf op deze computer inloggen. Gebruik het alleen met sleutels of sterke wachtwoorden en sluit de tunnel na afloop. Bij Cloudflare heeft wie verbindt cloudflared nodig; bij ngrok vereist TCP een geverifieerd account.',
+      },
+      proveedores: {
+        cloudflareRapido:
+          'Cloudflare snel: alleen HTTP/HTTPS en zonder account. Het adres verandert elke keer en beschikbaarheid is niet gegarandeerd. Niet geschikt voor TCP, FTP, databases of SSH.',
+        cloudflareNombre:
+          'Cloudflare met naam: vereist een account en een domein bij Cloudflare. Het publiceert HTTP; voor SSH of TCP moet wie verbindt cloudflared (of WARP) met Cloudflare Access gebruiken: het is geen openbare poort die elke client kan openen.',
+        ngrok:
+          'ngrok: HTTP werkt met het gratis account. TCP-tunnels (SSH, database, FTP) vragen een geverifieerd account en de limieten hangen af van het abonnement. Adres en poort kunnen veranderen.',
+        expose:
+          'Expose: HTTP werkt met uw account. TCP-tunnels hangen af van het abonnement: raadpleeg de documentatie voordat u erop rekent.',
+        tailscale:
+          'Tailscale: Serve deelt alleen met de apparaten in uw privénetwerk (geschikt voor SSH, databases en FTP als het andere apparaat ook Tailscale heeft). Funnel publiceert op internet en is vooral bedoeld voor HTTPS.',
+      },
+      valores: {
+        si: 'Ja',
+        no: 'Nee',
+        cond: 'Met voorwaarden',
+      },
+      titulo: 'Iets delen dat geen webpagina is',
+      ahora:
+        'Vandaag opent WolfCore Dev HTTP-tunnels voor uw sites. Voor TCP, FTP, databases en SSH geeft deze gids u het commando dat u zelf in uw terminal uitvoert: WolfCore Dev voert het niet uit en opent geen enkele poort voor u.',
+      matrizTitulo: 'Wat staat elke provider toe?',
+      colProveedor: 'Provider',
+      colBd: 'Database',
+      leyenda:
+        'Met voorwaarden: het hangt af van uw abonnement of account, of ervan dat wie verbindt ook een programma gebruikt of in uw privénetwerk zit. Lees de opmerking bij elke provider.',
+      comandoNota: 'Voer het zelf uit in uw terminal; WolfCore Dev start het niet.',
+      seguridad:
+        'Deel geen database, SSH of FTP via internet zonder sterke wachtwoorden en laat het niet open staan: sluit het na afloop. Gebruik indien mogelijk een privénetwerk zoals Tailscale.',
+    },
     tuneles: {
       titulo: 'Tunnelgids',
       copiar: 'Commando kopiëren',

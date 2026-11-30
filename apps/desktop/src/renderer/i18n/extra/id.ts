@@ -2193,6 +2193,48 @@ export const idExtra: TextosParciales = {
     cerrar: 'Tutup',
   },
   guias: {
+    plantillasTuneles: {
+      plantillas: {
+        httpTitulo: 'Halaman web (HTTP)',
+        http: 'Ini yang dilakukan WolfCore Dev untuk Anda: buka situs Anda dan gunakan “Bagikan”. Penyedia mana pun bisa; Cloudflare cepat adalah yang paling sederhana.',
+        tcpTitulo: 'Port apa pun (TCP)',
+        tcp: 'Untuk layanan Anda sendiri yang bukan web. Hanya penyedia dengan terowongan TCP yang menawarkannya (ngrok dengan akun terverifikasi, sesuai paket; Tailscale di jaringan pribadi Anda). Ganti 8080 dengan port Anda.',
+        ftpTitulo: 'FTP uji coba',
+        ftp: 'FTP memakai saluran kedua untuk data: lewat terowongan TCP hanya berfungsi dalam mode pasif dengan port data tetap, dan kata sandi dikirim tanpa enkripsi. Untuk uji coba, gunakan situs kosong; jika bisa, pilih SFTP (SSH).',
+        bdTitulo: 'Basis data',
+        bd: 'Berguna untuk menunjukkan data kepada orang tepercaya sebentar. Basis data yang terbuka ke internet segera menerima percobaan akses: gunakan kata sandi kuat, pengguna hanya-baca, dan tutup terowongan setelah selesai. Lebih baik lagi, jaringan pribadi.',
+        sshTitulo: 'SSH',
+        ssh: 'Memungkinkan masuk ke komputer ini dari luar. Gunakan hanya dengan kunci atau kata sandi kuat dan tutup terowongan setelah selesai. Di Cloudflare, pihak yang terhubung membutuhkan cloudflared; di ngrok, TCP memerlukan akun terverifikasi.',
+      },
+      proveedores: {
+        cloudflareRapido:
+          'Cloudflare cepat: hanya HTTP/HTTPS dan tanpa akun. Alamat berubah setiap kali dipakai dan tidak ada jaminan ketersediaan. Tidak cocok untuk TCP, FTP, basis data, atau SSH.',
+        cloudflareNombre:
+          'Cloudflare bernama: butuh akun dan domain di Cloudflare. Mempublikasikan HTTP; untuk SSH atau TCP, pihak yang terhubung harus memakai cloudflared (atau WARP) dengan Cloudflare Access: bukan port publik yang bisa dibuka klien mana pun.',
+        ngrok:
+          'ngrok: HTTP berfungsi dengan akun gratis. Terowongan TCP (SSH, basis data, FTP) memerlukan akun terverifikasi dan batasnya bergantung pada paket. Alamat dan port bisa berubah.',
+        expose:
+          'Expose: HTTP berfungsi dengan akun Anda. Terowongan TCP bergantung pada paket: periksa dokumentasinya sebelum mengandalkannya.',
+        tailscale:
+          'Tailscale: Serve hanya berbagi dengan perangkat di jaringan pribadi Anda (cocok untuk SSH, basis data, dan FTP jika perangkat lain juga memakai Tailscale). Funnel mempublikasikan ke internet dan terutama untuk HTTPS.',
+      },
+      valores: {
+        si: 'Ya',
+        no: 'Tidak',
+        cond: 'Bersyarat',
+      },
+      titulo: 'Membagikan sesuatu selain halaman web',
+      ahora:
+        'Saat ini WolfCore Dev membuka terowongan HTTP untuk situs Anda. Untuk TCP, FTP, basis data, dan SSH, panduan ini memberi perintah yang Anda jalankan sendiri di terminal: WolfCore Dev tidak menjalankannya dan tidak membuka port apa pun untuk Anda.',
+      matrizTitulo: 'Apa yang diizinkan tiap penyedia?',
+      colProveedor: 'Penyedia',
+      colBd: 'Basis data',
+      leyenda:
+        'Bersyarat: tergantung paket atau akun Anda, atau apakah pihak yang terhubung juga memakai suatu program atau berada di jaringan pribadi Anda. Baca catatan tiap penyedia.',
+      comandoNota: 'Jalankan sendiri di terminal; WolfCore Dev tidak menjalankannya.',
+      seguridad:
+        'Jangan membagikan basis data, SSH, atau FTP ke internet tanpa kata sandi yang kuat dan jangan dibiarkan terbuka: tutup setelah selesai. Jika bisa, gunakan jaringan pribadi seperti Tailscale.',
+    },
     tuneles: { titulo: 'Panduan terowongan', copiar: 'Salin perintah' },
     http: {
       buscar: 'Cari menurut nomor, nama, atau teks',

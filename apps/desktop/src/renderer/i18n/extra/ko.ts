@@ -2152,6 +2152,48 @@ export const koExtra: TextosParciales = {
     cerrar: '닫기',
   },
   guias: {
+    plantillasTuneles: {
+      plantillas: {
+        httpTitulo: '웹 페이지(HTTP)',
+        http: 'WolfCore Dev가 대신 해 주는 일입니다. 사이트를 열고 “공유”를 사용하세요. 어떤 제공업체든 되며 Cloudflare 빠른 터널이 가장 간단합니다.',
+        tcpTitulo: '임의의 포트(TCP)',
+        tcp: '웹이 아닌 자체 서비스용입니다. TCP 터널을 제공하는 업체만 지원합니다(ngrok은 인증된 계정과 요금제에 따라, Tailscale은 사설 네트워크 안에서). 8080을 사용 중인 포트로 바꾸세요.',
+        ftpTitulo: '테스트용 FTP',
+        ftp: 'FTP는 데이터에 두 번째 채널을 사용합니다. TCP 터널에서는 고정 데이터 포트의 수동 모드로만 작동하고 비밀번호가 암호화되지 않은 채 전송됩니다. 테스트에는 빈 사이트를 쓰고, 가능하면 SFTP(SSH)를 쓰세요.',
+        bdTitulo: '데이터베이스',
+        bd: '믿을 수 있는 사람에게 잠시 데이터를 보여 줄 때 유용합니다. 인터넷에 열린 데이터베이스는 곧바로 접속 시도를 받습니다. 강력한 비밀번호와 읽기 전용 사용자를 쓰고 끝나면 터널을 닫으세요. 사설 네트워크라면 더 좋습니다.',
+        sshTitulo: 'SSH',
+        ssh: '외부에서 이 컴퓨터에 로그인할 수 있게 합니다. 키나 강력한 비밀번호로만 사용하고 끝나면 터널을 닫으세요. Cloudflare에서는 접속하는 쪽에 cloudflared가 필요하고, ngrok의 TCP는 인증된 계정이 필요합니다.',
+      },
+      proveedores: {
+        cloudflareRapido:
+          'Cloudflare 빠른 터널: HTTP/HTTPS만 지원하며 계정이 필요 없습니다. 사용할 때마다 주소가 바뀌고 가용성도 보장되지 않습니다. TCP, FTP, 데이터베이스, SSH에는 쓸 수 없습니다.',
+        cloudflareNombre:
+          'Cloudflare 이름 지정 터널: Cloudflare 계정과 도메인이 필요합니다. HTTP를 공개하며, SSH나 TCP는 접속하는 쪽이 cloudflared(또는 WARP)와 Cloudflare Access를 써야 합니다. 어떤 클라이언트든 열 수 있는 공개 포트가 아닙니다.',
+        ngrok:
+          'ngrok: HTTP는 무료 계정으로 사용할 수 있습니다. TCP 터널(SSH, 데이터베이스, FTP)은 인증된 계정이 필요하고 제한은 요금제에 따라 다릅니다. 주소와 포트가 바뀔 수 있습니다.',
+        expose:
+          'Expose: HTTP는 계정으로 사용할 수 있습니다. TCP 터널은 요금제에 따라 다르니 의존하기 전에 문서를 확인하세요.',
+        tailscale:
+          'Tailscale: Serve는 사설 네트워크의 기기와만 공유합니다(상대 기기에도 Tailscale이 있으면 SSH, 데이터베이스, FTP에 쓸 수 있음). Funnel은 인터넷에 공개하며 주로 HTTPS용입니다.',
+      },
+      valores: {
+        si: '가능',
+        no: '불가',
+        cond: '조건부',
+      },
+      titulo: '웹 페이지가 아닌 것을 공유하기',
+      ahora:
+        '현재 WolfCore Dev는 사이트의 HTTP 터널만 엽니다. TCP, FTP, 데이터베이스, SSH는 이 안내가 터미널에서 직접 실행할 명령을 알려 드립니다. WolfCore Dev는 이를 실행하지 않으며 대신 포트를 열지도 않습니다.',
+      matrizTitulo: '제공업체별로 가능한 것',
+      colProveedor: '제공업체',
+      colBd: '데이터베이스',
+      leyenda:
+        '조건부: 요금제나 계정에 따라 다르거나, 접속하는 쪽도 프로그램을 사용하거나 사설 네트워크에 있어야 합니다. 제공업체별 설명을 읽어 보세요.',
+      comandoNota: '터미널에서 직접 실행하세요. WolfCore Dev는 실행하지 않습니다.',
+      seguridad:
+        '강력한 비밀번호 없이 데이터베이스, SSH, FTP를 인터넷에 공유하지 말고 열어 두지도 마세요. 끝나면 닫으세요. 가능하면 Tailscale 같은 사설 네트워크를 사용하세요.',
+    },
     tuneles: { titulo: '터널 가이드', copiar: '명령 복사' },
     http: {
       buscar: '번호, 이름 또는 텍스트로 검색',

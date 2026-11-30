@@ -6,6 +6,7 @@ import { api } from '../../api';
 import { useCopiar } from '../../composables/useHerramienta';
 import { idioma, textos } from '../../i18n';
 import VideoGuia from '../VideoGuia.vue';
+import PlantillasTuneles from './PlantillasTuneles.vue';
 import { guiaTuneles, partesGuia } from '../../utilidades/guias';
 import { renderizarMarkdown } from '../../utilidades/herramientas';
 
@@ -58,6 +59,7 @@ function alPulsar(e: MouseEvent): void {
         </NButton>
       </div>
     </template>
+    <PlantillasTuneles />
   </div>
 </template>
 

@@ -2000,6 +2000,47 @@ export const zhExtra: TextosParciales = {
     cerrar: '关闭',
   },
   guias: {
+    plantillasTuneles: {
+      plantillas: {
+        httpTitulo: '网页（HTTP）',
+        http: '这是 WolfCore Dev 替您完成的：打开站点并点击“共享”。任何服务商都可以，Cloudflare 快速隧道最简单。',
+        tcpTitulo: '任意端口（TCP）',
+        tcp: '用于您自己的非网页服务。只有提供 TCP 隧道的服务商支持（ngrok 需已验证账号并视套餐而定；Tailscale 在您的专用网络内）。请把 8080 换成您的端口。',
+        ftpTitulo: '测试用 FTP',
+        ftp: 'FTP 用第二个通道传输数据：通过 TCP 隧道时只能使用被动模式并固定数据端口，且密码以明文传输。测试时请使用空站点；如可能，优先用 SFTP（SSH）。',
+        bdTitulo: '数据库',
+        bd: '适合短时间向信任的人展示数据。暴露在互联网上的数据库会立刻遭到登录尝试：请使用强密码和只读用户，用完关闭隧道。更好的办法是使用专用网络。',
+        sshTitulo: 'SSH',
+        ssh: '允许从外部登录这台电脑。请仅配合密钥或强密码使用，并在完成后关闭隧道。使用 Cloudflare 时，连接方需要 cloudflared；ngrok 的 TCP 需要已验证的账号。',
+      },
+      proveedores: {
+        cloudflareRapido:
+          'Cloudflare 快速隧道：仅支持 HTTP/HTTPS，无需账号。每次使用地址都会变化，也不保证可用性。不适用于 TCP、FTP、数据库和 SSH。',
+        cloudflareNombre:
+          'Cloudflare 命名隧道：需要 Cloudflare 账号和域名。可发布 HTTP；对于 SSH 或 TCP，连接方必须使用 cloudflared（或 WARP）配合 Cloudflare Access，它不是任何客户端都能直接打开的公共端口。',
+        ngrok:
+          'ngrok：免费账号即可使用 HTTP。TCP 隧道（SSH、数据库、FTP）需要已验证的账号，限制取决于套餐。地址和端口可能会变化。',
+        expose: 'Expose：使用您的账号即可使用 HTTP。TCP 隧道取决于套餐，依赖之前请先查阅其文档。',
+        tailscale:
+          'Tailscale：Serve 只与您专用网络中的设备共享（如果对方设备也装了 Tailscale，可用于 SSH、数据库和 FTP）。Funnel 发布到互联网，主要用于 HTTPS。',
+      },
+      valores: {
+        si: '支持',
+        no: '不支持',
+        cond: '有条件',
+      },
+      titulo: '分享非网页的内容',
+      ahora:
+        '目前 WolfCore Dev 只为您的站点打开 HTTP 隧道。对于 TCP、FTP、数据库和 SSH，本指南提供需要您在终端中自行运行的命令：WolfCore Dev 不会运行它，也不会替您开放任何端口。',
+      matrizTitulo: '各服务商支持什么？',
+      colProveedor: '服务商',
+      colBd: '数据库',
+      leyenda:
+        '有条件：取决于您的套餐或账号，或取决于连接方是否也使用某个程序、是否在您的专用网络中。请阅读各服务商的说明。',
+      comandoNota: '请自行在终端中运行；WolfCore Dev 不会启动它。',
+      seguridad:
+        '没有强密码时，不要通过互联网共享数据库、SSH 或 FTP，也不要一直开着：用完请关闭。如有可能，请使用 Tailscale 之类的专用网络。',
+    },
     tuneles: { titulo: '隧道指南', copiar: '复制命令' },
     http: {
       buscar: '按编号、名称或文本搜索',

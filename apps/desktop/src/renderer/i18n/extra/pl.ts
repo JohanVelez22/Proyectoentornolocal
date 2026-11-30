@@ -2259,6 +2259,48 @@ export const plExtra: TextosParciales = {
     cerrar: 'Zamknij',
   },
   guias: {
+    plantillasTuneles: {
+      plantillas: {
+        httpTitulo: 'Strona WWW (HTTP)',
+        http: 'To właśnie robi za Pana/Panią WolfCore Dev: proszę otworzyć witrynę i użyć „Udostępnij”. Działa każdy dostawca; najprostszy jest Cloudflare szybki.',
+        tcpTitulo: 'Dowolny port (TCP)',
+        tcp: 'Dla własnej usługi, która nie jest stroną WWW. Oferują to tylko dostawcy z tunelami TCP (ngrok z zweryfikowanym kontem, zależnie od planu; Tailscale w sieci prywatnej). Proszę zamienić 8080 na swój port.',
+        ftpTitulo: 'Testowy FTP',
+        ftp: 'FTP używa drugiego kanału do danych: przez tunel TCP działa tylko w trybie pasywnym ze stałym portem danych, a hasło jest przesyłane bez szyfrowania. Do testów proszę użyć pustej witryny; jeśli to możliwe, lepiej SFTP (SSH).',
+        bdTitulo: 'Baza danych',
+        bd: 'Przydatne, by na chwilę pokazać dane zaufanej osobie. Baza otwarta w internecie od razu dostaje próby logowania: proszę użyć silnego hasła, użytkownika tylko do odczytu i zamknąć tunel po zakończeniu. Jeszcze lepsza jest sieć prywatna.',
+        sshTitulo: 'SSH',
+        ssh: 'Pozwala logować się do tego komputera z zewnątrz. Proszę używać tylko z kluczami lub silnymi hasłami i zamykać tunel po zakończeniu. W Cloudflare łączący się potrzebuje cloudflared; w ngrok TCP wymaga zweryfikowanego konta.',
+      },
+      proveedores: {
+        cloudflareRapido:
+          'Cloudflare szybki: tylko HTTP/HTTPS i bez konta. Adres zmienia się przy każdym użyciu, a dostępność nie jest gwarantowana. Nie nadaje się do TCP, FTP, baz danych ani SSH.',
+        cloudflareNombre:
+          'Cloudflare nazwany: wymaga konta i domeny w Cloudflare. Publikuje HTTP; w przypadku SSH lub TCP łączący się musi użyć cloudflared (lub WARP) z Cloudflare Access: to nie jest publiczny port, który otworzy każdy klient.',
+        ngrok:
+          'ngrok: HTTP działa z kontem darmowym. Tunele TCP (SSH, baza danych, FTP) wymagają zweryfikowanego konta, a limity zależą od planu. Adres i port mogą się zmieniać.',
+        expose:
+          'Expose: HTTP działa z Pana/Pani kontem. Tunele TCP zależą od planu: przed poleganiem na nich proszę sprawdzić dokumentację.',
+        tailscale:
+          'Tailscale: Serve udostępnia tylko urządzeniom w Pana/Pani sieci prywatnej (nadaje się do SSH, baz danych i FTP, jeśli drugie urządzenie też ma Tailscale). Funnel publikuje w internecie i służy głównie do HTTPS.',
+      },
+      valores: {
+        si: 'Tak',
+        no: 'Nie',
+        cond: 'Warunkowo',
+      },
+      titulo: 'Udostępnianie czegoś, co nie jest stroną WWW',
+      ahora:
+        'Obecnie WolfCore Dev otwiera tunele HTTP dla Pana/Pani witryn. W przypadku TCP, FTP, baz danych i SSH ten przewodnik podaje polecenie, które uruchamia Pan/Pani sam(a) w terminalu: WolfCore Dev nie uruchamia go ani nie otwiera żadnego portu za Pana/Panią.',
+      matrizTitulo: 'Co umożliwia każdy dostawca?',
+      colProveedor: 'Dostawca',
+      colBd: 'Baza danych',
+      leyenda:
+        'Warunkowo: zależy od planu lub konta albo od tego, czy łączący się również używa programu lub jest w Pana/Pani sieci prywatnej. Proszę przeczytać notę każdego dostawcy.',
+      comandoNota: 'Proszę uruchomić je samodzielnie w terminalu; WolfCore Dev go nie uruchamia.',
+      seguridad:
+        'Proszę nie udostępniać bazy danych, SSH ani FTP w internecie bez silnych haseł ani nie zostawiać ich otwartych: po skończeniu należy je zamknąć. Jeśli to możliwe, proszę użyć sieci prywatnej, np. Tailscale.',
+    },
     tuneles: {
       titulo: 'Przewodnik po tunelach',
       copiar: 'Kopiuj polecenie',

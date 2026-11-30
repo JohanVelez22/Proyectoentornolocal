@@ -2208,6 +2208,48 @@ export const jaExtra: TextosParciales = {
     cerrar: '閉じる',
   },
   guias: {
+    plantillasTuneles: {
+      plantillas: {
+        httpTitulo: 'Web ページ (HTTP)',
+        http: 'これは WolfCore Dev が代わりに行います。サイトを開いて「共有」を使ってください。どのプロバイダーでも使え、いちばん簡単なのは Cloudflare クイックです。',
+        tcpTitulo: '任意のポート (TCP)',
+        tcp: 'Web 以外の独自サービス用です。TCP トンネルを提供するプロバイダーだけが対応します（ngrok は確認済みアカウントとプランによる、Tailscale はプライベートネットワーク内）。8080 をご自身のポートに置き換えてください。',
+        ftpTitulo: 'テスト用 FTP',
+        ftp: 'FTP はデータ用に第 2 のチャネルを使います。TCP トンネル経由ではパッシブモードかつ固定のデータポートでしか動かず、パスワードは暗号化されずに流れます。テストには空のサイトを使い、可能なら SFTP (SSH) を選んでください。',
+        bdTitulo: 'データベース',
+        bd: '信頼できる相手にしばらくデータを見せるときに便利です。インターネットに公開したデータベースにはすぐにログイン試行が来ます。強力なパスワードと読み取り専用ユーザーを使い、終わったらトンネルを閉じてください。プライベートネットワークならさらに安全です。',
+        sshTitulo: 'SSH',
+        ssh: '外部からこのパソコンにログインできるようにします。鍵または強力なパスワードでのみ使い、終わったらトンネルを閉じてください。Cloudflare では接続する側に cloudflared が必要で、ngrok の TCP には確認済みアカウントが必要です。',
+      },
+      proveedores: {
+        cloudflareRapido:
+          'Cloudflare クイック: HTTP/HTTPS のみで、アカウントは不要です。使うたびにアドレスが変わり、可用性の保証もありません。TCP、FTP、データベース、SSH には使えません。',
+        cloudflareNombre:
+          'Cloudflare 名前付き: Cloudflare のアカウントとドメインが必要です。HTTP を公開します。SSH や TCP では、接続する側が cloudflared（または WARP）と Cloudflare Access を使う必要があり、どのクライアントでも開ける公開ポートではありません。',
+        ngrok:
+          'ngrok: HTTP は無料アカウントで使えます。TCP トンネル（SSH、データベース、FTP）には確認済みアカウントが必要で、制限はプランによります。アドレスとポートは変わることがあります。',
+        expose:
+          'Expose: HTTP はご自身のアカウントで使えます。TCP トンネルはプランによります。当てにする前にドキュメントを確認してください。',
+        tailscale:
+          'Tailscale: Serve はプライベートネットワーク内のデバイスとだけ共有します（相手も Tailscale を使っていれば SSH、データベース、FTP に使えます）。Funnel はインターネットに公開し、主に HTTPS 向けです。',
+      },
+      valores: {
+        si: '可',
+        no: '不可',
+        cond: '条件付き',
+      },
+      titulo: 'Web ページ以外を共有する',
+      ahora:
+        '現在、WolfCore Dev が開くのはサイトの HTTP トンネルだけです。TCP、FTP、データベース、SSH については、このガイドがターミナルで実行するコマンドを示します。WolfCore Dev がそれを実行したり、代わりにポートを開いたりすることはありません。',
+      matrizTitulo: '各プロバイダーでできること',
+      colProveedor: 'プロバイダー',
+      colBd: 'データベース',
+      leyenda:
+        '条件付き: ご利用のプラン・アカウント、または接続する側も専用プログラムを使うか、プライベートネットワークにいるかによります。各プロバイダーの注記をご覧ください。',
+      comandoNota: 'ご自身でターミナルから実行してください。WolfCore Dev は実行しません。',
+      seguridad:
+        '強力なパスワードなしでデータベース、SSH、FTP をインターネットに公開しないでください。開けっぱなしにせず、終わったら閉じてください。可能なら Tailscale のようなプライベートネットワークを使ってください。',
+    },
     tuneles: { titulo: 'トンネルガイド', copiar: 'コマンドをコピー' },
     http: {
       buscar: '番号、名前、テキストで検索',

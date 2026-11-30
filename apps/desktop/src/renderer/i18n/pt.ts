@@ -6558,6 +6558,48 @@ export const pt: Textos = {
     cerrar: 'Fechar',
   },
   guias: {
+    plantillasTuneles: {
+      plantillas: {
+        httpTitulo: 'Página web (HTTP)',
+        http: 'É o que o WolfCore Dev faz por você: abra o seu site e use «Compartilhar». Qualquer provedor serve; o Cloudflare rápido é o mais simples.',
+        tcpTitulo: 'Uma porta qualquer (TCP)',
+        tcp: 'Para um serviço próprio que não é web. Só os provedores com túneis TCP o oferecem (ngrok com conta verificada, conforme o plano; Tailscale na sua rede privada). Troque 8080 pela sua porta.',
+        ftpTitulo: 'FTP de teste',
+        ftp: 'O FTP usa um segundo canal para os dados: por um túnel TCP só funciona em modo passivo e com uma porta de dados fixa, e a senha viaja sem criptografia. Para testes, use um site vazio; se puder, prefira SFTP (SSH).',
+        bdTitulo: 'Banco de dados',
+        bd: 'Útil para mostrar dados a alguém de confiança por um tempo. Um banco aberto na internet recebe tentativas de acesso quase de imediato: use uma senha forte, um usuário somente leitura e feche o túnel ao terminar. Melhor ainda, uma rede privada.',
+        sshTitulo: 'SSH',
+        ssh: 'Permite entrar neste computador de fora. Use-o só com chaves ou senhas fortes e feche o túnel ao terminar. Na Cloudflare, quem se conecta precisa de cloudflared; no ngrok, o TCP exige conta verificada.',
+      },
+      proveedores: {
+        cloudflareRapido:
+          'Cloudflare rápido: só HTTP/HTTPS e sem conta. O endereço muda a cada uso e não há garantia de disponibilidade. Não serve para TCP, FTP, bancos de dados nem SSH.',
+        cloudflareNombre:
+          'Cloudflare com nome: precisa de conta e de um domínio na Cloudflare. Publica HTTP; para SSH ou TCP, quem se conecta deve usar cloudflared (ou WARP) com Cloudflare Access: não é uma porta pública que qualquer cliente abra.',
+        ngrok:
+          'ngrok: HTTP funciona com a conta gratuita. Os túneis TCP (SSH, banco de dados, FTP) exigem uma conta verificada e os limites dependem do plano. O endereço e a porta podem mudar.',
+        expose:
+          'Expose: HTTP funciona com a sua conta. Os túneis TCP dependem do plano: consulte a documentação antes de contar com eles.',
+        tailscale:
+          'Tailscale: o Serve compartilha só com os dispositivos da sua rede privada (serve para SSH, bancos de dados e FTP se o outro dispositivo também tiver o Tailscale). O Funnel publica na internet e é pensado sobretudo para HTTPS.',
+      },
+      valores: {
+        si: 'Sim',
+        no: 'Não',
+        cond: 'Com condições',
+      },
+      titulo: 'Compartilhar algo que não é uma página web',
+      ahora:
+        'Hoje o WolfCore Dev abre túneis HTTP dos seus sites. Para TCP, FTP, bancos de dados e SSH, este guia dá o comando que você executa no seu terminal: o WolfCore Dev não o executa nem abre nenhuma porta por você.',
+      matrizTitulo: 'O que cada provedor permite?',
+      colProveedor: 'Provedor',
+      colBd: 'Banco de dados',
+      leyenda:
+        'Com condições: depende do seu plano ou conta, ou de quem se conecta usar também um programa ou estar na sua rede privada. Leia a nota de cada provedor.',
+      comandoNota: 'Execute-o você no seu terminal; o WolfCore Dev não o inicia.',
+      seguridad:
+        'Não compartilhe um banco de dados, SSH ou FTP na internet sem senhas fortes nem o deixe aberto: feche-o ao terminar. Se puder, use uma rede privada como o Tailscale.',
+    },
     tuneles: { titulo: 'Guia de túneis', copiar: 'Copiar o comando' },
     http: {
       buscar: 'Buscar por número, nome ou texto',

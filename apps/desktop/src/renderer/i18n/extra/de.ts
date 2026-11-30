@@ -2307,6 +2307,48 @@ export const deExtra: TextosParciales = {
     cerrar: 'Schließen',
   },
   guias: {
+    plantillasTuneles: {
+      plantillas: {
+        httpTitulo: 'Webseite (HTTP)',
+        http: 'Das erledigt WolfCore Dev für Sie: Öffnen Sie Ihre Site und nutzen Sie „Teilen“. Jeder Anbieter genügt; Cloudflare schnell ist der einfachste.',
+        tcpTitulo: 'Ein beliebiger Port (TCP)',
+        tcp: 'Für einen eigenen Dienst, der keine Webseite ist. Nur Anbieter mit TCP-Tunneln bieten das (ngrok mit verifiziertem Konto, je nach Tarif; Tailscale in Ihrem privaten Netz). Ersetzen Sie 8080 durch Ihren Port.',
+        ftpTitulo: 'Test-FTP',
+        ftp: 'FTP nutzt einen zweiten Kanal für die Daten: Über einen TCP-Tunnel funktioniert es nur im passiven Modus mit festem Datenport, und das Passwort wird unverschlüsselt übertragen. Nutzen Sie für Tests eine leere Site; wenn möglich, besser SFTP (SSH).',
+        bdTitulo: 'Datenbank',
+        bd: 'Nützlich, um einer vertrauten Person kurz Daten zu zeigen. Eine ins Internet geöffnete Datenbank erhält sofort Zugriffsversuche: Nutzen Sie ein starkes Passwort, einen Nur-Lese-Benutzer und schließen Sie den Tunnel danach. Noch besser ein privates Netz.',
+        sshTitulo: 'SSH',
+        ssh: 'Erlaubt den Zugriff auf diesen Computer von außen. Nutzen Sie es nur mit Schlüsseln oder starken Passwörtern und schließen Sie den Tunnel danach. Bei Cloudflare braucht die verbindende Person cloudflared; bei ngrok verlangt TCP ein verifiziertes Konto.',
+      },
+      proveedores: {
+        cloudflareRapido:
+          'Cloudflare schnell: nur HTTP/HTTPS und ohne Konto. Die Adresse ändert sich bei jeder Nutzung, eine Verfügbarkeit wird nicht garantiert. Nicht geeignet für TCP, FTP, Datenbanken oder SSH.',
+        cloudflareNombre:
+          'Cloudflare mit Namen: braucht ein Konto und eine Domain bei Cloudflare. Es veröffentlicht HTTP; für SSH oder TCP muss die verbindende Person cloudflared (oder WARP) mit Cloudflare Access nutzen: Es ist kein öffentlicher Port, den jeder Client öffnen kann.',
+        ngrok:
+          'ngrok: HTTP funktioniert mit dem kostenlosen Konto. TCP-Tunnel (SSH, Datenbank, FTP) verlangen ein verifiziertes Konto, die Grenzen hängen vom Tarif ab. Adresse und Port können sich ändern.',
+        expose:
+          'Expose: HTTP funktioniert mit Ihrem Konto. TCP-Tunnel hängen vom Tarif ab: Prüfen Sie die Dokumentation, bevor Sie darauf bauen.',
+        tailscale:
+          'Tailscale: Serve teilt nur mit den Geräten Ihres privaten Netzes (geeignet für SSH, Datenbanken und FTP, wenn das andere Gerät ebenfalls Tailscale hat). Funnel veröffentlicht im Internet und ist vor allem für HTTPS gedacht.',
+      },
+      valores: {
+        si: 'Ja',
+        no: 'Nein',
+        cond: 'Mit Bedingungen',
+      },
+      titulo: 'Etwas teilen, das keine Webseite ist',
+      ahora:
+        'Heute öffnet WolfCore Dev HTTP-Tunnel für Ihre Sites. Für TCP, FTP, Datenbanken und SSH gibt Ihnen diese Anleitung den Befehl, den Sie selbst im Terminal ausführen: WolfCore Dev führt ihn nicht aus und öffnet keinen Port für Sie.',
+      matrizTitulo: 'Was erlaubt welcher Anbieter?',
+      colProveedor: 'Anbieter',
+      colBd: 'Datenbank',
+      leyenda:
+        'Mit Bedingungen: Es hängt von Ihrem Tarif oder Konto ab oder davon, dass auch die verbindende Person ein Programm nutzt oder in Ihrem privaten Netz ist. Lesen Sie den Hinweis des jeweiligen Anbieters.',
+      comandoNota: 'Führen Sie ihn selbst im Terminal aus; WolfCore Dev startet ihn nicht.',
+      seguridad:
+        'Geben Sie eine Datenbank, SSH oder FTP nicht ohne starke Passwörter ins Internet frei und lassen Sie sie nicht offen: Schließen Sie den Tunnel danach. Nutzen Sie, wenn möglich, ein privates Netz wie Tailscale.',
+    },
     tuneles: {
       titulo: 'Tunnel-Leitfaden',
       copiar: 'Befehl kopieren',
