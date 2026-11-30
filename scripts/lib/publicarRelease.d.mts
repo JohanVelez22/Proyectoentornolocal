@@ -23,6 +23,8 @@ export function armarNotas(o: {
   version: string;
   nombreInstalador: string;
   sha256: string;
+  /** Sección del CHANGELOG de esa versión (Markdown). */
+  cambios?: string | null;
 }): string;
 export function argumentosGh(o: {
   repo: string;

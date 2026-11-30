@@ -46,11 +46,25 @@ export interface AutoUpdaterMinimo {
   off(evento: 'download-progress', f: (p: { percent: number }) => void): unknown;
 }
 
+/**
+ * SOLO PRUEBAS: de dónde se leen `latest.yml` y su firma en lugar de GitHub (un servidor local de
+ * prueba). La aplicación nunca lo pasa: una prueba lo vigila. Todo lo demás (firma Ed25519,
+ * sha512, coincidencia con lo que ve el actualizador) se comprueba igual.
+ */
+export interface FuentePruebas {
+  urlBase(version: string): string;
+  permitida(u: URL): boolean;
+}
+
 export interface OpcionesMotor {
   /** Clave pública Ed25519 (base64). Por omisión, la embebida (vacía hasta que se genere). */
   clavePublica?: string;
   fetch?: typeof fetch;
+  fuentePruebas?: FuentePruebas;
 }
+
+const hostDeGitHub = (u: URL): boolean =>
+  u.protocol === 'https:' && HOSTS_PERMITIDOS.has(u.hostname);
 
 /**
  * ¿Es una URL de un archivo de release aceptable? Relativa (se resuelve contra la release) o
@@ -172,7 +186,11 @@ const firmaInvalida = (): ErrorWolf =>
   );
 
 /** Lee un archivo de la release (https de GitHub, hasta `MAX_BYTES_PUBLICACION`). */
-async function leerPublicacion(f: typeof fetch, url: string): Promise<string> {
+async function leerPublicacion(
+  f: typeof fetch,
+  url: string,
+  permitida: (u: URL) => boolean = hostDeGitHub,
+): Promise<string> {
   let r: Response;
   try {
     r = await f(url, { redirect: 'follow', signal: AbortSignal.timeout(PLAZO_PUBLICACION_MS) });
@@ -181,8 +199,7 @@ async function leerPublicacion(f: typeof fetch, url: string): Promise<string> {
   }
   if (!r.ok) throw firmaInvalida();
   try {
-    const final = new URL(r.url || url);
-    if (final.protocol !== 'https:' || !HOSTS_PERMITIDOS.has(final.hostname)) throw firmaInvalida();
+    if (!permitida(new URL(r.url || url))) throw firmaInvalida();
   } catch {
     throw firmaInvalida();
   }
@@ -326,9 +343,10 @@ export function crearMotorElectron(
         );
       }
       const { version, tag, datos } = ultima;
-      const base = urlDescargaVersion(version);
-      const yml = await leerPublicacion(pedir, `${base}/latest.yml`);
-      const firma = await leerPublicacion(pedir, `${base}/latest.yml.sig`);
+      const fp = opciones.fuentePruebas;
+      const base = fp ? fp.urlBase(version) : urlDescargaVersion(version);
+      const yml = await leerPublicacion(pedir, `${base}/latest.yml`, fp?.permitida);
+      const firma = await leerPublicacion(pedir, `${base}/latest.yml.sig`, fp?.permitida);
       if (!verificarFirma(Buffer.from(yml, 'utf8'), firma, clave)) throw firmaInvalida();
       const firmados = leerFirmado(yml, version);
       // La release de la que salió lo que ve electron-updater es la de la etiqueta v<versión>.

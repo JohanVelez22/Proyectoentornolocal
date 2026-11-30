@@ -49,6 +49,7 @@ import {
   repoDePublish,
   versionValida,
 } from './lib/publicarRelease.mjs';
+import { seccionDeVersion } from './lib/changelog.mjs';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const desktop = path.join(raiz, 'apps', 'desktop');
@@ -245,7 +246,10 @@ const sha256 = createHash('sha256')
   .update(readFileSync(path.join(temporal, nombreInstalador)))
   .digest('hex');
 const archivoNotas = path.join(temporal, 'notas.md');
-writeFileSync(archivoNotas, armarNotas({ version, nombreInstalador, sha256 }), 'utf8');
+const cambios = seccionDeVersion(readFileSync(path.join(raiz, 'CHANGELOG.md'), 'utf8'), version);
+if (cambios === null)
+  abortar(`CHANGELOG.md no tiene la sección «## [${version}]»: escríbala antes de publicar.`);
+writeFileSync(archivoNotas, armarNotas({ version, nombreInstalador, sha256, cambios }), 'utf8');
 
 const ordenGh = argumentosGh({ repo, version, archivoNotas, archivos, producto });
 console.log('\nArchivos de la release:');

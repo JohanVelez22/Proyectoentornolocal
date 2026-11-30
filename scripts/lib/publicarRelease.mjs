@@ -99,12 +99,14 @@ export const etiquetaDe = (version) => `v${version}`;
 export const tituloDe = (version, producto = 'WolfCore Dev') => `${producto} ${version}`;
 
 /** Notas de la release (Markdown): instalador, huella SHA-256 y cómo verificarla. */
-export function armarNotas({ version, nombreInstalador, sha256 }) {
+export function armarNotas({ version, nombreInstalador, sha256, cambios }) {
   if (!versionValida(version)) throw new Error('Versión no válida.');
   if (!/^[0-9a-f]{64}$/.test(sha256)) throw new Error('Huella SHA-256 no válida.');
   return [
     `## WolfCore Dev ${version}`,
     '',
+    // Lo que cambió, tal como está en CHANGELOG.md: es lo que la app muestra al ofrecer la versión.
+    ...(typeof cambios === 'string' && cambios.trim() !== '' ? [cambios.trim(), ''] : []),
     `Instalador para Windows: \`${nombreInstalador}\`.`,
     '',
     '- Si ya tiene WolfCore Dev, la app le avisará sola de esta versión (Ajustes > Actualizaciones).',
