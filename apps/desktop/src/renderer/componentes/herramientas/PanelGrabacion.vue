@@ -10,7 +10,6 @@ import {
   NModal,
   NRadioButton,
   NRadioGroup,
-  NSelect,
   NSwitch,
 } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -34,6 +33,7 @@ import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { atajoDePulsacion } from '../../utilidades/atajo';
 import { enCurso, fuenteVigente, pngADataUrl } from '../../utilidades/grabacionUi';
+import Desplegable from '../Desplegable.vue';
 import GrabarPantalla from './GrabarPantalla.vue';
 
 /**
@@ -357,7 +357,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
           />
         </div>
         <div v-if="config.microfono" class="opcion sub">
-          <NSelect
+          <Desplegable
             size="small"
             class="selector-mic"
             :value="config.microfonoId ?? ''"
@@ -520,7 +520,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border: 1px solid rgba(128, 128, 128, 0.2);
   border-radius: 10px;
   background: rgba(128, 128, 128, 0.045);
@@ -537,13 +537,13 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
 .fuentes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-  gap: 10px;
+  gap: 12px;
   margin-top: 4px;
 }
 .fuente {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   padding: 8px;
   border: 1px solid rgba(128, 128, 128, 0.28);
   border-radius: 10px;
@@ -598,7 +598,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
   gap: 8px;
 }
 kbd {
-  padding: 2px 8px;
+  padding: 4px 8px;
   border-radius: 6px;
   border: 1px solid rgba(128, 128, 128, 0.4);
   background: rgba(128, 128, 128, 0.12);
@@ -607,7 +607,7 @@ kbd {
 .fila-estado {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .punto {
   width: 10px;

@@ -4290,7 +4290,8 @@ export const es = {
         'Se guarda en WebM (VP9 o VP8 con audio Opus). Convertirlo a MP4 necesita ffmpeg, que todavía no está en el catálogo de WolfCore Dev; por eso no se convierte ni se descarga nada.',
       alternativaTitulo: 'Alternativa: la grabadora de su sistema',
       confirmarTitulo: '¿Empezar a grabar?',
-      confirmarTexto: 'Revise lo que se va a grabar. Solo empezará si pulsa «Empezar a grabar».',
+      confirmarTexto:
+        'Revise lo que se va a grabar. Solo empezará cuando usted pulse «Empezar a grabar».',
       si: 'Sí',
       no: 'No',
       confirmarDetener: 'Cómo detener',

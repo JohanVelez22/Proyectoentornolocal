@@ -159,7 +159,7 @@ onBeforeUnmount(() => {
   gap: 12px;
   height: 100%;
   margin: 0;
-  padding: 10px 12px;
+  padding: 8px 12px;
   color: #f4f4f5;
   background: rgba(24, 24, 27, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -203,7 +203,7 @@ onBeforeUnmount(() => {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 .linea {
   display: flex;
@@ -231,7 +231,7 @@ onBeforeUnmount(() => {
 .detalle {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   font-size: 12px;
   opacity: 0.85;
@@ -243,15 +243,15 @@ onBeforeUnmount(() => {
 }
 .chip {
   flex: none;
-  padding: 0 6px;
-  border-radius: 8px;
+  padding: 0 8px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.14);
-  font-size: 11px;
+  font-size: 12px;
 }
 .aviso,
 .atajo {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .aviso {
   color: #fbbf24;
@@ -262,14 +262,14 @@ onBeforeUnmount(() => {
 .botones {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   -webkit-app-region: no-drag;
 }
 .boton {
   min-width: 84px;
-  padding: 5px 12px;
+  padding: 4px 12px;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 8px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.08);
   color: inherit;
   font: inherit;

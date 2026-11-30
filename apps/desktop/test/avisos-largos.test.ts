@@ -41,6 +41,8 @@ const SE_QUEDAN_A_LA_VISTA: Record<string, string> = {
   'componentes/herramientas/PromptTerminal.vue|t.aviso':
     'seguridad: los comandos se ejecutan en la terminal y algunos descargan un script',
   'componentes/herramientas/QrWifi.vue|t.aviso': 'privacidad: el QR lleva la contraseña',
+  'componentes/herramientas/PanelGrabacion.vue|t.privacidad':
+    'privacidad: se graba todo lo que aparezca en la pantalla, y se muestra antes de empezar',
   'componentes/DialogoTarea.vue|t.advertencia': 'consentimiento: autoriza un comando',
   'componentes/herramientas/ClienteHttp.vue|t.opciones.ignorarAviso': 'seguridad: certificado',
   'componentes/herramientas/GuiaTunelesManuales.vue|t.carpetaAviso':

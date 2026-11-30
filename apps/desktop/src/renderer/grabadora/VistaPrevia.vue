@@ -255,7 +255,7 @@ video {
 .datos div {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 .datos dt {
   color: var(--tenue);
@@ -302,9 +302,9 @@ video {
   flex: 1;
 }
 .boton {
-  padding: 6px 14px;
+  padding: 8px 12px;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--superficie);
   color: inherit;
   font: inherit;
