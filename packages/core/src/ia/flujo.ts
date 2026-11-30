@@ -133,6 +133,10 @@ export async function pedirFlujoIa(p: PeticionFlujoIa): Promise<void> {
     const decodificador = new TextDecoder('utf-8');
     let total = 0;
     let resto = '';
+    /** Lo recibido que aún no cierra ninguna línea, en trozos (se une solo cuando llega un salto). */
+    let partes: string[] = [];
+    let largo = 0;
+    let terminaEnCr = false;
     let evento: string[] = [];
     const lineaCompleta = (linea: string): void => {
       if (p.formato === 'ndjson') {
@@ -170,19 +174,31 @@ export async function pedirFlujoIa(p: PeticionFlujoIa): Promise<void> {
         total += paso.value?.byteLength ?? 0;
         if (total > MAX_FLUJO_IA)
           throw rarezaDeFlujo(r.status, 'La respuesta es demasiado grande.');
-        resto += decodificador.decode(paso.value, { stream: true });
-        let i: number;
-        while ((i = resto.search(/\r\n|\n|\r/)) >= 0) {
-          // Un «\r» al final puede ser la mitad de un «\r\n»: se espera al siguiente trozo.
-          if (resto[i] === '\r' && i === resto.length - 1) break;
-          const salto = resto.startsWith('\r\n', i) ? 2 : 1;
-          const linea = resto.slice(0, i);
-          resto = resto.slice(i + salto);
-          lineaCompleta(linea);
+        const nuevo = decodificador.decode(paso.value, { stream: true });
+        // Sin salto en lo recién llegado (y sin un «\r» esperando) no hay línea que cerrar: el trozo
+        // se guarda aparte, sin recorrer ni copiar la línea entera cada vez.
+        if (!terminaEnCr && !/[\r\n]/.test(nuevo)) {
+          partes.push(nuevo);
+          largo += nuevo.length;
+        } else {
+          resto = partes.join('') + nuevo;
+          for (;;) {
+            const i = resto.search(/\r\n|\n|\r/);
+            if (i < 0) break;
+            // Un «\r» al final puede ser la mitad de un «\r\n»: se espera al siguiente trozo.
+            if (resto[i] === '\r' && i === resto.length - 1) break;
+            const salto = resto.startsWith('\r\n', i) ? 2 : 1;
+            const linea = resto.slice(0, i);
+            resto = resto.slice(i + salto);
+            lineaCompleta(linea);
+          }
+          terminaEnCr = resto.endsWith('\r');
+          partes = [resto];
+          largo = resto.length;
         }
-        if (resto.length > MAX_LINEA) throw rarezaDeFlujo(r.status, 'Un trozo es demasiado largo.');
+        if (largo > MAX_LINEA) throw rarezaDeFlujo(r.status, 'Un trozo es demasiado largo.');
       }
-      resto = (resto + decodificador.decode()).replace(/\r$/, '');
+      resto = (partes.join('') + decodificador.decode()).replace(/\r$/, '');
       if (resto !== '') lineaCompleta(resto);
       // Un último evento sin la línea en blanco final.
       if (p.formato === 'sse' && evento.length > 0) lineaCompleta('');

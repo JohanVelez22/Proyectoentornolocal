@@ -375,6 +375,26 @@ describe('chat en flujo: seguridad y plazos', () => {
     expect(trozos).toEqual(['a']);
   });
 
+  it('una línea larga que llega byte a byte se lee en tiempo lineal', async () => {
+    // 400 KiB sin salto de línea en trozos de 1 byte: buscar el salto en todo lo acumulado cada vez
+    // son ~8e10 comparaciones (minutos); buscando solo en lo nuevo, son 400 mil.
+    const bytes = enc.encode(
+      `: ${'x'.repeat(400 * 1024)}\ndata: {"choices":[{"delta":{"content":"ok"}}]}\n\n`,
+    );
+    let pos = 0;
+    const fetch = (async () =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          pull(c) {
+            if (pos >= bytes.length) c.close();
+            else c.enqueue(bytes.subarray(pos, ++pos));
+          },
+        }),
+      )) as never;
+    const r = await crearClienteIa(config('openai'), fetch).chat(CLAVE, 'm', HOLA);
+    expect(r.texto).toBe('ok');
+  }, 20000);
+
   it('una respuesta más grande que el tope se corta', async () => {
     const grande = 'x'.repeat(64 * 1024);
     const fetch = (async () =>
