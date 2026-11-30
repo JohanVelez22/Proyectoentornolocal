@@ -11,12 +11,13 @@ import {
   useNotification,
   type SelectOption,
 } from 'naive-ui';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, h, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { EntradaRegistroTelegram, TipoAviso } from '@pel/core';
 import { api } from '../api';
 import { mensajeDeError } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useTelegram } from '../stores/telegram';
+import { rellenarIdentidad } from '../utilidades/telegramTexto';
 import Desplegable from './Desplegable.vue';
 import EstadoPunto from './EstadoPunto.vue';
 import TituloSeccion from './TituloSeccion.vue';
@@ -166,10 +167,25 @@ const activar = (v: boolean) => envolver(() => api().telegram.activar(v));
 function aprobar(p: { id: number; nombre: string; usuario: string | null }): void {
   dialog.warning({
     title: t.aprobarTitulo,
-    content: t.aprobarTexto
-      .replace('{nombre}', p.nombre || String(p.id))
-      .replace('{usuario}', p.usuario ? `@${p.usuario}` : t.sinUsuario)
-      .replace('{id}', String(p.id)),
+    // Primero lo que no se puede falsear (@usuario e id); el nombre, que pone quien escribe, va
+    // después y solo dentro del texto.
+    content: () =>
+      h('div', [
+        h(
+          'p',
+          { style: 'margin: 0 0 8px; font-weight: 600; overflow-wrap: anywhere' },
+          `${p.usuario ? `@${p.usuario}` : t.sinUsuario} · id ${p.id}`,
+        ),
+        h(
+          'p',
+          { style: 'margin: 0; overflow-wrap: anywhere' },
+          rellenarIdentidad(t.aprobarTexto, {
+            nombre: p.nombre || String(p.id),
+            usuario: p.usuario ? `@${p.usuario}` : t.sinUsuario,
+            id: String(p.id),
+          }),
+        ),
+      ]),
     positiveText: t.aprobarConfirmar,
     negativeText: t.cancelar,
     onPositiveClick: () => envolver(() => api().telegram.aprobarChat(p.id, true)),
@@ -201,10 +217,11 @@ const borrarRegistro = () =>
   });
 
 const quien = (c: { nombre: string; usuario: string | null; id: number }): string =>
-  t.vinculado
-    .replace('{nombre}', c.nombre || String(c.id))
-    .replace('{usuario}', c.usuario ? `@${c.usuario}` : t.sinUsuario)
-    .replace('{id}', String(c.id));
+  rellenarIdentidad(t.vinculado, {
+    nombre: c.nombre || String(c.id),
+    usuario: c.usuario ? `@${c.usuario}` : t.sinUsuario,
+    id: String(c.id),
+  });
 
 const sentido = (s: EntradaRegistroTelegram['sentido']): string =>
   s === 'recibido' ? t.sentidoRecibido : s === 'enviado' ? t.sentidoEnviado : t.sentidoSistema;

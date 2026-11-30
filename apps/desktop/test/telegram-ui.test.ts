@@ -131,6 +131,14 @@ describe('tarjeta e indicador de Telegram (código)', () => {
     expect(TARJETA).toMatch(/@click="quitarToken"/);
   });
 
+  it('el nombre de Telegram se inserta en una sola pasada y @usuario e id van destacados antes', () => {
+    expect(TARJETA).not.toMatch(/\.replace\('\{(nombre|id)\}'/);
+    expect(TARJETA.match(/rellenarIdentidad\(/g)!.length).toBeGreaterThanOrEqual(2);
+    // la línea con @usuario e id precede al texto que lleva el nombre
+    expect(TARJETA.indexOf("· id ${p.id}")).toBeGreaterThan(-1);
+    expect(TARJETA.indexOf("· id ${p.id}")).toBeLessThan(TARJETA.indexOf('rellenarIdentidad(t.aprobarTexto'));
+  });
+
   it('el aviso de nube se muestra al elegir un modelo que sale del equipo', () => {
     expect(TARJETA).toMatch(/v-if="proveedorSale"[^>]*>\{\{ t\.iaNube \}\}/);
   });
