@@ -2063,7 +2063,7 @@ export interface ApiEntorno {
     ): Promise<{ respaldo: string | null; cambiado: boolean }>;
     /** Pone RemoteSigned SOLO en CurrentUser (sin administrador) si la política impide el perfil. */
     ohMyPoshCorregirPolitica(confirmado: true): Promise<EstadoPolitica | null>;
-    /** `oh-my-posh font install meslo` con el programa verificado, por usuario y sin administrador. */
+    /** Meslo desde el catálogo de Nerd Fonts (huella fijada), por usuario y sin administrador. */
     ohMyPoshInstalarFuente(confirmado: true): Promise<void>;
     /** Abre una terminal normal en la carpeta de inicio. */
     ohMyPoshAbrirTerminal(): Promise<void>;

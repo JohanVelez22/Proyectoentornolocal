@@ -73,8 +73,11 @@ export interface DependenciasOhMyPosh {
   politica?: () => Promise<EstadoPolitica | null>;
   /** Pone RemoteSigned solo en CurrentUser (sin administrador). */
   ponerPolitica?: () => Promise<void>;
-  /** `oh-my-posh font install meslo` con el programa verificado (sin administrador). */
-  instalarFuente?: (ejecutable: string) => Promise<void>;
+  /**
+   * Instala Meslo (Nerd Font) con el catálogo de Nerd Fonts: release oficial con huella SHA-256
+   * fijada y copia por usuario (HKCU), sin administrador. No usa el instalador de fuentes del propio programa (sin huella y a nivel de sistema).
+   */
+  instalarFuente?: () => Promise<void>;
   /** Abre una terminal normal para que se vea el cambio. */
   abrirTerminal?: () => Promise<void>;
   /**
@@ -181,23 +184,14 @@ export class OhMyPosh {
     return (await this.d.politica?.()) ?? null;
   }
 
-  /** Instala la fuente Meslo (Nerd Font) con el programa verificado, por usuario. */
+  /** Instala la fuente Meslo (Nerd Font) desde el catálogo de Nerd Fonts (con huella), por usuario. */
   async instalarFuente(confirmado: boolean): Promise<void> {
     if (confirmado !== true)
       throw new ErrorWolf('ia.reglas_sin_confirmar', 'Confirme que quiere instalar la fuente.');
-    const prog = await this.d.instalado();
-    if (!prog)
-      throw new ErrorWolf('herramientas.ohmyposh_no_instalado', 'Oh My Posh no está instalado.');
-    if ((await this.d.integridad(true)) !== 'ok') {
-      throw new ErrorWolf(
-        'herramientas.ohmyposh_alterado',
-        'El programa cambió desde que se instaló: no se ejecuta.',
-      );
-    }
     if (!this.d.instalarFuente)
       throw new ErrorWolf('herramientas.fuente_fallo', 'No se puede instalar la fuente.');
     try {
-      await this.d.instalarFuente(prog.ruta);
+      await this.d.instalarFuente();
     } catch (e) {
       if (e instanceof ErrorWolf) throw e;
       throw new ErrorWolf(

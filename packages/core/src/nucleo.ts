@@ -452,7 +452,6 @@ import {
   ejecutarSalida,
   fuentesInstaladas,
   hayNerdFont,
-  instalarFuenteMeslo,
   leerPolitica,
   ponerPoliticaCurrentUser,
   powershellSistema,
@@ -3098,7 +3097,7 @@ export class Nucleo {
       hayNerdFont,
       politica: () => leerPolitica(process.env),
       ponerPolitica: () => ponerPoliticaCurrentUser(process.env),
-      instalarFuente: (exe) => instalarFuenteMeslo(exe),
+      instalarFuente: () => this.fuentesNerd().instalar('Meslo'),
       abrirTerminal: async () =>
         this.plataforma.abrirTerminal(this.plataforma.carpetaInicio(), {
           terminal: (await this.config.leer()).herramientas.terminal,
@@ -3342,7 +3341,7 @@ export class Nucleo {
     return this.ohMyPosh().corregirPolitica(confirmado);
   }
 
-  /** `oh-my-posh font install meslo` con el programa verificado (por usuario, sin administrador). */
+  /** Meslo desde el catálogo de Nerd Fonts (huella fijada, por usuario, sin administrador). */
   ohMyPoshInstalarFuente(confirmado: boolean): Promise<void> {
     return this.ohMyPosh().instalarFuente(confirmado);
   }

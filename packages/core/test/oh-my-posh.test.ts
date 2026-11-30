@@ -193,6 +193,49 @@ describe('instalación de Oh My Posh en el núcleo', () => {
   });
 });
 
+describe('instalar la fuente Meslo (G2t): catálogo de Nerd Fonts, no `oh-my-posh font install`', () => {
+  it('con confirmado === true llama al instalador del catálogo, sin pasarle ningún programa', async () => {
+    const llamadas: unknown[][] = [];
+    const { omp } = await montar({
+      instalarFuente: async (...a: unknown[]) => void llamadas.push(a),
+    });
+    await omp.instalarFuente(true);
+    expect(llamadas).toEqual([[]]);
+  });
+
+  it('sin confirmado === true exacto no instala; un fallo raro sale con el error del catálogo', async () => {
+    let n = 0;
+    const { omp } = await montar({ instalarFuente: async () => void n++ });
+    for (const malo of [false, undefined, 1, 'true']) {
+      await expect(omp.instalarFuente(malo as never)).rejects.toMatchObject({
+        codigo: 'ia.reglas_sin_confirmar',
+      });
+    }
+    expect(n).toBe(0);
+    const roto = await montar({
+      instalarFuente: async () => {
+        throw new Error('boom');
+      },
+    });
+    await expect(roto.omp.instalarFuente(true)).rejects.toMatchObject({
+      codigo: 'herramientas.fuente_fallo',
+    });
+  });
+
+  it('el núcleo la instala con la entrada Meslo del catálogo de Nerd Fonts (huella fijada) y no queda `font install`', async () => {
+    const dir = path.join(__dirname, '../src');
+    const nucleo = await readFile(path.join(dir, 'nucleo.ts'), 'utf8');
+    expect(nucleo).toContain("instalarFuente: () => this.fuentesNerd().instalar('Meslo')");
+    for (const f of ['nucleo.ts', 'herramientas/ohMyPosh.ts', 'plataforma/ohMyPoshWin.ts']) {
+      const t = await readFile(path.join(dir, f), 'utf8');
+      expect(t).not.toMatch(/'font',\s*'install'|font install/);
+    }
+    expect(await readFile(path.join(dir, 'plataforma/ohMyPoshWin.ts'), 'utf8')).not.toContain(
+      'instalarFuenteMeslo',
+    );
+  });
+});
+
 describe('B1 y B3: confirmación explícita y ejecutable rehasheado sin caché', () => {
   it('aplicar sin confirmado === true no escribe nada (núcleo)', async () => {
     const { omp, docs } = await montar();

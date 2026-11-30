@@ -1,7 +1,6 @@
 import { execFile } from 'node:child_process';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { ErrorWolf } from '../errores';
 import { esRutaDeUnidad, raizSistema, rutaSistema32 } from './raizSistema';
 
 /**
@@ -218,23 +217,4 @@ export async function ponerPoliticaCurrentUser(
     ],
     PLAZO_MS,
   );
-}
-
-/**
- * `oh-my-posh font install meslo` con el programa ya verificado (ruta absoluta y nombre exacto),
- * sin administrador: la fuente queda para el usuario actual. Argumentos fijos.
- */
-export async function instalarFuenteMeslo(
-  ejecutable: string,
-  ejecutar: EjecutarSalida = ejecutarSalida,
-): Promise<void> {
-  if (
-    !esRutaDeUnidad(ejecutable) ||
-    path.win32.basename(ejecutable).toLowerCase() !== 'oh-my-posh.exe'
-  ) {
-    throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: ejecutable', {
-      campo: 'ejecutable',
-    });
-  }
-  await ejecutar(ejecutable, ['font', 'install', 'meslo'], 5 * 60_000);
 }

@@ -3,7 +3,6 @@ import {
   evaluarPolitica,
   fuentesInstaladas,
   hayNerdFont,
-  instalarFuenteMeslo,
   leerPolitica,
   ponerPoliticaCurrentUser,
   powershellSistema,
@@ -180,24 +179,5 @@ describe('fuentes: registro de usuario y del equipo (solo lectura)', () => {
     expect(llamadas.every((l) => l[1] === 'query')).toBe(true);
     expect(hayNerdFont(nombres)).toBe(true);
     expect(nombres).toContain('arial.ttf');
-  });
-});
-
-describe('instalarFuenteMeslo', () => {
-  it('ejecuta solo `font install meslo` del programa verificado, por ruta absoluta', async () => {
-    let llamada: { archivo: string; args: string[] } | undefined;
-    await instalarFuenteMeslo('C:\\d\\bin\\ohmyposh\\1\\oh-my-posh.exe', async (archivo, args) => {
-      llamada = { archivo, args };
-      return '';
-    });
-    expect(llamada).toEqual({
-      archivo: 'C:\\d\\bin\\ohmyposh\\1\\oh-my-posh.exe',
-      args: ['font', 'install', 'meslo'],
-    });
-  });
-  it('rechaza rutas relativas o de otro programa', async () => {
-    for (const mala of ['oh-my-posh.exe', 'C:\\x\\otro.exe', '..\\oh-my-posh.exe']) {
-      await expect(instalarFuenteMeslo(mala, async () => '')).rejects.toBeTruthy();
-    }
   });
 });
