@@ -99,6 +99,24 @@ const FAMILIAS: Readonly<Record<string, readonly CapacidadModelo[]>> = {
   moondream: [V],
   'minicpm-v': [V],
   'granite3.2-vision': [V],
+  pixtral: [V],
+  // Modelos de la nube: la ficha de cada proveedor anuncia que aceptan imágenes (G3c, Chat).
+  'gpt-4o': [V, H, L],
+  'gpt-4.1': [V, H, L],
+  'gpt-4.5': [V, H],
+  'gpt-4-turbo': [V, H],
+  'gpt-5': [V, H, R, L],
+  o1: [V, R],
+  o3: [V, H, R],
+  'o4-mini': [V, H, R],
+  'claude-3': [V, H, L],
+  'claude-3.5': [V, H, L],
+  'claude-3.7': [V, H, R, L],
+  'claude-opus': [V, H, R, L],
+  'claude-sonnet': [V, H, R, L],
+  'claude-haiku': [V, H, L],
+  gemini: [V, H, L],
+  'gemini-embedding': [E],
   'nomic-embed-text': [E],
   'mxbai-embed-large': [E],
   'bge-m3': [E],
@@ -123,6 +141,15 @@ export function capacidadesDe(nombre: string): CapacidadModelo[] {
   if (mejor === null) return [];
   const caps = FAMILIAS[mejor]!;
   return ORDEN.filter((c) => caps.includes(c));
+}
+
+/**
+ * ¿Acepta imágenes? Según la tabla de familias y, para lo que no esté en ella, un nombre que lo
+ * dice (`...-vision`, `...-vl-...`, como los de LM Studio y los compatibles). Sin datos, no.
+ */
+export function tieneVision(nombre: string): boolean {
+  if (capacidadesDe(nombre).includes('vision')) return true;
+  return /(?:^|[-_/.:])(?:vision|vl)(?:[-_.:]|$)/i.test(nombre);
 }
 
 export interface CompatibilidadEtiquetada extends CompatibilidadModelo {
