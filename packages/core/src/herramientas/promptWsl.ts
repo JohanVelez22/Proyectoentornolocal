@@ -481,6 +481,20 @@ export class PromptWsl {
     return (actual) => calcularShell(actual, o.programa, tema as string | null, archivo).texto;
   }
 
+  /**
+   * «Deshacer»: solo el BLOQUE de WolfCore. Con el tema que traía la última copia (null: sin
+   * bloque) se vuelve a calcular sobre el archivo tal como está ahora, así lo que se haya cambiado
+   * fuera después se conserva.
+   */
+  private calcularDeshacer(
+    o: Awaited<ReturnType<PromptWsl['objetivo']>>,
+    copia: string,
+  ): (actual: string | null) => string {
+    const previo = temaDeBloqueShell(copia, o.programa);
+    const archivo = PROGRAMA[o.programa].rc;
+    return (actual) => calcularShell(actual, o.programa, previo, archivo).texto;
+  }
+
   async vistaTema(
     nombre: unknown,
     usuario: unknown,
@@ -523,7 +537,7 @@ export class PromptWsl {
   ): Promise<VistaDeshacerWsl> {
     const o = await this.objetivo(nombre, usuario, programa);
     const { nombre: copia, texto } = await ultimaCopiaAjena(o.ruta);
-    const v = await vistaAjena(o.ruta, () => texto, this.opciones(o.home));
+    const v = await vistaAjena(o.ruta, this.calcularDeshacer(o, texto), this.opciones(o.home));
     return { ...v, distro: o.distro, usuario: o.usuario, programa: o.programa, copia };
   }
 
@@ -544,7 +558,7 @@ export class PromptWsl {
     const o = await this.objetivo(nombre, usuario, programa);
     return aplicarAjeno(
       o.ruta,
-      async () => (await ultimaCopiaAjena(o.ruta)).texto,
+      async (actual) => this.calcularDeshacer(o, (await ultimaCopiaAjena(o.ruta)).texto)(actual),
       { ...this.opciones(o.home), huellaBase, huella },
       this.d.ganchos,
     );

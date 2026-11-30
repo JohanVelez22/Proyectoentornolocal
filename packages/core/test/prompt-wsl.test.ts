@@ -320,6 +320,36 @@ describe('tema en ~/.zshrc con el patrón de archivos ajenos', () => {
     expect(await readFile(q.ruta, 'utf8')).toContain('ZSH_THEME="ys"');
   });
 
+  it('Deshacer toca solo el bloque: lo que se cambió fuera después se conserva', async () => {
+    const v = await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster');
+    await svc.aplicarTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster', v.huellaBase, v.huella, true);
+    const externo = `${(await readFile(v.ruta, 'utf8')).replace('source $ZSH', 'plugins=(git)\nsource $ZSH')}alias ll="ls -l"\n`;
+    await writeFile(v.ruta, externo);
+    const d = await svc.deshacerVista('Ubuntu', 'johan', 'ohmyzsh');
+    expect(d.despues).not.toContain('agnoster');
+    expect(d.despues).toContain('plugins=(git)');
+    expect(d.despues).toContain('alias ll="ls -l"');
+    await svc.deshacer('Ubuntu', 'johan', 'ohmyzsh', d.huellaBase, d.huella, true);
+    const final = await readFile(v.ruta, 'utf8');
+    expect(final).toBe(
+      `${ZSHRC.replace('source $ZSH', 'plugins=(git)\nsource $ZSH')}alias ll="ls -l"\n`,
+    );
+  });
+
+  it('con un bloque anterior distinto, Deshacer restaura ese bloque (no el archivo entero)', async () => {
+    const a = await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'ys');
+    await svc.aplicarTema('Ubuntu', 'johan', 'ohmyzsh', 'ys', a.huellaBase, a.huella, true);
+    const b = await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster');
+    await svc.aplicarTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster', b.huellaBase, b.huella, true);
+    await writeFile(b.ruta, `# nuevo\n${await readFile(b.ruta, 'utf8')}`);
+    const d = await svc.deshacerVista('Ubuntu', 'johan', 'ohmyzsh');
+    await svc.deshacer('Ubuntu', 'johan', 'ohmyzsh', d.huellaBase, d.huella, true);
+    const final = await readFile(b.ruta, 'utf8');
+    expect(final.startsWith('# nuevo\n')).toBe(true);
+    expect(final).toContain('ZSH_THEME="ys"');
+    expect(final).not.toContain('agnoster');
+  });
+
   it('exige confirmado === true y que el archivo siga igual que en la vista', async () => {
     const v = await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster');
     for (const malo of [false, undefined, 'true']) {
