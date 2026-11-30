@@ -132,7 +132,9 @@ export function evaluarDisco(
   }
   if (e.prediccionFallo === true) criticos.push('prediccion_fallo');
   const nv = e.nvme ?? null;
-  if (nv && nv.avisoCritico !== 0) criticos.push('aviso_nvme');
+  // Bits del byte de aviso crítico NVMe: 0 repuesto bajo, 2 fiabilidad degradada y 3 solo lectura son
+  // críticos; 1 (temperatura) y 4 (copia de memoria volátil) piden atención.
+  if (nv && (nv.avisoCritico & 0b1101) !== 0) criticos.push('aviso_nvme');
   if (
     nv &&
     nv.repuestoPct !== null &&
@@ -153,6 +155,9 @@ export function evaluarDisco(
     !criticos.includes('repuesto_bajo')
   ) {
     atencion.push('repuesto_bajo');
+  }
+  if (nv && (nv.avisoCritico & 0b10010) !== 0 && (nv.avisoCritico & 0b1101) === 0) {
+    atencion.push('aviso_nvme');
   }
   if (nv && positivo(nv.erroresMedio)) atencion.push('errores_medio');
   const temp = temperaturaCreible(c?.temperaturaC ?? null);

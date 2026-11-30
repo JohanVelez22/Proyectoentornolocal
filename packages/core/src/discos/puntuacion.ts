@@ -55,6 +55,8 @@ export function saludPorcentaje(
   if (d.motivos.includes('temperatura')) pct -= 10;
   if (d.motivos.includes('errores_corregidos_suben')) pct -= 10;
   for (const m of d.motivos) {
+    // Un aviso NVMe de solo atención (temperatura o memoria volátil) no hunde la salud como uno crítico.
+    if (m === 'aviso_nvme' && d.veredicto !== 'critico') continue;
     const tope = TOPE_POR_MOTIVO[m];
     if (tope !== undefined) pct = Math.min(pct, tope);
   }

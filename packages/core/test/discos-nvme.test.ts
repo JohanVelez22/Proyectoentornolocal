@@ -57,6 +57,20 @@ describe('lectura NVMe', () => {
     expect(evaluarDisco(d).veredicto).toBe('critico');
   });
 
+  it('aviso crítico: los bits 0, 2 y 3 son críticos; 1 (temperatura) y 4 (memoria volátil), solo atención', () => {
+    const con = (cw: number) =>
+      evaluarDisco(leer({ ...NVME, nv: { ...NVME.nv, sp: 100, cw } }).discos[0]!);
+    for (const cw of [1, 4, 8, 4 | 2, 8 | 16]) {
+      expect(con(cw), String(cw)).toMatchObject({ veredicto: 'critico' });
+      expect(con(cw).motivos).toContain('aviso_nvme');
+    }
+    for (const cw of [2, 16, 2 | 16]) {
+      expect(con(cw), String(cw)).toMatchObject({ veredicto: 'atencion' });
+      expect(con(cw).motivos).toContain('aviso_nvme');
+    }
+    expect(con(0).motivos).not.toContain('aviso_nvme');
+  });
+
   it('aviso crítico propio y errores de medio se señalan', () => {
     const a = leer({ ...NVME, nv: { ...NVME.nv, sp: 100, cw: 4 } }).discos[0]!;
     expect(evaluarDisco(a).motivos).toContain('aviso_nvme');
