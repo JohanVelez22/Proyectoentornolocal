@@ -2318,6 +2318,34 @@ const TABLA: Record<RutaIpc, Manejador> = {
       unoDe(a, FORMATOS_CONVERSOR, 'formato'),
       s.elegidas.exigir(destino, 'archivo', 'guardar'),
     ),
+  // Cuadrícula de PDF del conversor (G1d): unir, dividir y girar. Cada ruta sale de un diálogo; el
+  // núcleo escribe un archivo NUEVO y nunca toca los originales.
+  'herramientas.operarPdf': (n, s, op) => {
+    const o = objetoPlano<Record<string, unknown>>(op, 'operación');
+    const tipo = unoDe(o['tipo'], ['unir', 'dividir', 'rotar'] as const, 'operación');
+    const destino = s.elegidas.exigir(o['destino'], 'archivo', 'guardar');
+    const rango = (v: unknown): string =>
+      v === undefined || v === '' ? '' : textoAcotado(v, 1, 2000, 'páginas');
+    if (tipo === 'unir') {
+      const origenes = listaTextos(o['origenes'], 50, 1024, 'orígenes').map((r) =>
+        s.elegidas.exigir(r, 'archivo'),
+      );
+      return n.operarPdf({ tipo, origenes, destino });
+    }
+    const origen = s.elegidas.exigir(o['origen'], 'archivo');
+    if (tipo === 'dividir')
+      return n.operarPdf({ tipo, origen, rangos: rango(o['rangos']), destino });
+    const grados = o['grados'];
+    if (grados !== 90 && grados !== 180 && grados !== 270) {
+      throw new Error('Argumento no válido: grados');
+    }
+    return n.operarPdf({ tipo, origen, grados, paginas: rango(o['paginas']), destino });
+  },
+  // Motor opcional (LibreOffice): lo descarga el núcleo con su huella oficial fijada; la ventana no
+  // manda dirección, huella ni confirmación «sin huella».
+  'herramientas.libreOfficeInstalar': (n) => n.libreOfficeInstalar(),
+  'herramientas.libreOfficeQuitar': (n) => n.libreOfficeQuitar(),
+  'herramientas.cancelarConversion': (n) => n.cancelarConversion(),
   // ---- Liberar memoria (D54b): la estimación solo lee; Profundo exige la confirmación `true` ----
   // ---- Cliente HTTP (D48): pide a cualquier host (también 127.0.0.1 y la LAN), solo a pedido del
   // usuario desde la ventana. Los datos se validan en el núcleo; los secretos solo pasan por main. ----

@@ -81,6 +81,10 @@ import type {
   ResultadoPdf,
   ResultadoZip,
   Conversion,
+  ConversionOfrecida,
+  EstadoConversor,
+  OperacionPdf,
+  ResultadoOperacionPdf,
   Formato,
   ResultadoBusqueda,
   ResumenBusqueda,
@@ -408,6 +412,10 @@ export type {
   ResultadoPdf,
   ResultadoZip,
   Conversion,
+  ConversionOfrecida,
+  EstadoConversor,
+  OperacionPdf,
+  ResultadoOperacionPdf,
   Formato,
   ResultadoBusqueda,
   ResumenBusqueda,
@@ -1895,10 +1903,22 @@ export interface ApiEntorno {
      */
     optimizarPdf(origen: string, destino: string): Promise<ResultadoPdf>;
     /**
-     * Conversiones de documentos disponibles (D34). Las de `libreoffice` solo aparecen si
-     * LibreOffice ya está instalado (WolfCore Dev no lo instala); `libreOffice` dice si lo está.
+     * TODAS las conversiones de documentos (D34, G1d), cada una con `disponible`. Las de
+     * `libreoffice` solo se pueden hacer con ese motor (el del sistema o el oficial que descarga
+     * WolfCore Dev con huella SHA-256 fijada); `motor` dice cuál hay y si se puede descargar.
      */
-    conversionesDocumento(): Promise<{ conversiones: Conversion[]; libreOffice: boolean }>;
+    conversionesDocumento(): Promise<EstadoConversor>;
+    /**
+     * Unir, dividir o girar PDF: los orígenes salen de `sistema.elegirArchivo(s)` y el destino de
+     * `sistema.guardarArchivo`; el resultado es un archivo nuevo (varias partes, un .zip).
+     */
+    operarPdf(operacion: OperacionPdf): Promise<ResultadoOperacionPdf>;
+    /** Descarga el LibreOffice oficial (huella fija) y lo extrae sin instalarlo; sin administrador. */
+    libreOfficeInstalar(): Promise<void>;
+    /** Quita el LibreOffice que descargó WolfCore Dev (nunca el del sistema). */
+    libreOfficeQuitar(): Promise<void>;
+    /** Cancela la conversión u operación de PDF en curso; `false` si no había ninguna. */
+    cancelarConversion(): Promise<boolean>;
     /**
      * Convierte un documento elegido con `sistema.elegirArchivo` al formato `a`, en un archivo
      * nuevo junto al destino de `sistema.guardarArchivo` (nunca pisa uno existente; la extensión
@@ -2657,6 +2677,10 @@ export const RUTAS_IPC = [
   'herramientas.comprimirZip',
   'herramientas.optimizarPdf',
   'herramientas.conversionesDocumento',
+  'herramientas.operarPdf',
+  'herramientas.libreOfficeInstalar',
+  'herramientas.libreOfficeQuitar',
+  'herramientas.cancelarConversion',
   'herramientas.convertirDocumento',
   'clienteHttp.estado',
   'clienteHttp.enviar',

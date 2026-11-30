@@ -18,7 +18,7 @@ const CONVERTIDOS: Record<string, [string, string][]> = {
   'componentes/herramientas/DiffCarpetas.vue': [['t.explicacion', 't.explicacionResumen']],
   'componentes/herramientas/Certificados.vue': [['t.explicacion', 't.explicacionResumen']],
   'componentes/herramientas/Bom.vue': [['t.explicacion', 't.explicacionResumen']],
-  'componentes/herramientas/Conversor.vue': [['t.avisoLibreOffice', 't.avisoLibreOfficeResumen']],
+  'componentes/herramientas/Conversor.vue': [['t.motorAyuda', 't.motorAyudaResumen']],
 };
 
 /**

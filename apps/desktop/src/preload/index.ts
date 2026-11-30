@@ -605,6 +605,10 @@ const api: ApiEntorno = {
     comprimirZip: (origenes, destino) => invocar('herramientas.comprimirZip', origenes, destino),
     optimizarPdf: (origen, destino) => invocar('herramientas.optimizarPdf', origen, destino),
     conversionesDocumento: () => invocar('herramientas.conversionesDocumento'),
+    operarPdf: (operacion) => invocar('herramientas.operarPdf', operacion),
+    libreOfficeInstalar: () => invocar('herramientas.libreOfficeInstalar'),
+    libreOfficeQuitar: () => invocar('herramientas.libreOfficeQuitar'),
+    cancelarConversion: () => invocar('herramientas.cancelarConversion'),
     convertirDocumento: (origen, a, destino) =>
       invocar('herramientas.convertirDocumento', origen, a, destino),
   },
