@@ -2281,7 +2281,7 @@ describe('IPC de la Etapa B', () => {
     for (const o of [
       { confirmado: true, base: 'x' },
       { confirmado: true, base: 'x', id, sha256: 'corta' },
-      { confirmado: true, base: 'x', id: '..\..\otro.txt', sha256 },
+      { confirmado: true, base: 'x', id: '../otro.txt', sha256 },
       { confirmado: true, base: 'x', id: 'otro-archivo.txt', sha256 },
       { confirmado: true, base: 'x', id: 7, sha256 },
     ]) {
