@@ -118,6 +118,7 @@ export function accesoValido(a: unknown): AccesoBasic {
   const o = a as { usuario?: unknown; clave?: unknown } | null;
   const usuario = o?.usuario;
   const clave = o?.clave;
+  // eslint-disable-next-line no-control-regex
   const limpio = new RegExp('^[^\\u0000-\\u001f\\u007f-\\u009f]+$');
   if (
     typeof usuario !== 'string' ||
