@@ -99,6 +99,9 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'ia.plantillas_invalidas':
+        'El archivo de plantillas no es válido o trae algo que no debe (una clave, una dirección insegura o campos de más): no se importó nada.',
+      'ia.plantillas_sin_confirmar': 'Confirme que quiere importar las plantillas de proveedor.',
       'conversor.rango_invalido':
         'Las páginas indicadas no son válidas: use números dentro del documento, como 1-3, 5.',
       'conversor.pocos_pdf': 'Hacen falta entre 2 y 50 PDF para unir.',
@@ -2960,6 +2963,18 @@ export const es = {
       'Los buzones web solo responden en 127.0.0.1, pero mientras un captador está encendido una página web maliciosa podría intentar leer su buzón (DNS rebinding). smtp4dev y Papercut rechazan cabeceras Host ajenas; Mailpit sirve su buzón bajo una ruta secreta propia de este equipo (WolfCore Dev abre esa dirección por usted); Inbucket no tiene ninguna protección: apáguelo cuando no lo use.',
   },
   ia: {
+    plantillas: {
+      exportar: 'Exportar plantillas',
+      importar: 'Importar plantillas',
+      exportado: (n: number) => `Plantillas copiadas (${n}), sin claves.`,
+      titulo: 'Importar plantillas de proveedor',
+      pegar: 'Pega aquí el texto que exportaste',
+      revisar: 'Revisar',
+      sinClaves:
+        'Las plantillas no llevan claves: cada proveedor te pedirá la suya. Si el archivo trae algo raro (una clave, una dirección insegura), se rechaza entero.',
+      importarN: (n: number) => `Importar ${n}`,
+      importado: (n: number) => `Se importaron ${n} (sin clave: pon la de cada uno).`,
+    },
     guia: {
       titulo: 'Guía rápida: IA en la nube',
       queEs:
@@ -3053,6 +3068,7 @@ export const es = {
       enviar: 'Enviar el mensaje',
     },
     dialogo: {
+      avanzado: 'Avanzado',
       nuevo: 'Agregar proveedor de IA',
       editar: (nombre: string) => `Editar ${nombre}`,
       tipo: 'Tipo',
@@ -3061,11 +3077,12 @@ export const es = {
       presetOtro: 'Otro',
       documentacion: 'Ver documentación',
       nombre: 'Nombre',
-      urlBase: 'URL base',
-      urlAyuda: 'Vacía = la oficial. Solo https://, o http:// hacia 127.0.0.1 o [::1] (LM Studio).',
+      urlBase: 'Dirección del servicio (déjala vacía para usar la oficial)',
+      urlAyuda:
+        'Solo https://, o http:// hacia tu propio equipo (127.0.0.1). Si la dejas vacía se usa la dirección oficial del proveedor.',
       urlObligatoria: 'Escriba la URL base del proveedor compatible.',
-      modelo: 'Modelo por defecto (opcional)',
-      modeloAyuda: 'Se usa en el bloque .env (AI_MODEL) y en el mensaje de prueba.',
+      modelo: 'Modelo (opcional)',
+      modeloAyuda: 'Si lo dejas vacío, se usa el modelo predeterminado del proveedor.',
       clave: 'Clave de API',
       claveNueva: 'Pegue la clave',
       claveGuardada: (final: string) =>

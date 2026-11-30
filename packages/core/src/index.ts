@@ -137,6 +137,7 @@ export * from './equipo/modelosIa';
 export * from './equipo/etiquetasModelo';
 export { DetectorEquipo } from './equipo/detector';
 export * from './ia/proveedores';
+export * from './ia/plantillasProveedor';
 export * from './ia/omniroute';
 export * from './ia/envIa';
 export * from './ia/gestorIa';

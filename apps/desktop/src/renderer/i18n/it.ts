@@ -2527,12 +2527,12 @@ export const it: TextosParciales = {
       presetOtro: 'Altro',
       documentacion: 'Vedere documentazione',
       nombre: 'Nome',
-      urlBase: 'URL base',
+      urlBase: 'Indirizzo del servizio (lascia vuoto per usare quello ufficiale)',
       urlAyuda:
-        'Vuoto = quello ufficiale. Solo https://, oppure http:// verso 127.0.0.1 o [::1] (LM Studio).',
+        'Solo https://, oppure http:// verso il tuo computer (127.0.0.1). Se vuoto, si usa l’indirizzo ufficiale del provider.',
       urlObligatoria: "Inserisca l'URL base del provider compatibile.",
-      modelo: 'Modello predefinito (opzionale)',
-      modeloAyuda: 'Viene usato nel blocco .env (AI_MODEL) e nel messaggio di test.',
+      modelo: 'Modello (facoltativo)',
+      modeloAyuda: 'Se vuoto, si usa il modello predefinito del provider.',
       clave: 'Chiave API',
       claveNueva: 'Incolli la chiave',
       claveGuardada: (final: string) =>

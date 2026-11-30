@@ -2549,12 +2549,12 @@ export const nl: TextosParciales = {
       presetOtro: 'Andere',
       documentacion: 'Documentatie bekijken',
       nombre: 'Naam',
-      urlBase: 'Basis-URL',
+      urlBase: 'Adres van de dienst (laat leeg voor het officiële)',
       urlAyuda:
-        'Leeg = de officiële URL. Alleen https://, of http:// naar 127.0.0.1 of [::1] (LM Studio).',
+        'Alleen https://, of http:// naar je eigen computer (127.0.0.1). Leeg = het officiële adres van de aanbieder.',
       urlObligatoria: 'Voer de basis-URL van de compatibele provider in.',
-      modelo: 'Standaardmodel (optioneel)',
-      modeloAyuda: 'Wordt gebruikt in het .env-blok (AI_MODEL) en in het testbericht.',
+      modelo: 'Model (optioneel)',
+      modeloAyuda: 'Leeg = het standaardmodel van de aanbieder.',
       clave: 'API-sleutel',
       claveNueva: 'Plak de sleutel',
       claveGuardada: (final: string) =>

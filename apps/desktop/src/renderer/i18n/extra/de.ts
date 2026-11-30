@@ -50,6 +50,10 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'ia.plantillas_invalidas':
+        'Die Vorlagendatei ist ungültig oder enthält Unzulässiges (einen Schlüssel, eine unsichere Adresse oder zusätzliche Felder): Es wurde nichts importiert.',
+      'ia.plantillas_sin_confirmar':
+        'Bestätigen Sie, dass Sie die Anbieter-Vorlagen importieren möchten.',
       'conversor.rango_invalido':
         'Die angegebenen Seiten sind ungültig: Verwenden Sie Zahlen innerhalb des Dokuments, etwa 1-3, 5.',
       'conversor.pocos_pdf': 'Zum Zusammenfügen werden 2 bis 50 PDFs benötigt.',
@@ -655,6 +659,21 @@ export const deExtra: TextosParciales = {
     compartirIr: 'Ordner oder Datei mit einem temporären Link freigeben',
   },
   ia: {
+    plantillas: {
+      exportar: 'Vorlagen exportieren',
+      importar: 'Vorlagen importieren',
+      exportado: (n: number) => `Vorlagen kopiert (${n}), ohne Schlüssel.`,
+      titulo: 'Anbieter-Vorlagen importieren',
+      pegar: 'Fügen Sie hier den exportierten Text ein',
+      revisar: 'Prüfen',
+      sinClaves:
+        'Vorlagen enthalten keine Schlüssel: Jeder Anbieter fragt nach seinem eigenen. Enthält die Datei etwas Auffälliges (einen Schlüssel, eine unsichere Adresse), wird sie komplett abgelehnt.',
+      importarN: (n: number) => `${n} importieren`,
+      importado: (n: number) => `${n} importiert (ohne Schlüssel: Schlüssel jeweils ergänzen).`,
+    },
+    dialogo: {
+      avanzado: 'Erweitert',
+    },
     guia: {
       titulo: 'Kurzanleitung: KI in der Cloud',
       queEs:

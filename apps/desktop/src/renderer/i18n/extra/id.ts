@@ -47,6 +47,9 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'ia.plantillas_invalidas':
+        'Berkas templat tidak valid atau berisi sesuatu yang tidak semestinya (kunci, alamat tidak aman, atau bidang tambahan): tidak ada yang diimpor.',
+      'ia.plantillas_sin_confirmar': 'Konfirmasi bahwa Anda ingin mengimpor templat penyedia.',
       'conversor.rango_invalido':
         'Halaman yang dimasukkan tidak valid: gunakan nomor di dalam dokumen, misalnya 1-3, 5.',
       'conversor.pocos_pdf': 'Diperlukan 2 sampai 50 PDF untuk digabung.',
@@ -598,6 +601,21 @@ export const idExtra: TextosParciales = {
     compartirIr: 'Bagikan folder atau berkas dengan tautan sementara',
   },
   ia: {
+    plantillas: {
+      exportar: 'Ekspor templat',
+      importar: 'Impor templat',
+      exportado: (n: number) => `Templat disalin (${n}), tanpa kunci.`,
+      titulo: 'Impor templat penyedia',
+      pegar: 'Tempel teks yang diekspor di sini',
+      revisar: 'Tinjau',
+      sinClaves:
+        'Templat tidak membawa kunci: tiap penyedia akan meminta kuncinya sendiri. Jika berkas berisi hal aneh (kunci, alamat tidak aman), seluruhnya ditolak.',
+      importarN: (n: number) => `Impor ${n}`,
+      importado: (n: number) => `${n} diimpor (tanpa kunci: tambahkan kunci masing-masing).`,
+    },
+    dialogo: {
+      avanzado: 'Lanjutan',
+    },
     pestanas: { etiqueta: 'Bagian AI', agentes: 'Agen', nube: 'Cloud', local: 'Model lokal' },
     guia: {
       titulo: 'Panduan singkat: AI di cloud',

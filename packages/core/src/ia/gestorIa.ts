@@ -20,6 +20,12 @@ import {
 import { diffLineas, type LineaDiff } from '../asistentes/diff';
 import { enmascararSecretos } from '../patronesSecretos';
 import { envContieneClave, errorIa } from './errores';
+import {
+  exportarPlantillas,
+  idsParaImportar,
+  importarPlantillas,
+  type PlantillaProveedor,
+} from './plantillasProveedor';
 import type { FetchIa } from './http';
 import {
   ComboIaSchema,
@@ -225,6 +231,43 @@ export class GestorIa {
       const i = c.ia.proveedores.findIndex((x) => x.id === nuevo.id);
       lista.splice(i < 0 ? lista.length : i, 0, nuevo);
       c.ia.proveedores = lista;
+    });
+    return this.proveedores();
+  }
+
+  /** Archivo de plantillas con los proveedores configurados: sin ids ni claves (G2i). */
+  async exportarPlantillas(): Promise<string> {
+    return exportarPlantillas(await this.proveedores());
+  }
+
+  /** Lee y valida un archivo de plantillas sin guardar nada (la vista previa de «Importar»). */
+  previsualizarPlantillas(texto: string): PlantillaProveedor[] {
+    return importarPlantillas(texto);
+  }
+
+  /**
+   * Crea un proveedor por cada plantilla, SIN clave (cada uno pide la suya después). Exige
+   * `confirmado === true`. Si el archivo no es válido no se guarda ninguno.
+   */
+  async importarPlantillas(texto: string, confirmado: true): Promise<ConfigProveedorIa[]> {
+    if (confirmado !== true) {
+      throw new ErrorWolf('ia.plantillas_sin_confirmar', 'Confirme la importación de plantillas.');
+    }
+    const plantillas = importarPlantillas(texto);
+    const existentes = await this.proveedores();
+    const ids = idsParaImportar(
+      plantillas,
+      existentes.map((p) => p.id),
+    );
+    const nuevos: ConfigProveedorIa[] = [];
+    for (const [i, p] of plantillas.entries()) {
+      const r = ConfigProveedorIaSchema.safeParse({ id: ids[i], ...p });
+      if (!r.success) throw errorIa('ia.plantillas_invalidas');
+      nuevos.push(r.data);
+    }
+    await this.d.modificarConfig((c) => {
+      for (const n of nuevos)
+        if (!c.ia.proveedores.some((x) => x.id === n.id)) c.ia.proveedores.push(n);
     });
     return this.proveedores();
   }

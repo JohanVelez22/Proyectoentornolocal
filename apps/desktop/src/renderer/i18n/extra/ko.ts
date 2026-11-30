@@ -44,6 +44,9 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'ia.plantillas_invalidas':
+        '템플릿 파일이 올바르지 않거나 있어서는 안 될 내용(키, 안전하지 않은 주소, 불필요한 필드)이 있습니다. 아무것도 가져오지 않았습니다.',
+      'ia.plantillas_sin_confirmar': '제공업체 템플릿을 가져올지 확인하세요.',
       'conversor.rango_invalido':
         '입력한 페이지가 올바르지 않습니다. 문서 안의 번호를 1-3, 5처럼 입력하세요.',
       'conversor.pocos_pdf': '합치려면 PDF가 2~50개 필요합니다.',
@@ -590,6 +593,21 @@ export const koExtra: TextosParciales = {
     compartirIr: '임시 링크로 폴더 또는 파일 공유',
   },
   ia: {
+    plantillas: {
+      exportar: '템플릿 내보내기',
+      importar: '템플릿 가져오기',
+      exportado: (n: number) => `템플릿을 복사했습니다(${n}). 키는 포함되지 않습니다.`,
+      titulo: '제공업체 템플릿 가져오기',
+      pegar: '내보낸 텍스트를 여기에 붙여넣으세요',
+      revisar: '검토',
+      sinClaves:
+        '템플릿에는 키가 없습니다. 각 제공업체가 자신의 키를 요청합니다. 파일에 이상한 내용(키, 안전하지 않은 주소)이 있으면 전체가 거부됩니다.',
+      importarN: (n: number) => `${n}개 가져오기`,
+      importado: (n: number) => `${n}개를 가져왔습니다(키 없음: 각각 키를 추가하세요).`,
+    },
+    dialogo: {
+      avanzado: '고급',
+    },
     guia: {
       titulo: '빠른 안내: 클라우드 AI',
       queEs:

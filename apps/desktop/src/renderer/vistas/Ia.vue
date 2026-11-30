@@ -44,6 +44,7 @@ import ConectarAsistentes from './ConectarAsistentes.vue';
 import PestanaCombos from '../componentes/PestanaCombos.vue';
 import PestanaReglas from '../componentes/PestanaReglas.vue';
 import DialogoEnvIa from '../componentes/DialogoEnvIa.vue';
+import DialogoImportarPlantillas from '../componentes/DialogoImportarPlantillas.vue';
 import DialogoProveedorIa from '../componentes/DialogoProveedorIa.vue';
 import GuiaNube from '../componentes/GuiaNube.vue';
 import IlustracionVacia from '../componentes/IlustracionVacia.vue';
@@ -111,6 +112,15 @@ onMounted(() => {
 
 // ---- IA en la nube ----
 const dialogoProveedor = ref(false);
+const dialogoPlantillas = ref(false);
+
+/** Copia las plantillas de los proveedores (sin ids ni claves) al portapapeles (G2i). */
+async function exportarPlantillas(): Promise<void> {
+  const texto = await ejecutar('plantillas-exportar', () => api().ia.plantillasExportar());
+  if (texto === undefined) return;
+  await ejecutar('plantillas-copiar', () => api().sistema.copiar(texto));
+  message.success(tn.plantillas.exportado(ia.proveedores?.length ?? 0));
+}
 const enEdicion = ref<ProveedorIaPublico | null>(null);
 const dialogoEnv = ref(false);
 const paraEnv = ref<ProveedorIaPublico | null>(null);
@@ -513,6 +523,19 @@ const filasConexion = computed(() => [
       <section class="nube" :aria-busy="ia.proveedores === null">
         <header class="cabeza">
           <h2>{{ tn.nube.titulo }}</h2>
+          <NButton
+            size="small"
+            secondary
+            class="empuja"
+            :disabled="!ia.proveedores?.length"
+            data-exportar
+            @click="exportarPlantillas"
+          >
+            {{ tn.plantillas.exportar }}
+          </NButton>
+          <NButton size="small" secondary data-importar @click="dialogoPlantillas = true">
+            {{ tn.plantillas.importar }}
+          </NButton>
           <NButton size="small" type="primary" secondary class="agregar" @click="nuevoProveedor">
             <template #icon
               ><NIcon><Add /></NIcon
@@ -555,6 +578,7 @@ const filasConexion = computed(() => [
           />
         </div>
       </section>
+      <DialogoImportarPlantillas v-model:show="dialogoPlantillas" />
       <DialogoProveedorIa
         v-model:show="dialogoProveedor"
         :proveedor="enEdicion"
@@ -982,7 +1006,7 @@ const filasConexion = computed(() => [
   gap: 12px;
   margin-bottom: 28px;
 }
-.agregar {
+.empuja {
   margin-left: auto;
 }
 .tarjetas {

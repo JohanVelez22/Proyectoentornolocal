@@ -258,6 +258,10 @@ const api: ApiEntorno = {
     guardarProveedor: (proveedor, confirmarCambioUrl) =>
       invocar('ia.guardarProveedor', proveedor, confirmarCambioUrl),
     borrarProveedor: (id, opciones) => invocar('ia.borrarProveedor', id, opciones),
+    plantillasExportar: () => invocar('ia.plantillasExportar'),
+    plantillasVistaPrevia: (texto) => invocar('ia.plantillasVistaPrevia', texto),
+    plantillasImportar: (texto, confirmacion) =>
+      invocar('ia.plantillasImportar', texto, confirmacion),
     guardarClave: (id, clave) => invocar('ia.guardarClave', id, clave),
     borrarClave: (id, opciones) => invocar('ia.borrarClave', id, opciones),
     estadoClave: (id) => invocar('ia.estadoClave', id),

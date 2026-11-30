@@ -2577,12 +2577,12 @@ export const de: TextosParciales = {
       presetOtro: 'Anderer',
       documentacion: 'Dokumentation ansehen',
       nombre: 'Name',
-      urlBase: 'Basis-URL',
+      urlBase: 'Dienstadresse (leer lassen, um die offizielle zu verwenden)',
       urlAyuda:
-        'Leer = die offizielle URL. Nur https:// oder http:// an 127.0.0.1 bzw. [::1] (LM Studio).',
+        'Nur https:// oder http:// zu Ihrem eigenen Rechner (127.0.0.1). Leer bleibt die offizielle Adresse des Anbieters.',
       urlObligatoria: 'Geben Sie die Basis-URL des kompatiblen Anbieters ein.',
-      modelo: 'Standardmodell (optional)',
-      modeloAyuda: 'Wird im .env-Block (AI_MODEL) und für die Testnachricht verwendet.',
+      modelo: 'Modell (optional)',
+      modeloAyuda: 'Leer wird das Standardmodell des Anbieters verwendet.',
       clave: 'API-Schlüssel',
       claveNueva: 'Schlüssel einfügen',
       claveGuardada: (final: string) =>

@@ -101,6 +101,9 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'ia.plantillas_invalidas':
+        'The templates file is not valid or contains something it should not (a key, an unsafe address or extra fields): nothing was imported.',
+      'ia.plantillas_sin_confirmar': 'Confirm that you want to import the provider templates.',
       'conversor.rango_invalido':
         'The pages you entered are not valid: use numbers within the document, such as 1-3, 5.',
       'conversor.pocos_pdf': 'You need between 2 and 50 PDFs to merge.',
@@ -2937,6 +2940,18 @@ export const en: Textos = {
       'The web inboxes only answer on 127.0.0.1, but while a catcher is running a malicious web page could try to read your inbox (DNS rebinding). smtp4dev and Papercut reject foreign Host headers; Mailpit serves its inbox under a secret path unique to this computer (WolfCore Dev opens that address for you); Inbucket has no protection at all: stop it when you are not using it.',
   },
   ia: {
+    plantillas: {
+      exportar: 'Export templates',
+      importar: 'Import templates',
+      exportado: (n: number) => `Templates copied (${n}), without keys.`,
+      titulo: 'Import provider templates',
+      pegar: 'Paste the text you exported here',
+      revisar: 'Review',
+      sinClaves:
+        'Templates carry no keys: each provider will ask for its own. If the file contains anything odd (a key, an unsafe address), it is rejected as a whole.',
+      importarN: (n: number) => `Import ${n}`,
+      importado: (n: number) => `${n} imported (no keys: add each one’s key).`,
+    },
     guia: {
       titulo: 'Quick guide: cloud AI',
       queEs:
@@ -3029,6 +3044,7 @@ export const en: Textos = {
       enviar: 'Send the message',
     },
     dialogo: {
+      avanzado: 'Advanced',
       nuevo: 'Add AI provider',
       editar: (nombre: string) => `Edit ${nombre}`,
       tipo: 'Type',
@@ -3037,12 +3053,12 @@ export const en: Textos = {
       presetOtro: 'Other',
       documentacion: 'View documentation',
       nombre: 'Name',
-      urlBase: 'Base URL',
+      urlBase: 'Service address (leave empty to use the official one)',
       urlAyuda:
-        'Empty = the official one. Only https://, or http:// to 127.0.0.1 or [::1] (LM Studio).',
+        'Only https://, or http:// to your own computer (127.0.0.1). If left empty, the provider’s official address is used.',
       urlObligatoria: 'Enter the base URL of the compatible provider.',
-      modelo: 'Default model (optional)',
-      modeloAyuda: 'Used in the .env block (AI_MODEL) and in the test message.',
+      modelo: 'Model (optional)',
+      modeloAyuda: 'If left empty, the provider’s default model is used.',
       clave: 'API key',
       claveNueva: 'Paste the key',
       claveGuardada: (final: string) =>

@@ -59,6 +59,8 @@ const modelo = ref('');
 /** Solo vive mientras el diálogo está abierto; se vacía al guardar o cerrar. */
 const clave = ref('');
 const intentado = ref(false);
+/** «Avanzado» (dirección del servicio y modelo) se abre solo si ya hay algo escrito al editar. */
+const avanzadoAbierto = ref(false);
 
 const editando = computed(() => props.proveedor !== null);
 const opcionesTipo = computed<SelectOption[]>(() =>
@@ -90,6 +92,7 @@ watch(mostrar, (v) => {
   nombre.value = p?.nombre ?? textos.ia.tipos['openai'] ?? 'OpenAI';
   urlBase.value = p?.urlBase ?? '';
   modelo.value = p?.modelo ?? '';
+  avanzadoAbierto.value = !!p && (!!p.urlBase || !!p.modelo);
   preset.value = null;
   // Una plantilla de la guía: proveedor compatible ya relleno (solo falta la clave).
   const inicial = props.presetInicial;
@@ -226,6 +229,7 @@ function borrarClave(): void {
         <NInput v-model:value="nombre" :maxlength="60" :placeholder="conEj('OpenRouter')" />
       </NFormItem>
       <NFormItem
+        v-if="tipo === 'compatible'"
         :label="t.urlBase"
         :feedback="intentado && errorUrl ? errorUrl : t.urlAyuda"
         :validation-status="intentado && errorUrl ? 'error' : undefined"
@@ -234,18 +238,6 @@ function borrarClave(): void {
           v-model:value="urlBase"
           :maxlength="500"
           :placeholder="placeholderUrl"
-          :input-props="{ spellcheck: false, autocomplete: 'off' }"
-          class="mono"
-        />
-      </NFormItem>
-      <NAlert v-if="hostPrivado" type="warning" :show-icon="false" class="aviso-host">
-        {{ textos.iaProyecto.hostPrivado }}
-      </NAlert>
-      <NFormItem :label="t.modelo" :feedback="t.modeloAyuda">
-        <NInput
-          v-model:value="modelo"
-          :maxlength="200"
-          :placeholder="conEj('gpt-4o-mini')"
           :input-props="{ spellcheck: false, autocomplete: 'off' }"
           class="mono"
         />
@@ -274,6 +266,41 @@ function borrarClave(): void {
         </NInput>
       </NFormItem>
       <p v-if="enmascarada" class="ayuda">{{ t.claveAyuda }}</p>
+      <!-- Lo que casi nunca hace falta tocar (G2i): dirección del servicio y modelo. -->
+      <details
+        class="avanzado"
+        data-avanzado
+        :open="avanzadoAbierto"
+        @toggle="avanzadoAbierto = ($event.target as HTMLDetailsElement).open"
+      >
+        <summary>{{ t.avanzado }}</summary>
+        <NFormItem
+          v-if="tipo !== 'compatible'"
+          :label="t.urlBase"
+          :feedback="intentado && errorUrl ? errorUrl : t.urlAyuda"
+          :validation-status="intentado && errorUrl ? 'error' : undefined"
+        >
+          <NInput
+            v-model:value="urlBase"
+            :maxlength="500"
+            :placeholder="placeholderUrl"
+            :input-props="{ spellcheck: false, autocomplete: 'off' }"
+            class="mono"
+          />
+        </NFormItem>
+        <NAlert v-if="hostPrivado" type="warning" :show-icon="false" class="aviso-host">
+          {{ textos.iaProyecto.hostPrivado }}
+        </NAlert>
+        <NFormItem :label="t.modelo" :feedback="t.modeloAyuda">
+          <NInput
+            v-model:value="modelo"
+            :maxlength="200"
+            :placeholder="conEj('gpt-4o-mini')"
+            :input-props="{ spellcheck: false, autocomplete: 'off' }"
+            class="mono"
+          />
+        </NFormItem>
+      </details>
       <button type="submit" hidden />
     </NForm>
     <template #footer>
@@ -297,6 +324,15 @@ function borrarClave(): void {
 </template>
 
 <style scoped>
+.avanzado {
+  margin-bottom: var(--wc-esp-3);
+}
+.avanzado summary {
+  cursor: pointer;
+  margin-bottom: var(--wc-esp-2);
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+}
 .aviso-host {
   margin-bottom: var(--wc-esp-3);
 }

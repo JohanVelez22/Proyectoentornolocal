@@ -126,3 +126,33 @@ describe('G2a: disco en la cabecera', () => {
     }
   });
 });
+
+describe('G2i: IA › Nube en lenguaje simple y plantillas', () => {
+  it('la dirección del servicio y el modelo van en «Avanzado» (la dirección sigue visible si es obligatoria)', () => {
+    const d = fuente('componentes', 'DialogoProveedorIa.vue');
+    const avanzado = d.slice(d.indexOf('data-avanzado'), d.indexOf('</details>'));
+    expect(avanzado).toContain('t.modelo');
+    expect(avanzado).toContain('t.urlBase');
+    expect(avanzado).toContain('v-if="tipo !== \'compatible\'"');
+    expect(d.slice(0, d.indexOf('data-avanzado'))).toContain('v-if="tipo === \'compatible\'"');
+  });
+  it('los textos dicen lo de la dirección vacía y el modelo predeterminado en los 16 idiomas', async () => {
+    const { diccionarios } = await import('../src/renderer/i18n');
+    expect(diccionarios.es.ia.dialogo.urlBase).toBe(
+      'Dirección del servicio (déjala vacía para usar la oficial)',
+    );
+    expect(diccionarios.es.ia.dialogo.modeloAyuda).toContain('predeterminado del proveedor');
+    for (const [id, d] of Object.entries(diccionarios)) {
+      expect(d.ia.dialogo.avanzado, id).toBeTruthy();
+      expect(d.ia.dialogo.urlBase, id).not.toBe('URL base');
+      expect(d.ia.plantillas.importarN(2), id).toContain('2');
+      expect(d.errores.codigos['ia.plantillas_invalidas'], id).toBeTruthy();
+    }
+  });
+  it('importar pide revisar primero y confirmar después; exportar copia sin ids', () => {
+    const d = fuente('componentes', 'DialogoImportarPlantillas.vue');
+    expect(d.indexOf('plantillasVistaPrevia')).toBeLessThan(d.indexOf('plantillasImportar'));
+    expect(d).toContain('plantillasImportar(texto.value, true)');
+    expect(fuente('vistas', 'Ia.vue')).toContain('plantillasExportar');
+  });
+});

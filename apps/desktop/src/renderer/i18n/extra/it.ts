@@ -49,6 +49,9 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'ia.plantillas_invalidas':
+        'Il file di modelli non è valido o contiene ciò che non dovrebbe (una chiave, un indirizzo non sicuro o campi in più): non è stato importato nulla.',
+      'ia.plantillas_sin_confirmar': 'Conferma di voler importare i modelli di provider.',
       'conversor.rango_invalido':
         'Le pagine indicate non sono valide: usa numeri presenti nel documento, ad esempio 1-3, 5.',
       'conversor.pocos_pdf': 'Servono da 2 a 50 PDF da unire.',
@@ -629,6 +632,21 @@ export const itExtra: TextosParciales = {
     compartirIr: 'Condividi una cartella o un file con un link temporaneo',
   },
   ia: {
+    plantillas: {
+      exportar: 'Esporta modelli',
+      importar: 'Importa modelli',
+      exportado: (n: number) => `Modelli copiati (${n}), senza chiavi.`,
+      titulo: 'Importa modelli di provider',
+      pegar: 'Incolla qui il testo esportato',
+      revisar: 'Verifica',
+      sinClaves:
+        'I modelli non contengono chiavi: ogni provider chiederà la sua. Se il file contiene qualcosa di strano (una chiave, un indirizzo non sicuro), viene rifiutato per intero.',
+      importarN: (n: number) => `Importa ${n}`,
+      importado: (n: number) => `${n} importati (senza chiave: aggiungi quella di ciascuno).`,
+    },
+    dialogo: {
+      avanzado: 'Avanzate',
+    },
     guia: {
       titulo: 'Guida rapida: IA nel cloud',
       queEs:

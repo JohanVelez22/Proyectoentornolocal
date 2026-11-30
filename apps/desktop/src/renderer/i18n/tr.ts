@@ -2467,12 +2467,12 @@ export const tr: TextosParciales = {
       presetOtro: 'Diğer',
       documentacion: 'Belgeleri gör',
       nombre: 'Ad',
-      urlBase: 'Temel URL',
+      urlBase: 'Hizmet adresi (resmî adresi kullanmak için boş bırakın)',
       urlAyuda:
-        'Boş = resmi adres. Yalnızca https:// veya 127.0.0.1 / [::1] için http:// (LM Studio).',
+        'Yalnızca https:// veya kendi bilgisayarınıza http:// (127.0.0.1). Boş bırakılırsa sağlayıcının resmî adresi kullanılır.',
       urlObligatoria: 'Uyumlu sağlayıcının temel URL’sini yazın.',
-      modelo: 'Varsayılan model (isteğe bağlı)',
-      modeloAyuda: '.env bloğunda (AI_MODEL) ve test mesajında kullanılır.',
+      modelo: 'Model (isteğe bağlı)',
+      modeloAyuda: 'Boş bırakılırsa sağlayıcının varsayılan modeli kullanılır.',
       clave: 'API anahtarı',
       claveNueva: 'Anahtarı yapıştırın',
       claveGuardada: (final: string) =>

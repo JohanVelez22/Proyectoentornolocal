@@ -45,6 +45,10 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'ia.plantillas_invalidas':
+        'テンプレートファイルが無効か、不要なもの（キー、安全でないアドレス、余分な項目）を含んでいます。何もインポートされませんでした。',
+      'ia.plantillas_sin_confirmar':
+        'プロバイダーのテンプレートをインポートすることを確認してください。',
       'conversor.rango_invalido':
         '指定したページが正しくありません。文書内の番号を 1-3, 5 のように指定してください。',
       'conversor.pocos_pdf': '結合には 2～50 個の PDF が必要です。',
@@ -610,6 +614,22 @@ export const jaExtra: TextosParciales = {
     compartirIr: 'フォルダーまたはファイルを一時リンクで共有',
   },
   ia: {
+    plantillas: {
+      exportar: 'テンプレートをエクスポート',
+      importar: 'テンプレートをインポート',
+      exportado: (n: number) => `テンプレートをコピーしました（${n}）。キーは含まれません。`,
+      titulo: 'プロバイダーのテンプレートをインポート',
+      pegar: 'エクスポートしたテキストをここに貼り付けます',
+      revisar: '確認',
+      sinClaves:
+        'テンプレートにはキーが含まれません。各プロバイダーが自分のキーを求めます。ファイルに不審なもの（キー、安全でないアドレス）があれば、全体が拒否されます。',
+      importarN: (n: number) => `${n} 件をインポート`,
+      importado: (n: number) =>
+        `${n} 件をインポートしました（キーなし：各自のキーを追加してください）。`,
+    },
+    dialogo: {
+      avanzado: '詳細設定',
+    },
     guia: {
       titulo: 'クイックガイド: クラウド AI',
       queEs:

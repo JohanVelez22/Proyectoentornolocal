@@ -106,6 +106,10 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'ia.plantillas_invalidas':
+        'Le fichier de modèles n’est pas valide ou contient ce qu’il ne devrait pas (une clé, une adresse peu sûre ou des champs en trop) : rien n’a été importé.',
+      'ia.plantillas_sin_confirmar':
+        'Confirmez que vous voulez importer les modèles de fournisseur.',
       'conversor.rango_invalido':
         'Les pages indiquées ne sont pas valides : utilisez des numéros du document, comme 1-3, 5.',
       'conversor.pocos_pdf': 'Il faut entre 2 et 50 PDF à fusionner.',
@@ -3048,6 +3052,18 @@ export const fr: Textos = {
       "Les boîtes web ne répondent que sur 127.0.0.1, mais tant qu'un capteur est actif une page web malveillante pourrait tenter de lire votre boîte (DNS rebinding). smtp4dev et Papercut rejettent les en-têtes Host étrangers ; Mailpit sert sa boîte sous un chemin secret propre à cet ordinateur (WolfCore Dev ouvre cette adresse pour vous) ; Inbucket n'a aucune protection : arrêtez-le quand vous ne l'utilisez pas.",
   },
   ia: {
+    plantillas: {
+      exportar: 'Exporter les modèles',
+      importar: 'Importer des modèles',
+      exportado: (n: number) => `Modèles copiés (${n}), sans clés.`,
+      titulo: 'Importer des modèles de fournisseur',
+      pegar: 'Collez ici le texte exporté',
+      revisar: 'Vérifier',
+      sinClaves:
+        'Les modèles ne contiennent pas de clés : chaque fournisseur demandera la sienne. Si le fichier contient quelque chose de louche (une clé, une adresse peu sûre), il est rejeté en entier.',
+      importarN: (n: number) => `Importer ${n}`,
+      importado: (n: number) => `${n} importés (sans clé : ajoutez celle de chacun).`,
+    },
     guia: {
       titulo: 'Guide rapide : l’IA dans le cloud',
       queEs:
@@ -3142,6 +3158,7 @@ export const fr: Textos = {
       enviar: 'Envoyer le message',
     },
     dialogo: {
+      avanzado: 'Avancé',
       nuevo: 'Ajouter un fournisseur d’IA',
       editar: (nombre: string) => `Modifier ${nombre}`,
       tipo: 'Type',
@@ -3150,12 +3167,12 @@ export const fr: Textos = {
       presetOtro: 'Autre',
       documentacion: 'Voir la documentation',
       nombre: 'Nom',
-      urlBase: 'URL de base',
+      urlBase: 'Adresse du service (laissez vide pour utiliser l’officielle)',
       urlAyuda:
-        'Vide = l’officielle. Uniquement https://, ou http:// vers 127.0.0.1 ou [::1] (LM Studio).',
+        'Uniquement https://, ou http:// vers votre propre ordinateur (127.0.0.1). Vide, l’adresse officielle du fournisseur est utilisée.',
       urlObligatoria: 'Saisissez l’URL de base du fournisseur compatible.',
-      modelo: 'Modèle par défaut (facultatif)',
-      modeloAyuda: 'Utilisé dans le bloc .env (AI_MODEL) et dans le message de test.',
+      modelo: 'Modèle (facultatif)',
+      modeloAyuda: 'Vide, le modèle par défaut du fournisseur est utilisé.',
       clave: 'Clé d’API',
       claveNueva: 'Collez la clé',
       claveGuardada: (final: string) =>

@@ -105,6 +105,9 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'ia.plantillas_invalidas':
+        'O arquivo de predefinições não é válido ou traz algo indevido (uma chave, um endereço inseguro ou campos a mais): nada foi importado.',
+      'ia.plantillas_sin_confirmar': 'Confirme que quer importar as predefinições de provedor.',
       'conversor.rango_invalido':
         'As páginas indicadas não são válidas: use números dentro do documento, como 1-3, 5.',
       'conversor.pocos_pdf': 'São necessários entre 2 e 50 PDFs para unir.',
@@ -2964,6 +2967,18 @@ export const pt: Textos = {
       'As caixas web só respondem em 127.0.0.1, mas enquanto um capturador está ligado uma página web maliciosa pode tentar ler a sua caixa (DNS rebinding). O smtp4dev e o Papercut rejeitam cabeçalhos Host alheios; o Mailpit serve a caixa sob um caminho secreto próprio deste computador (o WolfCore Dev abre esse endereço por você); o Inbucket não tem nenhuma proteção: desligue-o quando não o usar.',
   },
   ia: {
+    plantillas: {
+      exportar: 'Exportar predefinições',
+      importar: 'Importar predefinições',
+      exportado: (n: number) => `Predefinições copiadas (${n}), sem chaves.`,
+      titulo: 'Importar predefinições de provedor',
+      pegar: 'Cole aqui o texto que você exportou',
+      revisar: 'Revisar',
+      sinClaves:
+        'As predefinições não levam chaves: cada provedor pedirá a sua. Se o arquivo trouxer algo estranho (uma chave, um endereço inseguro), é rejeitado por inteiro.',
+      importarN: (n: number) => `Importar ${n}`,
+      importado: (n: number) => `${n} importadas (sem chave: informe a de cada uma).`,
+    },
     guia: {
       titulo: 'Guia rápido: IA na nuvem',
       queEs:
@@ -3056,6 +3071,7 @@ export const pt: Textos = {
       enviar: 'Enviar a mensagem',
     },
     dialogo: {
+      avanzado: 'Avançado',
       nuevo: 'Adicionar provedor de IA',
       editar: (nombre: string) => `Editar ${nombre}`,
       tipo: 'Tipo',
@@ -3064,12 +3080,12 @@ export const pt: Textos = {
       presetOtro: 'Outro',
       documentacion: 'Ver documentação',
       nombre: 'Nome',
-      urlBase: 'URL base',
+      urlBase: 'Endereço do serviço (deixe vazio para usar o oficial)',
       urlAyuda:
-        'Vazia = a oficial. Somente https://, ou http:// para 127.0.0.1 ou [::1] (LM Studio).',
+        'Apenas https://, ou http:// para o seu próprio computador (127.0.0.1). Se ficar vazio, usa-se o endereço oficial do provedor.',
       urlObligatoria: 'Digite a URL base do provedor compatível.',
-      modelo: 'Modelo padrão (opcional)',
-      modeloAyuda: 'É usado no bloco .env (AI_MODEL) e na mensagem de teste.',
+      modelo: 'Modelo (opcional)',
+      modeloAyuda: 'Se ficar vazio, usa-se o modelo padrão do provedor.',
       clave: 'Chave de API',
       claveNueva: 'Cole a chave',
       claveGuardada: (final: string) =>

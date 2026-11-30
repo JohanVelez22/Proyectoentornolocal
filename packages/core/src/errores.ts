@@ -666,6 +666,8 @@ export const PARAMETROS_ERROR = {
   'ia.reglas_demasiado_grande': ['archivo'],
   'ia.combo_invalido': [],
   'ia.combo_no_existe': [],
+  'ia.plantillas_invalidas': [],
+  'ia.plantillas_sin_confirmar': [],
   'ia.combo_sin_confirmar': [],
   'ia.combo_datos_sensibles': [],
   'ia.combo_cambio': [],

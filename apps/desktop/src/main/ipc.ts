@@ -1408,6 +1408,20 @@ const TABLA: Record<RutaIpc, Manejador> = {
     });
     return proveedoresPublicos(n, s);
   },
+  // Plantillas de proveedor (G2i): sin claves; el archivo se valida a fondo y exige confirmación.
+  'ia.plantillasExportar': (n) => n.ia.exportarPlantillas(),
+  'ia.plantillasVistaPrevia': (n, _s, texto) =>
+    n.ia.previsualizarPlantillas(textoLibre(texto, 1, 65536, 'texto')),
+  'ia.plantillasImportar': async (n, s, texto, confirmacion) => {
+    if (confirmacion !== true) {
+      throw new ErrorWolf(
+        'ia.plantillas_sin_confirmar',
+        'Confirme que quiere importar las plantillas de proveedor.',
+      );
+    }
+    await n.ia.importarPlantillas(textoLibre(texto, 1, 65536, 'texto'), true);
+    return proveedoresPublicos(n, s);
+  },
   'ia.borrarProveedor': async (n, s, id, opciones) => {
     const p = idProveedorIa(id);
     const o = opcionesBorrarClaveIa(opciones);

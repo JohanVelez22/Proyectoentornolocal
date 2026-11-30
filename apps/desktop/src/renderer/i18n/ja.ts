@@ -2512,12 +2512,12 @@ export const ja: TextosParciales = {
       presetOtro: 'その他',
       documentacion: 'ドキュメントを見る',
       nombre: '名前',
-      urlBase: 'ベースURL',
+      urlBase: 'サービスのアドレス（空欄なら公式のものを使用）',
       urlAyuda:
-        '空欄 = 公式URL。https:// のみ、または 127.0.0.1 / [::1] 向け http:// (LM Studio)。',
+        'https://、または自分のPC宛ての http://（127.0.0.1）のみ。空欄の場合はプロバイダーの公式アドレスを使います。',
       urlObligatoria: '互換プロバイダーのベースURLを入力してください。',
-      modelo: '既定のモデル（任意）',
-      modeloAyuda: '.env ブロック (AI_MODEL) とテストメッセージで使用されます。',
+      modelo: 'モデル（任意）',
+      modeloAyuda: '空欄の場合はプロバイダーの既定モデルを使います。',
       clave: 'API キー',
       claveNueva: 'キーを貼り付け',
       claveGuardada: (final: string) =>

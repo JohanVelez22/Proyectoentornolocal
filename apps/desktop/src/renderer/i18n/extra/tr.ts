@@ -48,6 +48,9 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'ia.plantillas_invalidas':
+        'Şablon dosyası geçerli değil veya olmaması gereken bir şey içeriyor (anahtar, güvensiz adres ya da fazla alanlar): hiçbir şey içe aktarılmadı.',
+      'ia.plantillas_sin_confirmar': 'Sağlayıcı şablonlarını içe aktarmak istediğinizi onaylayın.',
       'conversor.rango_invalido':
         'Girilen sayfalar geçerli değil: belge içindeki sayıları kullanın, örneğin 1-3, 5.',
       'conversor.pocos_pdf': 'Birleştirmek için 2 ile 50 arasında PDF gerekir.',
@@ -600,6 +603,21 @@ export const trExtra: TextosParciales = {
     compartirIr: 'Bir klasörü veya dosyayı geçici bir bağlantıyla paylaş',
   },
   ia: {
+    plantillas: {
+      exportar: 'Şablonları dışa aktar',
+      importar: 'Şablonları içe aktar',
+      exportado: (n: number) => `Şablonlar kopyalandı (${n}), anahtarsız.`,
+      titulo: 'Sağlayıcı şablonlarını içe aktar',
+      pegar: 'Dışa aktardığınız metni buraya yapıştırın',
+      revisar: 'İncele',
+      sinClaves:
+        'Şablonlarda anahtar bulunmaz: her sağlayıcı kendi anahtarını ister. Dosyada tuhaf bir şey (anahtar, güvensiz adres) varsa bütünüyle reddedilir.',
+      importarN: (n: number) => `${n} içe aktar`,
+      importado: (n: number) => `${n} içe aktarıldı (anahtarsız: her birine anahtarını ekleyin).`,
+    },
+    dialogo: {
+      avanzado: 'Gelişmiş',
+    },
     guia: {
       titulo: 'Hızlı rehber: bulutta yapay zekâ',
       queEs:

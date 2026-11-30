@@ -44,6 +44,9 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'ia.plantillas_invalidas':
+        '模板文件无效或含有不应出现的内容（密钥、不安全地址或多余字段）：未导入任何内容。',
+      'ia.plantillas_sin_confirmar': '请确认要导入提供商模板。',
       'conversor.rango_invalido': '输入的页码无效：请使用文档范围内的数字，例如 1-3, 5。',
       'conversor.pocos_pdf': '合并需要 2 到 50 个 PDF。',
       'herramientas.fuente_no_es_tuya': '该字体未为你的用户安装：只能移除用户字体。',
@@ -518,6 +521,21 @@ export const zhExtra: TextosParciales = {
     compartirIr: '通过临时链接共享文件夹或文件',
   },
   ia: {
+    plantillas: {
+      exportar: '导出模板',
+      importar: '导入模板',
+      exportado: (n: number) => `已复制模板（${n}），不含密钥。`,
+      titulo: '导入提供商模板',
+      pegar: '在此粘贴导出的文本',
+      revisar: '检查',
+      sinClaves:
+        '模板不含密钥：每个提供商会各自要求密钥。如果文件含有可疑内容（密钥、不安全地址），将整体拒绝。',
+      importarN: (n: number) => `导入 ${n} 个`,
+      importado: (n: number) => `已导入 ${n} 个（无密钥：请为每个添加密钥）。`,
+    },
+    dialogo: {
+      avanzado: '高级',
+    },
     pestanas: { etiqueta: 'AI 分区', agentes: '智能体', nube: '云端', local: '本地模型' },
     guia: {
       titulo: '快速指南：云端 AI',

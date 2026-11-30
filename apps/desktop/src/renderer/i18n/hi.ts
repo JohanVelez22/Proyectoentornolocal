@@ -2417,11 +2417,12 @@ export const hi: TextosParciales = {
       presetOtro: 'अन्य',
       documentacion: 'दस्तावेज़ देखें',
       nombre: 'नाम',
-      urlBase: 'बेस URL',
-      urlAyuda: 'खाली = आधिकारिक। केवल https://, या 127.0.0.1 अथवा [::1] (LM Studio) के लिए http://।',
+      urlBase: 'सेवा का पता (आधिकारिक पता इस्तेमाल करने के लिए खाली छोड़ें)',
+      urlAyuda:
+        'केवल https://, या अपने कंप्यूटर की ओर http:// (127.0.0.1)। खाली रहने पर प्रदाता का आधिकारिक पता इस्तेमाल होता है।',
       urlObligatoria: 'संगत प्रदाता का बेस URL दर्ज करें।',
-      modelo: 'डिफ़ॉल्ट मॉडल (वैकल्पिक)',
-      modeloAyuda: '.env ब्लॉक (AI_MODEL) और परीक्षण संदेश में उपयोग होता है।',
+      modelo: 'मॉडल (वैकल्पिक)',
+      modeloAyuda: 'खाली रहने पर प्रदाता का डिफ़ॉल्ट मॉडल इस्तेमाल होता है।',
       clave: 'API कुंजी',
       claveNueva: 'कुंजी पेस्ट करें',
       claveGuardada: (final: string) =>

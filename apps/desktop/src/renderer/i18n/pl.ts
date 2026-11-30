@@ -2560,12 +2560,12 @@ export const pl: TextosParciales = {
       presetOtro: 'Inny',
       documentacion: 'Zobacz dokumentację',
       nombre: 'Nazwa',
-      urlBase: 'Bazowy adres URL',
+      urlBase: 'Adres usługi (zostaw puste, aby użyć oficjalnego)',
       urlAyuda:
-        'Puste = oficjalny adres. Wyłącznie https:// lub http:// dla 127.0.0.1 albo [::1] (LM Studio).',
+        'Tylko https:// lub http:// do własnego komputera (127.0.0.1). Puste = oficjalny adres dostawcy.',
       urlObligatoria: 'Proszę wpisać bazowy adres URL zgodnego dostawcy.',
-      modelo: 'Domyślny model (opcjonalnie)',
-      modeloAyuda: 'Używany w bloku .env (AI_MODEL) oraz w wiadomości testowej.',
+      modelo: 'Model (opcjonalnie)',
+      modeloAyuda: 'Puste = domyślny model dostawcy.',
       clave: 'Klucz API',
       claveNueva: 'Proszę wkleić klucz',
       claveGuardada: (final: string) =>

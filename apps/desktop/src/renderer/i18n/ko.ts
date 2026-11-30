@@ -2474,12 +2474,12 @@ export const ko: TextosParciales = {
       presetOtro: '기타',
       documentacion: '문서 보기',
       nombre: '이름',
-      urlBase: '기본 URL',
+      urlBase: '서비스 주소(비워 두면 공식 주소 사용)',
       urlAyuda:
-        '비워 두면 공식 URL이 사용됩니다. https:// 또는 127.0.0.1 / [::1] 대상 http://(LM Studio)만 허용됩니다.',
+        'https:// 또는 내 컴퓨터로 향하는 http://(127.0.0.1)만 가능합니다. 비워 두면 제공업체의 공식 주소를 사용합니다.',
       urlObligatoria: '호환 공급자의 기본 URL을 입력하십시오.',
-      modelo: '기본 모델 (선택 사항)',
-      modeloAyuda: '.env 블록(AI_MODEL) 및 테스트 메시지에 사용됩니다.',
+      modelo: '모델(선택)',
+      modeloAyuda: '비워 두면 제공업체의 기본 모델을 사용합니다.',
       clave: 'API 키',
       claveNueva: '키를 붙여넣으십시오',
       claveGuardada: (final: string) =>

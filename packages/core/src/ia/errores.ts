@@ -98,6 +98,9 @@ const MENSAJES: Partial<Record<CodigoError, string>> = {
   'ia.combo_quita_clave':
     'El bloque de IA del .env trae una clave guardada: aplicar el combo la quitaría. Confirme aparte que quiere quitarla.',
   'ia.combo_no_existe': 'El combo ya no existe.',
+  'ia.plantillas_sin_confirmar': 'Confirme que quiere importar las plantillas de proveedor.',
+  'ia.plantillas_invalidas':
+    'El archivo de plantillas no es válido o trae algo que no debe (una clave, una dirección insegura o campos de más): no se importó nada.',
   'ia.combo_sin_confirmar': 'Confirme que quiere aplicar el combo al archivo .env del proyecto.',
 };
 

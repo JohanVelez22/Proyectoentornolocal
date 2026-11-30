@@ -2499,11 +2499,12 @@ export const id: TextosParciales = {
       presetOtro: 'Lainnya',
       documentacion: 'Lihat dokumentasi',
       nombre: 'Nama',
-      urlBase: 'URL dasar',
-      urlAyuda: 'Kosong = resmi. Hanya https://, atau http:// ke 127.0.0.1 atau [::1] (LM Studio).',
+      urlBase: 'Alamat layanan (kosongkan untuk memakai yang resmi)',
+      urlAyuda:
+        'Hanya https://, atau http:// ke komputer Anda sendiri (127.0.0.1). Jika kosong, dipakai alamat resmi penyedia.',
       urlObligatoria: 'Masukkan URL dasar penyedia yang kompatibel.',
-      modelo: 'Model default (opsional)',
-      modeloAyuda: 'Digunakan pada blok .env (AI_MODEL) dan pada pesan pengujian.',
+      modelo: 'Model (opsional)',
+      modeloAyuda: 'Jika kosong, dipakai model bawaan penyedia.',
       clave: 'Kunci API',
       claveNueva: 'Tempel kunci',
       claveGuardada: (final: string) =>

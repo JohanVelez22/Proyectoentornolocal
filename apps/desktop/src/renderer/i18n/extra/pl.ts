@@ -55,6 +55,9 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'ia.plantillas_invalidas':
+        'Plik szablonów jest nieprawidłowy lub zawiera coś niedozwolonego (klucz, niebezpieczny adres lub nadmiarowe pola): nic nie zaimportowano.',
+      'ia.plantillas_sin_confirmar': 'Potwierdź, że chcesz zaimportować szablony dostawców.',
       'conversor.rango_invalido':
         'Podane strony są nieprawidłowe: użyj numerów z dokumentu, na przykład 1-3, 5.',
       'conversor.pocos_pdf': 'Do połączenia potrzeba od 2 do 50 plików PDF.',
@@ -624,6 +627,21 @@ export const plExtra: TextosParciales = {
     compartirIr: 'Udostępnij folder lub plik tymczasowym linkiem',
   },
   ia: {
+    plantillas: {
+      exportar: 'Eksportuj szablony',
+      importar: 'Importuj szablony',
+      exportado: (n: number) => `Szablony skopiowane (${n}), bez kluczy.`,
+      titulo: 'Importuj szablony dostawców',
+      pegar: 'Wklej tutaj wyeksportowany tekst',
+      revisar: 'Sprawdź',
+      sinClaves:
+        'Szablony nie zawierają kluczy: każdy dostawca poprosi o własny. Jeśli plik zawiera coś podejrzanego (klucz, niebezpieczny adres), jest odrzucany w całości.',
+      importarN: (n: number) => `Importuj ${n}`,
+      importado: (n: number) => `Zaimportowano ${n} (bez kluczy: dodaj klucz każdego).`,
+    },
+    dialogo: {
+      avanzado: 'Zaawansowane',
+    },
     guia: {
       titulo: 'Krótki przewodnik: AI w chmurze',
       queEs:

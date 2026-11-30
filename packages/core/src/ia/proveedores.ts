@@ -85,6 +85,14 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     documentacion: 'https://api-docs.deepseek.com/',
   },
   {
+    // Ollama habla el protocolo de OpenAI en su propio puerto (la IA local de WolfCore Dev lo usa
+    // por su API nativa; esta plantilla es para quien lo quiere como un proveedor más).
+    nombre: 'Ollama',
+    urlBase: 'http://127.0.0.1:11434/v1',
+    documentacion: 'https://docs.ollama.com/api/openai-compatibility',
+    gratis: true,
+  },
+  {
     nombre: 'LM Studio',
     urlBase: 'http://127.0.0.1:1234/v1',
     documentacion: 'https://lmstudio.ai/docs/app/api/endpoints/openai',

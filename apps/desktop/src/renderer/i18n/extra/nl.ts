@@ -50,6 +50,9 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'ia.plantillas_invalidas':
+        'Het sjabloonbestand is ongeldig of bevat iets wat niet mag (een sleutel, een onveilig adres of extra velden): er is niets geïmporteerd.',
+      'ia.plantillas_sin_confirmar': 'Bevestig dat je de aanbiedersjablonen wilt importeren.',
       'conversor.rango_invalido':
         "De opgegeven pagina's zijn ongeldig: gebruik nummers binnen het document, zoals 1-3, 5.",
       'conversor.pocos_pdf': "Om samen te voegen zijn 2 tot 50 pdf's nodig.",
@@ -639,6 +642,21 @@ export const nlExtra: TextosParciales = {
     compartirIr: 'Een map of bestand delen met een tijdelijke link',
   },
   ia: {
+    plantillas: {
+      exportar: 'Sjablonen exporteren',
+      importar: 'Sjablonen importeren',
+      exportado: (n: number) => `Sjablonen gekopieerd (${n}), zonder sleutels.`,
+      titulo: 'Aanbiedersjablonen importeren',
+      pegar: 'Plak hier de geëxporteerde tekst',
+      revisar: 'Controleren',
+      sinClaves:
+        'Sjablonen bevatten geen sleutels: elke aanbieder vraagt om zijn eigen. Bevat het bestand iets raars (een sleutel, een onveilig adres), dan wordt het helemaal geweigerd.',
+      importarN: (n: number) => `${n} importeren`,
+      importado: (n: number) => `${n} geïmporteerd (zonder sleutel: voeg die van elk toe).`,
+    },
+    dialogo: {
+      avanzado: 'Geavanceerd',
+    },
     guia: {
       titulo: 'Beknopte gids: AI in de cloud',
       queEs:

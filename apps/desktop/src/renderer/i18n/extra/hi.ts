@@ -46,6 +46,9 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'ia.plantillas_invalidas':
+        'टेम्पलेट फ़ाइल मान्य नहीं है या उसमें अनुचित चीज़ें हैं (कुंजी, असुरक्षित पता या अतिरिक्त फ़ील्ड): कुछ भी आयात नहीं हुआ।',
+      'ia.plantillas_sin_confirmar': 'पुष्टि करें कि आप प्रदाता टेम्पलेट आयात करना चाहते हैं।',
       'conversor.rango_invalido': 'दिए गए पेज मान्य नहीं हैं: दस्तावेज़ के भीतर की संख्याएँ दें, जैसे 1-3, 5।',
       'conversor.pocos_pdf': 'जोड़ने के लिए 2 से 50 PDF चाहिए।',
       'herramientas.fuente_no_es_tuya':
@@ -565,6 +568,21 @@ export const hiExtra: TextosParciales = {
     compartirIr: 'किसी फ़ोल्डर या फ़ाइल को अस्थायी लिंक से साझा करें',
   },
   ia: {
+    plantillas: {
+      exportar: 'टेम्पलेट निर्यात करें',
+      importar: 'टेम्पलेट आयात करें',
+      exportado: (n: number) => `टेम्पलेट कॉपी किए गए (${n}), बिना कुंजियों के।`,
+      titulo: 'प्रदाता टेम्पलेट आयात करें',
+      pegar: 'निर्यात किया गया टेक्स्ट यहाँ चिपकाएँ',
+      revisar: 'जाँचें',
+      sinClaves:
+        'टेम्पलेट में कुंजियाँ नहीं होतीं: हर प्रदाता अपनी कुंजी माँगेगा। फ़ाइल में कुछ संदिग्ध (कुंजी, असुरक्षित पता) हो तो वह पूरी अस्वीकार हो जाती है।',
+      importarN: (n: number) => `${n} आयात करें`,
+      importado: (n: number) => `${n} आयात हुए (कुंजी नहीं: हर एक की कुंजी जोड़ें)।`,
+    },
+    dialogo: {
+      avanzado: 'उन्नत',
+    },
     pestanas: { etiqueta: 'AI अनुभाग', agentes: 'एजेंट्स', nube: 'क्लाउड', local: 'लोकल मॉडल' },
     guia: {
       titulo: 'त्वरित मार्गदर्शिका: क्लाउड AI',

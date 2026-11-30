@@ -144,6 +144,7 @@ import type {
   IdServicioDatos,
   CompatibilidadModelo,
   CompatibilidadEtiquetada,
+  PlantillaProveedor,
   EtiquetaModelo,
   CapacidadModelo,
   InfoDescargaOllama,
@@ -475,6 +476,7 @@ export type {
   IdServicioDatos,
   CompatibilidadModelo,
   CompatibilidadEtiquetada,
+  PlantillaProveedor,
   EtiquetaModelo,
   CapacidadModelo,
   InfoDescargaOllama,
@@ -1268,6 +1270,12 @@ export interface ApiEntorno {
       proveedor: ConfigProveedorIa,
       confirmarCambioUrl?: true,
     ): Promise<ProveedorIaPublico[]>;
+    /** Texto JSON con las plantillas de los proveedores configurados: sin ids ni claves (G2i). */
+    plantillasExportar(): Promise<string>;
+    /** Valida un archivo de plantillas y lo devuelve sin guardar nada; rechaza todo lo dudoso. */
+    plantillasVistaPrevia(texto: string): Promise<PlantillaProveedor[]>;
+    /** Crea un proveedor por plantilla, sin clave; exige `confirmacion === true`. */
+    plantillasImportar(texto: string, confirmacion: true): Promise<ProveedorIaPublico[]>;
     /** Borra el proveedor y su clave (y, con `limpiarRespaldos`, las copias del .env con ella). */
     borrarProveedor(id: string, opciones?: { limpiarRespaldos?: boolean }): Promise<void>;
     /** Va directo al almacén cifrado del proceso principal; solo devuelve el estado. */
@@ -2486,6 +2494,9 @@ export const RUTAS_IPC = [
   'ia.proveedores',
   'ia.guardarProveedor',
   'ia.borrarProveedor',
+  'ia.plantillasExportar',
+  'ia.plantillasVistaPrevia',
+  'ia.plantillasImportar',
   'ia.guardarClave',
   'ia.borrarClave',
   'ia.estadoClave',
