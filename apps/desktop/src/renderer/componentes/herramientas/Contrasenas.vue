@@ -383,25 +383,25 @@ const opcionesBase = computed(() =>
 }
 .titulo-auditar {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--wc-texto-md);
 }
 .avanzado {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .avanzado summary {
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
   font-weight: 600;
 }
 .avanzado[open] {
-  padding: 8px 10px;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   border: 1px solid rgba(128, 128, 128, 0.25);
-  border-radius: 8px;
+  border-radius: var(--wc-radio-md);
 }
 .avanzado[open] > * + * {
-  margin-top: 8px;
+  margin-top: var(--wc-esp-2);
 }
 .tipos {
   margin: 4px 0 0;
