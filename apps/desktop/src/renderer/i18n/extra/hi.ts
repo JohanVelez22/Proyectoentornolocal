@@ -856,6 +856,9 @@ export const hiExtra: TextosParciales = {
     },
   },
   ajustes: {
+    herramientas: {
+      pathAbrirVariables: 'पर्यावरण चर खोलें',
+    },
     indiceAria: 'सेटिंग्स के अनुभाग',
     avisos: {
       tipos: {

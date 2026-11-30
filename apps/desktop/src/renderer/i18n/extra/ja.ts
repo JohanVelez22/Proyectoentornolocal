@@ -917,6 +917,9 @@ export const jaExtra: TextosParciales = {
     },
   },
   ajustes: {
+    herramientas: {
+      pathAbrirVariables: '環境変数を開く',
+    },
     indiceAria: '設定のセクション',
     avisos: {
       tipos: {

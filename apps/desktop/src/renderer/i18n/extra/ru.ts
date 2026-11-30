@@ -926,6 +926,9 @@ export const ruExtra: TextosParciales = {
     },
   },
   ajustes: {
+    herramientas: {
+      pathAbrirVariables: 'Открыть переменные среды',
+    },
     indiceAria: 'Разделы настроек',
     avisos: {
       tipos: {

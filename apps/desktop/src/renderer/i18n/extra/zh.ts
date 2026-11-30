@@ -802,6 +802,9 @@ export const zhExtra: TextosParciales = {
     },
   },
   ajustes: {
+    herramientas: {
+      pathAbrirVariables: '打开环境变量',
+    },
     indiceAria: '设置分区',
     avisos: {
       tipos: {

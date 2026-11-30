@@ -939,6 +939,9 @@ export const plExtra: TextosParciales = {
     },
   },
   ajustes: {
+    herramientas: {
+      pathAbrirVariables: 'Otwórz zmienne środowiskowe',
+    },
     indiceAria: 'Sekcje Ustawień',
     avisos: {
       tipos: {

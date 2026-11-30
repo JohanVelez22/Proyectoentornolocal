@@ -989,6 +989,7 @@ describe('registrarIpc', () => {
         'sistema.abrirUrl',
         'sistema.abrirGrabadora',
         'sistema.abrirActivacionWindows',
+        'sistema.abrirVariablesEntorno',
         'sistema.abrirCarpeta',
         'sistema.copiar',
         'sistema.version',

@@ -2426,6 +2426,7 @@ export const pt: Textos = {
         'O Firefox usa o próprio repositório de certificados. Para que ele confie na autoridade, abra about:config e ative',
     },
     herramientas: {
+      pathAbrirVariables: 'Abrir Variáveis de ambiente',
       titulo: 'Terminal e ferramentas',
       phpPorDefecto: 'PHP padrão',
       phpPorDefectoAyuda:

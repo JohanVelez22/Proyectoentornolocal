@@ -48,3 +48,16 @@ export function abrirFtpEnExplorador(
 ): void {
   lanzar(rutaExplorer(entorno), [urlFtpSegura(url)]);
 }
+
+/**
+ * Abre «Variables de entorno» de Windows (`rundll32.exe sysdm.cpl,EditEnvironmentVariables`) por la
+ * ruta absoluta de System32, sin shell y con un argumento fijo: no recibe nada de la ventana.
+ */
+export function abrirVariablesEntorno(
+  lanzar: LanzadorSinShell = lanzarSinShell,
+  entorno: NodeJS.ProcessEnv = process.env,
+): void {
+  lanzar(win32.join(raizSistema(entorno), 'System32', 'rundll32.exe'), [
+    'sysdm.cpl,EditEnvironmentVariables',
+  ]);
+}

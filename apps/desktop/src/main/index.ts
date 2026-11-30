@@ -52,7 +52,11 @@ import {
 import { carpetaExistente, urlAbrible, urlHttp } from './validacion';
 import { abrirActivacionWindows } from './activacionWindows';
 import { abrirGrabadora } from './grabadora';
-import { abrirFtpEnExplorador, abrirRecursoEnExplorador } from './explorador';
+import {
+  abrirFtpEnExplorador,
+  abrirRecursoEnExplorador,
+  abrirVariablesEntorno,
+} from './explorador';
 import { imprimirHtmlAPdf } from './conversorPdf';
 import { crearEjecutorUtilityProcess } from './conversorProceso';
 import { crearEjecutorDiffUtilityProcess } from './diffProceso';
@@ -134,6 +138,9 @@ const sistema: ApiSistema = {
   // ruta revalidada (la última barrera); no pasa por `shell.openPath`.
   async abrirRecursoRed(ruta) {
     abrirRecursoEnExplorador(ruta);
+  },
+  async abrirVariablesEntorno() {
+    abrirVariablesEntorno();
   },
   async copiar(texto) {
     clipboard.writeText(texto);

@@ -900,6 +900,9 @@ export const trExtra: TextosParciales = {
     },
   },
   ajustes: {
+    herramientas: {
+      pathAbrirVariables: "Ortam Değişkenleri'ni aç",
+    },
     indiceAria: 'Ayarlar bölümleri',
     avisos: {
       tipos: {

@@ -927,6 +927,9 @@ export const ukExtra: TextosParciales = {
     },
   },
   ajustes: {
+    herramientas: {
+      pathAbrirVariables: 'Відкрити змінні середовища',
+    },
     indiceAria: 'Розділи налаштувань',
     avisos: {
       tipos: {

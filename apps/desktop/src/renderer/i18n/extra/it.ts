@@ -945,6 +945,9 @@ export const itExtra: TextosParciales = {
     },
   },
   ajustes: {
+    herramientas: {
+      pathAbrirVariables: "Apri Variabili d'ambiente",
+    },
     indiceAria: 'Sezioni delle Impostazioni',
     avisos: {
       tipos: {

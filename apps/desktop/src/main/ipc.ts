@@ -1874,6 +1874,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // Sin argumentos: el URI de Activación es fijo y vive en el proceso principal (F12).
   'sistema.abrirActivacionWindows': async (_n, s) =>
     (await s.abrirActivacionWindows?.()) ?? { abierta: false },
+  // Sin argumentos: rundll32 con el argumento fijo vive en el proceso principal (G1).
+  'sistema.abrirVariablesEntorno': async (_n, s) => {
+    await s.abrirVariablesEntorno?.();
+  },
   'sistema.abrirCarpeta': async (_n, s, ruta) => s.abrirCarpeta(await carpetaExistente(ruta)),
   'sistema.copiar': (_n, s, t) => s.copiar(texto(t, 'texto')),
   'sistema.version': (_n, s) => s.version(),

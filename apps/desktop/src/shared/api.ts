@@ -725,6 +725,8 @@ export interface ApiSistema {
    * principal). No recibe ni guarda claves. Fuera de Windows devuelve `abierta: false`.
    */
   abrirActivacionWindows?(): Promise<{ abierta: boolean }>;
+  /** Abre «Variables de entorno» de Windows (para editar el PATH a mano). Sin argumentos. */
+  abrirVariablesEntorno?(): Promise<void>;
   abrirCarpeta(ruta: string): Promise<void>;
   /**
    * Abre en el Explorador una carpeta compartida de OTRO equipo (`\IP\recurso`, D53) con
@@ -2532,6 +2534,7 @@ export const RUTAS_IPC = [
   'sistema.abrirUrl',
   'sistema.abrirGrabadora',
   'sistema.abrirActivacionWindows',
+  'sistema.abrirVariablesEntorno',
   'sistema.abrirCarpeta',
   'sistema.copiar',
   'sistema.version',

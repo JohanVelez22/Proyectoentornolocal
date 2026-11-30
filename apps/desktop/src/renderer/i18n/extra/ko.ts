@@ -885,6 +885,9 @@ export const koExtra: TextosParciales = {
     },
   },
   ajustes: {
+    herramientas: {
+      pathAbrirVariables: '환경 변수 열기',
+    },
     indiceAria: '설정 섹션',
     avisos: {
       tipos: {

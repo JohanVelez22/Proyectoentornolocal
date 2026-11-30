@@ -2424,6 +2424,7 @@ export const es = {
         'Firefox usa su propio almacén de certificados. Para que confíe en la autoridad, abra about:config y active',
     },
     herramientas: {
+      pathAbrirVariables: 'Abrir Variables de entorno',
       titulo: 'Terminal y herramientas',
       phpPorDefecto: 'PHP por defecto',
       phpPorDefectoAyuda:

@@ -2504,6 +2504,7 @@ export const fr: Textos = {
         'Firefox utilise son propre magasin de certificats. Pour qu’il fasse confiance à l’autorité, ouvrez about:config et activez',
     },
     herramientas: {
+      pathAbrirVariables: "Ouvrir les variables d'environnement",
       titulo: 'Terminal et outils',
       phpPorDefecto: 'PHP par défaut',
       phpPorDefectoAyuda:

@@ -382,6 +382,10 @@ function cambiarPath(): void {
   });
 }
 
+function abrirVariables(): void {
+  void ejecutar('variables', async () => api().sistema.abrirVariablesEntorno?.());
+}
+
 async function aplicarPath(activar: boolean): Promise<void> {
   const r = await ejecutar('path', async () => {
     const res = await api().path.cambiar(activar);
@@ -645,6 +649,14 @@ async function aplicarPath(activar: boolean): Promise<void> {
                     @click="cambiarPath"
                   >
                     {{ enPath ? tt.pathQuitar : tt.pathAgregar }}
+                  </NButton>
+                  <NButton
+                    size="small"
+                    secondary
+                    data-testid="path-variables"
+                    @click="abrirVariables"
+                  >
+                    {{ tt.pathAbrirVariables }}
                   </NButton>
                 </div>
                 <small class="ayuda">{{ tt.pathAyuda }}</small>

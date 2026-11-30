@@ -2404,6 +2404,7 @@ export const en: Textos = {
         'Firefox uses its own certificate store. To make it trust the authority, open about:config and enable',
     },
     herramientas: {
+      pathAbrirVariables: 'Open Environment Variables',
       titulo: 'Terminal and tools',
       phpPorDefecto: 'Default PHP',
       phpPorDefectoAyuda: `The php and composer version in the terminal and in WolfCore Dev shortcuts. "Terminal" uses each project's PHP.`,

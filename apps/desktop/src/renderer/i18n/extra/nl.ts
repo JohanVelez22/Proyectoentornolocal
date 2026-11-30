@@ -958,6 +958,9 @@ export const nlExtra: TextosParciales = {
     },
   },
   ajustes: {
+    herramientas: {
+      pathAbrirVariables: 'Omgevingsvariabelen openen',
+    },
     indiceAria: 'Onderdelen van Instellingen',
     avisos: {
       tipos: {

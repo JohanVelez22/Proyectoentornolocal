@@ -896,6 +896,9 @@ export const idExtra: TextosParciales = {
     },
   },
   ajustes: {
+    herramientas: {
+      pathAbrirVariables: 'Buka Variabel Lingkungan',
+    },
     indiceAria: 'Bagian Pengaturan',
     avisos: {
       tipos: {

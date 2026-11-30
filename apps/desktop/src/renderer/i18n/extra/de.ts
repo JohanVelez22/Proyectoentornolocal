@@ -974,6 +974,9 @@ export const deExtra: TextosParciales = {
     },
   },
   ajustes: {
+    herramientas: {
+      pathAbrirVariables: 'Umgebungsvariablen öffnen',
+    },
     indiceAria: 'Bereiche der Einstellungen',
     avisos: {
       tipos: {
