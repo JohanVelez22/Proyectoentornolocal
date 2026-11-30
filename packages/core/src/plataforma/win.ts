@@ -637,11 +637,35 @@ export class PlataformaWindows implements PlataformaCompleta {
   }
 
   async buscarEjecutable(nombre: string, extras: string[] = []): Promise<string | null> {
-    return buscarEjecutableWindows(nombre, {
+    const directo = buscarEjecutableWindows(nombre, {
       entorno: this.entorno,
       existe: this.existeRuta,
       extras,
     });
+    if (directo || !this.gitRegistro) return directo;
+    // Un programa recién instalado (npm, winget, el instalador de Claude Code) añade su carpeta al
+    // PATH del USUARIO en el registro, pero este proceso conserva el PATH con el que arrancó: se
+    // mira también el del registro (solo lectura).
+    const dirs = await this.rutasPathUsuario();
+    return buscarEjecutableWindows(nombre, {
+      entorno: {},
+      existe: this.existeRuta,
+      extras: dirs,
+    });
+  }
+
+  private pathRegistro?: { en: number; dirs: Promise<string[]> };
+
+  /** Carpetas del PATH del usuario en el registro, con las %VARIABLES% expandidas (5 s en caché). */
+  private rutasPathUsuario(): Promise<string[]> {
+    const ahora = Date.now();
+    if (this.pathRegistro && ahora - this.pathRegistro.en < 5000) return this.pathRegistro.dirs;
+    const dirs = this.pathUsuario()
+      .leer()
+      .then((l) => l.map((d) => d.replace(/%([^%]+)%/g, (m, v: string) => this.entorno[v] ?? m)))
+      .catch(() => [] as string[]);
+    this.pathRegistro = { en: ahora, dirs };
+    return dirs;
   }
 
   pathUsuario(o: { respaldo?: string } = {}): AccesoPathUsuario {
