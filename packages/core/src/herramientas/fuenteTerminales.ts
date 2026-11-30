@@ -300,7 +300,7 @@ export class FuenteTerminales {
 
   async deshacerVista(id: unknown): Promise<VistaDeshacerFuente> {
     const x = await this.destino(id);
-    const { nombre, texto } = await ultimaCopiaAjena(x.ruta);
+    const { nombre, texto } = await ultimaCopiaAjena(x.ruta, this.opciones());
     const v = await vistaAjena(x.ruta, this.calcularDeshacer(x.id, texto), this.opciones());
     return { ...v, id: x.id, copia: nombre };
   }
@@ -315,7 +315,11 @@ export class FuenteTerminales {
     const x = await this.destino(id);
     return aplicarAjeno(
       x.ruta,
-      async (actual) => this.calcularDeshacer(x.id, (await ultimaCopiaAjena(x.ruta)).texto)(actual),
+      async (actual) =>
+        this.calcularDeshacer(
+          x.id,
+          (await ultimaCopiaAjena(x.ruta, this.opciones())).texto,
+        )(actual),
       { ...this.opciones(), huellaBase, huella },
       this.d.ganchos,
     );

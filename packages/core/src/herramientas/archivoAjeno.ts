@@ -148,9 +148,19 @@ export async function aplicarAjeno(
 }
 
 /** Contenido de la última copia con fecha (la más nueva): a lo que volvería «Deshacer». */
-export async function ultimaCopiaAjena(ruta: string): Promise<{ nombre: string; texto: string }> {
+export async function ultimaCopiaAjena(
+  ruta: string,
+  o: { raizSinEnlaces?: string } = {},
+): Promise<{ nombre: string; texto: string }> {
   const copia = (await listarCopiasConfig(ruta))[0];
-  const texto = copia ? await leerPerfil(copia.ruta, {}) : null;
+  // Misma raíz que la escritura: los enlaces se comprueban desde la carpeta de inicio, no desde «/»
+  // (en macOS /var es un enlace a /private/var y la comprobación desde la raíz lo rechazaba).
+  const texto = copia
+    ? await leerPerfil(
+        copia.ruta,
+        o.raizSinEnlaces === undefined ? {} : { raizSinEnlaces: o.raizSinEnlaces },
+      )
+    : null;
   if (!copia || texto === null) {
     throw new ErrorWolf('herramientas.path_sin_respaldo', 'No hay nada que deshacer.');
   }

@@ -611,7 +611,7 @@ export class PromptWsl {
     programa: unknown,
   ): Promise<VistaDeshacerWsl> {
     const o = await this.objetivo(nombre, usuario, programa);
-    const { nombre: copia, texto } = await ultimaCopiaAjena(o.ruta);
+    const { nombre: copia, texto } = await ultimaCopiaAjena(o.ruta, this.opciones(o.home));
     const v = await vistaAjena(o.ruta, this.calcularDeshacer(o, texto), this.opciones(o.home));
     return { ...v, distro: o.distro, usuario: o.usuario, programa: o.programa, copia };
   }
@@ -634,7 +634,11 @@ export class PromptWsl {
     return this.escribirConservandoModo(o, () =>
       aplicarAjeno(
         o.ruta,
-        async (actual) => this.calcularDeshacer(o, (await ultimaCopiaAjena(o.ruta)).texto)(actual),
+        async (actual) =>
+          this.calcularDeshacer(
+            o,
+            (await ultimaCopiaAjena(o.ruta, this.opciones(o.home))).texto,
+          )(actual),
         { ...this.opciones(o.home), huellaBase, huella },
         this.d.ganchos,
       ),
