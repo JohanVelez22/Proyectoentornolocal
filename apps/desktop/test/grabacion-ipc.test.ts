@@ -213,7 +213,10 @@ describe('canales de las ventanas de la grabadora (G2g)', () => {
     );
     expect(await v.m.get(CANALES_GRABADORA.vistaGuardar)!(marco())).toEqual({
       ok: false,
-      error: { mensaje: 'Ya existe un archivo con ese nombre.', codigo: 'grabacion.destino_existe' },
+      error: {
+        mensaje: 'Ya existe un archivo con ese nombre.',
+        codigo: 'grabacion.destino_existe',
+      },
     });
     vi.mocked(v.servicio.descartar).mockRejectedValueOnce(new Error('boom'));
     expect(await v.m.get(CANALES_GRABADORA.vistaDescartar)!(marco())).toEqual({

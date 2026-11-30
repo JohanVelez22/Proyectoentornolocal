@@ -69,7 +69,10 @@ function alCargarMetadatos(): void {
   v.currentTime = 1e101;
 }
 
-async function accion(fn: () => Promise<ResultadoIpc<unknown>>, exito: string | null = null): Promise<void> {
+async function accion(
+  fn: () => Promise<ResultadoIpc<unknown>>,
+  exito: string | null = null,
+): Promise<void> {
   if (ocupado.value) return;
   ocupado.value = true;
   error.value = null;
