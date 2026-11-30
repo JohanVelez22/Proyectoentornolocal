@@ -998,6 +998,59 @@ export const trExtra: TextosParciales = {
     hacerRespaldo: 'Şimdi yedek al',
   },
   herramientas: {
+    promptTerminal: {
+      intro:
+        '«Prompt», komutlarınızı yazdığınız satırdır. Oh My Posh, Oh My Zsh veya Oh My Bash ile renkler, simgeler ve Git bilgileriyle görünür. Sisteminizi seçin ve adımları izleyin: komutlar resmî olanlardır ve siz bunları kendi terminalinize yapıştırırsınız; bu kılavuz kendiliğinden hiçbir şey çalıştırmaz.',
+      sistema: 'Sisteminiz',
+      esteEquipo: 'Bu bilgisayar',
+      notaWsl:
+        'WSL kullanıyorsanız «Linux»u seçin ve adımları dağıtımınızın (örneğin Ubuntu) içinde izleyin.',
+      shell: 'Kabuğunuz',
+      shellAyuda:
+        'Hangisini kullandığınızı bilmiyor musunuz? Terminalde «echo $SHELL» çalıştırın: yanıt zsh veya bash ile biter.',
+      hacerloAqui: 'WolfCore Dev’den yapın',
+      hacerloMano: 'Komutlarla adım adım',
+      requisitosTitulo: '1. Gerekenleri kontrol edin',
+      reqWin:
+        'winget gerekir; güncel Windows 10 ve 11 ile birlikte gelir. Denetlemek için şunu çalıştırın:',
+      reqMac:
+        'Zsh ve Git gerekir. macOS’ta ikisi de hazır gelir (Git, Xcode komut satırı araçlarıyla kurulur). Şununla denetleyin:',
+      reqZshLinux:
+        'Zsh, Git, curl ve unzip gerekir. Bunları dağıtımınızın satırıyla kurun (apt: Debian ve Ubuntu; dnf: Fedora):',
+      reqBash:
+        'Bash 4 veya üstü, Git, curl ve unzip gerekir. Sürümü denetleyin; eksik olanı dağıtımınızın satırıyla kurun (apt: Debian ve Ubuntu; dnf: Fedora):',
+      instalarTitulo: '2. Kurun',
+      instWin: 'Oh My Posh’u, Windows’un resmî yükleyicisi winget ile kurun:',
+      instZsh:
+        'Oh My Zsh’ın resmî yükleyicisini çalıştırın. Projenin bir betiğini indirip çalıştırır ve mevcut .zshrc dosyanızın bir kopyasını saklar. Önce incelemek isterseniz resmî sayfada okuyabilirsiniz.',
+      instBash:
+        'Oh My Bash’in resmî yükleyicisini çalıştırın. Projenin bir betiğini indirip çalıştırır ve mevcut .bashrc dosyanızın bir kopyasını saklar. Önce incelemek isterseniz resmî sayfada okuyabilirsiniz.',
+      fuenteTitulo: '3. Nerd Font yazı tipi kurun',
+      fuenteTexto:
+        'İstemin simgeleri için Meslo gibi bir Nerd Font gerekir. Olmazsa simgeler yerine kutular görürsünüz. Kurduktan sonra terminal ayarlarınızda seçin.',
+      fuenteWin: 'Windows’ta, Oh My Posh kurulduktan sonra (yönetici gerekmez):',
+      fuenteMac: 'macOS’ta, Homebrew ile:',
+      fuenteLinux:
+        'Linux’ta, Meslo’yu Nerd Fonts projesinden indirin, yalnızca kullanıcınız için kurun ve yazı tipi önbelleğini yenileyin:',
+      activarTitulo: '4. Etkinleştirin ve tema seçin',
+      actWin:
+        'PowerShell profilinizi açın, sonuna bu satırı ekleyin, kaydedin ve yeni bir terminal açın:',
+      actZsh:
+        '«~/.zshrc» dosyasını açın, ZSH_THEME satırını istediğiniz temayla değiştirin (temalar resmî sayfadadır) ve yeni bir terminal açın:',
+      actBash:
+        '«~/.bashrc» dosyasını açın, OSH_THEME satırını istediğiniz temayla değiştirin (temalar resmî sayfadadır) ve yeni bir terminal açın:',
+      volverTitulo: '5. Nasıl geri alınır',
+      volWin:
+        'Profilinizdeki oh-my-posh satırını silin (veya yukarıdaki panelde «Bloğu kaldır»ı kullanın) ve isterseniz programı kaldırın:',
+      volZsh:
+        'Bu komut Oh My Zsh’ı kaldırır ve önceki .zshrc dosyanızı geri yükler. Ardından yeni bir terminal açın:',
+      volBash:
+        'Bu komut Oh My Bash’i kaldırır ve önceki .bashrc dosyanızı geri yükler. Ardından yeni bir terminal açın:',
+      volShell: 'Yükleyici kabuğunuzu Zsh yaptıysa ve Bash’e dönmek istiyorsanız:',
+      oficial: 'Resmî siteler',
+      aviso:
+        'Komutlar WolfCore Dev’de değil, sizin terminalinizde çalışır. Yapıştırmadan önce okuyun: bazıları resmî projenin bir betiğini indirip çalıştırır.',
+    },
     contrasenas: {
       auditar: {
         titulo: 'Zayıf parolalar',
@@ -1443,8 +1496,8 @@ export const trExtra: TextosParciales = {
         descripcion: "Windows sürümü ve Pro'ya geçiş için resmi kılavuz.",
       },
       ohMyPosh: {
-        nombre: 'Oh My Posh',
-        descripcion: 'Önizleme, yedek ve profilinizde kendi bloğuyla PowerShell istemi.',
+        nombre: 'Terminal istemi',
+        descripcion: 'Oh My Posh, Oh My Zsh ve Oh My Bash ile Windows, Linux ve macOS kılavuzu.',
       },
       chmod: {
         nombre: 'chmod izinleri',

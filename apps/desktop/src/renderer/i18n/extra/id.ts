@@ -995,6 +995,59 @@ export const idExtra: TextosParciales = {
     hacerRespaldo: 'Buat cadangan sekarang',
   },
   herramientas: {
+    promptTerminal: {
+      intro:
+        '“Prompt” adalah baris tempat Anda mengetik perintah. Dengan Oh My Posh, Oh My Zsh, atau Oh My Bash, tampilannya memiliki warna, ikon, dan info Git. Pilih sistem Anda lalu ikuti langkahnya: perintahnya adalah perintah resmi dan Anda menempelkannya ke terminal sendiri; panduan ini tidak menjalankan apa pun dengan sendirinya.',
+      sistema: 'Sistem Anda',
+      esteEquipo: 'Komputer ini',
+      notaWsl:
+        'Jika Anda memakai WSL, pilih “Linux” lalu ikuti langkahnya di dalam distribusi Anda (misalnya Ubuntu).',
+      shell: 'Shell Anda',
+      shellAyuda:
+        'Tidak tahu mana yang dipakai? Jalankan “echo $SHELL” di terminal: hasilnya berakhir dengan zsh atau bash.',
+      hacerloAqui: 'Lakukan dari WolfCore Dev',
+      hacerloMano: 'Langkah demi langkah dengan perintah',
+      requisitosTitulo: '1. Periksa kebutuhan',
+      reqWin:
+        'Anda memerlukan winget, yang sudah ada di Windows 10 dan 11 yang diperbarui. Untuk memeriksanya, jalankan:',
+      reqMac:
+        'Anda memerlukan Zsh dan Git. Di macOS keduanya sudah ada (Git terpasang bersama alat baris perintah Xcode). Periksa dengan:',
+      reqZshLinux:
+        'Anda memerlukan Zsh, Git, curl, dan unzip. Pasang dengan baris untuk distribusi Anda (apt: Debian dan Ubuntu; dnf: Fedora):',
+      reqBash:
+        'Anda memerlukan Bash 4 atau lebih baru, Git, curl, dan unzip. Periksa versinya dan, jika ada yang kurang, pasang dengan baris untuk distribusi Anda (apt: Debian dan Ubuntu; dnf: Fedora):',
+      instalarTitulo: '2. Pasang',
+      instWin: 'Pasang Oh My Posh dengan winget, pemasang resmi Windows:',
+      instZsh:
+        'Jalankan pemasang resmi Oh My Zsh. Ia mengunduh dan menjalankan skrip proyek serta menyimpan salinan .zshrc Anda saat ini. Jika ingin memeriksanya dahulu, bacalah di halaman resmi.',
+      instBash:
+        'Jalankan pemasang resmi Oh My Bash. Ia mengunduh dan menjalankan skrip proyek serta menyimpan salinan .bashrc Anda saat ini. Jika ingin memeriksanya dahulu, bacalah di halaman resmi.',
+      fuenteTitulo: '3. Pasang font Nerd Font',
+      fuenteTexto:
+        'Ikon pada prompt memerlukan font Nerd Font, misalnya Meslo. Tanpa itu Anda akan melihat kotak, bukan ikon. Setelah memasangnya, pilih di pengaturan terminal Anda.',
+      fuenteWin: 'Di Windows, setelah Oh My Posh terpasang (tanpa administrator):',
+      fuenteMac: 'Di macOS, dengan Homebrew:',
+      fuenteLinux:
+        'Di Linux, unduh Meslo dari proyek Nerd Fonts, pasang hanya untuk pengguna Anda, lalu segarkan cache font:',
+      activarTitulo: '4. Aktifkan dan pilih tema',
+      actWin:
+        'Buka profil PowerShell Anda, tambahkan baris ini di akhir, simpan, lalu buka terminal baru:',
+      actZsh:
+        'Buka “~/.zshrc”, ubah baris ZSH_THEME ke tema yang Anda sukai (daftar tema ada di halaman resmi), lalu buka terminal baru:',
+      actBash:
+        'Buka “~/.bashrc”, ubah baris OSH_THEME ke tema yang Anda sukai (daftar tema ada di halaman resmi), lalu buka terminal baru:',
+      volverTitulo: '5. Cara mengembalikan',
+      volWin:
+        'Hapus baris oh-my-posh dari profil Anda (atau gunakan “Hapus blok” di panel di atas) dan, jika mau, copot instalasinya:',
+      volZsh:
+        'Perintah ini menghapus Oh My Zsh dan memulihkan .zshrc Anda yang lama. Setelah itu, buka terminal baru:',
+      volBash:
+        'Perintah ini menghapus Oh My Bash dan memulihkan .bashrc Anda yang lama. Setelah itu, buka terminal baru:',
+      volShell: 'Jika pemasang mengubah shell Anda ke Zsh dan Anda ingin kembali ke Bash:',
+      oficial: 'Situs resmi',
+      aviso:
+        'Perintah dijalankan di terminal Anda, bukan di WolfCore Dev. Bacalah sebelum menempelkan: beberapa mengunduh dan menjalankan skrip dari proyek resmi.',
+    },
     contrasenas: {
       auditar: {
         titulo: 'Kata sandi lemah',
@@ -1441,9 +1494,9 @@ export const idExtra: TextosParciales = {
         descripcion: 'Edisi Windows dan panduan resmi untuk beralih ke Pro.',
       },
       ohMyPosh: {
-        nombre: 'Oh My Posh',
+        nombre: 'Prompt terminal',
         descripcion:
-          'Prompt PowerShell dengan pratinjau, cadangan, dan blok sendiri di profil Anda.',
+          'Panduan Windows, Linux, dan macOS dengan Oh My Posh, Oh My Zsh, dan Oh My Bash.',
       },
       chmod: {
         nombre: 'Izin chmod',

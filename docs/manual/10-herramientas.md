@@ -89,9 +89,18 @@ Hay **26 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 
 [CAPTURA: Panel lateral abierto con la herramienta Cliente HTTP probando un endpoint local en https://mi-tienda.test/api/demo]
 
-### Oh My Posh (Sistema)
+### Prompt de terminal (Sistema)
 
-**Herramientas → Sistema → Oh My Posh** instala el prompt de Oh My Posh y lo conecta a su perfil de PowerShell.
+**Herramientas → Sistema → Prompt de terminal** es una guía con selector de sistema (**Windows**, **macOS** o **Linux**) para dejar el prompt de su terminal con colores, iconos y datos de Git:
+
+- **Windows:** Oh My Posh, con el panel guiado de abajo (instala y escribe el perfil de PowerShell) y, plegados, los pasos con comandos para hacerlo a mano.
+- **macOS:** Oh My Zsh. **Linux:** Oh My Zsh u Oh My Bash (elija su shell; si no sabe cuál usa, ejecute `echo $SHELL`). Si usa WSL, elija Linux y siga los pasos dentro de su distribución.
+- **Cada guía trae cinco pasos:** requisitos, instalación, fuente Nerd Font, activación con un tema y cómo volver atrás (`uninstall_oh_my_zsh`, `uninstall_oh_my_bash`, quitar el bloque de Oh My Posh o `winget uninstall`).
+- **Los comandos son los oficiales y solo se copian:** de Oh My Zsh y Oh My Bash, WolfCore Dev **no ejecuta nada**; usted los pega en su terminal. Algunos descargan y ejecutan un script del proyecto oficial: léalos antes. Enlaces a ohmyposh.dev, ohmyz.sh, github.com/ohmybash/oh-my-bash y nerdfonts.com.
+
+#### Oh My Posh en Windows (panel guiado)
+
+Instala el prompt de Oh My Posh y lo conecta a su perfil de PowerShell.
 
 - **Qué descarga:** solo el programa del release oficial, con su huella SHA-256 comprobada. Si la huella no coincide, no se instala.
 - **Qué escribe:** un único bloque entre las marcas de WolfCore Dev en el perfil de PowerShell 7 o de Windows PowerShell, con vista previa, copia con fecha y escritura atómica. «Quitar el bloque» lo elimina. Lo demás del perfil no se toca.

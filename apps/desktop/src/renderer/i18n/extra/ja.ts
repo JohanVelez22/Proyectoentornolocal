@@ -1014,6 +1014,59 @@ export const jaExtra: TextosParciales = {
     hacerRespaldo: '今すぐバックアップ',
   },
   herramientas: {
+    promptTerminal: {
+      intro:
+        '「プロンプト」はコマンドを入力する行のことです。Oh My Posh、Oh My Zsh、Oh My Bash を使うと、色やアイコン、Git の情報が表示されます。お使いのシステムを選び、手順に従ってください。コマンドは公式のもので、ご自身のターミナルに貼り付けて使います。このガイドは何も自動では実行しません。',
+      sistema: 'お使いのシステム',
+      esteEquipo: 'このコンピューター',
+      notaWsl:
+        'WSL をお使いの場合は「Linux」を選び、ディストリビューション（たとえば Ubuntu）の中で手順を進めてください。',
+      shell: 'お使いのシェル',
+      shellAyuda:
+        'どちらか分からない場合は、ターミナルで「echo $SHELL」を実行してください。結果が zsh か bash で終わります。',
+      hacerloAqui: 'WolfCore Dev から設定する',
+      hacerloMano: 'コマンドで手順を進める',
+      requisitosTitulo: '1. 必要なものを確認する',
+      reqWin:
+        'winget が必要です。最新の Windows 10 / 11 には付属しています。次のコマンドで確認できます。',
+      reqMac:
+        'Zsh と Git が必要です。macOS には標準で含まれています（Git は Xcode のコマンドラインツールと一緒に入ります）。次のコマンドで確認してください。',
+      reqZshLinux:
+        'Zsh、Git、curl、unzip が必要です。お使いのディストリビューション用の行でインストールしてください（apt：Debian / Ubuntu、dnf：Fedora）。',
+      reqBash:
+        'Bash 4 以上、Git、curl、unzip が必要です。バージョンを確認し、足りないものはディストリビューション用の行でインストールしてください（apt：Debian / Ubuntu、dnf：Fedora）。',
+      instalarTitulo: '2. インストールする',
+      instWin: 'Windows 公式のインストーラー winget で Oh My Posh をインストールします。',
+      instZsh:
+        'Oh My Zsh の公式インストーラーを実行します。プロジェクトのスクリプトをダウンロードして実行し、現在の .zshrc のコピーを保存します。事前に確認したい場合は、公式ページで内容を読めます。',
+      instBash:
+        'Oh My Bash の公式インストーラーを実行します。プロジェクトのスクリプトをダウンロードして実行し、現在の .bashrc のコピーを保存します。事前に確認したい場合は、公式ページで内容を読めます。',
+      fuenteTitulo: '3. Nerd Font をインストールする',
+      fuenteTexto:
+        'プロンプトのアイコンには Nerd Font（たとえば Meslo）が必要です。ないとアイコンの代わりに四角が表示されます。インストール後、ターミナルの設定でそのフォントを選んでください。',
+      fuenteWin: 'Windows では、Oh My Posh のインストール後に（管理者権限は不要）：',
+      fuenteMac: 'macOS では Homebrew で：',
+      fuenteLinux:
+        'Linux では、Nerd Fonts プロジェクトから Meslo をダウンロードし、ご自身のユーザーだけにインストールして、フォントキャッシュを更新します。',
+      activarTitulo: '4. 有効にしてテーマを選ぶ',
+      actWin:
+        'PowerShell のプロファイルを開き、末尾に次の行を追加して保存し、新しいターミナルを開きます。',
+      actZsh:
+        '「~/.zshrc」を開き、ZSH_THEME の行を好みのテーマに変更して（テーマは公式ページにあります）、新しいターミナルを開きます。',
+      actBash:
+        '「~/.bashrc」を開き、OSH_THEME の行を好みのテーマに変更して（テーマは公式ページにあります）、新しいターミナルを開きます。',
+      volverTitulo: '5. 元に戻す方法',
+      volWin:
+        'プロファイルから oh-my-posh の行を削除し（または上のパネルの「ブロックを削除」を使い）、必要ならアンインストールします。',
+      volZsh:
+        'このコマンドは Oh My Zsh を削除し、以前の .zshrc を復元します。その後、新しいターミナルを開いてください。',
+      volBash:
+        'このコマンドは Oh My Bash を削除し、以前の .bashrc を復元します。その後、新しいターミナルを開いてください。',
+      volShell: 'インストーラーがシェルを Zsh に変更し、Bash に戻したい場合：',
+      oficial: '公式サイト',
+      aviso:
+        'コマンドは WolfCore Dev ではなく、ご自身のターミナルで実行されます。貼り付ける前に内容を確認してください。公式プロジェクトのスクリプトをダウンロードして実行するものもあります。',
+    },
     contrasenas: {
       auditar: {
         titulo: '弱いパスワード',
@@ -1463,8 +1516,8 @@ export const jaExtra: TextosParciales = {
         descripcion: 'Windows のエディションと、Pro への公式ガイド。',
       },
       ohMyPosh: {
-        nombre: 'Oh My Posh',
-        descripcion: 'プレビュー、バックアップ、専用ブロック付きの PowerShell プロンプト。',
+        nombre: 'ターミナルのプロンプト',
+        descripcion: 'Oh My Posh、Oh My Zsh、Oh My Bash を使う Windows・Linux・macOS 向けガイド。',
       },
       chmod: {
         nombre: 'chmod パーミッション',

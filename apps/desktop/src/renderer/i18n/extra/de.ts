@@ -1073,6 +1073,62 @@ export const deExtra: TextosParciales = {
     hacerRespaldo: 'Jetzt Sicherung erstellen',
   },
   herramientas: {
+    promptTerminal: {
+      intro:
+        'Der „Prompt“ ist die Zeile, in der Sie Ihre Befehle eingeben. Mit Oh My Posh, Oh My Zsh oder Oh My Bash erscheint er mit Farben, Symbolen und Git-Informationen. Wählen Sie Ihr System und folgen Sie den Schritten: Die Befehle sind die offiziellen und Sie fügen sie in Ihr Terminal ein; diese Anleitung führt nichts von selbst aus.',
+      sistema: 'Ihr System',
+      esteEquipo: 'Dieser Rechner',
+      notaWsl:
+        'Wenn Sie WSL verwenden, wählen Sie „Linux“ und folgen Sie den Schritten innerhalb Ihrer Distribution (zum Beispiel Ubuntu).',
+      shell: 'Ihre Shell',
+      shellAyuda:
+        'Sie wissen nicht, welche Sie nutzen? Führen Sie „echo $SHELL“ in Ihrem Terminal aus: Die Antwort endet auf zsh oder bash.',
+      hacerloAqui: 'Direkt in WolfCore Dev erledigen',
+      hacerloMano: 'Schritt für Schritt mit Befehlen',
+      requisitosTitulo: '1. Voraussetzungen prüfen',
+      reqWin:
+        'Sie benötigen winget, das in aktuellen Versionen von Windows 10 und 11 enthalten ist. Zur Prüfung führen Sie aus:',
+      reqMac:
+        'Sie benötigen Zsh und Git. Unter macOS sind beide bereits enthalten (Git kommt mit den Xcode-Befehlszeilentools). Prüfen Sie mit:',
+      reqZshLinux:
+        'Sie benötigen Zsh, Git, curl und unzip. Installieren Sie sie mit der Zeile für Ihre Distribution (apt: Debian und Ubuntu; dnf: Fedora):',
+      reqBash:
+        'Sie benötigen Bash 4 oder neuer, Git, curl und unzip. Prüfen Sie die Version und installieren Sie Fehlendes mit der Zeile für Ihre Distribution (apt: Debian und Ubuntu; dnf: Fedora):',
+      instalarTitulo: '2. Installieren',
+      instWin:
+        'Installieren Sie Oh My Posh mit winget, dem offiziellen Windows-Installationsprogramm:',
+      instZsh:
+        'Führen Sie das offizielle Oh-My-Zsh-Installationsskript aus. Es lädt ein Skript des Projekts herunter, führt es aus und sichert Ihre aktuelle .zshrc. Wenn Sie es vorher prüfen möchten, lesen Sie es auf der offiziellen Seite.',
+      instBash:
+        'Führen Sie das offizielle Oh-My-Bash-Installationsskript aus. Es lädt ein Skript des Projekts herunter, führt es aus und sichert Ihre aktuelle .bashrc. Wenn Sie es vorher prüfen möchten, lesen Sie es auf der offiziellen Seite.',
+      fuenteTitulo: '3. Nerd Font installieren',
+      fuenteTexto:
+        'Die Symbole des Prompts brauchen eine Nerd Font, zum Beispiel Meslo. Ohne sie sehen Sie Kästchen statt Symbolen. Wählen Sie die Schrift nach der Installation in den Einstellungen Ihres Terminals aus.',
+      fuenteWin:
+        'Unter Windows, wenn Oh My Posh bereits installiert ist (ohne Administratorrechte):',
+      fuenteMac: 'Unter macOS mit Homebrew:',
+      fuenteLinux:
+        'Unter Linux laden Sie Meslo vom Nerd-Fonts-Projekt herunter, installieren sie nur für Ihren Benutzer und aktualisieren den Schriftcache:',
+      activarTitulo: '4. Aktivieren und Theme wählen',
+      actWin:
+        'Öffnen Sie Ihr PowerShell-Profil, fügen Sie am Ende diese Zeile hinzu, speichern Sie und öffnen Sie ein neues Terminal:',
+      actZsh:
+        'Öffnen Sie „~/.zshrc“, ändern Sie die Zeile ZSH_THEME auf das gewünschte Theme (die Themes finden Sie auf der offiziellen Seite) und öffnen Sie ein neues Terminal:',
+      actBash:
+        'Öffnen Sie „~/.bashrc“, ändern Sie die Zeile OSH_THEME auf das gewünschte Theme (die Themes finden Sie auf der offiziellen Seite) und öffnen Sie ein neues Terminal:',
+      volverTitulo: '5. So machen Sie es rückgängig',
+      volWin:
+        'Entfernen Sie die Zeile oh-my-posh aus Ihrem Profil (oder nutzen Sie „Block entfernen“ im Bereich oben) und deinstallieren Sie es bei Bedarf:',
+      volZsh:
+        'Dieser Befehl entfernt Oh My Zsh und stellt Ihre vorherige .zshrc wieder her. Öffnen Sie danach ein neues Terminal:',
+      volBash:
+        'Dieser Befehl entfernt Oh My Bash und stellt Ihre vorherige .bashrc wieder her. Öffnen Sie danach ein neues Terminal:',
+      volShell:
+        'Falls das Installationsskript Ihre Shell auf Zsh umgestellt hat und Sie zu Bash zurückwollen:',
+      oficial: 'Offizielle Webseiten',
+      aviso:
+        'Die Befehle laufen in Ihrem Terminal, nicht in WolfCore Dev. Lesen Sie sie vor dem Einfügen: Einige laden ein Skript des offiziellen Projekts herunter und führen es aus.',
+    },
     contrasenas: {
       auditar: {
         titulo: 'Schwache Passwörter',
@@ -1530,8 +1586,9 @@ export const deExtra: TextosParciales = {
         descripcion: 'Windows-Edition und offizielle Anleitung für den Wechsel zu Pro.',
       },
       ohMyPosh: {
-        nombre: 'Oh My Posh',
-        descripcion: 'PowerShell-Prompt mit Vorschau, Sicherung und eigenem Block in Ihrem Profil.',
+        nombre: 'Terminal-Prompt',
+        descripcion:
+          'Anleitung für Windows, Linux und macOS mit Oh My Posh, Oh My Zsh und Oh My Bash.',
       },
       chmod: {
         nombre: 'chmod-Berechtigungen',

@@ -87,7 +87,7 @@ const componentes: Record<Clave, Component> = {
   guiaGit: defineAsyncComponent(() => import('../componentes/herramientas/GuiaGit.vue')),
   editor: defineAsyncComponent(() => import('../componentes/herramientas/EditorCodigo.vue')),
   diffCarpetas: defineAsyncComponent(() => import('../componentes/herramientas/DiffCarpetas.vue')),
-  ohMyPosh: defineAsyncComponent(() => import('../componentes/herramientas/OhMyPosh.vue')),
+  ohMyPosh: defineAsyncComponent(() => import('../componentes/herramientas/PromptTerminal.vue')),
   wsl: defineAsyncComponent(() => import('../componentes/herramientas/Wsl.vue')),
   edicionWindows: defineAsyncComponent(
     () => import('../componentes/herramientas/EdicionWindows.vue'),

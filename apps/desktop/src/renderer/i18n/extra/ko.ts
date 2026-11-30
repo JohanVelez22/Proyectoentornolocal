@@ -982,6 +982,58 @@ export const koExtra: TextosParciales = {
     hacerRespaldo: '지금 백업',
   },
   herramientas: {
+    promptTerminal: {
+      intro:
+        '“프롬프트”는 명령을 입력하는 줄입니다. Oh My Posh, Oh My Zsh, Oh My Bash를 쓰면 색상, 아이콘, Git 정보가 함께 표시됩니다. 사용하는 시스템을 고르고 단계를 따라 하세요. 명령은 공식 명령이며 직접 터미널에 붙여넣어 실행합니다. 이 안내는 아무것도 스스로 실행하지 않습니다.',
+      sistema: '사용 중인 시스템',
+      esteEquipo: '이 컴퓨터',
+      notaWsl:
+        'WSL을 사용한다면 “Linux”를 선택하고 사용 중인 배포판(예: Ubuntu) 안에서 단계를 따라 하세요.',
+      shell: '사용 중인 셸',
+      shellAyuda:
+        '어떤 셸인지 모르겠다면 터미널에서 “echo $SHELL”을 실행하세요. 결과가 zsh 또는 bash로 끝납니다.',
+      hacerloAqui: 'WolfCore Dev에서 하기',
+      hacerloMano: '명령으로 단계별 진행',
+      requisitosTitulo: '1. 필요한 것 확인',
+      reqWin:
+        'winget이 필요합니다. 최신 Windows 10/11에는 포함되어 있습니다. 다음 명령으로 확인하세요.',
+      reqMac:
+        'Zsh와 Git이 필요합니다. macOS에는 이미 포함되어 있습니다(Git은 Xcode 명령줄 도구와 함께 설치됩니다). 다음으로 확인하세요.',
+      reqZshLinux:
+        'Zsh, Git, curl, unzip이 필요합니다. 사용 중인 배포판에 맞는 줄로 설치하세요(apt: Debian·Ubuntu, dnf: Fedora).',
+      reqBash:
+        'Bash 4 이상, Git, curl, unzip이 필요합니다. 버전을 확인하고, 부족한 것은 배포판에 맞는 줄로 설치하세요(apt: Debian·Ubuntu, dnf: Fedora).',
+      instalarTitulo: '2. 설치하기',
+      instWin: 'Windows 공식 설치 도구인 winget으로 Oh My Posh를 설치합니다.',
+      instZsh:
+        'Oh My Zsh 공식 설치 스크립트를 실행합니다. 프로젝트의 스크립트를 내려받아 실행하고 현재 .zshrc의 사본을 보관합니다. 먼저 검토하고 싶다면 공식 페이지에서 읽어 보세요.',
+      instBash:
+        'Oh My Bash 공식 설치 스크립트를 실행합니다. 프로젝트의 스크립트를 내려받아 실행하고 현재 .bashrc의 사본을 보관합니다. 먼저 검토하고 싶다면 공식 페이지에서 읽어 보세요.',
+      fuenteTitulo: '3. Nerd Font 설치',
+      fuenteTexto:
+        '프롬프트 아이콘에는 Meslo 같은 Nerd Font가 필요합니다. 없으면 아이콘 대신 네모가 보입니다. 설치한 뒤 터미널 설정에서 해당 글꼴을 선택하세요.',
+      fuenteWin: 'Windows에서는 Oh My Posh를 설치한 뒤(관리자 권한 불필요):',
+      fuenteMac: 'macOS에서는 Homebrew로:',
+      fuenteLinux:
+        'Linux에서는 Nerd Fonts 프로젝트에서 Meslo를 내려받아 현재 사용자에게만 설치하고 글꼴 캐시를 갱신합니다.',
+      activarTitulo: '4. 활성화하고 테마 고르기',
+      actWin: 'PowerShell 프로필을 열어 끝에 다음 줄을 추가하고 저장한 뒤 새 터미널을 여세요.',
+      actZsh:
+        '“~/.zshrc”를 열어 ZSH_THEME 줄을 원하는 테마로 바꾸고(테마는 공식 페이지에 있습니다) 새 터미널을 여세요.',
+      actBash:
+        '“~/.bashrc”를 열어 OSH_THEME 줄을 원하는 테마로 바꾸고(테마는 공식 페이지에 있습니다) 새 터미널을 여세요.',
+      volverTitulo: '5. 되돌리는 방법',
+      volWin:
+        '프로필에서 oh-my-posh 줄을 지우고(또는 위 패널의 “블록 제거” 사용) 원하면 프로그램도 제거하세요.',
+      volZsh:
+        '이 명령은 Oh My Zsh를 제거하고 이전 .zshrc를 복원합니다. 그런 다음 새 터미널을 여세요.',
+      volBash:
+        '이 명령은 Oh My Bash를 제거하고 이전 .bashrc를 복원합니다. 그런 다음 새 터미널을 여세요.',
+      volShell: '설치 프로그램이 셸을 Zsh로 바꿨고 Bash로 되돌리고 싶다면:',
+      oficial: '공식 웹사이트',
+      aviso:
+        '명령은 WolfCore Dev가 아니라 사용자의 터미널에서 실행됩니다. 붙여넣기 전에 읽어 보세요. 일부는 공식 프로젝트의 스크립트를 내려받아 실행합니다.',
+    },
     contrasenas: {
       auditar: {
         titulo: '약한 비밀번호',
@@ -1423,8 +1475,8 @@ export const koExtra: TextosParciales = {
         descripcion: 'Windows 에디션과 Pro로 전환하는 공식 안내.',
       },
       ohMyPosh: {
-        nombre: 'Oh My Posh',
-        descripcion: '미리보기, 백업, 전용 블록을 갖춘 PowerShell 프롬프트.',
+        nombre: '터미널 프롬프트',
+        descripcion: 'Oh My Posh, Oh My Zsh, Oh My Bash를 사용하는 Windows·Linux·macOS 안내.',
       },
       chmod: {
         nombre: 'chmod 권한',

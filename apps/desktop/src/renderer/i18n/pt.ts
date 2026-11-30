@@ -4136,6 +4136,59 @@ export const pt: Textos = {
   },
 
   herramientas: {
+    promptTerminal: {
+      intro:
+        'O «prompt» é a linha onde você digita seus comandos. Com Oh My Posh, Oh My Zsh ou Oh My Bash ele aparece com cores, ícones e dados do Git. Escolha seu sistema e siga os passos: os comandos são os oficiais e você os cola no seu terminal; este guia não executa nada por conta própria.',
+      sistema: 'Seu sistema',
+      esteEquipo: 'Este computador',
+      notaWsl:
+        'Se você usa o WSL, escolha «Linux» e siga os passos dentro da sua distribuição (por exemplo, Ubuntu).',
+      shell: 'Seu shell',
+      shellAyuda:
+        'Não sabe qual usa? Execute «echo $SHELL» no seu terminal: a resposta termina em zsh ou bash.',
+      hacerloAqui: 'Fazer pelo WolfCore Dev',
+      hacerloMano: 'Passo a passo com comandos',
+      requisitosTitulo: '1. Confira o necessário',
+      reqWin:
+        'Você precisa do winget, que vem com o Windows 10 e 11 atualizados. Para verificar, execute:',
+      reqMac:
+        'Você precisa do Zsh e do Git. No macOS eles já vêm incluídos (o Git é instalado com as ferramentas de linha de comando do Xcode). Verifique com:',
+      reqZshLinux:
+        'Você precisa do Zsh, Git, curl e unzip. Instale-os com a linha da sua distribuição (apt: Debian e Ubuntu; dnf: Fedora):',
+      reqBash:
+        'Você precisa do Bash 4 ou superior, Git, curl e unzip. Verifique a versão e, se algo faltar, instale com a linha da sua distribuição (apt: Debian e Ubuntu; dnf: Fedora):',
+      instalarTitulo: '2. Instale',
+      instWin: 'Instale o Oh My Posh com o winget, o instalador oficial do Windows:',
+      instZsh:
+        'Execute o instalador oficial do Oh My Zsh. Ele baixa e executa um script do projeto e guarda uma cópia do seu .zshrc atual. Se preferir revisá-lo antes, leia-o na página oficial.',
+      instBash:
+        'Execute o instalador oficial do Oh My Bash. Ele baixa e executa um script do projeto e guarda uma cópia do seu .bashrc atual. Se preferir revisá-lo antes, leia-o na página oficial.',
+      fuenteTitulo: '3. Instale uma fonte Nerd Font',
+      fuenteTexto:
+        'Os ícones do prompt precisam de uma fonte Nerd Font, por exemplo a Meslo. Sem ela, você verá quadrados no lugar dos ícones. Depois de instalá-la, escolha-a nas configurações do seu terminal.',
+      fuenteWin: 'No Windows, com o Oh My Posh já instalado (sem administrador):',
+      fuenteMac: 'No macOS, com o Homebrew:',
+      fuenteLinux:
+        'No Linux, baixe a Meslo do projeto Nerd Fonts, instale-a só para o seu usuário e atualize o cache de fontes:',
+      activarTitulo: '4. Ative e escolha um tema',
+      actWin:
+        'Abra o seu perfil do PowerShell, adicione esta linha no final, salve e abra um terminal novo:',
+      actZsh:
+        'Abra o «~/.zshrc», troque a linha ZSH_THEME pelo tema que preferir (os temas estão na página oficial) e abra um terminal novo:',
+      actBash:
+        'Abra o «~/.bashrc», troque a linha OSH_THEME pelo tema que preferir (os temas estão na página oficial) e abra um terminal novo:',
+      volverTitulo: '5. Como voltar atrás',
+      volWin:
+        'Remova a linha do oh-my-posh do seu perfil (ou use «Remover o bloco» no painel acima) e, se quiser, desinstale-o:',
+      volZsh:
+        'Este comando remove o Oh My Zsh e restaura o seu .zshrc anterior. Depois, abra um terminal novo:',
+      volBash:
+        'Este comando remove o Oh My Bash e restaura o seu .bashrc anterior. Depois, abra um terminal novo:',
+      volShell: 'Se o instalador trocou seu shell para o Zsh e você quer voltar ao Bash:',
+      oficial: 'Páginas oficiais',
+      aviso:
+        'Os comandos são executados no seu terminal, não no WolfCore Dev. Leia-os antes de colar: alguns baixam e executam um script do projeto oficial.',
+    },
     fuentesNerd: {
       titulo: 'Escolher uma Nerd Font',
       ayuda:
@@ -4285,9 +4338,8 @@ export const pt: Textos = {
         descripcion: 'Edição do Windows e guia oficial para passar ao Pro.',
       },
       ohMyPosh: {
-        nombre: 'Oh My Posh',
-        descripcion:
-          'Prompt do PowerShell com pré-visualização, cópia e bloco próprio no seu perfil.',
+        nombre: 'Prompt do terminal',
+        descripcion: 'Guia para Windows, Linux e macOS com Oh My Posh, Oh My Zsh e Oh My Bash.',
       },
       chmod: {
         nombre: 'Permissões chmod',

@@ -894,6 +894,51 @@ export const zhExtra: TextosParciales = {
     hacerRespaldo: '立即备份',
   },
   herramientas: {
+    promptTerminal: {
+      intro:
+        '“提示符”（prompt）是您输入命令的那一行。使用 Oh My Posh、Oh My Zsh 或 Oh My Bash，它会显示颜色、图标和 Git 信息。请选择您的系统并按步骤操作：命令均为官方命令，由您粘贴到自己的终端中；本指南不会自行运行任何内容。',
+      sistema: '您的系统',
+      esteEquipo: '此电脑',
+      notaWsl: '如果您使用 WSL，请选择“Linux”，并在您的发行版（例如 Ubuntu）中按步骤操作。',
+      shell: '您的 Shell',
+      shellAyuda: '不确定自己用的是哪个？在终端中运行“echo $SHELL”：结果以 zsh 或 bash 结尾。',
+      hacerloAqui: '在 WolfCore Dev 中完成',
+      hacerloMano: '使用命令逐步操作',
+      requisitosTitulo: '1. 检查所需条件',
+      reqWin: '需要 winget，它随更新后的 Windows 10 和 11 提供。运行以下命令检查：',
+      reqMac: '需要 Zsh 和 Git。macOS 已自带（Git 随 Xcode 命令行工具安装）。用以下命令检查：',
+      reqZshLinux:
+        '需要 Zsh、Git、curl 和 unzip。请用对应发行版的命令安装（apt：Debian 和 Ubuntu；dnf：Fedora）：',
+      reqBash:
+        '需要 Bash 4 或更高版本、Git、curl 和 unzip。先检查版本，缺少的用对应发行版的命令安装（apt：Debian 和 Ubuntu；dnf：Fedora）：',
+      instalarTitulo: '2. 安装',
+      instWin: '使用 Windows 官方安装工具 winget 安装 Oh My Posh：',
+      instZsh:
+        '运行 Oh My Zsh 官方安装脚本。它会下载并运行项目的脚本，并备份您当前的 .zshrc。如果想先审阅，请到官方页面查看。',
+      instBash:
+        '运行 Oh My Bash 官方安装脚本。它会下载并运行项目的脚本，并备份您当前的 .bashrc。如果想先审阅，请到官方页面查看。',
+      fuenteTitulo: '3. 安装 Nerd Font 字体',
+      fuenteTexto:
+        '提示符中的图标需要 Nerd Font 字体，例如 Meslo。没有它会显示方块而不是图标。安装后，请在终端设置中选择该字体。',
+      fuenteWin: '在 Windows 上，已安装 Oh My Posh 后（无需管理员权限）：',
+      fuenteMac: '在 macOS 上，使用 Homebrew：',
+      fuenteLinux: '在 Linux 上，从 Nerd Fonts 项目下载 Meslo，仅为当前用户安装，并刷新字体缓存：',
+      activarTitulo: '4. 启用并选择主题',
+      actWin: '打开您的 PowerShell 配置文件，在末尾添加这一行，保存后打开新终端：',
+      actZsh:
+        '打开“~/.zshrc”，把 ZSH_THEME 一行改成您喜欢的主题（主题列表在官方页面），然后打开新终端：',
+      actBash:
+        '打开“~/.bashrc”，把 OSH_THEME 一行改成您喜欢的主题（主题列表在官方页面），然后打开新终端：',
+      volverTitulo: '5. 如何还原',
+      volWin:
+        '从配置文件中删除 oh-my-posh 那一行（或使用上方面板中的“移除代码块”），如有需要再卸载程序：',
+      volZsh: '此命令会移除 Oh My Zsh 并恢复您之前的 .zshrc。之后请打开新终端：',
+      volBash: '此命令会移除 Oh My Bash 并恢复您之前的 .bashrc。之后请打开新终端：',
+      volShell: '如果安装程序把您的 Shell 切换成了 Zsh，而您想改回 Bash：',
+      oficial: '官方网站',
+      aviso:
+        '这些命令在您的终端中运行，而不是在 WolfCore Dev 中。粘贴前请先阅读：有些命令会下载并运行官方项目的脚本。',
+    },
     contrasenas: {
       auditar: {
         titulo: '弱密码',
@@ -1315,8 +1360,8 @@ export const zhExtra: TextosParciales = {
         descripcion: 'Windows 版本以及升级到专业版的官方指南。',
       },
       ohMyPosh: {
-        nombre: 'Oh My Posh',
-        descripcion: '带预览、备份和专属代码块的 PowerShell 提示符。',
+        nombre: '终端提示符',
+        descripcion: '适用于 Windows、Linux 和 macOS 的 Oh My Posh、Oh My Zsh、Oh My Bash 指南。',
       },
       chmod: {
         nombre: 'chmod 权限',

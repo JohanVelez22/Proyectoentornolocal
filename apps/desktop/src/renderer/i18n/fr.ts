@@ -4243,6 +4243,59 @@ export const fr: Textos = {
   },
 
   herramientas: {
+    promptTerminal: {
+      intro:
+        'Le « prompt » est la ligne où vous saisissez vos commandes. Avec Oh My Posh, Oh My Zsh ou Oh My Bash, il s’affiche avec des couleurs, des icônes et des informations Git. Choisissez votre système et suivez les étapes : les commandes sont les commandes officielles et vous les collez dans votre terminal ; ce guide n’exécute rien de lui-même.',
+      sistema: 'Votre système',
+      esteEquipo: 'Cet ordinateur',
+      notaWsl:
+        'Si vous utilisez WSL, choisissez « Linux » et suivez les étapes dans votre distribution (par exemple Ubuntu).',
+      shell: 'Votre shell',
+      shellAyuda:
+        'Vous ne savez pas laquelle vous utilisez ? Exécutez « echo $SHELL » dans votre terminal : la réponse se termine par zsh ou bash.',
+      hacerloAqui: 'Le faire depuis WolfCore Dev',
+      hacerloMano: 'Pas à pas avec les commandes',
+      requisitosTitulo: '1. Vérifiez les prérequis',
+      reqWin: 'Il faut winget, fourni avec Windows 10 et 11 à jour. Pour le vérifier, exécutez :',
+      reqMac:
+        'Il faut Zsh et Git. Sous macOS, ils sont déjà inclus (Git s’installe avec les outils en ligne de commande de Xcode). Vérifiez avec :',
+      reqZshLinux:
+        'Il faut Zsh, Git, curl et unzip. Installez-les avec la ligne de votre distribution (apt : Debian et Ubuntu ; dnf : Fedora) :',
+      reqBash:
+        'Il faut Bash 4 ou plus, Git, curl et unzip. Vérifiez la version et, s’il manque quelque chose, installez-le avec la ligne de votre distribution (apt : Debian et Ubuntu ; dnf : Fedora) :',
+      instalarTitulo: '2. Installez-le',
+      instWin: 'Installez Oh My Posh avec winget, l’installateur officiel de Windows :',
+      instZsh:
+        'Exécutez l’installateur officiel d’Oh My Zsh. Il télécharge et exécute un script du projet et conserve une copie de votre .zshrc actuel. Si vous préférez le relire avant, consultez-le sur la page officielle.',
+      instBash:
+        'Exécutez l’installateur officiel d’Oh My Bash. Il télécharge et exécute un script du projet et conserve une copie de votre .bashrc actuel. Si vous préférez le relire avant, consultez-le sur la page officielle.',
+      fuenteTitulo: '3. Installez une police Nerd Font',
+      fuenteTexto:
+        'Les icônes du prompt demandent une police Nerd Font, par exemple Meslo. Sans elle, vous verrez des carrés à la place des icônes. Après l’installation, choisissez-la dans les paramètres de votre terminal.',
+      fuenteWin: 'Sous Windows, avec Oh My Posh déjà installé (sans administrateur) :',
+      fuenteMac: 'Sous macOS, avec Homebrew :',
+      fuenteLinux:
+        'Sous Linux, téléchargez Meslo depuis le projet Nerd Fonts, installez-la pour votre seul utilisateur et actualisez le cache des polices :',
+      activarTitulo: '4. Activez-le et choisissez un thème',
+      actWin:
+        'Ouvrez votre profil PowerShell, ajoutez cette ligne à la fin, enregistrez et ouvrez un nouveau terminal :',
+      actZsh:
+        'Ouvrez « ~/.zshrc », remplacez la ligne ZSH_THEME par le thème de votre choix (les thèmes sont sur la page officielle) et ouvrez un nouveau terminal :',
+      actBash:
+        'Ouvrez « ~/.bashrc », remplacez la ligne OSH_THEME par le thème de votre choix (les thèmes sont sur la page officielle) et ouvrez un nouveau terminal :',
+      volverTitulo: '5. Comment revenir en arrière',
+      volWin:
+        'Retirez la ligne oh-my-posh de votre profil (ou utilisez « Retirer le bloc » dans le panneau ci-dessus) et, si vous le souhaitez, désinstallez-le :',
+      volZsh:
+        'Cette commande retire Oh My Zsh et restaure votre ancien .zshrc. Ouvrez ensuite un nouveau terminal :',
+      volBash:
+        'Cette commande retire Oh My Bash et restaure votre ancien .bashrc. Ouvrez ensuite un nouveau terminal :',
+      volShell:
+        'Si l’installateur a changé votre shell pour Zsh et que vous voulez revenir à Bash :',
+      oficial: 'Sites officiels',
+      aviso:
+        'Les commandes s’exécutent dans votre terminal, pas dans WolfCore Dev. Lisez-les avant de les coller : certaines téléchargent et exécutent un script du projet officiel.',
+    },
     fuentesNerd: {
       titulo: 'Choisir une Nerd Font',
       ayuda:
@@ -4395,8 +4448,8 @@ export const fr: Textos = {
         descripcion: 'Édition de Windows et guide officiel pour passer à Pro.',
       },
       ohMyPosh: {
-        nombre: 'Oh My Posh',
-        descripcion: 'Invite PowerShell avec aperçu, copie et un bloc dédié dans votre profil.',
+        nombre: 'Prompt du terminal',
+        descripcion: 'Guide pour Windows, Linux et macOS avec Oh My Posh, Oh My Zsh et Oh My Bash.',
       },
       chmod: {
         nombre: 'Permissions chmod',

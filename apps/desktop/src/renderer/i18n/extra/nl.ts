@@ -1056,6 +1056,60 @@ export const nlExtra: TextosParciales = {
     hacerRespaldo: 'Nu een back-up maken',
   },
   herramientas: {
+    promptTerminal: {
+      intro:
+        'De “prompt” is de regel waarin u uw opdrachten typt. Met Oh My Posh, Oh My Zsh of Oh My Bash verschijnt hij met kleuren, pictogrammen en Git-informatie. Kies uw systeem en volg de stappen: de opdrachten zijn de officiële en u plakt ze in uw eigen terminal; deze gids voert zelf niets uit.',
+      sistema: 'Uw systeem',
+      esteEquipo: 'Deze computer',
+      notaWsl:
+        'Gebruikt u WSL, kies dan “Linux” en volg de stappen binnen uw distributie (bijvoorbeeld Ubuntu).',
+      shell: 'Uw shell',
+      shellAyuda:
+        'Weet u niet welke u gebruikt? Voer “echo $SHELL” uit in uw terminal: het antwoord eindigt op zsh of bash.',
+      hacerloAqui: 'Doen vanuit WolfCore Dev',
+      hacerloMano: 'Stap voor stap met opdrachten',
+      requisitosTitulo: '1. Controleer wat nodig is',
+      reqWin:
+        'U hebt winget nodig, dat bij een bijgewerkte Windows 10 en 11 zit. Controleer het met:',
+      reqMac:
+        'U hebt Zsh en Git nodig. Op macOS zijn die al aanwezig (Git komt met de Xcode-opdrachtregeltools). Controleer met:',
+      reqZshLinux:
+        'U hebt Zsh, Git, curl en unzip nodig. Installeer ze met de regel voor uw distributie (apt: Debian en Ubuntu; dnf: Fedora):',
+      reqBash:
+        'U hebt Bash 4 of nieuwer, Git, curl en unzip nodig. Controleer de versie en installeer wat ontbreekt met de regel voor uw distributie (apt: Debian en Ubuntu; dnf: Fedora):',
+      instalarTitulo: '2. Installeer het',
+      instWin: 'Installeer Oh My Posh met winget, het officiële installatieprogramma van Windows:',
+      instZsh:
+        'Voer het officiële installatieprogramma van Oh My Zsh uit. Het downloadt en voert een script van het project uit en bewaart een kopie van uw huidige .zshrc. Wilt u het eerst nakijken, lees het dan op de officiële pagina.',
+      instBash:
+        'Voer het officiële installatieprogramma van Oh My Bash uit. Het downloadt en voert een script van het project uit en bewaart een kopie van uw huidige .bashrc. Wilt u het eerst nakijken, lees het dan op de officiële pagina.',
+      fuenteTitulo: '3. Installeer een Nerd Font',
+      fuenteTexto:
+        'De pictogrammen van de prompt hebben een Nerd Font nodig, bijvoorbeeld Meslo. Zonder zie u vakjes in plaats van pictogrammen. Kies het lettertype na de installatie in de instellingen van uw terminal.',
+      fuenteWin: 'Op Windows, als Oh My Posh al is geïnstalleerd (zonder beheerder):',
+      fuenteMac: 'Op macOS, met Homebrew:',
+      fuenteLinux:
+        'Op Linux downloadt u Meslo van het Nerd Fonts-project, installeert het alleen voor uw gebruiker en ververst de lettertypecache:',
+      activarTitulo: '4. Activeer het en kies een thema',
+      actWin:
+        'Open uw PowerShell-profiel, voeg deze regel onderaan toe, sla op en open een nieuwe terminal:',
+      actZsh:
+        'Open “~/.zshrc”, wijzig de regel ZSH_THEME in het gewenste thema (de thema’s staan op de officiële pagina) en open een nieuwe terminal:',
+      actBash:
+        'Open “~/.bashrc”, wijzig de regel OSH_THEME in het gewenste thema (de thema’s staan op de officiële pagina) en open een nieuwe terminal:',
+      volverTitulo: '5. Zo gaat u terug',
+      volWin:
+        'Verwijder de oh-my-posh-regel uit uw profiel (of gebruik “Blok verwijderen” in het paneel hierboven) en verwijder het programma als u wilt:',
+      volZsh:
+        'Deze opdracht verwijdert Oh My Zsh en herstelt uw vorige .zshrc. Open daarna een nieuwe terminal:',
+      volBash:
+        'Deze opdracht verwijdert Oh My Bash en herstelt uw vorige .bashrc. Open daarna een nieuwe terminal:',
+      volShell:
+        'Als het installatieprogramma uw shell op Zsh heeft gezet en u terug wilt naar Bash:',
+      oficial: 'Officiële websites',
+      aviso:
+        'De opdrachten draaien in uw terminal, niet in WolfCore Dev. Lees ze voor het plakken: sommige downloaden en voeren een script van het officiële project uit.',
+    },
     contrasenas: {
       auditar: {
         titulo: 'Zwakke wachtwoorden',
@@ -1507,8 +1561,8 @@ export const nlExtra: TextosParciales = {
         descripcion: 'Windows-editie en officiële gids voor de overstap naar Pro.',
       },
       ohMyPosh: {
-        nombre: 'Oh My Posh',
-        descripcion: 'PowerShell-prompt met voorbeeld, back-up en een eigen blok in uw profiel.',
+        nombre: 'Terminalprompt',
+        descripcion: 'Gids voor Windows, Linux en macOS met Oh My Posh, Oh My Zsh en Oh My Bash.',
       },
       chmod: {
         nombre: 'chmod-machtigingen',
