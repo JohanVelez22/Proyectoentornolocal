@@ -3432,59 +3432,59 @@ export const trExtra: TextosParciales = {
     tipos: {
       rails: {
         nombre: 'Ruby on Rails',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: 'Ruby · rails new',
       },
       dotnet: {
         nombre: '.NET',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: '.NET · dotnet new web',
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: 'Go · go mod init',
       },
       flask: {
         nombre: 'Flask',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: 'Python · pip install flask',
       },
       django: {
         nombre: 'Django',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: 'Python · django-admin startproject',
       },
       nest: {
         nombre: 'NestJS',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: 'Node · nest new',
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: 'Node · express-generator',
       },
       nuxt: {
         nombre: 'Nuxt',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: 'Node · nuxi init',
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: 'Node · create-next-app',
       },
       astro: {
         nombre: 'Astro',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: 'Node · create-astro',
       },
       angular: {
         nombre: 'Angular',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: 'Node · ng new',
       },
       svelte: {
         nombre: 'Svelte',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: 'Node · sv create',
       },
       vue: {
         nombre: 'Vue',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: 'Node · create-vue',
       },
       react: {
         nombre: 'React',
-        descripcion: 'Çerçevenin resmî komutuyla oluşturulur.',
+        descripcion: 'Node · create-vite',
       },
     },
   },

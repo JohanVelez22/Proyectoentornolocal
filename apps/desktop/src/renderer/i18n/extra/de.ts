@@ -3595,59 +3595,59 @@ export const deExtra: TextosParciales = {
     tipos: {
       rails: {
         nombre: 'Ruby on Rails',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: 'Ruby · rails new',
       },
       dotnet: {
         nombre: '.NET',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: '.NET · dotnet new web',
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: 'Go · go mod init',
       },
       flask: {
         nombre: 'Flask',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: 'Python · pip install flask',
       },
       django: {
         nombre: 'Django',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: 'Python · django-admin startproject',
       },
       nest: {
         nombre: 'NestJS',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: 'Node · nest new',
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: 'Node · express-generator',
       },
       nuxt: {
         nombre: 'Nuxt',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: 'Node · nuxi init',
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: 'Node · create-next-app',
       },
       astro: {
         nombre: 'Astro',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: 'Node · create-astro',
       },
       angular: {
         nombre: 'Angular',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: 'Node · ng new',
       },
       svelte: {
         nombre: 'Svelte',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: 'Node · sv create',
       },
       vue: {
         nombre: 'Vue',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: 'Node · create-vue',
       },
       react: {
         nombre: 'React',
-        descripcion: 'Wird mit dem offiziellen Befehl des Frameworks erstellt.',
+        descripcion: 'Node · create-vite',
       },
     },
   },

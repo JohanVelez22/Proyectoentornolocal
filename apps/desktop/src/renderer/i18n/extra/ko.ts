@@ -3379,59 +3379,59 @@ export const koExtra: TextosParciales = {
     tipos: {
       rails: {
         nombre: 'Ruby on Rails',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: 'Ruby · rails new',
       },
       dotnet: {
         nombre: '.NET',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: '.NET · dotnet new web',
       },
       go: {
         nombre: 'Go',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: 'Go · go mod init',
       },
       flask: {
         nombre: 'Flask',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: 'Python · pip install flask',
       },
       django: {
         nombre: 'Django',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: 'Python · django-admin startproject',
       },
       nest: {
         nombre: 'NestJS',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: 'Node · nest new',
       },
       express: {
         nombre: 'Express',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: 'Node · express-generator',
       },
       nuxt: {
         nombre: 'Nuxt',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: 'Node · nuxi init',
       },
       next: {
         nombre: 'Next.js',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: 'Node · create-next-app',
       },
       astro: {
         nombre: 'Astro',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: 'Node · create-astro',
       },
       angular: {
         nombre: 'Angular',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: 'Node · ng new',
       },
       svelte: {
         nombre: 'Svelte',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: 'Node · sv create',
       },
       vue: {
         nombre: 'Vue',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: 'Node · create-vue',
       },
       react: {
         nombre: 'React',
-        descripcion: '프레임워크의 공식 명령으로 만듭니다.',
+        descripcion: 'Node · create-vite',
       },
     },
   },

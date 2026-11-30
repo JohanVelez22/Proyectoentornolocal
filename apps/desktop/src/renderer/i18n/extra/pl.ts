@@ -3553,59 +3553,59 @@ export const plExtra: TextosParciales = {
     tipos: {
       rails: {
         nombre: 'Ruby on Rails',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: 'Ruby · rails new',
       },
       dotnet: {
         nombre: '.NET',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: '.NET · dotnet new web',
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: 'Go · go mod init',
       },
       flask: {
         nombre: 'Flask',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: 'Python · pip install flask',
       },
       django: {
         nombre: 'Django',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: 'Python · django-admin startproject',
       },
       nest: {
         nombre: 'NestJS',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: 'Node · nest new',
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: 'Node · express-generator',
       },
       nuxt: {
         nombre: 'Nuxt',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: 'Node · nuxi init',
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: 'Node · create-next-app',
       },
       astro: {
         nombre: 'Astro',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: 'Node · create-astro',
       },
       angular: {
         nombre: 'Angular',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: 'Node · ng new',
       },
       svelte: {
         nombre: 'Svelte',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: 'Node · sv create',
       },
       vue: {
         nombre: 'Vue',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: 'Node · create-vue',
       },
       react: {
         nombre: 'React',
-        descripcion: 'Tworzone oficjalnym poleceniem frameworka.',
+        descripcion: 'Node · create-vite',
       },
     },
   },

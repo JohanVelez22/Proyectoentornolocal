@@ -3519,59 +3519,59 @@ export const ukExtra: TextosParciales = {
     tipos: {
       rails: {
         nombre: 'Ruby on Rails',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: 'Ruby · rails new',
       },
       dotnet: {
         nombre: '.NET',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: '.NET · dotnet new web',
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: 'Go · go mod init',
       },
       flask: {
         nombre: 'Flask',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: 'Python · pip install flask',
       },
       django: {
         nombre: 'Django',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: 'Python · django-admin startproject',
       },
       nest: {
         nombre: 'NestJS',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: 'Node · nest new',
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: 'Node · express-generator',
       },
       nuxt: {
         nombre: 'Nuxt',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: 'Node · nuxi init',
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: 'Node · create-next-app',
       },
       astro: {
         nombre: 'Astro',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: 'Node · create-astro',
       },
       angular: {
         nombre: 'Angular',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: 'Node · ng new',
       },
       svelte: {
         nombre: 'Svelte',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: 'Node · sv create',
       },
       vue: {
         nombre: 'Vue',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: 'Node · create-vue',
       },
       react: {
         nombre: 'React',
-        descripcion: 'Створюється офіційною командою фреймворку.',
+        descripcion: 'Node · create-vite',
       },
     },
   },

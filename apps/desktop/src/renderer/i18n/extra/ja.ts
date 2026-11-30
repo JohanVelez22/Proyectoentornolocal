@@ -3466,59 +3466,59 @@ export const jaExtra: TextosParciales = {
     tipos: {
       rails: {
         nombre: 'Ruby on Rails',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: 'Ruby · rails new',
       },
       dotnet: {
         nombre: '.NET',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: '.NET · dotnet new web',
       },
       go: {
         nombre: 'Go',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: 'Go · go mod init',
       },
       flask: {
         nombre: 'Flask',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: 'Python · pip install flask',
       },
       django: {
         nombre: 'Django',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: 'Python · django-admin startproject',
       },
       nest: {
         nombre: 'NestJS',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: 'Node · nest new',
       },
       express: {
         nombre: 'Express',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: 'Node · express-generator',
       },
       nuxt: {
         nombre: 'Nuxt',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: 'Node · nuxi init',
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: 'Node · create-next-app',
       },
       astro: {
         nombre: 'Astro',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: 'Node · create-astro',
       },
       angular: {
         nombre: 'Angular',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: 'Node · ng new',
       },
       svelte: {
         nombre: 'Svelte',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: 'Node · sv create',
       },
       vue: {
         nombre: 'Vue',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: 'Node · create-vue',
       },
       react: {
         nombre: 'React',
-        descripcion: 'フレームワーク公式のコマンドで作成します。',
+        descripcion: 'Node · create-vite',
       },
     },
   },

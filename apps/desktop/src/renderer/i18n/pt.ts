@@ -7325,59 +7325,59 @@ export const pt: Textos = {
     tipos: {
       rails: {
         nombre: 'Ruby on Rails',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: 'Ruby · rails new',
       },
       dotnet: {
         nombre: '.NET',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: '.NET · dotnet new web',
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: 'Go · go mod init',
       },
       flask: {
         nombre: 'Flask',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: 'Python · pip install flask',
       },
       django: {
         nombre: 'Django',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: 'Python · django-admin startproject',
       },
       nest: {
         nombre: 'NestJS',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: 'Node · nest new',
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: 'Node · express-generator',
       },
       nuxt: {
         nombre: 'Nuxt',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: 'Node · nuxi init',
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: 'Node · create-next-app',
       },
       astro: {
         nombre: 'Astro',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: 'Node · create-astro',
       },
       angular: {
         nombre: 'Angular',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: 'Node · ng new',
       },
       svelte: {
         nombre: 'Svelte',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: 'Node · sv create',
       },
       vue: {
         nombre: 'Vue',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: 'Node · create-vue',
       },
       react: {
         nombre: 'React',
-        descripcion: 'Criado com o comando oficial do framework.',
+        descripcion: 'Node · create-vite',
       },
       laravel: { nombre: 'Laravel', descripcion: 'Com Composer; chave do app, banco e migrações.' },
       codeigniter4: { nombre: 'CodeIgniter 4', descripcion: 'Appstarter oficial com seu .env.' },

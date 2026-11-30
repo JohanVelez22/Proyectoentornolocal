@@ -325,6 +325,7 @@ function borrarClave(): void {
 
 <style scoped>
 .avanzado {
+  margin-top: var(--wc-esp-3);
   margin-bottom: var(--wc-esp-3);
 }
 .avanzado summary {

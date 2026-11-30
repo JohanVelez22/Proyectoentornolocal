@@ -3302,59 +3302,59 @@ export const hiExtra: TextosParciales = {
     tipos: {
       rails: {
         nombre: 'Ruby on Rails',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: 'Ruby · rails new',
       },
       dotnet: {
         nombre: '.NET',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: '.NET · dotnet new web',
       },
       go: {
         nombre: 'Go',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: 'Go · go mod init',
       },
       flask: {
         nombre: 'Flask',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: 'Python · pip install flask',
       },
       django: {
         nombre: 'Django',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: 'Python · django-admin startproject',
       },
       nest: {
         nombre: 'NestJS',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: 'Node · nest new',
       },
       express: {
         nombre: 'Express',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: 'Node · express-generator',
       },
       nuxt: {
         nombre: 'Nuxt',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: 'Node · nuxi init',
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: 'Node · create-next-app',
       },
       astro: {
         nombre: 'Astro',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: 'Node · create-astro',
       },
       angular: {
         nombre: 'Angular',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: 'Node · ng new',
       },
       svelte: {
         nombre: 'Svelte',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: 'Node · sv create',
       },
       vue: {
         nombre: 'Vue',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: 'Node · create-vue',
       },
       react: {
         nombre: 'React',
-        descripcion: 'फ़्रेमवर्क के आधिकारिक कमांड से बनाया जाता है।',
+        descripcion: 'Node · create-vite',
       },
     },
   },

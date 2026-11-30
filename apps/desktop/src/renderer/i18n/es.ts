@@ -7312,59 +7312,59 @@ export const es = {
     tipos: {
       rails: {
         nombre: 'Ruby on Rails',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: 'Ruby · rails new',
       },
       dotnet: {
         nombre: '.NET',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: '.NET · dotnet new web',
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: 'Go · go mod init',
       },
       flask: {
         nombre: 'Flask',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: 'Python · pip install flask',
       },
       django: {
         nombre: 'Django',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: 'Python · django-admin startproject',
       },
       nest: {
         nombre: 'NestJS',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: 'Node · nest new',
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: 'Node · express-generator',
       },
       nuxt: {
         nombre: 'Nuxt',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: 'Node · nuxi init',
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: 'Node · create-next-app',
       },
       astro: {
         nombre: 'Astro',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: 'Node · create-astro',
       },
       angular: {
         nombre: 'Angular',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: 'Node · ng new',
       },
       svelte: {
         nombre: 'Svelte',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: 'Node · sv create',
       },
       vue: {
         nombre: 'Vue',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: 'Node · create-vue',
       },
       react: {
         nombre: 'React',
-        descripcion: 'Se crea con el comando oficial de su framework.',
+        descripcion: 'Node · create-vite',
       },
       laravel: {
         nombre: 'Laravel',
