@@ -50,6 +50,18 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.path_invalido':
+        'PATH-item {entrada} is ongeldig ({razon}). Er is niets opgeslagen.',
+      'herramientas.path_largo':
+        'De resulterende PATH is {longitud} tekens lang en het maximum is {maximo}. Verwijder items en probeer opnieuw.',
+      'herramientas.path_cambiado':
+        'De PATH is gewijzigd tijdens het bewerken (een ander programma heeft hem aangepast). Laad hem opnieuw en herhaal de wijziging.',
+      'herramientas.path_sin_confirmar': 'De bevestiging om de PATH te wijzigen ontbreekt.',
+      'herramientas.path_sin_respaldo':
+        'Er is geen back-up om te herstellen, of de voorafgaande back-up kon niet worden opgeslagen. Er is niets gewijzigd.',
+      'herramientas.path_cancelado':
+        'De beheerdersmachtiging is geannuleerd: de systeem-PATH is niet gewijzigd.',
+      'herramientas.path_no_guardado': 'De PATH kon niet worden opgeslagen ({motivo}).',
       'herramientas.descomprimir_invalido': 'Het bestand is beschadigd of geen geldige ZIP.',
       'herramientas.descomprimir_necesita_7zip':
         'Dit formaat (7z, RAR, tar.gz…) vereist 7-Zip, dat deze versie nog niet gebruikt. Voorlopig worden alleen ZIP’s geopend.',

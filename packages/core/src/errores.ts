@@ -218,6 +218,14 @@ export const PARAMETROS_ERROR = {
   'herramientas.descomprimir_conflicto': ['nombre'],
   'herramientas.descomprimir_destino': [],
   'herramientas.descomprimir_ocupado': [],
+  // editor del PATH (G2h)
+  'herramientas.path_invalido': ['entrada', 'razon'],
+  'herramientas.path_largo': ['longitud', 'maximo'],
+  'herramientas.path_cambiado': [],
+  'herramientas.path_sin_confirmar': [],
+  'herramientas.path_sin_respaldo': [],
+  'herramientas.path_cancelado': [],
+  'herramientas.path_no_guardado': ['motivo'],
   // conversor de documentos (D34)
   'conversor.formato': [],
   'conversor.archivo_invalido': [],

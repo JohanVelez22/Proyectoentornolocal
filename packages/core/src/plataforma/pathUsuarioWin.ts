@@ -24,10 +24,13 @@ export const codificarPowerShell = (script: string): string[] => [
  * Lee el valor Path SIN expandir los %VARIABLES% y con su tipo. Salida en ASCII:
  * `SIN` (no hay valor), o `OK <String|ExpandString> <base64 UTF-16LE>`; código 3 si no hay clave.
  */
-export function scriptLeer(subclave: string): string {
+export function scriptLeer(
+  subclave: string,
+  colmena: 'CurrentUser' | 'LocalMachine' = 'CurrentUser',
+): string {
   return [
     "$ErrorActionPreference = 'Stop'",
-    `$k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey(${comillas(subclave)})`,
+    `$k = [Microsoft.Win32.Registry]::${colmena}.OpenSubKey(${comillas(subclave)})`,
     'if ($null -eq $k) { exit 3 }',
     'try {',
     "  if (-not ($k.GetValueNames() -contains 'Path')) { [Console]::Out.Write('SIN'); exit 0 }",

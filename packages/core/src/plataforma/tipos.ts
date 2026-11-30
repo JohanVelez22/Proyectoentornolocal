@@ -60,6 +60,20 @@ export interface AccesoPathUsuario {
 }
 
 /**
+ * PATH del SISTEMA (en Windows, HKLM\...\Session Manager\Environment\Path). Leer no pide
+ * permisos; `escribir` exige elevación (UAC) y solo cambia el valor si sigue siendo `esperado`.
+ */
+export interface AccesoPathSistema {
+  /** Valor tal cual (sin expandir los %VARIABLES%) y su tipo. Falla si no se puede leer. */
+  valorCrudo(): Promise<{ valor: string; tipo: string }>;
+  /**
+   * Guarda `valor` conservando REG_EXPAND_SZ. `confirmado` debe ser exactamente `true`. Si el valor
+   * actual ya no es `esperado` no escribe nada (`detalle: 'cambio-concurrente'`).
+   */
+  escribir(valor: string, esperado: string, confirmado: boolean): Promise<ResultadoEscritura>;
+}
+
+/**
  * Terminales que WolfCore Dev sabe abrir. Windows: Windows Terminal, PowerShell 5, PowerShell 7
  * (pwsh), Símbolo del sistema y Git Bash. Linux y macOS: la terminal del sistema y algunas
  * conocidas (las usa la plataforma de esos sistemas desde la Etapa E).
@@ -405,6 +419,8 @@ export interface CapacidadesPlataforma {
   wslDistribuciones(): Promise<ResultadoWsl>;
   /** WSL guiado (G3s): estado y requisitos sin administrador; lo que no se sabe, «desconocido». */
   wslDiagnostico(): Promise<DiagnosticoWsl>;
+  /** PATH del sistema: leerlo no pide permisos; escribirlo, UAC y confirmación (G2h). */
+  pathSistema(): AccesoPathSistema;
   /** Abre «Características de Windows» (`optionalfeatures.exe` de System32). Sin elevar; false si no se pudo. */
   abrirCaracteristicasWindows(): Promise<boolean>;
   /** Distribuciones que se ofrecen (lista cerrada, acotada por `wsl --list --online`). */

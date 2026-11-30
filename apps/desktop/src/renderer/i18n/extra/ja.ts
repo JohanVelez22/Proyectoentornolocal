@@ -45,6 +45,18 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.path_invalido':
+        'PATH の {entrada} 番目のエントリが無効です（{razon}）。何も保存していません。',
+      'herramientas.path_largo':
+        '結果の PATH は {longitud} 文字で、上限は {maximo} です。エントリを減らして再度お試しください。',
+      'herramientas.path_cambiado':
+        '編集中に PATH が変更されました（別のプログラムが変更）。再読み込みして変更をやり直してください。',
+      'herramientas.path_sin_confirmar': 'PATH を変更する確認がありません。',
+      'herramientas.path_sin_respaldo':
+        '復元できるバックアップがないか、事前のバックアップを保存できませんでした。何も変更していません。',
+      'herramientas.path_cancelado':
+        '管理者権限の確認がキャンセルされました。システムの PATH は変更されていません。',
+      'herramientas.path_no_guardado': 'PATH を保存できませんでした（{motivo}）。',
       'herramientas.descomprimir_invalido': 'ファイルが壊れているか、有効な ZIP ではありません。',
       'herramientas.descomprimir_necesita_7zip':
         'この形式（7z、RAR、tar.gz など）には 7-Zip が必要ですが、このバージョンではまだ使っていません。今は ZIP のみ開けます。',

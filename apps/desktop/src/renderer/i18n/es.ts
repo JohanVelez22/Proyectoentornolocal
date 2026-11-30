@@ -99,6 +99,18 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'herramientas.path_invalido':
+        'La entrada {entrada} del PATH no es válida ({razon}). No se guardó nada.',
+      'herramientas.path_largo':
+        'El PATH resultante mide {longitud} caracteres y el máximo permitido es {maximo}. Quite entradas y vuelva a intentarlo.',
+      'herramientas.path_cambiado':
+        'El PATH cambió mientras lo editaba (otro programa lo modificó). Vuelva a cargarlo y repita el cambio.',
+      'herramientas.path_sin_confirmar': 'Falta la confirmación para cambiar el PATH.',
+      'herramientas.path_sin_respaldo':
+        'No hay copia de seguridad que restaurar, o no se pudo guardar la copia previa. No se cambió nada.',
+      'herramientas.path_cancelado':
+        'Se canceló el permiso de administrador: el PATH del sistema no cambió.',
+      'herramientas.path_no_guardado': 'No se pudo guardar el PATH ({motivo}).',
       'herramientas.descomprimir_invalido': 'El archivo está dañado o no es un ZIP válido.',
       'herramientas.descomprimir_necesita_7zip':
         'Este formato (7z, RAR, tar.gz…) necesita 7-Zip, que esta versión todavía no usa. Por ahora solo se abren ZIP.',

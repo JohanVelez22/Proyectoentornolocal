@@ -87,6 +87,7 @@ import { leerEdicionWindows, type EdicionWindows } from './edicionWin';
 import { crearLanzadorOculto, type LanzadorOculto } from './lanzarOculto';
 import { interpretarNetstatTodos, interpretarTasklist, interpretarTasklistTodos } from './netstat';
 import { aBase64, codificarPowerShell, PathUsuarioWindows } from './pathUsuarioWin';
+import { PathSistemaWindows } from './pathSistemaWin';
 import {
   ProcesosWindows,
   descendientesEnTabla,
@@ -176,6 +177,7 @@ import { crearJobDeLaApp, type JobDeLaApp } from './jobWin';
 
 export { interpretarTasklist, interpretarTasklistTodos } from './netstat';
 import type {
+  AccesoPathSistema,
   AccesoPathUsuario,
   ComandoManual,
   EstadoAntivirus,
@@ -693,6 +695,14 @@ export class PlataformaWindows implements PlataformaCompleta {
 
   pathUsuario(o: { respaldo?: string } = {}): AccesoPathUsuario {
     return new PathUsuarioWindows({ exec: this.ejecutar, ...o });
+  }
+
+  pathSistema(): AccesoPathSistema {
+    return new PathSistemaWindows({
+      exec: this.ejecutar,
+      elevar: (script) => this.elevar(script, 120_000),
+      entorno: this.entorno,
+    });
   }
 
   async leerVariableUsuario(nombre: string): Promise<string | null> {

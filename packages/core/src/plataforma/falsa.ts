@@ -29,6 +29,7 @@ import type { LanzadorOculto } from './lanzarOculto';
 import { descendientesDeHijos } from './procesosWin';
 import { ENTORNO_REAL, type EntornoVirtualizado } from './virtualizacionWin';
 import type {
+  AccesoPathSistema,
   AccesoPathUsuario,
   ComandoManual,
   EditorDisponible,
@@ -311,8 +312,32 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return this.ejecutables.get(nombre) ?? null;
   }
 
+  /** PATH del sistema simulado (G2h): sin registro ni UAC. */
+  pathSistemaValor = '';
+  pathSistemaTipo = 'ExpandString';
+  readonly pathSistemaEscrituras: { valor: string; esperado: string }[] = [];
+  /** Si se pone, `escribir` devuelve esto sin cambiar nada (cancelado, denegado…). */
+  pathSistemaResultado: ResultadoEscritura | null = null;
+
+  pathSistema(): AccesoPathSistema {
+    return {
+      valorCrudo: async () => ({ valor: this.pathSistemaValor, tipo: this.pathSistemaTipo }),
+      escribir: async (valor, esperado, confirmado) => {
+        if (confirmado !== true) return { ok: false, motivo: 'denegado' };
+        if (this.pathSistemaResultado) return this.pathSistemaResultado;
+        if (esperado !== this.pathSistemaValor) {
+          return { ok: false, motivo: 'error', detalle: 'cambio-concurrente' };
+        }
+        this.pathSistemaEscrituras.push({ valor, esperado });
+        this.pathSistemaValor = valor;
+        return { ok: true };
+      },
+    };
+  }
+
   pathUsuario(o: { respaldo?: string } = {}): AccesoPathUsuario {
     return {
+      valorCrudo: async () => ({ valor: this.path.join(';'), tipo: 'ExpandString' }),
       leer: async () => [...this.path],
       escribir: async (entradas) => {
         if (o.respaldo) {

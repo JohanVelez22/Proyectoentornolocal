@@ -47,6 +47,17 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.path_invalido':
+        'Entri PATH ke-{entrada} tidak valid ({razon}). Tidak ada yang disimpan.',
+      'herramientas.path_largo':
+        'PATH hasil berukuran {longitud} karakter dan batas maksimumnya {maximo}. Hapus beberapa entri lalu coba lagi.',
+      'herramientas.path_cambiado':
+        'PATH berubah saat Anda mengeditnya (program lain mengubahnya). Muat ulang dan ulangi perubahan.',
+      'herramientas.path_sin_confirmar': 'Konfirmasi untuk mengubah PATH tidak ada.',
+      'herramientas.path_sin_respaldo':
+        'Tidak ada cadangan untuk dipulihkan, atau cadangan sebelumnya tidak dapat disimpan. Tidak ada yang diubah.',
+      'herramientas.path_cancelado': 'Izin administrator dibatalkan: PATH sistem tidak berubah.',
+      'herramientas.path_no_guardado': 'PATH tidak dapat disimpan ({motivo}).',
       'herramientas.descomprimir_invalido': 'File rusak atau bukan ZIP yang valid.',
       'herramientas.descomprimir_necesita_7zip':
         'Format ini (7z, RAR, tar.gz…) memerlukan 7-Zip, yang belum dipakai versi ini. Saat ini hanya ZIP yang bisa dibuka.',

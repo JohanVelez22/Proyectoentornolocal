@@ -50,6 +50,18 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.path_invalido':
+        'Der PATH-Eintrag {entrada} ist ungültig ({razon}). Es wurde nichts gespeichert.',
+      'herramientas.path_largo':
+        'Der resultierende PATH hat {longitud} Zeichen, erlaubt sind höchstens {maximo}. Entfernen Sie Einträge und versuchen Sie es erneut.',
+      'herramientas.path_cambiado':
+        'Der PATH hat sich während der Bearbeitung geändert (ein anderes Programm hat ihn verändert). Laden Sie ihn neu und wiederholen Sie die Änderung.',
+      'herramientas.path_sin_confirmar': 'Die Bestätigung zum Ändern des PATH fehlt.',
+      'herramientas.path_sin_respaldo':
+        'Es gibt keine Sicherung zum Wiederherstellen, oder die vorherige Sicherung ließ sich nicht speichern. Es wurde nichts geändert.',
+      'herramientas.path_cancelado':
+        'Die Administratorberechtigung wurde abgebrochen: Der System-PATH wurde nicht geändert.',
+      'herramientas.path_no_guardado': 'Der PATH konnte nicht gespeichert werden ({motivo}).',
       'herramientas.descomprimir_invalido': 'Die Datei ist beschädigt oder kein gültiges ZIP.',
       'herramientas.descomprimir_necesita_7zip':
         'Dieses Format (7z, RAR, tar.gz …) benötigt 7-Zip, das diese Version noch nicht nutzt. Derzeit lassen sich nur ZIP-Dateien öffnen.',

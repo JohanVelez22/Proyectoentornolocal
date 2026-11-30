@@ -44,6 +44,15 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'herramientas.path_invalido': 'PATH 的第 {entrada} 项无效（{razon}）。未保存任何内容。',
+      'herramientas.path_largo':
+        '得到的 PATH 长 {longitud} 个字符，上限为 {maximo}。请删除一些项后重试。',
+      'herramientas.path_cambiado':
+        '您编辑时 PATH 已被更改（另一个程序修改了它）。请重新加载并重做修改。',
+      'herramientas.path_sin_confirmar': '缺少更改 PATH 的确认。',
+      'herramientas.path_sin_respaldo': '没有可恢复的备份，或无法保存事先的备份。未更改任何内容。',
+      'herramientas.path_cancelado': '已取消管理员权限：系统 PATH 未更改。',
+      'herramientas.path_no_guardado': '无法保存 PATH（{motivo}）。',
       'herramientas.descomprimir_invalido': '文件已损坏或不是有效的 ZIP。',
       'herramientas.descomprimir_necesita_7zip':
         '此格式（7z、RAR、tar.gz…）需要 7-Zip，此版本暂未使用。目前只能打开 ZIP。',

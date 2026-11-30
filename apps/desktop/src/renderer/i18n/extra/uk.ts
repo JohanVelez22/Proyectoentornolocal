@@ -55,6 +55,17 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'herramientas.path_invalido':
+        'Запис PATH № {entrada} недійсний ({razon}). Нічого не збережено.',
+      'herramientas.path_largo':
+        'Підсумковий PATH має {longitud} символів, а дозволений максимум — {maximo}. Видаліть записи й повторіть.',
+      'herramientas.path_cambiado':
+        'PATH змінився, поки ви його редагували (його змінила інша програма). Перезавантажте його й повторіть правку.',
+      'herramientas.path_sin_confirmar': 'Немає підтвердження зміни PATH.',
+      'herramientas.path_sin_respaldo':
+        'Немає резервної копії для відновлення, або не вдалося зберегти попередню копію. Нічого не змінено.',
+      'herramientas.path_cancelado': 'Дозвіл адміністратора скасовано: системний PATH не змінено.',
+      'herramientas.path_no_guardado': 'Не вдалося зберегти PATH ({motivo}).',
       'herramientas.descomprimir_invalido': 'Файл пошкоджено або це не коректний ZIP.',
       'herramientas.descomprimir_necesita_7zip':
         'Для цього формату (7z, RAR, tar.gz…) потрібен 7-Zip, якого ця версія ще не використовує. Наразі відкриваються лише ZIP.',

@@ -55,6 +55,18 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'herramientas.path_invalido':
+        'Запись PATH № {entrada} недопустима ({razon}). Ничего не сохранено.',
+      'herramientas.path_largo':
+        'Итоговый PATH содержит {longitud} символов, допустимый максимум — {maximo}. Удалите записи и повторите.',
+      'herramientas.path_cambiado':
+        'PATH изменился, пока вы его редактировали (его изменила другая программа). Перезагрузите его и повторите правку.',
+      'herramientas.path_sin_confirmar': 'Нет подтверждения изменения PATH.',
+      'herramientas.path_sin_respaldo':
+        'Нет резервной копии для восстановления, либо не удалось сохранить предварительную копию. Ничего не изменено.',
+      'herramientas.path_cancelado':
+        'Запрос прав администратора отменён: системный PATH не изменён.',
+      'herramientas.path_no_guardado': 'Не удалось сохранить PATH ({motivo}).',
       'herramientas.descomprimir_invalido': 'Файл повреждён или не является корректным ZIP.',
       'herramientas.descomprimir_necesita_7zip':
         'Для этого формата (7z, RAR, tar.gz…) нужен 7-Zip, который эта версия ещё не использует. Пока открываются только ZIP.',

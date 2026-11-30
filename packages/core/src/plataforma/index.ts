@@ -96,6 +96,7 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'carpetasNpmGlobal',
   'carpetasContenedores',
   'pathUsuario',
+  'pathSistema',
   'leerVariableUsuario',
   'variableUsuario',
   'abrirTerminal',

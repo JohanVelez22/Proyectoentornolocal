@@ -101,6 +101,18 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'herramientas.path_invalido':
+        'PATH entry {entrada} is not valid ({razon}). Nothing was saved.',
+      'herramientas.path_largo':
+        'The resulting PATH is {longitud} characters long and the maximum allowed is {maximo}. Remove entries and try again.',
+      'herramientas.path_cambiado':
+        'The PATH changed while you were editing it (another program modified it). Reload it and repeat the change.',
+      'herramientas.path_sin_confirmar': 'The confirmation to change the PATH is missing.',
+      'herramientas.path_sin_respaldo':
+        'There is no backup to restore, or the prior backup could not be saved. Nothing was changed.',
+      'herramientas.path_cancelado':
+        'The administrator permission was cancelled: the system PATH did not change.',
+      'herramientas.path_no_guardado': 'The PATH could not be saved ({motivo}).',
       'herramientas.descomprimir_invalido': 'The file is damaged or is not a valid ZIP.',
       'herramientas.descomprimir_necesita_7zip':
         'This format (7z, RAR, tar.gz…) needs 7-Zip, which this version does not use yet. For now only ZIP files open.',

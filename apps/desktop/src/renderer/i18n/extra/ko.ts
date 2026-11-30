@@ -44,6 +44,18 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.path_invalido':
+        'PATH의 {entrada}번째 항목이 올바르지 않습니다({razon}). 아무것도 저장하지 않았습니다.',
+      'herramientas.path_largo':
+        '결과 PATH가 {longitud}자이며 허용 최대치는 {maximo}자입니다. 항목을 줄이고 다시 시도하세요.',
+      'herramientas.path_cambiado':
+        '편집하는 동안 PATH가 바뀌었습니다(다른 프로그램이 수정). 다시 불러와 변경을 반복하세요.',
+      'herramientas.path_sin_confirmar': 'PATH를 변경하기 위한 확인이 없습니다.',
+      'herramientas.path_sin_respaldo':
+        '복원할 백업이 없거나 사전 백업을 저장하지 못했습니다. 아무것도 변경하지 않았습니다.',
+      'herramientas.path_cancelado':
+        '관리자 권한 요청이 취소되었습니다. 시스템 PATH는 바뀌지 않았습니다.',
+      'herramientas.path_no_guardado': 'PATH를 저장하지 못했습니다({motivo}).',
       'herramientas.descomprimir_invalido': '파일이 손상되었거나 올바른 ZIP이 아닙니다.',
       'herramientas.descomprimir_necesita_7zip':
         '이 형식(7z, RAR, tar.gz 등)은 7-Zip이 필요하지만 이 버전은 아직 사용하지 않습니다. 현재는 ZIP만 열 수 있습니다.',

@@ -46,6 +46,17 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'herramientas.path_invalido':
+        'PATH की प्रविष्टि {entrada} मान्य नहीं है ({razon})। कुछ सहेजा नहीं गया।',
+      'herramientas.path_largo':
+        'परिणामी PATH {longitud} अक्षर का है और अधिकतम {maximo} की अनुमति है। प्रविष्टियाँ हटाकर फिर प्रयास करें।',
+      'herramientas.path_cambiado':
+        'आपके संपादन के दौरान PATH बदल गया (किसी अन्य प्रोग्राम ने बदला)। इसे फिर लोड करें और बदलाव दोहराएँ।',
+      'herramientas.path_sin_confirmar': 'PATH बदलने की पुष्टि नहीं मिली।',
+      'herramientas.path_sin_respaldo':
+        'पुनर्स्थापित करने के लिए कोई बैकअप नहीं है, या पूर्व बैकअप सहेजा नहीं जा सका। कुछ नहीं बदला गया।',
+      'herramientas.path_cancelado': 'व्यवस्थापक अनुमति रद्द की गई: सिस्टम PATH नहीं बदला।',
+      'herramientas.path_no_guardado': 'PATH सहेजा नहीं जा सका ({motivo})।',
       'herramientas.descomprimir_invalido': 'फ़ाइल क्षतिग्रस्त है या मान्य ZIP नहीं है।',
       'herramientas.descomprimir_necesita_7zip':
         'इस प्रारूप (7z, RAR, tar.gz…) के लिए 7-Zip चाहिए, जिसे यह संस्करण अभी उपयोग नहीं करता। अभी केवल ZIP खुलते हैं।',

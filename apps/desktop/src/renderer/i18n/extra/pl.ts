@@ -55,6 +55,18 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'herramientas.path_invalido':
+        'Wpis PATH nr {entrada} jest nieprawidłowy ({razon}). Nic nie zapisano.',
+      'herramientas.path_largo':
+        'Wynikowy PATH ma {longitud} znaków, a maksimum to {maximo}. Usuń wpisy i spróbuj ponownie.',
+      'herramientas.path_cambiado':
+        'PATH zmienił się podczas edycji (zmienił go inny program). Wczytaj go ponownie i powtórz zmianę.',
+      'herramientas.path_sin_confirmar': 'Brak potwierdzenia zmiany PATH.',
+      'herramientas.path_sin_respaldo':
+        'Brak kopii zapasowej do przywrócenia albo nie udało się zapisać kopii wstępnej. Nic nie zmieniono.',
+      'herramientas.path_cancelado':
+        'Anulowano zgodę administratora: systemowy PATH się nie zmienił.',
+      'herramientas.path_no_guardado': 'Nie udało się zapisać PATH ({motivo}).',
       'herramientas.descomprimir_invalido': 'Plik jest uszkodzony lub nie jest prawidłowym ZIP-em.',
       'herramientas.descomprimir_necesita_7zip':
         'Ten format (7z, RAR, tar.gz…) wymaga 7-Zip, którego ta wersja jeszcze nie używa. Na razie otwierane są tylko ZIP-y.',

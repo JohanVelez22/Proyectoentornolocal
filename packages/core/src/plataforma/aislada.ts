@@ -1,6 +1,6 @@
 import type { ResultadoLecturaAdmin } from '../discos/tipos';
 import type { ResultadoPasosElevados } from './pasosElevadosWin';
-import type { AccesoPathUsuario, ResultadoEscritura } from './tipos';
+import type { AccesoPathSistema, AccesoPathUsuario, ResultadoEscritura } from './tipos';
 
 /** Lo que se bloquea con una carpeta de datos de prueba (`WOLFCORE_DATOS`). */
 export const BLOQUEOS_AISLADO = [
@@ -10,6 +10,7 @@ export const BLOQUEOS_AISLADO = [
   'quitarCertificadoUsuario',
   'variableUsuario',
   'pathUsuario.escribir',
+  'pathSistema.escribir',
   'detenerServicioSistema',
   'quitarReglasFirewall',
   'restaurarReglasFirewall',
@@ -95,6 +96,7 @@ export function aislarPlataforma<T extends object>(
       const acceso = original.call(p, o);
       return {
         leer: () => acceso.leer(),
+        ...(acceso.valorCrudo ? { valorCrudo: () => acceso.valorCrudo!() } : {}),
         escribir: async () => {
           avisar('pathUsuario.escribir');
           throw new Error(
@@ -104,11 +106,29 @@ export function aislarPlataforma<T extends object>(
       };
     };
   }
+  const sistema = (p as { pathSistema?: () => AccesoPathSistema }).pathSistema;
+  if (typeof sistema === 'function') {
+    reemplazos.pathSistema = (): AccesoPathSistema => {
+      const acceso = sistema.call(p);
+      return {
+        valorCrudo: () => acceso.valorCrudo(),
+        escribir: async () => {
+          avisar('pathSistema.escribir');
+          return {
+            ok: false,
+            motivo: 'denegado',
+            detalle: 'carpeta de datos de prueba (WOLFCORE_DATOS)',
+          };
+        },
+      };
+    };
+  }
   return new Proxy(p, {
     get(objetivo, clave) {
       if (typeof clave === 'string' && clave in reemplazos) {
         // Solo lo que la plataforma de verdad tiene (una parcial de pruebas sigue igual).
-        if (clave === 'pathUsuario' || clave in objetivo) return reemplazos[clave];
+        if (clave === 'pathUsuario' || clave === 'pathSistema' || clave in objetivo)
+          return reemplazos[clave];
       }
       const v = Reflect.get(objetivo, clave, objetivo) as unknown;
       return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(objetivo) : v;

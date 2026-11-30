@@ -49,6 +49,18 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.path_invalido':
+        'La voce {entrada} del PATH non è valida ({razon}). Non è stato salvato nulla.',
+      'herramientas.path_largo':
+        'Il PATH risultante è lungo {longitud} caratteri e il massimo consentito è {maximo}. Rimuova delle voci e riprovi.',
+      'herramientas.path_cambiado':
+        'Il PATH è cambiato mentre lo modificava (un altro programma lo ha alterato). Lo ricarichi e ripeta la modifica.',
+      'herramientas.path_sin_confirmar': 'Manca la conferma per modificare il PATH.',
+      'herramientas.path_sin_respaldo':
+        'Non c’è un backup da ripristinare, oppure non è stato possibile salvare il backup precedente. Non è cambiato nulla.',
+      'herramientas.path_cancelado':
+        'Il permesso di amministratore è stato annullato: il PATH di sistema non è cambiato.',
+      'herramientas.path_no_guardado': 'Non è stato possibile salvare il PATH ({motivo}).',
       'herramientas.descomprimir_invalido': 'Il file è danneggiato o non è uno ZIP valido.',
       'herramientas.descomprimir_necesita_7zip':
         'Questo formato (7z, RAR, tar.gz…) richiede 7-Zip, che questa versione non usa ancora. Per ora si aprono solo ZIP.',

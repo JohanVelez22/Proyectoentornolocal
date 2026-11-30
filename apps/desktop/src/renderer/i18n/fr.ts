@@ -106,6 +106,18 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'herramientas.path_invalido':
+        'L’entrée {entrada} du PATH n’est pas valide ({razon}). Rien n’a été enregistré.',
+      'herramientas.path_largo':
+        'Le PATH obtenu fait {longitud} caractères et le maximum autorisé est {maximo}. Supprimez des entrées et réessayez.',
+      'herramientas.path_cambiado':
+        'Le PATH a changé pendant votre édition (un autre programme l’a modifié). Rechargez-le et refaites la modification.',
+      'herramientas.path_sin_confirmar': 'La confirmation pour modifier le PATH est manquante.',
+      'herramientas.path_sin_respaldo':
+        'Il n’y a pas de sauvegarde à restaurer, ou la sauvegarde préalable n’a pas pu être enregistrée. Rien n’a été modifié.',
+      'herramientas.path_cancelado':
+        'L’autorisation administrateur a été annulée : le PATH du système n’a pas changé.',
+      'herramientas.path_no_guardado': 'Impossible d’enregistrer le PATH ({motivo}).',
       'herramientas.descomprimir_invalido': 'Le fichier est endommagé ou n’est pas un ZIP valide.',
       'herramientas.descomprimir_necesita_7zip':
         'Ce format (7z, RAR, tar.gz…) nécessite 7-Zip, que cette version n’utilise pas encore. Pour l’instant seuls les ZIP s’ouvrent.',

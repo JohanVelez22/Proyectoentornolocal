@@ -48,6 +48,17 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.path_invalido':
+        'PATH’in {entrada}. girdisi geçerli değil ({razon}). Hiçbir şey kaydedilmedi.',
+      'herramientas.path_largo':
+        'Ortaya çıkan PATH {longitud} karakter ve izin verilen en çok {maximo}. Girdileri kaldırıp yeniden deneyin.',
+      'herramientas.path_cambiado':
+        'Siz düzenlerken PATH değişti (başka bir program değiştirdi). Yeniden yükleyip değişikliği tekrarlayın.',
+      'herramientas.path_sin_confirmar': 'PATH’i değiştirme onayı eksik.',
+      'herramientas.path_sin_respaldo':
+        'Geri yüklenecek yedek yok veya önceki yedek kaydedilemedi. Hiçbir şey değiştirilmedi.',
+      'herramientas.path_cancelado': 'Yönetici izni iptal edildi: sistem PATH’i değişmedi.',
+      'herramientas.path_no_guardado': 'PATH kaydedilemedi ({motivo}).',
       'herramientas.descomprimir_invalido': 'Dosya bozuk veya geçerli bir ZIP değil.',
       'herramientas.descomprimir_necesita_7zip':
         'Bu biçim (7z, RAR, tar.gz…) için bu sürümün henüz kullanmadığı 7-Zip gerekir. Şimdilik yalnızca ZIP açılır.',
