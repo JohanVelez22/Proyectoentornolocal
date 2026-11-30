@@ -1074,6 +1074,13 @@ export const ruExtra: TextosParciales = {
     },
   },
   captura: {
+    copiarTexto: 'Скопировать текст со снимка (изображение в текст, на этом компьютере)',
+    textoCopiado: (n: number) => `Текст скопирован (${n} симв.)`,
+    textoSinMotor: 'Распознавание изображений недоступно.',
+    textoSinIdioma:
+      'Установите язык в Инструменты › Изображение в текст, чтобы читать текст со снимка.',
+    textoVacio: 'На снимке текст не найден.',
+    errorTexto: 'Не удалось прочитать текст со снимка.',
     grabacion: {
       errores: {
         permiso:

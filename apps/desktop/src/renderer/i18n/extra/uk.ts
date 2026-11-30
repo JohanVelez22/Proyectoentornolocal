@@ -1074,6 +1074,13 @@ export const ukExtra: TextosParciales = {
     },
   },
   captura: {
+    copiarTexto: 'Скопіювати текст зі знімка (зображення в текст, на цьому комп’ютері)',
+    textoCopiado: (n: number) => `Текст скопійовано (${n} симв.)`,
+    textoSinMotor: 'Розпізнавання зображень недоступне.',
+    textoSinIdioma:
+      'Встановіть мову в Інструменти › Зображення в текст, щоб читати текст зі знімка.',
+    textoVacio: 'На знімку текст не знайдено.',
+    errorTexto: 'Не вдалося прочитати текст зі знімка.',
     grabacion: {
       errores: {
         permiso:

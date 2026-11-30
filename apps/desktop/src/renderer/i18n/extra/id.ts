@@ -1047,6 +1047,13 @@ export const idExtra: TextosParciales = {
     procesos: { resto: 'Layanan lainnya' },
   },
   captura: {
+    copiarTexto: 'Salin teks dari tangkapan (gambar ke teks, di komputer ini)',
+    textoCopiado: (n: number) => `Teks disalin (${n} karakter)`,
+    textoSinMotor: 'Pembacaan gambar tidak tersedia.',
+    textoSinIdioma:
+      'Pasang satu bahasa di Alat › Gambar ke teks untuk dapat membaca teks pada tangkapan.',
+    textoVacio: 'Tidak ada teks pada tangkapan.',
+    errorTexto: 'Teks pada tangkapan tidak dapat dibaca.',
     grabacion: {
       errores: {
         permiso:

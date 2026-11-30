@@ -12,6 +12,7 @@ const api: ApiVentanaCaptura = {
   copiar: (bytes) => ipcRenderer.invoke(CANALES_CAPTURA.copiar, bytes),
   guardar: (bytes, formato) => ipcRenderer.invoke(CANALES_CAPTURA.guardar, bytes, formato),
   alConversor: (bytes) => ipcRenderer.invoke(CANALES_CAPTURA.alConversor, bytes),
+  copiarTexto: (bytes) => ipcRenderer.invoke(CANALES_CAPTURA.copiarTexto, bytes),
   cerrar: () => ipcRenderer.invoke(CANALES_CAPTURA.cerrar),
 };
 

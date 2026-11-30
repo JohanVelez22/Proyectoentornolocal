@@ -4278,6 +4278,13 @@ export const pt: Textos = {
     },
   },
   captura: {
+    copiarTexto: 'Copiar o texto da captura (imagem para texto, neste computador)',
+    textoCopiado: (n: number) => `Texto copiado (${n} caracteres)`,
+    textoSinMotor: 'A leitura de imagens não está disponível.',
+    textoSinIdioma:
+      'Instale um idioma em Ferramentas › Imagem para texto para poder ler o texto da captura.',
+    textoVacio: 'Nenhum texto foi encontrado na captura.',
+    errorTexto: 'Não foi possível ler o texto da captura.',
     grabacion: {
       errores: {
         permiso:

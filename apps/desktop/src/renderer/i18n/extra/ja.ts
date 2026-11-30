@@ -1066,6 +1066,13 @@ export const jaExtra: TextosParciales = {
     procesos: { resto: 'その他のサービス' },
   },
   captura: {
+    copiarTexto: 'キャプチャ内のテキストをコピー（画像からテキスト、このパソコン内で処理）',
+    textoCopiado: (n: number) => `テキストをコピーしました（${n} 文字）`,
+    textoSinMotor: '画像の読み取りは利用できません。',
+    textoSinIdioma:
+      'キャプチャの文字を読み取るには、「ツール › 画像からテキスト」で言語をインストールしてください。',
+    textoVacio: 'キャプチャの中にテキストが見つかりませんでした。',
+    errorTexto: 'キャプチャの文字を読み取れませんでした。',
     grabacion: {
       errores: {
         permiso:

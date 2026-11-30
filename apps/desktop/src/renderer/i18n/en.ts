@@ -4246,6 +4246,13 @@ export const en: Textos = {
     },
   },
   captura: {
+    copiarTexto: 'Copy the text in the capture (image to text, on this computer)',
+    textoCopiado: (n: number) => `Text copied (${n} characters)`,
+    textoSinMotor: 'Reading images is not available.',
+    textoSinIdioma:
+      'Install a language in Tools › Image to text to be able to read the text in the capture.',
+    textoVacio: 'No text was found in the capture.',
+    errorTexto: 'The text in the capture could not be read.',
     grabacion: {
       errores: {
         permiso:

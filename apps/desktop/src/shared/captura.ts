@@ -68,8 +68,18 @@ export interface ApiVentanaCaptura {
   /** Abre "Guardar como"; null si se canceló. Nunca pisa un archivo existente. */
   guardar(bytes: Uint8Array, formato: FormatoCaptura): Promise<{ archivo: string } | null>;
   alConversor(bytes: Uint8Array): Promise<void>;
+  /**
+   * «Copiar texto de la captura» (G2d): lee el texto de la imagen con la imagen a texto local (los
+   * idiomas ya instalados) y lo deja en el portapapeles. Nada sale del equipo.
+   */
+  copiarTexto(bytes: Uint8Array): Promise<ResultadoCopiarTexto>;
   cerrar(): Promise<void>;
 }
+
+/** Por qué no se pudo copiar el texto de una captura (sin detalles del proceso que lee). */
+export type MotivoSinTexto = 'sin-motor' | 'sin-idioma' | 'vacio' | 'fallo';
+export type ResultadoCopiarTexto =
+  { ok: true; caracteres: number } | { ok: false; motivo: MotivoSinTexto };
 
 /** Canales IPC de la ventana de captura (distintos de `entorno:*`, solo para ella). */
 export const CANALES_CAPTURA = {
@@ -79,5 +89,6 @@ export const CANALES_CAPTURA = {
   ventana: 'captura:ventana',
   guardar: 'captura:guardar',
   alConversor: 'captura:al-conversor',
+  copiarTexto: 'captura:copiar-texto',
   cerrar: 'captura:cerrar',
 } as const;

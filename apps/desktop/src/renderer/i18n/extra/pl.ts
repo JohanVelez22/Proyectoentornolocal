@@ -1097,6 +1097,13 @@ export const plExtra: TextosParciales = {
     },
   },
   captura: {
+    copiarTexto: 'Kopiuj tekst z przechwytu (obraz na tekst, na tym komputerze)',
+    textoCopiado: (n: number) => `Skopiowano tekst (${n} znaków)`,
+    textoSinMotor: 'Odczyt obrazów jest niedostępny.',
+    textoSinIdioma:
+      'Zainstaluj język w Narzędzia › Obraz na tekst, aby odczytać tekst z przechwytu.',
+    textoVacio: 'Nie znaleziono tekstu na przechwycie.',
+    errorTexto: 'Nie udało się odczytać tekstu z przechwytu.',
     grabacion: {
       errores: {
         permiso:

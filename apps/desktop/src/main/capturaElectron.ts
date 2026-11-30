@@ -205,6 +205,26 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
       const blob = new Blob([bytes as BlobPart], { type: 'image/png' });
       await clipboard.write([new ClipboardItem({ 'image/png': blob })]);
     },
+    // «Copiar texto de la captura» (G2d): la imagen a texto local con los idiomas ya instalados
+    // (los primeros tres de la lista: español e inglés primero). Nada se descarga desde aquí.
+    async leerTexto(bytes) {
+      try {
+        const n = o.nucleo();
+        const estado = await n.ocrEstado();
+        if (!estado.disponible) return { ok: false, motivo: 'sin-motor' };
+        const idiomas = estado.idiomas
+          .filter((i) => i.instalado)
+          .map((i) => i.id)
+          .slice(0, 3);
+        if (idiomas.length === 0) return { ok: false, motivo: 'sin-idioma' };
+        const r = await n.ocrReconocer(bytes, idiomas);
+        return { ok: true, texto: r.texto };
+      } catch (e) {
+        o.registrarError(e);
+        return { ok: false, motivo: 'fallo' };
+      }
+    },
+    copiarTexto: (texto) => clipboard.writeText(texto),
     async pedirDestino(sugerido, formato, ventana) {
       const v = BrowserWindow.getAllWindows().find((w) => ventana.esDe(w.webContents));
       const opciones = {

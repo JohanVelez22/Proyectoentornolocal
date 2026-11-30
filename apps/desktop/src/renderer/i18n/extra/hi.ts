@@ -987,6 +987,12 @@ export const hiExtra: TextosParciales = {
     procesos: { resto: 'अन्य सेवाएँ' },
   },
   captura: {
+    copiarTexto: 'कैप्चर का पाठ कॉपी करें (छवि से पाठ, इसी कंप्यूटर पर)',
+    textoCopiado: (n: number) => `पाठ कॉपी हुआ (${n} अक्षर)`,
+    textoSinMotor: 'छवि पढ़ना उपलब्ध नहीं है।',
+    textoSinIdioma: 'कैप्चर का पाठ पढ़ने के लिए टूल › छवि से पाठ में एक भाषा इंस्टॉल करें।',
+    textoVacio: 'कैप्चर में कोई पाठ नहीं मिला।',
+    errorTexto: 'कैप्चर का पाठ पढ़ा नहीं जा सका।',
     grabacion: {
       errores: {
         permiso:

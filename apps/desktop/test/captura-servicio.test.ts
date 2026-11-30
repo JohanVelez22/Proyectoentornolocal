@@ -107,6 +107,8 @@ function armar(sobre: Partial<DepsCaptura> = {}, ocupados: string[] = []): Prueb
       return w;
     },
     copiarImagen: async () => undefined,
+    leerTexto: async () => ({ ok: true, texto: 'Hola' }),
+    copiarTexto: () => undefined,
     pedirDestino: async () => null,
     guardarImagen: async (d, b) => ({ archivo: d, bytes: b.byteLength }),
     alConversor: () => void eventos.push('conversor'),
@@ -424,6 +426,36 @@ describe('salida de la captura', () => {
     });
   });
 
+  it('copiar el texto de la captura lee la imagen en local, copia el texto y no dice nada del proceso', async () => {
+    const copiar = vi.fn();
+    const leer = vi.fn(async () => ({ ok: true as const, texto: '  Hola\0 mundo \n' }));
+    const p = armar({ leerTexto: leer, copiarTexto: copiar });
+    await p.servicio.iniciar('pantalla');
+    expect(await p.servicio.copiarTexto(PNG_1X1)).toEqual({ ok: true, caracteres: 10 });
+    expect(leer).toHaveBeenCalledWith(PNG_1X1);
+    expect(copiar).toHaveBeenCalledWith('Hola mundo');
+    // Sin texto: no se toca el portapapeles.
+    const vacio = armar({
+      leerTexto: async () => ({ ok: true, texto: ' \n ' }),
+      copiarTexto: copiar,
+    });
+    expect(await vacio.servicio.copiarTexto(PNG_1X1)).toEqual({ ok: false, motivo: 'vacio' });
+    // Los motivos se devuelven tal cual (sin detalles del proceso que lee).
+    for (const motivo of ['sin-motor', 'sin-idioma', 'fallo'] as const) {
+      const f = armar({ leerTexto: async () => ({ ok: false, motivo }), copiarTexto: copiar });
+      expect(await f.servicio.copiarTexto(PNG_1X1)).toEqual({ ok: false, motivo });
+    }
+    expect(copiar).toHaveBeenCalledTimes(1);
+    // Solo una imagen PNG de verdad llega al lector.
+    await expect(p.servicio.copiarTexto(new Uint8Array([1, 2, 3]))).rejects.toMatchObject({
+      codigo: 'captura.imagen_invalida',
+    });
+    await expect(p.servicio.copiarTexto('texto')).rejects.toMatchObject({
+      codigo: 'captura.imagen_invalida',
+    });
+    expect(leer).toHaveBeenCalledTimes(1);
+  });
+
   it('enviar al conversor deja la imagen en memoria, avisa, cierra y se entrega una sola vez', async () => {
     const p = armar();
     await p.servicio.iniciar('pantalla');
@@ -498,7 +530,7 @@ describe('canales de la ventana de captura', () => {
     return m;
   }
 
-  it('registra exactamente sus siete canales', () => {
+  it('registra exactamente sus ocho canales', () => {
     const c = canales(armar());
     expect([...c.keys()].sort()).toEqual(Object.values(CANALES_CAPTURA).sort());
   });
@@ -624,10 +656,10 @@ describe('seguridad de la ventana de captura', () => {
     expect(html).not.toMatch(/https?:\/\//);
   });
 
-  it('el puente de la ventana solo expone sus siete funciones, por sus canales', () => {
+  it('el puente de la ventana solo expone sus ocho funciones, por sus canales', () => {
     const src = readFileSync(join(RAIZ, 'preload/captura.ts'), 'utf8');
     expect(src).toContain("exposeInMainWorld('captura'");
-    expect(src.match(/ipcRenderer\.invoke\(/g)).toHaveLength(7);
+    expect(src.match(/ipcRenderer\.invoke\(/g)).toHaveLength(8);
     expect(src).not.toMatch(/ipcRenderer\.(send|on|sendSync)\(/);
     expect(src).not.toMatch(/require\(|process\./);
   });

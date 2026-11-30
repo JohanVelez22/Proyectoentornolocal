@@ -1032,6 +1032,12 @@ export const koExtra: TextosParciales = {
     procesos: { resto: '기타 서비스' },
   },
   captura: {
+    copiarTexto: '캡처의 텍스트 복사(이미지를 텍스트로, 이 컴퓨터에서 처리)',
+    textoCopiado: (n: number) => `텍스트를 복사했습니다(${n}자)`,
+    textoSinMotor: '이미지 읽기를 사용할 수 없습니다.',
+    textoSinIdioma: '캡처의 텍스트를 읽으려면 도구 › 이미지를 텍스트로에서 언어를 설치하세요.',
+    textoVacio: '캡처에서 텍스트를 찾지 못했습니다.',
+    errorTexto: '캡처의 텍스트를 읽지 못했습니다.',
     grabacion: {
       errores: {
         permiso:

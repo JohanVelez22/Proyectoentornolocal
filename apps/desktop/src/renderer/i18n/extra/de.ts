@@ -1135,6 +1135,13 @@ export const deExtra: TextosParciales = {
     },
   },
   captura: {
+    copiarTexto: 'Text der Aufnahme kopieren (Bild zu Text, auf diesem Rechner)',
+    textoCopiado: (n: number) => `Text kopiert (${n} Zeichen)`,
+    textoSinMotor: 'Das Lesen von Bildern ist nicht verfügbar.',
+    textoSinIdioma:
+      'Installieren Sie unter Werkzeuge › Bild zu Text eine Sprache, um den Text der Aufnahme zu lesen.',
+    textoVacio: 'In der Aufnahme wurde kein Text gefunden.',
+    errorTexto: 'Der Text der Aufnahme konnte nicht gelesen werden.',
     grabacion: {
       errores: {
         permiso:

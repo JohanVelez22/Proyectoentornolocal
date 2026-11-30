@@ -7,6 +7,7 @@ import {
   Close,
   CopyOutline,
   Crop,
+  DocumentTextOutline,
   EyeOffOutline,
   Grid,
   ImageOutline,
@@ -49,6 +50,7 @@ defineEmits<{
   copiar: [];
   guardar: [];
   alConversor: [];
+  copiarTexto: [];
   reseleccionar: [];
   cerrar: [];
 }>();
@@ -222,6 +224,17 @@ const HERRAMIENTAS: {
         @click="$emit('alConversor')"
       >
         <ImageOutline />
+      </button>
+      <button
+        type="button"
+        class="boton"
+        :disabled="ocupado"
+        :title="t.copiarTexto"
+        :aria-label="t.copiarTexto"
+        data-testid="captura-copiar-texto"
+        @click="$emit('copiarTexto')"
+      >
+        <DocumentTextOutline />
       </button>
       <button
         type="button"

@@ -453,6 +453,23 @@ const alConversor = (): Promise<void> =>
     await window.captura.alConversor(await codificar('png'));
   }, t.errorConversor);
 
+/** «Copiar texto de la captura» (G2d): la imagen a texto local; sin motivo técnico en pantalla. */
+const copiarTexto = (): Promise<void> =>
+  accion(async () => {
+    const r = await window.captura.copiarTexto(await codificar('png'));
+    if (r.ok) {
+      aviso.value = t.textoCopiado(r.caracteres);
+      cerrarTrasAviso();
+      return;
+    }
+    aviso.value = {
+      'sin-motor': t.textoSinMotor,
+      'sin-idioma': t.textoSinIdioma,
+      vacio: t.textoVacio,
+      fallo: t.errorTexto,
+    }[r.motivo];
+  }, t.errorTexto);
+
 function cerrar(): void {
   void window.captura.cerrar();
 }
@@ -571,6 +588,7 @@ onBeforeUnmount(() => {
           @copiar="copiar"
           @guardar="guardar"
           @al-conversor="alConversor"
+          @copiar-texto="copiarTexto"
           @reseleccionar="reseleccionar"
           @cerrar="cerrar"
         />

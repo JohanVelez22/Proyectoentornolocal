@@ -921,6 +921,12 @@ export const zhExtra: TextosParciales = {
     procesos: { resto: '其他服务' },
   },
   captura: {
+    copiarTexto: '复制截图中的文字（图片转文字，在本机完成）',
+    textoCopiado: (n: number) => `文字已复制（${n} 个字符）`,
+    textoSinMotor: '无法读取图片文字。',
+    textoSinIdioma: '请先在“工具 › 图片转文字”中安装一种语言，才能读取截图中的文字。',
+    textoVacio: '截图中没有找到文字。',
+    errorTexto: '无法读取截图中的文字。',
     grabacion: {
       errores: {
         permiso: '系统未允许录制。请授予屏幕录制（或麦克风）权限后重试。',

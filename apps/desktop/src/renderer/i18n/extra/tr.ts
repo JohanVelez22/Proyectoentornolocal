@@ -1046,6 +1046,13 @@ export const trExtra: TextosParciales = {
     procesos: { resto: 'Diğer hizmetler' },
   },
   captura: {
+    copiarTexto: 'Yakalamadaki metni kopyala (görüntüden metne, bu bilgisayarda)',
+    textoCopiado: (n: number) => `Metin kopyalandı (${n} karakter)`,
+    textoSinMotor: 'Görüntü okuma kullanılamıyor.',
+    textoSinIdioma:
+      'Yakalamadaki metni okumak için Araçlar › Görüntüden metne bölümünde bir dil kurun.',
+    textoVacio: 'Yakalamada metin bulunamadı.',
+    errorTexto: 'Yakalamadaki metin okunamadı.',
     grabacion: {
       errores: {
         permiso:

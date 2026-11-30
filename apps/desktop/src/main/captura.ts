@@ -11,6 +11,8 @@ import {
 import {
   CANALES_CAPTURA,
   type DatosCaptura,
+  type MotivoSinTexto,
+  type ResultadoCopiarTexto,
   type EstadoCapturaUi,
   type ImagenCaptura,
   type ImagenPendiente,
@@ -220,6 +222,12 @@ export interface DepsCaptura {
   /** Abre la ventana de captura (con protección de contenido: no sale en otras capturas). */
   crearVentana(): VentanaCaptura;
   copiarImagen(bytes: Uint8Array): Promise<void>;
+  /** Imagen a texto local (G2d): el texto de la captura, sin detalles si falla. */
+  leerTexto(
+    bytes: Uint8Array,
+  ): Promise<{ ok: true; texto: string } | { ok: false; motivo: MotivoSinTexto }>;
+  /** Deja un texto en el portapapeles. */
+  copiarTexto(texto: string): void;
   /** "Guardar como": la ruta elegida o null si se canceló. */
   pedirDestino(
     sugerido: string,
@@ -443,6 +451,20 @@ export class ServicioCaptura {
     return { archivo: r.archivo };
   }
 
+  /**
+   * «Copiar texto de la captura» (G2d): la imagen sigue siendo la de esta sesión (PNG validado);
+   * el texto se lee en local y va al portapapeles. Si algo falla solo se devuelve el motivo.
+   */
+  async copiarTexto(bytes: unknown): Promise<ResultadoCopiarTexto> {
+    const datos = validarImagenCaptura(bytes, 'png');
+    const r = await this.deps.leerTexto(datos);
+    if (!r.ok) return r;
+    const texto = r.texto.replaceAll('\0', '').trim();
+    if (texto === '') return { ok: false, motivo: 'vacio' };
+    this.deps.copiarTexto(texto);
+    return { ok: true, caracteres: texto.length };
+  }
+
   /** La imagen espera en memoria (no en disco) a que el conversor la pida con `tomarPendiente`. */
   alConversor(bytes: unknown): void {
     const datos = validarImagenCaptura(bytes);
@@ -614,6 +636,10 @@ export function registrarIpcCaptura(ipc: IpcCapturaLike, servicio: ServicioCaptu
   ipc.handle(
     CANALES_CAPTURA.copiar,
     solo((bytes: unknown) => servicio.copiar(bytes)),
+  );
+  ipc.handle(
+    CANALES_CAPTURA.copiarTexto,
+    solo((bytes: unknown) => servicio.copiarTexto(bytes)),
   );
   ipc.handle(
     CANALES_CAPTURA.guardar,

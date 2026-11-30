@@ -1109,6 +1109,13 @@ export const nlExtra: TextosParciales = {
     },
   },
   captura: {
+    copiarTexto: 'Tekst van de opname kopiëren (afbeelding naar tekst, op deze computer)',
+    textoCopiado: (n: number) => `Tekst gekopieerd (${n} tekens)`,
+    textoSinMotor: 'Afbeeldingen lezen is niet beschikbaar.',
+    textoSinIdioma:
+      'Installeer een taal bij Hulpmiddelen › Afbeelding naar tekst om de tekst van de opname te lezen.',
+    textoVacio: 'Er is geen tekst in de opname gevonden.',
+    errorTexto: 'De tekst van de opname kon niet worden gelezen.',
     grabacion: {
       errores: {
         permiso:

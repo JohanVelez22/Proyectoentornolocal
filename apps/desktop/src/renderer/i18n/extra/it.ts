@@ -1098,6 +1098,13 @@ export const itExtra: TextosParciales = {
     },
   },
   captura: {
+    copiarTexto: 'Copia il testo della schermata (da immagine a testo, su questo computer)',
+    textoCopiado: (n: number) => `Testo copiato (${n} caratteri)`,
+    textoSinMotor: 'La lettura delle immagini non è disponibile.',
+    textoSinIdioma:
+      'Installi una lingua in Strumenti › Da immagine a testo per poter leggere il testo della schermata.',
+    textoVacio: 'Nessun testo trovato nella schermata.',
+    errorTexto: 'Impossibile leggere il testo della schermata.',
     grabacion: {
       errores: {
         permiso:
