@@ -5693,6 +5693,10 @@ export const en: Textos = {
         },
       },
       auditar: {
+        titulo: 'Weak passwords',
+        avanzado: 'Advanced',
+        avanzadoAyuda:
+          'If the table is not “users” with the columns “email” and “password”, change it here.',
         limite:
           'This only detects very common passwords: it compares each hash with a short list of about 200. It is not an attack or a brute-force test. An account not being flagged does not mean its password is good.',
         privacidad:
@@ -6055,7 +6059,7 @@ export const en: Textos = {
       sin_acceso: 'The file could not be opened (permissions, or it is not a regular file).',
     },
     conectar: 'Connect',
-    quitar: 'Remove',
+    quitar: 'Disconnect',
     copiar: 'Copy configuration',
     carpeta: 'Open settings folder',
     archivo: 'Settings file',
@@ -6084,6 +6088,8 @@ export const en: Textos = {
     hCopiada: 'Configuration copied (without the token).',
   },
   agentes: {
+    conectado: 'Connected',
+    desconectar: 'Disconnect',
     descripcion:
       'Claude Code, Codex CLI, Hermes Agent, Opencode, Gemini CLI, Qwen Code, GitHub Copilot CLI and Antigravity CLI: detect or install them and open them in a project. Those that allow it connect to the WolfCore Dev MCP. None of them opens on its own.',
     recargar: 'Detect again',

@@ -56,3 +56,46 @@ describe('G2c: volver al mismo paso', () => {
     expect(marco.match(/colocacion="right"/g)?.length).toBe(2);
   });
 });
+
+describe('G2f: auditar base', () => {
+  it('«Contraseñas débiles» a la vista y tabla, columnas y notas dentro de «Avanzado»', () => {
+    const v = fuente('componentes', 'herramientas', 'Contrasenas.vue');
+    const avanzado = v.slice(v.indexOf('data-avanzado'), v.indexOf('</details>'));
+    expect(v).toContain('t.auditar.titulo');
+    for (const k of [
+      't.auditar.tabla',
+      't.auditar.columnaUsuario',
+      't.auditar.columnaHash',
+      't.auditar.esquema',
+      't.auditar.privacidad',
+    ]) {
+      expect(avanzado, k).toContain(k);
+    }
+    // Lo principal queda fuera del bloque plegado.
+    const fuera = v.slice(0, v.indexOf('data-avanzado'));
+    expect(fuera).toContain('t.auditar.motor');
+    expect(fuera).toContain('t.auditar.base');
+    expect(fuera).not.toContain('t.auditar.tabla');
+  });
+});
+
+describe('G2h: agentes conectados', () => {
+  it('conectado enseña «Conectado» y «Desconectar» (no «Conectar»); sin conectar sigue ofreciendo conectar', () => {
+    const v = fuente('componentes', 'TarjetaAgente.vue');
+    expect(v).toContain('a.mcpRegistrado ? t.conectado : t.mcpSinRegistrar');
+    expect(v).toContain('v-if="a.mcpSoportado && a.mcpRegistrado"');
+    expect(v).toContain("emit('desconectar')");
+    expect(v).toContain('v-else-if="a.mcpSoportado"');
+    expect(fuente('vistas', 'Agentes.vue')).toContain("accion: 'quitar'");
+    expect(fuente('vistas', 'ConectarAsistentes.vue')).toContain(
+      "route.query['accion'] === 'quitar'",
+    );
+  });
+  it('el botón de quitar de «Conectar asistentes» dice «Desconectar» en los 16 idiomas', async () => {
+    const { diccionarios } = await import('../src/renderer/i18n');
+    for (const [id, d] of Object.entries(diccionarios)) {
+      expect(d.asistentes.quitar, id).not.toBe('Quitar');
+      expect(d.agentes.desconectar.length, id).toBeGreaterThan(1);
+    }
+  });
+});

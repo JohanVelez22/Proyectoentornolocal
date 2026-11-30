@@ -973,6 +973,14 @@ export const itExtra: TextosParciales = {
     hacerRespaldo: 'Eseguire il backup ora',
   },
   herramientas: {
+    contrasenas: {
+      auditar: {
+        titulo: 'Password deboli',
+        avanzado: 'Avanzate',
+        avanzadoAyuda:
+          'Se la tabella non è «users» con le colonne «email» e «password», cambiala qui.',
+      },
+    },
     fuentesNerd: {
       titulo: 'Scegli una Nerd Font',
       ayuda:
@@ -3145,7 +3153,7 @@ export const itExtra: TextosParciales = {
       sin_acceso: 'Non è stato possibile aprire il file (permessi, oppure non è un file normale).',
     },
     conectar: 'Collega',
-    quitar: 'Rimuovi',
+    quitar: 'Disconnetti',
     copiar: 'Copia configurazione',
     carpeta: 'Apri cartella di configurazione',
     archivo: 'File di configurazione',
@@ -3182,6 +3190,8 @@ export const itExtra: TextosParciales = {
     sinProveedores: 'Nessun provider SMTP remoto per ora',
   },
   agentes: {
+    conectado: 'Connesso',
+    desconectar: 'Disconnetti',
     notaMcpTitulo: 'Come si autenticano gli agenti sull’MCP',
   },
   actualizaciones: {

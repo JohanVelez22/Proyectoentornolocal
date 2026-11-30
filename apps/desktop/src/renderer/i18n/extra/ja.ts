@@ -945,6 +945,14 @@ export const jaExtra: TextosParciales = {
     hacerRespaldo: '今すぐバックアップ',
   },
   herramientas: {
+    contrasenas: {
+      auditar: {
+        titulo: '弱いパスワード',
+        avanzado: '詳細設定',
+        avanzadoAyuda:
+          'テーブルが「users」（列「email」「password」）でない場合は、ここで変更します。',
+      },
+    },
     fuentesNerd: {
       titulo: 'Nerd Font を選ぶ',
       ayuda:
@@ -3074,7 +3082,7 @@ export const jaExtra: TextosParciales = {
         'ファイルを開けませんでした（アクセス権がないか、通常のファイルではありません）。',
     },
     conectar: '接続',
-    quitar: '削除',
+    quitar: '切断',
     copiar: '設定をコピー',
     carpeta: '設定フォルダーを開く',
     archivo: '設定ファイル',
@@ -3111,6 +3119,8 @@ export const jaExtra: TextosParciales = {
     sinProveedores: 'リモート SMTP プロバイダーはまだありません',
   },
   agentes: {
+    conectado: '接続済み',
+    desconectar: '切断',
     notaMcpTitulo: 'エージェントが MCP で認証される仕組み',
   },
   actualizaciones: {

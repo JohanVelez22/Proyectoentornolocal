@@ -5739,6 +5739,10 @@ export const pt: Textos = {
         },
       },
       auditar: {
+        titulo: 'Senhas fracas',
+        avanzado: 'Avançado',
+        avanzadoAyuda:
+          'Se a tabela não for «users» com as colunas «email» e «password», mude aqui.',
         limite:
           'Isto detecta apenas senhas muito comuns: compara cada hash com uma lista curta de cerca de 200. Não é um ataque nem um teste de força bruta. Uma conta não aparecer marcada não quer dizer que a senha seja boa.',
         privacidad:
@@ -6105,7 +6109,7 @@ export const pt: Textos = {
       sin_acceso: 'Não foi possível abrir o arquivo (permissões, ou não é um arquivo comum).',
     },
     conectar: 'Conectar',
-    quitar: 'Remover',
+    quitar: 'Desconectar',
     copiar: 'Copiar configuração',
     carpeta: 'Abrir pasta de configuração',
     archivo: 'Arquivo de configuração',
@@ -6135,6 +6139,8 @@ export const pt: Textos = {
     hCopiada: 'Configuração copiada (sem o token).',
   },
   agentes: {
+    conectado: 'Conectado',
+    desconectar: 'Desconectar',
     descripcion:
       'Claude Code, Codex CLI, Hermes Agent, Opencode, Gemini CLI, Qwen Code, GitHub Copilot CLI e Antigravity CLI: detecte-os ou instale-os e abra-os em um projeto. Os que permitem se conectam ao MCP do WolfCore Dev. Nenhum abre sozinho.',
     recargar: 'Detectar de novo',

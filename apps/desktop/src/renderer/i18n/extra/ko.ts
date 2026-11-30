@@ -913,6 +913,13 @@ export const koExtra: TextosParciales = {
     hacerRespaldo: '지금 백업',
   },
   herramientas: {
+    contrasenas: {
+      auditar: {
+        titulo: '약한 비밀번호',
+        avanzado: '고급',
+        avanzadoAyuda: '테이블이 “email”, “password” 열이 있는 “users”가 아니면 여기서 바꾸세요.',
+      },
+    },
     fuentesNerd: {
       titulo: 'Nerd Font 선택',
       ayuda:
@@ -2997,7 +3004,7 @@ export const koExtra: TextosParciales = {
       sin_acceso: '파일을 열 수 없습니다(권한이 없거나 일반 파일이 아닙니다).',
     },
     conectar: '연결',
-    quitar: '제거',
+    quitar: '연결 해제',
     copiar: '설정 복사',
     carpeta: '설정 폴더 열기',
     archivo: '설정 파일',
@@ -3033,6 +3040,8 @@ export const koExtra: TextosParciales = {
     sinProveedores: '아직 원격 SMTP 공급자가 없습니다',
   },
   agentes: {
+    conectado: '연결됨',
+    desconectar: '연결 해제',
     notaMcpTitulo: '에이전트가 MCP에 인증하는 방법',
   },
   actualizaciones: {

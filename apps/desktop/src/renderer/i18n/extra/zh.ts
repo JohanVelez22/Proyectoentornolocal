@@ -828,6 +828,13 @@ export const zhExtra: TextosParciales = {
     hacerRespaldo: '立即备份',
   },
   herramientas: {
+    contrasenas: {
+      auditar: {
+        titulo: '弱密码',
+        avanzado: '高级',
+        avanzadoAyuda: '如果表不是带有“email”和“password”列的“users”，请在此修改。',
+      },
+    },
     fuentesNerd: {
       titulo: '选择 Nerd Font',
       ayuda:
@@ -2792,7 +2799,7 @@ export const zhExtra: TextosParciales = {
       sin_acceso: '无法打开该文件（权限不足，或它不是普通文件）。',
     },
     conectar: '连接',
-    quitar: '移除',
+    quitar: '断开连接',
     copiar: '复制配置',
     carpeta: '打开配置文件夹',
     archivo: '配置文件',
@@ -2825,6 +2832,8 @@ export const zhExtra: TextosParciales = {
     sinProveedores: '尚未添加远程 SMTP 服务商',
   },
   agentes: {
+    conectado: '已连接',
+    desconectar: '断开连接',
     notaMcpTitulo: '代理如何通过 MCP 进行认证',
   },
   actualizaciones: {

@@ -179,9 +179,8 @@ const opcionesBase = computed(() =>
 
     <NTabPane name="auditar" :tab="t.pestanaAuditar">
       <div class="seccion">
+        <h3 class="titulo-auditar">{{ t.auditar.titulo }}</h3>
         <p class="aviso">{{ t.auditar.limite }}</p>
-        <p class="nota">{{ t.auditar.privacidad }}</p>
-        <p class="nota">{{ t.auditar.falsoPositivo }}</p>
 
         <p v-if="!motores.length" class="nota">{{ t.auditar.sinMotores }}</p>
         <template v-else>
@@ -203,39 +202,48 @@ const opcionesBase = computed(() =>
                 :aria-label="t.auditar.base"
               />
             </label>
-            <label v-if="esPostgres" class="campo">
-              <span class="etiqueta">{{ t.auditar.esquema }}</span>
-              <NInput
-                v-model:value="esquema"
-                :maxlength="128"
-                :placeholder="t.auditar.esquemaMarcador"
-              />
-            </label>
-            <label class="campo">
-              <span class="etiqueta">{{ t.auditar.tabla }}</span>
-              <NInput
-                v-model:value="tabla"
-                :maxlength="128"
-                :placeholder="t.auditar.tablaMarcador"
-              />
-            </label>
-            <label class="campo">
-              <span class="etiqueta">{{ t.auditar.columnaUsuario }}</span>
-              <NInput
-                v-model:value="columnaUsuario"
-                :maxlength="128"
-                :placeholder="t.auditar.usuarioMarcador"
-              />
-            </label>
-            <label class="campo">
-              <span class="etiqueta">{{ t.auditar.columnaHash }}</span>
-              <NInput
-                v-model:value="columnaHash"
-                :maxlength="128"
-                :placeholder="t.auditar.hashMarcador"
-              />
-            </label>
           </div>
+          <!-- Lo que casi nunca hace falta cambiar queda plegado (G2f): tabla, columnas y avisos. -->
+          <details class="avanzado" data-avanzado>
+            <summary>{{ t.auditar.avanzado }}</summary>
+            <p class="nota">{{ t.auditar.avanzadoAyuda }}</p>
+            <div class="rejilla">
+              <label v-if="esPostgres" class="campo">
+                <span class="etiqueta">{{ t.auditar.esquema }}</span>
+                <NInput
+                  v-model:value="esquema"
+                  :maxlength="128"
+                  :placeholder="t.auditar.esquemaMarcador"
+                />
+              </label>
+              <label class="campo">
+                <span class="etiqueta">{{ t.auditar.tabla }}</span>
+                <NInput
+                  v-model:value="tabla"
+                  :maxlength="128"
+                  :placeholder="t.auditar.tablaMarcador"
+                />
+              </label>
+              <label class="campo">
+                <span class="etiqueta">{{ t.auditar.columnaUsuario }}</span>
+                <NInput
+                  v-model:value="columnaUsuario"
+                  :maxlength="128"
+                  :placeholder="t.auditar.usuarioMarcador"
+                />
+              </label>
+              <label class="campo">
+                <span class="etiqueta">{{ t.auditar.columnaHash }}</span>
+                <NInput
+                  v-model:value="columnaHash"
+                  :maxlength="128"
+                  :placeholder="t.auditar.hashMarcador"
+                />
+              </label>
+            </div>
+            <p class="nota">{{ t.auditar.privacidad }}</p>
+            <p class="nota">{{ t.auditar.falsoPositivo }}</p>
+          </details>
           <p v-if="!encendido" class="nota">{{ t.auditar.apagado }}</p>
           <p v-else-if="bases && !bases.length" class="nota">{{ t.auditar.sinBases }}</p>
 
@@ -372,6 +380,28 @@ const opcionesBase = computed(() =>
 .acciones {
   display: flex;
   gap: 8px;
+}
+.titulo-auditar {
+  margin: 0;
+  font-size: 15px;
+}
+.avanzado {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.avanzado summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.avanzado[open] {
+  padding: 8px 10px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 8px;
+}
+.avanzado[open] > * + * {
+  margin-top: 8px;
 }
 .tipos {
   margin: 4px 0 0;

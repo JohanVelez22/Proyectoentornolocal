@@ -954,6 +954,14 @@ export const ruExtra: TextosParciales = {
     hacerRespaldo: 'Сделать резервную копию',
   },
   herramientas: {
+    contrasenas: {
+      auditar: {
+        titulo: 'Слабые пароли',
+        avanzado: 'Дополнительно',
+        avanzadoAyuda:
+          'Если таблица не «users» со столбцами «email» и «password», измените это здесь.',
+      },
+    },
     fuentesNerd: {
       titulo: 'Выбрать Nerd Font',
       ayuda:
@@ -3140,7 +3148,7 @@ export const ruExtra: TextosParciales = {
       sin_acceso: 'Не удалось открыть файл (нет прав, или это не обычный файл).',
     },
     conectar: 'Подключить',
-    quitar: 'Удалить',
+    quitar: 'Отключить',
     copiar: 'Копировать настройки',
     carpeta: 'Открыть папку настроек',
     archivo: 'Файл настроек',
@@ -3176,6 +3184,8 @@ export const ruExtra: TextosParciales = {
     sinProveedores: 'Удалённых SMTP-провайдеров пока нет',
   },
   agentes: {
+    conectado: 'Подключено',
+    desconectar: 'Отключить',
     notaMcpTitulo: 'Как агенты проходят аутентификацию в MCP',
   },
   actualizaciones: {

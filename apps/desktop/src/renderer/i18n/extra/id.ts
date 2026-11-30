@@ -924,6 +924,14 @@ export const idExtra: TextosParciales = {
     hacerRespaldo: 'Buat cadangan sekarang',
   },
   herramientas: {
+    contrasenas: {
+      auditar: {
+        titulo: 'Kata sandi lemah',
+        avanzado: 'Lanjutan',
+        avanzadoAyuda:
+          'Jika tabel bukan “users” dengan kolom “email” dan “password”, ubah di sini.',
+      },
+    },
     fuentesNerd: {
       titulo: 'Pilih Nerd Font',
       ayuda:
@@ -3056,7 +3064,7 @@ export const idExtra: TextosParciales = {
       sin_acceso: 'Berkas tidak dapat dibuka (izin akses, atau bukan berkas biasa).',
     },
     conectar: 'Hubungkan',
-    quitar: 'Hapus',
+    quitar: 'Putuskan',
     copiar: 'Salin konfigurasi',
     carpeta: 'Buka folder konfigurasi',
     archivo: 'Berkas konfigurasi',
@@ -3093,6 +3101,8 @@ export const idExtra: TextosParciales = {
     sinProveedores: 'Belum ada penyedia SMTP jarak jauh',
   },
   agentes: {
+    conectado: 'Terhubung',
+    desconectar: 'Putuskan',
     notaMcpTitulo: 'Cara agen mengautentikasi ke MCP',
   },
   actualizaciones: {

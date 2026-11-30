@@ -986,6 +986,14 @@ export const nlExtra: TextosParciales = {
     hacerRespaldo: 'Nu een back-up maken',
   },
   herramientas: {
+    contrasenas: {
+      auditar: {
+        titulo: 'Zwakke wachtwoorden',
+        avanzado: 'Geavanceerd',
+        avanzadoAyuda:
+          'Als de tabel niet “users” is met de kolommen “email” en “password”, wijzig dat dan hier.',
+      },
+    },
     fuentesNerd: {
       titulo: 'Een Nerd Font kiezen',
       ayuda:
@@ -3166,7 +3174,7 @@ export const nlExtra: TextosParciales = {
       sin_acceso: 'Het bestand kon niet worden geopend (rechten, of het is geen gewoon bestand).',
     },
     conectar: 'Koppelen',
-    quitar: 'Verwijderen',
+    quitar: 'Verbreken',
     copiar: 'Configuratie kopiëren',
     carpeta: 'Configuratiemap openen',
     archivo: 'Configuratiebestand',
@@ -3203,6 +3211,8 @@ export const nlExtra: TextosParciales = {
     sinProveedores: 'Nog geen externe SMTP-providers',
   },
   agentes: {
+    conectado: 'Verbonden',
+    desconectar: 'Verbreken',
     notaMcpTitulo: 'Hoe agents zich bij de MCP authenticeren',
   },
   actualizaciones: {

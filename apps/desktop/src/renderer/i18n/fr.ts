@@ -5878,6 +5878,10 @@ export const fr: Textos = {
         },
       },
       auditar: {
+        titulo: 'Mots de passe faibles',
+        avanzado: 'Avancé',
+        avanzadoAyuda:
+          'Si la table n’est pas « users » avec les colonnes « email » et « password », changez-la ici.',
         limite:
           "Cela ne détecte que les mots de passe très courants : chaque hash est comparé à une courte liste d'environ 200. Ce n'est ni une attaque ni un test par force brute. Un compte non signalé n'a pas forcément un bon mot de passe.",
         privacidad:
@@ -6249,7 +6253,7 @@ export const fr: Textos = {
         'Le fichier n’a pas pu être ouvert (autorisations, ou ce n’est pas un fichier ordinaire).',
     },
     conectar: 'Connecter',
-    quitar: 'Retirer',
+    quitar: 'Déconnecter',
     copiar: 'Copier la configuration',
     carpeta: 'Ouvrir le dossier de configuration',
     archivo: 'Fichier de configuration',
@@ -6279,6 +6283,8 @@ export const fr: Textos = {
     hCopiada: 'Configuration copiée (sans le jeton).',
   },
   agentes: {
+    conectado: 'Connecté',
+    desconectar: 'Déconnecter',
     descripcion:
       'Claude Code, Codex CLI, Hermes Agent, Opencode, Gemini CLI, Qwen Code, GitHub Copilot CLI et Antigravity CLI : détectez-les ou installez-les et ouvrez-les dans un projet. Ceux qui le permettent se connectent au MCP de WolfCore Dev. Aucun ne s’ouvre tout seul.',
     recargar: 'Détecter à nouveau',

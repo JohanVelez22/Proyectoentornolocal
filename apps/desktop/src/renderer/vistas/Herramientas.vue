@@ -30,16 +30,7 @@ import {
   Videocam,
   Wifi,
 } from '@vicons/ionicons5';
-import {
-  NDrawer,
-  NDrawerContent,
-  NEmpty,
-  NIcon,
-  NInput,
-  NTab,
-  NTabs,
-  useDialog,
-} from 'naive-ui';
+import { NDrawer, NDrawerContent, NEmpty, NIcon, NInput, NTab, NTabs, useDialog } from 'naive-ui';
 import { computed, defineAsyncComponent, ref, watch, type Component } from 'vue';
 import { onBeforeRouteLeave, useRouter } from 'vue-router';
 import { origenNavegacion, volverAlOrigen } from '../composables/origenNavegacion';

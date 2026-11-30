@@ -345,7 +345,7 @@ describe('agentes D3: Opencode, Gemini CLI, Qwen Code, Copilot CLI y Antigravity
     expect(tarjeta).toContain('mcpSoportado');
     // El botón antiguo «Registrar MCP» / «Quitar MCP» ya no existe: solo el enlace a la otra pestaña.
     expect(tarjeta).toMatch(
-      /v-if="a\.mcpSoportado" size="small" secondary @click="emit\('conectar'\)"/,
+      /v-else-if="a\.mcpSoportado" size="small" secondary @click="emit\('conectar'\)"/,
     );
     expect(tarjeta).not.toMatch(/emit\('(registrar|quitar)'\)/);
   });

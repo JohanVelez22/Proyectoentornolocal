@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { CloudDownloadOutline, LinkOutline, OpenOutline, Play, Terminal } from '@vicons/ionicons5';
+import {
+  CloudDownloadOutline,
+  LinkOutline,
+  OpenOutline,
+  Play,
+  Terminal,
+  UnlinkOutline,
+} from '@vicons/ionicons5';
 import { NButton, NIcon, NTag, NTooltip } from 'naive-ui';
 import { computed } from 'vue';
 import type { EstadoAgente } from '../../shared/api';
@@ -20,6 +27,7 @@ const emit = defineEmits<{
   guia: [];
   version: [];
   conectar: [];
+  desconectar: [];
   abrir: [];
 }>();
 
@@ -88,7 +96,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
         :type="a.mcpRegistrado ? 'info' : 'default'"
         :title="a.mcpSoportado ? undefined : t.mcpNoSoportado"
       >
-        {{ a.mcpRegistrado ? t.mcpRegistrado : t.mcpSinRegistrar }}
+        {{ a.mcpRegistrado ? t.conectado : t.mcpSinRegistrar }}
       </NTag>
       <span class="tenue ruta"><TextoLargo :texto="a.archivoConfig" mono por-inicio /></span>
     </div>
@@ -120,7 +128,20 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       </NButton>
       <span class="separador" />
       <!-- Un solo camino de escritura: «Conectar asistentes» (vista previa y confirmación). -->
-      <NButton v-if="a.mcpSoportado" size="small" secondary @click="emit('conectar')">
+      <NButton
+        v-if="a.mcpSoportado && a.mcpRegistrado"
+        size="small"
+        secondary
+        type="error"
+        data-desconectar
+        @click="emit('desconectar')"
+      >
+        <template #icon
+          ><NIcon><UnlinkOutline /></NIcon
+        ></template>
+        {{ t.desconectar }}
+      </NButton>
+      <NButton v-else-if="a.mcpSoportado" size="small" secondary @click="emit('conectar')">
         <template #icon
           ><NIcon><LinkOutline /></NIcon
         ></template>

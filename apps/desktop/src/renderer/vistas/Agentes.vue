@@ -65,6 +65,15 @@ function irAConectar(a: EstadoAgente): void {
   void router.push({ name: 'ia', params: { pestana: 'conectar' }, query: { cliente: a.id } });
 }
 
+/** Ya conectado: «Desconectar» lleva a la misma vista previa, ya con la acción de quitar pedida. */
+function irADesconectar(a: EstadoAgente): void {
+  void router.push({
+    name: 'ia',
+    params: { pestana: 'conectar' },
+    query: { cliente: a.id, accion: 'quitar' },
+  });
+}
+
 function abrirGuia(a: EstadoAgente): void {
   if (a.guia) void ejecutar('guia', () => api().sistema.abrirUrl(a.guia!));
 }
@@ -162,6 +171,7 @@ function abrir(): void {
         @guia="abrirGuia(a)"
         @version="ejecutar(`version:${a.id}`, () => agentes.preguntarVersion(a.id))"
         @conectar="irAConectar(a)"
+        @desconectar="irADesconectar(a)"
         @abrir="pedirAbrir(a)"
       />
     </div>

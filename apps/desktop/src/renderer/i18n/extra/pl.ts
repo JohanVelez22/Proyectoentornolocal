@@ -967,6 +967,14 @@ export const plExtra: TextosParciales = {
     hacerRespaldo: 'Wykonaj kopię zapasową teraz',
   },
   herramientas: {
+    contrasenas: {
+      auditar: {
+        titulo: 'Słabe hasła',
+        avanzado: 'Zaawansowane',
+        avanzadoAyuda:
+          'Jeśli tabela nie jest „users” z kolumnami „email” i „password”, zmień to tutaj.',
+      },
+    },
     fuentesNerd: {
       titulo: 'Wybierz Nerd Font',
       ayuda:
@@ -3162,7 +3170,7 @@ export const plExtra: TextosParciales = {
       sin_acceso: 'Nie udało się otworzyć pliku (uprawnienia lub to nie jest zwykły plik).',
     },
     conectar: 'Połącz',
-    quitar: 'Usuń',
+    quitar: 'Rozłącz',
     copiar: 'Kopiuj konfigurację',
     carpeta: 'Otwórz folder konfiguracji',
     archivo: 'Plik konfiguracji',
@@ -3199,6 +3207,8 @@ export const plExtra: TextosParciales = {
     sinProveedores: 'Nie ma jeszcze zdalnych dostawców SMTP',
   },
   agentes: {
+    conectado: 'Połączono',
+    desconectar: 'Rozłącz',
     notaMcpTitulo: 'Jak agenci uwierzytelniają się w MCP',
   },
   actualizaciones: {

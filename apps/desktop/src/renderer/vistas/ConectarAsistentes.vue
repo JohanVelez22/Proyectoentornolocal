@@ -35,6 +35,11 @@ onMounted(() => {
     const fila = document.getElementById(`asistente-${id}`);
     fila?.scrollIntoView({ block: 'center' });
     fila?.focus({ preventScroll: true });
+    // «Desconectar» desde Agentes: abre ya la vista previa de quitar (G2h).
+    const nombreAsistente = asistentes.estados.find((a) => a.id === id);
+    if (route.query['accion'] === 'quitar' && nombreAsistente?.estado === 'conectado') {
+      void pedir(nombreAsistente, 'quitar');
+    }
   });
 });
 

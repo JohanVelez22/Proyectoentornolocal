@@ -1002,6 +1002,14 @@ export const deExtra: TextosParciales = {
     hacerRespaldo: 'Jetzt Sicherung erstellen',
   },
   herramientas: {
+    contrasenas: {
+      auditar: {
+        titulo: 'Schwache Passwörter',
+        avanzado: 'Erweitert',
+        avanzadoAyuda:
+          'Falls die Tabelle nicht „users“ mit den Spalten „email“ und „password“ ist, ändern Sie das hier.',
+      },
+    },
     fuentesNerd: {
       titulo: 'Nerd Font wählen',
       ayuda:
@@ -3201,7 +3209,7 @@ export const deExtra: TextosParciales = {
         'Die Datei konnte nicht geöffnet werden (Berechtigungen, oder es ist keine normale Datei).',
     },
     conectar: 'Verbinden',
-    quitar: 'Entfernen',
+    quitar: 'Trennen',
     copiar: 'Konfiguration kopieren',
     carpeta: 'Konfigurationsordner öffnen',
     archivo: 'Konfigurationsdatei',
@@ -3238,6 +3246,8 @@ export const deExtra: TextosParciales = {
     sinProveedores: 'Noch keine entfernten SMTP-Anbieter',
   },
   agentes: {
+    conectado: 'Verbunden',
+    desconectar: 'Trennen',
     notaMcpTitulo: 'So authentifizieren sich Agenten am MCP',
   },
   actualizaciones: {

@@ -883,6 +883,13 @@ export const hiExtra: TextosParciales = {
     hacerRespaldo: 'अभी बैकअप लें',
   },
   herramientas: {
+    contrasenas: {
+      auditar: {
+        titulo: 'कमज़ोर पासवर्ड',
+        avanzado: 'उन्नत',
+        avanzadoAyuda: 'यदि तालिका “email” और “password” कॉलम वाली “users” नहीं है, तो उसे यहाँ बदलें।',
+      },
+    },
     fuentesNerd: {
       titulo: 'Nerd Font चुनें',
       ayuda:
@@ -2926,7 +2933,7 @@ export const hiExtra: TextosParciales = {
       sin_acceso: 'फ़ाइल खोली नहीं जा सकी (अनुमतियाँ, या यह सामान्य फ़ाइल नहीं है)।',
     },
     conectar: 'कनेक्ट करें',
-    quitar: 'हटाएँ',
+    quitar: 'डिस्कनेक्ट करें',
     copiar: 'कॉन्फ़िगरेशन कॉपी करें',
     carpeta: 'कॉन्फ़िगरेशन फ़ोल्डर खोलें',
     archivo: 'कॉन्फ़िगरेशन फ़ाइल',
@@ -2961,6 +2968,8 @@ export const hiExtra: TextosParciales = {
     sinProveedores: 'अभी तक कोई रिमोट SMTP प्रदाता नहीं है',
   },
   agentes: {
+    conectado: 'जुड़ा हुआ',
+    desconectar: 'डिस्कनेक्ट करें',
     notaMcpTitulo: 'एजेंट MCP पर कैसे प्रमाणित होते हैं',
   },
   actualizaciones: {

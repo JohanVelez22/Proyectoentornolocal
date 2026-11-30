@@ -955,6 +955,13 @@ export const ukExtra: TextosParciales = {
     hacerRespaldo: 'Зробити резервну копію',
   },
   herramientas: {
+    contrasenas: {
+      auditar: {
+        titulo: 'Слабкі паролі',
+        avanzado: 'Додатково',
+        avanzadoAyuda: 'Якщо таблиця не «users» зі стовпцями «email» і «password», змініть це тут.',
+      },
+    },
     fuentesNerd: {
       titulo: 'Вибрати Nerd Font',
       ayuda:
@@ -3131,7 +3138,7 @@ export const ukExtra: TextosParciales = {
       sin_acceso: 'Не вдалося відкрити файл (немає прав, або це не звичайний файл).',
     },
     conectar: 'Підключити',
-    quitar: 'Видалити',
+    quitar: 'Від’єднати',
     copiar: 'Копіювати налаштування',
     carpeta: 'Відкрити папку налаштувань',
     archivo: 'Файл налаштувань',
@@ -3168,6 +3175,8 @@ export const ukExtra: TextosParciales = {
     sinProveedores: 'Віддалених SMTP-провайдерів поки немає',
   },
   agentes: {
+    conectado: 'Підключено',
+    desconectar: 'Від’єднати',
     notaMcpTitulo: 'Як агенти автентифікуються в MCP',
   },
   actualizaciones: {

@@ -5726,6 +5726,10 @@ export const es = {
         },
       },
       auditar: {
+        titulo: 'Contraseñas débiles',
+        avanzado: 'Avanzado',
+        avanzadoAyuda:
+          'Si la tabla no es «users» con las columnas «email» y «password», cámbielo aquí.',
         limite:
           'Esto detecta solo contraseñas muy comunes: compara cada hash con una lista corta de unas 200. No es un ataque ni una prueba de fuerza bruta. Que una cuenta no salga marcada no quiere decir que su contraseña sea buena.',
         privacidad:
@@ -6089,7 +6093,7 @@ export const es = {
       sin_acceso: 'No se pudo abrir el archivo (permisos, o no es un archivo normal).',
     },
     conectar: 'Conectar',
-    quitar: 'Quitar',
+    quitar: 'Desconectar',
     copiar: 'Copiar configuración',
     carpeta: 'Abrir carpeta de configuración',
     archivo: 'Archivo de configuración',
@@ -6119,6 +6123,8 @@ export const es = {
     hCopiada: 'Configuración copiada (sin el token).',
   },
   agentes: {
+    conectado: 'Conectado',
+    desconectar: 'Desconectar',
     descripcion:
       'Claude Code, Codex CLI, Hermes Agent, Opencode, Gemini CLI, Qwen Code, GitHub Copilot CLI y Antigravity CLI: detéctelos o instálelos y ábralos en un proyecto. Los que lo permiten se conectan al MCP de WolfCore Dev. Ninguno se abre solo.',
     recargar: 'Volver a detectar',

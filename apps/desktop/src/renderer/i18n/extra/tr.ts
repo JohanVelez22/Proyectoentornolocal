@@ -928,6 +928,13 @@ export const trExtra: TextosParciales = {
     hacerRespaldo: 'Şimdi yedek al',
   },
   herramientas: {
+    contrasenas: {
+      auditar: {
+        titulo: 'Zayıf parolalar',
+        avanzado: 'Gelişmiş',
+        avanzadoAyuda: 'Tablo “email” ve “password” sütunlu “users” değilse burada değiştirin.',
+      },
+    },
     fuentesNerd: {
       titulo: 'Nerd Font seç',
       ayuda:
@@ -3044,7 +3051,7 @@ export const trExtra: TextosParciales = {
       sin_acceso: 'Dosya açılamadı (izinler veya normal bir dosya değil).',
     },
     conectar: 'Bağla',
-    quitar: 'Kaldır',
+    quitar: 'Bağlantıyı kes',
     copiar: 'Yapılandırmayı kopyala',
     carpeta: 'Yapılandırma klasörünü aç',
     archivo: 'Yapılandırma dosyası',
@@ -3081,6 +3088,8 @@ export const trExtra: TextosParciales = {
     sinProveedores: 'Henüz uzak SMTP sağlayıcısı yok',
   },
   agentes: {
+    conectado: 'Bağlı',
+    desconectar: 'Bağlantıyı kes',
     notaMcpTitulo: 'Ajanlar MCP’de nasıl kimlik doğrular',
   },
   actualizaciones: {
