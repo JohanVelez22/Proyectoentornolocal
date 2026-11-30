@@ -8,21 +8,13 @@ import type {
   VistaDeshacerWsl,
   VistaTemaWsl,
 } from '@pel/core';
-import {
-  NAlert,
-  NButton,
-  NIcon,
-  NRadioButton,
-  NRadioGroup,
-  NSelect,
-  NTag,
-  useDialog,
-} from 'naive-ui';
+import { NAlert, NButton, NIcon, NRadioButton, NRadioGroup, NTag, useDialog } from 'naive-ui';
 import { computed, h, onMounted, ref, watch } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { useCopiar } from '../../composables/useHerramienta';
 import { textos } from '../../i18n';
+import Desplegable from '../Desplegable.vue';
 import { guiaPrompt } from '../../utilidades/guiaPrompts';
 import VistaDiff from './VistaDiff.vue';
 
@@ -257,7 +249,7 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
       <div class="campos">
         <label class="campo">
           <span class="herr-etiqueta">{{ t.distro }}</span>
-          <NSelect
+          <Desplegable
             v-model:value="distro"
             :options="opcionesDistro"
             size="small"
@@ -266,7 +258,7 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
         </label>
         <label v-if="detalle && opcionesUsuario.length > 0" class="campo">
           <span class="herr-etiqueta">{{ t.usuario }}</span>
-          <NSelect
+          <Desplegable
             v-model:value="usuario"
             :options="opcionesUsuario"
             size="small"
@@ -360,7 +352,7 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
             </p>
             <p v-if="temas.length === 0" class="herr-tenue">{{ t.sinTemas }}</p>
             <template v-else>
-              <NSelect
+              <Desplegable
                 :value="panel?.tema ?? null"
                 :options="opcionesTema"
                 filterable

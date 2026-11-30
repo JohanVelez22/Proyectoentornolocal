@@ -3314,7 +3314,7 @@ export class Nucleo {
     await this.ohMyPoshInstalarTemas().catch(() => undefined);
   }
 
-  /** Descarga los temas oficiales (themes.zip del mismo release, huella fijada); sin `confirmarSinHuella`. */
+  /** Descarga los temas oficiales (themes.zip del mismo release, con la huella fijada del catálogo). */
   async ohMyPoshInstalarTemas(): Promise<void> {
     const v = (await this.catalogoVivo.listar('ohmyposhtemas')).versiones[0];
     if (!v) {
