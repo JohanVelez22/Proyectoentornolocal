@@ -214,6 +214,8 @@ export interface VistaPreviaPath {
   avisoLongitud: boolean;
   diferencias: DiferenciaPath[];
   invalidas: { indice: number; valor: string; razon: RazonEntradaPath }[];
+  /** Cada entrada del resultado con su ruta real y su estado. */
+  filas: FilaPath[];
 }
 
 export interface RespaldoPath {
@@ -311,6 +313,7 @@ export class EditorPath {
       avisoLongitud: valor.length > TOPES_PATH.aviso,
       diferencias: diferenciasPath(partirPath(actual), nuevas),
       invalidas,
+      filas: await analizarPath(nuevas, this.d),
     };
   }
 

@@ -202,6 +202,11 @@ const api: ApiEntorno = {
   path: {
     estado: () => invocar('path.estado'),
     cambiar: (activar) => invocar('path.cambiar', activar),
+    leer: (ambito) => invocar('path.leer', ambito),
+    vistaPrevia: (ambito, entradas) => invocar('path.vistaPrevia', ambito, entradas),
+    guardar: (ambito, entradas, opciones) => invocar('path.guardar', ambito, entradas, opciones),
+    ultimoRespaldo: (ambito) => invocar('path.ultimoRespaldo', ambito),
+    deshacer: (ambito, opciones) => invocar('path.deshacer', ambito, opciones),
   },
   cli: {
     estado: () => invocar('cli.estado'),

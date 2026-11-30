@@ -86,6 +86,12 @@ import type {
   HashesArchivo,
   ResultadoPdf,
   ResultadoZip,
+  AmbitoPath,
+  EstadoPath,
+  FilaPath,
+  VistaPreviaPath,
+  RespaldoPath,
+  ResultadoGuardarPath,
   ListaArchivo,
   EntradaArchivo,
   LimitesDescomprimir,
@@ -453,6 +459,12 @@ export type {
   HashesArchivo,
   ResultadoPdf,
   ResultadoZip,
+  AmbitoPath,
+  EstadoPath,
+  FilaPath,
+  VistaPreviaPath,
+  RespaldoPath,
+  ResultadoGuardarPath,
   ListaArchivo,
   EntradaArchivo,
   LimitesDescomprimir,
@@ -1203,6 +1215,24 @@ export interface ApiEntorno {
   path: {
     estado(): Promise<boolean>;
     cambiar(activar: boolean): Promise<{ aviso: string }>;
+    /**
+     * Editor del PATH (G2h). El del usuario no pide permisos; el del sistema se puede leer y solo
+     * se guarda con `confirmadoSistema: true` y un permiso de administrador (UAC).
+     */
+    leer(ambito: AmbitoPath): Promise<EstadoPath>;
+    vistaPrevia(ambito: AmbitoPath, entradas: string[]): Promise<VistaPreviaPath>;
+    /** `base` es el valor que se mostró: si otro programa lo cambió, no se guarda. */
+    guardar(
+      ambito: AmbitoPath,
+      entradas: string[],
+      opciones: { confirmado: boolean; confirmadoSistema?: boolean; base: string },
+    ): Promise<ResultadoGuardarPath>;
+    /** El respaldo que «Deshacer» devolvería (null si no hay). */
+    ultimoRespaldo(ambito: AmbitoPath): Promise<RespaldoPath | null>;
+    deshacer(
+      ambito: AmbitoPath,
+      opciones: { confirmado: boolean; confirmadoSistema?: boolean; base: string },
+    ): Promise<ResultadoGuardarPath>;
   };
   /** El cliente `wolf` de la terminal (D32): su entrada en el PATH y el servidor de órdenes. */
   cli: {
@@ -2632,6 +2662,11 @@ export const RUTAS_IPC = [
   'terminal.cambiarPorDefecto',
   'path.estado',
   'path.cambiar',
+  'path.leer',
+  'path.vistaPrevia',
+  'path.guardar',
+  'path.ultimoRespaldo',
+  'path.deshacer',
   'cli.estado',
   'cli.cambiarPath',
   'adminer.instalar',

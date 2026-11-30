@@ -36,6 +36,8 @@ const SE_QUEDAN_A_LA_VISTA: Record<string, string> = {
     'requisito: sin virtualización en el firmware WSL no funciona y no se arregla desde Windows',
   'componentes/herramientas/EdicionWindows.vue|t.aviso':
     'consentimiento: Windows queda sin activar hasta comprar una licencia; se muestra antes de cualquier acción',
+  'componentes/herramientas/EditorPath.vue|t.sistemaAviso':
+    'seguridad: el PATH del sistema afecta a todos los usuarios y cambiarlo pide administrador',
   'componentes/herramientas/PromptTerminal.vue|t.aviso':
     'seguridad: los comandos se ejecutan en la terminal y algunos descargan un script',
   'componentes/herramientas/QrWifi.vue|t.aviso': 'privacidad: el QR lleva la contraseña',

@@ -7,6 +7,7 @@ import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { lineasEquipo, resumenEquipo } from '../../utilidades/equipo';
+import EditorPath from './EditorPath.vue';
 import EventosDisco from './EventosDisco.vue';
 import SaludDiscos from './SaludDiscos.vue';
 
@@ -136,11 +137,8 @@ onMounted(async () => {
       </div>
 
       <NCollapse :default-expanded-names="['path']">
-        <NCollapseItem :title="`${t.path} (${entorno.path.length})`" name="path">
-          <ol v-if="entorno.path.length" class="lista">
-            <li v-for="(d, i) in entorno.path" :key="i">{{ d }}</li>
-          </ol>
-          <p v-else class="herr-tenue">{{ t.pathVacio }}</p>
+        <NCollapseItem :title="t.path" name="path">
+          <EditorPath />
         </NCollapseItem>
         <NCollapseItem :title="`${t.variables} (${entorno.variables.length})`" name="variables">
           <NInput

@@ -41,6 +41,8 @@ import {
   MAX_TEXTO_CHAT,
   type ServicioTelegram,
   type LimitesDescomprimir,
+  type AmbitoPath,
+  type OpcionesGuardarPath,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
@@ -1382,6 +1384,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.cambiarTerminalPorDefecto(idTerminal(terminal)),
   'path.estado': (n) => n.estadoPathUsuario(),
   'path.cambiar': (n, _s, activar) => n.cambiarPathUsuario(booleano(activar, 'activar')),
+  // Editor del PATH (G2h): el ámbito es de una lista cerrada; las entradas son texto acotado; guardar
+  // y deshacer exigen un `true` exacto, y el del sistema además `confirmadoSistema === true`.
+  'path.leer': (n, _s, ambito) => n.pathEditorLeer(ambitoPath(ambito)),
+  'path.vistaPrevia': (n, _s, ambito, entradas) =>
+    n.pathEditorVistaPrevia(ambitoPath(ambito), entradasPath(entradas)),
+  'path.guardar': (n, _s, ambito, entradas, opciones) =>
+    n.pathEditorGuardar(ambitoPath(ambito), entradasPath(entradas), opcionesPath(opciones)),
+  'path.ultimoRespaldo': (n, _s, ambito) => n.pathEditorUltimoRespaldo(ambitoPath(ambito)),
+  'path.deshacer': (n, _s, ambito, opciones) =>
+    n.pathEditorDeshacer(ambitoPath(ambito), opcionesPath(opciones)),
   'cli.estado': (n) => n.estadoCliPath(),
   'cli.cambiarPath': (n, _s, agregar) => n.cambiarCliPath(booleano(agregar, 'agregar')),
   'adminer.instalar': (n) => n.instalarAdminer(),
@@ -2883,6 +2895,26 @@ function idsRevision(v: unknown): IdRevision[] | undefined {
 }
 
 /** La confirmación de un diálogo: exactamente `true` (nunca un valor por defecto). */
+const ambitoPath = (v: unknown): AmbitoPath => unoDe(v, ['usuario', 'sistema'] as const, 'ámbito');
+
+/** Entradas del PATH: texto acotado (sin control; el núcleo vuelve a validar cada una). */
+function entradasPath(v: unknown): string[] {
+  if (!Array.isArray(v) || v.length > 600) throw new Error('Argumento no válido: entradas');
+  return v.map((e) => textoAcotado(e, 1, 1100, 'entrada'));
+}
+
+/** Opciones de guardar o deshacer: `confirmado` y `confirmadoSistema` solo valen como `true` exacto. */
+function opcionesPath(v: unknown): OpcionesGuardarPath {
+  const o = objetoPlano<Record<string, unknown>>(v, 'opciones');
+  return {
+    confirmado: confirmado(o['confirmado']),
+    ...(o['confirmadoSistema'] === undefined
+      ? {}
+      : { confirmadoSistema: o['confirmadoSistema'] === true }),
+    base: typeof o['base'] === 'string' && o['base'].length <= 9000 ? o['base'] : '',
+  };
+}
+
 /** Topes de «Descomprimir» elegidos en la ventana: enteros positivos; el núcleo los acota. */
 function limitesDescomprimir(v: unknown): Partial<LimitesDescomprimir> | undefined {
   if (v === undefined || v === null) return undefined;

@@ -184,6 +184,7 @@ describe('EditorPath: leer y vista previa', () => {
     const { editor } = await montar();
     const v = await editor.vistaPrevia('usuario', ['C:\\Windows', 'C:\\Nueva', 'a;b']);
     expect(v.valor).toBe('C:\\Windows;C:\\Nueva;a;b');
+    expect(v.filas.map((f) => f.existe)).toEqual([true, false, false]);
     expect(v.invalidas).toEqual([{ indice: 2, valor: 'a;b', razon: 'punto_y_coma' }]);
     expect(v.diferencias.some((d) => d.tipo === 'agregada' && d.valor === 'C:\\Nueva')).toBe(true);
     expect(v.diferencias.some((d) => d.tipo === 'quitada')).toBe(true);

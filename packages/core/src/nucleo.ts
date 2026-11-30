@@ -123,6 +123,15 @@ import { PhpMyAdmin } from './herramientas/phpmyadmin';
 import { Composer } from './herramientas/composer';
 import { PathUsuario, respaldoPathUsuario } from './herramientas/pathUsuario';
 import {
+  EditorPath,
+  type AmbitoPath,
+  type EstadoPath,
+  type OpcionesGuardarPath,
+  type RespaldoPath,
+  type ResultadoGuardarPath,
+  type VistaPreviaPath,
+} from './herramientas/editorPath';
+import {
   abrirArchivoDelSitio,
   abrirEnEditor,
   type ResultadoAbrirEditor,
@@ -3678,6 +3687,46 @@ export class Nucleo {
   async cambiarPathUsuario(activar: boolean): Promise<{ aviso: string }> {
     if (activar) await this.composer.sincronizarShims();
     return activar ? this.pathUsuario.agregar() : this.pathUsuario.quitar();
+  }
+
+  private editorPathServ?: EditorPath;
+
+  /**
+   * Editor del PATH (G2h): el del usuario por omisión, el del sistema solo con confirmación y UAC.
+   * El registro y las carpetas son los de la plataforma (en pruebas, los falsos).
+   */
+  private get editorPath(): EditorPath {
+    return (this.editorPathServ ??= new EditorPath({
+      rutas: this.rutas,
+      usuario: this.plataforma.pathUsuario({ respaldo: respaldoPathUsuario(this.rutas) }),
+      sistema: this.plataforma.pathSistema(),
+      entorno: process.env,
+      existe: async (ruta) => (await stat(ruta).catch(() => null))?.isDirectory() === true,
+    }));
+  }
+
+  pathEditorLeer(ambito: AmbitoPath): Promise<EstadoPath> {
+    return this.editorPath.leer(ambito);
+  }
+
+  pathEditorVistaPrevia(ambito: AmbitoPath, nuevas: string[]): Promise<VistaPreviaPath> {
+    return this.editorPath.vistaPrevia(ambito, nuevas);
+  }
+
+  pathEditorGuardar(
+    ambito: AmbitoPath,
+    nuevas: string[],
+    o: OpcionesGuardarPath,
+  ): Promise<ResultadoGuardarPath> {
+    return this.editorPath.guardar(ambito, nuevas, o);
+  }
+
+  pathEditorUltimoRespaldo(ambito: AmbitoPath): Promise<RespaldoPath | null> {
+    return this.editorPath.ultimoRespaldo(ambito);
+  }
+
+  pathEditorDeshacer(ambito: AmbitoPath, o: OpcionesGuardarPath): Promise<ResultadoGuardarPath> {
+    return this.editorPath.deshacer(ambito, o);
   }
 
   /** Instala Adminer (se sirve en 127.0.0.1:8090 al aplicar la configuración de nginx). */

@@ -289,6 +289,11 @@ function nucleoFalso() {
         'descomprimirListar',
         'descomprimirExtraer',
         'descomprimirCancelar',
+        'pathEditorLeer',
+        'pathEditorVistaPrevia',
+        'pathEditorGuardar',
+        'pathEditorUltimoRespaldo',
+        'pathEditorDeshacer',
         'optimizarPdf',
         'conversionesDocumento',
         'convertirDocumento',
@@ -858,6 +863,11 @@ describe('registrarIpc', () => {
         'terminal.cambiarPorDefecto',
         'path.estado',
         'path.cambiar',
+        'path.leer',
+        'path.vistaPrevia',
+        'path.guardar',
+        'path.ultimoRespaldo',
+        'path.deshacer',
         'cli.estado',
         'clienteHttp.activarEntorno',
         'clienteHttp.borrarEntorno',
@@ -2286,6 +2296,41 @@ describe('IPC de la Etapa B', () => {
     } finally {
       rmSync(carpeta, { recursive: true, force: true });
     }
+  });
+
+  it('el editor del PATH acota el ámbito y las entradas y exige true exacto para guardar y deshacer', async () => {
+    const { f, llamar } = montar();
+    expect((await llamar('path.leer', 'usuario')).ok).toBe(true);
+    expect((await llamar('path.leer', 'sistema')).ok).toBe(true);
+    expect((await llamar('path.leer', 'otro')).ok).toBe(false);
+    expect((await llamar('path.vistaPrevia', 'usuario', ['C:\\a'])).ok).toBe(true);
+    expect((await llamar('path.vistaPrevia', 'usuario', 'C:\\a')).ok).toBe(false);
+    expect((await llamar('path.vistaPrevia', 'usuario', ['a\u0000b'])).ok).toBe(false);
+    expect((await llamar('path.vistaPrevia', 'usuario', [''])).ok).toBe(false);
+    const base = 'C:\\a';
+    for (const malo of [undefined, false, 1, 'true']) {
+      expect(
+        (await llamar('path.guardar', 'usuario', ['C:\\a'], { confirmado: malo, base })).ok,
+      ).toBe(false);
+      expect((await llamar('path.deshacer', 'usuario', { confirmado: malo, base })).ok).toBe(false);
+    }
+    expect(f['pathEditorGuardar']).not.toHaveBeenCalled();
+    expect(f['pathEditorDeshacer']).not.toHaveBeenCalled();
+    // El «sí» del sistema solo vale como true exacto.
+    expect(
+      (
+        await llamar('path.guardar', 'sistema', ['C:\\a'], {
+          confirmado: true,
+          confirmadoSistema: 1,
+          base,
+        })
+      ).ok,
+    ).toBe(true);
+    expect(f['pathEditorGuardar']).toHaveBeenCalledWith('sistema', ['C:\\a'], {
+      confirmado: true,
+      confirmadoSistema: false,
+      base,
+    });
   });
 
   it('el conversor de documentos solo acepta rutas de diálogos y formatos de la lista', async () => {
