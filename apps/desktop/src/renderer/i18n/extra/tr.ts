@@ -48,6 +48,29 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'chat.argumento_invalido': 'Geçersiz bağımsız değişken: {campo}.',
+      'chat.no_existe': 'Bu konuşma artık yok.',
+      'chat.no_guardado':
+        'Sohbet geçmişi kaydedilemedi. Disk alanını ve veri klasörünün izinlerini kontrol edin.',
+      'chat.mensaje_vacio': 'Bir ileti yazın veya bir görsel ekleyin.',
+      'chat.mensaje_largo': 'İleti çok uzun (en fazla {maximo} karakter).',
+      'chat.datos_sensibles':
+        'İletide anahtar veya gizli bilgi var gibi görünüyor ({cantidad}). Göndermeden önce kaldırıp kaldırmayacağınıza karar verin.',
+      'chat.nube_sin_aceptar': 'Göndermeden önce şu bulut uyarısını kabul edin: {proveedores}.',
+      'chat.sin_modelo':
+        'Kullanılabilir yerel model yok. Yapay Zekâ › Yerel bölümünden bir model kurun veya bir bulut sağlayıcısı seçin.',
+      'chat.sin_vision':
+        'Bu model görselleri desteklemiyor. Görsel destekli bir model seçin veya görselleri kaldırın.',
+      'chat.imagen_invalida':
+        'Görsel geçerli değil: en fazla 5 MB’lık PNG, JPEG veya WebP kullanın.',
+      'chat.demasiadas_imagenes': 'Her iletiye en fazla {maximo} görsel eklenebilir.',
+      'chat.ocupado': 'Bu konuşma zaten bir yanıt bekliyor.',
+      'chat.demasiadas': 'Çok fazla yanıt sürüyor. Bekleyin veya birini durdurun.',
+      'chat.sin_respuesta':
+        'Model hiçbir yanıt döndürmedi. Yeniden deneyin veya başka bir model seçin.',
+      'chat.combo_sin_opciones':
+        'Kombodaki hiçbir sağlayıcı şu an kullanılamıyor (anahtar veya model eksik).',
+      'chat.sin_confirmar': 'Devam etmeden önce eylemi iletişim kutusunda onaylayın.',
       'telegram.token_invalido':
         'Bu metin bir Telegram belirtecine benzemiyor. 123456789:AAH… gibi görünmelidir (@BotFather verir).',
       'telegram.token_rechazado':

@@ -50,6 +50,28 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'chat.argumento_invalido': 'Ongeldig argument: {campo}.',
+      'chat.no_existe': 'Dat gesprek bestaat niet meer.',
+      'chat.no_guardado':
+        'De chatgeschiedenis kon niet worden opgeslagen. Controleer de schijfruimte en de rechten van de gegevensmap.',
+      'chat.mensaje_vacio': 'Schrijf een bericht of voeg een afbeelding toe.',
+      'chat.mensaje_largo': 'Het bericht is te lang (maximaal {maximo} tekens).',
+      'chat.datos_sensibles':
+        'Het bericht lijkt sleutels of geheimen te bevatten ({cantidad}). Beslis of je ze verwijdert voordat je verzendt.',
+      'chat.nube_sin_aceptar': 'Accepteer vóór het verzenden de cloudmelding voor: {proveedores}.',
+      'chat.sin_modelo':
+        'Er is geen lokaal model beschikbaar. Installeer er een bij AI › Lokaal of kies een cloudprovider.',
+      'chat.sin_vision':
+        'Dit model ondersteunt geen afbeeldingen. Kies er een met beeldherkenning of verwijder de afbeeldingen.',
+      'chat.imagen_invalida': 'De afbeelding is ongeldig: gebruik PNG, JPEG of WebP tot 5 MB.',
+      'chat.demasiadas_imagenes': 'Per bericht zijn maximaal {maximo} afbeeldingen toegestaan.',
+      'chat.ocupado': 'Dit gesprek wacht al op een antwoord.',
+      'chat.demasiadas': 'Er zijn te veel antwoorden bezig. Wacht of stop er een.',
+      'chat.sin_respuesta':
+        'Het model gaf geen antwoord. Probeer het opnieuw of kies een ander model.',
+      'chat.combo_sin_opciones':
+        'Geen enkele provider in de combo is nu bruikbaar (sleutel of model ontbreekt).',
+      'chat.sin_confirmar': 'Bevestig de actie in het dialoogvenster voordat u verdergaat.',
       'telegram.token_invalido':
         'Die tekst lijkt niet op een Telegram-token. Het moet er zo uitzien: 123456789:AAH… (van @BotFather).',
       'telegram.token_rechazado':

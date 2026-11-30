@@ -106,6 +106,30 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'chat.argumento_invalido': 'Argument non valide : {campo}.',
+      'chat.no_existe': 'Cette conversation n’existe plus.',
+      'chat.no_guardado':
+        'Impossible d’enregistrer l’historique du Chat. Vérifiez l’espace disque et les droits du dossier de données.',
+      'chat.mensaje_vacio': 'Écrivez un message ou joignez une image.',
+      'chat.mensaje_largo': 'Le message est trop long ({maximo} caractères au maximum).',
+      'chat.datos_sensibles':
+        'Le message semble contenir des clés ou des secrets ({cantidad}). Décidez de les retirer avant l’envoi.',
+      'chat.nube_sin_aceptar':
+        'Avant d’envoyer, acceptez l’avertissement sur le cloud pour : {proveedores}.',
+      'chat.sin_modelo':
+        'Aucun modèle local n’est disponible. Installez-en un dans IA › Local ou choisissez un fournisseur cloud.',
+      'chat.sin_vision':
+        'Ce modèle n’accepte pas les images. Choisissez-en un avec vision ou retirez les images.',
+      'chat.imagen_invalida':
+        'L’image n’est pas valide : utilisez PNG, JPEG ou WebP, 5 Mo au maximum.',
+      'chat.demasiadas_imagenes': 'Jusqu’à {maximo} images sont acceptées par message.',
+      'chat.ocupado': 'Cette conversation attend déjà une réponse.',
+      'chat.demasiadas': 'Trop de réponses sont en cours. Patientez ou arrêtez-en une.',
+      'chat.sin_respuesta':
+        'Le modèle n’a renvoyé aucune réponse. Réessayez ou choisissez un autre modèle.',
+      'chat.combo_sin_opciones':
+        'Aucun fournisseur du combo n’est utilisable pour l’instant (clé ou modèle manquant).',
+      'chat.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
       'telegram.token_invalido':
         'Ce texte ne ressemble pas à un jeton Telegram. Il doit ressembler à 123456789:AAH… (fourni par @BotFather).',
       'telegram.token_rechazado':

@@ -55,6 +55,32 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'chat.argumento_invalido': 'Nieprawidłowy argument: {campo}.',
+      'chat.no_existe': 'Ta rozmowa już nie istnieje.',
+      'chat.no_guardado':
+        'Nie udało się zapisać historii czatu. Proszę sprawdzić miejsce na dysku i uprawnienia folderu danych.',
+      'chat.mensaje_vacio': 'Proszę napisać wiadomość lub dołączyć obraz.',
+      'chat.mensaje_largo': 'Wiadomość jest za długa (maksymalnie {maximo} znaków).',
+      'chat.datos_sensibles':
+        'Wiadomość zdaje się zawierać klucze lub sekrety ({cantidad}). Proszę zdecydować, czy usunąć je przed wysłaniem.',
+      'chat.nube_sin_aceptar':
+        'Przed wysłaniem proszę zaakceptować ostrzeżenie o chmurze dla: {proveedores}.',
+      'chat.sin_modelo':
+        'Brak dostępnego modelu lokalnego. Proszę zainstalować jeden w AI › Lokalnie lub wybrać dostawcę w chmurze.',
+      'chat.sin_vision':
+        'Ten model nie obsługuje obrazów. Proszę wybrać model z widzeniem lub usunąć obrazy.',
+      'chat.imagen_invalida': 'Obraz jest nieprawidłowy: proszę użyć PNG, JPEG lub WebP do 5 MB.',
+      'chat.demasiadas_imagenes':
+        'W jednej wiadomości można dołączyć maksymalnie {maximo} obrazów.',
+      'chat.ocupado': 'Ta rozmowa już czeka na odpowiedź.',
+      'chat.demasiadas':
+        'Zbyt wiele odpowiedzi jest w toku. Proszę poczekać lub zatrzymać jedną z nich.',
+      'chat.sin_respuesta':
+        'Model nie zwrócił odpowiedzi. Proszę spróbować ponownie lub wybrać inny model.',
+      'chat.combo_sin_opciones':
+        'Żaden dostawca z kombinacji nie może być teraz użyty (brakuje klucza lub modelu).',
+      'chat.sin_confirmar':
+        'Proszę potwierdzić akcję w oknie dialogowym, zanim przejdą Państwo dalej.',
       'telegram.token_invalido':
         'Ten tekst nie wygląda na token Telegrama. Powinien wyglądać tak: 123456789:AAH… (daje go @BotFather).',
       'telegram.token_rechazado':

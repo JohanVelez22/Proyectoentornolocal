@@ -105,6 +105,28 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'chat.argumento_invalido': 'Argumento inválido: {campo}.',
+      'chat.no_existe': 'Essa conversa não existe mais.',
+      'chat.no_guardado':
+        'Não foi possível salvar o histórico do Chat. Verifique o espaço em disco e as permissões da pasta de dados.',
+      'chat.mensaje_vacio': 'Escreva uma mensagem ou anexe uma imagem.',
+      'chat.mensaje_largo': 'A mensagem é longa demais (máximo de {maximo} caracteres).',
+      'chat.datos_sensibles':
+        'A mensagem parece conter chaves ou segredos ({cantidad}). Decida se os remove antes de enviar.',
+      'chat.nube_sin_aceptar': 'Antes de enviar, aceite o aviso da nuvem de: {proveedores}.',
+      'chat.sin_modelo':
+        'Não há nenhum modelo local disponível. Instale um em IA › Local ou escolha um provedor na nuvem.',
+      'chat.sin_vision':
+        'Este modelo não aceita imagens. Escolha um com visão ou remova as imagens.',
+      'chat.imagen_invalida': 'A imagem não é válida: use PNG, JPEG ou WebP de até 5 MB.',
+      'chat.demasiadas_imagenes': 'São aceitas até {maximo} imagens por mensagem.',
+      'chat.ocupado': 'Esta conversa já está aguardando uma resposta.',
+      'chat.demasiadas': 'Há respostas demais em andamento. Aguarde ou interrompa alguma.',
+      'chat.sin_respuesta':
+        'O modelo não devolveu nenhuma resposta. Tente novamente ou escolha outro modelo.',
+      'chat.combo_sin_opciones':
+        'Nenhum provedor do combo pode ser usado agora (falta a chave ou o modelo).',
+      'chat.sin_confirmar': 'Confirme a ação na janela antes de continuar.',
       'telegram.token_invalido':
         'Esse texto não parece um token do Telegram. Deve ser algo como 123456789:AAH… (entregue pelo @BotFather).',
       'telegram.token_rechazado':

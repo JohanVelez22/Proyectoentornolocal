@@ -44,6 +44,29 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'chat.argumento_invalido': '잘못된 인수: {campo}.',
+      'chat.no_existe': '해당 대화는 더 이상 존재하지 않습니다.',
+      'chat.no_guardado':
+        '채팅 기록을 저장할 수 없습니다. 디스크 공간과 데이터 폴더의 권한을 확인하십시오.',
+      'chat.mensaje_vacio': '메시지를 입력하거나 이미지를 첨부하십시오.',
+      'chat.mensaje_largo': '메시지가 너무 깁니다(최대 {maximo}자).',
+      'chat.datos_sensibles':
+        '메시지에 키나 비밀 정보가 포함된 것 같습니다({cantidad}건). 보내기 전에 제거할지 선택하십시오.',
+      'chat.nube_sin_aceptar': '보내기 전에 다음 클라우드 안내에 동의하십시오: {proveedores}.',
+      'chat.sin_modelo':
+        '사용할 수 있는 로컬 모델이 없습니다. AI › 로컬에서 설치하거나 클라우드 제공업체를 선택하십시오.',
+      'chat.sin_vision':
+        '이 모델은 이미지를 지원하지 않습니다. 비전을 지원하는 모델을 선택하거나 이미지를 제거하십시오.',
+      'chat.imagen_invalida':
+        '이미지가 올바르지 않습니다. 5MB 이하의 PNG, JPEG 또는 WebP를 사용하십시오.',
+      'chat.demasiadas_imagenes': '메시지 하나에 이미지를 최대 {maximo}개까지 첨부할 수 있습니다.',
+      'chat.ocupado': '이 대화는 이미 응답을 기다리고 있습니다.',
+      'chat.demasiadas': '진행 중인 응답이 너무 많습니다. 기다리거나 하나를 중지하십시오.',
+      'chat.sin_respuesta':
+        '모델이 응답을 반환하지 않았습니다. 다시 시도하거나 다른 모델을 선택하십시오.',
+      'chat.combo_sin_opciones':
+        '현재 콤보에서 사용할 수 있는 제공업체가 없습니다(키 또는 모델이 없음).',
+      'chat.sin_confirmar': '계속하기 전에 대화 상자에서 작업을 확인해 주십시오.',
       'telegram.token_invalido':
         '이 텍스트는 Telegram 토큰처럼 보이지 않습니다. 123456789:AAH… 형태여야 합니다(@BotFather가 제공).',
       'telegram.token_rechazado':

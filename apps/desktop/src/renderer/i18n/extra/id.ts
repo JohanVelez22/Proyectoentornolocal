@@ -47,6 +47,29 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'chat.argumento_invalido': 'Argumen tidak valid: {campo}.',
+      'chat.no_existe': 'Percakapan itu sudah tidak ada.',
+      'chat.no_guardado':
+        'Riwayat Chat tidak dapat disimpan. Periksa ruang disk dan izin folder data.',
+      'chat.mensaje_vacio': 'Tulis pesan atau lampirkan gambar.',
+      'chat.mensaje_largo': 'Pesan terlalu panjang (maksimum {maximo} karakter).',
+      'chat.datos_sensibles':
+        'Pesan tampaknya berisi kunci atau rahasia ({cantidad}). Putuskan apakah akan menghapusnya sebelum mengirim.',
+      'chat.nube_sin_aceptar':
+        'Sebelum mengirim, setujui pemberitahuan cloud untuk: {proveedores}.',
+      'chat.sin_modelo':
+        'Tidak ada model lokal yang tersedia. Instal satu di AI › Lokal atau pilih penyedia cloud.',
+      'chat.sin_vision':
+        'Model ini tidak mendukung gambar. Pilih model dengan kemampuan visual atau hapus gambarnya.',
+      'chat.imagen_invalida': 'Gambar tidak valid: gunakan PNG, JPEG, atau WebP hingga 5 MB.',
+      'chat.demasiadas_imagenes': 'Maksimal {maximo} gambar per pesan.',
+      'chat.ocupado': 'Percakapan ini sedang menunggu balasan.',
+      'chat.demasiadas':
+        'Terlalu banyak balasan sedang berjalan. Tunggu atau hentikan salah satunya.',
+      'chat.sin_respuesta': 'Model tidak mengembalikan balasan. Coba lagi atau pilih model lain.',
+      'chat.combo_sin_opciones':
+        'Tidak ada penyedia dalam kombo yang dapat dipakai sekarang (kunci atau model tidak ada).',
+      'chat.sin_confirmar': 'Konfirmasikan tindakan di dialog sebelum melanjutkan.',
       'telegram.token_invalido':
         'Teks itu tidak terlihat seperti token Telegram. Seharusnya berbentuk 123456789:AAH… (diberikan oleh @BotFather).',
       'telegram.token_rechazado':

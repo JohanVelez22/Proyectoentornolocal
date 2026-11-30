@@ -74,6 +74,13 @@ import {
   type OpcionesExportarPerfil,
   type OpcionesImportarPerfil,
   type PrefijoRuta,
+  MAX_BYTES_IMAGEN,
+  MAX_IMAGENES_CHAT,
+  MAX_TEXTO_CHAT,
+  TIPOS_IMAGEN_CHAT,
+  type EtiquetasExportacion,
+  type PeticionChat,
+  type SeleccionChat,
 } from '@pel/core';
 
 /** Terminal elegida: un id conocido; `undefined` o null = la predeterminada. */
@@ -2535,6 +2542,193 @@ export function peticionLobo(v: unknown): PeticionLoboIpc {
     idioma,
     ...(modeloLocal ? { modeloLocal } : {}),
   };
+}
+
+// ---- Chat libre (G3c) ----
+
+const ID_PETICION_CHAT = /^[0-9a-f-]{8,40}$/;
+const ID_CONVERSACION_CHAT = /^c-[0-9a-f]{16}$/;
+/** Un poco más que el máximo de una imagen en base64 (el núcleo vuelve a decodificar y medir). */
+const MAX_BASE64_IPC = Math.ceil((MAX_BYTES_IMAGEN * 4) / 3) + 16;
+
+function argumentoChat(campo: string): ErrorWolf {
+  return new ErrorWolf('chat.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
+}
+
+/** Id de una petición del Chat (lo elige la ventana; sirve para cancelarla). */
+export function idPeticionChat(v: unknown): string {
+  if (typeof v !== 'string' || !ID_PETICION_CHAT.test(v)) throw argumentoChat('id');
+  return v;
+}
+
+export function idConversacionChat(v: unknown): string {
+  if (typeof v !== 'string' || !ID_CONVERSACION_CHAT.test(v)) throw argumentoChat('id');
+  return v;
+}
+
+function seleccionChat(v: unknown): SeleccionChat {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'seleccion');
+  } catch {
+    throw argumentoChat('seleccion');
+  }
+  const solo = (permitidas: readonly string[]): void => {
+    for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoChat('seleccion');
+  };
+  switch (o['tipo']) {
+    case 'auto':
+      solo(['tipo']);
+      return { tipo: 'auto' };
+    case 'local': {
+      solo(['tipo', 'motor', 'modelo']);
+      const motor = o['motor'];
+      const modelo = o['modelo'];
+      if (
+        (motor !== 'ollama' && motor !== 'lmstudio') ||
+        typeof modelo !== 'string' ||
+        !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(modelo)
+      ) {
+        throw argumentoChat('seleccion');
+      }
+      return { tipo: 'local', motor, modelo };
+    }
+    case 'proveedor':
+    case 'combo': {
+      solo(['tipo', 'id']);
+      const id = o['id'];
+      if (typeof id !== 'string' || !ID_PROVEEDOR_IA.test(id)) throw argumentoChat('seleccion');
+      return { tipo: o['tipo'], id };
+    }
+    default:
+      throw argumentoChat('seleccion');
+  }
+}
+
+/**
+ * `chat.enviar`: claves cerradas y formas comprobadas. El texto y las imágenes se vuelven a medir en
+ * el núcleo (tipo, firma de los bytes, tamaños); aquí solo se corta lo absurdo antes de copiarlo.
+ */
+export function peticionChat(v: unknown): PeticionChat {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  } catch {
+    throw argumentoChat('peticion');
+  }
+  const permitidas = [
+    'id',
+    'conversacionId',
+    'texto',
+    'imagenes',
+    'seleccion',
+    'idioma',
+    'secretos',
+    'regenerar',
+  ];
+  for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoChat('peticion');
+  const id = idPeticionChat(o['id']);
+  const conv = o['conversacionId'];
+  const conversacionId = conv === null ? null : idConversacionChat(conv);
+  const texto = o['texto'];
+  if (
+    typeof texto !== 'string' ||
+    texto.length > MAX_TEXTO_CHAT + 1000 ||
+    [...texto].some((c) => c.charCodeAt(0) < 0x20 && !'\t\r\n'.includes(c))
+  ) {
+    throw argumentoChat('texto');
+  }
+  const imgs = o['imagenes'];
+  if (!Array.isArray(imgs) || imgs.length > MAX_IMAGENES_CHAT) throw argumentoChat('imagenes');
+  const imagenes = imgs.map((x) => {
+    let i: Record<string, unknown>;
+    try {
+      i = objetoPlano<Record<string, unknown>>(x, 'imagen');
+    } catch {
+      throw argumentoChat('imagenes');
+    }
+    for (const k of Object.keys(i))
+      if (k !== 'tipo' && k !== 'base64') throw argumentoChat('imagenes');
+    const tipo = i['tipo'];
+    const base64 = i['base64'];
+    if (
+      typeof tipo !== 'string' ||
+      !(TIPOS_IMAGEN_CHAT as readonly string[]).includes(tipo) ||
+      typeof base64 !== 'string' ||
+      base64.length > MAX_BASE64_IPC
+    ) {
+      throw argumentoChat('imagenes');
+    }
+    return { tipo: tipo as (typeof TIPOS_IMAGEN_CHAT)[number], base64 };
+  });
+  const idioma = o['idioma'];
+  if (typeof idioma !== 'string' || !/^[a-z]{2}$/.test(idioma)) throw argumentoChat('idioma');
+  const secretos = o['secretos'];
+  if (secretos !== undefined && secretos !== 'quitar' && secretos !== 'enviar') {
+    throw argumentoChat('secretos');
+  }
+  const regenerar = o['regenerar'];
+  if (regenerar !== undefined && typeof regenerar !== 'boolean') throw argumentoChat('regenerar');
+  return {
+    id,
+    conversacionId,
+    texto,
+    imagenes,
+    seleccion: seleccionChat(o['seleccion']),
+    idioma,
+    ...(secretos ? { secretos } : {}),
+    ...(regenerar === true ? { regenerar: true } : {}),
+  };
+}
+
+/** Títulos de la conversación exportada, en el idioma de la interfaz: cortos y sin controles. */
+export function etiquetasExportarChat(v: unknown): Omit<EtiquetasExportacion, 'fecha'> {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'etiquetas');
+  } catch {
+    throw argumentoChat('etiquetas');
+  }
+  const claves = ['usuario', 'asistente', 'exportadoEl', 'con'] as const;
+  for (const k of Object.keys(o)) {
+    if (!(claves as readonly string[]).includes(k)) throw argumentoChat('etiquetas');
+  }
+  const t = (k: (typeof claves)[number]): string => {
+    const x = o[k];
+    if (typeof x !== 'string' || x.trim() === '' || x.length > 60 || tieneControl(x)) {
+      throw argumentoChat('etiquetas');
+    }
+    return x.trim();
+  };
+  return {
+    usuario: t('usuario'),
+    asistente: t('asistente'),
+    exportadoEl: t('exportadoEl'),
+    con: t('con'),
+  };
+}
+
+/** Las acciones que borran o aceptan algo del Chat solo pasan con la confirmación del diálogo (`true`). */
+export function confirmadoChat(v: unknown): void {
+  if (v !== true) {
+    throw new ErrorWolf(
+      'chat.sin_confirmar',
+      'Confirme la acción en el diálogo antes de continuar.',
+    );
+  }
+}
+
+export function idsProveedorChat(v: unknown): string[] {
+  if (!Array.isArray(v) || v.length === 0 || v.length > 10) throw argumentoChat('proveedores');
+  return v.map((x) => {
+    if (typeof x !== 'string' || !ID_PROVEEDOR_IA.test(x)) throw argumentoChat('proveedores');
+    return x;
+  });
+}
+
+export function textoChat(v: unknown, max: number, campo: string): string {
+  if (typeof v !== 'string' || v.length > max) throw argumentoChat(campo);
+  return v;
 }
 
 /** Usuario y contraseña opcionales de Compartir (G1): claves cerradas; el núcleo valida el contenido. */

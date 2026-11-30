@@ -312,11 +312,29 @@ import type {
   ProgresoVelocidad,
   EstadoActualizador,
   EstadoLobo,
+  EstadoChat,
+  Conversacion,
+  ResumenConversacion,
+  HallazgoSecreto,
+  PeticionChat,
+  ResultadoChat,
+  EtiquetasExportacion,
+  EventoChat,
   ResultadoLobo,
   FuenteLobo,
   RutaLobo,
 } from '@pel/core';
 export type { EstadoLobo, ResultadoLobo, FuenteLobo, RutaLobo };
+export type {
+  EstadoChat,
+  Conversacion,
+  ResumenConversacion,
+  HallazgoSecreto,
+  PeticionChat,
+  ResultadoChat,
+  EtiquetasExportacion,
+  EventoChat,
+};
 import type {
   EstadoCapturaUi,
   ImagenPendiente,
@@ -1246,6 +1264,39 @@ export interface ApiEntorno {
       modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string };
     }): Promise<ResultadoLobo>;
     cancelar(id: string): Promise<void>;
+  };
+  /**
+   * Chat libre (G3c): conversar de cualquier tema con un modelo configurado, SIN acceso al programa ni a
+   * los proyectos. Lo guardado vive en la carpeta de datos (sin claves ni imágenes). La respuesta llega
+   * por trozos en el evento `chat:flujo`; `enviar` termina cuando acaba (o se detiene).
+   */
+  chat: {
+    /** Modelos locales, proveedores y combos disponibles, con su visión y su aviso de la nube. */
+    estado(): Promise<EstadoChat>;
+    /** Lo que parece un secreto en el texto (nunca el secreto entero). */
+    revisar(texto: string): Promise<HallazgoSecreto[]>;
+    conversaciones(): Promise<ResumenConversacion[]>;
+    obtener(id: string): Promise<Conversacion>;
+    renombrar(id: string, titulo: string): Promise<Conversacion>;
+    /** Exige `confirmado: true` (el diálogo de confirmación). */
+    borrar(id: string, confirmado: boolean): Promise<void>;
+    /** Borra todas las conversaciones; exige `confirmado: true`. */
+    borrarTodo(confirmado: boolean): Promise<void>;
+    /**
+     * Un mensaje. `id` lo elige la ventana (sirve para cancelar y reconocer los trozos). Sin la decisión
+     * `secretos`, un texto con forma de clave no sale. Un proveedor que saca el texto del equipo exige
+     * haber aceptado antes el aviso (`aceptarNube`). Nunca lleva claves.
+     */
+    enviar(peticion: PeticionChat): Promise<ResultadoChat>;
+    cancelar(id: string): Promise<void>;
+    /** Acepta el aviso de estos proveedores de la nube; exige `confirmado: true`. */
+    aceptarNube(proveedorIds: string[], confirmado: boolean): Promise<void>;
+    revocarNube(proveedorId: string): Promise<void>;
+    /** Abre «Guardar como» y escribe la conversación en un `.md`; `guardado: false` si se canceló. */
+    exportar(
+      id: string,
+      etiquetas: Omit<EtiquetasExportacion, 'fecha'>,
+    ): Promise<{ guardado: boolean }>;
   };
   ia: {
     modelos(): Promise<ModeloOllama[]>;
@@ -2603,6 +2654,18 @@ export const RUTAS_IPC = [
   'lobo.estado',
   'lobo.preguntar',
   'lobo.cancelar',
+  'chat.estado',
+  'chat.revisar',
+  'chat.conversaciones',
+  'chat.obtener',
+  'chat.renombrar',
+  'chat.borrar',
+  'chat.borrarTodo',
+  'chat.enviar',
+  'chat.cancelar',
+  'chat.aceptarNube',
+  'chat.revocarNube',
+  'chat.exportar',
   'agentes.estado',
   'agentes.version',
   'agentes.instalar',
@@ -2964,6 +3027,7 @@ export const EVENTOS_IPC = [
   'aviso:nuevo',
   'aviso:abrir',
   'telegram:estado',
+  'chat:flujo',
   'receta:progreso',
   'tarea:terminada',
   'git:progreso',

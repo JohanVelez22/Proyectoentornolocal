@@ -49,6 +49,28 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'chat.argumento_invalido': 'Argomento non valido: {campo}.',
+      'chat.no_existe': 'Quella conversazione non esiste più.',
+      'chat.no_guardado':
+        'Impossibile salvare la cronologia della Chat. Verifichi lo spazio su disco e i permessi della cartella dei dati.',
+      'chat.mensaje_vacio': 'Scriva un messaggio o alleghi un’immagine.',
+      'chat.mensaje_largo': 'Il messaggio è troppo lungo (massimo {maximo} caratteri).',
+      'chat.datos_sensibles':
+        'Il messaggio sembra contenere chiavi o segreti ({cantidad}). Decida se rimuoverli prima di inviare.',
+      'chat.nube_sin_aceptar': 'Prima di inviare, accetti l’avviso sul cloud per: {proveedores}.',
+      'chat.sin_modelo':
+        'Nessun modello locale disponibile. Ne installi uno in IA › Locale o scelga un provider cloud.',
+      'chat.sin_vision':
+        'Questo modello non supporta le immagini. Ne scelga uno con visione o rimuova le immagini.',
+      'chat.imagen_invalida': 'L’immagine non è valida: usi PNG, JPEG o WebP fino a 5 MB.',
+      'chat.demasiadas_imagenes': 'Sono ammesse fino a {maximo} immagini per messaggio.',
+      'chat.ocupado': 'Questa conversazione è già in attesa di una risposta.',
+      'chat.demasiadas': 'Ci sono troppe risposte in corso. Attenda o ne interrompa una.',
+      'chat.sin_respuesta':
+        'Il modello non ha restituito alcuna risposta. Riprovi o scelga un altro modello.',
+      'chat.combo_sin_opciones':
+        'Nessun provider del combo è utilizzabile ora (manca la chiave o il modello).',
+      'chat.sin_confirmar': 'Confermi l’azione nella finestra prima di continuare.',
       'telegram.token_invalido':
         'Questo testo non sembra un token di Telegram. Deve essere simile a 123456789:AAH… (fornito da @BotFather).',
       'telegram.token_rechazado':

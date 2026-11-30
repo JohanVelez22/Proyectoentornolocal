@@ -50,6 +50,29 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'chat.argumento_invalido': 'Ungültiges Argument: {campo}.',
+      'chat.no_existe': 'Diese Unterhaltung existiert nicht mehr.',
+      'chat.no_guardado':
+        'Der Chat-Verlauf konnte nicht gespeichert werden. Prüfen Sie den Speicherplatz und die Berechtigungen des Datenordners.',
+      'chat.mensaje_vacio': 'Schreiben Sie eine Nachricht oder fügen Sie ein Bild an.',
+      'chat.mensaje_largo': 'Die Nachricht ist zu lang (höchstens {maximo} Zeichen).',
+      'chat.datos_sensibles':
+        'Die Nachricht scheint Schlüssel oder Geheimnisse zu enthalten ({cantidad}). Entscheiden Sie vor dem Senden, ob Sie sie entfernen.',
+      'chat.nube_sin_aceptar':
+        'Akzeptieren Sie vor dem Senden den Cloud-Hinweis für: {proveedores}.',
+      'chat.sin_modelo':
+        'Es ist kein lokales Modell verfügbar. Installieren Sie eines unter KI › Lokal oder wählen Sie einen Cloud-Anbieter.',
+      'chat.sin_vision':
+        'Dieses Modell unterstützt keine Bilder. Wählen Sie eines mit Bildverständnis oder entfernen Sie die Bilder.',
+      'chat.imagen_invalida': 'Das Bild ist ungültig: Verwenden Sie PNG, JPEG oder WebP bis 5 MB.',
+      'chat.demasiadas_imagenes': 'Pro Nachricht sind bis zu {maximo} Bilder erlaubt.',
+      'chat.ocupado': 'Diese Unterhaltung wartet bereits auf eine Antwort.',
+      'chat.demasiadas': 'Es sind zu viele Antworten in Arbeit. Warten Sie oder stoppen Sie eine.',
+      'chat.sin_respuesta':
+        'Das Modell hat keine Antwort geliefert. Versuchen Sie es erneut oder wählen Sie ein anderes Modell.',
+      'chat.combo_sin_opciones':
+        'Kein Anbieter des Combos ist derzeit nutzbar (Schlüssel oder Modell fehlt).',
+      'chat.sin_confirmar': 'Bestätigen Sie die Aktion im Dialog, bevor Sie fortfahren.',
       'telegram.token_invalido':
         'Dieser Text sieht nicht wie ein Telegram-Token aus. Er muss so aussehen: 123456789:AAH… (von @BotFather).',
       'telegram.token_rechazado':

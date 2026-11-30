@@ -45,6 +45,29 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'chat.argumento_invalido': '無効な引数: {campo}。',
+      'chat.no_existe': 'その会話はもう存在しません。',
+      'chat.no_guardado':
+        'チャットの履歴を保存できませんでした。ディスクの空き容量とデータフォルダーの権限を確認してください。',
+      'chat.mensaje_vacio': 'メッセージを入力するか、画像を添付してください。',
+      'chat.mensaje_largo': 'メッセージが長すぎます（最大 {maximo} 文字）。',
+      'chat.datos_sensibles':
+        'メッセージにキーや機密情報が含まれているようです（{cantidad} 件）。送信前に削除するかどうか選んでください。',
+      'chat.nube_sin_aceptar':
+        '送信する前に、次のクラウドの注意事項に同意してください: {proveedores}。',
+      'chat.sin_modelo':
+        '利用できるローカルモデルがありません。AI › ローカルでインストールするか、クラウドのプロバイダーを選んでください。',
+      'chat.sin_vision':
+        'このモデルは画像に対応していません。画像に対応したモデルを選ぶか、画像を削除してください。',
+      'chat.imagen_invalida': '画像が無効です。5 MB までの PNG、JPEG、WebP を使用してください。',
+      'chat.demasiadas_imagenes': '1 件のメッセージに添付できる画像は最大 {maximo} 枚です。',
+      'chat.ocupado': 'この会話はすでに返信を待っています。',
+      'chat.demasiadas': '処理中の返信が多すぎます。待つか、いずれかを停止してください。',
+      'chat.sin_respuesta':
+        'モデルから返信がありませんでした。もう一度試すか、別のモデルを選んでください。',
+      'chat.combo_sin_opciones':
+        'コンボ内に今使えるプロバイダーがありません（キーまたはモデルがありません）。',
+      'chat.sin_confirmar': '続行する前に、ダイアログで操作を確認してください。',
       'telegram.token_invalido':
         'このテキストは Telegram のトークンに見えません。123456789:AAH… のような形式です（@BotFather が発行します）。',
       'telegram.token_rechazado':

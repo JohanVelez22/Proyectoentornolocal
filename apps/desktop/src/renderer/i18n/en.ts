@@ -101,6 +101,27 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'chat.argumento_invalido': 'Invalid argument: {campo}.',
+      'chat.no_existe': 'That conversation no longer exists.',
+      'chat.no_guardado':
+        'The Chat history could not be saved. Check the disk space and the permissions of the data folder.',
+      'chat.mensaje_vacio': 'Write a message or attach an image.',
+      'chat.mensaje_largo': 'The message is too long (maximum {maximo} characters).',
+      'chat.datos_sensibles':
+        'The message seems to contain keys or secrets ({cantidad}). Decide whether to remove them before sending.',
+      'chat.nube_sin_aceptar': 'Before sending, accept the cloud notice for: {proveedores}.',
+      'chat.sin_modelo':
+        'No local model is available. Install one in AI › Local or choose a cloud provider.',
+      'chat.sin_vision':
+        'This model does not support images. Choose one with vision or remove the images.',
+      'chat.imagen_invalida': 'The image is not valid: use PNG, JPEG or WebP up to 5 MB.',
+      'chat.demasiadas_imagenes': 'Up to {maximo} images are allowed per message.',
+      'chat.ocupado': 'This conversation is already waiting for a reply.',
+      'chat.demasiadas': 'Too many replies are in progress. Wait or stop one.',
+      'chat.sin_respuesta': 'The model returned no reply. Try again or choose another model.',
+      'chat.combo_sin_opciones':
+        'No provider in the combo can be used right now (the key or the model is missing).',
+      'chat.sin_confirmar': 'Confirm the action in the dialog before continuing.',
       'telegram.token_invalido':
         'That text does not look like a Telegram token. It should look like 123456789:AAH… (given by @BotFather).',
       'telegram.token_rechazado':

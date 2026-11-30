@@ -44,6 +44,22 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'chat.argumento_invalido': '参数无效：{campo}。',
+      'chat.no_existe': '该对话已不存在。',
+      'chat.no_guardado': '无法保存聊天记录。请检查磁盘空间和数据文件夹的权限。',
+      'chat.mensaje_vacio': '请输入消息或添加图片。',
+      'chat.mensaje_largo': '消息过长（最多 {maximo} 个字符）。',
+      'chat.datos_sensibles': '消息似乎包含密钥或机密（{cantidad} 处）。请在发送前决定是否移除。',
+      'chat.nube_sin_aceptar': '发送前，请先接受以下云服务的提示：{proveedores}。',
+      'chat.sin_modelo': '没有可用的本地模型。请在“AI › 本地”中安装一个，或选择云服务提供商。',
+      'chat.sin_vision': '该模型不支持图片。请选择具备视觉能力的模型，或移除图片。',
+      'chat.imagen_invalida': '图片无效：请使用不超过 5 MB 的 PNG、JPEG 或 WebP。',
+      'chat.demasiadas_imagenes': '每条消息最多可添加 {maximo} 张图片。',
+      'chat.ocupado': '此对话正在等待回复。',
+      'chat.demasiadas': '正在生成的回复过多。请稍候或停止其中一个。',
+      'chat.sin_respuesta': '模型没有返回任何回复。请重试或选择其他模型。',
+      'chat.combo_sin_opciones': '当前组合中没有可用的提供商（缺少密钥或模型）。',
+      'chat.sin_confirmar': '请先在对话框中确认该操作，然后再继续。',
       'telegram.token_invalido':
         '这段文字不像 Telegram 令牌。它应类似 123456789:AAH…（由 @BotFather 提供）。',
       'telegram.token_rechazado':

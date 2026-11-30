@@ -37,6 +37,8 @@ import {
   NIVELES_MEMORIA,
   validarRutaInfo,
   type AsistenteLobo,
+  type ServicioChat,
+  MAX_TEXTO_CHAT,
   type ServicioTelegram,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
@@ -97,6 +99,13 @@ import {
   archivoReglasIa,
   confirmacionComboProbarIa,
   idPeticionLobo,
+  confirmadoChat,
+  etiquetasExportarChat,
+  idConversacionChat,
+  idPeticionChat,
+  idsProveedorChat,
+  peticionChat,
+  textoChat,
   peticionLobo,
   modoReglasIa,
   datosComboIa,
@@ -625,6 +634,10 @@ type Contexto = ApiSistema & {
   lobo: () => AsistenteLobo;
   /** Preguntas de Lobo en curso, por id, para poder cancelarlas. */
   peticionesLobo: Map<string, AbortController>;
+  /** Chat libre (G3c); se crea la primera vez que se usa. */
+  chat: () => ServicioChat;
+  /** Mensajes del Chat en curso, por id, para poder detenerlos. */
+  peticionesChat: Map<string, AbortController>;
 };
 
 /** Opciones de ejecución de receta: ids acotados y receta validada (archivos de diálogos). */
@@ -955,6 +968,31 @@ function cloudflareNombre(n: NucleoIpc): NonNullable<NucleoIpc['tuneles']['cloud
 
 /** Preguntas de Lobo a la vez (cada una puede gastar tokens de la nube). */
 const MAX_PETICIONES_LOBO = 2;
+/** Respuestas del Chat a la vez (el núcleo también lo limita). */
+const MAX_PETICIONES_CHAT = 3;
+/** Ids que el Chat usa para sus modelos locales: no tienen clave guardada. */
+const IDS_LOCALES_CHAT = new Set(['ollama-local', 'lmstudio-local']);
+
+/** Quita de un error cualquiera de las claves usadas en la petición (el núcleo ya no las repite). */
+function errorSinClaves(e: unknown, claves: readonly string[]): unknown {
+  const largas = claves.filter((k) => k && !esClaveCorta(k));
+  if (largas.length === 0) return e;
+  const limpiar = (t: string): string => largas.reduce((x, k) => quitarClave(x, k), t);
+  if (e instanceof ErrorWolf) {
+    const datos = Object.fromEntries(
+      Object.entries(e.datos ?? {}).map(([k, v]) => [k, typeof v === 'string' ? limpiar(v) : v]),
+    );
+    return new ErrorWolf(e.codigo, limpiar(e.message), datos);
+  }
+  if (e instanceof Error) return Object.assign(new Error(limpiar(e.message)), { name: e.name });
+  return e;
+}
+
+/** `AAAA-MM-DD` de hoy en la hora local (para el nombre del archivo exportado). */
+function fechaLocalIso(d = new Date()): string {
+  const dos = (n: number): string => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
+}
 
 type Manejador = (nucleo: NucleoIpc, sistema: Contexto, ...args: unknown[]) => unknown;
 
@@ -1575,6 +1613,84 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'lobo.cancelar': (_n, s, id) => {
     s.peticionesLobo.get(idPeticionLobo(id))?.abort();
+  },
+  // ---- Chat libre (G3c): sin contexto del programa; la clave sale del almacén, nunca de la ventana ----
+  'chat.estado': (_n, s) => s.chat().estado(),
+  'chat.revisar': (_n, s, texto) => s.chat().revisar(textoChat(texto, MAX_TEXTO_CHAT * 2, 'texto')),
+  'chat.conversaciones': (_n, s) => s.chat().conversaciones(),
+  'chat.obtener': (_n, s, id) => s.chat().obtener(idConversacionChat(id)),
+  'chat.renombrar': (_n, s, id, titulo) =>
+    s.chat().renombrar(idConversacionChat(id), textoChat(titulo, 400, 'titulo')),
+  'chat.borrar': (_n, s, id, confirmado) => {
+    confirmadoChat(confirmado);
+    return s.chat().borrar(idConversacionChat(id));
+  },
+  'chat.borrarTodo': (_n, s, confirmado) => {
+    confirmadoChat(confirmado);
+    return s.chat().borrarTodo();
+  },
+  'chat.enviar': async (n, s, peticion) => {
+    const p = peticionChat(peticion);
+    if (s.peticionesChat.has(p.id)) {
+      throw new ErrorWolf('chat.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    }
+    if (s.peticionesChat.size >= MAX_PETICIONES_CHAT) {
+      throw new ErrorWolf('chat.demasiadas', 'Hay demasiadas respuestas en curso.');
+    }
+    const ctl = new AbortController();
+    s.peticionesChat.set(p.id, ctl);
+    // Las claves que se leyeron para esta petición: se quitan de lo que sale (nunca deberían estar).
+    const usadas: string[] = [];
+    try {
+      const r = await s.chat().enviar(p, {
+        senal: ctl.signal,
+        clave: async (id) => {
+          if (IDS_LOCALES_CHAT.has(id)) return null;
+          const k = await claveIaGuardada(s, id);
+          if (k) usadas.push(k);
+          return k;
+        },
+        alEvento: (e) => {
+          const largas = usadas.filter((k) => !esClaveCorta(k));
+          n.eventos.emit(
+            'chat:flujo',
+            e.tipo === 'trozo'
+              ? { ...e, texto: largas.reduce((t, k) => quitarClave(t, k), e.texto) }
+              : e,
+          );
+        },
+      });
+      if (usadas.some((k) => !esClaveCorta(k) && JSON.stringify(r).includes(k))) {
+        throw new ErrorWolf('ia.respuesta_rara', 'La respuesta contenía la clave y no se envió.');
+      }
+      return r;
+    } catch (e) {
+      throw errorSinClaves(e, usadas);
+    } finally {
+      s.peticionesChat.delete(p.id);
+    }
+  },
+  'chat.cancelar': (_n, s, id) => {
+    s.peticionesChat.get(idPeticionChat(id))?.abort();
+  },
+  'chat.aceptarNube': (_n, s, ids, confirmado) => {
+    confirmadoChat(confirmado);
+    return s.chat().aceptarNube(idsProveedorChat(ids), true);
+  },
+  'chat.revocarNube': (_n, s, id) => s.chat().revocarNube(idProveedorIa(id)),
+  // Exportar a .md: el proceso principal abre «Guardar como» y escribe; la ventana no elige la ruta.
+  'chat.exportar': async (_n, s, id, etiquetas) => {
+    const x = await s.chat().exportarMarkdown(idConversacionChat(id), {
+      ...etiquetasExportarChat(etiquetas),
+      fecha: fechaLocalIso(),
+    });
+    const ruta = await s.guardarArchivo(x.nombre, ['md']);
+    if (!ruta) return { guardado: false };
+    await escribirDiagrama(
+      ruta.toLowerCase().endsWith('.md') ? ruta : `${ruta}.md`,
+      Buffer.from(x.contenido, 'utf8'),
+    );
+    return { guardado: true };
   },
   'ia.comboAplicar': (n, _s, sitioId, comboId, opciones) =>
     n.ia.aplicarCombo(idSitioIa(sitioId), idComboIa(comboId), opcionesComboIa(opciones)),
@@ -2867,6 +2983,8 @@ export function registrarIpc(
   let laboratorioGit: LaboratorioGit | null = opciones.laboratorioGit ?? null;
   let lobo: AsistenteLobo | null = null;
   const peticionesLobo = new Map<string, AbortController>();
+  let chat: ServicioChat | null = null;
+  const peticionesChat = new Map<string, AbortController>();
   const contexto: Omit<Contexto, 'emisor'> = {
     ...sistema,
     elegidas,
@@ -2902,6 +3020,8 @@ export function registrarIpc(
     alCambiarEditorSinGuardar: opciones.alCambiarEditorSinGuardar ?? (() => undefined),
     lobo: () => (lobo ??= nucleo.crearLobo(manualEmbebido(), opciones.versionApp ?? '')),
     peticionesLobo,
+    chat: () => (chat ??= nucleo.crearChat()),
+    peticionesChat,
   };
   for (const [ruta, fn] of Object.entries(TABLA) as [RutaIpc, Manejador][]) {
     ipcMain.handle(`${PREFIJO_CANAL}${ruta}`, async (e, ...args) => {
@@ -2929,6 +3049,8 @@ export function registrarIpc(
     bajas.forEach((b) => b());
     for (const c of peticionesLobo.values()) c.abort();
     peticionesLobo.clear();
+    for (const c of peticionesChat.values()) c.abort();
+    peticionesChat.clear();
     seguimientos.dejarTodo();
     contenedores.dejarTodo();
     void servidorEjemplo.detener();
