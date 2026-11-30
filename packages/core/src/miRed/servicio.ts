@@ -160,16 +160,32 @@ const sinConfirmar = (): ErrorWolf =>
 const ocupado = (): ErrorWolf =>
   new ErrorWolf('red.ocupado', 'Ya hay otra operación de Mi red en curso: espere a que termine.');
 
-/** Resolución inversa del sistema con plazo corto; null si no hay nombre. */
-async function nombreInversoDelSistema(ip: string): Promise<string | null> {
+/** Resolución inversa del sistema con plazo corto; null si no hay nombre o se cancela. */
+export async function nombreInversoDelSistema(
+  ip: string,
+  senal?: AbortSignal,
+): Promise<string | null> {
+  if (senal?.aborted) return null;
+  let temporizador: NodeJS.Timeout | undefined;
+  let alCancelar: (() => void) | undefined;
   try {
     const r = await Promise.race([
       lookupService(ip, 0),
-      new Promise<null>((resolver) => setTimeout(() => resolver(null), PLAZO_NOMBRE_MS).unref()),
+      new Promise<null>((resolver) => {
+        temporizador = setTimeout(() => resolver(null), PLAZO_NOMBRE_MS);
+        temporizador.unref();
+        if (senal) {
+          alCancelar = () => resolver(null);
+          senal.addEventListener('abort', alCancelar, { once: true });
+        }
+      }),
     ]);
     return r?.hostname ?? null;
   } catch {
     return null;
+  } finally {
+    clearTimeout(temporizador);
+    if (senal && alCancelar) senal.removeEventListener('abort', alCancelar);
   }
 }
 
