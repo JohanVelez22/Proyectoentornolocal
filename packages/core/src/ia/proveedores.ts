@@ -292,6 +292,33 @@ export interface ModeloIa {
 export interface RespuestaMensajeIa {
   texto: string;
   tokens?: { entrada: number; salida: number };
+  /** El proveedor cortó la respuesta por el tope de longitud (solo `chat`). */
+  cortada?: boolean;
+}
+
+/** Tipos de imagen que se aceptan en el Chat (G3c). */
+export const TIPOS_IMAGEN_CHAT = ['image/png', 'image/jpeg', 'image/webp'] as const;
+export type TipoImagenChat = (typeof TIPOS_IMAGEN_CHAT)[number];
+
+/** Una imagen adjunta: los bytes ya en base64 (sin el prefijo `data:`). */
+export interface ImagenChatIa {
+  tipo: TipoImagenChat;
+  base64: string;
+}
+
+/** Un turno de una conversación. Los de `usuario` y `asistente` deben alternarse. */
+export interface MensajeChatIa {
+  rol: 'usuario' | 'asistente';
+  texto: string;
+  imagenes?: ImagenChatIa[];
+}
+
+export interface OpcionesChatIa {
+  maxTokens?: number;
+  senal?: AbortSignal;
+  sistema?: string;
+  /** Cada trozo de texto según llega (el flujo); sin él, solo se devuelve el total. */
+  alTexto?: (trozo: string) => void;
 }
 
 export interface ClienteIa {
@@ -306,6 +333,16 @@ export interface ClienteIa {
     modelo: string,
     texto: string,
     o?: { maxTokens?: number; senal?: AbortSignal; sistema?: string },
+  ): Promise<RespuestaMensajeIa>;
+  /**
+   * Una conversación completa (G3c): los turnos anteriores, imágenes si el modelo las admite y la
+   * respuesta en flujo si el proveedor lo permite (`alTexto` recibe cada trozo).
+   */
+  chat(
+    clave: string | null,
+    modelo: string,
+    mensajes: readonly MensajeChatIa[],
+    o?: OpcionesChatIa,
   ): Promise<RespuestaMensajeIa>;
 }
 

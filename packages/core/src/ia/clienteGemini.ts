@@ -1,10 +1,12 @@
 import { errorIa } from './errores';
-import { forma, numero, objeto, pedirJsonIa } from './http';
+import { pedirFlujoIa } from './flujo';
+import { errorEnFlujo, forma, numero, objeto, pedirJsonIa } from './http';
 import {
   ordenarModelos,
   validarModeloIa,
   type ClienteIa,
   type ContextoCliente,
+  type MensajeChatIa,
   type ModeloIa,
 } from './proveedores';
 
@@ -16,6 +18,17 @@ function idModelo(modelo: string): string {
     throw errorIa('ia.modelo_invalido');
   }
   return id;
+}
+
+/** Un turno al formato de Gemini: el rol del modelo se llama `model` y las imágenes van en `inlineData`. */
+function aGemini(m: MensajeChatIa): { role: string; parts: unknown[] } {
+  return {
+    role: m.rol === 'usuario' ? 'user' : 'model',
+    parts: [
+      ...(m.imagenes ?? []).map((i) => ({ inlineData: { mimeType: i.tipo, data: i.base64 } })),
+      ...(m.texto ? [{ text: m.texto }] : []),
+    ],
+  };
 }
 
 /**
@@ -90,6 +103,54 @@ export function clienteGemini(ctx: ContextoCliente): ClienteIa {
       return {
         texto: textoRespuesta,
         ...(entrada !== undefined && salida !== undefined ? { tokens: { entrada, salida } } : {}),
+      };
+    },
+
+    async chat(clave, modelo, mensajes, o) {
+      const id = idModelo(modelo);
+      const k = ctx.exigirClave(clave);
+      let texto = '';
+      let cortada = false;
+      let entrada: number | undefined;
+      let salida: number | undefined;
+      await pedirFlujoIa({
+        tipo: ctx.tipo,
+        url: `${ctx.base}/v1beta/models/${id}:streamGenerateContent?alt=sse`,
+        formato: 'sse',
+        cabeceras: cabeceras(k),
+        cuerpo: {
+          ...(o?.sistema ? { systemInstruction: { parts: [{ text: o.sistema }] } } : {}),
+          contents: mensajes.map(aGemini),
+          generationConfig: { maxOutputTokens: ctx.maxTokens(o) },
+        },
+        clave: k,
+        ...(o?.senal ? { senal: o.senal } : {}),
+        plazoMs: ctx.plazoMs,
+        fetchImpl: ctx.fetchImpl,
+        alDato: (dato) => {
+          const d = objeto(dato);
+          if (d?.error !== undefined && d.error !== null) throw errorEnFlujo(d.error, ctx.tipo, k);
+          const candidato = Array.isArray(d?.candidates) ? objeto(d.candidates[0]) : null;
+          const partes = objeto(candidato?.content)?.parts;
+          if (Array.isArray(partes)) {
+            for (const p of partes) {
+              const t = objeto(p)?.text;
+              if (typeof t === 'string' && t !== '') {
+                texto += t;
+                o?.alTexto?.(t);
+              }
+            }
+          }
+          if (candidato?.finishReason === 'MAX_TOKENS') cortada = true;
+          const uso = objeto(d?.usageMetadata);
+          entrada = numero(uso?.promptTokenCount) ?? entrada;
+          salida = numero(uso?.candidatesTokenCount) ?? salida;
+        },
+      });
+      return {
+        texto,
+        ...(entrada !== undefined && salida !== undefined ? { tokens: { entrada, salida } } : {}),
+        ...(cortada ? { cortada } : {}),
       };
     },
   };

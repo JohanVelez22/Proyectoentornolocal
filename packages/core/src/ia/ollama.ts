@@ -1,7 +1,8 @@
 import { readdir, stat, statfs } from 'node:fs/promises';
 import path from 'node:path';
 import type { AvanceGeneralIa, ProgresoIa, TiemposDescargaIa } from '../eventos';
-import { forma, numero, objeto, pedirJsonIa } from './http';
+import { pedirFlujoIa } from './flujo';
+import { errorEnFlujo, forma, numero, objeto, pedirJsonIa } from './http';
 import {
   ordenarModelos,
   validarModeloIa,
@@ -561,6 +562,57 @@ export function clienteIaOllama(ctx: ContextoCliente): ClienteIa {
       return {
         texto: contenido,
         ...(entrada !== undefined && salida !== undefined ? { tokens: { entrada, salida } } : {}),
+      };
+    },
+
+    async chat(clave, modelo, mensajes, o) {
+      validarModeloIa(modelo);
+      const k = ctx.exigirClave(clave);
+      let texto = '';
+      let cortada = false;
+      let entrada: number | undefined;
+      let salida: number | undefined;
+      await pedirFlujoIa({
+        tipo: ctx.tipo,
+        url: `${ctx.base}/api/chat`,
+        formato: 'ndjson',
+        cabeceras: cabeceras(k),
+        cuerpo: {
+          model: modelo,
+          messages: [
+            ...(o?.sistema ? [{ role: 'system', content: o.sistema }] : []),
+            ...mensajes.map((m) => ({
+              role: m.rol === 'usuario' ? 'user' : 'assistant',
+              content: m.texto,
+              ...(m.imagenes?.length ? { images: m.imagenes.map((i) => i.base64) } : {}),
+            })),
+          ],
+          stream: true,
+          options: { num_predict: ctx.maxTokens(o) },
+        },
+        clave: k,
+        ...(o?.senal ? { senal: o.senal } : {}),
+        plazoMs: ctx.plazoMs,
+        fetchImpl: ctx.fetchImpl,
+        alDato: (dato) => {
+          const d = objeto(dato);
+          if (d?.error !== undefined && d.error !== null) throw errorEnFlujo(d.error, ctx.tipo, k);
+          const parte = objeto(d?.message)?.content;
+          if (typeof parte === 'string' && parte !== '') {
+            texto += parte;
+            o?.alTexto?.(parte);
+          }
+          if (d?.done === true) {
+            if (d.done_reason === 'length') cortada = true;
+            entrada = numero(d.prompt_eval_count) ?? entrada;
+            salida = numero(d.eval_count) ?? salida;
+          }
+        },
+      });
+      return {
+        texto,
+        ...(entrada !== undefined && salida !== undefined ? { tokens: { entrada, salida } } : {}),
+        ...(cortada ? { cortada } : {}),
       };
     },
   };
