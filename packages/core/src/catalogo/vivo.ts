@@ -59,7 +59,7 @@ import {
 } from './fuentes/tipos';
 import { fuenteLibreOffice } from './fuentes/libreoffice';
 import { fuenteNerdFonts } from './fuentes/nerdfonts';
-import { fuenteOhMyPosh } from './fuentes/ohmyposh';
+import { fuenteOhMyPosh, fuenteOhMyPoshTemas } from './fuentes/ohmyposh';
 import { fuenteRealesrgan } from './fuentes/realesrgan';
 import { HuellaSchema, huellaFuerte, type Huella } from './huellas';
 
@@ -86,6 +86,7 @@ export const FUENTES_VERSIONES: Partial<Record<ServicioInstalable, FuenteVersion
   ollama: fuenteOllama,
   realesrgan: fuenteRealesrgan,
   ohmyposh: fuenteOhMyPosh,
+  ohmyposhtemas: fuenteOhMyPoshTemas,
   nerdfonts: fuenteNerdFonts,
   libreoffice: fuenteLibreOffice,
   meilisearch: fuenteMeilisearch,

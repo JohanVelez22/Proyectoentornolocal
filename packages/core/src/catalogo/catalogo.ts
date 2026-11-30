@@ -27,6 +27,7 @@ export type ServicioInstalable =
   | 'ollama'
   | 'realesrgan'
   | 'ohmyposh'
+  | 'ohmyposhtemas'
   | 'nerdfonts'
   | 'libreoffice'
   | 'meilisearch'
@@ -76,6 +77,8 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   realesrgan: nombreEjecutable('realesrgan-ncnn-vulkan'),
   // Oh My Posh (F6): un solo .exe del release oficial, con huella fijada.
   ohmyposh: nombreEjecutable('oh-my-posh'),
+  // Temas oficiales de Oh My Posh (G2t): themes.zip; el tema por omisión confirma la extracción.
+  ohmyposhtemas: 'jandedobbeleer.omp.json',
   // Nerd Fonts (G1d): cada paquete trae su propio archivo de confirmación (`ejecutable` de la versión).
   nerdfonts: 'README.md',
   // LibreOffice (G1d): el MSI se extrae sin instalar; `soffice.exe` queda en `program/`.
@@ -260,6 +263,7 @@ export const CatalogoSchema = z.object({
   ollama: Lista,
   realesrgan: Lista,
   ohmyposh: Lista,
+  ohmyposhtemas: Lista,
   nerdfonts: Lista,
   libreoffice: Lista,
   meilisearch: Lista,

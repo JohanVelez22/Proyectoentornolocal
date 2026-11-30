@@ -163,6 +163,8 @@ const CON_HUELLA_DE_EXE: ReadonlySet<string> = new Set([
   'cloudflared',
   'realesrgan',
   'ohmyposh',
+  // Temas de Oh My Posh (G2t): el perfil los carga, así que se comprueban antes de escribirlo.
+  'ohmyposhtemas',
   // LibreOffice (G1d): se comprueba `program/soffice.exe` antes de lanzarlo.
   'libreoffice',
 ]);
@@ -171,7 +173,7 @@ const CON_HUELLA_DE_EXE: ReadonlySet<string> = new Set([
  * se guarda el SHA-256 de TODA la carpeta y se verifica antes de usarlos. Un archivo extra (una
  * DLL plantada junto al ejecutable) o uno cambiado o ausente cuenta como alterado.
  */
-const CON_MANIFIESTO: ReadonlySet<string> = new Set(['realesrgan']);
+const CON_MANIFIESTO: ReadonlySet<string> = new Set(['realesrgan', 'ohmyposhtemas']);
 const MARCA_MANIFIESTO = '.pel-manifiesto.json';
 const MARCAS = new Set([MARCA, MARCA_EXE, MARCA_MANIFIESTO]);
 

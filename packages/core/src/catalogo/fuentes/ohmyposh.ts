@@ -54,3 +54,38 @@ export const fuenteOhMyPosh: FuenteVersiones = {
     return [v];
   },
 };
+
+/**
+ * Temas oficiales (G2t): `themes.zip` del MISMO release (los 100 y pico temas `.omp.json` del
+ * proyecto). La huella es la que GitHub publica para ese activo (`digest` de la API del release;
+ * el `checksums.txt` no lo incluye): se guardó como fixture
+ * (`test/fixtures/catalogo/ohmyposh-temas-digest.json`) y una prueba comprueba que coincide.
+ * Para subir de versión hay que actualizarla junto con `VERSION_OHMYPOSH`.
+ */
+export const ACTIVO_TEMAS_OHMYPOSH = 'themes.zip';
+export const SHA256_TEMAS_OHMYPOSH =
+  '8edb510843d66238260ac57eed04bde8df1379d142e176a84adbe6b78ae8db8c';
+/** Tema que confirma que el zip se extrajo bien (y el de la configuración por omisión). */
+export const TEMA_CONFIRMACION_OHMYPOSH = 'jandedobbeleer.omp.json';
+
+export const fuenteOhMyPoshTemas: FuenteVersiones = {
+  servicio: 'ohmyposhtemas',
+  hostsIndice: [],
+  async listar(ctx) {
+    if (ctx.idCatalogo !== 'win-x64') return [];
+    const v: VersionDisponible = {
+      servicio: 'ohmyposhtemas',
+      version: VERSION_OHMYPOSH,
+      rama: VERSION_OHMYPOSH.split('.').slice(0, 2).join('.'),
+      url: `${RELEASE_OHMYPOSH}v${VERSION_OHMYPOSH}/${ACTIVO_TEMAS_OHMYPOSH}`,
+      sha256: SHA256_TEMAS_OHMYPOSH,
+      huella: { algoritmo: 'sha256', valor: SHA256_TEMAS_OHMYPOSH },
+      formato: 'zip',
+      ejecutable: TEMA_CONFIRMACION_OHMYPOSH,
+      soporte: 'actual',
+      finSoporte: null,
+      origen: 'fija',
+    };
+    return [v];
+  },
+};
