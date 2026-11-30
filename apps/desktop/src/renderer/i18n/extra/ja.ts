@@ -45,6 +45,10 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.path_respaldo_distinto':
+        'バックアップは表示後に変更されたため、適用されませんでした。もう一度開いて確認してください。',
+      'herramientas.path_respaldo_ajeno':
+        'このバックアップは今回のセッションのものではないため、ワンクリックでは適用されません。提案として開き、通常の手順で保存してください。',
       'herramientas.path_invalido':
         'PATH の {entrada} 番目のエントリが無効です（{razon}）。何も保存していません。',
       'herramientas.path_largo':
@@ -1574,6 +1578,13 @@ export const jaExtra: TextosParciales = {
     },
     entorno: {
       editorPath: {
+        riesgoCarpeta:
+          'このフォルダーは管理者権限のないプログラムでも変更できます。システムの PATH に追加するのは危険です。',
+        abrirRespaldo: 'バックアップを提案として開く',
+        respaldoAjeno:
+          'このバックアップは以前のセッションのものなので、ワンクリックでは適用されません。提案として開き、通常の手順（プレビュー、「はい」、管理者の許可）で保存してください。',
+        rutaRealDe: '実際のパス：{ruta}',
+        deshacerVista: '確認すると、次の内容が保存されます：',
         razones: {
           vacia: '空',
           punto_y_coma: '「;」を含む',

@@ -44,6 +44,10 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'herramientas.path_respaldo_distinto':
+        '备份在显示之后发生了变化，因此未应用。请重新打开并检查。',
+      'herramientas.path_respaldo_ajeno':
+        '该备份不属于本次会话，不能一键应用。请将其作为提案打开，并按常规方式保存。',
       'herramientas.path_invalido': 'PATH 的第 {entrada} 项无效（{razon}）。未保存任何内容。',
       'herramientas.path_largo':
         '得到的 PATH 长 {longitud} 个字符，上限为 {maximo}。请删除一些项后重试。',
@@ -1392,6 +1396,12 @@ export const zhExtra: TextosParciales = {
     },
     entorno: {
       editorPath: {
+        riesgoCarpeta: '没有管理员权限的程序也可以修改此文件夹；将其添加到系统 PATH 有风险。',
+        abrirRespaldo: '将备份作为提案打开',
+        respaldoAjeno:
+          '该备份来自之前的会话，不能一键应用。请将其作为提案打开，并按常规方式保存（预览、“是”和管理员权限）。',
+        rutaRealDe: '实际路径：{ruta}',
+        deshacerVista: '确认后将保存以下内容：',
         razones: {
           vacia: '为空',
           punto_y_coma: '包含“;”',

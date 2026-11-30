@@ -30,6 +30,8 @@ const filaEnEdicion = ref<number | null>(null);
 const textoEdicion = ref('');
 const confirmarSistema = ref(false);
 const confirmarDeshacer = ref(false);
+/** Vista previa de lo que dejaría «Deshacer» (valor completo, diferencias y rutas reales). */
+const vistaDeshacer = ref<VistaPreviaPath | null>(null);
 const guardadoOk = ref(false);
 
 const soloLectura = computed(() => ambito.value === 'sistema' && !editando.value);
@@ -160,15 +162,37 @@ async function enviar(sistema: boolean): Promise<void> {
   }
 }
 
+/** En el sistema, el atajo solo vale para copias de esta sesión; las demás se abren como propuesta. */
+const respaldoDirecto = computed(() => respaldo.value?.directo !== false);
+
+async function pedirDeshacer(): Promise<void> {
+  const r = respaldo.value;
+  if (!r) return;
+  vistaDeshacer.value = await api()
+    .path.vistaPrevia(ambito.value, partir(r.valor))
+    .catch(() => null);
+  confirmarDeshacer.value = true;
+}
+
+function abrirRespaldoComoPropuesta(): void {
+  const r = respaldo.value;
+  if (!r) return;
+  editando.value = true;
+  trabajo.value = partir(r.valor);
+}
+
 async function deshacer(): Promise<void> {
   const e = estado.value;
+  const rb = respaldo.value;
   confirmarDeshacer.value = false;
-  if (!e) return;
+  if (!e || !rb) return;
   const r = await ejecutar('deshacer', () =>
     api().path.deshacer(ambito.value, {
       confirmado: true,
       ...(ambito.value === 'sistema' ? { confirmadoSistema: true } : {}),
       base: e.valor,
+      id: rb.id,
+      sha256: rb.sha256,
     }),
   );
   if (r) {
@@ -183,6 +207,10 @@ const fechaRespaldo = computed(() =>
     : '',
 );
 const diferencias = computed(() => (sucio.value ? (vista.value?.diferencias ?? []) : []));
+/** La ruta real de una entrada de la vista previa (para mostrarla junto a lo agregado). */
+const realDe = (v: VistaPreviaPath | null, valor: string): string =>
+  v?.filas.find((f) => f.valor === valor)?.real ?? valor;
+const riesgos = computed(() => (sucio.value ? (vista.value?.riesgos ?? []) : []));
 const razon = (r: string): string => (t.razones as Record<string, string>)[r] ?? r;
 </script>
 
@@ -320,6 +348,15 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       <p v-else-if="vista.avisoLongitud" class="ambar">
         {{ rellenar(t.longitudAviso, { n: estado?.topeAviso ?? 1024 }) }}
       </p>
+      <NAlert v-if="riesgos.length" type="error" :show-icon="false" data-testid="path-riesgos">
+        <strong>{{ t.riesgoCarpeta }}</strong>
+        <ul class="diferencias">
+          <li v-for="(x, i) in riesgos" :key="i">
+            <span class="mono">{{ x.valor }}</span>
+            <span v-if="x.real !== x.valor" class="mono tenue">→ {{ x.real }}</span>
+          </li>
+        </ul>
+      </NAlert>
       <div class="herr-etiqueta">{{ t.cambios }}</div>
       <p v-if="!diferencias.length" class="herr-tenue">{{ t.sinCambios }}</p>
       <ul v-else class="diferencias" data-testid="path-diferencias">
@@ -328,6 +365,11 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
             t[d.tipo === 'agregada' ? 'agregada' : d.tipo === 'quitada' ? 'quitada' : 'movida']
           }}</strong>
           <span class="mono">{{ d.valor }}</span>
+          <span
+            v-if="d.tipo === 'agregada' && realDe(vista, d.valor) !== d.valor"
+            class="mono tenue"
+            >{{ rellenar(t.rutaRealDe, { ruta: realDe(vista, d.valor) }) }}</span
+          >
         </li>
       </ul>
     </div>
@@ -342,16 +384,28 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       >
       <NButton :disabled="!sucio" @click="cancelar">{{ t.cancelar }}</NButton>
       <NButton
+        v-if="respaldoDirecto"
         secondary
         :disabled="!respaldo || sucio || soloLectura"
         :loading="ocupado('deshacer')"
-        @click="confirmarDeshacer = true"
+        @click="pedirDeshacer"
         >{{ t.deshacer }}</NButton
+      >
+      <NButton
+        v-else
+        secondary
+        :disabled="!respaldo || sucio"
+        data-testid="path-abrir-respaldo"
+        @click="abrirRespaldoComoPropuesta"
+        >{{ t.abrirRespaldo }}</NButton
       >
       <span v-if="respaldo" class="herr-tenue">{{
         rellenar(t.respaldoFecha, { fecha: fechaRespaldo })
       }}</span>
     </div>
+    <NAlert v-if="respaldo && !respaldoDirecto" type="info" :show-icon="false">
+      {{ t.respaldoAjeno }}
+    </NAlert>
     <NAlert v-if="guardadoOk" type="success" :show-icon="false" data-testid="path-guardado">
       {{ t.guardado }} {{ t.terminales }}
     </NAlert>
@@ -368,14 +422,53 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
     />
     <NModal
       v-model:show="confirmarDeshacer"
-      preset="dialog"
-      type="warning"
+      preset="card"
       :title="t.deshacerTitulo"
-      :content="rellenar(t.deshacerTexto, { fecha: fechaRespaldo })"
-      :positive-text="t.deshacerSi"
-      :negative-text="textos.acciones.cancelar"
-      @positive-click="deshacer"
-    />
+      style="width: min(680px, 92vw)"
+      :bordered="false"
+      :close-on-esc="true"
+    >
+      <div class="resultado" data-testid="path-deshacer-vista">
+        <p>{{ rellenar(t.deshacerTexto, { fecha: fechaRespaldo }) }}</p>
+        <p v-if="ambito === 'sistema'" class="ambar">{{ t.sistemaTexto }}</p>
+        <template v-if="vistaDeshacer">
+          <div class="herr-etiqueta">{{ t.deshacerVista }}</div>
+          <code class="valor" data-testid="path-deshacer-valor">{{ vistaDeshacer.valor }}</code>
+          <NAlert v-if="vistaDeshacer.riesgos.length" type="error" :show-icon="false">
+            <strong>{{ t.riesgoCarpeta }}</strong>
+            <ul class="diferencias">
+              <li v-for="(x, i) in vistaDeshacer.riesgos" :key="i">
+                <span class="mono">{{ x.valor }}</span>
+                <span v-if="x.real !== x.valor" class="mono tenue">→ {{ x.real }}</span>
+              </li>
+            </ul>
+          </NAlert>
+          <div class="herr-etiqueta">{{ t.cambios }}</div>
+          <p v-if="!vistaDeshacer.diferencias.length" class="herr-tenue">{{ t.sinCambios }}</p>
+          <ul v-else class="diferencias">
+            <li v-for="(d, i) in vistaDeshacer.diferencias" :key="i" :class="d.tipo">
+              <strong>{{
+                t[d.tipo === 'agregada' ? 'agregada' : d.tipo === 'quitada' ? 'quitada' : 'movida']
+              }}</strong>
+              <span class="mono">{{ d.valor }}</span>
+              <span
+                v-if="d.tipo === 'agregada' && realDe(vistaDeshacer, d.valor) !== d.valor"
+                class="mono tenue"
+                >{{ rellenar(t.rutaRealDe, { ruta: realDe(vistaDeshacer, d.valor) }) }}</span
+              >
+            </li>
+          </ul>
+        </template>
+      </div>
+      <template #footer>
+        <div class="herr-fila">
+          <NButton type="warning" data-testid="path-deshacer-si" @click="deshacer">{{
+            t.deshacerSi
+          }}</NButton>
+          <NButton @click="confirmarDeshacer = false">{{ textos.acciones.cancelar }}</NButton>
+        </div>
+      </template>
+    </NModal>
   </div>
 </template>
 

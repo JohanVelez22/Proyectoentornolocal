@@ -48,6 +48,10 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.path_respaldo_distinto':
+        'Yedek gösterildikten sonra değişti, bu yüzden uygulanmadı. Yeniden açıp gözden geçirin.',
+      'herramientas.path_respaldo_ajeno':
+        'Bu yedek bu oturuma ait değil; tek tıkla uygulanmaz. Öneri olarak açıp normal yoldan kaydedin.',
       'herramientas.path_invalido':
         'PATH’in {entrada}. girdisi geçerli değil ({razon}). Hiçbir şey kaydedilmedi.',
       'herramientas.path_largo':
@@ -1554,6 +1558,13 @@ export const trExtra: TextosParciales = {
     },
     entorno: {
       editorPath: {
+        riesgoCarpeta:
+          "Bu klasörü yönetici izni olmayan bir program değiştirebilir; sistem PATH'ine eklemek risklidir.",
+        abrirRespaldo: 'Yedeği öneri olarak aç',
+        respaldoAjeno:
+          'Bu yedek önceki bir oturuma ait; tek tıkla uygulanmaz. Öneri olarak açıp normal yoldan kaydedin (önizleme, «Evet» ve yönetici izni).',
+        rutaRealDe: 'Gerçek yol: {ruta}',
+        deshacerVista: 'Onaylarsanız şu kaydedilecek:',
         razones: {
           vacia: 'boş',
           punto_y_coma: '“;” içeriyor',

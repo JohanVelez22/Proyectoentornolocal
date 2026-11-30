@@ -106,6 +106,10 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'herramientas.path_respaldo_distinto':
+        'La copie de sauvegarde a changé depuis son affichage : elle n’a pas été appliquée. Rouvrez-la et vérifiez-la.',
+      'herramientas.path_respaldo_ajeno':
+        'Cette copie ne date pas de cette session : elle ne s’applique pas en un clic. Ouvrez-la comme proposition et enregistrez-la normalement.',
       'herramientas.path_invalido':
         'L’entrée {entrada} du PATH n’est pas valide ({razon}). Rien n’a été enregistré.',
       'herramientas.path_largo':
@@ -5202,6 +5206,13 @@ export const fr: Textos = {
     },
     entorno: {
       editorPath: {
+        riesgoCarpeta:
+          'Un programme sans droits d’administrateur peut modifier ce dossier ; l’ajouter au PATH du système est risqué.',
+        abrirRespaldo: 'Ouvrir la copie comme proposition',
+        respaldoAjeno:
+          'Cette copie date d’une session précédente : elle ne s’applique pas en un clic. Ouvrez-la comme proposition et enregistrez-la normalement (aperçu, « Oui » et autorisation d’administrateur).',
+        rutaRealDe: 'Chemin réel : {ruta}',
+        deshacerVista: 'Voici ce qui sera enregistré si vous confirmez :',
         razones: {
           vacia: 'vide',
           punto_y_coma: 'contient « ; »',

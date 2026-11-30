@@ -46,6 +46,10 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'herramientas.path_respaldo_distinto':
+        'बैकअप दिखाए जाने के बाद बदल गया, इसलिए लागू नहीं हुआ। उसे दोबारा खोलकर जाँचें।',
+      'herramientas.path_respaldo_ajeno':
+        'वह बैकअप इस सत्र का नहीं है, इसलिए एक क्लिक में लागू नहीं होता। उसे प्रस्ताव के रूप में खोलें और सामान्य तरीके से सहेजें।',
       'herramientas.path_invalido':
         'PATH की प्रविष्टि {entrada} मान्य नहीं है ({razon})। कुछ सहेजा नहीं गया।',
       'herramientas.path_largo':
@@ -1479,6 +1483,13 @@ export const hiExtra: TextosParciales = {
     },
     entorno: {
       editorPath: {
+        riesgoCarpeta:
+          'इस फ़ोल्डर को बिना व्यवस्थापक अनुमति वाला प्रोग्राम भी बदल सकता है; इसे सिस्टम PATH में जोड़ना जोखिम भरा है।',
+        abrirRespaldo: 'बैकअप को प्रस्ताव के रूप में खोलें',
+        respaldoAjeno:
+          'वह बैकअप पिछले सत्र का है, इसलिए एक क्लिक में लागू नहीं होता। उसे प्रस्ताव के रूप में खोलें और सामान्य तरीके से सहेजें (पूर्वावलोकन, «हाँ» और व्यवस्थापक अनुमति)।',
+        rutaRealDe: 'वास्तविक पथ: {ruta}',
+        deshacerVista: 'पुष्टि करने पर यह सहेजा जाएगा:',
         razones: {
           vacia: 'खाली',
           punto_y_coma: '“;” शामिल है',

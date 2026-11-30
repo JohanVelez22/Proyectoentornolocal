@@ -50,6 +50,10 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.path_respaldo_distinto':
+        'Die Sicherung hat sich seit der Anzeige geändert und wurde deshalb nicht angewendet. Öffnen Sie sie erneut und prüfen Sie sie.',
+      'herramientas.path_respaldo_ajeno':
+        'Diese Sicherung stammt nicht aus dieser Sitzung und wird nicht mit einem Klick angewendet. Öffnen Sie sie als Vorschlag und speichern Sie sie auf dem normalen Weg.',
       'herramientas.path_invalido':
         'Der PATH-Eintrag {entrada} ist ungültig ({razon}). Es wurde nichts gespeichert.',
       'herramientas.path_largo':
@@ -1648,6 +1652,13 @@ export const deExtra: TextosParciales = {
     },
     entorno: {
       editorPath: {
+        riesgoCarpeta:
+          'Dieser Ordner kann von einem Programm ohne Administratorrechte verändert werden; ihn zum System-PATH hinzuzufügen ist riskant.',
+        abrirRespaldo: 'Sicherung als Vorschlag öffnen',
+        respaldoAjeno:
+          'Diese Sicherung stammt aus einer früheren Sitzung und wird nicht mit einem Klick angewendet. Öffnen Sie sie als Vorschlag und speichern Sie sie auf dem normalen Weg (Vorschau, „Ja“ und Administratorberechtigung).',
+        rutaRealDe: 'Tatsächlicher Pfad: {ruta}',
+        deshacerVista: 'Das wird gespeichert, wenn Sie bestätigen:',
         razones: {
           vacia: 'leer',
           punto_y_coma: 'enthält „;“',

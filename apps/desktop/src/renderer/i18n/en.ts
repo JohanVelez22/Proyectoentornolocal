@@ -101,6 +101,10 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'herramientas.path_respaldo_distinto':
+        'The backup changed after it was shown, so it was not applied. Open it again and review it.',
+      'herramientas.path_respaldo_ajeno':
+        'That backup is not from this session, so it is not applied with one click. Open it as a proposal and save it the normal way.',
       'herramientas.path_invalido':
         'PATH entry {entrada} is not valid ({razon}). Nothing was saved.',
       'herramientas.path_largo':
@@ -5024,6 +5028,13 @@ export const en: Textos = {
     },
     entorno: {
       editorPath: {
+        riesgoCarpeta:
+          'A program without administrator rights can modify this folder; adding it to the system PATH is risky.',
+        abrirRespaldo: 'Open the backup as a proposal',
+        respaldoAjeno:
+          'That backup is from a previous session, so it is not applied with a single click. Open it as a proposal and save it the normal way (preview, "Yes" and administrator permission).',
+        rutaRealDe: 'Real path: {ruta}',
+        deshacerVista: 'This is what will be saved if you confirm:',
         razones: {
           vacia: 'empty',
           punto_y_coma: 'contains “;”',

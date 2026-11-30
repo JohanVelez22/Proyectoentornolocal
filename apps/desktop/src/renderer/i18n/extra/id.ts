@@ -47,6 +47,10 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.path_respaldo_distinto':
+        'Cadangan berubah sejak ditampilkan sehingga tidak diterapkan. Buka lagi dan periksa.',
+      'herramientas.path_respaldo_ajeno':
+        'Cadangan itu bukan dari sesi ini sehingga tidak diterapkan dengan satu klik. Buka sebagai usulan dan simpan dengan cara biasa.',
       'herramientas.path_invalido':
         'Entri PATH ke-{entrada} tidak valid ({razon}). Tidak ada yang disimpan.',
       'herramientas.path_largo':
@@ -1553,6 +1557,13 @@ export const idExtra: TextosParciales = {
     },
     entorno: {
       editorPath: {
+        riesgoCarpeta:
+          'Folder ini dapat diubah oleh program tanpa izin administrator; menambahkannya ke PATH sistem berisiko.',
+        abrirRespaldo: 'Buka cadangan sebagai usulan',
+        respaldoAjeno:
+          'Cadangan itu berasal dari sesi sebelumnya sehingga tidak diterapkan dengan satu klik. Buka sebagai usulan dan simpan dengan cara biasa (pratinjau, «Ya», dan izin administrator).',
+        rutaRealDe: 'Jalur sebenarnya: {ruta}',
+        deshacerVista: 'Ini yang akan disimpan jika Anda mengonfirmasi:',
         razones: {
           vacia: 'kosong',
           punto_y_coma: 'berisi “;”',

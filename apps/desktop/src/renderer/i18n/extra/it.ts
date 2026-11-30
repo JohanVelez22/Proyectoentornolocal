@@ -49,6 +49,10 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.path_respaldo_distinto':
+        'La copia di sicurezza è cambiata da quando è stata mostrata, quindi non è stata applicata. Riaprila e controllala.',
+      'herramientas.path_respaldo_ajeno':
+        'Questa copia non è di questa sessione: non si applica con un clic. Aprila come proposta e salvala nel modo normale.',
       'herramientas.path_invalido':
         'La voce {entrada} del PATH non è valida ({razon}). Non è stato salvato nulla.',
       'herramientas.path_largo':
@@ -1603,6 +1607,13 @@ export const itExtra: TextosParciales = {
     },
     entorno: {
       editorPath: {
+        riesgoCarpeta:
+          'Questa cartella può essere modificata da un programma senza permessi di amministratore; aggiungerla al PATH di sistema è rischioso.',
+        abrirRespaldo: 'Apri la copia come proposta',
+        respaldoAjeno:
+          'Questa copia è di una sessione precedente: non si applica con un solo clic. Aprila come proposta e salvala nel modo normale (anteprima, «Sì» e permesso di amministratore).',
+        rutaRealDe: 'Percorso reale: {ruta}',
+        deshacerVista: 'Questo è ciò che verrà salvato se confermi:',
         razones: {
           vacia: 'vuota',
           punto_y_coma: 'contiene «;»',

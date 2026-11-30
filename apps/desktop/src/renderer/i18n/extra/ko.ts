@@ -44,6 +44,10 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.path_respaldo_distinto':
+        '백업이 표시된 후 변경되어 적용되지 않았습니다. 다시 열어 확인하세요.',
+      'herramientas.path_respaldo_ajeno':
+        '이 백업은 이번 세션의 것이 아니므로 한 번의 클릭으로 적용되지 않습니다. 제안으로 열고 일반 절차로 저장하세요.',
       'herramientas.path_invalido':
         'PATH의 {entrada}번째 항목이 올바르지 않습니다({razon}). 아무것도 저장하지 않았습니다.',
       'herramientas.path_largo':
@@ -1533,6 +1537,13 @@ export const koExtra: TextosParciales = {
     },
     entorno: {
       editorPath: {
+        riesgoCarpeta:
+          '이 폴더는 관리자 권한이 없는 프로그램도 수정할 수 있습니다. 시스템 PATH에 추가하는 것은 위험합니다.',
+        abrirRespaldo: '백업을 제안으로 열기',
+        respaldoAjeno:
+          '이 백업은 이전 세션의 것이라 한 번의 클릭으로 적용되지 않습니다. 제안으로 열고 일반 절차(미리보기, "예", 관리자 권한)로 저장하세요.',
+        rutaRealDe: '실제 경로: {ruta}',
+        deshacerVista: '확인하면 다음 내용이 저장됩니다:',
         razones: {
           vacia: '비어 있음',
           punto_y_coma: '“;” 포함',

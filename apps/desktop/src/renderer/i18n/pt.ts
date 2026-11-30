@@ -105,6 +105,10 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'herramientas.path_respaldo_distinto':
+        'A cópia de segurança mudou desde que foi mostrada, por isso não foi aplicada. Abra-a de novo e reveja-a.',
+      'herramientas.path_respaldo_ajeno':
+        'Essa cópia não é desta sessão: não é aplicada com um clique. Abra-a como proposta e guarde-a pelo caminho normal.',
       'herramientas.path_invalido':
         'A entrada {entrada} do PATH não é válida ({razon}). Nada foi salvo.',
       'herramientas.path_largo':
@@ -5068,6 +5072,13 @@ export const pt: Textos = {
     },
     entorno: {
       editorPath: {
+        riesgoCarpeta:
+          'Esta pasta pode ser modificada por um programa sem permissões de administrador; adicioná-la ao PATH do sistema é arriscado.',
+        abrirRespaldo: 'Abrir a cópia como proposta',
+        respaldoAjeno:
+          'Essa cópia é de uma sessão anterior: não é aplicada com um só clique. Abra-a como proposta e guarde-a pelo caminho normal (pré-visualização, «Sim» e permissão de administrador).',
+        rutaRealDe: 'Caminho real: {ruta}',
+        deshacerVista: 'Isto é o que ficará guardado se confirmar:',
         razones: {
           vacia: 'vazia',
           punto_y_coma: 'contém «;»',

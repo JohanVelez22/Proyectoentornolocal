@@ -55,6 +55,10 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'herramientas.path_respaldo_distinto':
+        'Kopia zapasowa zmieniła się od czasu pokazania, więc nie została zastosowana. Otwórz ją ponownie i sprawdź.',
+      'herramientas.path_respaldo_ajeno':
+        'Ta kopia nie pochodzi z tej sesji, więc nie zastosuje się jej jednym kliknięciem. Otwórz ją jako propozycję i zapisz zwykłą drogą.',
       'herramientas.path_invalido':
         'Wpis PATH nr {entrada} jest nieprawidłowy ({razon}). Nic nie zapisano.',
       'herramientas.path_largo':
@@ -1610,6 +1614,13 @@ export const plExtra: TextosParciales = {
     },
     entorno: {
       editorPath: {
+        riesgoCarpeta:
+          'Ten folder może zmodyfikować program bez uprawnień administratora; dodanie go do systemowego PATH jest ryzykowne.',
+        abrirRespaldo: 'Otwórz kopię jako propozycję',
+        respaldoAjeno:
+          'Ta kopia pochodzi z poprzedniej sesji, więc nie zastosuje się jej jednym kliknięciem. Otwórz ją jako propozycję i zapisz zwykłą drogą (podgląd, „Tak” i zgoda administratora).',
+        rutaRealDe: 'Rzeczywista ścieżka: {ruta}',
+        deshacerVista: 'To zostanie zapisane po potwierdzeniu:',
         razones: {
           vacia: 'pusta',
           punto_y_coma: 'zawiera „;”',

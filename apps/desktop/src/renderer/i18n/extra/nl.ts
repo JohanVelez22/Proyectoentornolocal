@@ -50,6 +50,10 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.path_respaldo_distinto':
+        'De back-up is veranderd sinds hij werd getoond en is daarom niet toegepast. Open hem opnieuw en controleer hem.',
+      'herramientas.path_respaldo_ajeno':
+        'Die back-up komt niet uit deze sessie en wordt niet met één klik toegepast. Open hem als voorstel en sla hem op via de gewone weg.',
       'herramientas.path_invalido':
         'PATH-item {entrada} is ongeldig ({razon}). Er is niets opgeslagen.',
       'herramientas.path_largo':
@@ -1625,6 +1629,13 @@ export const nlExtra: TextosParciales = {
     },
     entorno: {
       editorPath: {
+        riesgoCarpeta:
+          'Deze map kan door een programma zonder beheerdersrechten worden gewijzigd; toevoegen aan het systeem-PATH is riskant.',
+        abrirRespaldo: 'Back-up openen als voorstel',
+        respaldoAjeno:
+          'Die back-up komt uit een eerdere sessie en wordt niet met één klik toegepast. Open hem als voorstel en sla hem op via de gewone weg (voorbeeld, „Ja” en beheerdersrechten).',
+        rutaRealDe: 'Werkelijk pad: {ruta}',
+        deshacerVista: 'Dit wordt opgeslagen als u bevestigt:',
         razones: {
           vacia: 'leeg',
           punto_y_coma: 'bevat „;”',

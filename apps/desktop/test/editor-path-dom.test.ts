@@ -11,6 +11,7 @@ afterEach(() => {
     app.unmount();
     el.remove();
   }
+  document.body.replaceChildren();
   vi.restoreAllMocks();
 });
 
@@ -25,7 +26,12 @@ const fila = (valor: string, real: string, o: Record<string, unknown> = {}) => (
   ...o,
 });
 
-async function montar() {
+interface OpcionesMontaje {
+  respaldo?: { id: string; sha256: string; valor: string; directo: boolean } | null;
+  riesgos?: { valor: string; real: string }[];
+}
+
+async function montar(o: OpcionesMontaje = {}) {
   const valores = { usuario: 'C:\\Windows;%USERPROFILE%\\bin;C:\\Falta', sistema: 'C:\\Windows' };
   const filasDe = (l: string[]) =>
     l.map((v) =>
@@ -36,6 +42,7 @@ async function montar() {
           : fila(v, v),
     );
   const guardar = vi.fn(async () => ({ ambito: 'usuario', respaldo: 'x', aviso: '', valor: '' }));
+  const deshacer = vi.fn(async () => ({ ambito: 'sistema', respaldo: null, aviso: '', valor: '' }));
   const leer = vi.fn(async (a: 'usuario' | 'sistema') => ({
     ambito: a,
     valor: valores[a],
@@ -55,9 +62,13 @@ async function montar() {
     diferencias: [],
     invalidas: [],
     filas: filasDe(l),
+    riesgos: o.riesgos ?? [],
   }));
+  const respaldo = o.respaldo
+    ? { ambito: 'sistema', fecha: '2026-11-30T12:00:00.000Z', tipo: 'ExpandString', ...o.respaldo }
+    : null;
   (window as unknown as { entorno: unknown }).entorno = {
-    path: { leer, vistaPrevia, guardar, ultimoRespaldo: vi.fn(async () => null) },
+    path: { leer, vistaPrevia, guardar, deshacer, ultimoRespaldo: vi.fn(async () => respaldo) },
     sistema: { abrirVariablesEntorno: vi.fn(), elegirCarpeta: vi.fn(async () => null) },
   };
   const errores: unknown[] = [];
@@ -75,8 +86,20 @@ async function montar() {
   for (let i = 0; i < 6; i++) await nextTick();
   await new Promise((r) => setTimeout(r, 0));
   await nextTick();
-  return { el, errores, guardar, leer };
+  return { el, errores, guardar, leer, deshacer, vistaPrevia };
 }
+
+const esperar = async (): Promise<void> => {
+  for (let i = 0; i < 6; i++) await nextTick();
+  await new Promise((r) => setTimeout(r, 0));
+  await nextTick();
+};
+const boton = (el: ParentNode, texto: string): HTMLElement | undefined =>
+  [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === texto);
+const irAlSistema = async (el: HTMLElement): Promise<void> => {
+  (el.querySelectorAll('input[type="radio"]')[1] as HTMLInputElement).click();
+  await esperar();
+};
 
 describe('EditorPath', () => {
   it('muestra Valor y Ruta real, marca en rojo la que no existe y no deja guardar sin cambios', async () => {
@@ -89,9 +112,7 @@ describe('EditorPath', () => {
     expect(filas[1]!.textContent).toContain('C:\\Users\\Ana\\bin');
     expect(filas[2]!.classList.contains('mala')).toBe(true);
     expect(filas[0]!.classList.contains('mala')).toBe(false);
-    const guardar = [...el.querySelectorAll('button')].find(
-      (b) => b.textContent?.trim() === 'Guardar',
-    );
+    const guardar = boton(el, 'Guardar');
     expect(guardar?.hasAttribute('disabled')).toBe(true);
   });
 
@@ -99,17 +120,85 @@ describe('EditorPath', () => {
     const { el, guardar } = await montar();
     const borrar = el.querySelectorAll('tbody tr')[2]!.querySelector('button[aria-label="Quitar"]');
     (borrar as HTMLElement).click();
-    for (let i = 0; i < 6; i++) await nextTick();
-    await new Promise((r) => setTimeout(r, 0));
-    const boton = [...el.querySelectorAll('button')].find(
-      (b) => b.textContent?.trim() === 'Guardar',
-    )!;
-    expect(boton.hasAttribute('disabled')).toBe(false);
-    boton.click();
+    await esperar();
+    const b = boton(el, 'Guardar')!;
+    expect(b.hasAttribute('disabled')).toBe(false);
+    b.click();
     for (let i = 0; i < 6; i++) await nextTick();
     expect(guardar).toHaveBeenCalledWith('usuario', ['C:\\Windows', '%USERPROFILE%\\bin'], {
       confirmado: true,
       base: 'C:\\Windows;%USERPROFILE%\\bin;C:\\Falta',
     });
+  });
+
+  it('sistema, copia de esta sesión: Deshacer abre la vista previa completa y solo con el «sí» envía {id, sha256}', async () => {
+    const respaldo = {
+      id: 'path-sistema-2026-11-30T12-00-00-000Z.txt',
+      sha256: 'b'.repeat(64),
+      valor: 'C:\\Windows;C:\\Herramientas',
+      directo: true,
+    };
+    const { el, deshacer, vistaPrevia } = await montar({
+      respaldo,
+      riesgos: [{ valor: 'C:\\Herramientas', real: 'C:\\Herramientas' }],
+    });
+    await irAlSistema(el);
+    boton(el, 'Editar')!.click();
+    await esperar();
+    boton(el, 'Deshacer el último guardado')!.click();
+    await esperar();
+    // La vista previa de la copia se pidió con su valor y se muestra completa, sin aplicar nada.
+    expect(vistaPrevia).toHaveBeenCalledWith('sistema', ['C:\\Windows', 'C:\\Herramientas']);
+    const dlg = document.body.querySelector('[data-testid="path-deshacer-vista"]')!;
+    expect(dlg.textContent).toContain('C:\\Herramientas');
+    expect(dlg.textContent).toContain('arriesgado');
+    expect(deshacer).not.toHaveBeenCalled();
+    (document.body.querySelector('[data-testid="path-deshacer-si"]') as HTMLElement).click();
+    await esperar();
+    expect(deshacer).toHaveBeenCalledWith('sistema', {
+      confirmado: true,
+      confirmadoSistema: true,
+      base: 'C:\\Windows',
+      id: respaldo.id,
+      sha256: respaldo.sha256,
+    });
+  });
+
+  it('sistema, copia de otra sesión: no hay atajo Deshacer, solo abrirla como propuesta', async () => {
+    const { el, deshacer } = await montar({
+      respaldo: {
+        id: 'path-sistema-2026-01-01T00-00-00-000Z.txt',
+        sha256: 'c'.repeat(64),
+        valor: 'C:\\Windows;C:\\Otra',
+        directo: false,
+      },
+    });
+    await irAlSistema(el);
+    expect(boton(el, 'Deshacer el último guardado')).toBeUndefined();
+    const abrir = el.querySelector('[data-testid="path-abrir-respaldo"]') as HTMLElement;
+    expect(abrir).not.toBeNull();
+    abrir.click();
+    await esperar();
+    // Queda como propuesta en el editor (sin guardar): la fila nueva aparece en la tabla.
+    expect(el.textContent).toContain('C:\\Otra');
+    expect(deshacer).not.toHaveBeenCalled();
+  });
+
+  it('la vista previa del sistema avisa de las carpetas agregadas que un programa sin permisos puede modificar', async () => {
+    const { el } = await montar({
+      riesgos: [{ valor: '%USERPROFILE%\\bin', real: 'C:\\Users\\Ana\\bin' }],
+    });
+    await irAlSistema(el);
+    boton(el, 'Editar')!.click();
+    await esperar();
+    const entrada = el.querySelector('input[placeholder*="ruta"]') as HTMLInputElement;
+    entrada.value = '%USERPROFILE%\\bin';
+    entrada.dispatchEvent(new Event('input'));
+    await esperar();
+    boton(el, 'Añadir')!.click();
+    await esperar();
+    const aviso = el.querySelector('[data-testid="path-riesgos"]');
+    expect(aviso?.textContent).toContain('sin permisos de administrador');
+    expect(aviso?.textContent).toContain('C:\\Users\\Ana\\bin');
   });
 });
