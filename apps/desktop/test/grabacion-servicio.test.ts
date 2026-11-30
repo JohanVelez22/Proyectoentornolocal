@@ -616,4 +616,56 @@ describe('grabación: fuentes, micrófonos y permisos de la ventana (G2g)', () =
     expect(permitir('geolocation')).toBe(false);
     expect(permitir('notifications')).toBe(false);
   });
+
+  it('la captura de pantalla no se concede mientras solo se buscan micrófonos', async () => {
+    const m = montar();
+    const permitir = crearManejadorPermisosGrabacion(() => m.s.estadoPermisos());
+    const p = m.s.microfonos();
+    await vi.waitFor(() => expect(m.ventanas).toHaveLength(1));
+    expect(permitir('display-capture')).toBe(false);
+    expect(permitir('media', { mediaTypes: ['audio'] })).toBe(true);
+    await m.s.dispositivos(emisor('mic'), [{ id: 'a', nombre: 'USB' }]);
+    await p;
+    await m.s.iniciar({ tipo: 'pantalla', id: 'screen:1:0' }, true);
+    expect(permitir('display-capture')).toBe(true);
+  });
+});
+
+describe('grabación: un detener tardío no corta otra sesión (G2g)', () => {
+  it('detener mientras la sesión A ya se cierra no deja un plazo que corte la sesión B', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const m = montar();
+    const a = await empezar(m);
+    await m.s.trozo(emisor('g0'), bytes(50));
+    // La ventana A se cierra: la sesión empieza a cerrarse sin pasar por detener().
+    a.disparaCierre();
+    const tarde = m.s.detener();
+    await tarde;
+    for (let i = 0; i < 100; i++) await new Promise((r) => setImmediate(r));
+    expect((await m.s.estadoUi()).estado.fase).toBe('terminada');
+    await m.s.descartar();
+    await m.s.iniciar({ tipo: 'pantalla', id: 'screen:1:0' }, true);
+    const b = m.ventanas[1]!;
+    await m.s.reportar(emisor('g1'), { tipo: 'grabando' });
+    await vi.advanceTimersByTimeAsync(10000);
+    for (let i = 0; i < 100; i++) await new Promise((r) => setImmediate(r));
+    expect((await m.s.estadoUi()).estado.fase).toBe('grabando');
+    expect(b.ordenes).not.toContain('detener');
+    expect(b.cerrada).toBe(false);
+  });
+
+  it('un plazo de la sesión A que dispara tarde no finaliza la sesión B', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const m = montar();
+    await empezar(m);
+    await m.s.trozo(emisor('g0'), bytes(50));
+    await m.s.detener();
+    await m.s.reportar(emisor('g0'), { tipo: 'terminada', segundos: 1 });
+    await m.s.descartar();
+    await m.s.iniciar({ tipo: 'pantalla', id: 'screen:1:0' }, true);
+    await m.s.reportar(emisor('g1'), { tipo: 'grabando' });
+    await vi.advanceTimersByTimeAsync(10000);
+    for (let i = 0; i < 100; i++) await new Promise((r) => setImmediate(r));
+    expect((await m.s.estadoUi()).estado.fase).toBe('grabando');
+  });
 });

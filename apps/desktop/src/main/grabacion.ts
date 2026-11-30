@@ -263,7 +263,7 @@ export class ServicioGrabacion {
   /** Lo que usa el manejador de permisos de la sesión de las ventanas de la grabadora. */
   estadoPermisos(): { activa: boolean; microfono: boolean } {
     const mic = this.ayudante !== null || (this.sesion?.config.microfono ?? false);
-    return { activa: this.sesion !== null || this.ayudante !== null, microfono: mic };
+    return { activa: this.sesion !== null, microfono: mic };
   }
 
   // ---- Elegir qué grabar ----
@@ -536,12 +536,15 @@ export class ServicioGrabacion {
   /** Pide detener: la ventana entrega el último trozo y avisa; si no contesta, se cierra sola. */
   async detener(motivo: MotivoFinGrabacion = 'usuario'): Promise<void> {
     const s = this.sesion;
-    if (!s || s.fase === 'finalizando') return;
+    if (!s || s.fase === 'finalizando' || s.finalizando) return;
     s.motivo = s.motivo ?? motivo;
     s.fase = 'finalizando';
     s.ventana.ordenar('detener');
     this.emitir();
-    s.plazo = setTimeout(() => void this.finalizar(s.motivo ?? 'usuario'), PLAZO_DETENER_MS);
+    s.plazo = setTimeout(() => {
+      // Solo si esta misma sesión sigue en curso: un plazo tardío nunca corta otra grabación.
+      if (this.sesion === s) void this.finalizar(s.motivo ?? 'usuario');
+    }, PLAZO_DETENER_MS);
     s.plazo.unref?.();
   }
 
