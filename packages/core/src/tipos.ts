@@ -573,16 +573,11 @@ export const CambiosCapturaSchema = z.strictObject({
 });
 export type CambiosCaptura = z.infer<typeof CambiosCapturaSchema>;
 
-/** Cuadros por segundo que ofrece la grabación de pantalla (G2g). */
-export const FPS_GRABACION = [15, 30, 60] as const;
-export type FpsGrabacion = (typeof FPS_GRABACION)[number];
-/** Calidad de la grabación: fija la tasa de bits por píxel (ver `bitsPorSegundoGrabacion`). */
-export const CALIDADES_GRABACION = ['baja', 'media', 'alta'] as const;
-export type CalidadGrabacion = (typeof CALIDADES_GRABACION)[number];
+import { CALIDADES_GRABACION, FPS_GRABACION, LIMITES_GRABACION } from './constantesUi';
+export { CALIDADES_GRABACION, FPS_GRABACION, LIMITES_GRABACION };
+export type { CalidadGrabacion, FpsGrabacion } from './constantesUi';
 /** Atajo global para detener: solo está registrado mientras se graba. */
 export const ATAJO_DETENER_GRABACION_POR_DEFECTO = 'Ctrl+Shift+F9';
-/** Topes de duración (minutos) y de tamaño (MB) que se pueden configurar. */
-export const LIMITES_GRABACION = { minutos: [1, 480], megabytes: [50, 20480] } as const;
 
 const fpsGrabacion = z.union([z.literal(15), z.literal(30), z.literal(60)]);
 const minutosGrabacion = z

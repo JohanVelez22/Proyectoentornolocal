@@ -93,7 +93,10 @@ onMounted(async () => {
       else motor?.detener();
     }),
   );
-  ticker = setInterval(() => (tiempo.value = motor?.segundos() ?? 0), 250);
+  ticker = setInterval(
+    () => (tiempo.value = Math.max(motor?.segundos() ?? 0, estado.value?.segundos ?? 0)),
+    250,
+  );
   await motor.iniciar();
 });
 

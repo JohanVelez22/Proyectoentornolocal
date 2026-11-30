@@ -42,3 +42,12 @@ export const MAX_BYTES_EDITOR = 2 * 1024 * 1024;
 
 /** Tope de cada archivo para el diff de texto del Diff de carpetas (D44). */
 export const BYTES_TEXTO_DIFF = 2 * 1024 * 1024;
+
+/** Cuadros por segundo que ofrece la grabación de pantalla (G2g). */
+export const FPS_GRABACION = [15, 30, 60] as const;
+export type FpsGrabacion = (typeof FPS_GRABACION)[number];
+/** Calidad de la grabación: fija la tasa de bits por píxel. */
+export const CALIDADES_GRABACION = ['baja', 'media', 'alta'] as const;
+export type CalidadGrabacion = (typeof CALIDADES_GRABACION)[number];
+/** Topes de duración (minutos) y de tamaño (MB) que se pueden configurar. */
+export const LIMITES_GRABACION = { minutos: [1, 480], megabytes: [50, 20480] } as const;
