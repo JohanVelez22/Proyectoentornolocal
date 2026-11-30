@@ -30,6 +30,12 @@ const CONVERTIDOS: Record<string, [string, string][]> = {
 const SE_QUEDAN_A_LA_VISTA: Record<string, string> = {
   'componentes/herramientas/MiRed.vue|t.carpetas.confirmar.uac': 'confirmación (UAC)',
   'componentes/herramientas/MiRed.vue|t.equipos.confirmar.limites': 'confirmación',
+  'componentes/herramientas/Wsl.vue|t.dlgUac':
+    'confirmación (UAC): qué programa se ejecuta con permisos de administrador',
+  'componentes/herramientas/Wsl.vue|t.virtApagada':
+    'requisito: sin virtualización en el firmware WSL no funciona y no se arregla desde Windows',
+  'componentes/herramientas/EdicionWindows.vue|t.aviso':
+    'consentimiento: Windows queda sin activar hasta comprar una licencia; se muestra antes de cualquier acción',
   'componentes/herramientas/PromptTerminal.vue|t.aviso':
     'seguridad: los comandos se ejecutan en la terminal y algunos descargan un script',
   'componentes/herramientas/QrWifi.vue|t.aviso': 'privacidad: el QR lleva la contraseña',

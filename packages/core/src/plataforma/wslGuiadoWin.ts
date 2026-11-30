@@ -148,7 +148,7 @@ export async function distrosEnLinea(
  * se hace desde un proceso oculto; la persona la termina al abrir la distribución).
  */
 export function pasosInstalarWsl(distro: string | null): PasoElevado[] {
-  if (distro === null) return [{ programa: 'wsl.exe', args: ['--install', '--no-distribution'] }];
+  if (distro === null) return [{ archivo: 'wsl.exe', args: ['--install', '--no-distribution'] }];
   if (!esDistroInstalable(distro)) throw new Error(`Distribución no permitida: ${String(distro)}`);
-  return [{ programa: 'wsl.exe', args: ['--install', '-d', distro, '--no-launch'] }];
+  return [{ archivo: 'wsl.exe', args: ['--install', '-d', distro, '--no-launch'] }];
 }

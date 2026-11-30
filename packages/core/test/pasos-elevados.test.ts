@@ -10,31 +10,31 @@ import {
 
 // G3s: los pasos elevados (WSL, Home a Pro) son datos cerrados; aquí no se ejecuta nada.
 const PASOS: PasoElevado[] = [
-  { programa: 'sc.exe', args: ['config', 'LicenseManager', 'start=', 'auto'] },
-  { programa: 'net.exe', args: ['start', 'LicenseManager'], ok: [0, 2] },
+  { archivo: 'sc.exe', args: ['config', 'LicenseManager', 'start=', 'auto'] },
+  { archivo: 'net.exe', args: ['start', 'LicenseManager'], ok: [0, 2] },
 ];
 
 describe('pasos elevados: validación', () => {
   it('solo programas de la lista cerrada', () => {
-    expect(() => validarPaso({ programa: 'cmd.exe' as never, args: ['/c', 'dir'] })).toThrow();
-    expect(() => validarPaso({ programa: 'slmgr.vbs' as never, args: [] })).toThrow();
+    expect(() => validarPaso({ archivo: 'cmd.exe' as never, args: ['/c', 'dir'] })).toThrow();
+    expect(() => validarPaso({ archivo: 'slmgr.vbs' as never, args: [] })).toThrow();
     expect(() => validarPaso(PASOS[0]!)).not.toThrow();
   });
 
   it('los argumentos no llevan espacios, comillas ni metacaracteres', () => {
     for (const a of ['a b', 'a"b', "a'b", 'a;b', 'a&b', 'a|b', '$x', '`x', 'a\nb', '', '%x%']) {
-      expect(() => validarPaso({ programa: 'sc.exe', args: [a] }), JSON.stringify(a)).toThrow();
+      expect(() => validarPaso({ archivo: 'sc.exe', args: [a] }), JSON.stringify(a)).toThrow();
     }
   });
 
   it('los códigos aceptados son enteros pequeños', () => {
-    expect(() => validarPaso({ programa: 'net.exe', args: ['start', 'x'], ok: [-1] })).toThrow();
-    expect(() => validarPaso({ programa: 'net.exe', args: ['start', 'x'], ok: [1.5] })).toThrow();
+    expect(() => validarPaso({ archivo: 'net.exe', args: ['start', 'x'], ok: [-1] })).toThrow();
+    expect(() => validarPaso({ archivo: 'net.exe', args: ['start', 'x'], ok: [1.5] })).toThrow();
   });
 });
 
 describe('pasos elevados: script', () => {
-  it('ejecuta cada programa desde SystemDirectory (API), sin PATH ni cmd', () => {
+  it('ejecuta cada archivo desde SystemDirectory (API), sin PATH ni cmd', () => {
     const s = scriptPasos(PASOS, null);
     expect(s).toContain('[Environment]::SystemDirectory');
     expect(s).toContain("'sc.exe'");

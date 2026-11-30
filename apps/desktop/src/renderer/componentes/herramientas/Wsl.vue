@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { EstadoWslGuiado, RegistroPaso, TriEstado } from '@pel/core';
-import { NAlert, NButton, NCheckbox, NModal, NSelect, NTag } from 'naive-ui';
+import { NAlert, NButton, NCheckbox, NModal, NTag } from 'naive-ui';
+import Desplegable from '../Desplegable.vue';
 import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
@@ -217,7 +218,7 @@ async function abrir(nombre: string): Promise<void> {
       <p class="herr-tenue">{{ t.paso2Intro }}</p>
       <div class="herr-fila">
         <span class="herr-etiqueta">{{ t.queInstalar }}</span>
-        <NSelect
+        <Desplegable
           v-model:value="eleccion"
           :options="opciones"
           size="small"
@@ -466,7 +467,7 @@ async function abrir(nombre: string): Promise<void> {
   font-weight: normal;
 }
 .wsl-bien {
-  color: var(--wc-exito, #18a058);
+  color: var(--texto-ok);
 }
 .wsl-tenue {
   opacity: 0.8;

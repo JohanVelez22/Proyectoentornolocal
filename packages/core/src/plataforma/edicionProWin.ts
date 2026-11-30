@@ -14,12 +14,12 @@ export const CLAVE_GENERICA_PRO = 'VK7JG-NPHTM-C97JM-9MPGT-3V66T';
 /** Servicios que `changepk.exe` necesita (Licencias y Windows Update), y luego el cambio. */
 export function pasosHomeAPro(): PasoElevado[] {
   return [
-    { programa: 'sc.exe', args: ['config', 'LicenseManager', 'start=', 'auto'] },
+    { archivo: 'sc.exe', args: ['config', 'LicenseManager', 'start=', 'auto'] },
     // 2: «el servicio ya está iniciado».
-    { programa: 'net.exe', args: ['start', 'LicenseManager'], ok: [0, 2] },
-    { programa: 'sc.exe', args: ['config', 'wuauserv', 'start=', 'auto'] },
-    { programa: 'net.exe', args: ['start', 'wuauserv'], ok: [0, 2] },
-    { programa: 'changepk.exe', args: ['/productkey', CLAVE_GENERICA_PRO] },
+    { archivo: 'net.exe', args: ['start', 'LicenseManager'], ok: [0, 2] },
+    { archivo: 'sc.exe', args: ['config', 'wuauserv', 'start=', 'auto'] },
+    { archivo: 'net.exe', args: ['start', 'wuauserv'], ok: [0, 2] },
+    { archivo: 'changepk.exe', args: ['/productkey', CLAVE_GENERICA_PRO] },
   ];
 }
 

@@ -134,10 +134,10 @@ describe('distribuciones en línea y pasos de instalación', () => {
 
   it('pasos: motor sin distribución o una distribución de la lista cerrada, sin lanzarla', () => {
     expect(pasosInstalarWsl(null)).toEqual([
-      { programa: 'wsl.exe', args: ['--install', '--no-distribution'] },
+      { archivo: 'wsl.exe', args: ['--install', '--no-distribution'] },
     ]);
     expect(pasosInstalarWsl('Ubuntu')).toEqual([
-      { programa: 'wsl.exe', args: ['--install', '-d', 'Ubuntu', '--no-launch'] },
+      { archivo: 'wsl.exe', args: ['--install', '-d', 'Ubuntu', '--no-launch'] },
     ]);
     for (const mala of ['calc', 'Ubuntu;calc', '', 'ubuntu', '-d', '../x']) {
       expect(() => pasosInstalarWsl(mala), mala).toThrow();

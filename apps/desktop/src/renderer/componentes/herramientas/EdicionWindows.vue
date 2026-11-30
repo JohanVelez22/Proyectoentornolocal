@@ -263,7 +263,7 @@ async function cambiar(): Promise<void> {
 }
 .edw-comandos {
   margin: 0 0 var(--wc-esp-3);
-  padding-left: var(--wc-esp-5, 20px);
+  padding-left: var(--wc-esp-6);
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-1);

@@ -4,7 +4,7 @@ import type { ResultadoEscritura } from './tipos';
 
 /**
  * Pasos elevados de la guía de WSL y del cambio de edición de Windows (G3s). Un paso es un
- * programa de una lista CERRADA de `System32` con argumentos fijos: nunca viene texto de la
+ * archivo de una lista CERRADA de `System32` con argumentos fijos: nunca viene texto de la
  * ventana ni de un archivo. El script elevado (un solo UAC) los corre en orden, cada uno con su
  * ruta tomada de `[Environment]::SystemDirectory` (la API, no el PATH ni una variable), sin shell
  * (`UseShellExecute = $false`), sin `Add-Type` y sin escribir en `%TEMP%`. Si un paso falla, se
@@ -14,7 +14,7 @@ export const PROGRAMAS_ELEVADOS = ['wsl.exe', 'sc.exe', 'net.exe', 'changepk.exe
 export type ProgramaElevado = (typeof PROGRAMAS_ELEVADOS)[number];
 
 export interface PasoElevado {
-  programa: ProgramaElevado;
+  archivo: ProgramaElevado;
   args: string[];
   /** Códigos de salida que cuentan como bien (por omisión, solo 0). */
   ok?: readonly number[];
@@ -27,8 +27,8 @@ export const MAX_PASOS_ELEVADOS = 16;
 const ARGUMENTO = /^[A-Za-z0-9._=/-]{1,64}$/;
 
 export function validarPaso(p: PasoElevado): void {
-  if (!(PROGRAMAS_ELEVADOS as readonly string[]).includes(p.programa)) {
-    throw new Error(`Programa elevado no permitido: ${String(p.programa)}`);
+  if (!(PROGRAMAS_ELEVADOS as readonly string[]).includes(p.archivo)) {
+    throw new Error(`Programa elevado no permitido: ${String(p.archivo)}`);
   }
   for (const a of p.args) {
     if (typeof a !== 'string' || !ARGUMENTO.test(a)) {
@@ -40,7 +40,7 @@ export function validarPaso(p: PasoElevado): void {
   }
 }
 
-export const comandoDePaso = (p: PasoElevado): string => [p.programa, ...p.args].join(' ');
+export const comandoDePaso = (p: PasoElevado): string => [p.archivo, ...p.args].join(' ');
 
 /** Script que corre ELEVADO. `limiteUnixMs`: si el permiso se contestó después, no hace nada. */
 export function scriptPasos(pasos: readonly PasoElevado[], limiteUnixMs: number | null): string {
@@ -55,7 +55,7 @@ export function scriptPasos(pasos: readonly PasoElevado[], limiteUnixMs: number 
       : [
           `if ([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() -gt ${Math.floor(limiteUnixMs)}) { exit ${SALIDA_COPIA.vencido} }`,
         ]),
-    // Solo .NET: el programa sale de la carpeta del sistema que da la API, se espera su final y
+    // Solo .NET: el archivo sale de la carpeta del sistema que da la API, se espera su final y
     // se compara su código con los aceptados. Una excepción (no se pudo lanzar) cuenta como fallo.
     'function Invoke-PasoWolf([string]$f, [string]$a, [int[]]$ok) {',
     '  try {',
@@ -70,7 +70,7 @@ export function scriptPasos(pasos: readonly PasoElevado[], limiteUnixMs: number 
     '}',
     ...pasos.map(
       (p, i) =>
-        `if (-not (Invoke-PasoWolf ${literalPowerShell(p.programa)} ${literalPowerShell(p.args.join(' '))} @(${(p.ok ?? [0]).join(', ')}))) { exit ${BASE_SALIDA_PASO + i} }`,
+        `if (-not (Invoke-PasoWolf ${literalPowerShell(p.archivo)} ${literalPowerShell(p.args.join(' '))} @(${(p.ok ?? [0]).join(', ')}))) { exit ${BASE_SALIDA_PASO + i} }`,
     ),
     'exit 0',
   ].join('\n');
