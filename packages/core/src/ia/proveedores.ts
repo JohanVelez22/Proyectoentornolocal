@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { IDS_AGENTE, type IdAgente } from '../agentes/idsAgente';
 import { esErrorWolf, type CodigoError, type DatosErrorWolf } from '../errores';
+import type { TipoImagenChat } from '../chat/limites';
 import { clienteAnthropic } from './clienteAnthropic';
 import { clienteGemini } from './clienteGemini';
 import { clienteOpenAi } from './clienteOpenAi';
@@ -295,10 +296,6 @@ export interface RespuestaMensajeIa {
   /** El proveedor cortó la respuesta por el tope de longitud (solo `chat`). */
   cortada?: boolean;
 }
-
-/** Tipos de imagen que se aceptan en el Chat (G3c). */
-export const TIPOS_IMAGEN_CHAT = ['image/png', 'image/jpeg', 'image/webp'] as const;
-export type TipoImagenChat = (typeof TIPOS_IMAGEN_CHAT)[number];
 
 /** Una imagen adjunta: los bytes ya en base64 (sin el prefijo `data:`). */
 export interface ImagenChatIa {

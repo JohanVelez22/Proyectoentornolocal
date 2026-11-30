@@ -147,6 +147,7 @@ export * from './telegram/ordenes';
 export * from './telegram/servicio';
 export * from './chat/almacen';
 export * from './chat/guardia';
+export * from './chat/limites';
 export * from './chat/servicio';
 export * from './lobo/asistente';
 export * from './lobo/localesIa';

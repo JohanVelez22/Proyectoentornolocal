@@ -39,4 +39,10 @@ export {
   saludPorcentaje,
   vidaRestanteEstimada,
 } from './discos/puntuacion';
+export {
+  MAX_BYTES_IMAGEN,
+  MAX_IMAGENES_CHAT,
+  MAX_TEXTO_CHAT,
+  TIPOS_IMAGEN_CHAT,
+} from './chat/limites';
 export { ancla as anclaManual, buscarSecciones, trocearManual } from './lobo/manual';

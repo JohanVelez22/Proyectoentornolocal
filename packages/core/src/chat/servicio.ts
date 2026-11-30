@@ -21,7 +21,6 @@ import type { FetchIa } from '../ia/http';
 import {
   crearClienteIa,
   TIPOS_CON_CLAVE,
-  TIPOS_IMAGEN_CHAT,
   urlBaseDe,
   type ComboIa,
   type ConfigProveedorIa,
@@ -30,15 +29,14 @@ import {
 } from '../ia/proveedores';
 import { esProveedorLocal, elegirModeloLocal, NOMBRES_IDIOMA_IA } from '../lobo/asistente';
 import type { EstadoLocales, LocalDetectado } from '../lobo/localesIa';
+import { MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT, TIPOS_IMAGEN_CHAT } from './limites';
 import { AlmacenChat, type Conversacion, type ResumenConversacion } from './almacen';
 import { buscarSecretos, quitarSecretos, type HallazgoSecreto } from './guardia';
 
-export const MAX_TEXTO_CHAT = 20_000;
-export const MAX_IMAGENES_CHAT = 4;
-export const MAX_BYTES_IMAGEN = 5 * 1024 * 1024;
 const MAX_BYTES_IMAGENES_TOTAL = 15 * 1024 * 1024;
 /** Lo que se reenvía de la conversación anterior (caracteres): lo más viejo se descarta primero. */
 export const MAX_CONTEXTO_CHAT = 120_000;
+export { MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT };
 export const MAX_SIMULTANEAS_CHAT = 3;
 const MAX_TOKENS_CHAT = 4096;
 const PLAZO_LOCAL_MS = 120_000;

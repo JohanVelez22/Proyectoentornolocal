@@ -1,5 +1,6 @@
 import type { EstadoActualizador } from './actualizador/tipos';
 import type { Aviso } from './avisos/avisos';
+import type { EventoChat } from './chat/servicio';
 import type { EstadoTelegram } from './telegram/servicio';
 import type { LineasContenedor } from './contenedores/contenedores';
 import type { MotorBd } from './bd/env';
@@ -106,6 +107,8 @@ export type EventosNucleo = {
   'aviso:inicio': string;
   /** Un aviso nuevo en el centro de avisos (ya con id, fecha y sin leer). */
   'aviso:nuevo': Aviso;
+  /** Chat libre (G3c): el comienzo, el modelo que responde y cada trozo de texto de una respuesta. */
+  'chat:flujo': EventoChat;
   /** Telegram (G3t): cambió la conexión, el chat, los pendientes o las preferencias (sin el token). */
   'telegram:estado': EstadoTelegram;
   /** El usuario hizo clic en la notificación nativa de este aviso: la interfaz navega a su acción. */
