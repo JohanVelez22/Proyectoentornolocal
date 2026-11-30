@@ -1,24 +1,25 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import type { EstadoLobo } from '../../shared/api';
 import { api } from '../api';
 import { textos } from '../i18n';
 import {
   leerOpcion,
   usoDelModelo,
+  type EstadoModelos,
   valorOpcion,
   type SeleccionModeloIa,
 } from '../utilidades/selectorModelo';
 
 /**
- * Selector de modelo de IA (G1c), reutilizable: lo usa Lobo y lo usará el Chat. Muestra «Automático»
- * (el primer modelo local disponible), los modelos locales detectados (Ollama y LM Studio) y los
- * proveedores configurados, marcando con «Nube» los que sacan la pregunta del equipo. Debajo dice
+ * Selector de modelo de IA (G1c), reutilizable: lo usan Zen-Pas y el Chat. Muestra «Automático»
+ * (el primer modelo local disponible), los modelos locales detectados (Ollama y LM Studio), los
+ * proveedores configurados y, en el Chat, los combos, marcando con «Nube» los que sacan el texto del
+ * equipo y con «visión» los que admiten imágenes. Debajo dice
  * qué se está usando y, si no hay modelo, qué falta con un botón a IA › Local. No decide nada de
  * seguridad: el aviso de la nube y su confirmación siguen en quien lo usa.
  */
 const props = defineProps<{
-  estado: EstadoLobo | null;
+  estado: EstadoModelos | null;
   modelValue: SeleccionModeloIa;
   deshabilitado?: boolean;
   idControl?: string;
@@ -71,6 +72,10 @@ watch(
   () => void cargarMarcas((props.estado?.locales ?? []).map((l) => l.modelo)),
   { immediate: true },
 );
+const combos = computed(() => props.estado?.combos ?? []);
+/** El proveedor (del estado del Chat) dice si admite imágenes; en el de Zen-Pas no existe. */
+const conVision = (p: unknown): boolean => (p as { vision?: boolean }).vision === true;
+const marcaVision = (p: unknown): string => (conVision(p) ? ` · ${t.vision}` : '');
 const nube = computed(() => (props.estado?.proveedores ?? []).filter((p) => p.sale));
 const propios = computed(() => (props.estado?.proveedores ?? []).filter((p) => !p.sale));
 const uso = computed(() => usoDelModelo(props.modelValue, props.estado));
@@ -111,12 +116,19 @@ function alElegir(e: Event): void {
           :key="p.id"
           :value="valorOpcion({ tipo: 'proveedor', id: p.id })"
         >
-          {{ p.nombre }}{{ p.modelo ? ` · ${p.modelo}` : '' }}
+          {{ p.nombre }}{{ p.modelo ? ` · ${p.modelo}` : '' }}{{ marcaVision(p) }}
         </option>
       </optgroup>
       <optgroup v-if="nube.length" :label="t.grupoNube">
         <option v-for="p in nube" :key="p.id" :value="valorOpcion({ tipo: 'proveedor', id: p.id })">
-          {{ p.nombre }}{{ p.modelo ? ` · ${p.modelo}` : '' }} · {{ t.nubeEtiqueta }}
+          {{ p.nombre }}{{ p.modelo ? ` · ${p.modelo}` : '' }} · {{ t.nubeEtiqueta
+          }}{{ marcaVision(p) }}
+        </option>
+      </optgroup>
+      <optgroup v-if="combos.length" :label="t.grupoCombos">
+        <option v-for="c in combos" :key="c.id" :value="valorOpcion({ tipo: 'combo', id: c.id })">
+          {{ c.nombre }} · {{ t.comboEtiqueta }}{{ c.sale ? ` · ${t.nubeEtiqueta}` : ''
+          }}{{ marcaVision(c) }}
         </option>
       </optgroup>
     </select>

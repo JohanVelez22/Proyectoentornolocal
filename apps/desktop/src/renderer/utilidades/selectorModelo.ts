@@ -1,4 +1,4 @@
-import type { EstadoLobo } from '../../shared/api';
+import type { ComboChat, EstadoLobo } from '../../shared/api';
 
 /**
  * Selector de modelo de IA (G1c), compartido por Lobo y, más adelante, por el Chat. Funciones puras:
@@ -7,7 +7,12 @@ import type { EstadoLobo } from '../../shared/api';
 export type SeleccionModeloIa =
   | { tipo: 'auto' }
   | { tipo: 'local'; motor: 'ollama' | 'lmstudio'; modelo: string }
-  | { tipo: 'proveedor'; id: string };
+  | { tipo: 'proveedor'; id: string }
+  /** Solo en el Chat: un combo (proveedor principal y respaldos). */
+  | { tipo: 'combo'; id: string };
+
+/** El estado de Zen-Pas, o el del Chat (que además trae combos y la visión de cada modelo). */
+export type EstadoModelos = EstadoLobo & { combos?: ComboChat[] };
 
 export const SELECCION_AUTO: SeleccionModeloIa = { tipo: 'auto' };
 
@@ -15,19 +20,22 @@ export const SELECCION_AUTO: SeleccionModeloIa = { tipo: 'auto' };
 export function valorOpcion(s: SeleccionModeloIa): string {
   if (s.tipo === 'auto') return 'auto';
   if (s.tipo === 'local') return `local:${s.motor}:${s.modelo}`;
+  if (s.tipo === 'combo') return `combo:${s.id}`;
   return `prov:${s.id}`;
 }
 
 export function leerOpcion(valor: string): SeleccionModeloIa {
   if (valor.startsWith('prov:')) return { tipo: 'proveedor', id: valor.slice(5) };
+  if (valor.startsWith('combo:')) return { tipo: 'combo', id: valor.slice(6) };
   const m = /^local:(ollama|lmstudio):(.+)$/.exec(valor);
   if (m) return { tipo: 'local', motor: m[1] as 'ollama' | 'lmstudio', modelo: m[2]! };
   return SELECCION_AUTO;
 }
 
 /** ¿La elección sigue existiendo en lo que hay ahora? Si no, vuelve a «Automático». */
-export function seleccionVigente(s: SeleccionModeloIa, e: EstadoLobo | null): SeleccionModeloIa {
+export function seleccionVigente(s: SeleccionModeloIa, e: EstadoModelos | null): SeleccionModeloIa {
   if (!e) return s;
+  if (s.tipo === 'combo') return (e.combos ?? []).some((c) => c.id === s.id) ? s : SELECCION_AUTO;
   if (s.tipo === 'local') {
     return (e.locales ?? []).some((l) => l.motor === s.motor && l.modelo === s.modelo)
       ? s
@@ -48,8 +56,14 @@ export interface UsoModelo {
   problema: ProblemaModelo | null;
 }
 
-export function usoDelModelo(s: SeleccionModeloIa, e: EstadoLobo | null): UsoModelo {
+export function usoDelModelo(s: SeleccionModeloIa, e: EstadoModelos | null): UsoModelo {
   if (!e) return { usando: null, problema: null };
+  if (s.tipo === 'combo') {
+    const c = (e.combos ?? []).find((x) => x.id === s.id);
+    return c
+      ? { usando: { nombre: c.nombre, modelo: null, local: !c.sale }, problema: null }
+      : { usando: null, problema: null };
+  }
   if (s.tipo === 'proveedor') {
     const p = e.proveedores.find((x) => x.id === s.id);
     return p
@@ -86,12 +100,18 @@ export function usoDelModelo(s: SeleccionModeloIa, e: EstadoLobo | null): UsoMod
   return { usando: null, problema: e.ollama === 'apagado' ? 'ollamaApagado' : 'sinModelos' };
 }
 
-const CLAVE_ALMACEN = 'wolfcore.modeloIa.lobo';
+/** Dónde se recuerda la elección de Zen-Pas y la del Chat (cada una la suya). */
+export const CLAVE_ALMACEN_LOBO = 'wolfcore.modeloIa.lobo';
+export const CLAVE_ALMACEN_CHAT = 'wolfcore.modeloIa.chat';
 
 /** La elección se recuerda por persona en este equipo (nunca nada secreto): sin almacén, «Automático». */
-export function cargarSeleccion(almacen: Pick<Storage, 'getItem'> | null): SeleccionModeloIa {
+export function cargarSeleccion(
+  almacen: Pick<Storage, 'getItem'> | null,
+  clave: string = CLAVE_ALMACEN_LOBO,
+  conCombos = false,
+): SeleccionModeloIa {
   try {
-    const crudo = almacen?.getItem(CLAVE_ALMACEN);
+    const crudo = almacen?.getItem(clave);
     if (!crudo) return SELECCION_AUTO;
     const o = JSON.parse(crudo) as Record<string, unknown>;
     if (
@@ -103,6 +123,8 @@ export function cargarSeleccion(almacen: Pick<Storage, 'getItem'> | null): Selec
     }
     if (o.tipo === 'proveedor' && typeof o.id === 'string')
       return { tipo: 'proveedor', id: o.id.slice(0, 40) };
+    if (conCombos && o.tipo === 'combo' && typeof o.id === 'string')
+      return { tipo: 'combo', id: o.id.slice(0, 40) };
   } catch {
     /* almacén ilegible: Automático */
   }
@@ -112,9 +134,10 @@ export function cargarSeleccion(almacen: Pick<Storage, 'getItem'> | null): Selec
 export function guardarSeleccion(
   almacen: Pick<Storage, 'setItem'> | null,
   s: SeleccionModeloIa,
+  clave: string = CLAVE_ALMACEN_LOBO,
 ): void {
   try {
-    almacen?.setItem(CLAVE_ALMACEN, JSON.stringify(s));
+    almacen?.setItem(clave, JSON.stringify(s));
   } catch {
     /* sin almacén: no se recuerda */
   }

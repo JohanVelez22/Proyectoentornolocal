@@ -3676,6 +3676,9 @@ export const nlExtra: TextosParciales = {
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
   lobo: {
+    abrirEnChat: 'Openen in Chat',
+    abrirEnChatAyuda:
+      'Zen-Pas beantwoordt alleen vragen over WolfCore Dev. Je kunt deze vraag stellen in de Chat, die het programma en je projecten niet ziet.',
     fijas: {
       saludo:
         'Hallo! Ik ben Zen-Pas, de assistent van WolfCore Dev. Ik kan uitleggen hoe u de app gebruikt, wat een fout of waarschuwing betekent en verbeteringen voorstellen. Waarmee kan ik helpen?',
@@ -3777,6 +3780,9 @@ export const nlExtra: TextosParciales = {
     elegirPhp: (dominio: string) => `PHP voor ${dominio} kiezen →`,
   },
   selectorModelo: {
+    vision: 'beeld',
+    grupoCombos: 'Combo’s (meerdere providers met reserve)',
+    comboEtiqueta: 'Combo',
     etiqueta: 'Model',
     automatico: 'Automatisch (eerste beschikbare lokale model)',
     grupoLocal: 'Op deze computer',
@@ -3912,5 +3918,83 @@ export const nlExtra: TextosParciales = {
         descripcion: 'Node · create-vite',
       },
     },
+  },
+  chat: {
+    pestana: 'Chat',
+    lista: 'Gesprekken',
+    nueva: 'Nieuw gesprek',
+    listaVacia: 'Er zijn nog geen gesprekken. Schrijf je eerste bericht.',
+    sinTitulo: 'Gesprek zonder titel',
+    renombrar: 'Hernoemen',
+    renombrarTitulo: 'Naam van het gesprek',
+    borrar: 'Verwijderen',
+    borrarTitulo: 'Dit gesprek verwijderen?',
+    borrarTexto:
+      '‘{titulo}’ wordt van deze computer verwijderd. Dit kan niet ongedaan worden gemaakt.',
+    borrarTodo: 'Alles verwijderen',
+    borrarTodoTitulo: 'De hele chatgeschiedenis verwijderen?',
+    borrarTodoTexto:
+      'Alle gesprekken worden van deze computer verwijderd. Dit kan niet ongedaan worden gemaakt.',
+    cancelar: 'Annuleren',
+    cerrar: 'Sluiten',
+    exportar: 'Exporteren naar .md',
+    exportado: 'Gesprek geëxporteerd.',
+    exportadoEl: 'Geëxporteerd uit WolfCore Dev op',
+    con: 'met',
+    usted: 'U',
+    modelo: 'Model',
+    sinAcceso:
+      'Deze chat ziet je programma, projecten of bestanden niet: alleen wat je hier typt, plakt of bijvoegt.',
+    vacioTitulo: 'Praat over alles wat je wilt',
+    vacioTexto:
+      'Kies hierboven een model en schrijf je bericht. Je kunt tekst plakken of, met een model met beeldherkenning, een afbeelding bijvoegen.',
+    sug1: 'Leg een concept uit met een eenvoudig voorbeeld',
+    sug2: 'Help me een formele e-mail te schrijven',
+    sug3: 'Controleer en verbeter deze tekst:',
+    sug4: 'Geef me ideeën voor een klein project',
+    escribir: 'Schrijf je bericht…',
+    enviar: 'Verzenden',
+    detener: 'Stoppen',
+    reintentar: 'Opnieuw proberen',
+    copiar: 'Kopiëren',
+    copiado: 'Gekopieerd',
+    copiarCodigo: 'Code kopiëren',
+    codigo: 'code',
+    atajo: 'Enter verzendt · Shift+Enter voegt een regeleinde toe',
+    pensando: 'Aan het denken…',
+    razonamiento: 'Redenering van het model',
+    incompleta: 'Het antwoord is gestopt voordat het klaar was.',
+    cortada: 'Het antwoord is afgekapt door de lengtelimiet van de provider.',
+    respondioRespaldo: 'De reserve van de combo heeft geantwoord.',
+    enEsteEquipo: 'Op deze computer',
+    saleDelEquipo: 'Cloud: de tekst verlaat de computer',
+    adjuntar: 'Afbeelding bijvoegen',
+    sinVision:
+      'Dit model ondersteunt geen afbeeldingen. Kies een model met het label «beeld» om ze bij te voegen.',
+    imagenTipo: 'Alleen PNG-, JPEG- of WebP-afbeeldingen worden geaccepteerd.',
+    imagenTamano: 'De afbeelding is groter dan {mb} MB.',
+    imagenMaximo: 'Per bericht zijn maximaal {n} afbeeldingen toegestaan.',
+    imagenesMax: 'Maximaal {n} afbeeldingen van elk {mb} (PNG, JPEG of WebP).',
+    imagenesEnviadas: 'Verzonden afbeeldingen: {n} (niet opgeslagen in de geschiedenis).',
+    quitarImagen: 'Afbeelding verwijderen',
+    secretosTitulo: 'Je bericht lijkt sleutels of geheimen te bevatten',
+    secretosTexto:
+      'Wat je computer verlaat, kun je niet terughalen. Je kunt het vóór het verzenden uit het bericht halen of het bewust ongewijzigd verzenden.',
+    secretosNota:
+      'Het kan een vals alarm zijn (bijvoorbeeld een lange id). De geschiedenis slaat nooit sleutels op: ze worden bij het opslaan afgeschermd.',
+    secretoClave: 'Sleutel of token',
+    secretoRotulado: 'Wachtwoord of geheime waarde',
+    secretoPrivada: 'Privésleutel',
+    secretoOpaca: 'Verdachte lange tekenreeks',
+    secretoLargo: '{n} tekens',
+    quitarYEnviar: 'Verwijderen en verzenden',
+    enviarAsi: 'Ongewijzigd verzenden',
+    nubeTitulo: 'Dit bericht verlaat je computer',
+    nubeTexto:
+      'Wat je in deze chat schrijft (en de afbeeldingen) wordt via internet naar {proveedores} gestuurd. De provider kan het bewaren en het gebruik kan geld kosten, afhankelijk van je abonnement. Wil je dat niet, kies dan een lokaal model.',
+    nubeNota:
+      'Je wordt maar één keer per provider gevraagd. Je kunt de melding op elk moment intrekken.',
+    nubeAceptar: 'Begrepen, doorgaan',
+    nubeRevocar: 'Cloudmelding intrekken',
   },
 };

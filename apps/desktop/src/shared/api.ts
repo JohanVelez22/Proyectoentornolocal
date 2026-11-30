@@ -313,6 +313,9 @@ import type {
   EstadoActualizador,
   EstadoLobo,
   EstadoChat,
+  ComboChat,
+  LocalChat,
+  ProveedorChat,
   Conversacion,
   ResumenConversacion,
   HallazgoSecreto,
@@ -326,6 +329,9 @@ import type {
 } from '@pel/core';
 export type { EstadoLobo, ResultadoLobo, FuenteLobo, RutaLobo };
 export type {
+  ComboChat,
+  LocalChat,
+  ProveedorChat,
   EstadoChat,
   Conversacion,
   ResumenConversacion,

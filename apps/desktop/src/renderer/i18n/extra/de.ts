@@ -3720,6 +3720,9 @@ export const deExtra: TextosParciales = {
   },
   /** Respaldo cifrado en una carpeta sincronizada (F9). */
   lobo: {
+    abrirEnChat: 'Im Chat öffnen',
+    abrirEnChatAyuda:
+      'Zen-Pas antwortet nur zu WolfCore Dev. Sie können diese Frage im Chat stellen, der weder das Programm noch Ihre Projekte sieht.',
     fijas: {
       saludo:
         'Hallo! Ich bin Zen-Pas, der Assistent von WolfCore Dev. Ich kann Ihnen erklären, wie die App funktioniert, was ein Fehler oder eine Warnung bedeutet, und Verbesserungen vorschlagen. Wie kann ich helfen?',
@@ -3821,6 +3824,9 @@ export const deExtra: TextosParciales = {
     elegirPhp: (dominio: string) => `PHP für ${dominio} wählen →`,
   },
   selectorModelo: {
+    vision: 'Bild',
+    grupoCombos: 'Combos (mehrere Anbieter mit Ersatz)',
+    comboEtiqueta: 'Combo',
     etiqueta: 'Modell',
     automatico: 'Automatisch (erstes verfügbares lokales Modell)',
     grupoLocal: 'Auf diesem Computer',
@@ -3956,5 +3962,83 @@ export const deExtra: TextosParciales = {
         descripcion: 'Node · create-vite',
       },
     },
+  },
+  chat: {
+    pestana: 'Chat',
+    lista: 'Unterhaltungen',
+    nueva: 'Neue Unterhaltung',
+    listaVacia: 'Es gibt noch keine Unterhaltungen. Schreiben Sie Ihre erste Nachricht.',
+    sinTitulo: 'Unterhaltung ohne Titel',
+    renombrar: 'Umbenennen',
+    renombrarTitulo: 'Name der Unterhaltung',
+    borrar: 'Löschen',
+    borrarTitulo: 'Diese Unterhaltung löschen?',
+    borrarTexto:
+      '„{titulo}“ wird von diesem Computer gelöscht. Das lässt sich nicht rückgängig machen.',
+    borrarTodo: 'Alles löschen',
+    borrarTodoTitulo: 'Den gesamten Chat-Verlauf löschen?',
+    borrarTodoTexto:
+      'Alle Unterhaltungen werden von diesem Computer gelöscht. Das lässt sich nicht rückgängig machen.',
+    cancelar: 'Abbrechen',
+    cerrar: 'Schließen',
+    exportar: 'Als .md exportieren',
+    exportado: 'Unterhaltung exportiert.',
+    exportadoEl: 'Exportiert aus WolfCore Dev am',
+    con: 'mit',
+    usted: 'Sie',
+    modelo: 'Modell',
+    sinAcceso:
+      'Dieser Chat sieht weder Ihr Programm noch Ihre Projekte oder Dateien: nur das, was Sie hier eingeben, einfügen oder anhängen.',
+    vacioTitulo: 'Sprechen Sie über alles, was Sie möchten',
+    vacioTexto:
+      'Wählen Sie oben ein Modell und schreiben Sie Ihre Nachricht. Sie können Text einfügen oder mit einem Modell mit Bildverständnis ein Bild anhängen.',
+    sug1: 'Erkläre mir ein Konzept mit einem einfachen Beispiel',
+    sug2: 'Hilf mir, eine formelle E-Mail zu schreiben',
+    sug3: 'Prüfe und verbessere diesen Text:',
+    sug4: 'Gib mir Ideen für ein kleines Projekt',
+    escribir: 'Schreiben Sie Ihre Nachricht …',
+    enviar: 'Senden',
+    detener: 'Stopp',
+    reintentar: 'Erneut versuchen',
+    copiar: 'Kopieren',
+    copiado: 'Kopiert',
+    copiarCodigo: 'Code kopieren',
+    codigo: 'Code',
+    atajo: 'Eingabe sendet · Umschalt+Eingabe fügt einen Zeilenumbruch ein',
+    pensando: 'Denkt nach …',
+    razonamiento: 'Überlegungen des Modells',
+    incompleta: 'Die Antwort wurde vor dem Ende gestoppt.',
+    cortada: 'Die Antwort wurde durch das Längenlimit des Anbieters abgeschnitten.',
+    respondioRespaldo: 'Das Ersatzmodell des Combos hat geantwortet.',
+    enEsteEquipo: 'Auf diesem Computer',
+    saleDelEquipo: 'Cloud: Der Text verlässt den Computer',
+    adjuntar: 'Bild anhängen',
+    sinVision:
+      'Dieses Modell unterstützt keine Bilder. Wählen Sie eines mit Bildverständnis (Kennzeichnung „Bild“), um sie anzuhängen.',
+    imagenTipo: 'Es werden nur PNG-, JPEG- oder WebP-Bilder akzeptiert.',
+    imagenTamano: 'Das Bild ist größer als {mb} MB.',
+    imagenMaximo: 'Pro Nachricht sind bis zu {n} Bilder erlaubt.',
+    imagenesMax: 'Bis zu {n} Bilder mit je {mb} (PNG, JPEG oder WebP).',
+    imagenesEnviadas: 'Gesendete Bilder: {n} (werden nicht im Verlauf gespeichert).',
+    quitarImagen: 'Bild entfernen',
+    secretosTitulo: 'Ihre Nachricht scheint Schlüssel oder Geheimnisse zu enthalten',
+    secretosTexto:
+      'Was Ihren Computer verlässt, lässt sich nicht zurückholen. Sie können es vor dem Senden aus der Nachricht entfernen oder bewusst unverändert senden.',
+    secretosNota:
+      'Es kann ein Fehlalarm sein (zum Beispiel eine lange Kennung). Der Verlauf speichert nie Schlüssel: Sie werden beim Speichern unkenntlich gemacht.',
+    secretoClave: 'Schlüssel oder Token',
+    secretoRotulado: 'Passwort oder geheimer Wert',
+    secretoPrivada: 'Privater Schlüssel',
+    secretoOpaca: 'Verdächtig lange Zeichenfolge',
+    secretoLargo: '{n} Zeichen',
+    quitarYEnviar: 'Entfernen und senden',
+    enviarAsi: 'Unverändert senden',
+    nubeTitulo: 'Diese Nachricht verlässt Ihren Computer',
+    nubeTexto:
+      'Was Sie in diesem Chat schreiben (und die Bilder), wird über das Internet an {proveedores} gesendet. Der Anbieter kann es speichern, und die Nutzung kann je nach Tarif Kosten verursachen. Wenn Sie das nicht möchten, wählen Sie ein lokales Modell.',
+    nubeNota:
+      'Die Frage erscheint nur einmal pro Anbieter. Sie können die Zustimmung jederzeit widerrufen.',
+    nubeAceptar: 'Verstanden, fortfahren',
+    nubeRevocar: 'Cloud-Hinweis widerrufen',
   },
 };
