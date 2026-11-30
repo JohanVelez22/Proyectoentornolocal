@@ -263,6 +263,67 @@ Del plan de etapas (`docs/superpowers/roadmap/2026-11-19-plan-etapas.md`) más l
   - pgvector multibase y herencia desde `template1` contra un PostgreSQL real;
   - revisión nativa de los textos nuevos en los 18 idiomas no base (los 12 anteriores y los 6 de F6).
 
+### 4.2b Pendientes de la Etapa G (plan restante, tras la ronda del usuario sobre G1)
+
+Orden final: **G1c → G2 → G3 → G4 → G5 → versión 0.1 probada en otro equipo → Etapa E.** Método: reproducir el caso exacto, prueba que falle, arreglo, revisión opus donde haya riesgo, un solo escritor; lo reservado solo con el «sí» del usuario.
+
+**1b. Más hallazgos**
+
+- Fuentes: selector de Nerd Fonts con vista previa (FiraCode, JetBrainsMono, CascadiaCode, Hack, Meslo…) desde el release oficial con huella; detectar las instaladas y permitir quitar las de usuario (sin administrador).
+- Proyecto: unificar el estilo de los botones («Repositorio» y «Agregar proceso» sin el borde gris de «Traer cambios» e «Instalar dependencias»).
+- «Abrir en el editor» no abre: reproducir; detectar editores (VS Code, Cursor, Windsurf, PhpStorm, Sublime, Notepad++, Zed…), elegir al abrir, predeterminado en Ajustes y aviso claro si no hay.
+- Versiones: rediseño en lista por rama (instalado arriba y destacado, disponibles compactas, botones coherentes, sin huecos).
+- Plantillas de proyecto personalizadas: crear, editar y borrar.
+- «Carpeta vigilada»: texto simple con ejemplo y botón «Elegir carpeta».
+- Ayuda debajo de Ajustes en la barra lateral.
+- Acerca de: resumen, créditos y licencias de terceros, enlaces al manual y al repositorio, versión.
+- SemVer 0.1.0, 0.1.1… con notas de versión; probar el actualizador de punta a punta con un servidor local de prueba y una clave Ed25519 de prueba generada en el test (nunca en el repositorio): firma válida, firma alterada y descarga cortada. La clave real y la publicación siguen siendo del usuario.
+
+**2. UX**
+
+- Inicio: quitar la tarjeta de espacio; el icono de disco abre un desplegable como el de memoria (estadísticas animadas, «Limpiar» estilo CCleaner con categorías, casillas, barra animada y resumen liberado, y acceso a Salud); hoy limpiar no hace nada y hay que arreglarlo.
+- Botón de tema de vuelta en la cabecera.
+- «Volver» contextual al mismo paso («← Volver a la guía de HTTP») y mover el tooltip «Atrás» que tapa contenido.
+- Buscador global más compacto y contraíble a lupa (Ctrl+K).
+- Proyecto nuevo: plantillas por categoría (Frontend, Backend, Estático), «Mi plantilla» desde una carpeta (sin .env, vendor ni node_modules, con guardia de secretos) y elegir terminal con predeterminada.
+- Auditar base: «Contraseñas débiles» visible y el resto en «Avanzado».
+- Túneles: mostrar el proyecto de cada uno y guía de túneles manuales con cloudflared y ngrok para carpetas y FTP (honestidad sobre TCP).
+- Agentes/asistentes conectados: «Conectado» y «Desconectar».
+- IA nube: formulario en lenguaje simple, detalles en «Avanzado», modelo vacío = predeterminado del proveedor, Ollama como proveedor y plantillas de proveedor exportables sin claves.
+- Combos estilo OmniRoute: prioridad, más rápida por latencia medida, respaldo por cuelgue con tope y rotación; indicador de salud por proveedor.
+- Reglas: editar en la app y reconocer CLAUDE.md, AGENTS.md, .cursorrules, copilot-instructions.md, GEMINI.md y .windsurfrules.
+- IA local: etiquetas por equipo (Recomendado, Liviano, Equilibrado, Pesado, Difícil en este equipo) y capacidades (visión, herramientas, razonamiento, código, embeddings, contexto largo).
+
+**3. Nuevo y retirado**
+
+- Quitar «Simular región».
+- Equipos de la red local (estilo Advanced IP Scanner): solo la /24 propia en red privada con la guardia de Mi red; solo lectura y con tope de velocidad.
+- Guía de prompts con selector de sistema (Windows, Linux, macOS) y pasos de Oh My Posh, Oh My Zsh y Oh My Bash.
+- WSL guiado: detectar estado, abrir las características de Windows o `wsl --install` elevado con «sí», y avisar del reinicio.
+- Home a Pro según lo acordado (clave genérica oficial, «sí», administrador, avisos, punto de restauración; nunca KMS).
+- G1c: Telegram y renombrar el asistente a «Zen-Pas».
+- Chat libre (aprobado, va en G2): pestaña «Chat» en IA con cualquier modelo configurado, sin acceso al programa ni a proyectos, con guardia de secretos, aviso de que la nube saca los datos del equipo, historial local borrable y exportable a .md, y botón «Abrir en el Chat» desde el asistente. Revisión opus.
+
+**G4 Asistente multimodal (aprobado; después de G3)**
+
+- Imágenes en el asistente y el Chat si el modelo tiene visión (Gemma 3, Qwen2.5-VL, LLaVA o nube elegida); aviso claro si no.
+- Audio: notas de voz transcritas en local con whisper.cpp (el audio no sale del equipo) y respuesta hablada opcional con Piper.
+- Control por voz solo con «mantener para hablar» (nunca micrófono siempre abierto, indicador visible); consultas directas; acciones que cambian algo con confirmación en pantalla; nunca lo reservado por voz; intención a una lista cerrada de acciones.
+- Telegram: fotos y notas de voz procesadas en local, solo el chat permitido, confirmación por mensaje que caduca a los 60 s; revisión opus.
+- Sin GPU: aviso honesto del tiempo de transcripción.
+
+**G5 Compatibilidad y cierre (después de G4; última antes de la Etapa E)**
+
+- Apache con .htaccess: elegir nginx o Apache por sitio (binario oficial con huella).
+- Versiones antiguas (PHP 5.6–7.4, MySQL 5.7, MariaDB y Node LTS antiguos) tras el interruptor «Mostrar versiones antiguas (sin soporte)», apagado por defecto; fuentes oficiales con huella y aviso de que no reciben parches.
+- WordPress ligero como plantilla (latest.zip verificando su suma publicada, base y usuario propios, wp-config.php con salts aleatorios, sitio .test, WP-CLI opcional).
+- Terminal integrada (xterm.js y node-pty con versión fijada): pestañas por proyecto, shell elegible o terminal externa, nunca hereda tokens de WolfCore; revisión opus.
+- Windows Sandbox: detectar la función, activarla con administrador y «sí», generar el .wsb y lanzarlo.
+- FTP de prueba por túnel: revisión opus, solo sitio vacío y «sí», con aviso de que FTP va en claro.
+- Pruebas por sitio: botón que corre PHPUnit, Pest, pytest o Jest según detecte.
+- Pulido técnico: restos de CA, FTP y restauración; revisión de traducciones.
+- Caddy como tercera opción de servidor por sitio; FrankenPHP/Octane como receta de Laravel; Meilisearch, RabbitMQ y Reverb como servicios de un clic (binarios oficiales con huella, solo 127.0.0.1, credenciales aleatorias guardadas como las demás, botón para escribir sus variables en el .env con vista previa). Todo tras el catálogo opcional: nada se descarga si no se elige.
+
 ### 4.3 Etapa E (multiplataforma, al final)
 
 Aplazada por decisión del usuario (2026-11-26). El desglose está en el plan de etapas:
