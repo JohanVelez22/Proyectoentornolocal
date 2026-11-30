@@ -4141,6 +4141,13 @@ export const es = {
   },
 
   herramientas: {
+    registroPasos: {
+      titulo: 'Qué se ejecutó',
+      ok: 'Bien',
+      fallo: 'Falló',
+      noEjecutado: 'No se ejecutó',
+      desconocido: 'Se desconoce',
+    },
     promptTerminal: {
       intro:
         'Un «prompt» es la línea donde escribe sus comandos. Con Oh My Posh, Oh My Zsh u Oh My Bash se ve con colores, iconos y datos de Git. Elija su sistema y siga los pasos: los comandos son los oficiales y usted los pega en su terminal; esta guía no ejecuta nada por su cuenta.',
@@ -4251,12 +4258,83 @@ export const es = {
         'Cualquier usuario del servidor podría modificarlo: evite dar escritura a «otros».',
     },
     wsl: {
+      comprobar: 'Comprobar de nuevo',
+      rebTitulo: 'Hace falta reiniciar',
+      rebTexto:
+        'Windows necesita reiniciar para terminar de activar WSL. Guarde su trabajo antes. WolfCore Dev no reinicia nada por su cuenta.',
+      rebMasTarde: 'Reiniciar más tarde',
+      rebAhora: 'Reiniciar ahora…',
+      rebRecordatorio: 'De acuerdo: reinicie cuando pueda. WSL no funcionará hasta entonces.',
+      rebDlgTitulo: 'Reiniciar el equipo',
+      rebDlgTexto:
+        'El equipo se reiniciará en 60 segundos. Guarde y cierre su trabajo ahora. Mientras tanto puede cancelarlo desde aquí.',
+      rebDlgBoton: 'Reiniciar en 60 segundos',
+      rebProgramado: 'Reinicio programado en 60 segundos.',
+      rebCancelar: 'Cancelar reinicio',
+      rebCancelado: 'Reinicio cancelado.',
+      listoTitulo: 'WSL listo',
+      listoTexto:
+        'WSL está instalado y funciona. Puede abrir una terminal dentro de una distribución.',
+      listoSinDistro:
+        'WSL funciona, pero no tiene ninguna distribución. Elija una en el paso 2 y pulse «Instalar WSL…».',
+      listoPrimera:
+        'Si acaba de instalar una distribución y no aparece en la lista, ábrala una vez desde el menú Inicio (por ejemplo «Ubuntu») para terminar su configuración con un usuario y una contraseña.',
+      paso2Intro:
+        'Elija qué instalar. Solo después de que usted lo confirme, WolfCore Dev ejecuta «wsl.exe --install» con permisos de administrador. También puede activar las características usted mismo desde Windows.',
+      queInstalar: 'Qué instalar',
+      soloMotor: 'Solo WSL, sin distribución (la elijo después)',
+      abrirCaracteristicas: 'Abrir Características de Windows',
+      caracteristicasAyuda:
+        'Allí puede marcar «Plataforma de máquina virtual» y «Subsistema de Windows para Linux»; después Windows pide reiniciar.',
+      instalar: 'Instalar WSL…',
+      dlgTitulo: 'Instalar WSL',
+      dlgInstalara: 'Se instalará:',
+      dlgEfecto:
+        'Se activarán las características de Windows que WSL necesita y se descargará lo elegido. Puede tardar varios minutos y necesita conexión a internet.',
+      dlgUac:
+        'Windows le pedirá permisos de administrador (UAC). Con ellos solo se ejecuta wsl.exe, de la carpeta System32 de Windows, con el argumento «--install».',
+      dlgReinicio:
+        'Es probable que haga falta reiniciar al terminar. WolfCore Dev nunca reinicia el equipo por su cuenta: usted decide cuándo.',
+      dlgEntiendo:
+        'Entiendo que se piden permisos de administrador y que puede hacer falta reiniciar',
+      dlgBoton: 'Instalar con permisos de administrador',
+      resInstalado: 'Instalación terminada. Si Windows lo necesita, reinicie para completar WSL.',
+      resCancelado: 'Se canceló el permiso de administrador: no se instaló nada.',
+      resTiempo:
+        'Se agotó el tiempo de espera. No se sabe hasta dónde llegó; pulse «Comprobar de nuevo».',
+      resFallo: 'La instalación no terminó bien. Revise el registro de abajo.',
+      etapaNoInstalado: 'WSL todavía no está instalado',
+      etapaVirtualizacionApagada: 'Falta activar la virtualización',
+      etapaReinicioPendiente: 'Falta reiniciar el equipo',
+      etapaSinDistribucion: 'WSL está instalado, pero sin ninguna distribución',
+      etapaListo: 'WSL listo',
+      paso1: '1. Comprobar requisitos',
+      paso2: '2. Instalar WSL',
+      paso3: '3. Reiniciar el equipo',
+      paso4: '4. Usar WSL',
+      reqArchivo: 'Programa wsl.exe',
+      reqMotor: 'Motor de WSL',
+      reqMaquinaVirtual: 'Plataforma de máquina virtual',
+      reqSubsistema: 'Subsistema de Windows para Linux',
+      reqVirtualizacion: 'Virtualización en el firmware (BIOS/UEFI)',
+      reqReinicio: 'Reinicio pendiente en Windows',
+      valEncontrado: 'Encontrado',
+      valNoEncontrado: 'No encontrado',
+      valResponde: 'Responde',
+      valNoResponde: 'No responde',
+      valActivada: 'Activada',
+      valDesactivada: 'Desactivada',
+      valSi: 'Sí',
+      valNo: 'No',
+      valDesconocido: 'Desconocido',
+      reqNota:
+        'Lo que aparece como «Desconocido» no se pudo leer sin permisos de administrador; no significa que haya un problema.',
+      virtApagada:
+        'La virtualización está desactivada en el firmware (BIOS/UEFI) y WSL no puede funcionar así. Eso no se cambia desde Windows: reinicie, entre en la configuración del firmware (suele ser con Supr, F2 o F10 al encender) y active «Intel Virtualization Technology» o «SVM Mode» (AMD).',
       intro:
-        'WSL permite usar distribuciones de Linux dentro de Windows. Aquí puede verlas y abrir una terminal dentro de una. WolfCore Dev no instala distribuciones ni activa funciones de Windows.',
+        'WSL permite usar Linux dentro de Windows. Esta guía le acompaña paso a paso y no cambia nada en su equipo sin que usted lo confirme.',
       noDisponible: 'WSL no está disponible en este equipo.',
       sinDistribuciones: 'WSL no tiene ninguna distribución instalada.',
-      guiaInstalar:
-        'Para activar WSL e instalar una distribución, abra PowerShell como administrador, ejecute el comando de abajo y reinicie. WolfCore Dev no lo hace por usted porque exige permisos de administrador y un reinicio.',
       distribucion: 'Distribución',
       estado: 'Estado',
       version: 'Versión',

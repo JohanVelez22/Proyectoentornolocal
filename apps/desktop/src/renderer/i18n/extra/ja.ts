@@ -1029,6 +1029,13 @@ export const jaExtra: TextosParciales = {
     hacerRespaldo: '今すぐバックアップ',
   },
   herramientas: {
+    registroPasos: {
+      titulo: '実行した内容',
+      ok: '成功',
+      fallo: '失敗',
+      noEjecutado: '未実行',
+      desconocido: '不明',
+    },
     promptTerminal: {
       intro:
         '「プロンプト」はコマンドを入力する行のことです。Oh My Posh、Oh My Zsh、Oh My Bash を使うと、色やアイコン、Git の情報が表示されます。お使いのシステムを選び、手順に従ってください。コマンドは公式のもので、ご自身のターミナルに貼り付けて使います。このガイドは何も自動では実行しません。',
@@ -1113,12 +1120,83 @@ export const jaExtra: TextosParciales = {
       soloUsuario: 'システムにインストールされたフォントはここから削除できません。',
     },
     wsl: {
+      comprobar: '再確認',
+      rebTitulo: '再起動が必要です',
+      rebTexto:
+        'WSL の有効化を完了するには、Windows の再起動が必要です。先に作業内容を保存してください。WolfCore Dev が自動で再起動することはありません。',
+      rebMasTarde: '後で再起動',
+      rebAhora: '今すぐ再起動…',
+      rebRecordatorio:
+        'わかりました。都合のよいときに再起動してください。それまで WSL は動作しません。',
+      rebDlgTitulo: 'コンピューターの再起動',
+      rebDlgTexto:
+        'コンピューターは 60 秒後に再起動します。今すぐ作業内容を保存して閉じてください。それまでの間は、ここから取り消せます。',
+      rebDlgBoton: '60 秒後に再起動',
+      rebProgramado: '60 秒後に再起動するよう予約しました。',
+      rebCancelar: '再起動を取り消す',
+      rebCancelado: '再起動を取り消しました。',
+      listoTitulo: 'WSL の準備ができました',
+      listoTexto:
+        'WSL はインストールされ、動作しています。ディストリビューション内でターミナルを開けます。',
+      listoSinDistro:
+        'WSL は動作していますが、ディストリビューションがありません。手順 2 で選んで「WSL をインストール…」を押してください。',
+      listoPrimera:
+        'ディストリビューションをインストールした直後に一覧に表示されない場合は、スタート メニューから一度開き（例：「Ubuntu」）、ユーザー名とパスワードを設定して初期設定を完了してください。',
+      paso2Intro:
+        'インストールする内容を選んでください。確認していただいた後に初めて、WolfCore Dev が管理者権限で「wsl.exe --install」を実行します。Windows 側で機能を自分で有効にすることもできます。',
+      queInstalar: 'インストールする内容',
+      soloMotor: 'WSL のみ（ディストリビューションなし。後で選びます）',
+      abrirCaracteristicas: '「Windows の機能」を開く',
+      caracteristicasAyuda:
+        'そこで「仮想マシン プラットフォーム」と「Linux 用 Windows サブシステム」にチェックを入れると、Windows が再起動を求めます。',
+      instalar: 'WSL をインストール…',
+      dlgTitulo: 'WSL のインストール',
+      dlgInstalara: 'インストール内容：',
+      dlgEfecto:
+        'WSL に必要な Windows の機能が有効になり、選択した内容がダウンロードされます。数分かかることがあり、インターネット接続が必要です。',
+      dlgUac:
+        'Windows が管理者権限（UAC）を要求します。その権限で実行されるのは、Windows の System32 フォルダーにある wsl.exe に引数「--install」を付けたものだけです。',
+      dlgReinicio:
+        '完了後に再起動が必要になる可能性が高いです。WolfCore Dev がコンピューターを勝手に再起動することはありません。いつ再起動するかはご自身で決められます。',
+      dlgEntiendo: '管理者権限が要求されること、再起動が必要になる場合があることを理解しました',
+      dlgBoton: '管理者権限でインストール',
+      resInstalado:
+        'インストールが完了しました。Windows が求める場合は、再起動して WSL を完了させてください。',
+      resCancelado: '管理者権限の確認が取り消されたため、何もインストールされていません。',
+      resTiempo: '待機時間が切れました。どこまで進んだかは不明です。「再確認」を押してください。',
+      resFallo: 'インストールが正常に終了しませんでした。下の記録を確認してください。',
+      etapaNoInstalado: 'WSL はまだインストールされていません',
+      etapaVirtualizacionApagada: '仮想化を有効にする必要があります',
+      etapaReinicioPendiente: 'コンピューターの再起動が必要です',
+      etapaSinDistribucion: 'WSL はインストール済みですが、ディストリビューションがありません',
+      etapaListo: 'WSL の準備ができました',
+      paso1: '1. 要件を確認する',
+      paso2: '2. WSL をインストールする',
+      paso3: '3. コンピューターを再起動する',
+      paso4: '4. WSL を使う',
+      reqArchivo: 'プログラム wsl.exe',
+      reqMotor: 'WSL エンジン',
+      reqMaquinaVirtual: '仮想マシン プラットフォーム',
+      reqSubsistema: 'Linux 用 Windows サブシステム',
+      reqVirtualizacion: 'ファームウェア（BIOS/UEFI）の仮想化',
+      reqReinicio: 'Windows の再起動が保留中',
+      valEncontrado: '見つかりました',
+      valNoEncontrado: '見つかりません',
+      valResponde: '応答あり',
+      valNoResponde: '応答なし',
+      valActivada: '有効',
+      valDesactivada: '無効',
+      valSi: 'はい',
+      valNo: 'いいえ',
+      valDesconocido: '不明',
+      reqNota:
+        '「不明」と表示される項目は、管理者権限なしでは読み取れませんでした。問題があるという意味ではありません。',
+      virtApagada:
+        'ファームウェア（BIOS/UEFI）で仮想化が無効になっているため、WSL は動作できません。これは Windows からは変更できません。再起動してファームウェアの設定画面（通常は起動時に Del、F2、F10 キー）を開き、「Intel Virtualization Technology」または「SVM Mode」（AMD）を有効にしてください。',
       intro:
-        'WSL を使うと Windows 内で Linux ディストリビューションを利用できます。ここでは一覧を確認し、いずれかの中でターミナルを開けます。WolfCore Dev はディストリビューションのインストールや Windows の機能の有効化は行いません。',
+        'WSL を使うと Windows の中で Linux を利用できます。このガイドが手順を案内し、確認なしにコンピューターを変更することはありません。',
       noDisponible: 'このコンピューターでは WSL を利用できません。',
       sinDistribuciones: 'WSL にディストリビューションがインストールされていません。',
-      guiaInstalar:
-        'WSL を有効にしてディストリビューションをインストールするには、管理者として PowerShell を開き、下のコマンドを実行して再起動してください。管理者権限と再起動が必要なため、WolfCore Dev は代行しません。',
       distribucion: 'ディストリビューション',
       estado: '状態',
       version: 'バージョン',

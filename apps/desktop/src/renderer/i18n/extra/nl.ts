@@ -1071,6 +1071,13 @@ export const nlExtra: TextosParciales = {
     hacerRespaldo: 'Nu een back-up maken',
   },
   herramientas: {
+    registroPasos: {
+      titulo: 'Wat is uitgevoerd',
+      ok: 'Gelukt',
+      fallo: 'Mislukt',
+      noEjecutado: 'Niet uitgevoerd',
+      desconocido: 'Onbekend',
+    },
     promptTerminal: {
       intro:
         'De “prompt” is de regel waarin u uw opdrachten typt. Met Oh My Posh, Oh My Zsh of Oh My Bash verschijnt hij met kleuren, pictogrammen en Git-informatie. Kies uw systeem en volg de stappen: de opdrachten zijn de officiële en u plakt ze in uw eigen terminal; deze gids voert zelf niets uit.',
@@ -1156,12 +1163,84 @@ export const nlExtra: TextosParciales = {
       soloUsuario: 'Systeembrede lettertypen kunnen hier niet worden verwijderd.',
     },
     wsl: {
+      comprobar: 'Opnieuw controleren',
+      rebTitulo: 'Een herstart is nodig',
+      rebTexto:
+        'Windows moet opnieuw opstarten om WSL volledig in te schakelen. Sla eerst je werk op. WolfCore Dev start zelf niets opnieuw op.',
+      rebMasTarde: 'Later opnieuw opstarten',
+      rebAhora: 'Nu opnieuw opstarten…',
+      rebRecordatorio: 'Prima: start opnieuw op wanneer het kan. Tot die tijd werkt WSL niet.',
+      rebDlgTitulo: 'De computer opnieuw opstarten',
+      rebDlgTexto:
+        'De computer start over 60 seconden opnieuw op. Sla je werk nu op en sluit het af. Tot dan kun je het hier annuleren.',
+      rebDlgBoton: 'Over 60 seconden opnieuw opstarten',
+      rebProgramado: 'Herstart gepland over 60 seconden.',
+      rebCancelar: 'Herstart annuleren',
+      rebCancelado: 'Herstart geannuleerd.',
+      listoTitulo: 'WSL gereed',
+      listoTexto:
+        'WSL is geïnstalleerd en werkt. Je kunt een terminal openen binnen een distributie.',
+      listoSinDistro:
+        'WSL werkt, maar heeft geen distributie. Kies er een in stap 2 en druk op “WSL installeren…”.',
+      listoPrimera:
+        'Als je net een distributie hebt geïnstalleerd en die niet in de lijst staat, open hem dan één keer via het Startmenu (bijvoorbeeld “Ubuntu”) om de installatie af te ronden met een gebruikersnaam en wachtwoord.',
+      paso2Intro:
+        'Kies wat je wilt installeren. Pas nadat je dit bevestigt, voert WolfCore Dev “wsl.exe --install” uit met beheerdersrechten. Je kunt de onderdelen ook zelf in Windows inschakelen.',
+      queInstalar: 'Wat installeren',
+      soloMotor: 'Alleen WSL, zonder distributie (ik kies later)',
+      abrirCaracteristicas: 'Windows-onderdelen openen',
+      caracteristicasAyuda:
+        'Daar kun je “Platform voor virtuele machines” en “Windows-subsysteem voor Linux” aanvinken; daarna vraagt Windows om opnieuw op te starten.',
+      instalar: 'WSL installeren…',
+      dlgTitulo: 'WSL installeren',
+      dlgInstalara: 'Wordt geïnstalleerd:',
+      dlgEfecto:
+        'De Windows-onderdelen die WSL nodig heeft worden ingeschakeld en je keuze wordt gedownload. Dit kan enkele minuten duren en vereist een internetverbinding.',
+      dlgUac:
+        'Windows vraagt om beheerdersrechten (UAC). Daarmee wordt alleen wsl.exe uit de Windows-map System32 uitgevoerd, met het argument “--install”.',
+      dlgReinicio:
+        'Daarna is waarschijnlijk een herstart nodig. WolfCore Dev start de computer nooit zelf opnieuw op: jij bepaalt wanneer.',
+      dlgEntiendo:
+        'Ik begrijp dat er beheerdersrechten worden gevraagd en dat een herstart nodig kan zijn',
+      dlgBoton: 'Installeren met beheerdersrechten',
+      resInstalado:
+        'Installatie voltooid. Als Windows erom vraagt, start dan opnieuw op om WSL af te ronden.',
+      resCancelado: 'De vraag om beheerdersrechten is geannuleerd: er is niets geïnstalleerd.',
+      resTiempo:
+        'De wachttijd is verstreken. Het is onbekend hoever het kwam; druk op “Opnieuw controleren”.',
+      resFallo: 'De installatie is niet goed afgerond. Bekijk het logboek hieronder.',
+      etapaNoInstalado: 'WSL is nog niet geïnstalleerd',
+      etapaVirtualizacionApagada: 'Virtualisatie moet nog worden aangezet',
+      etapaReinicioPendiente: 'De computer moet nog opnieuw worden opgestart',
+      etapaSinDistribucion: 'WSL is geïnstalleerd, maar zonder distributie',
+      etapaListo: 'WSL gereed',
+      paso1: '1. Vereisten controleren',
+      paso2: '2. WSL installeren',
+      paso3: '3. De computer opnieuw opstarten',
+      paso4: '4. WSL gebruiken',
+      reqArchivo: 'Programma wsl.exe',
+      reqMotor: 'WSL-engine',
+      reqMaquinaVirtual: 'Platform voor virtuele machines',
+      reqSubsistema: 'Windows-subsysteem voor Linux',
+      reqVirtualizacion: 'Virtualisatie in de firmware (BIOS/UEFI)',
+      reqReinicio: 'Openstaande herstart in Windows',
+      valEncontrado: 'Gevonden',
+      valNoEncontrado: 'Niet gevonden',
+      valResponde: 'Reageert',
+      valNoResponde: 'Reageert niet',
+      valActivada: 'Aan',
+      valDesactivada: 'Uit',
+      valSi: 'Ja',
+      valNo: 'Nee',
+      valDesconocido: 'Onbekend',
+      reqNota:
+        'Wat als “Onbekend” wordt getoond, kon niet zonder beheerdersrechten worden gelezen; dat betekent niet dat er een probleem is.',
+      virtApagada:
+        'Virtualisatie staat uit in de firmware (BIOS/UEFI) en WSL kan zo niet werken. Dat verander je niet vanuit Windows: start opnieuw op, open de firmware-instellingen (meestal met Del, F2 of F10 bij het opstarten) en zet “Intel Virtualization Technology” of “SVM Mode” (AMD) aan.',
       intro:
-        'Met WSL gebruikt u Linux-distributies binnen Windows. Hier ziet u ze en opent u een terminal in een ervan. WolfCore Dev installeert geen distributies en schakelt geen Windows-onderdelen in.',
+        'Met WSL gebruik je Linux binnen Windows. Deze gids loopt stap voor stap met je mee en wijzigt niets op je computer zonder jouw bevestiging.',
       noDisponible: 'WSL is niet beschikbaar op deze computer.',
       sinDistribuciones: 'WSL heeft geen geïnstalleerde distributies.',
-      guiaInstalar:
-        'Om WSL in te schakelen en een distributie te installeren, opent u PowerShell als beheerder, voert u onderstaande opdracht uit en start u opnieuw op. WolfCore Dev doet dit niet voor u, omdat beheerdersrechten en een herstart nodig zijn.',
       distribucion: 'Distributie',
       estado: 'Status',
       version: 'Versie',

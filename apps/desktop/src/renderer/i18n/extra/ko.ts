@@ -996,6 +996,13 @@ export const koExtra: TextosParciales = {
     hacerRespaldo: '지금 백업',
   },
   herramientas: {
+    registroPasos: {
+      titulo: '실행된 내용',
+      ok: '성공',
+      fallo: '실패',
+      noEjecutado: '실행되지 않음',
+      desconocido: '알 수 없음',
+    },
     promptTerminal: {
       intro:
         '“프롬프트”는 명령을 입력하는 줄입니다. Oh My Posh, Oh My Zsh, Oh My Bash를 쓰면 색상, 아이콘, Git 정보가 함께 표시됩니다. 사용하는 시스템을 고르고 단계를 따라 하세요. 명령은 공식 명령이며 직접 터미널에 붙여넣어 실행합니다. 이 안내는 아무것도 스스로 실행하지 않습니다.',
@@ -1077,12 +1084,82 @@ export const koExtra: TextosParciales = {
       soloUsuario: '시스템에 설치된 글꼴은 여기서 제거할 수 없습니다.',
     },
     wsl: {
+      comprobar: '다시 확인',
+      rebTitulo: '다시 시작이 필요합니다',
+      rebTexto:
+        'WSL 활성화를 마치려면 Windows를 다시 시작해야 합니다. 먼저 작업을 저장하십시오. WolfCore Dev는 스스로 아무것도 다시 시작하지 않습니다.',
+      rebMasTarde: '나중에 다시 시작',
+      rebAhora: '지금 다시 시작…',
+      rebRecordatorio: '알겠습니다. 가능할 때 다시 시작하십시오. 그때까지 WSL은 작동하지 않습니다.',
+      rebDlgTitulo: '컴퓨터 다시 시작',
+      rebDlgTexto:
+        '컴퓨터가 60초 후에 다시 시작됩니다. 지금 작업을 저장하고 닫으십시오. 그 전에는 여기에서 취소할 수 있습니다.',
+      rebDlgBoton: '60초 후 다시 시작',
+      rebProgramado: '60초 후에 다시 시작하도록 예약되었습니다.',
+      rebCancelar: '다시 시작 취소',
+      rebCancelado: '다시 시작이 취소되었습니다.',
+      listoTitulo: 'WSL 준비 완료',
+      listoTexto: 'WSL이 설치되어 작동합니다. 배포판 안에서 터미널을 열 수 있습니다.',
+      listoSinDistro:
+        'WSL은 작동하지만 배포판이 없습니다. 2단계에서 하나를 선택하고 “WSL 설치…”를 누르십시오.',
+      listoPrimera:
+        '배포판을 방금 설치했는데 목록에 없다면 시작 메뉴에서 한 번 열어(예: “Ubuntu”) 사용자 이름과 암호로 설정을 마치십시오.',
+      paso2Intro:
+        '설치할 항목을 선택하십시오. 사용자가 확인한 뒤에만 WolfCore Dev가 관리자 권한으로 “wsl.exe --install”을 실행합니다. Windows에서 기능을 직접 켤 수도 있습니다.',
+      queInstalar: '설치할 항목',
+      soloMotor: 'WSL만 설치(배포판은 나중에 선택)',
+      abrirCaracteristicas: 'Windows 기능 열기',
+      caracteristicasAyuda:
+        '그곳에서 “가상 머신 플랫폼”과 “Linux용 Windows 하위 시스템”을 선택하면 Windows가 다시 시작하라고 안내합니다.',
+      instalar: 'WSL 설치…',
+      dlgTitulo: 'WSL 설치',
+      dlgInstalara: '설치 항목:',
+      dlgEfecto:
+        'WSL에 필요한 Windows 기능이 켜지고 선택한 항목이 다운로드됩니다. 몇 분 걸릴 수 있으며 인터넷 연결이 필요합니다.',
+      dlgUac:
+        'Windows가 관리자 권한(UAC)을 요청합니다. 그 권한으로는 Windows System32 폴더의 wsl.exe만 “--install” 인수와 함께 실행됩니다.',
+      dlgReinicio:
+        '완료 후 다시 시작이 필요할 가능성이 큽니다. WolfCore Dev는 컴퓨터를 스스로 다시 시작하지 않으며, 언제 할지는 사용자가 결정합니다.',
+      dlgEntiendo: '관리자 권한이 요청되며 다시 시작이 필요할 수 있음을 이해합니다',
+      dlgBoton: '관리자 권한으로 설치',
+      resInstalado:
+        '설치가 끝났습니다. Windows에서 필요하다고 하면 다시 시작하여 WSL을 마무리하십시오.',
+      resCancelado: '관리자 권한 요청이 취소되어 아무것도 설치되지 않았습니다.',
+      resTiempo:
+        '대기 시간이 초과되었습니다. 어디까지 진행되었는지 알 수 없으니 “다시 확인”을 누르십시오.',
+      resFallo: '설치가 제대로 끝나지 않았습니다. 아래 기록을 확인하십시오.',
+      etapaNoInstalado: 'WSL이 아직 설치되지 않았습니다',
+      etapaVirtualizacionApagada: '가상화를 켜야 합니다',
+      etapaReinicioPendiente: '컴퓨터를 다시 시작해야 합니다',
+      etapaSinDistribucion: 'WSL은 설치되어 있지만 배포판이 없습니다',
+      etapaListo: 'WSL 준비 완료',
+      paso1: '1. 요구 사항 확인',
+      paso2: '2. WSL 설치',
+      paso3: '3. 컴퓨터 다시 시작',
+      paso4: '4. WSL 사용',
+      reqArchivo: 'wsl.exe 프로그램',
+      reqMotor: 'WSL 엔진',
+      reqMaquinaVirtual: '가상 머신 플랫폼',
+      reqSubsistema: 'Linux용 Windows 하위 시스템',
+      reqVirtualizacion: '펌웨어(BIOS/UEFI)의 가상화',
+      reqReinicio: 'Windows 다시 시작 대기 중',
+      valEncontrado: '찾음',
+      valNoEncontrado: '찾을 수 없음',
+      valResponde: '응답함',
+      valNoResponde: '응답하지 않음',
+      valActivada: '켜짐',
+      valDesactivada: '꺼짐',
+      valSi: '예',
+      valNo: '아니요',
+      valDesconocido: '알 수 없음',
+      reqNota:
+        '“알 수 없음”으로 표시된 항목은 관리자 권한 없이는 읽을 수 없었습니다. 문제가 있다는 뜻은 아닙니다.',
+      virtApagada:
+        '펌웨어(BIOS/UEFI)에서 가상화가 꺼져 있어 WSL이 이대로는 동작할 수 없습니다. Windows에서는 바꿀 수 없으니, 다시 시작한 뒤 펌웨어 설정(보통 부팅 시 Del, F2 또는 F10)에 들어가 “Intel Virtualization Technology” 또는 “SVM Mode”(AMD)를 켜 주십시오.',
       intro:
-        'WSL을 사용하면 Windows 안에서 Linux 배포판을 쓸 수 있습니다. 여기서 배포판을 확인하고 그중 하나에서 터미널을 열 수 있습니다. WolfCore Dev는 배포판을 설치하거나 Windows 기능을 켜지 않습니다.',
+        'WSL을 사용하면 Windows 안에서 Linux를 쓸 수 있습니다. 이 안내는 단계별로 도와 드리며, 확인 없이는 컴퓨터를 변경하지 않습니다.',
       noDisponible: '이 컴퓨터에서는 WSL을 사용할 수 없습니다.',
       sinDistribuciones: 'WSL에 설치된 배포판이 없습니다.',
-      guiaInstalar:
-        'WSL을 켜고 배포판을 설치하려면 관리자 권한으로 PowerShell을 열고 아래 명령을 실행한 다음 다시 시작하십시오. 관리자 권한과 다시 시작이 필요하므로 WolfCore Dev가 대신 수행하지 않습니다.',
       distribucion: '배포판',
       estado: '상태',
       version: '버전',

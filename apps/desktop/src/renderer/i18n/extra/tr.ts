@@ -1012,6 +1012,13 @@ export const trExtra: TextosParciales = {
     hacerRespaldo: 'Şimdi yedek al',
   },
   herramientas: {
+    registroPasos: {
+      titulo: 'Neler çalıştırıldı',
+      ok: 'Başarılı',
+      fallo: 'Başarısız',
+      noEjecutado: 'Çalıştırılmadı',
+      desconocido: 'Bilinmiyor',
+    },
     promptTerminal: {
       intro:
         '«Prompt», komutlarınızı yazdığınız satırdır. Oh My Posh, Oh My Zsh veya Oh My Bash ile renkler, simgeler ve Git bilgileriyle görünür. Sisteminizi seçin ve adımları izleyin: komutlar resmî olanlardır ve siz bunları kendi terminalinize yapıştırırsınız; bu kılavuz kendiliğinden hiçbir şey çalıştırmaz.',
@@ -1094,12 +1101,83 @@ export const trExtra: TextosParciales = {
       soloUsuario: 'Sistemde yüklü yazı tipleri buradan kaldırılamaz.',
     },
     wsl: {
+      comprobar: 'Yeniden denetle',
+      rebTitulo: 'Yeniden başlatma gerekiyor',
+      rebTexto:
+        'WSL’nin etkinleştirilmesini tamamlamak için Windows’un yeniden başlatılması gerekiyor. Önce çalışmanızı kaydedin. WolfCore Dev kendiliğinden hiçbir şeyi yeniden başlatmaz.',
+      rebMasTarde: 'Daha sonra yeniden başlat',
+      rebAhora: 'Şimdi yeniden başlat…',
+      rebRecordatorio: 'Tamam: uygun olduğunuzda yeniden başlatın. O zamana kadar WSL çalışmaz.',
+      rebDlgTitulo: 'Bilgisayarı yeniden başlat',
+      rebDlgTexto:
+        'Bilgisayar 60 saniye içinde yeniden başlayacak. Çalışmanızı şimdi kaydedip kapatın. O zamana kadar buradan iptal edebilirsiniz.',
+      rebDlgBoton: '60 saniye içinde yeniden başlat',
+      rebProgramado: 'Yeniden başlatma 60 saniye sonrasına zamanlandı.',
+      rebCancelar: 'Yeniden başlatmayı iptal et',
+      rebCancelado: 'Yeniden başlatma iptal edildi.',
+      listoTitulo: 'WSL hazır',
+      listoTexto: 'WSL kurulu ve çalışıyor. Bir dağıtımın içinde terminal açabilirsiniz.',
+      listoSinDistro:
+        'WSL çalışıyor ancak hiç dağıtımı yok. 2. adımda birini seçin ve “WSL’yi kur…” düğmesine basın.',
+      listoPrimera:
+        'Bir dağıtımı yeni kurduysanız ve listede görünmüyorsa, kurulumunu bir kullanıcı adı ve parolayla tamamlamak için Başlat menüsünden bir kez açın (örneğin “Ubuntu”).',
+      paso2Intro:
+        'Neyin kurulacağını seçin. Yalnızca siz onayladıktan sonra WolfCore Dev, yönetici izinleriyle “wsl.exe --install” komutunu çalıştırır. Özellikleri Windows’tan kendiniz de açabilirsiniz.',
+      queInstalar: 'Neyi kuracaksınız',
+      soloMotor: 'Yalnızca WSL, dağıtım olmadan (sonra seçeceğim)',
+      abrirCaracteristicas: 'Windows Özellikleri’ni aç',
+      caracteristicasAyuda:
+        'Orada “Sanal Makine Platformu” ve “Linux için Windows Alt Sistemi” kutularını işaretleyebilirsiniz; ardından Windows yeniden başlatmanızı ister.',
+      instalar: 'WSL’yi kur…',
+      dlgTitulo: 'WSL kurulumu',
+      dlgInstalara: 'Kurulacak olan:',
+      dlgEfecto:
+        'WSL’nin ihtiyaç duyduğu Windows özellikleri açılacak ve seçtiğiniz öğe indirilecek. Birkaç dakika sürebilir ve internet bağlantısı gerekir.',
+      dlgUac:
+        'Windows yönetici izinleri (UAC) isteyecek. Bu izinlerle yalnızca Windows’un System32 klasöründeki wsl.exe, “--install” bağımsız değişkeniyle çalışır.',
+      dlgReinicio:
+        'İşlem bittiğinde büyük olasılıkla yeniden başlatma gerekecek. WolfCore Dev bilgisayarı asla kendiliğinden yeniden başlatmaz: ne zaman yapılacağına siz karar verirsiniz.',
+      dlgEntiendo:
+        'Yönetici izinlerinin isteneceğini ve yeniden başlatmanın gerekebileceğini anlıyorum',
+      dlgBoton: 'Yönetici izinleriyle kur',
+      resInstalado:
+        'Kurulum tamamlandı. Windows gerektiriyorsa, WSL’yi tamamlamak için yeniden başlatın.',
+      resCancelado: 'Yönetici izni isteği iptal edildi: hiçbir şey kurulmadı.',
+      resTiempo:
+        'Bekleme süresi doldu. Nereye kadar gelindiği bilinmiyor; “Yeniden denetle”ye basın.',
+      resFallo: 'Kurulum düzgün tamamlanmadı. Aşağıdaki kaydı inceleyin.',
+      etapaNoInstalado: 'WSL henüz kurulu değil',
+      etapaVirtualizacionApagada: 'Sanallaştırmanın açılması gerekiyor',
+      etapaReinicioPendiente: 'Bilgisayarın yeniden başlatılması gerekiyor',
+      etapaSinDistribucion: 'WSL kurulu, ancak hiç dağıtım yok',
+      etapaListo: 'WSL hazır',
+      paso1: '1. Gereksinimleri denetleyin',
+      paso2: '2. WSL’yi kurun',
+      paso3: '3. Bilgisayarı yeniden başlatın',
+      paso4: '4. WSL’yi kullanın',
+      reqArchivo: 'wsl.exe programı',
+      reqMotor: 'WSL altyapısı',
+      reqMaquinaVirtual: 'Sanal Makine Platformu',
+      reqSubsistema: 'Linux için Windows Alt Sistemi',
+      reqVirtualizacion: 'Üretici yazılımında (BIOS/UEFI) sanallaştırma',
+      reqReinicio: 'Windows’ta bekleyen yeniden başlatma',
+      valEncontrado: 'Bulundu',
+      valNoEncontrado: 'Bulunamadı',
+      valResponde: 'Yanıt veriyor',
+      valNoResponde: 'Yanıt vermiyor',
+      valActivada: 'Açık',
+      valDesactivada: 'Kapalı',
+      valSi: 'Evet',
+      valNo: 'Hayır',
+      valDesconocido: 'Bilinmiyor',
+      reqNota:
+        '“Bilinmiyor” olarak görünenler yönetici izinleri olmadan okunamadı; bu bir sorun olduğu anlamına gelmez.',
+      virtApagada:
+        'Üretici yazılımında (BIOS/UEFI) sanallaştırma kapalı ve WSL bu şekilde çalışamaz. Bu Windows’tan değiştirilemez: yeniden başlatın, üretici yazılımı ayarlarına girin (genellikle açılışta Del, F2 veya F10) ve “Intel Virtualization Technology” ya da “SVM Mode” (AMD) seçeneğini açın.',
       intro:
-        'WSL, Windows içinde Linux dağıtımlarını kullanmanızı sağlar. Burada bunları görebilir ve birinin içinde terminal açabilirsiniz. WolfCore Dev dağıtım yüklemez ve Windows özelliklerini etkinleştirmez.',
+        'WSL, Windows içinde Linux kullanmanızı sağlar. Bu rehber sizi adım adım yönlendirir ve onayınız olmadan bilgisayarınızda hiçbir şeyi değiştirmez.',
       noDisponible: 'WSL bu bilgisayarda kullanılamıyor.',
       sinDistribuciones: "WSL'de yüklü hiçbir dağıtım yok.",
-      guiaInstalar:
-        "WSL'i etkinleştirmek ve bir dağıtım yüklemek için PowerShell'i yönetici olarak açın, aşağıdaki komutu çalıştırın ve yeniden başlatın. Yönetici izni ve yeniden başlatma gerektirdiği için WolfCore Dev bunu sizin yerinize yapmaz.",
       distribucion: 'Dağıtım',
       estado: 'Durum',
       version: 'Sürüm',

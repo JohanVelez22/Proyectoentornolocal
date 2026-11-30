@@ -4115,6 +4115,13 @@ export const en: Textos = {
   },
 
   herramientas: {
+    registroPasos: {
+      titulo: 'What was run',
+      ok: 'OK',
+      fallo: 'Failed',
+      noEjecutado: 'Not run',
+      desconocido: 'Unknown',
+    },
     promptTerminal: {
       intro:
         'A “prompt” is the line where you type your commands. With Oh My Posh, Oh My Zsh or Oh My Bash it shows colours, icons and Git information. Pick your system and follow the steps: the commands are the official ones and you paste them into your terminal; this guide does not run anything on its own.',
@@ -4222,12 +4229,81 @@ export const en: Textos = {
       avisoOtros: 'Any user on the server could modify it: avoid giving write access to "others".',
     },
     wsl: {
+      comprobar: 'Check again',
+      rebTitulo: 'A restart is needed',
+      rebTexto:
+        'Windows needs to restart to finish turning on WSL. Save your work first. WolfCore Dev restarts nothing on its own.',
+      rebMasTarde: 'Restart later',
+      rebAhora: 'Restart now…',
+      rebRecordatorio: 'Understood: restart when you can. WSL will not work until then.',
+      rebDlgTitulo: 'Restart the computer',
+      rebDlgTexto:
+        'The computer will restart in 60 seconds. Save and close your work now. Until then you can cancel it from here.',
+      rebDlgBoton: 'Restart in 60 seconds',
+      rebProgramado: 'Restart scheduled in 60 seconds.',
+      rebCancelar: 'Cancel restart',
+      rebCancelado: 'Restart cancelled.',
+      listoTitulo: 'WSL ready',
+      listoTexto: 'WSL is installed and working. You can open a terminal inside a distribution.',
+      listoSinDistro:
+        'WSL works, but it has no distribution. Pick one in step 2 and press “Install WSL…”.',
+      listoPrimera:
+        'If you just installed a distribution and it is not in the list, open it once from the Start menu (for example “Ubuntu”) to finish its setup with a user name and password.',
+      paso2Intro:
+        'Choose what to install. Only after you confirm, WolfCore Dev runs “wsl.exe --install” with administrator rights. You can also turn the features on yourself from Windows.',
+      queInstalar: 'What to install',
+      soloMotor: 'WSL only, no distribution (I will choose later)',
+      abrirCaracteristicas: 'Open Windows Features',
+      caracteristicasAyuda:
+        'There you can tick “Virtual Machine Platform” and “Windows Subsystem for Linux”; Windows then asks you to restart.',
+      instalar: 'Install WSL…',
+      dlgTitulo: 'Install WSL',
+      dlgInstalara: 'To be installed:',
+      dlgEfecto:
+        'The Windows features WSL needs will be turned on and what you chose will be downloaded. It can take several minutes and needs an internet connection.',
+      dlgUac:
+        'Windows will ask for administrator rights (UAC). With them, only wsl.exe from the Windows System32 folder runs, with the “--install” argument.',
+      dlgReinicio:
+        'A restart will probably be needed afterwards. WolfCore Dev never restarts the computer on its own: you decide when.',
+      dlgEntiendo:
+        'I understand that administrator rights are requested and that a restart may be needed',
+      dlgBoton: 'Install with administrator rights',
+      resInstalado: 'Installation finished. If Windows needs it, restart to complete WSL.',
+      resCancelado: 'The administrator prompt was cancelled: nothing was installed.',
+      resTiempo: 'The wait timed out. It is not known how far it got; press “Check again”.',
+      resFallo: 'The installation did not finish properly. Check the log below.',
+      etapaNoInstalado: 'WSL is not installed yet',
+      etapaVirtualizacionApagada: 'Virtualization still needs to be turned on',
+      etapaReinicioPendiente: 'The computer still needs to restart',
+      etapaSinDistribucion: 'WSL is installed, but with no distribution',
+      etapaListo: 'WSL ready',
+      paso1: '1. Check the requirements',
+      paso2: '2. Install WSL',
+      paso3: '3. Restart the computer',
+      paso4: '4. Use WSL',
+      reqArchivo: 'The wsl.exe program',
+      reqMotor: 'WSL engine',
+      reqMaquinaVirtual: 'Virtual Machine Platform',
+      reqSubsistema: 'Windows Subsystem for Linux',
+      reqVirtualizacion: 'Virtualization in the firmware (BIOS/UEFI)',
+      reqReinicio: 'Restart pending in Windows',
+      valEncontrado: 'Found',
+      valNoEncontrado: 'Not found',
+      valResponde: 'Responding',
+      valNoResponde: 'Not responding',
+      valActivada: 'Turned on',
+      valDesactivada: 'Turned off',
+      valSi: 'Yes',
+      valNo: 'No',
+      valDesconocido: 'Unknown',
+      reqNota:
+        'Anything shown as “Unknown” could not be read without administrator rights; it does not mean there is a problem.',
+      virtApagada:
+        'Virtualization is turned off in the firmware (BIOS/UEFI), and WSL cannot work like that. It cannot be changed from Windows: restart, enter the firmware setup (usually Del, F2 or F10 at power-on) and turn on “Intel Virtualization Technology” or “SVM Mode” (AMD).',
       intro:
-        'WSL lets you run Linux distributions inside Windows. Here you can see them and open a terminal inside one. WolfCore Dev does not install distributions or turn on Windows features.',
+        'WSL lets you use Linux inside Windows. This guide takes you step by step and changes nothing on your computer without your confirmation.',
       noDisponible: 'WSL is not available on this computer.',
       sinDistribuciones: 'WSL has no distributions installed.',
-      guiaInstalar:
-        'To turn on WSL and install a distribution, open PowerShell as administrator, run the command below and restart. WolfCore Dev does not do it for you because it needs administrator rights and a restart.',
       distribucion: 'Distribution',
       estado: 'State',
       version: 'Version',

@@ -4149,6 +4149,13 @@ export const pt: Textos = {
   },
 
   herramientas: {
+    registroPasos: {
+      titulo: 'O que foi executado',
+      ok: 'Certo',
+      fallo: 'Falhou',
+      noEjecutado: 'Não executado',
+      desconocido: 'Desconhecido',
+    },
     promptTerminal: {
       intro:
         'O «prompt» é a linha onde você digita seus comandos. Com Oh My Posh, Oh My Zsh ou Oh My Bash ele aparece com cores, ícones e dados do Git. Escolha seu sistema e siga os passos: os comandos são os oficiais e você os cola no seu terminal; este guia não executa nada por conta própria.',
@@ -4258,12 +4265,83 @@ export const pt: Textos = {
       avisoOtros: 'Qualquer usuário do servidor poderia modificá-lo: evite dar escrita a «outros».',
     },
     wsl: {
+      comprobar: 'Verificar novamente',
+      rebTitulo: 'É necessário reiniciar',
+      rebTexto:
+        'O Windows precisa reiniciar para terminar de ativar o WSL. Salve seu trabalho antes. O WolfCore Dev não reinicia nada por conta própria.',
+      rebMasTarde: 'Reiniciar mais tarde',
+      rebAhora: 'Reiniciar agora…',
+      rebRecordatorio: 'Certo: reinicie quando puder. O WSL não funcionará até lá.',
+      rebDlgTitulo: 'Reiniciar o computador',
+      rebDlgTexto:
+        'O computador será reiniciado em 60 segundos. Salve e feche seu trabalho agora. Até lá, você pode cancelar por aqui.',
+      rebDlgBoton: 'Reiniciar em 60 segundos',
+      rebProgramado: 'Reinicialização agendada para daqui a 60 segundos.',
+      rebCancelar: 'Cancelar reinicialização',
+      rebCancelado: 'Reinicialização cancelada.',
+      listoTitulo: 'WSL pronto',
+      listoTexto:
+        'O WSL está instalado e funcionando. Você pode abrir um terminal dentro de uma distribuição.',
+      listoSinDistro:
+        'O WSL funciona, mas não tem nenhuma distribuição. Escolha uma no passo 2 e clique em «Instalar o WSL…».',
+      listoPrimera:
+        'Se você acabou de instalar uma distribuição e ela não aparece na lista, abra-a uma vez pelo menu Iniciar (por exemplo, «Ubuntu») para concluir a configuração com usuário e senha.',
+      paso2Intro:
+        'Escolha o que instalar. Somente depois que você confirmar, o WolfCore Dev executa «wsl.exe --install» com permissões de administrador. Você também pode ativar os recursos pelo próprio Windows.',
+      queInstalar: 'O que instalar',
+      soloMotor: 'Somente o WSL, sem distribuição (escolho depois)',
+      abrirCaracteristicas: 'Abrir Recursos do Windows',
+      caracteristicasAyuda:
+        'Lá você pode marcar «Plataforma de Máquina Virtual» e «Subsistema do Windows para Linux»; depois o Windows pede para reiniciar.',
+      instalar: 'Instalar o WSL…',
+      dlgTitulo: 'Instalar o WSL',
+      dlgInstalara: 'Será instalado:',
+      dlgEfecto:
+        'Os recursos do Windows de que o WSL precisa serão ativados e o item escolhido será baixado. Pode levar vários minutos e exige conexão com a internet.',
+      dlgUac:
+        'O Windows pedirá permissões de administrador (UAC). Com elas, só é executado o wsl.exe, da pasta System32 do Windows, com o argumento «--install».',
+      dlgReinicio:
+        'Provavelmente será necessário reiniciar ao terminar. O WolfCore Dev nunca reinicia o computador por conta própria: você decide quando.',
+      dlgEntiendo:
+        'Entendo que serão pedidas permissões de administrador e que pode ser necessário reiniciar',
+      dlgBoton: 'Instalar com permissões de administrador',
+      resInstalado: 'Instalação concluída. Se o Windows precisar, reinicie para concluir o WSL.',
+      resCancelado: 'A permissão de administrador foi cancelada: nada foi instalado.',
+      resTiempo:
+        'O tempo de espera acabou. Não se sabe até onde chegou; clique em «Verificar novamente».',
+      resFallo: 'A instalação não terminou bem. Veja o registro abaixo.',
+      etapaNoInstalado: 'O WSL ainda não está instalado',
+      etapaVirtualizacionApagada: 'Falta ativar a virtualização',
+      etapaReinicioPendiente: 'Falta reiniciar o computador',
+      etapaSinDistribucion: 'O WSL está instalado, mas sem nenhuma distribuição',
+      etapaListo: 'WSL pronto',
+      paso1: '1. Verificar os requisitos',
+      paso2: '2. Instalar o WSL',
+      paso3: '3. Reiniciar o computador',
+      paso4: '4. Usar o WSL',
+      reqArchivo: 'Programa wsl.exe',
+      reqMotor: 'Motor do WSL',
+      reqMaquinaVirtual: 'Plataforma de Máquina Virtual',
+      reqSubsistema: 'Subsistema do Windows para Linux',
+      reqVirtualizacion: 'Virtualização no firmware (BIOS/UEFI)',
+      reqReinicio: 'Reinicialização pendente no Windows',
+      valEncontrado: 'Encontrado',
+      valNoEncontrado: 'Não encontrado',
+      valResponde: 'Responde',
+      valNoResponde: 'Não responde',
+      valActivada: 'Ativada',
+      valDesactivada: 'Desativada',
+      valSi: 'Sim',
+      valNo: 'Não',
+      valDesconocido: 'Desconhecido',
+      reqNota:
+        'O que aparece como «Desconhecido» não pôde ser lido sem permissões de administrador; isso não significa que haja um problema.',
+      virtApagada:
+        'A virtualização está desativada no firmware (BIOS/UEFI) e o WSL não pode funcionar assim. Isso não se altera pelo Windows: reinicie, entre na configuração do firmware (geralmente com Del, F2 ou F10 ao ligar) e ative «Intel Virtualization Technology» ou «SVM Mode» (AMD).',
       intro:
-        'O WSL permite usar distribuições Linux dentro do Windows. Aqui você pode vê-las e abrir um terminal dentro de uma. O WolfCore Dev não instala distribuições nem ativa recursos do Windows.',
+        'O WSL permite usar o Linux dentro do Windows. Este guia acompanha você passo a passo e não altera nada no seu computador sem a sua confirmação.',
       noDisponible: 'O WSL não está disponível neste computador.',
       sinDistribuciones: 'O WSL não tem nenhuma distribuição instalada.',
-      guiaInstalar:
-        'Para ativar o WSL e instalar uma distribuição, abra o PowerShell como administrador, execute o comando abaixo e reinicie. O WolfCore Dev não faz isso por você porque exige permissões de administrador e uma reinicialização.',
       distribucion: 'Distribuição',
       estado: 'Estado',
       version: 'Versão',

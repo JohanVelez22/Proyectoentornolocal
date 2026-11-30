@@ -1058,6 +1058,13 @@ export const itExtra: TextosParciales = {
     hacerRespaldo: 'Eseguire il backup ora',
   },
   herramientas: {
+    registroPasos: {
+      titulo: 'Cosa è stato eseguito',
+      ok: 'Riuscito',
+      fallo: 'Non riuscito',
+      noEjecutado: 'Non eseguito',
+      desconocido: 'Sconosciuto',
+    },
     promptTerminal: {
       intro:
         'Il «prompt» è la riga in cui si digitano i comandi. Con Oh My Posh, Oh My Zsh o Oh My Bash appare con colori, icone e informazioni su Git. Scelga il suo sistema e segua i passaggi: i comandi sono quelli ufficiali e li incolla nel suo terminale; questa guida non esegue nulla da sola.',
@@ -1141,12 +1148,84 @@ export const itExtra: TextosParciales = {
       soloUsuario: 'I caratteri installati nel sistema non si possono rimuovere da qui.',
     },
     wsl: {
+      comprobar: 'Ricontrolla',
+      rebTitulo: 'Serve un riavvio',
+      rebTexto:
+        'Windows deve riavviarsi per completare l’attivazione di WSL. Salvi prima il suo lavoro. WolfCore Dev non riavvia nulla da solo.',
+      rebMasTarde: 'Riavvia più tardi',
+      rebAhora: 'Riavvia ora…',
+      rebRecordatorio: 'D’accordo: riavvii quando può. Fino ad allora WSL non funzionerà.',
+      rebDlgTitulo: 'Riavviare il computer',
+      rebDlgTexto:
+        'Il computer si riavvierà tra 60 secondi. Salvi e chiuda subito il suo lavoro. Nel frattempo può annullare da qui.',
+      rebDlgBoton: 'Riavvia tra 60 secondi',
+      rebProgramado: 'Riavvio programmato tra 60 secondi.',
+      rebCancelar: 'Annulla riavvio',
+      rebCancelado: 'Riavvio annullato.',
+      listoTitulo: 'WSL pronto',
+      listoTexto:
+        'WSL è installato e funziona. Può aprire un terminale all’interno di una distribuzione.',
+      listoSinDistro:
+        'WSL funziona, ma non ha alcuna distribuzione. Ne scelga una al passo 2 e prema «Installa WSL…».',
+      listoPrimera:
+        'Se ha appena installato una distribuzione e non compare nell’elenco, la apra una volta dal menu Start (ad esempio «Ubuntu») per completarne la configurazione con un utente e una password.',
+      paso2Intro:
+        'Scelga cosa installare. Solo dopo la sua conferma, WolfCore Dev esegue «wsl.exe --install» con i privilegi di amministratore. Può anche attivare le funzionalità da sé, da Windows.',
+      queInstalar: 'Cosa installare',
+      soloMotor: 'Solo WSL, senza distribuzione (la scelgo dopo)',
+      abrirCaracteristicas: 'Apri Funzionalità di Windows',
+      caracteristicasAyuda:
+        'Lì può selezionare «Piattaforma macchina virtuale» e «Sottosistema Windows per Linux»; poi Windows chiede di riavviare.',
+      instalar: 'Installa WSL…',
+      dlgTitulo: 'Installare WSL',
+      dlgInstalara: 'Verrà installato:',
+      dlgEfecto:
+        'Verranno attivate le funzionalità di Windows necessarie a WSL e scaricato ciò che ha scelto. Può richiedere diversi minuti e serve una connessione a internet.',
+      dlgUac:
+        'Windows chiederà i privilegi di amministratore (UAC). Con essi viene eseguito solo wsl.exe, dalla cartella System32 di Windows, con l’argomento «--install».',
+      dlgReinicio:
+        'Al termine sarà probabilmente necessario riavviare. WolfCore Dev non riavvia mai il computer da solo: decide lei quando.',
+      dlgEntiendo:
+        'Capisco che vengono richiesti i privilegi di amministratore e che può servire un riavvio',
+      dlgBoton: 'Installa con i privilegi di amministratore',
+      resInstalado: 'Installazione terminata. Se Windows lo richiede, riavvii per completare WSL.',
+      resCancelado:
+        'La richiesta dei privilegi di amministratore è stata annullata: non è stato installato nulla.',
+      resTiempo:
+        'Il tempo di attesa è scaduto. Non si sa fin dove sia arrivata; prema «Ricontrolla».',
+      resFallo: 'L’installazione non è terminata correttamente. Controlli il registro qui sotto.',
+      etapaNoInstalado: 'WSL non è ancora installato',
+      etapaVirtualizacionApagada: 'Manca l’attivazione della virtualizzazione',
+      etapaReinicioPendiente: 'Manca il riavvio del computer',
+      etapaSinDistribucion: 'WSL è installato, ma senza alcuna distribuzione',
+      etapaListo: 'WSL pronto',
+      paso1: '1. Verificare i requisiti',
+      paso2: '2. Installare WSL',
+      paso3: '3. Riavviare il computer',
+      paso4: '4. Usare WSL',
+      reqArchivo: 'Programma wsl.exe',
+      reqMotor: 'Motore WSL',
+      reqMaquinaVirtual: 'Piattaforma macchina virtuale',
+      reqSubsistema: 'Sottosistema Windows per Linux',
+      reqVirtualizacion: 'Virtualizzazione nel firmware (BIOS/UEFI)',
+      reqReinicio: 'Riavvio in sospeso in Windows',
+      valEncontrado: 'Trovato',
+      valNoEncontrado: 'Non trovato',
+      valResponde: 'Risponde',
+      valNoResponde: 'Non risponde',
+      valActivada: 'Attivata',
+      valDesactivada: 'Disattivata',
+      valSi: 'Sì',
+      valNo: 'No',
+      valDesconocido: 'Sconosciuto',
+      reqNota:
+        'Ciò che appare come «Sconosciuto» non si è potuto leggere senza i privilegi di amministratore; non significa che ci sia un problema.',
+      virtApagada:
+        'La virtualizzazione è disattivata nel firmware (BIOS/UEFI) e WSL non può funzionare così. Non si cambia da Windows: riavvii, entri nella configurazione del firmware (di solito con Canc, F2 o F10 all’accensione) e attivi «Intel Virtualization Technology» o «SVM Mode» (AMD).',
       intro:
-        'WSL consente di usare distribuzioni Linux dentro Windows. Qui può vederle e aprire un terminale in una di esse. WolfCore Dev non installa distribuzioni né attiva funzionalità di Windows.',
+        'WSL permette di usare Linux dentro Windows. Questa guida l’accompagna passo dopo passo e non modifica nulla sul suo computer senza la sua conferma.',
       noDisponible: 'WSL non è disponibile su questo computer.',
       sinDistribuciones: 'WSL non ha alcuna distribuzione installata.',
-      guiaInstalar:
-        'Per attivare WSL e installare una distribuzione, apra PowerShell come amministratore, esegua il comando qui sotto e riavvii. WolfCore Dev non lo fa al Suo posto perché richiede permessi di amministratore e un riavvio.',
       distribucion: 'Distribuzione',
       estado: 'Stato',
       version: 'Versione',

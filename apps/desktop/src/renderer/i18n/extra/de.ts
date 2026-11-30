@@ -1089,6 +1089,13 @@ export const deExtra: TextosParciales = {
     hacerRespaldo: 'Jetzt Sicherung erstellen',
   },
   herramientas: {
+    registroPasos: {
+      titulo: 'Was ausgeführt wurde',
+      ok: 'Erfolgreich',
+      fallo: 'Fehlgeschlagen',
+      noEjecutado: 'Nicht ausgeführt',
+      desconocido: 'Unbekannt',
+    },
     promptTerminal: {
       intro:
         'Der „Prompt“ ist die Zeile, in der Sie Ihre Befehle eingeben. Mit Oh My Posh, Oh My Zsh oder Oh My Bash erscheint er mit Farben, Symbolen und Git-Informationen. Wählen Sie Ihr System und folgen Sie den Schritten: Die Befehle sind die offiziellen und Sie fügen sie in Ihr Terminal ein; diese Anleitung führt nichts von selbst aus.',
@@ -1176,12 +1183,86 @@ export const deExtra: TextosParciales = {
       soloUsuario: 'Systemweit installierte Schriften lassen sich hier nicht entfernen.',
     },
     wsl: {
+      comprobar: 'Erneut prüfen',
+      rebTitulo: 'Ein Neustart ist nötig',
+      rebTexto:
+        'Windows muss neu starten, um WSL fertig zu aktivieren. Speichern Sie vorher Ihre Arbeit. WolfCore Dev startet nichts von selbst neu.',
+      rebMasTarde: 'Später neu starten',
+      rebAhora: 'Jetzt neu starten …',
+      rebRecordatorio:
+        'In Ordnung: Starten Sie neu, sobald es geht. Bis dahin funktioniert WSL nicht.',
+      rebDlgTitulo: 'Computer neu starten',
+      rebDlgTexto:
+        'Der Computer startet in 60 Sekunden neu. Speichern und schließen Sie jetzt Ihre Arbeit. Bis dahin können Sie den Neustart hier abbrechen.',
+      rebDlgBoton: 'In 60 Sekunden neu starten',
+      rebProgramado: 'Neustart in 60 Sekunden geplant.',
+      rebCancelar: 'Neustart abbrechen',
+      rebCancelado: 'Neustart abgebrochen.',
+      listoTitulo: 'WSL bereit',
+      listoTexto:
+        'WSL ist installiert und funktioniert. Sie können ein Terminal in einer Distribution öffnen.',
+      listoSinDistro:
+        'WSL funktioniert, hat aber keine Distribution. Wählen Sie in Schritt 2 eine aus und klicken Sie auf „WSL installieren …“.',
+      listoPrimera:
+        'Wenn Sie gerade eine Distribution installiert haben und sie nicht in der Liste erscheint, öffnen Sie sie einmal über das Startmenü (z. B. „Ubuntu“), um die Einrichtung mit Benutzername und Kennwort abzuschließen.',
+      paso2Intro:
+        'Wählen Sie, was installiert werden soll. Erst nach Ihrer Bestätigung führt WolfCore Dev „wsl.exe --install“ mit Administratorrechten aus. Sie können die Features auch selbst in Windows aktivieren.',
+      queInstalar: 'Was installieren',
+      soloMotor: 'Nur WSL, ohne Distribution (ich wähle später)',
+      abrirCaracteristicas: 'Windows-Features öffnen',
+      caracteristicasAyuda:
+        'Dort können Sie „Plattform für virtuelle Maschinen“ und „Windows-Subsystem für Linux“ anhaken; danach fordert Windows zum Neustart auf.',
+      instalar: 'WSL installieren …',
+      dlgTitulo: 'WSL installieren',
+      dlgInstalara: 'Wird installiert:',
+      dlgEfecto:
+        'Die für WSL nötigen Windows-Features werden aktiviert und das Gewählte wird heruntergeladen. Das kann mehrere Minuten dauern und braucht eine Internetverbindung.',
+      dlgUac:
+        'Windows fragt nach Administratorrechten (UAC). Damit wird nur wsl.exe aus dem Windows-Ordner System32 mit dem Argument „--install“ ausgeführt.',
+      dlgReinicio:
+        'Danach ist wahrscheinlich ein Neustart nötig. WolfCore Dev startet den Computer nie von selbst neu: Sie entscheiden, wann.',
+      dlgEntiendo:
+        'Ich verstehe, dass Administratorrechte angefordert werden und ein Neustart nötig sein kann',
+      dlgBoton: 'Mit Administratorrechten installieren',
+      resInstalado:
+        'Installation abgeschlossen. Falls Windows es verlangt, starten Sie neu, um WSL fertigzustellen.',
+      resCancelado: 'Die Administratorabfrage wurde abgebrochen: Es wurde nichts installiert.',
+      resTiempo:
+        'Die Wartezeit ist abgelaufen. Es ist unklar, wie weit es kam; klicken Sie auf „Erneut prüfen“.',
+      resFallo:
+        'Die Installation wurde nicht sauber abgeschlossen. Sehen Sie sich das Protokoll unten an.',
+      etapaNoInstalado: 'WSL ist noch nicht installiert',
+      etapaVirtualizacionApagada: 'Die Virtualisierung muss noch eingeschaltet werden',
+      etapaReinicioPendiente: 'Der Computer muss noch neu gestartet werden',
+      etapaSinDistribucion: 'WSL ist installiert, aber ohne Distribution',
+      etapaListo: 'WSL bereit',
+      paso1: '1. Voraussetzungen prüfen',
+      paso2: '2. WSL installieren',
+      paso3: '3. Computer neu starten',
+      paso4: '4. WSL verwenden',
+      reqArchivo: 'Programm wsl.exe',
+      reqMotor: 'WSL-Engine',
+      reqMaquinaVirtual: 'Plattform für virtuelle Maschinen',
+      reqSubsistema: 'Windows-Subsystem für Linux',
+      reqVirtualizacion: 'Virtualisierung in der Firmware (BIOS/UEFI)',
+      reqReinicio: 'Ausstehender Neustart in Windows',
+      valEncontrado: 'Gefunden',
+      valNoEncontrado: 'Nicht gefunden',
+      valResponde: 'Antwortet',
+      valNoResponde: 'Antwortet nicht',
+      valActivada: 'Eingeschaltet',
+      valDesactivada: 'Ausgeschaltet',
+      valSi: 'Ja',
+      valNo: 'Nein',
+      valDesconocido: 'Unbekannt',
+      reqNota:
+        'Was als „Unbekannt“ angezeigt wird, ließ sich ohne Administratorrechte nicht lesen; das bedeutet nicht, dass ein Problem vorliegt.',
+      virtApagada:
+        'Die Virtualisierung ist in der Firmware (BIOS/UEFI) ausgeschaltet, und WSL kann so nicht funktionieren. Das lässt sich nicht in Windows ändern: Starten Sie neu, öffnen Sie das Firmware-Setup (meist mit Entf, F2 oder F10 beim Einschalten) und aktivieren Sie „Intel Virtualization Technology“ oder „SVM Mode“ (AMD).',
       intro:
-        'WSL ermöglicht Linux-Distributionen unter Windows. Hier sehen Sie sie und können ein Terminal in einer davon öffnen. WolfCore Dev installiert keine Distributionen und aktiviert keine Windows-Features.',
+        'Mit WSL können Sie Linux innerhalb von Windows nutzen. Diese Anleitung führt Sie Schritt für Schritt und ändert nichts an Ihrem Computer, ohne dass Sie es bestätigen.',
       noDisponible: 'WSL ist auf diesem Computer nicht verfügbar.',
       sinDistribuciones: 'In WSL ist keine Distribution installiert.',
-      guiaInstalar:
-        'Um WSL zu aktivieren und eine Distribution zu installieren, öffnen Sie PowerShell als Administrator, führen Sie den folgenden Befehl aus und starten Sie neu. WolfCore Dev übernimmt das nicht, da dafür Administratorrechte und ein Neustart nötig sind.',
       distribucion: 'Distribution',
       estado: 'Status',
       version: 'Version',

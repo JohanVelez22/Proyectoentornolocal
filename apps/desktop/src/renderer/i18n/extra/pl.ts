@@ -1055,6 +1055,13 @@ export const plExtra: TextosParciales = {
     hacerRespaldo: 'Wykonaj kopię zapasową teraz',
   },
   herramientas: {
+    registroPasos: {
+      titulo: 'Co uruchomiono',
+      ok: 'Powodzenie',
+      fallo: 'Niepowodzenie',
+      noEjecutado: 'Nie uruchomiono',
+      desconocido: 'Nieznane',
+    },
     promptTerminal: {
       intro:
         '„Prompt” to wiersz, w którym wpisuje Pan/Pani polecenia. Z Oh My Posh, Oh My Zsh lub Oh My Bash wyświetla się z kolorami, ikonami i informacjami o Git. Proszę wybrać system i wykonać kroki: polecenia są oficjalne, a Pan/Pani wkleja je do swojego terminala; ten przewodnik niczego nie uruchamia samodzielnie.',
@@ -1139,12 +1146,84 @@ export const plExtra: TextosParciales = {
       soloUsuario: 'Czcionek zainstalowanych w systemie nie można stąd usunąć.',
     },
     wsl: {
+      comprobar: 'Sprawdź ponownie',
+      rebTitulo: 'Potrzebne jest ponowne uruchomienie',
+      rebTexto:
+        'System Windows musi zostać uruchomiony ponownie, aby dokończyć włączanie WSL. Proszę najpierw zapisać pracę. WolfCore Dev niczego nie uruchamia ponownie samodzielnie.',
+      rebMasTarde: 'Uruchom ponownie później',
+      rebAhora: 'Uruchom ponownie teraz…',
+      rebRecordatorio:
+        'W porządku: proszę uruchomić ponownie, kiedy to będzie możliwe. Do tego czasu WSL nie zadziała.',
+      rebDlgTitulo: 'Ponowne uruchomienie komputera',
+      rebDlgTexto:
+        'Komputer zostanie uruchomiony ponownie za 60 sekund. Proszę teraz zapisać i zamknąć pracę. W międzyczasie można to anulować stąd.',
+      rebDlgBoton: 'Uruchom ponownie za 60 sekund',
+      rebProgramado: 'Zaplanowano ponowne uruchomienie za 60 sekund.',
+      rebCancelar: 'Anuluj ponowne uruchomienie',
+      rebCancelado: 'Anulowano ponowne uruchomienie.',
+      listoTitulo: 'WSL gotowy',
+      listoTexto: 'WSL jest zainstalowany i działa. Można otworzyć terminal wewnątrz dystrybucji.',
+      listoSinDistro:
+        'WSL działa, ale nie ma żadnej dystrybucji. Proszę wybrać jedną w kroku 2 i nacisnąć „Zainstaluj WSL…”.',
+      listoPrimera:
+        'Jeśli dopiero co zainstalowano dystrybucję i nie ma jej na liście, proszę otworzyć ją raz z menu Start (na przykład „Ubuntu”), aby dokończyć konfigurację, podając nazwę użytkownika i hasło.',
+      paso2Intro:
+        'Proszę wybrać, co zainstalować. Dopiero po Państwa potwierdzeniu WolfCore Dev uruchomi „wsl.exe --install” z uprawnieniami administratora. Funkcje można też włączyć samodzielnie w systemie Windows.',
+      queInstalar: 'Co zainstalować',
+      soloMotor: 'Tylko WSL, bez dystrybucji (wybiorę później)',
+      abrirCaracteristicas: 'Otwórz Funkcje systemu Windows',
+      caracteristicasAyuda:
+        'Można tam zaznaczyć „Platforma maszyny wirtualnej” i „Podsystem Windows dla systemu Linux”; potem system Windows poprosi o ponowne uruchomienie.',
+      instalar: 'Zainstaluj WSL…',
+      dlgTitulo: 'Instalacja WSL',
+      dlgInstalara: 'Zostanie zainstalowane:',
+      dlgEfecto:
+        'Zostaną włączone funkcje systemu Windows potrzebne dla WSL i pobrane wybrane elementy. Może to potrwać kilka minut i wymaga połączenia z internetem.',
+      dlgUac:
+        'System Windows poprosi o uprawnienia administratora (UAC). Z nimi uruchamiany jest tylko wsl.exe z folderu System32 systemu Windows z argumentem „--install”.',
+      dlgReinicio:
+        'Po zakończeniu prawdopodobnie trzeba będzie uruchomić komputer ponownie. WolfCore Dev nigdy nie robi tego samodzielnie: to Państwo decydują kiedy.',
+      dlgEntiendo:
+        'Rozumiem, że zostaną poproszone uprawnienia administratora i że może być potrzebne ponowne uruchomienie',
+      dlgBoton: 'Zainstaluj z uprawnieniami administratora',
+      resInstalado:
+        'Instalacja zakończona. Jeśli system Windows tego wymaga, proszę uruchomić komputer ponownie, aby dokończyć WSL.',
+      resCancelado: 'Monit o uprawnienia administratora anulowano: nic nie zostało zainstalowane.',
+      resTiempo:
+        'Upłynął czas oczekiwania. Nie wiadomo, jak daleko to zaszło; proszę nacisnąć „Sprawdź ponownie”.',
+      resFallo: 'Instalacja nie zakończyła się prawidłowo. Proszę sprawdzić poniższy dziennik.',
+      etapaNoInstalado: 'WSL nie jest jeszcze zainstalowany',
+      etapaVirtualizacionApagada: 'Trzeba jeszcze włączyć wirtualizację',
+      etapaReinicioPendiente: 'Trzeba jeszcze uruchomić komputer ponownie',
+      etapaSinDistribucion: 'WSL jest zainstalowany, ale bez żadnej dystrybucji',
+      etapaListo: 'WSL gotowy',
+      paso1: '1. Sprawdzenie wymagań',
+      paso2: '2. Instalacja WSL',
+      paso3: '3. Ponowne uruchomienie komputera',
+      paso4: '4. Korzystanie z WSL',
+      reqArchivo: 'Program wsl.exe',
+      reqMotor: 'Silnik WSL',
+      reqMaquinaVirtual: 'Platforma maszyny wirtualnej',
+      reqSubsistema: 'Podsystem Windows dla systemu Linux',
+      reqVirtualizacion: 'Wirtualizacja w oprogramowaniu układowym (BIOS/UEFI)',
+      reqReinicio: 'Oczekujące ponowne uruchomienie systemu Windows',
+      valEncontrado: 'Znaleziono',
+      valNoEncontrado: 'Nie znaleziono',
+      valResponde: 'Odpowiada',
+      valNoResponde: 'Nie odpowiada',
+      valActivada: 'Włączona',
+      valDesactivada: 'Wyłączona',
+      valSi: 'Tak',
+      valNo: 'Nie',
+      valDesconocido: 'Nieznane',
+      reqNota:
+        'To, co wyświetla się jako „Nieznane”, nie mogło zostać odczytane bez uprawnień administratora; nie oznacza to problemu.',
+      virtApagada:
+        'Wirtualizacja jest wyłączona w oprogramowaniu układowym (BIOS/UEFI) i WSL w takim stanie nie zadziała. Nie da się tego zmienić z poziomu systemu Windows: proszę uruchomić komputer ponownie, wejść do ustawień oprogramowania układowego (zwykle klawiszem Del, F2 lub F10 przy starcie) i włączyć „Intel Virtualization Technology” lub „SVM Mode” (AMD).',
       intro:
-        'WSL pozwala używać dystrybucji Linuksa wewnątrz systemu Windows. Tutaj może Pan je zobaczyć i otworzyć terminal w jednej z nich. WolfCore Dev nie instaluje dystrybucji ani nie włącza funkcji systemu Windows.',
+        'WSL pozwala korzystać z systemu Linux wewnątrz systemu Windows. Ten przewodnik prowadzi krok po kroku i niczego nie zmienia na komputerze bez Państwa potwierdzenia.',
       noDisponible: 'WSL nie jest dostępny na tym komputerze.',
       sinDistribuciones: 'W WSL nie zainstalowano żadnej dystrybucji.',
-      guiaInstalar:
-        'Aby włączyć WSL i zainstalować dystrybucję, należy otworzyć PowerShell jako administrator, uruchomić poniższe polecenie i ponownie uruchomić komputer. WolfCore Dev nie robi tego za Pana, ponieważ wymaga to uprawnień administratora i restartu.',
       distribucion: 'Dystrybucja',
       estado: 'Stan',
       version: 'Wersja',

@@ -1,30 +1,172 @@
 <script setup lang="ts">
-import type { ResultadoWsl } from '@pel/core';
-import { NAlert, NButton, NTag } from 'naive-ui';
-import { onMounted, ref } from 'vue';
+import type { EstadoWslGuiado, RegistroPaso, TriEstado } from '@pel/core';
+import { NAlert, NButton, NCheckbox, NModal, NSelect, NTag } from 'naive-ui';
+import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
+import RegistroPasos from './RegistroPasos.vue';
 
 /**
- * WSL (F12), mínimo: lista las distribuciones y abre la terminal externa configurada dentro de una.
- * No instala distribuciones ni activa funciones de Windows (eso pide administrador y reinicio): la
- * guía muestra el comando para que la persona lo ejecute ella misma.
+ * WSL guiado (G3s): estado y requisitos sin administrador, instalación con UN permiso de
+ * administrador (UAC) solo tras un diálogo de confirmación, y reinicio SOLO si la persona lo pide
+ * (otra confirmación, cancelable). Nada se ejecuta aquí: la ventana manda confirmaciones exactas
+ * (`true`) y una distribución de la lista cerrada que da el núcleo.
  */
 const t = textos.herramientas.wsl;
 const { ejecutar, ocupado } = useAccion();
 
-/** Comando que la persona ejecuta en PowerShell de administrador; WolfCore Dev no lo ejecuta. */
-const COMANDO_INSTALAR = 'wsl --install';
+const SOLO_MOTOR = '__motor__';
 
-const estado = ref<ResultadoWsl | null>(null);
+const estado = ref<EstadoWslGuiado | null>(null);
+const ofrecidas = ref<string[]>([]);
+const eleccion = ref<string>('Ubuntu');
 const abierta = ref(false);
 
+const dialogoInstalar = ref(false);
+const entiendeInstalar = ref(false);
+const dialogoReiniciar = ref(false);
+const resultado = ref<'instalado' | 'cancelado' | 'tiempo' | 'fallo' | null>(null);
+const pasos = ref<RegistroPaso[]>([]);
+const reinicioNecesario = ref(false);
+const reinicioAplazado = ref(false);
+const reinicioProgramado = ref(false);
+const reinicioCancelado = ref(false);
+
+const etapa = computed(() => estado.value?.etapa ?? null);
+
 async function cargar(): Promise<void> {
-  const e = await ejecutar('estado', () => api().herramientas.wslEstado());
+  const e = await ejecutar('estado', () => api().herramientas.wslGuiadoEstado());
   if (e) estado.value = e;
+  if (ofrecidas.value.length === 0) {
+    const d = await ejecutar('ofrecidas', () => api().herramientas.wslDistrosOfrecidas());
+    if (d) {
+      ofrecidas.value = d;
+      if (!(d as string[]).includes(eleccion.value)) eleccion.value = d[0] ?? SOLO_MOTOR;
+    }
+  }
 }
 onMounted(() => void cargar());
+
+const opciones = computed(() => [
+  ...ofrecidas.value.map((d) => ({ label: d, value: d })),
+  { label: t.soloMotor, value: SOLO_MOTOR },
+]);
+
+const etiquetaEtapa = computed(() => {
+  switch (etapa.value) {
+    case 'listo':
+      return t.etapaListo;
+    case 'sin-distribucion':
+      return t.etapaSinDistribucion;
+    case 'reinicio-pendiente':
+      return t.etapaReinicioPendiente;
+    case 'virtualizacion-apagada':
+      return t.etapaVirtualizacionApagada;
+    default:
+      return t.etapaNoInstalado;
+  }
+});
+const tipoEtapa = computed<'success' | 'warning' | 'default'>(() =>
+  etapa.value === 'listo'
+    ? 'success'
+    : etapa.value === 'no-instalado' || etapa.value === null
+      ? 'default'
+      : 'warning',
+);
+
+const tri = (v: TriEstado, si: string, no: string): string =>
+  v === 'si' ? si : v === 'no' ? no : t.valDesconocido;
+const filas = computed(() => {
+  const e = estado.value;
+  if (!e) return [];
+  return [
+    {
+      id: 'archivo',
+      etiqueta: t.reqArchivo,
+      valor: e.lista.ruta ? t.valEncontrado : t.valNoEncontrado,
+      bien: e.lista.ruta !== null,
+    },
+    {
+      id: 'maquina',
+      etiqueta: t.reqMaquinaVirtual,
+      valor: tri(e.maquinaVirtual, t.valActivada, t.valDesactivada),
+      bien: e.maquinaVirtual === 'si',
+    },
+    {
+      id: 'subsistema',
+      etiqueta: t.reqSubsistema,
+      valor: tri(e.subsistema, t.valActivada, t.valDesactivada),
+      bien: e.subsistema === 'si',
+    },
+    {
+      id: 'virtualizacion',
+      etiqueta: t.reqVirtualizacion,
+      valor: tri(e.virtualizacion, t.valActivada, t.valDesactivada),
+      bien: e.virtualizacion === 'si',
+    },
+    {
+      id: 'reinicio',
+      etiqueta: t.reqReinicio,
+      valor: tri(e.reinicioPendiente, t.valSi, t.valNo),
+      bien: e.reinicioPendiente === 'no',
+    },
+    {
+      id: 'motor',
+      etiqueta: t.reqMotor,
+      valor: e.motor === 'si' ? t.valResponde : t.valNoResponde,
+      bien: e.motor === 'si',
+    },
+  ];
+});
+
+const mostrarInstalar = computed(() => etapa.value !== null && etapa.value !== 'listo');
+const mostrarReinicio = computed(
+  () =>
+    etapa.value === 'reinicio-pendiente' || (reinicioNecesario.value && etapa.value !== 'listo'),
+);
+const mostrarUso = computed(() => etapa.value === 'listo' || etapa.value === 'sin-distribucion');
+
+function pedirInstalar(): void {
+  entiendeInstalar.value = false;
+  dialogoInstalar.value = true;
+}
+
+async function instalar(): Promise<void> {
+  if (!entiendeInstalar.value) return;
+  dialogoInstalar.value = false;
+  resultado.value = null;
+  reinicioAplazado.value = false;
+  const r = await ejecutar('instalar', () =>
+    api().herramientas.wslInstalar(eleccion.value === SOLO_MOTOR ? null : eleccion.value, true),
+  );
+  if (!r) return;
+  resultado.value = r.estado;
+  pasos.value = r.pasos;
+  reinicioNecesario.value = r.reinicioNecesario;
+  estado.value = r.diagnostico;
+}
+
+async function abrirCaracteristicas(): Promise<void> {
+  await ejecutar('caracteristicas', () => api().herramientas.wslAbrirCaracteristicas());
+}
+
+async function reiniciarAhora(): Promise<void> {
+  dialogoReiniciar.value = false;
+  const r = await ejecutar('reiniciar', () => api().herramientas.wslReiniciar(true));
+  if (r) {
+    reinicioProgramado.value = true;
+    reinicioCancelado.value = false;
+  }
+}
+
+async function cancelarReinicio(): Promise<void> {
+  const r = await ejecutar('cancelar-reinicio', () => api().herramientas.wslCancelarReinicio());
+  if (r) {
+    reinicioProgramado.value = false;
+    reinicioCancelado.value = true;
+  }
+}
 
 async function abrir(nombre: string): Promise<void> {
   abierta.value = false;
@@ -34,83 +176,281 @@ async function abrir(nombre: string): Promise<void> {
   });
   abierta.value = ok === true;
 }
-
-function copiarComando(): void {
-  void ejecutar('copiar', () => api().sistema.copiar(COMANDO_INSTALAR), {
-    exito: textos.acciones.copiado,
-  });
-}
 </script>
 
 <template>
-  <div class="herr wsl">
+  <div class="herr wsl" data-testid="wsl-guia">
     <p class="herr-tenue">{{ t.intro }}</p>
 
     <div class="herr-fila">
+      <NTag :type="tipoEtapa" data-testid="wsl-etapa">{{ etiquetaEtapa }}</NTag>
       <NButton size="small" secondary :loading="ocupado('estado')" @click="cargar">
-        {{ textos.acciones.actualizar }}
+        {{ t.comprobar }}
       </NButton>
     </div>
 
-    <NAlert v-if="estado?.estado === 'no-disponible'" type="warning" :show-icon="false">
-      {{ t.noDisponible }}
-    </NAlert>
-    <NAlert v-else-if="estado?.estado === 'sin-distribuciones'" type="warning" :show-icon="false">
-      {{ t.sinDistribuciones }}
-    </NAlert>
+    <!-- 1. Requisitos -->
+    <section class="wsl-paso">
+      <h3 class="wsl-titulo">{{ t.paso1 }}</h3>
+      <table v-if="filas.length" class="wsl-tabla" data-testid="wsl-requisitos">
+        <tbody>
+          <tr v-for="f in filas" :key="f.id">
+            <th scope="row">{{ f.etiqueta }}</th>
+            <td :class="f.bien ? 'wsl-bien' : 'wsl-tenue'">{{ f.valor }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="herr-tenue">{{ t.reqNota }}</p>
+      <NAlert
+        v-if="etapa === 'virtualizacion-apagada'"
+        type="warning"
+        :show-icon="false"
+        data-testid="wsl-virtualizacion"
+      >
+        {{ t.virtApagada }}
+      </NAlert>
+    </section>
 
-    <table v-if="estado?.distribuciones.length" class="wsl-tabla" data-testid="wsl-tabla">
-      <thead>
-        <tr>
-          <th scope="col">{{ t.distribucion }}</th>
-          <th scope="col">{{ t.estado }}</th>
-          <th scope="col">{{ t.version }}</th>
-          <th scope="col">
-            <span class="wsl-oculto">{{ t.abrirTerminal }}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="d in estado.distribuciones" :key="d.nombre">
-          <td>
-            {{ d.nombre }}
-            <NTag v-if="d.porDefecto" size="small">{{ t.porDefecto }}</NTag>
-          </td>
-          <td>{{ d.estado }}</td>
-          <td>{{ d.version }}</td>
-          <td class="wsl-accion">
-            <span v-if="d.interna" class="herr-tenue">{{ t.interna }}</span>
-            <NButton
-              v-else
-              size="small"
-              secondary
-              :loading="ocupado(`abrir-${d.nombre}`)"
-              data-testid="wsl-abrir"
-              @click="abrir(d.nombre)"
-            >
-              {{ t.abrirTerminal }}
-            </NButton>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <p v-if="abierta" class="herr-ok" role="status">{{ t.abierta }}</p>
-
-    <section v-if="estado && estado.estado !== 'listo'" class="wsl-guia">
-      <p class="herr-tenue">{{ t.guiaInstalar }}</p>
+    <!-- 2. Instalar -->
+    <section v-if="mostrarInstalar" class="wsl-paso">
+      <h3 class="wsl-titulo">{{ t.paso2 }}</h3>
+      <p class="herr-tenue">{{ t.paso2Intro }}</p>
       <div class="herr-fila">
-        <code class="wsl-comando">{{ COMANDO_INSTALAR }}</code>
-        <NButton size="small" @click="copiarComando">{{ textos.acciones.copiar }}</NButton>
+        <span class="herr-etiqueta">{{ t.queInstalar }}</span>
+        <NSelect
+          v-model:value="eleccion"
+          :options="opciones"
+          size="small"
+          class="wsl-elegir"
+          data-testid="wsl-elegir"
+        />
       </div>
+      <div class="herr-fila">
+        <NButton
+          type="primary"
+          :disabled="etapa === 'virtualizacion-apagada'"
+          :loading="ocupado('instalar')"
+          data-testid="wsl-instalar"
+          @click="pedirInstalar"
+        >
+          {{ t.instalar }}
+        </NButton>
+        <NButton
+          secondary
+          :loading="ocupado('caracteristicas')"
+          data-testid="wsl-caracteristicas"
+          @click="abrirCaracteristicas"
+        >
+          {{ t.abrirCaracteristicas }}
+        </NButton>
+      </div>
+      <p class="herr-tenue">{{ t.caracteristicasAyuda }}</p>
+      <NAlert
+        v-if="resultado === 'instalado'"
+        type="success"
+        :show-icon="false"
+        data-testid="wsl-resultado"
+        >{{ t.resInstalado }}</NAlert
+      >
+      <NAlert
+        v-else-if="resultado === 'cancelado'"
+        type="info"
+        :show-icon="false"
+        data-testid="wsl-resultado"
+        >{{ t.resCancelado }}</NAlert
+      >
+      <NAlert
+        v-else-if="resultado === 'tiempo'"
+        type="warning"
+        :show-icon="false"
+        data-testid="wsl-resultado"
+        >{{ t.resTiempo }}</NAlert
+      >
+      <NAlert
+        v-else-if="resultado === 'fallo'"
+        type="error"
+        :show-icon="false"
+        data-testid="wsl-resultado"
+        >{{ t.resFallo }}</NAlert
+      >
+      <RegistroPasos :pasos="pasos" />
+    </section>
+
+    <!-- 3. Reiniciar (nunca automático) -->
+    <section v-if="mostrarReinicio" class="wsl-paso" data-testid="wsl-reinicio">
+      <h3 class="wsl-titulo">{{ t.paso3 }}</h3>
+      <NAlert type="warning" :title="t.rebTitulo" :show-icon="false">{{ t.rebTexto }}</NAlert>
+      <div v-if="!reinicioProgramado" class="herr-fila">
+        <NButton
+          secondary
+          data-testid="wsl-reinicio-mastarde"
+          @click="
+            reinicioAplazado = true;
+            reinicioCancelado = false;
+          "
+          >{{ t.rebMasTarde }}</NButton
+        >
+        <NButton
+          type="warning"
+          :loading="ocupado('reiniciar')"
+          data-testid="wsl-reinicio-ahora"
+          @click="dialogoReiniciar = true"
+          >{{ t.rebAhora }}</NButton
+        >
+      </div>
+      <div v-else class="herr-fila">
+        <span class="herr-ok" role="status" data-testid="wsl-reinicio-programado">{{
+          t.rebProgramado
+        }}</span>
+        <NButton
+          :loading="ocupado('cancelar-reinicio')"
+          data-testid="wsl-reinicio-cancelar"
+          @click="cancelarReinicio"
+          >{{ t.rebCancelar }}</NButton
+        >
+      </div>
+      <p v-if="reinicioAplazado && !reinicioProgramado" class="herr-tenue" role="status">
+        {{ t.rebRecordatorio }}
+      </p>
+      <p v-if="reinicioCancelado" class="herr-tenue" role="status">{{ t.rebCancelado }}</p>
+    </section>
+
+    <!-- 4. Usar WSL -->
+    <section v-if="mostrarUso" class="wsl-paso">
+      <h3 class="wsl-titulo">{{ t.paso4 }}</h3>
+      <NAlert
+        v-if="etapa === 'listo'"
+        type="success"
+        :title="t.listoTitulo"
+        :show-icon="false"
+        data-testid="wsl-listo"
+        >{{ t.listoTexto }}</NAlert
+      >
+      <NAlert v-else type="warning" :show-icon="false">{{ t.listoSinDistro }}</NAlert>
+
+      <table v-if="estado?.lista.distribuciones.length" class="wsl-tabla" data-testid="wsl-tabla">
+        <thead>
+          <tr>
+            <th scope="col">{{ t.distribucion }}</th>
+            <th scope="col">{{ t.estado }}</th>
+            <th scope="col">{{ t.version }}</th>
+            <th scope="col">
+              <span class="wsl-oculto">{{ t.abrirTerminal }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="d in estado.lista.distribuciones" :key="d.nombre">
+            <td>
+              {{ d.nombre }}
+              <NTag v-if="d.porDefecto" size="small">{{ t.porDefecto }}</NTag>
+            </td>
+            <td>{{ d.estado }}</td>
+            <td>{{ d.version }}</td>
+            <td class="wsl-accion">
+              <span v-if="d.interna" class="herr-tenue">{{ t.interna }}</span>
+              <NButton
+                v-else
+                size="small"
+                secondary
+                :loading="ocupado(`abrir-${d.nombre}`)"
+                data-testid="wsl-abrir"
+                @click="abrir(d.nombre)"
+              >
+                {{ t.abrirTerminal }}
+              </NButton>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p v-if="abierta" class="herr-ok" role="status">{{ t.abierta }}</p>
+      <p class="herr-tenue">{{ t.listoPrimera }}</p>
     </section>
 
     <p class="herr-tenue">{{ t.puertos }}</p>
+
+    <!-- Instalar: confirmación firme -->
+    <NModal
+      :show="dialogoInstalar"
+      preset="card"
+      :title="t.dlgTitulo"
+      style="max-width: 560px"
+      :auto-focus="false"
+      :mask-closable="false"
+      :close-on-esc="true"
+      @update:show="(v: boolean) => !v && (dialogoInstalar = false)"
+    >
+      <p>
+        <strong>{{ t.dlgInstalara }}</strong>
+        <span data-testid="wsl-dlg-eleccion">
+          {{ eleccion === SOLO_MOTOR ? t.soloMotor : eleccion }}</span
+        >
+      </p>
+      <p>{{ t.dlgEfecto }}</p>
+      <NAlert type="warning" :show-icon="false" class="wsl-aviso">{{ t.dlgUac }}</NAlert>
+      <p>{{ t.dlgReinicio }}</p>
+      <NCheckbox v-model:checked="entiendeInstalar" data-testid="wsl-entiendo">{{
+        t.dlgEntiendo
+      }}</NCheckbox>
+      <template #footer>
+        <div class="wsl-botones">
+          <NButton data-testid="wsl-instalar-cancelar" @click="dialogoInstalar = false">{{
+            textos.acciones.cancelar
+          }}</NButton>
+          <NButton
+            type="primary"
+            :disabled="!entiendeInstalar"
+            data-testid="wsl-instalar-confirmar"
+            @click="instalar"
+            >{{ t.dlgBoton }}</NButton
+          >
+        </div>
+      </template>
+    </NModal>
+
+    <!-- Reiniciar ahora: confirmación SEPARADA -->
+    <NModal
+      :show="dialogoReiniciar"
+      preset="card"
+      :title="t.rebDlgTitulo"
+      style="max-width: 520px"
+      :auto-focus="false"
+      :mask-closable="false"
+      :close-on-esc="true"
+      @update:show="(v: boolean) => !v && (dialogoReiniciar = false)"
+    >
+      <p>{{ t.rebDlgTexto }}</p>
+      <template #footer>
+        <div class="wsl-botones">
+          <NButton data-testid="wsl-reinicio-dlg-cancelar" @click="dialogoReiniciar = false">{{
+            textos.acciones.cancelar
+          }}</NButton>
+          <NButton type="warning" data-testid="wsl-reinicio-confirmar" @click="reiniciarAhora">{{
+            t.rebDlgBoton
+          }}</NButton>
+        </div>
+      </template>
+    </NModal>
   </div>
 </template>
 
 <style scoped>
 .wsl {
   max-width: 720px;
+}
+.wsl-paso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+  padding-top: var(--wc-esp-3);
+  border-top: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
+}
+.wsl-titulo {
+  margin: 0;
+  font-size: var(--wc-texto-md);
+}
+.wsl-elegir {
+  min-width: 260px;
 }
 .wsl-tabla {
   width: 100%;
@@ -122,11 +462,14 @@ function copiarComando(): void {
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border-bottom: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
 }
-.wsl-tabla td:nth-child(2),
-.wsl-tabla td:nth-child(3),
-.wsl-tabla th:nth-child(2),
-.wsl-tabla th:nth-child(3) {
-  white-space: nowrap;
+.wsl-tabla tbody th {
+  font-weight: normal;
+}
+.wsl-bien {
+  color: var(--wc-exito, #18a058);
+}
+.wsl-tenue {
+  opacity: 0.8;
 }
 .wsl-accion {
   text-align: right;
@@ -138,16 +481,12 @@ function copiarComando(): void {
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
-.wsl-guia {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.wsl-aviso {
+  margin: var(--wc-esp-3) 0;
 }
-.wsl-comando {
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: var(--wc-texto-xs);
-  padding: var(--wc-esp-1) var(--wc-esp-2);
-  border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.15);
+.wsl-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--wc-esp-3);
 }
 </style>

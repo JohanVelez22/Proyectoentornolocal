@@ -1009,6 +1009,13 @@ export const idExtra: TextosParciales = {
     hacerRespaldo: 'Buat cadangan sekarang',
   },
   herramientas: {
+    registroPasos: {
+      titulo: 'Yang dijalankan',
+      ok: 'Berhasil',
+      fallo: 'Gagal',
+      noEjecutado: 'Tidak dijalankan',
+      desconocido: 'Tidak diketahui',
+    },
     promptTerminal: {
       intro:
         '“Prompt” adalah baris tempat Anda mengetik perintah. Dengan Oh My Posh, Oh My Zsh, atau Oh My Bash, tampilannya memiliki warna, ikon, dan info Git. Pilih sistem Anda lalu ikuti langkahnya: perintahnya adalah perintah resmi dan Anda menempelkannya ke terminal sendiri; panduan ini tidak menjalankan apa pun dengan sendirinya.',
@@ -1092,12 +1099,83 @@ export const idExtra: TextosParciales = {
       soloUsuario: 'Font yang terpasang di sistem tidak dapat dihapus dari sini.',
     },
     wsl: {
+      comprobar: 'Periksa lagi',
+      rebTitulo: 'Perlu mulai ulang',
+      rebTexto:
+        'Windows perlu dimulai ulang untuk menyelesaikan pengaktifan WSL. Simpan pekerjaan Anda dulu. WolfCore Dev tidak memulai ulang apa pun sendiri.',
+      rebMasTarde: 'Mulai ulang nanti',
+      rebAhora: 'Mulai ulang sekarang…',
+      rebRecordatorio:
+        'Baik: mulai ulang saat Anda bisa. WSL tidak akan berfungsi sampai saat itu.',
+      rebDlgTitulo: 'Mulai ulang komputer',
+      rebDlgTexto:
+        'Komputer akan dimulai ulang dalam 60 detik. Simpan dan tutup pekerjaan Anda sekarang. Sementara itu Anda dapat membatalkannya dari sini.',
+      rebDlgBoton: 'Mulai ulang dalam 60 detik',
+      rebProgramado: 'Mulai ulang dijadwalkan dalam 60 detik.',
+      rebCancelar: 'Batalkan mulai ulang',
+      rebCancelado: 'Mulai ulang dibatalkan.',
+      listoTitulo: 'WSL siap',
+      listoTexto: 'WSL terpasang dan berfungsi. Anda dapat membuka terminal di dalam distribusi.',
+      listoSinDistro:
+        'WSL berfungsi, tetapi belum ada distribusi. Pilih satu di langkah 2 dan tekan “Pasang WSL…”.',
+      listoPrimera:
+        'Jika Anda baru memasang distribusi dan belum muncul di daftar, buka sekali dari menu Start (misalnya “Ubuntu”) untuk menyelesaikan pengaturannya dengan nama pengguna dan kata sandi.',
+      paso2Intro:
+        'Pilih apa yang akan dipasang. Hanya setelah Anda mengonfirmasi, WolfCore Dev menjalankan “wsl.exe --install” dengan hak administrator. Anda juga dapat mengaktifkan fiturnya sendiri dari Windows.',
+      queInstalar: 'Apa yang dipasang',
+      soloMotor: 'Hanya WSL, tanpa distribusi (saya pilih nanti)',
+      abrirCaracteristicas: 'Buka Fitur Windows',
+      caracteristicasAyuda:
+        'Di sana Anda dapat mencentang “Platform Mesin Virtual” dan “Subsistem Windows untuk Linux”; setelah itu Windows meminta mulai ulang.',
+      instalar: 'Pasang WSL…',
+      dlgTitulo: 'Pasang WSL',
+      dlgInstalara: 'Yang akan dipasang:',
+      dlgEfecto:
+        'Fitur Windows yang dibutuhkan WSL akan diaktifkan dan pilihan Anda akan diunduh. Ini bisa memakan waktu beberapa menit dan memerlukan koneksi internet.',
+      dlgUac:
+        'Windows akan meminta hak administrator (UAC). Dengan itu hanya wsl.exe dari folder System32 Windows yang dijalankan, dengan argumen “--install”.',
+      dlgReinicio:
+        'Setelah selesai, kemungkinan perlu mulai ulang. WolfCore Dev tidak pernah memulai ulang komputer sendiri: Anda yang menentukan kapan.',
+      dlgEntiendo:
+        'Saya memahami bahwa hak administrator akan diminta dan mulai ulang mungkin diperlukan',
+      dlgBoton: 'Pasang dengan hak administrator',
+      resInstalado:
+        'Instalasi selesai. Jika Windows memerlukannya, mulai ulang untuk menyelesaikan WSL.',
+      resCancelado: 'Permintaan hak administrator dibatalkan: tidak ada yang dipasang.',
+      resTiempo: 'Waktu tunggu habis. Tidak diketahui sejauh mana prosesnya; tekan “Periksa lagi”.',
+      resFallo: 'Instalasi tidak selesai dengan baik. Periksa catatan di bawah.',
+      etapaNoInstalado: 'WSL belum terpasang',
+      etapaVirtualizacionApagada: 'Virtualisasi masih perlu diaktifkan',
+      etapaReinicioPendiente: 'Komputer masih perlu dimulai ulang',
+      etapaSinDistribucion: 'WSL terpasang, tetapi belum ada distribusi',
+      etapaListo: 'WSL siap',
+      paso1: '1. Periksa persyaratan',
+      paso2: '2. Pasang WSL',
+      paso3: '3. Mulai ulang komputer',
+      paso4: '4. Gunakan WSL',
+      reqArchivo: 'Program wsl.exe',
+      reqMotor: 'Mesin WSL',
+      reqMaquinaVirtual: 'Platform Mesin Virtual',
+      reqSubsistema: 'Subsistem Windows untuk Linux',
+      reqVirtualizacion: 'Virtualisasi di firmware (BIOS/UEFI)',
+      reqReinicio: 'Mulai ulang tertunda di Windows',
+      valEncontrado: 'Ditemukan',
+      valNoEncontrado: 'Tidak ditemukan',
+      valResponde: 'Merespons',
+      valNoResponde: 'Tidak merespons',
+      valActivada: 'Aktif',
+      valDesactivada: 'Nonaktif',
+      valSi: 'Ya',
+      valNo: 'Tidak',
+      valDesconocido: 'Tidak diketahui',
+      reqNota:
+        'Yang tampil sebagai “Tidak diketahui” tidak dapat dibaca tanpa hak administrator; itu tidak berarti ada masalah.',
+      virtApagada:
+        'Virtualisasi dinonaktifkan di firmware (BIOS/UEFI) dan WSL tidak dapat berjalan seperti itu. Ini tidak dapat diubah dari Windows: mulai ulang, masuk ke pengaturan firmware (biasanya dengan Del, F2, atau F10 saat menyala), lalu aktifkan “Intel Virtualization Technology” atau “SVM Mode” (AMD).',
       intro:
-        'WSL memungkinkan Anda memakai distribusi Linux di dalam Windows. Di sini Anda dapat melihatnya dan membuka terminal di salah satunya. WolfCore Dev tidak memasang distribusi dan tidak mengaktifkan fitur Windows.',
+        'WSL memungkinkan Anda memakai Linux di dalam Windows. Panduan ini mendampingi Anda langkah demi langkah dan tidak mengubah apa pun di komputer tanpa konfirmasi Anda.',
       noDisponible: 'WSL tidak tersedia di komputer ini.',
       sinDistribuciones: 'WSL tidak memiliki distribusi yang terpasang.',
-      guiaInstalar:
-        'Untuk mengaktifkan WSL dan memasang distribusi, buka PowerShell sebagai administrator, jalankan perintah di bawah, lalu mulai ulang. WolfCore Dev tidak melakukannya untuk Anda karena memerlukan hak administrator dan mulai ulang.',
       distribucion: 'Distribusi',
       estado: 'Status',
       version: 'Versi',
