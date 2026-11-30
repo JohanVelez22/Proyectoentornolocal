@@ -20,11 +20,18 @@ import type { Eventos, EventosNucleo } from '../eventos';
 import type { Rutas } from '../rutas';
 import type { ProgresoInstalacion } from '../tipos';
 import { ErrorWolf } from '../errores';
-import { ejecutorPorDefecto, rutaTarSistema } from '../plataforma/win';
+import { ejecutorPorDefecto, rutaMsiexecSistema, rutaTarSistema } from '../plataforma/win';
 import { renombrarConReintentos } from '../https/confianza';
 import { catalogo, ejecutableDe, huellaDeEntrada, type VersionDisponible } from './catalogo';
 import { CerrojosServicio } from './cerrojo';
-import { claveValida, RAMA_VALIDA, rutaRelativaSegura, urlOficial } from './comun';
+import {
+  claveValida,
+  RAMA_VALIDA,
+  rutaRelativaSegura,
+  urlEspejoPermitida,
+  urlOficial,
+} from './comun';
+import { extraerMsi, localizarRaiz, type EjecutarMsiexec } from './extraerMsi';
 import {
   fuenteFirmaDe,
   huellaDe,
@@ -79,6 +86,10 @@ export interface OpcionesInstalador {
   vigencia?: VigenciaAnillo;
   /** Clave minisign de un servicio (solo pruebas). Por defecto, la fijada (Zig). */
   claveMinisign?: (servicio: string) => string | null;
+  /** `msiexec.exe` con el que se extraen los `.msi` (solo pruebas). Por defecto, el de System32. */
+  rutaMsiexec?: string;
+  /** Quién ejecuta `msiexec` (solo pruebas: un doble que no toca el sistema). */
+  ejecutarMsiexec?: EjecutarMsiexec;
   /** tar.exe con el que se extraen los `.7z` (solo pruebas). Por defecto, el de System32. */
   rutaTar?: string;
   /** Cerrojo por servicio compartido con los servicios de datos y la limpieza de versiones. */
@@ -130,7 +141,7 @@ export interface OpcionesInstalar {
    * (importar un perfil): no toma otra. Solo afecta a esta llamada.
    */
   sinInstantaneaEntorno?: true;
-  /** Cancela la instalación (hoy solo la de Rust la usa para cortar rustup). */
+  /** Cancela la instalación (Rust corta rustup; un `.msi`, la extracción con msiexec). */
   senal?: AbortSignal;
   /**
    * Solo PHP: instala el parche en esta carpeta (dentro de `bin/php-parches/<rama>`) en vez de en
@@ -153,6 +164,8 @@ const CON_HUELLA_DE_EXE: ReadonlySet<string> = new Set([
   'cloudflared',
   'realesrgan',
   'ohmyposh',
+  // LibreOffice (G1d): se comprueba `program/soffice.exe` antes de lanzarlo.
+  'libreoffice',
 ]);
 /**
  * Paquetes con más archivos que el ejecutable (DLL, modelos) que también se lanzan o se cargan:
@@ -568,6 +581,17 @@ export class Instalador {
         throw e;
       }
     }
+    // Una descarga que sigue redirecciones a espejos de otros hosts SOLO vale con huella fuerte: es
+    // lo que impide que un espejo cambie lo que se instala. Ni la confirmación «sin huella» lo salta.
+    if (v.espejos === true && !huellaFuerte(huella)) {
+      const e = new ErrorWolf(
+        'catalogo.sin_huella',
+        'No hay huella publicada para verificar la descarga',
+        { servicio: v.servicio, version: v.version },
+      );
+      this.emitir(v, 'error', 0, e.message);
+      throw e;
+    }
     // Antes de descargar nada: sin huella fuerte ni firma, solo con la confirmación del usuario.
     const verificable = huellaFuerte(huella) || firma !== null || minisig !== null;
     if (verificable || o.confirmarSinHuella === true) {
@@ -636,6 +660,14 @@ export class Instalador {
       if (v.formato === 'zip') {
         await extraerZip(archivo, stage);
         if (v.subcarpeta) origen = path.join(stage, v.subcarpeta);
+      } else if (v.formato === 'msi') {
+        await extraerMsi(this.opciones.rutaMsiexec ?? rutaMsiexecSistema(), archivo, stage, {
+          ...(this.opciones.ejecutarMsiexec ? { ejecutar: this.opciones.ejecutarMsiexec } : {}),
+          ...(o.senal ? { senal: o.senal } : {}),
+        });
+        // La imagen administrativa trae la estructura del instalador: se guarda solo la carpeta
+        // del programa (la que contiene `program/soffice.exe`).
+        origen = (await localizarRaiz(stage, exe)) ?? stage;
       } else if (v.formato === '7z') {
         await extraer7z(
           this.opciones.exec ?? ejecutorPorDefecto,
@@ -943,7 +975,8 @@ export class Instalador {
           signal: ctl.signal,
           ...(desde > 0 ? { headers: { Range: `bytes=${desde}-` } } : {}),
         },
-        urlOficial,
+        // Con `espejos` los saltos pueden ir a otro host, pero nunca a una IP ni a un host interno.
+        (u) => urlOficial(u) || (v.espejos === true && urlEspejoPermitida(u)),
       ),
     );
     if (!res.ok || !res.body) {

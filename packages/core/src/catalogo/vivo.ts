@@ -57,6 +57,7 @@ import {
   type FuenteVersiones,
   type Validadores,
 } from './fuentes/tipos';
+import { fuenteLibreOffice } from './fuentes/libreoffice';
 import { fuenteNerdFonts } from './fuentes/nerdfonts';
 import { fuenteOhMyPosh } from './fuentes/ohmyposh';
 import { fuenteRealesrgan } from './fuentes/realesrgan';
@@ -86,6 +87,7 @@ export const FUENTES_VERSIONES: Partial<Record<ServicioInstalable, FuenteVersion
   realesrgan: fuenteRealesrgan,
   ohmyposh: fuenteOhMyPosh,
   nerdfonts: fuenteNerdFonts,
+  libreoffice: fuenteLibreOffice,
   meilisearch: fuenteMeilisearch,
   cloudflared: fuenteCloudflared,
   ngrok: fuenteNgrok,
@@ -124,7 +126,7 @@ function esquemaVersion(servicio: ServicioInstalable) {
           .regex(/^[0-9a-f]{64}$/)
           .nullable(),
         huella: HuellaSchema.nullable(),
-        formato: z.enum(['zip', 'exe', 'archivo', '7z']),
+        formato: z.enum(['zip', 'exe', 'archivo', '7z', 'msi']),
         subcarpeta: z.string().refine(rutaRelativaSegura, 'Subcarpeta no válida').optional(),
         ejecutable: z.string().refine(rutaRelativaSegura, 'Ejecutable no válido').optional(),
         soporte: z.enum(SOPORTES).optional(),
@@ -135,6 +137,7 @@ function esquemaVersion(servicio: ServicioInstalable) {
           .optional(),
         origen: z.enum(['vivo', 'cache', 'fija']),
         huellaDiferida: z.literal(true).optional(),
+        espejos: z.literal(true).optional(),
         publicacion: z
           .string()
           .regex(/^\d{4}-\d{2}-\d{2}$/)

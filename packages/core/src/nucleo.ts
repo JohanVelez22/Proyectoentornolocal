@@ -444,12 +444,19 @@ import { optimizarPdf, type ResultadoPdf } from './herramientas/pdf';
 import type { EjecutorTrabajo } from './conversor/protocolo';
 import { comprimirZip, type ResultadoZip } from './herramientas/zip';
 import {
+  CONVERSIONES,
   conversionesDisponibles,
+  type EstadoConversor,
   convertir,
-  type Conversion,
   type Formato,
   type ImprimirPdf,
 } from './conversor/conversor';
+import {
+  operarPdf,
+  type OperacionPdf,
+  type ResultadoOperacionPdf,
+} from './conversor/pdfOperaciones';
+import { BYTES_LIBREOFFICE_X64 } from './catalogo/fuentes/libreoffice';
 import { Busquedas, type OpcionesBusqueda } from './herramientas/buscar';
 import { ejecutarDiffEnProceso, type EjecutorDiff } from './herramientas/diffCarpetas';
 import { DiffCarpetas } from './herramientas/diffCarpetasServicio';
@@ -3117,6 +3124,23 @@ export class Nucleo {
     return this.ohMyPosh().instalarFuente(confirmado);
   }
 
+  ohMyPoshAbrirTerminal(): Promise<void> {
+    return this.ohMyPosh().abrirTerminal();
+  }
+
+  ohMyPoshVista(perfil: IdPerfilPowerShell, accion: AccionOhMyPosh): Promise<VistaOhMyPosh> {
+    return this.ohMyPosh().vista(perfil, accion);
+  }
+
+  ohMyPoshAplicar(
+    perfil: IdPerfilPowerShell,
+    accion: AccionOhMyPosh,
+    huella: string,
+    confirmado: boolean,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.ohMyPosh().aplicar(perfil, accion, huella, confirmado);
+  }
+
   private fuentesNerdServ?: FuentesNerd;
 
   /** Selector de Nerd Fonts (G1d): release oficial con huella, instaladas por usuario. */
@@ -3139,14 +3163,22 @@ export class Nucleo {
           powershellSistema(process.env),
           argumentosPowerShell(scriptInstalarFuentes(carpeta, origenes)),
           5 * 60_000,
-        );
+        ).catch((e: unknown) => {
+          throw e instanceof ErrorWolf
+            ? e
+            : new ErrorWolf('herramientas.fuente_fallo', 'No se pudo instalar la fuente.');
+        });
       },
       quitar: async (carpeta, fuentes) => {
         await ejecutarSalida(
           powershellSistema(process.env),
           argumentosPowerShell(scriptQuitarFuentes(carpeta, fuentes)),
           60_000,
-        );
+        ).catch((e: unknown) => {
+          throw e instanceof ErrorWolf
+            ? e
+            : new ErrorWolf('herramientas.fuente_fallo', 'No se pudo quitar la fuente.');
+        });
       },
     });
     return this.fuentesNerdServ;
@@ -3162,23 +3194,6 @@ export class Nucleo {
 
   fuentesNerdQuitar(id: unknown, confirmado: unknown): Promise<void> {
     return this.fuentesNerd().quitar(id, confirmado);
-  }
-
-  ohMyPoshAbrirTerminal(): Promise<void> {
-    return this.ohMyPosh().abrirTerminal();
-  }
-
-  ohMyPoshVista(perfil: IdPerfilPowerShell, accion: AccionOhMyPosh): Promise<VistaOhMyPosh> {
-    return this.ohMyPosh().vista(perfil, accion);
-  }
-
-  ohMyPoshAplicar(
-    perfil: IdPerfilPowerShell,
-    accion: AccionOhMyPosh,
-    huella: string,
-    confirmado: boolean,
-  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
-    return this.ohMyPosh().aplicar(perfil, accion, huella, confirmado);
   }
 
   mejoraEstado(): Promise<EstadoMejora> {
@@ -4626,32 +4641,122 @@ export class Nucleo {
     });
   }
 
-  /** Conversiones de documentos que se pueden ofrecer ahora (LibreOffice solo si está instalado). */
-  async conversionesDocumento(): Promise<{ conversiones: Conversion[]; libreOffice: boolean }> {
-    const lo = await this.plataforma.libreOffice();
-    return {
+  /**
+   * Motor de LibreOffice: el que descargó WolfCore Dev (si pasa la comprobación de su
+   * `soffice.exe`) o, si no, el que el usuario ya tenía instalado.
+   */
+  private async motorLibreOffice(): Promise<{ ruta: string; origen: 'propio' | 'sistema' } | null> {
+    const [clave] = await this.instalador.instalados('libreoffice');
+    const exe = ejecutableDe('libreoffice');
+    if (
+      clave &&
+      exe &&
+      (await this.instalador.integridadEjecutable('libreoffice', clave)) === 'ok'
+    ) {
+      return { ruta: path.join(this.rutas.bin('libreoffice', clave), exe), origen: 'propio' };
+    }
+    const sistema = await this.plataforma.libreOffice();
+    return sistema ? { ruta: sistema, origen: 'sistema' } : null;
+  }
+
+  /**
+   * Todas las conversiones de documentos, con cuáles se pueden hacer ya. Las que usan LibreOffice
+   * salen siempre (para decir qué falta) y solo están disponibles con el motor.
+   */
+  async conversionesDocumento(): Promise<EstadoConversor> {
+    const motor = await this.motorLibreOffice();
+    const [versionPropia] = await this.instalador.instalados('libreoffice');
+    const posibles = new Set(
       // Sin proceso de trabajo no se convierte nada: lo pesado nunca corre en el principal.
-      conversiones: this.ejecutorConversor
-        ? conversionesDisponibles({ libreOffice: lo, imprimirPdf: this.imprimirPdf !== undefined })
+      this.ejecutorConversor
+        ? conversionesDisponibles({
+            libreOffice: motor?.ruta ?? null,
+            imprimirPdf: this.imprimirPdf !== undefined,
+          })
         : [],
-      libreOffice: lo !== null,
+    );
+    const oficial = (await this.catalogoVivo.listar('libreoffice').catch(() => null))?.versiones[0];
+    return {
+      conversiones: CONVERSIONES.map((c) => ({ ...c, disponible: posibles.has(c) })),
+      motor: {
+        instalado: motor?.origen ?? null,
+        instalable: oficial?.sha256 != null,
+        bytes: BYTES_LIBREOFFICE_X64,
+        version: motor?.origen === 'propio' ? (versionPropia ?? null) : null,
+      },
     };
   }
 
   /**
+   * Descarga el LibreOffice oficial (MSI de The Document Foundation, huella SHA-256 fijada) y lo
+   * extrae sin instalarlo. NUNCA `confirmarSinHuella`: sin huella oficial falla con
+   * `catalogo.sin_huella` antes de descargar nada.
+   */
+  async libreOfficeInstalar(): Promise<void> {
+    const v = (await this.catalogoVivo.listar('libreoffice')).versiones[0];
+    if (!v) {
+      throw new ErrorWolf(
+        'catalogo.version_no_encontrada',
+        'No se encontró LibreOffice en el catálogo.',
+        { servicio: 'libreoffice', version: '' },
+      );
+    }
+    await this.instalador.instalar(v);
+  }
+
+  /** Quita el LibreOffice que descargó WolfCore Dev (nunca el que el usuario instaló por su cuenta). */
+  async libreOfficeQuitar(): Promise<void> {
+    for (const clave of await this.instalador.instalados('libreoffice')) {
+      await this.instalador.desinstalar('libreoffice', clave);
+    }
+  }
+
+  private conversionEnCurso: AbortController | null = null;
+
+  /** Cancela la conversión de documentos o la operación de PDF en curso (si la hay). */
+  cancelarConversion(): boolean {
+    if (!this.conversionEnCurso) return false;
+    this.conversionEnCurso.abort();
+    return true;
+  }
+
+  private async conCancelacion<T>(fn: (senal: AbortSignal) => Promise<T>): Promise<T> {
+    if (this.conversionEnCurso) {
+      throw new ErrorWolf('conversor.ocupado', 'Ya hay una conversión en curso.');
+    }
+    const ctl = new AbortController();
+    this.conversionEnCurso = ctl;
+    try {
+      return await fn(ctl.signal);
+    } finally {
+      this.conversionEnCurso = null;
+    }
+  }
+
+  /**
    * Convierte un documento en este equipo (D34). `origen` sale de un diálogo "Abrir" y `destino`
-   * de uno "Guardar"; nunca se pisa un archivo existente.
+   * de uno "Guardar"; nunca se pisa un archivo existente. Cancelable con `cancelarConversion`.
    */
   async convertirDocumento(
     origen: string,
     a: Formato,
     destino: string,
   ): Promise<{ destino: string; bytes: number }> {
-    return convertir({ origen, a, destino }, undefined, {
-      libreOffice: await this.plataforma.libreOffice(),
-      ...(this.ejecutorConversor ? { ejecutor: this.ejecutorConversor } : {}),
-      ...(this.imprimirPdf ? { imprimirPdf: this.imprimirPdf } : {}),
-    });
+    const motor = await this.motorLibreOffice();
+    return this.conCancelacion((senal) =>
+      convertir({ origen, a, destino }, senal, {
+        libreOffice: motor?.ruta ?? null,
+        ...(this.ejecutorConversor ? { ejecutor: this.ejecutorConversor } : {}),
+        ...(this.imprimirPdf ? { imprimirPdf: this.imprimirPdf } : {}),
+      }),
+    );
+  }
+
+  /** Unir, dividir o girar PDF (cuadrícula del conversor): siempre a un archivo nuevo. */
+  operarPdf(o: OperacionPdf): Promise<ResultadoOperacionPdf> {
+    return this.conCancelacion((senal) =>
+      operarPdf(o, senal, this.ejecutorConversor ? { ejecutor: this.ejecutorConversor } : {}),
+    );
   }
 
   private busquedasEnCurso?: Busquedas;

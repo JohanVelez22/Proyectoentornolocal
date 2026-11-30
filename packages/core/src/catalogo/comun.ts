@@ -40,6 +40,10 @@ export const HOSTS_PERMITIDOS: readonly string[] = [
   'bin.equinox.io',
   // Xdebug: DLL oficiales por rama y variante (catálogo de extensiones de PHP).
   'xdebug.org',
+  // LibreOffice (motor opcional del conversor, G1d): el MSI y su .sha256 salen de los servidores
+  // de The Document Foundation, que redirigen a un espejo (ver `urlEspejoPermitida`).
+  'downloadarchive.documentfoundation.org',
+  'download.documentfoundation.org',
 ];
 
 /**
@@ -139,6 +143,31 @@ function urlEn(texto: string, hosts: readonly string[]): boolean {
 /** URL https de un host de descarga permitido. */
 export function urlOficial(texto: string): boolean {
   return urlEn(texto, HOSTS_PERMITIDOS);
+}
+
+/**
+ * Salto de una redirección hacia un ESPEJO. Solo lo usan las descargas con `espejos: true`, que
+ * traen una huella SHA-256 fijada en el código (el espejo no puede cambiar lo que se instala:
+ * si el contenido no coincide, no se instala). Aun así se exige https, un nombre de host (ni IP,
+ * ni `localhost`, ni nombres internos), sin usuario ni contraseña y sin puerto.
+ */
+export function urlEspejoPermitida(texto: string): boolean {
+  try {
+    const u = new URL(texto);
+    const h = u.hostname.toLowerCase();
+    return (
+      u.protocol === 'https:' &&
+      u.username === '' &&
+      u.password === '' &&
+      u.port === '' &&
+      /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(h) &&
+      !/^\d+(\.\d+)*$/.test(h) &&
+      !/\.(local|localhost|internal|lan|home|corp|test|invalid)$/.test(h) &&
+      h !== 'localhost'
+    );
+  } catch {
+    return false;
+  }
 }
 
 /** URL https de un host de índice permitido. */

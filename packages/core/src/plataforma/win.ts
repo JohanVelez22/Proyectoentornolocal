@@ -421,6 +421,9 @@ export const interpreteComandos = (): string => rutaSistema32(process.env, 'cmd.
 /** tar.exe de Windows (bsdtar en System32, no el de Git). */
 export const rutaTarSistema = (): string => rutaSistema32(process.env, 'tar.exe');
 
+/** msiexec.exe de Windows (extrae un .msi sin instalarlo con `/a`). */
+export const rutaMsiexecSistema = (): string => rutaSistema32(process.env, 'msiexec.exe');
+
 export interface OpcionesPlataformaWindows {
   /** Variables de entorno (por defecto, las del proceso). */
   entorno?: NodeJS.ProcessEnv;

@@ -28,6 +28,7 @@ export type ServicioInstalable =
   | 'realesrgan'
   | 'ohmyposh'
   | 'nerdfonts'
+  | 'libreoffice'
   | 'meilisearch'
   | 'composer'
   | 'adminer'
@@ -52,7 +53,7 @@ export type ServicioInstalable =
  * Con 'archivo' la descarga se copia tal cual con el nombre de `ejecutable`. Con '7z' se extrae con
  * el bsdtar del sistema (RubyInstaller publica un `.7z` sin instalador).
  */
-export type FormatoPaquete = 'zip' | 'exe' | 'archivo' | '7z';
+export type FormatoPaquete = 'zip' | 'exe' | 'archivo' | '7z' | 'msi';
 
 /** Ruta relativa, dentro del paquete, del binario principal que confirma la instalación. */
 export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
@@ -77,6 +78,8 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   ohmyposh: nombreEjecutable('oh-my-posh'),
   // Nerd Fonts (G1d): cada paquete trae su propio archivo de confirmación (`ejecutable` de la versión).
   nerdfonts: 'README.md',
+  // LibreOffice (G1d): el MSI se extrae sin instalar; `soffice.exe` queda en `program/`.
+  libreoffice: `program/${nombreEjecutable('soffice')}`,
   meilisearch: nombreEjecutable('meilisearch'),
   composer: 'composer.phar',
   adminer: 'adminer.php',
@@ -134,6 +137,11 @@ export interface VersionDisponible {
   /** Fin de soporte de la rama (AAAA-MM-DD) si la fuente lo publica. */
   finSoporte?: string | null;
   origen?: OrigenCatalogo;
+  /**
+   * La descarga redirige a espejos de otros hosts (TDF). Solo vale con una huella SHA-256 fijada;
+   * cada salto debe pasar `urlEspejoPermitida`.
+   */
+  espejos?: boolean;
   /** La huella no vino en el listado: se pide a la fuente al instalar (`CatalogoVivo.buscar`). */
   huellaDiferida?: boolean;
   /**
@@ -154,7 +162,7 @@ const EntradaSchema = z.object({
   version: z.string().min(1),
   url: z.string().refine(urlOficial, 'La URL debe ser https y de un host oficial'),
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
-  formato: z.enum(['zip', 'exe', 'archivo', '7z']),
+  formato: z.enum(['zip', 'exe', 'archivo', '7z', 'msi']),
   subcarpeta: z
     .string()
     .refine(rutaRelativaSegura, 'La subcarpeta debe ser relativa y sin ..')
@@ -251,6 +259,7 @@ export const CatalogoSchema = z.object({
   realesrgan: Lista,
   ohmyposh: Lista,
   nerdfonts: Lista,
+  libreoffice: Lista,
   meilisearch: Lista,
   composer: Lista,
   adminer: Lista,
