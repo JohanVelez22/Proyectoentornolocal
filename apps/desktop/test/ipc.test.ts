@@ -2246,6 +2246,53 @@ describe('IPC de la Etapa B', () => {
     }
   });
 
+  it('descomprimir: la carpeta DESTINO exige un diálogo (soltar o info no vale); el archivo de origen sí puede ser info (M2)', async () => {
+    const { f, llamar } = montar();
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipc-descm2-'));
+    const zip = path.join(carpeta, 'a.zip');
+    try {
+      writeFileSync(zip, 'x');
+      // Solo «info» (como al soltar en la ventana): el archivo vale, la carpeta destino no.
+      (f as Record<string, unknown>)['infoRuta'] = vi.fn(async (r: string) => ({ ruta: r }));
+      expect((await llamar('infoArchivo.registrar', zip)).ok).toBe(true);
+      expect((await llamar('infoArchivo.registrar', carpeta)).ok).toBe(true);
+      expect((await llamar('herramientas.descomprimirListar', zip, null)).ok).toBe(true);
+      expect((await llamar('herramientas.descomprimirListar', zip, carpeta)).ok).toBe(false);
+      expect(
+        (await llamar('herramientas.descomprimirExtraer', zip, carpeta, { confirmado: true })).ok,
+      ).toBe(false);
+      expect(f['descomprimirExtraer']).not.toHaveBeenCalled();
+      // Con el diálogo de carpeta, sí.
+      sistema.elegirCarpeta.mockResolvedValueOnce(carpeta);
+      await llamar('sistema.elegirCarpeta');
+      expect((await llamar('herramientas.descomprimirListar', zip, carpeta)).ok).toBe(true);
+      expect(
+        (await llamar('herramientas.descomprimirExtraer', zip, carpeta, { confirmado: true })).ok,
+      ).toBe(true);
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true });
+    }
+  });
+
+  it('path.deshacer exige el respaldo mostrado ({id, sha256}) y no llama al núcleo sin él (M1)', async () => {
+    const { f, llamar } = montar();
+    const id = 'path-sistema-2026-11-30T12-00-00-000Z.txt';
+    const sha256 = 'a'.repeat(64);
+    for (const o of [
+      { confirmado: true, base: 'x' },
+      { confirmado: true, base: 'x', id, sha256: 'corta' },
+      { confirmado: true, base: 'x', id: '..\..\otro.txt', sha256 },
+      { confirmado: true, base: 'x', id: 'otro-archivo.txt', sha256 },
+      { confirmado: true, base: 'x', id: 7, sha256 },
+    ]) {
+      expect((await llamar('path.deshacer', 'sistema', o)).ok).toBe(false);
+    }
+    expect(f['pathEditorDeshacer']).not.toHaveBeenCalled();
+    const bueno = { confirmado: true, confirmadoSistema: true, base: 'x', id, sha256 };
+    expect((await llamar('path.deshacer', 'sistema', bueno)).ok).toBe(true);
+    expect(f['pathEditorDeshacer']).toHaveBeenCalledWith('sistema', bueno);
+  });
+
   it('descomprimir solo acepta archivos y carpetas de diálogos y exige un true exacto para extraer', async () => {
     const { f, llamar } = montar();
     const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipc-desc-'));

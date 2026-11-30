@@ -42,6 +42,7 @@ import {
   type ServicioTelegram,
   type LimitesDescomprimir,
   type AmbitoPath,
+  type OpcionesDeshacerPath,
   type OpcionesGuardarPath,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
@@ -1393,7 +1394,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.pathEditorGuardar(ambitoPath(ambito), entradasPath(entradas), opcionesPath(opciones)),
   'path.ultimoRespaldo': (n, _s, ambito) => n.pathEditorUltimoRespaldo(ambitoPath(ambito)),
   'path.deshacer': (n, _s, ambito, opciones) =>
-    n.pathEditorDeshacer(ambitoPath(ambito), opcionesPath(opciones)),
+    n.pathEditorDeshacer(ambitoPath(ambito), opcionesDeshacerPath(opciones)),
   'cli.estado': (n) => n.estadoCliPath(),
   'cli.cambiarPath': (n, _s, agregar) => n.cambiarCliPath(booleano(agregar, 'agregar')),
   'adminer.instalar': (n) => n.instalarAdminer(),
@@ -2493,20 +2494,19 @@ const TABLA: Record<RutaIpc, Manejador> = {
       s.elegidas.exigir(destino, 'archivo', 'guardar'),
     ),
   // Descomprimir (G2h): el archivo sale de un diálogo o de soltarlo en la ventana (`abrir` o
-  // `info`); la carpeta destino, de un diálogo o es una nueva junto al archivo (null). Los topes se
+  // `info`); la carpeta destino SOLO de un diálogo (soltar no basta) o es una nueva junto al archivo (null). Los topes se
   // acotan en el núcleo; escribir y pisar exigen un `true` exacto.
   'herramientas.descomprimirListar': (n, s, archivo, destino, limites) =>
     n.descomprimirListar(
       s.elegidas.exigirAlguno(archivo, 'archivo', ['abrir', 'info']),
-      destino === null ? null : s.elegidas.exigirAlguno(destino, 'carpeta', ['abrir', 'info']),
+      destino === null ? null : s.elegidas.exigir(destino, 'carpeta', 'abrir'),
       limitesDescomprimir(limites),
     ),
   'herramientas.descomprimirExtraer': (n, s, archivo, destino, opciones) => {
     const o = objetoPlano<Record<string, unknown>>(opciones, 'opciones');
     return n.descomprimirExtraer({
       archivo: s.elegidas.exigirAlguno(archivo, 'archivo', ['abrir', 'info']),
-      destino:
-        destino === null ? null : s.elegidas.exigirAlguno(destino, 'carpeta', ['abrir', 'info']),
+      destino: destino === null ? null : s.elegidas.exigir(destino, 'carpeta', 'abrir'),
       confirmado: confirmado(o['confirmado']),
       ...(o['sobrescribir'] === undefined ? {} : { sobrescribir: o['sobrescribir'] === true }),
       ...(limitesDescomprimir(o['limites']) ? { limites: limitesDescomprimir(o['limites'])! } : {}),
@@ -2904,6 +2904,21 @@ function entradasPath(v: unknown): string[] {
 }
 
 /** Opciones de guardar o deshacer: `confirmado` y `confirmadoSistema` solo valen como `true` exacto. */
+/** Opciones de «Deshacer»: las de guardar más el respaldo que se mostró (nombre y huella SHA-256). */
+function opcionesDeshacerPath(v: unknown): OpcionesDeshacerPath {
+  const base = opcionesPath(v);
+  const o = objetoPlano<Record<string, unknown>>(v, 'opciones');
+  const id = o['id'];
+  const sha256 = o['sha256'];
+  if (typeof id !== 'string' || !/^path-(usuario|sistema)-[A-Za-z0-9._-]{1,120}$/.test(id)) {
+    throw new Error('Respaldo no válido');
+  }
+  if (typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/i.test(sha256)) {
+    throw new Error('Huella no válida');
+  }
+  return { ...base, id, sha256 };
+}
+
 function opcionesPath(v: unknown): OpcionesGuardarPath {
   const o = objetoPlano<Record<string, unknown>>(v, 'opciones');
   return {

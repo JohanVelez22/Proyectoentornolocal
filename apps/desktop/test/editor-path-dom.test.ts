@@ -43,7 +43,7 @@ async function montar() {
     entradas: filasDe(valores[a].split(';')),
     longitud: valores[a].length,
     topeAviso: 1024,
-    tope: a === 'sistema' ? 2047 : 8191,
+    tope: 8191,
     respaldos: 0,
   }));
   const vistaPrevia = vi.fn(async (_a: string, l: string[]) => ({

@@ -1229,9 +1229,19 @@ export interface ApiEntorno {
     ): Promise<ResultadoGuardarPath>;
     /** El respaldo que «Deshacer» devolvería (null si no hay). */
     ultimoRespaldo(ambito: AmbitoPath): Promise<RespaldoPath | null>;
+    /**
+     * `id` y `sha256` son los del respaldo que se mostró: si el archivo ya no tiene esa huella, no
+     * se aplica. En el sistema solo vale para respaldos de esta ejecución (`directo`).
+     */
     deshacer(
       ambito: AmbitoPath,
-      opciones: { confirmado: boolean; confirmadoSistema?: boolean; base: string },
+      opciones: {
+        confirmado: boolean;
+        confirmadoSistema?: boolean;
+        base: string;
+        id: string;
+        sha256: string;
+      },
     ): Promise<ResultadoGuardarPath>;
   };
   /** El cliente `wolf` de la terminal (D32): su entrada en el PATH y el servidor de órdenes. */
