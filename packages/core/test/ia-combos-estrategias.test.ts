@@ -209,3 +209,31 @@ describe('probarCombo con estrategias (G2j)', () => {
     expect(todos.map((x) => x.proveedorId)).toEqual(['pa', 'pb', 'pc']);
   });
 });
+
+describe('cadena de un combo para un uso real (Chat, G3c)', () => {
+  it('rotación: cada pedido empieza por uno distinto; la prueba de combo comparte la vuelta', async () => {
+    const { gestor } = montar({ pa: 'ok', pb: 'ok', pc: 'ok' });
+    const id = await crear(gestor, 'rotacion');
+    const orden = async (): Promise<string[]> => (await gestor.cadenaDeCombo(id)).ids;
+    expect(await orden()).toEqual(['pa', 'pb', 'pc']);
+    expect(await orden()).toEqual(['pb', 'pc', 'pa']);
+    expect(await orden()).toEqual(['pc', 'pa', 'pb']);
+  });
+
+  it('rápida: lo que se anota con registrarMuestra cambia el orden', async () => {
+    const { gestor } = montar({ pa: 'ok', pb: 'ok', pc: 'ok' });
+    const id = await crear(gestor, 'rapida');
+    gestor.registrarMuestra('pa', true, 900);
+    gestor.registrarMuestra('pc', true, 100);
+    gestor.registrarMuestra('pb', false, 50);
+    gestor.registrarMuestra('pb', false, 50);
+    expect((await gestor.cadenaDeCombo(id)).ids).toEqual(['pc', 'pa', 'pb']);
+  });
+
+  it('un combo que no existe es ia.combo_no_existe', async () => {
+    const { gestor } = montar({});
+    await expect(gestor.cadenaDeCombo('no-existe')).rejects.toMatchObject({
+      codigo: 'ia.combo_no_existe',
+    });
+  });
+});

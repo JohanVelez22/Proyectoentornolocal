@@ -593,6 +593,7 @@ export function clienteIaOllama(ctx: ContextoCliente): ClienteIa {
         clave: k,
         ...(o?.senal ? { senal: o.senal } : {}),
         plazoMs: ctx.plazoMs,
+        ...(o?.plazoInicialMs ? { plazoInicialMs: o.plazoInicialMs } : {}),
         fetchImpl: ctx.fetchImpl,
         alDato: (dato) => {
           const d = objeto(dato);

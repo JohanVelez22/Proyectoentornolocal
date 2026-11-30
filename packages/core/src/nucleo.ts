@@ -143,6 +143,8 @@ import { ClienteOllama, SUGERIDOS, type InfoDescargaOllama, type ModeloOllama } 
 import { bloqueEnvIa, limpiarRespaldosEnv } from './ia/envIa';
 import { GestorIa } from './ia/gestorIa';
 import { detectarOmniRoute, type EstadoOmniRoute } from './ia/omniroute';
+import { AlmacenChat } from './chat/almacen';
+import { ServicioChat } from './chat/servicio';
 import { AsistenteLobo } from './lobo/asistente';
 import type { SeccionManual } from './lobo/manual';
 import { GestorSmtp } from './correo/gestorSmtp';
@@ -3385,6 +3387,24 @@ export class Nucleo {
       puertoOllama: async () => {
         await this.refrescarPuertoOllama();
         return this.puertoOllama.valor;
+      },
+    });
+  }
+
+  /**
+   * Chat libre (G3c): conversa con cualquier modelo configurado. No recibe manual, estado ni nombres de
+   * proyectos; el historial vive en `etc/chat.json`. La clave del proveedor la pone el proceso principal.
+   */
+  crearChat(): ServicioChat {
+    return new ServicioChat({
+      almacen: new AlmacenChat({ archivo: this.rutas.chat() }),
+      ia: this.ia,
+      detectarLocales: async () => {
+        await this.refrescarPuertoOllama();
+        return detectarLocales({
+          fetch: (u, i) => fetch(u, i),
+          puertoOllama: this.puertoOllama.valor,
+        });
       },
     });
   }

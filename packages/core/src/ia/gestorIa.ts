@@ -494,6 +494,28 @@ export class GestorIa {
   }
 
   /**
+   * La cadena de un combo para un uso real (el Chat): el orden según su estrategia, con la vuelta de
+   * rotación ya contada. El que la use sigue la cadena y avisa de cada resultado con `registrarMuestra`.
+   */
+  async cadenaDeCombo(id: string): Promise<{ combo: ComboIa; ids: string[] }> {
+    const c = await this.combo(id);
+    const vuelta = this.vueltas.get(c.id) ?? 0;
+    if (c.estrategia === 'rotacion') this.vueltas.set(c.id, vuelta + 1);
+    const ids = ordenarCadena(
+      c.estrategia,
+      [c.proveedorId, ...c.respaldos],
+      (x) => this.saludIa.estado(x),
+      vuelta,
+    );
+    return { combo: c, ids };
+  }
+
+  /** Anota un resultado real (tiempo hasta el primer dato) en la salud del proveedor. */
+  registrarMuestra(proveedorId: string, ok: boolean, latenciaMs: number): void {
+    this.saludIa.registrar(proveedorId, { ok, latenciaMs, en: this.reloj() });
+  }
+
+  /**
    * Envía el texto fijo de prueba por la cadena del combo (principal y respaldos). Un solo intento
    * por proveedor, con plazo propio y un tope total; pasa al siguiente ante cuota, saldo, tiempo,
    * error del servidor o de la red. `claves` las pone el proceso principal desde el almacén

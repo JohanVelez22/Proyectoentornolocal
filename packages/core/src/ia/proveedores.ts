@@ -319,6 +319,8 @@ export interface OpcionesChatIa {
   sistema?: string;
   /** Cada trozo de texto según llega (el flujo); sin él, solo se devuelve el total. */
   alTexto?: (trozo: string) => void;
+  /** Espera hasta el primer dato; después manda el plazo del cliente (entre un trozo y el siguiente). */
+  plazoInicialMs?: number;
 }
 
 export interface ClienteIa {

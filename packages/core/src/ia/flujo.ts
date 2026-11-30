@@ -20,6 +20,8 @@ export interface PeticionFlujoIa extends Omit<PeticionIa, 'metodo'> {
   alDato: (dato: unknown) => void;
   /** Tope de toda la respuesta (10 minutos por omisión). */
   topeMs?: number;
+  /** Espera hasta el primer dato (cabeceras incluidas); después manda `plazoMs`. Por omisión, el mismo. */
+  plazoInicialMs?: number;
 }
 
 /** Tope de bytes de un flujo (una respuesta larga de texto cabe de sobra). */
@@ -51,13 +53,14 @@ function datoDeEvento(lineas: readonly string[], estado: number): unknown | null
 export async function pedirFlujoIa(p: PeticionFlujoIa): Promise<void> {
   const ctl = new AbortController();
   let porPlazo = false;
+  let plazoActual = p.plazoInicialMs ?? p.plazoMs;
   let temporizador: ReturnType<typeof setTimeout> | undefined;
   const armar = (): void => {
     clearTimeout(temporizador);
     temporizador = setTimeout(() => {
       porPlazo = true;
       ctl.abort();
-    }, p.plazoMs);
+    }, plazoActual);
   };
   const topeMs = p.topeMs ?? TOPE_FLUJO_IA_MS;
   const tope = setTimeout(() => {
@@ -69,7 +72,7 @@ export async function pedirFlujoIa(p: PeticionFlujoIa): Promise<void> {
   p.senal?.addEventListener('abort', cancelar, { once: true });
   const abortado = (): ErrorWolf =>
     porPlazo
-      ? errorIa('ia.plazo', { segundos: Math.max(1, Math.round(p.plazoMs / 1000)) })
+      ? errorIa('ia.plazo', { segundos: Math.max(1, Math.round(plazoActual / 1000)) })
       : errorIa('ia.cancelado');
   try {
     armar();
@@ -162,6 +165,7 @@ export async function pedirFlujoIa(p: PeticionFlujoIa): Promise<void> {
           throw errorIa('ia.sin_red');
         }
         if (paso.done) break;
+        plazoActual = p.plazoMs;
         armar();
         total += paso.value?.byteLength ?? 0;
         if (total > MAX_FLUJO_IA)
