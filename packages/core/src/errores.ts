@@ -188,6 +188,7 @@ export const PARAMETROS_ERROR = {
   'herramientas.ohmyposh_no_instalado': [],
   'herramientas.ohmyposh_alterado': [],
   'herramientas.tema_invalido': [],
+  'herramientas.config_sin_confirmar': [],
   'herramientas.politica_directiva': [],
   'herramientas.fuente_fallo': [],
   'herramientas.fuente_no_es_tuya': [],

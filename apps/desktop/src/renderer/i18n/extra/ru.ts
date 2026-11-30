@@ -55,6 +55,8 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'herramientas.config_sin_confirmar':
+        'Подтвердите изменение, прежде чем продолжить: ничего не записано.',
       'herramientas.tema_invalido':
         'Тема Oh My Posh недействительна или изменилась после загрузки. Скачайте темы заново.',
       'herramientas.path_respaldo_distinto':

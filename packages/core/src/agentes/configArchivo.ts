@@ -502,11 +502,13 @@ function sello(f: Date): string {
 const escaparRegex = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * Deja solo las `MAX_COPIAS_CONFIG` copias más nuevas de `ruta` (por su fecha y su número, no
- * por la fecha del archivo, que la copia puede conservar). Solo cuentan archivos con el nombre
- * exacto de una copia nuestra; un fallo al borrar una copia vieja no impide la edición.
+ * Copias con fecha de `ruta` (`<archivo>.wolfcore-<fecha>[-n].bak`), las más nuevas primero (por su
+ * fecha y su número, no por la fecha del archivo, que la copia puede conservar). Solo cuentan
+ * archivos con el nombre exacto de una copia nuestra.
  */
-async function podarCopias(ruta: string): Promise<void> {
+export async function listarCopiasConfig(
+  ruta: string,
+): Promise<{ ruta: string; nombre: string }[]> {
   const dir = path.dirname(ruta);
   const patron = new RegExp(
     String.raw`^${escaparRegex(path.basename(ruta))}\.wolfcore-(\d{8}-\d{6})(?:-(\d+))?\.bak$`,
@@ -515,7 +517,7 @@ async function podarCopias(ruta: string): Promise<void> {
   try {
     nombres = await readdir(dir);
   } catch {
-    return;
+    return [];
   }
   const copias: { nombre: string; sello: string; n: number }[] = [];
   for (const nombre of nombres) {
@@ -526,8 +528,16 @@ async function podarCopias(ruta: string): Promise<void> {
     copias.push({ nombre, sello: m[1]!, n: m[2] ? Number(m[2]) : 0 });
   }
   copias.sort((a, b) => (a.sello === b.sello ? b.n - a.n : a.sello < b.sello ? 1 : -1));
-  for (const c of copias.slice(MAX_COPIAS_CONFIG)) {
-    await rm(path.join(dir, c.nombre), { force: true }).catch(() => undefined);
+  return copias.map((c) => ({ ruta: path.join(dir, c.nombre), nombre: c.nombre }));
+}
+
+/**
+ * Deja solo las `MAX_COPIAS_CONFIG` copias más nuevas de `ruta`. Un fallo al borrar una copia
+ * vieja no impide la edición.
+ */
+async function podarCopias(ruta: string): Promise<void> {
+  for (const c of (await listarCopiasConfig(ruta)).slice(MAX_COPIAS_CONFIG)) {
+    await rm(c.ruta, { force: true }).catch(() => undefined);
   }
 }
 

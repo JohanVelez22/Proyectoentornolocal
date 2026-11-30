@@ -50,6 +50,12 @@ function temaInvalido(): ErrorWolf {
 const argumentoInvalido = (): ErrorWolf =>
   new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: tema', { campo: 'tema' });
 
+/** Letras de uso privado: los iconos de una Nerd Font (no se ven sin ella). */
+const USO_PRIVADO = new RegExp(
+  `[${String.fromCharCode(0xe000)}-${String.fromCharCode(0xf8ff)}]`,
+  'g',
+);
+
 /** Texto de ejemplo por tipo de segmento (el real depende del equipo y del proyecto). */
 const EJEMPLOS: Record<string, string> = {
   os: 'Windows',
@@ -136,7 +142,7 @@ function textoDe(tipo: string, plantilla: unknown): string {
     // Sin las partes {{ … }} y sin letras de uso privado (iconos de una Nerd Font).
     const t = plantilla
       .replace(/\{\{[\s\S]*?\}\}/g, ' ')
-      .replace(/[-]/g, '')
+      .replace(USO_PRIVADO, '')
       .replace(/\s+/g, ' ')
       .trim();
     if (t) return t.slice(0, 40);

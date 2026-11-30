@@ -50,6 +50,8 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.config_sin_confirmar':
+        'Bestätigen Sie die Änderung, bevor Sie fortfahren: Es wurde nichts geschrieben.',
       'herramientas.tema_invalido':
         'Das Oh-My-Posh-Design ist ungültig oder hat sich seit dem Herunterladen geändert. Laden Sie die Designs erneut herunter.',
       'herramientas.path_respaldo_distinto':

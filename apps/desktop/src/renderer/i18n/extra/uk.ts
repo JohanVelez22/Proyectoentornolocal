@@ -55,6 +55,8 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'herramientas.config_sin_confirmar':
+        'Підтвердьте зміну, перш ніж продовжити: нічого не записано.',
       'herramientas.tema_invalido':
         'Тема Oh My Posh недійсна або змінилася після завантаження. Завантажте теми знову.',
       'herramientas.path_respaldo_distinto':

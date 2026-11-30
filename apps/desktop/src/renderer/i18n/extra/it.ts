@@ -49,6 +49,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.config_sin_confirmar':
+        'Confermi la modifica prima di continuare: non è stato scritto nulla.',
       'herramientas.tema_invalido':
         'Il tema di Oh My Posh non è valido o è cambiato dopo il download. Scarichi di nuovo i temi.',
       'herramientas.path_respaldo_distinto':

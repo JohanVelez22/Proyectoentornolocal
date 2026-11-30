@@ -99,6 +99,8 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'herramientas.config_sin_confirmar':
+        'Confirme el cambio antes de continuar: no se escribió nada.',
       'herramientas.tema_invalido':
         'El tema de Oh My Posh no es válido o cambió desde que se descargó. Vuelva a descargar los temas.',
       'herramientas.path_respaldo_distinto':
