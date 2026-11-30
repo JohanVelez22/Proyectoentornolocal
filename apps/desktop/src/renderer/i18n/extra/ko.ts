@@ -3170,6 +3170,8 @@ export const koExtra: TextosParciales = {
     ayuda: '도움말',
   },
   barra: {
+    contraerBuscador: '검색을 돋보기로 줄이기',
+    expandirBuscador: '검색창 전체 보기',
     memoriaAyuda: '범위를 선택하세요: 가벼움, 보통 또는 깊음',
     discoEtiqueta: '디스크 공간 확보',
     discoAyuda: '삭제할 수 있는 임시 파일과 캐시를 찾아, 삭제하기 전에 목록을 보여 드립니다',

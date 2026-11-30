@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Copy, Search } from '@vicons/ionicons5';
 import { NButton, NEmpty, NIcon, NInput, NTag, useMessage } from 'naive-ui';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, toRef } from 'vue';
+import { estadoGuia } from '../../composables/estadoGuias';
 import { probar, servidorEjemplo, soltarEjemplo } from '../../composables/servidorEjemplo';
 import { useCopiar } from '../../composables/useHerramienta';
 import { idioma, textos } from '../../i18n';
@@ -37,9 +38,15 @@ async function ensayar(
 }
 onBeforeUnmount(() => soltarEjemplo('guia'));
 
-const modo = ref<'codigos' | 'metodos'>('codigos');
-const consulta = ref('');
-const familia = ref<Familia | null>(null);
+// Estado que sobrevive al desmontarse la guía: «Volver a la guía» la deja en el mismo paso (G2c).
+const estado = estadoGuia('http', {
+  modo: 'codigos' as 'codigos' | 'metodos',
+  consulta: '',
+  familia: null as Familia | null,
+});
+const modo = toRef(estado, 'modo');
+const consulta = toRef(estado, 'consulta');
+const familia = toRef(estado, 'familia');
 
 const codigos = computed(() =>
   filtrarCodigos(contenidoHttp.codigos, idioma.value, consulta.value, familia.value),

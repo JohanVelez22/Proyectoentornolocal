@@ -3253,6 +3253,8 @@ export const jaExtra: TextosParciales = {
     ayuda: 'ヘルプ',
   },
   barra: {
+    contraerBuscador: '検索を虫眼鏡に縮小',
+    expandirBuscador: '検索を全体表示',
     memoriaAyuda: '範囲を選びます: 軽量、中程度、徹底',
     discoEtiqueta: 'ディスク容量を解放',
     discoAyuda: '削除できる一時ファイルとキャッシュを探し、削除する前に一覧を表示します',

@@ -3344,6 +3344,8 @@ export const nlExtra: TextosParciales = {
     ayuda: 'Help',
   },
   barra: {
+    contraerBuscador: 'Zoeken inklappen tot het vergrootglas',
+    expandirBuscador: 'Volledige zoekbalk tonen',
     memoriaAyuda: 'Kies hoeveel: licht, gemiddeld of diep',
     discoEtiqueta: 'Schijfruimte vrijmaken',
     discoAyuda:

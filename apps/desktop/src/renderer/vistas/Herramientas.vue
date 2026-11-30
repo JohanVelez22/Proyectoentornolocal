@@ -31,7 +31,6 @@ import {
   Wifi,
 } from '@vicons/ionicons5';
 import {
-  NButton,
   NDrawer,
   NDrawerContent,
   NEmpty,
@@ -210,6 +209,8 @@ watch(
       destino.herramienta !== herramienta.value
         ? herramienta.value
         : null;
+    // El punto exacto de la guía (su estado ya sobrevive en `estadoGuias`): se recupera al volver.
+    desplazamientoVolver = volverPestana.value ? (cuerpoDelCajon()?.scrollTop ?? 0) : 0;
     // Cambiar de herramienta desde Ctrl+K con cambios sin guardar en el editor: se pregunta antes.
     if (herramienta.value === 'editor' && destino.herramienta !== 'editor') {
       void confirmarSalida().then((ok) => {
@@ -266,6 +267,19 @@ const esEditor = computed(() => herramienta.value === 'editor');
 function volverAPestana(): void {
   if (volverPestana.value) herramienta.value = volverPestana.value;
   volverPestana.value = null;
+  // La guía se vuelve a montar (async): se restaura el desplazamiento cuando ya tiene contenido.
+  const y = desplazamientoVolver;
+  for (const espera of [0, 60, 200]) {
+    setTimeout(() => {
+      const c = cuerpoDelCajon();
+      if (c && y > 0) c.scrollTop = y;
+    }, espera);
+  }
+}
+
+let desplazamientoVolver = 0;
+function cuerpoDelCajon(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('.n-drawer-body-content-wrapper');
 }
 
 function volverAOrigen(): void {
@@ -333,21 +347,24 @@ onBeforeRouteLeave(() => confirmarSalida());
       <NDrawerContent v-if="abierta && herramienta" closable>
         <template #header>
           <div class="cabeza-herramienta">
-            <NButton v-if="volverPestana" size="tiny" quaternary @click="volverAPestana">
-              <template #icon
-                ><NIcon><ArrowBack /></NIcon
-              ></template>
-              {{ textos.barra.volverA(t.pestanas[volverPestana as keyof typeof t.pestanas]) }}
-            </NButton>
-            <NButton v-else-if="volverDesde" size="tiny" quaternary @click="volverAOrigen">
-              <template #icon
-                ><NIcon><ArrowBack /></NIcon
-              ></template>
-              {{ volverDesde }}
-            </NButton>
             <span>{{ textoDe(abierta).nombre }}</span>
           </div>
         </template>
+        <!-- «← Volver a la guía de HTTP»: una barra visible que regresa al MISMO paso (G2c). -->
+        <button
+          v-if="volverPestana || volverDesde"
+          type="button"
+          class="barra-volver"
+          data-volver
+          @click="volverPestana ? volverAPestana() : volverAOrigen()"
+        >
+          <NIcon aria-hidden="true"><ArrowBack /></NIcon>
+          <span>{{
+            volverPestana
+              ? textos.barra.volverA(t.pestanas[volverPestana as keyof typeof t.pestanas])
+              : volverDesde
+          }}</span>
+        </button>
         <NTabs
           v-if="pestanas.length"
           v-model:value="herramienta"
@@ -394,6 +411,29 @@ onBeforeRouteLeave(() => confirmarSalida());
 }
 .pestanas {
   margin-bottom: 12px;
+}
+.barra-volver {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  width: 100%;
+  margin: 0 0 var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px solid rgba(var(--acento-rgb), 0.35);
+  border-radius: var(--wc-radio-md);
+  background: rgba(var(--acento-rgb), 0.08);
+  color: inherit;
+  font: inherit;
+  font-size: var(--wc-texto-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.barra-volver:hover {
+  background: rgba(var(--acento-rgb), 0.16);
+}
+.barra-volver:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
 }
 .cabeza-herramienta {
   display: flex;

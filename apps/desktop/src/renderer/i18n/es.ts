@@ -7087,6 +7087,8 @@ export const es = {
       'Nunca se toca: datos, respaldos, proyectos, bases ni archivos .env. Tampoco se siguen enlaces ni se sale de las rutas de esta lista.',
   },
   barra: {
+    contraerBuscador: 'Contraer el buscador a la lupa',
+    expandirBuscador: 'Mostrar el buscador completo',
     memoriaAyuda: 'Elija cuánto: liviano, moderado o profundo',
     discoEtiqueta: 'Liberar espacio en disco',
     discoAyuda:

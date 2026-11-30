@@ -3322,6 +3322,8 @@ export const itExtra: TextosParciales = {
     ayuda: 'Aiuto',
   },
   barra: {
+    contraerBuscador: 'Riduci la ricerca alla lente',
+    expandirBuscador: 'Mostra la ricerca completa',
     memoriaAyuda: 'Scelga quanto: leggero, moderato o profondo',
     discoEtiqueta: 'Libera spazio su disco',
     discoAyuda:

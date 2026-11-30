@@ -3316,6 +3316,8 @@ export const ruExtra: TextosParciales = {
     ayuda: 'Справка',
   },
   barra: {
+    contraerBuscador: 'Свернуть поиск до лупы',
+    expandirBuscador: 'Показать поиск целиком',
     memoriaAyuda: 'Выберите глубину: лёгкий, умеренный или глубокий',
     discoEtiqueta: 'Освободить место на диске',
     discoAyuda:

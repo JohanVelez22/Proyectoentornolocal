@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Copy, Search } from '@vicons/ionicons5';
 import { NButton, NEmpty, NIcon, NInput, NTag } from 'naive-ui';
-import { computed, defineAsyncComponent, ref } from 'vue';
+import { computed, defineAsyncComponent, toRef } from 'vue';
+import { estadoGuia } from '../../composables/estadoGuias';
 import { useCopiar } from '../../composables/useHerramienta';
 import { idioma, textos } from '../../i18n';
 import {
@@ -18,9 +19,15 @@ const SimuladorGit = defineAsyncComponent(() => import('./SimuladorGit.vue'));
 const t = textos.guias.git;
 const copiar = useCopiar();
 
-const modo = ref<'guia' | 'laboratorio' | 'simulador'>('guia');
-const consulta = ref('');
-const grupo = ref<GrupoGit | null>(null);
+// Estado que sobrevive al desmontarse la guía (G2c).
+const estado = estadoGuia('git', {
+  modo: 'guia' as 'guia' | 'laboratorio' | 'simulador',
+  consulta: '',
+  grupo: null as GrupoGit | null,
+});
+const modo = toRef(estado, 'modo');
+const consulta = toRef(estado, 'consulta');
+const grupo = toRef(estado, 'grupo');
 
 const temas = computed(() =>
   filtrarTemasGit(contenidoGit.temas, idioma.value, consulta.value, grupo.value),

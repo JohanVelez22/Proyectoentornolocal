@@ -7270,6 +7270,8 @@ export const fr: Textos = {
       'Jamais touchés : données, sauvegardes, projets, bases ni fichiers .env. Les liens ne sont pas suivis et rien en dehors des chemins de cette liste n’est touché.',
   },
   barra: {
+    contraerBuscador: 'Réduire la recherche à la loupe',
+    expandirBuscador: 'Afficher la recherche complète',
     memoriaAyuda: 'Choisissez l’ampleur : léger, modéré ou profond',
     discoEtiqueta: 'Libérer de l’espace disque',
     discoAyuda:

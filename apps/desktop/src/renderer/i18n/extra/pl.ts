@@ -3341,6 +3341,8 @@ export const plExtra: TextosParciales = {
     ayuda: 'Pomoc',
   },
   barra: {
+    contraerBuscador: 'Zwiń wyszukiwarkę do lupy',
+    expandirBuscador: 'Pokaż pełną wyszukiwarkę',
     memoriaAyuda: 'Proszę wybrać zakres: lekki, umiarkowany lub głęboki',
     discoEtiqueta: 'Zwolnij miejsce na dysku',
     discoAyuda:

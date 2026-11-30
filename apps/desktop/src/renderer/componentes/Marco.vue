@@ -60,6 +60,7 @@ import DialogoActualizacion from './DialogoActualizacion.vue';
 import PanelAvisos from './PanelAvisos.vue';
 import Lobo from './Lobo.vue';
 import PaletaComandos from './PaletaComandos.vue';
+import SelectorTema from './SelectorTema.vue';
 import SoltarArchivos from './SoltarArchivos.vue';
 import { idioma, textos } from '../i18n';
 import { gruposVisibles } from '../navegacion';
@@ -94,6 +95,25 @@ const falloArranque = ref(false);
 
 const preferencias = usePreferencias();
 const sitios = useSitios();
+
+/** Buscador general (G2d): compacto y contraíble a solo la lupa; se recuerda en este equipo. */
+const CLAVE_BUSCADOR = 'wolfcore.buscadorContraido';
+function leerBuscadorContraido(): boolean {
+  try {
+    return window.localStorage.getItem(CLAVE_BUSCADOR) === '1';
+  } catch {
+    return false;
+  }
+}
+const buscadorContraido = ref(leerBuscadorContraido());
+function alternarBuscador(): void {
+  buscadorContraido.value = !buscadorContraido.value;
+  try {
+    window.localStorage.setItem(CLAVE_BUSCADOR, buscadorContraido.value ? '1' : '0');
+  } catch {
+    // sin almacenamiento: el estado vale solo para esta sesión
+  }
+}
 
 /**
  * Icono de una entrada del menú. Plegado, el carril solo muestra iconos: cada uno lleva un globo
@@ -383,12 +403,14 @@ onBeforeUnmount(() => {
                 :icono="IconoAtras"
                 :etiqueta="textos.barra.atras"
                 :deshabilitado="!puedeAtras"
+                colocacion="right"
                 @click="irEnHistorial('atras')"
               />
               <BotonIcono
                 :icono="IconoAdelante"
                 :etiqueta="textos.barra.adelante"
                 :deshabilitado="!puedeAdelante"
+                colocacion="right"
                 @click="irEnHistorial('adelante')"
               />
             </div>
@@ -396,22 +418,42 @@ onBeforeUnmount(() => {
           </div>
           <!-- Buscador general (Ctrl+K) centrado en la barra; en ventanas estrechas queda como icono. -->
           <div class="cabecera-centro">
-            <button
-              type="button"
-              class="buscador"
-              :aria-label="textos.barra.paleta"
-              :title="textos.barra.paleta"
-              @click="solicitudes.paleta = true"
-            >
-              <NIcon :size="16" aria-hidden="true"><IconoBuscar /></NIcon>
-              <span class="buscador-texto">{{ textos.barra.paleta }}</span>
-              <kbd>{{ textos.barra.atajoPaleta }}</kbd>
-            </button>
+            <div class="buscador-grupo" :class="{ contraido: buscadorContraido }">
+              <button
+                type="button"
+                class="buscador"
+                :aria-label="textos.barra.paleta"
+                :title="textos.barra.paleta"
+                @click="solicitudes.paleta = true"
+              >
+                <NIcon :size="16" aria-hidden="true"><IconoBuscar /></NIcon>
+                <span class="buscador-texto">{{ textos.barra.paleta }}</span>
+                <kbd>{{ textos.barra.atajoPaleta }}</kbd>
+              </button>
+              <button
+                type="button"
+                class="buscador-plegar"
+                :aria-label="
+                  buscadorContraido ? textos.barra.expandirBuscador : textos.barra.contraerBuscador
+                "
+                :title="
+                  buscadorContraido ? textos.barra.expandirBuscador : textos.barra.contraerBuscador
+                "
+                :aria-expanded="!buscadorContraido"
+                @click="alternarBuscador"
+              >
+                <NIcon :size="14" aria-hidden="true"
+                  ><component :is="buscadorContraido ? IconoAdelante : IconoAtras"
+                /></NIcon>
+              </button>
+            </div>
           </div>
           <div class="cabecera-acciones">
             <BotonMemoria />
             <BotonDisco />
             <CampanaAvisos @abrir="panelAvisos = true" />
+            <!-- Tema Sistema / Claro / Oscuro (G2b): de vuelta en la cabecera. -->
+            <SelectorTema compacto />
             <BotonIcono :icono="IconoAyuda" :etiqueta="textos.barra.ayuda" @click="abrirAyuda" />
             <!-- Estado del entorno siempre con texto corto; al pulsarla lleva a Servicios. -->
             <button
@@ -592,14 +634,44 @@ onBeforeUnmount(() => {
   gap: var(--wc-esp-2);
   -webkit-app-region: no-drag;
 }
+.buscador-grupo {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+  width: 100%;
+  max-width: 340px;
+  min-width: 0;
+  -webkit-app-region: no-drag;
+}
+.buscador-grupo.contraido {
+  width: auto;
+}
+.buscador-plegar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.buscador-plegar:hover,
+.buscador-plegar:focus-visible {
+  opacity: 1;
+  background: rgba(128, 128, 128, 0.18);
+}
 .buscador {
   display: flex;
   align-items: center;
   gap: var(--wc-esp-2);
-  width: 100%;
-  max-width: 520px;
+  flex: 1;
   min-width: 0;
-  height: 34px;
+  height: 30px;
   padding: 0 var(--wc-esp-3);
   border: 1px solid rgba(128, 128, 128, 0.28);
   border-radius: var(--wc-radio-completo);
@@ -609,6 +681,17 @@ onBeforeUnmount(() => {
   font-size: var(--wc-texto-sm);
   cursor: text;
   -webkit-app-region: no-drag;
+}
+.buscador-grupo.contraido .buscador {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.buscador-grupo.contraido .buscador-texto,
+.buscador-grupo.contraido .buscador kbd {
+  display: none;
 }
 .buscador:hover {
   border-color: rgba(var(--acento-rgb), 0.6);
@@ -654,7 +737,14 @@ onBeforeUnmount(() => {
   .fila-cabecera {
     grid-template-columns: minmax(170px, 1fr) 34px minmax(min-content, 1fr);
   }
+  .buscador-plegar {
+    display: none;
+  }
+  .buscador-grupo {
+    width: auto;
+  }
   .buscador {
+    flex: none;
     width: 34px;
     padding: 0;
     justify-content: center;

@@ -15,6 +15,8 @@ defineProps<{
   deshabilitado?: boolean;
   /** Pegado a un botón a su derecha (control partido): sin las esquinas derechas. */
   pegado?: boolean;
+  /** Dónde sale el tooltip (por omisión arriba; en la cabecera, junto al botón para no tapar el contenido). */
+  colocacion?: 'top' | 'bottom' | 'left' | 'right';
 }>();
 const emit = defineEmits<{ click: [evento: MouseEvent] }>();
 
@@ -23,7 +25,7 @@ const foco = ref(false);
 </script>
 
 <template>
-  <NTooltip trigger="manual" :show="encima || foco" placement="top">
+  <NTooltip trigger="manual" :show="encima || foco" :placement="colocacion ?? 'top'">
     <template #trigger>
       <NButton
         size="small"

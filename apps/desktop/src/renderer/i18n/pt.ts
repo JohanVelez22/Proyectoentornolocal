@@ -7102,6 +7102,8 @@ export const pt: Textos = {
       'Nunca se toca: dados, backups, projetos, bancos nem arquivos .env. Links não são seguidos e nada fora dos caminhos desta lista é tocado.',
   },
   barra: {
+    contraerBuscador: 'Recolher a busca para a lupa',
+    expandirBuscador: 'Mostrar a busca completa',
     memoriaAyuda: 'Escolha quanto: leve, moderado ou profundo',
     discoEtiqueta: 'Liberar espaço em disco',
     discoAyuda:

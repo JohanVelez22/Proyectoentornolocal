@@ -3379,6 +3379,8 @@ export const deExtra: TextosParciales = {
     ayuda: 'Hilfe',
   },
   barra: {
+    contraerBuscador: 'Suche auf die Lupe verkleinern',
+    expandirBuscador: 'Vollständige Suche anzeigen',
     memoriaAyuda: 'Wählen Sie den Umfang: leicht, mittel oder tief',
     discoEtiqueta: 'Speicherplatz freigeben',
     discoAyuda:

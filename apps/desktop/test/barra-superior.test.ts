@@ -29,7 +29,7 @@ describe('buscador general centrado en la barra superior (D41)', () => {
     expect(plantilla.indexOf('<CampanaAvisos')).toBeGreaterThan(acciones);
   });
 
-  it('la barra es una cuadrícula título | buscador | controles; los controles nunca se encogen y el buscador mide de 480 a 560 px como máximo (D41 + D54a)', () => {
+  it('la barra es una cuadrícula título | buscador | controles; los controles nunca se encogen y el buscador (G2d, compacto) mide de 260 a 380 px como máximo', () => {
     const r = regla('.fila-cabecera');
     expect(r).toContain('display: grid');
     // D54a: columnas en fracciones con mínimos; los controles (pastilla con texto) no se encogen,
@@ -37,11 +37,11 @@ describe('buscador general centrado en la barra superior (D41)', () => {
     expect(r).toMatch(
       /grid-template-columns:\s*minmax\(\d+px,\s*1fr\)\s*minmax\(\d+px,\s*2fr\)\s*minmax\(min-content,\s*1fr\)/,
     );
-    const m = /max-width:\s*(\d+)px/.exec(regla('.buscador'));
+    const m = /max-width:\s*(\d+)px/.exec(regla('.buscador-grupo'));
     expect(m).not.toBeNull();
     const maximo = Number(m![1]);
-    expect(maximo).toBeGreaterThanOrEqual(480);
-    expect(maximo).toBeLessThanOrEqual(560);
+    expect(maximo).toBeGreaterThanOrEqual(260);
+    expect(maximo).toBeLessThanOrEqual(380);
   });
 
   it('en ventanas estrechas pasa a icono y el título se recorta con puntos suspensivos', () => {

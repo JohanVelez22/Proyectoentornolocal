@@ -7051,6 +7051,8 @@ export const en: Textos = {
       'Never touched: data, backups, projects, databases or .env files. Links are not followed and nothing outside the paths in this list is touched.',
   },
   barra: {
+    contraerBuscador: 'Collapse the search to a magnifier',
+    expandirBuscador: 'Show the full search',
     memoriaAyuda: 'Choose how much: light, moderate or deep',
     discoEtiqueta: 'Free up disk space',
     discoAyuda:

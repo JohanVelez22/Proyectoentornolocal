@@ -3308,6 +3308,8 @@ export const ukExtra: TextosParciales = {
     ayuda: 'Довідка',
   },
   barra: {
+    contraerBuscador: 'Згорнути пошук до лупи',
+    expandirBuscador: 'Показати пошук повністю',
     memoriaAyuda: 'Виберіть обсяг: легкий, помірний або глибокий',
     discoEtiqueta: 'Звільнити місце на диску',
     discoAyuda:

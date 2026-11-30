@@ -3233,6 +3233,8 @@ export const idExtra: TextosParciales = {
     ayuda: 'Bantuan',
   },
   barra: {
+    contraerBuscador: 'Ciutkan pencarian menjadi kaca pembesar',
+    expandirBuscador: 'Tampilkan pencarian penuh',
     memoriaAyuda: 'Pilih seberapa banyak: ringan, sedang, atau dalam',
     discoEtiqueta: 'Bebaskan ruang disk',
     discoAyuda:

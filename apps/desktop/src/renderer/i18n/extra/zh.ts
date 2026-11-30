@@ -2956,6 +2956,8 @@ export const zhExtra: TextosParciales = {
     ayuda: '帮助',
   },
   barra: {
+    contraerBuscador: '将搜索收起为放大镜',
+    expandirBuscador: '显示完整搜索',
     memoriaAyuda: '请选择力度：轻度、中度或深度',
     discoEtiqueta: '释放磁盘空间',
     discoAyuda: '查找可删除的临时文件和缓存，并在删除任何内容之前向您展示列表',
