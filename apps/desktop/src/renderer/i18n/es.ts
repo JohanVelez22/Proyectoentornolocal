@@ -3197,6 +3197,15 @@ export const es = {
       sinProyectos: 'Todavía no hay proyectos.',
     },
     combos: {
+      salud: {
+        sinDatos: 'Sin medir',
+        sano: 'Responde bien',
+        lento: 'Lento',
+        falla: 'Falla',
+        medir: 'Medir',
+        ayuda:
+          'Se mide con la lista de modelos (no envía nada tuyo) y con las pruebas de los combos; vale solo en esta sesión.',
+      },
       titulo: 'Combos de IA',
       intro:
         'Un combo agrupa un proveedor, un modelo y un agente, con proveedores de respaldo por si el principal falla. Se aplica de una vez al .env de un proyecto. Las claves no se guardan en el combo ni se escriben en el .env: siguen en el almacén cifrado.',
@@ -3212,6 +3221,17 @@ export const es = {
       aplicar: 'Aplicar a un proyecto',
       probar: 'Probar la cadena',
       form: {
+        estrategias: {
+          prioridad: 'Prioridad',
+          rapida: 'La más rápida',
+          rotacion: 'Rotación',
+        },
+        estrategia: 'Estrategia',
+        estrategiaAyuda:
+          'Prioridad: en el orden dado. La más rápida: empieza por el que respondió antes (se mide con «Medir» y con las pruebas). Rotación: empieza por uno distinto cada vez.',
+        plazo: 'Esperar a cada proveedor (segundos)',
+        plazoAyuda:
+          'Si un proveedor se cuelga y no responde en ese tiempo, se pasa al siguiente (de 3 a 60).',
         tituloNuevo: 'Nuevo combo',
         tituloEditar: 'Editar combo',
         nombre: 'Nombre',

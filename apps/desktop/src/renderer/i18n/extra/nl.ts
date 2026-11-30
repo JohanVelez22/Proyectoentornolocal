@@ -735,6 +735,15 @@ export const nlExtra: TextosParciales = {
       sinProyectos: 'Er zijn nog geen projecten.',
     },
     combos: {
+      salud: {
+        sinDatos: 'Niet gemeten',
+        sano: 'Reageert goed',
+        lento: 'Traag',
+        falla: 'Faalt',
+        medir: 'Meten',
+        ayuda:
+          'Gemeten met de modellijst (er wordt niets van jou verstuurd) en met de combotests; alleen geldig in deze sessie.',
+      },
       titulo: "AI-combo's",
       intro:
         'Een combo bundelt een aanbieder, een model en een agent, met reserveaanbieders voor als de hoofdaanbieder uitvalt. Hij wordt in één keer op de .env van een project toegepast. Sleutels worden niet in de combo bewaard en niet naar de .env geschreven: ze blijven in de versleutelde opslag.',
@@ -750,6 +759,17 @@ export const nlExtra: TextosParciales = {
       aplicar: 'Toepassen op een project',
       probar: 'Keten testen',
       form: {
+        estrategias: {
+          prioridad: 'Prioriteit',
+          rapida: 'Snelste',
+          rotacion: 'Rotatie',
+        },
+        estrategia: 'Strategie',
+        estrategiaAyuda:
+          'Prioriteit: in de opgegeven volgorde. Snelste: begint met degene die het snelst antwoordde (gemeten met “Meten” en de tests). Rotatie: begint elke keer met een andere.',
+        plazo: 'Wachten op elke aanbieder (seconden)',
+        plazoAyuda:
+          'Als een aanbieder blijft hangen en niet binnen die tijd antwoordt, wordt de volgende geprobeerd (3 tot 60).',
         tituloNuevo: 'Nieuwe combo',
         tituloEditar: 'Combo bewerken',
         nombre: 'Naam',

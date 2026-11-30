@@ -145,6 +145,7 @@ import type {
   CompatibilidadModelo,
   CompatibilidadEtiquetada,
   PlantillaProveedor,
+  SaludProveedorIa,
   EtiquetaModelo,
   CapacidadModelo,
   InfoDescargaOllama,
@@ -477,6 +478,7 @@ export type {
   CompatibilidadModelo,
   CompatibilidadEtiquetada,
   PlantillaProveedor,
+  SaludProveedorIa,
   EtiquetaModelo,
   CapacidadModelo,
   InfoDescargaOllama,
@@ -1317,8 +1319,17 @@ export interface ApiEntorno {
       opciones: { huella: string; confirmado: true; modo?: ModoReglas },
     ): Promise<{ respaldo: boolean; accion: AccionReglas }>;
     /** Combos de IA (proveedor, modelo, agente). Nunca llevan claves. */
+    /** Salud medida en esta sesión de cada proveedor (latencia y fallos); sin enviar datos reales. */
+    salud(): Promise<SaludProveedorIa[]>;
     combos(): Promise<ComboIa[]>;
-    guardarCombo(combo: Omit<ComboIa, 'id'> & { id?: string }): Promise<ComboIa[]>;
+    guardarCombo(
+      combo: Omit<ComboIa, 'id' | 'estrategia' | 'plazoSeg' | 'topeSeg'> & {
+        id?: string;
+        estrategia?: ComboIa['estrategia'];
+        plazoSeg?: number;
+        topeSeg?: number;
+      },
+    ): Promise<ComboIa[]>;
     borrarCombo(id: string): Promise<void>;
     comboVistaPrevia(sitioId: string, comboId: string): Promise<VistaPreviaCombo>;
     /**
@@ -2507,6 +2518,7 @@ export const RUTAS_IPC = [
   'ia.escribirEnv',
   'ia.reglasVistaPrevia',
   'ia.reglasEscribir',
+  'ia.salud',
   'ia.combos',
   'ia.guardarCombo',
   'ia.borrarCombo',

@@ -15,6 +15,9 @@ const COMBO: ComboIa = {
   modelo: 'gpt-4o',
   agente: 'claude-code',
   respaldos: ['anthropic'],
+  estrategia: 'prioridad',
+  plazoSeg: 20,
+  topeSeg: 45,
 };
 
 function apiFalsa() {

@@ -18,6 +18,7 @@ import {
   type EstadoGitignore,
 } from './envIa';
 import { diffLineas, type LineaDiff } from '../asistentes/diff';
+import { ordenarCadena, SaludIa, type SaludProveedorIa } from './saludIa';
 import { enmascararSecretos } from '../patronesSecretos';
 import { envContieneClave, errorIa } from './errores';
 import {
@@ -75,6 +76,8 @@ export interface DepsGestorIa {
   topeMs?: number;
   /** Reloj en ms (pruebas). */
   ahora?: () => number;
+  /** Registro de salud de los proveedores (por omisión uno propio; las pruebas lo inyectan). */
+  salud?: SaludIa;
 }
 
 export interface VistaPreviaEnvIa {
@@ -191,7 +194,22 @@ function estiloDe(s: Sitio): EstiloEnv {
  * principal (almacén de secretos) en cada llamada que la necesita y nunca se devuelve.
  */
 export class GestorIa {
-  constructor(private readonly d: DepsGestorIa) {}
+  private readonly saludIa: SaludIa;
+  /** Cuántas veces se usó cada combo con rotación (solo en memoria). */
+  private readonly vueltas = new Map<string, number>();
+
+  constructor(private readonly d: DepsGestorIa) {
+    this.saludIa = d.salud ?? new SaludIa();
+  }
+
+  private reloj(): number {
+    return (this.d.ahora ?? (() => performance.now()))();
+  }
+
+  /** Salud (medida en esta sesión) de cada proveedor configurado: sin enviar datos reales. */
+  async salud(): Promise<SaludProveedorIa[]> {
+    return (await this.proveedores()).map((p) => this.saludIa.estado(p.id));
+  }
 
   async proveedores(): Promise<ConfigProveedorIa[]> {
     return (await this.d.leerConfig()).ia.proveedores;
@@ -282,10 +300,13 @@ export class GestorIa {
   /** Prueba gratuita: solo lista los modelos. Nunca lanza por un fallo del proveedor. */
   async probarConexion(id: string, clave: string | null): Promise<ResultadoPruebaIa> {
     const p = await this.proveedor(id);
-    return probarConexion(p, clave, {
+    const r = await probarConexion(p, clave, {
       ...(this.d.fetch ? { fetchImpl: this.d.fetch } : {}),
       ...(this.d.ahora ? { ahora: this.d.ahora } : {}),
     });
+    // La lista de modelos no envía nada tuyo: sirve para medir la latencia y ver si responde.
+    this.saludIa.registrar(id, { ok: r.ok, latenciaMs: r.latenciaMs, en: this.reloj() });
+    return r;
   }
 
   /**
@@ -308,12 +329,21 @@ export class GestorIa {
     validarModeloIa(modelo);
     const ahora = this.d.ahora ?? (() => performance.now());
     const inicio = ahora();
-    const r = await crearClienteIa(p, this.d.fetch).mensaje(clave, modelo, TEXTO_PRUEBA_IA, {
-      maxTokens: MAX_TOKENS_PRUEBA,
-    });
+    let r;
+    try {
+      r = await crearClienteIa(p, this.d.fetch).mensaje(clave, modelo, TEXTO_PRUEBA_IA, {
+        maxTokens: MAX_TOKENS_PRUEBA,
+      });
+    } catch (e) {
+      const fallo = ahora();
+      this.saludIa.registrar(id, { ok: false, latenciaMs: fallo - inicio, en: fallo });
+      throw e;
+    }
+    const fin = ahora();
+    this.saludIa.registrar(id, { ok: true, latenciaMs: fin - inicio, en: fin });
     return {
       texto: r.texto.slice(0, 500),
-      latenciaMs: Math.round(ahora() - inicio),
+      latenciaMs: Math.round(fin - inicio),
       ...(r.tokens ? { tokens: r.tokens } : {}),
     };
   }
@@ -414,7 +444,13 @@ export class GestorIa {
 
   /** Crea (sin `id`) o actualiza un combo. Solo guarda ids, nombre y modelo: nunca una clave. */
   async guardarCombo(
-    datos: Omit<ComboIa, 'id' | 'respaldos'> & { id?: string; respaldos?: string[] },
+    datos: Omit<ComboIa, 'id' | 'respaldos' | 'estrategia' | 'plazoSeg' | 'topeSeg'> & {
+      id?: string;
+      respaldos?: string[];
+      estrategia?: ComboIa['estrategia'];
+      plazoSeg?: number;
+      topeSeg?: number;
+    },
   ): Promise<ComboIa[]> {
     const previos = await this.combos();
     const nuevo = !datos.id;
@@ -426,6 +462,9 @@ export class GestorIa {
       modelo: datos.modelo,
       agente: datos.agente,
       respaldos: datos.respaldos ?? [],
+      ...(datos.estrategia !== undefined ? { estrategia: datos.estrategia } : {}),
+      ...(datos.plazoSeg !== undefined ? { plazoSeg: datos.plazoSeg } : {}),
+      ...(datos.topeSeg !== undefined ? { topeSeg: datos.topeSeg } : {}),
     });
     if (!r.success) throw errorIa('ia.combo_invalido');
     const combo = r.data;
@@ -466,12 +505,20 @@ export class GestorIa {
     }
     const c = await this.combo(comboId);
     const ahora = this.d.ahora ?? (() => performance.now());
-    const plazo = this.d.plazoMs ?? PLAZO_INTENTO_COMBO_MS;
-    const tope = this.d.topeMs ?? TOPE_COMBO_MS;
+    // Plazo por proveedor y tope de la cadena: los del combo (G2j); las pruebas los acortan.
+    const plazo = this.d.plazoMs ?? c.plazoSeg * 1000;
+    const tope = this.d.topeMs ?? c.topeSeg * 1000;
     const inicio = ahora();
     const todos = await this.proveedores();
     const intentos: IntentoCombo[] = [];
-    const cadena = [c.proveedorId, ...c.respaldos];
+    const vuelta = this.vueltas.get(c.id) ?? 0;
+    if (c.estrategia === 'rotacion') this.vueltas.set(c.id, vuelta + 1);
+    const cadena = ordenarCadena(
+      c.estrategia,
+      [c.proveedorId, ...c.respaldos],
+      (id) => this.saludIa.estado(id),
+      vuelta,
+    );
     for (const [i, id] of cadena.entries()) {
       const p = todos.find((x) => x.id === id);
       const nombre = p?.nombre ?? id;
@@ -491,7 +538,7 @@ export class GestorIa {
         intentos.push(intento('error', t0));
         continue;
       }
-      const modelo = i === 0 ? (c.modelo ?? p.modelo) : p.modelo;
+      const modelo = id === c.proveedorId ? (c.modelo ?? p.modelo) : p.modelo;
       if (!modelo) {
         intentos.push(intento('sin_modelo', t0));
         continue;
@@ -506,6 +553,7 @@ export class GestorIa {
           plazoMs: Math.min(plazo, Math.max(1, restante)),
         }).mensaje(clave, modelo, texto, { maxTokens: MAX_TOKENS_PRUEBA });
         intentos.push(intento('ok', t0));
+        this.saludIa.registrar(id, { ok: true, latenciaMs: ahora() - t0, en: this.reloj() });
         return {
           ok: true,
           proveedorId: id,
@@ -518,6 +566,7 @@ export class GestorIa {
         };
       } catch (e) {
         const codigo = (e as { codigo?: string } | null)?.codigo;
+        this.saludIa.registrar(id, { ok: false, latenciaMs: ahora() - t0, en: this.reloj() });
         intentos.push(
           intento(
             codigo === 'ia.limite'

@@ -1494,6 +1494,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
       idiomaReglasIa(idioma),
       opcionesReglasIa(opciones),
     ),
+  // Lo medido en esta sesión (sin enviar datos reales): latencia y fallos de cada proveedor.
+  'ia.salud': (n) => n.ia.salud(),
   'ia.combos': (n) => n.ia.combos(),
   'ia.guardarCombo': (n, _s, datos) => n.ia.guardarCombo(datosComboIa(datos) as never),
   'ia.borrarCombo': (n, _s, id) => n.ia.borrarCombo(idComboIa(id)),

@@ -708,6 +708,15 @@ export const jaExtra: TextosParciales = {
       sinProyectos: 'プロジェクトはまだありません。',
     },
     combos: {
+      salud: {
+        sinDatos: '未測定',
+        sano: '正常に応答',
+        lento: '遅い',
+        falla: '失敗',
+        medir: '測定',
+        ayuda:
+          'モデル一覧（あなたのデータは送信しません）とコンボのテストで測定します。このセッション中のみ有効です。',
+      },
       titulo: 'AI コンボ',
       intro:
         'コンボは、プロバイダー、モデル、エージェントをまとめたもので、メインが失敗した場合の予備プロバイダーも指定できます。プロジェクトの .env に一括で適用されます。キーはコンボに保存されず、.env にも書き込まれません。暗号化ストアに残ります。',
@@ -723,6 +732,17 @@ export const jaExtra: TextosParciales = {
       aplicar: 'プロジェクトに適用',
       probar: 'チェーンをテスト',
       form: {
+        estrategias: {
+          prioridad: '優先',
+          rapida: '最速',
+          rotacion: 'ローテーション',
+        },
+        estrategia: '戦略',
+        estrategiaAyuda:
+          '優先：指定した順。最速：最も早く応答したものから開始（「測定」とテストで計測）。ローテーション：毎回異なるものから開始。',
+        plazo: '各プロバイダーを待つ時間（秒）',
+        plazoAyuda:
+          'プロバイダーが固まってこの時間内に応答しない場合は、次に切り替えます（3〜60）。',
         tituloNuevo: '新しいコンボ',
         tituloEditar: 'コンボを編集',
         nombre: '名前',

@@ -156,3 +156,26 @@ describe('G2i: IA › Nube en lenguaje simple y plantillas', () => {
     expect(fuente('vistas', 'Ia.vue')).toContain('plantillasExportar');
   });
 });
+
+describe('G2j: combos con estrategias y salud', () => {
+  it('el diálogo ofrece estrategia y tiempo de espera; la lista mide la cadena y enseña la salud', () => {
+    const d = fuente('componentes', 'DialogoCombo.vue');
+    expect(d).toContain('data-estrategia');
+    expect(d).toContain('data-plazo');
+    expect(d).toContain('plazoSeg: plazoSeg.value!');
+    const p = fuente('componentes', 'PestanaCombos.vue');
+    expect(p).toContain('IndicadorSalud');
+    expect(p).toContain('medirCadena');
+    // Medir usa la lista de modelos (probarConexion), nunca un mensaje con datos del usuario.
+    expect(fuente('stores', 'ia.ts')).toContain('await probarConexion(id)');
+  });
+  it('los textos nuevos existen en los 16 idiomas', async () => {
+    const { diccionarios } = await import('../src/renderer/i18n');
+    for (const [id, d] of Object.entries(diccionarios)) {
+      const c = d.iaProyecto.combos;
+      expect(c.form.estrategias.rapida, id).toBeTruthy();
+      expect(c.salud.falla, id).toBeTruthy();
+      expect(c.form.plazoAyuda, id).toContain('3');
+    }
+  });
+});

@@ -3200,6 +3200,15 @@ export const pt: Textos = {
       sinProyectos: 'Ainda não há projetos.',
     },
     combos: {
+      salud: {
+        sinDatos: 'Sem medir',
+        sano: 'Responde bem',
+        lento: 'Lento',
+        falla: 'Falhando',
+        medir: 'Medir',
+        ayuda:
+          'É medido com a lista de modelos (não envia nada seu) e com os testes dos combos; vale só nesta sessão.',
+      },
       titulo: 'Combos de IA',
       intro:
         'Um combo agrupa um provedor, um modelo e um agente, com provedores de reserva caso o principal falhe. É aplicado de uma vez ao .env de um projeto. As chaves não são guardadas no combo nem escritas no .env: continuam no armazém cifrado.',
@@ -3215,6 +3224,17 @@ export const pt: Textos = {
       aplicar: 'Aplicar a um projeto',
       probar: 'Testar a cadeia',
       form: {
+        estrategias: {
+          prioridad: 'Prioridade',
+          rapida: 'Mais rápida',
+          rotacion: 'Rodízio',
+        },
+        estrategia: 'Estratégia',
+        estrategiaAyuda:
+          'Prioridade: na ordem indicada. Mais rápida: começa pelo que respondeu mais depressa (medido com «Medir» e com os testes). Rodízio: começa por um diferente a cada vez.',
+        plazo: 'Esperar por cada provedor (segundos)',
+        plazoAyuda:
+          'Se um provedor travar e não responder nesse tempo, passa-se ao seguinte (de 3 a 60).',
         tituloNuevo: 'Novo combo',
         tituloEditar: 'Editar combo',
         nombre: 'Nome',

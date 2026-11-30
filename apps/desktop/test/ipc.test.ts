@@ -928,6 +928,7 @@ describe('registrarIpc', () => {
         'ia.escribirEnv',
         'ia.reglasVistaPrevia',
         'ia.reglasEscribir',
+        'ia.salud',
         'ia.combos',
         'ia.guardarCombo',
         'ia.borrarCombo',

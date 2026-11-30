@@ -696,6 +696,15 @@ export const trExtra: TextosParciales = {
       sinProyectos: 'Henüz proje yok.',
     },
     combos: {
+      salud: {
+        sinDatos: 'Ölçülmedi',
+        sano: 'İyi yanıt veriyor',
+        lento: 'Yavaş',
+        falla: 'Başarısız',
+        medir: 'Ölç',
+        ayuda:
+          'Model listesiyle (sizden hiçbir şey göndermez) ve kombo testleriyle ölçülür; yalnızca bu oturumda geçerlidir.',
+      },
       titulo: 'YZ komboları',
       intro:
         'Bir kombo; bir sağlayıcıyı, bir modeli ve bir aracıyı, ana sağlayıcı başarısız olursa devreye girecek yedek sağlayıcılarla birlikte gruplar. Bir projenin .env dosyasına tek seferde uygulanır. Anahtarlar komboda saklanmaz ve .env dosyasına yazılmaz: şifreli depoda kalır.',
@@ -711,6 +720,17 @@ export const trExtra: TextosParciales = {
       aplicar: 'Bir projeye uygula',
       probar: 'Zinciri sına',
       form: {
+        estrategias: {
+          prioridad: 'Öncelik',
+          rapida: 'En hızlı',
+          rotacion: 'Dönüşümlü',
+        },
+        estrategia: 'Strateji',
+        estrategiaAyuda:
+          'Öncelik: verilen sırayla. En hızlı: en çabuk yanıt verenle başlar (“Ölç” ve testlerle ölçülür). Dönüşümlü: her seferinde farklı biriyle başlar.',
+        plazo: 'Her sağlayıcıyı bekleme süresi (saniye)',
+        plazoAyuda:
+          'Bir sağlayıcı takılır ve bu sürede yanıt vermezse sıradakine geçilir (3 ile 60 arası).',
         tituloNuevo: 'Yeni kombo',
         tituloEditar: 'Komboyu düzenle',
         nombre: 'Ad',

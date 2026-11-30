@@ -852,6 +852,9 @@ export interface DatosComboIa {
   modelo: string | null;
   agente: IdAgente | null;
   respaldos: string[];
+  estrategia?: 'prioridad' | 'rapida' | 'rotacion';
+  plazoSeg?: number;
+  topeSeg?: number;
 }
 
 /**
@@ -866,6 +869,9 @@ export function datosComboIa(v: unknown): DatosComboIa {
     'modelo',
     'agente',
     'respaldos',
+    'estrategia',
+    'plazoSeg',
+    'topeSeg',
   ]);
   const bruto = o['respaldos'] ?? [];
   if (!Array.isArray(bruto) || bruto.length > MAX_RESPALDOS_COMBO) throw argumentoIa('respaldos');
@@ -895,6 +901,24 @@ export function datosComboIa(v: unknown): DatosComboIa {
     respaldos,
   };
   if (o['id'] !== undefined) salida.id = idComboIa(o['id']);
+  // G2j: estrategia y tiempos (el núcleo los acota otra vez).
+  const estrategia = o['estrategia'];
+  if (estrategia !== undefined) {
+    if (estrategia !== 'prioridad' && estrategia !== 'rapida' && estrategia !== 'rotacion') {
+      throw argumentoIa('estrategia');
+    }
+    salida.estrategia = estrategia;
+  }
+  for (const [campo, min, max] of [
+    ['plazoSeg', 3, 60],
+    ['topeSeg', 10, 180],
+  ] as const) {
+    const n = o[campo];
+    if (n === undefined) continue;
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < min || n > max)
+      throw argumentoIa(campo);
+    salida[campo] = n;
+  }
   return salida;
 }
 

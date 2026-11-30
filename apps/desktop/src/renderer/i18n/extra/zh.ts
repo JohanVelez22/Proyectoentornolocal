@@ -604,6 +604,14 @@ export const zhExtra: TextosParciales = {
       sinProyectos: '尚无项目。',
     },
     combos: {
+      salud: {
+        sinDatos: '未测量',
+        sano: '响应良好',
+        lento: '较慢',
+        falla: '故障',
+        medir: '测量',
+        ayuda: '通过模型列表（不会发送你的任何内容）和组合测试进行测量；仅在本次会话内有效。',
+      },
       titulo: 'AI 组合',
       intro:
         '组合将提供商、模型和智能体归为一组，并可设置备用提供商，以防主提供商失败。它会一次性应用到项目的 .env。密钥不会保存在组合中，也不会写入 .env：它们仍保留在加密存储中。',
@@ -619,6 +627,16 @@ export const zhExtra: TextosParciales = {
       aplicar: '应用到项目',
       probar: '测试链路',
       form: {
+        estrategias: {
+          prioridad: '优先级',
+          rapida: '最快',
+          rotacion: '轮换',
+        },
+        estrategia: '策略',
+        estrategiaAyuda:
+          '优先级：按给定顺序。最快：从响应最快的开始（通过“测量”和测试得出）。轮换：每次从不同的开始。',
+        plazo: '等待每个提供商（秒）',
+        plazoAyuda: '如果某个提供商卡住且在此时间内未响应，则改用下一个（3 到 60）。',
         tituloNuevo: '新建组合',
         tituloEditar: '编辑组合',
         nombre: '名称',

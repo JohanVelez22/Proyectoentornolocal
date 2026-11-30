@@ -3173,6 +3173,15 @@ export const en: Textos = {
       sinProyectos: 'There are no projects yet.',
     },
     combos: {
+      salud: {
+        sinDatos: 'Not measured',
+        sano: 'Responding well',
+        lento: 'Slow',
+        falla: 'Failing',
+        medir: 'Measure',
+        ayuda:
+          'It is measured with the model list (it sends nothing of yours) and with the combo tests; valid only for this session.',
+      },
       titulo: 'AI combos',
       intro:
         "A combo groups a provider, a model and an agent, with fallback providers in case the main one fails. It is applied to a project's .env in one step. Keys are not stored in the combo or written to the .env: they stay in the encrypted store.",
@@ -3188,6 +3197,17 @@ export const en: Textos = {
       aplicar: 'Apply to a project',
       probar: 'Test the chain',
       form: {
+        estrategias: {
+          prioridad: 'Priority',
+          rapida: 'Fastest',
+          rotacion: 'Rotation',
+        },
+        estrategia: 'Strategy',
+        estrategiaAyuda:
+          'Priority: in the given order. Fastest: starts with the one that answered quickest (measured with “Measure” and the tests). Rotation: starts with a different one each time.',
+        plazo: 'Wait for each provider (seconds)',
+        plazoAyuda:
+          'If a provider hangs and does not answer in that time, the next one is tried (3 to 60).',
         tituloNuevo: 'New combo',
         tituloEditar: 'Edit combo',
         nombre: 'Name',

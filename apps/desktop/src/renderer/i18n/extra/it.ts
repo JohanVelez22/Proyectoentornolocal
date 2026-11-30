@@ -723,6 +723,15 @@ export const itExtra: TextosParciales = {
       sinProyectos: 'Non ci sono ancora progetti.',
     },
     combos: {
+      salud: {
+        sinDatos: 'Non misurato',
+        sano: 'Risponde bene',
+        lento: 'Lento',
+        falla: 'Non funziona',
+        medir: 'Misura',
+        ayuda:
+          'Misurato con l’elenco dei modelli (non invia nulla di tuo) e con i test dei combo; vale solo per questa sessione.',
+      },
       titulo: 'Combo di IA',
       intro:
         "Un combo raggruppa un provider, un modello e un agente, con provider di riserva nel caso in cui il principale fallisca. Si applica in un colpo solo al .env di un progetto. Le chiavi non vengono salvate nel combo né scritte nel .env: restano nell'archivio cifrato.",
@@ -738,6 +747,17 @@ export const itExtra: TextosParciales = {
       aplicar: 'Applica a un progetto',
       probar: 'Prova la catena',
       form: {
+        estrategias: {
+          prioridad: 'Priorità',
+          rapida: 'Più veloce',
+          rotacion: 'Rotazione',
+        },
+        estrategia: 'Strategia',
+        estrategiaAyuda:
+          'Priorità: nell’ordine indicato. Più veloce: parte da quello che ha risposto prima (misurato con «Misura» e con i test). Rotazione: parte ogni volta da uno diverso.',
+        plazo: 'Attendere ogni provider (secondi)',
+        plazoAyuda:
+          'Se un provider si blocca e non risponde in quel tempo, si passa al successivo (da 3 a 60).',
         tituloNuevo: 'Nuovo combo',
         tituloEditar: 'Modifica combo',
         nombre: 'Nome',

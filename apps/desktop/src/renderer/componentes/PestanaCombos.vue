@@ -13,6 +13,7 @@ import { nombreAgenteCombo } from '../utilidades/ia';
 import DialogoAplicarCombo from './DialogoAplicarCombo.vue';
 import DialogoCombo from './DialogoCombo.vue';
 import EstadoVacio from './EstadoVacio.vue';
+import IndicadorSalud from './IndicadorSalud.vue';
 
 /**
  * Combos de IA: proveedor + modelo + agente (y hasta 3 proveedores de respaldo). Se aplican de una
@@ -27,6 +28,7 @@ const { ejecutar, ocupado } = useAccion();
 onMounted(() => {
   void ia.cargarCombos();
   void ia.cargarProveedores();
+  void ia.cargarSalud();
 });
 
 const proveedores = computed(() => ia.proveedores ?? []);
@@ -50,6 +52,14 @@ function editar(c: ComboIa): void {
 function aplicar(c: ComboIa): void {
   paraAplicar.value = c;
   dialogoAplicar.value = true;
+}
+
+/** Mide cada proveedor de la cadena con la lista de modelos: no envía nada del usuario ni gasta tokens. */
+async function medirCadena(c: ComboIa): Promise<void> {
+  await ejecutar(`medir-${c.id}`, async () => {
+    for (const id of [c.proveedorId, ...c.respaldos]) await ia.medir(id);
+    return true;
+  });
 }
 
 function pedirBorrado(c: ComboIa): void {
@@ -123,6 +133,7 @@ function pedirPrueba(c: ComboIa): void {
             <NTag size="small" :type="nombreProveedor(c.proveedorId) ? 'default' : 'error'">
               {{ nombreProveedor(c.proveedorId) ?? t.proveedorBorrado }}
             </NTag>
+            <IndicadorSalud :salud="ia.salud[c.proveedorId]" />
             <code class="modelo">{{ c.modelo ?? t.sinModelo }}</code>
             <NTag size="small">{{ c.agente ? nombreAgenteCombo(c.agente) : t.sinAgente }}</NTag>
           </span>
@@ -137,6 +148,12 @@ function pedirPrueba(c: ComboIa): void {
               {{ nombreProveedor(r) ?? t.proveedorBorrado }}
             </NTag>
           </span>
+          <span class="datos">
+            <NTag size="small" data-estrategia>{{ t.form.estrategias[c.estrategia] }}</NTag>
+            <span v-if="c.estrategia !== 'prioridad' || c.respaldos.length" class="etiqueta"
+              >{{ c.plazoSeg }} s</span
+            >
+          </span>
         </div>
         <div class="botones">
           <NButton size="small" type="primary" secondary @click="aplicar(c)">{{
@@ -148,6 +165,15 @@ function pedirPrueba(c: ComboIa): void {
             :loading="ocupado(`probar-${c.id}`)"
             @click="pedirPrueba(c)"
             >{{ t.probar }}</NButton
+          >
+          <NButton
+            size="small"
+            quaternary
+            :loading="ocupado(`medir-${c.id}`)"
+            data-medir
+            :title="t.salud.ayuda"
+            @click="medirCadena(c)"
+            >{{ t.salud.medir }}</NButton
           >
           <NButton size="small" quaternary @click="editar(c)">{{ t.editar }}</NButton>
           <NButton size="small" quaternary @click="pedirBorrado(c)">{{ t.borrar }}</NButton>

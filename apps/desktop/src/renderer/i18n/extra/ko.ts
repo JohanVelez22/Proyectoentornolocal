@@ -678,6 +678,15 @@ export const koExtra: TextosParciales = {
       sinProyectos: '아직 프로젝트가 없습니다.',
     },
     combos: {
+      salud: {
+        sinDatos: '측정 안 됨',
+        sano: '응답 양호',
+        lento: '느림',
+        falla: '실패',
+        medir: '측정',
+        ayuda:
+          '모델 목록(내 데이터는 전송하지 않음)과 콤보 테스트로 측정하며, 이번 세션에서만 유효합니다.',
+      },
       titulo: 'AI 콤보',
       intro:
         '콤보는 제공업체, 모델, 에이전트를 묶은 것으로, 주 제공업체가 실패할 때를 대비한 예비 제공업체를 둘 수 있습니다. 프로젝트의 .env에 한 번에 적용됩니다. 키는 콤보에 저장되지 않고 .env에도 쓰이지 않으며 암호화된 저장소에 그대로 남습니다.',
@@ -693,6 +702,16 @@ export const koExtra: TextosParciales = {
       aplicar: '프로젝트에 적용',
       probar: '체인 테스트',
       form: {
+        estrategias: {
+          prioridad: '우선순위',
+          rapida: '가장 빠른 것',
+          rotacion: '순환',
+        },
+        estrategia: '전략',
+        estrategiaAyuda:
+          '우선순위: 지정한 순서대로. 가장 빠른 것: 가장 빨리 응답한 곳부터(“측정”과 테스트로 측정). 순환: 매번 다른 곳부터 시작.',
+        plazo: '각 제공업체를 기다릴 시간(초)',
+        plazoAyuda: '제공업체가 멈춰서 그 시간 안에 응답하지 않으면 다음으로 넘어갑니다(3~60).',
         tituloNuevo: '새 콤보',
         tituloEditar: '콤보 편집',
         nombre: '이름',

@@ -719,6 +719,15 @@ export const plExtra: TextosParciales = {
       sinProyectos: 'Nie ma jeszcze projektów.',
     },
     combos: {
+      salud: {
+        sinDatos: 'Nie zmierzono',
+        sano: 'Odpowiada dobrze',
+        lento: 'Wolno',
+        falla: 'Zawodzi',
+        medir: 'Zmierz',
+        ayuda:
+          'Mierzone listą modeli (nie wysyła niczego od Ciebie) i testami kombinacji; ważne tylko w tej sesji.',
+      },
       titulo: 'Zestawy AI',
       intro:
         'Zestaw łączy dostawcę, model i agenta, z dostawcami rezerwowymi na wypadek awarii głównego. Stosuje się go jednym ruchem do pliku .env projektu. Klucze nie są zapisywane w zestawie ani w .env: pozostają w szyfrowanym magazynie.',
@@ -734,6 +743,17 @@ export const plExtra: TextosParciales = {
       aplicar: 'Zastosuj do projektu',
       probar: 'Przetestuj łańcuch',
       form: {
+        estrategias: {
+          prioridad: 'Priorytet',
+          rapida: 'Najszybszy',
+          rotacion: 'Rotacja',
+        },
+        estrategia: 'Strategia',
+        estrategiaAyuda:
+          'Priorytet: w podanej kolejności. Najszybszy: zaczyna od tego, który odpowiedział najszybciej (mierzone przyciskiem „Zmierz” i testami). Rotacja: za każdym razem zaczyna od innego.',
+        plazo: 'Czekaj na każdego dostawcę (sekundy)',
+        plazoAyuda:
+          'Jeśli dostawca się zawiesi i nie odpowie w tym czasie, próbowany jest następny (od 3 do 60).',
         tituloNuevo: 'Nowy zestaw',
         tituloEditar: 'Edytuj zestaw',
         nombre: 'Nazwa',

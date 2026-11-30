@@ -202,6 +202,8 @@ export const ConfigProveedorIaSchema = z
     }
   });
 
+export const ESTRATEGIAS_COMBO = ['prioridad', 'rapida', 'rotacion'] as const;
+
 /** Proveedores de respaldo que admite un combo. */
 export const MAX_RESPALDOS_COMBO = 3;
 /** Tope de combos guardados. */
@@ -225,6 +227,15 @@ export const ComboIaSchema = z
       .default(null),
     /** Proveedores de respaldo, en orden: se prueban si el anterior falla (hasta 3). */
     respaldos: z.array(z.string().regex(ID_PROVEEDOR_IA)).max(MAX_RESPALDOS_COMBO).default([]),
+    /**
+     * Cómo se ordena la cadena (G2j): `prioridad` (el orden dado), `rapida` (la de menor latencia
+     * medida) o `rotacion` (empieza por uno distinto cada vez).
+     */
+    estrategia: z.enum(ESTRATEGIAS_COMBO).default('prioridad'),
+    /** Segundos que se espera a cada proveedor antes de pasar al siguiente (respaldo por cuelgue). */
+    plazoSeg: z.number().int().min(3).max(60).default(20),
+    /** Tope en segundos de toda la cadena. */
+    topeSeg: z.number().int().min(10).max(180).default(45),
   })
   .refine((c) => {
     try {

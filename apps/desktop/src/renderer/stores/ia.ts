@@ -8,6 +8,7 @@ import type {
   ModeloOllama,
   ProgresoIa,
   ProveedorIaPublico,
+  SaludProveedorIa,
   TiemposDescargaIa,
 } from '../../shared/api';
 import { api } from '../api';
@@ -378,7 +379,32 @@ export const useIa = defineStore('ia', () => {
     }
   }
 
-  async function guardarCombo(c: Omit<ComboIa, 'id'> & { id?: string }): Promise<void> {
+  // ---- Salud de los proveedores (G2j): lo medido en esta sesión, sin enviar datos reales ----
+  const salud = ref<Record<string, SaludProveedorIa>>({});
+
+  async function cargarSalud(): Promise<void> {
+    try {
+      const lista = await api().ia.salud();
+      salud.value = Object.fromEntries(lista.map((x) => [x.proveedorId, x]));
+    } catch {
+      // Es una orientación: sin lectura, los indicadores quedan como «Sin medir».
+    }
+  }
+
+  /** Mide un proveedor con la lista de modelos (no envía nada del usuario) y recarga la salud. */
+  async function medir(id: string): Promise<void> {
+    await probarConexion(id);
+    await cargarSalud();
+  }
+
+  async function guardarCombo(
+    c: Omit<ComboIa, 'id' | 'estrategia' | 'plazoSeg' | 'topeSeg'> & {
+      id?: string;
+      estrategia?: ComboIa['estrategia'];
+      plazoSeg?: number;
+      topeSeg?: number;
+    },
+  ): Promise<void> {
     combos.value = await api().ia.guardarCombo({
       ...(c.id ? { id: c.id } : {}),
       nombre: c.nombre,
@@ -386,6 +412,9 @@ export const useIa = defineStore('ia', () => {
       modelo: c.modelo,
       agente: c.agente,
       respaldos: c.respaldos,
+      ...(c.estrategia !== undefined ? { estrategia: c.estrategia } : {}),
+      ...(c.plazoSeg !== undefined ? { plazoSeg: c.plazoSeg } : {}),
+      ...(c.topeSeg !== undefined ? { topeSeg: c.topeSeg } : {}),
     });
   }
 
@@ -471,6 +500,9 @@ export const useIa = defineStore('ia', () => {
     combos,
     errorCombos,
     cargarCombos,
+    salud,
+    cargarSalud,
+    medir,
     guardarCombo,
     borrarCombo,
     modelosDe,

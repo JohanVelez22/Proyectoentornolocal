@@ -687,6 +687,15 @@ export const idExtra: TextosParciales = {
       sinProyectos: 'Belum ada proyek.',
     },
     combos: {
+      salud: {
+        sinDatos: 'Belum diukur',
+        sano: 'Merespons dengan baik',
+        lento: 'Lambat',
+        falla: 'Gagal',
+        medir: 'Ukur',
+        ayuda:
+          'Diukur dengan daftar model (tidak mengirim apa pun milik Anda) dan pengujian kombo; hanya berlaku di sesi ini.',
+      },
       titulo: 'Kombo AI',
       intro:
         'Kombo mengelompokkan satu penyedia, satu model, dan satu agen, dengan penyedia cadangan jika yang utama gagal. Kombo diterapkan sekaligus ke .env proyek. Kunci tidak disimpan di kombo dan tidak ditulis ke .env: kunci tetap berada di penyimpanan terenkripsi.',
@@ -702,6 +711,17 @@ export const idExtra: TextosParciales = {
       aplicar: 'Terapkan ke proyek',
       probar: 'Uji rantai',
       form: {
+        estrategias: {
+          prioridad: 'Prioritas',
+          rapida: 'Tercepat',
+          rotacion: 'Rotasi',
+        },
+        estrategia: 'Strategi',
+        estrategiaAyuda:
+          'Prioritas: sesuai urutan. Tercepat: mulai dari yang menjawab paling cepat (diukur dengan “Ukur” dan pengujian). Rotasi: mulai dari yang berbeda setiap kali.',
+        plazo: 'Tunggu tiap penyedia (detik)',
+        plazoAyuda:
+          'Jika penyedia macet dan tidak menjawab dalam waktu itu, beralih ke berikutnya (3 sampai 60).',
         tituloNuevo: 'Kombo baru',
         tituloEditar: 'Ubah kombo',
         nombre: 'Nama',

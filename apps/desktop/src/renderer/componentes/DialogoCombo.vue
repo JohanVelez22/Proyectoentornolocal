@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NButton, NFormItem, NInput, NModal } from 'naive-ui';
+import { NButton, NFormItem, NInput, NInputNumber, NModal } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { ComboIa, ProveedorIaPublico } from '../../shared/api';
 import { useAccion } from '../composables/useAccion';
@@ -26,6 +26,8 @@ const proveedorId = ref<string | null>(null);
 const modelo = ref('');
 const agente = ref<string | null>(null);
 const respaldos = ref<string[]>([]);
+const estrategia = ref<ComboIa['estrategia']>('prioridad');
+const plazoSeg = ref<number | null>(20);
 
 watch(
   mostrar,
@@ -37,6 +39,8 @@ watch(
     modelo.value = c?.modelo ?? '';
     agente.value = c?.agente ?? null;
     respaldos.value = [...(c?.respaldos ?? [])];
+    estrategia.value = c?.estrategia ?? 'prioridad';
+    plazoSeg.value = c?.plazoSeg ?? 20;
   },
   { immediate: true },
 );
@@ -58,9 +62,20 @@ watch(proveedorId, (id) => {
   respaldos.value = respaldos.value.filter((r) => r !== id);
 });
 
+const opcionesEstrategia = computed(() =>
+  (['prioridad', 'rapida', 'rotacion'] as const).map((v) => ({
+    value: v,
+    label: t.form.estrategias[v],
+  })),
+);
+
 const valido = computed(
   () =>
     nombre.value.trim() !== '' &&
+    plazoSeg.value !== null &&
+    Number.isInteger(plazoSeg.value) &&
+    plazoSeg.value >= 3 &&
+    plazoSeg.value <= 60 &&
     proveedorId.value !== null &&
     respaldos.value.length <= MAX_RESPALDOS,
 );
@@ -76,6 +91,8 @@ async function guardar(): Promise<void> {
       modelo: m === '' ? null : m,
       agente: (agente.value ? agente.value : null) as ComboIa['agente'],
       respaldos: respaldos.value,
+      estrategia: estrategia.value,
+      plazoSeg: plazoSeg.value!,
     });
     return true;
   });
@@ -121,6 +138,12 @@ async function guardar(): Promise<void> {
         multiple
         :status="respaldos.length > MAX_RESPALDOS ? 'error' : undefined"
       />
+    </NFormItem>
+    <NFormItem :label="t.form.estrategia" :feedback="t.form.estrategiaAyuda">
+      <Desplegable v-model:value="estrategia" :options="opcionesEstrategia" data-estrategia />
+    </NFormItem>
+    <NFormItem :label="t.form.plazo" :feedback="t.form.plazoAyuda">
+      <NInputNumber v-model:value="plazoSeg" :min="3" :max="60" :step="1" data-plazo />
     </NFormItem>
     <template #footer>
       <div class="pie">

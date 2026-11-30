@@ -3288,6 +3288,15 @@ export const fr: Textos = {
       sinProyectos: "Il n'y a pas encore de projets.",
     },
     combos: {
+      salud: {
+        sinDatos: 'Non mesuré',
+        sano: 'Répond bien',
+        lento: 'Lent',
+        falla: 'En échec',
+        medir: 'Mesurer',
+        ayuda:
+          'Mesuré avec la liste des modèles (rien de vous n’est envoyé) et avec les tests des combos ; valable pour cette session seulement.',
+      },
       titulo: "Combos d'IA",
       intro:
         "Un combo regroupe un fournisseur, un modèle et un agent, avec des fournisseurs de secours au cas où le principal échoue. Il s'applique d'un coup au .env d'un projet. Les clés ne sont ni enregistrées dans le combo ni écrites dans le .env : elles restent dans le coffre chiffré.",
@@ -3303,6 +3312,17 @@ export const fr: Textos = {
       aplicar: 'Appliquer à un projet',
       probar: 'Tester la chaîne',
       form: {
+        estrategias: {
+          prioridad: 'Priorité',
+          rapida: 'Plus rapide',
+          rotacion: 'Rotation',
+        },
+        estrategia: 'Stratégie',
+        estrategiaAyuda:
+          'Priorité : dans l’ordre donné. Plus rapide : commence par celui qui a répondu le plus vite (mesuré avec « Mesurer » et les tests). Rotation : commence par un autre à chaque fois.',
+        plazo: 'Attendre chaque fournisseur (secondes)',
+        plazoAyuda:
+          'Si un fournisseur se bloque et ne répond pas dans ce délai, on passe au suivant (de 3 à 60).',
         tituloNuevo: 'Nouveau combo',
         tituloEditar: 'Modifier le combo',
         nombre: 'Nom',

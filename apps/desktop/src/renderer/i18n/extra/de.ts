@@ -752,6 +752,15 @@ export const deExtra: TextosParciales = {
       sinProyectos: 'Es gibt noch keine Projekte.',
     },
     combos: {
+      salud: {
+        sinDatos: 'Nicht gemessen',
+        sano: 'Antwortet gut',
+        lento: 'Langsam',
+        falla: 'Fehlerhaft',
+        medir: 'Messen',
+        ayuda:
+          'Gemessen mit der Modellliste (es wird nichts von Ihnen gesendet) und den Combo-Tests; gilt nur für diese Sitzung.',
+      },
       titulo: 'KI-Kombinationen',
       intro:
         'Eine Kombination fasst einen Anbieter, ein Modell und einen Agenten zusammen, mit Ersatzanbietern für den Fall, dass der Hauptanbieter ausfällt. Sie wird in einem Schritt auf die .env eines Projekts angewendet. Schlüssel werden weder in der Kombination gespeichert noch in die .env geschrieben: Sie bleiben im verschlüsselten Speicher.',
@@ -767,6 +776,17 @@ export const deExtra: TextosParciales = {
       aplicar: 'Auf ein Projekt anwenden',
       probar: 'Kette testen',
       form: {
+        estrategias: {
+          prioridad: 'Priorität',
+          rapida: 'Schnellste',
+          rotacion: 'Rotation',
+        },
+        estrategia: 'Strategie',
+        estrategiaAyuda:
+          'Priorität: in der angegebenen Reihenfolge. Schnellste: beginnt mit dem, der am schnellsten geantwortet hat (gemessen mit „Messen“ und den Tests). Rotation: beginnt jedes Mal mit einem anderen.',
+        plazo: 'Auf jeden Anbieter warten (Sekunden)',
+        plazoAyuda:
+          'Hängt ein Anbieter und antwortet in dieser Zeit nicht, wird der nächste versucht (3 bis 60).',
         tituloNuevo: 'Neue Kombination',
         tituloEditar: 'Kombination bearbeiten',
         nombre: 'Name',
