@@ -50,6 +50,7 @@ const ESTADO: EstadoChat = {
       sale: true,
       vision: false,
       proveedores: ['OpenAI', 'Groq'],
+      proveedorIds: ['openai', 'groq'],
       nubeAceptada: false,
     },
     {
@@ -58,6 +59,7 @@ const ESTADO: EstadoChat = {
       sale: false,
       vision: true,
       proveedores: ['Ollama'],
+      proveedorIds: ['ollama'],
       nubeAceptada: false,
     },
   ],
