@@ -490,6 +490,7 @@ import {
 } from './herramientas/motoresLocales';
 import type { ResultadoTranscripcion } from './herramientas/transcripcion';
 import type { ResultadoVoz } from './herramientas/vozPiper';
+import { guardarSalidaLocal } from './herramientas/guardarSalidaLocal';
 import {
   extraerArchivo,
   listarArchivo,
@@ -3629,8 +3630,16 @@ export class Nucleo {
   transcripcionCancelar(): void {
     this.motoresLocalesServ?.transcripcionCancelar();
   }
+  /** Guarda texto, subtítulos o audio de estas herramientas en un archivo NUEVO (nunca pisa). */
+  guardarSalidaVoz(
+    destino: string,
+    datos: unknown,
+    tipo: unknown,
+  ): Promise<{ archivo: string; bytes: number }> {
+    return guardarSalidaLocal(destino, datos, tipo);
+  }
   /** Cancela la descarga de un motor, un modelo, una voz o un idioma en curso. */
-  motoresLocalesCancelarInstalacion(): void {
+  motoresCancelarInstalacion(): void {
     this.motoresLocalesServ?.cancelarInstalacion();
   }
 

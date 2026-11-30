@@ -48,6 +48,43 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.motor_sin_confirmar': 'Kurmadan önce indirmeyi onaylamanız gerekir.',
+      'herramientas.motor_desconocido': 'Bu paket katalogda yok veya kurulu değil.',
+      'herramientas.motor_ocupado': 'Zaten devam eden bir kurulum var. Bitmesini bekleyin.',
+      'herramientas.salida_invalida': 'Bu dosya türü olarak kaydedilemez.',
+      'herramientas.ocr_fallo': 'Görüntüdeki metin okunamadı.',
+      'herramientas.ocr_ocupada': 'Zaten devam eden bir okuma var. Bitmesini bekleyin.',
+      'herramientas.ocr_sin_motor': 'Görüntü okuma bu pencerede kullanılamıyor.',
+      'herramientas.ocr_imagen_grande':
+        'Görüntü okunamayacak kadar büyük ({ancho}×{alto} px; en fazla {maximo}).',
+      'herramientas.ocr_idioma': 'Kurulu dillerden bir ila üç tanesini seçin.',
+      'herramientas.ocr_idioma_no_instalado': '“{idioma}” dili kurulu değil. Okumadan önce kurun.',
+      'herramientas.ocr_plazo': 'Okuma {segundos} saniyeden uzun sürdü ve iptal edildi.',
+      'herramientas.ocr_cancelada': 'Okuma iptal edildi.',
+      'herramientas.voz_fallo': 'Metin sese dönüştürülemedi.',
+      'herramientas.voz_ocupada': 'Zaten devam eden bir dönüştürme var. Bitmesini bekleyin.',
+      'herramientas.voz_sin_motor': 'Ses programı kurulu değil.',
+      'herramientas.voz_no_instalada': 'Bu ses kurulu değil.',
+      'herramientas.voz_config_invalida':
+        'Ses yapılandırması resmî olanla eşleşmiyor ve kullanılmıyor. Sesi yeniden kurun.',
+      'herramientas.voz_texto_vacio': 'Dinlemek istediğiniz metni yazın.',
+      'herramientas.voz_texto_largo':
+        'Metin tek seferde dönüştürülemeyecek kadar uzun (en fazla {maximo} karakter).',
+      'herramientas.voz_plazo': 'Dönüştürme {segundos} saniyeden uzun sürdü ve iptal edildi.',
+      'herramientas.voz_cancelada': 'Dönüştürme iptal edildi.',
+      'herramientas.transcripcion_fallo': 'Ses yazıya dökülemedi.',
+      'herramientas.transcripcion_ocupada':
+        'Zaten devam eden bir yazıya dökme var. Bitmesini bekleyin.',
+      'herramientas.transcripcion_sin_motor': 'Yazıya dökme programı kurulu değil.',
+      'herramientas.transcripcion_sin_modelo': 'Seçilen model kurulu değil.',
+      'herramientas.transcripcion_formato':
+        'Bu ses biçimi yazıya dökülemez. Desteklenen biçimler: {formatos}.',
+      'herramientas.transcripcion_archivo': 'Bu ses okunamadı.',
+      'herramientas.transcripcion_grande': 'Ses çok uzun veya çok büyük (en fazla {maximo}).',
+      'herramientas.transcripcion_vacia': 'Ses boş veya konuşma içermiyor.',
+      'herramientas.transcripcion_plazo':
+        'Yazıya dökme {segundos} saniyeden uzun sürdü ve iptal edildi.',
+      'herramientas.transcripcion_cancelada': 'Yazıya dökme iptal edildi.',
       'grabacion.config_invalida': 'Kayıt ayarları geçerli değil.',
       'grabacion.sin_confirmar': 'Önce nelerin kaydedileceğini onaylamalısınız.',
       'grabacion.ocupada': 'Zaten devam eden bir kayıt var.',

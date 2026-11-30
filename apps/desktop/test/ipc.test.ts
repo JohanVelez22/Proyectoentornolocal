@@ -281,6 +281,28 @@ function nucleoFalso() {
         'guardarImagenJunto',
         'guardarSvg',
         'mejoraEstado',
+        'ocrEstado',
+        'ocrInstalarIdioma',
+        'ocrQuitarIdioma',
+        'ocrReconocer',
+        'ocrCancelar',
+        'vozEstado',
+        'vozInstalarMotor',
+        'vozQuitarMotor',
+        'vozInstalarVoz',
+        'vozQuitarVoz',
+        'vozSintetizar',
+        'vozCancelar',
+        'transcripcionEstado',
+        'transcripcionInstalarMotor',
+        'transcripcionQuitarMotor',
+        'transcripcionInstalarModelo',
+        'transcripcionQuitarModelo',
+        'transcribirArchivo',
+        'transcribirGrabacion',
+        'transcripcionCancelar',
+        'motoresCancelarInstalacion',
+        'guardarSalidaVoz',
         'mejoraInstalar',
         'mejoraEjecutar',
         'mejoraCancelar',
@@ -489,6 +511,7 @@ describe('registrarIpc', () => {
       'telegram:estado',
       'tunel:autorizacion',
       'tunel:estado',
+      'voz:progreso',
     ]);
   });
 
@@ -1251,6 +1274,28 @@ describe('registrarIpc', () => {
         'herramientas.fuentesNerdQuitar',
         'herramientas.ohMyPoshAplicar',
         'herramientas.ohMyPoshCorregirPolitica',
+        'herramientas.ocrEstado',
+        'herramientas.ocrInstalarIdioma',
+        'herramientas.ocrQuitarIdioma',
+        'herramientas.ocrReconocer',
+        'herramientas.ocrCancelar',
+        'herramientas.vozEstado',
+        'herramientas.vozInstalarMotor',
+        'herramientas.vozQuitarMotor',
+        'herramientas.vozInstalarVoz',
+        'herramientas.vozQuitarVoz',
+        'herramientas.vozSintetizar',
+        'herramientas.vozCancelar',
+        'herramientas.transcripcionEstado',
+        'herramientas.transcripcionInstalarMotor',
+        'herramientas.transcripcionQuitarMotor',
+        'herramientas.transcripcionInstalarModelo',
+        'herramientas.transcripcionQuitarModelo',
+        'herramientas.transcribirArchivo',
+        'herramientas.transcribirGrabacion',
+        'herramientas.transcripcionCancelar',
+        'herramientas.motoresCancelarInstalacion',
+        'herramientas.guardarSalidaVoz',
         'herramientas.mejoraInstalar',
         'herramientas.mejoraEjecutar',
         'herramientas.mejoraCancelar',
@@ -2218,6 +2263,140 @@ describe('IPC de la Etapa B', () => {
     // Instalar y cancelar no aceptan argumentos que cambien lo que hacen.
     expect(f['mejoraInstalar']).toHaveBeenCalledWith();
     expect((await llamar('herramientas.mejoraCancelar')).ok).toBe(true);
+  });
+
+  it('G2d: imagen a texto, texto a voz y voz a texto validan argumentos y exigen un true exacto', async () => {
+    const { f, llamar } = montar();
+    // Instalar y quitar: solo con `true` (el diálogo ya mostró el tamaño).
+    const confirmaciones: [string, string, unknown[]][] = [
+      ['herramientas.ocrInstalarIdioma', 'ocrInstalarIdioma', ['spa']],
+      ['herramientas.ocrQuitarIdioma', 'ocrQuitarIdioma', ['spa']],
+      ['herramientas.vozInstalarMotor', 'vozInstalarMotor', []],
+      ['herramientas.vozQuitarMotor', 'vozQuitarMotor', []],
+      ['herramientas.vozInstalarVoz', 'vozInstalarVoz', ['es_ES-davefx-medium']],
+      ['herramientas.vozQuitarVoz', 'vozQuitarVoz', ['es_ES-davefx-medium']],
+      ['herramientas.transcripcionInstalarMotor', 'transcripcionInstalarMotor', []],
+      ['herramientas.transcripcionQuitarMotor', 'transcripcionQuitarMotor', []],
+      ['herramientas.transcripcionInstalarModelo', 'transcripcionInstalarModelo', ['tiny']],
+      ['herramientas.transcripcionQuitarModelo', 'transcripcionQuitarModelo', ['tiny']],
+    ];
+    for (const [canal, metodo, args] of confirmaciones) {
+      for (const malo of [false, undefined, 'true', 1, null]) {
+        expect((await llamar(canal, ...args, malo)).ok, `${canal} ${String(malo)}`).toBe(false);
+      }
+      expect(f[metodo]).not.toHaveBeenCalled();
+      expect((await llamar(canal, ...args, true)).ok, canal).toBe(true);
+      expect(f[metodo]).toHaveBeenCalledWith(...args, true);
+    }
+    // Un idioma o un modelo con forma de otra cosa no llega al núcleo.
+    for (const malo of ['', 'es', 'espa', '../x', 5, null]) {
+      expect((await llamar('herramientas.ocrInstalarIdioma', malo, true)).ok).toBe(false);
+    }
+    expect(f['ocrInstalarIdioma']).toHaveBeenCalledTimes(1);
+
+    // Imagen a texto: bytes con tope y de uno a tres idiomas de tres letras.
+    const png = new Uint8Array([1, 2, 3]);
+    expect((await llamar('herramientas.ocrReconocer', png, ['spa', 'eng'])).ok).toBe(true);
+    expect(f['ocrReconocer']).toHaveBeenCalledWith(png, ['spa', 'eng']);
+    for (const [bytes, idiomas] of [
+      [new Uint8Array(0), ['spa']],
+      [new Uint8Array(31 * 1024 * 1024), ['spa']],
+      ['texto', ['spa']],
+      [png, []],
+      [png, ['spa', 'eng', 'fra', 'deu']],
+      [png, 'spa'],
+      [png, ['spanish']],
+    ] as const) {
+      expect((await llamar('herramientas.ocrReconocer', bytes, idiomas)).ok).toBe(false);
+    }
+    expect(f['ocrReconocer']).toHaveBeenCalledTimes(1);
+
+    // Texto a voz: el texto es libre pero acotado; la velocidad, un número entre 0,5 y 2.
+    expect(
+      (await llamar('herramientas.vozSintetizar', 'Hola\nmundo', 'es_ES-davefx-medium', 1.5)).ok,
+    ).toBe(true);
+    expect(f['vozSintetizar']).toHaveBeenCalledWith({
+      texto: 'Hola\nmundo',
+      voz: 'es_ES-davefx-medium',
+      velocidad: 1.5,
+    });
+    expect(
+      (await llamar('herramientas.vozSintetizar', 'x', 'es_ES-davefx-medium', 1, true)).ok,
+    ).toBe(true);
+    for (const [texto, voz, velocidad] of [
+      [5, 'a', 1],
+      ['x'.repeat(30_000), 'a', 1],
+      ['x', '', 1],
+      ['x', 'a', 0.1],
+      ['x', 'a', 3],
+      ['x', 'a', '1'],
+      ['x', 'a', Infinity],
+      ['x', 'a', NaN],
+    ] as const) {
+      expect((await llamar('herramientas.vozSintetizar', texto, voz, velocidad)).ok).toBe(false);
+    }
+    expect(f['vozSintetizar']).toHaveBeenCalledTimes(2);
+
+    // Voz a texto: el audio sale de un diálogo; el idioma, de una lista cerrada.
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipcg2d-'));
+    const audio = path.join(carpeta, 'nota.wav');
+    try {
+      expect((await llamar('herramientas.transcribirArchivo', audio, 'tiny', 'es')).ok).toBe(false);
+      sistema.elegirArchivo.mockResolvedValueOnce(audio);
+      await llamar('sistema.elegirArchivo');
+      expect((await llamar('herramientas.transcribirArchivo', audio, 'tiny', 'es')).ok).toBe(true);
+      expect(f['transcribirArchivo']).toHaveBeenCalledWith(audio, { modelo: 'tiny', idioma: 'es' });
+      for (const idioma of ['xx', '--help', 'es; calc', '', 5]) {
+        expect((await llamar('herramientas.transcribirArchivo', audio, 'tiny', idioma)).ok).toBe(
+          false,
+        );
+      }
+      expect((await llamar('herramientas.transcribirArchivo', audio, '', 'es')).ok).toBe(false);
+      expect(f['transcribirArchivo']).toHaveBeenCalledTimes(1);
+      const wav = new Uint8Array([1, 2, 3]);
+      expect((await llamar('herramientas.transcribirGrabacion', wav, 'base', 'auto')).ok).toBe(
+        true,
+      );
+      expect(f['transcribirGrabacion']).toHaveBeenCalledWith(wav, {
+        modelo: 'base',
+        idioma: 'auto',
+      });
+      for (const malo of [new Uint8Array(0), new Uint8Array(121 * 1024 * 1024), 'x', null]) {
+        expect((await llamar('herramientas.transcribirGrabacion', malo, 'base', 'es')).ok).toBe(
+          false,
+        );
+      }
+
+      // Guardar: el destino sale de «Guardar como»; el tipo es de una lista cerrada.
+      const destino = path.join(carpeta, 'texto.txt');
+      expect((await llamar('herramientas.guardarSalidaVoz', destino, 'hola', 'txt')).ok).toBe(
+        false,
+      );
+      sistema.guardarArchivo.mockResolvedValueOnce(destino);
+      await llamar('sistema.guardarArchivo', 'texto.txt');
+      expect((await llamar('herramientas.guardarSalidaVoz', audio, 'hola', 'txt')).ok).toBe(false);
+      expect((await llamar('herramientas.guardarSalidaVoz', destino, 'hola', 'exe')).ok).toBe(
+        false,
+      );
+      expect((await llamar('herramientas.guardarSalidaVoz', destino, '', 'txt')).ok).toBe(false);
+      expect((await llamar('herramientas.guardarSalidaVoz', destino, 'hola', 'txt')).ok).toBe(true);
+      expect(f['guardarSalidaVoz']).toHaveBeenCalledWith(destino, 'hola', 'txt');
+      expect((await llamar('herramientas.guardarSalidaVoz', destino, 'hola', 'wav')).ok).toBe(
+        false,
+      );
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true });
+    }
+    // Cancelar no lleva argumentos.
+    for (const c of [
+      'ocrCancelar',
+      'vozCancelar',
+      'transcripcionCancelar',
+      'motoresCancelarInstalacion',
+    ]) {
+      expect((await llamar(`herramientas.${c}`)).ok).toBe(true);
+    }
+    expect(f['ocrCancelar']).toHaveBeenCalledWith();
   });
 
   it('imágenes, ZIP y PDF solo aceptan rutas de diálogos, con el propósito correcto', async () => {

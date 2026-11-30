@@ -47,6 +47,47 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.motor_sin_confirmar': 'Unduhan harus dikonfirmasi sebelum memasang.',
+      'herramientas.motor_desconocido': 'Paket itu tidak ada di katalog atau belum terpasang.',
+      'herramientas.motor_ocupado': 'Sudah ada pemasangan yang berjalan. Tunggu sampai selesai.',
+      'herramientas.salida_invalida': 'Itu tidak dapat disimpan dengan jenis berkas tersebut.',
+      'herramientas.ocr_fallo': 'Teks pada gambar tidak dapat dibaca.',
+      'herramientas.ocr_ocupada': 'Sudah ada pembacaan yang berjalan. Tunggu sampai selesai.',
+      'herramientas.ocr_sin_motor': 'Pembacaan gambar tidak tersedia di jendela ini.',
+      'herramientas.ocr_imagen_grande':
+        'Gambar terlalu besar untuk dibaca ({ancho}×{alto} px; maksimum {maximo}).',
+      'herramientas.ocr_idioma': 'Pilih satu sampai tiga bahasa yang sudah terpasang.',
+      'herramientas.ocr_idioma_no_instalado':
+        'Bahasa “{idioma}” belum terpasang. Pasang dulu sebelum membaca.',
+      'herramientas.ocr_plazo':
+        'Pembacaan memakan waktu lebih dari {segundos} detik dan dibatalkan.',
+      'herramientas.ocr_cancelada': 'Pembacaan dibatalkan.',
+      'herramientas.voz_fallo': 'Teks tidak dapat diubah menjadi suara.',
+      'herramientas.voz_ocupada': 'Sudah ada konversi yang berjalan. Tunggu sampai selesai.',
+      'herramientas.voz_sin_motor': 'Program suara belum terpasang.',
+      'herramientas.voz_no_instalada': 'Suara itu belum terpasang.',
+      'herramientas.voz_config_invalida':
+        'Konfigurasi suara tidak cocok dengan yang resmi dan tidak dipakai. Pasang ulang suaranya.',
+      'herramientas.voz_texto_vacio': 'Ketik teks yang ingin Anda dengar.',
+      'herramientas.voz_texto_largo':
+        'Teks terlalu panjang untuk dikonversi sekaligus (maksimum {maximo} karakter).',
+      'herramientas.voz_plazo':
+        'Konversi memakan waktu lebih dari {segundos} detik dan dibatalkan.',
+      'herramientas.voz_cancelada': 'Konversi dibatalkan.',
+      'herramientas.transcripcion_fallo': 'Audio tidak dapat ditranskripsikan.',
+      'herramientas.transcripcion_ocupada':
+        'Sudah ada transkripsi yang berjalan. Tunggu sampai selesai.',
+      'herramientas.transcripcion_sin_motor': 'Program transkripsi belum terpasang.',
+      'herramientas.transcripcion_sin_modelo': 'Model yang dipilih belum terpasang.',
+      'herramientas.transcripcion_formato':
+        'Format audio itu tidak dapat ditranskripsikan. Format yang didukung: {formatos}.',
+      'herramientas.transcripcion_archivo': 'Audio itu tidak dapat dibaca.',
+      'herramientas.transcripcion_grande':
+        'Audio terlalu panjang atau terlalu besar (maksimum {maximo}).',
+      'herramientas.transcripcion_vacia': 'Audio kosong atau tidak ada suara bicara.',
+      'herramientas.transcripcion_plazo':
+        'Transkripsi memakan waktu lebih dari {segundos} detik dan dibatalkan.',
+      'herramientas.transcripcion_cancelada': 'Transkripsi dibatalkan.',
       'grabacion.config_invalida': 'Pengaturan perekaman tidak valid.',
       'grabacion.sin_confirmar': 'Konfirmasikan dulu apa yang akan direkam.',
       'grabacion.ocupada': 'Sudah ada perekaman yang berjalan.',

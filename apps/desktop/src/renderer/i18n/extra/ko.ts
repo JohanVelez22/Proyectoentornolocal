@@ -44,6 +44,43 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.motor_sin_confirmar': '설치하기 전에 다운로드를 확인해야 합니다.',
+      'herramientas.motor_desconocido': '해당 패키지가 카탈로그에 없거나 설치되어 있지 않습니다.',
+      'herramientas.motor_ocupado': '이미 설치가 진행 중입니다. 끝날 때까지 기다리세요.',
+      'herramientas.salida_invalida': '해당 파일 형식으로는 저장할 수 없습니다.',
+      'herramientas.ocr_fallo': '이미지의 텍스트를 읽지 못했습니다.',
+      'herramientas.ocr_ocupada': '이미 읽기가 진행 중입니다. 끝날 때까지 기다리세요.',
+      'herramientas.ocr_sin_motor': '이 창에서는 이미지 읽기를 사용할 수 없습니다.',
+      'herramientas.ocr_imagen_grande':
+        '이미지가 너무 커서 읽을 수 없습니다({ancho}×{alto}px, 최대 {maximo}).',
+      'herramientas.ocr_idioma': '설치된 언어 중 1~3개를 선택하세요.',
+      'herramientas.ocr_idioma_no_instalado':
+        '"{idioma}" 언어가 설치되어 있지 않습니다. 읽기 전에 설치하세요.',
+      'herramientas.ocr_plazo': '읽는 데 {segundos}초가 넘게 걸려 취소되었습니다.',
+      'herramientas.ocr_cancelada': '읽기가 취소되었습니다.',
+      'herramientas.voz_fallo': '텍스트를 음성으로 변환하지 못했습니다.',
+      'herramientas.voz_ocupada': '이미 변환이 진행 중입니다. 끝날 때까지 기다리세요.',
+      'herramientas.voz_sin_motor': '음성 프로그램이 설치되어 있지 않습니다.',
+      'herramientas.voz_no_instalada': '해당 음성이 설치되어 있지 않습니다.',
+      'herramientas.voz_config_invalida':
+        '음성 설정이 공식 설정과 달라 사용하지 않습니다. 음성을 다시 설치하세요.',
+      'herramientas.voz_texto_vacio': '듣고 싶은 텍스트를 입력하세요.',
+      'herramientas.voz_texto_largo':
+        '텍스트가 너무 길어 한 번에 변환할 수 없습니다(최대 {maximo}자).',
+      'herramientas.voz_plazo': '변환에 {segundos}초가 넘게 걸려 취소되었습니다.',
+      'herramientas.voz_cancelada': '변환이 취소되었습니다.',
+      'herramientas.transcripcion_fallo': '오디오를 받아쓰지 못했습니다.',
+      'herramientas.transcripcion_ocupada':
+        '이미 받아쓰기가 진행 중입니다. 끝날 때까지 기다리세요.',
+      'herramientas.transcripcion_sin_motor': '받아쓰기 프로그램이 설치되어 있지 않습니다.',
+      'herramientas.transcripcion_sin_modelo': '선택한 모델이 설치되어 있지 않습니다.',
+      'herramientas.transcripcion_formato':
+        '이 오디오 형식은 받아쓸 수 없습니다. 지원 형식: {formatos}.',
+      'herramientas.transcripcion_archivo': '해당 오디오를 읽지 못했습니다.',
+      'herramientas.transcripcion_grande': '오디오가 너무 길거나 큽니다(최대 {maximo}).',
+      'herramientas.transcripcion_vacia': '오디오가 비어 있거나 음성이 없습니다.',
+      'herramientas.transcripcion_plazo': '받아쓰기에 {segundos}초가 넘게 걸려 취소되었습니다.',
+      'herramientas.transcripcion_cancelada': '받아쓰기가 취소되었습니다.',
       'grabacion.config_invalida': '녹화 설정이 올바르지 않습니다.',
       'grabacion.sin_confirmar': '녹화할 내용을 먼저 확인해야 합니다.',
       'grabacion.ocupada': '이미 녹화가 진행 중입니다.',

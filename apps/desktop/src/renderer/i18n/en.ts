@@ -101,6 +101,45 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'herramientas.motor_sin_confirmar': 'You need to confirm the download before installing.',
+      'herramientas.motor_desconocido': 'That package is not in the catalog or is not installed.',
+      'herramientas.motor_ocupado':
+        'An installation is already in progress. Wait for it to finish.',
+      'herramientas.salida_invalida': 'That cannot be saved as that file type.',
+      'herramientas.ocr_fallo': 'The text in the image could not be read.',
+      'herramientas.ocr_ocupada': 'A reading is already in progress. Wait for it to finish.',
+      'herramientas.ocr_sin_motor': 'Reading images is not available in this window.',
+      'herramientas.ocr_imagen_grande':
+        'The image is too large to read ({ancho}×{alto} px; maximum {maximo}).',
+      'herramientas.ocr_idioma': 'Choose between one and three of the installed languages.',
+      'herramientas.ocr_idioma_no_instalado':
+        'The language “{idioma}” is not installed. Install it before reading.',
+      'herramientas.ocr_plazo': 'The reading took more than {segundos} s and was canceled.',
+      'herramientas.ocr_cancelada': 'Reading canceled.',
+      'herramientas.voz_fallo': 'The text could not be converted to speech.',
+      'herramientas.voz_ocupada': 'A conversion is already in progress. Wait for it to finish.',
+      'herramientas.voz_sin_motor': 'The voice program is not installed.',
+      'herramientas.voz_no_instalada': 'That voice is not installed.',
+      'herramientas.voz_config_invalida':
+        'The voice configuration does not match the official one and is not used. Reinstall the voice.',
+      'herramientas.voz_texto_vacio': 'Type the text you want to hear.',
+      'herramientas.voz_texto_largo':
+        'The text is too long to convert at once (maximum {maximo} characters).',
+      'herramientas.voz_plazo': 'The conversion took more than {segundos} s and was canceled.',
+      'herramientas.voz_cancelada': 'Conversion canceled.',
+      'herramientas.transcripcion_fallo': 'The audio could not be transcribed.',
+      'herramientas.transcripcion_ocupada':
+        'A transcription is already in progress. Wait for it to finish.',
+      'herramientas.transcripcion_sin_motor': 'The transcription program is not installed.',
+      'herramientas.transcripcion_sin_modelo': 'The chosen model is not installed.',
+      'herramientas.transcripcion_formato':
+        'That audio format cannot be transcribed. Supported formats: {formatos}.',
+      'herramientas.transcripcion_archivo': 'That audio could not be read.',
+      'herramientas.transcripcion_grande': 'The audio is too long or too large (maximum {maximo}).',
+      'herramientas.transcripcion_vacia': 'The audio is empty or has no speech.',
+      'herramientas.transcripcion_plazo':
+        'The transcription took more than {segundos} s and was canceled.',
+      'herramientas.transcripcion_cancelada': 'Transcription canceled.',
       'grabacion.config_invalida': 'The recording settings are not valid.',
       'grabacion.sin_confirmar': 'You must first confirm what will be recorded.',
       'grabacion.ocupada': 'A recording is already in progress.',

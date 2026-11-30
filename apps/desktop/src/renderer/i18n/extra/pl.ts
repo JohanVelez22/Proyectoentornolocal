@@ -55,6 +55,45 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'herramientas.motor_sin_confirmar': 'Przed instalacją trzeba potwierdzić pobieranie.',
+      'herramientas.motor_desconocido':
+        'Tego pakietu nie ma w katalogu lub nie jest zainstalowany.',
+      'herramientas.motor_ocupado': 'Instalacja już trwa. Poczekaj, aż się zakończy.',
+      'herramientas.salida_invalida': 'Nie można tego zapisać w takim typie pliku.',
+      'herramientas.ocr_fallo': 'Nie udało się odczytać tekstu z obrazu.',
+      'herramientas.ocr_ocupada': 'Odczyt już trwa. Poczekaj, aż się zakończy.',
+      'herramientas.ocr_sin_motor': 'Odczyt obrazów nie jest dostępny w tym oknie.',
+      'herramientas.ocr_imagen_grande':
+        'Obraz jest za duży, by go odczytać ({ancho}×{alto} px; maksimum {maximo}).',
+      'herramientas.ocr_idioma': 'Wybierz od jednego do trzech zainstalowanych języków.',
+      'herramientas.ocr_idioma_no_instalado':
+        'Język „{idioma}” nie jest zainstalowany. Zainstaluj go przed odczytem.',
+      'herramientas.ocr_plazo': 'Odczyt trwał dłużej niż {segundos} s i został anulowany.',
+      'herramientas.ocr_cancelada': 'Odczyt anulowany.',
+      'herramientas.voz_fallo': 'Nie udało się zamienić tekstu na mowę.',
+      'herramientas.voz_ocupada': 'Konwersja już trwa. Poczekaj, aż się zakończy.',
+      'herramientas.voz_sin_motor': 'Program do mowy nie jest zainstalowany.',
+      'herramientas.voz_no_instalada': 'Ten głos nie jest zainstalowany.',
+      'herramientas.voz_config_invalida':
+        'Konfiguracja głosu nie zgadza się z oficjalną i nie jest używana. Zainstaluj głos ponownie.',
+      'herramientas.voz_texto_vacio': 'Wpisz tekst, który chcesz usłyszeć.',
+      'herramientas.voz_texto_largo':
+        'Tekst jest za długi na jedną konwersję (maksimum {maximo} znaków).',
+      'herramientas.voz_plazo': 'Konwersja trwała dłużej niż {segundos} s i została anulowana.',
+      'herramientas.voz_cancelada': 'Konwersja anulowana.',
+      'herramientas.transcripcion_fallo': 'Nie udało się przepisać nagrania.',
+      'herramientas.transcripcion_ocupada': 'Przepisywanie już trwa. Poczekaj, aż się zakończy.',
+      'herramientas.transcripcion_sin_motor': 'Program do przepisywania nie jest zainstalowany.',
+      'herramientas.transcripcion_sin_modelo': 'Wybrany model nie jest zainstalowany.',
+      'herramientas.transcripcion_formato':
+        'Tego formatu dźwięku nie można przepisać. Obsługiwane formaty: {formatos}.',
+      'herramientas.transcripcion_archivo': 'Nie udało się odczytać tego nagrania.',
+      'herramientas.transcripcion_grande':
+        'Nagranie jest za długie lub za duże (maksimum {maximo}).',
+      'herramientas.transcripcion_vacia': 'Nagranie jest puste lub nie zawiera mowy.',
+      'herramientas.transcripcion_plazo':
+        'Przepisywanie trwało dłużej niż {segundos} s i zostało anulowane.',
+      'herramientas.transcripcion_cancelada': 'Przepisywanie anulowane.',
       'grabacion.config_invalida': 'Ustawienia nagrywania są nieprawidłowe.',
       'grabacion.sin_confirmar': 'Najpierw potwierdź, co zostanie nagrane.',
       'grabacion.ocupada': 'Nagrywanie już trwa.',

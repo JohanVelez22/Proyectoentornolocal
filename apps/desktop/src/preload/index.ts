@@ -696,6 +696,33 @@ const api: ApiEntorno = {
     fuentesNerdInstalar: (id) => invocar('herramientas.fuentesNerdInstalar', id),
     fuentesNerdQuitar: (id, confirmado) =>
       invocar('herramientas.fuentesNerdQuitar', id, confirmado),
+    ocrEstado: () => invocar('herramientas.ocrEstado'),
+    ocrInstalarIdioma: (idioma, c) => invocar('herramientas.ocrInstalarIdioma', idioma, c),
+    ocrQuitarIdioma: (idioma, c) => invocar('herramientas.ocrQuitarIdioma', idioma, c),
+    ocrReconocer: (bytes, idiomas) => invocar('herramientas.ocrReconocer', bytes, idiomas),
+    ocrCancelar: () => invocar('herramientas.ocrCancelar'),
+    vozEstado: () => invocar('herramientas.vozEstado'),
+    vozInstalarMotor: (c) => invocar('herramientas.vozInstalarMotor', c),
+    vozQuitarMotor: (c) => invocar('herramientas.vozQuitarMotor', c),
+    vozInstalarVoz: (id, c) => invocar('herramientas.vozInstalarVoz', id, c),
+    vozQuitarVoz: (id, c) => invocar('herramientas.vozQuitarVoz', id, c),
+    vozSintetizar: (texto, voz, velocidad, muestra) =>
+      invocar('herramientas.vozSintetizar', texto, voz, velocidad, muestra),
+    vozCancelar: () => invocar('herramientas.vozCancelar'),
+    transcripcionEstado: () => invocar('herramientas.transcripcionEstado'),
+    transcripcionInstalarMotor: (c) => invocar('herramientas.transcripcionInstalarMotor', c),
+    transcripcionQuitarMotor: (c) => invocar('herramientas.transcripcionQuitarMotor', c),
+    transcripcionInstalarModelo: (id, c) =>
+      invocar('herramientas.transcripcionInstalarModelo', id, c),
+    transcripcionQuitarModelo: (id, c) => invocar('herramientas.transcripcionQuitarModelo', id, c),
+    transcribirArchivo: (ruta, modelo, idioma) =>
+      invocar('herramientas.transcribirArchivo', ruta, modelo, idioma),
+    transcribirGrabacion: (wav, modelo, idioma) =>
+      invocar('herramientas.transcribirGrabacion', wav, modelo, idioma),
+    transcripcionCancelar: () => invocar('herramientas.transcripcionCancelar'),
+    motoresCancelarInstalacion: () => invocar('herramientas.motoresCancelarInstalacion'),
+    guardarSalidaVoz: (destino, datos, tipo) =>
+      invocar('herramientas.guardarSalidaVoz', destino, datos, tipo),
     mejoraInstalar: () => invocar('herramientas.mejoraInstalar'),
     mejoraEjecutar: (bytes, factor, modo) =>
       invocar('herramientas.mejoraEjecutar', bytes, factor, modo),

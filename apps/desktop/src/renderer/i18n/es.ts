@@ -99,6 +99,45 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'herramientas.motor_sin_confirmar': 'Hace falta confirmar la descarga antes de instalar.',
+      'herramientas.motor_desconocido': 'Ese paquete no existe en el catálogo o no está instalado.',
+      'herramientas.motor_ocupado': 'Ya hay una instalación en curso. Espere a que termine.',
+      'herramientas.salida_invalida': 'Eso no se puede guardar con ese tipo de archivo.',
+      'herramientas.ocr_fallo': 'No se pudo leer el texto de la imagen.',
+      'herramientas.ocr_ocupada': 'Ya hay una lectura en curso. Espere a que termine.',
+      'herramientas.ocr_sin_motor': 'La lectura de imágenes no está disponible en esta ventana.',
+      'herramientas.ocr_imagen_grande':
+        'La imagen es demasiado grande para leerla ({ancho}×{alto} px; máximo {maximo}).',
+      'herramientas.ocr_idioma': 'Elija entre uno y tres idiomas de los instalados.',
+      'herramientas.ocr_idioma_no_instalado':
+        'El idioma «{idioma}» no está instalado. Instálelo antes de leer.',
+      'herramientas.ocr_plazo': 'La lectura tardó más de {segundos} s y se canceló.',
+      'herramientas.ocr_cancelada': 'Lectura cancelada.',
+      'herramientas.voz_fallo': 'No se pudo convertir el texto en voz.',
+      'herramientas.voz_ocupada': 'Ya hay una conversión en curso. Espere a que termine.',
+      'herramientas.voz_sin_motor': 'El programa de voz no está instalado.',
+      'herramientas.voz_no_instalada': 'Esa voz no está instalada.',
+      'herramientas.voz_config_invalida':
+        'La configuración de la voz no coincide con la oficial y no se usa. Vuelva a instalar la voz.',
+      'herramientas.voz_texto_vacio': 'Escriba el texto que quiere escuchar.',
+      'herramientas.voz_texto_largo':
+        'El texto es demasiado largo para convertirlo de una vez (máximo {maximo} caracteres).',
+      'herramientas.voz_plazo': 'La conversión tardó más de {segundos} s y se canceló.',
+      'herramientas.voz_cancelada': 'Conversión cancelada.',
+      'herramientas.transcripcion_fallo': 'No se pudo transcribir el audio.',
+      'herramientas.transcripcion_ocupada':
+        'Ya hay una transcripción en curso. Espere a que termine.',
+      'herramientas.transcripcion_sin_motor': 'El programa de transcripción no está instalado.',
+      'herramientas.transcripcion_sin_modelo': 'El modelo elegido no está instalado.',
+      'herramientas.transcripcion_formato':
+        'Ese formato de audio no se puede transcribir. Formatos admitidos: {formatos}.',
+      'herramientas.transcripcion_archivo': 'No se pudo leer ese audio.',
+      'herramientas.transcripcion_grande':
+        'El audio es demasiado largo o pesa demasiado (máximo {maximo}).',
+      'herramientas.transcripcion_vacia': 'El audio está vacío o no tiene voz.',
+      'herramientas.transcripcion_plazo':
+        'La transcripción tardó más de {segundos} s y se canceló.',
+      'herramientas.transcripcion_cancelada': 'Transcripción cancelada.',
       'grabacion.config_invalida': 'La configuración de la grabación no es válida.',
       'grabacion.sin_confirmar': 'Falta confirmar qué se va a grabar.',
       'grabacion.ocupada': 'Ya hay una grabación en curso.',

@@ -55,6 +55,43 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'herramientas.motor_sin_confirmar': 'Перед встановленням потрібно підтвердити завантаження.',
+      'herramientas.motor_desconocido': 'Такого пакета немає в каталозі, або його не встановлено.',
+      'herramientas.motor_ocupado': 'Встановлення вже триває. Дочекайтеся його завершення.',
+      'herramientas.salida_invalida': 'Це не можна зберегти у файлі такого типу.',
+      'herramientas.ocr_fallo': 'Не вдалося прочитати текст на зображенні.',
+      'herramientas.ocr_ocupada': 'Розпізнавання вже триває. Дочекайтеся його завершення.',
+      'herramientas.ocr_sin_motor': 'Розпізнавання зображень у цьому вікні недоступне.',
+      'herramientas.ocr_imagen_grande':
+        'Зображення завелике для розпізнавання ({ancho}×{alto} пікс.; максимум {maximo}).',
+      'herramientas.ocr_idioma': 'Виберіть від однієї до трьох встановлених мов.',
+      'herramientas.ocr_idioma_no_instalado':
+        'Мову «{idioma}» не встановлено. Встановіть її перед розпізнаванням.',
+      'herramientas.ocr_plazo': 'Розпізнавання тривало понад {segundos} с і було скасоване.',
+      'herramientas.ocr_cancelada': 'Розпізнавання скасовано.',
+      'herramientas.voz_fallo': 'Не вдалося перетворити текст на мовлення.',
+      'herramientas.voz_ocupada': 'Перетворення вже триває. Дочекайтеся його завершення.',
+      'herramientas.voz_sin_motor': 'Програму мовлення не встановлено.',
+      'herramientas.voz_no_instalada': 'Цей голос не встановлено.',
+      'herramientas.voz_config_invalida':
+        'Конфігурація голосу не збігається з офіційною і не використовується. Встановіть голос заново.',
+      'herramientas.voz_texto_vacio': 'Введіть текст, який хочете прослухати.',
+      'herramientas.voz_texto_largo':
+        'Текст задовгий для одного перетворення (максимум {maximo} символів).',
+      'herramientas.voz_plazo': 'Перетворення тривало понад {segundos} с і було скасоване.',
+      'herramientas.voz_cancelada': 'Перетворення скасовано.',
+      'herramientas.transcripcion_fallo': 'Не вдалося розшифрувати аудіо.',
+      'herramientas.transcripcion_ocupada': 'Розшифровка вже триває. Дочекайтеся її завершення.',
+      'herramientas.transcripcion_sin_motor': 'Програму розшифрування не встановлено.',
+      'herramientas.transcripcion_sin_modelo': 'Вибрану модель не встановлено.',
+      'herramientas.transcripcion_formato':
+        'Цей аудіоформат розшифрувати не можна. Підтримуються: {formatos}.',
+      'herramientas.transcripcion_archivo': 'Не вдалося прочитати це аудіо.',
+      'herramientas.transcripcion_grande': 'Аудіо задовге або завелике (максимум {maximo}).',
+      'herramientas.transcripcion_vacia': 'Аудіо порожнє або в ньому немає мовлення.',
+      'herramientas.transcripcion_plazo':
+        'Розшифровка тривала понад {segundos} с і була скасована.',
+      'herramientas.transcripcion_cancelada': 'Розшифровку скасовано.',
       'grabacion.config_invalida': 'Налаштування запису недійсні.',
       'grabacion.sin_confirmar': 'Спочатку підтвердьте, що буде записано.',
       'grabacion.ocupada': 'Запис уже триває.',

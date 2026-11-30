@@ -65,6 +65,12 @@ import type {
   ImagenLeida,
   ModoRedimension,
   EstadoMejora,
+  EstadoOcr,
+  EstadoTranscripcion,
+  EstadoVoz,
+  ResultadoOcr,
+  ResultadoTranscripcion,
+  ResultadoVoz,
   EstadoOhMyPosh,
   EstadoFuentesNerd,
   EstadoPolitica,
@@ -2156,6 +2162,57 @@ export interface ApiEntorno {
     /** Quita SOLO la fuente de usuario (HKCU y su carpeta de fuentes); exige confirmación. */
     fuentesNerdQuitar(id: string, confirmado: true): Promise<void>;
     /**
+     * Imagen a texto (G2d): Tesseract local en un proceso aparte. Los datos de cada idioma son
+     * opcionales (catálogo con huella oficial); instalar y quitar exigen `confirmado: true`.
+     */
+    ocrEstado(): Promise<EstadoOcr>;
+    ocrInstalarIdioma(idioma: string, confirmado: true): Promise<void>;
+    ocrQuitarIdioma(idioma: string, confirmado: true): Promise<void>;
+    /** Lee el texto de una imagen PNG, JPEG, WebP o BMP; cancelable con `ocrCancelar`. */
+    ocrReconocer(bytes: Uint8Array, idiomas: string[]): Promise<ResultadoOcr>;
+    ocrCancelar(): Promise<void>;
+    /** Texto a voz (G2d): Piper local con voces neuronales. El programa puede estar bloqueado. */
+    vozEstado(): Promise<EstadoVoz>;
+    vozInstalarMotor(confirmado: true): Promise<void>;
+    vozQuitarMotor(confirmado: true): Promise<void>;
+    vozInstalarVoz(id: string, confirmado: true): Promise<void>;
+    vozQuitarVoz(id: string, confirmado: true): Promise<void>;
+    /** Devuelve un WAV; con `muestra` usa la frase de ejemplo del idioma de la voz. */
+    vozSintetizar(
+      texto: string,
+      voz: string,
+      velocidad: number,
+      muestra?: boolean,
+    ): Promise<ResultadoVoz>;
+    vozCancelar(): Promise<void>;
+    /** Voz a texto (G2d): whisper.cpp local con modelos opcionales; avance por `voz:progreso`. */
+    transcripcionEstado(): Promise<EstadoTranscripcion>;
+    transcripcionInstalarMotor(confirmado: true): Promise<void>;
+    transcripcionQuitarMotor(confirmado: true): Promise<void>;
+    transcripcionInstalarModelo(id: string, confirmado: true): Promise<void>;
+    transcripcionQuitarModelo(id: string, confirmado: true): Promise<void>;
+    /** El audio (wav, mp3, ogg o flac) sale de `sistema.elegirArchivo` o de soltarlo en la ventana. */
+    transcribirArchivo(
+      ruta: string,
+      modelo: string,
+      idioma: string,
+    ): Promise<ResultadoTranscripcion>;
+    /** Una grabación del micrófono: WAV mono de 16 kHz y 16 bits. */
+    transcribirGrabacion(
+      wav: Uint8Array,
+      modelo: string,
+      idioma: string,
+    ): Promise<ResultadoTranscripcion>;
+    transcripcionCancelar(): Promise<void>;
+    /** Cancela la descarga de un idioma, un programa, un modelo o una voz en curso. */
+    motoresCancelarInstalacion(): Promise<void>;
+    /** Guarda texto, subtítulos o audio en un archivo nuevo; el destino sale de «Guardar como». */
+    guardarSalidaVoz(
+      destino: string,
+      datos: string | Uint8Array,
+      tipo: 'txt' | 'srt' | 'wav',
+    ): Promise<{ archivo: string; bytes: number }>;
+    /**
      * Instala el programa de mejora desde el catálogo (release oficial, con huella). Mientras la
      * entrada no tenga huella oficial fijada falla con `catalogo.sin_huella` sin descargar nada.
      */
@@ -3080,6 +3137,28 @@ export const RUTAS_IPC = [
   'herramientas.fuentesNerdEstado',
   'herramientas.fuentesNerdInstalar',
   'herramientas.fuentesNerdQuitar',
+  'herramientas.ocrEstado',
+  'herramientas.ocrInstalarIdioma',
+  'herramientas.ocrQuitarIdioma',
+  'herramientas.ocrReconocer',
+  'herramientas.ocrCancelar',
+  'herramientas.vozEstado',
+  'herramientas.vozInstalarMotor',
+  'herramientas.vozQuitarMotor',
+  'herramientas.vozInstalarVoz',
+  'herramientas.vozQuitarVoz',
+  'herramientas.vozSintetizar',
+  'herramientas.vozCancelar',
+  'herramientas.transcripcionEstado',
+  'herramientas.transcripcionInstalarMotor',
+  'herramientas.transcripcionQuitarMotor',
+  'herramientas.transcripcionInstalarModelo',
+  'herramientas.transcripcionQuitarModelo',
+  'herramientas.transcribirArchivo',
+  'herramientas.transcribirGrabacion',
+  'herramientas.transcripcionCancelar',
+  'herramientas.motoresCancelarInstalacion',
+  'herramientas.guardarSalidaVoz',
   'herramientas.mejoraInstalar',
   'herramientas.mejoraEjecutar',
   'herramientas.mejoraCancelar',
@@ -3295,6 +3374,7 @@ export const EVENTOS_IPC = [
   'busqueda:fin',
   'disco:progreso',
   'descomprimir:progreso',
+  'voz:progreso',
   'red:escaneo',
   'red:velocidad',
   'compartir:estado',

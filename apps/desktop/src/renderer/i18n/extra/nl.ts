@@ -50,6 +50,44 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.motor_sin_confirmar': 'Bevestig de download voordat u installeert.',
+      'herramientas.motor_desconocido':
+        'Dat pakket staat niet in de catalogus of is niet geïnstalleerd.',
+      'herramientas.motor_ocupado': 'Er loopt al een installatie. Wacht tot die klaar is.',
+      'herramientas.salida_invalida': 'Dat kan niet als dat bestandstype worden opgeslagen.',
+      'herramientas.ocr_fallo': 'De tekst in de afbeelding kon niet worden gelezen.',
+      'herramientas.ocr_ocupada': 'Er loopt al een leesactie. Wacht tot die klaar is.',
+      'herramientas.ocr_sin_motor': 'Afbeeldingen lezen is in dit venster niet beschikbaar.',
+      'herramientas.ocr_imagen_grande':
+        'De afbeelding is te groot om te lezen ({ancho}×{alto} px; maximaal {maximo}).',
+      'herramientas.ocr_idioma': 'Kies één tot drie van de geïnstalleerde talen.',
+      'herramientas.ocr_idioma_no_instalado':
+        'De taal “{idioma}” is niet geïnstalleerd. Installeer die voordat u leest.',
+      'herramientas.ocr_plazo': 'Het lezen duurde langer dan {segundos} s en is geannuleerd.',
+      'herramientas.ocr_cancelada': 'Lezen geannuleerd.',
+      'herramientas.voz_fallo': 'De tekst kon niet in spraak worden omgezet.',
+      'herramientas.voz_ocupada': 'Er loopt al een omzetting. Wacht tot die klaar is.',
+      'herramientas.voz_sin_motor': 'Het spraakprogramma is niet geïnstalleerd.',
+      'herramientas.voz_no_instalada': 'Die stem is niet geïnstalleerd.',
+      'herramientas.voz_config_invalida':
+        'De stemconfiguratie komt niet overeen met de officiële en wordt niet gebruikt. Installeer de stem opnieuw.',
+      'herramientas.voz_texto_vacio': 'Typ de tekst die u wilt horen.',
+      'herramientas.voz_texto_largo':
+        'De tekst is te lang om in één keer om te zetten (maximaal {maximo} tekens).',
+      'herramientas.voz_plazo': 'De omzetting duurde langer dan {segundos} s en is geannuleerd.',
+      'herramientas.voz_cancelada': 'Omzetting geannuleerd.',
+      'herramientas.transcripcion_fallo': 'De audio kon niet worden getranscribeerd.',
+      'herramientas.transcripcion_ocupada': 'Er loopt al een transcriptie. Wacht tot die klaar is.',
+      'herramientas.transcripcion_sin_motor': 'Het transcriptieprogramma is niet geïnstalleerd.',
+      'herramientas.transcripcion_sin_modelo': 'Het gekozen model is niet geïnstalleerd.',
+      'herramientas.transcripcion_formato':
+        'Dit audioformaat kan niet worden getranscribeerd. Ondersteunde formaten: {formatos}.',
+      'herramientas.transcripcion_archivo': 'Die audio kon niet worden gelezen.',
+      'herramientas.transcripcion_grande': 'De audio is te lang of te groot (maximaal {maximo}).',
+      'herramientas.transcripcion_vacia': 'De audio is leeg of bevat geen spraak.',
+      'herramientas.transcripcion_plazo':
+        'De transcriptie duurde langer dan {segundos} s en is geannuleerd.',
+      'herramientas.transcripcion_cancelada': 'Transcriptie geannuleerd.',
       'grabacion.config_invalida': 'De opname-instellingen zijn ongeldig.',
       'grabacion.sin_confirmar': 'Bevestig eerst wat er wordt opgenomen.',
       'grabacion.ocupada': 'Er loopt al een opname.',

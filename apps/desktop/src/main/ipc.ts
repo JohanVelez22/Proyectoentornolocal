@@ -34,6 +34,12 @@ import {
   type PreferenciasUi,
   PRESETS_SMTP,
   LIMITES_IMAGEN,
+  LIMITES_OCR,
+  LIMITES_VOZ,
+  LIMITES_TRANSCRIPCION,
+  IDIOMAS_TRANSCRIPCION,
+  MAX_TEXTO_SALIDA,
+  MAX_WAV_SALIDA,
   type ModoRedimension,
   FORMATOS_CONVERSOR,
   NIVELES_MEMORIA,
@@ -153,6 +159,7 @@ import {
   opcionesEnvIa,
   acotadoJson,
   enteroEn,
+  numeroEn,
   idCorto,
   idCaptador,
   idNoVacio,
@@ -2649,6 +2656,70 @@ const TABLA: Record<RutaIpc, Manejador> = {
       throw new ErrorWolf('ia.reglas_sin_confirmar', 'Confirme que quiere quitar la fuente.');
     }
     return n.fuentesNerdQuitar(textoAcotado(id, 1, 40, 'fuente'), true);
+  },
+  // Imagen a texto, texto a voz y voz a texto (G2d): todo local y opcional. Instalar y quitar exigen
+  // un `true` exacto (el diálogo muestra antes el tamaño); los ids salen de listas cerradas del núcleo;
+  // el audio sale de un diálogo o de soltarlo (`abrir` o `info`) y lo que se guarda, de «Guardar como».
+  'herramientas.ocrEstado': (n) => n.ocrEstado(),
+  'herramientas.ocrInstalarIdioma': (n, _s, idioma, c) =>
+    n.ocrInstalarIdioma(textoAcotado(idioma, 3, 3, 'idioma'), confirmado(c)),
+  'herramientas.ocrQuitarIdioma': (n, _s, idioma, c) =>
+    n.ocrQuitarIdioma(textoAcotado(idioma, 3, 3, 'idioma'), confirmado(c)),
+  'herramientas.ocrReconocer': (n, _s, bytes, idiomas) =>
+    n.ocrReconocer(
+      bytesAcotados(bytes, LIMITES_OCR.bytesEntrada, 'imagen'),
+      listaTextos(idiomas, LIMITES_OCR.idiomasMax, 3, 'idiomas'),
+    ),
+  'herramientas.ocrCancelar': (n) => n.ocrCancelar(),
+  'herramientas.vozEstado': (n) => n.vozEstado(),
+  'herramientas.vozInstalarMotor': (n, _s, c) => n.vozInstalarMotor(confirmado(c)),
+  'herramientas.vozQuitarMotor': (n, _s, c) => n.vozQuitarMotor(confirmado(c)),
+  'herramientas.vozInstalarVoz': (n, _s, id, c) =>
+    n.vozInstalarVoz(textoAcotado(id, 1, 80, 'voz'), confirmado(c)),
+  'herramientas.vozQuitarVoz': (n, _s, id, c) =>
+    n.vozQuitarVoz(textoAcotado(id, 1, 80, 'voz'), confirmado(c)),
+  'herramientas.vozSintetizar': (n, _s, textoVoz, voz, velocidad, muestra) =>
+    n.vozSintetizar({
+      texto: textoLibre(textoVoz, 0, 4 * LIMITES_VOZ.textoMax, 'texto'),
+      voz: textoAcotado(voz, 1, 80, 'voz'),
+      velocidad: numeroEn(
+        velocidad,
+        LIMITES_VOZ.velocidadMin,
+        LIMITES_VOZ.velocidadMax,
+        'velocidad',
+      ),
+      ...(muestra === true ? { muestra: true } : {}),
+    }),
+  'herramientas.vozCancelar': (n) => n.vozCancelar(),
+  'herramientas.transcripcionEstado': (n) => n.transcripcionEstado(),
+  'herramientas.transcripcionInstalarMotor': (n, _s, c) =>
+    n.transcripcionInstalarMotor(confirmado(c)),
+  'herramientas.transcripcionQuitarMotor': (n, _s, c) => n.transcripcionQuitarMotor(confirmado(c)),
+  'herramientas.transcripcionInstalarModelo': (n, _s, id, c) =>
+    n.transcripcionInstalarModelo(textoAcotado(id, 1, 20, 'modelo'), confirmado(c)),
+  'herramientas.transcripcionQuitarModelo': (n, _s, id, c) =>
+    n.transcripcionQuitarModelo(textoAcotado(id, 1, 20, 'modelo'), confirmado(c)),
+  'herramientas.transcribirArchivo': (n, s, ruta, modelo, idioma) =>
+    n.transcribirArchivo(s.elegidas.exigirAlguno(ruta, 'archivo', ['abrir', 'info']), {
+      modelo: textoAcotado(modelo, 1, 20, 'modelo'),
+      idioma: unoDe(idioma, IDIOMAS_TRANSCRIPCION, 'idioma'),
+    }),
+  'herramientas.transcribirGrabacion': (n, _s, wav, modelo, idioma) =>
+    n.transcribirGrabacion(bytesAcotados(wav, LIMITES_TRANSCRIPCION.grabacionMax, 'audio'), {
+      modelo: textoAcotado(modelo, 1, 20, 'modelo'),
+      idioma: unoDe(idioma, IDIOMAS_TRANSCRIPCION, 'idioma'),
+    }),
+  'herramientas.transcripcionCancelar': (n) => n.transcripcionCancelar(),
+  'herramientas.motoresCancelarInstalacion': (n) => n.motoresCancelarInstalacion(),
+  'herramientas.guardarSalidaVoz': (n, s, destino, datos, tipo) => {
+    const t = unoDe(tipo, ['txt', 'srt', 'wav'] as const, 'tipo');
+    return n.guardarSalidaVoz(
+      s.elegidas.exigir(destino, 'archivo', 'guardar'),
+      t === 'wav'
+        ? bytesAcotados(datos, MAX_WAV_SALIDA, 'audio')
+        : textoLibre(datos, 1, MAX_TEXTO_SALIDA, 'texto'),
+      t,
+    );
   },
   'herramientas.mejoraInstalar': (n) => n.mejoraInstalar(),
   'herramientas.mejoraEjecutar': (n, _s, bytes, factor, modo) =>

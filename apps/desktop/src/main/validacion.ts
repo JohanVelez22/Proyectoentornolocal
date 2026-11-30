@@ -230,6 +230,14 @@ export function objetoPlano<T extends object>(v: unknown, nombre = 'objeto'): T 
 }
 
 /** Entero dentro de [min, max]. */
+/** Número finito (con decimales) dentro de un rango. */
+export function numeroEn(v: unknown, min: number, max: number, nombre = 'valor'): number {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) {
+    throw new Error(`Argumento no válido: ${nombre}`);
+  }
+  return v;
+}
+
 export function enteroEn(v: unknown, min: number, max: number, nombre = 'valor'): number {
   if (typeof v !== 'number' || !Number.isInteger(v) || v < min || v > max) {
     throw new Error(`Argumento no válido: ${nombre} (entre ${min} y ${max})`);

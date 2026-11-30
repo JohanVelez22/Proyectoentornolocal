@@ -50,6 +50,50 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.motor_sin_confirmar':
+        'Vor der Installation muss der Download bestätigt werden.',
+      'herramientas.motor_desconocido':
+        'Dieses Paket gibt es im Katalog nicht oder es ist nicht installiert.',
+      'herramientas.motor_ocupado':
+        'Es läuft bereits eine Installation. Warten Sie, bis sie fertig ist.',
+      'herramientas.salida_invalida': 'Das lässt sich nicht als dieser Dateityp speichern.',
+      'herramientas.ocr_fallo': 'Der Text im Bild konnte nicht gelesen werden.',
+      'herramientas.ocr_ocupada':
+        'Es läuft bereits eine Texterkennung. Warten Sie, bis sie fertig ist.',
+      'herramientas.ocr_sin_motor': 'Das Lesen von Bildern ist in diesem Fenster nicht verfügbar.',
+      'herramientas.ocr_imagen_grande':
+        'Das Bild ist zu groß zum Lesen ({ancho}×{alto} px; maximal {maximo}).',
+      'herramientas.ocr_idioma': 'Wählen Sie ein bis drei der installierten Sprachen.',
+      'herramientas.ocr_idioma_no_instalado':
+        'Die Sprache „{idioma}“ ist nicht installiert. Installieren Sie sie vor dem Lesen.',
+      'herramientas.ocr_plazo': 'Das Lesen dauerte länger als {segundos} s und wurde abgebrochen.',
+      'herramientas.ocr_cancelada': 'Lesen abgebrochen.',
+      'herramientas.voz_fallo': 'Der Text konnte nicht in Sprache umgewandelt werden.',
+      'herramientas.voz_ocupada':
+        'Es läuft bereits eine Umwandlung. Warten Sie, bis sie fertig ist.',
+      'herramientas.voz_sin_motor': 'Das Sprachprogramm ist nicht installiert.',
+      'herramientas.voz_no_instalada': 'Diese Stimme ist nicht installiert.',
+      'herramientas.voz_config_invalida':
+        'Die Stimmkonfiguration stimmt nicht mit der offiziellen überein und wird nicht verwendet. Installieren Sie die Stimme neu.',
+      'herramientas.voz_texto_vacio': 'Geben Sie den Text ein, den Sie hören möchten.',
+      'herramientas.voz_texto_largo':
+        'Der Text ist zu lang für eine einzelne Umwandlung (maximal {maximo} Zeichen).',
+      'herramientas.voz_plazo':
+        'Die Umwandlung dauerte länger als {segundos} s und wurde abgebrochen.',
+      'herramientas.voz_cancelada': 'Umwandlung abgebrochen.',
+      'herramientas.transcripcion_fallo': 'Das Audio konnte nicht transkribiert werden.',
+      'herramientas.transcripcion_ocupada':
+        'Es läuft bereits eine Transkription. Warten Sie, bis sie fertig ist.',
+      'herramientas.transcripcion_sin_motor': 'Das Transkriptionsprogramm ist nicht installiert.',
+      'herramientas.transcripcion_sin_modelo': 'Das gewählte Modell ist nicht installiert.',
+      'herramientas.transcripcion_formato':
+        'Dieses Audioformat kann nicht transkribiert werden. Unterstützte Formate: {formatos}.',
+      'herramientas.transcripcion_archivo': 'Dieses Audio konnte nicht gelesen werden.',
+      'herramientas.transcripcion_grande': 'Das Audio ist zu lang oder zu groß (maximal {maximo}).',
+      'herramientas.transcripcion_vacia': 'Das Audio ist leer oder enthält keine Sprache.',
+      'herramientas.transcripcion_plazo':
+        'Die Transkription dauerte länger als {segundos} s und wurde abgebrochen.',
+      'herramientas.transcripcion_cancelada': 'Transkription abgebrochen.',
       'grabacion.config_invalida': 'Die Aufnahmeeinstellungen sind ungültig.',
       'grabacion.sin_confirmar': 'Bitte bestätigen Sie zuerst, was aufgenommen wird.',
       'grabacion.ocupada': 'Es läuft bereits eine Aufnahme.',

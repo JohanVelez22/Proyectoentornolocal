@@ -45,6 +45,44 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.motor_sin_confirmar': 'インストールする前にダウンロードの確認が必要です。',
+      'herramientas.motor_desconocido':
+        'そのパッケージはカタログにないか、インストールされていません。',
+      'herramientas.motor_ocupado': 'すでにインストール中です。完了するまでお待ちください。',
+      'herramientas.salida_invalida': 'このファイル形式では保存できません。',
+      'herramientas.ocr_fallo': '画像の文字を読み取れませんでした。',
+      'herramientas.ocr_ocupada': 'すでに読み取り中です。完了するまでお待ちください。',
+      'herramientas.ocr_sin_motor': 'このウィンドウでは画像の読み取りは利用できません。',
+      'herramientas.ocr_imagen_grande':
+        '画像が大きすぎて読み取れません（{ancho}×{alto} px、上限 {maximo}）。',
+      'herramientas.ocr_idioma': 'インストール済みの言語から1〜3つ選んでください。',
+      'herramientas.ocr_idioma_no_instalado':
+        '言語「{idioma}」はインストールされていません。読み取る前にインストールしてください。',
+      'herramientas.ocr_plazo': '読み取りに {segundos} 秒以上かかったため、キャンセルしました。',
+      'herramientas.ocr_cancelada': '読み取りをキャンセルしました。',
+      'herramientas.voz_fallo': 'テキストを音声に変換できませんでした。',
+      'herramientas.voz_ocupada': 'すでに変換中です。完了するまでお待ちください。',
+      'herramientas.voz_sin_motor': '音声プログラムがインストールされていません。',
+      'herramientas.voz_no_instalada': 'その音声はインストールされていません。',
+      'herramientas.voz_config_invalida':
+        '音声の設定が公式のものと一致しないため使用しません。音声を再インストールしてください。',
+      'herramientas.voz_texto_vacio': '聞きたいテキストを入力してください。',
+      'herramientas.voz_texto_largo':
+        'テキストが長すぎて一度に変換できません（最大 {maximo} 文字）。',
+      'herramientas.voz_plazo': '変換に {segundos} 秒以上かかったため、キャンセルしました。',
+      'herramientas.voz_cancelada': '変換をキャンセルしました。',
+      'herramientas.transcripcion_fallo': '音声を文字起こしできませんでした。',
+      'herramientas.transcripcion_ocupada': 'すでに文字起こし中です。完了するまでお待ちください。',
+      'herramientas.transcripcion_sin_motor': '文字起こしプログラムがインストールされていません。',
+      'herramientas.transcripcion_sin_modelo': '選択したモデルがインストールされていません。',
+      'herramientas.transcripcion_formato':
+        'この音声形式は文字起こしできません。対応形式：{formatos}。',
+      'herramientas.transcripcion_archivo': 'その音声を読み込めませんでした。',
+      'herramientas.transcripcion_grande': '音声が長すぎるか大きすぎます（上限 {maximo}）。',
+      'herramientas.transcripcion_vacia': '音声が空か、話し声がありません。',
+      'herramientas.transcripcion_plazo':
+        '文字起こしに {segundos} 秒以上かかったため、キャンセルしました。',
+      'herramientas.transcripcion_cancelada': '文字起こしをキャンセルしました。',
       'grabacion.config_invalida': '録画の設定が無効です。',
       'grabacion.sin_confirmar': '録画する内容を先に確認してください。',
       'grabacion.ocupada': 'すでに録画中です。',

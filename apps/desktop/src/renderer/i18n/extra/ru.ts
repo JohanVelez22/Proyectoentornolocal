@@ -55,6 +55,43 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'herramientas.motor_sin_confirmar': 'Перед установкой нужно подтвердить загрузку.',
+      'herramientas.motor_desconocido': 'Такого пакета нет в каталоге, или он не установлен.',
+      'herramientas.motor_ocupado': 'Установка уже идёт. Дождитесь её завершения.',
+      'herramientas.salida_invalida': 'Это нельзя сохранить в файле такого типа.',
+      'herramientas.ocr_fallo': 'Не удалось прочитать текст на изображении.',
+      'herramientas.ocr_ocupada': 'Распознавание уже идёт. Дождитесь его завершения.',
+      'herramientas.ocr_sin_motor': 'Распознавание изображений в этом окне недоступно.',
+      'herramientas.ocr_imagen_grande':
+        'Изображение слишком большое ({ancho}×{alto} пикс.; максимум {maximo}).',
+      'herramientas.ocr_idioma': 'Выберите от одного до трёх установленных языков.',
+      'herramientas.ocr_idioma_no_instalado':
+        'Язык «{idioma}» не установлен. Установите его перед распознаванием.',
+      'herramientas.ocr_plazo': 'Распознавание длилось больше {segundos} с и было отменено.',
+      'herramientas.ocr_cancelada': 'Распознавание отменено.',
+      'herramientas.voz_fallo': 'Не удалось преобразовать текст в речь.',
+      'herramientas.voz_ocupada': 'Преобразование уже идёт. Дождитесь его завершения.',
+      'herramientas.voz_sin_motor': 'Программа синтеза речи не установлена.',
+      'herramientas.voz_no_instalada': 'Этот голос не установлен.',
+      'herramientas.voz_config_invalida':
+        'Конфигурация голоса не совпадает с официальной и не используется. Установите голос заново.',
+      'herramientas.voz_texto_vacio': 'Введите текст, который хотите прослушать.',
+      'herramientas.voz_texto_largo':
+        'Текст слишком длинный для одного преобразования (максимум {maximo} символов).',
+      'herramientas.voz_plazo': 'Преобразование длилось больше {segundos} с и было отменено.',
+      'herramientas.voz_cancelada': 'Преобразование отменено.',
+      'herramientas.transcripcion_fallo': 'Не удалось расшифровать аудио.',
+      'herramientas.transcripcion_ocupada': 'Расшифровка уже идёт. Дождитесь её завершения.',
+      'herramientas.transcripcion_sin_motor': 'Программа расшифровки не установлена.',
+      'herramientas.transcripcion_sin_modelo': 'Выбранная модель не установлена.',
+      'herramientas.transcripcion_formato':
+        'Этот аудиоформат расшифровать нельзя. Поддерживаются: {formatos}.',
+      'herramientas.transcripcion_archivo': 'Не удалось прочитать это аудио.',
+      'herramientas.transcripcion_grande': 'Аудио слишком длинное или тяжёлое (максимум {maximo}).',
+      'herramientas.transcripcion_vacia': 'Аудио пустое или в нём нет речи.',
+      'herramientas.transcripcion_plazo':
+        'Расшифровка длилась больше {segundos} с и была отменена.',
+      'herramientas.transcripcion_cancelada': 'Расшифровка отменена.',
       'grabacion.config_invalida': 'Настройки записи недопустимы.',
       'grabacion.sin_confirmar': 'Сначала подтвердите, что будет записано.',
       'grabacion.ocupada': 'Запись уже идёт.',

@@ -106,6 +106,47 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'herramientas.motor_sin_confirmar': 'Il faut confirmer le téléchargement avant d’installer.',
+      'herramientas.motor_desconocido':
+        'Ce paquet n’existe pas dans le catalogue ou n’est pas installé.',
+      'herramientas.motor_ocupado':
+        'Une installation est déjà en cours. Attendez qu’elle se termine.',
+      'herramientas.salida_invalida': 'Cela ne peut pas être enregistré avec ce type de fichier.',
+      'herramientas.ocr_fallo': 'Impossible de lire le texte de l’image.',
+      'herramientas.ocr_ocupada': 'Une lecture est déjà en cours. Attendez qu’elle se termine.',
+      'herramientas.ocr_sin_motor': 'La lecture d’images n’est pas disponible dans cette fenêtre.',
+      'herramientas.ocr_imagen_grande':
+        'L’image est trop grande pour être lue ({ancho}×{alto} px ; maximum {maximo}).',
+      'herramientas.ocr_idioma': 'Choisissez entre une et trois langues parmi celles installées.',
+      'herramientas.ocr_idioma_no_instalado':
+        'La langue « {idioma} » n’est pas installée. Installez-la avant de lire.',
+      'herramientas.ocr_plazo': 'La lecture a duré plus de {segundos} s et a été annulée.',
+      'herramientas.ocr_cancelada': 'Lecture annulée.',
+      'herramientas.voz_fallo': 'Impossible de convertir le texte en voix.',
+      'herramientas.voz_ocupada': 'Une conversion est déjà en cours. Attendez qu’elle se termine.',
+      'herramientas.voz_sin_motor': 'Le programme de voix n’est pas installé.',
+      'herramientas.voz_no_instalada': 'Cette voix n’est pas installée.',
+      'herramientas.voz_config_invalida':
+        'La configuration de la voix ne correspond pas à l’officielle et n’est pas utilisée. Réinstallez la voix.',
+      'herramientas.voz_texto_vacio': 'Saisissez le texte que vous voulez écouter.',
+      'herramientas.voz_texto_largo':
+        'Le texte est trop long pour être converti d’un coup (maximum {maximo} caractères).',
+      'herramientas.voz_plazo': 'La conversion a duré plus de {segundos} s et a été annulée.',
+      'herramientas.voz_cancelada': 'Conversion annulée.',
+      'herramientas.transcripcion_fallo': 'Impossible de transcrire l’audio.',
+      'herramientas.transcripcion_ocupada':
+        'Une transcription est déjà en cours. Attendez qu’elle se termine.',
+      'herramientas.transcripcion_sin_motor': 'Le programme de transcription n’est pas installé.',
+      'herramientas.transcripcion_sin_modelo': 'Le modèle choisi n’est pas installé.',
+      'herramientas.transcripcion_formato':
+        'Ce format audio ne peut pas être transcrit. Formats pris en charge : {formatos}.',
+      'herramientas.transcripcion_archivo': 'Impossible de lire cet audio.',
+      'herramientas.transcripcion_grande':
+        'L’audio est trop long ou trop lourd (maximum {maximo}).',
+      'herramientas.transcripcion_vacia': 'L’audio est vide ou ne contient pas de voix.',
+      'herramientas.transcripcion_plazo':
+        'La transcription a duré plus de {segundos} s et a été annulée.',
+      'herramientas.transcripcion_cancelada': 'Transcription annulée.',
       'grabacion.config_invalida': 'Les réglages de l’enregistrement ne sont pas valides.',
       'grabacion.sin_confirmar': 'Il faut d’abord confirmer ce qui sera enregistré.',
       'grabacion.ocupada': 'Un enregistrement est déjà en cours.',
