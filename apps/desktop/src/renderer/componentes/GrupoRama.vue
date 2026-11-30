@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import type { TablaVersiones } from '../../shared/api';
 import { textos } from '../i18n';
 import { conInterruptor, puedeElegirVersion, type FilaVersion as Fila } from '../stores/versiones';
-import { partirRama } from '../utilidades/versionesCompactas';
+import { partirRama, separarInstaladas } from '../utilidades/versionesCompactas';
 import FilaVersion from './FilaVersion.vue';
 
 /**
@@ -57,6 +57,10 @@ const instanciaDeRama = computed(
 );
 
 const partes = computed(() => partirRama(props.rama.versiones));
+/** Lo instalado va arriba, destacado y a todo el ancho; lo disponible, en una cuadrícula compacta. */
+const separadas = computed(() => separarInstaladas(partes.value.visibles));
+const instaladas = computed(() => separadas.value.instaladas);
+const disponibles = computed(() => separadas.value.disponibles);
 /** El desplegable nace abierto si la versión resaltada (la de un aviso) está dentro. */
 const abrirAnteriores = computed(
   () => !!props.resaltada && partes.value.anteriores.some((f) => f.version === props.resaltada),
@@ -85,9 +89,24 @@ function argumentos(f: Fila) {
       </NTag>
       <small v-if="finTexto">{{ finTexto }}</small>
     </header>
-    <div class="cuadricula" role="list" :aria-label="cabecera">
+    <div v-if="instaladas.length" class="instaladas" role="list" :aria-label="t.marcas.instalada">
       <FilaVersion
-        v-for="f in partes.visibles"
+        v-for="f in instaladas"
+        :key="f.version"
+        v-bind="argumentos(f)"
+        @instalar="emit('instalar', f.version)"
+        @desinstalar="emit('desinstalar', f.version)"
+        @encender="(v) => emit('encender', f.version, v)"
+        @predeterminar="emit('predeterminar', f.version)"
+        @actualizar="emit('actualizar', f)"
+        @usar="emit('usar', f.version)"
+        @puerto="(p) => emit('puerto', f, p)"
+        @resolver="emit('resolver', f)"
+      />
+    </div>
+    <div v-if="disponibles.length" class="cuadricula" role="list" :aria-label="cabecera">
+      <FilaVersion
+        v-for="f in disponibles"
         :key="f.version"
         v-bind="argumentos(f)"
         @instalar="emit('instalar', f.version)"
@@ -146,7 +165,14 @@ function argumentos(f: Fila) {
   font-size: 12px;
   opacity: 0.72;
 }
-/* Dentro de un grupo (unos 280 px) cada parche ocupa su línea: versión, firma e Instalar. */
+/* Lo instalado: una fila por versión, a todo el ancho y con sus acciones alineadas a la derecha. */
+.instaladas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-2);
+}
+/* Lo disponible: tarjetas compactas (versión, firma e Instalar en una línea) que se reparten el ancho. */
 .cuadricula {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));

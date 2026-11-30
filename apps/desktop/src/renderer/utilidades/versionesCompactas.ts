@@ -8,6 +8,17 @@ export interface PartesRama {
   anteriores: FilaVersion[];
 }
 
+/** Lo instalado (arriba, destacado) y lo que solo se puede instalar (abajo, compacto). */
+export function separarInstaladas(visibles: readonly FilaVersion[]): {
+  instaladas: FilaVersion[];
+  disponibles: FilaVersion[];
+} {
+  return {
+    instaladas: visibles.filter((f) => f.instalada),
+    disponibles: visibles.filter((f) => !f.instalada),
+  };
+}
+
 /**
  * Una fila se queda a la vista aunque no sea el último parche si el usuario puede necesitarla:
  * instalada (para desinstalarla o encenderla), encendida, predeterminada, con actualización o

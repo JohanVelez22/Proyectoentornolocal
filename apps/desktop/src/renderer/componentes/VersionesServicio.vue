@@ -402,11 +402,11 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
   margin-bottom: var(--wc-esp-3);
   border-radius: var(--wc-radio-lg);
 }
-/* Un grupo por versión mayor: 3 o 4 por fila a 1280 px, uno solo en ventanas estrechas. */
+/* Una lista por rama (versión mayor), una debajo de otra: lo instalado arriba y lo disponible abajo. */
 .grupos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--wc-esp-2);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wc-esp-3);
   align-items: start;
 }
 .respaldos {

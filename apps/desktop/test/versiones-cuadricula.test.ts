@@ -5,7 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { diccionarios } from '../src/renderer/i18n';
 import { useVersiones, type FilaVersion } from '../src/renderer/stores/versiones';
 import { abrirPlegados } from '../src/renderer/utilidades/foco';
-import { partirRama, quedaALaVista } from '../src/renderer/utilidades/versionesCompactas';
+import {
+  partirRama,
+  quedaALaVista,
+  separarInstaladas,
+} from '../src/renderer/utilidades/versionesCompactas';
 
 const fuente = (...p: string[]): string =>
   readFileSync(path.join(__dirname, '..', 'src', 'renderer', ...p), 'utf8');
@@ -22,11 +26,9 @@ describe('Versiones en cuadrícula (D41, compacta en D38a)', () => {
     expect(grupo).toContain('class="cuadricula" role="list"');
   });
 
-  it('los grupos de versión mayor se reparten el ancho en una cuadrícula de minmax(280px, 1fr) (D38b)', () => {
+  it('las ramas van en lista, una debajo de otra, a todo el ancho (G1d)', () => {
     const v = fuente('componentes', 'VersionesServicio.vue');
-    expect(v).toMatch(
-      /\.grupos\s*\{[^}]*grid-template-columns:\s*repeat\(auto-fill,\s*minmax\(280px,\s*1fr\)\)/,
-    );
+    expect(v).toMatch(/\.grupos\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
     expect(v).toContain('class="grupos"');
     // El grupo ya no se estira a todo el ancho ni se apila con margen.
     expect(grupo).not.toContain('.rama + .rama');
@@ -181,5 +183,59 @@ describe('Versiones compactas: contraste AA en los dos temas', () => {
   it('las marcas de la tarjeta usan esos colores', () => {
     const css2 = tarjeta.slice(tarjeta.indexOf('<style'));
     for (const n of NOMBRES) expect(css2).toContain(`var(${n})`);
+  });
+});
+
+describe('Versiones: lista por rama con lo instalado destacado (G1d)', () => {
+  it('lo instalado va arriba y lo disponible abajo, cada uno en su bloque', () => {
+    const r = separarInstaladas([
+      fila('8.4.12'),
+      fila('8.4.11', { instalada: true }),
+      fila('8.4.10', { instalada: true, encendida: true }),
+    ]);
+    expect(r.instaladas.map((f) => f.version)).toEqual(['8.4.11', '8.4.10']);
+    expect(r.disponibles.map((f) => f.version)).toEqual(['8.4.12']);
+    expect(grupo.indexOf('class="instaladas"')).toBeGreaterThan(0);
+    expect(grupo.indexOf('class="instaladas"')).toBeLessThan(grupo.indexOf('class="cuadricula"'));
+    expect(grupo).toMatch(/\.instaladas\s*\{[^}]*flex-direction:\s*column/);
+  });
+
+  it('lo instalado se destaca con el color de acento y muestra su estado', () => {
+    expect(tarjeta).toMatch(/\.tarjeta\.instalada\s*\{[^}]*var\(--acento-rgb\)/);
+    expect(tarjeta).toContain('t.marcas.instalada');
+    expect(tarjeta).toContain('t.marcas.encendida');
+    expect(tarjeta).toContain('f.predeterminada');
+  });
+
+  it('todos los botones de texto son pequeños y secundarios; «Actualizar» no es amarillo', () => {
+    const botones = [...tarjeta.matchAll(/<NButton\b[^>]*>/g)].map((m) => m[0]);
+    expect(botones.length).toBeGreaterThanOrEqual(5);
+    for (const b of botones) {
+      expect(b, b).toContain('size="small"');
+      // La estrella es el único botón redondo (de icono); los demás, de texto, son secundarios.
+      if (!b.includes('circle')) {
+        expect(b, b).toContain('secondary');
+        expect(b, b).not.toContain('quaternary');
+      }
+    }
+    const actualizar = botones.find((b) => b.includes("emit('actualizar')")) ?? '';
+    const abierto = tarjeta.slice(
+      tarjeta.lastIndexOf('<NButton', tarjeta.indexOf("emit('actualizar')")),
+      tarjeta.indexOf("emit('actualizar')"),
+    );
+    expect(abierto).toContain('type="primary"');
+    expect(abierto).not.toContain('type="warning"');
+    expect(actualizar === '' || !actualizar.includes('warning')).toBe(true);
+  });
+
+  it('interruptor, estrella y «Desinstalar» van juntos, en ese orden y pegados a la derecha', () => {
+    const iSwitch = tarjeta.indexOf('<NSwitch');
+    const iEstrella = tarjeta.indexOf('<Star v-if');
+    const iDesinstalar = tarjeta.indexOf('class="desinstalar"');
+    expect(iSwitch).toBeGreaterThan(0);
+    expect(iEstrella).toBeGreaterThan(iSwitch);
+    expect(iDesinstalar).toBeGreaterThan(iEstrella);
+    expect(tarjeta).toMatch(/\.acciones\s*\{[^}]*justify-content:\s*flex-end/);
+    expect(tarjeta.indexOf('class="acciones"')).toBeGreaterThan(tarjeta.indexOf('class="espacio"'));
   });
 });

@@ -14,9 +14,11 @@ import { textos } from '../i18n';
 import type { FilaVersion } from '../stores/versiones';
 
 /**
- * Una versión en la pestaña "Versiones", como tarjeta compacta: versión y firma en una línea con
- * Instalar (pequeño, a la derecha) y, si está instalada, una segunda línea con sus marcas y
- * acciones (encender, puerto, predeterminada, desinstalar).
+ * Una versión en la pestaña "Versiones". Disponible: tarjeta compacta (versión, firma e Instalar en
+ * una línea). Instalada: fila destacada con su estado (instalada, encendida, predeterminada…) y,
+ * a la derecha y siempre en el mismo orden, sus acciones: puerto, Actualizar, interruptor,
+ * estrella y Desinstalar. Todos los botones son pequeños y secundarios; Actualizar usa el color de
+ * acento (no el amarillo de aviso).
  */
 const props = defineProps<{
   fila: FilaVersion;
@@ -71,7 +73,7 @@ const huellaTexto = computed(() =>
     role="listitem"
     :data-foco="`version:${servicio}:${f.version}`"
   >
-    <!-- Una sola línea: versión, firma y, a la derecha, Instalar (o la marca de instalada). -->
+    <!-- Una sola línea: versión, firma, estado y, a la derecha, Instalar o las acciones de lo instalado. -->
     <div class="linea">
       <span class="numero" :title="f.version">{{ f.version }}</span>
       <NTooltip v-if="f.huella === 'firmada'">
@@ -90,8 +92,114 @@ const huellaTexto = computed(() =>
         </template>
         {{ t.ayudaSinHuella }}
       </NTooltip>
+      <template v-if="f.instalada">
+        <span class="marca ok">{{ t.marcas.instalada }}</span>
+        <span v-if="f.encendida" class="marca info">{{ t.marcas.encendida }}</span>
+        <span v-if="f.predeterminada" class="marca info">{{ t.predeterminada }}</span>
+        <span v-if="f.actualizacion" class="marca aviso">
+          {{ t.marcas.actualizacion(f.actualizacion) }}
+        </span>
+        <span v-if="f.bloqueada" class="marca peligro">
+          <NIcon :size="12"><LockClosed /></NIcon>
+          {{ t.marcas.bloqueada }}
+        </span>
+      </template>
       <span class="espacio" />
-      <span v-if="f.instalada" class="marca ok">{{ t.marcas.instalada }}</span>
+
+      <!-- Acciones de lo instalado: siempre en el mismo orden y pegadas a la derecha. -->
+      <div v-if="f.instalada" class="acciones">
+        <template v-if="f.instancia && interruptor === 'instancias'">
+          <span class="etiqueta-puerto">{{ t.puerto }}</span>
+          <NInputNumber
+            v-model:value="puerto"
+            size="small"
+            class="puerto"
+            :min="1024"
+            :max="65535"
+            :show-button="false"
+            :disabled="ocupada"
+            :aria-label="t.puertoDe(f.instancia)"
+          />
+          <NButton
+            v-if="puertoCambiado"
+            size="small"
+            secondary
+            :disabled="ocupada"
+            @click="emit('puerto', puerto!)"
+          >
+            {{ t.cambiarPuerto }}
+          </NButton>
+        </template>
+
+        <NButton
+          v-if="f.bloqueada"
+          size="small"
+          secondary
+          type="error"
+          :disabled="ocupada"
+          @click="emit('resolver')"
+        >
+          {{ t.resolver }}
+        </NButton>
+        <NButton
+          v-if="f.actualizacion"
+          size="small"
+          secondary
+          type="primary"
+          :disabled="ocupada || f.bloqueada"
+          @click="emit('actualizar')"
+        >
+          {{ t.actualizar }}
+        </NButton>
+        <NTooltip v-if="!f.instancia && instanciaDeRama">
+          <template #trigger>
+            <NButton size="small" secondary :disabled="ocupada" @click="emit('usar')">{{
+              t.usarEsta
+            }}</NButton>
+          </template>
+          {{ t.usarEstaAyuda(instanciaDeRama) }}
+        </NTooltip>
+
+        <NSwitch
+          v-if="conInterruptor"
+          size="small"
+          :value="f.encendida"
+          :disabled="ocupada || f.bloqueada"
+          :aria-label="f.encendida ? t.apagar : t.encender"
+          @update:value="(v: boolean) => emit('encender', v)"
+        />
+
+        <NTooltip v-if="interruptor !== 'instancias' || f.instancia">
+          <template #trigger>
+            <NButton
+              size="small"
+              quaternary
+              circle
+              :type="f.predeterminada ? 'warning' : 'default'"
+              :disabled="ocupada || f.predeterminada"
+              :aria-label="f.predeterminada ? t.predeterminada : t.hacerPredeterminada"
+              :aria-pressed="f.predeterminada"
+              @click="emit('predeterminar')"
+            >
+              <template #icon>
+                <NIcon><Star v-if="f.predeterminada" /><StarOutline v-else /></NIcon>
+              </template>
+            </NButton>
+          </template>
+          {{ f.predeterminada ? t.predeterminada : t.hacerPredeterminada }}
+        </NTooltip>
+
+        <NButton
+          size="small"
+          secondary
+          class="desinstalar"
+          :disabled="ocupada || f.encendida"
+          :aria-label="`${t.desinstalar} ${f.version}`"
+          @click="emit('desinstalar')"
+        >
+          {{ t.desinstalar }}
+        </NButton>
+      </div>
       <NButton
         v-else
         size="small"
@@ -105,108 +213,6 @@ const huellaTexto = computed(() =>
           ><NIcon><CloudDownloadOutline /></NIcon
         ></template>
         {{ t.instalar }}
-      </NButton>
-    </div>
-
-    <!-- Lo que se puede hacer con una versión instalada (no ocupa sitio en las demás). -->
-    <div v-if="f.instalada" class="extras">
-      <span v-if="f.encendida" class="marca info">{{ t.marcas.encendida }}</span>
-      <span v-if="f.actualizacion" class="marca aviso">
-        {{ t.marcas.actualizacion(f.actualizacion) }}
-      </span>
-      <span v-if="f.bloqueada" class="marca peligro">
-        <NIcon :size="12"><LockClosed /></NIcon>
-        {{ t.marcas.bloqueada }}
-      </span>
-
-      <template v-if="f.instancia && interruptor === 'instancias'">
-        <span class="etiqueta-puerto">{{ t.puerto }}</span>
-        <NInputNumber
-          v-model:value="puerto"
-          size="small"
-          class="puerto"
-          :min="1024"
-          :max="65535"
-          :show-button="false"
-          :disabled="ocupada"
-          :aria-label="t.puertoDe(f.instancia)"
-        />
-        <NButton
-          v-if="puertoCambiado"
-          size="small"
-          secondary
-          :disabled="ocupada"
-          @click="emit('puerto', puerto!)"
-        >
-          {{ t.cambiarPuerto }}
-        </NButton>
-      </template>
-
-      <NButton
-        v-if="f.bloqueada"
-        size="small"
-        type="error"
-        :disabled="ocupada"
-        @click="emit('resolver')"
-      >
-        {{ t.resolver }}
-      </NButton>
-      <NButton
-        v-if="f.actualizacion"
-        size="small"
-        type="warning"
-        :disabled="ocupada || f.bloqueada"
-        @click="emit('actualizar')"
-      >
-        {{ t.actualizar }}
-      </NButton>
-      <NTooltip v-if="!f.instancia && instanciaDeRama">
-        <template #trigger>
-          <NButton size="small" secondary :disabled="ocupada" @click="emit('usar')">{{
-            t.usarEsta
-          }}</NButton>
-        </template>
-        {{ t.usarEstaAyuda(instanciaDeRama) }}
-      </NTooltip>
-
-      <NSwitch
-        v-if="conInterruptor"
-        size="small"
-        :value="f.encendida"
-        :disabled="ocupada || f.bloqueada"
-        :aria-label="f.encendida ? t.apagar : t.encender"
-        @update:value="(v: boolean) => emit('encender', v)"
-      />
-
-      <NTooltip v-if="interruptor !== 'instancias' || f.instancia">
-        <template #trigger>
-          <NButton
-            size="small"
-            quaternary
-            circle
-            :type="f.predeterminada ? 'warning' : 'default'"
-            :disabled="ocupada || f.predeterminada"
-            :aria-label="f.predeterminada ? t.predeterminada : t.hacerPredeterminada"
-            :aria-pressed="f.predeterminada"
-            @click="emit('predeterminar')"
-          >
-            <template #icon>
-              <NIcon><Star v-if="f.predeterminada" /><StarOutline v-else /></NIcon>
-            </template>
-          </NButton>
-        </template>
-        {{ f.predeterminada ? t.predeterminada : t.hacerPredeterminada }}
-      </NTooltip>
-
-      <NButton
-        size="small"
-        quaternary
-        class="desinstalar"
-        :disabled="ocupada || f.encendida"
-        :aria-label="`${t.desinstalar} ${f.version}`"
-        @click="emit('desinstalar')"
-      >
-        {{ t.desinstalar }}
       </NButton>
     </div>
   </article>
@@ -256,11 +262,20 @@ const huellaTexto = computed(() =>
   outline: 2px solid var(--acento);
   outline-offset: 1px;
 }
-.extras {
+/* Lo instalado va destacado: fondo y borde de acento; lo disponible, discreto. */
+.tarjeta.instalada {
+  background: rgba(var(--acento-rgb), 0.07);
+  border-color: rgba(var(--acento-rgb), 0.45);
+}
+.linea {
+  flex-wrap: wrap;
+}
+.acciones {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--wc-esp-1) var(--wc-esp-2);
+  justify-content: flex-end;
+  gap: var(--wc-esp-2);
   min-width: 0;
 }
 /* Marcas: texto con los colores de contraste AA de cada tema y un borde del mismo color. */
@@ -293,8 +308,5 @@ const huellaTexto = computed(() =>
 }
 .puerto {
   width: 70px;
-}
-.desinstalar {
-  margin-left: auto;
 }
 </style>
