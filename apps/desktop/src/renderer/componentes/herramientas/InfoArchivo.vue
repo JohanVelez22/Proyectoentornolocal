@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NButton, NSpin, useDialog } from 'naive-ui';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, markRaw, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { AnalisisDisco, HashesArchivo, InfoRuta, ProgresoUsoDisco } from '../../../shared/api';
 import { api } from '../../api';
 import { mensajeDeError } from '../../composables/useAccion';
@@ -10,6 +10,9 @@ import { formatearFecha, formatearNumero, textos } from '../../i18n';
 import { rellenar } from '../../utilidades/equipo';
 import { tamanoLegible } from '../../utilidades/herramientas';
 import { esRaizDeUnidad } from '../../utilidades/infoArchivo';
+import { miniaturaDe } from '../../utilidades/miniatura';
+import { categoriaDeArchivo, puedeMiniatura } from '../../utilidades/tipoArchivo';
+import IconoArchivo from '../IconoArchivo.vue';
 
 /**
  * Info de archivo (D55): datos de un archivo o de una carpeta que se elige con el selector o se
@@ -32,7 +35,30 @@ const analizando = ref(false);
 const progreso = ref<ProgresoUsoDisco | null>(null);
 const cancelada = ref(false);
 const error = ref<string | null>(null);
+const miniatura = ref<string | null>(null);
+/** El `File` elegido o soltado: solo se usa para dibujar la miniatura de una imagen. */
+let archivoActual: object | null = null;
 let turno = 0;
+
+const categoria = computed(() =>
+  categoriaDeArchivo(info.value?.extension, info.value?.mime, info.value?.tipo === 'carpeta'),
+);
+const tipoLegible = computed(() => t.tipos[categoria.value]);
+const pesoLegible = computed(() => {
+  const i = info.value;
+  if (!i) return '';
+  const bytes = i.tipo === 'carpeta' ? (carpeta.value?.total ?? null) : i.tamano;
+  return bytes === null ? '' : tamanoLegible(bytes);
+});
+
+/** Miniatura de una imagen elegida o soltada; si no se puede, queda el icono del tipo. */
+async function prepararMiniatura(i: InfoRuta, mio: number): Promise<void> {
+  miniatura.value = null;
+  if (i.tipo !== 'archivo' || !archivoActual || !puedeMiniatura(i.extension, i.tamano)) return;
+  const m = await miniaturaDe(archivoActual);
+  if (mio === turno) miniatura.value = m;
+}
+
 let escaneo: Promise<unknown> | null = null;
 let baja: (() => void) | null = null;
 
@@ -93,6 +119,7 @@ async function cargar(nueva: InfoRuta): Promise<void> {
   await cancelarEscaneo();
   if (mio !== turno) return;
   info.value = nueva;
+  void prepararMiniatura(nueva, mio);
   hashes.value = [];
   carpeta.value = null;
   cancelada.value = false;
@@ -148,6 +175,7 @@ async function elegido(e: Event): Promise<void> {
   if (!archivo) return;
   try {
     const i = await api().infoArchivo.elegir(archivo);
+    archivoActual = markRaw(archivo);
     await cargar(i);
   } catch (err) {
     info.value = null;
@@ -172,6 +200,8 @@ watch(
   (i) => {
     if (!i) return;
     solicitudes.archivoInfo = null;
+    archivoActual = solicitudes.archivoFile;
+    solicitudes.archivoFile = null;
     void cargar(i);
   },
   { immediate: true },
@@ -194,14 +224,29 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="herr">
-    <div class="herr-fila">
+    <div v-if="!info" class="herr-fila">
       <label class="boton">
         <input type="file" @change="elegido" />
         <span>{{ t.elegir }}</span>
       </label>
       <span class="herr-tenue">{{ t.ayuda }}</span>
     </div>
-    <div class="zona" role="note">{{ t.zona }}</div>
+    <div v-if="!info" class="zona" role="note">{{ t.zona }}</div>
+    <div v-else class="zona con-archivo" role="note" data-testid="ficha-archivo">
+      <img v-if="miniatura" :src="miniatura" alt="" class="miniatura" />
+      <IconoArchivo v-else :categoria="categoria" :extension="info.extension" :tamano="56" />
+      <div class="ficha-texto">
+        <strong class="ficha-nombre" :title="info.nombre">{{ info.nombre }}</strong>
+        <span class="herr-tenue">{{
+          pesoLegible ? `${tipoLegible} · ${pesoLegible}` : tipoLegible
+        }}</span>
+        <span class="herr-tenue">{{ t.sueltaOtro }}</span>
+      </div>
+      <label class="boton">
+        <input type="file" @change="elegido" />
+        <span>{{ t.cambiar }}</span>
+      </label>
+    </div>
 
     <dl v-if="info" class="herr-datos">
       <dt>{{ t.nombre }}</dt>
@@ -322,6 +367,36 @@ onBeforeUnmount(() => {
   border-radius: 10px;
   background: rgba(var(--acento-rgb), 0.05);
   font-size: 13px;
+}
+.zona.con-archivo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  text-align: start;
+  border-style: solid;
+}
+.miniatura {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(var(--acento-rgb), 0.35);
+  background: repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 12px 12px;
+}
+.ficha-texto {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.ficha-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
 }
 .copiable {
   cursor: copy;

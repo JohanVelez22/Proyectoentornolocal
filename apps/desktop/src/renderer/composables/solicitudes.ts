@@ -15,6 +15,8 @@ export const solicitudes = reactive({
   archivoEditor: null as string | null,
   /** Archivo o carpeta soltado o elegido que Info de archivo debe mostrar (D55); ya está registrado. */
   archivoInfo: null as InfoRuta | null,
+  /** El `File` de ese archivo (sin proxy), para dibujar su miniatura si es una imagen. */
+  archivoFile: null as object | null,
   /** Carpeta que Uso del disco debe analizar al abrirse (la pide Info de archivo, D55). */
   carpetaDisco: null as string | null,
   /** El editor de código tiene cambios sin guardar (para avisar al cerrar o salir). */
