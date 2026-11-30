@@ -5,6 +5,7 @@ import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ejecutableDe, type VersionDisponible } from '../src/catalogo/catalogo';
 import { urlEspejoPermitida, urlOficial } from '../src/catalogo/comun';
+import { direccionPublica, espejoSeguro } from '../src/catalogo/espejo';
 import { extraerMsi, localizarRaiz, type EjecutarMsiexec } from '../src/catalogo/extraerMsi';
 import {
   ARCHIVO_LIBREOFFICE_X64,
@@ -21,6 +22,7 @@ import { Rutas } from '../src/rutas';
 import { fetchFalso, fixture } from './catalogo-falso';
 import { carpetaTemporal } from './temporales';
 
+const PUBLICO = async (): Promise<string[]> => ['93.184.216.34'];
 const ctx = {
   f: (() => Promise.reject(new Error('sin red'))) as typeof fetch,
   idCatalogo: 'win-x64' as const,
@@ -145,6 +147,7 @@ describe('Instalador con el MSI de LibreOffice', () => {
     const msiexec = 'C:\\Windows\\System32\\msiexec.exe';
     const inst = new Instalador(rutas, eventos, ff.f, {
       esperasReintentoMs: [],
+      resolverHost: PUBLICO,
       rutaMsiexec: msiexec,
       ejecutarMsiexec: msiexecFalso,
     });
@@ -180,6 +183,7 @@ describe('Instalador con el MSI de LibreOffice', () => {
     });
     const inst = new Instalador(rutas, eventos, ff.f, {
       esperasReintentoMs: [],
+      resolverHost: PUBLICO,
       ejecutarMsiexec: msiexecFalso,
     });
     await expect(inst.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.huella_no_coincide' });
@@ -201,6 +205,64 @@ describe('Instalador con el MSI de LibreOffice', () => {
         codigo: 'catalogo.redireccion_ajena',
       });
       expect(ff.pedidas, destino).toEqual([v.url]);
+    }
+  });
+
+  it('un nombre que resuelve a loopback o a una red privada (nip.io, rebinding) se corta antes de pedirlo', async () => {
+    const v = await conMsi();
+    const espejo = 'https://127.0.0.1.nip.io/lo.msi';
+    for (const dirs of [['127.0.0.1'], ['93.184.216.34', '10.0.0.7'], ['::1'], []]) {
+      const ff = fetchFalso({ [v.url]: { ir: espejo }, [espejo]: MSI });
+      const inst = new Instalador(rutas, eventos, ff.f, {
+        esperasReintentoMs: [],
+        resolverHost: async () => dirs,
+      });
+      await expect(inst.instalar(v), dirs.join()).rejects.toMatchObject({
+        codigo: 'catalogo.redireccion_ajena',
+      });
+      expect(ff.pedidas).toEqual([v.url]);
+    }
+    const falla = new Instalador(rutas, eventos, fetchFalso({ [v.url]: { ir: espejo } }).f, {
+      esperasReintentoMs: [],
+      resolverHost: async () => {
+        throw new Error('ENOTFOUND');
+      },
+    });
+    await expect(falla.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.redireccion_ajena' });
+  });
+
+  it('direccionPublica: rechaza loopback, privadas, link-local, CGNAT, multicast e IPv6 locales', () => {
+    for (const mal of [
+      '127.0.0.1',
+      '10.1.2.3',
+      '172.16.0.1',
+      '172.31.255.1',
+      '192.168.1.1',
+      '169.254.1.1',
+      '100.64.0.1',
+      '100.127.1.1',
+      '0.0.0.0',
+      '224.0.0.1',
+      '198.18.0.1',
+      '::1',
+      '::',
+      'fe80::1',
+      'fd00::1',
+      'fc00::1',
+      '::ffff:127.0.0.1',
+      'ff02::1',
+      'no-es-ip',
+    ]) {
+      expect(direccionPublica(mal), mal).toBe(false);
+    }
+    for (const bien of [
+      '93.184.216.34',
+      '8.8.8.8',
+      '172.32.0.1',
+      '100.128.0.1',
+      '2606:2800:220:1:248:1893:25c8:1946',
+    ]) {
+      expect(direccionPublica(bien), bien).toBe(true);
     }
   });
 
@@ -229,6 +291,7 @@ describe('Instalador con el MSI de LibreOffice', () => {
     });
     const i1 = new Instalador(rutas, eventos, ff1.f, {
       esperasReintentoMs: [],
+      resolverHost: PUBLICO,
       ejecutarMsiexec: msiexecFalso,
     });
     await expect(i1.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.respuesta_grande' });
@@ -247,6 +310,7 @@ describe('Instalador con el MSI de LibreOffice', () => {
     });
     const i2 = new Instalador(rutas, eventos, ff2.f, {
       esperasReintentoMs: [],
+      resolverHost: PUBLICO,
       ejecutarMsiexec: msiexecFalso,
     });
     await expect(i2.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.respuesta_grande' });
@@ -260,6 +324,7 @@ describe('Instalador con el MSI de LibreOffice', () => {
     const ff = fetchFalso({ [v.url]: { ir: espejo }, [espejo]: MSI });
     const inst = new Instalador(rutas, eventos, ff.f, {
       esperasReintentoMs: [],
+      resolverHost: PUBLICO,
       ejecutarMsiexec: async () => ({ codigo: 1603, vencio: false }),
     });
     await expect(inst.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.extraccion_fallo' });
@@ -272,12 +337,21 @@ describe('Instalador con el MSI de LibreOffice', () => {
     const ff = fetchFalso({ [v.url]: { ir: espejo }, [espejo]: MSI });
     const inst = new Instalador(rutas, eventos, ff.f, {
       esperasReintentoMs: [],
+      resolverHost: PUBLICO,
       ejecutarMsiexec: msiexecFalso,
     });
     await inst.instalar(v);
     expect(await inst.instalados('libreoffice')).toEqual([v.version]);
     await inst.desinstalar('libreoffice', v.version);
     expect(await inst.instalados('libreoffice')).toEqual([]);
+  });
+});
+
+describe('espejoSeguro', () => {
+  it('exige nombre público y todas las direcciones públicas', async () => {
+    expect(await espejoSeguro('https://mirror.ueb.edu.ec/x', PUBLICO)).toBe(true);
+    expect(await espejoSeguro('https://127.0.0.1/x', PUBLICO)).toBe(false);
+    expect(await espejoSeguro('https://127.0.0.1.nip.io/x', async () => ['127.0.0.1'])).toBe(false);
   });
 });
 

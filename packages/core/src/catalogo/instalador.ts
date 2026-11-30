@@ -24,13 +24,8 @@ import { ejecutorPorDefecto, rutaMsiexecSistema, rutaTarSistema } from '../plata
 import { renombrarConReintentos } from '../https/confianza';
 import { catalogo, ejecutableDe, huellaDeEntrada, type VersionDisponible } from './catalogo';
 import { CerrojosServicio } from './cerrojo';
-import {
-  claveValida,
-  RAMA_VALIDA,
-  rutaRelativaSegura,
-  urlEspejoPermitida,
-  urlOficial,
-} from './comun';
+import { claveValida, RAMA_VALIDA, rutaRelativaSegura, urlOficial } from './comun';
+import { espejoSeguro, type ResolverHost } from './espejo';
 import { extraerMsi, localizarRaiz, type EjecutarMsiexec } from './extraerMsi';
 import {
   fuenteFirmaDe,
@@ -86,6 +81,8 @@ export interface OpcionesInstalador {
   vigencia?: VigenciaAnillo;
   /** Clave minisign de un servicio (solo pruebas). Por defecto, la fijada (Zig). */
   claveMinisign?: (servicio: string) => string | null;
+  /** Resolución de nombres de los saltos a espejos (solo pruebas). */
+  resolverHost?: ResolverHost;
   /** `msiexec.exe` con el que se extraen los `.msi` (solo pruebas). Por defecto, el de System32. */
   rutaMsiexec?: string;
   /** Quién ejecuta `msiexec` (solo pruebas: un doble que no toca el sistema). */
@@ -976,7 +973,9 @@ export class Instalador {
           ...(desde > 0 ? { headers: { Range: `bytes=${desde}-` } } : {}),
         },
         // Con `espejos` los saltos pueden ir a otro host, pero nunca a una IP ni a un host interno.
-        (u) => urlOficial(u) || (v.espejos === true && urlEspejoPermitida(u)),
+        async (u) =>
+          urlOficial(u) ||
+          (v.espejos === true && (await espejoSeguro(u, this.opciones.resolverHost))),
       ),
     );
     if (!res.ok || !res.body) {
