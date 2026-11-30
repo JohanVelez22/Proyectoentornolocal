@@ -659,6 +659,39 @@ const api: ApiEntorno = {
       invocar('herramientas.fuenteTerminalesDeshacerVista', id),
     fuenteTerminalesDeshacer: (id, huellaBase, huella, confirmado) =>
       invocar('herramientas.fuenteTerminalesDeshacer', id, huellaBase, huella, confirmado),
+    promptWslEstado: () => invocar('herramientas.promptWslEstado'),
+    promptWslDetalle: (distro) => invocar('herramientas.promptWslDetalle', distro),
+    promptWslComando: (programa, distro) =>
+      invocar('herramientas.promptWslComando', programa, distro),
+    promptWslInstalar: (programa, distro, confirmado) =>
+      invocar('herramientas.promptWslInstalar', programa, distro, confirmado),
+    promptWslTemas: (distro, usuario, programa) =>
+      invocar('herramientas.promptWslTemas', distro, usuario, programa),
+    promptWslVistaTema: (distro, usuario, programa, tema) =>
+      invocar('herramientas.promptWslVistaTema', distro, usuario, programa, tema),
+    promptWslAplicarTema: (distro, usuario, programa, tema, huellaBase, huella, confirmado) =>
+      invocar(
+        'herramientas.promptWslAplicarTema',
+        distro,
+        usuario,
+        programa,
+        tema,
+        huellaBase,
+        huella,
+        confirmado,
+      ),
+    promptWslDeshacerVista: (distro, usuario, programa) =>
+      invocar('herramientas.promptWslDeshacerVista', distro, usuario, programa),
+    promptWslDeshacer: (distro, usuario, programa, huellaBase, huella, confirmado) =>
+      invocar(
+        'herramientas.promptWslDeshacer',
+        distro,
+        usuario,
+        programa,
+        huellaBase,
+        huella,
+        confirmado,
+      ),
     fuentesNerdEstado: () => invocar('herramientas.fuentesNerdEstado'),
     fuentesNerdInstalar: (id) => invocar('herramientas.fuentesNerdInstalar', id),
     fuentesNerdQuitar: (id, confirmado) =>

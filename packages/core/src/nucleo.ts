@@ -427,6 +427,16 @@ import {
   type VistaDeshacerFuente,
   type VistaFuente,
 } from './herramientas/fuenteTerminales';
+import {
+  PromptWsl,
+  type ComandoInstalarWsl,
+  type DetallePromptWsl,
+  type EstadoPromptWsl,
+  type ResultadoInstalarWsl,
+  type VistaDeshacerWsl,
+  type VistaTemaWsl,
+} from './herramientas/promptWsl';
+import { ejecutarEnWslReal, raizDistroWsl } from './plataforma/promptWslWin';
 import { destinosFuente } from './plataforma/configTerminalesWin';
 import { TemasOhMyPosh, type ListaTemas, type VistaTema } from './herramientas/temasOhMyPosh';
 import { FuentesNerd, type EstadoFuentesNerd } from './herramientas/fuentesNerd';
@@ -3138,6 +3148,90 @@ export class Nucleo {
 
   wslAbrir(distro: unknown, terminal?: IdTerminal | null): Promise<void> {
     return this.wsl().abrir(distro, terminal);
+  }
+
+  private promptWslServ?: PromptWsl;
+
+  /** Oh My Zsh / Oh My Bash dentro de WSL (G2t): archivos por la carpeta de WSL en Windows, wsl.exe con comando constante. */
+  private promptWsl(): PromptWsl {
+    this.promptWslServ ??= new PromptWsl({
+      listar: () => this.plataforma.wslDistribuciones(),
+      raiz: raizDistroWsl,
+      ejecutar: ejecutarEnWslReal,
+    });
+    return this.promptWslServ;
+  }
+
+  promptWslEstado(): Promise<EstadoPromptWsl> {
+    return this.promptWsl().estado();
+  }
+
+  promptWslDetalle(distro: unknown): Promise<DetallePromptWsl> {
+    return this.promptWsl().detalle(distro);
+  }
+
+  promptWslComando(programa: unknown, distro: unknown): Promise<ComandoInstalarWsl> {
+    return this.promptWsl().comando(programa, distro);
+  }
+
+  promptWslInstalar(
+    programa: unknown,
+    distro: unknown,
+    confirmado: unknown,
+  ): Promise<ResultadoInstalarWsl> {
+    return this.promptWsl().instalar(programa, distro, confirmado);
+  }
+
+  promptWslTemas(distro: unknown, usuario: unknown, programa: unknown): Promise<string[]> {
+    return this.promptWsl().temas(distro, usuario, programa);
+  }
+
+  promptWslVistaTema(
+    distro: unknown,
+    usuario: unknown,
+    programa: unknown,
+    tema: unknown,
+  ): Promise<VistaTemaWsl> {
+    return this.promptWsl().vistaTema(distro, usuario, programa, tema);
+  }
+
+  promptWslAplicarTema(
+    distro: unknown,
+    usuario: unknown,
+    programa: unknown,
+    tema: unknown,
+    huellaBase: string,
+    huella: string,
+    confirmado: unknown,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.promptWsl().aplicarTema(
+      distro,
+      usuario,
+      programa,
+      tema,
+      huellaBase,
+      huella,
+      confirmado,
+    );
+  }
+
+  promptWslDeshacerVista(
+    distro: unknown,
+    usuario: unknown,
+    programa: unknown,
+  ): Promise<VistaDeshacerWsl> {
+    return this.promptWsl().deshacerVista(distro, usuario, programa);
+  }
+
+  promptWslDeshacer(
+    distro: unknown,
+    usuario: unknown,
+    programa: unknown,
+    huellaBase: string,
+    huella: string,
+    confirmado: unknown,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.promptWsl().deshacer(distro, usuario, programa, huellaBase, huella, confirmado);
   }
 
   private wslGuiadoServ?: WslGuiado;

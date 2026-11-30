@@ -45,6 +45,7 @@ import {
   type OpcionesDeshacerPath,
   type OpcionesGuardarPath,
   DESTINOS_FUENTE,
+  PROGRAMAS_WSL,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
@@ -2481,6 +2482,100 @@ const TABLA: Record<RutaIpc, Manejador> = {
     }
     return n.fuenteTerminalesDeshacer(
       unoDe(id, DESTINOS_FUENTE, 'destino'),
+      huellaDeTarea(huellaBase),
+      huellaDeTarea(huella),
+      true,
+    );
+  },
+  // Oh My Zsh / Oh My Bash en WSL (G2t): la distribución, el usuario y el tema se vuelven a comprobar
+  // en el núcleo (lista de WSL, carpeta /home y temas instalados); ejecutar y escribir exigen confirmado === true.
+  'herramientas.promptWslEstado': (n) => n.promptWslEstado(),
+  'herramientas.promptWslDetalle': (n, _s, distro) =>
+    n.promptWslDetalle(textoAcotado(distro, 1, 64, 'distribucion')),
+  'herramientas.promptWslComando': (n, _s, programa, distro) =>
+    n.promptWslComando(
+      unoDe(programa, PROGRAMAS_WSL, 'programa'),
+      textoAcotado(distro, 1, 64, 'distribucion'),
+    ),
+  'herramientas.promptWslInstalar': (n, _s, programa, distro, confirmado) => {
+    if (confirmado !== true) {
+      throw new ErrorWolf(
+        'wsl.sin_confirmar',
+        'Confirme la acción en el diálogo antes de continuar.',
+      );
+    }
+    return n.promptWslInstalar(
+      unoDe(programa, PROGRAMAS_WSL, 'programa'),
+      textoAcotado(distro, 1, 64, 'distribucion'),
+      true,
+    );
+  },
+  'herramientas.promptWslTemas': (n, _s, distro, usuario, programa) =>
+    n.promptWslTemas(
+      textoAcotado(distro, 1, 64, 'distribucion'),
+      textoAcotado(usuario, 1, 32, 'usuario'),
+      unoDe(programa, PROGRAMAS_WSL, 'programa'),
+    ),
+  'herramientas.promptWslVistaTema': (n, _s, distro, usuario, programa, tema) =>
+    n.promptWslVistaTema(
+      textoAcotado(distro, 1, 64, 'distribucion'),
+      textoAcotado(usuario, 1, 32, 'usuario'),
+      unoDe(programa, PROGRAMAS_WSL, 'programa'),
+      tema === null ? null : textoAcotado(tema, 1, 41, 'tema'),
+    ),
+  'herramientas.promptWslAplicarTema': (
+    n,
+    _s,
+    distro,
+    usuario,
+    programa,
+    tema,
+    huellaBase,
+    huella,
+    confirmado,
+  ) => {
+    if (confirmado !== true) {
+      throw new ErrorWolf(
+        'herramientas.config_sin_confirmar',
+        'Confirme el cambio antes de continuar.',
+      );
+    }
+    return n.promptWslAplicarTema(
+      textoAcotado(distro, 1, 64, 'distribucion'),
+      textoAcotado(usuario, 1, 32, 'usuario'),
+      unoDe(programa, PROGRAMAS_WSL, 'programa'),
+      tema === null ? null : textoAcotado(tema, 1, 41, 'tema'),
+      huellaDeTarea(huellaBase),
+      huellaDeTarea(huella),
+      true,
+    );
+  },
+  'herramientas.promptWslDeshacerVista': (n, _s, distro, usuario, programa) =>
+    n.promptWslDeshacerVista(
+      textoAcotado(distro, 1, 64, 'distribucion'),
+      textoAcotado(usuario, 1, 32, 'usuario'),
+      unoDe(programa, PROGRAMAS_WSL, 'programa'),
+    ),
+  'herramientas.promptWslDeshacer': (
+    n,
+    _s,
+    distro,
+    usuario,
+    programa,
+    huellaBase,
+    huella,
+    confirmado,
+  ) => {
+    if (confirmado !== true) {
+      throw new ErrorWolf(
+        'herramientas.config_sin_confirmar',
+        'Confirme el cambio antes de continuar.',
+      );
+    }
+    return n.promptWslDeshacer(
+      textoAcotado(distro, 1, 64, 'distribucion'),
+      textoAcotado(usuario, 1, 32, 'usuario'),
+      unoDe(programa, PROGRAMAS_WSL, 'programa'),
       huellaDeTarea(huellaBase),
       huellaDeTarea(huella),
       true,

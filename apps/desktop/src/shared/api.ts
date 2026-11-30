@@ -83,6 +83,13 @@ import type {
   IdDestinoFuente,
   VistaFuente,
   VistaDeshacerFuente,
+  EstadoPromptWsl,
+  DetallePromptWsl,
+  ComandoInstalarWsl,
+  ResultadoInstalarWsl,
+  VistaTemaWsl,
+  VistaDeshacerWsl,
+  ProgramaShell,
   VistaTema,
   Estimacion,
   FactorMejora,
@@ -2081,6 +2088,49 @@ export interface ApiEntorno {
       huella: string,
       confirmado: true,
     ): Promise<{ respaldo: string | null; cambiado: boolean }>;
+    /** Oh My Zsh / Oh My Bash en WSL: distribuciones detectadas (sin las internas de Docker). */
+    promptWslEstado(): Promise<EstadoPromptWsl>;
+    /** Usuarios, shell, programas y lo ya instalado de una distribución de la lista. Solo lee. */
+    promptWslDetalle(distro: string): Promise<DetallePromptWsl>;
+    /** El comando exacto que ejecutaría el instalador oficial (para mostrarlo antes de confirmar). */
+    promptWslComando(programa: ProgramaShell, distro: string): Promise<ComandoInstalarWsl>;
+    /** Ejecuta el instalador oficial dentro de la distribución; `confirmado` solo `true`. */
+    promptWslInstalar(
+      programa: ProgramaShell,
+      distro: string,
+      confirmado: true,
+    ): Promise<ResultadoInstalarWsl>;
+    /** Temas instalados para ese usuario. */
+    promptWslTemas(distro: string, usuario: string, programa: ProgramaShell): Promise<string[]>;
+    /** Vista previa del bloque de tema en ~/.zshrc o ~/.bashrc (`tema` null: quitarlo). No escribe. */
+    promptWslVistaTema(
+      distro: string,
+      usuario: string,
+      programa: ProgramaShell,
+      tema: string | null,
+    ): Promise<VistaTemaWsl>;
+    promptWslAplicarTema(
+      distro: string,
+      usuario: string,
+      programa: ProgramaShell,
+      tema: string | null,
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
+    promptWslDeshacerVista(
+      distro: string,
+      usuario: string,
+      programa: ProgramaShell,
+    ): Promise<VistaDeshacerWsl>;
+    promptWslDeshacer(
+      distro: string,
+      usuario: string,
+      programa: ProgramaShell,
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
     /** Nerd Fonts del catálogo oficial: cuáles hay (de usuario o del sistema) y cuáles no. */
     fuentesNerdEstado(): Promise<EstadoFuentesNerd>;
     /** Descarga la fuente con su huella SHA-256 oficial e instálala para el usuario (sin administrador). */
@@ -2971,6 +3021,15 @@ export const RUTAS_IPC = [
   'herramientas.fuenteTerminalesAplicar',
   'herramientas.fuenteTerminalesDeshacerVista',
   'herramientas.fuenteTerminalesDeshacer',
+  'herramientas.promptWslEstado',
+  'herramientas.promptWslDetalle',
+  'herramientas.promptWslComando',
+  'herramientas.promptWslInstalar',
+  'herramientas.promptWslTemas',
+  'herramientas.promptWslVistaTema',
+  'herramientas.promptWslAplicarTema',
+  'herramientas.promptWslDeshacerVista',
+  'herramientas.promptWslDeshacer',
   'herramientas.fuentesNerdEstado',
   'herramientas.fuentesNerdInstalar',
   'herramientas.fuentesNerdQuitar',
