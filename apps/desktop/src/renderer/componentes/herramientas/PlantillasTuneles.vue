@@ -36,7 +36,7 @@ const plantillas = computed(() => [
   {
     id: 'tcp',
     titulo: t.plantillas.tcpTitulo,
-    texto: t.plantillas.tcp,
+    texto: `${t.plantillas.tcp} ${t.plantillas.tcpAviso}`,
     comando: COMANDOS_PLANTILLA.tcp,
   },
   {

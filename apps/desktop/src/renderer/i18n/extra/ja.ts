@@ -621,7 +621,8 @@ export const jaExtra: TextosParciales = {
       instaladoSinVersion: 'インストール済み。',
       noInstalado:
         'インストールが見つかりませんでした。インストールするには、ターミナルで次を実行してください:',
-      enMarcha: '動作中です: 127.0.0.1:20128 で応答があります。',
+      enMarcha:
+        '127.0.0.1:20128 で何かが待ち受けています。WolfCore Dev はそれが OmniRoute であると断定できません。OmniRoute であれば、プロバイダーとして追加できます。',
       apagado:
         '動作していません。WolfCore Dev は起動しません。ご自身で起動して「再確認」を押してください。',
       comprobar: '再確認',
@@ -2273,6 +2274,8 @@ export const jaExtra: TextosParciales = {
   guias: {
     plantillasTuneles: {
       plantillas: {
+        tcpAviso:
+          '注意: トンネルが開いている間、そのポートはインターネットからアクセスできます。終わったらすぐに閉じてください。',
         httpTitulo: 'Web ページ (HTTP)',
         http: 'これは WolfCore Dev が代わりに行います。サイトを開いて「共有」を使ってください。どのプロバイダーでも使え、いちばん簡単なのは Cloudflare クイックです。',
         tcpTitulo: '任意のポート (TCP)',

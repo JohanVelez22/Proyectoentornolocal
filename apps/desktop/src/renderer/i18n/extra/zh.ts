@@ -530,7 +530,8 @@ export const zhExtra: TextosParciales = {
       instalado: '已安装（版本 {version}）。',
       instaladoSinVersion: '已安装。',
       noInstalado: '未检测到已安装。要安装，请在终端中运行：',
-      enMarcha: '正在运行：127.0.0.1:20128 有响应。',
+      enMarcha:
+        '127.0.0.1:20128 上有程序在监听。WolfCore Dev 无法确定它是 OmniRoute：如果是，您可以将其添加为提供商。',
       apagado: '未在运行。WolfCore Dev 不会启动它：请自行启动，然后点击“重新检测”。',
       comprobar: '重新检测',
       anadir: '将 OmniRoute 添加为服务商',
@@ -2057,6 +2058,7 @@ export const zhExtra: TextosParciales = {
   guias: {
     plantillasTuneles: {
       plantillas: {
+        tcpAviso: '注意：隧道开启期间，该端口可从互联网访问。用完请立即关闭。',
         httpTitulo: '网页（HTTP）',
         http: '这是 WolfCore Dev 替您完成的：打开站点并点击“共享”。任何服务商都可以，Cloudflare 快速隧道最简单。',
         tcpTitulo: '任意端口（TCP）',

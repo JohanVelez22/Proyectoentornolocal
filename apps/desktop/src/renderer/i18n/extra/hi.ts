@@ -577,7 +577,8 @@ export const hiExtra: TextosParciales = {
       instalado: 'इंस्टॉल है (संस्करण {version})।',
       instaladoSinVersion: 'इंस्टॉल है।',
       noInstalado: 'यह इंस्टॉल नहीं मिला। इंस्टॉल करने के लिए टर्मिनल में यह चलाएँ:',
-      enMarcha: 'चल रहा है: 127.0.0.1:20128 पर कुछ उत्तर दे रहा है।',
+      enMarcha:
+        '127.0.0.1:20128 पर कुछ सुन रहा है। WolfCore Dev यह पक्का नहीं कह सकता कि यह OmniRoute है: यदि है, तो आप इसे प्रदाता के रूप में जोड़ सकते हैं।',
       apagado: 'यह चल नहीं रहा। WolfCore Dev इसे शुरू नहीं करता: इसे स्वयं शुरू करें और “फिर से जाँचें” दबाएँ।',
       comprobar: 'फिर से जाँचें',
       anadir: 'OmniRoute को प्रदाता के रूप में जोड़ें',
@@ -2161,6 +2162,8 @@ export const hiExtra: TextosParciales = {
   guias: {
     plantillasTuneles: {
       plantillas: {
+        tcpAviso:
+          'चेतावनी: टनल खुला रहने तक वह पोर्ट इंटरनेट से पहुँच योग्य रहता है। काम पूरा होते ही उसे बंद कर दें।',
         httpTitulo: 'वेब पेज (HTTP)',
         http: 'यह WolfCore Dev आपके लिए करता है: अपनी साइट खोलें और “साझा करें” चुनें। कोई भी प्रदाता चलेगा; Cloudflare क्विक सबसे आसान है।',
         tcpTitulo: 'कोई भी पोर्ट (TCP)',

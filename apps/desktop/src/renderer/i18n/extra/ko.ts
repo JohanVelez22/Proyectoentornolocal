@@ -600,7 +600,8 @@ export const koExtra: TextosParciales = {
       instalado: '설치됨(버전 {version}).',
       instaladoSinVersion: '설치됨.',
       noInstalado: '설치되어 있지 않습니다. 설치하려면 터미널에서 다음을 실행하세요:',
-      enMarcha: '실행 중입니다: 127.0.0.1:20128에서 응답이 있습니다.',
+      enMarcha:
+        '127.0.0.1:20128에서 무언가가 수신 대기 중입니다. WolfCore Dev는 그것이 OmniRoute인지 확신할 수 없습니다. 맞다면 제공자로 추가할 수 있습니다.',
       apagado:
         '실행 중이 아닙니다. WolfCore Dev는 이를 시작하지 않습니다. 직접 시작한 뒤 “다시 확인”을 누르세요.',
       comprobar: '다시 확인',
@@ -2217,6 +2218,8 @@ export const koExtra: TextosParciales = {
   guias: {
     plantillasTuneles: {
       plantillas: {
+        tcpAviso:
+          '주의: 터널이 열려 있는 동안 해당 포트는 인터넷에서 접근할 수 있습니다. 끝나면 바로 닫으세요.',
         httpTitulo: '웹 페이지(HTTP)',
         http: 'WolfCore Dev가 대신 해 주는 일입니다. 사이트를 열고 “공유”를 사용하세요. 어떤 제공업체든 되며 Cloudflare 빠른 터널이 가장 간단합니다.',
         tcpTitulo: '임의의 포트(TCP)',

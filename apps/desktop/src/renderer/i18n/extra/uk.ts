@@ -621,7 +621,8 @@ export const ukExtra: TextosParciales = {
       instalado: 'Встановлено (версія {version}).',
       instaladoSinVersion: 'Встановлено.',
       noInstalado: 'Встановленим не знайдено. Щоб установити, виконайте в терміналі:',
-      enMarcha: 'Працює: щось відповідає на 127.0.0.1:20128.',
+      enMarcha:
+        'На 127.0.0.1:20128 щось слухає. WolfCore Dev не може гарантувати, що це OmniRoute: якщо так, ви можете додати його як провайдера.',
       apagado:
         'Не запущений. WolfCore Dev його не запускає: запустіть його самі й натисніть «Перевірити знову».',
       comprobar: 'Перевірити знову',
@@ -2297,6 +2298,8 @@ export const ukExtra: TextosParciales = {
   guias: {
     plantillasTuneles: {
       plantillas: {
+        tcpAviso:
+          'Увага: поки тунель відкритий, цей порт доступний з інтернету. Закрийте його одразу після завершення.',
         httpTitulo: 'Вебсайт (HTTP)',
         http: 'Це робить за вас WolfCore Dev: відкрийте сайт і натисніть «Поділитися». Підійде будь-який провайдер; найпростіший Cloudflare швидкий.',
         tcpTitulo: 'Будь-який порт (TCP)',

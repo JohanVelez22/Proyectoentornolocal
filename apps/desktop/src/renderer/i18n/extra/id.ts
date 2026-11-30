@@ -609,7 +609,8 @@ export const idExtra: TextosParciales = {
       instalado: 'Terpasang (versi {version}).',
       instaladoSinVersion: 'Terpasang.',
       noInstalado: 'Tidak ditemukan terpasang. Untuk memasangnya, jalankan ini di terminal:',
-      enMarcha: 'Sedang berjalan: ada yang merespons di 127.0.0.1:20128.',
+      enMarcha:
+        'Ada sesuatu yang mendengarkan di 127.0.0.1:20128. WolfCore Dev tidak dapat memastikan itu OmniRoute: jika ya, Anda dapat menambahkannya sebagai penyedia.',
       apagado:
         'Tidak berjalan. WolfCore Dev tidak menjalankannya: jalankan sendiri lalu tekan “Periksa lagi”.',
       comprobar: 'Periksa lagi',
@@ -2257,6 +2258,8 @@ export const idExtra: TextosParciales = {
   guias: {
     plantillasTuneles: {
       plantillas: {
+        tcpAviso:
+          'Peringatan: selama terowongan terbuka, port itu dapat diakses dari internet. Tutup segera setelah selesai.',
         httpTitulo: 'Halaman web (HTTP)',
         http: 'Ini yang dilakukan WolfCore Dev untuk Anda: buka situs Anda dan gunakan “Bagikan”. Penyedia mana pun bisa; Cloudflare cepat adalah yang paling sederhana.',
         tcpTitulo: 'Port apa pun (TCP)',

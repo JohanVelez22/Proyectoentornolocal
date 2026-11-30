@@ -650,7 +650,8 @@ export const nlExtra: TextosParciales = {
       instaladoSinVersion: 'Geïnstalleerd.',
       noInstalado:
         'Niet geïnstalleerd gevonden. Voer dit uit in een terminal om het te installeren:',
-      enMarcha: 'Het draait: er antwoordt iets op 127.0.0.1:20128.',
+      enMarcha:
+        'Er luistert iets op 127.0.0.1:20128. WolfCore Dev kan niet garanderen dat het OmniRoute is: als dat zo is, kunt u het als provider toevoegen.',
       apagado:
         'Het draait niet. WolfCore Dev start het niet: start het zelf en kies „Opnieuw controleren”.',
       comprobar: 'Opnieuw controleren',
@@ -2339,6 +2340,8 @@ export const nlExtra: TextosParciales = {
   guias: {
     plantillasTuneles: {
       plantillas: {
+        tcpAviso:
+          'Let op: zolang de tunnel openstaat, is die poort bereikbaar vanaf internet. Sluit hem zodra u klaar bent.',
         httpTitulo: 'Webpagina (HTTP)',
         http: 'Dit doet WolfCore Dev voor u: open uw site en gebruik „Delen”. Elke provider werkt; Cloudflare snel is de eenvoudigste.',
         tcpTitulo: 'Een willekeurige poort (TCP)',

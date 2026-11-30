@@ -624,7 +624,8 @@ export const ruExtra: TextosParciales = {
       instalado: 'Установлен (версия {version}).',
       instaladoSinVersion: 'Установлен.',
       noInstalado: 'Установленным не найден. Чтобы установить, выполните в терминале:',
-      enMarcha: 'Запущен: что-то отвечает на 127.0.0.1:20128.',
+      enMarcha:
+        'На 127.0.0.1:20128 что-то слушает. WolfCore Dev не может гарантировать, что это OmniRoute: если это он, вы можете добавить его как провайдера.',
       apagado:
         'Не запущен. WolfCore Dev его не запускает: запустите его сами и нажмите «Проверить снова».',
       comprobar: 'Проверить снова',
@@ -2304,6 +2305,8 @@ export const ruExtra: TextosParciales = {
   guias: {
     plantillasTuneles: {
       plantillas: {
+        tcpAviso:
+          'Внимание: пока туннель открыт, этот порт доступен из интернета. Закройте его сразу после завершения работы.',
         httpTitulo: 'Сайт (HTTP)',
         http: 'Это делает за вас WolfCore Dev: откройте сайт и нажмите «Поделиться». Подойдёт любой провайдер; проще всего Cloudflare (быстрый).',
         tcpTitulo: 'Любой порт (TCP)',

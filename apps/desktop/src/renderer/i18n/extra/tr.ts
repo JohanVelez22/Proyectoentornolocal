@@ -610,7 +610,8 @@ export const trExtra: TextosParciales = {
       instalado: 'Kurulu (sürüm {version}).',
       instaladoSinVersion: 'Kurulu.',
       noInstalado: 'Kurulu bulunamadı. Kurmak için bir terminalde şunu çalıştırın:',
-      enMarcha: 'Çalışıyor: 127.0.0.1:20128 adresinde bir şey yanıt veriyor.',
+      enMarcha:
+        '127.0.0.1:20128 adresinde bir şey dinliyor. WolfCore Dev bunun OmniRoute olduğunu garanti edemez: öyleyse sağlayıcı olarak ekleyebilirsiniz.',
       apagado:
         'Çalışmıyor. WolfCore Dev onu başlatmaz: kendiniz başlatın ve “Yeniden denetle”ye basın.',
       comprobar: 'Yeniden denetle',
@@ -2246,6 +2247,8 @@ export const trExtra: TextosParciales = {
   guias: {
     plantillasTuneles: {
       plantillas: {
+        tcpAviso:
+          'Uyarı: Tünel açık olduğu sürece bu bağlantı noktası internetten erişilebilir. İşiniz biter bitmez kapatın.',
         httpTitulo: 'Web sayfası (HTTP)',
         http: 'Bunu WolfCore Dev sizin yerinize yapar: sitenizi açın ve “Paylaş”ı kullanın. Her sağlayıcı olur; en kolayı Cloudflare hızlıdır.',
         tcpTitulo: 'Herhangi bir port (TCP)',

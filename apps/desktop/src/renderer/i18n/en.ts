@@ -2947,7 +2947,8 @@ export const en: Textos = {
       instalado: 'Installed (version {version}).',
       instaladoSinVersion: 'Installed.',
       noInstalado: 'It was not found installed. To install it, run this in a terminal:',
-      enMarcha: 'It is running: something answers on 127.0.0.1:20128.',
+      enMarcha:
+        'Something is listening on 127.0.0.1:20128. WolfCore Dev cannot be sure it is OmniRoute: if it is, you can add it as a provider.',
       apagado:
         'It is not running. WolfCore Dev does not start it: start it yourself and press “Check again”.',
       comprobar: 'Check again',
@@ -6573,6 +6574,8 @@ export const en: Textos = {
   guias: {
     plantillasTuneles: {
       plantillas: {
+        tcpAviso:
+          'Warning: while the tunnel is open, that port is reachable from the internet. Close it as soon as you finish.',
         httpTitulo: 'Web page (HTTP)',
         http: 'This is what WolfCore Dev does for you: open your site and use “Share”. Any provider works; Cloudflare quick is the simplest.',
         tcpTitulo: 'Any port (TCP)',

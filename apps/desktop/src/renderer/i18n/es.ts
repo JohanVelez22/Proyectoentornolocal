@@ -2970,7 +2970,8 @@ export const es = {
       instalado: 'Instalado (versión {version}).',
       instaladoSinVersion: 'Instalado.',
       noInstalado: 'No se encontró instalado. Para instalarlo, ejecute esto en una terminal:',
-      enMarcha: 'Está en marcha: algo responde en 127.0.0.1:20128.',
+      enMarcha:
+        'Hay algo escuchando en 127.0.0.1:20128. WolfCore Dev no puede asegurar que sea OmniRoute: si lo es, ya puede añadirlo como proveedor.',
       apagado:
         'No está en marcha. WolfCore Dev no lo arranca: inícielo usted y pulse «Volver a comprobar».',
       comprobar: 'Volver a comprobar',
@@ -6604,6 +6605,8 @@ export const es = {
   guias: {
     plantillasTuneles: {
       plantillas: {
+        tcpAviso:
+          'Aviso: mientras el túnel esté abierto, ese puerto queda accesible desde internet. Ciérrelo en cuanto termine.',
         httpTitulo: 'Página web (HTTP)',
         http: 'Es lo que WolfCore Dev hace por usted: abra su sitio y use «Compartir». Sirve cualquier proveedor; Cloudflare rápido es el más sencillo.',
         tcpTitulo: 'Un puerto cualquiera (TCP)',

@@ -634,7 +634,8 @@ export const plExtra: TextosParciales = {
       instalado: 'Zainstalowano (wersja {version}).',
       instaladoSinVersion: 'Zainstalowano.',
       noInstalado: 'Nie znaleziono instalacji. Aby zainstalować, proszę uruchomić w terminalu:',
-      enMarcha: 'Działa: coś odpowiada pod adresem 127.0.0.1:20128.',
+      enMarcha:
+        'Na 127.0.0.1:20128 coś nasłuchuje. WolfCore Dev nie może zagwarantować, że to OmniRoute: jeśli tak, można go dodać jako dostawcę.',
       apagado:
         'Nie działa. WolfCore Dev go nie uruchamia: proszę uruchomić go samodzielnie i nacisnąć „Sprawdź ponownie”.',
       comprobar: 'Sprawdź ponownie',
@@ -2323,6 +2324,8 @@ export const plExtra: TextosParciales = {
   guias: {
     plantillasTuneles: {
       plantillas: {
+        tcpAviso:
+          'Uwaga: dopóki tunel jest otwarty, ten port jest dostępny z internetu. Proszę zamknąć go zaraz po zakończeniu.',
         httpTitulo: 'Strona WWW (HTTP)',
         http: 'To właśnie robi za Pana/Panią WolfCore Dev: proszę otworzyć witrynę i użyć „Udostępnij”. Działa każdy dostawca; najprostszy jest Cloudflare szybki.',
         tcpTitulo: 'Dowolny port (TCP)',

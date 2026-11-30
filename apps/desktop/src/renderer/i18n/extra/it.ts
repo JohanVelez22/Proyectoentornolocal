@@ -639,7 +639,8 @@ export const itExtra: TextosParciales = {
       instalado: 'Installato (versione {version}).',
       instaladoSinVersion: 'Installato.',
       noInstalado: 'Non risulta installato. Per installarlo, esegua questo in un terminale:',
-      enMarcha: 'È in esecuzione: qualcosa risponde su 127.0.0.1:20128.',
+      enMarcha:
+        'Qualcosa è in ascolto su 127.0.0.1:20128. WolfCore Dev non può garantire che sia OmniRoute: se lo è, può aggiungerlo come provider.',
       apagado:
         'Non è in esecuzione. WolfCore Dev non lo avvia: lo avvii lei e prema «Ricontrolla».',
       comprobar: 'Ricontrolla',
@@ -2330,6 +2331,8 @@ export const itExtra: TextosParciales = {
   guias: {
     plantillasTuneles: {
       plantillas: {
+        tcpAviso:
+          'Attenzione: finché il tunnel è aperto, quella porta è raggiungibile da Internet. Lo chiuda appena ha finito.',
         httpTitulo: 'Pagina web (HTTP)',
         http: 'È ciò che WolfCore Dev fa per lei: apra il suo sito e usi «Condividi». Va bene qualsiasi provider; Cloudflare rapido è il più semplice.',
         tcpTitulo: 'Una porta qualsiasi (TCP)',
