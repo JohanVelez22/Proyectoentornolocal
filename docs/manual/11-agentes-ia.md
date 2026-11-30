@@ -2,7 +2,7 @@
 
 ## Para qué sirve
 
-La pantalla **IA** reúne en tres pestañas (**Agentes**, **Nube** y **Modelos locales**) todo lo relacionado con inteligencia artificial: gestionar **Agentes** de programación en terminal conectados al servidor MCP de WolfCore Dev, configurar proveedores de **IA en la nube** con claves cifradas y ejecutar modelos locales sin conexión con **Ollama**.
+La pantalla **IA** reúne en pestañas (**Agentes**, **Chat**, **Nube**, **Modelos locales**…) todo lo relacionado con inteligencia artificial: gestionar **Agentes** de programación en terminal conectados al servidor MCP de WolfCore Dev, conversar de cualquier tema en el **Chat**, configurar proveedores de **IA en la nube** con claves cifradas y ejecutar modelos locales sin conexión con **Ollama**.
 
 ## Paso a paso
 
@@ -71,6 +71,19 @@ Zen-Pas es un botón con la marca del lobo que flota sobre la interfaz y respond
 - **Dónde se procesa:** por omisión, en su equipo con **Ollama** (necesita un modelo instalado en **IA → Modelos locales**). Si elige un proveedor de la **Nube**, el panel avisa de que la pregunta, unos fragmentos del manual y un resumen del estado **sin nombres de proyectos** salen de su equipo, y no deja preguntar hasta que acepte el aviso. Si Ollama no tiene modelo, no se pasa a la nube por su cuenta. La aceptación del aviso vale solo para esa sesión y ese proveedor: al cambiar de proveedor hay que aceptarla otra vez. Un Ollama que escuche en `127.0.0.1` (o `[::1]`) con otro puerto cuenta como local; `localhost` y cualquier otra dirección cuentan como nube.
 - **Qué rechaza:** lo que no tiene que ver con la app, una pregunta que parezca contener una clave o un secreto (no se envía a ningún modelo) y cualquier orden escondida en el manual o en la pregunta: el manual y el estado se tratan como datos, y lo que responde el modelo pasa por filtros (sin claves, sin enlaces, sin HTML).
 - **Límites:** hasta 800 caracteres por pregunta, respuesta corta (600 tokens como máximo), 30 s de plazo y un botón **Cancelar**.
+
+### 9. Chat libre (`IA → Chat`)
+
+El **Chat** sirve para conversar de cualquier tema con un modelo, como en una aplicación de chat. Es lo contrario de Zen-Pas en un punto: **no ve WolfCore Dev, ni sus proyectos, ni sus archivos**. Solo recibe una instrucción neutra y corta, la conversación y lo que usted escriba, pegue o adjunte.
+
+- **Modelo:** elija en el selector un modelo local (Ollama o LM Studio, con sus etiquetas de «Recomendado», «Liviano»… y capacidades), un proveedor de la **Nube** o un **combo** (con su estrategia y sus respaldos). Si un combo cambia de proveedor, lo avisa; solo cambia antes de empezar a responder, nunca a mitad de una respuesta.
+- **Aviso de la nube:** con un proveedor en la nube (o un combo que lo incluya), la primera vez se le explica que **lo que escriba y las imágenes salen de su equipo** y que el uso puede tener un coste. Se acepta una vez por proveedor y se puede **revocar** desde el propio Chat. Si la dirección del proveedor cambia, se vuelve a pedir. Un Ollama en `127.0.0.1` (o `[::1]`) es local; `localhost` y cualquier otra dirección cuentan como nube.
+- **Claves y secretos:** si el mensaje trae algo con forma de clave, token o contraseña (o un bloque de clave privada), se detiene antes de enviar y le deja **quitarlo y enviar**, **enviar así** a sabiendas o **cancelar**. Puede ser un falso positivo (por ejemplo, un identificador largo). Aunque lo envíe, el historial **nunca guarda claves**: se tapan al guardar. La clave de su proveedor jamás llega a la ventana ni al historial.
+- **Respuestas:** llegan **por partes** (si el proveedor lo permite) y puede pulsar **Detener**: lo recibido queda guardado como incompleto. **Reintentar** pide otra respuesta a la última pregunta; **Copiar** copia el texto. Se dibujan con Markdown (listas, tablas, enlaces, bloques de código con su botón **Copiar**) **sin HTML**: lo que el modelo escriba como etiqueta se ve como texto, las imágenes remotas no se cargan nunca y solo los enlaces `http` y `https` se abren (en el navegador del sistema, al pulsarlos).
+- **Imágenes:** el botón de adjuntar (o pegar o arrastrar una imagen) solo está activo con un modelo con **visión** (etiqueta «visión»); si no, explica por qué. Se admiten hasta 4 imágenes PNG, JPEG o WebP de 5 MB. Se envían en el formato de cada proveedor y **no se guardan** en el historial (solo cuántas había).
+- **Historial:** las conversaciones se guardan en este equipo, en la carpeta de datos de WolfCore Dev (`etc/chat.json`, escritura atómica, con tope de conversaciones, mensajes y tamaño; lo más antiguo se descarta primero). El título sale de la primera pregunta; puede **cambiar el nombre**, **borrar** una conversación (con confirmación), **Borrar todo** y **Exportar a .md** (diálogo de «Guardar como»). El historial no entra en los perfiles ni en las copias del entorno.
+- **Desde Zen-Pas:** cuando Zen-Pas rechaza una pregunta por no ser de WolfCore Dev, ofrece **Abrir en el Chat**: la pregunta queda escrita en la caja del Chat (sin contexto del programa y sin enviarse sola). Las reglas de Zen-Pas no cambian.
+- **Límites:** hasta 20 000 caracteres por mensaje, 3 respuestas a la vez y, de la conversación anterior, se reenvía lo más reciente (unos 120 000 caracteres).
 
 ## Ejemplo
 

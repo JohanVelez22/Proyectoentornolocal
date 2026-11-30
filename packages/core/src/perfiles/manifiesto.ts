@@ -44,6 +44,8 @@ export const EXCLUSIONES_PERFIL: readonly string[] = [
   'etc/credenciales.json',
   // Registro de plantillas propias (D14): un perfil nunca puede declarar una plantilla "propia".
   'etc/plantillas-propias.json',
+  // Historial del Chat (G3c): conversaciones privadas de este equipo.
+  'etc/chat.json',
   // Copias de los .env con valores en claro (D16).
   'etc/respaldos/',
   // Secreto de proceso y puerto del canje de tokens de Adminer y phpMyAdmin (D18).
