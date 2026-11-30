@@ -43,7 +43,6 @@ import type {
   IdentidadUsuario,
   ProcesoUsuario,
   NavegadorLimpieza,
-  NavegadorRegion,
   RutasCategoriaLimpieza,
   IdCatalogo,
   IdTerminal,
@@ -600,13 +599,6 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   async edicionWindows(): Promise<EdicionWindows | null> {
     return this.edicionFalsa ? { ...this.edicionFalsa } : null;
-  }
-
-  /** Lo que devuelve navegadoresRegion (por defecto, ninguno). */
-  navegadoresRegionFalsos: NavegadorRegion[] = [];
-
-  async navegadoresRegion(): Promise<NavegadorRegion[]> {
-    return this.navegadoresRegionFalsos.map((n) => ({ ...n }));
   }
 
   async navegadoresAbiertos(): Promise<NavegadorLimpieza[]> {

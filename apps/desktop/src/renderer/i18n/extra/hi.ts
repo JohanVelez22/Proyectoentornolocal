@@ -73,14 +73,6 @@ export const hiExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'बैकअप सत्यापन में विफल रहा, इसलिए सहेजा नहीं गया। कोई पिछली प्रति नहीं हटाई गई।',
       'respaldo_nube.archivo_invalido': 'यह फ़ाइल WolfCore Dev का बैकअप नहीं है।',
-      'region.pais_invalido': 'सूची से कोई देश चुनें।',
-      'region.navegador_no_disponible': 'यह ब्राउज़र इस कंप्यूटर पर इंस्टॉल नहीं है।',
-      'region.url_invalida': 'उपयोगकर्ता नाम और पासवर्ड के बिना http या https पता लिखें।',
-      'region.limite': 'पहले से {max} सत्र खुले हैं। पहले किसी एक को बंद करें।',
-      'region.no_abrio':
-        'अनुकरण किए गए क्षेत्र के साथ ब्राउज़र नहीं खुल सका। कुछ नहीं बदला और अस्थायी प्रोफ़ाइल हटा दी गई।',
-      'region.respuesta_excesiva': 'ब्राउज़र ने बहुत बड़ी प्रतिक्रिया लौटाई, इसलिए सत्र बंद कर दिया गया।',
-      'region.sesion_inexistente': 'वह सत्र अब मौजूद नहीं है।',
       'wsl.no_disponible': 'इस कंप्यूटर पर WSL उपलब्ध नहीं है।',
       'wsl.distro_invalida': 'वह वितरण मौजूद नहीं है या खोला नहीं जा सकता।',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh इंस्टॉल नहीं है: पहले उसे इंस्टॉल करें।',
@@ -986,24 +978,6 @@ export const hiExtra: TextosParciales = {
       quitadaOk: (nombre: string) => `${nombre} हटा दिया गया।`,
       soloUsuario: 'सिस्टम में इंस्टॉल फ़ॉन्ट यहाँ से नहीं हटाए जा सकते।',
     },
-    regionSimulada: {
-      intro:
-        'Chrome या Edge को अस्थायी प्रोफ़ाइल में खोलता है, जिसमें केवल उसी विंडो के लिए दूसरी भाषा, समय क्षेत्र और स्थान होता है। यह समय, क्षेत्र या Windows रजिस्ट्री नहीं बदलता, VPN या प्रॉक्सी का उपयोग नहीं करता और आपकी असली प्रोफ़ाइल को नहीं छूता: सत्र बंद करने पर अस्थायी प्रोफ़ाइल हटा दी जाती है।',
-      navegador: 'ब्राउज़र',
-      pais: 'देश',
-      url: 'प्रारंभिक पता (वैकल्पिक)',
-      urlAyuda: 'केवल http या https। खाली छोड़ने पर खाली पृष्ठ खुलता है।',
-      abrir: 'इस क्षेत्र के साथ खोलें',
-      abriendo: 'खोला जा रहा है…',
-      sinNavegadores: 'इस कंप्यूटर पर Google Chrome या Microsoft Edge नहीं मिला।',
-      sesiones: 'खुले सत्र',
-      ninguna: 'कोई सत्र खुला नहीं है।',
-      cerrar: 'बंद करें और प्रोफ़ाइल हटाएँ',
-      avisoIp:
-        'इससे आपका IP पता नहीं बदलता: IP का उपयोग करने वाली साइटें आपका असली स्थान ही देखेंगी। इसके लिए VPN या Tor चाहिए (गाइड मैनुअल में है)।',
-      nota: 'अनुकरण ब्राउज़र से निजी पाइप के ज़रिए बात करता है: कोई नेटवर्क पोर्ट नहीं खोलता।',
-      instalacionUsuario: 'उपयोगकर्ता-स्तरीय इंस्टॉलेशन',
-    },
     wsl: {
       intro:
         'WSL आपको Windows के भीतर Linux वितरण चलाने देता है। यहाँ आप उन्हें देख सकते हैं और उनमें से किसी एक में टर्मिनल खोल सकते हैं। WolfCore Dev वितरण इंस्टॉल नहीं करता और Windows की सुविधाएँ चालू नहीं करता।',
@@ -1401,10 +1375,6 @@ export const hiExtra: TextosParciales = {
       avisoOtros: 'सर्वर का कोई भी उपयोगकर्ता इसे बदल सकता है: «अन्य» को लिखने की अनुमति देने से बचें।',
     },
     lista: {
-      regionSimulada: {
-        nombre: 'क्षेत्र अनुकरण',
-        descripcion: 'अस्थायी प्रोफ़ाइल में दूसरी भाषा, समय क्षेत्र और स्थान के साथ Chrome या Edge।',
-      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux वितरण और उनके भीतर टर्मिनल।',

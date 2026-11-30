@@ -227,7 +227,6 @@ export * from './herramientas/mejoraIa';
 export * from './herramientas/ohMyPosh';
 export type { EstadoFuenteNerd, EstadoFuentesNerd } from './herramientas/fuentesNerd';
 export type { EstadoPolitica } from './plataforma/ohMyPoshWin';
-export * from './region/simular';
 export * from './wsl/wsl';
 export type { DistroWsl, EstadoWsl, ResultadoWsl } from './plataforma/wslWin';
 export type { ClaseEdicion, EdicionWindows } from './plataforma/edicionWin';

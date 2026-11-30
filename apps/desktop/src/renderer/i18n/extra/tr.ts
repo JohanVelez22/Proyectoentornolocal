@@ -78,14 +78,6 @@ export const trExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'Yedek doğrulamadan geçemedi, bu yüzden kaydedilmedi. Önceki hiçbir kopya silinmedi.',
       'respaldo_nube.archivo_invalido': 'Bu dosya bir WolfCore Dev yedeği değil.',
-      'region.pais_invalido': 'Listeden bir ülke seçin.',
-      'region.navegador_no_disponible': 'Bu tarayıcı bu bilgisayarda yüklü değil.',
-      'region.url_invalida': 'Kullanıcı adı ve parola içermeyen bir http veya https adresi yazın.',
-      'region.limite': 'Zaten {max} oturum açık. Önce birini kapatın.',
-      'region.no_abrio':
-        'Tarayıcı, simüle edilen bölgeyle açılamadı. Hiçbir şey değiştirilmedi ve geçici profil silindi.',
-      'region.respuesta_excesiva': 'Tarayıcı çok büyük bir yanıt döndürdü ve oturum kapatıldı.',
-      'region.sesion_inexistente': 'Bu oturum artık yok.',
       'wsl.no_disponible': 'WSL bu bilgisayarda kullanılamıyor.',
       'wsl.distro_invalida': 'Bu dağıtım yok veya açılamıyor.',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh yüklü değil: önce yükleyin.',
@@ -1034,24 +1026,6 @@ export const trExtra: TextosParciales = {
       quitadaOk: (nombre: string) => `${nombre} kaldırıldı.`,
       soloUsuario: 'Sistemde yüklü yazı tipleri buradan kaldırılamaz.',
     },
-    regionSimulada: {
-      intro:
-        "Chrome veya Edge'i yalnızca o pencere için başka bir dil, saat dilimi ve konumla geçici bir profilde açar. Saati, bölgeyi veya Windows kayıt defterini değiştirmez, VPN ya da proxy kullanmaz ve gerçek profilinize dokunmaz: oturum kapatıldığında geçici profil silinir.",
-      navegador: 'Tarayıcı',
-      pais: 'Ülke',
-      url: 'Başlangıç adresi (isteğe bağlı)',
-      urlAyuda: 'Yalnızca http veya https. Boş bırakılırsa boş bir sayfa açılır.',
-      abrir: 'Bu bölgeyle aç',
-      abriendo: 'Açılıyor…',
-      sinNavegadores: 'Bu bilgisayarda Google Chrome veya Microsoft Edge bulunamadı.',
-      sesiones: 'Açık oturumlar',
-      ninguna: 'Açık oturum yok.',
-      cerrar: 'Kapat ve profili sil',
-      avisoIp:
-        'Bu, IP adresinizi değiştirmez: IP adresini kullanan siteler gerçek konumunuzu görmeye devam eder. Bunun için VPN veya Tor gerekir (kılavuz el kitabında).',
-      nota: 'Simülasyon tarayıcıyla özel bir boru hattı üzerinden konuşur: hiçbir ağ bağlantı noktası açmaz.',
-      instalacionUsuario: 'Kullanıcı başına kurulum',
-    },
     wsl: {
       intro:
         'WSL, Windows içinde Linux dağıtımlarını kullanmanızı sağlar. Burada bunları görebilir ve birinin içinde terminal açabilirsiniz. WolfCore Dev dağıtım yüklemez ve Windows özelliklerini etkinleştirmez.',
@@ -1460,10 +1434,6 @@ export const trExtra: TextosParciales = {
         'Sunucudaki herhangi bir kullanıcı bunu değiştirebilir: «diğerleri» için yazma izni vermekten kaçının.',
     },
     lista: {
-      regionSimulada: {
-        nombre: 'Bölge simülasyonu',
-        descripcion: 'Chrome veya Edge, geçici bir profilde başka bir dil, saat dilimi ve konumla.',
-      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux dağıtımları ve içlerinde bir terminal.',

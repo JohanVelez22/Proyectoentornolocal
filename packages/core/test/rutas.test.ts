@@ -60,23 +60,6 @@ describe('purgarTemporales', () => {
     }
   });
 
-  it('al arrancar borra los perfiles temporales region-xxxxxx de Simular región y nada parecido', async () => {
-    const base = mkdtempSync(path.join(os.tmpdir(), 'pel-rutas-'));
-    try {
-      const r = new Rutas(base);
-      await r.asegurar();
-      const t = (...p: string[]): string => path.join(r.tmp(), ...p);
-      mkdirSync(t('region-Ab12Cd', 'Default'), { recursive: true });
-      writeFileSync(t('region-Ab12Cd', 'Default', 'Cookies'), 'x');
-      mkdirSync(t('region-datos-reales'));
-      mkdirSync(t('region-Ab12C'));
-      await r.purgarTemporales();
-      expect(readdirSync(r.tmp()).sort()).toEqual(['region-Ab12C', 'region-datos-reales']);
-    } finally {
-      rmSync(base, { recursive: true, force: true });
-    }
-  });
-
   it('sin tmp/ no falla', async () => {
     await expect(
       new Rutas(path.join(os.tmpdir(), 'pel-no-existe-xyz')).purgarTemporales(),

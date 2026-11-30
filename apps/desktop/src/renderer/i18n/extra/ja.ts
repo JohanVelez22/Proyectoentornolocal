@@ -78,17 +78,6 @@ export const jaExtra: TextosParciales = {
         'バックアップが検証に失敗したため、保存されませんでした。以前のコピーは削除されていません。',
       'respaldo_nube.archivo_invalido':
         'このファイルは WolfCore Dev のバックアップではありません。',
-      'region.pais_invalido': '一覧から国を選択してください。',
-      'region.navegador_no_disponible':
-        'このブラウザーはこのコンピューターにインストールされていません。',
-      'region.url_invalida':
-        'ユーザー名とパスワードを含まない http または https のアドレスを入力してください。',
-      'region.limite': 'すでに {max} 個のセッションが開いています。先にどれかを閉じてください。',
-      'region.no_abrio':
-        'シミュレートした地域でブラウザーを開けませんでした。何も変更されておらず、一時プロファイルは削除されました。',
-      'region.respuesta_excesiva':
-        'ブラウザーが大きすぎる応答を返したため、セッションを閉じました。',
-      'region.sesion_inexistente': 'そのセッションはもう存在しません。',
       'wsl.no_disponible': 'このコンピューターでは WSL を利用できません。',
       'wsl.distro_invalida': 'そのディストリビューションは存在しないか、開けません。',
       'herramientas.ohmyposh_no_instalado':
@@ -1055,24 +1044,6 @@ export const jaExtra: TextosParciales = {
       quitadaOk: (nombre: string) => `${nombre} を削除しました。`,
       soloUsuario: 'システムにインストールされたフォントはここから削除できません。',
     },
-    regionSimulada: {
-      intro:
-        'Chrome または Edge を一時プロファイルで開き、そのウィンドウだけ別の言語・タイムゾーン・位置情報を使います。時刻、地域、Windows のレジストリは変更せず、VPN やプロキシも使わず、実際のプロファイルにも触れません。セッションを閉じると一時プロファイルは削除されます。',
-      navegador: 'ブラウザー',
-      pais: '国',
-      url: '開始アドレス（任意）',
-      urlAyuda: 'http または https のみ。空の場合は空白ページを開きます。',
-      abrir: 'この地域で開く',
-      abriendo: '開いています…',
-      sinNavegadores: 'このコンピューターに Google Chrome も Microsoft Edge も見つかりません。',
-      sesiones: '開いているセッション',
-      ninguna: '開いているセッションはありません。',
-      cerrar: '閉じてプロファイルを削除',
-      avisoIp:
-        'IP アドレスは変わりません。IP を利用するサイトには実際の位置が見えたままです。変えるには VPN や Tor が必要です（手順はマニュアルにあります）。',
-      nota: 'シミュレーションは専用のパイプでブラウザーと通信し、ネットワークポートは開きません。',
-      instalacionUsuario: 'ユーザー単位のインストール',
-    },
     wsl: {
       intro:
         'WSL を使うと Windows 内で Linux ディストリビューションを利用できます。ここでは一覧を確認し、いずれかの中でターミナルを開けます。WolfCore Dev はディストリビューションのインストールや Windows の機能の有効化は行いません。',
@@ -1483,11 +1454,6 @@ export const jaExtra: TextosParciales = {
         'サーバーのどのユーザーでも変更できてしまいます。「その他」に書き込み権限を与えないでください。',
     },
     lista: {
-      regionSimulada: {
-        nombre: '地域のシミュレーション',
-        descripcion:
-          'Chrome または Edge を、別の言語・タイムゾーン・位置情報の一時プロファイルで開きます。',
-      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux ディストリビューションとその中のターミナル。',

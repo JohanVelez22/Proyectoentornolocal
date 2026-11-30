@@ -365,8 +365,6 @@ export class Rutas {
     for (const n of nombres) {
       if (
         !/^(importar|restaurar|esquema|plantilla|respaldo-nube)-/.test(n) &&
-        // Perfiles temporales de «Simular región» (F11) que dejó una caída.
-        !/^region-[A-Za-z0-9]{6}$/.test(n) &&
         !/^lanzar-.*\.pid$/.test(n)
       )
         continue;

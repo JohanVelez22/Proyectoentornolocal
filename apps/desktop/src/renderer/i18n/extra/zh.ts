@@ -67,13 +67,6 @@ export const zhExtra: TextosParciales = {
       'respaldo_nube.no_escribe': '无法写入所选文件夹。请检查它是否存在，以及您是否有写入权限。',
       'respaldo_nube.verificacion': '备份未通过验证，因此没有保存。之前的副本均未被删除。',
       'respaldo_nube.archivo_invalido': '该文件不是 WolfCore Dev 的备份。',
-      'region.pais_invalido': '请从列表中选择一个国家/地区。',
-      'region.navegador_no_disponible': '此电脑上未安装该浏览器。',
-      'region.url_invalida': '请输入不含用户名和密码的 http 或 https 地址。',
-      'region.limite': '已打开 {max} 个会话。请先关闭一个。',
-      'region.no_abrio': '无法以模拟地区打开浏览器。未更改任何内容，临时配置文件已删除。',
-      'region.respuesta_excesiva': '浏览器返回的响应过大，会话已关闭。',
-      'region.sesion_inexistente': '该会话已不存在。',
       'wsl.no_disponible': '此电脑上无法使用 WSL。',
       'wsl.distro_invalida': '该发行版不存在或无法打开。',
       'herramientas.ohmyposh_no_instalado': '未安装 Oh My Posh：请先安装。',
@@ -928,24 +921,6 @@ export const zhExtra: TextosParciales = {
       quitadaOk: (nombre: string) => `已移除 ${nombre}。`,
       soloUsuario: '系统级字体无法在此移除。',
     },
-    regionSimulada: {
-      intro:
-        '在临时配置文件中打开 Chrome 或 Edge，并仅为该窗口使用其他语言、时区和位置。不会更改系统时间、区域或 Windows 注册表，不使用 VPN 或代理，也不会触及您的真实配置文件：关闭会话时，临时配置文件会被删除。',
-      navegador: '浏览器',
-      pais: '国家/地区',
-      url: '起始地址（可选）',
-      urlAyuda: '仅限 http 或 https。留空则打开空白页。',
-      abrir: '以此地区打开',
-      abriendo: '正在打开…',
-      sinNavegadores: '此电脑上未找到 Google Chrome 或 Microsoft Edge。',
-      sesiones: '已打开的会话',
-      ninguna: '没有已打开的会话。',
-      cerrar: '关闭并删除配置文件',
-      avisoIp:
-        '这不会更改您的 IP 地址：使用 IP 的网站仍会看到您的真实位置。若要更改需要 VPN 或 Tor（见手册中的指南）。',
-      nota: '模拟通过私有管道与浏览器通信：不会打开任何网络端口。',
-      instalacionUsuario: '按用户安装',
-    },
     wsl: {
       intro:
         'WSL 可让您在 Windows 中使用 Linux 发行版。在这里您可以查看它们，并在其中一个里打开终端。WolfCore Dev 不会安装发行版，也不会启用 Windows 功能。',
@@ -1331,10 +1306,6 @@ export const zhExtra: TextosParciales = {
       avisoOtros: '服务器上的任何用户都可能修改它：请避免给“其他人”写入权限。',
     },
     lista: {
-      regionSimulada: {
-        nombre: '模拟地区',
-        descripcion: '在临时配置文件中，以其他语言、时区和位置打开 Chrome 或 Edge。',
-      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux 发行版及其内部终端。',

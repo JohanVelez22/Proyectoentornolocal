@@ -475,15 +475,6 @@ export const en: Textos = {
       'disco.fallo': 'The analysis failed.',
       'terminal.no_abrio': 'The terminal could not be opened.',
       'terminal.no_instalada': '{nombre} is not installed. Choose another terminal in Settings.',
-      'region.pais_invalido': 'Choose a country from the list.',
-      'region.navegador_no_disponible': 'That browser is not installed on this computer.',
-      'region.url_invalida': 'Enter an http or https address, without a user name or password.',
-      'region.limite': 'There are already {max} open sessions. Close one first.',
-      'region.no_abrio':
-        'The browser could not be opened with the simulated region. Nothing was changed and the temporary profile was deleted.',
-      'region.respuesta_excesiva':
-        'The browser returned a response that was too large and the session was closed.',
-      'region.sesion_inexistente': 'That session no longer exists.',
       'wsl.no_disponible': 'WSL is not available on this computer.',
       'wsl.distro_invalida': 'That distribution does not exist or cannot be opened.',
       'terminal.invalida': 'That terminal is not valid.',
@@ -4165,24 +4156,6 @@ export const en: Textos = {
       nota: 'Windows does not use this; it is for Linux and macOS servers.',
       avisoOtros: 'Any user on the server could modify it: avoid giving write access to "others".',
     },
-    regionSimulada: {
-      intro:
-        'Opens Chrome or Edge in a temporary profile with another language, time zone and location, for that window only. It does not change the clock, the region or the Windows registry, uses no VPN or proxy, and never touches your real profile: when you close the session, the temporary profile is deleted.',
-      navegador: 'Browser',
-      pais: 'Country',
-      url: 'Start address (optional)',
-      urlAyuda: 'http or https only. Empty opens a blank page.',
-      abrir: 'Open with this region',
-      abriendo: 'Opening…',
-      sinNavegadores: 'Neither Google Chrome nor Microsoft Edge was found on this computer.',
-      sesiones: 'Open sessions',
-      ninguna: 'There are no open sessions.',
-      cerrar: 'Close and delete the profile',
-      avisoIp:
-        'This does not change your IP address: sites that use it will still see your real location. That would take a VPN or Tor (guide in the manual).',
-      nota: 'The simulation talks to the browser through a private pipe: it opens no network port.',
-      instalacionUsuario: 'Per-user installation',
-    },
     wsl: {
       intro:
         'WSL lets you run Linux distributions inside Windows. Here you can see them and open a terminal inside one. WolfCore Dev does not install distributions or turn on Windows features.',
@@ -4266,11 +4239,6 @@ export const en: Textos = {
       hayBloque: 'This profile already has the WolfCore Dev block.',
     },
     lista: {
-      regionSimulada: {
-        nombre: 'Simulate region',
-        descripcion:
-          'Chrome or Edge with another language, time zone and location, in a temporary profile.',
-      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux distributions and a terminal inside them.',

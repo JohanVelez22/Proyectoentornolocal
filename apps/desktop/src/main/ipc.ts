@@ -135,7 +135,6 @@ import {
   acotadoJson,
   enteroEn,
   idCorto,
-  datosRegion,
   idCaptador,
   idNoVacio,
   idEditor,
@@ -2254,10 +2253,6 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'herramientas.wslEstado': (n) => n.wslEstado(),
   'herramientas.wslAbrir': (n, _s, distro) =>
     n.wslAbrir(textoAcotado(distro, 1, 64, 'distribucion')),
-  // Simular región (F11): claves cerradas; el núcleo vuelve a validar país, navegador y URL.
-  'herramientas.regionEstado': (n) => n.regionEstado(),
-  'herramientas.regionAbrir': (n, _s, datos) => n.regionAbrir(datosRegion(datos)),
-  'herramientas.regionCerrar': (n, _s, id) => n.regionCerrar(idCorto(id, 'id', 64)),
   'herramientas.ohMyPoshEstado': (n) => n.ohMyPoshEstado(),
   'herramientas.ohMyPoshInstalar': (n) => n.ohMyPoshInstalar(),
   'herramientas.ohMyPoshVista': (n, _s, perfil, accion) =>

@@ -432,7 +432,6 @@ import { detectarLocales } from './lobo/localesIa';
 import type { EdicionWindows } from './plataforma/edicionWin';
 import type { ResultadoWsl } from './plataforma/wslWin';
 import { Wsl } from './wsl/wsl';
-import { SimularRegion, type EstadoRegion, type SesionRegion } from './region/simular';
 import { homedir } from 'node:os';
 import {
   calcularHashesRuta,
@@ -3053,17 +3052,6 @@ export class Nucleo {
     return this.ohMyPoshServ;
   }
 
-  private regionServ?: SimularRegion;
-
-  /** Simular región (F11): navegadores en perfiles temporales propios. */
-  private region(): SimularRegion {
-    this.regionServ ??= new SimularRegion({
-      carpetaTmp: this.rutas.tmp(),
-      navegadores: () => this.plataforma.navegadoresRegion(),
-    });
-    return this.regionServ;
-  }
-
   private wslServ?: Wsl;
 
   /** WSL mínimo (F12): lista de distribuciones y terminal dentro de una. */
@@ -3088,18 +3076,6 @@ export class Nucleo {
   /** Edición de Windows (F12, solo lectura); null si no se pudo leer. */
   edicionWindows(): Promise<EdicionWindows | null> {
     return this.plataforma.edicionWindows();
-  }
-
-  regionEstado(): Promise<EstadoRegion> {
-    return this.region().estado();
-  }
-
-  regionAbrir(o: { navegador: unknown; pais: unknown; url?: unknown }): Promise<SesionRegion> {
-    return this.region().abrir(o);
-  }
-
-  regionCerrar(id: unknown): Promise<void> {
-    return this.region().cerrar(id);
   }
 
   ohMyPoshEstado(): Promise<EstadoOhMyPosh> {
@@ -6154,8 +6130,6 @@ export class Nucleo {
     this.miRedServ?.cancelarTodo();
     // Un respaldo de la nube descifrado a medio restaurar no se queda en el disco.
     await this.descartarRestauracionesNube().catch(() => undefined);
-    // Los navegadores de «Simular región» no sobreviven a la app y sus perfiles temporales se borran.
-    await this.regionServ?.cerrarTodas().catch(() => undefined);
     // Lo compartido por túnel nunca sobrevive a la app: cierra el servidor y el túnel.
     await this.compartirServ?.cerrar().catch(() => undefined);
     // Un UAC abierto no debe sobrevivir a la app: se corta la PowerShell que lo espera.

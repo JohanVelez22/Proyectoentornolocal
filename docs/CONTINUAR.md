@@ -202,8 +202,7 @@ Plan: `docs/superpowers/plans/2026-11-29-etapa-f10.md`. La idea 32 (vectorizar) 
 
 Plan: `docs/superpowers/plans/2026-11-29-etapa-f11-f12.md`. Son las últimas tandas de la Etapa F. Decisiones:
 
-- **Idea 21, Simular región (implementada):** `Herramientas → Red → Simular región` abre Chrome o Edge (rutas conocidas, nunca el PATH) con `--user-data-dir` en una carpeta temporal propia (`tmp\region-xxxxxx`, `mkdtemp`), `--lang`, `--accept-lang` y `--remote-debugging-pipe` (revisión opus): CDP va por las tuberías 3 y 4 del proceso (`stdio: ['ignore','ignore','ignore','pipe','pipe']`, mensajes JSON terminados en NUL), sin puerto TCP ni `DevToolsActivePort`. **Sin verificar con un Chrome o Edge reales** (solo con transporte falso): es lo primero que debe mirar el usuario. Por CDP aplica a cada pestaña `Emulation.setTimezoneOverride`, `setLocaleOverride`, `setGeolocationOverride` y `setUserAgentOverride` (solo `acceptLanguage`) y el permiso de geolocalización del perfil temporal. Todo contra la lista cerrada de países (`region/paises.ts`); URL inicial solo http o https sin credenciales; máximo 3 sesiones (el hueco se reserva antes del primer `await`; la tarjeta muestra la ruta del navegador y si es una instalación por usuario). La geolocalización es fija y aproximada (la capital del país), solo documentada. El perfil se borra al cerrar la sesión, al cerrar la persona el navegador, al cerrar la app (`Nucleo.cerrar`) y, tras una caída, en el barrido de `region-*` al arrancar (`purgarTemporales`) y al abrir la pantalla; si un borrado falla (archivo en uso), se reintenta el barrido tras el siguiente cierre. Para terminar el proceso se usa su propio PID (cierre amable con `Browser.close` y, si no responde en 4 s, `kill` del hijo): nunca por nombre.
-  - Nunca cambia la zona horaria, la región ni el registro del sistema (hay una prueba que vigila el código), ni usa VPN o proxies. **No cambia la dirección IP.**
+- **Idea 21, Simular región: RETIRADA en G3s** (a petición del usuario; se quitaron la vista, los canales, el servicio y el perfil temporal `region-*`). Queda `region/paises.ts` solo para el selector de Accept-Language del Cliente HTTP.
   - Cliente HTTP: en la pestaña Cabeceras, selector «Idioma por país (Accept-Language)» que escribe o reemplaza el encabezado con el valor de la lista.
   - La guía corta de Proton VPN gratis y Tor está en el manual (`docs/manual/10-herramientas.md`); no se integra nada.
 - **Idea 33, Home a Pro (solo guía):** `Herramientas → Sistema → Home a Pro`. La edición sale de `reg.exe query` (System32 por ruta absoluta, solo `EditionID`, sin administrador). Con Home, el botón abre `ms-settings:activation` (`sistema.abrirActivacionWindows`, sin argumentos, URI fijo en el proceso principal con `shell.openExternal`). No pide ni guarda claves y no menciona activadores.
@@ -307,7 +306,7 @@ Orden final: **G1c → G2 → G3 → G4 → G5 → versión 0.1 probada en otro 
 
 **3. Nuevo y retirado**
 
-- Quitar «Simular región».
+- Quitar «Simular región» (hecho en G3s).
 - Equipos de la red local (estilo Advanced IP Scanner): solo la /24 propia en red privada con la guardia de Mi red; solo lectura y con tope de velocidad.
 - Guía de prompts con selector de sistema (Windows, Linux, macOS) y pasos de Oh My Posh, Oh My Zsh y Oh My Bash.
 - WSL guiado: detectar estado, abrir las características de Windows o `wsl --install` elevado con «sí», y avisar del reinicio.

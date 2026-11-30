@@ -480,15 +480,6 @@ export const es = {
       'disco.fallo': 'El análisis falló.',
       'terminal.no_abrio': 'No se pudo abrir la terminal.',
       'terminal.no_instalada': '{nombre} no está instalada. Elija otra terminal en Ajustes.',
-      'region.pais_invalido': 'Elija un país de la lista.',
-      'region.navegador_no_disponible': 'Ese navegador no está instalado en este equipo.',
-      'region.url_invalida': 'Escriba una dirección http o https, sin usuario ni clave.',
-      'region.limite': 'Ya hay {max} sesiones abiertas. Cierre alguna primero.',
-      'region.no_abrio':
-        'No se pudo abrir el navegador con la región simulada. No se cambió nada y el perfil temporal se borró.',
-      'region.respuesta_excesiva':
-        'El navegador devolvió una respuesta demasiado grande y se cerró la sesión.',
-      'region.sesion_inexistente': 'Esa sesión ya no existe.',
       'wsl.no_disponible': 'WSL no está disponible en este equipo.',
       'wsl.distro_invalida': 'Esa distribución no existe o no se puede abrir.',
       'terminal.invalida': 'Esa terminal no es válida.',
@@ -4193,24 +4184,6 @@ export const es = {
       avisoOtros:
         'Cualquier usuario del servidor podría modificarlo: evite dar escritura a «otros».',
     },
-    regionSimulada: {
-      intro:
-        'Abre Chrome o Edge en un perfil temporal con otro idioma, otra zona horaria y otra ubicación, solo para esa ventana. No cambia la hora, la región ni el registro de Windows, no usa VPN ni proxies y no toca su perfil real: al cerrar la sesión, el perfil temporal se borra.',
-      navegador: 'Navegador',
-      pais: 'País',
-      url: 'Dirección inicial (opcional)',
-      urlAyuda: 'Solo http o https. Vacía abre una página en blanco.',
-      abrir: 'Abrir con esta región',
-      abriendo: 'Abriendo…',
-      sinNavegadores: 'No se encontró Google Chrome ni Microsoft Edge en este equipo.',
-      sesiones: 'Sesiones abiertas',
-      ninguna: 'No hay sesiones abiertas.',
-      cerrar: 'Cerrar y borrar el perfil',
-      avisoIp:
-        'No cambia su dirección IP: los sitios seguirán viendo su ubicación real. Para cambiarla haría falta una VPN o Tor (vea el manual).',
-      nota: 'La simulación se comunica con el navegador por una tubería privada: no abre ningún puerto de red.',
-      instalacionUsuario: 'Instalación por usuario',
-    },
     wsl: {
       intro:
         'WSL permite usar distribuciones de Linux dentro de Windows. Aquí puede verlas y abrir una terminal dentro de una. WolfCore Dev no instala distribuciones ni activa funciones de Windows.',
@@ -4296,11 +4269,6 @@ export const es = {
       hayBloque: 'Este perfil ya tiene el bloque de WolfCore Dev.',
     },
     lista: {
-      regionSimulada: {
-        nombre: 'Simular región',
-        descripcion:
-          'Chrome o Edge con otro idioma, zona horaria y ubicación, en un perfil temporal.',
-      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Distribuciones de Linux y una terminal dentro de ellas.',

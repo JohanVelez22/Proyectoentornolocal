@@ -4,16 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { registrarIpc, type IpcMainLike, type NucleoIpc } from '../src/main/ipc';
 import { RUTAS_IPC } from '../src/shared/api';
 
-// F11/F12: los canales de «Simular región» y de la edición de Windows validan sus argumentos.
+// F12: los canales de la edición de Windows y de WSL validan sus argumentos.
 function montar() {
   const canales = new Map<string, (e: unknown, ...a: unknown[]) => unknown>();
   const ipcMain: IpcMainLike = { handle: (c, fn) => void canales.set(c, fn) };
   const nucleo = {
     eventos: { on: () => () => undefined },
     edicionWindows: vi.fn(async () => ({ id: 'Core', clase: 'home' })),
-    regionEstado: vi.fn(async () => ({ navegadores: [], sesiones: [] })),
-    regionAbrir: vi.fn(async () => ({ id: 'a' })),
-    regionCerrar: vi.fn(async () => undefined),
   };
   registrarIpc(
     nucleo as unknown as NucleoIpc,
@@ -26,64 +23,17 @@ function montar() {
   return { nucleo, llamar };
 }
 
-describe('canales de región y edición', () => {
-  it('están en la lista cerrada y en el preload', () => {
+describe('canal de la edición de Windows', () => {
+  it('está en la lista cerrada y en el preload', () => {
     const preload = readFileSync(path.join(__dirname, '..', 'src', 'preload', 'index.ts'), 'utf8');
-    for (const c of ['edicionWindows', 'regionEstado', 'regionAbrir', 'regionCerrar']) {
-      expect(RUTAS_IPC).toContain(`herramientas.${c}`);
-      expect(preload).toContain(`'herramientas.${c}'`);
-    }
+    expect(RUTAS_IPC).toContain('herramientas.edicionWindows');
+    expect(preload).toContain("'herramientas.edicionWindows'");
   });
 
-  it('abrir acepta solo las tres claves con navegador de la lista y país de dos letras', async () => {
-    const { nucleo, llamar } = montar();
-    expect(
-      (await llamar('regionAbrir', { navegador: 'edge', pais: 'MX', url: 'https://a.test' })).ok,
-    ).toBe(true);
-    expect(nucleo.regionAbrir).toHaveBeenCalledWith({
-      navegador: 'edge',
-      pais: 'MX',
-      url: 'https://a.test',
-    });
-    expect((await llamar('regionAbrir', { navegador: 'chrome', pais: 'JP', url: '' })).ok).toBe(
-      true,
-    );
-    expect(nucleo.regionAbrir).toHaveBeenLastCalledWith({ navegador: 'chrome', pais: 'JP' });
-    nucleo.regionAbrir.mockClear();
-    for (const mal of [
-      { navegador: 'firefox', pais: 'MX' },
-      { navegador: 'chrome', pais: 'mx' },
-      { navegador: 'chrome', pais: 'MEX' },
-      {
-        navegador: 'chrome',
-        pais: 'MX',
-        perfil: 'C://Users//yo//Chrome',
-      },
-      { navegador: 'chrome', pais: 'MX', proxy: 'x:1' },
-      { navegador: 'chrome', pais: 'MX', url: 5 },
-      'chrome',
-      null,
-      [],
-    ]) {
-      expect((await llamar('regionAbrir', mal)).ok, JSON.stringify(mal)).toBe(false);
-    }
-    expect(nucleo.regionAbrir).not.toHaveBeenCalled();
-  });
-
-  it('cerrar exige un id de texto', async () => {
-    const { nucleo, llamar } = montar();
-    expect((await llamar('regionCerrar', 'abc')).ok).toBe(true);
-    expect((await llamar('regionCerrar', 7)).ok).toBe(false);
-    expect((await llamar('regionCerrar', '')).ok).toBe(false);
-    expect(nucleo.regionCerrar).toHaveBeenCalledTimes(1);
-  });
-
-  it('estado y edición no reciben argumentos', async () => {
+  it('no recibe argumentos', async () => {
     const { nucleo, llamar } = montar();
     await llamar('edicionWindows', 'x');
-    await llamar('regionEstado', 'x');
     expect(nucleo.edicionWindows).toHaveBeenCalledWith();
-    expect(nucleo.regionEstado).toHaveBeenCalledWith();
   });
 });
 

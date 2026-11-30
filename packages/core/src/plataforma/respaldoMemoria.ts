@@ -24,7 +24,6 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'estadoPantalla'
   | 'rutasLimpieza'
   | 'navegadoresAbiertos'
-  | 'navegadoresRegion'
   | 'edicionWindows'
   | 'wslDistribuciones'
   | 'esAdministrador'
@@ -67,7 +66,6 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   // Limpieza de disco (D37): fuera de Windows aún no hay rutas conocidas, así que no hay nada.
   rutasLimpieza: async () => [],
   navegadoresAbiertos: async () => [],
-  navegadoresRegion: async () => [],
   edicionWindows: async () => null,
   wslDistribuciones: async () => ({ estado: 'no-disponible', ruta: null, distribuciones: [] }),
   esAdministrador: async () => false,

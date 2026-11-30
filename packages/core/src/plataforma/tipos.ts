@@ -406,8 +406,6 @@ export interface CapacidadesPlataforma {
    * Nunca escribe ni toca claves de licencia.
    */
   edicionWindows(): Promise<EdicionWindows | null>;
-  /** Chrome y Edge instalados (solo mira archivos en rutas conocidas; no ejecuta nada). */
-  navegadoresRegion(): Promise<NavegadorRegion[]>;
   /** ¿Se ejecuta con permisos de administrador? Solo consulta; nunca pide elevación. */
   esAdministrador(): Promise<boolean>;
   /**
@@ -494,16 +492,6 @@ export type CategoriaLimpieza =
   | 'prefetch';
 
 export type NavegadorLimpieza = 'chrome' | 'edge' | 'brave' | 'firefox';
-
-/** Navegador de motor Chromium que «Simular región» (F11) sabe abrir en un perfil temporal. */
-export interface NavegadorRegion {
-  id: 'chrome' | 'edge';
-  /** Nombre de la marca (no se traduce). */
-  nombre: string;
-  ruta: string;
-  /** Instalación por usuario (bajo %LOCALAPPDATA%, no en Archivos de programa). */
-  deUsuario: boolean;
-}
 
 export interface RutasCategoriaLimpieza {
   categoria: CategoriaLimpieza;

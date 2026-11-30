@@ -74,14 +74,6 @@ export const koExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         '백업이 확인에 실패하여 저장되지 않았습니다. 이전 복사본은 삭제되지 않았습니다.',
       'respaldo_nube.archivo_invalido': '이 파일은 WolfCore Dev 백업이 아닙니다.',
-      'region.pais_invalido': '목록에서 국가를 선택하십시오.',
-      'region.navegador_no_disponible': '이 브라우저는 이 컴퓨터에 설치되어 있지 않습니다.',
-      'region.url_invalida': '사용자 이름과 비밀번호가 없는 http 또는 https 주소를 입력하십시오.',
-      'region.limite': '이미 세션 {max}개가 열려 있습니다. 먼저 하나를 닫으십시오.',
-      'region.no_abrio':
-        '시뮬레이션한 지역으로 브라우저를 열 수 없었습니다. 변경된 것은 없으며 임시 프로필은 삭제되었습니다.',
-      'region.respuesta_excesiva': '브라우저가 너무 큰 응답을 반환하여 세션을 닫았습니다.',
-      'region.sesion_inexistente': '해당 세션은 더 이상 없습니다.',
       'wsl.no_disponible': '이 컴퓨터에서는 WSL을 사용할 수 없습니다.',
       'wsl.distro_invalida': '해당 배포판이 없거나 열 수 없습니다.',
       'herramientas.ohmyposh_no_instalado':
@@ -1017,24 +1009,6 @@ export const koExtra: TextosParciales = {
       quitadaOk: (nombre: string) => `${nombre}을(를) 제거했습니다.`,
       soloUsuario: '시스템에 설치된 글꼴은 여기서 제거할 수 없습니다.',
     },
-    regionSimulada: {
-      intro:
-        'Chrome 또는 Edge를 임시 프로필로 열어 해당 창에만 다른 언어, 시간대, 위치를 적용합니다. 시간, 지역, Windows 레지스트리는 변경하지 않고, VPN이나 프록시도 사용하지 않으며, 실제 프로필은 건드리지 않습니다. 세션을 닫으면 임시 프로필이 삭제됩니다.',
-      navegador: '브라우저',
-      pais: '국가',
-      url: '시작 주소(선택 사항)',
-      urlAyuda: 'http 또는 https만 가능합니다. 비워 두면 빈 페이지가 열립니다.',
-      abrir: '이 지역으로 열기',
-      abriendo: '여는 중…',
-      sinNavegadores: '이 컴퓨터에서 Google Chrome과 Microsoft Edge를 찾을 수 없습니다.',
-      sesiones: '열려 있는 세션',
-      ninguna: '열려 있는 세션이 없습니다.',
-      cerrar: '닫고 프로필 삭제',
-      avisoIp:
-        'IP 주소는 바뀌지 않습니다. IP를 사용하는 사이트에는 실제 위치가 그대로 보입니다. 이를 바꾸려면 VPN이나 Tor가 필요합니다(설명서의 안내 참조).',
-      nota: '시뮬레이션은 비공개 파이프로 브라우저와 통신하며 네트워크 포트를 열지 않습니다.',
-      instalacionUsuario: '사용자별 설치',
-    },
     wsl: {
       intro:
         'WSL을 사용하면 Windows 안에서 Linux 배포판을 쓸 수 있습니다. 여기서 배포판을 확인하고 그중 하나에서 터미널을 열 수 있습니다. WolfCore Dev는 배포판을 설치하거나 Windows 기능을 켜지 않습니다.',
@@ -1439,10 +1413,6 @@ export const koExtra: TextosParciales = {
         '서버의 모든 사용자가 수정할 수 있습니다. 「기타 사용자」에게 쓰기 권한을 주지 마십시오.',
     },
     lista: {
-      regionSimulada: {
-        nombre: '지역 시뮬레이션',
-        descripcion: 'Chrome 또는 Edge를 다른 언어, 시간대, 위치의 임시 프로필로 엽니다.',
-      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux 배포판과 그 안의 터미널.',

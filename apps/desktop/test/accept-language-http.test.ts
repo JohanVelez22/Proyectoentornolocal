@@ -44,8 +44,6 @@ describe('Accept-Language por país', () => {
       expect(p.aceptar.startsWith(p.idioma), p.id).toBe(true);
       expect(p.id).toMatch(/^[A-Z]{2}$/);
       expect(() => new Intl.DateTimeFormat('en', { timeZone: p.zona })).not.toThrow();
-      expect(Math.abs(p.lat)).toBeLessThanOrEqual(90);
-      expect(Math.abs(p.lon)).toBeLessThanOrEqual(180);
     }
     expect(new Set(PAISES_REGION.map((p) => p.id)).size).toBe(PAISES_REGION.length);
   });

@@ -81,16 +81,6 @@ export const nlExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'De back-up is niet door de controle gekomen en is daarom niet opgeslagen. Er is geen eerdere kopie verwijderd.',
       'respaldo_nube.archivo_invalido': 'Dat bestand is geen back-up van WolfCore Dev.',
-      'region.pais_invalido': 'Kies een land uit de lijst.',
-      'region.navegador_no_disponible': 'Die browser is niet geïnstalleerd op deze computer.',
-      'region.url_invalida':
-        'Voer een http- of https-adres in zonder gebruikersnaam en wachtwoord.',
-      'region.limite': 'Er zijn al {max} sessies geopend. Sluit eerst een sessie.',
-      'region.no_abrio':
-        'De browser kon niet worden geopend met de gesimuleerde regio. Er is niets gewijzigd en het tijdelijke profiel is verwijderd.',
-      'region.respuesta_excesiva':
-        'De browser gaf een te groot antwoord terug en de sessie is gesloten.',
-      'region.sesion_inexistente': 'Die sessie bestaat niet meer.',
       'wsl.no_disponible': 'WSL is niet beschikbaar op deze computer.',
       'wsl.distro_invalida': 'Die distributie bestaat niet of kan niet worden geopend.',
       'herramientas.ohmyposh_no_instalado':
@@ -1096,24 +1086,6 @@ export const nlExtra: TextosParciales = {
       quitadaOk: (nombre: string) => `${nombre} verwijderd.`,
       soloUsuario: 'Systeembrede lettertypen kunnen hier niet worden verwijderd.',
     },
-    regionSimulada: {
-      intro:
-        'Opent Chrome of Edge in een tijdelijk profiel met een andere taal, tijdzone en locatie, alleen voor dat venster. De klok, de regio en het Windows-register blijven ongewijzigd, er wordt geen vpn of proxy gebruikt en uw echte profiel wordt niet aangeraakt: bij het sluiten van de sessie wordt het tijdelijke profiel verwijderd.',
-      navegador: 'Browser',
-      pais: 'Land',
-      url: 'Beginadres (optioneel)',
-      urlAyuda: 'Alleen http of https. Leeg opent een lege pagina.',
-      abrir: 'Openen met deze regio',
-      abriendo: 'Openen…',
-      sinNavegadores: 'Op deze computer is noch Google Chrome noch Microsoft Edge gevonden.',
-      sesiones: 'Geopende sessies',
-      ninguna: 'Er zijn geen geopende sessies.',
-      cerrar: 'Sluiten en profiel verwijderen',
-      avisoIp:
-        'Uw IP-adres verandert hierdoor niet: sites die het gebruiken, blijven uw echte locatie zien. Daarvoor is een vpn of Tor nodig (handleiding in het handboek).',
-      nota: 'De simulatie communiceert met de browser via een privépijp: er wordt geen netwerkpoort geopend.',
-      instalacionUsuario: 'Installatie per gebruiker',
-    },
     wsl: {
       intro:
         'Met WSL gebruikt u Linux-distributies binnen Windows. Hier ziet u ze en opent u een terminal in een ervan. WolfCore Dev installeert geen distributies en schakelt geen Windows-onderdelen in.',
@@ -1526,11 +1498,6 @@ export const nlExtra: TextosParciales = {
         'Elke gebruiker op de server kan het wijzigen: geef «anderen» liever geen schrijfrechten.',
     },
     lista: {
-      regionSimulada: {
-        nombre: 'Regio simuleren',
-        descripcion:
-          'Chrome of Edge met een andere taal, tijdzone en locatie in een tijdelijk profiel.',
-      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux-distributies en een terminal erin.',

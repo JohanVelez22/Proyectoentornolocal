@@ -78,15 +78,6 @@ export const idExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'Cadangan tidak lolos verifikasi sehingga tidak disimpan. Tidak ada salinan sebelumnya yang dihapus.',
       'respaldo_nube.archivo_invalido': 'Berkas itu bukan cadangan WolfCore Dev.',
-      'region.pais_invalido': 'Pilih negara dari daftar.',
-      'region.navegador_no_disponible': 'Peramban itu tidak terpasang di komputer ini.',
-      'region.url_invalida': 'Masukkan alamat http atau https tanpa nama pengguna dan kata sandi.',
-      'region.limite': 'Sudah ada {max} sesi yang terbuka. Tutup salah satunya terlebih dahulu.',
-      'region.no_abrio':
-        'Peramban tidak dapat dibuka dengan wilayah simulasi. Tidak ada yang diubah dan profil sementara telah dihapus.',
-      'region.respuesta_excesiva':
-        'Peramban mengembalikan respons yang terlalu besar dan sesi ditutup.',
-      'region.sesion_inexistente': 'Sesi itu sudah tidak ada.',
       'wsl.no_disponible': 'WSL tidak tersedia di komputer ini.',
       'wsl.distro_invalida': 'Distribusi itu tidak ada atau tidak dapat dibuka.',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh belum terpasang: pasang terlebih dahulu.',
@@ -1033,24 +1024,6 @@ export const idExtra: TextosParciales = {
       quitadaOk: (nombre: string) => `${nombre} dihapus.`,
       soloUsuario: 'Font yang terpasang di sistem tidak dapat dihapus dari sini.',
     },
-    regionSimulada: {
-      intro:
-        'Membuka Chrome atau Edge di profil sementara dengan bahasa, zona waktu, dan lokasi lain, hanya untuk jendela itu. Tidak mengubah jam, wilayah, atau registri Windows, tidak memakai VPN maupun proxy, dan tidak menyentuh profil asli Anda: saat sesi ditutup, profil sementara dihapus.',
-      navegador: 'Peramban',
-      pais: 'Negara',
-      url: 'Alamat awal (opsional)',
-      urlAyuda: 'Hanya http atau https. Jika kosong, halaman kosong dibuka.',
-      abrir: 'Buka dengan wilayah ini',
-      abriendo: 'Membuka…',
-      sinNavegadores: 'Google Chrome maupun Microsoft Edge tidak ditemukan di komputer ini.',
-      sesiones: 'Sesi terbuka',
-      ninguna: 'Tidak ada sesi yang terbuka.',
-      cerrar: 'Tutup dan hapus profil',
-      avisoIp:
-        'Ini tidak mengubah alamat IP Anda: situs yang memakainya tetap melihat lokasi asli Anda. Untuk itu diperlukan VPN atau Tor (panduan ada di manual).',
-      nota: 'Simulasi berkomunikasi dengan peramban lewat pipa privat: tidak membuka port jaringan apa pun.',
-      instalacionUsuario: 'Pemasangan per pengguna',
-    },
     wsl: {
       intro:
         'WSL memungkinkan Anda memakai distribusi Linux di dalam Windows. Di sini Anda dapat melihatnya dan membuka terminal di salah satunya. WolfCore Dev tidak memasang distribusi dan tidak mengaktifkan fitur Windows.',
@@ -1459,11 +1432,6 @@ export const idExtra: TextosParciales = {
         'Pengguna mana pun di server dapat mengubahnya: hindari memberi izin tulis kepada «lainnya».',
     },
     lista: {
-      regionSimulada: {
-        nombre: 'Simulasi wilayah',
-        descripcion:
-          'Chrome atau Edge dengan bahasa, zona waktu, dan lokasi lain di profil sementara.',
-      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Distribusi Linux dan terminal di dalamnya.',

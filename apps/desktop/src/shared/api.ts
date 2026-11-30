@@ -67,8 +67,6 @@ import type {
   EstadoPolitica,
   EdicionWindows,
   ResultadoWsl,
-  EstadoRegion,
-  SesionRegion,
   IdPerfilPowerShell,
   AccionOhMyPosh,
   VistaOhMyPosh,
@@ -1885,16 +1883,6 @@ export interface ApiEntorno {
     wslEstado(): Promise<ResultadoWsl>;
     /** Abre la terminal externa configurada dentro de una distribución de la lista (no interna). */
     wslAbrir(distro: string): Promise<void>;
-    /** Simular región (F11): navegadores instalados y sesiones abiertas (perfiles temporales). */
-    regionEstado(): Promise<EstadoRegion>;
-    /** Abre Chrome o Edge en un perfil temporal con el idioma, la zona y la ubicación del país. */
-    regionAbrir(datos: {
-      navegador: 'chrome' | 'edge';
-      pais: string;
-      url?: string;
-    }): Promise<SesionRegion>;
-    /** Cierra la sesión y borra su perfil temporal. */
-    regionCerrar(id: string): Promise<void>;
     /** Oh My Posh guiado (F6): programa instalado, perfiles de PowerShell y fuente Nerd Font. Solo lee. */
     ohMyPoshEstado(): Promise<EstadoOhMyPosh>;
     /**
@@ -2717,9 +2705,6 @@ export const RUTAS_IPC = [
   'herramientas.edicionWindows',
   'herramientas.wslEstado',
   'herramientas.wslAbrir',
-  'herramientas.regionEstado',
-  'herramientas.regionAbrir',
-  'herramientas.regionCerrar',
   'herramientas.ohMyPoshEstado',
   'herramientas.ohMyPoshInstalar',
   'herramientas.ohMyPoshVista',

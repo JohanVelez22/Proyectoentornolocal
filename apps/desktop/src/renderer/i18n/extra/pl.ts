@@ -86,15 +86,6 @@ export const plExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'Kopia zapasowa nie przeszła weryfikacji, więc jej nie zapisano. Żadna wcześniejsza kopia nie została usunięta.',
       'respaldo_nube.archivo_invalido': 'Ten plik nie jest kopią zapasową WolfCore Dev.',
-      'region.pais_invalido': 'Proszę wybrać kraj z listy.',
-      'region.navegador_no_disponible': 'Ta przeglądarka nie jest zainstalowana na tym komputerze.',
-      'region.url_invalida': 'Proszę wpisać adres http lub https bez nazwy użytkownika i hasła.',
-      'region.limite': 'Otwartych jest już {max} sesji. Proszę najpierw zamknąć jedną z nich.',
-      'region.no_abrio':
-        'Nie udało się otworzyć przeglądarki z symulowanym regionem. Nic nie zmieniono, a profil tymczasowy został usunięty.',
-      'region.respuesta_excesiva':
-        'Przeglądarka zwróciła zbyt dużą odpowiedź i sesja została zamknięta.',
-      'region.sesion_inexistente': 'Ta sesja już nie istnieje.',
       'wsl.no_disponible': 'WSL nie jest dostępny na tym komputerze.',
       'wsl.distro_invalida': 'Ta dystrybucja nie istnieje lub nie można jej otworzyć.',
       'herramientas.ohmyposh_no_instalado':
@@ -1076,24 +1067,6 @@ export const plExtra: TextosParciales = {
       quitadaOk: (nombre: string) => `Usunięto ${nombre}.`,
       soloUsuario: 'Czcionek zainstalowanych w systemie nie można stąd usunąć.',
     },
-    regionSimulada: {
-      intro:
-        'Otwiera Chrome lub Edge w profilu tymczasowym z innym językiem, strefą czasową i lokalizacją, tylko dla tego okna. Nie zmienia godziny, regionu ani rejestru systemu Windows, nie używa VPN ani serwerów proxy i nie dotyka Pańskiego prawdziwego profilu: po zamknięciu sesji profil tymczasowy jest usuwany.',
-      navegador: 'Przeglądarka',
-      pais: 'Kraj',
-      url: 'Adres początkowy (opcjonalnie)',
-      urlAyuda: 'Tylko http lub https. Puste pole otwiera pustą stronę.',
-      abrir: 'Otwórz z tym regionem',
-      abriendo: 'Otwieranie…',
-      sinNavegadores: 'Na tym komputerze nie znaleziono ani Google Chrome, ani Microsoft Edge.',
-      sesiones: 'Otwarte sesje',
-      ninguna: 'Brak otwartych sesji.',
-      cerrar: 'Zamknij i usuń profil',
-      avisoIp:
-        'To nie zmienia Pańskiego adresu IP: witryny, które go używają, nadal zobaczą prawdziwą lokalizację. Potrzebny byłby do tego VPN lub Tor (przewodnik w podręczniku).',
-      nota: 'Symulacja komunikuje się z przeglądarką przez prywatny potok: nie otwiera żadnego portu sieciowego.',
-      instalacionUsuario: 'Instalacja dla użytkownika',
-    },
     wsl: {
       intro:
         'WSL pozwala używać dystrybucji Linuksa wewnątrz systemu Windows. Tutaj może Pan je zobaczyć i otworzyć terminal w jednej z nich. WolfCore Dev nie instaluje dystrybucji ani nie włącza funkcji systemu Windows.',
@@ -1506,11 +1479,6 @@ export const plExtra: TextosParciales = {
         'Dowolny użytkownik serwera mógłby go zmienić: lepiej nie nadawać zapisu grupie „inni”.',
     },
     lista: {
-      regionSimulada: {
-        nombre: 'Symulacja regionu',
-        descripcion:
-          'Chrome lub Edge z innym językiem, strefą czasową i lokalizacją w profilu tymczasowym.',
-      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Dystrybucje Linuksa i terminal wewnątrz nich.',

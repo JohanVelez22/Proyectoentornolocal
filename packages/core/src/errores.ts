@@ -383,14 +383,6 @@ export const PARAMETROS_ERROR = {
   // F12: WSL
   'wsl.no_disponible': [],
   'wsl.distro_invalida': [],
-  // F11: simular región
-  'region.pais_invalido': [],
-  'region.navegador_no_disponible': [],
-  'region.url_invalida': [],
-  'region.limite': ['max'],
-  'region.no_abrio': [],
-  'region.sesion_inexistente': [],
-  'region.respuesta_excesiva': [],
   'terminal.invalida': [],
   'terminal.powershell_restringido': [],
   // proyectos

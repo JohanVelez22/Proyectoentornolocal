@@ -98,22 +98,16 @@ Hay **26 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 - **Qué debe saber:** una vez escrito, **cada terminal de PowerShell que abra ejecutará `oh-my-posh.exe`** al arrancar. WolfCore Dev nunca ejecuta su perfil, pero su PowerShell sí lo hará. Por eso, justo antes de escribir se vuelve a comprobar el programa; si cambió desde que se instaló, la pantalla muestra un aviso en rojo y no se escribe nada.
 - **Fuente:** los iconos necesitan una Nerd Font. La pantalla solo detecta si hay una y explica cómo instalarla por usuario; no instala fuentes.
 
-### Simular región (Red)
+### Cambiar su dirección IP (Red)
 
-**Herramientas → Red → Simular región** abre Google Chrome o Microsoft Edge (los que ya estén instalados) con otro idioma, otra zona horaria y otra ubicación, **solo para esa ventana del navegador**.
-
-- **Perfil temporal propio:** cada sesión usa una carpeta nueva dentro de la carpeta temporal de WolfCore Dev (`tmp\region-…`). **Nunca se usa ni se toca su perfil real** (sus pestañas, contraseñas y cookies no aparecen). Al pulsar **Cerrar y borrar el perfil**, o al cerrar usted el navegador, o al cerrar WolfCore Dev, esa carpeta se borra. Si la aplicación se cerrara de golpe, la siguiente vez que abra la pantalla se barren los perfiles que hayan quedado.
-- **Qué cambia en esa ventana:** el idioma de la interfaz del navegador (`--lang`), el encabezado `Accept-Language`, la zona horaria y la geolocalización que ven las páginas. Para aplicarlo, WolfCore Dev usa el protocolo de depuración del navegador (CDP) por una **tubería privada** (`--remote-debugging-pipe`): no se abre ningún puerto de red ni archivo de puerto. La geolocalización es una ubicación fija aproximada de la capital del país elegido, solo para esa ventana.
-- **Qué NO cambia:** la hora, la zona horaria, la región ni el registro de Windows; ninguna otra ventana ni otro perfil del navegador. No usa VPN ni proxies. **Tampoco cambia su dirección IP:** los sitios que la usan seguirán viendo su ubicación real.
-- **Se revierte con un clic:** cerrar la sesión borra el perfil y no queda nada que deshacer. Hay un máximo de tres sesiones a la vez.
-- **Cliente HTTP:** en **Cabeceras** hay un selector «Idioma por país (Accept-Language)» que escribe (o reemplaza) el encabezado `Accept-Language` de la petición con el valor del país elegido.
+WolfCore Dev ya no incluye «Simular región». El selector «Idioma por país (Accept-Language)» del Cliente HTTP (pestaña **Cabeceras**) sigue escribiendo o reemplazando el encabezado `Accept-Language` de la petición con el valor del país elegido.
 
 #### Guía corta: cambiar de verdad su dirección IP (Proton VPN gratis o Tor)
 
 WolfCore Dev **no integra ninguna VPN ni Tor**: es una guía para que la haga usted por su cuenta y bajo su responsabilidad.
 
-- **Proton VPN (plan gratuito):** cree una cuenta en protonvpn.com, descargue la aplicación para Windows desde ese sitio, inicie sesión y conéctese a uno de los países del plan gratuito. Mientras esté conectada, **todo el equipo** sale por esa red; desconéctela al terminar. Después puede abrir **Simular región** con el mismo país para que el idioma, la zona horaria y la ubicación del navegador coincidan con la IP.
-- **Tor:** descargue el Navegador Tor desde torproject.org y úselo solo para navegar. No lo combine con «Simular región» (Tor Browser ya uniformiza idioma y zona horaria) ni con sesiones en las que inicie sesión con su cuenta.
+- **Proton VPN (plan gratuito):** cree una cuenta en protonvpn.com, descargue la aplicación para Windows desde ese sitio, inicie sesión y conéctese a uno de los países del plan gratuito. Mientras esté conectada, **todo el equipo** sale por esa red; desconéctela al terminar.
+- **Tor:** descargue el Navegador Tor desde torproject.org y úselo solo para navegar. No lo combine con sesiones en las que inicie sesión con su cuenta.
 - **Precauciones:** use siempre las páginas oficiales, no instale VPN «gratuitas» de origen dudoso, recuerde que una VPN o Tor pueden infringir los términos de algunos servicios y que no conviene probar pagos reales ni cuentas de producción así.
 
 ### WSL (Sistema)

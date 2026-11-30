@@ -32,16 +32,7 @@ export type TarjetaConPestanas = keyof typeof PESTANAS_TARJETA;
  */
 export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]> = {
   codigo: ['editor', 'buscar', 'comparar', 'regex', 'json', 'markdown'],
-  red: [
-    'clienteHttp',
-    'puertos',
-    'websocket',
-    'certificados',
-    'compartir',
-    'miRed',
-    'regionSimulada',
-    'guias',
-  ],
+  red: ['clienteHttp', 'puertos', 'websocket', 'certificados', 'compartir', 'miRed', 'guias'],
   seguridad: ['contrasenas', 'cripto', 'entorno'],
   archivos: [
     'imagenes',

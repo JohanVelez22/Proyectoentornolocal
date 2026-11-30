@@ -82,16 +82,6 @@ export const deExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'Das Backup hat die Prüfung nicht bestanden und wurde deshalb nicht gespeichert. Es wurde keine frühere Kopie gelöscht.',
       'respaldo_nube.archivo_invalido': 'Diese Datei ist kein WolfCore-Dev-Backup.',
-      'region.pais_invalido': 'Wählen Sie ein Land aus der Liste.',
-      'region.navegador_no_disponible': 'Dieser Browser ist auf diesem Computer nicht installiert.',
-      'region.url_invalida':
-        'Geben Sie eine http- oder https-Adresse ohne Benutzernamen und Kennwort ein.',
-      'region.limite': 'Es sind bereits {max} Sitzungen geöffnet. Schließen Sie zuerst eine.',
-      'region.no_abrio':
-        'Der Browser konnte mit der simulierten Region nicht geöffnet werden. Es wurde nichts geändert und das temporäre Profil wurde gelöscht.',
-      'region.respuesta_excesiva':
-        'Der Browser hat eine zu große Antwort geliefert und die Sitzung wurde geschlossen.',
-      'region.sesion_inexistente': 'Diese Sitzung existiert nicht mehr.',
       'wsl.no_disponible': 'WSL ist auf diesem Computer nicht verfügbar.',
       'wsl.distro_invalida': 'Diese Distribution existiert nicht oder kann nicht geöffnet werden.',
       'herramientas.ohmyposh_no_instalado':
@@ -1113,24 +1103,6 @@ export const deExtra: TextosParciales = {
       quitadaOk: (nombre: string) => `${nombre} entfernt.`,
       soloUsuario: 'Systemweit installierte Schriften lassen sich hier nicht entfernen.',
     },
-    regionSimulada: {
-      intro:
-        'Öffnet Chrome oder Edge in einem temporären Profil mit anderer Sprache, anderer Zeitzone und anderem Standort, nur für dieses Fenster. Uhrzeit, Region und Windows-Registrierung bleiben unverändert, es werden weder VPN noch Proxys verwendet, und Ihr echtes Profil wird nicht berührt: Beim Schließen der Sitzung wird das temporäre Profil gelöscht.',
-      navegador: 'Browser',
-      pais: 'Land',
-      url: 'Startadresse (optional)',
-      urlAyuda: 'Nur http oder https. Leer öffnet eine leere Seite.',
-      abrir: 'Mit dieser Region öffnen',
-      abriendo: 'Wird geöffnet…',
-      sinNavegadores: 'Auf diesem Computer wurde weder Google Chrome noch Microsoft Edge gefunden.',
-      sesiones: 'Offene Sitzungen',
-      ninguna: 'Es sind keine Sitzungen geöffnet.',
-      cerrar: 'Schließen und Profil löschen',
-      avisoIp:
-        'Ihre IP-Adresse ändert sich dadurch nicht: Websites, die sie auswerten, sehen weiterhin Ihren echten Standort. Dafür wäre ein VPN oder Tor nötig (Anleitung im Handbuch).',
-      nota: 'Die Simulation kommuniziert über eine private Pipe mit dem Browser: Es wird kein Netzwerk-Port geöffnet.',
-      instalacionUsuario: 'Installation pro Benutzer',
-    },
     wsl: {
       intro:
         'WSL ermöglicht Linux-Distributionen unter Windows. Hier sehen Sie sie und können ein Terminal in einer davon öffnen. WolfCore Dev installiert keine Distributionen und aktiviert keine Windows-Features.',
@@ -1549,11 +1521,6 @@ export const deExtra: TextosParciales = {
         'Jeder Benutzer des Servers könnte die Datei ändern: Vermeiden Sie Schreibrechte für „Andere“.',
     },
     lista: {
-      regionSimulada: {
-        nombre: 'Region simulieren',
-        descripcion:
-          'Chrome oder Edge mit anderer Sprache, Zeitzone und anderem Standort in einem temporären Profil.',
-      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux-Distributionen und ein Terminal darin.',

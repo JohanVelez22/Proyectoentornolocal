@@ -67,7 +67,6 @@ import {
 } from './firewallCambiosWin';
 import { listarWsl, type ResultadoWsl } from './wslWin';
 import { leerEdicionWindows, type EdicionWindows } from './edicionWin';
-import { navegadoresRegionWindows } from './navegadoresRegionWin';
 import { crearLanzadorOculto, type LanzadorOculto } from './lanzarOculto';
 import { interpretarNetstatTodos, interpretarTasklist, interpretarTasklistTodos } from './netstat';
 import { aBase64, codificarPowerShell, PathUsuarioWindows } from './pathUsuarioWin';
@@ -173,7 +172,6 @@ import type {
   ResultadoVaciadoProceso,
   ProcesoUsuario,
   NavegadorLimpieza,
-  NavegadorRegion,
   RutasCategoriaLimpieza,
   Ejecutor,
   IdCatalogo,
@@ -1300,11 +1298,6 @@ export class PlataformaWindows implements PlataformaCompleta {
   /** Edición de Windows (solo lectura de `EditionID`, sin administrador). */
   edicionWindows(): Promise<EdicionWindows | null> {
     return leerEdicionWindows(this.entorno);
-  }
-
-  /** Chrome y Edge instalados (solo mira archivos en rutas conocidas). */
-  async navegadoresRegion(): Promise<NavegadorRegion[]> {
-    return navegadoresRegionWindows(this.entorno, this.existeRuta);
   }
 
   async unidadesLocales(): Promise<UnidadDisco[]> {
