@@ -2773,14 +2773,14 @@ export const uk: TextosParciales = {
       elegir: 'Обрати папку',
       manual: 'Додати без рецепта (ручне налаштування)',
       yaEsProyecto: (nombre: string) => `Ця папка вже є проєктом ${nombre}.`,
-      vigilarTitulo: 'Папка під наглядом',
+      vigilarTitulo: 'Папка з вашими проєктами',
       vigilarTexto:
-        'WolfCore Dev сповіщає, коли з’являється нова папка, схожа на проєкт. Також сюди клонуються репозиторії.',
+        'Виберіть папку, де ви зберігаєте проєкти, наприклад C:\\Projects. WolfCore Dev повідомить, коли з’явиться новий, і клонує туди репозиторії.',
       vigilando: (carpeta: string) => `Під наглядом: ${carpeta}`,
       sinVigilar: 'Жодна папка не перебуває під наглядом.',
-      vigilar: 'Обрати папку для нагляду',
+      vigilar: 'Вибрати папку',
       cambiarVigilada: 'Змінити',
-      dejarDeVigilar: 'Припинити нагляд',
+      dejarDeVigilar: 'Не стежити',
     },
     asistente: {
       titulo: (nombre: string) => `Підготувати ${nombre}`,

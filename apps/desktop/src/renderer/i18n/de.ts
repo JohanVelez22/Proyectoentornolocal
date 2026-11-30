@@ -2862,14 +2862,14 @@ export const de: TextosParciales = {
       elegir: 'Ordner wählen',
       manual: 'Ohne Rezept hinzufügen (manuelle Konfiguration)',
       yaEsProyecto: (nombre: string) => `Dieser Ordner ist bereits das Projekt ${nombre}.`,
-      vigilarTitulo: 'Überwachter Ordner',
+      vigilarTitulo: 'Ihr Projektordner',
       vigilarTexto:
-        'WolfCore Dev informiert Sie, wenn ein neuer Ordner erscheint, der wie ein Projekt aussieht. Dort werden auch Repositories geklont.',
+        'Wählen Sie den Ordner, in dem Sie Ihre Projekte ablegen, zum Beispiel C:\\Projekte. WolfCore Dev meldet sich, wenn ein neues erscheint, und klont dort auch Repositories.',
       vigilando: (carpeta: string) => `Überwacht ${carpeta}`,
       sinVigilar: 'Kein Ordner wird überwacht.',
-      vigilar: 'Zu überwachenden Ordner wählen',
+      vigilar: 'Ordner wählen',
       cambiarVigilada: 'Ändern',
-      dejarDeVigilar: 'Überwachung beenden',
+      dejarDeVigilar: 'Nicht mehr überwachen',
     },
     asistente: {
       titulo: (nombre: string) => `${nombre} vorbereiten`,

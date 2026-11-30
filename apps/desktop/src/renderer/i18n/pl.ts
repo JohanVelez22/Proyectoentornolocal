@@ -2842,14 +2842,14 @@ export const pl: TextosParciales = {
       elegir: 'Wybierz folder',
       manual: 'Dodaj bez receptury (konfiguracja ręczna)',
       yaEsProyecto: (nombre: string) => `Ten folder jest już projektem ${nombre}.`,
-      vigilarTitulo: 'Monitorowany folder',
+      vigilarTitulo: 'Twój folder projektów',
       vigilarTexto:
-        'WolfCore Dev wysyła powiadomienie, gdy pojawi się nowy folder wyglądający jak projekt. To także miejsce, do którego klonowane są repozytoria.',
+        'Wybierz folder, w którym trzymasz projekty, na przykład C:\\Projects. WolfCore Dev powiadomi Cię o nowym projekcie i tam też klonuje repozytoria.',
       vigilando: (carpeta: string) => `Monitorowanie: ${carpeta}`,
       sinVigilar: 'Żaden folder nie jest monitorowany.',
-      vigilar: 'Wybierz folder do monitorowania',
+      vigilar: 'Wybierz folder',
       cambiarVigilada: 'Zmień',
-      dejarDeVigilar: 'Przestań monitorować',
+      dejarDeVigilar: 'Przestań obserwować',
     },
     asistente: {
       titulo: (nombre: string) => `Przygotowanie: ${nombre}`,

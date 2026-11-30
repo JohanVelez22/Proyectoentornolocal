@@ -2789,14 +2789,14 @@ export const ja: TextosParciales = {
       elegir: 'フォルダを選択',
       manual: 'レシピなしで追加（手動設定）',
       yaEsProyecto: (nombre: string) => `このフォルダは既にプロジェクト ${nombre} です。`,
-      vigilarTitulo: '監視フォルダ',
+      vigilarTitulo: 'プロジェクトのフォルダー',
       vigilarTexto:
-        'プロジェクトと思われる新しいフォルダが現れると WolfCore Dev が通知します。リポジトリのクローン先にもなります。',
+        'プロジェクトを置いているフォルダー（例: C:\\Projects）を選んでください。新しいプロジェクトが現れると WolfCore Dev がお知らせし、リポジトリもここにクローンします。',
       vigilando: (carpeta: string) => `監視中: ${carpeta}`,
       sinVigilar: '監視中のフォルダはありません。',
-      vigilar: '監視するフォルダを選択',
+      vigilar: 'フォルダーを選ぶ',
       cambiarVigilada: '変更',
-      dejarDeVigilar: '監視を停止',
+      dejarDeVigilar: '監視をやめる',
     },
     asistente: {
       titulo: (nombre: string) => `${nombre} をセットアップ`,

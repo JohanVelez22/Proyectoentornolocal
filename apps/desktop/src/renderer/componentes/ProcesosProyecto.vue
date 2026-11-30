@@ -268,7 +268,7 @@ function quitar(p: ProcesoProyectoPublico): void {
   <div class="procesos">
     <div class="cabecera">
       <span class="titulo">{{ t.titulo }}</span>
-      <NButton size="tiny" quaternary @click="nuevo">
+      <NButton size="tiny" secondary @click="nuevo">
         <template #icon
           ><NIcon><Add /></NIcon
         ></template>

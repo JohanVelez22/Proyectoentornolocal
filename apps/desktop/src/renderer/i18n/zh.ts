@@ -2517,14 +2517,14 @@ export const zh: TextosParciales = {
       elegir: '选择文件夹',
       manual: '不使用方案直接添加（手动配置）',
       yaEsProyecto: (nombre: string) => `该文件夹已是项目 ${nombre}。`,
-      vigilarTitulo: '监控文件夹',
+      vigilarTitulo: '你的项目文件夹',
       vigilarTexto:
-        '当出现看起来像项目的新文件夹时，WolfCore Dev 会提醒您。克隆的仓库也会默认放在这里。',
+        '选择你存放项目的文件夹，例如 C:\\Projects。出现新项目时 WolfCore Dev 会提醒你，克隆的仓库也会放在这里。',
       vigilando: (carpeta: string) => `正在监控 ${carpeta}`,
       sinVigilar: '尚未监控任何文件夹。',
-      vigilar: '选择要监控的文件夹',
+      vigilar: '选择文件夹',
       cambiarVigilada: '更改',
-      dejarDeVigilar: '停止监控',
+      dejarDeVigilar: '停止监视',
     },
     asistente: {
       titulo: (nombre: string) => `配置 ${nombre}`,

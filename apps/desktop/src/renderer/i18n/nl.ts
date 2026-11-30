@@ -2833,14 +2833,14 @@ export const nl: TextosParciales = {
       elegir: 'Map kiezen',
       manual: 'Toevoegen zonder recept (handmatige configuratie)',
       yaEsProyecto: (nombre: string) => `Die map is al het project ${nombre}.`,
-      vigilarTitulo: 'Bewaakte map',
+      vigilarTitulo: 'Uw projectenmap',
       vigilarTexto:
-        'WolfCore Dev geeft een melding wanneer er een nieuwe map verschijnt die op een project lijkt. Dit is ook de plek waar repositories worden gekloond.',
+        'Kies de map waarin u uw projecten bewaart, bijvoorbeeld C:\\Projects. WolfCore Dev meldt het als er een nieuw bij komt en kloont daar ook repositories.',
       vigilando: (carpeta: string) => `Bewaakt ${carpeta}`,
       sinVigilar: 'Er wordt geen map bewaakt.',
-      vigilar: 'Map kiezen om te bewaken',
+      vigilar: 'Map kiezen',
       cambiarVigilada: 'Wijzigen',
-      dejarDeVigilar: 'Stoppen met bewaken',
+      dejarDeVigilar: 'Niet meer bewaken',
     },
     asistente: {
       titulo: (nombre: string) => `${nombre} voorbereiden`,

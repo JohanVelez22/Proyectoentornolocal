@@ -128,12 +128,7 @@ function abrirRemoto(): void {
     </NTooltip>
     <NTooltip v-if="remotoWeb">
       <template #trigger>
-        <NButton
-          size="tiny"
-          quaternary
-          :aria-label="tt.abrirRemoto(remotoWeb)"
-          @click="abrirRemoto"
-        >
+        <NButton size="tiny" secondary :aria-label="tt.abrirRemoto(remotoWeb)" @click="abrirRemoto">
           <template #icon
             ><NIcon><LogoGithub /></NIcon
           ></template>

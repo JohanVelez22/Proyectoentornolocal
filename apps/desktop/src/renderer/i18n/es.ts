@@ -3490,14 +3490,14 @@ export const es = {
       elegir: 'Elegir carpeta',
       manual: 'Agregar sin receta (configuración manual)',
       yaEsProyecto: (nombre: string) => `Esa carpeta ya es el proyecto ${nombre}.`,
-      vigilarTitulo: 'Carpeta vigilada',
+      vigilarTitulo: 'Su carpeta de proyectos',
       vigilarTexto:
-        'WolfCore Dev avisa cuando aparece una carpeta nueva que parece un proyecto. También es donde se clonan los repositorios.',
+        'Elija la carpeta donde guarda sus proyectos, por ejemplo C:\\Proyectos. WolfCore Dev le avisa cuando aparece uno nuevo y ahí también clona los repositorios.',
       vigilando: (carpeta: string) => `Vigilando ${carpeta}`,
       sinVigilar: 'No se vigila ninguna carpeta.',
-      vigilar: 'Elegir carpeta a vigilar',
+      vigilar: 'Elegir carpeta',
       cambiarVigilada: 'Cambiar',
-      dejarDeVigilar: 'Dejar de vigilar',
+      dejarDeVigilar: 'Dejar de avisar',
     },
     asistente: {
       titulo: (nombre: string) => `Preparar ${nombre}`,

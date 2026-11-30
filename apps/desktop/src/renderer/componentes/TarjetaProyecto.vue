@@ -715,7 +715,7 @@ function abrirCarpeta(): void {
         <NButton
           v-if="receta.estado !== 'inactiva'"
           size="tiny"
-          quaternary
+          secondary
           @click="emit('verPreparacion', sitio)"
         >
           {{ tp.tarjeta.verPreparacion }}

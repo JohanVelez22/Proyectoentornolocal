@@ -2809,14 +2809,14 @@ export const it: TextosParciales = {
       elegir: 'Scegli cartella',
       manual: 'Aggiungi senza ricetta (configurazione manuale)',
       yaEsProyecto: (nombre: string) => `Questa cartella è già il progetto ${nombre}.`,
-      vigilarTitulo: 'Cartella monitorata',
+      vigilarTitulo: 'La tua cartella dei progetti',
       vigilarTexto:
-        'WolfCore Dev avvisa quando compare una nuova cartella che sembra un progetto. È anche la cartella in cui vengono clonati i repository.',
+        'Scegli la cartella in cui tieni i tuoi progetti, ad esempio C:\\Progetti. WolfCore Dev ti avvisa quando ne compare uno nuovo e lì clona anche i repository.',
       vigilando: (carpeta: string) => `Monitoraggio di ${carpeta}`,
       sinVigilar: 'Nessuna cartella monitorata.',
-      vigilar: 'Scegli cartella da monitorare',
+      vigilar: 'Scegli cartella',
       cambiarVigilada: 'Cambia',
-      dejarDeVigilar: 'Interrompi monitoraggio',
+      dejarDeVigilar: 'Smetti di monitorare',
     },
     asistente: {
       titulo: (nombre: string) => `Prepara ${nombre}`,

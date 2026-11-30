@@ -2782,14 +2782,14 @@ export const ru: TextosParciales = {
       elegir: 'Выбрать папку',
       manual: 'Добавить без рецепта (ручная настройка)',
       yaEsProyecto: (nombre: string) => `Эта папка уже является проектом ${nombre}.`,
-      vigilarTitulo: 'Отслеживаемая папка',
+      vigilarTitulo: 'Папка с вашими проектами',
       vigilarTexto:
-        'WolfCore Dev уведомляет, когда появляется новая папка, похожая на проект. Сюда же клонируются репозитории.',
+        'Выберите папку, где вы храните проекты, например C:\\Projects. WolfCore Dev сообщит, когда появится новый, и клонирует туда репозитории.',
       vigilando: (carpeta: string) => `Отслеживается ${carpeta}`,
       sinVigilar: 'Ни одна папка не отслеживается.',
-      vigilar: 'Выбрать папку для отслеживания',
+      vigilar: 'Выбрать папку',
       cambiarVigilada: 'Изменить',
-      dejarDeVigilar: 'Прекратить отслеживание',
+      dejarDeVigilar: 'Не отслеживать',
     },
     asistente: {
       titulo: (nombre: string) => `Подготовка ${nombre}`,

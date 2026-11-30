@@ -3496,14 +3496,14 @@ export const pt: Textos = {
       elegir: 'Escolher pasta',
       manual: 'Adicionar sem receita (configuração manual)',
       yaEsProyecto: (nombre: string) => `Essa pasta já é o projeto ${nombre}.`,
-      vigilarTitulo: 'Pasta monitorada',
+      vigilarTitulo: 'Sua pasta de projetos',
       vigilarTexto:
-        'O WolfCore Dev avisa quando aparece uma pasta nova que parece um projeto. É também onde os repositórios são clonados.',
+        'Escolha a pasta onde guarda seus projetos, por exemplo C:\\Projetos. O WolfCore Dev avisa quando aparece um novo e também clona os repositórios ali.',
       vigilando: (carpeta: string) => `Monitorando ${carpeta}`,
       sinVigilar: 'Nenhuma pasta está sendo monitorada.',
-      vigilar: 'Escolher pasta a monitorar',
+      vigilar: 'Escolher pasta',
       cambiarVigilada: 'Trocar',
-      dejarDeVigilar: 'Parar de monitorar',
+      dejarDeVigilar: 'Parar de avisar',
     },
     asistente: {
       titulo: (nombre: string) => `Preparar ${nombre}`,
