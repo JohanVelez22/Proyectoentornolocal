@@ -93,17 +93,21 @@ async function anadir(): Promise<void> {
       <article class="opcion" data-testid="guia-openrouter">
         <h4>OpenRouter</h4>
         <p>{{ t.openrouter }}</p>
-        <NButton size="small" secondary @click="emit('plantilla', 'OpenRouter')">{{
-          t.plantilla
-        }}</NButton>
+        <div class="acciones">
+          <NButton size="small" secondary @click="emit('plantilla', 'OpenRouter')">{{
+            t.plantilla
+          }}</NButton>
+        </div>
       </article>
 
       <article class="opcion" data-testid="guia-nvidia">
         <h4>NVIDIA</h4>
         <p>{{ t.nvidia }}</p>
-        <NButton size="small" secondary @click="emit('plantilla', 'NVIDIA')">{{
-          t.plantilla
-        }}</NButton>
+        <div class="acciones">
+          <NButton size="small" secondary @click="emit('plantilla', 'NVIDIA')">{{
+            t.plantilla
+          }}</NButton>
+        </div>
       </article>
 
       <article class="opcion" data-testid="guia-omniroute">

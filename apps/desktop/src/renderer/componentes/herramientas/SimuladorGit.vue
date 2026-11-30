@@ -299,7 +299,9 @@ h3 {
   font-size: var(--wc-texto-sm);
 }
 .lienzo {
+  --sim-fondo: #fff;
   overflow-x: auto;
+  background: var(--sim-fondo);
   padding: var(--wc-esp-2);
   border: 1px solid rgba(128, 128, 128, 0.25);
   border-radius: var(--wc-radio-md);
@@ -321,16 +323,25 @@ h3 {
   stroke-width: 4;
 }
 .id {
+  paint-order: stroke;
+  stroke: var(--sim-fondo);
+  stroke-width: 4px;
   fill: currentColor;
   font-family: var(--fuente-mono);
   font-size: 12px;
 }
 .msg {
+  paint-order: stroke;
+  stroke: var(--sim-fondo);
+  stroke-width: 4px;
   fill: currentColor;
   font-size: 12px;
   opacity: 0.85;
 }
 .etiqueta {
+  paint-order: stroke;
+  stroke: var(--sim-fondo);
+  stroke-width: 4px;
   fill: var(--texto-enlace);
   font-size: 12px;
   font-weight: 600;
@@ -345,5 +356,8 @@ h3 {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+:global(:root[data-tema='oscuro']) .lienzo {
+  --sim-fondo: #1b1c22;
 }
 </style>

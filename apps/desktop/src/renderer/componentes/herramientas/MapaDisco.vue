@@ -208,7 +208,10 @@ const hayAlgo = computed(() => bloques.value.length > 0);
         :key="`${b.nivel}-${b.nodo.id}`"
         type="button"
         class="bloque"
-        :class="[`n${b.nivel}`, { activo: foco?.id === b.nodo.id }]"
+        :class="[
+          `n${b.nivel}`,
+          { activo: foco?.id === b.nodo.id, grupo: b.nodo.tipo === 'carpeta' && b.nivel === 0 },
+        ]"
         :style="{
           ...estiloBloque(b),
           background: colorDe(b.nodo, b.grupo, indices.get(b.grupo) ?? -1),
@@ -355,7 +358,8 @@ const hayAlgo = computed(() => bloques.value.length > 0);
 .bloque.n1 {
   border-color: rgba(255, 255, 255, 0.35);
 }
-.bloque.n0 {
+/* Una carpeta de primer nivel hace de fondo de sus hijos: más oscura. Un archivo suelto, no. */
+.bloque.n0.grupo {
   filter: brightness(0.72);
 }
 .bloque:hover,
