@@ -588,6 +588,18 @@ export class ServicioChat {
 
       let conv: Conversacion;
       if (regenerar) {
+        if (imagenes.length > 0) {
+          // Las imágenes no se guardan: la ventana las reenvía y solo valen si son las de la
+          // última pregunta de esta conversación (mismas en cantidad), nunca las de otra.
+          const previa = await this.d.almacen.obtener(convId!);
+          const pregunta = [...previa.mensajes].reverse().find((m) => m.rol === 'usuario');
+          if ((pregunta?.imagenes ?? 0) !== imagenes.length) {
+            throw new ErrorWolf(
+              'chat.imagen_invalida',
+              'Las imágenes no son las de esta pregunta.',
+            );
+          }
+        }
         conv = await this.d.almacen.quitarUltimoDelAsistente(convId!);
         if (conv.mensajes[conv.mensajes.length - 1]?.rol !== 'usuario') {
           throw new ErrorWolf('chat.mensaje_vacio', 'No hay ninguna pregunta que repetir.');

@@ -686,6 +686,55 @@ describe('Chat: imágenes', () => {
     expect(r.conversacion.mensajes[0]).toMatchObject({ rol: 'usuario', imagenes: 1 });
     expect(texto(m)).not.toContain(PNG.toString('base64'));
   });
+
+  it('reintentar solo acepta las imágenes que tenía la última pregunta guardada (no las de otra conversación)', async () => {
+    const m = montar();
+    const vision = { tipo: 'local', motor: 'ollama', modelo: 'llava:7b' } as const;
+    const conImagen = await m.enviar({ texto: 'mira', imagenes: [imagen(PNG)], seleccion: vision });
+    const sinImagen = await m.enviar({ texto: 'hola', seleccion: vision });
+    const n = m.vistos.length;
+    // A la conversación sin imágenes no se le cuelan las de otra.
+    expect(
+      (
+        await fallo(
+          m.enviar({
+            conversacionId: sinImagen.conversacion.id,
+            texto: '',
+            regenerar: true,
+            imagenes: [imagen(PNG)],
+            seleccion: vision,
+          }),
+        )
+      ).codigo,
+    ).toBe('chat.imagen_invalida');
+    // Ni una cantidad distinta de la guardada.
+    expect(
+      (
+        await fallo(
+          m.enviar({
+            conversacionId: conImagen.conversacion.id,
+            texto: '',
+            regenerar: true,
+            imagenes: [imagen(PNG), imagen(JPEG, 'image/jpeg')],
+            seleccion: vision,
+          }),
+        )
+      ).codigo,
+    ).toBe('chat.imagen_invalida');
+    expect(m.vistos.length).toBe(n);
+    // La conversación sigue entera y libre.
+    expect((await m.almacen.obtener(sinImagen.conversacion.id)).mensajes).toHaveLength(2);
+    // Con la cantidad guardada, sí.
+    const r = await m.enviar({
+      conversacionId: conImagen.conversacion.id,
+      texto: '',
+      regenerar: true,
+      imagenes: [imagen(PNG)],
+      seleccion: vision,
+    });
+    expect(r.conversacion.mensajes[0]).toMatchObject({ rol: 'usuario', imagenes: 1 });
+    expect(m.vistos.length).toBe(n + 1);
+  });
 });
 
 describe('Chat: estado, exportar y conversaciones', () => {
