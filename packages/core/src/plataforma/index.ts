@@ -144,6 +144,7 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'edicionWindows',
   'wslDistribuciones',
   'wslDiagnostico',
+  'abrirCaracteristicasWindows',
   'wslDistribucionesEnLinea',
   'instalarWsl',
   'cambiarEdicionAPro',

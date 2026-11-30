@@ -623,6 +623,14 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return { lista: structuredClone(this.wslFalso), ...this.diagnosticoWslFalso };
   }
 
+  /** Veces que se pidió abrir «Características de Windows» (nunca abre nada). */
+  caracteristicasAbiertas = 0;
+
+  async abrirCaracteristicasWindows(): Promise<boolean> {
+    this.caracteristicasAbiertas++;
+    return true;
+  }
+
   async wslDistribucionesEnLinea(): Promise<DistroWslInstalable[]> {
     return [...this.distrosEnLineaFalsas];
   }

@@ -27,6 +27,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'edicionWindows'
   | 'wslDistribuciones'
   | 'wslDiagnostico'
+  | 'abrirCaracteristicasWindows'
   | 'wslDistribucionesEnLinea'
   | 'instalarWsl'
   | 'cambiarEdicionAPro'
@@ -85,6 +86,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
     reinicioPendiente: 'desconocido',
   }),
   wslDistribucionesEnLinea: async () => [],
+  abrirCaracteristicasWindows: async () => false,
   instalarWsl: async () => ({
     resultado: {
       ok: false,

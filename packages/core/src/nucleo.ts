@@ -3103,6 +3103,11 @@ export class Nucleo {
     return this.wslGuiado().estado();
   }
 
+  /** Abre «Características de Windows» (optionalfeatures.exe); no activa nada por sí mismo. */
+  abrirCaracteristicasWindows(): Promise<boolean> {
+    return this.plataforma.abrirCaracteristicasWindows();
+  }
+
   wslDistrosOfrecidas(): Promise<DistroWslInstalable[]> {
     return this.wslGuiado().distrosOfrecidas();
   }

@@ -405,6 +405,8 @@ export interface CapacidadesPlataforma {
   wslDistribuciones(): Promise<ResultadoWsl>;
   /** WSL guiado (G3s): estado y requisitos sin administrador; lo que no se sabe, «desconocido». */
   wslDiagnostico(): Promise<DiagnosticoWsl>;
+  /** Abre «Características de Windows» (`optionalfeatures.exe` de System32). Sin elevar; false si no se pudo. */
+  abrirCaracteristicasWindows(): Promise<boolean>;
   /** Distribuciones que se ofrecen (lista cerrada, acotada por `wsl --list --online`). */
   wslDistribucionesEnLinea(): Promise<DistroWslInstalable[]>;
   /**

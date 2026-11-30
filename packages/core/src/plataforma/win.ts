@@ -1411,6 +1411,18 @@ export class PlataformaWindows implements PlataformaCompleta {
     });
   }
 
+  /** «Características de Windows»: `optionalfeatures.exe` de System32, ventana propia, sin elevar. */
+  async abrirCaracteristicasWindows(): Promise<boolean> {
+    const ruta = rutaSistema32(this.entorno, 'optionalfeatures.exe');
+    if (!this.existeRuta(ruta)) return false;
+    try {
+      await this.lanzarGui(ruta, [], { cwd: raizSistema(this.entorno), env: this.entorno });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   wslDistribucionesEnLinea(): Promise<DistroWslInstalable[]> {
     return distrosEnLinea({
       entorno: this.entorno,

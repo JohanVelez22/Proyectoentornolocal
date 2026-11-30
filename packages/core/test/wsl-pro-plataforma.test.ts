@@ -181,3 +181,46 @@ describe('punto de restauración y reinicio en Windows', () => {
     expect((await p.cancelarReinicio()).ok).toBe(false);
   });
 });
+
+describe('Características de Windows', () => {
+  it('abre optionalfeatures.exe de System32 por ruta absoluta, sin argumentos y sin elevar', async () => {
+    const lanzados: { cmd: string; args: string[] }[] = [];
+    const llamadas: unknown[] = [];
+    const p = new PlataformaWindows(
+      async (...a) => {
+        llamadas.push(a);
+        return { codigo: 0, stdout: '', stderr: '' };
+      },
+      undefined,
+      {
+        entorno: ENTORNO,
+        existeRuta: () => true,
+        lanzarGui: async (cmd, args) => void lanzados.push({ cmd, args }),
+      },
+    );
+    expect(await p.abrirCaracteristicasWindows()).toBe(true);
+    expect(lanzados).toEqual([
+      { cmd: String.raw`C:\Windows\System32\optionalfeatures.exe`, args: [] },
+    ]);
+    expect(llamadas).toEqual([]);
+  });
+
+  it('si no existe o no se puede lanzar, false y sin lanzar nada', async () => {
+    const lanzados: string[] = [];
+    const sin = new PlataformaWindows(undefined, undefined, {
+      entorno: ENTORNO,
+      existeRuta: () => false,
+      lanzarGui: async (cmd) => void lanzados.push(cmd),
+    });
+    expect(await sin.abrirCaracteristicasWindows()).toBe(false);
+    expect(lanzados).toEqual([]);
+    const falla = new PlataformaWindows(undefined, undefined, {
+      entorno: ENTORNO,
+      existeRuta: () => true,
+      lanzarGui: async () => {
+        throw new Error('no');
+      },
+    });
+    expect(await falla.abrirCaracteristicasWindows()).toBe(false);
+  });
+});
