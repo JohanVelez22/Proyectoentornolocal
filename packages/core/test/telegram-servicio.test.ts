@@ -238,7 +238,7 @@ describe('sondeo', () => {
     await n.svc.detener();
   });
 
-  it('la espera no pasa de 60 s y un 429 respeta lo que pide Telegram', async () => {
+  it('la espera propia no pasa de 60 s y un 429 respeta lo que pide Telegram', async () => {
     const tg = new TelegramFalso();
     tg.fallos = Array.from({ length: 9 }, () => new Error('x'));
     tg.fallos.push(
@@ -251,8 +251,28 @@ describe('sondeo', () => {
     await n.svc.iniciar();
     await hasta(() => tg.escuchando);
     expect(n.esperas.slice(0, 7)).toEqual([1000, 2000, 4000, 8000, 16000, 32000, 60000]);
-    expect(Math.max(...n.esperas)).toBe(60_000);
+    // las esperas propias no pasan de 60 s; el 429 espera lo que pidió Telegram
+    expect(n.esperas.slice(0, 9).every((x) => x <= 60_000)).toBe(true);
+    expect(n.esperas[9]).toBe(200_000);
     expect(n.esperas).toHaveLength(10);
+    await n.svc.detener();
+  });
+
+  it('un 429 respeta el retry_after de Telegram aunque pase de 60 s (el cliente ya lo acota a 3600 s)', async () => {
+    const tg = new TelegramFalso();
+    tg.fallos = [
+      new Response(JSON.stringify({ ok: false, parameters: { retry_after: 200 } }), {
+        status: 429,
+      }),
+      new Response(JSON.stringify({ ok: false, parameters: { retry_after: 3600 } }), {
+        status: 429,
+      }),
+    ];
+    const n = montar({}, tg, { activo: true });
+    n.secreto.valor = TOKEN_PRUEBA;
+    await n.svc.iniciar();
+    await hasta(() => tg.escuchando);
+    expect(n.esperas).toEqual([200_000, 3_600_000]);
     await n.svc.detener();
   });
 

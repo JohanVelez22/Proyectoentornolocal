@@ -163,6 +163,7 @@ export function montar(
       },
     },
     ahora: () => reloj.t,
+    monotono: () => reloj.t,
     preguntar: async (pregunta, o) => {
       asistente.preguntas.push({
         pregunta,

@@ -135,7 +135,10 @@ export interface DepsServicioTelegram {
   /** El texto de un aviso en el idioma de la persona. */
   textoAviso(a: Aviso): TextoAvisoTelegram;
   fetch?: FetchTelegram;
+  /** Hora de pared (ms desde 1970): solo para las fechas del registro y de las solicitudes. */
   ahora?: () => number;
+  /** Reloj monótono (ms): caducidades y límites de frecuencia; no le afectan los saltos de hora. */
+  monotono?: () => number;
   /** Espera `ms` o hasta que se cancele (nunca rechaza). */
   esperar?: (ms: number, senal: AbortSignal) => Promise<void>;
   /** Cambió algo que la interfaz muestra. */
@@ -274,7 +277,7 @@ export class ServicioTelegram {
     this.ordenes = new Ordenes({
       servicios: d.servicios,
       textos: () => d.textos(),
-      ahora: () => this.ahora(),
+      ahora: () => this.monotono(),
       idAleatorio: () => this.idAleatorio(),
       puente: {
         enviar: (t, b) => this.enviarAlChat(t, 'respuesta', b),
@@ -321,8 +324,14 @@ export class ServicioTelegram {
     }
   }
 
+  /** Hora de pared, solo para mostrar fechas. */
   protected ahora(): number {
     return this.d.ahora ? this.d.ahora() : Date.now();
+  }
+
+  /** Reloj monótono para plazos y límites de frecuencia. */
+  protected monotono(): number {
+    return this.d.monotono ? this.d.monotono() : performance.now();
   }
 
   // ---------- estado ----------
@@ -700,7 +709,10 @@ export class ServicioTelegram {
           const s = e.datos?.['segundos'];
           if (typeof s === 'number') ms = Math.max(ms, s * 1000);
         }
-        await esperar(Math.min(ms, ESPERA_MAX_MS), senal);
+        // El tope de 60 s es de nuestra espera creciente; lo que pide Telegram (ya acotado a 3600 s
+        // por el cliente) se respeta entero.
+        const pedido = esErrorWolf(e) && codigo === 'telegram.limite';
+        await esperar(pedido ? ms : Math.min(ms, ESPERA_MAX_MS), senal);
         espera = Math.min(espera * 2, ESPERA_MAX_MS);
       }
     }
@@ -710,7 +722,7 @@ export class ServicioTelegram {
 
   /** ¿Cabe otro mensaje del chat aprobado en el minuto actual? */
   private cabeMensaje(): boolean {
-    const t = this.ahora();
+    const t = this.monotono();
     this.recientes = this.recientes.filter((x) => t - x < 60_000);
     if (this.recientes.length >= MAX_MENSAJES_MINUTO) return false;
     this.recientes.push(t);
@@ -761,7 +773,7 @@ export class ServicioTelegram {
     await this.notificar();
     // Un solo acuse, y solo a quien escribió `/start`: dice qué falta, sin ofrecer nada más. Con
     // límite: alguien que cambie de cuenta sin parar no hace que el bot le responda sin fin.
-    const t = this.ahora();
+    const t = this.monotono();
     this.acuses = this.acuses.filter((x) => t - x < VENTANA_ACUSES_MS);
     if (this.acuses.length >= MAX_ACUSES) return;
     this.acuses.push(t);
@@ -870,7 +882,13 @@ export class ServicioTelegram {
       if (codigo === 'lobo.nube_sin_confirmar') {
         // Primer uso con un modelo en la nube: se avisa de que el texto sale del equipo y solo
         // con el «Sí» se envía (y se recuerda, mientras no cambie de proveedor).
+        // El «Sí» vale para el proveedor avisado: si cambió después, no se hace nada.
+        const proveedorAvisado = this.config.proveedorIa;
         await this.ordenes.confirmaciones.pedir(chatId, t.avisoNube, async () => {
+          if (this.config.proveedorIa !== proveedorAvisado || this.config.chat?.id !== chatId) {
+            await this.enviarAlChat(this.d.textos().caducada, 'respuesta');
+            return;
+          }
           this.config.nubeAceptada = true;
           await this.guardarConfig();
           await this.notificar();
@@ -897,7 +915,7 @@ export class ServicioTelegram {
     const chat = this.config.chat;
     if (!chat || !this.cliente || this.conexion !== 'conectado') return false;
     if (this.config.avisos[a.tipo] !== true) return false;
-    const ahora = this.ahora();
+    const ahora = this.monotono();
     const clave = `${a.tipo}|${String(a.datos['fuente'] ?? '')}`;
     const previo = this.ultimoAviso.get(clave);
     if (previo !== undefined && ahora - previo < ESPERA_AVISO_MISMO_MS) return false;

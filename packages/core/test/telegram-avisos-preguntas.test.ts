@@ -251,6 +251,65 @@ describe('preguntas al asistente', () => {
     await m.svc.detener();
   });
 
+  it('un salto del reloj de pared no caduca ni alarga las confirmaciones: manda el reloj monótono', async () => {
+    const pared = { t: 5_000_000 };
+    const m = montar({ ahora: () => pared.t });
+    await vinculado(m);
+    m.asistente.nube = true;
+    m.tg.escribir(55, 'una pregunta');
+    await hasta(() => m.tg.enviados().length === 3);
+    const sí = ultimo(m).botones[0]!.datos;
+    pared.t += 3_600_000; // el reloj de pared salta una hora (cambio de hora, sincronización)
+    m.reloj.t += 30_000; // pasan 30 s reales
+    await procesado(m, m.tg.pulsar(55, sí));
+    expect(m.asistente.preguntas.at(-1)).toMatchObject({ confirmadoNube: true });
+    await m.svc.detener();
+  });
+
+  it('con el reloj de pared atrasado una confirmación vencida sigue vencida', async () => {
+    const pared = { t: 5_000_000 };
+    const m = montar({ ahora: () => pared.t });
+    await vinculado(m);
+    m.asistente.nube = true;
+    m.tg.escribir(55, 'una pregunta');
+    await hasta(() => m.tg.enviados().length === 3);
+    const sí = ultimo(m).botones[0]!.datos;
+    pared.t -= 3_600_000;
+    m.reloj.t += 60_000;
+    await procesado(m, m.tg.pulsar(55, sí));
+    expect(m.asistente.preguntas.filter((p) => p.confirmadoNube)).toEqual([]);
+    expect(ultimo(m).texto).toBe('CADUCADA');
+    await m.svc.detener();
+  });
+
+  it('el límite de avisos por minuto usa el reloj monótono, no el de pared', async () => {
+    const pared = { t: 5_000_000 };
+    const m = montar({ ahora: () => pared.t });
+    await vinculado(m);
+    expect(await m.svc.avisar(avisoFalso())).toBe(true);
+    pared.t += 3_600_000;
+    expect(await m.svc.avisar(avisoFalso())).toBe(false);
+    m.reloj.t += 61_000;
+    expect(await m.svc.avisar(avisoFalso())).toBe(true);
+    await m.svc.detener();
+  });
+
+  it('el «Sí» del aviso de la nube no vale si cambió el proveedor desde que se pidió', async () => {
+    const m = montar();
+    await vinculado(m);
+    m.asistente.nube = true;
+    await m.svc.configurar({ proveedorIa: 'openrouter' });
+    m.tg.escribir(55, 'una pregunta');
+    await hasta(() => m.tg.enviados().length === 3);
+    const sí = ultimo(m).botones[0]!.datos;
+    await m.svc.configurar({ proveedorIa: 'otro-en-la-nube' });
+    await procesado(m, m.tg.pulsar(55, sí));
+    expect(ultimo(m).texto).toBe('CADUCADA');
+    expect(m.asistente.preguntas.filter((p) => p.confirmadoNube)).toEqual([]);
+    expect((await m.svc.estado()).nubeAceptada).toBe(false);
+    await m.svc.detener();
+  });
+
   it('una pregunta a la vez; mientras responde, otra recibe el aviso de ocupado', async () => {
     const m = montar();
     await vinculado(m);
