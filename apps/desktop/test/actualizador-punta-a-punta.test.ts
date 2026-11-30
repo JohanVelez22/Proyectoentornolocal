@@ -322,15 +322,34 @@ describe('actualizador de punta a punta: 0.1.0 → 0.1.1 contra un servidor loca
 
   it('el actualizador de la app nunca recibe la fuente de pruebas (solo existe en el motor y en esta prueba)', () => {
     const dir = path.join(__dirname, '..', 'src');
-    const archivos = [
-      ...readdirSync(path.join(dir, 'main')).map((f) => path.join(dir, 'main', f)),
-      ...readdirSync(path.join(dir, 'renderer'))
-        .filter((f) => f.endsWith('.ts'))
-        .map((f) => path.join(dir, 'renderer', f)),
-    ];
-    const usan = archivos.filter(
-      (f) => f.endsWith('.ts') && readFileSync(f, 'utf8').includes('fuentePruebas'),
-    );
+    const todos = (d: string): string[] =>
+      readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory() ? todos(path.join(d, e.name)) : [path.join(d, e.name)],
+      );
+    const archivos = todos(dir).filter((f) => /\.(ts|vue)$/.test(f));
+    expect(archivos.length).toBeGreaterThan(100);
+    const usan = archivos.filter((f) => readFileSync(f, 'utf8').includes('fuentePruebas'));
+    // Toda llamada a crearMotorElectron( lleva como mucho 2 argumentos (nunca las opciones con la fuente de pruebas).
+    for (const f of archivos) {
+      const t = readFileSync(f, 'utf8');
+      for (const m of t.matchAll(/crearMotorElectron\(/g)) {
+        let prof = 1;
+        let i2 = m.index! + m[0].length;
+        let comas = 0;
+        for (; i2 < t.length && prof > 0; i2++) {
+          const c = t[i2];
+          if (c === '(' || c === '[' || c === '{') prof++;
+          else if (c === ')' || c === ']' || c === '}') prof--;
+          else if (c === ',' && prof === 1) comas++;
+        }
+        const args = comas + 1 - (/,\s*\)$/.test(t.slice(m.index!, i2)) ? 1 : 0);
+        if (f.endsWith('actualizadorElectron.ts')) continue;
+        expect(
+          args,
+          `${path.basename(f)}: crearMotorElectron con ${args} argumentos`,
+        ).toBeLessThanOrEqual(2);
+      }
+    }
     expect(usan.map((f) => path.basename(f))).toEqual(['actualizadorElectron.ts']);
   });
 });
