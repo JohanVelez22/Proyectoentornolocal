@@ -4353,22 +4353,54 @@ export const pt: Textos = {
       abierta: 'Terminal aberto.',
     },
     edicionWindows: {
+      dlgTitulo: 'Mudar do Windows Home para o Pro',
+      dlgPasos: 'Com uma única permissão de administrador (UAC) será executado, nesta ordem:',
+      dlgClave:
+        'A chave é a chave genérica pública da Microsoft para atualização de edição; não é uma licença e não ativa o Windows.',
+      dlgReinicio:
+        'A mudança termina com uma reinicialização feita pelo próprio Windows (changepk.exe), não pelo WolfCore Dev, e pode ocorrer assim que acabar. Salve seu trabalho ANTES de confirmar.',
+      dlgEntiendo: 'Entendo que o Windows ficará sem ativação até eu comprar uma licença',
+      dlgBoton: 'Mudar para o Pro com permissões de administrador',
+      resHecho:
+        'Os passos foram executados. O Windows reiniciará o computador ou pedirá para reiniciar para concluir: salve seu trabalho.',
+      resCancelado: 'A permissão de administrador foi cancelada: nada foi alterado.',
+      resTiempo:
+        'O tempo de espera acabou. Não se sabe até onde a mudança chegou; verifique a edição.',
+      resFallo: 'A mudança não terminou bem. Veja o registro abaixo.',
+      aviso:
+        'Isto muda a edição para Pro com a chave genérica pública da Microsoft para atualização de edição (não é uma licença). O Windows ficará em Pro SEM ATIVAÇÃO até que você compre e insira uma licença original do Windows Pro.',
+      antesTitulo: 'Antes de começar',
+      antesTexto:
+        'Salve e feche seu trabalho: o Windows reinicia durante a mudança. Recomendamos criar antes um ponto de restauração.',
+      puntoBoton: 'Criar ponto de restauração',
+      puntoAyuda:
+        'Pede permissões de administrador. Só funciona se a Proteção do Sistema estiver ativada na unidade do Windows.',
+      puntoCreado: 'Ponto de restauração criado.',
+      puntoApagada:
+        'Não foi possível criar: a Proteção do Sistema parece estar desativada. Você pode ativá-la em «Proteção do Sistema» ou continuar sem ponto de restauração por sua conta e risco.',
+      puntoCancelado:
+        'A permissão de administrador foi cancelada: o ponto de restauração não foi criado.',
+      puntoTiempo:
+        'O tempo de espera acabou: não se sabe se foi criado. Verifique em «Proteção do Sistema».',
+      puntoFallo: 'Não foi possível criar o ponto de restauração.',
+      cambiar: 'Mudar para o Windows Pro…',
+      releer: 'Verificar a edição novamente',
       intro:
-        'Mostra a edição do Windows deste computador. Somente leitura, sem permissões de administrador.',
+        'Mostra a edição do Windows deste computador e, se for Home, orienta você a mudar para o Pro. Ler a edição não exige permissões de administrador.',
       edicion: 'Edição',
       home: 'Windows Home',
       pro: 'Pro ou superior',
       otra: 'Outra edição',
       noLeida: 'Não foi possível ler a edição do Windows.',
       guiaHome:
-        'Este computador tem o Windows Home. Passar para o Pro exige uma compra ou uma chave legítima sua. O WolfCore Dev só abre a tela oficial de Ativação do Windows.',
+        'Este computador tem o Windows Home. Você pode mudar para o Pro por aqui, mas leia primeiro o que isso significa.',
       pasos:
-        'Lá você pode clicar em «Ir para a Microsoft Store» para comprar a atualização ou em «Alterar chave do produto» para digitar uma chave legítima sua. O Windows pedirá as próprias permissões e pode reiniciar o computador.',
-      abrir: 'Abrir Ativação do Windows',
+        'Quando terminar e o computador reiniciar, o Windows ficará em Pro, sem ativação. Para ativá-lo, compre e insira uma licença original do Windows Pro em Configurações › Ativação.',
+      abrir: 'Comprar ou inserir uma licença (Ativação)',
       noAbrio: 'Não foi possível abrir. Abra Configurações › Sistema › Ativação.',
       yaPro: 'Este computador já tem uma edição Pro ou superior.',
       sinClaves:
-        'O WolfCore Dev não inclui chaves, ativadores nem ferramentas de terceiros, e nunca pede nem guarda chaves de produto.',
+        'O WolfCore Dev não inclui ativadores nem ferramentas de terceiros e nunca pede nem guarda chaves de produto. Só usa a chave genérica pública da Microsoft para mudar de edição, que não é uma licença.',
     },
     ohMyPosh: {
       politicaRebaja:

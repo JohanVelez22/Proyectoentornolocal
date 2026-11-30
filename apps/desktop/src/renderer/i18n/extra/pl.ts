@@ -1235,22 +1235,55 @@ export const plExtra: TextosParciales = {
       abierta: 'Terminal otwarty.',
     },
     edicionWindows: {
+      dlgTitulo: 'Przejście z Windows Home na Pro',
+      dlgPasos:
+        'Przy jednym monicie o uprawnienia administratora (UAC) zostanie uruchomione, w tej kolejności:',
+      dlgClave:
+        'Klucz to publiczny klucz ogólny firmy Microsoft do aktualizacji wersji; nie jest licencją i nie aktywuje systemu Windows.',
+      dlgReinicio:
+        'Zmiana kończy się ponownym uruchomieniem wykonywanym przez sam system Windows (changepk.exe), a nie przez WolfCore Dev, i może nastąpić tuż po jej zakończeniu. Proszę zapisać pracę PRZED potwierdzeniem.',
+      dlgEntiendo: 'Rozumiem, że system Windows pozostanie nieaktywowany do czasu zakupu licencji',
+      dlgBoton: 'Przejdź na Pro z uprawnieniami administratora',
+      resHecho:
+        'Kroki zostały wykonane. System Windows uruchomi komputer ponownie lub poprosi o to, aby dokończyć: proszę zapisać pracę.',
+      resCancelado: 'Monit o uprawnienia administratora anulowano: niczego nie zmieniono.',
+      resTiempo:
+        'Upłynął czas oczekiwania. Nie wiadomo, jak daleko zaszła zmiana; proszę sprawdzić wersję.',
+      resFallo: 'Zmiana nie zakończyła się prawidłowo. Proszę sprawdzić poniższy dziennik.',
+      aviso:
+        'Zmienia to wersję na Pro przy użyciu publicznego klucza ogólnego firmy Microsoft do aktualizacji wersji (to nie jest licencja). System Windows pozostanie w wersji Pro BEZ AKTYWACJI, dopóki nie kupią i nie wprowadzą Państwo oryginalnej licencji Windows Pro.',
+      antesTitulo: 'Zanim zaczniemy',
+      antesTexto:
+        'Proszę zapisać i zamknąć pracę: podczas zmiany system Windows uruchamia się ponownie. Zalecamy wcześniej utworzyć punkt przywracania.',
+      puntoBoton: 'Utwórz punkt przywracania',
+      puntoAyuda:
+        'Wymaga uprawnień administratora. Działa tylko wtedy, gdy włączona jest Ochrona systemu dla dysku z systemem Windows.',
+      puntoCreado: 'Utworzono punkt przywracania.',
+      puntoApagada:
+        'Nie udało się utworzyć: Ochrona systemu wydaje się wyłączona. Można ją włączyć w „Ochronie systemu” albo kontynuować bez punktu przywracania na własną odpowiedzialność.',
+      puntoCancelado:
+        'Monit o uprawnienia administratora anulowano: punkt przywracania nie został utworzony.',
+      puntoTiempo:
+        'Upłynął czas oczekiwania: nie wiadomo, czy punkt został utworzony. Proszę sprawdzić w „Ochronie systemu”.',
+      puntoFallo: 'Nie udało się utworzyć punktu przywracania.',
+      cambiar: 'Przejdź na Windows Pro…',
+      releer: 'Sprawdź wersję ponownie',
       intro:
-        'Pokazuje edycję systemu Windows na tym komputerze. Tylko odczyt, bez uprawnień administratora.',
+        'Pokazuje wersję systemu Windows na tym komputerze i, jeśli jest to Home, prowadzi przez przejście na Pro. Odczyt wersji nie wymaga uprawnień administratora.',
       edicion: 'Edycja',
       home: 'Windows Home',
       pro: 'Pro lub wyższa',
       otra: 'Inna edycja',
       noLeida: 'Nie udało się odczytać edycji systemu Windows.',
       guiaHome:
-        'Ten komputer działa pod Windows Home. Przejście na Pro wymaga zakupu lub legalnego klucza produktu, którym Pan dysponuje. WolfCore Dev otwiera tylko oficjalny ekran aktywacji systemu Windows.',
+        'Ten komputer ma system Windows Home. Można stąd przejść na Pro, ale najpierw proszę przeczytać, co to oznacza.',
       pasos:
-        'Tam może Pan kliknąć „Przejdź do sklepu Microsoft Store”, aby kupić aktualizację, lub „Zmień klucz produktu”, aby wpisać własny legalny klucz. System Windows sam poprosi o uprawnienia i może ponownie uruchomić komputer.',
-      abrir: 'Otwórz aktywację systemu Windows',
+        'Po zakończeniu i ponownym uruchomieniu komputera system Windows będzie w wersji Pro bez aktywacji. Aby go aktywować, proszę kupić i wprowadzić oryginalną licencję Windows Pro w Ustawieniach › Aktywacja.',
+      abrir: 'Kup lub wprowadź licencję (Aktywacja)',
       noAbrio: 'Nie udało się otworzyć. Proszę otworzyć Ustawienia › System › Aktywacja.',
       yaPro: 'Ten komputer ma już edycję Pro lub wyższą.',
       sinClaves:
-        'WolfCore Dev nie zawiera kluczy, aktywatorów ani narzędzi innych firm i nigdy nie prosi o klucze produktu ani ich nie zapisuje.',
+        'WolfCore Dev nie zawiera aktywatorów ani narzędzi stron trzecich i nigdy nie prosi o klucze produktu ani ich nie zapisuje. Używa wyłącznie publicznego klucza ogólnego firmy Microsoft do zmiany wersji, który nie jest licencją.',
     },
     ohMyPosh: {
       politicaRebaja:

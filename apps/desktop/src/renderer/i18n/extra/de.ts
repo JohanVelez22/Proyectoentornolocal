@@ -1274,22 +1274,56 @@ export const deExtra: TextosParciales = {
       abierta: 'Terminal geöffnet.',
     },
     edicionWindows: {
+      dlgTitulo: 'Von Windows Home zu Pro wechseln',
+      dlgPasos:
+        'Mit einer einzigen Administratorabfrage (UAC) wird in dieser Reihenfolge Folgendes ausgeführt:',
+      dlgClave:
+        'Der Schlüssel ist der öffentliche generische Schlüssel von Microsoft für Editionsupgrades; er ist keine Lizenz und aktiviert Windows nicht.',
+      dlgReinicio:
+        'Die Umstellung endet mit einem Neustart, den Windows selbst (changepk.exe) und nicht WolfCore Dev ausführt; er kann sofort danach erfolgen. Speichern Sie Ihre Arbeit VOR der Bestätigung.',
+      dlgEntiendo: 'Ich verstehe, dass Windows nicht aktiviert bleibt, bis ich eine Lizenz kaufe',
+      dlgBoton: 'Mit Administratorrechten zu Pro wechseln',
+      resHecho:
+        'Die Schritte wurden ausgeführt. Windows startet den Computer neu oder fordert Sie dazu auf, um abzuschließen: Speichern Sie Ihre Arbeit.',
+      resCancelado: 'Die Administratorabfrage wurde abgebrochen: Es wurde nichts geändert.',
+      resTiempo:
+        'Die Wartezeit ist abgelaufen. Es ist unklar, wie weit die Umstellung kam; prüfen Sie die Edition.',
+      resFallo:
+        'Die Umstellung wurde nicht sauber abgeschlossen. Sehen Sie sich das Protokoll unten an.',
+      aviso:
+        'Dadurch wird die Edition mit dem öffentlichen generischen Schlüssel von Microsoft für Editionsupgrades auf Pro umgestellt (das ist keine Lizenz). Windows bleibt dann als Pro NICHT AKTIVIERT, bis Sie eine Original-Lizenz für Windows Pro kaufen und eingeben.',
+      antesTitulo: 'Bevor Sie beginnen',
+      antesTexto:
+        'Speichern und schließen Sie Ihre Arbeit: Windows startet während der Umstellung neu. Wir empfehlen, vorher einen Wiederherstellungspunkt zu erstellen.',
+      puntoBoton: 'Wiederherstellungspunkt erstellen',
+      puntoAyuda:
+        'Es werden Administratorrechte angefordert. Das funktioniert nur, wenn der Computerschutz für das Windows-Laufwerk aktiviert ist.',
+      puntoCreado: 'Wiederherstellungspunkt erstellt.',
+      puntoApagada:
+        'Es konnte nicht erstellt werden: Der Computerschutz scheint ausgeschaltet zu sein. Sie können ihn unter „Computerschutz“ einschalten oder auf eigenes Risiko ohne Wiederherstellungspunkt fortfahren.',
+      puntoCancelado:
+        'Die Administratorabfrage wurde abgebrochen: Es wurde kein Wiederherstellungspunkt erstellt.',
+      puntoTiempo:
+        'Die Wartezeit ist abgelaufen: Es ist unklar, ob er erstellt wurde. Prüfen Sie es unter „Computerschutz“.',
+      puntoFallo: 'Der Wiederherstellungspunkt konnte nicht erstellt werden.',
+      cambiar: 'Zu Windows Pro wechseln …',
+      releer: 'Edition erneut prüfen',
       intro:
-        'Zeigt die Windows-Edition dieses Computers an. Nur Lesezugriff, ohne Administratorrechte.',
+        'Zeigt die Windows-Edition dieses Computers an und führt Sie, falls es Home ist, beim Wechsel zu Pro. Das Lesen der Edition erfordert keine Administratorrechte.',
       edicion: 'Edition',
       home: 'Windows Home',
       pro: 'Pro oder höher',
       otra: 'Andere Edition',
       noLeida: 'Die Windows-Edition konnte nicht gelesen werden.',
       guiaHome:
-        'Dieser Computer läuft mit Windows Home. Der Wechsel zu Pro erfolgt per Kauf oder mit einem rechtmäßigen eigenen Product Key. WolfCore Dev öffnet nur den offiziellen Windows-Aktivierungsbildschirm.',
+        'Dieser Computer hat Windows Home. Sie können von hier zu Pro wechseln, lesen Sie aber zuerst, was das bedeutet.',
       pasos:
-        'Dort können Sie auf „Zum Microsoft Store“ klicken, um das Upgrade zu kaufen, oder auf „Product Key ändern“, um einen rechtmäßigen eigenen Schlüssel einzugeben. Windows fragt selbst nach Berechtigungen und startet den Computer eventuell neu.',
-      abrir: 'Windows-Aktivierung öffnen',
+        'Nach dem Abschluss und dem Neustart ist Windows auf Pro, aber nicht aktiviert. Zum Aktivieren kaufen Sie eine Original-Lizenz für Windows Pro und geben sie unter Einstellungen › Aktivierung ein.',
+      abrir: 'Lizenz kaufen oder eingeben (Aktivierung)',
       noAbrio: 'Das Öffnen ist fehlgeschlagen. Öffnen Sie Einstellungen › System › Aktivierung.',
       yaPro: 'Dieser Computer hat bereits eine Pro-Edition oder höher.',
       sinClaves:
-        'WolfCore Dev enthält keine Schlüssel, Aktivatoren oder Drittanbieter-Tools und fragt nie nach Product Keys und speichert sie nie.',
+        'WolfCore Dev enthält keine Aktivatoren oder Drittwerkzeuge und fragt nie nach Produktschlüsseln und speichert keine. Es verwendet nur den öffentlichen generischen Schlüssel von Microsoft zum Wechseln der Edition, der keine Lizenz ist.',
     },
     ohMyPosh: {
       politicaRebaja:

@@ -4464,22 +4464,56 @@ export const fr: Textos = {
       abierta: 'Terminal ouvert.',
     },
     edicionWindows: {
+      dlgTitulo: 'Passer de Windows Famille à Pro',
+      dlgPasos:
+        'Avec une seule demande de droits d’administrateur (UAC), ceci sera exécuté, dans cet ordre :',
+      dlgClave:
+        'La clé est la clé générique publique de Microsoft pour la mise à niveau d’édition ; ce n’est pas une licence et elle n’active pas Windows.',
+      dlgReinicio:
+        'Le changement se termine par un redémarrage effectué par Windows lui-même (changepk.exe), et non par WolfCore Dev, et il peut avoir lieu dès la fin. Enregistrez votre travail AVANT de confirmer.',
+      dlgEntiendo:
+        'Je comprends que Windows restera non activé tant que je n’aurai pas acheté de licence',
+      dlgBoton: 'Passer à Pro avec les droits d’administrateur',
+      resHecho:
+        'Les étapes ont été exécutées. Windows redémarrera l’ordinateur ou vous demandera de redémarrer pour terminer : enregistrez votre travail.',
+      resCancelado: 'La demande de droits d’administrateur a été annulée : rien n’a été modifié.',
+      resTiempo:
+        'Le délai d’attente est dépassé. On ignore jusqu’où le changement est allé ; vérifiez l’édition.',
+      resFallo: 'Le changement ne s’est pas terminé correctement. Consultez le journal ci-dessous.',
+      aviso:
+        'Cela passe l’édition à Pro avec la clé générique publique de Microsoft pour la mise à niveau d’édition (ce n’est pas une licence). Windows restera en Pro NON ACTIVÉ jusqu’à ce que vous achetiez et saisissiez une licence Windows Pro d’origine.',
+      antesTitulo: 'Avant de commencer',
+      antesTexto:
+        'Enregistrez et fermez votre travail : Windows redémarre pendant le changement. Nous vous recommandons de créer d’abord un point de restauration.',
+      puntoBoton: 'Créer un point de restauration',
+      puntoAyuda:
+        'Cela demande les droits d’administrateur. Ne fonctionne que si la Protection du système est activée sur le lecteur de Windows.',
+      puntoCreado: 'Point de restauration créé.',
+      puntoApagada:
+        'Création impossible : la Protection du système semble désactivée. Vous pouvez l’activer dans « Protection du système », ou continuer sans point de restauration à vos risques.',
+      puntoCancelado:
+        'La demande de droits d’administrateur a été annulée : aucun point de restauration n’a été créé.',
+      puntoTiempo:
+        'Le délai d’attente est dépassé : on ignore s’il a été créé. Vérifiez dans « Protection du système ».',
+      puntoFallo: 'Impossible de créer le point de restauration.',
+      cambiar: 'Passer à Windows Pro…',
+      releer: 'Revérifier l’édition',
       intro:
-        'Affiche l’édition de Windows de cet ordinateur. Lecture seule, sans droits d’administrateur.',
+        'Affiche l’édition de Windows de cet ordinateur et, s’il s’agit de Famille, vous guide pour passer à Pro. La lecture de l’édition ne demande pas de droits d’administrateur.',
       edicion: 'Édition',
       home: 'Windows Famille',
       pro: 'Pro ou supérieure',
       otra: 'Autre édition',
       noLeida: 'Impossible de lire l’édition de Windows.',
       guiaHome:
-        'Cet ordinateur exécute Windows Famille. Passer à Pro nécessite un achat ou une clé légitime qui vous appartient. WolfCore Dev ouvre seulement l’écran officiel d’activation de Windows.',
+        'Cet ordinateur a Windows Famille. Vous pouvez passer à Pro d’ici, mais lisez d’abord ce que cela implique.',
       pasos:
-        'Vous pouvez y cliquer sur « Accéder au Microsoft Store » pour acheter la mise à niveau ou sur « Modifier la clé de produit » pour saisir une clé légitime qui vous appartient. Windows demandera ses propres autorisations et peut redémarrer l’ordinateur.',
-      abrir: 'Ouvrir l’activation de Windows',
+        'Une fois terminé et l’ordinateur redémarré, Windows sera en Pro, non activé. Pour l’activer, achetez et saisissez une licence Windows Pro d’origine dans Paramètres › Activation.',
+      abrir: 'Acheter ou saisir une licence (Activation)',
       noAbrio: 'Ouverture impossible. Ouvrez Paramètres › Système › Activation.',
       yaPro: 'Cet ordinateur dispose déjà d’une édition Pro ou supérieure.',
       sinClaves:
-        'WolfCore Dev n’inclut ni clés, ni activateurs, ni outils tiers, et ne demande ni ne conserve jamais de clés de produit.',
+        'WolfCore Dev n’inclut ni activateurs ni outils tiers et ne demande ni ne conserve jamais de clés de produit. Il utilise seulement la clé générique publique de Microsoft pour changer d’édition, qui n’est pas une licence.',
     },
     ohMyPosh: {
       politicaRebaja:

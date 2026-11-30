@@ -1171,21 +1171,54 @@ export const koExtra: TextosParciales = {
       abierta: '터미널을 열었습니다.',
     },
     edicionWindows: {
-      intro: '이 컴퓨터의 Windows 에디션을 표시합니다. 읽기 전용이며 관리자 권한이 필요 없습니다.',
+      dlgTitulo: 'Windows Home에서 Pro로 전환',
+      dlgPasos: '관리자 권한 요청(UAC)은 한 번뿐이며, 다음 순서로 실행됩니다.',
+      dlgClave:
+        '이 키는 Microsoft가 공개한 에디션 업그레이드용 범용 키입니다. 라이선스가 아니며 Windows를 정품 인증하지 않습니다.',
+      dlgReinicio:
+        '변경은 WolfCore Dev가 아니라 Windows 자체(changepk.exe)가 수행하는 다시 시작으로 마무리되며, 끝나자마자 일어날 수 있습니다. 확인하기 전에 작업을 저장하십시오.',
+      dlgEntiendo:
+        '라이선스를 구입하기 전까지 Windows가 정품 인증되지 않은 상태로 남는다는 점을 이해합니다',
+      dlgBoton: '관리자 권한으로 Pro로 전환',
+      resHecho:
+        '단계가 실행되었습니다. 마무리하기 위해 Windows가 컴퓨터를 다시 시작하거나 다시 시작하라고 요청합니다. 작업을 저장하십시오.',
+      resCancelado: '관리자 권한 요청이 취소되어 아무것도 변경되지 않았습니다.',
+      resTiempo:
+        '대기 시간이 초과되었습니다. 변경이 어디까지 진행되었는지 알 수 없으니 에디션을 확인하십시오.',
+      resFallo: '변경이 제대로 끝나지 않았습니다. 아래 기록을 확인하십시오.',
+      aviso:
+        'Microsoft가 공개한 에디션 업그레이드용 범용 키(라이선스가 아님)로 에디션을 Pro로 바꿉니다. 정품 Windows Pro 라이선스를 구입해 입력하기 전까지 Windows는 Pro 상태로 정품 인증되지 않은 채 남습니다.',
+      antesTitulo: '시작하기 전에',
+      antesTexto:
+        '작업을 저장하고 닫으십시오. 변경하는 동안 Windows가 다시 시작됩니다. 먼저 복원 지점을 만들어 두는 것을 권장합니다.',
+      puntoBoton: '복원 지점 만들기',
+      puntoAyuda:
+        '관리자 권한을 요청합니다. Windows 드라이브에서 시스템 보호가 켜져 있어야만 작동합니다.',
+      puntoCreado: '복원 지점을 만들었습니다.',
+      puntoApagada:
+        '만들지 못했습니다. 시스템 보호가 꺼져 있는 것 같습니다. “시스템 보호”에서 켜거나, 복원 지점 없이 본인 책임으로 계속할 수 있습니다.',
+      puntoCancelado: '관리자 권한 요청이 취소되어 복원 지점이 만들어지지 않았습니다.',
+      puntoTiempo:
+        '대기 시간이 초과되어 만들어졌는지 알 수 없습니다. “시스템 보호”에서 확인하십시오.',
+      puntoFallo: '복원 지점을 만들지 못했습니다.',
+      cambiar: 'Windows Pro로 전환…',
+      releer: '에디션 다시 확인',
+      intro:
+        '이 컴퓨터의 Windows 에디션을 보여 주며, Home이면 Pro로 전환하도록 안내합니다. 에디션을 확인하는 데는 관리자 권한이 필요하지 않습니다.',
       edicion: '에디션',
       home: 'Windows Home',
       pro: 'Pro 이상',
       otra: '기타 에디션',
       noLeida: 'Windows 에디션을 읽을 수 없습니다.',
       guiaHome:
-        '이 컴퓨터는 Windows Home입니다. Pro로 전환하려면 구매하거나 본인의 정품 제품 키가 필요합니다. WolfCore Dev는 Windows의 공식 정품 인증 화면만 엽니다.',
+        '이 컴퓨터는 Windows Home입니다. 여기서 Pro로 전환할 수 있지만 먼저 그 의미를 읽어 보십시오.',
       pasos:
-        '그곳에서 「Microsoft Store로 이동」을 눌러 업그레이드를 구매하거나 「제품 키 변경」으로 본인의 정품 키를 입력할 수 있습니다. Windows가 자체적으로 권한을 요청하며 컴퓨터가 다시 시작될 수 있습니다.',
-      abrir: 'Windows 정품 인증 열기',
+        '완료되고 컴퓨터가 다시 시작되면 Windows는 Pro 상태로 정품 인증되지 않은 채로 남습니다. 인증하려면 정품 Windows Pro 라이선스를 구입해 설정 › 정품 인증에서 입력하십시오.',
+      abrir: '라이선스 구입 또는 입력(정품 인증)',
       noAbrio: '열 수 없습니다. 설정 › 시스템 › 정품 인증을 여십시오.',
       yaPro: '이 컴퓨터는 이미 Pro 이상 에디션입니다.',
       sinClaves:
-        'WolfCore Dev에는 키, 활성화 도구, 제3자 도구가 포함되어 있지 않으며 제품 키를 요청하거나 저장하지 않습니다.',
+        'WolfCore Dev에는 인증 우회 도구나 타사 도구가 포함되어 있지 않으며 제품 키를 요구하거나 저장하지 않습니다. 에디션 변경을 위해 Microsoft가 공개한 범용 키만 사용하며, 이는 라이선스가 아닙니다.',
     },
     ohMyPosh: {
       politicaRebaja:

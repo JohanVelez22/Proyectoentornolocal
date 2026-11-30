@@ -1252,21 +1252,55 @@ export const nlExtra: TextosParciales = {
       abierta: 'Terminal geopend.',
     },
     edicionWindows: {
-      intro: 'Toont de Windows-editie van deze computer. Alleen-lezen, zonder beheerdersrechten.',
+      dlgTitulo: 'Overstappen van Windows Home naar Pro',
+      dlgPasos:
+        'Met één enkele vraag om beheerdersrechten (UAC) wordt dit in deze volgorde uitgevoerd:',
+      dlgClave:
+        'De sleutel is de openbare generieke sleutel van Microsoft voor editie-upgrades; het is geen licentie en activeert Windows niet.',
+      dlgReinicio:
+        'De wijziging eindigt met een herstart die Windows zelf uitvoert (changepk.exe), niet WolfCore Dev, en die kan direct na afloop plaatsvinden. Sla je werk op VOORDAT je bevestigt.',
+      dlgEntiendo: 'Ik begrijp dat Windows niet geactiveerd blijft totdat ik een licentie koop',
+      dlgBoton: 'Met beheerdersrechten overstappen naar Pro',
+      resHecho:
+        'De stappen zijn uitgevoerd. Windows start de computer opnieuw op of vraagt je dat te doen om af te ronden: sla je werk op.',
+      resCancelado: 'De vraag om beheerdersrechten is geannuleerd: er is niets gewijzigd.',
+      resTiempo:
+        'De wachttijd is verstreken. Het is onbekend hoever de wijziging kwam; controleer de editie.',
+      resFallo: 'De wijziging is niet goed afgerond. Bekijk het logboek hieronder.',
+      aviso:
+        'Dit zet de editie om naar Pro met de openbare generieke sleutel van Microsoft voor editie-upgrades (het is geen licentie). Windows blijft dan op Pro NIET GEACTIVEERD totdat je een originele Windows Pro-licentie koopt en invoert.',
+      antesTitulo: 'Voordat je begint',
+      antesTexto:
+        'Sla je werk op en sluit het af: Windows start tijdens de wijziging opnieuw op. We raden aan eerst een herstelpunt te maken.',
+      puntoBoton: 'Herstelpunt maken',
+      puntoAyuda:
+        'Vraagt om beheerdersrechten. Werkt alleen als Systeembeveiliging is ingeschakeld voor het Windows-station.',
+      puntoCreado: 'Herstelpunt gemaakt.',
+      puntoApagada:
+        'Het kon niet worden gemaakt: Systeembeveiliging lijkt uit te staan. Je kunt het inschakelen onder “Systeembeveiliging”, of op eigen risico doorgaan zonder herstelpunt.',
+      puntoCancelado:
+        'De vraag om beheerdersrechten is geannuleerd: er is geen herstelpunt gemaakt.',
+      puntoTiempo:
+        'De wachttijd is verstreken: het is onbekend of het is gemaakt. Controleer het onder “Systeembeveiliging”.',
+      puntoFallo: 'Het herstelpunt kon niet worden gemaakt.',
+      cambiar: 'Overstappen naar Windows Pro…',
+      releer: 'Editie opnieuw controleren',
+      intro:
+        'Toont de Windows-editie van deze computer en begeleidt je, als het Home is, bij de overstap naar Pro. Het lezen van de editie vereist geen beheerdersrechten.',
       edicion: 'Editie',
       home: 'Windows Home',
       pro: 'Pro of hoger',
       otra: 'Andere editie',
       noLeida: 'De Windows-editie kon niet worden gelezen.',
       guiaHome:
-        'Deze computer draait Windows Home. Overstappen naar Pro vereist een aankoop of een rechtmatige eigen productsleutel. WolfCore Dev opent alleen het officiële Windows-activeringsscherm.',
+        'Deze computer heeft Windows Home. Je kunt vanaf hier overstappen naar Pro, maar lees eerst wat dat betekent.',
       pasos:
-        'Daar kunt u op "Naar de Microsoft Store" klikken om de upgrade te kopen of op "Productsleutel wijzigen" om een rechtmatige eigen sleutel in te voeren. Windows vraagt zelf om rechten en start de computer mogelijk opnieuw op.',
-      abrir: 'Windows-activering openen',
+        'Als het klaar is en de computer opnieuw is opgestart, staat Windows op Pro, niet geactiveerd. Om te activeren koop je een originele Windows Pro-licentie en voer je die in via Instellingen › Activering.',
+      abrir: 'Licentie kopen of invoeren (Activering)',
       noAbrio: 'Openen is niet gelukt. Open Instellingen › Systeem › Activering.',
       yaPro: 'Deze computer heeft al een Pro-editie of hoger.',
       sinClaves:
-        "WolfCore Dev bevat geen sleutels, activators of hulpprogramma's van derden en vraagt nooit om productsleutels en slaat ze nooit op.",
+        'WolfCore Dev bevat geen activators of tools van derden en vraagt nooit om productsleutels en slaat ze niet op. Het gebruikt alleen de openbare generieke sleutel van Microsoft om van editie te wisselen, wat geen licentie is.',
     },
     ohMyPosh: {
       politicaRebaja:

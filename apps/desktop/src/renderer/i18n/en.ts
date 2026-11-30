@@ -4315,21 +4315,52 @@ export const en: Textos = {
       abierta: 'Terminal opened.',
     },
     edicionWindows: {
-      intro: 'Shows the Windows edition of this computer. Read-only, without administrator rights.',
+      dlgTitulo: 'Switch from Windows Home to Pro',
+      dlgPasos: 'With a single administrator prompt (UAC), this will run, in this order:',
+      dlgClave:
+        'The key is Microsoft’s public generic key for edition upgrades; it is not a licence and does not activate Windows.',
+      dlgReinicio:
+        'The change ends with a restart done by Windows itself (changepk.exe), not by WolfCore Dev, and it can happen as soon as it finishes. Save your work BEFORE confirming.',
+      dlgEntiendo: 'I understand that Windows will be left unactivated until I buy a licence',
+      dlgBoton: 'Switch to Pro with administrator rights',
+      resHecho:
+        'The steps were run. Windows will restart the computer or ask you to restart to finish: save your work.',
+      resCancelado: 'The administrator prompt was cancelled: nothing was changed.',
+      resTiempo: 'The wait timed out. It is not known how far the change got; check the edition.',
+      resFallo: 'The change did not finish properly. Check the log below.',
+      aviso:
+        'This changes the edition to Pro using Microsoft’s public generic key for edition upgrades (it is not a licence). Windows will be left on Pro NOT ACTIVATED until you buy and enter a genuine Windows Pro licence.',
+      antesTitulo: 'Before you start',
+      antesTexto:
+        'Save and close your work: Windows restarts during the change. We recommend creating a restore point first.',
+      puntoBoton: 'Create a restore point',
+      puntoAyuda:
+        'It asks for administrator rights. It only works if System Protection is turned on for the Windows drive.',
+      puntoCreado: 'Restore point created.',
+      puntoApagada:
+        'It could not be created: System Protection seems to be turned off. You can turn it on in “System Protection”, or continue without a restore point at your own risk.',
+      puntoCancelado: 'The administrator prompt was cancelled: no restore point was created.',
+      puntoTiempo:
+        'The wait timed out: it is not known whether it was created. Check in “System Protection”.',
+      puntoFallo: 'The restore point could not be created.',
+      cambiar: 'Switch to Windows Pro…',
+      releer: 'Check the edition again',
+      intro:
+        'Shows this computer’s Windows edition and, if it is Home, guides you to switch to Pro. Reading the edition needs no administrator rights.',
       edicion: 'Edition',
       home: 'Windows Home',
       pro: 'Pro or higher',
       otra: 'Other edition',
       noLeida: 'The Windows edition could not be read.',
       guiaHome:
-        'This computer runs Windows Home. Moving to Pro takes a purchase or a legitimate product key of your own. WolfCore Dev only opens the official Windows Activation screen.',
+        'This computer has Windows Home. You can switch to Pro from here, but read what it means first.',
       pasos:
-        'There you can click "Go to the Microsoft Store" to buy the upgrade or "Change product key" to enter a legitimate key of your own. Windows will ask for its own permissions and may restart the computer.',
-      abrir: 'Open Windows Activation',
+        'When it finishes and the computer restarts, Windows will be on Pro, not activated. To activate it, buy and enter a genuine Windows Pro licence in Settings › Activation.',
+      abrir: 'Buy or enter a licence (Activation)',
       noAbrio: 'It could not be opened. Open Settings › System › Activation.',
       yaPro: 'This computer already has a Pro or higher edition.',
       sinClaves:
-        'WolfCore Dev includes no keys, activators or third-party tools, and never asks for or stores product keys.',
+        'WolfCore Dev includes no activators or third-party tools and never asks for or stores product keys. It only uses Microsoft’s public generic key to change edition, which is not a licence.',
     },
     ohMyPosh: {
       politicaRebaja:

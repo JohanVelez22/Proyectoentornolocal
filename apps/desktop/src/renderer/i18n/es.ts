@@ -4346,22 +4346,54 @@ export const es = {
       abierta: 'Terminal abierta.',
     },
     edicionWindows: {
+      dlgTitulo: 'Pasar de Windows Home a Pro',
+      dlgPasos: 'Con un único permiso de administrador (UAC) se ejecutará, en este orden:',
+      dlgClave:
+        'La clave es la genérica pública de Microsoft para actualizar de edición; no es una licencia y no activa Windows.',
+      dlgReinicio:
+        'El cambio termina con un reinicio que hace el propio Windows (changepk.exe), no WolfCore Dev, y puede ocurrir en cuanto acabe. Guarde su trabajo ANTES de confirmar.',
+      dlgEntiendo: 'Entiendo que Windows quedará sin activar hasta comprar una licencia',
+      dlgBoton: 'Pasar a Pro con permisos de administrador',
+      resHecho:
+        'Se ejecutaron los pasos. Windows reiniciará el equipo o le pedirá reiniciar para terminar: guarde su trabajo.',
+      resCancelado: 'Se canceló el permiso de administrador: no se cambió nada.',
+      resTiempo:
+        'Se agotó el tiempo de espera. No se sabe hasta dónde llegó el cambio; compruebe la edición.',
+      resFallo: 'El cambio no terminó bien. Revise el registro de abajo.',
+      aviso:
+        'Esto cambia la edición a Pro con la clave genérica pública de Microsoft para actualizar de edición (no es una licencia). Windows quedará en Pro SIN ACTIVAR hasta que compre e introduzca una licencia original de Windows Pro.',
+      antesTitulo: 'Antes de empezar',
+      antesTexto:
+        'Guarde y cierre su trabajo: Windows se reinicia durante el cambio. Le recomendamos crear antes un punto de restauración.',
+      puntoBoton: 'Crear punto de restauración',
+      puntoAyuda:
+        'Pide permisos de administrador. Solo funciona si la Protección del sistema está activada en la unidad de Windows.',
+      puntoCreado: 'Punto de restauración creado.',
+      puntoApagada:
+        'No se pudo crear: la Protección del sistema parece estar desactivada. Puede activarla en «Protección del sistema», o continuar sin punto de restauración bajo su responsabilidad.',
+      puntoCancelado:
+        'Se canceló el permiso de administrador: no se creó el punto de restauración.',
+      puntoTiempo:
+        'Se agotó el tiempo de espera: no se sabe si se creó. Compruébelo en «Protección del sistema».',
+      puntoFallo: 'No se pudo crear el punto de restauración.',
+      cambiar: 'Pasar a Windows Pro…',
+      releer: 'Comprobar la edición de nuevo',
       intro:
-        'Muestra la edición de Windows de este equipo. Solo lee, sin permisos de administrador.',
+        'Muestra la edición de Windows de este equipo y, si es Home, le guía para pasar a Pro. Leer la edición no pide permisos de administrador.',
       edicion: 'Edición',
       home: 'Windows Home',
       pro: 'Pro o superior',
       otra: 'Otra edición',
       noLeida: 'No se pudo leer la edición de Windows.',
       guiaHome:
-        'Este equipo tiene Windows Home. Pasar a Pro se hace con una compra o con una clave legítima suya. WolfCore Dev solo abre la pantalla oficial de Activación de Windows.',
+        'Este equipo tiene Windows Home. Puede pasar a Pro desde aquí, pero lea primero lo que significa.',
       pasos:
-        'Allí puede pulsar «Ir a Microsoft Store» para comprar la actualización o «Cambiar clave de producto» para escribir una clave legítima suya. Windows pedirá sus propios permisos y puede reiniciar el equipo.',
-      abrir: 'Abrir Activación de Windows',
+        'Cuando termine y el equipo reinicie, Windows quedará en Pro sin activar. Para activarlo, compre e introduzca una licencia original de Windows Pro en Configuración › Activación.',
+      abrir: 'Comprar o introducir una licencia (Activación)',
       noAbrio: 'No se pudo abrir. Abra Configuración › Sistema › Activación.',
       yaPro: 'Este equipo ya tiene una edición Pro o superior.',
       sinClaves:
-        'WolfCore Dev no incluye claves, activadores ni herramientas de terceros, y nunca pide ni guarda claves de producto.',
+        'WolfCore Dev no incluye activadores ni herramientas de terceros y nunca pide ni guarda claves de producto. Solo usa la clave genérica pública de Microsoft para cambiar de edición, que no es una licencia.',
     },
     ohMyPosh: {
       politicaRebaja:

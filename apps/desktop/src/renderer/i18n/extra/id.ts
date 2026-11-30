@@ -1187,21 +1187,55 @@ export const idExtra: TextosParciales = {
       abierta: 'Terminal dibuka.',
     },
     edicionWindows: {
-      intro: 'Menampilkan edisi Windows di komputer ini. Hanya baca, tanpa hak administrator.',
+      dlgTitulo: 'Beralih dari Windows Home ke Pro',
+      dlgPasos:
+        'Dengan satu permintaan hak administrator (UAC), ini akan dijalankan dalam urutan berikut:',
+      dlgClave:
+        'Kuncinya adalah kunci generik publik Microsoft untuk peningkatan edisi; bukan lisensi dan tidak mengaktifkan Windows.',
+      dlgReinicio:
+        'Perubahan diakhiri dengan mulai ulang yang dilakukan Windows sendiri (changepk.exe), bukan WolfCore Dev, dan bisa terjadi begitu selesai. Simpan pekerjaan Anda SEBELUM mengonfirmasi.',
+      dlgEntiendo:
+        'Saya memahami bahwa Windows akan tetap belum diaktifkan sampai saya membeli lisensi',
+      dlgBoton: 'Beralih ke Pro dengan hak administrator',
+      resHecho:
+        'Langkah-langkah telah dijalankan. Windows akan memulai ulang komputer atau meminta Anda memulai ulang untuk menyelesaikan: simpan pekerjaan Anda.',
+      resCancelado: 'Permintaan hak administrator dibatalkan: tidak ada yang diubah.',
+      resTiempo:
+        'Waktu tunggu habis. Tidak diketahui sejauh mana perubahan berjalan; periksa edisinya.',
+      resFallo: 'Perubahan tidak selesai dengan baik. Periksa catatan di bawah.',
+      aviso:
+        'Ini mengubah edisi menjadi Pro dengan kunci generik publik Microsoft untuk peningkatan edisi (bukan lisensi). Windows akan berada di Pro TANPA AKTIVASI sampai Anda membeli dan memasukkan lisensi Windows Pro asli.',
+      antesTitulo: 'Sebelum mulai',
+      antesTexto:
+        'Simpan dan tutup pekerjaan Anda: Windows dimulai ulang selama perubahan. Kami menyarankan membuat titik pemulihan terlebih dahulu.',
+      puntoBoton: 'Buat titik pemulihan',
+      puntoAyuda:
+        'Meminta hak administrator. Hanya berfungsi jika Perlindungan Sistem aktif di drive Windows.',
+      puntoCreado: 'Titik pemulihan dibuat.',
+      puntoApagada:
+        'Tidak dapat dibuat: Perlindungan Sistem tampaknya nonaktif. Anda dapat mengaktifkannya di “Perlindungan Sistem”, atau melanjutkan tanpa titik pemulihan dengan risiko Anda sendiri.',
+      puntoCancelado: 'Permintaan hak administrator dibatalkan: titik pemulihan tidak dibuat.',
+      puntoTiempo:
+        'Waktu tunggu habis: tidak diketahui apakah sudah dibuat. Periksa di “Perlindungan Sistem”.',
+      puntoFallo: 'Titik pemulihan tidak dapat dibuat.',
+      cambiar: 'Beralih ke Windows Pro…',
+      releer: 'Periksa edisi lagi',
+      intro:
+        'Menampilkan edisi Windows komputer ini dan, jika Home, memandu Anda beralih ke Pro. Membaca edisi tidak memerlukan hak administrator.',
       edicion: 'Edisi',
       home: 'Windows Home',
       pro: 'Pro atau lebih tinggi',
       otra: 'Edisi lain',
       noLeida: 'Edisi Windows tidak dapat dibaca.',
       guiaHome:
-        'Komputer ini memakai Windows Home. Beralih ke Pro memerlukan pembelian atau kunci produk sah milik Anda sendiri. WolfCore Dev hanya membuka layar Aktivasi Windows resmi.',
+        'Komputer ini memakai Windows Home. Anda dapat beralih ke Pro dari sini, tetapi baca dulu artinya.',
       pasos:
-        'Di sana Anda dapat mengeklik "Buka Microsoft Store" untuk membeli peningkatan atau "Ubah kunci produk" untuk memasukkan kunci sah milik Anda. Windows akan meminta izinnya sendiri dan mungkin memulai ulang komputer.',
-      abrir: 'Buka Aktivasi Windows',
+        'Setelah selesai dan komputer dimulai ulang, Windows akan berada di Pro tanpa aktivasi. Untuk mengaktifkannya, beli dan masukkan lisensi Windows Pro asli di Pengaturan › Aktivasi.',
+      abrir: 'Beli atau masukkan lisensi (Aktivasi)',
       noAbrio: 'Tidak dapat dibuka. Buka Pengaturan › Sistem › Aktivasi.',
       yaPro: 'Komputer ini sudah memiliki edisi Pro atau lebih tinggi.',
       sinClaves:
-        'WolfCore Dev tidak menyertakan kunci, aktivator, atau alat pihak ketiga, dan tidak pernah meminta maupun menyimpan kunci produk.',
+        'WolfCore Dev tidak menyertakan aktivator atau alat pihak ketiga dan tidak pernah meminta atau menyimpan kunci produk. Hanya memakai kunci generik publik Microsoft untuk mengganti edisi, yang bukan lisensi.',
     },
     ohMyPosh: {
       politicaRebaja:

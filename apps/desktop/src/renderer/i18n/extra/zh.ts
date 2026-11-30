@@ -1066,20 +1066,46 @@ export const zhExtra: TextosParciales = {
       abierta: '终端已打开。',
     },
     edicionWindows: {
-      intro: '显示此电脑的 Windows 版本。只读，无需管理员权限。',
+      dlgTitulo: '从 Windows 家庭版改为专业版',
+      dlgPasos: '只需一次管理员权限请求（UAC），将按以下顺序执行：',
+      dlgClave: '该密钥是微软公开的版本升级通用密钥；它不是许可证，也不会激活 Windows。',
+      dlgReinicio:
+        '更改结束时会由 Windows 自身（changepk.exe）而非 WolfCore Dev 重启电脑，且可能在完成后立即发生。请在确认之前保存您的工作。',
+      dlgEntiendo: '我了解在购买许可证之前，Windows 将处于未激活状态',
+      dlgBoton: '以管理员权限改为专业版',
+      resHecho: '这些步骤已执行。Windows 将重启电脑或提示您重启以完成：请保存您的工作。',
+      resCancelado: '已取消管理员权限请求：未做任何更改。',
+      resTiempo: '等待超时。不清楚更改进行到了哪一步，请检查版本。',
+      resFallo: '更改未能顺利完成。请查看下方的记录。',
+      aviso:
+        '这会使用微软公开的版本升级通用密钥将版本改为专业版（它不是许可证）。在您购买并输入正版 Windows 专业版许可证之前，Windows 将处于专业版且未激活的状态。',
+      antesTitulo: '开始之前',
+      antesTexto: '请保存并关闭您的工作：更改过程中 Windows 会重启。建议先创建一个还原点。',
+      puntoBoton: '创建还原点',
+      puntoAyuda: '会请求管理员权限。仅当 Windows 所在驱动器已开启“系统保护”时才有效。',
+      puntoCreado: '已创建还原点。',
+      puntoApagada:
+        '无法创建：“系统保护”似乎已关闭。您可以在“系统保护”中开启它，或自行承担风险，在没有还原点的情况下继续。',
+      puntoCancelado: '已取消管理员权限请求：未创建还原点。',
+      puntoTiempo: '等待超时：不清楚是否已创建。请在“系统保护”中查看。',
+      puntoFallo: '无法创建还原点。',
+      cambiar: '改为 Windows 专业版…',
+      releer: '重新检查版本',
+      intro:
+        '显示这台电脑的 Windows 版本；如果是家庭版，会引导您改为专业版。读取版本不需要管理员权限。',
       edicion: '版本',
       home: 'Windows 家庭版',
       pro: '专业版或更高',
       otra: '其他版本',
       noLeida: '无法读取 Windows 版本。',
-      guiaHome:
-        '此电脑运行的是 Windows 家庭版。升级到专业版需要购买，或使用您自己的合法产品密钥。WolfCore Dev 只会打开 Windows 的官方激活界面。',
+      guiaHome: '这台电脑使用的是 Windows 家庭版。您可以在这里改为专业版，但请先阅读这意味着什么。',
       pasos:
-        '在那里您可以点击“转到 Microsoft Store”购买升级，或点击“更改产品密钥”输入您自己的合法密钥。Windows 会自行请求权限，并可能重新启动电脑。',
-      abrir: '打开 Windows 激活',
+        '完成并重启后，Windows 将处于专业版且未激活。要激活它，请购买正版 Windows 专业版许可证，并在“设置”›“激活”中输入。',
+      abrir: '购买或输入许可证（激活）',
       noAbrio: '无法打开。请打开 设置 › 系统 › 激活。',
       yaPro: '此电脑已是专业版或更高版本。',
-      sinClaves: 'WolfCore Dev 不包含密钥、激活工具或第三方工具，也从不索取或保存产品密钥。',
+      sinClaves:
+        'WolfCore Dev 不包含激活工具或第三方工具，也从不索取或保存产品密钥。它仅使用微软公开的通用密钥来更改版本，该密钥不是许可证。',
     },
     ohMyPosh: {
       politicaRebaja:

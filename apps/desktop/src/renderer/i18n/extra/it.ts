@@ -1237,22 +1237,56 @@ export const itExtra: TextosParciales = {
       abierta: 'Terminale aperto.',
     },
     edicionWindows: {
+      dlgTitulo: 'Passare da Windows Home a Pro',
+      dlgPasos:
+        'Con un’unica richiesta di privilegi di amministratore (UAC) verrà eseguito, in quest’ordine:',
+      dlgClave:
+        'La chiave è quella generica pubblica di Microsoft per l’aggiornamento di edizione; non è una licenza e non attiva Windows.',
+      dlgReinicio:
+        'Il cambio termina con un riavvio eseguito da Windows stesso (changepk.exe), non da WolfCore Dev, e può avvenire appena finito. Salvi il suo lavoro PRIMA di confermare.',
+      dlgEntiendo: 'Capisco che Windows resterà non attivato finché non acquisterò una licenza',
+      dlgBoton: 'Passa a Pro con i privilegi di amministratore',
+      resHecho:
+        'I passaggi sono stati eseguiti. Windows riavvierà il computer o le chiederà di riavviare per completare: salvi il suo lavoro.',
+      resCancelado:
+        'La richiesta dei privilegi di amministratore è stata annullata: non è stato modificato nulla.',
+      resTiempo:
+        'Il tempo di attesa è scaduto. Non si sa fin dove sia arrivato il cambio; controlli l’edizione.',
+      resFallo: 'Il cambio non è terminato correttamente. Controlli il registro qui sotto.',
+      aviso:
+        'Questo cambia l’edizione in Pro con la chiave generica pubblica di Microsoft per l’aggiornamento di edizione (non è una licenza). Windows resterà in Pro NON ATTIVATO finché non acquisterà e inserirà una licenza originale di Windows Pro.',
+      antesTitulo: 'Prima di iniziare',
+      antesTexto:
+        'Salvi e chiuda il suo lavoro: Windows si riavvia durante il cambio. Le consigliamo di creare prima un punto di ripristino.',
+      puntoBoton: 'Crea punto di ripristino',
+      puntoAyuda:
+        'Richiede i privilegi di amministratore. Funziona solo se la Protezione sistema è attiva sull’unità di Windows.',
+      puntoCreado: 'Punto di ripristino creato.',
+      puntoApagada:
+        'Impossibile crearlo: la Protezione sistema sembra disattivata. Può attivarla in «Protezione sistema», oppure continuare senza punto di ripristino a suo rischio.',
+      puntoCancelado:
+        'La richiesta dei privilegi di amministratore è stata annullata: nessun punto di ripristino creato.',
+      puntoTiempo:
+        'Il tempo di attesa è scaduto: non si sa se sia stato creato. Controlli in «Protezione sistema».',
+      puntoFallo: 'Non è stato possibile creare il punto di ripristino.',
+      cambiar: 'Passa a Windows Pro…',
+      releer: 'Ricontrolla l’edizione',
       intro:
-        'Mostra l’edizione di Windows di questo computer. Sola lettura, senza permessi di amministratore.',
+        'Mostra l’edizione di Windows di questo computer e, se è Home, la guida a passare a Pro. Leggere l’edizione non richiede privilegi di amministratore.',
       edicion: 'Edizione',
       home: 'Windows Home',
       pro: 'Pro o superiore',
       otra: 'Altra edizione',
       noLeida: 'Impossibile leggere l’edizione di Windows.',
       guiaHome:
-        'Questo computer usa Windows Home. Il passaggio a Pro richiede un acquisto o una chiave legittima di Sua proprietà. WolfCore Dev apre solo la schermata ufficiale di attivazione di Windows.',
+        'Questo computer ha Windows Home. Può passare a Pro da qui, ma legga prima cosa comporta.',
       pasos:
-        'Lì può fare clic su «Vai a Microsoft Store» per acquistare l’aggiornamento oppure su «Cambia chiave del prodotto» per inserire una chiave legittima di Sua proprietà. Windows chiederà i propri permessi e potrebbe riavviare il computer.',
-      abrir: 'Apri l’attivazione di Windows',
+        'Al termine e dopo il riavvio, Windows sarà in Pro, non attivato. Per attivarlo, acquisti e inserisca una licenza originale di Windows Pro in Impostazioni › Attivazione.',
+      abrir: 'Acquista o inserisci una licenza (Attivazione)',
       noAbrio: 'Impossibile aprire. Apra Impostazioni › Sistema › Attivazione.',
       yaPro: 'Questo computer ha già un’edizione Pro o superiore.',
       sinClaves:
-        'WolfCore Dev non include chiavi, attivatori né strumenti di terze parti e non chiede né conserva mai chiavi del prodotto.',
+        'WolfCore Dev non include attivatori né strumenti di terzi e non chiede né salva mai chiavi del prodotto. Usa solo la chiave generica pubblica di Microsoft per cambiare edizione, che non è una licenza.',
     },
     ohMyPosh: {
       politicaRebaja:

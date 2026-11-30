@@ -1189,21 +1189,54 @@ export const trExtra: TextosParciales = {
       abierta: 'Terminal açıldı.',
     },
     edicionWindows: {
-      intro: 'Bu bilgisayarın Windows sürümünü gösterir. Yalnızca okur, yönetici izni gerekmez.',
+      dlgTitulo: 'Windows Home’dan Pro’ya geçiş',
+      dlgPasos: 'Tek bir yönetici izni (UAC) ile şu sırayla çalıştırılacak:',
+      dlgClave:
+        'Anahtar, Microsoft’un sürüm yükseltmesi için yayımladığı genel anahtardır; lisans değildir ve Windows’u etkinleştirmez.',
+      dlgReinicio:
+        'Değişiklik, WolfCore Dev’in değil Windows’un kendisinin (changepk.exe) yaptığı bir yeniden başlatmayla sona erer ve biter bitmez gerçekleşebilir. Onaylamadan ÖNCE çalışmanızı kaydedin.',
+      dlgEntiendo:
+        'Bir lisans satın alana kadar Windows’un etkinleştirilmemiş kalacağını anlıyorum',
+      dlgBoton: 'Yönetici izinleriyle Pro’ya geç',
+      resHecho:
+        'Adımlar çalıştırıldı. Windows tamamlamak için bilgisayarı yeniden başlatacak ya da sizden yeniden başlatmanızı isteyecek: çalışmanızı kaydedin.',
+      resCancelado: 'Yönetici izni isteği iptal edildi: hiçbir şey değiştirilmedi.',
+      resTiempo:
+        'Bekleme süresi doldu. Değişikliğin nereye kadar ilerlediği bilinmiyor; sürümü denetleyin.',
+      resFallo: 'Değişiklik düzgün tamamlanmadı. Aşağıdaki kaydı inceleyin.',
+      aviso:
+        'Bu işlem, Microsoft’un sürüm yükseltmesi için yayımladığı genel anahtarla sürümü Pro’ya çevirir (bu bir lisans değildir). Orijinal bir Windows Pro lisansı satın alıp girene kadar Windows, Pro sürümünde ETKİNLEŞTİRİLMEMİŞ kalır.',
+      antesTitulo: 'Başlamadan önce',
+      antesTexto:
+        'Çalışmanızı kaydedip kapatın: değişiklik sırasında Windows yeniden başlar. Önce bir geri yükleme noktası oluşturmanızı öneririz.',
+      puntoBoton: 'Geri yükleme noktası oluştur',
+      puntoAyuda:
+        'Yönetici izinleri ister. Yalnızca Windows sürücüsünde Sistem Koruması açıksa çalışır.',
+      puntoCreado: 'Geri yükleme noktası oluşturuldu.',
+      puntoApagada:
+        'Oluşturulamadı: Sistem Koruması kapalı görünüyor. “Sistem Koruması” bölümünden açabilir ya da kendi sorumluluğunuzda geri yükleme noktası olmadan devam edebilirsiniz.',
+      puntoCancelado: 'Yönetici izni isteği iptal edildi: geri yükleme noktası oluşturulmadı.',
+      puntoTiempo:
+        'Bekleme süresi doldu: oluşturulup oluşturulmadığı bilinmiyor. “Sistem Koruması” bölümünden denetleyin.',
+      puntoFallo: 'Geri yükleme noktası oluşturulamadı.',
+      cambiar: 'Windows Pro’ya geç…',
+      releer: 'Sürümü yeniden denetle',
+      intro:
+        'Bu bilgisayarın Windows sürümünü gösterir ve Home ise Pro’ya geçmeniz için size rehberlik eder. Sürümü okumak için yönetici izni gerekmez.',
       edicion: 'Sürüm',
       home: 'Windows Home',
       pro: 'Pro veya üzeri',
       otra: 'Diğer sürüm',
       noLeida: 'Windows sürümü okunamadı.',
       guiaHome:
-        "Bu bilgisayarda Windows Home var. Pro'ya geçmek için satın alma veya size ait geçerli bir ürün anahtarı gerekir. WolfCore Dev yalnızca Windows'un resmi Etkinleştirme ekranını açar.",
+        'Bu bilgisayarda Windows Home var. Buradan Pro’ya geçebilirsiniz, ancak önce bunun ne anlama geldiğini okuyun.',
       pasos:
-        'Orada yükseltmeyi satın almak için "Microsoft Store\'a git"e ya da size ait geçerli bir anahtarı girmek için "Ürün anahtarını değiştir"e tıklayabilirsiniz. Windows kendi izinlerini ister ve bilgisayarı yeniden başlatabilir.',
-      abrir: "Windows Etkinleştirme'yi aç",
+        'Bittiğinde ve bilgisayar yeniden başladığında Windows, Pro sürümünde etkinleştirilmemiş olacak. Etkinleştirmek için orijinal bir Windows Pro lisansı satın alıp Ayarlar › Etkinleştirme bölümüne girin.',
+      abrir: 'Lisans satın al veya gir (Etkinleştirme)',
       noAbrio: "Açılamadı. Ayarlar › Sistem › Etkinleştirme'yi açın.",
       yaPro: 'Bu bilgisayarda zaten Pro veya üzeri bir sürüm var.',
       sinClaves:
-        'WolfCore Dev anahtar, etkinleştirici veya üçüncü taraf araç içermez; ürün anahtarı istemez ve saklamaz.',
+        'WolfCore Dev etkinleştirme araçları veya üçüncü taraf araçlar içermez ve ürün anahtarı istemez ya da saklamaz. Yalnızca sürüm değiştirmek için Microsoft’un genel anahtarını kullanır; bu bir lisans değildir.',
     },
     ohMyPosh: {
       politicaRebaja:
