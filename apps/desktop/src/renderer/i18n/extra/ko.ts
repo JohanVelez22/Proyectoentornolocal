@@ -735,6 +735,22 @@ export const koExtra: TextosParciales = {
         `소요 시간 ${total}: 매니페스트 ${manifiesto}, 다운로드 ${descarga}, 검증 ${verificacion}, 저장 ${guardado}.`,
     },
     compat: {
+      capacidades: {
+        vision: '비전',
+        herramientas: '도구',
+        razonamiento: '추론',
+        codigo: '코드',
+        embeddings: '임베딩',
+        contextoLargo: '긴 컨텍스트',
+        aviso: '기능은 알려진 모델 표에서 가져옵니다. 표에 없는 모델은 아무것도 표시하지 않습니다.',
+      },
+      etiquetas: {
+        recomendado: '추천',
+        liviano: '가벼움',
+        equilibrado: '균형',
+        pesado: '무거움',
+        dificil: '이 컴퓨터에서는 어려움',
+      },
       sugerenciaVram:
         '사용 중인 컴퓨터에는 약 {b}B까지의 모델을 권장합니다. 그래픽 카드 메모리에 들어갑니다.',
       sugerenciaRam: '사용 중인 컴퓨터에는 약 {b}B까지의 모델을 권장합니다. RAM에서 실행됩니다.',

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { EstadoLobo } from '../../shared/api';
+import { api } from '../api';
 import { textos } from '../i18n';
 import {
   leerOpcion,
@@ -29,7 +30,47 @@ const emit = defineEmits<{
 }>();
 
 const t = textos.selectorModelo;
+const tc = textos.iaLocal.compat;
+
+/**
+ * Etiqueta de cada modelo local según el equipo (Recomendado, Liviano, Equilibrado, Pesado o Difícil
+ * en este equipo) y sus capacidades (G2l). Es una orientación: si no se puede calcular, no se muestra.
+ */
+const marcas = ref<Record<string, { etiqueta: string | null; capacidades: string[] }>>({});
+let pedido = 0;
+async function cargarMarcas(nombres: string[]): Promise<void> {
+  const mio = ++pedido;
+  if (nombres.length === 0) {
+    marcas.value = {};
+    return;
+  }
+  try {
+    const r = await api().ia.compatibilidad(nombres.slice(0, 16));
+    if (mio !== pedido) return;
+    const m: typeof marcas.value = {};
+    for (const x of r.modelos) {
+      m[x.nombre] = {
+        etiqueta: x.etiqueta ? tc.etiquetas[x.etiqueta] : null,
+        capacidades: x.capacidades.map((c) => tc.capacidades[c]),
+      };
+    }
+    marcas.value = m;
+  } catch {
+    if (mio === pedido) marcas.value = {};
+  }
+}
+const textoMarca = (modelo: string): string => {
+  const m = marcas.value[modelo];
+  if (!m) return '';
+  const partes = [m.etiqueta, ...m.capacidades].filter((x): x is string => !!x);
+  return partes.length ? ` · ${partes.join(', ')}` : '';
+};
 const locales = computed(() => props.estado?.locales ?? []);
+watch(
+  () => (props.estado?.locales ?? []).map((l) => l.modelo).join('|'),
+  () => void cargarMarcas((props.estado?.locales ?? []).map((l) => l.modelo)),
+  { immediate: true },
+);
 const nube = computed(() => (props.estado?.proveedores ?? []).filter((p) => p.sale));
 const propios = computed(() => (props.estado?.proveedores ?? []).filter((p) => !p.sale));
 const uso = computed(() => usoDelModelo(props.modelValue, props.estado));
@@ -62,7 +103,8 @@ function alElegir(e: Event): void {
           :key="`${l.motor}:${l.modelo}`"
           :value="valorOpcion({ tipo: 'local', motor: l.motor, modelo: l.modelo })"
         >
-          {{ l.modelo }} · {{ l.motor === 'ollama' ? 'Ollama' : 'LM Studio' }}
+          {{ l.modelo }} · {{ l.motor === 'ollama' ? 'Ollama' : 'LM Studio'
+          }}{{ textoMarca(l.modelo) }}
         </option>
         <option
           v-for="p in propios"

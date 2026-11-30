@@ -134,6 +134,7 @@ export {
 export { DIAS_EVENTOS_DISCO, MAX_EVENTOS_DISCO } from './discos/eventos';
 export { SaludDiscos } from './discos/servicio';
 export * from './equipo/modelosIa';
+export * from './equipo/etiquetasModelo';
 export { DetectorEquipo } from './equipo/detector';
 export * from './ia/proveedores';
 export * from './ia/omniroute';

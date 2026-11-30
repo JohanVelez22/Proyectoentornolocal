@@ -1,0 +1,135 @@
+import type { CompatibilidadModelo } from './modelosIa';
+
+/**
+ * Etiquetas y capacidades de un modelo de IA local (G2l). Solo orientan: nada bloquea una descarga.
+ *
+ * La etiqueta sale de cuánta memoria del equipo ocuparía el modelo (la que ya eligió
+ * `clasificarModelo`: VRAM si la hay y cabe, si no la RAM útil):
+ *
+ *   r = necesario / disponible
+ *   - `liviano`:      cabe holgado y r ≤ 0,25;
+ *   - `recomendado`:  cabe holgado y 0,25 < r ≤ 0,5;
+ *   - `equilibrado`:  cabe holgado y 0,5 < r ≤ 0,8;
+ *   - `pesado`:       cabe pero justo o con la CPU al límite (`lento`);
+ *   - `dificil`:      no cabe (`no-cabe`).
+ *   Sin tamaño o sin datos del equipo (`desconocido`) no hay etiqueta.
+ */
+export type EtiquetaModelo = 'recomendado' | 'liviano' | 'equilibrado' | 'pesado' | 'dificil';
+
+export const LIMITE_LIVIANO = 0.25;
+export const LIMITE_RECOMENDADO = 0.5;
+
+export function etiquetaModelo(c: CompatibilidadModelo): EtiquetaModelo | null {
+  if (c.nivel === 'desconocido') return null;
+  if (c.nivel === 'no-cabe') return 'dificil';
+  if (c.nivel === 'lento') return 'pesado';
+  const { necesarioBytes: n, disponibleBytes: d } = c;
+  if (n === null || d === null || !(d > 0)) return 'recomendado';
+  const r = n / d;
+  if (r <= LIMITE_LIVIANO) return 'liviano';
+  if (r <= LIMITE_RECOMENDADO) return 'recomendado';
+  return 'equilibrado';
+}
+
+export type CapacidadModelo =
+  'vision' | 'herramientas' | 'razonamiento' | 'codigo' | 'embeddings' | 'contextoLargo';
+
+const ORDEN: readonly CapacidadModelo[] = [
+  'vision',
+  'herramientas',
+  'razonamiento',
+  'codigo',
+  'embeddings',
+  'contextoLargo',
+];
+
+const H: CapacidadModelo = 'herramientas';
+const V: CapacidadModelo = 'vision';
+const R: CapacidadModelo = 'razonamiento';
+const C: CapacidadModelo = 'codigo';
+const E: CapacidadModelo = 'embeddings';
+const L: CapacidadModelo = 'contextoLargo';
+
+/**
+ * Tabla conocida de familias (nombre sin la etiqueta de tamaño) → capacidades publicadas en la
+ * biblioteca de Ollama y en las fichas de cada modelo. Se elige el prefijo más largo que coincide.
+ * Lo que no está aquí no tiene capacidades anunciadas (no se inventan).
+ */
+const FAMILIAS: Readonly<Record<string, readonly CapacidadModelo[]>> = {
+  llama3: [],
+  'llama3.1': [H, L],
+  'llama3.2': [H, L],
+  'llama3.2-vision': [V],
+  'llama3.3': [H, L],
+  llama4: [V, H, L],
+  qwen2: [],
+  'qwen2.5': [H, L],
+  'qwen2.5-coder': [H, C, L],
+  'qwen2.5vl': [V],
+  qwen3: [H, R, L],
+  'qwen3-coder': [H, C, L],
+  'qwen3-vl': [V, H, R, L],
+  qwq: [R],
+  'deepseek-r1': [R],
+  'deepseek-coder': [C],
+  'deepseek-coder-v2': [C, L],
+  'deepseek-v3': [H, L],
+  gemma2: [],
+  gemma3: [V, L],
+  codegemma: [C],
+  mistral: [H],
+  'mistral-nemo': [H, L],
+  'mistral-small': [H, L],
+  mixtral: [H],
+  codestral: [C],
+  devstral: [H, C, L],
+  magistral: [R, H, L],
+  phi3: [],
+  'phi3.5': [L],
+  phi4: [],
+  'phi4-mini': [H, L],
+  'phi4-reasoning': [R],
+  'gpt-oss': [H, R, L],
+  'command-r': [H, L],
+  starcoder2: [C],
+  codellama: [C],
+  llava: [V],
+  'llava-llama3': [V],
+  bakllava: [V],
+  moondream: [V],
+  'minicpm-v': [V],
+  'granite3.2-vision': [V],
+  'nomic-embed-text': [E],
+  'mxbai-embed-large': [E],
+  'bge-m3': [E],
+  'bge-large': [E],
+  'all-minilm': [E],
+  'snowflake-arctic-embed': [E],
+  'granite-embedding': [E],
+};
+
+/** Capacidades de un modelo según la tabla conocida, en orden fijo; vacío si no se conoce. */
+export function capacidadesDe(nombre: string): CapacidadModelo[] {
+  const base = nombre
+    .toLowerCase()
+    .replace(/^[^/]+\/(?=.)/, '')
+    .split(':')[0]!;
+  let mejor: string | null = null;
+  for (const k of Object.keys(FAMILIAS)) {
+    if ((base === k || base.startsWith(`${k}-`)) && (mejor === null || k.length > mejor.length)) {
+      mejor = k;
+    }
+  }
+  if (mejor === null) return [];
+  const caps = FAMILIAS[mejor]!;
+  return ORDEN.filter((c) => caps.includes(c));
+}
+
+export interface CompatibilidadEtiquetada extends CompatibilidadModelo {
+  etiqueta: EtiquetaModelo | null;
+  capacidades: CapacidadModelo[];
+}
+
+export function etiquetarCompatibilidad(c: CompatibilidadModelo): CompatibilidadEtiquetada {
+  return { ...c, etiqueta: etiquetaModelo(c), capacidades: capacidadesDe(c.nombre) };
+}

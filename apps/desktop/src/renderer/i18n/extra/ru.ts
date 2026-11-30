@@ -765,6 +765,23 @@ export const ruExtra: TextosParciales = {
         `Заняло ${total}: манифест ${manifiesto}, загрузка ${descarga}, проверка ${verificacion}, запись ${guardado}.`,
     },
     compat: {
+      capacidades: {
+        vision: 'Зрение',
+        herramientas: 'Инструменты',
+        razonamiento: 'Рассуждение',
+        codigo: 'Код',
+        embeddings: 'Эмбеддинги',
+        contextoLargo: 'Длинный контекст',
+        aviso:
+          'Возможности берутся из таблицы известных моделей; у модели, которой в ней нет, они не показываются.',
+      },
+      etiquetas: {
+        recomendado: 'Рекомендуется',
+        liviano: 'Лёгкая',
+        equilibrado: 'Сбалансированная',
+        pesado: 'Тяжёлая',
+        dificil: 'Тяжело для этого компьютера',
+      },
       sugerenciaVram: 'Для вашего компьютера: модели до ≈{b}B, помещающиеся в память видеокарты.',
       sugerenciaRam: 'Для вашего компьютера: модели до ≈{b}B, работающие в оперативной памяти.',
       sugerenciaPequena: 'Для вашего компьютера: только очень маленькие модели (меньше 1B).',

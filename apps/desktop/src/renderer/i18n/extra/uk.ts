@@ -762,6 +762,23 @@ export const ukExtra: TextosParciales = {
         `Тривало ${total}: маніфест ${manifiesto}, завантаження ${descarga}, перевірка ${verificacion}, запис ${guardado}.`,
     },
     compat: {
+      capacidades: {
+        vision: 'Зір',
+        herramientas: 'Інструменти',
+        razonamiento: 'Міркування',
+        codigo: 'Код',
+        embeddings: 'Ембединги',
+        contextoLargo: 'Довгий контекст',
+        aviso:
+          'Можливості беруться з таблиці відомих моделей; модель, якої в ній немає, їх не показує.',
+      },
+      etiquetas: {
+        recomendado: 'Рекомендовано',
+        liviano: 'Легка',
+        equilibrado: 'Збалансована',
+        pesado: 'Важка',
+        dificil: 'Важко для цього комп’ютера',
+      },
       sugerenciaVram: 'Для вашого комп’ютера: моделі до ≈{b}B, що вміщуються в пам’ять відеокарти.',
       sugerenciaRam: 'Для вашого комп’ютера: моделі до ≈{b}B, що працюють в оперативній пам’яті.',
       sugerenciaPequena: 'Для вашого комп’ютера: лише дуже малі моделі (менше 1B).',

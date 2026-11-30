@@ -3277,6 +3277,23 @@ export const pt: Textos = {
       `${tamano} de disco serão liberados. Para voltar a usá-lo, você terá de baixá-lo de novo.`,
     borrado: (modelo: string) => `Modelo ${modelo} apagado`,
     compat: {
+      capacidades: {
+        vision: 'Visão',
+        herramientas: 'Ferramentas',
+        razonamiento: 'Raciocínio',
+        codigo: 'Código',
+        embeddings: 'Embeddings',
+        contextoLargo: 'Contexto longo',
+        aviso:
+          'As capacidades vêm de uma tabela de modelos conhecidos; um modelo que não está nela não mostra nenhuma.',
+      },
+      etiquetas: {
+        recomendado: 'Recomendado',
+        liviano: 'Leve',
+        equilibrado: 'Equilibrado',
+        pesado: 'Pesado',
+        dificil: 'Difícil neste computador',
+      },
       sugerenciaVram:
         'Para o seu computador: modelos de até ≈{b}B, que cabem na memória da placa de vídeo.',
       sugerenciaRam: 'Para o seu computador: modelos de até ≈{b}B, que rodam na RAM.',

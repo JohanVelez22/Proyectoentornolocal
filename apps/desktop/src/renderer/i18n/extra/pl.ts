@@ -775,6 +775,23 @@ export const plExtra: TextosParciales = {
         `Czas ${total}: manifest ${manifiesto}, pobieranie ${descarga}, weryfikacja ${verificacion}, zapis ${guardado}.`,
     },
     compat: {
+      capacidades: {
+        vision: 'Wizja',
+        herramientas: 'Narzędzia',
+        razonamiento: 'Rozumowanie',
+        codigo: 'Kod',
+        embeddings: 'Embeddingi',
+        contextoLargo: 'Długi kontekst',
+        aviso:
+          'Możliwości pochodzą z tabeli znanych modeli; model, którego w niej nie ma, nie pokazuje żadnych.',
+      },
+      etiquetas: {
+        recomendado: 'Zalecany',
+        liviano: 'Lekki',
+        equilibrado: 'Zrównoważony',
+        pesado: 'Ciężki',
+        dificil: 'Trudny dla tego komputera',
+      },
       sugerenciaVram:
         'Dla tego komputera: modele do ≈{b}B, mieszczące się w pamięci karty graficznej.',
       sugerenciaRam: 'Dla tego komputera: modele do ≈{b}B, działające w pamięci RAM.',

@@ -809,6 +809,23 @@ export const deExtra: TextosParciales = {
         `Dauer ${total}: Manifest ${manifiesto}, Download ${descarga}, Prüfung ${verificacion}, Speichern ${guardado}.`,
     },
     compat: {
+      capacidades: {
+        vision: 'Bildverständnis',
+        herramientas: 'Werkzeuge',
+        razonamiento: 'Schlussfolgern',
+        codigo: 'Code',
+        embeddings: 'Embeddings',
+        contextoLargo: 'Langer Kontext',
+        aviso:
+          'Die Fähigkeiten stammen aus einer Tabelle bekannter Modelle; ein Modell, das nicht darin steht, zeigt keine an.',
+      },
+      etiquetas: {
+        recomendado: 'Empfohlen',
+        liviano: 'Leicht',
+        equilibrado: 'Ausgewogen',
+        pesado: 'Schwer',
+        dificil: 'Schwierig auf diesem Rechner',
+      },
       sugerenciaVram:
         'Für Ihren Computer: Modelle bis ≈{b}B, die in den Speicher der Grafikkarte passen.',
       sugerenciaRam: 'Für Ihren Computer: Modelle bis ≈{b}B, die im Arbeitsspeicher laufen.',

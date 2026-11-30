@@ -230,3 +230,43 @@ describe('tienda de Lobo con el selector', () => {
     expect(lobo.aceptoNube).toBe(false);
   });
 });
+
+describe('SelectorModeloIa con etiquetas del equipo (G2l)', () => {
+  it('muestra Recomendado y las capacidades junto a cada modelo local', async () => {
+    const previo = (window as unknown as { entorno?: unknown }).entorno;
+    (window as unknown as { entorno: unknown }).entorno = {
+      ia: {
+        compatibilidad: vi.fn(async () => ({
+          sugerencia: { parametrosMaxB: 7, memoria: 'ram', capacidadBytes: 1 },
+          modelos: [
+            {
+              nombre: 'llama3.2:latest',
+              nivel: 'recomendado',
+              etiqueta: 'liviano',
+              capacidades: ['herramientas', 'contextoLargo'],
+            },
+          ],
+        })),
+      },
+    };
+    try {
+      const { el } = montar(ESTADO);
+      await nextTick();
+      await new Promise((r) => setTimeout(r, 0));
+      await nextTick();
+      const opcion = [...el.querySelectorAll('option')]
+        .map((o) => o.textContent ?? '')
+        .find((t) => t.includes('llama3.2:latest'));
+      expect(opcion).toContain('Liviano');
+      expect(opcion).toContain('Herramientas');
+      expect(opcion).toContain('Contexto largo');
+      // El modelo sin datos queda sin etiqueta.
+      const otra = [...el.querySelectorAll('option')]
+        .map((o) => o.textContent ?? '')
+        .find((t) => t.includes('qwen2.5-7b-instruct'));
+      expect(otra).not.toContain('Liviano');
+    } finally {
+      (window as unknown as { entorno?: unknown }).entorno = previo;
+    }
+  });
+});

@@ -743,6 +743,23 @@ export const idExtra: TextosParciales = {
         `Memakan ${total}: manifes ${manifiesto}, unduhan ${descarga}, verifikasi ${verificacion}, penyimpanan ${guardado}.`,
     },
     compat: {
+      capacidades: {
+        vision: 'Visi',
+        herramientas: 'Alat',
+        razonamiento: 'Penalaran',
+        codigo: 'Kode',
+        embeddings: 'Embedding',
+        contextoLargo: 'Konteks panjang',
+        aviso:
+          'Kemampuan berasal dari tabel model yang dikenal; model yang tidak ada di dalamnya tidak menampilkan apa pun.',
+      },
+      etiquetas: {
+        recomendado: 'Disarankan',
+        liviano: 'Ringan',
+        equilibrado: 'Seimbang',
+        pesado: 'Berat',
+        dificil: 'Sulit di komputer ini',
+      },
       sugerenciaVram: 'Untuk komputer Anda: model hingga ≈{b}B, yang muat di memori kartu grafis.',
       sugerenciaRam: 'Untuk komputer Anda: model hingga ≈{b}B, yang berjalan di RAM.',
       sugerenciaPequena: 'Untuk komputer Anda: hanya model yang sangat kecil (di bawah 1B).',

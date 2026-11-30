@@ -753,6 +753,23 @@ export const trExtra: TextosParciales = {
         `Süre ${total}: bildirim ${manifiesto}, indirme ${descarga}, doğrulama ${verificacion}, kaydetme ${guardado}.`,
     },
     compat: {
+      capacidades: {
+        vision: 'Görü',
+        herramientas: 'Araçlar',
+        razonamiento: 'Akıl yürütme',
+        codigo: 'Kod',
+        embeddings: 'Gömme',
+        contextoLargo: 'Uzun bağlam',
+        aviso:
+          'Yetenekler bilinen modeller tablosundan gelir; tabloda olmayan bir model hiçbirini göstermez.',
+      },
+      etiquetas: {
+        recomendado: 'Önerilen',
+        liviano: 'Hafif',
+        equilibrado: 'Dengeli',
+        pesado: 'Ağır',
+        dificil: 'Bu bilgisayarda zor',
+      },
       sugerenciaVram: 'Bilgisayarınız için: ≈{b}B’ye kadar modeller, ekran kartı belleğine sığar.',
       sugerenciaRam: 'Bilgisayarınız için: ≈{b}B’ye kadar modeller, RAM’de çalışır.',
       sugerenciaPequena: 'Bilgisayarınız için: yalnızca çok küçük modeller (1B’den az).',

@@ -3251,6 +3251,23 @@ export const en: Textos = {
       `This frees ${tamano} of disk space. To use it again you will need to download it again.`,
     borrado: (modelo: string) => `Model ${modelo} deleted`,
     compat: {
+      capacidades: {
+        vision: 'Vision',
+        herramientas: 'Tools',
+        razonamiento: 'Reasoning',
+        codigo: 'Code',
+        embeddings: 'Embeddings',
+        contextoLargo: 'Long context',
+        aviso:
+          'Capabilities come from a table of known models; a model that is not in it shows none.',
+      },
+      etiquetas: {
+        recomendado: 'Recommended',
+        liviano: 'Light',
+        equilibrado: 'Balanced',
+        pesado: 'Heavy',
+        dificil: 'Hard on this computer',
+      },
       sugerenciaVram:
         'For your computer: models up to ≈{b}B, which fit in the graphics card memory.',
       sugerenciaRam: 'For your computer: models up to ≈{b}B, which run in RAM.',

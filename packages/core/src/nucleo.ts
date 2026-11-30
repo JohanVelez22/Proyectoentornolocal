@@ -130,12 +130,12 @@ import {
 import type { LanzadorSeparado } from './plataforma/terminalWin';
 import { Terminal } from './herramientas/terminal';
 import { DetectorEquipo } from './equipo/detector';
+import { etiquetarCompatibilidad, type CompatibilidadEtiquetada } from './equipo/etiquetasModelo';
 import { SaludDiscos } from './discos/servicio';
 import {
   clasificarModelo,
   sugerirParaEquipo,
   tamanoConocido,
-  type CompatibilidadModelo,
   type SugerenciaEquipo,
 } from './equipo/modelosIa';
 import type { InfoEquipo } from './equipo/tipos';
@@ -3256,7 +3256,7 @@ export class Nucleo {
    */
   async compatibilidadModelos(
     nombres: string[],
-  ): Promise<{ sugerencia: SugerenciaEquipo; modelos: CompatibilidadModelo[] }> {
+  ): Promise<{ sugerencia: SugerenciaEquipo; modelos: CompatibilidadEtiquetada[] }> {
     const equipo = await this.infoEquipo();
     let instalados: ModeloOllama[] = [];
     try {
@@ -3286,7 +3286,7 @@ export class Nucleo {
         );
       }),
     );
-    return { sugerencia: sugerirParaEquipo(equipo), modelos };
+    return { sugerencia: sugerirParaEquipo(equipo), modelos: modelos.map(etiquetarCompatibilidad) };
   }
 
   cancelarDescargaModelo(nombre: string): boolean {

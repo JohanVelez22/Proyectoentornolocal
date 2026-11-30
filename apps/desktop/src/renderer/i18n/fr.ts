@@ -3365,6 +3365,23 @@ export const fr: Textos = {
       `${tamano} d’espace disque seront libérés. Pour le réutiliser, vous devrez le télécharger de nouveau.`,
     borrado: (modelo: string) => `Modèle ${modelo} supprimé`,
     compat: {
+      capacidades: {
+        vision: 'Vision',
+        herramientas: 'Outils',
+        razonamiento: 'Raisonnement',
+        codigo: 'Code',
+        embeddings: 'Embeddings',
+        contextoLargo: 'Contexte long',
+        aviso:
+          'Les capacités viennent d’une table de modèles connus ; un modèle absent de la table n’en affiche aucune.',
+      },
+      etiquetas: {
+        recomendado: 'Recommandé',
+        liviano: 'Léger',
+        equilibrado: 'Équilibré',
+        pesado: 'Lourd',
+        dificil: 'Difficile sur cet ordinateur',
+      },
       sugerenciaVram:
         'Pour votre ordinateur : modèles jusqu’à ≈{b}B, qui tiennent dans la mémoire de la carte graphique.',
       sugerenciaRam: 'Pour votre ordinateur : modèles jusqu’à ≈{b}B, qui s’exécutent dans la RAM.',

@@ -660,6 +660,22 @@ export const zhExtra: TextosParciales = {
         `用时 ${total}：清单 ${manifiesto}，下载 ${descarga}，校验 ${verificacion}，写入 ${guardado}。`,
     },
     compat: {
+      capacidades: {
+        vision: '视觉',
+        herramientas: '工具',
+        razonamiento: '推理',
+        codigo: '代码',
+        embeddings: '嵌入',
+        contextoLargo: '长上下文',
+        aviso: '功能来自已知模型表；不在表中的模型不显示任何功能。',
+      },
+      etiquetas: {
+        recomendado: '推荐',
+        liviano: '轻量',
+        equilibrado: '均衡',
+        pesado: '较重',
+        dificil: '此电脑上很吃力',
+      },
       sugerenciaVram: '适合您的电脑：最大约 {b}B 的模型，可放入显卡显存。',
       sugerenciaRam: '适合您的电脑：最大约 {b}B 的模型，在内存中运行。',
       sugerenciaPequena: '适合您的电脑：仅限非常小的模型（小于 1B）。',

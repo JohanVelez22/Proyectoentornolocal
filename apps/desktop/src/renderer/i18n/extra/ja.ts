@@ -762,6 +762,22 @@ export const jaExtra: TextosParciales = {
         `所要時間 ${total}：マニフェスト ${manifiesto}、ダウンロード ${descarga}、検証 ${verificacion}、保存 ${guardado}。`,
     },
     compat: {
+      capacidades: {
+        vision: 'ビジョン',
+        herramientas: 'ツール',
+        razonamiento: '推論',
+        codigo: 'コード',
+        embeddings: '埋め込み',
+        contextoLargo: '長いコンテキスト',
+        aviso: '機能は既知のモデルの表から取得します。表にないモデルには何も表示されません。',
+      },
+      etiquetas: {
+        recomendado: 'おすすめ',
+        liviano: '軽量',
+        equilibrado: 'バランス型',
+        pesado: '重い',
+        dificil: 'このPCでは困難',
+      },
       sugerenciaVram:
         'お使いのコンピューター向け: 約 {b}B までのモデルが、グラフィックスカードのメモリに収まります。',
       sugerenciaRam: 'お使いのコンピューター向け: 約 {b}B までのモデルが、RAM 上で動作します。',

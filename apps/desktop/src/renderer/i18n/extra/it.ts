@@ -779,6 +779,23 @@ export const itExtra: TextosParciales = {
         `Durata ${total}: manifesto ${manifiesto}, download ${descarga}, verifica ${verificacion}, salvataggio ${guardado}.`,
     },
     compat: {
+      capacidades: {
+        vision: 'Visione',
+        herramientas: 'Strumenti',
+        razonamiento: 'Ragionamento',
+        codigo: 'Codice',
+        embeddings: 'Embedding',
+        contextoLargo: 'Contesto lungo',
+        aviso:
+          'Le capacità provengono da una tabella di modelli noti; un modello che non c’è non ne mostra nessuna.',
+      },
+      etiquetas: {
+        recomendado: 'Consigliato',
+        liviano: 'Leggero',
+        equilibrado: 'Bilanciato',
+        pesado: 'Pesante',
+        dificil: 'Difficile su questo computer',
+      },
       sugerenciaVram:
         'Per il suo computer: modelli fino a ≈{b}B, che entrano nella memoria della scheda grafica.',
       sugerenciaRam: 'Per il suo computer: modelli fino a ≈{b}B, che girano nella RAM.',

@@ -32,7 +32,7 @@ import Desplegable from '../componentes/Desplegable.vue';
 import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type {
-  CompatibilidadModelo,
+  CompatibilidadEtiquetada,
   ModeloOllama,
   ProveedorIaPublico,
   SugerenciaEquipo,
@@ -235,7 +235,9 @@ const instalado = (nombre: string): boolean =>
   modelos.value.some((m) => sinEtiquetaLatest(m.nombre) === sinEtiquetaLatest(nombre));
 
 // ---- Qué cabe en su equipo (D55): solo informa, nunca bloquea una descarga ----
-const compat = ref<{ sugerencia: SugerenciaEquipo; modelos: CompatibilidadModelo[] } | null>(null);
+const compat = ref<{ sugerencia: SugerenciaEquipo; modelos: CompatibilidadEtiquetada[] } | null>(
+  null,
+);
 const comprobandoCompat = ref(false);
 let pedidoCompat = 0;
 
@@ -272,6 +274,8 @@ interface MarcaCompat {
   nivel: string;
   etiqueta: string;
   explicacion: string;
+  /** Capacidades de una tabla conocida de modelos (G2l): visión, herramientas, razonamiento… */
+  capacidades: string[];
 }
 /** Marca y explicación de cada modelo comprobado, por nombre. */
 const marcas = computed<Record<string, MarcaCompat>>(() => {
@@ -279,8 +283,10 @@ const marcas = computed<Record<string, MarcaCompat>>(() => {
   for (const m of compat.value?.modelos ?? []) {
     res[m.nombre] = {
       nivel: m.nivel,
-      etiqueta: tc.niveles[m.nivel] ?? '',
+      // G2l: Recomendado, Liviano, Equilibrado, Pesado o Difícil en este equipo (según RAM y VRAM).
+      etiqueta: (m.etiqueta ? tc.etiquetas[m.etiqueta] : tc.niveles[m.nivel]) ?? '',
       explicacion: explicacionCompat(m, tc),
+      capacidades: m.capacidades.map((c) => tc.capacidades[c]),
     };
   }
   return res;
@@ -686,7 +692,16 @@ const filasConexion = computed(() => [
         />
         <ul v-else class="modelos">
           <li v-for="m in ia.modelos" :key="m.nombre">
-            <span class="modelo-nombre">{{ m.nombre }}</span>
+            <span class="modelo-nombre"
+              >{{ m.nombre }}
+              <span
+                v-for="c in marcas[m.nombre]?.capacidades ?? []"
+                :key="c"
+                class="capacidad"
+                :title="tc.capacidades.aviso"
+                >{{ c }}</span
+              ></span
+            >
             <NTooltip v-if="marcas[m.nombre]">
               <template #trigger>
                 <span
@@ -1158,6 +1173,16 @@ const filasConexion = computed(() => [
 }
 .marca-chip {
   margin-left: 6px;
+}
+.capacidad {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 6px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 16px;
+  opacity: 0.85;
 }
 .marca-recomendado {
   color: var(--texto-ok);

@@ -708,6 +708,22 @@ export const hiExtra: TextosParciales = {
         `कुल ${total}: मैनिफ़ेस्ट ${manifiesto}, डाउनलोड ${descarga}, सत्यापन ${verificacion}, सहेजना ${guardado}।`,
     },
     compat: {
+      capacidades: {
+        vision: 'विज़न',
+        herramientas: 'टूल',
+        razonamiento: 'तर्क',
+        codigo: 'कोड',
+        embeddings: 'एम्बेडिंग',
+        contextoLargo: 'लंबा संदर्भ',
+        aviso: 'क्षमताएँ ज्ञात मॉडलों की तालिका से आती हैं; जो मॉडल उसमें नहीं है वह कोई क्षमता नहीं दिखाता।',
+      },
+      etiquetas: {
+        recomendado: 'अनुशंसित',
+        liviano: 'हल्का',
+        equilibrado: 'संतुलित',
+        pesado: 'भारी',
+        dificil: 'इस कंप्यूटर पर कठिन',
+      },
       sugerenciaVram: 'आपके कंप्यूटर के लिए: लगभग {b}B तक के मॉडल, जो ग्राफ़िक्स कार्ड की मेमोरी में आ जाते हैं।',
       sugerenciaRam: 'आपके कंप्यूटर के लिए: लगभग {b}B तक के मॉडल, जो RAM में चलते हैं।',
       sugerenciaPequena: 'आपके कंप्यूटर के लिए: केवल बहुत छोटे मॉडल (1B से कम)।',

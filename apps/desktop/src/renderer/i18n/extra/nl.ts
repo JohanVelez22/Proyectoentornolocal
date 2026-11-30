@@ -792,6 +792,23 @@ export const nlExtra: TextosParciales = {
         `Duur ${total}: manifest ${manifiesto}, download ${descarga}, controle ${verificacion}, opslaan ${guardado}.`,
     },
     compat: {
+      capacidades: {
+        vision: 'Visie',
+        herramientas: 'Hulpmiddelen',
+        razonamiento: 'Redeneren',
+        codigo: 'Code',
+        embeddings: 'Embeddings',
+        contextoLargo: 'Lange context',
+        aviso:
+          'De mogelijkheden komen uit een tabel met bekende modellen; een model dat er niet in staat, toont er geen.',
+      },
+      etiquetas: {
+        recomendado: 'Aanbevolen',
+        liviano: 'Licht',
+        equilibrado: 'Gebalanceerd',
+        pesado: 'Zwaar',
+        dificil: 'Moeilijk op deze computer',
+      },
       sugerenciaVram:
         'Voor uw computer: modellen tot ≈{b}B, die in het geheugen van de grafische kaart passen.',
       sugerenciaRam: 'Voor uw computer: modellen tot ≈{b}B, die in het werkgeheugen draaien.',

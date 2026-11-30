@@ -3273,6 +3273,23 @@ export const es = {
       `Se libera ${tamano} de disco. Para volver a usarlo tendrá que descargarlo otra vez.`,
     borrado: (modelo: string) => `Modelo ${modelo} borrado`,
     compat: {
+      capacidades: {
+        vision: 'Visión',
+        herramientas: 'Herramientas',
+        razonamiento: 'Razonamiento',
+        codigo: 'Código',
+        embeddings: 'Embeddings',
+        contextoLargo: 'Contexto largo',
+        aviso:
+          'Las capacidades salen de una tabla de modelos conocidos; un modelo que no está en ella no muestra ninguna.',
+      },
+      etiquetas: {
+        recomendado: 'Recomendado',
+        liviano: 'Liviano',
+        equilibrado: 'Equilibrado',
+        pesado: 'Pesado',
+        dificil: 'Difícil en este equipo',
+      },
       sugerenciaVram:
         'Para su equipo: modelos de hasta ≈{b}B, que caben en la memoria de la tarjeta gráfica.',
       sugerenciaRam: 'Para su equipo: modelos de hasta ≈{b}B, que se ejecutan en la memoria RAM.',

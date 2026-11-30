@@ -143,6 +143,9 @@ import type {
   IdCaptador,
   IdServicioDatos,
   CompatibilidadModelo,
+  CompatibilidadEtiquetada,
+  EtiquetaModelo,
+  CapacidadModelo,
   InfoDescargaOllama,
   InfoEquipo,
   SugerenciaEquipo,
@@ -471,6 +474,9 @@ export type {
   IdCaptador,
   IdServicioDatos,
   CompatibilidadModelo,
+  CompatibilidadEtiquetada,
+  EtiquetaModelo,
+  CapacidadModelo,
   InfoDescargaOllama,
   InfoEquipo,
   SugerenciaEquipo,
@@ -1243,7 +1249,7 @@ export interface ApiEntorno {
      */
     compatibilidad(nombres: string[]): Promise<{
       sugerencia: SugerenciaEquipo;
-      modelos: CompatibilidadModelo[];
+      modelos: CompatibilidadEtiquetada[];
     }>;
     bloqueEnv(): Promise<string>;
     sugeridos(): Promise<string[]>;
