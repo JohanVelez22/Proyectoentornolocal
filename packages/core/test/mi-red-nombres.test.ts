@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events';
 import { describe, expect, it } from 'vitest';
 import {
   consultaUdp,
+  limpiar,
   nombreDeMdns,
   nombreDeNbstat,
   nombreMdns,
@@ -244,5 +245,15 @@ describe('consultaUdp (G3s)', () => {
     };
     expect(await consultaUdp('10.0.0.5', 137, Buffer.from('q'), 5, undefined, () => s)).toBeNull();
     expect(s.cerrado).toBe(1);
+  });
+});
+
+describe('limpiar: nombre de equipo mostrable (G3s)', () => {
+  it('quita controles, marcas bidi, ancho cero y separadores de línea', () => {
+    expect(limpiar('PC‮atad‬-sala')).toBe('PCatad-sala');
+    expect(limpiar('a⁦b⁩c​d﻿e')).toBe('abcde');
+    expect(limpiar('uno dos tres cuatro')).toBe('unodostrescuatro');
+    expect(limpiar('‪​')).toBeNull();
+    expect(limpiar('  Salón-1  ')).toBe('Salón-1');
   });
 });

@@ -34,13 +34,15 @@ export interface SocketUdp {
   close(): void;
 }
 
-/** Se parece a un texto de nombre de equipo mostrable: sin controles y corto. */
-function limpiar(n: string): string | null {
-  const t = [...n]
-    .filter((c) => c.charCodeAt(0) >= 32 && c.charCodeAt(0) !== 127)
-    .join('')
-    .trim()
-    .slice(0, MAX_LARGO);
+/**
+ * Controles, marcas de formato (bidi U+202A-202E y U+2066-2069, ancho cero, BOM) y separadores de
+ * línea y de párrafo: con ellos un equipo de la red podría reordenar o esconder el texto en pantalla.
+ */
+const NO_MOSTRABLE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+
+/** Se parece a un texto de nombre de equipo mostrable: sin controles ni marcas ocultas, y corto. */
+export function limpiar(n: string): string | null {
+  const t = n.replace(NO_MOSTRABLE, '').trim().slice(0, MAX_LARGO);
   return t === '' ? null : t;
 }
 

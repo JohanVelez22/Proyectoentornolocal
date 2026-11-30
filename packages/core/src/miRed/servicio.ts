@@ -6,7 +6,7 @@ import type { AdaptadorRed, CarpetaCompartida, RecursoRed, VecinoRed } from '../
 import type { PlataformaCompleta } from '../plataforma/tipos';
 import { escanearRango, PLAZO_PING_ESCANEO_MS, type RelojEscaneo } from './escaneo';
 import { fabricantePorMac } from './fabricante';
-import { nombreMdns, nombreNetbios } from './nombres';
+import { limpiar, nombreMdns, nombreNetbios } from './nombres';
 import { enRango, esPrivadaRfc1918, rangoDeEscaneo, type RangoEscaneo } from './rfc1918';
 import { nombreDeRecursoValido, rutaUncRecurso, validarIpPrivada } from './validacion';
 import {
@@ -36,7 +36,6 @@ export const MAX_INTENTOS_PING_RED = 10;
 const PLAZO_PING_EQUIPO_MS = 1000;
 const PLAZO_NOMBRE_MS = 1500;
 const CONCURRENCIA_NOMBRES = 8;
-const MAX_LARGO_NOMBRE = 80;
 
 export interface AdaptadorVista extends AdaptadorRed {
   /** Es la red que se exploraría: la de la ruta por defecto, privada y de perfil no público. */
@@ -177,12 +176,8 @@ async function nombreInversoDelSistema(ip: string): Promise<string | null> {
 /** Un nombre de equipo mostrable: sin controles, corto y distinto de la propia IP. */
 function limpiarNombre(n: string | null, ip: string): string | null {
   if (n === null) return null;
-  const t = [...n]
-    .filter((c) => c.charCodeAt(0) >= 32 && c.charCodeAt(0) !== 127)
-    .join('')
-    .trim()
-    .slice(0, MAX_LARGO_NOMBRE);
-  return t === '' || t === ip ? null : t;
+  const t = limpiar(n);
+  return t === null || t === ip ? null : t;
 }
 
 /** ¿Se puede explorar este adaptador? (la regla, en un solo sitio). */

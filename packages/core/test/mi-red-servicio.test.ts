@@ -326,6 +326,17 @@ describe('Mi red: escaneo activo (D53)', () => {
     });
   });
 
+  it('un nombre con marcas bidi, ancho cero o separadores de línea sale limpio (G3s)', async () => {
+    const { falsa, servicio } = crear({
+      nombres: { '192.168.1.1': 'router‮.lan ​', '192.168.1.77': '⁦⁩' },
+    });
+    falsa.respuestasPing.set('192.168.1.1', 1);
+    falsa.respuestasPing.set('192.168.1.77', 1);
+    const r = await servicio.escanear(true);
+    expect(r.equipos.find((e) => e.ip === '192.168.1.1')?.nombre).toBe('router.lan');
+    expect(r.equipos.find((e) => e.ip === '192.168.1.77')?.nombre).toBeNull();
+  });
+
   it('una fuente de nombres que falla no estropea el resto ni la lista', async () => {
     const falsa = new PlataformaFalsa();
     falsa.adaptadoresFalsos = [WIFI];
