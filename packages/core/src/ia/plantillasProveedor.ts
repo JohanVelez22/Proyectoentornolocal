@@ -3,6 +3,7 @@ import { enmascararSecretos } from '../patronesSecretos';
 import { errorIa } from './errores';
 import {
   TIPOS_PROVEEDOR_IA,
+  URL_BASE_POR_DEFECTO,
   validarModeloIa,
   validarUrlBase,
   type ConfigProveedorIa,
@@ -79,6 +80,14 @@ export function importarPlantillas(texto: string): PlantillaProveedor[] {
     // Una dirección que el cliente no aceptaría (http remoto, usuario, consulta…) o un tipo
     // compatible sin dirección no se importan.
     try {
+      // Un tipo con dirección oficial fija solo admite esa (o ninguna): otra desviaría su clave.
+      if (
+        p.tipo !== 'compatible' &&
+        p.urlBase !== null &&
+        p.urlBase !== URL_BASE_POR_DEFECTO[p.tipo]
+      ) {
+        return invalido();
+      }
       if (p.urlBase !== null) validarUrlBase(p.urlBase);
       else if (p.tipo === 'compatible') return invalido();
       if (p.modelo !== null) validarModeloIa(p.modelo);

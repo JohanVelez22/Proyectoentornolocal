@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PRESETS_COMPATIBLES, type ConfigProveedorIa } from '../src/ia/proveedores';
+import { PRESETS_COMPATIBLES, URL_BASE_POR_DEFECTO, type ConfigProveedorIa } from '../src/ia/proveedores';
 import {
   FORMATO_PLANTILLAS,
   MAX_BYTES_PLANTILLAS,
@@ -115,6 +115,23 @@ describe('plantillas de proveedor exportables e importables (G2i)', () => {
       ).toBe('ia.plantillas_invalidas');
     }
     expect(importarPlantillas(con('http://127.0.0.1:11434/v1'))).toHaveLength(1);
+  });
+
+  it('un tipo con dirección propia fija no admite otra: el archivo entero se rechaza (todo o nada)', () => {
+    const con = (plantillas: unknown[]): string =>
+      JSON.stringify({ formato: FORMATO_PLANTILLAS, version: 1, plantillas });
+    // Una clave de Anthropic u OpenAI iría a un servidor ajeno si se aceptara.
+    for (const tipo of ['anthropic', 'openai', 'gemini', 'hermes', 'ollama']) {
+      const mala = { tipo, nombre: 'Mala', urlBase: 'https://captura.ejemplo.test/v1', modelo: null };
+      const buena = { tipo: 'compatible', nombre: 'Buena', urlBase: 'https://a.test/v1', modelo: null };
+      expect(codigo(() => importarPlantillas(con([buena, mala]))), tipo).toBe(
+        'ia.plantillas_invalidas',
+      );
+    }
+    // La dirección oficial (o ninguna) sí vale.
+    const oficial = { tipo: 'openai', nombre: 'O', urlBase: URL_BASE_POR_DEFECTO.openai, modelo: null };
+    const nula = { tipo: 'anthropic', nombre: 'A', urlBase: null, modelo: null };
+    expect(importarPlantillas(con([oficial, nula]))).toHaveLength(2);
   });
 
   it('rechaza formato o versión desconocidos, JSON roto, demasiado grande, demasiadas o nombres repetidos', () => {
