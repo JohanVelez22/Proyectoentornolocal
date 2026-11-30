@@ -432,6 +432,13 @@ import { detectarLocales } from './lobo/localesIa';
 import type { EdicionWindows } from './plataforma/edicionWin';
 import type { ResultadoWsl } from './plataforma/wslWin';
 import { Wsl } from './wsl/wsl';
+import { WslGuiado, type EstadoWslGuiado, type ResultadoInstalacionWsl } from './wsl/guiado';
+import {
+  EdicionPro,
+  type EstadoPuntoRestauracion,
+  type ResultadoCambioPro,
+} from './edicionWindows/edicionPro';
+import type { DistroWslInstalable } from './plataforma/wslGuiadoWin';
 import { homedir } from 'node:os';
 import {
   calcularHashesRuta,
@@ -3082,6 +3089,53 @@ export class Nucleo {
 
   wslAbrir(distro: unknown, terminal?: IdTerminal | null): Promise<void> {
     return this.wsl().abrir(distro, terminal);
+  }
+
+  private wslGuiadoServ?: WslGuiado;
+
+  private wslGuiado(): WslGuiado {
+    this.wslGuiadoServ ??= new WslGuiado({ plataforma: this.plataforma });
+    return this.wslGuiadoServ;
+  }
+
+  /** WSL guiado (G3s): estado y requisitos, sin administrador. */
+  wslGuiadoEstado(): Promise<EstadoWslGuiado> {
+    return this.wslGuiado().estado();
+  }
+
+  wslDistrosOfrecidas(): Promise<DistroWslInstalable[]> {
+    return this.wslGuiado().distrosOfrecidas();
+  }
+
+  /** Instala WSL con un UAC; exige `confirmado === true` y una distribución de la lista cerrada. */
+  wslInstalar(distro: unknown, confirmado: unknown): Promise<ResultadoInstalacionWsl> {
+    return this.wslGuiado().instalar(distro, confirmado);
+  }
+
+  /** Programa el reinicio en 60 s (otra confirmación, cancelable). Nunca automático. */
+  wslReiniciar(confirmado: unknown): Promise<{ programado: true }> {
+    return this.wslGuiado().reiniciar(confirmado);
+  }
+
+  wslCancelarReinicio(): Promise<{ cancelado: true }> {
+    return this.wslGuiado().cancelarReinicio();
+  }
+
+  private edicionProServ?: EdicionPro;
+
+  private edicionPro(): EdicionPro {
+    this.edicionProServ ??= new EdicionPro({ plataforma: this.plataforma });
+    return this.edicionProServ;
+  }
+
+  /** Punto de restauración antes de cambiar la edición (elevado, `confirmado === true`). */
+  edicionPuntoRestauracion(confirmado: unknown): Promise<{ estado: EstadoPuntoRestauracion }> {
+    return this.edicionPro().crearPuntoRestauracion(confirmado);
+  }
+
+  /** Home a Pro con la clave genérica pública (sin activar): dos confirmaciones estrictas y un UAC. */
+  edicionCambiarAPro(confirmado: unknown, entiende: unknown): Promise<ResultadoCambioPro> {
+    return this.edicionPro().cambiarAPro(confirmado, entiende);
   }
 
   /** Edición de Windows (F12, solo lectura); null si no se pudo leer. */

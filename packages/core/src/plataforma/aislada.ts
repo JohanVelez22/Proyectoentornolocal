@@ -1,4 +1,5 @@
 import type { ResultadoLecturaAdmin } from '../discos/tipos';
+import type { ResultadoPasosElevados } from './pasosElevadosWin';
 import type { AccesoPathUsuario, ResultadoEscritura } from './tipos';
 
 /** Lo que se bloquea con una carpeta de datos de prueba (`WOLFCORE_DATOS`). */
@@ -13,6 +14,11 @@ export const BLOQUEOS_AISLADO = [
   'quitarReglasFirewall',
   'restaurarReglasFirewall',
   'instalarVcRedist',
+  'instalarWsl',
+  'cambiarEdicionAPro',
+  'crearPuntoRestauracion',
+  'programarReinicio',
+  'cancelarReinicio',
   'saludDiscosAdmin',
   'limpiarEntradaRustup',
   'firefoxActivar',
@@ -37,6 +43,10 @@ export function aislarPlataforma<T extends object>(
       detalle: 'carpeta de datos de prueba (WOLFCORE_DATOS)',
     };
   };
+  const negadoPasos = (que: string) => async (): Promise<ResultadoPasosElevados> => ({
+    resultado: await negado(que)(),
+    pasos: [],
+  });
   const reemplazos: Record<string, unknown> = {
     escribirComoAdmin: negado('escribirComoAdmin'),
     quitarSoloLecturaHosts: negado('quitarSoloLecturaHosts'),
@@ -47,6 +57,12 @@ export function aislarPlataforma<T extends object>(
     quitarReglasFirewall: negado('quitarReglasFirewall'),
     restaurarReglasFirewall: negado('restaurarReglasFirewall'),
     instalarVcRedist: negado('instalarVcRedist'),
+    // Elevarían un UAC real, cambiarían la edición o reiniciarían el equipo: con datos de prueba nunca.
+    instalarWsl: negadoPasos('instalarWsl'),
+    cambiarEdicionAPro: negadoPasos('cambiarEdicionAPro'),
+    crearPuntoRestauracion: negado('crearPuntoRestauracion'),
+    programarReinicio: negado('programarReinicio'),
+    cancelarReinicio: negado('cancelarReinicio'),
     // Elevaría un UAC real: con datos de prueba nunca se pide.
     saludDiscosAdmin: async (): Promise<ResultadoLecturaAdmin> => {
       avisar('saludDiscosAdmin');

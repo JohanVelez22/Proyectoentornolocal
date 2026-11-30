@@ -1,0 +1,139 @@
+import { ErrorWolf } from '../errores';
+import type { PlataformaCompleta } from '../plataforma/tipos';
+import {
+  esDistroInstalable,
+  type DiagnosticoWsl,
+  type DistroWslInstalable,
+} from '../plataforma/wslGuiadoWin';
+import type { RegistroPaso } from '../plataforma/pasosElevadosWin';
+
+/**
+ * WSL guiado (G3s). Lee el estado sin administrador y, SOLO con la confirmación firme de la
+ * persona (`confirmado === true`, el diálogo de la ventana), instala WSL con UN permiso de
+ * administrador (UAC). Nunca reinicia por su cuenta: el reinicio es otra acción, con su propia
+ * confirmación, que programa `shutdown.exe /r /t 60` y se puede cancelar.
+ */
+export type EtapaWsl =
+  'no-instalado' | 'virtualizacion-apagada' | 'reinicio-pendiente' | 'sin-distribucion' | 'listo';
+
+export interface EstadoWslGuiado extends DiagnosticoWsl {
+  etapa: EtapaWsl;
+}
+
+export type EstadoInstalacionWsl = 'instalado' | 'cancelado' | 'tiempo' | 'fallo';
+
+export interface ResultadoInstalacionWsl {
+  estado: EstadoInstalacionWsl;
+  /** Qué se ejecutó y cómo salió cada paso. */
+  pasos: RegistroPaso[];
+  /** Hace falta reiniciar para terminar (el motor aún no responde tras instalar). */
+  reinicioNecesario: boolean;
+  diagnostico: EstadoWslGuiado;
+}
+
+type PlataformaWslGuiado = Pick<
+  PlataformaCompleta,
+  | 'wslDiagnostico'
+  | 'wslDistribucionesEnLinea'
+  | 'instalarWsl'
+  | 'programarReinicio'
+  | 'cancelarReinicio'
+>;
+
+export interface DepsWslGuiado {
+  plataforma: PlataformaWslGuiado;
+}
+
+const sinConfirmar = (): ErrorWolf =>
+  new ErrorWolf('wsl.sin_confirmar', 'Confirme la acción en el diálogo antes de continuar.');
+
+export function etapaDe(d: DiagnosticoWsl): EtapaWsl {
+  const hayDistro = d.lista.distribuciones.some((x) => !x.interna);
+  if (d.motor === 'si') return hayDistro ? 'listo' : 'sin-distribucion';
+  if (d.virtualizacion === 'no') return 'virtualizacion-apagada';
+  if (d.reinicioPendiente === 'si') return 'reinicio-pendiente';
+  return 'no-instalado';
+}
+
+export class WslGuiado {
+  private instalando = false;
+
+  constructor(private readonly d: DepsWslGuiado) {}
+
+  async estado(): Promise<EstadoWslGuiado> {
+    const x = await this.d.plataforma.wslDiagnostico();
+    return { ...x, etapa: etapaDe(x) };
+  }
+
+  /** Distribuciones que se ofrecen instalar (lista cerrada). */
+  distrosOfrecidas(): Promise<DistroWslInstalable[]> {
+    return this.d.plataforma.wslDistribucionesEnLinea();
+  }
+
+  /**
+   * Instala WSL con un UAC. `distro`: de la lista cerrada, o `null` para solo el motor. Antes de
+   * pedir el permiso vuelve a leer el estado: con la virtualización apagada en el firmware no se
+   * pide nada. El resultado trae el registro de lo ejecutado; un UAC cancelado o vencido no es un
+   * error.
+   */
+  async instalar(distro: unknown, confirmado: unknown): Promise<ResultadoInstalacionWsl> {
+    if (confirmado !== true) throw sinConfirmar();
+    if (distro !== null && !esDistroInstalable(distro)) {
+      throw new ErrorWolf('wsl.distro_invalida', 'Esa distribución no existe o no se puede abrir.');
+    }
+    if (this.instalando) {
+      throw new ErrorWolf('wsl.ocupado', 'Ya hay una instalación de WSL en curso.');
+    }
+    this.instalando = true;
+    try {
+      const antes = await this.estado();
+      if (antes.virtualizacion === 'no') {
+        throw new ErrorWolf(
+          'wsl.virtualizacion_apagada',
+          'La virtualización está desactivada en el firmware (BIOS/UEFI) de este equipo.',
+        );
+      }
+      const r = await this.d.plataforma.instalarWsl(distro);
+      const estado: EstadoInstalacionWsl = r.resultado.ok
+        ? 'instalado'
+        : r.resultado.motivo === 'cancelado'
+          ? 'cancelado'
+          : r.resultado.motivo === 'tiempo'
+            ? 'tiempo'
+            : 'fallo';
+      const diagnostico = await this.estado();
+      return {
+        estado,
+        pasos: r.pasos,
+        reinicioNecesario: estado === 'instalado' && diagnostico.motor !== 'si',
+        diagnostico,
+      };
+    } finally {
+      this.instalando = false;
+    }
+  }
+
+  /**
+   * Programa el reinicio en 60 s (cancelable). Confirmación SEPARADA de la de instalar: nada
+   * reinicia el equipo sin que la persona lo pida aquí.
+   */
+  async reiniciar(confirmado: unknown): Promise<{ programado: true }> {
+    if (confirmado !== true) throw sinConfirmar();
+    const r = await this.d.plataforma.programarReinicio();
+    if (!r.ok) {
+      throw new ErrorWolf('wsl.reinicio_fallo', 'No se pudo programar el reinicio.');
+    }
+    return { programado: true };
+  }
+
+  async cancelarReinicio(): Promise<{ cancelado: true }> {
+    const r = await this.d.plataforma.cancelarReinicio();
+    if (!r.ok) {
+      throw new ErrorWolf(
+        'wsl.reinicio_fallo',
+        'No se pudo cancelar el reinicio (quizá no había uno).',
+      );
+    }
+    return { cancelado: true };
+  }
+}

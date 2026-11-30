@@ -26,6 +26,13 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'navegadoresAbiertos'
   | 'edicionWindows'
   | 'wslDistribuciones'
+  | 'wslDiagnostico'
+  | 'wslDistribucionesEnLinea'
+  | 'instalarWsl'
+  | 'cambiarEdicionAPro'
+  | 'crearPuntoRestauracion'
+  | 'programarReinicio'
+  | 'cancelarReinicio'
   | 'esAdministrador'
   | 'unidadesLocales'
   | 'infoEquipo'
@@ -68,6 +75,47 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   navegadoresAbiertos: async () => [],
   edicionWindows: async () => null,
   wslDistribuciones: async () => ({ estado: 'no-disponible', ruta: null, distribuciones: [] }),
+  // WSL guiado y Home a Pro (G3s): solo existen en Windows; fuera de él no hay nada que leer ni cambiar.
+  wslDiagnostico: async () => ({
+    lista: { estado: 'no-disponible', ruta: null, distribuciones: [] },
+    motor: 'no',
+    maquinaVirtual: 'desconocido',
+    subsistema: 'desconocido',
+    virtualizacion: 'desconocido',
+    reinicioPendiente: 'desconocido',
+  }),
+  wslDistribucionesEnLinea: async () => [],
+  instalarWsl: async () => ({
+    resultado: {
+      ok: false,
+      motivo: 'error',
+      detalle: 'WSL guiado no está disponible en este sistema',
+    },
+    pasos: [],
+  }),
+  cambiarEdicionAPro: async () => ({
+    resultado: {
+      ok: false,
+      motivo: 'error',
+      detalle: 'El cambio de edición no está disponible en este sistema',
+    },
+    pasos: [],
+  }),
+  crearPuntoRestauracion: async () => ({
+    ok: false,
+    motivo: 'error',
+    detalle: 'Los puntos de restauración no están disponibles en este sistema',
+  }),
+  programarReinicio: async () => ({
+    ok: false,
+    motivo: 'error',
+    detalle: 'No disponible en este sistema',
+  }),
+  cancelarReinicio: async () => ({
+    ok: false,
+    motivo: 'error',
+    detalle: 'No disponible en este sistema',
+  }),
   esAdministrador: async () => false,
   unidadesLocales: async () => [],
   infoEquipo: async () => equipoDesconocido(),

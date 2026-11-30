@@ -228,6 +228,16 @@ export * from './herramientas/ohMyPosh';
 export type { EstadoFuenteNerd, EstadoFuentesNerd } from './herramientas/fuentesNerd';
 export type { EstadoPolitica } from './plataforma/ohMyPoshWin';
 export * from './wsl/wsl';
+export * from './wsl/guiado';
+export * from './edicionWindows/edicionPro';
+export type {
+  DiagnosticoWsl,
+  DistroWslInstalable,
+  RequisitosWsl,
+  TriEstado,
+} from './plataforma/wslGuiadoWin';
+export { CATALOGO_DISTROS_WSL } from './plataforma/wslGuiadoWin';
+export type { RegistroPaso, ResultadoPaso } from './plataforma/pasosElevadosWin';
 export type { DistroWsl, EstadoWsl, ResultadoWsl } from './plataforma/wslWin';
 export type { ClaseEdicion, EdicionWindows } from './plataforma/edicionWin';
 export { PAISES_REGION, paisRegion, type PaisRegion } from './region/paises';

@@ -8,6 +8,8 @@ import type { PerfilRed, ReglasEntrada } from './firewallWin';
 import type { Readable } from 'node:stream';
 import type { EdicionWindows } from './edicionWin';
 import type { ResultadoWsl } from './wslWin';
+import type { DiagnosticoWsl, DistroWslInstalable } from './wslGuiadoWin';
+import type { ResultadoPasosElevados } from './pasosElevadosWin';
 import type { EntornoVirtualizado } from './virtualizacionWin';
 import type { LanzadorOculto } from './lanzarOculto';
 import type { InfoEquipo } from '../equipo/tipos';
@@ -401,6 +403,26 @@ export interface CapacidadesPlataforma {
   navegadoresAbiertos(): Promise<NavegadorLimpieza[]>;
   /** WSL (F12): distribuciones por `wsl.exe --list --verbose`. Solo lee; no arranca nada. */
   wslDistribuciones(): Promise<ResultadoWsl>;
+  /** WSL guiado (G3s): estado y requisitos sin administrador; lo que no se sabe, «desconocido». */
+  wslDiagnostico(): Promise<DiagnosticoWsl>;
+  /** Distribuciones que se ofrecen (lista cerrada, acotada por `wsl --list --online`). */
+  wslDistribucionesEnLinea(): Promise<DistroWslInstalable[]>;
+  /**
+   * `wsl.exe --install` con elevación (UN UAC). SOLO la llama quien ya recibió la confirmación
+   * firme de la persona. `distro` de la lista cerrada, o null para solo el motor. Nunca reinicia.
+   */
+  instalarWsl(distro: string | null): Promise<ResultadoPasosElevados>;
+  /**
+   * Cambia Windows Home a Pro con la clave genérica pública de actualización (no es una licencia;
+   * queda sin activar), con elevación (UN UAC). SOLO tras la confirmación firme de la persona.
+   */
+  cambiarEdicionAPro(): Promise<ResultadoPasosElevados>;
+  /** Punto de restauración (`Checkpoint-Computer`) con elevación; falla si la protección está apagada. */
+  crearPuntoRestauracion(): Promise<ResultadoEscritura>;
+  /** `shutdown.exe /r /t 60` (reinicio en 60 s, cancelable). SOLO tras una confirmación separada. */
+  programarReinicio(): Promise<ResultadoEscritura>;
+  /** `shutdown.exe /a`: cancela el reinicio programado. */
+  cancelarReinicio(): Promise<ResultadoEscritura>;
   /**
    * Edición de Windows (F12): solo lee `EditionID`; null si no se pudo leer o no es Windows.
    * Nunca escribe ni toca claves de licencia.

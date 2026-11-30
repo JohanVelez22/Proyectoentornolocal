@@ -384,6 +384,16 @@ export const PARAMETROS_ERROR = {
   // F12: WSL
   'wsl.no_disponible': [],
   'wsl.distro_invalida': [],
+  // G3s: WSL guiado y Home a Pro
+  'wsl.sin_confirmar': [],
+  'wsl.virtualizacion_apagada': [],
+  'wsl.ocupado': [],
+  'wsl.reinicio_fallo': [],
+  'edicion.sin_confirmar': [],
+  'edicion.sin_entender': [],
+  'edicion.no_es_home': [],
+  'edicion.no_leida': [],
+  'edicion.ocupado': [],
   'terminal.invalida': [],
   'terminal.powershell_restringido': [],
   // proyectos

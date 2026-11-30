@@ -13,6 +13,9 @@ import { codificarComando, scriptCopiaHosts } from '../src/plataforma/hostsAdmin
 import { scriptPurgarListaEspera, scriptVaciarWorkingSets } from '../src/plataforma/memoriaWin';
 import { FIRMAS, lineasPInvoke } from '../src/plataforma/pinvokeWin';
 import { scriptQuitarCarpeta } from '../src/plataforma/redWin';
+import { pasosHomeAPro, scriptPuntoRestauracion } from '../src/plataforma/edicionProWin';
+import { scriptPasos } from '../src/plataforma/pasosElevadosWin';
+import { pasosInstalarWsl, SCRIPT_REQUISITOS_WSL } from '../src/plataforma/wslGuiadoWin';
 import { cuerpoSaludDiscosAdmin } from '../src/plataforma/saludDiscosWin';
 import { PlataformaWindows } from '../src/plataforma/win';
 import { carpetaTemporal } from './temporales';
@@ -65,6 +68,10 @@ async function cuerposElevados(): Promise<Record<string, string>> {
     'restaurar reglas del cortafuegos': cuerpoRestaurarReglas([], null),
     'salud de los discos (admin)': cuerpoSaludDiscosAdmin('1-1-abc'),
     'ayuda de rutas': AYUDA_RUTA.join('\n'),
+    'instalar WSL': scriptPasos(pasosInstalarWsl('Ubuntu'), 1_800_000_000_000),
+    'Home a Pro': scriptPasos(pasosHomeAPro(), 1_800_000_000_000),
+    'punto de restauración': scriptPuntoRestauracion(),
+    'requisitos de WSL (sin elevar)': SCRIPT_REQUISITOS_WSL,
   };
   // Los comandos elevados que viven dentro de `win.ts`: se capturan con un ejecutor falso.
   const capturados: string[] = [];
@@ -125,6 +132,8 @@ describe('I3: ningún script elevado compila ni carga código de disco', () => {
       ['dejarDeCompartir', 'quitar carpeta compartida'],
       ['elevarConCuerpo (reglas del cortafuegos)', 'quitar reglas del cortafuegos'],
       ['escribirComoAdmin (copia de hosts)', 'copia de hosts (sistema)'],
+      ['elevarPasos (WSL y Home a Pro)', 'Home a Pro'],
+      ['crearPuntoRestauracion', 'punto de restauración'],
     ];
     expect(llamadas).toHaveLength(cubiertas.length);
     const cuerpos = await cuerposElevados();

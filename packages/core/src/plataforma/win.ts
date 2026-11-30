@@ -65,7 +65,24 @@ import {
   type ReglaPorRestaurar,
   type RegistroProtegido,
 } from './firewallCambiosWin';
-import { listarWsl, type ResultadoWsl } from './wslWin';
+import { ejecutarWslReal, listarWsl, type EjecutarWsl, type ResultadoWsl } from './wslWin';
+import {
+  SCRIPT_REQUISITOS_WSL,
+  diagnosticarWsl,
+  distrosEnLinea,
+  pasosInstalarWsl,
+  type DiagnosticoWsl,
+  type DistroWslInstalable,
+} from './wslGuiadoWin';
+import {
+  BASE_SALIDA_PASO,
+  registroDePasos,
+  scriptPasos,
+  type EstadoPasos,
+  type PasoElevado,
+  type ResultadoPasosElevados,
+} from './pasosElevadosWin';
+import { pasosHomeAPro, scriptPuntoRestauracion, SALIDA_PUNTO_RESTAURACION } from './edicionProWin';
 import { leerEdicionWindows, type EdicionWindows } from './edicionWin';
 import { crearLanzadorOculto, type LanzadorOculto } from './lanzarOculto';
 import { interpretarNetstatTodos, interpretarTasklist, interpretarTasklistTodos } from './netstat';
@@ -434,6 +451,8 @@ export interface OpcionesPlataformaWindows {
   lanzarSeparado?: LanzadorSeparado;
   /** Lanzador de programas con ventana propia (Windows Terminal). */
   lanzarGui?: LanzadorSeparado;
+  /** Cómo se ejecuta `wsl.exe` (por defecto, el real; las pruebas lo sustituyen). */
+  ejecutarWsl?: EjecutarWsl;
   arquitectura?: string;
   /** Carpeta de los temporales de hosts (por defecto, %TEMP%). */
   carpetaTemporal?: string;
@@ -483,6 +502,7 @@ export class PlataformaWindows implements PlataformaCompleta {
   private readonly existeRuta: (ruta: string) => boolean;
   private readonly lanzarSeparado: LanzadorSeparado;
   private readonly lanzarGui: LanzadorSeparado;
+  private readonly ejecutarWsl: EjecutarWsl;
   private readonly arquitectura: string;
   private readonly gitRegistro: boolean;
   private rutaGitLeida: Promise<string | null> | null = null;
@@ -499,6 +519,7 @@ export class PlataformaWindows implements PlataformaCompleta {
     this.existeRuta = o.existeRuta ?? ((r) => existsSync(r) || existeEntrada(r));
     this.lanzarSeparado = o.lanzarSeparado ?? lanzarEnConsolaNueva;
     this.lanzarGui = o.lanzarGui ?? lanzarSeparado;
+    this.ejecutarWsl = o.ejecutarWsl ?? ejecutarWslReal;
     this.arquitectura = o.arquitectura ?? arch();
     this.carpetaTemporal = o.carpetaTemporal ?? tmpdir();
     this.escribirTemporal = o.escribirTemporal ?? ((ruta, datos) => writeFile(ruta, datos));
@@ -956,6 +977,83 @@ export class PlataformaWindows implements PlataformaCompleta {
     );
   }
 
+  /**
+   * Corre pasos elevados (UAC, UN solo permiso). El script comprueba el plazo al empezar, corre
+   * cada programa desde `System32` y sale con `60 + paso` si uno falla: de ahí sale el registro de
+   * qué se ejecutó. Si el proceso se corta a medias (plazo o cierre de la app), el registro dice
+   * `desconocido` en vez de afirmar algo.
+   */
+  private async elevarPasos(pasos: PasoElevado[], plazo: number): Promise<ResultadoPasosElevados> {
+    scriptPasos(pasos, null); // valida antes de pedir nada
+    let empezo = 0;
+    const r = await this.enCola(() => {
+      empezo = Date.now();
+      return this.elevarAhora(scriptPasos(pasos, empezo + 120_000), plazo);
+    });
+    const con = (resultado: ResultadoEscritura, e: EstadoPasos): ResultadoPasosElevados => ({
+      resultado,
+      pasos: registroDePasos(pasos, e),
+    });
+    if (r.ok) return con(r, { tipo: 'ok' });
+    if (r.motivo === 'cancelado') return con(r, { tipo: 'nada' });
+    if (r.motivo === 'tiempo')
+      return con(r, empezo === 0 ? { tipo: 'nada' } : { tipo: 'incierto' });
+    const salida = /^código (\d+)$/.exec(r.detalle ?? '')?.[1];
+    const n = salida === undefined ? NaN : Number(salida);
+    if (n === SALIDA_COPIA.vencido) return con({ ok: false, motivo: 'tiempo' }, { tipo: 'nada' });
+    if (n >= BASE_SALIDA_PASO && n < BASE_SALIDA_PASO + pasos.length) {
+      const indice = n - BASE_SALIDA_PASO;
+      return con(
+        { ok: false, motivo: 'error', detalle: `paso ${indice + 1}` },
+        { tipo: 'fallo', indice },
+      );
+    }
+    return con(r, { tipo: 'incierto' });
+  }
+
+  /** `wsl.exe --install` elevado (un UAC). `distro`: de la lista cerrada, o null para solo el motor. */
+  async instalarWsl(distro: string | null): Promise<ResultadoPasosElevados> {
+    return this.elevarPasos(pasosInstalarWsl(distro), 30 * 60_000);
+  }
+
+  /** Home a Pro con la clave genérica pública (ver `edicionProWin.ts`); un UAC. */
+  async cambiarEdicionAPro(): Promise<ResultadoPasosElevados> {
+    return this.elevarPasos(pasosHomeAPro(), 20 * 60_000);
+  }
+
+  /** Punto de restauración con `Checkpoint-Computer`, elevado (un UAC). */
+  async crearPuntoRestauracion(): Promise<ResultadoEscritura> {
+    const r = await this.enCola(() => this.elevarAhora(scriptPuntoRestauracion(), 5 * 60_000));
+    if (r.ok || r.motivo !== 'error') return r;
+    if (r.detalle === `código ${SALIDA_PUNTO_RESTAURACION.fallo}`) {
+      return { ok: false, motivo: 'error', detalle: 'proteccion-sistema' };
+    }
+    return r;
+  }
+
+  /** `shutdown.exe /r /t 60` de System32: reinicia en 60 s y se puede cancelar. Sin elevar. */
+  async programarReinicio(): Promise<ResultadoEscritura> {
+    return this.shutdown(['/r', '/t', '60']);
+  }
+
+  /** `shutdown.exe /a`: cancela el reinicio programado. */
+  async cancelarReinicio(): Promise<ResultadoEscritura> {
+    return this.shutdown(['/a']);
+  }
+
+  private async shutdown(args: string[]): Promise<ResultadoEscritura> {
+    try {
+      const r = await this.ejecutar(rutaSistema32(this.entorno, 'shutdown.exe'), args, {
+        timeoutMs: 15_000,
+      });
+      return r.codigo === 0
+        ? { ok: true }
+        : { ok: false, motivo: 'error', detalle: `código ${r.codigo}` };
+    } catch (e) {
+      return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
   async instalarVcRedist(): Promise<ResultadoEscritura> {
     // El alias de App Installer en WindowsApps; nunca el PATH ni el nombre a secas.
     const winget = rutaWinget(this.entorno, this.existeRuta);
@@ -1292,7 +1390,33 @@ export class PlataformaWindows implements PlataformaCompleta {
 
   /** WSL: lista de distribuciones (solo lectura, `wsl.exe` de System32). */
   wslDistribuciones(): Promise<ResultadoWsl> {
-    return listarWsl(this.entorno, this.existeRuta);
+    return listarWsl(this.entorno, this.existeRuta, this.ejecutarWsl);
+  }
+
+  /** WSL guiado (G3s): estado y requisitos, todo de solo lectura y sin administrador. */
+  wslDiagnostico(): Promise<DiagnosticoWsl> {
+    return diagnosticarWsl({
+      entorno: this.entorno,
+      existe: this.existeRuta,
+      ejecutar: this.ejecutarWsl,
+      leer: async () => {
+        const r = await this.ejecutar(
+          rutaPowerShell(this.entorno),
+          codificarPowerShell(SCRIPT_REQUISITOS_WSL),
+          { timeoutMs: 30_000 },
+        );
+        if (r.codigo !== 0) throw new Error('no se pudieron leer los requisitos');
+        return r.stdout;
+      },
+    });
+  }
+
+  wslDistribucionesEnLinea(): Promise<DistroWslInstalable[]> {
+    return distrosEnLinea({
+      entorno: this.entorno,
+      existe: this.existeRuta,
+      ejecutar: this.ejecutarWsl,
+    });
   }
 
   /** Edición de Windows (solo lectura de `EditionID`, sin administrador). */

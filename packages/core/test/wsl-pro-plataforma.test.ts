@@ -1,0 +1,183 @@
+import { describe, expect, it, vi } from 'vitest';
+import { PlataformaWindows } from '../src/plataforma/win';
+import type { Ejecutor } from '../src/plataforma/tipos';
+import type { EjecutarWsl } from '../src/plataforma/wslWin';
+
+// G3s: la plataforma de Windows con ejecutores falsos. NUNCA se pide un UAC, no se ejecuta wsl.exe,
+// ni sc, net, changepk ni shutdown: todo pasa por el ejecutor inyectado.
+const ENTORNO = { SystemRoot: 'C:\\Windows' } as NodeJS.ProcessEnv;
+const POWERSHELL = 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
+const utf16 = (t: string): Buffer =>
+  Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(t, 'utf16le')]);
+
+interface Llamada {
+  cmd: string;
+  args: string[];
+}
+
+/** El comando interno (elevado) que va dentro del lanzador del UAC. */
+const internoDe = (l: Llamada): string => {
+  const externo = l.args[l.args.indexOf('-Command') + 1] ?? '';
+  const b64 = /FromBase64String\('([A-Za-z0-9+/=]+)'\)/.exec(externo)?.[1] ?? '';
+  return Buffer.from(b64, 'base64').toString('utf16le');
+};
+
+function crear(codigo: number | ((l: Llamada) => number) = 0, stdout = '') {
+  const llamadas: Llamada[] = [];
+  const ejecutor: Ejecutor = async (cmd, args) => {
+    const l = { cmd, args };
+    llamadas.push(l);
+    return { codigo: typeof codigo === 'function' ? codigo(l) : codigo, stdout, stderr: '' };
+  };
+  const ejecutarWsl = vi.fn<EjecutarWsl>(async () => ({ codigo: 0, salida: utf16('') }));
+  const p = new PlataformaWindows(ejecutor, undefined, {
+    entorno: ENTORNO,
+    existeRuta: () => true,
+    ejecutarWsl,
+  });
+  return { p, llamadas, ejecutarWsl };
+}
+
+describe('WSL guiado en Windows: lecturas', () => {
+  it('el diagnóstico lee requisitos con PowerShell (ruta absoluta) y wsl.exe inyectado, sin elevar', async () => {
+    const { p, llamadas, ejecutarWsl } = crear(0, 'vmp=no\nwsl=no\nvirt=si\nreinicio=no\n');
+    const d = await p.wslDiagnostico();
+    expect(d).toMatchObject({
+      maquinaVirtual: 'no',
+      subsistema: 'no',
+      virtualizacion: 'si',
+      reinicioPendiente: 'no',
+    });
+    expect(llamadas).toHaveLength(1);
+    expect(llamadas[0]!.cmd).toBe(POWERSHELL);
+    expect(llamadas[0]!.args).toContain('-EncodedCommand');
+    expect(llamadas[0]!.args.join(' ')).not.toContain('runas');
+    expect(ejecutarWsl).toHaveBeenCalled();
+  });
+
+  it('si PowerShell falla, los requisitos quedan desconocidos', async () => {
+    const { p } = crear(1);
+    expect((await p.wslDiagnostico()).virtualizacion).toBe('desconocido');
+  });
+});
+
+describe('instalar WSL en Windows (elevado, con ejecutor falso)', () => {
+  it('un solo UAC: el interno corre wsl.exe --install por SystemDirectory', async () => {
+    const { p, llamadas } = crear(0);
+    const r = await p.instalarWsl('Ubuntu');
+    expect(r.resultado).toEqual({ ok: true });
+    expect(llamadas).toHaveLength(1);
+    expect(llamadas[0]!.cmd).toBe(POWERSHELL);
+    const interno = internoDe(llamadas[0]!);
+    expect(interno).toContain("'wsl.exe'");
+    expect(interno).toContain("'--install -d Ubuntu --no-launch'");
+    expect(interno).toContain('[Environment]::SystemDirectory');
+    expect(r.pasos).toEqual([
+      { comando: 'wsl.exe --install -d Ubuntu --no-launch', resultado: 'ok' },
+    ]);
+  });
+
+  it('una distribución fuera de la lista cerrada lanza antes de elevar nada', async () => {
+    const { p, llamadas } = crear(0);
+    await expect(p.instalarWsl('calc')).rejects.toThrow();
+    expect(llamadas).toHaveLength(0);
+  });
+
+  it('UAC cancelado (10): nada se ejecutó', async () => {
+    const { p } = crear(10);
+    const r = await p.instalarWsl(null);
+    expect(r.resultado).toEqual({ ok: false, motivo: 'cancelado' });
+    expect(r.pasos.map((x) => x.resultado)).toEqual(['no-ejecutado']);
+  });
+
+  it('permiso contestado tarde (11): plazo, nada se ejecutó', async () => {
+    const { p } = crear(11);
+    const r = await p.instalarWsl(null);
+    expect(r.resultado).toEqual({ ok: false, motivo: 'tiempo' });
+    expect(r.pasos.map((x) => x.resultado)).toEqual(['no-ejecutado']);
+  });
+
+  it('fallo del paso (60): se registra como fallo', async () => {
+    const { p } = crear(60);
+    const r = await p.instalarWsl(null);
+    expect(r.resultado).toEqual({ ok: false, motivo: 'error', detalle: 'paso 1' });
+    expect(r.pasos.map((x) => x.resultado)).toEqual(['fallo']);
+  });
+
+  it('una salida desconocida deja el registro como desconocido, sin afirmar nada', async () => {
+    const { p } = crear(1);
+    const r = await p.instalarWsl(null);
+    expect(r.resultado.ok).toBe(false);
+    expect(r.pasos.map((x) => x.resultado)).toEqual(['desconocido']);
+  });
+});
+
+describe('Home a Pro en Windows (elevado, con ejecutor falso)', () => {
+  it('un solo UAC con los cinco pasos en orden y la clave genérica', async () => {
+    const { p, llamadas } = crear(0);
+    const r = await p.cambiarEdicionAPro();
+    expect(r.resultado).toEqual({ ok: true });
+    expect(llamadas).toHaveLength(1);
+    const interno = internoDe(llamadas[0]!);
+    const orden = [
+      "'config LicenseManager start= auto'",
+      "'start LicenseManager'",
+      "'config wuauserv start= auto'",
+      "'start wuauserv'",
+      "'/productkey VK7JG-NPHTM-C97JM-9MPGT-3V66T'",
+    ].map((t) => interno.indexOf(t));
+    expect(orden.every((i) => i >= 0)).toBe(true);
+    expect([...orden].sort((a, b) => a - b)).toEqual(orden);
+    expect(interno).not.toMatch(/slmgr|skms|kms|\/ato/i);
+    expect(r.pasos.map((x) => x.resultado)).toEqual(['ok', 'ok', 'ok', 'ok', 'ok']);
+  });
+
+  it('falla el último paso (64): los cuatro primeros ok, el último fallo', async () => {
+    const { p } = crear(64);
+    const r = await p.cambiarEdicionAPro();
+    expect(r.resultado).toEqual({ ok: false, motivo: 'error', detalle: 'paso 5' });
+    expect(r.pasos.map((x) => x.resultado)).toEqual(['ok', 'ok', 'ok', 'ok', 'fallo']);
+  });
+
+  it('un código fuera del rango de pasos no se toma por un paso', async () => {
+    const { p } = crear(65);
+    const r = await p.cambiarEdicionAPro();
+    expect(r.pasos.map((x) => x.resultado)).toEqual([
+      'desconocido',
+      'desconocido',
+      'desconocido',
+      'desconocido',
+      'desconocido',
+    ]);
+  });
+});
+
+describe('punto de restauración y reinicio en Windows', () => {
+  it('Checkpoint-Computer elevado; la salida 41 es «protección del sistema apagada»', async () => {
+    const { p, llamadas } = crear(41);
+    expect(await p.crearPuntoRestauracion()).toEqual({
+      ok: false,
+      motivo: 'error',
+      detalle: 'proteccion-sistema',
+    });
+    expect(internoDe(llamadas[0]!)).toContain('Checkpoint-Computer');
+    const ok = crear(0);
+    expect(await ok.p.crearPuntoRestauracion()).toEqual({ ok: true });
+    expect(await crear(10).p.crearPuntoRestauracion()).toEqual({ ok: false, motivo: 'cancelado' });
+  });
+
+  it('el reinicio es shutdown.exe de System32 con /r /t 60, sin elevar; se cancela con /a', async () => {
+    const { p, llamadas } = crear(0);
+    expect(await p.programarReinicio()).toEqual({ ok: true });
+    expect(await p.cancelarReinicio()).toEqual({ ok: true });
+    expect(llamadas).toEqual([
+      { cmd: 'C:\\Windows\\System32\\shutdown.exe', args: ['/r', '/t', '60'] },
+      { cmd: 'C:\\Windows\\System32\\shutdown.exe', args: ['/a'] },
+    ]);
+  });
+
+  it('si shutdown falla, se informa sin lanzar', async () => {
+    const { p } = crear(1116);
+    expect((await p.cancelarReinicio()).ok).toBe(false);
+  });
+});

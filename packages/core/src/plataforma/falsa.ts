@@ -59,6 +59,10 @@ import type {
 } from './tipos';
 import type { EdicionWindows } from './edicionWin';
 import type { ResultadoWsl } from './wslWin';
+import { CATALOGO_DISTROS_WSL, pasosInstalarWsl } from './wslGuiadoWin';
+import type { DiagnosticoWsl, DistroWslInstalable } from './wslGuiadoWin';
+import { registroDePasos, type ResultadoPasosElevados } from './pasosElevadosWin';
+import { pasosHomeAPro } from './edicionProWin';
 
 export interface OpcionesPlataformaFalsa {
   carpetaDatos?: string;
@@ -592,6 +596,75 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   async wslDistribuciones(): Promise<ResultadoWsl> {
     return structuredClone(this.wslFalso);
+  }
+
+  /** Lo que devuelve wslDiagnostico (por defecto, sin WSL, con lo demás desconocido). */
+  diagnosticoWslFalso: Omit<DiagnosticoWsl, 'lista'> = {
+    motor: 'no',
+    maquinaVirtual: 'desconocido',
+    subsistema: 'desconocido',
+    virtualizacion: 'desconocido',
+    reinicioPendiente: 'desconocido',
+  };
+  /** Lo que devuelve wslDistribucionesEnLinea. */
+  distrosEnLineaFalsas: DistroWslInstalable[] = [...CATALOGO_DISTROS_WSL];
+  /** Cada petición de instalar WSL (la distribución o null). Nunca ejecuta nada. */
+  readonly instalarWslPedidos: (string | null)[] = [];
+  /** Resultado forzado de instalar WSL / cambiar a Pro (por defecto, bien; `uacCancelado` cancela). */
+  resultadoInstalarWsl: ResultadoPasosElevados['resultado'] | null = null;
+  cambiarAProLlamadas = 0;
+  resultadoCambiarAPro: ResultadoPasosElevados['resultado'] | null = null;
+  puntoRestauracionLlamadas = 0;
+  resultadoPuntoRestauracion: ResultadoEscritura | null = null;
+  reinicioPedidos = 0;
+  cancelarReinicioPedidos = 0;
+
+  async wslDiagnostico(): Promise<DiagnosticoWsl> {
+    return { lista: structuredClone(this.wslFalso), ...this.diagnosticoWslFalso };
+  }
+
+  async wslDistribucionesEnLinea(): Promise<DistroWslInstalable[]> {
+    return [...this.distrosEnLineaFalsas];
+  }
+
+  private pasosFalsos(
+    pasos: ReturnType<typeof pasosHomeAPro>,
+    forzado: ResultadoEscritura | null,
+  ): ResultadoPasosElevados {
+    const resultado: ResultadoEscritura = this.uacCancelado
+      ? { ok: false, motivo: 'cancelado' }
+      : (forzado ?? { ok: true });
+    return {
+      resultado,
+      pasos: registroDePasos(pasos, resultado.ok ? { tipo: 'ok' } : { tipo: 'nada' }),
+    };
+  }
+
+  async instalarWsl(distro: string | null): Promise<ResultadoPasosElevados> {
+    const pasos = pasosInstalarWsl(distro);
+    this.instalarWslPedidos.push(distro);
+    return this.pasosFalsos(pasos, this.resultadoInstalarWsl);
+  }
+
+  async cambiarEdicionAPro(): Promise<ResultadoPasosElevados> {
+    this.cambiarAProLlamadas++;
+    return this.pasosFalsos(pasosHomeAPro(), this.resultadoCambiarAPro);
+  }
+
+  async crearPuntoRestauracion(): Promise<ResultadoEscritura> {
+    this.puntoRestauracionLlamadas++;
+    if (this.uacCancelado) return { ok: false, motivo: 'cancelado' };
+    return this.resultadoPuntoRestauracion ?? { ok: true };
+  }
+
+  async programarReinicio(): Promise<ResultadoEscritura> {
+    this.reinicioPedidos++;
+    return { ok: true };
+  }
+
+  async cancelarReinicio(): Promise<ResultadoEscritura> {
+    this.cancelarReinicioPedidos++;
+    return { ok: true };
   }
 
   /** Lo que devuelve edicionWindows (por defecto, Pro). */
