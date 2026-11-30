@@ -1,0 +1,156 @@
+/**
+ * Audio de las herramientas de voz (G2d), todo en la ventana y sin URL: la política de contenido
+ * no admite `blob:` ni `data:` para el audio, así que el WAV de una voz se reproduce con Web Audio
+ * (`decodeAudioData`) y la grabación del micrófono se decodifica a 16 kHz para armar un WAV que
+ * whisper.cpp entiende. Nada de esto toca el disco ni la red.
+ */
+
+/** Frecuencia que espera whisper.cpp. */
+export const FRECUENCIA_WHISPER = 16_000;
+
+/** WAV PCM de 16 bits, mono, de muestras en [-1, 1] (lo fuera de rango se recorta). */
+export function muestrasAWav(muestras: Float32Array, frecuenciaHz: number): Uint8Array {
+  const datos = muestras.length * 2;
+  const salida = new Uint8Array(44 + datos);
+  const v = new DataView(salida.buffer);
+  const texto = (o: number, t: string): void => {
+    for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i));
+  };
+  texto(0, 'RIFF');
+  v.setUint32(4, 36 + datos, true);
+  texto(8, 'WAVE');
+  texto(12, 'fmt ');
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, frecuenciaHz, true);
+  v.setUint32(28, frecuenciaHz * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  texto(36, 'data');
+  v.setUint32(40, datos, true);
+  for (let i = 0; i < muestras.length; i++) {
+    const m = Math.max(-1, Math.min(1, muestras[i] ?? 0));
+    v.setInt16(44 + i * 2, Math.round(m < 0 ? m * 0x8000 : m * 0x7fff), true);
+  }
+  return salida;
+}
+
+/** Mezcla los canales de un buffer de audio en uno solo (promedio). */
+export function mezclarMono(canales: readonly Float32Array[]): Float32Array {
+  const primero = canales[0];
+  if (!primero) return new Float32Array(0);
+  if (canales.length === 1) return primero;
+  const salida = new Float32Array(primero.length);
+  for (const c of canales)
+    for (let i = 0; i < salida.length; i++) salida[i]! += (c[i] ?? 0) / canales.length;
+  return salida;
+}
+
+/** Lo mínimo que se usa de un `AudioBuffer`. */
+export interface BufferAudio {
+  numberOfChannels: number;
+  getChannelData(canal: number): Float32Array;
+}
+
+/** Un `AudioBuffer` decodificado a 16 kHz → WAV mono de 16 bits. */
+export function bufferAWav(b: BufferAudio, frecuenciaHz = FRECUENCIA_WHISPER): Uint8Array {
+  const canales = Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i));
+  return muestrasAWav(mezclarMono(canales), frecuenciaHz);
+}
+
+/** Reproducción de un WAV: `detener` la corta y `terminado` se cumple al acabar o al detenerla. */
+export interface Reproduccion {
+  detener(): void;
+  terminado: Promise<void>;
+}
+
+/** Reproduce un WAV con Web Audio (sin URL). */
+export async function reproducirWav(bytes: Uint8Array): Promise<Reproduccion> {
+  const ctx = new AudioContext();
+  // `decodeAudioData` toma posesión del búfer: se le da una copia.
+  const buffer = await ctx.decodeAudioData(bytes.slice().buffer as ArrayBuffer);
+  const fuente = ctx.createBufferSource();
+  fuente.buffer = buffer;
+  fuente.connect(ctx.destination);
+  const terminado = new Promise<void>((resolver) => {
+    fuente.onended = () => {
+      void ctx.close().catch(() => undefined);
+      resolver();
+    };
+  });
+  fuente.start();
+  return {
+    detener: () => {
+      try {
+        fuente.stop();
+      } catch {
+        // ya había terminado
+      }
+    },
+    terminado,
+  };
+}
+
+/** Grabación del micrófono en curso. */
+export interface GrabacionMicrofono {
+  /** Termina de grabar, suelta el micrófono y devuelve el WAV mono de 16 kHz. */
+  terminar(): Promise<Uint8Array>;
+  /** Descarta lo grabado y suelta el micrófono. */
+  cancelar(): void;
+}
+
+/**
+ * Empieza a grabar del micrófono predeterminado (solo audio: `video` nunca se pide). El micrófono
+ * se suelta SIEMPRE al terminar o cancelar (las pistas se paran), así el indicador del sistema se
+ * apaga. El audio queda en memoria; no se guarda ni se envía a ningún sitio.
+ */
+export async function grabarMicrofono(): Promise<GrabacionMicrofono> {
+  const flujo = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  const soltar = (): void => flujo.getTracks().forEach((p) => p.stop());
+  let grabador: MediaRecorder;
+  try {
+    grabador = new MediaRecorder(flujo);
+  } catch (e) {
+    soltar();
+    throw e;
+  }
+  const trozos: Blob[] = [];
+  grabador.ondataavailable = (e) => {
+    if (e.data.size > 0) trozos.push(e.data);
+  };
+  grabador.start(250);
+  return {
+    terminar: () =>
+      new Promise<Uint8Array>((resolver, rechazar) => {
+        grabador.onstop = () => {
+          soltar();
+          void (async () => {
+            try {
+              const crudo = await new Blob(trozos).arrayBuffer();
+              const ctx = new AudioContext({ sampleRate: FRECUENCIA_WHISPER });
+              try {
+                // Decodificar con un contexto a 16 kHz ya lo remuestrea.
+                resolver(bufferAWav(await ctx.decodeAudioData(crudo)));
+              } finally {
+                void ctx.close().catch(() => undefined);
+              }
+            } catch (e) {
+              rechazar(e);
+            }
+          })();
+        };
+        if (grabador.state === 'inactive') grabador.onstop(new Event('stop'));
+        else grabador.stop();
+      }),
+    cancelar: () => {
+      grabador.onstop = null;
+      try {
+        if (grabador.state !== 'inactive') grabador.stop();
+      } catch {
+        // ya estaba parado
+      }
+      soltar();
+    },
+  };
+}

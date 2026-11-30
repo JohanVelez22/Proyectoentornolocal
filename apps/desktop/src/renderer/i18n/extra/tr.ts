@@ -1316,6 +1316,134 @@ export const trExtra: TextosParciales = {
     hacerRespaldo: 'Şimdi yedek al',
   },
   herramientas: {
+    vozATexto: {
+      ayuda:
+        'whisper.cpp ile bir sesi veya kendi sesinizi yazıya dökün. Her şey bu bilgisayarda olur: ses ve metin buradan çıkmaz.',
+      avisoTiempo:
+        'Uyumlu bir ekran kartı yoksa yazıya dökme işlemciyi kullanır ve özellikle küçük modelle ses süresinin birkaç katı sürebilir. En küçük model çok daha hızlıdır ama daha çok hata yapar.',
+      fuente: 'Yazıya dökülecek ses',
+      zona: 'Bir ses dosyasını bırakın veya seçin',
+      formatos:
+        'Desteklenen biçimler: {formatos}. M4A, AAC ve video önce dönüştürülmelidir: bu sürümde ses dönüştürücü yok.',
+      elegir: 'Ses seç…',
+      cambiar: 'Değiştir…',
+      mantener: 'Kaydetmek için basılı tutun',
+      grabando: 'Kaydediliyor… bitirmek için bırakın ({t})',
+      indicador: '● KAYIT: mikrofon açık',
+      grabacionLista: 'Kayıt hazır ({t}). “Yazıya dök”e basın.',
+      privacidad:
+        'Mikrofon yalnızca düğmeyi basılı tuttuğunuz sürece kullanılır. Kayıt pencerenin belleğinde kalır: kaydedilmez ve bilgisayardan çıkmaz.',
+      sinMicrofono:
+        'Mikrofon kullanılamadı. Windows’un Ayarlar › Gizlilik › Mikrofon bölümünde erişime izin verdiğini ve bir mikrofonun bağlı olduğunu kontrol edin.',
+      muyCorta: 'Kayıt çok kısa: konuşurken düğmeyi basılı tutun.',
+      modelo: 'Model',
+      idioma: 'Sesin dili',
+      automatico: 'Otomatik algıla',
+      sinMotor: 'Yazıya dökmek için aşağıdan programı ve en az bir modeli kurun.',
+      transcribir: 'Yazıya dök',
+      transcribiendo: 'Yazıya dökülüyor…',
+      resultado: 'Yazıya dökülen metin (düzeltebilirsiniz)',
+      vacio: 'Seste konuşma algılanmadı.',
+      info: '{segundos} sn sürdü',
+      detectado: 'Algılanan dil: {idioma}',
+      copiar: 'Kopyala',
+      copiado: 'Metin kopyalandı.',
+      guardarTxt: '.txt olarak kaydet…',
+      guardarSrt: 'Altyazı .srt kaydet…',
+      guardado: '{ruta} konumuna kaydedildi.',
+      motorTitulo: 'whisper.cpp programı',
+      motorBloqueado:
+        'Bu programın doğrulanabilir resmî bir sağlama toplamı yok, bu yüzden kurulmaz.',
+      modelosTitulo: 'Modeller (isteğe bağlı)',
+      modelosAyuda:
+        'En küçük model en hızlısıdır ve en çok hata yapar; small daha doğrudur ama daha büyük ve yavaştır. Her model yalnızca siz isterseniz indirilir.',
+      primeroPrograma: 'Modelleri kullanmak için önce whisper.cpp programını kurun.',
+      modelos: {
+        tiny: 'En küçük (tiny)',
+        base: 'Temel (base)',
+        small: 'Küçük (small)',
+      },
+    },
+    textoAVoz: {
+      ayuda:
+        'Metni Piper’ın sinirsel sesleriyle konuşmaya dönüştürün. Her şey bu bilgisayarda olur: metin buradan çıkmaz.',
+      bloqueadoTitulo: 'Piper henüz kurulamıyor',
+      bloqueadoTexto:
+        'Piper, Windows programı için resmî bir sağlama toplamı yayımlamıyor: özgün proje arşivlendi ve halefi yalnızca Python paketleri dağıtıyor. WolfCore Dev, sağlama toplamıyla doğrulayamadığı programları kurmaz; bu yüzden bu araç engelli. Seslerin sağlama toplamı var ama program olmadan kullanılamazlar.',
+      voz: 'Ses',
+      sinVoz: 'Başlamak için aşağıdan bir ses kurun.',
+      texto: 'Metin',
+      placeholder: 'Dinlemek istediğiniz metni yazın veya yapıştırın…',
+      contador: '{n} / {max} karakter',
+      velocidad: 'Hız: {v}×',
+      escuchar: 'Dinle',
+      generando: 'Oluşturuluyor…',
+      detener: 'Durdur',
+      guardarWav: '.wav olarak kaydet…',
+      guardado: '{ruta} konumuna kaydedildi.',
+      duracion: '{segundos} sn’lik ses',
+      noSuena: 'Ses bu pencerede oynatılamadı.',
+      motorTitulo: 'Piper programı',
+      vocesTitulo: 'Sesler (isteğe bağlı)',
+      vocesAyuda:
+        'Orta ve yüksek kaliteli sesler daha doğal duyulur; “çok düşük” en hafif olanıdır. Her ses yalnızca siz isterseniz indirilir.',
+      calidad: 'Kalite: {q}',
+      probar: 'Sesi dene',
+      primeroPrograma: 'Sesleri kullanmak için önce Piper programını kurun.',
+      calidades: {
+        x_low: 'çok düşük',
+        low: 'düşük',
+        medium: 'orta',
+        high: 'yüksek',
+      },
+    },
+    imagenATexto: {
+      ayuda:
+        'Tesseract ile bir görüntü veya ekran görüntüsündeki metni okuyun. Her şey bu bilgisayarda olur: görüntü buradan çıkmaz.',
+      zona: 'Bir görüntüyü bırakın, seçin veya yapıştırın (Ctrl+V)',
+      elegir: 'Görüntü seç…',
+      cambiar: 'Değiştir…',
+      pegar: 'Panodan yapıştır',
+      sinImagenPortapapeles: 'Panoda görüntü yok.',
+      nombrePegada: 'Yapıştırılan görüntü',
+      nombreCaptura: 'Ekran görüntüsü',
+      idiomas: 'Metnin dilleri (en fazla üç)',
+      sinIdiomas: 'Okumak için aşağıdan en az bir dil kurun.',
+      leer: 'Metni oku',
+      leyendo: 'Okunuyor…',
+      cancelar: 'İptal',
+      consejo:
+        'Net, düz ve iyi kontrastlı metin en iyi okunur; eğri veya bulanık fotoğraflar daha sık başarısız olur.',
+      resultado: 'Okunan metin (düzeltebilirsiniz)',
+      vacio: 'Görüntüde metin bulunamadı.',
+      info: 'Ortalama güven: %{confianza} · {segundos} sn',
+      copiar: 'Kopyala',
+      copiado: 'Metin kopyalandı.',
+      guardar: '.txt olarak kaydet…',
+      guardado: '{ruta} konumuna kaydedildi.',
+      datosTitulo: 'Dil verileri (isteğe bağlı)',
+      datosAyuda:
+        'Her dil küçük, isteğe bağlı bir indirmedir ve resmî kaynağının yayımladığı sağlama toplamıyla doğrulanır. İstemezseniz hiçbir şey indirilmez.',
+    },
+    motoresLocales: {
+      instalar: 'Kur',
+      quitar: 'Kaldır',
+      instalado: 'Kurulu',
+      instaladoVersion: 'Kurulu (sürüm {version})',
+      bloqueado: 'Engellendi: resmî sağlama toplamı yok',
+      preparando: 'Hazırlanıyor…',
+      descargando: 'İndiriliyor ve doğrulanıyor… %{pct}',
+      cancelar: 'İndirmeyi iptal et',
+      confirmarTitulo: '{nombre} indir',
+      confirmarTexto:
+        'Resmî kaynaktan {tam} indirilecek ve kurmadan önce sağlama toplamıyla doğrulanacak. Bu isteğe bağlıdır: başka bir şey indirilmez ve sonrasında yaptığınız hiçbir şey bilgisayarınızdan çıkmaz.',
+      confirmarSi: 'İndir',
+      quitarTitulo: '{nombre} kaldır',
+      quitarTexto: 'Bu bilgisayardan silinecek. İstediğiniz zaman yeniden kurabilirsiniz.',
+      quitarSi: 'Kaldır',
+      listo: '{nombre} kuruldu.',
+      quitado: '{nombre} kaldırıldı.',
+    },
     promptWsl: {
       titulo: 'WSL’de (Windows içinde Linux)',
       intro:
@@ -2138,6 +2266,20 @@ export const trExtra: TextosParciales = {
         'Sunucudaki herhangi bir kullanıcı bunu değiştirebilir: «diğerleri» için yazma izni vermekten kaçının.',
     },
     lista: {
+      vozATexto: {
+        nombre: 'Sesten metne',
+        descripcion:
+          'whisper.cpp ile bir sesi veya kendi sesinizi yazıya dökün; bu bilgisayardan dışarı hiçbir şey gönderilmez.',
+      },
+      textoAVoz: {
+        nombre: 'Metinden sese',
+        descripcion: 'Bu bilgisayarda çalışan doğal sinirsel seslerle (Piper) bir metni dinleyin.',
+      },
+      imagenATexto: {
+        nombre: 'Görüntüden metne (OCR)',
+        descripcion:
+          'Tesseract ile bir görüntü veya ekran görüntüsündeki metni okuyun; bu bilgisayardan dışarı hiçbir şey gönderilmez.',
+      },
       descomprimir: {
         nombre: 'Arşivden çıkar',
         descripcion: 'Bir ZIP açın, içeriğini görün ve zararlı arşivlere karşı korumayla çıkarın.',

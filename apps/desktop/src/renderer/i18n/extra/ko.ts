@@ -1301,6 +1301,133 @@ export const koExtra: TextosParciales = {
     hacerRespaldo: '지금 백업',
   },
   herramientas: {
+    vozATexto: {
+      ayuda:
+        'whisper.cpp로 오디오나 내 목소리를 받아씁니다. 모든 작업은 이 컴퓨터에서 이루어지며 오디오와 텍스트는 밖으로 나가지 않습니다.',
+      avisoTiempo:
+        '호환되는 그래픽 카드가 없으면 받아쓰기는 프로세서로 실행되어 특히 small 모델에서는 오디오 길이의 몇 배가 걸릴 수 있습니다. 최소 모델은 훨씬 빠르지만 오류가 더 많습니다.',
+      fuente: '받아쓸 오디오',
+      zona: '오디오 파일을 끌어다 놓거나 선택하세요',
+      formatos:
+        '지원 형식: {formatos}. M4A, AAC, 동영상은 먼저 변환해야 합니다. 이 버전에는 오디오 변환기가 없습니다.',
+      elegir: '오디오 선택…',
+      cambiar: '변경…',
+      mantener: '누르고 있는 동안 녹음',
+      grabando: '녹음 중… 놓으면 끝납니다({t})',
+      indicador: '● 녹음 중: 마이크가 켜져 있습니다',
+      grabacionLista: '녹음이 끝났습니다({t}). "받아쓰기"를 누르세요.',
+      privacidad:
+        '버튼을 누르고 있는 동안에만 마이크를 사용합니다. 녹음은 창의 메모리에만 남으며 저장되거나 컴퓨터 밖으로 나가지 않습니다.',
+      sinMicrofono:
+        '마이크를 사용하지 못했습니다. Windows의 설정 › 개인 정보 › 마이크에서 접근이 허용되어 있는지, 마이크가 연결되어 있는지 확인하세요.',
+      muyCorta: '녹음이 너무 짧습니다. 말하는 동안 버튼을 누르고 계세요.',
+      modelo: '모델',
+      idioma: '오디오 언어',
+      automatico: '자동 감지',
+      sinMotor: '받아쓰려면 아래에서 프로그램과 모델을 하나 이상 설치하세요.',
+      transcribir: '받아쓰기',
+      transcribiendo: '받아쓰는 중…',
+      resultado: '받아쓴 텍스트(수정할 수 있습니다)',
+      vacio: '오디오에서 음성이 감지되지 않았습니다.',
+      info: '{segundos}초 걸림',
+      detectado: '감지된 언어: {idioma}',
+      copiar: '복사',
+      copiado: '텍스트를 복사했습니다.',
+      guardarTxt: '.txt로 저장…',
+      guardarSrt: '자막 .srt 저장…',
+      guardado: '{ruta}에 저장했습니다.',
+      motorTitulo: 'whisper.cpp 프로그램',
+      motorBloqueado: '이 프로그램에는 확인할 수 있는 공식 해시가 없어 설치하지 않습니다.',
+      modelosTitulo: '모델(선택)',
+      modelosAyuda:
+        '최소 모델은 가장 빠르지만 오류가 가장 많고, small 모델은 더 정확하지만 크기가 크고 느립니다. 각 모델은 요청할 때만 내려받습니다.',
+      primeroPrograma: '모델을 쓰려면 먼저 whisper.cpp 프로그램을 설치하세요.',
+      modelos: {
+        tiny: '최소(tiny)',
+        base: '기본(base)',
+        small: '소형(small)',
+      },
+    },
+    textoAVoz: {
+      ayuda:
+        'Piper의 신경망 음성으로 텍스트를 음성으로 바꿉니다. 모든 작업은 이 컴퓨터에서 이루어지며 텍스트는 밖으로 나가지 않습니다.',
+      bloqueadoTitulo: 'Piper를 아직 설치할 수 없습니다',
+      bloqueadoTexto:
+        'Piper는 Windows용 프로그램의 공식 해시를 공개하지 않습니다. 원래 프로젝트는 보관 처리되었고 후속 프로젝트는 Python 패키지만 배포합니다. WolfCore Dev는 해시로 확인할 수 없는 프로그램은 설치하지 않으므로 이 도구는 차단되어 있습니다. 음성에는 해시가 있지만 프로그램 없이는 쓸 수 없습니다.',
+      voz: '음성',
+      sinVoz: '시작하려면 아래에서 음성을 설치하세요.',
+      texto: '텍스트',
+      placeholder: '듣고 싶은 텍스트를 입력하거나 붙여넣으세요…',
+      contador: '{n} / {max}자',
+      velocidad: '속도: {v}×',
+      escuchar: '듣기',
+      generando: '생성 중…',
+      detener: '정지',
+      guardarWav: '.wav로 저장…',
+      guardado: '{ruta}에 저장했습니다.',
+      duracion: '오디오 길이 {segundos}초',
+      noSuena: '이 창에서 오디오를 재생하지 못했습니다.',
+      motorTitulo: 'Piper 프로그램',
+      vocesTitulo: '음성(선택)',
+      vocesAyuda:
+        '중간·높은 품질의 음성이 더 자연스럽게 들리며 "매우 낮음"이 가장 가볍습니다. 각 음성은 요청할 때만 내려받습니다.',
+      calidad: '품질: {q}',
+      probar: '음성 들어보기',
+      primeroPrograma: '음성을 쓰려면 먼저 Piper 프로그램을 설치하세요.',
+      calidades: {
+        x_low: '매우 낮음',
+        low: '낮음',
+        medium: '중간',
+        high: '높음',
+      },
+    },
+    imagenATexto: {
+      ayuda:
+        'Tesseract로 이미지나 스크린샷의 텍스트를 읽습니다. 모든 작업은 이 컴퓨터에서 이루어지며 이미지는 밖으로 나가지 않습니다.',
+      zona: '이미지를 끌어다 놓거나 선택하거나 붙여넣으세요(Ctrl+V)',
+      elegir: '이미지 선택…',
+      cambiar: '변경…',
+      pegar: '클립보드에서 붙여넣기',
+      sinImagenPortapapeles: '클립보드에 이미지가 없습니다.',
+      nombrePegada: '붙여넣은 이미지',
+      nombreCaptura: '스크린샷',
+      idiomas: '텍스트 언어(최대 3개)',
+      sinIdiomas: '읽으려면 아래에서 언어를 하나 이상 설치하세요.',
+      leer: '텍스트 읽기',
+      leyendo: '읽는 중…',
+      cancelar: '취소',
+      consejo:
+        '선명하고 똑바르며 대비가 좋은 글자가 가장 잘 읽힙니다. 기울어지거나 흐린 사진은 실패하기 쉽습니다.',
+      resultado: '읽은 텍스트(수정할 수 있습니다)',
+      vacio: '이미지에서 텍스트를 찾지 못했습니다.',
+      info: '평균 신뢰도: {confianza}% · {segundos}초',
+      copiar: '복사',
+      copiado: '텍스트를 복사했습니다.',
+      guardar: '.txt로 저장…',
+      guardado: '{ruta}에 저장했습니다.',
+      datosTitulo: '언어 데이터(선택)',
+      datosAyuda:
+        '각 언어는 작은 선택형 다운로드이며 공식 배포처가 공개한 해시로 확인합니다. 요청하지 않으면 아무것도 내려받지 않습니다.',
+    },
+    motoresLocales: {
+      instalar: '설치',
+      quitar: '제거',
+      instalado: '설치됨',
+      instaladoVersion: '설치됨(버전 {version})',
+      bloqueado: '차단됨: 공식 해시 없음',
+      preparando: '준비 중…',
+      descargando: '내려받고 확인하는 중… {pct}%',
+      cancelar: '다운로드 취소',
+      confirmarTitulo: '{nombre} 내려받기',
+      confirmarTexto:
+        '공식 배포처에서 {tam}을(를) 내려받아 설치 전에 해시로 확인합니다. 선택 사항이며, 다른 것은 내려받지 않고 이후 작업도 컴퓨터 밖으로 나가지 않습니다.',
+      confirmarSi: '내려받기',
+      quitarTitulo: '{nombre} 제거',
+      quitarTexto: '이 컴퓨터에서 삭제됩니다. 언제든 다시 설치할 수 있습니다.',
+      quitarSi: '제거',
+      listo: '{nombre} 설치 완료.',
+      quitado: '{nombre} 제거 완료.',
+    },
     promptWsl: {
       titulo: 'WSL에서(Windows 안의 Linux)',
       intro:
@@ -2114,6 +2241,20 @@ export const koExtra: TextosParciales = {
         '서버의 모든 사용자가 수정할 수 있습니다. 「기타 사용자」에게 쓰기 권한을 주지 마십시오.',
     },
     lista: {
+      vozATexto: {
+        nombre: '음성 텍스트 변환',
+        descripcion:
+          'whisper.cpp로 오디오나 내 목소리를 받아씁니다. 이 컴퓨터 밖으로는 아무것도 보내지 않습니다.',
+      },
+      textoAVoz: {
+        nombre: '텍스트 음성 변환',
+        descripcion: '이 컴퓨터에서 실행되는 자연스러운 신경망 음성(Piper)으로 텍스트를 듣습니다.',
+      },
+      imagenATexto: {
+        nombre: '이미지를 텍스트로(OCR)',
+        descripcion:
+          'Tesseract로 이미지나 스크린샷의 텍스트를 읽습니다. 이 컴퓨터 밖으로는 아무것도 보내지 않습니다.',
+      },
       descomprimir: {
         nombre: '압축 풀기',
         descripcion: 'ZIP을 열어 내용을 확인하고 악성 압축 파일 방어 기능과 함께 압축을 풉니다.',

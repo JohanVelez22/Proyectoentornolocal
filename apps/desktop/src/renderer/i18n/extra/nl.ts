@@ -1384,6 +1384,136 @@ export const nlExtra: TextosParciales = {
     hacerRespaldo: 'Nu een back-up maken',
   },
   herramientas: {
+    vozATexto: {
+      ayuda:
+        'Transcribeer een audiobestand of uw eigen stem met whisper.cpp. Alles gebeurt op deze computer: audio en tekst verlaten hem nooit.',
+      avisoTiempo:
+        'Zonder compatibele videokaart gebruikt de transcriptie de processor en kan het meerdere keren de lengte van de audio duren, vooral met het kleine model. Het minimale model is veel sneller, maar maakt meer fouten.',
+      fuente: 'Te transcriberen audio',
+      zona: 'Sleep of kies een audiobestand',
+      formatos:
+        'Ondersteunde formaten: {formatos}. M4A, AAC en video moeten eerst worden geconverteerd: deze versie bevat geen audioconverter.',
+      elegir: 'Audio kiezen…',
+      cambiar: 'Wijzigen…',
+      mantener: 'Ingedrukt houden om op te nemen',
+      grabando: 'Opnemen… loslaten om te stoppen ({t})',
+      indicador: '● OPNAME: de microfoon staat aan',
+      grabacionLista: 'Opname klaar ({t}). Druk op “Transcriberen”.',
+      privacidad:
+        'De microfoon wordt alleen gebruikt zolang u de knop ingedrukt houdt. De opname blijft in het geheugen van het venster: ze wordt niet opgeslagen en verlaat de computer nooit.',
+      sinMicrofono:
+        'De microfoon kon niet worden gebruikt. Controleer of Windows toegang toestaat in Instellingen › Privacy › Microfoon en of er een is aangesloten.',
+      muyCorta: 'De opname is te kort: houd de knop ingedrukt terwijl u praat.',
+      modelo: 'Model',
+      idioma: 'Taal van de audio',
+      automatico: 'Automatisch detecteren',
+      sinMotor:
+        'Installeer hieronder het programma en minstens één model om te kunnen transcriberen.',
+      transcribir: 'Transcriberen',
+      transcribiendo: 'Transcriberen…',
+      resultado: 'Getranscribeerde tekst (u kunt hem corrigeren)',
+      vacio: 'Er is geen spraak in de audio gedetecteerd.',
+      info: 'Duurde {segundos} s',
+      detectado: 'Gedetecteerde taal: {idioma}',
+      copiar: 'Kopiëren',
+      copiado: 'Tekst gekopieerd.',
+      guardarTxt: 'Opslaan als .txt…',
+      guardarSrt: 'Ondertitels .srt opslaan…',
+      guardado: 'Opgeslagen in {ruta}.',
+      motorTitulo: 'whisper.cpp-programma',
+      motorBloqueado:
+        'Dit programma heeft geen verifieerbare officiële controlesom en wordt daarom niet geïnstalleerd.',
+      modelosTitulo: 'Modellen (optioneel)',
+      modelosAyuda:
+        'Het minimale model is het snelst en maakt de meeste fouten; het kleine is nauwkeuriger, maar groter en langzamer. Elk model wordt alleen op uw verzoek gedownload.',
+      primeroPrograma: 'Installeer eerst het programma whisper.cpp om de modellen te gebruiken.',
+      modelos: {
+        tiny: 'Minimaal (tiny)',
+        base: 'Basis (base)',
+        small: 'Klein (small)',
+      },
+    },
+    textoAVoz: {
+      ayuda:
+        'Zet tekst om in spraak met de neurale stemmen van Piper. Alles gebeurt op deze computer: de tekst verlaat hem nooit.',
+      bloqueadoTitulo: 'Piper kan nog niet worden geïnstalleerd',
+      bloqueadoTexto:
+        'Piper publiceert geen officiële controlesom voor zijn Windows-programma: het oorspronkelijke project is gearchiveerd en de opvolger verspreidt alleen Python-pakketten. WolfCore Dev installeert geen programma’s die het niet met een controlesom kan verifiëren, dus dit hulpmiddel blijft geblokkeerd. De stemmen hebben wel controlesommen, maar zijn zonder het programma onbruikbaar.',
+      voz: 'Stem',
+      sinVoz: 'Installeer hieronder een stem om te beginnen.',
+      texto: 'Tekst',
+      placeholder: 'Typ of plak de tekst die u wilt horen…',
+      contador: '{n} van {max} tekens',
+      velocidad: 'Snelheid: {v}×',
+      escuchar: 'Beluisteren',
+      generando: 'Genereren…',
+      detener: 'Stoppen',
+      guardarWav: 'Opslaan als .wav…',
+      guardado: 'Opgeslagen in {ruta}.',
+      duracion: 'Audio van {segundos} s',
+      noSuena: 'De audio kon in dit venster niet worden afgespeeld.',
+      motorTitulo: 'Piper-programma',
+      vocesTitulo: 'Stemmen (optioneel)',
+      vocesAyuda:
+        'Stemmen van gemiddelde en hoge kwaliteit klinken natuurlijker; “zeer laag” is de lichtste. Elke stem wordt alleen op uw verzoek gedownload.',
+      calidad: 'Kwaliteit: {q}',
+      probar: 'Stem proberen',
+      primeroPrograma: 'Installeer eerst het Piper-programma om de stemmen te gebruiken.',
+      calidades: {
+        x_low: 'zeer laag',
+        low: 'laag',
+        medium: 'gemiddeld',
+        high: 'hoog',
+      },
+    },
+    imagenATexto: {
+      ayuda:
+        'Lees de tekst in een afbeelding of schermafbeelding met Tesseract. Alles gebeurt op deze computer: de afbeelding verlaat hem nooit.',
+      zona: 'Sleep, kies of plak een afbeelding (Ctrl+V)',
+      elegir: 'Afbeelding kiezen…',
+      cambiar: 'Wijzigen…',
+      pegar: 'Plakken van klembord',
+      sinImagenPortapapeles: 'Er staat geen afbeelding op het klembord.',
+      nombrePegada: 'Geplakte afbeelding',
+      nombreCaptura: 'Schermafbeelding',
+      idiomas: 'Talen van de tekst (maximaal drie)',
+      sinIdiomas: 'Installeer hieronder minstens één taal om te kunnen lezen.',
+      leer: 'Tekst lezen',
+      leyendo: 'Lezen…',
+      cancelar: 'Annuleren',
+      consejo:
+        'Scherpe, rechte tekst met goed contrast leest het best; scheve of onscherpe foto’s mislukken vaker.',
+      resultado: 'Gelezen tekst (u kunt hem corrigeren)',
+      vacio: 'Er is geen tekst in de afbeelding gevonden.',
+      info: 'Gemiddelde zekerheid: {confianza}% · {segundos} s',
+      copiar: 'Kopiëren',
+      copiado: 'Tekst gekopieerd.',
+      guardar: 'Opslaan als .txt…',
+      guardado: 'Opgeslagen in {ruta}.',
+      datosTitulo: 'Taalgegevens (optioneel)',
+      datosAyuda:
+        'Elke taal is een kleine, optionele download, gecontroleerd met de controlesom die de officiële bron publiceert. Zonder uw verzoek wordt niets gedownload.',
+    },
+    motoresLocales: {
+      instalar: 'Installeren',
+      quitar: 'Verwijderen',
+      instalado: 'Geïnstalleerd',
+      instaladoVersion: 'Geïnstalleerd (versie {version})',
+      bloqueado: 'Geblokkeerd: geen officiële controlesom',
+      preparando: 'Voorbereiden…',
+      descargando: 'Downloaden en controleren… {pct}%',
+      cancelar: 'Download annuleren',
+      confirmarTitulo: '{nombre} downloaden',
+      confirmarTexto:
+        'Er wordt {tam} van de officiële bron gedownload en vóór de installatie met de controlesom gecontroleerd. Dit is optioneel: er wordt niets anders gedownload en niets van wat u daarna doet verlaat uw computer.',
+      confirmarSi: 'Downloaden',
+      quitarTitulo: '{nombre} verwijderen',
+      quitarTexto:
+        'Het wordt van deze computer verwijderd. U kunt het wanneer u wilt opnieuw installeren.',
+      quitarSi: 'Verwijderen',
+      listo: '{nombre} geïnstalleerd.',
+      quitado: '{nombre} verwijderd.',
+    },
     promptWsl: {
       titulo: 'In WSL (Linux binnen Windows)',
       intro:
@@ -2222,6 +2352,21 @@ export const nlExtra: TextosParciales = {
         'Elke gebruiker op de server kan het wijzigen: geef «anderen» liever geen schrijfrechten.',
     },
     lista: {
+      vozATexto: {
+        nombre: 'Spraak naar tekst',
+        descripcion:
+          'Transcribeer een audiobestand of uw stem met whisper.cpp, zonder iets buiten deze computer te sturen.',
+      },
+      textoAVoz: {
+        nombre: 'Tekst naar spraak',
+        descripcion:
+          'Beluister een tekst met natuurlijke neurale stemmen (Piper) die op deze computer draaien.',
+      },
+      imagenATexto: {
+        nombre: 'Afbeelding naar tekst (OCR)',
+        descripcion:
+          'Lees de tekst in een afbeelding of schermafbeelding met Tesseract, zonder iets buiten deze computer te sturen.',
+      },
       descomprimir: {
         nombre: 'Uitpakken',
         descripcion:

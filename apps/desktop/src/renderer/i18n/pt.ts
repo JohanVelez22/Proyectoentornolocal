@@ -4456,6 +4456,134 @@ export const pt: Textos = {
   },
 
   herramientas: {
+    vozATexto: {
+      ayuda:
+        'Transcreva um áudio ou a sua própria voz com o whisper.cpp. Tudo acontece neste computador: o áudio e o texto não saem daqui.',
+      avisoTiempo:
+        'Sem uma placa de vídeo compatível, a transcrição usa o processador e pode levar várias vezes a duração do áudio, principalmente com o modelo pequeno. O modelo mínimo é bem mais rápido, mas erra mais.',
+      fuente: 'Áudio a transcrever',
+      zona: 'Solte ou escolha um arquivo de áudio',
+      formatos:
+        'Formatos aceitos: {formatos}. M4A, AAC e vídeo precisariam ser convertidos antes: esta versão não inclui um conversor de áudio.',
+      elegir: 'Escolher áudio…',
+      cambiar: 'Alterar…',
+      mantener: 'Segurar para gravar',
+      grabando: 'Gravando… solte para terminar ({t})',
+      indicador: '● GRAVANDO: o microfone está ligado',
+      grabacionLista: 'Gravação pronta ({t}). Toque em «Transcrever».',
+      privacidad:
+        'O microfone só é usado enquanto você mantém o botão pressionado. A gravação fica na memória da janela: não é salva nem sai do computador.',
+      sinMicrofono:
+        'Não foi possível usar o microfone. Verifique se o Windows permite o acesso em Configurações › Privacidade › Microfone e se há um conectado.',
+      muyCorta: 'A gravação é curta demais: mantenha o botão pressionado enquanto fala.',
+      modelo: 'Modelo',
+      idioma: 'Idioma do áudio',
+      automatico: 'Detectar automaticamente',
+      sinMotor: 'Instale o programa e pelo menos um modelo, abaixo, para poder transcrever.',
+      transcribir: 'Transcrever',
+      transcribiendo: 'Transcrevendo…',
+      resultado: 'Texto transcrito (pode corrigi-lo)',
+      vacio: 'Nenhuma voz foi detectada no áudio.',
+      info: 'Levou {segundos} s',
+      detectado: 'Idioma detectado: {idioma}',
+      copiar: 'Copiar',
+      copiado: 'Texto copiado.',
+      guardarTxt: 'Salvar como .txt…',
+      guardarSrt: 'Salvar legendas .srt…',
+      guardado: 'Salvo em {ruta}.',
+      motorTitulo: 'Programa whisper.cpp',
+      motorBloqueado:
+        'Este programa não tem um hash oficial que possa ser verificado, por isso não é instalado.',
+      modelosTitulo: 'Modelos (opcionais)',
+      modelosAyuda:
+        'O modelo mínimo é o mais rápido e o que mais erra; o pequeno é mais preciso, mas pesa mais e demora mais. Cada modelo só é baixado se você pedir.',
+      primeroPrograma: 'Instale primeiro o programa whisper.cpp para poder usar os modelos.',
+      modelos: {
+        tiny: 'Mínimo (tiny)',
+        base: 'Base',
+        small: 'Pequeno (small)',
+      },
+    },
+    textoAVoz: {
+      ayuda:
+        'Converta texto em voz com as vozes neurais do Piper. Tudo acontece neste computador: o texto não sai daqui.',
+      bloqueadoTitulo: 'O Piper ainda não pode ser instalado',
+      bloqueadoTexto:
+        'O Piper não publica um hash oficial para o seu programa do Windows: o projeto original está arquivado e o sucessor só distribui pacotes Python. O WolfCore Dev não instala programas sem um hash que possa verificar, então esta ferramenta fica bloqueada. As vozes têm hash, mas sem o programa não podem ser usadas.',
+      voz: 'Voz',
+      sinVoz: 'Instale uma voz, abaixo, para começar.',
+      texto: 'Texto',
+      placeholder: 'Escreva ou cole o texto que quer ouvir…',
+      contador: '{n} de {max} caracteres',
+      velocidad: 'Velocidade: {v}×',
+      escuchar: 'Ouvir',
+      generando: 'Gerando…',
+      detener: 'Parar',
+      guardarWav: 'Salvar como .wav…',
+      guardado: 'Salvo em {ruta}.',
+      duracion: 'Áudio de {segundos} s',
+      noSuena: 'Não foi possível reproduzir o áudio nesta janela.',
+      motorTitulo: 'Programa Piper',
+      vocesTitulo: 'Vozes (opcionais)',
+      vocesAyuda:
+        'As vozes de qualidade média e alta soam mais naturais; a «muito baixa» é a mais leve. Cada voz só é baixada se você pedir.',
+      calidad: 'Qualidade {q}',
+      probar: 'Testar voz',
+      primeroPrograma: 'Instale primeiro o programa Piper para poder usar as vozes.',
+      calidades: {
+        x_low: 'muito baixa',
+        low: 'baixa',
+        medium: 'média',
+        high: 'alta',
+      },
+    },
+    imagenATexto: {
+      ayuda:
+        'Leia o texto de uma imagem ou captura com o Tesseract. Tudo acontece neste computador: a imagem não sai daqui.',
+      zona: 'Solte, escolha ou cole uma imagem (Ctrl+V)',
+      elegir: 'Escolher imagem…',
+      cambiar: 'Alterar…',
+      pegar: 'Colar da área de transferência',
+      sinImagenPortapapeles: 'Não há uma imagem na área de transferência.',
+      nombrePegada: 'Imagem colada',
+      nombreCaptura: 'Captura de tela',
+      idiomas: 'Idiomas do texto (até três)',
+      sinIdiomas: 'Instale pelo menos um idioma, abaixo, para poder ler.',
+      leer: 'Ler texto',
+      leyendo: 'Lendo…',
+      cancelar: 'Cancelar',
+      consejo:
+        'O texto nítido, reto e com bom contraste é lido melhor; fotos tortas ou borradas falham mais.',
+      resultado: 'Texto lido (pode corrigi-lo)',
+      vacio: 'Nenhum texto foi encontrado na imagem.',
+      info: 'Confiança média: {confianza}% · {segundos} s',
+      copiar: 'Copiar',
+      copiado: 'Texto copiado.',
+      guardar: 'Salvar como .txt…',
+      guardado: 'Salvo em {ruta}.',
+      datosTitulo: 'Dados de idioma (opcionais)',
+      datosAyuda:
+        'Cada idioma é um download pequeno e opcional, verificado com o hash publicado pela fonte oficial. Nada é baixado sem você pedir.',
+    },
+    motoresLocales: {
+      instalar: 'Instalar',
+      quitar: 'Remover',
+      instalado: 'Instalado',
+      instaladoVersion: 'Instalado (versão {version})',
+      bloqueado: 'Bloqueado: sem hash oficial',
+      preparando: 'Preparando…',
+      descargando: 'Baixando e verificando… {pct}%',
+      cancelar: 'Cancelar download',
+      confirmarTitulo: 'Baixar {nombre}',
+      confirmarTexto:
+        'Serão baixados {tam} da fonte oficial e verificados com o hash antes de instalar. É opcional: nada mais é baixado e nada do que fizer depois sai do seu computador.',
+      confirmarSi: 'Baixar',
+      quitarTitulo: 'Remover {nombre}',
+      quitarTexto: 'Será apagado deste computador. Você pode instalá-lo de novo quando quiser.',
+      quitarSi: 'Remover',
+      listo: '{nombre} instalado.',
+      quitado: '{nombre} removido.',
+    },
     promptWsl: {
       titulo: 'No WSL (Linux dentro do Windows)',
       intro:
@@ -4915,6 +5043,21 @@ export const pt: Textos = {
       hayBloque: 'Este perfil já tem o bloco do WolfCore Dev.',
     },
     lista: {
+      vozATexto: {
+        nombre: 'Voz para texto',
+        descripcion:
+          'Transcrever um áudio ou a sua voz com o whisper.cpp, sem enviar nada para fora deste computador.',
+      },
+      textoAVoz: {
+        nombre: 'Texto para voz',
+        descripcion:
+          'Ouvir um texto com vozes neurais naturais (Piper) que funcionam neste computador.',
+      },
+      imagenATexto: {
+        nombre: 'Imagem para texto (OCR)',
+        descripcion:
+          'Ler o texto de uma imagem ou captura com o Tesseract, sem enviar nada para fora deste computador.',
+      },
       descomprimir: {
         nombre: 'Descompactar',
         descripcion:

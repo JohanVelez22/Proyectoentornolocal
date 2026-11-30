@@ -4424,6 +4424,135 @@ export const en: Textos = {
   },
 
   herramientas: {
+    vozATexto: {
+      ayuda:
+        'Transcribe an audio file or your own voice with whisper.cpp. Everything happens on this computer: the audio and the text never leave it.',
+      avisoTiempo:
+        'Without a compatible graphics card, transcription runs on the processor and can take several times the length of the audio, especially with the small model. The tiny model is much faster but makes more mistakes.',
+      fuente: 'Audio to transcribe',
+      zona: 'Drop or choose an audio file',
+      formatos:
+        'Supported formats: {formatos}. M4A, AAC and video would need converting first: this version does not include an audio converter.',
+      elegir: 'Choose audio…',
+      cambiar: 'Change…',
+      mantener: 'Hold to record',
+      grabando: 'Recording… release to finish ({t})',
+      indicador: '● RECORDING: the microphone is on',
+      grabacionLista: 'Recording ready ({t}). Press “Transcribe”.',
+      privacidad:
+        'The microphone is only used while you hold the button down. The recording stays in the window’s memory: it is not saved and never leaves the computer.',
+      sinMicrofono:
+        'The microphone could not be used. Check that Windows allows access in Settings › Privacy › Microphone and that one is connected.',
+      muyCorta: 'The recording is too short: hold the button down while you speak.',
+      modelo: 'Model',
+      idioma: 'Audio language',
+      automatico: 'Detect automatically',
+      sinMotor: 'Install the program and at least one model, below, to be able to transcribe.',
+      transcribir: 'Transcribe',
+      transcribiendo: 'Transcribing…',
+      resultado: 'Transcribed text (you can correct it)',
+      vacio: 'No speech was detected in the audio.',
+      info: 'Took {segundos} s',
+      detectado: 'Detected language: {idioma}',
+      copiar: 'Copy',
+      copiado: 'Text copied.',
+      guardarTxt: 'Save as .txt…',
+      guardarSrt: 'Save subtitles .srt…',
+      guardado: 'Saved to {ruta}.',
+      motorTitulo: 'whisper.cpp program',
+      motorBloqueado:
+        'This program has no official checksum that can be verified, so it is not installed.',
+      modelosTitulo: 'Models (optional)',
+      modelosAyuda:
+        'The tiny model is the fastest and makes the most mistakes; the small one is more accurate but larger and slower. Each model is downloaded only if you ask.',
+      primeroPrograma: 'Install the whisper.cpp program first to use the models.',
+      modelos: {
+        tiny: 'Tiny',
+        base: 'Base',
+        small: 'Small',
+      },
+    },
+    textoAVoz: {
+      ayuda:
+        'Turn text into speech with Piper neural voices. Everything happens on this computer: the text never leaves it.',
+      bloqueadoTitulo: 'Piper cannot be installed yet',
+      bloqueadoTexto:
+        'Piper does not publish an official checksum for its Windows program: the original project is archived and its successor only distributes Python packages. WolfCore Dev does not install programs it cannot verify against a checksum, so this tool stays blocked. The voices do have checksums, but they cannot be used without the program.',
+      voz: 'Voice',
+      sinVoz: 'Install a voice, below, to get started.',
+      texto: 'Text',
+      placeholder: 'Type or paste the text you want to hear…',
+      contador: '{n} of {max} characters',
+      velocidad: 'Speed: {v}×',
+      escuchar: 'Listen',
+      generando: 'Generating…',
+      detener: 'Stop',
+      guardarWav: 'Save as .wav…',
+      guardado: 'Saved to {ruta}.',
+      duracion: 'Audio of {segundos} s',
+      noSuena: 'The audio could not be played in this window.',
+      motorTitulo: 'Piper program',
+      vocesTitulo: 'Voices (optional)',
+      vocesAyuda:
+        'Medium and high quality voices sound more natural; “very low” is the lightest. Each voice is downloaded only if you ask.',
+      calidad: 'Quality: {q}',
+      probar: 'Try voice',
+      primeroPrograma: 'Install the Piper program first to use the voices.',
+      calidades: {
+        x_low: 'very low',
+        low: 'low',
+        medium: 'medium',
+        high: 'high',
+      },
+    },
+    imagenATexto: {
+      ayuda:
+        'Read the text in an image or screenshot with Tesseract. Everything happens on this computer: the image never leaves it.',
+      zona: 'Drop, choose or paste an image (Ctrl+V)',
+      elegir: 'Choose image…',
+      cambiar: 'Change…',
+      pegar: 'Paste from clipboard',
+      sinImagenPortapapeles: 'There is no image on the clipboard.',
+      nombrePegada: 'Pasted image',
+      nombreCaptura: 'Screenshot',
+      idiomas: 'Languages of the text (up to three)',
+      sinIdiomas: 'Install at least one language, below, to be able to read.',
+      leer: 'Read text',
+      leyendo: 'Reading…',
+      cancelar: 'Cancel',
+      consejo:
+        'Sharp, straight text with good contrast reads best; tilted or blurry photos fail more often.',
+      resultado: 'Text read (you can correct it)',
+      vacio: 'No text was found in the image.',
+      info: 'Average confidence: {confianza}% · {segundos} s',
+      copiar: 'Copy',
+      copiado: 'Text copied.',
+      guardar: 'Save as .txt…',
+      guardado: 'Saved to {ruta}.',
+      datosTitulo: 'Language data (optional)',
+      datosAyuda:
+        'Each language is a small, optional download, checked against the checksum its official source publishes. Nothing is downloaded unless you ask.',
+    },
+    motoresLocales: {
+      instalar: 'Install',
+      quitar: 'Remove',
+      instalado: 'Installed',
+      instaladoVersion: 'Installed (version {version})',
+      bloqueado: 'Blocked: no official checksum',
+      preparando: 'Preparing…',
+      descargando: 'Downloading and verifying… {pct}%',
+      cancelar: 'Cancel download',
+      confirmarTitulo: 'Download {nombre}',
+      confirmarTexto:
+        '{tam} will be downloaded from the official source and checked against its checksum before installing. It is optional: nothing else is downloaded and nothing you do afterwards leaves your computer.',
+      confirmarSi: 'Download',
+      quitarTitulo: 'Remove {nombre}',
+      quitarTexto:
+        'It will be deleted from this computer. You can install it again whenever you like.',
+      quitarSi: 'Remove',
+      listo: '{nombre} installed.',
+      quitado: '{nombre} removed.',
+    },
     promptWsl: {
       titulo: 'In WSL (Linux inside Windows)',
       intro:
@@ -4875,6 +5004,21 @@ export const en: Textos = {
       hayBloque: 'This profile already has the WolfCore Dev block.',
     },
     lista: {
+      vozATexto: {
+        nombre: 'Speech to text',
+        descripcion:
+          'Transcribe an audio file or your voice with whisper.cpp, without sending anything off this computer.',
+      },
+      textoAVoz: {
+        nombre: 'Text to speech',
+        descripcion:
+          'Listen to a text with natural neural voices (Piper) that run on this computer.',
+      },
+      imagenATexto: {
+        nombre: 'Image to text (OCR)',
+        descripcion:
+          'Read the text in an image or screenshot with Tesseract, without sending anything off this computer.',
+      },
       descomprimir: {
         nombre: 'Extract archives',
         descripcion:

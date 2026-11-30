@@ -1,0 +1,258 @@
+// @vitest-environment happy-dom
+import { createPinia } from 'pinia';
+import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-ui';
+import { createApp, h, nextTick, type App, type Component } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import ImagenATexto from '../src/renderer/componentes/herramientas/ImagenATexto.vue';
+import TextoAVoz from '../src/renderer/componentes/herramientas/TextoAVoz.vue';
+import VozATexto from '../src/renderer/componentes/herramientas/VozATexto.vue';
+
+/**
+ * Imagen a texto, texto a voz y voz a texto (G2d) en la ventana: con el puente simulado, sin
+ * núcleo ni procesos. Se comprueba qué se ve y qué se llama (y qué no) en cada estado.
+ */
+const montados: { app: App; el: HTMLElement }[] = [];
+afterEach(() => {
+  for (const { app, el } of montados.splice(0)) {
+    app.unmount();
+    el.remove();
+  }
+  document.body.innerHTML = '';
+  vi.unstubAllGlobals();
+});
+
+const esperar = async (): Promise<void> => {
+  for (let i = 0; i < 5; i++) await nextTick();
+  await new Promise((r) => setTimeout(r, 0));
+};
+
+async function montar(componente: Component, herramientas: Record<string, unknown>) {
+  const sistema = {
+    copiar: vi.fn(async () => undefined),
+    elegirArchivo: vi.fn(async () => null),
+    guardarArchivo: vi.fn(async () => null),
+  };
+  (window as unknown as { entorno: unknown }).entorno = {
+    sistema,
+    herramientas,
+    captura: { tomarPendiente: vi.fn(async () => null) },
+    infoArchivo: { elegir: vi.fn(async () => ({ tipo: 'archivo', ruta: 'C:\\a.wav' })) },
+    on: () => () => undefined,
+  };
+  const el = document.createElement('div');
+  document.body.appendChild(el);
+  const app = createApp({
+    render: () =>
+      h(NNotificationProvider, null, () =>
+        h(NMessageProvider, null, () => h(NDialogProvider, null, () => h(componente))),
+      ),
+  });
+  app.use(createPinia());
+  app.mount(el);
+  montados.push({ app, el });
+  await esperar();
+  return { el, sistema };
+}
+
+const idiomasOcr = (instalados: string[]) =>
+  ['spa', 'eng', 'fra', 'deu', 'por', 'ita'].map((id) => ({
+    id,
+    instalado: instalados.includes(id),
+    bytes: 10_000_000,
+  }));
+
+describe('Imagen a texto', () => {
+  it('sin idiomas instalados avisa, no deja leer y lista los datos opcionales con su tamaño', async () => {
+    const herramientas = {
+      ocrEstado: vi.fn(async () => ({ disponible: true, idiomas: idiomasOcr([]) })),
+      ocrReconocer: vi.fn(),
+      leerImagen: vi.fn(),
+    };
+    const { el } = await montar(ImagenATexto, herramientas);
+    expect(el.querySelector('[data-testid="ocr-sin-idiomas"]')).toBeTruthy();
+    const leer = [...el.querySelectorAll('button')].find((b) =>
+      (b.textContent ?? '').includes('Leer texto'),
+    ) as HTMLButtonElement;
+    expect(leer.disabled).toBe(true);
+    // Seis idiomas opcionales, ninguno instalado, cada uno con su botón de instalar (y tamaño).
+    expect(el.querySelectorAll('[data-testid="motor-local"]').length).toBe(6);
+    expect(el.querySelectorAll('[data-testid="motor-instalar"]').length).toBe(6);
+    expect(el.textContent).toContain('9,54 MB');
+    expect(herramientas.ocrReconocer).not.toHaveBeenCalled();
+  });
+
+  it('con un idioma instalado ofrece elegirlo y nada se instala por sí solo', async () => {
+    const herramientas = {
+      ocrEstado: vi.fn(async () => ({ disponible: true, idiomas: idiomasOcr(['spa']) })),
+      ocrInstalarIdioma: vi.fn(),
+      ocrReconocer: vi.fn(),
+    };
+    const { el } = await montar(ImagenATexto, herramientas);
+    expect(el.querySelector('[data-testid="ocr-sin-idiomas"]')).toBeNull();
+    expect(el.textContent).toContain('Español');
+    expect(herramientas.ocrInstalarIdioma).not.toHaveBeenCalled();
+  });
+});
+
+const estadoVoz = (motor: Record<string, unknown>, instaladas: string[] = []) => ({
+  motor: {
+    instalado: false,
+    version: null,
+    bytes: 22_477_236,
+    bloqueado: false,
+    motivo: null,
+    ...motor,
+  },
+  voces: [
+    { id: 'es_ES-davefx-medium', idioma: 'es_ES', nombre: 'Davefx', calidad: 'medium' },
+    { id: 'es_MX-claude-high', idioma: 'es_MX', nombre: 'Claude', calidad: 'high' },
+  ].map((v) => ({ ...v, instalado: instaladas.includes(v.id), bytes: 63_000_000 })),
+});
+
+describe('Texto a voz', () => {
+  it('con el programa bloqueado lo explica y no deja instalar ni el programa ni las voces', async () => {
+    const herramientas = {
+      vozEstado: vi.fn(async () => estadoVoz({ bloqueado: true })),
+      vozInstalarMotor: vi.fn(),
+      vozInstalarVoz: vi.fn(),
+    };
+    const { el } = await montar(TextoAVoz, herramientas);
+    expect(el.querySelector('[data-testid="voz-bloqueada"]')).toBeTruthy();
+    expect(el.textContent).toContain('huella oficial');
+    // Ni el cuadro de texto ni «Escuchar»: sin programa no hay nada que reproducir.
+    expect(el.querySelector('[data-testid="voz-texto"]')).toBeNull();
+    const botones = [
+      ...el.querySelectorAll('[data-testid="motor-instalar"]'),
+    ] as HTMLButtonElement[];
+    expect(botones.length).toBe(3);
+    expect(botones.every((b) => b.disabled)).toBe(true);
+    botones.forEach((b) => b.click());
+    await esperar();
+    expect(herramientas.vozInstalarMotor).not.toHaveBeenCalled();
+    expect(herramientas.vozInstalarVoz).not.toHaveBeenCalled();
+  });
+
+  it('con programa y voz instalados muestra el texto, la velocidad y escuchar con su tope', async () => {
+    const herramientas = {
+      vozEstado: vi.fn(async () =>
+        estadoVoz({ instalado: true, version: '1.0', bloqueado: false }, ['es_ES-davefx-medium']),
+      ),
+      vozSintetizar: vi.fn(),
+    };
+    const { el } = await montar(TextoAVoz, herramientas);
+    expect(el.querySelector('[data-testid="voz-bloqueada"]')).toBeNull();
+    expect(el.querySelector('[data-testid="voz-texto"]')).toBeTruthy();
+    const escuchar = el.querySelector('[data-testid="voz-escuchar"]') as HTMLButtonElement;
+    // Sin texto no se puede escuchar.
+    expect(escuchar.disabled).toBe(true);
+    expect(el.textContent).toContain('0 de 5000 caracteres');
+    expect(herramientas.vozSintetizar).not.toHaveBeenCalled();
+  });
+});
+
+const estadoStt = (motor: Record<string, unknown>, modelos: string[] = []) => ({
+  motor: {
+    instalado: false,
+    version: null,
+    bytes: 8_194_445,
+    bloqueado: false,
+    motivo: null,
+    ...motor,
+  },
+  modelos: ['tiny', 'base', 'small'].map((id) => ({
+    id,
+    instalado: modelos.includes(id),
+    bytes: 77_000_000,
+  })),
+  formatos: ['wav', 'mp3', 'ogg', 'flac'],
+  idiomas: ['auto', 'es', 'en'],
+});
+
+describe('Voz a texto', () => {
+  it('avisa del tiempo sin tarjeta gráfica y de los formatos, y sin motor no deja grabar ni transcribir', async () => {
+    const herramientas = {
+      transcripcionEstado: vi.fn(async () => estadoStt({})),
+      transcribirArchivo: vi.fn(),
+      transcribirGrabacion: vi.fn(),
+    };
+    const { el } = await montar(VozATexto, herramientas);
+    expect(el.querySelector('[data-testid="stt-aviso-tiempo"]')?.textContent).toMatch(/procesador/);
+    expect(el.textContent).toContain('WAV, MP3, OGG, FLAC');
+    expect(el.textContent).toMatch(/M4A, AAC/);
+    expect((el.querySelector('[data-testid="stt-grabar"]') as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    expect(
+      (el.querySelector('[data-testid="stt-transcribir"]') as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(herramientas.transcribirArchivo).not.toHaveBeenCalled();
+  });
+
+  it('mantener pulsado graba con un indicador visible y soltar apaga el micrófono', async () => {
+    const pistas = [{ stop: vi.fn() }];
+    const pedidos: unknown[] = [];
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      mediaDevices: {
+        getUserMedia: async (c: unknown) => {
+          pedidos.push(c);
+          return { getTracks: () => pistas };
+        },
+      },
+    });
+    vi.stubGlobal(
+      'MediaRecorder',
+      class {
+        state = 'recording';
+        onstop: (() => void) | null = null;
+        ondataavailable: ((e: { data: Blob }) => void) | null = null;
+        start() {
+          this.ondataavailable?.({ data: new Blob([new Uint8Array([1])]) });
+        }
+        stop() {
+          this.state = 'inactive';
+          this.onstop?.();
+        }
+      },
+    );
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        decodeAudioData() {
+          return Promise.resolve({
+            numberOfChannels: 1,
+            getChannelData: () => new Float32Array(16_000),
+          });
+        }
+        close() {
+          return Promise.resolve();
+        }
+      },
+    );
+    const herramientas = {
+      transcripcionEstado: vi.fn(async () =>
+        estadoStt({ instalado: true, version: '1.9.2' }, ['tiny']),
+      ),
+      transcribirGrabacion: vi.fn(),
+    };
+    const { el } = await montar(VozATexto, herramientas);
+    const boton = el.querySelector('[data-testid="stt-grabar"]') as HTMLButtonElement;
+    expect(boton.disabled).toBe(false);
+    expect(el.querySelector('[data-testid="stt-indicador"]')).toBeNull();
+    boton.dispatchEvent(new Event('pointerdown', { bubbles: true, cancelable: true }));
+    await esperar();
+    // Solo audio, y mientras se graba el indicador es visible.
+    expect(pedidos).toEqual([{ audio: true, video: false }]);
+    expect(el.querySelector('[data-testid="stt-indicador"]')?.textContent).toMatch(
+      /GRABANDO|RECORDING/,
+    );
+    expect(pistas[0]!.stop).not.toHaveBeenCalled();
+    boton.dispatchEvent(new Event('pointerup', { bubbles: true }));
+    await esperar();
+    expect(pistas[0]!.stop).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[data-testid="stt-indicador"]')).toBeNull();
+    // Una grabación de menos de un segundo no se acepta: ni siquiera se ofrece transcribirla.
+    expect(el.querySelector('[data-testid="stt-grabacion-lista"]')).toBeNull();
+    expect(herramientas.transcribirGrabacion).not.toHaveBeenCalled();
+  });
+});

@@ -1339,6 +1339,135 @@ export const jaExtra: TextosParciales = {
     hacerRespaldo: '今すぐバックアップ',
   },
   herramientas: {
+    vozATexto: {
+      ayuda:
+        'whisper.cpp で音声ファイルや自分の声を文字起こしします。処理はすべてこのパソコン内で行われ、音声もテキストも外に出ることはありません。',
+      avisoTiempo:
+        '対応するグラフィックスカードがない場合、文字起こしはプロセッサで行われ、特に small モデルでは音声の長さの何倍もかかることがあります。最小モデルははるかに速いですが、誤りが増えます。',
+      fuente: '文字起こしする音声',
+      zona: '音声ファイルをドロップまたは選択',
+      formatos:
+        '対応形式：{formatos}。M4A、AAC、動画は先に変換が必要です。このバージョンには音声変換機能はありません。',
+      elegir: '音声を選択…',
+      cambiar: '変更…',
+      mantener: '押している間録音',
+      grabando: '録音中… 離すと終了します（{t}）',
+      indicador: '● 録音中：マイクがオンです',
+      grabacionLista: '録音ができました（{t}）。「文字起こし」を押してください。',
+      privacidad:
+        'マイクはボタンを押している間だけ使われます。録音はウィンドウのメモリ上にのみ残り、保存されることも、パソコンの外に出ることもありません。',
+      sinMicrofono:
+        'マイクを使用できませんでした。Windows の「設定 › プライバシー › マイク」でアクセスが許可されているか、マイクが接続されているか確認してください。',
+      muyCorta: '録音が短すぎます。話している間はボタンを押し続けてください。',
+      modelo: 'モデル',
+      idioma: '音声の言語',
+      automatico: '自動検出',
+      sinMotor:
+        '文字起こしするには、下でプログラムとモデルを少なくとも1つインストールしてください。',
+      transcribir: '文字起こし',
+      transcribiendo: '文字起こし中…',
+      resultado: '文字起こしの結果（修正できます）',
+      vacio: '音声に話し声が検出されませんでした。',
+      info: '所要時間 {segundos} 秒',
+      detectado: '検出された言語：{idioma}',
+      copiar: 'コピー',
+      copiado: 'テキストをコピーしました。',
+      guardarTxt: '.txt として保存…',
+      guardarSrt: '字幕 .srt を保存…',
+      guardado: '{ruta} に保存しました。',
+      motorTitulo: 'whisper.cpp プログラム',
+      motorBloqueado:
+        'このプログラムには検証できる公式ハッシュがないため、インストールされません。',
+      modelosTitulo: 'モデル（任意）',
+      modelosAyuda:
+        '最小モデルは最も速い反面、誤りが最も多くなります。small モデルはより正確ですが、サイズが大きく遅くなります。各モデルはご依頼のときだけダウンロードされます。',
+      primeroPrograma: 'モデルを使うには、先に whisper.cpp プログラムをインストールしてください。',
+      modelos: {
+        tiny: '最小（tiny）',
+        base: '標準（base）',
+        small: '小（small）',
+      },
+    },
+    textoAVoz: {
+      ayuda:
+        'Piper のニューラル音声でテキストを音声に変換します。処理はすべてこのパソコン内で行われ、テキストが外に出ることはありません。',
+      bloqueadoTitulo: 'Piper はまだインストールできません',
+      bloqueadoTexto:
+        'Piper は Windows 版プログラムの公式ハッシュを公開していません。元のプロジェクトはアーカイブされ、後継は Python パッケージしか配布していません。WolfCore Dev はハッシュで検証できないプログラムをインストールしないため、このツールはブロックされています。音声にはハッシュがありますが、プログラムがないと使えません。',
+      voz: '音声',
+      sinVoz: '始めるには、下で音声をインストールしてください。',
+      texto: 'テキスト',
+      placeholder: '聞きたいテキストを入力または貼り付け…',
+      contador: '{n} / {max} 文字',
+      velocidad: '速度：{v}×',
+      escuchar: '再生',
+      generando: '生成中…',
+      detener: '停止',
+      guardarWav: '.wav として保存…',
+      guardado: '{ruta} に保存しました。',
+      duracion: '音声の長さ {segundos} 秒',
+      noSuena: 'このウィンドウでは音声を再生できませんでした。',
+      motorTitulo: 'Piper プログラム',
+      vocesTitulo: '音声（任意）',
+      vocesAyuda:
+        '中品質と高品質の音声はより自然に聞こえ、「非常に低い」が最も軽量です。各音声はご依頼のときだけダウンロードされます。',
+      calidad: '品質：{q}',
+      probar: '音声を試す',
+      primeroPrograma: '音声を使うには、先に Piper プログラムをインストールしてください。',
+      calidades: {
+        x_low: '非常に低い',
+        low: '低い',
+        medium: '中',
+        high: '高い',
+      },
+    },
+    imagenATexto: {
+      ayuda:
+        'Tesseract で画像やスクリーンショットの文字を読み取ります。処理はすべてこのパソコン内で行われ、画像が外に出ることはありません。',
+      zona: '画像をドロップ、選択、または貼り付け（Ctrl+V）',
+      elegir: '画像を選択…',
+      cambiar: '変更…',
+      pegar: 'クリップボードから貼り付け',
+      sinImagenPortapapeles: 'クリップボードに画像がありません。',
+      nombrePegada: '貼り付けた画像',
+      nombreCaptura: 'スクリーンショット',
+      idiomas: 'テキストの言語（最大3つ）',
+      sinIdiomas: '読み取るには、下で言語を少なくとも1つインストールしてください。',
+      leer: 'テキストを読み取る',
+      leyendo: '読み取り中…',
+      cancelar: 'キャンセル',
+      consejo:
+        '鮮明でまっすぐ、コントラストの高い文字ほどよく読み取れます。傾いた写真やぼやけた写真は失敗しやすくなります。',
+      resultado: '読み取ったテキスト（修正できます）',
+      vacio: '画像の中にテキストが見つかりませんでした。',
+      info: '平均信頼度：{confianza}% · {segundos} 秒',
+      copiar: 'コピー',
+      copiado: 'テキストをコピーしました。',
+      guardar: '.txt として保存…',
+      guardado: '{ruta} に保存しました。',
+      datosTitulo: '言語データ（任意）',
+      datosAyuda:
+        '各言語は小さな任意のダウンロードで、公式配布元が公開するハッシュで検証されます。依頼しない限り何もダウンロードされません。',
+    },
+    motoresLocales: {
+      instalar: 'インストール',
+      quitar: '削除',
+      instalado: 'インストール済み',
+      instaladoVersion: 'インストール済み（バージョン {version}）',
+      bloqueado: 'ブロック中：公式のハッシュがありません',
+      preparando: '準備中…',
+      descargando: 'ダウンロードして検証中… {pct}%',
+      cancelar: 'ダウンロードをキャンセル',
+      confirmarTitulo: '{nombre} をダウンロード',
+      confirmarTexto:
+        '公式の配布元から {tam} をダウンロードし、インストール前にハッシュで検証します。これは任意です。他には何もダウンロードされず、その後の操作がパソコンの外に出ることもありません。',
+      confirmarSi: 'ダウンロード',
+      quitarTitulo: '{nombre} を削除',
+      quitarTexto: 'このパソコンから削除されます。いつでも再インストールできます。',
+      quitarSi: '削除',
+      listo: '{nombre} をインストールしました。',
+      quitado: '{nombre} を削除しました。',
+    },
     promptWsl: {
       titulo: 'WSL で（Windows 内の Linux）',
       intro:
@@ -2166,6 +2295,20 @@ export const jaExtra: TextosParciales = {
         'サーバーのどのユーザーでも変更できてしまいます。「その他」に書き込み権限を与えないでください。',
     },
     lista: {
+      vozATexto: {
+        nombre: '音声からテキスト',
+        descripcion:
+          'whisper.cpp で音声ファイルや自分の声を文字起こしします。このパソコンの外には何も送信しません。',
+      },
+      textoAVoz: {
+        nombre: 'テキスト読み上げ',
+        descripcion: 'このパソコン上で動く自然なニューラル音声（Piper）でテキストを聞きます。',
+      },
+      imagenATexto: {
+        nombre: '画像からテキスト（OCR）',
+        descripcion:
+          'Tesseract で画像やスクリーンショットの文字を読み取ります。このパソコンの外には何も送信しません。',
+      },
       descomprimir: {
         nombre: '解凍',
         descripcion: 'ZIP を開き、内容を確認し、悪意あるアーカイブへの対策付きで展開します。',

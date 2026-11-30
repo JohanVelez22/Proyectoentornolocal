@@ -1372,6 +1372,134 @@ export const itExtra: TextosParciales = {
     hacerRespaldo: 'Eseguire il backup ora',
   },
   herramientas: {
+    vozATexto: {
+      ayuda:
+        'Trascriva un audio o la sua voce con whisper.cpp. Tutto avviene su questo computer: l’audio e il testo non ne escono.',
+      avisoTiempo:
+        'Senza una scheda grafica compatibile, la trascrizione usa il processore e può richiedere più volte la durata dell’audio, soprattutto con il modello piccolo. Il modello minimo è molto più veloce, ma sbaglia di più.',
+      fuente: 'Audio da trascrivere',
+      zona: 'Trascini o scelga un file audio',
+      formatos:
+        'Formati supportati: {formatos}. M4A, AAC e video andrebbero convertiti prima: questa versione non include un convertitore audio.',
+      elegir: 'Scegli audio…',
+      cambiar: 'Cambia…',
+      mantener: 'Tieni premuto per registrare',
+      grabando: 'Registrazione… rilasci per terminare ({t})',
+      indicador: '● REGISTRAZIONE: il microfono è acceso',
+      grabacionLista: 'Registrazione pronta ({t}). Prema «Trascrivi».',
+      privacidad:
+        'Il microfono viene usato solo finché tiene premuto il pulsante. La registrazione resta nella memoria della finestra: non viene salvata né esce dal computer.',
+      sinMicrofono:
+        'Impossibile usare il microfono. Verifichi che Windows consenta l’accesso in Impostazioni › Privacy › Microfono e che ce ne sia uno collegato.',
+      muyCorta: 'La registrazione è troppo breve: tenga premuto il pulsante mentre parla.',
+      modelo: 'Modello',
+      idioma: 'Lingua dell’audio',
+      automatico: 'Rileva automaticamente',
+      sinMotor: 'Installi il programma e almeno un modello, più sotto, per poter trascrivere.',
+      transcribir: 'Trascrivi',
+      transcribiendo: 'Trascrizione…',
+      resultado: 'Testo trascritto (può correggerlo)',
+      vacio: 'Nessuna voce rilevata nell’audio.',
+      info: 'Ha richiesto {segundos} s',
+      detectado: 'Lingua rilevata: {idioma}',
+      copiar: 'Copia',
+      copiado: 'Testo copiato.',
+      guardarTxt: 'Salva come .txt…',
+      guardarSrt: 'Salva sottotitoli .srt…',
+      guardado: 'Salvato in {ruta}.',
+      motorTitulo: 'Programma whisper.cpp',
+      motorBloqueado:
+        'Questo programma non ha un’impronta ufficiale verificabile, quindi non viene installato.',
+      modelosTitulo: 'Modelli (facoltativi)',
+      modelosAyuda:
+        'Il modello minimo è il più veloce e quello che sbaglia di più; il piccolo è più preciso, ma più pesante e lento. Ogni modello si scarica solo se lo chiede.',
+      primeroPrograma: 'Installi prima il programma whisper.cpp per usare i modelli.',
+      modelos: {
+        tiny: 'Minimo (tiny)',
+        base: 'Base',
+        small: 'Piccolo (small)',
+      },
+    },
+    textoAVoz: {
+      ayuda:
+        'Converta il testo in voce con le voci neurali di Piper. Tutto avviene su questo computer: il testo non ne esce.',
+      bloqueadoTitulo: 'Piper non può ancora essere installato',
+      bloqueadoTexto:
+        'Piper non pubblica un’impronta ufficiale per il suo programma per Windows: il progetto originale è archiviato e il successore distribuisce solo pacchetti Python. WolfCore Dev non installa programmi che non può verificare con un’impronta, quindi questo strumento resta bloccato. Le voci hanno l’impronta, ma senza il programma non si possono usare.',
+      voz: 'Voce',
+      sinVoz: 'Installi una voce, più sotto, per iniziare.',
+      texto: 'Testo',
+      placeholder: 'Scriva o incolli il testo da ascoltare…',
+      contador: '{n} di {max} caratteri',
+      velocidad: 'Velocità: {v}×',
+      escuchar: 'Ascolta',
+      generando: 'Generazione…',
+      detener: 'Ferma',
+      guardarWav: 'Salva come .wav…',
+      guardado: 'Salvato in {ruta}.',
+      duracion: 'Audio di {segundos} s',
+      noSuena: 'Impossibile riprodurre l’audio in questa finestra.',
+      motorTitulo: 'Programma Piper',
+      vocesTitulo: 'Voci (facoltative)',
+      vocesAyuda:
+        'Le voci di qualità media e alta suonano più naturali; «molto bassa» è la più leggera. Ogni voce si scarica solo se lo chiede.',
+      calidad: 'Qualità {q}',
+      probar: 'Prova la voce',
+      primeroPrograma: 'Installi prima il programma Piper per usare le voci.',
+      calidades: {
+        x_low: 'molto bassa',
+        low: 'bassa',
+        medium: 'media',
+        high: 'alta',
+      },
+    },
+    imagenATexto: {
+      ayuda:
+        'Legga il testo di un’immagine o di una schermata con Tesseract. Tutto avviene su questo computer: l’immagine non ne esce.',
+      zona: 'Trascini, scelga o incolli un’immagine (Ctrl+V)',
+      elegir: 'Scegli immagine…',
+      cambiar: 'Cambia…',
+      pegar: 'Incolla dagli appunti',
+      sinImagenPortapapeles: 'Negli appunti non c’è nessuna immagine.',
+      nombrePegada: 'Immagine incollata',
+      nombreCaptura: 'Schermata',
+      idiomas: 'Lingue del testo (fino a tre)',
+      sinIdiomas: 'Installi almeno una lingua, più sotto, per poter leggere.',
+      leer: 'Leggi testo',
+      leyendo: 'Lettura…',
+      cancelar: 'Annulla',
+      consejo:
+        'Il testo nitido, dritto e ben contrastato si legge meglio; le foto storte o sfocate falliscono più spesso.',
+      resultado: 'Testo letto (può correggerlo)',
+      vacio: 'Nessun testo trovato nell’immagine.',
+      info: 'Affidabilità media: {confianza}% · {segundos} s',
+      copiar: 'Copia',
+      copiado: 'Testo copiato.',
+      guardar: 'Salva come .txt…',
+      guardado: 'Salvato in {ruta}.',
+      datosTitulo: 'Dati di lingua (facoltativi)',
+      datosAyuda:
+        'Ogni lingua è un piccolo download facoltativo, verificato con l’impronta pubblicata dalla fonte ufficiale. Non si scarica nulla se non lo chiede.',
+    },
+    motoresLocales: {
+      instalar: 'Installa',
+      quitar: 'Rimuovi',
+      instalado: 'Installato',
+      instaladoVersion: 'Installato (versione {version})',
+      bloqueado: 'Bloccato: nessuna impronta ufficiale',
+      preparando: 'Preparazione…',
+      descargando: 'Download e verifica… {pct}%',
+      cancelar: 'Annulla il download',
+      confirmarTitulo: 'Scarica {nombre}',
+      confirmarTexto:
+        'Verranno scaricati {tam} dalla fonte ufficiale e verificati con la loro impronta prima dell’installazione. È facoltativo: non si scarica altro e nulla di ciò che farà dopo esce dal suo computer.',
+      confirmarSi: 'Scarica',
+      quitarTitulo: 'Rimuovi {nombre}',
+      quitarTexto: 'Verrà eliminato da questo computer. Potrà installarlo di nuovo quando vuole.',
+      quitarSi: 'Rimuovi',
+      listo: '{nombre} installato.',
+      quitado: '{nombre} rimosso.',
+    },
     promptWsl: {
       titulo: 'In WSL (Linux dentro Windows)',
       intro:
@@ -2202,6 +2330,21 @@ export const itExtra: TextosParciales = {
         'Qualsiasi utente del server potrebbe modificarlo: eviti di dare scrittura a «altri».',
     },
     lista: {
+      vozATexto: {
+        nombre: 'Da voce a testo',
+        descripcion:
+          'Trascrivere un audio o la sua voce con whisper.cpp, senza inviare nulla fuori da questo computer.',
+      },
+      textoAVoz: {
+        nombre: 'Da testo a voce',
+        descripcion:
+          'Ascoltare un testo con voci neurali naturali (Piper) che funzionano su questo computer.',
+      },
+      imagenATexto: {
+        nombre: 'Da immagine a testo (OCR)',
+        descripcion:
+          'Leggere il testo di un’immagine o di una schermata con Tesseract, senza inviare nulla fuori da questo computer.',
+      },
       descomprimir: {
         nombre: 'Estrai archivi',
         descripcion:

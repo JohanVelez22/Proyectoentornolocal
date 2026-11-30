@@ -4576,6 +4576,136 @@ export const fr: Textos = {
   },
 
   herramientas: {
+    vozATexto: {
+      ayuda:
+        'Transcrivez un fichier audio ou votre propre voix avec whisper.cpp. Tout se passe sur cet ordinateur : l’audio et le texte n’en sortent jamais.',
+      avisoTiempo:
+        'Sans carte graphique compatible, la transcription utilise le processeur et peut durer plusieurs fois la durée de l’audio, surtout avec le petit modèle. Le modèle minimal est bien plus rapide, mais se trompe davantage.',
+      fuente: 'Audio à transcrire',
+      zona: 'Déposez ou choisissez un fichier audio',
+      formatos:
+        'Formats pris en charge : {formatos}. M4A, AAC et vidéo devraient être convertis avant : cette version n’inclut pas de convertisseur audio.',
+      elegir: 'Choisir un audio…',
+      cambiar: 'Changer…',
+      mantener: 'Maintenir pour enregistrer',
+      grabando: 'Enregistrement… relâchez pour terminer ({t})',
+      indicador: '● ENREGISTREMENT : le microphone est allumé',
+      grabacionLista: 'Enregistrement prêt ({t}). Appuyez sur « Transcrire ».',
+      privacidad:
+        'Le microphone n’est utilisé que tant que vous maintenez le bouton. L’enregistrement reste dans la mémoire de la fenêtre : il n’est ni sauvegardé ni envoyé hors de l’ordinateur.',
+      sinMicrofono:
+        'Impossible d’utiliser le microphone. Vérifiez que Windows autorise l’accès dans Paramètres › Confidentialité › Microphone et qu’un microphone est branché.',
+      muyCorta:
+        'L’enregistrement est trop court : maintenez le bouton enfoncé pendant que vous parlez.',
+      modelo: 'Modèle',
+      idioma: 'Langue de l’audio',
+      automatico: 'Détecter automatiquement',
+      sinMotor: 'Installez le programme et au moins un modèle, plus bas, pour pouvoir transcrire.',
+      transcribir: 'Transcrire',
+      transcribiendo: 'Transcription…',
+      resultado: 'Texte transcrit (vous pouvez le corriger)',
+      vacio: 'Aucune voix n’a été détectée dans l’audio.',
+      info: 'A pris {segundos} s',
+      detectado: 'Langue détectée : {idioma}',
+      copiar: 'Copier',
+      copiado: 'Texte copié.',
+      guardarTxt: 'Enregistrer en .txt…',
+      guardarSrt: 'Enregistrer les sous-titres .srt…',
+      guardado: 'Enregistré dans {ruta}.',
+      motorTitulo: 'Programme whisper.cpp',
+      motorBloqueado:
+        'Ce programme n’a pas d’empreinte officielle vérifiable, il n’est donc pas installé.',
+      modelosTitulo: 'Modèles (facultatifs)',
+      modelosAyuda:
+        'Le modèle minimal est le plus rapide et celui qui se trompe le plus ; le petit est plus précis, mais plus lourd et plus lent. Chaque modèle n’est téléchargé que sur votre demande.',
+      primeroPrograma: 'Installez d’abord le programme whisper.cpp pour utiliser les modèles.',
+      modelos: {
+        tiny: 'Minimal (tiny)',
+        base: 'Base',
+        small: 'Petit (small)',
+      },
+    },
+    textoAVoz: {
+      ayuda:
+        'Transformez du texte en voix avec les voix neuronales de Piper. Tout se passe sur cet ordinateur : le texte n’en sort jamais.',
+      bloqueadoTitulo: 'Piper ne peut pas encore être installé',
+      bloqueadoTexto:
+        'Piper ne publie pas d’empreinte officielle pour son programme Windows : le projet d’origine est archivé et son successeur ne distribue que des paquets Python. WolfCore Dev n’installe pas de programme qu’il ne peut pas vérifier avec une empreinte, cet outil reste donc bloqué. Les voix ont une empreinte, mais elles sont inutilisables sans le programme.',
+      voz: 'Voix',
+      sinVoz: 'Installez une voix, plus bas, pour commencer.',
+      texto: 'Texte',
+      placeholder: 'Saisissez ou collez le texte à écouter…',
+      contador: '{n} sur {max} caractères',
+      velocidad: 'Vitesse : {v}×',
+      escuchar: 'Écouter',
+      generando: 'Génération…',
+      detener: 'Arrêter',
+      guardarWav: 'Enregistrer en .wav…',
+      guardado: 'Enregistré dans {ruta}.',
+      duracion: 'Audio de {segundos} s',
+      noSuena: 'Impossible de lire l’audio dans cette fenêtre.',
+      motorTitulo: 'Programme Piper',
+      vocesTitulo: 'Voix (facultatives)',
+      vocesAyuda:
+        'Les voix de qualité moyenne et haute sonnent plus naturellement ; « très basse » est la plus légère. Chaque voix n’est téléchargée que sur votre demande.',
+      calidad: 'Qualité {q}',
+      probar: 'Essayer la voix',
+      primeroPrograma: 'Installez d’abord le programme Piper pour utiliser les voix.',
+      calidades: {
+        x_low: 'très basse',
+        low: 'basse',
+        medium: 'moyenne',
+        high: 'haute',
+      },
+    },
+    imagenATexto: {
+      ayuda:
+        'Lisez le texte d’une image ou d’une capture avec Tesseract. Tout se passe sur cet ordinateur : l’image n’en sort jamais.',
+      zona: 'Déposez, choisissez ou collez une image (Ctrl+V)',
+      elegir: 'Choisir une image…',
+      cambiar: 'Changer…',
+      pegar: 'Coller depuis le presse-papiers',
+      sinImagenPortapapeles: 'Il n’y a pas d’image dans le presse-papiers.',
+      nombrePegada: 'Image collée',
+      nombreCaptura: 'Capture d’écran',
+      idiomas: 'Langues du texte (jusqu’à trois)',
+      sinIdiomas: 'Installez au moins une langue, plus bas, pour pouvoir lire.',
+      leer: 'Lire le texte',
+      leyendo: 'Lecture…',
+      cancelar: 'Annuler',
+      consejo:
+        'Un texte net, droit et bien contrasté se lit mieux ; les photos penchées ou floues échouent plus souvent.',
+      resultado: 'Texte lu (vous pouvez le corriger)',
+      vacio: 'Aucun texte n’a été trouvé dans l’image.',
+      info: 'Confiance moyenne : {confianza} % · {segundos} s',
+      copiar: 'Copier',
+      copiado: 'Texte copié.',
+      guardar: 'Enregistrer en .txt…',
+      guardado: 'Enregistré dans {ruta}.',
+      datosTitulo: 'Données de langue (facultatives)',
+      datosAyuda:
+        'Chaque langue est un petit téléchargement facultatif, vérifié avec l’empreinte publiée par sa source officielle. Rien n’est téléchargé sans votre demande.',
+    },
+    motoresLocales: {
+      instalar: 'Installer',
+      quitar: 'Retirer',
+      instalado: 'Installé',
+      instaladoVersion: 'Installé (version {version})',
+      bloqueado: 'Bloqué : pas d’empreinte officielle',
+      preparando: 'Préparation…',
+      descargando: 'Téléchargement et vérification… {pct} %',
+      cancelar: 'Annuler le téléchargement',
+      confirmarTitulo: 'Télécharger {nombre}',
+      confirmarTexto:
+        '{tam} seront téléchargés depuis la source officielle et vérifiés avec leur empreinte avant l’installation. C’est facultatif : rien d’autre n’est téléchargé et rien de ce que vous ferez ensuite ne quitte votre ordinateur.',
+      confirmarSi: 'Télécharger',
+      quitarTitulo: 'Retirer {nombre}',
+      quitarTexto:
+        'Il sera supprimé de cet ordinateur. Vous pourrez le réinstaller quand vous voulez.',
+      quitarSi: 'Retirer',
+      listo: '{nombre} installé.',
+      quitado: '{nombre} retiré.',
+    },
     promptWsl: {
       titulo: 'Dans WSL (Linux dans Windows)',
       intro:
@@ -5046,6 +5176,21 @@ export const fr: Textos = {
       hayBloque: 'Ce profil contient déjà le bloc de WolfCore Dev.',
     },
     lista: {
+      vozATexto: {
+        nombre: 'Voix en texte',
+        descripcion:
+          'Transcrire un fichier audio ou votre voix avec whisper.cpp, sans rien envoyer hors de cet ordinateur.',
+      },
+      textoAVoz: {
+        nombre: 'Texte en voix',
+        descripcion:
+          'Écouter un texte avec des voix neuronales naturelles (Piper) qui fonctionnent sur cet ordinateur.',
+      },
+      imagenATexto: {
+        nombre: 'Image en texte (OCR)',
+        descripcion:
+          'Lire le texte d’une image ou d’une capture avec Tesseract, sans rien envoyer hors de cet ordinateur.',
+      },
       descomprimir: {
         nombre: 'Décompresser',
         descripcion:

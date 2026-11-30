@@ -1321,6 +1321,134 @@ export const idExtra: TextosParciales = {
     hacerRespaldo: 'Buat cadangan sekarang',
   },
   herramientas: {
+    vozATexto: {
+      ayuda:
+        'Transkripsikan audio atau suara Anda sendiri dengan whisper.cpp. Semuanya terjadi di komputer ini: audio dan teks tidak pernah keluar.',
+      avisoTiempo:
+        'Tanpa kartu grafis yang kompatibel, transkripsi memakai prosesor dan bisa memakan waktu beberapa kali durasi audio, terutama dengan model kecil. Model minimum jauh lebih cepat, tetapi lebih sering salah.',
+      fuente: 'Audio yang akan ditranskripsikan',
+      zona: 'Jatuhkan atau pilih berkas audio',
+      formatos:
+        'Format yang didukung: {formatos}. M4A, AAC, dan video perlu dikonversi dulu: versi ini tidak menyertakan konverter audio.',
+      elegir: 'Pilih audio…',
+      cambiar: 'Ganti…',
+      mantener: 'Tahan untuk merekam',
+      grabando: 'Merekam… lepaskan untuk selesai ({t})',
+      indicador: '● MEREKAM: mikrofon aktif',
+      grabacionLista: 'Rekaman siap ({t}). Tekan “Transkripsikan”.',
+      privacidad:
+        'Mikrofon hanya dipakai selama Anda menahan tombol. Rekaman tetap di memori jendela: tidak disimpan dan tidak keluar dari komputer.',
+      sinMicrofono:
+        'Mikrofon tidak dapat digunakan. Periksa apakah Windows mengizinkan akses di Pengaturan › Privasi › Mikrofon dan ada mikrofon yang terhubung.',
+      muyCorta: 'Rekaman terlalu pendek: tahan tombol selama Anda berbicara.',
+      modelo: 'Model',
+      idioma: 'Bahasa audio',
+      automatico: 'Deteksi otomatis',
+      sinMotor: 'Pasang program dan setidaknya satu model di bawah untuk dapat mentranskripsikan.',
+      transcribir: 'Transkripsikan',
+      transcribiendo: 'Mentranskripsikan…',
+      resultado: 'Teks hasil transkripsi (dapat Anda koreksi)',
+      vacio: 'Tidak ada suara bicara yang terdeteksi pada audio.',
+      info: 'Memakan {segundos} dtk',
+      detectado: 'Bahasa terdeteksi: {idioma}',
+      copiar: 'Salin',
+      copiado: 'Teks disalin.',
+      guardarTxt: 'Simpan sebagai .txt…',
+      guardarSrt: 'Simpan subjudul .srt…',
+      guardado: 'Disimpan di {ruta}.',
+      motorTitulo: 'Program whisper.cpp',
+      motorBloqueado:
+        'Program ini tidak memiliki checksum resmi yang dapat diverifikasi, jadi tidak dipasang.',
+      modelosTitulo: 'Model (opsional)',
+      modelosAyuda:
+        'Model minimum paling cepat dan paling sering salah; model small lebih akurat tetapi lebih besar dan lebih lambat. Setiap model hanya diunduh jika Anda memintanya.',
+      primeroPrograma: 'Pasang program whisper.cpp terlebih dahulu untuk memakai modelnya.',
+      modelos: {
+        tiny: 'Minimum (tiny)',
+        base: 'Dasar (base)',
+        small: 'Kecil (small)',
+      },
+    },
+    textoAVoz: {
+      ayuda:
+        'Ubah teks menjadi suara dengan suara saraf Piper. Semuanya terjadi di komputer ini: teks tidak pernah keluar.',
+      bloqueadoTitulo: 'Piper belum dapat dipasang',
+      bloqueadoTexto:
+        'Piper tidak memublikasikan checksum resmi untuk program Windows-nya: proyek aslinya diarsipkan dan penerusnya hanya mendistribusikan paket Python. WolfCore Dev tidak memasang program yang tidak dapat diverifikasi dengan checksum, jadi alat ini tetap diblokir. Suaranya punya checksum, tetapi tidak dapat dipakai tanpa programnya.',
+      voz: 'Suara',
+      sinVoz: 'Pasang satu suara di bawah untuk memulai.',
+      texto: 'Teks',
+      placeholder: 'Ketik atau tempel teks yang ingin Anda dengar…',
+      contador: '{n} dari {max} karakter',
+      velocidad: 'Kecepatan: {v}×',
+      escuchar: 'Dengarkan',
+      generando: 'Membuat…',
+      detener: 'Hentikan',
+      guardarWav: 'Simpan sebagai .wav…',
+      guardado: 'Disimpan di {ruta}.',
+      duracion: 'Audio {segundos} dtk',
+      noSuena: 'Audio tidak dapat diputar di jendela ini.',
+      motorTitulo: 'Program Piper',
+      vocesTitulo: 'Suara (opsional)',
+      vocesAyuda:
+        'Suara kualitas sedang dan tinggi terdengar lebih alami; “sangat rendah” yang paling ringan. Setiap suara hanya diunduh jika Anda memintanya.',
+      calidad: 'Kualitas: {q}',
+      probar: 'Coba suara',
+      primeroPrograma: 'Pasang program Piper terlebih dahulu untuk memakai suaranya.',
+      calidades: {
+        x_low: 'sangat rendah',
+        low: 'rendah',
+        medium: 'sedang',
+        high: 'tinggi',
+      },
+    },
+    imagenATexto: {
+      ayuda:
+        'Baca teks pada gambar atau tangkapan layar dengan Tesseract. Semuanya terjadi di komputer ini: gambar tidak pernah keluar.',
+      zona: 'Jatuhkan, pilih, atau tempel gambar (Ctrl+V)',
+      elegir: 'Pilih gambar…',
+      cambiar: 'Ganti…',
+      pegar: 'Tempel dari papan klip',
+      sinImagenPortapapeles: 'Tidak ada gambar di papan klip.',
+      nombrePegada: 'Gambar yang ditempel',
+      nombreCaptura: 'Tangkapan layar',
+      idiomas: 'Bahasa teks (maksimal tiga)',
+      sinIdiomas: 'Pasang setidaknya satu bahasa di bawah untuk dapat membaca.',
+      leer: 'Baca teks',
+      leyendo: 'Membaca…',
+      cancelar: 'Batal',
+      consejo:
+        'Teks yang tajam, lurus, dan kontras baik terbaca paling baik; foto miring atau buram lebih sering gagal.',
+      resultado: 'Teks yang terbaca (dapat Anda koreksi)',
+      vacio: 'Tidak ada teks yang ditemukan pada gambar.',
+      info: 'Keyakinan rata-rata: {confianza}% · {segundos} dtk',
+      copiar: 'Salin',
+      copiado: 'Teks disalin.',
+      guardar: 'Simpan sebagai .txt…',
+      guardado: 'Disimpan di {ruta}.',
+      datosTitulo: 'Data bahasa (opsional)',
+      datosAyuda:
+        'Setiap bahasa adalah unduhan kecil opsional yang diperiksa dengan checksum yang dipublikasikan sumber resminya. Tidak ada yang diunduh kecuali Anda memintanya.',
+    },
+    motoresLocales: {
+      instalar: 'Pasang',
+      quitar: 'Hapus',
+      instalado: 'Terpasang',
+      instaladoVersion: 'Terpasang (versi {version})',
+      bloqueado: 'Diblokir: tanpa checksum resmi',
+      preparando: 'Menyiapkan…',
+      descargando: 'Mengunduh dan memverifikasi… {pct}%',
+      cancelar: 'Batalkan unduhan',
+      confirmarTitulo: 'Unduh {nombre}',
+      confirmarTexto:
+        '{tam} akan diunduh dari sumber resmi dan diperiksa dengan checksum-nya sebelum dipasang. Ini opsional: tidak ada yang lain diunduh dan tidak ada yang Anda lakukan setelahnya keluar dari komputer Anda.',
+      confirmarSi: 'Unduh',
+      quitarTitulo: 'Hapus {nombre}',
+      quitarTexto: 'Akan dihapus dari komputer ini. Anda dapat memasangnya lagi kapan saja.',
+      quitarSi: 'Hapus',
+      listo: '{nombre} terpasang.',
+      quitado: '{nombre} dihapus.',
+    },
     promptWsl: {
       titulo: 'Di WSL (Linux di dalam Windows)',
       intro:
@@ -2145,6 +2273,21 @@ export const idExtra: TextosParciales = {
         'Pengguna mana pun di server dapat mengubahnya: hindari memberi izin tulis kepada «lainnya».',
     },
     lista: {
+      vozATexto: {
+        nombre: 'Suara ke teks',
+        descripcion:
+          'Transkripsikan audio atau suara Anda dengan whisper.cpp tanpa mengirim apa pun keluar dari komputer ini.',
+      },
+      textoAVoz: {
+        nombre: 'Teks ke suara',
+        descripcion:
+          'Dengarkan teks dengan suara saraf yang alami (Piper) yang berjalan di komputer ini.',
+      },
+      imagenATexto: {
+        nombre: 'Gambar ke teks (OCR)',
+        descripcion:
+          'Baca teks pada gambar atau tangkapan layar dengan Tesseract tanpa mengirim apa pun keluar dari komputer ini.',
+      },
       descomprimir: {
         nombre: 'Ekstrak arsip',
         descripcion:

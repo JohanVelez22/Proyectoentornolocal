@@ -1413,6 +1413,137 @@ export const deExtra: TextosParciales = {
     hacerRespaldo: 'Jetzt Sicherung erstellen',
   },
   herramientas: {
+    vozATexto: {
+      ayuda:
+        'Transkribieren Sie ein Audio oder Ihre eigene Stimme mit whisper.cpp. Alles passiert auf diesem Rechner: Audio und Text verlassen ihn nie.',
+      avisoTiempo:
+        'Ohne kompatible Grafikkarte läuft die Transkription auf dem Prozessor und kann ein Vielfaches der Audiolänge dauern, vor allem mit dem kleinen Modell. Das Minimalmodell ist viel schneller, macht aber mehr Fehler.',
+      fuente: 'Zu transkribierendes Audio',
+      zona: 'Audiodatei ablegen oder auswählen',
+      formatos:
+        'Unterstützte Formate: {formatos}. M4A, AAC und Video müssten vorher konvertiert werden: Diese Version enthält keinen Audiokonverter.',
+      elegir: 'Audio auswählen…',
+      cambiar: 'Ändern…',
+      mantener: 'Gedrückt halten zum Aufnehmen',
+      grabando: 'Aufnahme läuft… loslassen zum Beenden ({t})',
+      indicador: '● AUFNAHME: Das Mikrofon ist eingeschaltet',
+      grabacionLista: 'Aufnahme bereit ({t}). Klicken Sie auf „Transkribieren“.',
+      privacidad:
+        'Das Mikrofon wird nur verwendet, solange Sie die Taste gedrückt halten. Die Aufnahme bleibt im Speicher des Fensters: Sie wird weder gespeichert noch verlässt sie den Rechner.',
+      sinMicrofono:
+        'Das Mikrofon konnte nicht verwendet werden. Prüfen Sie, ob Windows den Zugriff unter Einstellungen › Datenschutz › Mikrofon erlaubt und ob eines angeschlossen ist.',
+      muyCorta: 'Die Aufnahme ist zu kurz: Halten Sie die Taste gedrückt, während Sie sprechen.',
+      modelo: 'Modell',
+      idioma: 'Sprache des Audios',
+      automatico: 'Automatisch erkennen',
+      sinMotor:
+        'Installieren Sie unten das Programm und mindestens ein Modell, um transkribieren zu können.',
+      transcribir: 'Transkribieren',
+      transcribiendo: 'Wird transkribiert…',
+      resultado: 'Transkribierter Text (Sie können ihn korrigieren)',
+      vacio: 'Im Audio wurde keine Sprache erkannt.',
+      info: 'Dauerte {segundos} s',
+      detectado: 'Erkannte Sprache: {idioma}',
+      copiar: 'Kopieren',
+      copiado: 'Text kopiert.',
+      guardarTxt: 'Als .txt speichern…',
+      guardarSrt: 'Untertitel .srt speichern…',
+      guardado: 'Gespeichert unter {ruta}.',
+      motorTitulo: 'whisper.cpp-Programm',
+      motorBloqueado:
+        'Dieses Programm hat keine überprüfbare offizielle Prüfsumme und wird daher nicht installiert.',
+      modelosTitulo: 'Modelle (optional)',
+      modelosAyuda:
+        'Das Minimalmodell ist am schnellsten und macht die meisten Fehler; das kleine ist genauer, aber größer und langsamer. Jedes Modell wird nur auf Ihre Anforderung geladen.',
+      primeroPrograma:
+        'Installieren Sie zuerst das Programm whisper.cpp, um die Modelle zu nutzen.',
+      modelos: {
+        tiny: 'Minimal (tiny)',
+        base: 'Basis (base)',
+        small: 'Klein (small)',
+      },
+    },
+    textoAVoz: {
+      ayuda:
+        'Wandeln Sie Text mit den neuronalen Stimmen von Piper in Sprache um. Alles passiert auf diesem Rechner: Der Text verlässt ihn nie.',
+      bloqueadoTitulo: 'Piper kann noch nicht installiert werden',
+      bloqueadoTexto:
+        'Piper veröffentlicht keine offizielle Prüfsumme für sein Windows-Programm: Das ursprüngliche Projekt ist archiviert und sein Nachfolger verteilt nur Python-Pakete. WolfCore Dev installiert keine Programme, die es nicht mit einer Prüfsumme verifizieren kann, daher bleibt dieses Werkzeug gesperrt. Die Stimmen haben Prüfsummen, sind ohne das Programm aber nicht nutzbar.',
+      voz: 'Stimme',
+      sinVoz: 'Installieren Sie unten eine Stimme, um zu beginnen.',
+      texto: 'Text',
+      placeholder: 'Geben Sie den Text ein oder fügen Sie ihn ein…',
+      contador: '{n} von {max} Zeichen',
+      velocidad: 'Geschwindigkeit: {v}×',
+      escuchar: 'Anhören',
+      generando: 'Wird erzeugt…',
+      detener: 'Stoppen',
+      guardarWav: 'Als .wav speichern…',
+      guardado: 'Gespeichert unter {ruta}.',
+      duracion: 'Audio von {segundos} s',
+      noSuena: 'Das Audio konnte in diesem Fenster nicht abgespielt werden.',
+      motorTitulo: 'Piper-Programm',
+      vocesTitulo: 'Stimmen (optional)',
+      vocesAyuda:
+        'Stimmen mittlerer und hoher Qualität klingen natürlicher; „sehr niedrig“ ist die leichteste. Jede Stimme wird nur auf Ihre Anforderung geladen.',
+      calidad: 'Qualität: {q}',
+      probar: 'Stimme testen',
+      primeroPrograma: 'Installieren Sie zuerst das Piper-Programm, um die Stimmen zu nutzen.',
+      calidades: {
+        x_low: 'sehr niedrig',
+        low: 'niedrig',
+        medium: 'mittel',
+        high: 'hoch',
+      },
+    },
+    imagenATexto: {
+      ayuda:
+        'Lesen Sie den Text eines Bildes oder Screenshots mit Tesseract. Alles passiert auf diesem Rechner: Das Bild verlässt ihn nie.',
+      zona: 'Bild ablegen, auswählen oder einfügen (Strg+V)',
+      elegir: 'Bild auswählen…',
+      cambiar: 'Ändern…',
+      pegar: 'Aus Zwischenablage einfügen',
+      sinImagenPortapapeles: 'In der Zwischenablage ist kein Bild.',
+      nombrePegada: 'Eingefügtes Bild',
+      nombreCaptura: 'Screenshot',
+      idiomas: 'Sprachen des Textes (bis zu drei)',
+      sinIdiomas: 'Installieren Sie unten mindestens eine Sprache, um lesen zu können.',
+      leer: 'Text lesen',
+      leyendo: 'Wird gelesen…',
+      cancelar: 'Abbrechen',
+      consejo:
+        'Scharfer, gerader Text mit gutem Kontrast wird am besten gelesen; schiefe oder unscharfe Fotos misslingen öfter.',
+      resultado: 'Gelesener Text (Sie können ihn korrigieren)',
+      vacio: 'Im Bild wurde kein Text gefunden.',
+      info: 'Mittlere Sicherheit: {confianza} % · {segundos} s',
+      copiar: 'Kopieren',
+      copiado: 'Text kopiert.',
+      guardar: 'Als .txt speichern…',
+      guardado: 'Gespeichert unter {ruta}.',
+      datosTitulo: 'Sprachdaten (optional)',
+      datosAyuda:
+        'Jede Sprache ist ein kleiner, optionaler Download, der mit der von der offiziellen Quelle veröffentlichten Prüfsumme geprüft wird. Ohne Ihre Anforderung wird nichts geladen.',
+    },
+    motoresLocales: {
+      instalar: 'Installieren',
+      quitar: 'Entfernen',
+      instalado: 'Installiert',
+      instaladoVersion: 'Installiert (Version {version})',
+      bloqueado: 'Gesperrt: keine offizielle Prüfsumme',
+      preparando: 'Wird vorbereitet…',
+      descargando: 'Wird heruntergeladen und geprüft… {pct} %',
+      cancelar: 'Download abbrechen',
+      confirmarTitulo: '{nombre} herunterladen',
+      confirmarTexto:
+        'Es werden {tam} von der offiziellen Quelle heruntergeladen und vor der Installation mit ihrer Prüfsumme verglichen. Das ist optional: Es wird nichts anderes geladen, und nichts, was Sie danach tun, verlässt Ihren Rechner.',
+      confirmarSi: 'Herunterladen',
+      quitarTitulo: '{nombre} entfernen',
+      quitarTexto:
+        'Es wird von diesem Rechner gelöscht. Sie können es jederzeit erneut installieren.',
+      quitarSi: 'Entfernen',
+      listo: '{nombre} installiert.',
+      quitado: '{nombre} entfernt.',
+    },
     promptWsl: {
       titulo: 'In WSL (Linux unter Windows)',
       intro:
@@ -2261,6 +2392,21 @@ export const deExtra: TextosParciales = {
         'Jeder Benutzer des Servers könnte die Datei ändern: Vermeiden Sie Schreibrechte für „Andere“.',
     },
     lista: {
+      vozATexto: {
+        nombre: 'Sprache zu Text',
+        descripcion:
+          'Ein Audio oder Ihre Stimme mit whisper.cpp transkribieren, ohne etwas aus diesem Rechner zu senden.',
+      },
+      textoAVoz: {
+        nombre: 'Text zu Sprache',
+        descripcion:
+          'Einen Text mit natürlichen neuronalen Stimmen (Piper) anhören, die auf diesem Rechner laufen.',
+      },
+      imagenATexto: {
+        nombre: 'Bild zu Text (OCR)',
+        descripcion:
+          'Text aus einem Bild oder Screenshot mit Tesseract lesen, ohne etwas aus diesem Rechner zu senden.',
+      },
       descomprimir: {
         nombre: 'Entpacken',
         descripcion:
