@@ -191,6 +191,14 @@ export class Rutas {
     return path.join(this.base, 'run', 'telegram-registro.json');
   }
 
+  /**
+   * Historial del Chat (G3c): conversaciones locales y proveedores con el aviso de la nube aceptado.
+   * Sin claves ni imágenes: etc/chat.json.
+   */
+  chat(): string {
+    return path.join(this.base, 'etc', 'chat.json');
+  }
+
   /** Secretos cifrados con safeStorage (token de GitHub, claves de IA): etc/secretos/. */
   secretos(): string {
     return path.join(this.base, 'etc', 'secretos');
