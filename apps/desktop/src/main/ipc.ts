@@ -1523,6 +1523,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
         proveedorId: p.proveedorId,
         confirmadoNube: p.confirmadoNube,
         idioma: p.idioma,
+        ...(p.modeloLocal ? { modeloLocal: p.modeloLocal } : {}),
       };
       if (p.proveedorId === null) return await s.lobo().preguntar(pet, null, ctl.signal);
       return await conClaveIa(s, p.proveedorId, (k) => s.lobo().preguntar(pet, k, ctl.signal));

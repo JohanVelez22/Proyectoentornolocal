@@ -3049,4 +3049,19 @@ export const hiExtra: TextosParciales = {
   depuracion: {
     elegirPhp: (dominio: string) => `${dominio} के लिए PHP चुनें →`,
   },
+  selectorModelo: {
+    etiqueta: 'मॉडल',
+    automatico: 'स्वचालित (पहला उपलब्ध स्थानीय मॉडल)',
+    grupoLocal: 'इस कंप्यूटर पर',
+    grupoNube: 'क्लाउड (प्रश्न कंप्यूटर से बाहर जाता है)',
+    nubeEtiqueta: 'क्लाउड',
+    local: 'स्थानीय',
+    nube: 'क्लाउड',
+    usando: 'उपयोग में: {modelo} ({donde})',
+    ollamaApagado: 'Ollama चालू नहीं है।',
+    encender: 'चालू करें? (AI › स्थानीय)',
+    sinModelos: 'कोई स्थानीय मॉडल इंस्टॉल नहीं है।',
+    instalar: 'एक इंस्टॉल करें? (AI › स्थानीय)',
+    buscar: 'फिर से खोजें',
+  },
 };

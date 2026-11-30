@@ -3202,4 +3202,19 @@ export const jaExtra: TextosParciales = {
   depuracion: {
     elegirPhp: (dominio: string) => `${dominio} の PHP を選ぶ →`,
   },
+  selectorModelo: {
+    etiqueta: 'モデル',
+    automatico: '自動（最初に使える ローカルモデル）',
+    grupoLocal: 'このコンピューター上',
+    grupoNube: 'クラウド（質問がコンピューターの外に出ます）',
+    nubeEtiqueta: 'クラウド',
+    local: 'ローカル',
+    nube: 'クラウド',
+    usando: '使用中: {modelo}（{donde}）',
+    ollamaApagado: 'Ollama が起動していません。',
+    encender: '起動しますか？（AI › ローカル）',
+    sinModelos: 'ローカルモデルがインストールされていません。',
+    instalar: 'インストールしますか？（AI › ローカル）',
+    buscar: 'もう一度探す',
+  },
 };

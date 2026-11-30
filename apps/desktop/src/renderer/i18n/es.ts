@@ -8236,6 +8236,21 @@ export const es = {
     capituloNoExiste: 'Ese capítulo no existe. Elija uno de la lista.',
     grupoManual: 'Manual',
   },
+  selectorModelo: {
+    etiqueta: 'Modelo',
+    automatico: 'Automático (primer modelo local disponible)',
+    grupoLocal: 'En este equipo',
+    grupoNube: 'Nube (la pregunta sale del equipo)',
+    nubeEtiqueta: 'Nube',
+    local: 'local',
+    nube: 'nube',
+    usando: 'Usando: {modelo} ({donde})',
+    ollamaApagado: 'Ollama no está encendido.',
+    encender: '¿Encender? (IA › Local)',
+    sinModelos: 'No hay modelos locales instalados.',
+    instalar: '¿Instalar uno? (IA › Local)',
+    buscar: 'Buscar de nuevo',
+  },
 };
 
 export type Textos = typeof es;

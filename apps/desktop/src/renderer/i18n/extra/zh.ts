@@ -2911,4 +2911,19 @@ export const zhExtra: TextosParciales = {
   depuracion: {
     elegirPhp: (dominio: string) => `为 ${dominio} 选择 PHP →`,
   },
+  selectorModelo: {
+    etiqueta: '模型',
+    automatico: '自动（第一个可用的本地模型）',
+    grupoLocal: '在此计算机上',
+    grupoNube: '云端（问题会离开此计算机）',
+    nubeEtiqueta: '云端',
+    local: '本地',
+    nube: '云端',
+    usando: '正在使用：{modelo}（{donde}）',
+    ollamaApagado: 'Ollama 未运行。',
+    encender: '要启动吗？（AI › 本地）',
+    sinModelos: '尚未安装任何本地模型。',
+    instalar: '要安装一个吗？（AI › 本地）',
+    buscar: '重新检测',
+  },
 };

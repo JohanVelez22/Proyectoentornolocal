@@ -3257,4 +3257,19 @@ export const ukExtra: TextosParciales = {
   depuracion: {
     elegirPhp: (dominio: string) => `Вибрати PHP для ${dominio} →`,
   },
+  selectorModelo: {
+    etiqueta: 'Модель',
+    automatico: 'Автоматично (перша доступна локальна модель)',
+    grupoLocal: "На цьому комп'ютері",
+    grupoNube: "Хмара (запитання залишає комп'ютер)",
+    nubeEtiqueta: 'Хмара',
+    local: 'локально',
+    nube: 'хмара',
+    usando: 'Використовується: {modelo} ({donde})',
+    ollamaApagado: 'Ollama не запущено.',
+    encender: 'Увімкнути? (ШІ › Локально)',
+    sinModelos: 'Локальних моделей не встановлено.',
+    instalar: 'Встановити? (ШІ › Локально)',
+    buscar: 'Шукати знову',
+  },
 };

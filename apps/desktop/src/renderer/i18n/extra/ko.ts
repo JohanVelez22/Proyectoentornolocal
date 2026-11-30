@@ -3121,4 +3121,19 @@ export const koExtra: TextosParciales = {
   depuracion: {
     elegirPhp: (dominio: string) => `${dominio}의 PHP 선택 →`,
   },
+  selectorModelo: {
+    etiqueta: '모델',
+    automatico: '자동(사용 가능한 첫 로컬 모델)',
+    grupoLocal: '이 컴퓨터',
+    grupoNube: '클라우드(질문이 컴퓨터 밖으로 나갑니다)',
+    nubeEtiqueta: '클라우드',
+    local: '로컬',
+    nube: '클라우드',
+    usando: '사용 중: {modelo}({donde})',
+    ollamaApagado: 'Ollama가 실행 중이 아닙니다.',
+    encender: '켜시겠습니까? (AI › 로컬)',
+    sinModelos: '설치된 로컬 모델이 없습니다.',
+    instalar: '설치하시겠습니까? (AI › 로컬)',
+    buscar: '다시 찾기',
+  },
 };

@@ -2409,6 +2409,8 @@ export interface PeticionLoboIpc {
   proveedorId: string | null;
   confirmadoNube: boolean;
   idioma: string;
+  /** Con `proveedorId: null`: el modelo local elegido (el núcleo lo comprueba contra lo instalado). */
+  modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string };
 }
 
 /** `{id, pregunta, proveedorId, confirmadoNube?, idioma}` de `lobo.preguntar`: claves cerradas. */
@@ -2419,7 +2421,7 @@ export function peticionLobo(v: unknown): PeticionLoboIpc {
   } catch {
     throw argumentoLobo('peticion');
   }
-  const permitidas = ['id', 'pregunta', 'proveedorId', 'confirmadoNube', 'idioma'];
+  const permitidas = ['id', 'pregunta', 'proveedorId', 'confirmadoNube', 'idioma', 'modeloLocal'];
   for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoLobo('peticion');
   const id = idPeticionLobo(o['id']);
   const pregunta = o['pregunta'];
@@ -2434,7 +2436,38 @@ export function peticionLobo(v: unknown): PeticionLoboIpc {
   if (nube !== undefined && typeof nube !== 'boolean') throw argumentoLobo('confirmadoNube');
   const idioma = o['idioma'];
   if (typeof idioma !== 'string' || !/^[a-z]{2}$/.test(idioma)) throw argumentoLobo('idioma');
-  return { id, pregunta, proveedorId: prov, confirmadoNube: nube === true, idioma };
+  const ml = o['modeloLocal'];
+  let modeloLocal: PeticionLoboIpc['modeloLocal'];
+  if (ml !== undefined) {
+    // Solo con el Ollama o LM Studio locales (sin proveedor); el nombre se vuelve a comprobar en el núcleo.
+    if (prov !== null) throw argumentoLobo('modeloLocal');
+    let m: Record<string, unknown>;
+    try {
+      m = objetoPlano<Record<string, unknown>>(ml, 'modeloLocal');
+    } catch {
+      throw argumentoLobo('modeloLocal');
+    }
+    for (const k of Object.keys(m))
+      if (k !== 'motor' && k !== 'modelo') throw argumentoLobo('modeloLocal');
+    const motor = m['motor'];
+    const modelo = m['modelo'];
+    if (
+      (motor !== 'ollama' && motor !== 'lmstudio') ||
+      typeof modelo !== 'string' ||
+      !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(modelo)
+    ) {
+      throw argumentoLobo('modeloLocal');
+    }
+    modeloLocal = { motor, modelo };
+  }
+  return {
+    id,
+    pregunta,
+    proveedorId: prov,
+    confirmadoNube: nube === true,
+    idioma,
+    ...(modeloLocal ? { modeloLocal } : {}),
+  };
 }
 
 /* ───────────── F11: simular región ───────────── */

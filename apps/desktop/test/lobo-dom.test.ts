@@ -12,6 +12,9 @@ import Lobo from '../src/renderer/componentes/Lobo.vue';
 
 const ESTADO: EstadoLobo = {
   local: { disponible: true, modelo: 'llama3.2' },
+  locales: [{ motor: 'ollama', puerto: 11434, modelo: 'llama3.2', embedding: false }],
+  ollama: 'encendido',
+  lmstudio: 'apagado',
   proveedores: [{ id: 'nube', nombre: 'Nube', modelo: 'gpt-x', sale: true }],
 };
 const OK: ResultadoLobo = {
@@ -27,6 +30,7 @@ const OK: ResultadoLobo = {
 };
 
 const montados: { app: App; el: HTMLElement }[] = [];
+beforeEach(() => globalThis.localStorage?.clear());
 afterEach(() => {
   for (const { app, el } of montados.splice(0)) {
     app.unmount();
@@ -150,7 +154,7 @@ describe('Lobo en un DOM real (F10)', () => {
     await nextTick();
     expect(el.querySelector('.aviso.nube')).toBeNull();
     const sel = el.querySelector('select')!;
-    sel.value = 'nube';
+    sel.value = 'prov:nube';
     sel.dispatchEvent(new Event('change', { bubbles: true }));
     await nextTick();
     expect(el.querySelector('.aviso.nube')).not.toBeNull();

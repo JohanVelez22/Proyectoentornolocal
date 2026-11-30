@@ -3,6 +3,21 @@ import { computed, ref } from 'vue';
 import type { EstadoLobo, FuenteLobo, RutaLobo } from '../../shared/api';
 import { api } from '../api';
 import { mensajeDeError } from '../utilidades/errores';
+import {
+  cargarSeleccion,
+  guardarSeleccion,
+  seleccionVigente,
+  usoDelModelo,
+  type SeleccionModeloIa,
+} from '../utilidades/selectorModelo';
+
+const almacenLocal = (): Storage | null => {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+};
 
 export const MAX_MENSAJES_LOBO = 30;
 
@@ -31,8 +46,13 @@ export const useLobo = defineStore('lobo', () => {
   const estado = ref<EstadoLobo | null>(null);
   const mensajes = ref<MensajeLobo[]>([]);
   const cargando = ref(false);
-  /** null = el Ollama local. */
-  const proveedorId = ref<string | null>(null);
+  /** Qué modelo responde: «Automático», un modelo local concreto o un proveedor configurado. */
+  const seleccion = ref<SeleccionModeloIa>(cargarSeleccion(almacenLocal()));
+  /** null = un modelo local (el automático o el elegido en `seleccion`). */
+  const proveedorId = computed<string | null>(() =>
+    seleccion.value.tipo === 'proveedor' ? seleccion.value.id : null,
+  );
+  const uso = computed(() => usoDelModelo(seleccion.value, estado.value));
   /** Aceptó que la pregunta sale del equipo (solo vale para el proveedor elegido ahora). */
   const aceptoNube = ref(false);
 
@@ -50,14 +70,28 @@ export const useLobo = defineStore('lobo', () => {
     try {
       estado.value = await api().lobo.estado();
     } catch {
-      estado.value = { local: { disponible: false, modelo: null }, proveedores: [] };
+      estado.value = {
+        local: { disponible: false, modelo: null },
+        locales: [],
+        ollama: 'desconocido',
+        lmstudio: 'desconocido',
+        proveedores: [],
+      };
     }
-    if (proveedorId.value !== null && !proveedorElegido.value) proveedorId.value = null;
+    // Lo recordado que ya no existe (un modelo borrado, un proveedor quitado) vuelve a «Automático».
+    seleccion.value = seleccionVigente(seleccion.value, estado.value);
+  }
+
+  function elegirSeleccion(s: SeleccionModeloIa): void {
+    const cambia = JSON.stringify(s) !== JSON.stringify(seleccion.value);
+    // Cambiar de modelo o de proveedor pide aceptar otra vez el aviso de la nube.
+    if (cambia) aceptoNube.value = false;
+    seleccion.value = s;
+    guardarSeleccion(almacenLocal(), s);
   }
 
   function elegirProveedor(id: string | null): void {
-    if (id !== proveedorId.value) aceptoNube.value = false;
-    proveedorId.value = id;
+    elegirSeleccion(id === null ? { tipo: 'auto' } : { tipo: 'proveedor', id });
   }
 
   function agregar(m: Omit<MensajeLobo, 'id'>): void {
@@ -76,6 +110,9 @@ export const useLobo = defineStore('lobo', () => {
         id,
         pregunta,
         proveedorId: proveedorId.value,
+        ...(seleccion.value.tipo === 'local'
+          ? { modeloLocal: { motor: seleccion.value.motor, modelo: seleccion.value.modelo } }
+          : {}),
         ...(saleDelEquipo.value && aceptoNube.value ? { confirmadoNube: true as const } : {}),
         idioma,
       });
@@ -130,12 +167,15 @@ export const useLobo = defineStore('lobo', () => {
     mensajes,
     cargando,
     proveedorId,
+    seleccion,
+    uso,
     aceptoNube,
     proveedorElegido,
     saleDelEquipo,
     puedeEnviar,
     cargarEstado,
     elegirProveedor,
+    elegirSeleccion,
     preguntar,
     cancelar,
     limpiar,

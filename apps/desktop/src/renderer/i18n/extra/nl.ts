@@ -3292,4 +3292,19 @@ export const nlExtra: TextosParciales = {
   depuracion: {
     elegirPhp: (dominio: string) => `PHP voor ${dominio} kiezen →`,
   },
+  selectorModelo: {
+    etiqueta: 'Model',
+    automatico: 'Automatisch (eerste beschikbare lokale model)',
+    grupoLocal: 'Op deze computer',
+    grupoNube: 'Cloud (de vraag verlaat de computer)',
+    nubeEtiqueta: 'Cloud',
+    local: 'lokaal',
+    nube: 'cloud',
+    usando: 'In gebruik: {modelo} ({donde})',
+    ollamaApagado: 'Ollama draait niet.',
+    encender: 'Aanzetten? (AI › Lokaal)',
+    sinModelos: 'Er zijn geen lokale modellen geïnstalleerd.',
+    instalar: 'Er een installeren? (AI › Lokaal)',
+    buscar: 'Opnieuw zoeken',
+  },
 };

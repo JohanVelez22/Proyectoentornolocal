@@ -3185,4 +3185,19 @@ export const idExtra: TextosParciales = {
   depuracion: {
     elegirPhp: (dominio: string) => `Pilih PHP untuk ${dominio} →`,
   },
+  selectorModelo: {
+    etiqueta: 'Model',
+    automatico: 'Otomatis (model lokal pertama yang tersedia)',
+    grupoLocal: 'Di komputer ini',
+    grupoNube: 'Cloud (pertanyaan keluar dari komputer)',
+    nubeEtiqueta: 'Cloud',
+    local: 'lokal',
+    nube: 'cloud',
+    usando: 'Memakai: {modelo} ({donde})',
+    ollamaApagado: 'Ollama tidak menyala.',
+    encender: 'Nyalakan? (AI › Lokal)',
+    sinModelos: 'Tidak ada model lokal yang terpasang.',
+    instalar: 'Pasang satu? (AI › Lokal)',
+    buscar: 'Cari lagi',
+  },
 };

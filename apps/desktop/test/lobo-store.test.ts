@@ -5,6 +5,9 @@ import { useLobo } from '../src/renderer/stores/lobo';
 
 const ESTADO: EstadoLobo = {
   local: { disponible: true, modelo: 'llama3.2' },
+  locales: [{ motor: 'ollama', puerto: 11434, modelo: 'llama3.2', embedding: false }],
+  ollama: 'encendido',
+  lmstudio: 'apagado',
   proveedores: [{ id: 'nube', nombre: 'Nube', modelo: 'gpt-x', sale: true }],
 };
 const OK: ResultadoLobo = {

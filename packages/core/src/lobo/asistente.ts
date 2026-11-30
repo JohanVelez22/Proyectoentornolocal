@@ -13,6 +13,7 @@ import { errorIa } from '../ia/errores';
 import type { FetchIa } from '../ia/http';
 import { SUGERIDOS } from '../ia/ollama';
 import { crearClienteIa, type ConfigProveedorIa } from '../ia/proveedores';
+import type { EstadoLocales, LocalDetectado, MotorLocal } from './localesIa';
 import { clasificarCharla, type RespuestaFija } from './conversacion';
 import { resumenEstado, sanearRutas, type EntradaEstado } from './estado';
 import { buscarSecciones, type SeccionManual } from './manual';
@@ -60,6 +61,11 @@ export interface DepsLobo {
   /** Modelos de Ollama instalados (vacío si Ollama no responde). */
   modelosLocales(): Promise<string[]>;
   puertoOllama(): Promise<number> | number;
+  /**
+   * Modelos locales detectados (Ollama y LM Studio, solo por 127.0.0.1) y si cada motor está
+   * encendido. Sin él, se usa solo `modelosLocales` (Ollama).
+   */
+  detectarLocales?(): Promise<EstadoLocales>;
   fetch?: FetchIa;
   plazoMs?: number;
 }
@@ -72,6 +78,11 @@ export interface PeticionLobo {
   confirmadoNube?: boolean;
   /** Idioma de la interfaz (dos letras). */
   idioma: string;
+  /**
+   * Con `proveedorId: null`: el modelo local elegido. Se comprueba contra lo que hay instalado en
+   * este momento; sin él, se usa el primero disponible («Automático»).
+   */
+  modeloLocal?: { motor: MotorLocal; modelo: string };
 }
 
 export interface FuenteLobo {
@@ -111,6 +122,10 @@ export interface OpcionLobo {
 
 export interface EstadoLobo {
   local: { disponible: boolean; modelo: string | null };
+  /** Modelos locales para conversar (sin los de embeddings) y el estado de cada motor. */
+  locales: LocalDetectado[];
+  ollama: 'encendido' | 'apagado' | 'desconocido';
+  lmstudio: 'encendido' | 'apagado' | 'desconocido';
   proveedores: OpcionLobo[];
 }
 
@@ -173,12 +188,41 @@ export class AsistenteLobo {
     return p ? { id: p.id, nombre: p.nombre, local: esProveedorLocal(p) } : local;
   }
 
+  private async detectar(): Promise<EstadoLocales | null> {
+    if (this.d.detectarLocales) return this.d.detectarLocales().catch(() => null);
+    const nombres = await this.d.modelosLocales().catch(() => null);
+    if (nombres === null) return null;
+    const puerto = await this.d.puertoOllama();
+    return {
+      locales: nombres.map((modelo) => ({
+        motor: 'ollama' as const,
+        puerto,
+        modelo,
+        embedding: /embed/i.test(modelo),
+      })),
+      ollama: 'encendido',
+      lmstudio: 'apagado',
+    };
+  }
+
+  /** «Automático»: el primer modelo local para conversar (los sugeridos de Ollama primero). */
+  private autoLocal(det: EstadoLocales | null): LocalDetectado | null {
+    const chat = (det?.locales ?? []).filter((l) => !l.embedding);
+    const deOllama = chat.filter((l) => l.motor === 'ollama');
+    const nombre = elegirModeloLocal(deOllama.map((l) => l.modelo));
+    return deOllama.find((l) => l.modelo === nombre) ?? chat[0] ?? null;
+  }
+
   /** Qué hay disponible: el modelo local y los proveedores configurados (sin claves). */
   async estado(): Promise<EstadoLobo> {
-    const modelo = elegirModeloLocal(await this.d.modelosLocales().catch(() => []));
+    const det = await this.detectar();
+    const modelo = this.autoLocal(det);
     const lista = await this.d.proveedores();
     return {
-      local: { disponible: modelo !== null, modelo },
+      local: { disponible: modelo !== null, modelo: modelo?.modelo ?? null },
+      locales: (det?.locales ?? []).filter((l) => !l.embedding),
+      ollama: det?.ollama ?? 'desconocido',
+      lmstudio: det?.lmstudio ?? 'desconocido',
       proveedores: lista.map((p) => ({
         id: p.id,
         nombre: p.nombre,
@@ -218,14 +262,48 @@ export class AsistenteLobo {
     }
 
     let proveedor: ConfigProveedorIa;
+    /** Modelo local ya elegido (o el automático) cuando la pregunta no sale del equipo. */
+    let elegidoLocal: LocalDetectado | null = null;
+    let localConstruido = false;
     if (pet.proveedorId === null) {
-      proveedor = await this.proveedorLocal();
+      const det = await this.detectar();
+      if (pet.modeloLocal) {
+        const m = pet.modeloLocal;
+        elegidoLocal =
+          (det?.locales ?? []).find(
+            (l) => l.motor === m.motor && l.modelo === m.modelo && !l.embedding,
+          ) ?? null;
+        // Solo vale lo que está instalado ahora mismo: nunca un nombre que viniera de la ventana.
+        if (!elegidoLocal) throw errorIa('ia.modelo_invalido');
+      } else {
+        elegidoLocal = this.autoLocal(det);
+      }
+      localConstruido = true;
+      proveedor =
+        elegidoLocal?.motor === 'lmstudio'
+          ? {
+              id: 'lmstudio-local',
+              tipo: 'compatible',
+              nombre: 'LM Studio',
+              urlBase: `http://127.0.0.1:${elegidoLocal.puerto}/v1`,
+              modelo: elegidoLocal.modelo,
+            }
+          : elegidoLocal
+            ? {
+                id: ID_OLLAMA_LOCAL,
+                tipo: 'ollama',
+                nombre: 'Ollama',
+                urlBase: `http://127.0.0.1:${elegidoLocal.puerto}`,
+                modelo: elegidoLocal.modelo,
+              }
+            : await this.proveedorLocal();
     } else {
       const p = (await this.d.proveedores()).find((x) => x.id === pet.proveedorId);
       if (!p) throw new ErrorWolf('ia.proveedor_no_existe', 'El proveedor de IA ya no existe.');
       proveedor = p;
     }
-    const local = esProveedorLocal(proveedor);
+    // Lo construido aquí apunta siempre a 127.0.0.1 (nunca a `localhost` ni a un nombre): es local.
+    const local = localConstruido || esProveedorLocal(proveedor);
     if (!local && pet.confirmadoNube !== true) {
       throw new ErrorWolf(
         'lobo.nube_sin_confirmar',
@@ -264,7 +342,7 @@ export class AsistenteLobo {
 
     let modelo: string | null;
     if (local) {
-      modelo = elegirModeloLocal(await this.d.modelosLocales().catch(() => []));
+      modelo = elegidoLocal?.modelo ?? null;
       // Sin modelo no se calla ni se cae a la nube: se explica cómo conseguir uno.
       if (modelo === null) return fija('sinModelo');
     } else {

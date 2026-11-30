@@ -15,6 +15,7 @@ import {
   type EstadoPendulo,
 } from '../utilidades/arrastreLobo';
 import { OJOS_LOBO, crearSeguidorOjos, type SeguidorOjos } from '../utilidades/ojosLobo';
+import SelectorModeloIa from './SelectorModeloIa.vue';
 import LoboCabeza from './LoboCabeza.vue';
 
 /**
@@ -296,6 +297,8 @@ watch(
   () => lobo.abierto,
   async (abierto) => {
     if (!abierto) return;
+    // Ollama pudo arrancar (o un modelo instalarse) desde la última vez: se vuelve a mirar.
+    void lobo.cargarEstado();
     leerColores();
     await nextTick();
     entrada.value?.focus();
@@ -325,18 +328,6 @@ function alTeclaEntrada(e: KeyboardEvent): void {
     void enviar();
   }
 }
-
-const opciones = computed(() => [
-  { id: '', nombre: t.local, sale: false },
-  ...(lobo.estado?.proveedores ?? []).map((p) => ({ id: p.id, nombre: p.nombre, sale: p.sale })),
-]);
-function alElegir(e: Event): void {
-  const v = (e.target as HTMLSelectElement).value;
-  lobo.elegirProveedor(v === '' ? null : v);
-}
-const sinModeloLocal = computed(
-  () => lobo.proveedorId === null && lobo.estado !== null && !lobo.estado.local.disponible,
-);
 
 const PANTALLAS: Record<RutaLobo, string> = {
   inicio: 'inicio',
@@ -423,19 +414,16 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       </div>
 
       <div class="donde">
-        <label for="lobo-proveedor">{{ t.dondeSeProcesa }}</label>
-        <select
-          id="lobo-proveedor"
-          :value="lobo.proveedorId ?? ''"
-          :disabled="lobo.cargando"
-          @change="alElegir"
-        >
-          <option v-for="o in opciones" :key="o.id" :value="o.id">
-            {{ o.nombre }}{{ o.sale ? ` · ${t.saleDelEquipo}` : '' }}
-          </option>
-        </select>
+        <SelectorModeloIa
+          id-control="lobo-proveedor"
+          :estado="lobo.estado"
+          :model-value="lobo.seleccion"
+          :deshabilitado="lobo.cargando"
+          @update:model-value="lobo.elegirSeleccion($event)"
+          @buscar="lobo.cargarEstado()"
+          @ir-a-local="router.push({ name: 'ia' })"
+        />
       </div>
-      <p v-if="sinModeloLocal" class="aviso" role="note">{{ t.sinModeloLocal }}</p>
       <div v-if="lobo.saleDelEquipo" class="aviso nube" role="note">
         <p>{{ t.avisoNube(lobo.proveedorElegido?.nombre ?? '') }}</p>
         <label class="acepto">

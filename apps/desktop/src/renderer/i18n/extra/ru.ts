@@ -3266,4 +3266,19 @@ export const ruExtra: TextosParciales = {
   depuracion: {
     elegirPhp: (dominio: string) => `Выбрать PHP для ${dominio} →`,
   },
+  selectorModelo: {
+    etiqueta: 'Модель',
+    automatico: 'Автоматически (первая доступная локальная модель)',
+    grupoLocal: 'На этом компьютере',
+    grupoNube: 'Облако (вопрос покидает компьютер)',
+    nubeEtiqueta: 'Облако',
+    local: 'локально',
+    nube: 'облако',
+    usando: 'Используется: {modelo} ({donde})',
+    ollamaApagado: 'Ollama не запущен.',
+    encender: 'Включить? (ИИ › Локально)',
+    sinModelos: 'Локальные модели не установлены.',
+    instalar: 'Установить? (ИИ › Локально)',
+    buscar: 'Искать снова',
+  },
 };

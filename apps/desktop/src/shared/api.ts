@@ -1213,6 +1213,8 @@ export interface ApiEntorno {
       proveedorId: string | null;
       confirmadoNube?: boolean;
       idioma: string;
+      /** Solo con `proveedorId: null`: el modelo local elegido (se comprueba contra lo instalado). */
+      modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string };
     }): Promise<ResultadoLobo>;
     cancelar(id: string): Promise<void>;
   };

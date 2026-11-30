@@ -418,6 +418,7 @@ import {
   ponerPoliticaCurrentUser,
   type EstadoPolitica,
 } from './plataforma/ohMyPoshWin';
+import { detectarLocales } from './lobo/localesIa';
 import type { EdicionWindows } from './plataforma/edicionWin';
 import type { ResultadoWsl } from './plataforma/wslWin';
 import { Wsl } from './wsl/wsl';
@@ -3237,6 +3238,15 @@ export class Nucleo {
         };
       },
       modelosLocales: async () => (await this.modelosIa()).map((m) => m.nombre),
+      // Misma detección que IA › Local (/api/tags) más LM Studio, solo por 127.0.0.1 y con un reintento
+      // breve por si Ollama todavía está arrancando.
+      detectarLocales: async () => {
+        await this.refrescarPuertoOllama();
+        return detectarLocales({
+          fetch: (u, i) => fetch(u, i),
+          puertoOllama: this.puertoOllama.valor,
+        });
+      },
       puertoOllama: async () => {
         await this.refrescarPuertoOllama();
         return this.puertoOllama.valor;

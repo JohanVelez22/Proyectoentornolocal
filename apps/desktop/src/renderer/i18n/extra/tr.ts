@@ -3172,4 +3172,19 @@ export const trExtra: TextosParciales = {
   depuracion: {
     elegirPhp: (dominio: string) => `${dominio} için PHP seç →`,
   },
+  selectorModelo: {
+    etiqueta: 'Model',
+    automatico: 'Otomatik (ilk kullanılabilir yerel model)',
+    grupoLocal: 'Bu bilgisayarda',
+    grupoNube: 'Bulut (soru bilgisayardan çıkar)',
+    nubeEtiqueta: 'Bulut',
+    local: 'yerel',
+    nube: 'bulut',
+    usando: 'Kullanılan: {modelo} ({donde})',
+    ollamaApagado: 'Ollama çalışmıyor.',
+    encender: 'Açılsın mı? (YZ › Yerel)',
+    sinModelos: 'Yüklü yerel model yok.',
+    instalar: 'Biri yüklensin mi? (YZ › Yerel)',
+    buscar: 'Yeniden ara',
+  },
 };

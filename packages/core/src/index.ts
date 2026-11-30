@@ -140,6 +140,7 @@ export * from './ia/omniroute';
 export * from './ia/envIa';
 export * from './ia/gestorIa';
 export * from './lobo/asistente';
+export * from './lobo/localesIa';
 export { RUTAS_LOBO, type RutaLobo } from './lobo/seguridad';
 export {
   ancla as anclaManual,

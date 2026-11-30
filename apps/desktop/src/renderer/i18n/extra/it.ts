@@ -3273,4 +3273,19 @@ export const itExtra: TextosParciales = {
   depuracion: {
     elegirPhp: (dominio: string) => `Scegli il PHP di ${dominio} →`,
   },
+  selectorModelo: {
+    etiqueta: 'Modello',
+    automatico: 'Automatico (primo modello locale disponibile)',
+    grupoLocal: 'Su questo computer',
+    grupoNube: 'Cloud (la domanda esce dal computer)',
+    nubeEtiqueta: 'Cloud',
+    local: 'locale',
+    nube: 'cloud',
+    usando: 'In uso: {modelo} ({donde})',
+    ollamaApagado: 'Ollama non è acceso.',
+    encender: 'Accenderlo? (IA › Locale)',
+    sinModelos: 'Non ci sono modelli locali installati.',
+    instalar: 'Installarne uno? (IA › Locale)',
+    buscar: 'Cerca di nuovo',
+  },
 };
