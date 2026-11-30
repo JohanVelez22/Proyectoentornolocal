@@ -51,7 +51,7 @@ import { aError } from './ipc';
 
 /** CSP de las ventanas de la grabadora: lo propio y el vídeo del esquema propio; sin red. */
 export const CSP_GRABADORA =
-  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: wolf-grab:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self' wolf-grab:; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'";
 
 /** Sesión propia de las ventanas de la grabadora (solo en memoria, sin `persist:`). */
 export const PARTICION_GRABADORA = 'wolf-grabadora';

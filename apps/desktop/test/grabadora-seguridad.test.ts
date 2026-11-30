@@ -16,6 +16,10 @@ describe('seguridad de la grabadora (G2g)', () => {
     expect(CSP_GRABADORA).not.toMatch(/unsafe-eval|https?:|\*|ws:/);
     expect(CSP_GRABADORA).toContain("script-src 'self'");
     expect(CSP_GRABADORA).toContain("connect-src 'self'");
+    // Sin blob: ni data: (el vídeo sale por wolf-grab:), y sin marcos ni workers.
+    expect(CSP_GRABADORA).not.toMatch(/blob:|data:/);
+    expect(CSP_GRABADORA).toContain("frame-src 'none'");
+    expect(CSP_GRABADORA).toContain("worker-src 'none'");
   });
 
   it('la CSP de la ventana principal no admite vídeo de otro origen ni del esquema propio', () => {
