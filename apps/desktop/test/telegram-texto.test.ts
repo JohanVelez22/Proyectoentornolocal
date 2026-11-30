@@ -11,7 +11,7 @@ describe('rellenarIdentidad', () => {
   });
 
   it('un nombre con marcadores o patrones de reemplazo no maquilla el texto', () => {
-    const v = { nombre: '{usuario} {id} $& $\' $` $1', usuario: '@mala', id: '666' };
+    const v = { nombre: "{usuario} {id} $& $' $` $1", usuario: '@mala', id: '666' };
     expect(rellenarIdentidad(P, v)).toBe(
       "{usuario} {id} $& $' $` $1 (@mala, id 666) podrá ver sus servicios.",
     );
