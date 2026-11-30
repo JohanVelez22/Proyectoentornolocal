@@ -597,6 +597,40 @@ export const jaExtra: TextosParciales = {
     compartirIr: 'フォルダーまたはファイルを一時リンクで共有',
   },
   ia: {
+    guia: {
+      titulo: 'クイックガイド: クラウド AI',
+      queEs:
+        'クラウドプロバイダーとは、自社のサーバーで AI モデルを動かしている会社です。このパソコンにモデルをインストールする代わりに、ご自身のアカウントでインターネット経由で利用します。',
+      apiKey:
+        'API キーは、プロバイダーから発行される長いパスワードです。WolfCore Dev はこのパソコンに暗号化して保存し、設定ファイルには書き込まず、再表示もしません。',
+      plantilla: 'このテンプレートを使う',
+      openrouter:
+        '1 つのアカウントと 1 つのキーで、さまざまな会社の多数のモデルを利用できます。無料のものもあります。いろいろ試すのに便利です。',
+      nvidia:
+        'build.nvidia.com のカタログで、OpenAI 互換のインターフェースです（https://integrate.api.nvidia.com/v1）。キーはそのサイトで申請します。',
+      omniroute:
+        'ご自身のパソコンで動くゲートウェイ（npm パッケージ「omniroute」、MIT ライセンス）で、1 つのローカルアドレスから複数のプロバイダーにリクエストを振り分けます: http://127.0.0.1:20128/v1。',
+      comprobando: 'OmniRoute を確認中…',
+      instalado: 'インストール済み（バージョン {version}）。',
+      instaladoSinVersion: 'インストール済み。',
+      noInstalado:
+        'インストールが見つかりませんでした。インストールするには、ターミナルで次を実行してください:',
+      enMarcha: '動作中です: 127.0.0.1:20128 で応答があります。',
+      apagado:
+        '動作していません。WolfCore Dev は起動しません。ご自身で起動して「再確認」を押してください。',
+      comprobar: '再確認',
+      anadir: 'OmniRoute をプロバイダーとして追加',
+      anadido: 'OmniRoute はすでにプロバイダー一覧にあります。',
+      anadidoOk:
+        'OmniRoute を追加しました。アクセスキーがまだありません。OmniRoute のダッシュボードで作成し、プロバイダーの編集時に貼り付けてください。',
+      cuandoTitulo: 'どれが向いている？',
+      cuando1: 'いろいろなモデルを試したいだけなら: OpenRouter。',
+      cuando2: 'すでに NVIDIA アカウントがある、またはそのモデルを使いたいなら: NVIDIA。',
+      cuando3:
+        '複数のプロバイダーや無料枠を使っていて、1 つのアドレスにまとめたいなら: OmniRoute。',
+      cuando4: '何も外に出したくない場合は、もう一方のタブにあるローカルモデルを使ってください。',
+      documentacion: 'ドキュメント',
+    },
     pestanas: {
       etiqueta: 'AI のセクション',
       agentes: 'エージェント',

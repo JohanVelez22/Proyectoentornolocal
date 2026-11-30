@@ -587,6 +587,40 @@ export const trExtra: TextosParciales = {
     compartirIr: 'Bir klasörü veya dosyayı geçici bir bağlantıyla paylaş',
   },
   ia: {
+    guia: {
+      titulo: 'Hızlı rehber: bulutta yapay zekâ',
+      queEs:
+        'Bulut sağlayıcı, yapay zekâ modellerini kendi sunucularında çalıştıran bir şirkettir. Modeli bu bilgisayara kurmak yerine kendi hesabınızla internet üzerinden kullanırsınız.',
+      apiKey:
+        'API anahtarı, sağlayıcının size verdiği uzun bir paroladır. WolfCore Dev onu bu bilgisayarda şifreli saklar, yapılandırma dosyalarına asla yazmaz ve bir daha göstermez.',
+      plantilla: 'Bu şablonu kullan',
+      openrouter:
+        'Farklı şirketlerin birçok modeli için tek hesap ve tek anahtar; bazıları ücretsiz. Birkaçını denemek için kullanışlı.',
+      nvidia:
+        'build.nvidia.com kataloğu, OpenAI uyumlu arayüzle (https://integrate.api.nvidia.com/v1). Anahtar o web sitesinden istenir.',
+      omniroute:
+        'Kendi bilgisayarınızda çalışan bir ağ geçidi (npm paketi “omniroute”, MIT lisansı); isteklerinizi tek bir yerel adresten birden çok sağlayıcıya dağıtır: http://127.0.0.1:20128/v1.',
+      comprobando: 'OmniRoute denetleniyor…',
+      instalado: 'Kurulu (sürüm {version}).',
+      instaladoSinVersion: 'Kurulu.',
+      noInstalado: 'Kurulu bulunamadı. Kurmak için bir terminalde şunu çalıştırın:',
+      enMarcha: 'Çalışıyor: 127.0.0.1:20128 adresinde bir şey yanıt veriyor.',
+      apagado:
+        'Çalışmıyor. WolfCore Dev onu başlatmaz: kendiniz başlatın ve “Yeniden denetle”ye basın.',
+      comprobar: 'Yeniden denetle',
+      anadir: 'OmniRoute’u sağlayıcı olarak ekle',
+      anadido: 'OmniRoute zaten sağlayıcı listenizde.',
+      anadidoOk:
+        'OmniRoute eklendi. Erişim anahtarı henüz yok: OmniRoute panelinde oluşturun ve sağlayıcıyı düzenlerken yapıştırın.',
+      cuandoTitulo: 'Hangisi bana uygun?',
+      cuando1: 'Yalnızca birkaç modeli denemek istiyorsanız: OpenRouter.',
+      cuando2: 'Zaten bir NVIDIA hesabınız varsa veya onların modellerini istiyorsanız: NVIDIA.',
+      cuando3:
+        'Birden çok sağlayıcı veya ücretsiz kota kullanıyor ve tek adres istiyorsanız: OmniRoute.',
+      cuando4:
+        'Hiçbir şeyin bilgisayarınızdan çıkmasını istemiyorsanız: diğer sekmedeki yerel modelleri kullanın.',
+      documentacion: 'Belgeler',
+    },
     pestanas: {
       etiqueta: 'Yapay zekâ bölümleri',
       agentes: 'Ajanlar',

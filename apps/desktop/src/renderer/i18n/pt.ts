@@ -2949,6 +2949,38 @@ export const pt: Textos = {
       'As caixas web só respondem em 127.0.0.1, mas enquanto um capturador está ligado uma página web maliciosa pode tentar ler a sua caixa (DNS rebinding). O smtp4dev e o Papercut rejeitam cabeçalhos Host alheios; o Mailpit serve a caixa sob um caminho secreto próprio deste computador (o WolfCore Dev abre esse endereço por você); o Inbucket não tem nenhuma proteção: desligue-o quando não o usar.',
   },
   ia: {
+    guia: {
+      titulo: 'Guia rápido: IA na nuvem',
+      queEs:
+        'Um provedor na nuvem é uma empresa que executa modelos de IA nos seus servidores. Você os usa pela internet com a sua própria conta, em vez de instalar o modelo neste computador.',
+      apiKey:
+        'A API key é uma senha longa que o provedor lhe dá. O WolfCore Dev a guarda criptografada neste computador, nunca a escreve em arquivos de configuração e não volta a mostrá-la.',
+      plantilla: 'Usar este modelo',
+      openrouter:
+        'Uma só conta e uma só chave para muitos modelos de diferentes empresas; alguns são gratuitos. Prático para experimentar vários.',
+      nvidia:
+        'Catálogo de build.nvidia.com com interface compatível com a OpenAI (https://integrate.api.nvidia.com/v1). A chave é solicitada nesse site.',
+      omniroute:
+        'Gateway que roda no seu próprio computador (pacote npm «omniroute», licença MIT) e distribui as suas solicitações entre vários provedores a partir de um único endereço local: http://127.0.0.1:20128/v1.',
+      comprobando: 'Verificando o OmniRoute…',
+      instalado: 'Instalado (versão {version}).',
+      instaladoSinVersion: 'Instalado.',
+      noInstalado: 'Não foi encontrado instalado. Para instalá-lo, execute isto em um terminal:',
+      enMarcha: 'Está em execução: algo responde em 127.0.0.1:20128.',
+      apagado:
+        'Não está em execução. O WolfCore Dev não o inicia: inicie-o você e clique em «Verificar de novo».',
+      comprobar: 'Verificar de novo',
+      anadir: 'Adicionar o OmniRoute como provedor',
+      anadido: 'O OmniRoute já está na sua lista de provedores.',
+      anadidoOk:
+        'OmniRoute adicionado. Falta a chave de acesso: crie-a no painel do OmniRoute e cole-a ao editar o provedor.',
+      cuandoTitulo: 'Qual me convém?',
+      cuando1: 'Se só quer experimentar vários modelos: OpenRouter.',
+      cuando2: 'Se já tem conta na NVIDIA ou quer os modelos dela: NVIDIA.',
+      cuando3: 'Se usa vários provedores ou cotas gratuitas e quer um só endereço: OmniRoute.',
+      cuando4: 'Se não quer que nada saia do seu computador: use os modelos locais, na outra aba.',
+      documentacion: 'Documentação',
+    },
     descripcion:
       'Provedores de IA na nuvem e modelos locais com o Ollama. As chaves são guardadas criptografadas neste computador e nunca são exibidas.',
     nube: {

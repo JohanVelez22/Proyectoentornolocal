@@ -2945,6 +2945,39 @@ export const es = {
       'Los buzones web solo responden en 127.0.0.1, pero mientras un captador está encendido una página web maliciosa podría intentar leer su buzón (DNS rebinding). smtp4dev y Papercut rechazan cabeceras Host ajenas; Mailpit sirve su buzón bajo una ruta secreta propia de este equipo (WolfCore Dev abre esa dirección por usted); Inbucket no tiene ninguna protección: apáguelo cuando no lo use.',
   },
   ia: {
+    guia: {
+      titulo: 'Guía rápida: IA en la nube',
+      queEs:
+        'Un proveedor en la nube es una empresa que ejecuta modelos de IA en sus servidores. Usted los usa por internet con su propia cuenta, en lugar de instalar el modelo en este equipo.',
+      apiKey:
+        'La API key es una contraseña larga que le da el proveedor. WolfCore Dev la guarda cifrada en este equipo, nunca la escribe en archivos de configuración y no vuelve a mostrarla.',
+      plantilla: 'Usar esta plantilla',
+      openrouter:
+        'Una sola cuenta y una sola clave para muchos modelos de distintas empresas; algunos son gratuitos. Cómodo para probar varios.',
+      nvidia:
+        'Catálogo de build.nvidia.com con interfaz compatible con OpenAI (https://integrate.api.nvidia.com/v1). La clave se pide en esa web.',
+      omniroute:
+        'Pasarela que corre en su propio equipo (paquete npm «omniroute», licencia MIT) y reparte sus peticiones entre varios proveedores desde una sola dirección local: http://127.0.0.1:20128/v1.',
+      comprobando: 'Comprobando OmniRoute…',
+      instalado: 'Instalado (versión {version}).',
+      instaladoSinVersion: 'Instalado.',
+      noInstalado: 'No se encontró instalado. Para instalarlo, ejecute esto en una terminal:',
+      enMarcha: 'Está en marcha: algo responde en 127.0.0.1:20128.',
+      apagado:
+        'No está en marcha. WolfCore Dev no lo arranca: inícielo usted y pulse «Volver a comprobar».',
+      comprobar: 'Volver a comprobar',
+      anadir: 'Añadir OmniRoute como proveedor',
+      anadido: 'OmniRoute ya está en su lista de proveedores.',
+      anadidoOk:
+        'OmniRoute añadido. Falta su clave de acceso: créela en el panel de OmniRoute y péguela al editar el proveedor.',
+      cuandoTitulo: '¿Cuál me conviene?',
+      cuando1: 'Solo quiere probar varios modelos: OpenRouter.',
+      cuando2: 'Ya tiene cuenta en NVIDIA o quiere sus modelos: NVIDIA.',
+      cuando3: 'Usa varios proveedores o cuotas gratuitas y quiere una sola dirección: OmniRoute.',
+      cuando4:
+        'No quiere que nada salga de su equipo: use los modelos locales, en la otra pestaña.',
+      documentacion: 'Documentación',
+    },
     descripcion:
       'Proveedores de IA en la nube y modelos locales con Ollama. Las claves se guardan cifradas en este equipo y nunca se muestran.',
     nube: {

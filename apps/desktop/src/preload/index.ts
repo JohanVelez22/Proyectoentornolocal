@@ -253,6 +253,7 @@ const api: ApiEntorno = {
     compatibilidad: (nombres) => invocar('ia.compatibilidad', nombres),
     bloqueEnv: () => invocar('ia.bloqueEnv'),
     sugeridos: () => invocar('ia.sugeridos'),
+    detectarOmniRoute: () => invocar('ia.detectarOmniRoute'),
     proveedores: () => invocar('ia.proveedores'),
     guardarProveedor: (proveedor, confirmarCambioUrl) =>
       invocar('ia.guardarProveedor', proveedor, confirmarCambioUrl),

@@ -165,7 +165,14 @@ describe('configuración de proveedores', () => {
 
   it('los presets nuevos están', () => {
     const nombres = PRESETS_COMPATIBLES.map((p) => p.nombre);
-    expect(nombres).toEqual(expect.arrayContaining(['Kilo', 'OmniRouter', 'FreeLLMAPI']));
+    expect(nombres).toEqual(expect.arrayContaining(['Kilo', 'OmniRoute', 'FreeLLMAPI']));
+    expect(nombres).toContain('NVIDIA');
+    expect(PRESETS_COMPATIBLES.find((p) => p.nombre === 'NVIDIA')?.urlBase).toBe(
+      'https://integrate.api.nvidia.com/v1',
+    );
+    expect(PRESETS_COMPATIBLES.find((p) => p.nombre === 'OmniRoute')?.urlBase).toBe(
+      'http://127.0.0.1:20128/v1',
+    );
     expect(new Set(nombres).size).toBe(nombres.length);
     expect(PRESETS_COMPATIBLES.find((p) => p.nombre === 'Kilo')?.urlBase).toBe(
       'https://ai-gateway.kilo.ai/api/v1',

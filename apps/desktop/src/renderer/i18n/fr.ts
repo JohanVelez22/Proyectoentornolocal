@@ -3033,6 +3033,40 @@ export const fr: Textos = {
       "Les boîtes web ne répondent que sur 127.0.0.1, mais tant qu'un capteur est actif une page web malveillante pourrait tenter de lire votre boîte (DNS rebinding). smtp4dev et Papercut rejettent les en-têtes Host étrangers ; Mailpit sert sa boîte sous un chemin secret propre à cet ordinateur (WolfCore Dev ouvre cette adresse pour vous) ; Inbucket n'a aucune protection : arrêtez-le quand vous ne l'utilisez pas.",
   },
   ia: {
+    guia: {
+      titulo: 'Guide rapide : l’IA dans le cloud',
+      queEs:
+        'Un fournisseur cloud est une entreprise qui exécute des modèles d’IA sur ses serveurs. Vous les utilisez par internet avec votre propre compte, au lieu d’installer le modèle sur cet ordinateur.',
+      apiKey:
+        'La clé d’API est un long mot de passe que vous donne le fournisseur. WolfCore Dev la conserve chiffrée sur cet ordinateur, ne l’écrit jamais dans des fichiers de configuration et ne la réaffiche plus.',
+      plantilla: 'Utiliser ce modèle',
+      openrouter:
+        'Un seul compte et une seule clé pour de nombreux modèles de différentes entreprises ; certains sont gratuits. Pratique pour en essayer plusieurs.',
+      nvidia:
+        'Catalogue de build.nvidia.com avec une interface compatible OpenAI (https://integrate.api.nvidia.com/v1). La clé se demande sur ce site.',
+      omniroute:
+        'Passerelle qui s’exécute sur votre propre ordinateur (paquet npm « omniroute », licence MIT) et répartit vos requêtes entre plusieurs fournisseurs depuis une seule adresse locale : http://127.0.0.1:20128/v1.',
+      comprobando: 'Vérification d’OmniRoute…',
+      instalado: 'Installé (version {version}).',
+      instaladoSinVersion: 'Installé.',
+      noInstalado: 'Il n’est pas installé. Pour l’installer, exécutez ceci dans un terminal :',
+      enMarcha: 'Il est en marche : quelque chose répond sur 127.0.0.1:20128.',
+      apagado:
+        'Il n’est pas en marche. WolfCore Dev ne le démarre pas : lancez-le vous-même puis cliquez sur « Revérifier ».',
+      comprobar: 'Revérifier',
+      anadir: 'Ajouter OmniRoute comme fournisseur',
+      anadido: 'OmniRoute figure déjà dans votre liste de fournisseurs.',
+      anadidoOk:
+        'OmniRoute ajouté. Il manque sa clé d’accès : créez-la dans le tableau de bord d’OmniRoute et collez-la en modifiant le fournisseur.',
+      cuandoTitulo: 'Lequel me convient ?',
+      cuando1: 'Si vous voulez juste essayer plusieurs modèles : OpenRouter.',
+      cuando2: 'Si vous avez déjà un compte NVIDIA ou voulez ses modèles : NVIDIA.',
+      cuando3:
+        'Si vous utilisez plusieurs fournisseurs ou quotas gratuits et voulez une seule adresse : OmniRoute.',
+      cuando4:
+        'Si vous ne voulez rien envoyer hors de votre ordinateur : utilisez les modèles locaux, dans l’autre onglet.',
+      documentacion: 'Documentation',
+    },
     descripcion:
       'Fournisseurs d’IA dans le cloud et modèles locaux avec Ollama. Les clés sont enregistrées chiffrées sur cet ordinateur et ne sont jamais affichées.',
     nube: {

@@ -1385,6 +1385,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'ia.espacioUsado': (n) => n.espacioIa(),
   'ia.bloqueEnv': (n) => n.bloqueEnvIa(),
   'ia.sugeridos': (n) => n.modelosSugeridos(),
+  // Solo lectura: mira el npm global y el puerto 20128 del bucle local; nunca arranca nada.
+  'ia.detectarOmniRoute': (n) => n.detectarOmniRoute(),
 
   // ---- IA en la nube: la clave entra por guardarClave y solo la lee este proceso ----
   'ia.proveedores': async (n, s) => proveedoresPublicos(n, s),

@@ -611,6 +611,40 @@ export const plExtra: TextosParciales = {
     compartirIr: 'Udostępnij folder lub plik tymczasowym linkiem',
   },
   ia: {
+    guia: {
+      titulo: 'Krótki przewodnik: AI w chmurze',
+      queEs:
+        'Dostawca w chmurze to firma, która uruchamia modele AI na swoich serwerach. Korzysta Pan/Pani z nich przez internet na własnym koncie, zamiast instalować model na tym komputerze.',
+      apiKey:
+        'Klucz API to długie hasło, które daje dostawca. WolfCore Dev przechowuje go zaszyfrowanego na tym komputerze, nigdy nie zapisuje go w plikach konfiguracji i nie pokazuje ponownie.',
+      plantilla: 'Użyj tego szablonu',
+      openrouter:
+        'Jedno konto i jeden klucz do wielu modeli różnych firm; niektóre są darmowe. Wygodne do wypróbowania kilku.',
+      nvidia:
+        'Katalog z build.nvidia.com z interfejsem zgodnym z OpenAI (https://integrate.api.nvidia.com/v1). Klucz zamawia się na tej stronie.',
+      omniroute:
+        'Brama działająca na Pana/Pani komputerze (pakiet npm „omniroute”, licencja MIT), która rozdziela zapytania między kilku dostawców z jednego lokalnego adresu: http://127.0.0.1:20128/v1.',
+      comprobando: 'Sprawdzanie OmniRoute…',
+      instalado: 'Zainstalowano (wersja {version}).',
+      instaladoSinVersion: 'Zainstalowano.',
+      noInstalado: 'Nie znaleziono instalacji. Aby zainstalować, proszę uruchomić w terminalu:',
+      enMarcha: 'Działa: coś odpowiada pod adresem 127.0.0.1:20128.',
+      apagado:
+        'Nie działa. WolfCore Dev go nie uruchamia: proszę uruchomić go samodzielnie i nacisnąć „Sprawdź ponownie”.',
+      comprobar: 'Sprawdź ponownie',
+      anadir: 'Dodaj OmniRoute jako dostawcę',
+      anadido: 'OmniRoute jest już na Pana/Pani liście dostawców.',
+      anadidoOk:
+        'Dodano OmniRoute. Brakuje klucza dostępu: proszę utworzyć go w panelu OmniRoute i wkleić podczas edycji dostawcy.',
+      cuandoTitulo: 'Co mi odpowiada?',
+      cuando1: 'Jeśli chce Pan/Pani tylko wypróbować kilka modeli: OpenRouter.',
+      cuando2: 'Jeśli ma Pan/Pani już konto NVIDIA lub chce jego modeli: NVIDIA.',
+      cuando3:
+        'Jeśli korzysta Pan/Pani z kilku dostawców lub darmowych limitów i chce jednego adresu: OmniRoute.',
+      cuando4:
+        'Jeśli nic nie ma opuszczać komputera: proszę użyć modeli lokalnych na drugiej karcie.',
+      documentacion: 'Dokumentacja',
+    },
     pestanas: {
       etiqueta: 'Sekcje AI',
       agentes: 'Agenci',

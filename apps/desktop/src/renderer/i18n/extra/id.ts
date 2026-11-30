@@ -584,7 +584,42 @@ export const idExtra: TextosParciales = {
       'FTP hanya untuk jaringan lokal: tidak dibagikan melalui terowongan internet karena mengirim kata sandi dan berkas tanpa enkripsi.',
     compartirIr: 'Bagikan folder atau berkas dengan tautan sementara',
   },
-  ia: { pestanas: { etiqueta: 'Bagian AI', agentes: 'Agen', nube: 'Cloud', local: 'Model lokal' } },
+  ia: {
+    pestanas: { etiqueta: 'Bagian AI', agentes: 'Agen', nube: 'Cloud', local: 'Model lokal' },
+    guia: {
+      titulo: 'Panduan singkat: AI di cloud',
+      queEs:
+        'Penyedia cloud adalah perusahaan yang menjalankan model AI di servernya. Anda memakainya lewat internet dengan akun Anda sendiri, bukan memasang modelnya di komputer ini.',
+      apiKey:
+        'API key adalah kata sandi panjang yang diberikan penyedia. WolfCore Dev menyimpannya terenkripsi di komputer ini, tidak pernah menulisnya ke berkas konfigurasi, dan tidak menampilkannya lagi.',
+      plantilla: 'Gunakan templat ini',
+      openrouter:
+        'Satu akun dan satu kunci untuk banyak model dari berbagai perusahaan; sebagian gratis. Praktis untuk mencoba beberapa.',
+      nvidia:
+        'Katalog build.nvidia.com dengan antarmuka yang kompatibel dengan OpenAI (https://integrate.api.nvidia.com/v1). Kuncinya diminta di situs tersebut.',
+      omniroute:
+        'Gateway yang berjalan di komputer Anda sendiri (paket npm “omniroute”, lisensi MIT) dan membagi permintaan ke beberapa penyedia dari satu alamat lokal: http://127.0.0.1:20128/v1.',
+      comprobando: 'Memeriksa OmniRoute…',
+      instalado: 'Terpasang (versi {version}).',
+      instaladoSinVersion: 'Terpasang.',
+      noInstalado: 'Tidak ditemukan terpasang. Untuk memasangnya, jalankan ini di terminal:',
+      enMarcha: 'Sedang berjalan: ada yang merespons di 127.0.0.1:20128.',
+      apagado:
+        'Tidak berjalan. WolfCore Dev tidak menjalankannya: jalankan sendiri lalu tekan “Periksa lagi”.',
+      comprobar: 'Periksa lagi',
+      anadir: 'Tambahkan OmniRoute sebagai penyedia',
+      anadido: 'OmniRoute sudah ada di daftar penyedia Anda.',
+      anadidoOk:
+        'OmniRoute ditambahkan. Kunci aksesnya belum ada: buat di dasbor OmniRoute dan tempel saat mengedit penyedia.',
+      cuandoTitulo: 'Mana yang cocok untuk saya?',
+      cuando1: 'Jika hanya ingin mencoba beberapa model: OpenRouter.',
+      cuando2: 'Jika sudah punya akun NVIDIA atau menginginkan modelnya: NVIDIA.',
+      cuando3: 'Jika memakai beberapa penyedia atau kuota gratis dan ingin satu alamat: OmniRoute.',
+      cuando4:
+        'Jika tidak ingin apa pun keluar dari komputer Anda: gunakan model lokal di tab lainnya.',
+      documentacion: 'Dokumentasi',
+    },
+  },
   iaProyecto: {
     hostPrivado:
       'URL dasar mengarah ke komputer di jaringan lokal Anda atau ke alamat link-local: kunci Anda akan dikirim ke komputer itu. Konfirmasikan bahwa itu milik Anda dan tepercaya.',

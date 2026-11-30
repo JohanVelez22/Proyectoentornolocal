@@ -507,7 +507,39 @@ export const zhExtra: TextosParciales = {
     compartirNota: 'FTP 仅限局域网使用：由于它以明文发送密码和文件，因此不会通过互联网隧道共享。',
     compartirIr: '通过临时链接共享文件夹或文件',
   },
-  ia: { pestanas: { etiqueta: 'AI 分区', agentes: '智能体', nube: '云端', local: '本地模型' } },
+  ia: {
+    pestanas: { etiqueta: 'AI 分区', agentes: '智能体', nube: '云端', local: '本地模型' },
+    guia: {
+      titulo: '快速指南：云端 AI',
+      queEs:
+        '云服务商是在自己的服务器上运行 AI 模型的公司。您通过互联网使用自己的账号访问这些模型，而无需在本机安装模型。',
+      apiKey:
+        'API 密钥是服务商给您的一串很长的密码。WolfCore Dev 会在本机加密保存，绝不写入配置文件，也不会再次显示。',
+      plantilla: '使用此模板',
+      openrouter: '一个账号、一把密钥即可使用不同公司的众多模型，其中一些免费。适合尝试多种模型。',
+      nvidia:
+        'build.nvidia.com 的模型目录，接口兼容 OpenAI（https://integrate.api.nvidia.com/v1）。密钥需在该网站申请。',
+      omniroute:
+        '运行在您自己电脑上的网关（npm 包“omniroute”，MIT 许可），通过一个本地地址把请求分配给多个服务商：http://127.0.0.1:20128/v1。',
+      comprobando: '正在检测 OmniRoute…',
+      instalado: '已安装（版本 {version}）。',
+      instaladoSinVersion: '已安装。',
+      noInstalado: '未检测到已安装。要安装，请在终端中运行：',
+      enMarcha: '正在运行：127.0.0.1:20128 有响应。',
+      apagado: '未在运行。WolfCore Dev 不会启动它：请自行启动，然后点击“重新检测”。',
+      comprobar: '重新检测',
+      anadir: '将 OmniRoute 添加为服务商',
+      anadido: 'OmniRoute 已在您的服务商列表中。',
+      anadidoOk:
+        '已添加 OmniRoute。还缺少访问密钥：请在 OmniRoute 面板中创建，并在编辑服务商时粘贴。',
+      cuandoTitulo: '哪个适合我？',
+      cuando1: '只想试用多个模型：选 OpenRouter。',
+      cuando2: '已有 NVIDIA 账号或想用它的模型：选 NVIDIA。',
+      cuando3: '使用多个服务商或免费额度并想要统一地址：选 OmniRoute。',
+      cuando4: '不想让任何数据离开本机：请使用另一个标签页中的本地模型。',
+      documentacion: '文档',
+    },
+  },
   iaProyecto: {
     hostPrivado:
       '基础 URL 指向您本地网络中的某台计算机或链路本地地址：您的密钥将发送到那台计算机。请确认它属于您且值得信任。',

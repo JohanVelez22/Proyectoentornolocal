@@ -2922,6 +2922,39 @@ export const en: Textos = {
       'The web inboxes only answer on 127.0.0.1, but while a catcher is running a malicious web page could try to read your inbox (DNS rebinding). smtp4dev and Papercut reject foreign Host headers; Mailpit serves its inbox under a secret path unique to this computer (WolfCore Dev opens that address for you); Inbucket has no protection at all: stop it when you are not using it.',
   },
   ia: {
+    guia: {
+      titulo: 'Quick guide: cloud AI',
+      queEs:
+        'A cloud provider is a company that runs AI models on its servers. You use them over the internet with your own account instead of installing the model on this computer.',
+      apiKey:
+        'The API key is a long password the provider gives you. WolfCore Dev stores it encrypted on this computer, never writes it to configuration files and never shows it again.',
+      plantilla: 'Use this template',
+      openrouter:
+        'One account and one key for many models from different companies; some are free. Handy for trying several.',
+      nvidia:
+        'Catalog at build.nvidia.com with an OpenAI-compatible interface (https://integrate.api.nvidia.com/v1). The key is requested on that website.',
+      omniroute:
+        'A gateway that runs on your own computer (npm package “omniroute”, MIT license) and spreads your requests across several providers from a single local address: http://127.0.0.1:20128/v1.',
+      comprobando: 'Checking OmniRoute…',
+      instalado: 'Installed (version {version}).',
+      instaladoSinVersion: 'Installed.',
+      noInstalado: 'It was not found installed. To install it, run this in a terminal:',
+      enMarcha: 'It is running: something answers on 127.0.0.1:20128.',
+      apagado:
+        'It is not running. WolfCore Dev does not start it: start it yourself and press “Check again”.',
+      comprobar: 'Check again',
+      anadir: 'Add OmniRoute as a provider',
+      anadido: 'OmniRoute is already in your providers list.',
+      anadidoOk:
+        'OmniRoute added. Its access key is still missing: create it in the OmniRoute dashboard and paste it when editing the provider.',
+      cuandoTitulo: 'Which one suits me?',
+      cuando1: 'If you just want to try several models: OpenRouter.',
+      cuando2: 'If you already have an NVIDIA account or want its models: NVIDIA.',
+      cuando3: 'If you use several providers or free quotas and want a single address: OmniRoute.',
+      cuando4:
+        'If you do not want anything to leave your computer: use the local models, in the other tab.',
+      documentacion: 'Documentation',
+    },
     descripcion:
       'Cloud AI providers and local models with Ollama. Keys are stored encrypted on this computer and are never shown.',
     nube: {

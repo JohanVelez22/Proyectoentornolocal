@@ -577,6 +577,38 @@ export const koExtra: TextosParciales = {
     compartirIr: '임시 링크로 폴더 또는 파일 공유',
   },
   ia: {
+    guia: {
+      titulo: '빠른 안내: 클라우드 AI',
+      queEs:
+        '클라우드 제공업체는 자체 서버에서 AI 모델을 실행하는 회사입니다. 이 컴퓨터에 모델을 설치하는 대신 본인 계정으로 인터넷을 통해 사용합니다.',
+      apiKey:
+        'API 키는 제공업체가 발급하는 긴 비밀번호입니다. WolfCore Dev는 이 컴퓨터에 암호화하여 저장하고, 설정 파일에는 쓰지 않으며 다시 표시하지 않습니다.',
+      plantilla: '이 템플릿 사용',
+      openrouter:
+        '하나의 계정과 하나의 키로 여러 회사의 많은 모델을 쓸 수 있으며 일부는 무료입니다. 여러 모델을 시험해 보기에 편리합니다.',
+      nvidia:
+        'build.nvidia.com의 카탈로그이며 OpenAI 호환 인터페이스를 제공합니다(https://integrate.api.nvidia.com/v1). 키는 해당 웹사이트에서 발급받습니다.',
+      omniroute:
+        '내 컴퓨터에서 실행되는 게이트웨이(npm 패키지 “omniroute”, MIT 라이선스)로, 하나의 로컬 주소에서 요청을 여러 제공업체로 나눠 보냅니다: http://127.0.0.1:20128/v1.',
+      comprobando: 'OmniRoute 확인 중…',
+      instalado: '설치됨(버전 {version}).',
+      instaladoSinVersion: '설치됨.',
+      noInstalado: '설치되어 있지 않습니다. 설치하려면 터미널에서 다음을 실행하세요:',
+      enMarcha: '실행 중입니다: 127.0.0.1:20128에서 응답이 있습니다.',
+      apagado:
+        '실행 중이 아닙니다. WolfCore Dev는 이를 시작하지 않습니다. 직접 시작한 뒤 “다시 확인”을 누르세요.',
+      comprobar: '다시 확인',
+      anadir: 'OmniRoute를 제공업체로 추가',
+      anadido: 'OmniRoute가 이미 제공업체 목록에 있습니다.',
+      anadidoOk:
+        'OmniRoute를 추가했습니다. 액세스 키가 아직 없습니다. OmniRoute 대시보드에서 만들고 제공업체를 편집할 때 붙여넣으세요.',
+      cuandoTitulo: '어떤 것이 맞을까요?',
+      cuando1: '여러 모델을 시험해 보고 싶다면: OpenRouter.',
+      cuando2: '이미 NVIDIA 계정이 있거나 그 모델을 쓰고 싶다면: NVIDIA.',
+      cuando3: '여러 제공업체나 무료 할당량을 쓰면서 주소 하나로 모으고 싶다면: OmniRoute.',
+      cuando4: '아무것도 컴퓨터 밖으로 나가지 않게 하려면 다른 탭의 로컬 모델을 사용하세요.',
+      documentacion: '문서',
+    },
     pestanas: { etiqueta: 'AI 섹션', agentes: '에이전트', nube: '클라우드', local: '로컬 모델' },
   },
   iaProyecto: {

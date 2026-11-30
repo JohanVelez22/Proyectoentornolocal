@@ -37,7 +37,11 @@ import { conEj } from '../utilidades/ejemplo';
  * Alta y edición de un proveedor en la nube. La clave se escribe en un campo de contraseña y
  * va directo al proceso principal al guardar; el campo se vacía siempre y nunca se rellena.
  */
-const props = defineProps<{ proveedor: ProveedorIaPublico | null }>();
+const props = defineProps<{
+  proveedor: ProveedorIaPublico | null;
+  /** Plantilla (nombre de un preset compatible) con la que se abre un proveedor nuevo. */
+  presetInicial?: string | null;
+}>();
 const mostrar = defineModel<boolean>('show', { required: true });
 const emit = defineEmits<{ borrarClave: [proveedor: ProveedorIaPublico] }>();
 
@@ -87,6 +91,12 @@ watch(mostrar, (v) => {
   urlBase.value = p?.urlBase ?? '';
   modelo.value = p?.modelo ?? '';
   preset.value = null;
+  // Una plantilla de la guía: proveedor compatible ya relleno (solo falta la clave).
+  const inicial = props.presetInicial;
+  if (!p && inicial && PRESETS_COMPATIBLES.some((x) => x.nombre === inicial)) {
+    tipo.value = 'compatible';
+    preset.value = inicial;
+  }
 });
 
 // Un tipo nuevo cambia el nombre sugerido solo si seguía el del tipo anterior.

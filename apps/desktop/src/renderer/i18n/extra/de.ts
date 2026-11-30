@@ -642,6 +642,41 @@ export const deExtra: TextosParciales = {
     compartirIr: 'Ordner oder Datei mit einem temporären Link freigeben',
   },
   ia: {
+    guia: {
+      titulo: 'Kurzanleitung: KI in der Cloud',
+      queEs:
+        'Ein Cloud-Anbieter ist ein Unternehmen, das KI-Modelle auf seinen Servern betreibt. Sie nutzen sie über das Internet mit Ihrem eigenen Konto, statt das Modell auf diesem Computer zu installieren.',
+      apiKey:
+        'Der API-Schlüssel ist ein langes Passwort, das Ihnen der Anbieter gibt. WolfCore Dev speichert ihn verschlüsselt auf diesem Computer, schreibt ihn nie in Konfigurationsdateien und zeigt ihn nicht erneut an.',
+      plantilla: 'Diese Vorlage verwenden',
+      openrouter:
+        'Ein Konto und ein Schlüssel für viele Modelle verschiedener Firmen; einige sind kostenlos. Praktisch zum Ausprobieren.',
+      nvidia:
+        'Katalog von build.nvidia.com mit OpenAI-kompatibler Schnittstelle (https://integrate.api.nvidia.com/v1). Den Schlüssel beantragen Sie auf dieser Website.',
+      omniroute:
+        'Ein Gateway, das auf Ihrem eigenen Computer läuft (npm-Paket „omniroute“, MIT-Lizenz) und Ihre Anfragen über eine einzige lokale Adresse auf mehrere Anbieter verteilt: http://127.0.0.1:20128/v1.',
+      comprobando: 'OmniRoute wird geprüft …',
+      instalado: 'Installiert (Version {version}).',
+      instaladoSinVersion: 'Installiert.',
+      noInstalado:
+        'Es wurde nicht installiert gefunden. Zum Installieren führen Sie dies in einem Terminal aus:',
+      enMarcha: 'Es läuft: Auf 127.0.0.1:20128 antwortet etwas.',
+      apagado:
+        'Es läuft nicht. WolfCore Dev startet es nicht: Starten Sie es selbst und klicken Sie auf „Erneut prüfen“.',
+      comprobar: 'Erneut prüfen',
+      anadir: 'OmniRoute als Anbieter hinzufügen',
+      anadido: 'OmniRoute steht bereits in Ihrer Anbieterliste.',
+      anadidoOk:
+        'OmniRoute hinzugefügt. Der Zugriffsschlüssel fehlt noch: Erstellen Sie ihn im OmniRoute-Dashboard und fügen Sie ihn beim Bearbeiten des Anbieters ein.',
+      cuandoTitulo: 'Was passt zu mir?',
+      cuando1: 'Wenn Sie nur mehrere Modelle ausprobieren möchten: OpenRouter.',
+      cuando2: 'Wenn Sie schon ein NVIDIA-Konto haben oder deren Modelle möchten: NVIDIA.',
+      cuando3:
+        'Wenn Sie mehrere Anbieter oder Gratis-Kontingente nutzen und eine einzige Adresse wollen: OmniRoute.',
+      cuando4:
+        'Wenn nichts Ihren Computer verlassen soll: Nutzen Sie die lokalen Modelle im anderen Tab.',
+      documentacion: 'Dokumentation',
+    },
     pestanas: {
       etiqueta: 'KI-Bereiche',
       agentes: 'Agenten',

@@ -27,7 +27,7 @@ La pantalla **IA** reúne en tres pestañas (**Agentes**, **Nube** y **Modelos l
 ### 3. Configurar proveedores de IA en la nube (`IA → Nube`)
 
 1. En **IA**, abra la pestaña **Nube** (su título es **IA en la nube**) y pulse **Agregar proveedor**.
-2. Elija entre **OpenAI**, **Anthropic**, **Gemini**, **Hermes** (Nous Research) o un preset **compatible con OpenAI** (como OpenRouter, Groq, LM Studio, Kilo, OmniRouter o FreeLLMAPI).
+2. Elija entre **OpenAI**, **Anthropic**, **Gemini**, **Hermes** (Nous Research) o un preset **compatible con OpenAI** (como OpenRouter, Groq, LM Studio, Kilo, NVIDIA, OmniRoute o FreeLLMAPI).
 3. Escriba su clave API: se guarda cifrada con `safeStorage` en `etc/secretos/` (nunca en `config.json`, URLs ni registros; la interfaz solo muestra los 4 últimos caracteres).
 4. Pulse **Probar conexión** (gratis: lista modelos y mide latencia; permite filtrar modelos gratuitos) o **Probar un mensaje** (pide confirmación previa porque consume tokens).
 5. Pulse **Usar en un proyecto** para escribir el bloque `.env` del proveedor (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `AI_MODEL`, etc.) con vista previa enmascarada, copia previa y protección de `.gitignore`.

@@ -53,7 +53,7 @@ export interface PresetCompatible {
 }
 
 /**
- * Proveedores compatibles con OpenAI. Kilo, OmniRouter y FreeLLMAPI se verificaron en su
+ * Proveedores compatibles con OpenAI. Kilo, OmniRoute y FreeLLMAPI se verificaron en su
  * documentación oficial (D2); los dos últimos corren en el equipo del usuario, así que se usa
  * 127.0.0.1 (equivale al `localhost` de su documentación) y el puerto por defecto.
  */
@@ -63,6 +63,11 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     urlBase: 'https://openrouter.ai/api/v1',
     documentacion: 'https://openrouter.ai/docs/api-reference/overview',
     gratis: true,
+  },
+  {
+    nombre: 'NVIDIA',
+    urlBase: 'https://integrate.api.nvidia.com/v1',
+    documentacion: 'https://build.nvidia.com/',
   },
   {
     nombre: 'Groq',
@@ -91,9 +96,9 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     gratis: true,
   },
   {
-    nombre: 'OmniRouter',
+    nombre: 'OmniRoute',
     urlBase: 'http://127.0.0.1:20128/v1',
-    documentacion: 'https://github.com/diegosouzapw/OmniRoute',
+    documentacion: 'https://github.com/cheaper-inference/OmniRoute',
     gratis: true,
   },
   {

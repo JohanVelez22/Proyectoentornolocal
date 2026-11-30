@@ -626,6 +626,40 @@ export const nlExtra: TextosParciales = {
     compartirIr: 'Een map of bestand delen met een tijdelijke link',
   },
   ia: {
+    guia: {
+      titulo: 'Beknopte gids: AI in de cloud',
+      queEs:
+        'Een cloudprovider is een bedrijf dat AI-modellen op zijn servers draait. U gebruikt ze via internet met uw eigen account, in plaats van het model op deze computer te installeren.',
+      apiKey:
+        'De API-sleutel is een lang wachtwoord dat de provider u geeft. WolfCore Dev bewaart hem versleuteld op deze computer, schrijft hem nooit in configuratiebestanden en toont hem niet opnieuw.',
+      plantilla: 'Deze sjabloon gebruiken',
+      openrouter:
+        'Eén account en één sleutel voor veel modellen van verschillende bedrijven; sommige zijn gratis. Handig om er meerdere te proberen.',
+      nvidia:
+        'Catalogus van build.nvidia.com met een OpenAI-compatibele interface (https://integrate.api.nvidia.com/v1). De sleutel vraagt u aan op die website.',
+      omniroute:
+        'Een gateway die op uw eigen computer draait (npm-pakket „omniroute”, MIT-licentie) en uw verzoeken vanaf één lokaal adres over meerdere providers verdeelt: http://127.0.0.1:20128/v1.',
+      comprobando: 'OmniRoute wordt gecontroleerd…',
+      instalado: 'Geïnstalleerd (versie {version}).',
+      instaladoSinVersion: 'Geïnstalleerd.',
+      noInstalado:
+        'Niet geïnstalleerd gevonden. Voer dit uit in een terminal om het te installeren:',
+      enMarcha: 'Het draait: er antwoordt iets op 127.0.0.1:20128.',
+      apagado:
+        'Het draait niet. WolfCore Dev start het niet: start het zelf en kies „Opnieuw controleren”.',
+      comprobar: 'Opnieuw controleren',
+      anadir: 'OmniRoute als provider toevoegen',
+      anadido: 'OmniRoute staat al in uw lijst met providers.',
+      anadidoOk:
+        'OmniRoute is toegevoegd. De toegangssleutel ontbreekt nog: maak hem aan in het OmniRoute-dashboard en plak hem bij het bewerken van de provider.',
+      cuandoTitulo: 'Welke past bij mij?',
+      cuando1: 'Als u alleen verschillende modellen wilt proberen: OpenRouter.',
+      cuando2: 'Als u al een NVIDIA-account hebt of hun modellen wilt: NVIDIA.',
+      cuando3: 'Als u meerdere providers of gratis tegoeden gebruikt en één adres wilt: OmniRoute.',
+      cuando4:
+        'Als er niets uw computer mag verlaten: gebruik de lokale modellen op het andere tabblad.',
+      documentacion: 'Documentatie',
+    },
     pestanas: {
       etiqueta: 'AI-secties',
       agentes: 'Agents',

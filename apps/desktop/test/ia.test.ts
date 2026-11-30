@@ -350,6 +350,14 @@ describe('utilidades de IA en la nube', () => {
     expect([...TIPOS_CON_CLAVE].sort()).toEqual([...CON_CLAVE_NUCLEO].sort());
   });
 
+  it('OmniRoute: la URL local, la documentación y el puerto de la interfaz son los del núcleo', async () => {
+    const n = await import('../../../packages/core/src/ia/omniroute');
+    const r = await import('../src/renderer/utilidades/ia');
+    expect(r.URL_BASE_OMNIROUTE).toBe(n.URL_BASE_OMNIROUTE);
+    expect(r.DOC_OMNIROUTE).toBe(n.DOCUMENTACION_OMNIROUTE);
+    expect(r.COMANDO_INSTALAR_OMNIROUTE).toBe(`npm install -g ${n.PAQUETE_OMNIROUTE}`);
+  });
+
   it('documentacionDePreset da el enlace https del preset y null si no hay', () => {
     for (const p of PRESETS_COMPATIBLES) {
       expect(documentacionDePreset(p.nombre)).toBe(p.documentacion);

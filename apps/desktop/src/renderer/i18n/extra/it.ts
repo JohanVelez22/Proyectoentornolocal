@@ -616,6 +616,39 @@ export const itExtra: TextosParciales = {
     compartirIr: 'Condividi una cartella o un file con un link temporaneo',
   },
   ia: {
+    guia: {
+      titulo: 'Guida rapida: IA nel cloud',
+      queEs:
+        'Un provider cloud è un’azienda che esegue modelli di IA sui propri server. Lei li usa via internet con il proprio account, invece di installare il modello su questo computer.',
+      apiKey:
+        'La chiave API è una lunga password che le fornisce il provider. WolfCore Dev la conserva cifrata su questo computer, non la scrive mai nei file di configurazione e non la mostra più.',
+      plantilla: 'Usa questo modello',
+      openrouter:
+        'Un solo account e una sola chiave per molti modelli di aziende diverse; alcuni sono gratuiti. Comodo per provarne diversi.',
+      nvidia:
+        'Catalogo di build.nvidia.com con interfaccia compatibile con OpenAI (https://integrate.api.nvidia.com/v1). La chiave si richiede su quel sito.',
+      omniroute:
+        'Gateway che gira sul suo computer (pacchetto npm «omniroute», licenza MIT) e distribuisce le richieste tra più provider da un unico indirizzo locale: http://127.0.0.1:20128/v1.',
+      comprobando: 'Controllo di OmniRoute…',
+      instalado: 'Installato (versione {version}).',
+      instaladoSinVersion: 'Installato.',
+      noInstalado: 'Non risulta installato. Per installarlo, esegua questo in un terminale:',
+      enMarcha: 'È in esecuzione: qualcosa risponde su 127.0.0.1:20128.',
+      apagado:
+        'Non è in esecuzione. WolfCore Dev non lo avvia: lo avvii lei e prema «Ricontrolla».',
+      comprobar: 'Ricontrolla',
+      anadir: 'Aggiungi OmniRoute come provider',
+      anadido: 'OmniRoute è già nel suo elenco di provider.',
+      anadidoOk:
+        'OmniRoute aggiunto. Manca la chiave di accesso: la crei nel pannello di OmniRoute e la incolli modificando il provider.',
+      cuandoTitulo: 'Quale mi conviene?',
+      cuando1: 'Se vuole solo provare vari modelli: OpenRouter.',
+      cuando2: 'Se ha già un account NVIDIA o vuole i suoi modelli: NVIDIA.',
+      cuando3: 'Se usa più provider o quote gratuite e vuole un solo indirizzo: OmniRoute.',
+      cuando4:
+        'Se non vuole che nulla esca dal suo computer: usi i modelli locali, nell’altra scheda.',
+      documentacion: 'Documentazione',
+    },
     pestanas: {
       etiqueta: 'Sezioni IA',
       agentes: 'Agenti',

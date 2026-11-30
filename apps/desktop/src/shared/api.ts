@@ -172,6 +172,7 @@ import type {
   ResultadoFirefox,
   ResultadoReparacion,
   ConfigProveedorIa,
+  EstadoOmniRoute,
   PresetSmtp,
   ProveedorSmtp,
   ResultadoEnvio,
@@ -353,6 +354,7 @@ export type {
   ResultadoAplicarAsistente,
   VistaPreviaAsistente,
   ConfigProveedorIa,
+  EstadoOmniRoute,
   PresetSmtp,
   ProveedorSmtp,
   ResultadoEnvio,
@@ -1231,6 +1233,11 @@ export interface ApiEntorno {
     }>;
     bloqueEnv(): Promise<string>;
     sugeridos(): Promise<string[]>;
+    /**
+     * Solo lectura: si OmniRoute (pasarela local compatible con OpenAI) está en el npm global y si algo
+     * escucha en 127.0.0.1:20128. Nunca lo arranca ni lo instala.
+     */
+    detectarOmniRoute(): Promise<EstadoOmniRoute>;
     /* ── IA en la nube (la clave nunca vuelve a la interfaz) ── */
     proveedores(): Promise<ProveedorIaPublico[]>;
     /**
@@ -2420,6 +2427,7 @@ export const RUTAS_IPC = [
   'ia.compatibilidad',
   'ia.bloqueEnv',
   'ia.sugeridos',
+  'ia.detectarOmniRoute',
   'ia.proveedores',
   'ia.guardarProveedor',
   'ia.borrarProveedor',

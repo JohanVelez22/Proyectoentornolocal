@@ -903,6 +903,7 @@ describe('registrarIpc', () => {
         'ia.infoDescarga',
         'ia.bloqueEnv',
         'ia.sugeridos',
+        'ia.detectarOmniRoute',
         'ia.proveedores',
         'ia.guardarProveedor',
         'ia.borrarProveedor',

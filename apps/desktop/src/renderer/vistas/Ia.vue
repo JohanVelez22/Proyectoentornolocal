@@ -45,6 +45,7 @@ import PestanaCombos from '../componentes/PestanaCombos.vue';
 import PestanaReglas from '../componentes/PestanaReglas.vue';
 import DialogoEnvIa from '../componentes/DialogoEnvIa.vue';
 import DialogoProveedorIa from '../componentes/DialogoProveedorIa.vue';
+import GuiaNube from '../componentes/GuiaNube.vue';
 import IlustracionVacia from '../componentes/IlustracionVacia.vue';
 import TarjetaProveedorIa from '../componentes/TarjetaProveedorIa.vue';
 import { formatearFecha, textos } from '../i18n';
@@ -114,11 +115,20 @@ const enEdicion = ref<ProveedorIaPublico | null>(null);
 const dialogoEnv = ref(false);
 const paraEnv = ref<ProveedorIaPublico | null>(null);
 
+const presetInicial = ref<string | null>(null);
 function nuevoProveedor(): void {
   enEdicion.value = null;
+  presetInicial.value = null;
+  dialogoProveedor.value = true;
+}
+/** Una plantilla de la guía (OpenRouter, NVIDIA): abre el alta con el preset ya elegido. */
+function nuevoDesdePlantilla(nombre: string): void {
+  enEdicion.value = null;
+  presetInicial.value = nombre;
   dialogoProveedor.value = true;
 }
 function editarProveedor(p: ProveedorIaPublico): void {
+  presetInicial.value = null;
   enEdicion.value = p;
   dialogoProveedor.value = true;
 }
@@ -489,6 +499,11 @@ const filasConexion = computed(() => [
     <!-- IA en la nube -->
     <template v-else-if="pestana === 'nube'">
       <p class="descripcion">{{ tn.descripcion }}</p>
+      <GuiaNube
+        :proveedores="ia.proveedores"
+        @plantilla="nuevoDesdePlantilla"
+        @anadido="editarProveedor"
+      />
       <section class="nube" :aria-busy="ia.proveedores === null">
         <header class="cabeza">
           <h2>{{ tn.nube.titulo }}</h2>
@@ -537,6 +552,7 @@ const filasConexion = computed(() => [
       <DialogoProveedorIa
         v-model:show="dialogoProveedor"
         :proveedor="enEdicion"
+        :preset-inicial="presetInicial"
         @borrar-clave="(p: ProveedorIaPublico) => pedirBorrado(p, 'clave')"
       />
       <DialogoEnvIa v-if="paraEnv" v-model:show="dialogoEnv" :proveedor="paraEnv" />

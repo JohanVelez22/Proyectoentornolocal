@@ -136,6 +136,7 @@ export { SaludDiscos } from './discos/servicio';
 export * from './equipo/modelosIa';
 export { DetectorEquipo } from './equipo/detector';
 export * from './ia/proveedores';
+export * from './ia/omniroute';
 export * from './ia/envIa';
 export * from './ia/gestorIa';
 export * from './lobo/asistente';

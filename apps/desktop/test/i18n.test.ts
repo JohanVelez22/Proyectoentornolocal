@@ -111,7 +111,7 @@ const MARCAS = new Set(
     'WolfCore Dev PHP Nginx Apache MySQL MariaDB PostgreSQL Redis MongoDB Node Composer npm pnpm yarn Git ' +
     'GitHub GitLab Docker Podman Cloudflare ngrok Expose Tailscale Mailpit MailHog Adminer HTTPS HTTP SSL ' +
     'TLS DNS MCP API URL CLI JSON YAML ZIP PDF SQL FTP SMTP QR Doctor Claude Codex Gemini Qwen Copilot ' +
-    'Cursor Opencode Antigravity Kilo OmniRouter FreeLLMAPI OpenAI Anthropic Ollama Windows macOS Linux ' +
+    'Cursor Opencode Antigravity Kilo OmniRoute NVIDIA FreeLLMAPI OpenAI Anthropic Ollama Windows macOS Linux ' +
     'Laravel Symfony WordPress Vite Xdebug OpenSSL IP ID PID RAM CPU PATH hosts vhost localhost'
   ).split(' '),
 );

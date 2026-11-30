@@ -142,6 +142,7 @@ import type { InfoEquipo } from './equipo/tipos';
 import { ClienteOllama, SUGERIDOS, type InfoDescargaOllama, type ModeloOllama } from './ia/ollama';
 import { bloqueEnvIa, limpiarRespaldosEnv } from './ia/envIa';
 import { GestorIa } from './ia/gestorIa';
+import { detectarOmniRoute, type EstadoOmniRoute } from './ia/omniroute';
 import { AsistenteLobo } from './lobo/asistente';
 import type { SeccionManual } from './lobo/manual';
 import { GestorSmtp } from './correo/gestorSmtp';
@@ -3225,6 +3226,11 @@ export class Nucleo {
       { id: 'ollama', tipo: 'ollama', nombre: 'Ollama', urlBase, modelo: null },
       '',
     );
+  }
+
+  /** Solo lectura: ¿está OmniRoute en el npm global y escucha en 127.0.0.1:20128? Nunca lo arranca. */
+  detectarOmniRoute(): Promise<EstadoOmniRoute> {
+    return detectarOmniRoute({ carpetasNpmGlobal: () => this.plataforma.carpetasNpmGlobal() });
   }
 
   modelosSugeridos(): string[] {
