@@ -370,6 +370,7 @@ const donde = computed(() => chat.uso.usando);
         class="compositor"
         :class="{ arrastrando }"
         data-testid="chat-compositor"
+        data-zona-arrastre
         @dragover="alArrastrar"
         @dragleave="arrastrando = false"
         @drop="alSoltar"

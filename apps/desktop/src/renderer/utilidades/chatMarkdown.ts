@@ -59,7 +59,8 @@ export function enlaceSeguro(href: string | null | undefined): string | null {
 
 const atributo = (t: Token, nombre: string): string | null => {
   const v: unknown = t.attrGet(nombre);
-  return typeof v === 'string' ? v : null;
+  // markdown-it guarda el número inicial de una lista como número, no como texto.
+  return typeof v === 'string' || typeof v === 'number' ? String(v) : null;
 };
 
 function enLinea(tokens: readonly Token[]): Enlinea[] {
