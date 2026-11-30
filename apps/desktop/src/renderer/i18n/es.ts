@@ -99,6 +99,9 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'conversor.rango_invalido':
+        'Las páginas indicadas no son válidas: use números dentro del documento, como 1-3, 5.',
+      'conversor.pocos_pdf': 'Hacen falta entre 2 y 50 PDF para unir.',
       'herramientas.fuente_no_es_tuya':
         'Esa fuente no está instalada para su usuario: solo se pueden quitar las de usuario.',
       'plantillas.sin_archivos':
@@ -5620,6 +5623,51 @@ export const es = {
       guardado: (archivo: string) => `Guardado en ${archivo}`,
     },
     conversor: {
+      motorAyudaResumen: 'Qué convierte WolfCore Dev solo y qué suma LibreOffice',
+      necesitaMotor: 'Necesita LibreOffice',
+      aproximada: 'El diseño puede cambiar',
+      variasPaginas: 'Un PDF de varias páginas se guarda como un .zip con una imagen por página.',
+      avisoMotor:
+        'Esta conversión necesita LibreOffice. Descárguelo más abajo (motor opcional) o elija otra conversión.',
+      cancelar: 'Cancelar conversión',
+      pdfTitulo: 'Operaciones de PDF',
+      pdfAyuda:
+        'Todo se hace en este equipo y siempre se crea un archivo nuevo: los originales no se tocan.',
+      unir: 'Unir PDF',
+      unirAyuda: 'Junta varios PDF en uno, en el orden de la lista.',
+      dividir: 'Dividir PDF',
+      dividirAyuda: 'Separa un PDF por páginas o rangos; si salen varias partes, van en un .zip.',
+      comprimir: 'Comprimir PDF',
+      comprimirAyuda: 'Lo vuelve a guardar más liviano; si no pesa menos, no crea nada.',
+      rotar: 'Girar PDF',
+      rotarAyuda: 'Gira todas las páginas o solo las que indique.',
+      agregarPdf: 'Agregar PDF',
+      subir: 'Subir',
+      bajar: 'Bajar',
+      paginas: 'Páginas (opcional)',
+      paginasAyuda:
+        'Por ejemplo 1-3, 5. Vacío: todas las páginas (en Dividir, una parte por página).',
+      grados: 'Giro',
+      unirBoton: 'Unir y guardar…',
+      dividirBoton: 'Dividir y guardar…',
+      rotarBoton: 'Girar y guardar…',
+      motorTitulo: 'Motor LibreOffice (opcional)',
+      motorSistema: 'Usando el LibreOffice instalado en este equipo.',
+      motorPropio: (v: string) => `Usando el LibreOffice que descargó WolfCore Dev (${v}).`,
+      motorNinguno:
+        'No hay un motor de LibreOffice: solo están las conversiones que WolfCore Dev hace por sí solo.',
+      motorAyuda:
+        'Sin el motor, WolfCore Dev convierte por sí solo: Word a HTML, Markdown y texto; Excel y CSV entre sí; Markdown y HTML a PDF; PDF a texto, JPG y PNG; e imágenes entre sí. Con LibreOffice se suman Word a PDF y ODT, Excel a PDF, ODS y HTML, PowerPoint a PDF, ODS a Excel, PDF y CSV, y PDF a Word (el diseño puede cambiar).',
+      motorOficial:
+        'Se descarga el MSI oficial de The Document Foundation, se verifica su huella SHA-256 y se extrae sin instalarlo (sin administrador).',
+      motorDescargar: (mb: number) => `Descargar LibreOffice (${mb} MB)`,
+      motorDescargando: 'Descargando y preparando… puede tardar varios minutos.',
+      motorQuitar: 'Quitar el motor descargado',
+      motorListo: 'LibreOffice listo para convertir.',
+      motorQuitado: 'Motor quitado.',
+      cuadriculaGrados90: '90° a la derecha',
+      cuadriculaGrados180: '180°',
+      cuadriculaGrados270: '90° a la izquierda',
       avisoLibreOfficeResumen: 'Esta conversión usa el LibreOffice ya instalado',
       ayuda:
         'Se convierte en este equipo: el documento no se sube a ningún sitio. El original no se modifica; el resultado es un archivo nuevo y nunca se sobrescribe uno existente.',

@@ -21,6 +21,10 @@ asarUnpack:
   # `test/empaquetado.test.ts` (calcula la lista desde node_modules).
   - node_modules/@fast-csv/format/**
   - node_modules/@fast-csv/parse/**
+  # PDF a imagen y conversión de imágenes (G1d): @napi-rs/canvas y su binario de Windows x64 (el .node
+  # tiene que ser un archivo real). Es dependencia opcional de pdfjs-dist, fijada en packages/core.
+  - node_modules/@napi-rs/canvas/**
+  - node_modules/@napi-rs/canvas-win32-x64-msvc/**
   - node_modules/@pdf-lib/standard-fonts/**
   - node_modules/@pdf-lib/upng/**
   - node_modules/@xmldom/xmldom/**

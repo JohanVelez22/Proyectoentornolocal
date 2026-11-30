@@ -19,13 +19,13 @@
   },
   {
     "n": "@babel/helper-string-parser",
-    "v": "8.1.2",
+    "v": "8.1.3",
     "l": "MIT",
     "u": "https://babel.dev/docs/en/next/babel-helper-string-parser"
   },
   {
     "n": "@babel/helper-string-parser",
-    "v": "7.29.14",
+    "v": "7.29.15",
     "l": "MIT",
     "u": "https://babel.dev/docs/en/next/babel-helper-string-parser"
   },
@@ -43,25 +43,25 @@
   },
   {
     "n": "@babel/parser",
-    "v": "8.1.2",
+    "v": "8.1.3",
     "l": "MIT",
     "u": "https://babel.dev/docs/en/next/babel-parser"
   },
   {
     "n": "@babel/parser",
-    "v": "7.29.14",
+    "v": "7.29.15",
     "l": "MIT",
     "u": "https://babel.dev/docs/en/next/babel-parser"
   },
   {
     "n": "@babel/types",
-    "v": "8.1.2",
+    "v": "8.1.3",
     "l": "MIT",
     "u": "https://babel.dev/docs/en/next/babel-types"
   },
   {
     "n": "@babel/types",
-    "v": "7.29.14",
+    "v": "7.29.15",
     "l": "MIT",
     "u": "https://babel.dev/docs/en/next/babel-types"
   },
@@ -331,13 +331,13 @@
   },
   {
     "n": "@napi-rs/canvas",
-    "v": "1.2.1",
+    "v": "1.1.1",
     "l": "MIT",
     "u": "https://github.com/Brooooooklyn/canvas"
   },
   {
     "n": "@napi-rs/canvas-win32-x64-msvc",
-    "v": "1.2.1",
+    "v": "1.1.1",
     "l": "MIT",
     "u": "https://github.com/Brooooooklyn/canvas"
   },

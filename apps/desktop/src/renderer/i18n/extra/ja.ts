@@ -45,6 +45,9 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'conversor.rango_invalido':
+        '指定したページが正しくありません。文書内の番号を 1-3, 5 のように指定してください。',
+      'conversor.pocos_pdf': '結合には 2～50 個の PDF が必要です。',
       'herramientas.fuente_no_es_tuya':
         'このフォントはユーザー用にインストールされていません。削除できるのはユーザーのフォントだけです。',
       'plantillas.sin_archivos':
@@ -1067,6 +1070,51 @@ export const jaExtra: TextosParciales = {
       hayBloque: 'このプロファイルにはすでに WolfCore Dev のブロックがあります。',
     },
     conversor: {
+      motorAyudaResumen: 'WolfCore Dev 単体でできる変換と LibreOffice で増える変換',
+      necesitaMotor: 'LibreOffice が必要',
+      aproximada: 'レイアウトが変わる場合があります',
+      variasPaginas: '複数ページの PDF は、1 ページ 1 画像の .zip として保存されます。',
+      avisoMotor:
+        'この変換には LibreOffice が必要です。下でダウンロードする（任意のエンジン）か、別の変換を選んでください。',
+      cancelar: '変換をキャンセル',
+      pdfTitulo: 'PDF ツール',
+      pdfAyuda:
+        'すべてこのパソコン上で行われ、常に新しいファイルが作られます。元のファイルは変更されません。',
+      unir: 'PDF を結合',
+      unirAyuda: '複数の PDF を一覧の順に 1 つにまとめます。',
+      dividir: 'PDF を分割',
+      dividirAyuda: 'PDF をページまたは範囲で分割します。複数になる場合は .zip にまとめます。',
+      comprimir: 'PDF を圧縮',
+      comprimirAyuda: 'より軽く保存し直します。軽くならない場合は何も作りません。',
+      rotar: 'PDF を回転',
+      rotarAyuda: 'すべてのページ、または指定したページだけを回転します。',
+      agregarPdf: 'PDF を追加',
+      subir: '上へ',
+      bajar: '下へ',
+      paginas: 'ページ（省略可）',
+      paginasAyuda: '例: 1-3, 5。空欄はすべてのページ（分割では 1 ページずつ）。',
+      grados: '回転',
+      unirBoton: '結合して保存…',
+      dividirBoton: '分割して保存…',
+      rotarBoton: '回転して保存…',
+      motorTitulo: 'LibreOffice エンジン（任意）',
+      motorSistema: 'このパソコンにインストールされている LibreOffice を使用中です。',
+      motorPropio: (v: string) =>
+        `WolfCore Dev がダウンロードした LibreOffice（${v}）を使用中です。`,
+      motorNinguno:
+        'LibreOffice エンジンがありません。WolfCore Dev 単体でできる変換のみ利用できます。',
+      motorAyuda:
+        'エンジンがなくても WolfCore Dev 単体で、Word から HTML・Markdown・テキスト、Excel と CSV の相互変換、Markdown・HTML から PDF、PDF からテキスト・JPG・PNG、画像どうしの変換ができます。LibreOffice があれば、Word から PDF・ODT、Excel から PDF・ODS・HTML、PowerPoint から PDF、ODS から Excel・PDF・CSV、PDF から Word（レイアウトは変わる場合があります）も使えます。',
+      motorOficial:
+        'The Document Foundation の公式 MSI をダウンロードし、SHA-256 のフィンガープリントを確認して、インストールせずに展開します（管理者権限は不要）。',
+      motorDescargar: (mb: number) => `LibreOffice をダウンロード（${mb} MB）`,
+      motorDescargando: 'ダウンロードと準備中…数分かかることがあります。',
+      motorQuitar: 'ダウンロードしたエンジンを削除',
+      motorListo: 'LibreOffice の準備ができました。',
+      motorQuitado: 'エンジンを削除しました。',
+      cuadriculaGrados90: '右へ 90°',
+      cuadriculaGrados180: '180°',
+      cuadriculaGrados270: '左へ 90°',
       avisoLibreOfficeResumen: 'この変換はインストール済みの LibreOffice を使用します',
     },
     bom: {

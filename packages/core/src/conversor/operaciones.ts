@@ -261,10 +261,12 @@ async function pdfATexto(m: Extract<MensajeTrabajo, { op: 'pdfATexto' }>): Promi
  * pdf-lib infla los flujos (también los de objetos, ObjStm) en un solo búfer que se duplica: un
  * PDF de 1 MB puede declarar 1 GB. Se cortan aquí, por flujo y en total, antes de reservar la
  * memoria; el supervisor del proceso vigila además su memoria. El parche se deshace al terminar.
+ * Lo comparten todas las operaciones de PDF (optimizar, unir, dividir y rotar).
  */
-async function pdfOptimizar(
-  m: Extract<MensajeTrabajo, { op: 'pdfOptimizar' }>,
-): Promise<Uint8Array> {
+async function conTopesPdfLib<T>(
+  m: { rutas: MensajeTrabajo['rutas']; lim: LimitesTrabajo },
+  fn: (lib: typeof import('pdf-lib')) => Promise<T>,
+): Promise<T> {
   let restaurar: (() => void) | null = null;
   let excedido = false;
   try {
@@ -297,13 +299,7 @@ async function pdfOptimizar(
     // Estructura distinta de pdf-lib: queda el supervisor de memoria.
   }
   try {
-    const { PDFDocument } = req()(m.rutas.pdflib) as typeof import('pdf-lib');
-    const doc = await PDFDocument.load(m.datos, {
-      updateMetadata: false,
-      throwOnInvalidObject: true,
-    });
-    if (doc.getPageCount() === 0) throw invalido();
-    return await doc.save({ useObjectStreams: true, addDefaultPage: false });
+    return await fn(req()(m.rutas.pdflib) as typeof import('pdf-lib'));
   } catch (e) {
     if (e instanceof ErrorWolf) throw e;
     if (excedido) {
@@ -322,6 +318,246 @@ async function pdfOptimizar(
     );
   } finally {
     restaurar?.();
+  }
+}
+
+const OPCIONES_CARGA = { updateMetadata: false, throwOnInvalidObject: true } as const;
+
+async function pdfOptimizar(
+  m: Extract<MensajeTrabajo, { op: 'pdfOptimizar' }>,
+): Promise<Uint8Array> {
+  return conTopesPdfLib(m, async ({ PDFDocument }) => {
+    const doc = await PDFDocument.load(m.datos, OPCIONES_CARGA);
+    if (doc.getPageCount() === 0) throw invalido();
+    return await doc.save({ useObjectStreams: true, addDefaultPage: false });
+  });
+}
+
+/**
+ * Rangos de páginas («1-3, 5, 7-9»), 1 a `total`. Cada rango es una lista de índices (desde 0) en
+ * el orden pedido. null si el texto no es válido: números fuera de rango, `a-b` al revés, basura
+ * o más de 500 rangos.
+ */
+export function parsearRangos(texto: string, total: number): number[][] | null {
+  const partes = texto
+    .split(',')
+    .map((x) => x.trim())
+    .filter((x) => x !== '');
+  if (partes.length === 0 || partes.length > 500) return null;
+  const rangos: number[][] = [];
+  for (const p of partes) {
+    const m = /^(\d{1,6})(?:\s*-\s*(\d{1,6}))?$/.exec(p);
+    if (!m) return null;
+    const a = Number(m[1]);
+    const b = m[2] === undefined ? a : Number(m[2]);
+    if (a < 1 || b < a || b > total) return null;
+    rangos.push(Array.from({ length: b - a + 1 }, (_, i) => a - 1 + i));
+  }
+  return rangos;
+}
+
+const rangoInvalido = (): ErrorWolf =>
+  new ErrorWolf('conversor.rango_invalido', 'Las páginas indicadas no son válidas.');
+
+async function zipDe(
+  archivos: { nombre: string; datos: Uint8Array }[],
+  lim: LimitesTrabajo,
+): Promise<Uint8Array> {
+  const zip = new JSZip();
+  let total = 0;
+  for (const a of archivos) {
+    total += a.datos.byteLength;
+    if (total > lim.salida) throw salidaGrande(lim);
+    zip.file(a.nombre, a.datos);
+  }
+  return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+}
+
+/** Une varios PDF en uno, en el orden dado. */
+async function pdfUnir(m: Extract<MensajeTrabajo, { op: 'pdfUnir' }>): Promise<Uint8Array> {
+  if (m.lista.length < 2 || m.lista.length > 50) {
+    throw new ErrorWolf('conversor.pocos_pdf', 'Hacen falta entre 2 y 50 PDF para unir.');
+  }
+  return conTopesPdfLib(m, async ({ PDFDocument }) => {
+    const salida = await PDFDocument.create();
+    let paginas = 0;
+    for (const bytes of m.lista) {
+      const doc = await PDFDocument.load(bytes, OPCIONES_CARGA);
+      paginas += doc.getPageCount();
+      if (paginas > m.lim.paginas) {
+        throw new ErrorWolf('conversor.limite_paginas', 'El PDF tiene demasiadas páginas.', {
+          maximo: m.lim.paginas,
+        });
+      }
+      for (const p of await salida.copyPages(doc, doc.getPageIndices())) salida.addPage(p);
+    }
+    if (salida.getPageCount() === 0) throw invalido();
+    return await salida.save({ useObjectStreams: true, addDefaultPage: false });
+  });
+}
+
+/** Divide un PDF: una salida por rango (o por página si no se indica). Varias salidas van en un zip. */
+async function pdfDividir(
+  m: Extract<MensajeTrabajo, { op: 'pdfDividir' }>,
+): Promise<{ datos: Uint8Array; formato?: 'zip' }> {
+  return conTopesPdfLib(m, async ({ PDFDocument }) => {
+    const origen = await PDFDocument.load(m.datos, OPCIONES_CARGA);
+    const total = origen.getPageCount();
+    if (total === 0) throw invalido();
+    if (total > m.lim.paginas) {
+      throw new ErrorWolf('conversor.limite_paginas', 'El PDF tiene demasiadas páginas.', {
+        maximo: m.lim.paginas,
+      });
+    }
+    const rangos =
+      m.rangos.trim() === ''
+        ? origen.getPageIndices().map((i) => [i])
+        : parsearRangos(m.rangos, total);
+    if (!rangos) throw rangoInvalido();
+    const partes: { nombre: string; datos: Uint8Array }[] = [];
+    for (const [n, indices] of rangos.entries()) {
+      const doc = await PDFDocument.create();
+      for (const p of await doc.copyPages(origen, indices)) doc.addPage(p);
+      partes.push({
+        nombre: `parte-${String(n + 1).padStart(3, '0')}.pdf`,
+        datos: await doc.save({ useObjectStreams: true, addDefaultPage: false }),
+      });
+    }
+    if (partes.length === 1) return { datos: partes[0]!.datos };
+    return { datos: await zipDe(partes, m.lim), formato: 'zip' as const };
+  });
+}
+
+/** Gira las páginas (todas o las indicadas) 90, 180 o 270 grados. */
+async function pdfRotar(m: Extract<MensajeTrabajo, { op: 'pdfRotar' }>): Promise<Uint8Array> {
+  if (![90, 180, 270].includes(m.grados)) throw rangoInvalido();
+  return conTopesPdfLib(m, async ({ PDFDocument, degrees }) => {
+    const doc = await PDFDocument.load(m.datos, OPCIONES_CARGA);
+    const total = doc.getPageCount();
+    if (total === 0) throw invalido();
+    const indices =
+      m.paginas.trim() === ''
+        ? doc.getPageIndices()
+        : (parsearRangos(m.paginas, total) ?? []).flat();
+    if (indices.length === 0) throw rangoInvalido();
+    const paginas = doc.getPages();
+    for (const i of new Set(indices)) {
+      const p = paginas[i]!;
+      p.setRotation(degrees((p.getRotation().angle + m.grados) % 360));
+    }
+    return await doc.save({ useObjectStreams: true, addDefaultPage: false });
+  });
+}
+
+// ---------- imágenes ----------
+
+const MIME_IMAGEN = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' } as const;
+
+type ModuloCanvas = typeof import('@napi-rs/canvas');
+
+/** Convierte una imagen a PNG, JPG o WebP. Se mira la cabecera ANTES de decodificar (bombas). */
+async function imagenAImagen(
+  m: Extract<MensajeTrabajo, { op: 'imagenAImagen' }>,
+): Promise<Uint8Array> {
+  const d = dimensionesImagen(m.datos);
+  if (
+    !d ||
+    d.ancho < 1 ||
+    d.alto < 1 ||
+    d.ancho > LIMITES_IMAGEN.ladoMax ||
+    d.alto > LIMITES_IMAGEN.ladoMax ||
+    d.ancho * d.alto > LIMITES_IMAGEN.pixelesMax
+  ) {
+    throw invalido();
+  }
+  const { createCanvas, loadImage } = req()(m.rutas.canvas) as ModuloCanvas;
+  let img;
+  try {
+    img = await loadImage(Buffer.from(m.datos));
+  } catch {
+    throw invalido();
+  }
+  const canvas = createCanvas(img.width, img.height);
+  const ctx = canvas.getContext('2d');
+  // El JPG no tiene transparencia: se pinta sobre blanco para que no salga negro.
+  if (m.a === 'jpg') {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  ctx.drawImage(img, 0, 0);
+  const mime = MIME_IMAGEN[m.a];
+  const buf =
+    mime === 'image/png' ? canvas.toBuffer('image/png') : canvas.toBuffer(mime as never, 90);
+  return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+}
+
+/** Páginas de un PDF como imágenes: una sola sale tal cual; varias, en un zip. Hasta 100 páginas. */
+async function pdfAImagenes(
+  m: Extract<MensajeTrabajo, { op: 'pdfAImagenes' }>,
+): Promise<{ datos: Uint8Array; formato?: 'zip' }> {
+  const MAX_PAGINAS_IMAGEN = 100;
+  const pdfjs = (await import(m.rutas.pdfjs)) as typeof import('pdfjs-dist');
+  const { createCanvas } = req()(m.rutas.canvas) as ModuloCanvas;
+  const tarea = pdfjs.getDocument({
+    data: new Uint8Array(m.datos),
+    isEvalSupported: false,
+    enableXfa: false,
+    useSystemFonts: false,
+    disableFontFace: true,
+    useWorkerFetch: false,
+    verbosity: 0,
+  } as never);
+  try {
+    let doc;
+    try {
+      doc = await tarea.promise;
+    } catch (e) {
+      if ((e as { name?: string } | null)?.name === 'PasswordException') {
+        throw new ErrorWolf('conversor.pdf_cifrado', 'El PDF está cifrado.');
+      }
+      throw invalido();
+    }
+    if (doc.numPages > MAX_PAGINAS_IMAGEN || doc.numPages > m.lim.paginas) {
+      throw new ErrorWolf('conversor.limite_paginas', 'El PDF tiene demasiadas páginas.', {
+        maximo: Math.min(MAX_PAGINAS_IMAGEN, m.lim.paginas),
+      });
+    }
+    const salidas: { nombre: string; datos: Uint8Array }[] = [];
+    let total = 0;
+    for (let i = 1; i <= doc.numPages; i++) {
+      const pagina = await doc.getPage(i);
+      const base = pagina.getViewport({ scale: 1 });
+      // Unos 144 puntos por pulgada (escala 2), sin pasar del tope de píxeles de las imágenes.
+      const escala = Math.min(
+        2,
+        Math.sqrt(LIMITES_IMAGEN.pixelesMax / Math.max(1, base.width * base.height)),
+        LIMITES_IMAGEN.ladoMax / Math.max(base.width, base.height, 1),
+      );
+      const vp = pagina.getViewport({ scale: escala });
+      const canvas = createCanvas(
+        Math.max(1, Math.ceil(vp.width)),
+        Math.max(1, Math.ceil(vp.height)),
+      );
+      const ctx = canvas.getContext('2d');
+      if (m.a === 'jpg') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      await pagina.render({ canvasContext: ctx, canvas, viewport: vp } as never).promise;
+      const buf = m.a === 'png' ? canvas.toBuffer('image/png') : canvas.toBuffer('image/jpeg', 90);
+      pagina.cleanup();
+      total += buf.byteLength;
+      if (total > m.lim.salida) throw salidaGrande(m.lim);
+      salidas.push({
+        nombre: `pagina-${String(i).padStart(3, '0')}.${m.a}`,
+        datos: new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength),
+      });
+    }
+    if (salidas.length === 0) throw invalido();
+    if (salidas.length === 1) return { datos: salidas[0]!.datos };
+    return { datos: await zipDe(salidas, m.lim), formato: 'zip' as const };
+  } finally {
+    await tarea.destroy().catch(() => undefined);
   }
 }
 
@@ -346,6 +582,16 @@ export async function operar(m: MensajeTrabajo): Promise<RespuestaTrabajo> {
         return { ok: true, texto: await pdfATexto(m) };
       case 'pdfOptimizar':
         return { ok: true, datos: await pdfOptimizar(m) };
+      case 'pdfUnir':
+        return { ok: true, datos: await pdfUnir(m) };
+      case 'pdfDividir':
+        return { ok: true, ...(await pdfDividir(m)) };
+      case 'pdfRotar':
+        return { ok: true, datos: await pdfRotar(m) };
+      case 'imagenAImagen':
+        return { ok: true, datos: await imagenAImagen(m) };
+      case 'pdfAImagenes':
+        return { ok: true, ...(await pdfAImagenes(m)) };
       case 'mdAHtml':
         return {
           ok: true,

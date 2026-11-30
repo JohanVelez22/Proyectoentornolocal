@@ -223,6 +223,8 @@ export const PARAMETROS_ERROR = {
   'conversor.libreoffice_ausente': [],
   'conversor.libreoffice_fallo': [],
   'conversor.pdf_no_disponible': [],
+  'conversor.rango_invalido': [],
+  'conversor.pocos_pdf': [],
   // captura de pantalla (D35)
   'captura.atajo_invalido': [],
   'captura.atajo_no_permitido': [],

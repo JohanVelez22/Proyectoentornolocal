@@ -44,6 +44,9 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'conversor.rango_invalido':
+        '입력한 페이지가 올바르지 않습니다. 문서 안의 번호를 1-3, 5처럼 입력하세요.',
+      'conversor.pocos_pdf': '합치려면 PDF가 2~50개 필요합니다.',
       'herramientas.fuente_no_es_tuya':
         '이 글꼴은 사용자용으로 설치되어 있지 않습니다. 사용자 글꼴만 제거할 수 있습니다.',
       'plantillas.sin_archivos':
@@ -1032,6 +1035,50 @@ export const koExtra: TextosParciales = {
       hayBloque: '이 프로필에는 이미 WolfCore Dev 블록이 있습니다.',
     },
     conversor: {
+      motorAyudaResumen: 'WolfCore Dev가 자체로 하는 변환과 LibreOffice가 더하는 변환',
+      necesitaMotor: 'LibreOffice 필요',
+      aproximada: '레이아웃이 달라질 수 있음',
+      variasPaginas: '여러 페이지의 PDF는 페이지마다 이미지가 하나씩 든 .zip으로 저장됩니다.',
+      avisoMotor:
+        '이 변환에는 LibreOffice가 필요합니다. 아래에서 받거나(선택 엔진) 다른 변환을 고르세요.',
+      cancelar: '변환 취소',
+      pdfTitulo: 'PDF 도구',
+      pdfAyuda:
+        '모든 작업은 이 컴퓨터에서 이뤄지며 항상 새 파일이 만들어집니다. 원본은 건드리지 않습니다.',
+      unir: 'PDF 합치기',
+      unirAyuda: '여러 PDF를 목록 순서대로 하나로 합칩니다.',
+      dividir: 'PDF 나누기',
+      dividirAyuda: 'PDF를 페이지나 범위로 나눕니다. 여러 개면 .zip에 담깁니다.',
+      comprimir: 'PDF 압축',
+      comprimirAyuda: '더 가볍게 다시 저장합니다. 용량이 줄지 않으면 아무것도 만들지 않습니다.',
+      rotar: 'PDF 회전',
+      rotarAyuda: '모든 페이지 또는 지정한 페이지만 회전합니다.',
+      agregarPdf: 'PDF 추가',
+      subir: '위로',
+      bajar: '아래로',
+      paginas: '페이지(선택)',
+      paginasAyuda: '예: 1-3, 5. 비우면 모든 페이지(나누기에서는 페이지마다 하나).',
+      grados: '회전',
+      unirBoton: '합치고 저장…',
+      dividirBoton: '나누고 저장…',
+      rotarBoton: '회전하고 저장…',
+      motorTitulo: 'LibreOffice 엔진(선택)',
+      motorSistema: '이 컴퓨터에 설치된 LibreOffice를 사용 중입니다.',
+      motorPropio: (v: string) => `WolfCore Dev가 내려받은 LibreOffice(${v})를 사용 중입니다.`,
+      motorNinguno:
+        'LibreOffice 엔진이 없습니다. WolfCore Dev가 자체로 하는 변환만 쓸 수 있습니다.',
+      motorAyuda:
+        '엔진이 없어도 WolfCore Dev는 Word를 HTML·Markdown·텍스트로, Excel과 CSV를 서로, Markdown·HTML을 PDF로, PDF를 텍스트·JPG·PNG로, 이미지끼리 변환합니다. LibreOffice가 있으면 Word→PDF·ODT, Excel→PDF·ODS·HTML, PowerPoint→PDF, ODS→Excel·PDF·CSV, PDF→Word(레이아웃이 달라질 수 있음)가 추가됩니다.',
+      motorOficial:
+        'The Document Foundation의 공식 MSI를 내려받아 SHA-256 지문을 확인하고 설치 없이 풀어 둡니다(관리자 권한 불필요).',
+      motorDescargar: (mb: number) => `LibreOffice 내려받기(${mb}MB)`,
+      motorDescargando: '내려받고 준비하는 중… 몇 분 걸릴 수 있습니다.',
+      motorQuitar: '내려받은 엔진 제거',
+      motorListo: 'LibreOffice가 변환할 준비가 되었습니다.',
+      motorQuitado: '엔진을 제거했습니다.',
+      cuadriculaGrados90: '오른쪽 90°',
+      cuadriculaGrados180: '180°',
+      cuadriculaGrados270: '왼쪽 90°',
       avisoLibreOfficeResumen: '이 변환은 이미 설치된 LibreOffice를 사용합니다',
     },
     bom: {

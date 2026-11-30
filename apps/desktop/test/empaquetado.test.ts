@@ -53,6 +53,19 @@ describe('empaquetado del conversor', () => {
     expect(faltan).toEqual([]);
   });
 
+  it('@napi-rs/canvas (PDF a imagen) y su binario de Windows x64 están en asarUnpack (G1d)', () => {
+    expect(desempaquetados.has('node_modules/@napi-rs/canvas')).toBe(true);
+    expect(desempaquetados.has('node_modules/@napi-rs/canvas-win32-x64-msvc')).toBe(true);
+    const core = JSON.parse(
+      readFileSync(
+        path.join(__dirname, '..', '..', '..', 'packages', 'core', 'package.json'),
+        'utf8',
+      ),
+    ) as { dependencies: Record<string, string> };
+    // Versión exacta (sin ^ ni ~): lo que se prueba es lo que se empaqueta.
+    expect(core.dependencies['@napi-rs/canvas']).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
   it('las bibliotecas del conversor son dependencias de la aplicación (se empaquetan)', () => {
     const pkg = JSON.parse(readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')) as {
       dependencies: Record<string, string>;

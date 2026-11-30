@@ -106,6 +106,9 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'conversor.rango_invalido':
+        'Les pages indiquées ne sont pas valides : utilisez des numéros du document, comme 1-3, 5.',
+      'conversor.pocos_pdf': 'Il faut entre 2 et 50 PDF à fusionner.',
       'herramientas.fuente_no_es_tuya':
         "Cette police n'est pas installée pour votre utilisateur : seules les polices utilisateur peuvent être retirées.",
       'plantillas.sin_archivos':
@@ -5770,6 +5773,52 @@ export const fr: Textos = {
       guardado: (archivo: string) => `Enregistré dans ${archivo}`,
     },
     conversor: {
+      motorAyudaResumen: "Ce que WolfCore Dev convertit seul et ce qu'ajoute LibreOffice",
+      necesitaMotor: 'Nécessite LibreOffice',
+      aproximada: 'La mise en page peut changer',
+      variasPaginas: 'Un PDF de plusieurs pages est enregistré en .zip avec une image par page.',
+      avisoMotor:
+        'Cette conversion nécessite LibreOffice. Téléchargez-le plus bas (moteur facultatif) ou choisissez une autre conversion.',
+      cancelar: 'Annuler la conversion',
+      pdfTitulo: 'Outils PDF',
+      pdfAyuda:
+        'Tout se passe sur cet ordinateur et un nouveau fichier est toujours créé : les originaux ne sont jamais modifiés.',
+      unir: 'Fusionner des PDF',
+      unirAyuda: "Réunit plusieurs PDF en un seul, dans l'ordre de la liste.",
+      dividir: 'Diviser un PDF',
+      dividirAyuda:
+        'Sépare un PDF par pages ou plages ; plusieurs parties sont placées dans un .zip.',
+      comprimir: 'Compresser un PDF',
+      comprimirAyuda: "Le réenregistre plus léger ; s'il ne pèse pas moins, rien n'est créé.",
+      rotar: 'Pivoter un PDF',
+      rotarAyuda: 'Fait pivoter toutes les pages ou seulement celles indiquées.',
+      agregarPdf: 'Ajouter des PDF',
+      subir: 'Monter',
+      bajar: 'Descendre',
+      paginas: 'Pages (facultatif)',
+      paginasAyuda:
+        'Par exemple 1-3, 5. Vide : toutes les pages (en Diviser, une partie par page).',
+      grados: 'Rotation',
+      unirBoton: 'Fusionner et enregistrer…',
+      dividirBoton: 'Diviser et enregistrer…',
+      rotarBoton: 'Pivoter et enregistrer…',
+      motorTitulo: 'Moteur LibreOffice (facultatif)',
+      motorSistema: 'Utilisation du LibreOffice installé sur cet ordinateur.',
+      motorPropio: (v: string) => `Utilisation du LibreOffice téléchargé par WolfCore Dev (${v}).`,
+      motorNinguno:
+        "Il n'y a pas de moteur LibreOffice : seules les conversions que WolfCore Dev fait seul sont disponibles.",
+      motorAyuda:
+        'Sans le moteur, WolfCore Dev convertit seul : Word vers HTML, Markdown et texte ; Excel et CSV entre eux ; Markdown et HTML vers PDF ; PDF vers texte, JPG et PNG ; et les images entre elles. LibreOffice ajoute Word vers PDF et ODT, Excel vers PDF, ODS et HTML, PowerPoint vers PDF, ODS vers Excel, PDF et CSV, et PDF vers Word (la mise en page peut changer).',
+      motorOficial:
+        'Le MSI officiel de The Document Foundation est téléchargé, son empreinte SHA-256 est vérifiée et il est extrait sans être installé (sans administrateur).',
+      motorDescargar: (mb: number) => `Télécharger LibreOffice (${mb} Mo)`,
+      motorDescargando: 'Téléchargement et préparation… cela peut prendre plusieurs minutes.',
+      motorQuitar: 'Retirer le moteur téléchargé',
+      motorListo: 'LibreOffice est prêt à convertir.',
+      motorQuitado: 'Moteur retiré.',
+      cuadriculaGrados90: '90° vers la droite',
+      cuadriculaGrados180: '180°',
+      cuadriculaGrados270: '90° vers la gauche',
       avisoLibreOfficeResumen: 'Cette conversion utilise LibreOffice, déjà installé',
       ayuda:
         'La conversion se fait sur cet ordinateur : le document n’est envoyé nulle part. L’original n’est pas modifié ; le résultat est un nouveau fichier et un fichier existant n’est jamais écrasé.',

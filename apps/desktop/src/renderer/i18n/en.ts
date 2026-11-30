@@ -101,6 +101,9 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'conversor.rango_invalido':
+        'The pages you entered are not valid: use numbers within the document, such as 1-3, 5.',
+      'conversor.pocos_pdf': 'You need between 2 and 50 PDFs to merge.',
       'herramientas.fuente_no_es_tuya':
         'That font is not installed for your user: only user fonts can be removed.',
       'plantillas.sin_archivos':
@@ -5588,6 +5591,50 @@ export const en: Textos = {
       guardado: (archivo: string) => `Saved to ${archivo}`,
     },
     conversor: {
+      motorAyudaResumen: 'What WolfCore Dev converts alone and what LibreOffice adds',
+      necesitaMotor: 'Needs LibreOffice',
+      aproximada: 'Layout may change',
+      variasPaginas: 'A multi-page PDF is saved as a .zip with one image per page.',
+      avisoMotor:
+        'This conversion needs LibreOffice. Download it below (optional engine) or pick another conversion.',
+      cancelar: 'Cancel conversion',
+      pdfTitulo: 'PDF tools',
+      pdfAyuda:
+        'Everything happens on this computer and a new file is always created: originals are never touched.',
+      unir: 'Merge PDF',
+      unirAyuda: 'Joins several PDFs into one, in list order.',
+      dividir: 'Split PDF',
+      dividirAyuda: 'Splits a PDF by pages or ranges; several parts come in a .zip.',
+      comprimir: 'Compress PDF',
+      comprimirAyuda: 'Saves it again but lighter; if it would not weigh less, nothing is created.',
+      rotar: 'Rotate PDF',
+      rotarAyuda: 'Rotates all pages or only the ones you list.',
+      agregarPdf: 'Add PDFs',
+      subir: 'Move up',
+      bajar: 'Move down',
+      paginas: 'Pages (optional)',
+      paginasAyuda: 'For example 1-3, 5. Empty: all pages (in Split, one part per page).',
+      grados: 'Rotation',
+      unirBoton: 'Merge and save…',
+      dividirBoton: 'Split and save…',
+      rotarBoton: 'Rotate and save…',
+      motorTitulo: 'LibreOffice engine (optional)',
+      motorSistema: 'Using the LibreOffice installed on this computer.',
+      motorPropio: (v: string) => `Using the LibreOffice WolfCore Dev downloaded (${v}).`,
+      motorNinguno:
+        'There is no LibreOffice engine: only the conversions WolfCore Dev does by itself are available.',
+      motorAyuda:
+        'Without the engine, WolfCore Dev converts on its own: Word to HTML, Markdown and text; Excel and CSV to each other; Markdown and HTML to PDF; PDF to text, JPG and PNG; and images between themselves. LibreOffice adds Word to PDF and ODT, Excel to PDF, ODS and HTML, PowerPoint to PDF, ODS to Excel, PDF and CSV, and PDF to Word (layout may change).',
+      motorOficial:
+        'The official MSI from The Document Foundation is downloaded, its SHA-256 fingerprint is verified and it is extracted without installing it (no administrator).',
+      motorDescargar: (mb: number) => `Download LibreOffice (${mb} MB)`,
+      motorDescargando: 'Downloading and preparing… this can take several minutes.',
+      motorQuitar: 'Remove the downloaded engine',
+      motorListo: 'LibreOffice is ready to convert.',
+      motorQuitado: 'Engine removed.',
+      cuadriculaGrados90: '90° clockwise',
+      cuadriculaGrados180: '180°',
+      cuadriculaGrados270: '90° counterclockwise',
       avisoLibreOfficeResumen: 'This conversion uses the LibreOffice already installed',
       ayuda:
         'Conversion happens on this computer: the document is not uploaded anywhere. The original is not modified; the result is a new file and an existing one is never overwritten.',

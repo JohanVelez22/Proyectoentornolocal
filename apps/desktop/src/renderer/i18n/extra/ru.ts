@@ -55,6 +55,9 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'conversor.rango_invalido':
+        'Указаны недопустимые страницы: используйте номера из документа, например 1-3, 5.',
+      'conversor.pocos_pdf': 'Для объединения нужно от 2 до 50 PDF.',
       'herramientas.fuente_no_es_tuya':
         'Этот шрифт не установлен для вашего пользователя: можно удалять только пользовательские шрифты.',
       'plantillas.sin_archivos':
@@ -1075,6 +1078,52 @@ export const ruExtra: TextosParciales = {
       hayBloque: 'В этом профиле уже есть блок WolfCore Dev.',
     },
     conversor: {
+      motorAyudaResumen: 'Что WolfCore Dev преобразует сам и что добавляет LibreOffice',
+      necesitaMotor: 'Нужен LibreOffice',
+      aproximada: 'Оформление может измениться',
+      variasPaginas:
+        'PDF из нескольких страниц сохраняется как .zip с одним изображением на страницу.',
+      avisoMotor:
+        'Для этого преобразования нужен LibreOffice. Скачайте его ниже (необязательный движок) или выберите другое преобразование.',
+      cancelar: 'Отменить преобразование',
+      pdfTitulo: 'Операции с PDF',
+      pdfAyuda:
+        'Всё выполняется на этом компьютере, и всегда создаётся новый файл: оригиналы не изменяются.',
+      unir: 'Объединить PDF',
+      unirAyuda: 'Объединяет несколько PDF в один в порядке списка.',
+      dividir: 'Разделить PDF',
+      dividirAyuda: 'Делит PDF по страницам или диапазонам; несколько частей попадают в .zip.',
+      comprimir: 'Сжать PDF',
+      comprimirAyuda: 'Сохраняет заново, но легче; если размер не уменьшится, ничего не создаётся.',
+      rotar: 'Повернуть PDF',
+      rotarAyuda: 'Поворачивает все страницы или только указанные.',
+      agregarPdf: 'Добавить PDF',
+      subir: 'Выше',
+      bajar: 'Ниже',
+      paginas: 'Страницы (необязательно)',
+      paginasAyuda:
+        'Например, 1-3, 5. Пусто: все страницы (при разделении — по части на страницу).',
+      grados: 'Поворот',
+      unirBoton: 'Объединить и сохранить…',
+      dividirBoton: 'Разделить и сохранить…',
+      rotarBoton: 'Повернуть и сохранить…',
+      motorTitulo: 'Движок LibreOffice (необязательно)',
+      motorSistema: 'Используется LibreOffice, установленный на этом компьютере.',
+      motorPropio: (v: string) => `Используется LibreOffice, скачанный WolfCore Dev (${v}).`,
+      motorNinguno:
+        'Движка LibreOffice нет: доступны только преобразования, которые WolfCore Dev делает сам.',
+      motorAyuda:
+        'Без движка WolfCore Dev преобразует сам: Word в HTML, Markdown и текст; Excel и CSV друг в друга; Markdown и HTML в PDF; PDF в текст, JPG и PNG; изображения друг в друга. С LibreOffice добавляются Word в PDF и ODT, Excel в PDF, ODS и HTML, PowerPoint в PDF, ODS в Excel, PDF и CSV, а также PDF в Word (оформление может измениться).',
+      motorOficial:
+        'Скачивается официальный MSI The Document Foundation, проверяется его отпечаток SHA-256, и он распаковывается без установки (без администратора).',
+      motorDescargar: (mb: number) => `Скачать LibreOffice (${mb} МБ)`,
+      motorDescargando: 'Скачивание и подготовка… это может занять несколько минут.',
+      motorQuitar: 'Удалить скачанный движок',
+      motorListo: 'LibreOffice готов к преобразованию.',
+      motorQuitado: 'Движок удалён.',
+      cuadriculaGrados90: '90° вправо',
+      cuadriculaGrados180: '180°',
+      cuadriculaGrados270: '90° влево',
       avisoLibreOfficeResumen: 'Это преобразование использует уже установленный LibreOffice',
     },
     bom: {

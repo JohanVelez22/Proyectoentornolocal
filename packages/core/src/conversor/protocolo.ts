@@ -20,6 +20,8 @@ export interface RutasModulos {
   pdflib: string;
   /** URL `file:` del módulo ESM de pdf.js. */
   pdfjs: string;
+  /** `@napi-rs/canvas` (imágenes y páginas de PDF a imagen; el mismo que usa pdf.js). */
+  canvas: string;
 }
 
 export interface LimitesTrabajo {
@@ -49,12 +51,24 @@ export type MensajeTrabajo = (
   | { op: 'csvAXlsx'; datos: Uint8Array }
   | { op: 'pdfATexto'; datos: Uint8Array }
   | { op: 'pdfOptimizar'; datos: Uint8Array }
+  | { op: 'pdfUnir'; lista: readonly Uint8Array[] }
+  /** `rangos` («1-3, 5»): una salida por rango; vacío = una por página. */
+  | { op: 'pdfDividir'; datos: Uint8Array; rangos: string }
+  /** `paginas` («1-3, 5»): vacío = todas. */
+  | { op: 'pdfRotar'; datos: Uint8Array; grados: 90 | 180 | 270; paginas: string }
+  | { op: 'imagenAImagen'; datos: Uint8Array; a: 'png' | 'jpg' | 'webp' }
+  | { op: 'pdfAImagenes'; datos: Uint8Array; a: 'png' | 'jpg' }
   | { op: 'mdAHtml'; datos: Uint8Array; para: 'html' | 'pdf' }
   | { op: 'htmlSanear'; datos: Uint8Array; para: 'html' | 'pdf'; extraerCuerpo: boolean }
 ) & { rutas: RutasModulos; lim: LimitesTrabajo };
 
 export type RespuestaTrabajo =
-  | { ok: true; texto?: string; datos?: Uint8Array }
+  | {
+      ok: true;
+      texto?: string;
+      datos?: Uint8Array;
+      /** `zip` si salieron varios archivos. */ formato?: 'zip';
+    }
   | { ok: false; codigo: string; datos?: DatosErrorWolf };
 
 export interface OpcionesEjecucion {
@@ -83,6 +97,7 @@ export function resolverRutas(req?: NodeRequire): RutasModulos {
     exceljs: rutaDesempaquetada(r.resolve('exceljs')),
     pdflib: rutaDesempaquetada(r.resolve('pdf-lib')),
     pdfjs: pathToFileURL(pdfjs).href,
+    canvas: rutaDesempaquetada(r.resolve('@napi-rs/canvas')),
   };
 }
 

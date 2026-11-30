@@ -50,6 +50,9 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'conversor.rango_invalido':
+        "De opgegeven pagina's zijn ongeldig: gebruik nummers binnen het document, zoals 1-3, 5.",
+      'conversor.pocos_pdf': "Om samen te voegen zijn 2 tot 50 pdf's nodig.",
       'herramientas.fuente_no_es_tuya':
         'Dat lettertype is niet voor uw gebruiker geïnstalleerd: alleen gebruikerslettertypen kunnen worden verwijderd.',
       'plantillas.sin_archivos':
@@ -1107,6 +1110,53 @@ export const nlExtra: TextosParciales = {
       hayBloque: 'Dit profiel bevat al het WolfCore Dev-blok.',
     },
     conversor: {
+      motorAyudaResumen: 'Wat WolfCore Dev zelf converteert en wat LibreOffice toevoegt',
+      necesitaMotor: 'Vereist LibreOffice',
+      aproximada: 'De opmaak kan veranderen',
+      variasPaginas:
+        "Een pdf met meerdere pagina's wordt opgeslagen als .zip met één afbeelding per pagina.",
+      avisoMotor:
+        'Deze conversie vereist LibreOffice. Download het hieronder (optionele engine) of kies een andere conversie.',
+      cancelar: 'Conversie annuleren',
+      pdfTitulo: 'Pdf-hulpmiddelen',
+      pdfAyuda:
+        'Alles gebeurt op deze computer en er wordt altijd een nieuw bestand gemaakt: originelen blijven onaangeroerd.',
+      unir: "Pdf's samenvoegen",
+      unirAyuda: "Voegt meerdere pdf's samen tot één, in de volgorde van de lijst.",
+      dividir: 'Pdf splitsen',
+      dividirAyuda: "Splitst een pdf op pagina's of bereiken; meerdere delen komen in een .zip.",
+      comprimir: 'Pdf comprimeren',
+      comprimirAyuda:
+        'Slaat het lichter opnieuw op; wordt het niet kleiner, dan ontstaat er niets.',
+      rotar: 'Pdf roteren',
+      rotarAyuda: "Roteert alle pagina's of alleen de opgegeven.",
+      agregarPdf: "Pdf's toevoegen",
+      subir: 'Omhoog',
+      bajar: 'Omlaag',
+      paginas: "Pagina's (optioneel)",
+      paginasAyuda: "Bijvoorbeeld 1-3, 5. Leeg: alle pagina's (bij Splitsen één deel per pagina).",
+      grados: 'Rotatie',
+      unirBoton: 'Samenvoegen en opslaan…',
+      dividirBoton: 'Splitsen en opslaan…',
+      rotarBoton: 'Roteren en opslaan…',
+      motorTitulo: 'LibreOffice-engine (optioneel)',
+      motorSistema: 'Het op deze computer geïnstalleerde LibreOffice wordt gebruikt.',
+      motorPropio: (v: string) =>
+        `Het door WolfCore Dev gedownloade LibreOffice wordt gebruikt (${v}).`,
+      motorNinguno:
+        'Er is geen LibreOffice-engine: alleen de conversies die WolfCore Dev zelf doet zijn beschikbaar.',
+      motorAyuda:
+        'Zonder engine converteert WolfCore Dev zelf: Word naar HTML, Markdown en tekst; Excel en CSV onderling; Markdown en HTML naar pdf; pdf naar tekst, JPG en PNG; en afbeeldingen onderling. Met LibreOffice komen erbij: Word naar pdf en ODT, Excel naar pdf, ODS en HTML, PowerPoint naar pdf, ODS naar Excel, pdf en CSV, en pdf naar Word (de opmaak kan veranderen).',
+      motorOficial:
+        'De officiële MSI van The Document Foundation wordt gedownload, de SHA-256-vingerafdruk wordt gecontroleerd en het wordt uitgepakt zonder te installeren (zonder beheerder).',
+      motorDescargar: (mb: number) => `LibreOffice downloaden (${mb} MB)`,
+      motorDescargando: 'Downloaden en voorbereiden… dit kan enkele minuten duren.',
+      motorQuitar: 'Gedownloade engine verwijderen',
+      motorListo: 'LibreOffice is klaar om te converteren.',
+      motorQuitado: 'Engine verwijderd.',
+      cuadriculaGrados90: '90° rechtsom',
+      cuadriculaGrados180: '180°',
+      cuadriculaGrados270: '90° linksom',
       avisoLibreOfficeResumen: 'Deze conversie gebruikt het al geïnstalleerde LibreOffice',
     },
     bom: {

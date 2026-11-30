@@ -195,7 +195,7 @@ describe('supervisor del proceso de trabajo', () => {
         op: 'mdAHtml',
         datos: new TextEncoder().encode('# hola'),
         para: 'html',
-        rutas: { mammoth: '', exceljs: '', pdflib: '', pdfjs: '' },
+        rutas: { mammoth: '', exceljs: '', pdflib: '', pdfjs: '', canvas: '' },
         lim: {} as never,
       },
       { plazoMs: 1000 },

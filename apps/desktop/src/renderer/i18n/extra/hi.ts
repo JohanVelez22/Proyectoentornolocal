@@ -46,6 +46,8 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'conversor.rango_invalido': 'दिए गए पेज मान्य नहीं हैं: दस्तावेज़ के भीतर की संख्याएँ दें, जैसे 1-3, 5।',
+      'conversor.pocos_pdf': 'जोड़ने के लिए 2 से 50 PDF चाहिए।',
       'herramientas.fuente_no_es_tuya':
         'यह फ़ॉन्ट आपके उपयोगकर्ता के लिए इंस्टॉल नहीं है: केवल उपयोगकर्ता फ़ॉन्ट हटाए जा सकते हैं।',
       'plantillas.sin_archivos':
@@ -1002,6 +1004,49 @@ export const hiExtra: TextosParciales = {
       hayBloque: 'इस प्रोफ़ाइल में WolfCore Dev का ब्लॉक पहले से है।',
     },
     conversor: {
+      motorAyudaResumen: 'WolfCore Dev खुद क्या बदलता है और LibreOffice क्या जोड़ता है',
+      necesitaMotor: 'LibreOffice चाहिए',
+      aproximada: 'लेआउट बदल सकता है',
+      variasPaginas: 'कई पेज वाला PDF .zip के रूप में सहेजा जाता है, जिसमें हर पेज की एक छवि होती है।',
+      avisoMotor:
+        'इस रूपांतरण के लिए LibreOffice चाहिए। इसे नीचे डाउनलोड करें (वैकल्पिक इंजन) या कोई और रूपांतरण चुनें।',
+      cancelar: 'रूपांतरण रद्द करें',
+      pdfTitulo: 'PDF टूल',
+      pdfAyuda: 'सब कुछ इसी कंप्यूटर पर होता है और हमेशा नई फ़ाइल बनती है: मूल फ़ाइलों को छुआ नहीं जाता।',
+      unir: 'PDF जोड़ें',
+      unirAyuda: 'कई PDF को सूची के क्रम में एक में जोड़ता है।',
+      dividir: 'PDF बाँटें',
+      dividirAyuda: 'PDF को पेज या रेंज के अनुसार बाँटता है; कई हिस्से हों तो .zip में आते हैं।',
+      comprimir: 'PDF संपीड़ित करें',
+      comprimirAyuda: 'इसे हल्का करके दोबारा सहेजता है; अगर वज़न कम न हो तो कुछ नहीं बनाता।',
+      rotar: 'PDF घुमाएँ',
+      rotarAyuda: 'सभी पेज या केवल बताए गए पेज घुमाता है।',
+      agregarPdf: 'PDF जोड़ें',
+      subir: 'ऊपर',
+      bajar: 'नीचे',
+      paginas: 'पेज (वैकल्पिक)',
+      paginasAyuda: 'जैसे 1-3, 5। खाली: सभी पेज (बाँटने में हर पेज का एक हिस्सा)।',
+      grados: 'घुमाव',
+      unirBoton: 'जोड़ें और सहेजें…',
+      dividirBoton: 'बाँटें और सहेजें…',
+      rotarBoton: 'घुमाएँ और सहेजें…',
+      motorTitulo: 'LibreOffice इंजन (वैकल्पिक)',
+      motorSistema: 'इस कंप्यूटर पर इंस्टॉल LibreOffice का उपयोग हो रहा है।',
+      motorPropio: (v: string) =>
+        `WolfCore Dev द्वारा डाउनलोड किया गया LibreOffice (${v}) उपयोग हो रहा है।`,
+      motorNinguno: 'LibreOffice इंजन नहीं है: केवल वही रूपांतरण उपलब्ध हैं जो WolfCore Dev खुद करता है।',
+      motorAyuda:
+        'इंजन के बिना WolfCore Dev खुद ये करता है: Word से HTML, Markdown और टेक्स्ट; Excel और CSV आपस में; Markdown और HTML से PDF; PDF से टेक्स्ट, JPG और PNG; और छवियाँ आपस में। LibreOffice के साथ ये जुड़ते हैं: Word से PDF और ODT, Excel से PDF, ODS और HTML, PowerPoint से PDF, ODS से Excel, PDF और CSV, और PDF से Word (लेआउट बदल सकता है)।',
+      motorOficial:
+        'The Document Foundation का आधिकारिक MSI डाउनलोड होता है, उसका SHA-256 फ़िंगरप्रिंट जाँचा जाता है और उसे इंस्टॉल किए बिना खोला जाता है (एडमिनिस्ट्रेटर नहीं चाहिए)।',
+      motorDescargar: (mb: number) => `LibreOffice डाउनलोड करें (${mb} MB)`,
+      motorDescargando: 'डाउनलोड और तैयारी हो रही है… इसमें कई मिनट लग सकते हैं।',
+      motorQuitar: 'डाउनलोड किया इंजन हटाएँ',
+      motorListo: 'LibreOffice रूपांतरण के लिए तैयार है।',
+      motorQuitado: 'इंजन हटा दिया गया।',
+      cuadriculaGrados90: 'दाएँ 90°',
+      cuadriculaGrados180: '180°',
+      cuadriculaGrados270: 'बाएँ 90°',
       avisoLibreOfficeResumen: 'यह रूपांतरण पहले से इंस्टॉल LibreOffice का उपयोग करता है',
     },
     bom: {

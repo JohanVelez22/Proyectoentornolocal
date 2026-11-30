@@ -47,6 +47,9 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'conversor.rango_invalido':
+        'Halaman yang dimasukkan tidak valid: gunakan nomor di dalam dokumen, misalnya 1-3, 5.',
+      'conversor.pocos_pdf': 'Diperlukan 2 sampai 50 PDF untuk digabung.',
       'herramientas.fuente_no_es_tuya':
         'Font itu tidak terpasang untuk pengguna Anda: hanya font pengguna yang dapat dihapus.',
       'plantillas.sin_archivos':
@@ -1043,6 +1046,50 @@ export const idExtra: TextosParciales = {
       hayBloque: 'Profil ini sudah memiliki blok WolfCore Dev.',
     },
     conversor: {
+      motorAyudaResumen: 'Yang dikonversi WolfCore Dev sendiri dan tambahan dari LibreOffice',
+      necesitaMotor: 'Perlu LibreOffice',
+      aproximada: 'Tata letak bisa berubah',
+      variasPaginas: 'PDF multi-halaman disimpan sebagai .zip dengan satu gambar per halaman.',
+      avisoMotor:
+        'Konversi ini memerlukan LibreOffice. Unduh di bawah (mesin opsional) atau pilih konversi lain.',
+      cancelar: 'Batalkan konversi',
+      pdfTitulo: 'Alat PDF',
+      pdfAyuda:
+        'Semua dilakukan di komputer ini dan selalu dibuat berkas baru: berkas asli tidak disentuh.',
+      unir: 'Gabung PDF',
+      unirAyuda: 'Menggabungkan beberapa PDF menjadi satu, sesuai urutan daftar.',
+      dividir: 'Pisah PDF',
+      dividirAyuda: 'Memisah PDF per halaman atau rentang; beberapa bagian dimasukkan ke .zip.',
+      comprimir: 'Kompres PDF',
+      comprimirAyuda: 'Menyimpan ulang lebih ringan; jika tidak mengecil, tidak membuat apa pun.',
+      rotar: 'Putar PDF',
+      rotarAyuda: 'Memutar semua halaman atau hanya yang Anda sebutkan.',
+      agregarPdf: 'Tambah PDF',
+      subir: 'Naik',
+      bajar: 'Turun',
+      paginas: 'Halaman (opsional)',
+      paginasAyuda: 'Misalnya 1-3, 5. Kosong: semua halaman (pada Pisah, satu bagian per halaman).',
+      grados: 'Rotasi',
+      unirBoton: 'Gabung dan simpan…',
+      dividirBoton: 'Pisah dan simpan…',
+      rotarBoton: 'Putar dan simpan…',
+      motorTitulo: 'Mesin LibreOffice (opsional)',
+      motorSistema: 'Menggunakan LibreOffice yang terpasang di komputer ini.',
+      motorPropio: (v: string) => `Menggunakan LibreOffice yang diunduh WolfCore Dev (${v}).`,
+      motorNinguno:
+        'Tidak ada mesin LibreOffice: hanya konversi yang dilakukan WolfCore Dev sendiri yang tersedia.',
+      motorAyuda:
+        'Tanpa mesin, WolfCore Dev mengonversi sendiri: Word ke HTML, Markdown, dan teks; Excel dan CSV saling; Markdown dan HTML ke PDF; PDF ke teks, JPG, dan PNG; serta gambar saling. Dengan LibreOffice ditambah: Word ke PDF dan ODT, Excel ke PDF, ODS, dan HTML, PowerPoint ke PDF, ODS ke Excel, PDF, dan CSV, serta PDF ke Word (tata letak bisa berubah).',
+      motorOficial:
+        'MSI resmi dari The Document Foundation diunduh, sidik jari SHA-256-nya diverifikasi, lalu diekstrak tanpa dipasang (tanpa administrator).',
+      motorDescargar: (mb: number) => `Unduh LibreOffice (${mb} MB)`,
+      motorDescargando: 'Mengunduh dan menyiapkan… bisa memakan beberapa menit.',
+      motorQuitar: 'Hapus mesin yang diunduh',
+      motorListo: 'LibreOffice siap mengonversi.',
+      motorQuitado: 'Mesin dihapus.',
+      cuadriculaGrados90: '90° ke kanan',
+      cuadriculaGrados180: '180°',
+      cuadriculaGrados270: '90° ke kiri',
       avisoLibreOfficeResumen: 'Konversi ini memakai LibreOffice yang sudah terpasang',
     },
     bom: {

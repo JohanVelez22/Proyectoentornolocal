@@ -48,6 +48,9 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'conversor.rango_invalido':
+        'Girilen sayfalar geçerli değil: belge içindeki sayıları kullanın, örneğin 1-3, 5.',
+      'conversor.pocos_pdf': 'Birleştirmek için 2 ile 50 arasında PDF gerekir.',
       'herramientas.fuente_no_es_tuya':
         'Bu yazı tipi kullanıcınız için yüklü değil: yalnızca kullanıcı yazı tipleri kaldırılabilir.',
       'plantillas.sin_archivos':
@@ -1048,6 +1051,51 @@ export const trExtra: TextosParciales = {
       hayBloque: 'Bu profilde zaten WolfCore Dev bloğu var.',
     },
     conversor: {
+      motorAyudaResumen: "WolfCore Dev'in kendi yaptıkları ve LibreOffice'in eklediği",
+      necesitaMotor: 'LibreOffice gerekir',
+      aproximada: 'Düzen değişebilir',
+      variasPaginas: 'Çok sayfalı bir PDF, sayfa başına bir görüntü içeren .zip olarak kaydedilir.',
+      avisoMotor:
+        'Bu dönüştürme için LibreOffice gerekir. Aşağıdan indirin (isteğe bağlı motor) veya başka bir dönüştürme seçin.',
+      cancelar: 'Dönüştürmeyi iptal et',
+      pdfTitulo: 'PDF araçları',
+      pdfAyuda:
+        'Her şey bu bilgisayarda yapılır ve her zaman yeni bir dosya oluşturulur: orijinallere dokunulmaz.',
+      unir: 'PDF birleştir',
+      unirAyuda: "Birden çok PDF'yi liste sırasıyla tek dosyada birleştirir.",
+      dividir: 'PDF böl',
+      dividirAyuda: "PDF'yi sayfa veya aralığa göre böler; birden çok parça .zip içinde gelir.",
+      comprimir: 'PDF sıkıştır',
+      comprimirAyuda:
+        'Daha hafif olarak yeniden kaydeder; daha küçük olmazsa hiçbir şey oluşturmaz.',
+      rotar: 'PDF döndür',
+      rotarAyuda: 'Tüm sayfaları veya yalnızca belirttiklerinizi döndürür.',
+      agregarPdf: 'PDF ekle',
+      subir: 'Yukarı',
+      bajar: 'Aşağı',
+      paginas: 'Sayfalar (isteğe bağlı)',
+      paginasAyuda: "Örneğin 1-3, 5. Boş: tüm sayfalar (Böl'de sayfa başına bir parça).",
+      grados: 'Döndürme',
+      unirBoton: 'Birleştir ve kaydet…',
+      dividirBoton: 'Böl ve kaydet…',
+      rotarBoton: 'Döndür ve kaydet…',
+      motorTitulo: 'LibreOffice motoru (isteğe bağlı)',
+      motorSistema: 'Bu bilgisayarda kurulu LibreOffice kullanılıyor.',
+      motorPropio: (v: string) => `WolfCore Dev'in indirdiği LibreOffice kullanılıyor (${v}).`,
+      motorNinguno:
+        "LibreOffice motoru yok: yalnızca WolfCore Dev'in kendi yaptığı dönüştürmeler var.",
+      motorAyuda:
+        "Motor olmadan WolfCore Dev kendi başına şunları yapar: Word'den HTML, Markdown ve metne; Excel ile CSV arasında; Markdown ve HTML'den PDF'ye; PDF'den metin, JPG ve PNG'ye; görüntüler arasında. LibreOffice ile şunlar eklenir: Word'den PDF ve ODT'ye, Excel'den PDF, ODS ve HTML'ye, PowerPoint'ten PDF'ye, ODS'den Excel, PDF ve CSV'ye, PDF'den Word'e (düzen değişebilir).",
+      motorOficial:
+        "The Document Foundation'ın resmî MSI dosyası indirilir, SHA-256 parmak izi doğrulanır ve kurulmadan açılır (yönetici gerekmez).",
+      motorDescargar: (mb: number) => `LibreOffice'i indir (${mb} MB)`,
+      motorDescargando: 'İndiriliyor ve hazırlanıyor… birkaç dakika sürebilir.',
+      motorQuitar: 'İndirilen motoru kaldır',
+      motorListo: 'LibreOffice dönüştürmeye hazır.',
+      motorQuitado: 'Motor kaldırıldı.',
+      cuadriculaGrados90: '90° sağa',
+      cuadriculaGrados180: '180°',
+      cuadriculaGrados270: '90° sola',
       avisoLibreOfficeResumen: 'Bu dönüştürme, kurulu olan LibreOffice’i kullanır',
     },
     bom: {
