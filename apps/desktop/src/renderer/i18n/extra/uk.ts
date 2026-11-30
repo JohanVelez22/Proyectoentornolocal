@@ -55,6 +55,10 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'proyectos.paso_generar_no_omitible':
+        'Кроки, що створюють проєкт офіційною командою, не можна пропустити.',
+      'proyectos.sin_venv':
+        'Відсутнє віртуальне середовище .venv: спочатку виконайте «Створити віртуальне середовище».',
       'ia.reglas_bloque_alterado':
         'Блок WolfCore Dev (між його мітками) не можна змінювати, видаляти чи додавати звідси: редагуйте лише те, що поза ним.',
       'ia.reglas_secreto':

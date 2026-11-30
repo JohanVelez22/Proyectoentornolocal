@@ -45,6 +45,10 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'proyectos.paso_generar_no_omitible':
+        '公式コマンドでプロジェクトを作成する手順はスキップできません。',
+      'proyectos.sin_venv':
+        '.venv 仮想環境がありません。先に「仮想環境を作成」を実行してください。',
       'ia.reglas_bloque_alterado':
         'WolfCore Dev のブロック（マーカーの間）はここから変更・削除・追加できません。外側だけを編集してください。',
       'ia.reglas_secreto':

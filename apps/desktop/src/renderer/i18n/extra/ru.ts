@@ -55,6 +55,10 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'proyectos.paso_generar_no_omitible':
+        'Шаги, создающие проект официальной командой, нельзя пропустить.',
+      'proyectos.sin_venv':
+        'Отсутствует виртуальное окружение .venv: сначала выполните «Создать виртуальное окружение».',
       'ia.reglas_bloque_alterado':
         'Блок WolfCore Dev (между его метками) нельзя менять, удалять или добавлять отсюда: редактируйте только то, что вне его.',
       'ia.reglas_secreto':

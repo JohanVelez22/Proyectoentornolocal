@@ -50,6 +50,10 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'proyectos.paso_generar_no_omitible':
+        'Die Schritte, die das Projekt mit dem offiziellen Befehl erstellen, können nicht übersprungen werden.',
+      'proyectos.sin_venv':
+        'Die virtuelle Umgebung .venv fehlt: Führen Sie zuerst „Virtuelle Umgebung erstellen“ aus.',
       'ia.reglas_bloque_alterado':
         'Der WolfCore-Dev-Block (zwischen seinen Markierungen) kann hier weder geändert noch entfernt oder hinzugefügt werden: Bearbeiten Sie nur, was außerhalb liegt.',
       'ia.reglas_secreto':

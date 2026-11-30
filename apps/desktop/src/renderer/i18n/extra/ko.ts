@@ -44,6 +44,9 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'proyectos.paso_generar_no_omitible':
+        '공식 명령으로 프로젝트를 만드는 단계는 건너뛸 수 없습니다.',
+      'proyectos.sin_venv': '.venv 가상 환경이 없습니다. 먼저 “가상 환경 만들기”를 실행하세요.',
       'ia.reglas_bloque_alterado':
         'WolfCore Dev 블록(표시 사이)은 여기서 바꾸거나 지우거나 추가할 수 없습니다. 그 바깥만 편집하세요.',
       'ia.reglas_secreto':

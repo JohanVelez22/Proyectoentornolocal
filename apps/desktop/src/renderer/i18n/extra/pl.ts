@@ -55,6 +55,10 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'proyectos.paso_generar_no_omitible':
+        'Kroków tworzących projekt oficjalnym poleceniem nie można pominąć.',
+      'proyectos.sin_venv':
+        'Brak środowiska wirtualnego .venv: najpierw uruchom „Utwórz środowisko wirtualne”.',
       'ia.reglas_bloque_alterado':
         'Blok WolfCore Dev (między jego znacznikami) nie może być stąd zmieniany, usuwany ani dodawany: edytuj tylko to, co jest poza nim.',
       'ia.reglas_secreto':

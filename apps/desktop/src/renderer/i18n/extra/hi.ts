@@ -46,6 +46,8 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'proyectos.paso_generar_no_omitible': 'आधिकारिक कमांड से प्रोजेक्ट बनाने वाले चरण छोड़े नहीं जा सकते।',
+      'proyectos.sin_venv': '.venv वर्चुअल एनवायरनमेंट नहीं मिला: पहले “वर्चुअल एनवायरनमेंट बनाएँ” चलाएँ।',
       'ia.reglas_bloque_alterado':
         'WolfCore Dev का ब्लॉक (उसके चिह्नों के बीच) यहाँ से बदला, हटाया या जोड़ा नहीं जा सकता: केवल उसके बाहर का हिस्सा संपादित करें।',
       'ia.reglas_secreto':

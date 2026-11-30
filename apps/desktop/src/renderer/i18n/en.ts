@@ -101,6 +101,10 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'proyectos.paso_generar_no_omitible':
+        'The steps that create the project with the official command cannot be skipped.',
+      'proyectos.sin_venv':
+        'The .venv virtual environment is missing: run “Create the virtual environment” first.',
       'ia.reglas_bloque_alterado':
         'The WolfCore Dev block (between its marks) cannot be changed, removed or added from here: edit only what is outside it.',
       'ia.reglas_secreto':

@@ -106,6 +106,10 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'proyectos.paso_generar_no_omitible':
+        'Les étapes qui créent le projet avec la commande officielle ne peuvent pas être ignorées.',
+      'proyectos.sin_venv':
+        'L’environnement virtuel .venv est absent : exécutez d’abord « Créer l’environnement virtuel ».',
       'ia.reglas_bloque_alterado':
         'Le bloc WolfCore Dev (entre ses marques) ne peut être ni modifié, ni supprimé, ni ajouté d’ici : modifiez seulement ce qui est en dehors.',
       'ia.reglas_secreto':

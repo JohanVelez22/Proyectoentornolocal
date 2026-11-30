@@ -50,6 +50,10 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'proyectos.paso_generar_no_omitible':
+        'De stappen die het project met het officiële commando aanmaken, kunnen niet worden overgeslagen.',
+      'proyectos.sin_venv':
+        'De virtuele omgeving .venv ontbreekt: voer eerst ‘Virtuele omgeving maken’ uit.',
       'ia.reglas_bloque_alterado':
         'Het WolfCore Dev-blok (tussen zijn markeringen) kan hier niet worden gewijzigd, verwijderd of toegevoegd: bewerk alleen wat erbuiten staat.',
       'ia.reglas_secreto':

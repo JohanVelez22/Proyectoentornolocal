@@ -49,6 +49,10 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'proyectos.paso_generar_no_omitible':
+        'I passaggi che creano il progetto con il comando ufficiale non possono essere saltati.',
+      'proyectos.sin_venv':
+        'Manca l’ambiente virtuale .venv: esegua prima «Crea l’ambiente virtuale».',
       'ia.reglas_bloque_alterado':
         'Il blocco di WolfCore Dev (tra i suoi segnaposto) non si può cambiare, togliere né aggiungere da qui: modifica solo ciò che sta fuori.',
       'ia.reglas_secreto':

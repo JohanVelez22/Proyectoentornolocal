@@ -48,6 +48,9 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'proyectos.paso_generar_no_omitible': 'Projeyi resmî komutla oluşturan adımlar atlanamaz.',
+      'proyectos.sin_venv':
+        '.venv sanal ortamı yok: önce “Sanal ortamı oluştur” adımını çalıştırın.',
       'ia.reglas_bloque_alterado':
         'WolfCore Dev bloğu (işaretleri arasındaki) buradan değiştirilemez, kaldırılamaz veya eklenemez: yalnızca dışındakini düzenleyin.',
       'ia.reglas_secreto':

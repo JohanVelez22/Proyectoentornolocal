@@ -47,6 +47,10 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'proyectos.paso_generar_no_omitible':
+        'Langkah yang membuat proyek dengan perintah resmi tidak dapat dilewati.',
+      'proyectos.sin_venv':
+        'Lingkungan virtual .venv tidak ada: jalankan dulu “Buat lingkungan virtual”.',
       'ia.reglas_bloque_alterado':
         'Blok WolfCore Dev (di antara penandanya) tidak dapat diubah, dihapus, atau ditambahkan dari sini: edit hanya yang di luarnya.',
       'ia.reglas_secreto':

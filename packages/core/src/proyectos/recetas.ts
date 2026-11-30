@@ -376,7 +376,10 @@ export const MENSAJE_NO_OMITIBLE = 'El paso "Crear el sitio" no se puede omitir.
 export const PASOS_SOLO_CREACION: readonly TipoPaso[] = PASOS_SOLO_GENERADOR;
 
 /** Pasos sin los que no queda proyecto: no se omiten. */
-const PASOS_NO_OMITIBLES: readonly TipoPaso[] = ['sitio-crear'];
+const PASOS_NO_OMITIBLES: readonly TipoPaso[] = ['sitio-crear', 'generar-con-comando'];
+
+export const MENSAJE_GENERAR_NO_OMITIBLE =
+  'Los pasos que crean el proyecto con el comando oficial no se pueden omitir.';
 
 export interface DepsRecetas {
   rutas: Rutas;
@@ -580,6 +583,9 @@ export class EjecutorRecetas {
         aCorrer = [indice(op.soloPaso)];
       } else if (op.desde !== undefined || omitirId !== null) {
         const aOmitir = omitirId !== null ? receta[indice(omitirId)]! : null;
+        if (aOmitir?.tipo === 'generar-con-comando') {
+          throw new ErrorWolf('proyectos.paso_generar_no_omitible', MENSAJE_GENERAR_NO_OMITIBLE);
+        }
         if (aOmitir && PASOS_NO_OMITIBLES.includes(aOmitir.tipo)) {
           throw new ErrorWolf('proyectos.paso_no_omitible', MENSAJE_NO_OMITIBLE);
         }
@@ -591,6 +597,18 @@ export class EjecutorRecetas {
           );
         }
         const inicio = op.desde !== undefined ? indice(op.desde) : indice(omitirId!) + 1;
+        // Saltarse a la fuerza un paso de generar (seguir «desde» más adelante) tampoco vale: el
+        // primero que se ejecutara ya no comprobaría la carpeta vacía.
+        if (
+          pasos
+            .slice(0, inicio)
+            .some(
+              (p) =>
+                p.tipo === 'generar-con-comando' && p.estado !== 'listo' && p.estado !== 'omitido',
+            )
+        ) {
+          throw new ErrorWolf('proyectos.paso_generar_no_omitible', MENSAJE_GENERAR_NO_OMITIBLE);
+        }
         pasos.slice(0, inicio).forEach((p, i) => {
           if (p.id === omitirId || (p.estado !== 'listo' && p.estado !== 'omitido')) {
             p.estado = 'omitido';

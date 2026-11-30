@@ -398,6 +398,8 @@ export const PARAMETROS_ERROR = {
   'proyectos.no_confiado': [],
   'proyectos.receta_en_curso': [],
   'proyectos.paso_no_omitible': [],
+  'proyectos.paso_generar_no_omitible': [],
+  'proyectos.sin_venv': [],
   // workspaces de arranque (D28)
   'workspaces.no_existe': [],
   'workspaces.invalido': [],
