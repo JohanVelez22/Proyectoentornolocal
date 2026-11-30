@@ -44,14 +44,17 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
-      'telegram.token_invalido': '这段文字不像 Telegram 令牌。它应类似 123456789:AAH…（由 @BotFather 提供）。',
-      'telegram.token_rechazado': 'Telegram 不接受该令牌。请确认已完整复制，或向 @BotFather 申请新的令牌。',
+      'telegram.token_invalido':
+        '这段文字不像 Telegram 令牌。它应类似 123456789:AAH…（由 @BotFather 提供）。',
+      'telegram.token_rechazado':
+        'Telegram 不接受该令牌。请确认已完整复制，或向 @BotFather 申请新的令牌。',
       'telegram.sin_token': '请先保存机器人的令牌。',
       'telegram.sin_red': '无法连接到 Telegram。请检查您的网络连接。',
       'telegram.plazo': 'Telegram 响应超时。请重试。',
       'telegram.respuesta_rara': 'Telegram 返回了意外的内容（代码 {estado}）。',
       'telegram.limite': 'Telegram 要求等待 {segundos} 秒后再继续。',
-      'telegram.conflicto': '另一个程序正在读取此机器人的消息（或存在已启用的 Webhook）。请为 WolfCore Dev 单独使用一个机器人。',
+      'telegram.conflicto':
+        '另一个程序正在读取此机器人的消息（或存在已启用的 Webhook）。请为 WolfCore Dev 单独使用一个机器人。',
       'telegram.sin_confirmar': '请先在对话框中确认该操作，然后再继续。',
       'telegram.chat_no_pendiente': '该聊天已不在待处理列表中。请让对方再次向机器人发送 /start。',
       'telegram.ya_vinculado': '已经绑定了一个聊天。请先解除绑定，再批准另一个。',

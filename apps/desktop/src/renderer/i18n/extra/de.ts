@@ -50,17 +50,23 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
-      'telegram.token_invalido': 'Dieser Text sieht nicht wie ein Telegram-Token aus. Er muss so aussehen: 123456789:AAH… (von @BotFather).',
-      'telegram.token_rechazado': 'Telegram akzeptiert dieses Token nicht. Prüfen Sie, ob es vollständig kopiert wurde, oder fordern Sie bei @BotFather ein neues an.',
+      'telegram.token_invalido':
+        'Dieser Text sieht nicht wie ein Telegram-Token aus. Er muss so aussehen: 123456789:AAH… (von @BotFather).',
+      'telegram.token_rechazado':
+        'Telegram akzeptiert dieses Token nicht. Prüfen Sie, ob es vollständig kopiert wurde, oder fordern Sie bei @BotFather ein neues an.',
       'telegram.sin_token': 'Speichern Sie zuerst das Token des Bots.',
-      'telegram.sin_red': 'Verbindung zu Telegram nicht möglich. Prüfen Sie Ihre Internetverbindung.',
+      'telegram.sin_red':
+        'Verbindung zu Telegram nicht möglich. Prüfen Sie Ihre Internetverbindung.',
       'telegram.plazo': 'Telegram hat nicht rechtzeitig geantwortet. Versuchen Sie es erneut.',
       'telegram.respuesta_rara': 'Telegram hat etwas Unerwartetes geantwortet (Code {estado}).',
       'telegram.limite': 'Telegram bittet, {segundos} Sekunden zu warten, bevor es weitergeht.',
-      'telegram.conflicto': 'Ein anderes Programm liest die Nachrichten dieses Bots (oder ein Webhook ist aktiv). Verwenden Sie einen Bot nur für WolfCore Dev.',
+      'telegram.conflicto':
+        'Ein anderes Programm liest die Nachrichten dieses Bots (oder ein Webhook ist aktiv). Verwenden Sie einen Bot nur für WolfCore Dev.',
       'telegram.sin_confirmar': 'Bestätigen Sie die Aktion im Dialog, bevor Sie fortfahren.',
-      'telegram.chat_no_pendiente': 'Dieser Chat ist nicht mehr in der Warteliste. Bitten Sie darum, dem Bot erneut /start zu senden.',
-      'telegram.ya_vinculado': 'Es ist bereits ein Chat verknüpft. Trennen Sie ihn, bevor Sie einen anderen freigeben.',
+      'telegram.chat_no_pendiente':
+        'Dieser Chat ist nicht mehr in der Warteliste. Bitten Sie darum, dem Bot erneut /start zu senden.',
+      'telegram.ya_vinculado':
+        'Es ist bereits ein Chat verknüpft. Trennen Sie ihn, bevor Sie einen anderen freigeben.',
       'telegram.argumento_invalido': 'Ungültiges Argument: {campo}.',
       'wsl.sin_confirmar': 'Bestätigen Sie die Aktion im Dialog, bevor Sie fortfahren.',
       'wsl.virtualizacion_apagada':

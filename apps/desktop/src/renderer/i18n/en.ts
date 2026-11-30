@@ -101,16 +101,20 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
-      'telegram.token_invalido': 'That text does not look like a Telegram token. It should look like 123456789:AAH… (given by @BotFather).',
-      'telegram.token_rechazado': 'Telegram does not accept that token. Check that you copied all of it or ask @BotFather for a new one.',
+      'telegram.token_invalido':
+        'That text does not look like a Telegram token. It should look like 123456789:AAH… (given by @BotFather).',
+      'telegram.token_rechazado':
+        'Telegram does not accept that token. Check that you copied all of it or ask @BotFather for a new one.',
       'telegram.sin_token': 'Save the bot token first.',
       'telegram.sin_red': 'Could not connect to Telegram. Check your internet connection.',
       'telegram.plazo': 'Telegram did not respond in time. Try again.',
       'telegram.respuesta_rara': 'Telegram replied with something unexpected (code {estado}).',
       'telegram.limite': 'Telegram asks you to wait {segundos} seconds before continuing.',
-      'telegram.conflicto': 'Another program is reading this bot’s messages (or it has an active webhook). Use a bot only for WolfCore Dev.',
+      'telegram.conflicto':
+        'Another program is reading this bot’s messages (or it has an active webhook). Use a bot only for WolfCore Dev.',
       'telegram.sin_confirmar': 'Confirm the action in the dialog before continuing.',
-      'telegram.chat_no_pendiente': 'That chat is no longer in the pending list. Ask them to send /start to the bot again.',
+      'telegram.chat_no_pendiente':
+        'That chat is no longer in the pending list. Ask them to send /start to the bot again.',
       'telegram.ya_vinculado': 'A chat is already linked. Unlink it before approving another.',
       'telegram.argumento_invalido': 'Invalid argument: {campo}.',
       'wsl.sin_confirmar': 'Confirm the action in the dialog before continuing.',

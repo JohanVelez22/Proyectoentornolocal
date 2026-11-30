@@ -55,16 +55,20 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
-      'telegram.token_invalido': 'Этот текст не похож на токен Telegram. Он должен выглядеть так: 123456789:AAH… (его выдаёт @BotFather).',
-      'telegram.token_rechazado': 'Telegram не принимает этот токен. Проверьте, что он скопирован полностью, или запросите новый у @BotFather.',
+      'telegram.token_invalido':
+        'Этот текст не похож на токен Telegram. Он должен выглядеть так: 123456789:AAH… (его выдаёт @BotFather).',
+      'telegram.token_rechazado':
+        'Telegram не принимает этот токен. Проверьте, что он скопирован полностью, или запросите новый у @BotFather.',
       'telegram.sin_token': 'Сначала сохраните токен бота.',
       'telegram.sin_red': 'Не удалось подключиться к Telegram. Проверьте подключение к интернету.',
       'telegram.plazo': 'Telegram не ответил вовремя. Повторите попытку.',
       'telegram.respuesta_rara': 'Telegram ответил что-то неожиданное (код {estado}).',
       'telegram.limite': 'Telegram просит подождать {segundos} с, прежде чем продолжить.',
-      'telegram.conflicto': 'Другая программа читает сообщения этого бота (или активен вебхук). Используйте бота только для WolfCore Dev.',
+      'telegram.conflicto':
+        'Другая программа читает сообщения этого бота (или активен вебхук). Используйте бота только для WolfCore Dev.',
       'telegram.sin_confirmar': 'Подтвердите действие в диалоговом окне, прежде чем продолжить.',
-      'telegram.chat_no_pendiente': 'Этого чата больше нет в списке ожидающих. Попросите снова отправить боту /start.',
+      'telegram.chat_no_pendiente':
+        'Этого чата больше нет в списке ожидающих. Попросите снова отправить боту /start.',
       'telegram.ya_vinculado': 'Чат уже привязан. Отвяжите его, прежде чем одобрять другой.',
       'telegram.argumento_invalido': 'Недопустимый аргумент: {campo}.',
       'wsl.sin_confirmar': 'Подтвердите действие в диалоговом окне, прежде чем продолжить.',

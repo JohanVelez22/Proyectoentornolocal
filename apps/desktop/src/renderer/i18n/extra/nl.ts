@@ -50,17 +50,23 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
-      'telegram.token_invalido': 'Die tekst lijkt niet op een Telegram-token. Het moet er zo uitzien: 123456789:AAH… (van @BotFather).',
-      'telegram.token_rechazado': 'Telegram accepteert dit token niet. Controleer of je het helemaal hebt gekopieerd of vraag een nieuw aan bij @BotFather.',
+      'telegram.token_invalido':
+        'Die tekst lijkt niet op een Telegram-token. Het moet er zo uitzien: 123456789:AAH… (van @BotFather).',
+      'telegram.token_rechazado':
+        'Telegram accepteert dit token niet. Controleer of je het helemaal hebt gekopieerd of vraag een nieuw aan bij @BotFather.',
       'telegram.sin_token': 'Sla eerst het token van de bot op.',
-      'telegram.sin_red': 'Kan geen verbinding maken met Telegram. Controleer je internetverbinding.',
+      'telegram.sin_red':
+        'Kan geen verbinding maken met Telegram. Controleer je internetverbinding.',
       'telegram.plazo': 'Telegram reageerde niet op tijd. Probeer het opnieuw.',
       'telegram.respuesta_rara': 'Telegram gaf een onverwacht antwoord (code {estado}).',
       'telegram.limite': 'Telegram vraagt om {segundos} seconden te wachten voordat je verdergaat.',
-      'telegram.conflicto': 'Een ander programma leest de berichten van deze bot (of er is een webhook actief). Gebruik een bot alleen voor WolfCore Dev.',
+      'telegram.conflicto':
+        'Een ander programma leest de berichten van deze bot (of er is een webhook actief). Gebruik een bot alleen voor WolfCore Dev.',
       'telegram.sin_confirmar': 'Bevestig de actie in het dialoogvenster voordat u verdergaat.',
-      'telegram.chat_no_pendiente': 'Die chat staat niet meer in de lijst met wachtenden. Vraag om opnieuw /start naar de bot te sturen.',
-      'telegram.ya_vinculado': 'Er is al een chat gekoppeld. Ontkoppel die voordat je een andere goedkeurt.',
+      'telegram.chat_no_pendiente':
+        'Die chat staat niet meer in de lijst met wachtenden. Vraag om opnieuw /start naar de bot te sturen.',
+      'telegram.ya_vinculado':
+        'Er is al een chat gekoppeld. Ontkoppel die voordat je een andere goedkeurt.',
       'telegram.argumento_invalido': 'Ongeldig argument: {campo}.',
       'wsl.sin_confirmar': 'Bevestig de actie in het dialoogvenster voordat u verdergaat.',
       'wsl.virtualizacion_apagada':

@@ -44,17 +44,22 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
-      'telegram.token_invalido': '이 텍스트는 Telegram 토큰처럼 보이지 않습니다. 123456789:AAH… 형태여야 합니다(@BotFather가 제공).',
-      'telegram.token_rechazado': 'Telegram이 이 토큰을 받아들이지 않습니다. 전체를 복사했는지 확인하거나 @BotFather에게 새 토큰을 요청하십시오.',
+      'telegram.token_invalido':
+        '이 텍스트는 Telegram 토큰처럼 보이지 않습니다. 123456789:AAH… 형태여야 합니다(@BotFather가 제공).',
+      'telegram.token_rechazado':
+        'Telegram이 이 토큰을 받아들이지 않습니다. 전체를 복사했는지 확인하거나 @BotFather에게 새 토큰을 요청하십시오.',
       'telegram.sin_token': '먼저 봇 토큰을 저장하십시오.',
       'telegram.sin_red': 'Telegram에 연결할 수 없습니다. 인터넷 연결을 확인하십시오.',
       'telegram.plazo': 'Telegram이 제때 응답하지 않았습니다. 다시 시도하십시오.',
       'telegram.respuesta_rara': 'Telegram이 예상치 못한 응답을 보냈습니다(코드 {estado}).',
       'telegram.limite': 'Telegram이 계속하기 전에 {segundos}초 기다리라고 요청합니다.',
-      'telegram.conflicto': '다른 프로그램이 이 봇의 메시지를 읽고 있습니다(또는 웹훅이 활성화되어 있습니다). WolfCore Dev 전용 봇을 사용하십시오.',
+      'telegram.conflicto':
+        '다른 프로그램이 이 봇의 메시지를 읽고 있습니다(또는 웹훅이 활성화되어 있습니다). WolfCore Dev 전용 봇을 사용하십시오.',
       'telegram.sin_confirmar': '계속하기 전에 대화 상자에서 작업을 확인해 주십시오.',
-      'telegram.chat_no_pendiente': '해당 채팅은 더 이상 대기 목록에 없습니다. 봇에게 /start를 다시 보내도록 요청하십시오.',
-      'telegram.ya_vinculado': '이미 연결된 채팅이 있습니다. 다른 채팅을 승인하기 전에 연결을 해제하십시오.',
+      'telegram.chat_no_pendiente':
+        '해당 채팅은 더 이상 대기 목록에 없습니다. 봇에게 /start를 다시 보내도록 요청하십시오.',
+      'telegram.ya_vinculado':
+        '이미 연결된 채팅이 있습니다. 다른 채팅을 승인하기 전에 연결을 해제하십시오.',
       'telegram.argumento_invalido': '잘못된 인수: {campo}.',
       'wsl.sin_confirmar': '계속하기 전에 대화 상자에서 작업을 확인해 주십시오.',
       'wsl.virtualizacion_apagada':

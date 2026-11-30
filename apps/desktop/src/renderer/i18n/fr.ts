@@ -106,16 +106,21 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
-      'telegram.token_invalido': 'Ce texte ne ressemble pas à un jeton Telegram. Il doit ressembler à 123456789:AAH… (fourni par @BotFather).',
-      'telegram.token_rechazado': 'Telegram n’accepte pas ce jeton. Vérifiez qu’il est copié en entier ou demandez-en un nouveau à @BotFather.',
+      'telegram.token_invalido':
+        'Ce texte ne ressemble pas à un jeton Telegram. Il doit ressembler à 123456789:AAH… (fourni par @BotFather).',
+      'telegram.token_rechazado':
+        'Telegram n’accepte pas ce jeton. Vérifiez qu’il est copié en entier ou demandez-en un nouveau à @BotFather.',
       'telegram.sin_token': 'Enregistrez d’abord le jeton du bot.',
-      'telegram.sin_red': 'Impossible de se connecter à Telegram. Vérifiez votre connexion internet.',
+      'telegram.sin_red':
+        'Impossible de se connecter à Telegram. Vérifiez votre connexion internet.',
       'telegram.plazo': 'Telegram n’a pas répondu à temps. Réessayez.',
       'telegram.respuesta_rara': 'Telegram a répondu quelque chose d’inattendu (code {estado}).',
       'telegram.limite': 'Telegram demande d’attendre {segundos} secondes avant de continuer.',
-      'telegram.conflicto': 'Un autre programme lit les messages de ce bot (ou un webhook est actif). Utilisez un bot réservé à WolfCore Dev.',
+      'telegram.conflicto':
+        'Un autre programme lit les messages de ce bot (ou un webhook est actif). Utilisez un bot réservé à WolfCore Dev.',
       'telegram.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
-      'telegram.chat_no_pendiente': 'Ce chat n’est plus dans la liste d’attente. Demandez d’envoyer /start au bot à nouveau.',
+      'telegram.chat_no_pendiente':
+        'Ce chat n’est plus dans la liste d’attente. Demandez d’envoyer /start au bot à nouveau.',
       'telegram.ya_vinculado': 'Un chat est déjà lié. Déliez-le avant d’en approuver un autre.',
       'telegram.argumento_invalido': 'Argument non valide : {campo}.',
       'wsl.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',

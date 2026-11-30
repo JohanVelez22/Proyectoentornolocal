@@ -49,17 +49,23 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
-      'telegram.token_invalido': 'Questo testo non sembra un token di Telegram. Deve essere simile a 123456789:AAH… (fornito da @BotFather).',
-      'telegram.token_rechazado': 'Telegram non accetta questo token. Verifichi di averlo copiato per intero o ne chieda uno nuovo a @BotFather.',
+      'telegram.token_invalido':
+        'Questo testo non sembra un token di Telegram. Deve essere simile a 123456789:AAH… (fornito da @BotFather).',
+      'telegram.token_rechazado':
+        'Telegram non accetta questo token. Verifichi di averlo copiato per intero o ne chieda uno nuovo a @BotFather.',
       'telegram.sin_token': 'Salvi prima il token del bot.',
-      'telegram.sin_red': 'Impossibile connettersi a Telegram. Controlli la connessione a internet.',
+      'telegram.sin_red':
+        'Impossibile connettersi a Telegram. Controlli la connessione a internet.',
       'telegram.plazo': 'Telegram non ha risposto in tempo. Riprovi.',
       'telegram.respuesta_rara': 'Telegram ha risposto qualcosa di inatteso (codice {estado}).',
       'telegram.limite': 'Telegram chiede di attendere {segundos} secondi prima di continuare.',
-      'telegram.conflicto': 'Un altro programma sta leggendo i messaggi di questo bot (o c’è un webhook attivo). Usi un bot solo per WolfCore Dev.',
+      'telegram.conflicto':
+        'Un altro programma sta leggendo i messaggi di questo bot (o c’è un webhook attivo). Usi un bot solo per WolfCore Dev.',
       'telegram.sin_confirmar': 'Confermi l’azione nella finestra prima di continuare.',
-      'telegram.chat_no_pendiente': 'Quella chat non è più nell’elenco in attesa. Chieda di inviare di nuovo /start al bot.',
-      'telegram.ya_vinculado': 'Una chat è già collegata. La scolleghi prima di approvarne un’altra.',
+      'telegram.chat_no_pendiente':
+        'Quella chat non è più nell’elenco in attesa. Chieda di inviare di nuovo /start al bot.',
+      'telegram.ya_vinculado':
+        'Una chat è già collegata. La scolleghi prima di approvarne un’altra.',
       'telegram.argumento_invalido': 'Argomento non valido: {campo}.',
       'wsl.sin_confirmar': 'Confermi l’azione nella finestra prima di continuare.',
       'wsl.virtualizacion_apagada':
