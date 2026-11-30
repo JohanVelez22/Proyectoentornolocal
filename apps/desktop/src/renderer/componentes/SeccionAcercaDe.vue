@@ -116,7 +116,7 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
 <style scoped>
 .acerca-marca {
   display: flex;
-  gap: var(--wc-esp-4, 16px);
+  gap: var(--wc-esp-4);
   align-items: flex-start;
 }
 .acerca-cuerpo {
@@ -129,7 +129,7 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
   font-weight: 600;
 }
 .acerca-version {
-  margin: 2px 0 8px;
+  margin: 0 0 var(--wc-esp-2);
   font-size: var(--wc-texto-sm);
   opacity: 0.75;
 }
@@ -141,18 +141,18 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
   overflow-wrap: anywhere;
 }
 .subtitulo {
-  margin: 16px 0 6px;
-  font-size: var(--wc-texto-base, 14px);
+  margin: var(--wc-esp-4) 0 var(--wc-esp-1);
+  font-size: var(--wc-texto-md);
   font-weight: 600;
 }
 .seccion-notas {
-  margin: 8px 0 2px;
+  margin: var(--wc-esp-2) 0 0;
   font-size: var(--wc-texto-sm);
   opacity: 0.8;
 }
 .notas {
   margin: 0 0 8px;
-  padding-left: 20px;
+  padding-left: 1.25rem;
 }
 .anteriores {
   margin-top: 8px;
@@ -164,19 +164,19 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
   margin-top: 8px;
 }
 .lista-licencias {
-  max-height: 240px;
+  max-height: 15rem;
   margin: 8px 0 0;
   padding: 0;
   overflow: auto;
   list-style: none;
   border: 1px solid var(--n-border-color, rgba(128, 128, 128, 0.3));
-  border-radius: var(--wc-radio-aviso, 6px);
+  border-radius: var(--wc-radio-sm);
 }
 .lista-licencias li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 12px;
-  padding: 4px 10px;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-1) var(--wc-esp-3);
   font-size: var(--wc-texto-sm);
 }
 .lista-licencias li + li {
@@ -197,7 +197,7 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
 .enlaces {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-4);
 }
 </style>

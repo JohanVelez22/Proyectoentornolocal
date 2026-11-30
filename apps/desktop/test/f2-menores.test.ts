@@ -9,11 +9,11 @@ const fuente = (...r: string[]): string =>
 
 describe('menores de la auditoría (F2, idea 7): Acerca de, monoespaciado y Complementos', () => {
   it('M1: «Acerca de» pone el nombre y la versión en columna, con el nombre más grande', () => {
-    const v = fuente('vistas', 'Ajustes.vue');
-    expect(v).toMatch(/\.acerca\s*\{[^}]*flex-direction:\s*column/s);
-    expect(v).toMatch(/\.acerca\s*\{[^}]*align-items:\s*flex-start/s);
-    expect(v).toMatch(/\.acerca dt\s*\{[^}]*font-size:\s*var\(--wc-texto-lg\)/s);
-    expect(v).toMatch(/\.acerca dd\s*\{[^}]*font-size:\s*var\(--wc-texto-sm\)/s);
+    const v = fuente('componentes', 'SeccionAcercaDe.vue');
+    expect(v).toContain('class="acerca-cuerpo"');
+    expect(v).toMatch(/\.acerca-cuerpo\s*\{[^}]*flex:\s*1/s);
+    expect(v).toMatch(/\.acerca-nombre\s*\{[^}]*font-size:\s*var\(--wc-texto-lg\)/s);
+    expect(v).toMatch(/\.acerca-version\s*\{[^}]*font-size:\s*var\(--wc-texto-sm\)/s);
   });
 
   it('M5: «sin versión» no va en monoespaciado; solo los números de versión', () => {
