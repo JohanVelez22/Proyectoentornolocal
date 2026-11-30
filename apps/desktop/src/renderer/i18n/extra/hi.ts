@@ -46,6 +46,8 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'herramientas.tema_invalido':
+        'Oh My Posh थीम मान्य नहीं है या डाउनलोड के बाद बदल गई है। थीम फिर से डाउनलोड करें।',
       'herramientas.path_respaldo_distinto':
         'बैकअप दिखाए जाने के बाद बदल गया, इसलिए लागू नहीं हुआ। उसे दोबारा खोलकर जाँचें।',
       'herramientas.path_respaldo_ajeno':

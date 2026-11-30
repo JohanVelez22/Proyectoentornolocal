@@ -44,6 +44,8 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.tema_invalido':
+        'Oh My Posh 테마가 올바르지 않거나 다운로드한 뒤 변경되었습니다. 테마를 다시 내려받으세요.',
       'herramientas.path_respaldo_distinto':
         '백업이 표시된 후 변경되어 적용되지 않았습니다. 다시 열어 확인하세요.',
       'herramientas.path_respaldo_ajeno':

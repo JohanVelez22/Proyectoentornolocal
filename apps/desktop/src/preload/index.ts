@@ -634,9 +634,17 @@ const api: ApiEntorno = {
       invocar('herramientas.edicionCambiarAPro', confirmado, entiende),
     ohMyPoshEstado: () => invocar('herramientas.ohMyPoshEstado'),
     ohMyPoshInstalar: () => invocar('herramientas.ohMyPoshInstalar'),
-    ohMyPoshVista: (perfil, accion) => invocar('herramientas.ohMyPoshVista', perfil, accion),
-    ohMyPoshAplicar: (perfil, accion, huella, confirmado) =>
-      invocar('herramientas.ohMyPoshAplicar', perfil, accion, huella, confirmado),
+    ohMyPoshVista: (perfil, accion, tema) =>
+      tema === undefined
+        ? invocar('herramientas.ohMyPoshVista', perfil, accion)
+        : invocar('herramientas.ohMyPoshVista', perfil, accion, tema),
+    ohMyPoshTemas: () => invocar('herramientas.ohMyPoshTemas'),
+    ohMyPoshTemaVista: (id) => invocar('herramientas.ohMyPoshTemaVista', id),
+    ohMyPoshInstalarTemas: () => invocar('herramientas.ohMyPoshInstalarTemas'),
+    ohMyPoshAplicar: (perfil, accion, huella, confirmado, tema) =>
+      tema === undefined
+        ? invocar('herramientas.ohMyPoshAplicar', perfil, accion, huella, confirmado)
+        : invocar('herramientas.ohMyPoshAplicar', perfil, accion, huella, confirmado, tema),
     ohMyPoshCorregirPolitica: (confirmado) =>
       invocar('herramientas.ohMyPoshCorregirPolitica', confirmado),
     ohMyPoshInstalarFuente: (confirmado) =>

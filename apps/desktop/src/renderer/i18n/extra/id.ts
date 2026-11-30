@@ -47,6 +47,8 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.tema_invalido':
+        'Tema Oh My Posh tidak valid atau berubah sejak diunduh. Unduh ulang temanya.',
       'herramientas.path_respaldo_distinto':
         'Cadangan berubah sejak ditampilkan sehingga tidak diterapkan. Buka lagi dan periksa.',
       'herramientas.path_respaldo_ajeno':

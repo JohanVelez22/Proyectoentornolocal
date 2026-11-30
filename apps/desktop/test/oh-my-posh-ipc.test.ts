@@ -14,6 +14,9 @@ function montar() {
     ohMyPoshEstado: vi.fn(async () => ({ instalado: false })),
     ohMyPoshInstalar: vi.fn(async () => undefined),
     ohMyPoshVista: vi.fn(async () => ({ huella: 'x' })),
+    ohMyPoshTemas: vi.fn(async () => ({ estado: 'listo', version: '1', temas: [] })),
+    ohMyPoshTemaVista: vi.fn(async () => ({ id: 'x', lineas: [] })),
+    ohMyPoshInstalarTemas: vi.fn(async () => undefined),
     ohMyPoshAplicar: vi.fn(async () => ({ respaldo: null, cambiado: true })),
     ohMyPoshCorregirPolitica: vi.fn(async () => null),
     ohMyPoshInstalarFuente: vi.fn(async () => undefined),
@@ -86,6 +89,48 @@ describe('canales de Oh My Posh', () => {
     }
     expect((await llamar('ohMyPoshAplicar', 'ps5', 'quitar', HUELLA, true)).ok).toBe(true);
     expect(nucleo.ohMyPoshAplicar).toHaveBeenCalledWith('ps5', 'quitar', HUELLA, true);
+  });
+});
+
+describe('temas de Oh My Posh (G2t)', () => {
+  it('los canales están en la lista cerrada y en el preload', () => {
+    const preload = readFileSync(path.join(__dirname, '..', 'src', 'preload', 'index.ts'), 'utf8');
+    for (const c of ['ohMyPoshTemas', 'ohMyPoshTemaVista', 'ohMyPoshInstalarTemas']) {
+      expect(RUTAS_IPC).toContain(`herramientas.${c}`);
+      expect(preload).toContain(`'herramientas.${c}'`);
+    }
+  });
+
+  it('el tema es un texto corto sin controles; sin tema se llama como antes', async () => {
+    const { nucleo, llamar } = montar();
+    expect((await llamar('ohMyPoshVista', 'ps5', 'poner', 'agnoster')).ok).toBe(true);
+    expect(nucleo.ohMyPoshVista).toHaveBeenCalledWith('ps5', 'poner', 'agnoster');
+    for (const malo of ['', 'a'.repeat(65), 'a' + String.fromCharCode(10) + 'b', 5, null, {}]) {
+      expect((await llamar('ohMyPoshVista', 'ps5', 'poner', malo)).ok, String(malo)).toBe(false);
+      expect((await llamar('ohMyPoshAplicar', 'ps5', 'poner', HUELLA, true, malo)).ok).toBe(false);
+      expect((await llamar('ohMyPoshTemaVista', malo)).ok).toBe(false);
+    }
+    expect(nucleo.ohMyPoshVista).toHaveBeenCalledTimes(1);
+    expect(nucleo.ohMyPoshTemaVista).not.toHaveBeenCalled();
+    expect((await llamar('ohMyPoshAplicar', 'ps5', 'poner', HUELLA, true, 'paradox')).ok).toBe(
+      true,
+    );
+    expect(nucleo.ohMyPoshAplicar).toHaveBeenCalledWith('ps5', 'poner', HUELLA, true, 'paradox');
+  });
+
+  it('aplicar con tema también exige confirmado === true exacto', async () => {
+    const { nucleo, llamar } = montar();
+    expect((await llamar('ohMyPoshAplicar', 'ps5', 'poner', HUELLA, 'true', 'x')).ok).toBe(false);
+    expect(nucleo.ohMyPoshAplicar).not.toHaveBeenCalled();
+  });
+
+  it('listar, vista previa de un tema y descargar los temas no escriben nada: pasan sin argumentos extra', async () => {
+    const { nucleo, llamar } = montar();
+    expect((await llamar('ohMyPoshTemas', 'x')).ok).toBe(true);
+    expect((await llamar('ohMyPoshInstalarTemas', { confirmarSinHuella: true })).ok).toBe(true);
+    expect(nucleo.ohMyPoshInstalarTemas).toHaveBeenCalledWith();
+    expect((await llamar('ohMyPoshTemaVista', 'agnoster')).ok).toBe(true);
+    expect(nucleo.ohMyPoshTemaVista).toHaveBeenCalledWith('agnoster');
   });
 });
 

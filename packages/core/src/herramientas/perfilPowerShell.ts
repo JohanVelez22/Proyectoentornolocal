@@ -34,6 +34,11 @@ export interface OpcionesBloquePerfil {
   ejecutable: string;
   /** Archivo de configuración (tema) existente del usuario; sin él se usa el tema por omisión. */
   config?: string | null;
+  /**
+   * Ruta absoluta de un tema oficial ya verificado (G2t). Si el archivo faltara al abrir la
+   * terminal, arranca con el tema por omisión en vez de llenar de errores cada sesión.
+   */
+  tema?: string | null;
 }
 
 /**
@@ -43,6 +48,22 @@ export interface OpcionesBloquePerfil {
 export function bloquePerfil(o: OpcionesBloquePerfil): string {
   const exe = literalPowerShell(o.ejecutable);
   const cfg = o.config ? ` --config ${literalPowerShell(o.config)}` : '';
+  if (o.tema) {
+    return [
+      MARCA_INICIO_PERFIL,
+      `if (Test-Path -LiteralPath ${exe}) {`,
+      `  Set-Alias -Name oh-my-posh -Value ${exe}`,
+      `  $wolfTema = ${literalPowerShell(o.tema)}`,
+      '  if (Test-Path -LiteralPath $wolfTema) {',
+      `    & ${exe} init pwsh --config $wolfTema | Invoke-Expression`,
+      '  } else {',
+      `    & ${exe} init pwsh | Invoke-Expression`,
+      '  }',
+      '}',
+      MARCA_FIN_PERFIL,
+      '',
+    ].join('\n');
+  }
   return [
     MARCA_INICIO_PERFIL,
     `if (Test-Path -LiteralPath ${exe}) {`,

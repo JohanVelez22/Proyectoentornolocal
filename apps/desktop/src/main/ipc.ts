@@ -2409,22 +2409,29 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.edicionCambiarAPro(confirmado(confirmacion), confirmado(entiende)),
   'herramientas.ohMyPoshEstado': (n) => n.ohMyPoshEstado(),
   'herramientas.ohMyPoshInstalar': (n) => n.ohMyPoshInstalar(),
-  'herramientas.ohMyPoshVista': (n, _s, perfil, accion) =>
-    n.ohMyPoshVista(
-      unoDe(perfil, ['pwsh7', 'ps5'] as const, 'perfil'),
-      unoDe(accion, ['poner', 'quitar'] as const, 'accion'),
-    ),
-  'herramientas.ohMyPoshAplicar': (n, _s, perfil, accion, huella, confirmado) => {
+  'herramientas.ohMyPoshVista': (n, _s, perfil, accion, tema) => {
+    const p = unoDe(perfil, ['pwsh7', 'ps5'] as const, 'perfil');
+    const a = unoDe(accion, ['poner', 'quitar'] as const, 'accion');
+    // El tema es solo un nombre: el núcleo lo compara con la carpeta verificada de temas.
+    return tema === undefined
+      ? n.ohMyPoshVista(p, a)
+      : n.ohMyPoshVista(p, a, textoAcotado(tema, 1, 64, 'tema'));
+  },
+  'herramientas.ohMyPoshTemas': (n) => n.ohMyPoshTemas(),
+  'herramientas.ohMyPoshTemaVista': (n, _s, id) =>
+    n.ohMyPoshTemaVista(textoAcotado(id, 1, 64, 'tema')),
+  'herramientas.ohMyPoshInstalarTemas': (n) => n.ohMyPoshInstalarTemas(),
+  'herramientas.ohMyPoshAplicar': (n, _s, perfil, accion, huella, confirmado, tema) => {
     // `confirmado === true` exacto, como en las reglas de IA: sin él no se escribe el perfil.
     if (confirmado !== true) {
       throw new ErrorWolf('ia.reglas_sin_confirmar', 'Confirme que quiere escribir en el perfil.');
     }
-    return n.ohMyPoshAplicar(
-      unoDe(perfil, ['pwsh7', 'ps5'] as const, 'perfil'),
-      unoDe(accion, ['poner', 'quitar'] as const, 'accion'),
-      huellaDeTarea(huella),
-      true,
-    );
+    const p = unoDe(perfil, ['pwsh7', 'ps5'] as const, 'perfil');
+    const a = unoDe(accion, ['poner', 'quitar'] as const, 'accion');
+    const h = huellaDeTarea(huella);
+    return tema === undefined
+      ? n.ohMyPoshAplicar(p, a, h, true)
+      : n.ohMyPoshAplicar(p, a, h, true, textoAcotado(tema, 1, 64, 'tema'));
   },
   // Política de ejecución y fuente (G1): solo con `confirmado === true` exacto.
   'herramientas.ohMyPoshCorregirPolitica': (n, _s, confirmado) => {

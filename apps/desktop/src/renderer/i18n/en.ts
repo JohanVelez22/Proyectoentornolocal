@@ -101,6 +101,8 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'herramientas.tema_invalido':
+        'The Oh My Posh theme is not valid or changed since it was downloaded. Download the themes again.',
       'herramientas.path_respaldo_distinto':
         'The backup changed after it was shown, so it was not applied. Open it again and review it.',
       'herramientas.path_respaldo_ajeno':

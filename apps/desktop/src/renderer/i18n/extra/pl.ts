@@ -55,6 +55,8 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'herramientas.tema_invalido':
+        'Motyw Oh My Posh jest nieprawidłowy lub zmienił się po pobraniu. Pobierz motywy ponownie.',
       'herramientas.path_respaldo_distinto':
         'Kopia zapasowa zmieniła się od czasu pokazania, więc nie została zastosowana. Otwórz ją ponownie i sprawdź.',
       'herramientas.path_respaldo_ajeno':

@@ -45,6 +45,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.tema_invalido':
+        'Oh My Posh のテーマが無効か、ダウンロード後に変更されました。テーマをもう一度ダウンロードしてください。',
       'herramientas.path_respaldo_distinto':
         'バックアップは表示後に変更されたため、適用されませんでした。もう一度開いて確認してください。',
       'herramientas.path_respaldo_ajeno':

@@ -78,6 +78,8 @@ import type {
   IdPerfilPowerShell,
   AccionOhMyPosh,
   VistaOhMyPosh,
+  ListaTemas,
+  VistaTema,
   Estimacion,
   FactorMejora,
   ModoMejora,
@@ -2029,13 +2031,24 @@ export interface ApiEntorno {
      */
     ohMyPoshInstalar(): Promise<void>;
     /** Vista previa del perfil (antes y después, con huella). No escribe nada ni ejecuta el perfil. */
-    ohMyPoshVista(perfil: IdPerfilPowerShell, accion: AccionOhMyPosh): Promise<VistaOhMyPosh>;
+    ohMyPoshVista(
+      perfil: IdPerfilPowerShell,
+      accion: AccionOhMyPosh,
+      tema?: string,
+    ): Promise<VistaOhMyPosh>;
+    /** Temas oficiales instalados (nombres); `no-instalado` si faltan y `alterado` si cambiaron. */
+    ohMyPoshTemas(): Promise<ListaTemas>;
+    /** Vista previa SIMULADA de un tema de la lista (colores y textos de ejemplo; no ejecuta nada). */
+    ohMyPoshTemaVista(id: string): Promise<VistaTema>;
+    /** Descarga los temas oficiales (themes.zip del release, huella fijada). */
+    ohMyPoshInstalarTemas(): Promise<void>;
     /** Escribe exactamente lo que mostró la vista previa (huella), con copia con fecha y escritura atómica. */
     ohMyPoshAplicar(
       perfil: IdPerfilPowerShell,
       accion: AccionOhMyPosh,
       huella: string,
       confirmado: true,
+      tema?: string,
     ): Promise<{ respaldo: string | null; cambiado: boolean }>;
     /** Pone RemoteSigned SOLO en CurrentUser (sin administrador) si la política impide el perfil. */
     ohMyPoshCorregirPolitica(confirmado: true): Promise<EstadoPolitica | null>;
@@ -2921,6 +2934,9 @@ export const RUTAS_IPC = [
   'herramientas.ohMyPoshEstado',
   'herramientas.ohMyPoshInstalar',
   'herramientas.ohMyPoshVista',
+  'herramientas.ohMyPoshTemas',
+  'herramientas.ohMyPoshTemaVista',
+  'herramientas.ohMyPoshInstalarTemas',
   'herramientas.ohMyPoshAplicar',
   'herramientas.ohMyPoshCorregirPolitica',
   'herramientas.ohMyPoshInstalarFuente',

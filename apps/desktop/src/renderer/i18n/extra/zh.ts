@@ -44,6 +44,7 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'herramientas.tema_invalido': 'Oh My Posh 主题无效，或在下载后已被更改。请重新下载主题。',
       'herramientas.path_respaldo_distinto':
         '备份在显示之后发生了变化，因此未应用。请重新打开并检查。',
       'herramientas.path_respaldo_ajeno':

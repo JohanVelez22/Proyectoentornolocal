@@ -421,6 +421,7 @@ import {
   type IdPerfilPowerShell,
   type VistaOhMyPosh,
 } from './herramientas/ohMyPosh';
+import { TemasOhMyPosh, type ListaTemas, type VistaTema } from './herramientas/temasOhMyPosh';
 import { FuentesNerd, type EstadoFuentesNerd } from './herramientas/fuentesNerd';
 import {
   argumentosPowerShell,
@@ -3085,8 +3086,30 @@ export class Nucleo {
         this.plataforma.abrirTerminal(this.plataforma.carpetaInicio(), {
           terminal: (await this.config.leer()).herramientas.terminal,
         }),
+      rutaTema: (id, sinCache) => this.temasOhMyPosh().ruta(id, sinCache === true),
     });
     return this.ohMyPoshServ;
+  }
+
+  private temasOhMyPoshServ?: TemasOhMyPosh;
+
+  /** Temas oficiales de Oh My Posh (G2t): carpeta del catálogo, siempre con su manifiesto verificado. */
+  private temasOhMyPosh(): TemasOhMyPosh {
+    this.temasOhMyPoshServ ??= new TemasOhMyPosh({
+      instalado: async () => {
+        const [clave] = await this.instalador.instalados('ohmyposhtemas');
+        return clave ? { ruta: this.rutas.bin('ohmyposhtemas', clave), version: clave } : null;
+      },
+      integridad: async (sinCache) => {
+        const [clave] = await this.instalador.instalados('ohmyposhtemas');
+        return clave
+          ? this.instalador.integridadEjecutable('ohmyposhtemas', clave, {
+              sinCache: sinCache === true,
+            })
+          : 'ausente';
+      },
+    });
+    return this.temasOhMyPoshServ;
   }
 
   private wslServ?: Wsl;
@@ -3185,6 +3208,32 @@ export class Nucleo {
       );
     }
     await this.instalador.instalar(v);
+    // Los temas oficiales (150 KB, misma versión y huella fijada) van en el mismo clic. Si fallan,
+    // el programa ya quedó instalado y el selector ofrece «Descargar temas».
+    await this.ohMyPoshInstalarTemas().catch(() => undefined);
+  }
+
+  /** Descarga los temas oficiales (themes.zip del mismo release, huella fijada); sin `confirmarSinHuella`. */
+  async ohMyPoshInstalarTemas(): Promise<void> {
+    const v = (await this.catalogoVivo.listar('ohmyposhtemas')).versiones[0];
+    if (!v) {
+      throw new ErrorWolf(
+        'catalogo.version_no_encontrada',
+        'No se encontraron los temas de Oh My Posh en el catálogo.',
+        { servicio: 'ohmyposhtemas', version: '' },
+      );
+    }
+    if ((await this.instalador.instalados('ohmyposhtemas')).includes(v.version)) return;
+    await this.instalador.instalar(v);
+  }
+
+  ohMyPoshTemas(): Promise<ListaTemas> {
+    return this.temasOhMyPosh().listar();
+  }
+
+  /** Vista previa simulada de un tema de la lista (no ejecuta nada). */
+  ohMyPoshTemaVista(id: unknown): Promise<VistaTema> {
+    return this.temasOhMyPosh().vista(id);
   }
 
   /** Política de ejecución: solo RemoteSigned en CurrentUser, con confirmación, sin administrador. */
@@ -3201,8 +3250,12 @@ export class Nucleo {
     return this.ohMyPosh().abrirTerminal();
   }
 
-  ohMyPoshVista(perfil: IdPerfilPowerShell, accion: AccionOhMyPosh): Promise<VistaOhMyPosh> {
-    return this.ohMyPosh().vista(perfil, accion);
+  ohMyPoshVista(
+    perfil: IdPerfilPowerShell,
+    accion: AccionOhMyPosh,
+    tema?: string | null,
+  ): Promise<VistaOhMyPosh> {
+    return this.ohMyPosh().vista(perfil, accion, tema);
   }
 
   ohMyPoshAplicar(
@@ -3210,8 +3263,9 @@ export class Nucleo {
     accion: AccionOhMyPosh,
     huella: string,
     confirmado: boolean,
+    tema?: string | null,
   ): Promise<{ respaldo: string | null; cambiado: boolean }> {
-    return this.ohMyPosh().aplicar(perfil, accion, huella, confirmado);
+    return this.ohMyPosh().aplicar(perfil, accion, huella, confirmado, tema);
   }
 
   private fuentesNerdServ?: FuentesNerd;

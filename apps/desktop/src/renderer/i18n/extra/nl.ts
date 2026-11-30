@@ -50,6 +50,8 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.tema_invalido':
+        'Het Oh My Posh-thema is ongeldig of is gewijzigd sinds het is gedownload. Download de thema’s opnieuw.',
       'herramientas.path_respaldo_distinto':
         'De back-up is veranderd sinds hij werd getoond en is daarom niet toegepast. Open hem opnieuw en controleer hem.',
       'herramientas.path_respaldo_ajeno':

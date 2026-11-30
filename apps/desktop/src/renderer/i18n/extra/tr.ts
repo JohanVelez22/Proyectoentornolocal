@@ -48,6 +48,8 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.tema_invalido':
+        'Oh My Posh teması geçerli değil veya indirildikten sonra değişti. Temaları yeniden indirin.',
       'herramientas.path_respaldo_distinto':
         'Yedek gösterildikten sonra değişti, bu yüzden uygulanmadı. Yeniden açıp gözden geçirin.',
       'herramientas.path_respaldo_ajeno':

@@ -49,6 +49,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.tema_invalido':
+        'Il tema di Oh My Posh non è valido o è cambiato dopo il download. Scarichi di nuovo i temi.',
       'herramientas.path_respaldo_distinto':
         'La copia di sicurezza è cambiata da quando è stata mostrata, quindi non è stata applicata. Riaprila e controllala.',
       'herramientas.path_respaldo_ajeno':

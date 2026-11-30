@@ -232,6 +232,7 @@ export * from './herramientas/redimensionar';
 export * from './herramientas/svgGuardar';
 export * from './herramientas/mejoraIa';
 export * from './herramientas/ohMyPosh';
+export * from './herramientas/temasOhMyPosh';
 export type { EstadoFuenteNerd, EstadoFuentesNerd } from './herramientas/fuentesNerd';
 export type { EstadoPolitica } from './plataforma/ohMyPoshWin';
 export * from './wsl/wsl';

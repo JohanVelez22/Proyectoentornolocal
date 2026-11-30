@@ -34,6 +34,8 @@ export interface PerfilPowerShellEstado {
   ruta: string;
   existe: boolean;
   hayBloque: boolean;
+  /** Nombre del tema oficial que usa el bloque (null: tema por omisión o sin bloque). */
+  tema: string | null;
 }
 
 export interface EstadoOhMyPosh {
@@ -75,6 +77,20 @@ export interface DependenciasOhMyPosh {
   instalarFuente?: (ejecutable: string) => Promise<void>;
   /** Abre una terminal normal para que se vea el cambio. */
   abrirTerminal?: () => Promise<void>;
+  /**
+   * Ruta absoluta de un tema oficial de la lista (G2t). Valida el nombre contra la carpeta
+   * verificada; `sinCache` rehashea la carpeta (justo antes de escribir el perfil).
+   */
+  rutaTema?: (tema: unknown, sinCache?: boolean) => Promise<string>;
+}
+
+/** Nombre del tema que escribió WolfCore en el bloque (`$wolfTema = '…\\nombre.omp.json'`). */
+function temaDelBloque(texto: string): string | null {
+  const m =
+    /^\s*\$wolfTema\s*=\s*'(?:[^']|'')*?[\\/]([A-Za-z0-9][A-Za-z0-9._-]*)\.omp\.json'\s*$/m.exec(
+      texto,
+    );
+  return m ? m[1]! : null;
 }
 
 function argumentoInvalido(campo: string): ErrorWolf {
@@ -112,11 +128,13 @@ export class OhMyPosh {
       let ruta = '';
       let existe = false;
       let hayBloque = false;
+      let tema: string | null = null;
       try {
         ruta = await this.rutaPerfil(id);
         const texto = await leerPerfil(ruta, { raizSinEnlaces: this.d.inicio }).catch(() => null);
         existe = texto !== null;
         hayBloque = texto !== null && /^#\s*>>>\s*WolfCore Dev: Oh My Posh/m.test(texto);
+        tema = hayBloque && texto ? temaDelBloque(texto) : null;
       } catch {
         /* sin carpeta Documentos: el perfil se muestra sin ruta */
       }
@@ -127,6 +145,7 @@ export class OhMyPosh {
         ruta,
         existe,
         hayBloque,
+        tema,
       });
     }
     return {
@@ -195,7 +214,11 @@ export class OhMyPosh {
   }
 
   /** El bloque que se escribiría: exige el programa instalado y sin alterar. */
-  private async bloque(accion: AccionOhMyPosh, sinCache = false): Promise<string | null> {
+  private async bloque(
+    accion: AccionOhMyPosh,
+    sinCache = false,
+    tema?: unknown,
+  ): Promise<string | null> {
     if (accion !== 'poner' && accion !== 'quitar') throw argumentoInvalido('accion');
     if (accion === 'quitar') return null;
     const prog = await this.d.instalado();
@@ -208,13 +231,22 @@ export class OhMyPosh {
         'El programa cambió desde que se instaló: no se escribe en el perfil.',
       );
     }
-    return bloquePerfil({ ejecutable: prog.ruta });
+    if (tema === undefined || tema === null) return bloquePerfil({ ejecutable: prog.ruta });
+    if (typeof tema !== 'string') throw argumentoInvalido('tema');
+    if (!this.d.rutaTema) {
+      throw new ErrorWolf('herramientas.tema_invalido', 'El tema no es válido o cambió.');
+    }
+    return bloquePerfil({ ejecutable: prog.ruta, tema: await this.d.rutaTema(tema, sinCache) });
   }
 
   /** Vista previa (no escribe nada). */
-  async vista(id: IdPerfilPowerShell, accion: AccionOhMyPosh): Promise<VistaOhMyPosh> {
+  async vista(
+    id: IdPerfilPowerShell,
+    accion: AccionOhMyPosh,
+    tema?: string | null,
+  ): Promise<VistaOhMyPosh> {
     const ruta = await this.rutaPerfil(id);
-    const bloque = await this.bloque(accion);
+    const bloque = await this.bloque(accion, false, tema);
     const v = await vistaPreviaPerfil(ruta, bloque, { raizSinEnlaces: this.d.inicio });
     return { ...v, perfil: id };
   }
@@ -225,6 +257,7 @@ export class OhMyPosh {
     accion: AccionOhMyPosh,
     huella: string,
     confirmado: boolean,
+    tema?: string | null,
   ): Promise<{ respaldo: string | null; cambiado: boolean }> {
     // El perfil ejecutará oh-my-posh.exe en cada PowerShell: solo se escribe con la confirmación explícita.
     if (confirmado !== true)
@@ -232,7 +265,7 @@ export class OhMyPosh {
     if (!/^[0-9a-f]{64}$/.test(huella)) throw argumentoInvalido('huella');
     const ruta = await this.rutaPerfil(id);
     // Justo antes de escribir se rehashea el ejecutable, sin la caché de la sesión.
-    const bloque = await this.bloque(accion, true);
+    const bloque = await this.bloque(accion, true, tema);
     return aplicarPerfil(ruta, bloque, {
       raizSinEnlaces: this.d.inicio,
       huellaEsperada: huella,
