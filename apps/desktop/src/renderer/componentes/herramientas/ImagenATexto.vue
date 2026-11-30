@@ -13,8 +13,8 @@ import MotorLocal from './MotorLocal.vue';
 
 /**
  * Imagen a texto (OCR, G2d) con Tesseract, todo LOCAL: la imagen nunca sale del equipo. Se elige,
- * se suelta o se pega una imagen (también llega desde la captura de pantalla); el texto leído se
- * puede corregir, copiar o guardar. Los datos de cada idioma son descargas opcionales con huella
+ * se suelta o se pega una imagen (la captura de pantalla tiene su propio botón «Copiar texto»); el
+ * texto leído se puede corregir, copiar o guardar. Los datos de cada idioma son descargas opcionales con huella
  * oficial. La lectura corre en un proceso aparte que se puede cancelar.
  */
 const t = textos.herramientas.imagenATexto;
@@ -156,7 +156,9 @@ async function leer(): Promise<void> {
   const i = imagen.value;
   if (!i || !puedeLeer.value) return;
   resultado.value = null;
-  const r = await ejecutar('leer', () => api().herramientas.ocrReconocer(i.bytes, elegidos.value));
+  // Una copia simple: un arreglo reactivo de Vue (un Proxy) no cruza el puente de Electron.
+  const idiomas = [...elegidos.value];
+  const r = await ejecutar('leer', () => api().herramientas.ocrReconocer(i.bytes, idiomas));
   if (r) {
     resultado.value = r;
     texto.value = r.texto;
@@ -176,25 +178,6 @@ async function guardar(): Promise<void> {
     api().herramientas.guardarSalidaVoz(destino, texto.value, 'txt'),
   );
   if (r) message.success(rellenar(t.guardado, { ruta: r.archivo }));
-}
-
-/** Una captura de pantalla enviada desde el editor de captura llega en memoria, una sola vez. */
-async function recogerCaptura(): Promise<void> {
-  let pendiente;
-  try {
-    pendiente = await api().captura.tomarPendiente();
-  } catch {
-    return;
-  }
-  if (pendiente) {
-    await mostrar({
-      nombre: t.nombreCaptura,
-      tipo: 'png',
-      ancho: pendiente.ancho,
-      alto: pendiente.alto,
-      bytes: pendiente.bytes,
-    });
-  }
 }
 
 async function instalar(id: string): Promise<void> {
@@ -227,7 +210,6 @@ async function quitar(id: string): Promise<void> {
 
 onMounted(async () => {
   await cargar();
-  await recogerCaptura();
 });
 onBeforeUnmount(() => {
   if (ocupado('leer')) cancelar();

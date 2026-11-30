@@ -81,6 +81,49 @@ describe('Imagen a texto', () => {
     expect(herramientas.ocrReconocer).not.toHaveBeenCalled();
   });
 
+  it('lee con una lista de idiomas simple (un Proxy de Vue no cruza el puente de Electron)', async () => {
+    // El PNG mínimo de 1×1 que declara su cabecera.
+    const png = Uint8Array.from(
+      atob(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==',
+      ),
+      (c) => c.charCodeAt(0),
+    );
+    const ocrReconocer = vi.fn(async (_b: Uint8Array, idiomas: string[]) => {
+      // Lo que llega al puente debe poder clonarse: con un Proxy de Vue esto lanza.
+      structuredClone(idiomas);
+      return { texto: 'Hola', confianza: 90, idiomas, segundos: 1 };
+    });
+    const herramientas = {
+      ocrEstado: vi.fn(async () => ({ disponible: true, idiomas: idiomasOcr(['spa', 'eng']) })),
+      leerImagen: vi.fn(async () => ({
+        nombre: 'a.png',
+        tipo: 'png',
+        ancho: 1,
+        alto: 1,
+        bytes: png,
+      })),
+      ocrReconocer,
+    };
+    const { el, sistema } = await montar(ImagenATexto, herramientas);
+    sistema.elegirArchivo.mockResolvedValueOnce('C:\\a.png' as never);
+    const pulsar = async (texto: string): Promise<void> => {
+      const b = [...el.querySelectorAll('button')].find((x) =>
+        (x.textContent ?? '').trim().startsWith(texto),
+      ) as HTMLButtonElement;
+      expect(b, texto).toBeTruthy();
+      b.click();
+      await esperar();
+    };
+    await pulsar('Elegir imagen');
+    await pulsar('Leer texto');
+    expect(ocrReconocer).toHaveBeenCalledTimes(1);
+    expect(ocrReconocer.mock.calls[0]![1]).toEqual(['spa']);
+    expect(
+      (el.querySelector('[data-testid="ocr-texto"] textarea') as HTMLTextAreaElement).value,
+    ).toBe('Hola');
+  });
+
   it('con un idioma instalado ofrece elegirlo y nada se instala por sí solo', async () => {
     const herramientas = {
       ocrEstado: vi.fn(async () => ({ disponible: true, idiomas: idiomasOcr(['spa']) })),
