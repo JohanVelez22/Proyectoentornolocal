@@ -172,7 +172,8 @@ export const useChat = defineStore('chat', () => {
         via: { nombre: e.proveedor.nombre, modelo: e.modelo, local: e.proveedor.local },
       };
     } else if (viva.value) {
-      viva.value = { ...viva.value, texto: viva.value.texto + e.texto };
+      // El núcleo manda todo lo recibido hasta ahora, ya sin secretos.
+      viva.value = { ...viva.value, texto: e.texto };
     }
   }
 

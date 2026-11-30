@@ -329,8 +329,8 @@ describe('Chat: respuesta en flujo', () => {
       proveedor: { id: 'ollama-local', nombre: 'Ollama', local: true },
       modelo: 'llama3.2',
     });
-    m.emitir({ tipo: 'trozo', peticion: id, texto: 'Hola ' });
-    m.emitir({ tipo: 'trozo', peticion: id, texto: 'mundo' });
+    m.emitir({ tipo: 'trozo', peticion: id, texto: 'Hola' });
+    m.emitir({ tipo: 'trozo', peticion: id, texto: 'Hola mundo' });
     expect(m.chat.viva?.texto).toBe('Hola mundo');
     expect(m.chat.viva?.via?.modelo).toBe('llama3.2');
     // Un evento de otra petición no se mezcla.

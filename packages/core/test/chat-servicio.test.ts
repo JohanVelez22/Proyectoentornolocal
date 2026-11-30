@@ -169,8 +169,9 @@ describe('Chat: respuesta en flujo y guardado', () => {
     const m = montar();
     const r = await m.enviar({ texto: '¿Cómo funciona Docker?' });
     expect(m.eventos.map((e) => e.tipo)).toEqual(['inicio', 'via', 'trozo', 'trozo']);
+    // Cada trozo trae todo lo recibido hasta ese momento (ya sin secretos).
     const trozos = m.eventos.flatMap((e) => (e.tipo === 'trozo' ? [e.texto] : []));
-    expect(trozos.join('')).toBe('Hola desde Ollama');
+    expect(trozos).toEqual(['Hola', 'Hola desde Ollama']);
     expect(r.cancelada).toBe(false);
     expect(r.conversacion.titulo).toBe('¿Cómo funciona Docker?');
     expect(r.conversacion.mensajes.map((x) => [x.rol, x.texto])).toEqual([
@@ -191,8 +192,20 @@ describe('Chat: respuesta en flujo y guardado', () => {
     m.responder = () => ollamaTexto('a', 'b', 'c', 'd', 'e');
     await m.enviar({ texto: 'x' });
     const t = m.eventos.flatMap((e) => (e.tipo === 'trozo' ? [e.texto] : []));
-    expect(t.join('')).toBe('abcde');
+    expect(t[t.length - 1]).toBe('abcde');
     expect(t.length).toBeLessThan(5);
+  });
+
+  it('un secreto partido entre dos trozos nunca llega entero ni en su segunda mitad a la ventana', async () => {
+    const m = montar();
+    const mitad = Math.floor(CLAVE_OPENAI.length / 2);
+    m.responder = () =>
+      ollamaTexto(`mi clave es ${CLAVE_OPENAI.slice(0, mitad)}`, CLAVE_OPENAI.slice(mitad));
+    await m.enviar({ texto: 'hola' });
+    const trozos = m.eventos.flatMap((e) => (e.tipo === 'trozo' ? [e.texto] : []));
+    expect(trozos.length).toBeGreaterThan(1);
+    expect(JSON.stringify(m.eventos)).not.toContain(CLAVE_OPENAI.slice(mitad));
+    expect(trozos[trozos.length - 1]).toBe('mi clave es [secreto quitado]');
   });
 
   it('cancelar a mitad guarda lo recibido como incompleto y no es un error', async () => {

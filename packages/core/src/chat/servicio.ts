@@ -75,6 +75,7 @@ export interface ViaChat {
 export type EventoChat =
   | { tipo: 'inicio'; peticion: string; conversacionId: string }
   | { tipo: 'via'; peticion: string; proveedor: ViaChat; modelo: string }
+  /** `texto` es todo lo recibido hasta ahora (no solo lo nuevo), ya sin secretos: uno partido entre trozos no se escapa. */
   | { tipo: 'trozo'; peticion: string; texto: string };
 
 export interface OpcionesEnviarChat {
@@ -671,20 +672,19 @@ export class ServicioChat {
     const { peticion, conv, historial, intentos, combo, o } = a;
     const intervalo = this.d.intervaloFlujoMs ?? INTERVALO_FLUJO_MS;
     let acumulado = '';
-    let pendiente = '';
+    let pendiente = false;
     let temporizador: ReturnType<typeof setTimeout> | null = null;
     const vaciar = (): void => {
       if (temporizador) clearTimeout(temporizador);
       temporizador = null;
-      if (pendiente !== '') {
-        const t = pendiente;
-        pendiente = '';
-        o.alEvento({ tipo: 'trozo', peticion, texto: t });
+      if (pendiente) {
+        pendiente = false;
+        o.alEvento({ tipo: 'trozo', peticion, texto: quitarSecretos(acumulado) });
       }
     };
     const trozo = (t: string): void => {
       acumulado += t;
-      pendiente += t;
+      pendiente = true;
       if (intervalo <= 0) vaciar();
       else if (!temporizador) temporizador = setTimeout(vaciar, intervalo);
     };
