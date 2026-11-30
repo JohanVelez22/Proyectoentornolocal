@@ -37,6 +37,7 @@ import {
   NIVELES_MEMORIA,
   validarRutaInfo,
   type AsistenteLobo,
+  type ServicioTelegram,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
@@ -575,6 +576,8 @@ export interface OpcionesIpc {
   metricas?: ControlMetricas;
   /** Actualizador de la app (F3); sin él, sus canales responden con un error. */
   actualizador?: ServicioActualizador;
+  /** Telegram (G3t); sin él, sus canales responden con un error. */
+  telegram?: ServicioTelegram;
   /** Captura de pantalla (D35); sin ella, la captura no está disponible. */
   captura?: CapturaIpc;
   seguimientos?: Seguimientos;
@@ -606,6 +609,8 @@ type Contexto = ApiSistema & {
   metricas: ControlMetricas;
   /** Actualizador de la app (F3); lanza si no está disponible (pruebas). */
   actualizador: () => ServicioActualizador;
+  /** Telegram (G3t); lanza si no está disponible (pruebas). */
+  telegram: () => ServicioTelegram;
   captura: CapturaIpc;
   seguimientos: Seguimientos;
   contenedores: SeguimientosContenedores;
@@ -2653,6 +2658,52 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // Preferencias: solo `nativas` (booleano) y `tipos` (tipos conocidos → booleano).
   'avisos.configurar': (n, _s, cambios) => n.configurarAvisos(cambiosAvisos(cambios)),
 
+  // ---- Telegram (G3t): el token solo pasa por el proceso principal; no vuelve a la ventana ----
+  'telegram.estado': (_n, s) => s.telegram().estado(),
+  'telegram.guardarToken': async (_n, s, token) => {
+    const t = textoAcotado(token, 1, 200, 'token');
+    return sinClave(t, async () => {
+      const bot = await s.telegram().guardarToken(t);
+      return { usuario: bot.usuario, nombre: bot.nombre };
+    });
+  },
+  'telegram.borrarToken': (_n, s) => s.telegram().borrarToken(),
+  'telegram.probar': async (_n, s) => {
+    const bot = await s.telegram().probar();
+    return { usuario: bot.usuario, nombre: bot.nombre };
+  },
+  'telegram.activar': (_n, s, activo) => s.telegram().activar(booleano(activo, 'activo')),
+  // El núcleo exige `confirmado === true` (el diálogo de la ventana): aquí solo se acota el id.
+  'telegram.aprobarChat': (_n, s, chat, confirmado) =>
+    s.telegram().aprobarChat(enteroEn(chat, 1, Number.MAX_SAFE_INTEGER, 'chat'), confirmado),
+  'telegram.rechazarPendiente': (_n, s, chat) =>
+    s.telegram().rechazarPendiente(enteroEn(chat, 1, Number.MAX_SAFE_INTEGER, 'chat')),
+  'telegram.desvincular': (_n, s, confirmado) => s.telegram().desvincular(confirmado),
+  'telegram.configurar': async (n, s, cambios) => {
+    const o = objetoPlano<Record<string, unknown>>(cambios, 'telegram');
+    for (const k of Object.keys(o)) {
+      if (k !== 'avisos' && k !== 'proveedorIa' && k !== 'nubeAceptada') {
+        throw new Error('Argumento no válido: telegram');
+      }
+    }
+    const c: Parameters<ServicioTelegram['configurar']>[0] = {};
+    if (o['avisos'] !== undefined) c.avisos = cambiosAvisos({ tipos: o['avisos'] }).tipos ?? {};
+    if (o['proveedorIa'] !== undefined) {
+      if (o['proveedorIa'] === null) c.proveedorIa = null;
+      else {
+        const id = idProveedorIa(o['proveedorIa']);
+        await n.ia.proveedor(id);
+        c.proveedorIa = id;
+      }
+    }
+    if (o['nubeAceptada'] !== undefined) c.nubeAceptada = booleano(o['nubeAceptada'], 'nube');
+    await s.telegram().configurar(c);
+  },
+  'telegram.registro': (_n, s) => s.telegram().registro(),
+  'telegram.borrarRegistro': (_n, s) => {
+    s.telegram().borrarRegistro();
+  },
+
   // ---- Doctor y confianza de la CA ----
   'doctor.revisar': (n, _s, ids) => n.doctor.revisar(idsRevision(ids)),
   'doctor.reparar': (n, _s, id, confirmacion, reparacionId, seleccion) => {
@@ -2833,6 +2884,12 @@ export function registrarIpc(
         throw new ErrorWolf('actualizador.fallo', 'El actualizador no está disponible.');
       }
       return opciones.actualizador;
+    },
+    telegram: () => {
+      if (!opciones.telegram) {
+        throw new ErrorWolf('telegram.sin_token', 'Telegram no está disponible.');
+      }
+      return opciones.telegram;
     },
     captura: opciones.captura ?? CAPTURA_NO_DISPONIBLE,
     seguimientos,

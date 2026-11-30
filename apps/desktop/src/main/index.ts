@@ -22,9 +22,11 @@ import {
   rutaBasePorDefecto,
   rutaCsc,
   VARIABLE_DATOS,
+  type AsistenteLobo,
   type IdiomaUi,
   type PreferenciasUi,
   type Rutas,
+  type ServicioTelegram,
   type TemaUi,
 } from '@pel/core';
 import type { ApiSistema } from '../shared/api';
@@ -41,6 +43,8 @@ import { claveConfigurada } from './claveFirma';
 import { crearConfirmarActualizacion } from './confirmarActualizacion';
 import { ControlMetricas, registrarIpc } from './ipc';
 import { AlmacenSecretos } from './secretos';
+import { crearTelegram } from './telegram';
+import { manualEmbebido } from './manualLobo';
 import { crearOrdenes, ordenDeArgs } from './ordenes';
 import { crearSalida } from './salida';
 import {
@@ -84,6 +88,8 @@ let cierreSistema: Promise<void> | null = null;
 /** La ventana avisa si el editor de código tiene cambios sin guardar (D44, M-A). */
 let editorSinGuardar = false;
 let idioma: IdiomaUi | null = null;
+/** Telegram (G3t): se apaga limpio al cerrar la app. */
+let telegram: ServicioTelegram | null = null;
 let accionesBandeja: AccionesBandeja | null = null;
 /** Captura de pantalla (D35): su atajo global se libera al cerrar. */
 let captura: ServicioCaptura | null = null;
@@ -331,6 +337,7 @@ function cerrarPorSistema(topeMs: number): Promise<void> {
     } catch (e) {
       console.error('Error al cerrar el núcleo:', e);
     }
+    await telegram?.detener().catch(() => undefined);
     captura?.liberar();
     bandeja?.destroy();
     app.exit();
@@ -380,6 +387,7 @@ const salida = crearSalida({
     } catch (e) {
       console.error('Error al cerrar el núcleo:', e);
     }
+    await telegram?.detener().catch(() => undefined);
     captura?.liberar();
     bandeja?.destroy();
     app.exit();
@@ -578,6 +586,19 @@ if (errorCarpetaDatos !== null) {
       },
     });
     n.eventos.on('aviso:nuevo', (a) => void notificador.mostrar(a, textoAviso(idioma, a)));
+    // Telegram (G3t): otro canal de salida de los mismos avisos (solo con chat aprobado y tipo marcado).
+    let loboTelegram: AsistenteLobo | null = null;
+    const tg = crearTelegram({
+      nucleo: n,
+      secretos,
+      lobo: () => (loboTelegram ??= n.crearLobo(manualEmbebido(), app.getVersion())),
+      idioma: () => idioma,
+    });
+    telegram = tg;
+    n.eventos.on('aviso:nuevo', (a) => void tg.avisar(a).catch(() => undefined));
+    void tg
+      .iniciar()
+      .catch((e: unknown) => console.error('Telegram:', e instanceof Error ? e.name : e));
     // Una acción destructiva pedida por un cliente MCP trae la ventana al frente.
     n.eventos.on('mcp:confirmar', () => mostrarVentana());
     // Captura de pantalla (D35): el atajo global solo se registra si el usuario lo activó; si otro
@@ -650,6 +671,7 @@ if (errorCarpetaDatos !== null) {
       undefined,
       {
         secretos,
+        telegram: tg,
         metricas,
         actualizador,
         captura: servicioCaptura,

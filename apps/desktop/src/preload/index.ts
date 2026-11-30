@@ -405,6 +405,19 @@ const api: ApiEntorno = {
     limpiar: () => invocar('avisos.limpiar'),
     configurar: (cambios) => invocar('avisos.configurar', cambios),
   },
+  telegram: {
+    estado: () => invocar('telegram.estado'),
+    guardarToken: (token) => invocar('telegram.guardarToken', token),
+    borrarToken: () => invocar('telegram.borrarToken'),
+    probar: () => invocar('telegram.probar'),
+    activar: (activo) => invocar('telegram.activar', activo),
+    aprobarChat: (chatId, confirmado) => invocar('telegram.aprobarChat', chatId, confirmado),
+    rechazarPendiente: (chatId) => invocar('telegram.rechazarPendiente', chatId),
+    desvincular: (confirmado) => invocar('telegram.desvincular', confirmado),
+    configurar: (cambios) => invocar('telegram.configurar', cambios),
+    registro: () => invocar('telegram.registro'),
+    borrarRegistro: () => invocar('telegram.borrarRegistro'),
+  },
   doctor: {
     revisar: (ids) => invocar('doctor.revisar', ids),
     reparar: (id, confirmacion, reparacionId, seleccion) =>

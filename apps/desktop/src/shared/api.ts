@@ -1,5 +1,8 @@
 import type {
   AccionContenedor,
+  EntradaRegistroTelegram,
+  EstadoTelegram,
+  TipoAviso,
   AvisoCurl,
   EstadoLaboratorio,
   IdArchivoLaboratorio,
@@ -2344,6 +2347,31 @@ export interface ApiEntorno {
       tipos?: Partial<Config['avisos']['tipos']>;
     }): Promise<Config['avisos']>;
   };
+  /**
+   * Telegram (G3t): avisos y órdenes desde UN chat privado aprobado. El token se pega una vez, se
+   * guarda cifrado y no vuelve nunca a la ventana (solo sus cuatro últimos caracteres).
+   */
+  telegram: {
+    estado(): Promise<EstadoTelegram>;
+    /** Valida el formato y `getMe`; solo entonces lo guarda cifrado y empieza a escuchar. */
+    guardarToken(token: string): Promise<{ usuario: string | null; nombre: string }>;
+    borrarToken(): Promise<void>;
+    /** `getMe` con el token guardado. */
+    probar(): Promise<{ usuario: string | null; nombre: string }>;
+    activar(activo: boolean): Promise<void>;
+    /** `confirmado` sale SOLO del diálogo de la ventana (el núcleo exige `true`). */
+    aprobarChat(chatId: number, confirmado: true): Promise<void>;
+    rechazarPendiente(chatId: number): Promise<void>;
+    desvincular(confirmado: true): Promise<void>;
+    configurar(cambios: {
+      avisos?: Partial<Record<TipoAviso, boolean>>;
+      /** `null` = el modelo local. */
+      proveedorIa?: string | null;
+      nubeAceptada?: boolean;
+    }): Promise<void>;
+    registro(): Promise<EntradaRegistroTelegram[]>;
+    borrarRegistro(): Promise<void>;
+  };
   doctor: {
     /** Corre las revisiones pedidas (todas por defecto). */
     revisar(ids?: IdRevision[]): Promise<Hallazgo[]>;
@@ -2857,6 +2885,17 @@ export const RUTAS_IPC = [
   'avisos.marcarLeidos',
   'avisos.limpiar',
   'avisos.configurar',
+  'telegram.estado',
+  'telegram.guardarToken',
+  'telegram.borrarToken',
+  'telegram.probar',
+  'telegram.activar',
+  'telegram.aprobarChat',
+  'telegram.rechazarPendiente',
+  'telegram.desvincular',
+  'telegram.configurar',
+  'telegram.registro',
+  'telegram.borrarRegistro',
   'doctor.revisar',
   'doctor.reparar',
   'doctor.ultimo',
@@ -2924,6 +2963,7 @@ export const EVENTOS_IPC = [
   'aviso:inicio',
   'aviso:nuevo',
   'aviso:abrir',
+  'telegram:estado',
   'receta:progreso',
   'tarea:terminada',
   'git:progreso',

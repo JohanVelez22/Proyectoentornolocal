@@ -181,6 +181,16 @@ export class Rutas {
     return path.join(this.base, 'etc', 'clientehttp');
   }
 
+  /** Telegram (G3t): configuración sin el token (el token vive cifrado en `secretos/`). */
+  telegram(): string {
+    return path.join(this.base, 'etc', 'telegram.json');
+  }
+
+  /** Registro local de lo recibido y enviado por Telegram (sin el token): run/telegram-registro.json. */
+  telegramRegistro(): string {
+    return path.join(this.base, 'run', 'telegram-registro.json');
+  }
+
   /** Secretos cifrados con safeStorage (token de GitHub, claves de IA): etc/secretos/. */
   secretos(): string {
     return path.join(this.base, 'etc', 'secretos');

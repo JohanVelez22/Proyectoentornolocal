@@ -2,7 +2,13 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { finalDeClave, ID_PROVEEDOR_IA, ID_PROVEEDOR_SMTP, validarToken } from '@pel/core';
+import {
+  esTokenTelegram,
+  finalDeClave,
+  ID_PROVEEDOR_IA,
+  ID_PROVEEDOR_SMTP,
+  validarToken,
+} from '@pel/core';
 
 /** Lo que se usa de `safeStorage` de Electron (en las pruebas, uno falso). */
 export interface CifradoSeguro {
@@ -21,10 +27,12 @@ export interface CifradoSeguro {
  * `bd:<id del sitio>` (clave del usuario propio de la base de un proyecto) o
  * `smtp:<id del proveedor>` (clave de un proveedor SMTP remoto) o `tunel:<proveedor>[:<túnel>]`
  * (credencial de un túnel, p. ej. `tunel:cloudflare-nombre:<nombre del túnel>`) o `http:<16 hex>`
- * (valor secreto del cliente HTTP de Herramientas: autenticación, cabeceras o variables).
+ * (valor secreto del cliente HTTP de Herramientas: autenticación, cabeceras o variables) o
+ * `telegram` (token del bot de Telegram, que viaja en la ruta de cada URL de su API).
  */
 export type IdSecreto =
   | 'github'
+  | 'telegram'
   | `ia:${string}`
   | `bd:${string}`
   | `smtp:${string}`
@@ -71,6 +79,7 @@ const valorHttpValido = (v: string): boolean =>
 /** `github` → `github.bin`; `ia:openai` → `ia-openai.bin`. Lanza si el id no es válido. */
 function archivoDe(id: IdSecreto): string {
   if (id === 'github') return 'github.bin';
+  if (id === 'telegram') return 'telegram.bin';
   if (typeof id === 'string' && id.startsWith('ia:') && ID_PROVEEDOR_IA.test(id.slice(3))) {
     return `ia-${id.slice(3)}.bin`;
   }
@@ -180,7 +189,9 @@ export class AlmacenSecretos {
     const esHttp = id.startsWith('http:');
     const v = typeof valor === 'string' ? (esHttp ? valor : valor.trim()) : '';
     if (id === 'github') validarToken(v);
-    else if (esHttp) {
+    else if (id === 'telegram') {
+      if (!esTokenTelegram(v)) throw new Error(MENSAJE_VALOR);
+    } else if (esHttp) {
       if (!valorHttpValido(v)) throw new Error(MENSAJE_VALOR);
     } else if (!(id.startsWith('smtp:') ? VALOR_SMTP : VALOR_VALIDO).test(v)) {
       throw new Error(MENSAJE_VALOR);
