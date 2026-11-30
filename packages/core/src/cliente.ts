@@ -31,4 +31,12 @@ export { nombreDeRuta, segmentosDeRuta } from './rutas/nombreDeRuta';
 export { PLAN_VELOCIDAD } from './miRed/velocidad';
 export { UMBRALES_DISCO, limiteTemperatura } from './discos/veredicto';
 export { DIAS_EVENTOS_DISCO, MAX_EVENTOS_DISCO } from './discos/eventos';
+export {
+  aniosEncendido,
+  nivelDeSalud,
+  NIVELES_SALUD,
+  rendimientoPorcentaje,
+  saludPorcentaje,
+  vidaRestanteEstimada,
+} from './discos/puntuacion';
 export { ancla as anclaManual, buscarSecciones, trocearManual } from './lobo/manual';
