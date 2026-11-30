@@ -74,7 +74,7 @@ export type EjecutarWsl = (
   args: string[],
 ) => Promise<{ codigo: number; salida: Buffer }>;
 
-const ejecutarReal: EjecutarWsl = (archivo, args) =>
+export const ejecutarWslReal: EjecutarWsl = (archivo, args) =>
   new Promise((resolver) => {
     execFile(
       archivo,
@@ -90,7 +90,7 @@ const ejecutarReal: EjecutarWsl = (archivo, args) =>
 export async function listarWsl(
   entorno: NodeJS.ProcessEnv = process.env,
   existe: (ruta: string) => boolean = existsSync,
-  ejecutar: EjecutarWsl = ejecutarReal,
+  ejecutar: EjecutarWsl = ejecutarWslReal,
 ): Promise<ResultadoWsl> {
   const ruta = rutaSistema32(entorno, 'wsl.exe');
   if (!existe(ruta)) return { estado: 'no-disponible', ruta: null, distribuciones: [] };
