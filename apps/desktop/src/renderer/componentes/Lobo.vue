@@ -3,6 +3,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router';
 import type { RutaLobo } from '../../shared/api';
 import { idioma, textos } from '../i18n';
+import { destinoIa } from '../rutas';
+import { useChat } from '../stores/chat';
 import { useLobo } from '../stores/lobo';
 import { renderizarRespuestaLobo } from '../utilidades/loboMarkdown';
 import {
@@ -29,6 +31,7 @@ import LoboCabeza from './LoboCabeza.vue';
  */
 const t = textos.lobo;
 const lobo = useLobo();
+const chat = useChat();
 const router = useRouter();
 
 const TAMANO = 56;
@@ -320,6 +323,26 @@ watch(
   },
 );
 
+/**
+ * Una pregunta que no es del programa: se ofrece llevarla al Chat, que no ve el programa ni sus
+ * proyectos. Se pasa escrita en la caja del Chat, sin contexto de WolfCore Dev y sin enviarla sola.
+ */
+function preguntaAnterior(id: number): string | null {
+  const i = lobo.mensajes.findIndex((x) => x.id === id);
+  for (let j = i - 1; j >= 0; j--) {
+    const m = lobo.mensajes[j]!;
+    if (m.rol === 'usuario') return m.texto;
+  }
+  return null;
+}
+function abrirEnChat(id: number): void {
+  const q = preguntaAnterior(id);
+  if (q === null) return;
+  chat.prepararPregunta(q);
+  lobo.abierto = false;
+  void router.push(destinoIa('chat'));
+}
+
 async function enviar(): Promise<void> {
   const q = texto.value;
   if (!q.trim() || !lobo.puedeEnviar) return;
@@ -395,7 +418,20 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
         >
           <p v-if="m.rol === 'usuario'" class="texto-usuario">{{ m.texto }}</p>
           <p v-else-if="m.rol === 'error'" class="texto-error" role="alert">{{ m.texto }}</p>
-          <p v-else-if="m.rechazada" class="texto-rechazo">{{ t.rechazo }}</p>
+          <template v-else-if="m.rechazada">
+            <p class="texto-rechazo">{{ t.rechazo }}</p>
+            <p class="meta">{{ t.abrirEnChatAyuda }}</p>
+            <div class="acciones">
+              <button
+                type="button"
+                class="ir"
+                data-testid="lobo-abrir-chat"
+                @click="abrirEnChat(m.id)"
+              >
+                {{ t.abrirEnChat }}
+              </button>
+            </div>
+          </template>
           <p v-else-if="m.fija" class="texto-fija" :data-fija="m.fija">{{ t.fijas[m.fija] }}</p>
           <template v-else>
             <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarRespuestaLobo: sin HTML, sin enlaces ni imágenes -->
