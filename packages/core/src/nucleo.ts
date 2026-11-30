@@ -471,7 +471,7 @@ import {
   type ResultadoCambioPro,
 } from './edicionWindows/edicionPro';
 import type { DistroWslInstalable } from './plataforma/wslGuiadoWin';
-import { homedir } from 'node:os';
+import { cpus, homedir } from 'node:os';
 import {
   calcularHashesRuta,
   leerInfoRuta,
@@ -481,6 +481,15 @@ import {
 import { optimizarPdf, type ResultadoPdf } from './herramientas/pdf';
 import type { EjecutorTrabajo } from './conversor/protocolo';
 import { comprimirZip, type ResultadoZip } from './herramientas/zip';
+import type { EjecutorOcr, ResultadoOcr } from './herramientas/ocr';
+import {
+  MotoresLocales,
+  type EstadoOcr,
+  type EstadoTranscripcion,
+  type EstadoVoz,
+} from './herramientas/motoresLocales';
+import type { ResultadoTranscripcion } from './herramientas/transcripcion';
+import type { ResultadoVoz } from './herramientas/vozPiper';
 import {
   extraerArchivo,
   listarArchivo,
@@ -561,6 +570,11 @@ export interface OpcionesNucleo {
    * el mismo proceso (solo para pruebas).
    */
   ejecutorUsoDisco?: EjecutorUsoDisco;
+  /**
+   * Proceso aparte de Tesseract (imagen a texto, G2d; `utilityProcess` en la aplicación). Sin él
+   * no se lee ninguna imagen.
+   */
+  ejecutorOcr?: EjecutorOcr;
   /** Solo pruebas: medidor de velocidad y resolución de nombres falsos de «Mi red» (D53). */
   miRed?: Pick<
     DepsMiRed,
@@ -670,6 +684,7 @@ interface ModulosNucleo {
   ejecutorConversor?: EjecutorTrabajo;
   ejecutorDiff?: EjecutorDiff;
   ejecutorUsoDisco?: EjecutorUsoDisco;
+  ejecutorOcr?: EjecutorOcr;
   miRed?: Pick<
     DepsMiRed,
     'medidor' | 'nombreInverso' | 'nombreNetbios' | 'nombreMdns' | 'nombreEquipo' | 'reloj'
@@ -915,6 +930,7 @@ export class Nucleo {
   private readonly ejecutorConversor: EjecutorTrabajo | undefined;
   private readonly ejecutorDiff: EjecutorDiff | undefined;
   private readonly ejecutorUsoDisco: EjecutorUsoDisco | undefined;
+  private readonly ejecutorOcr: EjecutorOcr | undefined;
   private readonly depsMiRed:
     | Pick<
         DepsMiRed,
@@ -1028,6 +1044,7 @@ export class Nucleo {
     this.ejecutorConversor = m.ejecutorConversor;
     this.ejecutorDiff = m.ejecutorDiff;
     this.ejecutorUsoDisco = m.ejecutorUsoDisco;
+    this.ejecutorOcr = m.ejecutorOcr;
     this.depsMiRed = m.miRed;
     this.bd = m.bd;
     this.respaldos = m.respaldos;
@@ -1887,6 +1904,7 @@ export class Nucleo {
       ...(o.ejecutorConversor ? { ejecutorConversor: o.ejecutorConversor } : {}),
       ...(o.ejecutorDiff ? { ejecutorDiff: o.ejecutorDiff } : {}),
       ...(o.ejecutorUsoDisco ? { ejecutorUsoDisco: o.ejecutorUsoDisco } : {}),
+      ...(o.ejecutorOcr ? { ejecutorOcr: o.ejecutorOcr } : {}),
       ...(o.miRed ? { miRed: o.miRed } : {}),
       iniPhp,
       poolsSitio: pools,
@@ -3506,6 +3524,114 @@ export class Nucleo {
 
   mejoraEstimar(e: { ancho: number; alto: number; factor: FactorMejora }): Promise<Estimacion> {
     return this.mejoraIa().estimar(e);
+  }
+
+  private motoresLocalesServ?: MotoresLocales;
+
+  /**
+   * Imagen a texto, texto a voz y voz a texto (G2d): motores LOCALES opcionales del catálogo, con
+   * huella oficial; cada uno lanza su programa por la ruta absoluta del catálogo, en un proceso
+   * aparte y cancelable. Nada se descarga si el usuario no lo pide.
+   */
+  private motoresLocales(): MotoresLocales {
+    this.motoresLocalesServ ??= new MotoresLocales({
+      instalador: this.instalador,
+      catalogo: this.catalogoVivo,
+      rutas: this.rutas,
+      fetch: (u, i) => fetch(u, i),
+      ejecutorOcr: this.ejecutorOcr,
+      hilos: () => Math.max(1, cpus().length - 1),
+    });
+    return this.motoresLocalesServ;
+  }
+
+  ocrEstado(): Promise<EstadoOcr> {
+    return this.motoresLocales().ocrEstado();
+  }
+  /** Instala los datos de un idioma. `confirmado` debe ser exactamente `true`. */
+  ocrInstalarIdioma(idioma: unknown, confirmado: unknown): Promise<void> {
+    return this.motoresLocales().ocrInstalarIdioma(idioma, confirmado);
+  }
+  ocrQuitarIdioma(idioma: unknown, confirmado: unknown): Promise<void> {
+    return this.motoresLocales().ocrQuitarIdioma(idioma, confirmado);
+  }
+  /** Lee el texto de una imagen (en un proceso aparte, cancelable con `ocrCancelar`). */
+  ocrReconocer(bytes: Uint8Array, idiomas: string[]): Promise<ResultadoOcr> {
+    return this.motoresLocales().ocrReconocer(bytes, idiomas);
+  }
+  ocrCancelar(): void {
+    this.motoresLocalesServ?.ocrCancelar();
+  }
+
+  vozEstado(): Promise<EstadoVoz> {
+    return this.motoresLocales().vozEstado();
+  }
+  /** Falla con `catalogo.sin_huella` mientras el programa de Piper no tenga huella oficial. */
+  vozInstalarMotor(confirmado: unknown): Promise<void> {
+    return this.motoresLocales().vozInstalarMotor(confirmado);
+  }
+  vozQuitarMotor(confirmado: unknown): Promise<void> {
+    return this.motoresLocales().vozQuitarMotor(confirmado);
+  }
+  vozInstalarVoz(id: unknown, confirmado: unknown): Promise<void> {
+    return this.motoresLocales().vozInstalarVoz(id, confirmado);
+  }
+  vozQuitarVoz(id: unknown, confirmado: unknown): Promise<void> {
+    return this.motoresLocales().vozQuitarVoz(id, confirmado);
+  }
+  vozSintetizar(o: {
+    texto: string;
+    voz: string;
+    velocidad: number;
+    muestra?: boolean;
+  }): Promise<ResultadoVoz> {
+    return this.motoresLocales().vozSintetizar(o);
+  }
+  vozCancelar(): void {
+    this.motoresLocalesServ?.vozCancelar();
+  }
+
+  transcripcionEstado(): Promise<EstadoTranscripcion> {
+    return this.motoresLocales().transcripcionEstado();
+  }
+  transcripcionInstalarMotor(confirmado: unknown): Promise<void> {
+    return this.motoresLocales().transcripcionInstalarMotor(confirmado);
+  }
+  transcripcionQuitarMotor(confirmado: unknown): Promise<void> {
+    return this.motoresLocales().transcripcionQuitarMotor(confirmado);
+  }
+  transcripcionInstalarModelo(id: unknown, confirmado: unknown): Promise<void> {
+    return this.motoresLocales().transcripcionInstalarModelo(id, confirmado);
+  }
+  transcripcionQuitarModelo(id: unknown, confirmado: unknown): Promise<void> {
+    return this.motoresLocales().transcripcionQuitarModelo(id, confirmado);
+  }
+  /** Transcribe un archivo de audio (ruta absoluta elegida por el usuario); avance por `voz:progreso`. */
+  transcribirArchivo(
+    ruta: string,
+    o: { modelo: string; idioma: string },
+  ): Promise<ResultadoTranscripcion> {
+    return this.motoresLocales().transcribirArchivo(ruta, {
+      ...o,
+      alProgreso: (porcentaje) => this.eventos.emit('voz:progreso', { porcentaje }),
+    });
+  }
+  /** Transcribe una grabación del micrófono (WAV mono de 16 kHz). */
+  transcribirGrabacion(
+    wav: Uint8Array,
+    o: { modelo: string; idioma: string },
+  ): Promise<ResultadoTranscripcion> {
+    return this.motoresLocales().transcribirGrabacion(wav, {
+      ...o,
+      alProgreso: (porcentaje) => this.eventos.emit('voz:progreso', { porcentaje }),
+    });
+  }
+  transcripcionCancelar(): void {
+    this.motoresLocalesServ?.transcripcionCancelar();
+  }
+  /** Cancela la descarga de un motor, un modelo, una voz o un idioma en curso. */
+  motoresLocalesCancelarInstalacion(): void {
+    this.motoresLocalesServ?.cancelarInstalacion();
   }
 
   /** Datos del equipo (D55): una sola lectura, con caché y plazo; lo que falle queda «desconocido». */

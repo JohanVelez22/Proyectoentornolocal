@@ -239,6 +239,17 @@ export * from './herramientas/promptWsl';
 export type { ProgramaShell } from './herramientas/bloqueShell';
 export type { LineaDiff, VistaAjena } from './herramientas/archivoAjeno';
 export type { EstadoFuenteNerd, EstadoFuentesNerd } from './herramientas/fuentesNerd';
+export type {
+  EstadoOcr,
+  EstadoTranscripcion,
+  EstadoVoz,
+  MotorLocal,
+  PaqueteLocal,
+  VozLocal,
+} from './herramientas/motoresLocales';
+export type { EjecutorOcr, ResultadoOcr, RespuestaOcr, TrabajoOcr } from './herramientas/ocr';
+export type { ResultadoTranscripcion } from './herramientas/transcripcion';
+export type { ResultadoVoz } from './herramientas/vozPiper';
 export type { EstadoPolitica } from './plataforma/ohMyPoshWin';
 export * from './wsl/wsl';
 export * from './wsl/guiado';

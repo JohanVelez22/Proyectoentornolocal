@@ -137,6 +137,8 @@ export type EventosNucleo = {
   'disco:progreso': ProgresoUsoDisco;
   /** Avance de la extracción de «Descomprimir» en curso (archivos y bytes hechos). */
   'descomprimir:progreso': ProgresoDescompresion;
+  /** Avance (0 a 100) de la transcripción de voz a texto en curso (G2d). */
+  'voz:progreso': { porcentaje: number };
   /** Avance del escaneo de «Mi red» (equipos revisados de los que se harán). */
   'red:escaneo': ProgresoEscaneoRed;
   /** Fase de la prueba de velocidad de «Mi red» en curso. */
