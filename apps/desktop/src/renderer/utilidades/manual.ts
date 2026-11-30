@@ -31,6 +31,9 @@ const LINEA_CAPTURA = /^[ \t]*\[CAPTURA:[^\n]*\][ \t]*$/gm;
 /** Enlaces `NN-nombre.md#ancla` entre capítulos → ruta interna de Ayuda. */
 const ENLACE_CAPITULO = /\]\((?:\.\/)?([0-9]{2}-[a-z0-9-]+)\.md(#[A-Za-z0-9_-]+)?\)/g;
 
+/** Un título sin las comillas invertidas del código en línea (en un título no se pintan). */
+export const sinComillasDeCodigo = (titulo: string): string => titulo.replace(/`([^`]*)`/g, '$1');
+
 /** Texto listo para mostrar: sin marcadores de captura y con los enlaces entre capítulos vivos. */
 export function limpiarManual(texto: string): string {
   return texto
@@ -54,7 +57,9 @@ let lista: CapituloManual[] | null = null;
 export function capitulosManual(): CapituloManual[] {
   lista ??= ordenados().map((c) => ({
     id: c.id,
-    titulo: /^# (.+)$/m.exec(c.texto.replace(/\r\n/g, '\n'))?.[1]?.trim() ?? c.id,
+    titulo: sinComillasDeCodigo(
+      /^# (.+)$/m.exec(c.texto.replace(/\r\n/g, '\n'))?.[1]?.trim() ?? c.id,
+    ),
     texto: c.texto,
   }));
   return lista;
@@ -127,8 +132,8 @@ export function buscarEnManual(consulta: string, maximo = 12): ResultadoManual[]
     return {
       id: s.id,
       capituloId,
-      capitulo: s.capitulo,
-      titulo: s.titulo,
+      capitulo: sinComillasDeCodigo(s.capitulo),
+      titulo: sinComillasDeCodigo(s.titulo),
       contexto: fragmentoDe(s.texto, q),
       // La primera parte de un capítulo (`intro`) es el comienzo: sin ancla.
       ancla: ancla === 'intro' || ultimo === s.capitulo ? '' : anclaManual(ultimo),

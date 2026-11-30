@@ -16,6 +16,7 @@ import {
   ID_INDICE,
   limpiarManual,
   resaltar,
+  sinComillasDeCodigo,
 } from '../src/renderer/utilidades/manual';
 
 const fuente = (...r: string[]): string =>
@@ -29,6 +30,16 @@ describe('Ayuda: el manual dentro de la app (G1)', () => {
     expect(c.map((x) => x.id)).toEqual([...c.map((x) => x.id)].sort());
     for (const x of c) expect(x.titulo.length, x.id).toBeGreaterThan(2);
     expect(c.find((x) => x.id === '05-bases-de-datos')?.titulo).toContain('Bases de datos');
+  });
+
+  it('los títulos no llevan comillas invertidas crudas (capítulos ni resultados de búsqueda)', () => {
+    for (const x of capitulosManual()) expect(x.titulo, x.id).not.toContain('`');
+    const r = buscarEnManual('gestor env');
+    for (const x of r) {
+      expect(x.titulo).not.toContain('`');
+      expect(x.capitulo).not.toContain('`');
+    }
+    expect(sinComillasDeCodigo('Usar `wolf` y `.env`')).toBe('Usar wolf y .env');
   });
 
   it('oculta los marcadores [CAPTURA: …] y convierte los enlaces entre capítulos en rutas internas', () => {
