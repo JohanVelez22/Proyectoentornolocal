@@ -55,6 +55,8 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'plantillas.sin_archivos':
+        'W folderze nie ma plików do zapisania: wszystko zostało pominięte (na przykład .env, vendor lub node_modules).',
       'herramientas.politica_directiva':
         'Zasady wykonywania programu PowerShell ustawia polityka organizacji: nie można ich tu zmienić.',
       'herramientas.fuente_fallo':
@@ -3327,5 +3329,24 @@ export const plExtra: TextosParciales = {
     sinCoincidencias: 'Brak dopasowań.',
     abrirManual: 'Otwórz podręcznik',
     abrirRepositorio: 'Repozytorium i wydania',
+  },
+  plantillas: {
+    renombrar: {
+      titulo: 'Zmień nazwę szablonu',
+      hecha: (nombre: string) => `Zmieniono nazwę szablonu na „${nombre}”.`,
+      error: 'Nie udało się zmienić nazwy szablonu',
+    },
+    carpeta: {
+      titulo: 'Szablon z folderu',
+      intro:
+        'Wybierz folder projektu: kopia jego plików zostanie zapisana jako szablon do zakładania nowych projektów. Nigdy nie są dołączane .env, vendor, node_modules, .git, klucze ani pliki wyglądające na zawierające sekret.',
+      elegir: 'Wybierz folder',
+      cambiar: 'Zmień folder',
+      sinElegir: 'Nie wybrano jeszcze folderu.',
+    },
+    lista: {
+      desdeCarpeta: 'Utwórz z folderu',
+      editarEtiqueta: (nombre: string) => `Zmień nazwę szablonu ${nombre}`,
+    },
   },
 };

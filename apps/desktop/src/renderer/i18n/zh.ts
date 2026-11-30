@@ -4378,7 +4378,7 @@ export const zh: TextosParciales = {
     lista: {
       titulo: '我的模板',
       ayuda: '使用已有项目的方案、设置和结构（无数据）快速创建新项目。',
-      vacia: '暂无模板。可在项目卡片菜单中将项目保存为模板。',
+      vacia: '还没有模板。可以从文件夹创建，或通过项目卡片菜单把项目保存为模板。',
       conArchivosEtiqueta: '含文件',
       soloEsquema: '方案与结构',
       conBase: (motor: string) => `${motor} 空结构数据库`,

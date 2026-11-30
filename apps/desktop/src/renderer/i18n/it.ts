@@ -4791,7 +4791,7 @@ export const it: TextosParciales = {
       ayuda:
         'Inizi un nuovo progetto con la ricetta, le impostazioni e lo schema (senza dati) di uno già esistente.',
       vacia:
-        'Non ci sono ancora modelli. Salvi un progetto come modello dal menu della sua scheda.',
+        'Non ci sono ancora modelli. Creane uno da una cartella o salva un progetto dal menu della sua scheda.',
       conArchivosEtiqueta: 'con file',
       soloEsquema: 'ricetta e schema',
       conBase: (motor: string) => `database ${motor} senza dati`,

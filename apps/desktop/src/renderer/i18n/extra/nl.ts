@@ -50,6 +50,8 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'plantillas.sin_archivos':
+        'De map heeft geen bestanden om op te slaan: alles is weggelaten (bijvoorbeeld .env, vendor of node_modules).',
       'herramientas.politica_directiva':
         'Een organisatiebeleid bepaalt het uitvoeringsbeleid van PowerShell: het kan hier niet worden gewijzigd.',
       'herramientas.fuente_fallo':
@@ -3328,5 +3330,24 @@ export const nlExtra: TextosParciales = {
     sinCoincidencias: 'Geen overeenkomsten.',
     abrirManual: 'Handleiding openen',
     abrirRepositorio: 'Repository en releases',
+  },
+  plantillas: {
+    renombrar: {
+      titulo: 'Sjabloon hernoemen',
+      hecha: (nombre: string) => `Sjabloon hernoemd naar “${nombre}”.`,
+      error: 'De sjabloon kon niet worden hernoemd',
+    },
+    carpeta: {
+      titulo: 'Sjabloon vanuit een map',
+      intro:
+        'Kies de map van een project: een kopie van de bestanden wordt opgeslagen als sjabloon voor nieuwe projecten. .env, vendor, node_modules, .git, sleutels en bestanden die een geheim lijken te bevatten, worden nooit meegenomen.',
+      elegir: 'Map kiezen',
+      cambiar: 'Map wijzigen',
+      sinElegir: 'U hebt nog geen map gekozen.',
+    },
+    lista: {
+      desdeCarpeta: 'Maken vanuit een map',
+      editarEtiqueta: (nombre: string) => `Sjabloon ${nombre} hernoemen`,
+    },
   },
 };

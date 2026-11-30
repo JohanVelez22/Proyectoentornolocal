@@ -55,6 +55,8 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'plantillas.sin_archivos':
+        'У папці немає файлів для збереження: усе виключено (наприклад .env, vendor або node_modules).',
       'herramientas.politica_directiva':
         'Політику виконання PowerShell задають правила організації: змінити її тут не можна.',
       'herramientas.fuente_fallo':
@@ -3293,5 +3295,24 @@ export const ukExtra: TextosParciales = {
     sinCoincidencias: 'Збігів немає.',
     abrirManual: 'Відкрити посібник',
     abrirRepositorio: 'Репозиторій і релізи',
+  },
+  plantillas: {
+    renombrar: {
+      titulo: 'Перейменувати шаблон',
+      hecha: (nombre: string) => `Шаблон перейменовано на «${nombre}».`,
+      error: 'Не вдалося перейменувати шаблон',
+    },
+    carpeta: {
+      titulo: 'Шаблон із папки',
+      intro:
+        'Виберіть папку проєкту: копія його файлів зберігається як шаблон для нових проєктів. Ніколи не включаються .env, vendor, node_modules, .git, ключі та файли, що схожі на ті, що містять секрет.',
+      elegir: 'Вибрати папку',
+      cambiar: 'Змінити папку',
+      sinElegir: 'Папку ще не вибрано.',
+    },
+    lista: {
+      desdeCarpeta: 'Створити з папки',
+      editarEtiqueta: (nombre: string) => `Перейменувати шаблон ${nombre}`,
+    },
   },
 };

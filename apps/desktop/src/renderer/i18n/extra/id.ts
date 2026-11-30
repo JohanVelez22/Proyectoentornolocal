@@ -47,6 +47,8 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'plantillas.sin_archivos':
+        'Folder tidak punya berkas untuk disimpan: semuanya dikecualikan (misalnya .env, vendor, atau node_modules).',
       'herramientas.politica_directiva':
         'Kebijakan organisasi menetapkan kebijakan eksekusi PowerShell: tidak dapat diubah dari sini.',
       'herramientas.fuente_fallo':
@@ -3221,5 +3223,24 @@ export const idExtra: TextosParciales = {
     sinCoincidencias: 'Tidak ada yang cocok.',
     abrirManual: 'Buka manual',
     abrirRepositorio: 'Repositori dan rilis',
+  },
+  plantillas: {
+    renombrar: {
+      titulo: 'Ganti nama templat',
+      hecha: (nombre: string) => `Templat diganti namanya menjadi “${nombre}”.`,
+      error: 'Tidak dapat mengganti nama templat',
+    },
+    carpeta: {
+      titulo: 'Templat dari folder',
+      intro:
+        'Pilih folder proyek: salinan berkasnya disimpan sebagai templat untuk memulai proyek baru. .env, vendor, node_modules, .git, kunci, dan berkas yang tampak berisi rahasia tidak pernah disertakan.',
+      elegir: 'Pilih folder',
+      cambiar: 'Ganti folder',
+      sinElegir: 'Anda belum memilih folder.',
+    },
+    lista: {
+      desdeCarpeta: 'Buat dari folder',
+      editarEtiqueta: (nombre: string) => `Ganti nama templat ${nombre}`,
+    },
   },
 };

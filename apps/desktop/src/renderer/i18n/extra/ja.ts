@@ -45,6 +45,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'plantillas.sin_archivos':
+        '保存できるファイルがありません。すべて除外されました（例: .env、vendor、node_modules）。',
       'herramientas.politica_directiva':
         'PowerShell の実行ポリシーは組織のポリシーで設定されているため、ここでは変更できません。',
       'herramientas.fuente_fallo':
@@ -3238,5 +3240,24 @@ export const jaExtra: TextosParciales = {
     sinCoincidencias: '一致するものはありません。',
     abrirManual: 'マニュアルを開く',
     abrirRepositorio: 'リポジトリとリリース',
+  },
+  plantillas: {
+    renombrar: {
+      titulo: 'テンプレートの名前を変更',
+      hecha: (nombre: string) => `テンプレート名を「${nombre}」に変更しました。`,
+      error: 'テンプレート名を変更できませんでした',
+    },
+    carpeta: {
+      titulo: 'フォルダーからのテンプレート',
+      intro:
+        'プロジェクトのフォルダーを選んでください。ファイルのコピーが、新しいプロジェクトを始めるためのテンプレートとして保存されます。.env、vendor、node_modules、.git、鍵、秘密情報を含みそうなファイルは含まれません。',
+      elegir: 'フォルダーを選ぶ',
+      cambiar: 'フォルダーを変更',
+      sinElegir: 'フォルダーがまだ選ばれていません。',
+    },
+    lista: {
+      desdeCarpeta: 'フォルダーから作成',
+      editarEtiqueta: (nombre: string) => `テンプレート ${nombre} の名前を変更`,
+    },
   },
 };

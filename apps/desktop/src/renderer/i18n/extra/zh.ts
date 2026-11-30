@@ -44,6 +44,8 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'plantillas.sin_archivos':
+        '该文件夹没有可保存的文件：其中的内容都被排除了（例如 .env、vendor 或 node_modules）。',
       'herramientas.politica_directiva':
         'PowerShell 执行策略由您所在组织的策略设定，无法在此更改。',
       'herramientas.fuente_fallo': '无法安装字体。请检查网络连接后重试。',
@@ -2947,5 +2949,24 @@ export const zhExtra: TextosParciales = {
     sinCoincidencias: '没有匹配项。',
     abrirManual: '打开手册',
     abrirRepositorio: '仓库与版本',
+  },
+  plantillas: {
+    renombrar: {
+      titulo: '重命名模板',
+      hecha: (nombre: string) => `模板已重命名为“${nombre}”。`,
+      error: '无法重命名模板',
+    },
+    carpeta: {
+      titulo: '从文件夹创建模板',
+      intro:
+        '选择一个项目文件夹：其文件的副本会保存为模板，用于创建新项目。永远不会包含 .env、vendor、node_modules、.git、密钥以及看起来含有机密的文件。',
+      elegir: '选择文件夹',
+      cambiar: '更换文件夹',
+      sinElegir: '尚未选择文件夹。',
+    },
+    lista: {
+      desdeCarpeta: '从文件夹创建',
+      editarEtiqueta: (nombre: string) => `重命名模板 ${nombre}`,
+    },
   },
 };

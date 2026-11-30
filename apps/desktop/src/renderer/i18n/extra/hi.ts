@@ -46,6 +46,8 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'plantillas.sin_archivos':
+        'फ़ोल्डर में सहेजने लायक कोई फ़ाइल नहीं है: सब कुछ बाहर रखा गया (जैसे .env, vendor या node_modules)।',
       'herramientas.politica_directiva':
         'PowerShell की निष्पादन नीति आपके संगठन की नीति से तय है: इसे यहाँ से नहीं बदला जा सकता।',
       'herramientas.fuente_fallo': 'फ़ॉन्ट इंस्टॉल नहीं हो सका। अपना इंटरनेट कनेक्शन जाँचें और फिर प्रयास करें।',
@@ -3085,5 +3087,24 @@ export const hiExtra: TextosParciales = {
     sinCoincidencias: 'कोई मेल नहीं मिला।',
     abrirManual: 'मैनुअल खोलें',
     abrirRepositorio: 'रिपॉज़िटरी और रिलीज़',
+  },
+  plantillas: {
+    renombrar: {
+      titulo: 'टेम्पलेट का नाम बदलें',
+      hecha: (nombre: string) => `टेम्पलेट का नाम बदलकर “${nombre}” कर दिया गया।`,
+      error: 'टेम्पलेट का नाम नहीं बदला जा सका',
+    },
+    carpeta: {
+      titulo: 'फ़ोल्डर से टेम्पलेट',
+      intro:
+        'किसी प्रोजेक्ट का फ़ोल्डर चुनें: नए प्रोजेक्ट शुरू करने के लिए उसकी फ़ाइलों की एक प्रति टेम्पलेट के रूप में सहेजी जाती है। .env, vendor, node_modules, .git, कुंजियाँ और गोपनीय लगने वाली फ़ाइलें कभी शामिल नहीं होतीं।',
+      elegir: 'फ़ोल्डर चुनें',
+      cambiar: 'फ़ोल्डर बदलें',
+      sinElegir: 'अभी तक कोई फ़ोल्डर नहीं चुना गया है।',
+    },
+    lista: {
+      desdeCarpeta: 'फ़ोल्डर से बनाएँ',
+      editarEtiqueta: (nombre: string) => `टेम्पलेट ${nombre} का नाम बदलें`,
+    },
   },
 };

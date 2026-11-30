@@ -48,6 +48,8 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'plantillas.sin_archivos':
+        'Klasörde kaydedilecek dosya yok: her şey dışarıda bırakıldı (örneğin .env, vendor veya node_modules).',
       'herramientas.politica_directiva':
         'PowerShell yürütme ilkesi kuruluşunuzun bir ilkesiyle belirlenmiş: buradan değiştirilemez.',
       'herramientas.fuente_fallo':
@@ -3208,5 +3210,24 @@ export const trExtra: TextosParciales = {
     sinCoincidencias: 'Eşleşme yok.',
     abrirManual: 'Kılavuzu aç',
     abrirRepositorio: 'Depo ve sürümler',
+  },
+  plantillas: {
+    renombrar: {
+      titulo: 'Şablonu yeniden adlandır',
+      hecha: (nombre: string) => `Şablon “${nombre}” olarak yeniden adlandırıldı.`,
+      error: 'Şablon yeniden adlandırılamadı',
+    },
+    carpeta: {
+      titulo: 'Klasörden şablon',
+      intro:
+        'Bir proje klasörü seçin: dosyalarının bir kopyası, yeni projelere başlamak için şablon olarak kaydedilir. .env, vendor, node_modules, .git, anahtarlar ve sır içerebilecek dosyalar hiçbir zaman eklenmez.',
+      elegir: 'Klasör seç',
+      cambiar: 'Klasörü değiştir',
+      sinElegir: 'Henüz bir klasör seçmediniz.',
+    },
+    lista: {
+      desdeCarpeta: 'Klasörden oluştur',
+      editarEtiqueta: (nombre: string) => `${nombre} şablonunu yeniden adlandır`,
+    },
   },
 };

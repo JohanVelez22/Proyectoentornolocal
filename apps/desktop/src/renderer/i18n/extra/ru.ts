@@ -55,6 +55,8 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'plantillas.sin_archivos':
+        'В папке нет файлов для сохранения: всё исключено (например .env, vendor или node_modules).',
       'herramientas.politica_directiva':
         'Политику выполнения PowerShell задают правила вашей организации: изменить её здесь нельзя.',
       'herramientas.fuente_fallo':
@@ -3302,5 +3304,24 @@ export const ruExtra: TextosParciales = {
     sinCoincidencias: 'Совпадений нет.',
     abrirManual: 'Открыть руководство',
     abrirRepositorio: 'Репозиторий и версии',
+  },
+  plantillas: {
+    renombrar: {
+      titulo: 'Переименовать шаблон',
+      hecha: (nombre: string) => `Шаблон переименован в «${nombre}».`,
+      error: 'Не удалось переименовать шаблон',
+    },
+    carpeta: {
+      titulo: 'Шаблон из папки',
+      intro:
+        'Выберите папку проекта: копия его файлов сохранится как шаблон для новых проектов. Никогда не включаются .env, vendor, node_modules, .git, ключи и файлы, похожие на содержащие секрет.',
+      elegir: 'Выбрать папку',
+      cambiar: 'Сменить папку',
+      sinElegir: 'Папка ещё не выбрана.',
+    },
+    lista: {
+      desdeCarpeta: 'Создать из папки',
+      editarEtiqueta: (nombre: string) => `Переименовать шаблон ${nombre}`,
+    },
   },
 };

@@ -163,7 +163,7 @@ import {
 } from './bd/baseProyecto';
 
 export { LIMITE_ENV_BYTES } from './bd/baseProyecto';
-import { nombreEjecutable } from './plataforma/sistema';
+import { nombreEjecutable, rutaDentroDe } from './plataforma/sistema';
 import type { Ejecutor, Plataforma } from './plataforma/tipos';
 import { ejecutorPorDefecto, PlataformaWindows } from './plataforma/win';
 import { Supervisor } from './procesos/supervisor';
@@ -1742,6 +1742,15 @@ export class Nucleo {
         return s;
       },
       receta: async (s) => recetaEfectiva(s.carpeta, await detectarProyectoB(s.carpeta)),
+      // «Mi plantilla» desde una carpeta: nunca la de datos de WolfCore Dev.
+      carpetaVetada: (c) =>
+        [rutas.base, plataforma.carpetaDatos?.()]
+          .filter((b): b is string => typeof b === 'string')
+          .some((b) => rutaDentroDe(b, c) || rutaDentroDe(c, b)),
+      detectarCarpeta: async (c) => {
+        const det = await detectarProyectoB(c);
+        return { tipo: det.tipo, php: det.php, receta: await recetaEfectiva(c, det) };
+      },
       respaldar: (objetivo, base, carpeta, opciones) =>
         respaldosRef.respaldar(objetivo, base, carpeta, opciones),
       resolverObjetivo: async (motor, puerto) => {

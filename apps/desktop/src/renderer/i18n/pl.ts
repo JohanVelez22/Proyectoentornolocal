@@ -4856,7 +4856,7 @@ export const pl: TextosParciales = {
       titulo: 'Moje szablony',
       ayuda:
         'Rozpoczęcie nowego projektu z recepturą, ustawieniami i schematem (bez danych) istniejącego projektu.',
-      vacia: 'Brak szablonów. Projekt można zapisać jako szablon w menu jego karty.',
+      vacia: 'Nie ma jeszcze szablonów. Utwórz go z folderu lub zapisz projekt z menu jego karty.',
       conArchivosEtiqueta: 'z plikami',
       soloEsquema: 'receptura i schemat',
       conBase: (motor: string) => `baza ${motor} bez danych`,

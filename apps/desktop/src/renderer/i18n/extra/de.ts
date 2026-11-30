@@ -50,6 +50,8 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'plantillas.sin_archivos':
+        'Der Ordner enthält keine Dateien zum Speichern: alles wurde ausgeschlossen (zum Beispiel .env, vendor oder node_modules).',
       'herramientas.politica_directiva':
         'Eine Richtlinie Ihrer Organisation legt die PowerShell-Ausführungsrichtlinie fest: Sie kann hier nicht geändert werden.',
       'herramientas.fuente_fallo':
@@ -3365,5 +3367,24 @@ export const deExtra: TextosParciales = {
     sinCoincidencias: 'Keine Treffer.',
     abrirManual: 'Handbuch öffnen',
     abrirRepositorio: 'Repository und Versionen',
+  },
+  plantillas: {
+    renombrar: {
+      titulo: 'Vorlage umbenennen',
+      hecha: (nombre: string) => `Vorlage umbenannt in „${nombre}“.`,
+      error: 'Die Vorlage konnte nicht umbenannt werden',
+    },
+    carpeta: {
+      titulo: 'Vorlage aus einem Ordner',
+      intro:
+        'Wählen Sie den Ordner eines Projekts: Eine Kopie seiner Dateien wird als Vorlage für neue Projekte gespeichert. .env, vendor, node_modules, .git, Schlüssel und Dateien, die ein Geheimnis enthalten könnten, sind nie dabei.',
+      elegir: 'Ordner wählen',
+      cambiar: 'Ordner ändern',
+      sinElegir: 'Sie haben noch keinen Ordner gewählt.',
+    },
+    lista: {
+      desdeCarpeta: 'Aus einem Ordner erstellen',
+      editarEtiqueta: (nombre: string) => `Vorlage ${nombre} umbenennen`,
+    },
   },
 };

@@ -44,6 +44,8 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'plantillas.sin_archivos':
+        '저장할 파일이 없습니다. 모두 제외되었습니다(예: .env, vendor, node_modules).',
       'herramientas.politica_directiva':
         '조직 정책이 PowerShell 실행 정책을 지정하므로 여기서는 변경할 수 없습니다.',
       'herramientas.fuente_fallo':
@@ -3157,5 +3159,24 @@ export const koExtra: TextosParciales = {
     sinCoincidencias: '일치하는 항목이 없습니다.',
     abrirManual: '매뉴얼 열기',
     abrirRepositorio: '저장소 및 릴리스',
+  },
+  plantillas: {
+    renombrar: {
+      titulo: '템플릿 이름 바꾸기',
+      hecha: (nombre: string) => `템플릿 이름을 “${nombre}”(으)로 바꿨습니다.`,
+      error: '템플릿 이름을 바꾸지 못했습니다',
+    },
+    carpeta: {
+      titulo: '폴더로 만든 템플릿',
+      intro:
+        '프로젝트 폴더를 선택하세요. 새 프로젝트를 시작할 템플릿으로 파일 사본이 저장됩니다. .env, vendor, node_modules, .git, 키, 비밀이 들어 있을 법한 파일은 절대 포함되지 않습니다.',
+      elegir: '폴더 선택',
+      cambiar: '폴더 변경',
+      sinElegir: '아직 폴더를 선택하지 않았습니다.',
+    },
+    lista: {
+      desdeCarpeta: '폴더에서 만들기',
+      editarEtiqueta: (nombre: string) => `템플릿 ${nombre} 이름 바꾸기`,
+    },
   },
 };

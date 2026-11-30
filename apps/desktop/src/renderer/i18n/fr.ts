@@ -106,6 +106,8 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'plantillas.sin_archivos':
+        "Le dossier n'a aucun fichier à enregistrer : tout a été écarté (par exemple .env, vendor ou node_modules).",
       'herramientas.politica_directiva':
         "Une stratégie de votre organisation impose la stratégie d'exécution de PowerShell : elle ne peut pas être modifiée ici.",
       'herramientas.fuente_fallo':
@@ -7531,6 +7533,19 @@ export const fr: Textos = {
     },
   },
   plantillas: {
+    renombrar: {
+      titulo: 'Renommer le modèle',
+      hecha: (nombre: string) => `Modèle renommé en « ${nombre} ».`,
+      error: 'Impossible de renommer le modèle',
+    },
+    carpeta: {
+      titulo: 'Modèle depuis un dossier',
+      intro:
+        "Choisissez le dossier d'un projet : une copie de ses fichiers est enregistrée comme modèle pour démarrer de nouveaux projets. Ne sont jamais inclus .env, vendor, node_modules, .git, les clés ni les fichiers qui semblent contenir un secret.",
+      elegir: 'Choisir le dossier',
+      cambiar: 'Changer de dossier',
+      sinElegir: "Vous n'avez pas encore choisi de dossier.",
+    },
     guardarComo: 'Enregistrer comme modèle…',
     dialogo: {
       titulo: (nombre: string) => `Enregistrer « ${nombre} » comme modèle`,
@@ -7565,11 +7580,13 @@ export const fr: Textos = {
       cancelar: 'Annuler',
     },
     lista: {
+      desdeCarpeta: 'Créer depuis un dossier',
+      editarEtiqueta: (nombre: string) => `Renommer le modèle ${nombre}`,
       titulo: 'Mes modèles',
       ayuda:
         "Démarrez un nouveau projet avec la recette, les réglages et le schéma (sans données) d'un projet existant.",
       vacia:
-        "Il n'y a pas encore de modèle. Enregistrez un projet comme modèle depuis le menu de sa carte.",
+        "Aucun modèle pour l'instant. Créez-en un depuis un dossier ou enregistrez un projet depuis le menu de sa carte.",
       conArchivosEtiqueta: 'avec fichiers',
       soloEsquema: 'recette et schéma',
       conBase: (motor: string) => `base ${motor} sans données`,

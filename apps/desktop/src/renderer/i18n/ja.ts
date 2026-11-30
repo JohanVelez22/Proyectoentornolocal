@@ -4736,7 +4736,8 @@ export const ja: TextosParciales = {
       titulo: 'マイテンプレート',
       ayuda:
         '既存プロジェクトのレシピ・設定・構造（データなし）から新しいプロジェクトを開始できます。',
-      vacia: 'テンプレートはまだありません。プロジェクトカードのメニューから保存できます。',
+      vacia:
+        'テンプレートはまだありません。フォルダーから作成するか、プロジェクトカードのメニューから保存してください。',
       conArchivosEtiqueta: 'ファイルあり',
       soloEsquema: 'レシピと構造',
       conBase: (motor: string) => `${motor} スキーマのみ`,

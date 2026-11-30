@@ -105,6 +105,8 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'plantillas.sin_archivos':
+        'A pasta não tem arquivos para guardar: tudo o que havia ficou de fora (por exemplo .env, vendor ou node_modules).',
       'herramientas.politica_directiva':
         'Uma diretiva da sua organização define a política de execução do PowerShell: não pode ser alterada daqui.',
       'herramientas.fuente_fallo':
@@ -7353,6 +7355,19 @@ export const pt: Textos = {
     },
   },
   plantillas: {
+    renombrar: {
+      titulo: 'Renomear o modelo',
+      hecha: (nombre: string) => `Modelo renomeado para «${nombre}».`,
+      error: 'Não foi possível renomear o modelo',
+    },
+    carpeta: {
+      titulo: 'Modelo a partir de uma pasta',
+      intro:
+        'Escolha a pasta de um projeto: uma cópia dos arquivos é guardada como modelo para iniciar novos projetos. Nunca entram .env, vendor, node_modules, .git, chaves nem arquivos que pareçam conter um segredo.',
+      elegir: 'Escolher pasta',
+      cambiar: 'Mudar pasta',
+      sinElegir: 'Você ainda não escolheu uma pasta.',
+    },
     guardarComo: 'Salvar como modelo…',
     dialogo: {
       titulo: (nombre: string) => `Salvar “${nombre}” como modelo`,
@@ -7385,10 +7400,13 @@ export const pt: Textos = {
       cancelar: 'Cancelar',
     },
     lista: {
+      desdeCarpeta: 'Criar a partir de uma pasta',
+      editarEtiqueta: (nombre: string) => `Renomear o modelo ${nombre}`,
       titulo: 'Meus modelos',
       ayuda:
         'Comece um projeto novo com a receita, os ajustes e o esquema (sem dados) de um que você já tem.',
-      vacia: 'Ainda não há modelos. Salve um projeto como modelo pelo menu do cartão dele.',
+      vacia:
+        'Ainda não há modelos. Crie um a partir de uma pasta ou guarde um projeto pelo menu do cartão.',
       conArchivosEtiqueta: 'com arquivos',
       soloEsquema: 'receita e esquema',
       conBase: (motor: string) => `banco ${motor} sem dados`,

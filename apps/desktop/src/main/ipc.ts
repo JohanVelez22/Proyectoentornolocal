@@ -2012,6 +2012,19 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'plantillas.guardar': async (n, _s, sitioId, opciones) =>
     n.plantillas.guardar(await sitioExistente(n, sitioId), opcionesPlantilla(opciones, true)),
   'plantillas.borrar': (n, _s, id) => n.plantillas.borrar(idPlantilla(id)),
+  // «Mi plantilla» desde una carpeta: la ruta tiene que salir del diálogo «Elegir carpeta».
+  'plantillas.vistaPreviaCarpeta': async (n, s, carpeta, opciones) =>
+    n.plantillas.vistaPreviaCarpeta(
+      await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta')),
+      opcionesPlantilla(opciones, false),
+    ),
+  'plantillas.guardarCarpeta': async (n, s, carpeta, opciones) =>
+    n.plantillas.guardarDesdeCarpeta(
+      await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta')),
+      opcionesPlantilla(opciones, true),
+    ),
+  'plantillas.renombrar': (n, _s, id, nombre) =>
+    n.plantillas.renombrar(idPlantilla(id), textoAcotado(nombre, 1, 60, 'nombre')),
   'importar.vistaPrevia': (n, _s, instancia) =>
     n.vistaPreviaImportar(instancia === undefined ? undefined : objetivoSql(instancia).objetivo),
   'importar.cancelar': (n) => n.cancelarImportacion(),

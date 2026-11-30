@@ -129,6 +129,14 @@ function nucleoFalso() {
       vistaPrevia: vi.fn(async () => ({ archivos: 0, bytes: 0, excluidos: [], totalExcluidos: 0 })),
       guardar: vi.fn(async () => ({ id: 'tienda-a1b2c3' })),
       borrar: vi.fn(async () => undefined),
+      vistaPreviaCarpeta: vi.fn(async () => ({
+        archivos: 0,
+        bytes: 0,
+        excluidos: [],
+        totalExcluidos: 0,
+      })),
+      guardarDesdeCarpeta: vi.fn(async () => ({ id: 'mi-plantilla-a1b2c3' })),
+      renombrar: vi.fn(async () => ({ id: 'tienda-a1b2c3' })),
     },
     instantaneas: {
       lista: vi.fn(async () => []),
@@ -1048,6 +1056,9 @@ describe('registrarIpc', () => {
         'plantillas.vistaPrevia',
         'plantillas.guardar',
         'plantillas.borrar',
+        'plantillas.vistaPreviaCarpeta',
+        'plantillas.guardarCarpeta',
+        'plantillas.renombrar',
         'importar.vistaPrevia',
         'infoArchivo.carpeta',
         'infoArchivo.hashes',
@@ -2488,6 +2499,56 @@ describe('IPC de la Etapa B', () => {
     expect(pl['borrar']).not.toHaveBeenCalled();
     expect((await llamar('plantillas.borrar', 'tienda-a1b2c3')).ok).toBe(true);
     expect(pl['borrar']).toHaveBeenCalledWith('tienda-a1b2c3');
+  });
+
+  it('plantillas desde carpeta: la carpeta sale del diálogo, las opciones se validan y renombrar solo recibe un id y un nombre', async () => {
+    const { crudo, llamar } = montar();
+    const pl = (crudo as unknown as { plantillas: Record<string, Mock> }).plantillas;
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipc-pl-'));
+    const otra = mkdtempSync(path.join(os.tmpdir(), 'pel-ipc-pl-'));
+    try {
+      const opciones = { nombre: 'Mi plantilla', conArchivos: true, excluirExtra: ['uploads'] };
+      // Una ruta que no salió de «Elegir carpeta» no sirve (ni siquiera una carpeta real).
+      expect((await llamar('plantillas.guardarCarpeta', carpeta, opciones)).ok).toBe(false);
+      expect((await llamar('plantillas.vistaPreviaCarpeta', carpeta, {})).ok).toBe(false);
+      expect(pl['guardarDesdeCarpeta']).not.toHaveBeenCalled();
+      sistema.elegirCarpeta.mockResolvedValueOnce(carpeta);
+      await llamar('sistema.elegirCarpeta');
+      expect((await llamar('plantillas.guardarCarpeta', otra, opciones)).ok).toBe(false);
+      expect((await llamar('plantillas.guardarCarpeta', carpeta, opciones)).ok).toBe(true);
+      expect(pl['guardarDesdeCarpeta']).toHaveBeenCalledWith(carpeta, { ...opciones, incluir: [] });
+      expect(
+        (await llamar('plantillas.vistaPreviaCarpeta', carpeta, { excluirExtra: ['x'] })).ok,
+      ).toBe(true);
+      expect(pl['vistaPreviaCarpeta']).toHaveBeenCalledWith(carpeta, {
+        nombre: '',
+        conArchivos: false,
+        excluirExtra: ['x'],
+        incluir: [],
+      });
+      for (const malo of [
+        { ...opciones, nombre: '' },
+        { ...opciones, nombre: 'x'.repeat(61) },
+        { ...opciones, ruta: 'C:\\' },
+        { ...opciones, excluirExtra: 'uploads' },
+      ]) {
+        expect((await llamar('plantillas.guardarCarpeta', carpeta, malo)).ok).toBe(false);
+      }
+      expect(pl['guardarDesdeCarpeta']).toHaveBeenCalledTimes(1);
+
+      for (const id of ['../x', 'a/b', 'A', '', 7, 'C:\\x']) {
+        expect((await llamar('plantillas.renombrar', id, 'Otro')).ok, String(id)).toBe(false);
+      }
+      for (const nombre of ['', 7, 'x'.repeat(61)]) {
+        expect((await llamar('plantillas.renombrar', 'tienda-a1b2c3', nombre)).ok).toBe(false);
+      }
+      expect(pl['renombrar']).not.toHaveBeenCalled();
+      expect((await llamar('plantillas.renombrar', 'tienda-a1b2c3', 'Tienda nueva')).ok).toBe(true);
+      expect(pl['renombrar']).toHaveBeenCalledWith('tienda-a1b2c3', 'Tienda nueva');
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(otra, { recursive: true, force: true });
+    }
   });
 
   it('importar.*: ids de sitios (nunca rutas), origen siempre local y la clave nunca vuelve en un error', async () => {

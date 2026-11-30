@@ -4759,7 +4759,7 @@ export const id: TextosParciales = {
       titulo: 'Templat saya',
       ayuda:
         'Mulai proyek baru menggunakan resep, pengaturan, dan skema (tanpa data) dari proyek yang sudah Anda miliki.',
-      vacia: 'Belum ada templat. Simpan proyek sebagai templat melalui menu pada kartunya.',
+      vacia: 'Belum ada templat. Buat dari folder atau simpan proyek lewat menu kartunya.',
       conArchivosEtiqueta: 'dengan file',
       soloEsquema: 'resep dan skema',
       conBase: (motor: string) => `basis data ${motor} tanpa data`,

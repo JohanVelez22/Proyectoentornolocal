@@ -4694,7 +4694,8 @@ export const tr: TextosParciales = {
       titulo: 'Şablonlarım',
       ayuda:
         'Mevcut bir projenizin tarifi, ayarları ve şemasıyla (veri olmadan) yeni bir proje başlatın.',
-      vacia: 'Henüz şablon yok. Bir projeyi kart menüsünden şablon olarak kaydedin.',
+      vacia:
+        'Henüz şablon yok. Bir klasörden oluşturun veya proje kartının menüsünden bir projeyi kaydedin.',
       conArchivosEtiqueta: 'dosyalarla',
       soloEsquema: 'tarif ve şema',
       conBase: (motor: string) => `verisiz ${motor} veritabanı`,

@@ -488,6 +488,7 @@ export const PARAMETROS_ERROR = {
   'plantillas.base_no_resuelta': [],
   'plantillas.exclusiones_nuevas': ['archivo'],
   'plantillas.sin_generador_base': [],
+  'plantillas.sin_archivos': [],
   'plantillas.motor_distinto': [],
   'bd.sql_no_permitido': ['sentencia'],
   'bd.extension_no_permitida': ['nombre'],

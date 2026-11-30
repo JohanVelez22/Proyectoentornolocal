@@ -49,6 +49,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'plantillas.sin_archivos':
+        'La cartella non ha file da salvare: tutto è stato escluso (per esempio .env, vendor o node_modules).',
       'herramientas.politica_directiva':
         'Un criterio della sua organizzazione imposta i criteri di esecuzione di PowerShell: non si possono cambiare da qui.',
       'herramientas.fuente_fallo':
@@ -3309,5 +3311,24 @@ export const itExtra: TextosParciales = {
     sinCoincidencias: 'Nessuna corrispondenza.',
     abrirManual: 'Apri il manuale',
     abrirRepositorio: 'Repository e versioni',
+  },
+  plantillas: {
+    renombrar: {
+      titulo: 'Rinomina il modello',
+      hecha: (nombre: string) => `Modello rinominato in «${nombre}».`,
+      error: 'Impossibile rinominare il modello',
+    },
+    carpeta: {
+      titulo: 'Modello da una cartella',
+      intro:
+        'Scegli la cartella di un progetto: una copia dei suoi file viene salvata come modello per iniziare nuovi progetti. Non vengono mai inclusi .env, vendor, node_modules, .git, chiavi né file che sembrano contenere un segreto.',
+      elegir: 'Scegli cartella',
+      cambiar: 'Cambia cartella',
+      sinElegir: 'Non hai ancora scelto una cartella.',
+    },
+    lista: {
+      desdeCarpeta: 'Crea da una cartella',
+      editarEtiqueta: (nombre: string) => `Rinomina il modello ${nombre}`,
+    },
   },
 };

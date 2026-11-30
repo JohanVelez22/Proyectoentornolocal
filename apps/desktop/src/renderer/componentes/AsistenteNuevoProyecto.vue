@@ -50,6 +50,8 @@ import {
 import { avanceReceta, etiquetaPaso, pasoConError } from '../utilidades/proyectos';
 import { urlLocal } from '../utilidades/sitios';
 import Desplegable from './Desplegable.vue';
+import DialogoPlantillaCarpeta from './DialogoPlantillaCarpeta.vue';
+import DialogoRenombrarPlantilla from './DialogoRenombrarPlantilla.vue';
 import ListaPlantillas from './ListaPlantillas.vue';
 import PasoReceta from './PasoReceta.vue';
 import PasoTipoProyecto from './PasoTipoProyecto.vue';
@@ -142,6 +144,10 @@ function elegirPlantilla(pl: Plantilla): void {
   baseEditada.value = false;
   completarPorDefecto();
 }
+
+/** «Crear desde una carpeta» y cambiar el nombre de una plantilla propia (G1d). */
+const dialogoCarpeta = ref(false);
+const aRenombrar = ref<Plantilla | null>(null);
 
 function borrarPlantilla(pl: Plantilla): void {
   const tl = textos.plantillas.lista;
@@ -428,6 +434,18 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
           :elegida="form.plantilla?.id ?? null"
           @elegir="elegirPlantilla"
           @borrar="borrarPlantilla"
+          @renombrar="(pl) => (aRenombrar = pl)"
+          @desde-carpeta="dialogoCarpeta = true"
+        />
+        <DialogoPlantillaCarpeta
+          :show="dialogoCarpeta"
+          @cerrar="dialogoCarpeta = false"
+          @guardada="cargarPlantillas"
+        />
+        <DialogoRenombrarPlantilla
+          :plantilla="aRenombrar"
+          @cerrar="aRenombrar = null"
+          @hecha="cargarPlantillas"
         />
       </section>
 

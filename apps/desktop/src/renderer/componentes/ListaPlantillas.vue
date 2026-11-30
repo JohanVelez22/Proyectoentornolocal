@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { TrashOutline } from '@vicons/ionicons5';
+import { CreateOutline, FolderOpen, TrashOutline } from '@vicons/ionicons5';
+import { NButton, NIcon } from 'naive-ui';
 import type { Plantilla } from '../../shared/api';
 import { textos } from '../i18n';
 import BotonIcono from './BotonIcono.vue';
@@ -9,7 +10,12 @@ import BotonIcono from './BotonIcono.vue';
  * Elegir una parte de ella (receta, ajustes y esquema sin datos); borrarla no toca ningún proyecto.
  */
 defineProps<{ plantillas: Plantilla[]; elegida: string | null }>();
-const emit = defineEmits<{ elegir: [plantilla: Plantilla]; borrar: [plantilla: Plantilla] }>();
+const emit = defineEmits<{
+  elegir: [plantilla: Plantilla];
+  borrar: [plantilla: Plantilla];
+  renombrar: [plantilla: Plantilla];
+  desdeCarpeta: [];
+}>();
 
 const t = textos.plantillas.lista;
 const fecha = (iso: string): string => iso.slice(0, 10);
@@ -17,7 +23,15 @@ const fecha = (iso: string): string => iso.slice(0, 10);
 
 <template>
   <section class="plantillas" :aria-label="t.titulo">
-    <h4 class="titulo">{{ t.titulo }}</h4>
+    <div class="cabeza">
+      <h4 class="titulo">{{ t.titulo }}</h4>
+      <NButton size="tiny" secondary @click="emit('desdeCarpeta')">
+        <template #icon
+          ><NIcon><FolderOpen /></NIcon
+        ></template>
+        {{ t.desdeCarpeta }}
+      </NButton>
+    </div>
     <p class="ayuda">{{ t.ayuda }}</p>
     <p v-if="!plantillas.length" class="vacia">{{ t.vacia }}</p>
     <div v-else class="rejilla" role="radiogroup" :aria-label="t.titulo">
@@ -39,6 +53,11 @@ const fecha = (iso: string): string => iso.slice(0, 10);
           </span>
         </button>
         <BotonIcono
+          :icono="CreateOutline"
+          :etiqueta="t.editarEtiqueta(p.nombre)"
+          @click="emit('renombrar', p)"
+        />
+        <BotonIcono
           :icono="TrashOutline"
           :etiqueta="t.borrarEtiqueta(p.nombre)"
           @click="emit('borrar', p)"
@@ -51,6 +70,13 @@ const fecha = (iso: string): string => iso.slice(0, 10);
 <style scoped>
 .plantillas {
   margin-top: 18px;
+}
+.cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
 }
 .titulo {
   margin: 0 0 2px;

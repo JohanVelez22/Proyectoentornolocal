@@ -99,6 +99,8 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'plantillas.sin_archivos':
+        'La carpeta no tiene archivos que guardar: todo lo que había se dejó fuera (por ejemplo .env, vendor o node_modules).',
       'herramientas.politica_directiva':
         'Una directiva de su organización fija la política de ejecución de PowerShell: no se puede cambiar desde aquí.',
       'herramientas.fuente_fallo':
@@ -7339,6 +7341,19 @@ export const es = {
     },
   },
   plantillas: {
+    renombrar: {
+      titulo: 'Cambiar el nombre de la plantilla',
+      hecha: (nombre: string) => `Plantilla renombrada a «${nombre}».`,
+      error: 'No se pudo cambiar el nombre de la plantilla',
+    },
+    carpeta: {
+      titulo: 'Plantilla desde una carpeta',
+      intro:
+        'Elija la carpeta de un proyecto: se guarda una copia de sus archivos como plantilla para empezar proyectos nuevos. Nunca se incluyen .env, vendor, node_modules, .git, claves ni archivos que parezcan contener un secreto.',
+      elegir: 'Elegir carpeta',
+      cambiar: 'Cambiar carpeta',
+      sinElegir: 'Aún no eligió ninguna carpeta.',
+    },
     guardarComo: 'Guardar como plantilla…',
     dialogo: {
       titulo: (nombre: string) => `Guardar «${nombre}» como plantilla`,
@@ -7371,11 +7386,13 @@ export const es = {
       cancelar: 'Cancelar',
     },
     lista: {
+      desdeCarpeta: 'Crear desde una carpeta',
+      editarEtiqueta: (nombre: string) => `Cambiar el nombre de la plantilla ${nombre}`,
       titulo: 'Mis plantillas',
       ayuda:
         'Empiece un proyecto nuevo con la receta, los ajustes y el esquema (sin datos) de uno que ya tiene.',
       vacia:
-        'Aún no hay plantillas. Guarde un proyecto como plantilla desde el menú de su tarjeta.',
+        'Aún no hay plantillas. Cree una desde una carpeta o guarde un proyecto desde el menú de su tarjeta.',
       conArchivosEtiqueta: 'con archivos',
       soloEsquema: 'receta y esquema',
       conBase: (motor: string) => `base ${motor} sin datos`,

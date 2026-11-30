@@ -4875,7 +4875,7 @@ export const de: TextosParciales = {
       ayuda:
         'Starten Sie ein neues Projekt mit dem Rezept, den Einstellungen und dem Schema (ohne Daten) eines bestehenden Projekts.',
       vacia:
-        'Noch keine Vorlagen vorhanden. Speichern Sie ein Projekt über das Menü seiner Karte als Vorlage.',
+        'Noch keine Vorlagen. Erstellen Sie eine aus einem Ordner oder speichern Sie ein Projekt über das Menü seiner Karte.',
       conArchivosEtiqueta: 'mit Dateien',
       soloEsquema: 'Rezept und Schema',
       conBase: (motor: string) => `${motor}-Datenbank ohne Daten`,

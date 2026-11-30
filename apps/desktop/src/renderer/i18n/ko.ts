@@ -4711,7 +4711,7 @@ export const ko: TextosParciales = {
       titulo: '내 템플릿',
       ayuda:
         '기존 프로젝트의 레시피, 설정 및 스키마(데이터 제외)를 사용하여 새 프로젝트를 시작하십시오.',
-      vacia: '아직 템플릿이 없습니다. 프로젝트 카드 메뉴에서 프로젝트를 템플릿으로 저장하십시오.',
+      vacia: '아직 템플릿이 없습니다. 폴더에서 만들거나 프로젝트 카드 메뉴에서 저장하세요.',
       conArchivosEtiqueta: '파일 포함',
       soloEsquema: '레시피 및 스키마',
       conBase: (motor: string) => `데이터 없는 ${motor} 데이터베이스`,

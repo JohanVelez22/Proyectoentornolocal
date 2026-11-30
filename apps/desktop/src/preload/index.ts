@@ -442,6 +442,10 @@ const api: ApiEntorno = {
     vistaPrevia: (sitioId, opciones) => invocar('plantillas.vistaPrevia', sitioId, opciones),
     guardar: (sitioId, opciones) => invocar('plantillas.guardar', sitioId, opciones),
     borrar: (id) => invocar('plantillas.borrar', id),
+    vistaPreviaCarpeta: (carpeta, opciones) =>
+      invocar('plantillas.vistaPreviaCarpeta', carpeta, opciones),
+    guardarCarpeta: (carpeta, opciones) => invocar('plantillas.guardarCarpeta', carpeta, opciones),
+    renombrar: (id, nombre) => invocar('plantillas.renombrar', id, nombre),
   },
   env: {
     ver: (sitioId) => invocar('env.ver', sitioId),

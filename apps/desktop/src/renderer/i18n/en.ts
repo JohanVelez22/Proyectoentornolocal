@@ -101,6 +101,8 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'plantillas.sin_archivos':
+        'The folder has no files to save: everything in it was left out (for example .env, vendor or node_modules).',
       'herramientas.politica_directiva':
         'An organization policy sets the PowerShell execution policy: it cannot be changed from here.',
       'herramientas.fuente_fallo':
@@ -7310,6 +7312,19 @@ export const en: Textos = {
     },
   },
   plantillas: {
+    renombrar: {
+      titulo: 'Rename the template',
+      hecha: (nombre: string) => `Template renamed to “${nombre}”.`,
+      error: 'Could not rename the template',
+    },
+    carpeta: {
+      titulo: 'Template from a folder',
+      intro:
+        'Choose a project folder: a copy of its files is saved as a template for starting new projects. .env, vendor, node_modules, .git, keys and files that look like they hold a secret are never included.',
+      elegir: 'Choose folder',
+      cambiar: 'Change folder',
+      sinElegir: "You haven't chosen a folder yet.",
+    },
     guardarComo: 'Save as template…',
     dialogo: {
       titulo: (nombre: string) => `Save “${nombre}” as a template`,
@@ -7342,10 +7357,13 @@ export const en: Textos = {
       cancelar: 'Cancel',
     },
     lista: {
+      desdeCarpeta: 'Create from a folder',
+      editarEtiqueta: (nombre: string) => `Rename the template ${nombre}`,
       titulo: 'My templates',
       ayuda:
         'Start a new project with the recipe, the settings and the schema (no data) of one you already have.',
-      vacia: 'There are no templates yet. Save a project as a template from the menu on its card.',
+      vacia:
+        'There are no templates yet. Create one from a folder or save a project from its card menu.',
       conArchivosEtiqueta: 'with files',
       soloEsquema: 'recipe and schema',
       conBase: (motor: string) => `${motor} database, no data`,

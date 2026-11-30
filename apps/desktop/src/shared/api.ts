@@ -1505,6 +1505,15 @@ export interface ApiEntorno {
     guardar(sitioId: string, opciones: OpcionesPlantilla): Promise<Plantilla>;
     /** Borra solo la plantilla (nunca un proyecto). */
     borrar(id: string): Promise<void>;
+    /** «Mi plantilla»: lo que entraría de una carpeta elegida con «Elegir carpeta» (sin guardar). */
+    vistaPreviaCarpeta(
+      carpeta: string,
+      opciones: Partial<OpcionesPlantilla>,
+    ): Promise<VistaPreviaPlantilla>;
+    /** Plantilla propia desde esa carpeta: mismas exclusiones obligatorias y guardia de secretos. */
+    guardarCarpeta(carpeta: string, opciones: OpcionesPlantilla): Promise<Plantilla>;
+    /** Cambia el nombre de una plantilla (sus archivos no se tocan). */
+    renombrar(id: string, nombre: string): Promise<Plantilla>;
   };
   /**
    * Gestor de .env de un proyecto. El renderer nunca recibe un valor secreto: `ver` y
@@ -2557,6 +2566,9 @@ export const RUTAS_IPC = [
   'plantillas.vistaPrevia',
   'plantillas.guardar',
   'plantillas.borrar',
+  'plantillas.vistaPreviaCarpeta',
+  'plantillas.guardarCarpeta',
+  'plantillas.renombrar',
   'env.ver',
   'env.revelar',
   'env.vistaPrevia',

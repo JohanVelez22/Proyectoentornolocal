@@ -7,6 +7,7 @@ import {
   mkdir,
   readdir,
   readFile,
+  realpath,
   rename,
   rm,
   stat,
@@ -291,6 +292,12 @@ export interface DepsPlantillas {
   generadorDe?: (sitio: Sitio) => Promise<TipoGenerador | null>;
   /** El proyecto usa MongoDB (para avisar que su esquema no se guarda). */
   usaMongodb?: (sitio: Sitio) => Promise<boolean>;
+  /** Carpeta de WolfCore Dev (datos, respaldos, secretos): no se guarda como plantilla. */
+  carpetaVetada?: (carpeta: string) => boolean;
+  /** Tipo, PHP y receta de una carpeta cualquiera (para «Mi plantilla» desde una carpeta). */
+  detectarCarpeta?: (
+    carpeta: string,
+  ) => Promise<{ tipo: Sitio['tipo']; php: string | null; receta: PasoReceta[] }>;
   limites?: Partial<LimitesPlantilla>;
   reloj?: () => Date;
 }
@@ -875,6 +882,29 @@ async function revisarZip(archivo: string, limites: LimitesPlantilla): Promise<v
 
 const sello = (d: Date): string => d.toISOString();
 
+/** Nombre de una plantilla: 1 a 60 caracteres, sin controles. */
+export function validarNombrePlantilla(v: unknown): string {
+  const nombre = typeof v === 'string' ? v.trim() : '';
+  if (nombre === '' || nombre.length > 60 || [...nombre].some((c) => c.charCodeAt(0) < 0x20)) {
+    throw new ErrorWolf('plantillas.nombre_invalido', 'El nombre de la plantilla no es válido.');
+  }
+  return nombre;
+}
+
+/** Id de una plantilla nueva: el nombre sin tildes ni símbolos y 3 bytes al azar. */
+function idDePlantilla(nombre: string): string {
+  const slug =
+    nombre
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40)
+      .replace(/-+$/, '') || 'plantilla';
+  return `${slug}-${randomBytes(3).toString('hex')}`;
+}
+
 export class Plantillas {
   constructor(private readonly d: DepsPlantillas) {}
 
@@ -1151,10 +1181,7 @@ export class Plantillas {
    */
   async guardar(sitioId: string, o: OpcionesPlantilla): Promise<Plantilla> {
     await this.limpiarParciales();
-    const nombre = typeof o?.nombre === 'string' ? o.nombre.trim() : '';
-    if (nombre === '' || nombre.length > 60 || [...nombre].some((c) => c.charCodeAt(0) < 0x20)) {
-      throw new ErrorWolf('plantillas.nombre_invalido', 'El nombre de la plantilla no es válido.');
-    }
+    const nombre = validarNombrePlantilla(o?.nombre);
     const coincidencias = compilarExclusiones(o.excluirExtra);
     const sitio = await this.d.sitio(sitioId);
     if (
@@ -1175,16 +1202,7 @@ export class Plantillas {
 
     const raiz = this.d.rutas.plantillas();
     await mkdir(raiz, { recursive: true });
-    const slug =
-      nombre
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/\p{Diacritic}/gu, '')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 40)
-        .replace(/-+$/, '') || 'plantilla';
-    const id = `${slug}-${randomBytes(3).toString('hex')}`;
+    const id = idDePlantilla(nombre);
     const parcial = path.join(raiz, `.tmp-${randomBytes(6).toString('hex')}`);
     await mkdir(parcial);
     try {
@@ -1268,6 +1286,140 @@ export class Plantillas {
       await rm(parcial, { recursive: true, force: true }).catch(() => undefined);
       throw e;
     }
+  }
+
+  /**
+   * «Mi plantilla» desde una carpeta cualquiera (sin proyecto registrado). La carpeta sale de un
+   * diálogo "Elegir carpeta" (lo exige quien llama) y no puede ser de WolfCore Dev. Va siempre con
+   * archivos: pasan por las MISMAS exclusiones obligatorias (`.env`, `vendor`, `node_modules`,
+   * `.git`, claves, volcados…) y por la guardia de secretos que cualquier plantilla; el usuario solo
+   * puede sumar exclusiones o incluir un archivo que la guardia dejó fuera. Sin base de datos.
+   */
+  private async carpetaDePlantilla(carpeta: string): Promise<string> {
+    if (typeof carpeta !== 'string' || !path.isAbsolute(carpeta)) {
+      throw new ErrorWolf('proyectos.carpeta_invalida', 'La carpeta del proyecto no es válida.');
+    }
+    let real: string;
+    try {
+      real = await realpath(carpeta);
+    } catch {
+      throw new ErrorWolf('proyectos.carpeta_invalida', 'La carpeta del proyecto no es válida.');
+    }
+    if (this.d.carpetaVetada?.(real) === true) {
+      throw new ErrorWolf('proyectos.carpeta_invalida', 'La carpeta del proyecto no es válida.');
+    }
+    return real;
+  }
+
+  async vistaPreviaCarpeta(
+    carpeta: string,
+    o: Partial<OpcionesPlantilla> = {},
+  ): Promise<VistaPreviaPlantilla> {
+    const real = await this.carpetaDePlantilla(carpeta);
+    const r = await recopilar(
+      real,
+      compilarExclusiones(o.excluirExtra),
+      this.limites,
+      validarIncluir(o.incluir),
+    );
+    return {
+      archivos: r.archivos.length,
+      bytes: r.bytes,
+      excluidos: r.excluidos,
+      totalExcluidos: r.totalExcluidos,
+      base: null,
+      errorBase: null,
+      avisoMongodb: false,
+    };
+  }
+
+  async guardarDesdeCarpeta(carpeta: string, o: OpcionesPlantilla): Promise<Plantilla> {
+    await this.limpiarParciales();
+    const nombre = validarNombrePlantilla(o?.nombre);
+    const real = await this.carpetaDePlantilla(carpeta);
+    if (!this.d.detectarCarpeta) {
+      throw new ErrorWolf(
+        'plantillas.danada',
+        'Las plantillas desde carpeta no están disponibles.',
+      );
+    }
+    const det = await this.d.detectarCarpeta(real);
+    const recopilado = await recopilar(
+      real,
+      compilarExclusiones(o.excluirExtra),
+      this.limites,
+      validarIncluir(o.incluir),
+    );
+    if (recopilado.archivos.length === 0) {
+      throw new ErrorWolf('plantillas.sin_archivos', 'La carpeta no tiene archivos que guardar.');
+    }
+    const raiz = this.d.rutas.plantillas();
+    await mkdir(raiz, { recursive: true });
+    const id = idDePlantilla(nombre);
+    const parcial = path.join(raiz, `.tmp-${randomBytes(6).toString('hex')}`);
+    await mkdir(parcial);
+    try {
+      const zip = path.join(parcial, 'archivos.zip');
+      await escribirZip(zip, recopilado.archivos);
+      const plantilla: Plantilla = {
+        id,
+        nombre,
+        creada: sello(this.d.reloj?.() ?? new Date()),
+        tipo: det.tipo,
+        receta: recetaDePlantilla(det.receta),
+        php: det.php,
+        phpIni: {},
+        extensiones: [],
+        runtimes: {},
+        reglasNginx: null,
+        motorBase: null,
+        origen: 'propia',
+        // Los archivos son lo que se copia: no se parte de ningún generador base.
+        generador: null,
+        moduloAsgi: null,
+        conArchivos: true,
+        archivoEsquema: null,
+        sha256: { archivos: await sha256De(zip), esquema: null },
+      };
+      const valida = PlantillaSchema.safeParse(plantilla);
+      if (!valida.success) {
+        throw new ErrorWolf('plantillas.danada', 'La plantilla resultante no es válida.');
+      }
+      await writeFile(
+        path.join(parcial, 'plantilla.json'),
+        JSON.stringify(sinOrigen(plantilla), null, 2),
+        'utf8',
+      );
+      await rename(parcial, path.join(raiz, id));
+      await this.anotarRegistro(
+        id,
+        sha256Texto(await readFile(path.join(raiz, id, 'plantilla.json'), 'utf8')),
+      );
+      return plantilla;
+    } catch (e) {
+      await rm(parcial, { recursive: true, force: true }).catch(() => undefined);
+      throw e;
+    }
+  }
+
+  /**
+   * Cambia el nombre de una plantilla (lo único editable: sus archivos y huellas no se tocan).
+   * Escritura atómica; si era propia, su huella del registro se actualiza (si no, seguiría
+   * valiendo la anterior y pasaría a «importada»); una importada sigue siéndolo.
+   */
+  async renombrar(id: string, nombreNuevo: string): Promise<Plantilla> {
+    const nombre = validarNombrePlantilla(nombreNuevo);
+    const actual = await this.cargar(id);
+    const plantilla: Plantilla = { ...actual, nombre };
+    const valida = PlantillaSchema.safeParse(plantilla);
+    if (!valida.success) throw danada('el nombre no es válido');
+    const dir = this.carpeta(id);
+    const texto = JSON.stringify(sinOrigen(plantilla), null, 2);
+    const tmp = path.join(dir, `.plantilla-${randomBytes(4).toString('hex')}.tmp`);
+    await writeFile(tmp, texto, 'utf8');
+    await rename(tmp, path.join(dir, 'plantilla.json'));
+    if (actual.origen === 'propia') await this.anotarRegistro(id, sha256Texto(texto));
+    return plantilla;
   }
 
   /**

@@ -4849,7 +4849,8 @@ export const nl: TextosParciales = {
       titulo: 'Mijn sjablonen',
       ayuda:
         'Start een nieuw project met het recept, de instellingen en het schema (zonder gegevens) van een bestaand project.',
-      vacia: 'Nog geen sjablonen. Sla een project op als sjabloon via het menu op de projectkaart.',
+      vacia:
+        'Er zijn nog geen sjablonen. Maak er een vanuit een map of sla een project op via het menu van de kaart.',
       conArchivosEtiqueta: 'met bestanden',
       soloEsquema: 'recept en schema',
       conBase: (motor: string) => `${motor}-database zonder gegevens`,
