@@ -33,8 +33,9 @@ const SE_QUEDAN_A_LA_VISTA: Record<string, string> = {
   'componentes/herramientas/QrWifi.vue|t.aviso': 'privacidad: el QR lleva la contraseña',
   'componentes/DialogoTarea.vue|t.advertencia': 'consentimiento: autoriza un comando',
   'componentes/herramientas/ClienteHttp.vue|t.opciones.ignorarAviso': 'seguridad: certificado',
+  'componentes/herramientas/OhMyPosh.vue|t.politicaRebaja':
+    'seguridad: se rebaja una política más estricta',
 };
-  'componentes/herramientas/OhMyPosh.vue|t.politicaRebaja': 'seguridad: se rebaja una política más estricta',
 
 const ARCHIVOS_A_REVISAR = [
   'componentes/DialogoTarea.vue',
