@@ -45,6 +45,19 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'wsl.sin_confirmar': '続行する前に、ダイアログで操作を確認してください。',
+      'wsl.virtualizacion_apagada':
+        'このコンピューターのファームウェア（BIOS/UEFI）で仮想化が無効になっています。そこで有効にしてから、もう一度お試しください。',
+      'wsl.ocupado': 'WSL のインストールがすでに進行中です。',
+      'wsl.reinicio_fallo':
+        '再起動の予約も取り消しもできませんでした。予約されていなかった場合は、取り消すものはありません。',
+      'edicion.sin_confirmar': '続行する前に、ダイアログで操作を確認してください。',
+      'edicion.sin_entender':
+        'Windows がライセンス認証されない状態になることを確認するチェックボックスをオンにしてください。',
+      'edicion.no_es_home':
+        'この Windows はもう Home エディションとして表示されないため、何も変更していません。',
+      'edicion.no_leida': 'Windows のエディションを読み取れなかったため、何も変更していません。',
+      'edicion.ocupado': 'エディションに関する操作がすでに進行中です。',
       'red.red_cambio':
         '検索中にネットワークが変わったため、停止しました。もう一度検索してください。',
       'proyectos.paso_generar_no_omitible':

@@ -48,6 +48,19 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'wsl.sin_confirmar': 'Devam etmeden önce eylemi iletişim kutusunda onaylayın.',
+      'wsl.virtualizacion_apagada':
+        'Bu bilgisayarın üretici yazılımında (BIOS/UEFI) sanallaştırma kapalı. Orada açın ve yeniden deneyin.',
+      'wsl.ocupado': 'Zaten devam eden bir WSL kurulumu var.',
+      'wsl.reinicio_fallo':
+        'Yeniden başlatma zamanlanamadı veya iptal edilemedi. Zamanlanmış bir işlem yoksa iptal edilecek bir şey de yoktur.',
+      'edicion.sin_confirmar': 'Devam etmeden önce eylemi iletişim kutusunda onaylayın.',
+      'edicion.sin_entender':
+        'Windows’un etkinleştirilmemiş kalacağını onaylayan kutuyu işaretleyin.',
+      'edicion.no_es_home':
+        'Bu Windows artık Home sürümü olarak görünmüyor, bu yüzden hiçbir şey değiştirilmedi.',
+      'edicion.no_leida': 'Windows sürümü okunamadı, bu yüzden hiçbir şey değiştirilmedi.',
+      'edicion.ocupado': 'Zaten devam eden bir sürüm işlemi var.',
       'red.red_cambio': 'Arama sırasında ağ değişti, bu yüzden durduruldu. Yeniden arayın.',
       'proyectos.paso_generar_no_omitible': 'Projeyi resmî komutla oluşturan adımlar atlanamaz.',
       'proyectos.sin_venv':

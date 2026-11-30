@@ -590,6 +590,16 @@ const api: ApiEntorno = {
     edicionWindows: () => invocar('herramientas.edicionWindows'),
     wslEstado: () => invocar('herramientas.wslEstado'),
     wslAbrir: (distro) => invocar('herramientas.wslAbrir', distro),
+    wslGuiadoEstado: () => invocar('herramientas.wslGuiadoEstado'),
+    wslDistrosOfrecidas: () => invocar('herramientas.wslDistrosOfrecidas'),
+    wslAbrirCaracteristicas: () => invocar('herramientas.wslAbrirCaracteristicas'),
+    wslInstalar: (distro, confirmado) => invocar('herramientas.wslInstalar', distro, confirmado),
+    wslReiniciar: (confirmado) => invocar('herramientas.wslReiniciar', confirmado),
+    wslCancelarReinicio: () => invocar('herramientas.wslCancelarReinicio'),
+    edicionPuntoRestauracion: (confirmado) =>
+      invocar('herramientas.edicionPuntoRestauracion', confirmado),
+    edicionCambiarAPro: (confirmado, entiende) =>
+      invocar('herramientas.edicionCambiarAPro', confirmado, entiende),
     ohMyPoshEstado: () => invocar('herramientas.ohMyPoshEstado'),
     ohMyPoshInstalar: () => invocar('herramientas.ohMyPoshInstalar'),
     ohMyPoshVista: (perfil, accion) => invocar('herramientas.ohMyPoshVista', perfil, accion),

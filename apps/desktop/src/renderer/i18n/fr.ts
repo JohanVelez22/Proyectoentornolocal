@@ -106,6 +106,18 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'wsl.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
+      'wsl.virtualizacion_apagada':
+        'La virtualisation est désactivée dans le micrologiciel (BIOS/UEFI) de cet ordinateur. Activez-la à cet endroit, puis réessayez.',
+      'wsl.ocupado': 'Une installation de WSL est déjà en cours.',
+      'wsl.reinicio_fallo':
+        'Impossible de programmer ou d’annuler le redémarrage. S’il n’y en avait aucun de programmé, il n’y a rien à annuler.',
+      'edicion.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
+      'edicion.sin_entender': 'Cochez la case qui confirme que Windows restera non activé.',
+      'edicion.no_es_home':
+        'Ce Windows n’apparaît plus comme une édition Famille, donc rien n’a été modifié.',
+      'edicion.no_leida': 'Impossible de lire l’édition de Windows, donc rien n’a été modifié.',
+      'edicion.ocupado': 'Une action d’édition est déjà en cours.',
       'red.red_cambio':
         'Le réseau a changé pendant la recherche, elle a donc été arrêtée. Relancez-la.',
       'proyectos.paso_generar_no_omitible':

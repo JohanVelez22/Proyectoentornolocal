@@ -44,6 +44,16 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'wsl.sin_confirmar': '请先在对话框中确认该操作，然后再继续。',
+      'wsl.virtualizacion_apagada':
+        '此电脑的固件（BIOS/UEFI）中已关闭虚拟化。请在固件中开启后再试。',
+      'wsl.ocupado': '已有一个 WSL 安装正在进行。',
+      'wsl.reinicio_fallo': '无法安排或取消重启。如果没有已安排的重启，就没有可取消的内容。',
+      'edicion.sin_confirmar': '请先在对话框中确认该操作，然后再继续。',
+      'edicion.sin_entender': '请勾选复选框，确认 Windows 将处于未激活状态。',
+      'edicion.no_es_home': '此 Windows 已不再显示为家庭版，因此没有做任何更改。',
+      'edicion.no_leida': '无法读取 Windows 版本，因此没有做任何更改。',
+      'edicion.ocupado': '已有一个版本相关操作正在进行。',
       'red.red_cambio': '搜索期间网络发生了变化，因此已停止。请重新搜索。',
       'proyectos.paso_generar_no_omitible': '使用官方命令创建项目的步骤不能跳过。',
       'proyectos.sin_venv': '缺少 .venv 虚拟环境：请先运行“创建虚拟环境”。',

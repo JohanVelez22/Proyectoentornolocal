@@ -99,6 +99,18 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'wsl.sin_confirmar': 'Confirme la acción en el diálogo antes de continuar.',
+      'wsl.virtualizacion_apagada':
+        'La virtualización está desactivada en el firmware (BIOS/UEFI) de este equipo. Actívela allí y vuelva a intentarlo.',
+      'wsl.ocupado': 'Ya hay una instalación de WSL en curso.',
+      'wsl.reinicio_fallo':
+        'No se pudo programar ni cancelar el reinicio. Si no había uno programado, no hay nada que cancelar.',
+      'edicion.sin_confirmar': 'Confirme la acción en el diálogo antes de continuar.',
+      'edicion.sin_entender': 'Marque la casilla que confirma que Windows quedará sin activar.',
+      'edicion.no_es_home':
+        'Este Windows ya no figura como edición Home, así que no se cambió nada.',
+      'edicion.no_leida': 'No se pudo leer la edición de Windows, así que no se cambió nada.',
+      'edicion.ocupado': 'Ya hay una acción de edición en curso.',
       'red.red_cambio': 'La red cambió durante la búsqueda, así que se detuvo. Vuelva a buscar.',
       'proyectos.paso_generar_no_omitible':
         'Los pasos que crean el proyecto con el comando oficial no se pueden omitir.',

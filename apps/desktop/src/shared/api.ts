@@ -67,6 +67,11 @@ import type {
   EstadoPolitica,
   EdicionWindows,
   ResultadoWsl,
+  EstadoWslGuiado,
+  ResultadoInstalacionWsl,
+  DistroWslInstalable,
+  ResultadoCambioPro,
+  EstadoPuntoRestauracion,
   IdPerfilPowerShell,
   AccionOhMyPosh,
   VistaOhMyPosh,
@@ -1883,6 +1888,29 @@ export interface ApiEntorno {
     wslEstado(): Promise<ResultadoWsl>;
     /** Abre la terminal externa configurada dentro de una distribución de la lista (no interna). */
     wslAbrir(distro: string): Promise<void>;
+    /** WSL guiado (G3s): estado y requisitos sin administrador (lo que no se sabe, «desconocido»). */
+    wslGuiadoEstado(): Promise<EstadoWslGuiado>;
+    /** Distribuciones que se ofrecen instalar (lista cerrada del núcleo). */
+    wslDistrosOfrecidas(): Promise<DistroWslInstalable[]>;
+    /** Abre «Características de Windows» (optionalfeatures.exe, sin elevar). */
+    wslAbrirCaracteristicas(): Promise<boolean>;
+    /**
+     * Instala WSL con UN permiso de administrador (UAC). `confirmado` solo vale `true` tras el
+     * diálogo con la explicación y el aviso de reinicio; `distro` de la lista cerrada o `null`
+     * (solo el motor). Nunca reinicia.
+     */
+    wslInstalar(distro: string | null, confirmado: true): Promise<ResultadoInstalacionWsl>;
+    /** Programa el reinicio en 60 s (cancelable); confirmación separada de la de instalar. */
+    wslReiniciar(confirmado: true): Promise<{ programado: true }>;
+    /** Cancela el reinicio programado (`shutdown /a`). */
+    wslCancelarReinicio(): Promise<{ cancelado: true }>;
+    /** Punto de restauración (elevado) antes de cambiar la edición; `confirmado` solo `true`. */
+    edicionPuntoRestauracion(confirmado: true): Promise<{ estado: EstadoPuntoRestauracion }>;
+    /**
+     * Windows Home a Pro con la clave genérica pública (sin activar), un UAC. Las DOS confirmaciones
+     * solo valen `true`: el diálogo y la casilla «Entiendo que Windows quedará sin activar».
+     */
+    edicionCambiarAPro(confirmado: true, entiende: true): Promise<ResultadoCambioPro>;
     /** Oh My Posh guiado (F6): programa instalado, perfiles de PowerShell y fuente Nerd Font. Solo lee. */
     ohMyPoshEstado(): Promise<EstadoOhMyPosh>;
     /**
@@ -2705,6 +2733,14 @@ export const RUTAS_IPC = [
   'herramientas.edicionWindows',
   'herramientas.wslEstado',
   'herramientas.wslAbrir',
+  'herramientas.wslGuiadoEstado',
+  'herramientas.wslDistrosOfrecidas',
+  'herramientas.wslAbrirCaracteristicas',
+  'herramientas.wslInstalar',
+  'herramientas.wslReiniciar',
+  'herramientas.wslCancelarReinicio',
+  'herramientas.edicionPuntoRestauracion',
+  'herramientas.edicionCambiarAPro',
   'herramientas.ohMyPoshEstado',
   'herramientas.ohMyPoshInstalar',
   'herramientas.ohMyPoshVista',

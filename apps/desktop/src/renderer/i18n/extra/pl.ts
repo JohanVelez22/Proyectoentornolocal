@@ -55,6 +55,22 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'wsl.sin_confirmar':
+        'Proszę potwierdzić akcję w oknie dialogowym, zanim przejdą Państwo dalej.',
+      'wsl.virtualizacion_apagada':
+        'Wirtualizacja jest wyłączona w oprogramowaniu układowym (BIOS/UEFI) tego komputera. Proszę ją tam włączyć i spróbować ponownie.',
+      'wsl.ocupado': 'Instalacja WSL jest już w toku.',
+      'wsl.reinicio_fallo':
+        'Nie udało się zaplanować ani anulować ponownego uruchomienia. Jeśli żadne nie było zaplanowane, nie ma czego anulować.',
+      'edicion.sin_confirmar':
+        'Proszę potwierdzić akcję w oknie dialogowym, zanim przejdą Państwo dalej.',
+      'edicion.sin_entender':
+        'Proszę zaznaczyć pole potwierdzające, że system Windows pozostanie nieaktywowany.',
+      'edicion.no_es_home':
+        'Ten system Windows nie jest już wykazywany jako wersja Home, więc niczego nie zmieniono.',
+      'edicion.no_leida':
+        'Nie udało się odczytać wersji systemu Windows, więc niczego nie zmieniono.',
+      'edicion.ocupado': 'Działanie dotyczące wersji jest już w toku.',
       'red.red_cambio':
         'Sieć zmieniła się podczas wyszukiwania, więc zostało ono zatrzymane. Wyszukaj ponownie.',
       'proyectos.paso_generar_no_omitible':

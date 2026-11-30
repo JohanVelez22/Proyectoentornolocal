@@ -50,6 +50,20 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'wsl.sin_confirmar': 'Bestätigen Sie die Aktion im Dialog, bevor Sie fortfahren.',
+      'wsl.virtualizacion_apagada':
+        'Die Virtualisierung ist in der Firmware (BIOS/UEFI) dieses Computers ausgeschaltet. Schalten Sie sie dort ein und versuchen Sie es erneut.',
+      'wsl.ocupado': 'Eine WSL-Installation läuft bereits.',
+      'wsl.reinicio_fallo':
+        'Der Neustart konnte weder geplant noch abgebrochen werden. Wenn keiner geplant war, gibt es nichts abzubrechen.',
+      'edicion.sin_confirmar': 'Bestätigen Sie die Aktion im Dialog, bevor Sie fortfahren.',
+      'edicion.sin_entender':
+        'Aktivieren Sie das Kontrollkästchen, das bestätigt, dass Windows nicht aktiviert sein wird.',
+      'edicion.no_es_home':
+        'Dieses Windows wird nicht mehr als Home-Edition angezeigt, daher wurde nichts geändert.',
+      'edicion.no_leida':
+        'Die Windows-Edition konnte nicht gelesen werden, daher wurde nichts geändert.',
+      'edicion.ocupado': 'Eine Editionsaktion läuft bereits.',
       'red.red_cambio':
         'Das Netzwerk hat sich während der Suche geändert, daher wurde sie abgebrochen. Suchen Sie erneut.',
       'proyectos.paso_generar_no_omitible':

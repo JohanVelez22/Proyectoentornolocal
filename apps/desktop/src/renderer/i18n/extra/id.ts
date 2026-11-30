@@ -47,6 +47,19 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'wsl.sin_confirmar': 'Konfirmasikan tindakan di dialog sebelum melanjutkan.',
+      'wsl.virtualizacion_apagada':
+        'Virtualisasi dinonaktifkan di firmware (BIOS/UEFI) komputer ini. Aktifkan di sana, lalu coba lagi.',
+      'wsl.ocupado': 'Instalasi WSL sedang berjalan.',
+      'wsl.reinicio_fallo':
+        'Mulai ulang tidak dapat dijadwalkan atau dibatalkan. Jika tidak ada yang dijadwalkan, tidak ada yang perlu dibatalkan.',
+      'edicion.sin_confirmar': 'Konfirmasikan tindakan di dialog sebelum melanjutkan.',
+      'edicion.sin_entender':
+        'Centang kotak yang mengonfirmasi bahwa Windows akan tetap belum diaktifkan.',
+      'edicion.no_es_home':
+        'Windows ini tidak lagi terdeteksi sebagai edisi Home, jadi tidak ada yang diubah.',
+      'edicion.no_leida': 'Edisi Windows tidak dapat dibaca, jadi tidak ada yang diubah.',
+      'edicion.ocupado': 'Tindakan edisi sedang berjalan.',
       'red.red_cambio': 'Jaringan berubah saat pencarian, jadi pencarian dihentikan. Cari lagi.',
       'proyectos.paso_generar_no_omitible':
         'Langkah yang membuat proyek dengan perintah resmi tidak dapat dilewati.',

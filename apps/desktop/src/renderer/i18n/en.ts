@@ -101,6 +101,18 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'wsl.sin_confirmar': 'Confirm the action in the dialog before continuing.',
+      'wsl.virtualizacion_apagada':
+        'Virtualization is turned off in this computer’s firmware (BIOS/UEFI). Turn it on there and try again.',
+      'wsl.ocupado': 'A WSL installation is already in progress.',
+      'wsl.reinicio_fallo':
+        'The restart could not be scheduled or cancelled. If none was scheduled, there is nothing to cancel.',
+      'edicion.sin_confirmar': 'Confirm the action in the dialog before continuing.',
+      'edicion.sin_entender': 'Tick the box confirming that Windows will be left unactivated.',
+      'edicion.no_es_home':
+        'This Windows no longer shows as a Home edition, so nothing was changed.',
+      'edicion.no_leida': 'The Windows edition could not be read, so nothing was changed.',
+      'edicion.ocupado': 'An edition action is already in progress.',
       'red.red_cambio': 'The network changed during the search, so it was stopped. Search again.',
       'proyectos.paso_generar_no_omitible':
         'The steps that create the project with the official command cannot be skipped.',

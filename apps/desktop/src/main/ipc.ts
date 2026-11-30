@@ -2256,6 +2256,22 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'herramientas.wslEstado': (n) => n.wslEstado(),
   'herramientas.wslAbrir': (n, _s, distro) =>
     n.wslAbrir(textoAcotado(distro, 1, 64, 'distribucion')),
+  // WSL guiado y Home a Pro (G3s): las confirmaciones solo valen `true` (el núcleo las vuelve a
+  // exigir); la distribución es un texto corto o null y el núcleo la compara con su lista cerrada.
+  'herramientas.wslGuiadoEstado': (n) => n.wslGuiadoEstado(),
+  'herramientas.wslDistrosOfrecidas': (n) => n.wslDistrosOfrecidas(),
+  'herramientas.wslAbrirCaracteristicas': (n) => n.abrirCaracteristicasWindows(),
+  'herramientas.wslInstalar': (n, _s, distro, confirmacion) =>
+    n.wslInstalar(
+      distro === null ? null : textoAcotado(distro, 1, 64, 'distribucion'),
+      confirmado(confirmacion),
+    ),
+  'herramientas.wslReiniciar': (n, _s, confirmacion) => n.wslReiniciar(confirmado(confirmacion)),
+  'herramientas.wslCancelarReinicio': (n) => n.wslCancelarReinicio(),
+  'herramientas.edicionPuntoRestauracion': (n, _s, confirmacion) =>
+    n.edicionPuntoRestauracion(confirmado(confirmacion)),
+  'herramientas.edicionCambiarAPro': (n, _s, confirmacion, entiende) =>
+    n.edicionCambiarAPro(confirmado(confirmacion), confirmado(entiende)),
   'herramientas.ohMyPoshEstado': (n) => n.ohMyPoshEstado(),
   'herramientas.ohMyPoshInstalar': (n) => n.ohMyPoshInstalar(),
   'herramientas.ohMyPoshVista': (n, _s, perfil, accion) =>

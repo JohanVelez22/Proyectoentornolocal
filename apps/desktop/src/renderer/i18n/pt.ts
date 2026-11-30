@@ -105,6 +105,17 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'wsl.sin_confirmar': 'Confirme a ação na janela antes de continuar.',
+      'wsl.virtualizacion_apagada':
+        'A virtualização está desativada no firmware (BIOS/UEFI) deste computador. Ative-a lá e tente novamente.',
+      'wsl.ocupado': 'Já há uma instalação do WSL em andamento.',
+      'wsl.reinicio_fallo':
+        'Não foi possível agendar nem cancelar a reinicialização. Se não havia nenhuma agendada, não há o que cancelar.',
+      'edicion.sin_confirmar': 'Confirme a ação na janela antes de continuar.',
+      'edicion.sin_entender': 'Marque a caixa que confirma que o Windows ficará sem ativação.',
+      'edicion.no_es_home': 'Este Windows já não consta como edição Home, então nada foi alterado.',
+      'edicion.no_leida': 'Não foi possível ler a edição do Windows, então nada foi alterado.',
+      'edicion.ocupado': 'Já há uma ação de edição em andamento.',
       'red.red_cambio':
         'A rede mudou durante a busca, então ela foi interrompida. Busque novamente.',
       'proyectos.paso_generar_no_omitible':

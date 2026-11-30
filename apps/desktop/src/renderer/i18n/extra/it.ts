@@ -49,6 +49,19 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'wsl.sin_confirmar': 'Confermi l’azione nella finestra prima di continuare.',
+      'wsl.virtualizacion_apagada':
+        'La virtualizzazione è disattivata nel firmware (BIOS/UEFI) di questo computer. La attivi lì e riprovi.',
+      'wsl.ocupado': 'È già in corso un’installazione di WSL.',
+      'wsl.reinicio_fallo':
+        'Non è stato possibile programmare né annullare il riavvio. Se non ne era stato programmato nessuno, non c’è nulla da annullare.',
+      'edicion.sin_confirmar': 'Confermi l’azione nella finestra prima di continuare.',
+      'edicion.sin_entender': 'Selezioni la casella che conferma che Windows resterà non attivato.',
+      'edicion.no_es_home':
+        'Questo Windows non risulta più un’edizione Home, quindi non è stato modificato nulla.',
+      'edicion.no_leida':
+        'Non è stato possibile leggere l’edizione di Windows, quindi non è stato modificato nulla.',
+      'edicion.ocupado': 'È già in corso un’azione sull’edizione.',
       'red.red_cambio':
         'La rete è cambiata durante la ricerca, quindi è stata interrotta. Cerchi di nuovo.',
       'proyectos.paso_generar_no_omitible':

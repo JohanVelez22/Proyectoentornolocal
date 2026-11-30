@@ -44,6 +44,19 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'wsl.sin_confirmar': '계속하기 전에 대화 상자에서 작업을 확인해 주십시오.',
+      'wsl.virtualizacion_apagada':
+        '이 컴퓨터의 펌웨어(BIOS/UEFI)에서 가상화가 꺼져 있습니다. 그곳에서 켠 뒤 다시 시도해 주십시오.',
+      'wsl.ocupado': 'WSL 설치가 이미 진행 중입니다.',
+      'wsl.reinicio_fallo':
+        '다시 시작을 예약하거나 취소하지 못했습니다. 예약된 것이 없었다면 취소할 것도 없습니다.',
+      'edicion.sin_confirmar': '계속하기 전에 대화 상자에서 작업을 확인해 주십시오.',
+      'edicion.sin_entender':
+        'Windows가 정품 인증되지 않은 상태로 남는다는 점을 확인하는 확인란을 선택해 주십시오.',
+      'edicion.no_es_home':
+        '이 Windows는 더 이상 Home 에디션으로 표시되지 않아 아무것도 변경하지 않았습니다.',
+      'edicion.no_leida': 'Windows 에디션을 읽지 못해 아무것도 변경하지 않았습니다.',
+      'edicion.ocupado': '에디션 관련 작업이 이미 진행 중입니다.',
       'red.red_cambio': '검색 중에 네트워크가 바뀌어 중단되었습니다. 다시 검색해 주세요.',
       'proyectos.paso_generar_no_omitible':
         '공식 명령으로 프로젝트를 만드는 단계는 건너뛸 수 없습니다.',

@@ -50,6 +50,19 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'wsl.sin_confirmar': 'Bevestig de actie in het dialoogvenster voordat u verdergaat.',
+      'wsl.virtualizacion_apagada':
+        'Virtualisatie staat uit in de firmware (BIOS/UEFI) van deze computer. Zet het daar aan en probeer het opnieuw.',
+      'wsl.ocupado': 'Er is al een WSL-installatie bezig.',
+      'wsl.reinicio_fallo':
+        'De herstart kon niet worden gepland of geannuleerd. Als er geen was gepland, valt er niets te annuleren.',
+      'edicion.sin_confirmar': 'Bevestig de actie in het dialoogvenster voordat u verdergaat.',
+      'edicion.sin_entender':
+        'Vink het selectievakje aan dat bevestigt dat Windows niet geactiveerd blijft.',
+      'edicion.no_es_home':
+        'Deze Windows wordt niet meer als Home-editie weergegeven, dus er is niets gewijzigd.',
+      'edicion.no_leida': 'De Windows-editie kon niet worden gelezen, dus er is niets gewijzigd.',
+      'edicion.ocupado': 'Er is al een actie voor de editie bezig.',
       'red.red_cambio':
         'Het netwerk is tijdens het zoeken veranderd, dus het is gestopt. Zoek opnieuw.',
       'proyectos.paso_generar_no_omitible':
