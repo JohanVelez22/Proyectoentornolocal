@@ -149,3 +149,29 @@ describe('reinicio', () => {
     expect(p.cancelarReinicioPedidos).toBe(1);
   });
 });
+
+describe('reinicio programado visible al volver a la vista', () => {
+  it('el estado trae la hora programada hasta que se cancela o pasa', async () => {
+    const p = new PlataformaFalsa();
+    let ahora = 1_000_000;
+    const wsl = new WslGuiado({ plataforma: p, ahora: () => ahora });
+    expect((await wsl.estado()).reinicioProgramadoMs).toBeNull();
+    await wsl.reiniciar(true);
+    expect((await wsl.estado()).reinicioProgramadoMs).toBe(1_060_000);
+    ahora = 1_030_000;
+    expect((await wsl.estado()).reinicioProgramadoMs).toBe(1_060_000);
+    await wsl.cancelarReinicio();
+    expect((await wsl.estado()).reinicioProgramadoMs).toBeNull();
+    await wsl.reiniciar(true);
+    ahora = 1_100_000;
+    expect((await wsl.estado()).reinicioProgramadoMs).toBeNull();
+  });
+
+  it('si no se pudo programar, no se guarda hora', async () => {
+    const p = new PlataformaFalsa();
+    p.programarReinicio = async () => ({ ok: false, motivo: 'error' });
+    const wsl = new WslGuiado({ plataforma: p });
+    await expect(wsl.reiniciar(true)).rejects.toThrow();
+    expect((await wsl.estado()).reinicioProgramadoMs).toBeNull();
+  });
+});

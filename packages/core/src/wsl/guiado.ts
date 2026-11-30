@@ -18,6 +18,8 @@ export type EtapaWsl =
 
 export interface EstadoWslGuiado extends DiagnosticoWsl {
   etapa: EtapaWsl;
+  /** Hora (Unix, ms) del reinicio programado por esta app, o null; sirve para mostrar «Cancelar». */
+  reinicioProgramadoMs: number | null;
 }
 
 export type EstadoInstalacionWsl = 'instalado' | 'cancelado' | 'tiempo' | 'fallo';
@@ -42,6 +44,8 @@ type PlataformaWslGuiado = Pick<
 
 export interface DepsWslGuiado {
   plataforma: PlataformaWslGuiado;
+  /** Reloj (por defecto, `Date.now`); las pruebas ponen uno propio. */
+  ahora?: () => number;
 }
 
 const sinConfirmar = (): ErrorWolf =>
@@ -57,12 +61,16 @@ export function etapaDe(d: DiagnosticoWsl): EtapaWsl {
 
 export class WslGuiado {
   private instalando = false;
+  /** Hora del reinicio programado, en memoria del servicio (no sobrevive a cerrar la app). */
+  private reinicioMs: number | null = null;
 
   constructor(private readonly d: DepsWslGuiado) {}
 
   async estado(): Promise<EstadoWslGuiado> {
     const x = await this.d.plataforma.wslDiagnostico();
-    return { ...x, etapa: etapaDe(x) };
+    const ahora = (this.d.ahora ?? Date.now)();
+    if (this.reinicioMs !== null && ahora >= this.reinicioMs) this.reinicioMs = null;
+    return { ...x, etapa: etapaDe(x), reinicioProgramadoMs: this.reinicioMs };
   }
 
   /** Distribuciones que se ofrecen instalar (lista cerrada). */
@@ -123,6 +131,7 @@ export class WslGuiado {
     if (!r.ok) {
       throw new ErrorWolf('wsl.reinicio_fallo', 'No se pudo programar el reinicio.');
     }
+    this.reinicioMs = (this.d.ahora ?? Date.now)() + 60_000;
     return { programado: true };
   }
 
@@ -134,6 +143,7 @@ export class WslGuiado {
         'No se pudo cancelar el reinicio (quizá no había uno).',
       );
     }
+    this.reinicioMs = null;
     return { cancelado: true };
   }
 }
