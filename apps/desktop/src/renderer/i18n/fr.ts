@@ -106,6 +106,10 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        'Il manque des programmes dans la distribution ({faltan}). Installez-les avec les commandes du guide (elles demandent votre mot de passe Linux), puis réessayez.',
+      'herramientas.wsl_instalacion_fallo':
+        'L’installateur officiel ne s’est pas terminé correctement (code {codigo}). Aucun de vos fichiers n’a été modifié ; vérifiez la connexion internet et réessayez.',
       'herramientas.config_sin_confirmar':
         'Confirmez la modification avant de continuer : rien n’a été écrit.',
       'herramientas.tema_invalido':

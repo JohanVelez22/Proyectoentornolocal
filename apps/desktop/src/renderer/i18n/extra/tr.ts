@@ -48,6 +48,10 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        'Dağıtımda eksik programlar var ({faltan}). Kılavuzdaki komutlarla kurun (Linux parolanızı ister) ve yeniden deneyin.',
+      'herramientas.wsl_instalacion_fallo':
+        'Resmî kurulum programı düzgün tamamlanmadı (kod {codigo}). Dosyalarınızdan hiçbiri değiştirilmedi; internet bağlantınızı kontrol edip yeniden deneyin.',
       'herramientas.config_sin_confirmar':
         'Devam etmeden önce değişikliği onaylayın: hiçbir şey yazılmadı.',
       'herramientas.tema_invalido':

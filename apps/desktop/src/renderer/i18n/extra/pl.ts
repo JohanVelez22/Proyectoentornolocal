@@ -55,6 +55,10 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        'W dystrybucji brakuje programów ({faltan}). Zainstaluj je poleceniami z przewodnika (poproszą o hasło do Linuksa) i spróbuj ponownie.',
+      'herramientas.wsl_instalacion_fallo':
+        'Oficjalny instalator nie zakończył się poprawnie (kod {codigo}). Żaden z Twoich plików nie został zmieniony; sprawdź połączenie z internetem i spróbuj ponownie.',
       'herramientas.config_sin_confirmar':
         'Potwierdź zmianę przed kontynuowaniem: nic nie zapisano.',
       'herramientas.tema_invalido':

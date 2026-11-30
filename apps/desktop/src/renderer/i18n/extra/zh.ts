@@ -44,6 +44,10 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        '发行版中缺少程序（{faltan}）。请用指南中的命令安装（会要求输入 Linux 密码），然后重试。',
+      'herramientas.wsl_instalacion_fallo':
+        '官方安装程序未能正常完成（代码 {codigo}）。您的文件未被更改；请检查网络连接后重试。',
       'herramientas.config_sin_confirmar': '请先确认更改再继续：没有写入任何内容。',
       'herramientas.tema_invalido': 'Oh My Posh 主题无效，或在下载后已被更改。请重新下载主题。',
       'herramientas.path_respaldo_distinto':

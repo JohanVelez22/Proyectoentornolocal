@@ -101,6 +101,10 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        'The distribution is missing programs ({faltan}). Install them with the commands in the guide (they ask for your Linux password) and try again.',
+      'herramientas.wsl_instalacion_fallo':
+        'The official installer did not finish properly (code {codigo}). None of your files were changed; check your internet connection and try again.',
       'herramientas.config_sin_confirmar':
         'Confirm the change before continuing: nothing was written.',
       'herramientas.tema_invalido':

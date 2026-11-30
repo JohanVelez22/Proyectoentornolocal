@@ -44,6 +44,10 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        '배포판에 필요한 프로그램({faltan})이 없습니다. 안내의 명령으로 설치한 뒤(Linux 비밀번호를 요청합니다) 다시 시도하세요.',
+      'herramientas.wsl_instalacion_fallo':
+        '공식 설치 프로그램이 제대로 끝나지 않았습니다(코드 {codigo}). 사용자 파일은 변경되지 않았습니다. 인터넷 연결을 확인하고 다시 시도하세요.',
       'herramientas.config_sin_confirmar':
         '계속하기 전에 변경을 확인하세요. 아무것도 기록되지 않았습니다.',
       'herramientas.tema_invalido':

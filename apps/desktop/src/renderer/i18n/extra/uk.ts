@@ -55,6 +55,10 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        'У дистрибутиві бракує програм ({faltan}). Установіть їх командами з посібника (вони запросять ваш пароль Linux) і повторіть спробу.',
+      'herramientas.wsl_instalacion_fallo':
+        'Офіційний інсталятор завершився з помилкою (код {codigo}). Жоден ваш файл не змінено; перевірте підключення до інтернету й повторіть спробу.',
       'herramientas.config_sin_confirmar':
         'Підтвердьте зміну, перш ніж продовжити: нічого не записано.',
       'herramientas.tema_invalido':

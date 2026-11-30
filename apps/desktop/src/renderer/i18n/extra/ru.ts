@@ -55,6 +55,10 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        'В дистрибутиве не хватает программ ({faltan}). Установите их командами из руководства (они запросят ваш пароль Linux) и повторите попытку.',
+      'herramientas.wsl_instalacion_fallo':
+        'Официальный установщик завершился с ошибкой (код {codigo}). Ваши файлы не изменены; проверьте подключение к интернету и повторите попытку.',
       'herramientas.config_sin_confirmar':
         'Подтвердите изменение, прежде чем продолжить: ничего не записано.',
       'herramientas.tema_invalido':

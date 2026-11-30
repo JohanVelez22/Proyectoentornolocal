@@ -46,6 +46,10 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        'डिस्ट्रीब्यूशन में ज़रूरी प्रोग्राम ({faltan}) नहीं हैं। गाइड के कमांड से इन्हें इंस्टॉल करें (ये आपका Linux पासवर्ड माँगते हैं) और फिर कोशिश करें।',
+      'herramientas.wsl_instalacion_fallo':
+        'आधिकारिक इंस्टॉलर ठीक से पूरा नहीं हुआ (कोड {codigo})। आपकी कोई फ़ाइल नहीं बदली गई; इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।',
       'herramientas.config_sin_confirmar': 'आगे बढ़ने से पहले बदलाव की पुष्टि करें: कुछ भी नहीं लिखा गया।',
       'herramientas.tema_invalido':
         'Oh My Posh थीम मान्य नहीं है या डाउनलोड के बाद बदल गई है। थीम फिर से डाउनलोड करें।',

@@ -45,6 +45,10 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        'ディストリビューションに必要なプログラム（{faltan}）がありません。ガイドのコマンドでインストールし（Linux のパスワードを求められます）、もう一度お試しください。',
+      'herramientas.wsl_instalacion_fallo':
+        '公式インストーラーが正常に完了しませんでした（コード {codigo}）。お客様のファイルは変更されていません。インターネット接続を確認して、もう一度お試しください。',
       'herramientas.config_sin_confirmar':
         '続行する前に変更を確認してください。何も書き込まれていません。',
       'herramientas.tema_invalido':

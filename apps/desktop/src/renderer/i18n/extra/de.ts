@@ -50,6 +50,10 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        'In der Distribution fehlen Programme ({faltan}). Installieren Sie sie mit den Befehlen aus der Anleitung (sie fragen nach Ihrem Linux-Passwort) und versuchen Sie es erneut.',
+      'herramientas.wsl_instalacion_fallo':
+        'Das offizielle Installationsprogramm wurde nicht sauber beendet (Code {codigo}). Keine Ihrer Dateien wurde geändert; prüfen Sie die Internetverbindung und versuchen Sie es erneut.',
       'herramientas.config_sin_confirmar':
         'Bestätigen Sie die Änderung, bevor Sie fortfahren: Es wurde nichts geschrieben.',
       'herramientas.tema_invalido':

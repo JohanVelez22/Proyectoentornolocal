@@ -49,6 +49,10 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        'Nella distribuzione mancano dei programmi ({faltan}). Li installi con i comandi della guida (chiedono la sua password di Linux) e riprovi.',
+      'herramientas.wsl_instalacion_fallo':
+        'Il programma di installazione ufficiale non è terminato correttamente (codice {codigo}). Nessun suo file è stato modificato; controlli la connessione a internet e riprovi.',
       'herramientas.config_sin_confirmar':
         'Confermi la modifica prima di continuare: non è stato scritto nulla.',
       'herramientas.tema_invalido':

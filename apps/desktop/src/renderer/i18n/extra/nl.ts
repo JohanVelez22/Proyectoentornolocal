@@ -50,6 +50,10 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        'In de distributie ontbreken programma’s ({faltan}). Installeer ze met de opdrachten uit de gids (ze vragen om uw Linux-wachtwoord) en probeer het opnieuw.',
+      'herramientas.wsl_instalacion_fallo':
+        'Het officiële installatieprogramma is niet goed afgerond (code {codigo}). Er is geen enkel bestand van u gewijzigd; controleer de internetverbinding en probeer het opnieuw.',
       'herramientas.config_sin_confirmar':
         'Bevestig de wijziging voordat u doorgaat: er is niets geschreven.',
       'herramientas.tema_invalido':

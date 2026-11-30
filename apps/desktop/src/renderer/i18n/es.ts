@@ -99,6 +99,10 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        'En la distribución faltan programas ({faltan}). Instálelos con los comandos de la guía (piden su contraseña de Linux) y vuelva a intentarlo.',
+      'herramientas.wsl_instalacion_fallo':
+        'El instalador oficial no terminó bien (código {codigo}). No se cambió ningún archivo suyo; revise la conexión a internet y vuelva a intentarlo.',
       'herramientas.config_sin_confirmar':
         'Confirme el cambio antes de continuar: no se escribió nada.',
       'herramientas.tema_invalido':

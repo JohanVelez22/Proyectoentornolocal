@@ -1,7 +1,11 @@
 import { createHash } from 'node:crypto';
 import { mkdir, rename } from 'node:fs/promises';
 import path from 'node:path';
-import { exigirSinEnlaces, respaldarConfigAgente } from '../agentes/configArchivo';
+import {
+  exigirSinEnlaces,
+  listarCopiasConfig,
+  respaldarConfigAgente,
+} from '../agentes/configArchivo';
 import { ErrorWolf } from '../errores';
 import { escribirAtomico } from '../sitios/urlbase';
 import { leerPerfil } from './perfilPowerShell';
@@ -141,4 +145,14 @@ export async function aplicarAjeno(
     },
   });
   return { respaldo, cambiado: true };
+}
+
+/** Contenido de la última copia con fecha (la más nueva): a lo que volvería «Deshacer». */
+export async function ultimaCopiaAjena(ruta: string): Promise<{ nombre: string; texto: string }> {
+  const copia = (await listarCopiasConfig(ruta))[0];
+  const texto = copia ? await leerPerfil(copia.ruta, {}) : null;
+  if (!copia || texto === null) {
+    throw new ErrorWolf('herramientas.path_sin_respaldo', 'No hay nada que deshacer.');
+  }
+  return { nombre: copia.nombre, texto };
 }

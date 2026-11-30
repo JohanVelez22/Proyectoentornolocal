@@ -47,6 +47,10 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.wsl_faltan_requisitos':
+        'Distribusi kekurangan program ({faltan}). Instal dengan perintah di panduan (meminta kata sandi Linux Anda) lalu coba lagi.',
+      'herramientas.wsl_instalacion_fallo':
+        'Penginstal resmi tidak selesai dengan baik (kode {codigo}). Tidak ada berkas Anda yang diubah; periksa koneksi internet lalu coba lagi.',
       'herramientas.config_sin_confirmar':
         'Konfirmasi perubahan sebelum melanjutkan: tidak ada yang ditulis.',
       'herramientas.tema_invalido':

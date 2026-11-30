@@ -10,6 +10,7 @@ import {
   type CalcularAjeno,
   type GanchosAjeno,
   type VistaAjena,
+  ultimaCopiaAjena,
 } from './archivoAjeno';
 import { ponerValorJsonc } from './jsoncMinimo';
 import { leerPerfil } from './perfilPowerShell';
@@ -252,19 +253,9 @@ export class FuenteTerminales {
     );
   }
 
-  /** Contenido de la última copia (la más nueva): a lo que volvería «Deshacer». */
-  private async ultimaCopia(ruta: string): Promise<{ nombre: string; texto: string }> {
-    const copia = (await listarCopiasConfig(ruta))[0];
-    const texto = copia ? await leerPerfil(copia.ruta, {}) : null;
-    if (!copia || texto === null) {
-      throw new ErrorWolf('herramientas.path_sin_respaldo', 'No hay nada que deshacer.');
-    }
-    return { nombre: copia.nombre, texto };
-  }
-
   async deshacerVista(id: unknown): Promise<VistaDeshacerFuente> {
     const x = await this.destino(id);
-    const { nombre, texto } = await this.ultimaCopia(x.ruta);
+    const { nombre, texto } = await ultimaCopiaAjena(x.ruta);
     const v = await vistaAjena(x.ruta, () => texto, this.opciones());
     return { ...v, id: x.id, copia: nombre };
   }
@@ -279,7 +270,7 @@ export class FuenteTerminales {
     const x = await this.destino(id);
     return aplicarAjeno(
       x.ruta,
-      async () => (await this.ultimaCopia(x.ruta)).texto,
+      async () => (await ultimaCopiaAjena(x.ruta)).texto,
       { ...this.opciones(), huellaBase, huella },
       this.d.ganchos,
     );
