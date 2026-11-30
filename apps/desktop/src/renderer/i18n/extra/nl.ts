@@ -880,6 +880,12 @@ export const nlExtra: TextosParciales = {
     },
   },
   captura: {
+    realce: {
+      titulo: 'Tekstaccent',
+      ninguno: 'Geen',
+      contorno: 'Contour',
+      sombra: 'Schaduw',
+    },
     barra: 'Tekengereedschap',
     herramientas: {
       recuadro: 'Kader',

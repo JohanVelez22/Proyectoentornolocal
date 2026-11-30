@@ -849,6 +849,12 @@ export const ukExtra: TextosParciales = {
     },
   },
   captura: {
+    realce: {
+      titulo: 'Виділення тексту',
+      ninguno: 'Немає',
+      contorno: 'Контур',
+      sombra: 'Тінь',
+    },
     barra: 'Інструменти малювання',
     herramientas: {
       recuadro: 'Рамка',

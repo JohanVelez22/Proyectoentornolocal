@@ -839,6 +839,12 @@ export const jaExtra: TextosParciales = {
     procesos: { resto: 'その他のサービス' },
   },
   captura: {
+    realce: {
+      titulo: '文字の強調',
+      ninguno: 'なし',
+      contorno: '縁取り',
+      sombra: '影',
+    },
     barra: '描画ツール',
     herramientas: {
       recuadro: '四角形',

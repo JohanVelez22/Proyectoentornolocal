@@ -18,12 +18,19 @@ import {
 import type { Component } from 'vue';
 import type { FormatoCaptura } from '@pel/core';
 import { textos } from '../i18n';
-import { COLORES_DIBUJO, GROSORES_DIBUJO, type HerramientaCaptura } from './herramientasDibujo';
+import {
+  COLORES_DIBUJO,
+  GROSORES_DIBUJO,
+  REALCES_TEXTO,
+  type HerramientaCaptura,
+  type RealceTexto,
+} from './herramientasDibujo';
 
 defineProps<{
   herramienta: HerramientaCaptura;
   color: string;
   grosor: number;
+  realce: RealceTexto;
   formato: FormatoCaptura;
   puedeDeshacer: boolean;
   puedeRehacer: boolean;
@@ -35,6 +42,7 @@ defineEmits<{
   'update:herramienta': [HerramientaCaptura];
   'update:color': [string];
   'update:grosor': [number];
+  'update:realce': [RealceTexto];
   'update:formato': [FormatoCaptura];
   deshacer: [];
   rehacer: [];
@@ -118,6 +126,22 @@ const HERRAMIENTAS: {
         @click="$emit('update:grosor', g)"
       >
         <span class="trazo" :style="{ height: `${g}px` }"></span>
+      </button>
+    </div>
+
+    <div v-if="herramienta === 'texto'" class="grupo" role="group" :aria-label="t.realce.titulo">
+      <button
+        v-for="r in REALCES_TEXTO"
+        :key="r"
+        type="button"
+        class="boton"
+        :class="{ activo: realce === r }"
+        :title="t.realce[r]"
+        :aria-label="t.realce[r]"
+        :aria-pressed="realce === r"
+        @click="$emit('update:realce', r)"
+      >
+        {{ t.realce[r] }}
       </button>
     </div>
 

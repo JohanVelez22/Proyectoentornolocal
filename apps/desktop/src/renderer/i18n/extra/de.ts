@@ -896,6 +896,12 @@ export const deExtra: TextosParciales = {
     },
   },
   captura: {
+    realce: {
+      titulo: 'Texthervorhebung',
+      ninguno: 'Keine',
+      contorno: 'Kontur',
+      sombra: 'Schatten',
+    },
     barra: 'Zeichenwerkzeuge',
     herramientas: {
       recuadro: 'Rahmen',

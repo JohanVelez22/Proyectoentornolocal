@@ -4081,6 +4081,12 @@ export const fr: Textos = {
     },
   },
   captura: {
+    realce: {
+      titulo: 'Mise en valeur du texte',
+      ninguno: 'Aucun',
+      contorno: 'Contour',
+      sombra: 'Ombre',
+    },
     barra: 'Outils de dessin',
     herramientas: {
       recuadro: 'Rectangle',

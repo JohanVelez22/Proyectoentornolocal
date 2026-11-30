@@ -20,6 +20,7 @@ import {
   type HerramientaCaptura,
   type Punto,
   type Rect,
+  type RealceTexto,
 } from './herramientasDibujo';
 
 const t = textos.captura;
@@ -43,6 +44,7 @@ const trazo = ref<Anotacion | null>(null);
 const herramienta = ref<HerramientaCaptura>('flecha');
 const color = ref<string>(COLORES_DIBUJO[0]);
 const grosor = ref<number>(GROSORES_DIBUJO[1]);
+const realce = ref<RealceTexto>('ninguno');
 const formato = ref<FormatoCaptura>('png');
 const vistas = ref<{ ventana: VentanaCapturable; bitmap: ImageBitmap }[]>([]);
 const miniaturas = ref<HTMLCanvasElement[]>([]);
@@ -331,7 +333,7 @@ function confirmarTexto(): void {
   const e = entrada.value;
   entrada.value = null;
   if (!e || e.valor.trim() === '') return;
-  const a = texto(e.imagen, e.valor, color.value, Math.round(18 * factor.value));
+  const a = texto(e.imagen, e.valor, color.value, Math.round(18 * factor.value), realce.value);
   hacer([...anotaciones.value, a]);
   pintar();
 }
@@ -536,6 +538,7 @@ onBeforeUnmount(() => {
           v-model:herramienta="herramienta"
           v-model:color="color"
           v-model:grosor="grosor"
+          v-model:realce="realce"
           v-model:formato="formato"
           :puede-deshacer="puedeDeshacer"
           :puede-rehacer="puedeRehacer"
@@ -664,7 +667,8 @@ body,
   padding: 3px 6px;
   border: 1px dashed #fff;
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.55);
+  background: transparent;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
   font: 600 18px sans-serif;
   outline: none;
 }

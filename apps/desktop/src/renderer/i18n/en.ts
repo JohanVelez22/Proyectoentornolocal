@@ -3941,6 +3941,12 @@ export const en: Textos = {
     },
   },
   captura: {
+    realce: {
+      titulo: 'Text highlight',
+      ninguno: 'None',
+      contorno: 'Outline',
+      sombra: 'Shadow',
+    },
     barra: 'Drawing tools',
     herramientas: {
       recuadro: 'Box',

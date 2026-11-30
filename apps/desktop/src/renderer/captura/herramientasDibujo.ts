@@ -53,6 +53,19 @@ export const LIMITE_DESHACER = 50;
 /** Tope de caracteres de un texto (el campo del editor también lo respeta). */
 export const MAX_TEXTO = 200;
 
+/** Realce del texto de la captura (sin fondo en ningún caso). */
+export type RealceTexto = 'ninguno' | 'contorno' | 'sombra';
+export const REALCES_TEXTO: readonly RealceTexto[] = ['ninguno', 'contorno', 'sombra'];
+
+/** Negro sobre un color claro y blanco sobre uno oscuro (para el contorno del texto). */
+export function colorContraste(color: string): '#000000' | '#ffffff' {
+  const m = /^#([0-9a-f]{6})$/i.exec(color);
+  if (!m) return '#000000';
+  const n = parseInt(m[1]!, 16);
+  const luz = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+  return luz > 140 ? '#000000' : '#ffffff';
+}
+
 /** Herramientas del editor rápido. */
 export type HerramientaCaptura =
   'recuadro' | 'flecha' | 'linea' | 'resaltar' | 'texto' | 'pixelar' | 'ocultar';
@@ -69,7 +82,15 @@ export type Anotacion =
       grosor: number;
     }
   | { tipo: 'resaltar'; rect: Rect; color: string }
-  | { tipo: 'texto'; pos: Punto; texto: string; color: string; tam: number }
+  | {
+      tipo: 'texto';
+      pos: Punto;
+      texto: string;
+      color: string;
+      tam: number;
+      /** Realce opcional: el texto va sin fondo; con contorno o sombra se lee sobre cualquier imagen. */
+      realce?: RealceTexto;
+    }
   | { tipo: 'pixelar'; rect: Rect; tam: number }
   /** Relleno sólido: lo recomendado para datos sensibles (el pixelado conserva el color medio). */
   | { tipo: 'ocultar'; rect: Rect };
@@ -115,8 +136,21 @@ export function resaltar(a: Punto, b: Punto, color: string = COLOR_RESALTADOR): 
   return { tipo: 'resaltar', rect: normalizarRect(a, b), color };
 }
 
-export function texto(pos: Punto, contenido: string, color: string, tam: number): Anotacion {
-  return { tipo: 'texto', pos: { ...pos }, texto: contenido.slice(0, MAX_TEXTO), color, tam };
+export function texto(
+  pos: Punto,
+  contenido: string,
+  color: string,
+  tam: number,
+  realce: RealceTexto = 'ninguno',
+): Anotacion {
+  return {
+    tipo: 'texto',
+    pos: { ...pos },
+    texto: contenido.slice(0, MAX_TEXTO),
+    color,
+    tam,
+    ...(realce !== 'ninguno' ? { realce } : {}),
+  };
 }
 
 /** Pixelado de la zona entre dos esquinas; el bloque sale de `bloquePixelado`. */
@@ -207,6 +241,10 @@ export interface Contexto2D {
   font: string;
   textBaseline: CanvasTextBaseline;
   globalAlpha: number;
+  shadowColor: string;
+  shadowBlur: number;
+  shadowOffsetX: number;
+  shadowOffsetY: number;
   save(): void;
   restore(): void;
   beginPath(): void;
@@ -216,6 +254,7 @@ export interface Contexto2D {
   fillRect(x: number, y: number, w: number, h: number): void;
   strokeRect(x: number, y: number, w: number, h: number): void;
   fillText(t: string, x: number, y: number): void;
+  strokeText(t: string, x: number, y: number): void;
   getImageData(x: number, y: number, w: number, h: number): ImageData;
   putImageData(d: ImageData, x: number, y: number): void;
 }
@@ -254,6 +293,15 @@ export function dibujarAnotacion(ctx: Contexto2D, a: Anotacion): void {
       ctx.fillStyle = a.color;
       ctx.font = `600 ${a.tam}px sans-serif`;
       ctx.textBaseline = 'top';
+      if (a.realce === 'contorno') {
+        ctx.lineWidth = Math.max(2, Math.round(a.tam / 6));
+        ctx.strokeStyle = colorContraste(a.color);
+        ctx.strokeText(a.texto, a.pos.x, a.pos.y);
+      } else if (a.realce === 'sombra') {
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+        ctx.shadowBlur = Math.max(2, Math.round(a.tam / 6));
+        ctx.shadowOffsetX = ctx.shadowOffsetY = Math.max(1, Math.round(a.tam / 14));
+      }
       ctx.fillText(a.texto, a.pos.x, a.pos.y);
       break;
     case 'ocultar': {

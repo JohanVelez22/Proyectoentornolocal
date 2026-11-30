@@ -3974,6 +3974,12 @@ export const pt: Textos = {
     },
   },
   captura: {
+    realce: {
+      titulo: 'Realce do texto',
+      ninguno: 'Nenhum',
+      contorno: 'Contorno',
+      sombra: 'Sombra',
+    },
     barra: 'Ferramentas de desenho',
     herramientas: {
       recuadro: 'Retângulo',

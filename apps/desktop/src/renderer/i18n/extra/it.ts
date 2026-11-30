@@ -867,6 +867,12 @@ export const itExtra: TextosParciales = {
     },
   },
   captura: {
+    realce: {
+      titulo: 'Evidenziazione del testo',
+      ninguno: 'Nessuno',
+      contorno: 'Contorno',
+      sombra: 'Ombra',
+    },
     barra: 'Strumenti di disegno',
     herramientas: {
       recuadro: 'Riquadro',

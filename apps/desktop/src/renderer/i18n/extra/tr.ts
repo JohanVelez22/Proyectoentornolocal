@@ -824,6 +824,12 @@ export const trExtra: TextosParciales = {
     procesos: { resto: 'Diğer hizmetler' },
   },
   captura: {
+    realce: {
+      titulo: 'Metin vurgusu',
+      ninguno: 'Yok',
+      contorno: 'Kontur',
+      sombra: 'Gölge',
+    },
     barra: 'Çizim araçları',
     herramientas: {
       recuadro: 'Kutu',

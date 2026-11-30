@@ -809,6 +809,12 @@ export const koExtra: TextosParciales = {
     procesos: { resto: '기타 서비스' },
   },
   captura: {
+    realce: {
+      titulo: '텍스트 강조',
+      ninguno: '없음',
+      contorno: '윤곽선',
+      sombra: '그림자',
+    },
     barra: '그리기 도구',
     herramientas: {
       recuadro: '사각형',

@@ -818,6 +818,12 @@ export const idExtra: TextosParciales = {
     procesos: { resto: 'Layanan lainnya' },
   },
   captura: {
+    realce: {
+      titulo: 'Penekanan teks',
+      ninguno: 'Tidak ada',
+      contorno: 'Kontur',
+      sombra: 'Bayangan',
+    },
     barra: 'Alat gambar',
     herramientas: {
       recuadro: 'Kotak',

@@ -848,6 +848,12 @@ export const ruExtra: TextosParciales = {
     },
   },
   captura: {
+    realce: {
+      titulo: 'Выделение текста',
+      ninguno: 'Нет',
+      contorno: 'Контур',
+      sombra: 'Тень',
+    },
     barra: 'Инструменты рисования',
     herramientas: {
       recuadro: 'Рамка',

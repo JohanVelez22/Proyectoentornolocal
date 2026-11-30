@@ -729,6 +729,12 @@ export const zhExtra: TextosParciales = {
     procesos: { resto: '其他服务' },
   },
   captura: {
+    realce: {
+      titulo: '文字强调',
+      ninguno: '无',
+      contorno: '轮廓',
+      sombra: '阴影',
+    },
     barra: '绘图工具',
     herramientas: {
       recuadro: '方框',

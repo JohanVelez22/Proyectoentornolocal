@@ -3966,6 +3966,12 @@ export const es = {
     },
   },
   captura: {
+    realce: {
+      titulo: 'Realce del texto',
+      ninguno: 'Sin realce',
+      contorno: 'Contorno',
+      sombra: 'Sombra',
+    },
     barra: 'Herramientas de dibujo',
     herramientas: {
       recuadro: 'Recuadro',

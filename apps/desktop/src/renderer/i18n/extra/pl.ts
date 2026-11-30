@@ -861,6 +861,12 @@ export const plExtra: TextosParciales = {
     },
   },
   captura: {
+    realce: {
+      titulo: 'Wyróżnienie tekstu',
+      ninguno: 'Brak',
+      contorno: 'Kontur',
+      sombra: 'Cień',
+    },
     barra: 'Narzędzia rysowania',
     herramientas: {
       recuadro: 'Ramka',

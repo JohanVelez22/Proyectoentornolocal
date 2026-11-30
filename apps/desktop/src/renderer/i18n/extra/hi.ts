@@ -780,6 +780,12 @@ export const hiExtra: TextosParciales = {
     procesos: { resto: 'अन्य सेवाएँ' },
   },
   captura: {
+    realce: {
+      titulo: 'टेक्स्ट हाइलाइट',
+      ninguno: 'कोई नहीं',
+      contorno: 'आउटलाइन',
+      sombra: 'छाया',
+    },
     barra: 'ड्रॉइंग टूल',
     herramientas: {
       recuadro: 'बॉक्स',
