@@ -266,6 +266,13 @@ Del plan de etapas (`docs/superpowers/roadmap/2026-11-19-plan-etapas.md`) más l
 
 Orden final: **G1c → G2 → G3 → G4 → G5 → versión 0.1 probada en otro equipo → Etapa E.** Método: reproducir el caso exacto, prueba que falle, arreglo, revisión opus donde haya riesgo, un solo escritor; lo reservado solo con el «sí» del usuario.
 
+**Hecho en G3t (3f Telegram, sin push; los puntos de red, secretos y control remoto esperan la revisión opus):**
+
+- Núcleo (`packages/core/src/telegram/`): `cliente.ts` (solo `https://api.telegram.org`, cinco métodos, `redirect: 'manual'`, plazo, tope de cuerpo, el token jamás en URLs, errores ni `cause`; el patrón del token también entra en `patronesSecretos.ts`), `servicio.ts` (sondeo largo con espera creciente, `offset` guardado ANTES de procesar, apagado limpio, un solo chat privado aprobado con `confirmado === true` en el núcleo, `/start` de desconocidos como pendiente con acuses limitados, avisos seleccionables con límite de frecuencia, preguntas libres a Zen-Pas con su guardia y aviso de nube en el primer uso, registro local sin secretos) y `ordenes.ts` (`/estado`, `/encender`, `/apagar`, `/ayuda`; servicios de una lista cerrada que se vuelve a comprobar al ejecutar; confirmación por botones con id aleatorio de un solo uso que caduca a los 60 s).
+- Escritorio: el token vive cifrado como las claves de IA (`telegram.bin`, valor validado), `main/telegram.ts` lo une con los servicios y el asistente, canales `telegram.*` acotados, evento `telegram:estado`, textos del bot en 16 idiomas (`shared/textosTelegram.ts`), tarjeta «Telegram» en Ajustes › Avisos y el indicador junto a la campana.
+- **Sin probar contra lo real (ninguna prueba toca `api.telegram.org`):** crear un bot con @BotFather, `getMe`, `/start`, los botones en línea, un `409` por webhook activo y los límites reales de Telegram. Hay que probarlo con un bot de prueba del usuario.
+- Decisiones a confirmar: un solo chat aprobado (no cinco); sin chat aprobado el bot solo reconoce `/start` y no responde a nada más; las órdenes siguen en español en todos los idiomas; el aviso de nube se acepta desde Telegram (primer uso) y se olvida al cambiar de proveedor.
+
 **Hecho en G3s (3d WSL guiado y 3e Home a Pro, sin push; esperan la revisión opus de admin/procesos y de admin/licencia):**
 
 - Camino elevado único: `pasosElevadosWin.ts` (programa de una lista cerrada de System32 por `SystemDirectory`, argumentos validados, un solo UAC, sin `Add-Type` ni `%TEMP%`; sale con `60 + paso`) y el registro de lo ejecutado. Todo con `confirmado === true` exigido en el núcleo y ejecutor, elevación y plataforma inyectados en las pruebas.
