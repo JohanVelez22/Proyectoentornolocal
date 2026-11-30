@@ -1,6 +1,6 @@
 import type * as childProcess from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { NOMBRE_EXE } from './plataforma/lanzadorWin';
 import path from 'node:path';
@@ -1760,9 +1760,17 @@ export class Nucleo {
       },
       receta: async (s) => recetaEfectiva(s.carpeta, await detectarProyectoB(s.carpeta)),
       // «Mi plantilla» desde una carpeta: nunca la de datos de WolfCore Dev.
+      // `c` ya viene con realpath; las carpetas de WolfCore también (un enlace no las esconde).
       carpetaVetada: (c) =>
         [rutas.base, plataforma.carpetaDatos?.()]
           .filter((b): b is string => typeof b === 'string')
+          .map((b) => {
+            try {
+              return realpathSync(b);
+            } catch {
+              return b;
+            }
+          })
           .some((b) => rutaDentroDe(b, c) || rutaDentroDe(c, b)),
       detectarCarpeta: async (c) => {
         const det = await detectarProyectoB(c);
@@ -4701,7 +4709,8 @@ export class Nucleo {
         { servicio: 'libreoffice', version: '' },
       );
     }
-    await this.instalador.instalar(v);
+    // Cancelable con `cancelarConversion` (la misma señal que la conversión: una cosa a la vez).
+    await this.conCancelacion((senal) => this.instalador.instalar(v, { senal }));
   }
 
   /** Quita el LibreOffice que descargó WolfCore Dev (nunca el que el usuario instaló por su cuenta). */

@@ -425,6 +425,7 @@ function quitarMotor(): void {
       >
         {{ ocupado('motor') ? t.motorDescargando : t.motorDescargar(mb) }}
       </NButton>
+      <NButton v-if="ocupado('motor')" secondary @click="cancelar">{{ t.cancelar }}</NButton>
       <NButton
         v-else-if="motor?.instalado === 'propio'"
         secondary

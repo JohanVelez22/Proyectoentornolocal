@@ -640,7 +640,7 @@ export class Instalador {
       renombrarConReintentos(de, a, renombrarUna, INTENTOS_RENOMBRAR);
     try {
       await mkdir(tmp, { recursive: true });
-      const hash = await this.descargar(v, archivo, huella?.algoritmo ?? 'sha256');
+      const hash = await this.descargar(v, archivo, huella?.algoritmo ?? 'sha256', o.senal);
       this.emitir(v, 'verificando', 100);
       // Sin huella (confirmado por el usuario) no hay con qué comparar; con MD5 se compara igual.
       if (huella && hash !== huella.valor.toLowerCase()) {
@@ -915,6 +915,7 @@ export class Instalador {
     v: VersionDisponible,
     archivo: string,
     algoritmo: AlgoritmoHuella,
+    senal?: AbortSignal,
   ): Promise<string> {
     const esperas = this.opciones.esperasReintentoMs ?? ESPERAS_REINTENTO_MS;
     const estado: EstadoDescarga = {
@@ -929,9 +930,11 @@ export class Instalador {
       this.emitir(v, 'descargando', 0);
       for (let intento = 0; ; intento++) {
         try {
-          await this.descargarIntento(v, fh, estado);
+          await this.descargarIntento(v, fh, estado, senal);
           return estado.hash.digest('hex');
         } catch (e) {
+          // Cancelada por el usuario: no se reintenta.
+          if (senal?.aborted) throw new ErrorWolf('conversor.cancelado', 'Instalación cancelada.');
           if (!esPasajero(e) || intento >= esperas.length) throw e;
           await new Promise((r) => setTimeout(r, esperas[intento]));
         }
@@ -946,9 +949,20 @@ export class Instalador {
     v: VersionDisponible,
     fh: FileHandle,
     estado: EstadoDescarga,
+    senal?: AbortSignal,
   ): Promise<void> {
     const limite = this.opciones.tiempoSinDatosMs ?? 60000;
     const ctl = new AbortController();
+    // La cancelación corta aunque la lectura esté colgada (no depende de que fetch respete la señal).
+    const cancelada = new Promise<never>((_, rechazar) => {
+      const f = (): void => {
+        ctl.abort();
+        rechazar(new ErrorWolf('conversor.cancelado', 'Instalación cancelada.'));
+      };
+      if (senal?.aborted) f();
+      else senal?.addEventListener('abort', f, { once: true });
+    });
+    cancelada.catch(() => undefined);
     // Un temporizador por llamada: uno compartido lo limpiaría el `finally` de la anterior.
     const conLimite = <T>(p: Promise<T>): Promise<T> =>
       new Promise<T>((resolve, reject) => {
@@ -959,7 +973,9 @@ export class Instalador {
           ctl.abort(e);
           reject(e);
         }, limite);
-        p.then(resolve, reject).finally(() => clearTimeout(temporizador));
+        Promise.race([p, cancelada])
+          .then(resolve, reject)
+          .finally(() => clearTimeout(temporizador));
       });
 
     const desde = estado.recibido;

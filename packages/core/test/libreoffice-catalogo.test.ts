@@ -318,6 +318,36 @@ describe('Instalador con el MSI de LibreOffice', () => {
     expect(existsSync(rutas.bin('libreoffice', v.version))).toBe(false);
   });
 
+  it('la instalación se puede cancelar: corta la descarga, no reintenta y no deja nada', async () => {
+    const v = await conMsi();
+    const ctl = new AbortController();
+    const ff = fetchFalso({
+      [v.url]: () =>
+        new Response(
+          new ReadableStream({
+            start(c) {
+              c.enqueue(new Uint8Array(5));
+              ctl.abort();
+            },
+            pull() {
+              return new Promise(() => undefined);
+            },
+          }),
+        ),
+    });
+    const inst = new Instalador(rutas, eventos, ff.f, {
+      esperasReintentoMs: [1, 1, 1],
+      resolverHost: PUBLICO,
+      ejecutarMsiexec: msiexecFalso,
+    });
+    await expect(inst.instalar(v, { senal: ctl.signal })).rejects.toMatchObject({
+      codigo: 'conversor.cancelado',
+    });
+    expect(ff.pedidas).toHaveLength(1);
+    expect(llamadas).toEqual([]);
+    expect(existsSync(rutas.bin('libreoffice', v.version))).toBe(false);
+  });
+
   it('si msiexec falla no queda nada instalado', async () => {
     const v = await conMsi();
     const espejo = 'https://mirror.ueb.edu.ec/tdf/lo.msi';
