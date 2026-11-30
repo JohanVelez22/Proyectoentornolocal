@@ -4113,6 +4113,8 @@ export const en: Textos = {
         'WolfCore Dev includes no keys, activators or third-party tools, and never asks for or stores product keys.',
     },
     ohMyPosh: {
+      politicaRebaja:
+        'Warning: your current policy is stricter than the factory one (AllSigned or set explicitly). Changing it to RemoteSigned LOWERS the security of your user: local scripts will no longer need a signature.',
       politica: 'PowerShell execution policy',
       politicaBloquea: (politica: string) =>
         `PowerShell does not let your profile run (current policy: ${politica}), so Oh My Posh does not appear.`,
@@ -4130,7 +4132,7 @@ export const en: Textos = {
       fuenteInstalada:
         'Font installed. Choose “MesloLGM Nerd Font” in your terminal settings and open a new terminal.',
       fuenteAviso:
-        'The button downloads the Meslo font (Nerd Font) from the official project using Oh My Posh itself and installs it for your user only, without administrator. It needs internet.',
+        'The button downloads the Meslo font (Nerd Font) from GitHub, from the official Nerd Fonts project, using Oh My Posh itself, and installs it for your user only, without administrator. It needs internet.',
       fuenteSitio: 'Open nerdfonts.com',
       abrirTerminal: 'Open terminal',
       intro:

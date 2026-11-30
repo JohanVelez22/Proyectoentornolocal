@@ -970,6 +970,8 @@ export const idExtra: TextosParciales = {
         'WolfCore Dev tidak menyertakan kunci, aktivator, atau alat pihak ketiga, dan tidak pernah meminta maupun menyimpan kunci produk.',
     },
     ohMyPosh: {
+      politicaRebaja:
+        'Perhatian: kebijakan Anda saat ini lebih ketat daripada bawaan (AllSigned atau ditetapkan secara eksplisit). Mengubahnya ke RemoteSigned MENURUNKAN keamanan pengguna Anda: skrip lokal tidak lagi memerlukan tanda tangan.',
       politica: 'Kebijakan eksekusi PowerShell',
       politicaBloquea: (politica: string) =>
         `PowerShell tidak mengizinkan profil Anda berjalan (kebijakan saat ini: ${politica}), sehingga Oh My Posh tidak muncul.`,
@@ -988,7 +990,7 @@ export const idExtra: TextosParciales = {
       fuenteInstalada:
         'Font terinstal. Pilih «MesloLGM Nerd Font» di pengaturan terminal Anda dan buka terminal baru.',
       fuenteAviso:
-        'Tombol ini mengunduh font Meslo (Nerd Font) dari proyek resmi dengan Oh My Posh sendiri dan menginstalnya hanya untuk pengguna Anda, tanpa administrator. Memerlukan internet.',
+        'Tombol ini mengunduh font Meslo (Nerd Font) dari GitHub, dari proyek resmi Nerd Fonts, dengan Oh My Posh sendiri dan menginstalnya hanya untuk pengguna Anda, tanpa administrator. Memerlukan internet.',
       fuenteSitio: 'Buka nerdfonts.com',
       abrirTerminal: 'Buka terminal',
       intro:

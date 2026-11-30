@@ -138,6 +138,11 @@ export interface EstadoPolitica {
   porDirectiva: boolean;
   /** Bloquea y se puede arreglar solo en CurrentUser, sin administrador. */
   puedeCorregir: boolean;
+  /**
+   * El cambio rebaja una política más estricta que la de fábrica (AllSigned, o LocalMachine/CurrentUser
+   * ya definidos): la confirmación lo avisa de forma explícita.
+   */
+  rebaja: boolean;
 }
 
 const POLITICAS_QUE_BLOQUEAN = new Set(['restricted', 'allsigned']);
@@ -157,12 +162,17 @@ export function evaluarPolitica(salida: string): EstadoPolitica | null {
   };
   const bloquea = POLITICAS_QUE_BLOQUEAN.has(efectiva.toLowerCase());
   const porDirectiva = definido('MachinePolicy') || definido('UserPolicy');
+  const puedeCorregir = bloquea && !porDirectiva;
+  const rebaja =
+    puedeCorregir &&
+    (efectiva.toLowerCase() === 'allsigned' || definido('CurrentUser') || definido('LocalMachine'));
   return {
     efectiva,
     currentUser: v.get('CurrentUser') ?? 'Undefined',
     bloquea,
     porDirectiva,
-    puedeCorregir: bloquea && !porDirectiva,
+    puedeCorregir,
+    rebaja,
   };
 }
 

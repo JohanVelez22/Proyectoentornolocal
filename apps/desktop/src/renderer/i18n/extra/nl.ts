@@ -1032,6 +1032,8 @@ export const nlExtra: TextosParciales = {
         "WolfCore Dev bevat geen sleutels, activators of hulpprogramma's van derden en vraagt nooit om productsleutels en slaat ze nooit op.",
     },
     ohMyPosh: {
+      politicaRebaja:
+        'Let op: uw huidige beleid is strenger dan het standaardbeleid (AllSigned of expliciet ingesteld). Wijzigen naar RemoteSigned VERLAAGT de beveiliging van uw gebruiker: lokale scripts hebben dan geen handtekening meer nodig.',
       politica: 'Uitvoeringsbeleid van PowerShell',
       politicaBloquea: (politica: string) =>
         `PowerShell laat uw profiel niet uitvoeren (huidig beleid: ${politica}), dus Oh My Posh verschijnt niet.`,
@@ -1050,7 +1052,7 @@ export const nlExtra: TextosParciales = {
       fuenteInstalada:
         'Lettertype geïnstalleerd. Kies „MesloLGM Nerd Font” in de instellingen van uw terminal en open een nieuwe terminal.',
       fuenteAviso:
-        'De knop downloadt het Meslo-lettertype (Nerd Font) van het officiële project met Oh My Posh zelf en installeert het alleen voor uw gebruiker, zonder beheerder. Internet is nodig.',
+        'De knop downloadt het Meslo-lettertype (Nerd Font) van GitHub, uit het officiële Nerd Fonts-project, met Oh My Posh zelf en installeert het alleen voor uw gebruiker, zonder beheerder. Internet is nodig.',
       fuenteSitio: 'nerdfonts.com openen',
       abrirTerminal: 'Terminal openen',
       intro:

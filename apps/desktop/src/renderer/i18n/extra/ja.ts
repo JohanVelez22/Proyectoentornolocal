@@ -992,6 +992,8 @@ export const jaExtra: TextosParciales = {
         'WolfCore Dev にはキー、アクティベーター、サードパーティ製ツールは含まれず、プロダクトキーの入力要求も保存も行いません。',
     },
     ohMyPosh: {
+      politicaRebaja:
+        '注意: 現在のポリシーは既定より厳格です（AllSigned、または明示的に設定済み）。RemoteSigned に変更すると、お使いのユーザーのセキュリティが下がります。ローカルのスクリプトに署名が不要になります。',
       politica: 'PowerShell の実行ポリシー',
       politicaBloquea: (politica: string) =>
         `PowerShell がプロファイルの実行を許可していないため（現在のポリシー: ${politica}）、Oh My Posh は表示されません。`,
@@ -1010,7 +1012,7 @@ export const jaExtra: TextosParciales = {
       fuenteInstalada:
         'フォントをインストールしました。ターミナルの設定で「MesloLGM Nerd Font」を選び、新しいターミナルを開いてください。',
       fuenteAviso:
-        'このボタンは Oh My Posh 自身で公式プロジェクトから Meslo フォント（Nerd Font）をダウンロードし、管理者権限なしで自分のユーザーにのみインストールします。インターネット接続が必要です。',
+        'このボタンは Oh My Posh 自身で、GitHub 上の公式 Nerd Fonts プロジェクトから Meslo フォント（Nerd Font）をダウンロードし、管理者権限なしで自分のユーザーにのみインストールします。インターネット接続が必要です。',
       fuenteSitio: 'nerdfonts.com を開く',
       abrirTerminal: 'ターミナルを開く',
       intro:

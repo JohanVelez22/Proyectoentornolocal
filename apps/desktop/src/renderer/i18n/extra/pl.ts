@@ -1014,6 +1014,8 @@ export const plExtra: TextosParciales = {
         'WolfCore Dev nie zawiera kluczy, aktywatorów ani narzędzi innych firm i nigdy nie prosi o klucze produktu ani ich nie zapisuje.',
     },
     ohMyPosh: {
+      politicaRebaja:
+        'Uwaga: obecne zasady są ostrzejsze niż fabryczne (AllSigned lub ustawione jawnie). Zmiana na RemoteSigned OBNIŻA bezpieczeństwo Pana/Pani użytkownika: skrypty lokalne nie będą już wymagać podpisu.',
       politica: 'Zasady wykonywania programu PowerShell',
       politicaBloquea: (politica: string) =>
         `PowerShell nie pozwala uruchomić Pana/Pani profilu (obecne zasady: ${politica}), dlatego Oh My Posh się nie pojawia.`,
@@ -1032,7 +1034,7 @@ export const plExtra: TextosParciales = {
       fuenteInstalada:
         'Czcionka zainstalowana. Proszę wybrać „MesloLGM Nerd Font” w ustawieniach terminala i otworzyć nowy terminal.',
       fuenteAviso:
-        'Przycisk pobiera czcionkę Meslo (Nerd Font) z oficjalnego projektu za pomocą samego Oh My Posh i instaluje ją tylko dla Pana/Pani użytkownika, bez administratora. Wymaga internetu.',
+        'Przycisk pobiera czcionkę Meslo (Nerd Font) z GitHuba, z oficjalnego projektu Nerd Fonts, za pomocą samego Oh My Posh i instaluje ją tylko dla Pana/Pani użytkownika, bez administratora. Wymaga internetu.',
       fuenteSitio: 'Otwórz nerdfonts.com',
       abrirTerminal: 'Otwórz terminal',
       intro:

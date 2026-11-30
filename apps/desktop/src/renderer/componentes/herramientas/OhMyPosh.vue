@@ -201,6 +201,14 @@ function copiarComando(): void {
       </template>
       <template v-else>
         <p class="herr-tenue" data-testid="omp-politica-explica">{{ t.politicaExplica }}</p>
+        <NAlert
+          v-if="estado?.politica?.rebaja"
+          type="warning"
+          :show-icon="false"
+          data-testid="omp-politica-rebaja"
+        >
+          {{ t.politicaRebaja }}
+        </NAlert>
         <div class="herr-fila">
           <NButton
             type="success"

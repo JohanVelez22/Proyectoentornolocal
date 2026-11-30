@@ -959,6 +959,8 @@ export const koExtra: TextosParciales = {
         'WolfCore Dev에는 키, 활성화 도구, 제3자 도구가 포함되어 있지 않으며 제품 키를 요청하거나 저장하지 않습니다.',
     },
     ohMyPosh: {
+      politicaRebaja:
+        '주의: 현재 정책은 기본값보다 엄격합니다(AllSigned 또는 직접 지정). RemoteSigned로 바꾸면 사용자의 보안이 낮아집니다. 로컬 스크립트에 더 이상 서명이 필요하지 않습니다.',
       politica: 'PowerShell 실행 정책',
       politicaBloquea: (politica: string) =>
         `PowerShell이 프로필 실행을 허용하지 않아(현재 정책: ${politica}) Oh My Posh가 표시되지 않습니다.`,
@@ -977,7 +979,7 @@ export const koExtra: TextosParciales = {
       fuenteInstalada:
         "글꼴을 설치했습니다. 터미널 설정에서 'MesloLGM Nerd Font'를 선택하고 새 터미널을 여세요.",
       fuenteAviso:
-        '이 버튼은 Oh My Posh로 공식 프로젝트에서 Meslo 글꼴(Nerd Font)을 내려받아 관리자 권한 없이 현재 사용자에게만 설치합니다. 인터넷이 필요합니다.',
+        '이 버튼은 Oh My Posh로 GitHub의 공식 Nerd Fonts 프로젝트에서 Meslo 글꼴(Nerd Font)을 내려받아 관리자 권한 없이 현재 사용자에게만 설치합니다. 인터넷이 필요합니다.',
       fuenteSitio: 'nerdfonts.com 열기',
       abrirTerminal: '터미널 열기',
       intro:

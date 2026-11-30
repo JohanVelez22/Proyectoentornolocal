@@ -930,6 +930,8 @@ export const hiExtra: TextosParciales = {
         'WolfCore Dev में कुंजियाँ, एक्टिवेटर या तृतीय-पक्ष टूल शामिल नहीं हैं, और यह उत्पाद कुंजी न माँगता है, न सहेजता है।',
     },
     ohMyPosh: {
+      politicaRebaja:
+        'ध्यान दें: आपकी वर्तमान नीति फ़ैक्टरी नीति से अधिक सख्त है (AllSigned या स्पष्ट रूप से तय)। इसे RemoteSigned करने से आपके उपयोगकर्ता की सुरक्षा घटती है: स्थानीय स्क्रिप्ट के लिए अब हस्ताक्षर ज़रूरी नहीं रहेगा।',
       politica: 'PowerShell निष्पादन नीति',
       politicaBloquea: (politica: string) =>
         `PowerShell आपकी प्रोफ़ाइल चलने नहीं देता (वर्तमान नीति: ${politica}), इसलिए Oh My Posh दिखाई नहीं देता।`,
@@ -946,7 +948,7 @@ export const hiExtra: TextosParciales = {
       fuenteInstalada:
         'फ़ॉन्ट इंस्टॉल हो गया। अपने टर्मिनल की सेटिंग में «MesloLGM Nerd Font» चुनें और नया टर्मिनल खोलें।',
       fuenteAviso:
-        'यह बटन Oh My Posh से ही आधिकारिक प्रोजेक्ट का Meslo फ़ॉन्ट (Nerd Font) डाउनलोड करता है और बिना व्यवस्थापक के केवल आपके उपयोगकर्ता के लिए इंस्टॉल करता है। इंटरनेट चाहिए।',
+        'यह बटन Oh My Posh से ही GitHub पर आधिकारिक Nerd Fonts प्रोजेक्ट से Meslo फ़ॉन्ट (Nerd Font) डाउनलोड करता है और बिना व्यवस्थापक के केवल आपके उपयोगकर्ता के लिए इंस्टॉल करता है। इंटरनेट चाहिए।',
       fuenteSitio: 'nerdfonts.com खोलें',
       abrirTerminal: 'टर्मिनल खोलें',
       intro:

@@ -974,6 +974,8 @@ export const trExtra: TextosParciales = {
         'WolfCore Dev anahtar, etkinleştirici veya üçüncü taraf araç içermez; ürün anahtarı istemez ve saklamaz.',
     },
     ohMyPosh: {
+      politicaRebaja:
+        'Dikkat: Geçerli ilkeniz fabrika ilkesinden daha katı (AllSigned veya açıkça ayarlanmış). RemoteSigned olarak değiştirmek kullanıcınızın güvenliğini DÜŞÜRÜR: yerel betikler artık imza istemeyecek.',
       politica: 'PowerShell yürütme ilkesi',
       politicaBloquea: (politica: string) =>
         `PowerShell profilinizin çalışmasına izin vermiyor (geçerli ilke: ${politica}); bu yüzden Oh My Posh görünmüyor.`,
@@ -992,7 +994,7 @@ export const trExtra: TextosParciales = {
       fuenteInstalada:
         'Yazı tipi yüklendi. Terminal ayarlarınızda «MesloLGM Nerd Font» seçin ve yeni bir terminal açın.',
       fuenteAviso:
-        'Düğme, resmî projeden Meslo yazı tipini (Nerd Font) Oh My Posh ile indirir ve yönetici olmadan yalnızca kullanıcınız için yükler. İnternet gerekir.',
+        "Düğme, GitHub'daki resmî Nerd Fonts projesinden Meslo yazı tipini (Nerd Font) Oh My Posh ile indirir ve yönetici olmadan yalnızca kullanıcınız için yükler. İnternet gerekir.",
       fuenteSitio: "nerdfonts.com'u aç",
       abrirTerminal: 'Terminali aç',
       intro:

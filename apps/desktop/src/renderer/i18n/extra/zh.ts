@@ -874,6 +874,8 @@ export const zhExtra: TextosParciales = {
       sinClaves: 'WolfCore Dev 不包含密钥、激活工具或第三方工具，也从不索取或保存产品密钥。',
     },
     ohMyPosh: {
+      politicaRebaja:
+        '注意：您当前的策略比出厂策略更严格（AllSigned 或已明确设置）。改为 RemoteSigned 会降低您用户的安全性：本地脚本将不再需要签名。',
       politica: 'PowerShell 执行策略',
       politicaBloquea: (politica: string) =>
         `PowerShell 不允许运行您的配置文件（当前策略：${politica}），因此不会显示 Oh My Posh。`,
@@ -888,7 +890,7 @@ export const zhExtra: TextosParciales = {
       fuenteInstalando: '正在安装字体…',
       fuenteInstalada: '字体已安装。请在终端设置中选择“MesloLGM Nerd Font”，然后打开新的终端。',
       fuenteAviso:
-        '该按钮通过 Oh My Posh 本身从官方项目下载 Meslo 字体（Nerd Font），并仅为您的用户安装，无需管理员。需要联网。',
+        '该按钮通过 Oh My Posh 本身从 GitHub 上的官方 Nerd Fonts 项目下载 Meslo 字体（Nerd Font），并仅为您的用户安装，无需管理员。需要联网。',
       fuenteSitio: '打开 nerdfonts.com',
       abrirTerminal: '打开终端',
       intro:

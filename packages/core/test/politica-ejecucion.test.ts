@@ -25,7 +25,25 @@ describe('evaluarPolitica', () => {
       bloquea: true,
       porDirectiva: false,
       puedeCorregir: true,
+      rebaja: false,
     });
+  });
+  it('AllSigned o LocalMachine definido: se puede corregir pero rebaja la seguridad (aviso explícito)', () => {
+    const todo = LISTA_RESTRINGIDA.replace('Efectiva=Restricted', 'Efectiva=AllSigned');
+    expect(
+      evaluarPolitica(todo.replace('CurrentUser=Undefined', 'CurrentUser=AllSigned')),
+    ).toMatchObject({
+      bloquea: true,
+      puedeCorregir: true,
+      rebaja: true,
+    });
+    expect(
+      evaluarPolitica(
+        LISTA_RESTRINGIDA.replace('LocalMachine=Undefined', 'LocalMachine=Restricted'),
+      ),
+    ).toMatchObject({ puedeCorregir: true, rebaja: true });
+    // Restricted sin nada definido: sin aviso extra.
+    expect(evaluarPolitica(LISTA_RESTRINGIDA)?.rebaja).toBe(false);
   });
   it('RemoteSigned no bloquea', () => {
     const r = evaluarPolitica(
