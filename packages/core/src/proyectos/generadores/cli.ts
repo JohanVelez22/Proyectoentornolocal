@@ -39,7 +39,7 @@ export interface DefPlantillaCli {
   /** Archivos propios que se añaden tras los comandos. */
   interna?: 'flask' | 'go';
   /** Parche fijo para que el servidor de desarrollo acepte el dominio `.test`. */
-  parche?: 'django-hosts' | 'rails-hosts';
+  parche?: 'django-hosts' | 'rails-hosts' | 'express-host' | 'nest-host';
   tipoSitio: TipoSitio;
   /** Comando del servidor (con `{puerto}`, solo en 127.0.0.1) que Nginx usa como destino. */
   arranque: readonly string[];
@@ -198,8 +198,10 @@ export const PLANTILLAS_CLI = {
     comandos: [['npx', '--yes', 'express-generator@4', '--no-view', '--git', '.']],
     titulos: ['Crear el proyecto Express (express-generator)'],
     npmInstall: true,
+    // `bin/www` escucha en todas las interfaces: el parche lo deja solo en 127.0.0.1.
+    parche: 'express-host',
     tipoSitio: 'node',
-    // Lee el puerto de `PORT` (bin/www).
+    // Lee el puerto de `PORT` (bin/www) y escucha en 127.0.0.1 gracias al parche.
     arranque: ['npm', 'start'],
   },
   nest: {
@@ -223,6 +225,8 @@ export const PLANTILLAS_CLI = {
     ],
     titulos: ['Crear el proyecto NestJS (nest new)'],
     npmInstall: true,
+    // `src/main.ts` escucha en todas las interfaces: el parche lo deja solo en 127.0.0.1.
+    parche: 'nest-host',
     tipoSitio: 'node',
     arranque: ['npm', 'run', 'start:dev'],
   },

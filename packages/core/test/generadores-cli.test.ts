@@ -2,13 +2,16 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { nombreEjecutable } from '../src/plataforma/sistema';
+import { pythonVenv } from '../src/proyectos/pasos/comun';
 import type { Lanzador, OpcionesLanzar } from '../src/plataforma/tipos';
 import { generador, TIPOS_GENERADOR } from '../src/proyectos/generadores';
 import {
   IDS_PLANTILLA_CLI,
   PLANTILLAS_CLI,
   esPlantillaCli,
+  type DefPlantillaCli,
 } from '../src/proyectos/generadores/cli';
+import { archivosGo } from '../src/proyectos/generadores/plantillas/go';
 import { PASOS_SOLO_GENERADOR, TIPOS_PASO, type PasoReceta } from '../src/proyectos/config';
 import {
   pasoGenerarConComando,
@@ -184,6 +187,12 @@ async function armar(
   return { deps, carpeta, rutas, llamadas, lineas, marcas, contexto };
 }
 
+/** Un .venv de verdad (con su python) en la carpeta, como lo deja el paso «Crear el entorno virtual». */
+async function crearVenv(carpeta: string): Promise<void> {
+  await mkdir(path.dirname(pythonVenv(carpeta)), { recursive: true });
+  await writeFile(pythonVenv(carpeta), '');
+}
+
 describe('paso generar-con-comando (G2e)', () => {
   it('lanza el npm del Node del catálogo por su ruta absoluta, sin shell, en la carpeta y con el entorno sin preguntas', async () => {
     const a = await armar();
@@ -235,7 +244,7 @@ describe('paso generar-con-comando (G2e)', () => {
     ).rejects.toMatchObject({ codigo: 'proyectos.carpeta_no_vacia' });
     expect(a.llamadas).toHaveLength(0);
     const b = await armar();
-    await mkdir(path.join(b.carpeta, '.venv'));
+    await crearVenv(b.carpeta);
     await pasoGenerarConComando(b.deps)(
       b.contexto({ plantilla: 'flask', indice: 0, nombre: 'mi-app' }),
     );
@@ -263,11 +272,98 @@ describe('paso generar-con-comando (G2e)', () => {
       path.join(a.carpeta, 'mi_app', 'settings.py'),
       'DEBUG = True\nALLOWED_HOSTS = []\n',
     );
-    await mkdir(path.join(a.carpeta, '.venv'));
+    await crearVenv(a.carpeta);
     await pasoGenerarConComando(a.deps)(
       a.contexto({ plantilla: 'django', indice: 1, nombre: 'mi-app' }),
     );
     const t = await readFile(path.join(a.carpeta, 'mi_app', 'settings.py'), 'utf8');
     expect(t).toContain("ALLOWED_HOSTS = ['mi-app.test', 'localhost', '127.0.0.1']");
+  });
+
+  it('Django y Flask sin .venv fallan con un error de catálogo en vez de usar el Python del runtime', async () => {
+    for (const plantilla of ['django', 'flask']) {
+      const a = await armar();
+      await expect(
+        pasoGenerarConComando(a.deps)(a.contexto({ plantilla, indice: 0, nombre: 'mi-app' })),
+      ).rejects.toMatchObject({ codigo: 'proyectos.sin_venv' });
+      expect(a.llamadas, plantilla).toHaveLength(0);
+    }
+  });
+
+  it('Rails instala sus gemas en vendor/gems del proyecto (GEM_HOME, GEM_PATH y PATH) y no en el Ruby compartido', async () => {
+    const gemas = (carpeta: string) => path.join(carpeta, 'vendor', 'gems');
+    for (const indice of [0, 1, 2]) {
+      const a = await armar();
+      await pasoGenerarConComando(a.deps)(
+        a.contexto({ plantilla: 'rails', indice, nombre: 'mi-app' }),
+      );
+      const env = a.llamadas[0]!.opts.env!;
+      expect(env['GEM_HOME'], String(indice)).toBe(gemas(a.carpeta));
+      expect(env['GEM_PATH'], String(indice)).toBe(gemas(a.carpeta));
+      const clave = Object.keys(env).find((k) => k.toLowerCase() === 'path')!;
+      expect(env[clave]!.startsWith(path.join(gemas(a.carpeta), 'bin') + ';')).toBe(true);
+      // Las gemas del proyecto siguen en vendor/bundle.
+      expect(env['BUNDLE_PATH']).toBe(path.join(a.carpeta, 'vendor', 'bundle'));
+    }
+    // Las demás plantillas no tocan las gemas.
+    const b = await armar();
+    await pasoGenerarConComando(b.deps)(b.contexto({ plantilla: 'go', indice: 0, nombre: 'api' }));
+    expect(b.llamadas[0]!.opts.env?.['GEM_HOME']).toBeUndefined();
+  });
+
+  it('Express y Nest quedan escuchando solo en 127.0.0.1 tras generar', async () => {
+    const a = await armar();
+    await mkdir(path.join(a.carpeta, 'bin'));
+    await writeFile(path.join(a.carpeta, 'bin', 'www'), 'var port = 3000;\nserver.listen(port);\n');
+    await pasoGenerarConComando(a.deps)(
+      a.contexto({ plantilla: 'express', indice: 0, nombre: 'mi-app' }, ['generado']),
+    );
+    expect(await readFile(path.join(a.carpeta, 'bin', 'www'), 'utf8')).toContain(
+      "server.listen(port, '127.0.0.1');",
+    );
+    const b = await armar();
+    await mkdir(path.join(b.carpeta, 'src'));
+    await writeFile(
+      path.join(b.carpeta, 'src', 'main.ts'),
+      'async function bootstrap() {\n  await app.listen(process.env.PORT ?? 3000);\n}\n',
+    );
+    await pasoGenerarConComando(b.deps)(
+      b.contexto({ plantilla: 'nest', indice: 0, nombre: 'mi-app' }, ['generado']),
+    );
+    expect(await readFile(path.join(b.carpeta, 'src', 'main.ts'), 'utf8')).toContain(
+      "app.listen(process.env.PORT ?? 3000, '127.0.0.1')",
+    );
+  });
+
+  it('si el texto a parchear no está, avisa en el log y no falla', async () => {
+    const a = await armar();
+    await mkdir(path.join(a.carpeta, 'bin'));
+    await writeFile(path.join(a.carpeta, 'bin', 'www'), 'otro\n');
+    await pasoGenerarConComando(a.deps)(
+      a.contexto({ plantilla: 'express', indice: 0, nombre: 'mi-app' }, ['generado']),
+    );
+    expect(a.lineas.some((l) => l.includes('bin/www') && l.startsWith('Aviso'))).toBe(true);
+    const b = await armar();
+    await pasoGenerarConComando(b.deps)(
+      b.contexto({ plantilla: 'nest', indice: 0, nombre: 'mi-app' }, ['generado']),
+    );
+    expect(b.lineas.some((l) => l.includes('src/main.ts') && l.startsWith('Aviso'))).toBe(true);
+  });
+});
+
+describe('ninguna plantilla escucha fuera del equipo (G2)', () => {
+  it('cada plantilla fija 127.0.0.1: en el arranque, en un parche o en su archivo propio', async () => {
+    const parchesDeHost = ['django-hosts', 'express-host', 'nest-host'];
+    for (const id of IDS_PLANTILLA_CLI) {
+      const def: DefPlantillaCli = PLANTILLAS_CLI[id];
+      const enArranque = def.arranque.some((a) => a.includes('127.0.0.1'));
+      const enParche = def.parche !== undefined && parchesDeHost.includes(def.parche);
+      const enPropio =
+        def.interna === 'go' &&
+        Object.values(archivosGo({ nombre: 'x' })).some((c) => c.includes('127.0.0.1:'));
+      // Django: el arranque ya lleva 127.0.0.1; su parche solo permite el dominio.
+      expect(enArranque || enParche || enPropio, id).toBe(true);
+      expect(def.arranque.join(' '), id).not.toContain('0.0.0.0');
+    }
   });
 });
