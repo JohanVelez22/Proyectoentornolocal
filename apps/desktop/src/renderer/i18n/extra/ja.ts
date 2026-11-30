@@ -559,6 +559,8 @@ export const jaExtra: TextosParciales = {
     },
   },
   tunel: {
+    tokenCambiar: '変更',
+    tokenGuardadoOk: 'トークンをこのコンピューターに暗号化して保存しました。',
     guardarSinToken: 'トークンがありません。保存するには貼り付けてください。',
     guardarSinCuenta: '保存するには、Cloudflare アカウントを接続してください。',
     sinAtar: '未連動',

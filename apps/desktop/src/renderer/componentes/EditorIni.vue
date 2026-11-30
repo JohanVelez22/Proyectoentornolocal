@@ -196,7 +196,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
       <template #footer>
         <div class="acciones">
           <NButton :disabled="ocupado('guardar')" @click="diff = null">{{ t.cancelar }}</NButton>
-          <NButton type="primary" :loading="ocupado('guardar')" @click="guardar">
+          <NButton type="success" :loading="ocupado('guardar')" @click="guardar">
             {{ t.guardar }}
           </NButton>
         </div>

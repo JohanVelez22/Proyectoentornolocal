@@ -598,6 +598,8 @@ export const deExtra: TextosParciales = {
     },
   },
   tunel: {
+    tokenCambiar: 'Ändern',
+    tokenGuardadoOk: 'Token auf diesem Computer gespeichert (verschlüsselt).',
     guardarSinToken: 'Das Token fehlt: Fügen Sie es ein, um speichern zu können.',
     guardarSinCuenta: 'Verbinden Sie Ihr Cloudflare-Konto, um speichern zu können.',
     sinAtar: 'Nicht gekoppelt',

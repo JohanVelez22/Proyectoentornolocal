@@ -5,6 +5,7 @@ import {
   NFormItem,
   NInput,
   NModal,
+  useMessage,
   NRadio,
   NRadioGroup,
   useDialog,
@@ -22,12 +23,15 @@ const emit = defineEmits<{ 'update:show': [valor: boolean] }>();
 
 const t = textos.tunel;
 const { ejecutar, ocupado } = useAccion();
+const mensaje = useMessage();
 
 type Elegido = 'cloudflare-rapido' | 'cloudflare-nombre' | 'ngrok' | 'expose' | 'tailscale';
 const elegido = ref<Elegido>('cloudflare-rapido');
 /** Tailscale: Serve (solo la tailnet, por defecto) o Funnel (todo internet). */
 const modoTailscale = ref<'serve' | 'funnel'>('serve');
 const token = ref('');
+/** Con un token guardado solo se ve la máscara (••••1234); «Cambiar» abre el campo. */
+const cambiandoToken = ref(false);
 const estadoToken = ref<EstadoClaveIa>({ configurada: false, final: null });
 const tokenOk = computed(() => tokenTunelValido(token.value.trim()));
 const conToken = computed(() => elegido.value === 'ngrok' || elegido.value === 'expose');
@@ -96,6 +100,7 @@ watch(
     elegido.value = props.sitio.tunel?.proveedor ?? 'cloudflare-rapido';
     modoTailscale.value = props.sitio.tunel?.modo === 'funnel' ? 'funnel' : 'serve';
     token.value = '';
+    cambiandoToken.value = false;
     nombre.value = props.sitio.tunel?.nombre ?? '';
     dominio.value = props.sitio.tunel?.dominio ?? '';
     void leerCuenta();
@@ -124,7 +129,11 @@ async function guardarToken(): Promise<void> {
   });
   // El campo se vacía siempre: el token ya no vuelve a verse.
   token.value = '';
-  if (estado) estadoToken.value = estado;
+  if (estado) {
+    estadoToken.value = estado;
+    cambiandoToken.value = false;
+    mensaje.success(t.tokenGuardadoOk);
+  }
 }
 
 async function borrarToken(): Promise<void> {
@@ -136,9 +145,16 @@ async function borrarToken(): Promise<void> {
   await leerToken();
 }
 
-async function usarProveedor(): Promise<void> {
+/** Éxito de «Guardar»: aviso breve y el diálogo se cierra (un error se queda aquí, con su aviso). */
+function terminar(texto: string): void {
+  aviso.value = texto;
+  mensaje.success(texto);
+  emit('update:show', false);
+}
+
+async function usarProveedor(): Promise<boolean> {
   const p = elegido.value;
-  if (p !== 'ngrok' && p !== 'expose' && p !== 'tailscale') return;
+  if (p !== 'ngrok' && p !== 'expose' && p !== 'tailscale') return false;
   const ok = await ejecutar(
     'tunel-proveedor',
     async () => {
@@ -151,7 +167,8 @@ async function usarProveedor(): Promise<void> {
     },
     { tituloError: t.opciones },
   );
-  if (ok) aviso.value = t.guardadoProveedor;
+  if (ok) terminar(t.guardadoProveedor);
+  return ok === true;
 }
 
 /** La URL de autorización llega en cuanto cloudflared la muestra. */
@@ -197,7 +214,7 @@ async function desconectar(): Promise<void> {
   await leerCuenta();
 }
 
-async function crear(): Promise<void> {
+async function crear(): Promise<boolean> {
   const ok = await ejecutar(
     'tunel-crear',
     async () => {
@@ -206,10 +223,11 @@ async function crear(): Promise<void> {
     },
     { tituloError: t.opciones },
   );
-  if (ok) aviso.value = t.guardadoNombre;
+  if (ok) terminar(t.guardadoNombre);
+  return ok === true;
 }
 
-async function usarRapido(): Promise<void> {
+async function usarRapido(): Promise<boolean> {
   const ok = await ejecutar(
     'tunel-rapido',
     async () => {
@@ -218,7 +236,8 @@ async function usarRapido(): Promise<void> {
     },
     { tituloError: t.opciones },
   );
-  if (ok) aviso.value = t.guardadoRapido;
+  if (ok) terminar(t.guardadoRapido);
+  return ok === true;
 }
 
 /** Por qué no se puede guardar todavía (el botón queda desactivado y se explica). */
@@ -372,7 +391,28 @@ async function guardar(): Promise<void> {
       <p class="estado" role="status">
         {{ estadoToken.configurada ? t.tokenGuardado(estadoToken.final ?? '') : t.tokenSinGuardar }}
       </p>
+      <div
+        v-if="estadoToken.configurada && !cambiandoToken"
+        class="fila"
+        data-testid="tunel-token-fila"
+      >
+        <code class="mascara" data-testid="tunel-token-mascara"
+          >••••{{ estadoToken.final ?? '' }}</code
+        >
+        <NButton secondary data-testid="tunel-token-cambiar" @click="cambiandoToken = true">
+          {{ t.tokenCambiar }}
+        </NButton>
+        <NButton
+          secondary
+          type="error"
+          :loading="ocupado('tunel-token-borrar')"
+          @click="borrarToken"
+        >
+          {{ t.borrarToken }}
+        </NButton>
+      </div>
       <NFormItem
+        v-else
         :label="elegido === 'ngrok' ? t.tokenNgrok : t.tokenExpose"
         :feedback="t.tokenAyuda"
         :validation-status="token && !tokenOk ? 'error' : undefined"
@@ -386,23 +426,17 @@ async function guardar(): Promise<void> {
           :placeholder="t.tokenPlaceholder"
         />
       </NFormItem>
-      <div class="fila">
+      <div v-if="!estadoToken.configurada || cambiandoToken" class="fila">
         <NButton
-          secondary
+          type="success"
           :disabled="!tokenOk"
           :loading="ocupado('tunel-token')"
           @click="guardarToken"
         >
           {{ t.guardarToken }}
         </NButton>
-        <NButton
-          v-if="estadoToken.configurada"
-          secondary
-          type="error"
-          :loading="ocupado('tunel-token-borrar')"
-          @click="borrarToken"
-        >
-          {{ t.borrarToken }}
+        <NButton v-if="cambiandoToken" @click="cambiandoToken = false">
+          {{ textos.acciones.cancelar }}
         </NButton>
       </div>
     </template>
@@ -438,7 +472,7 @@ async function guardar(): Promise<void> {
           {{ textos.acciones.cerrar }}
         </NButton>
         <NButton
-          type="primary"
+          type="success"
           data-testid="tunel-guardar"
           :disabled="motivo !== null"
           :loading="
@@ -470,6 +504,10 @@ async function guardar(): Promise<void> {
 .estado {
   margin: 8px 0;
   font-size: 13px;
+}
+.mascara {
+  align-self: center;
+  font-family: ui-monospace, Consolas, monospace;
 }
 .fila {
   display: flex;

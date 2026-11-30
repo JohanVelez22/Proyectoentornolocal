@@ -2216,6 +2216,8 @@ export const pt: Textos = {
     },
   },
   tunel: {
+    tokenCambiar: 'Alterar',
+    tokenGuardadoOk: 'Token guardado neste computador (cifrado).',
     guardarSinToken: 'Falta o token: cole-o para poder guardar.',
     guardarSinCuenta: 'Ligue a sua conta Cloudflare para poder guardar.',
     sinAtar: 'Não vinculado',

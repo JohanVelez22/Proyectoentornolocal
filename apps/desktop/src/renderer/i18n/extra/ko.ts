@@ -539,6 +539,8 @@ export const koExtra: TextosParciales = {
     },
   },
   tunel: {
+    tokenCambiar: '변경',
+    tokenGuardadoOk: '토큰을 이 컴퓨터에 암호화하여 저장했습니다.',
     guardarSinToken: '토큰이 없습니다. 저장하려면 토큰을 붙여넣으십시오.',
     guardarSinCuenta: '저장하려면 Cloudflare 계정을 연결하십시오.',
     sinAtar: '연동 안 됨',

@@ -548,7 +548,7 @@ function alCambiarVisible(v: boolean): void {
             textos.acciones.cancelar
           }}</NButton>
           <NButton
-            type="primary"
+            type="success"
             :loading="guardando"
             :disabled="sinCarpeta || detectando || (intentado && hayErrores)"
             @click="guardar"

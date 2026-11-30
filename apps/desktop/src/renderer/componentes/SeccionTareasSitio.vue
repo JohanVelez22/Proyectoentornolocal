@@ -391,7 +391,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
                 v-if="v.tarea.origen !== 'wolfcore.yml'"
                 text
                 size="tiny"
-                type="primary"
+                type="success"
                 :loading="ocupado(`yml-${v.tarea.id}`)"
                 @click="confirmarAYml(v)"
               >

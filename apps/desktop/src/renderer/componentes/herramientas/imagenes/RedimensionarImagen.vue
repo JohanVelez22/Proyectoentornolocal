@@ -274,7 +274,7 @@ onBeforeUnmount(() => senal?.abort());
 
     <template v-if="resultadoSuelto">
       <div class="herr-fila">
-        <NButton type="primary" :loading="ocupado('guardar')" @click="guardarSuelto">{{
+        <NButton type="success" :loading="ocupado('guardar')" @click="guardarSuelto">{{
           t.guardar
         }}</NButton>
       </div>

@@ -541,6 +541,8 @@ export const trExtra: TextosParciales = {
     },
   },
   tunel: {
+    tokenCambiar: 'Değiştir',
+    tokenGuardadoOk: 'Belirteç bu bilgisayara (şifreli) kaydedildi.',
     guardarSinToken: 'Belirteç eksik: kaydedebilmek için yapıştırın.',
     guardarSinCuenta: 'Kaydedebilmek için Cloudflare hesabınızı bağlayın.',
     sinAtar: 'Bağlanmadı',

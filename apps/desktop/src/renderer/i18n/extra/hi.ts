@@ -512,6 +512,8 @@ export const hiExtra: TextosParciales = {
     },
   },
   tunel: {
+    tokenCambiar: 'बदलें',
+    tokenGuardadoOk: 'टोकन इस कंप्यूटर पर (एन्क्रिप्टेड) सहेज लिया गया।',
     guardarSinToken: 'टोकन नहीं है: सहेजने के लिए उसे चिपकाएँ।',
     guardarSinCuenta: 'सहेजने के लिए अपना Cloudflare खाता कनेक्ट करें।',
     sinAtar: 'जुड़ा नहीं',

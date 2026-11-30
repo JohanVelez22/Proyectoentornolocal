@@ -470,7 +470,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
                 {{ t.nota }}
               </span>
               <NButton
-                type="primary"
+                type="success"
                 size="small"
                 :disabled="!cambiado || !valido"
                 :loading="ocupado('guardar')"
@@ -542,7 +542,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
                   />
                   <NButton
                     size="small"
-                    type="primary"
+                    type="success"
                     :disabled="!puertoHttpsCambiado || !puertoHttpsValido"
                     :loading="ocupado('https')"
                     @click="guardarPuertoHttps"

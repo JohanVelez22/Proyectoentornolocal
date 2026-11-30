@@ -472,6 +472,8 @@ export const zhExtra: TextosParciales = {
     },
   },
   tunel: {
+    tokenCambiar: '更改',
+    tokenGuardadoOk: '令牌已加密保存在此计算机上。',
     guardarSinToken: '缺少令牌：请粘贴令牌后再保存。',
     guardarSinCuenta: '请先连接 Cloudflare 账户再保存。',
     sinAtar: '未绑定',

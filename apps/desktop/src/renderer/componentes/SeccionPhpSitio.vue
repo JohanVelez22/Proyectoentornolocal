@@ -256,7 +256,7 @@ function copiarPhpStorm(): void {
             </NButton>
             <NButton
               size="small"
-              type="primary"
+              type="success"
               :loading="ocupado('ajustes')"
               :disabled="!ajustesCambiados || ocupado('ajustes')"
               @click="guardarAjustes"
@@ -316,7 +316,7 @@ function copiarPhpStorm(): void {
           <div class="acciones">
             <NButton
               size="small"
-              type="primary"
+              type="success"
               :loading="ocupado('xdebug')"
               :disabled="!xdebugCambiado || ocupado('xdebug')"
               @click="guardarXdebug"

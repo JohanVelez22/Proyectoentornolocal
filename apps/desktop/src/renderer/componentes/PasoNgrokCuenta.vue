@@ -21,6 +21,8 @@ const { ejecutar, ocupado } = useAccion();
 const URL_AUTHTOKEN = 'https://dashboard.ngrok.com/get-started/your-authtoken';
 
 const token = ref('');
+/** Con un authtoken guardado solo se ve la máscara; «Cambiar» abre el campo. */
+const cambiando = ref(false);
 const estado = ref<EstadoClaveIa>({ configurada: false, final: null });
 const valido = computed(() => tokenTunelValido(token.value.trim()));
 
@@ -36,10 +38,14 @@ async function guardar(): Promise<void> {
   const valor = token.value.trim();
   const nuevo = await ejecutar('ngrok-token', () => api().tuneles.guardarToken('ngrok', valor), {
     tituloError: t.titulo,
+    exito: textos.tunel.tokenGuardadoOk,
   });
   // El campo se vacía siempre: el authtoken ya no vuelve a verse.
   token.value = '';
-  if (nuevo) estado.value = nuevo;
+  if (nuevo) {
+    estado.value = nuevo;
+    cambiando.value = false;
+  }
 }
 
 async function borrar(): Promise<void> {
@@ -69,7 +75,14 @@ onMounted(() => void leer());
       </li>
       <li>
         <span>{{ t.paso2 }}</span>
+        <div v-if="estado.configurada && !cambiando" class="botones">
+          <code data-testid="ngrok-mascara">••••{{ estado.final ?? '' }}</code>
+          <NButton size="small" secondary data-testid="ngrok-cambiar" @click="cambiando = true">
+            {{ textos.tunel.tokenCambiar }}
+          </NButton>
+        </div>
         <NInput
+          v-else
           v-model:value="token"
           size="small"
           type="password"
@@ -86,8 +99,9 @@ onMounted(() => void leer());
         <span>{{ t.paso3 }}</span>
         <div class="botones">
           <NButton
+            v-if="!estado.configurada || cambiando"
             size="small"
-            type="primary"
+            type="success"
             :disabled="!valido"
             :loading="ocupado('ngrok-token')"
             @click="guardar"

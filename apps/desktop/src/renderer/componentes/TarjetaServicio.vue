@@ -484,7 +484,7 @@ function cambiarRedLocal(valor: boolean): void {
           }}</NButton>
           <NButton
             size="small"
-            type="primary"
+            type="success"
             :disabled="!puertoValido || puertoIgual"
             :loading="ocupado('puerto')"
             @click="guardarPuerto"

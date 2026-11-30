@@ -117,7 +117,7 @@ async function guardar(): Promise<void> {
         {{ t.trazados(resultado.trazados) }} · {{ formatoBytes(resultado.svg.length) }}
       </p>
       <div class="herr-fila">
-        <NButton type="primary" :loading="ocupado('guardar')" @click="guardar">{{
+        <NButton type="success" :loading="ocupado('guardar')" @click="guardar">{{
           t.guardarSvg
         }}</NButton>
       </div>

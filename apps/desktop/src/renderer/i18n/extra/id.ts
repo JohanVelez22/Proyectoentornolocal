@@ -544,6 +544,8 @@ export const idExtra: TextosParciales = {
     },
   },
   tunel: {
+    tokenCambiar: 'Ubah',
+    tokenGuardadoOk: 'Token disimpan di komputer ini (terenkripsi).',
     guardarSinToken: 'Token belum ada: tempel token untuk dapat menyimpan.',
     guardarSinCuenta: 'Hubungkan akun Cloudflare Anda untuk dapat menyimpan.',
     sinAtar: 'Tidak terikat',

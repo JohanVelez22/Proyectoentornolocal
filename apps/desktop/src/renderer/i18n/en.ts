@@ -2193,6 +2193,8 @@ export const en: Textos = {
     },
   },
   tunel: {
+    tokenCambiar: 'Change',
+    tokenGuardadoOk: 'Token saved on this computer (encrypted).',
     guardarSinToken: 'The token is missing: paste it to be able to save.',
     guardarSinCuenta: 'Connect your Cloudflare account to be able to save.',
     sinAtar: 'Not tied',

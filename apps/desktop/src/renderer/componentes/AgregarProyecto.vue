@@ -336,7 +336,7 @@ function alCambiarVisible(v: boolean): void {
               />
               <NButton
                 size="small"
-                type="primary"
+                type="success"
                 attr-type="submit"
                 :disabled="!token.trim()"
                 :loading="ocupado('token')"

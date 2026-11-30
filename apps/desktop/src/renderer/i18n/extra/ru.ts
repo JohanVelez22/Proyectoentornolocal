@@ -554,6 +554,8 @@ export const ruExtra: TextosParciales = {
     },
   },
   tunel: {
+    tokenCambiar: 'Изменить',
+    tokenGuardadoOk: 'Токен сохранён на этом компьютере (в зашифрованном виде).',
     guardarSinToken: 'Токен отсутствует: вставьте его, чтобы сохранить.',
     guardarSinCuenta: 'Подключите учётную запись Cloudflare, чтобы сохранить.',
     sinAtar: 'Не привязан',

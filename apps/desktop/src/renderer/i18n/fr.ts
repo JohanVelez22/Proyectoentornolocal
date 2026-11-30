@@ -2291,6 +2291,8 @@ export const fr: Textos = {
     },
   },
   tunel: {
+    tokenCambiar: 'Modifier',
+    tokenGuardadoOk: 'Jeton enregistré sur cet ordinateur (chiffré).',
     guardarSinToken: 'Le jeton est manquant : collez-le pour pouvoir enregistrer.',
     guardarSinCuenta: 'Connectez votre compte Cloudflare pour pouvoir enregistrer.',
     sinAtar: 'Non lié',

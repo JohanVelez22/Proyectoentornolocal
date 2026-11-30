@@ -213,7 +213,7 @@ async function guardar(): Promise<void> {
       <div class="pie">
         <NButton :disabled="ocupado('guardar')" @click="emit('cerrar')">{{ t.cancelar }}</NButton>
         <NButton
-          type="primary"
+          type="success"
           :loading="ocupado('guardar')"
           :disabled="!puedeGuardar"
           @click="guardar"

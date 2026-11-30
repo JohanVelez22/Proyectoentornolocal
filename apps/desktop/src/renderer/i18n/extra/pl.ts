@@ -564,6 +564,8 @@ export const plExtra: TextosParciales = {
     },
   },
   tunel: {
+    tokenCambiar: 'Zmień',
+    tokenGuardadoOk: 'Token zapisano na tym komputerze (zaszyfrowany).',
     guardarSinToken: 'Brak tokenu: proszę go wkleić, aby móc zapisać.',
     guardarSinCuenta: 'Połącz konto Cloudflare, aby móc zapisać.',
     sinAtar: 'Niepowiązany',

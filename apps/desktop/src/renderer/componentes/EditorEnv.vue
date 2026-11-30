@@ -468,7 +468,7 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
         }}</span>
         <NButton :disabled="pendientes === 0" @click="descartar">{{ t.descartar }}</NButton>
         <NButton
-          type="primary"
+          type="success"
           :disabled="pendientes === 0"
           :loading="ocupado('vista-previa')"
           @click="revisar"
@@ -506,7 +506,7 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton
-          type="primary"
+          type="success"
           :loading="ocupado('guardar')"
           :disabled="!puedeGuardar || !diffTexto"
           @click="guardar"

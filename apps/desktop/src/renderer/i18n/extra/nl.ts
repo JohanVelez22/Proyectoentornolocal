@@ -582,6 +582,8 @@ export const nlExtra: TextosParciales = {
     },
   },
   tunel: {
+    tokenCambiar: 'Wijzigen',
+    tokenGuardadoOk: 'Token opgeslagen op deze computer (versleuteld).',
     guardarSinToken: 'Het token ontbreekt: plak het om te kunnen opslaan.',
     guardarSinCuenta: 'Koppel uw Cloudflare-account om te kunnen opslaan.',
     sinAtar: 'Niet gekoppeld',

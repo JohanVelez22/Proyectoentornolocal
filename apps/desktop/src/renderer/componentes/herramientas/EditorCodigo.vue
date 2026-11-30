@@ -407,7 +407,7 @@ onBeforeUnmount(() => {
       </template>
       <div class="herr-fila">
         <NButton
-          type="primary"
+          type="success"
           size="small"
           :disabled="faltaNormalizar"
           :loading="ocupado === 'guardar'"

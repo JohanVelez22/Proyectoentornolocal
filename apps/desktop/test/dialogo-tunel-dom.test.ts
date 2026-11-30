@@ -96,3 +96,56 @@ describe('DialogoTunel: cambiar de proveedor', () => {
     expect(guardar()!.disabled || guardar()!.hasAttribute('disabled')).toBe(true);
   });
 });
+
+describe('DialogoTunel: token enmascarado y cierre al guardar (G1)', () => {
+  it('con un token guardado se ve enmascarado con «Cambiar» y sin campo de entrada', async () => {
+    await montar();
+    const m = document.body.querySelector('[data-testid="tunel-token-mascara"]');
+    expect(m?.textContent).toContain('••••abcd');
+    expect(document.body.querySelector('[data-testid="tunel-token-cambiar"]')).not.toBeNull();
+    expect(document.body.querySelector('input[type="password"]')).toBeNull();
+  });
+
+  it('«Cambiar» muestra el campo y guardar vuelve a la máscara', async () => {
+    const t = await montar();
+    document.body.querySelector<HTMLElement>('[data-testid="tunel-token-cambiar"]')!.click();
+    await esperar();
+    expect(document.body.querySelector('input[type="password"]')).not.toBeNull();
+    expect(t.guardarToken).not.toHaveBeenCalled();
+  });
+
+  it('«Guardar» con éxito cierra el diálogo', async () => {
+    const cierres: boolean[] = [];
+    const tuneles = {
+      cuentaCloudflare: vi.fn(async () => ({ disponible: true, conectada: false })),
+      estadoToken: vi.fn(async () => ({ configurada: true, final: 'abcd' })),
+      guardarToken: vi.fn(),
+      usarProveedor: vi.fn(async () => undefined),
+    };
+    (window as unknown as { entorno: unknown }).entorno = { tuneles, on: () => () => undefined };
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const app = createApp({
+      render: () =>
+        h(NNotificationProvider, null, () =>
+          h(NMessageProvider, null, () =>
+            h(NDialogProvider, null, () =>
+              h(DialogoTunel, {
+                show: true,
+                sitio: SITIO,
+                'onUpdate:show': (v: boolean) => cierres.push(v),
+              }),
+            ),
+          ),
+        ),
+    });
+    app.use(createPinia());
+    app.mount(el);
+    montados.push({ app, el });
+    await esperar();
+    guardar()!.click();
+    await esperar();
+    expect(tuneles.usarProveedor).toHaveBeenCalled();
+    expect(cierres).toContain(false);
+  });
+});

@@ -362,7 +362,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
             <div>
               <NButton
                 size="small"
-                type="primary"
+                type="success"
                 secondary
                 :disabled="ocupado"
                 data-testid="lab-guardar"

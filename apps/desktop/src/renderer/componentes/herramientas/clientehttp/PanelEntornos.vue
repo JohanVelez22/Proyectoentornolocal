@@ -158,7 +158,7 @@ async function usar(): Promise<void> {
         </div>
         <div class="herr-fila">
           <NButton size="small" secondary @click="agregar">{{ t.agregar }}</NButton>
-          <NButton size="small" type="primary" @click="guardar">{{ t.guardar }}</NButton>
+          <NButton size="small" type="success" @click="guardar">{{ t.guardar }}</NButton>
           <NButton v-if="edicion.id && edicion.id !== activo" size="small" @click="usar">{{
             t.usar
           }}</NButton>

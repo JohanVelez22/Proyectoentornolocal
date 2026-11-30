@@ -551,6 +551,8 @@ export const ukExtra: TextosParciales = {
     },
   },
   tunel: {
+    tokenCambiar: 'Змінити',
+    tokenGuardadoOk: "Токен збережено на цьому комп'ютері (зашифровано).",
     guardarSinToken: 'Токен відсутній: вставте його, щоб зберегти.',
     guardarSinCuenta: 'Підключіть обліковий запис Cloudflare, щоб зберегти.',
     sinAtar: 'Не прив’язано',

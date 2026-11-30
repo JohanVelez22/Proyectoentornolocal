@@ -573,6 +573,8 @@ export const itExtra: TextosParciales = {
     },
   },
   tunel: {
+    tokenCambiar: 'Cambia',
+    tokenGuardadoOk: 'Token salvato su questo computer (cifrato).',
     guardarSinToken: 'Manca il token: lo incolli per poter salvare.',
     guardarSinCuenta: 'Colleghi il suo account Cloudflare per poter salvare.',
     sinAtar: 'Non vincolato',

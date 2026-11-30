@@ -440,7 +440,7 @@ function quitar(p: ProcesoProyectoPublico): void {
           <NButton :disabled="guardando" @click="editando = null">{{
             textos.acciones.cancelar
           }}</NButton>
-          <NButton type="primary" :loading="guardando" @click="guardarProceso">
+          <NButton type="success" :loading="guardando" @click="guardarProceso">
             {{ textos.acciones.guardar }}
           </NButton>
         </div>

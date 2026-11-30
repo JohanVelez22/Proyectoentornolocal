@@ -162,7 +162,7 @@ function regenerar(): void {
                 />
                 <NButton
                   size="small"
-                  type="primary"
+                  type="success"
                   :disabled="!puertoCambiado || !puertoValido"
                   :loading="ocupado('mcp-puerto')"
                   @click="guardarPuerto"

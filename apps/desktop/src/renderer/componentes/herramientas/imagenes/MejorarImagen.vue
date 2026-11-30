@@ -283,7 +283,7 @@ onBeforeUnmount(() => {
         </figure>
       </div>
       <div class="herr-fila">
-        <NButton type="primary" :loading="ocupado('guardar')" @click="guardar">{{
+        <NButton type="success" :loading="ocupado('guardar')" @click="guardar">{{
           t.guardar
         }}</NButton>
       </div>
