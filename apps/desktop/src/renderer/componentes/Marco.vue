@@ -145,8 +145,9 @@ const opciones = computed<MenuOption[]>(() => [
     children: g.secciones.map(item),
   })),
   { type: 'divider' as const, key: 'division' },
-  item('ayuda'),
+  // Ayuda va justo debajo de Ajustes (G1d).
   item('ajustes'),
+  item('ayuda'),
 ]);
 
 const seccion = computed<SeccionNav>(() => route.meta.seccion ?? 'inicio');

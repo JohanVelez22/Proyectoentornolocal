@@ -157,6 +157,13 @@ describe('barra lateral (D38a)', () => {
     expect(fuente('componentes', 'PaletaComandos.vue')).toContain('ACCESOS_NAV');
   });
 
+  it('Ayuda queda debajo de Ajustes en la barra lateral', () => {
+    const marco = fuente('componentes', 'Marco.vue');
+    expect(marco.indexOf("item('ajustes')")).toBeGreaterThan(0);
+    expect(marco.indexOf("item('ayuda')")).toBeGreaterThan(marco.indexOf("item('ajustes')"));
+    expect(SECCIONES_NAV.slice(-2)).toEqual(['ajustes', 'ayuda']);
+  });
+
   it('los textos de las pestañas de IA existen en los 4 idiomas', () => {
     for (const [id, d] of Object.entries(diccionarios)) {
       for (const k of ['agentes', 'nube', 'local'] as const) {

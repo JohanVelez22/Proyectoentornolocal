@@ -238,10 +238,10 @@ try {
     } else
       registro(`ok   ${nombre} (${ruta}): ${largo} caracteres, ${medidas.ancho}x${medidas.alto}`);
   }
-  // D38a/G1: 11 entradas, más Ayuda (G1) y Ajustes = 13 (Contenedores queda oculto por defecto).
+  // D38a/G1: 11 entradas, más Ajustes y Ayuda (debajo, G1d) = 13 (Contenedores queda oculto por defecto).
   const entradas = await ventana.evaluate(() => document.querySelectorAll('.n-menu-item').length);
   if (entradas !== 13) falla(`La barra lateral tiene ${entradas} entradas (se esperaban 13).`);
-  else registro('ok   barra lateral: 11 entradas, Ayuda y Ajustes');
+  else registro('ok   barra lateral: 11 entradas, Ajustes y Ayuda');
   for (const [viejo, nuevo] of REDIRECCIONES) {
     await ventana.evaluate((h) => {
       location.hash = h;
