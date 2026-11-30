@@ -123,7 +123,7 @@ export const itExtra: TextosParciales = {
       'lobo.sin_modelo_local':
         'Nessun modello Ollama locale disponibile: avvii Ollama e installi un modello, oppure scelga un provider cloud.',
       'lobo.sin_respuesta': 'L’assistente non ha restituito alcuna risposta. Riprovi.',
-      'lobo.demasiadas': 'Lobo ha già domande in corso: attenda che terminino o le annulli.',
+      'lobo.demasiadas': 'Zen-Pas ha già domande in corso: attenda che terminino o le annulli.',
       'lobo.argumento_invalido': 'Valore non valido ({campo}).',
       'ia.combo_sin_confirmar': 'Confermi di voler applicare il combo al file .env del progetto.',
       'ia.combo_datos_sensibles':
@@ -3330,21 +3330,21 @@ export const itExtra: TextosParciales = {
   lobo: {
     fijas: {
       saludo:
-        "Salve! Sono Lobo, l'assistente di WolfCore Dev. Posso spiegarle come usare l'app, cosa significa un errore o un avviso e suggerirle dei miglioramenti. Come posso aiutarla?",
+        "Salve! Sono Zen-Pas, l'assistente di WolfCore Dev. Posso spiegarle come usare l'app, cosa significa un errore o un avviso e suggerirle dei miglioramenti. Come posso aiutarla?",
       gracias: 'Con piacere! Se ha bisogno di altro su WolfCore Dev, sono qui.',
       despedida: "A presto! Quando ha bisogno di me, mi apra dall'icona del lupo.",
       ayuda:
-        "Sono Lobo e lavoro solo in lettura: consulto il manuale e lo stato dell'app per spiegarle come fare qualcosa, cosa significa un errore o un avviso e quale miglioramento le conviene. Non modifico nulla da solo e non posso parlare di altri argomenti.",
+        "Sono Zen-Pas e lavoro solo in lettura: consulto il manuale e lo stato dell'app per spiegarle come fare qualcosa, cosa significa un errore o un avviso e quale miglioramento le conviene. Non modifico nulla da solo e non posso parlare di altri argomenti.",
       sinModelo:
         "Per rispondere mi serve un modello di IA e al momento non ce n'è nessuno. Opzione 1 (locale e privata): avvii Ollama in Servizi e installi un modello in IA › Modelli locali (ad esempio llama3.2). Opzione 2: scelga un provider cloud nel selettore qui sotto.",
     },
-    titulo: 'Lobo, l’assistente di WolfCore Dev',
-    abrir: 'Apri Lobo, l’assistente',
-    cerrar: 'Chiudi Lobo',
+    titulo: 'Zen-Pas, l’assistente di WolfCore Dev',
+    abrir: 'Apri Zen-Pas, l’assistente',
+    cerrar: 'Chiudi Zen-Pas',
     ayudaMover: 'Lo trascini o usi le frecce per spostarlo; Esc chiude il pannello',
     soloLectura:
-      'Sola lettura: Lobo consulta il manuale e lo stato dell’app, ma non modifica né esegue nulla.',
-    conversacion: 'Conversazione con Lobo',
+      'Sola lettura: Zen-Pas consulta il manuale e lo stato dell’app, ma non modifica né esegue nulla.',
+    conversacion: 'Conversazione con Zen-Pas',
     vacio:
       'Mi chieda di WolfCore Dev: servizi, progetti, database, tunnel, IA… Se non riguarda l’app, non risponderò.',
     rechazo: 'Posso aiutarla solo con WolfCore Dev. Provi con una domanda sull’app.',
@@ -3352,14 +3352,14 @@ export const itExtra: TextosParciales = {
     fuentes: 'Fonti del manuale',
     viaLocal: (modelo: string) => `${modelo} ha risposto su questo computer`,
     viaNube: (nombre: string) => `${nombre} ha risposto (la domanda ha lasciato il computer)`,
-    pensando: 'Lobo sta cercando nel manuale…',
+    pensando: 'Zen-Pas sta cercando nel manuale…',
     dondeSeProcesa: 'Dove viene elaborata',
     local: 'Su questo computer (Ollama)',
     saleDelEquipo: 'esce dal computer',
     sinModeloLocal:
       'Ollama non ha alcun modello installato: ne installi uno in IA › Modelli locali o scelga un provider cloud.',
     avisoNube: (nombre: string) =>
-      `La sua domanda, alcuni estratti del manuale e un riepilogo dello stato senza nomi lasceranno questo computer verso ${nombre}. Lobo non invia mai chiavi né file .env.`,
+      `La sua domanda, alcuni estratti del manuale e un riepilogo dello stato senza nomi lasceranno questo computer verso ${nombre}. Zen-Pas non invia mai chiavi né file .env.`,
     aceptoNube: 'Capisco che la mia domanda esce da questo computer',
     pregunta: 'La sua domanda',
     ejemplo: 'Ad esempio: come creo un database?',
@@ -3417,8 +3417,8 @@ export const itExtra: TextosParciales = {
     capitulos: 'Capitoli',
     resultados: (n: number) => (n === 1 ? '1 risultato' : `${n} risultati`),
     sinResultados: (q: string) =>
-      `Non abbiamo trovato «${q}» nel manuale. Provi con altre parole o chieda a Lobo.`,
-    preguntarLobo: 'Chiedi a Lobo',
+      `Non abbiamo trovato «${q}» nel manuale. Provi con altre parole o chieda a Zen-Pas.`,
+    preguntarLobo: 'Chiedi a Zen-Pas',
     soloEspanol: 'Per ora il manuale è disponibile solo in spagnolo.',
     masEnManual: 'Altro nel manuale →',
     capituloNoExiste: 'Quel capitolo non esiste. Ne scelga uno dall’elenco.',

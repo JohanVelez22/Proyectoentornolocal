@@ -128,7 +128,7 @@ export const deExtra: TextosParciales = {
         'Es ist kein lokales Ollama-Modell verfügbar: Starten Sie Ollama und installieren Sie ein Modell oder wählen Sie einen Cloud-Anbieter.',
       'lobo.sin_respuesta': 'Der Assistent hat keine Antwort geliefert. Versuchen Sie es erneut.',
       'lobo.demasiadas':
-        'Lobo bearbeitet bereits Fragen: Warten Sie, bis sie fertig sind, oder brechen Sie sie ab.',
+        'Zen-Pas bearbeitet bereits Fragen: Warten Sie, bis sie fertig sind, oder brechen Sie sie ab.',
       'lobo.argumento_invalido': 'Ungültiger Wert ({campo}).',
       'ia.combo_sin_confirmar':
         'Bestätigen Sie, dass die Kombination auf die .env-Datei des Projekts angewendet werden soll.',
@@ -3387,22 +3387,22 @@ export const deExtra: TextosParciales = {
   lobo: {
     fijas: {
       saludo:
-        'Hallo! Ich bin Lobo, der Assistent von WolfCore Dev. Ich kann Ihnen erklären, wie die App funktioniert, was ein Fehler oder eine Warnung bedeutet, und Verbesserungen vorschlagen. Wie kann ich helfen?',
+        'Hallo! Ich bin Zen-Pas, der Assistent von WolfCore Dev. Ich kann Ihnen erklären, wie die App funktioniert, was ein Fehler oder eine Warnung bedeutet, und Verbesserungen vorschlagen. Wie kann ich helfen?',
       gracias: 'Gern geschehen! Wenn Sie noch etwas zu WolfCore Dev brauchen, bin ich da.',
       despedida: 'Bis bald! Wenn Sie mich brauchen, öffnen Sie mich über das Wolfssymbol.',
       ayuda:
-        'Ich bin Lobo und arbeite nur lesend: Ich sehe in das Handbuch und den Status der App, um Ihnen zu erklären, wie etwas geht, was ein Fehler oder eine Warnung bedeutet und welche Verbesserung sinnvoll ist. Ich ändere nichts von selbst und kann über andere Themen nicht sprechen.',
+        'Ich bin Zen-Pas und arbeite nur lesend: Ich sehe in das Handbuch und den Status der App, um Ihnen zu erklären, wie etwas geht, was ein Fehler oder eine Warnung bedeutet und welche Verbesserung sinnvoll ist. Ich ändere nichts von selbst und kann über andere Themen nicht sprechen.',
       sinModelo:
         'Zum Antworten brauche ich ein KI-Modell, und derzeit ist keines verfügbar. Option 1 (lokal und privat): Starten Sie Ollama unter Dienste und installieren Sie ein Modell unter KI › Lokale Modelle (zum Beispiel llama3.2). Option 2: Wählen Sie unten in der Auswahl einen Cloud-Anbieter.',
     },
-    titulo: 'Lobo, der Assistent von WolfCore Dev',
-    abrir: 'Lobo, den Assistenten, öffnen',
-    cerrar: 'Lobo schließen',
+    titulo: 'Zen-Pas, der Assistent von WolfCore Dev',
+    abrir: 'Zen-Pas, den Assistenten, öffnen',
+    cerrar: 'Zen-Pas schließen',
     ayudaMover:
       'Ziehen Sie ihn oder verschieben Sie ihn mit den Pfeiltasten; Esc schließt das Fenster',
     soloLectura:
-      'Nur Lesen: Lobo sieht das Handbuch und den Status der App an, ändert oder startet aber nichts.',
-    conversacion: 'Unterhaltung mit Lobo',
+      'Nur Lesen: Zen-Pas sieht das Handbuch und den Status der App an, ändert oder startet aber nichts.',
+    conversacion: 'Unterhaltung mit Zen-Pas',
     vacio:
       'Fragen Sie mich zu WolfCore Dev: Dienste, Projekte, Datenbanken, Tunnel, KI … Hat es nichts mit der App zu tun, antworte ich nicht.',
     rechazo: 'Ich kann nur bei WolfCore Dev helfen. Stellen Sie eine Frage zur App.',
@@ -3410,14 +3410,14 @@ export const deExtra: TextosParciales = {
     fuentes: 'Quellen im Handbuch',
     viaLocal: (modelo: string) => `${modelo} hat auf diesem Computer geantwortet`,
     viaNube: (nombre: string) => `${nombre} hat geantwortet (die Frage hat den Computer verlassen)`,
-    pensando: 'Lobo sucht im Handbuch …',
+    pensando: 'Zen-Pas sucht im Handbuch …',
     dondeSeProcesa: 'Wo es verarbeitet wird',
     local: 'Auf diesem Computer (Ollama)',
     saleDelEquipo: 'verlässt den Computer',
     sinModeloLocal:
       'In Ollama ist kein Modell installiert: Installieren Sie eines unter KI › Lokale Modelle oder wählen Sie einen Cloud-Anbieter.',
     avisoNube: (nombre: string) =>
-      `Ihre Frage, einige Auszüge aus dem Handbuch und eine Statuszusammenfassung ohne Namen verlassen diesen Computer in Richtung ${nombre}. Lobo sendet nie Schlüssel oder .env-Dateien.`,
+      `Ihre Frage, einige Auszüge aus dem Handbuch und eine Statuszusammenfassung ohne Namen verlassen diesen Computer in Richtung ${nombre}. Zen-Pas sendet nie Schlüssel oder .env-Dateien.`,
     aceptoNube: 'Ich verstehe, dass meine Frage diesen Computer verlässt',
     pregunta: 'Ihre Frage',
     ejemplo: 'Zum Beispiel: Wie lege ich eine Datenbank an?',
@@ -3475,8 +3475,8 @@ export const deExtra: TextosParciales = {
     capitulos: 'Kapitel',
     resultados: (n: number) => (n === 1 ? '1 Treffer' : `${n} Treffer`),
     sinResultados: (q: string) =>
-      `Zu „${q}“ gibt es im Handbuch keinen Treffer. Versuchen Sie andere Wörter oder fragen Sie Lobo.`,
-    preguntarLobo: 'Lobo fragen',
+      `Zu „${q}“ gibt es im Handbuch keinen Treffer. Versuchen Sie andere Wörter oder fragen Sie Zen-Pas.`,
+    preguntarLobo: 'Zen-Pas fragen',
     soloEspanol: 'Das Handbuch ist vorerst nur auf Spanisch verfügbar.',
     masEnManual: 'Mehr im Handbuch →',
     capituloNoExiste: 'Dieses Kapitel gibt es nicht. Wählen Sie eines aus der Liste.',

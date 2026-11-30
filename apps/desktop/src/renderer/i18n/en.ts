@@ -164,7 +164,7 @@ export const en: Textos = {
         'No local Ollama model is available: start Ollama and install a model, or choose a cloud provider.',
       'lobo.sin_respuesta': 'The assistant returned no answer. Try again.',
       'lobo.demasiadas':
-        'Lobo already has questions in progress: wait for them to finish or cancel them.',
+        'Zen-Pas already has questions in progress: wait for them to finish or cancel them.',
       'lobo.argumento_invalido': 'Invalid value ({campo}).',
       'ia.combo_sin_confirmar':
         'Confirm that you want to apply the combo to the project .env file.',
@@ -7861,21 +7861,21 @@ export const en: Textos = {
   lobo: {
     fijas: {
       saludo:
-        "Hello! I'm Lobo, the WolfCore Dev assistant. I can explain how to use the app, what an error or warning means, and suggest improvements. How can I help?",
+        "Hello! I'm Zen-Pas, the WolfCore Dev assistant. I can explain how to use the app, what an error or warning means, and suggest improvements. How can I help?",
       gracias: "My pleasure! If you need anything else about WolfCore Dev, I'm here.",
       despedida: 'See you soon! When you need me, open me from the wolf icon.',
       ayuda:
-        "I'm Lobo and I work in read-only mode: I look at the manual and the app's status to explain how to do something, what an error or warning means and which improvement suits you. I never change anything on my own, and I can't talk about other topics.",
+        "I'm Zen-Pas and I work in read-only mode: I look at the manual and the app's status to explain how to do something, what an error or warning means and which improvement suits you. I never change anything on my own, and I can't talk about other topics.",
       sinModelo:
         'To answer I need an AI model, and none is available right now. Option 1 (local and private): turn on Ollama in Services and install a model in AI › Local models (for example, llama3.2). Option 2: choose a cloud provider in the selector below.',
     },
-    titulo: 'Lobo, the WolfCore Dev assistant',
-    abrir: 'Open Lobo, the assistant',
-    cerrar: 'Close Lobo',
+    titulo: 'Zen-Pas, the WolfCore Dev assistant',
+    abrir: 'Open Zen-Pas, the assistant',
+    cerrar: 'Close Zen-Pas',
     ayudaMover: 'Drag it or use the arrow keys to move it; Esc closes the panel',
     soloLectura:
-      'Read-only: Lobo looks at the manual and the app status, but never changes or runs anything.',
-    conversacion: 'Conversation with Lobo',
+      'Read-only: Zen-Pas looks at the manual and the app status, but never changes or runs anything.',
+    conversacion: 'Conversation with Zen-Pas',
     vacio:
       'Ask me about WolfCore Dev: services, projects, databases, tunnels, AI… If it has nothing to do with the app, I will not answer.',
     rechazo: 'I can only help with WolfCore Dev. Try a question about the app.',
@@ -7883,14 +7883,14 @@ export const en: Textos = {
     fuentes: 'Manual sources',
     viaLocal: (modelo: string) => `${modelo} answered on this computer`,
     viaNube: (nombre: string) => `${nombre} answered (your question left this computer)`,
-    pensando: 'Lobo is searching the manual…',
+    pensando: 'Zen-Pas is searching the manual…',
     dondeSeProcesa: 'Where it is processed',
     local: 'On this computer (Ollama)',
     saleDelEquipo: 'leaves this computer',
     sinModeloLocal:
       'Ollama has no model installed: install one in AI › Local models or choose a cloud provider.',
     avisoNube: (nombre: string) =>
-      `Your question, a few manual excerpts and a status summary without names will leave this computer for ${nombre}. Lobo never sends keys or .env files.`,
+      `Your question, a few manual excerpts and a status summary without names will leave this computer for ${nombre}. Zen-Pas never sends keys or .env files.`,
     aceptoNube: 'I understand my question leaves this computer',
     pregunta: 'Your question',
     ejemplo: 'For example: how do I create a database?',
@@ -8424,8 +8424,8 @@ export const en: Textos = {
     capitulos: 'Chapters',
     resultados: (n: number) => (n === 1 ? '1 result' : `${n} results`),
     sinResultados: (q: string) =>
-      `We found nothing for “${q}” in the manual. Try other words or ask Lobo.`,
-    preguntarLobo: 'Ask Lobo',
+      `We found nothing for “${q}” in the manual. Try other words or ask Zen-Pas.`,
+    preguntarLobo: 'Ask Zen-Pas',
     soloEspanol: 'The manual is only available in Spanish for now.',
     masEnManual: 'More in the manual →',
     capituloNoExiste: 'That chapter does not exist. Choose one from the list.',

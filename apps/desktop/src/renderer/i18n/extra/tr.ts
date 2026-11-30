@@ -119,7 +119,7 @@ export const trExtra: TextosParciales = {
         'Yerel bir Ollama modeli yok: Ollama’yı başlatıp bir model kurun veya bir bulut sağlayıcısı seçin.',
       'lobo.sin_respuesta': 'Asistan yanıt vermedi. Yeniden deneyin.',
       'lobo.demasiadas':
-        'Lobo’nun zaten devam eden soruları var: bitmelerini bekleyin veya iptal edin.',
+        'Zen-Pas’nun zaten devam eden soruları var: bitmelerini bekleyin veya iptal edin.',
       'lobo.argumento_invalido': 'Geçersiz değer ({campo}).',
       'ia.combo_sin_confirmar': 'Komboyu projenin .env dosyasına uygulamak istediğinizi onaylayın.',
       'ia.combo_datos_sensibles':
@@ -3228,21 +3228,21 @@ export const trExtra: TextosParciales = {
   lobo: {
     fijas: {
       saludo:
-        'Merhaba! Ben Lobo, WolfCore Dev asistanıyım. Uygulamanın nasıl kullanılacağını, bir hata veya uyarının ne anlama geldiğini açıklayabilir ve iyileştirmeler önerebilirim. Size nasıl yardımcı olabilirim?',
+        'Merhaba! Ben Zen-Pas, WolfCore Dev asistanıyım. Uygulamanın nasıl kullanılacağını, bir hata veya uyarının ne anlama geldiğini açıklayabilir ve iyileştirmeler önerebilirim. Size nasıl yardımcı olabilirim?',
       gracias: 'Rica ederim! WolfCore Dev ile ilgili başka bir şeye ihtiyacınız olursa buradayım.',
       despedida: 'Görüşmek üzere! Bana ihtiyacınız olduğunda kurt simgesinden açabilirsiniz.',
       ayuda:
-        "Ben Lobo'yum ve yalnızca okuma modunda çalışırım: bir şeyin nasıl yapılacağını, bir hata veya uyarının ne anlama geldiğini ve hangi iyileştirmenin size uygun olduğunu açıklamak için kılavuza ve uygulamanın durumuna bakarım. Kendiliğimden hiçbir şeyi değiştirmem ve başka konularda konuşamam.",
+        "Ben Zen-Pas'yum ve yalnızca okuma modunda çalışırım: bir şeyin nasıl yapılacağını, bir hata veya uyarının ne anlama geldiğini ve hangi iyileştirmenin size uygun olduğunu açıklamak için kılavuza ve uygulamanın durumuna bakarım. Kendiliğimden hiçbir şeyi değiştirmem ve başka konularda konuşamam.",
       sinModelo:
         "Yanıt verebilmem için bir yapay zekâ modeline ihtiyacım var ve şu an hiçbiri yok. Seçenek 1 (yerel ve özel): Hizmetler bölümünde Ollama'yı açın ve YZ › Yerel modeller bölümünden bir model kurun (örneğin llama3.2). Seçenek 2: Aşağıdaki seçiciden bir bulut sağlayıcısı seçin.",
     },
-    titulo: 'Lobo, WolfCore Dev asistanı',
-    abrir: 'Asistan Lobo’yu aç',
-    cerrar: 'Lobo’yu kapat',
+    titulo: 'Zen-Pas, WolfCore Dev asistanı',
+    abrir: 'Asistan Zen-Pas’yu aç',
+    cerrar: 'Zen-Pas’yu kapat',
     ayudaMover: 'Taşımak için sürükleyin veya ok tuşlarını kullanın; Esc paneli kapatır',
     soloLectura:
-      'Salt okunur: Lobo kılavuza ve uygulamanın durumuna bakar, ancak hiçbir şeyi değiştirmez veya çalıştırmaz.',
-    conversacion: 'Lobo ile sohbet',
+      'Salt okunur: Zen-Pas kılavuza ve uygulamanın durumuna bakar, ancak hiçbir şeyi değiştirmez veya çalıştırmaz.',
+    conversacion: 'Zen-Pas ile sohbet',
     vacio:
       'Bana WolfCore Dev hakkında sorun: hizmetler, projeler, veritabanları, tüneller, yapay zekâ… Uygulamayla ilgisi yoksa yanıtlamam.',
     rechazo:
@@ -3251,14 +3251,14 @@ export const trExtra: TextosParciales = {
     fuentes: 'Kılavuz kaynakları',
     viaLocal: (modelo: string) => `${modelo} bu bilgisayarda yanıtladı`,
     viaNube: (nombre: string) => `${nombre} yanıtladı (soru bilgisayardan çıktı)`,
-    pensando: 'Lobo kılavuzda arıyor…',
+    pensando: 'Zen-Pas kılavuzda arıyor…',
     dondeSeProcesa: 'Nerede işlenir',
     local: 'Bu bilgisayarda (Ollama)',
     saleDelEquipo: 'bilgisayardan çıkar',
     sinModeloLocal:
       'Ollama’da kurulu model yok: Yapay Zekâ › Yerel modeller bölümünden bir tane kurun veya bir bulut sağlayıcısı seçin.',
     avisoNube: (nombre: string) =>
-      `Sorunuz, kılavuzdan bazı parçalar ve adsız bir durum özeti bu bilgisayardan ${nombre} tarafına gidecek. Lobo anahtarları ve .env dosyalarını asla göndermez.`,
+      `Sorunuz, kılavuzdan bazı parçalar ve adsız bir durum özeti bu bilgisayardan ${nombre} tarafına gidecek. Zen-Pas anahtarları ve .env dosyalarını asla göndermez.`,
     aceptoNube: 'Sorumun bu bilgisayardan çıktığını anlıyorum',
     pregunta: 'Sorunuz',
     ejemplo: 'Örneğin: veritabanı nasıl oluştururum?',
@@ -3316,8 +3316,8 @@ export const trExtra: TextosParciales = {
     capitulos: 'Bölümler',
     resultados: (n: number) => `${n} sonuç`,
     sinResultados: (q: string) =>
-      `Kılavuzda “${q}” bulunamadı. Başka sözcükler deneyin ya da Lobo’ya sorun.`,
-    preguntarLobo: 'Lobo’ya sor',
+      `Kılavuzda “${q}” bulunamadı. Başka sözcükler deneyin ya da Zen-Pas’ya sorun.`,
+    preguntarLobo: 'Zen-Pas’ya sor',
     soloEspanol: 'Kılavuz şimdilik yalnızca İspanyolca olarak sunuluyor.',
     masEnManual: 'Kılavuzda daha fazlası →',
     capituloNoExiste: 'Bu bölüm yok. Listeden birini seçin.',

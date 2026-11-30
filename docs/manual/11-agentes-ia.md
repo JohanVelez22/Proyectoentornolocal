@@ -61,13 +61,13 @@ Un combo agrupa un proveedor (de **Nube**), un modelo y un agente, y hasta 3 pro
 - **Aplicar a un proyecto** escribe en su `.env` el bloque de IA (URL base, `AI_MODEL`, `AI_AGENT`) **sin ninguna clave**. Las claves siguen en el almacén cifrado; si su proyecto la necesita, use **Usar en un proyecto** en **Nube**, que pide su confirmación aparte. Hay vista previa y copia con fecha del `.env`.
 - **Probar la cadena** envía un mensaje fijo y muy corto (gasta tokens de su cuenta; nada de su proyecto) por la cadena: un intento por proveedor, hasta 20 s cada uno y 45 s en total. Pasa al siguiente si hay límite de cuota, falta de saldo, tiempo agotado o error del servidor o de la red, y avisa qué proveedor respondió y por qué falló cada uno.
 
-### 8. Lobo, el asistente flotante
+### 8. Zen-Pas, el asistente flotante
 
-Lobo es un botón con la marca del lobo que flota sobre la interfaz y responde preguntas **solo sobre WolfCore Dev**.
+Zen-Pas es un botón con la marca del lobo que flota sobre la interfaz y responde preguntas **solo sobre WolfCore Dev**.
 
 - **Mover:** arrástrelo con el ratón o enfóquelo con Tab y use las flechas (Mayús, saltos grandes). Intro o Espacio abren el panel; Esc lo cierra. Queda por debajo de los diálogos, así que nunca tapa una confirmación, y con «reducir movimiento» del sistema no se anima.
 - **Qué sabe:** las secciones del manual que encajan con su pregunta y un resumen del estado de la app (servicios y proyectos), sin rutas, sin archivos `.env` y sin claves. Cada pregunta va sola, sin historial.
-- **Solo lectura:** Lobo no ejecuta ni cambia nada. A lo sumo sugiere un botón «Ir a…» a una pantalla (Inicio, Proyectos, Servicios, Bases de datos, Correo, IA, Herramientas, Doctor, Registros o Ajustes) y solo navega si usted lo pulsa. Nunca ofrece túneles públicos, administrador, hosts, instalar ni borrar.
+- **Solo lectura:** Zen-Pas no ejecuta ni cambia nada. A lo sumo sugiere un botón «Ir a…» a una pantalla (Inicio, Proyectos, Servicios, Bases de datos, Correo, IA, Herramientas, Doctor, Registros o Ajustes) y solo navega si usted lo pulsa. Nunca ofrece túneles públicos, administrador, hosts, instalar ni borrar.
 - **Dónde se procesa:** por omisión, en su equipo con **Ollama** (necesita un modelo instalado en **IA → Modelos locales**). Si elige un proveedor de la **Nube**, el panel avisa de que la pregunta, unos fragmentos del manual y un resumen del estado **sin nombres de proyectos** salen de su equipo, y no deja preguntar hasta que acepte el aviso. Si Ollama no tiene modelo, no se pasa a la nube por su cuenta. La aceptación del aviso vale solo para esa sesión y ese proveedor: al cambiar de proveedor hay que aceptarla otra vez. Un Ollama que escuche en `127.0.0.1` (o `[::1]`) con otro puerto cuenta como local; `localhost` y cualquier otra dirección cuentan como nube.
 - **Qué rechaza:** lo que no tiene que ver con la app, una pregunta que parezca contener una clave o un secreto (no se envía a ningún modelo) y cualquier orden escondida en el manual o en la pregunta: el manual y el estado se tratan como datos, y lo que responde el modelo pasa por filtros (sin claves, sin enlaces, sin HTML).
 - **Límites:** hasta 800 caracteres por pregunta, respuesta corta (600 tokens como máximo), 30 s de plazo y un botón **Cancelar**.

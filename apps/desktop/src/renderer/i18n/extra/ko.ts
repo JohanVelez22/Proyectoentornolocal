@@ -114,7 +114,8 @@ export const koExtra: TextosParciales = {
       'lobo.sin_modelo_local':
         '사용할 수 있는 로컬 Ollama 모델이 없습니다. Ollama를 켜고 모델을 설치하거나 클라우드 제공업체를 선택해 주세요.',
       'lobo.sin_respuesta': '어시스턴트가 응답하지 않았습니다. 다시 시도해 주세요.',
-      'lobo.demasiadas': 'Lobo가 이미 질문을 처리 중입니다. 끝날 때까지 기다리거나 취소해 주세요.',
+      'lobo.demasiadas':
+        'Zen-Pas가 이미 질문을 처리 중입니다. 끝날 때까지 기다리거나 취소해 주세요.',
       'lobo.argumento_invalido': '잘못된 값입니다({campo}).',
       'ia.combo_sin_confirmar': '콤보를 프로젝트의 .env 파일에 적용하는 것을 확인해 주세요.',
       'ia.combo_datos_sensibles':
@@ -3177,21 +3178,21 @@ export const koExtra: TextosParciales = {
   lobo: {
     fijas: {
       saludo:
-        '안녕하세요! 저는 WolfCore Dev 도우미 Lobo입니다. 앱 사용법, 오류나 경고의 의미를 설명하고 개선 사항을 제안해 드릴 수 있습니다. 무엇을 도와드릴까요?',
+        '안녕하세요! 저는 WolfCore Dev 도우미 Zen-Pas입니다. 앱 사용법, 오류나 경고의 의미를 설명하고 개선 사항을 제안해 드릴 수 있습니다. 무엇을 도와드릴까요?',
       gracias: '별말씀을요! WolfCore Dev에 대해 더 필요하신 것이 있으면 언제든지 말씀해 주십시오.',
       despedida: '또 뵙겠습니다! 필요하실 때 늑대 아이콘으로 불러 주십시오.',
       ayuda:
-        '저는 Lobo이며 읽기 전용으로만 작동합니다. 설명서와 앱 상태를 살펴 사용 방법, 오류나 경고의 의미, 알맞은 개선 사항을 알려 드립니다. 스스로 아무것도 변경하지 않으며 다른 주제는 답할 수 없습니다.',
+        '저는 Zen-Pas이며 읽기 전용으로만 작동합니다. 설명서와 앱 상태를 살펴 사용 방법, 오류나 경고의 의미, 알맞은 개선 사항을 알려 드립니다. 스스로 아무것도 변경하지 않으며 다른 주제는 답할 수 없습니다.',
       sinModelo:
         '답변하려면 AI 모델이 필요한데 지금은 사용할 수 있는 모델이 없습니다. 방법 1(로컬, 비공개): 서비스에서 Ollama를 켜고 AI › 로컬 모델에서 모델(예: llama3.2)을 설치하십시오. 방법 2: 아래 선택 상자에서 클라우드 공급자를 선택하십시오.',
     },
-    titulo: 'Lobo, WolfCore Dev 어시스턴트',
-    abrir: '어시스턴트 Lobo 열기',
-    cerrar: 'Lobo 닫기',
+    titulo: 'Zen-Pas, WolfCore Dev 어시스턴트',
+    abrir: '어시스턴트 Zen-Pas 열기',
+    cerrar: 'Zen-Pas 닫기',
     ayudaMover: '끌어서 옮기거나 화살표 키로 이동하세요. Esc로 패널을 닫습니다',
     soloLectura:
-      '읽기 전용: Lobo는 설명서와 앱 상태를 참고할 뿐 아무것도 변경하거나 실행하지 않습니다.',
-    conversacion: 'Lobo와의 대화',
+      '읽기 전용: Zen-Pas는 설명서와 앱 상태를 참고할 뿐 아무것도 변경하거나 실행하지 않습니다.',
+    conversacion: 'Zen-Pas와의 대화',
     vacio:
       'WolfCore Dev에 대해 물어보세요: 서비스, 프로젝트, 데이터베이스, 터널, AI… 앱과 관련 없는 질문에는 답하지 않습니다.',
     rechazo: 'WolfCore Dev에 관한 것만 도와드릴 수 있습니다. 앱에 관해 질문해 보세요.',
@@ -3199,14 +3200,14 @@ export const koExtra: TextosParciales = {
     fuentes: '설명서 출처',
     viaLocal: (modelo: string) => `${modelo}이(가) 이 컴퓨터에서 답했습니다`,
     viaNube: (nombre: string) => `${nombre}이(가) 답했습니다(질문이 컴퓨터 밖으로 전송되었습니다)`,
-    pensando: 'Lobo가 설명서를 찾는 중…',
+    pensando: 'Zen-Pas가 설명서를 찾는 중…',
     dondeSeProcesa: '처리되는 위치',
     local: '이 컴퓨터(Ollama)',
     saleDelEquipo: '컴퓨터 밖으로 전송됨',
     sinModeloLocal:
       'Ollama에 설치된 모델이 없습니다. AI › 로컬 모델에서 설치하거나 클라우드 제공업체를 선택하세요.',
     avisoNube: (nombre: string) =>
-      `질문, 설명서의 일부 발췌, 이름이 없는 상태 요약이 이 컴퓨터에서 ${nombre}(으)로 전송됩니다. Lobo는 키나 .env 파일을 절대 보내지 않습니다.`,
+      `질문, 설명서의 일부 발췌, 이름이 없는 상태 요약이 이 컴퓨터에서 ${nombre}(으)로 전송됩니다. Zen-Pas는 키나 .env 파일을 절대 보내지 않습니다.`,
     aceptoNube: '내 질문이 이 컴퓨터 밖으로 전송됨을 이해합니다',
     pregunta: '질문',
     ejemplo: '예: 데이터베이스는 어떻게 만드나요?',
@@ -3262,8 +3263,8 @@ export const koExtra: TextosParciales = {
     capitulos: '장',
     resultados: (n: number) => `결과 ${n}개`,
     sinResultados: (q: string) =>
-      `설명서에서 “${q}”을(를) 찾지 못했습니다. 다른 단어로 검색하시거나 Lobo에게 물어보십시오.`,
-    preguntarLobo: 'Lobo에게 물어보기',
+      `설명서에서 “${q}”을(를) 찾지 못했습니다. 다른 단어로 검색하시거나 Zen-Pas에게 물어보십시오.`,
+    preguntarLobo: 'Zen-Pas에게 물어보기',
     soloEspanol: '설명서는 현재 스페인어로만 제공됩니다.',
     masEnManual: '설명서에서 더 보기 →',
     capituloNoExiste: '해당 장이 없습니다. 목록에서 선택해 주세요.',

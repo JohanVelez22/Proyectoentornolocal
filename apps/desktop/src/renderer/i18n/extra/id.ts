@@ -118,7 +118,7 @@ export const idExtra: TextosParciales = {
         'Tidak ada model Ollama lokal: nyalakan Ollama dan pasang model, atau pilih penyedia cloud.',
       'lobo.sin_respuesta': 'Asisten tidak memberikan jawaban. Coba lagi.',
       'lobo.demasiadas':
-        'Lobo sudah memiliki pertanyaan yang sedang diproses: tunggu hingga selesai atau batalkan.',
+        'Zen-Pas sudah memiliki pertanyaan yang sedang diproses: tunggu hingga selesai atau batalkan.',
       'lobo.argumento_invalido': 'Nilai tidak valid ({campo}).',
       'ia.combo_sin_confirmar':
         'Konfirmasikan bahwa Anda ingin menerapkan kombo ke berkas .env proyek.',
@@ -3242,21 +3242,21 @@ export const idExtra: TextosParciales = {
   lobo: {
     fijas: {
       saludo:
-        'Halo! Saya Lobo, asisten WolfCore Dev. Saya dapat menjelaskan cara memakai aplikasi, arti sebuah galat atau peringatan, dan menyarankan perbaikan. Ada yang bisa saya bantu?',
+        'Halo! Saya Zen-Pas, asisten WolfCore Dev. Saya dapat menjelaskan cara memakai aplikasi, arti sebuah galat atau peringatan, dan menyarankan perbaikan. Ada yang bisa saya bantu?',
       gracias: 'Sama-sama! Jika Anda butuh hal lain tentang WolfCore Dev, saya siap membantu.',
       despedida: 'Sampai jumpa! Saat Anda membutuhkan saya, buka saya lewat ikon serigala.',
       ayuda:
-        'Saya Lobo dan hanya bekerja dalam mode baca: saya melihat manual dan status aplikasi untuk menjelaskan cara melakukan sesuatu, arti sebuah galat atau peringatan, dan perbaikan yang cocok untuk Anda. Saya tidak mengubah apa pun sendiri dan tidak dapat membahas topik lain.',
+        'Saya Zen-Pas dan hanya bekerja dalam mode baca: saya melihat manual dan status aplikasi untuk menjelaskan cara melakukan sesuatu, arti sebuah galat atau peringatan, dan perbaikan yang cocok untuk Anda. Saya tidak mengubah apa pun sendiri dan tidak dapat membahas topik lain.',
       sinModelo:
         'Untuk menjawab, saya memerlukan model AI dan saat ini belum ada yang tersedia. Opsi 1 (lokal dan privat): aktifkan Ollama di Layanan lalu pasang model di AI › Model lokal (misalnya llama3.2). Opsi 2: pilih penyedia cloud pada pemilih di bawah.',
     },
-    titulo: 'Lobo, asisten WolfCore Dev',
-    abrir: 'Buka Lobo, sang asisten',
-    cerrar: 'Tutup Lobo',
+    titulo: 'Zen-Pas, asisten WolfCore Dev',
+    abrir: 'Buka Zen-Pas, sang asisten',
+    cerrar: 'Tutup Zen-Pas',
     ayudaMover: 'Seret atau gunakan tombol panah untuk memindahkannya; Esc menutup panel',
     soloLectura:
-      'Hanya-baca: Lobo melihat manual dan status aplikasi, tetapi tidak mengubah atau menjalankan apa pun.',
-    conversacion: 'Percakapan dengan Lobo',
+      'Hanya-baca: Zen-Pas melihat manual dan status aplikasi, tetapi tidak mengubah atau menjalankan apa pun.',
+    conversacion: 'Percakapan dengan Zen-Pas',
     vacio:
       'Tanyakan tentang WolfCore Dev: layanan, proyek, basis data, terowongan, AI… Jika tidak berkaitan dengan aplikasi, saya tidak akan menjawab.',
     rechazo:
@@ -3265,14 +3265,14 @@ export const idExtra: TextosParciales = {
     fuentes: 'Sumber dari manual',
     viaLocal: (modelo: string) => `${modelo} menjawab di komputer ini`,
     viaNube: (nombre: string) => `${nombre} menjawab (pertanyaan keluar dari komputer)`,
-    pensando: 'Lobo sedang mencari di manual…',
+    pensando: 'Zen-Pas sedang mencari di manual…',
     dondeSeProcesa: 'Tempat pemrosesan',
     local: 'Di komputer ini (Ollama)',
     saleDelEquipo: 'keluar dari komputer',
     sinModeloLocal:
       'Ollama belum memiliki model terpasang: pasang satu di AI › Model lokal atau pilih penyedia cloud.',
     avisoNube: (nombre: string) =>
-      `Pertanyaan Anda, beberapa kutipan manual, dan ringkasan status tanpa nama akan keluar dari komputer ini menuju ${nombre}. Lobo tidak pernah mengirim kunci atau berkas .env.`,
+      `Pertanyaan Anda, beberapa kutipan manual, dan ringkasan status tanpa nama akan keluar dari komputer ini menuju ${nombre}. Zen-Pas tidak pernah mengirim kunci atau berkas .env.`,
     aceptoNube: 'Saya mengerti pertanyaan saya keluar dari komputer ini',
     pregunta: 'Pertanyaan Anda',
     ejemplo: 'Contoh: bagaimana cara membuat basis data?',
@@ -3329,8 +3329,8 @@ export const idExtra: TextosParciales = {
     capitulos: 'Bab',
     resultados: (n: number) => `${n} hasil`,
     sinResultados: (q: string) =>
-      `“${q}” tidak ditemukan di manual. Coba kata lain atau tanyakan kepada Lobo.`,
-    preguntarLobo: 'Tanya Lobo',
+      `“${q}” tidak ditemukan di manual. Coba kata lain atau tanyakan kepada Zen-Pas.`,
+    preguntarLobo: 'Tanya Zen-Pas',
     soloEspanol: 'Untuk saat ini, manual hanya tersedia dalam bahasa Spanyol.',
     masEnManual: 'Selengkapnya di manual →',
     capituloNoExiste: 'Bab itu tidak ada. Pilih salah satu dari daftar.',

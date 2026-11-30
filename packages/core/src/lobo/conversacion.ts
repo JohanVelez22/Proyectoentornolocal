@@ -214,6 +214,8 @@ const DESPEDIDAS = [
 /** Palabras de relleno que acompañan a la cortesía sin ser una pregunta. */
 const RELLENO = [
   'lobo',
+  'zen pas',
+  'zenpas',
   'wolf',
   'wolfcore',
   'dev',
@@ -267,6 +269,7 @@ const AYUDAS = [
   'quien eres',
   'que eres',
   'eres lobo',
+  'eres zen pas',
   'como funcionas',
   'en que me puedes ayudar',
   'en que puedes ayudarme',
@@ -327,8 +330,8 @@ export function clasificarCharla(pregunta: string): RespuestaFija | null {
   const t = normalizarCharla(pregunta);
   if (t === '' || t.length > 80) return null;
   // «¿Qué puedes hacer?»: la frase entera (con un posible «Lobo» delante o detrás).
-  const sinLobo = quitar(t, ['lobo', 'wolfcore', 'wolf']);
-  if (A.includes(sinLobo)) return 'ayuda';
+  const sinLobo = quitar(t, ['lobo', 'zen pas', 'zenpas', 'wolfcore', 'wolf']);
+  if (A.includes(t) || A.includes(sinLobo)) return 'ayuda';
   const restante = quitar(t, [...D, ...G, ...S, ...R]);
   if (restante !== '') return null;
   if (D.some((f) => contiene(t, f))) return 'despedida';

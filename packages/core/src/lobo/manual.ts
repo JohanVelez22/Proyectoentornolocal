@@ -144,6 +144,7 @@ const TERMINOS_APP = new Set(
     'wolfcore',
     'wolf',
     'lobo',
+    'zenpas',
     'nginx',
     'php',
     'mysql',

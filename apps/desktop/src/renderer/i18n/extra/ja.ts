@@ -120,7 +120,7 @@ export const jaExtra: TextosParciales = {
       'lobo.sin_modelo_local':
         '利用できるローカルの Ollama モデルがありません。Ollama を起動してモデルをインストールするか、クラウドプロバイダーを選択してください。',
       'lobo.sin_respuesta': 'アシスタントから応答がありませんでした。もう一度お試しください。',
-      'lobo.demasiadas': 'Lobo は既に質問を処理中です。完了を待つか、キャンセルしてください。',
+      'lobo.demasiadas': 'Zen-Pas は既に質問を処理中です。完了を待つか、キャンセルしてください。',
       'lobo.argumento_invalido': '無効な値です（{campo}）。',
       'ia.combo_sin_confirmar':
         'コンボをプロジェクトの .env ファイルに適用することを確認してください。',
@@ -3258,21 +3258,21 @@ export const jaExtra: TextosParciales = {
   lobo: {
     fijas: {
       saludo:
-        'こんにちは。WolfCore Dev のアシスタント、Lobo です。アプリの使い方、エラーや警告の意味の説明、改善のご提案ができます。何をお手伝いしましょうか。',
+        'こんにちは。WolfCore Dev のアシスタント、Zen-Pas です。アプリの使い方、エラーや警告の意味の説明、改善のご提案ができます。何をお手伝いしましょうか。',
       gracias: 'どういたしまして。WolfCore Dev について他にもご不明な点があれば、いつでもどうぞ。',
       despedida: 'またお会いしましょう。必要なときは、オオカミのアイコンから呼び出してください。',
       ayuda:
-        '私は Lobo です。読み取り専用で動作し、マニュアルとアプリの状態を参照して、操作方法、エラーや警告の意味、適した改善案をご説明します。自分から何かを変更することはなく、他の話題にはお答えできません。',
+        '私は Zen-Pas です。読み取り専用で動作し、マニュアルとアプリの状態を参照して、操作方法、エラーや警告の意味、適した改善案をご説明します。自分から何かを変更することはなく、他の話題にはお答えできません。',
       sinModelo:
         'ご回答するには AI モデルが必要ですが、現在利用できるものがありません。方法 1（ローカル・非公開）：「サービス」で Ollama を起動し、「AI › ローカルモデル」でモデル（例：llama3.2）をインストールしてください。方法 2：下の選択欄でクラウドのプロバイダーを選んでください。',
     },
-    titulo: 'Lobo（WolfCore Dev のアシスタント）',
-    abrir: 'アシスタントの Lobo を開く',
-    cerrar: 'Lobo を閉じる',
+    titulo: 'Zen-Pas（WolfCore Dev のアシスタント）',
+    abrir: 'アシスタントの Zen-Pas を開く',
+    cerrar: 'Zen-Pas を閉じる',
     ayudaMover: 'ドラッグするか矢印キーで移動できます。Esc でパネルを閉じます',
     soloLectura:
-      '読み取り専用：Lobo はマニュアルとアプリの状態を参照しますが、何も変更・実行しません。',
-    conversacion: 'Lobo との会話',
+      '読み取り専用：Zen-Pas はマニュアルとアプリの状態を参照しますが、何も変更・実行しません。',
+    conversacion: 'Zen-Pas との会話',
     vacio:
       'WolfCore Dev についてご質問ください（サービス、プロジェクト、データベース、トンネル、AI など）。アプリと関係のない質問にはお答えしません。',
     rechazo:
@@ -3282,14 +3282,14 @@ export const jaExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} がこのコンピューターで回答しました`,
     viaNube: (nombre: string) =>
       `${nombre} が回答しました（質問はコンピューターの外に送信されました）`,
-    pensando: 'Lobo がマニュアルを検索しています…',
+    pensando: 'Zen-Pas がマニュアルを検索しています…',
     dondeSeProcesa: '処理される場所',
     local: 'このコンピューター（Ollama）',
     saleDelEquipo: 'コンピューターの外に送信',
     sinModeloLocal:
       'Ollama にモデルがインストールされていません。AI › ローカルモデルでインストールするか、クラウドプロバイダーを選択してください。',
     avisoNube: (nombre: string) =>
-      `ご質問、マニュアルの一部、名前を含まない状態の概要が、このコンピューターから ${nombre} に送信されます。Lobo がキーや .env ファイルを送信することはありません。`,
+      `ご質問、マニュアルの一部、名前を含まない状態の概要が、このコンピューターから ${nombre} に送信されます。Zen-Pas がキーや .env ファイルを送信することはありません。`,
     aceptoNube: '質問がこのコンピューターの外に送信されることを理解しました',
     pregunta: 'ご質問',
     ejemplo: '例：データベースを作成するには？',
@@ -3346,8 +3346,8 @@ export const jaExtra: TextosParciales = {
     capitulos: '章',
     resultados: (n: number) => `${n} 件の結果`,
     sinResultados: (q: string) =>
-      `マニュアルに「${q}」は見つかりませんでした。別の言葉をお試しいただくか、Lobo にお尋ねください。`,
-    preguntarLobo: 'Lobo に聞く',
+      `マニュアルに「${q}」は見つかりませんでした。別の言葉をお試しいただくか、Zen-Pas にお尋ねください。`,
+    preguntarLobo: 'Zen-Pas に聞く',
     soloEspanol: '現在、マニュアルはスペイン語のみです。',
     masEnManual: 'マニュアルで詳しく見る →',
     capituloNoExiste: 'その章はありません。一覧から選んでください。',

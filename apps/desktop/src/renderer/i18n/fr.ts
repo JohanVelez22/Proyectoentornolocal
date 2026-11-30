@@ -176,7 +176,7 @@ export const fr: Textos = {
         'Aucun modèle Ollama local n’est disponible : démarrez Ollama et installez un modèle, ou choisissez un fournisseur dans le cloud.',
       'lobo.sin_respuesta': 'L’assistant n’a renvoyé aucune réponse. Réessayez.',
       'lobo.demasiadas':
-        'Lobo a déjà des questions en cours : attendez qu’elles se terminent ou annulez-les.',
+        'Zen-Pas a déjà des questions en cours : attendez qu’elles se terminent ou annulez-les.',
       'lobo.argumento_invalido': 'Donnée non valide ({campo}).',
       'ia.combo_sin_confirmar':
         'Confirmez que vous voulez appliquer le combo au fichier .env du projet.',
@@ -8093,22 +8093,22 @@ export const fr: Textos = {
   lobo: {
     fijas: {
       saludo:
-        "Bonjour ! Je suis Lobo, l'assistant de WolfCore Dev. Je peux vous expliquer comment utiliser l'application, ce que signifie une erreur ou un avertissement, et vous suggérer des améliorations. Comment puis-je vous aider ?",
+        "Bonjour ! Je suis Zen-Pas, l'assistant de WolfCore Dev. Je peux vous expliquer comment utiliser l'application, ce que signifie une erreur ou un avertissement, et vous suggérer des améliorations. Comment puis-je vous aider ?",
       gracias: "Avec plaisir ! Si vous avez besoin d'autre chose sur WolfCore Dev, je suis là.",
       despedida: "À bientôt ! Quand vous aurez besoin de moi, ouvrez-moi avec l'icône du loup.",
       ayuda:
-        "Je suis Lobo et je travaille en lecture seule : je consulte le manuel et l'état de l'application pour vous expliquer comment faire quelque chose, ce que signifie une erreur ou un avertissement et quelle amélioration vous convient. Je ne modifie rien de moi-même et je ne peux pas parler d'autres sujets.",
+        "Je suis Zen-Pas et je travaille en lecture seule : je consulte le manuel et l'état de l'application pour vous expliquer comment faire quelque chose, ce que signifie une erreur ou un avertissement et quelle amélioration vous convient. Je ne modifie rien de moi-même et je ne peux pas parler d'autres sujets.",
       sinModelo:
         "Pour répondre, j'ai besoin d'un modèle d'IA et aucun n'est disponible pour le moment. Option 1 (locale et privée) : démarrez Ollama dans Services et installez un modèle dans IA › Modèles locaux (par exemple llama3.2). Option 2 : choisissez un fournisseur cloud dans le sélecteur ci-dessous.",
     },
-    titulo: 'Lobo, l’assistant de WolfCore Dev',
-    abrir: 'Ouvrir Lobo, l’assistant',
-    cerrar: 'Fermer Lobo',
+    titulo: 'Zen-Pas, l’assistant de WolfCore Dev',
+    abrir: 'Ouvrir Zen-Pas, l’assistant',
+    cerrar: 'Fermer Zen-Pas',
     ayudaMover:
       'Faites-le glisser ou utilisez les flèches pour le déplacer ; Échap ferme le panneau',
     soloLectura:
-      'Lecture seule : Lobo consulte le manuel et l’état de l’application, mais ne modifie ni n’exécute rien.',
-    conversacion: 'Conversation avec Lobo',
+      'Lecture seule : Zen-Pas consulte le manuel et l’état de l’application, mais ne modifie ni n’exécute rien.',
+    conversacion: 'Conversation avec Zen-Pas',
     vacio:
       'Posez-moi vos questions sur WolfCore Dev : services, projets, bases de données, tunnels, IA… Si cela n’a rien à voir avec l’application, je ne répondrai pas.',
     rechazo: 'Je ne peux vous aider que pour WolfCore Dev. Essayez une question sur l’application.',
@@ -8116,14 +8116,14 @@ export const fr: Textos = {
     fuentes: 'Sources du manuel',
     viaLocal: (modelo: string) => `${modelo} a répondu sur cet ordinateur`,
     viaNube: (nombre: string) => `${nombre} a répondu (la question a quitté l’ordinateur)`,
-    pensando: 'Lobo cherche dans le manuel…',
+    pensando: 'Zen-Pas cherche dans le manuel…',
     dondeSeProcesa: 'Où le traitement a lieu',
     local: 'Sur cet ordinateur (Ollama)',
     saleDelEquipo: 'quitte l’ordinateur',
     sinModeloLocal:
       'Ollama n’a aucun modèle installé : installez-en un dans IA › Modèles locaux ou choisissez un fournisseur dans le cloud.',
     avisoNube: (nombre: string) =>
-      `Votre question, quelques extraits du manuel et un résumé de l’état sans noms quitteront cet ordinateur vers ${nombre}. Lobo n’envoie jamais de clés ni de fichiers .env.`,
+      `Votre question, quelques extraits du manuel et un résumé de l’état sans noms quitteront cet ordinateur vers ${nombre}. Zen-Pas n’envoie jamais de clés ni de fichiers .env.`,
     aceptoNube: 'Je comprends que ma question quitte cet ordinateur',
     pregunta: 'Votre question',
     ejemplo: 'Par exemple : comment créer une base de données ?',
@@ -8673,8 +8673,8 @@ export const fr: Textos = {
     capitulos: 'Chapitres',
     resultados: (n: number) => (n === 1 ? '1 résultat' : `${n} résultats`),
     sinResultados: (q: string) =>
-      `Aucun résultat pour « ${q} » dans le manuel. Essayez d’autres mots ou demandez à Lobo.`,
-    preguntarLobo: 'Demander à Lobo',
+      `Aucun résultat pour « ${q} » dans le manuel. Essayez d’autres mots ou demandez à Zen-Pas.`,
+    preguntarLobo: 'Demander à Zen-Pas',
     soloEspanol: 'Pour l’instant, le manuel n’est disponible qu’en espagnol.',
     masEnManual: 'Plus dans le manuel →',
     capituloNoExiste: 'Ce chapitre n’existe pas. Choisissez-en un dans la liste.',

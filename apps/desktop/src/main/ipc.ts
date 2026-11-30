@@ -1547,7 +1547,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
       throw new ErrorWolf('lobo.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
     }
     if (s.peticionesLobo.size >= MAX_PETICIONES_LOBO) {
-      throw new ErrorWolf('lobo.demasiadas', 'Lobo ya tiene preguntas en curso: espere o cancele.');
+      throw new ErrorWolf(
+        'lobo.demasiadas',
+        'Zen-Pas ya tiene preguntas en curso: espere o cancele.',
+      );
     }
     const ctl = new AbortController();
     s.peticionesLobo.set(p.id, ctl);

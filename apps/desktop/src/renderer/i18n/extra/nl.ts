@@ -126,7 +126,7 @@ export const nlExtra: TextosParciales = {
         'Er is geen lokaal Ollama-model beschikbaar: start Ollama en installeer een model, of kies een cloudprovider.',
       'lobo.sin_respuesta': 'De assistent gaf geen antwoord. Probeer het opnieuw.',
       'lobo.demasiadas':
-        'Lobo heeft al vragen in behandeling: wacht tot ze klaar zijn of annuleer ze.',
+        'Zen-Pas heeft al vragen in behandeling: wacht tot ze klaar zijn of annuleer ze.',
       'lobo.argumento_invalido': 'Ongeldige waarde ({campo}).',
       'ia.combo_sin_confirmar':
         'Bevestig dat u de combo wilt toepassen op het .env-bestand van het project.',
@@ -3351,22 +3351,22 @@ export const nlExtra: TextosParciales = {
   lobo: {
     fijas: {
       saludo:
-        'Hallo! Ik ben Lobo, de assistent van WolfCore Dev. Ik kan uitleggen hoe u de app gebruikt, wat een fout of waarschuwing betekent en verbeteringen voorstellen. Waarmee kan ik helpen?',
+        'Hallo! Ik ben Zen-Pas, de assistent van WolfCore Dev. Ik kan uitleggen hoe u de app gebruikt, wat een fout of waarschuwing betekent en verbeteringen voorstellen. Waarmee kan ik helpen?',
       gracias: 'Graag gedaan! Als u nog iets over WolfCore Dev nodig hebt, ben ik er.',
       despedida: 'Tot ziens! Als u me nodig hebt, opent u me via het wolfpictogram.',
       ayuda:
-        'Ik ben Lobo en werk alleen-lezen: ik raadpleeg de handleiding en de status van de app om uit te leggen hoe iets werkt, wat een fout of waarschuwing betekent en welke verbetering past. Ik wijzig zelf niets en kan niet over andere onderwerpen praten.',
+        'Ik ben Zen-Pas en werk alleen-lezen: ik raadpleeg de handleiding en de status van de app om uit te leggen hoe iets werkt, wat een fout of waarschuwing betekent en welke verbetering past. Ik wijzig zelf niets en kan niet over andere onderwerpen praten.',
       sinModelo:
         'Om te antwoorden heb ik een AI-model nodig en er is er nu geen beschikbaar. Optie 1 (lokaal en privé): schakel Ollama in bij Services en installeer een model bij AI › Lokale modellen (bijvoorbeeld llama3.2). Optie 2: kies hieronder een cloudprovider.',
     },
-    titulo: 'Lobo, de assistent van WolfCore Dev',
-    abrir: 'Lobo, de assistent, openen',
-    cerrar: 'Lobo sluiten',
+    titulo: 'Zen-Pas, de assistent van WolfCore Dev',
+    abrir: 'Zen-Pas, de assistent, openen',
+    cerrar: 'Zen-Pas sluiten',
     ayudaMover:
       'Sleep hem of gebruik de pijltjestoetsen om hem te verplaatsen; Esc sluit het paneel',
     soloLectura:
-      'Alleen lezen: Lobo raadpleegt de handleiding en de status van de app, maar wijzigt of start niets.',
-    conversacion: 'Gesprek met Lobo',
+      'Alleen lezen: Zen-Pas raadpleegt de handleiding en de status van de app, maar wijzigt of start niets.',
+    conversacion: 'Gesprek met Zen-Pas',
     vacio:
       'Stel me een vraag over WolfCore Dev: services, projecten, databases, tunnels, AI… Heeft het niets met de app te maken, dan antwoord ik niet.',
     rechazo: 'Ik kan alleen helpen met WolfCore Dev. Probeer een vraag over de app.',
@@ -3374,14 +3374,14 @@ export const nlExtra: TextosParciales = {
     fuentes: 'Bronnen uit de handleiding',
     viaLocal: (modelo: string) => `${modelo} antwoordde op deze computer`,
     viaNube: (nombre: string) => `${nombre} antwoordde (de vraag verliet de computer)`,
-    pensando: 'Lobo zoekt in de handleiding…',
+    pensando: 'Zen-Pas zoekt in de handleiding…',
     dondeSeProcesa: 'Waar het wordt verwerkt',
     local: 'Op deze computer (Ollama)',
     saleDelEquipo: 'verlaat de computer',
     sinModeloLocal:
       'Ollama heeft geen model geïnstalleerd: installeer er een bij AI › Lokale modellen of kies een cloudprovider.',
     avisoNube: (nombre: string) =>
-      `Uw vraag, enkele fragmenten uit de handleiding en een statusoverzicht zonder namen verlaten deze computer richting ${nombre}. Lobo verstuurt nooit sleutels of .env-bestanden.`,
+      `Uw vraag, enkele fragmenten uit de handleiding en een statusoverzicht zonder namen verlaten deze computer richting ${nombre}. Zen-Pas verstuurt nooit sleutels of .env-bestanden.`,
     aceptoNube: 'Ik begrijp dat mijn vraag deze computer verlaat',
     pregunta: 'Uw vraag',
     ejemplo: 'Bijvoorbeeld: hoe maak ik een database aan?',
@@ -3439,8 +3439,8 @@ export const nlExtra: TextosParciales = {
     capitulos: 'Hoofdstukken',
     resultados: (n: number) => (n === 1 ? '1 resultaat' : `${n} resultaten`),
     sinResultados: (q: string) =>
-      `We vonden niets voor „${q}” in de handleiding. Probeer andere woorden of vraag het aan Lobo.`,
-    preguntarLobo: 'Vraag het aan Lobo',
+      `We vonden niets voor „${q}” in de handleiding. Probeer andere woorden of vraag het aan Zen-Pas.`,
+    preguntarLobo: 'Vraag het aan Zen-Pas',
     soloEspanol: 'De handleiding is voorlopig alleen in het Spaans beschikbaar.',
     masEnManual: 'Meer in de handleiding →',
     capituloNoExiste: 'Dat hoofdstuk bestaat niet. Kies er een uit de lijst.',

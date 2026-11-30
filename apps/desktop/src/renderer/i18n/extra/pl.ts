@@ -128,7 +128,7 @@ export const plExtra: TextosParciales = {
         'Brak lokalnego modelu Ollama: uruchom Ollama i zainstaluj model albo wybierz dostawcę w chmurze.',
       'lobo.sin_respuesta': 'Asystent nie zwrócił odpowiedzi. Spróbuj ponownie.',
       'lobo.demasiadas':
-        'Lobo ma już pytania w toku: proszę poczekać na ich zakończenie lub je anulować.',
+        'Zen-Pas ma już pytania w toku: proszę poczekać na ich zakończenie lub je anulować.',
       'lobo.argumento_invalido': 'Nieprawidłowa wartość ({campo}).',
       'ia.combo_sin_confirmar': 'Potwierdź, że chcesz zastosować zestaw do pliku .env projektu.',
       'ia.combo_datos_sensibles':
@@ -3347,22 +3347,22 @@ export const plExtra: TextosParciales = {
   lobo: {
     fijas: {
       saludo:
-        'Dzień dobry! Jestem Lobo, asystent WolfCore Dev. Mogę wyjaśnić, jak korzystać z aplikacji, co oznacza błąd lub ostrzeżenie, i podpowiedzieć usprawnienia. W czym mogę pomóc?',
+        'Dzień dobry! Jestem Zen-Pas, asystent WolfCore Dev. Mogę wyjaśnić, jak korzystać z aplikacji, co oznacza błąd lub ostrzeżenie, i podpowiedzieć usprawnienia. W czym mogę pomóc?',
       gracias:
         'Cała przyjemność po mojej stronie! Jeśli potrzeba czegoś jeszcze w sprawie WolfCore Dev, jestem tutaj.',
       despedida: 'Do zobaczenia! Gdy będę potrzebny, proszę otworzyć mnie ikoną wilka.',
       ayuda:
-        'Jestem Lobo i działam tylko w trybie odczytu: korzystam z podręcznika i stanu aplikacji, aby wyjaśnić, jak coś zrobić, co oznacza błąd lub ostrzeżenie i jakie usprawnienie się przyda. Niczego nie zmieniam sam i nie mogę rozmawiać o innych tematach.',
+        'Jestem Zen-Pas i działam tylko w trybie odczytu: korzystam z podręcznika i stanu aplikacji, aby wyjaśnić, jak coś zrobić, co oznacza błąd lub ostrzeżenie i jakie usprawnienie się przyda. Niczego nie zmieniam sam i nie mogę rozmawiać o innych tematach.',
       sinModelo:
         'Aby odpowiedzieć, potrzebuję modelu AI, a teraz żaden nie jest dostępny. Opcja 1 (lokalna i prywatna): proszę włączyć Ollamę w Usługach i zainstalować model w AI › Modele lokalne (na przykład llama3.2). Opcja 2: proszę wybrać dostawcę chmurowego w selektorze poniżej.',
     },
-    titulo: 'Lobo, asystent WolfCore Dev',
-    abrir: 'Otwórz Lobo, asystenta',
-    cerrar: 'Zamknij Lobo',
+    titulo: 'Zen-Pas, asystent WolfCore Dev',
+    abrir: 'Otwórz Zen-Pas, asystenta',
+    cerrar: 'Zamknij Zen-Pas',
     ayudaMover: 'Proszę przeciągnąć go lub użyć strzałek, aby go przesunąć; Esc zamyka panel',
     soloLectura:
-      'Tylko odczyt: Lobo korzysta z podręcznika i stanu aplikacji, ale niczego nie zmienia ani nie uruchamia.',
-    conversacion: 'Rozmowa z Lobo',
+      'Tylko odczyt: Zen-Pas korzysta z podręcznika i stanu aplikacji, ale niczego nie zmienia ani nie uruchamia.',
+    conversacion: 'Rozmowa z Zen-Pas',
     vacio:
       'Proszę zapytać mnie o WolfCore Dev: usługi, projekty, bazy danych, tunele, AI… Jeśli pytanie nie dotyczy aplikacji, nie odpowiem.',
     rechazo:
@@ -3371,14 +3371,14 @@ export const plExtra: TextosParciales = {
     fuentes: 'Źródła z podręcznika',
     viaLocal: (modelo: string) => `${modelo} odpowiedział na tym komputerze`,
     viaNube: (nombre: string) => `${nombre} odpowiedział (pytanie opuściło komputer)`,
-    pensando: 'Lobo szuka w podręczniku…',
+    pensando: 'Zen-Pas szuka w podręczniku…',
     dondeSeProcesa: 'Gdzie jest przetwarzane',
     local: 'Na tym komputerze (Ollama)',
     saleDelEquipo: 'opuszcza komputer',
     sinModeloLocal:
       'Ollama nie ma zainstalowanego żadnego modelu: proszę zainstalować go w IA › Modele lokalne lub wybrać dostawcę w chmurze.',
     avisoNube: (nombre: string) =>
-      `Pytanie, kilka fragmentów podręcznika i podsumowanie stanu bez nazw opuszczą ten komputer w kierunku: ${nombre}. Lobo nigdy nie wysyła kluczy ani plików .env.`,
+      `Pytanie, kilka fragmentów podręcznika i podsumowanie stanu bez nazw opuszczą ten komputer w kierunku: ${nombre}. Zen-Pas nigdy nie wysyła kluczy ani plików .env.`,
     aceptoNube: 'Rozumiem, że moje pytanie opuszcza ten komputer',
     pregunta: 'Pytanie',
     ejemplo: 'Na przykład: jak utworzyć bazę danych?',
@@ -3436,8 +3436,8 @@ export const plExtra: TextosParciales = {
     capitulos: 'Rozdziały',
     resultados: (n: number) => `Wyniki: ${n}`,
     sinResultados: (q: string) =>
-      `Nie znaleziono „${q}” w podręczniku. Proszę spróbować innych słów lub zapytać Lobo.`,
-    preguntarLobo: 'Zapytaj Lobo',
+      `Nie znaleziono „${q}” w podręczniku. Proszę spróbować innych słów lub zapytać Zen-Pas.`,
+    preguntarLobo: 'Zapytaj Zen-Pas',
     soloEspanol: 'Podręcznik jest na razie dostępny tylko po hiszpańsku.',
     masEnManual: 'Więcej w podręczniku →',
     capituloNoExiste: 'Taki rozdział nie istnieje. Proszę wybrać jeden z listy.',

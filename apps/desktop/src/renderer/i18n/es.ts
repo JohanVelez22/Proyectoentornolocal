@@ -163,7 +163,7 @@ export const es = {
       'lobo.sin_modelo_local':
         'No hay un modelo local de Ollama disponible: encienda Ollama e instale un modelo, o elija un proveedor de la nube.',
       'lobo.sin_respuesta': 'El asistente no devolvió ninguna respuesta. Inténtelo de nuevo.',
-      'lobo.demasiadas': 'Lobo ya tiene preguntas en curso: espere a que terminen o cancélelas.',
+      'lobo.demasiadas': 'Zen-Pas ya tiene preguntas en curso: espere a que terminen o cancélelas.',
       'lobo.argumento_invalido': 'Dato no válido ({campo}).',
       'ia.combo_sin_confirmar':
         'Confirme que quiere aplicar el combo al archivo .env del proyecto.',
@@ -7894,21 +7894,21 @@ export const es = {
   lobo: {
     fijas: {
       saludo:
-        '¡Hola! Soy Lobo, el asistente de WolfCore Dev. Puedo explicarle cómo usar la app, qué significa un error o un aviso, y sugerirle mejoras. ¿En qué le ayudo?',
+        '¡Hola! Soy Zen-Pas, el asistente de WolfCore Dev. Puedo explicarle cómo usar la app, qué significa un error o un aviso, y sugerirle mejoras. ¿En qué le ayudo?',
       gracias: '¡Con gusto! Si necesita algo más sobre WolfCore Dev, aquí estoy.',
       despedida: '¡Hasta pronto! Cuando me necesite, ábrame desde el icono del lobo.',
       ayuda:
-        'Soy Lobo y trabajo solo en modo lectura: consulto el manual y el estado de la app para explicarle cómo hacer algo, qué significa un error o un aviso y qué mejora le conviene. No cambio nada por mi cuenta y de otros temas no puedo hablar.',
+        'Soy Zen-Pas y trabajo solo en modo lectura: consulto el manual y el estado de la app para explicarle cómo hacer algo, qué significa un error o un aviso y qué mejora le conviene. No cambio nada por mi cuenta y de otros temas no puedo hablar.',
       sinModelo:
         'Para responder necesito un modelo de IA y ahora no hay ninguno disponible. Opción 1 (local y privada): encienda Ollama en Servicios e instale un modelo en IA › Modelos locales (por ejemplo, llama3.2). Opción 2: elija un proveedor de la nube en el selector de abajo.',
     },
-    titulo: 'Lobo, asistente de WolfCore Dev',
-    abrir: 'Abrir a Lobo, el asistente',
-    cerrar: 'Cerrar a Lobo',
+    titulo: 'Zen-Pas, asistente de WolfCore Dev',
+    abrir: 'Abrir a Zen-Pas, el asistente',
+    cerrar: 'Cerrar a Zen-Pas',
     ayudaMover: 'Arrástrelo o use las flechas para moverlo; Esc cierra el panel',
     soloLectura:
-      'Solo lectura: Lobo consulta el manual y el estado de la app, pero no cambia ni ejecuta nada.',
-    conversacion: 'Conversación con Lobo',
+      'Solo lectura: Zen-Pas consulta el manual y el estado de la app, pero no cambia ni ejecuta nada.',
+    conversacion: 'Conversación con Zen-Pas',
     vacio:
       'Pregúnteme sobre WolfCore Dev: servicios, proyectos, bases de datos, túneles, IA… Si no tiene que ver con la app, no responderé.',
     rechazo: 'Solo puedo ayudarle con WolfCore Dev. Pruebe con una pregunta sobre la app.',
@@ -7916,14 +7916,14 @@ export const es = {
     fuentes: 'Fuentes del manual',
     viaLocal: (modelo: string) => `Respondió ${modelo} en este equipo`,
     viaNube: (nombre: string) => `Respondió ${nombre} (la pregunta salió del equipo)`,
-    pensando: 'Lobo está buscando en el manual…',
+    pensando: 'Zen-Pas está buscando en el manual…',
     dondeSeProcesa: 'Dónde se procesa',
     local: 'En este equipo (Ollama)',
     saleDelEquipo: 'sale del equipo',
     sinModeloLocal:
       'Ollama no tiene ningún modelo instalado: instale uno en IA › Modelos locales o elija un proveedor de la nube.',
     avisoNube: (nombre: string) =>
-      `Su pregunta, algunos fragmentos del manual y un resumen del estado sin nombres saldrán de este equipo hacia ${nombre}. Lobo nunca envía claves ni archivos .env.`,
+      `Su pregunta, algunos fragmentos del manual y un resumen del estado sin nombres saldrán de este equipo hacia ${nombre}. Zen-Pas nunca envía claves ni archivos .env.`,
     aceptoNube: 'Entiendo que mi pregunta sale de este equipo',
     pregunta: 'Su pregunta',
     ejemplo: 'Por ejemplo: ¿cómo creo una base de datos?',
@@ -8461,8 +8461,8 @@ export const es = {
     capitulos: 'Capítulos',
     resultados: (n: number) => (n === 1 ? '1 resultado' : `${n} resultados`),
     sinResultados: (q: string) =>
-      `No encontramos «${q}» en el manual. Pruebe con otras palabras o pregúntele a Lobo.`,
-    preguntarLobo: 'Preguntarle a Lobo',
+      `No encontramos «${q}» en el manual. Pruebe con otras palabras o pregúntele a Zen-Pas.`,
+    preguntarLobo: 'Preguntarle a Zen-Pas',
     soloEspanol: 'El manual solo está disponible en español por ahora.',
     masEnManual: 'Más en el manual →',
     capituloNoExiste: 'Ese capítulo no existe. Elija uno de la lista.',
