@@ -34,6 +34,7 @@ const ZSHRC = [
 let raiz: string;
 let lista: ResultadoWsl;
 let salidaSonda: string;
+let modoArchivo: string;
 let ejecutar: ReturnType<typeof vi.fn<DepsPromptWsl['ejecutar']>>;
 let svc: PromptWsl;
 
@@ -56,12 +57,17 @@ async function crearUsuario(u = 'johan', conOmz = true): Promise<void> {
 beforeEach(async () => {
   raiz = await carpetaTemporal('pel-wsl-');
   lista = LISTA;
-  salidaSonda = 'johan\nzsh\nbash\ngit\ncurl\n';
-  // args[3] es el programa que corre dentro de la distro: `sh` es la sonda, `bash` el instalador.
-  ejecutar = vi.fn<DepsPromptWsl['ejecutar']>(async (_a, args) => ({
-    codigo: 0,
-    salida: args[3] === 'sh' ? salidaSonda : 'ok',
-  }));
+  salidaSonda = 'johan\nzsh\nbash\ngit\n';
+  modoArchivo = '600';
+  // args[5] es el comando que corre dentro de la distro: usuario, modo, chmod, instalador o sonda.
+  ejecutar = vi.fn<DepsPromptWsl['ejecutar']>(async (_a, args) => {
+    const c = args[5] ?? '';
+    if (esInstalador(args)) return { codigo: 0, salida: 'ok' };
+    if (c === 'id -un') return { codigo: 0, salida: 'johan\n' };
+    if (c.startsWith('stat ')) return { codigo: 0, salida: `${modoArchivo}\n` };
+    if (c.startsWith('chmod ')) return { codigo: 0, salida: '' };
+    return { codigo: 0, salida: salidaSonda };
+  });
   svc = new PromptWsl({
     listar: async () => lista,
     raiz: (d) => path.join(raiz, d),
@@ -216,7 +222,7 @@ describe('instalar el framework (clon de un commit fijado dentro de la distribuc
   });
 
   it('faltan programas (zsh, git): lo dice y no ejecuta el instalador', async () => {
-    salidaSonda = 'johan\nbash\ncurl\n';
+    salidaSonda = 'johan\nbash\n';
     await expect(svc.instalar('ohmyzsh', 'Ubuntu', true)).rejects.toMatchObject({
       codigo: 'herramientas.wsl_faltan_requisitos',
       datos: { faltan: 'zsh, git' },
@@ -318,6 +324,110 @@ describe('tema en ~/.zshrc con el patrón de archivos ajenos', () => {
     expect(d.despues).toContain('ZSH_THEME="ys"');
     await svc.deshacer('Ubuntu', 'johan', 'ohmyzsh', d.huellaBase, d.huella, true);
     expect(await readFile(q.ruta, 'utf8')).toContain('ZSH_THEME="ys"');
+  });
+
+  it('solo el usuario predeterminado: el de otra persona de la distribución se rechaza sin escribir', async () => {
+    await crearUsuario('maria');
+    for (const f of [
+      () => svc.vistaTema('Ubuntu', 'maria', 'ohmyzsh', 'agnoster'),
+      () => svc.temas('Ubuntu', 'maria', 'ohmyzsh'),
+      () => svc.aplicarTema('Ubuntu', 'maria', 'ohmyzsh', 'agnoster', 'a', 'b', true),
+      () => svc.deshacer('Ubuntu', 'maria', 'ohmyzsh', 'a', 'b', true),
+    ]) {
+      await expect(f()).rejects.toMatchObject({ codigo: 'ia.argumento_invalido' });
+    }
+    expect(await readFile(path.join(home('maria'), '.zshrc'), 'utf8')).toBe(ZSHRC);
+    // Si la sonda no dice quién es, tampoco se escribe.
+    ejecutar.mockImplementation(async () => ({ codigo: 1, salida: '' }));
+    const otro = new PromptWsl({
+      listar: async () => lista,
+      raiz: (d) => path.join(raiz, d),
+      ejecutar,
+    });
+    await expect(otro.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'ys')).rejects.toMatchObject({
+      codigo: 'ia.argumento_invalido',
+    });
+  });
+
+  it('lee el modo del archivo antes de escribir y lo devuelve después con un comando constante', async () => {
+    modoArchivo = '600';
+    const pasos: string[] = [];
+    const base = ejecutar.getMockImplementation()!;
+    ejecutar.mockImplementation(async (a, args, p) => {
+      pasos.push(args[5] ?? '');
+      return base(a, args, p);
+    });
+    const dentro = new PromptWsl({
+      listar: async () => lista,
+      raiz: (d) => path.join(raiz, d),
+      ejecutar,
+      ganchos: { antesDeReemplazar: async () => void pasos.push('<escribe>') },
+    });
+    const v = await dentro.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'ys');
+    pasos.length = 0;
+    const r = await dentro.aplicarTema(
+      'Ubuntu',
+      'johan',
+      'ohmyzsh',
+      'ys',
+      v.huellaBase,
+      v.huella,
+      true,
+    );
+    expect(r.modo).toBe('restaurado');
+    expect(pasos.filter((p) => p !== 'id -un')).toEqual([
+      'stat -c %a ~/.zshrc',
+      '<escribe>',
+      'chmod 600 ~/.zshrc',
+    ]);
+    const chmod = ejecutar.mock.calls.find((c) => (c[1][5] ?? '').startsWith('chmod'))!;
+    expect(chmod[0]).toBe(WSL_EXE);
+    expect(chmod[1]).toEqual(['-d', 'Ubuntu', '--exec', 'sh', '-c', 'chmod 600 ~/.zshrc']);
+  });
+
+  it('un modo que no son 3 o 4 cifras octales no se usa; sin cambio o si falla, no rompe la escritura', async () => {
+    for (const malo of ['600; calc', '$(x)', '99', '12345', '']) {
+      modoArchivo = malo;
+      const v = await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'ys');
+      const r = await svc.aplicarTema(
+        'Ubuntu',
+        'johan',
+        'ohmyzsh',
+        'ys',
+        v.huellaBase,
+        v.huella,
+        true,
+      );
+      expect(r).toMatchObject({ cambiado: true, modo: 'no-aplica' });
+      await svc.aplicarTema(
+        'Ubuntu',
+        'johan',
+        'ohmyzsh',
+        null,
+        (await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', null)).huellaBase,
+        (await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', null)).huella,
+        true,
+      );
+    }
+    expect(ejecutar.mock.calls.some((c) => (c[1][5] ?? '').startsWith('chmod'))).toBe(false);
+    // chmod que falla: el archivo ya está escrito y se avisa.
+    modoArchivo = '640';
+    const base = ejecutar.getMockImplementation()!;
+    ejecutar.mockImplementation(async (a, args, p) =>
+      (args[5] ?? '').startsWith('chmod') ? { codigo: 1, salida: '' } : base(a, args, p),
+    );
+    const v = await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster');
+    const r = await svc.aplicarTema(
+      'Ubuntu',
+      'johan',
+      'ohmyzsh',
+      'agnoster',
+      v.huellaBase,
+      v.huella,
+      true,
+    );
+    expect(r).toMatchObject({ cambiado: true, modo: 'no-restaurado' });
+    expect(await readFile(v.ruta, 'utf8')).toBe(v.despues);
   });
 
   it('Deshacer toca solo el bloque: lo que se cambió fuera después se conserva', async () => {

@@ -66,8 +66,16 @@ const faltan = computed(() => {
 });
 const comandosFaltan = computed(() => guiaPrompt('linux', programa.value)?.requisitos ?? []);
 const opcionesTema = computed(() => temas.value.map((x) => ({ label: x, value: x })));
+// Solo el usuario predeterminado de la distribución: el núcleo no escribe en el de otra persona.
+const usuariosEditables = computed(() => {
+  const det = detalle.value;
+  if (!det) return [];
+  return det.predeterminado
+    ? det.usuarios.filter((u) => u.nombre === det.predeterminado)
+    : det.usuarios;
+});
 const opcionesUsuario = computed(() =>
-  (detalle.value?.usuarios ?? []).map((u) => ({ label: u.nombre, value: u.nombre })),
+  usuariosEditables.value.map((u) => ({ label: u.nombre, value: u.nombre })),
 );
 const opcionesDistro = computed(() =>
   (estado.value?.distros ?? []).map((d) => ({
@@ -94,10 +102,8 @@ async function cargarDetalle(): Promise<void> {
   const det = await ejecutar('wsl-detalle', () => api().herramientas.promptWslDetalle(d));
   if (!det || distro.value !== d) return;
   detalle.value = det;
-  if (!det.usuarios.some((u) => u.nombre === usuario.value)) {
-    usuario.value =
-      (det.usuarios.find((u) => u.nombre === det.predeterminado) ?? det.usuarios[0])?.nombre ??
-      null;
+  if (!usuariosEditables.value.some((u) => u.nombre === usuario.value)) {
+    usuario.value = usuariosEditables.value[0]?.nombre ?? null;
     propuesto = false;
   }
   if (!propuesto) {

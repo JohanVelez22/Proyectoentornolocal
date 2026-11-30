@@ -116,6 +116,9 @@ const COMANDO_SONDA =
 
 const NOMBRE_USUARIO = /^[A-Za-z_][A-Za-z0-9._-]{0,31}$/;
 const PLAZO_SONDA_MS = 20_000;
+/** Usuario con el que `wsl.exe` entra en la distribución (el mismo para el que `~` vale). */
+const COMANDO_USUARIO = 'id -un';
+const MODO_ARCHIVO = /^[0-7]{3,4}$/;
 const PLAZO_INSTALACION_MS = 10 * 60_000;
 
 interface ConfPrograma {
@@ -191,6 +194,11 @@ export interface ResultadoInstalarWsl {
   salida: string;
 }
 
+/** Qué pasó con los permisos del archivo tras escribirlo (ver `PromptWsl.escribirConservandoModo`). */
+export type ModoWsl = 'restaurado' | 'no-restaurado' | 'no-aplica';
+
+export type ResultadoEscrituraWsl = { respaldo: string | null; cambiado: boolean; modo: ModoWsl };
+
 export interface VistaTemaWsl extends VistaAjena {
   distro: string;
   usuario: string;
@@ -234,6 +242,7 @@ function limpiarSalida(t: string): string {
 
 export class PromptWsl {
   private instalando = false;
+  private readonly predeterminados = new Map<string, { usuario: string | null; hasta: number }>();
 
   constructor(private readonly d: DepsPromptWsl) {}
 
@@ -282,7 +291,70 @@ export class PromptWsl {
       throw argumentoInvalido('usuario');
     }
     if (!(await this.nombresUsuario(distro)).includes(usuario)) throw argumentoInvalido('usuario');
+    // Solo el usuario predeterminado: es con quien `wsl.exe` entra (para devolver los permisos del
+    // archivo) y a quien WSL atribuye lo que se escribe por `\\wsl.localhost`. El de otra persona
+    // de la misma distribución no se toca.
+    if ((await this.predeterminado(distro)) !== usuario) throw argumentoInvalido('usuario');
     return usuario;
+  }
+
+  /** Usuario predeterminado según la distribución (sonda constante; se recuerda un minuto). */
+  private async predeterminado(distro: string): Promise<string | null> {
+    const ahora = (this.d.ahora?.() ?? new Date()).getTime();
+    const previo = this.predeterminados.get(distro);
+    if (previo && ahora < previo.hasta) return previo.usuario;
+    const { ruta } = await this.distro(distro);
+    let usuario: string | null = null;
+    try {
+      const r = await this.d.ejecutar(ruta, argsWsl(distro, COMANDO_USUARIO), PLAZO_SONDA_MS);
+      const primero = (r.salida.split(/\r?\n/)[0] ?? '').trim();
+      if (r.codigo === 0 && NOMBRE_USUARIO.test(primero)) usuario = primero;
+    } catch {
+      /* sin sonda: no se puede escribir (no se sabe quién es) */
+    }
+    this.predeterminados.set(distro, { usuario, hasta: ahora + 60_000 });
+    return usuario;
+  }
+
+  /**
+   * Los archivos creados por `\\wsl.localhost` salen con los permisos por omisión, no con los del
+   * original (un `.bashrc` privado, 600, pasaría a 644). Por eso: antes de escribir se lee el modo
+   * con un comando constante (`stat -c %a ~/<archivo>`, dentro de la distribución como su usuario
+   * predeterminado) y, tras escribir, se devuelve con otro (`chmod <modo> ~/<archivo>`). El nombre
+   * del archivo sale de la lista cerrada (`.zshrc` / `.bashrc`) y el modo solo vale si son 3 o 4
+   * cifras octales. Si no se pudo leer o devolver, la escritura ya hecha no se deshace: se avisa
+   * con `modo: 'no-restaurado'` (el contenido es el de la vista previa y se puede deshacer).
+   */
+  private async escribirConservandoModo(
+    o: Awaited<ReturnType<PromptWsl['objetivo']>>,
+    escribir: () => Promise<{ respaldo: string | null; cambiado: boolean }>,
+  ): Promise<ResultadoEscrituraWsl> {
+    const { ruta } = await this.distro(o.distro);
+    const rc = PROGRAMA[o.programa].rc;
+    let modo: string | null = null;
+    try {
+      const r = await this.d.ejecutar(
+        ruta,
+        argsWsl(o.distro, `stat -c %a ~/${rc}`),
+        PLAZO_SONDA_MS,
+      );
+      const t = (r.salida.split(/\r?\n/)[0] ?? '').trim();
+      if (r.codigo === 0 && MODO_ARCHIVO.test(t)) modo = t;
+    } catch {
+      /* sin modo previo */
+    }
+    const res = await escribir();
+    if (!res.cambiado || modo === null) return { ...res, modo: 'no-aplica' };
+    try {
+      const r = await this.d.ejecutar(
+        ruta,
+        argsWsl(o.distro, `chmod ${modo} ~/${rc}`),
+        PLAZO_SONDA_MS,
+      );
+      return { ...res, modo: r.codigo === 0 ? 'restaurado' : 'no-restaurado' };
+    } catch {
+      return { ...res, modo: 'no-restaurado' };
+    }
   }
 
   private carpetaUsuario(distro: string, usuario: string): string {
@@ -514,7 +586,7 @@ export class PromptWsl {
     huellaBase: string,
     huella: string,
     confirmado: unknown,
-  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+  ): Promise<ResultadoEscrituraWsl> {
     if (confirmado !== true) {
       throw new ErrorWolf(
         'herramientas.config_sin_confirmar',
@@ -522,11 +594,14 @@ export class PromptWsl {
       );
     }
     const o = await this.objetivo(nombre, usuario, programa);
-    return aplicarAjeno(
-      o.ruta,
-      await this.calcular(o, tema),
-      { ...this.opciones(o.home), huellaBase, huella },
-      this.d.ganchos,
+    const calculo = await this.calcular(o, tema);
+    return this.escribirConservandoModo(o, () =>
+      aplicarAjeno(
+        o.ruta,
+        calculo,
+        { ...this.opciones(o.home), huellaBase, huella },
+        this.d.ganchos,
+      ),
     );
   }
 
@@ -548,7 +623,7 @@ export class PromptWsl {
     huellaBase: string,
     huella: string,
     confirmado: unknown,
-  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+  ): Promise<ResultadoEscrituraWsl> {
     if (confirmado !== true) {
       throw new ErrorWolf(
         'herramientas.config_sin_confirmar',
@@ -556,11 +631,13 @@ export class PromptWsl {
       );
     }
     const o = await this.objetivo(nombre, usuario, programa);
-    return aplicarAjeno(
-      o.ruta,
-      async (actual) => this.calcularDeshacer(o, (await ultimaCopiaAjena(o.ruta)).texto)(actual),
-      { ...this.opciones(o.home), huellaBase, huella },
-      this.d.ganchos,
+    return this.escribirConservandoModo(o, () =>
+      aplicarAjeno(
+        o.ruta,
+        async (actual) => this.calcularDeshacer(o, (await ultimaCopiaAjena(o.ruta)).texto)(actual),
+        { ...this.opciones(o.home), huellaBase, huella },
+        this.d.ganchos,
+      ),
     );
   }
 }
