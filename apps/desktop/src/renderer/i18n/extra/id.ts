@@ -3202,4 +3202,24 @@ export const idExtra: TextosParciales = {
     instalar: 'Pasang satu? (AI › Lokal)',
     buscar: 'Cari lagi',
   },
+  acercaDe: {
+    queEs:
+      'WolfCore Dev mengelola lingkungan pengembangan lokal Anda di Windows: layanan, situs .test dengan HTTPS, basis data, terowongan, alat, dan AI, semuanya dalam satu aplikasi.',
+    incluyeTitulo: 'Isinya',
+    incluye:
+      'Layanan (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), proyek dengan resep dan situs .test, terowongan, surel uji, alat (konverter, editor, tangkapan layar, klien HTTP), AI lokal dan cloud, Doctor, kesehatan disk, dan 16 bahasa.',
+    licenciaPrograma: 'WolfCore Dev didistribusikan dengan lisensi MIT.',
+    notasTitulo: (v: string) => `Yang baru di versi ${v}`,
+    sinNotas: 'Versi ini tidak punya catatan.',
+    anteriores: 'Versi sebelumnya',
+    creditosTitulo: 'Kredit dan lisensi pihak ketiga',
+    creditosTexto:
+      'WolfCore Dev dibangun di atas perangkat lunak bebas. Daftar ini dibuat dari dependensi produksi yang disertakan dalam aplikasi, lengkap dengan lisensinya.',
+    verLicencias: (n: number) => `Tampilkan ${n} dependensi`,
+    ocultarLicencias: 'Sembunyikan daftar',
+    buscarLicencia: 'Cari dependensi…',
+    sinCoincidencias: 'Tidak ada yang cocok.',
+    abrirManual: 'Buka manual',
+    abrirRepositorio: 'Repositori dan rilis',
+  },
 };

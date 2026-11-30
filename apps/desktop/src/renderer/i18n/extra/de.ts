@@ -3346,4 +3346,24 @@ export const deExtra: TextosParciales = {
     instalar: 'Eines installieren? (KI › Lokal)',
     buscar: 'Erneut suchen',
   },
+  acercaDe: {
+    queEs:
+      'WolfCore Dev verwaltet Ihre lokale Entwicklungsumgebung unter Windows: Dienste, .test-Sites mit HTTPS, Datenbanken, Tunnel, Werkzeuge und KI, alles in einer App.',
+    incluyeTitulo: 'Was enthalten ist',
+    incluye:
+      'Dienste (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), Projekte mit Rezept und .test-Sites, Tunnel, Test-Mail, Werkzeuge (Konverter, Editor, Screenshots, HTTP-Client), lokale und Cloud-KI, Doctor, Festplattenzustand und 16 Sprachen.',
+    licenciaPrograma: 'WolfCore Dev wird unter der MIT-Lizenz verteilt.',
+    notasTitulo: (v: string) => `Neu in Version ${v}`,
+    sinNotas: 'Diese Version hat keine Hinweise.',
+    anteriores: 'Frühere Versionen',
+    creditosTitulo: 'Danksagungen und Drittanbieter-Lizenzen',
+    creditosTexto:
+      'WolfCore Dev baut auf freier Software auf. Diese Liste wird aus den Produktionsabhängigkeiten erzeugt, die in der App enthalten sind, jeweils mit ihrer Lizenz.',
+    verLicencias: (n: number) => `Alle ${n} Abhängigkeiten anzeigen`,
+    ocultarLicencias: 'Liste ausblenden',
+    buscarLicencia: 'Abhängigkeit suchen…',
+    sinCoincidencias: 'Keine Treffer.',
+    abrirManual: 'Handbuch öffnen',
+    abrirRepositorio: 'Repository und Versionen',
+  },
 };

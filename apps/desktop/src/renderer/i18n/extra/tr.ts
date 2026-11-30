@@ -3189,4 +3189,24 @@ export const trExtra: TextosParciales = {
     instalar: 'Biri yüklensin mi? (YZ › Yerel)',
     buscar: 'Yeniden ara',
   },
+  acercaDe: {
+    queEs:
+      "WolfCore Dev, Windows'taki yerel geliştirme ortamınızı yönetir: hizmetler, HTTPS'li .test siteleri, veritabanları, tüneller, araçlar ve yapay zekâ, hepsi tek uygulamada.",
+    incluyeTitulo: 'Neler içerir',
+    incluye:
+      'Hizmetler (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), tarifli projeler ve .test siteleri, tüneller, test postası, araçlar (dönüştürücü, düzenleyici, ekran görüntüsü, HTTP istemcisi), yerel ve bulut yapay zekâ, Doctor, disk sağlığı ve 16 dil.',
+    licenciaPrograma: 'WolfCore Dev, MIT lisansı altında dağıtılır.',
+    notasTitulo: (v: string) => `${v} sürümündeki yenilikler`,
+    sinNotas: 'Bu sürümün notu yok.',
+    anteriores: 'Önceki sürümler',
+    creditosTitulo: 'Teşekkürler ve üçüncü taraf lisansları',
+    creditosTexto:
+      'WolfCore Dev özgür yazılımlara dayanır. Bu liste, uygulamayla gelen üretim bağımlılıklarından ve her birinin lisansından oluşturulur.',
+    verLicencias: (n: number) => `${n} bağımlılığın tümünü göster`,
+    ocultarLicencias: 'Listeyi gizle',
+    buscarLicencia: 'Bağımlılık ara…',
+    sinCoincidencias: 'Eşleşme yok.',
+    abrirManual: 'Kılavuzu aç',
+    abrirRepositorio: 'Depo ve sürümler',
+  },
 };

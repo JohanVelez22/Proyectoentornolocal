@@ -1,0 +1,3068 @@
+[
+  {
+    "n": "Electron",
+    "v": "45.3.3",
+    "l": "MIT",
+    "u": "https://www.electronjs.org"
+  },
+  {
+    "n": "Chromium",
+    "v": "",
+    "l": "BSD-3-Clause",
+    "u": "https://www.chromium.org"
+  },
+  {
+    "n": "Node.js",
+    "v": "",
+    "l": "MIT",
+    "u": "https://nodejs.org"
+  },
+  {
+    "n": "@babel/helper-string-parser",
+    "v": "8.1.2",
+    "l": "MIT",
+    "u": "https://babel.dev/docs/en/next/babel-helper-string-parser"
+  },
+  {
+    "n": "@babel/helper-string-parser",
+    "v": "7.29.14",
+    "l": "MIT",
+    "u": "https://babel.dev/docs/en/next/babel-helper-string-parser"
+  },
+  {
+    "n": "@babel/helper-validator-identifier",
+    "v": "8.0.6",
+    "l": "MIT",
+    "u": "https://github.com/babel/babel"
+  },
+  {
+    "n": "@babel/helper-validator-identifier",
+    "v": "7.29.7",
+    "l": "MIT",
+    "u": "https://github.com/babel/babel"
+  },
+  {
+    "n": "@babel/parser",
+    "v": "8.1.2",
+    "l": "MIT",
+    "u": "https://babel.dev/docs/en/next/babel-parser"
+  },
+  {
+    "n": "@babel/parser",
+    "v": "7.29.14",
+    "l": "MIT",
+    "u": "https://babel.dev/docs/en/next/babel-parser"
+  },
+  {
+    "n": "@babel/types",
+    "v": "8.1.2",
+    "l": "MIT",
+    "u": "https://babel.dev/docs/en/next/babel-types"
+  },
+  {
+    "n": "@babel/types",
+    "v": "7.29.14",
+    "l": "MIT",
+    "u": "https://babel.dev/docs/en/next/babel-types"
+  },
+  {
+    "n": "@codemirror/autocomplete",
+    "v": "6.20.4",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/codemirror/autocomplete"
+  },
+  {
+    "n": "@codemirror/commands",
+    "v": "6.11.2",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/codemirror/commands"
+  },
+  {
+    "n": "@codemirror/lang-css",
+    "v": "6.3.1",
+    "l": "MIT",
+    "u": "https://github.com/codemirror/lang-css"
+  },
+  {
+    "n": "@codemirror/lang-html",
+    "v": "6.4.12",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/codemirror/lang-html"
+  },
+  {
+    "n": "@codemirror/lang-javascript",
+    "v": "6.2.5",
+    "l": "MIT",
+    "u": "https://github.com/codemirror/lang-javascript"
+  },
+  {
+    "n": "@codemirror/lang-json",
+    "v": "6.0.2",
+    "l": "MIT",
+    "u": "https://github.com/codemirror/lang-json"
+  },
+  {
+    "n": "@codemirror/lang-markdown",
+    "v": "6.5.2",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/codemirror/lang-markdown"
+  },
+  {
+    "n": "@codemirror/lang-php",
+    "v": "6.0.2",
+    "l": "MIT",
+    "u": "https://github.com/codemirror/lang-php"
+  },
+  {
+    "n": "@codemirror/lang-python",
+    "v": "6.2.1",
+    "l": "MIT",
+    "u": "https://github.com/codemirror/lang-python"
+  },
+  {
+    "n": "@codemirror/lang-sql",
+    "v": "6.10.0",
+    "l": "MIT",
+    "u": "https://github.com/codemirror/lang-sql"
+  },
+  {
+    "n": "@codemirror/lang-yaml",
+    "v": "6.1.3",
+    "l": "MIT",
+    "u": "https://github.com/codemirror/lang-yaml"
+  },
+  {
+    "n": "@codemirror/language",
+    "v": "6.13.1",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/codemirror/language"
+  },
+  {
+    "n": "@codemirror/lint",
+    "v": "6.9.8",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/codemirror/lint"
+  },
+  {
+    "n": "@codemirror/search",
+    "v": "6.7.3",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/codemirror/search"
+  },
+  {
+    "n": "@codemirror/state",
+    "v": "6.7.6",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/codemirror/state"
+  },
+  {
+    "n": "@codemirror/streamparser",
+    "v": "6.0.0",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/codemirror/streamparser"
+  },
+  {
+    "n": "@codemirror/view",
+    "v": "6.44.1",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/codemirror/view"
+  },
+  {
+    "n": "@css-render/plugin-bem",
+    "v": "0.15.14",
+    "l": "MIT",
+    "u": "https://github.com/07akioni/css-render"
+  },
+  {
+    "n": "@css-render/vue3-ssr",
+    "v": "0.15.14",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "@dagrejs/dagre",
+    "v": "3.1.3",
+    "l": "MIT",
+    "u": "https://github.com/dagrejs/dagre"
+  },
+  {
+    "n": "@dagrejs/graphlib",
+    "v": "4.0.6",
+    "l": "MIT",
+    "u": "https://github.com/dagrejs/graphlib"
+  },
+  {
+    "n": "@emotion/hash",
+    "v": "0.8.0",
+    "l": "MIT",
+    "u": "https://github.com/emotion-js/emotion/tree/master/packages/hash"
+  },
+  {
+    "n": "@fast-csv/format",
+    "v": "4.3.5",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "@fast-csv/parse",
+    "v": "4.3.6",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "@hono/node-server",
+    "v": "2.1.9",
+    "l": "MIT",
+    "u": "https://github.com/honojs/node-server"
+  },
+  {
+    "n": "@jridgewell/gen-mapping",
+    "v": "0.3.13",
+    "l": "MIT",
+    "u": "https://github.com/jridgewell/sourcemaps/tree/main/packages/gen-mapping"
+  },
+  {
+    "n": "@jridgewell/remapping",
+    "v": "2.3.5",
+    "l": "MIT",
+    "u": "https://github.com/jridgewell/sourcemaps/tree/main/packages/remapping"
+  },
+  {
+    "n": "@jridgewell/resolve-uri",
+    "v": "3.1.3",
+    "l": "MIT",
+    "u": "https://github.com/jridgewell/resolve-uri"
+  },
+  {
+    "n": "@jridgewell/sourcemap-codec",
+    "v": "1.6.0",
+    "l": "MIT",
+    "u": "https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec"
+  },
+  {
+    "n": "@jridgewell/trace-mapping",
+    "v": "0.3.31",
+    "l": "MIT",
+    "u": "https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping"
+  },
+  {
+    "n": "@juggle/resize-observer",
+    "v": "3.4.0",
+    "l": "Apache-2.0",
+    "u": "https://juggle.studio/resize-observer/"
+  },
+  {
+    "n": "@lezer/common",
+    "v": "1.5.7",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/lezer/common"
+  },
+  {
+    "n": "@lezer/css",
+    "v": "1.3.9",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/lezer/css"
+  },
+  {
+    "n": "@lezer/highlight",
+    "v": "1.2.5",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/lezer/highlight"
+  },
+  {
+    "n": "@lezer/html",
+    "v": "1.3.13",
+    "l": "MIT",
+    "u": "https://github.com/lezer-parser/html"
+  },
+  {
+    "n": "@lezer/javascript",
+    "v": "1.5.7",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/lezer/javascript"
+  },
+  {
+    "n": "@lezer/json",
+    "v": "1.0.3",
+    "l": "MIT",
+    "u": "https://github.com/lezer-parser/json"
+  },
+  {
+    "n": "@lezer/lr",
+    "v": "1.4.13",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/lezer/lr"
+  },
+  {
+    "n": "@lezer/markdown",
+    "v": "1.8.2",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/lezer/markdown"
+  },
+  {
+    "n": "@lezer/php",
+    "v": "1.0.6",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/lezer/php"
+  },
+  {
+    "n": "@lezer/python",
+    "v": "1.1.20",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/lezer/python"
+  },
+  {
+    "n": "@lezer/yaml",
+    "v": "1.0.4",
+    "l": "MIT",
+    "u": "https://github.com/lezer-parser/yaml"
+  },
+  {
+    "n": "@marijn/find-cluster-break",
+    "v": "1.0.4",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/marijn/find-cluster-break"
+  },
+  {
+    "n": "@modelcontextprotocol/sdk",
+    "v": "1.32.2",
+    "l": "MIT",
+    "u": "https://modelcontextprotocol.io"
+  },
+  {
+    "n": "@napi-rs/canvas",
+    "v": "1.2.1",
+    "l": "MIT",
+    "u": "https://github.com/Brooooooklyn/canvas"
+  },
+  {
+    "n": "@napi-rs/canvas-win32-x64-msvc",
+    "v": "1.2.1",
+    "l": "MIT",
+    "u": "https://github.com/Brooooooklyn/canvas"
+  },
+  {
+    "n": "@pdf-lib/standard-fonts",
+    "v": "1.0.0",
+    "l": "MIT",
+    "u": "https://github.com/Hopding/standard-fonts"
+  },
+  {
+    "n": "@pdf-lib/upng",
+    "v": "1.0.1",
+    "l": "MIT",
+    "u": "https://github.com/Hopding/upng"
+  },
+  {
+    "n": "@rolldown/pluginutils",
+    "v": "1.1.1",
+    "l": "MIT",
+    "u": "https://github.com/rolldown/plugins/tree/main/packages/pluginutils#readme"
+  },
+  {
+    "n": "@types/estree",
+    "v": "1.0.10",
+    "l": "MIT",
+    "u": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree"
+  },
+  {
+    "n": "@types/lodash",
+    "v": "4.17.27",
+    "l": "MIT",
+    "u": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/lodash"
+  },
+  {
+    "n": "@types/lodash-es",
+    "v": "4.17.12",
+    "l": "MIT",
+    "u": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/lodash-es"
+  },
+  {
+    "n": "@types/node",
+    "v": "14.18.63",
+    "l": "MIT",
+    "u": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node"
+  },
+  {
+    "n": "@types/web-bluetooth",
+    "v": "0.0.20",
+    "l": "MIT",
+    "u": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/web-bluetooth"
+  },
+  {
+    "n": "@vicons/ionicons5",
+    "v": "0.13.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "@vue-flow/core",
+    "v": "1.48.2",
+    "l": "MIT",
+    "u": "https://vueflow.dev"
+  },
+  {
+    "n": "@vue-macros/common",
+    "v": "3.1.4",
+    "l": "MIT",
+    "u": "https://vue-macros.dev"
+  },
+  {
+    "n": "@vue/compiler-core",
+    "v": "3.5.45",
+    "l": "MIT",
+    "u": "https://github.com/vuejs/core/tree/main/packages/compiler-core#readme"
+  },
+  {
+    "n": "@vue/compiler-dom",
+    "v": "3.5.45",
+    "l": "MIT",
+    "u": "https://github.com/vuejs/core/tree/main/packages/compiler-dom#readme"
+  },
+  {
+    "n": "@vue/compiler-sfc",
+    "v": "3.5.45",
+    "l": "MIT",
+    "u": "https://github.com/vuejs/core/tree/main/packages/compiler-sfc#readme"
+  },
+  {
+    "n": "@vue/compiler-ssr",
+    "v": "3.5.45",
+    "l": "MIT",
+    "u": "https://github.com/vuejs/core/tree/main/packages/compiler-ssr#readme"
+  },
+  {
+    "n": "@vue/devtools-api",
+    "v": "8.2.1",
+    "l": "MIT",
+    "u": "https://github.com/vuejs/devtools"
+  },
+  {
+    "n": "@vue/devtools-kit",
+    "v": "8.2.1",
+    "l": "MIT",
+    "u": "https://github.com/vuejs/devtools"
+  },
+  {
+    "n": "@vue/devtools-shared",
+    "v": "8.2.1",
+    "l": "MIT",
+    "u": "https://github.com/vuejs/devtools"
+  },
+  {
+    "n": "@vue/reactivity",
+    "v": "3.5.45",
+    "l": "MIT",
+    "u": "https://github.com/vuejs/core/tree/main/packages/reactivity#readme"
+  },
+  {
+    "n": "@vue/runtime-core",
+    "v": "3.5.45",
+    "l": "MIT",
+    "u": "https://github.com/vuejs/core/tree/main/packages/runtime-core#readme"
+  },
+  {
+    "n": "@vue/runtime-dom",
+    "v": "3.5.45",
+    "l": "MIT",
+    "u": "https://github.com/vuejs/core/tree/main/packages/runtime-dom#readme"
+  },
+  {
+    "n": "@vue/server-renderer",
+    "v": "3.5.45",
+    "l": "MIT",
+    "u": "https://github.com/vuejs/core/tree/main/packages/server-renderer#readme"
+  },
+  {
+    "n": "@vue/shared",
+    "v": "3.5.45",
+    "l": "MIT",
+    "u": "https://github.com/vuejs/core/tree/main/packages/shared#readme"
+  },
+  {
+    "n": "@vueuse/core",
+    "v": "10.11.1",
+    "l": "MIT",
+    "u": "https://github.com/vueuse/vueuse#readme"
+  },
+  {
+    "n": "@vueuse/metadata",
+    "v": "10.11.1",
+    "l": "MIT",
+    "u": "https://github.com/vueuse/vueuse/tree/main/packages/metadata#readme"
+  },
+  {
+    "n": "@vueuse/shared",
+    "v": "10.11.1",
+    "l": "MIT",
+    "u": "https://github.com/vueuse/vueuse/tree/main/packages/shared#readme"
+  },
+  {
+    "n": "@xmldom/xmldom",
+    "v": "0.8.15",
+    "l": "MIT",
+    "u": "https://github.com/xmldom/xmldom"
+  },
+  {
+    "n": "@zxcvbn-ts/core",
+    "v": "4.3.0",
+    "l": "MIT",
+    "u": "https://github.com/zxcvbn-ts/zxcvbn"
+  },
+  {
+    "n": "@zxcvbn-ts/dictionary-compression",
+    "v": "3.0.1",
+    "l": "MIT",
+    "u": "https://github.com/zxcvbn-ts/dictionary-compression"
+  },
+  {
+    "n": "@zxcvbn-ts/language-common",
+    "v": "4.2.0",
+    "l": "MIT",
+    "u": "https://github.com/zxcvbn-ts/zxcvbn"
+  },
+  {
+    "n": "accepts",
+    "v": "2.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "acorn",
+    "v": "8.19.0",
+    "l": "MIT",
+    "u": "https://github.com/acornjs/acorn"
+  },
+  {
+    "n": "ajv",
+    "v": "8.20.0",
+    "l": "MIT",
+    "u": "https://ajv.js.org"
+  },
+  {
+    "n": "ajv-formats",
+    "v": "3.0.1",
+    "l": "MIT",
+    "u": "https://github.com/ajv-validator/ajv-formats#readme"
+  },
+  {
+    "n": "ansi-regex",
+    "v": "5.0.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "ansi-styles",
+    "v": "4.3.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "archiver",
+    "v": "5.3.2",
+    "l": "MIT",
+    "u": "https://github.com/archiverjs/node-archiver"
+  },
+  {
+    "n": "archiver-utils",
+    "v": "3.0.4",
+    "l": "MIT",
+    "u": "https://github.com/archiverjs/archiver-utils#readme"
+  },
+  {
+    "n": "archiver-utils",
+    "v": "2.1.0",
+    "l": "MIT",
+    "u": "https://github.com/archiverjs/archiver-utils#readme"
+  },
+  {
+    "n": "argparse",
+    "v": "3.0.4",
+    "l": "PSF-2.0",
+    "u": ""
+  },
+  {
+    "n": "argparse",
+    "v": "1.0.10",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "argparse",
+    "v": "2.0.1",
+    "l": "Python-2.0",
+    "u": ""
+  },
+  {
+    "n": "array-buffer-byte-length",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/array-buffer-byte-length#readme"
+  },
+  {
+    "n": "arraybuffer.prototype.slice",
+    "v": "1.0.4",
+    "l": "MIT",
+    "u": "https://github.com/es-shims/ArrayBuffer.prototype.slice#readme"
+  },
+  {
+    "n": "ast-kit",
+    "v": "3.0.1",
+    "l": "MIT",
+    "u": "https://github.com/sxzz/ast-kit#readme"
+  },
+  {
+    "n": "ast-kit",
+    "v": "2.2.0",
+    "l": "MIT",
+    "u": "https://github.com/sxzz/ast-kit#readme"
+  },
+  {
+    "n": "ast-walker-scope",
+    "v": "0.10.0",
+    "l": "MIT",
+    "u": "https://github.com/sxzz/ast-walker-scope#readme"
+  },
+  {
+    "n": "async",
+    "v": "3.2.6",
+    "l": "MIT",
+    "u": "https://caolan.github.io/async/"
+  },
+  {
+    "n": "async-function",
+    "v": "1.0.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/async-function#readme"
+  },
+  {
+    "n": "async-validator",
+    "v": "4.2.5",
+    "l": "MIT",
+    "u": "https://github.com/yiminghe/async-validator"
+  },
+  {
+    "n": "available-typed-arrays",
+    "v": "1.0.7",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/available-typed-arrays#readme"
+  },
+  {
+    "n": "aws-ssl-profiles",
+    "v": "1.1.2",
+    "l": "MIT",
+    "u": "https://github.com/mysqljs/aws-ssl-profiles"
+  },
+  {
+    "n": "balanced-match",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/juliangruber/balanced-match"
+  },
+  {
+    "n": "base64-js",
+    "v": "1.5.1",
+    "l": "MIT",
+    "u": "https://github.com/beatgammit/base64-js"
+  },
+  {
+    "n": "bcryptjs",
+    "v": "3.0.3",
+    "l": "BSD-3-Clause",
+    "u": "https://github.com/dcodeIO/bcrypt.js"
+  },
+  {
+    "n": "big-integer",
+    "v": "1.6.52",
+    "l": "Unlicense",
+    "u": ""
+  },
+  {
+    "n": "binary",
+    "v": "0.3.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "birpc",
+    "v": "2.9.0",
+    "l": "MIT",
+    "u": "https://github.com/antfu-collective/birpc#readme"
+  },
+  {
+    "n": "bl",
+    "v": "4.1.0",
+    "l": "MIT",
+    "u": "https://github.com/rvagg/bl"
+  },
+  {
+    "n": "bluebird",
+    "v": "3.7.2",
+    "l": "MIT",
+    "u": "https://github.com/petkaantonov/bluebird"
+  },
+  {
+    "n": "bluebird",
+    "v": "3.4.7",
+    "l": "MIT",
+    "u": "https://github.com/petkaantonov/bluebird"
+  },
+  {
+    "n": "body-parser",
+    "v": "2.4.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "brace-expansion",
+    "v": "1.1.22",
+    "l": "MIT",
+    "u": "https://github.com/juliangruber/brace-expansion"
+  },
+  {
+    "n": "brace-expansion",
+    "v": "2.1.8",
+    "l": "MIT",
+    "u": "https://github.com/juliangruber/brace-expansion"
+  },
+  {
+    "n": "buffer",
+    "v": "5.7.1",
+    "l": "MIT",
+    "u": "https://github.com/feross/buffer"
+  },
+  {
+    "n": "buffer-crc32",
+    "v": "1.0.0",
+    "l": "MIT",
+    "u": "https://github.com/brianloveswords/buffer-crc32"
+  },
+  {
+    "n": "buffer-crc32",
+    "v": "0.2.13",
+    "l": "MIT",
+    "u": "https://github.com/brianloveswords/buffer-crc32"
+  },
+  {
+    "n": "buffer-indexof-polyfill",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/sarosia/buffer-indexof-polyfill#readme"
+  },
+  {
+    "n": "buffers",
+    "v": "0.1.1",
+    "l": "Ver el paquete",
+    "u": ""
+  },
+  {
+    "n": "builder-util-runtime",
+    "v": "9.7.1",
+    "l": "MIT",
+    "u": "https://github.com/electron-userland/electron-builder"
+  },
+  {
+    "n": "bunyan",
+    "v": "1.8.15",
+    "l": "MIT",
+    "u": "https://github.com/trentm/node-bunyan"
+  },
+  {
+    "n": "bytes",
+    "v": "3.1.2",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "call-bind",
+    "v": "1.0.9",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/call-bind#readme"
+  },
+  {
+    "n": "call-bind-apply-helpers",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/call-bind-apply-helpers#readme"
+  },
+  {
+    "n": "call-bound",
+    "v": "1.0.4",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/call-bound#readme"
+  },
+  {
+    "n": "camelcase",
+    "v": "5.3.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "chainsaw",
+    "v": "0.1.0",
+    "l": "MIT/X11",
+    "u": ""
+  },
+  {
+    "n": "chokidar",
+    "v": "6.0.0",
+    "l": "MIT",
+    "u": "https://github.com/paulmillr/chokidar"
+  },
+  {
+    "n": "cliui",
+    "v": "6.0.0",
+    "l": "ISC",
+    "u": ""
+  },
+  {
+    "n": "color-convert",
+    "v": "2.0.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "color-name",
+    "v": "1.1.4",
+    "l": "MIT",
+    "u": "https://github.com/colorjs/color-name"
+  },
+  {
+    "n": "compress-commons",
+    "v": "4.1.2",
+    "l": "MIT",
+    "u": "https://github.com/archiverjs/node-compress-commons"
+  },
+  {
+    "n": "concat-map",
+    "v": "0.0.1",
+    "l": "MIT",
+    "u": "https://github.com/substack/node-concat-map"
+  },
+  {
+    "n": "confbox",
+    "v": "0.1.8",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "confbox",
+    "v": "0.3.2",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "content-disposition",
+    "v": "2.0.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "content-type",
+    "v": "2.1.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "content-type",
+    "v": "1.0.5",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "cookie",
+    "v": "0.7.2",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "cookie-signature",
+    "v": "1.2.2",
+    "l": "MIT",
+    "u": "https://github.com/visionmedia/node-cookie-signature"
+  },
+  {
+    "n": "core-util-is",
+    "v": "1.0.3",
+    "l": "MIT",
+    "u": "https://github.com/isaacs/core-util-is"
+  },
+  {
+    "n": "cors",
+    "v": "2.8.6",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "crc-32",
+    "v": "1.2.2",
+    "l": "Apache-2.0",
+    "u": "https://sheetjs.com/"
+  },
+  {
+    "n": "crc32-stream",
+    "v": "4.0.3",
+    "l": "MIT",
+    "u": "https://github.com/archiverjs/node-crc32-stream"
+  },
+  {
+    "n": "crelt",
+    "v": "1.0.7",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/marijn/crelt"
+  },
+  {
+    "n": "cross-spawn",
+    "v": "7.0.6",
+    "l": "MIT",
+    "u": "https://github.com/moxystudio/node-cross-spawn"
+  },
+  {
+    "n": "css-render",
+    "v": "0.15.14",
+    "l": "MIT",
+    "u": "https://github.com/07akioni/css-render"
+  },
+  {
+    "n": "csstype",
+    "v": "3.2.4",
+    "l": "MIT",
+    "u": "https://github.com/frenic/csstype"
+  },
+  {
+    "n": "csstype",
+    "v": "3.0.11",
+    "l": "MIT",
+    "u": "https://github.com/frenic/csstype"
+  },
+  {
+    "n": "d3-color",
+    "v": "3.1.1",
+    "l": "ISC",
+    "u": "https://d3js.org/d3-color/"
+  },
+  {
+    "n": "d3-dispatch",
+    "v": "3.0.2",
+    "l": "ISC",
+    "u": "https://d3js.org/d3-dispatch/"
+  },
+  {
+    "n": "d3-drag",
+    "v": "3.0.1",
+    "l": "ISC",
+    "u": "https://d3js.org/d3-drag/"
+  },
+  {
+    "n": "d3-ease",
+    "v": "3.0.2",
+    "l": "BSD-3-Clause",
+    "u": "https://d3js.org/d3-ease/"
+  },
+  {
+    "n": "d3-interpolate",
+    "v": "3.0.2",
+    "l": "ISC",
+    "u": "https://d3js.org/d3-interpolate/"
+  },
+  {
+    "n": "d3-selection",
+    "v": "3.0.1",
+    "l": "ISC",
+    "u": "https://d3js.org/d3-selection/"
+  },
+  {
+    "n": "d3-timer",
+    "v": "3.0.2",
+    "l": "ISC",
+    "u": "https://d3js.org/d3-timer/"
+  },
+  {
+    "n": "d3-transition",
+    "v": "3.0.2",
+    "l": "ISC",
+    "u": "https://d3js.org/d3-transition/"
+  },
+  {
+    "n": "d3-zoom",
+    "v": "3.0.1",
+    "l": "ISC",
+    "u": "https://d3js.org/d3-zoom/"
+  },
+  {
+    "n": "data-view-buffer",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/data-view-buffer#readme"
+  },
+  {
+    "n": "data-view-byte-length",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/data-view-byte-length#readme"
+  },
+  {
+    "n": "data-view-byte-offset",
+    "v": "1.0.1",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/data-view-byte-offset#readme"
+  },
+  {
+    "n": "date-fns",
+    "v": "4.4.0",
+    "l": "MIT",
+    "u": "https://github.com/date-fns/date-fns"
+  },
+  {
+    "n": "date-fns-tz",
+    "v": "3.2.0",
+    "l": "MIT",
+    "u": "https://github.com/marnusw/date-fns-tz"
+  },
+  {
+    "n": "dayjs",
+    "v": "1.11.23",
+    "l": "MIT",
+    "u": "https://day.js.org"
+  },
+  {
+    "n": "debug",
+    "v": "4.4.3",
+    "l": "MIT",
+    "u": "https://github.com/debug-js/debug"
+  },
+  {
+    "n": "decamelize",
+    "v": "1.2.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "define-data-property",
+    "v": "1.1.4",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/define-data-property#readme"
+  },
+  {
+    "n": "define-properties",
+    "v": "1.2.1",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/define-properties"
+  },
+  {
+    "n": "depd",
+    "v": "2.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "diff",
+    "v": "9.0.0",
+    "l": "BSD-3-Clause",
+    "u": "https://github.com/kpdecker/jsdiff"
+  },
+  {
+    "n": "dijkstrajs",
+    "v": "1.0.3",
+    "l": "MIT",
+    "u": "https://github.com/tcort/dijkstrajs"
+  },
+  {
+    "n": "dingbat-to-unicode",
+    "v": "1.0.2",
+    "l": "BSD-2-Clause",
+    "u": "https://github.com/mwilliamson/dingbat-to-unicode#readme"
+  },
+  {
+    "n": "dtrace-provider",
+    "v": "0.8.8",
+    "l": "BSD-2-Clause",
+    "u": "https://github.com/chrisa/node-dtrace-provider#readme"
+  },
+  {
+    "n": "duck",
+    "v": "0.1.12",
+    "l": "BSD",
+    "u": "https://github.com/mwilliamson/duck.js"
+  },
+  {
+    "n": "dunder-proto",
+    "v": "1.0.1",
+    "l": "MIT",
+    "u": "https://github.com/es-shims/dunder-proto#readme"
+  },
+  {
+    "n": "duplexer2",
+    "v": "0.1.4",
+    "l": "BSD-3-Clause",
+    "u": ""
+  },
+  {
+    "n": "ee-first",
+    "v": "1.1.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "electron-updater",
+    "v": "6.8.12",
+    "l": "MIT",
+    "u": "https://github.com/electron-userland/electron-builder"
+  },
+  {
+    "n": "emoji-regex",
+    "v": "8.0.0",
+    "l": "MIT",
+    "u": "https://mths.be/emoji-regex"
+  },
+  {
+    "n": "encodeurl",
+    "v": "2.0.3",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "end-of-stream",
+    "v": "1.4.5",
+    "l": "MIT",
+    "u": "https://github.com/mafintosh/end-of-stream"
+  },
+  {
+    "n": "entities",
+    "v": "8.1.0",
+    "l": "BSD-2-Clause",
+    "u": "https://github.com/fb55/entities"
+  },
+  {
+    "n": "entities",
+    "v": "7.0.1",
+    "l": "BSD-2-Clause",
+    "u": "https://github.com/fb55/entities"
+  },
+  {
+    "n": "es-abstract",
+    "v": "1.24.2",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/es-abstract"
+  },
+  {
+    "n": "es-abstract-get",
+    "v": "1.0.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/es-abstract-get#readme"
+  },
+  {
+    "n": "es-define-property",
+    "v": "1.0.1",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/es-define-property#readme"
+  },
+  {
+    "n": "es-errors",
+    "v": "1.3.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/es-errors#readme"
+  },
+  {
+    "n": "es-object-atoms",
+    "v": "1.1.2",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/es-object-atoms#readme"
+  },
+  {
+    "n": "es-set-tostringtag",
+    "v": "2.1.0",
+    "l": "MIT",
+    "u": "https://github.com/es-shims/es-set-tostringtag#readme"
+  },
+  {
+    "n": "es-to-primitive",
+    "v": "1.3.4",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/es-to-primitive"
+  },
+  {
+    "n": "escape-html",
+    "v": "1.0.3",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "estree-walker",
+    "v": "3.0.3",
+    "l": "MIT",
+    "u": "https://github.com/Rich-Harris/estree-walker"
+  },
+  {
+    "n": "estree-walker",
+    "v": "2.0.2",
+    "l": "MIT",
+    "u": "https://github.com/Rich-Harris/estree-walker"
+  },
+  {
+    "n": "etag",
+    "v": "1.8.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "eventsource",
+    "v": "3.0.7",
+    "l": "MIT",
+    "u": "https://github.com/EventSource/eventsource#readme"
+  },
+  {
+    "n": "eventsource-parser",
+    "v": "3.1.1",
+    "l": "MIT",
+    "u": "https://github.com/rexxars/eventsource-parser#readme"
+  },
+  {
+    "n": "evtd",
+    "v": "0.2.4",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "exceljs",
+    "v": "4.4.0",
+    "l": "MIT",
+    "u": "https://github.com/exceljs/exceljs"
+  },
+  {
+    "n": "express",
+    "v": "5.3.0",
+    "l": "MIT",
+    "u": "https://expressjs.com/"
+  },
+  {
+    "n": "express-rate-limit",
+    "v": "8.7.4",
+    "l": "MIT",
+    "u": "https://github.com/express-rate-limit/express-rate-limit"
+  },
+  {
+    "n": "exsolve",
+    "v": "1.2.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "fast-csv",
+    "v": "4.3.6",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "fast-deep-equal",
+    "v": "3.1.3",
+    "l": "MIT",
+    "u": "https://github.com/epoberezkin/fast-deep-equal#readme"
+  },
+  {
+    "n": "fast-uri",
+    "v": "3.1.9",
+    "l": "BSD-3-Clause",
+    "u": "https://github.com/fastify/fast-uri"
+  },
+  {
+    "n": "fastest-levenshtein",
+    "v": "1.0.16",
+    "l": "MIT",
+    "u": "https://github.com/ka-weihe/fastest-levenshtein#README"
+  },
+  {
+    "n": "fdir",
+    "v": "6.5.0",
+    "l": "MIT",
+    "u": "https://github.com/thecodrr/fdir#readme"
+  },
+  {
+    "n": "finalhandler",
+    "v": "2.1.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "find-up",
+    "v": "4.1.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "for-each",
+    "v": "0.3.5",
+    "l": "MIT",
+    "u": "https://github.com/Raynos/for-each"
+  },
+  {
+    "n": "forwarded",
+    "v": "0.2.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "fresh",
+    "v": "2.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "fs-constants",
+    "v": "1.0.0",
+    "l": "MIT",
+    "u": "https://github.com/mafintosh/fs-constants"
+  },
+  {
+    "n": "fs-extra",
+    "v": "10.1.0",
+    "l": "MIT",
+    "u": "https://github.com/jprichardson/node-fs-extra"
+  },
+  {
+    "n": "fs.realpath",
+    "v": "1.0.0",
+    "l": "ISC",
+    "u": "https://github.com/isaacs/fs.realpath"
+  },
+  {
+    "n": "fstream",
+    "v": "1.0.12",
+    "l": "ISC",
+    "u": "https://github.com/npm/fstream"
+  },
+  {
+    "n": "ftp-srv",
+    "v": "4.6.3",
+    "l": "MIT",
+    "u": "https://github.com/autovance/ftp-srv"
+  },
+  {
+    "n": "function-bind",
+    "v": "1.1.2",
+    "l": "MIT",
+    "u": "https://github.com/Raynos/function-bind"
+  },
+  {
+    "n": "function.prototype.name",
+    "v": "1.2.0",
+    "l": "MIT",
+    "u": "https://github.com/es-shims/Function.prototype.name"
+  },
+  {
+    "n": "functions-have-names",
+    "v": "1.2.3",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/functions-have-names#readme"
+  },
+  {
+    "n": "generate-function",
+    "v": "2.3.1",
+    "l": "MIT",
+    "u": "https://github.com/mafintosh/generate-function"
+  },
+  {
+    "n": "generator-function",
+    "v": "2.0.1",
+    "l": "MIT",
+    "u": "https://github.com/TimothyGu/generator-function#readme"
+  },
+  {
+    "n": "get-caller-file",
+    "v": "2.0.5",
+    "l": "ISC",
+    "u": "https://github.com/stefanpenner/get-caller-file#readme"
+  },
+  {
+    "n": "get-intrinsic",
+    "v": "1.3.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/get-intrinsic#readme"
+  },
+  {
+    "n": "get-proto",
+    "v": "1.0.1",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/get-proto#readme"
+  },
+  {
+    "n": "get-symbol-description",
+    "v": "1.1.0",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/get-symbol-description#readme"
+  },
+  {
+    "n": "glob",
+    "v": "6.0.4",
+    "l": "ISC",
+    "u": "https://github.com/isaacs/node-glob"
+  },
+  {
+    "n": "glob",
+    "v": "7.2.3",
+    "l": "ISC",
+    "u": "https://github.com/isaacs/node-glob"
+  },
+  {
+    "n": "globalthis",
+    "v": "1.0.4",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/System.global"
+  },
+  {
+    "n": "glur",
+    "v": "2.0.0",
+    "l": "MIT",
+    "u": "https://github.com/andr83/glur/issues"
+  },
+  {
+    "n": "gopd",
+    "v": "1.2.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/gopd#readme"
+  },
+  {
+    "n": "graceful-fs",
+    "v": "4.2.12",
+    "l": "BlueOak-1.0.0",
+    "u": "https://github.com/isaacs/node-graceful-fs"
+  },
+  {
+    "n": "has-bigints",
+    "v": "1.1.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/has-bigints#readme"
+  },
+  {
+    "n": "has-property-descriptors",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/has-property-descriptors#readme"
+  },
+  {
+    "n": "has-proto",
+    "v": "1.2.0",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/has-proto#readme"
+  },
+  {
+    "n": "has-symbols",
+    "v": "1.1.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/has-symbols#readme"
+  },
+  {
+    "n": "has-tostringtag",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/has-tostringtag#readme"
+  },
+  {
+    "n": "hasown",
+    "v": "2.0.4",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/hasOwn#readme"
+  },
+  {
+    "n": "highlight.js",
+    "v": "11.12.0",
+    "l": "BSD-3-Clause",
+    "u": "https://highlightjs.org/"
+  },
+  {
+    "n": "hono",
+    "v": "4.13.19",
+    "l": "MIT",
+    "u": "https://hono.dev"
+  },
+  {
+    "n": "hookable",
+    "v": "5.5.3",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "http-errors",
+    "v": "2.0.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "iconv-lite",
+    "v": "0.7.3",
+    "l": "MIT",
+    "u": "https://github.com/pillarjs/iconv-lite"
+  },
+  {
+    "n": "ieee754",
+    "v": "1.2.1",
+    "l": "BSD-3-Clause",
+    "u": "https://github.com/feross/ieee754"
+  },
+  {
+    "n": "imagetracerjs",
+    "v": "1.2.6",
+    "l": "Unlicense",
+    "u": "https://github.com/jankovicsandras/imagetracerjs#readme"
+  },
+  {
+    "n": "immediate",
+    "v": "3.0.6",
+    "l": "MIT",
+    "u": "https://github.com/calvinmetcalf/immediate"
+  },
+  {
+    "n": "inflight",
+    "v": "1.0.6",
+    "l": "ISC",
+    "u": "https://github.com/isaacs/inflight"
+  },
+  {
+    "n": "inherits",
+    "v": "2.0.4",
+    "l": "ISC",
+    "u": "https://github.com/isaacs/inherits"
+  },
+  {
+    "n": "internal-slot",
+    "v": "1.1.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/internal-slot#readme"
+  },
+  {
+    "n": "ip",
+    "v": "1.1.9",
+    "l": "MIT",
+    "u": "https://github.com/indutny/node-ip"
+  },
+  {
+    "n": "ip-address",
+    "v": "10.7.6",
+    "l": "MIT",
+    "u": "https://github.com/beaugunderson/ip-address"
+  },
+  {
+    "n": "ipaddr.js",
+    "v": "1.9.1",
+    "l": "MIT",
+    "u": "https://github.com/whitequark/ipaddr.js"
+  },
+  {
+    "n": "is-array-buffer",
+    "v": "3.0.5",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-array-buffer#readme"
+  },
+  {
+    "n": "is-async-function",
+    "v": "2.1.1",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-async-function"
+  },
+  {
+    "n": "is-bigint",
+    "v": "1.1.0",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-bigint#readme"
+  },
+  {
+    "n": "is-boolean-object",
+    "v": "1.2.2",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-boolean-object"
+  },
+  {
+    "n": "is-callable",
+    "v": "1.2.7",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-callable"
+  },
+  {
+    "n": "is-data-view",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-data-view#readme"
+  },
+  {
+    "n": "is-date-object",
+    "v": "1.1.0",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-date-object"
+  },
+  {
+    "n": "is-document.all",
+    "v": "1.0.0",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-document.all#readme"
+  },
+  {
+    "n": "is-finalizationregistry",
+    "v": "1.1.1",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-finalizationregistry#readme"
+  },
+  {
+    "n": "is-fullwidth-code-point",
+    "v": "3.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "is-generator-function",
+    "v": "1.1.2",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-generator-function"
+  },
+  {
+    "n": "is-map",
+    "v": "2.0.3",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-map#readme"
+  },
+  {
+    "n": "is-negative-zero",
+    "v": "2.0.3",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-negative-zero"
+  },
+  {
+    "n": "is-number-object",
+    "v": "1.1.1",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-number-object#readme"
+  },
+  {
+    "n": "is-promise",
+    "v": "4.0.0",
+    "l": "MIT",
+    "u": "https://github.com/then/is-promise"
+  },
+  {
+    "n": "is-property",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/mikolalysenko/is-property"
+  },
+  {
+    "n": "is-regex",
+    "v": "1.2.1",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-regex"
+  },
+  {
+    "n": "is-set",
+    "v": "2.0.3",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-set#readme"
+  },
+  {
+    "n": "is-shared-array-buffer",
+    "v": "1.0.4",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-shared-array-buffer#readme"
+  },
+  {
+    "n": "is-string",
+    "v": "1.1.1",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-string"
+  },
+  {
+    "n": "is-symbol",
+    "v": "1.1.1",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-symbol"
+  },
+  {
+    "n": "is-typed-array",
+    "v": "1.1.15",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-typed-array"
+  },
+  {
+    "n": "is-weakmap",
+    "v": "2.0.2",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-weakmap#readme"
+  },
+  {
+    "n": "is-weakref",
+    "v": "1.1.1",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-weakref#readme"
+  },
+  {
+    "n": "is-weakset",
+    "v": "2.0.4",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/is-weakset#readme"
+  },
+  {
+    "n": "isarray",
+    "v": "1.0.0",
+    "l": "MIT",
+    "u": "https://github.com/juliangruber/isarray"
+  },
+  {
+    "n": "isarray",
+    "v": "2.0.5",
+    "l": "MIT",
+    "u": "https://github.com/juliangruber/isarray"
+  },
+  {
+    "n": "isexe",
+    "v": "2.0.0",
+    "l": "ISC",
+    "u": "https://github.com/isaacs/isexe#readme"
+  },
+  {
+    "n": "jose",
+    "v": "6.2.17",
+    "l": "MIT",
+    "u": "https://github.com/panva/jose"
+  },
+  {
+    "n": "js-yaml",
+    "v": "4.3.2",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "json-schema-traverse",
+    "v": "1.0.0",
+    "l": "MIT",
+    "u": "https://github.com/epoberezkin/json-schema-traverse#readme"
+  },
+  {
+    "n": "json-schema-typed",
+    "v": "8.0.2",
+    "l": "BSD-2-Clause",
+    "u": "https://github.com/RemyRylan/json-schema-typed/tree/main/dist/node"
+  },
+  {
+    "n": "jsonc-parser",
+    "v": "3.3.1",
+    "l": "MIT",
+    "u": "https://github.com/microsoft/node-jsonc-parser"
+  },
+  {
+    "n": "jsonfile",
+    "v": "6.2.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "jszip",
+    "v": "3.10.2",
+    "l": "(MIT OR GPL-3.0-or-later)",
+    "u": "https://github.com/Stuk/jszip"
+  },
+  {
+    "n": "koffi",
+    "v": "2.16.3",
+    "l": "MIT",
+    "u": "https://koffi.dev/"
+  },
+  {
+    "n": "lazy-val",
+    "v": "1.0.5",
+    "l": "MIT",
+    "u": "https://github.com/develar/lazy-val"
+  },
+  {
+    "n": "lazystream",
+    "v": "1.0.1",
+    "l": "MIT",
+    "u": "https://github.com/jpommerening/node-lazystream"
+  },
+  {
+    "n": "lie",
+    "v": "3.3.0",
+    "l": "MIT",
+    "u": "https://github.com/calvinmetcalf/lie"
+  },
+  {
+    "n": "linkify-it",
+    "v": "6.1.0",
+    "l": "MIT",
+    "u": "https://github.com/markdown-it/linkify-it"
+  },
+  {
+    "n": "listenercount",
+    "v": "1.0.1",
+    "l": "ISC",
+    "u": ""
+  },
+  {
+    "n": "local-pkg",
+    "v": "2.0.0",
+    "l": "MIT",
+    "u": "https://github.com/antfu-collective/local-pkg#readme"
+  },
+  {
+    "n": "local-pkg",
+    "v": "1.2.1",
+    "l": "MIT",
+    "u": "https://github.com/antfu-collective/local-pkg#readme"
+  },
+  {
+    "n": "locate-path",
+    "v": "5.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "lodash",
+    "v": "4.18.1",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "lodash-es",
+    "v": "4.18.1",
+    "l": "MIT",
+    "u": "https://lodash.com/custom-builds"
+  },
+  {
+    "n": "lodash.defaults",
+    "v": "4.2.0",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "lodash.difference",
+    "v": "4.5.0",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "lodash.escaperegexp",
+    "v": "4.1.2",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "lodash.flatten",
+    "v": "4.4.0",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "lodash.groupby",
+    "v": "4.6.0",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "lodash.isboolean",
+    "v": "3.0.3",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "lodash.isequal",
+    "v": "4.5.0",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "lodash.isfunction",
+    "v": "3.0.9",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "lodash.isnil",
+    "v": "4.0.0",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "lodash.isplainobject",
+    "v": "4.0.6",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "lodash.isundefined",
+    "v": "3.0.1",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "lodash.union",
+    "v": "4.6.0",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "lodash.uniq",
+    "v": "4.5.0",
+    "l": "MIT",
+    "u": "https://lodash.com/"
+  },
+  {
+    "n": "long",
+    "v": "5.3.2",
+    "l": "Apache-2.0",
+    "u": "https://github.com/dcodeIO/long.js"
+  },
+  {
+    "n": "lop",
+    "v": "0.4.2",
+    "l": "BSD-2-Clause",
+    "u": "https://github.com/mwilliamson/lop"
+  },
+  {
+    "n": "lru.min",
+    "v": "1.1.5",
+    "l": "MIT",
+    "u": "https://github.com/wellwelwel/lru.min"
+  },
+  {
+    "n": "magic-string",
+    "v": "1.4.5",
+    "l": "MIT",
+    "u": "https://github.com/Rich-Harris/magic-string"
+  },
+  {
+    "n": "magic-string",
+    "v": "0.30.21",
+    "l": "MIT",
+    "u": "https://github.com/Rich-Harris/magic-string"
+  },
+  {
+    "n": "magic-string-ast",
+    "v": "1.0.3",
+    "l": "MIT",
+    "u": "https://github.com/sxzz/magic-string-ast#readme"
+  },
+  {
+    "n": "mammoth",
+    "v": "1.13.0",
+    "l": "BSD-2-Clause",
+    "u": "https://github.com/mwilliamson/mammoth.js"
+  },
+  {
+    "n": "markdown-it",
+    "v": "15.0.3",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "math-intrinsics",
+    "v": "1.1.0",
+    "l": "MIT",
+    "u": "https://github.com/es-shims/math-intrinsics#readme"
+  },
+  {
+    "n": "mdurl",
+    "v": "2.1.0",
+    "l": "MIT",
+    "u": "https://github.com/markdown-it/mdurl"
+  },
+  {
+    "n": "media-typer",
+    "v": "1.1.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "merge-descriptors",
+    "v": "2.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "mime-db",
+    "v": "1.54.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "mime-types",
+    "v": "3.0.2",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "minimatch",
+    "v": "3.1.5",
+    "l": "ISC",
+    "u": "https://github.com/isaacs/minimatch"
+  },
+  {
+    "n": "minimatch",
+    "v": "5.1.9",
+    "l": "ISC",
+    "u": "https://github.com/isaacs/minimatch"
+  },
+  {
+    "n": "minimist",
+    "v": "1.2.8",
+    "l": "MIT",
+    "u": "https://github.com/minimistjs/minimist"
+  },
+  {
+    "n": "mkdirp",
+    "v": "0.5.6",
+    "l": "MIT",
+    "u": "https://github.com/substack/node-mkdirp"
+  },
+  {
+    "n": "mlly",
+    "v": "1.8.2",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "moment",
+    "v": "2.31.0",
+    "l": "MIT",
+    "u": "https://momentjs.com"
+  },
+  {
+    "n": "ms",
+    "v": "2.1.3",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "muggle-string",
+    "v": "0.4.1",
+    "l": "MIT",
+    "u": "https://github.com/johnsoncodehk/muggle-string"
+  },
+  {
+    "n": "multimath",
+    "v": "3.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "mv",
+    "v": "2.1.1",
+    "l": "MIT",
+    "u": "https://github.com/andrewrk/node-mv"
+  },
+  {
+    "n": "mysql2",
+    "v": "3.24.6",
+    "l": "MIT",
+    "u": "https://sidorares.github.io/node-mysql2/docs"
+  },
+  {
+    "n": "naive-ui",
+    "v": "2.45.3",
+    "l": "MIT",
+    "u": "https://www.naiveui.com"
+  },
+  {
+    "n": "named-placeholders",
+    "v": "1.1.6",
+    "l": "MIT",
+    "u": "https://github.com/mysqljs/named-placeholders"
+  },
+  {
+    "n": "nan",
+    "v": "2.30.0",
+    "l": "MIT",
+    "u": "https://github.com/nodejs/nan"
+  },
+  {
+    "n": "nanoid",
+    "v": "3.3.20",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "ncp",
+    "v": "2.0.0",
+    "l": "MIT",
+    "u": "https://github.com/AvianFlu/ncp"
+  },
+  {
+    "n": "negotiator",
+    "v": "1.1.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "node-forge",
+    "v": "1.4.3",
+    "l": "(BSD-3-Clause OR GPL-2.0)",
+    "u": "https://github.com/digitalbazaar/forge"
+  },
+  {
+    "n": "nodemailer",
+    "v": "10.4.1",
+    "l": "MIT-0",
+    "u": "https://nodemailer.com/"
+  },
+  {
+    "n": "normalize-path",
+    "v": "3.0.0",
+    "l": "MIT",
+    "u": "https://github.com/jonschlinkert/normalize-path"
+  },
+  {
+    "n": "nostics",
+    "v": "1.4.0",
+    "l": "MIT",
+    "u": "https://github.com/vercel-labs/nostics#readme"
+  },
+  {
+    "n": "object-assign",
+    "v": "4.1.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "object-inspect",
+    "v": "1.14.0",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/object-inspect"
+  },
+  {
+    "n": "object-keys",
+    "v": "1.1.1",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/object-keys"
+  },
+  {
+    "n": "object.assign",
+    "v": "4.1.7",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/object.assign"
+  },
+  {
+    "n": "on-finished",
+    "v": "2.4.2",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "once",
+    "v": "1.4.0",
+    "l": "ISC",
+    "u": "https://github.com/isaacs/once"
+  },
+  {
+    "n": "option",
+    "v": "0.2.4",
+    "l": "BSD-2-Clause",
+    "u": "https://github.com/mwilliamson/node-options"
+  },
+  {
+    "n": "own-keys",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/own-keys#readme"
+  },
+  {
+    "n": "p-limit",
+    "v": "2.3.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "p-locate",
+    "v": "4.1.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "p-try",
+    "v": "2.2.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "pako",
+    "v": "1.0.11",
+    "l": "(MIT AND Zlib)",
+    "u": "https://github.com/nodeca/pako"
+  },
+  {
+    "n": "parseurl",
+    "v": "1.3.3",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "path-exists",
+    "v": "4.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "path-is-absolute",
+    "v": "1.0.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "path-key",
+    "v": "3.1.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "path-to-regexp",
+    "v": "8.4.2",
+    "l": "MIT",
+    "u": "https://github.com/pillarjs/path-to-regexp"
+  },
+  {
+    "n": "pathe",
+    "v": "2.0.3",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "pdf-lib",
+    "v": "1.17.1",
+    "l": "MIT",
+    "u": "https://pdf-lib.js.org"
+  },
+  {
+    "n": "pdfjs-dist",
+    "v": "6.5.438",
+    "l": "Apache-2.0",
+    "u": "https://mozilla.github.io/pdf.js/"
+  },
+  {
+    "n": "pend",
+    "v": "1.2.0",
+    "l": "MIT",
+    "u": "https://github.com/andrewrk/node-pend"
+  },
+  {
+    "n": "perfect-debounce",
+    "v": "2.1.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "pg",
+    "v": "8.23.1",
+    "l": "MIT",
+    "u": "https://github.com/brianc/node-postgres"
+  },
+  {
+    "n": "pg-cloudflare",
+    "v": "1.4.1",
+    "l": "MIT",
+    "u": "https://github.com/brianc/node-postgres"
+  },
+  {
+    "n": "pg-connection-string",
+    "v": "2.14.1",
+    "l": "MIT",
+    "u": "https://github.com/brianc/node-postgres/tree/master/packages/pg-connection-string"
+  },
+  {
+    "n": "pg-int8",
+    "v": "1.0.1",
+    "l": "ISC",
+    "u": "https://github.com/charmander/pg-int8"
+  },
+  {
+    "n": "pg-pool",
+    "v": "3.14.0",
+    "l": "MIT",
+    "u": "https://github.com/brianc/node-postgres/tree/master/packages/pg-pool#readme"
+  },
+  {
+    "n": "pg-protocol",
+    "v": "1.16.1",
+    "l": "MIT",
+    "u": "https://github.com/brianc/node-postgres"
+  },
+  {
+    "n": "pg-types",
+    "v": "2.2.0",
+    "l": "MIT",
+    "u": "https://github.com/brianc/node-pg-types"
+  },
+  {
+    "n": "pgpass",
+    "v": "1.0.5",
+    "l": "MIT",
+    "u": "https://github.com/hoegaarden/pgpass"
+  },
+  {
+    "n": "pica",
+    "v": "10.0.3",
+    "l": "MIT",
+    "u": "https://github.com/nodeca/pica"
+  },
+  {
+    "n": "picocolors",
+    "v": "1.1.1",
+    "l": "ISC",
+    "u": ""
+  },
+  {
+    "n": "picomatch",
+    "v": "4.0.7",
+    "l": "MIT",
+    "u": "https://github.com/micromatch/picomatch"
+  },
+  {
+    "n": "pinia",
+    "v": "4.1.0",
+    "l": "MIT",
+    "u": "https://pinia.vuejs.org"
+  },
+  {
+    "n": "pkce-challenge",
+    "v": "5.0.1",
+    "l": "MIT",
+    "u": "https://github.com/crouchcd/pkce-challenge#readme"
+  },
+  {
+    "n": "pkg-types",
+    "v": "1.3.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "pkg-types",
+    "v": "2.4.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "pngjs",
+    "v": "5.0.0",
+    "l": "MIT",
+    "u": "https://github.com/lukeapage/pngjs"
+  },
+  {
+    "n": "possible-typed-array-names",
+    "v": "1.1.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/possible-typed-array-names#readme"
+  },
+  {
+    "n": "postcss",
+    "v": "8.5.33",
+    "l": "MIT",
+    "u": "https://postcss.org/"
+  },
+  {
+    "n": "postgres-array",
+    "v": "2.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "postgres-bytea",
+    "v": "1.0.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "postgres-date",
+    "v": "1.0.7",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "postgres-interval",
+    "v": "1.2.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "process-nextick-args",
+    "v": "2.0.1",
+    "l": "MIT",
+    "u": "https://github.com/calvinmetcalf/process-nextick-args"
+  },
+  {
+    "n": "proxy-addr",
+    "v": "2.0.8",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "punycode.js",
+    "v": "2.3.1",
+    "l": "MIT",
+    "u": "https://mths.be/punycode"
+  },
+  {
+    "n": "qrcode",
+    "v": "1.5.4",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "qs",
+    "v": "6.17.1",
+    "l": "BSD-3-Clause",
+    "u": "https://github.com/ljharb/qs"
+  },
+  {
+    "n": "quansync",
+    "v": "1.0.0",
+    "l": "MIT",
+    "u": "https://github.com/quansync-dev/quansync#readme"
+  },
+  {
+    "n": "quansync",
+    "v": "0.2.11",
+    "l": "MIT",
+    "u": "https://github.com/quansync-dev/quansync#readme"
+  },
+  {
+    "n": "range-parser",
+    "v": "1.3.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "raw-body",
+    "v": "3.0.2",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "readable-stream",
+    "v": "2.3.8",
+    "l": "MIT",
+    "u": "https://github.com/nodejs/readable-stream"
+  },
+  {
+    "n": "readable-stream",
+    "v": "3.6.2",
+    "l": "MIT",
+    "u": "https://github.com/nodejs/readable-stream"
+  },
+  {
+    "n": "readdir-glob",
+    "v": "1.1.3",
+    "l": "Apache-2.0",
+    "u": "https://github.com/Yqnn/node-readdir-glob"
+  },
+  {
+    "n": "readdirp",
+    "v": "5.1.1",
+    "l": "MIT",
+    "u": "https://github.com/paulmillr/readdirp"
+  },
+  {
+    "n": "reflect.getprototypeof",
+    "v": "1.0.10",
+    "l": "MIT",
+    "u": "https://github.com/es-shims/Reflect.getPrototypeOf"
+  },
+  {
+    "n": "regexp.prototype.flags",
+    "v": "1.5.4",
+    "l": "MIT",
+    "u": "https://github.com/es-shims/RegExp.prototype.flags"
+  },
+  {
+    "n": "require-directory",
+    "v": "2.1.1",
+    "l": "MIT",
+    "u": "https://github.com/troygoode/node-require-directory/"
+  },
+  {
+    "n": "require-from-string",
+    "v": "2.0.2",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "require-main-filename",
+    "v": "2.0.0",
+    "l": "ISC",
+    "u": "https://github.com/yargs/require-main-filename#readme"
+  },
+  {
+    "n": "rimraf",
+    "v": "2.4.5",
+    "l": "ISC",
+    "u": "https://github.com/isaacs/rimraf"
+  },
+  {
+    "n": "rimraf",
+    "v": "2.6.3",
+    "l": "ISC",
+    "u": "https://github.com/isaacs/rimraf"
+  },
+  {
+    "n": "router",
+    "v": "2.3.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "safe-array-concat",
+    "v": "1.1.4",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/safe-array-concat#readme"
+  },
+  {
+    "n": "safe-buffer",
+    "v": "5.1.2",
+    "l": "MIT",
+    "u": "https://github.com/feross/safe-buffer"
+  },
+  {
+    "n": "safe-json-stringify",
+    "v": "1.2.0",
+    "l": "MIT",
+    "u": "https://github.com/debitoor/safe-json-stringify"
+  },
+  {
+    "n": "safe-push-apply",
+    "v": "1.0.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/safe-push-apply#readme"
+  },
+  {
+    "n": "safe-regex-test",
+    "v": "1.1.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/safe-regex-test#readme"
+  },
+  {
+    "n": "safer-buffer",
+    "v": "2.1.2",
+    "l": "MIT",
+    "u": "https://github.com/ChALkeR/safer-buffer"
+  },
+  {
+    "n": "sax",
+    "v": "1.6.1",
+    "l": "BlueOak-1.0.0",
+    "u": ""
+  },
+  {
+    "n": "saxes",
+    "v": "5.0.1",
+    "l": "ISC",
+    "u": "https://github.com/lddubeau/saxes"
+  },
+  {
+    "n": "scule",
+    "v": "1.3.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "seemly",
+    "v": "0.3.10",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "semver",
+    "v": "7.7.4",
+    "l": "ISC",
+    "u": "https://github.com/npm/node-semver"
+  },
+  {
+    "n": "send",
+    "v": "1.2.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "serve-static",
+    "v": "2.2.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "set-blocking",
+    "v": "2.0.0",
+    "l": "ISC",
+    "u": "https://github.com/yargs/set-blocking#readme"
+  },
+  {
+    "n": "set-function-length",
+    "v": "1.2.2",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/set-function-length#readme"
+  },
+  {
+    "n": "set-function-name",
+    "v": "2.0.2",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/set-function-name#readme"
+  },
+  {
+    "n": "set-proto",
+    "v": "1.0.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/set-proto#readme"
+  },
+  {
+    "n": "setimmediate",
+    "v": "1.0.5",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "setprototypeof",
+    "v": "1.2.0",
+    "l": "ISC",
+    "u": "https://github.com/wesleytodd/setprototypeof"
+  },
+  {
+    "n": "shebang-command",
+    "v": "2.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "shebang-regex",
+    "v": "3.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "side-channel",
+    "v": "1.1.1",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/side-channel#readme"
+  },
+  {
+    "n": "side-channel-list",
+    "v": "1.0.1",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/side-channel-list#readme"
+  },
+  {
+    "n": "side-channel-map",
+    "v": "1.0.1",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/side-channel-map#readme"
+  },
+  {
+    "n": "side-channel-weakmap",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/side-channel-weakmap#readme"
+  },
+  {
+    "n": "smol-toml",
+    "v": "1.9.1",
+    "l": "BSD-3-Clause",
+    "u": "https://github.com/squirrelchat/smol-toml"
+  },
+  {
+    "n": "source-map-js",
+    "v": "1.2.2",
+    "l": "BSD-3-Clause",
+    "u": "https://github.com/7rulnik/source-map-js"
+  },
+  {
+    "n": "split2",
+    "v": "4.2.0",
+    "l": "ISC",
+    "u": "https://github.com/mcollina/split2"
+  },
+  {
+    "n": "sprintf-js",
+    "v": "1.0.3",
+    "l": "BSD-3-Clause",
+    "u": "https://github.com/alexei/sprintf.js"
+  },
+  {
+    "n": "sql-escaper",
+    "v": "1.9.0",
+    "l": "MIT",
+    "u": "https://github.com/mysqljs/sql-escaper"
+  },
+  {
+    "n": "statuses",
+    "v": "2.0.2",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "stop-iteration-iterator",
+    "v": "1.1.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/stop-iteration-iterator#readme"
+  },
+  {
+    "n": "string_decoder",
+    "v": "1.1.1",
+    "l": "MIT",
+    "u": "https://github.com/nodejs/string_decoder"
+  },
+  {
+    "n": "string-width",
+    "v": "4.2.3",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "string.prototype.trim",
+    "v": "1.2.11",
+    "l": "MIT",
+    "u": "https://github.com/es-shims/String.prototype.trim"
+  },
+  {
+    "n": "string.prototype.trimend",
+    "v": "1.0.10",
+    "l": "MIT",
+    "u": "https://github.com/es-shims/String.prototype.trimEnd"
+  },
+  {
+    "n": "string.prototype.trimstart",
+    "v": "1.0.8",
+    "l": "MIT",
+    "u": "https://github.com/es-shims/String.prototype.trimStart"
+  },
+  {
+    "n": "strip-ansi",
+    "v": "6.0.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "style-mod",
+    "v": "4.1.5",
+    "l": "MIT",
+    "u": "https://code.haverbeke.berlin/marijn/style-mod"
+  },
+  {
+    "n": "tar-stream",
+    "v": "2.2.0",
+    "l": "MIT",
+    "u": "https://github.com/mafintosh/tar-stream"
+  },
+  {
+    "n": "tiny-typed-emitter",
+    "v": "2.1.0",
+    "l": "MIT",
+    "u": "https://github.com/binier/tiny-typed-emitter"
+  },
+  {
+    "n": "tinyglobby",
+    "v": "0.2.17",
+    "l": "MIT",
+    "u": "https://superchupu.dev/tinyglobby"
+  },
+  {
+    "n": "tmp",
+    "v": "0.2.7",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "toidentifier",
+    "v": "1.0.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "traverse",
+    "v": "0.3.10",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/js-traverse"
+  },
+  {
+    "n": "treemate",
+    "v": "0.3.11",
+    "l": "MIT",
+    "u": "https://github.com/07akioni/treemate#readme"
+  },
+  {
+    "n": "tslib",
+    "v": "1.14.1",
+    "l": "0BSD",
+    "u": "https://www.typescriptlang.org/"
+  },
+  {
+    "n": "type-is",
+    "v": "2.1.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "typed-array-buffer",
+    "v": "1.0.3",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/typed-array-buffer#readme"
+  },
+  {
+    "n": "typed-array-byte-length",
+    "v": "1.0.3",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/typed-array-byte-length#readme"
+  },
+  {
+    "n": "typed-array-byte-offset",
+    "v": "1.0.5",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/typed-array-byte-offset#readme"
+  },
+  {
+    "n": "typed-array-length",
+    "v": "1.0.8",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/typed-array-length#readme"
+  },
+  {
+    "n": "typedarray.prototype.slice",
+    "v": "1.0.6",
+    "l": "MIT",
+    "u": "https://github.com/es-shims/TypedArray.prototype.slice#readme"
+  },
+  {
+    "n": "uc.micro",
+    "v": "3.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "ufo",
+    "v": "1.6.4",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "unbox-primitive",
+    "v": "1.1.0",
+    "l": "MIT",
+    "u": "https://github.com/ljharb/unbox-primitive#readme"
+  },
+  {
+    "n": "underscore",
+    "v": "1.13.8",
+    "l": "MIT",
+    "u": "https://underscorejs.org"
+  },
+  {
+    "n": "universalify",
+    "v": "2.0.1",
+    "l": "MIT",
+    "u": "https://github.com/RyanZim/universalify#readme"
+  },
+  {
+    "n": "unpipe",
+    "v": "1.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "unplugin",
+    "v": "3.7.0",
+    "l": "MIT",
+    "u": "https://unplugin.unjs.io"
+  },
+  {
+    "n": "unplugin-utils",
+    "v": "0.3.2",
+    "l": "MIT",
+    "u": "https://github.com/sxzz/unplugin-utils#readme"
+  },
+  {
+    "n": "unzipper",
+    "v": "0.10.14",
+    "l": "MIT",
+    "u": "https://github.com/ZJONSSON/node-unzipper"
+  },
+  {
+    "n": "util-deprecate",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/TooTallNate/util-deprecate"
+  },
+  {
+    "n": "uuid",
+    "v": "3.4.0",
+    "l": "MIT",
+    "u": "https://github.com/uuidjs/uuid"
+  },
+  {
+    "n": "uuid",
+    "v": "8.3.2",
+    "l": "MIT",
+    "u": "https://github.com/uuidjs/uuid"
+  },
+  {
+    "n": "vary",
+    "v": "1.1.2",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "vdirs",
+    "v": "0.1.8",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "vooks",
+    "v": "0.2.12",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "vue",
+    "v": "3.5.45",
+    "l": "MIT",
+    "u": "https://vuejs.org/"
+  },
+  {
+    "n": "vue-demi",
+    "v": "0.14.10",
+    "l": "MIT",
+    "u": "https://github.com/antfu/vue-demi"
+  },
+  {
+    "n": "vue-router",
+    "v": "5.5.1",
+    "l": "MIT",
+    "u": "https://router.vuejs.org"
+  },
+  {
+    "n": "vueuc",
+    "v": "0.4.66",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "w3c-keyname",
+    "v": "2.2.8",
+    "l": "MIT",
+    "u": "https://github.com/marijnh/w3c-keyname#readme"
+  },
+  {
+    "n": "webpack-virtual-modules",
+    "v": "0.6.2",
+    "l": "MIT",
+    "u": "https://github.com/sysgears/webpack-virtual-modules#readme"
+  },
+  {
+    "n": "which",
+    "v": "2.0.2",
+    "l": "ISC",
+    "u": "https://github.com/isaacs/node-which"
+  },
+  {
+    "n": "which-boxed-primitive",
+    "v": "1.1.1",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/which-boxed-primitive#readme"
+  },
+  {
+    "n": "which-builtin-type",
+    "v": "1.2.1",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/which-builtin-type#readme"
+  },
+  {
+    "n": "which-collection",
+    "v": "1.0.2",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/which-collection#readme"
+  },
+  {
+    "n": "which-module",
+    "v": "2.0.1",
+    "l": "ISC",
+    "u": "https://github.com/nexdrew/which-module#readme"
+  },
+  {
+    "n": "which-typed-array",
+    "v": "1.1.24",
+    "l": "MIT",
+    "u": "https://github.com/inspect-js/which-typed-array"
+  },
+  {
+    "n": "wrap-ansi",
+    "v": "6.2.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "wrappy",
+    "v": "1.0.2",
+    "l": "ISC",
+    "u": "https://github.com/npm/wrappy"
+  },
+  {
+    "n": "xmlbuilder",
+    "v": "10.1.1",
+    "l": "MIT",
+    "u": ""
+  },
+  {
+    "n": "xmlchars",
+    "v": "2.2.0",
+    "l": "MIT",
+    "u": "https://github.com/lddubeau/xmlchars"
+  },
+  {
+    "n": "xtend",
+    "v": "4.0.2",
+    "l": "MIT",
+    "u": "https://github.com/Raynos/xtend"
+  },
+  {
+    "n": "y18n",
+    "v": "4.0.3",
+    "l": "ISC",
+    "u": "https://github.com/yargs/y18n"
+  },
+  {
+    "n": "yaml",
+    "v": "2.9.1",
+    "l": "ISC",
+    "u": "https://eemeli.org/yaml/"
+  },
+  {
+    "n": "yargs",
+    "v": "15.4.1",
+    "l": "MIT",
+    "u": "https://yargs.js.org/"
+  },
+  {
+    "n": "yargs-parser",
+    "v": "18.1.3",
+    "l": "ISC",
+    "u": "https://github.com/yargs/yargs-parser"
+  },
+  {
+    "n": "yauzl",
+    "v": "3.4.0",
+    "l": "MIT",
+    "u": "https://github.com/thejoshwolfe/yauzl"
+  },
+  {
+    "n": "yazl",
+    "v": "3.3.1",
+    "l": "MIT",
+    "u": "https://github.com/thejoshwolfe/yazl"
+  },
+  {
+    "n": "zip-stream",
+    "v": "4.1.1",
+    "l": "MIT",
+    "u": "https://github.com/archiverjs/node-zip-stream"
+  },
+  {
+    "n": "zod",
+    "v": "4.6.7",
+    "l": "MIT",
+    "u": "https://zod.dev"
+  },
+  {
+    "n": "zod-to-json-schema",
+    "v": "3.25.2",
+    "l": "ISC",
+    "u": "https://github.com/StefanTerdell/zod-to-json-schema"
+  }
+]

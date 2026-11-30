@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import logo from '../assets/logo.png';
 import {
   FolderOpen,
   FolderOpenOutline,
   InformationCircle,
-  InformationCircleOutline,
   LockClosedOutline,
   ServerOutline,
   TerminalOutline,
@@ -46,6 +44,7 @@ import SeccionCaptura from '../componentes/SeccionCaptura.vue';
 import SeccionActualizaciones from '../componentes/SeccionActualizaciones.vue';
 import SeccionCli from '../componentes/SeccionCli.vue';
 import SeccionMcp from '../componentes/SeccionMcp.vue';
+import SeccionAcercaDe from '../componentes/SeccionAcercaDe.vue';
 import SeccionPerfiles from '../componentes/SeccionPerfiles.vue';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
@@ -117,7 +116,6 @@ const dialog = useDialog();
 
 const config = ref<Config | null>(null);
 const carpeta = ref('');
-const version = ref('');
 const puerto = ref<number | null>(80);
 const trabajadores = ref<number | null>(2);
 
@@ -184,14 +182,9 @@ const opcionesTerminal = computed<SelectOption[]>(() => [
 
 onMounted(() => {
   void ejecutar('cargar', async () => {
-    const [c, ruta, v] = await Promise.all([
-      api().config.leer(),
-      api().carpetaDatos(),
-      api().sistema.version(),
-    ]);
+    const [c, ruta] = await Promise.all([api().config.leer(), api().carpetaDatos()]);
     config.value = c;
     carpeta.value = ruta;
-    version.value = v;
     puerto.value = c.servicios.nginx.puerto;
     trabajadores.value = c.servicios.php.trabajadores;
     puertoHttps.value = c.https.puerto;
@@ -675,32 +668,12 @@ async function aplicarPath(activar: boolean): Promise<void> {
 
       <SeccionActualizaciones />
 
-      <section id="ajustes-acerca" class="seccion-ajustes">
-        <NCard size="small" class="tarjeta">
-          <template #header
-            ><TituloSeccion :icono="InformationCircleOutline" :texto="t.acerca"
-          /></template>
-          <div class="acerca-marca">
-            <img :src="logo" alt="" aria-hidden="true" width="96" height="96" />
-            <dl class="acerca">
-              <dt>{{ textos.app.nombre }}</dt>
-              <dd>
-                {{ t.versionPrograma }} <code>{{ version || '…' }}</code>
-              </dd>
-            </dl>
-          </div>
-        </NCard>
-      </section>
+      <SeccionAcercaDe />
     </div>
   </div>
 </template>
 
 <style scoped>
-.acerca-marca {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
 .descripcion {
   margin: 0 0 16px;
   opacity: 0.75;
@@ -813,25 +786,5 @@ async function aplicarPath(activar: boolean): Promise<void> {
 }
 .separado {
   margin-top: 16px;
-}
-.acerca {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--wc-esp-1);
-  margin: 0;
-}
-.acerca dt {
-  font-size: var(--wc-texto-lg);
-  font-weight: 600;
-}
-.acerca dd {
-  margin: 0;
-  font-size: var(--wc-texto-sm);
-  opacity: 0.75;
-}
-.acerca code {
-  font-family: var(--fuente-mono);
 }
 </style>

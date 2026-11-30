@@ -3309,4 +3309,24 @@ export const nlExtra: TextosParciales = {
     instalar: 'Er een installeren? (AI › Lokaal)',
     buscar: 'Opnieuw zoeken',
   },
+  acercaDe: {
+    queEs:
+      'WolfCore Dev beheert uw lokale ontwikkelomgeving onder Windows: services, .test-sites met HTTPS, databases, tunnels, hulpmiddelen en AI, alles in één app.',
+    incluyeTitulo: 'Wat erin zit',
+    incluye:
+      'Services (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), projecten met recept en .test-sites, tunnels, testmail, hulpmiddelen (converter, editor, schermafbeeldingen, HTTP-client), lokale en cloud-AI, Doctor, schijfgezondheid en 16 talen.',
+    licenciaPrograma: 'WolfCore Dev wordt verspreid onder de MIT-licentie.',
+    notasTitulo: (v: string) => `Nieuw in versie ${v}`,
+    sinNotas: 'Deze versie heeft geen notities.',
+    anteriores: 'Eerdere versies',
+    creditosTitulo: 'Dankbetuiging en licenties van derden',
+    creditosTexto:
+      'WolfCore Dev is gebouwd op vrije software. Deze lijst wordt gegenereerd uit de productieafhankelijkheden in de app, met de licentie van elk.',
+    verLicencias: (n: number) => `Alle ${n} afhankelijkheden tonen`,
+    ocultarLicencias: 'Lijst verbergen',
+    buscarLicencia: 'Afhankelijkheid zoeken…',
+    sinCoincidencias: 'Geen overeenkomsten.',
+    abrirManual: 'Handleiding openen',
+    abrirRepositorio: 'Repository en releases',
+  },
 };

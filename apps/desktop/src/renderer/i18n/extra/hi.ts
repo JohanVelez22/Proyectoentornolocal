@@ -3066,4 +3066,24 @@ export const hiExtra: TextosParciales = {
     instalar: 'एक इंस्टॉल करें? (AI › स्थानीय)',
     buscar: 'फिर से खोजें',
   },
+  acercaDe: {
+    queEs:
+      'WolfCore Dev Windows पर आपके स्थानीय डेवलपमेंट वातावरण को संभालता है: सेवाएँ, HTTPS वाली .test साइटें, डेटाबेस, टनल, टूल और AI, सब एक ही ऐप में।',
+    incluyeTitulo: 'इसमें क्या है',
+    incluye:
+      'सेवाएँ (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), रेसिपी वाले प्रोजेक्ट और .test साइटें, टनल, टेस्ट मेल, टूल (कनवर्टर, एडिटर, स्क्रीनशॉट, HTTP क्लाइंट), लोकल और क्लाउड AI, Doctor, डिस्क की सेहत और 16 भाषाएँ।',
+    licenciaPrograma: 'WolfCore Dev MIT लाइसेंस के तहत वितरित किया जाता है।',
+    notasTitulo: (v: string) => `संस्करण ${v} में नया क्या है`,
+    sinNotas: 'इस संस्करण के लिए कोई नोट नहीं है।',
+    anteriores: 'पिछले संस्करण',
+    creditosTitulo: 'क्रेडिट और तृतीय-पक्ष लाइसेंस',
+    creditosTexto:
+      'WolfCore Dev मुक्त सॉफ़्टवेयर पर आधारित है। यह सूची ऐप के साथ आने वाली प्रोडक्शन निर्भरताओं और उनके लाइसेंस से बनाई गई है।',
+    verLicencias: (n: number) => `सभी ${n} निर्भरताएँ दिखाएँ`,
+    ocultarLicencias: 'सूची छिपाएँ',
+    buscarLicencia: 'निर्भरता खोजें…',
+    sinCoincidencias: 'कोई मेल नहीं मिला।',
+    abrirManual: 'मैनुअल खोलें',
+    abrirRepositorio: 'रिपॉज़िटरी और रिलीज़',
+  },
 };

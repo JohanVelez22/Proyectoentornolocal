@@ -3274,4 +3274,24 @@ export const ukExtra: TextosParciales = {
     instalar: 'Встановити? (ШІ › Локально)',
     buscar: 'Шукати знову',
   },
+  acercaDe: {
+    queEs:
+      'WolfCore Dev керує вашим локальним середовищем розробки у Windows: служби, сайти .test з HTTPS, бази даних, тунелі, інструменти та ШІ — усе в одному застосунку.',
+    incluyeTitulo: 'Що входить',
+    incluye:
+      'Служби (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), проєкти з рецептами та сайти .test, тунелі, тестова пошта, інструменти (конвертер, редактор, знімки екрана, HTTP-клієнт), локальний і хмарний ШІ, Doctor, стан дисків і 16 мов.',
+    licenciaPrograma: 'WolfCore Dev розповсюджується за ліцензією MIT.',
+    notasTitulo: (v: string) => `Що нового у версії ${v}`,
+    sinNotas: 'Для цієї версії немає приміток.',
+    anteriores: 'Попередні версії',
+    creditosTitulo: 'Подяки та ліцензії сторонніх компонентів',
+    creditosTexto:
+      'WolfCore Dev спирається на вільне ПЗ. Цей список створено із залежностей, що входять до застосунку, з ліцензією кожної.',
+    verLicencias: (n: number) => `Показати всі залежності (${n})`,
+    ocultarLicencias: 'Сховати список',
+    buscarLicencia: 'Знайти залежність…',
+    sinCoincidencias: 'Збігів немає.',
+    abrirManual: 'Відкрити посібник',
+    abrirRepositorio: 'Репозиторій і релізи',
+  },
 };

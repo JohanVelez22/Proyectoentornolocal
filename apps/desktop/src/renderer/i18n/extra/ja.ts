@@ -3219,4 +3219,24 @@ export const jaExtra: TextosParciales = {
     instalar: 'インストールしますか？（AI › ローカル）',
     buscar: 'もう一度探す',
   },
+  acercaDe: {
+    queEs:
+      'WolfCore Dev は Windows のローカル開発環境をまとめて管理します。サービス、HTTPS 付き .test サイト、データベース、トンネル、ツール、AI を 1 つのアプリで扱えます。',
+    incluyeTitulo: '含まれるもの',
+    incluye:
+      'サービス（Nginx、PHP、MySQL、MariaDB、PostgreSQL、Redis、MongoDB）、レシピ付きプロジェクトと .test サイト、トンネル、テストメール、ツール（変換、エディター、スクリーンショット、HTTP クライアント）、ローカル／クラウド AI、Doctor、ディスクの状態、16 言語。',
+    licenciaPrograma: 'WolfCore Dev は MIT ライセンスで配布されています。',
+    notasTitulo: (v: string) => `バージョン ${v} の新機能`,
+    sinNotas: 'このバージョンにはノートがありません。',
+    anteriores: '以前のバージョン',
+    creditosTitulo: 'クレジットとサードパーティのライセンス',
+    creditosTexto:
+      'WolfCore Dev はフリーソフトウェアを土台にしています。この一覧は、アプリに同梱される本番用の依存パッケージとそのライセンスから生成されています。',
+    verLicencias: (n: number) => `${n} 件の依存パッケージを表示`,
+    ocultarLicencias: '一覧を隠す',
+    buscarLicencia: '依存パッケージを検索…',
+    sinCoincidencias: '一致するものはありません。',
+    abrirManual: 'マニュアルを開く',
+    abrirRepositorio: 'リポジトリとリリース',
+  },
 };

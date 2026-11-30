@@ -133,6 +133,7 @@ describe('estructura de Ajustes', () => {
   const todo = [
     ajustes,
     ...[
+      'SeccionAcercaDe',
       'SeccionActualizaciones',
       'SeccionApariencia',
       'SeccionAvisos',

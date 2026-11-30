@@ -3283,4 +3283,24 @@ export const ruExtra: TextosParciales = {
     instalar: 'Установить? (ИИ › Локально)',
     buscar: 'Искать снова',
   },
+  acercaDe: {
+    queEs:
+      'WolfCore Dev управляет вашей локальной средой разработки в Windows: службы, сайты .test с HTTPS, базы данных, туннели, инструменты и ИИ — всё в одном приложении.',
+    incluyeTitulo: 'Что входит',
+    incluye:
+      'Службы (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), проекты с рецептами и сайты .test, туннели, тестовая почта, инструменты (конвертер, редактор, скриншоты, HTTP-клиент), локальный и облачный ИИ, Doctor, состояние дисков и 16 языков.',
+    licenciaPrograma: 'WolfCore Dev распространяется по лицензии MIT.',
+    notasTitulo: (v: string) => `Что нового в версии ${v}`,
+    sinNotas: 'У этой версии нет заметок.',
+    anteriores: 'Предыдущие версии',
+    creditosTitulo: 'Благодарности и лицензии сторонних компонентов',
+    creditosTexto:
+      'WolfCore Dev опирается на свободное ПО. Список создан из зависимостей, входящих в приложение, с лицензией каждой.',
+    verLicencias: (n: number) => `Показать все зависимости (${n})`,
+    ocultarLicencias: 'Скрыть список',
+    buscarLicencia: 'Найти зависимость…',
+    sinCoincidencias: 'Совпадений нет.',
+    abrirManual: 'Открыть руководство',
+    abrirRepositorio: 'Репозиторий и версии',
+  },
 };

@@ -8261,4 +8261,24 @@ export const pt: Textos = {
     instalar: 'Instalar um? (IA › Local)',
     buscar: 'Procurar de novo',
   },
+  acercaDe: {
+    queEs:
+      'O WolfCore Dev gerencia seu ambiente de desenvolvimento local no Windows: serviços, sites .test com HTTPS, bancos de dados, túneis, ferramentas e IA, tudo em um só aplicativo.',
+    incluyeTitulo: 'O que inclui',
+    incluye:
+      'Serviços (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), projetos com receita e sites .test, túneis, e-mail de teste, ferramentas (conversor, editor, capturas, cliente HTTP), IA local e na nuvem, Doctor, saúde dos discos e 16 idiomas.',
+    licenciaPrograma: 'O WolfCore Dev é distribuído sob a licença MIT.',
+    notasTitulo: (v: string) => `Novidades da versão ${v}`,
+    sinNotas: 'Esta versão não tem notas.',
+    anteriores: 'Versões anteriores',
+    creditosTitulo: 'Créditos e licenças de terceiros',
+    creditosTexto:
+      'O WolfCore Dev se apoia em software livre. Esta lista é gerada a partir das dependências de produção que acompanham o aplicativo, com a licença de cada uma.',
+    verLicencias: (n: number) => `Ver as ${n} dependências`,
+    ocultarLicencias: 'Ocultar a lista',
+    buscarLicencia: 'Buscar uma dependência…',
+    sinCoincidencias: 'Nenhuma corresponde.',
+    abrirManual: 'Abrir o manual',
+    abrirRepositorio: 'Repositório e versões',
+  },
 };
