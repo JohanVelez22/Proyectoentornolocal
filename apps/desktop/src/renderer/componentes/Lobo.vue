@@ -5,7 +5,15 @@ import type { RutaLobo } from '../../shared/api';
 import { idioma, textos } from '../i18n';
 import { useLobo } from '../stores/lobo';
 import { renderizarRespuestaLobo } from '../utilidades/loboMarkdown';
-import { inclinacionSuave, puntoDeMirada } from '../utilidades/arrastreLobo';
+import {
+  anguloReposo,
+  fraccionAgarre,
+  pasoPendulo,
+  PENDULO,
+  puntoDeMirada,
+  reposado,
+  type EstadoPendulo,
+} from '../utilidades/arrastreLobo';
 import { OJOS_LOBO, crearSeguidorOjos, type SeguidorOjos } from '../utilidades/ojosLobo';
 import LoboCabeza from './LoboCabeza.vue';
 
@@ -137,8 +145,60 @@ let ignorarClic = false;
 /** Agarrado (crece y brilla más), inclinación hacia donde va y rebote al soltarlo. */
 const agarrado = ref(false);
 const rebote = ref(false);
-const inclinacion = ref(0);
-let frenar: ReturnType<typeof setTimeout> | undefined;
+/**
+ * Péndulo (G1c): al agarrarlo, el bot cuelga del punto de agarre (el `transform-origin` es ese punto)
+ * y su giro sigue la inercia del arrastre como un péndulo amortiguado; al soltar se balancea un par
+ * de veces y vuelve recto. Un bucle con `requestAnimationFrame` (60 fps) que se para solo al quedar
+ * quieto. Con `prefers-reduced-motion` no hay bucle: solo cambia el brillo.
+ */
+const giro = ref(0);
+const origenGiro = ref('50% 50%');
+let pendulo: EstadoPendulo = { angulo: 0, velocidad: 0 };
+let objetivoGiro = 0;
+let sueltoGiro = false;
+let cuadro = 0;
+let tPrevio = 0;
+let punteroX = 0;
+let punteroXPrevio = 0;
+let vxPrevia = 0;
+let axFiltrada = 0;
+const sinMovimiento = (): boolean =>
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+
+function bucleGiro(t: number): void {
+  const dt = Math.min(PENDULO.dtMax, Math.max(0.001, (t - tPrevio) / 1000));
+  tPrevio = t;
+  const vx = (punteroX - punteroXPrevio) / dt;
+  punteroXPrevio = punteroX;
+  axFiltrada = axFiltrada * 0.6 + ((vx - vxPrevia) / dt) * 0.4;
+  vxPrevia = vx;
+  pendulo = pasoPendulo(pendulo, objetivoGiro, sueltoGiro ? 0 : axFiltrada, dt, sueltoGiro);
+  giro.value = Number(pendulo.angulo.toFixed(2));
+  if (sueltoGiro && reposado(pendulo)) {
+    pendulo = { angulo: 0, velocidad: 0 };
+    giro.value = 0;
+    cuadro = 0;
+    return;
+  }
+  cuadro = requestAnimationFrame(bucleGiro);
+}
+function empezarGiro(e: PointerEvent): void {
+  if (sinMovimiento() || cuadro !== 0) return;
+  const r = boton.value?.getBoundingClientRect();
+  if (r && r.width > 0) {
+    const gx = e.clientX - r.left;
+    origenGiro.value = `${gx.toFixed(1)}px ${(e.clientY - r.top).toFixed(1)}px`;
+    objetivoGiro = anguloReposo(fraccionAgarre(gx, r.width));
+  }
+  sueltoGiro = false;
+  punteroX = punteroXPrevio = e.clientX;
+  vxPrevia = axFiltrada = 0;
+  tPrevio = performance.now();
+  cuadro = requestAnimationFrame(bucleGiro);
+}
+onBeforeUnmount(() => {
+  if (cuadro) cancelAnimationFrame(cuadro);
+});
 
 function alPulsar(e: PointerEvent): void {
   if (e.button !== 0) return;
@@ -166,21 +226,22 @@ function alMover(e: PointerEvent): void {
   const my = e.clientY - arrastre.uy;
   arrastre.ux = e.clientX;
   arrastre.uy = e.clientY;
-  inclinacion.value = inclinacionSuave(inclinacion.value, mx);
+  punteroX = e.clientX;
+  empezarGiro(e);
   const m = puntoDeMirada(e.clientX, e.clientY, mx, my);
   seguidor?.mover(m.x, m.y);
-  // Si el puntero se detiene, se endereza.
-  clearTimeout(frenar);
-  frenar = setTimeout(() => (inclinacion.value = 0), 90);
 }
 function alSoltar(e: PointerEvent): void {
   if (!arrastre) return;
   const movido = arrastre.movido;
   ignorarClic = movido;
   arrastre = null;
-  clearTimeout(frenar);
-  inclinacion.value = 0;
   agarrado.value = false;
+  if (cuadro !== 0) {
+    // Suelto: vuelve recto balanceándose.
+    sueltoGiro = true;
+    objetivoGiro = 0;
+  }
   if (movido) rebote.value = true;
   boton.value?.releasePointerCapture?.(e.pointerId);
 }
@@ -415,7 +476,6 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       type="button"
       class="lobito"
       :class="{ pensando: lobo.cargando, agarrado, rebote }"
-      :style="{ '--inclina': `${inclinacion}deg` }"
       :aria-label="lobo.abierto ? t.cerrar : t.abrir"
       :aria-expanded="lobo.abierto"
       :title="`${t.abrir} (${t.ayudaMover})`"
@@ -428,7 +488,13 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       @animationend="rebote = false"
       @keydown="alTeclaBoton"
     >
-      <LoboCabeza :tamano="TAMANO" ojos :pensando="lobo.cargando" :mirando="mirando" />
+      <span
+        class="giro"
+        data-testid="lobo-giro"
+        :style="{ transform: `rotate(${giro}deg)`, transformOrigin: origenGiro }"
+      >
+        <LoboCabeza :tamano="TAMANO" ojos :pensando="lobo.cargando" :mirando="mirando" />
+      </span>
     </button>
     <span id="lobo-ayuda-mover" class="oculto-visual">{{ t.ayudaMover }}</span>
   </div>
@@ -456,6 +522,12 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
   transition: transform var(--transicion) ease;
 }
+.giro {
+  display: block;
+  width: 56px;
+  height: 56px;
+  will-change: transform;
+}
 .lobito:focus-visible {
   outline: 2px solid var(--acento);
   outline-offset: 2px;
@@ -471,7 +543,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 }
 /* Agarrado: crece un poco, el brillo cian se intensifica y se inclina hacia donde va. */
 .lobito.agarrado {
-  transform: scale(1.06) rotate(var(--inclina, 0deg));
+  transform: scale(1.06);
   filter: drop-shadow(0 0 11px rgba(34, 211, 238, 0.95)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
   transition:
     transform 110ms ease-out,

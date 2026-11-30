@@ -30,3 +30,76 @@ export function puntoDeMirada(
   if (m < 1) return { x, y };
   return { x: x + (dx / m) * alcance, y: y + (dy / m) * alcance };
 }
+
+// ---- Péndulo amortiguado (G1c): el bot «cuelga» del punto por donde se agarra ----
+
+export const PENDULO = {
+  /** Rigidez (1/s²): frecuencia propia de unos 1,6 Hz. */
+  k: 101,
+  /** Amortiguación (relación ζ) mientras se arrastra y al soltar (más baja: se balancea un par de veces). */
+  zetaArrastre: 0.35,
+  zetaSuelto: 0.2,
+  /** Ángulo máximo (grados). */
+  maxAngulo: 35,
+  /** Grados que cuelga cuando se agarra por el borde. */
+  colgante: 14,
+  /** Grados/s² por cada px/s² de aceleración horizontal del punto de agarre (el cuerpo se queda atrás). */
+  aceleracion: 0.27,
+  /** Paso máximo de integración (s): a 60 fps es 1/60. */
+  dtMax: 1 / 30,
+} as const;
+
+export interface EstadoPendulo {
+  /** Grados, positivo = giro horario (como CSS). */
+  angulo: number;
+  /** Grados por segundo. */
+  velocidad: number;
+}
+
+/** Posición del agarre respecto del centro: -1 en el borde izquierdo, 0 en el centro, 1 en el derecho. */
+export function fraccionAgarre(x: number, ancho: number): number {
+  if (!(ancho > 0) || !Number.isFinite(x)) return 0;
+  return Math.max(-1, Math.min(1, (x - ancho / 2) / (ancho / 2)));
+}
+
+/**
+ * Ángulo de equilibrio colgado de ese punto: agarrado por la izquierda el peso cae hacia la derecha
+ * (giro horario, positivo) y al revés.
+ */
+export function anguloReposo(fraccion: number): number {
+  const f = Math.max(-1, Math.min(1, Number.isFinite(fraccion) ? fraccion : 0));
+  return Number((-f * PENDULO.colgante).toFixed(4));
+}
+
+/**
+ * Un paso del péndulo (Euler semiimplícito): resorte hacia `objetivo`, amortiguación y la inercia del
+ * movimiento del punto de agarre (`ax`, px/s²: si acelera a la derecha, el cuerpo se queda atrás y
+ * gira en sentido antihorario). `suelto` usa la amortiguación baja para que se balancee al soltar.
+ */
+export function pasoPendulo(
+  e: EstadoPendulo,
+  objetivo: number,
+  ax: number,
+  dt: number,
+  suelto: boolean,
+): EstadoPendulo {
+  const h = Math.max(0, Math.min(PENDULO.dtMax, Number.isFinite(dt) ? dt : 0));
+  const meta = Number.isFinite(objetivo) ? objetivo : 0;
+  const zeta = suelto ? PENDULO.zetaSuelto : PENDULO.zetaArrastre;
+  const c = 2 * zeta * Math.sqrt(PENDULO.k);
+  const a =
+    -PENDULO.k * (e.angulo - meta) -
+    c * e.velocidad -
+    PENDULO.aceleracion * (Number.isFinite(ax) ? ax : 0);
+  const velocidad = e.velocidad + a * h;
+  const angulo = Math.max(
+    -PENDULO.maxAngulo,
+    Math.min(PENDULO.maxAngulo, e.angulo + velocidad * h),
+  );
+  return { angulo, velocidad: angulo === e.angulo + velocidad * h ? velocidad : 0 };
+}
+
+/** ¿Ya se quedó quieto y recto (para parar el bucle de animación)? */
+export function reposado(e: EstadoPendulo, objetivo = 0): boolean {
+  return Math.abs(e.angulo - objetivo) < 0.05 && Math.abs(e.velocidad) < 0.5;
+}

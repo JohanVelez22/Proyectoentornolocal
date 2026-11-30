@@ -72,21 +72,31 @@ beforeEach(() => {
 });
 
 describe('Lobo al arrastrarlo', () => {
-  it('al agarrarlo crece, al moverlo se inclina y al soltarlo rebota', async () => {
+  it('al agarrarlo crece, al moverlo gira como un péndulo y al soltarlo rebota y se endereza', async () => {
     const el = await montar();
     const b = el.querySelector<HTMLButtonElement>('button.lobito')!;
-    b.dispatchEvent(evento('pointerdown', 600, 600));
+    const giro = el.querySelector<HTMLElement>('[data-testid="lobo-giro"]')!;
+    const angulo = (): number =>
+      parseFloat(/rotate\((-?[\d.]+)deg\)/.exec(giro.style.transform)?.[1] ?? '0');
+    // Agarrado por el borde izquierdo (x = 590 es el borde del botón de 56 px).
+    b.getBoundingClientRect = () => ({ left: 590, top: 580, width: 56, height: 56 }) as DOMRect;
+    b.dispatchEvent(evento('pointerdown', 592, 600));
     await nextTick();
     expect(b.classList.contains('agarrado')).toBe(true);
     b.dispatchEvent(evento('pointermove', 640, 600));
-    await nextTick();
-    expect(b.style.getPropertyValue('--inclina')).not.toBe('0deg');
-    expect(parseFloat(b.style.getPropertyValue('--inclina'))).toBeGreaterThan(0);
+    // El primer movimiento arranca el bucle; los siguientes (una sacudida) lo hacen girar.
+    await new Promise((r) => setTimeout(r, 40));
+    b.dispatchEvent(evento('pointermove', 760, 600));
+    await new Promise((r) => setTimeout(r, 30));
+    b.dispatchEvent(evento('pointermove', 780, 600));
+    await vi.waitFor(() => expect(Math.abs(angulo())).toBeGreaterThan(0.1), { timeout: 2000 });
+    expect(giro.style.transformOrigin).toMatch(/px/);
     b.dispatchEvent(evento('pointerup', 640, 600));
     await nextTick();
     expect(b.classList.contains('agarrado')).toBe(false);
     expect(b.classList.contains('rebote')).toBe(true);
-    expect(b.style.getPropertyValue('--inclina')).toBe('0deg');
+    // Se balancea y vuelve recto (el bucle se detiene solo).
+    await vi.waitFor(() => expect(angulo()).toBe(0), { timeout: 6000 });
   });
 
   it('un simple clic (sin arrastrar) no hace rebotar', async () => {
