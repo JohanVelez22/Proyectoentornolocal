@@ -49,8 +49,8 @@ export const ejecutarMsiexec: EjecutarMsiexec = (ejecutable, args, o) =>
   });
 
 /** Ruta sin comillas, controles ni caracteres que `msiexec` interprete (la lleva entre comillas). */
-// eslint-disable-next-line no-control-regex -- justamente se rechazan los caracteres de control.
 const rutaSegura = (r: string, absoluta: (r: string) => boolean): boolean =>
+  // eslint-disable-next-line no-control-regex -- justamente se rechazan los caracteres de control.
   absoluta(r) && !/["\u0000-\u001f%^&|<>]/.test(r);
 
 /**
