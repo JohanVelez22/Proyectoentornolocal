@@ -29,20 +29,90 @@ import { leerPerfil } from './perfilPowerShell';
  * previa con diff, huellas, copia con fecha, escritura atómica y Deshacer). Lo único que se
  * EJECUTA es `wsl.exe` (ruta absoluta del listado de WSL), siempre con `-d <distro>` tomada de la
  * lista de WSL y un comando CONSTANTE: una sonda de solo lectura y, con la confirmación explícita
- * de la persona, el instalador oficial. Nada del usuario se interpola en ningún comando. Sin
- * administrador (si falta zsh, git o curl no se instala nada: se explica cómo).
+ * de la persona, el clon verificado de un commit fijado. Nada del usuario se interpola en ningún comando. Sin
+ * administrador (si falta zsh, bash o git no se instala nada: se explica cómo).
  */
 export const PROGRAMAS_WSL = ['ohmyzsh', 'ohmybash'] as const;
 
-/** Instaladores oficiales, sin interacción (`--unattended`: no cambia el shell ni abre otro). */
-export const COMANDO_INSTALAR_OHMYZSH =
-  'sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended';
-export const COMANDO_INSTALAR_OHMYBASH =
-  'bash -c "$(curl -fsSL https://raw.githubusercontent.com/ohmybash/oh-my-bash/master/tools/install.sh)" --unattended';
+/**
+ * Instalación SIN `curl | sh`: se clona un COMMIT FIJADO aquí en el código y se verifica que lo
+ * descargado es exactamente ese commit. Nada de `master`: lo que se ejecuta después (el propio
+ * framework, al abrir una terminal) es siempre un código que alguien de WolfCore revisó.
+ *
+ * CÓMO ACTUALIZAR EL COMMIT (a mano, revisándolo): con `gh api repos/<dueño>/<repo>/commits/<rama>
+ * --jq .sha` se obtiene el SHA de 40 caracteres del último commit; se revisa el cambio desde el
+ * anterior (`gh api repos/<dueño>/<repo>/compare/<anterior>...<nuevo>`), se comprueba que la
+ * plantilla sigue en `templates/...` (`gh api repos/<dueño>/<repo>/git/trees/<sha>?recursive=1`) y
+ * se sustituye el SHA en `FIJADO_OHMYZSH` / `FIJADO_OHMYBASH`. La prueba comprueba que el comando
+ * lo contiene y lo verifica.
+ *
+ * Fijados el 2026-11-30 (último commit de la rama por omisión, `master`, de cada repo):
+ *  - ohmyzsh/ohmyzsh   f8277e5043302a15094bedffcaca48e497fbcbac (2026-11-29)
+ *  - ohmybash/oh-my-bash 94c2977eda06f230aafa9628fcd869123f01896b (2026-10-28)
+ */
+export const FIJADO_OHMYZSH = 'f8277e5043302a15094bedffcaca48e497fbcbac';
+export const FIJADO_OHMYBASH = '94c2977eda06f230aafa9628fcd869123f01896b';
+
+/**
+ * Comando constante (sin comillas simples ni nada interpolado). Falla si la carpeta ya existe; si
+ * algo falla a medias, borra lo que él mismo creó (la carpeta nueva) para no dejar un «instalado»
+ * roto. Crea el rc de la plantilla solo si no existe.
+ */
+function comandoClonar(
+  carpeta: string,
+  repo: string,
+  sha: string,
+  plantilla: string,
+  rc: string,
+): string {
+  const url = `https://github.com/${repo}.git`;
+  return [
+    'set -e',
+    `[ ! -e ~/${carpeta} ]`,
+    `limpiar() { [ $? -eq 0 ] || rm -rf ~/${carpeta}; }`,
+    'trap limpiar EXIT',
+    `git init -q ~/${carpeta}`,
+    `cd ~/${carpeta}`,
+    `git fetch -q --depth 1 ${url} ${sha}`,
+    'git checkout -q FETCH_HEAD',
+    `[ "$(git rev-parse HEAD)" = ${sha} ]`,
+    `git remote add origin ${url}`,
+    `[ -e ~/${rc} ] || cp ${plantilla} ~/${rc}`,
+  ].join('; ');
+}
+
+export const COMANDO_INSTALAR_OHMYZSH = comandoClonar(
+  '.oh-my-zsh',
+  'ohmyzsh/ohmyzsh',
+  FIJADO_OHMYZSH,
+  'templates/zshrc.zsh-template',
+  '.zshrc',
+);
+export const COMANDO_INSTALAR_OHMYBASH = comandoClonar(
+  '.oh-my-bash',
+  'ohmybash/oh-my-bash',
+  FIJADO_OHMYBASH,
+  'templates/bashrc.osh-template',
+  '.bashrc',
+);
+
+/**
+ * Argumentos de `wsl.exe` para correr un comando constante: `--exec` lo lanza SIN la shell de
+ * inicio de la distribución (esa expandiría `$` y leería los archivos de arranque del usuario) y
+ * `sh -c` interpreta el texto una sola vez, dentro de la distribución. Es lo que se muestra.
+ */
+export const argsWsl = (distro: string, comando: string): string[] => [
+  '-d',
+  distro,
+  '--exec',
+  'sh',
+  '-c',
+  comando,
+];
 
 /** Primera línea: el usuario predeterminado; luego, qué programas hay (uno por línea). */
 const COMANDO_SONDA =
-  'id -un; for p in zsh bash git curl; do command -v "$p" >/dev/null 2>&1 && echo "$p"; done; exit 0';
+  'id -un; for p in zsh bash git; do command -v "$p" >/dev/null 2>&1 && echo "$p"; done; exit 0';
 
 const NOMBRE_USUARIO = /^[A-Za-z_][A-Za-z0-9._-]{0,31}$/;
 const PLAZO_SONDA_MS = 20_000;
@@ -61,14 +131,14 @@ const PROGRAMA: Record<ProgramaShell, ConfPrograma> = {
     carpeta: '.oh-my-zsh',
     rc: '.zshrc',
     shell: 'zsh',
-    requisitos: ['zsh', 'git', 'curl'],
+    requisitos: ['zsh', 'git'],
     comando: COMANDO_INSTALAR_OHMYZSH,
   },
   ohmybash: {
     carpeta: '.oh-my-bash',
     rc: '.bashrc',
     shell: 'bash',
-    requisitos: ['bash', 'git', 'curl'],
+    requisitos: ['bash', 'git'],
     comando: COMANDO_INSTALAR_OHMYBASH,
   },
 };
@@ -104,7 +174,7 @@ export interface DetallePromptWsl {
   distro: string;
   /** Usuario predeterminado de la distribución (el del instalador); null si no se pudo saber. */
   predeterminado: string | null;
-  herramientas: { zsh: boolean; bash: boolean; git: boolean; curl: boolean };
+  herramientas: { zsh: boolean; bash: boolean; git: boolean };
   usuarios: UsuarioWsl[];
 }
 
@@ -248,11 +318,7 @@ export class PromptWsl {
     const { ruta, distro } = await this.distro(nombre);
     let lineas: string[] = [];
     try {
-      const r = await this.d.ejecutar(
-        ruta,
-        ['-d', distro.nombre, '--', 'sh', '-c', COMANDO_SONDA],
-        PLAZO_SONDA_MS,
-      );
+      const r = await this.d.ejecutar(ruta, argsWsl(distro.nombre, COMANDO_SONDA), PLAZO_SONDA_MS);
       if (r.codigo === 0) lineas = r.salida.split(/\r?\n/).map((l) => l.trim());
     } catch {
       /* sin sonda: se muestra lo que se vea en los archivos */
@@ -277,7 +343,7 @@ export class PromptWsl {
     return {
       distro: distro.nombre,
       predeterminado: NOMBRE_USUARIO.test(primero) ? primero : null,
-      herramientas: { zsh: hay('zsh'), bash: hay('bash'), git: hay('git'), curl: hay('curl') },
+      herramientas: { zsh: hay('zsh'), bash: hay('bash'), git: hay('git') },
       usuarios,
     };
   }
@@ -286,11 +352,11 @@ export class PromptWsl {
   async comando(programa: unknown, nombre: unknown): Promise<ComandoInstalarWsl> {
     const p = this.programa(programa);
     const { ruta, distro } = await this.distro(nombre);
-    const args = ['-d', distro.nombre, '--', 'bash', '-lc', PROGRAMA[p].comando];
+    const args = argsWsl(distro.nombre, PROGRAMA[p].comando);
     return {
       ejecutable: ruta,
       args,
-      comando: `wsl.exe -d ${distro.nombre} -- bash -lc '${PROGRAMA[p].comando}'`,
+      comando: `wsl.exe ${args.slice(0, 5).join(' ')} '${args[5]}'`,
     };
   }
 
@@ -335,7 +401,7 @@ export class PromptWsl {
       }
       const r = await this.d.ejecutar(
         ruta,
-        ['-d', distro.nombre, '--', 'bash', '-lc', c.comando],
+        argsWsl(distro.nombre, c.comando),
         PLAZO_INSTALACION_MS,
       );
       if (r.codigo !== 0) {

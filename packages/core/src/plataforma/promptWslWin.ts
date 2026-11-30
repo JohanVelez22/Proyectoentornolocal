@@ -5,7 +5,7 @@ import { nombreDistroValido } from './wslWin';
  * Acceso a una distribución de WSL para «Prompt de terminal» (G2t). Los archivos de la
  * distribución se leen y escriben por `\\wsl.localhost\<distro>` (la carpeta compartida que WSL
  * publica en Windows); lo único que se ejecuta es `wsl.exe` por su ruta absoluta de System32, con
- * argumentos que arma el núcleo (el nombre de la distribución ya validado contra la lista de WSL y
+ * argumentos que arma el núcleo (`-d <distro> --exec sh -c <comando>`: sin la shell de inicio de la distribución; el nombre ya validado contra la lista de WSL y
  * un comando constante). Sin administrador.
  */
 export function raizDistroWsl(distro: string): string {

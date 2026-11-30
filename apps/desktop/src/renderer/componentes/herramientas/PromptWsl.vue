@@ -58,7 +58,7 @@ const temaEnUso = computed(() =>
     : (actual.value?.bashrc.tema ?? null),
 );
 const requisitos = computed(() =>
-  programa.value === 'ohmyzsh' ? ['zsh', 'git', 'curl'] : ['bash', 'git', 'curl'],
+  programa.value === 'ohmyzsh' ? ['zsh', 'git'] : ['bash', 'git'],
 );
 const faltan = computed(() => {
   const h = detalle.value?.herramientas;

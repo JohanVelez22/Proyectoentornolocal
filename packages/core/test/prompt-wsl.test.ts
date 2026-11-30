@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   COMANDO_INSTALAR_OHMYBASH,
   COMANDO_INSTALAR_OHMYZSH,
+  FIJADO_OHMYBASH,
+  FIJADO_OHMYZSH,
   PromptWsl,
   type DepsPromptWsl,
 } from '../src/herramientas/promptWsl';
@@ -34,6 +36,8 @@ let lista: ResultadoWsl;
 let salidaSonda: string;
 let ejecutar: ReturnType<typeof vi.fn<DepsPromptWsl['ejecutar']>>;
 let svc: PromptWsl;
+
+const esInstalador = (args: string[]): boolean => (args[5] ?? '').includes('git init');
 
 const home = (u = 'johan'): string => path.join(raiz, 'Ubuntu', 'home', u);
 
@@ -99,7 +103,7 @@ describe('estado y detalle', () => {
     expect(d).toMatchObject({
       distro: 'Ubuntu',
       predeterminado: 'johan',
-      herramientas: { zsh: true, bash: true, git: true, curl: true },
+      herramientas: { zsh: true, bash: true, git: true },
     });
     expect(d.usuarios.map((u) => [u.nombre, u.ohMyZsh, u.ohMyBash])).toEqual([
       ['johan', true, false],
@@ -108,7 +112,8 @@ describe('estado y detalle', () => {
     // La sonda es un comando CONSTANTE dentro de la distribución pedida, sin nada del usuario.
     const [exe, args] = ejecutar.mock.calls[0]!;
     expect(exe).toBe(WSL_EXE);
-    expect(args.slice(0, 4)).toEqual(['-d', 'Ubuntu', '--', 'sh']);
+    expect(args.slice(0, 5)).toEqual(['-d', 'Ubuntu', '--exec', 'sh', '-c']);
+    expect(args).toHaveLength(6);
   });
 
   it('un shell sin zsh se nota; una sonda que falla deja todo en falso sin romper', async () => {
@@ -118,7 +123,6 @@ describe('estado y detalle', () => {
       zsh: false,
       bash: true,
       git: false,
-      curl: false,
     });
     ejecutar.mockRejectedValueOnce(new Error('no'));
     const d = await svc.detalle('Ubuntu');
@@ -144,7 +148,7 @@ describe('estado y detalle', () => {
   });
 });
 
-describe('instalar el framework (el instalador oficial dentro de la distribución)', () => {
+describe('instalar el framework (clon de un commit fijado dentro de la distribución)', () => {
   beforeEach(async () => {
     await crearUsuario('johan', false);
   });
@@ -152,17 +156,41 @@ describe('instalar el framework (el instalador oficial dentro de la distribució
   it('el comando es una constante y solo cambia el nombre de la distribución', async () => {
     const r = await svc.comando('ohmyzsh', 'Debian');
     expect(r.ejecutable).toBe(WSL_EXE);
-    expect(r.args).toEqual(['-d', 'Debian', '--', 'bash', '-lc', COMANDO_INSTALAR_OHMYZSH]);
-    expect(r.comando).toContain(COMANDO_INSTALAR_OHMYZSH);
-    expect(COMANDO_INSTALAR_OHMYZSH).toBe(
-      'sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended',
-    );
-    expect(COMANDO_INSTALAR_OHMYBASH).toBe(
-      'bash -c "$(curl -fsSL https://raw.githubusercontent.com/ohmybash/oh-my-bash/master/tools/install.sh)" --unattended',
-    );
-    // Nada interpolable: ni comillas rotas ni sustituciones del usuario en las constantes.
-    for (const k of [COMANDO_INSTALAR_OHMYZSH, COMANDO_INSTALAR_OHMYBASH]) {
-      expect(k).not.toMatch(/\$\{|`|;|&&|\|/);
+    // `--exec`: sin la shell de inicio de la distribución (que expandiría `$`).
+    expect(r.args).toEqual(['-d', 'Debian', '--exec', 'sh', '-c', COMANDO_INSTALAR_OHMYZSH]);
+    // Lo que se muestra es EXACTAMENTE lo que se ejecuta.
+    expect(r.comando).toBe(`wsl.exe -d Debian --exec sh -c '${COMANDO_INSTALAR_OHMYZSH}'`);
+    const b = await svc.comando('ohmybash', 'Ubuntu');
+    expect(b.args).toEqual(['-d', 'Ubuntu', '--exec', 'sh', '-c', COMANDO_INSTALAR_OHMYBASH]);
+    expect(b.comando).toBe(`wsl.exe -d Ubuntu --exec sh -c '${COMANDO_INSTALAR_OHMYBASH}'`);
+  });
+
+  it('el instalador clona un commit FIJADO y lo verifica: sin curl, wget ni «| sh»', () => {
+    expect(FIJADO_OHMYZSH).toMatch(/^[0-9a-f]{40}$/);
+    expect(FIJADO_OHMYBASH).toMatch(/^[0-9a-f]{40}$/);
+    const casos: [string, string, string, string][] = [
+      [
+        COMANDO_INSTALAR_OHMYZSH,
+        FIJADO_OHMYZSH,
+        'https://github.com/ohmyzsh/ohmyzsh.git',
+        'templates/zshrc.zsh-template',
+      ],
+      [
+        COMANDO_INSTALAR_OHMYBASH,
+        FIJADO_OHMYBASH,
+        'https://github.com/ohmybash/oh-my-bash.git',
+        'templates/bashrc.osh-template',
+      ],
+    ];
+    for (const [k, sha, url, plantilla] of casos) {
+      expect(k).not.toMatch(/curl|wget|\|\s*(?:ba)?sh|master|raw\.githubusercontent/);
+      expect(k).not.toMatch(/[`']|\$\{|&&/);
+      expect(k.startsWith('set -e; [ ! -e ~/.oh-my-')).toBe(true);
+      expect(k).toContain(`git fetch -q --depth 1 ${url} ${sha}`);
+      expect(k).toContain(`[ "$(git rev-parse HEAD)" = ${sha} ]`);
+      expect(k).toContain(plantilla);
+      // el SHA solo aparece donde debe (pedirlo y verificarlo)
+      expect(k.split(sha)).toHaveLength(3);
     }
   });
 
@@ -187,7 +215,7 @@ describe('instalar el framework (el instalador oficial dentro de la distribució
     expect(ejecutar).not.toHaveBeenCalled();
   });
 
-  it('faltan programas (zsh, git, curl): lo dice y no ejecuta el instalador', async () => {
+  it('faltan programas (zsh, git): lo dice y no ejecuta el instalador', async () => {
     salidaSonda = 'johan\nbash\ncurl\n';
     await expect(svc.instalar('ohmyzsh', 'Ubuntu', true)).rejects.toMatchObject({
       codigo: 'herramientas.wsl_faltan_requisitos',
@@ -196,12 +224,12 @@ describe('instalar el framework (el instalador oficial dentro de la distribució
     expect(ejecutar).toHaveBeenCalledTimes(1); // solo la sonda
   });
 
-  it('con todo listo ejecuta EXACTAMENTE wsl.exe -d <distro> -- bash -lc <constante>', async () => {
+  it('con todo listo ejecuta EXACTAMENTE wsl.exe -d <distro> --exec sh -c <constante>', async () => {
     const r = await svc.instalar('ohmybash', 'Debian', true);
     expect(r.estado).toBe('instalado');
     const [exe, args, plazo] = ejecutar.mock.calls.at(-1)!;
     expect(exe).toBe(WSL_EXE);
-    expect(args).toEqual(['-d', 'Debian', '--', 'bash', '-lc', COMANDO_INSTALAR_OHMYBASH]);
+    expect(args).toEqual(['-d', 'Debian', '--exec', 'sh', '-c', COMANDO_INSTALAR_OHMYBASH]);
     expect(plazo).toBeGreaterThanOrEqual(60_000);
   });
 
@@ -214,9 +242,9 @@ describe('instalar el framework (el instalador oficial dentro de la distribució
 
   it('el instalador falla: error del catálogo con el código de salida', async () => {
     ejecutar.mockImplementation(async (_a, args) =>
-      args[3] === 'sh'
-        ? { codigo: 0, salida: salidaSonda }
-        : { codigo: 7, salida: 'curl: (6) no resuelve' },
+      esInstalador(args)
+        ? { codigo: 7, salida: 'fatal: no resuelve github.com' }
+        : { codigo: 0, salida: salidaSonda },
     );
     await expect(svc.instalar('ohmyzsh', 'Ubuntu', true)).rejects.toMatchObject({
       codigo: 'herramientas.wsl_instalacion_fallo',
@@ -228,11 +256,11 @@ describe('instalar el framework (el instalador oficial dentro de la distribució
     let soltar!: () => void;
     const espera = new Promise<void>((r) => (soltar = r));
     ejecutar.mockImplementation(async (_a, args) => {
-      if (args[3] === 'bash') await espera;
+      if (esInstalador(args)) await espera;
       return { codigo: 0, salida: salidaSonda };
     });
     const primera = svc.instalar('ohmyzsh', 'Ubuntu', true);
-    await vi.waitFor(() => expect(ejecutar.mock.calls.some((c) => c[1][3] === 'bash')).toBe(true));
+    await vi.waitFor(() => expect(ejecutar.mock.calls.some((c) => esInstalador(c[1]))).toBe(true));
     await expect(svc.instalar('ohmyzsh', 'Ubuntu', true)).rejects.toMatchObject({
       codigo: 'wsl.ocupado',
     });
