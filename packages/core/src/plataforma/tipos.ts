@@ -71,6 +71,11 @@ export interface AccesoPathSistema {
    * actual ya no es `esperado` no escribe nada (`detalle: 'cambio-concurrente'`).
    */
   escribir(valor: string, esperado: string, confirmado: boolean): Promise<ResultadoEscritura>;
+  /**
+   * ¿Cabe `valor` en el comando elevado que lo guarda? (la línea de comandos de Windows tiene un
+   * límite). Se consulta ANTES de respaldar y de pedir el permiso. Sin este método se da por bueno.
+   */
+  cabe?(valor: string, esperado: string): boolean;
 }
 
 /**

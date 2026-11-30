@@ -226,6 +226,8 @@ export const PARAMETROS_ERROR = {
   'herramientas.path_sin_respaldo': [],
   'herramientas.path_cancelado': [],
   'herramientas.path_no_guardado': ['motivo'],
+  'herramientas.path_respaldo_distinto': [],
+  'herramientas.path_respaldo_ajeno': [],
   // conversor de documentos (D34)
   'conversor.formato': [],
   'conversor.archivo_invalido': [],

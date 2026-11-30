@@ -318,10 +318,13 @@ export class PlataformaFalsa implements PlataformaCompleta {
   readonly pathSistemaEscrituras: { valor: string; esperado: string }[] = [];
   /** Si se pone, `escribir` devuelve esto sin cambiar nada (cancelado, denegado…). */
   pathSistemaResultado: ResultadoEscritura | null = null;
+  /** Si es `false`, el valor no «cabe» en el comando elevado (prueba del límite de línea). */
+  pathSistemaCabe = true;
 
   pathSistema(): AccesoPathSistema {
     return {
       valorCrudo: async () => ({ valor: this.pathSistemaValor, tipo: this.pathSistemaTipo }),
+      cabe: () => this.pathSistemaCabe,
       escribir: async (valor, esperado, confirmado) => {
         if (confirmado !== true) return { ok: false, motivo: 'denegado' };
         if (this.pathSistemaResultado) return this.pathSistemaResultado;

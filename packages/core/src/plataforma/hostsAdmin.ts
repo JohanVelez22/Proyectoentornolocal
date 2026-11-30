@@ -177,6 +177,32 @@ const COMPROBAR = (pid: string, inicio: string): string =>
 export const GUARDA_LANZADOR =
   COMPROBAR('@@PID@@', '@@INICIO@@') + COMPROBAR('@@APID@@', '@@AINICIO@@');
 
+/** Largo máximo de una línea de comandos de Windows (CreateProcess), en caracteres. */
+export const MAX_LINEA_COMANDO = 32_767;
+/** Holgura que se deja para la ruta de PowerShell, las comillas y los marcadores de la guarda. */
+const HOLGURA_LINEA = 700;
+
+/**
+ * Largo (en caracteres, por exceso) de las dos líneas de comandos que genera el camino elevado
+ * para un script: la del PowerShell exterior (`-Command` con el lanzador, que lleva el script en
+ * Base64) y la del PowerShell elevado (`-EncodedCommand` con la guarda y el script en Base64 de
+ * UTF-16). Sirve para saber ANTES de pedir el UAC si el comando cabe.
+ */
+export function longitudesLineaElevada(interno: string): { exterior: number; interior: number } {
+  const lanzador = scriptElevar(codificarComando(interno));
+  const comillas = (lanzador.match(/"/g) ?? []).length;
+  const exterior = 120 + 21 + lanzador.length + comillas;
+  const interior =
+    120 + 45 + 4 * Math.ceil((2 * (GUARDA_LANZADOR.length + 80 + interno.length)) / 3);
+  return { exterior, interior };
+}
+
+/** ¿Cabe el script en el comando elevado, con holgura, sin pasar el límite de Windows? */
+export function cabeEnLineaElevada(interno: string): boolean {
+  const l = longitudesLineaElevada(interno);
+  return Math.max(l.exterior, l.interior) <= MAX_LINEA_COMANDO - HOLGURA_LINEA;
+}
+
 /**
  * PowerShell exterior (sin elevar) que pide el UAC y espera al script elevado. Solo .NET:
  * `Process.Start` con `runas` (sin `Start-Process`, que vive en un módulo). Se toma `Handle`

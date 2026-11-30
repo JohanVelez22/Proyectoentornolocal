@@ -126,6 +126,7 @@ import {
   EditorPath,
   type AmbitoPath,
   type EstadoPath,
+  type OpcionesDeshacerPath,
   type OpcionesGuardarPath,
   type RespaldoPath,
   type ResultadoGuardarPath,
@@ -3725,7 +3726,7 @@ export class Nucleo {
     return this.editorPath.ultimoRespaldo(ambito);
   }
 
-  pathEditorDeshacer(ambito: AmbitoPath, o: OpcionesGuardarPath): Promise<ResultadoGuardarPath> {
+  pathEditorDeshacer(ambito: AmbitoPath, o: OpcionesDeshacerPath): Promise<ResultadoGuardarPath> {
     return this.editorPath.deshacer(ambito, o);
   }
 

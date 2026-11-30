@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
@@ -18,13 +19,19 @@ import { AVISO_TERMINAL_NUEVA, conCerrojoPath } from './pathUsuario';
  * - Se rechazan entradas con `;`, comillas, caracteres de control, NUL, `<>|?*` o `%` sin pareja,
  *   y valores que pasan el tope de longitud. El valor guardado debe seguir siendo el que se
  *   mostró (si otro programa lo cambió, no se pisa).
+ * - «Deshacer» va atado al respaldo que se mostró (`{id, sha256}`): si el archivo cambió, aborta
+ *   antes de guardar y de pedir el UAC. En el SISTEMA solo se ofrece el atajo para respaldos creados
+ *   en esta ejecución (su huella se guarda en memoria); los demás se abren como propuesta y se
+ *   guardan por el camino normal (vista previa + «sí» + UAC).
+ * - En el sistema, la vista previa avisa de las carpetas AGREGADAS que un programa sin permisos de
+ *   administrador puede modificar (perfil, %TEMP%, raíz de una unidad).
  * - El registro, el sistema de archivos y el entorno entran inyectados: las pruebas no tocan nada real.
  */
 
 export type AmbitoPath = 'usuario' | 'sistema';
 
 /** Por encima de `aviso` algunos programas antiguos (setx) truncan; `usuario` y `sistema` son los topes duros. */
-export const TOPES_PATH = { aviso: 1024, usuario: 8191, sistema: 2047 } as const;
+export const TOPES_PATH = { aviso: 1024, usuario: 8191, sistema: 7500 } as const;
 
 export type RazonEntradaPath =
   'vacia' | 'punto_y_coma' | 'comillas' | 'control' | 'caracteres' | 'porcentaje' | 'larga';
@@ -67,6 +74,41 @@ export function expandirVariables(
     return v;
   });
   return { real, sinResolver };
+}
+
+const normalizarRuta = (r: string): string =>
+  r.trim().replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase();
+
+/** ¿Es `ruta` la carpeta `base` o algo dentro de ella? (ambas normalizadas, sin barra final) */
+const dentroDe = (ruta: string, base: string): boolean =>
+  base !== '' && (ruta === base || ruta.startsWith(base + '\\'));
+
+/**
+ * ¿Es una carpeta que un programa SIN permisos de administrador puede modificar? Cuelga del perfil
+ * (%USERPROFILE%, %LOCALAPPDATA%, %APPDATA%), de %TEMP% o de la raíz de una unidad (una carpeta
+ * creada en `C:\`, no `Program Files` ni `Windows`). Las rutas salen del `entorno` inyectado.
+ */
+export function carpetaRiesgosaPath(
+  valor: string,
+  real: string,
+  entorno: Record<string, string | undefined>,
+): boolean {
+  const e = mapaEntorno(entorno);
+  const de = (n: string): string => normalizarRuta(e.get(n) ?? '');
+  const r = normalizarRuta(real);
+  const seguras = ['systemroot', 'windir', 'programfiles', 'programfiles(x86)', 'programw6432']
+    .map(de)
+    .filter((x) => x !== '');
+  if (seguras.some((s) => dentroDe(r, s))) return false;
+  if (/^[a-z]:\\(windows|program files|program files \(x86\))(\\|$)/.test(r)) return false;
+  const inseguras = ['userprofile', 'localappdata', 'appdata', 'temp', 'tmp']
+    .map(de)
+    .filter((x) => x !== '');
+  if (inseguras.some((s) => dentroDe(r, s))) return true;
+  // Variables que no se pudieron expandir: se juzga por el texto guardado.
+  if (/%(userprofile|localappdata|appdata|temp|tmp)%/i.test(valor)) return true;
+  // Cualquier otra carpeta que cuelga de la raíz de una unidad (no la puso el instalador de Windows).
+  return /^[a-z]:(\\|$)/.test(r);
 }
 
 /** Clave para comparar entradas: sin distinguir mayúsculas ni `/`, sin barra final. */
@@ -216,6 +258,8 @@ export interface VistaPreviaPath {
   invalidas: { indice: number; valor: string; razon: RazonEntradaPath }[];
   /** Cada entrada del resultado con su ruta real y su estado. */
   filas: FilaPath[];
+  /** Solo en el sistema: carpetas AGREGADAS que un programa sin permisos de administrador puede modificar. */
+  riesgos: { valor: string; real: string }[];
 }
 
 export interface RespaldoPath {
@@ -225,6 +269,10 @@ export interface RespaldoPath {
   fecha: string;
   valor: string;
   tipo: string;
+  /** Huella SHA-256 (hex) del valor: «Deshacer» exige la que se mostró. */
+  sha256: string;
+  /** ¿«Deshacer» directo permitido? Siempre en el usuario; en el sistema, solo si lo creó esta ejecución. */
+  directo: boolean;
 }
 
 export interface ResultadoGuardarPath {
@@ -244,6 +292,12 @@ export interface OpcionesGuardarPath {
   base: string;
 }
 
+export interface OpcionesDeshacerPath extends OpcionesGuardarPath {
+  /** El respaldo que se mostró y su huella SHA-256. */
+  id: string;
+  sha256: string;
+}
+
 export interface DepsEditorPath extends DepsAnalisisPath {
   rutas: Rutas;
   /** Acceso al PATH del usuario con el respaldo ORIGINAL ya configurado por quien lo crea. */
@@ -256,10 +310,17 @@ export interface DepsEditorPath extends DepsAnalisisPath {
 const PREFIJO = (a: AmbitoPath): string => `path-${a}`;
 const MAX_RESPALDOS = 30;
 
+/** SHA-256 (hex) del valor en UTF-8. */
+export const huellaPath = (valor: string): string =>
+  createHash('sha256').update(Buffer.from(valor, 'utf8')).digest('hex');
+
 export const carpetaRespaldosPath = (rutas: Rutas): string =>
   path.join(rutas.base, 'etc', 'path-respaldos');
 
 export class EditorPath {
+  /** Respaldos del SISTEMA creados en esta ejecución: id → huella. Solo en memoria, a propósito. */
+  private readonly huellasSistema = new Map<string, string>();
+
   constructor(private readonly d: DepsEditorPath) {}
 
   private tope(a: AmbitoPath): number {
@@ -301,6 +362,7 @@ export class EditorPath {
   async vistaPrevia(ambito: AmbitoPath, nuevas: readonly string[]): Promise<VistaPreviaPath> {
     const { valor: actual } = await this.crudo(ambito);
     const valor = componerPath(nuevas);
+    const excede = !(await this.cabeEnTope(ambito, valor, actual));
     const invalidas = nuevas.flatMap((v, indice) => {
       const razon = validarEntradaPath(v);
       return razon ? [{ indice, valor: v, razon }] : [];
@@ -309,12 +371,49 @@ export class EditorPath {
       valor,
       longitud: valor.length,
       tope: this.tope(ambito),
-      excede: valor.length > this.tope(ambito),
+      excede,
       avisoLongitud: valor.length > TOPES_PATH.aviso,
       diferencias: diferenciasPath(partirPath(actual), nuevas),
       invalidas,
       filas: await analizarPath(nuevas, this.d),
+      riesgos: await this.riesgos(ambito, actual, nuevas),
     };
+  }
+
+  /** Carpetas agregadas (solo en el sistema) que un programa sin permisos de administrador puede modificar. */
+  private async riesgos(
+    ambito: AmbitoPath,
+    actual: string,
+    nuevas: readonly string[],
+  ): Promise<{ valor: string; real: string }[]> {
+    if (ambito !== 'sistema') return [];
+    const agregadas = new Set(
+      diferenciasPath(partirPath(actual), nuevas)
+        .filter((x) => x.tipo === 'agregada')
+        .map((x) => claveEntradaPath(x.valor)),
+    );
+    const vistas = new Set<string>();
+    const salida: { valor: string; real: string }[] = [];
+    for (const v of nuevas) {
+      const k = claveEntradaPath(v);
+      if (!agregadas.has(k) || vistas.has(k) || validarEntradaPath(v) !== null) continue;
+      vistas.add(k);
+      const { real } = expandirVariables(v, this.d.entorno);
+      if (carpetaRiesgosaPath(v, real, this.d.entorno)) salida.push({ valor: v, real });
+    }
+    return salida;
+  }
+
+  /**
+   * ¿El valor entra? Pasa el tope y, en el sistema, además cabe en el comando elevado. Un PATH del
+   * sistema que YA pasa el tope se puede acortar (un valor más corto que el actual).
+   */
+  private async cabeEnTope(ambito: AmbitoPath, valor: string, actual: string): Promise<boolean> {
+    const dentro =
+      valor.length <= this.tope(ambito) || (ambito === 'sistema' && valor.length < actual.length);
+    if (!dentro) return false;
+    if (ambito === 'sistema' && this.d.sistema?.cabe) return this.d.sistema.cabe(valor, actual);
+    return true;
   }
 
   async respaldos(ambito: AmbitoPath): Promise<RespaldoPath[]> {
@@ -335,7 +434,16 @@ export class EditorPath {
           typeof j['tipo'] === 'string' &&
           typeof j['fecha'] === 'string'
         ) {
-          salida.push({ id: n, ambito, fecha: j['fecha'], valor: j['valor'], tipo: j['tipo'] });
+          const sha256 = huellaPath(j['valor']);
+          salida.push({
+            id: n,
+            ambito,
+            fecha: j['fecha'],
+            valor: j['valor'],
+            tipo: j['tipo'],
+            sha256,
+            directo: ambito === 'usuario' || this.huellasSistema.get(n) === sha256,
+          });
         }
       } catch {
         // Un archivo que no se entiende no cuenta como respaldo.
@@ -352,6 +460,7 @@ export class EditorPath {
       JSON.stringify({ ambito, fecha: ahora.toISOString(), valor, tipo }),
       ahora,
     );
+    if (ambito === 'sistema') this.huellasSistema.set(path.basename(ruta), huellaPath(valor));
     // Solo se conservan los últimos.
     const todos = await this.respaldos(ambito);
     for (const viejo of todos.slice(0, Math.max(0, todos.length - MAX_RESPALDOS))) {
@@ -386,12 +495,6 @@ export class EditorPath {
         }
       }
       const valor = componerPath(nuevas);
-      if (valor.length > this.tope(ambito)) {
-        throw new ErrorWolf('herramientas.path_largo', 'El PATH resultante es demasiado largo.', {
-          longitud: valor.length,
-          maximo: this.tope(ambito),
-        });
-      }
       if (ambito === 'sistema' && nuevas.length === 0) {
         throw new ErrorWolf(
           'herramientas.path_invalido',
@@ -408,6 +511,12 @@ export class EditorPath {
           'herramientas.path_cambiado',
           'El PATH cambió mientras lo editaba: vuelva a cargarlo.',
         );
+      }
+      if (!(await this.cabeEnTope(ambito, valor, actual.valor))) {
+        throw new ErrorWolf('herramientas.path_largo', 'El PATH resultante es demasiado largo.', {
+          longitud: valor.length,
+          maximo: this.tope(ambito),
+        });
       }
       // La copia va ANTES de escribir; si no se puede hacer, no se escribe.
       let respaldo: string | null;
@@ -432,6 +541,16 @@ export class EditorPath {
               'Se canceló el permiso de administrador.',
             );
           }
+          if (r.detalle === 'no-cabe') {
+            throw new ErrorWolf(
+              'herramientas.path_largo',
+              'El PATH resultante es demasiado largo.',
+              {
+                longitud: valor.length,
+                maximo: this.tope(ambito),
+              },
+            );
+          }
           if (r.detalle === 'cambio-concurrente') {
             throw new ErrorWolf(
               'herramientas.path_cambiado',
@@ -452,21 +571,38 @@ export class EditorPath {
     return (await this.respaldos(ambito)).at(-1) ?? null;
   }
 
-  /** Devuelve el valor del último respaldo; el valor actual queda respaldado (así se puede rehacer). */
-  async deshacer(ambito: AmbitoPath, o: OpcionesGuardarPath): Promise<ResultadoGuardarPath> {
+  /**
+   * Devuelve el valor del respaldo `{id, sha256}` que se mostró; el valor actual queda respaldado
+   * (así se puede rehacer). Aborta, antes de guardar y de pedir el UAC, si el archivo ya no tiene
+   * esa huella; en el sistema, además, solo acepta respaldos creados en esta ejecución.
+   */
+  async deshacer(ambito: AmbitoPath, o: OpcionesDeshacerPath): Promise<ResultadoGuardarPath> {
     if (o.confirmado !== true) {
       throw new ErrorWolf(
         'herramientas.path_sin_confirmar',
         'Falta la confirmación para deshacer.',
       );
     }
-    const r = await this.ultimoRespaldo(ambito);
+    const r = (await this.respaldos(ambito)).find((x) => x.id === o.id);
     if (!r) {
       throw new ErrorWolf('herramientas.path_sin_respaldo', 'No hay nada que deshacer.');
+    }
+    if (typeof o.sha256 !== 'string' || o.sha256.toLowerCase() !== r.sha256) {
+      throw new ErrorWolf(
+        'herramientas.path_respaldo_distinto',
+        'La copia de seguridad cambió desde que se mostró: no se aplicó.',
+      );
+    }
+    if (ambito === 'sistema' && !r.directo) {
+      throw new ErrorWolf(
+        'herramientas.path_respaldo_ajeno',
+        'Esa copia no es de esta sesión: ábrala como propuesta y guárdela con el camino normal.',
+      );
     }
     const res = await this.guardar(ambito, partirPath(r.valor), o);
     // Ese respaldo ya cumplió: se quita para que el siguiente «Deshacer» no repita el mismo.
     await rm(path.join(carpetaRespaldosPath(this.d.rutas), r.id), { force: true });
+    this.huellasSistema.delete(r.id);
     return res;
   }
 }

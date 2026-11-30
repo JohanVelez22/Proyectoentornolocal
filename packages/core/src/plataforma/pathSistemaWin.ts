@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { literalPowerShell } from './literalPowerShell';
-import { SALIDA_COPIA } from './hostsAdmin';
+import { SALIDA_COPIA, cabeEnLineaElevada } from './hostsAdmin';
 import { SCRIPT_DIFUNDIR_ENTORNO, codificarPowerShell, scriptLeer } from './pathUsuarioWin';
 import { rutaPowerShell } from './procesosWin';
 import type { AccesoPathSistema, Ejecutor, ResultadoEscritura } from './tipos';
@@ -16,8 +16,15 @@ import type { AccesoPathSistema, Ejecutor, ResultadoEscritura } from './tipos';
 export const SUBCLAVE_PATH_SISTEMA =
   'SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment';
 
-/** Tope del valor que se escribe con elevación (el comando elevado crece con el valor). */
-export const TOPE_PATH_SISTEMA = 2047;
+/**
+ * Tope del PATH del sistema que se escribe con elevación. El valor viaja en Base64 dentro del
+ * script y el script va otra vez en Base64 (UTF-16) en dos líneas de comandos de Windows, que no
+ * pueden pasar de 32 767 caracteres: con valores en ASCII, 8191 ya no cabe y 7500 sí (con holgura).
+ * `cabeEnLineaElevada` lo comprueba para cada valor concreto (los que no son ASCII crecen más).
+ */
+export const TOPE_PATH_SISTEMA = 7500;
+/** Máximo del valor dentro del script elevado (el máximo del registro para un REG_EXPAND_SZ). */
+const MAX_VALOR_SCRIPT = 32_767;
 
 /** Salidas propias del script elevado del PATH del sistema. */
 export const SALIDA_PATH_SISTEMA = {
@@ -42,13 +49,13 @@ export function scriptEscribirPathSistema(
 ): string {
   if (
     valor.length === 0 ||
-    valor.length > TOPE_PATH_SISTEMA ||
+    valor.length > MAX_VALOR_SCRIPT ||
     // eslint-disable-next-line no-control-regex
     /[\u0000-\u001f]/.test(valor)
   ) {
     throw new Error('Valor del PATH del sistema no válido');
   }
-  return [
+  const script = [
     "$ErrorActionPreference = 'Stop'",
     ...(limiteUnixMs === null
       ? []
@@ -62,11 +69,14 @@ export function scriptEscribirPathSistema(
     "  $h = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($actual))).Replace('-', '').ToLowerInvariant()",
     `  if ($h -ne '${sha256Utf8(esperado)}') { exit ${SALIDA_PATH_SISTEMA.cambiado} }`,
     `  $nuevo = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${base64Utf8(valor)}'))`,
-    `  if ($nuevo.Length -eq 0 -or $nuevo.Length -gt ${TOPE_PATH_SISTEMA}) { exit ${SALIDA_PATH_SISTEMA.valorInvalido} }`,
+    `  if ($nuevo.Length -eq 0 -or $nuevo.Length -gt ${MAX_VALOR_SCRIPT}) { exit ${SALIDA_PATH_SISTEMA.valorInvalido} }`,
     "  $k.SetValue('Path', $nuevo, [Microsoft.Win32.RegistryValueKind]::ExpandString)",
     '} finally { $k.Close() }',
     'exit 0',
   ].join('\n');
+  // Un comando elevado que no cabe en la línea de comandos de Windows no se genera.
+  if (!cabeEnLineaElevada(script)) throw new Error('El valor no cabe en el comando elevado');
+  return script;
 }
 
 export interface OpcionesPathSistemaWindows {
@@ -105,6 +115,16 @@ export class PathSistemaWindows implements AccesoPathSistema {
     return { valor, tipo: m[1]! };
   }
 
+  /** ¿Cabe este valor en el comando elevado? (sin pedir nada ni tocar nada). */
+  cabe(valor: string, esperado: string): boolean {
+    try {
+      scriptEscribirPathSistema(valor, esperado, null, this.subclave);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async escribir(
     valor: string,
     esperado: string,
@@ -115,7 +135,12 @@ export class PathSistemaWindows implements AccesoPathSistema {
     }
     const ahora = (this.o.ahora ?? Date.now)();
     // Valida antes de pedir el permiso: un valor inválido no abre ningún UAC.
-    const script = scriptEscribirPathSistema(valor, esperado, ahora + 120_000, this.subclave);
+    let script: string;
+    try {
+      script = scriptEscribirPathSistema(valor, esperado, ahora + 120_000, this.subclave);
+    } catch {
+      return { ok: false, motivo: 'error', detalle: 'no-cabe' };
+    }
     const r = await this.o.elevar(script);
     if (!r.ok) {
       if (r.motivo === 'error' && r.detalle === `código ${SALIDA_PATH_SISTEMA.cambiado}`) {

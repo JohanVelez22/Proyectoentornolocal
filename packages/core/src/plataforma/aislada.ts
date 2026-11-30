@@ -112,6 +112,7 @@ export function aislarPlataforma<T extends object>(
       const acceso = sistema.call(p);
       return {
         valorCrudo: () => acceso.valorCrudo(),
+        ...(acceso.cabe ? { cabe: (v: string, e: string) => acceso.cabe!(v, e) } : {}),
         escribir: async () => {
           avisar('pathSistema.escribir');
           return {
