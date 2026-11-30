@@ -441,9 +441,11 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
   align-items: flex-start;
   gap: var(--wc-esp-2);
   max-width: 760px;
+  padding-top: var(--wc-esp-4);
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
 }
 .titulo {
-  margin: var(--wc-esp-3) 0 0;
+  margin: 0;
   font-size: var(--wc-texto-md);
 }
 .campos {

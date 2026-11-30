@@ -118,45 +118,13 @@ function estiloSegmento(s: SegmentoTema): Record<string, string> {
 
     <template v-else-if="lista">
       <p v-if="enUso" class="herr-tenue" data-testid="temas-en-uso">{{ t.enUso(enUso) }}</p>
-      <NInput
-        v-model:value="filtro"
-        clearable
-        :placeholder="t.buscar"
-        :aria-label="t.buscar"
-        data-testid="temas-buscar"
-      />
       <div class="cuerpo">
-        <ul class="lista" :aria-label="t.lista" data-testid="temas-lista">
-          <li>
-            <button
-              type="button"
-              :class="['tema', { activo: modelValue === null }]"
-              :aria-pressed="modelValue === null"
-              data-testid="tema-omision"
-              @click="elegir(null)"
-            >
-              {{ t.porOmision }}
-            </button>
-          </li>
-          <li v-for="x in visibles" :key="x">
-            <button
-              type="button"
-              :class="['tema', { activo: modelValue === x }]"
-              :aria-pressed="modelValue === x"
-              :data-tema="x"
-              @click="elegir(x)"
-            >
-              {{ x }}
-            </button>
-          </li>
-          <li v-if="visibles.length === 0" class="herr-tenue">{{ t.sinResultados }}</li>
-        </ul>
-
         <div class="previa" data-testid="temas-previa">
           <div class="cabeza">
             <NTag v-if="modelValue" size="small" type="info" :bordered="false">
               {{ t.elegido(modelValue) }}
             </NTag>
+            <NTag v-else size="small" :bordered="false">{{ t.porOmision }}</NTag>
             <small v-if="vista" class="herr-tenue">{{ t.aproximada }}</small>
           </div>
           <div
@@ -189,6 +157,38 @@ function estiloSegmento(s: SegmentoTema): Record<string, string> {
             <div class="linea ejemplo"><span class="flecha">❯</span> git status</div>
           </div>
         </div>
+        <NInput
+          v-model:value="filtro"
+          clearable
+          :placeholder="t.buscar"
+          :aria-label="t.buscar"
+          data-testid="temas-buscar"
+        />
+        <ul class="lista" :aria-label="t.lista" data-testid="temas-lista">
+          <li>
+            <button
+              type="button"
+              :class="['tema', { activo: modelValue === null }]"
+              :aria-pressed="modelValue === null"
+              data-testid="tema-omision"
+              @click="elegir(null)"
+            >
+              {{ t.porOmision }}
+            </button>
+          </li>
+          <li v-for="x in visibles" :key="x">
+            <button
+              type="button"
+              :class="['tema', { activo: modelValue === x }]"
+              :aria-pressed="modelValue === x"
+              :data-tema="x"
+              @click="elegir(x)"
+            >
+              {{ x }}
+            </button>
+          </li>
+          <li v-if="visibles.length === 0" class="herr-tenue">{{ t.sinResultados }}</li>
+        </ul>
       </div>
       <p class="herr-tenue">{{ t.siguiente }}</p>
     </template>
@@ -202,16 +202,15 @@ function estiloSegmento(s: SegmentoTema): Record<string, string> {
   gap: var(--wc-esp-2);
 }
 .cuerpo {
-  display: grid;
-  grid-template-columns: minmax(160px, 220px) 1fr;
-  gap: var(--wc-esp-3);
-  align-items: start;
-}
-.lista {
   display: flex;
   flex-direction: column;
+  gap: var(--wc-esp-3);
+}
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: var(--wc-esp-1);
-  max-height: 300px;
+  max-height: 220px;
   margin: 0;
   padding: var(--wc-esp-1);
   overflow-y: auto;
@@ -307,10 +306,5 @@ function estiloSegmento(s: SegmentoTema): Record<string, string> {
 }
 .flecha {
   color: #23d18b;
-}
-@media (max-width: 640px) {
-  .cuerpo {
-    grid-template-columns: 1fr;
-  }
 }
 </style>
