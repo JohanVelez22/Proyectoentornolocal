@@ -7,9 +7,11 @@ import { ErrorWolf } from '../src/errores';
 import {
   ServicioTelegram,
   type DepsServicioTelegram,
+  type RespuestaAsistenteTelegram,
   type TextosTelegram,
 } from '../src/telegram/servicio';
 import type { ServicioResumen } from '../src/telegram/ordenes';
+import type { Aviso } from '../src/avisos/avisos';
 import { hasta, TelegramFalso, TOKEN_PRUEBA } from './telegram-falso';
 
 export const TEXTOS: TextosTelegram = {
@@ -38,7 +40,28 @@ export const TEXTOS: TextosTelegram = {
   apagadoOk: 'APAGADO {nombre}',
   accionFallo: 'FALLO {nombre}',
   comandoDesconocido: 'COMANDO_DESCONOCIDO',
+  avisoNube: 'AVISO_NUBE',
+  preguntaRechazada: 'RECHAZADA',
+  datosSensibles: 'DATOS_SENSIBLES',
+  errorPregunta: 'ERROR_PREGUNTA',
+  sinModelo: 'SIN_MODELO',
+  ocupado: 'OCUPADO',
+  saludo: 'SALUDO',
+  gracias: 'GRACIAS',
+  despedida: 'DESPEDIDA',
+  avisosOmitidos: 'OMITIDOS {n}',
 };
+
+export interface AsistenteFalso {
+  preguntas: { pregunta: string; proveedorId: string | null; confirmadoNube: boolean }[];
+  /** Lo que responde (o lanza) la próxima pregunta. */
+  responder: (
+    pregunta: string,
+    o: { confirmadoNube: boolean; senal: AbortSignal },
+  ) => Promise<RespuestaAsistenteTelegram>;
+  /** Si es true, un proveedor en la nube exige aceptar antes (como el asistente real). */
+  nube: boolean;
+}
 
 /** Servicios de mentira: la lista real que Telegram puede ver y los cambios que pidió. */
 export interface ServiciosFalsos {
@@ -81,6 +104,7 @@ export interface Montaje {
   cambios: number;
   servicios: ServiciosFalsos;
   reloj: { t: number };
+  asistente: AsistenteFalso;
 }
 
 export function montar(
@@ -96,6 +120,11 @@ export function montar(
   const esperas: number[] = [];
   const m = { cambios: 0 };
   const reloj = { t: 1_000_000 };
+  const asistente: AsistenteFalso = {
+    preguntas: [],
+    nube: false,
+    responder: () => Promise.resolve({ estado: 'ok', texto: 'respuesta de Zen-Pas' }),
+  };
   const servicios: ServiciosFalsos = {
     lista: LISTA_SERVICIOS.map((x) => ({ ...x })),
     iniciados: [],
@@ -134,6 +163,21 @@ export function montar(
       },
     },
     ahora: () => reloj.t,
+    preguntar: async (pregunta, o) => {
+      asistente.preguntas.push({
+        pregunta,
+        proveedorId: o.proveedorId,
+        confirmadoNube: o.confirmadoNube,
+      });
+      if (asistente.nube && !o.confirmadoNube) {
+        throw new ErrorWolf('lobo.nube_sin_confirmar', 'Acepte antes el aviso.');
+      }
+      return asistente.responder(pregunta, o);
+    },
+    textoAviso: (a) => ({
+      titulo: `T:${a.codigo}`,
+      cuerpo: `C:${String(a.datos['nombre'] ?? '')}`,
+    }),
     fetch: tg.fetch,
     esperar: (ms) => {
       esperas.push(ms);
@@ -151,6 +195,7 @@ export function montar(
     esperas,
     servicios,
     reloj,
+    asistente,
     get cambios() {
       return m.cambios;
     },
@@ -177,4 +222,18 @@ export async function vinculado(m: Montaje, chat = 55): Promise<void> {
   await hasta(() => m.tg.enviados().length === 1);
   await m.svc.aprobarChat(chat, true);
   await hasta(() => m.tg.enviados().length === 2);
+}
+
+/** Un aviso de la app con lo mínimo que usa Telegram. */
+export function avisoFalso(o: Partial<Aviso> = {}): Aviso {
+  return {
+    id: 'a1',
+    nivel: 'error',
+    tipo: 'servicio-caido',
+    codigo: 'avisos.servicio_caido',
+    datos: { fuente: 'mysql', nombre: 'MySQL' },
+    fecha: new Date(0).toISOString(),
+    leido: false,
+    ...o,
+  };
 }

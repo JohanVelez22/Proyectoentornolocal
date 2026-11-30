@@ -14,6 +14,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import type { Aviso } from '../avisos/avisos';
 import { TIPOS_AVISO, type TipoAviso } from '../avisos/tipos';
 import { ErrorWolf, esErrorWolf } from '../errores';
 import { enmascararSecretos } from '../patronesSecretos';
@@ -83,6 +84,31 @@ export interface TextosTelegram extends TextosOrdenes {
   vinculado: string;
   /** Mensajes que no son de texto (fotos, notas de voz…). */
   soloTexto: string;
+  /** Primer uso con un modelo en la nube: el texto de la pregunta sale del equipo. */
+  avisoNube: string;
+  preguntaRechazada: string;
+  datosSensibles: string;
+  errorPregunta: string;
+  sinModelo: string;
+  ocupado: string;
+  saludo: string;
+  gracias: string;
+  despedida: string;
+  /** `{n}`: avisos que no se enviaron por el límite de frecuencia. */
+  avisosOmitidos: string;
+}
+
+/** Lo que el asistente (Zen-Pas) devuelve; coincide con `ResultadoLobo`. */
+export interface RespuestaAsistenteTelegram {
+  estado: 'ok' | 'rechazada' | 'fija';
+  fija?: 'saludo' | 'gracias' | 'despedida' | 'ayuda' | 'sinModelo';
+  texto: string;
+}
+
+/** Texto de un aviso ya traducido y sin rutas (el de la campana y las notificaciones). */
+export interface TextoAvisoTelegram {
+  titulo: string;
+  cuerpo: string;
 }
 
 export interface DepsServicioTelegram {
@@ -98,6 +124,16 @@ export interface DepsServicioTelegram {
   textos(): TextosTelegram;
   /** Lista, enciende y apaga servicios (lista cerrada; nada más). */
   servicios: ServiciosTelegram;
+  /**
+   * Pregunta al asistente con SUS reglas y su guardia de secretos. Con un proveedor en la nube y
+   * `confirmadoNube` distinto de true lanza `lobo.nube_sin_confirmar`.
+   */
+  preguntar(
+    pregunta: string,
+    o: { proveedorId: string | null; confirmadoNube: boolean; senal: AbortSignal },
+  ): Promise<RespuestaAsistenteTelegram>;
+  /** El texto de un aviso en el idioma de la persona. */
+  textoAviso(a: Aviso): TextoAvisoTelegram;
   fetch?: FetchTelegram;
   ahora?: () => number;
   /** Espera `ms` o hasta que se cancele (nunca rechaza). */
@@ -106,6 +142,10 @@ export interface DepsServicioTelegram {
   alCambiar?: (e: EstadoTelegram) => void;
 }
 
+/** Avisos por hora y espera entre dos del mismo tipo y origen. */
+export const MAX_AVISOS_HORA = 20;
+export const ESPERA_AVISO_MISMO_MS = 60_000;
+const MAX_CLAVES_AVISO = 200;
 export const MAX_PENDIENTES = 5;
 export const MAX_REGISTRO = 200;
 export const ESPERA_SONDEO_SEG = 25;
@@ -186,6 +226,13 @@ export function textoParaRegistro(t: string): string {
   return una.length > MAX_TEXTO_REGISTRO ? `${una.slice(0, MAX_TEXTO_REGISTRO - 1)}…` : una;
 }
 
+/** Texto de un mensaje saliente: sin secretos ni controles (se envía como texto plano). */
+export function textoParaMensaje(t: string): string {
+  return Array.from(enmascararSecretos(t), (ch) => (esControl(ch.charCodeAt(0)) ? ' ' : ch))
+    .join('')
+    .trim();
+}
+
 const esperaPorOmision = (ms: number, senal: AbortSignal): Promise<void> =>
   new Promise((resolver) => {
     if (senal.aborted) return resolver();
@@ -213,6 +260,10 @@ export class ServicioTelegram {
   private recientes: number[] = [];
   protected cliente: ClienteTelegram | null = null;
   protected readonly ordenes: Ordenes;
+  private preguntaEnCurso: AbortController | null = null;
+  private readonly ultimoAviso = new Map<string, number>();
+  private enviadosHora: number[] = [];
+  private avisosOmitidos = 0;
   protected readonly tareas = new Set<Promise<unknown>>();
 
   constructor(protected readonly d: DepsServicioTelegram) {
@@ -475,6 +526,7 @@ export class ServicioTelegram {
   /** Gancho de las etapas siguientes: lo pendiente del chat deja de valer. */
   protected alDesvincular(): void {
     this.ordenes.confirmaciones.anular();
+    this.preguntaEnCurso?.abort();
   }
 
   /** Descarta un chat pendiente sin aprobarlo. */
@@ -584,6 +636,7 @@ export class ServicioTelegram {
   /** Gancho de las etapas siguientes: cancelar preguntas en curso. */
   protected alDetenerBucle(): void {
     this.ordenes.confirmaciones.anular();
+    this.preguntaEnCurso?.abort();
   }
 
   /** Sondeo largo con espera creciente entre fallos. Termina solo al cancelarse o con un token rechazado. */
@@ -759,11 +812,109 @@ export class ServicioTelegram {
     await this.alTextoLibre(m, t);
   }
 
-  /** Texto que no es una orden. Las etapas siguientes lo llevan al asistente. */
+  /** Texto que no es una orden: va a Zen-Pas, con sus mismas reglas y su guardia de secretos. */
   protected async alTextoLibre(m: MensajeTelegram, texto: string): Promise<void> {
-    void m;
-    void texto;
-    await this.enviarAlChat(this.d.textos().ayuda, 'respuesta');
+    if (this.preguntaEnCurso) {
+      await this.enviarAlChat(this.d.textos().ocupado, 'respuesta');
+      return;
+    }
+    this.preguntarAlAsistente(m.chatId, texto, this.config.nubeAceptada);
+  }
+
+  /** Lanza la pregunta en segundo plano: el sondeo sigue y puede recibir un «Sí» o un «No». */
+  private preguntarAlAsistente(chatId: number, texto: string, nubeAceptada: boolean): void {
+    const ctl = new AbortController();
+    this.preguntaEnCurso = ctl;
+    const tarea = this.responderPregunta(chatId, texto, nubeAceptada, ctl.signal).finally(() => {
+      if (this.preguntaEnCurso === ctl) this.preguntaEnCurso = null;
+      this.tareas.delete(tarea);
+    });
+    this.tareas.add(tarea);
+  }
+
+  private async responderPregunta(
+    chatId: number,
+    texto: string,
+    nubeAceptada: boolean,
+    senal: AbortSignal,
+  ): Promise<void> {
+    const t = this.d.textos();
+    try {
+      const r = await this.d.preguntar(texto, {
+        proveedorId: this.config.proveedorIa,
+        confirmadoNube: nubeAceptada,
+        senal,
+      });
+      if (senal.aborted || this.config.chat?.id !== chatId) return;
+      let salida: string;
+      if (r.estado === 'ok') salida = textoParaMensaje(r.texto);
+      else if (r.estado === 'rechazada') salida = t.preguntaRechazada;
+      else if (r.fija === 'sinModelo') salida = t.sinModelo;
+      else if (r.fija === 'saludo') salida = t.saludo;
+      else if (r.fija === 'gracias') salida = t.gracias;
+      else if (r.fija === 'despedida') salida = t.despedida;
+      else salida = t.ayuda;
+      await this.enviarAlChat(salida === '' ? t.errorPregunta : salida, 'respuesta');
+    } catch (e) {
+      if (senal.aborted || this.config.chat?.id !== chatId) return;
+      const codigo = esErrorWolf(e) ? e.codigo : '';
+      if (codigo === 'lobo.nube_sin_confirmar') {
+        // Primer uso con un modelo en la nube: se avisa de que el texto sale del equipo y solo
+        // con el «Sí» se envía (y se recuerda, mientras no cambie de proveedor).
+        await this.ordenes.confirmaciones.pedir(chatId, t.avisoNube, async () => {
+          this.config.nubeAceptada = true;
+          await this.guardarConfig();
+          await this.notificar();
+          this.preguntarAlAsistente(chatId, texto, true);
+        });
+        return;
+      }
+      // Sin el mensaje del error: puede traer rutas, direcciones o restos de la respuesta.
+      await this.enviarAlChat(
+        codigo === 'lobo.datos_sensibles' ? t.datosSensibles : t.errorPregunta,
+        'respuesta',
+      );
+    }
+  }
+
+  // ---------- avisos de la app hacia Telegram ----------
+
+  /**
+   * Reenvía un aviso de la app al chat aprobado si su tipo está marcado. Con límite de frecuencia:
+   * uno por minuto del mismo tipo y origen y 20 por hora; lo que sobra se cuenta y se resume.
+   * El texto es el mismo (ya saneado) de la campana, además pasado por el filtro de secretos.
+   */
+  async avisar(a: Aviso): Promise<boolean> {
+    const chat = this.config.chat;
+    if (!chat || !this.cliente || this.conexion !== 'conectado') return false;
+    if (this.config.avisos[a.tipo] !== true) return false;
+    const ahora = this.ahora();
+    const clave = `${a.tipo}|${String(a.datos['fuente'] ?? '')}`;
+    const previo = this.ultimoAviso.get(clave);
+    if (previo !== undefined && ahora - previo < ESPERA_AVISO_MISMO_MS) return false;
+    this.enviadosHora = this.enviadosHora.filter((x) => ahora - x < 3_600_000);
+    if (this.enviadosHora.length >= MAX_AVISOS_HORA) {
+      this.avisosOmitidos += 1;
+      return false;
+    }
+    this.ultimoAviso.delete(clave);
+    this.ultimoAviso.set(clave, ahora);
+    if (this.ultimoAviso.size > MAX_CLAVES_AVISO) {
+      const primera = this.ultimoAviso.keys().next().value;
+      if (primera !== undefined) this.ultimoAviso.delete(primera);
+    }
+    this.enviadosHora.push(ahora);
+    const tx = this.d.textoAviso(a);
+    const resumen =
+      this.avisosOmitidos > 0
+        ? `${this.d.textos().avisosOmitidos.split('{n}').join(String(this.avisosOmitidos))}\n\n`
+        : '';
+    this.avisosOmitidos = 0;
+    const id = await this.enviarAlChat(
+      textoParaMensaje(`${resumen}${tx.titulo}\n${tx.cuerpo}`),
+      'aviso',
+    );
+    return id !== null;
   }
 
   /** Un botón pulsado en el chat aprobado. */

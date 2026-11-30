@@ -29,6 +29,8 @@ export class TelegramFalso {
   private esperas: Espera[] = [];
   /** Respuestas forzadas para los próximos `getUpdates` (fallos de red o de la API). */
   fallos: (Response | Error)[] = [];
+  /** Si es true, `sendMessage` falla como una caída de red. */
+  fallarEnvios = false;
   /** Respuesta de `getMe`. */
   getMe: Response = json({
     ok: true,
@@ -42,6 +44,7 @@ export class TelegramFalso {
     if (metodo === 'getMe') return Promise.resolve(this.getMe.clone());
     if (metodo === 'getUpdates') return this.sondeo(cuerpo, init.signal ?? null);
     if (metodo === 'sendMessage') {
+      if (this.fallarEnvios) return Promise.reject(new Error('sin red'));
       return Promise.resolve(json({ ok: true, result: { message_id: this.mensajeId++ } }));
     }
     return Promise.resolve(json({ ok: true, result: true }));
