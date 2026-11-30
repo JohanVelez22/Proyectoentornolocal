@@ -37,6 +37,8 @@ import {
   type ReporteGrabadora,
   type ResultadoGrabacion,
 } from '../shared/grabacion';
+import type { ResultadoIpc } from '../shared/api';
+import { aError } from './ipc';
 
 /**
  * Grabación de pantalla (G2g), 100 % local. El vídeo lo graba la ventana «indicador» (una ventana
@@ -966,11 +968,23 @@ export function registrarIpcGrabadora(ipc: IpcGrabacionLike, servicio: ServicioG
       if (!servicio.esGrabadora(emisor)) throw new Error('Origen no permitido');
       return fn(emisor, ...(a as A));
     };
+  // Las acciones de la vista previa responden como la ventana principal: `{ ok: true, valor }` o
+  // `{ ok: false, error }` con el código estable del error (la vista lo traduce); el origen no
+  // permitido sigue siendo un rechazo.
   const vista =
-    <A extends unknown[], R>(fn: (...a: A) => R) =>
-    (e: unknown, ...a: unknown[]): R => {
+    <A extends unknown[], R>(fn: (...a: A) => R | Promise<R>) =>
+    (e: unknown, ...a: unknown[]): Promise<ResultadoIpc<R>> => {
       if (!servicio.esVistaPrevia(marcoPrincipal(e))) throw new Error('Origen no permitido');
-      return fn(...(a as A));
+      let pendiente: Promise<R>;
+      try {
+        pendiente = Promise.resolve(fn(...(a as A)));
+      } catch (err) {
+        return Promise.resolve(aError(err));
+      }
+      return pendiente.then(
+        (valor): ResultadoIpc<R> => ({ ok: true, valor }),
+        (err: unknown) => aError(err),
+      );
     };
   ipc.handle(
     CANALES_GRABADORA.preparar,

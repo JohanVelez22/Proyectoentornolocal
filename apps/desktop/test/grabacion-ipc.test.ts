@@ -6,6 +6,7 @@ import {
   type NucleoIpc,
   type VentanaLike,
 } from '../src/main/ipc';
+import { ErrorWolf } from '@pel/core';
 import { registrarIpcGrabadora, type ServicioGrabacion } from '../src/main/grabacion';
 import { CANALES_GRABADORA } from '../src/shared/grabacion';
 import { RUTAS_IPC } from '../src/shared/api';
@@ -199,5 +200,30 @@ describe('canales de las ventanas de la grabadora (G2g)', () => {
     for (const c of solo) {
       expect(() => g.m.get(CANALES_GRABADORA[c])!(marco()), c).toThrow(/Origen no permitido/);
     }
+  });
+
+  it('los canales de la vista previa devuelven {ok, valor} o {ok:false, error con código}, como la ventana principal', async () => {
+    const v = canalesGrabadora({ vista: true });
+    expect(await v.m.get(CANALES_GRABADORA.vistaGuardar)!(marco())).toEqual({
+      ok: true,
+      valor: null,
+    });
+    vi.mocked(v.servicio.guardar).mockRejectedValueOnce(
+      new ErrorWolf('grabacion.destino_existe', 'Ya existe un archivo con ese nombre.'),
+    );
+    expect(await v.m.get(CANALES_GRABADORA.vistaGuardar)!(marco())).toEqual({
+      ok: false,
+      error: { mensaje: 'Ya existe un archivo con ese nombre.', codigo: 'grabacion.destino_existe' },
+    });
+    vi.mocked(v.servicio.descartar).mockRejectedValueOnce(new Error('boom'));
+    expect(await v.m.get(CANALES_GRABADORA.vistaDescartar)!(marco())).toEqual({
+      ok: false,
+      error: { mensaje: 'boom' },
+    });
+    // Un origen no permitido sigue siendo un rechazo, no un resultado.
+    const otra = canalesGrabadora({ vista: false });
+    expect(() => otra.m.get(CANALES_GRABADORA.vistaGuardar)!(marco())).toThrow(
+      /Origen no permitido/,
+    );
   });
 });

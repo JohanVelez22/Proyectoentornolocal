@@ -7,6 +7,8 @@ import type {
   ResultadoGrabacion,
 } from '@pel/core';
 
+import type { ResultadoIpc } from './api';
+
 export type { EstadoGrabacion, FaseGrabacion, MotivoFinGrabacion, ResultadoGrabacion };
 
 /**
@@ -124,11 +126,11 @@ export interface ApiVentanaGrabadora {
 /** Puente de la ventana de vista previa. */
 export interface ApiVistaPrevia {
   datos(): Promise<DatosVistaPrevia | null>;
-  guardar(): Promise<{ archivo: string } | null>;
-  copiarRuta(): Promise<void>;
-  abrirCarpeta(): Promise<void>;
-  descartar(): Promise<void>;
-  cerrar(): Promise<void>;
+  guardar(): Promise<ResultadoIpc<{ archivo: string } | null>>;
+  copiarRuta(): Promise<ResultadoIpc<void>>;
+  abrirCarpeta(): Promise<ResultadoIpc<void>>;
+  descartar(): Promise<ResultadoIpc<void>>;
+  cerrar(): Promise<ResultadoIpc<void>>;
 }
 
 /** Canales IPC de las ventanas de la grabadora (distintos de `captura:*` y de la ventana principal). */

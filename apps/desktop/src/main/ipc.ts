@@ -3226,7 +3226,7 @@ function datosError(e: unknown, codigo: unknown): DatosError | undefined {
   return { ...propios, ...conPrevio };
 }
 
-function aError(e: unknown): ResultadoIpc<never> {
+export function aError(e: unknown): ResultadoIpc<never> {
   const mensaje = e instanceof Error ? e.message : String(e);
   const codigo = (e as { codigo?: unknown } | null)?.codigo;
   const datos = datosError(e, codigo);

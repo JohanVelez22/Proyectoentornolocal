@@ -7,6 +7,8 @@ import {
   type ResultadoGrabacion,
 } from '../../shared/grabacion';
 import { cambiarIdioma, textos } from '../i18n';
+import { traducirError } from '../utilidades/errores';
+import type { ResultadoIpc } from '../../shared/api';
 
 /**
  * Vista previa de la grabación (G2g): reproductor, datos, «Guardar como…», copiar la ruta, abrir
@@ -67,14 +69,15 @@ function alCargarMetadatos(): void {
   v.currentTime = 1e101;
 }
 
-async function accion(fn: () => Promise<unknown>, exito: string | null = null): Promise<void> {
+async function accion(fn: () => Promise<ResultadoIpc<unknown>>, exito: string | null = null): Promise<void> {
   if (ocupado.value) return;
   ocupado.value = true;
   error.value = null;
   aviso.value = null;
   try {
-    await fn();
-    aviso.value = exito;
+    const r = await fn();
+    if (r.ok) aviso.value = exito;
+    else error.value = traducirError(r.error) || t.errorAccion;
   } catch {
     error.value = t.errorAccion;
   } finally {
