@@ -222,23 +222,25 @@ const MOTIVO: Record<string, string> = {
         {{ rellenar(t.omitidos, { n: lista.omitidos }) }}
       </p>
 
-      <table class="tabla" :aria-label="t.contenido">
-        <thead>
-          <tr>
-            <th>{{ t.colNombre }}</th>
-            <th class="num">{{ t.colTam }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(e, i) in filas" :key="i" :class="{ mala: e.estado !== 'ok' }">
-            <td :title="e.nombre">
-              {{ e.nombre }}{{ e.carpeta ? '/' : '' }}
-              <em v-if="e.estado !== 'ok'" class="estado">{{ t.estados[e.estado] }}</em>
-            </td>
-            <td class="num">{{ e.carpeta ? '' : formatoBytes(e.tam) }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="tabla-caja">
+        <table class="tabla" :aria-label="t.contenido">
+          <thead>
+            <tr>
+              <th>{{ t.colNombre }}</th>
+              <th class="num">{{ t.colTam }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(e, i) in filas" :key="i" :class="{ mala: e.estado !== 'ok' }">
+              <td :title="e.nombre">
+                {{ e.nombre }}{{ e.carpeta ? '/' : '' }}
+                <em v-if="e.estado !== 'ok'" class="estado">{{ t.estados[e.estado] }}</em>
+              </td>
+              <td class="num">{{ e.carpeta ? '' : formatoBytes(e.tam) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p v-if="sinMostrar" class="herr-tenue">{{ rellenar(t.mas, { n: sinMostrar }) }}</p>
 
       <NAlert
@@ -366,10 +368,11 @@ const MOTIVO: Record<string, string> = {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-.tabla {
-  display: block;
+.tabla-caja {
   max-height: 240px;
   overflow: auto;
+}
+.tabla {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--fuente-mono);

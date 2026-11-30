@@ -236,7 +236,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
           <th class="n">#</th>
           <th>{{ t.colValor }}</th>
           <th>{{ t.colReal }}</th>
-          <th>{{ t.colEstado }}</th>
+          <th class="estados">{{ t.colEstado }}</th>
           <th v-if="!soloLectura" class="acciones"></th>
         </tr>
       </thead>
@@ -404,6 +404,11 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
 .tabla .n {
   width: 28px;
   opacity: 0.6;
+}
+.tabla .estados {
+  min-width: 104px;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 .tabla .acciones {
   white-space: nowrap;
