@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { diffMinimo } from '../src/herramientas/archivoAjeno';
-import { ponerValorJsonc } from '../src/herramientas/jsoncMinimo';
+import { ponerValorJsonc, quitarValorJsonc } from '../src/herramientas/jsoncMinimo';
 
 // G2t: edición mínima de un JSONC ajeno (settings.json): solo cambia la clave pedida, conserva
 // comentarios, comas finales, sangría, fin de línea y BOM; lo que no se puede editar con
@@ -151,5 +151,45 @@ describe('diffMinimo', () => {
     expect(diffMinimo('a\r\nb\r\n', 'a\nb\n')).toEqual([]);
     expect(diffMinimo('a\nb', 'a\nx\ny\nb').filter((l) => l.tipo === 'agrega')).toHaveLength(2);
     expect(diffMinimo('', 'a').map((l) => l.tipo)).toEqual(['agrega']);
+  });
+});
+
+describe('quitarValorJsonc', () => {
+  const o = { archivo: 'settings.json' };
+
+  it('quita solo la clave y deja comentarios, comas y sangría del resto', () => {
+    const antes = ['{', '  // a', '  "a": 1, // uno', '  "b": "x",', '  "c": 3,', '}', ''].join(
+      '\n',
+    );
+    expect(quitarValorJsonc(antes, ['b'], o)).toBe(
+      ['{', '  // a', '  "a": 1, // uno', '  "c": 3,', '}', ''].join('\n'),
+    );
+    // la última, sin coma final
+    expect(quitarValorJsonc('{\n  "a": 1,\n  "b": 2\n}\n', ['b'], o)).toBe('{\n  "a": 1\n}\n');
+    // la única
+    expect(quitarValorJsonc('{\n  "a": 1\n}\n', ['a'], o)).toBe('{\n}\n');
+    // en una línea
+    expect(quitarValorJsonc('{ "a": 1 }', ['a'], o)).toBe('{}');
+  });
+
+  it('es el inverso de ponerValorJsonc (una línea y varias)', () => {
+    for (const antes of ['{ "p": {} }', '{\n  "p": {},\n  "q": 1\n}\n']) {
+      const con = ponerValorJsonc(antes, ['p', 'k'], 'v', o);
+      expect(quitarValorJsonc(con, ['p', 'k'], o)).toBe(antes);
+    }
+  });
+
+  it('con BOM, CRLF y camino inexistente; lo raro se rechaza', () => {
+    const bom = `${BOM}{\r\n  "a": 1,\r\n  "b": 2\r\n}\r\n`;
+    expect(quitarValorJsonc(bom, ['a'], o)).toBe(`${BOM}{\r\n  "b": 2\r\n}\r\n`);
+    expect(quitarValorJsonc('{ "a": 1 }', ['z', 'y'], o)).toBe('{ "a": 1 }');
+    for (const malo of ['{ roto', '[1]', '{ "a": 1, "a": 2 }']) {
+      expect(() => quitarValorJsonc(malo, ['a'], o)).toThrowError(
+        expect.objectContaining({ codigo: 'agentes.config_ilegible' }),
+      );
+    }
+    expect(() => quitarValorJsonc('{ "a": 5 }', ['a', 'b'], o)).toThrowError(
+      expect.objectContaining({ codigo: 'agentes.config_ilegible' }),
+    );
   });
 });

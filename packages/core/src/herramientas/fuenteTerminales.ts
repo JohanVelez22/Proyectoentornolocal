@@ -12,14 +12,15 @@ import {
   type VistaAjena,
   ultimaCopiaAjena,
 } from './archivoAjeno';
-import { ponerValorJsonc } from './jsoncMinimo';
+import { ponerValorJsonc, quitarValorJsonc } from './jsoncMinimo';
 import { leerPerfil } from './perfilPowerShell';
 
 /**
  * Fuente de las terminales (G2t): tras instalar una Nerd Font se puede poner en Windows Terminal
  * (`profiles.defaults.font.face`, estable y Preview) y en VS Code (`terminal.integrated.fontFamily`).
  * Son archivos AJENOS: vista previa con diff, huella del archivo que se vio, copia con fecha,
- * escritura atómica y «Deshacer» (vuelve a la última copia). La edición es mínima (una sola clave,
+ * escritura atómica y «Deshacer» (devuelve SOLO la clave a como estaba en la última copia: un cambio
+ * que otro programa haya hecho después en el resto del archivo se conserva). La edición es mínima (una sola clave,
  * con comentarios y formato intactos); si el JSONC no se puede editar con seguridad, no se escribe.
  * Nunca se escribe un token ni se toca otra clave. No se ejecuta nada.
  */
@@ -178,6 +179,50 @@ export class FuenteTerminales {
     };
   }
 
+  /** Valor de `camino` en la copia (null si no existía); lo que no sea un texto no se toca. */
+  private valorEn(copia: string, camino: readonly string[]): string | null {
+    const raiz = leerJsonc(copia);
+    if (!raiz) throw ilegible();
+    let nodo: unknown = raiz;
+    for (const clave of camino) {
+      if (!objeto(nodo) || !Object.prototype.hasOwnProperty.call(nodo, clave)) return null;
+      nodo = nodo[clave];
+    }
+    if (typeof nodo !== 'string') throw ilegible();
+    return nodo;
+  }
+
+  /**
+   * «Deshacer»: solo la clave. Con el valor que tenía en la copia, se vuelve a poner; si no existía,
+   * se quita (y las carpetas de claves que quedaron vacías por ello). El resto del archivo, tal
+   * como esté ahora.
+   */
+  private calcularDeshacer(id: IdDestinoFuente, copia: string): CalcularAjeno {
+    const camino: readonly string[] = id === 'vscode' ? [CLAVE_VSCODE] : CAMINO_WT;
+    const previo = this.valorEn(copia, camino);
+    return (actual) => {
+      if (actual === null || actual.trim() === '') {
+        if (id !== 'vscode') throw ilegible();
+        return previo === null ? '' : ponerValorJsonc(actual, camino, previo, { archivo: ARCHIVO });
+      }
+      if (previo !== null) return ponerValorJsonc(actual, camino, previo, { archivo: ARCHIVO });
+      let texto = quitarValorJsonc(actual, camino, { archivo: ARCHIVO });
+      for (let n = camino.length - 1; n >= 1; n--) {
+        const padre = camino.slice(0, n);
+        let hay: unknown = leerJsonc(texto);
+        for (const clave of padre) hay = objeto(hay) ? hay[clave] : undefined;
+        const existiaAntes = ((): boolean => {
+          let o: unknown = leerJsonc(copia);
+          for (const clave of padre) o = objeto(o) ? o[clave] : undefined;
+          return o !== undefined;
+        })();
+        if (existiaAntes || !objeto(hay) || Object.keys(hay).length > 0) break;
+        texto = quitarValorJsonc(texto, padre, { archivo: ARCHIVO });
+      }
+      return texto;
+    };
+  }
+
   async estado(): Promise<EstadoDestinoFuente[]> {
     const salida: EstadoDestinoFuente[] = [];
     for (const { id, ruta } of await this.d.destinos()) {
@@ -256,7 +301,7 @@ export class FuenteTerminales {
   async deshacerVista(id: unknown): Promise<VistaDeshacerFuente> {
     const x = await this.destino(id);
     const { nombre, texto } = await ultimaCopiaAjena(x.ruta);
-    const v = await vistaAjena(x.ruta, () => texto, this.opciones());
+    const v = await vistaAjena(x.ruta, this.calcularDeshacer(x.id, texto), this.opciones());
     return { ...v, id: x.id, copia: nombre };
   }
 
@@ -270,7 +315,7 @@ export class FuenteTerminales {
     const x = await this.destino(id);
     return aplicarAjeno(
       x.ruta,
-      async () => (await ultimaCopiaAjena(x.ruta)).texto,
+      async (actual) => this.calcularDeshacer(x.id, (await ultimaCopiaAjena(x.ruta)).texto)(actual),
       { ...this.opciones(), huellaBase, huella },
       this.d.ganchos,
     );

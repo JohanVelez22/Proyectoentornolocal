@@ -255,6 +255,68 @@ describe('vista previa y aplicar', () => {
   });
 });
 
+describe('Deshacer solo la clave', () => {
+  it('un cambio de otro programa DESPUÉS de aplicar se conserva al deshacer (Windows Terminal)', async () => {
+    await escribir('wt', WT);
+    const f = new FuenteTerminales(deps);
+    const v = await f.vista('wt', FAMILIA);
+    await f.aplicar('wt', FAMILIA, v.huellaBase, v.huella, true);
+    const externo = (await readFile(ruta('wt'), 'utf8'))
+      .replace('"PowerShell"', '"PowerShell 7"')
+      .replace('"github.token"', '"copyOnSelect": true,\n    "github.token"');
+    await writeFile(ruta('wt'), externo);
+    const d = await f.deshacerVista('wt');
+    expect(d.despues).toContain('"copyOnSelect": true');
+    expect(d.despues).toContain('"PowerShell 7"');
+    expect(d.despues).not.toContain('"face"');
+    expect(d.despues).toContain('// el predeterminado');
+    await f.deshacer('wt', d.huellaBase, d.huella, true);
+    const final = await readFile(ruta('wt'), 'utf8');
+    expect(final).toBe(
+      WT.replace('"PowerShell"', '"PowerShell 7"').replace(
+        '"github.token"',
+        '"copyOnSelect": true,\n    "github.token"',
+      ),
+    );
+  });
+
+  it('VS Code con valor anterior: lo reaplica y respeta lo que cambió fuera después', async () => {
+    await escribir(
+      'vscode',
+      '{\n  "terminal.integrated.fontFamily": "Consolas, monospace",\n  "editor.fontSize": 14\n}\n',
+    );
+    const f = new FuenteTerminales(deps);
+    const v = await f.vista('vscode', FAMILIA);
+    await f.aplicar('vscode', FAMILIA, v.huellaBase, v.huella, true);
+    const externo = (await readFile(ruta('vscode'), 'utf8')).replace(
+      '"editor.fontSize": 14',
+      '"editor.fontSize": 18',
+    );
+    await writeFile(ruta('vscode'), externo);
+    const d = await f.deshacerVista('vscode');
+    await f.deshacer('vscode', d.huellaBase, d.huella, true);
+    expect(JSON.parse(await readFile(ruta('vscode'), 'utf8'))).toEqual({
+      'terminal.integrated.fontFamily': 'Consolas, monospace',
+      'editor.fontSize': 18,
+    });
+  });
+
+  it('VS Code sin la clave antes: se quita solo esa clave y lo cambiado fuera queda', async () => {
+    await escribir('vscode', '{\n  "editor.fontSize": 14\n}\n');
+    const f = new FuenteTerminales(deps);
+    const v = await f.vista('vscode', FAMILIA);
+    await f.aplicar('vscode', FAMILIA, v.huellaBase, v.huella, true);
+    const actual = await readFile(ruta('vscode'), 'utf8');
+    await writeFile(
+      ruta('vscode'),
+      actual.replace('"editor.fontSize": 14', '"editor.fontSize": 20'),
+    );
+    const d = await f.deshacerVista('vscode');
+    await f.deshacer('vscode', d.huellaBase, d.huella, true);
+    expect(JSON.parse(await readFile(ruta('vscode'), 'utf8'))).toEqual({ 'editor.fontSize': 20 });
+  });
+});
+
 describe('Deshacer', () => {
   it('vuelve al contenido exacto de la última copia, con vista previa, huellas y otra copia del estado actual', async () => {
     await escribir('wt', WT);

@@ -184,3 +184,90 @@ export function ponerValorJsonc(
   if (e2.length > 0 || !isDeepStrictEqual(leido, esperado)) throw ilegible(o.archivo);
   return bom + salida;
 }
+
+/**
+ * Quita la clave de `camino` (si existe) del JSONC `texto`: lo demás queda igual (comentarios,
+ * sangría, fin de línea, BOM). Es la mitad de «Deshacer» cuando la clave no existía antes. Si el
+ * camino no existe, devuelve el texto tal cual. Comprueba que el resultado es el original SIN esa
+ * clave y nada más; si no, lanza `agentes.config_ilegible`.
+ */
+export function quitarValorJsonc(
+  texto: string,
+  camino: readonly string[],
+  o: { archivo: string },
+): string {
+  if (camino.length === 0) throw ilegible(o.archivo);
+  const bom = texto.startsWith(BOM) ? BOM : '';
+  const cuerpo = texto.slice(bom.length);
+  const errores: ParseError[] = [];
+  const raiz: unknown = parse(cuerpo, errores, { allowTrailingComma: true });
+  const arbol = parseTree(cuerpo, [], { allowTrailingComma: true });
+  if (errores.length > 0 || !objeto(raiz) || !arbol || arbol.type !== 'object') {
+    throw ilegible(o.archivo);
+  }
+  let nodo: Node = arbol;
+  let prop: Node | undefined;
+  for (let i = 0; i < camino.length; i++) {
+    const coinciden = (nodo.children ?? []).filter((p) => claveDe(p) === camino[i]);
+    if (coinciden.length > 1) throw ilegible(o.archivo);
+    prop = coinciden[0];
+    if (!prop) return texto;
+    const val = prop.children?.[1];
+    if (!val) throw ilegible(o.archivo);
+    if (i < camino.length - 1) {
+      if (val.type !== 'object') throw ilegible(o.archivo);
+      nodo = val;
+    }
+  }
+  const props = nodo.children ?? [];
+  const k = props.indexOf(prop!);
+  const ini = prop!.offset;
+  const fin = prop!.offset + prop!.length;
+  let edit: Edit;
+  const tras = /^[ \t]*,/.exec(cuerpo.slice(fin));
+  if (tras) {
+    // Con coma detrás: se quita la propiedad, su coma y los espacios o el salto de línea que sigan.
+    const resto = cuerpo.slice(fin + tras[0].length);
+    const sig = /^[ \t]*(?:\r?\n)?/.exec(resto)![0];
+    const lineaPropia = /^[ \t]*$/.test(cuerpo.slice(cuerpo.lastIndexOf('\n', ini - 1) + 1, ini));
+    const desde = lineaPropia ? cuerpo.lastIndexOf('\n', ini - 1) + 1 : ini;
+    edit = {
+      offset: desde,
+      length:
+        fin +
+        tras[0].length +
+        (lineaPropia ? sig.length : /^[ \t]*/.exec(resto)![0].length) -
+        desde,
+      content: '',
+    };
+  } else if (k > 0) {
+    // Última propiedad (sin coma): se quita también la coma de la anterior.
+    const previa = props[k - 1]!;
+    const finPrevia = previa.offset + previa.length;
+    const coma = /^[ \t\r\n]*,/.exec(cuerpo.slice(finPrevia));
+    if (!coma) throw ilegible(o.archivo);
+    edit = { offset: finPrevia, length: fin - finPrevia, content: '' };
+  } else {
+    // Única propiedad del objeto.
+    const lineaPropia = /^[ \t]*$/.test(cuerpo.slice(cuerpo.lastIndexOf('\n', ini - 1) + 1, ini));
+    if (lineaPropia) {
+      const desde = cuerpo.lastIndexOf('\n', ini - 1) + 1;
+      const salto = /^[ \t]*(?:\r?\n)/.exec(cuerpo.slice(fin))?.[0].length ?? 0;
+      edit = { offset: desde, length: fin - desde + salto, content: '' };
+    } else {
+      // En una sola línea (`{ "k": "v" }`) se quitan también los espacios de alrededor: `{}`.
+      const antes = /[ \t]*$/.exec(cuerpo.slice(0, ini))![0].length;
+      const despues = /^[ \t]*/.exec(cuerpo.slice(fin))![0].length;
+      edit = { offset: ini - antes, length: fin - ini + antes + despues, content: '' };
+    }
+  }
+  const salida = applyEdits(cuerpo, [edit]);
+  const e2: ParseError[] = [];
+  const leido: unknown = parse(salida, e2, { allowTrailingComma: true });
+  const esperado = structuredClone(raiz);
+  let destino: Record<string, unknown> = esperado;
+  for (const clave of camino.slice(0, -1)) destino = destino[clave] as Record<string, unknown>;
+  delete destino[camino[camino.length - 1]!];
+  if (e2.length > 0 || !isDeepStrictEqual(leido, esperado)) throw ilegible(o.archivo);
+  return bom + salida;
+}
