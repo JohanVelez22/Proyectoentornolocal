@@ -45,6 +45,12 @@ const MIGRADOS: string[] = [
   'componentes/herramientas/OhMyPosh.vue',
   'componentes/VideoGuia.vue',
   'componentes/herramientas/ClienteHttp.vue',
+  'componentes/PestanaChat.vue',
+  'componentes/chat/BloqueCodigo.vue',
+  'componentes/chat/DialogoNubeChat.vue',
+  'componentes/chat/DialogoSecretosChat.vue',
+  'componentes/chat/ListaConversaciones.vue',
+  'componentes/chat/MensajeChat.vue',
 ];
 
 /**

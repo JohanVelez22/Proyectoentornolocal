@@ -5,7 +5,15 @@ import type { Textos } from './i18n';
 export type SeccionNav = Exclude<keyof Textos['nav'], 'contraer' | 'expandir'>;
 
 /** Pestañas de la pantalla IA (la ruta `/ia/:pestana?`). */
-export const PESTANAS_IA = ['agentes', 'conectar', 'nube', 'combos', 'reglas', 'local'] as const;
+export const PESTANAS_IA = [
+  'agentes',
+  'conectar',
+  'chat',
+  'nube',
+  'combos',
+  'reglas',
+  'local',
+] as const;
 export type PestanaIa = (typeof PESTANAS_IA)[number];
 
 export interface PantallaRuta {

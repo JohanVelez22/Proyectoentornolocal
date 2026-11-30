@@ -41,6 +41,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import Agentes from './Agentes.vue';
 import ConectarAsistentes from './ConectarAsistentes.vue';
+import PestanaChat from '../componentes/PestanaChat.vue';
 import PestanaCombos from '../componentes/PestanaCombos.vue';
 import PestanaReglas from '../componentes/PestanaReglas.vue';
 import DialogoEnvIa from '../componentes/DialogoEnvIa.vue';
@@ -77,6 +78,7 @@ const pestana = computed<PestanaIa>(() => {
 });
 function etiquetaPestana(p: PestanaIa): string {
   if (p === 'conectar') return textos.asistentes.pestana;
+  if (p === 'chat') return textos.chat.pestana;
   if (p === 'combos' || p === 'reglas') return textos.iaProyecto.pestanas[p];
   return tn.pestanas[p];
 }
@@ -509,6 +511,7 @@ const filasConexion = computed(() => [
 
     <Agentes v-if="pestana === 'agentes'" />
     <ConectarAsistentes v-else-if="pestana === 'conectar'" />
+    <PestanaChat v-else-if="pestana === 'chat'" />
     <PestanaCombos v-else-if="pestana === 'combos'" />
     <PestanaReglas v-else-if="pestana === 'reglas'" />
 
