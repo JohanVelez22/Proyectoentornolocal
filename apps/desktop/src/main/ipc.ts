@@ -40,6 +40,7 @@ import {
   type ServicioChat,
   MAX_TEXTO_CHAT,
   type ServicioTelegram,
+  type LimitesDescomprimir,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
@@ -2479,6 +2480,27 @@ const TABLA: Record<RutaIpc, Manejador> = {
       }),
       s.elegidas.exigir(destino, 'archivo', 'guardar'),
     ),
+  // Descomprimir (G2h): el archivo sale de un diálogo o de soltarlo en la ventana (`abrir` o
+  // `info`); la carpeta destino, de un diálogo o es una nueva junto al archivo (null). Los topes se
+  // acotan en el núcleo; escribir y pisar exigen un `true` exacto.
+  'herramientas.descomprimirListar': (n, s, archivo, destino, limites) =>
+    n.descomprimirListar(
+      s.elegidas.exigirAlguno(archivo, 'archivo', ['abrir', 'info']),
+      destino === null ? null : s.elegidas.exigirAlguno(destino, 'carpeta', ['abrir', 'info']),
+      limitesDescomprimir(limites),
+    ),
+  'herramientas.descomprimirExtraer': (n, s, archivo, destino, opciones) => {
+    const o = objetoPlano<Record<string, unknown>>(opciones, 'opciones');
+    return n.descomprimirExtraer({
+      archivo: s.elegidas.exigirAlguno(archivo, 'archivo', ['abrir', 'info']),
+      destino:
+        destino === null ? null : s.elegidas.exigirAlguno(destino, 'carpeta', ['abrir', 'info']),
+      confirmado: confirmado(o['confirmado']),
+      ...(o['sobrescribir'] === undefined ? {} : { sobrescribir: o['sobrescribir'] === true }),
+      ...(limitesDescomprimir(o['limites']) ? { limites: limitesDescomprimir(o['limites'])! } : {}),
+    });
+  },
+  'herramientas.descomprimirCancelar': (n) => n.descomprimirCancelar(),
   // Conversor de documentos (D34): el origen sale de un diálogo "Abrir", el destino de uno "Guardar"
   // y el formato es de una lista fija. El núcleo no pisa nada y fuerza la extensión del formato.
   'herramientas.conversionesDocumento': (n) => n.conversionesDocumento(),
@@ -2861,6 +2883,17 @@ function idsRevision(v: unknown): IdRevision[] | undefined {
 }
 
 /** La confirmación de un diálogo: exactamente `true` (nunca un valor por defecto). */
+/** Topes de «Descomprimir» elegidos en la ventana: enteros positivos; el núcleo los acota. */
+function limitesDescomprimir(v: unknown): Partial<LimitesDescomprimir> | undefined {
+  if (v === undefined || v === null) return undefined;
+  const o = objetoPlano<Record<string, unknown>>(v, 'límites');
+  const salida: Partial<LimitesDescomprimir> = {};
+  for (const k of ['entradas', 'bytes', 'proporcion', 'umbralProporcion'] as const) {
+    if (o[k] !== undefined) salida[k] = enteroEn(o[k], 1, Number.MAX_SAFE_INTEGER, k);
+  }
+  return salida;
+}
+
 function confirmado(v: unknown): true {
   if (v !== true) throw new Error('Argumento no válido: confirmacion');
   return true;

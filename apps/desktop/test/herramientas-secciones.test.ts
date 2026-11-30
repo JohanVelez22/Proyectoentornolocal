@@ -29,6 +29,7 @@ describe('Herramientas por secciones (D38a)', () => {
       archivos: [
         'imagenes',
         'comprimir',
+        'descomprimir',
         'conversor',
         'infoArchivo',
         'usoDisco',

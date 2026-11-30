@@ -648,6 +648,11 @@ const api: ApiEntorno = {
     mejoraEstimar: (ancho, alto, factor) =>
       invocar('herramientas.mejoraEstimar', ancho, alto, factor),
     comprimirZip: (origenes, destino) => invocar('herramientas.comprimirZip', origenes, destino),
+    descomprimirListar: (archivo, destino, limites) =>
+      invocar('herramientas.descomprimirListar', archivo, destino, limites),
+    descomprimirExtraer: (archivo, destino, opciones) =>
+      invocar('herramientas.descomprimirExtraer', archivo, destino, opciones),
+    descomprimirCancelar: () => invocar('herramientas.descomprimirCancelar'),
     optimizarPdf: (origen, destino) => invocar('herramientas.optimizarPdf', origen, destino),
     conversionesDocumento: () => invocar('herramientas.conversionesDocumento'),
     operarPdf: (operacion) => invocar('herramientas.operarPdf', operacion),

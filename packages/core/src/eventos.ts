@@ -8,6 +8,7 @@ import type { FinBusqueda, LoteBusqueda } from './herramientas/buscar';
 import type { EstadoCompartir } from './compartir/compartir';
 import type { AccesoCompartido } from './compartir/servidor';
 import type { ProgresoUsoDisco } from './herramientas/usoDisco';
+import type { ProgresoDescompresion } from './herramientas/descomprimir';
 import type { ProgresoEscaneoRed, ProgresoVelocidad } from './miRed/servicio';
 import type { ResumenDump } from './depuracion/receptor';
 import type { CierreConfirmacion, SolicitudConfirmacion } from './mcp/servidor';
@@ -133,6 +134,8 @@ export type EventosNucleo = {
   'busqueda:fin': FinBusqueda;
   /** Avance del análisis de «Uso del disco» en curso (archivos, carpetas y bytes vistos). */
   'disco:progreso': ProgresoUsoDisco;
+  /** Avance de la extracción de «Descomprimir» en curso (archivos y bytes hechos). */
+  'descomprimir:progreso': ProgresoDescompresion;
   /** Avance del escaneo de «Mi red» (equipos revisados de los que se harán). */
   'red:escaneo': ProgresoEscaneoRed;
   /** Fase de la prueba de velocidad de «Mi red» en curso. */

@@ -106,6 +106,25 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'herramientas.descomprimir_invalido': 'Le fichier est endommagé ou n’est pas un ZIP valide.',
+      'herramientas.descomprimir_necesita_7zip':
+        'Ce format (7z, RAR, tar.gz…) nécessite 7-Zip, que cette version n’utilise pas encore. Pour l’instant seuls les ZIP s’ouvrent.',
+      'herramientas.descomprimir_sin_confirmar': 'La confirmation d’extraction est manquante.',
+      'herramientas.descomprimir_peligroso':
+        'L’archive contient des chemins dangereux ou est falsifiée : rien n’a été extrait ({nombre}).',
+      'herramientas.descomprimir_cifrado':
+        'L’archive est protégée par mot de passe et cet outil ne peut pas l’ouvrir.',
+      'herramientas.descomprimir_metodo':
+        'L’archive utilise une méthode de compression que cet outil ne prend pas en charge.',
+      'herramientas.descomprimir_demasiado':
+        'L’archive dépasse une limite de sécurité ({limite}, maximum {maximo}). Vous pouvez l’augmenter dans Avancé si vous faites confiance au fichier.',
+      'herramientas.descomprimir_pisa':
+        'Des fichiers existent déjà et seraient écrasés ({cantidad}) : {lista}. La confirmation d’écrasement est manquante.',
+      'herramientas.descomprimir_conflicto':
+        'Il y a un fichier là où irait un dossier (ou l’inverse) : {nombre}.',
+      'herramientas.descomprimir_destino':
+        'Le dossier de destination n’est pas valide (c’est un fichier).',
+      'herramientas.descomprimir_ocupado': 'Une extraction est déjà en cours.',
       'chat.argumento_invalido': 'Argument non valide : {campo}.',
       'chat.no_existe': 'Cette conversation n’existe plus.',
       'chat.no_guardado':
@@ -4381,6 +4400,64 @@ export const fr: Textos = {
   },
 
   herramientas: {
+    descomprimir: {
+      estados: {
+        enlace: 'non créé (lien)',
+        especial: 'non créé (spécial)',
+        cifrada: 'protégé par mot de passe',
+        metodo: 'méthode non prise en charge',
+        ruta: 'chemin dangereux',
+        duplicada: 'nom répété',
+      },
+      bloqueos: {
+        ruta: 'L’archive contient des chemins dangereux (absolus, avec « .. », réseau, noms réservés de Windows ou flux « : »). Elle est falsifiée : rien ne sera extrait.',
+        duplicada:
+          'Des noms sont répétés (sans distinguer la casse) : un moyen d’écraser des fichiers à l’extraction. Rien ne sera extrait.',
+        cifrada:
+          'Il contient des fichiers protégés par mot de passe, que cet outil ne peut pas ouvrir.',
+        metodo: 'Il utilise une méthode de compression que cet outil ne prend pas en charge.',
+        entradas: 'Il compte plus d’entrées que la limite configurée (Avancé).',
+        bytes: 'Décompressé, il pèserait plus que la limite configurée (Avancé).',
+        proporcion:
+          'Le ratio décompressé/compressé est suspect : cela ressemble à une bombe de compression.',
+      },
+      ayuda:
+        'Choisissez un ZIP ou déposez-le ici. Avant d’extraire, vous voyez tout son contenu avec les tailles. Rien n’est écrit hors du dossier de destination et rien n’est écrasé sans votre confirmation.',
+      zona: 'Déposez ici le fichier ZIP',
+      elegir: 'Choisir un fichier…',
+      cambiar: 'Changer…',
+      destino: 'Destination',
+      destinoNueva: 'Nouveau dossier à côté du fichier : {nombre}',
+      elegirCarpeta: 'Choisir un autre dossier…',
+      usarNueva: 'Utiliser un nouveau dossier',
+      contenido: 'Contenu',
+      resumen: '{archivos} fichiers et {carpetas} dossiers',
+      omitidos: 'Liens symboliques ou fichiers spéciaux qui ne seront pas créés : {n}.',
+      colNombre: 'Nom',
+      colTam: 'Taille',
+      mas: 'Et {n} autres non affichés.',
+      pisaTitulo: '{n} fichiers seraient écrasés',
+      pisaTexto:
+        'Ces fichiers existent déjà dans le dossier de destination et le ZIP en contient d’autres du même nom.',
+      pisaConfirmar: 'Oui, écraser ces {n} fichiers',
+      avanzado: 'Avancé : limites de sécurité',
+      limitesAyuda:
+        'Ils protègent des « bombes » de compression : un petit fichier qui occupe des gigaoctets une fois ouvert. N’augmentez les valeurs que si vous faites confiance au fichier.',
+      limiteMb: 'Taille totale maximale (Mo)',
+      limiteEntradas: 'Nombre maximal d’entrées',
+      limiteProporcion: 'Ratio maximal (décompressé / compressé)',
+      extraer: 'Extraire',
+      extrayendo: 'Extraction…',
+      cancelar: 'Annuler',
+      progreso: '{hechos} fichiers sur {total} · {bytes}',
+      listo: 'Extrait dans {ruta} : {archivos} fichiers ({bytes}).',
+      cancelado:
+        'Annulé. Ce qui était déjà extrait reste dans {ruta} ({archivos} fichiers, {bytes}).',
+      formatos:
+        'Pour l’instant seuls les fichiers ZIP s’ouvrent. Les formats 7z, RAR et tar.gz nécessiteront 7-Zip, que cette version n’utilise pas encore.',
+      contrasena:
+        'Les ZIP protégés par mot de passe ne peuvent pas être ouverts ici : la bibliothèque utilisée ne déchiffre pas. Retirez le mot de passe avec le programme qui l’a créé.',
+    },
     registroPasos: {
       titulo: 'Ce qui a été exécuté',
       ok: 'Réussi',
@@ -4696,6 +4773,11 @@ export const fr: Textos = {
       hayBloque: 'Ce profil contient déjà le bloc de WolfCore Dev.',
     },
     lista: {
+      descomprimir: {
+        nombre: 'Décompresser',
+        descripcion:
+          'Ouvrir un ZIP, voir son contenu et l’extraire avec une protection contre les archives malveillantes.',
+      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Distributions Linux et un terminal à l’intérieur.',

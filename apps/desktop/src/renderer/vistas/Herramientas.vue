@@ -71,6 +71,7 @@ const componentes: Record<Clave, Component> = {
   qrWifi: defineAsyncComponent(() => import('../componentes/herramientas/QrWifi.vue')),
   imagenes: defineAsyncComponent(() => import('../componentes/herramientas/Imagenes.vue')),
   comprimir: defineAsyncComponent(() => import('../componentes/herramientas/Comprimir.vue')),
+  descomprimir: defineAsyncComponent(() => import('../componentes/herramientas/Descomprimir.vue')),
   conversor: defineAsyncComponent(() => import('../componentes/herramientas/Conversor.vue')),
   captura: defineAsyncComponent(() => import('../componentes/herramientas/CapturaPantalla.vue')),
   grabarPantalla: defineAsyncComponent(
@@ -118,6 +119,7 @@ const iconos: Record<string, Component> = {
   contrasenas: LockClosed,
   imagenes: Image,
   comprimir: Archive,
+  descomprimir: Archive,
   conversor: DocumentAttach,
   captura: Camera,
   grabarPantalla: Videocam,

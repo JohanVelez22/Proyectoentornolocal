@@ -286,6 +286,9 @@ function nucleoFalso() {
         'mejoraCancelar',
         'mejoraEstimar',
         'comprimirZip',
+        'descomprimirListar',
+        'descomprimirExtraer',
+        'descomprimirCancelar',
         'optimizarPdf',
         'conversionesDocumento',
         'convertirDocumento',
@@ -458,6 +461,7 @@ describe('registrarIpc', () => {
       'compartir:acceso',
       'compartir:estado',
       'contenedor:lineas',
+      'descomprimir:progreso',
       'disco:progreso',
       'dump:nuevo',
       'git:progreso',
@@ -1212,6 +1216,9 @@ describe('registrarIpc', () => {
         'herramientas.mejoraCancelar',
         'herramientas.mejoraEstimar',
         'herramientas.comprimirZip',
+        'herramientas.descomprimirListar',
+        'herramientas.descomprimirExtraer',
+        'herramientas.descomprimirCancelar',
         'herramientas.optimizarPdf',
         'herramientas.conversionesDocumento',
         'herramientas.operarPdf',
@@ -2224,6 +2231,58 @@ describe('IPC de la Etapa B', () => {
       expect(f['guardarImagen']).toHaveBeenCalledTimes(1);
       expect((await llamar('herramientas.optimizarPdf', pdf, destino)).ok).toBe(false);
       expect(f['optimizarPdf']).not.toHaveBeenCalled();
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true });
+    }
+  });
+
+  it('descomprimir solo acepta archivos y carpetas de diálogos y exige un true exacto para extraer', async () => {
+    const { f, llamar } = montar();
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipc-desc-'));
+    const zip = path.join(carpeta, 'a.zip');
+    try {
+      // Sin diálogo, ni el archivo ni la carpeta sirven.
+      expect((await llamar('herramientas.descomprimirListar', zip, null)).ok).toBe(false);
+      expect(
+        (await llamar('herramientas.descomprimirExtraer', zip, null, { confirmado: true })).ok,
+      ).toBe(false);
+      sistema.elegirArchivo.mockResolvedValueOnce(zip);
+      await llamar('sistema.elegirArchivo');
+      sistema.elegirCarpeta.mockResolvedValueOnce(carpeta);
+      await llamar('sistema.elegirCarpeta');
+      expect((await llamar('herramientas.descomprimirListar', zip, null)).ok).toBe(true);
+      expect((await llamar('herramientas.descomprimirListar', zip, carpeta)).ok).toBe(true);
+      // Una carpeta inventada no vale.
+      expect(
+        (await llamar('herramientas.descomprimirListar', zip, path.join(carpeta, 'otra'))).ok,
+      ).toBe(false);
+      // Extraer: confirmado debe ser exactamente true.
+      for (const malo of [undefined, false, 1, 'true']) {
+        expect(
+          (await llamar('herramientas.descomprimirExtraer', zip, null, { confirmado: malo })).ok,
+        ).toBe(false);
+      }
+      expect(f['descomprimirExtraer']).not.toHaveBeenCalled();
+      expect(
+        (
+          await llamar('herramientas.descomprimirExtraer', zip, carpeta, {
+            confirmado: true,
+            sobrescribir: 1,
+            limites: { bytes: 5 },
+          })
+        ).ok,
+      ).toBe(true);
+      // `sobrescribir` solo vale si es true exacto; los topes son enteros positivos.
+      expect(f['descomprimirExtraer']).toHaveBeenCalledWith({
+        archivo: zip,
+        destino: carpeta,
+        confirmado: true,
+        sobrescribir: false,
+        limites: { bytes: 5 },
+      });
+      expect((await llamar('herramientas.descomprimirListar', zip, null, { bytes: -1 })).ok).toBe(
+        false,
+      );
     } finally {
       rmSync(carpeta, { recursive: true, force: true });
     }

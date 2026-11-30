@@ -47,6 +47,24 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.descomprimir_invalido': 'File rusak atau bukan ZIP yang valid.',
+      'herramientas.descomprimir_necesita_7zip':
+        'Format ini (7z, RAR, tar.gz…) memerlukan 7-Zip, yang belum dipakai versi ini. Saat ini hanya ZIP yang bisa dibuka.',
+      'herramientas.descomprimir_sin_confirmar': 'Konfirmasi untuk mengekstrak tidak ada.',
+      'herramientas.descomprimir_peligroso':
+        'Arsip berisi jalur berbahaya atau telah dimanipulasi: tidak ada yang diekstrak ({nombre}).',
+      'herramientas.descomprimir_cifrado':
+        'Arsip dilindungi sandi dan alat ini tidak dapat membukanya.',
+      'herramientas.descomprimir_metodo':
+        'Arsip menggunakan metode kompresi yang tidak didukung alat ini.',
+      'herramientas.descomprimir_demasiado':
+        'Arsip melebihi batas keamanan ({limite}, maksimum {maximo}). Anda bisa menaikkannya di Lanjutan jika memercayai file ini.',
+      'herramientas.descomprimir_pisa':
+        'Ada file yang sudah ada dan akan ditimpa ({cantidad}): {lista}. Konfirmasi menimpa tidak ada.',
+      'herramientas.descomprimir_conflicto':
+        'Ada file di tempat yang seharusnya folder (atau sebaliknya): {nombre}.',
+      'herramientas.descomprimir_destino': 'Folder tujuan tidak valid (itu sebuah file).',
+      'herramientas.descomprimir_ocupado': 'Sudah ada ekstraksi yang berjalan.',
       'chat.argumento_invalido': 'Argumen tidak valid: {campo}.',
       'chat.no_existe': 'Percakapan itu sudah tidak ada.',
       'chat.no_guardado':
@@ -1131,6 +1149,61 @@ export const idExtra: TextosParciales = {
     hacerRespaldo: 'Buat cadangan sekarang',
   },
   herramientas: {
+    descomprimir: {
+      estados: {
+        enlace: 'tidak dibuat (tautan)',
+        especial: 'tidak dibuat (khusus)',
+        cifrada: 'berkata sandi',
+        metodo: 'metode tidak didukung',
+        ruta: 'jalur berbahaya',
+        duplicada: 'nama berulang',
+      },
+      bloqueos: {
+        ruta: 'Arsip berisi jalur berbahaya (absolut, dengan “..”, jalur jaringan, nama terpesan Windows, atau aliran “:”). Arsip telah dimanipulasi: tidak ada yang akan diekstrak.',
+        duplicada:
+          'Ada nama yang berulang (tanpa membedakan huruf besar/kecil): trik untuk menimpa file saat ekstrak. Tidak ada yang akan diekstrak.',
+        cifrada: 'Berisi file yang dilindungi sandi, yang tidak dapat dibuka alat ini.',
+        metodo: 'Menggunakan metode kompresi yang tidak didukung alat ini.',
+        entradas: 'Jumlah entri melebihi batas yang diatur (Lanjutan).',
+        bytes: 'Setelah diekstrak, ukurannya melebihi batas yang diatur (Lanjutan).',
+        proporcion: 'Rasio hasil ekstrak/terkompresi mencurigakan: tampak seperti bom kompresi.',
+      },
+      ayuda:
+        'Pilih ZIP atau jatuhkan di sini. Sebelum diekstrak, Anda melihat seluruh isinya beserta ukurannya. Tidak ada yang ditulis di luar folder tujuan dan tidak ada yang ditimpa tanpa konfirmasi Anda.',
+      zona: 'Jatuhkan file ZIP di sini',
+      elegir: 'Pilih file…',
+      cambiar: 'Ubah…',
+      destino: 'Tujuan',
+      destinoNueva: 'Folder baru di samping file: {nombre}',
+      elegirCarpeta: 'Pilih folder lain…',
+      usarNueva: 'Gunakan folder baru',
+      contenido: 'Isi',
+      resumen: '{archivos} file dan {carpetas} folder',
+      omitidos: 'Tautan simbolis atau file khusus yang tidak akan dibuat: {n}.',
+      colNombre: 'Nama',
+      colTam: 'Ukuran',
+      mas: 'Dan {n} lainnya tidak ditampilkan.',
+      pisaTitulo: '{n} file akan ditimpa',
+      pisaTexto:
+        'File ini sudah ada di folder tujuan dan ZIP berisi file lain dengan nama yang sama.',
+      pisaConfirmar: 'Ya, timpa {n} file tersebut',
+      avanzado: 'Lanjutan: batas keamanan',
+      limitesAyuda:
+        'Melindungi dari “bom” kompresi: file kecil yang memakan gigabyte setelah dibuka. Naikkan nilainya hanya jika Anda memercayai file tersebut.',
+      limiteMb: 'Ukuran total maksimum (MB)',
+      limiteEntradas: 'Maksimum entri',
+      limiteProporcion: 'Rasio maksimum (hasil ekstrak / terkompresi)',
+      extraer: 'Ekstrak',
+      extrayendo: 'Mengekstrak…',
+      cancelar: 'Batal',
+      progreso: '{hechos} dari {total} file · {bytes}',
+      listo: 'Diekstrak ke {ruta}: {archivos} file ({bytes}).',
+      cancelado: 'Dibatalkan. Yang sudah diekstrak tetap di {ruta} ({archivos} file, {bytes}).',
+      formatos:
+        'Saat ini hanya file ZIP yang bisa dibuka. Format 7z, RAR, dan tar.gz akan memerlukan 7-Zip, yang belum dipakai versi ini.',
+      contrasena:
+        'ZIP berkata sandi tidak dapat dibuka di sini: pustaka yang kami pakai tidak mendekripsi. Hapus sandi dengan program yang membuatnya.',
+    },
     registroPasos: {
       titulo: 'Yang dijalankan',
       ok: 'Berhasil',
@@ -1739,6 +1812,11 @@ export const idExtra: TextosParciales = {
         'Pengguna mana pun di server dapat mengubahnya: hindari memberi izin tulis kepada «lainnya».',
     },
     lista: {
+      descomprimir: {
+        nombre: 'Ekstrak arsip',
+        descripcion:
+          'Buka ZIP, lihat isinya, lalu ekstrak dengan perlindungan terhadap arsip berbahaya.',
+      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Distribusi Linux dan terminal di dalamnya.',

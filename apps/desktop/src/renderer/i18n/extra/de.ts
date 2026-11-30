@@ -50,6 +50,24 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.descomprimir_invalido': 'Die Datei ist beschädigt oder kein gültiges ZIP.',
+      'herramientas.descomprimir_necesita_7zip':
+        'Dieses Format (7z, RAR, tar.gz …) benötigt 7-Zip, das diese Version noch nicht nutzt. Derzeit lassen sich nur ZIP-Dateien öffnen.',
+      'herramientas.descomprimir_sin_confirmar': 'Die Bestätigung zum Entpacken fehlt.',
+      'herramientas.descomprimir_peligroso':
+        'Das Archiv enthält gefährliche Pfade oder ist manipuliert: Es wurde nichts entpackt ({nombre}).',
+      'herramientas.descomprimir_cifrado':
+        'Das Archiv ist passwortgeschützt und dieses Werkzeug kann es nicht öffnen.',
+      'herramientas.descomprimir_metodo':
+        'Das Archiv verwendet ein Kompressionsverfahren, das dieses Werkzeug nicht unterstützt.',
+      'herramientas.descomprimir_demasiado':
+        'Das Archiv überschreitet eine Sicherheitsgrenze ({limite}, Maximum {maximo}). Unter Erweitert können Sie sie erhöhen, wenn Sie der Datei vertrauen.',
+      'herramientas.descomprimir_pisa':
+        'Einige Dateien existieren bereits und würden überschrieben ({cantidad}): {lista}. Die Bestätigung zum Überschreiben fehlt.',
+      'herramientas.descomprimir_conflicto':
+        'Dort, wo ein Ordner hin soll, liegt eine Datei (oder umgekehrt): {nombre}.',
+      'herramientas.descomprimir_destino': 'Der Zielordner ist ungültig (es ist eine Datei).',
+      'herramientas.descomprimir_ocupado': 'Es läuft bereits ein Entpackvorgang.',
       'chat.argumento_invalido': 'Ungültiges Argument: {campo}.',
       'chat.no_existe': 'Diese Unterhaltung existiert nicht mehr.',
       'chat.no_guardado':
@@ -1213,6 +1231,62 @@ export const deExtra: TextosParciales = {
     hacerRespaldo: 'Jetzt Sicherung erstellen',
   },
   herramientas: {
+    descomprimir: {
+      estados: {
+        enlace: 'wird nicht erstellt (Verknüpfung)',
+        especial: 'wird nicht erstellt (speziell)',
+        cifrada: 'passwortgeschützt',
+        metodo: 'nicht unterstütztes Verfahren',
+        ruta: 'gefährlicher Pfad',
+        duplicada: 'doppelter Name',
+      },
+      bloqueos: {
+        ruta: 'Das Archiv enthält gefährliche Pfade (absolut, mit „..“, Netzwerkpfade, reservierte Windows-Namen oder „:“-Streams). Es ist manipuliert: Es wird nichts entpackt.',
+        duplicada:
+          'Es gibt doppelte Namen (ohne Groß-/Kleinschreibung): ein Trick, um beim Entpacken Dateien zu überschreiben. Es wird nichts entpackt.',
+        cifrada: 'Es enthält passwortgeschützte Dateien, die dieses Werkzeug nicht öffnen kann.',
+        metodo: 'Es verwendet ein Kompressionsverfahren, das dieses Werkzeug nicht unterstützt.',
+        entradas: 'Es hat mehr Einträge als die eingestellte Grenze (Erweitert).',
+        bytes: 'Entpackt wäre es größer als die eingestellte Grenze (Erweitert).',
+        proporcion:
+          'Das Verhältnis entpackt/komprimiert ist verdächtig: Es sieht nach einer Kompressionsbombe aus.',
+      },
+      ayuda:
+        'Wählen Sie ein ZIP oder legen Sie es hier ab. Vor dem Entpacken sehen Sie den gesamten Inhalt mit Größen. Außerhalb des Zielordners wird nichts geschrieben und ohne Ihre Bestätigung nichts überschrieben.',
+      zona: 'ZIP-Datei hier ablegen',
+      elegir: 'Datei wählen…',
+      cambiar: 'Ändern…',
+      destino: 'Ziel',
+      destinoNueva: 'Neuer Ordner neben der Datei: {nombre}',
+      elegirCarpeta: 'Anderen Ordner wählen…',
+      usarNueva: 'Neuen Ordner verwenden',
+      contenido: 'Inhalt',
+      resumen: '{archivos} Dateien und {carpetas} Ordner',
+      omitidos: 'Symbolische Verknüpfungen oder Spezialdateien, die nicht erstellt werden: {n}.',
+      colNombre: 'Name',
+      colTam: 'Größe',
+      mas: 'Und {n} weitere nicht angezeigt.',
+      pisaTitulo: '{n} Dateien würden überschrieben',
+      pisaTexto:
+        'Diese Dateien existieren im Zielordner bereits und das ZIP enthält andere mit demselben Namen.',
+      pisaConfirmar: 'Ja, diese {n} Dateien überschreiben',
+      avanzado: 'Erweitert: Sicherheitsgrenzen',
+      limitesAyuda:
+        'Sie schützen vor Kompressionsbomben: einer kleinen Datei, die entpackt Gigabytes belegt. Erhöhen Sie die Werte nur, wenn Sie der Datei vertrauen.',
+      limiteMb: 'Maximale Gesamtgröße (MB)',
+      limiteEntradas: 'Maximale Eintragszahl',
+      limiteProporcion: 'Maximales Verhältnis (entpackt / komprimiert)',
+      extraer: 'Entpacken',
+      extrayendo: 'Wird entpackt…',
+      cancelar: 'Abbrechen',
+      progreso: '{hechos} von {total} Dateien · {bytes}',
+      listo: 'Entpackt nach {ruta}: {archivos} Dateien ({bytes}).',
+      cancelado: 'Abgebrochen. Bereits Entpacktes liegt in {ruta} ({archivos} Dateien, {bytes}).',
+      formatos:
+        'Derzeit lassen sich nur ZIP-Dateien öffnen. Für 7z, RAR und tar.gz wird 7-Zip nötig sein, das diese Version noch nicht nutzt.',
+      contrasena:
+        'Passwortgeschützte ZIPs lassen sich hier nicht öffnen: Die verwendete Bibliothek entschlüsselt nicht. Entfernen Sie das Passwort mit dem Programm, das es erstellt hat.',
+    },
     registroPasos: {
       titulo: 'Was ausgeführt wurde',
       ok: 'Erfolgreich',
@@ -1838,6 +1912,11 @@ export const deExtra: TextosParciales = {
         'Jeder Benutzer des Servers könnte die Datei ändern: Vermeiden Sie Schreibrechte für „Andere“.',
     },
     lista: {
+      descomprimir: {
+        nombre: 'Entpacken',
+        descripcion:
+          'Ein ZIP öffnen, den Inhalt ansehen und mit Schutz vor bösartigen Archiven entpacken.',
+      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux-Distributionen und ein Terminal darin.',

@@ -48,6 +48,23 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.descomprimir_invalido': 'Dosya bozuk veya geçerli bir ZIP değil.',
+      'herramientas.descomprimir_necesita_7zip':
+        'Bu biçim (7z, RAR, tar.gz…) için bu sürümün henüz kullanmadığı 7-Zip gerekir. Şimdilik yalnızca ZIP açılır.',
+      'herramientas.descomprimir_sin_confirmar': 'Çıkarma onayı eksik.',
+      'herramientas.descomprimir_peligroso':
+        'Arşivde tehlikeli yollar var ya da üzerinde oynanmış: hiçbir şey çıkarılmadı ({nombre}).',
+      'herramientas.descomprimir_cifrado': 'Arşiv parola korumalı ve bu araç onu açamaz.',
+      'herramientas.descomprimir_metodo':
+        'Arşiv, bu aracın desteklemediği bir sıkıştırma yöntemi kullanıyor.',
+      'herramientas.descomprimir_demasiado':
+        'Arşiv bir güvenlik sınırını aşıyor ({limite}, en çok {maximo}). Dosyaya güveniyorsanız Gelişmiş’ten artırabilirsiniz.',
+      'herramientas.descomprimir_pisa':
+        'Zaten var olan ve ezilecek dosyalar var ({cantidad}): {lista}. Üzerine yazma onayı eksik.',
+      'herramientas.descomprimir_conflicto':
+        'Klasör olacak yerde dosya var (veya tersi): {nombre}.',
+      'herramientas.descomprimir_destino': 'Hedef klasör geçerli değil (bir dosya).',
+      'herramientas.descomprimir_ocupado': 'Zaten bir çıkarma işlemi sürüyor.',
       'chat.argumento_invalido': 'Geçersiz bağımsız değişken: {campo}.',
       'chat.no_existe': 'Bu konuşma artık yok.',
       'chat.no_guardado':
@@ -1133,6 +1150,61 @@ export const trExtra: TextosParciales = {
     hacerRespaldo: 'Şimdi yedek al',
   },
   herramientas: {
+    descomprimir: {
+      estados: {
+        enlace: 'oluşturulmaz (bağlantı)',
+        especial: 'oluşturulmaz (özel)',
+        cifrada: 'parolalı',
+        metodo: 'desteklenmeyen yöntem',
+        ruta: 'tehlikeli yol',
+        duplicada: 'tekrarlanan ad',
+      },
+      bloqueos: {
+        ruta: 'Arşivde tehlikeli yollar var (mutlak, “..” içeren, ağ yolları, Windows’un ayrılmış adları veya “:” akışları). Üzerinde oynanmış: hiçbir şey çıkarılmayacak.',
+        duplicada:
+          'Tekrarlanan adlar var (büyük/küçük harf ayırmadan): çıkarırken dosyaları ezmek için kullanılır. Hiçbir şey çıkarılmayacak.',
+        cifrada: 'Parola korumalı dosyalar içeriyor; bu araç bunları açamaz.',
+        metodo: 'Bu aracın desteklemediği bir sıkıştırma yöntemi kullanıyor.',
+        entradas: 'Yapılandırılan sınırdan (Gelişmiş) daha fazla girdi içeriyor.',
+        bytes: 'Açıldığında yapılandırılan sınırı (Gelişmiş) aşacak boyutta olurdu.',
+        proporcion: 'Açılmış/sıkıştırılmış oranı şüpheli: bir sıkıştırma bombasına benziyor.',
+      },
+      ayuda:
+        'Bir ZIP seçin veya buraya bırakın. Çıkarmadan önce tüm içeriği boyutlarıyla görürsünüz. Hedef klasörün dışına hiçbir şey yazılmaz ve onayınız olmadan hiçbir şey ezilmez.',
+      zona: 'ZIP dosyasını buraya bırakın',
+      elegir: 'Dosya seç…',
+      cambiar: 'Değiştir…',
+      destino: 'Hedef',
+      destinoNueva: 'Dosyanın yanında yeni klasör: {nombre}',
+      elegirCarpeta: 'Başka klasör seç…',
+      usarNueva: 'Yeni klasör kullan',
+      contenido: 'İçerik',
+      resumen: '{archivos} dosya ve {carpetas} klasör',
+      omitidos: 'Oluşturulmayacak sembolik bağlantılar veya özel dosyalar: {n}.',
+      colNombre: 'Ad',
+      colTam: 'Boyut',
+      mas: 'Ve {n} tane daha gösterilmiyor.',
+      pisaTitulo: '{n} dosya ezilecek',
+      pisaTexto:
+        'Bu dosyalar hedef klasörde zaten var ve ZIP içinde aynı adlı başkaları bulunuyor.',
+      pisaConfirmar: 'Evet, bu {n} dosyanın üzerine yaz',
+      avanzado: 'Gelişmiş: güvenlik sınırları',
+      limitesAyuda:
+        'Sıkıştırma “bombalarına” karşı korur: açılınca gigabaytlarca yer kaplayan küçük bir dosya. Değerleri yalnızca dosyaya güveniyorsanız artırın.',
+      limiteMb: 'En büyük toplam boyut (MB)',
+      limiteEntradas: 'En fazla girdi',
+      limiteProporcion: 'En yüksek oran (açılmış / sıkıştırılmış)',
+      extraer: 'Çıkar',
+      extrayendo: 'Çıkarılıyor…',
+      cancelar: 'İptal',
+      progreso: '{total} dosyanın {hechos} tanesi · {bytes}',
+      listo: '{ruta} konumuna çıkarıldı: {archivos} dosya ({bytes}).',
+      cancelado: 'İptal edildi. Çıkarılanlar {ruta} içinde kaldı ({archivos} dosya, {bytes}).',
+      formatos:
+        'Şimdilik yalnızca ZIP dosyaları açılır. 7z, RAR ve tar.gz biçimleri için bu sürümün henüz kullanmadığı 7-Zip gerekecek.',
+      contrasena:
+        'Parolalı ZIP’ler burada açılamaz: kullandığımız kitaplık şifre çözmez. Parolayı arşivi oluşturan programla kaldırın.',
+    },
     registroPasos: {
       titulo: 'Neler çalıştırıldı',
       ok: 'Başarılı',
@@ -1739,6 +1811,10 @@ export const trExtra: TextosParciales = {
         'Sunucudaki herhangi bir kullanıcı bunu değiştirebilir: «diğerleri» için yazma izni vermekten kaçının.',
     },
     lista: {
+      descomprimir: {
+        nombre: 'Arşivden çıkar',
+        descripcion: 'Bir ZIP açın, içeriğini görün ve zararlı arşivlere karşı korumayla çıkarın.',
+      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux dağıtımları ve içlerinde bir terminal.',

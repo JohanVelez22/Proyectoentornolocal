@@ -206,6 +206,18 @@ export const PARAMETROS_ERROR = {
   'herramientas.pdf_cifrado': [],
   'herramientas.pdf_plazo': ['segundos'],
   'herramientas.salida_ocupada': [],
+  // descomprimir (G2h)
+  'herramientas.descomprimir_invalido': [],
+  'herramientas.descomprimir_necesita_7zip': [],
+  'herramientas.descomprimir_sin_confirmar': [],
+  'herramientas.descomprimir_peligroso': ['nombre'],
+  'herramientas.descomprimir_cifrado': [],
+  'herramientas.descomprimir_metodo': [],
+  'herramientas.descomprimir_demasiado': ['limite', 'maximo'],
+  'herramientas.descomprimir_pisa': ['cantidad', 'lista'],
+  'herramientas.descomprimir_conflicto': ['nombre'],
+  'herramientas.descomprimir_destino': [],
+  'herramientas.descomprimir_ocupado': [],
   // conversor de documentos (D34)
   'conversor.formato': [],
   'conversor.archivo_invalido': [],

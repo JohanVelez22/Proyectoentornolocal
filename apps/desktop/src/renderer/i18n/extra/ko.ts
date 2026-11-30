@@ -44,6 +44,23 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.descomprimir_invalido': '파일이 손상되었거나 올바른 ZIP이 아닙니다.',
+      'herramientas.descomprimir_necesita_7zip':
+        '이 형식(7z, RAR, tar.gz 등)은 7-Zip이 필요하지만 이 버전은 아직 사용하지 않습니다. 현재는 ZIP만 열 수 있습니다.',
+      'herramientas.descomprimir_sin_confirmar': '압축을 풀기 위한 확인이 없습니다.',
+      'herramientas.descomprimir_peligroso':
+        '압축 파일에 위험한 경로가 있거나 변조되었습니다. 아무것도 풀지 않았습니다({nombre}).',
+      'herramientas.descomprimir_cifrado': '압축 파일이 암호로 보호되어 이 도구로 열 수 없습니다.',
+      'herramientas.descomprimir_metodo':
+        '압축 파일이 이 도구가 지원하지 않는 압축 방식을 사용합니다.',
+      'herramientas.descomprimir_demasiado':
+        '압축 파일이 안전 한도({limite}, 최대 {maximo})를 넘습니다. 파일을 신뢰한다면 고급에서 올릴 수 있습니다.',
+      'herramientas.descomprimir_pisa':
+        '이미 있어 덮어쓰게 될 파일이 있습니다({cantidad}): {lista}. 덮어쓰기 확인이 없습니다.',
+      'herramientas.descomprimir_conflicto':
+        '폴더가 들어갈 자리에 파일이 있습니다(또는 반대): {nombre}.',
+      'herramientas.descomprimir_destino': '대상 폴더가 올바르지 않습니다(파일입니다).',
+      'herramientas.descomprimir_ocupado': '이미 압축 풀기가 진행 중입니다.',
       'chat.argumento_invalido': '잘못된 인수: {campo}.',
       'chat.no_existe': '해당 대화는 더 이상 존재하지 않습니다.',
       'chat.no_guardado':
@@ -1117,6 +1134,60 @@ export const koExtra: TextosParciales = {
     hacerRespaldo: '지금 백업',
   },
   herramientas: {
+    descomprimir: {
+      estados: {
+        enlace: '만들지 않음(링크)',
+        especial: '만들지 않음(특수)',
+        cifrada: '암호 있음',
+        metodo: '지원하지 않는 방식',
+        ruta: '위험한 경로',
+        duplicada: '이름 중복',
+      },
+      bloqueos: {
+        ruta: '압축 파일에 위험한 경로(절대 경로, “..”, 네트워크 경로, Windows 예약 이름, “:” 스트림)가 있습니다. 변조되어 아무것도 풀지 않습니다.',
+        duplicada:
+          '중복된 이름(대소문자 구분 안 함)이 있습니다. 풀 때 파일을 덮어쓰는 수법입니다. 아무것도 풀지 않습니다.',
+        cifrada: '암호로 보호된 파일이 있어 이 도구로 열 수 없습니다.',
+        metodo: '이 도구가 지원하지 않는 압축 방식을 사용합니다.',
+        entradas: '설정한 한도(고급)보다 항목이 많습니다.',
+        bytes: '풀면 설정한 한도(고급)를 넘는 크기가 됩니다.',
+        proporcion: '풀린 크기/압축 크기 비율이 의심스럽습니다. 압축 폭탄으로 보입니다.',
+      },
+      ayuda:
+        'ZIP을 선택하거나 여기에 끌어다 놓으세요. 풀기 전에 크기와 함께 모든 내용을 볼 수 있습니다. 대상 폴더 밖에는 아무것도 쓰지 않으며 확인 없이 덮어쓰지 않습니다.',
+      zona: 'ZIP 파일을 여기에 놓으세요',
+      elegir: '파일 선택…',
+      cambiar: '변경…',
+      destino: '대상',
+      destinoNueva: '파일 옆의 새 폴더: {nombre}',
+      elegirCarpeta: '다른 폴더 선택…',
+      usarNueva: '새 폴더 사용',
+      contenido: '내용',
+      resumen: '파일 {archivos}개, 폴더 {carpetas}개',
+      omitidos: '만들어지지 않는 심볼릭 링크 또는 특수 파일: {n}개.',
+      colNombre: '이름',
+      colTam: '크기',
+      mas: '그 밖에 {n}개는 표시되지 않습니다.',
+      pisaTitulo: '{n}개 파일을 덮어쓰게 됩니다',
+      pisaTexto: '이 파일들은 대상 폴더에 이미 있으며 ZIP에 같은 이름의 다른 파일이 있습니다.',
+      pisaConfirmar: '예, 이 {n}개 파일을 덮어쓰기',
+      avanzado: '고급: 안전 한도',
+      limitesAyuda:
+        '압축 “폭탄”(작은 파일이 풀면 수 GB가 되는 것)을 막아 줍니다. 파일을 신뢰할 때만 값을 올리세요.',
+      limiteMb: '최대 총 크기(MB)',
+      limiteEntradas: '최대 항목 수',
+      limiteProporcion: '최대 비율(풀린 크기 / 압축 크기)',
+      extraer: '압축 풀기',
+      extrayendo: '푸는 중…',
+      cancelar: '취소',
+      progreso: '{total}개 중 {hechos}개 파일 · {bytes}',
+      listo: '{ruta}에 풀었습니다: 파일 {archivos}개({bytes}).',
+      cancelado: '취소했습니다. 이미 푼 내용은 {ruta}에 남아 있습니다(파일 {archivos}개, {bytes}).',
+      formatos:
+        '현재는 ZIP 파일만 열 수 있습니다. 7z, RAR, tar.gz 형식은 7-Zip이 필요하지만 이 버전은 아직 사용하지 않습니다.',
+      contrasena:
+        '암호가 있는 ZIP은 여기서 열 수 없습니다. 사용 중인 라이브러리가 복호화를 지원하지 않습니다. 만든 프로그램에서 암호를 제거하세요.',
+    },
     registroPasos: {
       titulo: '실행된 내용',
       ok: '성공',
@@ -1717,6 +1788,10 @@ export const koExtra: TextosParciales = {
         '서버의 모든 사용자가 수정할 수 있습니다. 「기타 사용자」에게 쓰기 권한을 주지 마십시오.',
     },
     lista: {
+      descomprimir: {
+        nombre: '압축 풀기',
+        descripcion: 'ZIP을 열어 내용을 확인하고 악성 압축 파일 방어 기능과 함께 압축을 풉니다.',
+      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux 배포판과 그 안의 터미널.',

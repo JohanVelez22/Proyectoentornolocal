@@ -99,6 +99,24 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'herramientas.descomprimir_invalido': 'El archivo está dañado o no es un ZIP válido.',
+      'herramientas.descomprimir_necesita_7zip':
+        'Este formato (7z, RAR, tar.gz…) necesita 7-Zip, que esta versión todavía no usa. Por ahora solo se abren ZIP.',
+      'herramientas.descomprimir_sin_confirmar': 'Falta la confirmación para extraer.',
+      'herramientas.descomprimir_peligroso':
+        'El archivo trae rutas peligrosas o está manipulado: no se extrajo nada ({nombre}).',
+      'herramientas.descomprimir_cifrado':
+        'El archivo está protegido con contraseña y esta herramienta no puede abrirlo.',
+      'herramientas.descomprimir_metodo':
+        'El archivo usa un método de compresión que esta herramienta no admite.',
+      'herramientas.descomprimir_demasiado':
+        'El archivo supera un tope de seguridad ({limite}, máximo {maximo}). Puede subirlo en Avanzado si confía en el archivo.',
+      'herramientas.descomprimir_pisa':
+        'Hay archivos que ya existen y se pisarían ({cantidad}): {lista}. Falta la confirmación para sobrescribir.',
+      'herramientas.descomprimir_conflicto':
+        'Hay un archivo donde iría una carpeta (o al revés): {nombre}.',
+      'herramientas.descomprimir_destino': 'La carpeta de destino no es válida (es un archivo).',
+      'herramientas.descomprimir_ocupado': 'Ya hay una extracción en curso.',
       'chat.argumento_invalido': 'Argumento no válido: {campo}.',
       'chat.no_existe': 'Esa conversación ya no existe.',
       'chat.no_guardado':
@@ -4261,6 +4279,62 @@ export const es = {
   },
 
   herramientas: {
+    descomprimir: {
+      estados: {
+        enlace: 'no se crea (enlace)',
+        especial: 'no se crea (especial)',
+        cifrada: 'con contraseña',
+        metodo: 'método no admitido',
+        ruta: 'ruta peligrosa',
+        duplicada: 'nombre repetido',
+      },
+      bloqueos: {
+        ruta: 'El archivo trae rutas peligrosas (absolutas, con «..», de red, nombres reservados de Windows o flujos «:»). Está manipulado: no se extraerá nada.',
+        duplicada:
+          'Hay nombres repetidos (sin distinguir mayúsculas): sirve para pisar archivos al extraer. No se extraerá nada.',
+        cifrada: 'Trae archivos protegidos con contraseña, que esta herramienta no puede abrir.',
+        metodo: 'Usa un método de compresión que esta herramienta no admite.',
+        entradas: 'Tiene más entradas que el tope configurado (Avanzado).',
+        bytes: 'Descomprimido pesaría más que el tope configurado (Avanzado).',
+        proporcion:
+          'La proporción descomprimido/comprimido es sospechosa: parece una bomba de compresión.',
+      },
+      ayuda:
+        'Elija un ZIP o suéltelo aquí. Antes de extraer se ve todo su contenido con tamaños. Nada se escribe fuera de la carpeta de destino y nada se pisa sin su confirmación.',
+      zona: 'Suelte aquí el archivo ZIP',
+      elegir: 'Elegir archivo…',
+      cambiar: 'Cambiar…',
+      destino: 'Destino',
+      destinoNueva: 'Carpeta nueva junto al archivo: {nombre}',
+      elegirCarpeta: 'Elegir otra carpeta…',
+      usarNueva: 'Usar carpeta nueva',
+      contenido: 'Contenido',
+      resumen: '{archivos} archivos y {carpetas} carpetas',
+      omitidos: 'Enlaces simbólicos o archivos especiales que no se crearán: {n}.',
+      colNombre: 'Nombre',
+      colTam: 'Tamaño',
+      mas: 'Y {n} más que no se muestran.',
+      pisaTitulo: 'Se sobrescribirían {n} archivos',
+      pisaTexto:
+        'Estos archivos ya existen en la carpeta de destino y el ZIP trae otros con el mismo nombre.',
+      pisaConfirmar: 'Sí, sobrescribir esos {n} archivos',
+      avanzado: 'Avanzado: topes de seguridad',
+      limitesAyuda:
+        'Protegen de «bombas» de compresión: un archivo pequeño que ocupa gigas al abrirlo. Suba los valores solo si confía en el archivo.',
+      limiteMb: 'Tamaño total máximo (MB)',
+      limiteEntradas: 'Máximo de entradas',
+      limiteProporcion: 'Proporción máxima (descomprimido / comprimido)',
+      extraer: 'Extraer',
+      extrayendo: 'Extrayendo…',
+      cancelar: 'Cancelar',
+      progreso: '{hechos} de {total} archivos · {bytes}',
+      listo: 'Extraído en {ruta}: {archivos} archivos ({bytes}).',
+      cancelado: 'Cancelado. Lo ya extraído quedó en {ruta} ({archivos} archivos, {bytes}).',
+      formatos:
+        'Por ahora solo se abren archivos ZIP. Los formatos 7z, RAR y tar.gz necesitarán 7-Zip, que esta versión todavía no usa.',
+      contrasena:
+        'Los ZIP con contraseña no se pueden abrir aquí: la biblioteca que usamos no descifra. Quite la contraseña con el programa que lo creó.',
+    },
     registroPasos: {
       titulo: 'Qué se ejecutó',
       ok: 'Bien',
@@ -4571,6 +4645,11 @@ export const es = {
       hayBloque: 'Este perfil ya tiene el bloque de WolfCore Dev.',
     },
     lista: {
+      descomprimir: {
+        nombre: 'Descomprimir',
+        descripcion:
+          'Abrir un ZIP, ver su contenido y extraerlo con protecciones contra archivos maliciosos.',
+      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Distribuciones de Linux y una terminal dentro de ellas.',

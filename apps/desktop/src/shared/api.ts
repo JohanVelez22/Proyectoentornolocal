@@ -86,6 +86,11 @@ import type {
   HashesArchivo,
   ResultadoPdf,
   ResultadoZip,
+  ListaArchivo,
+  EntradaArchivo,
+  LimitesDescomprimir,
+  ProgresoDescompresion,
+  ResultadoDescompresion,
   Conversion,
   ConversionOfrecida,
   EstadoConversor,
@@ -448,6 +453,11 @@ export type {
   HashesArchivo,
   ResultadoPdf,
   ResultadoZip,
+  ListaArchivo,
+  EntradaArchivo,
+  LimitesDescomprimir,
+  ProgresoDescompresion,
+  ResultadoDescompresion,
   Conversion,
   ConversionOfrecida,
   EstadoConversor,
@@ -2026,6 +2036,31 @@ export interface ApiEntorno {
      */
     comprimirZip(origenes: string[], destino: string): Promise<ResultadoZip>;
     /**
+     * Contenido de un archivo comprimido (elegido con `sistema.elegirArchivo` o soltado), SIN
+     * extraer nada: lista con tamaños, avisos de seguridad y, con una carpeta existente, lo que se
+     * pisaría. `destino: null` = carpeta nueva junto al archivo.
+     */
+    descomprimirListar(
+      archivo: string,
+      destino: string | null,
+      limites?: Partial<LimitesDescomprimir>,
+    ): Promise<ListaArchivo>;
+    /**
+     * Extrae. `confirmado` y `sobrescribir` deben ser exactamente `true`; el avance llega por el
+     * evento `descomprimir:progreso`. Una a la vez.
+     */
+    descomprimirExtraer(
+      archivo: string,
+      destino: string | null,
+      opciones: {
+        confirmado: boolean;
+        sobrescribir?: boolean;
+        limites?: Partial<LimitesDescomprimir>;
+      },
+    ): Promise<ResultadoDescompresion>;
+    /** Cancela la extracción en curso; `false` si no había ninguna. */
+    descomprimirCancelar(): Promise<boolean>;
+    /**
      * Optimiza un PDF en un hilo aparte; solo escribe el archivo nuevo si pesa menos
      * (`mejoro: false` y `archivo: null` si no).
      */
@@ -2853,6 +2888,9 @@ export const RUTAS_IPC = [
   'herramientas.mejoraCancelar',
   'herramientas.mejoraEstimar',
   'herramientas.comprimirZip',
+  'herramientas.descomprimirListar',
+  'herramientas.descomprimirExtraer',
+  'herramientas.descomprimirCancelar',
   'herramientas.optimizarPdf',
   'herramientas.conversionesDocumento',
   'herramientas.operarPdf',
@@ -3047,6 +3085,7 @@ export const EVENTOS_IPC = [
   'busqueda:resultado',
   'busqueda:fin',
   'disco:progreso',
+  'descomprimir:progreso',
   'red:escaneo',
   'red:velocidad',
   'compartir:estado',

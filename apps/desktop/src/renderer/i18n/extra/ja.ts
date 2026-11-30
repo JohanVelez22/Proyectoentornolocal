@@ -45,6 +45,24 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.descomprimir_invalido': 'ファイルが壊れているか、有効な ZIP ではありません。',
+      'herramientas.descomprimir_necesita_7zip':
+        'この形式（7z、RAR、tar.gz など）には 7-Zip が必要ですが、このバージョンではまだ使っていません。今は ZIP のみ開けます。',
+      'herramientas.descomprimir_sin_confirmar': '展開の確認がありません。',
+      'herramientas.descomprimir_peligroso':
+        'アーカイブに危険なパスが含まれるか改ざんされています。何も展開していません（{nombre}）。',
+      'herramientas.descomprimir_cifrado':
+        'アーカイブはパスワード保護されており、このツールでは開けません。',
+      'herramientas.descomprimir_metodo':
+        'アーカイブはこのツールが対応していない圧縮方式を使っています。',
+      'herramientas.descomprimir_demasiado':
+        'アーカイブが安全上限（{limite}、最大 {maximo}）を超えています。ファイルを信頼できる場合は「詳細」で上げられます。',
+      'herramientas.descomprimir_pisa':
+        '既に存在し上書きされるファイルがあります（{cantidad}）: {lista}。上書きの確認がありません。',
+      'herramientas.descomprimir_conflicto':
+        'フォルダになる場所にファイルがあります（またはその逆）: {nombre}。',
+      'herramientas.descomprimir_destino': '保存先フォルダが無効です（ファイルです）。',
+      'herramientas.descomprimir_ocupado': '既に展開が進行中です。',
       'chat.argumento_invalido': '無効な引数: {campo}。',
       'chat.no_existe': 'その会話はもう存在しません。',
       'chat.no_guardado':
@@ -1150,6 +1168,61 @@ export const jaExtra: TextosParciales = {
     hacerRespaldo: '今すぐバックアップ',
   },
   herramientas: {
+    descomprimir: {
+      estados: {
+        enlace: '作成しない（リンク）',
+        especial: '作成しない（特殊）',
+        cifrada: 'パスワード付き',
+        metodo: '非対応の方式',
+        ruta: '危険なパス',
+        duplicada: '名前の重複',
+      },
+      bloqueos: {
+        ruta: 'アーカイブに危険なパス（絶対パス、「..」、ネットワークパス、Windows の予約名、「:」ストリーム）が含まれています。改ざんされているため、何も展開しません。',
+        duplicada:
+          '重複した名前（大文字小文字は区別しない）があります。展開時にファイルを上書きする手口です。何も展開しません。',
+        cifrada: 'パスワード保護されたファイルが含まれており、このツールでは開けません。',
+        metodo: 'このツールが対応していない圧縮方式を使っています。',
+        entradas: 'エントリ数が設定した上限を超えています（詳細）。',
+        bytes: '展開すると設定した上限を超えるサイズになります（詳細）。',
+        proporcion: '展開後/圧縮後の比率が不審です。圧縮爆弾の疑いがあります。',
+      },
+      ayuda:
+        'ZIP を選ぶか、ここにドロップしてください。展開前にサイズ付きで中身をすべて確認できます。保存先フォルダの外には何も書き込まれず、確認なしに上書きもされません。',
+      zona: 'ZIP ファイルをここにドロップ',
+      elegir: 'ファイルを選択…',
+      cambiar: '変更…',
+      destino: '保存先',
+      destinoNueva: 'ファイルと同じ場所の新しいフォルダ: {nombre}',
+      elegirCarpeta: '別のフォルダを選択…',
+      usarNueva: '新しいフォルダを使う',
+      contenido: '内容',
+      resumen: 'ファイル {archivos} 個、フォルダ {carpetas} 個',
+      omitidos: '作成されないシンボリックリンクまたは特殊ファイル: {n}。',
+      colNombre: '名前',
+      colTam: 'サイズ',
+      mas: 'ほか {n} 件は表示されません。',
+      pisaTitulo: '{n} 個のファイルが上書きされます',
+      pisaTexto: 'これらのファイルは保存先に既にあり、ZIP にも同名の別ファイルがあります。',
+      pisaConfirmar: 'はい、これら {n} 個のファイルを上書きする',
+      avanzado: '詳細: 安全のための上限',
+      limitesAyuda:
+        '圧縮「爆弾」（小さなファイルが展開すると数 GB になるもの）への備えです。ファイルを信頼できる場合のみ値を上げてください。',
+      limiteMb: '合計サイズの上限 (MB)',
+      limiteEntradas: 'エントリ数の上限',
+      limiteProporcion: '最大比率（展開後 / 圧縮後）',
+      extraer: '展開',
+      extrayendo: '展開中…',
+      cancelar: 'キャンセル',
+      progreso: '{hechos} / {total} ファイル · {bytes}',
+      listo: '{ruta} に展開しました: {archivos} ファイル ({bytes})。',
+      cancelado:
+        'キャンセルしました。展開済みの分は {ruta} に残っています（{archivos} ファイル、{bytes}）。',
+      formatos:
+        '現在は ZIP ファイルのみ開けます。7z、RAR、tar.gz には 7-Zip が必要ですが、このバージョンではまだ使っていません。',
+      contrasena:
+        'パスワード付き ZIP はここでは開けません。使用しているライブラリは復号に対応していません。作成したプログラムでパスワードを外してください。',
+    },
     registroPasos: {
       titulo: '実行した内容',
       ok: '成功',
@@ -1759,6 +1832,10 @@ export const jaExtra: TextosParciales = {
         'サーバーのどのユーザーでも変更できてしまいます。「その他」に書き込み権限を与えないでください。',
     },
     lista: {
+      descomprimir: {
+        nombre: '解凍',
+        descripcion: 'ZIP を開き、内容を確認し、悪意あるアーカイブへの対策付きで展開します。',
+      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux ディストリビューションとその中のターミナル。',

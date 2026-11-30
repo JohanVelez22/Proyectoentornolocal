@@ -101,6 +101,24 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'herramientas.descomprimir_invalido': 'The file is damaged or is not a valid ZIP.',
+      'herramientas.descomprimir_necesita_7zip':
+        'This format (7z, RAR, tar.gz…) needs 7-Zip, which this version does not use yet. For now only ZIP files open.',
+      'herramientas.descomprimir_sin_confirmar': 'The confirmation to extract is missing.',
+      'herramientas.descomprimir_peligroso':
+        'The archive has dangerous paths or has been tampered with: nothing was extracted ({nombre}).',
+      'herramientas.descomprimir_cifrado':
+        'The archive is password-protected and this tool cannot open it.',
+      'herramientas.descomprimir_metodo':
+        'The archive uses a compression method this tool does not support.',
+      'herramientas.descomprimir_demasiado':
+        'The archive exceeds a safety limit ({limite}, maximum {maximo}). You can raise it under Advanced if you trust the file.',
+      'herramientas.descomprimir_pisa':
+        'Some files already exist and would be overwritten ({cantidad}): {lista}. The confirmation to overwrite is missing.',
+      'herramientas.descomprimir_conflicto':
+        'There is a file where a folder would go (or the other way round): {nombre}.',
+      'herramientas.descomprimir_destino': 'The destination folder is not valid (it is a file).',
+      'herramientas.descomprimir_ocupado': 'An extraction is already in progress.',
       'chat.argumento_invalido': 'Invalid argument: {campo}.',
       'chat.no_existe': 'That conversation no longer exists.',
       'chat.no_guardado':
@@ -4235,6 +4253,63 @@ export const en: Textos = {
   },
 
   herramientas: {
+    descomprimir: {
+      estados: {
+        enlace: 'not created (link)',
+        especial: 'not created (special)',
+        cifrada: 'password-protected',
+        metodo: 'unsupported method',
+        ruta: 'dangerous path',
+        duplicada: 'repeated name',
+      },
+      bloqueos: {
+        ruta: 'The archive contains dangerous paths (absolute, with “..”, network paths, reserved Windows names or “:” streams). It has been tampered with: nothing will be extracted.',
+        duplicada:
+          'There are repeated names (ignoring case): a trick to overwrite files while extracting. Nothing will be extracted.',
+        cifrada: 'It contains password-protected files, which this tool cannot open.',
+        metodo: 'It uses a compression method this tool does not support.',
+        entradas: 'It has more entries than the configured limit (Advanced).',
+        bytes: 'Once extracted it would weigh more than the configured limit (Advanced).',
+        proporcion:
+          'The extracted/compressed ratio is suspicious: it looks like a compression bomb.',
+      },
+      ayuda:
+        'Choose a ZIP or drop it here. Before extracting you see everything inside with sizes. Nothing is written outside the destination folder and nothing is overwritten without your confirmation.',
+      zona: 'Drop the ZIP file here',
+      elegir: 'Choose file…',
+      cambiar: 'Change…',
+      destino: 'Destination',
+      destinoNueva: 'New folder next to the file: {nombre}',
+      elegirCarpeta: 'Choose another folder…',
+      usarNueva: 'Use a new folder',
+      contenido: 'Contents',
+      resumen: '{archivos} files and {carpetas} folders',
+      omitidos: 'Symbolic links or special files that will not be created: {n}.',
+      colNombre: 'Name',
+      colTam: 'Size',
+      mas: 'And {n} more not shown.',
+      pisaTitulo: '{n} files would be overwritten',
+      pisaTexto:
+        'These files already exist in the destination folder and the ZIP contains others with the same name.',
+      pisaConfirmar: 'Yes, overwrite those {n} files',
+      avanzado: 'Advanced: safety limits',
+      limitesAyuda:
+        'They protect against compression “bombs”: a small file that takes gigabytes once opened. Raise the values only if you trust the file.',
+      limiteMb: 'Maximum total size (MB)',
+      limiteEntradas: 'Maximum entries',
+      limiteProporcion: 'Maximum ratio (extracted / compressed)',
+      extraer: 'Extract',
+      extrayendo: 'Extracting…',
+      cancelar: 'Cancel',
+      progreso: '{hechos} of {total} files · {bytes}',
+      listo: 'Extracted to {ruta}: {archivos} files ({bytes}).',
+      cancelado:
+        'Cancelled. What was already extracted stays in {ruta} ({archivos} files, {bytes}).',
+      formatos:
+        'For now only ZIP files can be opened. The 7z, RAR and tar.gz formats will need 7-Zip, which this version does not use yet.',
+      contrasena:
+        'Password-protected ZIPs cannot be opened here: the library we use cannot decrypt. Remove the password with the program that created it.',
+    },
     registroPasos: {
       titulo: 'What was run',
       ok: 'OK',
@@ -4537,6 +4612,11 @@ export const en: Textos = {
       hayBloque: 'This profile already has the WolfCore Dev block.',
     },
     lista: {
+      descomprimir: {
+        nombre: 'Extract archives',
+        descripcion:
+          'Open a ZIP, see what is inside and extract it with protection against malicious archives.',
+      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux distributions and a terminal inside them.',

@@ -50,6 +50,24 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.descomprimir_invalido': 'Het bestand is beschadigd of geen geldige ZIP.',
+      'herramientas.descomprimir_necesita_7zip':
+        'Dit formaat (7z, RAR, tar.gz…) vereist 7-Zip, dat deze versie nog niet gebruikt. Voorlopig worden alleen ZIP’s geopend.',
+      'herramientas.descomprimir_sin_confirmar': 'De bevestiging om uit te pakken ontbreekt.',
+      'herramientas.descomprimir_peligroso':
+        'Het archief bevat gevaarlijke paden of is gemanipuleerd: er is niets uitgepakt ({nombre}).',
+      'herramientas.descomprimir_cifrado':
+        'Het archief is met een wachtwoord beveiligd en dit hulpmiddel kan het niet openen.',
+      'herramientas.descomprimir_metodo':
+        'Het archief gebruikt een compressiemethode die dit hulpmiddel niet ondersteunt.',
+      'herramientas.descomprimir_demasiado':
+        'Het archief overschrijdt een veiligheidslimiet ({limite}, maximum {maximo}). U kunt hem verhogen onder Geavanceerd als u het bestand vertrouwt.',
+      'herramientas.descomprimir_pisa':
+        'Sommige bestanden bestaan al en zouden worden overschreven ({cantidad}): {lista}. De bevestiging om te overschrijven ontbreekt.',
+      'herramientas.descomprimir_conflicto':
+        'Op de plek van een map staat een bestand (of andersom): {nombre}.',
+      'herramientas.descomprimir_destino': 'De doelmap is ongeldig (het is een bestand).',
+      'herramientas.descomprimir_ocupado': 'Er loopt al een uitpakbewerking.',
       'chat.argumento_invalido': 'Ongeldig argument: {campo}.',
       'chat.no_existe': 'Dat gesprek bestaat niet meer.',
       'chat.no_guardado':
@@ -1193,6 +1211,63 @@ export const nlExtra: TextosParciales = {
     hacerRespaldo: 'Nu een back-up maken',
   },
   herramientas: {
+    descomprimir: {
+      estados: {
+        enlace: 'wordt niet gemaakt (koppeling)',
+        especial: 'wordt niet gemaakt (speciaal)',
+        cifrada: 'met wachtwoord',
+        metodo: 'niet-ondersteunde methode',
+        ruta: 'gevaarlijk pad',
+        duplicada: 'herhaalde naam',
+      },
+      bloqueos: {
+        ruta: 'Het archief bevat gevaarlijke paden (absoluut, met „..”, netwerkpaden, gereserveerde Windows-namen of „:”-streams). Het is gemanipuleerd: er wordt niets uitgepakt.',
+        duplicada:
+          'Er zijn herhaalde namen (hoofdletterongevoelig): een truc om bestanden te overschrijven bij het uitpakken. Er wordt niets uitgepakt.',
+        cifrada:
+          'Het bevat met wachtwoord beveiligde bestanden die dit hulpmiddel niet kan openen.',
+        metodo: 'Het gebruikt een compressiemethode die dit hulpmiddel niet ondersteunt.',
+        entradas: 'Het heeft meer items dan de ingestelde limiet (Geavanceerd).',
+        bytes: 'Uitgepakt zou het zwaarder zijn dan de ingestelde limiet (Geavanceerd).',
+        proporcion:
+          'De verhouding uitgepakt/gecomprimeerd is verdacht: het lijkt een compressiebom.',
+      },
+      ayuda:
+        'Kies een ZIP of sleep hem hierheen. Vóór het uitpakken ziet u alle inhoud met groottes. Er wordt niets buiten de doelmap geschreven en niets overschreven zonder uw bevestiging.',
+      zona: 'Sleep het ZIP-bestand hierheen',
+      elegir: 'Bestand kiezen…',
+      cambiar: 'Wijzigen…',
+      destino: 'Doel',
+      destinoNueva: 'Nieuwe map naast het bestand: {nombre}',
+      elegirCarpeta: 'Andere map kiezen…',
+      usarNueva: 'Nieuwe map gebruiken',
+      contenido: 'Inhoud',
+      resumen: '{archivos} bestanden en {carpetas} mappen',
+      omitidos: 'Symbolische koppelingen of speciale bestanden die niet worden aangemaakt: {n}.',
+      colNombre: 'Naam',
+      colTam: 'Grootte',
+      mas: 'En nog {n} die niet worden getoond.',
+      pisaTitulo: '{n} bestanden zouden worden overschreven',
+      pisaTexto: 'Deze bestanden staan al in de doelmap en de ZIP bevat andere met dezelfde naam.',
+      pisaConfirmar: 'Ja, die {n} bestanden overschrijven',
+      avanzado: 'Geavanceerd: veiligheidslimieten',
+      limitesAyuda:
+        'Ze beschermen tegen compressiebommen: een klein bestand dat na het openen gigabytes inneemt. Verhoog de waarden alleen als u het bestand vertrouwt.',
+      limiteMb: 'Maximale totale grootte (MB)',
+      limiteEntradas: 'Maximaal aantal items',
+      limiteProporcion: 'Maximale verhouding (uitgepakt / gecomprimeerd)',
+      extraer: 'Uitpakken',
+      extrayendo: 'Uitpakken…',
+      cancelar: 'Annuleren',
+      progreso: '{hechos} van {total} bestanden · {bytes}',
+      listo: 'Uitgepakt naar {ruta}: {archivos} bestanden ({bytes}).',
+      cancelado:
+        'Geannuleerd. Wat al was uitgepakt staat in {ruta} ({archivos} bestanden, {bytes}).',
+      formatos:
+        'Voorlopig kunnen alleen ZIP-bestanden worden geopend. Voor 7z, RAR en tar.gz is 7-Zip nodig, dat deze versie nog niet gebruikt.',
+      contrasena:
+        'ZIP’s met wachtwoord kunnen hier niet worden geopend: de gebruikte bibliotheek ontsleutelt niet. Verwijder het wachtwoord met het programma dat het maakte.',
+    },
     registroPasos: {
       titulo: 'Wat is uitgevoerd',
       ok: 'Gelukt',
@@ -1808,6 +1883,11 @@ export const nlExtra: TextosParciales = {
         'Elke gebruiker op de server kan het wijzigen: geef «anderen» liever geen schrijfrechten.',
     },
     lista: {
+      descomprimir: {
+        nombre: 'Uitpakken',
+        descripcion:
+          'Open een ZIP, bekijk de inhoud en pak hem uit met bescherming tegen kwaadaardige archieven.',
+      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux-distributies en een terminal erin.',

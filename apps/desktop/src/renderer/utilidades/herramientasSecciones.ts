@@ -37,6 +37,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
   archivos: [
     'imagenes',
     'comprimir',
+    'descomprimir',
     'conversor',
     'infoArchivo',
     'usoDisco',

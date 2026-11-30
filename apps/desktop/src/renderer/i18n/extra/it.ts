@@ -49,6 +49,24 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.descomprimir_invalido': 'Il file è danneggiato o non è uno ZIP valido.',
+      'herramientas.descomprimir_necesita_7zip':
+        'Questo formato (7z, RAR, tar.gz…) richiede 7-Zip, che questa versione non usa ancora. Per ora si aprono solo ZIP.',
+      'herramientas.descomprimir_sin_confirmar': 'Manca la conferma per estrarre.',
+      'herramientas.descomprimir_peligroso':
+        'L’archivio contiene percorsi pericolosi o è manomesso: non è stato estratto nulla ({nombre}).',
+      'herramientas.descomprimir_cifrado':
+        'L’archivio è protetto da password e questo strumento non può aprirlo.',
+      'herramientas.descomprimir_metodo':
+        'L’archivio usa un metodo di compressione che questo strumento non supporta.',
+      'herramientas.descomprimir_demasiado':
+        'L’archivio supera un limite di sicurezza ({limite}, massimo {maximo}). Può aumentarlo in Avanzate se si fida del file.',
+      'herramientas.descomprimir_pisa':
+        'Alcuni file esistono già e verrebbero sovrascritti ({cantidad}): {lista}. Manca la conferma per sovrascrivere.',
+      'herramientas.descomprimir_conflicto':
+        'C’è un file dove andrebbe una cartella (o viceversa): {nombre}.',
+      'herramientas.descomprimir_destino': 'La cartella di destinazione non è valida (è un file).',
+      'herramientas.descomprimir_ocupado': 'È già in corso un’estrazione.',
       'chat.argumento_invalido': 'Argomento non valido: {campo}.',
       'chat.no_existe': 'Quella conversazione non esiste più.',
       'chat.no_guardado':
@@ -1179,6 +1197,61 @@ export const itExtra: TextosParciales = {
     hacerRespaldo: 'Eseguire il backup ora',
   },
   herramientas: {
+    descomprimir: {
+      estados: {
+        enlace: 'non creato (collegamento)',
+        especial: 'non creato (speciale)',
+        cifrada: 'con password',
+        metodo: 'metodo non supportato',
+        ruta: 'percorso pericoloso',
+        duplicada: 'nome ripetuto',
+      },
+      bloqueos: {
+        ruta: 'L’archivio contiene percorsi pericolosi (assoluti, con «..», di rete, nomi riservati di Windows o flussi «:»). È stato manomesso: non verrà estratto nulla.',
+        duplicada:
+          'Ci sono nomi ripetuti (senza distinguere le maiuscole): serve a sovrascrivere file durante l’estrazione. Non verrà estratto nulla.',
+        cifrada: 'Contiene file protetti da password, che questo strumento non può aprire.',
+        metodo: 'Usa un metodo di compressione che questo strumento non supporta.',
+        entradas: 'Ha più voci del limite configurato (Avanzate).',
+        bytes: 'Estratto peserebbe più del limite configurato (Avanzate).',
+        proporcion: 'Il rapporto estratto/compresso è sospetto: sembra una bomba di compressione.',
+      },
+      ayuda:
+        'Scelga uno ZIP o lo trascini qui. Prima di estrarre vede tutto il contenuto con le dimensioni. Non si scrive nulla fuori dalla cartella di destinazione e nulla viene sovrascritto senza la sua conferma.',
+      zona: 'Trascini qui il file ZIP',
+      elegir: 'Scegli file…',
+      cambiar: 'Cambia…',
+      destino: 'Destinazione',
+      destinoNueva: 'Nuova cartella accanto al file: {nombre}',
+      elegirCarpeta: 'Scegli un’altra cartella…',
+      usarNueva: 'Usa una nuova cartella',
+      contenido: 'Contenuto',
+      resumen: '{archivos} file e {carpetas} cartelle',
+      omitidos: 'Collegamenti simbolici o file speciali che non verranno creati: {n}.',
+      colNombre: 'Nome',
+      colTam: 'Dimensione',
+      mas: 'E altri {n} non mostrati.',
+      pisaTitulo: 'Verrebbero sovrascritti {n} file',
+      pisaTexto:
+        'Questi file esistono già nella cartella di destinazione e lo ZIP ne contiene altri con lo stesso nome.',
+      pisaConfirmar: 'Sì, sovrascrivi questi {n} file',
+      avanzado: 'Avanzate: limiti di sicurezza',
+      limitesAyuda:
+        'Proteggono dalle «bombe» di compressione: un file piccolo che occupa gigabyte una volta aperto. Aumenti i valori solo se si fida del file.',
+      limiteMb: 'Dimensione totale massima (MB)',
+      limiteEntradas: 'Numero massimo di voci',
+      limiteProporcion: 'Rapporto massimo (estratto / compresso)',
+      extraer: 'Estrai',
+      extrayendo: 'Estrazione…',
+      cancelar: 'Annulla',
+      progreso: '{hechos} di {total} file · {bytes}',
+      listo: 'Estratto in {ruta}: {archivos} file ({bytes}).',
+      cancelado: 'Annullato. Quanto già estratto resta in {ruta} ({archivos} file, {bytes}).',
+      formatos:
+        'Per ora si aprono solo file ZIP. I formati 7z, RAR e tar.gz richiederanno 7-Zip, che questa versione non usa ancora.',
+      contrasena:
+        'Gli ZIP con password non si possono aprire qui: la libreria usata non decifra. Rimuova la password con il programma che l’ha creato.',
+    },
     registroPasos: {
       titulo: 'Cosa è stato eseguito',
       ok: 'Riuscito',
@@ -1789,6 +1862,11 @@ export const itExtra: TextosParciales = {
         'Qualsiasi utente del server potrebbe modificarlo: eviti di dare scrittura a «altri».',
     },
     lista: {
+      descomprimir: {
+        nombre: 'Estrai archivi',
+        descripcion:
+          'Aprire uno ZIP, vederne il contenuto ed estrarlo con protezioni contro gli archivi dannosi.',
+      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Distribuzioni Linux e un terminale al loro interno.',

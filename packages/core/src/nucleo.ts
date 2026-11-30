@@ -452,6 +452,13 @@ import { optimizarPdf, type ResultadoPdf } from './herramientas/pdf';
 import type { EjecutorTrabajo } from './conversor/protocolo';
 import { comprimirZip, type ResultadoZip } from './herramientas/zip';
 import {
+  extraerArchivo,
+  listarArchivo,
+  type LimitesDescomprimir,
+  type ListaArchivo,
+  type ResultadoDescompresion,
+} from './herramientas/descomprimir';
+import {
   CONVERSIONES,
   conversionesDisponibles,
   type EstadoConversor,
@@ -4706,6 +4713,59 @@ export class Nucleo {
   /** `.zip` nuevo con los archivos y carpetas elegidos; no sigue enlaces ni pisa el destino. */
   comprimirZip(origenes: string[], destino: string): Promise<ResultadoZip> {
     return comprimirZip({ origenes, destino });
+  }
+
+  /** Contenido de un archivo comprimido, SIN extraer nada (G2h). */
+  descomprimirListar(
+    archivo: string,
+    destino: string | null,
+    limites?: Partial<LimitesDescomprimir>,
+  ): Promise<ListaArchivo> {
+    return listarArchivo(archivo, { destino, ...(limites ? { limites } : {}) });
+  }
+
+  private descompresionEnCurso: AbortController | null = null;
+
+  /**
+   * Extrae un archivo comprimido (G2h) con progreso por `descomprimir:progreso`; solo una a la vez.
+   * `confirmado` y `sobrescribir` deben ser exactamente `true` (el núcleo lo vuelve a exigir).
+   */
+  async descomprimirExtraer(o: {
+    archivo: string;
+    destino: string | null;
+    confirmado: boolean;
+    sobrescribir?: boolean;
+    limites?: Partial<LimitesDescomprimir>;
+  }): Promise<ResultadoDescompresion> {
+    if (this.descompresionEnCurso) {
+      throw new ErrorWolf('herramientas.descomprimir_ocupado', 'Ya hay una extracción en curso.');
+    }
+    const ctl = new AbortController();
+    this.descompresionEnCurso = ctl;
+    // Un aviso cada 120 ms como mucho (miles de archivos pequeños inundarían la ventana); el
+    // primero y el último (`actual` vacío) siempre salen.
+    let ultimoAviso = 0;
+    try {
+      return await extraerArchivo({
+        ...o,
+        senal: ctl.signal,
+        alProgreso: (p) => {
+          const ahora = Date.now();
+          if (p.actual !== '' && ahora - ultimoAviso < 120) return;
+          ultimoAviso = ahora;
+          this.eventos.emit('descomprimir:progreso', p);
+        },
+      });
+    } finally {
+      this.descompresionEnCurso = null;
+    }
+  }
+
+  /** Cancela la extracción en curso; `false` si no había ninguna. */
+  descomprimirCancelar(): boolean {
+    if (!this.descompresionEnCurso) return false;
+    this.descompresionEnCurso.abort();
+    return true;
   }
 
   /** PDF re-guardado en un hilo aparte; solo deja archivo si pesa menos que el original. */

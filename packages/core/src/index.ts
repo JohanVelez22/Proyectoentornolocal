@@ -251,6 +251,7 @@ export { PAISES_REGION, paisRegion, type PaisRegion } from './region/paises';
 export * from './herramientas/infoArchivo';
 export * from './herramientas/pdf';
 export * from './herramientas/zip';
+export * from './herramientas/descomprimir';
 export * from './conversor/conversor';
 export * from './conversor/pdfOperaciones';
 export { sanitizarHtml } from './conversor/markdown';

@@ -55,6 +55,24 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'herramientas.descomprimir_invalido': 'Plik jest uszkodzony lub nie jest prawidłowym ZIP-em.',
+      'herramientas.descomprimir_necesita_7zip':
+        'Ten format (7z, RAR, tar.gz…) wymaga 7-Zip, którego ta wersja jeszcze nie używa. Na razie otwierane są tylko ZIP-y.',
+      'herramientas.descomprimir_sin_confirmar': 'Brak potwierdzenia rozpakowania.',
+      'herramientas.descomprimir_peligroso':
+        'Archiwum ma niebezpieczne ścieżki lub zostało zmanipulowane: nic nie rozpakowano ({nombre}).',
+      'herramientas.descomprimir_cifrado':
+        'Archiwum jest chronione hasłem i to narzędzie go nie otworzy.',
+      'herramientas.descomprimir_metodo':
+        'Archiwum używa metody kompresji, której to narzędzie nie obsługuje.',
+      'herramientas.descomprimir_demasiado':
+        'Archiwum przekracza limit bezpieczeństwa ({limite}, maksimum {maximo}). Możesz go zwiększyć w Zaawansowanych, jeśli ufasz plikowi.',
+      'herramientas.descomprimir_pisa':
+        'Niektóre pliki już istnieją i zostałyby nadpisane ({cantidad}): {lista}. Brak potwierdzenia nadpisania.',
+      'herramientas.descomprimir_conflicto':
+        'Tam, gdzie miał być folder, jest plik (lub odwrotnie): {nombre}.',
+      'herramientas.descomprimir_destino': 'Folder docelowy jest nieprawidłowy (to plik).',
+      'herramientas.descomprimir_ocupado': 'Rozpakowywanie już trwa.',
       'chat.argumento_invalido': 'Nieprawidłowy argument: {campo}.',
       'chat.no_existe': 'Ta rozmowa już nie istnieje.',
       'chat.no_guardado':
@@ -1182,6 +1200,63 @@ export const plExtra: TextosParciales = {
     hacerRespaldo: 'Wykonaj kopię zapasową teraz',
   },
   herramientas: {
+    descomprimir: {
+      estados: {
+        enlace: 'nie powstanie (link)',
+        especial: 'nie powstanie (specjalny)',
+        cifrada: 'z hasłem',
+        metodo: 'nieobsługiwana metoda',
+        ruta: 'niebezpieczna ścieżka',
+        duplicada: 'powtórzona nazwa',
+      },
+      bloqueos: {
+        ruta: 'Archiwum zawiera niebezpieczne ścieżki (bezwzględne, z „..”, sieciowe, zarezerwowane nazwy Windows lub strumienie „:”). Zostało zmanipulowane: nic nie zostanie rozpakowane.',
+        duplicada:
+          'Są powtórzone nazwy (bez rozróżniania wielkości liter): sposób na nadpisanie plików przy rozpakowywaniu. Nic nie zostanie rozpakowane.',
+        cifrada: 'Zawiera pliki chronione hasłem, których to narzędzie nie otworzy.',
+        metodo: 'Używa metody kompresji, której to narzędzie nie obsługuje.',
+        entradas: 'Ma więcej wpisów niż skonfigurowany limit (Zaawansowane).',
+        bytes: 'Po rozpakowaniu byłoby większe niż skonfigurowany limit (Zaawansowane).',
+        proporcion:
+          'Stosunek rozpakowany/skompresowany jest podejrzany: wygląda na bombę kompresji.',
+      },
+      ayuda:
+        'Wybierz ZIP lub upuść go tutaj. Przed rozpakowaniem zobaczysz całą zawartość z rozmiarami. Nic nie jest zapisywane poza folderem docelowym i nic nie jest nadpisywane bez Twojego potwierdzenia.',
+      zona: 'Upuść tutaj plik ZIP',
+      elegir: 'Wybierz plik…',
+      cambiar: 'Zmień…',
+      destino: 'Cel',
+      destinoNueva: 'Nowy folder obok pliku: {nombre}',
+      elegirCarpeta: 'Wybierz inny folder…',
+      usarNueva: 'Użyj nowego folderu',
+      contenido: 'Zawartość',
+      resumen: 'Plików: {archivos}, folderów: {carpetas}',
+      omitidos: 'Linki symboliczne lub pliki specjalne, które nie zostaną utworzone: {n}.',
+      colNombre: 'Nazwa',
+      colTam: 'Rozmiar',
+      mas: 'I {n} kolejnych nie pokazano.',
+      pisaTitulo: 'Zostanie nadpisanych plików: {n}',
+      pisaTexto:
+        'Te pliki już istnieją w folderze docelowym, a ZIP zawiera inne o tych samych nazwach.',
+      pisaConfirmar: 'Tak, nadpisz te pliki ({n})',
+      avanzado: 'Zaawansowane: limity bezpieczeństwa',
+      limitesAyuda:
+        'Chronią przed „bombami” kompresji: małym plikiem, który po otwarciu zajmuje gigabajty. Zwiększ wartości tylko, jeśli ufasz plikowi.',
+      limiteMb: 'Maksymalny rozmiar łączny (MB)',
+      limiteEntradas: 'Maksymalna liczba wpisów',
+      limiteProporcion: 'Maksymalny stosunek (rozpakowany / skompresowany)',
+      extraer: 'Rozpakuj',
+      extrayendo: 'Rozpakowywanie…',
+      cancelar: 'Anuluj',
+      progreso: '{hechos} z {total} plików · {bytes}',
+      listo: 'Rozpakowano do {ruta}: plików {archivos} ({bytes}).',
+      cancelado:
+        'Anulowano. To, co już rozpakowano, zostało w {ruta} (plików {archivos}, {bytes}).',
+      formatos:
+        'Na razie otwierane są tylko pliki ZIP. Formaty 7z, RAR i tar.gz będą wymagać 7-Zip, którego ta wersja jeszcze nie używa.',
+      contrasena:
+        'ZIP-ów z hasłem nie można tu otworzyć: używana biblioteka nie odszyfrowuje. Usuń hasło programem, który go utworzył.',
+    },
     registroPasos: {
       titulo: 'Co uruchomiono',
       ok: 'Powodzenie',
@@ -1795,6 +1870,11 @@ export const plExtra: TextosParciales = {
         'Dowolny użytkownik serwera mógłby go zmienić: lepiej nie nadawać zapisu grupie „inni”.',
     },
     lista: {
+      descomprimir: {
+        nombre: 'Rozpakuj archiwa',
+        descripcion:
+          'Otwórz ZIP, zobacz jego zawartość i rozpakuj go z ochroną przed złośliwymi archiwami.',
+      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Dystrybucje Linuksa i terminal wewnątrz nich.',

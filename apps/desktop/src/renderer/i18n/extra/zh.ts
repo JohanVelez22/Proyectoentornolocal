@@ -44,6 +44,21 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'herramientas.descomprimir_invalido': '文件已损坏或不是有效的 ZIP。',
+      'herramientas.descomprimir_necesita_7zip':
+        '此格式（7z、RAR、tar.gz…）需要 7-Zip，此版本暂未使用。目前只能打开 ZIP。',
+      'herramientas.descomprimir_sin_confirmar': '缺少解压确认。',
+      'herramientas.descomprimir_peligroso':
+        '压缩包含有危险路径或已被篡改：未解压任何内容（{nombre}）。',
+      'herramientas.descomprimir_cifrado': '压缩包有密码保护，此工具无法打开。',
+      'herramientas.descomprimir_metodo': '压缩包使用了此工具不支持的压缩方式。',
+      'herramientas.descomprimir_demasiado':
+        '压缩包超过了安全上限（{limite}，最大 {maximo}）。如果信任该文件，可在“高级”中调高。',
+      'herramientas.descomprimir_pisa':
+        '有些文件已存在，将被覆盖（{cantidad}）：{lista}。缺少覆盖确认。',
+      'herramientas.descomprimir_conflicto': '应放文件夹的位置已有文件（或相反）：{nombre}。',
+      'herramientas.descomprimir_destino': '目标文件夹无效（它是一个文件）。',
+      'herramientas.descomprimir_ocupado': '已有一个解压正在进行。',
       'chat.argumento_invalido': '参数无效：{campo}。',
       'chat.no_existe': '该对话已不存在。',
       'chat.no_guardado': '无法保存聊天记录。请检查磁盘空间和数据文件夹的权限。',
@@ -1012,6 +1027,57 @@ export const zhExtra: TextosParciales = {
     hacerRespaldo: '立即备份',
   },
   herramientas: {
+    descomprimir: {
+      estados: {
+        enlace: '不创建（链接）',
+        especial: '不创建（特殊）',
+        cifrada: '带密码',
+        metodo: '方式不受支持',
+        ruta: '危险路径',
+        duplicada: '名称重复',
+      },
+      bloqueos: {
+        ruta: '压缩包包含危险路径（绝对路径、含“..”、网络路径、Windows 保留名称或“:”数据流）。它已被篡改：不会解压任何内容。',
+        duplicada: '存在重复的名称（不区分大小写）：这可被用来在解压时覆盖文件。不会解压任何内容。',
+        cifrada: '其中包含带密码的文件，此工具无法打开。',
+        metodo: '使用了此工具不支持的压缩方式。',
+        entradas: '条目数超过了设定的上限（高级）。',
+        bytes: '解压后的体积会超过设定的上限（高级）。',
+        proporcion: '解压后与压缩后的比例可疑：像是压缩炸弹。',
+      },
+      ayuda:
+        '选择一个 ZIP 或将其拖到此处。解压前可以看到全部内容及大小。不会在目标文件夹之外写入任何内容，未经您确认也不会覆盖任何文件。',
+      zona: '将 ZIP 文件拖到此处',
+      elegir: '选择文件…',
+      cambiar: '更改…',
+      destino: '目标',
+      destinoNueva: '文件旁的新文件夹：{nombre}',
+      elegirCarpeta: '选择其他文件夹…',
+      usarNueva: '使用新文件夹',
+      contenido: '内容',
+      resumen: '{archivos} 个文件和 {carpetas} 个文件夹',
+      omitidos: '不会创建的符号链接或特殊文件：{n}。',
+      colNombre: '名称',
+      colTam: '大小',
+      mas: '另有 {n} 项未显示。',
+      pisaTitulo: '将覆盖 {n} 个文件',
+      pisaTexto: '这些文件已存在于目标文件夹中，而 ZIP 中有同名的其他文件。',
+      pisaConfirmar: '是，覆盖这 {n} 个文件',
+      avanzado: '高级：安全上限',
+      limitesAyuda:
+        '用于防范压缩“炸弹”：体积很小、解压后却占用数 GB 的文件。仅在信任该文件时才调高数值。',
+      limiteMb: '总大小上限（MB）',
+      limiteEntradas: '条目数上限',
+      limiteProporcion: '最大比例（解压后 / 压缩后）',
+      extraer: '解压',
+      extrayendo: '正在解压…',
+      cancelar: '取消',
+      progreso: '{hechos} / {total} 个文件 · {bytes}',
+      listo: '已解压到 {ruta}：{archivos} 个文件（{bytes}）。',
+      cancelado: '已取消。已解压的内容保留在 {ruta}（{archivos} 个文件，{bytes}）。',
+      formatos: '目前只能打开 ZIP 文件。7z、RAR 和 tar.gz 格式需要 7-Zip，此版本暂未使用。',
+      contrasena: '无法在此打开带密码的 ZIP：我们使用的库不支持解密。请用创建它的程序去掉密码。',
+    },
     registroPasos: {
       titulo: '执行了什么',
       ok: '成功',
@@ -1574,6 +1640,10 @@ export const zhExtra: TextosParciales = {
       avisoOtros: '服务器上的任何用户都可能修改它：请避免给“其他人”写入权限。',
     },
     lista: {
+      descomprimir: {
+        nombre: '解压缩',
+        descripcion: '打开 ZIP，查看其内容，并在防范恶意压缩包的保护下解压。',
+      },
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux 发行版及其内部终端。',
