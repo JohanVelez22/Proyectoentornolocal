@@ -149,6 +149,8 @@ describe('Instalador con el MSI de LibreOffice', () => {
       esperasReintentoMs: [],
       resolverHost: PUBLICO,
       rutaMsiexec: msiexec,
+
+      esAbsolutaMsi: () => true,
       ejecutarMsiexec: msiexecFalso,
     });
     await inst.instalar(v);
@@ -184,6 +186,8 @@ describe('Instalador con el MSI de LibreOffice', () => {
     const inst = new Instalador(rutas, eventos, ff.f, {
       esperasReintentoMs: [],
       resolverHost: PUBLICO,
+
+      esAbsolutaMsi: () => true,
       ejecutarMsiexec: msiexecFalso,
     });
     await expect(inst.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.huella_no_coincide' });
@@ -292,6 +296,8 @@ describe('Instalador con el MSI de LibreOffice', () => {
     const i1 = new Instalador(rutas, eventos, ff1.f, {
       esperasReintentoMs: [],
       resolverHost: PUBLICO,
+
+      esAbsolutaMsi: () => true,
       ejecutarMsiexec: msiexecFalso,
     });
     await expect(i1.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.respuesta_grande' });
@@ -311,6 +317,8 @@ describe('Instalador con el MSI de LibreOffice', () => {
     const i2 = new Instalador(rutas, eventos, ff2.f, {
       esperasReintentoMs: [],
       resolverHost: PUBLICO,
+
+      esAbsolutaMsi: () => true,
       ejecutarMsiexec: msiexecFalso,
     });
     await expect(i2.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.respuesta_grande' });
@@ -338,6 +346,7 @@ describe('Instalador con el MSI de LibreOffice', () => {
     const inst = new Instalador(rutas, eventos, ff.f, {
       esperasReintentoMs: [1, 1, 1],
       resolverHost: PUBLICO,
+      esAbsolutaMsi: () => true,
       ejecutarMsiexec: msiexecFalso,
     });
     await expect(inst.instalar(v, { senal: ctl.signal })).rejects.toMatchObject({
@@ -355,6 +364,8 @@ describe('Instalador con el MSI de LibreOffice', () => {
     const inst = new Instalador(rutas, eventos, ff.f, {
       esperasReintentoMs: [],
       resolverHost: PUBLICO,
+
+      esAbsolutaMsi: () => true,
       ejecutarMsiexec: async () => ({ codigo: 1603, vencio: false }),
     });
     await expect(inst.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.extraccion_fallo' });
@@ -368,6 +379,8 @@ describe('Instalador con el MSI de LibreOffice', () => {
     const inst = new Instalador(rutas, eventos, ff.f, {
       esperasReintentoMs: [],
       resolverHost: PUBLICO,
+
+      esAbsolutaMsi: () => true,
       ejecutarMsiexec: msiexecFalso,
     });
     await inst.instalar(v);
@@ -397,7 +410,7 @@ describe('extraerMsi y localizarRaiz', () => {
       ['C:\\a.msi', 'C:\\d%TEMP%'],
     ]) {
       await expect(
-        extraerMsi(ok, msi!, destino!, { ejecutar: falso }),
+        extraerMsi(ok, msi!, destino!, { ejecutar: falso, esAbsoluta: path.win32.isAbsolute }),
         `${msi} ${destino}`,
       ).rejects.toMatchObject({ codigo: 'catalogo.paquete_invalido' });
     }
@@ -406,13 +419,20 @@ describe('extraerMsi y localizarRaiz', () => {
   it('el plazo vencido o un código distinto de 0 son errores del catálogo', async () => {
     const args = ['C:\\Windows\\System32\\msiexec.exe', 'C:\\a.msi', 'C:\\d'] as const;
     await expect(
-      extraerMsi(...args, { ejecutar: async () => ({ codigo: null, vencio: true }) }),
-    ).rejects.toMatchObject({ codigo: 'catalogo.extraccion_fallo' });
-    await expect(
-      extraerMsi(...args, { ejecutar: async () => ({ codigo: 1, vencio: false }) }),
+      extraerMsi(...args, {
+        ejecutar: async () => ({ codigo: null, vencio: true }),
+        esAbsoluta: path.win32.isAbsolute,
+      }),
     ).rejects.toMatchObject({ codigo: 'catalogo.extraccion_fallo' });
     await expect(
       extraerMsi(...args, {
+        ejecutar: async () => ({ codigo: 1, vencio: false }),
+        esAbsoluta: path.win32.isAbsolute,
+      }),
+    ).rejects.toMatchObject({ codigo: 'catalogo.extraccion_fallo' });
+    await expect(
+      extraerMsi(...args, {
+        esAbsoluta: path.win32.isAbsolute,
         ejecutar: async () => {
           throw new Error('boom');
         },

@@ -50,7 +50,8 @@ export const ejecutarMsiexec: EjecutarMsiexec = (ejecutable, args, o) =>
 
 /** Ruta sin comillas, controles ni caracteres que `msiexec` interprete (la lleva entre comillas). */
 // eslint-disable-next-line no-control-regex -- justamente se rechazan los caracteres de control.
-const rutaSegura = (r: string): boolean => path.isAbsolute(r) && !/["\u0000-\u001f%^&|<>]/.test(r);
+const rutaSegura = (r: string, absoluta: (r: string) => boolean): boolean =>
+  absoluta(r) && !/["\u0000-\u001f%^&|<>]/.test(r);
 
 /**
  * Extrae un `.msi` SIN instalarlo (`msiexec /a`, instalación administrativa: solo copia sus
@@ -62,9 +63,16 @@ export async function extraerMsi(
   msiexec: string,
   archivo: string,
   destino: string,
-  o: { ejecutar?: EjecutarMsiexec; senal?: AbortSignal; plazoMs?: number } = {},
+  o: {
+    ejecutar?: EjecutarMsiexec;
+    senal?: AbortSignal;
+    plazoMs?: number;
+    /** ¿Es una ruta absoluta? Por omisión `path.isAbsolute` (solo las pruebas en POSIX lo cambian). */
+    esAbsoluta?: (r: string) => boolean;
+  } = {},
 ): Promise<void> {
-  if (!rutaSegura(archivo) || !rutaSegura(destino) || !rutaSegura(msiexec)) {
+  const abs = o.esAbsoluta ?? path.isAbsolute;
+  if (!rutaSegura(archivo, abs) || !rutaSegura(destino, abs) || !rutaSegura(msiexec, abs)) {
     throw new ErrorWolf('catalogo.paquete_invalido', 'La ruta del paquete .msi no es segura.');
   }
   let r;

@@ -81,6 +81,8 @@ export interface OpcionesInstalador {
   vigencia?: VigenciaAnillo;
   /** Clave minisign de un servicio (solo pruebas). Por defecto, la fijada (Zig). */
   claveMinisign?: (servicio: string) => string | null;
+  /** Solo pruebas: criterio de «ruta absoluta» de la extracción del .msi. */
+  esAbsolutaMsi?: (r: string) => boolean;
   /** Resolución de nombres de los saltos a espejos (solo pruebas). */
   resolverHost?: ResolverHost;
   /** `msiexec.exe` con el que se extraen los `.msi` (solo pruebas). Por defecto, el de System32. */
@@ -661,6 +663,7 @@ export class Instalador {
         await extraerMsi(this.opciones.rutaMsiexec ?? rutaMsiexecSistema(), archivo, stage, {
           ...(this.opciones.ejecutarMsiexec ? { ejecutar: this.opciones.ejecutarMsiexec } : {}),
           ...(o.senal ? { senal: o.senal } : {}),
+          ...(this.opciones.esAbsolutaMsi ? { esAbsoluta: this.opciones.esAbsolutaMsi } : {}),
         });
         // La imagen administrativa trae la estructura del instalador: se guarda solo la carpeta
         // del programa (la que contiene `program/soffice.exe`).
