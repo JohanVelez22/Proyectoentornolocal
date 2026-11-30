@@ -1,0 +1,102 @@
+{
+  "repo": "rhasspy/piper-voices",
+  "revision": "a2a2ad2739cb8a08e4fca97d6d08cd635d8333b7",
+  "voces": [
+    {
+      "ruta": "es/es_ES/davefx/medium/es_ES-davefx-medium",
+      "onnxBytes": 63221984,
+      "onnxSha256": "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07",
+      "jsonBytes": 6175,
+      "jsonGitSha1": "ad50e483216781ad2393d17d941446320a8f97d4",
+      "jsonLfs": false
+    },
+    {
+      "ruta": "es/es_ES/sharvard/medium/es_ES-sharvard-medium",
+      "onnxBytes": 76753841,
+      "onnxSha256": "234dc4cf0fdb53ccb76b9b2c4d7ef1330364762674c1b78c1b62d8608c528a54",
+      "jsonBytes": 6160,
+      "jsonGitSha1": "2ed302207c55e22b9d5faf17ff2c65ca88a8c867",
+      "jsonLfs": false
+    },
+    {
+      "ruta": "es/es_ES/carlfm/x_low/es_ES-carlfm-x_low",
+      "onnxBytes": 28130791,
+      "onnxSha256": "d69677323a907cd4963f42b29c20a98b5d6bfa7f3e64df339915e4650c00d125",
+      "jsonBytes": 4159,
+      "jsonGitSha1": "42bf487ce5404ae12c88618de06a857122360130",
+      "jsonLfs": false
+    },
+    {
+      "ruta": "es/es_ES/mls_10246/low/es_ES-mls_10246-low",
+      "onnxBytes": 63104526,
+      "onnxSha256": "3f9d76d2778778942297aab052aa7b2e67248d3f43614c889ee82901a230e197",
+      "jsonBytes": 4160,
+      "jsonGitSha1": "00c55b5faedf5bfb51270a91b6bb70f16283cbeb",
+      "jsonLfs": false
+    },
+    {
+      "ruta": "es/es_MX/ald/medium/es_MX-ald-medium",
+      "onnxBytes": 63221984,
+      "onnxSha256": "6ca4b9bc22b3fa19792c212822186fa0f34cb73c1bdced6be83e4038aa946e10",
+      "jsonBytes": 6173,
+      "jsonGitSha1": "18f809d146f02b128884259ae7bd1d3e3186fdf2",
+      "jsonLfs": false
+    },
+    {
+      "ruta": "es/es_MX/claude/high/es_MX-claude-high",
+      "onnxBytes": 63122309,
+      "onnxSha256": "3ef40a71ea63852cd8ab7e6fa7d2ecdcfa67a0b47c9c48e3f10e02ee02083ea0",
+      "jsonBytes": 4963,
+      "jsonGitSha1": "4a98b7593bd91a1522f893b66d5bab1f517d5068",
+      "jsonLfs": false
+    },
+    {
+      "ruta": "en/en_US/amy/medium/en_US-amy-medium",
+      "onnxBytes": 63221984,
+      "onnxSha256": "cf9ccdec59f05adee47173f6fb4d89e8b0c5f30c178748d2572fe4efd1d2724c",
+      "jsonBytes": 6289,
+      "jsonGitSha1": "6f9b52957f0d17a3a2b1716d1b028c8b37452b20",
+      "jsonLfs": false
+    },
+    {
+      "ruta": "en/en_US/lessac/medium/en_US-lessac-medium",
+      "onnxBytes": 63201294,
+      "onnxSha256": "5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f",
+      "jsonBytes": 4885,
+      "jsonGitSha1": "c67cea2c9a7a6501d89f7b2cdff411bc49e54a28",
+      "jsonLfs": false
+    },
+    {
+      "ruta": "en/en_US/lessac/high/en_US-lessac-high",
+      "onnxBytes": 113895201,
+      "onnxSha256": "4cabf7c3a638017137f34a1516522032d4fe3f38228a843cc9b764ddcbcd9e09",
+      "jsonBytes": 4883,
+      "jsonGitSha1": "9a525d5a00bddbd71db1dc8d97c543fb20b5dc7e",
+      "jsonLfs": false
+    },
+    {
+      "ruta": "en/en_US/hfc_female/medium/en_US-hfc_female-medium",
+      "onnxBytes": 63221984,
+      "onnxSha256": "5b3d6e36a33a1eb0e50b54900c229127e3059400885eb5e8f128ff04b31cd73c",
+      "jsonBytes": 6385,
+      "jsonGitSha1": "70757cd147b3a4a3b777b141c965c0f4bd3eefb5",
+      "jsonLfs": false
+    },
+    {
+      "ruta": "en/en_US/joe/medium/en_US-joe-medium",
+      "onnxBytes": 63221984,
+      "onnxSha256": "abf4b998e34045cbd00eaf050de2de620f81ded6eb8b85a24b022a1c2b3f08d2",
+      "jsonBytes": 6284,
+      "jsonGitSha1": "90f6ac5044e52f9353bb80d0dd61839b89d89d26",
+      "jsonLfs": false
+    },
+    {
+      "ruta": "en/en_US/kristin/medium/en_US-kristin-medium",
+      "onnxBytes": 63531379,
+      "onnxSha256": "5849957f929cbf720c258f8458692d6103fff2f0e3d3b19c8259474bb06a18d4",
+      "jsonBytes": 4968,
+      "jsonGitSha1": "e94be84ab0dc3532b4b2b48cbb1f5d4a8746bedd",
+      "jsonLfs": false
+    }
+  ]
+}

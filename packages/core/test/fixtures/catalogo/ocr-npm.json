@@ -1,0 +1,65 @@
+{
+  "fuente": "registry.npmjs.org (dist.integrity y Content-Range)",
+  "paquetes": [
+    {
+      "idioma": "spa",
+      "paquete": "@tesseract.js-data/spa",
+      "version": "1.0.0",
+      "url": "https://registry.npmjs.org/@tesseract.js-data/spa/-/spa-1.0.0.tgz",
+      "integrity": "sha512-9Ln+QKq/TNu4Hy4aOp5b4nXo9U0C6IqJMzNDpAJZe/fNtz6jXG9G/hQgR/Irxj+RGf0M7Xy1MNx1yl4wQUIfeg==",
+      "sha512": "f4b9fe40aabf4cdbb81f2e1a3a9e5be275e8f54d02e88a89333343a402597bf7cdb73ea35c6f46fe142047f22bc63f9119fd0ced7cb530dc75ca5e3041421f7a",
+      "bytes": 10436372,
+      "licencia": "MIT"
+    },
+    {
+      "idioma": "eng",
+      "paquete": "@tesseract.js-data/eng",
+      "version": "1.0.0",
+      "url": "https://registry.npmjs.org/@tesseract.js-data/eng/-/eng-1.0.0.tgz",
+      "integrity": "sha512-mbTumm6KQPUHyzTPQaF3ObXYnx0SqqfV2nabqFVQBwD6Kl7PhGSLSzOlfFTWy0P3BjghaSKA2W9GB19Jk+ZcTg==",
+      "sha512": "99b4ee9a6e8a40f507cb34cf41a17739b5d89f1d12aaa7d5da769ba855500700fa2a5ecf84648b4b33a57c54d6cb43f7063821692280d96f46075f4993e65c4e",
+      "bytes": 13839644,
+      "licencia": "MIT"
+    },
+    {
+      "idioma": "fra",
+      "paquete": "@tesseract.js-data/fra",
+      "version": "1.0.0",
+      "url": "https://registry.npmjs.org/@tesseract.js-data/fra/-/fra-1.0.0.tgz",
+      "integrity": "sha512-pp58gMaoyidoBBLd5y5rnf0WW0Y1994QrGqZrYatITqIU/AReUJMykD+YY3JDgvnmgz7uAx1UmhjjuyEmV8JEA==",
+      "sha512": "a69e7c80c6a8ca27680412dde72e6b9dfd165b4635f7de10ac6a99ad86ad213a8853f01179424cca40fe618dc90e0be79a0cfbb80c755268638eec84995f0910",
+      "bytes": 6959264,
+      "licencia": "MIT"
+    },
+    {
+      "idioma": "deu",
+      "paquete": "@tesseract.js-data/deu",
+      "version": "1.0.0",
+      "url": "https://registry.npmjs.org/@tesseract.js-data/deu/-/deu-1.0.0.tgz",
+      "integrity": "sha512-3ter1p2gFAiCd5CMC+PodZ9YY2UDomkKj+ytlKeeZqOUmhLx1SDnYPf5zog0g5MBbxYveW+8omI3PUflqHfZ4Q==",
+      "sha512": "ded7abd69da014088277908c0be3e8759f58636503a2690a8fecad94a79e66a3949a12f1d520e760f7f9ce88348393016f162f796fbca262373d47e5a877d9e1",
+      "bytes": 8411089,
+      "licencia": "MIT"
+    },
+    {
+      "idioma": "por",
+      "paquete": "@tesseract.js-data/por",
+      "version": "1.0.0",
+      "url": "https://registry.npmjs.org/@tesseract.js-data/por/-/por-1.0.0.tgz",
+      "integrity": "sha512-sQ7GqYUgKaMmV0vNujYoXLlXUp2e5RGGkJxQ3L59kUOaupIugLJeb1dqhrfgyb71XQw7ltdSuXdQIoaoS/rpsQ==",
+      "sha512": "b10ec6a9852029a326574bcdba36285cb957529d9ee51186909c50dcbe7d91439aba922e80b25e6f576a86b7e0c9bef55d0c3b96d752b977502286a84bfae9b1",
+      "bytes": 8124452,
+      "licencia": "MIT"
+    },
+    {
+      "idioma": "ita",
+      "paquete": "@tesseract.js-data/ita",
+      "version": "1.0.0",
+      "url": "https://registry.npmjs.org/@tesseract.js-data/ita/-/ita-1.0.0.tgz",
+      "integrity": "sha512-Sx19NVYve5VAxEBDL6CWTX+evlvzV+iAS5ejJywcHVsmir/C9Tzw2fExoh97QFc06t48tYZA8VrMobsBzMAEhA==",
+      "sha512": "4b1d7d35562f7b9540c440432fa0964d7f9ebe5bf357e8804b97a3272c1c1d5b268abfc2f53cf0d9f131a21f7b405734eade3cb58640f15acca1bb01ccc00484",
+      "bytes": 8567364,
+      "licencia": "MIT"
+    }
+  ]
+}

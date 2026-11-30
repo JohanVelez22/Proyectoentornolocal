@@ -30,6 +30,11 @@ export type ServicioInstalable =
   | 'ohmyposhtemas'
   | 'nerdfonts'
   | 'libreoffice'
+  | 'ocrdatos'
+  | 'whispercpp'
+  | 'whispermodelos'
+  | 'piper'
+  | 'vocespiper'
   | 'meilisearch'
   | 'composer'
   | 'adminer'
@@ -54,7 +59,7 @@ export type ServicioInstalable =
  * Con 'archivo' la descarga se copia tal cual con el nombre de `ejecutable`. Con '7z' se extrae con
  * el bsdtar del sistema (RubyInstaller publica un `.7z` sin instalador).
  */
-export type FormatoPaquete = 'zip' | 'exe' | 'archivo' | '7z' | 'msi';
+export type FormatoPaquete = 'zip' | 'exe' | 'archivo' | '7z' | 'msi' | 'tgz';
 
 /** Ruta relativa, dentro del paquete, del binario principal que confirma la instalación. */
 export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
@@ -83,6 +88,13 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   nerdfonts: 'README.md',
   // LibreOffice (G1d): el MSI se extrae sin instalar; `soffice.exe` queda en `program/`.
   libreoffice: `program/${nombreEjecutable('soffice')}`,
+  // Imagen a texto, texto a voz y voz a texto (G2d): cada versión trae su propio archivo de
+  // confirmación (`ejecutable`); estos son los de ejemplo.
+  ocrdatos: 'eng.traineddata.gz',
+  whispercpp: nombreEjecutable('whisper-cli'),
+  whispermodelos: 'ggml-tiny.bin',
+  piper: nombreEjecutable('piper'),
+  vocespiper: 'voz.onnx',
   meilisearch: nombreEjecutable('meilisearch'),
   composer: 'composer.phar',
   adminer: 'adminer.php',
@@ -107,10 +119,27 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   gradle: 'bin/gradle.bat',
 };
 
-export function ejecutableDe(servicio: string): string | undefined {
-  return Object.hasOwn(EJECUTABLE_POR_SERVICIO, servicio)
-    ? EJECUTABLE_POR_SERVICIO[servicio as ServicioInstalable]
+/**
+ * Servicios cuyo archivo de confirmación depende de la versión instalada: la clave es
+ * `<número>-<id>` (`1.0.0-spa`, `1.0.0-tiny`, `1.0.0-es_ES-davefx-medium`) y cada `id` es un
+ * archivo distinto (idioma de Tesseract, modelo de whisper.cpp o voz de Piper).
+ */
+const EJECUTABLE_DE_VERSION: Partial<Record<ServicioInstalable, (id: string) => string>> = {
+  ocrdatos: (id) => `${id}.traineddata.gz`,
+  whispermodelos: (id) => `ggml-${id}.bin`,
+  vocespiper: (id) => `${id}.onnx`,
+};
+
+export function ejecutableDe(servicio: string, version?: string): string | undefined {
+  if (!Object.hasOwn(EJECUTABLE_POR_SERVICIO, servicio)) return undefined;
+  const porVersion = Object.hasOwn(EJECUTABLE_DE_VERSION, servicio)
+    ? EJECUTABLE_DE_VERSION[servicio as ServicioInstalable]
     : undefined;
+  if (porVersion && version !== undefined) {
+    const id = /^\d+\.\d+\.\d+-([A-Za-z0-9_-]{1,80})$/.exec(version)?.[1];
+    return id === undefined ? undefined : porVersion(id);
+  }
+  return EJECUTABLE_POR_SERVICIO[servicio as ServicioInstalable];
 }
 
 /** Soporte de la rama según su fuente: las previews y las ramas sin soporte se ocultan por defecto. */
@@ -167,7 +196,7 @@ const EntradaSchema = z.object({
   version: z.string().min(1),
   url: z.string().refine(urlOficial, 'La URL debe ser https y de un host oficial'),
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
-  formato: z.enum(['zip', 'exe', 'archivo', '7z', 'msi']),
+  formato: z.enum(['zip', 'exe', 'archivo', '7z', 'msi', 'tgz']),
   subcarpeta: z
     .string()
     .refine(rutaRelativaSegura, 'La subcarpeta debe ser relativa y sin ..')
@@ -266,6 +295,11 @@ export const CatalogoSchema = z.object({
   ohmyposhtemas: Lista,
   nerdfonts: Lista,
   libreoffice: Lista,
+  ocrdatos: Lista,
+  whispercpp: Lista,
+  whispermodelos: Lista,
+  piper: Lista,
+  vocespiper: Lista,
   meilisearch: Lista,
   composer: Lista,
   adminer: Lista,

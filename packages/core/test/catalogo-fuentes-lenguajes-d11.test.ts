@@ -82,6 +82,9 @@ describe('D11: hosts', () => {
       'storage.googleapis.com',
       'dl.equinox.io',
       'bin.equinox.io',
+      // Imagen a texto, texto a voz y voz a texto (G2d).
+      'registry.npmjs.org',
+      'huggingface.co',
     ]);
     expect(urlOficial(`${DART_BASE}3.14.1/sdk/dartsdk-windows-x64-release.zip`)).toBe(true);
     expect(urlIndice(DART_LISTADO)).toBe(true);

@@ -167,13 +167,31 @@ const CON_HUELLA_DE_EXE: ReadonlySet<string> = new Set([
   'ohmyposhtemas',
   // LibreOffice (G1d): se comprueba `program/soffice.exe` antes de lanzarlo.
   'libreoffice',
+  // Imagen a texto, texto a voz y voz a texto (G2d): el archivo que se carga o se lanza.
+  'ocrdatos',
+  'whispercpp',
+  'whispermodelos',
+  'piper',
+  'vocespiper',
 ]);
 /**
  * Paquetes con más archivos que el ejecutable (DLL, modelos) que también se lanzan o se cargan:
  * se guarda el SHA-256 de TODA la carpeta y se verifica antes de usarlos. Un archivo extra (una
  * DLL plantada junto al ejecutable) o uno cambiado o ausente cuenta como alterado.
  */
-const CON_MANIFIESTO: ReadonlySet<string> = new Set(['realesrgan', 'ohmyposhtemas']);
+const CON_MANIFIESTO: ReadonlySet<string> = new Set([
+  'realesrgan',
+  'ohmyposhtemas',
+  // Programas de voz (G2d): traen DLL que se cargan junto al ejecutable.
+  'whispercpp',
+  'piper',
+]);
+/**
+ * Paquetes cuya carpeta con el ejecutable no se conoce de antemano (el zip de whisper.cpp lo trae
+ * dentro de `Release/`): tras extraer se busca `ejecutable` (hasta 6 niveles) y se guarda solo esa
+ * carpeta, la misma búsqueda que hace el MSI de LibreOffice.
+ */
+const CON_RAIZ_BUSCADA: ReadonlySet<string> = new Set(['whispercpp', 'piper']);
 const MARCA_MANIFIESTO = '.pel-manifiesto.json';
 const MARCAS = new Set([MARCA, MARCA_EXE, MARCA_MANIFIESTO]);
 
@@ -295,7 +313,7 @@ export class Instalador {
 
   async instalado(servicio: string, version: string): Promise<boolean> {
     if (servicio === 'rust') return (await this.rust.instalados()).includes(version);
-    const exe = ejecutableDe(servicio);
+    const exe = ejecutableDe(servicio, version);
     if (!exe) return false;
     return existsSync(path.join(this.rutas.bin(servicio, version), exe));
   }
@@ -310,7 +328,7 @@ export class Instalador {
     version: string,
     o: { sinCache?: boolean } = {},
   ): Promise<IntegridadEjecutable> {
-    const exe = ejecutableDe(servicio);
+    const exe = ejecutableDe(servicio, version);
     if (!exe || !claveValida(version)) return 'ausente';
     const carpeta = this.rutas.bin(servicio, version);
     const ruta = path.join(carpeta, exe);
@@ -661,6 +679,8 @@ export class Instalador {
       if (v.formato === 'zip') {
         await extraerZip(archivo, stage);
         if (v.subcarpeta) origen = path.join(stage, v.subcarpeta);
+        else if (CON_RAIZ_BUSCADA.has(v.servicio))
+          origen = (await localizarRaiz(stage, exe)) ?? stage;
       } else if (v.formato === 'msi') {
         await extraerMsi(this.opciones.rutaMsiexec ?? rutaMsiexecSistema(), archivo, stage, {
           ...(this.opciones.ejecutarMsiexec ? { ejecutar: this.opciones.ejecutarMsiexec } : {}),
@@ -670,7 +690,8 @@ export class Instalador {
         // La imagen administrativa trae la estructura del instalador: se guarda solo la carpeta
         // del programa (la que contiene `program/soffice.exe`).
         origen = (await localizarRaiz(stage, exe)) ?? stage;
-      } else if (v.formato === '7z') {
+      } else if (v.formato === '7z' || v.formato === 'tgz') {
+        // `tar` del sistema (bsdtar) lee también `.tgz`: las mismas defensas que con `.7z`.
         await extraer7z(
           this.opciones.exec ?? ejecutorPorDefecto,
           this.opciones.rutaTar ?? rutaTarSistema(),

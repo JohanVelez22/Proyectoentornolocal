@@ -44,6 +44,11 @@ export const HOSTS_PERMITIDOS: readonly string[] = [
   // de The Document Foundation, que redirigen a un espejo (ver `urlEspejoPermitida`).
   'downloadarchive.documentfoundation.org',
   'download.documentfoundation.org',
+  // Imagen a texto, texto a voz y voz a texto (G2d). Son hosts COMPARTIDOS por muchos dueños: solo
+  // valen las rutas de `RUTAS_ACOTADAS` (datos de idioma de Tesseract en npm; voces de Piper y
+  // modelos de whisper.cpp en Hugging Face, que redirige a su CDN: ver `urlEspejoPermitida`).
+  'registry.npmjs.org',
+  'huggingface.co',
 ];
 
 /**
@@ -94,6 +99,10 @@ export const RUTAS_ACOTADAS: Readonly<Record<string, readonly string[]>> = {
   // ngrok: solo su archivo de descargas y sus zips (el host es de Equinox, que sirve a otras apps).
   'dl.equinox.io': ['/ngrok/ngrok-v3/stable/archive'],
   'bin.equinox.io': ['/a/'],
+  // Datos de idioma de Tesseract (paquetes `@tesseract.js-data/*`, SHA-512 del registro fijado).
+  'registry.npmjs.org': ['/@tesseract.js-data/'],
+  // Solo los dos repositorios de modelos, por revisión (`resolve/<commit>/…`) y no por rama.
+  'huggingface.co': ['/rhasspy/piper-voices/resolve/', '/ggerganov/whisper.cpp/resolve/'],
 };
 
 /**
@@ -102,6 +111,10 @@ export const RUTAS_ACOTADAS: Readonly<Record<string, readonly string[]>> = {
  */
 export const NOMBRES_ACOTADOS: Readonly<Record<string, RegExp>> = {
   'bin.equinox.io': /^ngrok-v3-\d{1,3}\.\d{1,3}\.\d{1,3}-windows-amd64\.zip$/,
+  // Datos de idioma de Tesseract: `<idioma>-<versión>.tgz`.
+  'registry.npmjs.org': /^[a-z]{3}-\d{1,3}\.\d{1,3}\.\d{1,3}\.tgz$/,
+  // Voces de Piper (`.onnx` y su `.onnx.json`) y modelos ggml de whisper.cpp.
+  'huggingface.co': /^(?:[A-Za-z0-9_-]{1,80}\.onnx(?:\.json)?|ggml-(?:tiny|base|small)\.bin)$/,
 };
 
 /** Con `/` final, prefijo; sin él, la ruta exacta o una subruta (`/o` y `/o/…`, nunca `/otro`). */
