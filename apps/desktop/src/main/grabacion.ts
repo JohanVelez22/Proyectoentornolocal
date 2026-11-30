@@ -208,6 +208,46 @@ export function crearManejadorPermisosGrabacion(
   };
 }
 
+/** Lo que la protección de contenido necesita de una ventana (en las pruebas, un doble). */
+export interface VentanaProtegible {
+  isDestroyed(): boolean;
+  setContentProtection(activa: boolean): void;
+}
+
+/**
+ * Oculta de la grabación todas las ventanas de WolfCore (la principal, el selector y el editor de
+ * captura, la vista previa...), las que ya existen y las que se abran mientras dura. Al terminar
+ * solo se devuelve la protección a las que la puso esta función: una ventana que ya la tenía por
+ * su cuenta (como el selector de captura) la conserva.
+ */
+export function crearProteccionVentanas(o: {
+  ventanas(): VentanaProtegible[];
+  /** Avisa de cada ventana nueva; devuelve la forma de dejar de avisar. */
+  alCrearse(fn: (v: VentanaProtegible) => void): () => void;
+  /** ¿Esta ventana se protege siempre por sí misma? */
+  protegidaSiempre?(v: VentanaProtegible): boolean;
+}): (excluir: boolean) => void {
+  const puestas = new Set<VentanaProtegible>();
+  let baja: (() => void) | null = null;
+  const proteger = (v: VentanaProtegible): void => {
+    if (v.isDestroyed() || puestas.has(v) || o.protegidaSiempre?.(v)) return;
+    v.setContentProtection(true);
+    puestas.add(v);
+  };
+  return (excluir) => {
+    if (excluir) {
+      if (baja) return;
+      for (const v of o.ventanas()) proteger(v);
+      baja = o.alCrearse(proteger);
+      return;
+    }
+    baja?.();
+    baja = null;
+    for (const v of puestas) if (!v.isDestroyed()) v.setContentProtection(false);
+    puestas.clear();
+  };
+}
+
 export class ServicioGrabacion {
   private sesion: Sesion | null = null;
   private iniciando = false;

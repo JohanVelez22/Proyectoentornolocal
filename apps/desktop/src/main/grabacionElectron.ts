@@ -25,8 +25,10 @@ import {
   type FuenteGrabable,
 } from '../shared/grabacion';
 import { vigilarVentana } from './captura';
+import { ventanasDeCaptura } from './capturaElectron';
 import {
   PARTICION_GRABADORA,
+  crearProteccionVentanas,
   crearManejadorPermisosGrabacion,
   type DepsGrabacion,
   type ServicioGrabacion,
@@ -82,6 +84,10 @@ export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGr
   /** La fuente que la ventana indicadora recibirá, una sola vez. */
   let pendiente: { sourceId: string; audio: boolean } | null = null;
   const ventanas = new WeakMap<VentanaGrabacion, BrowserWindow>();
+  /** Indicadores: el servicio los protege él mismo y hasta que se cierran. */
+  const indicadores = new WeakSet<object>();
+  /** Verdadero mientras se construye un indicador (el aviso de ventana nueva llega antes de tenerlo). */
+  let creandoIndicador = false;
   let sesion: Session | null = null;
 
   const propias = (): Set<string> =>
@@ -91,6 +97,7 @@ export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGr
     rol: 'indicador' | 'microfonos' | 'vista',
     opciones: Electron.BrowserWindowConstructorOptions,
   ): VentanaGrabacion {
+    creandoIndicador = rol === 'indicador';
     const v = new BrowserWindow({
       ...opciones,
       show: false,
@@ -108,6 +115,7 @@ export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGr
         backgroundThrottling: false,
       },
     });
+    creandoIndicador = false;
     v.setMenuBarVisibility(false);
     v.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     v.webContents.on('will-navigate', (e) => e.preventDefault());
@@ -152,9 +160,22 @@ export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGr
       },
       alCerrar: (fn) => void v.once('closed', fn),
     };
+    if (rol === 'indicador') indicadores.add(v);
     ventanas.set(envoltura, v);
     return envoltura;
   }
+
+  // Todas las ventanas de WolfCore (principal, selector y editor de captura, vista previa...),
+  // también las que se abran mientras se graba.
+  const protegerVentanas = crearProteccionVentanas({
+    ventanas: () => BrowserWindow.getAllWindows(),
+    alCrearse: (fn) => {
+      const oyente = (_e: unknown, v: BrowserWindow): void => fn(v);
+      app.on('browser-window-created', oyente);
+      return () => void app.off('browser-window-created', oyente);
+    },
+    protegidaSiempre: (v) => ventanasDeCaptura.has(v) || indicadores.has(v) || creandoIndicador,
+  });
 
   return {
     carpetaTemporal: o.carpetaTemporal,
@@ -268,10 +289,7 @@ export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGr
       });
       return v;
     },
-    excluirPropias(excluir) {
-      const v = o.ventanaPrincipal();
-      if (v && !v.isDestroyed()) v.setContentProtection(excluir);
-    },
+    excluirPropias: protegerVentanas,
     async pedirDestino(sugerido, ventana) {
       const padre = ventana ? ventanas.get(ventana) : undefined;
       const opciones = {

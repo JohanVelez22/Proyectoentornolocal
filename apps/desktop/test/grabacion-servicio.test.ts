@@ -14,6 +14,8 @@ import { GrabacionConfigSchema, type GrabacionConfig } from '@pel/core';
 import {
   ServicioGrabacion,
   crearManejadorPermisosGrabacion,
+  crearProteccionVentanas,
+  type VentanaProtegible,
   esIdGrabacion,
   type DepsGrabacion,
   type VentanaGrabacion,
@@ -688,5 +690,66 @@ describe('grabación: un detener tardío no corta otra sesión (G2g)', () => {
     await vi.advanceTimersByTimeAsync(10000);
     for (let i = 0; i < 100; i++) await new Promise((r) => setImmediate(r));
     expect((await m.s.estadoUi()).estado.fase).toBe('grabando');
+  });
+});
+
+describe('grabación: protección de contenido de todas las ventanas de WolfCore (G2g)', () => {
+  function ventanaProtegible(
+    nombre: string,
+  ): VentanaProtegible & { protegida: boolean; nombre: string } {
+    const v = {
+      nombre,
+      protegida: false,
+      isDestroyed: () => false,
+      setContentProtection: (a: boolean) => {
+        v.protegida = a;
+      },
+    };
+    return v;
+  }
+
+  it('oculta las ventanas existentes y las que se abran grabando, y al terminar solo suelta las suyas', () => {
+    const principal = ventanaProtegible('principal');
+    const selector = ventanaProtegible('selector');
+    selector.protegida = true;
+    const abiertas = [principal, selector];
+    let oyente: ((v: VentanaProtegible) => void) | null = null;
+    const excluir = crearProteccionVentanas({
+      ventanas: () => abiertas,
+      alCrearse: (fn) => {
+        oyente = fn;
+        return () => {
+          oyente = null;
+        };
+      },
+      protegidaSiempre: (v) => v === selector,
+    });
+    excluir(true);
+    expect(principal.protegida).toBe(true);
+    // Una ventana que se abre durante la grabación (editor de captura, vista previa) también.
+    const editor = ventanaProtegible('editor');
+    oyente!(editor);
+    expect(editor.protegida).toBe(true);
+    excluir(false);
+    expect(oyente).toBeNull();
+    expect(principal.protegida).toBe(false);
+    expect(editor.protegida).toBe(false);
+    // El selector ya se protegía solo: la grabación no se lo quita.
+    expect(selector.protegida).toBe(true);
+    // Una ventana que se abre después de grabar queda como estaba.
+    const tarde = ventanaProtegible('tarde');
+    expect(oyente).toBeNull();
+    expect(tarde.protegida).toBe(false);
+  });
+
+  it('ignora ventanas ya destruidas', () => {
+    const muerta = { ...ventanaProtegible('x'), isDestroyed: () => true };
+    const excluir = crearProteccionVentanas({
+      ventanas: () => [muerta],
+      alCrearse: () => () => undefined,
+    });
+    excluir(true);
+    expect(muerta.protegida).toBe(false);
+    excluir(false);
   });
 });

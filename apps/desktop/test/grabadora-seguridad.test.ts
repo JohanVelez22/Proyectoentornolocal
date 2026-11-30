@@ -49,6 +49,13 @@ describe('seguridad de la grabadora (G2g)', () => {
     expect(src).not.toContain('bypassCSP');
   });
 
+  it('excluir a WolfCore protege todas sus ventanas, también las que se abran grabando', () => {
+    const src = leer('main', 'grabacionElectron.ts');
+    expect(src).toContain('crearProteccionVentanas');
+    expect(src).toContain('BrowserWindow.getAllWindows()');
+    expect(src).toContain("'browser-window-created'");
+  });
+
   it('nada empieza a grabar al arrancar: index.ts solo recupera, no inicia', () => {
     const src = leer('main', 'index.ts');
     expect(src).toContain('servicioGrabacion');

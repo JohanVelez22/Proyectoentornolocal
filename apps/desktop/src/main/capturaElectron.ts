@@ -60,6 +60,9 @@ function aImagen(src: DesktopCapturerSource): ImagenCaptura | null {
   return { png: new Uint8Array(miniatura.toPNG()), ancho: width, alto: height };
 }
 
+/** Ventanas de captura: ya se protegen solas del contenido, la grabación no debe quitárselo. */
+export const ventanasDeCaptura = new WeakSet<object>();
+
 const esperar = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura, 'atajos'> {
@@ -156,6 +159,7 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
       );
       // La ventana de captura no sale en capturas de pantalla ni grabaciones de otros programas.
       v.setContentProtection(true);
+      ventanasDeCaptura.add(v);
       v.setMenuBarVisibility(false);
       v.setAlwaysOnTop(true, 'screen-saver');
       v.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
