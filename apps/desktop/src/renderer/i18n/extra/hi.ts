@@ -1454,6 +1454,19 @@ export const hiExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'प्रत्येक ब्लॉक एक फ़ोल्डर या फ़ाइल है और उसका क्षेत्रफल उसके घेरे गए स्थान के अनुपात में है। किसी फ़ोल्डर में जाने के लिए उस पर क्लिक करें, और लौटने के लिए “एक स्तर ऊपर” या ऊपर के पथ का उपयोग करें। रंग फ़ाइल का प्रकार बताते हैं।',
+        subir: 'एक स्तर ऊपर',
+        entrar: 'इस फ़ोल्डर में जाएँ',
+        camino: 'आप कहाँ हैं',
+        sinBloques: 'यहाँ बनाने के लिए कुछ नहीं है: फ़ोल्डर खाली है या उसमें सब कुछ बहुत छोटा है।',
+        tipos: 'फ़ाइल प्रकार के अनुसार रंग',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (वर्तमान फ़ोल्डर का ${delActual}, कुल का ${deTotal})`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen: 'जगह कौन घेरता है: केवल नाम और आकार पढ़ता है, कुछ नहीं बदलता',
       explicacion:
         'दिखाता है कि ड्राइव या फ़ोल्डर में जगह क्या लेता है। वह केवल नाम और आकार पढ़ता है (सामग्री कभी नहीं), लिंक या जंक्शन का अनुसरण नहीं करता और अलग प्रोसेस में चलता है। वह कुछ भी हटाता, हिलाता या बदलता नहीं है।',
@@ -1469,7 +1482,14 @@ export const hiExtra: TextosParciales = {
       cancelado: 'विश्लेषण रद्द किया गया।',
       resumen: (total, archivos, carpetas) => `${archivos} फ़ाइलों और ${carpetas} फ़ोल्डरों में ${total}`,
       duracion: (segundos) => `इसमें ${segundos} s लगे।`,
-      vistas: { arbol: 'ट्री', carpetas: 'फ़ोल्डर', archivos: 'फ़ाइलें', extensiones: 'एक्सटेंशन' },
+      vistas: {
+        mapa: 'मानचित्र',
+        circular: 'वृत्ताकार',
+        arbol: 'ट्री',
+        carpetas: 'फ़ोल्डर',
+        archivos: 'फ़ाइलें',
+        extensiones: 'एक्सटेंशन',
+      },
       arbolAyuda:
         'आकार के अनुसार क्रमबद्ध। केवल वे फ़ोल्डर और फ़ाइलें दिखाई जाती हैं जिनका वज़न कुल का कम से कम 0.5% है; बाकी “अन्य” में जोड़ दिया जाता है।',
       carpetasAyuda:
@@ -1477,6 +1497,8 @@ export const hiExtra: TextosParciales = {
       archivosAyuda: 'सबसे बड़ी 50 फ़ाइलें।',
       extensionesAyuda: 'सबसे अधिक जगह लेने वाले 20 एक्सटेंशन; बाकी “अन्य एक्सटेंशन” में जाते हैं।',
       col: {
+        tipo: 'प्रकार',
+        uso: 'स्थान का उपयोग',
         nombre: 'नाम',
         tamano: 'आकार',
         porcentaje: 'कुल का',

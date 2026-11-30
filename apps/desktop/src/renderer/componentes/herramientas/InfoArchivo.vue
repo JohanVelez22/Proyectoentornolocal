@@ -371,8 +371,8 @@ onBeforeUnmount(() => {
 .zona.con-archivo {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
+  gap: 12px;
+  padding: 12px;
   text-align: start;
   border-style: solid;
 }
@@ -381,7 +381,7 @@ onBeforeUnmount(() => {
   width: 56px;
   height: 56px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 6px;
   border: 1px solid rgba(var(--acento-rgb), 0.35);
   background: repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 12px 12px;
 }
@@ -396,7 +396,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 15px;
+  font-size: 16px;
 }
 .copiable {
   cursor: copy;

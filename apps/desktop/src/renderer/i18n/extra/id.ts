@@ -1519,6 +1519,20 @@ export const idExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Setiap blok adalah folder atau berkas dan luasnya sebanding dengan ruang yang dipakai. Klik folder untuk masuk, lalu gunakan “Naik satu tingkat” atau jalur di atas untuk kembali. Warna menunjukkan jenis berkas.',
+        subir: 'Naik satu tingkat',
+        entrar: 'Masuk ke folder ini',
+        camino: 'Lokasi Anda',
+        sinBloques:
+          'Tidak ada yang bisa digambar di sini: folder kosong atau semua isinya sangat kecil.',
+        tipos: 'Warna menurut jenis berkas',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (${delActual} dari folder saat ini, ${deTotal} dari total)`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen:
         'Apa yang memakan ruang: hanya membaca nama dan ukuran, tidak mengubah apa pun',
       explicacion:
@@ -1536,7 +1550,14 @@ export const idExtra: TextosParciales = {
       resumen: (total, archivos, carpetas) =>
         `${total} dalam ${archivos} berkas dan ${carpetas} folder`,
       duracion: (segundos) => `Memakan waktu ${segundos} dtk.`,
-      vistas: { arbol: 'Pohon', carpetas: 'Folder', archivos: 'Berkas', extensiones: 'Ekstensi' },
+      vistas: {
+        mapa: 'Peta',
+        circular: 'Melingkar',
+        arbol: 'Pohon',
+        carpetas: 'Folder',
+        archivos: 'Berkas',
+        extensiones: 'Ekstensi',
+      },
       arbolAyuda:
         'Diurutkan menurut ukuran. Hanya folder dan berkas yang beratnya setidaknya 0,5% dari total yang ditampilkan; sisanya dijumlahkan di “Lainnya”.',
       carpetasAyuda:
@@ -1545,6 +1566,8 @@ export const idExtra: TextosParciales = {
       extensionesAyuda:
         '20 ekstensi yang paling banyak memakan ruang; sisanya masuk ke “Ekstensi lain”.',
       col: {
+        tipo: 'Jenis',
+        uso: 'Pemakaian ruang',
         nombre: 'Nama',
         tamano: 'Ukuran',
         porcentaje: 'Dari total',

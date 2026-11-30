@@ -1558,6 +1558,19 @@ export const ruExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Каждый блок — это папка или файл, а его площадь пропорциональна занимаемому месту. Нажмите на папку, чтобы войти в неё, а чтобы вернуться, используйте «Выше на уровень» или путь сверху. Цвета показывают тип файла.',
+        subir: 'Выше на уровень',
+        entrar: 'Войти в эту папку',
+        camino: 'Где вы находитесь',
+        sinBloques: 'Здесь нечего рисовать: папка пуста или всё в ней очень маленькое.',
+        tipos: 'Цвета по типам файлов',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (${delActual} текущей папки, ${deTotal} от общего объёма)`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen: 'Что занимает место: читает только имена и размеры, ничего не меняет',
       explicacion:
         'Показывает, что занимает место на диске или в папке. Читает только имена и размеры (никогда не содержимое), не переходит по ссылкам и точкам соединения и работает в отдельном процессе. Ничего не удаляет, не перемещает и не изменяет.',
@@ -1576,6 +1589,8 @@ export const ruExtra: TextosParciales = {
         `${total}; файлов: ${archivos}, папок: ${carpetas}`,
       duracion: (segundos: string) => `Заняло ${segundos} с.`,
       vistas: {
+        mapa: 'Карта',
+        circular: 'Круговая',
         arbol: 'Дерево',
         carpetas: 'Папки',
         archivos: 'Файлы',
@@ -1589,6 +1604,8 @@ export const ruExtra: TextosParciales = {
       extensionesAyuda:
         '20 расширений, занимающих больше всего места; остальные попадают в «Прочие расширения».',
       col: {
+        tipo: 'Тип',
+        uso: 'Занято',
         nombre: 'Имя',
         tamano: 'Размер',
         porcentaje: 'От общего',

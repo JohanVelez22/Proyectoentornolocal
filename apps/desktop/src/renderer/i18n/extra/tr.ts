@@ -1519,6 +1519,19 @@ export const trExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Her blok bir klasör ya da dosyadır ve alanı kapladığı yerle orantılıdır. İçine girmek için bir klasöre tıklayın; geri dönmek için “Bir üst seviye” düğmesini veya yukarıdaki yolu kullanın. Renkler dosya türünü gösterir.',
+        subir: 'Bir üst seviye',
+        entrar: 'Bu klasöre gir',
+        camino: 'Neredesiniz',
+        sinBloques: 'Burada çizilecek bir şey yok: klasör boş ya da içindeki her şey çok küçük.',
+        tipos: 'Dosya türüne göre renkler',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (geçerli klasörün ${delActual}, toplamın ${deTotal})`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen:
         'Neyin yer kapladığı: yalnızca adları ve boyutları okur, hiçbir şeyi değiştirmez',
       explicacion:
@@ -1536,6 +1549,8 @@ export const trExtra: TextosParciales = {
       resumen: (total, archivos, carpetas) => `${archivos} dosya ve ${carpetas} klasörde ${total}`,
       duracion: (segundos) => `${segundos} sn sürdü.`,
       vistas: {
+        mapa: 'Harita',
+        circular: 'Dairesel',
         arbol: 'Ağaç',
         carpetas: 'Klasörler',
         archivos: 'Dosyalar',
@@ -1548,6 +1563,8 @@ export const trExtra: TextosParciales = {
       archivosAyuda: 'En büyük 50 dosya.',
       extensionesAyuda: 'En çok yer kaplayan 20 uzantı; geri kalanı “Diğer uzantılar” içine girer.',
       col: {
+        tipo: 'Tür',
+        uso: 'Kullanım',
         nombre: 'Ad',
         tamano: 'Boyut',
         porcentaje: 'Toplamdaki payı',

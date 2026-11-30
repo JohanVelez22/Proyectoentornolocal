@@ -1555,6 +1555,19 @@ export const ukExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Кожен блок — це тека або файл, а його площа пропорційна зайнятому місцю. Натисніть на теку, щоб увійти в неї, а щоб повернутися, скористайтеся «На рівень вище» або шляхом угорі. Кольори показують тип файлу.',
+        subir: 'На рівень вище',
+        entrar: 'Увійти в цю теку',
+        camino: 'Де ви перебуваєте',
+        sinBloques: 'Тут нічого малювати: тека порожня або все в ній дуже мале.',
+        tipos: 'Кольори за типом файлів',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (${delActual} поточної теки, ${deTotal} від загального обсягу)`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen: 'Що займає місце: читає лише імена й розміри, нічого не змінює',
       explicacion:
         "Показує, що займає місце на диску чи в папці. Читає лише назви й розміри (ніколи вміст), не переходить за посиланнями та точками з'єднання й працює в окремому процесі. Нічого не видаляє, не переміщує й не змінює.",
@@ -1573,6 +1586,8 @@ export const ukExtra: TextosParciales = {
         `${total}; файлів: ${archivos}, папок: ${carpetas}`,
       duracion: (segundos: string) => `Тривало ${segundos} с.`,
       vistas: {
+        mapa: 'Карта',
+        circular: 'Кругова',
         arbol: 'Дерево',
         carpetas: 'Папки',
         archivos: 'Файли',
@@ -1586,6 +1601,8 @@ export const ukExtra: TextosParciales = {
       extensionesAyuda:
         '20 розширень, що займають найбільше місця; решта потрапляє в «Інші розширення».',
       col: {
+        tipo: 'Тип',
+        uso: 'Зайнято',
         nombre: 'Назва',
         tamano: 'Розмір',
         porcentaje: 'Від загального',

@@ -1611,6 +1611,20 @@ export const deExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Jeder Block ist ein Ordner oder eine Datei, seine Fläche entspricht dem belegten Platz. Klicken Sie auf einen Ordner, um ihn zu öffnen, und kehren Sie mit „Eine Ebene höher“ oder dem Pfad oben zurück. Die Farben zeigen den Dateityp.',
+        subir: 'Eine Ebene höher',
+        entrar: 'Diesen Ordner öffnen',
+        camino: 'Aktueller Ort',
+        sinBloques:
+          'Hier gibt es nichts zu zeichnen: Der Ordner ist leer oder alles darin ist sehr klein.',
+        tipos: 'Farben nach Dateityp',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (${delActual} des aktuellen Ordners, ${deTotal} der Gesamtmenge)`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen: 'Was Platz belegt: liest nur Namen und Größen und ändert nichts',
       explicacion:
         'Zeigt, was auf einem Laufwerk oder in einem Ordner Platz belegt. Es liest nur Namen und Größen (nie Inhalte), folgt keinen Verknüpfungen oder Junctions und läuft in einem eigenen Prozess. Es löscht, verschiebt oder ändert nichts.',
@@ -1630,6 +1644,8 @@ export const deExtra: TextosParciales = {
         `${total} in ${archivos} Dateien und ${carpetas} Ordnern`,
       duracion: (segundos) => `Dauer: ${segundos} s.`,
       vistas: {
+        mapa: 'Karte',
+        circular: 'Kreis',
         arbol: 'Baum',
         carpetas: 'Ordner',
         archivos: 'Dateien',
@@ -1643,6 +1659,8 @@ export const deExtra: TextosParciales = {
       extensionesAyuda:
         'Die 20 Erweiterungen, die am meisten Platz belegen; der Rest kommt unter „Andere Erweiterungen“.',
       col: {
+        tipo: 'Typ',
+        uso: 'Belegung',
         nombre: 'Name',
         tamano: 'Größe',
         porcentaje: 'Vom Ganzen',

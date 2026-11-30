@@ -61,3 +61,21 @@ describe('tipoArchivo (G1b)', () => {
     expect(etiquetaCorta('')).toBe('');
   });
 });
+
+describe('colores de tipo y extensión (G1b)', () => {
+  it('cada categoría tiene un color con texto blanco a 4,5:1', async () => {
+    const { COLOR_CATEGORIA, CATEGORIAS_ARCHIVO: cats } =
+      await import('../src/renderer/utilidades/tipoArchivo');
+    const { contraste } = await import('../src/renderer/tema');
+    for (const c of cats)
+      expect(contraste('#ffffff', COLOR_CATEGORIA[c]), c).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('extensionDe saca la extensión en minúsculas y no confunde archivos ocultos', async () => {
+    const { extensionDe } = await import('../src/renderer/utilidades/tipoArchivo');
+    expect(extensionDe('Informe.FINAL.PDF')).toBe('pdf');
+    expect(extensionDe('.gitignore')).toBe('');
+    expect(extensionDe('sin')).toBe('');
+    expect(extensionDe('termina.')).toBe('');
+  });
+});

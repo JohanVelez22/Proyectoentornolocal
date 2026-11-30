@@ -56,7 +56,7 @@ const etiqueta = computed(() => etiquetaCorta(props.extension));
     data-testid="icono-archivo"
   >
     <NIcon :size="Math.round(tamano * 0.5)"><component :is="icono" /></NIcon>
-    <small v-if="etiqueta">{{ etiqueta }}</small>
+    <small v-if="etiqueta && tamano >= 40">{{ etiqueta }}</small>
   </span>
 </template>
 
@@ -76,7 +76,7 @@ const etiqueta = computed(() => etiquetaCorta(props.extension));
   line-height: 1;
 }
 .icono-archivo small {
-  font-size: max(9px, calc(var(--ia-lado) * 0.2));
+  font-size: calc(var(--ia-lado) * 0.22);
   font-weight: 700;
   letter-spacing: 0.02em;
 }

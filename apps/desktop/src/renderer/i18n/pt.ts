@@ -4904,6 +4904,20 @@ export const pt: Textos = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Cada bloco é uma pasta ou um arquivo e a sua área é proporcional ao espaço que ocupa. Clique numa pasta para entrar nela e use «Subir um nível» ou o caminho acima para voltar. As cores indicam o tipo de arquivo.',
+        subir: 'Subir um nível',
+        entrar: 'Entrar nesta pasta',
+        camino: 'Onde está',
+        sinBloques:
+          'Aqui não há nada para desenhar: a pasta está vazia ou tudo o que contém é muito pequeno.',
+        tipos: 'Cores por tipo de arquivo',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (${delActual} da pasta atual, ${deTotal} do total)`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen: 'O que ocupa espaço: só lê nomes e tamanhos, não altera nada',
       explicacion:
         'Mostra o que ocupa espaço em uma unidade ou em uma pasta. Lê apenas nomes e tamanhos (nunca o conteúdo), não segue links nem junções e trabalha em um processo separado. Não apaga, move nem altera nada.',
@@ -4922,6 +4936,8 @@ export const pt: Textos = {
         `${total} em ${archivos} arquivos e ${carpetas} pastas`,
       duracion: (segundos: string) => `Levou ${segundos} s.`,
       vistas: {
+        mapa: 'Mapa',
+        circular: 'Circular',
         arbol: 'Árvore',
         carpetas: 'Pastas',
         archivos: 'Arquivos',
@@ -4934,6 +4950,8 @@ export const pt: Textos = {
       archivosAyuda: 'Os 50 maiores arquivos.',
       extensionesAyuda: 'As 20 extensões que mais ocupam; o resto vai para “Outras extensões”.',
       col: {
+        tipo: 'Tipo',
+        uso: 'Uso do espaço',
         nombre: 'Nome',
         tamano: 'Tamanho',
         porcentaje: 'Do total',

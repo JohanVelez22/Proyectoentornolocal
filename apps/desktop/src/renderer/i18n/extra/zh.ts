@@ -1376,6 +1376,19 @@ export const zhExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          '每个方块代表一个文件夹或文件，面积与其占用的空间成正比。点击文件夹即可进入，使用“上一级”或上方的路径返回。颜色表示文件类型。',
+        subir: '上一级',
+        entrar: '进入此文件夹',
+        camino: '当前位置',
+        sinBloques: '这里没有可绘制的内容：文件夹为空，或其中的内容都很小。',
+        tipos: '按文件类型着色',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}：${tamano}（占当前文件夹的 ${delActual}，占总量的 ${deTotal}）`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen: '显示什么占用了空间：只读取名称和大小，不更改任何内容',
       explicacion:
         '显示驱动器或文件夹中什么占用了空间。它只读取名称和大小（绝不读取内容），不会跟随链接或联接点，并在单独的进程中运行。不会删除、移动或更改任何内容。',
@@ -1393,12 +1406,21 @@ export const zhExtra: TextosParciales = {
       resumen: (total, archivos, carpetas) =>
         `${total}，共 ${archivos} 个文件和 ${carpetas} 个文件夹`,
       duracion: (segundos) => `耗时 ${segundos} 秒。`,
-      vistas: { arbol: '树状', carpetas: '文件夹', archivos: '文件', extensiones: '扩展名' },
+      vistas: {
+        mapa: '地图',
+        circular: '环形',
+        arbol: '树状',
+        carpetas: '文件夹',
+        archivos: '文件',
+        extensiones: '扩展名',
+      },
       arbolAyuda: '按大小排序。仅显示占总量至少 0.5% 的文件夹和文件；其余汇总在“其他”中。',
       carpetasAyuda: '自身占用最大的 50 个文件夹：即直接包含的文件的大小，不含其子文件夹。',
       archivosAyuda: '最大的 50 个文件。',
       extensionesAyuda: '占用空间最多的 20 种扩展名；其余归入“其他扩展名”。',
       col: {
+        tipo: '类型',
+        uso: '空间占用',
         nombre: '名称',
         tamano: '大小',
         porcentaje: '占总量',

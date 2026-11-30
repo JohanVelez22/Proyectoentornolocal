@@ -1570,6 +1570,20 @@ export const plExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Każdy blok to folder lub plik, a jego powierzchnia jest proporcjonalna do zajmowanego miejsca. Kliknij folder, aby do niego wejść, a aby wrócić, użyj „W górę o jeden poziom” lub ścieżki powyżej. Kolory oznaczają typ pliku.',
+        subir: 'W górę o jeden poziom',
+        entrar: 'Wejdź do tego folderu',
+        camino: 'Gdzie jesteś',
+        sinBloques:
+          'Nie ma tu nic do narysowania: folder jest pusty albo wszystko w nim jest bardzo małe.',
+        tipos: 'Kolory według typu pliku',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (${delActual} bieżącego folderu, ${deTotal} całości)`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen:
         'Co zajmuje miejsce: odczytuje tylko nazwy i rozmiary, niczego nie zmienia',
       explicacion:
@@ -1589,6 +1603,8 @@ export const plExtra: TextosParciales = {
         `${total}; plików: ${archivos}, folderów: ${carpetas}`,
       duracion: (segundos: string) => `Zajęło ${segundos} s.`,
       vistas: {
+        mapa: 'Mapa',
+        circular: 'Kołowy',
         arbol: 'Drzewo',
         carpetas: 'Foldery',
         archivos: 'Pliki',
@@ -1602,6 +1618,8 @@ export const plExtra: TextosParciales = {
       extensionesAyuda:
         '20 rozszerzeń zajmujących najwięcej; reszta trafia do „Pozostałe rozszerzenia”.',
       col: {
+        tipo: 'Typ',
+        uso: 'Zajęte miejsce',
         nombre: 'Nazwa',
         tamano: 'Rozmiar',
         porcentaje: 'Z całości',

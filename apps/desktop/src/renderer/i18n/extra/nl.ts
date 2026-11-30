@@ -1593,6 +1593,19 @@ export const nlExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Elk blok is een map of een bestand en de oppervlakte is evenredig met de ingenomen ruimte. Klik op een map om erin te gaan en gebruik „Een niveau omhoog” of het pad erboven om terug te keren. De kleuren geven het bestandstype aan.',
+        subir: 'Een niveau omhoog',
+        entrar: 'Deze map openen',
+        camino: 'Waar u bent',
+        sinBloques: 'Hier valt niets te tekenen: de map is leeg of alles erin is erg klein.',
+        tipos: 'Kleuren per bestandstype',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (${delActual} van de huidige map, ${deTotal} van het totaal)`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen: 'Wat ruimte inneemt: leest alleen namen en groottes en wijzigt niets',
       explicacion:
         'Toont wat ruimte inneemt op een station of in een map. Leest alleen namen en groottes (nooit inhoud), volgt geen koppelingen of junctions en werkt in een apart proces. Het verwijdert, verplaatst of wijzigt niets.',
@@ -1611,6 +1624,8 @@ export const nlExtra: TextosParciales = {
         `${total} in ${archivos} bestanden en ${carpetas} mappen`,
       duracion: (segundos) => `Het duurde ${segundos} s.`,
       vistas: {
+        mapa: 'Kaart',
+        circular: 'Cirkel',
         arbol: 'Boom',
         carpetas: 'Mappen',
         archivos: 'Bestanden',
@@ -1624,6 +1639,8 @@ export const nlExtra: TextosParciales = {
       extensionesAyuda:
         'De 20 extensies die de meeste ruimte innemen; de rest gaat naar "Overige extensies".',
       col: {
+        tipo: 'Type',
+        uso: 'Gebruikte ruimte',
         nombre: 'Naam',
         tamano: 'Grootte',
         porcentaje: 'Van totaal',

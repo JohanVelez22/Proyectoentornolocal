@@ -105,3 +105,30 @@ export function puedeMiniatura(
 export function etiquetaCorta(extension: string | null | undefined): string {
   return (extension ?? '').replace(/^\./, '').toUpperCase().slice(0, 4);
 }
+
+/**
+ * Color de cada tipo (fichas de icono y gráficos de «Uso del disco»). Todos llevan texto blanco con
+ * un contraste de 4,5:1 o más.
+ */
+export const COLOR_CATEGORIA: Record<CategoriaArchivo, string> = {
+  excel: '#1d6f42',
+  word: '#2b579a',
+  powerpoint: '#b7472a',
+  pdf: '#c0392b',
+  imagen: '#7c3aed',
+  audio: '#0e7490',
+  video: '#be185d',
+  comprimido: '#a16207',
+  codigo: '#374151',
+  texto: '#4b5563',
+  ejecutable: '#1f2937',
+  basedatos: '#0f766e',
+  carpeta: '#b45309',
+  otro: '#64748b',
+};
+
+/** Extensión (sin punto, en minúsculas) de un nombre de archivo; '' si no tiene. */
+export function extensionDe(nombre: string): string {
+  const i = nombre.lastIndexOf('.');
+  return i > 0 && i < nombre.length - 1 ? nombre.slice(i + 1).toLowerCase() : '';
+}

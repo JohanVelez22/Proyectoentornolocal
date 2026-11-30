@@ -1579,6 +1579,20 @@ export const itExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Ogni blocco è una cartella o un file e la sua superficie è proporzionale allo spazio che occupa. Faccia clic su una cartella per entrarvi e usi «Su di un livello» o il percorso in alto per tornare. I colori indicano il tipo di file.',
+        subir: 'Su di un livello',
+        entrar: 'Entra in questa cartella',
+        camino: 'Dove si trova',
+        sinBloques:
+          'Qui non c’è nulla da disegnare: la cartella è vuota o tutto ciò che contiene è molto piccolo.',
+        tipos: 'Colori per tipo di file',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (${delActual} della cartella corrente, ${deTotal} del totale)`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen: 'Cosa occupa spazio: legge solo nomi e dimensioni, non modifica nulla',
       explicacion:
         "Mostra cosa occupa spazio in un'unità o in una cartella. Legge solo nomi e dimensioni (mai i contenuti), non segue collegamenti né junction e lavora in un processo separato. Non elimina, sposta né modifica nulla.",
@@ -1596,6 +1610,8 @@ export const itExtra: TextosParciales = {
       resumen: (total, archivos, carpetas) => `${total} in ${archivos} file e ${carpetas} cartelle`,
       duracion: (segundos) => `Ha richiesto ${segundos} s.`,
       vistas: {
+        mapa: 'Mappa',
+        circular: 'Circolare',
         arbol: 'Albero',
         carpetas: 'Cartelle',
         archivos: 'File',
@@ -1609,6 +1625,8 @@ export const itExtra: TextosParciales = {
       extensionesAyuda:
         'Le 20 estensioni che occupano più spazio; il resto va in «Altre estensioni».',
       col: {
+        tipo: 'Tipo',
+        uso: 'Spazio usato',
         nombre: 'Nome',
         tamano: 'Dimensione',
         porcentaje: 'Del totale',

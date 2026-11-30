@@ -5027,6 +5027,20 @@ export const fr: Textos = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Chaque bloc est un dossier ou un fichier et sa surface est proportionnelle à l’espace qu’il occupe. Cliquez sur un dossier pour y entrer, puis utilisez « Remonter d’un niveau » ou le chemin ci-dessus pour revenir. Les couleurs indiquent le type de fichier.',
+        subir: 'Remonter d’un niveau',
+        entrar: 'Entrer dans ce dossier',
+        camino: 'Chemin actuel',
+        sinBloques:
+          'Il n’y a rien à dessiner ici : le dossier est vide ou tout ce qu’il contient est très petit.',
+        tipos: 'Couleurs par type de fichier',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre} : ${tamano} (${delActual} du dossier actuel, ${deTotal} du total)`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen:
         'Ce qui occupe de l’espace : lit seulement les noms et les tailles, ne modifie rien',
       explicacion:
@@ -5046,6 +5060,8 @@ export const fr: Textos = {
         `${total} dans ${archivos} fichiers et ${carpetas} dossiers`,
       duracion: (segundos: string) => `Durée : ${segundos} s.`,
       vistas: {
+        mapa: 'Carte',
+        circular: 'Circulaire',
         arbol: 'Arborescence',
         carpetas: 'Dossiers',
         archivos: 'Fichiers',
@@ -5059,6 +5075,8 @@ export const fr: Textos = {
       extensionesAyuda:
         'Les 20 extensions qui occupent le plus ; le reste va dans « Autres extensions ».',
       col: {
+        tipo: 'Type',
+        uso: 'Espace utilisé',
         nombre: 'Nom',
         tamano: 'Taille',
         porcentaje: 'Du total',

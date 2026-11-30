@@ -11,7 +11,10 @@ import { solicitudes } from '../../composables/solicitudes';
 import { textos } from '../../i18n';
 import { formatearNumero } from '../../i18n';
 import { formatoBytes, formatoPorcentaje } from '../../utilidades/metricas';
+import { categoriaDeArchivo } from '../../utilidades/tipoArchivo';
 import EstadoVacio from '../EstadoVacio.vue';
+import IconoArchivo from '../IconoArchivo.vue';
+import MapaDisco from './MapaDisco.vue';
 import TextoLargo from '../TextoLargo.vue';
 
 /**
@@ -28,7 +31,7 @@ const analizando = ref(false);
 const cancelada = ref(false);
 const progreso = ref<ProgresoUsoDisco | null>(null);
 const analisis = ref<AnalisisDisco | null>(null);
-const vista = ref<'arbol' | 'carpetas' | 'archivos' | 'extensiones'>('arbol');
+const vista = ref<'mapa' | 'circular' | 'arbol' | 'carpetas' | 'archivos' | 'extensiones'>('mapa');
 const expandidos = reactive(new Set<number>());
 let baja: (() => void) | null = null;
 
@@ -66,7 +69,7 @@ async function correr(hacer: () => Promise<AnalisisDisco>): Promise<void> {
     analisis.value = r;
     expandidos.clear();
     expandidos.add(r.arbol.id);
-    vista.value = 'arbol';
+    vista.value = 'mapa';
   } catch (e) {
     if ((e as { codigo?: unknown } | null)?.codigo === 'disco.cancelado') cancelada.value = true;
     else
@@ -263,13 +266,22 @@ function irAVersiones(): void {
         </details>
 
         <NTabs v-model:value="vista" type="line" size="small" :aria-label="t.unidades">
+          <NTab name="mapa">{{ t.vistas.mapa }}</NTab>
+          <NTab name="circular">{{ t.vistas.circular }}</NTab>
           <NTab name="arbol">{{ t.vistas.arbol }}</NTab>
           <NTab name="carpetas">{{ t.vistas.carpetas }}</NTab>
           <NTab name="archivos">{{ t.vistas.archivos }}</NTab>
           <NTab name="extensiones">{{ t.vistas.extensiones }}</NTab>
         </NTabs>
 
-        <template v-if="vista === 'arbol'">
+        <MapaDisco
+          v-if="vista === 'mapa' || vista === 'circular'"
+          :analisis="analisis"
+          :modo="vista"
+          @abrir="abrir"
+        />
+
+        <template v-else-if="vista === 'arbol'">
           <p class="herr-tenue">{{ t.arbolAyuda }}</p>
           <ul class="tabla" role="tree">
             <li
@@ -429,8 +441,23 @@ function irAVersiones(): void {
         <template v-else>
           <p class="herr-tenue">{{ t.extensionesAyuda }}</p>
           <ul class="tabla">
+            <li class="fila ext cabecera-ext" aria-hidden="true">
+              <span>{{ t.col.tipo }}</span>
+              <span>{{ t.col.uso }}</span>
+              <span class="num">{{ t.col.porcentaje }}</span>
+              <span class="num">{{ t.col.archivos }}</span>
+              <span class="num">{{ t.col.tamano }}</span>
+            </li>
             <li v-for="x in extensiones" :key="x.ext" class="fila ext">
-              <span class="nombre">{{ x.nombre }}</span>
+              <span class="nombre">
+                <IconoArchivo
+                  v-if="x.ext !== '*'"
+                  :categoria="categoriaDeArchivo(x.ext)"
+                  :extension="x.ext"
+                  :tamano="28"
+                />
+                {{ x.nombre }}
+              </span>
               <span class="barra" role="img" :aria-label="formatoPorcentaje(pct(x.bytes))">
                 <span class="relleno" :style="{ width: `${Math.min(100, pct(x.bytes))}%` }" />
               </span>
@@ -513,6 +540,11 @@ function irAVersiones(): void {
 }
 .fila.ext {
   grid-template-columns: minmax(0, 1fr) 110px 56px 60px 76px;
+}
+.cabecera-ext {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.75;
 }
 .nombre {
   display: flex;

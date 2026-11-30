@@ -4859,6 +4859,20 @@ export const en: Textos = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Each block is a folder or a file and its area is proportional to the space it takes. Click a folder to go into it and use “Go up one level” or the path above to come back. Colors show the file type.',
+        subir: 'Go up one level',
+        entrar: 'Open this folder',
+        camino: 'Where you are',
+        sinBloques:
+          'There is nothing to draw here: the folder is empty or everything in it is very small.',
+        tipos: 'Colors by file type',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (${delActual} of the current folder, ${deTotal} of the total)`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen: 'What takes up space: it only reads names and sizes and changes nothing',
       explicacion:
         'Shows what takes up space on a drive or in a folder. It only reads names and sizes (never contents), does not follow links or junctions and works in a separate process. It does not delete, move or change anything.',
@@ -4877,6 +4891,8 @@ export const en: Textos = {
         `${total} in ${archivos} files and ${carpetas} folders`,
       duracion: (segundos: string) => `It took ${segundos} s.`,
       vistas: {
+        mapa: 'Map',
+        circular: 'Circular',
         arbol: 'Tree',
         carpetas: 'Folders',
         archivos: 'Files',
@@ -4890,6 +4906,8 @@ export const en: Textos = {
       extensionesAyuda:
         'The 20 extensions that take up the most; the rest go to “Other extensions”.',
       col: {
+        tipo: 'Type',
+        uso: 'Space used',
         nombre: 'Name',
         tamano: 'Size',
         porcentaje: 'Of total',

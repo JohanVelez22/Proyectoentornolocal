@@ -1494,6 +1494,20 @@ export const koExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          '각 블록은 폴더 또는 파일이며 면적은 차지하는 공간에 비례합니다. 폴더를 누르면 안으로 들어가고, 돌아가려면 “한 단계 위로”나 위의 경로를 사용하세요. 색은 파일 형식을 나타냅니다.',
+        subir: '한 단계 위로',
+        entrar: '이 폴더로 들어가기',
+        camino: '현재 위치',
+        sinBloques:
+          '여기에는 그릴 내용이 없습니다. 폴더가 비어 있거나 안의 항목이 모두 매우 작습니다.',
+        tipos: '파일 형식별 색',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (현재 폴더의 ${delActual}, 전체의 ${deTotal})`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen:
         '무엇이 공간을 차지하는지 보여 줍니다. 이름과 크기만 읽고 아무것도 바꾸지 않습니다',
       explicacion:
@@ -1510,7 +1524,14 @@ export const koExtra: TextosParciales = {
       cancelado: '분석이 취소되었습니다.',
       resumen: (total, archivos, carpetas) => `${total}(파일 ${archivos}개, 폴더 ${carpetas}개)`,
       duracion: (segundos) => `${segundos}초 걸렸습니다.`,
-      vistas: { arbol: '트리', carpetas: '폴더', archivos: '파일', extensiones: '확장자' },
+      vistas: {
+        mapa: '지도',
+        circular: '원형',
+        arbol: '트리',
+        carpetas: '폴더',
+        archivos: '파일',
+        extensiones: '확장자',
+      },
       arbolAyuda:
         '크기순으로 정렬되어 있습니다. 전체의 0.5% 이상을 차지하는 폴더와 파일만 표시하며, 나머지는 "기타"에 합산됩니다.',
       carpetasAyuda:
@@ -1519,6 +1540,8 @@ export const koExtra: TextosParciales = {
       extensionesAyuda:
         '공간을 가장 많이 차지하는 확장자 20개이며, 나머지는 "기타 확장자"에 포함됩니다.',
       col: {
+        tipo: '형식',
+        uso: '사용량',
         nombre: '이름',
         tamano: '크기',
         porcentaje: '전체 대비',

@@ -1536,6 +1536,20 @@ export const jaExtra: TextosParciales = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          '各ブロックはフォルダーまたはファイルで、面積は使用量に比例します。フォルダーをクリックすると中に入れます。戻るには「1 つ上へ」または上のパスを使ってください。色はファイルの種類を示します。',
+        subir: '1 つ上へ',
+        entrar: 'このフォルダーに入る',
+        camino: '現在の場所',
+        sinBloques:
+          'ここには描画するものがありません。フォルダーが空か、中身がすべて非常に小さいです。',
+        tipos: 'ファイルの種類ごとの色',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano}（現在のフォルダーの ${delActual}、全体の ${deTotal}）`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen: '何が容量を使っているか。名前とサイズを読み取るだけで、何も変更しません',
       explicacion:
         'ドライブやフォルダーで容量を使っているものを表示します。読み取るのは名前とサイズのみ（内容は読み取りません）で、リンクやジャンクションは辿らず、別のプロセスで動作します。何も削除、移動、変更しません。',
@@ -1554,6 +1568,8 @@ export const jaExtra: TextosParciales = {
         `${total}（${archivos} 個のファイルと ${carpetas} 個のフォルダー）`,
       duracion: (segundos) => `${segundos} 秒かかりました。`,
       vistas: {
+        mapa: 'マップ',
+        circular: '円形',
         arbol: 'ツリー',
         carpetas: 'フォルダー',
         archivos: 'ファイル',
@@ -1567,6 +1583,8 @@ export const jaExtra: TextosParciales = {
       extensionesAyuda:
         '容量を多く使っている上位 20 個の拡張子です。残りは「その他の拡張子」にまとめます。',
       col: {
+        tipo: '種類',
+        uso: '使用量',
         nombre: '名前',
         tamano: 'サイズ',
         porcentaje: '全体に占める割合',

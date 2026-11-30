@@ -4889,6 +4889,20 @@ export const es = {
       },
     },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Cada bloque es una carpeta o un archivo y su superficie es proporcional a lo que ocupa. Pulse una carpeta para entrar en ella y use «Subir un nivel» o la ruta de arriba para volver. Los colores indican el tipo de archivo.',
+        subir: 'Subir un nivel',
+        entrar: 'Entrar en esta carpeta',
+        camino: 'Dónde está',
+        sinBloques:
+          'Aquí no hay nada que dibujar: la carpeta está vacía o todo lo que contiene pesa muy poco.',
+        tipos: 'Colores por tipo de archivo',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre}: ${tamano} (${delActual} de la carpeta actual, ${deTotal} del total)`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
       explicacionResumen: 'Qué ocupa espacio: solo lee nombres y tamaños, no cambia nada',
       explicacion:
         'Muestra qué ocupa espacio en una unidad o en una carpeta. Solo lee nombres y tamaños (nunca el contenido), no sigue enlaces ni uniones y trabaja en un proceso aparte. No borra, mueve ni cambia nada.',
@@ -4907,6 +4921,8 @@ export const es = {
         `${total} en ${archivos} archivos y ${carpetas} carpetas`,
       duracion: (segundos: string) => `Tardó ${segundos} s.`,
       vistas: {
+        mapa: 'Mapa',
+        circular: 'Circular',
         arbol: 'Árbol',
         carpetas: 'Carpetas',
         archivos: 'Archivos',
@@ -4919,6 +4935,8 @@ export const es = {
       archivosAyuda: 'Los 50 archivos más grandes.',
       extensionesAyuda: 'Las 20 extensiones que más ocupan; el resto va a «Otras extensiones».',
       col: {
+        tipo: 'Tipo',
+        uso: 'Uso del espacio',
         nombre: 'Nombre',
         tamano: 'Tamaño',
         porcentaje: 'Del total',
