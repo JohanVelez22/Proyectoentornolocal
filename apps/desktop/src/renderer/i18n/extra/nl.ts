@@ -2508,6 +2508,9 @@ export const nlExtra: TextosParciales = {
       'Nooit aangeraakt: gegevens, back-ups, projecten, databases of .env-bestanden. Koppelingen worden niet gevolgd en er wordt niets buiten de paden in deze lijst aangeraakt.',
   },
   preferencias: {
+    efectoCristal: 'Glaseffect',
+    efectoCristalAyuda:
+      'Een zachte kleurverloopachtergrond en doorschijnende vlakken die wat erachter zit vervagen. Het effect schakelt zichzelf uit als uw computer om minder transparantie vraagt.',
     traduccionParcial: 'Gedeeltelijke vertaling',
     idiomas: {
       vi: 'Tiếng Việt',

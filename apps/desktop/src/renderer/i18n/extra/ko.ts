@@ -2366,6 +2366,9 @@ export const koExtra: TextosParciales = {
       '데이터, 백업, 프로젝트, 데이터베이스, .env 파일은 절대 건드리지 않습니다. 링크를 따라가지 않으며, 이 목록의 경로 밖은 건드리지 않습니다.',
   },
   preferencias: {
+    efectoCristal: '유리 효과',
+    efectoCristalAyuda:
+      '부드러운 그라데이션 배경과 뒤쪽을 흐리게 하는 반투명 표면입니다. 컴퓨터에서 투명도 줄이기를 요청하면 자동으로 꺼집니다.',
     traduccionParcial: '부분 번역',
     idiomas: {
       vi: 'Tiếng Việt',

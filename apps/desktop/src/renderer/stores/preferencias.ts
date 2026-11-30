@@ -25,6 +25,8 @@ export const usePreferencias = defineStore('preferencias', () => {
   const seccionesAvanzadas = ref(false);
   /** Animación del logo al abrir la aplicación (D56). */
   const animacionInicio = ref(true);
+  /** Efecto de cristal: degradado de fondo y superficies translúcidas (G1b). */
+  const efectoCristal = ref(true);
   const cargado = ref(false);
 
   function aplicar(p: PreferenciasUi): void {
@@ -34,6 +36,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     avisoCostoAgentes.value = p.avisoCostoAgentes;
     seccionesAvanzadas.value = p.seccionesAvanzadas === true;
     animacionInicio.value = p.animacionInicio !== false;
+    efectoCristal.value = p.efectoCristal !== false;
     if (p.idioma) cambiarIdioma(p.idioma);
   }
 
@@ -54,6 +57,7 @@ export const usePreferencias = defineStore('preferencias', () => {
       avisoCostoAgentes: avisoCostoAgentes.value,
       seccionesAvanzadas: seccionesAvanzadas.value,
       animacionInicio: animacionInicio.value,
+      efectoCristal: efectoCristal.value,
     };
     aplicar({ ...previo, ...cambios });
     try {
@@ -72,6 +76,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     avisoCostoAgentes,
     seccionesAvanzadas,
     animacionInicio,
+    efectoCristal,
     cargado,
     cargar,
     guardar,
@@ -81,6 +86,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     marcarAsistenteVisto: () => guardar({ asistenteVisto: true }),
     cambiarSeccionesAvanzadas: (v: boolean) => guardar({ seccionesAvanzadas: v }),
     cambiarAnimacionInicio: (v: boolean) => guardar({ animacionInicio: v }),
+    cambiarEfectoCristal: (v: boolean) => guardar({ efectoCristal: v }),
     marcarAvisoCostoAgentes: () => guardar({ avisoCostoAgentes: true }),
   };
 });

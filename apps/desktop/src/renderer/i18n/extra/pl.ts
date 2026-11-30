@@ -2486,6 +2486,9 @@ export const plExtra: TextosParciales = {
       'Nigdy nie są ruszane: dane, kopie zapasowe, projekty, bazy danych ani pliki .env. Dowiązania nie są śledzone i nic poza ścieżkami z tej listy nie jest ruszane.',
   },
   preferencias: {
+    efectoCristal: 'Efekt szkła',
+    efectoCristalAyuda:
+      'Tło z łagodnym gradientem i półprzezroczyste powierzchnie rozmywające to, co za nimi. Wyłącza się samo, jeśli komputer prosi o mniejszą przezroczystość.',
     traduccionParcial: 'Tłumaczenie częściowe',
     idiomas: {
       vi: 'Tiếng Việt',

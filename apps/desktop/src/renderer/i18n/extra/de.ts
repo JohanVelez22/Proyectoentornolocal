@@ -2533,6 +2533,9 @@ export const deExtra: TextosParciales = {
       'Nie angetastet: Daten, Sicherungen, Projekte, Datenbanken oder .env-Dateien. Verknüpfungen werden nicht verfolgt, und nichts außerhalb der Pfade dieser Liste wird berührt.',
   },
   preferencias: {
+    efectoCristal: 'Glaseffekt',
+    efectoCristalAyuda:
+      'Ein weicher Farbverlauf als Hintergrund und durchscheinende Flächen, die das Dahinterliegende weichzeichnen. Er schaltet sich selbst ab, wenn Ihr Computer weniger Transparenz verlangt.',
     traduccionParcial: 'Teilweise übersetzt',
     idiomas: {
       vi: 'Tiếng Việt',

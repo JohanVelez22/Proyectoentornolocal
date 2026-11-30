@@ -2405,6 +2405,9 @@ export const trExtra: TextosParciales = {
       'Asla dokunulmaz: veriler, yedekler, projeler, veritabanları veya .env dosyaları. Bağlantılar izlenmez ve bu listedeki yolların dışındaki hiçbir şeye dokunulmaz.',
   },
   preferencias: {
+    efectoCristal: 'Cam efekti',
+    efectoCristalAyuda:
+      'Yumuşak degradeli bir arka plan ve arkasındakini bulanıklaştıran yarı saydam yüzeyler. Bilgisayarınız daha az saydamlık isterse kendiliğinden kapanır.',
     traduccionParcial: 'Kısmi çeviri',
     idiomas: {
       vi: 'Tiếng Việt',

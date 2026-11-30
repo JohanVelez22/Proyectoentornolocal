@@ -90,6 +90,7 @@ describe('Almacen', () => {
       avisoCostoAgentes: false,
       seccionesAvanzadas: false,
       animacionInicio: true,
+      efectoCristal: true,
     });
     const archivos = await readdir(join(rutas.config(), '..'));
     expect(archivos.some((f) => f.startsWith('config.corrupto'))).toBe(false);
@@ -112,6 +113,7 @@ describe('Almacen', () => {
       avisoCostoAgentes: false,
       seccionesAvanzadas: false,
       animacionInicio: true,
+      efectoCristal: true,
     });
     await writeFile(rutas.config(), JSON.stringify({ ui: 'texto', https: { puerto: 8443 } }));
     const d = await new Almacen(rutas).leer();
@@ -134,6 +136,17 @@ describe('Almacen', () => {
     await writeFile(rutas.config(), JSON.stringify({ ui: { animacionInicio: 'no' } }));
     d = await new Almacen(rutas).leer();
     expect(d.ui.animacionInicio).toBe(true);
+  });
+  it('efectoCristal (G1b): una `ui` anterior sin el campo la recibe activada; false se conserva y un valor raro vuelve a activada', async () => {
+    await writeFile(rutas.config(), JSON.stringify({ ui: { tema: 'claro' } }));
+    let d = await new Almacen(rutas).leer();
+    expect(d.ui.efectoCristal).toBe(true);
+    await writeFile(rutas.config(), JSON.stringify({ ui: { efectoCristal: false } }));
+    d = await new Almacen(rutas).leer();
+    expect(d.ui.efectoCristal).toBe(false);
+    await writeFile(rutas.config(), JSON.stringify({ ui: { efectoCristal: 'no' } }));
+    d = await new Almacen(rutas).leer();
+    expect(d.ui.efectoCristal).toBe(true);
   });
   it('JSON corrupto se renombra y devuelve la config por defecto', async () => {
     await writeFile(rutas.config(), '{no es json');

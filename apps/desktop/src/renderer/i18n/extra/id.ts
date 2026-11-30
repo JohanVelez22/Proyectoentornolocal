@@ -2406,6 +2406,9 @@ export const idExtra: TextosParciales = {
       'Tidak pernah disentuh: data, cadangan, proyek, basis data, atau berkas .env. Tautan tidak diikuti dan tidak ada yang di luar jalur dalam daftar ini yang disentuh.',
   },
   preferencias: {
+    efectoCristal: 'Efek kaca',
+    efectoCristalAyuda:
+      'Latar dengan gradasi lembut dan permukaan tembus pandang yang mengaburkan apa yang ada di belakangnya. Efek ini mati sendiri jika komputer Anda meminta transparansi lebih sedikit.',
     traduccionParcial: 'Terjemahan sebagian',
     idiomas: {
       vi: 'Tiếng Việt',

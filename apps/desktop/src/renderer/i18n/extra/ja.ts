@@ -2433,6 +2433,9 @@ export const jaExtra: TextosParciales = {
       'データ、バックアップ、プロジェクト、データベース、.env ファイルには一切触れません。リンクは辿らず、この一覧のパス以外にも触れません。',
   },
   preferencias: {
+    efectoCristal: 'ガラス効果',
+    efectoCristalAyuda:
+      'やわらかなグラデーションの背景と、背後をぼかす半透明の面です。お使いのパソコンが透明度の低減を求める場合は、自動的にオフになります。',
     traduccionParcial: '一部翻訳',
     idiomas: {
       vi: 'Tiếng Việt',

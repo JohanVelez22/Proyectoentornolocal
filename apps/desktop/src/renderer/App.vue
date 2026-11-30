@@ -52,16 +52,26 @@ import {
   elGR,
   zhCN,
 } from 'naive-ui';
-import { computed, watchEffect } from 'vue';
+import { computed, ref, watchEffect } from 'vue';
 import Marco from './componentes/Marco.vue';
 import { idioma, textos } from './i18n';
 import { esOscuro, usePreferencias } from './stores/preferencias';
-import { mezclar, primarioDe, temaDe, textoSobre } from './tema';
+import { cristalEfectivo, mezclar, primarioDe, temaDe, textoSobre } from './tema';
 
 const preferencias = usePreferencias();
 const osTheme = useOsTheme();
 const oscuro = computed(() => esOscuro(preferencias.tema, osTheme.value === 'dark'));
-const ajustesTema = computed(() => temaDe(oscuro.value, preferencias.acento));
+/** El equipo sabe difuminar el fondo y no pide menos transparencia (se vigila en vivo). */
+const soportaDifuminado =
+  typeof CSS !== 'undefined' && CSS.supports('backdrop-filter', 'blur(1px)');
+const consultaTransparencia =
+  typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-transparency: reduce)') : null;
+const reducirTransparencia = ref(consultaTransparencia?.matches === true);
+consultaTransparencia?.addEventListener('change', (e) => (reducirTransparencia.value = e.matches));
+const cristal = computed(() =>
+  cristalEfectivo(preferencias.efectoCristal, soportaDifuminado, reducirTransparencia.value),
+);
+const ajustesTema = computed(() => temaDe(oscuro.value, preferencias.acento, cristal.value));
 const LOCALES_NAIVE = {
   es: [esAR, dateEsAR],
   en: [enUS, dateEnUS],
@@ -113,6 +123,7 @@ watchEffect(() => {
   raiz.setProperty('--acento-claro', mezclar(p, 0.15));
   raiz.setProperty('--acento-oscuro', mezclar(p, -0.2));
   document.documentElement.dataset['tema'] = oscuro.value ? 'oscuro' : 'claro';
+  document.documentElement.dataset['cristal'] = cristal.value ? 'si' : 'no';
 });
 </script>
 

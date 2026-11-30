@@ -14,7 +14,7 @@ afterEach(() => {
 function montar(props: Record<string, unknown>): HTMLElement {
   const el = document.createElement('div');
   document.body.appendChild(el);
-  const app = createApp({ render: () => h(IconoArchivo, props) });
+  const app = createApp({ render: () => h(IconoArchivo, props as never) });
   app.mount(el);
   montados.push({ app, el });
   return el;

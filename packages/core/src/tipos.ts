@@ -477,6 +477,11 @@ export const PreferenciasUiSchema = z
      * anterior sin el campo la recibe activada (el valor por defecto es la migración).
      */
     animacionInicio: z.boolean().default(true).catch(true),
+    /**
+     * Efecto de cristal (G1b): fondo con degradado suave y superficies translúcidas. Activado por
+     * defecto; la interfaz lo desactiva sola si el equipo pide menos transparencia.
+     */
+    efectoCristal: z.boolean().default(true).catch(true),
   })
   .prefault({});
 export type PreferenciasUi = z.infer<typeof PreferenciasUiSchema>;
@@ -490,6 +495,7 @@ export const CambiosPreferenciasUiSchema = z.strictObject({
   avisoCostoAgentes: z.boolean().optional(),
   seccionesAvanzadas: z.boolean().optional(),
   animacionInicio: z.boolean().optional(),
+  efectoCristal: z.boolean().optional(),
 });
 export type CambiosPreferenciasUi = z.infer<typeof CambiosPreferenciasUiSchema>;
 

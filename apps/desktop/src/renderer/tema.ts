@@ -116,8 +116,33 @@ export function primarioDe(acento: string | null, oscuro: boolean): string {
   return oscuro ? mezclar(acento!, 0.35) : acento!;
 }
 
-/** Ajustes del tema de Naive UI para el modo y el acento dados. */
-export function temaDe(oscuro: boolean, acento: string | null): GlobalThemeOverrides {
+/**
+ * Efecto de cristal (G1b): paradas del degradado de fondo en cada tema. Son las mismas de
+ * `estilos.css`; una prueba comprueba que coinciden y que el texto sigue en AA sobre cada una.
+ */
+export const FONDO_CRISTAL = {
+  claro: ['#f8f9fc', '#f4f6fc', '#f7f5fc'],
+  oscuro: ['#0f1016', '#14162a', '#1a1530'],
+} as const;
+
+/**
+ * ¿Se pinta el cristal? Solo si el usuario lo tiene activado, el equipo sabe difuminar el fondo
+ * (`backdrop-filter`) y no ha pedido reducir la transparencia: si no, superficies sólidas.
+ */
+export function cristalEfectivo(
+  preferencia: boolean,
+  soportaDifuminado: boolean,
+  reducirTransparencia: boolean,
+): boolean {
+  return preferencia && soportaDifuminado && !reducirTransparencia;
+}
+
+/** Ajustes del tema de Naive UI para el modo, el acento y el efecto de cristal dados. */
+export function temaDe(
+  oscuro: boolean,
+  acento: string | null,
+  cristal = false,
+): GlobalThemeOverrides {
   const p = primarioDe(acento, oscuro);
   const primarios = {
     primaryColor: p,
@@ -157,12 +182,18 @@ export function temaDe(oscuro: boolean, acento: string | null): GlobalThemeOverr
         colorOpacitySecondaryPressed: '0.15',
       },
       Empty: { textColor: 'rgba(255, 255, 255, 0.66)' },
-      Layout: { siderColor: '#17181d', headerColor: '#121317', color: '#121317' },
+      Layout: cristal
+        ? {
+            siderColor: 'rgba(22, 23, 30, 0.58)',
+            headerColor: 'rgba(18, 19, 26, 0.5)',
+            color: 'transparent',
+          }
+        : { siderColor: '#17181d', headerColor: '#121317', color: '#121317' },
       Card: {
         ...objetivosDeClic.Card,
-        color: '#1a1b21',
-        borderColor: '#2a2c34',
-        actionColor: '#15161b',
+        color: cristal ? 'rgba(30, 32, 44, 0.55)' : '#1a1b21',
+        borderColor: cristal ? 'rgba(255, 255, 255, 0.1)' : '#2a2c34',
+        actionColor: cristal ? 'rgba(10, 11, 16, 0.3)' : '#15161b',
       },
       // Superficies elevadas (D54b C2): cajones, diálogos y menús flotantes parten del mismo fondo
       // que las tarjetas, un poco más claro, en vez del gris de Naive UI (#2c2c32 y #48484e).
@@ -210,8 +241,18 @@ export function temaDe(oscuro: boolean, acento: string | null): GlobalThemeOverr
       colorOpacitySecondaryPressed: '0.13',
     },
     Empty: { textColor: '#59606a' },
-    Layout: { siderColor: '#fbfbfc', headerColor: '#f5f6f8', color: '#f5f6f8' },
-    Card: { ...objetivosDeClic.Card, borderColor: '#e6e8ec' },
+    Layout: cristal
+      ? {
+          siderColor: 'rgba(255, 255, 255, 0.55)',
+          headerColor: 'rgba(255, 255, 255, 0.45)',
+          color: 'transparent',
+        }
+      : { siderColor: '#fbfbfc', headerColor: '#f5f6f8', color: '#f5f6f8' },
+    Card: {
+      ...objetivosDeClic.Card,
+      ...(cristal ? { color: 'rgba(255, 255, 255, 0.66)' } : {}),
+      borderColor: cristal ? 'rgba(255, 255, 255, 0.85)' : '#e6e8ec',
+    },
     Drawer: objetivosDeClic.Drawer,
     Dialog: objetivosDeClic.Dialog,
     Switch: objetivosDeClic.Switch,

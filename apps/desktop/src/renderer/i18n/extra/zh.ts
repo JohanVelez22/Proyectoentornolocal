@@ -2203,6 +2203,9 @@ export const zhExtra: TextosParciales = {
       '绝不会触及：数据、备份、项目、数据库或 .env 文件。不会跟随链接，也不会触及此列表所列路径之外的任何内容。',
   },
   preferencias: {
+    efectoCristal: '玻璃效果',
+    efectoCristalAyuda:
+      '柔和的渐变背景和半透明表面，会模糊其后方的内容。如果您的电脑要求减少透明度，该效果会自动关闭。',
     traduccionParcial: '部分翻译',
     idiomas: {
       vi: 'Tiếng Việt',

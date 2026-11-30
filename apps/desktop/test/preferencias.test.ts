@@ -139,6 +139,29 @@ describe('animación de inicio', () => {
   });
 });
 
+describe('efecto de cristal (G1b)', () => {
+  it('está activado por defecto, se apaga al instante y se guarda', async () => {
+    const api = apiFalsa({ tema: 'sistema', idioma: 'es', acento: null, asistenteVisto: true });
+    const p = usePreferencias();
+    expect(p.efectoCristal).toBe(true);
+    await p.cargar();
+    expect(p.efectoCristal).toBe(true);
+    const promesa = p.cambiarEfectoCristal(false);
+    expect(p.efectoCristal).toBe(false);
+    await promesa;
+    expect(api.preferencias.guardar).toHaveBeenCalledWith({ efectoCristal: false });
+  });
+
+  it('si guardar falla vuelve a activarse', async () => {
+    const api = apiFalsa({ tema: 'sistema', idioma: 'es', acento: null, asistenteVisto: true });
+    const p = usePreferencias();
+    await p.cargar();
+    api.preferencias.guardar.mockRejectedValueOnce(new Error('disco lleno'));
+    await expect(p.cambiarEfectoCristal(false)).rejects.toThrow('disco lleno');
+    expect(p.efectoCristal).toBe(true);
+  });
+});
+
 describe('tema y acento', () => {
   it('el acento por defecto es el índigo de siempre en ambos modos', () => {
     expect(primarioDe(null, false)).toBe('#4f5bd5');

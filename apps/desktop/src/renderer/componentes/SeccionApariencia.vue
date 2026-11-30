@@ -33,6 +33,14 @@ async function cambiarAnimacion(v: boolean): Promise<void> {
   }
 }
 
+async function cambiarCristal(v: boolean): Promise<void> {
+  try {
+    await preferencias.cambiarEfectoCristal(v);
+  } catch (e) {
+    notification.error({ title: t.errorGuardar, content: mensajeDeError(e), duration: 6000 });
+  }
+}
+
 /** Acento elegido: el de la tabla, o null si es un color propio puesto a mano. */
 const actual = computed(() => acentoDe(preferencias.acento));
 
@@ -83,6 +91,18 @@ async function elegirAcento(claro: string): Promise<void> {
           </div>
         </NFormItem>
       </NForm>
+      <div class="asistente">
+        <div>
+          <strong id="etiqueta-cristal">{{ t.efectoCristal }}</strong>
+          <small class="ayuda">{{ t.efectoCristalAyuda }}</small>
+        </div>
+        <NSwitch
+          :value="preferencias.efectoCristal"
+          aria-labelledby="etiqueta-cristal"
+          data-efecto-cristal-interruptor
+          @update:value="cambiarCristal"
+        />
+      </div>
       <div class="asistente">
         <div>
           <strong id="etiqueta-avanzadas">{{ t.avanzadas }}</strong>

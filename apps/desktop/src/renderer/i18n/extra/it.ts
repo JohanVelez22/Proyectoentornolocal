@@ -2492,6 +2492,9 @@ export const itExtra: TextosParciales = {
       'Mai toccati: dati, backup, progetti, database o file .env. I collegamenti non vengono seguiti e non viene toccato nulla al di fuori dei percorsi di questo elenco.',
   },
   preferencias: {
+    efectoCristal: 'Effetto vetro',
+    efectoCristalAyuda:
+      "Sfondo con un gradiente morbido e superfici traslucide che sfocano ciò che c'è dietro. Si disattiva da solo se il computer richiede meno trasparenza.",
     traduccionParcial: 'Traduzione parziale',
     idiomas: {
       vi: 'Tiếng Việt',

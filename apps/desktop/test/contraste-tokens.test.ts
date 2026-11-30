@@ -1,7 +1,15 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ACENTOS, contraste, primarioDe, textoSobre } from '../src/renderer/tema';
+import {
+  ACENTOS,
+  contraste,
+  cristalEfectivo,
+  FONDO_CRISTAL,
+  primarioDe,
+  temaDe,
+  textoSobre,
+} from '../src/renderer/tema';
 
 /**
  * Contraste AA de los tokens de color de `estilos.css` en claro y oscuro (F2): texto normal
@@ -23,11 +31,11 @@ const tokensTexto = (b: string): Record<string, string> =>
 const TEMAS = {
   claro: {
     tokens: tokensTexto(bloque(':root {\n  --texto-ok')),
-    fondos: ['#f5f6f8', '#ffffff', '#fbfbfc'],
+    fondos: ['#f5f6f8', '#ffffff', '#fbfbfc', ...FONDO_CRISTAL.claro],
   },
   oscuro: {
     tokens: tokensTexto(bloque(":root[data-tema='oscuro'] {\n  --texto-ok")),
-    fondos: ['#121317', '#1a1b21', '#2a2c34'],
+    fondos: ['#121317', '#1a1b21', '#2a2c34', ...FONDO_CRISTAL.oscuro],
   },
 };
 
@@ -82,5 +90,31 @@ describe('contraste AA de los tokens de color (F2)', () => {
       }
     }
     expect(sueltos).toEqual([]);
+  });
+});
+
+describe('efecto de cristal (G1b)', () => {
+  it('las paradas del degradado de tema.ts son las de estilos.css', () => {
+    const claro = bloque(":root[data-cristal='si'] body {");
+    const oscuro = bloque(":root[data-cristal='si'][data-tema='oscuro'] body {");
+    for (const c of FONDO_CRISTAL.claro) expect(claro).toContain(c);
+    for (const c of FONDO_CRISTAL.oscuro) expect(oscuro).toContain(c);
+  });
+
+  it('solo se pinta con la preferencia, soporte de difuminado y sin pedir menos transparencia', () => {
+    expect(cristalEfectivo(true, true, false)).toBe(true);
+    expect(cristalEfectivo(false, true, false)).toBe(false);
+    expect(cristalEfectivo(true, false, false)).toBe(false);
+    expect(cristalEfectivo(true, true, true)).toBe(false);
+  });
+
+  it('con cristal las superficies de Naive son translúcidas y sin él son sólidas', () => {
+    for (const oscuro of [false, true]) {
+      const con = temaDe(oscuro, null, true);
+      const sin = temaDe(oscuro, null, false);
+      expect(String(con.Layout?.['color'])).toBe('transparent');
+      expect(String(con.Card?.['color'])).toMatch(/^rgba\(/);
+      expect(String(sin.Layout?.['color'])).toMatch(/^#/);
+    }
   });
 });

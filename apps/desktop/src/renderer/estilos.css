@@ -106,6 +106,32 @@ body {
   --texto-peligro: #fca5a5;
 }
 
+/*
+ * Efecto de cristal (G1b): fondo con degradado suave y superficies translúcidas que difuminan lo
+ * que hay detrás, como el cristal líquido de Apple. Solo con data-cristal='si' (App.vue lo pone
+ * si la preferencia está activa, el equipo soporta backdrop-filter y no pide menos transparencia);
+ * sin él, todo es sólido. Las paradas del degradado están en FONDO_CRISTAL (tema.ts); el texto
+ * conserva AA sobre cada una (prueba contraste-tokens).
+ */
+:root[data-cristal='si'] body {
+  background: linear-gradient(135deg, #f8f9fc 0%, #f4f6fc 50%, #f7f5fc 100%) fixed;
+}
+:root[data-cristal='si'][data-tema='oscuro'] body {
+  background: linear-gradient(135deg, #0f1016 0%, #14162a 50%, #1a1530 100%) fixed;
+}
+:root[data-cristal='si'] .n-layout-sider,
+:root[data-cristal='si'] .n-layout-header,
+:root[data-cristal='si'] .n-card:not(.n-modal) {
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+:root[data-cristal='si'] .n-card:not(.n-modal) {
+  box-shadow: 0 4px 18px rgba(31, 38, 80, 0.08);
+}
+:root[data-cristal='si'][data-tema='oscuro'] .n-card:not(.n-modal) {
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
 /* Barra de desplazamiento discreta en ambos temas. */
 ::-webkit-scrollbar {
   width: 10px;
