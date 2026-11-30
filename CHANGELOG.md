@@ -11,7 +11,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Entorno local completo en Windows: Nginx, varias versiones de PHP, sitios `.test` con HTTPS propio, túneles de Cloudflare y archivo hosts con bloque propio.
 - Bases de datos (MySQL, MariaDB, PostgreSQL con pgvector, Redis y MongoDB), respaldos, restauración y Adminer.
 - Proyectos con receta de preparación, procesos y tareas, Git, variables `.env` y plantillas.
-- Herramientas locales: conversor de documentos, editor de código, diferencias de carpetas, búsqueda, captura de pantalla, cliente HTTP, Oh My Posh guiado y más.
+- Herramientas locales: conversor de documentos, editor de código, diferencias de carpetas, búsqueda, captura de pantalla, imagen a texto (OCR) y voz a texto con motores opcionales, cliente HTTP, Oh My Posh guiado y más.
 - IA local con Ollama y proveedores en la nube con claves guardadas cifradas; asistente que nunca ejecuta nada reservado sin su confirmación.
 - Doctor de problemas, salud de discos, medidor de red y avisos.
 - 16 idiomas completos.
