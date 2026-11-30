@@ -7,7 +7,7 @@ import type { PlataformaCompleta } from '../plataforma/tipos';
 import { escanearRango, PLAZO_PING_ESCANEO_MS, type RelojEscaneo } from './escaneo';
 import { fabricantePorMac } from './fabricante';
 import { nombreMdns, nombreNetbios } from './nombres';
-import { enRango, esPrivadaRfc1918, rangoDeEscaneo } from './rfc1918';
+import { enRango, esPrivadaRfc1918, rangoDeEscaneo, type RangoEscaneo } from './rfc1918';
 import { nombreDeRecursoValido, rutaUncRecurso, validarIpPrivada } from './validacion';
 import {
   medirVelocidad,
@@ -281,7 +281,16 @@ export class MiRed {
     activo: AdaptadorRed | null,
   ): EquipoRed[] {
     const propia = activo?.ip ?? null;
-    const puerta = activo?.puerta ?? null;
+    // La puerta solo cuenta si está en la red de este adaptador: si no, ni se lista ni se consulta.
+    let puerta: string | null = null;
+    if (activo?.puerta !== undefined) {
+      try {
+        if (enRango(rangoDeEscaneo(activo.ip, activo.prefijo), activo.puerta))
+          puerta = activo.puerta;
+      } catch {
+        puerta = null;
+      }
+    }
     const nuevo = (ip: string, mac: string | null, ms: number | null): EquipoRed => {
       const previo = this.ultimosEquipos.get(ip);
       return {
@@ -445,10 +454,13 @@ export class MiRed {
         },
         alAvanzar: (hechos, total) => this.deps.alEscaneo?.({ hechos, total }),
       });
-      const vecinos = (await this.deps.plataforma.vecinosRed()) ?? [];
+      const todos = (await this.deps.plataforma.vecinosRed()) ?? [];
+      // Solo la tabla ARP de la interfaz escaneada y de la /24 escaneada: lo demás (otra interfaz,
+      // una VPN, otra subred) ni se lista ni recibe consultas de nombre.
+      const vecinos = todos.filter((v) => v.indice === a.indice && enRango(rango, v.ip));
       const ms = new Map(r.vivos.map((v) => [v.ip, v.ms as number | null]));
       let equipos = this.armarEquipos(vecinos, ms, a);
-      if (!r.cancelado) equipos = await this.conNombres(equipos, ctl.signal);
+      if (!r.cancelado) equipos = await this.conNombres(equipos, rango, ctl.signal);
       this.recordar(equipos);
       return {
         cancelado: r.cancelado,
@@ -467,7 +479,11 @@ export class MiRed {
    * mDNS, de uno en uno y cada uno con su plazo corto. Quien ya traía nombre (este equipo) no se
    * consulta; un nombre que falla o no llega se queda en null.
    */
-  private async conNombres(equipos: EquipoRed[], senal: AbortSignal): Promise<EquipoRed[]> {
+  private async conNombres(
+    equipos: EquipoRed[],
+    rango: RangoEscaneo,
+    senal: AbortSignal,
+  ): Promise<EquipoRed[]> {
     const fuentes: [OrigenNombre, NombreInverso][] = [
       ['dns', this.deps.nombreInverso ?? nombreInversoDelSistema],
       ['netbios', this.deps.nombreNetbios ?? ((ip, s) => nombreNetbios(ip, undefined, s))],
@@ -481,6 +497,8 @@ export class MiRed {
         if (e.esteEquipo) continue;
         e.nombre = null;
         e.origenNombre = null;
+        // Solo a quien contestó al ping y está en la red escaneada.
+        if (e.ms === null || !enRango(rango, e.ip)) continue;
         for (const [origen, resolver] of fuentes) {
           if (senal.aborted) break;
           try {

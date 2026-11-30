@@ -229,6 +229,40 @@ describe('Mi red: escaneo activo (D53)', () => {
     ]);
   });
 
+  it('solo se consulta (nombres) a equipos de la /24 escaneada, de la interfaz activa y que contestaron al ping (G3s)', async () => {
+    const consultas: string[] = [];
+    const falsa = new PlataformaFalsa();
+    falsa.adaptadoresFalsos = [{ ...WIFI, puerta: '10.0.0.1' }];
+    falsa.vecinosFalsos = [
+      { ip: '192.168.1.30', mac: 'da:a1:19:00:00:01', estado: 'Reachable', indice: 12 },
+      // En otra interfaz (p. ej. una Wi-Fi pública o una VPN), aunque su IP parezca de la /24.
+      { ip: '192.168.1.60', mac: 'da:a1:19:00:00:02', estado: 'Reachable', indice: 99 },
+      // Fuera de la /24 escaneada, aunque sea de la misma interfaz.
+      { ip: '192.168.2.5', mac: 'da:a1:19:00:00:03', estado: 'Reachable', indice: 12 },
+      { ip: '10.0.0.1', mac: 'da:a1:19:00:00:04', estado: 'Reachable', indice: 12 },
+      // En la /24 pero solo en la tabla ARP: no contestó al ping.
+      { ip: '192.168.1.40', mac: 'da:a1:19:00:00:05', estado: 'Stale', indice: 12 },
+    ];
+    falsa.respuestasPing.set('192.168.1.30', 1);
+    const consulta = (f: string) => async (ip: string) => {
+      consultas.push(`${f} ${ip}`);
+      return null;
+    };
+    const servicio = new MiRed({
+      plataforma: falsa,
+      nombreInverso: consulta('dns'),
+      nombreNetbios: consulta('nb'),
+      nombreMdns: consulta('mdns'),
+      nombreEquipo: () => 'MI-PC',
+      reloj: relojVirtual(),
+    });
+    const r = await servicio.escanear(true);
+    expect(r.equipos.map((e) => e.ip)).toEqual(['192.168.1.20', '192.168.1.30', '192.168.1.40']);
+    expect(consultas.sort()).toEqual(['dns 192.168.1.30', 'mdns 192.168.1.30', 'nb 192.168.1.30']);
+    // Y tampoco se puede actuar sobre lo que quedó fuera.
+    await rechaza(servicio.ping('192.168.1.60'), 'red.equipo_desconocido');
+  });
+
   it('una fuente de nombres que falla no estropea el resto ni la lista', async () => {
     const falsa = new PlataformaFalsa();
     falsa.adaptadoresFalsos = [WIFI];
