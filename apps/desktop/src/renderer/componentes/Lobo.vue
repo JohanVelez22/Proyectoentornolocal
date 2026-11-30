@@ -154,6 +154,8 @@ const rebote = ref(false);
  */
 const giro = ref(0);
 const origenGiro = ref('50% 50%');
+/** Dónde se agarró el botón (px dentro de él) y su ancho en ese momento. */
+let agarre: { gx: number; gy: number; ancho: number } | null = null;
 let pendulo: EstadoPendulo = { angulo: 0, velocidad: 0 };
 let objetivoGiro = 0;
 let sueltoGiro = false;
@@ -184,18 +186,18 @@ function bucleGiro(t: number): void {
   cuadro = requestAnimationFrame(bucleGiro);
 }
 function empezarGiro(e: PointerEvent): void {
-  if (sinMovimiento() || cuadro !== 0) return;
-  const r = boton.value?.getBoundingClientRect();
-  if (r && r.width > 0) {
-    const gx = e.clientX - r.left;
-    origenGiro.value = `${gx.toFixed(1)}px ${(e.clientY - r.top).toFixed(1)}px`;
-    objetivoGiro = anguloReposo(fraccionAgarre(gx, r.width));
+  if (sinMovimiento()) return;
+  // El punto de agarre se midió al pulsar (el botón ya se movió cuando empieza el arrastre).
+  if (agarre) {
+    origenGiro.value = `${agarre.gx.toFixed(1)}px ${agarre.gy.toFixed(1)}px`;
+    objetivoGiro = anguloReposo(fraccionAgarre(agarre.gx, agarre.ancho));
   }
   sueltoGiro = false;
   punteroX = punteroXPrevio = e.clientX;
   vxPrevia = axFiltrada = 0;
   tPrevio = performance.now();
-  cuadro = requestAnimationFrame(bucleGiro);
+  // Si todavía se estaba balanceando de la vez anterior, el bucle sigue y solo cambian sus datos.
+  if (cuadro === 0) cuadro = requestAnimationFrame(bucleGiro);
 }
 onBeforeUnmount(() => {
   if (cuadro) cancelAnimationFrame(cuadro);
@@ -212,6 +214,11 @@ function alPulsar(e: PointerEvent): void {
     ux: e.clientX,
     uy: e.clientY,
   };
+  const rect = boton.value?.getBoundingClientRect();
+  agarre =
+    rect && rect.width > 0
+      ? { gx: e.clientX - rect.left, gy: e.clientY - rect.top, ancho: rect.width }
+      : null;
   agarrado.value = true;
   rebote.value = false;
   boton.value?.setPointerCapture?.(e.pointerId);
