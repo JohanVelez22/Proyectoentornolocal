@@ -213,6 +213,8 @@ export interface DepsXdebugRama {
   };
   catalogo: readonly ExtensionPhpCatalogo[];
   encendida(rama: string): boolean;
+  /** Falla rápido si la versión se está cambiando (actualización de parche). */
+  guardia?: { exigir(rama: string): void };
 }
 
 const sinHuella = (rama: string): ErrorWolf =>
@@ -272,9 +274,30 @@ export class XdebugRama {
    * los php-cgi de la rama y vuelta atrás si no responden.
    */
   async cambiar(rama: string, activo: unknown, ajustes: unknown): Promise<EstadoXdebugRama> {
+    // Falla rápido si la versión se está cambiando (actualización de parche).
+    this.d.guardia?.exigir(rama);
     if (typeof activo !== 'boolean') throw argumento('activo');
     const a = validarAjustesXdebugRama(ajustes);
-    const texto = await this.d.ini.leer(rama);
+    // Un cambio a la vez por rama: dos interruptores seguidos no se pisan el php.ini.
+    const previo = this.colas.get(rama) ?? Promise.resolve();
+    const p = previo.then(
+      () => this.cambiarEnCola(rama, activo, a),
+      () => this.cambiarEnCola(rama, activo, a),
+    );
+    this.colas.set(
+      rama,
+      p.catch(() => undefined),
+    );
+    return p;
+  }
+
+  private readonly colas = new Map<string, Promise<unknown>>();
+
+  private async cambiarEnCola(
+    rama: string,
+    activo: boolean,
+    a: AjustesXdebugRama,
+  ): Promise<EstadoXdebugRama> {
     if (activo && !this.d.extensiones.tieneDll(rama, 'xdebug')) {
       const { e } = await this.entrada(rama);
       if (!e) throw sinHuella(rama);
@@ -290,6 +313,8 @@ export class XdebugRama {
         throw err;
       }
     }
+    // Se lee después de la descarga: mientras tanto el php.ini pudo cambiar (editor, extensiones).
+    const texto = await this.d.ini.leer(rama);
     const nuevo = iniConXdebugRama(texto, activo, a);
     if (nuevo !== texto) await this.d.ini.guardar(rama, nuevo);
     return this.estado(rama);

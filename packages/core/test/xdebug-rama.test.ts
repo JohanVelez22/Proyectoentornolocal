@@ -182,6 +182,75 @@ function dobles(
   return { d, llamadas, texto: () => texto };
 }
 
+describe('XdebugRama: revisión de seguridad B2', () => {
+  it('con la versión en cambio de parche falla antes de tocar nada', async () => {
+    const { d, llamadas } = dobles();
+    const x = new XdebugRama({
+      ...d,
+      guardia: {
+        exigir: () => {
+          throw new ErrorWolf('php.parche_rama_en_cambio', 'cambio en curso');
+        },
+      },
+    });
+    await expect(x.cambiar('8.4', true, XDEBUG_RAMA_POR_DEFECTO)).rejects.toMatchObject({
+      codigo: 'php.parche_rama_en_cambio',
+    });
+    expect(llamadas).toEqual([]);
+  });
+
+  it('el php.ini se lee después de descargar la DLL (no se pisa lo que cambió mientras tanto)', async () => {
+    const { d, texto } = dobles();
+    let actual = INI;
+    const x = new XdebugRama({
+      ...d,
+      ini: {
+        leer: async () => actual,
+        guardar: async (r, nuevo) => {
+          actual = nuevo;
+          return d.ini.guardar(r, nuevo);
+        },
+      },
+      extensiones: {
+        ...d.extensiones,
+        instalarArchivo: async (r, n) => {
+          // Otro cambio del php.ini mientras se descargaba.
+          actual = `${actual}upload_max_filesize = 64M\n`;
+          return d.extensiones.instalarArchivo(r, n);
+        },
+      },
+    });
+    await x.cambiar('8.4', true, XDEBUG_RAMA_POR_DEFECTO);
+    expect(texto()).toContain('upload_max_filesize = 64M');
+    expect(texto()).toContain(INICIO_BLOQUE_XDEBUG);
+  });
+
+  it('dos cambios seguidos de la misma rama no se cruzan', async () => {
+    const { d } = dobles({ dll: true });
+    let actual = INI;
+    const orden: string[] = [];
+    const x = new XdebugRama({
+      ...d,
+      ini: {
+        leer: async () => actual,
+        guardar: async (_r, nuevo) => {
+          orden.push(`inicio ${nuevo.includes(INICIO_BLOQUE_XDEBUG) ? 'on' : 'off'}`);
+          await new Promise((r) => setTimeout(r, 20));
+          actual = nuevo;
+          orden.push('fin');
+          return { respaldo: 'x' };
+        },
+      },
+    });
+    await Promise.all([
+      x.cambiar('8.4', true, XDEBUG_RAMA_POR_DEFECTO),
+      x.cambiar('8.4', false, XDEBUG_RAMA_POR_DEFECTO),
+    ]);
+    expect(orden).toEqual(['inicio on', 'fin', 'inicio off', 'fin']);
+    expect(actual).not.toContain(INICIO_BLOQUE_XDEBUG);
+  });
+});
+
 describe('XdebugRama', () => {
   it('estado: apagado, sin DLL, descargable con la versión del catálogo; consulta la compilación una vez', async () => {
     const { d, llamadas } = dobles();

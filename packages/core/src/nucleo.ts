@@ -1967,6 +1967,7 @@ export class Nucleo {
       ajustesPhpSitio,
       extensionesPhp,
       xdebugRama: new XdebugRama({
+        guardia: guardiaPhp,
         ini: iniPhp,
         extensiones: extensionesPhp,
         catalogo: catalogo.extensionesPhp,
