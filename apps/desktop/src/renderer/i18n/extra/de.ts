@@ -2637,6 +2637,11 @@ export const deExtra: TextosParciales = {
         nombre: 'chmod-Berechtigungen',
         descripcion: 'Kontrollkästchen, oktal und symbolisch, für Linux- und macOS-Server.',
       },
+      inspectorHttp: {
+        nombre: 'Webhook-Inspektor',
+        descripcion:
+          'HTTP-Anfragen und Webhooks an einer lokalen Adresse empfangen und untersuchen.',
+      },
       clienteHttp: {
         nombre: 'HTTP-Client',
         descripcion: 'APIs ausprobieren: Anfragen, Umgebungen, Sammlungen und Verlauf.',
@@ -2697,6 +2702,11 @@ export const deExtra: TextosParciales = {
       sistema: 'System',
     },
     tarjetas: {
+      clienteHttp: {
+        nombre: 'HTTP-Client',
+        descripcion:
+          'APIs testen und Webhooks empfangen: Anfragen, Sammlungen, Verlauf und Inspektor.',
+      },
       comparar: {
         nombre: 'Vergleichen',
         descripcion: 'Texte und Ordner: die Unterschiede nebeneinander.',
@@ -2715,6 +2725,8 @@ export const deExtra: TextosParciales = {
       diffCarpetas: 'Ordner',
       qr: 'QR',
       qrWifi: 'WLAN',
+      clienteHttp: 'Client',
+      inspectorHttp: 'Webhook-Inspektor',
       guiaHttp: 'HTTP',
       guiaTuneles: 'Tunnel',
       guiaGit: 'Git',
@@ -4264,6 +4276,110 @@ export const deExtra: TextosParciales = {
     motivos: {
       version_sustituida:
         'Diese Version ist nicht mehr im Katalog: Es wurde die neueste derselben Nebenversion (zum Beispiel 8.3) installiert.',
+    },
+  },
+  inspectorHttp: {
+    intro:
+      'Empfangen Sie Webhooks und Testanfragen an einer Adresse auf diesem Computer und sehen Sie sie sofort. Alles bleibt im Arbeitsspeicher: Nichts wird auf die Festplatte geschrieben, außer Sie exportieren es.',
+    control: 'Inspektor-Steuerung',
+    escuchando: 'Lauscht nur auf diesem Computer (127.0.0.1)',
+    detenido: 'Gestoppt',
+    puerto: 'Port',
+    puertoAuto: 'Automatisch',
+    iniciar: 'Starten',
+    detener: 'Stoppen',
+    urlCubo: 'Senden an',
+    copiarUrl: 'Adresse kopieren',
+    tunelActivo: 'Im Internet freigegeben:',
+    tunel: 'Über einen Tunnel freigeben',
+    respuestaBoton: (codigo: number) => `Antwort: ${codigo}`,
+    exportar: 'Exportieren',
+    exportarJson: 'JSON',
+    exportarHar: 'HAR (Browser-Entwicklertools)',
+    exportado: 'Datei gespeichert. Sensible Header sind ausgeblendet.',
+    limpiar: 'Leeren',
+    recuento: (n: number, tam: string) => `${n} ${n === 1 ? 'Anfrage' : 'Anfragen'} · ${tam}`,
+    tope: 'Es werden höchstens 200 Anfragen oder 20 MB gespeichert (die ältesten zuerst entfernt) und 1 MB Body pro Anfrage. Stoppt beim Schließen des Werkzeugs oder der App.',
+    vacioTitulo: 'Noch ist nichts eingegangen',
+    vacioTextoActivo: 'Senden Sie eine Anfrage an die Adresse oben: Sie erscheint hier sofort.',
+    vacioTextoApagado:
+      'Klicken Sie auf „Starten“, um Anfragen an einer lokalen Adresse zu empfangen.',
+    ejemplo: 'Aus einem Terminal testen',
+    lista: 'Empfangene Anfragen',
+    detalle: 'Details der Anfrage',
+    seleccione: 'Wählen Sie eine Anfrage, um ihre Details zu sehen.',
+    desde: (ip: string, hora: string) => `von ${ip} · ${hora}`,
+    copiarCurl: 'Als cURL kopieren',
+    curlCopiado: 'cURL kopiert; sensible Werte erscheinen als <secreto>.',
+    curlConSecretos: 'cURL mit den sensiblen Werten kopiert, die Sie eingeblendet haben.',
+    pestanas: {
+      cuerpo: 'Body',
+      cabeceras: 'Header',
+      consulta: 'Query',
+      firma: 'Signatur',
+      reenviar: 'Erneut senden',
+    },
+    sinCuerpo: 'Die Anfrage hat keinen Body.',
+    sinConsulta: 'Die Anfrage hat keine Query-Parameter.',
+    verComo: 'Anzeigen als',
+    vistas: { json: 'JSON', form: 'Formular', texto: 'Text', hex: 'Hex' },
+    tamanoCuerpo: (tam: string, tipo: string) => `${tam} · ${tipo}`,
+    truncado: (tam: string) => `Body gekürzt: Das erste MB von ${tam} wurde gespeichert.`,
+    hexRecortado: (tam: string) => `Die ersten ${tam} werden angezeigt.`,
+    oculta: 'Ausgeblendet, da sensibel',
+    mostrar: 'Anzeigen',
+    ocultar: 'Ausblenden',
+    firma: {
+      esquema: 'Anbieter der Signatur',
+      github: 'GitHub',
+      stripe: 'Stripe',
+      generica: 'HMAC-SHA256',
+      cabecera: 'Header mit der Signatur',
+      secreto: 'Webhook-Secret',
+      verificar: 'Prüfen',
+      ayuda:
+        'GitHub signiert in X-Hub-Signature-256 und Stripe in Stripe-Signature. Das Secret wird nur für diese Prüfung verwendet: Es wird weder gespeichert noch protokolliert.',
+      ok: 'Gültige Signatur: Der Body wurde nicht verändert und stammt von jemandem, der das Secret kennt.',
+      noCoincide: 'Die Signatur passt nicht zu diesem Secret.',
+      sinCabecera: (c: string) => `Die Anfrage enthält den Header ${c} nicht.`,
+      truncado: 'Prüfung nicht möglich: Der Body ist gekürzt.',
+      formato: 'Der Signatur-Header hat nicht das erwartete Format.',
+      antigua: (s: number) =>
+        `Der signierte Zeitstempel ist ${s} s alt: Stripe lehnt solche ab, die älter als 300 s sind.`,
+    },
+    reenviarAyuda:
+      'Wird mit derselben Methode, denselben Headern und demselben Body an die eingegebene URL gesendet (nur http und https; höchstens 10 s).',
+    noReenviable:
+      'Diese Anfrage kann nicht erneut gesendet werden: Ihr Body ist gekürzt oder binär.',
+    urlDestino: 'Ziel-URL',
+    urlDestinoEj: 'Z. B.: http://localhost:8000/webhook',
+    reenviar: 'Erneut senden',
+    respuestaTitulo: 'Antwort an den Absender',
+    respuestaAyuda:
+      'Was der Absender der Anfrage erhält: Statuscode, Header und Body (bis zu 64 KB).',
+    codigo: 'Statuscode',
+    cabeceras: 'Header',
+    cuerpo: 'Body',
+    guardarRespuesta: 'Antwort speichern',
+    respuestaGuardada: 'Antwort gespeichert.',
+    tuneles: {
+      titulo: 'Webhook-Inspektor',
+      inactivo:
+        'Der Inspektor lauscht nicht. Starten Sie ihn unter Werkzeuge › HTTP-Client › Webhook-Inspektor und klicken Sie erneut auf „Über einen Tunnel freigeben“.',
+      texto: (p: number) =>
+        `Lauscht auf Port ${p} dieses Computers. Ein Tunnel gibt ihm eine öffentliche Adresse, um echte Webhooks von GitHub, Stripe oder anderen Diensten zu empfangen.`,
+      puerto: 'Lokaler Port',
+      publica: 'Öffentliche Adresse',
+      proveedor: 'Anbieter',
+      abrir: 'Tunnel öffnen',
+      abriendo: 'Wird geöffnet…',
+      cerrar: 'Tunnel schließen',
+      volver: 'Zurück zum Inspektor',
+      detener: 'Inspektor stoppen',
+      nota: 'Der Tunnel wird geschlossen, wenn Sie den Inspektor stoppen oder die App schließen.',
+      confirmarTitulo: 'Inspektor im Internet freigeben?',
+      confirmarTexto: (p: number) =>
+        `Jeder, der die Adresse kennt, kann Anfragen an Port ${p} dieses Computers senden und erhält die konfigurierte Antwort. Sonst wird nichts auf dem Computer freigegeben.`,
     },
   },
   consultasLentas: {
