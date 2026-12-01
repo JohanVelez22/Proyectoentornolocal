@@ -250,7 +250,7 @@ export class AlmacenUsoIa implements RegistroUsoIa {
     const texto = await readFile(this.d.archivo, 'utf8');
     let crudo: unknown;
     try {
-      crudo = JSON.parse(texto.replace(/^﻿/, ''));
+      crudo = JSON.parse(texto.replace(/^\uFEFF/, ''));
     } catch {
       // Ilegible: se aparta (nunca se pisa ni se pierde) y se empieza con uno vacío.
       await this.apartar('corrupto', false);
@@ -600,5 +600,5 @@ export function csvUso(entradas: readonly EntradaUsoIa[], origen?: OrigenUsoIa):
     );
   }
   // El BOM UTF-8 hace que Excel lea bien los acentos.
-  return `﻿${lineas.join('\n')}\n`;
+  return `\uFEFF${lineas.join('\n')}\n`;
 }

@@ -703,7 +703,7 @@ describe('exportar a CSV', () => {
     const lineas = csv.trimEnd().split('\n');
     // BOM UTF-8 al principio (Excel abre bien los acentos) y la cabecera tal cual.
     expect(csv.charCodeAt(0)).toBe(0xfeff);
-    expect(lineas[0]).toBe(`﻿${CABECERA_CSV_USO.join(',')}`);
+    expect(lineas[0]).toBe(`\uFEFF${CABECERA_CSV_USO.join(',')}`);
     expect(lineas).toHaveLength(3);
     expect(lineas[1]).toBe(
       '"2026-11-30T15:00:00.000Z","chat","OpenAI","gpt-4o-mini",1000,500,false,800,"ok","",0.000450',
