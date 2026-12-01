@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ImageOutline } from '@vicons/ionicons5';
-import { MAX_BYTES_ARCHIVO_IMAGEN, MAX_IMAGENES_CHAT } from '@pel/core';
+import { MAX_BYTES_ARCHIVO_IMAGEN, MAX_IMAGENES_CHAT, MAX_PIXELES_IMAGEN } from '@pel/core';
 import { NIcon } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -392,6 +392,7 @@ const avisoImagen = computed(() => {
     lectura: tm.imagenTipo,
     tamano: tm.imagenTamano.replace('{mb}', String(MAX_BYTES_ARCHIVO_IMAGEN / (1024 * 1024))),
     maximo: tm.imagenMaximo.replace('{n}', String(MAX_IMAGENES_CHAT)),
+    pixeles: tm.imagenPixeles.replace('{mp}', String(MAX_PIXELES_IMAGEN / 1_000_000)),
   }[m];
 });
 async function adjuntarArchivos(lista: readonly File[]): Promise<void> {

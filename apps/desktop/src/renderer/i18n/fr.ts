@@ -252,6 +252,7 @@ export const fr: Textos = {
         'Ce modèle n’accepte pas les images. Choisissez-en un avec vision ou retirez les images.',
       'chat.imagen_invalida':
         'L’image n’est pas valide : utilisez PNG, JPEG ou WebP, 5 Mo au maximum.',
+      'chat.imagen_grande': 'L’image a trop de pixels : {megapixeles} mégapixels au maximum.',
       'chat.demasiadas_imagenes': 'Jusqu’à {maximo} images sont acceptées par message.',
       'chat.ocupado': 'Cette conversation attend déjà une réponse.',
       'chat.demasiadas': 'Trop de réponses sont en cours. Patientez ou arrêtez-en une.',
@@ -10736,6 +10737,7 @@ export const fr: Textos = {
     imagenTipo: 'Ce fichier n’est pas une image PNG, JPEG, WebP ou GIF.',
     imagenTamano: 'L’image dépasse {mb} Mo.',
     imagenMaximo: 'Jusqu’à {n} images par message.',
+    imagenPixeles: 'L’image a trop de pixels (plus de {mp} mégapixels).',
     quitarImagen: 'Retirer l’image',
     imagenAdjunta: 'Image jointe',
     preguntaImagen: 'Que montre cette image et que signifie-t-elle dans WolfCore Dev ?',
@@ -10796,7 +10798,7 @@ export const fr: Textos = {
       nube: 'cloud',
       enEsteEquipo: 'sur cet ordinateur',
       avisoNube:
-        'Avec {proveedor}, l’audio que vous dictez quitte votre ordinateur vers ce service.',
+        'Avec {proveedor}, l’audio que vous dictez et les notes vocales du bot Telegram quittent votre ordinateur vers ce service.',
       aceptoNube: 'Je comprends que l’audio quitte mon ordinateur',
       coste:
         'Si le fournisseur facture la transcription, chaque dictée apparaît dans IA › Utilisation comme « sans prix » : le tableau de l’app n’a pas de prix par minute d’audio.',

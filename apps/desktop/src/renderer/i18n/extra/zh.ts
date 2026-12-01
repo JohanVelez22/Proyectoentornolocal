@@ -156,6 +156,7 @@ export const zhExtra: TextosParciales = {
       'chat.sin_modelo': '没有可用的本地模型。请在“AI › 本地”中安装一个，或选择云服务提供商。',
       'chat.sin_vision': '该模型不支持图片。请选择具备视觉能力的模型，或移除图片。',
       'chat.imagen_invalida': '图片无效：请使用不超过 5 MB 的 PNG、JPEG 或 WebP。',
+      'chat.imagen_grande': '图片像素过多：最多 {megapixeles} 百万像素。',
       'chat.demasiadas_imagenes': '每条消息最多可添加 {maximo} 张图片。',
       'chat.ocupado': '此对话正在等待回复。',
       'chat.demasiadas': '正在生成的回复过多。请稍候或停止其中一个。',
@@ -4876,6 +4877,7 @@ export const zhExtra: TextosParciales = {
     imagenTipo: '该文件不是 PNG、JPEG、WebP 或 GIF 图片。',
     imagenTamano: '图片超过 {mb} MB。',
     imagenMaximo: '每条消息最多 {n} 张图片。',
+    imagenPixeles: '图片像素过多（超过 {mp} 百万像素）。',
     quitarImagen: '移除图片',
     imagenAdjunta: '附加的图片',
     preguntaImagen: '这张图片显示了什么？它在 WolfCore Dev 中意味着什么？',
@@ -4927,7 +4929,8 @@ export const zhExtra: TextosParciales = {
       modeloEjemplo: '例如 whisper-1',
       nube: '云端',
       enEsteEquipo: '本机',
-      avisoNube: '使用 {proveedor} 时，您听写的音频会从本机发送到该服务。',
+      avisoNube:
+        '使用 {proveedor} 时，您听写的音频和 Telegram 机器人的语音消息会从本机发送到该服务。',
       aceptoNube: '我了解音频会离开本机',
       coste:
         '如果提供商对转写收费，每次听写会在 AI › 用量 中显示为「无价格」：应用的价格表没有按音频分钟计价。',

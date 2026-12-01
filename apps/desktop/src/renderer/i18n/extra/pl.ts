@@ -193,6 +193,7 @@ export const plExtra: TextosParciales = {
       'chat.sin_vision':
         'Ten model nie obsługuje obrazów. Proszę wybrać model z widzeniem lub usunąć obrazy.',
       'chat.imagen_invalida': 'Obraz jest nieprawidłowy: proszę użyć PNG, JPEG lub WebP do 5 MB.',
+      'chat.imagen_grande': 'Obraz ma zbyt wiele pikseli: maksymalnie {megapixeles} megapikseli.',
       'chat.demasiadas_imagenes':
         'W jednej wiadomości można dołączyć maksymalnie {maximo} obrazów.',
       'chat.ocupado': 'Ta rozmowa już czeka na odpowiedź.',
@@ -5432,6 +5433,7 @@ export const plExtra: TextosParciales = {
     imagenTipo: 'Ten plik nie jest obrazem PNG, JPEG, WebP ani GIF.',
     imagenTamano: 'Obraz jest większy niż {mb} MB.',
     imagenMaximo: 'Do {n} obrazów na wiadomość.',
+    imagenPixeles: 'Obraz ma zbyt wiele pikseli (ponad {mp} megapikseli).',
     quitarImagen: 'Usuń obraz',
     imagenAdjunta: 'Dołączony obraz',
     preguntaImagen: 'Co przedstawia ten obraz i co oznacza w WolfCore Dev?',
@@ -5489,7 +5491,8 @@ export const plExtra: TextosParciales = {
       modeloEjemplo: 'np. whisper-1',
       nube: 'chmura',
       enEsteEquipo: 'na tym komputerze',
-      avisoNube: 'Z {proveedor} dyktowany dźwięk opuszcza komputer i trafia do tej usługi.',
+      avisoNube:
+        'Z {proveedor} dyktowany dźwięk i wiadomości głosowe bota Telegram opuszczają komputer i trafiają do tej usługi.',
       aceptoNube: 'Rozumiem, że dźwięk opuszcza mój komputer',
       coste:
         'Jeśli dostawca pobiera opłatę za transkrypcję, każde dyktowanie pojawia się w AI › Użycie jako „brak ceny”: tabela aplikacji nie ma cen za minutę dźwięku.',

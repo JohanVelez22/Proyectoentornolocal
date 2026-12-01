@@ -186,6 +186,8 @@ export const idExtra: TextosParciales = {
       'chat.sin_vision':
         'Model ini tidak mendukung gambar. Pilih model dengan kemampuan visual atau hapus gambarnya.',
       'chat.imagen_invalida': 'Gambar tidak valid: gunakan PNG, JPEG, atau WebP hingga 5 MB.',
+      'chat.imagen_grande':
+        'Gambar memiliki terlalu banyak piksel: paling banyak {megapixeles} megapiksel.',
       'chat.demasiadas_imagenes': 'Maksimal {maximo} gambar per pesan.',
       'chat.ocupado': 'Percakapan ini sedang menunggu balasan.',
       'chat.demasiadas':
@@ -5317,6 +5319,7 @@ export const idExtra: TextosParciales = {
     imagenTipo: 'Berkas itu bukan gambar PNG, JPEG, WebP, atau GIF.',
     imagenTamano: 'Gambar lebih besar dari {mb} MB.',
     imagenMaximo: 'Hingga {n} gambar per pesan.',
+    imagenPixeles: 'Gambar memiliki terlalu banyak piksel (lebih dari {mp} megapiksel).',
     quitarImagen: 'Hapus gambar',
     imagenAdjunta: 'Gambar terlampir',
     preguntaImagen: 'Apa yang ditunjukkan gambar ini dan apa artinya di WolfCore Dev?',
@@ -5374,7 +5377,7 @@ export const idExtra: TextosParciales = {
       nube: 'cloud',
       enEsteEquipo: 'di komputer ini',
       avisoNube:
-        'Dengan {proveedor}, audio yang Anda diktekan keluar dari komputer Anda ke layanan itu.',
+        'Dengan {proveedor}, audio yang Anda diktekan dan pesan suara bot Telegram keluar dari komputer Anda ke layanan itu.',
       aceptoNube: 'Saya paham audio keluar dari komputer saya',
       coste:
         'Jika penyedia mengenakan biaya transkripsi, setiap dikte muncul di AI › Penggunaan sebagai «tanpa harga»: tabel aplikasi tidak punya harga per menit audio.',

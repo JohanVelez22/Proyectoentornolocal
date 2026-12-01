@@ -190,6 +190,8 @@ export const nlExtra: TextosParciales = {
       'chat.sin_vision':
         'Dit model ondersteunt geen afbeeldingen. Kies er een met beeldherkenning of verwijder de afbeeldingen.',
       'chat.imagen_invalida': 'De afbeelding is ongeldig: gebruik PNG, JPEG of WebP tot 5 MB.',
+      'chat.imagen_grande':
+        'De afbeelding heeft te veel pixels: hoogstens {megapixeles} megapixel.',
       'chat.demasiadas_imagenes': 'Per bericht zijn maximaal {maximo} afbeeldingen toegestaan.',
       'chat.ocupado': 'Dit gesprek wacht al op een antwoord.',
       'chat.demasiadas': 'Er zijn te veel antwoorden bezig. Wacht of stop er een.',
@@ -5467,6 +5469,7 @@ export const nlExtra: TextosParciales = {
     imagenTipo: 'Dat bestand is geen PNG-, JPEG-, WebP- of GIF-afbeelding.',
     imagenTamano: 'De afbeelding is groter dan {mb} MB.',
     imagenMaximo: 'Maximaal {n} afbeeldingen per bericht.',
+    imagenPixeles: 'De afbeelding heeft te veel pixels (meer dan {mp} megapixel).',
     quitarImagen: 'Afbeelding verwijderen',
     imagenAdjunta: 'Bijgevoegde afbeelding',
     preguntaImagen: 'Wat toont deze afbeelding en wat betekent het in WolfCore Dev?',
@@ -5526,7 +5529,8 @@ export const nlExtra: TextosParciales = {
       modeloEjemplo: 'bijv. whisper-1',
       nube: 'cloud',
       enEsteEquipo: 'op deze computer',
-      avisoNube: 'Met {proveedor} verlaat de gedicteerde audio uw computer naar die dienst.',
+      avisoNube:
+        'Met {proveedor} verlaten de gedicteerde audio en de spraakberichten van de Telegram-bot uw computer naar die dienst.',
       aceptoNube: 'Ik begrijp dat de audio mijn computer verlaat',
       coste:
         'Als de aanbieder transcriptie in rekening brengt, staat elk dictaat in AI › Gebruik als „geen prijs”: de tabel van de app heeft geen prijzen per minuut audio.',

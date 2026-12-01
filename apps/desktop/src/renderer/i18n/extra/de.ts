@@ -198,6 +198,7 @@ export const deExtra: TextosParciales = {
       'chat.sin_vision':
         'Dieses Modell unterstützt keine Bilder. Wählen Sie eines mit Bildverständnis oder entfernen Sie die Bilder.',
       'chat.imagen_invalida': 'Das Bild ist ungültig: Verwenden Sie PNG, JPEG oder WebP bis 5 MB.',
+      'chat.imagen_grande': 'Das Bild hat zu viele Pixel: höchstens {megapixeles} Megapixel.',
       'chat.demasiadas_imagenes': 'Pro Nachricht sind bis zu {maximo} Bilder erlaubt.',
       'chat.ocupado': 'Diese Unterhaltung wartet bereits auf eine Antwort.',
       'chat.demasiadas': 'Es sind zu viele Antworten in Arbeit. Warten Sie oder stoppen Sie eine.',
@@ -5536,6 +5537,7 @@ export const deExtra: TextosParciales = {
     imagenTipo: 'Diese Datei ist kein PNG-, JPEG-, WebP- oder GIF-Bild.',
     imagenTamano: 'Das Bild ist größer als {mb} MB.',
     imagenMaximo: 'Bis zu {n} Bilder pro Nachricht.',
+    imagenPixeles: 'Das Bild hat zu viele Pixel (mehr als {mp} Megapixel).',
     quitarImagen: 'Bild entfernen',
     imagenAdjunta: 'Angehängtes Bild',
     preguntaImagen: 'Was zeigt dieses Bild und was bedeutet es in WolfCore Dev?',
@@ -5597,7 +5599,7 @@ export const deExtra: TextosParciales = {
       nube: 'Cloud',
       enEsteEquipo: 'auf diesem Computer',
       avisoNube:
-        'Mit {proveedor} verlässt das diktierte Audio Ihren Computer in Richtung dieses Dienstes.',
+        'Mit {proveedor} verlassen das diktierte Audio und die Sprachnachrichten des Telegram-Bots Ihren Computer in Richtung dieses Dienstes.',
       aceptoNube: 'Ich verstehe, dass das Audio meinen Computer verlässt',
       coste:
         'Berechnet der Anbieter die Transkription, erscheint jedes Diktat in KI › Nutzung als „kein Preis“: Die Tabelle der App hat keine Preise pro Audiominute.',

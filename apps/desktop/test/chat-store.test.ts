@@ -10,6 +10,7 @@ import type {
   ResultadoChat,
 } from '../src/shared/api';
 import { useChat } from '../src/renderer/stores/chat';
+import { instalarLienzoFalso, pngConMedidas } from './lienzoFalso';
 
 const ESTADO: EstadoChat = {
   local: { disponible: true, modelo: 'llama3.2' },
@@ -141,9 +142,7 @@ function montar(
 beforeEach(() => {
   vi.restoreAllMocks();
   // G4: las imágenes se decodifican antes de adjuntarlas (aquí, un mapa de 10×10).
-  vi.stubGlobal('createImageBitmap', () =>
-    Promise.resolve({ width: 10, height: 10, close: () => undefined }),
-  );
+  instalarLienzoFalso();
 });
 
 describe('Chat: guardia de secretos en la ventana', () => {
@@ -504,13 +503,9 @@ describe('Chat: respuesta en flujo', () => {
     const m = montar();
     await m.chat.cargarEstado();
     m.chat.elegirSeleccion({ tipo: 'local', motor: 'ollama', modelo: 'llava:7b' });
-    const f = new File(
-      [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])],
-      'a.png',
-      {
-        type: 'image/png',
-      },
-    );
+    const f = new File([pngConMedidas(10, 10)], 'a.png', {
+      type: 'image/png',
+    });
     expect(await m.chat.adjuntar(f)).toBeNull();
     m.chat.borrador = 'mira';
     await m.chat.enviar();
@@ -535,13 +530,9 @@ describe('Chat: respuesta en flujo', () => {
     await m.chat.cargarEstado();
     m.chat.elegirSeleccion({ tipo: 'local', motor: 'ollama', modelo: 'llava:7b' });
     expect(m.chat.admiteImagenes).toBe(true);
-    const f = new File(
-      [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])],
-      'a.png',
-      {
-        type: 'image/png',
-      },
-    );
+    const f = new File([pngConMedidas(10, 10)], 'a.png', {
+      type: 'image/png',
+    });
     expect(await m.chat.adjuntar(f)).toBeNull();
     expect(m.chat.imagenes).toHaveLength(1);
     m.chat.elegirSeleccion({ tipo: 'local', motor: 'ollama', modelo: 'llama3.2' });
@@ -551,15 +542,12 @@ describe('Chat: respuesta en flujo', () => {
 
 describe('Chat: imágenes', () => {
   // G4: el tipo sale de la firma de los bytes; la imagen se decodifica (aquí, un mapa de 10×10).
-  const FIRMA_PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
   const png = (n = 8): File =>
-    new File([new Uint8Array([...FIRMA_PNG, ...new Array<number>(n).fill(0)])], 'foto.png', {
+    new File([pngConMedidas(10, 10, new Array<number>(n).fill(0))], 'foto.png', {
       type: 'image/png',
     });
   beforeEach(() => {
-    vi.stubGlobal('createImageBitmap', () =>
-      Promise.resolve({ width: 10, height: 10, close: () => undefined }),
-    );
+    instalarLienzoFalso();
   });
 
   it('sin visión, con tipo raro, demasiado grande o de más: no se adjunta y dice por qué', async () => {
@@ -584,7 +572,7 @@ describe('Chat: imágenes', () => {
     expect(await m.chat.adjuntar(png(5))).toBeNull();
     m.chat.quitarImagen(0);
     expect(m.chat.imagenes).toHaveLength(1);
-    expect(m.chat.imagenes[0]!.vista.startsWith('data:image/png;base64,')).toBe(true);
+    expect(m.chat.imagenes[0]!.vista.startsWith('data:image/')).toBe(true);
     m.chat.borrador = 'qué ves';
     await m.chat.enviar();
     const p = m.api['enviar']!.mock.calls[0]![0] as PeticionChat;

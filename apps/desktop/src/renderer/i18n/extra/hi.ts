@@ -169,6 +169,7 @@ export const hiExtra: TextosParciales = {
         'कोई स्थानीय मॉडल उपलब्ध नहीं है। AI › स्थानीय में एक इंस्टॉल करें या क्लाउड प्रदाता चुनें।',
       'chat.sin_vision': 'यह मॉडल छवियाँ स्वीकार नहीं करता। दृष्टि वाला मॉडल चुनें या छवियाँ हटा दें।',
       'chat.imagen_invalida': 'छवि मान्य नहीं है: 5 MB तक की PNG, JPEG या WebP का उपयोग करें।',
+      'chat.imagen_grande': 'छवि में बहुत अधिक पिक्सेल हैं: अधिकतम {megapixeles} मेगापिक्सेल।',
       'chat.demasiadas_imagenes': 'एक संदेश में अधिकतम {maximo} छवियाँ संलग्न की जा सकती हैं।',
       'chat.ocupado': 'यह बातचीत पहले से उत्तर की प्रतीक्षा कर रही है।',
       'chat.demasiadas': 'बहुत सारे उत्तर चल रहे हैं। प्रतीक्षा करें या किसी एक को रोकें।',
@@ -5100,6 +5101,7 @@ export const hiExtra: TextosParciales = {
     imagenTipo: 'यह फ़ाइल PNG, JPEG, WebP या GIF छवि नहीं है।',
     imagenTamano: 'छवि {mb} MB से बड़ी है।',
     imagenMaximo: 'प्रति संदेश अधिकतम {n} छवियाँ।',
+    imagenPixeles: 'छवि में बहुत अधिक पिक्सेल हैं ({mp} मेगापिक्सेल से अधिक)।',
     quitarImagen: 'छवि हटाएँ',
     imagenAdjunta: 'जोड़ी गई छवि',
     preguntaImagen: 'यह छवि क्या दिखाती है और WolfCore Dev में इसका क्या अर्थ है?',
@@ -5154,7 +5156,8 @@ export const hiExtra: TextosParciales = {
       modeloEjemplo: 'जैसे whisper-1',
       nube: 'क्लाउड',
       enEsteEquipo: 'इसी कंप्यूटर पर',
-      avisoNube: '{proveedor} के साथ, आपका बोला गया ऑडियो आपके कंप्यूटर से उस सेवा को जाता है।',
+      avisoNube:
+        '{proveedor} के साथ, आपका बोला गया ऑडियो और Telegram बॉट के वॉइस संदेश आपके कंप्यूटर से उस सेवा को जाते हैं।',
       aceptoNube: 'मैं समझता हूँ कि ऑडियो मेरे कंप्यूटर से बाहर जाता है',
       coste:
         'अगर प्रदाता लिप्यंतरण का शुल्क लेता है, तो हर बार AI › उपयोग में «मूल्य नहीं» के रूप में दिखेगा: ऐप की तालिका में प्रति मिनट ऑडियो के मूल्य नहीं हैं।',

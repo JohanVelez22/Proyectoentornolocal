@@ -188,6 +188,7 @@ export const itExtra: TextosParciales = {
       'chat.sin_vision':
         'Questo modello non supporta le immagini. Ne scelga uno con visione o rimuova le immagini.',
       'chat.imagen_invalida': 'L’immagine non è valida: usi PNG, JPEG o WebP fino a 5 MB.',
+      'chat.imagen_grande': 'L’immagine ha troppi pixel: al massimo {megapixeles} megapixel.',
       'chat.demasiadas_imagenes': 'Sono ammesse fino a {maximo} immagini per messaggio.',
       'chat.ocupado': 'Questa conversazione è già in attesa di una risposta.',
       'chat.demasiadas': 'Ci sono troppe risposte in corso. Attenda o ne interrompa una.',
@@ -5428,6 +5429,7 @@ export const itExtra: TextosParciales = {
     imagenTipo: 'Questo file non è un’immagine PNG, JPEG, WebP o GIF.',
     imagenTamano: 'L’immagine supera {mb} MB.',
     imagenMaximo: 'Fino a {n} immagini per messaggio.',
+    imagenPixeles: 'L’immagine ha troppi pixel (più di {mp} megapixel).',
     quitarImagen: 'Rimuovi immagine',
     imagenAdjunta: 'Immagine allegata',
     preguntaImagen: 'Che cosa mostra questa immagine e che cosa significa in WolfCore Dev?',
@@ -5487,7 +5489,8 @@ export const itExtra: TextosParciales = {
       modeloEjemplo: 'es. whisper-1',
       nube: 'cloud',
       enEsteEquipo: 'su questo computer',
-      avisoNube: 'Con {proveedor}, l’audio che detta esce dal suo computer verso quel servizio.',
+      avisoNube:
+        'Con {proveedor}, l’audio che detta e i messaggi vocali del bot di Telegram escono dal suo computer verso quel servizio.',
       aceptoNube: 'Capisco che l’audio esce dal mio computer',
       coste:
         'Se il fornitore fa pagare la trascrizione, ogni dettatura compare in IA › Utilizzo come «senza prezzo»: la tabella dell’app non ha prezzi al minuto di audio.',

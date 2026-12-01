@@ -9,7 +9,9 @@ import type { ImagenChatIa } from '../ia/proveedores';
 import {
   MAX_BYTES_IMAGEN,
   MAX_IMAGENES_CHAT,
+  MAX_PIXELES_IMAGEN,
   TIPOS_IMAGEN_CHAT,
+  medidasPorCabecera,
   tipoImagenPorFirma,
 } from './limites';
 
@@ -17,6 +19,17 @@ import {
 export const MAX_BYTES_IMAGENES_TOTAL = 15 * 1024 * 1024;
 
 const malas = (): ErrorWolf => new ErrorWolf('chat.imagen_invalida', 'La imagen no es válida.');
+
+/** Una imagen sin medidas legibles o con demasiados píxeles (bomba de descompresión) no se usa. */
+function exigirMedidas(b: Uint8Array): void {
+  const m = medidasPorCabecera(b);
+  if (!m) throw malas();
+  if (m.ancho * m.alto > MAX_PIXELES_IMAGEN) {
+    throw new ErrorWolf('chat.imagen_grande', 'La imagen tiene demasiados píxeles.', {
+      megapixeles: Math.round(MAX_PIXELES_IMAGEN / 1_000_000),
+    });
+  }
+}
 
 /** ¿Los bytes son de verdad del tipo declarado? */
 export function firmaImagenValida(tipo: string, b: Uint8Array): boolean {
@@ -54,6 +67,7 @@ export function validarImagenes(v: unknown): ImagenChatIa[] {
     total += bytes.length;
     if (bytes.length > MAX_BYTES_IMAGEN || total > MAX_BYTES_IMAGENES_TOTAL) throw malas();
     if (!firmaImagenValida(i.tipo, bytes)) throw malas();
+    exigirMedidas(bytes);
     return { tipo: i.tipo as ImagenChatIa['tipo'], base64: i.base64 };
   });
 }
@@ -62,5 +76,6 @@ export function validarImagenes(v: unknown): ImagenChatIa[] {
 export function imagenDeBytes(b: Uint8Array): ImagenChatIa {
   const tipo = tipoImagenPorFirma(b);
   if (!tipo || tipo === 'image/gif' || b.byteLength > MAX_BYTES_IMAGEN) throw malas();
+  exigirMedidas(b);
   return { tipo, base64: Buffer.from(b.buffer, b.byteOffset, b.byteLength).toString('base64') };
 }

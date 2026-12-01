@@ -1,6 +1,8 @@
 import {
   MAX_BYTES_ARCHIVO_IMAGEN,
   MAX_BYTES_IMAGEN,
+  MAX_PIXELES_IMAGEN,
+  medidasPorCabecera,
   medidasReducidas,
   tipoImagenPorFirma,
   type TipoImagenChat,
@@ -10,8 +12,12 @@ import {
  * Imágenes adjuntas del Chat y de Zen-Pas (G4), preparadas en la ventana antes de enviarlas:
  *  - el tipo sale de la FIRMA de los bytes (PNG, JPEG, WebP o GIF), nunca de la extensión ni del
  *    tipo que diga el sistema;
- *  - el archivo puede pesar hasta 10 MB; se reduce a 2048 px de lado mayor y, si aun así pasa de
- *    5 MB, se vuelve a codificar en JPEG; un GIF se envía como PNG (su primer cuadro);
+ *  - antes de decodificarla se leen sus medidas en la cabecera: más de 40 megapíxeles es una
+ *    posible «bomba» y se rechaza sin decodificar;
+ *  - el archivo puede pesar hasta 10 MB; se decodifica ya reducido a 2048 px de lado mayor y
+ *    SIEMPRE se vuelve a codificar con un lienzo (PNG, o JPEG si venía en JPEG o pasa de 5 MB): así
+ *    no sale nada de sus metadatos (EXIF, ubicación GPS, cámara); un GIF se envía como PNG (su
+ *    primer cuadro);
  *  - la miniatura es una copia pequeña (160 px) que solo vive en memoria.
  * El núcleo vuelve a comprobar tipo, firma y tamaños. Nada de esto toca el disco ni la red.
  */
@@ -26,7 +32,7 @@ export interface ImagenAdjunta {
 }
 
 /** Por qué no se pudo adjuntar (clave de los textos). */
-export type MotivoImagen = 'tipo' | 'tamano' | 'maximo' | 'lectura' | 'sinVision';
+export type MotivoImagen = 'tipo' | 'tamano' | 'maximo' | 'lectura' | 'sinVision' | 'pixeles';
 
 const LADO_MINIATURA = 160;
 
@@ -116,34 +122,40 @@ export async function prepararImagen(archivo: File): Promise<ImagenAdjunta | Mot
   }
   const tipo = tipoImagenPorFirma(bytes);
   if (!tipo) return 'tipo';
+  const medidas = medidasPorCabecera(bytes);
+  if (!medidas) return 'lectura';
+  if (medidas.ancho * medidas.alto > MAX_PIXELES_IMAGEN) return 'pixeles';
+  const reducida = medidasReducidas(medidas.ancho, medidas.alto);
   let mapa: ImageBitmap;
   try {
-    mapa = await createImageBitmap(new Blob([bytes], { type: tipo }));
+    // Ya reducida al decodificar: el mapa nunca ocupa más de 2048 px de lado.
+    mapa = await createImageBitmap(
+      new Blob([bytes], { type: tipo }),
+      reducida.ancho !== medidas.ancho || reducida.alto !== medidas.alto
+        ? { resizeWidth: reducida.ancho, resizeHeight: reducida.alto, resizeQuality: 'high' }
+        : {},
+    );
   } catch {
     return 'lectura';
   }
   try {
+    // La orientación EXIF ya está aplicada al mapa: se dibuja con sus medidas.
     const { ancho, alto } = medidasReducidas(mapa.width, mapa.height);
     if (ancho === 0) return 'lectura';
-    const reducir = ancho !== mapa.width || alto !== mapa.height;
-    let final: { tipo: TipoImagenChat; bytes: Uint8Array } | null;
-    if (!reducir && tipo !== 'image/gif' && bytes.length <= MAX_BYTES_IMAGEN) {
-      final = { tipo, bytes };
-    } else {
-      final = await codificar(
-        mapa,
-        ancho,
-        alto,
-        tipo === 'image/jpeg' ? 'image/jpeg' : 'image/png',
-      );
-    }
+    // Siempre por el lienzo: sin metadatos (EXIF, GPS) en lo que sale del equipo.
+    const final = await codificar(
+      mapa,
+      ancho,
+      alto,
+      tipo === 'image/jpeg' ? 'image/jpeg' : 'image/png',
+    );
     if (!final) return 'tamano';
     const base64 = base64DeBytes(final.bytes);
     return {
       tipo: final.tipo,
       base64,
       nombre: archivo.name.slice(0, 80),
-      // Sin lienzo (no debería pasar en la app) la vista es la propia imagen.
+      // Sin miniatura (no debería pasar) la vista es la imagen ya limpia.
       vista: (await miniatura(mapa)) || `data:${final.tipo};base64,${base64}`,
     };
   } finally {

@@ -14,6 +14,7 @@ import type {
 } from '../src/shared/api';
 import PestanaChat from '../src/renderer/componentes/PestanaChat.vue';
 import { useChat } from '../src/renderer/stores/chat';
+import { instalarLienzoFalso, pngConMedidas } from './lienzoFalso';
 
 const CONV = 'c-0123456789abcdef';
 const OTRA = 'c-fedcba9876543210';
@@ -359,13 +360,11 @@ describe('pestaña Chat: guardia de secretos y aviso de la nube', () => {
 describe('pestaña Chat: imágenes', () => {
   // G4: el tipo sale de la firma completa de PNG; la imagen se decodifica (un mapa de 10×10).
   const png = (): File =>
-    new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2])], 'a.png', {
+    new File([pngConMedidas(10, 10)], 'a.png', {
       type: 'image/png',
     });
   beforeEach(() => {
-    vi.stubGlobal('createImageBitmap', () =>
-      Promise.resolve({ width: 10, height: 10, close: () => undefined }),
-    );
+    instalarLienzoFalso();
   });
 
   it('con un modelo sin visión el botón de adjuntar está desactivado y lo explica', async () => {

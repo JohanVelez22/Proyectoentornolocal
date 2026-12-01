@@ -237,6 +237,7 @@ export const en: Textos = {
       'chat.sin_vision':
         'This model does not support images. Choose one with vision or remove the images.',
       'chat.imagen_invalida': 'The image is not valid: use PNG, JPEG or WebP up to 5 MB.',
+      'chat.imagen_grande': 'The image has too many pixels: {megapixeles} megapixels at most.',
       'chat.demasiadas_imagenes': 'Up to {maximo} images are allowed per message.',
       'chat.ocupado': 'This conversation is already waiting for a reply.',
       'chat.demasiadas': 'Too many replies are in progress. Wait or stop one.',
@@ -10427,6 +10428,7 @@ export const en: Textos = {
     imagenTipo: 'That file is not a PNG, JPEG, WebP or GIF image.',
     imagenTamano: 'The image is larger than {mb} MB.',
     imagenMaximo: 'Up to {n} images per message.',
+    imagenPixeles: 'The image has too many pixels (more than {mp} megapixels).',
     quitarImagen: 'Remove image',
     imagenAdjunta: 'Attached image',
     preguntaImagen: 'What does this image show and what does it mean in WolfCore Dev?',
@@ -10483,7 +10485,8 @@ export const en: Textos = {
       modeloEjemplo: 'e.g. whisper-1',
       nube: 'cloud',
       enEsteEquipo: 'on this computer',
-      avisoNube: 'With {proveedor}, the audio you dictate leaves your computer for that service.',
+      avisoNube:
+        'With {proveedor}, the audio you dictate and the Telegram bot’s voice notes leave your computer for that service.',
       aceptoNube: 'I understand the audio leaves my computer',
       coste:
         'If the provider charges for transcription, each dictation appears in AI › Usage as “no price”: the app’s table has no per-minute audio prices.',

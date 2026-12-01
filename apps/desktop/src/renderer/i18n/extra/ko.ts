@@ -178,6 +178,7 @@ export const koExtra: TextosParciales = {
         '이 모델은 이미지를 지원하지 않습니다. 비전을 지원하는 모델을 선택하거나 이미지를 제거하십시오.',
       'chat.imagen_invalida':
         '이미지가 올바르지 않습니다. 5MB 이하의 PNG, JPEG 또는 WebP를 사용하십시오.',
+      'chat.imagen_grande': '이미지의 픽셀이 너무 많습니다(최대 {megapixeles}메가픽셀).',
       'chat.demasiadas_imagenes': '메시지 하나에 이미지를 최대 {maximo}개까지 첨부할 수 있습니다.',
       'chat.ocupado': '이 대화는 이미 응답을 기다리고 있습니다.',
       'chat.demasiadas': '진행 중인 응답이 너무 많습니다. 기다리거나 하나를 중지하십시오.',
@@ -5221,6 +5222,7 @@ export const koExtra: TextosParciales = {
     imagenTipo: '이 파일은 PNG, JPEG, WebP, GIF 이미지가 아닙니다.',
     imagenTamano: '이미지가 {mb}MB보다 큽니다.',
     imagenMaximo: '메시지당 이미지는 최대 {n}개입니다.',
+    imagenPixeles: '이미지의 픽셀이 너무 많습니다({mp}메가픽셀 초과).',
     quitarImagen: '이미지 빼기',
     imagenAdjunta: '첨부한 이미지',
     preguntaImagen: '이 이미지는 무엇을 보여 주며 WolfCore Dev에서 무엇을 의미합니까?',
@@ -5278,7 +5280,7 @@ export const koExtra: TextosParciales = {
       nube: '클라우드',
       enEsteEquipo: '이 컴퓨터',
       avisoNube:
-        '{proveedor}을(를) 사용하면 받아쓴 오디오가 이 컴퓨터에서 해당 서비스로 전송됩니다.',
+        '{proveedor}을(를) 사용하면 받아쓴 오디오와 Telegram 봇의 음성 메시지가 이 컴퓨터에서 해당 서비스로 전송됩니다.',
       aceptoNube: '오디오가 이 컴퓨터 밖으로 전송된다는 것을 이해합니다',
       coste:
         '공급자가 변환 요금을 받는 경우 각 받아쓰기는 AI › 사용량에 「가격 없음」으로 표시됩니다. 앱의 표에는 오디오 분당 가격이 없습니다.',

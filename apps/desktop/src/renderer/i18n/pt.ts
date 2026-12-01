@@ -240,6 +240,7 @@ export const pt: Textos = {
       'chat.sin_vision':
         'Este modelo não aceita imagens. Escolha um com visão ou remova as imagens.',
       'chat.imagen_invalida': 'A imagem não é válida: use PNG, JPEG ou WebP de até 5 MB.',
+      'chat.imagen_grande': 'A imagem tem pixels demais: no máximo {megapixeles} megapixels.',
       'chat.demasiadas_imagenes': 'São aceitas até {maximo} imagens por mensagem.',
       'chat.ocupado': 'Esta conversa já está aguardando uma resposta.',
       'chat.demasiadas': 'Há respostas demais em andamento. Aguarde ou interrompa alguma.',
@@ -10477,6 +10478,7 @@ export const pt: Textos = {
     imagenTipo: 'Esse arquivo não é uma imagem PNG, JPEG, WebP ou GIF.',
     imagenTamano: 'A imagem tem mais de {mb} MB.',
     imagenMaximo: 'São aceitas até {n} imagens por mensagem.',
+    imagenPixeles: 'A imagem tem pixels demais (mais de {mp} megapixels).',
     quitarImagen: 'Remover imagem',
     imagenAdjunta: 'Imagem anexada',
     preguntaImagen: 'O que esta imagem mostra e o que significa no WolfCore Dev?',
@@ -10532,7 +10534,8 @@ export const pt: Textos = {
       modeloEjemplo: 'ex.: whisper-1',
       nube: 'nuvem',
       enEsteEquipo: 'neste computador',
-      avisoNube: 'Com {proveedor}, o áudio que você ditar sai do seu computador para esse serviço.',
+      avisoNube:
+        'Com {proveedor}, o áudio que você ditar e as notas de voz do bot do Telegram saem do seu computador para esse serviço.',
       aceptoNube: 'Entendo que o áudio sai do meu computador',
       coste:
         'Se o provedor cobrar pela transcrição, cada ditado aparece em IA › Uso como «sem preço»: a tabela do app não tem preços por minuto de áudio.',

@@ -2,13 +2,14 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ErrorWolf } from '../src/errores';
+import { jpegPrueba } from './imagenesPrueba';
 import { hasta, TOKEN_PRUEBA } from './telegram-falso';
 import { carpeta, montar, usarCarpetaTemporal, vinculado, type Montaje } from './telegram-montaje';
 
 usarCarpetaTemporal();
 
 const OGG = new Uint8Array(Buffer.from('OggS\0\x02 nota de voz opus de prueba', 'latin1'));
-const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]);
+const JPEG = new Uint8Array(jpegPrueba(800, 600));
 const textos = (m: Montaje): string[] => m.tg.enviados().map((e) => e.texto);
 
 describe('Telegram G4: notas de voz', () => {

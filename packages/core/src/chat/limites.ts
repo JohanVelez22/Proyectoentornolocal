@@ -40,6 +40,64 @@ export function tipoImagenPorFirma(b: Uint8Array): TipoImagenAdjuntar | null {
   return null;
 }
 
+/**
+ * Píxeles como máximo de una imagen (≈ 40 megapíxeles): una más grande puede ser una «bomba» que
+ * pesa poco comprimida y ocupa gigas al decodificarla. Se mira en la cabecera, antes de decodificar.
+ */
+export const MAX_PIXELES_IMAGEN = 40_000_000;
+
+/**
+ * Ancho y alto según la cabecera de la imagen (PNG IHDR, GIF, WebP VP8/VP8L/VP8X y los SOFn de
+ * JPEG), sin decodificarla. null si no se encuentran o no tienen sentido.
+ */
+export function medidasPorCabecera(b: Uint8Array): { ancho: number; alto: number } | null {
+  const tipo = tipoImagenPorFirma(b);
+  const u16be = (i: number): number => ((b[i] ?? 0) << 8) | (b[i + 1] ?? 0);
+  const u16le = (i: number): number => (b[i] ?? 0) | ((b[i + 1] ?? 0) << 8);
+  const u24le = (i: number): number => u16le(i) | ((b[i + 2] ?? 0) << 16);
+  const u32be = (i: number): number => u16be(i) * 65536 + u16be(i + 2);
+  const ok = (ancho: number, alto: number): { ancho: number; alto: number } | null =>
+    ancho > 0 && alto > 0 ? { ancho, alto } : null;
+  const texto = (i: number, n: number): string => String.fromCharCode(...b.subarray(i, i + n));
+  if (tipo === 'image/png') {
+    if (b.length < 24 || texto(12, 4) !== 'IHDR') return null;
+    return ok(u32be(16), u32be(20));
+  }
+  if (tipo === 'image/gif') return b.length < 10 ? null : ok(u16le(6), u16le(8));
+  if (tipo === 'image/webp') {
+    const trozo = texto(12, 4);
+    if (trozo === 'VP8X' && b.length >= 30) return ok(u24le(24) + 1, u24le(27) + 1);
+    if (trozo === 'VP8L' && b.length >= 25 && b[20] === 0x2f) {
+      const bits = u16le(21) | ((b[23] ?? 0) << 16) | ((b[24] ?? 0) << 24);
+      return ok((bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1);
+    }
+    if (trozo === 'VP8 ' && b.length >= 30) return ok(u16le(26) & 0x3fff, u16le(28) & 0x3fff);
+    return null;
+  }
+  if (tipo === 'image/jpeg') {
+    let i = 2;
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xff) return null;
+      const m = b[i + 1]!;
+      if (m === 0xff) {
+        i++;
+        continue;
+      }
+      if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) {
+        i += 2;
+        continue;
+      }
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+        return ok(u16be(i + 7), u16be(i + 5));
+      }
+      if (m === 0xda || m === 0xd9) return null;
+      i += 2 + u16be(i + 2);
+    }
+    return null;
+  }
+  return null;
+}
+
 /** Medidas con el lado mayor como mucho en `max`, sin agrandar y sin deformar. */
 export function medidasReducidas(
   ancho: number,

@@ -11,7 +11,12 @@ import {
 import { NButton, NIcon, NTooltip, useDialog, useMessage } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { MAX_BYTES_ARCHIVO_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT } from '@pel/core';
+import {
+  MAX_BYTES_ARCHIVO_IMAGEN,
+  MAX_IMAGENES_CHAT,
+  MAX_PIXELES_IMAGEN,
+  MAX_TEXTO_CHAT,
+} from '@pel/core';
 import { idioma, textos } from '../i18n';
 import { destinoIa } from '../rutas';
 import { useLectura } from '../composables/useLectura';
@@ -190,6 +195,10 @@ async function adjuntarArchivos(lista: FileList | File[] | null | undefined): Pr
           lectura: t.imagenTipo,
           tamano: t.imagenTamano.replace('{mb}', String(MAX_BYTES_ARCHIVO_IMAGEN / (1024 * 1024))),
           maximo: t.imagenMaximo.replace('{n}', String(MAX_IMAGENES_CHAT)),
+          pixeles: textos.multimedia.imagenPixeles.replace(
+            '{mp}',
+            String(MAX_PIXELES_IMAGEN / 1_000_000),
+          ),
         }[motivo],
       );
       if (motivo === 'maximo') return;

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EstadoDictado, EstadoLobo, ResultadoLobo } from '../src/shared/api';
 import Lobo from '../src/renderer/componentes/Lobo.vue';
 import { es } from '../src/renderer/i18n/es';
+import { instalarLienzoFalso, PNG_DEL_LIENZO, pngConMedidas } from './lienzoFalso';
 
 const ESTADO: EstadoLobo = {
   local: { disponible: true, modelo: 'llama3.2' },
@@ -44,16 +45,15 @@ const DICTADO_NO: EstadoDictado = {
   sale: false,
   quien: null,
 };
-const FIRMA_PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3];
+// Una captura con «metadatos» (un trozo eXIf con coordenadas): no debe salir del equipo.
+const CAPTURA = pngConMedidas(10, 10, [...Buffer.from('eXIfGPS 40.4N 3.7W', 'latin1')]);
 
 const montados: { app: App; el: HTMLElement }[] = [];
 beforeEach(() => {
   globalThis.localStorage?.clear();
   window.innerWidth = 1280;
   window.innerHeight = 800;
-  vi.stubGlobal('createImageBitmap', () =>
-    Promise.resolve({ width: 10, height: 10, close: () => undefined }),
-  );
+  instalarLienzoFalso();
 });
 afterEach(() => {
   for (const { app, el } of montados.splice(0)) {
@@ -107,7 +107,7 @@ function pegar(el: HTMLElement): void {
     clipboardData: unknown;
   };
   e.clipboardData = {
-    files: [new File([new Uint8Array(FIRMA_PNG)], 'captura.png', { type: 'image/png' })],
+    files: [new File([CAPTURA], 'captura.png', { type: 'image/png' })],
   };
   el.querySelector('textarea')!.dispatchEvent(e);
 }
@@ -141,7 +141,7 @@ describe('G4 · Zen-Pas: imágenes y dictado', () => {
     };
     expect(p.pregunta).toBe(es.multimedia.preguntaImagen);
     expect(p.imagenes).toEqual([
-      { tipo: 'image/png', base64: Buffer.from(FIRMA_PNG).toString('base64') },
+      { tipo: 'image/png', base64: Buffer.from(PNG_DEL_LIENZO).toString('base64') },
     ]);
     // Enviada, la caja queda libre y el mensaje muestra su miniatura.
     await nextTick();

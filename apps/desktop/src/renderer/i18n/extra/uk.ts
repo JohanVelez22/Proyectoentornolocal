@@ -189,6 +189,8 @@ export const ukExtra: TextosParciales = {
       'chat.sin_vision':
         'Ця модель не підтримує зображення. Виберіть модель із зором або приберіть зображення.',
       'chat.imagen_invalida': 'Недійсне зображення: використовуйте PNG, JPEG або WebP до 5 МБ.',
+      'chat.imagen_grande':
+        'У зображенні забагато пікселів: щонайбільше {megapixeles} мегапікселів.',
       'chat.demasiadas_imagenes':
         'В одному повідомленні можна додати не більше {maximo} зображень.',
       'chat.ocupado': 'Ця розмова вже чекає на відповідь.',
@@ -5374,6 +5376,7 @@ export const ukExtra: TextosParciales = {
     imagenTipo: 'Цей файл не є зображенням PNG, JPEG, WebP чи GIF.',
     imagenTamano: 'Зображення більше за {mb} МБ.',
     imagenMaximo: 'Не більше {n} зображень у повідомленні.',
+    imagenPixeles: 'У зображенні забагато пікселів (понад {mp} мегапікселів).',
     quitarImagen: 'Прибрати зображення',
     imagenAdjunta: 'Прикріплене зображення',
     preguntaImagen: 'Що показує це зображення і що воно означає у WolfCore Dev?',
@@ -5430,7 +5433,8 @@ export const ukExtra: TextosParciales = {
       modeloEjemplo: 'напр., whisper-1',
       nube: 'хмара',
       enEsteEquipo: 'на цьому комп’ютері',
-      avisoNube: 'З {proveedor} надиктоване аудіо залишає комп’ютер і йде в цей сервіс.',
+      avisoNube:
+        'З {proveedor} надиктоване аудіо та голосові повідомлення бота Telegram залишають комп’ютер і йдуть у цей сервіс.',
       aceptoNube: 'Я розумію, що аудіо залишає мій комп’ютер',
       coste:
         'Якщо провайдер бере плату за розпізнавання, кожне диктування з’являється в ШІ › Використання як «немає ціни»: у таблиці застосунку немає цін за хвилину аудіо.',

@@ -183,6 +183,7 @@ export const jaExtra: TextosParciales = {
       'chat.sin_vision':
         'このモデルは画像に対応していません。画像に対応したモデルを選ぶか、画像を削除してください。',
       'chat.imagen_invalida': '画像が無効です。5 MB までの PNG、JPEG、WebP を使用してください。',
+      'chat.imagen_grande': '画像のピクセル数が多すぎます（最大 {megapixeles} メガピクセル）。',
       'chat.demasiadas_imagenes': '1 件のメッセージに添付できる画像は最大 {maximo} 枚です。',
       'chat.ocupado': 'この会話はすでに返信を待っています。',
       'chat.demasiadas': '処理中の返信が多すぎます。待つか、いずれかを停止してください。',
@@ -5345,6 +5346,7 @@ export const jaExtra: TextosParciales = {
     imagenTipo: 'このファイルは PNG、JPEG、WebP、GIF の画像ではありません。',
     imagenTamano: '画像が {mb} MB を超えています。',
     imagenMaximo: '1 通につき画像は {n} 枚までです。',
+    imagenPixeles: '画像のピクセル数が多すぎます（{mp} メガピクセル超）。',
     quitarImagen: '画像を外す',
     imagenAdjunta: '添付画像',
     preguntaImagen: 'この画像には何が写っていて、WolfCore Dev では何を意味しますか？',
@@ -5404,7 +5406,8 @@ export const jaExtra: TextosParciales = {
       modeloEjemplo: '例: whisper-1',
       nube: 'クラウド',
       enEsteEquipo: 'このパソコン',
-      avisoNube: '{proveedor} を使うと、入力した音声はこのパソコンからそのサービスへ送られます。',
+      avisoNube:
+        '{proveedor} を使うと、入力した音声と Telegram ボットのボイスメッセージはこのパソコンからそのサービスへ送られます。',
       aceptoNube: '音声がこのパソコンの外に送られることを理解しました',
       coste:
         'プロバイダーが文字起こしを有料にしている場合、各入力は AI › 使用量に「価格なし」として表示されます（アプリの表には音声 1 分あたりの価格がありません）。',

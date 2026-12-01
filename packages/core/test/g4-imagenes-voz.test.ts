@@ -2,7 +2,13 @@ import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { imagenDeBytes, validarImagenes } from '../src/chat/imagenes';
-import { medidasReducidas, tipoImagenPorFirma } from '../src/chat/limites';
+import {
+  MAX_PIXELES_IMAGEN,
+  medidasPorCabecera,
+  medidasReducidas,
+  tipoImagenPorFirma,
+} from '../src/chat/limites';
+import { gifPrueba, jpegPrueba, pngPrueba, webpPrueba } from './imagenesPrueba';
 import type { ConfigProveedorIa } from '../src/ia/proveedores';
 import { transcribirConProveedor, modeloTranscripcionSugerido } from '../src/ia/transcripcionIa';
 import type { NuevaEntradaUsoIa } from '../src/ia/usoIa';
@@ -10,14 +16,10 @@ import { AsistenteLobo, type DepsLobo } from '../src/lobo/asistente';
 import { trocearManual } from '../src/lobo/manual';
 import { ConfigDictadoSchema, ServicioDictado, type ConfigDictado } from '../src/voz/servicio';
 
-const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49]);
-const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46]);
-const WEBP = Buffer.concat([
-  Buffer.from('RIFF'),
-  Buffer.from([1, 0, 0, 0]),
-  Buffer.from('WEBPVP8 '),
-]);
-const GIF = Buffer.from('GIF89a\x01\x00\x01\x00', 'latin1');
+const PNG = pngPrueba();
+const JPEG = jpegPrueba();
+const WEBP = webpPrueba();
+const GIF = gifPrueba();
 const CLAVE = 'sk-transcripcion-CENTINELA-0123456789abcdef';
 
 /** WAV PCM de 16 bits mono a 16 kHz con `segundos` de silencio. */
@@ -49,6 +51,41 @@ describe('G4 · imágenes: el tipo sale de la firma de los bytes', () => {
     expect(tipoImagenPorFirma(Buffer.from('%PDF-1.7 ....'))).toBeNull();
     expect(tipoImagenPorFirma(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg">'))).toBeNull();
     expect(tipoImagenPorFirma(new Uint8Array(0))).toBeNull();
+  });
+
+  it('lee ancho y alto de la cabecera sin decodificar (PNG, JPEG, WebP, GIF)', () => {
+    expect(medidasPorCabecera(pngPrueba(640, 480))).toEqual({ ancho: 640, alto: 480 });
+    expect(medidasPorCabecera(jpegPrueba(1920, 1080))).toEqual({ ancho: 1920, alto: 1080 });
+    expect(medidasPorCabecera(webpPrueba(300, 200))).toEqual({ ancho: 300, alto: 200 });
+    expect(medidasPorCabecera(gifPrueba(16, 9))).toEqual({ ancho: 16, alto: 9 });
+    // WebP sin pérdida (VP8L): 14 bits de ancho y de alto, menos uno.
+    const vp8l = Buffer.alloc(25);
+    vp8l.write('RIFF', 0, 'latin1');
+    vp8l.write('WEBPVP8L', 8, 'latin1');
+    vp8l[20] = 0x2f;
+    vp8l.writeUInt32LE(99 | (49 << 14), 21);
+    expect(medidasPorCabecera(vp8l)).toEqual({ ancho: 100, alto: 50 });
+    const sinIhdr = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+    expect(medidasPorCabecera(sinIhdr)).toBeNull();
+  });
+
+  it('rechaza una bomba de píxeles por la cabecera, aunque pese muy poco', () => {
+    const lado = Math.ceil(Math.sqrt(MAX_PIXELES_IMAGEN)) + 1;
+    for (const bomba of [pngPrueba(lado, lado), jpegPrueba(lado, lado)]) {
+      expect(bomba.length).toBeLessThan(100);
+      const tipo = tipoImagenPorFirma(bomba) as 'image/png' | 'image/jpeg';
+      expect(() => validarImagenes([{ tipo, base64: bomba.toString('base64') }])).toThrow(
+        expect.objectContaining({ codigo: 'chat.imagen_grande', datos: { megapixeles: 40 } }),
+      );
+      expect(() => imagenDeBytes(bomba)).toThrow(
+        expect.objectContaining({ codigo: 'chat.imagen_grande' }),
+      );
+    }
+    // Sin medidas legibles tampoco vale.
+    const sinIhdr = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
+    expect(() =>
+      validarImagenes([{ tipo: 'image/png', base64: sinIhdr.toString('base64') }]),
+    ).toThrow(expect.objectContaining({ codigo: 'chat.imagen_invalida' }));
   });
 
   it('reduce al lado mayor sin deformar ni agrandar', () => {

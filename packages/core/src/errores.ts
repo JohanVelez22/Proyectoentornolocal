@@ -854,6 +854,7 @@ export const PARAMETROS_ERROR = {
   'chat.sin_modelo': [],
   'chat.sin_vision': [],
   'chat.imagen_invalida': [],
+  'chat.imagen_grande': ['megapixeles'],
   'chat.demasiadas_imagenes': ['maximo'],
   'chat.ocupado': [],
   'chat.demasiadas': [],

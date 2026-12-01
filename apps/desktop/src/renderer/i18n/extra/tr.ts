@@ -180,6 +180,7 @@ export const trExtra: TextosParciales = {
         'Bu model görselleri desteklemiyor. Görsel destekli bir model seçin veya görselleri kaldırın.',
       'chat.imagen_invalida':
         'Görsel geçerli değil: en fazla 5 MB’lık PNG, JPEG veya WebP kullanın.',
+      'chat.imagen_grande': 'Görselde çok fazla piksel var: en fazla {megapixeles} megapiksel.',
       'chat.demasiadas_imagenes': 'Her iletiye en fazla {maximo} görsel eklenebilir.',
       'chat.ocupado': 'Bu konuşma zaten bir yanıt bekliyor.',
       'chat.demasiadas': 'Çok fazla yanıt sürüyor. Bekleyin veya birini durdurun.',
@@ -5290,6 +5291,7 @@ export const trExtra: TextosParciales = {
     imagenTipo: 'Bu dosya PNG, JPEG, WebP veya GIF görseli değil.',
     imagenTamano: 'Görsel {mb} MB’tan büyük.',
     imagenMaximo: 'Mesaj başına en fazla {n} görsel.',
+    imagenPixeles: 'Görselde çok fazla piksel var ({mp} megapikselden fazla).',
     quitarImagen: 'Görseli kaldır',
     imagenAdjunta: 'Eklenen görsel',
     preguntaImagen: 'Bu görsel neyi gösteriyor ve WolfCore Dev’de ne anlama geliyor?',
@@ -5347,7 +5349,8 @@ export const trExtra: TextosParciales = {
       modeloEjemplo: 'örn. whisper-1',
       nube: 'bulut',
       enEsteEquipo: 'bu bilgisayarda',
-      avisoNube: '{proveedor} ile dikte ettiğiniz ses bilgisayarınızdan o hizmete gider.',
+      avisoNube:
+        '{proveedor} ile dikte ettiğiniz ses ve Telegram botunun sesli mesajları bilgisayarınızdan o hizmete gider.',
       aceptoNube: 'Sesin bilgisayarımdan çıktığını anlıyorum',
       coste:
         'Sağlayıcı yazıya dökme için ücret alıyorsa her dikte Yapay Zekâ › Kullanım’da «fiyat yok» olarak görünür: uygulamanın tablosunda dakika başına ses fiyatı yok.',
