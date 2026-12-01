@@ -159,6 +159,8 @@ describe('zonas de arrastre de la interfaz', () => {
   it('todo componente que gestiona arrastres declara data-zona-arrastre (el global no la pisa)', () => {
     const conManejador = fuentes(raiz).filter((f) => {
       if (f.endsWith(path.join('utilidades', 'soltarGlobal.ts'))) return false;
+      // La red de seguridad de la ventana (G4) es global como el manejador: no es una zona.
+      if (f.endsWith(path.join('utilidades', 'guardaArrastre.ts'))) return false;
       return /@drop|@dragover|@dragenter|v-on:drop|addEventListener\(\s*['"]drop['"]/.test(
         readFileSync(f, 'utf8'),
       );

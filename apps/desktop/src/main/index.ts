@@ -1,6 +1,7 @@
 import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
   BrowserWindow,
   app,
@@ -67,6 +68,7 @@ import { imprimirHtmlAPdf } from './conversorPdf';
 import { crearEjecutorUtilityProcess } from './conversorProceso';
 import { crearEjecutorOcrUtilityProcess } from './ocrProceso';
 import { instalarPermisosPrincipal } from './permisosPrincipal';
+import { crearUrlPropia } from './urlPropia';
 import { crearEjecutorDiffUtilityProcess } from './diffProceso';
 import { carpetaDeHumo, esModoHumo } from './carpetaHumo';
 import {
@@ -244,16 +246,11 @@ function mostrarVentana(): void {
   ventana.focus();
 }
 
-function urlPropia(url: string): boolean {
-  const dev = process.env['ELECTRON_RENDERER_URL'];
-  try {
-    const u = new URL(url);
-    if (dev) return u.origin === new URL(dev).origin;
-    return u.protocol === 'file:';
-  } catch {
-    return false;
-  }
-}
+/** La página exacta de la app (o el origen de Vite en desarrollo): ni otro `file://` ni otro sitio. */
+const urlPropia = crearUrlPropia({
+  pagina: pathToFileURL(join(__dirname, '../renderer/index.html')).href,
+  dev: process.env['ELECTRON_RENDERER_URL'],
+});
 
 /** `rutas` son las del Nucleo ya creado: si la migración volvió a la carpeta vieja, es esa. */
 function crearVentana(rutas: Rutas, alLista: () => void): BrowserWindow {
@@ -725,7 +722,11 @@ if (errorCarpetaDatos !== null) {
       ipcMain,
       v,
       sistema,
-      (e) => (e as { senderFrame?: unknown } | null)?.senderFrame === v.webContents.mainFrame,
+      (e) => {
+        // Solo el marco principal de la ventana Y con la página propia cargada (G4, M1).
+        const marco = (e as { senderFrame?: { url?: unknown } | null } | null)?.senderFrame;
+        return marco === v.webContents.mainFrame && urlPropia(marco?.url);
+      },
       undefined,
       {
         secretos,

@@ -5,12 +5,16 @@ import App from './App.vue';
 import { router } from './router';
 import { textos } from './i18n';
 import { usePreferencias } from './stores/preferencias';
+import { instalarGuardaArrastre } from './utilidades/guardaArrastre';
 import { vigilarAccesibilidad } from './utilidades/refuerzoAccesibilidad';
 import './estilos.css';
 
 // La CSP no admite `eval`: sin esto zod intenta `new Function` para acelerar y deja un aviso en la
 // consola en cada arranque.
 z.config({ jitless: true });
+
+// Soltar un archivo fuera de una zona de adjuntar nunca navega a él (desde antes de montar la app).
+instalarGuardaArrastre(window as unknown as Parameters<typeof instalarGuardaArrastre>[0]);
 
 const pinia = createPinia();
 const app = createApp(App).use(pinia).use(router);

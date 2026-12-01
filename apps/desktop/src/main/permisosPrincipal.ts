@@ -46,20 +46,25 @@ export interface SesionPermisosPrincipal {
  */
 export function instalarPermisosPrincipal(
   sesion: SesionPermisosPrincipal,
-  urlPropia?: (url: string) => boolean,
+  urlPropia?: (url: unknown) => boolean,
 ): void {
   const propia = (url: unknown): boolean =>
     urlPropia === undefined || (typeof url === 'string' && urlPropia(url));
-  sesion.setPermissionRequestHandler((_wc, permiso, devolver, detalles) => {
-    const d = detalles as { mediaTypes?: readonly string[]; requestingUrl?: string } | null;
-    if (permiso === 'media' && !propia(d?.requestingUrl)) {
+  /** La URL de quien pide: la que da Electron o, si no, la de su página. */
+  const urlDe = (wc: unknown, detalles: unknown): unknown =>
+    (detalles as { requestingUrl?: unknown } | null)?.requestingUrl ??
+    (wc as { getURL?: () => string } | null)?.getURL?.();
+  sesion.setPermissionRequestHandler((wc, permiso, devolver, detalles) => {
+    const d = detalles as { mediaTypes?: readonly string[] } | null;
+    if (permiso === 'media' && !propia(urlDe(wc, detalles))) {
       devolver(false);
       return;
     }
     devolver(permisoPrincipal(permiso, d?.mediaTypes));
   });
-  sesion.setPermissionCheckHandler((_wc, permiso, origen, detalles) => {
-    if (permiso === 'media' && !propia(origen)) return false;
+  sesion.setPermissionCheckHandler((wc, permiso, _origen, detalles) => {
+    // El origen de un `file://` es «file:///» (cualquier archivo): se mira la URL completa.
+    if (permiso === 'media' && !propia(urlDe(wc, detalles))) return false;
     const tipo = (detalles as { mediaType?: string } | null)?.mediaType;
     return permisoPrincipal(permiso, tipo ? [tipo] : undefined);
   });
