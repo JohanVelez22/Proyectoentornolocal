@@ -179,6 +179,8 @@ export class ServicioCopias {
   private temporizador: NodeJS.Timeout | null = null;
   private detenido = false;
   private preparada: Preparada | null = null;
+  /** Hay una restauración en marcha: nadie puede borrar ni cambiar la copia preparada. */
+  private restaurando = false;
   private colaEstado: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly d: DepsCopias) {}
@@ -678,6 +680,9 @@ export class ServicioCopias {
         'Esta copia no está cifrada: no se puede comprobar su origen.',
       );
     }
+    if (this.restaurando) {
+      throw new ErrorWolf('copias.en_curso', 'Hay una restauración en curso.');
+    }
     await this.descartar();
     const dir = await this.trabajo();
     try {
@@ -773,6 +778,18 @@ export class ServicioCopias {
    * instantánea previa si la base ya existía.
    */
   async restaurar(o: OpcionesRestaurarCopia): Promise<ResultadoRestaurarCopia> {
+    if (this.restaurando) {
+      throw new ErrorWolf('copias.en_curso', 'Hay una restauración en curso.');
+    }
+    this.restaurando = true;
+    try {
+      return await this.restaurarConCerrojo(o);
+    } finally {
+      this.restaurando = false;
+    }
+  }
+
+  private async restaurarConCerrojo(o: OpcionesRestaurarCopia): Promise<ResultadoRestaurarCopia> {
     if (o.confirmado !== true) {
       throw new ErrorWolf('copias.confirmacion', 'Confirme la restauración.');
     }
@@ -892,7 +909,7 @@ export class ServicioCopias {
       await this.d.restaurarBase(b.instancia, archivos, b.base, { existe });
       hechas.push({ instancia: b.instancia, base: b.base });
     }
-    await this.descartar();
+    await this.borrarPreparada();
     return {
       proyectos: proyectos.map((x) => ({ id: x.id, carpeta: destinos.get(x.id)! })),
       bases: hechas,
@@ -915,6 +932,12 @@ export class ServicioCopias {
 
   /** Borra la copia preparada (descargada y descifrada) de la carpeta de trabajo. */
   async descartar(): Promise<void> {
+    // Durante una restauración la copia preparada es suya: no se borra por debajo.
+    if (this.restaurando) return;
+    await this.borrarPreparada();
+  }
+
+  private async borrarPreparada(): Promise<void> {
     const p = this.preparada;
     this.preparada = null;
     if (p) await quitar(p.dir);
@@ -923,8 +946,10 @@ export class ServicioCopias {
   /** Al cerrar o abrir: nada de copias a medias queda en `tmp/`. */
   async limpiarTemporales(): Promise<void> {
     await this.descartar();
+    const enUso = this.restaurando ? this.preparada?.dir : undefined;
     for (const n of await readdir(this.d.rutas.tmp()).catch(() => [] as string[])) {
-      if (n.startsWith(PREFIJO_TMP)) await quitar(path.join(this.d.rutas.tmp(), n));
+      const r = path.join(this.d.rutas.tmp(), n);
+      if (n.startsWith(PREFIJO_TMP) && r !== enUso) await quitar(r);
     }
   }
 

@@ -14,7 +14,7 @@ import yazl from 'yazl';
 import { createWriteStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { createHash } from 'node:crypto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EntradaAviso } from '../src/avisos/avisos';
 import { escribirCopia, rutaEntradaValida, verificarCopia } from '../src/copias/archivo';
 import { leerNombre, nombreCopia, sobrantes } from '../src/copias/nombres';
@@ -386,6 +386,39 @@ describe('restaurar', () => {
       ),
     ).toBe('copias.destino_existe');
     await s.descartar();
+    expect(readdirSync(path.join(datos, 'tmp'))).toEqual([]);
+  });
+
+  it('durante una restauración nadie borra ni cambia la copia preparada (revisión, baja)', async () => {
+    let soltar: () => void = () => undefined;
+    const espera = new Promise<void>((r) => {
+      soltar = r;
+    });
+    const s = new ServicioCopias({
+      ...deps,
+      restaurarBase: async (instancia, archivos, base, o) => {
+        await espera;
+        await deps.restaurarBase(instancia, archivos, base, o);
+      },
+    });
+    const r = await s.hacerCopia({ origen: 'manual' });
+    const v = await s.prepararRestauracion(r.nombre);
+    const enCurso = s.restaurar({
+      id: v.id,
+      carpeta: null,
+      proyectos: [],
+      bases: [{ instancia: 'mysql@8.4', base: 'tienda' }],
+      config: false,
+      confirmado: true,
+    });
+    await vi.waitFor(() => expect(instantaneas).toHaveLength(1));
+    await s.descartar();
+    await s.limpiarTemporales();
+    expect(await codigo(s.prepararRestauracion(r.nombre))).toBe('copias.en_curso');
+    expect(readdirSync(path.join(datos, 'tmp')).length).toBe(1);
+    soltar();
+    await enCurso;
+    expect(restauradas).toHaveLength(1);
     expect(readdirSync(path.join(datos, 'tmp'))).toEqual([]);
   });
 
