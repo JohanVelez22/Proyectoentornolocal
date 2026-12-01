@@ -117,6 +117,8 @@ import {
   confirmacionComboProbarIa,
   idPeticionLobo,
   confirmadoChat,
+  confirmadoUsoIa,
+  filtroUsoIa,
   etiquetasExportarChat,
   idConversacionChat,
   idPeticionChat,
@@ -1641,6 +1643,24 @@ const TABLA: Record<RutaIpc, Manejador> = {
     ),
   // Lo medido en esta sesión (sin enviar datos reales): latencia y fallos de cada proveedor.
   'ia.salud': (n) => n.ia.salud(),
+  // Historial de uso de IA (G2i): solo cifras. La zona horaria la pone este proceso.
+  'ia.usoResumen': (n, _s, filtro) =>
+    n.resumenUsoIa({ ...filtroUsoIa(filtro), desfaseMin: -new Date().getTimezoneOffset() }),
+  'ia.usoExportar': async (n, s, origen) => {
+    const o = origen === undefined ? undefined : filtroUsoIa({ dias: 7, origen }).origen;
+    const csv = await n.csvUsoIa(o);
+    const ruta = await s.guardarArchivo(`uso-ia${o ? `-${o}` : ''}.csv`, ['csv']);
+    if (!ruta) return { guardado: false };
+    await escribirDiagrama(
+      ruta.toLowerCase().endsWith('.csv') ? ruta : `${ruta}.csv`,
+      Buffer.from(csv, 'utf8'),
+    );
+    return { guardado: true };
+  },
+  'ia.usoBorrar': (n, _s, confirmado) => {
+    confirmadoUsoIa(confirmado);
+    return n.borrarUsoIa();
+  },
   'ia.combos': (n) => n.ia.combos(),
   'ia.guardarCombo': (n, _s, datos) => n.ia.guardarCombo(datosComboIa(datos) as never),
   'ia.borrarCombo': (n, _s, id) => n.ia.borrarCombo(idComboIa(id)),

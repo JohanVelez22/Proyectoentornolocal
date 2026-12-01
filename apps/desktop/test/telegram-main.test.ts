@@ -1,8 +1,9 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  AlmacenUsoIa,
   AsistenteLobo,
   ConfigSchema,
   Rutas,
@@ -41,6 +42,7 @@ interface Montaje {
   servicios: { iniciados: string[]; detenidos: string[] };
   eventos: unknown[];
   idioma: { v: IdiomaUi };
+  uso: AlmacenUsoIa;
 }
 
 function montar(proveedores: unknown[] = []): Montaje {
@@ -53,7 +55,9 @@ function montar(proveedores: unknown[] = []): Montaje {
     texto: 'Pulse «Nueva base».',
   };
   const config = ConfigSchema.parse({ ia: { proveedores } });
+  const uso = new AlmacenUsoIa({ archivo: path.join(dir, 'uso-ia.json') });
   const depsLobo: DepsLobo = {
+    uso,
     proveedores: async () => config.ia.proveedores,
     manual: () =>
       trocearManual([
@@ -111,7 +115,7 @@ function montar(proveedores: unknown[] = []): Montaje {
     fetch: tg.fetch,
     esperar: () => Promise.resolve(),
   });
-  return { tg, svc, secretos, proveedor, servicios, eventos, idioma };
+  return { tg, svc, secretos, proveedor, servicios, eventos, idioma, uso };
 }
 
 async function vincular(m: Montaje): Promise<void> {
@@ -220,6 +224,18 @@ describe('Telegram en el proceso principal: órdenes y asistente', () => {
     expect(m.proveedor.llamadas).toHaveLength(1);
     expect(m.proveedor.llamadas[0]!.url).toBe('http://127.0.0.1:11434/api/chat');
     expect(m.tg.enviados()[2]!.texto).toBe('Pulse «Nueva base».');
+    await m.svc.detener();
+  });
+
+  it('la pregunta se anota en el historial de uso de IA con origen «telegram» y sin su texto (G2i)', async () => {
+    const m = montar();
+    await vincular(m);
+    m.tg.escribir(55, '¿Cómo creo una base de datos?');
+    await hasta(() => m.tg.enviados().length === 3);
+    await vi.waitFor(async () => expect((await m.uso.entradas()).length).toBe(1));
+    const [e] = await m.uso.entradas();
+    expect(e).toMatchObject({ origen: 'telegram', local: true, ok: true });
+    expect(JSON.stringify(e)).not.toContain('base de datos');
     await m.svc.detener();
   });
 

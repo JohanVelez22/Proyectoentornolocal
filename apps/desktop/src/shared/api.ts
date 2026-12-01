@@ -186,6 +186,8 @@ import type {
   CompatibilidadEtiquetada,
   PlantillaProveedor,
   SaludProveedorIa,
+  OrigenUsoIa,
+  ResumenUsoIa,
   EstadoArchivoReglas,
   ReglasEditables,
   EtiquetaModelo,
@@ -576,6 +578,8 @@ export type {
   CompatibilidadEtiquetada,
   PlantillaProveedor,
   SaludProveedorIa,
+  OrigenUsoIa,
+  ResumenUsoIa,
   EstadoArchivoReglas,
   ReglasEditables,
   EtiquetaModelo,
@@ -1506,6 +1510,15 @@ export interface ApiEntorno {
     /** Combos de IA (proveedor, modelo, agente). Nunca llevan claves. */
     /** Salud medida en esta sesión de cada proveedor (latencia y fallos); sin enviar datos reales. */
     salud(): Promise<SaludProveedorIa[]>;
+    /**
+     * Historial local de uso de IA (G2i): totales, tendencia y tabla por modelo. Solo cifras: nunca el
+     * texto de las preguntas ni de las respuestas ni claves. `desfaseMin` lo pone el proceso principal.
+     */
+    usoResumen(filtro: { dias: 7 | 30; origen?: OrigenUsoIa }): Promise<ResumenUsoIa>;
+    /** Exporta el historial a CSV: el proceso principal abre «Guardar como» y escribe. */
+    usoExportar(origen?: OrigenUsoIa): Promise<{ guardado: boolean }>;
+    /** Borra todo el historial. Exige `confirmado === true`. Devuelve cuántas solicitudes había. */
+    usoBorrar(confirmado: true): Promise<number>;
     combos(): Promise<ComboIa[]>;
     guardarCombo(
       combo: Omit<ComboIa, 'id' | 'estrategia' | 'plazoSeg' | 'topeSeg'> & {
@@ -2954,6 +2967,9 @@ export const RUTAS_IPC = [
   'ia.reglasEdicionVistaPrevia',
   'ia.reglasEdicionEscribir',
   'ia.salud',
+  'ia.usoResumen',
+  'ia.usoExportar',
+  'ia.usoBorrar',
   'ia.combos',
   'ia.guardarCombo',
   'ia.borrarCombo',

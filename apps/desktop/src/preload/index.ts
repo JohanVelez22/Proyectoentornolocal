@@ -303,6 +303,9 @@ const api: ApiEntorno = {
     reglasEdicionEscribir: (sitioId, archivo, texto, opciones) =>
       invocar('ia.reglasEdicionEscribir', sitioId, archivo, texto, opciones),
     salud: () => invocar('ia.salud'),
+    usoResumen: (filtro) => invocar('ia.usoResumen', filtro),
+    usoExportar: (origen) => invocar('ia.usoExportar', origen),
+    usoBorrar: (confirmado) => invocar('ia.usoBorrar', confirmado),
     combos: () => invocar('ia.combos'),
     guardarCombo: (combo) => invocar('ia.guardarCombo', combo),
     borrarCombo: (id) => invocar('ia.borrarCombo', id),

@@ -73,6 +73,7 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
           proveedorId: o.proveedorId,
           confirmadoNube: o.confirmadoNube,
           idioma: d.idioma() ?? 'es',
+          origen: 'telegram',
         },
         clave,
         o.senal,

@@ -12,6 +12,8 @@ import {
   MAX_BYTES_INI,
   NOMBRE_EXTENSION_PHP,
   ErrorWolf,
+  ORIGENES_USO_IA,
+  type FiltroUsoIa,
   MAX_BYTES_EDITOR,
   type OpcionesAbrirArchivo,
   type OpcionesGuardarArchivo,
@@ -679,6 +681,32 @@ export function acotadoJson<T>(v: unknown, max: number, nombre: string): T {
 /** Error de argumento de las rutas de IA, con código (la interfaz lo traduce). */
 function argumentoIa(campo: string): ErrorWolf {
   return new ErrorWolf('ia.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
+}
+
+/** Filtro del historial de uso de IA (G2i): `{ dias: 7 | 30, origen? }`, claves cerradas. */
+export function filtroUsoIa(v: unknown): FiltroUsoIa {
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) throw argumentoIa('filtro');
+  const o = v as Record<string, unknown>;
+  if (Object.keys(o).some((k) => k !== 'dias' && k !== 'origen')) throw argumentoIa('filtro');
+  if (o['dias'] !== 7 && o['dias'] !== 30) throw argumentoIa('dias');
+  const origen = o['origen'];
+  if (origen !== undefined && !(ORIGENES_USO_IA as readonly unknown[]).includes(origen)) {
+    throw argumentoIa('origen');
+  }
+  return {
+    dias: o['dias'],
+    ...(origen !== undefined ? { origen: origen as FiltroUsoIa['origen'] } : {}),
+  } as FiltroUsoIa;
+}
+
+/** Borrar el historial de uso de IA no se puede deshacer: exige el diálogo de confirmación. */
+export function confirmadoUsoIa(v: unknown): void {
+  if (v !== true) {
+    throw new ErrorWolf(
+      'ia.uso_sin_confirmar',
+      'Confirme antes de borrar el historial de uso de IA: no se puede deshacer.',
+    );
+  }
 }
 
 /** Id de un proveedor de IA (`ID_PROVEEDOR_IA`): sirve de nombre de archivo del secreto. */
