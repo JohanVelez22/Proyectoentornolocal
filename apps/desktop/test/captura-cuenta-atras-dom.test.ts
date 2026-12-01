@@ -81,6 +81,68 @@ describe('captura de pantalla completa con cuenta atrás', () => {
     expect(iniciar).not.toHaveBeenCalled();
   });
 
+  it('si la ventana se oculta durante la cuenta, se cancela y no captura', async () => {
+    vi.useFakeTimers();
+    const { el, iniciar } = await montar();
+    boton(el, 'pantalla').click();
+    await nextTick();
+    const oculto = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    const estadoVis = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    try {
+      document.dispatchEvent(new Event('visibilitychange'));
+      await nextTick();
+      expect(el.querySelector('[data-cuenta]')).toBeNull();
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(iniciar).not.toHaveBeenCalled();
+    } finally {
+      oculto.mockRestore();
+      estadoVis.mockRestore();
+    }
+  });
+
+  it('si la ventana pierde el foco durante la cuenta, se cancela y no captura', async () => {
+    vi.useFakeTimers();
+    const { el, iniciar } = await montar();
+    boton(el, 'pantalla').click();
+    await nextTick();
+    window.dispatchEvent(new Event('blur'));
+    await nextTick();
+    expect(el.querySelector('[data-cuenta]')).toBeNull();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(iniciar).not.toHaveBeenCalled();
+  });
+
+  it('al terminar la cuenta con la ventana sin verse, no captura', async () => {
+    vi.useFakeTimers();
+    const { el, iniciar } = await montar();
+    boton(el, 'pantalla').click();
+    await nextTick();
+    // Oculta sin que llegue el evento (p. ej. se perdió): la comprobación final lo frena igual.
+    const estadoVis = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    try {
+      await vi.advanceTimersByTimeAsync(3000);
+      await nextTick();
+      expect(iniciar).not.toHaveBeenCalled();
+      expect(el.querySelector('[data-cuenta]')).toBeNull();
+    } finally {
+      estadoVis.mockRestore();
+    }
+  });
+
+  it('al desmontar quita los avisos de ventana', async () => {
+    const { el } = await montar();
+    const quitarDoc = vi.spyOn(document, 'removeEventListener');
+    const quitarWin = vi.spyOn(window, 'removeEventListener');
+    const m = montados.find((x) => x.el === el)!;
+    m.app.unmount();
+    montados.splice(montados.indexOf(m), 1);
+    el.remove();
+    expect(quitarDoc.mock.calls.some(([e]) => e === 'visibilitychange')).toBe(true);
+    expect(quitarWin.mock.calls.some(([e]) => e === 'blur')).toBe(true);
+    quitarDoc.mockRestore();
+    quitarWin.mockRestore();
+  });
+
   it('Región y Ventana siguen siendo inmediatas (piden elegir en pantalla)', async () => {
     const { el, iniciar } = await montar();
     boton(el, 'region').click();

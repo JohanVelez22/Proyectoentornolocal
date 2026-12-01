@@ -55,10 +55,28 @@ function iniciarCuenta(): void {
       return;
     }
     pararCuenta();
+    // Si la ventana dejó de verse (cerrada a la bandeja, minimizada…) no se capta nada a ciegas.
+    if (document.visibilityState !== 'visible') return;
     void capturar('pantalla');
   }, 1000);
 }
-onBeforeUnmount(pararCuenta);
+
+/**
+ * La cuenta atrás solo tiene sentido mientras el usuario la ve: si oculta, minimiza o deja la
+ * ventana, se cancela (cerrar la ventana solo la esconde y el reloj seguiría corriendo).
+ */
+function alOcultar(): void {
+  if (document.hidden) pararCuenta();
+}
+onMounted(() => {
+  document.addEventListener('visibilitychange', alOcultar);
+  window.addEventListener('blur', pararCuenta);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', alOcultar);
+  window.removeEventListener('blur', pararCuenta);
+  pararCuenta();
+});
 
 /** «Región» y «Ventana» piden elegir en pantalla; «Pantalla completa» capta ya, así que antes avisa. */
 function pedir(modo: ModoCaptura): void {
