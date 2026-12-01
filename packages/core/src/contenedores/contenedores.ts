@@ -462,7 +462,7 @@ export class Contenedores {
 
   /**
    * Entorno del hijo: sin host, contexto ni conexión por variable (una variable vacía es lo mismo
-   * que no tenerla para las dos CLI). El destino se fija con `-H`/`--connection` en cada llamada.
+   * que no tenerla para las dos CLI) y sin las variables COMPOSE_* que cambian qué hace compose. El destino se fija con `-H`/`--connection` en cada llamada.
    * `hostLocal` es el DOCKER_HOST del usuario si apunta a este equipo; `remoto`, si había una
    * variable de este motor apuntando a otro.
    */
@@ -477,6 +477,17 @@ export class Contenedores {
       DOCKER_CONTEXT: '',
       CONTAINER_HOST: '',
       CONTAINER_CONNECTION: '',
+      // Compose: nada de lo que el usuario dejó en su entorno cambia el archivo, el nombre del
+      // proyecto, los perfiles ni qué se borra (el archivo y `-p` van siempre en la línea de
+      // comandos). DOCKER_CONFIG se deja como está: es donde el usuario tiene su inicio de
+      // sesión en el registro (credenciales) y vaciarlo rompería las descargas privadas.
+      COMPOSE_FILE: '',
+      COMPOSE_PROJECT_NAME: '',
+      COMPOSE_PROFILES: '',
+      COMPOSE_ENV_FILES: '',
+      COMPOSE_REMOVE_ORPHANS: '',
+      COMPOSE_IGNORE_ORPHANS: '',
+      COMPOSE_PATH_SEPARATOR: '',
     };
     const variable = (motor === 'docker' ? e['DOCKER_HOST'] : e['CONTAINER_HOST']) ?? '';
     const local = variable !== '' && motor === 'docker' && esUriLocal(variable, 'docker');

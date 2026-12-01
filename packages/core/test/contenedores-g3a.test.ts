@@ -675,6 +675,29 @@ describe('compose por proyecto', () => {
     });
   });
 
+  it('el entorno de compose no hereda las variables COMPOSE_* del usuario', async () => {
+    const p = await proyecto();
+    const { c, llamadas } = montar({ proyectos: [p] });
+    await c.accionCompose('docker', 'p1', 'levantar', true, await huellaDe(c));
+    const deCompose = llamadas.filter((l) => l.args.includes('compose'));
+    expect(deCompose.length).toBeGreaterThan(0);
+    for (const l of llamadas) {
+      for (const v of [
+        'COMPOSE_FILE',
+        'COMPOSE_PROJECT_NAME',
+        'COMPOSE_PROFILES',
+        'COMPOSE_ENV_FILES',
+        'COMPOSE_REMOVE_ORPHANS',
+        'COMPOSE_IGNORE_ORPHANS',
+        'COMPOSE_PATH_SEPARATOR',
+      ]) {
+        expect(l.env, v).toHaveProperty(v, '');
+      }
+      // DOCKER_CONFIG no se toca: vaciarlo rompería el inicio de sesión en el registro.
+      expect(l.env).not.toHaveProperty('DOCKER_CONFIG');
+    }
+  });
+
   it('registros de compose: logs -f con tope, cancelables, emitidos con compose: true', async () => {
     const p = await proyecto();
     let opcionesLanzar: OpcionesLanzar | undefined;
