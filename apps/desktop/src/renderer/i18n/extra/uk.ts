@@ -1268,6 +1268,9 @@ export const ukExtra: TextosParciales = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        'Увімкнено: WolfCore Dev підключений до Telegram. Він лише звертається до Telegram і не відкриває порти.',
+      activoAyudaSinConexion: "Увімкнено, але з'єднання з Telegram ще немає.",
       vinculoTitulo: 'Прив’язаний чат',
       vinculoAyuda:
         'Ботом може користуватися лише один приватний чат. Надішліть боту /start зі свого облікового запису Telegram: чат з’явиться тут для схвалення. Доки ви нікого не схвалите, бот нічого не робить.',

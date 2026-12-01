@@ -1242,6 +1242,9 @@ export const idExtra: TextosParciales = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        'Aktif: WolfCore Dev terhubung ke Telegram. Hanya menghubungi Telegram dan tidak membuka port.',
+      activoAyudaSinConexion: 'Aktif, tetapi belum terhubung ke Telegram.',
       vinculoTitulo: 'Obrolan tertaut',
       vinculoAyuda:
         'Hanya satu obrolan pribadi yang dapat memakai bot. Dari akun Telegram Anda, kirim /start ke bot: akan muncul di sini untuk Anda setujui. Sebelum ada yang disetujui, bot tidak melakukan apa pun.',

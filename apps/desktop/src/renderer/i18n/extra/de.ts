@@ -1334,6 +1334,9 @@ export const deExtra: TextosParciales = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        'Ein: WolfCore Dev ist mit Telegram verbunden. Es verbindet sich nur nach außen zu Telegram und öffnet keine Ports.',
+      activoAyudaSinConexion: 'Ein, aber noch nicht mit Telegram verbunden.',
       vinculoTitulo: 'Verknüpfter Chat',
       vinculoAyuda:
         'Nur ein privater Chat darf den Bot nutzen. Senden Sie von Ihrem Telegram-Konto /start an den Bot: Er erscheint hier zur Freigabe. Solange Sie keinen freigeben, tut der Bot nichts.',

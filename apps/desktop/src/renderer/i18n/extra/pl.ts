@@ -1293,6 +1293,9 @@ export const plExtra: TextosParciales = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        'Włączone: WolfCore Dev jest połączony z Telegramem. Łączy się tylko z Telegramem i nie otwiera portów.',
+      activoAyudaSinConexion: 'Włączone, ale jeszcze nie połączono z Telegramem.',
       vinculoTitulo: 'Połączony czat',
       vinculoAyuda:
         'Z bota może korzystać tylko jeden prywatny czat. Z konta Telegram proszę wysłać botowi /start: pojawi się tutaj do zatwierdzenia. Dopóki żaden nie zostanie zatwierdzony, bot nic nie robi.',

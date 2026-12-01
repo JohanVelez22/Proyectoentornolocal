@@ -2520,6 +2520,9 @@ export const es = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        'Encendido: WolfCore Dev está conectado a Telegram. Solo sale hacia Telegram, no abre puertos.',
+      activoAyudaSinConexion: 'Encendido, pero todavía sin conexión con Telegram.',
       vinculoTitulo: 'Chat vinculado',
       vinculoAyuda:
         'Solo un chat privado puede usar el bot. Desde su cuenta de Telegram, escríbale /start al bot: aparecerá aquí para que lo apruebe. Mientras no apruebe ninguno, el bot no hace nada.',

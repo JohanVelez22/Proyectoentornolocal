@@ -1269,6 +1269,9 @@ export const ruExtra: TextosParciales = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        'Включено: WolfCore Dev подключён к Telegram. Он только обращается к Telegram и не открывает порты.',
+      activoAyudaSinConexion: 'Включено, но подключения к Telegram пока нет.',
       vinculoTitulo: 'Привязанный чат',
       vinculoAyuda:
         'Ботом может пользоваться только один личный чат. Отправьте боту /start из своего аккаунта Telegram: чат появится здесь для одобрения. Пока вы никого не одобрите, бот ничего не делает.',

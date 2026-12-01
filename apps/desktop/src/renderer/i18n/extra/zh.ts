@@ -1105,6 +1105,9 @@ export const zhExtra: TextosParciales = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        '已开启：WolfCore Dev 已连接到 Telegram。它只向 Telegram 发起连接，不会开放端口。',
+      activoAyudaSinConexion: '已开启，但尚未连接到 Telegram。',
       vinculoTitulo: '已绑定的聊天',
       vinculoAyuda:
         '只有一个私人聊天可以使用机器人。请从您的 Telegram 账号向机器人发送 /start，它会出现在这里等待您批准。在批准之前，机器人不会做任何事。',

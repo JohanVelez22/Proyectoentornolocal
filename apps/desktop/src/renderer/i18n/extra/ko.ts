@@ -1223,6 +1223,9 @@ export const koExtra: TextosParciales = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        '켜짐: WolfCore Dev가 Telegram에 연결되어 있습니다. Telegram으로만 나가며 포트를 열지 않습니다.',
+      activoAyudaSinConexion: '켜져 있지만 아직 Telegram에 연결되지 않았습니다.',
       vinculoTitulo: '연결된 채팅',
       vinculoAyuda:
         '비공개 채팅 하나만 봇을 사용할 수 있습니다. 본인의 Telegram 계정에서 봇에 /start 를 보내면 여기에 표시되어 승인할 수 있습니다. 승인하기 전에는 봇이 아무것도 하지 않습니다.',

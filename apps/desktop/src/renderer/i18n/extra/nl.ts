@@ -1306,6 +1306,9 @@ export const nlExtra: TextosParciales = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        'Aan: WolfCore Dev is verbonden met Telegram. Het maakt alleen verbinding met Telegram en opent geen poorten.',
+      activoAyudaSinConexion: 'Aan, maar nog niet verbonden met Telegram.',
       vinculoTitulo: 'Gekoppelde chat',
       vinculoAyuda:
         'Slechts één privéchat kan de bot gebruiken. Stuur vanaf je Telegram-account /start naar de bot: die verschijnt hier om goed te keuren. Zolang je er geen goedkeurt, doet de bot niets.',

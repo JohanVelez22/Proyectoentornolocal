@@ -1174,6 +1174,9 @@ export const hiExtra: TextosParciales = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        'चालू: WolfCore Dev Telegram से जुड़ा है। यह केवल Telegram से संपर्क करता है और कोई पोर्ट नहीं खोलता।',
+      activoAyudaSinConexion: 'चालू है, लेकिन अभी Telegram से कनेक्शन नहीं हुआ है।',
       vinculoTitulo: 'जुड़ी हुई चैट',
       vinculoAyuda:
         'केवल एक निजी चैट बॉट का उपयोग कर सकती है। अपने Telegram खाते से बॉट को /start भेजें: वह यहाँ स्वीकृति के लिए दिखेगी। जब तक आप किसी को स्वीकृत नहीं करते, बॉट कुछ नहीं करता।',

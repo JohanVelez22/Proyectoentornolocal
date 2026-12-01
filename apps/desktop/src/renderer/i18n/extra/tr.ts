@@ -1238,6 +1238,9 @@ export const trExtra: TextosParciales = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        "Açık: WolfCore Dev Telegram'a bağlı. Yalnızca Telegram'a çıkar, hiçbir bağlantı noktası açmaz.",
+      activoAyudaSinConexion: "Açık, ancak henüz Telegram'a bağlı değil.",
       vinculoTitulo: 'Bağlı sohbet',
       vinculoAyuda:
         'Botu yalnızca bir özel sohbet kullanabilir. Telegram hesabınızdan bota /start yazın: onay için burada görünür. Birini onaylayana kadar bot hiçbir şey yapmaz.',

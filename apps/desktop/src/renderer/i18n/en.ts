@@ -2499,6 +2499,9 @@ export const en: Textos = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        'On: WolfCore Dev is connected to Telegram. It only reaches out to Telegram and opens no ports.',
+      activoAyudaSinConexion: 'On, but not connected to Telegram yet.',
       vinculoTitulo: 'Linked chat',
       vinculoAyuda:
         'Only one private chat can use the bot. From your Telegram account, send /start to the bot: it will appear here for you to approve. Until you approve one, the bot does nothing.',

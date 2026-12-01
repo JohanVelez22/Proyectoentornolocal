@@ -1294,6 +1294,9 @@ export const itExtra: TextosParciales = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        'Attivo: WolfCore Dev è connesso a Telegram. Si collega solo a Telegram e non apre porte.',
+      activoAyudaSinConexion: 'Attivo, ma non ancora connesso a Telegram.',
       vinculoTitulo: 'Chat collegata',
       vinculoAyuda:
         'Solo una chat privata può usare il bot. Dal suo account Telegram scriva /start al bot: apparirà qui per l’approvazione. Finché non ne approva una, il bot non fa nulla.',

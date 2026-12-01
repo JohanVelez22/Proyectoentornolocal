@@ -1262,6 +1262,9 @@ export const jaExtra: TextosParciales = {
   },
   ajustes: {
     telegram: {
+      activoAyudaConectado:
+        'オン：WolfCore Dev は Telegram に接続されています。Telegram へ接続するだけで、ポートは開きません。',
+      activoAyudaSinConexion: 'オンですが、まだ Telegram に接続されていません。',
       vinculoTitulo: '連携済みチャット',
       vinculoAyuda:
         'ボットを使えるのはプライベートチャット1つだけです。ご自身の Telegram アカウントからボットに /start を送ると、ここに表示されるので承認してください。承認するまで、ボットは何もしません。',

@@ -65,6 +65,11 @@ const textoEstado = computed(() => {
       return t.estadoSinConfigurar;
   }
 });
+/** El texto del interruptor sigue al interruptor y a la conexión real del servicio. */
+const textoActivo = computed(() => {
+  if (!e.value?.activo) return t.activoAyuda;
+  return telegram.indicador === 'conectado' ? t.activoAyudaConectado : t.activoAyudaSinConexion;
+});
 /** El error de conexión, en el idioma de la persona (nunca el texto crudo). */
 const textoError = computed(() => {
   const c = e.value?.codigoError;
@@ -303,7 +308,7 @@ const hora = (iso: string): string =>
         <label class="fila">
           <span>
             <span class="nombre">{{ t.activo }}</span>
-            <small class="ayuda">{{ t.activoAyuda }}</small>
+            <small class="ayuda" data-testid="telegram-activo-ayuda">{{ textoActivo }}</small>
           </span>
           <NSwitch
             :value="e.activo"
