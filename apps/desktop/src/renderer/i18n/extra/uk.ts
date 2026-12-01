@@ -55,6 +55,12 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'contenedores.no_detenido': 'Видалити можна лише зупинений контейнер. Спершу зупиніть його.',
+      'contenedores.imagen_en_uso': 'Цей образ використовує контейнер: його не можна видалити.',
+      'contenedores.sin_archivo_compose':
+        'У теці цього проєкту немає файлу compose.yaml чи docker-compose.yml.',
+      'contenedores.sin_compose':
+        'Для {motor} недоступний Compose. Встановіть плагін Compose для рушія (у Docker Desktop він уже є).',
       'ia.uso_destino_existe':
         'Файл із такою назвою вже існує (додано .csv). Виберіть іншу назву, щоб не перезаписати його.',
       'ia.uso_no_guardado':

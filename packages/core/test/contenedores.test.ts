@@ -224,6 +224,8 @@ describe('interpretarPs', () => {
         detalle: 'Up 2 hours',
         puertos: ['0.0.0.0:3307->3306/tcp', '[::]:3307->3306/tcp'],
         proyectoCompose: 'tienda',
+        servicioCompose: 'db',
+        enlaces: [],
         codigoSalida: null,
       },
       {
@@ -234,6 +236,8 @@ describe('interpretarPs', () => {
         detalle: 'Exited (137) 5 minutes ago',
         puertos: [],
         proyectoCompose: null,
+        servicioCompose: null,
+        enlaces: [],
         codigoSalida: 137,
       },
     ]);

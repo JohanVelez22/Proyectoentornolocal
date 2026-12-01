@@ -99,6 +99,12 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'contenedores.no_detenido': 'Solo se puede borrar un contenedor detenido. Deténgalo primero.',
+      'contenedores.imagen_en_uso': 'Un contenedor usa esta imagen: no se puede quitar.',
+      'contenedores.sin_archivo_compose':
+        'Este proyecto no tiene un archivo compose.yaml ni docker-compose.yml en su carpeta.',
+      'contenedores.sin_compose':
+        '{motor} no tiene Compose disponible. Instale el complemento de Compose del motor (Docker Desktop ya lo incluye).',
       'ia.uso_destino_existe':
         'Ya existe un archivo con ese nombre (se le añadió .csv). Elija otro nombre para no pisarlo.',
       'ia.uso_no_guardado':

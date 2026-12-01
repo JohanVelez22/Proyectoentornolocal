@@ -47,6 +47,13 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'contenedores.no_detenido':
+        'Hanya kontainer yang sudah dihentikan yang dapat dihapus. Hentikan dulu.',
+      'contenedores.imagen_en_uso': 'Sebuah kontainer memakai image ini: tidak dapat dihapus.',
+      'contenedores.sin_archivo_compose':
+        'Proyek ini tidak memiliki berkas compose.yaml atau docker-compose.yml di foldernya.',
+      'contenedores.sin_compose':
+        '{motor} tidak memiliki Compose. Pasang plugin Compose milik engine (Docker Desktop sudah menyertakannya).',
       'ia.uso_destino_existe':
         'Sudah ada berkas dengan nama itu (.csv ditambahkan). Pilih nama lain agar tidak tertimpa.',
       'ia.uso_no_guardado':

@@ -752,7 +752,7 @@ interface ModulosNucleo {
   puertos: HerramientasPuertos;
   doctor: Doctor;
   confianza: ConfianzaCa;
-  /** Contenedores Docker/Podman: listar, iniciar, detener, reiniciar y registros. */
+  /** Contenedores Docker/Podman: contenedores, imágenes, volúmenes, compose por proyecto y registros. */
   contenedores: Contenedores;
   /** Catálogo en vivo (fuentes oficiales, caché de 6 h y lista fija de respaldo). */
   catalogoVivo: CatalogoVivo;
@@ -983,7 +983,7 @@ export class Nucleo {
   readonly doctor: Doctor;
   /** Confianza de la CA en Node, Python y Firefox. */
   readonly confianza: ConfianzaCa;
-  /** Contenedores Docker/Podman (mínimo: nunca crea ni borra contenedores, imágenes ni volúmenes). */
+  /** Contenedores Docker/Podman (G3a): sin run, exec, --privileged, --force ni prune; no borra volúmenes. */
   readonly contenedores: Contenedores;
   /** Catálogo en vivo de versiones (lo que el renderer lista e instala). */
   readonly catalogoVivo: CatalogoVivo;
@@ -2101,6 +2101,8 @@ export class Nucleo {
         lanzar,
         plataforma: plat,
         emitir: (d) => eventos.emit('contenedor:lineas', d),
+        proyectos: async () =>
+          (await sitios.listar()).map((x) => ({ id: x.id, nombre: x.nombre, carpeta: x.carpeta })),
         alDetenido: (d) =>
           avisos.publicar({
             nivel: 'aviso',

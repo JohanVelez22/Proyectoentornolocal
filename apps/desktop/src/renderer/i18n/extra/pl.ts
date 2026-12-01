@@ -55,6 +55,12 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'contenedores.no_detenido': 'Można usunąć tylko zatrzymany kontener. Najpierw go zatrzymaj.',
+      'contenedores.imagen_en_uso': 'Kontener używa tego obrazu: nie można go usunąć.',
+      'contenedores.sin_archivo_compose':
+        'W folderze tego projektu nie ma pliku compose.yaml ani docker-compose.yml.',
+      'contenedores.sin_compose':
+        '{motor} nie ma dostępnego Compose. Zainstaluj wtyczkę Compose silnika (Docker Desktop już ją zawiera).',
       'ia.uso_destino_existe':
         'Plik o tej nazwie już istnieje (dodano .csv). Wybierz inną nazwę, aby go nie nadpisać.',
       'ia.uso_no_guardado':

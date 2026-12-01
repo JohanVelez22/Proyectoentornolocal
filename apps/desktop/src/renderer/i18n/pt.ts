@@ -105,6 +105,12 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'contenedores.no_detenido': 'Só é possível apagar um contêiner parado. Pare-o primeiro.',
+      'contenedores.imagen_en_uso': 'Um contêiner usa esta imagem: não é possível removê-la.',
+      'contenedores.sin_archivo_compose':
+        'Este projeto não tem um arquivo compose.yaml nem docker-compose.yml na sua pasta.',
+      'contenedores.sin_compose':
+        '{motor} não tem o Compose disponível. Instale o complemento Compose do motor (o Docker Desktop já o inclui).',
       'ia.uso_destino_existe':
         'Já existe um arquivo com esse nome (foi acrescentado .csv). Escolha outro nome para não o sobrescrever.',
       'ia.uso_no_guardado':

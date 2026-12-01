@@ -101,6 +101,12 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'contenedores.no_detenido': 'Only a stopped container can be deleted. Stop it first.',
+      'contenedores.imagen_en_uso': 'A container uses this image: it cannot be removed.',
+      'contenedores.sin_archivo_compose':
+        'This project has no compose.yaml or docker-compose.yml file in its folder.',
+      'contenedores.sin_compose':
+        "{motor} has no Compose available. Install the engine's Compose plugin (Docker Desktop already includes it).",
       'ia.uso_destino_existe':
         'A file with that name already exists (.csv was added). Choose another name so it is not overwritten.',
       'ia.uso_no_guardado':

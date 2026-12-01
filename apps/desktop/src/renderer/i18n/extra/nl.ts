@@ -50,6 +50,14 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'contenedores.no_detenido':
+        'Alleen een gestopte container kan worden verwijderd. Stop hem eerst.',
+      'contenedores.imagen_en_uso':
+        'Een container gebruikt dit image: het kan niet worden verwijderd.',
+      'contenedores.sin_archivo_compose':
+        'Dit project heeft geen compose.yaml of docker-compose.yml in zijn map.',
+      'contenedores.sin_compose':
+        'Voor {motor} is Compose niet beschikbaar. Installeer de Compose-plug-in van de engine (Docker Desktop bevat die al).',
       'ia.uso_destino_existe':
         'Er bestaat al een bestand met die naam (.csv is toegevoegd). Kies een andere naam om het niet te overschrijven.',
       'ia.uso_no_guardado':

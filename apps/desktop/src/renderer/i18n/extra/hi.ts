@@ -46,6 +46,12 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'contenedores.no_detenido': 'केवल रुका हुआ कंटेनर ही हटाया जा सकता है। पहले उसे रोकें।',
+      'contenedores.imagen_en_uso': 'कोई कंटेनर इस इमेज का उपयोग कर रहा है: इसे हटाया नहीं जा सकता।',
+      'contenedores.sin_archivo_compose':
+        'इस प्रोजेक्ट के फ़ोल्डर में compose.yaml या docker-compose.yml फ़ाइल नहीं है।',
+      'contenedores.sin_compose':
+        '{motor} में Compose उपलब्ध नहीं है। इंजन का Compose प्लगइन इंस्टॉल करें (Docker Desktop में पहले से शामिल है)।',
       'ia.uso_destino_existe':
         'इस नाम की फ़ाइल पहले से मौजूद है (.csv जोड़ा गया है)। उसे अधिलेखित न करने के लिए कोई दूसरा नाम चुनें।',
       'ia.uso_no_guardado':

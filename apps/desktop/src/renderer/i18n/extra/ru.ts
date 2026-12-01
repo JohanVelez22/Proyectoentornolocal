@@ -55,6 +55,13 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'contenedores.no_detenido':
+        'Удалить можно только остановленный контейнер. Сначала остановите его.',
+      'contenedores.imagen_en_uso': 'Этот образ используется контейнером: его нельзя удалить.',
+      'contenedores.sin_archivo_compose':
+        'В папке этого проекта нет файла compose.yaml или docker-compose.yml.',
+      'contenedores.sin_compose':
+        'Для {motor} недоступен Compose. Установите плагин Compose для движка (в Docker Desktop он уже есть).',
       'ia.uso_destino_existe':
         'Файл с таким именем уже существует (добавлено .csv). Выберите другое имя, чтобы не перезаписать его.',
       'ia.uso_no_guardado':

@@ -106,6 +106,14 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'contenedores.no_detenido':
+        "Seul un conteneur arrêté peut être supprimé. Arrêtez-le d'abord.",
+      'contenedores.imagen_en_uso':
+        'Un conteneur utilise cette image : elle ne peut pas être supprimée.',
+      'contenedores.sin_archivo_compose':
+        "Ce projet n'a ni compose.yaml ni docker-compose.yml dans son dossier.",
+      'contenedores.sin_compose':
+        "{motor} n'a pas Compose disponible. Installez le module Compose du moteur (Docker Desktop l'inclut déjà).",
       'ia.uso_destino_existe':
         "Un fichier portant ce nom existe déjà (.csv a été ajouté). Choisissez un autre nom pour ne pas l'écraser.",
       'ia.uso_no_guardado':

@@ -926,6 +926,10 @@ export const PARAMETROS_ERROR = {
   'contenedores.accion_fallo': ['detalle'],
   'contenedores.demasiados_registros': ['maximo'],
   'contenedores.sin_confirmar': [],
+  'contenedores.no_detenido': [],
+  'contenedores.imagen_en_uso': [],
+  'contenedores.sin_archivo_compose': [],
+  'contenedores.sin_compose': ['motor'],
   // Catálogo en vivo e instalador (Task 16)
   'catalogo.indice_invalido': ['servicio'],
   'catalogo.sin_huella': ['servicio', 'version'],

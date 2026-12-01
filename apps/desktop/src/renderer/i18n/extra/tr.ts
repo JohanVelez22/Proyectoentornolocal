@@ -48,6 +48,12 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'contenedores.no_detenido': 'Yalnızca durdurulmuş bir kapsayıcı silinebilir. Önce durdurun.',
+      'contenedores.imagen_en_uso': 'Bir kapsayıcı bu imajı kullanıyor: kaldırılamaz.',
+      'contenedores.sin_archivo_compose':
+        'Bu projenin klasöründe compose.yaml veya docker-compose.yml dosyası yok.',
+      'contenedores.sin_compose':
+        '{motor} için Compose kullanılamıyor. Motorun Compose eklentisini kurun (Docker Desktop zaten içerir).',
       'ia.uso_destino_existe':
         'Bu adda bir dosya zaten var (.csv eklendi). Üzerine yazılmaması için başka bir ad seçin.',
       'ia.uso_no_guardado':

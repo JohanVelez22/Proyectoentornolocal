@@ -45,6 +45,13 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'contenedores.no_detenido':
+        '削除できるのは停止中のコンテナーだけです。先に停止してください。',
+      'contenedores.imagen_en_uso': 'このイメージはコンテナーが使用しているため、削除できません。',
+      'contenedores.sin_archivo_compose':
+        'このプロジェクトのフォルダーに compose.yaml も docker-compose.yml もありません。',
+      'contenedores.sin_compose':
+        '{motor} では Compose を利用できません。エンジンの Compose プラグインをインストールしてください（Docker Desktop には含まれています）。',
       'ia.uso_destino_existe':
         '同じ名前のファイルが既にあります（.csv を追加しました）。上書きしないよう別の名前を選んでください。',
       'ia.uso_no_guardado':

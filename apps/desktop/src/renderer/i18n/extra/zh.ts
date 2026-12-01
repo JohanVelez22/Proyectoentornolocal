@@ -44,6 +44,12 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'contenedores.no_detenido': '只能删除已停止的容器。请先停止它。',
+      'contenedores.imagen_en_uso': '有容器正在使用此镜像，无法删除。',
+      'contenedores.sin_archivo_compose':
+        '此项目的文件夹中没有 compose.yaml 或 docker-compose.yml 文件。',
+      'contenedores.sin_compose':
+        '{motor} 没有可用的 Compose。请安装引擎的 Compose 插件（Docker Desktop 已内置）。',
       'ia.uso_destino_existe': '已存在同名文件（已添加 .csv）。请换一个名称，以免覆盖它。',
       'ia.uso_no_guardado': '无法保存 AI 使用记录。请检查磁盘空间和数据文件夹的权限。',
       'ia.uso_sin_confirmar': '删除 AI 使用记录前请确认：此操作无法撤销。',

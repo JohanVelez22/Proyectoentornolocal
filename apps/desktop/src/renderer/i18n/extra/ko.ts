@@ -44,6 +44,12 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'contenedores.no_detenido': '중지된 컨테이너만 삭제할 수 있습니다. 먼저 중지하세요.',
+      'contenedores.imagen_en_uso': '컨테이너가 이 이미지를 사용 중이므로 삭제할 수 없습니다.',
+      'contenedores.sin_archivo_compose':
+        '이 프로젝트 폴더에 compose.yaml 또는 docker-compose.yml 파일이 없습니다.',
+      'contenedores.sin_compose':
+        '{motor}에서 Compose를 사용할 수 없습니다. 엔진의 Compose 플러그인을 설치하세요(Docker Desktop에는 이미 포함되어 있습니다).',
       'ia.uso_destino_existe':
         '같은 이름의 파일이 이미 있습니다(.csv를 붙였습니다). 덮어쓰지 않도록 다른 이름을 선택하세요.',
       'ia.uso_no_guardado':

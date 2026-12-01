@@ -49,6 +49,12 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'contenedores.no_detenido': 'Si può eliminare solo un contenitore fermo. Lo fermi prima.',
+      'contenedores.imagen_en_uso': 'Un contenitore usa questa immagine: non può essere rimossa.',
+      'contenedores.sin_archivo_compose':
+        'Questo progetto non ha compose.yaml né docker-compose.yml nella sua cartella.',
+      'contenedores.sin_compose':
+        '{motor} non ha Compose disponibile. Installi il plugin Compose del motore (Docker Desktop lo include già).',
       'ia.uso_destino_existe':
         'Esiste già un file con questo nome (è stato aggiunto .csv). Scegli un altro nome per non sovrascriverlo.',
       'ia.uso_no_guardado':

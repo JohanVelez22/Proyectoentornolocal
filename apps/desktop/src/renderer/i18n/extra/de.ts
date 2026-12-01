@@ -50,6 +50,14 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'contenedores.no_detenido':
+        'Nur ein angehaltener Container kann gelöscht werden. Halten Sie ihn zuerst an.',
+      'contenedores.imagen_en_uso':
+        'Ein Container verwendet dieses Image: Es kann nicht entfernt werden.',
+      'contenedores.sin_archivo_compose':
+        'Dieses Projekt hat in seinem Ordner weder eine compose.yaml noch eine docker-compose.yml.',
+      'contenedores.sin_compose':
+        'Für {motor} ist Compose nicht verfügbar. Installieren Sie das Compose-Plugin der Engine (Docker Desktop enthält es bereits).',
       'ia.uso_destino_existe':
         'Eine Datei mit diesem Namen existiert bereits (.csv wurde angehängt). Wählen Sie einen anderen Namen, damit sie nicht überschrieben wird.',
       'ia.uso_no_guardado':
