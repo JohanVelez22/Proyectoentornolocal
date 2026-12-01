@@ -32,13 +32,44 @@ const SECRETOS_EXACTOS = new Set([
   '.ssh',
   '.docker',
   '.gnupg',
+  '.kube',
+  '.azure',
+  '.gcloud',
+  '.terraform',
+  'credentials.json',
+  '.dev.vars',
+  'local.settings.json',
+  'secrets.yml',
+  'secrets.yaml',
 ]);
 
 /** `.env.*` sí entra solo si es una plantilla sin valores reales. */
 const ENV_PLANTILLA = new Set(['.env.example', '.env.sample', '.env.dist', '.env.template']);
 
 /** Extensiones de claves y almacenes de claves. */
-const EXTENSIONES_SECRETAS = ['.pem', '.key', '.p12', '.pfx', '.jks', '.keystore', '.kdbx', '.ppk'];
+const EXTENSIONES_SECRETAS = [
+  '.pem',
+  '.key',
+  '.p12',
+  '.pfx',
+  '.jks',
+  '.keystore',
+  '.kdbx',
+  '.ppk',
+  '.p8',
+  '.asc',
+  '.gpg',
+  '.tfvars',
+  // `produccion.env`, `.env` con prefijo: el mismo contenido que un .env.
+  '.env',
+];
+
+/** Patrones (sin distinguir mayúsculas) de credenciales de nube y del estado de Terraform. */
+const PATRONES_SECRETOS: readonly RegExp[] = [
+  /^service-account.*\.json$/,
+  /firebase-adminsdk.*\.json$/,
+  /\.tfstate/,
+];
 
 /** Prefijos de claves SSH privadas. */
 const PREFIJOS_SECRETOS = ['id_rsa', 'id_ed25519', 'id_ecdsa', 'id_dsa'];
@@ -53,6 +84,7 @@ export function esSecreto(rel: string, nombre: string): boolean {
   if (n.startsWith('.env.') && !ENV_PLANTILLA.has(n)) return true;
   if (EXTENSIONES_SECRETAS.some((e) => n.endsWith(e))) return true;
   if (PREFIJOS_SECRETOS.some((p) => n.startsWith(p))) return true;
+  if (PATRONES_SECRETOS.some((p) => p.test(n))) return true;
   return RUTAS_SECRETAS.has(rel.toLowerCase());
 }
 

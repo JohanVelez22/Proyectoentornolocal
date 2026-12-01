@@ -250,6 +250,31 @@ describe('qué entra en una copia', () => {
     ] as const) {
       expect(esSecreto(rel, n), rel).toBe(true);
     }
+    // Ampliación de la revisión (BAJA): credenciales de nube, Terraform, claves y carpetas.
+    for (const n of [
+      'produccion.env',
+      'credentials.json',
+      'service-account-prod.json',
+      'mi-app-firebase-adminsdk-x1.json',
+      'terraform.tfstate',
+      'terraform.tfstate.backup',
+      'prod.tfvars',
+      '.dev.vars',
+      'local.settings.json',
+      'secrets.yml',
+      'secrets.yaml',
+      'AuthKey_ABC.p8',
+      'privada.asc',
+      'clave.gpg',
+      '.kube',
+      '.azure',
+      '.gcloud',
+      '.terraform',
+    ]) {
+      expect(esSecreto(`a/b/${n}`, n), n).toBe(true);
+    }
+    expect(esSecreto('sub/dir/.git-credentials', '.git-credentials')).toBe(true);
+    expect(esSecreto('composer.json', 'composer.json')).toBe(false);
     expect(esSecreto('.env.example', '.env.example')).toBe(false);
     expect(esSecreto('src/env.php', 'env.php')).toBe(false);
   });
