@@ -696,6 +696,16 @@ export class ServiciosDatos {
   }
 
   /** ¿Está encendida (o arrancando) la instancia predeterminada de `servicio`? */
+  /** PID del proceso de la instancia; null si no corre o no existe. */
+  async pidDe(ref: IdServicioDatos | IdInstancia): Promise<number | null> {
+    try {
+      const { inst } = await this.objetivo(ref, await this.d.leerConfig());
+      return this.d.supervisor.pid(inst.proceso);
+    } catch {
+      return null;
+    }
+  }
+
   async encendido(ref: IdServicioDatos | IdInstancia): Promise<boolean> {
     try {
       const { inst } = await this.objetivo(ref, await this.d.leerConfig());

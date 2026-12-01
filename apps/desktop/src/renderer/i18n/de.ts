@@ -2150,6 +2150,10 @@ export const de: TextosParciales = {
     guardado: 'Projektstart gespeichert.',
     encendidos: (nombres: string) => `Für das Projekt gestartet: ${nombres}`,
     fallo: (nombre: string) => `${nombre} konnte nicht gestartet werden`,
+    notaBases:
+      'Eine Datenbank wird außerdem nur gestoppt, wenn sie keine offenen Verbindungen hat (ein Prozess oder SQL-Client hält sie am Laufen).',
+    sinRegistro:
+      'Diese Website nutzt einen eigenen vhost oder kein Zugriffsprotokoll: Ob sie Anfragen erhält, lässt sich nicht feststellen, daher starten Nginx und PHP beim Öffnen, stoppen aber nie von selbst.',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug der Version',

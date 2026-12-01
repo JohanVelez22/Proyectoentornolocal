@@ -2881,6 +2881,10 @@ export const pt: Textos = {
     guardado: 'Início do projeto salvo.',
     encendidos: (nombres: string) => `Ligado para o projeto: ${nombres}`,
     fallo: (nombre: string) => `Não foi possível ligar ${nombre}`,
+    notaBases:
+      'Um banco de dados, além disso, só é desligado se não tiver conexões abertas (um processo ou um cliente SQL o mantém ligado).',
+    sinRegistro:
+      'Este site usa um vhost próprio ou sem registro de acesso: não é possível saber se recebe requisições, por isso o Nginx e o PHP ligam ao abri-lo mas não desligam sozinhos.',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug da versão',

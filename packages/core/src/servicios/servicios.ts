@@ -96,6 +96,11 @@ export interface DepsServicios {
   usosDeSitios?: () => Promise<UsoSitio[]>;
   /** Publica un aviso (centro de avisos); aquí, el puerto ocupado al iniciar un servicio. */
   avisar?: (a: EntradaAviso) => unknown;
+  /**
+   * Un inicio o una parada explícitos (no del arranque bajo demanda): el servicio pasa a ser del
+   * usuario y nunca se apaga solo (G3c).
+   */
+  alUsoExplicito?: (id: IdServicio) => void;
   /** Pools propios de los sitios (ini por sitio, Xdebug): viven con el pool de su rama. */
   poolsSitio?: {
     iniciarRama(rama: string): Promise<void>;
@@ -104,6 +109,11 @@ export interface DepsServicios {
 }
 
 export type IdServicio = 'nginx' | 'ftp' | `php-${string}` | IdServicioDatos | IdInstancia;
+
+/** Quién enciende o apaga: el arranque bajo demanda no cuenta como uso explícito (G3c). */
+export interface OpcionesUsoServicio {
+  bajoDemanda?: boolean;
+}
 
 /** Se muestran solo mientras el servicio propio del mismo id no esté instalado. */
 const EXTERNOS = [
@@ -279,7 +289,9 @@ export class Servicios {
   }
 
   /** Si el usuario lo detuvo mientras arrancaba, es una parada normal: no es un error. */
-  async iniciar(id: IdServicio): Promise<void> {
+  async iniciar(id: IdServicio, o: OpcionesUsoServicio = {}): Promise<void> {
+    // Un inicio explícito (interfaz, workspace, MCP, CLI) hace el servicio del usuario (G3c).
+    if (!o.bajoDemanda) this.d.alUsoExplicito?.(id);
     try {
       await this.iniciarSinTolerancia(id);
     } catch (e) {
@@ -342,7 +354,8 @@ export class Servicios {
     await this.php.detener(rama);
   }
 
-  async detener(id: IdServicio): Promise<void> {
+  async detener(id: IdServicio, o: OpcionesUsoServicio = {}): Promise<void> {
+    if (!o.bajoDemanda) this.d.alUsoExplicito?.(id);
     if (id === 'nginx') return this.nginx.detener();
     if (id === 'ftp') return this.ftpObligatorio().detener();
     if (esIdServicioDatos(id) || esIdInstancia(id)) return this.datos.detener(id);
@@ -446,7 +459,7 @@ export class Servicios {
   ): Promise<PendienteArranque[]> {
     const res: PendienteArranque[] = [];
     for (const o of await this.datos.paradasDeUsos(usos)) {
-      res.push({ id: o.ref, nombre: o.nombre, tipo: 'datos' });
+      res.push({ id: o.ref, nombre: o.nombre, tipo: 'datos', puerto: o.puerto });
     }
     const sup = this.d.supervisor;
     const cfg = await this.d.leerConfig();
@@ -468,6 +481,15 @@ export class Servicios {
       res.push({ id: 'nginx', nombre: 'Nginx', tipo: 'nginx' });
     }
     return res;
+  }
+
+  /** PID del proceso del servicio (PHP: su primer trabajador); null si no corre. */
+  async pidDe(id: IdServicio): Promise<number | null> {
+    const sup = this.d.supervisor;
+    if (id === 'nginx') return sup.pid('nginx');
+    if (id === 'ftp') return null;
+    if (esIdServicioDatos(id) || esIdInstancia(id)) return this.datos.pidDe(id);
+    return sup.pid(this.php.idTrabajador(id.slice('php-'.length), 0));
   }
 
   /** ¿Sigue encendido (o arrancando) el servicio? (el arranque bajo demanda lo vigila) */

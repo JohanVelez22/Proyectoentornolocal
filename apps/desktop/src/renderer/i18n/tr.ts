@@ -2052,6 +2052,10 @@ export const tr: TextosParciales = {
     guardado: 'Proje başlatma ayarı kaydedildi.',
     encendidos: (nombres: string) => `Proje için başlatıldı: ${nombres}`,
     fallo: (nombre: string) => `${nombre} başlatılamadı`,
+    notaBases:
+      'Bir veritabanı ayrıca yalnızca açık bağlantısı yoksa durdurulur (bir süreç veya SQL istemcisi onu açık tutar).',
+    sinRegistro:
+      'Bu site kendi vhost’unu kullanıyor veya erişim günlüğü yok: istek alıp almadığı bilinemez, bu yüzden Nginx ve PHP açılınca başlar ama kendiliğinden durmaz.',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Sürümün Xdebug’ı',

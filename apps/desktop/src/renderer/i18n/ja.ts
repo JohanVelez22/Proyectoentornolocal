@@ -2097,6 +2097,10 @@ export const ja: TextosParciales = {
     guardado: 'プロジェクトの起動設定を保存しました。',
     encendidos: (nombres: string) => `プロジェクトのために起動しました: ${nombres}`,
     fallo: (nombre: string) => `${nombre} を起動できませんでした`,
+    notaBases:
+      'データベースは、さらに開いている接続がない場合にのみ停止します（プロセスや SQL クライアントがあると起動したままです）。',
+    sinRegistro:
+      'このサイトは独自の vhost を使うかアクセスログがないため、リクエストの有無がわかりません。Nginx と PHP は開いたときに起動しますが、自動では停止しません。',
   },
   phpSitio: {
     ramaXdebugTitulo: 'バージョンの Xdebug',

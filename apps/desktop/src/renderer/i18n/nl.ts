@@ -2126,6 +2126,10 @@ export const nl: TextosParciales = {
     guardado: 'Projectstart opgeslagen.',
     encendidos: (nombres: string) => `Gestart voor het project: ${nombres}`,
     fallo: (nombre: string) => `${nombre} kon niet worden gestart`,
+    notaBases:
+      'Een database wordt bovendien alleen gestopt als er geen open verbindingen zijn (een proces of SQL-client houdt hem draaiende).',
+    sinRegistro:
+      'Deze site gebruikt een eigen vhost of geen toegangslog: niet vast te stellen of hij verzoeken krijgt, dus Nginx en PHP starten bij openen maar stoppen nooit vanzelf.',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug van de versie',

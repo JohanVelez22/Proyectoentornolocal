@@ -2974,6 +2974,10 @@ export const fr: Textos = {
     guardado: 'Démarrage du projet enregistré.',
     encendidos: (nombres: string) => `Démarré pour le projet : ${nombres}`,
     fallo: (nombre: string) => `Impossible de démarrer ${nombre}`,
+    notaBases:
+      'Une base de données ne s’arrête en outre que si elle n’a aucune connexion ouverte (un processus ou un client SQL la garde allumée).',
+    sinRegistro:
+      'Ce site utilise son propre vhost ou n’a pas de journal d’accès : impossible de savoir s’il reçoit des requêtes, donc Nginx et PHP démarrent à l’ouverture mais ne s’arrêtent jamais seuls.',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug de la version',

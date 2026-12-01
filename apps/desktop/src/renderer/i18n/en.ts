@@ -2856,6 +2856,10 @@ export const en: Textos = {
     guardado: 'Project start saved.',
     encendidos: (nombres: string) => `Started for the project: ${nombres}`,
     fallo: (nombre: string) => `Could not start ${nombre}`,
+    notaBases:
+      'A database is also stopped only if it has no open connections (a process or an SQL client keeps it running).',
+    sinRegistro:
+      'This site uses its own vhost or no access log: there is no way to know whether it gets requests, so Nginx and PHP start when it is opened but never stop on their own.',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Version-wide Xdebug',

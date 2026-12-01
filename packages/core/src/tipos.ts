@@ -1048,6 +1048,8 @@ export interface PendienteArranque {
   id: string;
   nombre: string;
   tipo: 'php' | 'nginx' | 'datos' | 'proceso';
+  /** Puerto de la instancia (servicios de datos; el arranque bajo demanda mira sus conexiones). */
+  puerto?: number;
 }
 
 export interface EstadoTunel {

@@ -2081,6 +2081,10 @@ export const id: TextosParciales = {
     guardado: 'Cara mulai proyek disimpan.',
     encendidos: (nombres: string) => `Dinyalakan untuk proyek: ${nombres}`,
     fallo: (nombre: string) => `Tidak dapat menyalakan ${nombre}`,
+    notaBases:
+      'Basis data juga hanya dimatikan jika tidak punya koneksi terbuka (proses atau klien SQL membuatnya tetap menyala).',
+    sinRegistro:
+      'Situs ini memakai vhost sendiri atau tanpa log akses: tidak bisa diketahui apakah menerima permintaan, jadi Nginx dan PHP dinyalakan saat dibuka tetapi tidak mati sendiri.',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug versi',

@@ -56,6 +56,19 @@ const resumen = computed(() => {
 const que = computed(() =>
   usaPhp(props.sitio.tipo) && props.sitio.php ? t.queConPhp(props.sitio.php) : t.queSinPhp,
 );
+/**
+ * Mismo criterio que el núcleo (`accesoMedible`): con un vhost manual aplicado o `access_log off`
+ * no se sabe si el sitio recibe peticiones, así que Nginx y PHP no se apagan solos.
+ */
+const sinRegistro = computed(() => {
+  const s = props.sitio;
+  const manual =
+    typeof s.vhostManual === 'string' &&
+    s.vhostManual.trim() !== '' &&
+    s.vhostDesactivado !== 'manual';
+  const reglas = s.vhostDesactivado === 'reglas' ? '' : s.reglasExtra;
+  return manual || /\baccess_log\s+off\b/i.test(reglas ?? '');
+});
 
 function guardar(): void {
   void ejecutar('guardar', () => api().sitios.bajoDemanda(props.sitio.id, { ...datos.value }), {
@@ -109,7 +122,10 @@ function guardar(): void {
         />
         <span>{{ t.minutosSinUso }}</span>
       </div>
-      <small class="tenue">{{ t.ayudaApagar }}</small>
+      <small class="tenue">{{ t.ayudaApagar }} {{ t.notaBases }}</small>
+      <small v-if="sinRegistro" class="aviso" role="note" data-testid="bajo-demanda-sin-registro">
+        {{ t.sinRegistro }}
+      </small>
 
       <div class="acciones">
         <NButton
@@ -188,6 +204,10 @@ function guardar(): void {
 }
 .apagar {
   margin-top: var(--wc-esp-1);
+}
+.aviso {
+  color: var(--texto-aviso);
+  font-weight: 500;
 }
 .apagar.inactiva {
   color: var(--wc-texto-secundario);

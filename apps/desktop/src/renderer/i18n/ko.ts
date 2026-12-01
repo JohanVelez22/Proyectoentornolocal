@@ -2056,6 +2056,10 @@ export const ko: TextosParciales = {
     guardado: '프로젝트 시작 설정을 저장했습니다.',
     encendidos: (nombres: string) => `프로젝트를 위해 시작함: ${nombres}`,
     fallo: (nombre: string) => `${nombre}을(를) 시작할 수 없습니다`,
+    notaBases:
+      '데이터베이스는 또한 열린 연결이 없을 때만 중지됩니다(프로세스나 SQL 클라이언트가 있으면 계속 실행됩니다).',
+    sinRegistro:
+      '이 사이트는 자체 vhost를 쓰거나 액세스 로그가 없어 요청을 받는지 알 수 없습니다. 그래서 Nginx와 PHP는 열 때 시작되지만 저절로 중지되지 않습니다.',
   },
   phpSitio: {
     ramaXdebugTitulo: '버전 Xdebug',

@@ -1856,6 +1856,9 @@ export const zh: TextosParciales = {
     guardado: '已保存项目的启动设置。',
     encendidos: (nombres: string) => `已为项目启动：${nombres}`,
     fallo: (nombre: string) => `无法启动 ${nombre}`,
+    notaBases: '此外，数据库只有在没有打开的连接时才会停止（进程或 SQL 客户端会让它保持运行）。',
+    sinRegistro:
+      '此站点使用自定义 vhost 或没有访问日志：无法得知它是否收到请求，因此打开时会启动 Nginx 和 PHP，但不会自动停止。',
   },
   phpSitio: {
     ramaXdebugTitulo: '版本的 Xdebug',

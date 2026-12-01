@@ -1394,6 +1394,9 @@ export class Nucleo {
     // eslint-disable-next-line prefer-const
     let lanRef!: GestorLan;
     const servicios: Servicios = new Servicios({
+      // Inicio o parada explícitos (interfaz, workspace, MCP, CLI): lo encendido bajo demanda
+      // pasa a ser del usuario y no se apaga solo (G3c).
+      alUsoExplicito: (id) => nucleoRef?.bajoDemandaServ?.liberar(id),
       guardiaPhp,
       cerrojos: cerrojosServicio,
       instalarVersion: async (servicio, version, opciones) => {
@@ -5606,9 +5609,13 @@ export class Nucleo {
           { php: s.php, usaPhp: TIPOS_CON_PHP.includes(s.tipo) },
           await usosDeCarpeta(s.carpeta).catch(() => []),
         ),
-      iniciar: (id) => this.servicios.iniciar(id as IdServicio),
-      detener: (id) => this.servicios.detener(id as IdServicio),
+      iniciar: (id) => this.servicios.iniciar(id as IdServicio, { bajoDemanda: true }),
+      detener: (id) => this.servicios.detener(id as IdServicio, { bajoDemanda: true }),
       encendido: (id) => this.servicios.encendido(id as IdServicio),
+      pid: (id) => this.servicios.pidDe(id as IdServicio),
+      puertosConConexiones: async () =>
+        new Set((await this.plataforma.conexionesActivas()).map((c) => c.puertoLocal)),
+      ramaPorDefecto: () => this.composer.phpPorDefecto(),
       huellaAcceso: async (id) => {
         const st = await stat(this.rutas.logs('sitios', `${id}.access.log`)).catch(() => null);
         return st ? `${st.size}:${st.mtimeMs}` : null;
@@ -5617,6 +5624,10 @@ export class Nucleo {
     // Detenido a mano (o caído): deja de estar reclamado y nunca se vuelve a apagar solo.
     this.eventos.on('servicio:estado', (e) => {
       if (e.estado === 'apagado' || e.estado === 'error') b.liberar(e.id);
+      // Las instancias (`mysql@8.4`) llegan dentro del estado de su servicio.
+      for (const i of e.instancias ?? []) {
+        if (i.estado === 'apagado' || i.estado === 'error') b.liberar(i.id);
+      }
     });
     return (this.bajoDemandaServ = b);
   }

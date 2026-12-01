@@ -2879,6 +2879,10 @@ export const es = {
     guardado: 'Arranque del proyecto guardado.',
     encendidos: (nombres: string) => `Encendido para el proyecto: ${nombres}`,
     fallo: (nombre: string) => `No se pudo encender ${nombre}`,
+    notaBases:
+      'Una base de datos, además, solo se apaga si no tiene conexiones abiertas (un proceso o un cliente SQL la mantienen encendida).',
+    sinRegistro:
+      'Este sitio usa un vhost propio o sin registro de acceso: no se puede saber si recibe peticiones, así que Nginx y PHP se encienden al abrirlo pero no se apagan solos.',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug de la versión',

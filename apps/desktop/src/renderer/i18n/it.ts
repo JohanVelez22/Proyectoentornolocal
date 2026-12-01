@@ -2108,6 +2108,10 @@ export const it: TextosParciales = {
     guardado: 'Avvio del progetto salvato.',
     encendidos: (nombres: string) => `Avviato per il progetto: ${nombres}`,
     fallo: (nombre: string) => `Impossibile avviare ${nombre}`,
+    notaBases:
+      'Un database, inoltre, si spegne solo se non ha connessioni aperte (un processo o un client SQL lo mantiene acceso).',
+    sinRegistro:
+      'Questo sito usa un vhost proprio o senza registro di accesso: non si può sapere se riceve richieste, quindi Nginx e PHP si avviano all’apertura ma non si spengono da soli.',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug della versione',

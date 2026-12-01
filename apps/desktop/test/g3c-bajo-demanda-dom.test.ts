@@ -96,6 +96,23 @@ describe('SeccionBajoDemandaSitio.vue', () => {
     });
   });
 
+  it('M3: avisa de las bases con conexiones y de un vhost sin registro de acceso propio', async () => {
+    await montar({ reglasExtra: 'access_log off;' });
+    botonCon(t.mostrar)!.click();
+    await espera();
+    expect(document.body.textContent).toContain(t.notaBases);
+    expect(
+      document.querySelector('[data-testid="bajo-demanda-sin-registro"]')?.textContent,
+    ).toContain(t.sinRegistro);
+  });
+
+  it('M3: con el vhost generado y su registro no hay aviso', async () => {
+    await montar({ reglasExtra: '' });
+    botonCon(t.mostrar)!.click();
+    await espera();
+    expect(document.querySelector('[data-testid="bajo-demanda-sin-registro"]')).toBeNull();
+  });
+
   it('con la opción guardada resume los minutos', async () => {
     await montar({ bajoDemanda: { alAbrir: true, apagarTrasMin: 45 } });
     expect(document.body.textContent).toContain(t.conApagado(45));

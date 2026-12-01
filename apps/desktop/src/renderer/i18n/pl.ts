@@ -2133,6 +2133,10 @@ export const pl: TextosParciales = {
     guardado: 'Uruchamianie projektu zapisane.',
     encendidos: (nombres: string) => `Uruchomiono dla projektu: ${nombres}`,
     fallo: (nombre: string) => `Nie udało się uruchomić ${nombre}`,
+    notaBases:
+      'Baza danych jest ponadto zatrzymywana tylko wtedy, gdy nie ma otwartych połączeń (proces lub klient SQL utrzymuje ją uruchomioną).',
+    sinRegistro:
+      'Ta witryna używa własnego vhosta lub nie ma dziennika dostępu: nie da się ustalić, czy otrzymuje żądania, więc Nginx i PHP uruchamiają się przy otwarciu, ale same się nie zatrzymują.',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug wersji',
