@@ -5628,6 +5628,7 @@ export const fr: Textos = {
       comparar: 'Comparer',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} lignes`,
       iguales: 'Les textes sont identiques.',
+      soloFinal: 'Ils ne diffèrent que par le saut de ligne final.',
       archivoGrande: 'Le fichier dépasse 5 Mo ; choisissez-en un plus petit.',
       textoGrande: 'Chaque texte peut faire au maximum 5 Mo.',
       truncado: (mostradas: number, total: number) =>

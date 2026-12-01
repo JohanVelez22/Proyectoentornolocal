@@ -3276,6 +3276,7 @@ export const hi: TextosParciales = {
       comparar: 'तुलना करें',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} पंक्तियाँ`,
       iguales: 'दोनों टेक्स्ट एक समान हैं।',
+      soloFinal: 'ये केवल अंतिम लाइन ब्रेक में भिन्न हैं।',
       archivoGrande: 'फ़ाइल 5 MB से बड़ी है; कृपया छोटी फ़ाइल चुनें।',
       textoGrande: 'प्रत्येक टेक्स्ट अधिकतम 5 MB का हो सकता है।',
       truncado: (mostradas: number, total: number) =>

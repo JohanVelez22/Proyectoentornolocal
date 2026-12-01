@@ -3408,6 +3408,7 @@ export const it: TextosParciales = {
       comparar: 'Confronta',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} righe`,
       iguales: 'I testi sono identici.',
+      soloFinal: 'Differiscono solo per il ritorno a capo finale.',
       archivoGrande: 'Il file supera i 5 MB; ne scelga uno più piccolo.',
       textoGrande: 'Ogni testo può avere al massimo 5 MB.',
       truncado: (mostradas: number, total: number) =>

@@ -3330,6 +3330,7 @@ export const tr: TextosParciales = {
       comparar: 'Karşılaştır',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} satır`,
       iguales: 'Metinler aynı.',
+      soloFinal: 'Yalnızca sondaki satır sonunda farklılar.',
       archivoGrande: 'Dosya 5 MB sınırını aşıyor; daha küçük bir dosya seçin.',
       textoGrande: 'Her metin en fazla 5 MB olabilir.',
       truncado: (mostradas: number, total: number) =>

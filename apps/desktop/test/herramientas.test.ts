@@ -251,6 +251,17 @@ describe('diff', () => {
     expect(compararTextos('a\nb', 'a\nb\n').agregadas).toBe(0);
   });
 
+  it('si solo difiere el salto de línea final, lo dice en vez de «sin diferencias»', () => {
+    expect(compararTextos('a\nb', 'a\nb\n').soloFinal).toBe(true);
+    expect(compararTextos('a\nb\r\n', 'a\nb').soloFinal).toBe(true);
+    // Iguales de verdad (también con CRLF frente a LF) o con cambios: no es «solo el final».
+    expect(compararTextos('a\nb', 'a\nb').soloFinal).toBe(false);
+    expect(compararTextos('a\r\nb\r\n', 'a\nb\n').soloFinal).toBe(false);
+    expect(compararTextos('a\nb', 'a\nc\n').soloFinal).toBe(false);
+    expect(es.herramientas.diff.soloFinal).toBe('Difieren solo en el salto de línea final.');
+    expect(en.herramientas.diff.soloFinal).toBe('They differ only in the final line break.');
+  });
+
   it('una línea quitada queda sola a la izquierda', () => {
     const r = compararTextos('a\nb\nc', 'a\nc');
     expect(r.filas[1]).toMatchObject({ tipo: 'quitado', izq: 'b', der: null });

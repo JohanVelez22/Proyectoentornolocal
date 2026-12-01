@@ -3445,6 +3445,7 @@ export const nl: TextosParciales = {
       comparar: 'Vergelijken',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} regels`,
       iguales: 'De teksten zijn gelijk.',
+      soloFinal: 'Ze verschillen alleen in het laatste regeleinde.',
       archivoGrande: 'Het bestand is groter dan 5 MB; kies een kleiner bestand.',
       textoGrande: 'Elke tekst mag maximaal 5 MB groot zijn.',
       truncado: (mostradas: number, total: number) =>

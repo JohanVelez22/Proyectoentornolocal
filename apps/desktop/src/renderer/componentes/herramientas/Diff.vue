@@ -94,7 +94,9 @@ function comparar(): void {
         {{
           resultado.agregadas + resultado.quitadas
             ? t.resumen(resultado.agregadas, resultado.quitadas)
-            : t.iguales
+            : resultado.soloFinal
+              ? t.soloFinal
+              : t.iguales
         }}
       </span>
     </div>

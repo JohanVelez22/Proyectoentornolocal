@@ -3080,6 +3080,7 @@ export const zh: TextosParciales = {
       comparar: '对比',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} 行`,
       iguales: '两段文本完全相同。',
+      soloFinal: '仅末尾换行符不同。',
       archivoGrande: '文件超过 5 MB，请选择较小的文件。',
       textoGrande: '每段文本最大支持 5 MB。',
       truncado: (mostradas: number, total: number) => `共 ${total} 行，仅显示前 ${mostradas} 行。`,

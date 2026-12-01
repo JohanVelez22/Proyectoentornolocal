@@ -3343,6 +3343,7 @@ export const ko: TextosParciales = {
       comparar: '비교',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos}줄`,
       iguales: '두 텍스트가 동일합니다.',
+      soloFinal: '마지막 줄바꿈만 다릅니다.',
       archivoGrande: '파일이 5 MB를 초과합니다. 더 작은 파일을 선택하십시오.',
       textoGrande: '각 텍스트는 최대 5 MB까지 입력할 수 있습니다.',
       truncado: (mostradas: number, total: number) =>

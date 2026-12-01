@@ -3385,6 +3385,7 @@ export const uk: TextosParciales = {
       comparar: 'Порівняти',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} рядків`,
       iguales: 'Тексти однакові.',
+      soloFinal: 'Відрізняються лише завершальним переведенням рядка.',
       archivoGrande: 'Файл перевищує 5 МБ; оберіть менший.',
       textoGrande: 'Кожен текст може мати максимум 5 МБ.',
       truncado: (mostradas: number, total: number) =>

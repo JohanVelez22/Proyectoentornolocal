@@ -281,6 +281,8 @@ export interface ResultadoDiff {
   filas: FilaDiff[];
   agregadas: number;
   quitadas: number;
+  /** Sin cambios en las líneas, pero un texto acaba en salto de línea y el otro no. */
+  soloFinal: boolean;
 }
 
 const lineasDe = (valor: string): string[] => {
@@ -336,7 +338,9 @@ export function compararTextos(a: string, b: string, timeout = 3000): ResultadoD
       }
     }
   }
-  return { filas, agregadas, quitadas };
+  const normal = (x: string): string => x.replace(/\r\n/g, '\n');
+  const soloFinal = agregadas + quitadas === 0 && normal(a) !== normal(b);
+  return { filas, agregadas, quitadas, soloFinal };
 }
 
 // ---------------------------------------------------------------- Tiempo

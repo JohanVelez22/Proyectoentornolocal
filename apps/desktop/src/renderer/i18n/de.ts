@@ -3472,6 +3472,7 @@ export const de: TextosParciales = {
       comparar: 'Vergleichen',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} Zeilen`,
       iguales: 'Die Texte sind identisch.',
+      soloFinal: 'Sie unterscheiden sich nur im abschließenden Zeilenumbruch.',
       archivoGrande: 'Die Datei ist größer als 5 MB; wählen Sie eine kleinere.',
       textoGrande: 'Jeder Text darf höchstens 5 MB groß sein.',
       truncado: (mostradas: number, total: number) =>

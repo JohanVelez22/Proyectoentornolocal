@@ -3380,6 +3380,7 @@ export const id: TextosParciales = {
       comparar: 'Bandingkan',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} baris`,
       iguales: 'Kedua teks identik.',
+      soloFinal: 'Hanya berbeda pada jeda baris terakhir.',
       archivoGrande: 'Ukuran file melebihi 5 MB; pilih file yang lebih kecil.',
       textoGrande: 'Setiap teks maksimal berukuran 5 MB.',
       truncado: (mostradas: number, total: number) =>

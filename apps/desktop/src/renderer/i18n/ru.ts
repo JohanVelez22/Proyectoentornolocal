@@ -3388,6 +3388,7 @@ export const ru: TextosParciales = {
       comparar: 'Сравнить',
       resumen: (mas: number, menos: number) => `Строк: +${mas} · −${menos}`,
       iguales: 'Тексты совпадают.',
+      soloFinal: 'Различаются только завершающим переводом строки.',
       archivoGrande: 'Размер файла превышает 5 МБ; выберите файл поменьше.',
       textoGrande: 'Максимальный размер каждого текста — 5 МБ.',
       truncado: (mostradas: number, total: number) =>

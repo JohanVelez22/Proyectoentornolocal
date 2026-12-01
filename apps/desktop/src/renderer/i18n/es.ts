@@ -5469,6 +5469,7 @@ export const es = {
       comparar: 'Comparar',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} líneas`,
       iguales: 'Los textos son iguales.',
+      soloFinal: 'Difieren solo en el salto de línea final.',
       archivoGrande: 'El archivo supera 5 MB; elija uno más pequeño.',
       textoGrande: 'Cada texto puede tener como máximo 5 MB.',
       truncado: (mostradas: number, total: number) =>

@@ -3460,6 +3460,7 @@ export const pl: TextosParciales = {
       comparar: 'Porównaj',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} linii`,
       iguales: 'Teksty są identyczne.',
+      soloFinal: 'Różnią się tylko końcowym znakiem nowej linii.',
       archivoGrande: 'Plik przekracza 5 MB; proszę wybrać mniejszy.',
       textoGrande: 'Każdy tekst może mieć maksymalnie 5 MB.',
       truncado: (mostradas: number, total: number) =>

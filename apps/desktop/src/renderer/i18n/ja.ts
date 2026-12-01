@@ -3377,6 +3377,7 @@ export const ja: TextosParciales = {
       comparar: '比較',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} 行`,
       iguales: 'テキストは同一です。',
+      soloFinal: '末尾の改行のみが異なります。',
       archivoGrande: 'ファイルが 5 MB を超えています。より小さいファイルを選んでください。',
       textoGrande: '各テキストの上限は 5 MB です。',
       truncado: (mostradas: number, total: number) =>
