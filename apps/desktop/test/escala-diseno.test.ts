@@ -92,6 +92,9 @@ const MIGRADOS: string[] = [
   'componentes/HistorialUsoIa.vue',
   // D2b: importar plantillas de proveedor.
   'componentes/DialogoImportarPlantillas.vue',
+  'componentes/SeccionCopias.vue',
+  'componentes/AsistenteCopias.vue',
+  'componentes/DialogoRestaurarCopia.vue',
 ];
 
 /**

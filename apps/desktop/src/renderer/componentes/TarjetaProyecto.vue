@@ -2,6 +2,7 @@
 import {
   CopyOutline,
   Albums,
+  CloudUploadOutline,
   Construct,
   CreateOutline,
   DocumentText,
@@ -49,6 +50,8 @@ import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useHosts } from '../stores/hosts';
+import { useCopias } from '../stores/copias';
+import { useContrasenaCopias } from '../composables/useContrasenaCopias';
 import { useHttps } from '../stores/https';
 import { useProyectos } from '../stores/proyectos';
 import { useServicios } from '../stores/servicios';
@@ -138,6 +141,8 @@ const opciones: DropdownOption[] = [
   // Receta, ajustes y esquema de la base sin datos (nunca .env ni claves).
   { key: 'env', label: textos.env.accion, icon: icono(KeyOutline) },
   { key: 'plantilla', label: textos.plantillas.guardarComo, icon: icono(Albums) },
+  // Copia de seguridad de este proyecto (y su base de WolfCore Dev) en el destino de las copias.
+  { key: 'copiaNube', label: textos.copias.menuProyecto, icon: icono(CloudUploadOutline) },
   // Lleva a Agentes con el proyecto elegido: el agente se abre allí, con su diálogo.
   { key: 'agente', label: tp.tarjeta.abrirAgente, icon: icono(Chatbubbles) },
   { type: 'divider', key: 'd1' },
@@ -155,9 +160,34 @@ function elegir(clave: string | number): void {
   else if (clave === 'registros') emit('verRegistros', props.sitio);
   else if (clave === 'env') emit('verEnv', props.sitio);
   else if (clave === 'plantilla') emit('guardarPlantilla', props.sitio);
+  else if (clave === 'copiaNube') void copiaNube();
   else if (clave === 'agente')
     void router.push({ ...destinoIa('agentes'), query: { sitio: props.sitio.id } });
   else if (clave === 'borrar') confirmarBorrar();
+}
+
+/* ───── Copia de seguridad del proyecto (G3d) ───── */
+
+const copias = useCopias();
+const { pedir: pedirContrasena } = useContrasenaCopias();
+onMounted(() => copias.iniciar());
+
+/** «Copia en la nube ahora»: solo este proyecto (sin copias configuradas, lleva a su tarjeta). */
+async function copiaNube(): Promise<void> {
+  if (!copias.configuradas) {
+    message.info(textos.copias.menuSinConfigurar);
+    void router.push({ name: 'ajustes', query: { foco: 'copias' } });
+    return;
+  }
+  const clave = await pedirContrasena();
+  if (clave === null) return;
+  const r = await ejecutar('copiaNube', () =>
+    api().copias.hacerProyecto(
+      props.sitio.id,
+      clave === undefined ? undefined : { contrasena: clave },
+    ),
+  );
+  if (r) message.success(textos.copias.menuHecha(nombre.value));
 }
 
 function confirmarBorrar(): void {

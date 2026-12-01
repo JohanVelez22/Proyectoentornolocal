@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { Folder } from '@vicons/ionicons5';
-import { NButton, NIcon, NModal, NSpin } from 'naive-ui';
+import { NButton, NCheckbox, NIcon, NModal, NSpin, useMessage } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { MotorSql } from '../../shared/api';
 import { api } from '../api';
-import { useAccion } from '../composables/useAccion';
+import { mensajeDeError, useAccion } from '../composables/useAccion';
+import { useContrasenaCopias } from '../composables/useContrasenaCopias';
+import { useCopias } from '../stores/copias';
+import { textoDestino } from '../utilidades/copias';
 import { textos } from '../i18n';
 import { LIMITE_LINEAS, useBd } from '../stores/bd';
 import PanelProgreso from './PanelProgreso.vue';
@@ -20,6 +23,15 @@ const { ejecutar, ocupado } = useAccion();
 
 const carpeta = ref<string | null>(null);
 const lanzado = ref(false);
+// Copias de seguridad (G3d): la misma base, además, como copia en el destino de las copias.
+const copias = useCopias();
+const message = useMessage();
+const { pedir: pedirContrasena } = useContrasenaCopias();
+const nube = ref(false);
+const nubeHecha = ref<boolean | null>(null);
+const destinoNube = computed(() =>
+  textoDestino(copias.estado?.config.destino ?? null, { ...textos.copias.servicios }),
+);
 
 const corriendo = computed(() => lanzado.value && bd.enCurso);
 const operacion = computed(() => (lanzado.value ? bd.operacion : null));
@@ -29,6 +41,9 @@ watch(mostrar, (v) => {
   void bd.cargarCarpetaRespaldos();
   carpeta.value = null;
   lanzado.value = false;
+  nube.value = false;
+  nubeHecha.value = null;
+  copias.iniciar();
 });
 
 async function elegirCarpeta(): Promise<void> {
@@ -38,8 +53,29 @@ async function elegirCarpeta(): Promise<void> {
 
 async function respaldar(): Promise<void> {
   if (bd.enCurso) return;
+  // La contraseña (si las copias van cifradas y no se recordó) se pide antes de empezar.
+  let clave: string | undefined;
+  if (nube.value) {
+    const c = await pedirContrasena();
+    if (c === null) return;
+    clave = c;
+  }
   lanzado.value = true;
-  await bd.respaldar(props.motor, props.base, carpeta.value);
+  const op = await bd.respaldar(props.motor, props.base, carpeta.value);
+  if (!nube.value || op.estado !== 'ok') return;
+  // El respaldo local ya está: la copia en la nube va aparte y su fallo no lo deshace.
+  try {
+    await api().copias.hacerBase(
+      props.motor,
+      props.base,
+      clave === undefined ? undefined : { contrasena: clave },
+    );
+    nubeHecha.value = true;
+    message.success(textos.copias.respaldarNubeHecha);
+  } catch (e) {
+    nubeHecha.value = false;
+    message.error(`${textos.copias.respaldarNubeFallo} ${mensajeDeError(e)}`, { duration: 10000 });
+  }
 }
 
 function alCambiar(v: boolean): void {
@@ -85,6 +121,10 @@ function cerrar(): void {
           </NButton>
         </div>
       </div>
+      <div v-if="copias.configuradas" class="nube" data-testid="respaldar-nube">
+        <NCheckbox v-model:checked="nube">{{ textos.copias.respaldarNube }}</NCheckbox>
+        <small class="ayuda-nube">{{ textos.copias.respaldarNubeAyuda(destinoNube) }}</small>
+      </div>
     </template>
     <div v-else class="operacion">
       <p v-if="corriendo" class="corriendo">
@@ -96,6 +136,9 @@ function cerrar(): void {
         v-if="operacion && operacion.estado !== 'corriendo'"
         :operacion="operacion"
       />
+      <p v-if="nubeHecha !== null" class="ayuda-nube" :class="nubeHecha ? 'ok' : 'error'">
+        {{ nubeHecha ? textos.copias.respaldarNubeHecha : textos.copias.respaldarNubeFallo }}
+      </p>
     </div>
     <template #action>
       <div class="acciones">
@@ -114,6 +157,27 @@ function cerrar(): void {
 </template>
 
 <style scoped>
+.nube {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  margin-top: var(--wc-esp-4);
+  padding-top: var(--wc-esp-3);
+  border-top: 1px solid var(--wc-borde-suave);
+}
+.ayuda-nube {
+  margin: 0;
+  font-size: var(--wc-texto-xs);
+  line-height: var(--wc-interlineado);
+  color: var(--wc-texto-secundario);
+  overflow-wrap: anywhere;
+}
+.ayuda-nube.ok {
+  color: var(--texto-ok);
+}
+.ayuda-nube.error {
+  color: var(--texto-error);
+}
 .formato {
   margin: 0 0 14px;
   font-size: 12.5px;

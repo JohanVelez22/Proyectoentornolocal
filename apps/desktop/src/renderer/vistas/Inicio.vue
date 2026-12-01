@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import {
   Add,
+  CloudDone,
+  CloudOffline,
+  CloudUploadOutline,
   Copy,
   Globe,
   MailUnread,
@@ -23,7 +26,7 @@ import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
 import { solicitudes } from '../composables/solicitudes';
 import { useNoLeidos } from '../composables/useNoLeidos';
-import { textos } from '../i18n';
+import { localeIntl, textos } from '../i18n';
 import type { RouteLocationRaw } from 'vue-router';
 import { destinoIa } from '../rutas';
 import { destinoTunel } from '../utilidades/foco';
@@ -33,6 +36,8 @@ import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
 import { useTuneles } from '../stores/tuneles';
 import { useWorkspaces } from '../stores/workspaces';
+import { useCopias } from '../stores/copias';
+import { haceTiempo, tonoCopias } from '../utilidades/copias';
 import type { Workspace } from '../../shared/api';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 
@@ -47,6 +52,31 @@ const { ejecutar } = useAccion();
 const ia = useIa();
 const correo = useNoLeidos();
 const ti = textos.inicioExtra;
+
+// Copias de seguridad (G3d): una línea con la última copia que abre su tarjeta en Ajustes.
+const copias = useCopias();
+onMounted(() => copias.iniciar());
+const tonoCopia = computed(() => tonoCopias(copias.estado));
+const lineaCopias = computed(() => {
+  const e = copias.estado;
+  if (!e) return null;
+  const tc = textos.copias.inicio;
+  switch (tonoCopia.value) {
+    case 'ok':
+      return tc.ok(haceTiempo(e.ultima!.fecha, localeIntl.value));
+    case 'error':
+      return tc.error(haceTiempo(e.ultima!.fecha, localeIntl.value));
+    case 'curso':
+      return tc.curso;
+    case 'nunca':
+      return tc.nunca;
+    default:
+      return tc.sin;
+  }
+});
+function abrirCopias(): void {
+  void router.push({ name: 'ajustes', query: { foco: 'copias' } });
+}
 
 // Workspaces de arranque (D28): se cargan al entrar y su estado se relee cuando cambian los servicios.
 const workspaces = useWorkspaces();
@@ -236,6 +266,21 @@ function abrir(url: string): void {
       </component>
     </section>
 
+    <button
+      v-if="lineaCopias"
+      type="button"
+      class="linea-copias"
+      :class="`tono-${tonoCopia}`"
+      data-testid="inicio-copias"
+      @click="abrirCopias"
+    >
+      <NIcon :size="16" aria-hidden="true"
+        ><CloudDone v-if="tonoCopia === 'ok'" /><CloudOffline
+          v-else-if="tonoCopia === 'error'" /><CloudUploadOutline v-else
+      /></NIcon>
+      <span>{{ lineaCopias }}</span>
+    </button>
+
     <NAlert v-if="hosts.duplicadosFuera.length" type="info" class="aviso-hosts" :show-icon="true">
       {{ t.hosts.duplicados }}
       <NSpace size="small" class="dominios">
@@ -311,6 +356,39 @@ function abrir(url: string): void {
 <style scoped>
 .nuevo-proyecto {
   flex: none;
+}
+/* Línea de las copias de seguridad: discreta, bajo los mosaicos; abre su tarjeta de Ajustes. */
+.linea-copias {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  margin: 0 0 var(--wc-esp-4);
+  padding: var(--wc-esp-1) var(--wc-esp-3);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-completo);
+  background: transparent;
+  color: var(--wc-texto-secundario);
+  font: inherit;
+  font-size: var(--wc-texto-sm);
+  cursor: pointer;
+}
+.linea-copias:hover {
+  color: var(--wc-texto-principal);
+  border-color: var(--wc-borde);
+}
+.linea-copias:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+.linea-copias.tono-ok .n-icon {
+  color: var(--texto-ok);
+}
+.linea-copias.tono-error {
+  color: var(--texto-error);
+}
+.linea-copias.tono-nunca .n-icon,
+.linea-copias.tono-sin .n-icon {
+  opacity: 0.8;
 }
 .tiles {
   display: grid;

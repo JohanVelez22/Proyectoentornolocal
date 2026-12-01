@@ -46,6 +46,7 @@ import SeccionCli from '../componentes/SeccionCli.vue';
 import SeccionMcp from '../componentes/SeccionMcp.vue';
 import SeccionAcercaDe from '../componentes/SeccionAcercaDe.vue';
 import SeccionPerfiles from '../componentes/SeccionPerfiles.vue';
+import SeccionCopias from '../componentes/SeccionCopias.vue';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import {
@@ -85,6 +86,7 @@ const etiquetas = computed<Record<SeccionAjustes, string>>(() => ({
   captura: textos.captura.ajustes.titulo,
   mcp: textos.mcp.titulo,
   perfiles: textos.perfiles.pantalla.titulo,
+  copias: textos.copias.titulo,
   acerca: t.acerca,
 }));
 let medidor: ResizeObserver | null = null;
@@ -680,6 +682,8 @@ async function aplicarPath(activar: boolean): Promise<void> {
       <SeccionMcp />
 
       <SeccionPerfiles />
+
+      <SeccionCopias />
 
       <SeccionActualizaciones />
 

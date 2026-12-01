@@ -16,6 +16,7 @@ export const SECCIONES_AJUSTES = [
   'captura',
   'mcp',
   'perfiles',
+  'copias',
   'actualizaciones',
   'acerca',
 ] as const;
