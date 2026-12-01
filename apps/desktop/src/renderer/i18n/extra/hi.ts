@@ -2273,6 +2273,10 @@ export const hiExtra: TextosParciales = {
       avisoOtros: 'सर्वर का कोई भी उपयोगकर्ता इसे बदल सकता है: «अन्य» को लिखने की अनुमति देने से बचें।',
     },
     lista: {
+      saludDiscos: {
+        nombre: 'डिस्क की सेहत',
+        descripcion: 'हर डिस्क की स्थिति, उसकी घटनाएँ और निर्णय कैसे तय होता है।',
+      },
       analizadorUrl: {
         nombre: 'URL विश्लेषक',
         descripcion:

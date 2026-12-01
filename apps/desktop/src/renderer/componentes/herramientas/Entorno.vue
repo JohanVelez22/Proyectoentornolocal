@@ -8,7 +8,6 @@ import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { lineasEquipo, resumenEquipo } from '../../utilidades/equipo';
 import EditorPath from './EditorPath.vue';
-import SaludDiscos from './SaludDiscos.vue';
 
 const t = textos.herramientas.entorno;
 const te = t.equipo;
@@ -109,8 +108,6 @@ onMounted(async () => {
         <span class="herr-tenue">{{ te.privacidad }}</span>
       </div>
     </div>
-
-    <SaludDiscos />
 
     <div class="herr-fila">
       <NButton secondary size="small" :loading="ocupado('cargar')" @click="cargar(true)">

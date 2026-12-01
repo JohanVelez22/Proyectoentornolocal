@@ -5105,6 +5105,10 @@ export const en: Textos = {
       hayBloque: 'This profile already has the WolfCore Dev block.',
     },
     lista: {
+      saludDiscos: {
+        nombre: 'Disk health',
+        descripcion: 'Status of each disk, its events and how the verdict is decided.',
+      },
       analizadorUrl: {
         nombre: 'URL analyzer',
         descripcion:

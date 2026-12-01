@@ -2434,6 +2434,10 @@ export const plExtra: TextosParciales = {
         'Dowolny użytkownik serwera mógłby go zmienić: lepiej nie nadawać zapisu grupie „inni”.',
     },
     lista: {
+      saludDiscos: {
+        nombre: 'Kondycja dysków',
+        descripcion: 'Stan każdego dysku, jego zdarzenia i sposób ustalania werdyktu.',
+      },
       analizadorUrl: {
         nombre: 'Analizator adresów URL',
         descripcion:

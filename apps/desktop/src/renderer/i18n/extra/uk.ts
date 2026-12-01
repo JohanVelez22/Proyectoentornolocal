@@ -2397,6 +2397,10 @@ export const ukExtra: TextosParciales = {
         'Будь-який користувач сервера зможе його змінити: не надавайте право запису групі «інші».',
     },
     lista: {
+      saludDiscos: {
+        nombre: 'Стан дисків',
+        descripcion: 'Стан кожного диска, його події та як ухвалюється вердикт.',
+      },
       analizadorUrl: {
         nombre: 'Аналізатор URL',
         descripcion:

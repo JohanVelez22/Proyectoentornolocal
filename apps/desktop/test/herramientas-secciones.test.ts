@@ -49,7 +49,15 @@ describe('Herramientas por secciones (D38a)', () => {
         'qr',
         'captura',
       ],
-      sistema: ['limpiezaDisco', 'tiempo', 'chmod', 'ohMyPosh', 'wsl', 'edicionWindows'],
+      sistema: [
+        'limpiezaDisco',
+        'saludDiscos',
+        'tiempo',
+        'chmod',
+        'ohMyPosh',
+        'wsl',
+        'edicionWindows',
+      ],
     });
   });
 

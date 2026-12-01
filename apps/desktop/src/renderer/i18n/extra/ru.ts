@@ -2399,6 +2399,10 @@ export const ruExtra: TextosParciales = {
         'Любой пользователь сервера сможет его изменить: не давайте право записи группе «остальные».',
     },
     lista: {
+      saludDiscos: {
+        nombre: 'Состояние дисков',
+        descripcion: 'Состояние каждого диска, его события и как выносится вердикт.',
+      },
       analizadorUrl: {
         nombre: 'Анализатор URL',
         descripcion:

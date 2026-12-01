@@ -2161,6 +2161,7 @@ export const zhExtra: TextosParciales = {
       avisoOtros: '服务器上的任何用户都可能修改它：请避免给“其他人”写入权限。',
     },
     lista: {
+      saludDiscos: { nombre: '磁盘健康', descripcion: '每个磁盘的状态、事件以及结论的判定方式。' },
       analizadorUrl: {
         nombre: 'URL 分析器',
         descripcion: '拆解 URL、编辑参数，并发现跟踪参数和可疑链接，全程在这台电脑上完成。',

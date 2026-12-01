@@ -2456,6 +2456,10 @@ export const nlExtra: TextosParciales = {
         'Elke gebruiker op de server kan het wijzigen: geef «anderen» liever geen schrijfrechten.',
     },
     lista: {
+      saludDiscos: {
+        nombre: 'Schijfgezondheid',
+        descripcion: 'Status van elke schijf, de gebeurtenissen en hoe het oordeel wordt bepaald.',
+      },
       analizadorUrl: {
         nombre: 'URL-analyse',
         descripcion:

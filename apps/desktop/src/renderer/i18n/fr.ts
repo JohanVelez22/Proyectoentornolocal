@@ -5280,6 +5280,10 @@ export const fr: Textos = {
       hayBloque: 'Ce profil contient déjà le bloc de WolfCore Dev.',
     },
     lista: {
+      saludDiscos: {
+        nombre: 'Santé des disques',
+        descripcion: 'État de chaque disque, ses événements et comment le verdict est établi.',
+      },
       analizadorUrl: {
         nombre: 'Analyseur d’URL',
         descripcion:

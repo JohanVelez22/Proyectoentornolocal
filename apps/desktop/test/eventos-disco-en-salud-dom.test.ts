@@ -23,10 +23,10 @@ const fuente = (f: string): string =>
   readFileSync(join(__dirname, '../src/renderer/componentes/herramientas', f), 'utf8');
 
 describe('Eventos del disco bajo Salud de discos', () => {
-  it('Entorno ya no pinta los eventos suelto: solo Salud de discos los trae', () => {
+  it('Entorno ya no pinta los eventos ni la salud: solo Salud de discos los trae', () => {
     const entorno = fuente('Entorno.vue');
-    expect(entorno).toContain('<SaludDiscos />');
-    expect(entorno).not.toMatch(/EventosDisco/);
+    expect(entorno).not.toMatch(/SaludDiscos|EventosDisco/);
+    expect(fuente('SaludDiscos.vue')).toContain('<EventosDisco />');
   });
 
   it('en un DOM real los eventos quedan dentro del bloque de Salud de discos', async () => {

@@ -2398,6 +2398,10 @@ export const jaExtra: TextosParciales = {
         'サーバーのどのユーザーでも変更できてしまいます。「その他」に書き込み権限を与えないでください。',
     },
     lista: {
+      saludDiscos: {
+        nombre: 'ディスクの状態',
+        descripcion: '各ディスクの状態、イベント、判定の仕組み。',
+      },
       analizadorUrl: {
         nombre: 'URL アナライザー',
         descripcion:

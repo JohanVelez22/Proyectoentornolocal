@@ -2496,6 +2496,10 @@ export const deExtra: TextosParciales = {
         'Jeder Benutzer des Servers könnte die Datei ändern: Vermeiden Sie Schreibrechte für „Andere“.',
     },
     lista: {
+      saludDiscos: {
+        nombre: 'Laufwerkszustand',
+        descripcion: 'Zustand jedes Laufwerks, seine Ereignisse und wie das Urteil zustande kommt.',
+      },
       analizadorUrl: {
         nombre: 'URL-Analyse',
         descripcion:

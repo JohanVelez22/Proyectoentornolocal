@@ -87,7 +87,7 @@ describe('Inicio: avisos agrupados, disco y memoria (D54a)', () => {
     const disco = fuente('componentes', 'BotonDisco.vue');
     expect(disco).toContain('DialogoLimpiarVersiones');
     expect(disco).toContain("abrirHerramienta('usoDisco')");
-    expect(disco).toContain("abrirHerramienta('entorno')");
+    expect(disco).toContain("abrirHerramienta('saludDiscos')");
     // La lectura (y su caché) viven en el almacén de métricas desde D54d: ahí cada lectura va por
     // su lado y una que falla no deja la tarjeta en «—».
     expect(disco).toContain('cargarUnidades');

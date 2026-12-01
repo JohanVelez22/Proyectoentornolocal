@@ -2432,6 +2432,10 @@ export const itExtra: TextosParciales = {
         'Qualsiasi utente del server potrebbe modificarlo: eviti di dare scrittura a «altri».',
     },
     lista: {
+      saludDiscos: {
+        nombre: 'Salute dei dischi',
+        descripcion: 'Stato di ogni disco, i suoi eventi e come si decide il verdetto.',
+      },
       analizadorUrl: {
         nombre: 'Analizzatore di URL',
         descripcion:

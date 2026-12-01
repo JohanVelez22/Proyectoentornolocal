@@ -338,7 +338,7 @@ const textoMotivo = (m: string): string =>
         <NButton size="tiny" quaternary @click="abrirHerramienta('usoDisco')">{{
           td.ocupaMas
         }}</NButton>
-        <NButton size="tiny" quaternary data-salud @click="abrirHerramienta('entorno')">{{
+        <NButton size="tiny" quaternary data-salud @click="abrirHerramienta('saludDiscos')">{{
           td.salud
         }}</NButton>
       </div>

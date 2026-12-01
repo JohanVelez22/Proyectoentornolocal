@@ -2368,6 +2368,10 @@ export const trExtra: TextosParciales = {
         'Sunucudaki herhangi bir kullanıcı bunu değiştirebilir: «diğerleri» için yazma izni vermekten kaçının.',
     },
     lista: {
+      saludDiscos: {
+        nombre: 'Disk sağlığı',
+        descripcion: 'Her diskin durumu, olayları ve kararın nasıl verildiği.',
+      },
       analizadorUrl: {
         nombre: 'URL çözümleyici',
         descripcion:

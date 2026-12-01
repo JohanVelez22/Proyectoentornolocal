@@ -2375,6 +2375,10 @@ export const idExtra: TextosParciales = {
         'Pengguna mana pun di server dapat mengubahnya: hindari memberi izin tulis kepada «lainnya».',
     },
     lista: {
+      saludDiscos: {
+        nombre: 'Kesehatan disk',
+        descripcion: 'Status setiap disk, peristiwanya, dan cara putusan ditentukan.',
+      },
       analizadorUrl: {
         nombre: 'Penganalisis URL',
         descripcion:

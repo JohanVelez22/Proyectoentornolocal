@@ -5141,6 +5141,10 @@ export const es = {
       hayBloque: 'Este perfil ya tiene el bloque de WolfCore Dev.',
     },
     lista: {
+      saludDiscos: {
+        nombre: 'Salud de discos',
+        descripcion: 'Estado de cada disco, sus eventos y cómo se decide el veredicto.',
+      },
       analizadorUrl: {
         nombre: 'Analizador de URL',
         descripcion:
