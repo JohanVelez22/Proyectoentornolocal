@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -172,6 +172,24 @@ describe('cliente S3 contra un servidor falso en 127.0.0.1', () => {
       expect(p.autorizacion).not.toContain(CRED.secreta);
       expect(p.url).not.toContain(CRED.clave);
     }
+  });
+
+  it('la descarga no pasa del tope (tamaño del listado + margen)', async () => {
+    const c = new ClienteS3(destino, CRED);
+    const archivo = path.join(dir, 'a.zip');
+    writeFileSync(archivo, 'contenido de la copia');
+    const datos = readFileSync(archivo);
+    const nombre = 'wolfcore-copia-20261201-100000-aaaaaaaa-completa.zip';
+    await c.subir(archivo, nombre, {
+      sha256: createHash('sha256').update(datos).digest('hex'),
+      md5: createHash('md5').update(datos).digest('hex'),
+    });
+    const bajado = path.join(dir, 'b.zip');
+    const e = await c.bajar(nombre, bajado, 5).catch((x: unknown) => x);
+    expect((e as ErrorWolf).codigo).toBe('copias.copia_danada');
+    expect(existsSync(bajado)).toBe(false);
+    await c.bajar(nombre, bajado, datos.length);
+    expect(readFileSync(bajado, 'utf8')).toBe('contenido de la copia');
   });
 
   it('claves rechazadas y bucket que no existe: errores del catálogo, sin texto del servidor', async () => {

@@ -35,6 +35,9 @@ export const LIMITES_COPIA = {
 };
 
 const ID_PROYECTO = /^[a-z0-9][a-z0-9-]{0,127}$/;
+/** Desde este tamaño descomprimido, una entrada no puede inflarse más de `MAX_PROPORCION` veces. */
+const UMBRAL_PROPORCION = 16 * 1024 * 1024;
+const MAX_PROPORCION = 500;
 const ARCHIVOS_BASE = new Set(['esquema.sql', 'datos.sql', 'volcado.dump']);
 
 const danada = (detalle?: string): ErrorWolf =>
@@ -313,6 +316,13 @@ async function recorrer(
           entradas++;
           bytes += e.uncompressedSize;
           if (entradas > limites.maxEntradas || bytes > limites.maxBytes) throw danada('tamaño');
+          // Bomba de descompresión: una entrada grande que se infla de forma imposible.
+          if (
+            e.uncompressedSize > UMBRAL_PROPORCION &&
+            (e.compressedSize === 0 || e.uncompressedSize / e.compressedSize > MAX_PROPORCION)
+          ) {
+            throw danada('proporción');
+          }
           if (e.fileName.endsWith('/')) throw danada('carpeta');
           if (!rutaEntradaValida(e.fileName) || esEnlace(e)) throw danada('ruta');
           const clave = e.fileName.toLowerCase();

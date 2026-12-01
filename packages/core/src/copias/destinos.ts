@@ -16,7 +16,8 @@ export interface Almacen {
   listar(): Promise<{ nombre: string; bytes: number }[]>;
   /** Sube `archivo` como `nombre` y comprueba que quedó entero. */
   subir(archivo: string, nombre: string, huella: { sha256: string; md5: string }): Promise<void>;
-  bajar(nombre: string, destino: string): Promise<void>;
+  /** Baja la copia sin pasar de `tope` bytes (el tamaño del listado más un margen). */
+  bajar(nombre: string, destino: string, tope?: number): Promise<void>;
   borrar(nombre: string): Promise<void>;
   probar(): Promise<void>;
 }
@@ -85,11 +86,14 @@ class AlmacenCarpeta implements Almacen {
     }
   }
 
-  async bajar(nombre: string, destino: string): Promise<void> {
+  async bajar(nombre: string, destino: string, tope?: number): Promise<void> {
     const c = await this.carpeta();
     const origen = path.join(c, exigirNombre(nombre));
     const info = await lstat(origen).catch(() => null);
     if (!info?.isFile()) throw new ErrorWolf('copias.no_encontrada', 'La copia no existe.');
+    if (tope !== undefined && info.size > tope) {
+      throw new ErrorWolf('copias.copia_danada', 'La copia está dañada o fue modificada.');
+    }
     await copyFile(origen, destino);
   }
 
@@ -116,8 +120,8 @@ class AlmacenS3 implements Almacen {
     return this.cliente.subir(archivo, exigirNombre(nombre), huella);
   }
 
-  bajar(nombre: string, destino: string): Promise<void> {
-    return this.cliente.bajar(exigirNombre(nombre), destino);
+  bajar(nombre: string, destino: string, tope?: number): Promise<void> {
+    return this.cliente.bajar(exigirNombre(nombre), destino, tope);
   }
 
   borrar(nombre: string): Promise<void> {

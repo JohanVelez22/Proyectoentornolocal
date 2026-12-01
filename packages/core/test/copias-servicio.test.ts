@@ -450,6 +450,51 @@ describe('origen de la copia (revisión M2)', () => {
   });
 });
 
+describe('topes de tamaño (revisión, baja)', () => {
+  it('sin espacio libre no se baja ni se extrae nada', async () => {
+    const r = await new ServicioCopias(deps).hacerCopia({ origen: 'manual' });
+    const sinSitio = new ServicioCopias({ ...deps, espacioLibre: async () => 0 });
+    expect(await codigo(sinSitio.prepararRestauracion(r.nombre))).toBe(
+      'servicios.espacio_insuficiente',
+    );
+    // Hay sitio en la carpeta de trabajo, pero no en la de destino.
+    const destino = path.join(raiz, 'lleno');
+    mkdirSync(destino);
+    const s = new ServicioCopias({
+      ...deps,
+      espacioLibre: async (ruta) => (ruta.startsWith(destino) ? 10 : 1e12),
+    });
+    const v = await s.prepararRestauracion(r.nombre);
+    expect(
+      await codigo(
+        s.restaurar({
+          id: v.id,
+          carpeta: destino,
+          proyectos: ['tienda-test'],
+          bases: [],
+          config: false,
+          confirmado: true,
+        }),
+      ),
+    ).toBe('servicios.espacio_insuficiente');
+    expect(readdirSync(destino)).toEqual([]);
+    await s.descartar();
+  });
+
+  it('una copia que pesa más que lo listado no se baja', async () => {
+    const r = await new ServicioCopias(deps).hacerCopia({ origen: 'manual' });
+    const { crearAlmacen } = await import('../src/copias/destinos');
+    const a = await crearAlmacen(config.destino!, {
+      baseDatos: datos,
+      sha256: async () => '',
+      credenciales: async () => null,
+    });
+    expect(await codigo(a.bajar(r.nombre, path.join(raiz, 'x.zip'), 10))).toBe(
+      'copias.copia_danada',
+    );
+  });
+});
+
 describe('formato y zip-slip', () => {
   async function zipCon(
     entradas: { nombre: string; datos: string }[],
@@ -555,6 +600,22 @@ describe('formato y zip-slip', () => {
       sobra,
     );
     expect(await codigo(verificarCopia(sobra))).toBe('copias.copia_danada');
+  });
+
+  it('una entrada que se infla de forma imposible (bomba de descompresión) no se acepta', async () => {
+    const bomba = path.join(raiz, 'bomba.zip');
+    const ceros = 'x'.repeat(20 * 1024 * 1024);
+    await zipCon(
+      [
+        { nombre: 'proyectos/p1/ceros.txt', datos: ceros },
+        {
+          nombre: 'manifiesto.json',
+          datos: manifiesto([{ ruta: 'proyectos/p1/ceros.txt', datos: ceros }]),
+        },
+      ],
+      bomba,
+    );
+    expect(await codigo(verificarCopia(bomba))).toBe('copias.copia_danada');
   });
 
   it('escribirCopia rechaza rutas fuera de las carpetas conocidas', async () => {

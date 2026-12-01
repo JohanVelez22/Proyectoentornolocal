@@ -3,6 +3,7 @@ import { createReadStream, createWriteStream } from 'node:fs';
 import { rm, stat } from 'node:fs/promises';
 import http from 'node:http';
 import https from 'node:https';
+import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { ErrorWolf } from '../errores';
 import type { DestinoS3 } from './tipos';
@@ -202,6 +203,10 @@ function errorDeEstado(estado: number, cuerpo: Buffer): ErrorWolf {
   });
 }
 
+/** La respuesta pasa del tamaño que daba el listado: no es la copia que se pidió. */
+const excedido = (): ErrorWolf =>
+  new ErrorWolf('copias.copia_danada', 'La copia está dañada o fue modificada.');
+
 const errorRed = (e: unknown): ErrorWolf =>
   e instanceof ErrorWolf
     ? e
@@ -245,6 +250,8 @@ export class ClienteS3 {
       bytes?: number;
       /** Para GET de un objeto: escribe la respuesta (si es 200) en este flujo. */
       salida?: NodeJS.WritableStream;
+      /** Bytes máximos de la respuesta que se escribe en `salida` (Content-Length y contador). */
+      tope?: number;
     },
   ): Promise<Respuesta> {
     const { host, ruta } = this.direccion(clave);
@@ -286,9 +293,23 @@ export class ClienteS3 {
         (res) => {
           const estado = res.statusCode ?? 0;
           if (o.salida && estado === 200) {
-            pipeline(res, o.salida).then(
+            const tope = o.tope ?? Number.MAX_SAFE_INTEGER;
+            const declarado = Number(res.headers['content-length'] ?? NaN);
+            if (Number.isFinite(declarado) && declarado > tope) {
+              res.destroy();
+              reject(excedido());
+              return;
+            }
+            let leidos = 0;
+            const contar = new Transform({
+              transform(t: Buffer, _c, cb) {
+                leidos += t.length;
+                cb(leidos > tope ? excedido() : null, t);
+              },
+            });
+            pipeline(res, contar, o.salida).then(
               () => resolve({ estado, cuerpo: Buffer.alloc(0) }),
-              (e) => reject(errorRed(e)),
+              (e) => reject(e instanceof ErrorWolf ? e : errorRed(e)),
             );
             return;
           }
@@ -377,8 +398,8 @@ export class ClienteS3 {
     if (r.estado !== 200) throw errorDeEstado(r.estado, r.cuerpo);
   }
 
-  /** Descarga `prefijo + nombre` a `destino` (nuevo). */
-  async bajar(nombre: string, destino: string): Promise<void> {
+  /** Descarga `prefijo + nombre` a `destino` (nuevo), sin pasar de `tope` bytes. */
+  async bajar(nombre: string, destino: string, tope?: number): Promise<void> {
     const salida = createWriteStream(destino, { flags: 'wx' });
     try {
       const r = await this.peticion(
@@ -388,6 +409,7 @@ export class ClienteS3 {
         {
           hash: HASH_VACIO,
           salida,
+          ...(tope !== undefined ? { tope } : {}),
         },
       );
       if (r.estado !== 200) {

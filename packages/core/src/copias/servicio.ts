@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { lstat, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readdir, readFile, rename, rm, statfs, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { EntradaAviso } from '../avisos/avisos';
 import { ErrorWolf } from '../errores';
@@ -83,6 +83,8 @@ export interface DepsCopias {
   avisar(a: EntradaAviso): void;
   emitir(e: EstadoCopias): void;
   reloj?: () => Date;
+  /** Bytes libres en la unidad de `ruta` (por omisión `statfs`; pruebas). */
+  espacioLibre?: (ruta: string) => Promise<number>;
   opcionesS3?: OpcionesClienteS3;
   limites?: { maxArchivos: number; maxBytes: number };
 }
@@ -110,6 +112,13 @@ const ESPERA_INICIAL_MS = 60_000;
 const ESPERA_MAXIMA_MS = 30 * 60_000;
 const ESPERA_MINIMA_MS = 30_000;
 const LARGO_MAXIMO_CONTRASENA = 1024;
+/** Margen sobre el tamaño listado al bajar una copia y al pedir espacio libre. */
+const MARGEN_DESCARGA = 1024 * 1024;
+
+async function espacioLibreReal(ruta: string): Promise<number> {
+  const s = await statfs(ruta);
+  return Number(s.bavail) * Number(s.bsize);
+}
 
 const esIso = (v: unknown): v is string => typeof v === 'string' && !Number.isNaN(Date.parse(v));
 const quitar = (r: string): Promise<void> =>
@@ -674,7 +683,12 @@ export class ServicioCopias {
     try {
       const almacen = await this.almacen(c.destino);
       const bajada = path.join(dir, 'bajada');
-      await almacen.bajar(nombre, bajada);
+      // Tope: el tamaño que dio el listado (más un margen); hace falta espacio para bajarla y
+      // descifrarla en la carpeta de trabajo.
+      const item = (await almacen.listar()).find((x) => x.nombre === nombre);
+      if (!item) throw new ErrorWolf('copias.no_encontrada', 'La copia no existe.');
+      await this.exigirEspacio(dir, item.bytes * 2);
+      await almacen.bajar(nombre, bajada, item.bytes + MARGEN_DESCARGA);
       let zip = bajada;
       if (leido.cifrada) {
         let contrasena = contrasenaDada;
@@ -825,6 +839,19 @@ export class ServicioCopias {
       }
     }
     const temporalBases = path.join(p.dir, 'bases');
+    // Antes de extraer: hay sitio para lo que dice el manifiesto.
+    const bytesDe = (pre: (r: string) => boolean): number =>
+      m.archivos.filter((a) => pre(a.ruta)).reduce((t, a) => t + a.bytes, 0);
+    const aCarpeta = bytesDe(
+      (r) =>
+        (r === 'config/perfil.wolfperfil' && o.config) ||
+        proyectos.some((x) => r.startsWith(`proyectos/${x.id}/`)),
+    );
+    if (carpeta && aCarpeta > 0) await this.exigirEspacio(carpeta, aCarpeta);
+    const aBases = bytesDe((r) =>
+      bases.some((b) => r.startsWith(`bases/${b.instancia}/${b.base}/`)),
+    );
+    if (aBases > 0) await this.exigirEspacio(p.dir, aBases);
     const creados: string[] = [];
     try {
       // Proyectos y configuración van a `carpeta`; los volcados, a la carpeta de trabajo.
@@ -871,6 +898,19 @@ export class ServicioCopias {
       bases: hechas,
       config: archivoConfig,
     };
+  }
+
+  /** Lanza el error del catálogo si en la unidad de `ruta` no caben `bytes` (con margen). */
+  private async exigirEspacio(ruta: string, bytes: number): Promise<void> {
+    const libres = await (this.d.espacioLibre ?? espacioLibreReal)(ruta).catch(() => Infinity);
+    const necesarios = bytes + MARGEN_DESCARGA;
+    if (libres < necesarios) {
+      const mb = (n: number): number => Math.ceil(n / (1024 * 1024));
+      throw new ErrorWolf('servicios.espacio_insuficiente', 'No hay espacio suficiente.', {
+        necesarios: mb(necesarios),
+        libres: mb(libres),
+      });
+    }
   }
 
   /** Borra la copia preparada (descargada y descifrada) de la carpeta de trabajo. */
