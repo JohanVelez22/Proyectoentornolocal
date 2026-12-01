@@ -57,6 +57,8 @@ const RE_SOCKET =
   /docker\.sock|podman\.sock|\/run\/docker|\/run\/podman|docker_engine|[\\/]\.[\\/]pipe[\\/]/i;
 /** Referencia remota (URL o git) en un contexto de construcción: no es una carpeta del proyecto. */
 const RE_REMOTO = /^(?:[a-z][a-z0-9+.-]*:\/\/|git@|github\.com[/:])/i;
+/** Ruta con pinta de absoluta en cualquier sistema (`/x`, `\x`, `C:\x`, `C:/x`). */
+const RE_PARECE_ABSOLUTA = /^(?:[A-Za-z]:[\\/]|[\\/])/;
 /** Contextos adicionales que no son rutas: imágenes, otros servicios o destinos. */
 const RE_CONTEXTO_NO_RUTA = /^(?:docker-image|oci-layout|target|service):/i;
 
@@ -67,9 +69,8 @@ const RE_CONTEXTO_NO_RUTA = /^(?:docker-image|oci-layout|target|service):/i;
  */
 function dentroDelProyecto(carpeta: string, ruta: string): boolean {
   if (ruta === '' || ruta.startsWith('~') || RE_REMOTO.test(ruta)) return false;
-  const ajena =
-    (path.win32.isAbsolute(ruta) || path.posix.isAbsolute(ruta)) && !path.isAbsolute(ruta);
-  if (ajena) return false;
+  // Una ruta absoluta que este sistema no entiende como tal (p. ej. `C:\x` en Linux) es de fuera.
+  if (RE_PARECE_ABSOLUTA.test(ruta) && !path.isAbsolute(ruta)) return false;
   const r = path.relative(carpeta, path.resolve(carpeta, ruta));
   return r === '' || (r !== '..' && !r.startsWith('..' + path.sep) && !path.isAbsolute(r));
 }

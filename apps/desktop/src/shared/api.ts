@@ -1,6 +1,7 @@
 import type {
   AccionCompose,
   AccionContenedor,
+  AvisoCompose,
   EntradaRegistroTelegram,
   EstadoTelegram,
   TipoAviso,
