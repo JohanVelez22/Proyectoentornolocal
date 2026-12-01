@@ -146,7 +146,8 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
 }
 .metricas {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Las tarjetas llenan la fila a cualquier ancho, sin hueco a la derecha (F07). */
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--wc-esp-3);
 }
 .metrica {
@@ -186,10 +187,5 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
   height: 8px;
   border-radius: 2px;
   margin-right: var(--wc-esp-1);
-}
-@media (max-width: 1080px) {
-  .metricas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 </style>

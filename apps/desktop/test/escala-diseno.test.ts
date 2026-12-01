@@ -57,6 +57,25 @@ const MIGRADOS: string[] = [
   'componentes/contenedores/PanelImagenes.vue',
   'componentes/contenedores/PanelVolumenes.vue',
   'componentes/contenedores/VisorRegistro.vue',
+  // D2: Ajustes y sus secciones, estados vacíos, Túneles y Área de juego.
+  'vistas/Ajustes.vue',
+  'vistas/Tuneles.vue',
+  'vistas/Ayuda.vue',
+  'componentes/EstadoVacio.vue',
+  'componentes/EnlaceManual.vue',
+  'componentes/IndiceAjustes.vue',
+  'componentes/SelectorIdioma.vue',
+  'componentes/SeccionApariencia.vue',
+  'componentes/SeccionAvisos.vue',
+  'componentes/SeccionTelegram.vue',
+  'componentes/SeccionCli.vue',
+  'componentes/SeccionCaptura.vue',
+  'componentes/SeccionMcp.vue',
+  'componentes/SeccionPerfiles.vue',
+  'componentes/RespaldoNube.vue',
+  'componentes/SeccionActualizaciones.vue',
+  'componentes/SeccionAcercaDe.vue',
+  'componentes/herramientas/AreaJuego.vue',
 ];
 
 /**

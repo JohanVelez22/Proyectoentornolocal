@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CloudDownloadOutline, Open, Power } from '@vicons/ionicons5';
+import { CheckmarkCircle, CloudDownloadOutline, Open, Power } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NTag } from 'naive-ui';
 import { computed } from 'vue';
 import type { EstadoCaptador } from '../../shared/api';
@@ -38,15 +38,6 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
           <NTag v-if="captador.opcional" size="small" :bordered="false">{{
             t.captador.opcional
           }}</NTag>
-          <NTag
-            v-if="captador.elegido"
-            size="small"
-            type="success"
-            :bordered="false"
-            :title="t.captador.elegido"
-          >
-            {{ t.captador.elegido }}
-          </NTag>
         </span>
       </div>
       <EstadoPunto
@@ -107,6 +98,11 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
           </NButton>
         </template>
       </template>
+      <!-- «Recibe el correo…» entero, al pie y alineado a la derecha: sin cortar (F03). -->
+      <span v-if="captador.elegido" class="elegido">
+        <NIcon :size="14" aria-hidden="true"><CheckmarkCircle /></NIcon>
+        {{ t.captador.elegido }}
+      </span>
     </footer>
   </article>
 </template>
@@ -205,7 +201,17 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
 .botones {
   margin-top: auto;
   display: flex;
+  align-items: center;
   gap: var(--wc-esp-2);
   flex-wrap: wrap;
+}
+.elegido {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+  margin-inline-start: auto;
+  font-size: var(--wc-texto-xs);
+  font-weight: 500;
+  color: var(--texto-ok);
 }
 </style>

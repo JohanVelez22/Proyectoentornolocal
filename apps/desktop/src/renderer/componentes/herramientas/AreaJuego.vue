@@ -407,7 +407,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-1);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
 }
 .ancho-lenguaje {
   width: 170px;
@@ -446,7 +446,7 @@ onBeforeUnmount(() => {
 }
 .entrada summary {
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
   margin-bottom: var(--wc-esp-2);
 }
 .resultado {
@@ -457,7 +457,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--wc-esp-2) var(--wc-esp-3);
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
   margin: 0 0 var(--wc-esp-2);
 }
 .salidas {
@@ -467,7 +467,7 @@ onBeforeUnmount(() => {
 }
 .salida h4 {
   margin: 0 0 var(--wc-esp-1);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
 }
 .salida pre {

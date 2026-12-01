@@ -334,13 +334,20 @@ const textoMotivo = (m: string): string =>
 
       <hr class="division" />
       <div class="enlaces">
-        <NButton size="tiny" quaternary @click="versiones = true">{{ td.versiones }}</NButton>
-        <NButton size="tiny" quaternary @click="abrirHerramienta('usoDisco')">{{
+        <NButton size="small" quaternary class="enlace" @click="versiones = true">{{
+          td.versiones
+        }}</NButton>
+        <NButton size="small" quaternary class="enlace" @click="abrirHerramienta('usoDisco')">{{
           td.ocupaMas
         }}</NButton>
-        <NButton size="tiny" quaternary data-salud @click="abrirHerramienta('saludDiscos')">{{
-          td.salud
-        }}</NButton>
+        <NButton
+          size="small"
+          quaternary
+          class="enlace"
+          data-salud
+          @click="abrirHerramienta('saludDiscos')"
+          >{{ td.salud }}</NButton
+        >
       </div>
     </div>
   </NPopover>
@@ -435,11 +442,21 @@ const textoMotivo = (m: string): string =>
 .cat-nota {
   grid-column: 1 / -1;
 }
-.acciones,
-.enlaces {
+.acciones {
   display: flex;
   flex-wrap: wrap;
   gap: var(--wc-esp-2);
+}
+/* Accesos de abajo como lista de menú: uno por fila, alineados a la izquierda (F14). */
+.enlaces {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  margin-inline: calc(var(--wc-esp-2) * -1);
+}
+.enlaces .enlace {
+  justify-content: flex-start;
 }
 .confirmar {
   padding: var(--wc-esp-3);

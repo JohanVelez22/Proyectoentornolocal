@@ -583,8 +583,9 @@ onBeforeUnmount(() => {
 .marca-texto span {
   font-size: var(--wc-texto-xs);
   opacity: 0.72;
-  /* El lema entero, en dos líneas si hace falta: nunca con puntos suspensivos. */
-  line-height: 1.25;
+  /* El lema entero, en dos líneas si hace falta: nunca con puntos suspensivos. En hindi y
+     tailandés el interlineado compacto crece para que los signos de arriba no rocen (F22). */
+  line-height: var(--wc-interlineado-compacto);
   /* Sin cortes a mitad de palabra en zh y ja; el respaldo parte solo si no cabe. */
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -809,32 +810,15 @@ onBeforeUnmount(() => {
     display: none;
   }
   /*
-   * Por debajo de 900 px la pastilla en reposo se queda en el punto (el texto sigue en su título);
-   * en alerta enseña «N con error» y no solo el punto: el color solo no basta (D54c).
+   * Por debajo de 900 px la pastilla pasa al texto corto (máx. 14 caracteres) en todos los
+   * estados: nunca se queda en un punto mudo ni corta el largo con puntos suspensivos (F02). En
+   * alerta dice «N con error»: el color solo no basta (D54c). El largo sigue en el título.
    */
-  .pastilla-texto {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .pastilla {
-    padding: var(--wc-esp-2);
-  }
-  .pastilla.alerta {
-    padding: 0 var(--wc-esp-2);
-  }
-  .pastilla.alerta .pastilla-largo {
+  .pastilla .pastilla-largo {
     display: none;
   }
-  .pastilla.alerta .pastilla-corto {
+  .pastilla .pastilla-corto {
     display: inline;
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
   }
 }
 .pastilla {
