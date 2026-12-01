@@ -221,7 +221,10 @@ describe('Chat: respuesta en flujo y guardado', () => {
         }),
       );
     const p = m.enviar({ texto: 'cuéntame' }, { senal: ctl.signal });
-    await new Promise((r) => setTimeout(r, 30));
+    // Se cancela tras recibir de verdad el primer trozo (un plazo fijo fallaba en CI lento).
+    await vi.waitFor(() => expect(m.eventos.some((e) => e.tipo === 'trozo')).toBe(true), {
+      timeout: 10_000,
+    });
     ctl.abort();
     const r = await p;
     expect(r.cancelada).toBe(true);
@@ -336,12 +339,19 @@ describe('Chat: respuesta en flujo y guardado', () => {
     const m = montar();
     const a = await m.enviar({ texto: 'hola' });
     let liberar: () => void = () => undefined;
+    // Se espera a que el primer envío llegue de verdad al modelo (no un plazo fijo: en un equipo
+    // lento de CI 20 ms no bastaban, `liberar` seguía vacío y la prueba se colgaba 30 s).
+    let llamado: () => void = () => undefined;
+    const enElModelo = new Promise<void>((r) => {
+      llamado = r;
+    });
     m.responder = () =>
       new Promise((r) => {
         liberar = () => r(ollamaTexto('tarde'));
+        llamado();
       });
     const primero = m.enviar({ conversacionId: a.conversacion.id, texto: 'uno' });
-    await new Promise((r) => setTimeout(r, 20));
+    await enElModelo;
     expect(
       (await fallo(m.enviar({ conversacionId: a.conversacion.id, texto: 'dos' }))).codigo,
     ).toBe('chat.ocupado');
