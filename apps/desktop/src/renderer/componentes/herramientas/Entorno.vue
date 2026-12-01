@@ -8,7 +8,6 @@ import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { lineasEquipo, resumenEquipo } from '../../utilidades/equipo';
 import EditorPath from './EditorPath.vue';
-import EventosDisco from './EventosDisco.vue';
 import SaludDiscos from './SaludDiscos.vue';
 
 const t = textos.herramientas.entorno;
@@ -112,7 +111,6 @@ onMounted(async () => {
     </div>
 
     <SaludDiscos />
-    <EventosDisco />
 
     <div class="herr-fila">
       <NButton secondary size="small" :loading="ocupado('cargar')" @click="cargar(true)">

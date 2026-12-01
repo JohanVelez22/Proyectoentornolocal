@@ -9,6 +9,7 @@ import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { formatearFecha, textos } from '../../i18n';
 import { rellenar } from '../../utilidades/equipo';
+import EventosDisco from './EventosDisco.vue';
 import {
   TONO_VEREDICTO,
   type FilaContador,
@@ -284,6 +285,11 @@ onMounted(() => void cargar());
       {{ formatearFecha(resultado.leidoEn, { dateStyle: 'short', timeStyle: 'short' }) }}
     </p>
 
+    <!-- Los eventos del disco son parte de la salud de los discos (G2i), no del resto del entorno. -->
+    <div class="eventos-bajo">
+      <EventosDisco />
+    </div>
+
     <NCollapse class="criterios">
       <NCollapseItem :title="t.criterios.titulo" name="criterios">
         <ul class="motivos">
@@ -307,6 +313,11 @@ onMounted(() => void cargar());
 }
 .acciones {
   margin-bottom: 6px;
+}
+.eventos-bajo {
+  margin: 12px 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
 }
 .lista {
   list-style: none;
