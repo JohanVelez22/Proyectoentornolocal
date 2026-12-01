@@ -50,6 +50,10 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'ia.uso_no_guardado':
+        'Der KI-Nutzungsverlauf konnte nicht gespeichert werden. Prüfen Sie den Speicherplatz und die Berechtigungen des Datenordners.',
+      'ia.uso_sin_confirmar':
+        'Bestätigen Sie, bevor Sie den KI-Nutzungsverlauf löschen: Das lässt sich nicht rückgängig machen.',
       'herramientas.juego_invalido': 'Ungültige Angabe im Codeschnipsel: {campo}.',
       'herramientas.juego_sin_runtime':
         '{lenguaje} ist nicht installiert. Installieren Sie es unter Versionen.',

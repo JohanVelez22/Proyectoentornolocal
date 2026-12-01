@@ -50,6 +50,10 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'ia.uso_no_guardado':
+        'De AI-gebruiksgeschiedenis kon niet worden opgeslagen. Controleer de schijfruimte en de rechten van de gegevensmap.',
+      'ia.uso_sin_confirmar':
+        'Bevestig voordat u de AI-gebruiksgeschiedenis verwijdert: dit kan niet ongedaan worden gemaakt.',
       'herramientas.juego_invalido': 'Ongeldige gegevens in het fragment: {campo}.',
       'herramientas.juego_sin_runtime':
         '{lenguaje} is niet geïnstalleerd. Installeer het via Versies.',

@@ -46,6 +46,9 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'ia.uso_no_guardado':
+        'AI उपयोग का इतिहास सहेजा नहीं जा सका। डिस्क की जगह और डेटा फ़ोल्डर की अनुमतियाँ जाँचें।',
+      'ia.uso_sin_confirmar': 'AI उपयोग का इतिहास मिटाने से पहले पुष्टि करें: इसे वापस नहीं किया जा सकता।',
       'herramientas.juego_invalido': 'स्निपेट में अमान्य डेटा: {campo}।',
       'herramientas.juego_sin_runtime': '{lenguaje} इंस्टॉल नहीं है। इसे संस्करण (Versions) से इंस्टॉल करें।',
       'herramientas.juego_ocupado': 'एक स्निपेट पहले से चल रहा है।',

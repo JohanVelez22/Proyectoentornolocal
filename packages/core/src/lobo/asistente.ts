@@ -13,6 +13,7 @@ import { errorIa } from '../ia/errores';
 import type { FetchIa } from '../ia/http';
 import { SUGERIDOS } from '../ia/ollama';
 import { crearClienteIa, type ConfigProveedorIa } from '../ia/proveedores';
+import type { RegistroUsoIa } from '../ia/usoIa';
 import type { EstadoLocales, LocalDetectado, MotorLocal } from './localesIa';
 import { clasificarCharla, type RespuestaFija } from './conversacion';
 import { resumenEstado, sanearRutas, type EntradaEstado } from './estado';
@@ -69,6 +70,8 @@ export interface DepsLobo {
   detectarLocales?(): Promise<EstadoLocales>;
   fetch?: FetchIa;
   plazoMs?: number;
+  /** Historial de uso de IA (G2i): solo cifras, nunca el texto de la pregunta ni de la respuesta. */
+  uso?: RegistroUsoIa;
 }
 
 export interface PeticionLobo {
@@ -84,6 +87,8 @@ export interface PeticionLobo {
    * este momento; sin él, se usa el primero disponible («Automático»).
    */
   modeloLocal?: { motor: MotorLocal; modelo: string };
+  /** Quién pregunta, para el historial de uso: la ventana (Zen-Pas, por omisión) o el bot de Telegram. */
+  origen?: 'zenpas' | 'telegram';
 }
 
 export interface FuenteLobo {
@@ -369,6 +374,7 @@ export class AsistenteLobo {
 
     const r = await crearClienteIa(proveedor, this.d.fetch, {
       plazoMs: this.d.plazoMs ?? PLAZO_LOBO_MS,
+      ...(this.d.uso ? { uso: { registro: this.d.uso, origen: pet.origen ?? 'zenpas' } } : {}),
     }).mensaje(clave, modelo, usuario, {
       maxTokens: MAX_TOKENS_LOBO,
       sistema: instrucciones(/^[a-z]{2}$/.test(pet.idioma) ? pet.idioma : 'en'),

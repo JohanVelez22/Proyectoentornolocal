@@ -28,6 +28,7 @@ import {
   type PlantillaProveedor,
 } from './plantillasProveedor';
 import type { FetchIa } from './http';
+import type { OpcionesUsoIa, OrigenUsoIa, RegistroUsoIa } from './usoIa';
 import {
   ComboIaSchema,
   ConfigProveedorIaSchema,
@@ -84,6 +85,8 @@ export interface DepsGestorIa {
   ahora?: () => number;
   /** Registro de salud de los proveedores (por omisión uno propio; las pruebas lo inyectan). */
   salud?: SaludIa;
+  /** Historial de uso de IA (G2i): si se da, cada solicitud a un modelo se anota (solo cifras). */
+  uso?: RegistroUsoIa;
 }
 
 export interface VistaPreviaEnvIa {
@@ -206,6 +209,11 @@ export class GestorIa {
 
   constructor(private readonly d: DepsGestorIa) {
     this.saludIa = d.salud ?? new SaludIa();
+  }
+
+  /** Las opciones de cliente que anotan el uso con ese origen (vacías si no hay historial). */
+  opcionesUso(origen: OrigenUsoIa): { uso?: OpcionesUsoIa } {
+    return this.d.uso ? { uso: { registro: this.d.uso, origen } } : {};
   }
 
   private reloj(): number {
@@ -337,9 +345,14 @@ export class GestorIa {
     const inicio = ahora();
     let r;
     try {
-      r = await crearClienteIa(p, this.d.fetch).mensaje(clave, modelo, TEXTO_PRUEBA_IA, {
-        maxTokens: MAX_TOKENS_PRUEBA,
-      });
+      r = await crearClienteIa(p, this.d.fetch, this.opcionesUso('prueba')).mensaje(
+        clave,
+        modelo,
+        TEXTO_PRUEBA_IA,
+        {
+          maxTokens: MAX_TOKENS_PRUEBA,
+        },
+      );
     } catch (e) {
       const fallo = ahora();
       this.saludIa.registrar(id, { ok: false, latenciaMs: fallo - inicio, en: fallo });
@@ -579,6 +592,7 @@ export class GestorIa {
       try {
         const r = await crearClienteIa(p, this.d.fetch, {
           plazoMs: Math.min(plazo, Math.max(1, restante)),
+          ...this.opcionesUso('combo'),
         }).mensaje(clave, modelo, texto, { maxTokens: MAX_TOKENS_PRUEBA });
         intentos.push(intento('ok', t0));
         this.saludIa.registrar(id, { ok: true, latenciaMs: ahora() - t0, en: this.reloj() });

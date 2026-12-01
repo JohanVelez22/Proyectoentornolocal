@@ -44,6 +44,9 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'ia.uso_no_guardado':
+        'AI 사용 기록을 저장하지 못했습니다. 디스크 공간과 데이터 폴더 권한을 확인하세요.',
+      'ia.uso_sin_confirmar': 'AI 사용 기록을 삭제하기 전에 확인하세요. 되돌릴 수 없습니다.',
       'herramientas.juego_invalido': '스니펫 데이터가 올바르지 않습니다: {campo}.',
       'herramientas.juego_sin_runtime':
         '{lenguaje}이(가) 설치되어 있지 않습니다. 버전에서 설치하세요.',

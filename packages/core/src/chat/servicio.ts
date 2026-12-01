@@ -138,7 +138,8 @@ export interface EtiquetasExportacion {
 
 export interface DepsServicioChat {
   almacen: AlmacenChat;
-  ia: Pick<GestorIa, 'proveedores' | 'combos' | 'cadenaDeCombo' | 'registrarMuestra'>;
+  ia: Pick<GestorIa, 'proveedores' | 'combos' | 'cadenaDeCombo' | 'registrarMuestra'> &
+    Partial<Pick<GestorIa, 'opcionesUso'>>;
   detectarLocales(): Promise<EstadoLocales | null>;
   fetch?: FetchIa;
   /** Reloj monotónico en ms (por omisión `performance.now`). */
@@ -723,23 +724,21 @@ export class ServicioChat {
           ? (this.d.plazoLocalMs ?? PLAZO_LOCAL_MS)
           : (this.d.plazoNubeMs ?? PLAZO_NUBE_MS);
         try {
-          const r = await crearClienteIa(it.proveedor, this.d.fetch, { plazoMs: inactivo }).chat(
-            it.clave,
-            it.modelo,
-            historial,
-            {
-              sistema: instruccion(a.idioma),
-              maxTokens: MAX_TOKENS_CHAT,
-              ...(o.senal ? { senal: o.senal } : {}),
-              ...(combo
-                ? { plazoInicialMs: Math.max(1000, Math.min(combo.plazoSeg * 1000, restante)) }
-                : {}),
-              alTexto: (t) => {
-                marca.primero ??= this.ahora();
-                trozo(t);
-              },
+          const r = await crearClienteIa(it.proveedor, this.d.fetch, {
+            plazoMs: inactivo,
+            ...(this.d.ia.opcionesUso?.('chat') ?? {}),
+          }).chat(it.clave, it.modelo, historial, {
+            sistema: instruccion(a.idioma),
+            maxTokens: MAX_TOKENS_CHAT,
+            ...(o.senal ? { senal: o.senal } : {}),
+            ...(combo
+              ? { plazoInicialMs: Math.max(1000, Math.min(combo.plazoSeg * 1000, restante)) }
+              : {}),
+            alTexto: (t) => {
+              marca.primero ??= this.ahora();
+              trozo(t);
             },
-          );
+          });
           if (combo)
             this.d.ia.registrarMuestra(it.proveedor.id, true, (marca.primero ?? this.ahora()) - t0);
           exito = {

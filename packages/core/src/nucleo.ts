@@ -152,6 +152,7 @@ import type { InfoEquipo } from './equipo/tipos';
 import { ClienteOllama, SUGERIDOS, type InfoDescargaOllama, type ModeloOllama } from './ia/ollama';
 import { bloqueEnvIa, limpiarRespaldosEnv } from './ia/envIa';
 import { GestorIa } from './ia/gestorIa';
+import { AlmacenUsoIa, type FiltroUsoIa, type ResumenUsoIa } from './ia/usoIa';
 import { detectarOmniRoute, type EstadoOmniRoute } from './ia/omniroute';
 import { AlmacenChat } from './chat/almacen';
 import { ServicioChat } from './chat/servicio';
@@ -719,6 +720,8 @@ interface ModulosNucleo {
   asistentes: Asistentes;
   /** Proveedores de IA en la nube (config, pruebas y bloque .env por proyecto). */
   ia: GestorIa;
+  /** Historial local de uso de IA (solo cifras: ni textos ni claves). */
+  usoIa: AlmacenUsoIa;
   smtp: GestorSmtp;
   avisos: CentroAvisos;
   bd: BasesDeDatos;
@@ -990,6 +993,8 @@ export class Nucleo {
   private esperaNovedades: ReturnType<typeof setTimeout> | null = null;
   /** Proveedores de IA en la nube; la clave la pasa el proceso principal en cada llamada. */
   readonly ia: GestorIa;
+  /** Historial local de uso de IA (G2i): cada solicitud a un modelo, solo con cifras. */
+  private readonly usoIa: AlmacenUsoIa;
   /** Proveedores SMTP remotos: config, prueba de envío y bloque `.env` (D22). */
   readonly smtp: GestorSmtp;
   /** Agentes: detección, instalación, MCP y apertura en un proyecto (nunca se lanzan solos). */
@@ -1126,6 +1131,7 @@ export class Nucleo {
       },
     });
     this.ia = m.ia;
+    this.usoIa = m.usoIa;
     this.smtp = m.smtp;
     this.agentes = m.agentes;
     this.asistentes = m.asistentes;
@@ -1805,7 +1811,9 @@ export class Nucleo {
       aplicar: () => sitios.aplicar(),
     });
     const git = o.git ?? new Git({ exec, lanzar });
+    const usoIa = new AlmacenUsoIa({ archivo: rutas.usoIa() });
     const gestorIa = new GestorIa({
+      uso: usoIa,
       leerConfig,
       modificarConfig: (fn) => sitios.modificarConfig(fn),
       versionado: (carpeta) => git.versionado(carpeta),
@@ -1925,6 +1933,7 @@ export class Nucleo {
       extensionesPhp,
       actualizadorPhp,
       agentes: new Agentes({
+        uso: usoIa,
         plataforma: plat,
         exec,
         nodePropio: async () => {
@@ -1951,6 +1960,7 @@ export class Nucleo {
         cli: { comandoWolf: () => nucleoRef.comandoWolf() },
       }),
       ia: gestorIa,
+      usoIa,
       smtp: gestorSmtp,
       avisos,
       bd,
@@ -3721,6 +3731,7 @@ export class Nucleo {
    */
   crearLobo(manual: readonly SeccionManual[], version: string): AsistenteLobo {
     return new AsistenteLobo({
+      uso: this.usoIa,
       proveedores: () => this.ia.proveedores(),
       manual: () => manual,
       estado: async () => {
@@ -3771,6 +3782,21 @@ export class Nucleo {
         });
       },
     });
+  }
+
+  /** Resumen del historial de uso de IA para la vista (G2i): totales, tendencia y tabla por modelo. */
+  resumenUsoIa(f: FiltroUsoIa): Promise<ResumenUsoIa> {
+    return this.usoIa.resumen(f);
+  }
+
+  /** El historial (o un origen) como CSV. */
+  csvUsoIa(origen?: FiltroUsoIa['origen']): Promise<string> {
+    return this.usoIa.csv({ ...(origen ? { origen } : {}) });
+  }
+
+  /** Borra todo el historial de uso de IA (la interfaz pide confirmar antes). Devuelve cuántas había. */
+  borrarUsoIa(): Promise<number> {
+    return this.usoIa.borrar();
   }
 
   espacioIa(): Promise<number> {

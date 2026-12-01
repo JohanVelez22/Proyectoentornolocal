@@ -106,6 +106,10 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'ia.uso_no_guardado':
+        "Impossible d'enregistrer l'historique d'utilisation de l'IA. Vérifiez l'espace disque et les droits du dossier de données.",
+      'ia.uso_sin_confirmar':
+        "Confirmez avant de supprimer l'historique d'utilisation de l'IA : c'est irréversible.",
       'herramientas.juego_invalido': 'Donnée non valide dans l’extrait : {campo}.',
       'herramientas.juego_sin_runtime':
         '{lenguaje} n’est pas installé. Installez-le depuis Versions.',

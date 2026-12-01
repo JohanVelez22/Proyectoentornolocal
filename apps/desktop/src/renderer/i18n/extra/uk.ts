@@ -55,6 +55,10 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'ia.uso_no_guardado':
+        'Не вдалося зберегти історію використання ШІ. Перевірте вільне місце на диску та права на теку даних.',
+      'ia.uso_sin_confirmar':
+        'Підтвердьте видалення історії використання ШІ: це не можна скасувати.',
       'herramientas.juego_invalido': 'Недійсні дані у фрагменті: {campo}.',
       'herramientas.juego_sin_runtime':
         '{lenguaje} не встановлено. Встановіть його в розділі «Версії».',

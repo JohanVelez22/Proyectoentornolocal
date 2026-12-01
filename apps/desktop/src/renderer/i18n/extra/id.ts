@@ -47,6 +47,10 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'ia.uso_no_guardado':
+        'Riwayat penggunaan AI tidak dapat disimpan. Periksa ruang disk dan izin folder data.',
+      'ia.uso_sin_confirmar':
+        'Konfirmasi sebelum menghapus riwayat penggunaan AI: tidak dapat dibatalkan.',
       'herramientas.juego_invalido': 'Data tidak valid pada cuplikan: {campo}.',
       'herramientas.juego_sin_runtime': '{lenguaje} belum terpasang. Pasang dari Versi.',
       'herramientas.juego_ocupado': 'Sudah ada cuplikan yang berjalan.',

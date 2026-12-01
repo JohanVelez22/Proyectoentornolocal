@@ -49,6 +49,10 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'ia.uso_no_guardado':
+        "Impossibile salvare la cronologia d'uso dell'IA. Controlli lo spazio su disco e i permessi della cartella dei dati.",
+      'ia.uso_sin_confirmar':
+        "Confermi prima di cancellare la cronologia d'uso dell'IA: non si può annullare.",
       'herramientas.juego_invalido': 'Dato non valido nel frammento: {campo}.',
       'herramientas.juego_sin_runtime': '{lenguaje} non è installato. Lo installi da Versioni.',
       'herramientas.juego_ocupado': 'C’è già un frammento in esecuzione.',

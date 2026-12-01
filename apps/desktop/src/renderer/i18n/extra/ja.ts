@@ -45,6 +45,9 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'ia.uso_no_guardado':
+        'AI の使用履歴を保存できませんでした。ディスクの空き容量とデータフォルダーの権限を確認してください。',
+      'ia.uso_sin_confirmar': 'AI の使用履歴を削除する前に確認してください。元に戻せません。',
       'herramientas.juego_invalido': 'スニペットのデータが無効です：{campo}。',
       'herramientas.juego_sin_runtime':
         '{lenguaje} がインストールされていません。「バージョン」からインストールしてください。',

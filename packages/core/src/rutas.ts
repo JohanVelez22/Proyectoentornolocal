@@ -199,6 +199,11 @@ export class Rutas {
     return path.join(this.base, 'etc', 'chat.json');
   }
 
+  /** Historial de uso de IA (G2i): solo cifras, sin textos ni claves: etc/uso-ia.json. */
+  usoIa(): string {
+    return path.join(this.base, 'etc', 'uso-ia.json');
+  }
+
   /** Secretos cifrados con safeStorage (token de GitHub, claves de IA): etc/secretos/. */
   secretos(): string {
     return path.join(this.base, 'etc', 'secretos');

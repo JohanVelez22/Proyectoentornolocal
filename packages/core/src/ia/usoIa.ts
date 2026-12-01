@@ -1,0 +1,520 @@
+/**
+ * Historial de uso de IA (G2i): un registro LOCAL de cada solicitud que WolfCore Dev hace a un modelo
+ * (Zen-Pas, el Chat, Telegram, pruebas de combos y proveedores, mensajes de commit). Por cada una
+ * guarda fecha, origen, proveedor, modelo, tokens de entrada y salida, duración y si salió bien.
+ *
+ * Lo que NUNCA entra: el texto de la pregunta, el de la respuesta, el sistema, imágenes, claves ni
+ * mensajes de error (solo el código del error). Los tokens son los que devuelve la API; si no los
+ * devuelve se estiman a ojo (≈ 4 caracteres por token) y la entrada queda marcada como estimada.
+ * Nada sale del equipo: el archivo vive en la carpeta de datos, se escribe de forma atómica y tiene
+ * topes de antigüedad (90 días), de número de entradas y de tamaño; lo más viejo se va primero.
+ */
+import { mkdir, readFile, rename } from 'node:fs/promises';
+import path from 'node:path';
+import { z } from 'zod';
+import { ErrorWolf } from '../errores';
+import { escribirAtomico } from '../sitios/urlbase';
+import { FECHA_TABLA_PRECIOS, costeEstimadoUsd } from './preciosIa';
+import type { ClienteIa } from './proveedores';
+
+export const ORIGENES_USO_IA = ['zenpas', 'chat', 'telegram', 'combo', 'prueba', 'commit'] as const;
+export type OrigenUsoIa = (typeof ORIGENES_USO_IA)[number];
+
+/** Retención y topes del archivo. */
+export const MAX_DIAS_USO_IA = 90;
+export const MAX_ENTRADAS_USO_IA = 20_000;
+export const MAX_BYTES_USO_IA = 4 * 1024 * 1024;
+/** Caracteres por token que se suponen cuando la API no dice cuántos hubo. */
+export const CARACTERES_POR_TOKEN = 4;
+const DIA_MS = 86_400_000;
+
+const CODIGO_ERROR = /^[a-z0-9_.]{1,60}$/;
+
+export const EntradaUsoIaSchema = z.object({
+  /** Cuándo empezó la solicitud (ms desde 1970). */
+  t: z.number().int().nonnegative().max(8_640_000_000_000_000),
+  origen: z.enum(ORIGENES_USO_IA),
+  proveedor: z.string().min(1).max(60),
+  modelo: z.string().min(1).max(200),
+  /** El modelo corre en este equipo (127.0.0.1): no cuesta nada. */
+  local: z.boolean(),
+  entrada: z.number().int().nonnegative().max(100_000_000),
+  salida: z.number().int().nonnegative().max(100_000_000),
+  /** Los tokens son una estimación (la API no los devolvió). */
+  estimado: z.boolean(),
+  /** Duración en milisegundos. */
+  ms: z.number().int().nonnegative().max(86_400_000),
+  ok: z.boolean(),
+  /** Solo si falló: el código del error (nunca su texto). */
+  codigo: z.string().regex(CODIGO_ERROR).optional(),
+});
+export type EntradaUsoIa = z.output<typeof EntradaUsoIaSchema>;
+
+/** Lo que quien registra aporta: la hora la pone el registro. */
+export type NuevaEntradaUsoIa = Omit<EntradaUsoIa, 't'>;
+
+export interface RegistroUsoIa {
+  /** Anota una solicitud. Nunca lanza hacia quien llama: un fallo del disco no rompe la solicitud. */
+  registrar(e: NuevaEntradaUsoIa): Promise<void>;
+}
+
+/** Tokens a ojo: ≈ 4 caracteres por token, y al menos 1 si hay algo de texto. */
+export function estimarTokens(caracteres: number): number {
+  if (!(caracteres > 0)) return 0;
+  return Math.max(1, Math.ceil(caracteres / CARACTERES_POR_TOKEN));
+}
+
+function codigoDe(e: unknown, cancelada: boolean): string {
+  if (cancelada) return 'cancelada';
+  const c = (e as { codigo?: unknown } | null)?.codigo;
+  return typeof c === 'string' && CODIGO_ERROR.test(c) ? c : 'desconocido';
+}
+
+export interface InfoClienteUso {
+  proveedor: string;
+  local: boolean;
+}
+
+export interface OpcionesUsoIa {
+  registro: RegistroUsoIa;
+  origen: OrigenUsoIa;
+  /** Reloj monótono para medir la duración (ms). Por omisión `performance.now`. */
+  monotono?: () => number;
+}
+
+/**
+ * Envuelve un cliente de IA para anotar cada `mensaje` y cada `chat` (listar modelos no gasta tokens y
+ * no se anota). Devuelve el mismo resultado o el mismo error que el cliente de dentro.
+ */
+export function envolverUsoIa(
+  cliente: ClienteIa,
+  info: InfoClienteUso,
+  o: OpcionesUsoIa,
+): ClienteIa {
+  const mono = o.monotono ?? (() => performance.now());
+  const anotar = (e: NuevaEntradaUsoIa): void => {
+    try {
+      void o.registro.registrar(e).catch(() => undefined);
+    } catch {
+      /* el historial nunca rompe una solicitud */
+    }
+  };
+  async function medir<R extends { texto: string; tokens?: { entrada: number; salida: number } }>(
+    modelo: string,
+    caracteresEntrada: number,
+    senal: AbortSignal | undefined,
+    pedir: () => Promise<R>,
+  ): Promise<R> {
+    const t0 = mono();
+    const base = {
+      origen: o.origen,
+      proveedor: info.proveedor.slice(0, 60) || '?',
+      modelo,
+      local: info.local,
+    };
+    try {
+      const r = await pedir();
+      const real = r.tokens;
+      anotar({
+        ...base,
+        entrada: real ? Math.round(real.entrada) : estimarTokens(caracteresEntrada),
+        salida: real ? Math.round(real.salida) : estimarTokens(r.texto.length),
+        estimado: !real,
+        ms: Math.max(0, Math.round(mono() - t0)),
+        ok: true,
+      });
+      return r;
+    } catch (e) {
+      anotar({
+        ...base,
+        entrada: 0,
+        salida: 0,
+        estimado: false,
+        ms: Math.max(0, Math.round(mono() - t0)),
+        ok: false,
+        codigo: codigoDe(e, senal?.aborted === true),
+      });
+      throw e;
+    }
+  }
+  return {
+    modelos: (clave, op) => cliente.modelos(clave, op),
+    mensaje: (clave, modelo, texto, op) =>
+      medir(modelo.slice(0, 200) || '?', texto.length + (op?.sistema?.length ?? 0), op?.senal, () =>
+        cliente.mensaje(clave, modelo, texto, op),
+      ),
+    chat: (clave, modelo, mensajes, op) =>
+      medir(
+        modelo.slice(0, 200) || '?',
+        mensajes.reduce((n, m) => n + m.texto.length, 0) + (op?.sistema?.length ?? 0),
+        op?.senal,
+        () => cliente.chat(clave, modelo, mensajes, op),
+      ),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Almacén
+// ---------------------------------------------------------------------------------------------
+
+export interface DepsAlmacenUsoIa {
+  archivo: string;
+  /** Hora de pared (ms). Por omisión `Date.now`; las pruebas la inyectan. */
+  ahora?: () => number;
+  maxDias?: number;
+  maxEntradas?: number;
+  maxBytes?: number;
+}
+
+export class AlmacenUsoIa implements RegistroUsoIa {
+  private datos: EntradaUsoIa[] | null = null;
+  private cola: Promise<unknown> = Promise.resolve();
+  /** Una escritura en espera que aún no empezó: lo que llegue antes se guarda con ella. */
+  private escrituraEnEspera: Promise<void> | null = null;
+
+  constructor(private readonly d: DepsAlmacenUsoIa) {}
+
+  private ahora(): number {
+    return (this.d.ahora ?? Date.now)();
+  }
+
+  private serializar<T>(fn: () => Promise<T>): Promise<T> {
+    const r = this.cola.then(fn, fn);
+    this.cola = r.then(
+      () => undefined,
+      () => undefined,
+    );
+    return r;
+  }
+
+  private async cargar(): Promise<EntradaUsoIa[]> {
+    if (this.datos) return this.datos;
+    let texto: string;
+    try {
+      texto = await readFile(this.d.archivo, 'utf8');
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === 'ENOENT') return (this.datos = []);
+      throw new ErrorWolf('ia.uso_no_guardado', 'No se pudo leer el historial de uso de IA.');
+    }
+    let crudo: unknown;
+    try {
+      crudo = JSON.parse(texto.replace(/^\uFEFF/, ''));
+    } catch {
+      // Ilegible: se aparta (nunca se pisa ni se pierde) y se empieza con uno vacío.
+      const fecha = new Date().toISOString().replace(/[:.]/g, '-');
+      await rename(
+        this.d.archivo,
+        path.join(path.dirname(this.d.archivo), `uso-ia.corrupto-${fecha}.json`),
+      ).catch(() => undefined);
+      return (this.datos = []);
+    }
+    const lista = (crudo as { entradas?: unknown } | null)?.entradas;
+    const buenas: EntradaUsoIa[] = [];
+    for (const x of Array.isArray(lista) ? lista : []) {
+      const r = EntradaUsoIaSchema.safeParse(x);
+      if (r.success) buenas.push(r.data);
+    }
+    this.podar(buenas);
+    return (this.datos = buenas);
+  }
+
+  /** Antigüedad, número de entradas y tamaño: lo más viejo se va primero (rotación). */
+  private podar(lista: EntradaUsoIa[]): void {
+    const limite = this.ahora() - (this.d.maxDias ?? MAX_DIAS_USO_IA) * DIA_MS;
+    // Casi ordenadas por fecha; se filtra sin suponer un orden estricto.
+    const vivas = lista.filter((e) => e.t >= limite);
+    lista.splice(0, lista.length, ...vivas);
+    const maxN = this.d.maxEntradas ?? MAX_ENTRADAS_USO_IA;
+    if (lista.length > maxN) lista.splice(0, lista.length - maxN);
+    const maxB = this.d.maxBytes ?? MAX_BYTES_USO_IA;
+    while (lista.length > 1 && Buffer.byteLength(JSON.stringify({ entradas: lista })) > maxB) {
+      lista.splice(0, Math.max(1, Math.ceil(lista.length / 10)));
+    }
+  }
+
+  private async escribir(): Promise<void> {
+    const lista = await this.cargar();
+    this.podar(lista);
+    try {
+      await mkdir(path.dirname(this.d.archivo), { recursive: true });
+      await escribirAtomico(
+        this.d.archivo,
+        Buffer.from(`${JSON.stringify({ version: 1, entradas: lista })}\n`, 'utf8'),
+      );
+    } catch {
+      // El disco no coincide con la memoria: la próxima operación vuelve a leerlo.
+      this.datos = null;
+      throw new ErrorWolf('ia.uso_no_guardado', 'No se pudo guardar el historial de uso de IA.');
+    }
+  }
+
+  /** Anota y guarda. Varias solicitudes seguidas comparten una sola escritura. */
+  registrar(e: NuevaEntradaUsoIa): Promise<void> {
+    const entrada = EntradaUsoIaSchema.safeParse({ ...e, t: this.ahora() });
+    if (!entrada.success) return Promise.resolve();
+    const dato = entrada.data;
+    const anotada = this.serializar(async () => {
+      (await this.cargar()).push(dato);
+    });
+    return anotada.then(
+      () => this.programar(),
+      () => undefined,
+    );
+  }
+
+  private programar(): Promise<void> {
+    if (this.escrituraEnEspera) return this.escrituraEnEspera;
+    const p = this.serializar(async () => {
+      this.escrituraEnEspera = null;
+      await this.escribir();
+    });
+    this.escrituraEnEspera = p;
+    return p;
+  }
+
+  /** Todo lo guardado (copia), de la más vieja a la más nueva. */
+  async entradas(): Promise<EntradaUsoIa[]> {
+    return this.serializar(async () => {
+      const lista = await this.cargar();
+      this.podar(lista);
+      return [...lista];
+    });
+  }
+
+  /** Borra todo el historial. Devuelve cuántas entradas había. */
+  borrar(): Promise<number> {
+    return this.serializar(async () => {
+      const lista = await this.cargar();
+      const n = lista.length;
+      lista.length = 0;
+      await this.escribir();
+      return n;
+    });
+  }
+
+  async resumen(f: FiltroUsoIa): Promise<ResumenUsoIa> {
+    return resumirUso(await this.entradas(), { ...f, ahora: this.ahora() });
+  }
+
+  async csv(f: Pick<FiltroUsoIa, 'origen'>): Promise<string> {
+    return csvUso(await this.entradas(), f.origen);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Resumen para la vista y exportación
+// ---------------------------------------------------------------------------------------------
+
+export interface FiltroUsoIa {
+  /** Ventana: los últimos 7 o 30 días (hoy incluido). */
+  dias: 7 | 30;
+  /** Solo un origen; sin él, todos. */
+  origen?: OrigenUsoIa;
+  /** Minutos de desfase de la zona horaria respecto de UTC (para cortar los días). Por omisión 0. */
+  desfaseMin?: number;
+}
+
+export interface TotalesUsoIa {
+  solicitudes: number;
+  errores: number;
+  entrada: number;
+  salida: number;
+  /** Cuántas solicitudes con tokens estimados (la API no los dio). */
+  estimadas: number;
+  /** Suma del coste estimado de las que tienen precio conocido (USD). */
+  costeUsd: number;
+  /** Solicitudes de pago sin precio en la tabla: no suman al coste. */
+  sinPrecio: number;
+  /** Duración media (ms) de las que salieron bien; null si no hubo. */
+  duracionMediaMs: number | null;
+}
+
+export interface PuntoUsoIa {
+  /** AAAA-MM-DD en la zona horaria pedida. */
+  dia: string;
+  solicitudes: number;
+  entrada: number;
+  salida: number;
+  costeUsd: number;
+}
+
+export interface FilaModeloUsoIa {
+  proveedor: string;
+  modelo: string;
+  local: boolean;
+  solicitudes: number;
+  errores: number;
+  entrada: number;
+  salida: number;
+  estimadas: number;
+  /** null = modelo sin precio en la tabla. */
+  costeUsd: number | null;
+}
+
+export interface ResumenUsoIa {
+  dias: 7 | 30;
+  origen: OrigenUsoIa | null;
+  totales: TotalesUsoIa;
+  serie: PuntoUsoIa[];
+  porModelo: FilaModeloUsoIa[];
+  /** Cuántas solicitudes hubo de cada origen en la ventana (sin aplicar el filtro de origen). */
+  origenes: { origen: OrigenUsoIa; solicitudes: number }[];
+  /** Fecha de la tabla de precios con la que se calculó el coste. */
+  fechaPrecios: string;
+  retencionDias: number;
+}
+
+const dosDigitos = (n: number): string => String(n).padStart(2, '0');
+
+function claveDia(t: number, desfaseMin: number): string {
+  const d = new Date(t + desfaseMin * 60_000);
+  return `${d.getUTCFullYear()}-${dosDigitos(d.getUTCMonth() + 1)}-${dosDigitos(d.getUTCDate())}`;
+}
+
+/** Cálculo puro sobre las entradas: las vistas y las pruebas usan esta misma función. */
+export function resumirUso(
+  entradas: readonly EntradaUsoIa[],
+  f: FiltroUsoIa & { ahora: number },
+): ResumenUsoIa {
+  const desfase = f.desfaseMin ?? 0;
+  // Los días, de más viejo a más nuevo, cortados en la zona pedida (hoy incluido).
+  const dias: string[] = [];
+  for (let i = f.dias - 1; i >= 0; i--) dias.push(claveDia(f.ahora - i * DIA_MS, desfase));
+  const primero = dias[0]!;
+  const enVentana = entradas.filter((e) => claveDia(e.t, desfase) >= primero && e.t <= f.ahora);
+
+  const porOrigen = new Map<OrigenUsoIa, number>();
+  for (const e of enVentana) porOrigen.set(e.origen, (porOrigen.get(e.origen) ?? 0) + 1);
+
+  const filtradas = f.origen ? enVentana.filter((e) => e.origen === f.origen) : enVentana;
+
+  const serie = new Map<string, PuntoUsoIa>(
+    dias.map((dia) => [dia, { dia, solicitudes: 0, entrada: 0, salida: 0, costeUsd: 0 }]),
+  );
+  const filas = new Map<string, FilaModeloUsoIa>();
+  const totales: TotalesUsoIa = {
+    solicitudes: 0,
+    errores: 0,
+    entrada: 0,
+    salida: 0,
+    estimadas: 0,
+    costeUsd: 0,
+    sinPrecio: 0,
+    duracionMediaMs: null,
+  };
+  let sumaMs = 0;
+  let buenas = 0;
+
+  for (const e of filtradas) {
+    const coste = costeEstimadoUsd(e);
+    totales.solicitudes++;
+    if (!e.ok) totales.errores++;
+    totales.entrada += e.entrada;
+    totales.salida += e.salida;
+    if (e.estimado && e.ok) totales.estimadas++;
+    if (coste === null) totales.sinPrecio++;
+    else totales.costeUsd += coste;
+    if (e.ok) {
+      sumaMs += e.ms;
+      buenas++;
+    }
+    const punto = serie.get(claveDia(e.t, desfase));
+    if (punto) {
+      punto.solicitudes++;
+      punto.entrada += e.entrada;
+      punto.salida += e.salida;
+      punto.costeUsd += coste ?? 0;
+    }
+    const clave = `${e.proveedor}\u0000${e.modelo}\u0000${e.local ? 1 : 0}`;
+    let fila = filas.get(clave);
+    if (!fila) {
+      fila = {
+        proveedor: e.proveedor,
+        modelo: e.modelo,
+        local: e.local,
+        solicitudes: 0,
+        errores: 0,
+        entrada: 0,
+        salida: 0,
+        estimadas: 0,
+        costeUsd: 0,
+      };
+      filas.set(clave, fila);
+    }
+    fila.solicitudes++;
+    if (!e.ok) fila.errores++;
+    fila.entrada += e.entrada;
+    fila.salida += e.salida;
+    if (e.estimado && e.ok) fila.estimadas++;
+    if (coste === null) fila.costeUsd = null;
+    else if (fila.costeUsd !== null) fila.costeUsd += coste;
+  }
+  totales.duracionMediaMs = buenas > 0 ? Math.round(sumaMs / buenas) : null;
+
+  return {
+    dias: f.dias,
+    origen: f.origen ?? null,
+    totales,
+    serie: [...serie.values()],
+    porModelo: [...filas.values()].sort(
+      (a, b) =>
+        b.solicitudes - a.solicitudes ||
+        a.proveedor.localeCompare(b.proveedor) ||
+        a.modelo.localeCompare(b.modelo),
+    ),
+    origenes: ORIGENES_USO_IA.filter((o) => porOrigen.has(o)).map((o) => ({
+      origen: o,
+      solicitudes: porOrigen.get(o)!,
+    })),
+    fechaPrecios: FECHA_TABLA_PRECIOS,
+    retencionDias: MAX_DIAS_USO_IA,
+  };
+}
+
+/** Una celda de CSV a salvo de fórmulas (=, +, -, @) y con las comillas dobladas. */
+export function celdaCsv(v: string | number | boolean): string {
+  let s = String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+export const CABECERA_CSV_USO = [
+  'fecha_utc',
+  'origen',
+  'proveedor',
+  'modelo',
+  'tokens_entrada',
+  'tokens_salida',
+  'tokens_estimados',
+  'duracion_ms',
+  'resultado',
+  'codigo_error',
+  'coste_estimado_usd',
+] as const;
+
+/** Todo el historial (o un origen) como CSV; el coste va vacío si el modelo no tiene precio. */
+export function csvUso(entradas: readonly EntradaUsoIa[], origen?: OrigenUsoIa): string {
+  const lineas: string[] = [CABECERA_CSV_USO.join(',')];
+  for (const e of entradas) {
+    if (origen && e.origen !== origen) continue;
+    const coste = costeEstimadoUsd(e);
+    lineas.push(
+      [
+        new Date(e.t).toISOString(),
+        e.origen,
+        e.proveedor,
+        e.modelo,
+        e.entrada,
+        e.salida,
+        e.estimado,
+        e.ms,
+        e.ok ? 'ok' : 'error',
+        e.codigo ?? '',
+        coste === null ? '' : coste.toFixed(6),
+      ]
+        .map(celdaCsv)
+        .join(','),
+    );
+  }
+  return `${lineas.join('\n')}\n`;
+}

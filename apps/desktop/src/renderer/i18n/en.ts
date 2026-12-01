@@ -101,6 +101,9 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'ia.uso_no_guardado':
+        'The AI usage history could not be saved. Check the disk space and the permissions of the data folder.',
+      'ia.uso_sin_confirmar': 'Confirm before deleting the AI usage history: it cannot be undone.',
       'herramientas.juego_invalido': 'Invalid snippet data: {campo}.',
       'herramientas.juego_sin_runtime': '{lenguaje} is not installed. Install it from Versions.',
       'herramientas.juego_ocupado': 'A snippet is already running.',

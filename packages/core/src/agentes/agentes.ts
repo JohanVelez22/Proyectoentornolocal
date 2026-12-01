@@ -4,6 +4,7 @@ import { REGISTRO_NPM_AGENTES } from '../catalogo/catalogo';
 import { ErrorWolf } from '../errores';
 import { errorIa } from '../ia/errores';
 import type { FetchIa } from '../ia/http';
+import type { RegistroUsoIa } from '../ia/usoIa';
 import {
   crearClienteIa,
   validarModeloIa,
@@ -146,6 +147,8 @@ export interface DepsAgentes {
   commitPreparado(carpeta: string, mensaje: string): Promise<void>;
   fetch?: FetchIa;
   ahora?: () => Date;
+  /** Historial de uso de IA (G2i): la sugerencia de commit se anota (solo cifras). */
+  uso?: RegistroUsoIa;
 }
 
 /** Plazo de `npm install -g` (los agentes traen binarios grandes). */
@@ -526,7 +529,8 @@ export class Agentes {
   ): Promise<string> {
     const { carpeta } = await this.d.sitio(sitioId);
     const p = await this.d.proveedorIa(proveedorId);
-    return this.sugerirCommit(carpeta, crearClienteIa(p, this.d.fetch), clave, modelo);
+    const uso = this.d.uso ? { uso: { registro: this.d.uso, origen: 'commit' as const } } : {};
+    return this.sugerirCommit(carpeta, crearClienteIa(p, this.d.fetch, uso), clave, modelo);
   }
 
   /** "Hacer commit": solo lo preparado (`git commit -F -`); nunca `add` ni `push`. */

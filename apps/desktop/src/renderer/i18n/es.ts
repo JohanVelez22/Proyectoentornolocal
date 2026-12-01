@@ -99,6 +99,10 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'ia.uso_no_guardado':
+        'No se pudo guardar el historial de uso de IA. Revise el espacio en disco y los permisos de la carpeta de datos.',
+      'ia.uso_sin_confirmar':
+        'Confirme antes de borrar el historial de uso de IA: no se puede deshacer.',
       'herramientas.juego_invalido': 'Dato no válido en el fragmento: {campo}.',
       'herramientas.juego_sin_runtime': '{lenguaje} no está instalado. Instálelo desde Versiones.',
       'herramientas.juego_ocupado': 'Ya hay un fragmento en ejecución.',

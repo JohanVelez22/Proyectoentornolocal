@@ -757,6 +757,9 @@ export const PARAMETROS_ERROR = {
   'ia.combo_datos_sensibles': [],
   'ia.combo_cambio': [],
   'ia.combo_quita_clave': [],
+  // G2i: historial de uso de IA
+  'ia.uso_no_guardado': [],
+  'ia.uso_sin_confirmar': [],
   // F10: Lobo, asistente flotante
   'lobo.pregunta_invalida': [],
   'lobo.datos_sensibles': [],

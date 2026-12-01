@@ -105,6 +105,10 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'ia.uso_no_guardado':
+        'Não foi possível guardar o histórico de uso de IA. Verifique o espaço em disco e as permissões da pasta de dados.',
+      'ia.uso_sin_confirmar':
+        'Confirme antes de apagar o histórico de uso de IA: não pode ser desfeito.',
       'herramientas.juego_invalido': 'Dado inválido no fragmento: {campo}.',
       'herramientas.juego_sin_runtime': '{lenguaje} não está instalado. Instale-o em Versões.',
       'herramientas.juego_ocupado': 'Já há um fragmento em execução.',

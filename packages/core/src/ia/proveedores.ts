@@ -8,6 +8,7 @@ import { clienteOpenAi } from './clienteOpenAi';
 import { errorIa } from './errores';
 import { PLAZO_IA_MS, type FetchIa } from './http';
 import { clienteIaOllama } from './ollama';
+import { envolverUsoIa, type OpcionesUsoIa } from './usoIa';
 
 export const TIPOS_PROVEEDOR_IA = [
   'ollama',
@@ -348,6 +349,8 @@ export interface ClienteIa {
 export interface OpcionesClienteIa {
   /** Plazo de cada petición (20 s por defecto). */
   plazoMs?: number;
+  /** Si se da, cada mensaje y cada chat se anota en el historial de uso (G2i): solo cifras. */
+  uso?: OpcionesUsoIa;
 }
 
 /** Tope de la respuesta de un mensaje de prueba. */
@@ -391,15 +394,30 @@ export function crearClienteIa(
       return Number.isInteger(n) && n >= 1 ? Math.min(n, 4096) : MAX_TOKENS_PRUEBA;
     },
   };
-  switch (c.tipo) {
-    case 'anthropic':
-      return clienteAnthropic(ctx);
-    case 'gemini':
-      return clienteGemini(ctx);
-    case 'ollama':
-      return clienteIaOllama(ctx);
-    default:
-      return clienteOpenAi(ctx);
+  const cliente = ((): ClienteIa => {
+    switch (c.tipo) {
+      case 'anthropic':
+        return clienteAnthropic(ctx);
+      case 'gemini':
+        return clienteGemini(ctx);
+      case 'ollama':
+        return clienteIaOllama(ctx);
+      default:
+        return clienteOpenAi(ctx);
+    }
+  })();
+  return o.uso
+    ? envolverUsoIa(cliente, { proveedor: c.nombre, local: esUrlLocal(ctx.base) }, o.uso)
+    : cliente;
+}
+
+/** La dirección apunta a este equipo (127.0.0.1 o [::1]): lo que se pregunta no sale de él. */
+export function esUrlLocal(url: string): boolean {
+  try {
+    const h = new URL(url).hostname.toLowerCase();
+    return h === '127.0.0.1' || h === '[::1]';
+  } catch {
+    return false;
   }
 }
 

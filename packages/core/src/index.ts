@@ -142,6 +142,8 @@ export * from './ia/saludIa';
 export * from './ia/omniroute';
 export * from './ia/envIa';
 export * from './ia/gestorIa';
+export * from './ia/preciosIa';
+export * from './ia/usoIa';
 export * from './grabacion/tipos';
 export * from './telegram/cliente';
 export * from './telegram/ordenes';

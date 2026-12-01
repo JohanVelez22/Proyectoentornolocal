@@ -55,6 +55,10 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'ia.uso_no_guardado':
+        'Nie udało się zapisać historii użycia AI. Sprawdź miejsce na dysku i uprawnienia folderu danych.',
+      'ia.uso_sin_confirmar':
+        'Potwierdź przed usunięciem historii użycia AI: tego nie można cofnąć.',
       'herramientas.juego_invalido': 'Nieprawidłowe dane we fragmencie: {campo}.',
       'herramientas.juego_sin_runtime':
         '{lenguaje} nie jest zainstalowany. Zainstaluj go w sekcji Wersje.',
