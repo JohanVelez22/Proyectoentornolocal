@@ -855,6 +855,23 @@ const api: ApiEntorno = {
       invocar('compartir.iniciar', ruta, duracion, proveedor, confirmado, acceso),
     detener: () => invocar('compartir.detener'),
   },
+  inspector: {
+    estado: () => invocar('inspector.estado'),
+    iniciar: (puerto) => invocar('inspector.iniciar', puerto),
+    detener: () => invocar('inspector.detener'),
+    limpiar: () => invocar('inspector.limpiar'),
+    lista: () => invocar('inspector.lista'),
+    detalle: (id) => invocar('inspector.detalle', id),
+    revelar: (id, indice) => invocar('inspector.revelar', id, indice),
+    curl: (id, incluirSecretos) => invocar('inspector.curl', id, incluirSecretos),
+    configurarRespuesta: (r) => invocar('inspector.respuesta', r),
+    reenviar: (id, url) => invocar('inspector.reenviar', id, url),
+    verificarFirma: (id, esquema, secreto, cabecera) =>
+      invocar('inspector.firma', id, esquema, secreto, cabecera),
+    exportar: (formato) => invocar('inspector.exportar', formato),
+    abrirTunel: (proveedor, confirmado) => invocar('inspector.abrirTunel', proveedor, confirmado),
+    cerrarTunel: () => invocar('inspector.cerrarTunel'),
+  },
   captura: {
     leer: () => invocar('captura.leer'),
     guardarConfig: (cambios) => invocar('captura.guardarConfig', cambios),

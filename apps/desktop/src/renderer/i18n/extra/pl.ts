@@ -501,6 +501,21 @@ export const plExtra: TextosParciales = {
         'Tunel nie podał swojego adresu w ciągu {segundos} s. Należy spróbować ponownie.',
       'compartir.tunel_cerrado': 'Tunel zamknął się, zanim zdążył się otworzyć.',
       'compartir.fallo': 'Nie udało się udostępnić.',
+      'inspector.puerto_invalido':
+        'Wybierz port od {min} do 65535 lub zostaw puste, aby użyć wolnego.',
+      'inspector.puerto_ocupado': 'Port {puerto} jest już zajęty. Wybierz inny lub zostaw puste.',
+      'inspector.inactivo': 'Inspektor nie nasłuchuje. Najpierw kliknij „Uruchom”.',
+      'inspector.peticion_no_existe':
+        'Tego żądania już nie ma: zostało wyczyszczone lub usunięte przez limit pamięci.',
+      'inspector.respuesta_invalida':
+        'Odpowiedź jest nieprawidłowa ({campo}). Sprawdź kod (200–599), nagłówki i treść (do 64 KB).',
+      'inspector.metodo_no_reenviable': 'Metody {metodo} nie można wysłać ponownie.',
+      'inspector.cuerpo_no_reenviable':
+        'Treść jest obcięta lub binarna: nie można jej wysłać ponownie bez zmian.',
+      'inspector.confirmacion_requerida':
+        'Udostępnienie inspektora w internecie trzeba potwierdzić w oknie. Nic nie zostało otwarte.',
+      'inspector.secreto_invalido': 'Wklej sekret webhooka (od 1 do 1024 znaków).',
+      'inspector.fallo': 'Nie udało się wykonać akcji inspektora.',
       'disco.raiz_invalida': 'Należy wybrać istniejący folder lub dysk, który można odczytać.',
       'disco.cancelado': 'Analiza anulowana.',
       'info.ruta_invalida': 'Ścieżka jest nieprawidłowa: musi być bezwzględna i lokalna.',

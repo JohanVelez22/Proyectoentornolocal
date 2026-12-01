@@ -497,6 +497,22 @@ export const nlExtra: TextosParciales = {
         'De tunnel gaf zijn adres niet binnen {segundos} s. Probeer het opnieuw.',
       'compartir.tunel_cerrado': 'De tunnel werd gesloten voordat hij klaar was met openen.',
       'compartir.fallo': 'Delen is niet gelukt.',
+      'inspector.puerto_invalido':
+        'Kies een poort tussen {min} en 65535, of laat het leeg om een vrije te gebruiken.',
+      'inspector.puerto_ocupado':
+        'Poort {puerto} is al in gebruik. Kies een andere of laat het leeg.',
+      'inspector.inactivo': 'De inspector luistert niet. Klik eerst op ‘Starten’.',
+      'inspector.peticion_no_existe':
+        'Dat verzoek is er niet meer: het is gewist of verwijderd door de geheugenlimiet.',
+      'inspector.respuesta_invalida':
+        'Het antwoord is ongeldig ({campo}). Controleer de code (200-599), de headers en de body (tot 64 KB).',
+      'inspector.metodo_no_reenviable': 'De methode {metodo} kan niet opnieuw worden verzonden.',
+      'inspector.cuerpo_no_reenviable':
+        'De body is afgekapt of binair: hij kan niet ongewijzigd opnieuw worden verzonden.',
+      'inspector.confirmacion_requerida':
+        'De inspector op internet openzetten moet in het venster worden bevestigd. Er is niets geopend.',
+      'inspector.secreto_invalido': 'Plak het webhookgeheim (1 tot 1024 tekens).',
+      'inspector.fallo': 'De actie van de inspector kon niet worden voltooid.',
       'disco.raiz_invalida': 'Kies een bestaande, leesbare map of een station.',
       'disco.cancelado': 'Analyse geannuleerd.',
       'info.ruta_invalida': 'Het pad is ongeldig: het moet absoluut en lokaal zijn.',

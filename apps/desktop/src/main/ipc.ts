@@ -3152,6 +3152,54 @@ const TABLA: Record<RutaIpc, Manejador> = {
       confirmado: confirmado(confirmacion),
     }),
   'compartir.detener': (n) => n.compartir.detener(),
+  // ---- Inspector de peticiones HTTP / webhooks (G3b): solo 127.0.0.1, todo en memoria ----
+  // El secreto de `inspector.firma` llega como argumento, se usa y se olvida: no se guarda ni se
+  // registra (el IPC nunca anota argumentos).
+  'inspector.estado': (n) => n.inspector.estado(),
+  'inspector.iniciar': (n, _s, puerto) =>
+    n.inspector.iniciar({ puerto: puerto === null ? null : puertoUsuario(puerto) }),
+  'inspector.detener': (n) => n.inspector.detener(),
+  'inspector.limpiar': (n) => n.inspector.limpiar(),
+  'inspector.lista': (n) => n.inspector.lista(),
+  'inspector.detalle': (n, _s, id) => n.inspector.detalle(idCorto(id, 'petición', 64)),
+  'inspector.revelar': (n, _s, id, indice) =>
+    n.inspector.revelar(idCorto(id, 'petición', 64), enteroEn(indice, 0, 10_000, 'cabecera')),
+  'inspector.curl': (n, _s, id, incluir) =>
+    n.inspector.curl(idCorto(id, 'petición', 64), booleano(incluir, 'incluirSecretos')),
+  'inspector.respuesta': (n, _s, r) => n.inspector.configurarRespuesta(r),
+  'inspector.reenviar': (n, _s, id, url) =>
+    n.inspector.reenviar(idCorto(id, 'petición', 64), textoAcotado(url, 8, 2048, 'url')),
+  'inspector.firma': (n, _s, id, esquema, secreto, cabecera) => {
+    if (esquema !== 'github' && esquema !== 'stripe' && esquema !== 'hmac-sha256') {
+      throw new Error('Argumento no válido: esquema');
+    }
+    return n.inspector.verificarFirma(
+      idCorto(id, 'petición', 64),
+      esquema,
+      secreto,
+      cabecera === undefined ? undefined : textoAcotado(cabecera, 1, 128, 'cabecera'),
+    );
+  },
+  // La ruta la elige el diálogo nativo de este proceso y nunca viaja a la ventana.
+  'inspector.exportar': async (n, s, formato) => {
+    if (formato !== 'json' && formato !== 'har') throw new Error('Argumento no válido: formato');
+    const texto = n.inspector.exportar(formato);
+    const ruta = await s.guardarArchivo(`peticiones.${formato}`, [formato]);
+    if (!ruta) return { guardado: false };
+    const anadida = !ruta.toLowerCase().endsWith(`.${formato}`);
+    const destino = anadida ? `${ruta}.${formato}` : ruta;
+    if (anadida && existsSync(destino)) {
+      throw new ErrorWolf('ia.uso_destino_existe', 'Ya existe un archivo con ese nombre.');
+    }
+    await escribirDiagrama(destino, Buffer.from(texto, 'utf8'));
+    return { guardado: true };
+  },
+  'inspector.abrirTunel': (n, _s, proveedor, confirmacion) =>
+    n.inspector.abrirTunel({
+      proveedor: textoAcotado(proveedor, 1, 40, 'proveedor'),
+      confirmado: confirmado(confirmacion),
+    }),
+  'inspector.cerrarTunel': (n) => n.inspector.cerrarTunel(),
   'herramientas.optimizarPdf': (n, s, origen, destino) =>
     n.optimizarPdf(
       s.elegidas.exigir(origen, 'archivo'),

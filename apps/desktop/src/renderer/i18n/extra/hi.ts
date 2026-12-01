@@ -433,6 +433,21 @@ export const hiExtra: TextosParciales = {
       'compartir.tunel_sin_url': 'टनल ने {segundos} s में अपना पता नहीं दिया। फिर से प्रयास करें।',
       'compartir.tunel_cerrado': 'टनल पूरी तरह खुलने से पहले ही बंद हो गया।',
       'compartir.fallo': 'साझा नहीं किया जा सका।',
+      'inspector.puerto_invalido':
+        '{min} से 65535 के बीच कोई पोर्ट चुनें, या खाली पोर्ट के लिए इसे खाली छोड़ दें।',
+      'inspector.puerto_ocupado': 'पोर्ट {puerto} पहले से उपयोग में है। दूसरा चुनें या इसे खाली छोड़ दें।',
+      'inspector.inactivo': 'इंस्पेक्टर सुन नहीं रहा है। पहले “शुरू करें” दबाएँ।',
+      'inspector.peticion_no_existe':
+        'वह अनुरोध अब नहीं है: उसे साफ़ कर दिया गया या मेमोरी सीमा के कारण हटा दिया गया।',
+      'inspector.respuesta_invalida':
+        'प्रतिक्रिया मान्य नहीं है ({campo})। कोड (200-599), हेडर और बॉडी (64 KB तक) जाँचें।',
+      'inspector.metodo_no_reenviable': '{metodo} मेथड दोबारा नहीं भेजा जा सकता।',
+      'inspector.cuerpo_no_reenviable':
+        'बॉडी कटी हुई है या बाइनरी है: इसे जैसा है वैसा दोबारा नहीं भेजा जा सकता।',
+      'inspector.confirmacion_requerida':
+        'इंस्पेक्टर को इंटरनेट पर खोलने की पुष्टि विंडो में करनी होगी। कुछ भी नहीं खोला गया।',
+      'inspector.secreto_invalido': 'वेबहुक का सीक्रेट चिपकाएँ (1 से 1024 अक्षर)।',
+      'inspector.fallo': 'इंस्पेक्टर की कार्रवाई पूरी नहीं हो सकी।',
       'disco.raiz_invalida': 'ऐसा फ़ोल्डर या ड्राइव चुनें जो मौजूद हो और पढ़ा जा सके।',
       'disco.cancelado': 'विश्लेषण रद्द किया गया।',
       'info.ruta_invalida': 'पथ मान्य नहीं है: वह पूर्ण और स्थानीय होना चाहिए।',

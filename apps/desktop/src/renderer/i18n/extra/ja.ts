@@ -481,6 +481,22 @@ export const jaExtra: TextosParciales = {
         'トンネルが {segundos} 秒以内にアドレスを返しませんでした。もう一度お試しください。',
       'compartir.tunel_cerrado': 'トンネルは、開き終わる前に閉じました。',
       'compartir.fallo': '共有できませんでした。',
+      'inspector.puerto_invalido':
+        '{min}〜65535 のポートを選ぶか、空欄にして空いているポートを使ってください。',
+      'inspector.puerto_ocupado':
+        'ポート {puerto} は使用中です。別のポートを選ぶか、空欄にしてください。',
+      'inspector.inactivo': 'インスペクターは待ち受けていません。先に「開始」を押してください。',
+      'inspector.peticion_no_existe':
+        'そのリクエストはもうありません。消去されたか、メモリ上限で削除されました。',
+      'inspector.respuesta_invalida':
+        '応答が無効です（{campo}）。ステータス（200〜599）、ヘッダー、本文（64 KB まで）を確認してください。',
+      'inspector.metodo_no_reenviable': '{metodo} メソッドは再送できません。',
+      'inspector.cuerpo_no_reenviable':
+        '本文が切り詰められているかバイナリのため、そのまま再送できません。',
+      'inspector.confirmacion_requerida':
+        'インスペクターをインターネットに公開するにはウィンドウでの確認が必要です。何も開いていません。',
+      'inspector.secreto_invalido': 'Webhook のシークレットを貼り付けてください（1〜1024 文字）。',
+      'inspector.fallo': 'インスペクターの操作を完了できませんでした。',
       'disco.raiz_invalida': '存在して読み取れるフォルダーまたはドライブを選択してください。',
       'disco.cancelado': '分析をキャンセルしました。',
       'info.ruta_invalida': 'パスが無効です。絶対パスで、かつローカルのパスを指定してください。',

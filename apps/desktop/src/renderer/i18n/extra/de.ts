@@ -516,6 +516,22 @@ export const deExtra: TextosParciales = {
         'Der Tunnel hat seine Adresse nicht innerhalb von {segundos} s geliefert. Versuchen Sie es erneut.',
       'compartir.tunel_cerrado': 'Der Tunnel wurde geschlossen, bevor er fertig geöffnet war.',
       'compartir.fallo': 'Freigabe nicht möglich.',
+      'inspector.puerto_invalido':
+        'Wählen Sie einen Port zwischen {min} und 65535 oder lassen Sie das Feld leer, um einen freien zu verwenden.',
+      'inspector.puerto_ocupado':
+        'Port {puerto} ist bereits belegt. Wählen Sie einen anderen oder lassen Sie das Feld leer.',
+      'inspector.inactivo': 'Der Inspektor lauscht nicht. Klicken Sie zuerst auf „Starten“.',
+      'inspector.peticion_no_existe':
+        'Diese Anfrage ist nicht mehr da: Sie wurde geleert oder wegen des Speicherlimits entfernt.',
+      'inspector.respuesta_invalida':
+        'Die Antwort ist ungültig ({campo}). Prüfen Sie Statuscode (200–599), Header und Body (bis 64 KB).',
+      'inspector.metodo_no_reenviable': 'Die Methode {metodo} kann nicht erneut gesendet werden.',
+      'inspector.cuerpo_no_reenviable':
+        'Der Body ist gekürzt oder binär: Er kann nicht unverändert erneut gesendet werden.',
+      'inspector.confirmacion_requerida':
+        'Den Inspektor im Internet freizugeben muss im Fenster bestätigt werden. Es wurde nichts geöffnet.',
+      'inspector.secreto_invalido': 'Fügen Sie das Webhook-Secret ein (1 bis 1024 Zeichen).',
+      'inspector.fallo': 'Die Aktion des Inspektors konnte nicht abgeschlossen werden.',
       'disco.raiz_invalida': 'Wählen Sie einen vorhandenen, lesbaren Ordner oder ein Laufwerk.',
       'disco.cancelado': 'Analyse abgebrochen.',
       'info.ruta_invalida': 'Der Pfad ist ungültig: Er muss absolut und lokal sein.',

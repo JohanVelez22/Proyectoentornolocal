@@ -468,6 +468,22 @@ export const koExtra: TextosParciales = {
         '터널이 {segundos}초 안에 주소를 제공하지 않았습니다. 다시 시도하십시오.',
       'compartir.tunel_cerrado': '터널이 열리기 전에 닫혔습니다.',
       'compartir.fallo': '공유할 수 없습니다.',
+      'inspector.puerto_invalido':
+        '{min}에서 65535 사이의 포트를 선택하거나 비워 두어 빈 포트를 사용하세요.',
+      'inspector.puerto_ocupado':
+        '포트 {puerto}은(는) 이미 사용 중입니다. 다른 포트를 선택하거나 비워 두세요.',
+      'inspector.inactivo': '검사기가 수신 대기 중이 아닙니다. 먼저 “시작”을 누르세요.',
+      'inspector.peticion_no_existe':
+        '해당 요청이 더 이상 없습니다. 지워졌거나 메모리 한도로 제거되었습니다.',
+      'inspector.respuesta_invalida':
+        '응답이 올바르지 않습니다({campo}). 상태 코드(200-599), 헤더, 본문(최대 64KB)을 확인하세요.',
+      'inspector.metodo_no_reenviable': '{metodo} 메서드는 다시 보낼 수 없습니다.',
+      'inspector.cuerpo_no_reenviable':
+        '본문이 잘렸거나 바이너리여서 그대로 다시 보낼 수 없습니다.',
+      'inspector.confirmacion_requerida':
+        '검사기를 인터넷에 공개하려면 창에서 확인해야 합니다. 아무것도 열지 않았습니다.',
+      'inspector.secreto_invalido': '웹훅 시크릿을 붙여 넣으세요(1~1024자).',
+      'inspector.fallo': '검사기 작업을 완료할 수 없습니다.',
       'disco.raiz_invalida': '존재하며 읽을 수 있는 폴더 또는 드라이브를 선택하십시오.',
       'disco.cancelado': '분석이 취소되었습니다.',
       'info.ruta_invalida': '경로가 올바르지 않습니다. 절대 경로이면서 로컬 경로여야 합니다.',

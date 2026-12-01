@@ -20,6 +20,7 @@ import EstadoPunto from '../componentes/EstadoPunto.vue';
 import { useFoco } from '../composables/useFoco';
 import { useTunel } from '../composables/useTunel';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
+import TunelInspector from '../componentes/TunelInspector.vue';
 import { textos } from '../i18n';
 import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
@@ -283,6 +284,9 @@ const columnas: DataTableColumns<Fila> = [
         >{{ t.compartido.dejar }}</NButton
       >
     </section>
+
+    <!-- Inspector de peticiones (G3b): se expone desde aquí, con su puerto ya puesto. -->
+    <TunelInspector />
 
     <AvisoPlegable :titulo="textos.avisoPlegable.tunelesRapidos" tipo="info" class="explicacion">
       {{ t.explicacion }}

@@ -346,6 +346,13 @@ import type {
   UnidadDisco,
   EstadoCompartir,
   AccesoCompartido,
+  EstadoInspector,
+  EsquemaFirma,
+  PeticionInspector,
+  ProveedorTunelInspector,
+  RespuestaInspector,
+  ResultadoFirma,
+  ResumenPeticionInspector,
   DuracionCompartir,
   ProveedorCompartir,
   FinCompartir,
@@ -715,6 +722,13 @@ export type {
   UnidadDisco,
   EstadoCompartir,
   AccesoCompartido,
+  EstadoInspector,
+  EsquemaFirma,
+  PeticionInspector,
+  ProveedorTunelInspector,
+  RespuestaInspector,
+  ResultadoFirma,
+  ResumenPeticionInspector,
   DuracionCompartir,
   ProveedorCompartir,
   FinCompartir,
@@ -2611,6 +2625,41 @@ export interface ApiEntorno {
     /** «Dejar de compartir»: cierra el servidor y el túnel. */
     detener(): Promise<EstadoCompartir>;
   };
+  /**
+   * Inspector de peticiones HTTP / webhooks (G3b): servidor propio solo en 127.0.0.1, con lo
+   * capturado en memoria (200 peticiones / 20 MB). Nunca arranca solo; la ventana lo apaga al
+   * cerrar la herramienta y el núcleo al cerrar la app.
+   */
+  inspector: {
+    estado(): Promise<EstadoInspector>;
+    /** Enciende en `puerto` (1024-65535) o, con null, en uno libre. */
+    iniciar(puerto: number | null): Promise<EstadoInspector>;
+    detener(): Promise<EstadoInspector>;
+    limpiar(): Promise<EstadoInspector>;
+    /** Resúmenes, los más recientes primero; los nuevos llegan por `inspector:peticion`. */
+    lista(): Promise<ResumenPeticionInspector[]>;
+    /** Detalle con las cabeceras sensibles enmascaradas. */
+    detalle(id: string): Promise<PeticionInspector>;
+    /** Valor real de una cabecera sensible («Mostrar»). */
+    revelar(id: string, indice: number): Promise<string>;
+    /** Comando curl; los secretos como `<secreto>` salvo con `incluirSecretos`. */
+    curl(id: string, incluirSecretos: boolean): Promise<string>;
+    configurarRespuesta(r: RespuestaInspector): Promise<EstadoInspector>;
+    /** Reenvía a una URL http(s) que escribe el usuario, con tiempo límite. */
+    reenviar(id: string, url: string): Promise<RespuestaHttp>;
+    /** Verifica la firma HMAC con un secreto que no se guarda en ningún sitio. */
+    verificarFirma(
+      id: string,
+      esquema: EsquemaFirma,
+      secreto: string,
+      cabecera?: string,
+    ): Promise<ResultadoFirma>;
+    /** Exporta lo capturado por el diálogo nativo (la ruta no sale del proceso principal). */
+    exportar(formato: 'json' | 'har'): Promise<{ guardado: boolean }>;
+    /** Expone el inspector por un túnel; `confirmado` solo vale `true` tras el diálogo. */
+    abrirTunel(proveedor: ProveedorTunelInspector, confirmado: true): Promise<EstadoInspector>;
+    cerrarTunel(): Promise<EstadoInspector>;
+  };
   captura: {
     /** Configuración, estado del sistema y del atajo global (D35). */
     leer(): Promise<EstadoCapturaUi>;
@@ -3357,6 +3406,20 @@ export const RUTAS_IPC = [
   'compartir.accesos',
   'compartir.iniciar',
   'compartir.detener',
+  'inspector.estado',
+  'inspector.iniciar',
+  'inspector.detener',
+  'inspector.limpiar',
+  'inspector.lista',
+  'inspector.detalle',
+  'inspector.revelar',
+  'inspector.curl',
+  'inspector.respuesta',
+  'inspector.reenviar',
+  'inspector.firma',
+  'inspector.exportar',
+  'inspector.abrirTunel',
+  'inspector.cerrarTunel',
   'captura.leer',
   'captura.guardarConfig',
   'captura.iniciar',
@@ -3516,6 +3579,8 @@ export const EVENTOS_IPC = [
   'red:velocidad',
   'compartir:estado',
   'compartir:acceso',
+  'inspector:estado',
+  'inspector:peticion',
   'captura:imagen',
   'grabacion:estado',
   'actualizador:estado',

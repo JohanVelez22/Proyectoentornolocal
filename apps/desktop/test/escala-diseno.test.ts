@@ -78,6 +78,9 @@ const MIGRADOS: string[] = [
   'componentes/herramientas/AreaJuego.vue',
   // D2b: tarjeta «Disco» de Rendimiento.
   'componentes/TarjetaActividadDisco.vue',
+  // G3b: inspector de peticiones y su tarjeta en Túneles.
+  'componentes/herramientas/InspectorHttp.vue',
+  'componentes/TunelInspector.vue',
   // D2b: etiquetas de capacidades de los modelos.
   'componentes/CapacidadesModelo.vue',
   // D2b: IA › Uso y su gráfico.

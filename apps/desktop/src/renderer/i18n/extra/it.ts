@@ -491,6 +491,22 @@ export const itExtra: TextosParciales = {
         'Il tunnel non ha fornito il suo indirizzo entro {segundos} s. Riprovi.',
       'compartir.tunel_cerrado': 'Il tunnel si è chiuso prima di finire di aprirsi.',
       'compartir.fallo': 'Impossibile condividere.',
+      'inspector.puerto_invalido':
+        'Scegli una porta tra {min} e 65535, oppure lascia vuoto per usarne una libera.',
+      'inspector.puerto_ocupado':
+        'La porta {puerto} è già in uso. Scegline un’altra o lascia vuoto per usarne una libera.',
+      'inspector.inactivo': 'L’ispettore non è in ascolto. Premi prima «Avvia».',
+      'inspector.peticion_no_existe':
+        'Quella richiesta non c’è più: è stata cancellata o rimossa dal limite di memoria.',
+      'inspector.respuesta_invalida':
+        'La risposta non è valida ({campo}). Controlla il codice (200-599), le intestazioni e il corpo (fino a 64 KB).',
+      'inspector.metodo_no_reenviable': 'Il metodo {metodo} non può essere reinviato.',
+      'inspector.cuerpo_no_reenviable':
+        'Il corpo è troncato o binario: non può essere reinviato così com’è.',
+      'inspector.confirmacion_requerida':
+        'Esporre l’ispettore su internet va confermato nella finestra. Non è stato aperto nulla.',
+      'inspector.secreto_invalido': 'Incolla il segreto del webhook (da 1 a 1024 caratteri).',
+      'inspector.fallo': 'Impossibile completare l’azione dell’ispettore.',
       'disco.raiz_invalida': "Scelga una cartella o un'unità esistente e leggibile.",
       'disco.cancelado': 'Analisi annullata.',
       'info.ruta_invalida': 'Il percorso non è valido: deve essere assoluto e locale.',

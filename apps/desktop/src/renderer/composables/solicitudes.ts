@@ -11,6 +11,11 @@ export const solicitudes = reactive({
   herramienta: null as string | null,
   /** Petición que el cliente HTTP debe cargar (la pide `abrirConPeticion`, D49). */
   peticionHttp: null as Partial<PeticionHttp> | null,
+  /**
+   * Se va a Túneles a exponer el inspector de peticiones (G3b): el inspector no se apaga al
+   * desmontarse y Túneles muestra su tarjeta resaltada. Túneles lo vuelve a dejar en false.
+   */
+  tunelInspector: false,
   /** Archivo que el editor de código (D43) debe abrir; lo pide `abrirEnEditor`. */
   archivoEditor: null as string | null,
   /** Archivo o carpeta soltado o elegido que Info de archivo debe mostrar (D55); ya está registrado. */

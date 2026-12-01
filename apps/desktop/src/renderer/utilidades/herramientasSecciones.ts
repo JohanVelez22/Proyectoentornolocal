@@ -18,6 +18,8 @@ export type SeccionHerramientas = (typeof SECCIONES_HERRAMIENTAS)[number];
 /** Pestañas de las tarjetas unificadas: la primera es la que se abre por defecto. */
 export const PESTANAS_TARJETA = {
   comparar: ['diff', 'diffCarpetas'],
+  // G3b: el cliente envía y el inspector recibe (webhooks): la misma tarjeta, dos pestañas.
+  clienteHttp: ['clienteHttp', 'inspectorHttp'],
   qr: ['qr', 'qrWifi'],
   guias: ['guiaHttp', 'guiaTuneles', 'guiaGit'],
 } as const;
@@ -111,6 +113,7 @@ export const HERRAMIENTAS_ANCHAS: readonly string[] = [
   'guiaHttp',
   'guiaGit',
   'clienteHttp',
+  'inspectorHttp',
   'editor',
   'areaJuego',
   'analizadorUrl',

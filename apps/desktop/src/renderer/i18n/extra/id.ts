@@ -475,6 +475,21 @@ export const idExtra: TextosParciales = {
         'Terowongan tidak memberikan alamatnya dalam {segundos} dtk. Coba lagi.',
       'compartir.tunel_cerrado': 'Terowongan tertutup sebelum selesai dibuka.',
       'compartir.fallo': 'Tidak dapat dibagikan.',
+      'inspector.puerto_invalido':
+        'Pilih port antara {min} dan 65535, atau kosongkan untuk memakai port yang bebas.',
+      'inspector.puerto_ocupado': 'Port {puerto} sudah dipakai. Pilih yang lain atau kosongkan.',
+      'inspector.inactivo': 'Inspektor tidak sedang mendengarkan. Tekan “Mulai” terlebih dahulu.',
+      'inspector.peticion_no_existe':
+        'Permintaan itu sudah tidak ada: sudah dibersihkan atau dibuang karena batas memori.',
+      'inspector.respuesta_invalida':
+        'Respons tidak valid ({campo}). Periksa kode (200-599), header, dan body (hingga 64 KB).',
+      'inspector.metodo_no_reenviable': 'Metode {metodo} tidak dapat dikirim ulang.',
+      'inspector.cuerpo_no_reenviable':
+        'Body terpotong atau biner: tidak dapat dikirim ulang apa adanya.',
+      'inspector.confirmacion_requerida':
+        'Membuka inspektor ke internet harus dikonfirmasi di jendela. Tidak ada yang dibuka.',
+      'inspector.secreto_invalido': 'Tempel secret webhook (1 sampai 1024 karakter).',
+      'inspector.fallo': 'Tindakan inspektor tidak dapat diselesaikan.',
       'disco.raiz_invalida': 'Pilih folder atau drive yang ada dan dapat dibaca.',
       'disco.cancelado': 'Analisis dibatalkan.',
       'info.ruta_invalida': 'Jalur tidak valid: harus absolut dan lokal.',

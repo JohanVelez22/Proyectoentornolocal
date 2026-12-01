@@ -56,6 +56,9 @@ type Clave = keyof typeof t.lista;
 /** Componente de cada herramienta (las de una pestaña se muestran dentro de su tarjeta). */
 const componentes: Record<Clave, Component> = {
   clienteHttp: defineAsyncComponent(() => import('../componentes/herramientas/ClienteHttp.vue')),
+  inspectorHttp: defineAsyncComponent(
+    () => import('../componentes/herramientas/InspectorHttp.vue'),
+  ),
   qr: defineAsyncComponent(() => import('../componentes/herramientas/Qr.vue')),
   json: defineAsyncComponent(() => import('../componentes/herramientas/Json.vue')),
   regex: defineAsyncComponent(() => import('../componentes/herramientas/Regex.vue')),

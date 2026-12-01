@@ -465,6 +465,22 @@ export const trExtra: TextosParciales = {
       'compartir.tunel_sin_url': 'Tünel adresini {segundos} sn içinde vermedi. Yeniden deneyin.',
       'compartir.tunel_cerrado': 'Tünel açılmayı bitirmeden kapandı.',
       'compartir.fallo': 'Paylaşılamadı.',
+      'inspector.puerto_invalido':
+        '{min} ile 65535 arasında bir bağlantı noktası seçin veya boş bir tane için boş bırakın.',
+      'inspector.puerto_ocupado':
+        '{puerto} bağlantı noktası zaten kullanımda. Başka birini seçin veya boş bırakın.',
+      'inspector.inactivo': 'Denetleyici dinlemiyor. Önce “Başlat”a basın.',
+      'inspector.peticion_no_existe':
+        'Bu istek artık yok: temizlendi veya bellek sınırı nedeniyle çıkarıldı.',
+      'inspector.respuesta_invalida':
+        'Yanıt geçerli değil ({campo}). Kodu (200-599), başlıkları ve gövdeyi (en fazla 64 KB) kontrol edin.',
+      'inspector.metodo_no_reenviable': '{metodo} yöntemi yeniden gönderilemez.',
+      'inspector.cuerpo_no_reenviable':
+        'Gövde kesilmiş veya ikili: olduğu gibi yeniden gönderilemez.',
+      'inspector.confirmacion_requerida':
+        'Denetleyiciyi internete açmak pencerede onaylanmalıdır. Hiçbir şey açılmadı.',
+      'inspector.secreto_invalido': 'Webhook gizli anahtarını yapıştırın (1 ile 1024 karakter).',
+      'inspector.fallo': 'Denetleyici işlemi tamamlanamadı.',
       'disco.raiz_invalida': 'Var olan ve okunabilen bir klasör veya sürücü seçin.',
       'disco.cancelado': 'Çözümleme iptal edildi.',
       'info.ruta_invalida': 'Yol geçerli değil: mutlak ve yerel olmalıdır.',
