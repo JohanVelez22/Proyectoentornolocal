@@ -329,6 +329,26 @@ describe('compose por proyecto', () => {
     expect(cfg.timeoutMs).toBeGreaterThan(0);
   });
 
+  it('el estado trae los avisos que salen del archivo ya resuelto', async () => {
+    const p = await proyecto();
+    const config = JSON.stringify({
+      services: {
+        web: {
+          image: 'x',
+          privileged: true,
+          volumes: [
+            { type: 'bind', source: '/var/run/docker.sock', target: '/s' },
+            { type: 'bind', source: path.join(await realpathDe(p.carpeta), 'datos'), target: '/d' },
+          ],
+        },
+      },
+    });
+    const { c } = montar({ proyectos: [p], config });
+    const e = await c.estadoCompose('docker', 'p1');
+    expect(e.avisos).toEqual(['socket', 'privilegiado', 'montaje_fuera']);
+    expect(e.proveedor).toBe(false);
+  });
+
   it('el estado de cada servicio sale de los contenedores del proyecto de compose', async () => {
     const p = await proyecto();
     // Carpeta llamada como el proyecto de los contenedores de prueba.

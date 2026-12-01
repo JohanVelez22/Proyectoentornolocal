@@ -1,6 +1,14 @@
-import { lstat, readFile, realpath } from 'node:fs/promises';
+import { lstat, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
+
+export {
+  AVISOS_COMPOSE,
+  interpretarConfigCompose,
+  servicioComposeValido,
+  type AvisoCompose,
+  type RevisionCompose,
+} from './composeConfig';
 
 /**
  * Docker Compose por proyecto (G3a): localizar el archivo de la carpeta del proyecto, nombrar el
@@ -20,19 +28,15 @@ export const ARCHIVOS_COMPOSE = [
 export const MAX_BYTES_COMPOSE = 1024 * 1024;
 
 const RE_NOMBRE_PROYECTO = /^[a-z0-9][a-z0-9_-]{0,62}$/;
-const RE_SERVICIO = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/;
 
 export type AccionCompose = 'levantar' | 'bajar';
 export const ACCIONES_COMPOSE: readonly AccionCompose[] = ['levantar', 'bajar'];
-
-export type AvisoCompose = 'socket' | 'privilegiado' | 'red_host' | 'pid_host';
 
 export interface ArchivoCompose {
   /** Ruta absoluta del archivo (la real, dentro de la carpeta del proyecto). */
   archivo: string;
   /** Carpeta del proyecto (la real). */
   carpeta: string;
-  avisos: AvisoCompose[];
 }
 
 export function validarNombreProyectoCompose(v: unknown): string {
@@ -42,10 +46,6 @@ export function validarNombreProyectoCompose(v: unknown): string {
     });
   }
   return v;
-}
-
-export function servicioComposeValido(v: unknown): v is string {
-  return typeof v === 'string' && RE_SERVICIO.test(v);
 }
 
 /**
@@ -64,25 +64,6 @@ export function nombreProyectoCompose(carpeta: string): string {
     .replace(/^[^a-z0-9]+/, '')
     .slice(0, 63);
   return RE_NOMBRE_PROYECTO.test(n) ? n : 'proyecto';
-}
-
-/**
- * Qué pide el archivo que conviene saber antes de levantarlo (análisis de texto, sin interpretar
- * YAML: es un aviso, no una barrera; el usuario decide en el diálogo).
- */
-export function analizarCompose(texto: string): AvisoCompose[] {
-  const avisos = new Set<AvisoCompose>();
-  for (const cruda of texto.split(/\r?\n/)) {
-    const l = cruda.replace(/(^|\s)#.*$/, '').trim();
-    if (l === '') continue;
-    if (/docker\.sock|podman\.sock|\/run\/docker|\/run\/podman|docker_engine/i.test(l)) {
-      avisos.add('socket');
-    }
-    if (/^privileged\s*:\s*["']?true["']?\s*$/i.test(l)) avisos.add('privilegiado');
-    if (/^network_mode\s*:\s*["']?host["']?\s*$/i.test(l)) avisos.add('red_host');
-    if (/^pid\s*:\s*["']?host["']?\s*$/i.test(l)) avisos.add('pid_host');
-  }
-  return [...avisos];
 }
 
 /** ¿Está `hijo` dentro de `padre` (ambas rutas reales)? */
@@ -125,42 +106,5 @@ export async function buscarArchivoCompose(carpeta: string): Promise<ArchivoComp
 async function leerCompose(archivo: string, carpeta: string): Promise<ArchivoCompose | null> {
   const st = await lstat(archivo);
   if (!st.isFile() || st.size > MAX_BYTES_COMPOSE) return null;
-  const texto = await readFile(archivo, 'utf8');
-  return { archivo, carpeta, avisos: analizarCompose(texto) };
-}
-
-/** Lo que dice `compose config --format json` del proyecto. */
-export interface RevisionCompose {
-  /** Servicios del archivo ya resuelto (interpolación, .env, include y extends). */
-  servicios: string[];
-  /** Servicios que declaran `provider`: compose ejecutaría en este equipo un programa del proyecto. */
-  proveedores: string[];
-}
-
-const esObjeto = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
-
-/**
- * Interpreta la salida de `compose config --format json`. null si no es el JSON de un proyecto
- * (en ese caso no se levanta ni se baja nada: no se actúa a ciegas).
- */
-export function interpretarConfigCompose(salida: string): RevisionCompose | null {
-  let json: unknown;
-  try {
-    json = JSON.parse(salida.trim());
-  } catch {
-    return null;
-  }
-  if (!esObjeto(json) || !esObjeto(json['services'])) return null;
-  const servicios: string[] = [];
-  const proveedores: string[] = [];
-  for (const [nombre, def] of Object.entries(json['services'])) {
-    if (servicios.length >= 100) break;
-    if (!servicioComposeValido(nombre)) continue;
-    servicios.push(nombre);
-    if (esObjeto(def) && def['provider'] !== undefined && def['provider'] !== null) {
-      proveedores.push(nombre);
-    }
-  }
-  return { servicios, proveedores };
+  return { archivo, carpeta };
 }

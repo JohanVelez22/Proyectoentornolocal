@@ -4271,6 +4271,15 @@ export const zhExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      avisoMontajeFuera: '该文件挂载了项目文件夹之外的本机文件夹：容器将能够读取并修改这些文件。',
+      avisoCapAdd: '该文件添加了系统权限（cap_add）：容器将对您的电脑拥有额外权限。',
+      avisoDispositivos: '该文件允许访问您电脑上的设备（devices）。',
+      avisoSecurityOpt: '该文件关闭了容器的防护（security_opt：unconfined、AppArmor 或 seccomp）。',
+      avisoIpcHost: '该文件共享您电脑的进程间内存（ipc: host）。',
+      avisoUsernsHost: '该文件使用您电脑的用户（userns_mode: host）：容器与这些用户没有隔离。',
+      avisoBuildSsh: '构建使用您的 SSH 代理（build.ssh）：它可能会使用您的密钥。',
+      avisoBuildFuera: '构建使用了项目文件夹之外的文件（build.context 或附加上下文）。',
+      avisoArchivoFuera: '该文件读取了项目文件夹之外的 env_file、密钥或配置文件。',
       bloqueadoProveedor:
         '此文件声明了 provider：Compose 会在您的电脑上运行项目文件夹中的程序。出于安全考虑，无法在此启动或停止。',
       explicacion:

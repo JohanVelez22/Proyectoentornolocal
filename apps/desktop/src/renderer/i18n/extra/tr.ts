@@ -4635,6 +4635,21 @@ export const trExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      avisoMontajeFuera:
+        'Dosya, bilgisayarınızda proje klasörünün dışında kalan bir klasörü bağlıyor: kapsayıcı bu dosyaları okuyabilir ve değiştirebilir.',
+      avisoCapAdd:
+        'Dosya sistem yetkileri ekliyor (cap_add): kapsayıcı bilgisayarınız üzerinde ek izinlere sahip olacak.',
+      avisoDispositivos: 'Dosya, bilgisayarınızdaki aygıtlara erişim veriyor (devices).',
+      avisoSecurityOpt:
+        'Dosya kapsayıcı korumalarını kapatıyor (security_opt: unconfined, AppArmor veya seccomp).',
+      avisoIpcHost: 'Dosya, bilgisayarınızın işlemler arası belleğini paylaşıyor (ipc: host).',
+      avisoUsernsHost:
+        'Dosya bilgisayarınızın kullanıcılarını kullanıyor (userns_mode: host): kapsayıcı onlardan yalıtılmıyor.',
+      avisoBuildSsh: 'Derleme SSH aracınızı kullanıyor (build.ssh): anahtarlarınızı kullanabilir.',
+      avisoBuildFuera:
+        'Derleme, proje klasörünün dışındaki dosyaları kullanıyor (build.context veya ek bağlamlar).',
+      avisoArchivoFuera:
+        'Dosya, proje klasörünün dışındaki env_file, gizli bilgi veya yapılandırmaları okuyor.',
       bloqueadoProveedor:
         'Bu dosya bir sağlayıcı (provider) tanımlıyor: Compose, proje klasöründeki bir programı bilgisayarınızda çalıştırırdı. Güvenlik için buradan başlatılamaz veya durdurulamaz.',
       explicacion:

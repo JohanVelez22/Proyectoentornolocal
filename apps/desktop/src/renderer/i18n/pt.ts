@@ -7294,6 +7294,23 @@ export const pt: Textos = {
   },
   contenedores: {
     compose: {
+      avisoMontajeFuera:
+        'O arquivo monta uma pasta do seu computador que está fora da pasta do projeto: o contêiner poderá ler e alterar esses arquivos.',
+      avisoCapAdd:
+        'O arquivo adiciona capacidades do sistema (cap_add): o contêiner terá permissões extras sobre o seu computador.',
+      avisoDispositivos: 'O arquivo dá acesso a dispositivos do seu computador (devices).',
+      avisoSecurityOpt:
+        'O arquivo desativa proteções do contêiner (security_opt: unconfined, AppArmor ou seccomp).',
+      avisoIpcHost:
+        'O arquivo compartilha a memória entre processos do seu computador (ipc: host).',
+      avisoUsernsHost:
+        'O arquivo usa os usuários do seu computador (userns_mode: host): o contêiner não fica isolado deles.',
+      avisoBuildSsh:
+        'A construção usa o seu agente SSH (build.ssh): ela poderia usar as suas chaves.',
+      avisoBuildFuera:
+        'A construção usa arquivos de fora da pasta do projeto (build.context ou contextos adicionais).',
+      avisoArchivoFuera:
+        'O arquivo lê env_file, segredos ou configurações que estão fora da pasta do projeto.',
       bloqueadoProveedor:
         'Este arquivo declara um provedor (provider): o Compose executaria no seu computador um programa da pasta do projeto. Por segurança, ele não pode ser iniciado nem encerrado por aqui.',
       explicacion:

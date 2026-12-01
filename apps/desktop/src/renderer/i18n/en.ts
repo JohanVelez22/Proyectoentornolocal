@@ -7242,6 +7242,21 @@ export const en: Textos = {
   },
   contenedores: {
     compose: {
+      avisoMontajeFuera:
+        'The file mounts a folder of your computer that is outside the project folder: the container will be able to read and change those files.',
+      avisoCapAdd:
+        'The file adds system capabilities (cap_add): the container will have extra permissions over your computer.',
+      avisoDispositivos: 'The file gives access to devices of your computer (devices).',
+      avisoSecurityOpt:
+        'The file turns off container protections (security_opt: unconfined, AppArmor or seccomp).',
+      avisoIpcHost: 'The file shares the inter-process memory of your computer (ipc: host).',
+      avisoUsernsHost:
+        'The file uses the users of your computer (userns_mode: host): the container is not isolated from them.',
+      avisoBuildSsh: 'The build uses your SSH agent (build.ssh): it could use your keys.',
+      avisoBuildFuera:
+        'The build uses files from outside the project folder (build.context or additional contexts).',
+      avisoArchivoFuera:
+        'The file reads env_file, secrets or configs that are outside the project folder.',
       bloqueadoProveedor:
         'This file declares a provider: Compose would run a program from the project folder on your computer. For safety it cannot be started or stopped from here.',
       explicacion:

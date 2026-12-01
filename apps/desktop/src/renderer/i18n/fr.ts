@@ -7471,6 +7471,24 @@ export const fr: Textos = {
   },
   contenedores: {
     compose: {
+      avisoMontajeFuera:
+        'Le fichier monte un dossier de votre ordinateur situé en dehors du dossier du projet : le conteneur pourra lire et modifier ces fichiers.',
+      avisoCapAdd:
+        'Le fichier ajoute des capacités système (cap_add) : le conteneur aura des droits supplémentaires sur votre ordinateur.',
+      avisoDispositivos:
+        'Le fichier donne accès à des périphériques de votre ordinateur (devices).',
+      avisoSecurityOpt:
+        'Le fichier désactive des protections du conteneur (security_opt : unconfined, AppArmor ou seccomp).',
+      avisoIpcHost:
+        'Le fichier partage la mémoire inter-processus de votre ordinateur (ipc: host).',
+      avisoUsernsHost:
+        "Le fichier utilise les utilisateurs de votre ordinateur (userns_mode: host) : le conteneur n'en est pas isolé.",
+      avisoBuildSsh:
+        'La construction utilise votre agent SSH (build.ssh) : elle pourrait utiliser vos clés.',
+      avisoBuildFuera:
+        'La construction utilise des fichiers extérieurs au dossier du projet (build.context ou contextes supplémentaires).',
+      avisoArchivoFuera:
+        'Le fichier lit des env_file, des secrets ou des configs situés en dehors du dossier du projet.',
       bloqueadoProveedor:
         "Ce fichier déclare un fournisseur (provider) : Compose exécuterait sur votre ordinateur un programme du dossier du projet. Par sécurité, il ne peut être ni démarré ni arrêté d'ici.",
       explicacion:

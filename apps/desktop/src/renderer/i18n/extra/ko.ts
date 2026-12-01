@@ -4571,6 +4571,20 @@ export const koExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      avisoMontajeFuera:
+        '이 파일은 프로젝트 폴더 밖에 있는 컴퓨터의 폴더를 마운트합니다. 컨테이너가 해당 파일을 읽고 바꿀 수 있습니다.',
+      avisoCapAdd:
+        '이 파일은 시스템 권한을 추가합니다(cap_add). 컨테이너가 컴퓨터에 대해 추가 권한을 갖게 됩니다.',
+      avisoDispositivos: '이 파일은 컴퓨터의 장치에 대한 접근을 허용합니다(devices).',
+      avisoSecurityOpt:
+        '이 파일은 컨테이너 보호 기능을 끕니다(security_opt: unconfined, AppArmor 또는 seccomp).',
+      avisoIpcHost: '이 파일은 컴퓨터의 프로세스 간 메모리를 공유합니다(ipc: host).',
+      avisoUsernsHost:
+        '이 파일은 컴퓨터의 사용자를 그대로 사용합니다(userns_mode: host). 컨테이너가 사용자와 분리되지 않습니다.',
+      avisoBuildSsh: '빌드가 SSH 에이전트를 사용합니다(build.ssh). 사용자의 키를 쓸 수 있습니다.',
+      avisoBuildFuera:
+        '빌드가 프로젝트 폴더 밖의 파일을 사용합니다(build.context 또는 추가 컨텍스트).',
+      avisoArchivoFuera: '이 파일은 프로젝트 폴더 밖에 있는 env_file, 시크릿 또는 설정을 읽습니다.',
       bloqueadoProveedor:
         '이 파일은 provider를 선언합니다. Compose가 프로젝트 폴더의 프로그램을 이 컴퓨터에서 실행하게 되므로, 안전을 위해 여기에서는 시작하거나 중지할 수 없습니다.',
       explicacion:

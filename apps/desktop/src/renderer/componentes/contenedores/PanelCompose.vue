@@ -28,8 +28,17 @@ const estadoDe = (p: ProyectoCompose): EstadoCompose | undefined => tienda.estad
 const AVISOS = {
   socket: tc.avisoSocket,
   privilegiado: tc.avisoPrivilegiado,
+  montaje_fuera: tc.avisoMontajeFuera,
+  cap_add: tc.avisoCapAdd,
+  dispositivos: tc.avisoDispositivos,
+  security_opt: tc.avisoSecurityOpt,
   red_host: tc.avisoRedHost,
   pid_host: tc.avisoPidHost,
+  ipc_host: tc.avisoIpcHost,
+  userns_host: tc.avisoUsernsHost,
+  build_ssh: tc.avisoBuildSsh,
+  build_fuera: tc.avisoBuildFuera,
+  archivo_fuera: tc.avisoArchivoFuera,
 } as const;
 
 const avisosPedido = computed(() => {

@@ -7283,6 +7283,21 @@ export const es = {
   },
   contenedores: {
     compose: {
+      avisoMontajeFuera:
+        'El archivo monta una carpeta de su equipo que está fuera de la carpeta del proyecto: el contenedor podrá leer y cambiar esos archivos.',
+      avisoCapAdd:
+        'El archivo añade capacidades del sistema (cap_add): el contenedor tendrá permisos extra sobre su equipo.',
+      avisoDispositivos: 'El archivo da acceso a dispositivos de su equipo (devices).',
+      avisoSecurityOpt:
+        'El archivo desactiva protecciones del contenedor (security_opt: unconfined, AppArmor o seccomp).',
+      avisoIpcHost: 'El archivo comparte la memoria entre procesos de su equipo (ipc: host).',
+      avisoUsernsHost:
+        'El archivo usa los usuarios de su equipo (userns_mode: host): el contenedor no queda aislado de ellos.',
+      avisoBuildSsh: 'La construcción usa su agente SSH (build.ssh): podría usar sus claves.',
+      avisoBuildFuera:
+        'La construcción usa archivos de fuera de la carpeta del proyecto (build.context o contextos adicionales).',
+      avisoArchivoFuera:
+        'El archivo lee env_file, secretos o configuraciones que están fuera de la carpeta del proyecto.',
       bloqueadoProveedor:
         'Este archivo declara un proveedor (provider): Compose ejecutaría en su equipo un programa de la carpeta del proyecto. Por seguridad no se levanta ni se baja desde aquí.',
       explicacion:

@@ -786,7 +786,6 @@ export class Contenedores {
     carpeta: string;
     archivo: string;
     nombre: string;
-    avisos: AvisoCompose[];
   }> {
     if (typeof proyectoCrudo !== 'string' || !RE_ID_PROYECTO.test(proyectoCrudo)) {
       throw new ErrorWolf('contenedores.argumento_invalido', 'Proyecto no válido.', {
@@ -806,7 +805,6 @@ export class Contenedores {
       carpeta: f.carpeta,
       archivo: f.archivo,
       nombre: validarNombreProyectoCompose(nombreProyectoCompose(f.carpeta)),
-      avisos: f.avisos,
     };
   }
 
@@ -842,7 +840,7 @@ export class Contenedores {
         error: textoCorto(cfg.stderr || cfg.stdout, 300) || 'Compose no pudo leer el archivo.',
       };
     }
-    const revision = interpretarConfigCompose(cfg.stdout);
+    const revision = interpretarConfigCompose(cfg.stdout, r.carpeta);
     if (!revision) return { error: 'Compose devolvió una salida que no se pudo interpretar.' };
     return { revision };
   }
@@ -858,7 +856,7 @@ export class Contenedores {
       nombre: r.nombre,
       archivo: r.archivo,
       carpeta: r.carpeta,
-      avisos: r.avisos,
+      avisos: [],
       proveedor: false,
       composeDisponible: await this.composeDisponible(inv),
       servicios: [],
@@ -868,6 +866,7 @@ export class Contenedores {
     const cfg = await this.configCompose(inv, r);
     if ('error' in cfg) return { ...base, error: cfg.error };
     base.proveedor = cfg.revision.proveedores.length > 0;
+    base.avisos = cfg.revision.avisos;
     const delProyecto = (await this.lista(motor)).filter((c) => c.proyectoCompose === r.nombre);
     base.servicios = cfg.revision.servicios.map((nombre) => {
       const cs = delProyecto.filter((c) => c.servicioCompose === nombre);

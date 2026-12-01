@@ -4790,6 +4790,22 @@ export const nlExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      avisoMontajeFuera:
+        'Het bestand koppelt een map van uw computer die buiten de projectmap ligt: de container kan die bestanden lezen en wijzigen.',
+      avisoCapAdd:
+        'Het bestand voegt systeemrechten toe (cap_add): de container krijgt extra rechten op uw computer.',
+      avisoDispositivos: 'Het bestand geeft toegang tot apparaten van uw computer (devices).',
+      avisoSecurityOpt:
+        'Het bestand schakelt beveiligingen van de container uit (security_opt: unconfined, AppArmor of seccomp).',
+      avisoIpcHost: 'Het bestand deelt het geheugen tussen processen van uw computer (ipc: host).',
+      avisoUsernsHost:
+        'Het bestand gebruikt de gebruikers van uw computer (userns_mode: host): de container is er niet van afgeschermd.',
+      avisoBuildSsh:
+        'De build gebruikt uw SSH-agent (build.ssh): hij zou uw sleutels kunnen gebruiken.',
+      avisoBuildFuera:
+        'De build gebruikt bestanden van buiten de projectmap (build.context of extra contexten).',
+      avisoArchivoFuera:
+        'Het bestand leest env_file, geheimen of configs die buiten de projectmap liggen.',
       bloqueadoProveedor:
         'Dit bestand declareert een provider: Compose zou op uw computer een programma uit de projectmap uitvoeren. Om veiligheidsredenen kan het van hieruit niet worden gestart of gestopt.',
       explicacion:

@@ -4778,6 +4778,21 @@ export const plExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      avisoMontajeFuera:
+        'Plik montuje folder twojego komputera spoza folderu projektu: kontener będzie mógł odczytywać i zmieniać te pliki.',
+      avisoCapAdd:
+        'Plik dodaje uprawnienia systemowe (cap_add): kontener otrzyma dodatkowe uprawnienia na twoim komputerze.',
+      avisoDispositivos: 'Plik daje dostęp do urządzeń twojego komputera (devices).',
+      avisoSecurityOpt:
+        'Plik wyłącza zabezpieczenia kontenera (security_opt: unconfined, AppArmor lub seccomp).',
+      avisoIpcHost: 'Plik współdzieli pamięć międzyprocesową twojego komputera (ipc: host).',
+      avisoUsernsHost:
+        'Plik używa użytkowników twojego komputera (userns_mode: host): kontener nie jest od nich odizolowany.',
+      avisoBuildSsh: 'Budowanie używa twojego agenta SSH (build.ssh): może użyć twoich kluczy.',
+      avisoBuildFuera:
+        'Budowanie używa plików spoza folderu projektu (build.context lub dodatkowe konteksty).',
+      avisoArchivoFuera:
+        'Plik odczytuje env_file, sekrety lub konfiguracje spoza folderu projektu.',
       bloqueadoProveedor:
         'Ten plik deklaruje dostawcę (provider): Compose uruchomiłby na twoim komputerze program z folderu projektu. Ze względów bezpieczeństwa nie można go stąd uruchomić ani zatrzymać.',
       explicacion:

@@ -4675,6 +4675,22 @@ export const jaExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      avisoMontajeFuera:
+        'このファイルは、プロジェクトフォルダーの外にあるパソコンのフォルダーをマウントします。コンテナーはそれらのファイルを読み取り、変更できます。',
+      avisoCapAdd:
+        'このファイルはシステム機能を追加します（cap_add）。コンテナーはパソコンに対して追加の権限を持ちます。',
+      avisoDispositivos: 'このファイルはパソコンのデバイスへのアクセスを与えます（devices）。',
+      avisoSecurityOpt:
+        'このファイルはコンテナーの保護を無効にします（security_opt: unconfined、AppArmor、seccomp）。',
+      avisoIpcHost: 'このファイルはパソコンのプロセス間メモリを共有します（ipc: host）。',
+      avisoUsernsHost:
+        'このファイルはパソコンのユーザーを使用します（userns_mode: host）。コンテナーはそれらから隔離されません。',
+      avisoBuildSsh:
+        'ビルドは SSH エージェントを使用します（build.ssh）。鍵が使われる可能性があります。',
+      avisoBuildFuera:
+        'ビルドはプロジェクトフォルダーの外のファイルを使用します（build.context または追加コンテキスト）。',
+      avisoArchivoFuera:
+        'このファイルは、プロジェクトフォルダーの外にある env_file、シークレット、設定を読み込みます。',
       bloqueadoProveedor:
         'このファイルは provider を宣言しています。Compose がプロジェクトフォルダー内のプログラムをこのパソコンで実行してしまうため、安全のためここからは起動も停止もできません。',
       explicacion:

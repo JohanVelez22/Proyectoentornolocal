@@ -3,7 +3,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  analizarCompose,
   buscarArchivoCompose,
   interpretarConfigCompose,
   nombreProyectoCompose,
@@ -166,22 +165,159 @@ describe('compose: nombre y revisión del archivo', () => {
     }
   });
 
-  it('avisa del socket, de privileged y de la red o los procesos del anfitrión', () => {
-    const texto = [
-      'services:',
-      '  web:',
-      '    image: nginx',
-      '    # privileged: true',
-      '    volumes:',
-      '      - /var/run/docker.sock:/var/run/docker.sock',
-      '    privileged: true',
-      '    network_mode: "host"',
-      '    pid: host',
-    ].join('\n');
-    expect(analizarCompose(texto).sort()).toEqual(
-      ['pid_host', 'privilegiado', 'red_host', 'socket'].sort(),
-    );
-    expect(analizarCompose('services:\n  a:\n    image: x\n    # privileged: true\n')).toEqual([]);
+  describe('avisos a partir de `config --format json`', () => {
+    const carpeta = path.join(path.resolve(path.sep), 'sitios', 'tienda');
+    const revisar = (servicio: Record<string, unknown>, resto: Record<string, unknown> = {}) =>
+      interpretarConfigCompose(JSON.stringify({ services: { web: servicio }, ...resto }), carpeta)!
+        .avisos;
+    const bind = (source: string, target = '/x') => ({ type: 'bind', source, target });
+
+    it('un archivo sencillo no avisa de nada', () => {
+      expect(
+        revisar({
+          image: 'nginx',
+          ports: [{ target: 80, published: '8080' }],
+          volumes: [
+            bind(path.join(carpeta, 'datos')),
+            { type: 'volume', source: 'datos', target: '/d' },
+            bind(carpeta),
+          ],
+          build: { context: path.join(carpeta, 'app'), dockerfile: 'Dockerfile' },
+          env_file: [{ path: path.join(carpeta, '.env.web'), required: true }],
+        }),
+      ).toEqual([]);
+    });
+
+    it('avisa de privileged, cap_add, devices y security_opt', () => {
+      expect(revisar({ privileged: true })).toEqual(['privilegiado']);
+      expect(revisar({ privileged: false, cap_add: [] })).toEqual([]);
+      expect(revisar({ cap_add: ['SYS_ADMIN'] })).toEqual(['cap_add']);
+      expect(revisar({ devices: ['/dev/kvm:/dev/kvm'] })).toEqual(['dispositivos']);
+      for (const o of [
+        'seccomp=unconfined',
+        'apparmor:unconfined',
+        'apparmor=x',
+        'seccomp:p.json',
+      ]) {
+        expect(revisar({ security_opt: [o] })).toEqual(['security_opt']);
+      }
+      expect(revisar({ security_opt: ['no-new-privileges:true'] })).toEqual([]);
+    });
+
+    it('avisa de compartir red, procesos, IPC o usuarios con el equipo', () => {
+      expect(revisar({ network_mode: 'host' })).toEqual(['red_host']);
+      expect(revisar({ pid: 'host' })).toEqual(['pid_host']);
+      expect(revisar({ ipc: 'host' })).toEqual(['ipc_host']);
+      expect(revisar({ userns_mode: 'host' })).toEqual(['userns_host']);
+      expect(revisar({ network_mode: 'bridge', pid: 'service:x', ipc: 'shareable' })).toEqual([]);
+    });
+
+    it('avisa de los montajes del socket del motor, con cualquier ruta', () => {
+      for (const s of [
+        '/var/run/docker.sock',
+        '/run/user/1000/podman/podman.sock',
+        '//./pipe/docker_engine',
+        '\\\\.\\pipe\\docker_engine',
+      ]) {
+        expect(revisar({ volumes: [bind(s)] })).toContain('socket');
+      }
+      expect(revisar({ volumes: [{ type: 'npipe', source: 'x', target: 'y' }] })).toContain(
+        'socket',
+      );
+    });
+
+    it('avisa de cualquier montaje bind fuera de la carpeta del proyecto', () => {
+      const fuera = [
+        path.parse(carpeta).root,
+        path.dirname(carpeta),
+        path.join(os.homedir(), '.ssh'),
+        os.homedir(),
+        path.join(carpeta, '..', 'otro'),
+        '~/.ssh',
+        '~',
+        'C:\\Windows',
+        '/etc',
+      ];
+      for (const s of fuera) {
+        expect(revisar({ volumes: [bind(s)] }), s).toContain('montaje_fuera');
+      }
+      // Una carpeta de nombre parecido, o con puntos, no es «fuera».
+      expect(revisar({ volumes: [bind(path.join(carpeta, '..datos'))] })).toEqual([]);
+      expect(revisar({ volumes: [bind('./datos')] })).toEqual([]);
+      // Sintaxis corta, por si el archivo llega sin normalizar.
+      expect(revisar({ volumes: ['/etc:/x:ro'] })).toContain('montaje_fuera');
+      expect(revisar({ volumes: ['datos:/x', './web:/w'] })).toEqual([]);
+    });
+
+    it('un volumen con nombre que en realidad enlaza una carpeta de fuera también avisa', () => {
+      const v = (device: string) => ({
+        datos: { driver: 'local', driver_opts: { type: 'none', o: 'bind', device } },
+      });
+      expect(revisar({ image: 'x' }, { volumes: v('/etc') })).toEqual(['montaje_fuera']);
+      expect(revisar({ image: 'x' }, { volumes: v(path.join(carpeta, 'd')) })).toEqual([]);
+    });
+
+    it('avisa de ssh en la construcción y de contextos fuera del proyecto', () => {
+      expect(revisar({ build: { context: carpeta, ssh: { default: null } } })).toEqual([
+        'build_ssh',
+      ]);
+      expect(revisar({ build: { context: path.dirname(carpeta) } })).toEqual(['build_fuera']);
+      expect(revisar({ build: { context: 'https://example.com/r.git' } })).toEqual(['build_fuera']);
+      expect(
+        revisar({
+          build: { context: carpeta, additional_contexts: { lib: path.dirname(carpeta) } },
+        }),
+      ).toEqual(['build_fuera']);
+      expect(
+        revisar({
+          build: { context: carpeta, additional_contexts: ['lib=' + path.parse(carpeta).root] },
+        }),
+      ).toEqual(['build_fuera']);
+      expect(
+        revisar({
+          build: {
+            context: carpeta,
+            additional_contexts: { base: 'docker-image://alpine:3', otro: 'service:db' },
+          },
+        }),
+      ).toEqual([]);
+    });
+
+    it('avisa de env_file, secrets y configs que apuntan fuera del proyecto', () => {
+      const fuera = path.join(os.homedir(), '.aws', 'credentials');
+      expect(revisar({ env_file: [{ path: fuera, required: false }] })).toEqual(['archivo_fuera']);
+      expect(revisar({ env_file: [fuera] })).toEqual(['archivo_fuera']);
+      expect(revisar({ env_file: fuera })).toEqual(['archivo_fuera']);
+      expect(revisar({ image: 'x' }, { secrets: { s: { file: fuera } } })).toEqual([
+        'archivo_fuera',
+      ]);
+      expect(revisar({ image: 'x' }, { configs: { c: { file: fuera } } })).toEqual([
+        'archivo_fuera',
+      ]);
+      expect(
+        revisar(
+          { image: 'x' },
+          {
+            secrets: { s: { file: path.join(carpeta, 's.txt') } },
+            configs: { c: { content: 'x' } },
+          },
+        ),
+      ).toEqual([]);
+    });
+
+    it('junta los avisos de todos los servicios sin repetirlos, en un orden estable', () => {
+      const salida = JSON.stringify({
+        services: {
+          a: { privileged: true, network_mode: 'host' },
+          b: { privileged: true, cap_add: ['ALL'] },
+        },
+      });
+      expect(interpretarConfigCompose(salida, carpeta)!.avisos).toEqual([
+        'privilegiado',
+        'cap_add',
+        'red_host',
+      ]);
+    });
   });
 
   it('lee servicios y proveedores de `config --format json` y descarta lo raro', () => {
@@ -193,12 +329,13 @@ describe('compose: nombre y revisión del archivo', () => {
         db: null,
       },
     });
-    expect(interpretarConfigCompose(salida)).toEqual({
+    expect(interpretarConfigCompose(salida, path.resolve('/p'))).toEqual({
       servicios: ['web', 'cache.1', 'db'],
       proveedores: ['cache.1'],
+      avisos: [],
     });
     for (const mala of ['', 'no es json', '[]', '{}', '{"services":[]}', '{"services":3}']) {
-      expect(interpretarConfigCompose(mala)).toBeNull();
+      expect(interpretarConfigCompose(mala, path.resolve('/p'))).toBeNull();
     }
   });
 });
@@ -214,14 +351,13 @@ describe('buscarArchivoCompose', () => {
     for (const d of temporales.splice(0)) await rm(d, { recursive: true, force: true });
   });
 
-  it('prefiere compose.yaml y devuelve rutas absolutas con los avisos del archivo', async () => {
+  it('prefiere compose.yaml y devuelve rutas absolutas ', async () => {
     const d = await carpeta();
     await writeFile(path.join(d, 'docker-compose.yml'), 'services: {}\n');
     await writeFile(path.join(d, 'compose.yaml'), 'services:\n  a:\n    privileged: true\n');
     const r = await buscarArchivoCompose(d);
     expect(r?.archivo.endsWith('compose.yaml')).toBe(true);
     expect(path.isAbsolute(r!.archivo)).toBe(true);
-    expect(r?.avisos).toEqual(['privilegiado']);
   });
 
   it('sin archivo, con carpeta relativa o con un archivo gigante no hay compose', async () => {

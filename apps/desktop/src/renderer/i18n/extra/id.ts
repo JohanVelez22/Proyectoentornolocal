@@ -4661,6 +4661,21 @@ export const idExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      avisoMontajeFuera:
+        'Berkas ini memasang folder komputer Anda yang berada di luar folder proyek: kontainer dapat membaca dan mengubah berkas tersebut.',
+      avisoCapAdd:
+        'Berkas ini menambahkan kemampuan sistem (cap_add): kontainer akan memiliki izin tambahan atas komputer Anda.',
+      avisoDispositivos: 'Berkas ini memberi akses ke perangkat komputer Anda (devices).',
+      avisoSecurityOpt:
+        'Berkas ini mematikan perlindungan kontainer (security_opt: unconfined, AppArmor, atau seccomp).',
+      avisoIpcHost: 'Berkas ini berbagi memori antarproses komputer Anda (ipc: host).',
+      avisoUsernsHost:
+        'Berkas ini memakai pengguna komputer Anda (userns_mode: host): kontainer tidak terisolasi dari mereka.',
+      avisoBuildSsh: 'Proses build memakai agen SSH Anda (build.ssh): kunci Anda bisa dipakai.',
+      avisoBuildFuera:
+        'Proses build memakai berkas dari luar folder proyek (build.context atau konteks tambahan).',
+      avisoArchivoFuera:
+        'Berkas ini membaca env_file, rahasia, atau konfigurasi yang berada di luar folder proyek.',
       bloqueadoProveedor:
         'Berkas ini mendeklarasikan provider: Compose akan menjalankan program dari folder proyek di komputer Anda. Demi keamanan, proyek tidak dapat dijalankan atau dihentikan dari sini.',
       explicacion:

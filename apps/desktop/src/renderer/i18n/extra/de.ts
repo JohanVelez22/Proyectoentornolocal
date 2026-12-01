@@ -4847,6 +4847,22 @@ export const deExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      avisoMontajeFuera:
+        'Die Datei bindet einen Ordner Ihres Rechners ein, der außerhalb des Projektordners liegt: Der Container kann diese Dateien lesen und ändern.',
+      avisoCapAdd:
+        'Die Datei fügt Systemfähigkeiten hinzu (cap_add): Der Container erhält zusätzliche Rechte auf Ihrem Rechner.',
+      avisoDispositivos: 'Die Datei gibt Zugriff auf Geräte Ihres Rechners (devices).',
+      avisoSecurityOpt:
+        'Die Datei schaltet Schutzmaßnahmen des Containers ab (security_opt: unconfined, AppArmor oder seccomp).',
+      avisoIpcHost: 'Die Datei teilt den Speicher zwischen Prozessen Ihres Rechners (ipc: host).',
+      avisoUsernsHost:
+        'Die Datei verwendet die Benutzer Ihres Rechners (userns_mode: host): Der Container ist davon nicht isoliert.',
+      avisoBuildSsh:
+        'Der Build verwendet Ihren SSH-Agenten (build.ssh): Er könnte Ihre Schlüssel nutzen.',
+      avisoBuildFuera:
+        'Der Build verwendet Dateien außerhalb des Projektordners (build.context oder zusätzliche Kontexte).',
+      avisoArchivoFuera:
+        'Die Datei liest env_file, Secrets oder Configs, die außerhalb des Projektordners liegen.',
       bloqueadoProveedor:
         'Diese Datei deklariert einen Provider: Compose würde auf Ihrem Rechner ein Programm aus dem Projektordner ausführen. Aus Sicherheitsgründen kann sie von hier aus weder gestartet noch beendet werden.',
       explicacion:

@@ -4754,6 +4754,22 @@ export const itExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      avisoMontajeFuera:
+        'Il file monta una cartella del suo computer che si trova fuori dalla cartella del progetto: il contenitore potrà leggere e modificare quei file.',
+      avisoCapAdd:
+        'Il file aggiunge capacità di sistema (cap_add): il contenitore avrà permessi extra sul suo computer.',
+      avisoDispositivos: 'Il file dà accesso a dispositivi del suo computer (devices).',
+      avisoSecurityOpt:
+        'Il file disattiva protezioni del contenitore (security_opt: unconfined, AppArmor o seccomp).',
+      avisoIpcHost: 'Il file condivide la memoria tra processi del suo computer (ipc: host).',
+      avisoUsernsHost:
+        'Il file usa gli utenti del suo computer (userns_mode: host): il contenitore non ne è isolato.',
+      avisoBuildSsh:
+        'La costruzione usa il suo agente SSH (build.ssh): potrebbe usare le sue chiavi.',
+      avisoBuildFuera:
+        'La costruzione usa file esterni alla cartella del progetto (build.context o contesti aggiuntivi).',
+      avisoArchivoFuera:
+        'Il file legge env_file, segreti o configurazioni che si trovano fuori dalla cartella del progetto.',
       bloqueadoProveedor:
         'Questo file dichiara un provider: Compose eseguirebbe sul suo computer un programma della cartella del progetto. Per sicurezza non può essere avviato né fermato da qui.',
       explicacion:
