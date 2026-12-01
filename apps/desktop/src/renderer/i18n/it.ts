@@ -5297,6 +5297,10 @@ export const it: TextosParciales = {
       "Questa CA può firmare qualsiasi sito web; la importi solo se è la sua e confronti l'impronta.",
     motivos: {
       procesos_quitados: 'I suoi processi (comandi di un altro computer) non sono stati importati.',
+      subdominios_quitados:
+        'I suoi sottodomini non viaggiano in un profilo: li riattivi nella sua scheda (Le verrà chiesto di confermare il file hosts).',
+      bajo_demanda_quitado:
+        'Il suo avvio su richiesta non viaggia in un profilo: lo configuri di nuovo nella sua scheda.',
       tareas_quitadas:
         'Le sue attività pianificate (comandi di un altro computer) non sono state importate. Le ricrei o le adotti da wolfcore.yml.',
       tunel_con_nombre: 'Il suo tunnel con nome non viene trasferito: torna al tunnel rapido.',

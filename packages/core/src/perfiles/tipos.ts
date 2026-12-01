@@ -162,6 +162,8 @@ export interface OpcionesExportarPerfil {
 export const MOTIVOS_PERFIL = [
   'procesos_quitados',
   'tareas_quitadas',
+  'subdominios_quitados',
+  'bajo_demanda_quitado',
   'tunel_con_nombre',
   'php_ini',
   'xdebug',

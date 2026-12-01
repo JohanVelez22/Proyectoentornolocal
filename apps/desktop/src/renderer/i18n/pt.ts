@@ -9544,6 +9544,10 @@ export const pt: Textos = {
       'Esta CA pode assinar qualquer site; importe-a somente se for sua, compare a impressão digital.',
     motivos: {
       procesos_quitados: 'Os seus processos (comandos de outro computador) não foram importados.',
+      subdominios_quitados:
+        'Os subdomínios não viajam num perfil: ative-os de novo no cartão (será pedida a confirmação do arquivo hosts).',
+      bajo_demanda_quitado:
+        'O início sob demanda não viaja num perfil: configure-o de novo no cartão.',
       tareas_quitadas:
         'As suas tarefas agendadas (comandos de outro computador) não foram importadas. Crie-as de novo ou adote-as a partir do wolfcore.yml.',
       tunel_con_nombre: 'O seu túnel com nome não viaja: volta ao túnel rápido.',

@@ -284,6 +284,16 @@ export function sitioImportado(bruto: unknown): SitioImportado {
   delete s.lan;
   delete s.ftp;
   delete s.capturaDumps;
+  // Los subdominios escriben en hosts (solo con la confirmación de este usuario, con sus líneas a
+  // la vista) y el arranque bajo demanda enciende y apaga servicios: no viajan en un perfil (G3c).
+  if (s.subdominios?.comodin || (s.subdominios?.lista.length ?? 0) > 0) {
+    motivos.push('subdominios_quitados');
+  }
+  delete s.subdominios;
+  if (s.bajoDemanda?.alAbrir || (s.bajoDemanda?.apagarTrasMin ?? null) !== null) {
+    motivos.push('bajo_demanda_quitado');
+  }
+  delete s.bajoDemanda;
   if (s.tunel?.proveedor === 'cloudflare-nombre') {
     delete s.tunel;
     motivos.push('tunel_con_nombre');

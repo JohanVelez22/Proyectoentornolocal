@@ -4859,6 +4859,9 @@ export const zh: TextosParciales = {
     caSinRestricciones: '此 CA 可为任意网站签发证书；仅当它确属您本人时方可导入，请务必比对指纹。',
     motivos: {
       procesos_quitados: '您的进程（来自另一台设备的命令）未导入。',
+      subdominios_quitados:
+        '子域名不会随配置文件迁移：请在其卡片中重新启用（将要求确认 hosts 文件）。',
+      bajo_demanda_quitado: '按需启动不会随配置文件迁移：请在其卡片中重新设置。',
       tareas_quitadas:
         '您的定时任务（来自另一台设备的命令）未导入。请重新创建，或从 wolfcore.yml 采纳。',
       tunel_con_nombre: '命名隧道不会随配置迁移：已恢复为快速隧道。',

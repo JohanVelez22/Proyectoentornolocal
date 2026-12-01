@@ -1210,6 +1210,62 @@ describe('importarPerfil: todo lo que llega es importado', () => {
     expect(r.motivos).toContain('tareas_quitadas');
   });
 
+  it('G3c: subdominios y arranque bajo demanda no viajan en un perfil (con su motivo)', () => {
+    const r = sitioImportado({
+      id: 'x',
+      nombre: 'X',
+      dominio: 'x.test',
+      carpeta: '/proyectos/x',
+      tipo: 'estatico',
+      subdominios: { comodin: true, lista: ['api'] },
+      bajoDemanda: { alAbrir: true, apagarTrasMin: 30 },
+    });
+    expect(r.sitio!.subdominios).toBeUndefined();
+    expect(r.sitio!.bajoDemanda).toBeUndefined();
+    expect(r.motivos).toEqual(
+      expect.arrayContaining(['subdominios_quitados', 'bajo_demanda_quitado']),
+    );
+    const limpio = sitioImportado({
+      id: 'y',
+      nombre: 'Y',
+      dominio: 'y.test',
+      carpeta: '/y',
+      tipo: 'estatico',
+    });
+    expect(limpio.motivos).not.toContain('subdominios_quitados');
+  });
+
+  it('G3c: un sitio del perfil cuyo alias es un subdominio concreto de otro sitio se omite', async () => {
+    const cfg = JSON.parse(await readFile(origen.config(), 'utf8')) as {
+      sitios: { id: string; alias: string[] }[];
+    };
+    cfg.sitios.find((s) => s.id === 'blog')!.alias = ['api.otro.test'];
+    await escribir(origen.config(), JSON.stringify(cfg));
+    const archivo = await exportar();
+    await escribir(
+      destino.config(),
+      JSON.stringify(
+        ConfigSchema.parse({
+          sitios: [
+            SitioSchema.parse({
+              nombre: 'Otro',
+              tipo: 'estatico',
+              id: 'otro',
+              dominio: 'otro.test',
+              carpeta: path.join(dir, 'otro'),
+              subdominios: { comodin: true, lista: ['api'] },
+            }),
+          ],
+        }),
+      ),
+    );
+    const r = await importar(archivo, deps(destino));
+    expect(r.sitios.find((s) => s.id === 'blog')).toMatchObject({
+      estado: 'omitido',
+      motivos: ['dominio_en_uso'],
+    });
+  });
+
   it('un manifiesto que trae tareas se rechaza (las tareas no viajan)', async () => {
     const { ManifiestoPerfilSchema } = await import('../src/perfiles/manifiesto');
     const r = ManifiestoPerfilSchema.shape.tareas.safeParse([{ id: 'x' }]);

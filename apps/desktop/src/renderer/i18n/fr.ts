@@ -9777,6 +9777,10 @@ export const fr: Textos = {
       "Cette CA peut signer n'importe quel site web ; importez-la uniquement si c'est la vôtre, comparez l'empreinte.",
     motivos: {
       procesos_quitados: "Ses processus (commandes d'un autre ordinateur) n'ont pas été importés.",
+      subdominios_quitados:
+        'Ses sous-domaines ne voyagent pas dans un profil : réactivez-les sur sa carte (la modification du fichier hosts vous sera demandée).',
+      bajo_demanda_quitado:
+        'Son démarrage à la demande ne voyage pas dans un profil : configurez-le à nouveau sur sa carte.',
       tareas_quitadas:
         "Ses tâches planifiées (commandes d'un autre ordinateur) n'ont pas été importées. Recréez-les ou adoptez-les depuis wolfcore.yml.",
       tunel_con_nombre: 'Son tunnel nommé ne voyage pas : il revient au tunnel rapide.',

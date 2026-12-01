@@ -9535,6 +9535,10 @@ export const es = {
       'Esta CA puede firmar cualquier sitio web; impórtela solo si es la suya, compare la huella.',
     motivos: {
       procesos_quitados: 'Sus procesos (comandos de otro equipo) no se importaron.',
+      subdominios_quitados:
+        'Sus subdominios no viajan en un perfil: vuelva a activarlos en su tarjeta (se le pedirá confirmar el archivo hosts).',
+      bajo_demanda_quitado:
+        'Su arranque bajo demanda no viaja en un perfil: vuelva a configurarlo en su tarjeta.',
       tareas_quitadas:
         'Sus tareas programadas (comandos de otro equipo) no se importaron. Vuelva a crearlas o adóptelas desde wolfcore.yml.',
       tunel_con_nombre: 'Su túnel con nombre no viaja: vuelve al túnel rápido.',

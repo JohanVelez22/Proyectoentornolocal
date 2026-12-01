@@ -9495,6 +9495,10 @@ export const en: Textos = {
       'This CA can sign any website; import it only if it is yours, compare the fingerprint.',
     motivos: {
       procesos_quitados: 'Its processes (commands from another computer) were not imported.',
+      subdominios_quitados:
+        'Its subdomains do not travel in a profile: turn them on again on its card (you will be asked to confirm the hosts file).',
+      bajo_demanda_quitado:
+        'Its on-demand start does not travel in a profile: set it up again on its card.',
       tareas_quitadas:
         'Its scheduled tasks (commands from another computer) were not imported. Create them again or adopt them from wolfcore.yml.',
       tunel_con_nombre: 'Its named tunnel does not travel: it goes back to the quick tunnel.',

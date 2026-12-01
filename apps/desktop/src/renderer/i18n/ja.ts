@@ -5234,6 +5234,10 @@ export const ja: TextosParciales = {
       'この CA はあらゆるサイトに署名できます。ご自身の CA の場合のみ、フィンガープリントを照合してインポートしてください。',
     motivos: {
       procesos_quitados: 'プロセス（別PCのコマンド）はインポートしませんでした。',
+      subdominios_quitados:
+        'サブドメインはプロファイルに含まれません。カードで再度有効にしてください（hosts ファイルの確認を求められます）。',
+      bajo_demanda_quitado:
+        'オンデマンド起動はプロファイルに含まれません。カードで再度設定してください。',
       tareas_quitadas:
         'スケジュールタスク（別PCのコマンド）はインポートしませんでした。再作成するか wolfcore.yml から取り込んでください。',
       tunel_con_nombre: '名前付きトンネルは移行されないためクイックトンネルに戻りました。',

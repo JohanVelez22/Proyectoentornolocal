@@ -5264,6 +5264,10 @@ export const id: TextosParciales = {
       'CA ini dapat menandatangani situs web mana pun; impor hanya jika milik Anda, bandingkan hash-nya.',
     motivos: {
       procesos_quitados: 'Prosesnya (perintah dari komputer lain) tidak diimpor.',
+      subdominios_quitados:
+        'Subdomainnya tidak ikut dalam profil: aktifkan lagi di kartunya (Anda akan diminta mengonfirmasi berkas hosts).',
+      bajo_demanda_quitado:
+        'Mulai sesuai permintaan tidak ikut dalam profil: atur lagi di kartunya.',
       tareas_quitadas:
         'Tugas terjadwalnya (perintah dari komputer lain) tidak diimpor. Buat ulang atau adopsi dari wolfcore.yml.',
       tunel_con_nombre: 'Terowongan bernama tidak ikut: kembali ke terowongan cepat.',

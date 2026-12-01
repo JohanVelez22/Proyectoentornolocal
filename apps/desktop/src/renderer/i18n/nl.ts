@@ -5363,6 +5363,10 @@ export const nl: TextosParciales = {
     motivos: {
       procesos_quitados:
         'Uw processen (opdrachten van een andere computer) zijn niet geïmporteerd.',
+      subdominios_quitados:
+        'De subdomeinen gaan niet mee in een profiel: zet ze opnieuw aan op de kaart (u moet het hosts-bestand bevestigen).',
+      bajo_demanda_quitado:
+        'De start op aanvraag gaat niet mee in een profiel: stel hem opnieuw in op de kaart.',
       tareas_quitadas:
         'Uw geplande taken (opdrachten van een andere computer) zijn niet geïmporteerd. Maak ze opnieuw aan of neem ze over uit wolfcore.yml.',
       tunel_con_nombre:

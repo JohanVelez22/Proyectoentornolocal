@@ -5204,6 +5204,9 @@ export const tr: TextosParciales = {
       'Bu CA herhangi bir web sitesini imzalayabilir; yalnızca size aitse içe aktarın, özeti karşılaştırın.',
     motivos: {
       procesos_quitados: 'İşlemleri (başka bir bilgisayardan komutlar) içe aktarılmadı.',
+      subdominios_quitados:
+        'Alt alan adları profille taşınmaz: kartından yeniden açın (hosts dosyasını onaylamanız istenecek).',
+      bajo_demanda_quitado: 'İsteğe bağlı başlatma profille taşınmaz: kartından yeniden ayarlayın.',
       tareas_quitadas:
         'Zamanlanmış görevleri (başka bir bilgisayardan komutlar) içe aktarılmadı. Yeniden oluşturun veya wolfcore.yml dosyasından alın.',
       tunel_con_nombre: 'Adlandırılmış tüneli taşınmaz: hızlı tünele döner.',

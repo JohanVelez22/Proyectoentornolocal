@@ -5210,6 +5210,10 @@ export const ko: TextosParciales = {
       '이 CA는 모든 웹사이트의 인증서에 서명할 수 있습니다. 반드시 본인의 CA인 경우에만 지문을 비교한 뒤 가져오십시오.',
     motivos: {
       procesos_quitados: '프로세스(다른 컴퓨터의 명령)는 가져오지 않았습니다.',
+      subdominios_quitados:
+        '하위 도메인은 프로필에 포함되지 않습니다. 카드에서 다시 켜세요(hosts 파일 확인을 요청합니다).',
+      bajo_demanda_quitado:
+        '필요할 때 시작 설정은 프로필에 포함되지 않습니다. 카드에서 다시 설정하세요.',
       tareas_quitadas:
         '예약 작업(다른 컴퓨터의 명령)은 가져오지 않았습니다. 다시 생성하거나 wolfcore.yml에서 적용하십시오.',
       tunel_con_nombre: '이름이 지정된 터널은 옮겨지지 않아 빠른 터널로 전환됩니다.',

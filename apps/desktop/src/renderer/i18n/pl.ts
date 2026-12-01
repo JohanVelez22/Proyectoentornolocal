@@ -5371,6 +5371,10 @@ export const pl: TextosParciales = {
       'Ten CA może podpisywać dowolną witrynę internetową; należy go zaimportować wyłącznie jeśli jest własny i po porównaniu skrótu.',
     motivos: {
       procesos_quitados: 'Procesy (polecenia z innego komputera) nie zostały zaimportowane.',
+      subdominios_quitados:
+        'Subdomeny nie są przenoszone w profilu: proszę włączyć je ponownie na karcie (trzeba będzie potwierdzić plik hosts).',
+      bajo_demanda_quitado:
+        'Uruchamianie na żądanie nie jest przenoszone w profilu: proszę skonfigurować je ponownie na karcie.',
       tareas_quitadas:
         'Zaplanowane zadania (polecenia z innego komputera) nie zostały zaimportowane. Należy je utworzyć ponownie lub przejąć z pliku wolfcore.yml.',
       tunel_con_nombre: 'Tunel nazwany nie jest przenoszony: przywrócono szybki tunel.',

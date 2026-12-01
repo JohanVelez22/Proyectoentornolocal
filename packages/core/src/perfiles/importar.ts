@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createWriteStream, existsSync } from 'node:fs';
+import { dominiosHostsSitio } from '../sitios/subdominios';
 import {
   cp,
   lstat,
@@ -454,9 +455,9 @@ async function planificar(
     ) {
       omitido = 'ruta_protegida';
     } else if (
-      [s.dominio, ...s.alias].some((dom) =>
-        otros.some((x) => x.dominio === dom || x.alias.includes(dom)),
-      )
+      // En las dos direcciones también con los subdominios concretos (G3c): uno de otro sitio ya
+      // tiene su línea en hosts, y uno del perfil (si viajara) no puede quitarle el nombre a otro.
+      dominiosHostsSitio(s).some((dom) => otros.some((x) => dominiosHostsSitio(x).includes(dom)))
     ) {
       omitido = 'dominio_en_uso';
     }

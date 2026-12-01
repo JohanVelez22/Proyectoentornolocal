@@ -5391,6 +5391,10 @@ export const de: TextosParciales = {
       'Diese CA kann jede beliebige Website signieren; importieren Sie sie nur, wenn es Ihre eigene ist, und vergleichen Sie den Fingerabdruck.',
     motivos: {
       procesos_quitados: 'Ihre Prozesse (Befehle eines anderen Computers) wurden nicht importiert.',
+      subdominios_quitados:
+        'Seine Subdomains werden nicht mit einem Profil übertragen: Aktivieren Sie sie auf seiner Karte erneut (die hosts-Datei muss bestätigt werden).',
+      bajo_demanda_quitado:
+        'Sein Start bei Bedarf wird nicht mit einem Profil übertragen: Richten Sie ihn auf seiner Karte erneut ein.',
       tareas_quitadas:
         'Ihre geplanten Aufgaben (Befehle eines anderen Computers) wurden nicht importiert. Erstellen Sie sie neu oder übernehmen Sie sie aus wolfcore.yml.',
       tunel_con_nombre:
