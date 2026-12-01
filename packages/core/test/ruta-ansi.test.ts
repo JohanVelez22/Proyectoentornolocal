@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  paginaAnsiDelSistema,
-  paginaDeSalidaReg,
-  rutaRepresentableEnAnsi,
-} from '../src/herramientas/rutaAnsi';
+import { rutaRepresentableEnAnsi } from '../src/herramientas/rutaAnsi';
+import { paginaAnsiDelSistema, paginaDeSalidaReg } from '../src/plataforma/paginaAnsiWin';
 import { prepararTextoVoz } from '../src/herramientas/vozSherpa';
 import type { Ejecutor } from '../src/plataforma/tipos';
 

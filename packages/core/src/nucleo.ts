@@ -178,7 +178,7 @@ export { LIMITE_ENV_BYTES } from './bd/baseProyecto';
 import { nombreEjecutable, rutaDentroDe } from './plataforma/sistema';
 import type { Ejecutor, Plataforma } from './plataforma/tipos';
 import { ejecutorPorDefecto, PlataformaWindows } from './plataforma/win';
-import { paginaAnsiDelSistema } from './herramientas/rutaAnsi';
+import { paginaAnsiDelSistema } from './plataforma/paginaAnsiWin';
 import { Supervisor } from './procesos/supervisor';
 import { claveMayorMenor, Rutas } from './rutas';
 import { Mailpit } from './servicios/mailpit';
