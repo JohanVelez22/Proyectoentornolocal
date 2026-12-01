@@ -120,6 +120,7 @@ afterEach(() => {
 
 function montar(estado: EstadoChat | null, inicial: SeleccionModeloIa = SELECCION_AUTO) {
   const sel = ref<SeleccionModeloIa>(inicial);
+  const inst = ref<unknown>(null);
   const el = document.createElement('div');
   document.body.appendChild(el);
   (window as unknown as { entorno: unknown }).entorno = {
@@ -128,6 +129,7 @@ function montar(estado: EstadoChat | null, inicial: SeleccionModeloIa = SELECCIO
   const app = createApp({
     render: () =>
       h(SelectorModeloIa, {
+        ref: inst,
         estado,
         modelValue: sel.value,
         'onUpdate:modelValue': (v: SeleccionModeloIa) => (sel.value = v),
@@ -135,17 +137,25 @@ function montar(estado: EstadoChat | null, inicial: SeleccionModeloIa = SELECCIO
   });
   app.mount(el);
   montados.push({ app, el });
-  return { el, sel };
+  return {
+    el,
+    sel,
+    opciones: () => (inst.value as unknown as { opciones: OpcionSel[] }).opciones,
+    elegir: (v: string) => (inst.value as unknown as { elegir(v: string): void }).elegir(v),
+  };
 }
+
+type OpcionSel = { label?: string; value?: string; type?: string; children?: OpcionSel[] };
+const gruposDe = (o: OpcionSel[]): string[] =>
+  o.filter((x) => x.type === 'group').map((x) => x.label ?? '');
+const planasDe = (o: OpcionSel[]): OpcionSel[] =>
+  o.flatMap((x) => (x.type === 'group' ? (x.children ?? []) : [x]));
 
 describe('SelectorModeloIa con el estado del Chat', () => {
   it('añade el grupo de combos y marca nube y visión donde corresponde', async () => {
-    const { el } = montar(ESTADO);
-    const grupos = [...el.querySelectorAll('optgroup')].map((g) => g.label);
-    expect(grupos).toHaveLength(3);
-    const opciones = [...el.querySelectorAll('option')].map((o) =>
-      o.textContent?.replace(/\s+/g, ' ').trim(),
-    );
+    const { opciones: ops } = montar(ESTADO);
+    expect(gruposDe(ops())).toHaveLength(3);
+    const opciones = planasDe(ops()).map((o) => o.label?.replace(/\s+/g, ' ').trim());
     const openai = opciones.find((t) => t?.startsWith('OpenAI'))!;
     expect(openai).toMatch(/Nube|Cloud/);
     expect(openai).toMatch(/visión|vision/i);
@@ -160,10 +170,8 @@ describe('SelectorModeloIa con el estado del Chat', () => {
   });
 
   it('elegir un combo emite la selección y el texto de uso dice que es nube', async () => {
-    const { el, sel } = montar(ESTADO);
-    const s = el.querySelector('select')!;
-    s.value = 'combo:rapido';
-    s.dispatchEvent(new Event('change', { bubbles: true }));
+    const { el, sel, elegir } = montar(ESTADO);
+    elegir('combo:rapido');
     await nextTick();
     expect(sel.value).toEqual({ tipo: 'combo', id: 'rapido' });
     expect(el.querySelector('[data-testid="selector-modelo-uso"]')?.textContent).toMatch(
@@ -172,7 +180,7 @@ describe('SelectorModeloIa con el estado del Chat', () => {
   });
 
   it('sin combos (el estado de Zen-Pas) no aparece el grupo', () => {
-    const { el } = montar({ ...ESTADO, combos: [] });
-    expect(el.querySelectorAll('optgroup')).toHaveLength(2);
+    const { opciones } = montar({ ...ESTADO, combos: [] });
+    expect(gruposDe(opciones())).toHaveLength(2);
   });
 });

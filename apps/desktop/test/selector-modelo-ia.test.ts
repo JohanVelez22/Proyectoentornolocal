@@ -129,12 +129,14 @@ afterEach(() => {
 
 function montar(estado: EstadoLobo | null, inicial: SeleccionModeloIa = SELECCION_AUTO) {
   const sel = ref<SeleccionModeloIa>(inicial);
+  const inst = ref<unknown>(null);
   const eventos = { buscar: vi.fn(), irALocal: vi.fn() };
   const el = document.createElement('div');
   document.body.appendChild(el);
   const app = createApp({
     render: () =>
       h(SelectorModeloIa, {
+        ref: inst,
         estado,
         modelValue: sel.value,
         'onUpdate:modelValue': (v: SeleccionModeloIa) => (sel.value = v),
@@ -144,15 +146,29 @@ function montar(estado: EstadoLobo | null, inicial: SeleccionModeloIa = SELECCIO
   });
   app.mount(el);
   montados.push({ app, el });
-  return { el, sel, eventos };
+  return {
+    el,
+    sel,
+    eventos,
+    opciones: () => (inst.value as unknown as { opciones: OpcionSel[] }).opciones,
+    elegir: (v: string) => (inst.value as unknown as { elegir(v: string): void }).elegir(v),
+  };
 }
+
+type OpcionSel = { label?: string; value?: string; type?: string; children?: OpcionSel[] };
+const gruposDe = (o: OpcionSel[]): string[] =>
+  o.filter((x) => x.type === 'group').map((x) => x.label ?? '');
+const planasDe = (o: OpcionSel[]): OpcionSel[] =>
+  o.flatMap((x) => (x.type === 'group' ? (x.children ?? []) : [x]));
 
 describe('componente SelectorModeloIa', () => {
   it('lista Automático, los modelos locales y los proveedores con «Nube» marcada', async () => {
-    const { el } = montar(ESTADO);
-    const grupos = [...el.querySelectorAll('optgroup')].map((g) => g.label);
-    expect(grupos).toHaveLength(2);
-    const textos = [...el.querySelectorAll('option')].map((o) => o.textContent?.trim());
+    const { el, opciones } = montar(ESTADO);
+    // G2i: el desplegable de Naive UI (con grupos), no un <select> nativo del sistema.
+    expect(el.querySelector('select')).toBeNull();
+    expect(el.querySelector('.n-select')).not.toBeNull();
+    expect(gruposDe(opciones())).toHaveLength(2);
+    const textos = planasDe(opciones()).map((o) => o.label?.trim());
     expect(textos.some((t) => t?.includes('llama3.2:latest') && t.includes('Ollama'))).toBe(true);
     expect(textos.some((t) => t?.includes('qwen2.5-7b-instruct') && t.includes('LM Studio'))).toBe(
       true,
@@ -165,10 +181,8 @@ describe('componente SelectorModeloIa', () => {
   });
 
   it('elegir una opción emite la selección; recuerda la elegida', async () => {
-    const { el, sel } = montar(ESTADO);
-    const s = el.querySelector('select')!;
-    s.value = 'local:lmstudio:qwen2.5-7b-instruct';
-    s.dispatchEvent(new Event('change', { bubbles: true }));
+    const { sel, elegir } = montar(ESTADO);
+    elegir('local:lmstudio:qwen2.5-7b-instruct');
     await nextTick();
     expect(sel.value).toEqual({ tipo: 'local', motor: 'lmstudio', modelo: 'qwen2.5-7b-instruct' });
   });
@@ -250,19 +264,19 @@ describe('SelectorModeloIa con etiquetas del equipo (G2l)', () => {
       },
     };
     try {
-      const { el } = montar(ESTADO);
+      const { opciones } = montar(ESTADO);
       await nextTick();
       await new Promise((r) => setTimeout(r, 0));
       await nextTick();
-      const opcion = [...el.querySelectorAll('option')]
-        .map((o) => o.textContent ?? '')
+      const opcion = planasDe(opciones())
+        .map((o) => o.label ?? '')
         .find((t) => t.includes('llama3.2:latest'));
       expect(opcion).toContain('Liviano');
       expect(opcion).toContain('Herramientas');
       expect(opcion).toContain('Contexto largo');
       // El modelo sin datos queda sin etiqueta.
-      const otra = [...el.querySelectorAll('option')]
-        .map((o) => o.textContent ?? '')
+      const otra = planasDe(opciones())
+        .map((o) => o.label ?? '')
         .find((t) => t.includes('qwen2.5-7b-instruct'));
       expect(otra).not.toContain('Liviano');
     } finally {

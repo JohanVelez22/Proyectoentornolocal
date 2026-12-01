@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import type { SelectGroupOption, SelectOption } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import { api } from '../api';
 import { textos } from '../i18n';
+import Desplegable from './Desplegable.vue';
 import {
   leerOpcion,
   usoDelModelo,
@@ -86,52 +88,68 @@ const textoUso = computed(() => {
   return t.usando.replace('{modelo}', quien).replace('{donde}', u.local ? t.local : t.nube);
 });
 
-function alElegir(e: Event): void {
-  emit('update:modelValue', leerOpcion((e.target as HTMLSelectElement).value));
+function alElegir(valor: string): void {
+  emit('update:modelValue', leerOpcion(valor));
 }
+
+/** Las opciones del desplegable, en grupos: en este equipo, nube y combos (cada modelo con su nombre exacto). */
+const opciones = computed<(SelectOption | SelectGroupOption)[]>(() => {
+  const lista: (SelectOption | SelectGroupOption)[] = [{ label: t.automatico, value: 'auto' }];
+  const enEquipo: SelectOption[] = [
+    ...locales.value.map((l) => ({
+      label: `${l.modelo} · ${l.motor === 'ollama' ? 'Ollama' : 'LM Studio'}${textoMarca(l.modelo)}`,
+      value: valorOpcion({ tipo: 'local', motor: l.motor, modelo: l.modelo }),
+    })),
+    ...propios.value.map((p) => ({
+      label: `${p.nombre}${p.modelo ? ` · ${p.modelo}` : ''}${marcaVision(p)}`,
+      value: valorOpcion({ tipo: 'proveedor', id: p.id }),
+    })),
+  ];
+  if (enEquipo.length) {
+    lista.push({ type: 'group', label: t.grupoLocal, key: 'grupo-local', children: enEquipo });
+  }
+  if (nube.value.length) {
+    lista.push({
+      type: 'group',
+      label: t.grupoNube,
+      key: 'grupo-nube',
+      children: nube.value.map((p) => ({
+        label: `${p.nombre}${p.modelo ? ` · ${p.modelo}` : ''} · ${t.nubeEtiqueta}${marcaVision(p)}`,
+        value: valorOpcion({ tipo: 'proveedor', id: p.id }),
+      })),
+    });
+  }
+  if (combos.value.length) {
+    lista.push({
+      type: 'group',
+      label: t.grupoCombos,
+      key: 'grupo-combos',
+      children: combos.value.map((c) => ({
+        label: `${c.nombre} · ${t.comboEtiqueta}${c.sale ? ` · ${t.nubeEtiqueta}` : ''}${marcaVision(c)}`,
+        value: valorOpcion({ tipo: 'combo', id: c.id }),
+      })),
+    });
+  }
+  return lista;
+});
+
+defineExpose({ opciones, elegir: alElegir });
 </script>
 
 <template>
   <div class="selector-modelo" data-testid="selector-modelo">
-    <label :for="idControl ?? 'selector-modelo-ia'">{{ t.etiqueta }}</label>
-    <select
-      :id="idControl ?? 'selector-modelo-ia'"
+    <span :id="idControl ?? 'selector-modelo-ia'" class="etiqueta">{{ t.etiqueta }}</span>
+    <Desplegable
       :value="valorOpcion(modelValue)"
+      :options="opciones"
       :disabled="deshabilitado"
+      :aria-label="t.etiqueta"
+      :consistent-menu-width="false"
+      size="small"
+      class="selector"
       data-testid="selector-modelo-select"
-      @change="alElegir"
-    >
-      <option value="auto">{{ t.automatico }}</option>
-      <optgroup v-if="locales.length || propios.length" :label="t.grupoLocal">
-        <option
-          v-for="l in locales"
-          :key="`${l.motor}:${l.modelo}`"
-          :value="valorOpcion({ tipo: 'local', motor: l.motor, modelo: l.modelo })"
-        >
-          {{ l.modelo }} · {{ l.motor === 'ollama' ? 'Ollama' : 'LM Studio'
-          }}{{ textoMarca(l.modelo) }}
-        </option>
-        <option
-          v-for="p in propios"
-          :key="p.id"
-          :value="valorOpcion({ tipo: 'proveedor', id: p.id })"
-        >
-          {{ p.nombre }}{{ p.modelo ? ` · ${p.modelo}` : '' }}{{ marcaVision(p) }}
-        </option>
-      </optgroup>
-      <optgroup v-if="nube.length" :label="t.grupoNube">
-        <option v-for="p in nube" :key="p.id" :value="valorOpcion({ tipo: 'proveedor', id: p.id })">
-          {{ p.nombre }}{{ p.modelo ? ` · ${p.modelo}` : '' }} · {{ t.nubeEtiqueta
-          }}{{ marcaVision(p) }}
-        </option>
-      </optgroup>
-      <optgroup v-if="combos.length" :label="t.grupoCombos">
-        <option v-for="c in combos" :key="c.id" :value="valorOpcion({ tipo: 'combo', id: c.id })">
-          {{ c.nombre }} · {{ t.comboEtiqueta }}{{ c.sale ? ` · ${t.nubeEtiqueta}` : ''
-          }}{{ marcaVision(c) }}
-        </option>
-      </optgroup>
-    </select>
+      @update:value="alElegir"
+    />
     <p v-if="textoUso" class="uso" role="status" data-testid="selector-modelo-uso">
       {{ textoUso }}
     </p>
@@ -168,21 +186,11 @@ function alElegir(e: Event): void {
   flex-direction: column;
   gap: var(--wc-esp-1);
 }
-.selector-modelo select {
+.selector {
   width: 100%;
-  min-height: 32px;
-  font: inherit;
-  padding: var(--wc-esp-1) var(--wc-esp-2);
-  border: 1px solid rgba(128, 128, 128, 0.5);
-  border-radius: var(--wc-radio-sm);
-  /* Con los colores del tema (la lista nativa no los hereda sola en el tema oscuro): los pone quien lo usa. */
-  background-color: var(--lobo-fondo, Canvas);
-  color: var(--lobo-texto, CanvasText);
 }
-.selector-modelo option,
-.selector-modelo optgroup {
-  background-color: var(--lobo-fondo, Canvas);
-  color: var(--lobo-texto, CanvasText);
+.etiqueta {
+  font-size: var(--wc-texto-xs);
 }
 .uso,
 .problema {

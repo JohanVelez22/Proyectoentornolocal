@@ -153,9 +153,13 @@ describe('Lobo en un DOM real (F10)', () => {
     boton(el).click();
     await nextTick();
     expect(el.querySelector('.aviso.nube')).toBeNull();
-    const sel = el.querySelector('select')!;
-    sel.value = 'prov:nube';
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    // El desplegable de Naive UI (no un <select> nativo): se abre y se pulsa la opción de la nube.
+    (el.querySelector('.n-base-selection') as HTMLElement).click();
+    await vi.waitFor(() => expect(document.querySelector('.n-base-select-menu')).not.toBeNull());
+    const opcion = [...document.querySelectorAll('.n-base-select-option')].find((o) =>
+      o.textContent?.includes('Nube'),
+    ) as HTMLElement;
+    opcion.click();
     await nextTick();
     expect(el.querySelector('.aviso.nube')).not.toBeNull();
     const area = el.querySelector('textarea')!;
