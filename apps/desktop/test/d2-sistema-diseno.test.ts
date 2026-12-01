@@ -169,3 +169,11 @@ describe('estado vacío único (D2, F06)', () => {
     }
   });
 });
+
+describe('sin carriles blancos en el tema oscuro (D2)', () => {
+  it('los controles nativos siguen el tema y el menú lateral usa la barra discreta común', () => {
+    expect(css).toMatch(/:root\[data-tema='oscuro'\]\s*\{\s*color-scheme:\s*dark;/);
+    const marco = fuente('componentes', 'Marco.vue');
+    expect(marco).not.toMatch(/scrollbar-width/);
+  });
+});

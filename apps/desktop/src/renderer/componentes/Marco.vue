@@ -544,7 +544,13 @@ onBeforeUnmount(() => {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
+  /*
+   * Fina y en el gris discreto del tema (sin la propiedad estándar de ancho, que en Chromium anula la barra
+   * de estilos.css y pinta un carril blanco en el tema oscuro).
+   */
+}
+.menu-desplazable::-webkit-scrollbar {
+  width: 6px;
 }
 .menu-pie {
   flex: none;

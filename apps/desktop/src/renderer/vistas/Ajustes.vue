@@ -772,6 +772,10 @@ async function aplicarPath(activar: boolean): Promise<void> {
   --n-padding-bottom: var(--wc-esp-6) !important;
   --n-title-font-size: var(--wc-texto-lg) !important;
 }
+/* Naive UI repite el relleno inferior bajo el título: aquí, el título queda pegado a su texto. */
+.ajustes .seccion-ajustes > .n-card > .n-card-header {
+  padding-bottom: var(--wc-esp-3);
+}
 .ajustes .seccion-ajustes > .n-card > .n-card__action {
   padding: var(--wc-esp-3) var(--wc-esp-6);
 }

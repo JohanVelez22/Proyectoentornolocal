@@ -224,6 +224,17 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   color: var(--wc-texto-secundario);
 }
 
+/*
+ * Controles nativos (barras de desplazamiento, calendarios, casillas del sistema) del color del
+ * tema: sin carriles ni fondos blancos en el tema oscuro.
+ */
+:root {
+  color-scheme: light;
+}
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+}
+
 /* Barra de desplazamiento discreta en ambos temas. */
 ::-webkit-scrollbar {
   width: 10px;
