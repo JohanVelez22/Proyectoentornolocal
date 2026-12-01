@@ -278,6 +278,7 @@ export * from './herramientas/infoArchivo';
 export * from './herramientas/pdf';
 export * from './herramientas/zip';
 export * from './herramientas/descomprimir';
+export * from './herramientas/analisisUrl';
 export * from './herramientas/editorPath';
 export * from './conversor/conversor';
 export * from './conversor/pdfOperaciones';

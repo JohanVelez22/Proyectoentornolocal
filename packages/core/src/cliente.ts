@@ -49,3 +49,11 @@ export {
   TIPOS_IMAGEN_CHAT,
 } from './chat/limites';
 export { ancla as anclaManual, buscarSecciones, trocearManual } from './lobo/manual';
+export {
+  analizarUrl,
+  codificarComponente,
+  conParametros,
+  decodificarComponente,
+  esParametroRastreo,
+  quitarRastreo,
+} from './herramientas/analisisUrl';
