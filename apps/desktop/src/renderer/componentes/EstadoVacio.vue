@@ -29,40 +29,46 @@ withDefaults(
 </template>
 
 <style scoped>
+/*
+ * Un solo estado vacío para toda la app (F06): mismo tamaño de título y de texto, mismo color
+ * secundario y mismo relleno en Proyectos, Bases de datos, Túneles, Depuración, Registros…
+ */
 .estado-vacio {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 36px 16px 32px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-8) var(--wc-esp-4);
   text-align: center;
 }
 .estado-vacio.pequena {
-  padding: 18px 12px 16px;
+  gap: var(--wc-esp-1);
+  padding: var(--wc-esp-4) var(--wc-esp-3);
 }
 .estado-vacio.marco {
-  border: 1px dashed rgba(128, 128, 128, 0.3);
-  border-radius: 12px;
+  border: 1px dashed var(--wc-borde);
+  border-radius: var(--wc-radio-lg);
 }
 .titulo {
-  margin-top: 6px;
-  font-size: 15px;
+  margin-top: var(--wc-esp-1);
+  font-size: var(--wc-texto-lg);
   font-weight: 600;
+  line-height: var(--wc-interlineado-compacto);
 }
 .pequena .titulo {
-  font-size: 14px;
+  font-size: var(--wc-texto-md);
 }
 .texto {
-  max-width: 400px;
-  font-size: 13px;
-  line-height: 1.5;
-  opacity: 0.78;
+  max-width: 420px;
+  font-size: var(--wc-texto-sm);
+  line-height: var(--wc-interlineado);
+  color: var(--wc-texto-secundario);
 }
 .accion {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
-  margin-top: 10px;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-3);
 }
 </style>

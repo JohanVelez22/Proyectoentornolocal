@@ -192,7 +192,7 @@ function limpiar(): void {
 
 <template>
   <div class="depuracion">
-    <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
+    <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
 
     <NTabs v-model:value="pestana" type="line" class="pestanas" pane-class="pestana">
       <NTabPane name="volcados" :tab="t.pestanaVolcados">

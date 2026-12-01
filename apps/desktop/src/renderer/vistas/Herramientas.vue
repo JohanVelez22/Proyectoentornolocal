@@ -318,7 +318,7 @@ onBeforeRouteLeave(() => confirmarSalida());
 
 <template>
   <div class="herramientas">
-    <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
+    <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
     <NInput v-model:value="busqueda" clearable :placeholder="t.buscar" class="buscador">
       <template #prefix
         ><NIcon><Search /></NIcon
@@ -406,10 +406,6 @@ onBeforeRouteLeave(() => confirmarSalida());
 </template>
 
 <style scoped>
-.descripcion {
-  margin: 0 0 16px;
-  opacity: 0.75;
-}
 .buscador {
   max-width: 420px;
   margin-bottom: 18px;

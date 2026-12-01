@@ -1,14 +1,6 @@
 <script setup lang="ts">
 import { Close, Copy, Open, Refresh, SwapHorizontal } from '@vicons/ionicons5';
-import {
-  NButton,
-  NDataTable,
-  NEmpty,
-  NIcon,
-  NTag,
-  NTooltip,
-  type DataTableColumns,
-} from 'naive-ui';
+import { NButton, NDataTable, NIcon, NTag, NTooltip, type DataTableColumns } from 'naive-ui';
 import {
   computed,
   h,
@@ -27,7 +19,7 @@ import AvisoPlegable from '../componentes/AvisoPlegable.vue';
 import EstadoPunto from '../componentes/EstadoPunto.vue';
 import { useFoco } from '../composables/useFoco';
 import { useTunel } from '../composables/useTunel';
-import IlustracionVacia from '../componentes/IlustracionVacia.vue';
+import EstadoVacio from '../componentes/EstadoVacio.vue';
 import { textos } from '../i18n';
 import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
@@ -255,7 +247,7 @@ const columnas: DataTableColumns<Fila> = [
 
 <template>
   <div class="tuneles">
-    <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
+    <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
 
     <p class="compartir-enlace">
       <NButton text type="primary" data-testid="tuneles-compartir" @click="irACompartir">{{
@@ -296,20 +288,17 @@ const columnas: DataTableColumns<Fila> = [
       {{ t.explicacion }}
     </AvisoPlegable>
 
-    <div v-if="!filas.length" class="vacio">
-      <NEmpty size="large">
-        <template #icon><IlustracionVacia :icono="SwapHorizontal" /></template>
-        <template #default>
-          <strong class="vacio-titulo">{{ t.vacioTitulo }}</strong>
-          <span class="vacio-texto">{{ t.vacio }}</span>
-        </template>
-        <template #extra>
-          <NButton type="primary" @click="router.push({ name: 'proyectos' })">{{
-            t.irAProyectos
-          }}</NButton>
-        </template>
-      </NEmpty>
-    </div>
+    <EstadoVacio
+      v-if="!filas.length"
+      marco
+      :icono="SwapHorizontal"
+      :titulo="t.vacioTitulo"
+      :texto="t.vacio"
+    >
+      <NButton type="primary" @click="router.push({ name: 'proyectos' })">{{
+        t.irAProyectos
+      }}</NButton>
+    </EstadoVacio>
 
     <NDataTable
       v-else
@@ -329,45 +318,20 @@ const columnas: DataTableColumns<Fila> = [
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 12px;
-  margin: 0 0 12px;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
+  margin: 0 0 var(--wc-esp-2);
 }
 .compartir-ayuda {
-  font-size: 12px;
-  opacity: 0.72;
-}
-.descripcion {
-  margin: 0 0 16px;
-  opacity: 0.75;
+  font-size: var(--wc-texto-xs);
+  color: var(--wc-texto-secundario);
 }
 .explicacion {
-  margin-bottom: 18px;
-}
-.vacio {
-  padding: 48px 0 40px;
-  border: 1px dashed rgba(128, 128, 128, 0.3);
-  border-radius: 12px;
-}
-.vacio-titulo {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
-  margin-bottom: 4px;
-  opacity: 0.9;
-}
-.vacio-titulo,
-.vacio-texto {
-  text-align: center;
-}
-.vacio-texto {
-  display: block;
-  max-width: 380px;
-  margin: 0 auto;
+  margin: var(--wc-esp-4) 0;
 }
 .tabla {
-  border-radius: 12px;
+  border-radius: var(--wc-radio-lg);
   overflow: hidden;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  border: 1px solid var(--wc-borde);
 }
 .tabla :deep(.celda-sitio) {
   display: flex;
@@ -401,12 +365,12 @@ const columnas: DataTableColumns<Fila> = [
 }
 .tabla :deep(.dominio) {
   font-family: var(--fuente-mono);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .tabla :deep(.url) {
   font-family: var(--fuente-mono);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   color: var(--texto-ok);
   text-decoration: none;
 }
@@ -415,11 +379,11 @@ const columnas: DataTableColumns<Fila> = [
 }
 .tabla :deep(.error) {
   color: var(--texto-error);
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
 }
 .tabla :deep(.tenue) {
   opacity: 0.72;
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
 }
 .tabla :deep(.celda-acciones) {
   display: inline-flex;

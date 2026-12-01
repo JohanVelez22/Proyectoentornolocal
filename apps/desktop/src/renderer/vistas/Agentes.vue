@@ -138,8 +138,8 @@ function abrir(): void {
 
 <template>
   <div class="agentes">
-    <div class="cabecera">
-      <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
+    <div class="wc-cabecera-vista">
+      <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
       <NButton
         secondary
         :loading="agentes.cargando"
@@ -250,17 +250,6 @@ function abrir(): void {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-.cabecera {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-.descripcion {
-  margin: 0;
-  opacity: 0.75;
-  max-width: 70ch;
 }
 .rejilla {
   display: grid;

@@ -161,10 +161,10 @@ onMounted(() => {
     <DialogoLimpiarVersiones v-model:show="limpiando" @limpiado="recargarVersiones" />
   </template>
   <div v-else class="servicios">
-    <div class="barra">
-      <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
-      <div class="acciones">
-        <NSpace size="small" :wrap="false">
+    <div class="wc-cabecera-vista">
+      <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
+      <div class="acciones wc-acciones-vista">
+        <NSpace size="small" justify="end">
           <NButton
             size="small"
             :disabled="!servicios.resumen.porArrancar || ocupado('detenerTodo')"
@@ -290,17 +290,6 @@ onMounted(() => {
 }
 .pestanas {
   margin-bottom: var(--wc-esp-3);
-}
-.barra {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wc-esp-4);
-  margin-bottom: var(--wc-esp-4);
-}
-.descripcion {
-  margin: 0;
-  opacity: 0.75;
 }
 .acciones {
   display: flex;

@@ -1,3 +1,4 @@
+import { FONDOS_D2 } from './soporte/fondos';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -31,11 +32,11 @@ const tokensTexto = (b: string): Record<string, string> =>
 const TEMAS = {
   claro: {
     tokens: tokensTexto(bloque(':root {\n  --texto-ok')),
-    fondos: ['#f5f6f8', '#ffffff', '#fbfbfc', ...FONDO_CRISTAL.claro],
+    fondos: ['#f5f6f8', '#ffffff', '#fbfbfc', ...FONDOS_D2.claro, ...FONDO_CRISTAL.claro],
   },
   oscuro: {
     tokens: tokensTexto(bloque(":root[data-tema='oscuro'] {\n  --texto-ok")),
-    fondos: ['#121317', '#1a1b21', '#2a2c34', ...FONDO_CRISTAL.oscuro],
+    fondos: ['#121317', '#1a1b21', '#2a2c34', ...FONDOS_D2.oscuro, ...FONDO_CRISTAL.oscuro],
   },
 };
 

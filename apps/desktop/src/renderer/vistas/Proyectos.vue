@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Add, Albums, DownloadOutline, FolderOpen, Search } from '@vicons/ionicons5';
-import { NButton, NEmpty, NIcon, NInput } from 'naive-ui';
+import { NButton, NIcon, NInput } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { ResultadoAplicar, Sitio } from '../../shared/api';
 import AgregarProyecto from '../componentes/AgregarProyecto.vue';
@@ -17,7 +17,7 @@ import TarjetaProyecto from '../componentes/TarjetaProyecto.vue';
 import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
 import { solicitudes } from '../composables/solicitudes';
-import IlustracionVacia from '../componentes/IlustracionVacia.vue';
+import EstadoVacio from '../componentes/EstadoVacio.vue';
 import { textos } from '../i18n';
 import { useHttps } from '../stores/https';
 import { useProyectos } from '../stores/proyectos';
@@ -156,9 +156,9 @@ onMounted(() => {
 
 <template>
   <div class="proyectos">
-    <div class="barra">
-      <p class="descripcion">{{ tp.descripcion }} <EnlaceManual /></p>
-      <div class="acciones-barra">
+    <div class="wc-cabecera-vista">
+      <p class="wc-descripcion-vista">{{ tp.descripcion }} <EnlaceManual /></p>
+      <div class="wc-acciones-vista acciones-barra">
         <!-- Sin proyectos, «Nuevo proyecto» ya está en el estado vacío: no se repite arriba (D54c). -->
         <NButton
           v-if="sitios.lista.length"
@@ -189,31 +189,26 @@ onMounted(() => {
     <AvisoHosts v-model:fallo="falloHosts" />
     <SugerenciasProyectos @preparar="preparar" />
 
-    <div v-if="!sitios.lista.length" class="vacio">
-      <NEmpty size="large">
-        <template #icon><IlustracionVacia :icono="Albums" /></template>
-        <template #default>
-          <strong class="vacio-titulo">{{ tp.vacioTitulo }}</strong>
-          <span class="vacio-texto">{{ tp.vacio }}</span>
-        </template>
-        <template #extra>
-          <div class="vacio-acciones">
-            <NButton type="primary" size="large" @click="creandoProyecto = true">
-              <template #icon
-                ><NIcon><Add /></NIcon
-              ></template>
-              {{ textos.nuevoProyecto.boton }}
-            </NButton>
-            <NButton size="large" @click="nuevo">
-              <template #icon
-                ><NIcon><FolderOpen /></NIcon
-              ></template>
-              {{ tp.agregar }}
-            </NButton>
-          </div>
-        </template>
-      </NEmpty>
-    </div>
+    <EstadoVacio
+      v-if="!sitios.lista.length"
+      marco
+      :icono="Albums"
+      :titulo="tp.vacioTitulo"
+      :texto="tp.vacio"
+    >
+      <NButton type="primary" @click="creandoProyecto = true">
+        <template #icon
+          ><NIcon><Add /></NIcon
+        ></template>
+        {{ textos.nuevoProyecto.boton }}
+      </NButton>
+      <NButton secondary @click="nuevo">
+        <template #icon
+          ><NIcon><FolderOpen /></NIcon
+        ></template>
+        {{ tp.agregar }}
+      </NButton>
+    </EstadoVacio>
 
     <template v-else>
       <div v-if="conBuscador" class="buscador">
@@ -269,49 +264,7 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.barra {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wc-esp-4);
-  margin-bottom: var(--wc-esp-4);
-  min-height: 28px;
-}
-.acciones-barra {
-  display: flex;
-  gap: var(--wc-esp-2);
-}
-.descripcion {
-  margin: 0;
-  opacity: 0.75;
-}
-.vacio {
-  padding: var(--wc-esp-8) 0 var(--wc-esp-8);
-  border: 1px dashed rgba(128, 128, 128, 0.3);
-  border-radius: var(--wc-radio-lg);
-}
-.vacio-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--wc-esp-3);
-}
-.vacio-titulo {
-  display: block;
-  font-size: var(--wc-texto-lg);
-  font-weight: 600;
-  margin-bottom: var(--wc-esp-1);
-  opacity: 0.9;
-}
-.vacio-titulo,
-.vacio-texto {
-  text-align: center;
-}
-.vacio-texto {
-  display: block;
-  max-width: 380px;
-  margin: 0 auto;
-}
+/* Cabecera y acciones: `.wc-cabecera-vista` y `.wc-acciones-vista` (estilos.css), con salto de fila. */
 .buscador {
   display: flex;
   align-items: center;

@@ -111,7 +111,7 @@ function cambiarNiveles(v: (string | number)[]): void {
 
 <template>
   <div class="registros">
-    <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
+    <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
 
     <div class="barra">
       <Desplegable
@@ -263,10 +263,6 @@ function cambiarNiveles(v: (string | number)[]): void {
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-.descripcion {
-  margin: 0 0 16px;
-  opacity: 0.75;
 }
 .barra {
   display: flex;

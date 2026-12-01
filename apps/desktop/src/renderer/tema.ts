@@ -1,4 +1,7 @@
 import type { GlobalThemeOverrides } from 'naive-ui';
+import { SUPERFICIES } from '../shared/superficies';
+
+export { SUPERFICIES };
 
 /**
  * La pila vive en `estilos.css` (`--fuente`): trae las fuentes del sistema de Windows para
@@ -46,10 +49,12 @@ function pasosLegibles(texto: string): Record<string, string> {
   };
 }
 
+const SO = SUPERFICIES.oscuro;
+const SC = SUPERFICIES.claro;
 /** Fondo de cajones y diálogos, y de menús y globos flotantes, en el tema oscuro. */
-export const SUPERFICIE_OSCURA = '#1b1c22';
-export const FLOTANTE_OSCURO = '#23252d';
-const BORDE_OSCURO = '1px solid #2d2f38';
+export const SUPERFICIE_OSCURA = SO.elevada;
+export const FLOTANTE_OSCURO = '#24262f';
+const BORDE_OSCURO = `1px solid ${SO.borde}`;
 
 /** Acentos que se ofrecen en Ajustes; `null` en la configuración es el índigo de siempre. */
 export const ACENTOS = [
@@ -163,7 +168,15 @@ export function temaDe(
       common: {
         ...comunes,
         ...primarios,
-        bodyColor: '#121317',
+        bodyColor: SO.pagina,
+        textColorBase: SO.texto,
+        textColor1: SO.texto,
+        textColor2: 'rgba(227, 229, 234, 0.86)',
+        cardColor: SO.tarjeta,
+        modalColor: SO.elevada,
+        popoverColor: FLOTANTE_OSCURO,
+        borderColor: SO.borde,
+        dividerColor: SO.borde,
         placeholderColor: 'rgba(255, 255, 255, 0.62)',
         textColor3: 'rgba(255, 255, 255, 0.68)',
         // El texto de los botones y etiquetas de aviso lleva el color del tipo sobre un fondo teñido:
@@ -188,12 +201,12 @@ export function temaDe(
             headerColor: 'rgba(18, 19, 26, 0.5)',
             color: 'transparent',
           }
-        : { siderColor: '#17181d', headerColor: '#121317', color: '#121317' },
+        : { siderColor: SO.lateral, headerColor: SO.pagina, color: SO.pagina },
       Card: {
         ...objetivosDeClic.Card,
-        color: cristal ? 'rgba(30, 32, 44, 0.55)' : '#1a1b21',
-        borderColor: cristal ? 'rgba(255, 255, 255, 0.1)' : '#2a2c34',
-        actionColor: cristal ? 'rgba(10, 11, 16, 0.3)' : '#15161b',
+        color: cristal ? 'rgba(30, 32, 44, 0.55)' : SO.tarjeta,
+        borderColor: cristal ? 'rgba(255, 255, 255, 0.1)' : SO.borde,
+        actionColor: cristal ? 'rgba(10, 11, 16, 0.3)' : SO.lateral,
       },
       // Superficies elevadas (D54b C2): cajones, diálogos y menús flotantes parten del mismo fondo
       // que las tarjetas, un poco más claro, en vez del gris de Naive UI (#2c2c32 y #48484e).
@@ -212,7 +225,16 @@ export function temaDe(
     common: {
       ...comunes,
       ...primarios,
-      bodyColor: '#f5f6f8',
+      bodyColor: SC.pagina,
+      textColorBase: SC.texto,
+      textColor1: SC.texto,
+      textColor2: '#2b3039',
+      cardColor: SC.tarjeta,
+      modalColor: SC.elevada,
+      popoverColor: SC.elevada,
+      tableColor: SC.tarjeta,
+      borderColor: SC.borde,
+      dividerColor: '#e8eaef',
       textColor3: '#59606a',
       placeholderColor: '#636a75',
       warningColor: '#9a4207',
@@ -247,14 +269,15 @@ export function temaDe(
           headerColor: 'rgba(255, 255, 255, 0.45)',
           color: 'transparent',
         }
-      : { siderColor: '#fbfbfc', headerColor: '#f5f6f8', color: '#f5f6f8' },
+      : { siderColor: SC.lateral, headerColor: SC.pagina, color: SC.pagina },
     Card: {
       ...objetivosDeClic.Card,
-      ...(cristal ? { color: 'rgba(255, 255, 255, 0.66)' } : {}),
-      borderColor: cristal ? 'rgba(255, 255, 255, 0.85)' : '#e6e8ec',
+      color: cristal ? 'rgba(255, 255, 255, 0.66)' : SC.tarjeta,
+      actionColor: cristal ? 'rgba(255, 255, 255, 0.4)' : SC.lateral,
+      borderColor: cristal ? 'rgba(255, 255, 255, 0.85)' : SC.borde,
     },
-    Drawer: objetivosDeClic.Drawer,
-    Dialog: objetivosDeClic.Dialog,
+    Drawer: { ...objetivosDeClic.Drawer, color: SC.elevada },
+    Dialog: { ...objetivosDeClic.Dialog, color: SC.elevada },
     Switch: objetivosDeClic.Switch,
     Steps: pasosLegibles('#59606a'),
   };

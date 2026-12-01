@@ -40,7 +40,7 @@ describe('objetivos de clic del tema (D54a, I9; WCAG 2.5.8)', () => {
   it('el CSS global da 28 px a los botones de solo icono y a la zona de las casillas', () => {
     const css = readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'estilos.css'), 'utf8');
     expect(css).toMatch(
-      /\.n-button:not\(:has\(\.n-button__content\)\)\s*\{[^}]*min-height:\s*28px/,
+      /\.n-button:not\(:has\(\.n-button__content\)\)(?::not\(\.n-input \*\))?\s*\{[^}]*min-height:\s*28px/,
     );
     expect(css).toMatch(/\.n-checkbox\s*\{[^}]*min-height:\s*28px/);
   });

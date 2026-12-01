@@ -604,7 +604,7 @@ const filasConexion = computed(() => [
 
     <template v-else>
       <h2 class="titulo-local">{{ tn.local.titulo }}</h2>
-      <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
+      <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
 
       <NSkeleton v-if="!instaladosListos && !servicio" height="120px" class="esqueleto" />
 

@@ -205,8 +205,8 @@ function abrir(url: string): void {
 <template>
   <div class="inicio">
     <!-- Descripción a la izquierda y la acción principal a la derecha, como Proyectos y Doctor. -->
-    <div class="cabecera-inicio">
-      <p class="bienvenida">{{ t.bienvenida }} <EnlaceManual /></p>
+    <div class="wc-cabecera-vista">
+      <p class="wc-descripcion-vista">{{ t.bienvenida }} <EnlaceManual /></p>
       <NButton size="small" type="primary" class="nuevo-proyecto" @click="nuevoProyecto">
         <template #icon
           ><NIcon><Add /></NIcon
@@ -309,19 +309,8 @@ function abrir(url: string): void {
 </template>
 
 <style scoped>
-.cabecera-inicio {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wc-esp-4);
-  margin-bottom: var(--wc-esp-4);
-}
 .nuevo-proyecto {
   flex: none;
-}
-.bienvenida {
-  margin: 0;
-  opacity: 0.75;
 }
 .tiles {
   display: grid;

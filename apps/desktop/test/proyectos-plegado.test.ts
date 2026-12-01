@@ -114,10 +114,7 @@ describe('tarjeta de proyecto plegada', () => {
 describe('Proyectos: una sola acción principal', () => {
   const vista = fuente('vistas', 'Proyectos.vue');
   it('«Nuevo proyecto» es el botón con relleno y Agregar e Importar son secundarios', () => {
-    const barra = vista.slice(
-      vista.indexOf('class="acciones-barra"'),
-      vista.indexOf('<AvisoHosts'),
-    );
+    const barra = vista.slice(vista.indexOf('acciones-barra"'), vista.indexOf('<AvisoHosts'));
     const nuevo = barra.slice(
       barra.indexOf('creandoProyecto = true') - 200,
       barra.indexOf('creandoProyecto = true') + 20,

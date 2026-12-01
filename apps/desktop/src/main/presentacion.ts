@@ -5,6 +5,7 @@
  * (opciones de la ventana y orden de cierre/mostrar), para poder probarla sin Electron; la ventana
  * real se crea en `presentacionElectron.ts`.
  */
+import { SUPERFICIES } from '../shared/superficies';
 
 /** Tamaño de la ventana: el del logo (con margen para el resplandor), no el de la aplicación. */
 export const ANCHO_PRESENTACION = 300;
@@ -67,7 +68,7 @@ export function opcionesVentanaPresentacion() {
  * carga. Coincide con `bodyColor` de los temas de la interfaz (`tema.ts`).
  */
 export function fondoVentanaPrincipal(oscuro: boolean): string {
-  return oscuro ? '#121317' : '#f5f6f8';
+  return SUPERFICIES[oscuro ? 'oscuro' : 'claro'].pagina;
 }
 
 /** Lo que `iniciarPresentacion` necesita de la ventana real (en las pruebas, un doble). */

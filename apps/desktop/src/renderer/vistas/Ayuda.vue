@@ -117,8 +117,8 @@ onMounted(() => {
 
 <template>
   <div class="ayuda">
-    <div class="barra">
-      <p class="descripcion">{{ t.descripcion }}</p>
+    <div class="wc-cabecera-vista">
+      <p class="wc-descripcion-vista">{{ t.descripcion }}</p>
       <NButton v-if="volver" size="small" quaternary @click="volverAlOrigen(router)">
         <template #icon
           ><NIcon><ArrowBack /></NIcon
@@ -199,17 +199,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.barra {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wc-esp-4);
-  margin-bottom: var(--wc-esp-3);
-}
-.descripcion {
-  margin: 0;
-  opacity: 0.75;
-}
 .aviso-idioma {
   margin: 0 0 var(--wc-esp-3);
   padding: var(--wc-esp-2) var(--wc-esp-3);

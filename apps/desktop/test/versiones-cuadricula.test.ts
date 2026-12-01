@@ -1,3 +1,4 @@
+import { FONDOS_D2 } from './soporte/fondos';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createPinia, setActivePinia } from 'pinia';
@@ -167,7 +168,7 @@ describe('Versiones compactas: contraste AA en los dos temas', () => {
   it.each(NOMBRES)('%s llega a 4.5:1 sobre los fondos claros', (n) => {
     const c = token(':root {\n  --texto-ok', n);
     expect(c, n).not.toBe('');
-    for (const fondo of ['#f5f6f8', '#ffffff', '#fbfbfc']) {
+    for (const fondo of ['#f5f6f8', '#ffffff', '#fbfbfc', ...FONDOS_D2.claro]) {
       expect(contraste(c, fondo), `${n} sobre ${fondo}`).toBeGreaterThanOrEqual(4.5);
     }
   });
@@ -175,7 +176,7 @@ describe('Versiones compactas: contraste AA en los dos temas', () => {
   it.each(NOMBRES)('%s llega a 4.5:1 sobre los fondos oscuros', (n) => {
     const c = token(":root[data-tema='oscuro'] {\n  --texto-ok", n);
     expect(c, n).not.toBe('');
-    for (const fondo of ['#121317', '#1a1b21', '#2a2c34']) {
+    for (const fondo of ['#121317', '#1a1b21', '#2a2c34', ...FONDOS_D2.oscuro]) {
       expect(contraste(c, fondo), `${n} sobre ${fondo}`).toBeGreaterThanOrEqual(4.5);
     }
   });

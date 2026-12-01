@@ -27,8 +27,11 @@ const destino = computed(() =>
 </template>
 
 <style scoped>
+/*
+ * Sin margen propio: el espacio que lo separa de la frase va en el texto. Así, si cae en la
+ * segunda línea, empieza en el mismo borde que el párrafo (F05).
+ */
 .enlace-manual {
-  margin-inline-start: var(--wc-esp-1);
   color: var(--texto-enlace);
   white-space: nowrap;
 }

@@ -166,8 +166,10 @@ describe('diseño y uso (G1a)', () => {
     expect(diccionarios.es.proyectos.vacio).toContain('Laravel, WordPress, sitio estático');
     expect(diccionarios.es.workspaces.titulo).toBe('Grupos de arranque');
     // La acción principal de Inicio va a la derecha de la descripción.
-    expect(fuente('vistas', 'Inicio.vue')).toMatch(
-      /\.cabecera-inicio\s*\{[^}]*justify-content:\s*space-between/s,
+    // D2: con la cabecera común de todas las pantallas (estilos.css).
+    expect(fuente('vistas', 'Inicio.vue')).toContain('class="wc-cabecera-vista"');
+    expect(fuente('estilos.css')).toMatch(
+      /\.wc-cabecera-vista\s*\{[^}]*justify-content:\s*space-between/s,
     );
   });
 });

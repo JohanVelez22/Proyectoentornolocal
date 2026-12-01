@@ -36,7 +36,7 @@ onMounted(() => {
 
 <template>
   <div class="php">
-    <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
+    <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
     <NSkeleton v-if="ramas === null" height="120px" :sharp="false" />
     <NEmpty v-else-if="ramas.length === 0" :description="t.sinPhp">
       <template #extra>
@@ -67,11 +67,6 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-.descripcion {
-  margin: 0;
-  opacity: 0.75;
-  max-width: 80ch;
 }
 .rama {
   max-width: 280px;

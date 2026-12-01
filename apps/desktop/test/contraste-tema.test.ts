@@ -1,3 +1,4 @@
+import { FONDOS_D2 } from './soporte/fondos';
 import { describe, expect, it } from 'vitest';
 import { ACENTOS, contraste as contrasteHex, temaDe, textoSobre } from '../src/renderer/tema';
 
@@ -32,7 +33,7 @@ describe('el tema da contraste AA (4.5:1) a los textos secundarios de Naive UI',
   const oscuro = temaDe(true, null);
 
   it('claro: texto terciario, marcador y texto vacío sobre el fondo y sobre blanco', () => {
-    for (const fondo of ['#f5f6f8', '#ffffff', '#fbfbfc']) {
+    for (const fondo of ['#f5f6f8', '#ffffff', '#fbfbfc', ...FONDOS_D2.claro]) {
       for (const c of [
         String(claro.common!.textColor3),
         String(claro.common!.placeholderColor),
@@ -57,7 +58,7 @@ describe('el tema da contraste AA (4.5:1) a los textos secundarios de Naive UI',
   });
 
   it('oscuro: marcador y texto vacío sobre los fondos de página, tarjeta y campo', () => {
-    for (const fondo of ['#121317', '#1a1b21', '#2a2c34']) {
+    for (const fondo of ['#121317', '#1a1b21', '#2a2c34', ...FONDOS_D2.oscuro]) {
       for (const c of [
         String(oscuro.common!.placeholderColor),
         String(oscuro.common!.textColor3),
@@ -74,8 +75,8 @@ describe('el tema da contraste AA (4.5:1) a los textos secundarios de Naive UI',
 
 describe('los pasos pendientes y hechos de Naive UI llegan a AA (D54a, I13)', () => {
   const casos: [string, ReturnType<typeof temaDe>, string[]][] = [
-    ['claro', temaDe(false, null), ['#ffffff', '#f5f6f8', '#fbfbfc']],
-    ['oscuro', temaDe(true, null), ['#121317', '#1a1b21', '#2a2c34']],
+    ['claro', temaDe(false, null), ['#ffffff', '#f5f6f8', '#fbfbfc', ...FONDOS_D2.claro]],
+    ['oscuro', temaDe(true, null), ['#121317', '#1a1b21', '#2a2c34', ...FONDOS_D2.oscuro]],
   ];
   for (const [nombre, tema, fondos] of casos) {
     it(`${nombre}: título, descripción e indicador de un paso en espera o terminado`, () => {

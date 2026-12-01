@@ -134,8 +134,8 @@ function registros(c: Contenedor): void {
 
 <template>
   <div class="contenedores">
-    <div class="cabecera">
-      <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
+    <div class="wc-cabecera-vista">
+      <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
       <NSpace align="center">
         <NRadioGroup
           v-if="tienda.instalados.length > 1"
@@ -271,18 +271,6 @@ function registros(c: Contenedor): void {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-3);
-}
-.cabecera {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--wc-esp-3);
-  flex-wrap: wrap;
-}
-.descripcion {
-  margin: 0;
-  max-width: 640px;
-  opacity: 0.75;
 }
 .parrafo {
   margin: 0 0 var(--wc-esp-2);

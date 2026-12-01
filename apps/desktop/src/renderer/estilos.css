@@ -49,6 +49,45 @@
   --wc-radio-md: 10px;
   --wc-radio-lg: 14px;
   --wc-radio-completo: 999px;
+  /*
+   * Interlineado (D2): normal para párrafos y compacto para etiquetas de una o dos líneas. Las
+   * escrituras con signos encima o debajo de la línea (devanagari, tailandés) piden más aire.
+   */
+  --wc-interlineado: 1.5;
+  --wc-interlineado-compacto: 1.3;
+  /*
+   * Superficies y texto (D2): escalonadas suaves, sin blanco puro ni negro puro. Son las mismas de
+   * `SUPERFICIES` en tema.ts (una prueba lo comprueba) y el texto secundario llega a AA sobre todas.
+   */
+  --wc-superficie-pagina: #f5f6f8;
+  --wc-superficie-lateral: #f9fafb;
+  --wc-superficie-tarjeta: #fcfcfd;
+  --wc-superficie-elevada: #fdfdfe;
+  --wc-superficie-hundida: #f0f2f5;
+  --wc-borde: #e1e4ea;
+  --wc-borde-suave: rgba(128, 128, 128, 0.18);
+  --wc-texto-principal: #1d2129;
+  --wc-texto-secundario: #4f5661;
+  /* Sombras: tarjeta en reposo y superficie flotante. */
+  --wc-sombra-1: 0 1px 2px rgba(20, 24, 40, 0.04), 0 1px 3px rgba(20, 24, 40, 0.05);
+  --wc-sombra-2: 0 6px 24px rgba(20, 24, 40, 0.1);
+}
+:root[data-tema='oscuro'] {
+  --wc-superficie-pagina: #14151a;
+  --wc-superficie-lateral: #17181e;
+  --wc-superficie-tarjeta: #1b1c23;
+  --wc-superficie-elevada: #1e2028;
+  --wc-superficie-hundida: #101115;
+  --wc-borde: #2c2e37;
+  --wc-borde-suave: rgba(255, 255, 255, 0.08);
+  --wc-texto-principal: #e3e5ea;
+  --wc-texto-secundario: #a9aeb8;
+  --wc-sombra-1: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --wc-sombra-2: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+:root:is(:lang(hi), :lang(th)) {
+  --wc-interlineado: 1.7;
+  --wc-interlineado-compacto: 1.55;
 }
 
 :root:lang(zh) {
@@ -72,6 +111,18 @@
 
 :root:lang(th) {
   --fuente: 'Segoe UI Variable Text', 'Segoe UI', 'Leelawadee UI', 'Tahoma', system-ui, sans-serif;
+}
+
+/*
+ * Devanagari y tailandés llevan signos por encima de la línea: las etiquetas de grupo del menú
+ * lateral (alto fijo en Naive UI) crecen con el interlineado en vez de recortarlos (F22).
+ */
+:root:lang(hi) .n-menu-item-group-title,
+:root:lang(th) .n-menu-item-group-title {
+  height: auto;
+  min-height: 32px;
+  padding-block: var(--wc-esp-1);
+  line-height: var(--wc-interlineado-compacto);
 }
 
 html,
@@ -130,6 +181,47 @@ body {
 }
 :root[data-cristal='si'][data-tema='oscuro'] .n-card:not(.n-modal) {
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+/*
+ * Cabecera de cada pantalla (D2): la descripción con su «Más en el manual →» a la izquierda y las
+ * acciones a la derecha. Si no caben (1024 px, alemán, ruso…) las acciones bajan a otra fila y
+ * también se reparten en varias: nunca salen de la ventana ni aprietan la descripción.
+ */
+.wc-cabecera-vista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--wc-esp-3) var(--wc-esp-4);
+  margin-bottom: var(--wc-esp-4);
+}
+.wc-descripcion-vista {
+  flex: 1 1 320px;
+  min-width: 0;
+  max-width: 80ch;
+  margin: 0;
+  color: var(--wc-texto-secundario);
+  line-height: var(--wc-interlineado);
+}
+/* Sin cabecera de acciones, la descripción deja el mismo aire antes del contenido. */
+p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
+  margin-bottom: var(--wc-esp-4);
+}
+.wc-acciones-vista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+  max-width: 100%;
+}
+/* Texto de ayuda bajo un campo o una opción. */
+.wc-ayuda {
+  display: block;
+  font-size: var(--wc-texto-xs);
+  line-height: var(--wc-interlineado);
+  color: var(--wc-texto-secundario);
 }
 
 /* Barra de desplazamiento discreta en ambos temas. */
@@ -237,7 +329,12 @@ body {
  * a 28 px y la zona de clic de una casilla también. Cerrar de cajones y diálogos y los
  * interruptores se dimensionan en el tema de Naive UI (tema.ts).
  */
-.n-button:not(:has(.n-button__content)) {
+/*
+ * Los botones «+» y «−» de los campos numéricos quedan fuera: crecerían el campo por encima del
+ * alto de los selectores y de los demás campos de la misma fila (F15). Toda la fila del campo ya
+ * es su zona de clic.
+ */
+.n-button:not(:has(.n-button__content)):not(.n-input *) {
   min-width: 28px;
   min-height: 28px;
 }
@@ -252,11 +349,16 @@ body {
  * ni bordes que se pierdan sobre el velo.
  */
 :root[data-tema='oscuro'] .n-card.n-modal {
-  background-color: #1b1c22 !important;
-  border: 1px solid #2d2f38;
+  background-color: var(--wc-superficie-elevada) !important;
+  border: 1px solid var(--wc-borde);
 }
 :root[data-tema='oscuro'] .n-drawer {
-  border-left: 1px solid #2d2f38;
+  border-left: 1px solid var(--wc-borde);
+}
+/* Diálogos y cajones flotan sobre el velo con una sombra suave en ambos temas. */
+.n-card.n-modal,
+.n-dialog.n-modal {
+  box-shadow: var(--wc-sombra-2);
 }
 
 /*

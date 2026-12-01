@@ -76,7 +76,7 @@ function copiar(texto: string): void {
 
 <template>
   <div class="correo">
-    <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
+    <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
 
     <SeccionCaptadores
       :captadores="captadores"
@@ -143,10 +143,6 @@ function copiar(texto: string): void {
 </template>
 
 <style scoped>
-.descripcion {
-  margin: 0 0 16px;
-  opacity: 0.75;
-}
 .panel {
   display: grid;
   grid-template-columns: minmax(260px, 1fr);

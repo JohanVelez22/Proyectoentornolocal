@@ -1,3 +1,4 @@
+import { FONDOS_D2 } from './soporte/fondos';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -203,10 +204,10 @@ describe('anillo de foco visible con teclado (D54a, C2)', () => {
 
   it('el acento da al menos 3:1 (WCAG 1.4.11) sobre el fondo en claro y en oscuro', async () => {
     const { contraste, primarioDe } = await import('../src/renderer/tema');
-    for (const fondo of ['#f5f6f8', '#ffffff', '#fbfbfc']) {
+    for (const fondo of ['#f5f6f8', '#ffffff', '#fbfbfc', ...FONDOS_D2.claro]) {
       expect(contraste(primarioDe(null, false), fondo), fondo).toBeGreaterThanOrEqual(3);
     }
-    for (const fondo of ['#121317', '#1a1b21', '#17181d']) {
+    for (const fondo of ['#121317', '#1a1b21', '#17181d', ...FONDOS_D2.oscuro]) {
       expect(contraste(primarioDe(null, true), fondo), fondo).toBeGreaterThanOrEqual(3);
     }
   });

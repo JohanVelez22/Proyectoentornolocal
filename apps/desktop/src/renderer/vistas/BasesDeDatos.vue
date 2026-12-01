@@ -380,8 +380,8 @@ function irAServicios(): void {
 
 <template>
   <div class="bd">
-    <div class="barra">
-      <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
+    <div class="wc-cabecera-vista">
+      <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
     </div>
 
     <!-- Sin ningún motor propio instalado -->
@@ -818,13 +818,6 @@ function irAServicios(): void {
 </template>
 
 <style scoped>
-.barra {
-  margin-bottom: 16px;
-}
-.descripcion {
-  margin: 0;
-  opacity: 0.75;
-}
 .vacio {
   padding: 40px 0 32px;
   border: 1px dashed rgba(128, 128, 128, 0.3);
