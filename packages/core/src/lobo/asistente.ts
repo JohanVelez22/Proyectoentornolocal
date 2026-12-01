@@ -12,7 +12,7 @@ import { ErrorWolf } from '../errores';
 import { errorIa } from '../ia/errores';
 import type { FetchIa } from '../ia/http';
 import { SUGERIDOS } from '../ia/ollama';
-import { crearClienteIa, type ConfigProveedorIa } from '../ia/proveedores';
+import { crearClienteIa, esProveedorLocal, type ConfigProveedorIa } from '../ia/proveedores';
 import type { RegistroUsoIa } from '../ia/usoIa';
 import type { EstadoLocales, LocalDetectado, MotorLocal } from './localesIa';
 import { clasificarCharla, type RespuestaFija } from './conversacion';
@@ -133,19 +133,6 @@ export interface EstadoLobo {
   ollama: 'encendido' | 'apagado' | 'desconocido';
   lmstudio: 'encendido' | 'apagado' | 'desconocido';
   proveedores: OpcionLobo[];
-}
-
-/** Un Ollama en este equipo (127.0.0.1 o [::1]) no saca nada de él. */
-export function esProveedorLocal(p: Pick<ConfigProveedorIa, 'tipo' | 'urlBase'>): boolean {
-  if (p.tipo !== 'ollama') return false;
-  if (p.urlBase === null) return true;
-  try {
-    const h = new URL(p.urlBase).hostname.toLowerCase();
-    // Como `validarUrlBase`: `localhost` puede apuntar a otro sitio, así que no cuenta.
-    return h === '127.0.0.1' || h === '[::1]';
-  } catch {
-    return false;
-  }
 }
 
 /** El modelo local a usar: el primero sugerido que esté instalado y, si no, cualquiera que no sea de embeddings. */

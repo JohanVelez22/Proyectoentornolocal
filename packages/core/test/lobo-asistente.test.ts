@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { esProveedorLocal } from '../src/ia/proveedores';
 import {
   AsistenteLobo,
   elegirModeloLocal,
-  esProveedorLocal,
   MAX_MANUAL_LOBO,
   MAX_TOKENS_LOBO,
   type DepsLobo,

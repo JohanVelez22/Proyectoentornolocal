@@ -286,7 +286,7 @@ describe('crearClienteIa con historial (de punta a punta)', () => {
       { status: 200, headers: { 'content-type': 'application/json' } },
     );
 
-  it('anota el mensaje con los tokens de la API y marca local solo para 127.0.0.1', async () => {
+  it('anota el mensaje con los tokens de la API y marca local solo para un Ollama en este equipo', async () => {
     const almacen = nuevo();
     const fetchImpl = vi.fn(async () => respuesta(true));
     await crearClienteIa(proveedor, fetchImpl, {
@@ -319,9 +319,32 @@ describe('crearClienteIa con historial (de punta a punta)', () => {
       salida: 3,
       estimado: false,
     });
-    expect(b).toMatchObject({ proveedor: 'LM Studio', local: true, estimado: true });
+    // Un compatible en 127.0.0.1 (OmniRoute, FreeLLMAPI…) puede reenviar a la nube: no es «local».
+    expect(b).toMatchObject({ proveedor: 'LM Studio', local: false, estimado: true });
     // Una dirección remota nunca cuenta como local.
     expect(c).toMatchObject({ local: false });
+    // Sin precio en la tabla: «sin precio» (null), no «$0 (local)».
+    expect(costeEstimadoUsd({ ...b!, modelo: 'mistral-7b' })).toBeNull();
+  });
+
+  it('solo un Ollama en este equipo es local; sin precio no es 0', async () => {
+    const almacen = nuevo();
+    const ollama: ConfigProveedorIa = {
+      id: 'ol',
+      tipo: 'ollama',
+      nombre: 'Ollama',
+      urlBase: 'http://127.0.0.1:11434',
+      modelo: 'llama3',
+    };
+    await crearClienteIa(
+      ollama,
+      vi.fn(async () => new Response(JSON.stringify({ message: { content: 'hola' } }), { status: 200 })),
+      { uso: { registro: almacen, origen: 'zenpas' } },
+    ).mensaje(null, 'llama3', 'hola');
+    await vi.waitFor(async () => expect((await almacen.entradas()).length).toBe(1));
+    const [e] = await almacen.entradas();
+    expect(e).toMatchObject({ local: true });
+    expect(costeEstimadoUsd({ ...e!, modelo: 'llama3' })).toBe(0);
   });
 
   it('sin la opción `uso` no se anota nada (el cliente es el de siempre)', async () => {

@@ -20,6 +20,7 @@ import { quitarClave, errorIa, esClaveCorta } from '../ia/errores';
 import type { FetchIa } from '../ia/http';
 import {
   crearClienteIa,
+  esProveedorLocal,
   TIPOS_CON_CLAVE,
   urlBaseDe,
   type ComboIa,
@@ -27,7 +28,7 @@ import {
   type ImagenChatIa,
   type MensajeChatIa,
 } from '../ia/proveedores';
-import { esProveedorLocal, elegirModeloLocal, NOMBRES_IDIOMA_IA } from '../lobo/asistente';
+import { elegirModeloLocal, NOMBRES_IDIOMA_IA } from '../lobo/asistente';
 import type { EstadoLocales, LocalDetectado } from '../lobo/localesIa';
 import { MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT, TIPOS_IMAGEN_CHAT } from './limites';
 import { AlmacenChat, type Conversacion, type ResumenConversacion } from './almacen';

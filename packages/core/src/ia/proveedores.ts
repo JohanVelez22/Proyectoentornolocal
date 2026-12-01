@@ -407,14 +407,17 @@ export function crearClienteIa(
     }
   })();
   return o.uso
-    ? envolverUsoIa(cliente, { proveedor: c.nombre, local: esUrlLocal(ctx.base) }, o.uso)
+    ? envolverUsoIa(cliente, { proveedor: c.nombre, local: esProveedorLocal(c) }, o.uso)
     : cliente;
 }
 
-/** La dirección apunta a este equipo (127.0.0.1 o [::1]): lo que se pregunta no sale de él. */
-export function esUrlLocal(url: string): boolean {
+/** Un Ollama en este equipo (127.0.0.1 o [::1]) no saca nada de él. */
+export function esProveedorLocal(p: Pick<ConfigProveedorIa, 'tipo' | 'urlBase'>): boolean {
+  if (p.tipo !== 'ollama') return false;
+  if (p.urlBase === null) return true;
   try {
-    const h = new URL(url).hostname.toLowerCase();
+    const h = new URL(p.urlBase).hostname.toLowerCase();
+    // Como `validarUrlBase`: `localhost` puede apuntar a otro sitio, así que no cuenta.
     return h === '127.0.0.1' || h === '[::1]';
   } catch {
     return false;
