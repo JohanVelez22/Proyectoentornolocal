@@ -87,6 +87,9 @@ import {
   type EtiquetasExportacion,
   type PeticionChat,
   type SeleccionChat,
+  HORA_COPIA_VALIDA,
+  PATRON_COPIA,
+  type ConfigCopias,
 } from '@pel/core';
 
 /** Terminal elegida: un id conocido; `undefined` o null = la predeterminada. */
@@ -546,7 +549,15 @@ export function ramaPhp(v: unknown): string | null {
 }
 
 /** Para qué se eligió una ruta: `abrir` (leer, diálogo de abrir) o `guardar` (destino). */
-export type PropositoRuta = 'abrir' | 'guardar' | 'editor' | 'compartir' | 'info' | 'respaldoNube';
+export type PropositoRuta =
+  | 'abrir'
+  | 'guardar'
+  | 'editor'
+  | 'compartir'
+  | 'info'
+  | 'respaldoNube'
+  | 'copias'
+  | 'restaurarCopia';
 
 /**
  * Rutas que el usuario eligió en los diálogos de esta sesión. Las rutas que leen o escriben
@@ -2597,6 +2608,169 @@ export function nombreRespaldoNube(v: unknown): string {
 
 export function fraseRespaldoNube(v: unknown): string {
   return textoAcotado(v, 1, FRASE_PERFIL_MAX, 'frase');
+}
+
+// ---- Copias de seguridad (G3d) ----
+
+const SERVICIOS_CARPETA_COPIAS = ['onedrive', 'google-drive', 'dropbox', 'otra'] as const;
+const FRECUENCIAS_COPIAS = ['manual', 'diaria', 'semanal'] as const;
+
+/** Destino: la carpeta sale de las sugerencias o del diálogo de copias; S3, campos acotados. */
+function destinoCopias(v: unknown, elegidas: RutasElegidas): ConfigCopias['destino'] {
+  if (v === null) return null;
+  const o = objetoPlano<Record<string, unknown>>(v, 'destino');
+  if (o['tipo'] === 'carpeta') {
+    soloClaves(o, ['tipo', 'servicio', 'ruta'], 'destino');
+    const servicio = o['servicio'];
+    if (!SERVICIOS_CARPETA_COPIAS.includes(servicio as never)) {
+      throw new Error('Argumento no válido: servicio');
+    }
+    return {
+      tipo: 'carpeta',
+      servicio: servicio as (typeof SERVICIOS_CARPETA_COPIAS)[number],
+      ruta: elegidas.exigir(o['ruta'], 'carpeta', 'copias'),
+    };
+  }
+  if (o['tipo'] === 's3') {
+    soloClaves(o, ['tipo', 'endpoint', 'region', 'bucket', 'prefijo', 'estiloRuta'], 'destino');
+    return {
+      tipo: 's3',
+      endpoint: textoAcotado(o['endpoint'], 1, 300, 'endpoint'),
+      region: textoAcotado(o['region'], 1, 40, 'region'),
+      bucket: textoAcotado(o['bucket'], 3, 63, 'bucket'),
+      prefijo: o['prefijo'] === undefined ? '' : textoAcotado(o['prefijo'], 0, 200, 'prefijo'),
+      estiloRuta: o['estiloRuta'] === undefined ? true : booleano(o['estiloRuta'], 'estiloRuta'),
+    };
+  }
+  throw new Error('Argumento no válido: destino');
+}
+
+/** Cambios de la configuración de copias: solo claves conocidas, con su tipo y su rango. */
+export function validarCambiosCopias(v: unknown, elegidas: RutasElegidas): Partial<ConfigCopias> {
+  const o = objetoPlano<Record<string, unknown>>(v, 'copias');
+  soloClaves(
+    o,
+    ['destino', 'incluir', 'frecuencia', 'hora', 'dia', 'conservar', 'cifrar'],
+    'copias',
+  );
+  const r: Partial<ConfigCopias> = {};
+  if (o['destino'] !== undefined) r.destino = destinoCopias(o['destino'], elegidas);
+  if (o['incluir'] !== undefined) {
+    const i = objetoPlano<Record<string, unknown>>(o['incluir'], 'incluir');
+    soloClaves(i, ['proyectos', 'git', 'bases', 'config'], 'incluir');
+    const incluir: Partial<ConfigCopias['incluir']> = {};
+    for (const k of ['proyectos', 'git', 'bases', 'config'] as const) {
+      if (i[k] !== undefined) incluir[k] = booleano(i[k], k);
+    }
+    r.incluir = incluir as ConfigCopias['incluir'];
+  }
+  if (o['frecuencia'] !== undefined) {
+    if (!FRECUENCIAS_COPIAS.includes(o['frecuencia'] as never)) {
+      throw new Error('Argumento no válido: frecuencia');
+    }
+    r.frecuencia = o['frecuencia'] as ConfigCopias['frecuencia'];
+  }
+  if (o['hora'] !== undefined) {
+    const h = textoAcotado(o['hora'], 5, 5, 'hora');
+    if (!HORA_COPIA_VALIDA.test(h)) throw new Error('Argumento no válido: hora');
+    r.hora = h;
+  }
+  if (o['dia'] !== undefined) r.dia = enteroEn(o['dia'], 0, 6, 'dia');
+  if (o['conservar'] !== undefined) r.conservar = enteroEn(o['conservar'], 1, 100, 'conservar');
+  if (o['cifrar'] !== undefined) r.cifrar = booleano(o['cifrar'], 'cifrar');
+  return r;
+}
+
+/** Destino de «Probar conexión» (sin guardar): mismas reglas que al guardarlo. */
+export function validarDestinoProbar(v: unknown, elegidas: RutasElegidas): ConfigCopias['destino'] {
+  const d = destinoCopias(v, elegidas);
+  if (!d) throw new Error('Argumento no válido: destino');
+  return d;
+}
+
+/** Claves de S3: solo `clave` y `secreta`, acotadas (el núcleo valida su forma). */
+export function validarClavesS3(v: unknown): { clave?: string; secreta?: string } {
+  const o = objetoPlano<Record<string, unknown>>(v, 'claves');
+  soloClaves(o, ['clave', 'secreta'], 'claves');
+  const r: { clave?: string; secreta?: string } = {};
+  if (o['clave'] !== undefined) r.clave = textoAcotado(o['clave'], 1, 256, 'clave');
+  if (o['secreta'] !== undefined) r.secreta = textoAcotado(o['secreta'], 1, 256, 'secreta');
+  if (r.clave === undefined && r.secreta === undefined)
+    throw new Error('Argumento no válido: claves');
+  return r;
+}
+
+export function contrasenaCopias(v: unknown): string {
+  return textoAcotado(v, 1, 1024, 'contraseña');
+}
+
+/** `{ contrasena? }` de «Hacer copia ahora» (la contraseña de esta vez, si no se recordó). */
+export function opcionesHacerCopia(v: unknown): { contrasena?: string } {
+  if (v === undefined) return {};
+  const o = objetoPlano<Record<string, unknown>>(v, 'copia');
+  soloClaves(o, ['contrasena'], 'copia');
+  return o['contrasena'] === undefined ? {} : { contrasena: contrasenaCopias(o['contrasena']) };
+}
+
+/** Solo el nombre exacto de una copia de WolfCore Dev: nunca una ruta ni otra clave del bucket. */
+export function nombreCopiaIpc(v: unknown): string {
+  const n = textoAcotado(v, 1, 100, 'nombre');
+  if (!PATRON_COPIA.test(n)) throw new Error('Argumento no válido: nombre');
+  return n;
+}
+
+const ID_SITIO_COPIA = /^[a-z0-9][a-z0-9-]{0,127}$/;
+
+export function sitioCopia(v: unknown): string {
+  const id = textoAcotado(v, 1, 128, 'sitio');
+  if (!ID_SITIO_COPIA.test(id)) throw new Error('Argumento no válido: sitio');
+  return id;
+}
+
+/**
+ * Restaurar: id de la copia preparada, carpeta del diálogo de restaurar (o null si solo hay
+ * bases), listas acotadas y `confirmado` tal cual (el núcleo exige exactamente `true`).
+ */
+export function validarRestaurarCopia(
+  v: unknown,
+  elegidas: RutasElegidas,
+): {
+  id: string;
+  carpeta: string | null;
+  proyectos: string[];
+  bases: { instancia: string; base: string }[];
+  config: boolean;
+  confirmado: unknown;
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'restaurar');
+  soloClaves(o, ['id', 'carpeta', 'proyectos', 'bases', 'config', 'confirmado'], 'restaurar');
+  const id = textoAcotado(o['id'], 16, 16, 'id');
+  if (!/^[0-9a-f]{16}$/.test(id)) throw new Error('Argumento no válido: id');
+  if (!Array.isArray(o['proyectos']) || o['proyectos'].length > 500) {
+    throw new Error('Argumento no válido: proyectos');
+  }
+  if (!Array.isArray(o['bases']) || o['bases'].length > 200) {
+    throw new Error('Argumento no válido: bases');
+  }
+  const bases = (o['bases'] as unknown[]).map((b) => {
+    const x = objetoPlano<Record<string, unknown>>(b, 'base');
+    soloClaves(x, ['instancia', 'base'], 'base');
+    return {
+      instancia: textoAcotado(x['instancia'], 1, 64, 'instancia'),
+      base: textoAcotado(x['base'], 1, 128, 'base'),
+    };
+  });
+  return {
+    id,
+    carpeta:
+      o['carpeta'] === null || o['carpeta'] === undefined
+        ? null
+        : elegidas.exigir(o['carpeta'], 'carpeta', 'restaurarCopia'),
+    proyectos: (o['proyectos'] as unknown[]).map(sitioCopia),
+    bases,
+    config: booleano(o['config'], 'config'),
+    confirmado: o['confirmado'],
+  };
 }
 
 // ---- Lobo, asistente flotante (F10) ----

@@ -259,6 +259,14 @@ import {
   validarRespaldarNube,
   nombreRespaldoNube,
   fraseRespaldoNube,
+  validarCambiosCopias,
+  validarDestinoProbar,
+  validarClavesS3,
+  contrasenaCopias,
+  opcionesHacerCopia,
+  nombreCopiaIpc,
+  sitioCopia,
+  validarRestaurarCopia,
   accesoCompartir,
 } from './validacion';
 
@@ -1197,6 +1205,58 @@ const TABLA: Record<RutaIpc, Manejador> = {
     return r;
   },
   'respaldoNube.descartar': (n, _s, archivo) => n.descartarRestauracionNube(archivo),
+  // Copias de seguridad (G3d): las carpetas salen de un diálogo o de las sugerencias, las copias
+  // se piden por NOMBRE y las claves de S3 y la contraseña van al almacén de secretos (nunca
+  // vuelven a la ventana); cualquier error se limpia de ellas antes de cruzar el puente.
+  'copias.estado': (n) => n.estadoCopias(),
+  'copias.sugerencias': async (n, s) => {
+    const lista = await n.sugerenciasRespaldoNube();
+    for (const x of lista) s.elegidas.registrar(x.ruta, 'copias');
+    return lista;
+  },
+  'copias.elegirCarpeta': async (_n, s) => s.elegidas.registrar(await s.elegirCarpeta(), 'copias'),
+  'copias.guardar': (n, s, cambios) =>
+    n.guardarConfigCopias(validarCambiosCopias(cambios, s.elegidas)),
+  'copias.guardarClavesS3': async (n, _s, o) => {
+    const c = validarClavesS3(o);
+    return sinClave(c.secreta ?? '', () =>
+      sinClave(c.clave ?? '', () => n.copias.guardarClavesS3(c)),
+    );
+  },
+  'copias.borrarClavesS3': (n) => n.copias.borrarClavesS3(),
+  'copias.recordarContrasena': async (n, _s, valor) => {
+    const v = contrasenaCopias(valor);
+    return sinClave(v, () => n.copias.recordarContrasena(v));
+  },
+  'copias.olvidarContrasena': (n) => n.copias.olvidarContrasena(),
+  'copias.probar': (n, s, destino) =>
+    n.copias.probar(destino === undefined ? undefined : validarDestinoProbar(destino, s.elegidas)),
+  'copias.hacer': async (n, _s, o) => {
+    const p = opcionesHacerCopia(o);
+    return sinClave(p.contrasena ?? '', () => n.hacerCopia({ origen: 'manual', ...p }));
+  },
+  'copias.hacerProyecto': async (n, _s, sitio, o) => {
+    const id = sitioCopia(sitio);
+    const p = opcionesHacerCopia(o);
+    return sinClave(p.contrasena ?? '', () =>
+      n.hacerCopia({ origen: 'proyecto', sitioId: id, ...p }),
+    );
+  },
+  'copias.hacerBase': async (n, _s, motor, base, o) => {
+    const { objetivo, motor: m } = objetivoSql(motor);
+    const b = nombreBase(m, base);
+    const p = opcionesHacerCopia(o);
+    return sinClave(p.contrasena ?? '', () => n.copiaDeBase(objetivo, b, p.contrasena));
+  },
+  'copias.lista': (n) => n.listarCopias(),
+  'copias.preparar': async (n, _s, nombre, contrasena) => {
+    const c = contrasena === undefined ? undefined : contrasenaCopias(contrasena);
+    return sinClave(c ?? '', () => n.prepararRestaurarCopia(nombreCopiaIpc(nombre), c));
+  },
+  'copias.elegirCarpetaRestaurar': async (_n, s) =>
+    s.elegidas.registrar(await s.elegirCarpeta(), 'restaurarCopia'),
+  'copias.restaurar': (n, s, o) => n.restaurarCopia(validarRestaurarCopia(o, s.elegidas)),
+  'copias.descartar': (n) => n.descartarRestaurarCopia(),
   'sitios.listar': (n) => n.sitios.listar(),
   'sitios.guardar': (n, _s, datos, id) =>
     n.guardarSitio(

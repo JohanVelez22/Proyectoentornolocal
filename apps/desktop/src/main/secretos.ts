@@ -28,7 +28,9 @@ export interface CifradoSeguro {
  * `smtp:<id del proveedor>` (clave de un proveedor SMTP remoto) o `tunel:<proveedor>[:<túnel>]`
  * (credencial de un túnel, p. ej. `tunel:cloudflare-nombre:<nombre del túnel>`) o `http:<16 hex>`
  * (valor secreto del cliente HTTP de Herramientas: autenticación, cabeceras o variables) o
- * `telegram` (token del bot de Telegram, que viaja en la ruta de cada URL de su API).
+ * `telegram` (token del bot de Telegram, que viaja en la ruta de cada URL de su API) o
+ * `copias:<s3-clave|s3-secreta|contrasena>` (claves de S3 y contraseña recordada de las copias
+ * de seguridad, G3d).
  */
 export type IdSecreto =
   | 'github'
@@ -37,7 +39,8 @@ export type IdSecreto =
   | `bd:${string}`
   | `smtp:${string}`
   | `tunel:${string}`
-  | `http:${string}`;
+  | `http:${string}`
+  | `copias:${'s3-clave' | 's3-secreta' | 'contrasena'}`;
 
 /** Lo único que ve el renderer de un secreto: si hay uno y sus 4 últimos caracteres. */
 export interface EstadoSecreto {
@@ -76,6 +79,12 @@ const valorHttpValido = (v: string): boolean =>
   !/[\r\n\0]/.test(v) &&
   Buffer.byteLength(v, 'utf8') <= MAX_BYTES_HTTP;
 
+/** Secretos de las copias de seguridad (G3d). */
+const IDS_COPIAS = new Set(['s3-clave', 's3-secreta', 'contrasena']);
+/** La contraseña de las copias: UTF-8 de 10 a 1024 caracteres, sin saltos de línea ni NUL. */
+const contrasenaValida = (v: string): boolean =>
+  [...v].length >= 10 && v.length <= 1024 && !SURROGADO_SUELTO.test(v) && !/[\r\n\0]/.test(v);
+
 /** `github` → `github.bin`; `ia:openai` → `ia-openai.bin`. Lanza si el id no es válido. */
 function archivoDe(id: IdSecreto): string {
   if (id === 'github') return 'github.bin';
@@ -91,6 +100,9 @@ function archivoDe(id: IdSecreto): string {
   }
   if (typeof id === 'string' && id.startsWith('http:') && ID_HTTP.test(id.slice(5))) {
     return `http-${id.slice(5)}.bin`;
+  }
+  if (typeof id === 'string' && id.startsWith('copias:') && IDS_COPIAS.has(id.slice(7))) {
+    return `copias-${id.slice(7)}.bin`;
   }
   if (typeof id === 'string' && id.startsWith('tunel:')) {
     const m = ID_TUNEL.exec(id.slice(6));
@@ -187,12 +199,16 @@ export class AlmacenSecretos {
     // Los valores del cliente HTTP se guardan tal cual (sin recortar): una cookie o una contraseña
     // pueden empezar o terminar con espacios.
     const esHttp = id.startsWith('http:');
-    const v = typeof valor === 'string' ? (esHttp ? valor : valor.trim()) : '';
+    // La contraseña de las copias tampoco se recorta: un espacio al final es parte de ella.
+    const esContrasena = id === 'copias:contrasena';
+    const v = typeof valor === 'string' ? (esHttp || esContrasena ? valor : valor.trim()) : '';
     if (id === 'github') validarToken(v);
     else if (id === 'telegram') {
       if (!esTokenTelegram(v)) throw new Error(MENSAJE_VALOR);
     } else if (esHttp) {
       if (!valorHttpValido(v)) throw new Error(MENSAJE_VALOR);
+    } else if (esContrasena) {
+      if (!contrasenaValida(v)) throw new Error(MENSAJE_VALOR);
     } else if (!(id.startsWith('smtp:') ? VALOR_SMTP : VALOR_VALIDO).test(v)) {
       throw new Error(MENSAJE_VALOR);
     }

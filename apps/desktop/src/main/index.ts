@@ -619,6 +619,16 @@ if (errorCarpetaDatos !== null) {
     });
     telegram = tg;
     n.eventos.on('aviso:nuevo', (a) => void tg.avisar(a).catch(() => undefined));
+    // Copias de seguridad (G3d): claves de S3 y contraseña recordada en el almacén de secretos
+    // (copias:<id>); el programador vive en la app (temporizador unref) y se para al cerrar.
+    n.fijarSecretosCopias(() => ({
+      disponible: () => secretos.disponible(),
+      leer: (id) => secretos.leer(`copias:${id}`),
+      guardar: (id, v) => secretos.guardar(`copias:${id}`, v),
+      borrar: (id) => secretos.borrar(`copias:${id}`),
+      hay: (id) => secretos.hay(`copias:${id}`),
+    }));
+    n.iniciarCopias(app.getVersion());
     void tg
       .iniciar()
       .catch((e: unknown) => console.error('Telegram:', e instanceof Error ? e.name : e));

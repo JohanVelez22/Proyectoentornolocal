@@ -44,6 +44,29 @@ const api: ApiEntorno = {
     preparar: (nombre, frase) => invocar('respaldoNube.preparar', nombre, frase),
     descartar: (archivo) => invocar('respaldoNube.descartar', archivo),
   },
+  copias: {
+    estado: () => invocar('copias.estado'),
+    sugerencias: () => invocar('copias.sugerencias'),
+    elegirCarpeta: () => invocar('copias.elegirCarpeta'),
+    guardar: (cambios) => invocar('copias.guardar', cambios),
+    guardarClavesS3: (o) => invocar('copias.guardarClavesS3', o),
+    borrarClavesS3: () => invocar('copias.borrarClavesS3'),
+    recordarContrasena: (valor) => invocar('copias.recordarContrasena', valor),
+    olvidarContrasena: () => invocar('copias.olvidarContrasena'),
+    probar: (destino) =>
+      destino === undefined ? invocar('copias.probar') : invocar('copias.probar', destino),
+    hacer: (o) => invocar('copias.hacer', o ?? {}),
+    hacerProyecto: (sitioId, o) => invocar('copias.hacerProyecto', sitioId, o ?? {}),
+    hacerBase: (motor, base, o) => invocar('copias.hacerBase', motor, base, o ?? {}),
+    lista: () => invocar('copias.lista'),
+    preparar: (nombre, contrasena) =>
+      contrasena === undefined
+        ? invocar('copias.preparar', nombre)
+        : invocar('copias.preparar', nombre, contrasena),
+    elegirCarpetaRestaurar: () => invocar('copias.elegirCarpetaRestaurar'),
+    restaurar: (o) => invocar('copias.restaurar', o),
+    descartar: () => invocar('copias.descartar'),
+  },
   sitios: {
     listar: () => invocar('sitios.listar'),
     guardar: (datos, id) => invocar('sitios.guardar', datos, id),

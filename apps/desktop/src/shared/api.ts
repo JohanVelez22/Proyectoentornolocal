@@ -305,6 +305,13 @@ import type {
   SugerenciaNube,
   ItemRespaldoNube,
   ResultadoRespaldoNube,
+  ConfigCopias,
+  DestinoCopias,
+  EstadoCopias,
+  ItemCopia,
+  ResultadoCopia,
+  ResultadoRestaurarCopia,
+  VistaPreviaRestaurar,
   ResultadoImportarPerfil,
   VistaPreviaPerfil,
   AvisoPerfil,
@@ -683,6 +690,13 @@ export type {
   SugerenciaNube,
   ItemRespaldoNube,
   ResultadoRespaldoNube,
+  ConfigCopias,
+  DestinoCopias,
+  EstadoCopias,
+  ItemCopia,
+  ResultadoCopia,
+  ResultadoRestaurarCopia,
+  VistaPreviaRestaurar,
   ResultadoExportarPerfil,
   ResultadoImportarPerfil,
   VistaPreviaPerfil,
@@ -1013,6 +1027,48 @@ export interface ApiEntorno {
     /** Descifra a un `.wolfperfil` temporal que abre el asistente de importar perfiles. */
     preparar(nombre: string, frase: string): Promise<{ archivo: string }>;
     descartar(archivo: string): Promise<void>;
+  };
+  /**
+   * Copias de seguridad (G3d): carpeta sincronizada o S3. Las claves de S3 y la contraseña solo
+   * viajan hacia el proceso principal (que las guarda cifradas); nunca vuelven: solo «guardada».
+   * Las copias se piden por NOMBRE y las carpetas salen de diálogos.
+   */
+  copias: {
+    estado(): Promise<EstadoCopias>;
+    /** OneDrive, Google Drive y Dropbox detectados (solo sugerencias). */
+    sugerencias(): Promise<SugerenciaNube[]>;
+    /** Diálogo de carpeta para «Otra carpeta». */
+    elegirCarpeta(): Promise<string | null>;
+    guardar(cambios: Partial<ConfigCopias>): Promise<EstadoCopias>;
+    guardarClavesS3(o: { clave?: string; secreta?: string }): Promise<void>;
+    borrarClavesS3(): Promise<void>;
+    recordarContrasena(valor: string): Promise<void>;
+    olvidarContrasena(): Promise<void>;
+    /** «Probar conexión» del destino dado (aún sin guardar) o del guardado. */
+    probar(destino?: DestinoCopias): Promise<void>;
+    hacer(o?: { contrasena?: string }): Promise<ResultadoCopia>;
+    /** «Copia en la nube ahora» del menú de un proyecto. */
+    hacerProyecto(sitioId: string, o?: { contrasena?: string }): Promise<ResultadoCopia>;
+    /** «Guardar también en la nube» del diálogo Respaldar. */
+    hacerBase(
+      motor: ObjetivoSqlIpc,
+      base: string,
+      o?: { contrasena?: string },
+    ): Promise<ResultadoCopia>;
+    lista(): Promise<ItemCopia[]>;
+    /** Baja, descifra y verifica la copia; devuelve lo que se puede restaurar (no extrae nada). */
+    preparar(nombre: string, contrasena?: string): Promise<VistaPreviaRestaurar>;
+    /** Diálogo de la carpeta donde se restauran los proyectos (cada uno en una subcarpeta nueva). */
+    elegirCarpetaRestaurar(): Promise<string | null>;
+    restaurar(o: {
+      id: string;
+      carpeta: string | null;
+      proyectos: string[];
+      bases: { instancia: string; base: string }[];
+      config: boolean;
+      confirmado: boolean;
+    }): Promise<ResultadoRestaurarCopia>;
+    descartar(): Promise<void>;
   };
   sitios: {
     listar(): Promise<Sitio[]>;
@@ -2988,6 +3044,23 @@ export const RUTAS_IPC = [
   'respaldoNube.verificar',
   'respaldoNube.preparar',
   'respaldoNube.descartar',
+  'copias.estado',
+  'copias.sugerencias',
+  'copias.elegirCarpeta',
+  'copias.guardar',
+  'copias.guardarClavesS3',
+  'copias.borrarClavesS3',
+  'copias.recordarContrasena',
+  'copias.olvidarContrasena',
+  'copias.probar',
+  'copias.hacer',
+  'copias.hacerProyecto',
+  'copias.hacerBase',
+  'copias.lista',
+  'copias.preparar',
+  'copias.elegirCarpetaRestaurar',
+  'copias.restaurar',
+  'copias.descartar',
   'sitios.listar',
   'sitios.guardar',
   'sitios.borrar',
@@ -3632,6 +3705,7 @@ export const EVENTOS_IPC = [
   'aviso:nuevo',
   'aviso:abrir',
   'telegram:estado',
+  'copias:estado',
   'chat:flujo',
   'receta:progreso',
   'tarea:terminada',
