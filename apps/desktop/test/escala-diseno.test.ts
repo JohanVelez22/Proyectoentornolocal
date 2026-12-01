@@ -83,6 +83,8 @@ const MIGRADOS: string[] = [
   // D2b: IA › Uso y su gráfico.
   'componentes/GraficaUsoIa.vue',
   'componentes/HistorialUsoIa.vue',
+  // D2b: importar plantillas de proveedor.
+  'componentes/DialogoImportarPlantillas.vue',
 ];
 
 /**

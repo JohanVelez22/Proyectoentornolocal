@@ -231,6 +231,16 @@ export const jaExtra: TextosParciales = {
         'WolfCore Dev のブロック（マーカーの間）はここから変更・削除・追加できません。外側だけを編集してください。',
       'ia.reglas_secreto':
         '新しいテキストにキーや秘密情報が含まれているようです。保存しません。これらのファイルは通常リポジトリに公開されます。',
+      'ia.plantillas_grande':
+        'ファイルが {maximo} KB を超えています。テンプレートファイルではないようなので、何もインポートしていません。',
+      'ia.plantillas_clave':
+        'ファイルにキーのフィールド（「{campo}」）があります。安全のため何もインポートしていません。テンプレートにキーは含まれません。',
+      'ia.plantillas_url':
+        '「{nombre}」のアドレスが安全な http(s) ではないか、その種類の公式アドレスではありません。何もインポートしていません。',
+      'ia.plantillas_nombre_repetido':
+        '名前「{nombre}」が 2 回出てきます。インポートするには変更してください。',
+      'ia.plantillas_nombre_existe':
+        '「{nombre}」という名前のプロバイダーがすでにあります。インポートするには別の名前を付けてください。',
       'ia.plantillas_invalidas':
         'テンプレートファイルが無効か、不要なもの（キー、安全でないアドレス、余分な項目）を含んでいます。何もインポートされませんでした。',
       'ia.plantillas_sin_confirmar':
@@ -796,6 +806,13 @@ export const jaExtra: TextosParciales = {
   },
   ia: {
     plantillas: {
+      abrirArchivo: '.json ファイルを開く…',
+      oPegar: 'または、エクスポートしたファイルのテキストを貼り付けます：',
+      guardadoArchivo: (n: number) => `テンプレートをファイルに保存しました（${n} 件、キーなし）。`,
+      vistaPrevia: (n: number) => `${n} 件のプロバイダーをキーなしで追加します：`,
+      yaExiste:
+        'この名前のプロバイダーがすでにあります。インポートするには別の名前を付けてください。',
+      nuevoNombre: (nombre: string) => `「${nombre}」の新しい名前`,
       exportar: 'テンプレートをエクスポート',
       importar: 'テンプレートをインポート',
       exportado: (n: number) => `テンプレートをコピーしました（${n}）。キーは含まれません。`,

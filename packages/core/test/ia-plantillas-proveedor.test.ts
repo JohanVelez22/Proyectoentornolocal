@@ -73,7 +73,14 @@ describe('plantillas de proveedor exportables e importables (G2i)', () => {
           { tipo: 'compatible', nombre: 'X', urlBase: 'https://a.test/v1', modelo: null, ...extra },
         ],
       });
-    for (const campo of ['clave', 'apiKey', 'token', 'id', 'x']) {
+    // D2b: un campo con nombre de clave tiene su propio motivo; los demás campos de más, el general.
+    for (const campo of ['clave', 'apiKey', 'api_key', 'token', 'Authorization', 'secret']) {
+      expect(
+        codigo(() => importarPlantillas(mala({ [campo]: 'sk-abcdefghijklmnopqrstuvwx' }))),
+        campo,
+      ).toBe('ia.plantillas_clave');
+    }
+    for (const campo of ['id', 'x']) {
       expect(
         codigo(() => importarPlantillas(mala({ [campo]: 'sk-abcdefghijklmnopqrstuvwx' }))),
       ).toBe('ia.plantillas_invalidas');
@@ -113,10 +120,11 @@ describe('plantillas de proveedor exportables e importables (G2i)', () => {
       'ftp://a.test',
       'javascript:alert(1)',
     ]) {
+      // D2b: el motivo dice qué plantilla tiene la dirección mala.
       expect(
         codigo(() => importarPlantillas(con(u))),
         u,
-      ).toBe('ia.plantillas_invalidas');
+      ).toBe('ia.plantillas_url');
     }
     expect(importarPlantillas(con('http://127.0.0.1:11434/v1'))).toHaveLength(1);
   });
@@ -141,7 +149,7 @@ describe('plantillas de proveedor exportables e importables (G2i)', () => {
       expect(
         codigo(() => importarPlantillas(con([buena, mala]))),
         tipo,
-      ).toBe('ia.plantillas_invalidas');
+      ).toBe('ia.plantillas_url');
     }
     // La dirección oficial (o ninguna) sí vale.
     const oficial = {
@@ -169,7 +177,12 @@ describe('plantillas de proveedor exportables e importables (G2i)', () => {
       ),
     ).toBe('ia.plantillas_invalidas');
     expect(codigo(() => importarPlantillas('x'.repeat(MAX_BYTES_PLANTILLAS + 1)))).toBe(
-      'ia.plantillas_invalidas',
+      'ia.plantillas_grande',
+    );
+    // D2b: el tope es de 256 KB (por bytes: los acentos cuentan doble).
+    expect(MAX_BYTES_PLANTILLAS).toBe(256 * 1024);
+    expect(codigo(() => importarPlantillas('é'.repeat(MAX_BYTES_PLANTILLAS / 2 + 1)))).toBe(
+      'ia.plantillas_grande',
     );
     const muchas = Array.from({ length: 51 }, (_, i) => ({
       tipo: 'compatible',
@@ -191,7 +204,7 @@ describe('plantillas de proveedor exportables e importables (G2i)', () => {
           JSON.stringify({ formato: FORMATO_PLANTILLAS, version: 1, plantillas: rep }),
         ),
       ),
-    ).toBe('ia.plantillas_invalidas');
+    ).toBe('ia.plantillas_nombre_repetido');
   });
 
   it('un nombre con saltos de línea o caracteres de control no pasa', () => {

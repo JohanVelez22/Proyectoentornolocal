@@ -963,6 +963,8 @@ describe('registrarIpc', () => {
         'ia.plantillasExportar',
         'ia.plantillasVistaPrevia',
         'ia.plantillasImportar',
+        'ia.plantillasExportarArchivo',
+        'ia.plantillasAbrirArchivo',
         'ia.guardarClave',
         'ia.borrarClave',
         'ia.estadoClave',

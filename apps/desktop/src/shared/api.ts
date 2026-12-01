@@ -194,6 +194,7 @@ import type {
   CompatibilidadModelo,
   CompatibilidadEtiquetada,
   PlantillaProveedor,
+  RevisionPlantillas,
   SaludProveedorIa,
   OrigenUsoIa,
   ResumenUsoIa,
@@ -598,6 +599,7 @@ export type {
   CompatibilidadModelo,
   CompatibilidadEtiquetada,
   PlantillaProveedor,
+  RevisionPlantillas,
   SaludProveedorIa,
   OrigenUsoIa,
   ResumenUsoIa,
@@ -859,8 +861,11 @@ export interface ResultadoGrabadora {
 export interface ApiSistema {
   /** Abre el selector de carpetas; devuelve null si se cancela. */
   elegirCarpeta(): Promise<string | null>;
-  /** Abre el selector de archivos (p. ej. un respaldo); devuelve null si se cancela. */
-  elegirArchivo(): Promise<string | null>;
+  /**
+   * Abre el selector de archivos (p. ej. un respaldo); devuelve null si se cancela. Con
+   * `extensiones`, el diálogo filtra por ellas (solo lo usa el proceso principal).
+   */
+  elegirArchivo(extensiones?: string[]): Promise<string | null>;
   /** Solo http/https. */
   abrirUrl(url: string): Promise<void>;
   /**
@@ -1464,10 +1469,27 @@ export interface ApiEntorno {
     ): Promise<ProveedorIaPublico[]>;
     /** Texto JSON con las plantillas de los proveedores configurados: sin ids ni claves (G2i). */
     plantillasExportar(): Promise<string>;
-    /** Valida un archivo de plantillas y lo devuelve sin guardar nada; rechaza todo lo dudoso. */
-    plantillasVistaPrevia(texto: string): Promise<PlantillaProveedor[]>;
-    /** Crea un proveedor por plantilla, sin clave; exige `confirmacion === true`. */
-    plantillasImportar(texto: string, confirmacion: true): Promise<ProveedorIaPublico[]>;
+    /**
+     * Valida un archivo de plantillas sin guardar nada; rechaza todo lo dudoso. Dice qué nombres
+     * ya existen y sugiere uno libre para renombrarlos (D2b).
+     */
+    plantillasVistaPrevia(texto: string): Promise<RevisionPlantillas>;
+    /**
+     * Crea un proveedor por plantilla, sin clave; exige `confirmacion === true`. `nombres` (uno por
+     * plantilla) renombra las que chocan con un proveedor ya configurado.
+     */
+    plantillasImportar(
+      texto: string,
+      confirmacion: true,
+      nombres?: string[],
+    ): Promise<ProveedorIaPublico[]>;
+    /** D2b: guarda las plantillas en un .json con el diálogo nativo (sin ids ni claves). */
+    plantillasExportarArchivo(): Promise<{ guardado: boolean }>;
+    /**
+     * D2b: abre un .json con el diálogo nativo (≤ 256 KB), lo valida y devuelve su vista previa;
+     * null si se cancela. La ruta no sale del proceso principal.
+     */
+    plantillasAbrirArchivo(): Promise<(RevisionPlantillas & { texto: string }) | null>;
     /** Borra el proveedor y su clave (y, con `limpiarRespaldos`, las copias del .env con ella). */
     borrarProveedor(id: string, opciones?: { limpiarRespaldos?: boolean }): Promise<void>;
     /** Va directo al almacén cifrado del proceso principal; solo devuelve el estado. */
@@ -3003,6 +3025,8 @@ export const RUTAS_IPC = [
   'ia.plantillasExportar',
   'ia.plantillasVistaPrevia',
   'ia.plantillasImportar',
+  'ia.plantillasExportarArchivo',
+  'ia.plantillasAbrirArchivo',
   'ia.guardarClave',
   'ia.borrarClave',
   'ia.estadoClave',

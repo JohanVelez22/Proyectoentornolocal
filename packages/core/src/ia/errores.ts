@@ -106,6 +106,13 @@ const MENSAJES: Partial<Record<CodigoError, string>> = {
   'ia.plantillas_invalidas':
     'El archivo de plantillas no es válido o trae algo que no debe (una clave, una dirección insegura o campos de más): no se importó nada.',
   'ia.combo_sin_confirmar': 'Confirme que quiere aplicar el combo al archivo .env del proyecto.',
+  'ia.plantillas_grande': 'El archivo de plantillas es demasiado grande: no se importó nada.',
+  'ia.plantillas_clave':
+    'El archivo de plantillas trae un campo de clave: por seguridad no se importó nada.',
+  'ia.plantillas_url':
+    'Una plantilla tiene una dirección que no es http(s) segura o no es la oficial de su tipo: no se importó nada.',
+  'ia.plantillas_nombre_repetido': 'Hay dos plantillas con el mismo nombre: no se importó nada.',
+  'ia.plantillas_nombre_existe': 'Ya hay un proveedor con ese nombre: cámbielo antes de importar.',
 };
 
 /** ErrorWolf de IA con el mensaje en español de respaldo; `datos` nunca lleva la clave. */

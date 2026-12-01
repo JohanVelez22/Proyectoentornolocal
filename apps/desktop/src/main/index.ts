@@ -128,10 +128,16 @@ const sistema: ApiSistema = {
       : await dialog.showOpenDialog({ properties: ['openDirectory'] });
     return r.canceled || !r.filePaths[0] ? null : r.filePaths[0];
   },
-  async elegirArchivo() {
+  async elegirArchivo(extensiones) {
+    const opciones: Electron.OpenDialogOptions = {
+      properties: ['openFile'],
+      ...(extensiones?.length
+        ? { filters: [{ name: extensiones.join(', '), extensions: extensiones }] }
+        : {}),
+    };
     const r = ventana
-      ? await dialog.showOpenDialog(ventana, { properties: ['openFile'] })
-      : await dialog.showOpenDialog({ properties: ['openFile'] });
+      ? await dialog.showOpenDialog(ventana, opciones)
+      : await dialog.showOpenDialog(opciones);
     return r.canceled || !r.filePaths[0] ? null : r.filePaths[0];
   },
   async abrirUrl(url) {

@@ -286,6 +286,16 @@ export const pt: Textos = {
         'O bloco do WolfCore Dev (entre as suas marcas) não pode ser alterado, removido nem adicionado aqui: edite só o que está fora.',
       'ia.reglas_secreto':
         'O novo texto parece conter uma chave ou um segredo: não é guardado. Estes arquivos costumam ir para o repositório.',
+      'ia.plantillas_grande':
+        'O ficheiro tem mais de {maximo} KB: não parece um ficheiro de modelos e nada foi importado.',
+      'ia.plantillas_clave':
+        'O ficheiro traz um campo de chave («{campo}»): por segurança nada foi importado. Os modelos nunca levam chaves.',
+      'ia.plantillas_url':
+        'O endereço de «{nombre}» não é http(s) seguro ou não é o oficial do seu tipo: nada foi importado.',
+      'ia.plantillas_nombre_repetido':
+        'O nome «{nombre}» aparece duas vezes: altere-o para importar.',
+      'ia.plantillas_nombre_existe':
+        'Já existe um fornecedor chamado «{nombre}»: dê-lhe outro nome para o importar.',
       'ia.plantillas_invalidas':
         'O arquivo de predefinições não é válido ou traz algo indevido (uma chave, um endereço inseguro ou campos a mais): nada foi importado.',
       'ia.plantillas_sin_confirmar': 'Confirme que quer importar as predefinições de provedor.',
@@ -3231,6 +3241,15 @@ export const pt: Textos = {
   },
   ia: {
     plantillas: {
+      abrirArchivo: 'Abrir um ficheiro .json…',
+      oPegar: 'Ou cole o texto de um ficheiro exportado:',
+      guardadoArchivo: (n: number) => `Predefinições guardadas no ficheiro (${n}), sem chaves.`,
+      vistaPrevia: (n: number) =>
+        n === 1
+          ? 'Será adicionado 1 fornecedor, sem chave:'
+          : `Serão adicionados ${n} fornecedores, sem chave:`,
+      yaExiste: 'Já existe um fornecedor com este nome: dê-lhe outro para o importar.',
+      nuevoNombre: (nombre: string) => `Novo nome para «${nombre}»`,
       exportar: 'Exportar predefinições',
       importar: 'Importar predefinições',
       exportado: (n: number) => `Predefinições copiadas (${n}), sem chaves.`,

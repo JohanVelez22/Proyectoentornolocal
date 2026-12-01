@@ -156,11 +156,12 @@ describe('G2i: IA › Nube en lenguaje simple y plantillas', () => {
       expect(d.errores.codigos['ia.plantillas_invalidas'], id).toBeTruthy();
     }
   });
-  it('importar pide revisar primero y confirmar después; exportar copia sin ids', () => {
+  it('importar pide revisar primero y confirmar después; exportar guarda un archivo sin ids', () => {
     const d = fuente('componentes', 'DialogoImportarPlantillas.vue');
     expect(d.indexOf('plantillasVistaPrevia')).toBeLessThan(d.indexOf('plantillasImportar'));
-    expect(d).toContain('plantillasImportar(texto.value, true)');
-    expect(fuente('vistas', 'Ia.vue')).toContain('plantillasExportar');
+    // D2b: se importa exactamente el texto revisado (del archivo o pegado), con los nombres.
+    expect(d).toContain('plantillasImportar(revisado.value, true, [...nombres.value])');
+    expect(fuente('vistas', 'Ia.vue')).toContain('plantillasExportarArchivo');
   });
 });
 

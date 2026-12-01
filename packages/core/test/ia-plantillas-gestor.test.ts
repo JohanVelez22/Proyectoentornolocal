@@ -59,11 +59,16 @@ describe('GestorIa: plantillas de proveedor (G2i)', () => {
     const bueno = { tipo: 'openai', nombre: 'Mio', urlBase: null, modelo: null };
     const malo = { tipo: 'openai', nombre: 'Malo', urlBase: 'http://remoto.test/v1', modelo: null };
     expect(await codigo(gestor.importarPlantillas(archivo([bueno, malo]), true))).toBe(
-      'ia.plantillas_invalidas',
+      'ia.plantillas_url',
     );
     expect(config().ia.proveedores).toHaveLength(1);
-    const r = await gestor.importarPlantillas(archivo([bueno]), true);
+    // D2b: «Mio» ya existe: no se duplica en silencio, hay que renombrarlo.
+    expect(await codigo(gestor.importarPlantillas(archivo([bueno]), true))).toBe(
+      'ia.plantillas_nombre_existe',
+    );
+    const r = await gestor.importarPlantillas(archivo([bueno]), true, ['Mio (2)']);
     expect(r.map((p) => p.id)).toEqual(['mio', 'mio-2']);
+    expect(r.map((p) => p.nombre)).toEqual(['Mio', 'Mio (2)']);
     expect(JSON.stringify(config().ia)).not.toMatch(/clave|apiKey/i);
   });
 });

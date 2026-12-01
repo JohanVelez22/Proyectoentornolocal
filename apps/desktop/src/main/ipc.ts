@@ -52,6 +52,7 @@ import {
   type AsistenteLobo,
   type ServicioChat,
   MAX_TEXTO_CHAT,
+  MAX_BYTES_PLANTILLAS,
   type ServicioTelegram,
   type LimitesDescomprimir,
   LENGUAJES_JUEGO,
@@ -214,6 +215,8 @@ import {
   texto,
   textoAcotado,
   textoLibre,
+  MAX_TEXTO_PLANTILLAS,
+  nombresPlantillas,
   tipoProyecto,
   urlAbrible,
   herramientaBd,
@@ -1590,16 +1593,49 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // Plantillas de proveedor (G2i): sin claves; el archivo se valida a fondo y exige confirmación.
   'ia.plantillasExportar': (n) => n.ia.exportarPlantillas(),
   'ia.plantillasVistaPrevia': (n, _s, texto) =>
-    n.ia.previsualizarPlantillas(textoLibre(texto, 1, 65536, 'texto')),
-  'ia.plantillasImportar': async (n, s, texto, confirmacion) => {
+    n.ia.previsualizarPlantillas(textoLibre(texto, 1, MAX_TEXTO_PLANTILLAS, 'texto')),
+  'ia.plantillasImportar': async (n, s, texto, confirmacion, nombres) => {
     if (confirmacion !== true) {
       throw new ErrorWolf(
         'ia.plantillas_sin_confirmar',
         'Confirme que quiere importar las plantillas de proveedor.',
       );
     }
-    await n.ia.importarPlantillas(textoLibre(texto, 1, 65536, 'texto'), true);
+    await n.ia.importarPlantillas(
+      textoLibre(texto, 1, MAX_TEXTO_PLANTILLAS, 'texto'),
+      true,
+      nombres === undefined ? undefined : nombresPlantillas(nombres),
+    );
     return proveedoresPublicos(n, s);
+  },
+  // D2b: las plantillas como ARCHIVO .json. La ruta la elige el diálogo nativo de este proceso y
+  // nunca viaja a la interfaz; el archivo exportado lleva solo tipo, nombre, dirección y modelo.
+  'ia.plantillasExportarArchivo': async (n, s) => {
+    const texto = await n.ia.exportarPlantillas();
+    const ruta = await s.guardarArchivo('plantillas-ia.json', ['json']);
+    if (!ruta) return { guardado: false };
+    const anadida = !ruta.toLowerCase().endsWith('.json');
+    const destino = anadida ? `${ruta}.json` : ruta;
+    // El diálogo preguntó por pisar `ruta`; con la extensión añadida nadie confirmó pisar otro.
+    if (anadida && existsSync(destino)) {
+      throw new ErrorWolf('ia.uso_destino_existe', 'Ya existe un archivo con ese nombre.');
+    }
+    await escribirDiagrama(destino, Buffer.from(texto, 'utf8'));
+    return { guardado: true };
+  },
+  'ia.plantillasAbrirArchivo': async (n, s) => {
+    const ruta = await s.elegirArchivo(['json']);
+    if (!ruta) return null;
+    // El tamaño se mira antes de leer: un archivo enorme no llega a cargarse en memoria.
+    if ((await stat(ruta)).size > MAX_BYTES_PLANTILLAS) {
+      throw new ErrorWolf(
+        'ia.plantillas_grande',
+        'El archivo de plantillas es demasiado grande: no se importó nada.',
+        { maximo: MAX_BYTES_PLANTILLAS / 1024 },
+      );
+    }
+    const texto = await readFile(ruta, 'utf8');
+    return { texto, ...(await n.ia.previsualizarPlantillas(texto)) };
   },
   'ia.borrarProveedor': async (n, s, id, opciones) => {
     const p = idProveedorIa(id);

@@ -248,6 +248,16 @@ export const deExtra: TextosParciales = {
         'Der WolfCore-Dev-Block (zwischen seinen Markierungen) kann hier weder geändert noch entfernt oder hinzugefügt werden: Bearbeiten Sie nur, was außerhalb liegt.',
       'ia.reglas_secreto':
         'Der neue Text scheint einen Schlüssel oder ein Geheimnis zu enthalten: Er wird nicht gespeichert. Diese Dateien landen oft im Repository.',
+      'ia.plantillas_grande':
+        'Die Datei ist größer als {maximo} KB: Sie sieht nicht wie eine Vorlagendatei aus, es wurde nichts importiert.',
+      'ia.plantillas_clave':
+        'Die Datei enthält ein Schlüsselfeld („{campo}“): Aus Sicherheitsgründen wurde nichts importiert. Vorlagen enthalten nie Schlüssel.',
+      'ia.plantillas_url':
+        'Die Adresse von „{nombre}“ ist keine sichere http(s)-Adresse oder nicht die offizielle ihres Typs: Es wurde nichts importiert.',
+      'ia.plantillas_nombre_repetido':
+        'Der Name „{nombre}“ kommt zweimal vor: Ändern Sie ihn, um zu importieren.',
+      'ia.plantillas_nombre_existe':
+        'Es gibt bereits einen Anbieter namens „{nombre}“: Geben Sie ihm einen anderen Namen, um ihn zu importieren.',
       'ia.plantillas_invalidas':
         'Die Vorlagendatei ist ungültig oder enthält Unzulässiges (einen Schlüssel, eine unsichere Adresse oder zusätzliche Felder): Es wurde nichts importiert.',
       'ia.plantillas_sin_confirmar':
@@ -855,6 +865,16 @@ export const deExtra: TextosParciales = {
   },
   ia: {
     plantillas: {
+      abrirArchivo: 'Eine .json-Datei öffnen …',
+      oPegar: 'Oder fügen Sie den Text einer exportierten Datei ein:',
+      guardadoArchivo: (n: number) => `Vorlagen in der Datei gespeichert (${n}), ohne Schlüssel.`,
+      vistaPrevia: (n: number) =>
+        n === 1
+          ? '1 Anbieter wird hinzugefügt, ohne Schlüssel:'
+          : `${n} Anbieter werden hinzugefügt, ohne Schlüssel:`,
+      yaExiste:
+        'Es gibt bereits einen Anbieter mit diesem Namen: Geben Sie ihm einen anderen, um ihn zu importieren.',
+      nuevoNombre: (nombre: string) => `Neuer Name für „${nombre}“`,
       exportar: 'Vorlagen exportieren',
       importar: 'Vorlagen importieren',
       exportado: (n: number) => `Vorlagen kopiert (${n}), ohne Schlüssel.`,

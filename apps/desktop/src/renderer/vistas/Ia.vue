@@ -120,12 +120,13 @@ onMounted(() => {
 const dialogoProveedor = ref(false);
 const dialogoPlantillas = ref(false);
 
-/** Copia las plantillas de los proveedores (sin ids ni claves) al portapapeles (G2i). */
+/**
+ * Guarda las plantillas de los proveedores (sin ids ni claves) en un archivo .json con el diálogo
+ * nativo del proceso principal (G2i, D2b). Cancelar el diálogo no avisa de nada.
+ */
 async function exportarPlantillas(): Promise<void> {
-  const texto = await ejecutar('plantillas-exportar', () => api().ia.plantillasExportar());
-  if (texto === undefined) return;
-  await ejecutar('plantillas-copiar', () => api().sistema.copiar(texto));
-  message.success(tn.plantillas.exportado(ia.proveedores?.length ?? 0));
+  const r = await ejecutar('plantillas-exportar', () => api().ia.plantillasExportarArchivo());
+  if (r?.guardado) message.success(tn.plantillas.guardadoArchivo(ia.proveedores?.length ?? 0));
 }
 const enEdicion = ref<ProveedorIaPublico | null>(null);
 const dialogoEnv = ref(false);

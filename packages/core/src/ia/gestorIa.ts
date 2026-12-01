@@ -25,8 +25,19 @@ import {
   exportarPlantillas,
   idsParaImportar,
   importarPlantillas,
+  nombrarPlantillas,
+  nombreLibre,
   type PlantillaProveedor,
 } from './plantillasProveedor';
+
+/** Vista previa de un archivo de plantillas (D2b): lo que se añadiría y qué nombres ya existen. */
+export interface RevisionPlantillas {
+  plantillas: PlantillaProveedor[];
+  /** Por plantilla: el nombre choca con un proveedor ya configurado. */
+  existe: boolean[];
+  /** Por plantilla: un nombre libre que se sugiere al renombrar (el mismo si no choca). */
+  sugeridos: string[];
+}
 import type { FetchIa } from './http';
 import type { OpcionesUsoIa, OrigenUsoIa, RegistroUsoIa } from './usoIa';
 import {
@@ -272,21 +283,44 @@ export class GestorIa {
     return exportarPlantillas(await this.proveedores());
   }
 
-  /** Lee y valida un archivo de plantillas sin guardar nada (la vista previa de «Importar»). */
-  previsualizarPlantillas(texto: string): PlantillaProveedor[] {
-    return importarPlantillas(texto);
+  /**
+   * Lee y valida un archivo de plantillas sin guardar nada (la vista previa de «Importar»): dice
+   * qué nombres ya existen y sugiere uno libre para cada uno (D2b).
+   */
+  async previsualizarPlantillas(texto: string): Promise<RevisionPlantillas> {
+    const plantillas = importarPlantillas(texto);
+    const existentes = (await this.proveedores()).map((p) => p.nombre);
+    const ocupados = [...existentes, ...plantillas.map((p) => p.nombre)];
+    const sugeridos: string[] = [];
+    const existe = plantillas.map((p) =>
+      existentes.some((n) => n.trim().toLowerCase() === p.nombre.toLowerCase()),
+    );
+    plantillas.forEach((p, i) => {
+      const s = existe[i] ? nombreLibre(p.nombre, [...ocupados, ...sugeridos]) : p.nombre;
+      sugeridos.push(s);
+    });
+    return { plantillas, existe, sugeridos };
   }
 
   /**
    * Crea un proveedor por cada plantilla, SIN clave (cada uno pide la suya después). Exige
    * `confirmado === true`. Si el archivo no es válido no se guarda ninguno.
    */
-  async importarPlantillas(texto: string, confirmado: true): Promise<ConfigProveedorIa[]> {
+  async importarPlantillas(
+    texto: string,
+    confirmado: true,
+    nombres?: readonly string[],
+  ): Promise<ConfigProveedorIa[]> {
     if (confirmado !== true) {
       throw new ErrorWolf('ia.plantillas_sin_confirmar', 'Confirme la importación de plantillas.');
     }
-    const plantillas = importarPlantillas(texto);
     const existentes = await this.proveedores();
+    // D2b: un nombre que ya existe no se duplica en silencio: hay que renombrarlo (`nombres`).
+    const plantillas = nombrarPlantillas(
+      importarPlantillas(texto),
+      existentes.map((p) => p.nombre),
+      nombres,
+    );
     const ids = idsParaImportar(
       plantillas,
       existentes.map((p) => p.id),

@@ -281,6 +281,15 @@ export const en: Textos = {
         'The WolfCore Dev block (between its marks) cannot be changed, removed or added from here: edit only what is outside it.',
       'ia.reglas_secreto':
         'The new text seems to contain a key or a secret: it is not saved. These files are usually pushed to the repository.',
+      'ia.plantillas_grande':
+        'The file is larger than {maximo} KB: it does not look like a templates file, so nothing was imported.',
+      'ia.plantillas_clave':
+        'The file contains a key field ("{campo}"): for your safety nothing was imported. Templates never carry keys.',
+      'ia.plantillas_url':
+        'The address of "{nombre}" is not a secure http(s) address or not the official one for its type: nothing was imported.',
+      'ia.plantillas_nombre_repetido': 'The name "{nombre}" appears twice: change it to import.',
+      'ia.plantillas_nombre_existe':
+        'There is already a provider called "{nombre}": give it another name to import it.',
       'ia.plantillas_invalidas':
         'The templates file is not valid or contains something it should not (a key, an unsafe address or extra fields): nothing was imported.',
       'ia.plantillas_sin_confirmar': 'Confirm that you want to import the provider templates.',
@@ -3204,6 +3213,15 @@ export const en: Textos = {
   },
   ia: {
     plantillas: {
+      abrirArchivo: 'Open a .json file…',
+      oPegar: 'Or paste the text of an exported file:',
+      guardadoArchivo: (n: number) => `Templates saved to the file (${n}), without keys.`,
+      vistaPrevia: (n: number) =>
+        n === 1
+          ? '1 provider will be added, without a key:'
+          : `${n} providers will be added, without keys:`,
+      yaExiste: 'There is already a provider with this name: give it another one to import it.',
+      nuevoNombre: (nombre: string) => `New name for "${nombre}"`,
       exportar: 'Export templates',
       importar: 'Import templates',
       exportado: (n: number) => `Templates copied (${n}), without keys.`,

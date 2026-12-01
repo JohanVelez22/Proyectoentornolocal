@@ -193,6 +193,13 @@ export const zhExtra: TextosParciales = {
       'ia.reglas_bloque_alterado':
         'WolfCore Dev 的块（在其标记之间）不能在此更改、删除或添加：请只编辑其外部的内容。',
       'ia.reglas_secreto': '新文本似乎包含密钥或机密：不予保存。这类文件通常会提交到仓库。',
+      'ia.plantillas_grande': '文件超过 {maximo} KB：看起来不是模板文件，未导入任何内容。',
+      'ia.plantillas_clave':
+        '文件中有密钥字段（“{campo}”）：为安全起见未导入任何内容。模板从不包含密钥。',
+      'ia.plantillas_url':
+        '“{nombre}”的地址不是安全的 http(s) 地址，或不是该类型的官方地址：未导入任何内容。',
+      'ia.plantillas_nombre_repetido': '名称“{nombre}”出现了两次：请修改后再导入。',
+      'ia.plantillas_nombre_existe': '已有名为“{nombre}”的提供方：请换个名称再导入。',
       'ia.plantillas_invalidas':
         '模板文件无效或含有不应出现的内容（密钥、不安全地址或多余字段）：未导入任何内容。',
       'ia.plantillas_sin_confirmar': '请确认要导入提供商模板。',
@@ -670,6 +677,12 @@ export const zhExtra: TextosParciales = {
   },
   ia: {
     plantillas: {
+      abrirArchivo: '打开 .json 文件…',
+      oPegar: '或粘贴导出文件的文本：',
+      guardadoArchivo: (n: number) => `模板已保存到文件（${n} 个，不含密钥）。`,
+      vistaPrevia: (n: number) => `将添加 ${n} 个提供方，不含密钥：`,
+      yaExiste: '已有同名的提供方：请换个名称再导入。',
+      nuevoNombre: (nombre: string) => `“${nombre}”的新名称`,
       exportar: '导出模板',
       importar: '导入模板',
       exportado: (n: number) => `已复制模板（${n}），不含密钥。`,

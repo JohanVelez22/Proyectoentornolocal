@@ -753,6 +753,12 @@ export const PARAMETROS_ERROR = {
   'ia.combo_no_existe': [],
   'ia.plantillas_invalidas': [],
   'ia.plantillas_sin_confirmar': [],
+  // D2b: importar plantillas desde un archivo .json, con el motivo concreto del rechazo.
+  'ia.plantillas_grande': ['maximo'],
+  'ia.plantillas_clave': ['campo'],
+  'ia.plantillas_url': ['nombre'],
+  'ia.plantillas_nombre_repetido': ['nombre'],
+  'ia.plantillas_nombre_existe': ['nombre'],
   'ia.combo_sin_confirmar': [],
   'ia.combo_datos_sensibles': [],
   'ia.combo_cambio': [],

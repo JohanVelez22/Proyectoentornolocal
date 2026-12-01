@@ -1,53 +1,107 @@
 <script setup lang="ts">
-import { NAlert, NButton, NInput, NModal, useMessage } from 'naive-ui';
+import { DocumentOutline } from '@vicons/ionicons5';
+import { NAlert, NButton, NIcon, NInput, NModal, useMessage } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
-import type { PlantillaProveedor } from '../../shared/api';
+import type { RevisionPlantillas } from '../../shared/api';
 import { api } from '../api';
-import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useIa } from '../stores/ia';
+import { mensajeDeError } from '../utilidades/errores';
+import { problemasNombres } from '../utilidades/plantillasIa';
 
 /**
- * Importar plantillas de proveedor (G2i): se pega el texto exportado, se revisa (el proceso
- * principal lo valida a fondo y rechaza todo lo dudoso) y solo entonces se importa, con
- * confirmación. Los proveedores nacen SIN clave.
+ * Importar plantillas de proveedor (G2i, D2b): desde un ARCHIVO .json (diálogo nativo del proceso
+ * principal, que lo lee y lo valida) o pegando su texto. Antes de añadir nada se ve la lista; un
+ * nombre que ya existe se renombra en su propio campo. Los errores salen en un aviso dentro del
+ * diálogo, con el motivo concreto del catálogo. Los proveedores nacen SIN clave.
  */
 const mostrar = defineModel<boolean>('show', { required: true });
 const t = textos.ia.plantillas;
 const message = useMessage();
 const ia = useIa();
-const { ejecutar, ocupado } = useAccion();
 
 const texto = ref('');
-const revisadas = ref<PlantillaProveedor[] | null>(null);
+const revision = ref<RevisionPlantillas | null>(null);
+/** El texto que se revisó (del archivo o pegado): es el que se importa. */
+const revisado = ref('');
+const nombres = ref<string[]>([]);
+const error = ref<string | null>(null);
+const ocupado = ref<'archivo' | 'revisar' | 'importar' | null>(null);
 
 watch(mostrar, (v) => {
   if (v) {
     texto.value = '';
-    revisadas.value = null;
+    revision.value = null;
+    revisado.value = '';
+    nombres.value = [];
+    error.value = null;
   }
 });
 // Lo que se revisó solo vale para el texto que se revisó.
-watch(texto, () => (revisadas.value = null));
+watch(texto, (v) => {
+  if (v !== revisado.value) revision.value = null;
+  error.value = null;
+});
 
-const puedeRevisar = computed(() => texto.value.trim().length > 0 && !ocupado('revisar'));
+const puedeRevisar = computed(() => texto.value.trim().length > 0 && ocupado.value === null);
+const existentes = computed(() => (ia.proveedores ?? []).map((p) => p.nombre));
+/** Por plantilla: el motivo por el que su nombre no vale todavía (o null). */
+const problemas = computed(() =>
+  revision.value ? problemasNombres(nombres.value, existentes.value) : [],
+);
+const listo = computed(
+  () => !!revision.value?.plantillas.length && problemas.value.every((p) => p === null),
+);
+
+function aplicar(r: RevisionPlantillas, origen: string): void {
+  revision.value = r;
+  revisado.value = origen;
+  nombres.value = [...r.sugeridos];
+}
+
+async function abrirArchivo(): Promise<void> {
+  ocupado.value = 'archivo';
+  error.value = null;
+  try {
+    const r = await api().ia.plantillasAbrirArchivo();
+    if (!r) return;
+    texto.value = r.texto;
+    aplicar(r, r.texto);
+  } catch (e) {
+    revision.value = null;
+    error.value = mensajeDeError(e);
+  } finally {
+    ocupado.value = null;
+  }
+}
 
 async function revisar(): Promise<void> {
-  const r = await ejecutar('revisar', () => api().ia.plantillasVistaPrevia(texto.value));
-  revisadas.value = r ?? null;
+  ocupado.value = 'revisar';
+  error.value = null;
+  try {
+    aplicar(await api().ia.plantillasVistaPrevia(texto.value), texto.value);
+  } catch (e) {
+    revision.value = null;
+    error.value = mensajeDeError(e);
+  } finally {
+    ocupado.value = null;
+  }
 }
 
 async function importar(): Promise<void> {
-  if (!revisadas.value?.length) return;
-  const n = revisadas.value.length;
-  const ok = await ejecutar('importar', async () => {
-    await api().ia.plantillasImportar(texto.value, true);
+  if (!revision.value || !listo.value) return;
+  const n = revision.value.plantillas.length;
+  ocupado.value = 'importar';
+  error.value = null;
+  try {
+    await api().ia.plantillasImportar(revisado.value, true, [...nombres.value]);
     await ia.cargarProveedores();
-    return true;
-  });
-  if (ok) {
     message.success(t.importado(n));
     mostrar.value = false;
+  } catch (e) {
+    error.value = mensajeDeError(e);
+  } finally {
+    ocupado.value = null;
   }
 }
 </script>
@@ -59,40 +113,86 @@ async function importar(): Promise<void> {
     :title="t.titulo"
     size="small"
     :bordered="false"
-    :mask-closable="!ocupado('importar')"
-    :style="{ width: '560px', maxWidth: 'calc(100vw - 32px)' }"
+    :mask-closable="ocupado !== 'importar'"
+    :style="{ width: '600px', maxWidth: 'calc(100vw - 32px)' }"
   >
-    <p class="nota">{{ t.sinClaves }}</p>
-    <NInput
-      v-model:value="texto"
-      type="textarea"
-      :rows="8"
-      :maxlength="65536"
-      :placeholder="t.pegar"
-      :input-props="{ spellcheck: false, autocomplete: 'off' }"
-      class="mono"
-      data-texto
-    />
-    <ul v-if="revisadas" class="lista" aria-live="polite" data-revisadas>
-      <li v-for="(p, i) in revisadas" :key="i">
-        <strong>{{ p.nombre }}</strong>
-        <span class="tenue"
-          >{{ textos.ia.tipos[p.tipo] ?? p.tipo }}{{ p.urlBase ? ` · ${p.urlBase}` : ''
-          }}{{ p.modelo ? ` · ${p.modelo}` : '' }}</span
-        >
-      </li>
-    </ul>
-    <NAlert v-if="revisadas && !revisadas.length" type="info" :show-icon="false">—</NAlert>
+    <div class="cuerpo">
+      <p class="nota">{{ t.sinClaves }}</p>
+      <NButton
+        secondary
+        class="abrir"
+        :loading="ocupado === 'archivo'"
+        :disabled="ocupado !== null && ocupado !== 'archivo'"
+        data-abrir-archivo
+        @click="abrirArchivo"
+      >
+        <template #icon
+          ><NIcon><DocumentOutline /></NIcon
+        ></template>
+        {{ t.abrirArchivo }}
+      </NButton>
+      <label class="rotulo" for="plantillas-texto">{{ t.oPegar }}</label>
+      <NInput
+        v-model:value="texto"
+        type="textarea"
+        :rows="5"
+        :maxlength="262144"
+        :placeholder="t.pegar"
+        :input-props="{ id: 'plantillas-texto', spellcheck: false, autocomplete: 'off' }"
+        class="mono"
+        data-texto
+      />
+
+      <NAlert v-if="error" type="error" :show-icon="true" role="alert" data-error>
+        {{ error }}
+      </NAlert>
+
+      <section v-if="revision" class="vista" aria-live="polite" data-revisadas>
+        <strong class="vista-titulo">{{ t.vistaPrevia(revision.plantillas.length) }}</strong>
+        <ul class="lista">
+          <li v-for="(p, i) in revision.plantillas" :key="i" :data-plantilla="i">
+            <span class="nombre">{{ p.nombre }}</span>
+            <span class="tenue"
+              >{{ textos.ia.tipos[p.tipo] ?? p.tipo }}{{ p.urlBase ? ` · ${p.urlBase}` : ''
+              }}{{ p.modelo ? ` · ${p.modelo}` : '' }}</span
+            >
+            <div v-if="revision.existe[i]" class="renombrar">
+              <label class="rotulo" :for="`plantilla-nombre-${i}`">{{
+                t.nuevoNombre(p.nombre)
+              }}</label>
+              <NInput
+                v-model:value="nombres[i]"
+                size="small"
+                :maxlength="60"
+                :status="problemas[i] ? 'error' : undefined"
+                :input-props="{
+                  id: `plantilla-nombre-${i}`,
+                  'aria-invalid': problemas[i] ? 'true' : 'false',
+                  'aria-describedby': `plantilla-problema-${i}`,
+                }"
+                :data-nombre="i"
+              />
+              <small
+                :id="`plantilla-problema-${i}`"
+                class="problema"
+                :class="{ visible: !!problemas[i] }"
+                >{{ problemas[i] ?? t.yaExiste }}</small
+              >
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
     <template #footer>
       <div class="pie">
-        <NButton :disabled="ocupado('importar')" @click="mostrar = false">{{
+        <NButton :disabled="ocupado === 'importar'" @click="mostrar = false">{{
           textos.acciones.cancelar
         }}</NButton>
         <NButton
-          v-if="!revisadas"
+          v-if="!revision"
           secondary
           :disabled="!puedeRevisar"
-          :loading="ocupado('revisar')"
+          :loading="ocupado === 'revisar'"
           data-revisar
           @click="revisar"
           >{{ t.revisar }}</NButton
@@ -100,11 +200,11 @@ async function importar(): Promise<void> {
         <NButton
           v-else
           type="success"
-          :disabled="!revisadas.length"
-          :loading="ocupado('importar')"
+          :disabled="!listo || ocupado !== null"
+          :loading="ocupado === 'importar'"
           data-importar
           @click="importar"
-          >{{ t.importarN(revisadas.length) }}</NButton
+          >{{ t.importarN(revision.plantillas.length) }}</NButton
         >
       </div>
     </template>
@@ -112,30 +212,71 @@ async function importar(): Promise<void> {
 </template>
 
 <style scoped>
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+}
 .nota {
-  margin: 0 0 var(--wc-esp-3);
+  margin: 0;
   font-size: var(--wc-texto-sm);
-  opacity: 0.8;
+  color: var(--wc-texto-secundario);
+}
+.abrir {
+  align-self: flex-start;
+}
+.rotulo {
+  font-size: var(--wc-texto-xs);
+  color: var(--wc-texto-secundario);
 }
 .mono :deep(textarea) {
   font-family: var(--fuente-mono);
 }
-.lista {
-  list-style: none;
-  margin: var(--wc-esp-3) 0 0;
-  padding: 0;
+.vista {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
+}
+.vista-titulo {
+  font-size: var(--wc-texto-sm);
+}
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
 }
 .lista li {
   display: flex;
   flex-direction: column;
+  gap: var(--wc-esp-1);
+}
+.nombre {
+  font-weight: 600;
 }
 .tenue {
   font-size: var(--wc-texto-xs);
-  opacity: 0.74;
+  color: var(--wc-texto-secundario);
   overflow-wrap: anywhere;
+}
+.renombrar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  margin-top: var(--wc-esp-1);
+}
+.problema {
+  font-size: var(--wc-texto-xs);
+  color: var(--texto-aviso);
+}
+.problema.visible {
+  color: var(--texto-error);
 }
 .pie {
   display: flex;

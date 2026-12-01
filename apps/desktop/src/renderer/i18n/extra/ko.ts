@@ -224,6 +224,16 @@ export const koExtra: TextosParciales = {
         'WolfCore Dev 블록(표시 사이)은 여기서 바꾸거나 지우거나 추가할 수 없습니다. 그 바깥만 편집하세요.',
       'ia.reglas_secreto':
         '새 텍스트에 키나 비밀이 들어 있는 것 같습니다. 저장하지 않습니다. 이런 파일은 보통 저장소에 올라갑니다.',
+      'ia.plantillas_grande':
+        '파일이 {maximo}KB보다 큽니다. 템플릿 파일로 보이지 않아 아무것도 가져오지 않았습니다.',
+      'ia.plantillas_clave':
+        '파일에 키 필드("{campo}")가 있습니다. 보안을 위해 아무것도 가져오지 않았습니다. 템플릿에는 키가 들어가지 않습니다.',
+      'ia.plantillas_url':
+        '"{nombre}"의 주소가 안전한 http(s)가 아니거나 해당 유형의 공식 주소가 아닙니다. 아무것도 가져오지 않았습니다.',
+      'ia.plantillas_nombre_repetido':
+        '이름 "{nombre}"이(가) 두 번 나옵니다. 가져오려면 이름을 바꾸세요.',
+      'ia.plantillas_nombre_existe':
+        '"{nombre}" 이름의 제공자가 이미 있습니다. 가져오려면 다른 이름을 지정하세요.',
       'ia.plantillas_invalidas':
         '템플릿 파일이 올바르지 않거나 있어서는 안 될 내용(키, 안전하지 않은 주소, 불필요한 필드)이 있습니다. 아무것도 가져오지 않았습니다.',
       'ia.plantillas_sin_confirmar': '제공업체 템플릿을 가져올지 확인하세요.',
@@ -773,6 +783,12 @@ export const koExtra: TextosParciales = {
   },
   ia: {
     plantillas: {
+      abrirArchivo: '.json 파일 열기…',
+      oPegar: '또는 내보낸 파일의 텍스트를 붙여 넣으세요:',
+      guardadoArchivo: (n: number) => `템플릿을 파일에 저장했습니다(${n}개, 키 없음).`,
+      vistaPrevia: (n: number) => `제공자 ${n}개를 키 없이 추가합니다:`,
+      yaExiste: '이 이름의 제공자가 이미 있습니다. 가져오려면 다른 이름을 지정하세요.',
+      nuevoNombre: (nombre: string) => `"${nombre}"의 새 이름`,
       exportar: '템플릿 내보내기',
       importar: '템플릿 가져오기',
       exportado: (n: number) => `템플릿을 복사했습니다(${n}). 키는 포함되지 않습니다.`,

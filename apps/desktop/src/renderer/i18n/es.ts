@@ -281,6 +281,16 @@ export const es = {
         'El bloque de WolfCore Dev (entre sus marcas) no se puede cambiar, quitar ni añadir desde aquí: edite solo lo de fuera.',
       'ia.reglas_secreto':
         'El texto nuevo parece contener una clave o un secreto: no se guarda. Estos archivos suelen subirse al repositorio.',
+      'ia.plantillas_grande':
+        'El archivo pesa más de {maximo} KB: no parece un archivo de plantillas y no se importó nada.',
+      'ia.plantillas_clave':
+        'El archivo trae un campo de clave («{campo}»): por seguridad no se importó nada. Las plantillas nunca llevan claves.',
+      'ia.plantillas_url':
+        'La dirección de «{nombre}» no es http(s) segura o no es la oficial de su tipo: no se importó nada.',
+      'ia.plantillas_nombre_repetido':
+        'El nombre «{nombre}» aparece dos veces: cámbielo para importar.',
+      'ia.plantillas_nombre_existe':
+        'Ya hay un proveedor llamado «{nombre}»: póngale otro nombre para importarlo.',
       'ia.plantillas_invalidas':
         'El archivo de plantillas no es válido o trae algo que no debe (una clave, una dirección insegura o campos de más): no se importó nada.',
       'ia.plantillas_sin_confirmar': 'Confirme que quiere importar las plantillas de proveedor.',
@@ -3228,6 +3238,14 @@ export const es = {
   },
   ia: {
     plantillas: {
+      // D2b: importar y exportar como archivo .json.
+      abrirArchivo: 'Abrir un archivo .json…',
+      oPegar: 'O pegue el texto de un archivo exportado:',
+      guardadoArchivo: (n: number) => `Plantillas guardadas en el archivo (${n}), sin claves.`,
+      vistaPrevia: (n: number) =>
+        n === 1 ? 'Se añadirá 1 proveedor, sin clave:' : `Se añadirán ${n} proveedores, sin clave:`,
+      yaExiste: 'Ya hay un proveedor con este nombre: póngale otro para importarlo.',
+      nuevoNombre: (nombre: string) => `Nombre nuevo para «${nombre}»`,
       exportar: 'Exportar plantillas',
       importar: 'Importar plantillas',
       exportado: (n: number) => `Plantillas copiadas (${n}), sin claves.`,

@@ -226,6 +226,16 @@ export const trExtra: TextosParciales = {
         'WolfCore Dev bloğu (işaretleri arasındaki) buradan değiştirilemez, kaldırılamaz veya eklenemez: yalnızca dışındakini düzenleyin.',
       'ia.reglas_secreto':
         'Yeni metin bir anahtar veya gizli bilgi içeriyor gibi: kaydedilmedi. Bu dosyalar genellikle depoya gönderilir.',
+      'ia.plantillas_grande':
+        'Dosya {maximo} KB’tan büyük: bir şablon dosyasına benzemiyor, hiçbir şey içe aktarılmadı.',
+      'ia.plantillas_clave':
+        'Dosyada bir anahtar alanı var ("{campo}"): güvenlik için hiçbir şey içe aktarılmadı. Şablonlar asla anahtar içermez.',
+      'ia.plantillas_url':
+        '"{nombre}" adresi güvenli bir http(s) adresi değil ya da türünün resmî adresi değil: hiçbir şey içe aktarılmadı.',
+      'ia.plantillas_nombre_repetido':
+        '"{nombre}" adı iki kez geçiyor: içe aktarmak için değiştirin.',
+      'ia.plantillas_nombre_existe':
+        '"{nombre}" adında bir sağlayıcı zaten var: içe aktarmak için başka bir ad verin.',
       'ia.plantillas_invalidas':
         'Şablon dosyası geçerli değil veya olmaması gereken bir şey içeriyor (anahtar, güvensiz adres ya da fazla alanlar): hiçbir şey içe aktarılmadı.',
       'ia.plantillas_sin_confirmar': 'Sağlayıcı şablonlarını içe aktarmak istediğinizi onaylayın.',
@@ -780,6 +790,12 @@ export const trExtra: TextosParciales = {
   },
   ia: {
     plantillas: {
+      abrirArchivo: 'Bir .json dosyası aç…',
+      oPegar: 'Ya da dışa aktarılmış bir dosyanın metnini yapıştırın:',
+      guardadoArchivo: (n: number) => `Şablonlar dosyaya kaydedildi (${n}), anahtarsız.`,
+      vistaPrevia: (n: number) => `${n} sağlayıcı anahtarsız olarak eklenecek:`,
+      yaExiste: 'Bu adda bir sağlayıcı zaten var: içe aktarmak için başka bir ad verin.',
+      nuevoNombre: (nombre: string) => `"${nombre}" için yeni ad`,
       exportar: 'Şablonları dışa aktar',
       importar: 'Şablonları içe aktar',
       exportado: (n: number) => `Şablonlar kopyalandı (${n}), anahtarsız.`,

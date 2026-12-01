@@ -237,6 +237,16 @@ export const itExtra: TextosParciales = {
         'Il blocco di WolfCore Dev (tra i suoi segnaposto) non si può cambiare, togliere né aggiungere da qui: modifica solo ciò che sta fuori.',
       'ia.reglas_secreto':
         'Il nuovo testo sembra contenere una chiave o un segreto: non viene salvato. Questi file di solito finiscono nel repository.',
+      'ia.plantillas_grande':
+        'Il file supera {maximo} KB: non sembra un file di modelli e non è stato importato nulla.',
+      'ia.plantillas_clave':
+        'Il file contiene un campo di chiave («{campo}»): per sicurezza non è stato importato nulla. I modelli non contengono mai chiavi.',
+      'ia.plantillas_url':
+        "L'indirizzo di «{nombre}» non è un http(s) sicuro o non è quello ufficiale del suo tipo: non è stato importato nulla.",
+      'ia.plantillas_nombre_repetido':
+        'Il nome «{nombre}» compare due volte: cambialo per importare.',
+      'ia.plantillas_nombre_existe':
+        'Esiste già un fornitore chiamato «{nombre}»: dagli un altro nome per importarlo.',
       'ia.plantillas_invalidas':
         'Il file di modelli non è valido o contiene ciò che non dovrebbe (una chiave, un indirizzo non sicuro o campi in più): non è stato importato nulla.',
       'ia.plantillas_sin_confirmar': 'Conferma di voler importare i modelli di provider.',
@@ -818,6 +828,15 @@ export const itExtra: TextosParciales = {
   },
   ia: {
     plantillas: {
+      abrirArchivo: 'Apri un file .json…',
+      oPegar: 'Oppure incolla il testo di un file esportato:',
+      guardadoArchivo: (n: number) => `Modelli salvati nel file (${n}), senza chiavi.`,
+      vistaPrevia: (n: number) =>
+        n === 1
+          ? 'Verrà aggiunto 1 fornitore, senza chiave:'
+          : `Verranno aggiunti ${n} fornitori, senza chiave:`,
+      yaExiste: 'Esiste già un fornitore con questo nome: dagliene un altro per importarlo.',
+      nuevoNombre: (nombre: string) => `Nuovo nome per «${nombre}»`,
       exportar: 'Esporta modelli',
       importar: 'Importa modelli',
       exportado: (n: number) => `Modelli copiati (${n}), senza chiavi.`,

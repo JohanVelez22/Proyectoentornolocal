@@ -233,6 +233,15 @@ export const idExtra: TextosParciales = {
         'Blok WolfCore Dev (di antara penandanya) tidak dapat diubah, dihapus, atau ditambahkan dari sini: edit hanya yang di luarnya.',
       'ia.reglas_secreto':
         'Teks baru tampaknya berisi kunci atau rahasia: tidak disimpan. Berkas ini biasanya diunggah ke repositori.',
+      'ia.plantillas_grande':
+        'Berkas lebih besar dari {maximo} KB: tidak tampak seperti berkas templat, tidak ada yang diimpor.',
+      'ia.plantillas_clave':
+        'Berkas berisi kolom kunci ("{campo}"): demi keamanan tidak ada yang diimpor. Templat tidak pernah berisi kunci.',
+      'ia.plantillas_url':
+        'Alamat "{nombre}" bukan http(s) yang aman atau bukan alamat resmi untuk jenisnya: tidak ada yang diimpor.',
+      'ia.plantillas_nombre_repetido': 'Nama "{nombre}" muncul dua kali: ubah agar bisa diimpor.',
+      'ia.plantillas_nombre_existe':
+        'Sudah ada penyedia bernama "{nombre}": beri nama lain untuk mengimpornya.',
       'ia.plantillas_invalidas':
         'Berkas templat tidak valid atau berisi sesuatu yang tidak semestinya (kunci, alamat tidak aman, atau bidang tambahan): tidak ada yang diimpor.',
       'ia.plantillas_sin_confirmar': 'Konfirmasi bahwa Anda ingin mengimpor templat penyedia.',
@@ -786,6 +795,12 @@ export const idExtra: TextosParciales = {
   },
   ia: {
     plantillas: {
+      abrirArchivo: 'Buka berkas .json…',
+      oPegar: 'Atau tempel teks dari berkas yang diekspor:',
+      guardadoArchivo: (n: number) => `Templat disimpan ke berkas (${n}), tanpa kunci.`,
+      vistaPrevia: (n: number) => `${n} penyedia akan ditambahkan, tanpa kunci:`,
+      yaExiste: 'Sudah ada penyedia dengan nama ini: beri nama lain untuk mengimpornya.',
+      nuevoNombre: (nombre: string) => `Nama baru untuk "${nombre}"`,
       exportar: 'Ekspor templat',
       importar: 'Impor templat',
       exportado: (n: number) => `Templat disalin (${n}), tanpa kunci.`,

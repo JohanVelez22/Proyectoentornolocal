@@ -249,6 +249,16 @@ export const plExtra: TextosParciales = {
         'Blok WolfCore Dev (między jego znacznikami) nie może być stąd zmieniany, usuwany ani dodawany: edytuj tylko to, co jest poza nim.',
       'ia.reglas_secreto':
         'Nowy tekst wygląda na zawierający klucz lub sekret: nie został zapisany. Takie pliki zwykle trafiają do repozytorium.',
+      'ia.plantillas_grande':
+        'Plik ma ponad {maximo} KB: nie wygląda na plik szablonów, niczego nie zaimportowano.',
+      'ia.plantillas_clave':
+        'Plik zawiera pole klucza („{campo}”): ze względów bezpieczeństwa niczego nie zaimportowano. Szablony nigdy nie zawierają kluczy.',
+      'ia.plantillas_url':
+        'Adres „{nombre}” nie jest bezpiecznym http(s) albo nie jest oficjalny dla swojego typu: niczego nie zaimportowano.',
+      'ia.plantillas_nombre_repetido':
+        'Nazwa „{nombre}” występuje dwa razy: zmień ją, aby zaimportować.',
+      'ia.plantillas_nombre_existe':
+        'Dostawca o nazwie „{nombre}” już istnieje: nadaj mu inną nazwę, aby go zaimportować.',
       'ia.plantillas_invalidas':
         'Plik szablonów jest nieprawidłowy lub zawiera coś niedozwolonego (klucz, niebezpieczny adres lub nadmiarowe pola): nic nie zaimportowano.',
       'ia.plantillas_sin_confirmar': 'Potwierdź, że chcesz zaimportować szablony dostawców.',
@@ -819,6 +829,12 @@ export const plExtra: TextosParciales = {
   },
   ia: {
     plantillas: {
+      abrirArchivo: 'Otwórz plik .json…',
+      oPegar: 'Albo wklej tekst wyeksportowanego pliku:',
+      guardadoArchivo: (n: number) => `Szablony zapisane w pliku (${n}), bez kluczy.`,
+      vistaPrevia: (n: number) => `Dostawcy do dodania: ${n}, bez kluczy:`,
+      yaExiste: 'Dostawca o tej nazwie już istnieje: nadaj mu inną, aby go zaimportować.',
+      nuevoNombre: (nombre: string) => `Nowa nazwa dla „${nombre}”`,
       exportar: 'Eksportuj szablony',
       importar: 'Importuj szablony',
       exportado: (n: number) => `Szablony skopiowane (${n}), bez kluczy.`,

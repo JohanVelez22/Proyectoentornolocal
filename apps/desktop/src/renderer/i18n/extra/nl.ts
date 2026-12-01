@@ -239,6 +239,16 @@ export const nlExtra: TextosParciales = {
         'Het WolfCore Dev-blok (tussen zijn markeringen) kan hier niet worden gewijzigd, verwijderd of toegevoegd: bewerk alleen wat erbuiten staat.',
       'ia.reglas_secreto':
         'De nieuwe tekst lijkt een sleutel of geheim te bevatten: hij wordt niet opgeslagen. Deze bestanden gaan meestal naar de repository.',
+      'ia.plantillas_grande':
+        'Het bestand is groter dan {maximo} KB: het lijkt geen sjabloonbestand, er is niets geïmporteerd.',
+      'ia.plantillas_clave':
+        'Het bestand bevat een sleutelveld ("{campo}"): uit veiligheid is er niets geïmporteerd. Sjablonen bevatten nooit sleutels.',
+      'ia.plantillas_url':
+        'Het adres van "{nombre}" is geen veilig http(s)-adres of niet het officiële voor dat type: er is niets geïmporteerd.',
+      'ia.plantillas_nombre_repetido':
+        'De naam "{nombre}" komt twee keer voor: wijzig hem om te importeren.',
+      'ia.plantillas_nombre_existe':
+        'Er is al een aanbieder met de naam "{nombre}": geef hem een andere naam om hem te importeren.',
       'ia.plantillas_invalidas':
         'Het sjabloonbestand is ongeldig of bevat iets wat niet mag (een sleutel, een onveilig adres of extra velden): er is niets geïmporteerd.',
       'ia.plantillas_sin_confirmar': 'Bevestig dat je de aanbiedersjablonen wilt importeren.',
@@ -829,6 +839,16 @@ export const nlExtra: TextosParciales = {
   },
   ia: {
     plantillas: {
+      abrirArchivo: 'Een .json-bestand openen…',
+      oPegar: 'Of plak de tekst van een geëxporteerd bestand:',
+      guardadoArchivo: (n: number) =>
+        `Sjablonen opgeslagen in het bestand (${n}), zonder sleutels.`,
+      vistaPrevia: (n: number) =>
+        n === 1
+          ? 'Er wordt 1 aanbieder toegevoegd, zonder sleutel:'
+          : `Er worden ${n} aanbieders toegevoegd, zonder sleutel:`,
+      yaExiste: 'Er is al een aanbieder met deze naam: geef hem een andere om hem te importeren.',
+      nuevoNombre: (nombre: string) => `Nieuwe naam voor "${nombre}"`,
       exportar: 'Sjablonen exporteren',
       importar: 'Sjablonen importeren',
       exportado: (n: number) => `Sjablonen gekopieerd (${n}), zonder sleutels.`,

@@ -299,6 +299,16 @@ export const fr: Textos = {
         'Le bloc WolfCore Dev (entre ses marques) ne peut être ni modifié, ni supprimé, ni ajouté d’ici : modifiez seulement ce qui est en dehors.',
       'ia.reglas_secreto':
         'Le nouveau texte semble contenir une clé ou un secret : il n’est pas enregistré. Ces fichiers sont souvent publiés dans le dépôt.',
+      'ia.plantillas_grande':
+        "Le fichier dépasse {maximo} Ko : il ne ressemble pas à un fichier de modèles, rien n'a été importé.",
+      'ia.plantillas_clave':
+        "Le fichier contient un champ de clé (« {campo} ») : par sécurité, rien n'a été importé. Les modèles ne contiennent jamais de clés.",
+      'ia.plantillas_url':
+        "L'adresse de « {nombre} » n'est pas une adresse http(s) sûre ou n'est pas l'officielle de son type : rien n'a été importé.",
+      'ia.plantillas_nombre_repetido':
+        'Le nom « {nombre} » apparaît deux fois : modifiez-le pour importer.',
+      'ia.plantillas_nombre_existe':
+        'Un fournisseur nommé « {nombre} » existe déjà : donnez-lui un autre nom pour l’importer.',
       'ia.plantillas_invalidas':
         'Le fichier de modèles n’est pas valide ou contient ce qu’il ne devrait pas (une clé, une adresse peu sûre ou des champs en trop) : rien n’a été importé.',
       'ia.plantillas_sin_confirmar':
@@ -3329,6 +3339,15 @@ export const fr: Textos = {
   },
   ia: {
     plantillas: {
+      abrirArchivo: 'Ouvrir un fichier .json…',
+      oPegar: "Ou collez le texte d'un fichier exporté :",
+      guardadoArchivo: (n: number) => `Modèles enregistrés dans le fichier (${n}), sans clés.`,
+      vistaPrevia: (n: number) =>
+        n === 1
+          ? '1 fournisseur sera ajouté, sans clé :'
+          : `${n} fournisseurs seront ajoutés, sans clé :`,
+      yaExiste: 'Un fournisseur porte déjà ce nom : donnez-lui-en un autre pour l’importer.',
+      nuevoNombre: (nombre: string) => `Nouveau nom pour « ${nombre} »`,
       exportar: 'Exporter les modèles',
       importar: 'Importer des modèles',
       exportado: (n: number) => `Modèles copiés (${n}), sans clés.`,

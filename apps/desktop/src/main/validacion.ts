@@ -14,6 +14,8 @@ import {
   ErrorWolf,
   ORIGENES_USO_IA,
   DIAS_USO_IA,
+  MAX_BYTES_PLANTILLAS,
+  MAX_PLANTILLAS,
   type FiltroUsoIa,
   MAX_BYTES_EDITOR,
   type OpcionesAbrirArchivo,
@@ -708,6 +710,21 @@ export function confirmadoUsoIa(v: unknown): void {
       'Confirme antes de borrar el historial de uso de IA: no se puede deshacer.',
     );
   }
+}
+
+/** Texto de un archivo de plantillas (D2b): el núcleo decide por bytes con su propio error. */
+export const MAX_TEXTO_PLANTILLAS = 4 * MAX_BYTES_PLANTILLAS;
+
+/**
+ * Nombres nuevos al importar plantillas (D2b, renombrar los que ya existen): una lista corta de
+ * textos cortos. Las reglas finas (sin control ni secretos, sin repetir) las aplica el núcleo.
+ */
+export function nombresPlantillas(v: unknown): string[] {
+  if (!Array.isArray(v) || v.length > MAX_PLANTILLAS) throw argumentoIa('nombres');
+  return v.map((x) => {
+    if (typeof x !== 'string' || x.length > 200) throw argumentoIa('nombres');
+    return x;
+  });
 }
 
 /** Id de un proveedor de IA (`ID_PROVEEDOR_IA`): sirve de nombre de archivo del secreto. */
