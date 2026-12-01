@@ -55,6 +55,8 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'contenedores.compose_proveedor':
+        'У цьому файлі Compose оголошено провайдера (provider): Compose запустив би на вашому комп’ютері програму з папки проєкту. Проєкт не буде запущено чи зупинено.',
       'contenedores.no_detenido': 'Видалити можна лише зупинений контейнер. Спершу зупиніть його.',
       'contenedores.imagen_en_uso': 'Цей образ використовує контейнер: його не можна видалити.',
       'contenedores.sin_archivo_compose':
@@ -4721,6 +4723,8 @@ export const ukExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        'У цьому файлі оголошено провайдера (provider): Compose запустив би на вашому комп’ютері програму з папки проєкту. З міркувань безпеки звідси його не можна ні запустити, ні зупинити.',
       explicacion:
         'Docker Compose запускає одразу кілька контейнерів за файлом compose.yaml або docker-compose.yml у теці проєкту. «Вимкнути» зупиняє й видаляє ці контейнери, але ніколи не видаляє томи (їхні дані).',
       vacioTitulo: 'Жоден проєкт не використовує Compose',

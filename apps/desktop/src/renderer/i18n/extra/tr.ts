@@ -48,6 +48,8 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'contenedores.compose_proveedor':
+        'Bu Compose dosyası bir sağlayıcı (provider) tanımlıyor: Compose, proje klasöründeki bir programı bilgisayarınızda çalıştırırdı. Başlatılmaz ve durdurulmaz.',
       'contenedores.no_detenido': 'Yalnızca durdurulmuş bir kapsayıcı silinebilir. Önce durdurun.',
       'contenedores.imagen_en_uso': 'Bir kapsayıcı bu imajı kullanıyor: kaldırılamaz.',
       'contenedores.sin_archivo_compose':
@@ -4633,6 +4635,8 @@ export const trExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        'Bu dosya bir sağlayıcı (provider) tanımlıyor: Compose, proje klasöründeki bir programı bilgisayarınızda çalıştırırdı. Güvenlik için buradan başlatılamaz veya durdurulamaz.',
       explicacion:
         'Docker Compose, bir projenin klasöründeki compose.yaml veya docker-compose.yml dosyasından birkaç kapsayıcıyı birden başlatır. «İndir» bu kapsayıcıları durdurup kaldırır, ancak birimleri (verilerini) asla silmez.',
       vacioTitulo: 'Hiçbir proje Compose kullanmıyor',

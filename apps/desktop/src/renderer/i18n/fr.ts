@@ -106,6 +106,8 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'contenedores.compose_proveedor':
+        'Ce fichier Compose déclare un fournisseur (provider) : Compose exécuterait sur votre ordinateur un programme du dossier du projet. Il ne sera ni démarré ni arrêté.',
       'contenedores.no_detenido':
         "Seul un conteneur arrêté peut être supprimé. Arrêtez-le d'abord.",
       'contenedores.imagen_en_uso':
@@ -7469,6 +7471,8 @@ export const fr: Textos = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        "Ce fichier déclare un fournisseur (provider) : Compose exécuterait sur votre ordinateur un programme du dossier du projet. Par sécurité, il ne peut être ni démarré ni arrêté d'ici.",
       explicacion:
         "Docker Compose démarre plusieurs conteneurs à la fois à partir du fichier compose.yaml ou docker-compose.yml du dossier d'un projet. « Arrêter » stoppe et retire ces conteneurs, mais ne supprime jamais les volumes (leurs données).",
       vacioTitulo: "Aucun projet n'utilise Compose",

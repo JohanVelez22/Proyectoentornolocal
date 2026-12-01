@@ -930,6 +930,7 @@ export const PARAMETROS_ERROR = {
   'contenedores.imagen_en_uso': [],
   'contenedores.sin_archivo_compose': [],
   'contenedores.sin_compose': ['motor'],
+  'contenedores.compose_proveedor': [],
   // Catálogo en vivo e instalador (Task 16)
   'catalogo.indice_invalido': ['servicio'],
   'catalogo.sin_huella': ['servicio', 'version'],

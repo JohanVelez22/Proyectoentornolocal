@@ -129,13 +129,38 @@ async function leerCompose(archivo: string, carpeta: string): Promise<ArchivoCom
   return { archivo, carpeta, avisos: analizarCompose(texto) };
 }
 
-/** Servicios de `compose config --services`: una línea por servicio; lo raro se descarta. */
-export function interpretarServiciosCompose(salida: string): string[] {
-  const res: string[] = [];
-  for (const l of salida.split(/\r?\n/)) {
-    const s = l.trim();
-    if (servicioComposeValido(s) && !res.includes(s)) res.push(s);
-    if (res.length >= 100) break;
+/** Lo que dice `compose config --format json` del proyecto. */
+export interface RevisionCompose {
+  /** Servicios del archivo ya resuelto (interpolación, .env, include y extends). */
+  servicios: string[];
+  /** Servicios que declaran `provider`: compose ejecutaría en este equipo un programa del proyecto. */
+  proveedores: string[];
+}
+
+const esObjeto = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * Interpreta la salida de `compose config --format json`. null si no es el JSON de un proyecto
+ * (en ese caso no se levanta ni se baja nada: no se actúa a ciegas).
+ */
+export function interpretarConfigCompose(salida: string): RevisionCompose | null {
+  let json: unknown;
+  try {
+    json = JSON.parse(salida.trim());
+  } catch {
+    return null;
   }
-  return res;
+  if (!esObjeto(json) || !esObjeto(json['services'])) return null;
+  const servicios: string[] = [];
+  const proveedores: string[] = [];
+  for (const [nombre, def] of Object.entries(json['services'])) {
+    if (servicios.length >= 100) break;
+    if (!servicioComposeValido(nombre)) continue;
+    servicios.push(nombre);
+    if (esObjeto(def) && def['provider'] !== undefined && def['provider'] !== null) {
+      proveedores.push(nombre);
+    }
+  }
+  return { servicios, proveedores };
 }

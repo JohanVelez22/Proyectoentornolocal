@@ -6,11 +6,12 @@ import type { CapacidadesPlataforma, Ejecutor, Lanzador } from '../plataforma/ti
 import {
   ACCIONES_COMPOSE,
   buscarArchivoCompose,
-  interpretarServiciosCompose,
+  interpretarConfigCompose,
   nombreProyectoCompose,
   validarNombreProyectoCompose,
   type AccionCompose,
   type AvisoCompose,
+  type RevisionCompose,
 } from './compose';
 import {
   entradasJson,
@@ -116,6 +117,8 @@ export interface EstadoCompose {
   archivo: string;
   carpeta: string;
   avisos: AvisoCompose[];
+  /** Algún servicio declara `provider`: no se levanta ni se baja (ejecutaría un programa del proyecto). */
+  proveedor: boolean;
   /** ¿Responde `compose version`? Si no, falta el complemento (Docker) o un proveedor (Podman). */
   composeDisponible: boolean;
   /** Servicios del archivo; vacío si el archivo no se pudo leer (ver `error`). */
@@ -820,6 +823,30 @@ export class Contenedores {
     return r.codigo === 0;
   }
 
+  /**
+   * `compose config --format json` con el mismo destino, entorno y carpeta que `up` y `down`:
+   * resuelve interpolación, .env, include y extends, y es lo que se revisa antes de actuar.
+   */
+  private async configCompose(
+    inv: Invocacion,
+    r: { carpeta: string; archivo: string; nombre: string },
+  ): Promise<{ revision: RevisionCompose } | { error: string }> {
+    const cfg = await this.correr(
+      inv,
+      this.argsCompose(r, 'config', '--format', 'json'),
+      PLAZO_COMPOSE_LEER_MS,
+      r.carpeta,
+    );
+    if (cfg.codigo !== 0) {
+      return {
+        error: textoCorto(cfg.stderr || cfg.stdout, 300) || 'Compose no pudo leer el archivo.',
+      };
+    }
+    const revision = interpretarConfigCompose(cfg.stdout);
+    if (!revision) return { error: 'Compose devolvió una salida que no se pudo interpretar.' };
+    return { revision };
+  }
+
   /** Servicios del archivo y cuáles tienen contenedores (en marcha o detenidos). */
   async estadoCompose(motorCrudo: MotorContenedores, proyecto: string): Promise<EstadoCompose> {
     const motor = exigirMotor(motorCrudo);
@@ -832,22 +859,17 @@ export class Contenedores {
       archivo: r.archivo,
       carpeta: r.carpeta,
       avisos: r.avisos,
+      proveedor: false,
       composeDisponible: await this.composeDisponible(inv),
       servicios: [],
       error: null,
     };
     if (!base.composeDisponible) return base;
-    const cfg = await this.correr(
-      inv,
-      this.argsCompose(r, 'config', '--services'),
-      PLAZO_COMPOSE_LEER_MS,
-      r.carpeta,
-    );
-    if (cfg.codigo !== 0) {
-      return { ...base, error: textoCorto(cfg.stderr || cfg.stdout, 300) || null };
-    }
+    const cfg = await this.configCompose(inv, r);
+    if ('error' in cfg) return { ...base, error: cfg.error };
+    base.proveedor = cfg.revision.proveedores.length > 0;
     const delProyecto = (await this.lista(motor)).filter((c) => c.proyectoCompose === r.nombre);
-    base.servicios = interpretarServiciosCompose(cfg.stdout).map((nombre) => {
+    base.servicios = cfg.revision.servicios.map((nombre) => {
       const cs = delProyecto.filter((c) => c.servicioCompose === nombre);
       const enMarcha = cs.filter((c) => c.estado === 'corriendo').length;
       return {
@@ -885,6 +907,22 @@ export class Contenedores {
       throw new ErrorWolf('contenedores.sin_compose', `${motor} compose no está disponible.`, {
         motor,
       });
+    }
+    const cfg = await this.configCompose(inv, r);
+    if ('error' in cfg) {
+      throw new ErrorWolf(
+        'contenedores.accion_fallo',
+        'No se pudo revisar el archivo de compose.',
+        {
+          detalle: cfg.error,
+        },
+      );
+    }
+    if (cfg.revision.proveedores.length > 0) {
+      throw new ErrorWolf(
+        'contenedores.compose_proveedor',
+        'El archivo declara un proveedor (provider) que ejecutaría un programa en este equipo.',
+      );
     }
     if (accion === 'bajar') {
       // Detenerlos desde aquí no es una caída inesperada.

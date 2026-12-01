@@ -44,6 +44,8 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'contenedores.compose_proveedor':
+        '此 Compose 文件声明了 provider：Compose 会在您的电脑上运行项目文件夹中的程序。因此不会启动或停止该项目。',
       'contenedores.no_detenido': '只能删除已停止的容器。请先停止它。',
       'contenedores.imagen_en_uso': '有容器正在使用此镜像，无法删除。',
       'contenedores.sin_archivo_compose':
@@ -4269,6 +4271,8 @@ export const zhExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        '此文件声明了 provider：Compose 会在您的电脑上运行项目文件夹中的程序。出于安全考虑，无法在此启动或停止。',
       explicacion:
         'Docker Compose 根据项目文件夹中的 compose.yaml 或 docker-compose.yml 一次启动多个容器。“关闭”会停止并移除这些容器，但绝不会删除卷（其中的数据）。',
       vacioTitulo: '没有项目使用 Compose',

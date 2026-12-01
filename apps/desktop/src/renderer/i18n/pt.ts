@@ -105,6 +105,8 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'contenedores.compose_proveedor':
+        'Este arquivo do Compose declara um provedor (provider): o Compose executaria no seu computador um programa da pasta do projeto. Ele não será iniciado nem encerrado.',
       'contenedores.no_detenido': 'Só é possível apagar um contêiner parado. Pare-o primeiro.',
       'contenedores.imagen_en_uso': 'Um contêiner usa esta imagem: não é possível removê-la.',
       'contenedores.sin_archivo_compose':
@@ -7292,6 +7294,8 @@ export const pt: Textos = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        'Este arquivo declara um provedor (provider): o Compose executaria no seu computador um programa da pasta do projeto. Por segurança, ele não pode ser iniciado nem encerrado por aqui.',
       explicacion:
         'O Docker Compose sobe vários contêineres de uma vez a partir do arquivo compose.yaml ou docker-compose.yml da pasta de um projeto. «Baixar» para e remove esses contêineres, mas nunca apaga os volumes (seus dados).',
       vacioTitulo: 'Nenhum projeto usa Compose',

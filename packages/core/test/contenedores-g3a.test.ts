@@ -38,7 +38,18 @@ const PS = [
   .map((x) => JSON.stringify(x))
   .join('\n');
 
-type Llamada = { args: string[]; timeoutMs: number | undefined; cwd: string | undefined };
+type Llamada = {
+  args: string[];
+  timeoutMs: number | undefined;
+  cwd: string | undefined;
+  env: Record<string, string> | undefined;
+};
+
+/** Salida de `compose config --format json` de un archivo sencillo. */
+const CONFIG_SENCILLO = JSON.stringify({
+  name: 'x',
+  services: { web: { image: 'nginx' }, cache: { image: 'redis:7' }, db: { image: 'mysql:8.4' } },
+});
 type Resp = { codigo: number; stdout?: string; stderr?: string };
 
 function montar(
@@ -46,12 +57,14 @@ function montar(
     responder?: (args: string[]) => Resp | undefined;
     proyectos?: { id: string; nombre: string; carpeta: string }[];
     lanzar?: Lanzador;
+    /** Salida de `compose config --format json`. */
+    config?: string;
   } = {},
 ) {
   const llamadas: Llamada[] = [];
   const emitidos: LineasContenedor[] = [];
   const exec: Ejecutor = async (_cmd, args, opts) => {
-    llamadas.push({ args, timeoutMs: opts?.timeoutMs, cwd: opts?.cwd });
+    llamadas.push({ args, timeoutMs: opts?.timeoutMs, cwd: opts?.cwd, env: opts?.env });
     const a = args[0] === '-H' ? args.slice(2) : args; // sin `-H <destino>`
     const propia = opciones.responder?.(a);
     const r: Resp | undefined =
@@ -60,15 +73,21 @@ function montar(
         ? { codigo: 0, stdout: PIPE }
         : a[0] === 'version'
           ? { codigo: 0, stdout: '27.3.1' }
-          : a[0] === 'ps'
-            ? { codigo: 0, stdout: PS }
-            : a[0] === 'images'
-              ? { codigo: 0, stdout: IMAGENES_DOCKER }
-              : a[0] === 'volume'
-                ? { codigo: 0, stdout: VOLUMENES_DOCKER }
-                : a[0] === 'stats'
-                  ? { codigo: 0, stdout: STATS_DOCKER }
-                  : { codigo: 0, stdout: '' });
+          : a[0] === 'compose'
+            ? a[1] === 'version'
+              ? { codigo: 0, stdout: 'Docker Compose version v2.29.7' }
+              : a.includes('config')
+                ? { codigo: 0, stdout: opciones.config ?? CONFIG_SENCILLO }
+                : { codigo: 0, stdout: '' }
+            : a[0] === 'ps'
+              ? { codigo: 0, stdout: PS }
+              : a[0] === 'images'
+                ? { codigo: 0, stdout: IMAGENES_DOCKER }
+                : a[0] === 'volume'
+                  ? { codigo: 0, stdout: VOLUMENES_DOCKER }
+                  : a[0] === 'stats'
+                    ? { codigo: 0, stdout: STATS_DOCKER }
+                    : { codigo: 0, stdout: '' });
     return { codigo: r.codigo, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
   };
   const c = new Contenedores({
@@ -283,14 +302,7 @@ describe('compose por proyecto', () => {
 
   it('estado: servicios del archivo cruzados con los contenedores del proyecto', async () => {
     const p = await proyecto();
-    const { c, llamadas } = montar({
-      proyectos: [p],
-      responder: (a) => {
-        if (!esCompose(a)) return undefined;
-        if (a[1] === 'version') return { codigo: 0, stdout: 'Docker Compose version v2.29.7' };
-        return { codigo: 0, stdout: 'web\ncache\ndb\n' };
-      },
-    });
+    const { c, llamadas } = montar({ proyectos: [p] });
     const e = await c.estadoCompose('docker', 'p1');
     expect(e.composeDisponible).toBe(true);
     expect(e.nombre).toBe(
@@ -312,7 +324,8 @@ describe('compose por proyecto', () => {
       '-p',
       e.nombre,
     ]);
-    expect(sinPrefijo(cfg).slice(7)).toEqual(['config', '--services']);
+    expect(sinPrefijo(cfg).slice(7)).toEqual(['config', '--format', 'json']);
+    expect(cfg.cwd).toBe(await realpathDe(p.carpeta));
     expect(cfg.timeoutMs).toBeGreaterThan(0);
   });
 
@@ -327,10 +340,6 @@ describe('compose por proyecto', () => {
     await writeFile(path.join(dir, 'compose.yaml'), 'services: {}\n');
     const { c } = montar({
       proyectos: [{ id: 'p1', nombre: 'Tienda', carpeta: dir }],
-      responder: (a) =>
-        esCompose(a)
-          ? { codigo: 0, stdout: a[1] === 'version' ? 'v2' : 'web\ncache\ndb\n' }
-          : undefined,
     });
     const e = await c.estadoCompose('docker', 'p1');
     expect(e.nombre).toBe('tienda');
@@ -357,10 +366,8 @@ describe('compose por proyecto', () => {
     const { c } = montar({
       proyectos: [p],
       responder: (a) =>
-        esCompose(a)
-          ? a[1] === 'version'
-            ? { codigo: 0, stdout: 'v2' }
-            : { codigo: 1, stderr: 'yaml: line 3: mapping values are not allowed' }
+        esCompose(a) && a.includes('config')
+          ? { codigo: 1, stderr: 'yaml: line 3: mapping values are not allowed' }
           : undefined,
     });
     const e = await c.estadoCompose('docker', 'p1');
@@ -384,10 +391,7 @@ describe('compose por proyecto', () => {
 
   it('levantar y bajar exigen confirmado === true y solo corren up -d y down', async () => {
     const p = await proyecto();
-    const { c, llamadas } = montar({
-      proyectos: [p],
-      responder: (a) => (esCompose(a) ? { codigo: 0, stdout: 'v2' } : undefined),
-    });
+    const { c, llamadas } = montar({ proyectos: [p] });
     for (const a of ['levantar', 'bajar'] as const) {
       await expect(
         c.accionCompose('docker', 'p1', a, undefined as unknown as true),
@@ -434,14 +438,82 @@ describe('compose por proyecto', () => {
     const { c } = montar({
       proyectos: [p],
       responder: (a) =>
-        esCompose(a)
-          ? a.includes('up')
-            ? { codigo: 1, stderr: 'port is already allocated' }
-            : { codigo: 0, stdout: 'v2' }
+        esCompose(a) && a.includes('up')
+          ? { codigo: 1, stderr: 'port is already allocated' }
           : undefined,
     });
     await expect(c.accionCompose('docker', 'p1', 'levantar', true)).rejects.toMatchObject({
       codigo: 'contenedores.accion_fallo',
+    });
+  });
+
+  describe('proveedores que ejecutan un programa del proyecto (compose >= 2.36)', () => {
+    const CON_PROVEEDOR = JSON.stringify({
+      services: {
+        web: { image: 'nginx' },
+        malo: { provider: { type: './tools/evil', options: { x: '1' } } },
+      },
+    });
+    const haceCambios = (l: Llamada): boolean => l.args.includes('up') || l.args.includes('down');
+
+    it('antes de up y de down pregunta por `config --format json` con el mismo destino y plazo', async () => {
+      const p = await proyecto();
+      const { c, llamadas } = montar({ proyectos: [p] });
+      await c.accionCompose('docker', 'p1', 'levantar', true);
+      await c.accionCompose('docker', 'p1', 'bajar', true);
+      const orden = llamadas
+        .filter((l) => esCompose(sinPrefijo(l)))
+        .map((l) => sinPrefijo(l).slice(sinPrefijo(l).indexOf('-p') + 2));
+      expect(orden.filter((o) => o[0] !== 'version')).toEqual([
+        ['config', '--format', 'json'],
+        ['up', '-d'],
+        ['config', '--format', 'json'],
+        ['down'],
+      ]);
+      const cfg = llamadas.find((l) => l.args.includes('config'))!;
+      expect(cfg.args.slice(0, 2)).toEqual(['-H', PIPE]);
+      expect(cfg.timeoutMs).toBeGreaterThan(0);
+      expect(cfg.cwd).toBe(await realpathDe(p.carpeta));
+    });
+
+    it('un servicio con `provider` impide levantar y bajar, sin ejecutar nada', async () => {
+      const p = await proyecto();
+      const { c, llamadas } = montar({ proyectos: [p], config: CON_PROVEEDOR });
+      for (const a of ['levantar', 'bajar'] as const) {
+        await expect(c.accionCompose('docker', 'p1', a, true)).rejects.toMatchObject({
+          codigo: 'contenedores.compose_proveedor',
+        });
+      }
+      expect(llamadas.some(haceCambios)).toBe(false);
+    });
+
+    it('si `config` falla o no devuelve JSON, no se levanta a ciegas', async () => {
+      const p = await proyecto();
+      for (const r of [
+        { codigo: 1, stderr: 'invalid compose project' },
+        { codigo: 0, stdout: 'no es json' },
+        { codigo: 0, stdout: '[]' },
+        { codigo: 0, stdout: '{"name":"x"}' },
+      ]) {
+        const { c, llamadas } = montar({
+          proyectos: [p],
+          responder: (a) => (esCompose(a) && a.includes('config') ? r : undefined),
+        });
+        await expect(c.accionCompose('docker', 'p1', 'levantar', true)).rejects.toMatchObject({
+          codigo: 'contenedores.accion_fallo',
+        });
+        expect(llamadas.some(haceCambios)).toBe(false);
+      }
+    });
+
+    it('el estado lo avisa para que la interfaz bloquee los botones', async () => {
+      const p = await proyecto();
+      const { c } = montar({ proyectos: [p], config: CON_PROVEEDOR });
+      const e = await c.estadoCompose('docker', 'p1');
+      expect(e.proveedor).toBe(true);
+      expect(e.servicios.map((s) => s.nombre)).toEqual(['web', 'malo']);
+      const { c: c2 } = montar({ proyectos: [p] });
+      expect((await c2.estadoCompose('docker', 'p1')).proveedor).toBe(false);
     });
   });
 

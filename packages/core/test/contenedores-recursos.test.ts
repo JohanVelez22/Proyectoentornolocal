@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   analizarCompose,
   buscarArchivoCompose,
-  interpretarServiciosCompose,
+  interpretarConfigCompose,
   nombreProyectoCompose,
   validarNombreProyectoCompose,
 } from '../src/contenedores/compose';
@@ -184,12 +184,22 @@ describe('compose: nombre y revisión del archivo', () => {
     expect(analizarCompose('services:\n  a:\n    image: x\n    # privileged: true\n')).toEqual([]);
   });
 
-  it('lee los servicios de `config --services` y descarta líneas raras', () => {
-    expect(interpretarServiciosCompose('web\r\ndb\n\n-x\na b\nweb\ncache.1\n')).toEqual([
-      'web',
-      'db',
-      'cache.1',
-    ]);
+  it('lee servicios y proveedores de `config --format json` y descarta lo raro', () => {
+    const salida = JSON.stringify({
+      services: {
+        web: { image: 'nginx' },
+        'malo name': { image: 'x' },
+        'cache.1': { provider: { type: './x' } },
+        db: null,
+      },
+    });
+    expect(interpretarConfigCompose(salida)).toEqual({
+      servicios: ['web', 'cache.1', 'db'],
+      proveedores: ['cache.1'],
+    });
+    for (const mala of ['', 'no es json', '[]', '{}', '{"services":[]}', '{"services":3}']) {
+      expect(interpretarConfigCompose(mala)).toBeNull();
+    }
   });
 });
 

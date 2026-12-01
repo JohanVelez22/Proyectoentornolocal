@@ -45,6 +45,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'contenedores.compose_proveedor':
+        'この Compose ファイルは provider を宣言しています。Compose がプロジェクトフォルダー内のプログラムをこのパソコンで実行してしまうため、起動も停止も行いません。',
       'contenedores.no_detenido':
         '削除できるのは停止中のコンテナーだけです。先に停止してください。',
       'contenedores.imagen_en_uso': 'このイメージはコンテナーが使用しているため、削除できません。',
@@ -4673,6 +4675,8 @@ export const jaExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        'このファイルは provider を宣言しています。Compose がプロジェクトフォルダー内のプログラムをこのパソコンで実行してしまうため、安全のためここからは起動も停止もできません。',
       explicacion:
         'Docker Compose は、プロジェクトのフォルダーにある compose.yaml または docker-compose.yml をもとに、複数のコンテナーをまとめて起動します。「停止して削除」はそれらのコンテナーを停止して削除しますが、ボリューム（データ）は決して削除しません。',
       vacioTitulo: 'Compose を使うプロジェクトはありません',

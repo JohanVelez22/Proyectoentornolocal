@@ -50,6 +50,8 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'contenedores.compose_proveedor':
+        'Dit Compose-bestand declareert een provider: Compose zou op uw computer een programma uit de projectmap uitvoeren. Het wordt niet gestart of gestopt.',
       'contenedores.no_detenido':
         'Alleen een gestopte container kan worden verwijderd. Stop hem eerst.',
       'contenedores.imagen_en_uso':
@@ -4788,6 +4790,8 @@ export const nlExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        'Dit bestand declareert een provider: Compose zou op uw computer een programma uit de projectmap uitvoeren. Om veiligheidsredenen kan het van hieruit niet worden gestart of gestopt.',
       explicacion:
         'Docker Compose start meerdere containers tegelijk vanuit het bestand compose.yaml of docker-compose.yml in de map van een project. ‘Omlaag’ stopt en verwijdert die containers, maar verwijdert nooit de volumes (hun gegevens).',
       vacioTitulo: 'Geen project gebruikt Compose',

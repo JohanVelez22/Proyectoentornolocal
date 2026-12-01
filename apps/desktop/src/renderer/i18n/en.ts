@@ -101,6 +101,8 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'contenedores.compose_proveedor':
+        'This Compose file declares a provider: Compose would run a program from the project folder on your computer. It will not be started or stopped.',
       'contenedores.no_detenido': 'Only a stopped container can be deleted. Stop it first.',
       'contenedores.imagen_en_uso': 'A container uses this image: it cannot be removed.',
       'contenedores.sin_archivo_compose':
@@ -7240,6 +7242,8 @@ export const en: Textos = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        'This file declares a provider: Compose would run a program from the project folder on your computer. For safety it cannot be started or stopped from here.',
       explicacion:
         "Docker Compose starts several containers at once from the compose.yaml or docker-compose.yml file in a project's folder. “Down” stops and removes those containers, but it never deletes the volumes (their data).",
       vacioTitulo: 'No project uses Compose',

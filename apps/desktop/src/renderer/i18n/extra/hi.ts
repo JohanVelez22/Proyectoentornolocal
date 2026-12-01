@@ -46,6 +46,8 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'contenedores.compose_proveedor':
+        'इस Compose फ़ाइल में provider घोषित है: Compose आपके कंप्यूटर पर प्रोजेक्ट फ़ोल्डर का एक प्रोग्राम चलाएगा। इसलिए इसे न शुरू किया जाएगा, न रोका जाएगा।',
       'contenedores.no_detenido': 'केवल रुका हुआ कंटेनर ही हटाया जा सकता है। पहले उसे रोकें।',
       'contenedores.imagen_en_uso': 'कोई कंटेनर इस इमेज का उपयोग कर रहा है: इसे हटाया नहीं जा सकता।',
       'contenedores.sin_archivo_compose':
@@ -4461,6 +4463,8 @@ export const hiExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        'इस फ़ाइल में provider घोषित है: Compose आपके कंप्यूटर पर प्रोजेक्ट फ़ोल्डर का एक प्रोग्राम चलाएगा। सुरक्षा के लिए इसे यहाँ से न शुरू किया जा सकता है, न रोका जा सकता है।',
       explicacion:
         'Docker Compose किसी प्रोजेक्ट के फ़ोल्डर की compose.yaml या docker-compose.yml फ़ाइल से कई कंटेनर एक साथ चलाता है। «नीचे लाएँ» उन कंटेनरों को रोककर हटाता है, लेकिन वॉल्यूम (उनका डेटा) कभी नहीं हटाता।',
       vacioTitulo: 'कोई प्रोजेक्ट Compose का उपयोग नहीं करता',

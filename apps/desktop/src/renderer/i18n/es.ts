@@ -99,6 +99,8 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'contenedores.compose_proveedor':
+        'Este archivo de Compose declara un proveedor (provider): Compose ejecutaría en su equipo un programa de la carpeta del proyecto. No se levanta ni se baja.',
       'contenedores.no_detenido': 'Solo se puede borrar un contenedor detenido. Deténgalo primero.',
       'contenedores.imagen_en_uso': 'Un contenedor usa esta imagen: no se puede quitar.',
       'contenedores.sin_archivo_compose':
@@ -7281,6 +7283,8 @@ export const es = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        'Este archivo declara un proveedor (provider): Compose ejecutaría en su equipo un programa de la carpeta del proyecto. Por seguridad no se levanta ni se baja desde aquí.',
       explicacion:
         'Docker Compose levanta varios contenedores a la vez a partir del archivo compose.yaml o docker-compose.yml de la carpeta de un proyecto. «Bajar» detiene y quita esos contenedores, pero nunca borra los volúmenes (sus datos).',
       vacioTitulo: 'Ningún proyecto usa Compose',

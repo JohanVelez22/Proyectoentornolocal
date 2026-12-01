@@ -50,6 +50,8 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'contenedores.compose_proveedor':
+        'Diese Compose-Datei deklariert einen Provider: Compose würde auf Ihrem Rechner ein Programm aus dem Projektordner ausführen. Sie wird weder gestartet noch beendet.',
       'contenedores.no_detenido':
         'Nur ein angehaltener Container kann gelöscht werden. Halten Sie ihn zuerst an.',
       'contenedores.imagen_en_uso':
@@ -4845,6 +4847,8 @@ export const deExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        'Diese Datei deklariert einen Provider: Compose würde auf Ihrem Rechner ein Programm aus dem Projektordner ausführen. Aus Sicherheitsgründen kann sie von hier aus weder gestartet noch beendet werden.',
       explicacion:
         'Docker Compose startet mehrere Container auf einmal anhand der Datei compose.yaml oder docker-compose.yml im Ordner eines Projekts. „Herunterfahren“ stoppt und entfernt diese Container, löscht aber nie die Volumes (deren Daten).',
       vacioTitulo: 'Kein Projekt verwendet Compose',

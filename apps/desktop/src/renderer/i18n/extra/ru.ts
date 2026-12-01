@@ -55,6 +55,8 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'contenedores.compose_proveedor':
+        'В этом файле Compose объявлен провайдер (provider): Compose запустил бы на вашем компьютере программу из папки проекта. Проект не будет запущен или остановлен.',
       'contenedores.no_detenido':
         'Удалить можно только остановленный контейнер. Сначала остановите его.',
       'contenedores.imagen_en_uso': 'Этот образ используется контейнером: его нельзя удалить.',
@@ -4732,6 +4734,8 @@ export const ruExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        'В этом файле объявлен провайдер (provider): Compose запустил бы на вашем компьютере программу из папки проекта. В целях безопасности отсюда проект нельзя ни запустить, ни остановить.',
       explicacion:
         'Docker Compose запускает сразу несколько контейнеров по файлу compose.yaml или docker-compose.yml в папке проекта. «Остановить» останавливает и удаляет эти контейнеры, но никогда не удаляет тома (их данные).',
       vacioTitulo: 'Ни один проект не использует Compose',

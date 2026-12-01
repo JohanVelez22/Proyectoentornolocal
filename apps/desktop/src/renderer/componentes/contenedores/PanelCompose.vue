@@ -45,6 +45,12 @@ const TEXTO_SERVICIO = {
   sin_crear: tc.estadoSinCrear,
 } as const;
 
+/** Hay estado cargado, Compose responde, el archivo se lee y no declara proveedores. */
+function listo(p: ProyectoCompose): boolean {
+  const e = estadoDe(p);
+  return e !== undefined && e.composeDisponible && !e.error && !e.proveedor;
+}
+
 function hayContenedores(p: ProyectoCompose): boolean {
   return (estadoDe(p)?.servicios ?? []).some((s) => s.total > 0);
 }
@@ -88,7 +94,7 @@ function registros(p: ProyectoCompose): void {
           <NButton
             size="small"
             type="primary"
-            :disabled="estadoDe(p)?.composeDisponible === false"
+            :disabled="!listo(p)"
             :loading="ocupado(`compose-${p.id}`)"
             @click="pedido = { p, a: 'levantar' }"
           >
@@ -99,7 +105,7 @@ function registros(p: ProyectoCompose): void {
           </NButton>
           <NButton
             size="small"
-            :disabled="estadoDe(p)?.composeDisponible === false || !hayContenedores(p)"
+            :disabled="!listo(p) || !hayContenedores(p)"
             :loading="ocupado(`compose-${p.id}`)"
             @click="pedido = { p, a: 'bajar' }"
           >
@@ -125,6 +131,9 @@ function registros(p: ProyectoCompose): void {
 
       <NAlert v-if="estadoDe(p)?.composeDisponible === false" type="warning" :show-icon="false">
         {{ tc.sinCompose(NOMBRES[tienda.motor ?? 'docker']) }}
+      </NAlert>
+      <NAlert v-else-if="estadoDe(p)?.proveedor" type="error" :show-icon="false">
+        {{ tc.bloqueadoProveedor }}
       </NAlert>
       <NAlert v-else-if="estadoDe(p)?.error" type="error" :show-icon="false">
         {{ tc.errorArchivo }} <code class="error">{{ estadoDe(p)?.error }}</code>

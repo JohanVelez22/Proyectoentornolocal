@@ -49,6 +49,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'contenedores.compose_proveedor':
+        'Questo file Compose dichiara un provider: Compose eseguirebbe sul suo computer un programma della cartella del progetto. Non viene avviato né fermato.',
       'contenedores.no_detenido': 'Si può eliminare solo un contenitore fermo. Lo fermi prima.',
       'contenedores.imagen_en_uso': 'Un contenitore usa questa immagine: non può essere rimossa.',
       'contenedores.sin_archivo_compose':
@@ -4752,6 +4754,8 @@ export const itExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        'Questo file dichiara un provider: Compose eseguirebbe sul suo computer un programma della cartella del progetto. Per sicurezza non può essere avviato né fermato da qui.',
       explicacion:
         'Docker Compose avvia più contenitori insieme a partire dal file compose.yaml o docker-compose.yml nella cartella di un progetto. «Abbassa» ferma e rimuove quei contenitori, ma non elimina mai i volumi (i loro dati).',
       vacioTitulo: 'Nessun progetto usa Compose',

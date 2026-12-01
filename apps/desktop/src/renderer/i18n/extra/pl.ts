@@ -55,6 +55,8 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'contenedores.compose_proveedor':
+        'Ten plik Compose deklaruje dostawcę (provider): Compose uruchomiłby na twoim komputerze program z folderu projektu. Projekt nie zostanie uruchomiony ani zatrzymany.',
       'contenedores.no_detenido': 'Można usunąć tylko zatrzymany kontener. Najpierw go zatrzymaj.',
       'contenedores.imagen_en_uso': 'Kontener używa tego obrazu: nie można go usunąć.',
       'contenedores.sin_archivo_compose':
@@ -4776,6 +4778,8 @@ export const plExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        'Ten plik deklaruje dostawcę (provider): Compose uruchomiłby na twoim komputerze program z folderu projektu. Ze względów bezpieczeństwa nie można go stąd uruchomić ani zatrzymać.',
       explicacion:
         'Docker Compose uruchamia kilka kontenerów naraz na podstawie pliku compose.yaml lub docker-compose.yml w folderze projektu. „Wyłącz” zatrzymuje i usuwa te kontenery, ale nigdy nie usuwa woluminów (ich danych).',
       vacioTitulo: 'Żaden projekt nie używa Compose',

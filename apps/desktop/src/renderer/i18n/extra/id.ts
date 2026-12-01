@@ -47,6 +47,8 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'contenedores.compose_proveedor':
+        'Berkas Compose ini mendeklarasikan provider: Compose akan menjalankan program dari folder proyek di komputer Anda. Proyek tidak dijalankan maupun dihentikan.',
       'contenedores.no_detenido':
         'Hanya kontainer yang sudah dihentikan yang dapat dihapus. Hentikan dulu.',
       'contenedores.imagen_en_uso': 'Sebuah kontainer memakai image ini: tidak dapat dihapus.',
@@ -4659,6 +4661,8 @@ export const idExtra: TextosParciales = {
   },
   contenedores: {
     compose: {
+      bloqueadoProveedor:
+        'Berkas ini mendeklarasikan provider: Compose akan menjalankan program dari folder proyek di komputer Anda. Demi keamanan, proyek tidak dapat dijalankan atau dihentikan dari sini.',
       explicacion:
         'Docker Compose menjalankan beberapa kontainer sekaligus dari berkas compose.yaml atau docker-compose.yml di folder proyek. «Turunkan» menghentikan dan menghapus kontainer tersebut, tetapi tidak pernah menghapus volume (datanya).',
       vacioTitulo: 'Tidak ada proyek yang memakai Compose',
