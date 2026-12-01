@@ -2196,7 +2196,7 @@ export class PlataformaWindows implements PlataformaCompleta {
     ]);
   }
 
-  ejecutable(nombre: 'nginx' | 'php-cgi' | 'php' | 'cloudflared'): string {
+  ejecutable(nombre: 'nginx' | 'httpd' | 'php-cgi' | 'php' | 'cloudflared'): string {
     return `${nombre}.exe`;
   }
 

@@ -11,6 +11,7 @@ export { PHP_RELEASES_URL } from './fuentes/php';
 
 export type ServicioInstalable =
   | 'nginx'
+  | 'apache'
   | 'php'
   | 'cloudflared'
   | 'ngrok'
@@ -64,6 +65,8 @@ export type FormatoPaquete = 'zip' | 'exe' | 'archivo' | '7z' | 'msi' | 'tgz' | 
 /** Ruta relativa, dentro del paquete, del binario principal que confirma la instalación. */
 export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   nginx: nombreEjecutable('nginx'),
+  // Apache (G5b): compilación de Apache Lounge; el zip trae `Apache24/` (la `subcarpeta`).
+  apache: `bin/${nombreEjecutable('httpd')}`,
   php: nombreEjecutable('php-cgi'),
   cloudflared: nombreEjecutable('cloudflared'),
   ngrok: nombreEjecutable('ngrok'),
@@ -277,6 +280,7 @@ export type ExtensionPhpCatalogo = z.infer<typeof ExtensionPhpSchema>;
 
 export const CatalogoSchema = z.object({
   nginx: z.array(EntradaSchema),
+  apache: Lista,
   cloudflared: z.array(EntradaSchema),
   ngrok: Lista,
   mysql: Lista,

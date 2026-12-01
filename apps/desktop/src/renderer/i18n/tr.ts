@@ -86,6 +86,17 @@ export const tr: TextosParciales = {
       'sintaxis.falta_llave': 'eksik «}»',
     },
     codigos: {
+      'sitios.servidor_web_invalido': 'Nginx veya Apache seçin.',
+      'sitios.servidor_web_tipo':
+        'Bu proje türü Apache ile sunulamaz: yalnızca PHP ve statik siteler.',
+      'sitios.servidor_web_sin_confirmar': 'Sitenin web sunucusu değişikliğini onaylayın.',
+      'pruebas.sin_confirmar': 'Komutu onaylamak için “Testleri çalıştır”a basın.',
+      'pruebas.sin_ejecutor': 'Bu projenin testlerinin nasıl çalıştırılacağı bulunamadı.',
+      'pruebas.comando_cambio':
+        'Test komutu gösterildiğinden beri değişti: yeniden gözden geçirin.',
+      'pruebas.en_curso': 'Bu projenin testleri zaten çalışıyor.',
+      'pruebas.sin_gestor':
+        'Bu projenin Node’u {gestor} çalıştırmak için corepack içermiyor: npm kullanın veya başka bir Node sürümü yükleyin.',
       'git.cambios_locales':
         'Klasörde kaydedilmemiş değişiklikler var: değişiklikleri çekmeden önce commit edin veya geri alın. Hiçbir şeye dokunulmadı.',
       'git.divergencia':
@@ -1554,6 +1565,7 @@ export const tr: TextosParciales = {
     descripcion:
       'Resmi sürümleri indirin. Her dosya kullanılmadan önce SHA-256 özetiyle doğrulanır.',
     servicios: {
+      apache: { nombre: 'Apache', detalle: '.htaccess destekli web sunucusu (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Web sunucusu (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: 'Genel tüneller (Cloudflare)' },

@@ -108,6 +108,17 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'sitios.servidor_web_invalido': 'Choisissez Nginx ou Apache.',
+      'sitios.servidor_web_tipo':
+        'Ce type de projet ne peut pas être servi par Apache : seulement PHP et statique.',
+      'sitios.servidor_web_sin_confirmar': 'Confirmez le changement de serveur web du site.',
+      'pruebas.sin_confirmar': 'Appuyez sur « Lancer les tests » pour confirmer la commande.',
+      'pruebas.sin_ejecutor': 'Impossible de trouver comment lancer les tests de ce projet.',
+      'pruebas.comando_cambio':
+        'La commande des tests a changé depuis son affichage : vérifiez-la de nouveau.',
+      'pruebas.en_curso': 'Les tests de ce projet sont déjà en cours.',
+      'pruebas.sin_gestor':
+        'Le Node de ce projet n’inclut pas corepack pour lancer {gestor} : utilisez npm ou installez une autre version de Node.',
       'contenedores.compose_proyecto_ajeno':
         "Il existe déjà des conteneurs portant le nom de ce projet Compose, lancés depuis un autre dossier. Rien n'est modifié, pour ne pas mélanger les projets.",
       'contenedores.compose_proveedor':
@@ -2385,6 +2396,7 @@ export const fr: Textos = {
     descripcion:
       'Téléchargez les versions officielles. Chaque fichier est vérifié avec son empreinte SHA-256 avant d’être utilisé.',
     servicios: {
+      apache: { nombre: 'Apache', detalle: 'Serveur web avec .htaccess (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Serveur web (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: 'Tunnels publics (Cloudflare)' },
@@ -3017,6 +3029,75 @@ export const fr: Textos = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Certificat HTTPS : ${nombres}`,
     confirmar: 'Modifier hosts et enregistrer',
+  },
+  servidorWebSitio: {
+    etiqueta: 'Serveur web',
+    nginx: 'Nginx',
+    apache: 'Apache',
+    resumenNginx: 'Nginx',
+    resumenApache: 'Apache (avec .htaccess, derrière Nginx)',
+    mostrar: 'Configurer',
+    ocultar: 'Masquer',
+    elegir: 'Serveur web du site',
+    explicacionNginx: 'Nginx sert le site directement : c’est le plus rapide et le recommandé.',
+    explicacionApache:
+      'Apache lit les fichiers .htaccess du projet. Nginx reste devant : le domaine, HTTPS, les sous-domaines et les ports ne changent pas. Apache n’écoute que sur cet ordinateur (127.0.0.1).',
+    noInstalado:
+      'Apache n’est pas installé. Installez-le dans Services › Installer (Apache Lounge, vérifié avec son empreinte SHA-256 officielle ; il nécessite le Visual C++ Redistributable de Microsoft).',
+    irAServicios: 'Aller aux Services',
+    estadoApache: (version: string, puerto: number) => `Apache ${version} · 127.0.0.1:${puerto}`,
+    encendido: 'démarré',
+    apagado: 'arrêté',
+    verVista: 'Voir la configuration d’Apache',
+    ocultarVista: 'Masquer la configuration',
+    vistaAyuda: (ruta: string) =>
+      `Elle est écrite dans ${ruta} seulement si « httpd -t » l’accepte ; la précédente est gardée en copie.`,
+    copiar: 'Copier',
+    copiado: 'Configuration copiée',
+    aplicar: 'Appliquer',
+    confirmarTitulo: 'Changer de serveur web',
+    confirmarApache: (dominio: string) =>
+      `${dominio} sera servi par Apache et ses .htaccess commenceront à s’appliquer. Si Nginx est démarré, Apache le sera aussi.`,
+    confirmarNginx: (dominio: string) =>
+      `${dominio} sera de nouveau servi par Nginx seul et ses .htaccess ne s’appliqueront plus.`,
+    confirmar: 'Changer',
+    cambiado: 'Serveur web modifié.',
+    falloApache: 'Apache a refusé la configuration',
+    errorCargar: 'Impossible de lire le serveur web du site',
+  },
+  pruebasSitio: {
+    etiqueta: 'Tests',
+    sinEjecutar: 'Jamais exécutés',
+    sinPruebas: 'Aucun trouvé',
+    enCurso: 'Exécution…',
+    mostrar: 'Afficher',
+    ocultar: 'Masquer',
+    ejecutor: 'Lanceur',
+    ejecutores: {
+      pest: 'Pest',
+      artisan: 'Laravel (artisan test)',
+      phpunit: 'PHPUnit',
+      npm: 'npm',
+      pnpm: 'pnpm',
+      yarn: 'Yarn',
+      pytest: 'pytest',
+    },
+    comando: 'Commande',
+    ayuda:
+      'Ils s’exécutent dans le dossier du projet avec son PHP, Node ou Python. Rien ne s’exécute tant que vous n’appuyez pas sur le bouton.',
+    vacio:
+      'Aucun test trouvé. WolfCore Dev cherche Pest et PHPUnit (vendor/bin), php artisan test, le script « test » de package.json et pytest.',
+    ejecutar: 'Lancer les tests',
+    cancelar: 'Annuler',
+    salida: 'Sortie des tests',
+    sinSalida: 'Pas encore de sortie.',
+    enmascarado: 'Les mots de passe et les jetons sont masqués dans la sortie.',
+    pasadas: (n: number) => `${n} réussis`,
+    fallidas: (n: number) => `${n} en échec`,
+    duracion: (d: string) => `Durée : ${d}`,
+    ultimo: (fecha: string) => `Dernier : ${fecha}`,
+    estado: { ok: 'Réussis', fallo: 'Échecs', cancelada: 'Annulé', error: 'Exécution impossible' },
+    errorCargar: 'Impossible de lire l’état des tests',
   },
   bajoDemanda: {
     etiqueta: 'Démarrage',

@@ -82,6 +82,9 @@ const api: ApiEntorno = {
       invocar('sitios.subdominios', id, datos, confirmado, huella),
     alAbrir: (id) => invocar('sitios.alAbrir', id),
     bajoDemanda: (id, datos) => invocar('sitios.bajoDemanda', id, datos),
+    servidorWeb: (id) => invocar('sitios.servidorWeb', id),
+    cambiarServidorWeb: (id, servidor, confirmado) =>
+      invocar('sitios.cambiarServidorWeb', id, servidor, confirmado),
     launchJsonVista: (id) => invocar('sitios.launchJsonVista', id),
     launchJson: (id) => invocar('sitios.launchJson', id),
   },
@@ -108,6 +111,12 @@ const api: ApiEntorno = {
     adoptar: (sitioId, id, huella, activar) =>
       invocar('tareas.adoptar', sitioId, id, huella, activar),
     aWolfcoreYml: (sitioId, tareaId) => invocar('tareas.aWolfcoreYml', sitioId, tareaId),
+  },
+  pruebas: {
+    estado: (sitioId) => invocar('pruebas.estado', sitioId),
+    ejecutar: (sitioId, ejecutor, comando, confirmado) =>
+      invocar('pruebas.ejecutar', sitioId, ejecutor, comando, confirmado),
+    cancelar: (sitioId) => invocar('pruebas.cancelar', sitioId),
   },
   workspaces: {
     lista: () => invocar('workspaces.lista'),

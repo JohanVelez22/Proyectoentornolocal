@@ -90,6 +90,16 @@ export const ru: TextosParciales = {
       'sintaxis.falta_llave': 'отсутствует «}»',
     },
     codigos: {
+      'sitios.servidor_web_invalido': 'Выберите Nginx или Apache.',
+      'sitios.servidor_web_tipo':
+        'Этот тип проекта нельзя обслуживать через Apache: только PHP и статические сайты.',
+      'sitios.servidor_web_sin_confirmar': 'Подтвердите смену веб-сервера сайта.',
+      'pruebas.sin_confirmar': 'Нажмите «Запустить тесты», чтобы подтвердить команду.',
+      'pruebas.sin_ejecutor': 'Не удалось определить, как запускать тесты этого проекта.',
+      'pruebas.comando_cambio': 'Команда тестов изменилась с момента показа: проверьте её ещё раз.',
+      'pruebas.en_curso': 'Тесты этого проекта уже выполняются.',
+      'pruebas.sin_gestor':
+        'В Node этого проекта нет corepack для запуска {gestor}: используйте npm или установите другую версию Node.',
       'git.cambios_locales':
         'В папке есть несохранённые изменения: зафиксируйте их (commit) или отмените перед загрузкой изменений. Ничего не изменено.',
       'git.divergencia':
@@ -1584,6 +1594,7 @@ export const ru: TextosParciales = {
     descripcion:
       'Загружайте официальные версии. Каждый файл проверяется по контрольной сумме SHA-256 перед использованием.',
     servicios: {
+      apache: { nombre: 'Apache', detalle: 'Веб-сервер с .htaccess (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Веб-сервер (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: 'Публичные туннели (Cloudflare)' },

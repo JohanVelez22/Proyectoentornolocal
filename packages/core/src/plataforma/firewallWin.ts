@@ -51,6 +51,7 @@ export function interpretarPerfilRed(salida: string): PerfilRed | null {
 /** Ejecutables de WolfCore Dev que no deberían tener una regla de entrada propia. */
 export const PROGRAMAS_VIGILADOS = [
   'nginx',
+  'httpd',
   'php-cgi',
   'php',
   'mysqld',

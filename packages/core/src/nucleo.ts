@@ -318,6 +318,9 @@ import {
   motivoAtajoCaptura,
   IDS_SERVICIO_DATOS,
   TIPOS_CON_PHP,
+  SERVIDORES_WEB,
+  TIPOS_CON_APACHE,
+  usaApache,
   type CambiosCaptura,
   type CambiosGrabacion,
   type GrabacionConfig,
@@ -326,6 +329,7 @@ import {
   type PreferenciasUi,
 } from './tipos';
 import { VhostsAuxiliares } from './nginx/auxiliares';
+import { PruebasSitios } from './proyectos/pruebas';
 import { GestorLan, PRIMER_PUERTO_LAN, ULTIMO_PUERTO_LAN } from './red/lan';
 import { ServidorCa } from './red/servidorCa';
 import { Tuneles } from './tuneles/tuneles';
@@ -698,6 +702,22 @@ export interface EstadoGeneral {
 }
 
 /** PHP de un sitio en su tarjeta (ajustes propios, Xdebug y su pool). */
+/** Servidor web de un sitio en su tarjeta (G5b). */
+export interface EstadoServidorWebSitio {
+  servidor: 'nginx' | 'apache';
+  /** El tipo del sitio admite Apache (PHP y estáticos). */
+  compatible: boolean;
+  instalado: boolean;
+  version: string | null;
+  encendido: boolean;
+  /** Puerto interno (127.0.0.1) del Apache. */
+  puerto: number;
+  /** Ruta de httpd.conf (para mostrarla; la interfaz no la abre sola). */
+  conf: string;
+  /** `VirtualHost` que se generaría para el sitio (vista previa), o '' si no aplica. */
+  vista: string;
+}
+
 export interface EstadoPhpSitio {
   phpIni: Record<string, string>;
   xdebug: XdebugSitio | null;
@@ -967,6 +987,8 @@ export class Nucleo {
   readonly programador: Programador;
   /** Altas, cambios y confirmaciones de las tareas programadas de los sitios. */
   readonly tareas: GestorTareas;
+  /** Pruebas por sitio (G5b): detección del ejecutor, corrida a pedido y último resultado. */
+  readonly pruebas: PruebasSitios;
   /** Limpieza de versiones sin uso: solo `bin/<servicio>/<versión>`, nunca `data/` (D30). */
   readonly limpiezaVersiones: Limpieza;
   private readonly almacenCredenciales: AlmacenCredenciales;
@@ -1223,6 +1245,12 @@ export class Nucleo {
       emitir: (e) => this.eventos.emit('tarea:terminada', e),
       aislado: () => this.aislado,
     });
+    this.pruebas = new PruebasSitios({
+      rutas: this.rutas,
+      leerSitios: () => this.sitios.listar(),
+      lanzar: (sitio, comando, o) => this.procesos.ejecutarPruebas(sitio, comando, o),
+      emitir: (e) => this.eventos.emit('pruebas:evento', e),
+    });
     this.tareas = new GestorTareas({
       leerSitios: () => this.sitios.listar(),
       modificarConfig: (fn) => this.sitios.modificarConfig(fn),
@@ -1440,6 +1468,7 @@ export class Nucleo {
       leerConfig,
       modificarConfig: (fn) => sitios.modificarConfig(fn),
       credenciales,
+      leerSitios: () => sitios.listar(),
       ramasEnUso: async () => ramasEnUso(await sitios.listar()),
       obtenerUpstreams: async () => {
         const lista = await sitios.listar();
@@ -1478,6 +1507,7 @@ export class Nucleo {
       almacen,
       rutas,
       nginx: servicios.nginx,
+      apache: servicios.apache,
       estadoNginx: () => supervisor.estado('nginx'),
       hosts,
       instalador,
@@ -5682,7 +5712,7 @@ export class Nucleo {
       leerSitios: () => this.sitios.listar(),
       parados: async (s) =>
         this.servicios.paradosParaProyecto(
-          { php: s.php, usaPhp: TIPOS_CON_PHP.includes(s.tipo) },
+          { php: s.php, usaPhp: TIPOS_CON_PHP.includes(s.tipo), usaApache: usaApache(s) },
           await usosDeCarpeta(s.carpeta).catch(() => []),
         ),
       iniciar: (id) => this.servicios.iniciar(id as IdServicio, { bajoDemanda: true }),
@@ -7007,6 +7037,83 @@ export class Nucleo {
     return { sitio, aplicar: await this.sitios.aplicar() };
   }
 
+  /**
+   * Servidor web del sitio para su tarjeta (G5b): el elegido, si se puede usar Apache, el estado
+   * del Apache interno y la vista previa del `VirtualHost` que se generaría (no escribe nada).
+   */
+  async servidorWebDeSitio(sitioId: string): Promise<EstadoServidorWebSitio> {
+    const s = await this.sitioPorId(sitioId);
+    const cfg = await this.config.leer();
+    const apache = this.servicios.apache;
+    const version = await apache.versionActiva(cfg).catch(() => null);
+    const compatible = TIPOS_CON_APACHE.includes(s.tipo);
+    const vista = compatible ? await apache.vistaSitio(s).catch(() => '') : '';
+    return {
+      servidor: usaApache(s) ? 'apache' : 'nginx',
+      compatible,
+      instalado: version !== null,
+      version,
+      encendido: apache.encendido(),
+      puerto: cfg.servicios.apache.puerto,
+      conf: this.rutas.apacheConf(),
+      vista,
+    };
+  }
+
+  /**
+   * Cambia el servidor web del sitio (G5b) y aplica los sitios. Exige `confirmado === true` (la
+   * interfaz mostró la vista previa). Apache solo en los tipos que lo admiten y ya instalado; si
+   * Nginx está encendido, se enciende también Apache para que el sitio responda en el acto.
+   */
+  async servidorWebSitio(
+    sitioId: string,
+    servidor: unknown,
+    confirmado: unknown,
+  ): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }> {
+    if (confirmado !== true) {
+      throw new ErrorWolf(
+        'sitios.servidor_web_sin_confirmar',
+        'Confirme el cambio de servidor web del sitio.',
+      );
+    }
+    if (typeof servidor !== 'string' || !(SERVIDORES_WEB as readonly string[]).includes(servidor)) {
+      throw new ErrorWolf('sitios.servidor_web_invalido', 'Servidor web no válido.');
+    }
+    if (servidor === 'apache') await this.servicios.apache.versionActiva();
+    await this.sitios.modificarConfig((c) => {
+      const s = c.sitios.find((x) => x.id === sitioId);
+      if (!s) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${sitioId}`);
+      if (servidor === 'apache') {
+        if (!TIPOS_CON_APACHE.includes(s.tipo)) {
+          throw new ErrorWolf(
+            'sitios.servidor_web_tipo',
+            'Este tipo de proyecto no se puede servir con Apache.',
+          );
+        }
+        s.servidorWeb = 'apache';
+      } else {
+        delete s.servidorWeb;
+      }
+    });
+    const sitio = await this.sitioPorId(sitioId);
+    this.eventos.emit('sitio:cambio', await this.sitios.listar());
+    const aplicar = await this.sitios.aplicar();
+    if (
+      servidor === 'apache' &&
+      aplicar.nginx.ok &&
+      !this.servicios.apache.encendido() &&
+      (await this.servicios.encendido('nginx'))
+    ) {
+      try {
+        await this.servicios.iniciar('apache');
+        aplicar.apache = { ok: true, salida: 'Apache encendido.' };
+      } catch (e) {
+        aplicar.apache = { ok: false, salida: mensajeDe(e) };
+      }
+    }
+    return { sitio, aplicar };
+  }
+
   /** Estado de PHP del sitio para su tarjeta: ajustes, Xdebug, pool y configuración de IDE. */
   async phpSitio(sitioId: string): Promise<EstadoPhpSitio> {
     const s = await this.sitioPorId(sitioId);
@@ -7338,7 +7445,8 @@ export class Nucleo {
     for (const s of await this.sitios.listar().catch(() => [] as Sitio[])) {
       this.recetas.cancelar(s.id);
     }
-    // Las tareas en curso se cancelan (solo el árbol de cada una) antes de apagar nada más.
+    // Las pruebas y las tareas en curso se cancelan (solo el árbol de cada una) antes de apagar nada más.
+    this.pruebas.cancelarTodas();
     await this.programador.detener().catch((e: unknown) => {
       console.error('No se pudo detener el planificador de tareas:', mensajeDe(e));
     });
@@ -7436,6 +7544,7 @@ function puertosServicios(cfg: Config, sitioId: string | null = null): number[] 
   const r = new Set<number>([
     cfg.servicios.nginx.puerto,
     cfg.https.puerto,
+    cfg.servicios.apache.puerto,
     cfg.ftp.puerto,
     cfg.mcp.puerto,
     cfg.depuracion.puerto,

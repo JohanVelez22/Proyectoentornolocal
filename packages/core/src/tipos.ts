@@ -35,6 +35,26 @@ export const TIPOS_CON_PHP: readonly TipoSitio[] = [
   'wordpress',
   'personalizado',
 ];
+/** Servidores web que se pueden elegir por sitio (G5b). */
+export const SERVIDORES_WEB = ['nginx', 'apache'] as const;
+export type ServidorWeb = (typeof SERVIDORES_WEB)[number];
+/** Tipos que se pueden servir con Apache (los que leen `.htaccess`: PHP y estáticos). */
+export const TIPOS_CON_APACHE: readonly TipoSitio[] = [
+  'laravel',
+  'codeigniter3',
+  'codeigniter4',
+  'wordpress',
+  'personalizado',
+  'estatico',
+];
+/** Puerto interno por omisión del Apache (solo 127.0.0.1). */
+export const PUERTO_APACHE = 8581;
+
+/** ¿El sitio se sirve con Apache detrás de Nginx? */
+export function usaApache(s: Pick<Sitio, 'tipo' | 'servidorWeb'>): boolean {
+  return s.servidorWeb === 'apache' && TIPOS_CON_APACHE.includes(s.tipo);
+}
+
 /** Tipos que Nginx sirve como proxy inverso hacia un puerto local. */
 export const TIPOS_PROXY: readonly TipoSitio[] = [
   'proxy',
@@ -331,6 +351,12 @@ export const SitioSchema = z.object({
   subdominios: SubdominiosSitioSchema.optional().catch(undefined),
   /** Arranque bajo demanda (solo lo cambia `Nucleo.bajoDemandaSitio`). */
   bajoDemanda: BajoDemandaSitioSchema.optional().catch(undefined),
+  /**
+   * Servidor web del sitio (G5b): `apache` = Nginx hace de proxy hacia el Apache interno
+   * (127.0.0.1) que lee los `.htaccess` del proyecto. Ausente o un valor desconocido = Nginx. Solo
+   * lo cambia `Nucleo.servidorWebSitio` y solo vale en los tipos de `TIPOS_CON_APACHE`.
+   */
+  servidorWeb: z.enum(SERVIDORES_WEB).optional().catch(undefined),
   /**
    * Importado de un perfil (D26) con algo por resolver: `carpeta` = su carpeta no existe en este
    * equipo (el usuario la busca con "buscar carpeta"). Ausente o null = nada pendiente.
@@ -916,6 +942,16 @@ export const ConfigSchema = z.object({
         })
         .prefault({}),
       cloudflared: z.object({ version: z.string().nullable().default(null) }).prefault({}),
+      /**
+       * Apache interno (G5b): solo escucha en 127.0.0.1 y en este puerto; Nginx le pasa las
+       * peticiones de los sitios con `servidorWeb: 'apache'`.
+       */
+      apache: z
+        .object({
+          version: z.string().nullable().default(null),
+          puerto: z.number().int().min(1024).max(65535).default(PUERTO_APACHE).catch(PUERTO_APACHE),
+        })
+        .prefault({}),
       datos: z
         .object({
           mysql: servicioDatos(PUERTOS_POR_DEFECTO.mysql),
@@ -1100,7 +1136,7 @@ export interface PendienteArranque {
   /** Id del servicio, la instancia o el proceso (el mismo que en `EstadoServicio` si lo hay). */
   id: string;
   nombre: string;
-  tipo: 'php' | 'nginx' | 'datos' | 'proceso';
+  tipo: 'php' | 'nginx' | 'apache' | 'datos' | 'proceso';
   /** Puerto de la instancia (servicios de datos; el arranque bajo demanda mira sus conexiones). */
   puerto?: number;
 }

@@ -85,6 +85,16 @@ export const id: TextosParciales = {
       'sintaxis.falta_llave': 'kurang «}»',
     },
     codigos: {
+      'sitios.servidor_web_invalido': 'Pilih Nginx atau Apache.',
+      'sitios.servidor_web_tipo':
+        'Jenis proyek ini tidak dapat disajikan oleh Apache: hanya PHP dan situs statis.',
+      'sitios.servidor_web_sin_confirmar': 'Konfirmasikan penggantian server web situs.',
+      'pruebas.sin_confirmar': 'Tekan “Jalankan pengujian” untuk mengonfirmasi perintah.',
+      'pruebas.sin_ejecutor': 'Tidak ditemukan cara menjalankan pengujian proyek ini.',
+      'pruebas.comando_cambio': 'Perintah pengujian berubah sejak ditampilkan: periksa kembali.',
+      'pruebas.en_curso': 'Pengujian proyek ini sudah berjalan.',
+      'pruebas.sin_gestor':
+        'Node proyek ini tidak menyertakan corepack untuk menjalankan {gestor}: gunakan npm atau pasang versi Node lain.',
       'git.cambios_locales':
         'Ada perubahan yang belum disimpan di folder: simpan (commit) atau buang sebelum menarik perubahan. Tidak ada yang diubah.',
       'git.divergencia':
@@ -1575,6 +1585,7 @@ export const id: TextosParciales = {
     descripcion:
       'Unduh versi resmi. Setiap file diverifikasi dengan hash SHA-256 sebelum digunakan.',
     servicios: {
+      apache: { nombre: 'Apache', detalle: 'Server web dengan .htaccess (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Server web (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: 'Terowongan publik (Cloudflare)' },

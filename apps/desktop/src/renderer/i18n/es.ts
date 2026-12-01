@@ -101,6 +101,17 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'sitios.servidor_web_invalido': 'Elija Nginx o Apache.',
+      'sitios.servidor_web_tipo':
+        'Este tipo de proyecto no se puede servir con Apache: solo PHP y estáticos.',
+      'sitios.servidor_web_sin_confirmar': 'Confirme el cambio de servidor web del sitio.',
+      'pruebas.sin_confirmar': 'Pulse «Ejecutar pruebas» para confirmar el comando.',
+      'pruebas.sin_ejecutor': 'No se encontró cómo ejecutar las pruebas de este proyecto.',
+      'pruebas.comando_cambio':
+        'El comando de las pruebas cambió desde que se mostró: revíselo otra vez.',
+      'pruebas.en_curso': 'Las pruebas de este proyecto ya están en marcha.',
+      'pruebas.sin_gestor':
+        'El Node de este proyecto no trae corepack para ejecutar {gestor}: use npm o instale otra versión de Node.',
       'contenedores.compose_proyecto_ajeno':
         'Ya hay contenedores con el nombre de este proyecto de Compose levantados desde otra carpeta. No se toca nada para no mezclar proyectos.',
       'contenedores.compose_proveedor':
@@ -2298,6 +2309,7 @@ export const es = {
     descripcion:
       'Descargue versiones oficiales. Cada archivo se verifica con su huella SHA-256 antes de usarse.',
     servicios: {
+      apache: { nombre: 'Apache', detalle: 'Servidor web con .htaccess (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Servidor web (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: 'Túneles públicos (Cloudflare)' },
@@ -2920,6 +2932,80 @@ export const es = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Certificado HTTPS: ${nombres}`,
     confirmar: 'Cambiar hosts y guardar',
+  },
+  servidorWebSitio: {
+    etiqueta: 'Servidor web',
+    nginx: 'Nginx',
+    apache: 'Apache',
+    resumenNginx: 'Nginx',
+    resumenApache: 'Apache (con .htaccess, detrás de Nginx)',
+    mostrar: 'Configurar',
+    ocultar: 'Ocultar',
+    elegir: 'Servidor web del sitio',
+    explicacionNginx: 'Nginx sirve el sitio directamente: es lo más rápido y lo recomendado.',
+    explicacionApache:
+      'Apache lee los archivos .htaccess del proyecto. Nginx sigue delante: el dominio, HTTPS, los subdominios y los puertos no cambian. Apache solo escucha en este equipo (127.0.0.1).',
+    noInstalado:
+      'Apache no está instalado. Instálelo en Servicios › Instalar (Apache Lounge, verificado con su huella SHA-256 oficial; necesita el Visual C++ Redistributable de Microsoft).',
+    irAServicios: 'Ir a Servicios',
+    estadoApache: (version: string, puerto: number) => `Apache ${version} · 127.0.0.1:${puerto}`,
+    encendido: 'encendido',
+    apagado: 'apagado',
+    verVista: 'Ver la configuración de Apache',
+    ocultarVista: 'Ocultar la configuración',
+    vistaAyuda: (ruta: string) =>
+      `Se escribe en ${ruta} solo si «httpd -t» la acepta; la anterior se guarda como copia.`,
+    copiar: 'Copiar',
+    copiado: 'Configuración copiada',
+    aplicar: 'Aplicar',
+    confirmarTitulo: 'Cambiar el servidor web',
+    confirmarApache: (dominio: string) =>
+      `${dominio} pasará a servirse con Apache y sus .htaccess empezarán a aplicarse. Si Nginx está encendido, también se encenderá Apache.`,
+    confirmarNginx: (dominio: string) =>
+      `${dominio} volverá a servirse solo con Nginx y sus .htaccess dejarán de aplicarse.`,
+    confirmar: 'Cambiar',
+    cambiado: 'Servidor web cambiado.',
+    falloApache: 'Apache no aceptó la configuración',
+    errorCargar: 'No se pudo leer el servidor web del sitio',
+  },
+  pruebasSitio: {
+    etiqueta: 'Pruebas',
+    sinEjecutar: 'Sin ejecutar',
+    sinPruebas: 'No se encontraron',
+    enCurso: 'Ejecutando…',
+    mostrar: 'Mostrar',
+    ocultar: 'Ocultar',
+    ejecutor: 'Ejecutor',
+    ejecutores: {
+      pest: 'Pest',
+      artisan: 'Laravel (artisan test)',
+      phpunit: 'PHPUnit',
+      npm: 'npm',
+      pnpm: 'pnpm',
+      yarn: 'Yarn',
+      pytest: 'pytest',
+    },
+    comando: 'Comando',
+    ayuda:
+      'Se ejecuta en la carpeta del proyecto con su PHP, Node o Python. Nada se ejecuta hasta que pulse el botón.',
+    vacio:
+      'No se encontraron pruebas. Se buscan Pest y PHPUnit (vendor/bin), php artisan test, el script «test» de package.json y pytest.',
+    ejecutar: 'Ejecutar pruebas',
+    cancelar: 'Cancelar',
+    salida: 'Salida de las pruebas',
+    sinSalida: 'Todavía no hay salida.',
+    enmascarado: 'Las claves y los tokens se ocultan en la salida.',
+    pasadas: (n: number) => `${n} pasadas`,
+    fallidas: (n: number) => `${n} fallidas`,
+    duracion: (d: string) => `Duración: ${d}`,
+    ultimo: (fecha: string) => `Última: ${fecha}`,
+    estado: {
+      ok: 'Correctas',
+      fallo: 'Con fallos',
+      cancelada: 'Cancelada',
+      error: 'No se pudo ejecutar',
+    },
+    errorCargar: 'No se pudo leer el estado de las pruebas',
   },
   bajoDemanda: {
     etiqueta: 'Arranque',

@@ -103,6 +103,16 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'sitios.servidor_web_invalido': 'Choose Nginx or Apache.',
+      'sitios.servidor_web_tipo':
+        "This kind of project can't be served by Apache: only PHP and static sites.",
+      'sitios.servidor_web_sin_confirmar': "Confirm the change of the site's web server.",
+      'pruebas.sin_confirmar': 'Press “Run tests” to confirm the command.',
+      'pruebas.sin_ejecutor': "Couldn't find how to run this project's tests.",
+      'pruebas.comando_cambio': 'The test command changed since it was shown: review it again.',
+      'pruebas.en_curso': "This project's tests are already running.",
+      'pruebas.sin_gestor':
+        "This project's Node doesn't include corepack to run {gestor}: use npm or install another Node version.",
       'contenedores.compose_proyecto_ajeno':
         'There are already containers with this Compose project name started from another folder. Nothing is touched, to avoid mixing projects.',
       'contenedores.compose_proveedor':
@@ -2274,6 +2284,7 @@ export const en: Textos = {
     descripcion:
       'Download official versions. Each file is verified against its SHA-256 hash before use.',
     servicios: {
+      apache: { nombre: 'Apache', detalle: 'Web server with .htaccess (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Web server (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: 'Public tunnels (Cloudflare)' },
@@ -2895,6 +2906,75 @@ export const en: Textos = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS certificate: ${nombres}`,
     confirmar: 'Change hosts and save',
+  },
+  servidorWebSitio: {
+    etiqueta: 'Web server',
+    nginx: 'Nginx',
+    apache: 'Apache',
+    resumenNginx: 'Nginx',
+    resumenApache: 'Apache (with .htaccess, behind Nginx)',
+    mostrar: 'Configure',
+    ocultar: 'Hide',
+    elegir: "Site's web server",
+    explicacionNginx: 'Nginx serves the site directly: the fastest and recommended option.',
+    explicacionApache:
+      "Apache reads the project's .htaccess files. Nginx stays in front: the domain, HTTPS, subdomains and ports don't change. Apache only listens on this computer (127.0.0.1).",
+    noInstalado:
+      "Apache is not installed. Install it in Services › Install (Apache Lounge, verified with its official SHA-256 checksum; it needs Microsoft's Visual C++ Redistributable).",
+    irAServicios: 'Go to Services',
+    estadoApache: (version: string, puerto: number) => `Apache ${version} · 127.0.0.1:${puerto}`,
+    encendido: 'running',
+    apagado: 'stopped',
+    verVista: 'View the Apache configuration',
+    ocultarVista: 'Hide the configuration',
+    vistaAyuda: (ruta: string) =>
+      `It is written to ${ruta} only if “httpd -t” accepts it; the previous one is kept as a copy.`,
+    copiar: 'Copy',
+    copiado: 'Configuration copied',
+    aplicar: 'Apply',
+    confirmarTitulo: 'Change the web server',
+    confirmarApache: (dominio: string) =>
+      `${dominio} will be served by Apache and its .htaccess files will start to apply. If Nginx is running, Apache will be started too.`,
+    confirmarNginx: (dominio: string) =>
+      `${dominio} will be served by Nginx alone again and its .htaccess files will no longer apply.`,
+    confirmar: 'Change',
+    cambiado: 'Web server changed.',
+    falloApache: 'Apache rejected the configuration',
+    errorCargar: "Couldn't read the site's web server",
+  },
+  pruebasSitio: {
+    etiqueta: 'Tests',
+    sinEjecutar: 'Not run yet',
+    sinPruebas: 'None found',
+    enCurso: 'Running…',
+    mostrar: 'Show',
+    ocultar: 'Hide',
+    ejecutor: 'Runner',
+    ejecutores: {
+      pest: 'Pest',
+      artisan: 'Laravel (artisan test)',
+      phpunit: 'PHPUnit',
+      npm: 'npm',
+      pnpm: 'pnpm',
+      yarn: 'Yarn',
+      pytest: 'pytest',
+    },
+    comando: 'Command',
+    ayuda:
+      "It runs in the project folder with the project's PHP, Node or Python. Nothing runs until you press the button.",
+    vacio:
+      'No tests found. WolfCore Dev looks for Pest and PHPUnit (vendor/bin), php artisan test, the “test” script in package.json and pytest.',
+    ejecutar: 'Run tests',
+    cancelar: 'Cancel',
+    salida: 'Test output',
+    sinSalida: 'No output yet.',
+    enmascarado: 'Passwords and tokens are hidden in the output.',
+    pasadas: (n: number) => `${n} passed`,
+    fallidas: (n: number) => `${n} failed`,
+    duracion: (d: string) => `Duration: ${d}`,
+    ultimo: (fecha: string) => `Last run: ${fecha}`,
+    estado: { ok: 'Passed', fallo: 'Failures', cancelada: 'Cancelled', error: "Couldn't run" },
+    errorCargar: "Couldn't read the test status",
   },
   bajoDemanda: {
     etiqueta: 'Start',

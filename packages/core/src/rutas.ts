@@ -287,6 +287,17 @@ export class Rutas {
   nginxConf(): string {
     return path.join(this.base, 'etc', 'nginx', 'nginx.conf');
   }
+  /** Configuración del Apache interno (G5b): etc/apache/httpd.conf. */
+  apacheConf(): string {
+    return path.join(this.base, 'etc', 'apache', 'httpd.conf');
+  }
+  /** Último resultado de las pruebas de un sitio: run/pruebas/<id>.json (id validado). */
+  resultadoPruebas(sitioId: string): string {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(sitioId)) {
+      throw new Error(`Id de sitio no válido: ${sitioId}`);
+    }
+    return path.join(this.base, 'run', 'pruebas', `${sitioId}.json`);
+  }
   vhost(id: string): string {
     return path.join(this.base, 'etc', 'nginx', 'sites', `${id}.conf`);
   }

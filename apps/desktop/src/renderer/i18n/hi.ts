@@ -85,6 +85,16 @@ export const hi: TextosParciales = {
       'sintaxis.falta_llave': '«}» गायब है',
     },
     codigos: {
+      'sitios.servidor_web_invalido': 'Nginx या Apache चुनें।',
+      'sitios.servidor_web_tipo':
+        'इस प्रकार का प्रोजेक्ट Apache से नहीं परोसा जा सकता: केवल PHP और स्टैटिक साइटें।',
+      'sitios.servidor_web_sin_confirmar': 'साइट का वेब सर्वर बदलने की पुष्टि करें।',
+      'pruebas.sin_confirmar': 'कमांड की पुष्टि के लिए “टेस्ट चलाएँ” दबाएँ।',
+      'pruebas.sin_ejecutor': 'इस प्रोजेक्ट के टेस्ट चलाने का तरीका नहीं मिला।',
+      'pruebas.comando_cambio': 'दिखाए जाने के बाद टेस्ट कमांड बदल गई: इसे फिर से देखें।',
+      'pruebas.en_curso': 'इस प्रोजेक्ट के टेस्ट पहले से चल रहे हैं।',
+      'pruebas.sin_gestor':
+        'इस प्रोजेक्ट के Node में {gestor} चलाने के लिए corepack नहीं है: npm का उपयोग करें या Node का दूसरा संस्करण इंस्टॉल करें।',
       'git.cambios_locales':
         'फ़ोल्डर में बिना सहेजे बदलाव हैं: बदलाव खींचने से पहले उन्हें commit करें या हटाएँ। कुछ भी बदला नहीं गया।',
       'git.divergencia':
@@ -1505,6 +1515,7 @@ export const hi: TextosParciales = {
     titulo: 'इंस्टॉल करें',
     descripcion: 'आधिकारिक संस्करण डाउनलोड करें। उपयोग से पहले प्रत्येक फ़ाइल की SHA-256 जाँच की जाती है।',
     servicios: {
+      apache: { nombre: 'Apache', detalle: '.htaccess वाला वेब सर्वर (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'वेब सर्वर (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: 'सार्वजनिक टनल (Cloudflare)' },

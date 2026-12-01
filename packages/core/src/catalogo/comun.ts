@@ -7,6 +7,9 @@
 /** Descargas de binarios (cada salto de una redirección también se revisa contra esta lista). */
 export const HOSTS_PERMITIDOS: readonly string[] = [
   'nginx.org',
+  // Apache para Windows (G5b): Apache Lounge publica el zip y, al lado, sus sumas SHA-256 en
+  // `<zip>.txt`; la huella va fijada en catalogo.json (no hay índice en vivo).
+  'www.apachelounge.com',
   'github.com',
   // Destinos de las redirecciones de las descargas de GitHub Releases.
   'release-assets.githubusercontent.com',

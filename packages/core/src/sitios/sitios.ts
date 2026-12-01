@@ -23,6 +23,8 @@ import {
 
 export type ResultadoAplicar = {
   nginx: { ok: boolean; salida: string };
+  /** Apache (G5b): solo si hay algo que decir (falló o se reinició). */
+  apache?: { ok: boolean; salida: string };
   hosts: { ok: boolean; motivo?: string; comandoManual?: string };
   /**
    * Sitios con HTTPS pedido cuyo vhost salió solo en HTTP (puerto ocupado o sin autoridad de
@@ -52,6 +54,8 @@ export interface DepsSitios {
   avisarVhost?: (a: { sitio: string; modo: ModoVhost; motivo: string }) => void;
   /** Sitios que tenían HTTPS en su vhost y lo pierden al aplicar (el aviso nunca debe faltar). */
   avisarHttpsQuitado?: (a: { sitios: string[]; puerto: number; ocupadoPor: string }) => void;
+  /** Apache interno (G5b): reescribe su configuración (y lo reinicia si está encendido). */
+  apache?: { aplicar(): Promise<{ ok: boolean; salida: string }> };
   /** Puertos de los servicios internos que un vhost no puede usar de destino (sin los del sitio). */
   puertosInternos?: (cfg: Config, sitioId: string) => number[] | Promise<number[]>;
 }
@@ -308,7 +312,7 @@ export class GestorSitios {
     } = {},
   ): Promise<ResultadoAplicar> {
     const aplicado = await this.serializar(() => this.aplicarSinCola());
-    const { httpsPendiente, sitios } = aplicado;
+    const { httpsPendiente, sitios, apache } = aplicado;
     // Los sitios ya están aplicados: la interfaz se entera sin esperar al UAC.
     this.d.eventos.emit('sitio:cambio', sitios);
     // Lo que no debe esperar a un UAC (encender Nginx) va antes de hosts.
@@ -338,7 +342,7 @@ export class GestorSitios {
         }
       }
     }
-    return { nginx, hosts, httpsPendiente };
+    return { nginx, hosts, httpsPendiente, ...(apache ? { apache } : {}) };
   }
 
   /**
@@ -452,6 +456,7 @@ export class GestorSitios {
     const generado = generarVhost(s, {
       ...(https ? { https } : {}),
       puertoNginx: cfg.servicios.nginx.puerto,
+      puertoApache: cfg.servicios.apache.puerto,
       rutasLogs: logs,
     });
     const contexto: ContextoVhost = {
@@ -591,6 +596,7 @@ export class GestorSitios {
 
   private async aplicarSinCola(): Promise<{
     nginx: ResultadoAplicar['nginx'];
+    apache?: ResultadoAplicar['apache'];
     httpsPendiente: string[];
     sitios: Sitio[];
   }> {
@@ -667,6 +673,13 @@ No se pudo restaurar la configuración anterior: ${e instanceof Error ? e.messag
 
     if (nginx.ok) await this.avisarPerdidaHttps(cfg, pierdeHttps);
 
-    return { nginx, httpsPendiente, sitios: cfg.sitios };
+    // Apache va detrás de Nginx: con los vhosts ya aplicados se pone al día su configuración.
+    let apache: ResultadoAplicar['apache'];
+    if (nginx.ok && this.d.apache) {
+      const r = await this.d.apache.aplicar();
+      if (!r.ok || r.salida) apache = r;
+    }
+
+    return { nginx, httpsPendiente, sitios: cfg.sitios, ...(apache ? { apache } : {}) };
   }
 }

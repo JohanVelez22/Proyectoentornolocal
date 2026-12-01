@@ -86,6 +86,17 @@ export const nl: TextosParciales = {
       'sintaxis.falta_llave': 'er ontbreekt een "}"',
     },
     codigos: {
+      'sitios.servidor_web_invalido': 'Kies Nginx of Apache.',
+      'sitios.servidor_web_tipo':
+        'Dit soort project kan niet door Apache worden geserveerd: alleen PHP en statische sites.',
+      'sitios.servidor_web_sin_confirmar': 'Bevestig de wijziging van de webserver van de site.',
+      'pruebas.sin_confirmar': 'Druk op „Tests uitvoeren” om de opdracht te bevestigen.',
+      'pruebas.sin_ejecutor': 'Niet gevonden hoe de tests van dit project uitgevoerd worden.',
+      'pruebas.comando_cambio':
+        'De testopdracht is gewijzigd sinds hij werd getoond: controleer hem opnieuw.',
+      'pruebas.en_curso': 'De tests van dit project lopen al.',
+      'pruebas.sin_gestor':
+        'De Node van dit project bevat geen corepack om {gestor} uit te voeren: gebruik npm of installeer een andere Node-versie.',
       'git.cambios_locales':
         'Er zijn niet-opgeslagen wijzigingen in de map: sla ze op (commit) of verwerp ze voordat u wijzigingen ophaalt. Er is niets gewijzigd.',
       'git.divergencia':
@@ -1620,6 +1631,7 @@ export const nl: TextosParciales = {
     descripcion:
       'Download officiële versies. Elk bestand wordt vóór gebruik geverifieerd met zijn SHA-256-hash.',
     servicios: {
+      apache: { nombre: 'Apache', detalle: 'Webserver met .htaccess (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Webserver (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: 'Openbare tunnels (Cloudflare)' },

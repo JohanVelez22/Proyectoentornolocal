@@ -91,6 +91,8 @@ import {
   HORA_COPIA_VALIDA,
   PATRON_COPIA,
   type ConfigCopias,
+  EJECUTORES_PRUEBAS,
+  type EjecutorPruebas,
 } from '@pel/core';
 
 /** Terminal elegida: un id conocido; `undefined` o null = la predeterminada. */
@@ -256,6 +258,7 @@ export function enteroEn(v: unknown, min: number, max: number, nombre = 'valor')
 
 const INSTALABLES = [
   'nginx',
+  'apache',
   'php',
   'cloudflared',
   'ngrok',
@@ -1328,6 +1331,42 @@ export function datosBajoDemanda(v: unknown): Record<string, unknown> {
     });
   }
 }
+
+/** Servidor web de un sitio (G5b): solo `nginx` o `apache`. */
+export function servidorWebSitio(v: unknown): 'nginx' | 'apache' {
+  if (v === 'nginx' || v === 'apache') return v;
+  throw new ErrorWolf('sitios.servidor_web_invalido', 'Servidor web no válido.');
+}
+
+/** Ejecutor de pruebas (G5b): uno de la lista cerrada. */
+export function ejecutorPruebas(v: unknown): EjecutorPruebas {
+  if (typeof v === 'string' && (EJECUTORES_PRUEBAS as readonly string[]).includes(v)) {
+    return v as EjecutorPruebas;
+  }
+  throw new ErrorWolf('pruebas.sin_ejecutor', 'No se encontró cómo ejecutar las pruebas.');
+}
+
+/**
+ * Comando de pruebas que la interfaz mostró: lista corta de textos cortos (el núcleo exige que sea
+ * exactamente uno de la lista cerrada y el que detecta ahora).
+ */
+export function comandoPruebasVisto(v: unknown): string[] {
+  if (
+    !Array.isArray(v) ||
+    v.length === 0 ||
+    v.length > 4 ||
+    !v.every((a) => typeof a === 'string' && a.length > 0 && a.length <= 40)
+  ) {
+    throw new ErrorWolf(
+      'pruebas.comando_cambio',
+      'El comando de las pruebas cambió desde que se mostró: revíselo otra vez.',
+    );
+  }
+  return [...(v as string[])];
+}
+
+/** Confirmación de una acción con efectos: solo `true` exacto cuenta (el núcleo la exige). */
+export const confirmadoExacto = (v: unknown): boolean => v === true;
 
 /** Confirmación de cambiar el archivo hosts: solo `true` exacto cuenta (el núcleo la exige). */
 export const confirmadoSubdominios = (v: unknown): boolean => v === true;

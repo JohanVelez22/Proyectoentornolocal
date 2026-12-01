@@ -85,6 +85,17 @@ export const ja: TextosParciales = {
       'sintaxis.falta_llave': '「}」が不足しています',
     },
     codigos: {
+      'sitios.servidor_web_invalido': 'Nginx または Apache を選択してください。',
+      'sitios.servidor_web_tipo':
+        'この種類のプロジェクトは Apache で配信できません。PHP と静的サイトのみです。',
+      'sitios.servidor_web_sin_confirmar': 'サイトの Web サーバーの変更を確認してください。',
+      'pruebas.sin_confirmar': 'コマンドを確認するには「テストを実行」を押してください。',
+      'pruebas.sin_ejecutor': 'このプロジェクトのテストの実行方法が見つかりませんでした。',
+      'pruebas.comando_cambio':
+        '表示後にテストのコマンドが変わりました。もう一度確認してください。',
+      'pruebas.en_curso': 'このプロジェクトのテストはすでに実行中です。',
+      'pruebas.sin_gestor':
+        'このプロジェクトの Node には {gestor} を実行する corepack がありません。npm を使うか、別の Node バージョンをインストールしてください。',
       'git.cambios_locales':
         'フォルダー内に未保存の変更があります。変更を取り込む前にコミットするか破棄してください。ファイルは変更されていません。',
       'git.divergencia':
@@ -1606,6 +1617,7 @@ export const ja: TextosParciales = {
     descripcion:
       '公式バージョンをダウンロードします。すべてのファイルは使用前に SHA-256 チェックサムで検証されます。',
     servicios: {
+      apache: { nombre: 'Apache', detalle: '.htaccess 対応の Web サーバー (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Webサーバー (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: '公開トンネル (Cloudflare)' },

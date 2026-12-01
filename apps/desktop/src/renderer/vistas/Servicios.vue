@@ -68,7 +68,7 @@ function claveGrupo(c: CategoriaUi): Exclude<CategoriaUi, 'herramientas'> | 'com
 }
 
 const gruposInstalar: { titulo: string; servicios: InstalableCatalogo[] }[] = [
-  { titulo: textos.instalar.grupos.web, servicios: ['nginx', 'php'] },
+  { titulo: textos.instalar.grupos.web, servicios: ['nginx', 'php', 'apache'] },
   {
     titulo: textos.instalar.grupos.bd,
     servicios: ['mysql', 'mariadb', 'postgresql', 'redis', 'mongodb', 'mongosh'],

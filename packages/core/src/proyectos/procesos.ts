@@ -22,11 +22,13 @@ import { validarComandoTarea } from '../tareas/comando';
 import { existe } from './archivos';
 import {
   entornoProyecto,
+  nodeExe,
   nombrePrograma,
   resolverPrograma,
   usaPhp,
   type DepsEntorno,
 } from './pasos/comun';
+import { esComandoPruebas } from './pruebas';
 import { nodeOptionsConEscuchaLocal } from './escuchaLocal';
 import { MENSAJE_NO_CONFIADO, sanear } from './recetas';
 import type { GuardiaRamaPhp } from '../php/guardiaCambio';
@@ -466,6 +468,61 @@ export class ProcesosProyecto {
       alLinea: (l) => o.alLinea(l),
       // Una tarea que se pasa de tiempo debe terminar de verdad: grupo entero (POSIX) y 5 s de
       // gracia si un nieto sigue con la salida heredada abierta.
+      matarGrupo: true,
+      graciaMs: 5000,
+    });
+  }
+
+  /**
+   * Pruebas del proyecto (G5b): uno de los comandos cerrados de `COMANDO_PRUEBAS`, sin shell, en
+   * la carpeta del sitio y con su PHP/Node/Python. `pnpm` y `yarn` se lanzan con el corepack del
+   * Node del proyecto (node.exe + corepack.js, por ruta absoluta); si ese Node no lo trae, error
+   * claro. `senal` mata solo el árbol del proceso lanzado.
+   */
+  async ejecutarPruebas(
+    sitio: Sitio,
+    comando: string[],
+    o: { senal: AbortSignal; alLinea: (linea: string) => void },
+  ): Promise<{ codigo: number }> {
+    if (!esComandoPruebas(comando)) throw new Error('Comando de pruebas no válido.');
+    const lanzar = this.d.lanzar;
+    if (!lanzar) throw new Error('No se pueden lanzar comandos en este momento.');
+    const carpeta = path.resolve(sitio.carpeta);
+    if (!(await existe(carpeta))) throw new Error(`La carpeta del proyecto no existe: ${carpeta}`);
+    const programa = comando[0]!;
+    const entorno = await entornoProyecto(sitio, carpeta, this.d, {
+      php: usaPhp(programa),
+      carpetaVenv: carpeta,
+    });
+    const ca: Record<string, string> = this.d.confianza
+      ? await this.d.confianza.envProyecto(sitio, { carpetaVenv: carpeta }).catch(() => ({}))
+      : {};
+    let lanzamiento: { cmd: string; args: string[] };
+    if (programa === 'pnpm' || programa === 'yarn') {
+      const node = nodeExe(this.d, entorno);
+      const corepack = path.join(
+        path.dirname(node),
+        'node_modules',
+        'corepack',
+        'dist',
+        'corepack.js',
+      );
+      if (!(await existe(corepack))) {
+        throw new ErrorWolf(
+          'pruebas.sin_gestor',
+          `El Node de este proyecto no trae corepack para ejecutar ${programa}: use npm o instale otra versión de Node.`,
+          { gestor: programa },
+        );
+      }
+      lanzamiento = { cmd: node, args: [corepack, ...comando] };
+    } else {
+      lanzamiento = await resolverPrograma(comando, carpeta, this.d, entorno);
+    }
+    return lanzar(lanzamiento.cmd, lanzamiento.args, {
+      cwd: carpeta,
+      env: { ...entorno.cambios, ...ca, CI: '1' },
+      senal: o.senal,
+      alLinea: (l) => o.alLinea(l),
       matarGrupo: true,
       graciaMs: 5000,
     });

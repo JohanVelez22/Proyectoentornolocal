@@ -78,6 +78,8 @@ import SeccionTareasSitio from './SeccionTareasSitio.vue';
 import SeccionPhpSitio from './SeccionPhpSitio.vue';
 import SeccionSubdominiosSitio from './SeccionSubdominiosSitio.vue';
 import SeccionBajoDemandaSitio from './SeccionBajoDemandaSitio.vue';
+import SeccionServidorWebSitio from './SeccionServidorWebSitio.vue';
+import SeccionPruebasSitio from './SeccionPruebasSitio.vue';
 import { destinoIa } from '../rutas';
 import { abiertaActual, alternarTarjeta } from '../utilidades/proyectosPlegado';
 
@@ -813,7 +815,9 @@ function abrirCarpeta(): void {
       <ProcesosProyecto :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionReverb :sitio="sitio" @proponer="(s, v) => emit('proponerEnv', s, v)" />
       <SeccionTareasSitio :sitio="sitio" />
+      <SeccionPruebasSitio :sitio="sitio" />
       <SeccionPhpSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
+      <SeccionServidorWebSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <EditorVhost :sitio="sitio" />
       <SeccionSubdominiosSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionBajoDemandaSitio :sitio="sitio" />

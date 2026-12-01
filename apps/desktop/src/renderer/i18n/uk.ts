@@ -89,6 +89,16 @@ export const uk: TextosParciales = {
       'sintaxis.falta_llave': 'бракує «}»',
     },
     codigos: {
+      'sitios.servidor_web_invalido': 'Виберіть Nginx або Apache.',
+      'sitios.servidor_web_tipo':
+        'Цей тип проєкту не можна обслуговувати через Apache: лише PHP і статичні сайти.',
+      'sitios.servidor_web_sin_confirmar': 'Підтвердьте зміну вебсервера сайту.',
+      'pruebas.sin_confirmar': 'Натисніть «Запустити тести», щоб підтвердити команду.',
+      'pruebas.sin_ejecutor': 'Не вдалося визначити, як запускати тести цього проєкту.',
+      'pruebas.comando_cambio': 'Команда тестів змінилася після показу: перевірте її ще раз.',
+      'pruebas.en_curso': 'Тести цього проєкту вже виконуються.',
+      'pruebas.sin_gestor':
+        'Node цього проєкту не містить corepack для запуску {gestor}: використайте npm або встановіть іншу версію Node.',
       'git.cambios_locales':
         'У папці є незбережені зміни: збережіть їх (commit) або скасуйте перед отриманням змін. Нічого не змінено.',
       'git.divergencia':
@@ -1568,6 +1578,7 @@ export const uk: TextosParciales = {
     descripcion:
       'Завантажуйте офіційні версії. Кожен файл перевіряється за контрольним хешем SHA-256 перед використанням.',
     servicios: {
+      apache: { nombre: 'Apache', detalle: 'Вебсервер з .htaccess (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Вебсервер (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: 'Публічні тунелі (Cloudflare)' },

@@ -85,6 +85,15 @@ export const zh: TextosParciales = {
       'sintaxis.falta_llave': '缺少“}”',
     },
     codigos: {
+      'sitios.servidor_web_invalido': '请选择 Nginx 或 Apache。',
+      'sitios.servidor_web_tipo': '此类项目无法由 Apache 提供：仅限 PHP 和静态站点。',
+      'sitios.servidor_web_sin_confirmar': '请确认更换站点的 Web 服务器。',
+      'pruebas.sin_confirmar': '请按“运行测试”确认命令。',
+      'pruebas.sin_ejecutor': '未找到运行此项目测试的方法。',
+      'pruebas.comando_cambio': '测试命令在显示后已更改：请重新检查。',
+      'pruebas.en_curso': '此项目的测试已在运行。',
+      'pruebas.sin_gestor':
+        '此项目的 Node 不包含用于运行 {gestor} 的 corepack：请使用 npm 或安装其他 Node 版本。',
       'git.cambios_locales':
         '文件夹中存在未保存的更改：拉取前请先提交（commit）或放弃更改。未做任何修改。',
       'git.divergencia':
@@ -1384,6 +1393,7 @@ export const zh: TextosParciales = {
     titulo: '安装',
     descripcion: '下载官方版本。每个文件在使用前都会经过 SHA-256 校验和验证。',
     servicios: {
+      apache: { nombre: 'Apache', detalle: '支持 .htaccess 的 Web 服务器 (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Web 服务器 (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: '公网隧道 (Cloudflare)' },

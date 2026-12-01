@@ -85,6 +85,16 @@ export const ko: TextosParciales = {
       'sintaxis.falta_llave': '"}"가 누락되었습니다',
     },
     codigos: {
+      'sitios.servidor_web_invalido': 'Nginx 또는 Apache를 선택하세요.',
+      'sitios.servidor_web_tipo':
+        '이 유형의 프로젝트는 Apache로 제공할 수 없습니다. PHP와 정적 사이트만 가능합니다.',
+      'sitios.servidor_web_sin_confirmar': '사이트 웹 서버 변경을 확인하세요.',
+      'pruebas.sin_confirmar': '명령을 확인하려면 “테스트 실행”을 누르세요.',
+      'pruebas.sin_ejecutor': '이 프로젝트의 테스트를 실행할 방법을 찾지 못했습니다.',
+      'pruebas.comando_cambio': '표시된 후 테스트 명령이 바뀌었습니다. 다시 확인하세요.',
+      'pruebas.en_curso': '이 프로젝트의 테스트가 이미 실행 중입니다.',
+      'pruebas.sin_gestor':
+        '이 프로젝트의 Node에는 {gestor}을(를) 실행할 corepack이 없습니다. npm을 사용하거나 다른 Node 버전을 설치하세요.',
       'git.cambios_locales':
         '폴더에 저장되지 않은 변경 사항이 있습니다. 변경 사항을 가져오기 전에 커밋하거나 취소하십시오. 아무것도 변경되지 않았습니다.',
       'git.divergencia':
@@ -1562,6 +1572,7 @@ export const ko: TextosParciales = {
     titulo: '설치',
     descripcion: '공식 버전을 다운로드합니다. 모든 파일은 사용 전 SHA-256 해시로 검증됩니다.',
     servicios: {
+      apache: { nombre: 'Apache', detalle: '.htaccess를 지원하는 웹 서버 (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: '웹 서버 (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: '공개 터널 (Cloudflare)' },

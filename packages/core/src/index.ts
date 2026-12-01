@@ -355,6 +355,15 @@ export * from './tareas/cron';
 export * from './tareas/comando';
 export * from './tareas/gestor';
 export * from './tareas/programador';
+export {
+  COMANDO_PRUEBAS,
+  EJECUTORES_PRUEBAS,
+  type EjecutorDetectado,
+  type EjecutorPruebas,
+  type EstadoPruebas,
+  type EventoPruebas,
+  type ResultadoPruebas,
+} from './proyectos/pruebas';
 export * from './proyectos/reverb';
 export * from './clientehttp/tipos';
 export { ClienteHttp, type DepsClienteHttp, type SecretosHttp } from './clientehttp/cliente';

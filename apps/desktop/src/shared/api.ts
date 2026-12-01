@@ -32,6 +32,10 @@ import type {
   ResumenDump,
   ResumenError,
   EstadoPhpSitio,
+  EstadoServidorWebSitio,
+  EstadoPruebas,
+  ResultadoPruebas,
+  EjecutorPruebas,
   ResultadoPhpSitio,
   XdebugSitio,
   EstadoXdebugRama,
@@ -478,6 +482,10 @@ export type {
   VersionVhost,
   VistaVhost,
   EstadoPhpSitio,
+  EstadoServidorWebSitio,
+  EstadoPruebas,
+  ResultadoPruebas,
+  EjecutorPruebas,
   ResultadoPhpSitio,
   XdebugSitio,
   EstadoXdebugRama,
@@ -1112,6 +1120,14 @@ export interface ApiEntorno {
     alAbrir(id: string): Promise<ResultadoAlAbrir>;
     /** Guarda el arranque bajo demanda del proyecto. */
     bajoDemanda(id: string, datos: BajoDemandaSitio): Promise<Sitio>;
+    /** Servidor web del sitio (G5b): el elegido, estado de Apache y vista previa del VirtualHost. */
+    servidorWeb(id: string): Promise<EstadoServidorWebSitio>;
+    /** Cambia a Nginx o Apache y aplica; el núcleo exige `confirmado === true`. */
+    cambiarServidorWeb(
+      id: string,
+      servidor: 'nginx' | 'apache',
+      confirmado: boolean,
+    ): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }>;
     /** Lo que se escribiría en .vscode/launch.json (para confirmarlo). */
     launchJsonVista(id: string): Promise<{ existe: boolean; contenido: string; diff: string }>;
     /** Escribe .vscode/launch.json (fusiona; copia previa fuera del proyecto). */
@@ -1129,6 +1145,21 @@ export interface ApiEntorno {
     borrar(id: string): Promise<void>;
     iniciar(id: string): Promise<ResultadoWorkspace[]>;
     detener(id: string): Promise<ResultadoWorkspace[]>;
+  };
+  /**
+   * Pruebas por sitio (G5b): el ejecutor se detecta (Pest, artisan test, PHPUnit, npm/pnpm/yarn
+   * test, pytest) y nada corre sin `ejecutar` con el comando que se mostró y `confirmado`. Las
+   * líneas llegan por `pruebas:evento`; cancelar mata solo el árbol de la corrida.
+   */
+  pruebas: {
+    estado(sitioId: string): Promise<EstadoPruebas>;
+    ejecutar(
+      sitioId: string,
+      ejecutor: EjecutorPruebas,
+      comando: string[],
+      confirmado: boolean,
+    ): Promise<ResultadoPruebas>;
+    cancelar(sitioId: string): Promise<boolean>;
   };
   /**
    * Tareas programadas por sitio (D29): un comando del proyecto (lista cerrada de programas, sin
@@ -3118,6 +3149,11 @@ export const RUTAS_IPC = [
   'sitios.subdominios',
   'sitios.alAbrir',
   'sitios.bajoDemanda',
+  'sitios.servidorWeb',
+  'sitios.cambiarServidorWeb',
+  'pruebas.estado',
+  'pruebas.ejecutar',
+  'pruebas.cancelar',
   'sitios.launchJsonVista',
   'sitios.launchJson',
   'nginx.vista',
@@ -3759,6 +3795,7 @@ export const EVENTOS_IPC = [
   'chat:flujo',
   'receta:progreso',
   'tarea:terminada',
+  'pruebas:evento',
   'git:progreso',
   'proyectos:sugerencias',
   'metricas:muestra',

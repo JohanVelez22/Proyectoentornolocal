@@ -258,7 +258,7 @@ export class PlataformaFalsa implements PlataformaCompleta {
     this.urlsAbiertas.push(url);
   }
 
-  ejecutable(nombre: 'nginx' | 'php-cgi' | 'php' | 'cloudflared'): string {
+  ejecutable(nombre: 'nginx' | 'httpd' | 'php-cgi' | 'php' | 'cloudflared'): string {
     return this.nombreEjecutable(nombre);
   }
 

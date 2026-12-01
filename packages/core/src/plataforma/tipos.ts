@@ -707,7 +707,7 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
    */
   atarAlCicloDeVida?(pid: number, esperado?: { ruta: string; desdeMs: number }): Promise<boolean>;
   abrirUrl(url: string): Promise<void>;
-  ejecutable(nombre: 'nginx' | 'php-cgi' | 'php' | 'cloudflared'): string;
+  ejecutable(nombre: 'nginx' | 'httpd' | 'php-cgi' | 'php' | 'cloudflared'): string;
   /** Carpeta "Documentos" del usuario (puede estar redirigida, p. ej. a OneDrive). */
   carpetaDocumentos(): Promise<string>;
   /**

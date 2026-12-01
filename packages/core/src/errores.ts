@@ -499,6 +499,16 @@ export const PARAMETROS_ERROR = {
   'sitios.subdominios_sin_confirmar': [],
   'sitios.subdominios_cambiaron': [],
   'sitios.bajo_demanda_invalido': ['campo'],
+  // Servidor web por sitio (G5b)
+  'sitios.servidor_web_invalido': [],
+  'sitios.servidor_web_tipo': [],
+  'sitios.servidor_web_sin_confirmar': [],
+  // Pruebas por sitio (G5b)
+  'pruebas.sin_confirmar': [],
+  'pruebas.sin_ejecutor': [],
+  'pruebas.comando_cambio': [],
+  'pruebas.en_curso': [],
+  'pruebas.sin_gestor': ['gestor'],
   // workspaces de arranque (D28)
   'workspaces.no_existe': [],
   'workspaces.invalido': [],

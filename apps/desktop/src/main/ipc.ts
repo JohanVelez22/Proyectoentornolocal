@@ -161,6 +161,10 @@ import {
   idSitioSubdominios,
   datosSubdominios,
   confirmadoSubdominios,
+  confirmadoExacto,
+  servidorWebSitio,
+  ejecutorPruebas,
+  comandoPruebasVisto,
   huellaSubdominios,
   datosBajoDemanda,
   cambioVhost,
@@ -1299,6 +1303,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'tareas.confirmar': (n, _s, sitioId, tareaId, huella) =>
     n.tareas.confirmar(idSitioTarea(sitioId), idTarea(tareaId), huellaDeTarea(huella)),
+  // Pruebas por sitio (G5b): el comando mostrado vuelve tal cual y el núcleo lo compara.
+  'pruebas.estado': (n, _s, sitioId) => n.pruebas.estado(idSitioTarea(sitioId)),
+  'pruebas.ejecutar': (n, _s, sitioId, ejecutor, comando, confirmado) =>
+    n.pruebas.ejecutar(
+      idSitioTarea(sitioId),
+      ejecutorPruebas(ejecutor),
+      comandoPruebasVisto(comando),
+      confirmadoExacto(confirmado),
+    ),
+  'pruebas.cancelar': async (n, _s, sitioId) => n.pruebas.cancelar(idSitioTarea(sitioId)),
   'tareas.borrar': (n, _s, sitioId, tareaId) =>
     n.tareas.borrar(idSitioTarea(sitioId), idTarea(tareaId)),
   'tareas.ejecutarAhora': (n, _s, sitioId, tareaId) =>
@@ -2151,6 +2165,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const sitio = idSitioSubdominios(id);
     return n.bajoDemandaSitio(sitio, datosBajoDemanda(datos));
   },
+  // ---- Servidor web por sitio (G5b): vista previa y cambio con confirmación ----
+  'sitios.servidorWeb': (n, _s, id) => n.servidorWebDeSitio(idSitioTarea(id)),
+  'sitios.cambiarServidorWeb': (n, _s, id, servidor, confirmado) =>
+    n.servidorWebSitio(idSitioTarea(id), servidorWebSitio(servidor), confirmadoExacto(confirmado)),
   'sitios.launchJsonVista': (n, _s, id) => n.vistaLaunchJsonSitio(idSitioPhp(id)),
   // La confirmación la da el diálogo de la tarjeta (con la vista previa y el diff).
   'sitios.launchJson': (n, _s, id) => n.escribirLaunchJsonSitio(idSitioPhp(id)),

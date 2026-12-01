@@ -15,6 +15,7 @@ export type ServicioInstalable = Exclude<VersionDisponible['servicio'], 'pgvecto
 /** Los que se instalan eligiendo una versión del catálogo (sección "Instalar"). */
 export const INSTALABLES_CATALOGO = [
   'nginx',
+  'apache',
   'php',
   'cloudflared',
   'ngrok',

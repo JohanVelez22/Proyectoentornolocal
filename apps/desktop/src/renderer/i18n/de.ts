@@ -87,6 +87,18 @@ export const de: TextosParciales = {
       'sintaxis.falta_llave': 'fehlende "}"',
     },
     codigos: {
+      'sitios.servidor_web_invalido': 'Wählen Sie Nginx oder Apache.',
+      'sitios.servidor_web_tipo':
+        'Diese Projektart kann nicht mit Apache ausgeliefert werden: nur PHP und statische Websites.',
+      'sitios.servidor_web_sin_confirmar': 'Bestätigen Sie den Wechsel des Webservers der Website.',
+      'pruebas.sin_confirmar': 'Klicken Sie auf „Tests ausführen“, um den Befehl zu bestätigen.',
+      'pruebas.sin_ejecutor':
+        'Es wurde nicht gefunden, wie die Tests dieses Projekts ausgeführt werden.',
+      'pruebas.comando_cambio':
+        'Der Testbefehl hat sich seit der Anzeige geändert: Prüfen Sie ihn erneut.',
+      'pruebas.en_curso': 'Die Tests dieses Projekts laufen bereits.',
+      'pruebas.sin_gestor':
+        'Das Node dieses Projekts enthält kein corepack, um {gestor} auszuführen: Verwenden Sie npm oder installieren Sie eine andere Node-Version.',
       'git.cambios_locales':
         'Es gibt ungespeicherte Änderungen im Ordner: Committen oder verwerfen Sie sie, bevor Sie Änderungen abrufen. Es wurde nichts geändert.',
       'git.divergencia':
@@ -1644,6 +1656,7 @@ export const de: TextosParciales = {
     descripcion:
       'Laden Sie offizielle Versionen herunter. Jede Datei wird vor der Verwendung anhand ihres SHA-256-Prüfwerts verifiziert.',
     servicios: {
+      apache: { nombre: 'Apache', detalle: 'Webserver mit .htaccess (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Webserver (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: 'Öffentliche Tunnel (Cloudflare)' },

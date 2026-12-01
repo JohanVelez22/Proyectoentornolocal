@@ -1,0 +1,356 @@
+<script setup lang="ts">
+import { ChevronDown, Play, StopCircleOutline } from '@vicons/ionicons5';
+import { NButton, NIcon } from 'naive-ui';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { EjecutorPruebas, EstadoPruebas, ResultadoPruebas, Sitio } from '../../shared/api';
+import { api } from '../api';
+import { useAccion } from '../composables/useAccion';
+import { localeIntl, textos } from '../i18n';
+import { comandoATexto, duracionCorta } from '../utilidades/tareas';
+import Desplegable from './Desplegable.vue';
+
+/**
+ * Pruebas del proyecto (G5b): detecta el ejecutor (Pest, artisan test, PHPUnit, npm/pnpm/yarn
+ * test, pytest), muestra el comando exacto y solo lo lanza al pulsar «Ejecutar pruebas». La salida
+ * llega en vivo; queda guardado el último resultado. Cancelar mata solo su propio árbol.
+ */
+const props = defineProps<{ sitio: Sitio }>();
+
+const t = textos.pruebasSitio;
+const { ejecutar, ocupado } = useAccion();
+
+/** Líneas que se muestran como mucho (las más recientes). */
+const MAX_LINEAS = 2000;
+
+const abierto = ref(false);
+const estado = ref<EstadoPruebas | null>(null);
+const elegido = ref<EjecutorPruebas | null>(null);
+const corriendo = ref(false);
+const lineas = ref<string[]>([]);
+const ultimo = ref<ResultadoPruebas | null>(null);
+const salida = ref<HTMLElement | null>(null);
+const idPanel = computed(() => `pruebas-${props.sitio.id}`);
+
+const detectado = computed(
+  () => estado.value?.ejecutores.find((e) => e.id === elegido.value) ?? null,
+);
+const opciones = computed(() =>
+  (estado.value?.ejecutores ?? []).map((e) => ({ label: t.ejecutores[e.id], value: e.id })),
+);
+
+const fecha = (iso: string): string =>
+  new Date(iso).toLocaleString(localeIntl.value, { dateStyle: 'medium', timeStyle: 'short' });
+
+const resumen = computed(() => {
+  if (corriendo.value) return t.enCurso;
+  const r = ultimo.value;
+  if (!r)
+    return estado.value && estado.value.ejecutores.length === 0 ? t.sinPruebas : t.sinEjecutar;
+  const partes = [t.estado[r.estado]];
+  if (r.pasadas !== null) partes.push(t.pasadas(r.pasadas));
+  if (r.fallidas !== null && r.fallidas > 0) partes.push(t.fallidas(r.fallidas));
+  return partes.join(' · ');
+});
+
+async function cargar(): Promise<void> {
+  const sitioId = props.sitio.id;
+  const e = await ejecutar('cargar', () => api().pruebas.estado(sitioId), {
+    tituloError: t.errorCargar,
+  });
+  if (!e || props.sitio.id !== sitioId) return;
+  estado.value = e;
+  ultimo.value = e.ultimo;
+  if (!e.ejecutores.some((x) => x.id === elegido.value)) {
+    elegido.value =
+      e.ultimo?.ejecutor && e.ejecutores.some((x) => x.id === e.ultimo?.ejecutor)
+        ? e.ultimo.ejecutor
+        : (e.ejecutores[0]?.id ?? null);
+  }
+  if (e.enCurso) {
+    corriendo.value = true;
+    lineas.value = e.enCurso.salida;
+  } else if (!corriendo.value) {
+    lineas.value = e.ultimo?.salida ?? [];
+  }
+}
+
+watch(abierto, (v) => {
+  if (v) void cargar();
+});
+
+async function bajarAlFinal(): Promise<void> {
+  await nextTick();
+  const el = salida.value;
+  if (el) el.scrollTop = el.scrollHeight;
+}
+
+let baja: (() => void) | null = null;
+onMounted(() => {
+  // El último resultado se lee sin desplegar: el resumen de la cabecera lo muestra.
+  void api()
+    .pruebas.estado(props.sitio.id)
+    .then((e) => {
+      ultimo.value = e.ultimo;
+      estado.value ??= e;
+      if (e.enCurso) corriendo.value = true;
+    })
+    .catch(() => undefined);
+  baja = api().on('pruebas:evento', (e) => {
+    if (e.sitioId !== props.sitio.id) return;
+    if (e.tipo === 'linea') {
+      lineas.value.push(e.linea);
+      if (lineas.value.length > MAX_LINEAS)
+        lineas.value.splice(0, lineas.value.length - MAX_LINEAS);
+      void bajarAlFinal();
+    } else {
+      corriendo.value = false;
+      ultimo.value = e.resultado;
+    }
+  });
+});
+onBeforeUnmount(() => baja?.());
+
+async function correr(): Promise<void> {
+  const d = detectado.value;
+  if (!d || corriendo.value) return;
+  corriendo.value = true;
+  lineas.value = [];
+  const r = await ejecutar('ejecutar', () =>
+    api().pruebas.ejecutar(props.sitio.id, d.id, [...d.comando], true),
+  );
+  corriendo.value = false;
+  if (r) {
+    ultimo.value = r;
+    if (lineas.value.length === 0) lineas.value = r.salida;
+  } else {
+    // El comando cambió o no se pudo: se vuelve a detectar lo que hay.
+    void cargar();
+  }
+}
+
+function cancelar(): void {
+  void ejecutar('cancelar', () => api().pruebas.cancelar(props.sitio.id));
+}
+</script>
+
+<template>
+  <div class="pruebas">
+    <div class="cabeza">
+      <span class="etiqueta">{{ t.etiqueta }}</span>
+      <div class="detalle">
+        <span
+          class="tenue"
+          :class="{
+            ok: !corriendo && ultimo?.estado === 'ok',
+            mal: !corriendo && (ultimo?.estado === 'fallo' || ultimo?.estado === 'error'),
+          }"
+          data-testid="pruebas-resumen"
+          >{{ resumen }}</span
+        >
+        <NButton
+          text
+          size="tiny"
+          type="primary"
+          class="desplegar"
+          :aria-expanded="abierto"
+          :aria-controls="idPanel"
+          @click="abierto = !abierto"
+        >
+          {{ abierto ? t.ocultar : t.mostrar }}
+          <NIcon class="chevron" :class="{ girado: abierto }" aria-hidden="true"
+            ><ChevronDown
+          /></NIcon>
+        </NButton>
+      </div>
+    </div>
+
+    <div v-if="abierto" :id="idPanel" class="panel">
+      <small
+        v-if="estado && estado.ejecutores.length === 0"
+        class="tenue"
+        data-testid="pruebas-vacio"
+      >
+        {{ t.vacio }}
+      </small>
+      <template v-else-if="estado">
+        <div class="fila">
+          <span class="nombre">{{ t.ejecutor }}</span>
+          <Desplegable
+            v-model:value="elegido"
+            size="small"
+            class="ejecutor"
+            :options="opciones"
+            :disabled="corriendo"
+            :aria-label="t.ejecutor"
+          />
+        </div>
+        <div v-if="detectado" class="fila">
+          <span class="nombre">{{ t.comando }}</span>
+          <code class="comando" data-testid="pruebas-comando">{{
+            comandoATexto(detectado.comando)
+          }}</code>
+        </div>
+        <small class="tenue">{{ t.ayuda }}</small>
+
+        <div class="acciones">
+          <NButton
+            v-if="!corriendo"
+            size="small"
+            type="primary"
+            :disabled="!detectado"
+            data-testid="pruebas-ejecutar"
+            @click="correr"
+          >
+            <template #icon
+              ><NIcon><Play /></NIcon
+            ></template>
+            {{ t.ejecutar }}
+          </NButton>
+          <NButton
+            v-else
+            size="small"
+            type="error"
+            secondary
+            :loading="ocupado('cancelar')"
+            data-testid="pruebas-cancelar"
+            @click="cancelar"
+          >
+            <template #icon
+              ><NIcon><StopCircleOutline /></NIcon
+            ></template>
+            {{ t.cancelar }}
+          </NButton>
+          <span v-if="!corriendo && ultimo" class="tenue metricas" data-testid="pruebas-metricas">
+            <span v-if="ultimo.pasadas !== null" class="ok">{{ t.pasadas(ultimo.pasadas) }}</span>
+            <span v-if="ultimo.fallidas !== null" :class="{ mal: ultimo.fallidas > 0 }">{{
+              t.fallidas(ultimo.fallidas)
+            }}</span>
+            <span>{{ t.duracion(duracionCorta(ultimo.duracionMs)) }}</span>
+            <span>{{ t.ultimo(fecha(ultimo.inicio)) }}</span>
+          </span>
+        </div>
+        <small v-if="!corriendo && ultimo?.mensaje" class="mal" role="alert">{{
+          ultimo.mensaje
+        }}</small>
+
+        <pre
+          ref="salida"
+          class="salida"
+          tabindex="0"
+          :aria-label="t.salida"
+          :aria-busy="corriendo"
+          data-testid="pruebas-salida"
+          >{{ lineas.length ? lineas.join('\n') : t.sinSalida }}</pre>
+        <small class="tenue">{{ t.enmascarado }}</small>
+      </template>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.pruebas {
+  font-size: var(--wc-texto-sm);
+}
+.cabeza {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-3);
+  min-height: calc(var(--wc-esp-6) + var(--wc-esp-1));
+}
+.etiqueta {
+  font-weight: 500;
+  color: var(--wc-texto-secundario);
+  flex: none;
+}
+.detalle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
+  min-width: 0;
+  flex: 1;
+}
+.tenue {
+  color: var(--wc-texto-secundario);
+}
+.ok {
+  color: var(--texto-ok);
+}
+.mal {
+  color: var(--texto-error);
+}
+.desplegar {
+  font-size: var(--wc-texto-xs);
+}
+.chevron {
+  margin-left: var(--wc-esp-1);
+  transition: transform 0.15s ease;
+}
+.chevron.girado {
+  transform: rotate(180deg);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  margin: var(--wc-esp-2) 0 var(--wc-esp-1);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border-radius: var(--wc-radio-md);
+  /* El mismo fondo que los paneles de PHP y Nginx de la tarjeta. */
+  background: rgba(128, 128, 128, 0.06);
+}
+.fila {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+}
+.nombre {
+  font-weight: 500;
+  min-width: 9ch;
+}
+.ejecutor {
+  width: calc(var(--wc-esp-8) * 8);
+  max-width: 100%;
+}
+.comando {
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-xs);
+  padding: var(--wc-esp-1) var(--wc-esp-2);
+  border-radius: var(--wc-radio-sm, 4px);
+  background: var(--wc-superficie-hundida);
+  overflow-wrap: anywhere;
+}
+.acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
+  margin-top: var(--wc-esp-1);
+}
+.metricas {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
+  font-size: var(--wc-texto-xs);
+}
+.salida {
+  margin: 0;
+  min-height: calc(var(--wc-esp-8) * 2);
+  max-height: 280px;
+  overflow: auto;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-radius: var(--wc-radio-md);
+  border: 1px solid var(--wc-borde-suave);
+  background: var(--wc-superficie-hundida);
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
+</style>

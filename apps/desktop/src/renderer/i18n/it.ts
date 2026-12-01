@@ -85,6 +85,17 @@ export const it: TextosParciales = {
       'sintaxis.falta_llave': 'manca una «}»',
     },
     codigos: {
+      'sitios.servidor_web_invalido': 'Scegli Nginx o Apache.',
+      'sitios.servidor_web_tipo':
+        'Questo tipo di progetto non può essere servito da Apache: solo PHP e statici.',
+      'sitios.servidor_web_sin_confirmar': 'Conferma il cambio del server web del sito.',
+      'pruebas.sin_confirmar': 'Premi «Esegui test» per confermare il comando.',
+      'pruebas.sin_ejecutor': 'Non è stato trovato come eseguire i test di questo progetto.',
+      'pruebas.comando_cambio':
+        'Il comando dei test è cambiato da quando è stato mostrato: ricontrollalo.',
+      'pruebas.en_curso': 'I test di questo progetto sono già in esecuzione.',
+      'pruebas.sin_gestor':
+        'Il Node di questo progetto non include corepack per eseguire {gestor}: usa npm o installa un’altra versione di Node.',
       'git.cambios_locales':
         'Ci sono modifiche non salvate nella cartella: le salvi (commit) o le scarti prima di scaricare gli aggiornamenti. Non è stato modificato nulla.',
       'git.divergencia':
@@ -1606,6 +1617,7 @@ export const it: TextosParciales = {
     descripcion:
       'Scarichi versioni ufficiali. Ogni file viene verificato con la sua impronta SHA-256 prima dell’uso.',
     servicios: {
+      apache: { nombre: 'Apache', detalle: 'Server web con .htaccess (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Server web (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: 'Tunnel pubblici (Cloudflare)' },

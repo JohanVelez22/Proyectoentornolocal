@@ -4,6 +4,7 @@ import {
   type BajoDemandaSitio,
   type PendienteArranque,
   type Sitio,
+  usaApache,
 } from '../tipos';
 
 /**
@@ -249,12 +250,15 @@ export class ArranqueBajoDemanda {
 }
 
 /**
- * ¿El uso del sitio mantiene vivo ese servicio? El PHP de una rama, solo los sitios de esa rama.
+ * ¿El uso del sitio mantiene vivo ese servicio? El PHP de una rama, solo los sitios de esa rama;
+ * Apache, solo los sitios servidos con Apache.
  * Nginx y las bases, cualquier sitio: es lo prudente (el `.env` de los demás no se vuelve a leer
  * cada minuto, y apagar una base que otro proyecto está usando sería peor que dejarla encendida).
  */
 function usaServicio(s: Sitio, r: Reclamo, porDefecto: string | null): boolean {
   if (r.tipo === 'php') return r.id === `php-${s.php ?? porDefecto ?? ''}` || r.sitios.has(s.id);
+  // Apache (G5b): solo lo mantienen los sitios que se sirven con él (Nginx sigue delante).
+  if (r.tipo === 'apache') return usaApache(s) || r.sitios.has(s.id);
   return true;
 }
 

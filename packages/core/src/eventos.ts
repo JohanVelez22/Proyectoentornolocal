@@ -19,6 +19,7 @@ import type { CierreConfirmacion, SolicitudConfirmacion } from './mcp/servidor';
 import type { MuestraSistema } from './monitor/metricas';
 import type { ProgresoPerfil } from './perfiles/tipos';
 import type { SugerenciaProyecto } from './proyectos/vigilar';
+import type { EventoPruebas } from './proyectos/pruebas';
 import type { EstadoHosts, EstadoServicio, EstadoTunel, ProgresoInstalacion, Sitio } from './tipos';
 
 export interface ProgresoBd {
@@ -104,6 +105,8 @@ export type EventosNucleo = {
     tareaId: string;
     estado: 'ok' | 'fallo' | 'tiempo' | 'cancelada' | 'omitida' | 'bloqueada';
   };
+  /** Pruebas de un sitio (G5b): una línea de la salida (enmascarada) o el resultado final. */
+  'pruebas:evento': EventoPruebas;
   /** Una línea de progreso (saneada, sin tokens) del clon de `destino`. */
   'git:progreso': { destino: string; linea: string };
   /** Cambió la lista de carpetas nuevas que parecen un proyecto (carpeta vigilada). */

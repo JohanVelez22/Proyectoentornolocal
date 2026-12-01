@@ -1,5 +1,5 @@
 import { necesitaPoolPropio, nombreUpstreamSitio } from '../php/poolSitio';
-import { puertoDelProxy, raizDeSitio, TIPOS_CON_PHP, type Sitio } from '../tipos';
+import { puertoDelProxy, raizDeSitio, TIPOS_CON_PHP, usaApache, type Sitio } from '../tipos';
 import { nombresServidor } from '../sitios/subdominios';
 
 export interface OpcionesVhost {
@@ -7,6 +7,8 @@ export interface OpcionesVhost {
   rutasLogs: { acceso: string; error: string };
   /** Solo si el HTTPS es usable (CA creada, puerto libre o propio, certificado emitido). */
   https?: { puerto: number; crt: string; key: string };
+  /** Puerto interno del Apache (G5b): los sitios con `servidorWeb: 'apache'` van hacia él. */
+  puertoApache?: number;
 }
 
 /**
@@ -125,6 +127,28 @@ function bloqueProxy(puerto: number): string[] {
   ];
 }
 
+/**
+ * Sitio servido por Apache (G5b): Nginx pasa TODO (también los estáticos, para que manden las
+ * reglas de los `.htaccess`) al Apache interno de 127.0.0.1, con el Host original (subdominios
+ * incluidos) y el esquema: `https` si la petición llegó por TLS o por un túnel que lo indica.
+ */
+function bloqueApache(puerto: number): string[] {
+  return [
+    OCULTOS,
+    'set $wc_proto $scheme;',
+    'if ($http_x_forwarded_proto = "https") { set $wc_proto https; }',
+    'location / {',
+    `    proxy_pass http://127.0.0.1:${puerto};`,
+    '    proxy_http_version 1.1;',
+    '    proxy_set_header Host $host;',
+    '    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;',
+    '    proxy_set_header X-Forwarded-Proto $wc_proto;',
+    '    proxy_set_header X-Forwarded-Host $host;',
+    '    proxy_read_timeout 300s;',
+    '}',
+  ];
+}
+
 export function generarVhost(s: Sitio, o: OpcionesVhost): string {
   const necesitaPhp = TIPOS_CON_PHP.includes(s.tipo) && s.tipo !== 'personalizado';
   if (necesitaPhp && !s.php) throw new Error(`El sitio ${s.dominio} necesita una versión de PHP`);
@@ -136,49 +160,52 @@ export function generarVhost(s: Sitio, o: OpcionesVhost): string {
       : nombreUpstream(s.php);
 
   let cuerpo: string[];
-  switch (s.tipo) {
-    case 'laravel':
-      cuerpo = bloqueLaravel(up);
-      break;
-    case 'codeigniter3':
-      cuerpo = bloqueCi3(up);
-      break;
-    case 'codeigniter4':
-      cuerpo = bloqueCi4(up);
-      break;
-    case 'wordpress':
-      cuerpo = bloqueWordpress(up);
-      break;
-    case 'estatico':
-      cuerpo = ['index index.html;', 'location / { try_files $uri $uri/ =404; }', OCULTOS];
-      break;
-    case 'proxy':
-      if (s.puertoProxy === null)
-        throw new Error(`El sitio ${s.dominio} necesita un puerto de proxy`);
-      cuerpo = bloqueProxy(s.puertoProxy);
-      break;
-    case 'fastapi':
-    case 'node':
-    case 'rails':
-    case 'springboot':
-    case 'aspnet':
-    case 'go':
-    case 'rust':
-    case 'bun':
-    case 'deno': {
-      const puerto = puertoDelProxy(s);
-      if (puerto === null) {
-        throw new Error(
-          `El sitio ${s.dominio} necesita un puerto de proxy o un proceso con puerto`,
-        );
+  if (usaApache(s) && o.puertoApache !== undefined) {
+    cuerpo = bloqueApache(o.puertoApache);
+  } else
+    switch (s.tipo) {
+      case 'laravel':
+        cuerpo = bloqueLaravel(up);
+        break;
+      case 'codeigniter3':
+        cuerpo = bloqueCi3(up);
+        break;
+      case 'codeigniter4':
+        cuerpo = bloqueCi4(up);
+        break;
+      case 'wordpress':
+        cuerpo = bloqueWordpress(up);
+        break;
+      case 'estatico':
+        cuerpo = ['index index.html;', 'location / { try_files $uri $uri/ =404; }', OCULTOS];
+        break;
+      case 'proxy':
+        if (s.puertoProxy === null)
+          throw new Error(`El sitio ${s.dominio} necesita un puerto de proxy`);
+        cuerpo = bloqueProxy(s.puertoProxy);
+        break;
+      case 'fastapi':
+      case 'node':
+      case 'rails':
+      case 'springboot':
+      case 'aspnet':
+      case 'go':
+      case 'rust':
+      case 'bun':
+      case 'deno': {
+        const puerto = puertoDelProxy(s);
+        if (puerto === null) {
+          throw new Error(
+            `El sitio ${s.dominio} necesita un puerto de proxy o un proceso con puerto`,
+          );
+        }
+        cuerpo = bloqueProxy(puerto);
+        break;
       }
-      cuerpo = bloqueProxy(puerto);
-      break;
+      case 'personalizado':
+        cuerpo = [OCULTOS, ...(s.php ? ['location ~* \\.php$ {', ...bloqueFastcgi(up), '}'] : [])];
+        break;
     }
-    case 'personalizado':
-      cuerpo = [OCULTOS, ...(s.php ? ['location ~* \\.php$ {', ...bloqueFastcgi(up), '}'] : [])];
-      break;
-  }
 
   const hosts = [`server_name ${nombresServidor(s).join(' ')};`];
   const resto = [
