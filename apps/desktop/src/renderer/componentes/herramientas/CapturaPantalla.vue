@@ -145,11 +145,11 @@ async function capturar(modo: ModoCaptura): Promise<void> {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-  padding: 10px 14px;
+  gap: var(--wc-esp-3);
+  margin-bottom: var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-4);
   border: 1px solid var(--acento);
-  border-radius: 8px;
+  border-radius: var(--wc-radio-md);
 }
 .modo-texto small {
   opacity: 0.75;

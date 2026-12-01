@@ -63,7 +63,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
               <NTooltip>
                 <template #trigger>
                   <NButton
-                    size="tiny"
+                    size="small"
                     secondary
                     :loading="ocupadoVersion"
                     class="ver-version"
