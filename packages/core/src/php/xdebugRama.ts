@@ -52,6 +52,11 @@ export interface EstadoXdebugRama {
   ajustes: AjustesXdebugRama;
   /** ¿Los php-cgi de la rama están encendidos? (activarlo los reinicia) */
   encendida: boolean;
+  /**
+   * Sitios de la rama con un túnel abierto o compartidos en la red local: con Xdebug activo (y más
+   * con `start_with_request=yes`) cualquier visitante puede abrir una sesión de depuración.
+   */
+  expuestos: string[];
 }
 
 export const INICIO_BLOQUE_XDEBUG =
@@ -215,6 +220,8 @@ export interface DepsXdebugRama {
   encendida(rama: string): boolean;
   /** Falla rápido si la versión se está cambiando (actualización de parche). */
   guardia?: { exigir(rama: string): void };
+  /** Dominios de los sitios de la rama con un túnel abierto o compartidos en la red local. */
+  expuestos?: (rama: string) => Promise<string[]>;
 }
 
 const sinHuella = (rama: string): ErrorWolf =>
@@ -264,6 +271,7 @@ export class XdebugRama {
       versionCatalogo: e?.version ?? null,
       ajustes: l.ajustes,
       encendida: this.d.encendida(rama),
+      expuestos: (await this.d.expuestos?.(rama).catch(() => [])) ?? [],
     };
   }
 

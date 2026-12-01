@@ -7419,6 +7419,10 @@ export const fr: Textos = {
       apagado: 'Désactivé.',
       aMano: 'Écrit à la main dans le php.ini',
       rendimientoTitulo: 'PHP est plus lent avec Xdebug',
+      expuestosTitulo: 'Sites de cette version visibles par d’autres',
+      expuestos: (lista: string) =>
+        `${lista} a un tunnel ouvert ou est partagé sur le réseau local : avec Xdebug actif, n’importe quel visiteur peut ouvrir une session de débogage dans votre éditeur. Désactivez Xdebug ou arrêtez le partage pendant le débogage.`,
+      expuestosYes: 'Avec « À chaque requête », il suffit de visiter n’importe quelle page.',
       rendimiento: (rama: string) =>
         `Avec Xdebug actif, chaque requête PHP ${rama} prend plus de temps (surtout avec « develop », « profile » ou « trace »). Désactivez-le quand vous avez fini de déboguer.`,
       sinHuellaTitulo: 'Aucune DLL officielle vérifiable',

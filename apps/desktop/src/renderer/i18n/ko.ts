@@ -3979,6 +3979,10 @@ export const ko: TextosParciales = {
       apagado: '꺼짐.',
       aMano: 'php.ini에 직접 작성됨',
       rendimientoTitulo: 'Xdebug를 켜면 PHP가 느려집니다',
+      expuestosTitulo: '이 버전의 사이트가 다른 사람에게 보입니다',
+      expuestos: (lista: string) =>
+        `${lista}에 열린 터널이 있거나 로컬 네트워크에서 공유 중입니다. Xdebug가 켜져 있으면 어떤 방문자든 편집기에서 디버그 세션을 열 수 있습니다. 디버그하는 동안 Xdebug를 끄거나 공유를 중지하세요.`,
+      expuestosYes: '«모든 요청마다»에서는 아무 페이지나 방문하기만 해도 됩니다.',
       rendimiento: (rama: string) =>
         `Xdebug가 켜져 있으면 PHP ${rama}의 모든 요청이 더 오래 걸립니다(특히 «develop», «profile», «trace»). 디버그가 끝나면 꺼 주세요.`,
       sinHuellaTitulo: '검증 가능한 공식 DLL이 없습니다',

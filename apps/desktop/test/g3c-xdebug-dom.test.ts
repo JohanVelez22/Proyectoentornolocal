@@ -28,6 +28,7 @@ const base = {
   versionCatalogo: '3.5.3',
   ajustes: { modo: ['debug', 'develop'], inicio: 'trigger', puerto: 9003 },
   encendida: true,
+  expuestos: [] as string[],
 };
 
 let php: Record<string, ReturnType<typeof vi.fn>>;
@@ -116,6 +117,25 @@ describe('PanelXdebugRama.vue', () => {
     });
     await vi.waitFor(() => expect(document.body.textContent).toContain(t.rendimientoTitulo));
     expect(document.body.textContent).toContain(t.rendimiento('8.4'));
+  });
+
+  it('B3: avisa si un sitio de la versión tiene túnel o red local (más con «en cada petición»)', async () => {
+    php.xdebug!.mockResolvedValue({
+      ...base,
+      activo: true,
+      dll: true,
+      expuestos: ['tienda.test'],
+      ajustes: { ...base.ajustes, inicio: 'yes' },
+    });
+    await montar(PanelXdebugRama, { rama: '8.4', recarga: 0 });
+    const aviso = document.querySelector('[data-testid="xdebug-expuestos"]')!;
+    expect(aviso.textContent).toContain(t.expuestos('tienda.test'));
+    expect(aviso.textContent).toContain(t.expuestosYes);
+  });
+
+  it('B3: sin sitios expuestos no hay aviso', async () => {
+    await montar(PanelXdebugRama, { rama: '8.4', recarga: 0 });
+    expect(document.querySelector('[data-testid="xdebug-expuestos"]')).toBeNull();
   });
 
   it('sin DLL con huella para esta compilación: lo explica y el interruptor no enciende', async () => {

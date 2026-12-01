@@ -3965,6 +3965,10 @@ export const tr: TextosParciales = {
       apagado: 'Kapalı.',
       aMano: 'php.ini içine elle yazılmış',
       rendimientoTitulo: 'Xdebug ile PHP daha yavaştır',
+      expuestosTitulo: 'Bu sürümün siteleri başkalarına açık',
+      expuestos: (lista: string) =>
+        `${lista} için açık bir tünel var veya yerel ağda paylaşılıyor: Xdebug açıkken herhangi bir ziyaretçi düzenleyicinizde hata ayıklama oturumu açabilir. Hata ayıklarken Xdebug’ı kapatın veya paylaşımı durdurun.`,
+      expuestosYes: '«Her istekte» ile herhangi bir sayfayı ziyaret etmek yeterlidir.',
       rendimiento: (rama: string) =>
         `Xdebug açıkken PHP ${rama} için her istek daha uzun sürer (özellikle «develop», «profile» veya «trace» ile). Hata ayıklamayı bitirince kapatın.`,
       sinHuellaTitulo: 'Doğrulanabilir resmî DLL yok',

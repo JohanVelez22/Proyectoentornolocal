@@ -7191,6 +7191,10 @@ export const en: Textos = {
       apagado: 'Off.',
       aMano: 'Written by hand in php.ini',
       rendimientoTitulo: 'PHP is slower with Xdebug',
+      expuestosTitulo: 'Sites of this version visible to others',
+      expuestos: (lista: string) =>
+        `${lista} has an open tunnel or is shared on the local network: with Xdebug on, any visitor can open a debugging session in your editor. Turn Xdebug off or stop sharing while you debug.`,
+      expuestosYes: 'With “On every request”, visiting any page is enough.',
       rendimiento: (rama: string) =>
         `With Xdebug on, every PHP ${rama} request takes longer (especially with “develop”, “profile” or “trace”). Turn it off when you finish debugging.`,
       sinHuellaTitulo: 'No verifiable official DLL',

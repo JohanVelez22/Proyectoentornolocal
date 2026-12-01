@@ -4104,6 +4104,10 @@ export const pl: TextosParciales = {
       apagado: 'Wyłączony.',
       aMano: 'Wpisany ręcznie w php.ini',
       rendimientoTitulo: 'Z Xdebug PHP działa wolniej',
+      expuestosTitulo: 'Witryny tej wersji widoczne dla innych',
+      expuestos: (lista: string) =>
+        `${lista} ma otwarty tunel lub jest udostępniona w sieci lokalnej: przy włączonym Xdebug każdy odwiedzający może otworzyć sesję debugowania w Pana/Pani edytorze. Proszę wyłączyć Xdebug lub udostępnianie na czas debugowania.`,
+      expuestosYes: 'Przy „Przy każdym żądaniu” wystarczy otworzyć dowolną stronę.',
       rendimiento: (rama: string) =>
         `Gdy Xdebug jest włączony, każde żądanie do PHP ${rama} trwa dłużej (zwłaszcza z „develop”, „profile” lub „trace”). Proszę go wyłączyć po zakończeniu debugowania.`,
       sinHuellaTitulo: 'Brak weryfikowalnej oficjalnej DLL',

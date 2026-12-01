@@ -3681,6 +3681,10 @@ export const zh: TextosParciales = {
       apagado: '已关闭。',
       aMano: '在 php.ini 中手动写入',
       rendimientoTitulo: '启用 Xdebug 后 PHP 会变慢',
+      expuestosTitulo: '此版本的站点对他人可见',
+      expuestos: (lista: string) =>
+        `${lista} 有已打开的隧道或正在局域网中共享：启用 Xdebug 时，任何访问者都能在您的编辑器中打开调试会话。调试期间请关闭 Xdebug 或停止共享。`,
+      expuestosYes: '使用“每次请求均连接”时，访问任意页面即可触发。',
       rendimiento: (rama: string) =>
         `启用 Xdebug 时，PHP ${rama} 的每个请求都会更慢（尤其是 “develop”、“profile” 或 “trace”）。调试结束后请将其关闭。`,
       sinHuellaTitulo: '没有可验证的官方 DLL',

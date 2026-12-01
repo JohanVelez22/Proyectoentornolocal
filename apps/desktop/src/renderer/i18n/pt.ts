@@ -7244,6 +7244,10 @@ export const pt: Textos = {
       apagado: 'Desligado.',
       aMano: 'Escrito à mão no php.ini',
       rendimientoTitulo: 'O PHP fica mais lento com o Xdebug',
+      expuestosTitulo: 'Sites desta versão visíveis para outros',
+      expuestos: (lista: string) =>
+        `${lista} tem um túnel aberto ou é compartilhado na rede local: com o Xdebug ativo, qualquer visitante pode abrir uma sessão de depuração no seu editor. Desligue o Xdebug ou pare de compartilhar enquanto depura.`,
+      expuestosYes: 'Com «A cada requisição», basta visitar qualquer página.',
       rendimiento: (rama: string) =>
         `Com o Xdebug ativo, cada requisição do PHP ${rama} demora mais (sobretudo com «develop», «profile» ou «trace»). Desligue-o quando terminar de depurar.`,
       sinHuellaTitulo: 'Não há uma DLL oficial verificável',

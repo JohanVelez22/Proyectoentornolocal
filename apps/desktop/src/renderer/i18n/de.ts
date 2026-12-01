@@ -4117,6 +4117,10 @@ export const de: TextosParciales = {
       apagado: 'Aus.',
       aMano: 'Von Hand in der php.ini eingetragen',
       rendimientoTitulo: 'PHP ist mit Xdebug langsamer',
+      expuestosTitulo: 'Websites dieser Version für andere sichtbar',
+      expuestos: (lista: string) =>
+        `${lista} hat einen offenen Tunnel oder wird im lokalen Netzwerk geteilt: Mit aktivem Xdebug kann jeder Besucher eine Debug-Sitzung in Ihrem Editor öffnen. Schalten Sie Xdebug aus oder beenden Sie die Freigabe, während Sie debuggen.`,
+      expuestosYes: 'Mit „Bei jeder Anfrage“ genügt der Besuch einer beliebigen Seite.',
       rendimiento: (rama: string) =>
         `Mit aktivem Xdebug dauert jede Anfrage an PHP ${rama} länger (vor allem mit „develop“, „profile“ oder „trace“). Schalten Sie es nach dem Debuggen aus.`,
       sinHuellaTitulo: 'Keine prüfbare offizielle DLL',

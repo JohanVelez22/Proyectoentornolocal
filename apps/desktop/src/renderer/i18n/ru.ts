@@ -4032,6 +4032,10 @@ export const ru: TextosParciales = {
       apagado: 'Выключен.',
       aMano: 'Вписан вручную в php.ini',
       rendimientoTitulo: 'С Xdebug PHP работает медленнее',
+      expuestosTitulo: 'Сайты этой версии видны другим',
+      expuestos: (lista: string) =>
+        `У ${lista} открыт туннель или общий доступ в локальной сети: с включённым Xdebug любой посетитель может открыть сеанс отладки в вашем редакторе. Выключите Xdebug или общий доступ на время отладки.`,
+      expuestosYes: 'При «На каждый запрос» достаточно открыть любую страницу.',
       rendimiento: (rama: string) =>
         `Пока Xdebug включён, каждый запрос к PHP ${rama} выполняется дольше (особенно с «develop», «profile» или «trace»). Выключите его, когда закончите отладку.`,
       sinHuellaTitulo: 'Нет проверяемой официальной DLL',

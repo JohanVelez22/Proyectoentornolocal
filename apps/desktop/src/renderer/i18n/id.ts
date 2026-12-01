@@ -4022,6 +4022,10 @@ export const id: TextosParciales = {
       apagado: 'Mati.',
       aMano: 'Ditulis manual di php.ini',
       rendimientoTitulo: 'PHP lebih lambat dengan Xdebug',
+      expuestosTitulo: 'Situs versi ini terlihat oleh orang lain',
+      expuestos: (lista: string) =>
+        `${lista} punya terowongan terbuka atau dibagikan di jaringan lokal: dengan Xdebug aktif, setiap pengunjung dapat membuka sesi debug di editor Anda. Matikan Xdebug atau hentikan berbagi selama melakukan debug.`,
+      expuestosYes: 'Dengan «Pada setiap permintaan», cukup mengunjungi halaman mana pun.',
       rendimiento: (rama: string) =>
         `Dengan Xdebug aktif, setiap permintaan ke PHP ${rama} lebih lama (terutama dengan «develop», «profile» atau «trace»). Matikan setelah Anda selesai melakukan debug.`,
       sinHuellaTitulo: 'Tidak ada DLL resmi yang dapat diverifikasi',

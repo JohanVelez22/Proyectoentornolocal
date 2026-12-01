@@ -182,6 +182,22 @@ function dobles(
   return { d, llamadas, texto: () => texto };
 }
 
+describe('XdebugRama: revisión de seguridad B3', () => {
+  it('el estado lista los sitios de la rama con túnel o red local (y nada si no se sabe)', async () => {
+    const { d } = dobles({ dll: true });
+    const x = new XdebugRama({ ...d, expuestos: async () => ['tienda.test'] });
+    expect((await x.estado('8.4')).expuestos).toEqual(['tienda.test']);
+    const y = new XdebugRama({
+      ...d,
+      expuestos: async () => {
+        throw new Error('sin túneles');
+      },
+    });
+    expect((await y.estado('8.4')).expuestos).toEqual([]);
+    expect((await new XdebugRama(d).estado('8.4')).expuestos).toEqual([]);
+  });
+});
+
 describe('XdebugRama: revisión de seguridad B2', () => {
   it('con la versión en cambio de parche falla antes de tocar nada', async () => {
     const { d, llamadas } = dobles();

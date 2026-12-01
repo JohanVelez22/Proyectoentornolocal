@@ -1968,6 +1968,19 @@ export class Nucleo {
       extensionesPhp,
       xdebugRama: new XdebugRama({
         guardia: guardiaPhp,
+        // Sitios de la rama a la vista de otros (túnel abierto o red local): con Xdebug cualquier
+        // visitante puede disparar una sesión de depuración (B3).
+        expuestos: async (r) => {
+          const abiertos = new Set(
+            tuneles
+              .estados()
+              .filter((e) => e.estado === 'activo' || e.estado === 'iniciando')
+              .map((e) => e.sitioId),
+          );
+          return (await sitios.listar())
+            .filter((s) => s.php === r && (s.lan?.activo === true || abiertos.has(s.id)))
+            .map((s) => s.dominio);
+        },
         ini: iniPhp,
         extensiones: extensionesPhp,
         catalogo: catalogo.extensionesPhp,

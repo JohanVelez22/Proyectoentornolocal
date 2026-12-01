@@ -150,6 +150,16 @@ function copiarLaunch(): void {
         </NTag>
       </section>
 
+      <NAlert
+        v-if="estado.expuestos.length"
+        type="error"
+        :title="t.expuestosTitulo"
+        role="alert"
+        data-testid="xdebug-expuestos"
+      >
+        {{ t.expuestos(estado.expuestos.join(', ')) }}
+        <template v-if="ajustes.inicio === 'yes'"> {{ t.expuestosYes }}</template>
+      </NAlert>
       <NAlert v-if="estado.activo" type="warning" :title="t.rendimientoTitulo">
         {{ t.rendimiento(rama) }}
       </NAlert>

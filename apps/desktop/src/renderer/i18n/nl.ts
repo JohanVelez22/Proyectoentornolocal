@@ -4092,6 +4092,10 @@ export const nl: TextosParciales = {
       apagado: 'Uit.',
       aMano: 'Met de hand in php.ini gezet',
       rendimientoTitulo: 'PHP is trager met Xdebug',
+      expuestosTitulo: 'Sites van deze versie zichtbaar voor anderen',
+      expuestos: (lista: string) =>
+        `${lista} heeft een open tunnel of wordt gedeeld op het lokale netwerk: met Xdebug aan kan elke bezoeker een debugsessie in uw editor openen. Zet Xdebug uit of stop met delen terwijl u debugt.`,
+      expuestosYes: 'Met ‘Bij elk verzoek’ is het bezoeken van een willekeurige pagina genoeg.',
       rendimiento: (rama: string) =>
         `Met Xdebug aan duurt elk verzoek aan PHP ${rama} langer (vooral met ‘develop’, ‘profile’ of ‘trace’). Zet het uit als u klaar bent met debuggen.`,
       sinHuellaTitulo: 'Geen controleerbare officiële DLL',

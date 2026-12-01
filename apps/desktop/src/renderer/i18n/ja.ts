@@ -4007,6 +4007,10 @@ export const ja: TextosParciales = {
       apagado: '無効。',
       aMano: 'php.ini に手動で記述',
       rendimientoTitulo: 'Xdebug を使うと PHP が遅くなります',
+      expuestosTitulo: 'このバージョンのサイトが他の人から見える状態です',
+      expuestos: (lista: string) =>
+        `${lista} はトンネルが開いているか、ローカルネットワークで共有されています。Xdebug が有効だと、どの訪問者でもあなたのエディターでデバッグセッションを開けます。デバッグ中は Xdebug を無効にするか共有を止めてください。`,
+      expuestosYes: '「すべてのリクエスト」では、どのページを開くだけでも始まります。',
       rendimiento: (rama: string) =>
         `Xdebug が有効な間、PHP ${rama} への各リクエストは時間がかかります（特に「develop」「profile」「trace」）。デバッグが終わったら無効にしてください。`,
       sinHuellaTitulo: '検証できる公式 DLL がありません',

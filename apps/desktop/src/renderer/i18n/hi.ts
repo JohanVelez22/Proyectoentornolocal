@@ -3908,6 +3908,10 @@ export const hi: TextosParciales = {
       apagado: 'बंद।',
       aMano: 'php.ini में हाथ से लिखा गया',
       rendimientoTitulo: 'Xdebug के साथ PHP धीमा चलता है',
+      expuestosTitulo: 'इस संस्करण की साइटें दूसरों को दिख रही हैं',
+      expuestos: (lista: string) =>
+        `${lista} की टनल खुली है या यह स्थानीय नेटवर्क पर साझा है: Xdebug चालू रहने पर कोई भी आगंतुक आपके एडिटर में डीबग सत्र खोल सकता है। डीबग करते समय Xdebug बंद करें या साझा करना रोकें।`,
+      expuestosYes: '«हर अनुरोध पर» के साथ कोई भी पेज खोलना काफ़ी है।',
       rendimiento: (rama: string) =>
         `Xdebug चालू रहने पर PHP ${rama} का हर अनुरोध अधिक समय लेता है (खासकर «develop», «profile» या «trace» के साथ)। डीबग पूरा होने पर इसे बंद करें।`,
       sinHuellaTitulo: 'जाँचने योग्य आधिकारिक DLL नहीं है',
