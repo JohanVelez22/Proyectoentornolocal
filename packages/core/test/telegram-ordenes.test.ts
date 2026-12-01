@@ -170,8 +170,8 @@ describe('encender y apagar con confirmación', () => {
     expect(m.svc['ordenes'].confirmaciones.cantidad).toBe(1);
     await m.svc.desvincular(true);
     expect(m.svc['ordenes'].confirmaciones.cantidad).toBe(0);
-    m.tg.pulsar(55, ok);
-    await new Promise((r) => setTimeout(r, 30));
+    // El sondeo sigue vivo: se espera a que consuma la pulsación (pidió un offset mayor).
+    await procesado(m, m.tg.pulsar(55, ok));
     expect(m.servicios.detenidos).toEqual([]);
     await m.svc.detener();
   });

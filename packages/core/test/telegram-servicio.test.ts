@@ -310,7 +310,9 @@ describe('sondeo', () => {
     expect(m.tg.escuchando).toBe(false);
     expect(await m.svc.estado()).toMatchObject({ conexion: 'desconectado' });
     m.tg.escribir(55, '/start');
-    await new Promise((r) => setTimeout(r, 30));
+    // Sin sondeo vivo (el bucle ya terminó) no queda nada que consuma el mensaje; se deja pasar un turno del bucle de eventos.
+    expect(m.svc['bucle']).toBeNull();
+    await new Promise<void>((r) => setImmediate(r));
     expect(m.tg.llamadas).toHaveLength(llamadas);
   });
 
