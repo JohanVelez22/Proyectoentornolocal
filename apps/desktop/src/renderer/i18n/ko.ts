@@ -281,6 +281,11 @@ export const ko: TextosParciales = {
       'terminal.powershell_restringido':
         '이 컴퓨터에서 PowerShell이 제한된 언어 모드(조직 정책 또는 AppLocker)로 설정되어 있어 WolfCore Dev가 터미널을 열 수 없습니다. 프로젝트 폴더에서 직접 터미널을 여십시오.',
       'proyectos.no_existe': '프로젝트가 존재하지 않습니다.',
+      'sitios.subdominio_invalido':
+        '하위 도메인이 올바르지 않습니다. 점이나 공백 없이 영문자, 숫자, 하이픈을 사용하세요.',
+      'sitios.subdominio_ocupado': '{dominio}은(는) 이미 사이트 {sitio}의 도메인입니다.',
+      'sitios.subdominios_sin_confirmar':
+        '하위 도메인을 저장하기 전에 hosts 파일 변경을 확인하세요.',
       'proyectos.no_confiado': '레시피를 실행하려면 "이 저장소를 신뢰합니다"를 선택하십시오.',
       'proyectos.receta_en_curso': '이 프로젝트에 대해 이미 실행 중인 레시피가 있습니다.',
       'proyectos.paso_no_omitible': '"사이트 생성" 단계는 건너뛸 수 없습니다.',
@@ -1995,6 +2000,38 @@ export const ko: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: '편집기를 열지 못했습니다',
+  },
+  subdominiosSitio: {
+    etiqueta: '하위 도메인',
+    desactivados: '하위 도메인 없음',
+    enHosts: (n: number) => `hosts에 ${n}개`,
+    mostrar: '설정',
+    ocultar: '숨기기',
+    interruptor: (dominio: string) => `하위 도메인 *.${dominio} 허용`,
+    ayuda: (dominio: string) =>
+      `Nginx가 ${dominio}의 모든 하위 도메인에 응답하며, HTTPS에서는 로컬 CA 인증서에 *.${dominio}이(가) 포함됩니다.`,
+    lista: 'hosts 파일의 하위 도메인',
+    hostsAyuda:
+      'Windows hosts 파일은 와일드카드를 지원하지 않습니다. 사용할 하위 도메인을 적으면 hosts에 기록됩니다(Windows가 관리자 권한을 요청합니다).',
+    sinComodin: '구체적인 이름을 적으려면 하위 도메인을 켜세요.',
+    nuevo: '새 하위 도메인',
+    placeholder: 'api',
+    agregar: '추가',
+    vacia: 'hosts에 아직 하위 도메인이 없습니다.',
+    etiquetaInvalida: (etiqueta: string) =>
+      `«${etiqueta}»은(는) 올바르지 않습니다. 점이나 공백 없이 영문자, 숫자, 하이픈을 사용하세요.`,
+    repetido: (dominio: string) => `${dominio}은(는) 이미 목록에 있습니다.`,
+    maximo: (n: number) => `하위 도메인은 최대 ${n}개입니다.`,
+    guardar: '하위 도메인 저장',
+    guardados: '하위 도메인을 저장했습니다.',
+    confirmarTitulo: 'hosts 파일 변경',
+    confirmarTexto:
+      '이 이름들이 이 컴퓨터에서 작동하도록 Windows hosts 파일의 WolfCore Dev 블록을 변경합니다. Windows가 관리자 권한을 요청합니다.',
+    seAgregan: '추가될 줄',
+    seQuitan: '제거될 줄',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `HTTPS 인증서: ${nombres}`,
+    confirmar: 'hosts 변경 후 저장',
   },
   phpSitio: {
     ramaXdebugTitulo: '버전 Xdebug',

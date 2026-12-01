@@ -7,6 +7,8 @@ import { rutaDentroDe } from '../plataforma/sistema';
 import type { Plataforma, ResultadoEscritura } from '../plataforma/tipos';
 import type { Rutas } from '../rutas';
 import { emitirCertificado, generarCA, huellaSha1, type ParCertificado } from './ca';
+import { nombresServidor } from '../sitios/subdominios';
+import type { SubdominiosSitio } from '../tipos';
 
 export type ResultadoCA =
   | { ok: true; avisoCaVieja?: true }
@@ -47,6 +49,8 @@ export interface DominiosCertificado {
   id: string;
   dominio: string;
   alias: string[];
+  /** Con comodín, el SAN lleva también `*.dominio` (G3c). */
+  subdominios?: SubdominiosSitio | undefined;
 }
 
 const DIA_MS = 86_400_000;
@@ -428,7 +432,7 @@ export class GestorHttps {
     const ca = await this.asegurarCA();
     const crt = this.d.rutas.certCrt(s.id);
     const key = this.d.rutas.certKey(s.id);
-    const dominios = [s.dominio, ...s.alias];
+    const dominios = nombresServidor(s);
     if (existsSync(crt) && existsSync(key)) {
       if (this.vigente(await readFile(crt, 'utf8'), dominios, ca)) return { crt, key };
     }

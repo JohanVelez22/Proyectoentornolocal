@@ -802,6 +802,8 @@ describe('registrarIpc', () => {
         'sitios.phpSitio',
         'sitios.guardarPhpIni',
         'sitios.xdebug',
+        'sitios.subdominiosPrevia',
+        'sitios.subdominios',
         'sitios.launchJsonVista',
         'sitios.launchJson',
         'nginx.vista',

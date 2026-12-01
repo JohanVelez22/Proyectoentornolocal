@@ -721,6 +721,11 @@ export const fr: Textos = {
       'terminal.powershell_restringido':
         'PowerShell est en mode de langage restreint sur cet ordinateur (stratégie de l’organisation ou AppLocker) : WolfCore Dev ne peut pas ouvrir le terminal. Ouvrez-le vous-même dans le dossier du projet.',
       'proyectos.no_existe': 'Le projet n’existe pas.',
+      'sitios.subdominio_invalido':
+        'Sous-domaine non valide : utilisez des lettres, des chiffres et des tirets, sans points ni espaces.',
+      'sitios.subdominio_ocupado': '{dominio} est déjà un domaine du site {sitio}.',
+      'sitios.subdominios_sin_confirmar':
+        'Confirmez la modification du fichier hosts avant d’enregistrer les sous-domaines.',
       'proyectos.no_confiado': 'Cochez "Je fais confiance à ce dépôt" pour exécuter la recette.',
       'proyectos.receta_en_curso': 'Une recette est déjà en cours pour ce projet.',
       'proyectos.paso_no_omitible': 'L’étape "Créer le site" ne peut pas être ignorée.',
@@ -2913,6 +2918,38 @@ export const fr: Textos = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Impossible d’ouvrir l’éditeur',
+  },
+  subdominiosSitio: {
+    etiqueta: 'Sous-domaines',
+    desactivados: 'Aucun sous-domaine',
+    enHosts: (n: number) => (n === 1 ? '1 dans hosts' : `${n} dans hosts`),
+    mostrar: 'Configurer',
+    ocultar: 'Masquer',
+    interruptor: (dominio: string) => `Accepter les sous-domaines *.${dominio}`,
+    ayuda: (dominio: string) =>
+      `Nginx répondra à tout sous-domaine de ${dominio} et, en HTTPS, le certificat de l’autorité locale inclura *.${dominio}.`,
+    lista: 'Sous-domaines dans le fichier hosts',
+    hostsAyuda:
+      'Le fichier hosts de Windows n’accepte pas les jokers : indiquez les sous-domaines que vous utiliserez et ils seront écrits dans hosts (Windows demandera l’autorisation d’administrateur).',
+    sinComodin: 'Activez les sous-domaines pour indiquer des noms précis.',
+    nuevo: 'Nouveau sous-domaine',
+    placeholder: 'api',
+    agregar: 'Ajouter',
+    vacia: 'Aucun sous-domaine dans hosts pour l’instant.',
+    etiquetaInvalida: (etiqueta: string) =>
+      `« ${etiqueta} » n’est pas valide : utilisez des lettres, des chiffres et des tirets, sans points ni espaces.`,
+    repetido: (dominio: string) => `${dominio} est déjà dans la liste.`,
+    maximo: (n: number) => `${n} sous-domaines au maximum.`,
+    guardar: 'Enregistrer les sous-domaines',
+    guardados: 'Sous-domaines enregistrés.',
+    confirmarTitulo: 'Modifier le fichier hosts',
+    confirmarTexto:
+      'Pour que ces noms fonctionnent sur cet ordinateur, le bloc de WolfCore Dev du fichier hosts de Windows sera modifié. Windows demandera l’autorisation d’administrateur.',
+    seAgregan: 'Seront ajoutées',
+    seQuitan: 'Seront retirées',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `Certificat HTTPS : ${nombres}`,
+    confirmar: 'Modifier hosts et enregistrer',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug de la version',

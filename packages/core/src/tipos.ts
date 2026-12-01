@@ -188,6 +188,20 @@ export const LanSitioSchema = z.object({
 });
 export type LanSitio = z.infer<typeof LanSitioSchema>;
 
+/**
+ * Subdominios del sitio (G3c): con `comodin`, Nginx y el certificado aceptan `*.dominio`; `lista`
+ * son las etiquetas concretas (`api` → `api.dominio`) que se escriben en hosts, que no admite
+ * comodines. Una entrada mal formada deja el sitio sin subdominios (nunca lo manda a corrupto).
+ */
+export const SubdominiosSitioSchema = z.object({
+  comodin: z.boolean().default(false),
+  lista: z
+    .array(z.string().regex(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/))
+    .max(50)
+    .default([]),
+});
+export type SubdominiosSitio = z.infer<typeof SubdominiosSitioSchema>;
+
 export const SitioSchema = z.object({
   id: z.string(),
   nombre: z.string(),
@@ -291,6 +305,8 @@ export const SitioSchema = z.object({
   tunel: TunelSitioSchema.optional(),
   /** Compartido en la red local (solo lo cambia `Nucleo.lan`, nunca el formulario del sitio). */
   lan: LanSitioSchema.optional(),
+  /** Subdominios `*.dominio` (solo los cambia `Nucleo.subdominiosSitio`, con confirmación). */
+  subdominios: SubdominiosSitioSchema.optional().catch(undefined),
   /**
    * Importado de un perfil (D26) con algo por resolver: `carpeta` = su carpeta no existe en este
    * equipo (el usuario la busca con "buscar carpeta"). Ausente o null = nada pendiente.

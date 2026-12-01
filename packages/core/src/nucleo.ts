@@ -271,6 +271,12 @@ import {
 } from './php/actualizarParche';
 import { ExtensionesPhp } from './php/extensiones';
 import { XdebugRama } from './php/xdebugRama';
+import {
+  dominiosHostsDe,
+  previaSubdominios,
+  validarSubdominios,
+  type PreviaSubdominios,
+} from './sitios/subdominios';
 import { GuardiaCambioPhp } from './php/guardiaCambio';
 import { IniPhp } from './php/ini';
 import { puertoResponde } from './procesos/sonda';
@@ -285,6 +291,7 @@ import type {
   IdInstancia,
   IdServicioDatos,
   Sitio,
+  SubdominiosSitio,
   TipoSitio,
 } from './tipos';
 import {
@@ -866,9 +873,7 @@ const carpetaRespaldosDoctor = (rutas: Rutas): string => path.join(rutas.base, '
 const resultadoAplicarDoctor = (r: ResultadoAplicar): { ok: boolean; codigo?: CodigoError } =>
   r.nginx.ok && r.hosts.ok ? { ok: true } : { ok: false, codigo: 'doctor.reparacion_fallida' };
 
-const dominiosDe = (sitios: Sitio[]): string[] => [
-  ...new Set(sitios.flatMap((s) => [s.dominio, ...s.alias])),
-];
+const dominiosDe = (sitios: Sitio[]): string[] => [...dominiosHostsDe(sitios)];
 
 /** ¿El `.env` nombra ese puerto? (`*_PORT=3306` o `localhost:3306` en una URL). */
 export function envUsaPuerto(env: string, puerto: number): boolean {
@@ -6409,6 +6414,7 @@ export class Nucleo {
         delete resto.ftp;
         delete resto.phpIni;
         delete resto.xdebug;
+        delete resto.subdominios;
         delete resto.capturaDumps;
         delete resto.vhostManual;
         delete resto.vhostDesactivado;
@@ -6504,6 +6510,8 @@ export class Nucleo {
     delete resto.ftp;
     delete resto.phpIni;
     delete resto.xdebug;
+    // Los subdominios solo cambian con `subdominiosSitio` (confirmación si tocan el archivo hosts).
+    delete resto.subdominios;
     // La captura de dumps solo cambia con capturaDumpsSitio (confirmación de la ventana).
     delete resto.capturaDumps;
     // A dónde envía correo el proyecto solo cambia con `usarCorreoEnSitio`: sin `correo` en los
@@ -6589,6 +6597,52 @@ export class Nucleo {
    */
   xdebugSitio(sitioId: string, x: unknown): Promise<ResultadoPhpSitio> {
     return this.ajustesPhpSitio.xdebug(sitioId, x);
+  }
+
+  /** Subdominios validados del sitio y lo que cambiaría (hosts, server_name, certificado). */
+  private async subdominiosPedidos(
+    sitioId: string,
+    datos: unknown,
+  ): Promise<{ s: Sitio; nuevos: SubdominiosSitio; previa: PreviaSubdominios }> {
+    const sitios = await this.sitios.listar();
+    const s = sitios.find((x) => x.id === sitioId);
+    if (!s) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${sitioId}`);
+    const nuevos = validarSubdominios(datos, s, sitios);
+    return { s, nuevos, previa: previaSubdominios(s, nuevos, sitios) };
+  }
+
+  /** Vista previa de los subdominios (G3c): líneas de hosts, server_name y SAN. No escribe nada. */
+  async previaSubdominiosSitio(sitioId: string, datos: unknown): Promise<PreviaSubdominios> {
+    return (await this.subdominiosPedidos(sitioId, datos)).previa;
+  }
+
+  /**
+   * Guarda los subdominios del sitio (G3c) y aplica: Nginx con `*.dominio`, el certificado de la
+   * CA local con el comodín en su SAN y las líneas concretas en hosts por la escritura elevada de
+   * siempre. Si el archivo hosts cambia, exige `confirmado === true` (sin ella no guarda nada).
+   */
+  async subdominiosSitio(
+    sitioId: string,
+    datos: unknown,
+    confirmado: unknown,
+  ): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }> {
+    const { nuevos, previa } = await this.subdominiosPedidos(sitioId, datos);
+    if (previa.tocaHosts && confirmado !== true) {
+      throw new ErrorWolf(
+        'sitios.subdominios_sin_confirmar',
+        'Confirme el cambio del archivo hosts antes de guardar los subdominios.',
+      );
+    }
+    const sitio = await this.sitios.editar(sitioId, { subdominios: nuevos });
+    if (sitio.https) {
+      try {
+        await this.https.asegurarCertificado(sitio);
+      } catch (e) {
+        // aplicar lo reintenta y, si vuelve a fallar, lo informa en su resultado.
+        console.error('No se pudo emitir el certificado del sitio:', mensajeDe(e));
+      }
+    }
+    return { sitio, aplicar: await this.sitios.aplicar() };
   }
 
   /** Estado de PHP del sitio para su tarjeta: ajustes, Xdebug, pool y configuración de IDE. */

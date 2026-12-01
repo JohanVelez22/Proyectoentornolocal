@@ -1,5 +1,6 @@
 import { necesitaPoolPropio, nombreUpstreamSitio } from '../php/poolSitio';
 import { puertoDelProxy, raizDeSitio, TIPOS_CON_PHP, type Sitio } from '../tipos';
+import { nombresServidor } from '../sitios/subdominios';
 
 export interface OpcionesVhost {
   puertoNginx: number;
@@ -179,7 +180,7 @@ export function generarVhost(s: Sitio, o: OpcionesVhost): string {
       break;
   }
 
-  const hosts = [`server_name ${[s.dominio, ...s.alias].join(' ')};`];
+  const hosts = [`server_name ${nombresServidor(s).join(' ')};`];
   const resto = [
     'charset utf-8;',
     `root "${barras(raizDeSitio(s))}";`,

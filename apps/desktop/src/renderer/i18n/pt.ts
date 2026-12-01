@@ -689,6 +689,11 @@ export const pt: Textos = {
       'terminal.powershell_restringido':
         'O PowerShell está em modo de linguagem restrito neste computador (política da organização ou AppLocker): o WolfCore Dev não consegue abrir o terminal. Abra-o você mesmo na pasta do projeto.',
       'proyectos.no_existe': 'O projeto não existe.',
+      'sitios.subdominio_invalido':
+        'Subdomínio inválido: use letras, números e hífens, sem pontos nem espaços.',
+      'sitios.subdominio_ocupado': '{dominio} já é um domínio do site {sitio}.',
+      'sitios.subdominios_sin_confirmar':
+        'Confirme a alteração do arquivo hosts antes de salvar os subdomínios.',
       'proyectos.no_confiado': 'Marque "Confio neste repositório" para executar a receita.',
       'proyectos.receta_en_curso': 'Já há uma receita em andamento para este projeto.',
       'proyectos.paso_no_omitible': 'A etapa "Criar o site" não pode ser pulada.',
@@ -2820,6 +2825,38 @@ export const pt: Textos = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Não foi possível abrir o editor',
+  },
+  subdominiosSitio: {
+    etiqueta: 'Subdomínios',
+    desactivados: 'Sem subdomínios',
+    enHosts: (n: number) => (n === 1 ? '1 no hosts' : `${n} no hosts`),
+    mostrar: 'Configurar',
+    ocultar: 'Ocultar',
+    interruptor: (dominio: string) => `Aceitar subdomínios *.${dominio}`,
+    ayuda: (dominio: string) =>
+      `O Nginx responderá a qualquer subdomínio de ${dominio} e, com HTTPS, o certificado da CA local incluirá *.${dominio}.`,
+    lista: 'Subdomínios no arquivo hosts',
+    hostsAyuda:
+      'O arquivo hosts do Windows não aceita curingas: anote os subdomínios que vai usar e eles serão escritos no hosts (o Windows pedirá permissão de administrador).',
+    sinComodin: 'Ative os subdomínios para anotar nomes concretos.',
+    nuevo: 'Novo subdomínio',
+    placeholder: 'api',
+    agregar: 'Adicionar',
+    vacia: 'Ainda não há subdomínios no hosts.',
+    etiquetaInvalida: (etiqueta: string) =>
+      `«${etiqueta}» não é válido: use letras, números e hífens, sem pontos nem espaços.`,
+    repetido: (dominio: string) => `${dominio} já está na lista.`,
+    maximo: (n: number) => `No máximo ${n} subdomínios.`,
+    guardar: 'Salvar subdomínios',
+    guardados: 'Subdomínios salvos.',
+    confirmarTitulo: 'Alterar o arquivo hosts',
+    confirmarTexto:
+      'Para que estes nomes funcionem neste computador, o bloco do WolfCore Dev no arquivo hosts do Windows será alterado. O Windows pedirá permissão de administrador.',
+    seAgregan: 'Serão adicionadas',
+    seQuitan: 'Serão removidas',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `Certificado HTTPS: ${nombres}`,
+    confirmar: 'Alterar hosts e salvar',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug da versão',

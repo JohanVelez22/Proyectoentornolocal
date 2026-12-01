@@ -14,6 +14,12 @@ import { puertosPhp } from '../nginx/principal';
 import type { Rutas } from '../rutas';
 import type { ServicioNginx, UpstreamPhp } from '../servicios/nginx';
 import { SitioSchema, TIPOS_CON_PHP, TIPOS_PROXY, type Config, type Sitio } from '../tipos';
+import {
+  dominiosHostsDe,
+  dominiosHostsSitio,
+  nombresServidor,
+  subdominiosCompletos,
+} from './subdominios';
 
 export type ResultadoAplicar = {
   nginx: { ok: boolean; salida: string };
@@ -150,6 +156,10 @@ export class GestorSitios {
     if (repetido) throw new Error(`El alias ${repetido} está repetido`);
     for (const p of [datos.dominio, ...datos.alias]) {
       if (otros.some((o) => o.dominio === p || o.alias.includes(p))) {
+        throw new Error(`Ya existe un sitio con el dominio ${p}`);
+      }
+      // Un subdominio concreto de otro sitio (G3c) ya tiene su línea en hosts y su vhost.
+      if (otros.some((o) => subdominiosCompletos(o).includes(p))) {
         throw new Error(`Ya existe un sitio con el dominio ${p}`);
       }
     }
@@ -305,7 +315,7 @@ export class GestorSitios {
     const nginx = o.trasNginx ? await o.trasNginx(aplicado.nginx) : aplicado.nginx;
     // Los hosts se sincronizan aunque nginx falle: una entrada sin vhost es inofensiva
     // y evita pedir otra vez permiso de administrador (UAC) más adelante.
-    const dominios = [...new Set(sitios.flatMap((s) => [s.dominio, ...s.alias]))].sort();
+    const dominios = [...dominiosHostsDe(sitios)].sort();
     let r: Awaited<ReturnType<DepsSitios['hosts']['sincronizar']>>;
     try {
       r = await this.d.hosts.sincronizar(dominios);
@@ -322,7 +332,7 @@ export class GestorSitios {
         if (
           s.https &&
           !httpsPendiente.includes(s.id) &&
-          [s.dominio, ...s.alias].some((d) => pendientes.has(d))
+          dominiosHostsSitio(s).some((d) => pendientes.has(d))
         ) {
           httpsPendiente.push(s.id);
         }
@@ -446,7 +456,7 @@ export class GestorSitios {
     });
     const contexto: ContextoVhost = {
       carpeta: s.carpeta,
-      dominios: [s.dominio, ...s.alias],
+      dominios: nombresServidor(s),
       puertoHttp: cfg.servicios.nginx.puerto,
       puertoHttps: cfg.https.puerto,
       puertosInternos: (await this.d.puertosInternos?.(cfg, s.id)) ?? [],

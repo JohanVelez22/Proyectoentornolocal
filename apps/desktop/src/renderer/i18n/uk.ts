@@ -285,6 +285,11 @@ export const uk: TextosParciales = {
       'terminal.powershell_restringido':
         "PowerShell працює в режимі обмеженої мови на цьому комп'ютері (політика організації або AppLocker): WolfCore Dev не може відкрити термінал. Відкрийте його самостійно в папці проєкту.",
       'proyectos.no_existe': 'Проєкт не існує.',
+      'sitios.subdominio_invalido':
+        'Неприпустимий піддомен: використовуйте літери, цифри й дефіси, без крапок і пробілів.',
+      'sitios.subdominio_ocupado': '{dominio} уже є доменом сайту {sitio}.',
+      'sitios.subdominios_sin_confirmar':
+        'Підтвердьте зміну файлу hosts перед збереженням піддоменів.',
       'proyectos.no_confiado': 'Позначте "Я довіряю цьому репозиторію", щоб виконати рецепт.',
       'proyectos.receta_en_curso': 'Для цього проєкту вже виконується рецепт.',
       'proyectos.paso_no_omitible': 'Крок "Створити сайт" не можна пропустити.',
@@ -2011,6 +2016,38 @@ export const uk: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Не вдалося відкрити редактор',
+  },
+  subdominiosSitio: {
+    etiqueta: 'Піддомени',
+    desactivados: 'Без піддоменів',
+    enHosts: (n: number) => `${n} у hosts`,
+    mostrar: 'Налаштувати',
+    ocultar: 'Сховати',
+    interruptor: (dominio: string) => `Приймати піддомени *.${dominio}`,
+    ayuda: (dominio: string) =>
+      `Nginx відповідатиме на будь-який піддомен ${dominio}, а з HTTPS сертифікат локального ЦС міститиме *.${dominio}.`,
+    lista: 'Піддомени у файлі hosts',
+    hostsAyuda:
+      'Файл hosts у Windows не підтримує шаблонів: укажіть піддомени, які використовуватимете, і їх буде записано в hosts (Windows попросить права адміністратора).',
+    sinComodin: 'Увімкніть піддомени, щоб указати конкретні імена.',
+    nuevo: 'Новий піддомен',
+    placeholder: 'api',
+    agregar: 'Додати',
+    vacia: 'У hosts поки немає піддоменів.',
+    etiquetaInvalida: (etiqueta: string) =>
+      `«${etiqueta}» не підходить: використовуйте літери, цифри й дефіси, без крапок і пробілів.`,
+    repetido: (dominio: string) => `${dominio} уже є в списку.`,
+    maximo: (n: number) => `Не більше ${n} піддоменів.`,
+    guardar: 'Зберегти піддомени',
+    guardados: 'Піддомени збережено.',
+    confirmarTitulo: 'Змінити файл hosts',
+    confirmarTexto:
+      'Щоб ці імена працювали на цьому комп’ютері, буде змінено блок WolfCore Dev у файлі hosts Windows. Windows попросить права адміністратора.',
+    seAgregan: 'Буде додано',
+    seQuitan: 'Буде вилучено',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `Сертифікат HTTPS: ${nombres}`,
+    confirmar: 'Змінити hosts і зберегти',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug версії',

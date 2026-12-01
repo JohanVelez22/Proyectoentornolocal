@@ -678,6 +678,11 @@ export const en: Textos = {
       'terminal.powershell_restringido':
         'PowerShell is in Constrained Language Mode on this computer (organization policy or AppLocker): WolfCore Dev cannot open the terminal. Open it yourself in the project folder.',
       'proyectos.no_existe': 'The project does not exist.',
+      'sitios.subdominio_invalido':
+        'Invalid subdomain: use letters, numbers and hyphens, without dots or spaces.',
+      'sitios.subdominio_ocupado': '{dominio} is already a domain of the site {sitio}.',
+      'sitios.subdominios_sin_confirmar':
+        'Confirm the hosts file change before saving the subdomains.',
       'proyectos.no_confiado': 'Check "I trust this repository" to run the recipe.',
       'proyectos.receta_en_curso': 'A recipe is already running for this project.',
       'proyectos.paso_no_omitible': 'The "Create the site" step cannot be skipped.',
@@ -2795,6 +2800,38 @@ export const en: Textos = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Could not open the editor',
+  },
+  subdominiosSitio: {
+    etiqueta: 'Subdomains',
+    desactivados: 'No subdomains',
+    enHosts: (n: number) => (n === 1 ? '1 in hosts' : `${n} in hosts`),
+    mostrar: 'Configure',
+    ocultar: 'Hide',
+    interruptor: (dominio: string) => `Accept subdomains *.${dominio}`,
+    ayuda: (dominio: string) =>
+      `Nginx will answer any subdomain of ${dominio} and, with HTTPS, the local CA certificate will include *.${dominio}.`,
+    lista: 'Subdomains in the hosts file',
+    hostsAyuda:
+      'The Windows hosts file does not accept wildcards: list the subdomains you will use and they will be written to hosts (Windows will ask for administrator permission).',
+    sinComodin: 'Turn on subdomains to list specific names.',
+    nuevo: 'New subdomain',
+    placeholder: 'api',
+    agregar: 'Add',
+    vacia: 'No subdomains in hosts yet.',
+    etiquetaInvalida: (etiqueta: string) =>
+      `“${etiqueta}” is not valid: use letters, numbers and hyphens, without dots or spaces.`,
+    repetido: (dominio: string) => `${dominio} is already in the list.`,
+    maximo: (n: number) => `At most ${n} subdomains.`,
+    guardar: 'Save subdomains',
+    guardados: 'Subdomains saved.',
+    confirmarTitulo: 'Change the hosts file',
+    confirmarTexto:
+      'For these names to work on this computer, the WolfCore Dev block of the Windows hosts file will be changed. Windows will ask for administrator permission.',
+    seAgregan: 'To be added',
+    seQuitan: 'To be removed',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `HTTPS certificate: ${nombres}`,
+    confirmar: 'Change hosts and save',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Version-wide Xdebug',

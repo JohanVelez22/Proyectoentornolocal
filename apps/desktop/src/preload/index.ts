@@ -52,6 +52,8 @@ const api: ApiEntorno = {
     phpSitio: (id) => invocar('sitios.phpSitio', id),
     guardarPhpIni: (id, valores) => invocar('sitios.guardarPhpIni', id, valores),
     xdebug: (id, x) => invocar('sitios.xdebug', id, x),
+    subdominiosPrevia: (id, datos) => invocar('sitios.subdominiosPrevia', id, datos),
+    subdominios: (id, datos, confirmado) => invocar('sitios.subdominios', id, datos, confirmado),
     launchJsonVista: (id) => invocar('sitios.launchJsonVista', id),
     launchJson: (id) => invocar('sitios.launchJson', id),
   },

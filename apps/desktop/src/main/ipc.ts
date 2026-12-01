@@ -155,6 +155,9 @@ import {
   lineaEditor,
   xdebugSitio,
   ajustesXdebugRama,
+  idSitioSubdominios,
+  datosSubdominios,
+  confirmadoSubdominios,
   cambioVhost,
   idSitioNginx,
   versionVhost,
@@ -2014,6 +2017,15 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'sitios.xdebug': (n, _s, id, x) => {
     const sitio = idSitioPhp(id);
     return n.xdebugSitio(sitio, xdebugSitio(x));
+  },
+  // ---- Subdominios (G3c): vista previa y guardado con la confirmación del diálogo de hosts ----
+  'sitios.subdominiosPrevia': (n, _s, id, datos) => {
+    const sitio = idSitioSubdominios(id);
+    return n.previaSubdominiosSitio(sitio, datosSubdominios(datos));
+  },
+  'sitios.subdominios': (n, _s, id, datos, confirmado) => {
+    const sitio = idSitioSubdominios(id);
+    return n.subdominiosSitio(sitio, datosSubdominios(datos), confirmadoSubdominios(confirmado));
   },
   'sitios.launchJsonVista': (n, _s, id) => n.vistaLaunchJsonSitio(idSitioPhp(id)),
   // La confirmación la da el diálogo de la tarjeta (con la vista previa y el diff).

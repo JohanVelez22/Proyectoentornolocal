@@ -73,6 +73,7 @@ import EditorVhost from './EditorVhost.vue';
 import SeccionFtpSitio from './SeccionFtpSitio.vue';
 import SeccionTareasSitio from './SeccionTareasSitio.vue';
 import SeccionPhpSitio from './SeccionPhpSitio.vue';
+import SeccionSubdominiosSitio from './SeccionSubdominiosSitio.vue';
 import { destinoIa } from '../rutas';
 import { abiertaActual, alternarTarjeta } from '../utilidades/proyectosPlegado';
 
@@ -750,6 +751,7 @@ function abrirCarpeta(): void {
       <SeccionTareasSitio :sitio="sitio" />
       <SeccionPhpSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <EditorVhost :sitio="sitio" />
+      <SeccionSubdominiosSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <section class="compartir" :aria-label="textos.tarjetaProyecto.compartir">
         <span class="compartir-titulo">{{ textos.tarjetaProyecto.compartir }}</span>
         <InterruptorTunel :sitio="sitio" />

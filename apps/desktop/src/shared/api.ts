@@ -36,6 +36,8 @@ import type {
   XdebugSitio,
   EstadoXdebugRama,
   AjustesXdebugRama,
+  PreviaSubdominios,
+  SubdominiosSitio,
   Aviso,
   ClaveRapida,
   ExtensionPhp,
@@ -466,6 +468,8 @@ export type {
   XdebugSitio,
   EstadoXdebugRama,
   AjustesXdebugRama,
+  PreviaSubdominios,
+  SubdominiosSitio,
   ClaveRapida,
   ExtensionPhp,
   PlanParchePhp,
@@ -1020,6 +1024,17 @@ export interface ApiEntorno {
      * el puerto elegido ya lo usa un PHP u otro servicio.
      */
     xdebug(id: string, x: XdebugSitio | null): Promise<ResultadoPhpSitio>;
+    /** Qué cambiaría con esos subdominios: líneas de hosts, server_name y SAN (no escribe). */
+    subdominiosPrevia(id: string, datos: SubdominiosSitio): Promise<PreviaSubdominios>;
+    /**
+     * Guarda los subdominios y aplica (Nginx, certificado y hosts). Si cambia el archivo hosts,
+     * el núcleo exige `confirmado === true` (el diálogo con las líneas exactas).
+     */
+    subdominios(
+      id: string,
+      datos: SubdominiosSitio,
+      confirmado: boolean,
+    ): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }>;
     /** Lo que se escribiría en .vscode/launch.json (para confirmarlo). */
     launchJsonVista(id: string): Promise<{ existe: boolean; contenido: string; diff: string }>;
     /** Escribe .vscode/launch.json (fusiona; copia previa fuera del proyecto). */
@@ -2970,6 +2985,8 @@ export const RUTAS_IPC = [
   'sitios.phpSitio',
   'sitios.guardarPhpIni',
   'sitios.xdebug',
+  'sitios.subdominiosPrevia',
+  'sitios.subdominios',
   'sitios.launchJsonVista',
   'sitios.launchJson',
   'nginx.vista',

@@ -83,6 +83,7 @@ const MIGRADOS: string[] = [
   'componentes/TunelInspector.vue',
   'componentes/DialogoRegistroSql.vue',
   'componentes/PanelXdebugRama.vue',
+  'componentes/SeccionSubdominiosSitio.vue',
   // D2b: etiquetas de capacidades de los modelos.
   'componentes/CapacidadesModelo.vue',
   // D2b: IA › Uso y su gráfico.

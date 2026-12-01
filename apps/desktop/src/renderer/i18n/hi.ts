@@ -268,6 +268,10 @@ export const hi: TextosParciales = {
       'terminal.powershell_restringido':
         'इस कंप्यूटर पर PowerShell प्रतिबंधित भाषा मोड में है (संगठन नीति या AppLocker): WolfCore Dev टर्मिनल नहीं खोल सकता। इसे प्रोजेक्ट फ़ोल्डर में स्वयं खोलें।',
       'proyectos.no_existe': 'प्रोजेक्ट मौजूद नहीं है।',
+      'sitios.subdominio_invalido':
+        'अमान्य सबडोमेन: अक्षर, अंक और हाइफ़न का उपयोग करें, बिना बिंदु या स्पेस के।',
+      'sitios.subdominio_ocupado': '{dominio} पहले से साइट {sitio} का डोमेन है।',
+      'sitios.subdominios_sin_confirmar': 'सबडोमेन सहेजने से पहले hosts फ़ाइल में बदलाव की पुष्टि करें।',
       'proyectos.no_confiado': 'रेसिपी चलाने के लिए "मैं इस रिपॉज़िटरी पर भरोसा करता हूँ" पर निशान लगाएँ।',
       'proyectos.receta_en_curso': 'इस प्रोजेक्ट के लिए पहले से एक रेसिपी चल रही है।',
       'proyectos.paso_no_omitible': '"साइट बनाएँ" चरण को छोड़ा नहीं जा सकता।',
@@ -1942,6 +1946,38 @@ export const hi: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'एडिटर नहीं खोला जा सका',
+  },
+  subdominiosSitio: {
+    etiqueta: 'सबडोमेन',
+    desactivados: 'कोई सबडोमेन नहीं',
+    enHosts: (n: number) => `hosts में ${n}`,
+    mostrar: 'सेट करें',
+    ocultar: 'छिपाएँ',
+    interruptor: (dominio: string) => `सबडोमेन *.${dominio} स्वीकार करें`,
+    ayuda: (dominio: string) =>
+      `Nginx ${dominio} के किसी भी सबडोमेन का उत्तर देगा और HTTPS के साथ स्थानीय CA के प्रमाणपत्र में *.${dominio} शामिल होगा।`,
+    lista: 'hosts फ़ाइल में सबडोमेन',
+    hostsAyuda:
+      'Windows की hosts फ़ाइल वाइल्डकार्ड स्वीकार नहीं करती: जिन सबडोमेन का आप उपयोग करेंगे उन्हें लिखें, वे hosts में लिखे जाएँगे (Windows व्यवस्थापक अनुमति माँगेगा)।',
+    sinComodin: 'विशिष्ट नाम लिखने के लिए सबडोमेन चालू करें।',
+    nuevo: 'नया सबडोमेन',
+    placeholder: 'api',
+    agregar: 'जोड़ें',
+    vacia: 'hosts में अभी कोई सबडोमेन नहीं है।',
+    etiquetaInvalida: (etiqueta: string) =>
+      `«${etiqueta}» मान्य नहीं है: अक्षर, अंक और हाइफ़न का उपयोग करें, बिना बिंदु या स्पेस के।`,
+    repetido: (dominio: string) => `${dominio} पहले से सूची में है।`,
+    maximo: (n: number) => `अधिकतम ${n} सबडोमेन।`,
+    guardar: 'सबडोमेन सहेजें',
+    guardados: 'सबडोमेन सहेजे गए।',
+    confirmarTitulo: 'hosts फ़ाइल बदलें',
+    confirmarTexto:
+      'इन नामों को इस कंप्यूटर पर काम करने के लिए Windows की hosts फ़ाइल में WolfCore Dev का ब्लॉक बदला जाएगा। Windows व्यवस्थापक अनुमति माँगेगा।',
+    seAgregan: 'जोड़ी जाएँगी',
+    seQuitan: 'हटाई जाएँगी',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `HTTPS प्रमाणपत्र: ${nombres}`,
+    confirmar: 'hosts बदलें और सहेजें',
   },
   phpSitio: {
     ramaXdebugTitulo: 'संस्करण का Xdebug',

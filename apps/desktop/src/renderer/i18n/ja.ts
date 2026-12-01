@@ -288,6 +288,11 @@ export const ja: TextosParciales = {
       'terminal.powershell_restringido':
         'この端末では PowerShell が制限付き言語モードになっています（組織ポリシーまたは AppLocker）。WolfCore Dev からターミナルを開けないため、プロジェクトフォルダーでご自身で開いてください。',
       'proyectos.no_existe': 'プロジェクトが存在しません。',
+      'sitios.subdominio_invalido':
+        'サブドメインが無効です。英字、数字、ハイフンを使い、ドットや空白は使わないでください。',
+      'sitios.subdominio_ocupado': '{dominio} はすでにサイト {sitio} のドメインです。',
+      'sitios.subdominios_sin_confirmar':
+        'サブドメインを保存する前に hosts ファイルの変更を確認してください。',
       'proyectos.no_confiado':
         'レシピを実行するには「このリポジトリを信頼する」にチェックを入れてください。',
       'proyectos.receta_en_curso': 'このプロジェクトではすでにレシピが実行中です。',
@@ -2036,6 +2041,38 @@ export const ja: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'エディターを開けませんでした',
+  },
+  subdominiosSitio: {
+    etiqueta: 'サブドメイン',
+    desactivados: 'サブドメインなし',
+    enHosts: (n: number) => `hosts に ${n} 件`,
+    mostrar: '設定',
+    ocultar: '閉じる',
+    interruptor: (dominio: string) => `サブドメイン *.${dominio} を受け付ける`,
+    ayuda: (dominio: string) =>
+      `Nginx は ${dominio} のすべてのサブドメインに応答し、HTTPS ではローカル CA の証明書に *.${dominio} が含まれます。`,
+    lista: 'hosts ファイルのサブドメイン',
+    hostsAyuda:
+      'Windows の hosts ファイルはワイルドカードに対応していません。使うサブドメインを入力すると hosts に書き込まれます（Windows が管理者の許可を求めます）。',
+    sinComodin: '個別の名前を入力するには、サブドメインを有効にしてください。',
+    nuevo: '新しいサブドメイン',
+    placeholder: 'api',
+    agregar: '追加',
+    vacia: 'hosts にはまだサブドメインがありません。',
+    etiquetaInvalida: (etiqueta: string) =>
+      `「${etiqueta}」は無効です。英字、数字、ハイフンを使い、ドットや空白は使わないでください。`,
+    repetido: (dominio: string) => `${dominio} はすでに一覧にあります。`,
+    maximo: (n: number) => `サブドメインは最大 ${n} 件です。`,
+    guardar: 'サブドメインを保存',
+    guardados: 'サブドメインを保存しました。',
+    confirmarTitulo: 'hosts ファイルの変更',
+    confirmarTexto:
+      'これらの名前をこのコンピューターで使えるように、Windows の hosts ファイルにある WolfCore Dev のブロックを変更します。Windows が管理者の許可を求めます。',
+    seAgregan: '追加される行',
+    seQuitan: '削除される行',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `HTTPS 証明書: ${nombres}`,
+    confirmar: 'hosts を変更して保存',
   },
   phpSitio: {
     ramaXdebugTitulo: 'バージョンの Xdebug',

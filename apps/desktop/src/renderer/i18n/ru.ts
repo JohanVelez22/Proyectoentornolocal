@@ -288,6 +288,11 @@ export const ru: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell работает в ограниченном режиме языка на этом компьютере (политика организации или AppLocker): WolfCore Dev не может открыть терминал. Откройте его вручную в папке проекта.',
       'proyectos.no_existe': 'Проект не существует.',
+      'sitios.subdominio_invalido':
+        'Недопустимый поддомен: используйте буквы, цифры и дефисы, без точек и пробелов.',
+      'sitios.subdominio_ocupado': '{dominio} уже является доменом сайта {sitio}.',
+      'sitios.subdominios_sin_confirmar':
+        'Подтвердите изменение файла hosts перед сохранением поддоменов.',
       'proyectos.no_confiado': 'Отметьте «Я доверяю этому репозиторию», чтобы выполнить рецепт.',
       'proyectos.receta_en_curso': 'Для этого проекта уже выполняется рецепт.',
       'proyectos.paso_no_omitible': 'Шаг «Создать сайт» нельзя пропустить.',
@@ -2021,6 +2026,38 @@ export const ru: TextosParciales = {
     sustituido: (pred: string, usado: string) =>
       '{pred} не установлен: открыто в {usado}.'.replace('{pred}', pred).replace('{usado}', usado),
     error: 'Не удалось открыть редактор',
+  },
+  subdominiosSitio: {
+    etiqueta: 'Поддомены',
+    desactivados: 'Без поддоменов',
+    enHosts: (n: number) => `${n} в hosts`,
+    mostrar: 'Настроить',
+    ocultar: 'Скрыть',
+    interruptor: (dominio: string) => `Принимать поддомены *.${dominio}`,
+    ayuda: (dominio: string) =>
+      `Nginx будет отвечать на любой поддомен ${dominio}, а при HTTPS сертификат локального ЦС будет включать *.${dominio}.`,
+    lista: 'Поддомены в файле hosts',
+    hostsAyuda:
+      'Файл hosts в Windows не поддерживает шаблоны: укажите поддомены, которые будете использовать, и они будут записаны в hosts (Windows запросит права администратора).',
+    sinComodin: 'Включите поддомены, чтобы указать конкретные имена.',
+    nuevo: 'Новый поддомен',
+    placeholder: 'api',
+    agregar: 'Добавить',
+    vacia: 'В hosts пока нет поддоменов.',
+    etiquetaInvalida: (etiqueta: string) =>
+      `«${etiqueta}» не подходит: используйте буквы, цифры и дефисы, без точек и пробелов.`,
+    repetido: (dominio: string) => `${dominio} уже есть в списке.`,
+    maximo: (n: number) => `Не более ${n} поддоменов.`,
+    guardar: 'Сохранить поддомены',
+    guardados: 'Поддомены сохранены.',
+    confirmarTitulo: 'Изменить файл hosts',
+    confirmarTexto:
+      'Чтобы эти имена работали на этом компьютере, будет изменён блок WolfCore Dev в файле hosts Windows. Windows запросит права администратора.',
+    seAgregan: 'Будут добавлены',
+    seQuitan: 'Будут удалены',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `Сертификат HTTPS: ${nombres}`,
+    confirmar: 'Изменить hosts и сохранить',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug версии',

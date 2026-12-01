@@ -252,6 +252,9 @@ export const zh: TextosParciales = {
       'terminal.powershell_restringido':
         '此计算机上的 PowerShell 处于受限语言模式（组织策略或 AppLocker）：WolfCore Dev 无法打开终端。请自行在项目文件夹中打开。',
       'proyectos.no_existe': '该项目不存在。',
+      'sitios.subdominio_invalido': '子域名无效：请使用字母、数字和连字符，不含点或空格。',
+      'sitios.subdominio_ocupado': '{dominio} 已是站点 {sitio} 的域名。',
+      'sitios.subdominios_sin_confirmar': '保存子域名前，请先确认对 hosts 文件的更改。',
       'proyectos.no_confiado': '请勾选“我信任此仓库”后再执行安装方案。',
       'proyectos.receta_en_curso': '此项目已有安装方案正在执行。',
       'proyectos.paso_no_omitible': '无法跳过“创建站点”步骤。',
@@ -1798,6 +1801,38 @@ export const zh: TextosParciales = {
     sustituido: (pred: string, usado: string) =>
       '{pred} 未安装：已改用 {usado} 打开。'.replace('{pred}', pred).replace('{usado}', usado),
     error: '无法打开编辑器',
+  },
+  subdominiosSitio: {
+    etiqueta: '子域名',
+    desactivados: '无子域名',
+    enHosts: (n: number) => `hosts 中 ${n} 个`,
+    mostrar: '设置',
+    ocultar: '隐藏',
+    interruptor: (dominio: string) => `接受子域名 *.${dominio}`,
+    ayuda: (dominio: string) =>
+      `Nginx 将响应 ${dominio} 的任意子域名；启用 HTTPS 时，本地 CA 的证书将包含 *.${dominio}。`,
+    lista: 'hosts 文件中的子域名',
+    hostsAyuda:
+      'Windows 的 hosts 文件不支持通配符：请填写要使用的子域名，它们会写入 hosts（Windows 会请求管理员权限）。',
+    sinComodin: '启用子域名后才能填写具体名称。',
+    nuevo: '新子域名',
+    placeholder: 'api',
+    agregar: '添加',
+    vacia: 'hosts 中还没有子域名。',
+    etiquetaInvalida: (etiqueta: string) =>
+      `“${etiqueta}”无效：请使用字母、数字和连字符，不含点或空格。`,
+    repetido: (dominio: string) => `${dominio} 已在列表中。`,
+    maximo: (n: number) => `最多 ${n} 个子域名。`,
+    guardar: '保存子域名',
+    guardados: '子域名已保存。',
+    confirmarTitulo: '更改 hosts 文件',
+    confirmarTexto:
+      '为使这些名称在本机生效，将更改 Windows hosts 文件中 WolfCore Dev 的区块。Windows 会请求管理员权限。',
+    seAgregan: '将添加',
+    seQuitan: '将移除',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `HTTPS 证书：${nombres}`,
+    confirmar: '更改 hosts 并保存',
   },
   phpSitio: {
     ramaXdebugTitulo: '版本的 Xdebug',

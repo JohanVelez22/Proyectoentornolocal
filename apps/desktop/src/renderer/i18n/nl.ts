@@ -283,6 +283,11 @@ export const nl: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell staat op dit systeem in de beperkte taalmodus (organisatiebeleid of AppLocker): WolfCore Dev kan de terminal niet openen. Open deze zelf in de projectmap.',
       'proyectos.no_existe': 'Het project bestaat niet.',
+      'sitios.subdominio_invalido':
+        'Ongeldig subdomein: gebruik letters, cijfers en koppeltekens, zonder punten of spaties.',
+      'sitios.subdominio_ocupado': '{dominio} is al een domein van de site {sitio}.',
+      'sitios.subdominios_sin_confirmar':
+        'Bevestig de wijziging van het hosts-bestand voordat u de subdomeinen opslaat.',
       'proyectos.no_confiado':
         'Vink "Ik vertrouw deze repository" aan om het recept uit te voeren.',
       'proyectos.receta_en_curso': 'Er wordt al een recept uitgevoerd voor dit project.',
@@ -2065,6 +2070,38 @@ export const nl: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'De editor kon niet worden geopend',
+  },
+  subdominiosSitio: {
+    etiqueta: 'Subdomeinen',
+    desactivados: 'Geen subdomeinen',
+    enHosts: (n: number) => `${n} in hosts`,
+    mostrar: 'Instellen',
+    ocultar: 'Verbergen',
+    interruptor: (dominio: string) => `Subdomeinen *.${dominio} accepteren`,
+    ayuda: (dominio: string) =>
+      `Nginx beantwoordt elk subdomein van ${dominio} en met HTTPS bevat het certificaat van de lokale CA *.${dominio}.`,
+    lista: 'Subdomeinen in het hosts-bestand',
+    hostsAyuda:
+      'Het hosts-bestand van Windows kent geen jokertekens: noteer de subdomeinen die u gebruikt en ze worden in hosts geschreven (Windows vraagt om beheerdersrechten).',
+    sinComodin: 'Zet subdomeinen aan om concrete namen te noteren.',
+    nuevo: 'Nieuw subdomein',
+    placeholder: 'api',
+    agregar: 'Toevoegen',
+    vacia: 'Nog geen subdomeinen in hosts.',
+    etiquetaInvalida: (etiqueta: string) =>
+      `‘${etiqueta}’ is ongeldig: gebruik letters, cijfers en koppeltekens, zonder punten of spaties.`,
+    repetido: (dominio: string) => `${dominio} staat al in de lijst.`,
+    maximo: (n: number) => `Maximaal ${n} subdomeinen.`,
+    guardar: 'Subdomeinen opslaan',
+    guardados: 'Subdomeinen opgeslagen.',
+    confirmarTitulo: 'Hosts-bestand wijzigen',
+    confirmarTexto:
+      'Om deze namen op deze computer te laten werken, wordt het WolfCore Dev-blok van het hosts-bestand van Windows gewijzigd. Windows vraagt om beheerdersrechten.',
+    seAgregan: 'Wordt toegevoegd',
+    seQuitan: 'Wordt verwijderd',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `HTTPS-certificaat: ${nombres}`,
+    confirmar: 'Hosts wijzigen en opslaan',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug van de versie',

@@ -294,6 +294,11 @@ export const de: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell befindet sich auf diesem Computer im eingeschränkten Sprachmodus (Organisationsrichtlinie oder AppLocker): WolfCore Dev kann das Terminal nicht öffnen. Öffnen Sie es selbst im Projektordner.',
       'proyectos.no_existe': 'Das Projekt existiert nicht.',
+      'sitios.subdominio_invalido':
+        'Ungültige Subdomain: Verwenden Sie Buchstaben, Ziffern und Bindestriche, ohne Punkte oder Leerzeichen.',
+      'sitios.subdominio_ocupado': '{dominio} ist bereits eine Domain der Website {sitio}.',
+      'sitios.subdominios_sin_confirmar':
+        'Bestätigen Sie die Änderung der hosts-Datei, bevor Sie die Subdomains speichern.',
       'proyectos.no_confiado':
         'Aktivieren Sie "Ich vertraue diesem Repository", um das Rezept auszuführen.',
       'proyectos.receta_en_curso': 'Für dieses Projekt wird bereits ein Rezept ausgeführt.',
@@ -2089,6 +2094,38 @@ export const de: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Der Editor konnte nicht geöffnet werden',
+  },
+  subdominiosSitio: {
+    etiqueta: 'Subdomains',
+    desactivados: 'Keine Subdomains',
+    enHosts: (n: number) => (n === 1 ? '1 in hosts' : `${n} in hosts`),
+    mostrar: 'Einrichten',
+    ocultar: 'Ausblenden',
+    interruptor: (dominio: string) => `Subdomains *.${dominio} annehmen`,
+    ayuda: (dominio: string) =>
+      `Nginx beantwortet jede Subdomain von ${dominio}, und mit HTTPS enthält das Zertifikat der lokalen CA *.${dominio}.`,
+    lista: 'Subdomains in der hosts-Datei',
+    hostsAyuda:
+      'Die hosts-Datei von Windows kennt keine Platzhalter: Tragen Sie die Subdomains ein, die Sie verwenden, dann werden sie in hosts geschrieben (Windows fragt nach Administratorrechten).',
+    sinComodin: 'Aktivieren Sie die Subdomains, um konkrete Namen einzutragen.',
+    nuevo: 'Neue Subdomain',
+    placeholder: 'api',
+    agregar: 'Hinzufügen',
+    vacia: 'Noch keine Subdomains in hosts.',
+    etiquetaInvalida: (etiqueta: string) =>
+      `„${etiqueta}“ ist ungültig: Verwenden Sie Buchstaben, Ziffern und Bindestriche, ohne Punkte oder Leerzeichen.`,
+    repetido: (dominio: string) => `${dominio} steht bereits in der Liste.`,
+    maximo: (n: number) => `Höchstens ${n} Subdomains.`,
+    guardar: 'Subdomains speichern',
+    guardados: 'Subdomains gespeichert.',
+    confirmarTitulo: 'hosts-Datei ändern',
+    confirmarTexto:
+      'Damit diese Namen auf diesem Computer funktionieren, wird der WolfCore-Dev-Block der hosts-Datei von Windows geändert. Windows fragt nach Administratorrechten.',
+    seAgregan: 'Wird hinzugefügt',
+    seQuitan: 'Wird entfernt',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `HTTPS-Zertifikat: ${nombres}`,
+    confirmar: 'hosts ändern und speichern',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug der Version',

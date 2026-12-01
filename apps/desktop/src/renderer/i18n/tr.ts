@@ -275,6 +275,11 @@ export const tr: TextosParciales = {
       'terminal.powershell_restringido':
         'Bu bilgisayarda PowerShell kısıtlı dil modunda (kuruluş ilkesi veya AppLocker): WolfCore Dev terminali açamıyor. Proje klasöründe kendiniz açın.',
       'proyectos.no_existe': 'Proje mevcut değil.',
+      'sitios.subdominio_invalido':
+        'Geçersiz alt alan adı: nokta ve boşluk olmadan harf, rakam ve kısa çizgi kullanın.',
+      'sitios.subdominio_ocupado': '{dominio} zaten {sitio} sitesinin bir alan adı.',
+      'sitios.subdominios_sin_confirmar':
+        'Alt alan adlarını kaydetmeden önce hosts dosyası değişikliğini onaylayın.',
       'proyectos.no_confiado':
         'Reçeteyi çalıştırmak için "Bu depoya güveniyorum" seçeneğini işaretleyin.',
       'proyectos.receta_en_curso': 'Bu proje için zaten devam eden bir reçete var.',
@@ -1991,6 +1996,38 @@ export const tr: TextosParciales = {
     sustituido: (pred: string, usado: string) =>
       '{pred} yüklü değil: {usado} ile açıldı.'.replace('{pred}', pred).replace('{usado}', usado),
     error: 'Düzenleyici açılamadı',
+  },
+  subdominiosSitio: {
+    etiqueta: 'Alt alan adları',
+    desactivados: 'Alt alan adı yok',
+    enHosts: (n: number) => `hosts içinde ${n}`,
+    mostrar: 'Yapılandır',
+    ocultar: 'Gizle',
+    interruptor: (dominio: string) => `*.${dominio} alt alan adlarını kabul et`,
+    ayuda: (dominio: string) =>
+      `Nginx, ${dominio} alan adının her alt alan adına yanıt verir; HTTPS ile yerel CA sertifikası *.${dominio} içerir.`,
+    lista: 'hosts dosyasındaki alt alan adları',
+    hostsAyuda:
+      'Windows hosts dosyası joker karakter kabul etmez: kullanacağınız alt alan adlarını yazın, hosts dosyasına eklenecekler (Windows yönetici izni isteyecek).',
+    sinComodin: 'Belirli adlar yazmak için alt alan adlarını açın.',
+    nuevo: 'Yeni alt alan adı',
+    placeholder: 'api',
+    agregar: 'Ekle',
+    vacia: 'hosts içinde henüz alt alan adı yok.',
+    etiquetaInvalida: (etiqueta: string) =>
+      `«${etiqueta}» geçersiz: nokta ve boşluk olmadan harf, rakam ve kısa çizgi kullanın.`,
+    repetido: (dominio: string) => `${dominio} zaten listede.`,
+    maximo: (n: number) => `En fazla ${n} alt alan adı.`,
+    guardar: 'Alt alan adlarını kaydet',
+    guardados: 'Alt alan adları kaydedildi.',
+    confirmarTitulo: 'hosts dosyasını değiştir',
+    confirmarTexto:
+      'Bu adların bu bilgisayarda çalışması için Windows hosts dosyasındaki WolfCore Dev bloğu değiştirilecek. Windows yönetici izni isteyecek.',
+    seAgregan: 'Eklenecekler',
+    seQuitan: 'Kaldırılacaklar',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `HTTPS sertifikası: ${nombres}`,
+    confirmar: 'hosts dosyasını değiştir ve kaydet',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Sürümün Xdebug’ı',

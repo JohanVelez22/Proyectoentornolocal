@@ -278,6 +278,11 @@ export const id: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell berada dalam mode bahasa terbatas di komputer ini (kebijakan organisasi atau AppLocker): WolfCore Dev tidak dapat membuka terminal. Buka sendiri di folder proyek.',
       'proyectos.no_existe': 'Proyek tidak ada.',
+      'sitios.subdominio_invalido':
+        'Subdomain tidak valid: gunakan huruf, angka, dan tanda hubung, tanpa titik atau spasi.',
+      'sitios.subdominio_ocupado': '{dominio} sudah menjadi domain situs {sitio}.',
+      'sitios.subdominios_sin_confirmar':
+        'Konfirmasikan perubahan berkas hosts sebelum menyimpan subdomain.',
       'proyectos.no_confiado': 'Centang "Saya memercayai repositori ini" untuk menjalankan resep.',
       'proyectos.receta_en_curso': 'Sudah ada resep yang sedang berjalan untuk proyek ini.',
       'proyectos.paso_no_omitible': 'Langkah "Buat situs" tidak dapat dilewati.',
@@ -2019,6 +2024,38 @@ export const id: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Tidak dapat membuka editor',
+  },
+  subdominiosSitio: {
+    etiqueta: 'Subdomain',
+    desactivados: 'Tanpa subdomain',
+    enHosts: (n: number) => `${n} di hosts`,
+    mostrar: 'Atur',
+    ocultar: 'Sembunyikan',
+    interruptor: (dominio: string) => `Terima subdomain *.${dominio}`,
+    ayuda: (dominio: string) =>
+      `Nginx akan menjawab setiap subdomain dari ${dominio} dan, dengan HTTPS, sertifikat CA lokal akan memuat *.${dominio}.`,
+    lista: 'Subdomain di berkas hosts',
+    hostsAyuda:
+      'Berkas hosts Windows tidak menerima wildcard: catat subdomain yang akan Anda pakai dan subdomain itu ditulis ke hosts (Windows akan meminta izin administrator).',
+    sinComodin: 'Aktifkan subdomain untuk mencatat nama tertentu.',
+    nuevo: 'Subdomain baru',
+    placeholder: 'api',
+    agregar: 'Tambah',
+    vacia: 'Belum ada subdomain di hosts.',
+    etiquetaInvalida: (etiqueta: string) =>
+      `«${etiqueta}» tidak valid: gunakan huruf, angka, dan tanda hubung, tanpa titik atau spasi.`,
+    repetido: (dominio: string) => `${dominio} sudah ada di daftar.`,
+    maximo: (n: number) => `Paling banyak ${n} subdomain.`,
+    guardar: 'Simpan subdomain',
+    guardados: 'Subdomain disimpan.',
+    confirmarTitulo: 'Ubah berkas hosts',
+    confirmarTexto:
+      'Agar nama-nama ini berfungsi di komputer ini, blok WolfCore Dev di berkas hosts Windows akan diubah. Windows akan meminta izin administrator.',
+    seAgregan: 'Akan ditambahkan',
+    seQuitan: 'Akan dihapus',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `Sertifikat HTTPS: ${nombres}`,
+    confirmar: 'Ubah hosts dan simpan',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug versi',

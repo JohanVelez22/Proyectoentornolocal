@@ -1278,6 +1278,35 @@ export function xdebugSitio(v: unknown): Record<string, unknown> | null {
   }
 }
 
+// ---- Subdominios de un sitio (G3c): id y objeto plano; el núcleo valida cada etiqueta ----
+
+function argumentoSubdominios(campo: string): ErrorWolf {
+  return new ErrorWolf('sitios.subdominio_invalido', `Subdominio no válido (${campo}).`, {
+    campo,
+    valor: '',
+  });
+}
+
+/** Id de un sitio para sus subdominios (nunca una ruta). */
+export function idSitioSubdominios(v: unknown): string {
+  if (typeof v !== 'string' || v.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(v)) {
+    throw argumentoSubdominios('sitio');
+  }
+  return v;
+}
+
+/** `{ comodin, lista }` como objeto plano (el núcleo valida cada campo). */
+export function datosSubdominios(v: unknown): Record<string, unknown> {
+  try {
+    return objetoPlano<Record<string, unknown>>(v, 'subdominios');
+  } catch {
+    throw argumentoSubdominios('subdominios');
+  }
+}
+
+/** Confirmación de cambiar el archivo hosts: solo `true` exacto cuenta (el núcleo la exige). */
+export const confirmadoSubdominios = (v: unknown): boolean => v === true;
+
 /** Ajustes del interruptor de Xdebug de una versión: objeto plano (el núcleo valida cada campo). */
 export function ajustesXdebugRama(v: unknown): Record<string, unknown> {
   try {

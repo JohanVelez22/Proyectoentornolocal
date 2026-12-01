@@ -492,6 +492,9 @@ export const PARAMETROS_ERROR = {
   'proyectos.paso_no_omitible': [],
   'proyectos.paso_generar_no_omitible': [],
   'proyectos.sin_venv': [],
+  'sitios.subdominio_invalido': ['campo', 'valor'],
+  'sitios.subdominio_ocupado': ['dominio', 'sitio'],
+  'sitios.subdominios_sin_confirmar': [],
   // workspaces de arranque (D28)
   'workspaces.no_existe': [],
   'workspaces.invalido': [],

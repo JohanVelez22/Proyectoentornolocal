@@ -294,6 +294,11 @@ export const pl: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell działa na tym komputerze w trybie ograniczonego języka (zasady organizacji lub AppLocker): WolfCore Dev nie może otworzyć terminala. Należy otworzyć go ręcznie w folderze projektu.',
       'proyectos.no_existe': 'Projekt nie istnieje.',
+      'sitios.subdominio_invalido':
+        'Nieprawidłowa subdomena: proszę użyć liter, cyfr i łączników, bez kropek i spacji.',
+      'sitios.subdominio_ocupado': '{dominio} jest już domeną witryny {sitio}.',
+      'sitios.subdominios_sin_confirmar':
+        'Proszę potwierdzić zmianę pliku hosts przed zapisaniem subdomen.',
       'proyectos.no_confiado':
         'Aby uruchomić przepis, należy zaznaczyć opcję „Ufam temu repozytorium”.',
       'proyectos.receta_en_curso': 'Dla tego projektu trwa już wykonywanie przepisu.',
@@ -2072,6 +2077,38 @@ export const pl: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Nie udało się otworzyć edytora',
+  },
+  subdominiosSitio: {
+    etiqueta: 'Subdomeny',
+    desactivados: 'Bez subdomen',
+    enHosts: (n: number) => `${n} w hosts`,
+    mostrar: 'Skonfiguruj',
+    ocultar: 'Ukryj',
+    interruptor: (dominio: string) => `Akceptuj subdomeny *.${dominio}`,
+    ayuda: (dominio: string) =>
+      `Nginx odpowie na każdą subdomenę ${dominio}, a przy HTTPS certyfikat lokalnego CA obejmie *.${dominio}.`,
+    lista: 'Subdomeny w pliku hosts',
+    hostsAyuda:
+      'Plik hosts systemu Windows nie obsługuje symboli wieloznacznych: proszę wpisać używane subdomeny, a zostaną zapisane w hosts (Windows poprosi o uprawnienia administratora).',
+    sinComodin: 'Proszę włączyć subdomeny, aby wpisać konkretne nazwy.',
+    nuevo: 'Nowa subdomena',
+    placeholder: 'api',
+    agregar: 'Dodaj',
+    vacia: 'W hosts nie ma jeszcze subdomen.',
+    etiquetaInvalida: (etiqueta: string) =>
+      `„${etiqueta}” jest nieprawidłowe: proszę użyć liter, cyfr i łączników, bez kropek i spacji.`,
+    repetido: (dominio: string) => `${dominio} jest już na liście.`,
+    maximo: (n: number) => `Najwyżej ${n} subdomen.`,
+    guardar: 'Zapisz subdomeny',
+    guardados: 'Subdomeny zapisane.',
+    confirmarTitulo: 'Zmiana pliku hosts',
+    confirmarTexto:
+      'Aby te nazwy działały na tym komputerze, zostanie zmieniony blok WolfCore Dev w pliku hosts systemu Windows. Windows poprosi o uprawnienia administratora.',
+    seAgregan: 'Zostaną dodane',
+    seQuitan: 'Zostaną usunięte',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `Certyfikat HTTPS: ${nombres}`,
+    confirmar: 'Zmień hosts i zapisz',
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug wersji',
