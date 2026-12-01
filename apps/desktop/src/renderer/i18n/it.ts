@@ -4039,7 +4039,7 @@ export const it: TextosParciales = {
     soloGuia:
       'WolfCore Dev non lo installa (il suo installer non ha un’impronta fissa): segua la guida ufficiale.',
     abrir: 'Apri in un progetto',
-    conectarEn: 'Collega in «Collega assistenti»',
+    conectarEn: 'Collega all’MCP',
     confirmarInstalar: {
       titulo: (nombre: string) => `Installare ${nombre}?`,
       texto: (paquete: string) =>

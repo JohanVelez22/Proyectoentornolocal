@@ -4,6 +4,9 @@ import { NButton, NDrawer, NDrawerContent, NIcon, NTag } from 'naive-ui';
 import EstadoVacio from './EstadoVacio.vue';
 import type { Aviso } from '../../shared/api';
 import { computed } from 'vue';
+import { useRouter } from 'vue-router';
+import { solicitudes } from '../composables/solicitudes';
+import AvisoHosts from './AvisoHosts.vue';
 import { formatearFecha, idioma, textos } from '../i18n';
 import { textoAviso } from '../../shared/textosAvisos';
 import { useAvisos } from '../stores/avisos';
@@ -14,6 +17,7 @@ import { argsDeAviso } from '../stores/versiones';
 const visible = defineModel<boolean>('visible', { required: true });
 const emit = defineEmits<{ abrir: [aviso: Aviso] }>();
 
+const router = useRouter();
 const avisos = useAvisos();
 const problemas = useProblemas();
 const t = textos.avisos;
@@ -36,6 +40,13 @@ function textoBoton(a: Aviso): string {
   return argsDeAviso(a.accion?.args)?.actualizar ? t.actualizar : t.verVersiones;
 }
 
+/** «Ver puertos» de un problema: Herramientas → Puertos y procesos (y se cierra el panel). */
+function verPuertos(): void {
+  visible.value = false;
+  solicitudes.herramienta = 'puertos';
+  void router.push({ name: 'herramientas' });
+}
+
 function ver(a: Aviso): void {
   void avisos.marcarLeidos([a.id]).catch(() => undefined);
   emit('abrir', a);
@@ -56,7 +67,16 @@ function ver(a: Aviso): void {
           {{ textos.panel.alertas.grupo(problemas.total) }}
         </h3>
         <ul>
-          <li v-for="p in problemas.lista" :key="p.clave">{{ p.texto }}</li>
+          <li v-for="p in problemas.lista" :key="p.clave" class="problema">
+            <!-- Los dominios que faltan en hosts: el mismo bloque que en Inicio, con su «Corregir». -->
+            <AvisoHosts v-if="p.clave === 'hosts'" fila />
+            <template v-else>
+              <span class="problema-texto">{{ p.texto }}</span>
+              <NButton v-if="p.alerta" size="small" secondary data-ver-puertos @click="verPuertos">
+                {{ textos.panel.alertas.verPuertos }}
+              </NButton>
+            </template>
+          </li>
         </ul>
       </section>
       <!-- Sin avisos no hay nada que marcar ni limpiar: los botones no se muestran. -->
@@ -94,8 +114,8 @@ function ver(a: Aviso): void {
           <p>{{ f.texto.cuerpo }}</p>
           <NButton
             v-if="f.aviso.accion"
-            size="tiny"
-            quaternary
+            size="small"
+            secondary
             type="primary"
             @click="ver(f.aviso)"
           >
@@ -132,7 +152,18 @@ function ver(a: Aviso): void {
 }
 .problemas ul {
   margin: 0;
-  padding-inline-start: 22px;
+  padding: 0;
+  list-style: none;
+}
+.problema {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 4px;
+}
+.problema-texto {
+  min-width: 0;
 }
 .lista {
   list-style: none;

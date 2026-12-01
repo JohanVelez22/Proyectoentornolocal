@@ -7388,7 +7388,7 @@ export const fr: Textos = {
     soloGuia:
       'WolfCore Dev ne l’installe pas (son installateur n’a pas d’empreinte fixe) : suivez le guide officiel.',
     abrir: 'Ouvrir dans un projet',
-    conectarEn: 'Connecter dans « Connecter des assistants »',
+    conectarEn: 'Connecter au MCP',
     confirmarInstalar: {
       titulo: (nombre: string) => `Installer ${nombre} ?`,
       texto: (paquete: string) =>

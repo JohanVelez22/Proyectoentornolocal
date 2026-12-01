@@ -7202,7 +7202,7 @@ export const es = {
     soloGuia:
       'WolfCore Dev no lo instala (su instalador no tiene huella fija): siga la guía oficial.',
     abrir: 'Abrir en un proyecto',
-    conectarEn: 'Conectar en «Conectar asistentes»',
+    conectarEn: 'Conectar al MCP',
     confirmarInstalar: {
       titulo: (nombre: string) => `¿Instalar ${nombre}?`,
       texto: (paquete: string) =>

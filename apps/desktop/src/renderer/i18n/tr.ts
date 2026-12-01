@@ -3957,7 +3957,7 @@ export const tr: TextosParciales = {
     soloGuia:
       'WolfCore Dev bunu yüklemez (yükleyicisinin sabit bir özeti yoktur): resmi kılavuzu izleyin.',
     abrir: 'Bir projede aç',
-    conectarEn: '“Asistanları bağla” içinde bağla',
+    conectarEn: 'MCP’ye bağlan',
     confirmarInstalar: {
       titulo: (nombre: string) => `${nombre} yüklensin mi?`,
       texto: (paquete: string) =>

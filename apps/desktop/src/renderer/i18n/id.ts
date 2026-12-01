@@ -4014,7 +4014,7 @@ export const id: TextosParciales = {
     soloGuia:
       'WolfCore Dev tidak memasangnya (pemasangnya tidak memiliki hash tetap): ikuti panduan resmi.',
     abrir: 'Buka di proyek',
-    conectarEn: 'Hubungkan di “Hubungkan asisten”',
+    conectarEn: 'Hubungkan ke MCP',
     confirmarInstalar: {
       titulo: (nombre: string) => `Pasang ${nombre}?`,
       texto: (paquete: string) =>

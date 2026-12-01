@@ -4025,7 +4025,7 @@ export const ru: TextosParciales = {
     soloGuia:
       'WolfCore Dev не устанавливает его (у установщика нет фиксированной контрольной суммы): следуйте официальному руководству.',
     abrir: 'Открыть в проекте',
-    conectarEn: 'Подключить в «Подключение ассистентов»',
+    conectarEn: 'Подключить к MCP',
     confirmarInstalar: {
       titulo: (nombre: string) => `Установить ${nombre}?`,
       texto: (paquete: string) =>

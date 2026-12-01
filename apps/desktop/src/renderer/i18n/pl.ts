@@ -4099,7 +4099,7 @@ export const pl: TextosParciales = {
     soloGuia:
       'WolfCore Dev nie instaluje tego narzędzia (jego instalator nie ma stałej sumy kontrolnej): należy postępować zgodnie z oficjalną instrukcją.',
     abrir: 'Otwórz w projekcie',
-    conectarEn: 'Połącz w „Połącz asystentów”',
+    conectarEn: 'Połącz z MCP',
     confirmarInstalar: {
       titulo: (nombre: string) => `Zainstalować ${nombre}?`,
       texto: (paquete: string) =>

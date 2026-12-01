@@ -63,8 +63,8 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
               <NTooltip>
                 <template #trigger>
                   <NButton
-                    size="small"
-                    quaternary
+                    size="tiny"
+                    secondary
                     :loading="ocupadoVersion"
                     class="ver-version"
                     @click="emit('version')"
@@ -77,11 +77,9 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
             </template>
           </dd>
         </div>
-        <div v-if="a.origen">
-          <dt>&nbsp;</dt>
-          <dd class="tenue">{{ t.origen[a.origen] }}</dd>
-        </div>
+        <!-- Origen y ruta juntos, en una sola fila a todo el ancho (sin columna a medias, F08). -->
         <div class="ancho">
+          <dd v-if="a.origen" class="tenue">{{ t.origen[a.origen] }}</dd>
           <dd class="tenue ruta"><TextoLargo :texto="a.ruta ?? ''" mono por-inicio /></dd>
         </div>
       </template>

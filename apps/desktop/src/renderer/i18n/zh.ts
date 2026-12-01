@@ -3675,7 +3675,7 @@ export const zh: TextosParciales = {
     guia: '安装指南',
     soloGuia: 'WolfCore Dev 不负责安装（其安装程序无固定校验和）：请参考官方指南。',
     abrir: '在项目中打开',
-    conectarEn: '在“连接助手”中连接',
+    conectarEn: '连接到 MCP',
     confirmarInstalar: {
       titulo: (nombre: string) => `安装 ${nombre}？`,
       texto: (paquete: string) =>

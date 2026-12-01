@@ -3902,7 +3902,7 @@ export const hi: TextosParciales = {
     soloGuia:
       'WolfCore Dev इसे स्थापित नहीं करता (इसके इंस्टॉलर का फ़िंगरप्रिंट निश्चित नहीं है): आधिकारिक मार्गदर्शिका का पालन करें।',
     abrir: 'प्रोजेक्ट में खोलें',
-    conectarEn: '“असिस्टेंट कनेक्ट करें” में कनेक्ट करें',
+    conectarEn: 'MCP से जोड़ें',
     confirmarInstalar: {
       titulo: (nombre: string) => `क्या ${nombre} स्थापित करें?`,
       texto: (paquete: string) =>

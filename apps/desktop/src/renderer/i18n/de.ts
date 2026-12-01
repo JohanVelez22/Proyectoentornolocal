@@ -4110,7 +4110,7 @@ export const de: TextosParciales = {
     soloGuia:
       'WolfCore Dev installiert diesen Agenten nicht (sein Installer hat keinen festen Hash): Folgen Sie der offiziellen Anleitung.',
     abrir: 'In einem Projekt öffnen',
-    conectarEn: 'In „Assistenten verbinden“ verbinden',
+    conectarEn: 'Mit MCP verbinden',
     confirmarInstalar: {
       titulo: (nombre: string) => `${nombre} installieren?`,
       texto: (paquete: string) =>

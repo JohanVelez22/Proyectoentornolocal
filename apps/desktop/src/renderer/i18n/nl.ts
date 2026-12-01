@@ -4085,7 +4085,7 @@ export const nl: TextosParciales = {
     soloGuia:
       'WolfCore Dev installeert deze niet (het installatieprogramma heeft geen vaste hash): volg de officiële handleiding.',
     abrir: 'Openen in een project',
-    conectarEn: 'Koppelen in ‘Assistenten koppelen’',
+    conectarEn: 'Verbinden met MCP',
     confirmarInstalar: {
       titulo: (nombre: string) => `${nombre} installeren?`,
       texto: (paquete: string) =>

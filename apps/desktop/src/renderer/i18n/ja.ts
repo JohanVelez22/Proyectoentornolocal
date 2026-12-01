@@ -3999,7 +3999,7 @@ export const ja: TextosParciales = {
     soloGuia:
       'インストーラーに固定チェックサムがないため WolfCore Dev からはインストールしません。公式ガイドを参照してください。',
     abrir: 'プロジェクトで開く',
-    conectarEn: '「アシスタントを接続」で接続',
+    conectarEn: 'MCP に接続',
     confirmarInstalar: {
       titulo: (nombre: string) => `${nombre} をインストールしますか？`,
       texto: (paquete: string) =>

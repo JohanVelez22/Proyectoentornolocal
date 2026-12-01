@@ -4017,7 +4017,7 @@ export const uk: TextosParciales = {
     soloGuia:
       'WolfCore Dev не встановлює його (у його інсталятора немає фіксованого хешу): дотримуйтесь офіційного посібника.',
     abrir: 'Відкрити у проєкті',
-    conectarEn: 'Підключити в «Підключення асистентів»',
+    conectarEn: 'Підключити до MCP',
     confirmarInstalar: {
       titulo: (nombre: string) => `Встановити ${nombre}?`,
       texto: (paquete: string) =>

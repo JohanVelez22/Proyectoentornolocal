@@ -7212,7 +7212,7 @@ export const pt: Textos = {
     soloGuia:
       'O WolfCore Dev não o instala (o instalador dele não tem checksum fixo): siga o guia oficial.',
     abrir: 'Abrir em um projeto',
-    conectarEn: 'Conectar em «Conectar assistentes»',
+    conectarEn: 'Conectar ao MCP',
     confirmarInstalar: {
       titulo: (nombre: string) => `Instalar ${nombre}?`,
       texto: (paquete: string) =>

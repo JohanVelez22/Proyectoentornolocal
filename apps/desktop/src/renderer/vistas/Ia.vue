@@ -541,7 +541,16 @@ const filasConexion = computed(() => [
           <NButton size="small" secondary data-importar @click="dialogoPlantillas = true">
             {{ tn.plantillas.importar }}
           </NButton>
-          <NButton size="small" type="primary" secondary class="agregar" @click="nuevoProveedor">
+          <!-- Sin proveedores, el estado vacío ya ofrece «Agregar proveedor»: un solo botón (F09). -->
+          <NButton
+            v-if="ia.proveedores !== null && ia.proveedores.length > 0"
+            size="small"
+            type="primary"
+            secondary
+            class="agregar"
+            data-agregar-cabecera
+            @click="nuevoProveedor"
+          >
             <template #icon
               ><NIcon><Add /></NIcon
             ></template>

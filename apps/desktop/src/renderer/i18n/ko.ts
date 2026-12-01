@@ -3974,7 +3974,7 @@ export const ko: TextosParciales = {
     soloGuia:
       'WolfCore Dev에서는 직접 설치하지 않습니다(설치 프로그램에 고정 해시가 없음). 공식 가이드를 따라 설치해 주세요.',
     abrir: '프로젝트에서 열기',
-    conectarEn: '"어시스턴트 연결"에서 연결',
+    conectarEn: 'MCP에 연결',
     confirmarInstalar: {
       titulo: (nombre: string) => `${nombre}을(를) 설치하시겠습니까?`,
       texto: (paquete: string) =>

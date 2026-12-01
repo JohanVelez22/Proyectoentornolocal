@@ -7160,7 +7160,7 @@ export const en: Textos = {
     soloGuia:
       'WolfCore Dev does not install it (its installer has no pinned hash): follow the official guide.',
     abrir: 'Open in a project',
-    conectarEn: 'Connect in “Connect assistants”',
+    conectarEn: 'Connect to MCP',
     confirmarInstalar: {
       titulo: (nombre: string) => `Install ${nombre}?`,
       texto: (paquete: string) =>
