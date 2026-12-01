@@ -9,6 +9,7 @@ export const PESTANAS_IA = [
   'agentes',
   'conectar',
   'chat',
+  'voz',
   'nube',
   'combos',
   'reglas',

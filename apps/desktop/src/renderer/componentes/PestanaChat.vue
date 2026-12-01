@@ -4,7 +4,6 @@ import {
   CloudOutline,
   DownloadOutline,
   ImageOutline,
-  Close,
   ArrowUp,
   Stop,
   ShieldCheckmarkOutline,
@@ -12,11 +11,17 @@ import {
 import { NButton, NIcon, NTooltip, useDialog, useMessage } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT } from '@pel/core';
-import { textos } from '../i18n';
+import { MAX_BYTES_ARCHIVO_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT } from '@pel/core';
+import { idioma, textos } from '../i18n';
 import { destinoIa } from '../rutas';
+import { useLectura } from '../composables/useLectura';
 import { useChat } from '../stores/chat';
+import { useDictado } from '../stores/dictado';
+import { separarRazonamiento } from '../utilidades/chatMarkdown';
 import { formatearTamano } from '../utilidades/bd';
+import { pareceImagen } from '../utilidades/imagenesAdjuntas';
+import MiniaturasImagen from './MiniaturasImagen.vue';
+import BotonDictado from './BotonDictado.vue';
 import DialogoNubeChat from './chat/DialogoNubeChat.vue';
 import DialogoSecretosChat from './chat/DialogoSecretosChat.vue';
 import ListaConversaciones from './chat/ListaConversaciones.vue';
@@ -121,6 +126,24 @@ watch(
   () => bajarAlFinal(true),
 );
 
+// G4: con «Leer respuestas automáticamente», al terminar una respuesta se lee (sin el razonamiento).
+const dictado = useDictado();
+const lectura = useLectura();
+watch(
+  () => chat.enCurso,
+  async (ahora, antes) => {
+    if (ahora || !antes || !dictado.lecturaAuto) return;
+    await nextTick();
+    const m = mensajes.value[mensajes.value.length - 1];
+    if (!m || m.rol !== 'asistente' || m.incompleta) return;
+    lectura.leer(`chat-${m.id}`, separarRazonamiento(m.texto).respuesta, {
+      idioma: idioma.value,
+      voz: dictado.vozLectura,
+      etiquetaCodigo: textos.multimedia.bloqueCodigo,
+    });
+  },
+);
+
 // ---- Enviar ----
 
 const puedeEnviar = computed(
@@ -136,6 +159,12 @@ function alTeclear(e: KeyboardEvent): void {
   if (puedeEnviar.value) void chat.enviar();
 }
 
+/** G4: lo dictado se añade a lo escrito, sin enviarlo. */
+function alDictar(dicho: string): void {
+  chat.borrador = chat.borrador.trim() === '' ? dicho : `${chat.borrador.trimEnd()} ${dicho}`;
+  enfocar();
+}
+
 function usarSugerencia(texto: string): void {
   chat.borrador = texto;
   enfocar();
@@ -148,7 +177,7 @@ const textoSinVision = computed(() => t.sinVision);
 async function adjuntarArchivos(lista: FileList | File[] | null | undefined): Promise<void> {
   if (!lista) return;
   for (const f of Array.from(lista)) {
-    if (!f.type.startsWith('image/')) continue;
+    if (!pareceImagen(f)) continue;
     const motivo = await chat.adjuntar(f);
     if (motivo === 'sinVision') {
       message.warning(t.sinVision);
@@ -158,10 +187,12 @@ async function adjuntarArchivos(lista: FileList | File[] | null | undefined): Pr
       message.warning(
         {
           tipo: t.imagenTipo,
-          tamano: t.imagenTamano.replace('{mb}', String(MAX_BYTES_IMAGEN / (1024 * 1024))),
+          lectura: t.imagenTipo,
+          tamano: t.imagenTamano.replace('{mb}', String(MAX_BYTES_ARCHIVO_IMAGEN / (1024 * 1024))),
           maximo: t.imagenMaximo.replace('{n}', String(MAX_IMAGENES_CHAT)),
         }[motivo],
       );
+      if (motivo === 'maximo') return;
     }
   }
 }
@@ -171,9 +202,7 @@ function alElegirArchivo(e: Event): void {
   el.value = '';
 }
 function alPegar(e: ClipboardEvent): void {
-  const archivos = Array.from(e.clipboardData?.files ?? []).filter((f) =>
-    f.type.startsWith('image/'),
-  );
+  const archivos = Array.from(e.clipboardData?.files ?? []).filter(pareceImagen);
   if (archivos.length === 0) return;
   e.preventDefault();
   void adjuntarArchivos(archivos);
@@ -181,9 +210,7 @@ function alPegar(e: ClipboardEvent): void {
 const arrastrando = ref(false);
 function alSoltar(e: DragEvent): void {
   arrastrando.value = false;
-  const archivos = Array.from(e.dataTransfer?.files ?? []).filter((f) =>
-    f.type.startsWith('image/'),
-  );
+  const archivos = Array.from(e.dataTransfer?.files ?? []).filter(pareceImagen);
   if (archivos.length === 0) return;
   e.preventDefault();
   void adjuntarArchivos(archivos);
@@ -330,6 +357,7 @@ const donde = computed(() => chat.uso.usando);
             :cortada="m.cortada"
             :imagenes="m.imagenes"
             :reintentable="m.id === ultimoAsistente && !chat.enCurso"
+            :id-lectura="`chat-${m.id}`"
             @reintentar="chat.reintentar()"
           />
           <MensajeChat
@@ -375,21 +403,12 @@ const donde = computed(() => chat.uso.usando);
         @dragleave="arrastrando = false"
         @drop="alSoltar"
       >
-        <ul v-if="chat.imagenes.length > 0" class="adjuntas" data-testid="chat-adjuntas">
-          <li v-for="(img, i) in chat.imagenes" :key="i" class="adjunta">
-            <img :src="img.vista" :alt="img.nombre" class="adjunta-vista" />
-            <button
-              type="button"
-              class="adjunta-quitar"
-              :aria-label="t.quitarImagen"
-              :title="t.quitarImagen"
-              data-testid="chat-adjunta-quitar"
-              @click="chat.quitarImagen(i)"
-            >
-              <NIcon :component="Close" />
-            </button>
-          </li>
-        </ul>
+        <MiniaturasImagen
+          :imagenes="chat.imagenes"
+          :etiqueta-quitar="t.quitarImagen"
+          prefijo="chat"
+          @quitar="chat.quitarImagen"
+        />
 
         <div class="escribir">
           <NTooltip :disabled="chat.admiteImagenes" placement="top-start">
@@ -413,12 +432,13 @@ const donde = computed(() => chat.uso.usando);
             ref="selectorArchivo"
             type="file"
             class="oculto"
-            accept="image/png,image/jpeg,image/webp"
+            accept="image/png,image/jpeg,image/webp,image/gif"
             multiple
             tabindex="-1"
             data-testid="chat-archivo"
             @change="alElegirArchivo"
           />
+          <BotonDictado origen="chat" :deshabilitado="chat.enCurso" @texto="alDictar" />
           <textarea
             ref="entrada"
             v-model="chat.borrador"
@@ -460,7 +480,7 @@ const donde = computed(() => chat.uso.usando);
           <span v-if="chat.admiteImagenes">{{
             t.imagenesMax
               .replace('{n}', String(MAX_IMAGENES_CHAT))
-              .replace('{mb}', formatearTamano(MAX_BYTES_IMAGEN))
+              .replace('{mb}', formatearTamano(MAX_BYTES_ARCHIVO_IMAGEN))
           }}</span>
           <span v-if="chat.borrador.length > MAX_TEXTO_CHAT * 0.9" class="contador">
             {{ chat.borrador.length }} / {{ MAX_TEXTO_CHAT }}
@@ -667,40 +687,6 @@ const donde = computed(() => chat.uso.usando);
   overflow: hidden;
   clip: rect(0 0 0 0);
   opacity: 0;
-}
-.adjuntas {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wc-esp-2);
-}
-.adjunta {
-  position: relative;
-}
-.adjunta-vista {
-  display: block;
-  width: 64px;
-  height: 64px;
-  object-fit: cover;
-  border-radius: var(--wc-radio-md);
-  border: 1px solid rgba(128, 128, 128, 0.4);
-}
-.adjunta-quitar {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border: 0;
-  border-radius: var(--wc-radio-completo);
-  background: rgba(40, 40, 40, 0.9);
-  color: #fff;
-  cursor: pointer;
 }
 .ayuda-escribir {
   display: flex;

@@ -1,8 +1,14 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type { EstadoLobo, FuenteLobo, RutaLobo } from '../../shared/api';
+import { MAX_IMAGENES_CHAT } from '@pel/core';
 import { api } from '../api';
 import { mensajeDeError } from '../utilidades/errores';
+import {
+  prepararImagen,
+  type ImagenAdjunta,
+  type MotivoImagen,
+} from '../utilidades/imagenesAdjuntas';
 import {
   cargarSeleccion,
   guardarSeleccion,
@@ -33,6 +39,8 @@ export interface MensajeLobo {
   /** Respuesta sin modelo (saludo, gracias, ayuda, «no hay modelo»): el texto lo pone la interfaz. */
   fija?: 'saludo' | 'gracias' | 'despedida' | 'ayuda' | 'sinModelo';
   enmascarado?: boolean;
+  /** G4: miniaturas de las imágenes que llevaba la pregunta (solo en memoria; nunca se guardan). */
+  miniaturas?: string[];
 }
 
 /**
@@ -64,7 +72,30 @@ export const useLobo = defineStore('lobo', () => {
     () => estado.value?.proveedores.find((p) => p.id === proveedorId.value) ?? null,
   );
   const saleDelEquipo = computed(() => proveedorElegido.value?.sale === true);
-  const puedeEnviar = computed(() => !cargando.value && (!saleDelEquipo.value || aceptoNube.value));
+  /** G4: ¿el modelo que responde acepta imágenes? (Ollama por su ficha; el resto por el nombre). */
+  const admiteImagenes = computed(() => {
+    const e = estado.value;
+    const s = seleccion.value;
+    if (!e) return false;
+    if (s.tipo === 'proveedor') {
+      return (e.proveedores ?? []).find((p) => p.id === s.id)?.vision === true;
+    }
+    if (s.tipo === 'local') {
+      return (
+        (e.locales ?? []).find((l) => l.motor === s.motor && l.modelo === s.modelo)?.vision === true
+      );
+    }
+    const locales = e.locales ?? [];
+    const auto = locales.find((l) => l.motor === 'ollama' && l.modelo === e.local?.modelo);
+    return (auto ?? locales.find((l) => l.modelo === e.local?.modelo))?.vision === true;
+  });
+  /** Imágenes a punto de enviarse con la próxima pregunta (solo en memoria). */
+  const imagenes = ref<ImagenAdjunta[]>([]);
+  /** Hay imágenes y el modelo elegido no las acepta: se avisa y no se envía. */
+  const imagenesSinVision = computed(() => imagenes.value.length > 0 && !admiteImagenes.value);
+  const puedeEnviar = computed(
+    () => !cargando.value && (!saleDelEquipo.value || aceptoNube.value) && !imagenesSinVision.value,
+  );
 
   async function cargarEstado(): Promise<void> {
     try {
@@ -94,17 +125,42 @@ export const useLobo = defineStore('lobo', () => {
     elegirSeleccion(id === null ? { tipo: 'auto' } : { tipo: 'proveedor', id });
   }
 
+  /** Adjunta una imagen (tipo por su firma, reducida si hace falta); devuelve el motivo si no se puede. */
+  async function adjuntar(archivo: File): Promise<MotivoImagen | null> {
+    if (!admiteImagenes.value) return 'sinVision';
+    if (imagenes.value.length >= MAX_IMAGENES_CHAT) return 'maximo';
+    const r = await prepararImagen(archivo);
+    if (typeof r === 'string') return r;
+    if (imagenes.value.length >= MAX_IMAGENES_CHAT) return 'maximo';
+    imagenes.value = [...imagenes.value, r];
+    return null;
+  }
+
+  function quitarImagen(i: number): void {
+    imagenes.value = imagenes.value.filter((_, j) => j !== i);
+  }
+
   function agregar(m: Omit<MensajeLobo, 'id'>): void {
     mensajes.value = [...mensajes.value, { ...m, id: siguiente++ }].slice(-MAX_MENSAJES_LOBO);
   }
 
-  async function preguntar(texto: string, idioma: string): Promise<void> {
-    const pregunta = texto.trim();
+  /**
+   * Envía la pregunta con las imágenes adjuntas. Sin texto pero con imágenes se usa `porDefecto`
+   * («¿Qué muestra esta imagen?» en el idioma de la interfaz).
+   */
+  async function preguntar(texto: string, idioma: string, porDefecto = ''): Promise<void> {
+    const adjuntas = imagenes.value;
+    const pregunta = texto.trim() || (adjuntas.length > 0 ? porDefecto.trim() : '');
     if (!pregunta || !puedeEnviar.value) return;
     const id = crypto.randomUUID();
     enCurso = id;
     cargando.value = true;
-    agregar({ rol: 'usuario', texto: pregunta });
+    imagenes.value = [];
+    agregar({
+      rol: 'usuario',
+      texto: pregunta,
+      ...(adjuntas.length > 0 ? { miniaturas: adjuntas.map((i) => i.vista) } : {}),
+    });
     try {
       const r = await api().lobo.preguntar({
         id,
@@ -115,6 +171,9 @@ export const useLobo = defineStore('lobo', () => {
           : {}),
         ...(saleDelEquipo.value && aceptoNube.value ? { confirmadoNube: true as const } : {}),
         idioma,
+        ...(adjuntas.length > 0
+          ? { imagenes: adjuntas.map((i) => ({ tipo: i.tipo, base64: i.base64 })) }
+          : {}),
       });
       if (canceladas.has(id)) return;
       if (r.estado === 'rechazada') {
@@ -157,6 +216,7 @@ export const useLobo = defineStore('lobo', () => {
 
   function limpiar(): void {
     mensajes.value = [];
+    imagenes.value = [];
     canceladas = new Set();
   }
 
@@ -173,6 +233,11 @@ export const useLobo = defineStore('lobo', () => {
     proveedorElegido,
     saleDelEquipo,
     puedeEnviar,
+    admiteImagenes,
+    imagenes,
+    imagenesSinVision,
+    adjuntar,
+    quitarImagen,
     cargarEstado,
     elegirProveedor,
     elegirSeleccion,

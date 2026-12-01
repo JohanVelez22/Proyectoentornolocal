@@ -48,6 +48,17 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: '¡De nada!',
     despedida: '¡Hasta luego!',
     avisosOmitidos: 'Hubo {n} avisos más que no se enviaron para no saturar el chat.',
+    escuchado: '🎤 Entendí: «{texto}»',
+    sinDictado:
+      'No puedo transcribir notas de voz: configure el dictado en WolfCore Dev › IA › Voz.',
+    dictadoSoloNube:
+      'El dictado de WolfCore Dev es local y no entiende las notas de voz de Telegram. Para usarlas, elija un proveedor en IA › Voz.',
+    notaLarga: 'La nota de voz es demasiado larga: como mucho {segundos} segundos.',
+    audioVacio: 'No entendí nada en la nota de voz.',
+    sinVision:
+      'El modelo elegido para el bot no admite imágenes. Elija uno con visión en WolfCore Dev.',
+    fotoInvalida: 'No pude usar esa foto (es demasiado grande o no es una imagen).',
+    preguntaFoto: '¿Qué muestra esta imagen y qué significa en WolfCore Dev?',
   },
   en: {
     solicitudRecibida:
@@ -90,6 +101,16 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: 'You are welcome!',
     despedida: 'See you later!',
     avisosOmitidos: '{n} more notifications were not sent so as not to flood the chat.',
+    escuchado: '🎤 I understood: “{texto}”',
+    sinDictado: 'I cannot transcribe voice notes: set up dictation in WolfCore Dev › AI › Voice.',
+    dictadoSoloNube:
+      'WolfCore Dev’s dictation is local and does not understand Telegram voice notes. To use them, choose a provider in AI › Voice.',
+    notaLarga: 'The voice note is too long: {segundos} seconds at most.',
+    audioVacio: 'I could not understand anything in the voice note.',
+    sinVision:
+      'The model chosen for the bot does not accept images. Choose one with vision in WolfCore Dev.',
+    fotoInvalida: 'I could not use that photo (it is too large or not an image).',
+    preguntaFoto: 'What does this image show and what does it mean in WolfCore Dev?',
   },
   pt: {
     solicitudRecibida:
@@ -132,6 +153,17 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: 'De nada!',
     despedida: 'Até logo!',
     avisosOmitidos: 'Houve mais {n} avisos que não foram enviados para não sobrecarregar o chat.',
+    escuchado: '🎤 Entendi: «{texto}»',
+    sinDictado:
+      'Não consigo transcrever notas de voz: configure o ditado em WolfCore Dev › IA › Voz.',
+    dictadoSoloNube:
+      'O ditado do WolfCore Dev é local e não entende as notas de voz do Telegram. Para usá-las, escolha um provedor em IA › Voz.',
+    notaLarga: 'A nota de voz é longa demais: no máximo {segundos} segundos.',
+    audioVacio: 'Não entendi nada na nota de voz.',
+    sinVision:
+      'O modelo escolhido para o bot não aceita imagens. Escolha um com visão no WolfCore Dev.',
+    fotoInvalida: 'Não consegui usar essa foto (é grande demais ou não é uma imagem).',
+    preguntaFoto: 'O que esta imagem mostra e o que significa no WolfCore Dev?',
   },
   fr: {
     solicitudRecibida:
@@ -178,6 +210,18 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: 'Avec plaisir !',
     despedida: 'À bientôt !',
     avisosOmitidos: '{n} alertes de plus n’ont pas été envoyées pour ne pas saturer le chat.',
+    escuchado: '🎤 J’ai compris : « {texto} »',
+    sinDictado:
+      'Je ne peux pas transcrire les notes vocales : configurez la dictée dans WolfCore Dev › IA › Voix.',
+    dictadoSoloNube:
+      'La dictée de WolfCore Dev est locale et ne comprend pas les notes vocales Telegram. Pour les utiliser, choisissez un fournisseur dans IA › Voix.',
+    notaLarga: 'La note vocale est trop longue : {segundos} secondes au maximum.',
+    audioVacio: 'Je n’ai rien compris dans la note vocale.',
+    sinVision:
+      'Le modèle choisi pour le bot n’accepte pas les images. Choisissez-en un avec vision dans WolfCore Dev.',
+    fotoInvalida:
+      'Je n’ai pas pu utiliser cette photo (trop volumineuse ou ce n’est pas une image).',
+    preguntaFoto: 'Que montre cette image et que signifie-t-elle dans WolfCore Dev ?',
   },
   de: {
     solicitudRecibida:
@@ -224,6 +268,17 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: 'Gern geschehen!',
     despedida: 'Bis später!',
     avisosOmitidos: '{n} weitere Hinweise wurden nicht gesendet, um den Chat nicht zu überfluten.',
+    escuchado: '🎤 Verstanden: „{texto}“',
+    sinDictado:
+      'Ich kann keine Sprachnachrichten transkribieren: Richten Sie das Diktat in WolfCore Dev › KI › Stimme ein.',
+    dictadoSoloNube:
+      'Das Diktat von WolfCore Dev ist lokal und versteht keine Telegram-Sprachnachrichten. Wählen Sie dafür einen Anbieter in KI › Stimme.',
+    notaLarga: 'Die Sprachnachricht ist zu lang: höchstens {segundos} Sekunden.',
+    audioVacio: 'Ich habe in der Sprachnachricht nichts verstanden.',
+    sinVision:
+      'Das für den Bot gewählte Modell akzeptiert keine Bilder. Wählen Sie in WolfCore Dev eines mit Bildverständnis.',
+    fotoInvalida: 'Ich konnte dieses Foto nicht verwenden (zu groß oder kein Bild).',
+    preguntaFoto: 'Was zeigt dieses Bild und was bedeutet es in WolfCore Dev?',
   },
   it: {
     solicitudRecibida:
@@ -267,6 +322,17 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: 'Prego!',
     despedida: 'A presto!',
     avisosOmitidos: 'Altri {n} avvisi non sono stati inviati per non saturare la chat.',
+    escuchado: '🎤 Ho capito: «{texto}»',
+    sinDictado:
+      'Non posso trascrivere i messaggi vocali: configuri la dettatura in WolfCore Dev › IA › Voce.',
+    dictadoSoloNube:
+      'La dettatura di WolfCore Dev è locale e non capisce i messaggi vocali di Telegram. Per usarli, scelga un fornitore in IA › Voce.',
+    notaLarga: 'Il messaggio vocale è troppo lungo: al massimo {segundos} secondi.',
+    audioVacio: 'Non ho capito nulla nel messaggio vocale.',
+    sinVision:
+      'Il modello scelto per il bot non accetta immagini. Ne scelga uno con visione in WolfCore Dev.',
+    fotoInvalida: 'Non ho potuto usare questa foto (troppo grande o non è un’immagine).',
+    preguntaFoto: 'Che cosa mostra questa immagine e che cosa significa in WolfCore Dev?',
   },
   ru: {
     solicitudRecibida:
@@ -309,6 +375,17 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: 'Пожалуйста!',
     despedida: 'До встречи!',
     avisosOmitidos: 'Ещё {n} уведомлений не отправлено, чтобы не перегружать чат.',
+    escuchado: '🎤 Я понял: «{texto}»',
+    sinDictado:
+      'Я не могу распознавать голосовые сообщения: настройте диктовку в WolfCore Dev › ИИ › Голос.',
+    dictadoSoloNube:
+      'Диктовка WolfCore Dev работает локально и не понимает голосовые сообщения Telegram. Чтобы их использовать, выберите провайдера в ИИ › Голос.',
+    notaLarga: 'Голосовое сообщение слишком длинное: не более {segundos} с.',
+    audioVacio: 'Я ничего не разобрал в голосовом сообщении.',
+    sinVision:
+      'Модель, выбранная для бота, не принимает изображения. Выберите в WolfCore Dev модель со зрением.',
+    fotoInvalida: 'Не удалось использовать это фото (слишком большое или не изображение).',
+    preguntaFoto: 'Что показывает это изображение и что оно значит в WolfCore Dev?',
   },
   zh: {
     solicitudRecibida:
@@ -350,6 +427,15 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: '不客气！',
     despedida: '回头见！',
     avisosOmitidos: '另有 {n} 条通知为避免刷屏而未发送。',
+    escuchado: '🎤 我听到的是：「{texto}」',
+    sinDictado: '我无法转写语音消息：请在 WolfCore Dev › AI › 语音 中设置听写。',
+    dictadoSoloNube:
+      'WolfCore Dev 的听写在本机运行，无法理解 Telegram 语音消息。如需使用，请在 AI › 语音 中选择提供商。',
+    notaLarga: '语音消息太长：最多 {segundos} 秒。',
+    audioVacio: '我没有听懂这条语音消息。',
+    sinVision: '为机器人选择的模型不支持图片。请在 WolfCore Dev 中选择具备视觉能力的模型。',
+    fotoInvalida: '无法使用这张照片（太大或不是图片）。',
+    preguntaFoto: '这张图片显示了什么？它在 WolfCore Dev 中意味着什么？',
   },
   ja: {
     solicitudRecibida:
@@ -393,6 +479,17 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: 'どういたしまして！',
     despedida: 'またね！',
     avisosOmitidos: 'チャットがあふれないよう、さらに {n} 件の通知は送信しませんでした。',
+    escuchado: '🎤 聞き取った内容：「{texto}」',
+    sinDictado:
+      'ボイスメッセージを文字起こしできません。WolfCore Dev › AI › 音声で音声入力を設定してください。',
+    dictadoSoloNube:
+      'WolfCore Dev の音声入力はローカル処理のため、Telegram のボイスメッセージを扱えません。使うには AI › 音声でプロバイダーを選んでください。',
+    notaLarga: 'ボイスメッセージが長すぎます（最大 {segundos} 秒）。',
+    audioVacio: 'ボイスメッセージから何も聞き取れませんでした。',
+    sinVision:
+      'ボット用に選んだモデルは画像を扱えません。WolfCore Dev でビジョン対応のモデルを選んでください。',
+    fotoInvalida: 'この写真は使えませんでした（大きすぎるか、画像ではありません）。',
+    preguntaFoto: 'この画像には何が写っていて、WolfCore Dev では何を意味しますか？',
   },
   ko: {
     solicitudRecibida:
@@ -436,6 +533,17 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: '천만에요!',
     despedida: '다음에 봬요!',
     avisosOmitidos: '채팅이 넘치지 않도록 알림 {n}건은 보내지 않았습니다.',
+    escuchado: '🎤 이렇게 들었습니다: 「{texto}」',
+    sinDictado:
+      '음성 메시지를 변환할 수 없습니다. WolfCore Dev › AI › 음성에서 받아쓰기를 설정하십시오.',
+    dictadoSoloNube:
+      'WolfCore Dev의 받아쓰기는 로컬에서 동작하여 Telegram 음성 메시지를 이해하지 못합니다. 사용하려면 AI › 음성에서 공급자를 선택하십시오.',
+    notaLarga: '음성 메시지가 너무 깁니다(최대 {segundos}초).',
+    audioVacio: '음성 메시지에서 아무것도 알아듣지 못했습니다.',
+    sinVision:
+      '봇에 선택한 모델은 이미지를 받지 않습니다. WolfCore Dev에서 비전 모델을 선택하십시오.',
+    fotoInvalida: '이 사진은 사용할 수 없습니다(너무 크거나 이미지가 아님).',
+    preguntaFoto: '이 이미지는 무엇을 보여 주며 WolfCore Dev에서 무엇을 의미합니까?',
   },
   hi: {
     solicitudRecibida:
@@ -477,6 +585,15 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: 'आपका स्वागत है!',
     despedida: 'फिर मिलेंगे!',
     avisosOmitidos: 'चैट को भरने से बचाने के लिए {n} और सूचनाएँ नहीं भेजी गईं।',
+    escuchado: '🎤 मैंने समझा: «{texto}»',
+    sinDictado: 'मैं वॉइस संदेशों को लिखित रूप नहीं दे सकता: WolfCore Dev › AI › आवाज़ में बोलकर लिखना सेट करें।',
+    dictadoSoloNube:
+      'WolfCore Dev का बोलकर लिखना स्थानीय है और Telegram के वॉइस संदेश नहीं समझता। उनके लिए AI › आवाज़ में प्रदाता चुनें।',
+    notaLarga: 'वॉइस संदेश बहुत लंबा है: अधिकतम {segundos} सेकंड।',
+    audioVacio: 'वॉइस संदेश में मुझे कुछ समझ नहीं आया।',
+    sinVision: 'बॉट के लिए चुना गया मॉडल छवियाँ स्वीकार नहीं करता। WolfCore Dev में दृष्टि वाला मॉडल चुनें।',
+    fotoInvalida: 'मैं वह फ़ोटो इस्तेमाल नहीं कर सका (बहुत बड़ी है या छवि नहीं है)।',
+    preguntaFoto: 'यह छवि क्या दिखाती है और WolfCore Dev में इसका क्या अर्थ है?',
   },
   tr: {
     solicitudRecibida:
@@ -521,6 +638,17 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: 'Rica ederim!',
     despedida: 'Görüşürüz!',
     avisosOmitidos: 'Sohbeti doldurmamak için {n} bildirim daha gönderilmedi.',
+    escuchado: '🎤 Anladığım: «{texto}»',
+    sinDictado:
+      'Sesli mesajları yazıya dökemiyorum: WolfCore Dev › Yapay Zekâ › Ses’te dikteyi ayarlayın.',
+    dictadoSoloNube:
+      'WolfCore Dev’in diktesi yereldir ve Telegram sesli mesajlarını anlamaz. Kullanmak için Yapay Zekâ › Ses’te bir sağlayıcı seçin.',
+    notaLarga: 'Sesli mesaj çok uzun: en fazla {segundos} saniye.',
+    audioVacio: 'Sesli mesajda hiçbir şey anlayamadım.',
+    sinVision:
+      'Bot için seçilen model görsel kabul etmiyor. WolfCore Dev’de görme yeteneği olan bir model seçin.',
+    fotoInvalida: 'Bu fotoğrafı kullanamadım (çok büyük ya da görsel değil).',
+    preguntaFoto: 'Bu görsel neyi gösteriyor ve WolfCore Dev’de ne anlama geliyor?',
   },
   id: {
     solicitudRecibida:
@@ -566,6 +694,17 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: 'Sama-sama!',
     despedida: 'Sampai jumpa!',
     avisosOmitidos: '{n} pemberitahuan lagi tidak dikirim agar obrolan tidak penuh.',
+    escuchado: '🎤 Saya menangkap: «{texto}»',
+    sinDictado:
+      'Saya tidak bisa mentranskripsikan pesan suara: atur dikte di WolfCore Dev › AI › Suara.',
+    dictadoSoloNube:
+      'Dikte WolfCore Dev bersifat lokal dan tidak memahami pesan suara Telegram. Untuk memakainya, pilih penyedia di AI › Suara.',
+    notaLarga: 'Pesan suara terlalu panjang: paling lama {segundos} detik.',
+    audioVacio: 'Saya tidak memahami apa pun dari pesan suara.',
+    sinVision:
+      'Model yang dipilih untuk bot tidak menerima gambar. Pilih model dengan penglihatan di WolfCore Dev.',
+    fotoInvalida: 'Saya tidak bisa memakai foto itu (terlalu besar atau bukan gambar).',
+    preguntaFoto: 'Apa yang ditunjukkan gambar ini dan apa artinya di WolfCore Dev?',
   },
   pl: {
     solicitudRecibida:
@@ -610,6 +749,17 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: 'Nie ma za co!',
     despedida: 'Do zobaczenia!',
     avisosOmitidos: 'Nie wysłano jeszcze {n} powiadomień, aby nie zaśmiecać czatu.',
+    escuchado: '🎤 Zrozumiałem: „{texto}”',
+    sinDictado:
+      'Nie mogę przepisywać wiadomości głosowych: skonfiguruj dyktowanie w WolfCore Dev › AI › Głos.',
+    dictadoSoloNube:
+      'Dyktowanie w WolfCore Dev działa lokalnie i nie rozumie wiadomości głosowych Telegram. Aby ich używać, wybierz dostawcę w AI › Głos.',
+    notaLarga: 'Wiadomość głosowa jest za długa: maksymalnie {segundos} s.',
+    audioVacio: 'Nic nie zrozumiałem w wiadomości głosowej.',
+    sinVision:
+      'Model wybrany dla bota nie przyjmuje obrazów. Wybierz w WolfCore Dev model z rozpoznawaniem obrazu.',
+    fotoInvalida: 'Nie mogłem użyć tego zdjęcia (jest za duże albo nie jest obrazem).',
+    preguntaFoto: 'Co przedstawia ten obraz i co oznacza w WolfCore Dev?',
   },
   nl: {
     solicitudRecibida:
@@ -653,6 +803,17 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: 'Graag gedaan!',
     despedida: 'Tot later!',
     avisosOmitidos: 'Nog {n} meldingen zijn niet verstuurd om de chat niet te overspoelen.',
+    escuchado: '🎤 Ik verstond: „{texto}”',
+    sinDictado:
+      'Ik kan geen spraakberichten uitschrijven: stel dicteren in via WolfCore Dev › AI › Spraak.',
+    dictadoSoloNube:
+      'Dicteren in WolfCore Dev is lokaal en begrijpt geen Telegram-spraakberichten. Kies daarvoor een aanbieder in AI › Spraak.',
+    notaLarga: 'Het spraakbericht is te lang: hoogstens {segundos} seconden.',
+    audioVacio: 'Ik heb niets verstaan in het spraakbericht.',
+    sinVision:
+      'Het model dat voor de bot is gekozen accepteert geen afbeeldingen. Kies er een met beeldherkenning in WolfCore Dev.',
+    fotoInvalida: 'Ik kon die foto niet gebruiken (te groot of geen afbeelding).',
+    preguntaFoto: 'Wat toont deze afbeelding en wat betekent het in WolfCore Dev?',
   },
   uk: {
     solicitudRecibida:
@@ -694,6 +855,17 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     gracias: 'Будь ласка!',
     despedida: 'До зустрічі!',
     avisosOmitidos: 'Ще {n} сповіщень не надіслано, щоб не засмічувати чат.',
+    escuchado: '🎤 Я зрозумів: «{texto}»',
+    sinDictado:
+      'Я не можу розпізнавати голосові повідомлення: налаштуйте диктування у WolfCore Dev › ШІ › Голос.',
+    dictadoSoloNube:
+      'Диктування WolfCore Dev працює локально й не розуміє голосових повідомлень Telegram. Щоб їх використовувати, виберіть провайдера в ШІ › Голос.',
+    notaLarga: 'Голосове повідомлення задовге: щонайбільше {segundos} с.',
+    audioVacio: 'Я нічого не розібрав у голосовому повідомленні.',
+    sinVision:
+      'Модель, вибрана для бота, не приймає зображення. Виберіть у WolfCore Dev модель із зором.',
+    fotoInvalida: 'Не вдалося використати це фото (завелике або не зображення).',
+    preguntaFoto: 'Що показує це зображення і що воно означає у WolfCore Dev?',
   },
 };
 

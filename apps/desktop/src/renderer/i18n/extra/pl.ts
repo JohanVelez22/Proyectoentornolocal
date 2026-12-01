@@ -202,6 +202,20 @@ export const plExtra: TextosParciales = {
         'Model nie zwrócił odpowiedzi. Proszę spróbować ponownie lub wybrać inny model.',
       'chat.combo_sin_opciones':
         'Żaden dostawca z kombinacji nie może być teraz użyty (brakuje klucza lub modelu).',
+      'voz.sin_via': 'Dyktowanie jest wyłączone. Włącz je w AI › Głos.',
+      'voz.audio_invalido': 'Nagrany dźwięk jest nieprawidłowy. Spróbuj ponownie.',
+      'voz.audio_largo': 'Nagranie trwa dłużej niż {segundos} s.',
+      'voz.sin_texto': 'W nagraniu nic nie zrozumiano.',
+      'voz.formato_local':
+        'Lokalna transkrypcja nie obsługuje tego formatu dźwięku: wybierz dostawcę w AI › Głos.',
+      'voz.nube_sin_aceptar': 'Zaakceptuj w AI › Głos, że dźwięk opuszcza komputer.',
+      'voz.nube_sin_confirmar':
+        'Przed zapisaniem potwierdź, że rozumiesz, iż dźwięk opuszcza komputer.',
+      'voz.sin_modelo': 'Podaj model transkrypcji w AI › Głos.',
+      'voz.proveedor_sin_audio': 'Ten dostawca nie oferuje transkrypcji dźwięku.',
+      'voz.argumento_invalido': 'Nieprawidłowa wartość w ustawieniach głosu: {campo}.',
+      'voz.ocupado': 'Trwa już przepisywanie dyktowania: poczekaj, aż się skończy.',
+      'telegram.archivo_grande': 'Plik z Telegrama jest zbyt duży.',
       'chat.sin_confirmar':
         'Proszę potwierdzić akcję w oknie dialogowym, zanim przejdą Państwo dalej.',
       'telegram.token_invalido':
@@ -5181,10 +5195,10 @@ export const plExtra: TextosParciales = {
     adjuntar: 'Dołącz obraz',
     sinVision:
       'Ten model nie obsługuje obrazów. Aby dołączyć obrazy, wybierz model z etykietą «wizja».',
-    imagenTipo: 'Akceptowane są tylko obrazy PNG, JPEG lub WebP.',
+    imagenTipo: 'Akceptowane są tylko obrazy PNG, JPEG, WebP lub GIF.',
     imagenTamano: 'Obraz jest większy niż {mb} MB.',
     imagenMaximo: 'W jednej wiadomości można dołączyć maksymalnie {n} obrazów.',
-    imagenesMax: 'Do {n} obrazów po {mb} (PNG, JPEG lub WebP).',
+    imagenesMax: 'Do {n} obrazów po {mb} (PNG, JPEG, WebP lub GIF).',
     imagenesEnviadas: 'Wysłane obrazy: {n} (nie są zapisywane w historii).',
     quitarImagen: 'Usuń obraz',
     secretosTitulo: 'Twoja wiadomość zdaje się zawierać klucze lub sekrety',
@@ -5407,5 +5421,96 @@ export const plExtra: TextosParciales = {
     registroCopiado: 'Skopiowano dziennik.',
     registroPausado: (n: number) => `Wstrzymano: ${n} nowych wierszy czeka.`,
     registroTope: (n: number) => `Wyświetlane jest co najwyżej ostatnie ${n} wierszy.`,
+  },
+  multimedia: {
+    pestana: 'Głos',
+    adjuntar: 'Dołącz obraz',
+    sinVision:
+      'Ten model nie przyjmuje obrazów: wybierz model z rozpoznawaniem obrazu (etykieta „wizja”).',
+    imagenesSinVision:
+      'Wybrany model nie przyjmuje obrazów: wybierz model z rozpoznawaniem obrazu albo usuń obrazy, aby zapytać.',
+    imagenTipo: 'Ten plik nie jest obrazem PNG, JPEG, WebP ani GIF.',
+    imagenTamano: 'Obraz jest większy niż {mb} MB.',
+    imagenMaximo: 'Do {n} obrazów na wiadomość.',
+    quitarImagen: 'Usuń obraz',
+    imagenAdjunta: 'Dołączony obraz',
+    preguntaImagen: 'Co przedstawia ten obraz i co oznacza w WolfCore Dev?',
+    dictar: 'Dyktuj przez mikrofon',
+    dictadoParar: 'Zatrzymaj i przepisz',
+    dictadoCancelar: 'Anuluj dyktowanie',
+    grabando: 'Nagrywanie',
+    transcribiendo: 'Przepisywanie…',
+    muyCorto: 'Nagranie było zbyt krótkie.',
+    sinMicrofono:
+      'Nie można użyć mikrofonu. Sprawdź, czy jest podłączony i czy Windows pozwala aplikacjom klasycznym z niego korzystać.',
+    configurarVoz: 'Skonfiguruj w AI › Głos',
+    motivos: {
+      desactivado: 'Dyktowanie jest wyłączone w AI › Głos.',
+      sinMotor:
+        'Brakuje lokalnego programu do transkrypcji: zainstaluj go w Narzędzia › Mowa na tekst albo wybierz dostawcę w AI › Głos.',
+      sinModeloLocal: 'Brakuje modelu transkrypcji: zainstaluj go w Narzędzia › Mowa na tekst.',
+      sinProveedor: 'Wybierz w AI › Głos dostawcę, który przepisuje.',
+      proveedorSinAudio: 'Wybrany dostawca nie oferuje transkrypcji dźwięku.',
+      sinModelo: 'Podaj w AI › Głos model transkrypcji dostawcy.',
+      sinClave: 'Wybrany dostawca nie ma zapisanego klucza: dodaj go w AI › Chmura.',
+      nubeSinAceptar:
+        'Zaakceptuj w AI › Głos, że dźwięk opuszcza komputer i trafia do tego dostawcy.',
+      desconocido: 'Nie udało się sprawdzić dyktowania.',
+    },
+    leer: 'Czytaj na głos',
+    pausar: 'Wstrzymaj',
+    seguir: 'Wznów',
+    parar: 'Zatrzymaj',
+    bloqueCodigo: 'Blok kodu',
+    ajustes: {
+      titulo: 'Głos',
+      intro:
+        'Dyktuj pytania do Zen-Pas i do Czatu oraz słuchaj odpowiedzi. Dźwięk nigdy nie jest zapisywany.',
+      dictadoTitulo: 'Dyktowanie',
+      dictadoIntro:
+        'Jak to, co mówisz do mikrofonu, zmienia się w tekst (także wiadomości głosowe bota Telegram).',
+      viaLocal: 'Na tym komputerze',
+      viaProveedor: 'Przez dostawcę',
+      viaNinguna: 'Wyłączone',
+      localExplica:
+        'whisper.cpp przepisuje na Twoim komputerze: dźwięk go nie opuszcza. Wiadomości głosowe Telegram (Opus) wymagają dostawcy.',
+      faltaMotor:
+        'Brakuje programu do transkrypcji (whisper.cpp). Instaluje się go, z oficjalną sumą kontrolną, w Narzędzia › Mowa na tekst.',
+      faltaModelo: 'Brakuje modelu transkrypcji. Zainstaluj go w Narzędzia › Mowa na tekst.',
+      abrirVozATexto: 'Otwórz Mowa na tekst',
+      modeloLocal: 'Model',
+      automatico: 'Automatycznie (najlepszy zainstalowany)',
+      proveedorExplica:
+        'Dostawca z AI › Chmura, który przepisuje dźwięk (OpenAI, Groq lub inny zgodny). Jeśli jego adres nie jest na tym komputerze, dźwięk go opuszcza.',
+      sinProveedores:
+        'Żaden dostawca nie przepisuje dźwięku. Dodaj w AI › Chmura dostawcę typu OpenAI lub zgodnego (np. Groq).',
+      proveedor: 'Dostawca',
+      modelo: 'Model transkrypcji',
+      modeloEjemplo: 'np. whisper-1',
+      nube: 'chmura',
+      enEsteEquipo: 'na tym komputerze',
+      avisoNube: 'Z {proveedor} dyktowany dźwięk opuszcza komputer i trafia do tej usługi.',
+      aceptoNube: 'Rozumiem, że dźwięk opuszcza mój komputer',
+      coste:
+        'Jeśli dostawca pobiera opłatę za transkrypcję, każde dyktowanie pojawia się w AI › Użycie jako „brak ceny”: tabela aplikacji nie ma cen za minutę dźwięku.',
+      idioma: 'Język dyktowania',
+      idiomaApp: 'Język aplikacji ({idioma})',
+      idiomaAuto: 'Wykryj',
+      listo: 'Gotowe do dyktowania z {quien}.',
+      guardar: 'Zapisz',
+      guardado: 'Ustawienia głosu zapisane',
+      sinGuardar: 'Są niezapisane zmiany.',
+      lecturaTitulo: 'Czytanie na głos',
+      lecturaIntro:
+        'Odpowiedzi są czytane głosami Windows, bez połączenia. Bloki kodu nie są czytane.',
+      lecturaAuto: 'Czytaj odpowiedzi automatycznie (Zen-Pas i Czat)',
+      voz: 'Głos',
+      vozAutomatica: 'Automatyczny (dla języka aplikacji)',
+      probar: 'Wypróbuj głos',
+      muestra: 'Cześć, jestem Zen-Pas. Tak będą brzmieć odpowiedzi.',
+      sinVoces:
+        'Windows nie ma głosów dla tego języka: zostanie użyty domyślny. Głosy dodasz w Ustawienia › Czas i język › Mowa.',
+      sinSintesis: 'Ten komputer nie oferuje syntezy mowy.',
+    },
   },
 };

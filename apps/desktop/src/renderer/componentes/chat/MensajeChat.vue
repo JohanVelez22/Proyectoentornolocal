@@ -6,6 +6,7 @@ import { api } from '../../api';
 import { textos } from '../../i18n';
 import { separarRazonamiento } from '../../utilidades/chatMarkdown';
 import MarkdownChat from './MarkdownChat';
+import BotonLeer from '../BotonLeer.vue';
 
 /**
  * Un mensaje del Chat: lo de la persona va como texto y lo del modelo como Markdown dibujado sin
@@ -25,6 +26,8 @@ const props = defineProps<{
   reintentable?: boolean | undefined;
   /** Respondió el respaldo de un combo. */
   respaldo?: boolean | undefined;
+  /** G4: id para «Leer en voz alta» (solo las respuestas del modelo). */
+  idLectura?: string | undefined;
 }>();
 const emit = defineEmits<{ reintentar: [] }>();
 
@@ -90,6 +93,12 @@ onBeforeUnmount(() => {
         <NIcon :component="copiado ? Checkmark : CopyOutline" />
         <span>{{ copiado ? t.copiado : t.copiar }}</span>
       </button>
+      <BotonLeer
+        v-if="rol === 'asistente' && idLectura && partes.respuesta"
+        :id="idLectura"
+        :texto="partes.respuesta"
+        con-texto
+      />
       <button
         v-if="reintentable"
         type="button"

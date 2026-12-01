@@ -385,6 +385,8 @@ import type {
   ProgresoVelocidad,
   EstadoActualizador,
   EstadoLobo,
+  EstadoDictado,
+  ConfigDictado,
   EstadoChat,
   ComboChat,
   LocalChat,
@@ -401,6 +403,7 @@ import type {
   RutaLobo,
 } from '@pel/core';
 export type { EstadoLobo, ResultadoLobo, FuenteLobo, RutaLobo };
+export type { EstadoDictado, ConfigDictado };
 export type {
   ComboChat,
   LocalChat,
@@ -1512,6 +1515,8 @@ export interface ApiEntorno {
       idioma: string;
       /** Solo con `proveedorId: null`: el modelo local elegido (se comprueba contra lo instalado). */
       modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string };
+      /** G4: capturas o fotos (solo con un modelo con visión; nunca se guardan). */
+      imagenes?: { tipo: 'image/png' | 'image/jpeg' | 'image/webp'; base64: string }[];
     }): Promise<ResultadoLobo>;
     cancelar(id: string): Promise<void>;
   };
@@ -1547,6 +1552,30 @@ export interface ApiEntorno {
       id: string,
       etiquetas: Omit<EtiquetasExportacion, 'fecha'>,
     ): Promise<{ guardado: boolean }>;
+  };
+  /**
+   * Dictado por voz (G4): whisper.cpp local (catálogo con huella) o un proveedor con
+   * `/audio/transcriptions`. El audio nunca se guarda; la clave nunca pasa por la ventana.
+   */
+  dictado: {
+    /** La vía elegida, lo instalado, los proveedores que transcriben y si se puede dictar ahora. */
+    estado(): Promise<EstadoDictado>;
+    /**
+     * Guarda la vía. Con un proveedor fuera de este equipo exige `confirmadoNube: true` (el audio
+     * sale del equipo).
+     */
+    guardar(
+      config: Pick<ConfigDictado, 'via' | 'modeloLocal' | 'proveedorId' | 'modelo' | 'idioma'>,
+      confirmadoNube?: boolean,
+    ): Promise<ConfigDictado>;
+    /** Transcribe un dictado: WAV de 16 kHz mono de 2 min como mucho. Uno a la vez. */
+    transcribir(peticion: {
+      audio: Uint8Array;
+      origen: 'zenpas' | 'chat';
+      /** Idioma de la interfaz (dos letras). */
+      idioma: string;
+    }): Promise<{ texto: string; via: 'local' | 'proveedor' }>;
+    cancelar(): Promise<void>;
   };
   ia: {
     modelos(): Promise<ModeloOllama[]>;
@@ -3257,6 +3286,10 @@ export const RUTAS_IPC = [
   'chat.aceptarNube',
   'chat.revocarNube',
   'chat.exportar',
+  'dictado.estado',
+  'dictado.guardar',
+  'dictado.transcribir',
+  'dictado.cancelar',
   'agentes.estado',
   'agentes.version',
   'agentes.instalar',

@@ -47,4 +47,28 @@ describe('instalarPermisosPrincipal', () => {
     expect(consulta({}, 'media', 'app://x', {})).toBe(false);
     expect(consulta({}, 'clipboard-read', 'app://x', {})).toBe(true);
   });
+
+  it('G4: con `urlPropia`, el micrófono solo para páginas de la propia app', () => {
+    let peticion!: Parameters<SesionPermisosPrincipal['setPermissionRequestHandler']>[0];
+    let consulta!: Parameters<SesionPermisosPrincipal['setPermissionCheckHandler']>[0];
+    instalarPermisosPrincipal(
+      {
+        setPermissionRequestHandler: (fn) => (peticion = fn),
+        setPermissionCheckHandler: (fn) => (consulta = fn),
+      },
+      (url) => url.startsWith('file:///'),
+    );
+    const pedir = (detalles: unknown): boolean => {
+      let r: boolean | undefined;
+      peticion({}, 'media', (c) => (r = c), detalles);
+      return r!;
+    };
+    expect(pedir({ mediaTypes: ['audio'], requestingUrl: 'file:///app/index.html' })).toBe(true);
+    expect(pedir({ mediaTypes: ['audio'], requestingUrl: 'https://ajena.example/' })).toBe(false);
+    expect(pedir({ mediaTypes: ['audio'] })).toBe(false);
+    expect(consulta({}, 'media', 'file:///', { mediaType: 'audio' })).toBe(true);
+    expect(consulta({}, 'media', 'https://ajena.example', { mediaType: 'audio' })).toBe(false);
+    // El resto de permisos no depende del origen.
+    expect(consulta({}, 'clipboard-read', 'https://ajena.example', {})).toBe(true);
+  });
 });

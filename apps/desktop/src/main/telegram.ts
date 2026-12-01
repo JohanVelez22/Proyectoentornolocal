@@ -1,6 +1,8 @@
 import {
   ErrorWolf,
+  MAX_SEGUNDOS_NOTA_VOZ,
   esClaveCorta,
+  esErrorWolf,
   quitarClave,
   ServicioTelegram,
   type AsistenteLobo,
@@ -8,6 +10,7 @@ import {
   type IdiomaUi,
   type Nucleo,
   type ServiciosTelegram,
+  type ServicioDictado,
 } from '@pel/core';
 import { textoAviso } from '../shared/textosAvisos';
 import { textosTelegram } from '../shared/textosTelegram';
@@ -19,6 +22,8 @@ export interface DepsTelegramMain {
   /** El asistente (Zen-Pas): sus reglas, su guardia de secretos y su aviso de nube. */
   lobo: () => AsistenteLobo;
   idioma: () => IdiomaUi | null;
+  /** G4: el dictado por voz (las notas de voz se transcriben con la misma vía que el micrófono). */
+  dictado?: () => ServicioDictado;
   /** Solo las pruebas lo sustituyen. */
   fetch?: FetchTelegram;
   ahora?: () => number;
@@ -74,6 +79,7 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
           confirmadoNube: o.confirmadoNube,
           idioma: d.idioma() ?? 'es',
           origen: 'telegram',
+          ...(o.imagenes?.length ? { imagenes: o.imagenes } : {}),
         },
         clave,
         o.senal,
@@ -90,6 +96,44 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
         texto: clave ? quitarClave(r.texto, clave) : r.texto,
       };
     },
+    ...(d.dictado
+      ? {
+          transcribir: async (audio: Uint8Array, senal: AbortSignal) => {
+            const voz = d.dictado!;
+            const leidas: string[] = [];
+            try {
+              const r = await voz().transcribir(audio, {
+                formato: 'ogg',
+                idiomaApp: d.idioma() ?? 'es',
+                origen: 'telegram',
+                maxSegundos: MAX_SEGUNDOS_NOTA_VOZ,
+                senal,
+                // La clave sale del almacén (nunca de Telegram) y no vuelve en ningún texto.
+                clave: async (id) => {
+                  let k: string | null;
+                  try {
+                    k = await secretos.leer(`ia:${id}`);
+                  } catch {
+                    throw new ErrorWolf(
+                      'ia.clave_ilegible',
+                      'No se pudo leer la clave del proveedor.',
+                    );
+                  }
+                  if (k) leidas.push(k);
+                  return k;
+                },
+              });
+              return leidas.reduce((t, k) => (esClaveCorta(k) ? t : quitarClave(t, k)), r.texto);
+            } catch (e) {
+              // Ni la clave ni el texto del proveedor: solo el código del error.
+              throw new ErrorWolf(
+                esErrorWolf(e) ? e.codigo : 'voz.sin_texto',
+                'No se pudo transcribir la nota de voz.',
+              );
+            }
+          },
+        }
+      : {}),
     textoAviso: (a) => {
       const t = textoAviso(d.idioma(), a);
       return { titulo: t.titulo, cuerpo: t.cuerpo };

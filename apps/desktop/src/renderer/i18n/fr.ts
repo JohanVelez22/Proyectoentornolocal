@@ -259,6 +259,20 @@ export const fr: Textos = {
         'Le modèle n’a renvoyé aucune réponse. Réessayez ou choisissez un autre modèle.',
       'chat.combo_sin_opciones':
         'Aucun fournisseur du combo n’est utilisable pour l’instant (clé ou modèle manquant).',
+      'voz.sin_via': 'La dictée vocale est désactivée. Activez-la dans IA › Voix.',
+      'voz.audio_invalido': 'L’audio enregistré n’est pas valide. Réessayez.',
+      'voz.audio_largo': 'L’audio dure plus de {segundos} secondes.',
+      'voz.sin_texto': 'Rien n’a pu être compris dans l’audio.',
+      'voz.formato_local':
+        'La transcription locale ne prend pas en charge ce format audio : choisissez un fournisseur dans IA › Voix.',
+      'voz.nube_sin_aceptar': 'Acceptez dans IA › Voix que l’audio quitte votre ordinateur.',
+      'voz.nube_sin_confirmar':
+        'Cochez que vous comprenez que l’audio quitte votre ordinateur avant d’enregistrer.',
+      'voz.sin_modelo': 'Indiquez le modèle de transcription dans IA › Voix.',
+      'voz.proveedor_sin_audio': 'Ce fournisseur ne propose pas la transcription audio.',
+      'voz.argumento_invalido': 'Valeur non valide dans les réglages de voix : {campo}.',
+      'voz.ocupado': 'Une dictée est déjà en cours de transcription : attendez qu’elle se termine.',
+      'telegram.archivo_grande': 'Le fichier Telegram est trop volumineux.',
       'chat.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
       'telegram.token_invalido':
         'Ce texte ne ressemble pas à un jeton Telegram. Il doit ressembler à 123456789:AAH… (fourni par @BotFather).',
@@ -10584,10 +10598,10 @@ export const fr: Textos = {
     adjuntar: 'Joindre une image',
     sinVision:
       'Ce modèle n’accepte pas les images. Choisissez-en un avec vision (étiquette « vision ») pour en joindre.',
-    imagenTipo: 'Seules les images PNG, JPEG ou WebP sont acceptées.',
+    imagenTipo: 'Seules les images PNG, JPEG, WebP ou GIF sont acceptées.',
     imagenTamano: 'L’image dépasse {mb} Mo.',
     imagenMaximo: 'Jusqu’à {n} images sont acceptées par message.',
-    imagenesMax: 'Jusqu’à {n} images de {mb} (PNG, JPEG ou WebP).',
+    imagenesMax: 'Jusqu’à {n} images de {mb} (PNG, JPEG, WebP ou GIF).',
     imagenesEnviadas: 'Images envoyées : {n} (non conservées dans l’historique).',
     quitarImagen: 'Retirer l’image',
     secretosTitulo: 'Votre message semble contenir des clés ou des secrets',
@@ -10711,5 +10725,99 @@ export const fr: Textos = {
     borrado: 'Historique effacé',
     exportado: 'Fichier CSV enregistré',
     errorLeer: "Impossible de lire l'historique d'utilisation de l'IA",
+  },
+  multimedia: {
+    pestana: 'Voix',
+    adjuntar: 'Joindre une image',
+    sinVision:
+      'Ce modèle n’accepte pas les images : choisissez-en un avec vision (étiquette « vision »).',
+    imagenesSinVision:
+      'Le modèle choisi n’accepte pas les images : choisissez-en un avec vision ou retirez-les pour poser la question.',
+    imagenTipo: 'Ce fichier n’est pas une image PNG, JPEG, WebP ou GIF.',
+    imagenTamano: 'L’image dépasse {mb} Mo.',
+    imagenMaximo: 'Jusqu’à {n} images par message.',
+    quitarImagen: 'Retirer l’image',
+    imagenAdjunta: 'Image jointe',
+    preguntaImagen: 'Que montre cette image et que signifie-t-elle dans WolfCore Dev ?',
+    dictar: 'Dicter au micro',
+    dictadoParar: 'Arrêter et transcrire',
+    dictadoCancelar: 'Annuler la dictée',
+    grabando: 'Enregistrement',
+    transcribiendo: 'Transcription…',
+    muyCorto: 'L’enregistrement est trop court.',
+    sinMicrofono:
+      'Impossible d’utiliser le micro. Vérifiez qu’il est branché et que Windows autorise les applications de bureau à l’utiliser.',
+    configurarVoz: 'Configurer dans IA › Voix',
+    motivos: {
+      desactivado: 'La dictée vocale est désactivée dans IA › Voix.',
+      sinMotor:
+        'Le programme de transcription locale manque : installez-le dans Outils › Voix en texte ou choisissez un fournisseur dans IA › Voix.',
+      sinModeloLocal:
+        'Un modèle de transcription manque : installez-le dans Outils › Voix en texte.',
+      sinProveedor: 'Choisissez dans IA › Voix le fournisseur qui transcrit.',
+      proveedorSinAudio: 'Le fournisseur choisi ne propose pas la transcription audio.',
+      sinModelo: 'Indiquez dans IA › Voix le modèle de transcription du fournisseur.',
+      sinClave: 'Le fournisseur choisi n’a pas de clé enregistrée : ajoutez-la dans IA › Cloud.',
+      nubeSinAceptar:
+        'Acceptez dans IA › Voix que l’audio quitte votre ordinateur vers ce fournisseur.',
+      desconocido: 'Impossible de vérifier la dictée vocale.',
+    },
+    leer: 'Lire à voix haute',
+    pausar: 'Pause',
+    seguir: 'Reprendre',
+    parar: 'Arrêter',
+    bloqueCodigo: 'Bloc de code',
+    ajustes: {
+      titulo: 'Voix',
+      intro:
+        'Dictez vos questions à Zen-Pas et au Chat, et écoutez les réponses. L’audio n’est jamais enregistré.',
+      dictadoTitulo: 'Dictée vocale',
+      dictadoIntro:
+        'Comment ce que vous dites au micro devient du texte (y compris les notes vocales du bot Telegram).',
+      viaLocal: 'Sur cet ordinateur',
+      viaProveedor: 'Avec un fournisseur',
+      viaNinguna: 'Désactivée',
+      localExplica:
+        'whisper.cpp transcrit sur votre ordinateur : l’audio ne le quitte pas. Les notes vocales Telegram (Opus) nécessitent un fournisseur.',
+      faltaMotor:
+        'Le programme de transcription (whisper.cpp) manque. Il s’installe, avec son empreinte officielle, dans Outils › Voix en texte.',
+      faltaModelo:
+        'Un modèle de transcription manque. Installez-en un dans Outils › Voix en texte.',
+      abrirVozATexto: 'Ouvrir Voix en texte',
+      modeloLocal: 'Modèle',
+      automatico: 'Automatique (le meilleur installé)',
+      proveedorExplica:
+        'Un fournisseur d’IA › Cloud qui transcrit l’audio (OpenAI, Groq ou un autre compatible). Si son adresse n’est pas sur cet ordinateur, l’audio le quitte.',
+      sinProveedores:
+        'Aucun fournisseur ne transcrit l’audio. Ajoutez-en un de type OpenAI ou compatible (par exemple Groq) dans IA › Cloud.',
+      proveedor: 'Fournisseur',
+      modelo: 'Modèle de transcription',
+      modeloEjemplo: 'ex. : whisper-1',
+      nube: 'cloud',
+      enEsteEquipo: 'sur cet ordinateur',
+      avisoNube:
+        'Avec {proveedor}, l’audio que vous dictez quitte votre ordinateur vers ce service.',
+      aceptoNube: 'Je comprends que l’audio quitte mon ordinateur',
+      coste:
+        'Si le fournisseur facture la transcription, chaque dictée apparaît dans IA › Utilisation comme « sans prix » : le tableau de l’app n’a pas de prix par minute d’audio.',
+      idioma: 'Langue de la dictée',
+      idiomaApp: 'Celle de l’app ({idioma})',
+      idiomaAuto: 'La détecter',
+      listo: 'Prêt à dicter avec {quien}.',
+      guardar: 'Enregistrer',
+      guardado: 'Réglages de voix enregistrés',
+      sinGuardar: 'Des modifications ne sont pas enregistrées.',
+      lecturaTitulo: 'Lecture à voix haute',
+      lecturaIntro:
+        'Les réponses sont lues avec les voix de Windows, hors ligne. Les blocs de code ne sont pas lus.',
+      lecturaAuto: 'Lire les réponses automatiquement (Zen-Pas et Chat)',
+      voz: 'Voix',
+      vozAutomatica: 'Automatique (celle de la langue de l’app)',
+      probar: 'Essayer la voix',
+      muestra: 'Bonjour, je suis Zen-Pas. Voici comment sonneront les réponses.',
+      sinVoces:
+        'Windows n’a pas de voix pour cette langue : la voix par défaut sera utilisée. Vous pouvez en ajouter dans Paramètres › Heure et langue › Voix.',
+      sinSintesis: 'Cet ordinateur ne propose pas de synthèse vocale.',
+    },
   },
 };

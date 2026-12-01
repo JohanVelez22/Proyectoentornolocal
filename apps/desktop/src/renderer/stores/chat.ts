@@ -19,7 +19,14 @@ import {
   usoDelModelo,
   type SeleccionModeloIa,
 } from '../utilidades/selectorModelo';
-import { TIPOS_IMAGEN_CHAT, MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT } from '@pel/core';
+import { MAX_IMAGENES_CHAT } from '@pel/core';
+import {
+  prepararImagen,
+  type ImagenAdjunta,
+  type MotivoImagen,
+} from '../utilidades/imagenesAdjuntas';
+
+export type { ImagenAdjunta };
 
 const almacenLocal = (): Storage | null => {
   try {
@@ -28,15 +35,6 @@ const almacenLocal = (): Storage | null => {
     return null;
   }
 };
-
-/** Una imagen adjunta a punto de enviarse (solo en memoria: nunca se guarda). */
-export interface ImagenAdjunta {
-  tipo: (typeof TIPOS_IMAGEN_CHAT)[number];
-  base64: string;
-  nombre: string;
-  /** Dirección `data:` para la miniatura. */
-  vista: string;
-}
 
 /** Lo que se está respondiendo ahora mismo. */
 export interface RespuestaViva {
@@ -379,31 +377,19 @@ export const useChat = defineStore('chat', () => {
 
   // ---- Imágenes ----
 
-  /** Adjunta una imagen elegida o pegada; devuelve el motivo si no se puede (clave de `textos.chat`). */
-  async function adjuntar(
-    archivo: File,
-  ): Promise<'sinVision' | 'tipo' | 'tamano' | 'maximo' | null> {
+  /**
+   * Adjunta una imagen elegida, pegada o arrastrada (tipo por su firma, reducida si hace falta);
+   * devuelve el motivo si no se puede.
+   */
+  async function adjuntar(archivo: File): Promise<MotivoImagen | null> {
     if (!admiteImagenes.value) return 'sinVision';
-    if (!(TIPOS_IMAGEN_CHAT as readonly string[]).includes(archivo.type)) return 'tipo';
-    if (archivo.size > MAX_BYTES_IMAGEN) return 'tamano';
     if (imagenes.value.length >= MAX_IMAGENES_CHAT) return 'maximo';
-    const vista = await new Promise<string>((resolver, rechazar) => {
-      const lector = new FileReader();
-      lector.onload = () => resolver(String(lector.result));
-      lector.onerror = () => rechazar(new Error('lectura'));
-      lector.readAsDataURL(archivo);
-    }).catch(() => '');
-    const m = /^data:([^;]+);base64,(.+)$/.exec(vista);
-    if (!m) return 'tipo';
-    imagenes.value = [
-      ...imagenes.value,
-      {
-        tipo: m[1] as ImagenAdjunta['tipo'],
-        base64: m[2]!,
-        nombre: archivo.name.slice(0, 80),
-        vista,
-      },
-    ];
+    const r = await prepararImagen(archivo);
+    if (typeof r === 'string') return r;
+    // Mientras se preparaba pudo llenarse o cambiar de modelo.
+    if (!admiteImagenes.value) return 'sinVision';
+    if (imagenes.value.length >= MAX_IMAGENES_CHAT) return 'maximo';
+    imagenes.value = [...imagenes.value, r];
     return null;
   }
 

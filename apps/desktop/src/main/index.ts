@@ -276,7 +276,7 @@ function crearVentana(rutas: Rutas, alLista: () => void): BrowserWindow {
   });
   v.setMenuBarVisibility(false);
   // Permisos de la página: el micrófono solo para audio (voz a texto), nunca cámara ni pantalla.
-  instalarPermisosPrincipal(v.webContents.session);
+  instalarPermisosPrincipal(v.webContents.session, urlPropia);
   // La ventana de presentación decide cuándo se muestra (cuando esta está lista y la animación acabó).
   v.once('ready-to-show', alLista);
   v.on('close', (e) => {
@@ -616,6 +616,7 @@ if (errorCarpetaDatos !== null) {
       secretos,
       lobo: () => (loboTelegram ??= n.crearLobo(manualEmbebido(), app.getVersion())),
       idioma: () => idioma,
+      dictado: () => n.dictado,
     });
     telegram = tg;
     n.eventos.on('aviso:nuevo', (a) => void tg.avisar(a).catch(() => undefined));

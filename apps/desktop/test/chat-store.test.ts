@@ -138,7 +138,13 @@ function montar(
   };
 }
 
-beforeEach(() => vi.restoreAllMocks());
+beforeEach(() => {
+  vi.restoreAllMocks();
+  // G4: las imágenes se decodifican antes de adjuntarlas (aquí, un mapa de 10×10).
+  vi.stubGlobal('createImageBitmap', () =>
+    Promise.resolve({ width: 10, height: 10, close: () => undefined }),
+  );
+});
 
 describe('Chat: guardia de secretos en la ventana', () => {
   it('con algo que parece una clave no envía y pide la decisión', async () => {
@@ -498,9 +504,13 @@ describe('Chat: respuesta en flujo', () => {
     const m = montar();
     await m.chat.cargarEstado();
     m.chat.elegirSeleccion({ tipo: 'local', motor: 'ollama', modelo: 'llava:7b' });
-    const f = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3])], 'a.png', {
-      type: 'image/png',
-    });
+    const f = new File(
+      [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])],
+      'a.png',
+      {
+        type: 'image/png',
+      },
+    );
     expect(await m.chat.adjuntar(f)).toBeNull();
     m.chat.borrador = 'mira';
     await m.chat.enviar();
@@ -525,9 +535,13 @@ describe('Chat: respuesta en flujo', () => {
     await m.chat.cargarEstado();
     m.chat.elegirSeleccion({ tipo: 'local', motor: 'ollama', modelo: 'llava:7b' });
     expect(m.chat.admiteImagenes).toBe(true);
-    const f = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3])], 'a.png', {
-      type: 'image/png',
-    });
+    const f = new File(
+      [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])],
+      'a.png',
+      {
+        type: 'image/png',
+      },
+    );
     expect(await m.chat.adjuntar(f)).toBeNull();
     expect(m.chat.imagenes).toHaveLength(1);
     m.chat.elegirSeleccion({ tipo: 'local', motor: 'ollama', modelo: 'llama3.2' });
@@ -536,7 +550,17 @@ describe('Chat: respuesta en flujo', () => {
 });
 
 describe('Chat: imágenes', () => {
-  const png = (n = 8): File => new File([new Uint8Array(n)], 'foto.png', { type: 'image/png' });
+  // G4: el tipo sale de la firma de los bytes; la imagen se decodifica (aquí, un mapa de 10×10).
+  const FIRMA_PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  const png = (n = 8): File =>
+    new File([new Uint8Array([...FIRMA_PNG, ...new Array<number>(n).fill(0)])], 'foto.png', {
+      type: 'image/png',
+    });
+  beforeEach(() => {
+    vi.stubGlobal('createImageBitmap', () =>
+      Promise.resolve({ width: 10, height: 10, close: () => undefined }),
+    );
+  });
 
   it('sin visión, con tipo raro, demasiado grande o de más: no se adjunta y dice por qué', async () => {
     const m = montar();
@@ -545,7 +569,7 @@ describe('Chat: imágenes', () => {
     m.chat.elegirSeleccion({ tipo: 'local', motor: 'ollama', modelo: 'llava:7b' });
     expect(await m.chat.adjuntar(new File(['x'], 'a.gif', { type: 'image/gif' }))).toBe('tipo');
     const grande = png(1);
-    Object.defineProperty(grande, 'size', { value: 6 * 1024 * 1024 });
+    Object.defineProperty(grande, 'size', { value: 11 * 1024 * 1024 });
     expect(await m.chat.adjuntar(grande)).toBe('tamano');
     for (let i = 0; i < 4; i++) expect(await m.chat.adjuntar(png())).toBeNull();
     expect(await m.chat.adjuntar(png())).toBe('maximo');

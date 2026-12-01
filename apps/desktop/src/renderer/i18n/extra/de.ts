@@ -205,6 +205,21 @@ export const deExtra: TextosParciales = {
         'Das Modell hat keine Antwort geliefert. Versuchen Sie es erneut oder wählen Sie ein anderes Modell.',
       'chat.combo_sin_opciones':
         'Kein Anbieter des Combos ist derzeit nutzbar (Schlüssel oder Modell fehlt).',
+      'voz.sin_via': 'Das Diktat ist ausgeschaltet. Schalten Sie es in KI › Stimme ein.',
+      'voz.audio_invalido': 'Das aufgenommene Audio ist ungültig. Versuchen Sie es erneut.',
+      'voz.audio_largo': 'Das Audio ist länger als {segundos} Sekunden.',
+      'voz.sin_texto': 'Im Audio wurde nichts verstanden.',
+      'voz.formato_local':
+        'Die lokale Transkription unterstützt dieses Audioformat nicht: Wählen Sie einen Anbieter in KI › Stimme.',
+      'voz.nube_sin_aceptar':
+        'Bestätigen Sie in KI › Stimme, dass das Audio Ihren Computer verlässt.',
+      'voz.nube_sin_confirmar':
+        'Bestätigen Sie vor dem Speichern, dass Sie verstehen, dass das Audio Ihren Computer verlässt.',
+      'voz.sin_modelo': 'Geben Sie das Transkriptionsmodell in KI › Stimme an.',
+      'voz.proveedor_sin_audio': 'Dieser Anbieter bietet keine Audiotranskription.',
+      'voz.argumento_invalido': 'Ungültiger Wert in den Spracheinstellungen: {campo}.',
+      'voz.ocupado': 'Es wird bereits ein Diktat transkribiert: Warten Sie, bis es fertig ist.',
+      'telegram.archivo_grande': 'Die Telegram-Datei ist zu groß.',
       'chat.sin_confirmar': 'Bestätigen Sie die Aktion im Dialog, bevor Sie fortfahren.',
       'telegram.token_invalido':
         'Dieser Text sieht nicht wie ein Telegram-Token aus. Er muss so aussehen: 123456789:AAH… (von @BotFather).',
@@ -5278,10 +5293,10 @@ export const deExtra: TextosParciales = {
     adjuntar: 'Bild anhängen',
     sinVision:
       'Dieses Modell unterstützt keine Bilder. Wählen Sie eines mit Bildverständnis (Kennzeichnung „Bild“), um sie anzuhängen.',
-    imagenTipo: 'Es werden nur PNG-, JPEG- oder WebP-Bilder akzeptiert.',
+    imagenTipo: 'Es werden nur PNG-, JPEG-, WebP- oder GIF-Bilder akzeptiert.',
     imagenTamano: 'Das Bild ist größer als {mb} MB.',
     imagenMaximo: 'Pro Nachricht sind bis zu {n} Bilder erlaubt.',
-    imagenesMax: 'Bis zu {n} Bilder mit je {mb} (PNG, JPEG oder WebP).',
+    imagenesMax: 'Bis zu {n} Bilder mit je {mb} (PNG, JPEG, WebP oder GIF).',
     imagenesEnviadas: 'Gesendete Bilder: {n} (werden nicht im Verlauf gespeichert).',
     quitarImagen: 'Bild entfernen',
     secretosTitulo: 'Ihre Nachricht scheint Schlüssel oder Geheimnisse zu enthalten',
@@ -5510,5 +5525,100 @@ export const deExtra: TextosParciales = {
     registroCopiado: 'Protokoll kopiert.',
     registroPausado: (n: number) => `Pausiert: ${n} neue Zeilen warten.`,
     registroTope: (n: number) => `Es werden höchstens die letzten ${n} Zeilen angezeigt.`,
+  },
+  multimedia: {
+    pestana: 'Stimme',
+    adjuntar: 'Bild anhängen',
+    sinVision:
+      'Dieses Modell akzeptiert keine Bilder: Wählen Sie eines mit Bildverständnis (Kennzeichen „Vision“).',
+    imagenesSinVision:
+      'Das gewählte Modell akzeptiert keine Bilder: Wählen Sie eines mit Bildverständnis oder entfernen Sie die Bilder.',
+    imagenTipo: 'Diese Datei ist kein PNG-, JPEG-, WebP- oder GIF-Bild.',
+    imagenTamano: 'Das Bild ist größer als {mb} MB.',
+    imagenMaximo: 'Bis zu {n} Bilder pro Nachricht.',
+    quitarImagen: 'Bild entfernen',
+    imagenAdjunta: 'Angehängtes Bild',
+    preguntaImagen: 'Was zeigt dieses Bild und was bedeutet es in WolfCore Dev?',
+    dictar: 'Mit dem Mikrofon diktieren',
+    dictadoParar: 'Beenden und transkribieren',
+    dictadoCancelar: 'Diktat abbrechen',
+    grabando: 'Aufnahme',
+    transcribiendo: 'Wird transkribiert …',
+    muyCorto: 'Die Aufnahme war zu kurz.',
+    sinMicrofono:
+      'Das Mikrofon konnte nicht verwendet werden. Prüfen Sie, ob es angeschlossen ist und ob Windows Desktop-Apps den Zugriff erlaubt.',
+    configurarVoz: 'In KI › Stimme einrichten',
+    motivos: {
+      desactivado: 'Das Diktat ist in KI › Stimme ausgeschaltet.',
+      sinMotor:
+        'Das lokale Transkriptionsprogramm fehlt: Installieren Sie es unter Werkzeuge › Sprache zu Text oder wählen Sie einen Anbieter in KI › Stimme.',
+      sinModeloLocal:
+        'Ein Transkriptionsmodell fehlt: Installieren Sie eines unter Werkzeuge › Sprache zu Text.',
+      sinProveedor: 'Wählen Sie in KI › Stimme den Anbieter, der transkribiert.',
+      proveedorSinAudio: 'Der gewählte Anbieter bietet keine Audiotranskription.',
+      sinModelo: 'Geben Sie in KI › Stimme das Transkriptionsmodell des Anbieters an.',
+      sinClave:
+        'Für den gewählten Anbieter ist kein Schlüssel gespeichert: Fügen Sie ihn in KI › Cloud hinzu.',
+      nubeSinAceptar:
+        'Bestätigen Sie in KI › Stimme, dass das Audio Ihren Computer in Richtung dieses Anbieters verlässt.',
+      desconocido: 'Das Diktat konnte nicht geprüft werden.',
+    },
+    leer: 'Vorlesen',
+    pausar: 'Pause',
+    seguir: 'Fortsetzen',
+    parar: 'Stopp',
+    bloqueCodigo: 'Codeblock',
+    ajustes: {
+      titulo: 'Stimme',
+      intro:
+        'Diktieren Sie Ihre Fragen an Zen-Pas und den Chat und hören Sie sich die Antworten an. Audio wird nie gespeichert.',
+      dictadoTitulo: 'Diktat',
+      dictadoIntro:
+        'Wie aus dem, was Sie ins Mikrofon sprechen, Text wird (auch die Sprachnachrichten des Telegram-Bots).',
+      viaLocal: 'Auf diesem Computer',
+      viaProveedor: 'Mit einem Anbieter',
+      viaNinguna: 'Aus',
+      localExplica:
+        'whisper.cpp transkribiert auf Ihrem Computer: Das Audio verlässt ihn nicht. Telegram-Sprachnachrichten (Opus) brauchen einen Anbieter.',
+      faltaMotor:
+        'Das Transkriptionsprogramm (whisper.cpp) fehlt. Es wird mit seiner offiziellen Prüfsumme unter Werkzeuge › Sprache zu Text installiert.',
+      faltaModelo:
+        'Ein Transkriptionsmodell fehlt. Installieren Sie eines unter Werkzeuge › Sprache zu Text.',
+      abrirVozATexto: 'Sprache zu Text öffnen',
+      modeloLocal: 'Modell',
+      automatico: 'Automatisch (das beste installierte)',
+      proveedorExplica:
+        'Ein Anbieter aus KI › Cloud, der Audio transkribiert (OpenAI, Groq oder ein anderer kompatibler). Liegt seine Adresse nicht auf diesem Computer, verlässt das Audio ihn.',
+      sinProveedores:
+        'Kein Anbieter transkribiert Audio. Fügen Sie in KI › Cloud einen vom Typ OpenAI oder einen kompatiblen hinzu (zum Beispiel Groq).',
+      proveedor: 'Anbieter',
+      modelo: 'Transkriptionsmodell',
+      modeloEjemplo: 'z. B. whisper-1',
+      nube: 'Cloud',
+      enEsteEquipo: 'auf diesem Computer',
+      avisoNube:
+        'Mit {proveedor} verlässt das diktierte Audio Ihren Computer in Richtung dieses Dienstes.',
+      aceptoNube: 'Ich verstehe, dass das Audio meinen Computer verlässt',
+      coste:
+        'Berechnet der Anbieter die Transkription, erscheint jedes Diktat in KI › Nutzung als „kein Preis“: Die Tabelle der App hat keine Preise pro Audiominute.',
+      idioma: 'Sprache des Diktats',
+      idiomaApp: 'Die der App ({idioma})',
+      idiomaAuto: 'Erkennen',
+      listo: 'Bereit zum Diktieren mit {quien}.',
+      guardar: 'Speichern',
+      guardado: 'Spracheinstellungen gespeichert',
+      sinGuardar: 'Es gibt ungespeicherte Änderungen.',
+      lecturaTitulo: 'Vorlesen',
+      lecturaIntro:
+        'Antworten werden offline mit den Windows-Stimmen vorgelesen. Codeblöcke werden nicht vorgelesen.',
+      lecturaAuto: 'Antworten automatisch vorlesen (Zen-Pas und Chat)',
+      voz: 'Stimme',
+      vozAutomatica: 'Automatisch (die der App-Sprache)',
+      probar: 'Stimme testen',
+      muestra: 'Hallo, ich bin Zen-Pas. So klingen die Antworten.',
+      sinVoces:
+        'Windows hat keine Stimmen für diese Sprache: Die Standardstimme wird verwendet. Stimmen fügen Sie unter Einstellungen › Zeit und Sprache › Spracherkennung hinzu.',
+      sinSintesis: 'Dieser Computer bietet keine Sprachausgabe.',
+    },
   },
 };

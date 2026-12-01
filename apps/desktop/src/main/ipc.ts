@@ -52,6 +52,7 @@ import {
   validarRutaInfo,
   type AsistenteLobo,
   type ServicioChat,
+  MAX_SEGUNDOS_DICTADO,
   MAX_TEXTO_CHAT,
   MAX_BYTES_PLANTILLAS,
   type ServicioTelegram,
@@ -131,6 +132,8 @@ import {
   idPeticionChat,
   idsProveedorChat,
   peticionChat,
+  peticionDictado,
+  configVozIpc,
   textoChat,
   peticionLobo,
   modoReglasIa,
@@ -1118,6 +1121,8 @@ const MAX_PETICIONES_LOBO = 2;
 const MAX_PETICIONES_CHAT = 3;
 /** Ids que el Chat usa para sus modelos locales: no tienen clave guardada. */
 const IDS_LOCALES_CHAT = new Set(['ollama-local', 'lmstudio-local']);
+/** El dictado que se está transcribiendo (uno a la vez), para poder cancelarlo. */
+let dictadoEnCurso: AbortController | null = null;
 
 /** Quita de un error cualquiera de las claves usadas en la petición (el núcleo ya no las repite). */
 function errorSinClaves(e: unknown, claves: readonly string[]): unknown {
@@ -1882,6 +1887,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
         confirmadoNube: p.confirmadoNube,
         idioma: p.idioma,
         ...(p.modeloLocal ? { modeloLocal: p.modeloLocal } : {}),
+        ...(p.imagenes ? { imagenes: p.imagenes } : {}),
       };
       if (p.proveedorId === null) return await s.lobo().preguntar(pet, null, ctl.signal);
       return await conClaveIa(s, p.proveedorId, (k) => s.lobo().preguntar(pet, k, ctl.signal));
@@ -1947,6 +1953,47 @@ const TABLA: Record<RutaIpc, Manejador> = {
     } finally {
       s.peticionesChat.delete(p.id);
     }
+  },
+  // ---- Dictado por voz (G4): el audio solo pasa por aquí hacia el núcleo; nunca se guarda ----
+  'dictado.estado': (n, s) => n.dictado.estado((id) => s.secretos.hay(`ia:${id}`)),
+  'dictado.guardar': (n, _s, config, confirmadoNube) =>
+    n.dictado.guardar(configVozIpc(config), { confirmadoNube: confirmadoNube === true }),
+  'dictado.transcribir': async (n, s, peticion) => {
+    const p = peticionDictado(peticion);
+    if (dictadoEnCurso) {
+      throw new ErrorWolf(
+        'voz.ocupado',
+        'Ya hay un dictado transcribiéndose: espere a que termine.',
+      );
+    }
+    const ctl = new AbortController();
+    dictadoEnCurso = ctl;
+    const usadas: string[] = [];
+    try {
+      const r = await n.dictado.transcribir(p.audio, {
+        formato: 'wav',
+        idiomaApp: p.idioma,
+        origen: p.origen,
+        maxSegundos: MAX_SEGUNDOS_DICTADO,
+        senal: ctl.signal,
+        clave: async (id) => {
+          const k = await claveIaGuardada(s, id);
+          if (k) usadas.push(k);
+          return k;
+        },
+      });
+      if (usadas.some((k) => !esClaveCorta(k) && r.texto.includes(k))) {
+        throw new ErrorWolf('ia.respuesta_rara', 'La respuesta contenía la clave y no se envió.');
+      }
+      return r;
+    } catch (e) {
+      throw errorSinClaves(e, usadas);
+    } finally {
+      if (dictadoEnCurso === ctl) dictadoEnCurso = null;
+    }
+  },
+  'dictado.cancelar': () => {
+    dictadoEnCurso?.abort();
   },
   'chat.cancelar': (_n, s, id) => {
     s.peticionesChat.get(idPeticionChat(id))?.abort();

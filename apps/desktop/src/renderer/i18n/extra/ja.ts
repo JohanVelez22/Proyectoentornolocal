@@ -190,6 +190,21 @@ export const jaExtra: TextosParciales = {
         'モデルから返信がありませんでした。もう一度試すか、別のモデルを選んでください。',
       'chat.combo_sin_opciones':
         'コンボ内に今使えるプロバイダーがありません（キーまたはモデルがありません）。',
+      'voz.sin_via': '音声入力はオフです。AI › 音声でオンにしてください。',
+      'voz.audio_invalido': '録音した音声が正しくありません。もう一度お試しください。',
+      'voz.audio_largo': '音声が {segundos} 秒を超えています。',
+      'voz.sin_texto': '音声から何も聞き取れませんでした。',
+      'voz.formato_local':
+        'ローカルの文字起こしはこの音声形式に対応していません。AI › 音声でプロバイダーを選んでください。',
+      'voz.nube_sin_aceptar':
+        '音声がこのパソコンの外に送られることを AI › 音声で承諾してください。',
+      'voz.nube_sin_confirmar':
+        '保存する前に、音声がパソコンの外に送られることへの同意にチェックを入れてください。',
+      'voz.sin_modelo': 'AI › 音声で文字起こしモデルを入力してください。',
+      'voz.proveedor_sin_audio': 'このプロバイダーは音声の文字起こしに対応していません。',
+      'voz.argumento_invalido': '音声の設定に無効な値があります: {campo}。',
+      'voz.ocupado': '別の音声入力を文字起こし中です。終わるまでお待ちください。',
+      'telegram.archivo_grande': 'Telegram のファイルが大きすぎます。',
       'chat.sin_confirmar': '続行する前に、ダイアログで操作を確認してください。',
       'telegram.token_invalido':
         'このテキストは Telegram のトークンに見えません。123456789:AAH… のような形式です（@BotFather が発行します）。',
@@ -5092,10 +5107,10 @@ export const jaExtra: TextosParciales = {
     adjuntar: '画像を添付',
     sinVision:
       'このモデルは画像に対応していません。画像を添付するには「ビジョン」ラベルのあるモデルを選んでください。',
-    imagenTipo: 'PNG、JPEG、WebP の画像のみ使用できます。',
+    imagenTipo: 'PNG、JPEG、WebP、GIF の画像のみ使用できます。',
     imagenTamano: '画像が {mb} MB を超えています。',
     imagenMaximo: '1 件のメッセージに添付できる画像は最大 {n} 枚です。',
-    imagenesMax: '最大 {n} 枚、1 枚あたり {mb} まで（PNG、JPEG、WebP）。',
+    imagenesMax: '最大 {n} 枚、1 枚あたり {mb} まで（PNG、JPEG、WebP、GIF）。',
     imagenesEnviadas: '送信した画像: {n} 枚（履歴には保存されません）。',
     quitarImagen: '画像を削除',
     secretosTitulo: 'メッセージにキーや機密情報が含まれているようです',
@@ -5319,5 +5334,98 @@ export const jaExtra: TextosParciales = {
     registroCopiado: 'ログをコピーしました。',
     registroPausado: (n: number) => `一時停止中：新しい ${n} 行が待機しています。`,
     registroTope: (n: number) => `表示するのは最新の ${n} 行までです。`,
+  },
+  multimedia: {
+    pestana: '音声',
+    adjuntar: '画像を添付',
+    sinVision:
+      'このモデルは画像を扱えません。ビジョン対応のモデル（「ビジョン」ラベル）を選んでください。',
+    imagenesSinVision:
+      '選択中のモデルは画像を扱えません。ビジョン対応のモデルを選ぶか、画像を外してから質問してください。',
+    imagenTipo: 'このファイルは PNG、JPEG、WebP、GIF の画像ではありません。',
+    imagenTamano: '画像が {mb} MB を超えています。',
+    imagenMaximo: '1 通につき画像は {n} 枚までです。',
+    quitarImagen: '画像を外す',
+    imagenAdjunta: '添付画像',
+    preguntaImagen: 'この画像には何が写っていて、WolfCore Dev では何を意味しますか？',
+    dictar: 'マイクで音声入力',
+    dictadoParar: '停止して文字起こし',
+    dictadoCancelar: '音声入力を取り消す',
+    grabando: '録音中',
+    transcribiendo: '文字起こし中…',
+    muyCorto: '録音が短すぎます。',
+    sinMicrofono:
+      'マイクを使えませんでした。接続されているか、Windows がデスクトップ アプリにマイクの使用を許可しているか確認してください。',
+    configurarVoz: 'AI › 音声で設定',
+    motivos: {
+      desactivado: '音声入力は AI › 音声でオフになっています。',
+      sinMotor:
+        'ローカルの文字起こしプログラムがありません。ツール › 音声からテキストでインストールするか、AI › 音声でプロバイダーを選んでください。',
+      sinModeloLocal:
+        '文字起こしモデルがありません。ツール › 音声からテキストでインストールしてください。',
+      sinProveedor: 'AI › 音声で文字起こしに使うプロバイダーを選んでください。',
+      proveedorSinAudio: '選択中のプロバイダーは音声の文字起こしに対応していません。',
+      sinModelo: 'AI › 音声でプロバイダーの文字起こしモデルを入力してください。',
+      sinClave:
+        '選択中のプロバイダーにはキーが保存されていません。AI › クラウドで追加してください。',
+      nubeSinAceptar:
+        '音声がこのパソコンからそのプロバイダーへ送られることを AI › 音声で承諾してください。',
+      desconocido: '音声入力の状態を確認できませんでした。',
+    },
+    leer: '読み上げ',
+    pausar: '一時停止',
+    seguir: '再開',
+    parar: '停止',
+    bloqueCodigo: 'コードブロック',
+    ajustes: {
+      titulo: '音声',
+      intro: 'Zen-Pas やチャットに声で質問し、回答を聞くことができます。音声は保存されません。',
+      dictadoTitulo: '音声入力',
+      dictadoIntro:
+        'マイクに話した内容をどのように文字にするか（Telegram ボットのボイスメッセージも同じです）。',
+      viaLocal: 'このパソコンで',
+      viaProveedor: 'プロバイダーで',
+      viaNinguna: 'オフ',
+      localExplica:
+        'whisper.cpp がこのパソコン上で文字起こしします。音声は外に出ません。Telegram のボイスメッセージ（Opus）にはプロバイダーが必要です。',
+      faltaMotor:
+        '文字起こしプログラム（whisper.cpp）がありません。公式のハッシュ付きで、ツール › 音声からテキストからインストールできます。',
+      faltaModelo:
+        '文字起こしモデルがありません。ツール › 音声からテキストでインストールしてください。',
+      abrirVozATexto: '音声からテキストを開く',
+      modeloLocal: 'モデル',
+      automatico: '自動（インストール済みで最適なもの）',
+      proveedorExplica:
+        'AI › クラウドのうち、音声を文字起こしできるプロバイダー（OpenAI、Groq などの互換サービス）。アドレスがこのパソコン以外なら、音声は外部に送られます。',
+      sinProveedores:
+        '音声を文字起こしできるプロバイダーがありません。AI › クラウドで OpenAI か互換タイプ（例: Groq）を追加してください。',
+      proveedor: 'プロバイダー',
+      modelo: '文字起こしモデル',
+      modeloEjemplo: '例: whisper-1',
+      nube: 'クラウド',
+      enEsteEquipo: 'このパソコン',
+      avisoNube: '{proveedor} を使うと、入力した音声はこのパソコンからそのサービスへ送られます。',
+      aceptoNube: '音声がこのパソコンの外に送られることを理解しました',
+      coste:
+        'プロバイダーが文字起こしを有料にしている場合、各入力は AI › 使用量に「価格なし」として表示されます（アプリの表には音声 1 分あたりの価格がありません）。',
+      idioma: '音声入力の言語',
+      idiomaApp: 'アプリの言語（{idioma}）',
+      idiomaAuto: '自動検出',
+      listo: '{quien} で音声入力できます。',
+      guardar: '保存',
+      guardado: '音声の設定を保存しました',
+      sinGuardar: '保存していない変更があります。',
+      lecturaTitulo: '読み上げ',
+      lecturaIntro:
+        '回答は Windows の音声でオフラインのまま読み上げます。コードブロックは読み上げません。',
+      lecturaAuto: '回答を自動で読み上げる（Zen-Pas とチャット）',
+      voz: '声',
+      vozAutomatica: '自動（アプリの言語の声）',
+      probar: '声を試す',
+      muestra: 'こんにちは、Zen-Pas です。回答はこのように読み上げられます。',
+      sinVoces:
+        'この言語の Windows 音声がないため、既定の声を使います。設定 › 時刻と言語 › 音声認識 で声を追加できます。',
+      sinSintesis: 'このパソコンでは音声合成を使えません。',
+    },
   },
 };

@@ -39,12 +39,27 @@ export interface SesionPermisosPrincipal {
   ): void;
 }
 
-export function instalarPermisosPrincipal(sesion: SesionPermisosPrincipal): void {
+/**
+ * Instala las reglas en la sesión. Con `urlPropia` (G4, dictado en Zen-Pas y el Chat), el micrófono
+ * solo se concede a una página de la propia app (su archivo o, en desarrollo, su servidor): una
+ * página ajena cargada por error nunca lo obtiene.
+ */
+export function instalarPermisosPrincipal(
+  sesion: SesionPermisosPrincipal,
+  urlPropia?: (url: string) => boolean,
+): void {
+  const propia = (url: unknown): boolean =>
+    urlPropia === undefined || (typeof url === 'string' && urlPropia(url));
   sesion.setPermissionRequestHandler((_wc, permiso, devolver, detalles) => {
-    const tipos = (detalles as { mediaTypes?: readonly string[] } | null)?.mediaTypes;
-    devolver(permisoPrincipal(permiso, tipos));
+    const d = detalles as { mediaTypes?: readonly string[]; requestingUrl?: string } | null;
+    if (permiso === 'media' && !propia(d?.requestingUrl)) {
+      devolver(false);
+      return;
+    }
+    devolver(permisoPrincipal(permiso, d?.mediaTypes));
   });
-  sesion.setPermissionCheckHandler((_wc, permiso, _origen, detalles) => {
+  sesion.setPermissionCheckHandler((_wc, permiso, origen, detalles) => {
+    if (permiso === 'media' && !propia(origen)) return false;
     const tipo = (detalles as { mediaType?: string } | null)?.mediaType;
     return permisoPrincipal(permiso, tipo ? [tipo] : undefined);
   });

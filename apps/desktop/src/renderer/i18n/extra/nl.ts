@@ -197,6 +197,20 @@ export const nlExtra: TextosParciales = {
         'Het model gaf geen antwoord. Probeer het opnieuw of kies een ander model.',
       'chat.combo_sin_opciones':
         'Geen enkele provider in de combo is nu bruikbaar (sleutel of model ontbreekt).',
+      'voz.sin_via': 'Dicteren staat uit. Zet het aan in AI › Spraak.',
+      'voz.audio_invalido': 'De opgenomen audio is ongeldig. Probeer het opnieuw.',
+      'voz.audio_largo': 'De audio duurt langer dan {segundos} seconden.',
+      'voz.sin_texto': 'Er werd niets verstaan in de audio.',
+      'voz.formato_local':
+        'Lokale transcriptie ondersteunt dit audioformaat niet: kies een aanbieder in AI › Spraak.',
+      'voz.nube_sin_aceptar': 'Accepteer in AI › Spraak dat de audio uw computer verlaat.',
+      'voz.nube_sin_confirmar':
+        'Bevestig vóór het opslaan dat u begrijpt dat de audio uw computer verlaat.',
+      'voz.sin_modelo': 'Vul het transcriptiemodel in bij AI › Spraak.',
+      'voz.proveedor_sin_audio': 'Die aanbieder biedt geen audiotranscriptie.',
+      'voz.argumento_invalido': 'Ongeldige waarde in de spraakinstellingen: {campo}.',
+      'voz.ocupado': 'Er wordt al een dictaat uitgeschreven: wacht tot het klaar is.',
+      'telegram.archivo_grande': 'Het Telegram-bestand is te groot.',
       'chat.sin_confirmar': 'Bevestig de actie in het dialoogvenster voordat u verdergaat.',
       'telegram.token_invalido':
         'Die tekst lijkt niet op een Telegram-token. Het moet er zo uitzien: 123456789:AAH… (van @BotFather).',
@@ -5213,10 +5227,10 @@ export const nlExtra: TextosParciales = {
     adjuntar: 'Afbeelding bijvoegen',
     sinVision:
       'Dit model ondersteunt geen afbeeldingen. Kies een model met het label «beeld» om ze bij te voegen.',
-    imagenTipo: 'Alleen PNG-, JPEG- of WebP-afbeeldingen worden geaccepteerd.',
+    imagenTipo: 'Alleen PNG-, JPEG-, WebP- of GIF-afbeeldingen worden geaccepteerd.',
     imagenTamano: 'De afbeelding is groter dan {mb} MB.',
     imagenMaximo: 'Per bericht zijn maximaal {n} afbeeldingen toegestaan.',
-    imagenesMax: 'Maximaal {n} afbeeldingen van elk {mb} (PNG, JPEG of WebP).',
+    imagenesMax: 'Maximaal {n} afbeeldingen van elk {mb} (PNG, JPEG, WebP of GIF).',
     imagenesEnviadas: 'Verzonden afbeeldingen: {n} (niet opgeslagen in de geschiedenis).',
     quitarImagen: 'Afbeelding verwijderen',
     secretosTitulo: 'Je bericht lijkt sleutels of geheimen te bevatten',
@@ -5442,5 +5456,98 @@ export const nlExtra: TextosParciales = {
     registroCopiado: 'Logboek gekopieerd.',
     registroPausado: (n: number) => `Gepauzeerd: ${n} nieuwe regels wachten.`,
     registroTope: (n: number) => `Er worden hoogstens de laatste ${n} regels getoond.`,
+  },
+  multimedia: {
+    pestana: 'Spraak',
+    adjuntar: 'Afbeelding bijvoegen',
+    sinVision:
+      'Dit model accepteert geen afbeeldingen: kies er een met beeldherkenning (label „vision”).',
+    imagenesSinVision:
+      'Het gekozen model accepteert geen afbeeldingen: kies er een met beeldherkenning of verwijder ze om te vragen.',
+    imagenTipo: 'Dat bestand is geen PNG-, JPEG-, WebP- of GIF-afbeelding.',
+    imagenTamano: 'De afbeelding is groter dan {mb} MB.',
+    imagenMaximo: 'Maximaal {n} afbeeldingen per bericht.',
+    quitarImagen: 'Afbeelding verwijderen',
+    imagenAdjunta: 'Bijgevoegde afbeelding',
+    preguntaImagen: 'Wat toont deze afbeelding en wat betekent het in WolfCore Dev?',
+    dictar: 'Dicteren met de microfoon',
+    dictadoParar: 'Stoppen en uitschrijven',
+    dictadoCancelar: 'Dicteren annuleren',
+    grabando: 'Opname',
+    transcribiendo: 'Bezig met uitschrijven…',
+    muyCorto: 'De opname was te kort.',
+    sinMicrofono:
+      'De microfoon kon niet worden gebruikt. Controleer of hij is aangesloten en of Windows desktop-apps toegang geeft.',
+    configurarVoz: 'Instellen in AI › Spraak',
+    motivos: {
+      desactivado: 'Dicteren staat uit in AI › Spraak.',
+      sinMotor:
+        'Het lokale transcriptieprogramma ontbreekt: installeer het in Hulpmiddelen › Spraak naar tekst of kies een aanbieder in AI › Spraak.',
+      sinModeloLocal:
+        'Er ontbreekt een transcriptiemodel: installeer er een in Hulpmiddelen › Spraak naar tekst.',
+      sinProveedor: 'Kies in AI › Spraak de aanbieder die uitschrijft.',
+      proveedorSinAudio: 'De gekozen aanbieder biedt geen audiotranscriptie.',
+      sinModelo: 'Vul in AI › Spraak het transcriptiemodel van de aanbieder in.',
+      sinClave: 'Voor de gekozen aanbieder is geen sleutel opgeslagen: voeg die toe in AI › Cloud.',
+      nubeSinAceptar:
+        'Accepteer in AI › Spraak dat de audio uw computer verlaat naar die aanbieder.',
+      desconocido: 'Dicteren kon niet worden gecontroleerd.',
+    },
+    leer: 'Voorlezen',
+    pausar: 'Pauzeren',
+    seguir: 'Hervatten',
+    parar: 'Stoppen',
+    bloqueCodigo: 'Codeblok',
+    ajustes: {
+      titulo: 'Spraak',
+      intro:
+        'Dicteer uw vragen aan Zen-Pas en de Chat en luister naar de antwoorden. Audio wordt nooit opgeslagen.',
+      dictadoTitulo: 'Dicteren',
+      dictadoIntro:
+        'Hoe wat u in de microfoon zegt tekst wordt (ook de spraakberichten van de Telegram-bot).',
+      viaLocal: 'Op deze computer',
+      viaProveedor: 'Met een aanbieder',
+      viaNinguna: 'Uit',
+      localExplica:
+        'whisper.cpp schrijft uit op uw computer: de audio verlaat hem niet. Telegram-spraakberichten (Opus) hebben een aanbieder nodig.',
+      faltaMotor:
+        'Het transcriptieprogramma (whisper.cpp) ontbreekt. Het wordt, met zijn officiële controlesom, geïnstalleerd in Hulpmiddelen › Spraak naar tekst.',
+      faltaModelo:
+        'Er ontbreekt een transcriptiemodel. Installeer er een in Hulpmiddelen › Spraak naar tekst.',
+      abrirVozATexto: 'Spraak naar tekst openen',
+      modeloLocal: 'Model',
+      automatico: 'Automatisch (het beste geïnstalleerde)',
+      proveedorExplica:
+        'Een aanbieder uit AI › Cloud die audio uitschrijft (OpenAI, Groq of een andere compatibele). Als het adres niet op deze computer staat, verlaat de audio hem.',
+      sinProveedores:
+        'Geen enkele aanbieder schrijft audio uit. Voeg in AI › Cloud een OpenAI- of compatibele aanbieder toe (bijvoorbeeld Groq).',
+      proveedor: 'Aanbieder',
+      modelo: 'Transcriptiemodel',
+      modeloEjemplo: 'bijv. whisper-1',
+      nube: 'cloud',
+      enEsteEquipo: 'op deze computer',
+      avisoNube: 'Met {proveedor} verlaat de gedicteerde audio uw computer naar die dienst.',
+      aceptoNube: 'Ik begrijp dat de audio mijn computer verlaat',
+      coste:
+        'Als de aanbieder transcriptie in rekening brengt, staat elk dictaat in AI › Gebruik als „geen prijs”: de tabel van de app heeft geen prijzen per minuut audio.',
+      idioma: 'Taal van het dictaat',
+      idiomaApp: 'Die van de app ({idioma})',
+      idiomaAuto: 'Automatisch herkennen',
+      listo: 'Klaar om te dicteren met {quien}.',
+      guardar: 'Opslaan',
+      guardado: 'Spraakinstellingen opgeslagen',
+      sinGuardar: 'Er zijn niet-opgeslagen wijzigingen.',
+      lecturaTitulo: 'Voorlezen',
+      lecturaIntro:
+        'Antwoorden worden offline voorgelezen met de stemmen van Windows. Codeblokken worden niet voorgelezen.',
+      lecturaAuto: 'Antwoorden automatisch voorlezen (Zen-Pas en Chat)',
+      voz: 'Stem',
+      vozAutomatica: 'Automatisch (die van de taal van de app)',
+      probar: 'Stem testen',
+      muestra: 'Hallo, ik ben Zen-Pas. Zo klinken de antwoorden.',
+      sinVoces:
+        'Windows heeft geen stemmen voor deze taal: de standaardstem wordt gebruikt. U kunt stemmen toevoegen via Instellingen › Tijd en taal › Spraak.',
+      sinSintesis: 'Deze computer biedt geen spraaksynthese.',
+    },
   },
 };

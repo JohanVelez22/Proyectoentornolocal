@@ -295,6 +295,12 @@ const api: ApiEntorno = {
     revocarNube: (id) => invocar('chat.revocarNube', id),
     exportar: (id, etiquetas) => invocar('chat.exportar', id, etiquetas),
   },
+  dictado: {
+    estado: () => invocar('dictado.estado'),
+    guardar: (config, confirmadoNube) => invocar('dictado.guardar', config, confirmadoNube),
+    transcribir: (peticion) => invocar('dictado.transcribir', peticion),
+    cancelar: () => invocar('dictado.cancelar'),
+  },
   ia: {
     modelos: () => invocar('ia.modelos'),
     descargar: (nombre) => invocar('ia.descargar', nombre),

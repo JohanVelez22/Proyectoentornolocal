@@ -80,6 +80,7 @@ import {
   type OpcionesExportarPerfil,
   type OpcionesImportarPerfil,
   type PrefijoRuta,
+  MAX_BYTES_AUDIO,
   MAX_BYTES_IMAGEN,
   MAX_IMAGENES_CHAT,
   MAX_TEXTO_CHAT,
@@ -2811,6 +2812,8 @@ export interface PeticionLoboIpc {
   idioma: string;
   /** Con `proveedorId: null`: el modelo local elegido (el núcleo lo comprueba contra lo instalado). */
   modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string };
+  /** G4: imágenes adjuntas (el núcleo comprueba firma, tamaño y visión del modelo). */
+  imagenes?: { tipo: 'image/png' | 'image/jpeg' | 'image/webp'; base64: string }[];
 }
 
 /** `{id, pregunta, proveedorId, confirmadoNube?, idioma}` de `lobo.preguntar`: claves cerradas. */
@@ -2821,7 +2824,15 @@ export function peticionLobo(v: unknown): PeticionLoboIpc {
   } catch {
     throw argumentoLobo('peticion');
   }
-  const permitidas = ['id', 'pregunta', 'proveedorId', 'confirmadoNube', 'idioma', 'modeloLocal'];
+  const permitidas = [
+    'id',
+    'pregunta',
+    'proveedorId',
+    'confirmadoNube',
+    'idioma',
+    'modeloLocal',
+    'imagenes',
+  ];
   for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoLobo('peticion');
   const id = idPeticionLobo(o['id']);
   const pregunta = o['pregunta'];
@@ -2860,6 +2871,8 @@ export function peticionLobo(v: unknown): PeticionLoboIpc {
     }
     modeloLocal = { motor, modelo };
   }
+  const imagenes =
+    o['imagenes'] === undefined ? [] : imagenesIpc(o['imagenes'], () => argumentoLobo('imagenes'));
   return {
     id,
     pregunta,
@@ -2867,7 +2880,63 @@ export function peticionLobo(v: unknown): PeticionLoboIpc {
     confirmadoNube: nube === true,
     idioma,
     ...(modeloLocal ? { modeloLocal } : {}),
+    ...(imagenes.length > 0 ? { imagenes } : {}),
   };
+}
+
+// ---- Dictado por voz (G4) ----
+
+function argumentoVoz(campo: string): ErrorWolf {
+  return new ErrorWolf('voz.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
+}
+
+/** `voz.guardar`: claves cerradas y tipos simples (el núcleo valida cada valor contra sus listas). */
+export function configVozIpc(v: unknown): Record<string, string | null> {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'config');
+  } catch {
+    throw argumentoVoz('config');
+  }
+  const salida: Record<string, string | null> = {};
+  for (const [k, x] of Object.entries(o)) {
+    if (!['via', 'modeloLocal', 'proveedorId', 'modelo', 'idioma'].includes(k)) {
+      throw argumentoVoz('config');
+    }
+    if (x !== null && (typeof x !== 'string' || x.length > 200)) throw argumentoVoz(k);
+    salida[k] = x;
+  }
+  return salida;
+}
+
+/** `voz.transcribir`: el WAV del micrófono (acotado en bytes), quién dicta y el idioma de la app. */
+export function peticionDictado(v: unknown): {
+  audio: Uint8Array;
+  origen: 'zenpas' | 'chat';
+  idioma: string;
+} {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  } catch {
+    throw argumentoVoz('peticion');
+  }
+  for (const k of Object.keys(o)) {
+    if (k !== 'audio' && k !== 'origen' && k !== 'idioma') throw argumentoVoz('peticion');
+  }
+  const audio = o['audio'];
+  if (
+    !(audio instanceof Uint8Array) ||
+    audio.byteLength === 0 ||
+    audio.byteLength > MAX_BYTES_AUDIO
+  ) {
+    throw argumentoVoz('audio');
+  }
+  const origen = o['origen'];
+  if (origen !== 'zenpas' && origen !== 'chat') throw argumentoVoz('origen');
+  const idioma = o['idioma'];
+  if (typeof idioma !== 'string' || !/^[a-z]{2}$/.test(idioma)) throw argumentoVoz('idioma');
+  return { audio, origen, idioma };
 }
 
 // ---- Chat libre (G3c) ----
@@ -2879,6 +2948,38 @@ const MAX_BASE64_IPC = Math.ceil((MAX_BYTES_IMAGEN * 4) / 3) + 16;
 
 function argumentoChat(campo: string): ErrorWolf {
   return new ErrorWolf('chat.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
+}
+
+/**
+ * Imágenes de una petición (Chat y Zen-Pas): una lista corta de `{ tipo, base64 }` con claves
+ * cerradas, tipo de la lista y base64 acotado. La firma y el tamaño real los mide el núcleo.
+ */
+function imagenesIpc(
+  v: unknown,
+  error: () => ErrorWolf,
+): { tipo: (typeof TIPOS_IMAGEN_CHAT)[number]; base64: string }[] {
+  if (!Array.isArray(v) || v.length > MAX_IMAGENES_CHAT) throw error();
+  return v.map((x) => {
+    let i: Record<string, unknown>;
+    try {
+      i = objetoPlano<Record<string, unknown>>(x, 'imagen');
+    } catch {
+      throw error();
+    }
+    for (const k of Object.keys(i)) if (k !== 'tipo' && k !== 'base64') throw error();
+    const tipo = i['tipo'];
+    const base64 = i['base64'];
+    if (
+      typeof tipo !== 'string' ||
+      !(TIPOS_IMAGEN_CHAT as readonly string[]).includes(tipo) ||
+      typeof base64 !== 'string' ||
+      base64 === '' ||
+      base64.length > MAX_BASE64_IPC
+    ) {
+      throw error();
+    }
+    return { tipo: tipo as (typeof TIPOS_IMAGEN_CHAT)[number], base64 };
+  });
 }
 
 /** Id de una petición del Chat (lo elige la ventana; sirve para cancelarla). */
@@ -2964,29 +3065,7 @@ export function peticionChat(v: unknown): PeticionChat {
   ) {
     throw argumentoChat('texto');
   }
-  const imgs = o['imagenes'];
-  if (!Array.isArray(imgs) || imgs.length > MAX_IMAGENES_CHAT) throw argumentoChat('imagenes');
-  const imagenes = imgs.map((x) => {
-    let i: Record<string, unknown>;
-    try {
-      i = objetoPlano<Record<string, unknown>>(x, 'imagen');
-    } catch {
-      throw argumentoChat('imagenes');
-    }
-    for (const k of Object.keys(i))
-      if (k !== 'tipo' && k !== 'base64') throw argumentoChat('imagenes');
-    const tipo = i['tipo'];
-    const base64 = i['base64'];
-    if (
-      typeof tipo !== 'string' ||
-      !(TIPOS_IMAGEN_CHAT as readonly string[]).includes(tipo) ||
-      typeof base64 !== 'string' ||
-      base64.length > MAX_BASE64_IPC
-    ) {
-      throw argumentoChat('imagenes');
-    }
-    return { tipo: tipo as (typeof TIPOS_IMAGEN_CHAT)[number], base64 };
-  });
+  const imagenes = imagenesIpc(o['imagenes'], () => argumentoChat('imagenes'));
   const idioma = o['idioma'];
   if (typeof idioma !== 'string' || !/^[a-z]{2}$/.test(idioma)) throw argumentoChat('idioma');
   const secretos = o['secretos'];

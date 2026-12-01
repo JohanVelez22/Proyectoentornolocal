@@ -1,12 +1,18 @@
 <script setup lang="ts">
+import { ImageOutline } from '@vicons/ionicons5';
+import { MAX_BYTES_ARCHIVO_IMAGEN, MAX_IMAGENES_CHAT } from '@pel/core';
+import { NIcon } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { RutaLobo } from '../../shared/api';
 import { idioma, textos } from '../i18n';
 import { destinoIa } from '../rutas';
+import { useLectura } from '../composables/useLectura';
 import { useChat } from '../stores/chat';
-import { useLobo } from '../stores/lobo';
+import { useDictado } from '../stores/dictado';
+import { useLobo, type MensajeLobo } from '../stores/lobo';
 import { renderizarRespuestaLobo } from '../utilidades/loboMarkdown';
+import { pareceImagen, type MotivoImagen } from '../utilidades/imagenesAdjuntas';
 import {
   anguloReposo,
   fraccionAgarre,
@@ -19,6 +25,9 @@ import {
 import { OJOS_LOBO, crearSeguidorOjos, type SeguidorOjos } from '../utilidades/ojosLobo';
 import SelectorModeloIa from './SelectorModeloIa.vue';
 import LoboCabeza from './LoboCabeza.vue';
+import MiniaturasImagen from './MiniaturasImagen.vue';
+import BotonDictado from './BotonDictado.vue';
+import BotonLeer from './BotonLeer.vue';
 
 /**
  * Lobo (F10): asistente flotante de solo lectura sobre WolfCore Dev. Un botón con la cabeza del
@@ -30,6 +39,7 @@ import LoboCabeza from './LoboCabeza.vue';
  * (markdown sin HTML, sin enlaces): lo único que navega son los botones «Ir a…», y solo al pulsarlos.
  */
 const t = textos.lobo;
+const tm = textos.multimedia;
 const lobo = useLobo();
 const chat = useChat();
 const router = useRouter();
@@ -314,12 +324,36 @@ watch(
     entrada.value?.focus();
   },
 );
-// Lo nuevo queda a la vista.
+// ---- Voz (G4): dictado y lectura en voz alta ----
+
+const dictado = useDictado();
+const lectura = useLectura();
+/** Lo que se lee de una respuesta (la del modelo o la fija que pone la interfaz). */
+function textoLeer(m: MensajeLobo): string {
+  if (m.rol !== 'lobo') return '';
+  if (m.rechazada) return t.rechazo;
+  if (m.fija) return t.fijas[m.fija];
+  return m.texto;
+}
+function alDictar(dicho: string): void {
+  texto.value = texto.value.trim() === '' ? dicho : `${texto.value.trimEnd()} ${dicho}`;
+  void nextTick(() => entrada.value?.focus());
+}
+
+// Lo nuevo queda a la vista (y, si se pidió, se lee en voz alta).
 watch(
   () => lobo.mensajes.length,
-  async () => {
+  async (n, antes) => {
     await nextTick();
     if (lista.value) lista.value.scrollTop = lista.value.scrollHeight;
+    const ultimo = lobo.mensajes[lobo.mensajes.length - 1];
+    if (n > (antes ?? 0) && ultimo && dictado.lecturaAuto && textoLeer(ultimo)) {
+      lectura.leer(`lobo-${ultimo.id}`, textoLeer(ultimo), {
+        idioma: idioma.value,
+        voz: dictado.vozLectura,
+        etiquetaCodigo: tm.bloqueCodigo,
+      });
+    }
   },
 );
 
@@ -343,11 +377,81 @@ function abrirEnChat(id: number): void {
   void router.push(destinoIa('chat'));
 }
 
+// ---- Imágenes (G4): botón, pegar y arrastrar; solo con un modelo con visión ----
+
+const selectorImagen = ref<HTMLInputElement | null>(null);
+/** Último aviso de una imagen que no se pudo adjuntar (se ve junto a los botones). */
+const motivoImagen = ref<MotivoImagen | null>(null);
+const avisoImagen = computed(() => {
+  if (lobo.imagenesSinVision) return tm.imagenesSinVision;
+  const m = motivoImagen.value;
+  if (m === null) return '';
+  return {
+    sinVision: tm.sinVision,
+    tipo: tm.imagenTipo,
+    lectura: tm.imagenTipo,
+    tamano: tm.imagenTamano.replace('{mb}', String(MAX_BYTES_ARCHIVO_IMAGEN / (1024 * 1024))),
+    maximo: tm.imagenMaximo.replace('{n}', String(MAX_IMAGENES_CHAT)),
+  }[m];
+});
+async function adjuntarArchivos(lista: readonly File[]): Promise<void> {
+  motivoImagen.value = null;
+  for (const f of lista.filter(pareceImagen)) {
+    const motivo = await lobo.adjuntar(f);
+    if (motivo) {
+      motivoImagen.value = motivo;
+      if (motivo === 'sinVision' || motivo === 'maximo') return;
+    }
+  }
+}
+function pulsarAdjuntar(): void {
+  // Sin visión el botón no abre nada: explica por qué junto a él.
+  if (!lobo.admiteImagenes) {
+    motivoImagen.value = 'sinVision';
+    return;
+  }
+  selectorImagen.value?.click();
+}
+function alElegirImagen(e: Event): void {
+  const el = e.target as HTMLInputElement;
+  void adjuntarArchivos(Array.from(el.files ?? []));
+  el.value = '';
+}
+function alPegar(e: ClipboardEvent): void {
+  const archivos = Array.from(e.clipboardData?.files ?? []).filter(pareceImagen);
+  if (archivos.length === 0) return;
+  e.preventDefault();
+  void adjuntarArchivos(archivos);
+}
+const arrastrando = ref(false);
+function alArrastrar(e: DragEvent): void {
+  if (Array.from(e.dataTransfer?.types ?? []).includes('Files')) {
+    e.preventDefault();
+    arrastrando.value = true;
+  }
+}
+function alSoltarArchivo(e: DragEvent): void {
+  arrastrando.value = false;
+  const archivos = Array.from(e.dataTransfer?.files ?? []).filter(pareceImagen);
+  if (archivos.length === 0) return;
+  e.preventDefault();
+  void adjuntarArchivos(archivos);
+}
+// Al cambiar de modelo, el aviso de antes ya no vale.
+watch(
+  () => lobo.admiteImagenes,
+  () => (motivoImagen.value = null),
+);
+const puedePreguntar = computed(
+  () => (texto.value.trim() !== '' || lobo.imagenes.length > 0) && lobo.puedeEnviar,
+);
+
 async function enviar(): Promise<void> {
   const q = texto.value;
-  if (!q.trim() || !lobo.puedeEnviar) return;
+  if (!puedePreguntar.value) return;
   texto.value = '';
-  await lobo.preguntar(q, idioma.value);
+  motivoImagen.value = null;
+  await lobo.preguntar(q, idioma.value, tm.preguntaImagen);
   await nextTick();
   entrada.value?.focus();
 }
@@ -416,7 +520,17 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
           class="mensaje"
           :class="[`rol-${m.rol}`, { rechazo: m.rechazada }]"
         >
-          <p v-if="m.rol === 'usuario'" class="texto-usuario">{{ m.texto }}</p>
+          <template v-if="m.rol === 'usuario'">
+            <MiniaturasImagen
+              v-if="m.miniaturas?.length"
+              class="miniaturas-mensaje"
+              :imagenes="m.miniaturas.map((vista) => ({ vista }))"
+              :tamano="56"
+              :alternativo="tm.imagenAdjunta"
+              prefijo="lobo-mensaje"
+            />
+            <p class="texto-usuario">{{ m.texto }}</p>
+          </template>
           <p v-else-if="m.rol === 'error'" class="texto-error" role="alert">{{ m.texto }}</p>
           <template v-else-if="m.rechazada">
             <p class="texto-rechazo">{{ t.rechazo }}</p>
@@ -432,7 +546,12 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
               </button>
             </div>
           </template>
-          <p v-else-if="m.fija" class="texto-fija" :data-fija="m.fija">{{ t.fijas[m.fija] }}</p>
+          <template v-else-if="m.fija">
+            <p class="texto-fija" :data-fija="m.fija">{{ t.fijas[m.fija] }}</p>
+            <div class="acciones-voz">
+              <BotonLeer :id="`lobo-${m.id}`" :texto="textoLeer(m)" />
+            </div>
+          </template>
           <template v-else>
             <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarRespuestaLobo: sin HTML, sin enlaces ni imágenes -->
             <div class="respuesta" v-html="html(m.texto)"></div>
@@ -448,9 +567,14 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
                 <li v-for="f in m.fuentes" :key="f.id">{{ f.capitulo }} › {{ f.titulo }}</li>
               </ul>
             </details>
-            <p v-if="m.via" class="meta">
-              {{ m.via.local ? t.viaLocal(m.via.modelo ?? m.via.nombre) : t.viaNube(m.via.nombre) }}
-            </p>
+            <div class="pie-mensaje">
+              <p v-if="m.via" class="meta">
+                {{
+                  m.via.local ? t.viaLocal(m.via.modelo ?? m.via.nombre) : t.viaNube(m.via.nombre)
+                }}
+              </p>
+              <BotonLeer :id="`lobo-${m.id}`" :texto="textoLeer(m)" />
+            </div>
           </template>
         </article>
         <p v-if="lobo.cargando" class="pensando" role="status">{{ t.pensando }}</p>
@@ -475,7 +599,23 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
         </label>
       </div>
 
-      <form class="envio" @submit.prevent="enviar">
+      <form
+        class="envio"
+        :class="{ arrastrando }"
+        data-testid="lobo-envio"
+        data-zona-arrastre
+        @submit.prevent="enviar"
+        @dragover="alArrastrar"
+        @dragleave="arrastrando = false"
+        @drop="alSoltarArchivo"
+      >
+        <MiniaturasImagen
+          :imagenes="lobo.imagenes"
+          :etiqueta-quitar="tm.quitarImagen"
+          :tamano="48"
+          prefijo="lobo"
+          @quitar="lobo.quitarImagen"
+        />
         <label class="oculto-visual" for="lobo-pregunta">{{ t.pregunta }}</label>
         <textarea
           id="lobo-pregunta"
@@ -485,17 +625,47 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
           maxlength="800"
           :placeholder="t.ejemplo"
           @keydown="alTeclaEntrada"
+          @paste="alPegar"
         ></textarea>
+        <p v-if="avisoImagen" class="aviso-imagen" role="status" data-testid="lobo-aviso-imagen">
+          {{ avisoImagen }}
+        </p>
         <div class="botones">
+          <div class="herramientas">
+            <button
+              type="button"
+              class="icono"
+              :class="{ apagado: !lobo.admiteImagenes }"
+              :disabled="lobo.cargando"
+              :aria-label="lobo.admiteImagenes ? tm.adjuntar : tm.sinVision"
+              :title="lobo.admiteImagenes ? tm.adjuntar : tm.sinVision"
+              data-testid="lobo-adjuntar"
+              @click="pulsarAdjuntar"
+            >
+              <NIcon :component="ImageOutline" :size="18" />
+            </button>
+            <BotonDictado
+              origen="zenpas"
+              :tamano="32"
+              :deshabilitado="lobo.cargando"
+              @texto="alDictar"
+            />
+            <input
+              ref="selectorImagen"
+              type="file"
+              class="oculto-visual"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              multiple
+              tabindex="-1"
+              aria-hidden="true"
+              data-testid="lobo-archivo"
+              @change="alElegirImagen"
+            />
+          </div>
           <button v-if="lobo.cargando" type="button" class="secundario" @click="lobo.cancelar()">
             {{ t.cancelar }}
           </button>
-          <button
-            v-else
-            type="submit"
-            class="primario"
-            :disabled="!texto.trim() || !lobo.puedeEnviar"
-          >
+          <button v-else type="submit" class="primario" :disabled="!puedePreguntar">
             {{ t.preguntar }}
           </button>
         </div>
@@ -765,7 +935,66 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 }
 .botones {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2);
+}
+.herramientas {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+  min-width: 0;
+}
+.icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--wc-radio-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.icono:hover:not(:disabled),
+.icono:focus-visible {
+  border-color: rgba(128, 128, 128, 0.5);
+  background: rgba(128, 128, 128, 0.12);
+}
+.icono.apagado {
+  opacity: 0.55;
+}
+.icono:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.envio.arrastrando textarea {
+  border-color: var(--acento);
+}
+.aviso-imagen {
+  margin: 0;
+  font-size: var(--wc-texto-xs);
+  color: var(--texto-aviso);
+}
+.pie-mensaje {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-1);
+}
+.pie-mensaje .meta {
+  min-width: 0;
+}
+.acciones-voz {
+  display: flex;
   justify-content: flex-end;
+}
+.miniaturas-mensaje {
+  justify-content: flex-end;
+  margin-bottom: var(--wc-esp-1);
 }
 .primario,
 .secundario,
