@@ -1101,6 +1101,19 @@ export const itExtra: TextosParciales = {
     },
   },
   panel: {
+    actividadDisco: {
+      titulo: 'Disco',
+      unidad: 'Unità disco',
+      activo: 'Attivo',
+      ayudaActivo: "Tempo attivo: parte del tempo in cui l'unità stava leggendo o scrivendo.",
+      lectura: 'Lettura',
+      escritura: 'Scrittura',
+      noDisponible: "L'attività del disco non è disponibile su questo sistema.",
+      graficaActivo: (unidad: string, valor: string) =>
+        `Grafico del tempo attivo del disco ${unidad} negli ultimi 5 minuti; ora ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `Grafico di lettura e scrittura del disco ${unidad} negli ultimi 5 minuti; lettura ${lectura}, scrittura ${escritura}`,
+    },
     insignias: {
       memoriaAlta: 'Memoria elevata',
     },
@@ -4522,6 +4535,7 @@ export const itExtra: TextosParciales = {
     },
   },
   panelDisco: {
+    limpiezaCompleta: 'Altre opzioni di pulizia',
     buscando: 'Ricerca di ciò che si può pulire…',
     nada: 'Al momento non c’è nulla di sicuro da pulire.',
     recientes: 'I file temporanei di meno di 24 ore e ciò che è in uso non vengono toccati.',

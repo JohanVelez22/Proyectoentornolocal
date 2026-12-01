@@ -1038,6 +1038,19 @@ export const koExtra: TextosParciales = {
     tarjeta: { verEnBases: '데이터베이스에서 보기' },
   },
   panel: {
+    actividadDisco: {
+      titulo: '디스크',
+      unidad: '드라이브',
+      activo: '활성',
+      ayudaActivo: '활성 시간: 드라이브가 읽거나 쓰고 있던 시간의 비율입니다.',
+      lectura: '읽기',
+      escritura: '쓰기',
+      noDisponible: '이 시스템에서는 디스크 활동을 사용할 수 없습니다.',
+      graficaActivo: (unidad: string, valor: string) =>
+        `디스크 ${unidad}의 최근 5분 활성 시간 그래프, 현재 ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `디스크 ${unidad}의 최근 5분 읽기 및 쓰기 그래프, 읽기 ${lectura}, 쓰기 ${escritura}`,
+    },
     insignias: { memoriaAlta: '메모리 사용량 높음' },
     discos: {
       salud: '디스크 상태',
@@ -4339,6 +4352,7 @@ export const koExtra: TextosParciales = {
     },
   },
   panelDisco: {
+    limpiezaCompleta: '추가 정리 옵션',
     buscando: '정리할 수 있는 항목을 찾는 중…',
     nada: '지금은 안전하게 정리할 항목이 없습니다.',
     recientes: '24시간이 지나지 않은 임시 파일과 사용 중인 항목은 건드리지 않습니다.',

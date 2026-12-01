@@ -1077,6 +1077,19 @@ export const ruExtra: TextosParciales = {
     },
   },
   panel: {
+    actividadDisco: {
+      titulo: 'Диск',
+      unidad: 'Выбор диска',
+      activo: 'Активность',
+      ayudaActivo: 'Активное время: доля времени, когда диск читал или записывал данные.',
+      lectura: 'Чтение',
+      escritura: 'Запись',
+      noDisponible: 'Активность диска недоступна в этой системе.',
+      graficaActivo: (unidad: string, valor: string) =>
+        `График активного времени диска ${unidad} за последние 5 минут; сейчас ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `График чтения и записи диска ${unidad} за последние 5 минут; чтение ${lectura}, запись ${escritura}`,
+    },
     insignias: {
       memoriaAlta: 'Много памяти',
     },
@@ -4503,6 +4516,7 @@ export const ruExtra: TextosParciales = {
     },
   },
   panelDisco: {
+    limpiezaCompleta: 'Другие параметры очистки',
     buscando: 'Ищем, что можно очистить…',
     nada: 'Сейчас нет ничего, что безопасно очистить.',
     recientes: 'Временные файлы младше 24 часов и всё, что используется, не затрагиваются.',

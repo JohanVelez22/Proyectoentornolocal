@@ -76,6 +76,8 @@ const MIGRADOS: string[] = [
   'componentes/SeccionActualizaciones.vue',
   'componentes/SeccionAcercaDe.vue',
   'componentes/herramientas/AreaJuego.vue',
+  // D2b: tarjeta «Disco» de Rendimiento.
+  'componentes/TarjetaActividadDisco.vue',
 ];
 
 /**

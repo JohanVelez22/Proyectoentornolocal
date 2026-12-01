@@ -4103,6 +4103,19 @@ export const pt: Textos = {
     trabajador: (n: string) => `#${n}`,
   },
   panel: {
+    actividadDisco: {
+      titulo: 'Disco',
+      unidad: 'Unidade do disco',
+      activo: 'Ativo',
+      ayudaActivo: 'Tempo ativo: parte do tempo em que a unidade esteve a ler ou a escrever.',
+      lectura: 'Leitura',
+      escritura: 'Escrita',
+      noDisponible: 'A atividade do disco não está disponível neste sistema.',
+      graficaActivo: (unidad: string, valor: string) =>
+        `Gráfico do tempo ativo do disco ${unidad} nos últimos 5 minutos; agora ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `Gráfico de leitura e escrita do disco ${unidad} nos últimos 5 minutos; leitura ${lectura}, escrita ${escritura}`,
+    },
     titulo: 'Desempenho',
     ventana: 'Últimos 5 minutos',
     pausado: 'Em pausa enquanto a janela está oculta',
@@ -9642,6 +9655,7 @@ export const pt: Textos = {
     abrirRepositorio: 'Repositório e versões',
   },
   panelDisco: {
+    limpiezaCompleta: 'Mais opções de limpeza',
     buscando: 'Procurando o que pode ser limpo…',
     nada: 'Não há nada seguro para limpar agora.',
     recientes: 'Arquivos temporários com menos de 24 horas e o que está em uso não são tocados.',

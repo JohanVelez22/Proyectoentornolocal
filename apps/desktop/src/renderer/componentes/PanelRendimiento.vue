@@ -6,6 +6,7 @@ import { useMetricas } from '../stores/metricas';
 import { useProblemas } from '../stores/problemas';
 import { formatoBps, formatoBytes, formatoPorcentaje } from '../utilidades/metricas';
 import GraficaLinea from './GraficaLinea.vue';
+import TarjetaActividadDisco from './TarjetaActividadDisco.vue';
 import TarjetaServiciosProcesos from './TarjetaServiciosProcesos.vue';
 
 /** Panel de rendimiento de Inicio: CPU, RAM, disco y red, alertas y procesos. */
@@ -107,6 +108,8 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
           >
         </small>
       </NCard>
+
+      <TarjetaActividadDisco />
     </div>
     <p v-if="!m" class="nota esperando">{{ t.esperando }}</p>
 

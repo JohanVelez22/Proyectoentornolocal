@@ -16,6 +16,17 @@ export const INTERVALO_PUERTOS_MS = 30_000;
 /** Las unidades se piden con una consulta al sistema: se conservan 5 minutos. */
 export const CADUCIDAD_UNIDADES_MS = 5 * 60_000;
 
+const CLAVE_UNIDAD_DISCO = 'wc.rendimiento.unidadDisco';
+
+function leerUnidadGuardada(): string | null {
+  try {
+    const v = localStorage.getItem(CLAVE_UNIDAD_DISCO);
+    return v && /^[A-Za-z]:$/.test(v) ? v.toUpperCase() : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Métricas del panel de Inicio. El muestreo corre solo mientras la pantalla está abierta y la
  * ventana visible (`entrar`/`salir`); el proceso principal además lo pausa con la ventana oculta.
@@ -35,6 +46,17 @@ export const useMetricas = defineStore('metricas', () => {
   const unidadesLeidas = ref(false);
   let unidadesAl = 0;
   let unidadesEnCurso: Promise<void> | null = null;
+
+  /** Unidad elegida en la tarjeta «Disco» (D2b): una comodidad de este equipo, no un ajuste. */
+  const unidadDisco = ref<string | null>(leerUnidadGuardada());
+  function elegirUnidadDisco(u: string): void {
+    unidadDisco.value = u;
+    try {
+      localStorage.setItem(CLAVE_UNIDAD_DISCO, u);
+    } catch {
+      // Sin almacenamiento (modo privado o bloqueado): se recuerda solo en esta sesión.
+    }
+  }
 
   let control: ControlMuestreo | null = null;
   let baja: (() => void) | null = null;
@@ -149,6 +171,8 @@ export const useMetricas = defineStore('metricas', () => {
     carpetaDatos,
     unidadesLeidas,
     cargarUnidades,
+    unidadDisco,
+    elegirUnidadDisco,
     entrar,
     salir,
     cargarPuertos,

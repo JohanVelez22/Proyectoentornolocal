@@ -1053,6 +1053,19 @@ export const trExtra: TextosParciales = {
     tarjeta: { verEnBases: 'Veritabanlarında görüntüle' },
   },
   panel: {
+    actividadDisco: {
+      titulo: 'Disk',
+      unidad: 'Sürücü',
+      activo: 'Etkin',
+      ayudaActivo: 'Etkin süre: sürücünün okuma veya yazma yaptığı zamanın oranı.',
+      lectura: 'Okuma',
+      escritura: 'Yazma',
+      noDisponible: 'Disk etkinliği bu sistemde kullanılamıyor.',
+      graficaActivo: (unidad: string, valor: string) =>
+        `${unidad} diskinin son 5 dakikalık etkin süre grafiği; şu an ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `${unidad} diskinin son 5 dakikalık okuma ve yazma grafiği; okuma ${lectura}, yazma ${escritura}`,
+    },
     insignias: { memoriaAlta: 'Yüksek bellek' },
     discos: {
       salud: 'Disk sağlığı',
@@ -4405,6 +4418,7 @@ export const trExtra: TextosParciales = {
     },
   },
   panelDisco: {
+    limpiezaCompleta: 'Daha fazla temizlik seçeneği',
     buscando: 'Temizlenebilecekler aranıyor…',
     nada: 'Şu anda güvenle temizlenebilecek bir şey yok.',
     recientes: '24 saatten yeni geçici dosyalara ve kullanımda olanlara dokunulmaz.',

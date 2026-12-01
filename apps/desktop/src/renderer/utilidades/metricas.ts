@@ -72,6 +72,47 @@ export function agregarMuestra(
   return nueva.length > max ? nueva.slice(nueva.length - max) : nueva;
 }
 
+/** Unidades con contadores de actividad en la última muestra (D2b); vacío si no hay. */
+export function unidadesConActividad(m: MuestraSistema | null): string[] {
+  return (m?.discos ?? []).map((d) => d.unidad);
+}
+
+/**
+ * Unidad que muestra la tarjeta «Disco» (D2b): la elegida si sigue existiendo; si no, la de la
+ * carpeta de datos de WolfCore, luego C: y por último la primera. null si no hay ninguna.
+ */
+export function unidadDiscoElegida(
+  disponibles: readonly string[],
+  preferida: string | null,
+  carpetaDatos: string | null,
+): string | null {
+  const norma = (u: string | null | undefined): string => (u ?? '').slice(0, 2).toUpperCase();
+  const hay = (u: string): boolean => disponibles.includes(u);
+  if (preferida && hay(norma(preferida))) return norma(preferida);
+  const deDatos = norma(carpetaDatos);
+  if (/^[A-Z]:$/.test(deDatos) && hay(deDatos)) return deDatos;
+  if (hay('C:')) return 'C:';
+  return disponibles[0] ?? null;
+}
+
+/**
+ * Serie de una unidad a lo largo de las muestras: actividad (%), lectura y escritura (B/s). Una
+ * muestra sin esa unidad (o sin contadores) aporta 0, así las tres series miden lo mismo.
+ */
+export function serieDisco(
+  serie: readonly MuestraSistema[],
+  unidad: string | null,
+): { actividad: number[]; lectura: number[]; escritura: number[] } {
+  const res = { actividad: [] as number[], lectura: [] as number[], escritura: [] as number[] };
+  for (const m of serie) {
+    const d = unidad ? m.discos?.find((x) => x.unidad === unidad) : undefined;
+    res.actividad.push(d?.actividad ?? 0);
+    res.lectura.push(d?.lecturaBps ?? 0);
+    res.escritura.push(d?.escrituraBps ?? 0);
+  }
+  return res;
+}
+
 /**
  * Trazo SVG de una serie en un lienzo `ancho`×`alto`. La serie se alinea a la derecha sobre
  * `ranuras` posiciones (las que faltan quedan vacías a la izquierda). Devuelve la línea y el área.

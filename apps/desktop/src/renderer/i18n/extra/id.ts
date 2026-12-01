@@ -1055,6 +1055,19 @@ export const idExtra: TextosParciales = {
     tarjeta: { verEnBases: 'Lihat di Basis data' },
   },
   panel: {
+    actividadDisco: {
+      titulo: 'Disk',
+      unidad: 'Drive',
+      activo: 'Aktif',
+      ayudaActivo: 'Waktu aktif: bagian waktu saat drive sedang membaca atau menulis.',
+      lectura: 'Baca',
+      escritura: 'Tulis',
+      noDisponible: 'Aktivitas disk tidak tersedia di sistem ini.',
+      graficaActivo: (unidad: string, valor: string) =>
+        `Grafik waktu aktif disk ${unidad} selama 5 menit terakhir; sekarang ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `Grafik baca dan tulis disk ${unidad} selama 5 menit terakhir; baca ${lectura}, tulis ${escritura}`,
+    },
     insignias: { memoriaAlta: 'Memori tinggi' },
     discos: {
       salud: 'Kesehatan disk',
@@ -4430,6 +4443,7 @@ export const idExtra: TextosParciales = {
     },
   },
   panelDisco: {
+    limpiezaCompleta: 'Opsi pembersihan lainnya',
     buscando: 'Mencari yang bisa dibersihkan…',
     nada: 'Saat ini tidak ada yang aman untuk dibersihkan.',
     recientes:

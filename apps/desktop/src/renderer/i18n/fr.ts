@@ -4219,6 +4219,19 @@ export const fr: Textos = {
     trabajador: (n: string) => `#${n}`,
   },
   panel: {
+    actividadDisco: {
+      titulo: 'Disque',
+      unidad: 'Lecteur',
+      activo: 'Actif',
+      ayudaActivo: 'Temps actif : part du temps pendant laquelle le lecteur lisait ou écrivait.',
+      lectura: 'Lecture',
+      escritura: 'Écriture',
+      noDisponible: "L'activité du disque n'est pas disponible sur ce système.",
+      graficaActivo: (unidad: string, valor: string) =>
+        `Graphique du temps actif du disque ${unidad} sur les 5 dernières minutes ; actuellement ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `Graphique de lecture et d'écriture du disque ${unidad} sur les 5 dernières minutes ; lecture ${lectura}, écriture ${escritura}`,
+    },
     titulo: 'Performances',
     ventana: '5 dernières minutes',
     pausado: 'En pause tant que la fenêtre est masquée',
@@ -9880,6 +9893,7 @@ export const fr: Textos = {
     abrirRepositorio: 'Dépôt et versions',
   },
   panelDisco: {
+    limpiezaCompleta: "Plus d'options de nettoyage",
     buscando: 'Recherche de ce qui peut être nettoyé…',
     nada: 'Rien de sûr à nettoyer pour l’instant.',
     recientes:

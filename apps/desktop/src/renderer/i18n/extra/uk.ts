@@ -1077,6 +1077,19 @@ export const ukExtra: TextosParciales = {
     },
   },
   panel: {
+    actividadDisco: {
+      titulo: 'Диск',
+      unidad: 'Вибір диска',
+      activo: 'Активність',
+      ayudaActivo: 'Активний час: частка часу, коли диск читав або записував дані.',
+      lectura: 'Читання',
+      escritura: 'Запис',
+      noDisponible: 'Активність диска недоступна в цій системі.',
+      graficaActivo: (unidad: string, valor: string) =>
+        `Графік активного часу диска ${unidad} за останні 5 хвилин; зараз ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `Графік читання й запису диска ${unidad} за останні 5 хвилин; читання ${lectura}, запис ${escritura}`,
+    },
     insignias: {
       memoriaAlta: "Багато пам'яті",
     },
@@ -4492,6 +4505,7 @@ export const ukExtra: TextosParciales = {
     },
   },
   panelDisco: {
+    limpiezaCompleta: 'Інші параметри очищення',
     buscando: 'Шукаємо, що можна очистити…',
     nada: 'Наразі немає нічого, що безпечно очистити.',
     recientes: 'Тимчасові файли молодші за 24 години й усе, що використовується, не чіпаються.',

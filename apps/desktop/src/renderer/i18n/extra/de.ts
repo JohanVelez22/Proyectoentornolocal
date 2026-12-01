@@ -1142,6 +1142,20 @@ export const deExtra: TextosParciales = {
     },
   },
   panel: {
+    actividadDisco: {
+      titulo: 'Datenträger',
+      unidad: 'Laufwerk',
+      activo: 'Aktiv',
+      ayudaActivo:
+        'Aktive Zeit: Anteil der Zeit, in der das Laufwerk gelesen oder geschrieben hat.',
+      lectura: 'Lesen',
+      escritura: 'Schreiben',
+      noDisponible: 'Die Datenträgeraktivität ist auf diesem System nicht verfügbar.',
+      graficaActivo: (unidad: string, valor: string) =>
+        `Diagramm der aktiven Zeit von Laufwerk ${unidad} der letzten 5 Minuten; jetzt ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `Diagramm für Lesen und Schreiben von Laufwerk ${unidad} der letzten 5 Minuten; Lesen ${lectura}, Schreiben ${escritura}`,
+    },
     insignias: {
       memoriaAlta: 'Hoher Speicherverbrauch',
     },
@@ -4611,6 +4625,7 @@ export const deExtra: TextosParciales = {
     },
   },
   panelDisco: {
+    limpiezaCompleta: 'Weitere Bereinigungsoptionen',
     buscando: 'Suche nach dem, was bereinigt werden kann …',
     nada: 'Im Moment gibt es nichts, was sich sicher bereinigen lässt.',
     recientes:

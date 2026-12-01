@@ -1115,6 +1115,19 @@ export const nlExtra: TextosParciales = {
     },
   },
   panel: {
+    actividadDisco: {
+      titulo: 'Schijf',
+      unidad: 'Station',
+      activo: 'Actief',
+      ayudaActivo: 'Actieve tijd: het deel van de tijd dat het station las of schreef.',
+      lectura: 'Lezen',
+      escritura: 'Schrijven',
+      noDisponible: 'Schijfactiviteit is niet beschikbaar op dit systeem.',
+      graficaActivo: (unidad: string, valor: string) =>
+        `Grafiek van de actieve tijd van schijf ${unidad} in de laatste 5 minuten; nu ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `Grafiek van lezen en schrijven van schijf ${unidad} in de laatste 5 minuten; lezen ${lectura}, schrijven ${escritura}`,
+    },
     insignias: {
       memoriaAlta: 'Hoog geheugengebruik',
     },
@@ -4555,6 +4568,7 @@ export const nlExtra: TextosParciales = {
     },
   },
   panelDisco: {
+    limpiezaCompleta: 'Meer opschoonopties',
     buscando: 'Zoeken naar wat opgeschoond kan worden…',
     nada: 'Er is nu niets wat veilig opgeschoond kan worden.',
     recientes:

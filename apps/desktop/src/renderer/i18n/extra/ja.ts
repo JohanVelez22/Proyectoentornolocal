@@ -1073,6 +1073,19 @@ export const jaExtra: TextosParciales = {
     tarjeta: { verEnBases: 'データベースで表示' },
   },
   panel: {
+    actividadDisco: {
+      titulo: 'ディスク',
+      unidad: 'ドライブ',
+      activo: 'アクティブ',
+      ayudaActivo: 'アクティブな時間：ドライブが読み取りまたは書き込みをしていた時間の割合です。',
+      lectura: '読み取り',
+      escritura: '書き込み',
+      noDisponible: 'このシステムではディスクのアクティビティを表示できません。',
+      graficaActivo: (unidad: string, valor: string) =>
+        `ディスク ${unidad} の過去 5 分間のアクティブな時間のグラフ。現在 ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `ディスク ${unidad} の過去 5 分間の読み取りと書き込みのグラフ。読み取り ${lectura}、書き込み ${escritura}`,
+    },
     insignias: { memoriaAlta: 'メモリ使用量が多い' },
     discos: {
       salud: 'ディスクの健全性',
@@ -4445,6 +4458,7 @@ export const jaExtra: TextosParciales = {
     },
   },
   panelDisco: {
+    limpiezaCompleta: 'その他のクリーンアップ',
     buscando: 'クリーンアップできるものを探しています…',
     nada: '今、安全にクリーンアップできるものはありません。',
     recientes: '24時間以内の一時ファイルと使用中のものは対象外です。',

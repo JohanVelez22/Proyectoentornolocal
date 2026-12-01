@@ -4099,6 +4099,20 @@ export const es = {
     trabajador: (n: string) => `#${n}`,
   },
   panel: {
+    // Tarjeta «Disco» de Rendimiento (D2b), como en el Administrador de tareas.
+    actividadDisco: {
+      titulo: 'Disco',
+      unidad: 'Unidad del disco',
+      activo: 'Activo',
+      ayudaActivo: 'Tiempo activo: parte del tiempo en que la unidad estuvo leyendo o escribiendo.',
+      lectura: 'Lectura',
+      escritura: 'Escritura',
+      noDisponible: 'La actividad del disco no está disponible en este sistema.',
+      graficaActivo: (unidad: string, valor: string) =>
+        `Gráfica del tiempo activo del disco ${unidad} de los últimos 5 minutos; ahora ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `Gráfica de lectura y escritura del disco ${unidad} de los últimos 5 minutos; lectura ${lectura}, escritura ${escritura}`,
+    },
     titulo: 'Rendimiento',
     ventana: 'Últimos 5 minutos',
     pausado: 'En pausa mientras la ventana está oculta',
@@ -9639,6 +9653,7 @@ export const es = {
     abrirRepositorio: 'Repositorio y versiones',
   },
   panelDisco: {
+    limpiezaCompleta: 'Más opciones de limpieza',
     buscando: 'Buscando qué se puede limpiar…',
     nada: 'No hay nada seguro que limpiar ahora.',
     recientes: 'No se tocan los temporales de menos de 24 horas ni lo que está en uso.',

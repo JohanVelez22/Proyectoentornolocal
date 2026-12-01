@@ -337,9 +337,22 @@ const textoMotivo = (m: string): string =>
         <NButton size="small" quaternary class="enlace" @click="versiones = true">{{
           td.versiones
         }}</NButton>
-        <NButton size="small" quaternary class="enlace" @click="abrirHerramienta('usoDisco')">{{
-          td.ocupaMas
-        }}</NButton>
+        <NButton
+          size="small"
+          quaternary
+          class="enlace"
+          data-limpieza
+          @click="abrirHerramienta('limpiezaDisco')"
+          >{{ tp.limpiezaCompleta }}</NButton
+        >
+        <NButton
+          size="small"
+          quaternary
+          class="enlace"
+          data-uso
+          @click="abrirHerramienta('usoDisco')"
+          >{{ td.ocupaMas }}</NButton
+        >
         <NButton
           size="small"
           quaternary

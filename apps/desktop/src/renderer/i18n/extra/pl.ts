@@ -1100,6 +1100,19 @@ export const plExtra: TextosParciales = {
     },
   },
   panel: {
+    actividadDisco: {
+      titulo: 'Dysk',
+      unidad: 'Wybór dysku',
+      activo: 'Aktywność',
+      ayudaActivo: 'Czas aktywności: część czasu, w której dysk odczytywał lub zapisywał dane.',
+      lectura: 'Odczyt',
+      escritura: 'Zapis',
+      noDisponible: 'Aktywność dysku nie jest dostępna w tym systemie.',
+      graficaActivo: (unidad: string, valor: string) =>
+        `Wykres czasu aktywności dysku ${unidad} z ostatnich 5 minut; teraz ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `Wykres odczytu i zapisu dysku ${unidad} z ostatnich 5 minut; odczyt ${lectura}, zapis ${escritura}`,
+    },
     insignias: {
       memoriaAlta: 'Dużo pamięci',
     },
@@ -4546,6 +4559,7 @@ export const plExtra: TextosParciales = {
     },
   },
   panelDisco: {
+    limpiezaCompleta: 'Więcej opcji czyszczenia',
     buscando: 'Szukanie tego, co można wyczyścić…',
     nada: 'Teraz nie ma nic, co można bezpiecznie wyczyścić.',
     recientes:

@@ -991,6 +991,19 @@ export const hiExtra: TextosParciales = {
     tarjeta: { verEnBases: 'डेटाबेस में देखें' },
   },
   panel: {
+    actividadDisco: {
+      titulo: 'डिस्क',
+      unidad: 'ड्राइव',
+      activo: 'सक्रिय',
+      ayudaActivo: 'सक्रिय समय: वह हिस्सा जब ड्राइव पढ़ या लिख रही थी।',
+      lectura: 'पढ़ना',
+      escritura: 'लिखना',
+      noDisponible: 'इस सिस्टम पर डिस्क गतिविधि उपलब्ध नहीं है।',
+      graficaActivo: (unidad: string, valor: string) =>
+        `डिस्क ${unidad} के पिछले 5 मिनट के सक्रिय समय का ग्राफ़; अभी ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `डिस्क ${unidad} के पिछले 5 मिनट के पढ़ने और लिखने का ग्राफ़; पढ़ना ${lectura}, लिखना ${escritura}`,
+    },
     insignias: { memoriaAlta: 'अधिक मेमोरी' },
     discos: {
       salud: 'डिस्क की सेहत',
@@ -4235,6 +4248,7 @@ export const hiExtra: TextosParciales = {
     },
   },
   panelDisco: {
+    limpiezaCompleta: 'सफ़ाई के और विकल्प',
     buscando: 'साफ़ किए जा सकने वाले आइटम खोजे जा रहे हैं…',
     nada: 'अभी साफ़ करने के लिए कुछ भी सुरक्षित नहीं है।',
     recientes: '24 घंटे से नई अस्थायी फ़ाइलों और उपयोग में मौजूद चीज़ों को छुआ नहीं जाता।',

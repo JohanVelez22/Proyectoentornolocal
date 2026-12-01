@@ -208,6 +208,7 @@ import type {
   AtributosArchivo,
   UnidadDisco,
   UsoProceso,
+  ContadorDisco,
 } from './tipos';
 
 export const ejecutorPorDefecto: Ejecutor = (cmd, args, opts) =>
@@ -298,7 +299,7 @@ export function interpretarMuestraWindows(salida: string): MuestraPlataforma {
     return MUESTRA_VACIA();
   }
   if (typeof dato !== 'object' || dato === null || Array.isArray(dato)) return MUESTRA_VACIA();
-  const { p, n } = dato as { p?: unknown; n?: unknown };
+  const { p, n, d } = dato as { p?: unknown; n?: unknown; d?: unknown };
   const procesos: UsoProceso[] = [];
   for (const x of comoLista(p)) {
     const pid = numero(x.IDProcess);
@@ -321,7 +322,39 @@ export function interpretarMuestraWindows(salida: string): MuestraPlataforma {
     tx += t;
     adaptadores++;
   }
-  return { procesos, red: adaptadores > 0 ? { rx, tx } : null };
+  const discos = interpretarDiscos(d);
+  return { procesos, red: adaptadores > 0 ? { rx, tx } : null, ...(discos ? { discos } : {}) };
+}
+
+/**
+ * Contadores en bruto de `Win32_PerfRawData_PerfDisk_LogicalDisk`, solo de las unidades con letra
+ * (sin `_Total` ni volúmenes sin letra). Sin la clave `d`, null (no se pudo leer); una fila
+ * incompleta se descarta.
+ */
+function interpretarDiscos(d: unknown): ContadorDisco[] | null {
+  if (d === undefined) return null;
+  const res: ContadorDisco[] = [];
+  for (const x of comoLista(d)) {
+    const unidad = typeof x.Name === 'string' ? x.Name.trim().toUpperCase() : '';
+    if (!/^[A-Z]:$/.test(unidad)) continue;
+    const leidos = numero(x.DiskReadBytesPerSec);
+    const escritos = numero(x.DiskWriteBytesPerSec);
+    const inactivo = numero(x.PercentIdleTime);
+    const tiempo = numero(x.Timestamp_PerfTime);
+    const frecuencia = numero(x.Frequency_PerfTime);
+    if (
+      leidos === null ||
+      escritos === null ||
+      inactivo === null ||
+      tiempo === null ||
+      frecuencia === null ||
+      frecuencia <= 0
+    ) {
+      continue;
+    }
+    res.push({ unidad, leidos, escritos, inactivo, tiempo, frecuencia });
+  }
+  return res.sort((a, b) => a.unidad.localeCompare(b.unidad));
 }
 
 /**
@@ -343,7 +376,10 @@ export function scriptMuestraWindows(pids: number[]): string {
     // Solo adaptadores físicos: los virtuales (Hyper-V, VPN, WSL) repiten el mismo tráfico.
     '$f = @(Get-NetAdapter -Physical | ForEach-Object Name)',
     '$n = @(Get-NetAdapterStatistics | Where-Object { $f -contains $_.Name } | Select-Object Name,ReceivedBytes,SentBytes)',
-    'ConvertTo-Json -Compress -Depth 3 -InputObject ([pscustomobject]@{ p = $p; n = $n })',
+    // Disco (D2b): contadores en bruto de las unidades con letra, en la misma consulta (sin otro
+    // proceso). Las velocidades y el % de actividad salen de la diferencia entre dos muestras.
+    "$d = @(Get-CimInstance -ClassName Win32_PerfRawData_PerfDisk_LogicalDisk | Where-Object { $_.Name -match '^[A-Za-z]:$' } | Select-Object Name,DiskReadBytesPerSec,DiskWriteBytesPerSec,PercentIdleTime,Timestamp_PerfTime,Frequency_PerfTime)",
+    'ConvertTo-Json -Compress -Depth 3 -InputObject ([pscustomobject]@{ p = $p; n = $n; d = $d })',
   ].join('\n');
 }
 

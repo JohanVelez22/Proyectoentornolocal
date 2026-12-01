@@ -4072,6 +4072,19 @@ export const en: Textos = {
     trabajador: (n: string) => `#${n}`,
   },
   panel: {
+    actividadDisco: {
+      titulo: 'Disk',
+      unidad: 'Disk drive',
+      activo: 'Active',
+      ayudaActivo: 'Active time: the share of time the drive was reading or writing.',
+      lectura: 'Read',
+      escritura: 'Write',
+      noDisponible: 'Disk activity is not available on this system.',
+      graficaActivo: (unidad: string, valor: string) =>
+        `Active time chart for disk ${unidad} over the last 5 minutes; now ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `Read and write chart for disk ${unidad} over the last 5 minutes; read ${lectura}, write ${escritura}`,
+    },
     titulo: 'Performance',
     ventana: 'Last 5 minutes',
     pausado: 'Paused while the window is hidden',
@@ -9594,6 +9607,7 @@ export const en: Textos = {
     abrirRepositorio: 'Repository and releases',
   },
   panelDisco: {
+    limpiezaCompleta: 'More cleanup options',
     buscando: 'Looking for what can be cleaned…',
     nada: 'There is nothing safe to clean right now.',
     recientes: 'Temporary files newer than 24 hours and anything in use are left alone.',

@@ -1,7 +1,7 @@
 import { statfs } from 'node:fs/promises';
 import os from 'node:os';
 import type { Eventos, EventosNucleo } from '../eventos';
-import type { MuestraPlataforma } from '../plataforma/tipos';
+import type { ContadorDisco, MuestraPlataforma } from '../plataforma/tipos';
 import type { Supervisor } from '../procesos/supervisor';
 import { separarIdSupervisor } from '../proyectos/procesos';
 
@@ -29,7 +29,22 @@ export interface MuestraSistema {
   /** Disco donde viven los datos de WolfCore Dev. */
   discoDatos: { usado: number; libre: number };
   red: { rxBps: number; txBps: number };
+  /**
+   * Actividad de cada unidad con letra (D2b), como en el Administrador de tareas; null si el
+   * sistema no da los contadores (fuera de Windows o si la consulta falló).
+   */
+  discos: ActividadDisco[] | null;
   procesos: ProcesoMuestra[];
+}
+
+/** Actividad de una unidad entre dos muestras. */
+export interface ActividadDisco {
+  /** «C:», «D:»… */
+  unidad: string;
+  /** Tiempo activo (0–100): la parte del intervalo en la que la unidad estuvo ocupada. */
+  actividad: number;
+  lecturaBps: number;
+  escrituraBps: number;
 }
 
 interface TiemposCpu {
@@ -87,6 +102,33 @@ const sistemaReal: SistemaMetricas = {
 const acotar = (n: number, min: number, max: number): number => Math.min(max, Math.max(min, n));
 
 /**
+ * Actividad de cada unidad entre dos lecturas de sus contadores (D2b), con el reloj del propio
+ * contador: tiempo activo = 100 − % inactivo, y lectura/escritura = bytes / segundos. Una unidad
+ * nueva (sin lectura anterior), un reloj que no avanzó o un contador que bajó (unidad quitada y
+ * vuelta a poner) dan 0, nunca un valor negativo ni infinito.
+ */
+export function actividadDiscos(
+  antes: readonly ContadorDisco[] | null,
+  ahora: readonly ContadorDisco[],
+): ActividadDisco[] {
+  const previos = new Map((antes ?? []).map((c) => [c.unidad, c]));
+  return ahora.map((c) => {
+    const a = previos.get(c.unidad);
+    const seg = a ? (c.tiempo - a.tiempo) / c.frecuencia : 0;
+    if (!a || !(seg > 0) || a.frecuencia !== c.frecuencia) {
+      return { unidad: c.unidad, actividad: 0, lecturaBps: 0, escrituraBps: 0 };
+    }
+    const inactivo = Math.max(0, c.inactivo - a.inactivo) / 1e7 / seg;
+    return {
+      unidad: c.unidad,
+      actividad: acotar((1 - inactivo) * 100, 0, 100),
+      lecturaBps: Math.max(0, (c.leidos - a.leidos) / seg),
+      escrituraBps: Math.max(0, (c.escritos - a.escritos) / seg),
+    };
+  });
+}
+
+/**
  * Métricas del equipo y de los procesos supervisados. Con `iniciar()` muestrea cada 3 s (solo
  * mientras la interfaz lo pide; `pausar()` lo detiene) y guarda los últimos 5 minutos. Nunca hay
  * dos muestras a la vez: un tic que llega con una muestra en curso se salta.
@@ -102,6 +144,7 @@ export class Metricas {
   private generacion = 0;
   private cpuAnterior: { ocupado: number; total: number } | null = null;
   private redAnterior: { rx: number; tx: number; marca: number } | null = null;
+  private discosAnteriores: ContadorDisco[] | null = null;
   /** Último árbol leído: cambia poco y leerlo cuesta otra consulta al sistema. */
   private arbol: { pids: string; marca: number; hijos: Map<number, number[]> } | null = null;
 
@@ -120,6 +163,8 @@ export class Metricas {
 
   pausar(): void {
     this.generacion++;
+    // Al volver, la primera diferencia sería la media de toda la pausa: se empieza de cero.
+    this.discosAnteriores = null;
     if (this.temporizador) clearInterval(this.temporizador);
     this.temporizador = null;
   }
@@ -206,6 +251,7 @@ export class Metricas {
       ramTotal,
       discoDatos: await this.disco(),
       red: this.red(externa.red, marca),
+      discos: this.discos(externa.discos),
       procesos,
     };
     if (generacion !== this.generacion) return muestra;
@@ -273,6 +319,14 @@ export class Metricas {
       rxBps: Math.max(0, (actual.rx - antes.rx) / seg),
       txBps: Math.max(0, (actual.tx - antes.tx) / seg),
     };
+  }
+
+  /** Sin contadores (fuera de Windows o consulta fallida), null: la interfaz dice «no disponible». */
+  private discos(actual: MuestraPlataforma['discos']): ActividadDisco[] | null {
+    if (!actual || actual.length === 0) return null;
+    const res = actividadDiscos(this.discosAnteriores, actual);
+    this.discosAnteriores = actual;
+    return res;
   }
 
   private guardar(m: MuestraSistema): void {

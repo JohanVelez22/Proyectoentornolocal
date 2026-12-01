@@ -924,6 +924,19 @@ export const zhExtra: TextosParciales = {
     tarjeta: { verEnBases: '在数据库中查看' },
   },
   panel: {
+    actividadDisco: {
+      titulo: '磁盘',
+      unidad: '驱动器',
+      activo: '活动',
+      ayudaActivo: '活动时间：驱动器进行读取或写入的时间占比。',
+      lectura: '读取',
+      escritura: '写入',
+      noDisponible: '此系统上无法获取磁盘活动。',
+      graficaActivo: (unidad: string, valor: string) =>
+        `磁盘 ${unidad} 最近 5 分钟的活动时间图表；当前 ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `磁盘 ${unidad} 最近 5 分钟的读取和写入图表；读取 ${lectura}，写入 ${escritura}`,
+    },
     insignias: { memoriaAlta: '内存占用高' },
     discos: {
       salud: '磁盘健康',
@@ -4047,6 +4060,7 @@ export const zhExtra: TextosParciales = {
     },
   },
   panelDisco: {
+    limpiezaCompleta: '更多清理选项',
     buscando: '正在查找可清理的内容…',
     nada: '目前没有可安全清理的内容。',
     recientes: '不会处理不到 24 小时的临时文件以及正在使用的内容。',

@@ -39,6 +39,7 @@ export type {
   RangoPuertos,
   ResultadoEscritura,
   MuestraPlataforma,
+  ContadorDisco,
   ServicioSistema,
   TerminalDisponible,
   UsoProceso,

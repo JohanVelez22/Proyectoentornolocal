@@ -786,4 +786,24 @@ export interface MuestraPlataforma {
   procesos: UsoProceso[];
   /** Bytes acumulados recibidos y enviados por todos los adaptadores; null si no se pudo leer. */
   red: { rx: number; tx: number } | null;
+  /**
+   * Contadores acumulados de cada unidad con letra (D2b); null o ausente si el sistema no los da
+   * (fuera de Windows, o si la consulta falló). Las velocidades salen de la diferencia entre dos
+   * muestras con el reloj del propio contador.
+   */
+  discos?: ContadorDisco[] | null;
+}
+
+/** Contadores en bruto de una unidad (como los del Administrador de tareas). */
+export interface ContadorDisco {
+  /** «C:», «D:»… */
+  unidad: string;
+  /** Bytes leídos y escritos desde el arranque. */
+  leidos: number;
+  escritos: number;
+  /** Tiempo inactivo acumulado, en unidades de 100 ns. */
+  inactivo: number;
+  /** Reloj del contador (`tiempo / frecuencia` = segundos). */
+  tiempo: number;
+  frecuencia: number;
 }
