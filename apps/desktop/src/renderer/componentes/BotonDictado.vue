@@ -41,6 +41,10 @@ let grabacion: GrabacionMicrofono | null = null;
 let reloj: ReturnType<typeof setInterval> | null = null;
 let quitarAviso: ReturnType<typeof setTimeout> | null = null;
 let iniciando = false;
+/** El botón ya no está (panel cerrado, otra pantalla): nada que llegue después se usa ni se envía. */
+let desmontado = false;
+/** ¿Hay que dejarlo todo? (desmontado o la ventana se ocultó). */
+const abandonar = (): boolean => desmontado || document.visibilityState === 'hidden';
 
 const disponible = computed(() => dictado.estado?.disponible === true);
 const motivo = computed(() => {
@@ -74,6 +78,7 @@ async function empezar(): Promise<void> {
   aviso.value = null;
   try {
     await dictado.cargar();
+    if (abandonar()) return;
     if (!disponible.value) {
       avisar(motivo.value, true);
       return;
@@ -82,7 +87,12 @@ async function empezar(): Promise<void> {
     try {
       g = await grabarMicrofono();
     } catch {
-      avisar(tm.sinMicrofono);
+      if (!desmontado) avisar(tm.sinMicrofono);
+      return;
+    }
+    // Se fue mientras se abría el micrófono: se suelta sin grabar nada.
+    if (abandonar()) {
+      g.cancelar();
       return;
     }
     grabacion = g;
@@ -106,6 +116,8 @@ async function terminar(): Promise<void> {
   fase.value = 'transcribiendo';
   try {
     const wav = await g.terminar();
+    // Se fue mientras se cerraba la grabación: lo grabado se descarta, no se transcribe.
+    if (desmontado) return;
     if (duracion < 1) {
       avisar(tm.muyCorto);
       return;
@@ -115,8 +127,9 @@ async function terminar(): Promise<void> {
       origen: props.origen,
       idioma: idioma.value,
     });
-    if (r.texto) emit('texto', r.texto);
+    if (r.texto && !desmontado) emit('texto', r.texto);
   } catch (e) {
+    if (desmontado) return;
     const codigo = (e as { codigo?: string } | null)?.codigo ?? '';
     // Cancelado a propósito: sin aviso.
     if (codigo !== 'herramientas.transcripcion_cancelada' && codigo !== 'ia.cancelado') {
@@ -127,7 +140,7 @@ async function terminar(): Promise<void> {
     }
   } finally {
     fase.value = 'listo';
-    void dictado.cargar(true);
+    if (!desmontado) void dictado.cargar(true);
   }
 }
 
@@ -154,9 +167,18 @@ function configurar(): void {
   void router.push(destinoIa('voz'));
 }
 
+/** Ventana oculta (minimizada a la bandeja, otra app delante): se descarta la grabación en curso. */
+function alCambiarVisibilidad(): void {
+  if (document.visibilityState === 'hidden' && fase.value === 'grabando') cancelar();
+}
+document.addEventListener('visibilitychange', alCambiarVisibilidad);
+
 void dictado.cargar();
 onBeforeUnmount(() => {
-  // Al salir, el micrófono se suelta siempre.
+  desmontado = true;
+  document.removeEventListener('visibilitychange', alCambiarVisibilidad);
+  // Al salir, el micrófono se suelta siempre y una transcripción en curso se cancela.
+  if (fase.value === 'transcribiendo') cancelar();
   grabacion?.cancelar();
   grabacion = null;
   soltar();
