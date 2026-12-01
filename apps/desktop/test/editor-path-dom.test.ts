@@ -1,7 +1,10 @@
 // @vitest-environment happy-dom
 import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-ui';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createApp, h, nextTick, type App } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HERRAMIENTAS_ANCHAS } from '../src/renderer/utilidades/herramientasSecciones';
 import EditorPath from '../src/renderer/componentes/herramientas/EditorPath.vue';
 
 // G2h: el editor del PATH con una API simulada (nada de registro ni PATH reales).
@@ -200,5 +203,32 @@ describe('EditorPath', () => {
     const aviso = el.querySelector('[data-testid="path-riesgos"]');
     expect(aviso?.textContent).toContain('sin permisos de administrador');
     expect(aviso?.textContent).toContain('C:\\Users\\Ana\\bin');
+  });
+});
+
+describe('EditorPath: rutas largas en una sola línea (G2i)', () => {
+  it('cada ruta lleva su texto completo en `title` y la tabla no las parte a mitad de palabra', async () => {
+    const { el } = await montar();
+    const filas = [...el.querySelectorAll('tbody tr')];
+    // Fila 2: el valor guardado (con %VARIABLE%) y la ruta real son distintos y ambos salen completos.
+    const celdas = [...filas[1]!.querySelectorAll('td.ruta')] as HTMLElement[];
+    expect(celdas).toHaveLength(2);
+    expect(celdas[0]!.getAttribute('title')).toBe('%USERPROFILE%\\bin');
+    expect(celdas[1]!.getAttribute('title')).toBe('C:\\Users\\Ana\\bin');
+    // El estilo: columnas fijas, una línea, puntos suspensivos y sin cortar palabras.
+    const fuente = readFileSync(
+      join(__dirname, '../src/renderer/componentes/herramientas/EditorPath.vue'),
+      'utf8',
+    );
+    expect(fuente).toMatch(/table-layout:\s*fixed/);
+    const regla = /\.tabla \.ruta\s*\{([^}]*)\}/.exec(fuente)?.[1] ?? '';
+    expect(regla).toMatch(/white-space:\s*nowrap/);
+    expect(regla).toMatch(/text-overflow:\s*ellipsis/);
+    expect(regla).toMatch(/overflow:\s*hidden/);
+    expect(regla).not.toMatch(/anywhere|break-all|break-word/);
+  });
+
+  it('«Entorno del sistema» usa el panel ancho para que las columnas de texto quepan', () => {
+    expect(HERRAMIENTAS_ANCHAS).toContain('entorno');
   });
 });

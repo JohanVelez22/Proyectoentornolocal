@@ -113,4 +113,5 @@ export const HERRAMIENTAS_ANCHAS: readonly string[] = [
   'editor',
   'areaJuego',
   'analizadorUrl',
+  'entorno',
 ];

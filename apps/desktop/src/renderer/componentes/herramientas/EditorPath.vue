@@ -259,6 +259,13 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
     </div>
 
     <table v-if="filas.length" class="tabla" :aria-label="t.ayuda">
+      <colgroup>
+        <col class="col-n" />
+        <col />
+        <col />
+        <col class="col-estado" />
+        <col v-if="!soloLectura" class="col-acciones" />
+      </colgroup>
       <thead>
         <tr>
           <th class="n">#</th>
@@ -271,7 +278,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       <tbody>
         <tr v-for="(f, i) in filas" :key="i" :class="{ mala: !f.existe || !!f.invalida }">
           <td class="n">{{ i + 1 }}</td>
-          <td class="mono">
+          <td class="mono ruta" :title="f.valor">
             <template v-if="filaEnEdicion === i">
               <NInput
                 v-model:value="textoEdicion"
@@ -282,7 +289,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
             </template>
             <template v-else>{{ f.valor }}</template>
           </td>
-          <td class="mono">{{ f.real }}</td>
+          <td class="mono ruta" :title="f.real">{{ f.real }}</td>
           <td class="estados">
             <span v-if="f.invalida" class="rojo">{{
               rellenar(t.invalida, { razon: razon(f.invalida) })
@@ -484,6 +491,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
 }
 .tabla {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 12px;
 }
@@ -494,12 +502,19 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
   vertical-align: middle;
   border-bottom: 1px solid var(--borde, rgba(128, 128, 128, 0.25));
 }
+.tabla .col-n {
+  width: 32px;
+}
+.tabla .col-estado {
+  width: 124px;
+}
+.tabla .col-acciones {
+  width: 128px;
+}
 .tabla .n {
-  width: 28px;
   opacity: 0.6;
 }
 .tabla .estados {
-  min-width: 104px;
   overflow-wrap: normal;
   word-break: normal;
 }
@@ -509,7 +524,12 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
 }
 .mono {
   font-family: var(--fuente-mono);
-  overflow-wrap: anywhere;
+}
+/* Una ruta por línea: si no cabe se corta con puntos suspensivos y la completa sale en el title. */
+.tabla .ruta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .tabla tr.mala .mono {
   color: var(--peligro, #c0392b);
