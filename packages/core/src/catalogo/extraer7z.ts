@@ -35,8 +35,23 @@ export async function extraer7z(
   rutaTar: string,
   archivo: string,
   destino: string,
+  opciones: { formato?: string } = {},
 ): Promise<void> {
-  const nombres = await exec(rutaTar, ['-tf', archivo], { timeoutMs: PLAZO_TAR_MS });
+  // Todas las llamadas corren dentro de la carpeta de extracción propia y vacía: lo que tar busque
+  // por el directorio actual (p. ej. un programa de descompresión externo) no sale de ahí.
+  const o = { timeoutMs: PLAZO_TAR_MS, cwd: destino };
+  if (opciones.formato === 'tbz2') {
+    // El tar.exe de Windows 10 sin bz2lib lanza un `bzip2 -d` externo buscado por el PATH y el
+    // directorio actual: sin bz2lib integrada no se usa.
+    const v = await exec(rutaTar, ['--version'], o);
+    if (v.codigo !== 0 || !v.stdout.includes('bz2lib/')) {
+      throw fallo(
+        'El tar de este Windows no trae bz2lib y no puede abrir paquetes .tar.bz2 de forma segura',
+        v.stderr,
+      );
+    }
+  }
+  const nombres = await exec(rutaTar, ['-tf', archivo], o);
   if (nombres.codigo !== 0) throw fallo('No se pudo leer el paquete .7z', nombres.stderr);
   const lista = nombres.stdout.split(/\r?\n/).filter((l) => l !== '');
   if (lista.length === 0) throw rechazo('está vacío');
@@ -44,7 +59,7 @@ export async function extraer7z(
   const mala = lista.find(rutaPeligrosa);
   if (mala !== undefined) throw rechazo(`la ruta "${mala.slice(0, 80)}" sale de la carpeta`);
 
-  const detalle = await exec(rutaTar, ['-tvf', archivo], { timeoutMs: PLAZO_TAR_MS });
+  const detalle = await exec(rutaTar, ['-tvf', archivo], o);
   if (detalle.codigo !== 0) throw fallo('No se pudo leer el paquete .7z', detalle.stderr);
   const lineas = detalle.stdout.split(/\r?\n/).filter((l) => l !== '');
   let bytes = 0;
@@ -59,6 +74,6 @@ export async function extraer7z(
   if (lineas.length !== lista.length) throw rechazo('su listado no coincide con sus nombres');
   if (bytes > MAX_BYTES_ZIP) throw rechazo('descomprimido pesa demasiado');
 
-  const r = await exec(rutaTar, ['-xf', archivo, '-C', destino], { timeoutMs: PLAZO_TAR_MS });
+  const r = await exec(rutaTar, ['-xf', archivo, '-C', destino], o);
   if (r.codigo !== 0) throw fallo('No se pudo extraer el paquete .7z', r.stderr);
 }

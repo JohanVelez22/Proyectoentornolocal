@@ -699,6 +699,7 @@ export class Instalador {
           this.opciones.rutaTar ?? rutaTarSistema(),
           archivo,
           stage,
+          { formato: v.formato },
         );
         if (v.subcarpeta) origen = path.join(stage, v.subcarpeta);
         else if (CON_RAIZ_BUSCADA.has(v.servicio))

@@ -282,6 +282,9 @@ describe('instalación con el catálogo (fetch, tar y reloj falsos)', () => {
     const llamadas: string[][] = [];
     const exec: Ejecutor = async (_cmd, args) => {
       llamadas.push(args);
+      if (args[0] === '--version') {
+        return { codigo: 0, stdout: 'bsdtar 3.7.7 - libarchive 3.7.7 bz2lib/1.0.8', stderr: '' };
+      }
       if (args[0] === '-tf') {
         return {
           codigo: 0,
@@ -322,7 +325,7 @@ describe('instalación con el catálogo (fetch, tar y reloj falsos)', () => {
     expect(existsSync(path.join(carpeta, 'sherpa-onnx-offline-tts.exe'))).toBe(true);
     expect(existsSync(path.join(carpeta, 'onnxruntime.dll'))).toBe(true);
     expect(existsSync(path.join(carpeta, 'LICENSE'))).toBe(false);
-    expect(llamadas.map((a) => a[0])).toEqual(['-tf', '-tvf', '-xf']);
+    expect(llamadas.map((a) => a[0])).toEqual(['--version', '-tf', '-tvf', '-xf']);
     expect(await inst.integridadEjecutable('sherpatts', VERSION_SHERPA)).toBe('ok');
     // Una DLL plantada junto al programa cuenta como alteración (manifiesto de toda la carpeta).
     await writeFile(path.join(carpeta, 'plantada.dll'), 'mala');
@@ -367,6 +370,9 @@ describe('instalación con el catálogo (fetch, tar y reloj falsos)', () => {
       'MODEL_CARD',
     ];
     const exec: Ejecutor = async (_cmd, args) => {
+      if (args[0] === '--version') {
+        return { codigo: 0, stdout: 'bsdtar 3.7.7 - libarchive 3.7.7 bz2lib/1.0.8', stderr: '' };
+      }
       if (args[0] === '-tf') {
         return {
           codigo: 0,
