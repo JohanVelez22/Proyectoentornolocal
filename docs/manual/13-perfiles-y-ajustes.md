@@ -110,6 +110,13 @@ En **Ajustes → Avisos**, la tarjeta **Telegram** conecta WolfCore Dev con un b
 
 Desde el chat aprobado: `/estado` muestra los servicios; `/encender <servicio>` y `/apagar <servicio>` piden confirmación con botones **Sí/No** (caduca a los 60 segundos y vale una sola vez); `/ayuda` lista las órdenes. Todo lo demás que escriba lo responde Zen-Pas con sus mismas reglas y su guardia de secretos; si el modelo elegido está en la nube, el bot avisa la primera vez de que el texto sale del equipo. No hay órdenes de administrador, borrar, instalar ni túneles públicos. La tarjeta guarda un registro local, que puede borrar.
 
+**Notas de voz y fotos.** Desde el chat aprobado también puede enviar:
+
+- una **nota de voz** (hasta 5 minutos): el bot la descarga de Telegram, la transcribe con la vía de **IA → Voz**, le muestra lo que entendió y responde a eso. Las notas de voz de Telegram van en Opus, que whisper.cpp local no lee: para usarlas elija un proveedor de transcripción; si no hay vía, el bot le dice por qué;
+- una **foto** con o sin texto: va a Zen-Pas con el modelo elegido para el bot, que debe tener visión (si no, el bot se lo dice). Se comprueba que sea una imagen de verdad y tiene un tope de 5 MB.
+
+Los archivos se descargan solo por HTTPS del servidor oficial de Telegram, nunca se guardan y el registro local solo anota «(voz)» o «(foto)» (con el texto que acompañe a la foto), nunca el audio, la imagen ni el token.
+
 ## Ejemplo de copias de seguridad
 
 1. En **Ajustes → Copias de seguridad**, pulse **Configurar copias**, elija **OneDrive**, deje marcados **Proyectos**, **Bases de datos de WolfCore Dev** y **Configuración**, y elija **Cada día** a las 13:00 conservando 7.
