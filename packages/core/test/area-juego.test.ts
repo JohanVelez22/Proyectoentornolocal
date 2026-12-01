@@ -56,7 +56,7 @@ interface Montaje {
   muertes: { hijo: HijoJuego; salio: boolean }[];
   temporizadores: { ms: number; fn: () => void; vivo: boolean }[];
   reloj: { t: number };
-  /** Espera a que haya `n` lanzamientos (la preparación es asíncrona). */
+  /** Se cumple cuando se ha hecho el lanzamiento número `n` (la preparación es asíncrona). */
   lanzado(n?: number): Promise<Lanzamiento>;
 }
 
@@ -64,11 +64,15 @@ function montar(o: Partial<DepsAreaJuego> = {}): Montaje {
   const lanzamientos: Lanzamiento[] = [];
   const muertes: Montaje['muertes'] = [];
   const temporizadores: Montaje['temporizadores'] = [];
+  const esperas: { n: number; resolver: (l: Lanzamiento) => void }[] = [];
   const reloj = { t: 1000 };
   const lanzar: LanzarJuego = (exe, args, opc) => {
     const hijo = new HijoFalso();
     const archivo = readFileSync(path.join(opc.cwd, args[args.length - 1]!), 'utf8');
     lanzamientos.push({ exe, args, ...opc, archivo, hijo });
+    for (const e of esperas.filter((x) => x.n <= lanzamientos.length)) {
+      e.resolver(lanzamientos[e.n - 1]!);
+    }
     return hijo as unknown as HijoJuego;
   };
   const area = new AreaJuego({
@@ -103,12 +107,10 @@ function montar(o: Partial<DepsAreaJuego> = {}): Montaje {
     muertes,
     temporizadores,
     reloj,
-    async lanzado(n = 1) {
-      for (let i = 0; i < 2000 && lanzamientos.length < n; i++) {
-        await new Promise<void>((r) => setImmediate(r));
-      }
-      if (lanzamientos.length < n) throw new Error('no se lanzó');
-      return lanzamientos[n - 1]!;
+    lanzado(n = 1) {
+      // Sin sondeos ni plazos: la promesa se cumple cuando el doble de `lanzar` recibe el lanzamiento número `n`.
+      if (lanzamientos.length >= n) return Promise.resolve(lanzamientos[n - 1]!);
+      return new Promise<Lanzamiento>((resolver) => esperas.push({ n, resolver }));
     },
   };
 }

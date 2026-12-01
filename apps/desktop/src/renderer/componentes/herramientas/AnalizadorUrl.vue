@@ -324,7 +324,7 @@ function decodificar(): void {
 .partes code,
 .url-final {
   font-family: var(--fuente-mono);
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
 }
 .segmentos {
   margin: 0;
@@ -374,7 +374,7 @@ function decodificar(): void {
   min-width: 0;
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border: 1px solid rgba(128, 128, 128, 0.3);
-  border-radius: 8px;
+  border-radius: var(--wc-radio-md);
   background: rgba(128, 128, 128, 0.08);
   overflow-wrap: anywhere;
   white-space: pre-wrap;

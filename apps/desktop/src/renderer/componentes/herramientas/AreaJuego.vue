@@ -2,10 +2,11 @@
 import { Compartment, EditorState, Prec, type Extension } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { nombreDeRuta } from '@pel/core';
-import { NAlert, NButton, NInput, NInputNumber, NSelect, useDialog } from 'naive-ui';
+import { NAlert, NButton, NInput, NInputNumber, useDialog } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import type { EstadoJuego, LenguajeJuego, ResultadoJuego } from '../../../shared/api';
 import { api } from '../../api';
+import Desplegable from '../Desplegable.vue';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { router } from '../../router';
@@ -270,7 +271,7 @@ onBeforeUnmount(() => {
     <div class="controles">
       <label class="campo">
         <span class="herr-tenue">{{ t.lenguaje }}</span>
-        <NSelect
+        <Desplegable
           :value="lenguaje"
           :options="opcionesLenguaje"
           :disabled="ejecutando"
@@ -281,7 +282,7 @@ onBeforeUnmount(() => {
       </label>
       <label class="campo">
         <span class="herr-tenue">{{ t.version }}</span>
-        <NSelect
+        <Desplegable
           v-model:value="version"
           :options="opcionesVersion"
           :disabled="ejecutando || sinRuntime"
@@ -303,7 +304,7 @@ onBeforeUnmount(() => {
       </label>
       <label class="campo">
         <span class="herr-tenue">{{ t.ejemplo }}</span>
-        <NSelect
+        <Desplegable
           :value="null"
           :options="opcionesEjemplo"
           :disabled="ejecutando"
@@ -429,7 +430,7 @@ onBeforeUnmount(() => {
   height: min(36vh, 340px);
   min-height: 200px;
   border: 1px solid rgba(128, 128, 128, 0.3);
-  border-radius: 8px;
+  border-radius: var(--wc-radio-md);
   overflow: hidden;
   margin: var(--wc-esp-2) 0;
 }
@@ -475,12 +476,12 @@ onBeforeUnmount(() => {
   max-height: 260px;
   overflow: auto;
   font-family: var(--fuente-mono);
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   border: 1px solid rgba(128, 128, 128, 0.3);
-  border-radius: 8px;
+  border-radius: var(--wc-radio-md);
   background: rgba(128, 128, 128, 0.08);
 }
 .salida.error pre {
