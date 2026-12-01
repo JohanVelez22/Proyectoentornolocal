@@ -188,6 +188,21 @@ describe('envolver un cliente de IA', () => {
     expect(e!.codigo).toBeUndefined();
   });
 
+  it('proveedor y modelo pasan por el enmascarado de secretos: si cambian, se guarda «?»', async () => {
+    const almacen = nuevo();
+    const c = envolverUsoIa(
+      falso(async () => ({ texto: 'ok' })),
+      { proveedor: 'Mi sk-proj-abcdefghijklmnopqrstuvwxyz0123', local: false },
+      { registro: almacen, origen: 'prueba' },
+    );
+    await c.mensaje(null, 'sk-proj-abcdefghijklmnopqrstuvwxyz0123456789', 'hola');
+    await c.mensaje(null, 'gpt-4o-mini', 'hola');
+    const lista = await esperar(almacen, 2);
+    expect(lista[0]).toMatchObject({ proveedor: '?', modelo: '?' });
+    expect(lista[1]).toMatchObject({ proveedor: '?', modelo: 'gpt-4o-mini' });
+    expect(readFileSync(archivo, 'utf8')).not.toContain('sk-proj');
+  });
+
   it('sin tokens de la API: los estima y lo marca', async () => {
     const { almacen, c } = montar(
       falso(async () => ({ texto: 'x'.repeat(40) })),
@@ -613,14 +628,16 @@ describe('exportar a CSV', () => {
       }),
     ]);
     const lineas = csv.trimEnd().split('\n');
-    expect(lineas[0]).toBe(CABECERA_CSV_USO.join(','));
+    // BOM UTF-8 al principio (Excel abre bien los acentos) y la cabecera tal cual.
+    expect(csv.charCodeAt(0)).toBe(0xfeff);
+    expect(lineas[0]).toBe(`﻿${CABECERA_CSV_USO.join(',')}`);
     expect(lineas).toHaveLength(3);
     expect(lineas[1]).toBe(
-      '2026-11-30T15:00:00.000Z,chat,OpenAI,gpt-4o-mini,1000,500,false,800,ok,,0.000450',
+      '"2026-11-30T15:00:00.000Z","chat","OpenAI","gpt-4o-mini",1000,500,false,800,"ok","",0.000450',
     );
     // un fallo: se cuenta 0 (no se cobra), no vacío
     expect(lineas[2]).toBe(
-      '2026-11-30T15:00:00.001Z,telegram,OpenAI,modelo-raro,0,0,false,800,error,ia.plazo,0.000000',
+      '"2026-11-30T15:00:00.001Z","telegram","OpenAI","modelo-raro",0,0,false,800,"error","ia.plazo",0.000000',
     );
     expect(csv).not.toContain('\r');
   });
@@ -628,12 +645,18 @@ describe('exportar a CSV', () => {
   it('el filtro por origen aplica y las celdas no ejecutan fórmulas ni rompen la línea', () => {
     const csv = csvUso([entrada({ origen: 'chat' }), entrada({ origen: 'zenpas' })], 'zenpas');
     expect(csv.trimEnd().split('\n')).toHaveLength(2);
-    expect(celdaCsv('=CMD()')).toBe("'=CMD()");
-    expect(celdaCsv('+1')).toBe("'+1");
+    // Las celdas de texto van SIEMPRE entre comillas; el apóstrofo ante =,+,-,@,tab,CR se mantiene.
+    for (const c of ['=', '+', '-', '@', '\t', '\r']) expect(celdaCsv(`${c}1`)).toBe(`"'${c}1"`);
+    expect(celdaCsv('x;=1+1')).toBe('"x;=1+1"');
+    expect(celdaCsv('=1+1')).toBe(`"'=1+1"`);
+    expect(celdaCsv('abc')).toBe('"abc"');
+    expect(celdaCsv(12)).toBe('12');
+    expect(celdaCsv(false)).toBe('false');
     expect(celdaCsv('a,b')).toBe('"a,b"');
     expect(celdaCsv('di "hola"')).toBe('"di ""hola"""');
     const csv2 = csvUso([entrada({ proveedor: '=HYPERLINK("x")', modelo: 'a\nb' })]);
     expect(csv2.trimEnd().split('\n').length).toBe(3);
     expect(csv2).toContain(`"'=HYPERLINK(""x"")"`);
+    expect(csvUso([entrada({ modelo: 'x;=1+1' })])).toContain(',"x;=1+1",');
   });
 });

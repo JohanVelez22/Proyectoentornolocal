@@ -13,6 +13,7 @@ import { mkdir, readFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import { ErrorWolf } from '../errores';
+import { enmascararSecretos } from '../patronesSecretos';
 import { escribirAtomico } from '../sitios/urlbase';
 import { FECHA_TABLA_PRECIOS, costeEstimadoUsd } from './preciosIa';
 import type { ClienteIa } from './proveedores';
@@ -70,6 +71,11 @@ function codigoDe(e: unknown, cancelada: boolean): string {
   return typeof c === 'string' && CODIGO_ERROR.test(c) ? c : 'desconocido';
 }
 
+/** Un nombre con algo que parece una clave (o vacío) no se guarda: queda «?». */
+function limpio(t: string): string {
+  return t === '' || enmascararSecretos(t) !== t ? '?' : t;
+}
+
 export interface InfoClienteUso {
   proveedor: string;
   local: boolean;
@@ -108,8 +114,8 @@ export function envolverUsoIa(
     const t0 = mono();
     const base = {
       origen: o.origen,
-      proveedor: info.proveedor.slice(0, 60) || '?',
-      modelo,
+      proveedor: limpio(info.proveedor.slice(0, 60)),
+      modelo: limpio(modelo),
       local: info.local,
     };
     try {
@@ -487,11 +493,15 @@ export function resumirUso(
   };
 }
 
-/** Una celda de CSV a salvo de fórmulas (=, +, -, @) y con las comillas dobladas. */
+/**
+ * Una celda de CSV: el texto va SIEMPRE entre comillas (con las comillas dobladas, así un `;` o una
+ * coma dentro no parte la fila en ningún idioma de la hoja de cálculo) y a salvo de fórmulas (=, +, -,
+ * @, tab, retorno): se les antepone un apóstrofo. Los números y los booleanos van tal cual.
+ */
 export function celdaCsv(v: string | number | boolean): string {
-  let s = String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  if (typeof v !== 'string') return String(v);
+  const s = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+  return `"${s.replace(/"/g, '""')}"`;
 }
 
 export const CABECERA_CSV_USO = [
@@ -526,11 +536,13 @@ export function csvUso(entradas: readonly EntradaUsoIa[], origen?: OrigenUsoIa):
         e.ms,
         e.ok ? 'ok' : 'error',
         e.codigo ?? '',
-        coste === null ? '' : coste.toFixed(6),
       ]
         .map(celdaCsv)
+        // El coste es un número formateado: sin comillas (vacío si no hay precio).
+        .concat(coste === null ? '' : coste.toFixed(6))
         .join(','),
     );
   }
-  return `${lineas.join('\n')}\n`;
+  // El BOM UTF-8 hace que Excel lea bien los acentos.
+  return `﻿${lineas.join('\n')}\n`;
 }
