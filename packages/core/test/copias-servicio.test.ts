@@ -666,6 +666,21 @@ describe('rotación, cerrojo y avisos', () => {
     ).toEqual([]);
   });
 
+  it('una copia propia con fecha posterior a la recién hecha no cuenta para rotar', () => {
+    const recien = `wolfcore-copia-20261201-100000-${EQ}-completa.zip`;
+    const nombres = [
+      `wolfcore-copia-20261201-200000-${EQ}-completa.zip`,
+      recien,
+      `wolfcore-copia-20261130-100000-${EQ}-completa.zip`,
+    ];
+    expect(
+      sobrantes(nombres, { equipo: EQ, alcance: 'completa', conservar: 2, ahora, recien }),
+    ).toEqual([]);
+    expect(
+      sobrantes(nombres, { equipo: EQ, alcance: 'completa', conservar: 1, ahora, recien }),
+    ).toEqual([`wolfcore-copia-20261130-100000-${EQ}-completa.zip`]);
+  });
+
   it('nunca dos copias a la vez', async () => {
     const s = new ServicioCopias(deps);
     const a = s.hacerCopia({ origen: 'manual' });

@@ -95,14 +95,17 @@ export function itemsDeNombres(
 }
 
 /**
- * Las copias que sobran al conservar `conservar`: solo las de este equipo y de ese alcance, sin
- * fechas futuras, nunca la recién hecha. La más nueva primero; se devuelven las que se borran.
+ * Las copias que sobran al conservar `conservar`: solo las de este equipo y de ese alcance, con
+ * fecha no posterior a la recién hecha, nunca la recién hecha. La más nueva primero; se devuelven las que se borran.
  */
 export function sobrantes(
   nombres: readonly string[],
   o: { equipo: string; alcance: AlcanceCopia; conservar: number; ahora: Date; recien: string },
 ): string[] {
-  const limite = o.ahora.getTime() + MARGEN_FUTURO_MS;
+  // Solo cuentan las de fecha no posterior a la recién hecha: una con fecha futura (reloj mal
+  // puesto en otro momento) no ocupa un hueco ni hace que se borre una copia buena.
+  const recien = leerNombre(o.recien);
+  const limite = recien ? recien.fecha.getTime() : o.ahora.getTime() + MARGEN_FUTURO_MS;
   const propias = nombres
     .map(leerNombre)
     .filter(
