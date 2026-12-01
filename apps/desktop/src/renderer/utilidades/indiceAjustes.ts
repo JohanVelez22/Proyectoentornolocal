@@ -75,6 +75,8 @@ type CrearObservador = (
 interface ElementoObservable {
   getBoundingClientRect(): { top: number; bottom: number };
   closest?(selector: string): {
+    /** Caja del contenedor que se desplaza: la línea de las secciones cuenta desde SU borde. */
+    getBoundingClientRect?(): { top: number };
     scrollTop: number;
     clientHeight: number;
     scrollHeight: number;
@@ -83,8 +85,15 @@ interface ElementoObservable {
   } | null;
 }
 
-/** Línea (px desde arriba de la ventana) en la que una sección «empieza» a contar como actual. */
+/** Margen del `IntersectionObserver` (solo avisa de que hay que recalcular). */
 export const MARGEN_SECCION_PX = 24;
+/**
+ * Línea (px por debajo del borde superior del contenedor que se desplaza) desde la que una sección
+ * «empieza» a contar como la actual. Cubre el `scroll-margin-top` con que se llega a una sección
+ * (12 px con índice y 56 px con pestañas fijas): antes se medía desde la ventana, sin restar la
+ * cabecera, y al elegir «General» quedaba resaltada «Avisos» (F24).
+ */
+export const LINEA_SECCION_PX = 64;
 
 /**
  * Observa las secciones y llama a `alCambiar` con la que corresponde (solo cuando cambia).
@@ -122,7 +131,8 @@ export function observarSecciones(
     const cont = elementos[0]?.el.closest?.('.n-scrollbar-container') ?? null;
     const alFinal =
       !!cont && cont.scrollTop > 0 && cont.scrollTop + cont.clientHeight >= cont.scrollHeight - 2;
-    const id = seccionActiva(cajas, MARGEN_SECCION_PX + 8, alFinal);
+    const base = cont?.getBoundingClientRect?.().top ?? 0;
+    const id = seccionActiva(cajas, base + LINEA_SECCION_PX, alFinal);
     if (id !== null && id !== ultima) {
       ultima = id;
       alCambiar(id);

@@ -1409,6 +1409,7 @@ export const plExtra: TextosParciales = {
     },
   },
   avisos: {
+    verSaludDiscos: 'Zobacz kondycję dysków',
     hacerRespaldo: 'Wykonaj kopię zapasową teraz',
   },
   herramientas: {

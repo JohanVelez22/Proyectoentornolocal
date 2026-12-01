@@ -1409,6 +1409,7 @@ export const itExtra: TextosParciales = {
     },
   },
   avisos: {
+    verSaludDiscos: 'Vedi stato dei dischi',
     hacerRespaldo: 'Eseguire il backup ora',
   },
   herramientas: {

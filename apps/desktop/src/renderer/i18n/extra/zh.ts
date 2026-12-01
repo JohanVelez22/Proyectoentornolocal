@@ -1212,6 +1212,7 @@ export const zhExtra: TextosParciales = {
     },
   },
   avisos: {
+    verSaludDiscos: '查看磁盘健康',
     hacerRespaldo: '立即备份',
   },
   herramientas: {

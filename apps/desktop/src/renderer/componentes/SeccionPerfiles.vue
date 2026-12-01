@@ -119,7 +119,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
 </script>
 
 <template>
-  <section id="ajustes-perfiles" class="seccion-ajustes">
+  <section id="ajustes-perfiles" class="seccion-ajustes" data-foco="perfiles">
     <NCard size="small" class="tarjeta">
       <template #header>
         <span class="titulo-tarjeta">

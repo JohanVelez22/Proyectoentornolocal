@@ -108,6 +108,45 @@ describe('observarSecciones', () => {
     expect(disconnect).toHaveBeenCalledTimes(1);
   });
 
+  it('F24: la sección a la que se llega con scroll-margin queda activa aunque haya cabecera encima', () => {
+    // El contenedor que se desplaza empieza a 70 px de la ventana (cabecera) y «general» queda
+    // a 12 px de su borde (scroll-margin-top del índice): top = 82. Antes se medía desde la
+    // ventana y quedaba activa «avisos».
+    const base = 70;
+    const cajas: Record<string, { top: number; bottom: number }> = {
+      avisos: { top: base - 500, bottom: base - 2 },
+      general: { top: base + 12, bottom: base + 400 },
+    };
+    const contenedor = {
+      getBoundingClientRect: () => ({ top: base }),
+      scrollTop: 100,
+      clientHeight: 500,
+      scrollHeight: 5000,
+    };
+    const ids: SeccionAjustes[] = ['avisos', 'general'];
+    const elementos = new Map(
+      ids.map((id) => [id, { getBoundingClientRect: () => cajas[id]!, closest: () => contenedor }]),
+    );
+    const cambios: SeccionAjustes[] = [];
+    observarSecciones(
+      ids,
+      (id) => cambios.push(id),
+      () => ({ observe: () => undefined, disconnect: () => undefined }),
+      (id) => elementos.get(id) ?? null,
+    );
+    expect(cambios).toEqual(['general']);
+    // Con pestañas fijas (scroll-margin 56) también.
+    cajas['general'] = { top: base + 56, bottom: base + 400 };
+    const otros: SeccionAjustes[] = [];
+    observarSecciones(
+      ids,
+      (id) => otros.push(id),
+      () => ({ observe: () => undefined, disconnect: () => undefined }),
+      (id) => elementos.get(id) ?? null,
+    );
+    expect(otros).toEqual(['general']);
+  });
+
   it('ignora los ids sin elemento y no lanza', () => {
     const observados: unknown[] = [];
     const parar = observarSecciones(

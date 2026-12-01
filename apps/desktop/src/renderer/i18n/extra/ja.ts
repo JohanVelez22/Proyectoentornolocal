@@ -1377,6 +1377,7 @@ export const jaExtra: TextosParciales = {
     },
   },
   avisos: {
+    verSaludDiscos: 'ディスクの健全性を見る',
     hacerRespaldo: '今すぐバックアップ',
   },
   herramientas: {

@@ -1384,6 +1384,7 @@ export const ruExtra: TextosParciales = {
     },
   },
   avisos: {
+    verSaludDiscos: 'Открыть состояние дисков',
     hacerRespaldo: 'Сделать резервную копию',
   },
   herramientas: {

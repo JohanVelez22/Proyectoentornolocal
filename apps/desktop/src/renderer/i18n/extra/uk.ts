@@ -1383,6 +1383,7 @@ export const ukExtra: TextosParciales = {
     },
   },
   avisos: {
+    verSaludDiscos: 'Переглянути стан дисків',
     hacerRespaldo: 'Зробити резервну копію',
   },
   herramientas: {

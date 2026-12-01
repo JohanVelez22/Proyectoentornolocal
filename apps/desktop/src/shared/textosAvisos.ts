@@ -40,7 +40,7 @@ const ES: Diccionario = {
         d['estado'] === 'critico'
           ? 'Un disco está en estado crítico'
           : 'Un disco necesita atención',
-      cuerpo: `${limpio(d['modelo'], 'Un disco')}: Abra WolfCore Dev, revise la salud de los discos y haga un respaldo.`,
+      cuerpo: `${limpio(d['modelo'], 'Un disco')}: Revise la salud de los discos y haga un respaldo.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Un servicio se detuvo con un error',
@@ -251,7 +251,7 @@ const EN: Diccionario = {
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico' ? 'A disk is in a critical state' : 'A disk needs attention',
-      cuerpo: `${limpio(d['modelo'], 'A disk')}: Open WolfCore Dev, review the disk health and make a backup.`,
+      cuerpo: `${limpio(d['modelo'], 'A disk')}: Review the disk health and make a backup.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'A service stopped with an error',
@@ -453,7 +453,7 @@ const PT: Diccionario = {
         d['estado'] === 'critico'
           ? 'Um disco está em estado crítico'
           : 'Um disco precisa de atenção',
-      cuerpo: `${limpio(d['modelo'], 'Um disco')}: Abra o WolfCore Dev, confira a saúde dos discos e faça um backup.`,
+      cuerpo: `${limpio(d['modelo'], 'Um disco')}: Confira a saúde dos discos e faça um backup.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Um serviço parou com um erro',
@@ -669,7 +669,7 @@ const FR: Diccionario = {
         d['estado'] === 'critico'
           ? 'Un disque est dans un état critique'
           : 'Un disque demande de l’attention',
-      cuerpo: `${limpio(d['modelo'], 'Un disque')}: Ouvrez WolfCore Dev, consultez la santé des disques et faites une sauvegarde.`,
+      cuerpo: `${limpio(d['modelo'], 'Un disque')}: Consultez la santé des disques et faites une sauvegarde.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Un service s’est arrêté sur une erreur',
@@ -886,7 +886,7 @@ const DE: Diccionario = {
         d['estado'] === 'critico'
           ? 'Ein Laufwerk ist in einem kritischen Zustand'
           : 'Ein Laufwerk benötigt Aufmerksamkeit',
-      cuerpo: `${limpio(d['modelo'], 'Ein Laufwerk')}: Öffnen Sie WolfCore Dev, prüfen Sie den Zustand der Laufwerke und erstellen Sie eine Sicherung.`,
+      cuerpo: `${limpio(d['modelo'], 'Ein Laufwerk')}: Prüfen Sie den Zustand der Laufwerke und erstellen Sie eine Sicherung.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Ein Dienst wurde mit einem Fehler beendet',
@@ -1100,7 +1100,7 @@ const IT: Diccionario = {
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico' ? 'Un disco è in stato critico' : 'Un disco richiede attenzione',
-      cuerpo: `${limpio(d['modelo'], 'Un disco')}: Apra WolfCore Dev, controlli lo stato dei dischi e faccia una copia di sicurezza.`,
+      cuerpo: `${limpio(d['modelo'], 'Un disco')}: Controlli lo stato dei dischi e faccia una copia di sicurezza.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Un servizio si è fermato con un errore',
@@ -1313,7 +1313,7 @@ const RU: Diccionario = {
   porCodigo: {
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'Диск в критическом состоянии' : 'Диск требует внимания',
-      cuerpo: `${limpio(d['modelo'], 'Диск')}: Откройте WolfCore Dev, проверьте состояние дисков и сделайте резервную копию.`,
+      cuerpo: `${limpio(d['modelo'], 'Диск')}: Проверьте состояние дисков и сделайте резервную копию.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Служба остановилась с ошибкой',
@@ -1524,7 +1524,7 @@ const ZH: Diccionario = {
   porCodigo: {
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? '有磁盘处于严重状态' : '有磁盘需要注意',
-      cuerpo: `${limpio(d['modelo'], '一个磁盘')}: 请打开 WolfCore Dev，查看磁盘健康状况并进行备份。`,
+      cuerpo: `${limpio(d['modelo'], '一个磁盘')}: 请查看磁盘健康状况并进行备份。`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: '某项服务因错误停止',
@@ -1732,7 +1732,7 @@ const JA: Diccionario = {
   porCodigo: {
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'ディスクが危険な状態です' : 'ディスクに注意が必要です',
-      cuerpo: `${limpio(d['modelo'], 'ディスク')}: WolfCore Dev を開き、ディスクの健全性を確認してバックアップを取ってください。`,
+      cuerpo: `${limpio(d['modelo'], 'ディスク')}: ディスクの健全性を確認してバックアップを取ってください。`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'サービスがエラーで停止しました',
@@ -1944,7 +1944,7 @@ const KO: Diccionario = {
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico' ? '디스크가 위험한 상태입니다' : '디스크에 주의가 필요합니다',
-      cuerpo: `${limpio(d['modelo'], '디스크')}: WolfCore Dev를 열어 디스크 상태를 확인하고 백업하십시오.`,
+      cuerpo: `${limpio(d['modelo'], '디스크')}: 디스크 상태를 확인하고 백업하십시오.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: '서비스가 오류로 중지되었습니다',
@@ -2155,7 +2155,7 @@ const HI: Diccionario = {
   porCodigo: {
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'एक डिस्क गंभीर स्थिति में है' : 'एक डिस्क पर ध्यान देने की ज़रूरत है',
-      cuerpo: `${limpio(d['modelo'], 'एक डिस्क')}: WolfCore Dev खोलें, डिस्क की सेहत देखें और बैकअप लें।`,
+      cuerpo: `${limpio(d['modelo'], 'एक डिस्क')}: डिस्क की सेहत देखें और बैकअप लें।`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'एक सेवा त्रुटि के साथ बंद हो गई',
@@ -2367,7 +2367,7 @@ const TR: Diccionario = {
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico' ? 'Bir disk kritik durumda' : 'Bir disk dikkat gerektiriyor',
-      cuerpo: `${limpio(d['modelo'], 'Bir disk')}: WolfCore Dev’i açın, disk sağlığını inceleyin ve yedek alın.`,
+      cuerpo: `${limpio(d['modelo'], 'Bir disk')}: Disk sağlığını inceleyin ve yedek alın.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Bir hizmet hatayla durdu',
@@ -2581,7 +2581,7 @@ const ID: Diccionario = {
         d['estado'] === 'critico'
           ? 'Sebuah disk dalam kondisi kritis'
           : 'Sebuah disk perlu perhatian',
-      cuerpo: `${limpio(d['modelo'], 'Sebuah disk')}: Buka WolfCore Dev, periksa kesehatan disk, lalu buat cadangan.`,
+      cuerpo: `${limpio(d['modelo'], 'Sebuah disk')}: Periksa kesehatan disk, lalu buat cadangan.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Layanan berhenti karena kesalahan',
@@ -2792,7 +2792,7 @@ const PL: Diccionario = {
   porCodigo: {
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'Dysk jest w stanie krytycznym' : 'Dysk wymaga uwagi',
-      cuerpo: `${limpio(d['modelo'], 'Dysk')}: Proszę otworzyć WolfCore Dev, sprawdzić kondycję dysków i wykonać kopię zapasową.`,
+      cuerpo: `${limpio(d['modelo'], 'Dysk')}: Proszę sprawdzić kondycję dysków i wykonać kopię zapasową.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Usługa zatrzymała się z błędem',
@@ -3006,7 +3006,7 @@ const NL: Diccionario = {
         d['estado'] === 'critico'
           ? 'Een schijf verkeert in een kritieke staat'
           : 'Een schijf heeft aandacht nodig',
-      cuerpo: `${limpio(d['modelo'], 'Een schijf')}: Open WolfCore Dev, controleer de gezondheid van de schijven en maak een back-up.`,
+      cuerpo: `${limpio(d['modelo'], 'Een schijf')}: Controleer de gezondheid van de schijven en maak een back-up.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Een dienst is gestopt met een fout',
@@ -3219,7 +3219,7 @@ const UK: Diccionario = {
   porCodigo: {
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'Диск у критичному стані' : 'Диск потребує уваги',
-      cuerpo: `${limpio(d['modelo'], 'Диск')}: Відкрийте WolfCore Dev, перевірте стан дисків і зробіть резервну копію.`,
+      cuerpo: `${limpio(d['modelo'], 'Диск')}: Перевірте стан дисків і зробіть резервну копію.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Служба зупинилася з помилкою',

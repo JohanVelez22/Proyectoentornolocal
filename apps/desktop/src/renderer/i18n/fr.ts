@@ -7950,6 +7950,7 @@ export const fr: Textos = {
     utilidades: 'Utilitaires',
   },
   avisos: {
+    verSaludDiscos: 'Voir la santé des disques',
     hacerRespaldo: 'Sauvegarder maintenant',
     campana: 'Avis',
     campanaConNuevos: (n: number) => `Avis : ${n} non lus`,

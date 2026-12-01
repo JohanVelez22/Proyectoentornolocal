@@ -128,7 +128,7 @@ describe('SaludDiscos', () => {
       tipo: 'salud-disco',
       nivel: 'aviso',
       codigo: 'avisos.disco_salud',
-      accion: { ruta: 'basesDeDatos' },
+      accion: { ruta: 'herramientas', foco: 'saludDiscos' },
       datos: { estado: 'atencion', modelo: 'Disco NVMe de ejemplo' },
     });
     // La revisión siguiente no repite el aviso.

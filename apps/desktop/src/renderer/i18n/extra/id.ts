@@ -1359,6 +1359,7 @@ export const idExtra: TextosParciales = {
     },
   },
   avisos: {
+    verSaludDiscos: 'Lihat kesehatan disk',
     hacerRespaldo: 'Buat cadangan sekarang',
   },
   herramientas: {

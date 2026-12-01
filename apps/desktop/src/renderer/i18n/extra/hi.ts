@@ -1285,6 +1285,7 @@ export const hiExtra: TextosParciales = {
     },
   },
   avisos: {
+    verSaludDiscos: 'डिस्क की सेहत देखें',
     hacerRespaldo: 'अभी बैकअप लें',
   },
   herramientas: {

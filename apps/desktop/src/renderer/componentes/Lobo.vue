@@ -464,7 +464,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
           :deshabilitado="lobo.cargando"
           @update:model-value="lobo.elegirSeleccion($event)"
           @buscar="lobo.cargarEstado()"
-          @ir-a-local="router.push({ name: 'ia' })"
+          @ir-a-local="router.push(destinoIa('local'))"
         />
       </div>
       <div v-if="lobo.saleDelEquipo" class="aviso nube" role="note">

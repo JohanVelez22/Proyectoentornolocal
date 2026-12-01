@@ -156,8 +156,8 @@ export class SaludDiscos {
           // Un aviso por disco (el centro agrupa por tipo y fuente).
           fuente: `disco:${a.numero}`,
         },
-        // «Hacer respaldo ahora» lleva a los respaldos y las instantáneas de las bases de datos.
-        accion: { ruta: 'basesDeDatos' },
+        // Lleva a la herramienta «Salud de discos» (Herramientas), con el detalle de cada disco.
+        accion: { ruta: 'herramientas', foco: 'saludDiscos' },
       });
     }
   }

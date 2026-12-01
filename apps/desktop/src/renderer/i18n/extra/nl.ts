@@ -1424,6 +1424,7 @@ export const nlExtra: TextosParciales = {
     },
   },
   avisos: {
+    verSaludDiscos: 'Schijfgezondheid bekijken',
     hacerRespaldo: 'Nu een back-up maken',
   },
   herramientas: {

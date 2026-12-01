@@ -9,6 +9,7 @@ import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { formatearFecha, textos } from '../../i18n';
 import { rellenar } from '../../utilidades/equipo';
+import { rutaConFoco } from '../../utilidades/foco';
 import EventosDisco from './EventosDisco.vue';
 import {
   TONO_VEREDICTO,
@@ -94,9 +95,9 @@ async function cargar(): Promise<void> {
   if (r) resultado.value = r;
 }
 
-/** «Hacer respaldo ahora»: lleva a los respaldos de las bases de datos (como el aviso). */
+/** «Hacer respaldo ahora»: Ajustes › Respaldo y perfiles (siempre tiene contenido, a diferencia de Bases de datos sin motor). */
 function irARespaldos(): void {
-  void router.push({ name: 'basesDeDatos' });
+  void router.push(rutaConFoco('ajustes', 'perfiles'));
 }
 
 /** Pide el UAC de Windows: solo por este clic, nunca por su cuenta. */

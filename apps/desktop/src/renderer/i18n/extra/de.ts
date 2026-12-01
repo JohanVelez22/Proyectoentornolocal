@@ -1453,6 +1453,7 @@ export const deExtra: TextosParciales = {
     },
   },
   avisos: {
+    verSaludDiscos: 'Laufwerkszustand ansehen',
     hacerRespaldo: 'Jetzt Sicherung erstellen',
   },
   herramientas: {

@@ -1353,6 +1353,7 @@ export const trExtra: TextosParciales = {
     },
   },
   avisos: {
+    verSaludDiscos: 'Disk sağlığını gör',
     hacerRespaldo: 'Şimdi yedek al',
   },
   herramientas: {

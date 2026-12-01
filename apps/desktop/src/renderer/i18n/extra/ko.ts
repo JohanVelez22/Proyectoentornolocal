@@ -1337,6 +1337,7 @@ export const koExtra: TextosParciales = {
     },
   },
   avisos: {
+    verSaludDiscos: '디스크 상태 보기',
     hacerRespaldo: '지금 백업',
   },
   herramientas: {

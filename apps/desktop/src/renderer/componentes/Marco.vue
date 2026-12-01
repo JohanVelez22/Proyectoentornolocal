@@ -70,6 +70,7 @@ import { useSitios } from '../stores/sitios';
 import type { SeccionNav } from '../router';
 import { detenerEntorno, iniciarEntorno } from '../stores/entorno';
 import { resumenPastilla } from '../utilidades/pastilla';
+import { herramientaDeAviso } from '../utilidades/destinoAviso';
 import { propsTeclado, type PropsEntradaMenu } from '../utilidades/menuTeclado';
 import { useAvisos } from '../stores/avisos';
 import { useTelegram } from '../stores/telegram';
@@ -264,6 +265,13 @@ const bajaRuta = router.afterEach((to, from) => {
 /** Lleva a la pantalla de la acción de un aviso (si su ruta existe en la aplicación). */
 function abrirAviso(a: Aviso): void {
   panelAvisos.value = false;
+  // Un aviso que lleva a una herramienta (la salud de un disco): se abre esa herramienta.
+  const herramienta = herramientaDeAviso(a);
+  if (herramienta) {
+    solicitudes.herramienta = herramienta;
+    void router.push({ name: 'herramientas' });
+    return;
+  }
   const ruta = a.accion?.ruta;
   // Versión nueva: Servicios → Versiones del servicio y, si el aviso lo ofrece, el diálogo de
   // actualización (que es el único que actualiza).

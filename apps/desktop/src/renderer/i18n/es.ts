@@ -7754,6 +7754,7 @@ export const es = {
     utilidades: 'Utilidades',
   },
   avisos: {
+    verSaludDiscos: 'Ver salud de discos',
     hacerRespaldo: 'Hacer respaldo ahora',
     campana: 'Avisos',
     campanaConNuevos: (n: number) => `Avisos: ${n} sin leer`,

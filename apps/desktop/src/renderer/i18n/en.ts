@@ -7714,6 +7714,7 @@ export const en: Textos = {
     utilidades: 'Utilities',
   },
   avisos: {
+    verSaludDiscos: 'View disk health',
     hacerRespaldo: 'Back up now',
     campana: 'Notices',
     campanaConNuevos: (n: number) => `Notices: ${n} unread`,

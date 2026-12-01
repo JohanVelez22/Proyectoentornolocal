@@ -24,6 +24,8 @@ import { useFoco } from '../composables/useFoco';
 import { solicitudes } from '../composables/solicitudes';
 import { useNoLeidos } from '../composables/useNoLeidos';
 import { textos } from '../i18n';
+import type { RouteLocationRaw } from 'vue-router';
+import { destinoIa } from '../rutas';
 import { destinoTunel } from '../utilidades/foco';
 import { useHosts } from '../stores/hosts';
 import { useIa } from '../stores/ia';
@@ -108,7 +110,7 @@ interface Tile {
   detalle: string;
   icono: Component;
   tono: 'neutro' | 'ok' | 'aviso';
-  destino?: string;
+  destino?: string | ReturnType<typeof destinoIa>;
 }
 
 /** Abre el asistente en Proyectos. */
@@ -171,7 +173,8 @@ const tiles = computed<Tile[]>(() => [
     ...tileIa.value,
     icono: Sparkles,
     tono: typeof tileIa.value.valor === 'number' && tileIa.value.valor > 0 ? 'ok' : 'neutro',
-    destino: 'ia',
+    // Los modelos se gestionan en «Modelos locales», no en la primera pestaña (Agentes).
+    destino: destinoIa('local'),
   },
 ]);
 
@@ -186,6 +189,10 @@ const listaTuneles = computed(() =>
     };
   }),
 );
+
+function rutaDeTile(destino: string | ReturnType<typeof destinoIa>): RouteLocationRaw {
+  return typeof destino === 'string' ? { name: destino } : destino;
+}
 
 function copiar(texto: string): void {
   void ejecutar('copiar', () => api().sistema.copiar(texto), { exito: textos.acciones.copiado });
@@ -216,7 +223,7 @@ function abrir(url: string): void {
         class="tile"
         :class="[`tono-${tile.tono}`, { clicable: !!tile.destino }]"
         :type="tile.destino ? 'button' : undefined"
-        @click="tile.destino && router.push({ name: tile.destino })"
+        @click="tile.destino && router.push(rutaDeTile(tile.destino))"
       >
         <span class="tile-icono"
           ><NIcon :size="18"><component :is="tile.icono" /></NIcon
