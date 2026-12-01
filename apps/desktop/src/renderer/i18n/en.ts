@@ -101,6 +101,8 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'herramientas.transcripcion_ruta_modelo':
+        'The folder where the model is installed has characters the transcription program does not support (for example, letters from another alphabet). Move the application data folder to a path without them.',
       'herramientas.motor_sin_confirmar': 'You need to confirm the download before installing.',
       'herramientas.motor_desconocido': 'That package is not in the catalog or is not installed.',
       'herramientas.motor_ocupado':

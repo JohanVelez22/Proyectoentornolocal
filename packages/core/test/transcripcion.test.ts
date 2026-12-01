@@ -1,4 +1,4 @@
-import { mkdir, readdir, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -45,7 +45,8 @@ describe('Transcripcion', () => {
   const respuestaOk =
     (txt = 'Hola mundo.', srt = '1\n00:00:00,000 --> 00:00:02,000\nHola mundo.\n') =>
     async (c: ContextoFalso): Promise<void> => {
-      const prefijo = c.llamada.args[c.llamada.args.indexOf('-of') + 1]!;
+      // `-of` es relativo a la carpeta propia (el cwd del proceso).
+      const prefijo = path.join(c.llamada.cwd, c.llamada.args[c.llamada.args.indexOf('-of') + 1]!);
       c.errorEstandar('whisper_full: auto-detected language: es (p = 0.97)\n');
       c.errorEstandar('whisper_print_progress_callback: progress =  10%\n');
       c.errorEstandar('whisper_print_progress_callback: progress = 100%\n');
@@ -79,7 +80,7 @@ describe('Transcripcion', () => {
     return ruta;
   };
 
-  it('transcribe un archivo: argumentos fijos por ruta absoluta, texto, subtítulos y progreso', async () => {
+  it('transcribe un archivo: copia el audio a la carpeta propia y pasa rutas relativas a ella, texto, subtítulos y progreso', async () => {
     const { t, llamadas } = crear(respuestaOk());
     const ruta = await audio();
     const avances: number[] = [];
@@ -96,20 +97,56 @@ describe('Transcripcion', () => {
     const l = llamadas[0]!;
     expect(l.exe).toBe(exe);
     expect(l.conEntrada).toBe(false);
-    // Argumentos FIJOS: nada del nombre del audio ni del texto más que su ruta absoluta.
-    expect(l.args.slice(0, 8)).toEqual(['-m', modelo, '-f', ruta, '-l', 'auto', '-t', '4']);
-    expect(l.args.slice(8)).toEqual([
-      '-of',
-      expect.stringContaining('salida'),
-      '-otxt',
-      '-osrt',
-      '-pp',
-      '-np',
+    // Argumentos FIJOS: ni el nombre ni la ruta del audio del usuario viajan en la línea de comandos
+    // (en Windows la página de códigos ANSI los estropearía): se copia como `entrada.<ext>`.
+    expect(l.args.slice(0, 8)).toEqual([
+      '-m',
+      modelo,
+      '-f',
+      'entrada.wav',
+      '-l',
+      'auto',
+      '-t',
+      '4',
     ]);
+    expect(l.args.slice(8)).toEqual(['-of', 'salida', '-otxt', '-osrt', '-pp', '-np']);
     // La salida va a una carpeta propia que ya no existe; el audio original queda intacto.
-    expect(path.relative(base, l.args[l.args.indexOf('-of') + 1]!).startsWith('..')).toBe(false);
+    expect(path.relative(base, l.cwd).startsWith('..')).toBe(false);
+    expect(l.cwd).not.toBe(path.resolve(base));
     expect(await readdir(base)).toEqual([]);
     expect(await readdir(carpetaAudio)).toEqual(['nota.wav']);
+  });
+
+  it('el audio del usuario se copia a la carpeta propia con su extensión; su ruta (con tildes o emojis) no viaja al programa', async () => {
+    let copiado: Buffer | null = null;
+    const { t, llamadas } = crear(async (c) => {
+      copiado = await readFile(path.join(c.llamada.cwd, 'entrada.mp3'));
+      await respuestaOk()(c);
+    });
+    const ruta = await audio('reunión ñandú 🎤.MP3', wav(1));
+    await t.transcribirArchivo(ruta, { modelo: 'tiny', idioma: 'es' });
+    expect(llamadas[0]!.args[llamadas[0]!.args.indexOf('-f') + 1]).toBe('entrada.mp3');
+    expect(llamadas[0]!.args.join(' ')).not.toContain('reunión');
+    expect(copiado).toEqual(await readFile(ruta));
+    expect(await readdir(carpetaAudio)).toEqual(['reunión ñandú 🎤.MP3']);
+    expect(await readdir(base)).toEqual([]);
+  });
+
+  it('un modelo en una ruta que la página de códigos ANSI no representa da un error claro y no se copia ni se lanza nada', async () => {
+    const { t, llamadas } = crear(respuestaOk(), {
+      rutaModelo: async () => path.join(base, 'Usuarios', '日本語', 'ggml-tiny.bin'),
+    });
+    await expect(
+      t.transcribirArchivo(await audio(), { modelo: 'tiny', idioma: 'es' }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.transcripcion_ruta_modelo' });
+    expect(llamadas).toEqual([]);
+    expect(await readdir(base)).toEqual([]);
+    // Con tildes de Europa occidental (Windows-1252) sí vale.
+    const bien = crear(respuestaOk(), {
+      rutaModelo: async () => path.join(base, 'Usuarios', 'José Peña', 'ggml-tiny.bin'),
+    });
+    await bien.t.transcribirArchivo(await audio(), { modelo: 'tiny', idioma: 'es' });
+    expect(bien.llamadas).toHaveLength(1);
   });
 
   it('solo acepta los formatos que whisper.cpp decodifica y explica los demás', async () => {
@@ -258,9 +295,8 @@ describe('Transcripcion', () => {
     const { t, llamadas } = crear(respuestaOk('Texto grabado.'));
     const r = await t.transcribirGrabacion(wav(2), { modelo: 'base', idioma: 'es' });
     expect(r.texto).toBe('Texto grabado.');
-    const entrada = llamadas[0]!.args[llamadas[0]!.args.indexOf('-f') + 1]!;
-    expect(path.basename(entrada)).toBe('grabacion.wav');
-    expect(path.relative(base, entrada).startsWith('..')).toBe(false);
+    expect(llamadas[0]!.args[llamadas[0]!.args.indexOf('-f') + 1]).toBe('entrada.wav');
+    expect(path.relative(base, llamadas[0]!.cwd).startsWith('..')).toBe(false);
     expect(await readdir(base)).toEqual([]);
     for (const [bytes, codigo] of [
       [new TextEncoder().encode('no es un wav'.repeat(10)), 'herramientas.transcripcion_archivo'],

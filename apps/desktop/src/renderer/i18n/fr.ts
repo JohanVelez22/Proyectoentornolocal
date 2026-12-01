@@ -106,6 +106,8 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'herramientas.transcripcion_ruta_modelo':
+        "Le dossier où le modèle est installé contient des caractères que le programme de transcription ne gère pas (par exemple, des lettres d'un autre alphabet). Déplacez le dossier de données de l'application vers un chemin sans ces caractères.",
       'herramientas.motor_sin_confirmar': 'Il faut confirmer le téléchargement avant d’installer.',
       'herramientas.motor_desconocido':
         'Ce paquet n’existe pas dans le catalogue ou n’est pas installé.',

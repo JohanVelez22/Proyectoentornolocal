@@ -50,6 +50,8 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.transcripcion_ruta_modelo':
+        'De map waarin het model is geïnstalleerd bevat tekens die het transcriptieprogramma niet ondersteunt (bijvoorbeeld letters uit een ander alfabet). Verplaats de gegevensmap van de app naar een pad zonder die tekens.',
       'herramientas.motor_sin_confirmar': 'Bevestig de download voordat u installeert.',
       'herramientas.motor_desconocido':
         'Dat pakket staat niet in de catalogus of is niet geïnstalleerd.',

@@ -227,6 +227,7 @@ export const PARAMETROS_ERROR = {
   'herramientas.transcripcion_sin_modelo': [],
   'herramientas.transcripcion_formato': ['formatos'],
   'herramientas.transcripcion_archivo': [],
+  'herramientas.transcripcion_ruta_modelo': [],
   'herramientas.transcripcion_grande': ['maximo'],
   'herramientas.transcripcion_vacia': [],
   'herramientas.transcripcion_plazo': ['segundos'],

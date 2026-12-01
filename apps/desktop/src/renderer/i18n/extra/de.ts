@@ -50,6 +50,8 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.transcripcion_ruta_modelo':
+        'Der Ordner, in dem das Modell installiert ist, enthält Zeichen, die das Transkriptionsprogramm nicht unterstützt (zum Beispiel Buchstaben eines anderen Alphabets). Verlegen Sie den Datenordner der Anwendung in einen Pfad ohne diese Zeichen.',
       'herramientas.motor_sin_confirmar':
         'Vor der Installation muss der Download bestätigt werden.',
       'herramientas.motor_desconocido':

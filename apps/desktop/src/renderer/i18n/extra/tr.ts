@@ -48,6 +48,8 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.transcripcion_ruta_modelo':
+        'Modelin kurulu olduğu klasörün yolunda yazıya dökme programının desteklemediği karakterler var (örneğin başka bir alfabenin harfleri). Uygulamanın veri klasörünü bu karakterler olmayan bir yola taşıyın.',
       'herramientas.motor_sin_confirmar': 'Kurmadan önce indirmeyi onaylamanız gerekir.',
       'herramientas.motor_desconocido': 'Bu paket katalogda yok veya kurulu değil.',
       'herramientas.motor_ocupado': 'Zaten devam eden bir kurulum var. Bitmesini bekleyin.',

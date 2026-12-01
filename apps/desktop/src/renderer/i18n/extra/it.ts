@@ -49,6 +49,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.transcripcion_ruta_modelo':
+        "La cartella in cui è installato il modello contiene caratteri che il programma di trascrizione non supporta (ad esempio lettere di un altro alfabeto). Sposta la cartella dei dati dell'applicazione in un percorso senza questi caratteri.",
       'herramientas.motor_sin_confirmar': 'Bisogna confermare il download prima di installare.',
       'herramientas.motor_desconocido': 'Questo pacchetto non è nel catalogo o non è installato.',
       'herramientas.motor_ocupado': 'C’è già un’installazione in corso. Attenda che finisca.',

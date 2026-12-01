@@ -1,9 +1,11 @@
-import { lstat, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { constants as fsConstants } from 'node:fs';
+import { copyFile, lstat, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import { MODELOS_WHISPER } from '../catalogo/fuentes/whisper';
 import { leerCabeceraWav } from './audioWav';
 import { ejecutarProcesoLocal, ProcesoTerminado, type LanzarProceso } from './procesoLocal';
+import { rutaRepresentableEnAnsi } from './rutaAnsi';
 
 /**
  * Voz a texto con whisper.cpp, todo LOCAL: el audio y la transcripción nunca salen del equipo. El
@@ -11,9 +13,10 @@ import { ejecutarProcesoLocal, ProcesoTerminado, type LanzarProceso } from './pr
  *
  * Seguridad del proceso (como la mejora de imágenes):
  * - `whisper-cli` se lanza por RUTA ABSOLUTA del catálogo, sin shell y con argumentos FIJOS; el
- *   audio llega por una ruta absoluta validada (archivo normal, extensión de una lista, tamaño
- *   acotado) o como un WAV escrito en una carpeta temporal PROPIA, donde también salen el `.txt` y
- *   el `.srt`; el idioma y el modelo son valores de listas cerradas;
+ *   audio es una ruta absoluta validada (archivo normal, extensión de una lista, tamaño acotado) que
+ *   se COPIA a una carpeta temporal PROPIA como `entrada.<ext>`, o un WAV de la grabación escrito
+ *   allí; el programa corre con esa carpeta de trabajo y recibe rutas relativas (`-f`, `-of`), donde
+ *   también salen el `.txt` y el `.srt`; el idioma y el modelo son valores de listas cerradas;
  * - se comprueba la integridad del programa y del modelo antes de lanzarlos;
  * - plazo, tope de tamaño y una transcripción a la vez; cancelar mata solo ese proceso (su PID),
  *   nunca por nombre.
@@ -70,6 +73,8 @@ export interface DependenciasTranscripcion {
   carpetaTemporal: () => Promise<string>;
   /** Hilos de cálculo (los núcleos del equipo menos uno). */
   hilos: () => number;
+  /** ¿La ruta cabe en la página de códigos ANSI? (por omisión, la del oeste de Europa). */
+  rutaAnsi?: ((ruta: string) => boolean) | undefined;
   lanzar?: LanzarProceso | undefined;
   plazoMs?: number;
 }
@@ -222,19 +227,34 @@ export class Transcripcion {
     ) {
       throw fallo();
     }
+    // El modelo pesa cientos de MB y no se copia: si su ruta no cabe en la página de códigos ANSI
+    // (el programa la lee así en Windows), se dice claro y no se lanza nada.
+    if (!(this.d.rutaAnsi ?? rutaRepresentableEnAnsi)(rutaModelo)) {
+      throw new ErrorWolf(
+        'herramientas.transcripcion_ruta_modelo',
+        'La carpeta del modelo tiene caracteres que el programa de transcripción no admite.',
+      );
+    }
     if (senal.aborted) throw cancelada();
 
     const dir = path.resolve(await this.d.carpetaTemporal());
     const plazoMs = this.d.plazoMs ?? PLAZO_TRANSCRIPCION_MS;
     const inicio = Date.now();
     try {
-      let entrada = ruta;
+      // El audio del usuario se copia a la carpeta propia como `entrada.<ext>` (la extensión sale de
+      // la lista cerrada) y el programa recibe rutas relativas a ella (su cwd): ni el nombre ni la
+      // carpeta del usuario, con tildes o emojis, pasan por la línea de comandos.
+      let entrada: string;
       if (wav) {
-        entrada = path.join(dir, 'grabacion.wav');
-        await writeFile(entrada, wav, { flag: 'wx' });
+        entrada = 'entrada.wav';
+        await writeFile(path.join(dir, entrada), wav, { flag: 'wx' });
+      } else if (ruta) {
+        entrada = `entrada.${path.extname(ruta).slice(1).toLowerCase()}`;
+        await copyFile(ruta, path.join(dir, entrada), fsConstants.COPYFILE_EXCL);
+      } else {
+        throw fallo();
       }
-      if (!entrada) throw fallo();
-      const salida = path.join(dir, 'salida');
+      const salida = 'salida';
       const args = [
         '-m',
         rutaModelo,
@@ -272,7 +292,7 @@ export class Transcripcion {
       });
       if (r.codigo !== 0) throw fallo();
       const leer = async (ext: string): Promise<string> => {
-        const f = `${salida}.${ext}`;
+        const f = path.join(dir, `${salida}.${ext}`);
         const st = await stat(f).catch(() => null);
         if (!st?.isFile() || st.size > LIMITES_TRANSCRIPCION.resultadoMax) throw fallo();
         return limpiar(await readFile(f, 'utf8'));

@@ -44,6 +44,8 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.transcripcion_ruta_modelo':
+        '모델이 설치된 폴더 경로에 받아쓰기 프로그램이 지원하지 않는 문자(예: 다른 문자 체계의 글자)가 있습니다. 앱 데이터 폴더를 해당 문자가 없는 경로로 옮기세요.',
       'herramientas.motor_sin_confirmar': '설치하기 전에 다운로드를 확인해야 합니다.',
       'herramientas.motor_desconocido': '해당 패키지가 카탈로그에 없거나 설치되어 있지 않습니다.',
       'herramientas.motor_ocupado': '이미 설치가 진행 중입니다. 끝날 때까지 기다리세요.',

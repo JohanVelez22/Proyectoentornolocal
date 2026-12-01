@@ -105,6 +105,8 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'herramientas.transcripcion_ruta_modelo':
+        'A pasta onde o modelo está instalado tem caracteres que o programa de transcrição não aceita (por exemplo, letras de outro alfabeto). Mude a pasta de dados do aplicativo para um caminho sem esses caracteres.',
       'herramientas.motor_sin_confirmar': 'É preciso confirmar o download antes de instalar.',
       'herramientas.motor_desconocido': 'Esse pacote não existe no catálogo ou não está instalado.',
       'herramientas.motor_ocupado': 'Já há uma instalação em andamento. Espere terminar.',

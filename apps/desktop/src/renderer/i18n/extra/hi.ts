@@ -46,6 +46,8 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'herramientas.transcripcion_ruta_modelo':
+        'जिस फ़ोल्डर में मॉडल इंस्टॉल है, उसके पथ में ऐसे अक्षर हैं जिन्हें ट्रांसक्रिप्शन प्रोग्राम नहीं समझता (जैसे किसी दूसरी लिपि के अक्षर)। ऐप के डेटा फ़ोल्डर को ऐसे अक्षरों के बिना किसी पथ पर ले जाएँ।',
       'herramientas.motor_sin_confirmar': 'इंस्टॉल करने से पहले डाउनलोड की पुष्टि करना ज़रूरी है।',
       'herramientas.motor_desconocido': 'वह पैकेज कैटलॉग में नहीं है या इंस्टॉल नहीं है।',
       'herramientas.motor_ocupado': 'एक इंस्टॉलेशन पहले से चल रहा है। उसके पूरा होने तक प्रतीक्षा करें।',

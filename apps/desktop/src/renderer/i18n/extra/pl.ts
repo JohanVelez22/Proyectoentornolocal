@@ -55,6 +55,8 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'herramientas.transcripcion_ruta_modelo':
+        'Ścieżka folderu, w którym zainstalowano model, zawiera znaki nieobsługiwane przez program do transkrypcji (na przykład litery innego alfabetu). Przenieś folder danych aplikacji do ścieżki bez takich znaków.',
       'herramientas.motor_sin_confirmar': 'Przed instalacją trzeba potwierdzić pobieranie.',
       'herramientas.motor_desconocido':
         'Tego pakietu nie ma w katalogu lub nie jest zainstalowany.',

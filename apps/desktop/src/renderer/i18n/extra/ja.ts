@@ -45,6 +45,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.transcripcion_ruta_modelo':
+        'モデルをインストールしたフォルダーのパスに、文字起こしプログラムが扱えない文字（別の文字体系の文字など）が含まれています。アプリのデータフォルダーを、そのような文字のないパスに移してください。',
       'herramientas.motor_sin_confirmar': 'インストールする前にダウンロードの確認が必要です。',
       'herramientas.motor_desconocido':
         'そのパッケージはカタログにないか、インストールされていません。',

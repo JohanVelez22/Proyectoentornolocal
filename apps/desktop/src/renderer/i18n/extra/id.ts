@@ -47,6 +47,8 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.transcripcion_ruta_modelo':
+        'Folder tempat model terpasang memiliki karakter yang tidak didukung program transkripsi (misalnya huruf dari alfabet lain). Pindahkan folder data aplikasi ke lokasi tanpa karakter tersebut.',
       'herramientas.motor_sin_confirmar': 'Unduhan harus dikonfirmasi sebelum memasang.',
       'herramientas.motor_desconocido': 'Paket itu tidak ada di katalog atau belum terpasang.',
       'herramientas.motor_ocupado': 'Sudah ada pemasangan yang berjalan. Tunggu sampai selesai.',

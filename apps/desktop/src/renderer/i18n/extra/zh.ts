@@ -44,6 +44,8 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'herramientas.transcripcion_ruta_modelo':
+        '模型所在文件夹的路径包含转写程序不支持的字符（例如其他文字的字母）。请把应用数据文件夹移到不含这些字符的路径。',
       'herramientas.motor_sin_confirmar': '安装前需要先确认下载。',
       'herramientas.motor_desconocido': '目录中没有该软件包，或它尚未安装。',
       'herramientas.motor_ocupado': '已有安装正在进行，请等待其完成。',
