@@ -149,6 +149,22 @@ describe('Transcripcion', () => {
     expect(bien.llamadas).toHaveLength(1);
   });
 
+  it('el modelo se valida contra la página ANSI real del sistema (1251: cirílico sí, ñ no)', async () => {
+    const con = (d: string) =>
+      crear(respuestaOk(), {
+        rutaModelo: async () => path.join(base, 'Usuarios', d, 'ggml-tiny.bin'),
+        paginaAnsi: async () => 1251,
+      });
+    const ok = con('Иван');
+    await ok.t.transcribirArchivo(await audio(), { modelo: 'tiny', idioma: 'es' });
+    expect(ok.llamadas).toHaveLength(1);
+    const mal = con('Peña');
+    await expect(
+      mal.t.transcribirArchivo(await audio(), { modelo: 'tiny', idioma: 'es' }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.transcripcion_ruta_modelo' });
+    expect(mal.llamadas).toEqual([]);
+  });
+
   it('solo acepta los formatos que whisper.cpp decodifica y explica los demás', async () => {
     const { t, llamadas } = crear(respuestaOk());
     expect([...FORMATOS_AUDIO]).toEqual(['wav', 'mp3', 'ogg', 'flac']);

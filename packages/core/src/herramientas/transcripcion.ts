@@ -5,7 +5,7 @@ import { ErrorWolf } from '../errores';
 import { MODELOS_WHISPER } from '../catalogo/fuentes/whisper';
 import { leerCabeceraWav } from './audioWav';
 import { ejecutarProcesoLocal, ProcesoTerminado, type LanzarProceso } from './procesoLocal';
-import { rutaRepresentableEnAnsi } from './rutaAnsi';
+import { paginaAnsiDe, rutaRepresentableEnAnsi } from './rutaAnsi';
 
 /**
  * Voz a texto con whisper.cpp, todo LOCAL: el audio y la transcripción nunca salen del equipo. El
@@ -75,6 +75,8 @@ export interface DependenciasTranscripcion {
   hilos: () => number;
   /** ¿La ruta cabe en la página de códigos ANSI? (por omisión, la del oeste de Europa). */
   rutaAnsi?: ((ruta: string) => boolean) | undefined;
+  /** Página de códigos ANSI del sistema (por omisión, 1252). */
+  paginaAnsi?: (() => Promise<number>) | undefined;
   lanzar?: LanzarProceso | undefined;
   plazoMs?: number;
 }
@@ -229,7 +231,9 @@ export class Transcripcion {
     }
     // El modelo pesa cientos de MB y no se copia: si su ruta no cabe en la página de códigos ANSI
     // (el programa la lee así en Windows), se dice claro y no se lanza nada.
-    if (!(this.d.rutaAnsi ?? rutaRepresentableEnAnsi)(rutaModelo)) {
+    const pagina = await paginaAnsiDe(this.d.paginaAnsi);
+    const cabe = this.d.rutaAnsi ?? ((r: string) => rutaRepresentableEnAnsi(r, pagina));
+    if (!cabe(rutaModelo)) {
       throw new ErrorWolf(
         'herramientas.transcripcion_ruta_modelo',
         'La carpeta del modelo tiene caracteres que el programa de transcripción no admite.',

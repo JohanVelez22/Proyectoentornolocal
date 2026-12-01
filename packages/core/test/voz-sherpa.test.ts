@@ -100,7 +100,7 @@ describe('TextoAVoz', () => {
       '--vits-length-scale=0.800',
       '--num-threads=2',
       '--output-filename=salida.wav',
-      'Hola; "mundo" & calc.exe segunda línea',
+      'Hola; mundo & calc.exe segunda línea',
     ]);
     // La salida va a la carpeta propia (el cwd del proceso), que ya no existe al terminar.
     expect(path.relative(base, l.cwd).startsWith('..')).toBe(false);
@@ -116,7 +116,7 @@ describe('TextoAVoz', () => {
       voz: VOZ.id,
       velocidad: 1,
     });
-    expect(llamadas[0]!.args.at(-1)).toBe('vits-model=C:\\x.onnx hola');
+    expect(llamadas[0]!.args.at(-1)).toBe('vits-model=C: x.onnx hola');
     // Acentos y signos del oeste de Europa se conservan; lo demás pasa a un espacio.
     expect(llamadas[1]!.args.at(-1)).toBe('ñandú, ¿cómo estás? fin');
     for (const l of llamadas) {
@@ -217,6 +217,23 @@ describe('TextoAVoz', () => {
     ).rejects.toMatchObject({ codigo: 'herramientas.voz_ruta_voz' });
     expect(c.llamadas).toEqual([]);
     expect(await readdir(base)).toEqual([]);
+  });
+
+  it('con la página ANSI real del sistema (932) una carpeta japonesa vale y una con ñ no', async () => {
+    const carpeta = (d: string) => async () => ({
+      modelo: path.join(datos, d, `${VOZ.id}.onnx`),
+      tokens: path.join(datos, d, 'tokens.txt'),
+      datosEspeak: path.join(datos, d, 'espeak-ng-data'),
+    });
+    const ok = crear(sherpaOk(), { archivosVoz: carpeta('日本語'), paginaAnsi: async () => 932 });
+    await ok.v.sintetizar({ texto: 'hola 日本', voz: VOZ.id, velocidad: 1 });
+    expect(ok.llamadas).toHaveLength(1);
+    expect(ok.llamadas[0]!.args.at(-1)).toBe('hola 日本');
+    const mal = crear(sherpaOk(), { archivosVoz: carpeta('peña'), paginaAnsi: async () => 932 });
+    await expect(
+      mal.v.sintetizar({ texto: 'hola', voz: VOZ.id, velocidad: 1 }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.voz_ruta_voz' });
+    expect(mal.llamadas).toEqual([]);
   });
 
   it('una salida que no es un WAV, o un código de error, es un fallo sin detalles', async () => {

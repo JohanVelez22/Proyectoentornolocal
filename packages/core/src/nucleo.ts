@@ -178,6 +178,7 @@ export { LIMITE_ENV_BYTES } from './bd/baseProyecto';
 import { nombreEjecutable, rutaDentroDe } from './plataforma/sistema';
 import type { Ejecutor, Plataforma } from './plataforma/tipos';
 import { ejecutorPorDefecto, PlataformaWindows } from './plataforma/win';
+import { paginaAnsiDelSistema } from './herramientas/rutaAnsi';
 import { Supervisor } from './procesos/supervisor';
 import { claveMayorMenor, Rutas } from './rutas';
 import { Mailpit } from './servicios/mailpit';
@@ -3542,6 +3543,7 @@ export class Nucleo {
       fetch: (u, i) => fetch(u, i),
       ejecutorOcr: this.ejecutorOcr,
       hilos: () => Math.max(1, cpus().length - 1),
+      paginaAnsi: () => paginaAnsiDelSistema(ejecutorPorDefecto),
     });
     return this.motoresLocalesServ;
   }

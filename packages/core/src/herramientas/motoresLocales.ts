@@ -80,6 +80,8 @@ export interface DependenciasMotores {
   ejecutorOcr?: EjecutorOcr | undefined;
   lanzar?: LanzarProceso | undefined;
   hilos?: () => number;
+  /** Página de códigos ANSI del sistema (por omisión, 1252). */
+  paginaAnsi?: () => Promise<number>;
   /** Plazos de las pruebas. */
   plazoMs?: { ocr?: number; voz?: number; transcripcion?: number };
 }
@@ -144,6 +146,7 @@ export class MotoresLocales {
       carpetaTemporal: async () => carpetaTemporalVoz(await tmp()),
       hilos: () => Math.min(4, d.hilos?.() ?? 2),
       lanzar: d.lanzar,
+      paginaAnsi: d.paginaAnsi,
       ...(d.plazoMs?.voz !== undefined ? { plazoMs: d.plazoMs.voz } : {}),
     });
     this.transcripcion = new Transcripcion({
@@ -164,6 +167,7 @@ export class MotoresLocales {
       carpetaTemporal: async () => carpetaTemporalTranscripcion(await tmp()),
       hilos: d.hilos ?? (() => 4),
       lanzar: d.lanzar,
+      paginaAnsi: d.paginaAnsi,
       ...(d.plazoMs?.transcripcion !== undefined ? { plazoMs: d.plazoMs.transcripcion } : {}),
     });
   }

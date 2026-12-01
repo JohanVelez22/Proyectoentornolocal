@@ -4,7 +4,7 @@ import { ErrorWolf } from '../errores';
 import { VOCES_SHERPA, type VozSherpa } from '../catalogo/fuentes/sherpa';
 import { leerCabeceraWav } from './audioWav';
 import { ejecutarProcesoLocal, ProcesoTerminado, type LanzarProceso } from './procesoLocal';
-import { rutaRepresentableEnAnsi } from './rutaAnsi';
+import { paginaAnsiDe, rutaRepresentableEnAnsi } from './rutaAnsi';
 
 /**
  * Texto a voz con sherpa-onnx y voces neuronales de Piper, todo LOCAL: nada sale del equipo. El
@@ -65,7 +65,9 @@ export interface DependenciasVoz {
   carpetaTemporal: () => Promise<string>;
   /** Hilos de cálculo (por omisión 2). */
   hilos?: () => number;
-  /** ¿La ruta cabe en la página de códigos ANSI? (por omisión, la del oeste de Europa). */
+  /** Página de códigos ANSI del sistema (por omisión, 1252). */
+  paginaAnsi?: (() => Promise<number>) | undefined;
+  /** ¿La ruta cabe en la página de códigos ANSI? (por omisión, según `paginaAnsi`). */
   rutaAnsi?: ((ruta: string) => boolean) | undefined;
   lanzar?: LanzarProceso | undefined;
   plazoMs?: number;
@@ -94,14 +96,23 @@ const fallo = (): ErrorWolf =>
 
 /**
  * Prepara el texto para la línea de comandos: quita controles, unifica el espacio, cambia por un
- * espacio lo que la página ANSI de Windows no conserva y quita guiones iniciales (el programa los
- * tomaría por una opción).
+ * espacio las comillas dobles, la barra invertida y el yen (U+00A5, que la página japonesa toma por
+ * barra invertida), lo que la página ANSI de Windows no conserva y los guiones iniciales (el
+ * programa los tomaría por una opción).
  */
-export function prepararTextoVoz(texto: string): string {
+export function prepararTextoVoz(texto: string, paginaAnsi = 1252): string {
   let limpio = '';
   for (const c of texto) {
     const n = c.codePointAt(0)!;
-    limpio += n < 0x20 || (n >= 0x7f && n <= 0x9f) || !rutaRepresentableEnAnsi(c) ? ' ' : c;
+    limpio +=
+      n < 0x20 ||
+      (n >= 0x7f && n <= 0x9f) ||
+      n === 0x22 ||
+      n === 0x5c ||
+      n === 0xa5 ||
+      !rutaRepresentableEnAnsi(c, paginaAnsi)
+        ? ' '
+        : c;
   }
   return limpio
     .replace(/\s+/g, ' ')
@@ -164,7 +175,11 @@ export class TextoAVoz {
     ) {
       throw fallo();
     }
-    const texto = prepararTextoVoz(o.muestra === true ? (MUESTRAS_VOZ[voz.idioma] ?? '') : o.texto);
+    const pagina = await paginaAnsiDe(this.d.paginaAnsi);
+    const texto = prepararTextoVoz(
+      o.muestra === true ? (MUESTRAS_VOZ[voz.idioma] ?? '') : o.texto,
+      pagina,
+    );
     if (texto === '') {
       throw new ErrorWolf('herramientas.voz_texto_vacio', 'Escriba el texto que quiere escuchar.');
     }
@@ -190,7 +205,7 @@ export class TextoAVoz {
     }
     // El programa abre estas rutas con la página de códigos ANSI: una carpeta con letras que no
     // tiene no se encontraría. Se dice claro en vez de fallar sin explicación.
-    const cabe = this.d.rutaAnsi ?? rutaRepresentableEnAnsi;
+    const cabe = this.d.rutaAnsi ?? ((r: string) => rutaRepresentableEnAnsi(r, pagina));
     if (!rutas.every((r) => cabe(r))) {
       throw new ErrorWolf(
         'herramientas.voz_ruta_voz',
