@@ -4411,6 +4411,8 @@ export const deExtra: TextosParciales = {
       usuario: 'Sie haben es ausgeschaltet.',
       plazo: 'Es hat sich nach Ablauf der Zeit selbst ausgeschaltet.',
       tope: 'Es hat sich beim Erreichen der Größengrenze selbst ausgeschaltet.',
+      arranque:
+        'Es hat sich selbst abgeschaltet: Es war aus einer früheren Sitzung noch eingeschaltet.',
       cierre: 'Es wurde beim Schließen der App ausgeschaltet.',
     },
     noGestionada:

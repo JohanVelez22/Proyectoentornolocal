@@ -1,4 +1,14 @@
-import { mkdir, open, rename, rm, stat, truncate } from 'node:fs/promises';
+import {
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  stat,
+  truncate,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../../errores';
 import type { Rutas } from '../../rutas';
@@ -40,7 +50,7 @@ export const MAX_ENTRADAS_REGISTRO = 500;
 /** Cada cuánto se vigila el tamaño mientras está encendido. */
 export const VIGILANCIA_REGISTRO_MS = 30_000;
 
-export type FinRegistroSql = 'usuario' | 'plazo' | 'tope' | 'cierre';
+export type FinRegistroSql = 'usuario' | 'plazo' | 'tope' | 'cierre' | 'arranque';
 
 export interface EstadoRegistroSql {
   motor: 'mysql' | 'mariadb' | 'postgresql';
@@ -86,7 +96,14 @@ export interface DepsRegistroSql {
   rutas: Rutas;
   bd: {
     registroEstado(o: ObjetivoBd): Promise<{ activo: boolean }>;
-    registroAplicar(o: ObjetivoBd, a: { activo: boolean; archivo: string }): Promise<void>;
+    /**
+     * Al encender devuelve el `log_output` que había (MySQL/MariaDB); al apagar, `logOutput` lo
+     * restaura (sin él se deja como está: la rotación apaga y enciende un instante).
+     */
+    registroAplicar(
+      o: ObjetivoBd,
+      a: { activo: boolean; archivo: string; logOutput?: string | null },
+    ): Promise<{ logOutput: string | null } | void>;
     listar(o: ObjetivoBd): Promise<{ nombre: string }[]>;
   };
   ubicacion(o: ObjetivoBd): Promise<UbicacionInstancia>;
@@ -105,6 +122,14 @@ interface Vivo {
   cancelar: () => void;
   /** PostgreSQL: tamaño del registro del servicio al encender (el tope cuenta lo que crece). */
   inicio: number;
+  /** `log_output` de MySQL/MariaDB antes de encender (se restaura al apagar). */
+  logOutput: string | null;
+}
+
+/** Marca en disco de un registro encendido: dice qué apagar si la app no pudo hacerlo. */
+interface MarcaRegistro {
+  objetivo: string;
+  logOutput: string | null;
 }
 
 const porDefectoProgramar = (fn: () => void, ms: number): (() => void) => {
@@ -135,6 +160,8 @@ export class RegistroSql {
   private readonly vivos = new Map<string, Vivo>();
   private readonly fines = new Map<string, FinRegistroSql>();
   private cancelarVigilancia: (() => void) | null = null;
+  /** Instancias que se están encendiendo ahora mismo (el arranque no debe apagarlas). */
+  private readonly encendiendo = new Set<string>();
 
   constructor(private readonly d: DepsRegistroSql) {}
 
@@ -212,9 +239,10 @@ export class RegistroSql {
       );
     }
     const k = this.clave(u);
-    // Encendido sin plazo (otra sesión de la app, o se cerró sin apagarlo): se le pone el de siempre.
+    // Encendido sin un plazo vigente de esta sesión (una caída, otra sesión): se apaga.
     if (activo && !this.vivos.has(k)) {
-      this.armar(k, o, MINUTOS_REGISTRO_DEFECTO, (await tamanoDe(u.log)) ?? 0);
+      await this.apagar(o, 'arranque').catch(() => undefined);
+      activo = (await this.d.bd.registroEstado(o).catch(() => ({ activo: true }))).activo;
     }
     if (!activo && this.vivos.has(k)) this.soltar(k);
     return {
@@ -228,13 +256,19 @@ export class RegistroSql {
     };
   }
 
-  private armar(k: string, o: ObjetivoBd, minutos: number, inicio: number): void {
+  private armar(
+    k: string,
+    o: ObjetivoBd,
+    minutos: number,
+    inicio: number,
+    logOutput: string | null,
+  ): void {
     this.soltar(k);
     const ms = minutos * 60_000;
     const cancelar = (this.d.programar ?? porDefectoProgramar)(() => {
       void this.apagar(o, 'plazo').catch(() => undefined);
     }, ms);
-    this.vivos.set(k, { objetivo: o, apagaEn: this.ahora() + ms, cancelar, inicio });
+    this.vivos.set(k, { objetivo: o, apagaEn: this.ahora() + ms, cancelar, inicio, logOutput });
     this.cancelarVigilancia ??= (this.d.repetir ?? porDefectoRepetir)(
       () => void this.vigilar().catch(() => undefined),
       VIGILANCIA_REGISTRO_MS,
@@ -287,20 +321,28 @@ export class RegistroSql {
       return this.estado(o);
     }
     const archivo = this.archivo(motor, u);
+    let logOutput: string | null = null;
+    this.encendiendo.add(k);
     try {
       if (motor !== 'postgresql') {
         // Lleva SQL con sus valores: carpeta propia, solo del usuario.
         await mkdir(path.dirname(archivo), { recursive: true });
         await this.d.restringir(path.dirname(archivo), { carpeta: true }).catch(() => false);
       }
-      await this.d.bd.registroAplicar(o, { activo: true, archivo });
+      // La marca va antes de encender: si la app cae a medias, el arranque sabe qué apagar.
+      await this.escribirMarca(u, { objetivo: String(o), logOutput: null });
+      const r = await this.d.bd.registroAplicar(o, { activo: true, archivo });
+      logOutput = r?.logOutput ?? null;
+      await this.escribirMarca(u, { objetivo: String(o), logOutput });
     } catch (e) {
       if (e instanceof ErrorWolf) throw e;
       throw new ErrorWolf('bd.registro_fallo', 'No se pudo cambiar el registro de consultas.');
+    } finally {
+      this.encendiendo.delete(k);
     }
     if (motor !== 'postgresql') await this.d.restringir(archivo).catch(() => false);
     this.fines.delete(k);
-    this.armar(k, o, minutos, (await tamanoDe(u.log)) ?? 0);
+    this.armar(k, o, minutos, (await tamanoDe(u.log)) ?? 0, logOutput);
     return this.estado(o);
   }
 
@@ -310,16 +352,92 @@ export class RegistroSql {
     const u = await this.ubicacion(o);
     if (!u) return;
     const k = this.clave(u);
+    const logOutput = this.vivos.get(k)?.logOutput ?? (await this.leerMarca(u))?.logOutput ?? null;
     this.soltar(k);
     try {
-      await this.d.bd.registroAplicar(o, { activo: false, archivo: this.archivo(motor, u) });
+      // log_output se restaura siempre (FILE, el de MySQL por defecto, si no se sabe el de antes).
+      await this.d.bd.registroAplicar(o, {
+        activo: false,
+        archivo: this.archivo(motor, u),
+        logOutput: logOutput ?? 'FILE',
+      });
     } catch (e) {
       if (fin === 'usuario') {
         if (e instanceof ErrorWolf) throw e;
         throw new ErrorWolf('bd.registro_fallo', 'No se pudo cambiar el registro de consultas.');
       }
+      // Sin poder apagarlo, la marca se queda: el próximo encendido del servidor lo reintenta.
+      this.fines.set(k, fin);
+      return;
     }
+    await this.borrarMarca(u);
     if (fin !== 'usuario') this.fines.set(k, fin);
+  }
+
+  private rutaMarca(u: UbicacionInstancia): string {
+    return this.d.rutas.logs('consultas', 'encendidos', `${u.servicio}-${u.claveDatos}.json`);
+  }
+
+  private async escribirMarca(u: UbicacionInstancia, m: MarcaRegistro): Promise<void> {
+    const ruta = this.rutaMarca(u);
+    await mkdir(path.dirname(ruta), { recursive: true });
+    await writeFile(ruta, JSON.stringify(m), 'utf8');
+  }
+
+  private async leerMarca(u: UbicacionInstancia): Promise<MarcaRegistro | null> {
+    try {
+      const x = JSON.parse(await readFile(this.rutaMarca(u), 'utf8')) as Partial<MarcaRegistro>;
+      return typeof x.objetivo === 'string'
+        ? { objetivo: x.objetivo, logOutput: typeof x.logOutput === 'string' ? x.logOutput : null }
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private async borrarMarca(u: UbicacionInstancia): Promise<void> {
+    await rm(this.rutaMarca(u), { force: true }).catch(() => undefined);
+  }
+
+  /**
+   * Un servidor gestionado acaba de encenderse (o se encontró encendido al abrir la app): si su
+   * registro está encendido sin un plazo vigente de esta sesión (una caída, un cierre que no
+   * terminó), se apaga y se restaura `log_output`. Nunca lanza.
+   */
+  async alEncenderServidor(o: ObjetivoBd): Promise<void> {
+    try {
+      this.soloSql(o);
+      const u = await this.ubicacion(o);
+      if (!u || this.vivos.has(this.clave(u)) || this.encendiendo.has(this.clave(u))) return;
+      const marca = await this.leerMarca(u);
+      const { activo } = await this.d.bd.registroEstado(o);
+      if (activo) await this.apagar(o, 'arranque');
+      else if (marca) await this.borrarMarca(u);
+    } catch {
+      // Servidor aún sin responder: la marca sigue y se reintenta en el próximo encendido.
+    }
+  }
+
+  /** Al abrir la app: los registros que dejó encendidos una sesión anterior (por sus marcas). */
+  async revisarAlIniciar(): Promise<void> {
+    let nombres: string[];
+    try {
+      nombres = await readdir(this.d.rutas.logs('consultas', 'encendidos'));
+    } catch {
+      return;
+    }
+    for (const n of nombres.filter((x) => x.endsWith('.json'))) {
+      try {
+        const x = JSON.parse(
+          await readFile(this.d.rutas.logs('consultas', 'encendidos', n), 'utf8'),
+        ) as Partial<MarcaRegistro>;
+        if (typeof x.objetivo === 'string') {
+          await this.alEncenderServidor(x.objetivo as ObjetivoBd);
+        }
+      } catch {
+        // Marca ilegible: se deja; el encendido del servidor lo revisará igual.
+      }
+    }
   }
 
   /** Tope de tamaño: MySQL rota a `.1`; PostgreSQL se apaga al crecer más del tope. */

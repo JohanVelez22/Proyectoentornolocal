@@ -4249,6 +4249,7 @@ export const jaExtra: TextosParciales = {
       usuario: 'ユーザーがオフにしました。',
       plazo: '時間切れで自動的にオフになりました。',
       tope: 'サイズ上限に達したため自動的にオフになりました。',
+      arranque: '自動で停止しました。前回のセッションから有効のままでした。',
       cierre: 'アプリの終了時にオフになりました。',
     },
     noGestionada:

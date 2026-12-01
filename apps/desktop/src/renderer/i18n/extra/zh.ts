@@ -3862,6 +3862,7 @@ export const zhExtra: TextosParciales = {
       usuario: '由您关闭。',
       plazo: '时间到后已自动关闭。',
       tope: '达到大小上限后已自动关闭。',
+      arranque: '已自动关闭：它在上一个会话中一直保持开启。',
       cierre: '应用关闭时已关闭。',
     },
     noGestionada:

@@ -9850,6 +9850,8 @@ export const fr: Textos = {
       usuario: 'Vous l’avez désactivé.',
       plazo: 'Il s’est désactivé à la fin du délai.',
       tope: 'Il s’est désactivé en atteignant la taille maximale.',
+      arranque:
+        'Il s’est désactivé tout seul : il était resté actif depuis une session précédente.',
       cierre: 'Il a été désactivé à la fermeture de l’application.',
     },
     noGestionada:

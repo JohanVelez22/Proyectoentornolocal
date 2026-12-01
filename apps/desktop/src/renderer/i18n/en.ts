@@ -9564,6 +9564,7 @@ export const en: Textos = {
       usuario: 'You turned it off.',
       plazo: 'It turned itself off when the time ran out.',
       tope: 'It turned itself off when it reached the size limit.',
+      arranque: 'It turned itself off: it had been left on from a previous session.',
       cierre: 'It was turned off when the app closed.',
     },
     noGestionada:

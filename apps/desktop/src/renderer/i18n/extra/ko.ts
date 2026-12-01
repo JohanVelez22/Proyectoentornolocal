@@ -4146,6 +4146,7 @@ export const koExtra: TextosParciales = {
       usuario: '사용자가 껐습니다.',
       plazo: '시간이 다 되어 자동으로 꺼졌습니다.',
       tope: '크기 한도에 도달하여 자동으로 꺼졌습니다.',
+      arranque: '자동으로 꺼졌습니다. 이전 세션부터 켜진 채로 남아 있었습니다.',
       cierre: '앱을 닫을 때 꺼졌습니다.',
     },
     noGestionada:

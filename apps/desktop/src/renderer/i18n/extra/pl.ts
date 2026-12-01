@@ -4321,6 +4321,7 @@ export const plExtra: TextosParciales = {
       usuario: 'Wyłączono ręcznie.',
       plazo: 'Wyłączył się samoczynnie po upływie czasu.',
       tope: 'Wyłączył się samoczynnie po osiągnięciu limitu rozmiaru.',
+      arranque: 'Wyłączył się sam: pozostał włączony z poprzedniej sesji.',
       cierre: 'Wyłączono przy zamykaniu aplikacji.',
     },
     noGestionada:

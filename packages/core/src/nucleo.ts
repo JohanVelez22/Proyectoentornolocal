@@ -2198,6 +2198,10 @@ export class Nucleo {
     try {
       await supervisor.readoptar();
       void nucleo.limpiarUsuariosTemporales();
+      // Un registro de consultas que dejó encendido una caída se apaga (G3b): por sus marcas al
+      // abrir y cada vez que un servidor gestionado se enciende.
+      void nucleo.registroSql.revisarAlIniciar().catch(() => undefined);
+      eventos.on('servicio:estado', (e) => nucleo.revisarRegistroSqlDe(e));
       void nucleo.instantaneas.purgarPapelera().catch(() => 0);
       void nucleo.instantaneas.limpiarHuerfanos().catch(() => 0);
       await tuneles.restaurar();
@@ -6438,6 +6442,17 @@ export class Nucleo {
    * Borra los usuarios y roles `wolf_tmp_*` vencidos que dejó una restauración de esquema
    * interrumpida, en los servidores de bases que ya están encendidos. Sin esperar y sin fallar.
    */
+  /** G3b: revisa el registro de consultas de las instancias de bases encendidas de `e`. */
+  revisarRegistroSqlDe(e: EstadoServicio): void {
+    if (e.id !== 'mysql' && e.id !== 'mariadb' && e.id !== 'postgresql') return;
+    const objetivos: string[] = e.instancias?.length
+      ? e.instancias.filter((i) => i.estado === 'encendido').map((i) => i.id)
+      : e.estado === 'encendido'
+        ? [e.id]
+        : [];
+    for (const o of objetivos) void this.registroSql.alEncenderServidor(o as ObjetivoBd);
+  }
+
   async limpiarUsuariosTemporales(): Promise<void> {
     await this.respaldos.limpiarTemporalesAjenos().catch(() => undefined);
     try {

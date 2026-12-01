@@ -32,9 +32,11 @@ afterEach(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retr
 const MYSQL = 'mysql' as unknown as ObjetivoBd;
 const PG = 'postgresql' as unknown as ObjetivoBd;
 
-function crear(o: { gestionada?: boolean; real?: boolean; motorLog?: string } = {}) {
+function crear(
+  o: { gestionada?: boolean; real?: boolean; motorLog?: string; salidaAntes?: string } = {},
+) {
   let activo = false;
-  const aplicados: { activo: boolean; archivo: string }[] = [];
+  const aplicados: { activo: boolean; archivo: string; logOutput?: string | null }[] = [];
   const temporizadores: { fn: () => void; ms: number; cancelado: boolean }[] = [];
   const pgLog = rutas.logs('postgresql.log');
   const r = new RegistroSql({
@@ -44,6 +46,7 @@ function crear(o: { gestionada?: boolean; real?: boolean; motorLog?: string } = 
       registroAplicar: async (_o, a) => {
         activo = a.activo;
         aplicados.push(a);
+        return { logOutput: a.activo ? (o.salidaAntes ?? 'FILE') : null };
       },
       listar: async () => [{ nombre: 'tienda' }],
     },
@@ -170,13 +173,15 @@ describe('RegistroSql', () => {
     expect(await r.estado(MYSQL)).toMatchObject({ activo: false, fin: 'plazo' });
   });
 
-  it('por defecto 30 min, y si lo encuentra encendido sin plazo le pone uno', async () => {
-    const { r, temporizadores, encenderFuera } = crear();
+  it('por defecto 30 min; si lo encuentra encendido sin plazo vigente, lo apaga', async () => {
+    const { r, temporizadores, encenderFuera, activo } = crear();
+    await r.cambiar(MYSQL, { activo: true, confirmado: true });
+    expect(temporizadores[0]!.ms).toBe(30 * 60_000);
+    await r.cambiar(MYSQL, { activo: false, confirmado: true });
     encenderFuera();
     const e = await r.estado(MYSQL);
-    expect(e.activo).toBe(true);
-    expect(temporizadores[0]!.ms).toBe(30 * 60_000);
-    expect(e.apagaEn).toBe(1_000_000 + 30 * 60_000);
+    expect(activo()).toBe(false);
+    expect(e).toMatchObject({ activo: false, fin: 'arranque', apagaEn: null });
   });
 
   it('visor en vivo: cola inicial y luego solo lo nuevo, por cursor', async () => {
@@ -260,5 +265,69 @@ describe('RegistroSql', () => {
     await r.cambiar(MYSQL, { activo: true, confirmado: true });
     await r.apagarTodo();
     expect(activo()).toBe(false);
+  });
+});
+
+describe('RegistroSql: revisión de seguridad', () => {
+  const marca = () => rutas.logs('consultas', 'encendidos', 'mysql-8.4.json');
+
+  it('deja una marca en disco al encender y la quita al apagar', async () => {
+    const { r } = crear();
+    await r.cambiar(MYSQL, { activo: true, confirmado: true });
+    expect(JSON.parse(readFileSync(marca(), 'utf8'))).toMatchObject({ objetivo: 'mysql' });
+    await r.cambiar(MYSQL, { activo: false, confirmado: true });
+    expect(existsSync(marca())).toBe(false);
+  });
+
+  it('al encenderse un servidor con el registro encendido de otra sesión, lo apaga (también PostgreSQL)', async () => {
+    for (const obj of [MYSQL, PG]) {
+      const { r, encenderFuera, activo } = crear();
+      encenderFuera();
+      await r.alEncenderServidor(obj);
+      expect(activo()).toBe(false);
+      expect(await r.estado(obj)).toMatchObject({ activo: false, fin: 'arranque' });
+    }
+  });
+
+  it('al abrir la app, las marcas de una sesión anterior apagan su registro y restauran log_output', async () => {
+    mkdirSync(path.dirname(marca()), { recursive: true });
+    writeFileSync(marca(), JSON.stringify({ objetivo: 'mysql', logOutput: 'FILE,TABLE' }));
+    const { r, encenderFuera, activo, aplicados } = crear();
+    encenderFuera();
+    await r.revisarAlIniciar();
+    expect(activo()).toBe(false);
+    expect(aplicados.at(-1)).toMatchObject({ activo: false, logOutput: 'FILE,TABLE' });
+    expect(existsSync(marca())).toBe(false);
+  });
+
+  it('una marca sin servidor que responda se conserva para el próximo encendido', async () => {
+    mkdirSync(path.dirname(marca()), { recursive: true });
+    writeFileSync(marca(), JSON.stringify({ objetivo: 'mysql', logOutput: null }));
+    const r = new RegistroSql({
+      rutas,
+      bd: {
+        registroEstado: async () => {
+          throw new Error('apagado');
+        },
+        registroAplicar: async () => ({ logOutput: null }),
+        listar: async () => [],
+      },
+      ubicacion: async () => ({ servicio: 'mysql' as never, claveDatos: '8.4', log: 'x' }),
+      esDatosReales: async () => false,
+      restringir: async () => true,
+    });
+    await r.revisarAlIniciar();
+    expect(existsSync(marca())).toBe(true);
+  });
+
+  it('log_output: se restaura el de antes al apagar (y FILE si no se sabe)', async () => {
+    const { r, aplicados } = crear({ salidaAntes: 'FILE,TABLE' });
+    await r.cambiar(MYSQL, { activo: true, confirmado: true });
+    await r.cambiar(MYSQL, { activo: false, confirmado: true });
+    expect(aplicados.at(-1)).toMatchObject({ activo: false, logOutput: 'FILE,TABLE' });
+    const otro = crear();
+    otro.encenderFuera();
+    await otro.r.alEncenderServidor(MYSQL);
+    expect(otro.aplicados.at(-1)).toMatchObject({ activo: false, logOutput: 'FILE' });
   });
 });

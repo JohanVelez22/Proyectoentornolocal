@@ -9604,6 +9604,7 @@ export const es = {
       usuario: 'Lo apagó usted.',
       plazo: 'Se apagó solo al cumplirse el tiempo.',
       tope: 'Se apagó solo al llegar al tope de tamaño.',
+      arranque: 'Se apagó solo: había quedado encendido de una sesión anterior.',
       cierre: 'Se apagó al cerrar la app.',
     },
     noGestionada:

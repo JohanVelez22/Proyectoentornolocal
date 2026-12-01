@@ -141,6 +141,9 @@ function buscarMongosh(rutas: Rutas): string | null {
 }
 
 /** Listar, crear y borrar bases de los cuatro motores y armar sus datos de conexión. */
+/** Valores válidos de `log_output` (FILE, TABLE, NONE, separados por comas). */
+const SALIDA_LOG_VALIDA = /^(?:FILE|TABLE|NONE)(?:,(?:FILE|TABLE|NONE))*$/i;
+
 export class BasesDeDatos {
   constructor(private readonly d: DepsBasesDeDatos) {}
 
@@ -698,8 +701,8 @@ export class BasesDeDatos {
   /** `archivo` (solo MySQL/MariaDB) sale de la carpeta de registros, nunca de texto del usuario. */
   async registroAplicar(
     objetivo: ObjetivoBd,
-    a: { activo: boolean; archivo: string },
-  ): Promise<void> {
+    a: { activo: boolean; archivo: string; logOutput?: string | null },
+  ): Promise<{ logOutput: string | null }> {
     const motor = motorDe(objetivo);
     if (motor === 'mongodb') {
       throw new ErrorWolf(
@@ -729,20 +732,26 @@ export class BasesDeDatos {
         }
         await c.consultar('SELECT pg_catalog.pg_reload_conf()');
       }, objetivo);
-      return;
+      return { logOutput: null };
     }
-    await this.conMysql(objetivo, async (c) => {
+    return this.conMysql(objetivo, async (c) => {
       if (a.activo) {
+        const f = await c.consultar('SELECT @@GLOBAL.log_output AS salida');
+        const antes = String(f[0]?.['salida'] ?? 'FILE');
         await c.consultar('SET GLOBAL general_log = 0');
         await c.consultar('SET GLOBAL general_log_file = ?', [a.archivo.replaceAll('\\', '/')]);
-        // FILE y, si ya estaba, TABLE: el slow log de Consultas lentas también escribe a archivo.
-        await c.consultar(
-          "SET GLOBAL log_output = IF(FIND_IN_SET('TABLE', @@GLOBAL.log_output), 'FILE,TABLE', 'FILE')",
-        );
+        // Solo FILE mientras se registra (con TABLE, todo el SQL iría también a mysql.general_log);
+        // el valor de antes se devuelve para restaurarlo al apagar.
+        await c.consultar("SET GLOBAL log_output = 'FILE'");
         await c.consultar('SET GLOBAL general_log = 1');
-      } else {
-        await c.consultar('SET GLOBAL general_log = 0');
+        return { logOutput: SALIDA_LOG_VALIDA.test(antes) ? antes : 'FILE' };
       }
+      await c.consultar('SET GLOBAL general_log = 0');
+      if (a.logOutput !== undefined && a.logOutput !== null) {
+        const v = SALIDA_LOG_VALIDA.test(a.logOutput) ? a.logOutput : 'FILE';
+        await c.consultar('SET GLOBAL log_output = ?', [v]);
+      }
+      return { logOutput: null };
     });
   }
 

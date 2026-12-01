@@ -4225,6 +4225,7 @@ export const idExtra: TextosParciales = {
       usuario: 'Anda mematikannya.',
       plazo: 'Mati otomatis saat waktunya habis.',
       tope: 'Mati otomatis saat mencapai batas ukuran.',
+      arranque: 'Mati otomatis: log ini masih menyala dari sesi sebelumnya.',
       cierre: 'Dimatikan saat aplikasi ditutup.',
     },
     noGestionada:

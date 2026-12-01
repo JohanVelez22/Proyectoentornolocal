@@ -4355,6 +4355,7 @@ export const nlExtra: TextosParciales = {
       usuario: 'U hebt het uitgeschakeld.',
       plazo: 'Het schakelde zichzelf uit toen de tijd om was.',
       tope: 'Het schakelde zichzelf uit bij het bereiken van de groottelimiet.',
+      arranque: 'Het is vanzelf uitgeschakeld: het stond nog aan van een eerdere sessie.',
       cierre: 'Het werd uitgeschakeld bij het sluiten van de app.',
     },
     noGestionada:

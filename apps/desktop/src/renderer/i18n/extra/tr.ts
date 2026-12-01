@@ -4204,6 +4204,7 @@ export const trExtra: TextosParciales = {
       usuario: 'Siz kapattınız.',
       plazo: 'Süre dolunca kendiliğinden kapandı.',
       tope: 'Boyut sınırına ulaşınca kendiliğinden kapandı.',
+      arranque: 'Kendiliğinden kapandı: önceki bir oturumdan açık kalmıştı.',
       cierre: 'Uygulama kapanırken kapatıldı.',
     },
     noGestionada:

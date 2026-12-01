@@ -4323,6 +4323,7 @@ export const itExtra: TextosParciales = {
       usuario: 'Disattivato manualmente.',
       plazo: 'Si è disattivato da solo allo scadere del tempo.',
       tope: 'Si è disattivato da solo al raggiungimento del limite di dimensione.',
+      arranque: 'Si è spento da solo: era rimasto acceso da una sessione precedente.',
       cierre: 'È stato disattivato alla chiusura dell’app.',
     },
     noGestionada:

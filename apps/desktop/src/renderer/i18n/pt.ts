@@ -9611,6 +9611,7 @@ export const pt: Textos = {
       usuario: 'Você o desligou.',
       plazo: 'Desligou sozinho ao terminar o tempo.',
       tope: 'Desligou sozinho ao chegar ao limite de tamanho.',
+      arranque: 'Desligou sozinho: tinha ficado ligado de uma sessão anterior.',
       cierre: 'Foi desligado ao fechar o app.',
     },
     noGestionada:
