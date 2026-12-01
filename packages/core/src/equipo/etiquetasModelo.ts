@@ -1,3 +1,4 @@
+import type { DetalleModelo } from '../ia/fichaModelo';
 import type { CompatibilidadModelo } from './modelosIa';
 
 /**
@@ -31,8 +32,9 @@ export function etiquetaModelo(c: CompatibilidadModelo): EtiquetaModelo | null {
   return 'equilibrado';
 }
 
+/** `audio` solo llega de la ficha de Ollama (D2b): ninguna familia de la tabla lo anuncia. */
 export type CapacidadModelo =
-  'vision' | 'herramientas' | 'razonamiento' | 'codigo' | 'embeddings' | 'contextoLargo';
+  'vision' | 'audio' | 'herramientas' | 'razonamiento' | 'codigo' | 'embeddings' | 'contextoLargo';
 
 const ORDEN: readonly CapacidadModelo[] = [
   'vision',
@@ -155,8 +157,23 @@ export function tieneVision(nombre: string): boolean {
 export interface CompatibilidadEtiquetada extends CompatibilidadModelo {
   etiqueta: EtiquetaModelo | null;
   capacidades: CapacidadModelo[];
+  /** D2b: las de `capacidades` que no confirma Ollama (salen del nombre o de la tabla). */
+  estimadas: CapacidadModelo[];
+  /** D2b: de dónde salen las capacidades confirmadas. */
+  origen: 'ollama' | 'nombre';
+  /** D2b: familia, tamaño, cuantización y contexto según Ollama (null si no hay ficha). */
+  detalle: DetalleModelo | null;
 }
 
+/** Sin ficha de Ollama: todo lo de la tabla es una estimación por el nombre. */
 export function etiquetarCompatibilidad(c: CompatibilidadModelo): CompatibilidadEtiquetada {
-  return { ...c, etiqueta: etiquetaModelo(c), capacidades: capacidadesDe(c.nombre) };
+  const capacidades = capacidadesDe(c.nombre);
+  return {
+    ...c,
+    etiqueta: etiquetaModelo(c),
+    capacidades,
+    estimadas: [...capacidades],
+    origen: 'nombre',
+    detalle: null,
+  };
 }

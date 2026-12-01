@@ -4417,6 +4417,33 @@ export const trExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `${nombre} şablonunu yeniden adlandır`,
     },
   },
+  capacidadesModelo: {
+    aria: 'Model yetenekleri',
+    detalle: "Ollama'ya göre aile, boyut, nicemleme ve bağlam",
+    segunOllama: "Ollama'ya göre.",
+    estimada: 'Model adından tahmin edildi: Ollama bunu doğrulamıyor.',
+    contexto: (n: string) => `${n} bağlam`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Görme',
+      audio: 'Ses',
+      herramientas: 'Araçlar',
+      codigo: 'Kod',
+      razonamiento: 'Akıl yürütme',
+      embeddings: 'Gömmeler',
+      contextoLargo: 'Uzun bağlam',
+    },
+    descripciones: {
+      vision: 'görüntüleri anlar',
+      audio: 'sesi anlar',
+      herramientas: 'uygulamanızdaki araçları (işlevleri) çağırabilir',
+      codigo: 'programlama ve kod tamamlama için tasarlandı',
+      razonamiento: 'yanıtlamadan önce adım adım düşünür',
+      embeddings: 'arama için metni vektörlere dönüştürür; sohbet için değildir',
+      contextoLargo: 'uzun metinleri tek seferde kabul eder',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: 'Daha fazla temizlik seçeneği',
     buscando: 'Temizlenebilecekler aranıyor…',

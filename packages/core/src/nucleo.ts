@@ -140,7 +140,8 @@ import {
 import type { LanzadorSeparado } from './plataforma/terminalWin';
 import { Terminal } from './herramientas/terminal';
 import { DetectorEquipo } from './equipo/detector';
-import { etiquetarCompatibilidad, type CompatibilidadEtiquetada } from './equipo/etiquetasModelo';
+import type { CompatibilidadEtiquetada } from './equipo/etiquetasModelo';
+import { CacheFichasOllama, etiquetarConFicha, type FichaModeloOllama } from './ia/fichaModelo';
 import { SaludDiscos } from './discos/servicio';
 import {
   clasificarModelo,
@@ -3074,6 +3075,8 @@ export class Nucleo {
   }
 
   private detectorEquipoServ?: DetectorEquipo;
+  /** Fichas de `/api/show` por modelo y versión (D2b): no se piden en cada pintado. */
+  private readonly fichasOllama = new CacheFichasOllama();
   private saludDiscosServ?: SaludDiscos;
 
   /**
@@ -3694,23 +3697,36 @@ export class Nucleo {
       nombres.map(async (nombre) => {
         const ya = instalados.find((m) => sinLatest(m.nombre) === sinLatest(nombre));
         if (ya) {
-          return clasificarModelo({ nombre, tamanoBytes: ya.tamanoBytes, instalado: true }, equipo);
+          // D2b: capacidades, familia, tamaño, cuantización y contexto que declara el modelo.
+          const ficha: FichaModeloOllama | null = await this.fichasOllama.obtener(
+            ya.nombre,
+            ya.modificado,
+            () => this.ollama.ficha(ya.nombre),
+          );
+          return etiquetarConFicha(
+            clasificarModelo({ nombre, tamanoBytes: ya.tamanoBytes, instalado: true }, equipo),
+            ficha,
+          );
         }
         const info = await this.ollama
           .infoDescarga(nombre)
           .catch((): InfoDescargaOllama => ({ tamanoBytes: null, libreBytes: null }));
-        return clasificarModelo(
-          {
-            nombre,
-            // Sin respuesta del registro, el peso conocido de los modelos que se sugieren.
-            tamanoBytes: info.tamanoBytes ?? tamanoConocido(nombre),
-            libreDiscoBytes: info.libreBytes,
-          },
-          equipo,
+        // Sin instalar no hay ficha: las capacidades salen del nombre, marcadas como estimadas.
+        return etiquetarConFicha(
+          clasificarModelo(
+            {
+              nombre,
+              // Sin respuesta del registro, el peso conocido de los modelos que se sugieren.
+              tamanoBytes: info.tamanoBytes ?? tamanoConocido(nombre),
+              libreDiscoBytes: info.libreBytes,
+            },
+            equipo,
+          ),
+          null,
         );
       }),
     );
-    return { sugerencia: sugerirParaEquipo(equipo), modelos: modelos.map(etiquetarCompatibilidad) };
+    return { sugerencia: sugerirParaEquipo(equipo), modelos };
   }
 
   cancelarDescargaModelo(nombre: string): boolean {

@@ -4442,6 +4442,33 @@ export const idExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `Ganti nama templat ${nombre}`,
     },
   },
+  capacidadesModelo: {
+    aria: 'Kemampuan model',
+    detalle: 'Keluarga, ukuran, kuantisasi, dan konteks menurut Ollama',
+    segunOllama: 'Menurut Ollama.',
+    estimada: 'Diperkirakan dari nama model: Ollama tidak mengonfirmasinya.',
+    contexto: (n: string) => `konteks ${n}`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Visi',
+      audio: 'Audio',
+      herramientas: 'Alat',
+      codigo: 'Kode',
+      razonamiento: 'Penalaran',
+      embeddings: 'Embedding',
+      contextoLargo: 'Konteks panjang',
+    },
+    descripciones: {
+      vision: 'memahami gambar',
+      audio: 'memahami audio',
+      herramientas: 'dapat memanggil alat (fungsi) aplikasi Anda',
+      codigo: 'dibuat untuk pemrograman dan melengkapi kode',
+      razonamiento: 'bernalar langkah demi langkah sebelum menjawab',
+      embeddings: 'mengubah teks menjadi vektor untuk pencarian; bukan untuk mengobrol',
+      contextoLargo: 'menerima teks panjang sekaligus',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: 'Opsi pembersihan lainnya',
     buscando: 'Mencari yang bisa dibersihkan…',

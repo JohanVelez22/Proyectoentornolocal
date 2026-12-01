@@ -4534,6 +4534,33 @@ export const itExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `Rinomina il modello ${nombre}`,
     },
   },
+  capacidadesModelo: {
+    aria: 'Capacità del modello',
+    detalle: 'Famiglia, dimensione, quantizzazione e contesto secondo Ollama',
+    segunOllama: 'Secondo Ollama.',
+    estimada: 'Stimato dal nome del modello: Ollama non lo conferma.',
+    contexto: (n: string) => `${n} di contesto`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Visione',
+      audio: 'Audio',
+      herramientas: 'Strumenti',
+      codigo: 'Codice',
+      razonamiento: 'Ragionamento',
+      embeddings: 'Embedding',
+      contextoLargo: 'Contesto lungo',
+    },
+    descripciones: {
+      vision: 'comprende le immagini',
+      audio: "comprende l'audio",
+      herramientas: 'può chiamare strumenti (funzioni) della sua applicazione',
+      codigo: 'pensato per programmare e completare codice',
+      razonamiento: 'ragiona passo dopo passo prima di rispondere',
+      embeddings: 'converte il testo in vettori per le ricerche; non serve per conversare',
+      contextoLargo: 'accetta testi lunghi in una volta',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: 'Altre opzioni di pulizia',
     buscando: 'Ricerca di ciò che si può pulire…',

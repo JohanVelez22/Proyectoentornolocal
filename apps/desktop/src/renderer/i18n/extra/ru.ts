@@ -4515,6 +4515,33 @@ export const ruExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `Переименовать шаблон ${nombre}`,
     },
   },
+  capacidadesModelo: {
+    aria: 'Возможности модели',
+    detalle: 'Семейство, размер, квантование и контекст по данным Ollama',
+    segunOllama: 'По данным Ollama.',
+    estimada: 'Оценка по названию модели: Ollama этого не подтверждает.',
+    contexto: (n: string) => `контекст ${n}`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Зрение',
+      audio: 'Аудио',
+      herramientas: 'Инструменты',
+      codigo: 'Код',
+      razonamiento: 'Рассуждение',
+      embeddings: 'Эмбеддинги',
+      contextoLargo: 'Длинный контекст',
+    },
+    descripciones: {
+      vision: 'понимает изображения',
+      audio: 'понимает аудио',
+      herramientas: 'может вызывать инструменты (функции) вашего приложения',
+      codigo: 'создана для программирования и дополнения кода',
+      razonamiento: 'рассуждает шаг за шагом перед ответом',
+      embeddings: 'превращает текст в векторы для поиска; не для общения',
+      contextoLargo: 'принимает длинные тексты целиком',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: 'Другие параметры очистки',
     buscando: 'Ищем, что можно очистить…',

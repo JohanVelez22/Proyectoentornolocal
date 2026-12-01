@@ -9654,6 +9654,33 @@ export const pt: Textos = {
     abrirManual: 'Abrir o manual',
     abrirRepositorio: 'Repositório e versões',
   },
+  capacidadesModelo: {
+    aria: 'Capacidades do modelo',
+    detalle: 'Família, tamanho, quantização e contexto segundo o Ollama',
+    segunOllama: 'Segundo o Ollama.',
+    estimada: 'Estimado pelo nome do modelo: o Ollama não o confirma.',
+    contexto: (n: string) => `${n} de contexto`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Visão',
+      audio: 'Áudio',
+      herramientas: 'Ferramentas',
+      codigo: 'Código',
+      razonamiento: 'Raciocínio',
+      embeddings: 'Embeddings',
+      contextoLargo: 'Contexto longo',
+    },
+    descripciones: {
+      vision: 'entende imagens',
+      audio: 'entende áudio',
+      herramientas: 'pode chamar ferramentas (funções) da sua aplicação',
+      codigo: 'pensado para programar e completar código',
+      razonamiento: 'raciocina passo a passo antes de responder',
+      embeddings: 'converte texto em vetores para pesquisas; não serve para conversar',
+      contextoLargo: 'aceita textos longos de uma só vez',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: 'Mais opções de limpeza',
     buscando: 'Procurando o que pode ser limpo…',

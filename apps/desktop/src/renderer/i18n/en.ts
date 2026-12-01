@@ -9606,6 +9606,33 @@ export const en: Textos = {
     abrirManual: 'Open the manual',
     abrirRepositorio: 'Repository and releases',
   },
+  capacidadesModelo: {
+    aria: 'Model capabilities',
+    detalle: 'Family, size, quantization and context according to Ollama',
+    segunOllama: 'Reported by Ollama.',
+    estimada: 'Estimated from the model name: Ollama does not confirm it.',
+    contexto: (n: string) => `${n} context`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Vision',
+      audio: 'Audio',
+      herramientas: 'Tools',
+      codigo: 'Code',
+      razonamiento: 'Reasoning',
+      embeddings: 'Embeddings',
+      contextoLargo: 'Long context',
+    },
+    descripciones: {
+      vision: 'understands images',
+      audio: 'understands audio',
+      herramientas: 'can call tools (functions) in your app',
+      codigo: 'built for programming and code completion',
+      razonamiento: 'reasons step by step before answering',
+      embeddings: 'turns text into vectors for search; not for chatting',
+      contextoLargo: 'accepts long texts in one go',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: 'More cleanup options',
     buscando: 'Looking for what can be cleaned…',

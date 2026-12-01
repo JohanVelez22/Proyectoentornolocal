@@ -4567,6 +4567,33 @@ export const nlExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `Sjabloon ${nombre} hernoemen`,
     },
   },
+  capacidadesModelo: {
+    aria: 'Mogelijkheden van het model',
+    detalle: 'Familie, grootte, kwantisatie en context volgens Ollama',
+    segunOllama: 'Volgens Ollama.',
+    estimada: 'Geschat op basis van de modelnaam: Ollama bevestigt het niet.',
+    contexto: (n: string) => `${n} context`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Beeld',
+      audio: 'Audio',
+      herramientas: 'Tools',
+      codigo: 'Code',
+      razonamiento: 'Redeneren',
+      embeddings: 'Embeddings',
+      contextoLargo: 'Lange context',
+    },
+    descripciones: {
+      vision: 'begrijpt afbeeldingen',
+      audio: 'begrijpt audio',
+      herramientas: 'kan tools (functies) van uw toepassing aanroepen',
+      codigo: 'gemaakt voor programmeren en code aanvullen',
+      razonamiento: 'redeneert stap voor stap voordat het antwoordt',
+      embeddings: 'zet tekst om in vectoren om te zoeken; niet om mee te chatten',
+      contextoLargo: 'accepteert lange teksten in één keer',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: 'Meer opschoonopties',
     buscando: 'Zoeken naar wat opgeschoond kan worden…',

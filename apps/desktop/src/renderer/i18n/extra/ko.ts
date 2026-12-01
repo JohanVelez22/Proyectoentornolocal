@@ -4351,6 +4351,33 @@ export const koExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `템플릿 ${nombre} 이름 바꾸기`,
     },
   },
+  capacidadesModelo: {
+    aria: '모델 기능',
+    detalle: 'Ollama 기준 계열, 크기, 양자화, 컨텍스트',
+    segunOllama: 'Ollama 기준입니다.',
+    estimada: '모델 이름으로 추정했습니다(Ollama에서 확인되지 않음).',
+    contexto: (n: string) => `컨텍스트 ${n}`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}. ${origen}`,
+    nombres: {
+      vision: '비전',
+      audio: '오디오',
+      herramientas: '도구',
+      codigo: '코드',
+      razonamiento: '추론',
+      embeddings: '임베딩',
+      contextoLargo: '긴 컨텍스트',
+    },
+    descripciones: {
+      vision: '이미지를 이해합니다',
+      audio: '오디오를 이해합니다',
+      herramientas: '앱의 도구(함수)를 호출할 수 있습니다',
+      codigo: '프로그래밍과 코드 완성용입니다',
+      razonamiento: '답하기 전에 단계별로 추론합니다',
+      embeddings: '검색용으로 텍스트를 벡터로 바꿉니다(대화용 아님)',
+      contextoLargo: '긴 텍스트를 한 번에 처리합니다',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: '추가 정리 옵션',
     buscando: '정리할 수 있는 항목을 찾는 중…',

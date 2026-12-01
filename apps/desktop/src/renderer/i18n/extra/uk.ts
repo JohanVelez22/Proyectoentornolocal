@@ -4504,6 +4504,33 @@ export const ukExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `Перейменувати шаблон ${nombre}`,
     },
   },
+  capacidadesModelo: {
+    aria: 'Можливості моделі',
+    detalle: 'Сімейство, розмір, квантування й контекст за даними Ollama',
+    segunOllama: 'За даними Ollama.',
+    estimada: 'Оцінка за назвою моделі: Ollama цього не підтверджує.',
+    contexto: (n: string) => `контекст ${n}`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Зір',
+      audio: 'Аудіо',
+      herramientas: 'Інструменти',
+      codigo: 'Код',
+      razonamiento: 'Міркування',
+      embeddings: 'Ембедінги',
+      contextoLargo: 'Довгий контекст',
+    },
+    descripciones: {
+      vision: 'розуміє зображення',
+      audio: 'розуміє аудіо',
+      herramientas: 'може викликати інструменти (функції) вашого застосунку',
+      codigo: 'створена для програмування й доповнення коду',
+      razonamiento: 'міркує крок за кроком перед відповіддю',
+      embeddings: 'перетворює текст на вектори для пошуку; не для спілкування',
+      contextoLargo: 'приймає довгі тексти за один раз',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: 'Інші параметри очищення',
     buscando: 'Шукаємо, що можна очистити…',

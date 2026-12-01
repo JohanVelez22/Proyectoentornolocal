@@ -4624,6 +4624,33 @@ export const deExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `Vorlage ${nombre} umbenennen`,
     },
   },
+  capacidadesModelo: {
+    aria: 'Fähigkeiten des Modells',
+    detalle: 'Familie, Größe, Quantisierung und Kontext laut Ollama',
+    segunOllama: 'Laut Ollama.',
+    estimada: 'Anhand des Modellnamens geschätzt: Ollama bestätigt es nicht.',
+    contexto: (n: string) => `${n} Kontext`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Bilder',
+      audio: 'Audio',
+      herramientas: 'Werkzeuge',
+      codigo: 'Code',
+      razonamiento: 'Schlussfolgern',
+      embeddings: 'Embeddings',
+      contextoLargo: 'Langer Kontext',
+    },
+    descripciones: {
+      vision: 'versteht Bilder',
+      audio: 'versteht Audio',
+      herramientas: 'kann Werkzeuge (Funktionen) Ihrer Anwendung aufrufen',
+      codigo: 'zum Programmieren und Vervollständigen von Code gedacht',
+      razonamiento: 'denkt Schritt für Schritt nach, bevor es antwortet',
+      embeddings: 'wandelt Text in Vektoren für die Suche um; nicht zum Chatten',
+      contextoLargo: 'verarbeitet lange Texte auf einmal',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: 'Weitere Bereinigungsoptionen',
     buscando: 'Suche nach dem, was bereinigt werden kann …',

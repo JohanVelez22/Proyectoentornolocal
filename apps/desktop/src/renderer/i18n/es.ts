@@ -9652,6 +9652,34 @@ export const es = {
     abrirManual: 'Abrir el manual',
     abrirRepositorio: 'Repositorio y versiones',
   },
+  // Etiquetas de capacidades de los modelos locales (D2b): ficha de Ollama o estimación por nombre.
+  capacidadesModelo: {
+    aria: 'Capacidades del modelo',
+    detalle: 'Familia, tamaño, cuantización y contexto según Ollama',
+    segunOllama: 'Según Ollama.',
+    estimada: 'Estimado por el nombre del modelo: Ollama no lo confirma.',
+    contexto: (n: string) => `${n} de contexto`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Visión',
+      audio: 'Audio',
+      herramientas: 'Herramientas',
+      codigo: 'Código',
+      razonamiento: 'Razonamiento',
+      embeddings: 'Embeddings',
+      contextoLargo: 'Contexto largo',
+    },
+    descripciones: {
+      vision: 'entiende imágenes',
+      audio: 'entiende audio',
+      herramientas: 'puede llamar a herramientas (funciones) de su aplicación',
+      codigo: 'pensado para programar y completar código',
+      razonamiento: 'razona paso a paso antes de responder',
+      embeddings: 'convierte texto en vectores para búsquedas; no sirve para conversar',
+      contextoLargo: 'admite textos largos de una vez',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: 'Más opciones de limpieza',
     buscando: 'Buscando qué se puede limpiar…',

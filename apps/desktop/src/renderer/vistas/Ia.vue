@@ -32,7 +32,9 @@ import Desplegable from '../componentes/Desplegable.vue';
 import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type {
+  CapacidadModelo,
   CompatibilidadEtiquetada,
+  DetalleModelo,
   ModeloOllama,
   ProveedorIaPublico,
   SugerenciaEquipo,
@@ -45,6 +47,7 @@ import PestanaChat from '../componentes/PestanaChat.vue';
 import PestanaCombos from '../componentes/PestanaCombos.vue';
 import HistorialUsoIa from '../componentes/HistorialUsoIa.vue';
 import PestanaReglas from '../componentes/PestanaReglas.vue';
+import CapacidadesModelo from '../componentes/CapacidadesModelo.vue';
 import DialogoEnvIa from '../componentes/DialogoEnvIa.vue';
 import DialogoImportarPlantillas from '../componentes/DialogoImportarPlantillas.vue';
 import DialogoProveedorIa from '../componentes/DialogoProveedorIa.vue';
@@ -287,8 +290,10 @@ interface MarcaCompat {
   nivel: string;
   etiqueta: string;
   explicacion: string;
-  /** Capacidades de una tabla conocida de modelos (G2l): visión, herramientas, razonamiento… */
-  capacidades: string[];
+  /** D2b: capacidades según Ollama (o estimadas por el nombre), su origen y la ficha corta. */
+  capacidades: CapacidadModelo[];
+  estimadas: CapacidadModelo[];
+  detalle: DetalleModelo | null;
 }
 /** Marca y explicación de cada modelo comprobado, por nombre. */
 const marcas = computed<Record<string, MarcaCompat>>(() => {
@@ -299,7 +304,9 @@ const marcas = computed<Record<string, MarcaCompat>>(() => {
       // G2l: Recomendado, Liviano, Equilibrado, Pesado o Difícil en este equipo (según RAM y VRAM).
       etiqueta: (m.etiqueta ? tc.etiquetas[m.etiqueta] : tc.niveles[m.nivel]) ?? '',
       explicacion: explicacionCompat(m, tc),
-      capacidades: m.capacidades.map((c) => tc.capacidades[c]),
+      capacidades: m.capacidades,
+      estimadas: m.estimadas,
+      detalle: m.detalle,
     };
   }
   return res;
@@ -731,15 +738,14 @@ const filasConexion = computed(() => [
         <ul v-else class="modelos">
           <li v-for="m in ia.modelos" :key="m.nombre">
             <span class="modelo-nombre"
-              >{{ m.nombre }}
-              <span
-                v-for="c in marcas[m.nombre]?.capacidades ?? []"
-                :key="c"
-                class="capacidad"
-                :title="tc.capacidades.aviso"
-                >{{ c }}</span
-              ></span
-            >
+              ><span class="modelo-texto" :title="m.nombre">{{ m.nombre }}</span>
+              <CapacidadesModelo
+                v-if="marcas[m.nombre]"
+                class="modelo-capacidades"
+                :capacidades="marcas[m.nombre]!.capacidades"
+                :estimadas="marcas[m.nombre]!.estimadas"
+                :detalle="marcas[m.nombre]!.detalle"
+            /></span>
             <NTooltip v-if="marcas[m.nombre]">
               <template #trigger>
                 <span
@@ -1164,9 +1170,18 @@ const filasConexion = computed(() => [
 .modelos li:first-child {
   border-top: 0;
 }
+/* D2b: el nombre arriba y, debajo, la ficha corta y los iconos de capacidades. */
 .modelo-nombre {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--wc-esp-1);
+  min-width: 0;
+}
+.modelo-texto {
+  max-width: 100%;
   font-family: var(--fuente-mono);
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1211,16 +1226,6 @@ const filasConexion = computed(() => [
 }
 .marca-chip {
   margin-left: 6px;
-}
-.capacidad {
-  display: inline-block;
-  margin-left: 4px;
-  padding: 0 6px;
-  border: 1px solid rgba(128, 128, 128, 0.35);
-  border-radius: 999px;
-  font-size: 11px;
-  line-height: 16px;
-  opacity: 0.85;
 }
 .marca-recomendado {
   color: var(--texto-ok);

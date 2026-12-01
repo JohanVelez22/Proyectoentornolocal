@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { SelectGroupOption, SelectOption } from 'naive-ui';
-import { computed, ref, watch } from 'vue';
+import { computed, h, ref, watch, type VNodeChild } from 'vue';
+import type { CapacidadModelo } from '../../shared/api';
 import { api } from '../api';
 import { textos } from '../i18n';
+import CapacidadesModelo from './CapacidadesModelo.vue';
 import Desplegable from './Desplegable.vue';
 import {
   leerOpcion,
@@ -39,7 +41,12 @@ const tc = textos.iaLocal.compat;
  * Etiqueta de cada modelo local según el equipo (Recomendado, Liviano, Equilibrado, Pesado o Difícil
  * en este equipo) y sus capacidades (G2l). Es una orientación: si no se puede calcular, no se muestra.
  */
-const marcas = ref<Record<string, { etiqueta: string | null; capacidades: string[] }>>({});
+const marcas = ref<
+  Record<
+    string,
+    { etiqueta: string | null; capacidades: CapacidadModelo[]; estimadas: CapacidadModelo[] }
+  >
+>({});
 let pedido = 0;
 async function cargarMarcas(nombres: string[]): Promise<void> {
   const mio = ++pedido;
@@ -54,7 +61,8 @@ async function cargarMarcas(nombres: string[]): Promise<void> {
     for (const x of r.modelos) {
       m[x.nombre] = {
         etiqueta: x.etiqueta ? tc.etiquetas[x.etiqueta] : null,
-        capacidades: x.capacidades.map((c) => tc.capacidades[c]),
+        capacidades: x.capacidades,
+        estimadas: x.estimadas,
       };
     }
     marcas.value = m;
@@ -62,12 +70,37 @@ async function cargarMarcas(nombres: string[]): Promise<void> {
     if (mio === pedido) marcas.value = {};
   }
 }
+/** La etiqueta del equipo va en el texto; las capacidades, como iconos (D2b, `renderLabel`). */
 const textoMarca = (modelo: string): string => {
-  const m = marcas.value[modelo];
-  if (!m) return '';
-  const partes = [m.etiqueta, ...m.capacidades].filter((x): x is string => !!x);
-  return partes.length ? ` · ${partes.join(', ')}` : '';
+  const e = marcas.value[modelo]?.etiqueta;
+  return e ? ` · ${e}` : '';
 };
+/** Nombres de las capacidades para el texto accesible y la búsqueda del desplegable. */
+const textoCapacidades = (modelo: string): string => {
+  const m = marcas.value[modelo];
+  return m?.capacidades.length
+    ? ` · ${m.capacidades.map((c) => textos.capacidadesModelo.nombres[c]).join(', ')}`
+    : '';
+};
+
+type OpcionModelo = SelectOption & {
+  capacidades?: CapacidadModelo[];
+  estimadas?: CapacidadModelo[];
+  texto?: string;
+};
+/** Cada modelo local con su texto y, detrás, sus iconos de capacidades con su ayuda. */
+function pintarOpcion(o: SelectOption | SelectGroupOption): VNodeChild {
+  const op = o as OpcionModelo;
+  if (o.type === 'group' || !op.capacidades?.length) return o.label as string;
+  return h('span', { class: 'opcion-modelo' }, [
+    h('span', { class: 'opcion-texto' }, op.texto ?? (o.label as string)),
+    h(CapacidadesModelo, {
+      capacidades: op.capacidades,
+      estimadas: op.estimadas ?? [],
+      soloIconos: true,
+    }),
+  ]);
+}
 const locales = computed(() => props.estado?.locales ?? []);
 watch(
   () => (props.estado?.locales ?? []).map((l) => l.modelo).join('|'),
@@ -96,10 +129,16 @@ function alElegir(valor: string): void {
 const opciones = computed<(SelectOption | SelectGroupOption)[]>(() => {
   const lista: (SelectOption | SelectGroupOption)[] = [{ label: t.automatico, value: 'auto' }];
   const enEquipo: SelectOption[] = [
-    ...locales.value.map((l) => ({
-      label: `${l.modelo} · ${l.motor === 'ollama' ? 'Ollama' : 'LM Studio'}${textoMarca(l.modelo)}`,
-      value: valorOpcion({ tipo: 'local', motor: l.motor, modelo: l.modelo }),
-    })),
+    ...locales.value.map((l): OpcionModelo => {
+      const texto = `${l.modelo} · ${l.motor === 'ollama' ? 'Ollama' : 'LM Studio'}${textoMarca(l.modelo)}`;
+      return {
+        label: `${texto}${textoCapacidades(l.modelo)}`,
+        texto,
+        value: valorOpcion({ tipo: 'local', motor: l.motor, modelo: l.modelo }),
+        capacidades: marcas.value[l.modelo]?.capacidades ?? [],
+        estimadas: marcas.value[l.modelo]?.estimadas ?? [],
+      };
+    }),
     ...propios.value.map((p) => ({
       label: `${p.nombre}${p.modelo ? ` · ${p.modelo}` : ''}${marcaVision(p)}`,
       value: valorOpcion({ tipo: 'proveedor', id: p.id }),
@@ -145,6 +184,7 @@ defineExpose({ opciones, elegir: alElegir });
       :disabled="deshabilitado"
       :aria-label="t.etiqueta"
       :consistent-menu-width="false"
+      :render-label="pintarOpcion"
       size="small"
       class="selector"
       data-testid="selector-modelo-select"
@@ -191,6 +231,18 @@ defineExpose({ opciones, elegir: alElegir });
 }
 .etiqueta {
   font-size: var(--wc-texto-xs);
+}
+/* D2b: el texto del modelo y, a su derecha, los iconos de capacidades (en el menú, sin «scoped»). */
+:global(.opcion-modelo) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+}
+:global(.opcion-texto) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .uso,
 .problema {

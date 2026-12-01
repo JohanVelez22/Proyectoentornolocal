@@ -9892,6 +9892,33 @@ export const fr: Textos = {
     abrirManual: 'Ouvrir le manuel',
     abrirRepositorio: 'Dépôt et versions',
   },
+  capacidadesModelo: {
+    aria: 'Capacités du modèle',
+    detalle: 'Famille, taille, quantification et contexte selon Ollama',
+    segunOllama: 'Selon Ollama.',
+    estimada: "Estimé d'après le nom du modèle : Ollama ne le confirme pas.",
+    contexto: (n: string) => `${n} de contexte`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre} : ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Vision',
+      audio: 'Audio',
+      herramientas: 'Outils',
+      codigo: 'Code',
+      razonamiento: 'Raisonnement',
+      embeddings: 'Embeddings',
+      contextoLargo: 'Contexte long',
+    },
+    descripciones: {
+      vision: 'comprend les images',
+      audio: "comprend l'audio",
+      herramientas: 'peut appeler des outils (fonctions) de votre application',
+      codigo: 'conçu pour programmer et compléter du code',
+      razonamiento: 'raisonne étape par étape avant de répondre',
+      embeddings: 'convertit le texte en vecteurs pour la recherche ; pas fait pour discuter',
+      contextoLargo: 'accepte de longs textes en une fois',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: "Plus d'options de nettoyage",
     buscando: 'Recherche de ce qui peut être nettoyé…',

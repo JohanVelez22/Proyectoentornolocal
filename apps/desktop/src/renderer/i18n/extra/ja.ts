@@ -4457,6 +4457,33 @@ export const jaExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `テンプレート ${nombre} の名前を変更`,
     },
   },
+  capacidadesModelo: {
+    aria: 'モデルの機能',
+    detalle: 'Ollama による系列・サイズ・量子化・コンテキスト',
+    segunOllama: 'Ollama による情報です。',
+    estimada: 'モデル名からの推定です（Ollama では確認されていません）。',
+    contexto: (n: string) => `コンテキスト ${n}`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}：${descripcion}。${origen}`,
+    nombres: {
+      vision: '画像認識',
+      audio: '音声',
+      herramientas: 'ツール',
+      codigo: 'コード',
+      razonamiento: '推論',
+      embeddings: '埋め込み',
+      contextoLargo: '長いコンテキスト',
+    },
+    descripciones: {
+      vision: '画像を理解します',
+      audio: '音声を理解します',
+      herramientas: 'アプリのツール（関数）を呼び出せます',
+      codigo: 'プログラミングとコード補完向けです',
+      razonamiento: '回答前に段階的に推論します',
+      embeddings: '検索用にテキストをベクトルに変換します（会話向けではありません）',
+      contextoLargo: '長いテキストを一度に扱えます',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: 'その他のクリーンアップ',
     buscando: 'クリーンアップできるものを探しています…',

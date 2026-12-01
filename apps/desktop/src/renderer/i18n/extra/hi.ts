@@ -4247,6 +4247,33 @@ export const hiExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `टेम्पलेट ${nombre} का नाम बदलें`,
     },
   },
+  capacidadesModelo: {
+    aria: 'मॉडल की क्षमताएँ',
+    detalle: 'Ollama के अनुसार परिवार, आकार, क्वांटाइज़ेशन और संदर्भ',
+    segunOllama: 'Ollama के अनुसार।',
+    estimada: 'मॉडल के नाम से अनुमान: Ollama इसकी पुष्टि नहीं करता।',
+    contexto: (n: string) => `${n} संदर्भ`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}। ${origen}`,
+    nombres: {
+      vision: 'दृष्टि',
+      audio: 'ऑडियो',
+      herramientas: 'टूल',
+      codigo: 'कोड',
+      razonamiento: 'तर्क',
+      embeddings: 'एम्बेडिंग',
+      contextoLargo: 'लंबा संदर्भ',
+    },
+    descripciones: {
+      vision: 'चित्र समझता है',
+      audio: 'ऑडियो समझता है',
+      herramientas: 'आपके ऐप के टूल (फ़ंक्शन) कॉल कर सकता है',
+      codigo: 'प्रोग्रामिंग और कोड पूरा करने के लिए बना',
+      razonamiento: 'जवाब देने से पहले चरण-दर-चरण सोचता है',
+      embeddings: 'खोज के लिए टेक्स्ट को वेक्टर में बदलता है; बातचीत के लिए नहीं',
+      contextoLargo: 'लंबे टेक्स्ट एक साथ स्वीकार करता है',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: 'सफ़ाई के और विकल्प',
     buscando: 'साफ़ किए जा सकने वाले आइटम खोजे जा रहे हैं…',

@@ -4059,6 +4059,33 @@ export const zhExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `重命名模板 ${nombre}`,
     },
   },
+  capacidadesModelo: {
+    aria: '模型能力',
+    detalle: '由 Ollama 提供的系列、大小、量化和上下文',
+    segunOllama: '来自 Ollama。',
+    estimada: '根据模型名称推测（Ollama 未确认）。',
+    contexto: (n: string) => `${n} 上下文`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}：${descripcion}。${origen}`,
+    nombres: {
+      vision: '视觉',
+      audio: '音频',
+      herramientas: '工具',
+      codigo: '代码',
+      razonamiento: '推理',
+      embeddings: '嵌入',
+      contextoLargo: '长上下文',
+    },
+    descripciones: {
+      vision: '理解图像',
+      audio: '理解音频',
+      herramientas: '可以调用您应用中的工具（函数）',
+      codigo: '专为编程和代码补全设计',
+      razonamiento: '回答前逐步推理',
+      embeddings: '将文本转换为向量用于搜索；不用于对话',
+      contextoLargo: '可一次处理长文本',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: '更多清理选项',
     buscando: '正在查找可清理的内容…',

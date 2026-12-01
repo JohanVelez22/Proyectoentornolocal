@@ -1,6 +1,7 @@
 import { readdir, stat, statfs } from 'node:fs/promises';
 import path from 'node:path';
 import type { AvanceGeneralIa, ProgresoIa, TiemposDescargaIa } from '../eventos';
+import { interpretarFichaOllama, type FichaModeloOllama } from './fichaModelo';
 import { pedirFlujoIa } from './flujo';
 import { errorEnFlujo, forma, numero, objeto, pedirJsonIa } from './http';
 import {
@@ -205,6 +206,24 @@ export class ClienteOllama {
       tamanoBytes: typeof m.size === 'number' ? m.size : 0,
       modificado: m.modified_at ?? '',
     }));
+  }
+
+  /**
+   * Ficha de un modelo instalado (`POST /api/show`, D2b): capacidades, familia, tamaño,
+   * cuantización y contexto. Solo lee; quien la use debe cachearla (`CacheFichasOllama`).
+   */
+  async ficha(nombre: string): Promise<FichaModeloOllama> {
+    this.validar(nombre);
+    const r = await this.llamar(
+      '/api/show',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ model: nombre }),
+      },
+      MS_LISTA,
+    );
+    return interpretarFichaOllama(await this.leerJson<unknown>(r));
   }
 
   async borrar(nombre: string): Promise<void> {

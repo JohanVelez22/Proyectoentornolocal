@@ -4558,6 +4558,33 @@ export const plExtra: TextosParciales = {
       editarEtiqueta: (nombre: string) => `Zmień nazwę szablonu ${nombre}`,
     },
   },
+  capacidadesModelo: {
+    aria: 'Możliwości modelu',
+    detalle: 'Rodzina, rozmiar, kwantyzacja i kontekst według Ollama',
+    segunOllama: 'Według Ollama.',
+    estimada: 'Oszacowano na podstawie nazwy modelu: Ollama tego nie potwierdza.',
+    contexto: (n: string) => `kontekst ${n}`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre}: ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Obraz',
+      audio: 'Dźwięk',
+      herramientas: 'Narzędzia',
+      codigo: 'Kod',
+      razonamiento: 'Rozumowanie',
+      embeddings: 'Embeddingi',
+      contextoLargo: 'Długi kontekst',
+    },
+    descripciones: {
+      vision: 'rozumie obrazy',
+      audio: 'rozumie dźwięk',
+      herramientas: 'może wywoływać narzędzia (funkcje) aplikacji',
+      codigo: 'stworzony do programowania i uzupełniania kodu',
+      razonamiento: 'rozumuje krok po kroku przed odpowiedzią',
+      embeddings: 'zamienia tekst na wektory do wyszukiwania; nie służy do rozmowy',
+      contextoLargo: 'przyjmuje długie teksty naraz',
+    },
+  },
   panelDisco: {
     limpiezaCompleta: 'Więcej opcji czyszczenia',
     buscando: 'Szukanie tego, co można wyczyścić…',
