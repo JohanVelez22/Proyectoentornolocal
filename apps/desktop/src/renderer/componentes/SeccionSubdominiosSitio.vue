@@ -35,7 +35,8 @@ function desdeSitio(): void {
   errorEtiqueta.value = null;
 }
 desdeSitio();
-watch(() => props.sitio.subdominios, desdeSitio, { deep: true });
+// Solo cuando cambia lo guardado (no cada vez que llega otro objeto del sitio con lo mismo).
+watch(() => JSON.stringify(props.sitio.subdominios ?? null), desdeSitio);
 
 const guardado = computed(() => ({
   comodin: props.sitio.subdominios?.comodin ?? false,
