@@ -55,10 +55,12 @@ type ServidorBase = {
 
 /**
  * Servidor FTP del proceso (`ftp-srv`): un usuario por sitio, encerrado en la carpeta del
- * sitio. Escucha solo en 127.0.0.1, salvo que la configuración active "red local".
+ * sitio. Escucha siempre en 127.0.0.1 (el cliente de este equipo, «Abrir» incluido, entra por
+ * ahí); con "red local" escucha ADEMÁS en la IP local elegida (nunca en 0.0.0.0), con un
+ * segundo servidor que anuncia esa IP en PASV.
  */
 export class ServidorFtp {
-  private servidor: ServidorBase | null = null;
+  private servidores: ServidorBase[] = [];
   private direccionActual = '127.0.0.1';
   private estadoActual: EstadoServicio['estado'] = 'apagado';
   private mensaje: string | undefined;
@@ -69,9 +71,14 @@ export class ServidorFtp {
 
   constructor(private readonly d: DepsFtp) {}
 
-  /** Dirección en la que escucha el servidor en marcha ('127.0.0.1' o '0.0.0.0'). */
+  /** Dirección que se comparte: la IP local con "red local" activa; si no, '127.0.0.1'. */
   direccion(): string {
     return this.direccionActual;
+  }
+
+  /** Todas las direcciones en las que escucha ahora (127.0.0.1 siempre que esté encendido). */
+  direcciones(): string[] {
+    return this.servidores.length === 0 ? [] : [...new Set(['127.0.0.1', this.direccionActual])];
   }
 
   async estado(): Promise<EstadoServicio> {
@@ -88,25 +95,16 @@ export class ServidorFtp {
     };
   }
 
-  async iniciar(): Promise<void> {
-    if (this.servidor) return;
-    const cfg = await this.d.leerConfig();
-    const { puerto, redLocal, pasivos } = cfg.ftp;
-    // Con "red local" escucha solo en la IP local elegida (nunca 0.0.0.0); sin red, en 127.0.0.1.
-    const anunciada = redLocal
-      ? ((this.d.ipLocal ?? (() => ipLocal()))() ?? '127.0.0.1')
-      : '127.0.0.1';
-    const host = anunciada;
-    this.estadoActual = 'iniciando';
-    this.mensaje = undefined;
-
+  /** Un servidor de ftp-srv que escucha en `host` y anuncia esa misma IP en PASV. */
+  private crearServidor(host: string, puerto: number, pasivos: readonly number[]): ServidorBase {
     const antes = new Map(
       (['SIGTERM', 'SIGINT', 'SIGQUIT'] as const).map((s) => [s, new Set(process.listeners(s))]),
     );
     const FtpSrv = ftpSrv as unknown as new (o: Record<string, unknown>) => ServidorBase;
     const servidor = new FtpSrv({
       url: `ftp://${host}:${puerto}`,
-      pasv_url: anunciada,
+      // El canal de datos escucha en la misma IP que el de órdenes (ftp-srv usa su `hostname`).
+      pasv_url: host,
       pasv_min: Math.min(...pasivos),
       pasv_max: Math.max(...pasivos),
       anonymous: false,
@@ -131,11 +129,33 @@ export class ServidorFtp {
     servidor.on('disconnect', ((datos: { id: string }) => {
       this.sesiones.delete(datos.id);
     }) as never);
+    return servidor;
+  }
 
+  async iniciar(): Promise<void> {
+    if (this.servidores.length > 0) return;
+    const cfg = await this.d.leerConfig();
+    const { puerto, redLocal, pasivos } = cfg.ftp;
+    // Siempre 127.0.0.1; con "red local", además la IP local elegida (nunca 0.0.0.0).
+    const ipRed = redLocal ? (this.d.ipLocal ?? (() => ipLocal()))() : null;
+    const hosts = [...new Set(['127.0.0.1', ...(ipRed ? [ipRed] : [])])];
+    this.estadoActual = 'iniciando';
+    this.mensaje = undefined;
+
+    const abiertos: ServidorBase[] = [];
     try {
-      await servidor.listen();
+      for (const host of hosts) {
+        const s = this.crearServidor(host, puerto, pasivos);
+        try {
+          await s.listen();
+        } catch (e) {
+          await s.close().catch(() => undefined);
+          throw e;
+        }
+        abiertos.push(s);
+      }
     } catch (e) {
-      await servidor.close().catch(() => undefined);
+      await Promise.all(abiertos.map((s) => s.close().catch(() => undefined)));
       this.estadoActual = 'error';
       const ocupado = (e as NodeJS.ErrnoException).code === 'EADDRINUSE';
       this.mensaje = ocupado
@@ -143,16 +163,17 @@ export class ServidorFtp {
         : `No se pudo abrir el puerto ${puerto} del FTP: ${(e as Error).message}`;
       throw new Error(this.mensaje);
     }
-    this.servidor = servidor;
-    this.direccionActual = host;
+    this.servidores = abiertos;
+    this.direccionActual = hosts[hosts.length - 1]!;
     this.estadoActual = 'encendido';
   }
 
   async detener(): Promise<void> {
-    const s = this.servidor;
-    this.servidor = null;
+    const lista = this.servidores;
+    this.servidores = [];
     this.sesiones.clear();
-    if (s) await s.close();
+    this.direccionActual = '127.0.0.1';
+    await Promise.all(lista.map((s) => s.close()));
     this.estadoActual = 'apagado';
     this.mensaje = undefined;
   }
@@ -182,10 +203,16 @@ export class ServidorFtp {
 
   /** Corta las sesiones abiertas del sitio (al desactivarlo o cambiar la clave). */
   async cortarSesiones(sitioId: string): Promise<void> {
-    const s = this.servidor;
-    if (!s) return;
+    if (this.servidores.length === 0) return;
     const ids = [...this.sesiones].filter(([, sitio]) => sitio === sitioId).map(([id]) => id);
-    await Promise.all(ids.map((id) => s.disconnectClient(id).catch(() => undefined)));
+    // Cada sesión vive en uno de los servidores; en el otro, el id no existe y no hace nada.
+    await Promise.all(
+      this.servidores.flatMap((s) =>
+        ids
+          .filter((id) => id in s.connections)
+          .map((id) => s.disconnectClient(id).catch(() => undefined)),
+      ),
+    );
   }
 
   /** Crea (o reactiva) el acceso del sitio: usuario = id del sitio y clave aleatoria de 16. */

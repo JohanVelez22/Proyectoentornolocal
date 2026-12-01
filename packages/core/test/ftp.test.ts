@@ -392,6 +392,43 @@ describe('ServidorFtp', () => {
     }
   });
 
+  it('con "red local" sigue escuchando en 127.0.0.1 (el cliente de este equipo entra por ahí) y además en la IP elegida', async (ctx) => {
+    // Otra IP de bucle hace de «IP de la red» (las pruebas nunca abren una IP real). macOS no
+    // tiene 127.0.0.2 sin configurarla: ahí no hay con qué comprobarlo.
+    const libre = await new Promise<boolean>((r) => {
+      const s = net.createServer();
+      s.once('error', () => r(false));
+      s.listen(0, '127.0.0.2', () => s.close(() => r(true)));
+    });
+    if (!libre) ctx.skip();
+    await servidor.detener();
+    const otro = new ServidorFtp({
+      leerConfig: async () => {
+        const c = await almacen.leer();
+        c.ftp.redLocal = true;
+        return c;
+      },
+      modificarConfig: async () => undefined,
+      credenciales,
+      ipLocal: () => '127.0.0.2',
+    });
+    await otro.iniciar();
+    try {
+      const clave = (await otro.credencialesFtp('demo'))!.clave;
+      for (const host of ['127.0.0.1', '127.0.0.2']) {
+        const c = nuevoCliente();
+        await c.access({ host, port: puerto, user: 'demo', password: clave });
+        // PASV anuncia la IP por la que se entró: el listado (canal de datos) funciona en las dos.
+        expect((await c.list()).map((f) => f.name)).toContain('index.html');
+      }
+      expect(otro.direccion()).toBe('127.0.0.2');
+      expect(otro.direcciones()).toEqual(['127.0.0.1', '127.0.0.2']);
+    } finally {
+      await otro.detener();
+    }
+    expect(otro.direcciones()).toEqual([]);
+  });
+
   it('un puerto ocupado da un error claro y queda en error', async () => {
     await servidor.detener();
     const ocupante = net.createServer();

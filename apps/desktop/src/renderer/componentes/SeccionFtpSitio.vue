@@ -20,6 +20,7 @@ import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
+import { abrirFtpLocal } from '../utilidades/ftp';
 import DialogoQr from './DialogoQr.vue';
 
 const props = defineProps<{ sitio: Sitio }>();
@@ -172,10 +173,26 @@ function irACompartir(): void {
   void router.push({ name: 'herramientas' });
 }
 
+/**
+ * «Abrir» es para este equipo: 127.0.0.1 (también con "red local"; la IP de la red es para copiar
+ * y el QR) y, si el servidor está apagado, se enciende antes (si no, el Explorador no conecta).
+ */
 function abrirCliente(): void {
-  const u = urlFtp.value;
-  if (!u) return;
-  void ejecutar('abrirUrl', () => api().sistema.abrirUrl(u), { tituloError: t.abrirUrl });
+  const usuario = props.sitio.ftp?.usuario;
+  if (!urlFtp.value || !usuario || ocupado('abrirUrl')) return;
+  void ejecutar(
+    'abrirUrl',
+    () =>
+      abrirFtpLocal(
+        { usuario, puerto: puerto.value },
+        {
+          encendido: () => servidorEncendido.value,
+          encender: () => api().servicios.iniciar('ftp'),
+          abrirUrl: (u) => api().sistema.abrirUrl(u),
+        },
+      ),
+    { tituloError: t.abrirUrl },
+  );
 }
 
 function copiar(texto: string): void {
