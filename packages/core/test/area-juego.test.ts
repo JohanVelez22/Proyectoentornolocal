@@ -317,6 +317,39 @@ describe('AreaJuego (con proceso falso)', () => {
     expect(await p).toMatchObject({ fin: 'normal', codigo: 7 });
   });
 
+  it('al vencer la gracia con un nieto colgado se mata la rama aunque el principal ya saliera', async () => {
+    const m = montar();
+    const p = m.area.ejecutar(pedido());
+    const l = await m.lanzado();
+    l.hijo.emit('exit', 0, null);
+    expect(m.muertes).toHaveLength(0);
+    m.temporizadores.find((t) => t.vivo && t.ms === GRACIA_FLUJOS_MS)!.fn();
+    expect(m.muertes).toEqual([{ hijo: l.hijo, salio: true }]);
+    expect(await p).toMatchObject({ fin: 'normal', codigo: 0 });
+  });
+
+  it('el plazo vencido con el principal ya salido tambien mata la rama', async () => {
+    const m = montar();
+    const p = m.area.ejecutar(pedido({ plazoSeg: 5 }));
+    const l = await m.lanzado();
+    l.hijo.emit('exit', 0, null);
+    m.temporizadores.find((t) => t.vivo && t.ms === 5000)!.fn();
+    expect(m.muertes).toEqual([{ hijo: l.hijo, salio: true }]);
+    l.hijo.emit('close', 0, null);
+    expect(await p).toMatchObject({ fin: 'plazo' });
+  });
+
+  it('al terminar cada ejecucion se suelta el proceso (cierra su Job) una sola vez', async () => {
+    const sueltos: HijoJuego[] = [];
+    const m = montar({ soltar: (h) => sueltos.push(h) });
+    const p = m.area.ejecutar(pedido());
+    const l = await m.lanzado();
+    l.hijo.emit('close', 0, null);
+    await p;
+    expect(sueltos).toEqual([l.hijo]);
+    expect(m.muertes).toHaveLength(0);
+  });
+
   it('detener antes de lanzar no lanza nada', async () => {
     const m = montar();
     const p = m.area.ejecutar(pedido());

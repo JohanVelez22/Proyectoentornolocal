@@ -6,6 +6,7 @@ import { ErrorWolf } from '../errores';
 import {
   lanzarJuegoReal,
   matarJuegoReal,
+  soltarJuegoReal,
   type HijoJuego,
   type LanzarJuego,
 } from '../plataforma/lanzarJuego';
@@ -153,7 +154,10 @@ export interface DepsAreaJuego {
   /** Entorno del que se copian las pocas variables de arranque (por omisión `process.env`). */
   entornoBase?: NodeJS.ProcessEnv;
   lanzar?: LanzarJuego;
+  /** Corta la rama (Job o grupo): se llama aunque el principal ya haya salido (`salio`), por los nietos. */
   matar?: (hijo: HijoJuego, salio: boolean) => void;
+  /** Al terminar la ejecución: libera lo que la contiene (el Job de Windows). */
+  soltar?: (hijo: HijoJuego) => void;
   ahora?: () => number;
   /** Programa `fn` para dentro de `ms`; devuelve cómo cancelarlo. */
   programar?: (fn: () => void, ms: number) => () => void;
@@ -319,6 +323,7 @@ export class AreaJuego {
     const programar = this.deps.programar ?? programarReal;
     const lanzar = this.deps.lanzar ?? lanzarJuegoReal;
     const matar = this.deps.matar ?? matarJuegoReal;
+    const soltar = this.deps.soltar ?? soltarJuegoReal;
     const inicio = ahora();
     const stdout = new Captura();
     const stderr = new Captura();
@@ -347,6 +352,7 @@ export class AreaJuego {
         if (hecho) return;
         hecho = true;
         limpiarTemporizadores();
+        if (hijo !== null) soltar(hijo);
         resolver(resultado(codigo, sen));
       };
       const cortar = (motivo: 'plazo' | 'detenido'): void => {
@@ -391,7 +397,15 @@ export class AreaJuego {
         const codigo = typeof a[0] === 'number' ? a[0] : null;
         const sen = typeof a[1] === 'string' ? a[1] : null;
         // Un nieto puede retener los flujos: no se espera para siempre.
-        if (fin === 'normal') cancelar.push(programar(() => cerrar(codigo, sen), GRACIA_FLUJOS_MS));
+        if (fin === 'normal') {
+          cancelar.push(
+            programar(() => {
+              // Si los flujos siguen abiertos hay un nieto colgado: se corta toda la rama.
+              matar(h, true);
+              cerrar(codigo, sen);
+            }, GRACIA_FLUJOS_MS),
+          );
+        }
       });
       h.once('close', (...a: unknown[]) => {
         cerrar(typeof a[0] === 'number' ? a[0] : null, typeof a[1] === 'string' ? a[1] : null);
