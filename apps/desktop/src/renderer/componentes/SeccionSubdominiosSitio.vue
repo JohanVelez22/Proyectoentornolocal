@@ -205,7 +205,7 @@ async function guardar(): Promise<void> {
     <NModal
       v-model:show="verConfirmar"
       preset="card"
-      class="modal-subdominios"
+      :style="{ width: '640px', maxWidth: 'calc(100vw - 32px)' }"
       :title="t.confirmarTitulo"
       :bordered="false"
     >
@@ -285,7 +285,8 @@ async function guardar(): Promise<void> {
   margin: var(--wc-esp-2) 0 var(--wc-esp-1);
   padding: var(--wc-esp-3) var(--wc-esp-4);
   border-radius: var(--wc-radio-md);
-  background: var(--wc-superficie-hundida);
+  /* El mismo fondo que los paneles de PHP y Nginx de la tarjeta. */
+  background: rgba(128, 128, 128, 0.06);
 }
 .fila-interruptor {
   display: flex;
@@ -368,9 +369,6 @@ async function guardar(): Promise<void> {
   display: flex;
   justify-content: flex-end;
   gap: var(--wc-esp-2);
-}
-.modal-subdominios {
-  width: min(calc(var(--wc-esp-8) * 20), 92vw);
 }
 @media (prefers-reduced-motion: reduce) {
   .chevron {

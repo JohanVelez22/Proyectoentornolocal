@@ -83,6 +83,14 @@ onMounted(() => {
   flex-direction: column;
   gap: 14px;
 }
+/*
+ * En la cabecera común la descripción se estira en fila (flex: 1 1 320px); aquí la vista es una
+ * columna y esa base la volvía un bloque de 320 px de alto con un hueco vacío debajo.
+ */
+.php > .wc-descripcion-vista {
+  flex: none;
+  margin-bottom: 0;
+}
 .rama {
   max-width: 280px;
 }
