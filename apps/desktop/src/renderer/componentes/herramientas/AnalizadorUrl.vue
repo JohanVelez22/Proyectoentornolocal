@@ -251,7 +251,7 @@ function decodificar(): void {
         </table>
         <p v-else class="herr-tenue">{{ t.ninguno }}</p>
       </div>
-      <NButton size="small" secondary @click="anadir">{{ t.anadir }}</NButton>
+      <NButton class="anadir" size="small" secondary @click="anadir">{{ t.anadir }}</NButton>
 
       <h4 class="titulo">{{ t.resultado }}</h4>
       <div class="resultado">
@@ -359,6 +359,9 @@ function decodificar(): void {
 .tabla .accion {
   width: 40px;
   text-align: end;
+}
+.anadir {
+  align-self: flex-start;
 }
 .resultado {
   display: flex;

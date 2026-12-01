@@ -412,7 +412,7 @@ onBeforeUnmount(() => {
   width: 170px;
 }
 .ancho-version {
-  width: 170px;
+  width: 230px;
 }
 .ancho-plazo {
   width: 110px;
