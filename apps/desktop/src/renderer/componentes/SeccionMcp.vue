@@ -153,8 +153,8 @@ function regenerar(): void {
             <div class="campo">
               <div class="fila-campo">
                 <NInputNumber
-                  size="small"
                   v-model:value="puerto"
+                  size="small"
                   :min="1024"
                   :max="65535"
                   :disabled="!estado"

@@ -3246,7 +3246,8 @@ export const tr: TextosParciales = {
       },
       imagenes: {
         nombre: 'Görseller',
-        descripcion: 'ICO veya PNG’ye dönüştürün, JPEG veya WebP sıkıştırın.',
+        descripcion:
+          'Dönüştürün (ICO, PNG), sıkıştırın, yeniden boyutlandırın, SVG’ye vektörleştirin ve yapay zekâyla iyileştirin.',
       },
       comprimir: {
         nombre: 'ZIP ve PDF',

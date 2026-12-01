@@ -36,7 +36,6 @@ import PromptWsl from './PromptWsl.vue';
  * oficiales para copiar y pegar: la aplicación todavía no corre ahí y esta guía no los ejecuta. Los comandos y las páginas oficiales salen de `utilidades/guiaPrompts.ts`.
  */
 const t = textos.herramientas.promptTerminal;
-const tf = textos.herramientas.ohMyPosh;
 const { ejecutar } = useAccion();
 const copiar = useCopiar();
 
@@ -226,7 +225,6 @@ function abrirSitio(url: string): void {
           {{ s.etiqueta }}
         </NButton>
       </div>
-      <p class="herr-tenue">{{ tf.fuenteAviso }}</p>
     </section>
   </div>
 </template>

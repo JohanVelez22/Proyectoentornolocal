@@ -3298,7 +3298,8 @@ export const uk: TextosParciales = {
       },
       imagenes: {
         nombre: 'Зображення',
-        descripcion: 'Конвертація в ICO або PNG і стиснення JPEG чи WebP.',
+        descripcion:
+          'Конвертація (ICO, PNG), стиснення, зміна розміру, векторизація в SVG і покращення за допомогою ШІ.',
       },
       comprimir: {
         nombre: 'ZIP і PDF',

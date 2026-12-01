@@ -259,6 +259,7 @@ const hora = (iso: string): string =>
           <NInput
             v-model:value="token"
             type="password"
+            show-password-on="click"
             :placeholder="t.tokenPlaceholder"
             :status="formatoMal ? 'error' : undefined"
             :aria-label="t.tokenEtiqueta"

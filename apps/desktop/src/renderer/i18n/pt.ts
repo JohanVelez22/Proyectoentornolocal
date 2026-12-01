@@ -5268,7 +5268,8 @@ export const pt: Textos = {
       },
       imagenes: {
         nombre: 'Imagens',
-        descripcion: 'Converter para ICO ou PNG e comprimir JPEG ou WebP.',
+        descripcion:
+          'Converter (ICO, PNG), comprimir, redimensionar, vetorizar em SVG e melhorar com IA.',
       },
       comprimir: {
         nombre: 'ZIP e PDF',

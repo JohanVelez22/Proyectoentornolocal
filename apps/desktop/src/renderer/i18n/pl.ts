@@ -3371,7 +3371,8 @@ export const pl: TextosParciales = {
       },
       imagenes: {
         nombre: 'Obrazy',
-        descripcion: 'Konwersja do ICO lub PNG oraz kompresja JPEG lub WebP.',
+        descripcion:
+          'Konwersja (ICO, PNG), kompresja, zmiana rozmiaru, wektoryzacja do SVG i ulepszanie z AI.',
       },
       comprimir: {
         nombre: 'ZIP i PDF',

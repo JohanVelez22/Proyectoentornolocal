@@ -3299,7 +3299,8 @@ export const ru: TextosParciales = {
       },
       imagenes: {
         nombre: 'Изображения',
-        descripcion: 'Конвертация в ICO или PNG и сжатие JPEG или WebP.',
+        descripcion:
+          'Конвертация (ICO, PNG), сжатие, изменение размера, векторизация в SVG и улучшение с помощью ИИ.',
       },
       comprimir: {
         nombre: 'ZIP и PDF',

@@ -452,13 +452,13 @@ async function aplicarPath(activar: boolean): Promise<void> {
             <div class="dos">
               <NFormItem :label="t.puertoNginx">
                 <div class="campo">
-                  <NInputNumber size="small" v-model:value="puerto" :min="1" :max="65535" />
+                  <NInputNumber v-model:value="puerto" size="small" :min="1" :max="65535" />
                   <small class="ayuda">{{ t.puertoNginxAyuda }}</small>
                 </div>
               </NFormItem>
               <NFormItem :label="t.trabajadores">
                 <div class="campo">
-                  <NInputNumber size="small" v-model:value="trabajadores" :min="1" :max="8" />
+                  <NInputNumber v-model:value="trabajadores" size="small" :min="1" :max="8" />
                   <small class="ayuda">{{ t.trabajadoresAyuda }}</small>
                 </div>
               </NFormItem>
@@ -535,8 +535,8 @@ async function aplicarPath(activar: boolean): Promise<void> {
               <div class="campo">
                 <div class="fila-campo">
                   <NInputNumber
-                    size="small"
                     v-model:value="puertoHttps"
+                    size="small"
                     :min="1"
                     :max="65535"
                     :disabled="!config"

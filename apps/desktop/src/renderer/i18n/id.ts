@@ -3294,7 +3294,8 @@ export const id: TextosParciales = {
       },
       imagenes: {
         nombre: 'Gambar',
-        descripcion: 'Konversi ke ICO atau PNG serta kompres JPEG atau WebP.',
+        descripcion:
+          'Konversi (ICO, PNG), kompres, ubah ukuran, vektorkan ke SVG, dan tingkatkan dengan AI.',
       },
       comprimir: {
         nombre: 'ZIP dan PDF',

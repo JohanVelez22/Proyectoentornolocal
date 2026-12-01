@@ -258,6 +258,10 @@ const mmss = (s: number): string =>
       </NButton>
     </div>
 
+    <!-- El motivo de «Mantener para grabar» y «Transcribir» desactivados, antes de ellos (F37). -->
+    <p v-if="estado && (!motorListo || modelosInstalados.length === 0)" class="aviso-local">
+      {{ t.sinMotor }}
+    </p>
     <div class="mic">
       <button
         type="button"
@@ -307,9 +311,6 @@ const mmss = (s: number): string =>
         <Desplegable v-model:value="idioma" :options="opcionesIdioma" :aria-label="t.idioma" />
       </label>
     </div>
-    <p v-if="estado && (!motorListo || modelosInstalados.length === 0)" class="aviso-local">
-      {{ t.sinMotor }}
-    </p>
 
     <div class="herr-fila">
       <NButton
@@ -364,7 +365,6 @@ const mmss = (s: number): string =>
       </div>
     </template>
 
-    <h3 class="titulo">{{ t.motorTitulo }}</h3>
     <MotorLocal
       v-if="estado"
       servicio="whispercpp"
@@ -387,6 +387,7 @@ const mmss = (s: number): string =>
 
     <h3 class="titulo">{{ t.modelosTitulo }}</h3>
     <p class="herr-tenue">{{ t.modelosAyuda }}</p>
+    <p v-if="estado && !motorListo" class="aviso-local">{{ t.primeroPrograma }}</p>
     <div v-if="estado" class="lista-motores">
       <MotorLocal
         v-for="m in estado.modelos"
@@ -413,7 +414,6 @@ const mmss = (s: number): string =>
         "
       />
     </div>
-    <p v-if="estado && !motorListo" class="herr-tenue">{{ t.primeroPrograma }}</p>
   </div>
 </template>
 

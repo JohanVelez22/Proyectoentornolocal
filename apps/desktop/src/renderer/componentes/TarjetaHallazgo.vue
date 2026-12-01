@@ -85,33 +85,6 @@ const resultado = computed(() => {
     <div v-if="tieneTarjeta" class="ver">
       <NButton quaternary size="small" @click="emit('ver')">{{ t.ver }}</NButton>
     </div>
-    <div class="detalles">
-      <div class="fila-enlaces">
-        <NButton
-          text
-          size="small"
-          type="primary"
-          data-testid="ver-detalles"
-          :aria-expanded="detalles"
-          @click="detalles = !detalles"
-        >
-          {{ detalles ? tp.ocultarDetalles : tp.verDetalles }}
-        </NButton>
-        <NButton
-          v-if="esDePuertos"
-          text
-          size="small"
-          type="primary"
-          data-testid="ver-puertos"
-          @click="verPuertos"
-        >
-          {{ t.verPuertos }}
-        </NButton>
-      </div>
-      <p v-if="detalles" class="evidencia">
-        <span class="etiqueta">{{ t.evidencia }}:</span> <code>{{ evidencia }}</code>
-      </p>
-    </div>
     <div v-if="rep" class="reparacion">
       <p>{{ queHara }}</p>
       <template v-if="rep.comandoManual">
@@ -154,6 +127,34 @@ const resultado = computed(() => {
         <span v-else-if="rep.requiereAdmin" class="nota">{{ t.requiereAdmin }}</span>
       </NSpace>
     </div>
+    <!-- Detalles técnicos al final: primero qué pasa y cómo se corrige (F53). -->
+    <div class="detalles">
+      <div class="fila-enlaces">
+        <NButton
+          text
+          size="small"
+          type="primary"
+          data-testid="ver-detalles"
+          :aria-expanded="detalles"
+          @click="detalles = !detalles"
+        >
+          {{ detalles ? tp.ocultarDetalles : tp.verDetalles }}
+        </NButton>
+        <NButton
+          v-if="esDePuertos"
+          text
+          size="small"
+          type="primary"
+          data-testid="ver-puertos"
+          @click="verPuertos"
+        >
+          {{ t.verPuertos }}
+        </NButton>
+      </div>
+      <p v-if="detalles" class="evidencia">
+        <span class="etiqueta">{{ t.evidencia }}:</span> <code>{{ evidencia }}</code>
+      </p>
+    </div>
     <NAlert v-if="resultado" :type="resultado.tipo" :show-icon="false" class="resultado">
       {{ resultado.texto }}
     </NAlert>
@@ -186,7 +187,7 @@ const resultado = computed(() => {
   margin-top: var(--wc-esp-2);
 }
 .detalles {
-  margin-top: var(--wc-esp-1);
+  margin-top: var(--wc-esp-2);
 }
 .fila-enlaces {
   display: flex;

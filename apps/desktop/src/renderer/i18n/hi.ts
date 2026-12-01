@@ -3192,7 +3192,7 @@ export const hi: TextosParciales = {
       },
       imagenes: {
         nombre: 'छवियां',
-        descripcion: 'ICO या PNG में बदलें और JPEG या WebP को कंप्रेस करें।',
+        descripcion: 'बदलें (ICO, PNG), कंप्रेस करें, आकार बदलें, SVG में वेक्टर बनाएँ और AI से सुधारें।',
       },
       comprimir: {
         nombre: 'ZIP और PDF',

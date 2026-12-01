@@ -68,6 +68,10 @@ function pedirQuitar(id: string, nombre: string): void {
     <div id="titulo-fuentes-nerd" class="herr-etiqueta">{{ t.titulo }}</div>
     <p class="herr-tenue">{{ t.ayuda }}</p>
     <p class="herr-tenue">{{ t.peso }}</p>
+    <!-- Una sola vez para toda la lista, no repetido en cada fuente (F36). -->
+    <p v-if="estado?.fuentes.some((x) => x.instalada === 'no')" class="herr-tenue">
+      {{ t.sinVistaPrevia }}
+    </p>
     <ul v-if="estado" class="lista">
       <li v-for="f in estado.fuentes" :key="f.id" class="fila" :data-fuente="f.id">
         <div class="datos">
@@ -94,10 +98,7 @@ function pedirQuitar(id: string, nombre: string): void {
           >
             {{ MUESTRA }}
           </div>
-          <small v-if="f.instalada === 'no'" class="herr-tenue">{{ t.sinVistaPrevia }}</small>
-          <small v-else-if="f.instalada === 'sistema'" class="herr-tenue">{{
-            t.soloUsuario
-          }}</small>
+          <small v-if="f.instalada === 'sistema'" class="herr-tenue">{{ t.soloUsuario }}</small>
         </div>
         <div class="acciones">
           <NButton

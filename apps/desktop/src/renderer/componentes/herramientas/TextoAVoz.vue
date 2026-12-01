@@ -233,7 +233,7 @@ onBeforeUnmount(() => {
       </p>
     </template>
 
-    <h3 class="titulo">{{ t.motorTitulo }}</h3>
+    <!-- El nombre del programa ya va en su fila: sin título repetido encima (F37). -->
     <MotorLocal
       v-if="estado"
       servicio="sherpatts"
@@ -249,6 +249,8 @@ onBeforeUnmount(() => {
 
     <h3 class="titulo">{{ t.vocesTitulo }}</h3>
     <p class="herr-tenue">{{ t.vocesAyuda }}</p>
+    <!-- El motivo de los «Instalar» desactivados, antes de la lista y no al final (F37). -->
+    <p v-if="estado && !motorListo" class="aviso-local">{{ t.primeroPrograma }}</p>
     <div v-if="estado" class="lista-motores">
       <div v-for="v in estado.voces" :key="v.id" class="voz">
         <MotorLocal
@@ -273,9 +275,6 @@ onBeforeUnmount(() => {
         </NButton>
       </div>
     </div>
-    <p v-if="estado && !motorListo" class="herr-tenue">
-      {{ t.primeroPrograma }}
-    </p>
   </div>
 </template>
 

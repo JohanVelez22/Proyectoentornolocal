@@ -5227,7 +5227,7 @@ export const en: Textos = {
       },
       imagenes: {
         nombre: 'Images',
-        descripcion: 'Convert to ICO or PNG and compress JPEG or WebP.',
+        descripcion: 'Convert (ICO, PNG), compress, resize, vectorize to SVG and enhance with AI.',
       },
       comprimir: {
         nombre: 'ZIP and PDF',

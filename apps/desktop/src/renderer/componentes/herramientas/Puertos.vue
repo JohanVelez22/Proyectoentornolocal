@@ -141,6 +141,11 @@ const columnas: DataTableColumns<PuertoEnUso> = [
 ];
 
 onMounted(() => void cargar());
+/**
+ * La tabla ocupa el alto del cajón hasta su borde (F19): la ventana menos la cabecera del cajón, la
+ * descripción, el buscador y el relleno inferior. La última fila no queda a medias.
+ */
+const ALTO_TABLA = 'calc(100vh - 300px)';
 </script>
 
 <template>
@@ -159,7 +164,7 @@ onMounted(() => void cargar());
       :data="visibles"
       :row-key="(f: PuertoEnUso) => `${f.protocolo}-${f.puerto}-${f.pid}`"
       :loading="ocupado('cargar')"
-      :max-height="520"
+      :max-height="ALTO_TABLA"
       virtual-scroll
       size="small"
       :bordered="false"

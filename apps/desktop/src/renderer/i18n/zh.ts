@@ -2996,7 +2996,7 @@ export const zh: TextosParciales = {
       },
       imagenes: {
         nombre: '图片处理',
-        descripcion: '转换为 ICO 或 PNG，以及压缩 JPEG 或 WebP。',
+        descripcion: '转换（ICO、PNG）、压缩、调整尺寸、矢量化为 SVG，并用 AI 增强。',
       },
       comprimir: {
         nombre: 'ZIP 与 PDF',

@@ -3258,7 +3258,7 @@ export const ko: TextosParciales = {
       },
       imagenes: {
         nombre: '이미지',
-        descripcion: 'ICO 또는 PNG로 변환하고 JPEG 또는 WebP를 압축합니다.',
+        descripcion: '변환(ICO, PNG), 압축, 크기 조정, SVG 벡터화, AI로 화질 개선.',
       },
       comprimir: {
         nombre: 'ZIP 및 PDF',

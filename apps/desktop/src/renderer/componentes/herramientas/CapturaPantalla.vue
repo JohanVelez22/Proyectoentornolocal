@@ -141,23 +141,25 @@ async function capturar(modo: ModoCaptura): Promise<void> {
 </template>
 
 <style scoped>
+/* Tres opciones con el mismo relleno que las tarjetas de la app y aire entre título y texto (F18). */
 .modos {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 12px 0;
+  gap: var(--wc-esp-2);
+  margin: var(--wc-esp-3) 0;
 }
 .modo {
   height: auto;
-  padding: 10px 14px;
+  padding: var(--wc-esp-3) var(--wc-esp-4);
   justify-content: flex-start;
-  text-align: left;
+  text-align: start;
 }
 .modo-texto {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--wc-esp-1);
   white-space: normal;
+  line-height: var(--wc-interlineado-compacto);
 }
 .cuenta {
   display: flex;
@@ -170,6 +172,7 @@ async function capturar(modo: ModoCaptura): Promise<void> {
   border-radius: var(--wc-radio-md);
 }
 .modo-texto small {
-  opacity: 0.75;
+  font-size: var(--wc-texto-xs);
+  color: var(--wc-texto-secundario);
 }
 </style>

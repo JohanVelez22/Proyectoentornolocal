@@ -198,9 +198,12 @@ const recientes = computed(() => [...accesos.value].reverse());
 
 <template>
   <div class="herr compartir">
-    <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
-    <p class="herr-tenue">{{ t.grandes }} {{ t.instaladores }}</p>
-    <p class="herr-tenue" data-testid="compartir-navegador">{{ t.navegadorBloquea }}</p>
+    <!-- Lo que se explica una vez va plegado (F33): a la vista, solo el aviso de seguridad y los botones. -->
+    <AvisoPlegable :titulo="t.explicacionResumen">
+      <p class="parrafo">{{ t.explicacion }}</p>
+      <p class="parrafo">{{ t.grandes }} {{ t.instaladores }}</p>
+      <p class="parrafo" data-testid="compartir-navegador">{{ t.navegadorBloquea }}</p>
+    </AvisoPlegable>
     <NAlert type="warning" :show-icon="false" data-testid="compartir-comprimidos">{{
       t.comprimidos
     }}</NAlert>
@@ -422,6 +425,12 @@ const recientes = computed(() => [...accesos.value].reverse());
 </template>
 
 <style scoped>
+.parrafo {
+  margin: 0 0 var(--wc-esp-2);
+}
+.parrafo:last-child {
+  margin-bottom: 0;
+}
 .activa {
   display: flex;
   flex-direction: column;

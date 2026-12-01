@@ -15,6 +15,8 @@ import TemasOhMyPosh from './TemasOhMyPosh.vue';
  * No ejecuta el perfil. La fuente Nerd Font solo se detecta y se explica (no se instala).
  */
 const t = textos.herramientas.ohMyPosh;
+/** Motivo de los botones desactivados, dicho junto a ellos y no solo lejos (F36). */
+const faltaPrograma = textos.errores.codigos['herramientas.ohmyposh_no_instalado'];
 const ta = textos.herramientas.archivoAjeno;
 const { ejecutar, ocupado } = useAccion();
 
@@ -191,6 +193,7 @@ function copiarComando(): void {
         >
           {{ t.vistaPrevia }}
         </NButton>
+        <small v-if="estado && !listo" class="herr-tenue">{{ faltaPrograma }}</small>
         <NButton
           v-if="perfilActual?.hayBloque"
           secondary
@@ -297,6 +300,7 @@ function copiarComando(): void {
         >
           {{ ocupado('fuente') ? t.fuenteInstalando : t.fuenteInstalar }}
         </NButton>
+        <small v-if="estado && !listo" class="herr-tenue">{{ faltaPrograma }}</small>
         <NButton secondary data-testid="omp-nerdfonts" @click="abrirNerdFonts">
           {{ t.fuenteSitio }}
         </NButton>

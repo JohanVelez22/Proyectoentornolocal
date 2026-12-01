@@ -3359,7 +3359,8 @@ export const nl: TextosParciales = {
       },
       imagenes: {
         nombre: 'Afbeeldingen',
-        descripcion: 'Converteren naar ICO of PNG en JPEG of WebP comprimeren.',
+        descripcion:
+          'Converteren (ICO, PNG), comprimeren, formaat wijzigen, vectoriseren naar SVG en verbeteren met AI.',
       },
       comprimir: {
         nombre: 'ZIP en PDF',

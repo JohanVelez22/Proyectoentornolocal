@@ -3387,7 +3387,8 @@ export const de: TextosParciales = {
       },
       imagenes: {
         nombre: 'Bilder',
-        descripcion: 'In ICO oder PNG umwandeln und JPEG oder WebP komprimieren.',
+        descripcion:
+          'Umwandeln (ICO, PNG), komprimieren, Größe ändern, als SVG vektorisieren und mit KI verbessern.',
       },
       comprimir: {
         nombre: 'ZIP und PDF',

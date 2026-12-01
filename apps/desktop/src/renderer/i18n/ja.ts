@@ -3293,7 +3293,7 @@ export const ja: TextosParciales = {
       },
       imagenes: {
         nombre: '画像処理',
-        descripcion: 'ICO・PNG 変換と JPEG・WebP 圧縮。',
+        descripcion: '変換（ICO・PNG）、圧縮、サイズ変更、SVG へのベクター化、AI による高画質化。',
       },
       comprimir: {
         nombre: 'ZIP と PDF',

@@ -1712,7 +1712,7 @@ export const es = {
       } as Record<string, string>,
       modalTitulo: 'Corregir hosts manualmente',
       modalTexto:
-        'Abra PowerShell como administrador (clic derecho en Inicio → Terminal (administrador)), pegue este comando y presione Enter.',
+        'Abra PowerShell como administrador (clic derecho en Inicio → Terminal (administrador)), pegue este comando y pulse Enter.',
     },
     servicios: {
       titulo: 'Servicios',
@@ -2349,7 +2349,7 @@ export const es = {
     dominio: 'Dominio',
     dominioPlaceholder: 'mi-proyecto',
     alias: 'Alias',
-    aliasAyuda: 'Otros dominios .test que abren el mismo sitio. Escriba y presione Enter.',
+    aliasAyuda: 'Otros dominios .test que abren el mismo sitio. Escriba y pulse Enter.',
     aliasAgregar: 'Agregar alias',
     carpeta: 'Carpeta del proyecto',
     raizLaravel: 'Nginx servirá la subcarpeta public/.',
@@ -3701,7 +3701,7 @@ export const es = {
       modelo: 'Modelo',
       elegir: 'Elija un modelo',
       prompt: 'Mensaje',
-      placeholder: 'Escriba una pregunta corta y presione Enter',
+      placeholder: 'Escriba una pregunta corta y pulse Enter',
       enviar: 'Enviar',
       respuesta: 'Respuesta',
       pensando: 'El modelo está respondiendo… la primera vez puede tardar mientras se carga.',
@@ -3797,7 +3797,7 @@ export const es = {
       ghInstalado: 'GitHub CLI instalado. Ahora inicie sesión.',
       iniciarSesion: 'Iniciar sesión',
       sesionAbierta:
-        'Se abrió una ventana para iniciar sesión. Cuando termine, presione «Comprobar de nuevo».',
+        'Se abrió una ventana para iniciar sesión. Cuando termine, pulse «Comprobar de nuevo».',
       comprobar: 'Comprobar de nuevo',
       usarToken: 'Usar un token',
       token: 'Token personal de GitHub',
@@ -5262,7 +5262,8 @@ export const es = {
       },
       imagenes: {
         nombre: 'Imágenes',
-        descripcion: 'Convertir a ICO o PNG y comprimir JPEG o WebP.',
+        descripcion:
+          'Convertir (ICO, PNG), comprimir, redimensionar, vectorizar a SVG y mejorar con IA.',
       },
       comprimir: {
         nombre: 'ZIP y PDF',
