@@ -12,6 +12,7 @@ type Resultado = { ok: boolean; valor?: unknown; error?: { codigo?: string; mens
 
 const ID = 'a1b2c3d4e5f6';
 const IMAGEN = 'nginx:latest';
+const HUELLA = 'ab12'.repeat(16);
 
 function montarIpc() {
   const canales = new Map<string, Manejador>();
@@ -111,13 +112,15 @@ describe('IPC de contenedores (G3a)', () => {
     }
     for (const p of ['-x', 'a b', 'a;b', '', 'x'.repeat(101), 3]) {
       expect((await llamar('contenedores.composeEstado', 'docker', p)).ok).toBe(false);
-      expect((await llamar('contenedores.composeAccion', 'docker', p, 'levantar', true)).ok).toBe(
-        false,
-      );
+      expect(
+        (await llamar('contenedores.composeAccion', 'docker', p, 'levantar', true, HUELLA)).ok,
+      ).toBe(false);
       expect((await llamar('contenedores.composeSeguir', 'docker', p)).ok).toBe(false);
     }
     for (const a of ['borrar', 'down -v', 'run', '', null]) {
-      expect((await llamar('contenedores.composeAccion', 'docker', 'p1', a, true)).ok).toBe(false);
+      expect((await llamar('contenedores.composeAccion', 'docker', 'p1', a, true, HUELLA)).ok).toBe(
+        false,
+      );
     }
     expect(nucleo.contenedores.eliminar).not.toHaveBeenCalled();
     expect(nucleo.contenedores.quitarImagen).not.toHaveBeenCalled();
@@ -130,15 +133,37 @@ describe('IPC de contenedores (G3a)', () => {
     const { nucleo, llamar } = montarIpc();
     for (const accion of ['levantar', 'bajar']) {
       for (const conf of [undefined, false, 'si', 1]) {
-        const r = await llamar('contenedores.composeAccion', 'docker', 'p1', accion, conf);
+        const r = await llamar('contenedores.composeAccion', 'docker', 'p1', accion, conf, HUELLA);
         expect(r.error?.codigo).toBe('contenedores.sin_confirmar');
       }
     }
     expect(nucleo.contenedores.accionCompose).not.toHaveBeenCalled();
-    expect((await llamar('contenedores.composeAccion', 'docker', 'p1', 'bajar', true)).ok).toBe(
+    expect(
+      (await llamar('contenedores.composeAccion', 'docker', 'p1', 'bajar', true, HUELLA)).ok,
+    ).toBe(true);
+    expect(nucleo.contenedores.accionCompose).toHaveBeenCalledWith(
+      'docker',
+      'p1',
+      'bajar',
       true,
+      HUELLA,
     );
-    expect(nucleo.contenedores.accionCompose).toHaveBeenCalledWith('docker', 'p1', 'bajar', true);
+  });
+
+  it('levantar y bajar exigen la huella del estado visto (sha256 en hexadecimal)', async () => {
+    const { nucleo, llamar } = montarIpc();
+    for (const huella of [undefined, '', 'abc', 'Z'.repeat(64), 'a'.repeat(63), 5, null, {}]) {
+      const r = await llamar(
+        'contenedores.composeAccion',
+        'docker',
+        'p1',
+        'levantar',
+        true,
+        huella,
+      );
+      expect(r.ok).toBe(false);
+    }
+    expect(nucleo.contenedores.accionCompose).not.toHaveBeenCalled();
   });
 
   it('los registros de compose y los de un contenedor son seguimientos distintos', async () => {

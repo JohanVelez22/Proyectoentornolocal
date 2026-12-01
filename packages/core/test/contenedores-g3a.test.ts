@@ -291,6 +291,9 @@ describe('compose por proyecto', () => {
   });
 
   const esCompose = (a: string[]): boolean => a[0] === 'compose';
+  /** La huella que la interfaz recibió con el estado y devuelve al confirmar. */
+  const huellaDe = async (c: Contenedores): Promise<string> =>
+    (await c.estadoCompose('docker', 'p1')).huella;
   const subcomando = (a: string[]): string => a.slice(a.indexOf('-p') + 2).join(' ');
 
   it('lista solo los proyectos que tienen archivo de compose', async () => {
@@ -381,12 +384,76 @@ describe('compose por proyecto', () => {
     ]);
   });
 
+  describe('la confirmación lleva la huella de lo que vio el usuario', () => {
+    const haceCambios = (l: Llamada): boolean => l.args.includes('up') || l.args.includes('down');
+
+    it('el estado trae una huella sha256 estable', async () => {
+      const p = await proyecto();
+      const { c } = montar({ proyectos: [p] });
+      const h = await huellaDe(c);
+      expect(h).toMatch(/^[0-9a-f]{64}$/);
+      expect(await huellaDe(c)).toBe(h);
+    });
+
+    it('la huella cambia si cambia el archivo o la lista de avisos', async () => {
+      const p = await proyecto();
+      const { c } = montar({ proyectos: [p] });
+      const antes = await huellaDe(c);
+      await writeFile(path.join(p.carpeta, 'compose.yaml'), 'services:\n  web:\n    image: x\n');
+      const otroArchivo = await huellaDe(c);
+      expect(otroArchivo).not.toBe(antes);
+      const { c: c2 } = montar({
+        proyectos: [p],
+        config: JSON.stringify({ services: { web: { privileged: true } } }),
+      });
+      expect(await huellaDe(c2)).not.toBe(otroArchivo);
+    });
+
+    it('sin huella o con una mal formada no se ejecuta nada', async () => {
+      const p = await proyecto();
+      const { c, llamadas } = montar({ proyectos: [p] });
+      for (const h of [undefined, '', 'abc', 'Z'.repeat(64), 5, null]) {
+        await expect(
+          c.accionCompose('docker', 'p1', 'levantar', true, h as unknown as string),
+        ).rejects.toMatchObject({ codigo: 'contenedores.argumento_invalido' });
+      }
+      expect(llamadas.some(haceCambios)).toBe(false);
+    });
+
+    it('si el archivo cambió desde que el usuario lo vio, es una vista desfasada y no se ejecuta nada', async () => {
+      const p = await proyecto();
+      const { c, llamadas } = montar({ proyectos: [p] });
+      const vista = await huellaDe(c);
+      await writeFile(path.join(p.carpeta, 'compose.yaml'), 'services:\n  nuevo:\n    image: x\n');
+      for (const a of ['levantar', 'bajar'] as const) {
+        await expect(c.accionCompose('docker', 'p1', a, true, vista)).rejects.toMatchObject({
+          codigo: 'asistentes.vista_desfasada',
+        });
+      }
+      expect(llamadas.some(haceCambios)).toBe(false);
+    });
+
+    it('si cambiaron los avisos (p. ej. un .env) aunque el archivo sea el mismo, también', async () => {
+      const p = await proyecto();
+      const { c: antes } = montar({ proyectos: [p] });
+      const vista = await huellaDe(antes);
+      const { c, llamadas } = montar({
+        proyectos: [p],
+        config: JSON.stringify({ services: { web: { privileged: true } } }),
+      });
+      await expect(c.accionCompose('docker', 'p1', 'levantar', true, vista)).rejects.toMatchObject({
+        codigo: 'asistentes.vista_desfasada',
+      });
+      expect(llamadas.some(haceCambios)).toBe(false);
+    });
+  });
+
   describe('el nombre del proyecto es único por carpeta', () => {
     it('lleva un sufijo de la ruta real y es el que se pasa con -p', async () => {
       const p = await proyecto();
       const real = await realpathDe(p.carpeta);
       const { c, llamadas } = montar({ proyectos: [p] });
-      await c.accionCompose('docker', 'p1', 'levantar', true);
+      await c.accionCompose('docker', 'p1', 'levantar', true, await huellaDe(c));
       const up = llamadas.find((l) => l.args.includes('up'))!;
       const args = sinPrefijo(up);
       expect(args[args.indexOf('-p') + 1]).toBe(nombreProyectoCompose(real));
@@ -409,7 +476,9 @@ describe('compose por proyecto', () => {
       for (const ajena of [path.join(path.dirname(real), 'otra'), null]) {
         const { c, llamadas } = montar({ proyectos: [p], ps: psDe(nombre, ajena) });
         for (const a of ['levantar', 'bajar'] as const) {
-          await expect(c.accionCompose('docker', 'p1', a, true)).rejects.toMatchObject({
+          await expect(
+            c.accionCompose('docker', 'p1', a, true, await huellaDe(c)),
+          ).rejects.toMatchObject({
             codigo: 'contenedores.compose_proyecto_ajeno',
           });
         }
@@ -423,7 +492,7 @@ describe('compose por proyecto', () => {
       const nombre = nombreProyectoCompose(real);
       for (const ps of [psDe(nombre, real), psDe('otro-123456', '/en/otro/lado')]) {
         const { c, llamadas } = montar({ proyectos: [p], ps });
-        await c.accionCompose('docker', 'p1', 'bajar', true);
+        await c.accionCompose('docker', 'p1', 'bajar', true, await huellaDe(c));
         expect(llamadas.some((l) => l.args.includes('down'))).toBe(true);
       }
     });
@@ -473,13 +542,13 @@ describe('compose por proyecto', () => {
     const { c, llamadas } = montar({ proyectos: [p] });
     for (const a of ['levantar', 'bajar'] as const) {
       await expect(
-        c.accionCompose('docker', 'p1', a, undefined as unknown as true),
+        c.accionCompose('docker', 'p1', a, undefined as unknown as true, await huellaDe(c)),
       ).rejects.toMatchObject({ codigo: 'contenedores.sin_confirmar' });
     }
     expect(llamadas.some((l) => l.args.includes('up') || l.args.includes('down'))).toBe(false);
 
-    await c.accionCompose('docker', 'p1', 'levantar', true);
-    await c.accionCompose('docker', 'p1', 'bajar', true);
+    await c.accionCompose('docker', 'p1', 'levantar', true, await huellaDe(c));
+    await c.accionCompose('docker', 'p1', 'bajar', true, await huellaDe(c));
     const acciones = llamadas
       .filter((l) => l.args.includes('up') || l.args.includes('down'))
       .map((l) => subcomando(sinPrefijo(l)));
@@ -507,7 +576,9 @@ describe('compose por proyecto', () => {
   it('acción desconocida: se rechaza', async () => {
     const p = await proyecto();
     const { c } = montar({ proyectos: [p] });
-    await expect(c.accionCompose('docker', 'p1', 'borrar' as never, true)).rejects.toMatchObject({
+    await expect(
+      c.accionCompose('docker', 'p1', 'borrar' as never, true, await huellaDe(c)),
+    ).rejects.toMatchObject({
       codigo: 'contenedores.argumento_invalido',
     });
   });
@@ -521,7 +592,9 @@ describe('compose por proyecto', () => {
           ? { codigo: 1, stderr: 'port is already allocated' }
           : undefined,
     });
-    await expect(c.accionCompose('docker', 'p1', 'levantar', true)).rejects.toMatchObject({
+    await expect(
+      c.accionCompose('docker', 'p1', 'levantar', true, await huellaDe(c)),
+    ).rejects.toMatchObject({
       codigo: 'contenedores.accion_fallo',
     });
   });
@@ -538,8 +611,10 @@ describe('compose por proyecto', () => {
     it('antes de up y de down pregunta por `config --format json` con el mismo destino y plazo', async () => {
       const p = await proyecto();
       const { c, llamadas } = montar({ proyectos: [p] });
-      await c.accionCompose('docker', 'p1', 'levantar', true);
-      await c.accionCompose('docker', 'p1', 'bajar', true);
+      const huella = await huellaDe(c);
+      llamadas.length = 0;
+      await c.accionCompose('docker', 'p1', 'levantar', true, huella);
+      await c.accionCompose('docker', 'p1', 'bajar', true, huella);
       const orden = llamadas
         .filter((l) => esCompose(sinPrefijo(l)))
         .map((l) => sinPrefijo(l).slice(sinPrefijo(l).indexOf('-p') + 2));
@@ -559,7 +634,9 @@ describe('compose por proyecto', () => {
       const p = await proyecto();
       const { c, llamadas } = montar({ proyectos: [p], config: CON_PROVEEDOR });
       for (const a of ['levantar', 'bajar'] as const) {
-        await expect(c.accionCompose('docker', 'p1', a, true)).rejects.toMatchObject({
+        await expect(
+          c.accionCompose('docker', 'p1', a, true, await huellaDe(c)),
+        ).rejects.toMatchObject({
           codigo: 'contenedores.compose_proveedor',
         });
       }
@@ -578,7 +655,9 @@ describe('compose por proyecto', () => {
           proyectos: [p],
           responder: (a) => (esCompose(a) && a.includes('config') ? r : undefined),
         });
-        await expect(c.accionCompose('docker', 'p1', 'levantar', true)).rejects.toMatchObject({
+        await expect(
+          c.accionCompose('docker', 'p1', 'levantar', true, 'a'.repeat(64)),
+        ).rejects.toMatchObject({
           codigo: 'contenedores.accion_fallo',
         });
         expect(llamadas.some(haceCambios)).toBe(false);

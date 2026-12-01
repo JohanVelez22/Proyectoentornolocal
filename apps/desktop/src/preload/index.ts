@@ -429,8 +429,8 @@ const api: ApiEntorno = {
       invocar('contenedores.quitarImagen', motor, imagen, confirmacion),
     composeProyectos: () => invocar('contenedores.composeProyectos'),
     composeEstado: (motor, proyecto) => invocar('contenedores.composeEstado', motor, proyecto),
-    composeAccion: (motor, proyecto, accion, confirmacion) =>
-      invocar('contenedores.composeAccion', motor, proyecto, accion, confirmacion),
+    composeAccion: (motor, proyecto, accion, confirmacion, huella) =>
+      invocar('contenedores.composeAccion', motor, proyecto, accion, confirmacion, huella),
     composeSeguir: (motor, proyecto) => invocar('contenedores.composeSeguir', motor, proyecto),
     composeDejar: (motor, proyecto) => invocar('contenedores.composeDejar', motor, proyecto),
   },

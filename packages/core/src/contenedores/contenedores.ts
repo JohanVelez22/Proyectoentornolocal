@@ -7,8 +7,10 @@ import {
   ACCIONES_COMPOSE,
   buscarArchivoCompose,
   interpretarConfigCompose,
+  huellaCompose,
   mismaCarpetaCompose,
   nombreProyectoCompose,
+  RE_HUELLA_COMPOSE,
   validarNombreProyectoCompose,
   type AccionCompose,
   type AvisoCompose,
@@ -120,6 +122,11 @@ export interface EstadoCompose {
   archivo: string;
   carpeta: string;
   avisos: AvisoCompose[];
+  /**
+   * Huella (sha256) del archivo y de la lista de avisos tal como se ven aquí; la confirmación la
+   * devuelve y se compara antes de ejecutar. Vacía si no se pudo leer el archivo.
+   */
+  huella: string;
   /** Algún servicio declara `provider`: no se levanta ni se baja (ejecutaría un programa del proyecto). */
   proveedor: boolean;
   /** ¿Responde `compose version`? Si no, falta el complemento (Docker) o un proveedor (Podman). */
@@ -814,6 +821,7 @@ export class Contenedores {
     carpeta: string;
     archivo: string;
     nombre: string;
+    sha256: string;
   }> {
     if (typeof proyectoCrudo !== 'string' || !RE_ID_PROYECTO.test(proyectoCrudo)) {
       throw new ErrorWolf('contenedores.argumento_invalido', 'Proyecto no válido.', {
@@ -832,6 +840,7 @@ export class Contenedores {
       id: p.id,
       carpeta: f.carpeta,
       archivo: f.archivo,
+      sha256: f.sha256,
       nombre: validarNombreProyectoCompose(nombreProyectoCompose(f.carpeta)),
     };
   }
@@ -885,6 +894,7 @@ export class Contenedores {
       archivo: r.archivo,
       carpeta: r.carpeta,
       avisos: [],
+      huella: '',
       proveedor: false,
       composeDisponible: await this.composeDisponible(inv),
       servicios: [],
@@ -895,6 +905,7 @@ export class Contenedores {
     if ('error' in cfg) return { ...base, error: cfg.error };
     base.proveedor = cfg.revision.proveedores.length > 0;
     base.avisos = cfg.revision.avisos;
+    base.huella = huellaCompose(r.sha256, cfg.revision.avisos);
     const delProyecto = (await this.lista(motor)).filter(
       (c) => c.proyectoCompose === r.nombre && mismaCarpetaCompose(c.carpetaCompose, r.carpeta),
     );
@@ -920,6 +931,7 @@ export class Contenedores {
     proyecto: string,
     accion: AccionCompose,
     confirmado: true,
+    huella: string,
   ): Promise<void> {
     const motor = exigirMotor(motorCrudo);
     if (!ACCIONES_COMPOSE.includes(accion)) {
@@ -929,6 +941,11 @@ export class Contenedores {
     }
     if (confirmado !== true) {
       throw new ErrorWolf('contenedores.sin_confirmar', 'Falta confirmar la acción.');
+    }
+    if (typeof huella !== 'string' || !RE_HUELLA_COMPOSE.test(huella)) {
+      throw new ErrorWolf('contenedores.argumento_invalido', 'Huella no válida.', {
+        campo: 'huella',
+      });
     }
     const r = await this.resolverCompose(proyecto);
     const inv = await this.invocacion(motor);
@@ -951,6 +968,13 @@ export class Contenedores {
       throw new ErrorWolf(
         'contenedores.compose_proveedor',
         'El archivo declara un proveedor (provider) que ejecutaría un programa en este equipo.',
+      );
+    }
+    // Lo que se va a ejecutar tiene que ser lo que el usuario vio al confirmar.
+    if (huellaCompose(r.sha256, cfg.revision.avisos) !== huella) {
+      throw new ErrorWolf(
+        'asistentes.vista_desfasada',
+        'El archivo cambió después de mostrarse. Revíselo de nuevo.',
       );
     }
     // Un proyecto con ese nombre levantado desde otra carpeta no se toca: no es de este archivo.

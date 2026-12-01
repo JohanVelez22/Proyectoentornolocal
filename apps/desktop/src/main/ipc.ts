@@ -9,6 +9,7 @@ import {
   NOMBRE_LABORATORIO,
   ACCIONES_CONTENEDOR,
   ACCIONES_COMPOSE,
+  RE_HUELLA_COMPOSE,
   esIdImagen,
   esMotorContenedores,
   esReferenciaImagen,
@@ -606,6 +607,14 @@ const RE_PROYECTO_COMPOSE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/;
 function proyectoCompose(v: unknown): string {
   if (typeof v !== 'string' || !RE_PROYECTO_COMPOSE.test(v)) {
     throw new Error('Argumento no válido: proyecto');
+  }
+  return v;
+}
+
+/** Huella (sha256 en hexadecimal) del estado de compose que vio el usuario. */
+function huellaCompose(v: unknown): string {
+  if (typeof v !== 'string' || !RE_HUELLA_COMPOSE.test(v)) {
+    throw new Error('Argumento no válido: huella');
   }
   return v;
 }
@@ -3206,11 +3215,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'contenedores.composeProyectos': (n) => n.contenedores.proyectosCompose(),
   'contenedores.composeEstado': (n, _s, motor, proyecto) =>
     n.contenedores.estadoCompose(motorContenedores(motor), proyectoCompose(proyecto)),
-  'contenedores.composeAccion': async (n, _s, motor, proyecto, accion, confirmacion) => {
+  'contenedores.composeAccion': async (n, _s, motor, proyecto, accion, confirmacion, huella) => {
     const m = motorContenedores(motor);
     const p = proyectoCompose(proyecto);
     const a = accionCompose(accion);
-    await n.contenedores.accionCompose(m, p, a, exigirConfirmacionContenedor(confirmacion));
+    const conf = exigirConfirmacionContenedor(confirmacion);
+    await n.contenedores.accionCompose(m, p, a, conf, huellaCompose(huella));
   },
   'contenedores.composeSeguir': (n, s, motor, proyecto) =>
     s.contenedores.seguir(n, s.emisor, motorContenedores(motor), proyectoCompose(proyecto), true),

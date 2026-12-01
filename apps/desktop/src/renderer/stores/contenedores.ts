@@ -178,11 +178,12 @@ export const useContenedores = defineStore('contenedores', () => {
     proyecto: string,
     accion: AccionCompose,
     confirmacion: true,
+    huella: string,
   ): Promise<void> {
     const m = motor.value;
     if (!m) return;
     try {
-      await api().contenedores.composeAccion(m, proyecto, accion, confirmacion);
+      await api().contenedores.composeAccion(m, proyecto, accion, confirmacion, huella);
     } finally {
       await refrescar().catch(() => undefined);
       await cargarEstadoCompose(proyecto).catch(() => undefined);

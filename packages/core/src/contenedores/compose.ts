@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { lstat, realpath } from 'node:fs/promises';
+import { lstat, readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
 
@@ -38,6 +38,8 @@ export interface ArchivoCompose {
   archivo: string;
   /** Carpeta del proyecto (la real). */
   carpeta: string;
+  /** sha256 (hex) del contenido del archivo. */
+  sha256: string;
 }
 
 export function validarNombreProyectoCompose(v: unknown): string {
@@ -77,6 +79,19 @@ export function nombreProyectoCompose(carpetaReal: string): string {
 export function mismaCarpetaCompose(etiqueta: string | null, carpeta: string): boolean {
   if (etiqueta === null || etiqueta === '') return false;
   return path.relative(path.resolve(etiqueta), path.resolve(carpeta)) === '';
+}
+
+/** Forma de una huella: sha256 en hexadecimal. */
+export const RE_HUELLA_COMPOSE = /^[0-9a-f]{64}$/;
+
+/**
+ * Huella de lo que ve el usuario al confirmar: el archivo (su sha256) y la lista de avisos. Si algo de
+ * eso cambia entre que se mostró y que se confirma, la vista está desfasada.
+ */
+export function huellaCompose(sha256Archivo: string, avisos: readonly string[]): string {
+  return createHash('sha256')
+    .update(sha256Archivo + '|' + avisos.join(','))
+    .digest('hex');
 }
 
 /** ¿Está `hijo` dentro de `padre` (ambas rutas reales)? */
@@ -119,5 +134,7 @@ export async function buscarArchivoCompose(carpeta: string): Promise<ArchivoComp
 async function leerCompose(archivo: string, carpeta: string): Promise<ArchivoCompose | null> {
   const st = await lstat(archivo);
   if (!st.isFile() || st.size > MAX_BYTES_COMPOSE) return null;
-  return { archivo, carpeta };
+  const contenido = await readFile(archivo);
+  if (contenido.length > MAX_BYTES_COMPOSE) return null;
+  return { archivo, carpeta, sha256: createHash('sha256').update(contenido).digest('hex') };
 }

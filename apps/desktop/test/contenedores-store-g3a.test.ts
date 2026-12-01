@@ -59,6 +59,8 @@ const ESTADO: EstadoCompose = {
   archivo: PROY.archivo,
   carpeta: PROY.carpeta,
   avisos: [],
+  huella: 'cd34'.repeat(16),
+  proveedor: false,
   composeDisponible: true,
   servicios: [{ nombre: 'web', estado: 'corriendo', enMarcha: 1, total: 1 }],
   error: null,
@@ -159,8 +161,14 @@ describe('store de contenedores (G3a)', () => {
     await t.cargarCompose();
     expect(t.proyectosCompose).toEqual([PROY]);
     expect(t.estadosCompose['tienda']).toEqual(ESTADO);
-    await t.accionCompose('tienda', 'levantar', true);
-    expect(contenedores.composeAccion).toHaveBeenCalledWith('docker', 'tienda', 'levantar', true);
+    await t.accionCompose('tienda', 'levantar', true, ESTADO.huella);
+    expect(contenedores.composeAccion).toHaveBeenCalledWith(
+      'docker',
+      'tienda',
+      'levantar',
+      true,
+      ESTADO.huella,
+    );
     expect(contenedores.composeEstado).toHaveBeenCalledTimes(2);
     await t.salir();
   });
@@ -170,7 +178,9 @@ describe('store de contenedores (G3a)', () => {
     contenedores.composeAccion.mockRejectedValue(new Error('puerto ocupado'));
     const t = useContenedores();
     await t.entrar(documentoFalso());
-    await expect(t.accionCompose('tienda', 'levantar', true)).rejects.toThrow('puerto ocupado');
+    await expect(t.accionCompose('tienda', 'levantar', true, ESTADO.huella)).rejects.toThrow(
+      'puerto ocupado',
+    );
     expect(contenedores.composeEstado).toHaveBeenCalledTimes(1);
     await t.salir();
   });

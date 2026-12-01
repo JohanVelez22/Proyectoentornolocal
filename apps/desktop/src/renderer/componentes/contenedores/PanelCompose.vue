@@ -2,7 +2,12 @@
 import { Apps, ArrowDown, ArrowUp, DocumentText } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NModal, NTag } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
-import type { AccionCompose, EstadoCompose, ProyectoCompose } from '../../../shared/api';
+import type {
+  AccionCompose,
+  AvisoCompose,
+  EstadoCompose,
+  ProyectoCompose,
+} from '../../../shared/api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { useContenedores } from '../../stores/contenedores';
@@ -19,7 +24,17 @@ const tienda = useContenedores();
 const { ejecutar, ocupado } = useAccion();
 
 const NOMBRES = { docker: 'Docker', podman: 'Podman' } as const;
-const pedido = ref<{ p: ProyectoCompose; a: AccionCompose } | null>(null);
+/**
+ * Lo que el usuario ve en el diálogo: el estado (huella y avisos) tal como estaba al pulsar el botón.
+ * Al confirmar se devuelve esa huella: si el archivo o los avisos cambiaron entre tanto, el núcleo
+ * lo rechaza como vista desfasada.
+ */
+const pedido = ref<{
+  p: ProyectoCompose;
+  a: AccionCompose;
+  huella: string;
+  avisos: AvisoCompose[];
+} | null>(null);
 
 onMounted(() => void ejecutar('compose', () => tienda.cargarCompose()));
 
@@ -44,7 +59,7 @@ const AVISOS = {
 const avisosPedido = computed(() => {
   const p = pedido.value;
   if (!p || p.a !== 'levantar') return [];
-  return (estadoDe(p.p)?.avisos ?? []).map((a) => AVISOS[a]);
+  return p.avisos.map((a) => AVISOS[a]);
 });
 
 const TIPO_SERVICIO = { corriendo: 'success', detenido: 'default', sin_crear: 'info' } as const;
@@ -64,12 +79,19 @@ function hayContenedores(p: ProyectoCompose): boolean {
   return (estadoDe(p)?.servicios ?? []).some((s) => s.total > 0);
 }
 
+/** Abre el diálogo con lo que hay cargado; sin estado (ni huella) no se puede pedir nada. */
+function pedir(p: ProyectoCompose, a: AccionCompose): void {
+  const e = estadoDe(p);
+  if (!e || !listo(p)) return;
+  pedido.value = { p, a, huella: e.huella, avisos: e.avisos };
+}
+
 /** Única vía a levantar o bajar: el botón Confirmar del diálogo pasa `true`. */
 function confirmar(): void {
   const x = pedido.value;
   if (!x) return;
   pedido.value = null;
-  void ejecutar(`compose-${x.p.id}`, () => tienda.accionCompose(x.p.id, x.a, true), {
+  void ejecutar(`compose-${x.p.id}`, () => tienda.accionCompose(x.p.id, x.a, true, x.huella), {
     exito: x.a === 'levantar' ? tc.hechoLevantar(x.p.nombre) : tc.hechoBajar(x.p.nombre),
   });
 }
@@ -105,7 +127,7 @@ function registros(p: ProyectoCompose): void {
             type="primary"
             :disabled="!listo(p)"
             :loading="ocupado(`compose-${p.id}`)"
-            @click="pedido = { p, a: 'levantar' }"
+            @click="pedir(p, 'levantar')"
           >
             <template #icon
               ><NIcon><ArrowUp /></NIcon
@@ -116,7 +138,7 @@ function registros(p: ProyectoCompose): void {
             size="small"
             :disabled="!listo(p) || !hayContenedores(p)"
             :loading="ocupado(`compose-${p.id}`)"
-            @click="pedido = { p, a: 'bajar' }"
+            @click="pedir(p, 'bajar')"
           >
             <template #icon
               ><NIcon><ArrowDown /></NIcon

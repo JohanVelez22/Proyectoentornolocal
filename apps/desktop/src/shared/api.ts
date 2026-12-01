@@ -420,6 +420,7 @@ export type {
   ProgresoVelocidad,
   AccionCompose,
   AccionContenedor,
+  AvisoCompose,
   Contenedor,
   EstadoCompose,
   EstadoMotor,
@@ -2729,12 +2730,16 @@ export interface ApiEntorno {
     /** Proyectos de WolfCore con compose.yaml o docker-compose.yml en su carpeta. */
     composeProyectos(): Promise<ProyectoCompose[]>;
     composeEstado(motor: MotorContenedores, proyecto: string): Promise<EstadoCompose>;
-    /** `up -d` o `down` (sin -v); exige `confirmacion: true`. */
+    /**
+     * `up -d` o `down` (sin -v); exige `confirmacion: true` y la `huella` del estado que vio el
+     * usuario (si el archivo o los avisos cambiaron, falla con vista desfasada).
+     */
     composeAccion(
       motor: MotorContenedores,
       proyecto: string,
       accion: AccionCompose,
       confirmacion: true,
+      huella: string,
     ): Promise<void>;
     /** Registros del proyecto (`contenedor:lineas` con `compose: true`) hasta `composeDejar`. */
     composeSeguir(motor: MotorContenedores, proyecto: string): Promise<void>;
