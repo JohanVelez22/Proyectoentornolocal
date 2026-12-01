@@ -539,6 +539,16 @@ export const itExtra: TextosParciales = {
       'bd.lentas_entrada_no_existe': 'Quella query non è più nel log. La legga di nuovo.',
       'bd.lentas_fallo':
         'Non è stato possibile leggere o modificare il log delle query lente. Controlli che il server sia in esecuzione.',
+      'bd.registro_confirmar':
+        'Il registro delle query riguarda tutto il server: va confermato. Non è stato cambiato nulla.',
+      'bd.registro_motor_no_soportado':
+        'Il registro delle query è per MySQL, MariaDB e PostgreSQL.',
+      'bd.registro_no_gestionada':
+        'Si può usare solo su un server gestito da WolfCore Dev: su uno esterno cambierebbe la configurazione di un altro programma.',
+      'bd.registro_minutos_invalidos':
+        'Lo spegnimento automatico deve essere tra {min} e {max} minuti.',
+      'bd.registro_fallo':
+        'Impossibile leggere o cambiare il registro delle query. Controlla che il server sia acceso.',
       'bd.esquema_base_no_existe': 'Il database non esiste su quel server.',
       'bd.esquema_motor_no_soportado':
         'Il visualizzatore dello schema è per MySQL, MariaDB e PostgreSQL.',

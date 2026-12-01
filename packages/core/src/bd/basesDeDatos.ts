@@ -668,6 +668,84 @@ export class BasesDeDatos {
     });
   }
 
+  /**
+   * Registro de TODAS las consultas (G3b): en MySQL/MariaDB, `general_log` a archivo; en
+   * PostgreSQL, `log_statement = 'all'` con su duración. Cambio GLOBAL: quien llama ya exigió la
+   * confirmación y comprobó que la instancia es de WolfCore.
+   */
+  async registroEstado(objetivo: ObjetivoBd): Promise<{ activo: boolean }> {
+    const motor = motorDe(objetivo);
+    if (motor === 'mongodb') {
+      throw new ErrorWolf(
+        'bd.registro_motor_no_soportado',
+        'El registro de consultas es para MySQL, MariaDB y PostgreSQL.',
+      );
+    }
+    if (motor === 'postgresql') {
+      const f = await this.conPostgres(
+        (c) =>
+          c.consultar("SELECT setting FROM pg_catalog.pg_settings WHERE name = 'log_statement'"),
+        objetivo,
+      );
+      return { activo: String(f[0]?.['setting'] ?? 'none') === 'all' };
+    }
+    const f = await this.conMysql(objetivo, (c) =>
+      c.consultar('SELECT @@GLOBAL.general_log AS activo'),
+    );
+    return { activo: Number(f[0]?.['activo']) === 1 };
+  }
+
+  /** `archivo` (solo MySQL/MariaDB) sale de la carpeta de registros, nunca de texto del usuario. */
+  async registroAplicar(
+    objetivo: ObjetivoBd,
+    a: { activo: boolean; archivo: string },
+  ): Promise<void> {
+    const motor = motorDe(objetivo);
+    if (motor === 'mongodb') {
+      throw new ErrorWolf(
+        'bd.registro_motor_no_soportado',
+        'El registro de consultas es para MySQL, MariaDB y PostgreSQL.',
+      );
+    }
+    if (motor === 'postgresql') {
+      await this.conPostgres(async (c) => {
+        // ALTER SYSTEM no admite parámetros: todo son constantes.
+        if (a.activo) {
+          await c.consultar("ALTER SYSTEM SET log_statement = 'all'");
+          await c.consultar('ALTER SYSTEM SET log_duration = on');
+          await c.consultar("ALTER SYSTEM SET log_line_prefix = '%m [%p] db=%d '");
+          await c.consultar("ALTER SYSTEM SET lc_messages = 'C'");
+        } else {
+          await c.consultar('ALTER SYSTEM RESET log_statement');
+          await c.consultar('ALTER SYSTEM RESET log_duration');
+          // El prefijo y el idioma los usa también Consultas lentas: solo se quitan si está apagada.
+          const f = await c.consultar(
+            "SELECT setting FROM pg_catalog.pg_settings WHERE name = 'log_min_duration_statement'",
+          );
+          if (Number(f[0]?.['setting'] ?? -1) < 0) {
+            await c.consultar('ALTER SYSTEM RESET log_line_prefix');
+            await c.consultar('ALTER SYSTEM RESET lc_messages');
+          }
+        }
+        await c.consultar('SELECT pg_catalog.pg_reload_conf()');
+      }, objetivo);
+      return;
+    }
+    await this.conMysql(objetivo, async (c) => {
+      if (a.activo) {
+        await c.consultar('SET GLOBAL general_log = 0');
+        await c.consultar('SET GLOBAL general_log_file = ?', [a.archivo.replaceAll('\\', '/')]);
+        // FILE y, si ya estaba, TABLE: el slow log de Consultas lentas también escribe a archivo.
+        await c.consultar(
+          "SET GLOBAL log_output = IF(FIND_IN_SET('TABLE', @@GLOBAL.log_output), 'FILE,TABLE', 'FILE')",
+        );
+        await c.consultar('SET GLOBAL general_log = 1');
+      } else {
+        await c.consultar('SET GLOBAL general_log = 0');
+      }
+    });
+  }
+
   /** Borra los usuarios y roles temporales vencidos de un servidor encendido. */
   async limpiarTemporales(objetivo: ObjetivoBd): Promise<number> {
     const motor = motorDe(objetivo);

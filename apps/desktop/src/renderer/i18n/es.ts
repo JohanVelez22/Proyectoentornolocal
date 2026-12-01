@@ -840,6 +840,16 @@ export const es = {
       'bd.lentas_entrada_no_existe': 'Esa consulta ya no está en el registro. Vuelva a leerlo.',
       'bd.lentas_fallo':
         'No se pudo leer o cambiar el registro de consultas lentas. Compruebe que el servidor está encendido.',
+      'bd.registro_confirmar':
+        'El registro de consultas afecta a todo el servidor: hay que confirmarlo. No se cambió nada.',
+      'bd.registro_motor_no_soportado':
+        'El registro de consultas es para MySQL, MariaDB y PostgreSQL.',
+      'bd.registro_no_gestionada':
+        'Solo se puede usar en un servidor gestionado por WolfCore Dev: en uno externo cambiaría la configuración de otro programa.',
+      'bd.registro_minutos_invalidos':
+        'El apagado automático debe estar entre {min} y {max} minutos.',
+      'bd.registro_fallo':
+        'No se pudo leer o cambiar el registro de consultas. Compruebe que el servidor está encendido.',
       'bd.esquema_base_no_existe': 'La base no existe en ese servidor.',
       'bd.esquema_motor_no_soportado': 'El visor de esquema es para MySQL, MariaDB y PostgreSQL.',
       'bd.esquema_lectura_fallo':

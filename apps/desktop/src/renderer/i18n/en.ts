@@ -828,6 +828,15 @@ export const en: Textos = {
       'bd.lentas_entrada_no_existe': 'That query is no longer in the log. Read it again.',
       'bd.lentas_fallo':
         'The slow query log could not be read or changed. Check that the server is running.',
+      'bd.registro_confirmar':
+        'The query log affects the whole server: it must be confirmed. Nothing was changed.',
+      'bd.registro_motor_no_soportado': 'The query log is for MySQL, MariaDB and PostgreSQL.',
+      'bd.registro_no_gestionada':
+        'It can only be used on a server managed by WolfCore Dev: on an external one it would change another program’s settings.',
+      'bd.registro_minutos_invalidos':
+        'The automatic shutdown must be between {min} and {max} minutes.',
+      'bd.registro_fallo':
+        'Could not read or change the query log. Check that the server is running.',
       'bd.esquema_base_no_existe': 'The database does not exist on that server.',
       'bd.esquema_motor_no_soportado': 'The schema viewer is for MySQL, MariaDB and PostgreSQL.',
       'bd.esquema_lectura_fallo':

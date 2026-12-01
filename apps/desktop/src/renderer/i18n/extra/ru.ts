@@ -534,6 +534,14 @@ export const ruExtra: TextosParciales = {
       'bd.lentas_entrada_no_existe': 'Этого запроса больше нет в журнале. Прочитайте его снова.',
       'bd.lentas_fallo':
         'Не удалось прочитать или изменить журнал медленных запросов. Проверьте, что сервер запущен.',
+      'bd.registro_confirmar':
+        'Журнал запросов влияет на весь сервер: это нужно подтвердить. Ничего не изменено.',
+      'bd.registro_motor_no_soportado': 'Журнал запросов доступен для MySQL, MariaDB и PostgreSQL.',
+      'bd.registro_no_gestionada':
+        'Доступно только для сервера под управлением WolfCore Dev: на внешнем это изменило бы настройки другой программы.',
+      'bd.registro_minutos_invalidos': 'Автоотключение должно быть от {min} до {max} минут.',
+      'bd.registro_fallo':
+        'Не удалось прочитать или изменить журнал запросов. Проверьте, что сервер запущен.',
       'bd.esquema_base_no_existe': 'Такой базы данных нет на этом сервере.',
       'bd.esquema_motor_no_soportado':
         'Просмотр схемы предназначен для MySQL, MariaDB и PostgreSQL.',

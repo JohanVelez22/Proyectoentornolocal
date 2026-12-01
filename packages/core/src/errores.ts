@@ -599,6 +599,12 @@ export const PARAMETROS_ERROR = {
   'bd.lentas_literal_no_permitido': [],
   'bd.lentas_entrada_no_existe': [],
   'bd.lentas_fallo': [],
+  // registro de todas las consultas (G3b)
+  'bd.registro_confirmar': [],
+  'bd.registro_motor_no_soportado': [],
+  'bd.registro_no_gestionada': [],
+  'bd.registro_minutos_invalidos': ['min', 'max'],
+  'bd.registro_fallo': [],
   'bd.esquema_base_no_existe': [],
   'bd.esquema_motor_no_soportado': [],
   'bd.esquema_lectura_fallo': [],

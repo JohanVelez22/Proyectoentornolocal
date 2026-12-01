@@ -532,6 +532,14 @@ export const ukExtra: TextosParciales = {
       'bd.lentas_entrada_no_existe': 'Цього запиту вже немає в журналі. Прочитайте його знову.',
       'bd.lentas_fallo':
         'Не вдалося прочитати чи змінити журнал повільних запитів. Перевірте, що сервер запущено.',
+      'bd.registro_confirmar':
+        'Журнал запитів впливає на весь сервер: це треба підтвердити. Нічого не змінено.',
+      'bd.registro_motor_no_soportado': 'Журнал запитів доступний для MySQL, MariaDB і PostgreSQL.',
+      'bd.registro_no_gestionada':
+        'Доступно лише для сервера під керуванням WolfCore Dev: на зовнішньому це змінило б налаштування іншої програми.',
+      'bd.registro_minutos_invalidos': 'Автовимкнення має бути від {min} до {max} хвилин.',
+      'bd.registro_fallo':
+        'Не вдалося прочитати чи змінити журнал запитів. Перевірте, що сервер запущено.',
       'bd.esquema_base_no_existe': 'Такої бази даних немає на цьому сервері.',
       'bd.esquema_motor_no_soportado':
         'Перегляд схеми призначений для MySQL, MariaDB і PostgreSQL.',

@@ -839,6 +839,16 @@ export const pt: Textos = {
       'bd.lentas_entrada_no_existe': 'Essa consulta não está mais no registro. Leia-o novamente.',
       'bd.lentas_fallo':
         'Não foi possível ler ou alterar o registro de consultas lentas. Verifique se o servidor está ligado.',
+      'bd.registro_confirmar':
+        'O registro de consultas afeta todo o servidor: é preciso confirmar. Nada foi alterado.',
+      'bd.registro_motor_no_soportado':
+        'O registro de consultas é para MySQL, MariaDB e PostgreSQL.',
+      'bd.registro_no_gestionada':
+        'Só pode ser usado em um servidor gerenciado pelo WolfCore Dev: em um externo, mudaria a configuração de outro programa.',
+      'bd.registro_minutos_invalidos':
+        'O desligamento automático deve ficar entre {min} e {max} minutos.',
+      'bd.registro_fallo':
+        'Não foi possível ler ou alterar o registro de consultas. Verifique se o servidor está ligado.',
       'bd.esquema_base_no_existe': 'O banco não existe nesse servidor.',
       'bd.esquema_motor_no_soportado': 'O visor de esquema é para MySQL, MariaDB e PostgreSQL.',
       'bd.esquema_lectura_fallo':

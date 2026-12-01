@@ -370,6 +370,7 @@ import { leerHuellaWordpress } from './proyectos/pasos/descargarPlantilla';
 import { generadorPorTipo, Plantillas } from './proyectos/plantillas';
 import { AuditoriaClaves } from './bd/auditoriaClaves';
 import { ConsultasLentas } from './bd/consultasLentas/consultasLentas';
+import { RegistroSql } from './bd/registroSql/registroSql';
 import type { EsquemaBase } from './bd/esquema';
 import { baseDeDatosReales, baseDeSitio } from './bd/auditoriaClaves/datosReales';
 import { Instantaneas } from './bd/instantaneas';
@@ -767,6 +768,7 @@ interface ModulosNucleo {
   /** Auditoría de contraseñas de las bases propias (D20). */
   auditoriaClaves: AuditoriaClaves;
   consultasLentas: ConsultasLentas;
+  registroSql: RegistroSql;
   /** Una operación a la vez por base: instantáneas, restaurar, importar y borrar. */
   cerrojoBases: CerrojoBases;
 }
@@ -1026,6 +1028,8 @@ export class Nucleo {
   /** Auditoría de contraseñas: revisar hashes y restablecer una contraseña con copia (D20). */
   readonly auditoriaClaves: AuditoriaClaves;
   readonly consultasLentas: ConsultasLentas;
+  /** Registro de todas las consultas de una instancia propia (G3b): se apaga solo. */
+  readonly registroSql: RegistroSql;
   private readonly cerrojoBases: CerrojoBases;
   /** Gestor de `.env` de los proyectos: secretos enmascarados, diff, copia y escritura atómica. */
   readonly env: GestorEnv;
@@ -1148,6 +1152,7 @@ export class Nucleo {
     this.instantaneas = m.instantaneas;
     this.auditoriaClaves = m.auditoriaClaves;
     this.consultasLentas = m.consultasLentas;
+    this.registroSql = m.registroSql;
     this.cerrojoBases = m.cerrojoBases;
     this.env = new GestorEnv({
       sitio: async (id) => (await this.sitios.listar()).find((x) => x.id === id),
@@ -1629,6 +1634,14 @@ export class Nucleo {
       estadoBase: (objetivo, base) => bd.estadoBase(objetivo, base),
       restringir: (ruta) => plat.restringirAlUsuario(ruta),
     });
+    const registroSql = new RegistroSql({
+      rutas,
+      bd,
+      ubicacion: (o) => servicios.datos.ubicacionInstancia(o),
+      esDatosReales: (instancia, base) =>
+        baseDeDatosReales({ sitios: () => sitios.listar(), baseDe: baseDeSitio }, instancia, base),
+      restringir: (ruta, opc) => plat.restringirAlUsuario(ruta, opc),
+    });
     const consultasLentas = new ConsultasLentas({
       rutas,
       bd,
@@ -1920,6 +1933,7 @@ export class Nucleo {
       instantaneas,
       auditoriaClaves,
       consultasLentas,
+      registroSql,
       cerrojoBases,
       editorVhost,
       ...(o.lanzarEditor ? { lanzarEditor: o.lanzarEditor } : {}),
@@ -6838,6 +6852,8 @@ export class Nucleo {
     await this.compartirServ?.cerrar().catch(() => undefined);
     // El inspector de peticiones (y su túnel) tampoco sobrevive a la app (G3b).
     await this.inspectorServ?.cerrar().catch(() => undefined);
+    // El registro de todas las consultas lleva SQL con valores: no se queda encendido (G3b).
+    await this.registroSql.apagarTodo().catch(() => undefined);
     // Un UAC abierto no debe sobrevivir a la app: se corta la PowerShell que lo espera.
     this.hosts.cancelarElevacion();
     if (this.temporizador) clearInterval(this.temporizador);

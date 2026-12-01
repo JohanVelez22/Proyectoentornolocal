@@ -94,6 +94,18 @@ export type {
   ConsultasLentasLeidas,
   EstadoConsultasLentas,
 } from './bd/consultasLentas/consultasLentas';
+export {
+  RegistroSql,
+  MINUTOS_REGISTRO_DEFECTO,
+  MINUTOS_REGISTRO_MAX,
+  MINUTOS_REGISTRO_MIN,
+  MAX_BYTES_REGISTRO_SQL,
+  type ConsultaRegistrada,
+  type EstadoRegistroSql,
+  type FinRegistroSql,
+  type LecturaRegistroSql,
+} from './bd/registroSql/registroSql';
+export { TIPOS_SENTENCIA, type TipoSentencia } from './bd/registroSql/parseo';
 export type {
   EsquemaBase,
   TablaEsquema,

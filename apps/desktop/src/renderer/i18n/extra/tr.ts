@@ -513,6 +513,15 @@ export const trExtra: TextosParciales = {
       'bd.lentas_entrada_no_existe': 'Bu sorgu artık günlükte yok. Yeniden okuyun.',
       'bd.lentas_fallo':
         'Yavaş sorgu günlüğü okunamadı veya değiştirilemedi. Sunucunun çalıştığını kontrol edin.',
+      'bd.registro_confirmar':
+        'Sorgu günlüğü tüm sunucuyu etkiler: onaylanması gerekir. Hiçbir şey değiştirilmedi.',
+      'bd.registro_motor_no_soportado': 'Sorgu günlüğü MySQL, MariaDB ve PostgreSQL içindir.',
+      'bd.registro_no_gestionada':
+        'Yalnızca WolfCore Dev tarafından yönetilen bir sunucuda kullanılabilir: harici bir sunucuda başka bir programın ayarlarını değiştirirdi.',
+      'bd.registro_minutos_invalidos':
+        'Otomatik kapanma {min} ile {max} dakika arasında olmalıdır.',
+      'bd.registro_fallo':
+        'Sorgu günlüğü okunamadı veya değiştirilemedi. Sunucunun çalıştığını kontrol edin.',
       'bd.esquema_base_no_existe': 'Veritabanı o sunucuda mevcut değil.',
       'bd.esquema_motor_no_soportado': 'Şema görüntüleyici MySQL, MariaDB ve PostgreSQL içindir.',
       'bd.esquema_lectura_fallo':

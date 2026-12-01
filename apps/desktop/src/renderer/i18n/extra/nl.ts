@@ -546,6 +546,15 @@ export const nlExtra: TextosParciales = {
       'bd.lentas_entrada_no_existe': 'Die query staat niet meer in het logboek. Lees het opnieuw.',
       'bd.lentas_fallo':
         'Het logboek van trage queries kon niet worden gelezen of gewijzigd. Controleer of de server draait.',
+      'bd.registro_confirmar':
+        'Het querylogboek geldt voor de hele server: dit moet worden bevestigd. Er is niets gewijzigd.',
+      'bd.registro_motor_no_soportado': 'Het querylogboek is voor MySQL, MariaDB en PostgreSQL.',
+      'bd.registro_no_gestionada':
+        'Dit kan alleen op een server die WolfCore Dev beheert: op een externe server zou het de instellingen van een ander programma wijzigen.',
+      'bd.registro_minutos_invalidos':
+        'Het automatisch uitschakelen moet tussen {min} en {max} minuten liggen.',
+      'bd.registro_fallo':
+        'Het querylogboek kon niet worden gelezen of gewijzigd. Controleer of de server draait.',
       'bd.esquema_base_no_existe': 'De database bestaat niet op die server.',
       'bd.esquema_motor_no_soportado': 'De schemaweergave is voor MySQL, MariaDB en PostgreSQL.',
       'bd.esquema_lectura_fallo':

@@ -425,6 +425,12 @@ export const zhExtra: TextosParciales = {
         '不会显示带有具体值的 SQL：该数据库含有真实数据，或该查询无法归属到已知数据库。',
       'bd.lentas_entrada_no_existe': '该查询已不在日志中。请重新读取。',
       'bd.lentas_fallo': '无法读取或更改慢查询日志。请确认服务器正在运行。',
+      'bd.registro_confirmar': '查询日志会影响整个服务器：必须确认。未做任何更改。',
+      'bd.registro_motor_no_soportado': '查询日志适用于 MySQL、MariaDB 和 PostgreSQL。',
+      'bd.registro_no_gestionada':
+        '仅可用于由 WolfCore Dev 管理的服务器：在外部服务器上会更改其他程序的配置。',
+      'bd.registro_minutos_invalidos': '自动关闭时间必须在 {min} 到 {max} 分钟之间。',
+      'bd.registro_fallo': '无法读取或更改查询日志。请确认服务器正在运行。',
       'bd.esquema_base_no_existe': '该服务器上不存在此数据库。',
       'bd.esquema_motor_no_soportado': '结构查看器适用于 MySQL、MariaDB 和 PostgreSQL。',
       'bd.esquema_lectura_fallo': '无法读取数据库结构。请确认服务器正在运行。',

@@ -549,6 +549,16 @@ export const plExtra: TextosParciales = {
       'bd.lentas_entrada_no_existe': 'Tego zapytania nie ma już w dzienniku. Odczytaj je ponownie.',
       'bd.lentas_fallo':
         'Nie udało się odczytać ani zmienić dziennika wolnych zapytań. Należy sprawdzić, czy serwer działa.',
+      'bd.registro_confirmar':
+        'Dziennik zapytań dotyczy całego serwera: trzeba to potwierdzić. Niczego nie zmieniono.',
+      'bd.registro_motor_no_soportado':
+        'Dziennik zapytań jest dostępny dla MySQL, MariaDB i PostgreSQL.',
+      'bd.registro_no_gestionada':
+        'Można go używać tylko na serwerze zarządzanym przez WolfCore Dev: na zewnętrznym zmieniłby ustawienia innego programu.',
+      'bd.registro_minutos_invalidos':
+        'Automatyczne wyłączenie musi wynosić od {min} do {max} minut.',
+      'bd.registro_fallo':
+        'Nie udało się odczytać ani zmienić dziennika zapytań. Sprawdź, czy serwer działa.',
       'bd.esquema_base_no_existe': 'Ta baza danych nie istnieje na tym serwerze.',
       'bd.esquema_motor_no_soportado':
         'Podgląd schematu jest przeznaczony dla MySQL, MariaDB i PostgreSQL.',

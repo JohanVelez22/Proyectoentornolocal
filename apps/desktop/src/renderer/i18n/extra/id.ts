@@ -522,6 +522,14 @@ export const idExtra: TextosParciales = {
       'bd.lentas_entrada_no_existe': 'Kueri itu tidak ada lagi di log. Baca ulang.',
       'bd.lentas_fallo':
         'Log kueri lambat tidak dapat dibaca atau diubah. Periksa apakah server berjalan.',
+      'bd.registro_confirmar':
+        'Log kueri memengaruhi seluruh server: harus dikonfirmasi. Tidak ada yang diubah.',
+      'bd.registro_motor_no_soportado': 'Log kueri tersedia untuk MySQL, MariaDB, dan PostgreSQL.',
+      'bd.registro_no_gestionada':
+        'Hanya dapat dipakai pada server yang dikelola WolfCore Dev: pada server eksternal, ini akan mengubah pengaturan program lain.',
+      'bd.registro_minutos_invalidos': 'Mati otomatis harus antara {min} dan {max} menit.',
+      'bd.registro_fallo':
+        'Log kueri tidak dapat dibaca atau diubah. Pastikan server sedang berjalan.',
       'bd.esquema_base_no_existe': 'Basis data itu tidak ada di server tersebut.',
       'bd.esquema_motor_no_soportado':
         'Penampil skema ditujukan untuk MySQL, MariaDB, dan PostgreSQL.',

@@ -478,6 +478,13 @@ export const hiExtra: TextosParciales = {
         'SQL को उसके मानों के साथ नहीं दिखाया जाता: डेटाबेस में वास्तविक डेटा है या क्वेरी को किसी ज्ञात डेटाबेस से नहीं जोड़ा जा सकता।',
       'bd.lentas_entrada_no_existe': 'यह क्वेरी अब लॉग में नहीं है। इसे फिर से पढ़ें।',
       'bd.lentas_fallo': 'धीमी क्वेरी लॉग पढ़ा या बदला नहीं जा सका। जाँचें कि सर्वर चालू है।',
+      'bd.registro_confirmar':
+        'क्वेरी लॉग पूरे सर्वर को प्रभावित करता है: इसकी पुष्टि करनी होगी। कुछ भी नहीं बदला गया।',
+      'bd.registro_motor_no_soportado': 'क्वेरी लॉग MySQL, MariaDB और PostgreSQL के लिए है।',
+      'bd.registro_no_gestionada':
+        'यह केवल WolfCore Dev द्वारा प्रबंधित सर्वर पर उपयोग हो सकता है: बाहरी सर्वर पर यह किसी अन्य प्रोग्राम की सेटिंग बदल देगा।',
+      'bd.registro_minutos_invalidos': 'स्वचालित बंद {min} से {max} मिनट के बीच होना चाहिए।',
+      'bd.registro_fallo': 'क्वेरी लॉग पढ़ा या बदला नहीं जा सका। जाँचें कि सर्वर चालू है।',
       'bd.esquema_base_no_existe': 'यह डेटाबेस उस सर्वर पर मौजूद नहीं है।',
       'bd.esquema_motor_no_soportado': 'स्कीमा व्यूअर MySQL, MariaDB और PostgreSQL के लिए है।',
       'bd.esquema_lectura_fallo': 'डेटाबेस का स्कीमा पढ़ा नहीं जा सका। जाँचें कि सर्वर चालू है।',

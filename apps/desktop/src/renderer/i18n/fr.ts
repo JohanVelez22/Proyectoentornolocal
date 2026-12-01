@@ -881,6 +881,16 @@ export const fr: Textos = {
       'bd.lentas_entrada_no_existe': "Cette requête n'est plus dans le journal. Relisez-le.",
       'bd.lentas_fallo':
         'Impossible de lire ou de modifier le journal des requêtes lentes. Vérifiez que le serveur est démarré.',
+      'bd.registro_confirmar':
+        'Le journal des requêtes concerne tout le serveur : il faut le confirmer. Rien n’a été modifié.',
+      'bd.registro_motor_no_soportado':
+        'Le journal des requêtes est pour MySQL, MariaDB et PostgreSQL.',
+      'bd.registro_no_gestionada':
+        'Il ne peut servir que sur un serveur géré par WolfCore Dev : sur un serveur externe, il modifierait la configuration d’un autre programme.',
+      'bd.registro_minutos_invalidos':
+        'L’arrêt automatique doit être compris entre {min} et {max} minutes.',
+      'bd.registro_fallo':
+        'Impossible de lire ou de modifier le journal des requêtes. Vérifiez que le serveur est démarré.',
       'bd.esquema_base_no_existe': "La base n'existe pas sur ce serveur.",
       'bd.esquema_motor_no_soportado':
         'Le visualiseur de schéma est destiné à MySQL, MariaDB et PostgreSQL.',

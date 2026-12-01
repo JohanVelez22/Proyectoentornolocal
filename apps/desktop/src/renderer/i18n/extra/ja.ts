@@ -532,6 +532,14 @@ export const jaExtra: TextosParciales = {
         'そのクエリはもうログにありません。もう一度読み込んでください。',
       'bd.lentas_fallo':
         'スロークエリログを読み取れないか、変更できませんでした。サーバーが起動していることを確認してください。',
+      'bd.registro_confirmar':
+        'クエリログはサーバー全体に影響するため、確認が必要です。何も変更していません。',
+      'bd.registro_motor_no_soportado': 'クエリログは MySQL、MariaDB、PostgreSQL 用です。',
+      'bd.registro_no_gestionada':
+        'WolfCore Dev が管理するサーバーでのみ使えます。外部のサーバーでは別のプログラムの設定を変えてしまいます。',
+      'bd.registro_minutos_invalidos': '自動停止は {min}〜{max} 分の範囲で指定してください。',
+      'bd.registro_fallo':
+        'クエリログを読み取れないか変更できませんでした。サーバーが起動しているか確認してください。',
       'bd.esquema_base_no_existe': 'そのサーバーにデータベースが存在しません。',
       'bd.esquema_motor_no_soportado': 'スキーマビューアーは MySQL、MariaDB、PostgreSQL 用です。',
       'bd.esquema_lectura_fallo':

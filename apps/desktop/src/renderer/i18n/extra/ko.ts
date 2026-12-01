@@ -517,6 +517,13 @@ export const koExtra: TextosParciales = {
       'bd.lentas_entrada_no_existe': '해당 쿼리가 더 이상 로그에 없습니다. 다시 읽으십시오.',
       'bd.lentas_fallo':
         '느린 쿼리 로그를 읽거나 변경할 수 없습니다. 서버가 실행 중인지 확인하십시오.',
+      'bd.registro_confirmar':
+        '쿼리 로그는 서버 전체에 영향을 주므로 확인이 필요합니다. 아무것도 변경하지 않았습니다.',
+      'bd.registro_motor_no_soportado': '쿼리 로그는 MySQL, MariaDB, PostgreSQL용입니다.',
+      'bd.registro_no_gestionada':
+        'WolfCore Dev가 관리하는 서버에서만 사용할 수 있습니다. 외부 서버에서는 다른 프로그램의 설정을 바꾸게 됩니다.',
+      'bd.registro_minutos_invalidos': '자동 끄기는 {min}분에서 {max}분 사이여야 합니다.',
+      'bd.registro_fallo': '쿼리 로그를 읽거나 변경할 수 없습니다. 서버가 실행 중인지 확인하세요.',
       'bd.esquema_base_no_existe': '해당 서버에 데이터베이스가 없습니다.',
       'bd.esquema_motor_no_soportado': '스키마 뷰어는 MySQL, MariaDB, PostgreSQL용입니다.',
       'bd.esquema_lectura_fallo':
