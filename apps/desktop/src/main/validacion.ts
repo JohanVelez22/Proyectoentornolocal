@@ -1555,6 +1555,22 @@ export function objetivoSql(v: unknown): {
 }
 
 /** Pedido de activar o desactivar las consultas lentas (D45b): el núcleo exige `confirmado === true`. */
+/** Pedido de Bases de datos › Registro de consultas (G3b): solo estas claves. */
+export function pedidoRegistroSql(v: unknown): {
+  activo: boolean;
+  minutos?: number;
+  confirmado: boolean;
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'registro de consultas');
+  soloClaves(o, ['activo', 'minutos', 'confirmado'], 'registro de consultas');
+  const minutos = o['minutos'];
+  return {
+    activo: booleano(o['activo'], 'activo'),
+    ...(minutos === undefined ? {} : { minutos: enteroEn(minutos, 1, 240, 'minutos') }),
+    confirmado: o['confirmado'] === true,
+  };
+}
+
 export function pedidoLentas(v: unknown): {
   activo: boolean;
   segundos?: number;

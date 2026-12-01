@@ -154,6 +154,8 @@ import type {
   ResultadoAuditoria,
   EstadoConsultasLentas,
   ConsultasLentasLeidas,
+  EstadoRegistroSql,
+  LecturaRegistroSql,
   EsquemaBase,
   ProgresoAuditoria,
   VistaPreviaRestablecer,
@@ -1164,6 +1166,17 @@ export interface ApiEntorno {
     lentasLeer(motor: ObjetivoSqlIpc): Promise<ConsultasLentasLeidas>;
     /** El SQL tal cual de una entrada; el núcleo lo rechaza si alguna base del servidor tiene datos reales. */
     lentasLiteral(motor: ObjetivoSqlIpc, id: string): Promise<string>;
+    /** Registro de todas las consultas (G3b): estado, con su apagado automático y tamaño. */
+    registroEstado(motor: ObjetivoSqlIpc): Promise<EstadoRegistroSql>;
+    /** Enciende o apaga (cambio global): `confirmado` solo vale `true` tras la confirmación. */
+    registroCambiar(
+      motor: ObjetivoSqlIpc,
+      pedido: { activo: boolean; minutos?: number; confirmado: true },
+    ): Promise<EstadoRegistroSql>;
+    /** Lo nuevo desde `cursor` (o la cola del archivo con null). */
+    registroLeer(motor: ObjetivoSqlIpc, cursor: number | null): Promise<LecturaRegistroSql>;
+    /** Borra el archivo del registro (en PostgreSQL vacía el del servicio). */
+    registroBorrar(motor: ObjetivoSqlIpc, confirmado: true): Promise<EstadoRegistroSql>;
     /** Esquema (solo metadatos) de una base: tablas, columnas, claves, índices y relaciones. */
     esquema(motor: ObjetivoSqlIpc, base: string): Promise<EsquemaBase>;
     /**
@@ -2988,6 +3001,10 @@ export const RUTAS_IPC = [
   'bd.lentasCambiar',
   'bd.lentasLeer',
   'bd.lentasLiteral',
+  'bd.registroEstado',
+  'bd.registroCambiar',
+  'bd.registroLeer',
+  'bd.registroBorrar',
   'bd.esquema',
   'bd.exportarDiagrama',
   'bd.carpetaRespaldos',
@@ -3533,6 +3550,10 @@ export type {
 } from './captura';
 export type {
   ConsultasLentasLeidas,
+  ConsultaRegistrada,
+  EstadoRegistroSql,
+  LecturaRegistroSql,
+  TipoSentencia,
   EntradaLenta,
   EsquemaBase,
   EstadoConsultasLentas,

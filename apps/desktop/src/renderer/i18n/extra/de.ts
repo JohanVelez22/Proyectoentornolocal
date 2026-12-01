@@ -4392,6 +4392,73 @@ export const deExtra: TextosParciales = {
         `Jeder, der die Adresse kennt, kann Anfragen an Port ${p} dieses Computers senden und erhält die konfigurierte Antwort. Sonst wird nichts auf dem Computer freigegeben.`,
     },
   },
+  registroSql: {
+    boton: 'Abfrageprotokoll',
+    titulo: (nombre: string) => `Abfrageprotokoll · ${nombre}`,
+    descripcion:
+      'Zeichnet jede Abfrage auf, die der Server erhält, damit Sie live sehen, was Ihre Anwendung tut. Die Änderung gilt für den gesamten Server und ist nur bei Servern verfügbar, die WolfCore Dev verwaltet.',
+    cargando: 'Protokollstatus wird gelesen…',
+    estadoTitulo: 'Protokollstatus',
+    estadoActivo: 'Alle Abfragen werden protokolliert',
+    estadoApagado: 'Protokoll aus',
+    apagaEn: (min: number) => `Schaltet sich in ${min} min selbst aus.`,
+    fines: {
+      usuario: 'Sie haben es ausgeschaltet.',
+      plazo: 'Es hat sich nach Ablauf der Zeit selbst ausgeschaltet.',
+      tope: 'Es hat sich beim Erreichen der Größengrenze selbst ausgeschaltet.',
+      cierre: 'Es wurde beim Schließen der App ausgeschaltet.',
+    },
+    noGestionada:
+      'Dieser Server wird nicht von WolfCore Dev verwaltet: Das Einschalten seines Protokolls würde die Einstellungen eines anderen Programms ändern, daher wird es hier nicht angeboten.',
+    avisoSensible:
+      'Das Protokoll speichert jede Abfrage mit ihren Werten (E-Mail-Adressen, gehashte Passwörter, personenbezogene Daten) und wächst schnell: Verwenden Sie es nur, solange Sie es brauchen. Es schaltet sich selbst aus, hat eine Größengrenze und wird im Protokollordner von WolfCore Dev abgelegt.',
+    avisoSinValores:
+      'Dieser Server enthält Datenbanken mit echten Daten: Abfragen werden ohne ihre Werte angezeigt. Das Protokoll schaltet sich selbst aus und hat eine Größengrenze.',
+    minutos: 'Ausschalten nach (min)',
+    activar: 'Protokoll einschalten',
+    desactivar: 'Protokoll ausschalten',
+    borrar: 'Protokoll löschen',
+    tamano: (actual: string, tope: string) => `Datei: ${actual} von höchstens ${tope}`,
+    confirmarTitulo: 'Protokoll für den gesamten Server ändern?',
+    confirmarBorrarTitulo: 'Protokolldatei löschen?',
+    confirmarActivar: (nombre: string, min: number) =>
+      `${nombre} protokolliert ${min} min lang alle Abfragen auf allen Datenbanken; danach schaltet es sich selbst aus.`,
+    confirmarDesactivar: (nombre: string) => `${nombre} protokolliert keine Abfragen mehr.`,
+    confirmarBorrar:
+      'Die Datei mit den protokollierten Abfragen wird gelöscht. Dies kann nicht rückgängig gemacht werden.',
+    confirmarBorrarPg:
+      'In PostgreSQL landen die Abfragen im Protokoll des Dienstes selbst: Es wird vollständig geleert, einschließlich seiner Startmeldungen. Dies kann nicht rückgängig gemacht werden.',
+    confirmarBoton: 'Ja, ändern',
+    activado: 'Protokoll eingeschaltet.',
+    desactivado: 'Protokoll ausgeschaltet.',
+    borrado: 'Protokolldatei gelöscht.',
+    filtroTexto: 'Nach Text filtern',
+    filtroBase: 'Datenbank',
+    filtroTipo: 'Anweisungstyp',
+    umbral: 'Langsam ab (ms)',
+    pausar: 'Pausieren',
+    seguir: 'Fortsetzen',
+    limpiarVista: 'Ansicht leeren',
+    sinDuracion:
+      'MySQL und MariaDB erfassen in diesem Protokoll keine Dauer: Für langsame Abfragen verwenden Sie „Langsame Abfragen“.',
+    sinCoincidencias: 'Keine Abfrage entspricht dem Filter',
+    vacioTitulo: 'Noch keine Abfragen',
+    vacioActivo:
+      'Verwenden Sie Ihre Anwendung: Die Abfragen erscheinen hier innerhalb weniger Sekunden.',
+    vacioApagado: 'Schalten Sie das Protokoll ein, um Abfragen live zu sehen.',
+    columnas: { hora: 'Zeit', base: 'Datenbank', tipo: 'Typ', duracion: 'Dauer', sql: 'SQL' },
+    tipos: {
+      select: 'Lesen',
+      insert: 'Einfügen',
+      update: 'Aktualisieren',
+      delete: 'Löschen',
+      ddl: 'Struktur',
+      transaccion: 'Transaktion',
+      otra: 'Sonstige',
+    },
+    lenta: 'Langsam',
+    sqlOculto: 'SQL ausgeblendet (ohne Werte nicht darstellbar)',
+  },
   consultasLentas: {
     boton: 'Langsame Abfragen',
     titulo: (motor) => `Langsame Abfragen auf ${motor}`,

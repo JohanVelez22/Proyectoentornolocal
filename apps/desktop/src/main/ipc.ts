@@ -230,6 +230,7 @@ import {
   objetivoConexionServicio,
   objetivoSql,
   pedidoLentas,
+  pedidoRegistroSql,
   pedidoVectorBases,
   pedidoVectorPlantilla,
   objetivoPostgres,
@@ -1337,6 +1338,18 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'bd.lentasLeer': (n, _s, motor) => n.consultasLentas.leer(objetivoSql(motor).objetivo),
   'bd.lentasLiteral': (n, _s, motor, id) =>
     n.consultasLentas.literal(objetivoSql(motor).objetivo, idCorto(id, 'consulta', 64)),
+  // Registro de todas las consultas (G3b): cambio global con `confirmado === true` en el núcleo;
+  // lo leído lleva SQL con valores (salvo con datos reales) y nunca se registra.
+  'bd.registroEstado': (n, _s, motor) => n.registroSql.estado(objetivoSql(motor).objetivo),
+  'bd.registroCambiar': (n, _s, motor, pedido) =>
+    n.registroSql.cambiar(objetivoSql(motor).objetivo, pedidoRegistroSql(pedido)),
+  'bd.registroLeer': (n, _s, motor, cursor) =>
+    n.registroSql.leer(
+      objetivoSql(motor).objetivo,
+      cursor === null ? null : enteroEn(cursor, 0, Number.MAX_SAFE_INTEGER, 'cursor'),
+    ),
+  'bd.registroBorrar': (n, _s, motor, confirmacion) =>
+    n.registroSql.borrar(objetivoSql(motor).objetivo, confirmado(confirmacion)),
   // Visor de esquema (D45d): solo metadatos; el nombre se valida contra las bases reales.
   'bd.esquema': (n, _s, motor, base) => {
     const { objetivo, motor: m } = objetivoSql(motor);

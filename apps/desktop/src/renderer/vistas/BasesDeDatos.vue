@@ -13,6 +13,7 @@ import {
   OpenOutline,
   Power,
   Refresh,
+  Reader,
   Speedometer,
   Sparkles,
   TrashOutline,
@@ -40,6 +41,7 @@ import type { DisponibilidadAdminer, MotorBd, MotorSql, ObjetivoSqlIpc } from '.
 import { api } from '../api';
 import DialogoConexion from '../componentes/DialogoConexion.vue';
 import DialogoConsultasLentas from '../componentes/DialogoConsultasLentas.vue';
+import DialogoRegistroSql from '../componentes/DialogoRegistroSql.vue';
 import DialogoDiagrama from '../componentes/DialogoDiagrama.vue';
 import DialogoEsquema from '../componentes/DialogoEsquema.vue';
 import DialogoImportar from '../componentes/DialogoImportar.vue';
@@ -182,6 +184,7 @@ const dlgRespaldar = ref(false);
 const dlgConexion = ref(false);
 const dlgInstantaneas = ref(false);
 const dlgLentas = ref(false);
+const dlgRegistro = ref(false);
 const dlgEsquema = ref(false);
 const dlgDiagrama = ref(false);
 const baseFija = ref<string | null>(null);
@@ -503,6 +506,25 @@ function irAServicios(): void {
             </template>
             {{ !motorSql ? t.soloSql : t.encenderPrimero(nombre(activo)) }}
           </NTooltip>
+          <NTooltip :disabled="!!motorSql && encendido">
+            <template #trigger>
+              <span>
+                <NButton
+                  size="small"
+                  secondary
+                  :disabled="!motorSql || !encendido"
+                  data-testid="bd-registro-sql"
+                  @click="dlgRegistro = true"
+                >
+                  <template #icon
+                    ><NIcon><Reader /></NIcon
+                  ></template>
+                  {{ textos.registroSql.boton }}
+                </NButton>
+              </span>
+            </template>
+            {{ !motorSql ? t.soloSql : t.encenderPrimero(nombre(activo)) }}
+          </NTooltip>
         </div>
       </div>
 
@@ -750,6 +772,13 @@ function irAServicios(): void {
     <DialogoConsultasLentas
       v-if="motorSql"
       v-model:show="dlgLentas"
+      :motor="motorSql"
+      :objetivo="bd.objetivo(motorSql) as ObjetivoSqlIpc"
+      :nombre="nombre(motorSql)"
+    />
+    <DialogoRegistroSql
+      v-if="motorSql"
+      v-model:show="dlgRegistro"
       :motor="motorSql"
       :objetivo="bd.objetivo(motorSql) as ObjetivoSqlIpc"
       :nombre="nombre(motorSql)"

@@ -121,6 +121,10 @@ const api: ApiEntorno = {
     lentasCambiar: (motor, pedido) => invocar('bd.lentasCambiar', motor, pedido),
     lentasLeer: (motor) => invocar('bd.lentasLeer', motor),
     lentasLiteral: (motor, id) => invocar('bd.lentasLiteral', motor, id),
+    registroEstado: (motor) => invocar('bd.registroEstado', motor),
+    registroCambiar: (motor, pedido) => invocar('bd.registroCambiar', motor, pedido),
+    registroLeer: (motor, cursor) => invocar('bd.registroLeer', motor, cursor),
+    registroBorrar: (motor, confirmado) => invocar('bd.registroBorrar', motor, confirmado),
     esquema: (motor, base) => invocar('bd.esquema', motor, base),
     exportarDiagrama: (formato, datos, base) =>
       invocar('bd.exportarDiagrama', formato, datos, base),
