@@ -49,6 +49,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.voz_ruta_voz':
+        "La cartella in cui è installata la voce contiene caratteri che il programma vocale non supporta (ad esempio lettere di un altro alfabeto). Sposta la cartella dei dati dell'applicazione in un percorso senza questi caratteri.",
       'herramientas.transcripcion_ruta_modelo':
         "La cartella in cui è installato il modello contiene caratteri che il programma di trascrizione non supporta (ad esempio lettere di un altro alfabeto). Sposta la cartella dei dati dell'applicazione in un percorso senza questi caratteri.",
       'herramientas.motor_sin_confirmar': 'Bisogna confermare il download prima di installare.',
@@ -70,8 +72,6 @@ export const itExtra: TextosParciales = {
       'herramientas.voz_ocupada': 'C’è già una conversione in corso. Attenda che finisca.',
       'herramientas.voz_sin_motor': 'Il programma vocale non è installato.',
       'herramientas.voz_no_instalada': 'Quella voce non è installata.',
-      'herramientas.voz_config_invalida':
-        'La configurazione della voce non corrisponde a quella ufficiale e non viene usata. Reinstalli la voce.',
       'herramientas.voz_texto_vacio': 'Scriva il testo che vuole ascoltare.',
       'herramientas.voz_texto_largo':
         'Il testo è troppo lungo per essere convertito in una volta (massimo {maximo} caratteri).',
@@ -1431,10 +1431,7 @@ export const itExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        'Converta il testo in voce con le voci neurali di Piper. Tutto avviene su questo computer: il testo non ne esce.',
-      bloqueadoTitulo: 'Piper non può ancora essere installato',
-      bloqueadoTexto:
-        'Piper non pubblica un’impronta ufficiale per il suo programma per Windows: il progetto originale è archiviato e il successore distribuisce solo pacchetti Python. WolfCore Dev non installa programmi che non può verificare con un’impronta, quindi questo strumento resta bloccato. Le voci hanno l’impronta, ma senza il programma non si possono usare.',
+        'Trasforma il testo in voce con voci neurali (voci Piper eseguite da sherpa-onnx). Tutto avviene su questo computer: il testo non ne esce.',
       voz: 'Voce',
       sinVoz: 'Installi una voce, più sotto, per iniziare.',
       texto: 'Testo',
@@ -1448,13 +1445,13 @@ export const itExtra: TextosParciales = {
       guardado: 'Salvato in {ruta}.',
       duracion: 'Audio di {segundos} s',
       noSuena: 'Impossibile riprodurre l’audio in questa finestra.',
-      motorTitulo: 'Programma Piper',
+      motorTitulo: 'Programma vocale (sherpa-onnx)',
       vocesTitulo: 'Voci (facoltative)',
       vocesAyuda:
         'Le voci di qualità media e alta suonano più naturali; «molto bassa» è la più leggera. Ogni voce si scarica solo se lo chiede.',
       calidad: 'Qualità {q}',
       probar: 'Prova la voce',
-      primeroPrograma: 'Installi prima il programma Piper per usare le voci.',
+      primeroPrograma: 'Installa prima il programma vocale (sherpa-onnx) per poter usare le voci.',
       calidades: {
         x_low: 'molto bassa',
         low: 'bassa',
@@ -2347,7 +2344,7 @@ export const itExtra: TextosParciales = {
       textoAVoz: {
         nombre: 'Da testo a voce',
         descripcion:
-          'Ascoltare un testo con voci neurali naturali (Piper) che funzionano su questo computer.',
+          'Ascoltare un testo con voci neurali naturali che funzionano su questo computer, con sherpa-onnx.',
       },
       imagenATexto: {
         nombre: 'Da immagine a testo (OCR)',

@@ -49,8 +49,6 @@ const SE_QUEDAN_A_LA_VISTA: Record<string, string> = {
     'seguridad: el enlace del túnel es público para quien lo tenga',
   'componentes/herramientas/GuiaTunelesManuales.vue|t.ftpTcp':
     'honestidad: el túnel gratuito no sirve para FTP (TCP) y se avisa siempre',
-  'componentes/herramientas/TextoAVoz.vue|t.bloqueadoTexto':
-    'honestidad: el programa de Piper no tiene huella oficial y la herramienta queda bloqueada; se dice a la vista, sin plegar',
   'componentes/herramientas/OhMyPosh.vue|t.politicaRebaja':
     'seguridad: se rebaja una política más estricta',
 };

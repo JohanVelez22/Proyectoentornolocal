@@ -1,5 +1,5 @@
 /**
- * Cabecera RIFF/WAVE de 16 bits (la que escribe Piper y la que arma la grabación del micrófono):
+ * Cabecera RIFF/WAVE de 16 bits (la que escribe sherpa-onnx y la que arma la grabación del micrófono):
  * devuelve canales, frecuencia y duración, o null si no es un WAV válido de 44 bytes de cabecera.
  */
 export interface CabeceraWav {

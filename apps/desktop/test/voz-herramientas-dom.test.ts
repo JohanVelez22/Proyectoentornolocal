@@ -141,9 +141,8 @@ const estadoVoz = (motor: Record<string, unknown>, instaladas: string[] = []) =>
   motor: {
     instalado: false,
     version: null,
-    bytes: 22_477_236,
+    bytes: 24_805_859,
     bloqueado: false,
-    motivo: null,
     ...motor,
   },
   voces: [
@@ -153,32 +152,39 @@ const estadoVoz = (motor: Record<string, unknown>, instaladas: string[] = []) =>
 });
 
 describe('Texto a voz', () => {
-  it('con el programa bloqueado lo explica y no deja instalar ni el programa ni las voces', async () => {
+  it('sin el programa de voz lo ofrece (sin aviso de bloqueo) y las voces esperan a que esté instalado', async () => {
     const herramientas = {
-      vozEstado: vi.fn(async () => estadoVoz({ bloqueado: true })),
-      vozInstalarMotor: vi.fn(),
+      vozEstado: vi.fn(async () => estadoVoz({})),
+      vozInstalarMotor: vi.fn(async () => undefined),
       vozInstalarVoz: vi.fn(),
     };
     const { el } = await montar(TextoAVoz, herramientas);
-    expect(el.querySelector('[data-testid="voz-bloqueada"]')).toBeTruthy();
-    expect(el.textContent).toContain('huella oficial');
+    // Ya no hay un aviso de herramienta bloqueada: el programa tiene huella oficial.
+    expect(el.querySelector('[data-testid="voz-bloqueada"]')).toBeNull();
+    expect(el.textContent).toContain('sherpa-onnx');
+    expect(el.textContent).not.toContain('bloqueada');
     // Ni el cuadro de texto ni «Escuchar»: sin programa no hay nada que reproducir.
     expect(el.querySelector('[data-testid="voz-texto"]')).toBeNull();
     const botones = [
       ...el.querySelectorAll('[data-testid="motor-instalar"]'),
     ] as HTMLButtonElement[];
     expect(botones.length).toBe(3);
-    expect(botones.every((b) => b.disabled)).toBe(true);
-    botones.forEach((b) => b.click());
+    // El programa se puede instalar; las voces, hasta que esté el programa, no.
+    expect(botones[0]!.disabled).toBe(false);
+    expect(botones.slice(1).every((b) => b.disabled)).toBe(true);
+    botones.slice(1).forEach((b) => b.click());
     await esperar();
-    expect(herramientas.vozInstalarMotor).not.toHaveBeenCalled();
     expect(herramientas.vozInstalarVoz).not.toHaveBeenCalled();
+    // Nada se descarga por sí solo: solo al pulsar (y el núcleo exige `confirmado: true`).
+    expect(herramientas.vozInstalarMotor).not.toHaveBeenCalled();
   });
 
   it('con programa y voz instalados muestra el texto, la velocidad y escuchar con su tope', async () => {
     const herramientas = {
       vozEstado: vi.fn(async () =>
-        estadoVoz({ instalado: true, version: '1.0', bloqueado: false }, ['es_ES-davefx-medium']),
+        estadoVoz({ instalado: true, version: '1.13.8', bloqueado: false }, [
+          'es_ES-davefx-medium',
+        ]),
       ),
       vozSintetizar: vi.fn(),
     };
@@ -199,7 +205,6 @@ const estadoStt = (motor: Record<string, unknown>, modelos: string[] = []) => ({
     version: null,
     bytes: 8_194_445,
     bloqueado: false,
-    motivo: null,
     ...motor,
   },
   modelos: ['tiny', 'base', 'small'].map((id) => ({

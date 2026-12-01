@@ -50,6 +50,8 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.voz_ruta_voz':
+        'De map waarin de stem is geïnstalleerd bevat tekens die het stemprogramma niet ondersteunt (bijvoorbeeld letters uit een ander alfabet). Verplaats de gegevensmap van de app naar een pad zonder die tekens.',
       'herramientas.transcripcion_ruta_modelo':
         'De map waarin het model is geïnstalleerd bevat tekens die het transcriptieprogramma niet ondersteunt (bijvoorbeeld letters uit een ander alfabet). Verplaats de gegevensmap van de app naar een pad zonder die tekens.',
       'herramientas.motor_sin_confirmar': 'Bevestig de download voordat u installeert.',
@@ -71,8 +73,6 @@ export const nlExtra: TextosParciales = {
       'herramientas.voz_ocupada': 'Er loopt al een omzetting. Wacht tot die klaar is.',
       'herramientas.voz_sin_motor': 'Het spraakprogramma is niet geïnstalleerd.',
       'herramientas.voz_no_instalada': 'Die stem is niet geïnstalleerd.',
-      'herramientas.voz_config_invalida':
-        'De stemconfiguratie komt niet overeen met de officiële en wordt niet gebruikt. Installeer de stem opnieuw.',
       'herramientas.voz_texto_vacio': 'Typ de tekst die u wilt horen.',
       'herramientas.voz_texto_largo':
         'De tekst is te lang om in één keer om te zetten (maximaal {maximo} tekens).',
@@ -1444,10 +1444,7 @@ export const nlExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        'Zet tekst om in spraak met de neurale stemmen van Piper. Alles gebeurt op deze computer: de tekst verlaat hem nooit.',
-      bloqueadoTitulo: 'Piper kan nog niet worden geïnstalleerd',
-      bloqueadoTexto:
-        'Piper publiceert geen officiële controlesom voor zijn Windows-programma: het oorspronkelijke project is gearchiveerd en de opvolger verspreidt alleen Python-pakketten. WolfCore Dev installeert geen programma’s die het niet met een controlesom kan verifiëren, dus dit hulpmiddel blijft geblokkeerd. De stemmen hebben wel controlesommen, maar zijn zonder het programma onbruikbaar.',
+        'Zet tekst om in spraak met neurale stemmen (Piper-stemmen die sherpa-onnx uitvoert). Alles gebeurt op deze computer: de tekst verlaat hem nooit.',
       voz: 'Stem',
       sinVoz: 'Installeer hieronder een stem om te beginnen.',
       texto: 'Tekst',
@@ -1461,13 +1458,14 @@ export const nlExtra: TextosParciales = {
       guardado: 'Opgeslagen in {ruta}.',
       duracion: 'Audio van {segundos} s',
       noSuena: 'De audio kon in dit venster niet worden afgespeeld.',
-      motorTitulo: 'Piper-programma',
+      motorTitulo: 'Stemprogramma (sherpa-onnx)',
       vocesTitulo: 'Stemmen (optioneel)',
       vocesAyuda:
         'Stemmen van gemiddelde en hoge kwaliteit klinken natuurlijker; “zeer laag” is de lichtste. Elke stem wordt alleen op uw verzoek gedownload.',
       calidad: 'Kwaliteit: {q}',
       probar: 'Stem proberen',
-      primeroPrograma: 'Installeer eerst het Piper-programma om de stemmen te gebruiken.',
+      primeroPrograma:
+        'Installeer eerst het stemprogramma (sherpa-onnx) om de stemmen te kunnen gebruiken.',
       calidades: {
         x_low: 'zeer laag',
         low: 'laag',
@@ -2369,7 +2367,7 @@ export const nlExtra: TextosParciales = {
       textoAVoz: {
         nombre: 'Tekst naar spraak',
         descripcion:
-          'Beluister een tekst met natuurlijke neurale stemmen (Piper) die op deze computer draaien.',
+          'Luister naar een tekst met natuurlijke neurale stemmen die op deze computer draaien met sherpa-onnx.',
       },
       imagenATexto: {
         nombre: 'Afbeelding naar tekst (OCR)',

@@ -33,8 +33,8 @@ export type ServicioInstalable =
   | 'ocrdatos'
   | 'whispercpp'
   | 'whispermodelos'
-  | 'piper'
-  | 'vocespiper'
+  | 'sherpatts'
+  | 'vocessherpa'
   | 'meilisearch'
   | 'composer'
   | 'adminer'
@@ -59,7 +59,7 @@ export type ServicioInstalable =
  * Con 'archivo' la descarga se copia tal cual con el nombre de `ejecutable`. Con '7z' se extrae con
  * el bsdtar del sistema (RubyInstaller publica un `.7z` sin instalador).
  */
-export type FormatoPaquete = 'zip' | 'exe' | 'archivo' | '7z' | 'msi' | 'tgz';
+export type FormatoPaquete = 'zip' | 'exe' | 'archivo' | '7z' | 'msi' | 'tgz' | 'tbz2';
 
 /** Ruta relativa, dentro del paquete, del binario principal que confirma la instalación. */
 export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
@@ -93,8 +93,8 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
   ocrdatos: 'eng.traineddata.gz',
   whispercpp: nombreEjecutable('whisper-cli'),
   whispermodelos: 'ggml-tiny.bin',
-  piper: nombreEjecutable('piper'),
-  vocespiper: 'voz.onnx',
+  sherpatts: nombreEjecutable('sherpa-onnx-offline-tts'),
+  vocessherpa: 'voz.onnx',
   meilisearch: nombreEjecutable('meilisearch'),
   composer: 'composer.phar',
   adminer: 'adminer.php',
@@ -122,12 +122,12 @@ export const EJECUTABLE_POR_SERVICIO: Record<ServicioInstalable, string> = {
 /**
  * Servicios cuyo archivo de confirmación depende de la versión instalada: la clave es
  * `<número>-<id>` (`1.0.0-spa`, `1.0.0-tiny`, `1.0.0-es_ES-davefx-medium`) y cada `id` es un
- * archivo distinto (idioma de Tesseract, modelo de whisper.cpp o voz de Piper).
+ * archivo distinto (idioma de Tesseract, modelo de whisper.cpp o voz de Piper en su archivo de sherpa-onnx).
  */
 const EJECUTABLE_DE_VERSION: Partial<Record<ServicioInstalable, (id: string) => string>> = {
   ocrdatos: (id) => `${id}.traineddata.gz`,
   whispermodelos: (id) => `ggml-${id}.bin`,
-  vocespiper: (id) => `${id}.onnx`,
+  vocessherpa: (id) => `${id}.onnx`,
 };
 
 export function ejecutableDe(servicio: string, version?: string): string | undefined {
@@ -196,7 +196,7 @@ const EntradaSchema = z.object({
   version: z.string().min(1),
   url: z.string().refine(urlOficial, 'La URL debe ser https y de un host oficial'),
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
-  formato: z.enum(['zip', 'exe', 'archivo', '7z', 'msi', 'tgz']),
+  formato: z.enum(['zip', 'exe', 'archivo', '7z', 'msi', 'tgz', 'tbz2']),
   subcarpeta: z
     .string()
     .refine(rutaRelativaSegura, 'La subcarpeta debe ser relativa y sin ..')
@@ -298,8 +298,8 @@ export const CatalogoSchema = z.object({
   ocrdatos: Lista,
   whispercpp: Lista,
   whispermodelos: Lista,
-  piper: Lista,
-  vocespiper: Lista,
+  sherpatts: Lista,
+  vocessherpa: Lista,
   meilisearch: Lista,
   composer: Lista,
   adminer: Lista,

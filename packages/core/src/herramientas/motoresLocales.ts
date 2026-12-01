@@ -1,4 +1,4 @@
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import {
@@ -7,17 +7,11 @@ import {
   type VersionDisponible,
 } from '../catalogo/catalogo';
 import { IDIOMAS_OCR } from '../catalogo/fuentes/ocr';
-import {
-  claveVozPiper,
-  MOTIVO_BLOQUEO_PIPER,
-  VOCES_PIPER,
-  type VozPiper,
-} from '../catalogo/fuentes/piper';
+import { claveVozSherpa, VOCES_SHERPA, type VozSherpa } from '../catalogo/fuentes/sherpa';
 import { claveModeloWhisper, MODELOS_WHISPER } from '../catalogo/fuentes/whisper';
 import type { CatalogoVivo } from '../catalogo/vivo';
 import type { Instalador } from '../catalogo/instalador';
 import type { Rutas } from '../rutas';
-import { bajarConfigVoz } from './configVozPiper';
 import { carpetaTemporalOcr, Ocr, type EjecutorOcr, type ResultadoOcr } from './ocr';
 import type { LanzarProceso } from './procesoLocal';
 import {
@@ -27,17 +21,17 @@ import {
   Transcripcion,
   type ResultadoTranscripcion,
 } from './transcripcion';
-import { carpetaTemporalVoz, TextoAVoz, type ResultadoVoz } from './vozPiper';
+import { carpetaTemporalVoz, TextoAVoz, type ResultadoVoz } from './vozSherpa';
 
 /**
  * Motores LOCALES de las herramientas de imagen a texto, texto a voz y voz a texto (G2d): reúne lo
- * que descargan del catálogo (datos de idioma de Tesseract, whisper.cpp con sus modelos, Piper con
- * sus voces) y las tres herramientas que los usan.
+ * que descargan del catálogo (datos de idioma de Tesseract, whisper.cpp con sus modelos, sherpa-onnx
+ * con sus voces de Piper) y las tres herramientas que los usan.
  *
  * Reglas:
  * - nada se descarga si el usuario no lo pide, y cada instalación exige `confirmado === true` (el
  *   diálogo muestra antes el tamaño); NUNCA se pasa `confirmarSinHuella`: sin huella oficial el
- *   instalador falla con `catalogo.sin_huella` antes de pedir nada (así queda el programa de Piper);
+ *   instalador falla con `catalogo.sin_huella` antes de pedir nada;
  * - los programas se lanzan por la ruta absoluta del catálogo y solo si su carpeta no cambió desde
  *   que se verificó al instalar (`integridadEjecutable`);
  * - una instalación a la vez, cancelable; quitar un paquete exige también `confirmado === true`.
@@ -55,7 +49,6 @@ export interface MotorLocal {
   bytes: number | null;
   /** No se puede instalar: su fuente no publica una huella oficial. */
   bloqueado: boolean;
-  motivo: string | null;
 }
 export interface EstadoOcr {
   /** Hay proceso aparte para leer (siempre en la aplicación). */
@@ -91,7 +84,7 @@ export interface DependenciasMotores {
   plazoMs?: { ocr?: number; voz?: number; transcripcion?: number };
 }
 
-const SERVICIOS = ['ocrdatos', 'whispercpp', 'whispermodelos', 'piper', 'vocespiper'] as const;
+const SERVICIOS = ['ocrdatos', 'whispercpp', 'whispermodelos', 'sherpatts', 'vocessherpa'] as const;
 type ServicioMotor = (typeof SERVICIOS)[number];
 
 const ID_PAQUETE = /^[A-Za-z0-9_-]{1,80}$/;
@@ -128,26 +121,28 @@ export class MotoresLocales {
       ...(d.plazoMs?.ocr !== undefined ? { plazoMs: d.plazoMs.ocr } : {}),
     });
     this.voz = new TextoAVoz({
-      rutaPiper: () => this.rutaMotor('piper'),
-      integridadPiper: () => this.integridadMotor('piper'),
+      rutaSherpa: () => this.rutaMotor('sherpatts'),
+      integridadSherpa: () => this.integridadMotor('sherpatts'),
       archivosVoz: async (id) => {
-        const clave = (await d.instalador.instalados('vocespiper')).find(
+        const clave = (await d.instalador.instalados('vocessherpa')).find(
           (c) => idDeClave(c) === id,
         );
-        return clave
-          ? {
-              modelo: path.join(d.rutas.bin('vocespiper', clave), `${id}.onnx`),
-              config: this.rutaConfigVoz(id),
-            }
-          : null;
+        if (!clave) return null;
+        const carpeta = d.rutas.bin('vocessherpa', clave);
+        return {
+          modelo: path.join(carpeta, `${id}.onnx`),
+          tokens: path.join(carpeta, 'tokens.txt'),
+          datosEspeak: path.join(carpeta, 'espeak-ng-data'),
+        };
       },
       integridadVoz: async (id) => {
-        const clave = (await d.instalador.instalados('vocespiper')).find(
+        const clave = (await d.instalador.instalados('vocessherpa')).find(
           (c) => idDeClave(c) === id,
         );
-        return clave ? d.instalador.integridadEjecutable('vocespiper', clave) : 'ausente';
+        return clave ? d.instalador.integridadEjecutable('vocessherpa', clave) : 'ausente';
       },
       carpetaTemporal: async () => carpetaTemporalVoz(await tmp()),
+      hilos: () => Math.min(4, d.hilos?.() ?? 2),
       lanzar: d.lanzar,
       ...(d.plazoMs?.voz !== undefined ? { plazoMs: d.plazoMs.voz } : {}),
     });
@@ -175,29 +170,25 @@ export class MotoresLocales {
 
   // --- utilidades del catálogo ---
 
-  private rutaConfigVoz(id: string): string {
-    return this.d.rutas.herramientas('vocespiper', `${id}.onnx.json`);
-  }
-
   private async versiones(servicio: ServicioMotor): Promise<VersionDisponible[]> {
     return (await this.d.catalogo.listar(servicio as ServicioInstalable, { todas: true }))
       .versiones;
   }
 
-  private async rutaMotor(servicio: 'piper' | 'whispercpp'): Promise<string | null> {
+  private async rutaMotor(servicio: 'sherpatts' | 'whispercpp'): Promise<string | null> {
     const [clave] = await this.d.instalador.instalados(servicio);
     const exe = ejecutableDe(servicio);
     return clave && exe ? path.join(this.d.rutas.bin(servicio, clave), exe) : null;
   }
 
   private async integridadMotor(
-    servicio: 'piper' | 'whispercpp',
+    servicio: 'sherpatts' | 'whispercpp',
   ): Promise<'ok' | 'alterado' | 'ausente'> {
     const [clave] = await this.d.instalador.instalados(servicio);
     return clave ? this.d.instalador.integridadEjecutable(servicio, clave) : 'ausente';
   }
 
-  private async motor(servicio: 'piper' | 'whispercpp'): Promise<MotorLocal> {
+  private async motor(servicio: 'sherpatts' | 'whispercpp'): Promise<MotorLocal> {
     const [clave] = await this.d.instalador.instalados(servicio);
     const v = (await this.versiones(servicio))[0];
     const bloqueado = v !== undefined && v.huella == null && v.sha256 == null;
@@ -206,7 +197,6 @@ export class MotoresLocales {
       version: clave ?? null,
       bytes: v?.bytes ?? null,
       bloqueado,
-      motivo: bloqueado && servicio === 'piper' ? MOTIVO_BLOQUEO_PIPER : null,
     };
   }
 
@@ -278,7 +268,7 @@ export class MotoresLocales {
       ? `1.0.0-${id}`
       : servicio === 'whispermodelos'
         ? claveModeloWhisper(id)
-        : claveVozPiper(id);
+        : claveVozSherpa(id);
   }
 
   // --- imagen a texto ---
@@ -329,12 +319,12 @@ export class MotoresLocales {
 
   async vozEstado(): Promise<EstadoVoz> {
     const paquetes = await this.paquetes(
-      'vocespiper',
-      VOCES_PIPER.map((v) => v.id),
+      'vocessherpa',
+      VOCES_SHERPA.map((v) => v.id),
     );
     return {
-      motor: await this.motor('piper'),
-      voces: VOCES_PIPER.map((v: VozPiper, i) => ({
+      motor: await this.motor('sherpatts'),
+      voces: VOCES_SHERPA.map((v: VozSherpa, i) => ({
         ...paquetes[i]!,
         idioma: v.idioma,
         nombre: v.nombre,
@@ -343,33 +333,26 @@ export class MotoresLocales {
     };
   }
 
-  /** Falla con `catalogo.sin_huella` mientras el programa de Piper no tenga huella oficial. */
   vozInstalarMotor(confirmado: unknown): Promise<void> {
-    return this.instalarMotor('piper', confirmado);
+    return this.instalarMotor('sherpatts', confirmado);
   }
 
   vozQuitarMotor(confirmado: unknown): Promise<void> {
-    return this.quitarMotor('piper', confirmado);
+    return this.quitarMotor('sherpatts', confirmado);
   }
 
   async vozInstalarVoz(id: unknown, confirmado: unknown): Promise<void> {
-    const ids = VOCES_PIPER.map((v) => v.id);
-    const clave = this.claveDe('vocespiper', ids, id);
-    const voz = VOCES_PIPER.find((v) => v.id === id)!;
-    return this.instalar('vocespiper', clave, confirmado, async (_v, senal) => {
-      // La configuración se verifica y se guarda antes que el modelo: sin ella la voz no sirve.
-      await bajarConfigVoz(this.d.fetch, voz, this.rutaConfigVoz(voz.id), senal);
-    });
+    const ids = VOCES_SHERPA.map((v) => v.id);
+    return this.instalar('vocessherpa', this.claveDe('vocessherpa', ids, id), confirmado);
   }
 
   async vozQuitarVoz(id: unknown, confirmado: unknown): Promise<void> {
     const clave = this.claveDe(
-      'vocespiper',
-      VOCES_PIPER.map((v) => v.id),
+      'vocessherpa',
+      VOCES_SHERPA.map((v) => v.id),
       id,
     );
-    await this.quitar('vocespiper', clave, confirmado);
-    await rm(this.rutaConfigVoz(String(id)), { force: true }).catch(() => undefined);
+    await this.quitar('vocessherpa', clave, confirmado);
   }
 
   vozSintetizar(o: {
@@ -442,7 +425,7 @@ export class MotoresLocales {
   // --- programas ---
 
   private async instalarMotor(
-    servicio: 'piper' | 'whispercpp',
+    servicio: 'sherpatts' | 'whispercpp',
     confirmado: unknown,
   ): Promise<void> {
     const v = (await this.versiones(servicio))[0];
@@ -452,7 +435,10 @@ export class MotoresLocales {
     return this.instalar(servicio, v.version, confirmado);
   }
 
-  private async quitarMotor(servicio: 'piper' | 'whispercpp', confirmado: unknown): Promise<void> {
+  private async quitarMotor(
+    servicio: 'sherpatts' | 'whispercpp',
+    confirmado: unknown,
+  ): Promise<void> {
     const [clave] = await this.d.instalador.instalados(servicio);
     if (!clave) {
       throw new ErrorWolf('herramientas.motor_desconocido', 'Ese programa no está instalado.');

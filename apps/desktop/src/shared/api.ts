@@ -2171,7 +2171,7 @@ export interface ApiEntorno {
     /** Lee el texto de una imagen PNG, JPEG, WebP o BMP; cancelable con `ocrCancelar`. */
     ocrReconocer(bytes: Uint8Array, idiomas: string[]): Promise<ResultadoOcr>;
     ocrCancelar(): Promise<void>;
-    /** Texto a voz (G2d): Piper local con voces neuronales. El programa puede estar bloqueado. */
+    /** Texto a voz (G2d): sherpa-onnx local con voces neuronales de Piper. */
     vozEstado(): Promise<EstadoVoz>;
     vozInstalarMotor(confirmado: true): Promise<void>;
     vozQuitarMotor(confirmado: true): Promise<void>;

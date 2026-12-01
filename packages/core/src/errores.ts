@@ -216,7 +216,7 @@ export const PARAMETROS_ERROR = {
   'herramientas.voz_ocupada': [],
   'herramientas.voz_sin_motor': [],
   'herramientas.voz_no_instalada': [],
-  'herramientas.voz_config_invalida': [],
+  'herramientas.voz_ruta_voz': [],
   'herramientas.voz_texto_vacio': [],
   'herramientas.voz_texto_largo': ['maximo'],
   'herramientas.voz_plazo': ['segundos'],

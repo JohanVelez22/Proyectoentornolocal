@@ -249,7 +249,7 @@ export type {
 } from './herramientas/motoresLocales';
 export { LIMITES_OCR } from './herramientas/ocr';
 export type { EjecutorOcr, ResultadoOcr, RespuestaOcr, TrabajoOcr } from './herramientas/ocr';
-export { LIMITES_VOZ } from './herramientas/vozPiper';
+export { LIMITES_VOZ } from './herramientas/vozSherpa';
 export {
   FORMATOS_AUDIO,
   IDIOMAS_TRANSCRIPCION,
@@ -258,7 +258,7 @@ export {
 export { MAX_TEXTO_SALIDA, MAX_WAV_SALIDA } from './herramientas/guardarSalidaLocal';
 export type { TipoSalidaLocal } from './herramientas/guardarSalidaLocal';
 export type { ResultadoTranscripcion } from './herramientas/transcripcion';
-export type { ResultadoVoz } from './herramientas/vozPiper';
+export type { ResultadoVoz } from './herramientas/vozSherpa';
 export type { EstadoPolitica } from './plataforma/ohMyPoshWin';
 export * from './wsl/wsl';
 export * from './wsl/guiado';

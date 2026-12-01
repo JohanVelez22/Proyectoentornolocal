@@ -1,13 +1,9 @@
-import { existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
-import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { VersionDisponible } from '../src/catalogo/catalogo';
 import { fuenteOcrDatos } from '../src/catalogo/fuentes/ocr';
-import { fuentePiper, fuenteVocesPiper } from '../src/catalogo/fuentes/piper';
+import { fuenteSherpa, fuenteVocesSherpa } from '../src/catalogo/fuentes/sherpa';
 import { fuenteWhisperCpp, fuenteWhisperModelos } from '../src/catalogo/fuentes/whisper';
 import type { ServicioInstalable } from '../src/catalogo/catalogo';
-import { sha1GitBlob } from '../src/herramientas/configVozPiper';
 import { MotoresLocales, type DependenciasMotores } from '../src/herramientas/motoresLocales';
 import { Rutas } from '../src/rutas';
 import { fetchFalso } from './catalogo-falso';
@@ -22,8 +18,8 @@ const FUENTES = {
   ocrdatos: fuenteOcrDatos,
   whispercpp: fuenteWhisperCpp,
   whispermodelos: fuenteWhisperModelos,
-  piper: fuentePiper,
-  vocespiper: fuenteVocesPiper,
+  sherpatts: fuenteSherpa,
+  vocessherpa: fuenteVocesSherpa,
 } as const;
 
 describe('MotoresLocales', () => {
@@ -153,37 +149,46 @@ describe('MotoresLocales', () => {
     });
   });
 
-  it('el programa de Piper aparece bloqueado y su instalación falla sin huella', async () => {
+  it('el programa de voz (sherpa-onnx) y sus voces se instalan con huella oficial y confirmación', async () => {
     const m = crear();
     const e = await m.vozEstado();
-    expect(e.motor).toMatchObject({ instalado: false, bloqueado: true });
-    expect(e.motor.motivo).toMatch(/huella/);
+    expect(e.motor).toMatchObject({ instalado: false, bloqueado: false, version: null });
+    expect(e.motor.bytes).toBe(24_805_859);
     expect(e.voces.length).toBeGreaterThanOrEqual(10);
     expect(e.voces.every((v) => !v.instalado && (v.bytes ?? 0) > 1_000_000)).toBe(true);
-    await expect(m.vozInstalarMotor(true)).rejects.toMatchObject({ codigo: 'catalogo.sin_huella' });
-    expect(llamadas[0]!.opciones).not.toHaveProperty('confirmarSinHuella');
-    expect(instaladas.get('piper')).toBeUndefined();
-  });
-
-  it('una voz baja primero su configuración verificada y quitarla la borra', async () => {
-    const voces = await fuenteVocesPiper.listar(ctx);
-    const v = voces.find((x) => x.version === '1.0.0-es_ES-davefx-medium')!;
-    // La configuración oficial no se puede fabricar: sin red falsa que la sirva, la voz no se instala.
-    const m = crear();
-    await expect(m.vozInstalarVoz('es_ES-davefx-medium', true)).rejects.toBeDefined();
+    await expect(m.vozInstalarMotor(false)).rejects.toMatchObject({
+      codigo: 'herramientas.motor_sin_confirmar',
+    });
+    await expect(m.vozInstalarVoz('es_ES-davefx-medium', 'true')).rejects.toMatchObject({
+      codigo: 'herramientas.motor_sin_confirmar',
+    });
     expect(llamadas).toEqual([]);
-    expect(instaladas.get('vocespiper')).toBeUndefined();
-    expect(v.espejos).toBe(true);
-    // Si la configuración ya existe de una instalación anterior, quitar la voz la borra con ella.
-    instaladas.set('vocespiper', new Set(['1.0.0-es_ES-davefx-medium']));
-    const config = rutas.herramientas('vocespiper', 'es_ES-davefx-medium.onnx.json');
-    await mkdir(path.dirname(config), { recursive: true });
-    await writeFile(config, '{}');
+    await m.vozInstalarMotor(true);
+    await m.vozInstalarVoz('es_ES-davefx-medium', true);
+    expect(llamadas.map((l) => `${l.servicio}/${l.clave}`)).toEqual([
+      'sherpatts/1.13.8',
+      'vocessherpa/1.0.0-es_ES-davefx-medium',
+    ]);
+    for (const l of llamadas) expect(Object.keys(l.opciones)).toEqual(['senal']);
+    const despues = await m.vozEstado();
+    expect(despues.motor).toMatchObject({ instalado: true, version: '1.13.8' });
+    expect(despues.voces.find((v) => v.id === 'es_ES-davefx-medium')).toMatchObject({
+      instalado: true,
+    });
+    // Un id que no es del catálogo se rechaza antes de tocar nada.
+    for (const id of ['es_ES-otra-medium', '../x', '', 7]) {
+      await expect(m.vozInstalarVoz(id, true), String(id)).rejects.toMatchObject({
+        codigo: 'herramientas.motor_desconocido',
+      });
+    }
+    expect(llamadas).toHaveLength(2);
+    // Quitar exige confirmación y deja el resto.
+    await expect(m.vozQuitarVoz('es_ES-davefx-medium', false)).rejects.toMatchObject({
+      codigo: 'herramientas.motor_sin_confirmar',
+    });
     await m.vozQuitarVoz('es_ES-davefx-medium', true);
-    expect(existsSync(config)).toBe(false);
-    expect(quitadas).toEqual(['vocespiper/1.0.0-es_ES-davefx-medium']);
-    // sha1 de Git del blob: la huella que se compara viene del catálogo.
-    expect(sha1GitBlob(new Uint8Array())).toHaveLength(40);
+    await m.vozQuitarMotor(true);
+    expect(quitadas).toEqual(['vocessherpa/1.0.0-es_ES-davefx-medium', 'sherpatts/1.13.8']);
   });
 
   it('una instalación a la vez y se puede cancelar', async () => {

@@ -1,0 +1,273 @@
+import { readdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { VOCES_SHERPA } from '../src/catalogo/fuentes/sherpa';
+import {
+  carpetaTemporalVoz,
+  LIMITES_VOZ,
+  MUESTRAS_VOZ,
+  prepararTextoVoz,
+  TextoAVoz,
+  type DependenciasVoz,
+} from '../src/herramientas/vozSherpa';
+import { lanzadorFalso, type ContextoFalso } from './proceso-falso';
+import { carpetaTemporal } from './temporales';
+
+/** Texto a voz (G2d): sin sherpa-onnx real, sin voces reales y sin red. */
+
+const VOZ = VOCES_SHERPA[0]!;
+
+/** WAV de 22,05 kHz, mono, 16 bits, de `segundos` segundos. */
+function wav(segundos: number): Buffer {
+  const datos = Math.floor(segundos * 22_050) * 2;
+  const b = Buffer.alloc(44 + datos);
+  b.write('RIFF', 0, 'latin1');
+  b.writeUInt32LE(36 + datos, 4);
+  b.write('WAVEfmt ', 8, 'latin1');
+  b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20);
+  b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(22_050, 24);
+  b.writeUInt32LE(44_100, 28);
+  b.writeUInt16LE(2, 32);
+  b.writeUInt16LE(16, 34);
+  b.write('data', 36, 'latin1');
+  b.writeUInt32LE(datos, 40);
+  return b;
+}
+
+describe('TextoAVoz', () => {
+  let base: string;
+  let datos: string;
+  const sherpa = path.resolve('sherpa-onnx-offline-tts-falso.exe');
+  beforeEach(async () => {
+    base = await carpetaTemporal('pel-tts-');
+    datos = await carpetaTemporal('pel-tts-datos-');
+  });
+
+  /** Comportamiento del programa: escribe el WAV en `--output-filename` (relativo a su carpeta). */
+  const sherpaOk =
+    (segundos = 1.5) =>
+    async (c: ContextoFalso): Promise<void> => {
+      const nombre = c.llamada.args
+        .find((a) => a.startsWith('--output-filename='))!
+        .slice('--output-filename='.length);
+      await writeFile(path.join(c.llamada.cwd, nombre), wav(segundos));
+      c.salir(0);
+    };
+
+  const crear = (
+    comportamiento: (c: ContextoFalso) => void | Promise<void>,
+    extra: Partial<DependenciasVoz> = {},
+  ): { v: TextoAVoz; llamadas: ReturnType<typeof lanzadorFalso>['llamadas'] } => {
+    const f = lanzadorFalso(comportamiento);
+    return {
+      llamadas: f.llamadas,
+      v: new TextoAVoz({
+        rutaSherpa: async () => sherpa,
+        integridadSherpa: async () => 'ok',
+        archivosVoz: async () => ({
+          modelo: path.join(datos, `${VOZ.id}.onnx`),
+          tokens: path.join(datos, 'tokens.txt'),
+          datosEspeak: path.join(datos, 'espeak-ng-data'),
+        }),
+        integridadVoz: async () => 'ok',
+        carpetaTemporal: () => carpetaTemporalVoz(base),
+        voces: [VOZ],
+        lanzar: f.lanzar,
+        ...extra,
+      }),
+    };
+  };
+
+  it('los argumentos son fijos y validados; el texto va como único argumento posicional', async () => {
+    const { v, llamadas } = crear(sherpaOk(2));
+    const r = await v.sintetizar({
+      texto: 'Hola;  "mundo" & calc.exe\n\tsegunda línea\0',
+      voz: VOZ.id,
+      velocidad: 1.25,
+    });
+    expect(r.frecuenciaHz).toBe(22_050);
+    expect(r.segundos).toBeCloseTo(2, 1);
+    expect(r.wav.length).toBe(44 + 44_100 * 2);
+    const l = llamadas[0]!;
+    expect(l.exe).toBe(sherpa);
+    expect(l.conEntrada).toBe(false);
+    expect(l.args).toEqual([
+      `--vits-model=${path.join(datos, `${VOZ.id}.onnx`)}`,
+      `--vits-tokens=${path.join(datos, 'tokens.txt')}`,
+      `--vits-data-dir=${path.join(datos, 'espeak-ng-data')}`,
+      '--vits-length-scale=0.800',
+      '--num-threads=2',
+      '--output-filename=salida.wav',
+      'Hola; "mundo" & calc.exe segunda línea',
+    ]);
+    // La salida va a la carpeta propia (el cwd del proceso), que ya no existe al terminar.
+    expect(path.relative(base, l.cwd).startsWith('..')).toBe(false);
+    expect(l.cwd).not.toBe(path.resolve(base));
+    expect(await readdir(base)).toEqual([]);
+  });
+
+  it('el texto no puede colarse como una opción ni llevar letras que la página ANSI pierde', async () => {
+    const { v, llamadas } = crear(sherpaOk());
+    await v.sintetizar({ texto: '--vits-model=C:\\x.onnx hola', voz: VOZ.id, velocidad: 1 });
+    await v.sintetizar({
+      texto: '  - - ñandú, ¿cómo estás? 日本語 🎤 fin',
+      voz: VOZ.id,
+      velocidad: 1,
+    });
+    expect(llamadas[0]!.args.at(-1)).toBe('vits-model=C:\\x.onnx hola');
+    // Acentos y signos del oeste de Europa se conservan; lo demás pasa a un espacio.
+    expect(llamadas[1]!.args.at(-1)).toBe('ñandú, ¿cómo estás? fin');
+    for (const l of llamadas) {
+      expect(l.args.filter((a) => a.startsWith('--') || a.startsWith('-')).length).toBe(6);
+    }
+    // Un texto que solo tenía guiones o letras de otro alfabeto queda vacío.
+    await expect(
+      v.sintetizar({ texto: '--- 日本語', voz: VOZ.id, velocidad: 1 }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.voz_texto_vacio' });
+    expect(llamadas).toHaveLength(2);
+  });
+
+  it('la velocidad se traduce a la escala de longitud y los hilos se acotan', async () => {
+    const { v, llamadas } = crear(sherpaOk(), { hilos: () => 64 });
+    await v.sintetizar({ texto: 'hola', voz: VOZ.id, velocidad: 0.5 });
+    await v.sintetizar({ texto: 'hola', voz: VOZ.id, velocidad: 2 });
+    expect(llamadas.map((l) => l.args[3])).toEqual([
+      '--vits-length-scale=2.000',
+      '--vits-length-scale=0.500',
+    ]);
+    expect(llamadas[0]!.args[4]).toBe('--num-threads=8');
+  });
+
+  it('la muestra usa la frase del idioma de la voz, no un texto del usuario', async () => {
+    const { v, llamadas } = crear(sherpaOk());
+    await v.sintetizar({ texto: 'ignorado', voz: VOZ.id, velocidad: 1, muestra: true });
+    expect(llamadas[0]!.args.at(-1)).toBe(MUESTRAS_VOZ[VOZ.idioma]);
+  });
+
+  it('tope de texto, texto vacío, velocidad y voz fuera de lo permitido: no se lanza nada', async () => {
+    const { v, llamadas } = crear(sherpaOk());
+    await expect(
+      v.sintetizar({ texto: '  \n\t ', voz: VOZ.id, velocidad: 1 }),
+    ).rejects.toMatchObject({
+      codigo: 'herramientas.voz_texto_vacio',
+    });
+    await expect(
+      v.sintetizar({ texto: 'a'.repeat(LIMITES_VOZ.textoMax + 1), voz: VOZ.id, velocidad: 1 }),
+    ).rejects.toMatchObject({
+      codigo: 'herramientas.voz_texto_largo',
+      datos: { maximo: LIMITES_VOZ.textoMax },
+    });
+    for (const velocidad of [0.4, 2.1, NaN, Infinity, '1' as unknown as number]) {
+      await expect(
+        v.sintetizar({ texto: 'hola', voz: VOZ.id, velocidad }),
+        String(velocidad),
+      ).rejects.toMatchObject({ codigo: 'herramientas.voz_fallo' });
+    }
+    for (const voz of ['no-existe', '../x', '', 'a b']) {
+      await expect(v.sintetizar({ texto: 'hola', voz, velocidad: 1 }), voz).rejects.toMatchObject({
+        codigo: 'herramientas.voz_no_instalada',
+      });
+    }
+    expect(llamadas).toEqual([]);
+  });
+
+  it('sin programa, sin la voz o con algo alterado no se lanza nada', async () => {
+    const entrada = { texto: 'hola', voz: VOZ.id, velocidad: 1 };
+    const sinMotor = crear(sherpaOk(), { rutaSherpa: async () => null });
+    await expect(sinMotor.v.sintetizar(entrada)).rejects.toMatchObject({
+      codigo: 'herramientas.voz_sin_motor',
+    });
+    const sinVoz = crear(sherpaOk(), { archivosVoz: async () => null });
+    await expect(sinVoz.v.sintetizar(entrada)).rejects.toMatchObject({
+      codigo: 'herramientas.voz_no_instalada',
+    });
+    for (const extra of [
+      { integridadSherpa: async () => 'alterado' as const },
+      { integridadVoz: async () => 'alterado' as const },
+      { integridadVoz: async () => 'ausente' as const },
+      { rutaSherpa: async () => 'sherpa-relativo.exe' },
+      {
+        archivosVoz: async () => ({
+          modelo: 'voz.onnx',
+          tokens: path.join(datos, 'tokens.txt'),
+          datosEspeak: path.join(datos, 'espeak-ng-data'),
+        }),
+      },
+    ]) {
+      const c = crear(sherpaOk(), extra);
+      await expect(c.v.sintetizar(entrada)).rejects.toMatchObject({
+        codigo: 'herramientas.voz_fallo',
+      });
+      expect(c.llamadas).toEqual([]);
+    }
+  });
+
+  it('una voz en una carpeta con letras que la página ANSI no tiene da un error claro y no lanza nada', async () => {
+    const c = crear(sherpaOk(), {
+      archivosVoz: async () => ({
+        modelo: path.join(datos, '日本語', `${VOZ.id}.onnx`),
+        tokens: path.join(datos, '日本語', 'tokens.txt'),
+        datosEspeak: path.join(datos, '日本語', 'espeak-ng-data'),
+      }),
+    });
+    await expect(
+      c.v.sintetizar({ texto: 'hola', voz: VOZ.id, velocidad: 1 }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.voz_ruta_voz' });
+    expect(c.llamadas).toEqual([]);
+    expect(await readdir(base)).toEqual([]);
+  });
+
+  it('una salida que no es un WAV, o un código de error, es un fallo sin detalles', async () => {
+    const basura = crear(async (c) => {
+      await writeFile(path.join(c.llamada.cwd, 'salida.wav'), 'esto no es un wav'.repeat(10));
+      c.salir(0);
+    });
+    await expect(
+      basura.v.sintetizar({ texto: 'hola', voz: VOZ.id, velocidad: 1 }),
+    ).rejects.toMatchObject({
+      codigo: 'herramientas.voz_fallo',
+    });
+    const roto = crear((c) => {
+      c.errorEstandar('error en C:\\Users\\secreto\\voz.onnx');
+      c.salir(1);
+    });
+    const e = await roto.v
+      .sintetizar({ texto: 'hola', voz: VOZ.id, velocidad: 1 })
+      .catch((x: unknown) => x);
+    expect(e).toMatchObject({ codigo: 'herramientas.voz_fallo' });
+    expect(String((e as Error).message)).not.toContain('secreto');
+    const sinArchivo = crear((c) => c.salir(0));
+    await expect(
+      sinArchivo.v.sintetizar({ texto: 'hola', voz: VOZ.id, velocidad: 1 }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.voz_fallo' });
+    expect(await readdir(base)).toEqual([]);
+  });
+
+  it('cancelar y el plazo matan solo ese proceso; una a la vez', async () => {
+    const colgado = crear(() => undefined);
+    const primera = colgado.v.sintetizar({ texto: 'hola', voz: VOZ.id, velocidad: 1 }).then(
+      () => null,
+      (e: unknown) => e,
+    );
+    await new Promise((r) => setTimeout(r, 30));
+    await expect(
+      colgado.v.sintetizar({ texto: 'hola', voz: VOZ.id, velocidad: 1 }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.voz_ocupada' });
+    colgado.v.cancelar();
+    expect(await primera).toMatchObject({ codigo: 'herramientas.voz_cancelada' });
+    expect(colgado.llamadas[0]!.killed).toBe(true);
+
+    const lento = crear(() => undefined, { plazoMs: 40 });
+    await expect(
+      lento.v.sintetizar({ texto: 'hola', voz: VOZ.id, velocidad: 1 }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.voz_plazo' });
+    expect(lento.llamadas[0]!.killed).toBe(true);
+    expect(await readdir(base)).toEqual([]);
+  });
+
+  it('prepararTextoVoz quita controles y unifica espacios', () => {
+    expect(prepararTextoVoz(' a\r\n b\t\tc\u0001d ')).toBe('a b c d');
+  });
+});

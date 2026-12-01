@@ -45,6 +45,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.voz_ruta_voz':
+        '音声をインストールしたフォルダーのパスに、音声プログラムが扱えない文字（別の文字体系の文字など）が含まれています。アプリのデータフォルダーを、そのような文字のないパスに移してください。',
       'herramientas.transcripcion_ruta_modelo':
         'モデルをインストールしたフォルダーのパスに、文字起こしプログラムが扱えない文字（別の文字体系の文字など）が含まれています。アプリのデータフォルダーを、そのような文字のないパスに移してください。',
       'herramientas.motor_sin_confirmar': 'インストールする前にダウンロードの確認が必要です。',
@@ -66,8 +68,6 @@ export const jaExtra: TextosParciales = {
       'herramientas.voz_ocupada': 'すでに変換中です。完了するまでお待ちください。',
       'herramientas.voz_sin_motor': '音声プログラムがインストールされていません。',
       'herramientas.voz_no_instalada': 'その音声はインストールされていません。',
-      'herramientas.voz_config_invalida':
-        '音声の設定が公式のものと一致しないため使用しません。音声を再インストールしてください。',
       'herramientas.voz_texto_vacio': '聞きたいテキストを入力してください。',
       'herramientas.voz_texto_largo':
         'テキストが長すぎて一度に変換できません（最大 {maximo} 文字）。',
@@ -1399,10 +1399,7 @@ export const jaExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        'Piper のニューラル音声でテキストを音声に変換します。処理はすべてこのパソコン内で行われ、テキストが外に出ることはありません。',
-      bloqueadoTitulo: 'Piper はまだインストールできません',
-      bloqueadoTexto:
-        'Piper は Windows 版プログラムの公式ハッシュを公開していません。元のプロジェクトはアーカイブされ、後継は Python パッケージしか配布していません。WolfCore Dev はハッシュで検証できないプログラムをインストールしないため、このツールはブロックされています。音声にはハッシュがありますが、プログラムがないと使えません。',
+        'ニューラル音声（sherpa-onnx が実行する Piper の音声）でテキストを音声に変換します。すべてこのパソコン内で行われ、テキストが外に出ることはありません。',
       voz: '音声',
       sinVoz: '始めるには、下で音声をインストールしてください。',
       texto: 'テキスト',
@@ -1416,13 +1413,14 @@ export const jaExtra: TextosParciales = {
       guardado: '{ruta} に保存しました。',
       duracion: '音声の長さ {segundos} 秒',
       noSuena: 'このウィンドウでは音声を再生できませんでした。',
-      motorTitulo: 'Piper プログラム',
+      motorTitulo: '音声プログラム（sherpa-onnx）',
       vocesTitulo: '音声（任意）',
       vocesAyuda:
         '中品質と高品質の音声はより自然に聞こえ、「非常に低い」が最も軽量です。各音声はご依頼のときだけダウンロードされます。',
       calidad: '品質：{q}',
       probar: '音声を試す',
-      primeroPrograma: '音声を使うには、先に Piper プログラムをインストールしてください。',
+      primeroPrograma:
+        '音声を使うには、先に音声プログラム（sherpa-onnx）をインストールしてください。',
       calidades: {
         x_low: '非常に低い',
         low: '低い',
@@ -2311,7 +2309,8 @@ export const jaExtra: TextosParciales = {
       },
       textoAVoz: {
         nombre: 'テキスト読み上げ',
-        descripcion: 'このパソコン上で動く自然なニューラル音声（Piper）でテキストを聞きます。',
+        descripcion:
+          'このパソコン上で sherpa-onnx により動く自然なニューラル音声でテキストを聞けます。',
       },
       imagenATexto: {
         nombre: '画像からテキスト（OCR）',

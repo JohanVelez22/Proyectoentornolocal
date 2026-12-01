@@ -2,12 +2,12 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 
 /**
- * Lanzamiento de un programa LOCAL de las herramientas de voz (G2d): whisper.cpp y Piper.
+ * Lanzamiento de un programa LOCAL de las herramientas de voz (G2d): whisper.cpp y sherpa-onnx.
  *
  * Seguridad del proceso (la misma de la mejora de imágenes):
  * - el ejecutable se lanza por RUTA ABSOLUTA, sin shell y con argumentos FIJOS que arma cada
  *   herramienta (banderas y rutas de su carpeta temporal; el texto del usuario nunca viaja en la
- *   línea de comandos: el de Piper entra por la entrada estándar);
+ *   línea de comandos: el texto de sherpa-onnx es un argumento ya limpio y acotado);
  * - tiene tope de tiempo y se puede cancelar: se mata SOLO ese proceso (su propio objeto hijo,
  *   por su PID), nunca por nombre;
  * - lo que escribe en la salida se acota (no puede llenar la memoria).
@@ -60,7 +60,7 @@ export interface OpcionesProceso {
   /** Tope de tiempo en milisegundos. */
   plazoMs: number;
   senal?: AbortSignal | undefined;
-  /** Texto que entra por la entrada estándar (Piper). */
+  /** Texto que entra por la entrada estándar (no la usa ninguna herramienta por ahora). */
   entrada?: string;
   /** Cada trozo de la salida de error ya decodificado (progreso de whisper.cpp). */
   alErrorEstandar?: ((texto: string) => void) | undefined;

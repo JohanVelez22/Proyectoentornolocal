@@ -99,6 +99,8 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'herramientas.voz_ruta_voz':
+        'La carpeta donde está instalada la voz tiene caracteres que el programa de voz no admite (por ejemplo, letras de otro alfabeto). Cambie la carpeta de datos de la aplicación a una ruta sin esos caracteres.',
       'herramientas.transcripcion_ruta_modelo':
         'La carpeta donde está instalado el modelo tiene caracteres que el programa de transcripción no admite (por ejemplo, letras de otro alfabeto). Cambie la carpeta de datos de la aplicación a una ruta sin esos caracteres.',
       'herramientas.motor_sin_confirmar': 'Hace falta confirmar la descarga antes de instalar.',
@@ -119,8 +121,6 @@ export const es = {
       'herramientas.voz_ocupada': 'Ya hay una conversión en curso. Espere a que termine.',
       'herramientas.voz_sin_motor': 'El programa de voz no está instalado.',
       'herramientas.voz_no_instalada': 'Esa voz no está instalada.',
-      'herramientas.voz_config_invalida':
-        'La configuración de la voz no coincide con la oficial y no se usa. Vuelva a instalar la voz.',
       'herramientas.voz_texto_vacio': 'Escriba el texto que quiere escuchar.',
       'herramientas.voz_texto_largo':
         'El texto es demasiado largo para convertirlo de una vez (máximo {maximo} caracteres).',
@@ -4509,10 +4509,7 @@ export const es = {
     },
     textoAVoz: {
       ayuda:
-        'Convierta texto en voz con voces neuronales de Piper. Todo ocurre en este equipo: el texto no sale de aquí.',
-      bloqueadoTitulo: 'Piper no se puede instalar todavía',
-      bloqueadoTexto:
-        'Piper no publica una huella oficial para su programa de Windows: el proyecto original está archivado y su sucesor solo distribuye paquetes de Python. WolfCore Dev no instala programas sin una huella que pueda comprobar, así que esta herramienta queda bloqueada. Las voces sí tienen huella, pero sin el programa no se pueden usar.',
+        'Convierta texto en voz con voces neuronales (voces de Piper que ejecuta sherpa-onnx). Todo ocurre en este equipo: el texto no sale de aquí.',
       voz: 'Voz',
       sinVoz: 'Instale una voz, más abajo, para empezar.',
       texto: 'Texto',
@@ -4526,13 +4523,14 @@ export const es = {
       guardado: 'Guardado en {ruta}.',
       duracion: 'Audio de {segundos} s',
       noSuena: 'No se pudo reproducir el audio en esta ventana.',
-      motorTitulo: 'Programa Piper',
+      motorTitulo: 'Programa de voz (sherpa-onnx)',
       vocesTitulo: 'Voces (opcionales)',
       vocesAyuda:
         'Las voces de calidad media y alta suenan más naturales; la «muy baja» es la más ligera. Cada voz se descarga solo si usted lo pide.',
       calidad: 'Calidad {q}',
       probar: 'Probar voz',
-      primeroPrograma: 'Instale primero el programa Piper para poder usar las voces.',
+      primeroPrograma:
+        'Instale primero el programa de voz (sherpa-onnx) para poder usar las voces.',
       calidades: {
         x_low: 'muy baja',
         low: 'baja',
@@ -5055,7 +5053,7 @@ export const es = {
       textoAVoz: {
         nombre: 'Texto a voz',
         descripcion:
-          'Escuchar un texto con voces neuronales naturales (Piper) que funcionan en este equipo.',
+          'Escuchar un texto con voces neuronales naturales que funcionan en este equipo, con sherpa-onnx.',
       },
       imagenATexto: {
         nombre: 'Imagen a texto (OCR)',

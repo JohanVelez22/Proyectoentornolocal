@@ -47,6 +47,8 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.voz_ruta_voz':
+        'Folder tempat suara terpasang memiliki karakter yang tidak didukung program suara (misalnya huruf dari alfabet lain). Pindahkan folder data aplikasi ke lokasi tanpa karakter tersebut.',
       'herramientas.transcripcion_ruta_modelo':
         'Folder tempat model terpasang memiliki karakter yang tidak didukung program transkripsi (misalnya huruf dari alfabet lain). Pindahkan folder data aplikasi ke lokasi tanpa karakter tersebut.',
       'herramientas.motor_sin_confirmar': 'Unduhan harus dikonfirmasi sebelum memasang.',
@@ -68,8 +70,6 @@ export const idExtra: TextosParciales = {
       'herramientas.voz_ocupada': 'Sudah ada konversi yang berjalan. Tunggu sampai selesai.',
       'herramientas.voz_sin_motor': 'Program suara belum terpasang.',
       'herramientas.voz_no_instalada': 'Suara itu belum terpasang.',
-      'herramientas.voz_config_invalida':
-        'Konfigurasi suara tidak cocok dengan yang resmi dan tidak dipakai. Pasang ulang suaranya.',
       'herramientas.voz_texto_vacio': 'Ketik teks yang ingin Anda dengar.',
       'herramientas.voz_texto_largo':
         'Teks terlalu panjang untuk dikonversi sekaligus (maksimum {maximo} karakter).',
@@ -1380,10 +1380,7 @@ export const idExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        'Ubah teks menjadi suara dengan suara saraf Piper. Semuanya terjadi di komputer ini: teks tidak pernah keluar.',
-      bloqueadoTitulo: 'Piper belum dapat dipasang',
-      bloqueadoTexto:
-        'Piper tidak memublikasikan checksum resmi untuk program Windows-nya: proyek aslinya diarsipkan dan penerusnya hanya mendistribusikan paket Python. WolfCore Dev tidak memasang program yang tidak dapat diverifikasi dengan checksum, jadi alat ini tetap diblokir. Suaranya punya checksum, tetapi tidak dapat dipakai tanpa programnya.',
+        'Ubah teks menjadi suara dengan suara saraf (suara Piper yang dijalankan sherpa-onnx). Semuanya terjadi di komputer ini: teks tidak keluar dari sini.',
       voz: 'Suara',
       sinVoz: 'Pasang satu suara di bawah untuk memulai.',
       texto: 'Teks',
@@ -1397,13 +1394,13 @@ export const idExtra: TextosParciales = {
       guardado: 'Disimpan di {ruta}.',
       duracion: 'Audio {segundos} dtk',
       noSuena: 'Audio tidak dapat diputar di jendela ini.',
-      motorTitulo: 'Program Piper',
+      motorTitulo: 'Program suara (sherpa-onnx)',
       vocesTitulo: 'Suara (opsional)',
       vocesAyuda:
         'Suara kualitas sedang dan tinggi terdengar lebih alami; “sangat rendah” yang paling ringan. Setiap suara hanya diunduh jika Anda memintanya.',
       calidad: 'Kualitas: {q}',
       probar: 'Coba suara',
-      primeroPrograma: 'Pasang program Piper terlebih dahulu untuk memakai suaranya.',
+      primeroPrograma: 'Pasang dulu program suara (sherpa-onnx) agar suara dapat dipakai.',
       calidades: {
         x_low: 'sangat rendah',
         low: 'rendah',
@@ -2290,7 +2287,7 @@ export const idExtra: TextosParciales = {
       textoAVoz: {
         nombre: 'Teks ke suara',
         descripcion:
-          'Dengarkan teks dengan suara saraf yang alami (Piper) yang berjalan di komputer ini.',
+          'Dengarkan teks dengan suara saraf yang alami dan berjalan di komputer ini lewat sherpa-onnx.',
       },
       imagenATexto: {
         nombre: 'Gambar ke teks (OCR)',

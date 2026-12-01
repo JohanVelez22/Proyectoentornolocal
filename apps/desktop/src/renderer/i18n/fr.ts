@@ -106,6 +106,8 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'herramientas.voz_ruta_voz':
+        "Le dossier où la voix est installée contient des caractères que le programme de voix ne gère pas (par exemple, des lettres d'un autre alphabet). Déplacez le dossier de données de l'application vers un chemin sans ces caractères.",
       'herramientas.transcripcion_ruta_modelo':
         "Le dossier où le modèle est installé contient des caractères que le programme de transcription ne gère pas (par exemple, des lettres d'un autre alphabet). Déplacez le dossier de données de l'application vers un chemin sans ces caractères.",
       'herramientas.motor_sin_confirmar': 'Il faut confirmer le téléchargement avant d’installer.',
@@ -128,8 +130,6 @@ export const fr: Textos = {
       'herramientas.voz_ocupada': 'Une conversion est déjà en cours. Attendez qu’elle se termine.',
       'herramientas.voz_sin_motor': 'Le programme de voix n’est pas installé.',
       'herramientas.voz_no_instalada': 'Cette voix n’est pas installée.',
-      'herramientas.voz_config_invalida':
-        'La configuration de la voix ne correspond pas à l’officielle et n’est pas utilisée. Réinstallez la voix.',
       'herramientas.voz_texto_vacio': 'Saisissez le texte que vous voulez écouter.',
       'herramientas.voz_texto_largo':
         'Le texte est trop long pour être converti d’un coup (maximum {maximo} caractères).',
@@ -4636,10 +4636,7 @@ export const fr: Textos = {
     },
     textoAVoz: {
       ayuda:
-        'Transformez du texte en voix avec les voix neuronales de Piper. Tout se passe sur cet ordinateur : le texte n’en sort jamais.',
-      bloqueadoTitulo: 'Piper ne peut pas encore être installé',
-      bloqueadoTexto:
-        'Piper ne publie pas d’empreinte officielle pour son programme Windows : le projet d’origine est archivé et son successeur ne distribue que des paquets Python. WolfCore Dev n’installe pas de programme qu’il ne peut pas vérifier avec une empreinte, cet outil reste donc bloqué. Les voix ont une empreinte, mais elles sont inutilisables sans le programme.',
+        'Convertissez du texte en voix avec des voix neuronales (voix Piper exécutées par sherpa-onnx). Tout se passe sur cet ordinateur : le texte n’en sort jamais.',
       voz: 'Voix',
       sinVoz: 'Installez une voix, plus bas, pour commencer.',
       texto: 'Texte',
@@ -4653,13 +4650,14 @@ export const fr: Textos = {
       guardado: 'Enregistré dans {ruta}.',
       duracion: 'Audio de {segundos} s',
       noSuena: 'Impossible de lire l’audio dans cette fenêtre.',
-      motorTitulo: 'Programme Piper',
+      motorTitulo: 'Programme de voix (sherpa-onnx)',
       vocesTitulo: 'Voix (facultatives)',
       vocesAyuda:
         'Les voix de qualité moyenne et haute sonnent plus naturellement ; « très basse » est la plus légère. Chaque voix n’est téléchargée que sur votre demande.',
       calidad: 'Qualité {q}',
       probar: 'Essayer la voix',
-      primeroPrograma: 'Installez d’abord le programme Piper pour utiliser les voix.',
+      primeroPrograma:
+        'Installez d’abord le programme de voix (sherpa-onnx) pour pouvoir utiliser les voix.',
       calidades: {
         x_low: 'très basse',
         low: 'basse',
@@ -5193,7 +5191,7 @@ export const fr: Textos = {
       textoAVoz: {
         nombre: 'Texte en voix',
         descripcion:
-          'Écouter un texte avec des voix neuronales naturelles (Piper) qui fonctionnent sur cet ordinateur.',
+          'Écouter un texte avec des voix neuronales naturelles qui fonctionnent sur cet ordinateur, avec sherpa-onnx.',
       },
       imagenATexto: {
         nombre: 'Image en texte (OCR)',

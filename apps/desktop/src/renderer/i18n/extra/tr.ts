@@ -48,6 +48,8 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.voz_ruta_voz':
+        'Sesin kurulu olduğu klasörün yolunda ses programının desteklemediği karakterler var (örneğin başka bir alfabenin harfleri). Uygulamanın veri klasörünü bu karakterler olmayan bir yola taşıyın.',
       'herramientas.transcripcion_ruta_modelo':
         'Modelin kurulu olduğu klasörün yolunda yazıya dökme programının desteklemediği karakterler var (örneğin başka bir alfabenin harfleri). Uygulamanın veri klasörünü bu karakterler olmayan bir yola taşıyın.',
       'herramientas.motor_sin_confirmar': 'Kurmadan önce indirmeyi onaylamanız gerekir.',
@@ -67,8 +69,6 @@ export const trExtra: TextosParciales = {
       'herramientas.voz_ocupada': 'Zaten devam eden bir dönüştürme var. Bitmesini bekleyin.',
       'herramientas.voz_sin_motor': 'Ses programı kurulu değil.',
       'herramientas.voz_no_instalada': 'Bu ses kurulu değil.',
-      'herramientas.voz_config_invalida':
-        'Ses yapılandırması resmî olanla eşleşmiyor ve kullanılmıyor. Sesi yeniden kurun.',
       'herramientas.voz_texto_vacio': 'Dinlemek istediğiniz metni yazın.',
       'herramientas.voz_texto_largo':
         'Metin tek seferde dönüştürülemeyecek kadar uzun (en fazla {maximo} karakter).',
@@ -1375,10 +1375,7 @@ export const trExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        'Metni Piper’ın sinirsel sesleriyle konuşmaya dönüştürün. Her şey bu bilgisayarda olur: metin buradan çıkmaz.',
-      bloqueadoTitulo: 'Piper henüz kurulamıyor',
-      bloqueadoTexto:
-        'Piper, Windows programı için resmî bir sağlama toplamı yayımlamıyor: özgün proje arşivlendi ve halefi yalnızca Python paketleri dağıtıyor. WolfCore Dev, sağlama toplamıyla doğrulayamadığı programları kurmaz; bu yüzden bu araç engelli. Seslerin sağlama toplamı var ama program olmadan kullanılamazlar.',
+        "Metni sinirsel seslerle (sherpa-onnx'in çalıştırdığı Piper sesleri) sese dönüştürün. Her şey bu bilgisayarda olur: metin buradan çıkmaz.",
       voz: 'Ses',
       sinVoz: 'Başlamak için aşağıdan bir ses kurun.',
       texto: 'Metin',
@@ -1392,13 +1389,13 @@ export const trExtra: TextosParciales = {
       guardado: '{ruta} konumuna kaydedildi.',
       duracion: '{segundos} sn’lik ses',
       noSuena: 'Ses bu pencerede oynatılamadı.',
-      motorTitulo: 'Piper programı',
+      motorTitulo: 'Ses programı (sherpa-onnx)',
       vocesTitulo: 'Sesler (isteğe bağlı)',
       vocesAyuda:
         'Orta ve yüksek kaliteli sesler daha doğal duyulur; “çok düşük” en hafif olanıdır. Her ses yalnızca siz isterseniz indirilir.',
       calidad: 'Kalite: {q}',
       probar: 'Sesi dene',
-      primeroPrograma: 'Sesleri kullanmak için önce Piper programını kurun.',
+      primeroPrograma: 'Sesleri kullanmak için önce ses programını (sherpa-onnx) kurun.',
       calidades: {
         x_low: 'çok düşük',
         low: 'düşük',
@@ -2282,7 +2279,8 @@ export const trExtra: TextosParciales = {
       },
       textoAVoz: {
         nombre: 'Metinden sese',
-        descripcion: 'Bu bilgisayarda çalışan doğal sinirsel seslerle (Piper) bir metni dinleyin.',
+        descripcion:
+          'Bu bilgisayarda sherpa-onnx ile çalışan doğal sinirsel seslerle bir metni dinleyin.',
       },
       imagenATexto: {
         nombre: 'Görüntüden metne (OCR)',

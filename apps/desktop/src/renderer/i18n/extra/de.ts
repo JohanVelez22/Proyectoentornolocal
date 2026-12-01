@@ -50,6 +50,8 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.voz_ruta_voz':
+        'Der Ordner, in dem die Stimme installiert ist, enthält Zeichen, die das Sprachprogramm nicht unterstützt (zum Beispiel Buchstaben eines anderen Alphabets). Verlegen Sie den Datenordner der Anwendung in einen Pfad ohne diese Zeichen.',
       'herramientas.transcripcion_ruta_modelo':
         'Der Ordner, in dem das Modell installiert ist, enthält Zeichen, die das Transkriptionsprogramm nicht unterstützt (zum Beispiel Buchstaben eines anderen Alphabets). Verlegen Sie den Datenordner der Anwendung in einen Pfad ohne diese Zeichen.',
       'herramientas.motor_sin_confirmar':
@@ -75,8 +77,6 @@ export const deExtra: TextosParciales = {
         'Es läuft bereits eine Umwandlung. Warten Sie, bis sie fertig ist.',
       'herramientas.voz_sin_motor': 'Das Sprachprogramm ist nicht installiert.',
       'herramientas.voz_no_instalada': 'Diese Stimme ist nicht installiert.',
-      'herramientas.voz_config_invalida':
-        'Die Stimmkonfiguration stimmt nicht mit der offiziellen überein und wird nicht verwendet. Installieren Sie die Stimme neu.',
       'herramientas.voz_texto_vacio': 'Geben Sie den Text ein, den Sie hören möchten.',
       'herramientas.voz_texto_largo':
         'Der Text ist zu lang für eine einzelne Umwandlung (maximal {maximo} Zeichen).',
@@ -1474,10 +1474,7 @@ export const deExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        'Wandeln Sie Text mit den neuronalen Stimmen von Piper in Sprache um. Alles passiert auf diesem Rechner: Der Text verlässt ihn nie.',
-      bloqueadoTitulo: 'Piper kann noch nicht installiert werden',
-      bloqueadoTexto:
-        'Piper veröffentlicht keine offizielle Prüfsumme für sein Windows-Programm: Das ursprüngliche Projekt ist archiviert und sein Nachfolger verteilt nur Python-Pakete. WolfCore Dev installiert keine Programme, die es nicht mit einer Prüfsumme verifizieren kann, daher bleibt dieses Werkzeug gesperrt. Die Stimmen haben Prüfsummen, sind ohne das Programm aber nicht nutzbar.',
+        'Wandeln Sie Text mit neuronalen Stimmen (Piper-Stimmen, ausgeführt von sherpa-onnx) in Sprache um. Alles passiert auf diesem Rechner: Der Text verlässt ihn nie.',
       voz: 'Stimme',
       sinVoz: 'Installieren Sie unten eine Stimme, um zu beginnen.',
       texto: 'Text',
@@ -1491,13 +1488,14 @@ export const deExtra: TextosParciales = {
       guardado: 'Gespeichert unter {ruta}.',
       duracion: 'Audio von {segundos} s',
       noSuena: 'Das Audio konnte in diesem Fenster nicht abgespielt werden.',
-      motorTitulo: 'Piper-Programm',
+      motorTitulo: 'Sprachprogramm (sherpa-onnx)',
       vocesTitulo: 'Stimmen (optional)',
       vocesAyuda:
         'Stimmen mittlerer und hoher Qualität klingen natürlicher; „sehr niedrig“ ist die leichteste. Jede Stimme wird nur auf Ihre Anforderung geladen.',
       calidad: 'Qualität: {q}',
       probar: 'Stimme testen',
-      primeroPrograma: 'Installieren Sie zuerst das Piper-Programm, um die Stimmen zu nutzen.',
+      primeroPrograma:
+        'Installieren Sie zuerst das Sprachprogramm (sherpa-onnx), um die Stimmen zu nutzen.',
       calidades: {
         x_low: 'sehr niedrig',
         low: 'niedrig',
@@ -2409,7 +2407,7 @@ export const deExtra: TextosParciales = {
       textoAVoz: {
         nombre: 'Text zu Sprache',
         descripcion:
-          'Einen Text mit natürlichen neuronalen Stimmen (Piper) anhören, die auf diesem Rechner laufen.',
+          'Einen Text mit natürlichen neuronalen Stimmen anhören, die mit sherpa-onnx auf diesem Rechner laufen.',
       },
       imagenATexto: {
         nombre: 'Bild zu Text (OCR)',

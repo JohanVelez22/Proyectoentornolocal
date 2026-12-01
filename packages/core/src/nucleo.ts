@@ -489,7 +489,7 @@ import {
   type EstadoVoz,
 } from './herramientas/motoresLocales';
 import type { ResultadoTranscripcion } from './herramientas/transcripcion';
-import type { ResultadoVoz } from './herramientas/vozPiper';
+import type { ResultadoVoz } from './herramientas/vozSherpa';
 import { guardarSalidaLocal } from './herramientas/guardarSalidaLocal';
 import {
   extraerArchivo,
@@ -3567,7 +3567,7 @@ export class Nucleo {
   vozEstado(): Promise<EstadoVoz> {
     return this.motoresLocales().vozEstado();
   }
-  /** Falla con `catalogo.sin_huella` mientras el programa de Piper no tenga huella oficial. */
+  /** Instala el programa de voz (sherpa-onnx); pide confirmación y verifica la huella oficial. */
   vozInstalarMotor(confirmado: unknown): Promise<void> {
     return this.motoresLocales().vozInstalarMotor(confirmado);
   }

@@ -59,7 +59,7 @@ import {
 } from './fuentes/tipos';
 import { fuenteLibreOffice } from './fuentes/libreoffice';
 import { fuenteOcrDatos } from './fuentes/ocr';
-import { fuentePiper, fuenteVocesPiper } from './fuentes/piper';
+import { fuenteSherpa, fuenteVocesSherpa } from './fuentes/sherpa';
 import { fuenteWhisperCpp, fuenteWhisperModelos } from './fuentes/whisper';
 import { fuenteNerdFonts } from './fuentes/nerdfonts';
 import { fuenteOhMyPosh, fuenteOhMyPoshTemas } from './fuentes/ohmyposh';
@@ -95,8 +95,8 @@ export const FUENTES_VERSIONES: Partial<Record<ServicioInstalable, FuenteVersion
   ocrdatos: fuenteOcrDatos,
   whispercpp: fuenteWhisperCpp,
   whispermodelos: fuenteWhisperModelos,
-  piper: fuentePiper,
-  vocespiper: fuenteVocesPiper,
+  sherpatts: fuenteSherpa,
+  vocessherpa: fuenteVocesSherpa,
   meilisearch: fuenteMeilisearch,
   cloudflared: fuenteCloudflared,
   ngrok: fuenteNgrok,
@@ -135,7 +135,7 @@ function esquemaVersion(servicio: ServicioInstalable) {
           .regex(/^[0-9a-f]{64}$/)
           .nullable(),
         huella: HuellaSchema.nullable(),
-        formato: z.enum(['zip', 'exe', 'archivo', '7z', 'msi', 'tgz']),
+        formato: z.enum(['zip', 'exe', 'archivo', '7z', 'msi', 'tgz', 'tbz2']),
         subcarpeta: z.string().refine(rutaRelativaSegura, 'Subcarpeta no válida').optional(),
         ejecutable: z.string().refine(rutaRelativaSegura, 'Ejecutable no válido').optional(),
         soporte: z.enum(SOPORTES).optional(),

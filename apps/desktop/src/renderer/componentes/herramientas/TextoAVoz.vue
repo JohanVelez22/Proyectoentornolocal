@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { EstadoVoz, ResultadoVoz, VozLocal } from '@pel/core';
-import { NAlert, NButton, NInput, NSlider, useMessage } from 'naive-ui';
+import { NButton, NInput, NSlider, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
@@ -12,10 +12,10 @@ import Desplegable from '../Desplegable.vue';
 import MotorLocal from './MotorLocal.vue';
 
 /**
- * Texto a voz (G2d) con Piper y voces neuronales, todo LOCAL. El programa y cada voz son
- * descargas opcionales con huella oficial; mientras Piper no tenga una huella oficial para su
- * programa de Windows la herramienta lo dice y queda bloqueada (las voces no se pueden usar sin
- * él). El texto entra al programa por la entrada estándar; el audio se reproduce con Web Audio.
+ * Texto a voz (G2d) con sherpa-onnx y voces neuronales de Piper, todo LOCAL. El programa y cada voz
+ * son descargas opcionales con huella oficial (sin el programa no hay voz que probar). Al instalar
+ * una voz se genera su muestra, que no trae una oficial: así «Probar voz» suena enseguida. El audio
+ * se reproduce con Web Audio y se guarda como .wav nuevo.
  */
 const t = textos.herramientas.textoAVoz;
 const tm = textos.herramientas.motoresLocales;
@@ -31,6 +31,8 @@ const velocidad = ref(1);
 const vozElegida = ref<string | null>(null);
 const ultimo = ref<ResultadoVoz | null>(null);
 const sonando = ref<Reproduccion | null>(null);
+/** Muestra ya generada de cada voz instalada (se hace al instalarla). */
+const muestras = new Map<string, ResultadoVoz>();
 const interfaz = computed(() => document.documentElement.lang || 'es');
 
 const calidad = (c: string): string => (t.calidades as Record<string, string>)[c] ?? c;
@@ -92,10 +94,28 @@ async function escuchar(): Promise<void> {
 }
 
 async function probar(id: string): Promise<void> {
+  const guardada = muestras.get(id);
+  if (guardada) {
+    await sonar(guardada);
+    return;
+  }
   const r = await ejecutar('muestra-' + id, () =>
-    api().herramientas.vozSintetizar('', id, velocidad.value, true),
+    api().herramientas.vozSintetizar('', id, 1, true),
   );
-  if (r) await sonar(r);
+  if (r) {
+    muestras.set(id, r);
+    await sonar(r);
+  }
+}
+
+/** Genera la muestra de una voz recién instalada, en silencio: si falla, se hará al probarla. */
+async function prepararMuestra(id: string): Promise<void> {
+  if (muestras.has(id) || !motorListo.value || ocupado('sintetizar')) return;
+  try {
+    muestras.set(id, await api().herramientas.vozSintetizar('', id, 1, true));
+  } catch {
+    /* sin muestra guardada: se genera al pulsar «Probar voz» */
+  }
 }
 
 const cancelar = (): void => void api().herramientas.vozCancelar();
@@ -136,6 +156,7 @@ async function instalarVoz(v: VozLocal): Promise<void> {
   });
   if (ok) message.success(rellenar(tm.listo, { nombre: v.nombre }));
   await cargar();
+  if (ok) void prepararMuestra(v.id);
 }
 
 async function quitarVoz(v: VozLocal): Promise<void> {
@@ -143,7 +164,10 @@ async function quitarVoz(v: VozLocal): Promise<void> {
     await api().herramientas.vozQuitarVoz(v.id, true);
     return true;
   });
-  if (ok) message.success(rellenar(tm.quitado, { nombre: v.nombre }));
+  if (ok) {
+    message.success(rellenar(tm.quitado, { nombre: v.nombre }));
+    muestras.delete(v.id);
+  }
   await cargar();
 }
 
@@ -157,15 +181,6 @@ onBeforeUnmount(() => {
 <template>
   <div class="herr">
     <p class="herr-tenue">{{ t.ayuda }}</p>
-
-    <NAlert
-      v-if="estado?.motor.bloqueado"
-      type="warning"
-      :title="t.bloqueadoTitulo"
-      data-testid="voz-bloqueada"
-    >
-      {{ t.bloqueadoTexto }}
-    </NAlert>
 
     <template v-if="motorListo">
       <div class="herr-etiqueta">{{ t.voz }}</div>
@@ -221,7 +236,7 @@ onBeforeUnmount(() => {
     <h3 class="titulo">{{ t.motorTitulo }}</h3>
     <MotorLocal
       v-if="estado"
-      servicio="piper"
+      servicio="sherpatts"
       :nombre="t.motorTitulo"
       :bytes="estado.motor.bytes"
       :instalado="estado.motor.instalado"
@@ -237,7 +252,7 @@ onBeforeUnmount(() => {
     <div v-if="estado" class="lista-motores">
       <div v-for="v in estado.voces" :key="v.id" class="voz">
         <MotorLocal
-          servicio="vocespiper"
+          servicio="vocessherpa"
           :nombre="`${v.nombre} · ${nombreIdioma(v.idioma, interfaz)}`"
           :detalle="rellenar(t.calidad, { q: calidad(v.calidad) })"
           :bytes="v.bytes"
@@ -258,7 +273,7 @@ onBeforeUnmount(() => {
         </NButton>
       </div>
     </div>
-    <p v-if="estado && !motorListo && !estado.motor.bloqueado" class="herr-tenue">
+    <p v-if="estado && !motorListo" class="herr-tenue">
       {{ t.primeroPrograma }}
     </p>
   </div>

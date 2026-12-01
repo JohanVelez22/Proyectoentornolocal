@@ -44,6 +44,8 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'herramientas.voz_ruta_voz':
+        '语音所在文件夹的路径包含语音程序不支持的字符（例如其他文字的字母）。请把应用数据文件夹移到不含这些字符的路径。',
       'herramientas.transcripcion_ruta_modelo':
         '模型所在文件夹的路径包含转写程序不支持的字符（例如其他文字的字母）。请把应用数据文件夹移到不含这些字符的路径。',
       'herramientas.motor_sin_confirmar': '安装前需要先确认下载。',
@@ -63,7 +65,6 @@ export const zhExtra: TextosParciales = {
       'herramientas.voz_ocupada': '已有转换正在进行，请等待其完成。',
       'herramientas.voz_sin_motor': '尚未安装语音程序。',
       'herramientas.voz_no_instalada': '尚未安装该语音。',
-      'herramientas.voz_config_invalida': '语音配置与官方版本不一致，不会使用。请重新安装该语音。',
       'herramientas.voz_texto_vacio': '请输入想听的文字。',
       'herramientas.voz_texto_largo': '文字太长，无法一次转换（最多 {maximo} 个字符）。',
       'herramientas.voz_plazo': '转换耗时超过 {segundos} 秒，已取消。',
@@ -1234,10 +1235,8 @@ export const zhExtra: TextosParciales = {
       },
     },
     textoAVoz: {
-      ayuda: '用 Piper 的神经网络语音把文字转换为语音。一切都在本机完成：文字不会离开这台电脑。',
-      bloqueadoTitulo: '暂时无法安装 Piper',
-      bloqueadoTexto:
-        'Piper 没有为其 Windows 程序公布官方校验值：原项目已归档，其继任项目只发布 Python 包。WolfCore Dev 不会安装无法用校验值验证的程序，因此该工具保持锁定。语音有校验值，但没有程序就无法使用。',
+      ayuda:
+        '用神经网络语音（由 sherpa-onnx 运行的 Piper 语音）把文字转成语音。一切都在这台电脑上完成：文字不会离开本机。',
       voz: '语音',
       sinVoz: '请先在下方安装一个语音。',
       texto: '文字',
@@ -1251,12 +1250,12 @@ export const zhExtra: TextosParciales = {
       guardado: '已保存到 {ruta}。',
       duracion: '音频时长 {segundos} 秒',
       noSuena: '无法在此窗口中播放音频。',
-      motorTitulo: 'Piper 程序',
+      motorTitulo: '语音程序（sherpa-onnx）',
       vocesTitulo: '语音（可选）',
       vocesAyuda: '中等和高质量的语音听起来更自然；“很低”最轻量。每个语音只有在您要求时才会下载。',
       calidad: '质量：{q}',
       probar: '试听',
-      primeroPrograma: '请先安装 Piper 程序才能使用这些语音。',
+      primeroPrograma: '请先安装语音程序（sherpa-onnx），才能使用这些语音。',
       calidades: {
         x_low: '很低',
         low: '低',
@@ -2080,7 +2079,7 @@ export const zhExtra: TextosParciales = {
       },
       textoAVoz: {
         nombre: '文字转语音',
-        descripcion: '用在本机运行的自然神经网络语音（Piper）朗读文字。',
+        descripcion: '用在本机上通过 sherpa-onnx 运行的自然神经网络语音朗读文字。',
       },
       imagenATexto: {
         nombre: '图片转文字（OCR）',

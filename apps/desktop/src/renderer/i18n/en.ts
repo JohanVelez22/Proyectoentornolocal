@@ -101,6 +101,8 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'herramientas.voz_ruta_voz':
+        'The folder where the voice is installed has characters the voice program does not support (for example, letters from another alphabet). Move the application data folder to a path without them.',
       'herramientas.transcripcion_ruta_modelo':
         'The folder where the model is installed has characters the transcription program does not support (for example, letters from another alphabet). Move the application data folder to a path without them.',
       'herramientas.motor_sin_confirmar': 'You need to confirm the download before installing.',
@@ -122,8 +124,6 @@ export const en: Textos = {
       'herramientas.voz_ocupada': 'A conversion is already in progress. Wait for it to finish.',
       'herramientas.voz_sin_motor': 'The voice program is not installed.',
       'herramientas.voz_no_instalada': 'That voice is not installed.',
-      'herramientas.voz_config_invalida':
-        'The voice configuration does not match the official one and is not used. Reinstall the voice.',
       'herramientas.voz_texto_vacio': 'Type the text you want to hear.',
       'herramientas.voz_texto_largo':
         'The text is too long to convert at once (maximum {maximo} characters).',
@@ -4483,10 +4483,7 @@ export const en: Textos = {
     },
     textoAVoz: {
       ayuda:
-        'Turn text into speech with Piper neural voices. Everything happens on this computer: the text never leaves it.',
-      bloqueadoTitulo: 'Piper cannot be installed yet',
-      bloqueadoTexto:
-        'Piper does not publish an official checksum for its Windows program: the original project is archived and its successor only distributes Python packages. WolfCore Dev does not install programs it cannot verify against a checksum, so this tool stays blocked. The voices do have checksums, but they cannot be used without the program.',
+        'Turn text into speech with neural voices (Piper voices run by sherpa-onnx). Everything happens on this computer: the text never leaves it.',
       voz: 'Voice',
       sinVoz: 'Install a voice, below, to get started.',
       texto: 'Text',
@@ -4500,13 +4497,13 @@ export const en: Textos = {
       guardado: 'Saved to {ruta}.',
       duracion: 'Audio of {segundos} s',
       noSuena: 'The audio could not be played in this window.',
-      motorTitulo: 'Piper program',
+      motorTitulo: 'Voice program (sherpa-onnx)',
       vocesTitulo: 'Voices (optional)',
       vocesAyuda:
         'Medium and high quality voices sound more natural; “very low” is the lightest. Each voice is downloaded only if you ask.',
       calidad: 'Quality: {q}',
       probar: 'Try voice',
-      primeroPrograma: 'Install the Piper program first to use the voices.',
+      primeroPrograma: 'Install the voice program (sherpa-onnx) first to use the voices.',
       calidades: {
         x_low: 'very low',
         low: 'low',
@@ -5021,7 +5018,7 @@ export const en: Textos = {
       textoAVoz: {
         nombre: 'Text to speech',
         descripcion:
-          'Listen to a text with natural neural voices (Piper) that run on this computer.',
+          'Listen to a text with natural neural voices that run on this computer, using sherpa-onnx.',
       },
       imagenATexto: {
         nombre: 'Image to text (OCR)',

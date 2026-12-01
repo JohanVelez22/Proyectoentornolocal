@@ -12,13 +12,16 @@ import {
   urlOcr,
 } from '../src/catalogo/fuentes/ocr';
 import {
-  fuentePiper,
-  fuenteVocesPiper,
-  MOTIVO_BLOQUEO_PIPER,
-  REVISION_VOCES_PIPER,
-  urlVozPiper,
-  VOCES_PIPER,
-} from '../src/catalogo/fuentes/piper';
+  ACTIVO_SHERPA_X64,
+  BYTES_SHERPA_X64,
+  fuenteSherpa,
+  fuenteVocesSherpa,
+  SHA256_SHERPA_X64,
+  urlVozSherpa,
+  URL_SHERPA_X64,
+  VERSION_SHERPA,
+  VOCES_SHERPA,
+} from '../src/catalogo/fuentes/sherpa';
 import {
   BYTES_WHISPER_X64,
   fuenteWhisperCpp,
@@ -86,30 +89,40 @@ describe('huellas fijadas = huellas oficiales (fixtures)', () => {
     }
   });
 
-  it('voces de Piper: el oid sha256 LFS de cada .onnx y el SHA-1 de Git de su .onnx.json', () => {
+  it('sherpa-onnx: el digest que GitHub publica para el programa de voz de la v1.13.8', () => {
     const f = json<{
-      revision: string;
-      voces: {
-        ruta: string;
-        onnxBytes: number;
-        onnxSha256: string;
-        jsonBytes: number;
-        jsonGitSha1: string;
-        jsonLfs: boolean;
-      }[];
-    }>('piper-voces.json');
-    expect(f.revision).toBe(REVISION_VOCES_PIPER);
-    expect(f.voces).toHaveLength(VOCES_PIPER.length);
-    for (const v of VOCES_PIPER) {
-      const o = f.voces.find((x) => x.ruta === v.ruta);
+      repo: string;
+      tag: string;
+      prerelease: boolean;
+      activo: { name: string; size: number; digest: string; url: string };
+    }>('sherpa-release.json');
+    expect(f.repo).toBe('k2-fsa/sherpa-onnx');
+    expect(f.prerelease).toBe(false);
+    expect(f.tag).toBe(`v${VERSION_SHERPA}`);
+    // La variante con programa de voz (sin `no-tts`) y con el runtime de C enlazado (`MT`).
+    expect(f.activo.name).toBe(ACTIVO_SHERPA_X64);
+    expect(f.activo.name).not.toContain('no-tts');
+    expect(f.activo.digest).toBe(`sha256:${SHA256_SHERPA_X64}`);
+    expect(f.activo.size).toBe(BYTES_SHERPA_X64);
+    expect(f.activo.url).toBe(URL_SHERPA_X64);
+  });
+
+  it('voces de Piper para sherpa-onnx: el digest que GitHub publica para cada .tar.bz2', () => {
+    const f = json<{
+      repo: string;
+      tag: string;
+      voces: { id: string; name: string; size: number; digest: string; url: string }[];
+    }>('sherpa-voces.json');
+    expect(f.repo).toBe('k2-fsa/sherpa-onnx');
+    expect(f.tag).toBe('tts-models');
+    expect(f.voces).toHaveLength(VOCES_SHERPA.length);
+    for (const v of VOCES_SHERPA) {
+      const o = f.voces.find((x) => x.id === v.id);
       expect(o, v.id).toBeDefined();
-      expect(o!.onnxSha256, v.id).toBe(v.onnxSha256);
-      expect(o!.onnxBytes, v.id).toBe(v.onnxBytes);
-      expect(o!.jsonGitSha1, v.id).toBe(v.jsonGitSha1);
-      expect(o!.jsonBytes, v.id).toBe(v.jsonBytes);
-      // Si algún día el .json pasara a LFS, habría que fijar su SHA-256 en su lugar.
-      expect(o!.jsonLfs, v.id).toBe(false);
-      expect(v.ruta.endsWith(v.id), v.id).toBe(true);
+      expect(o!.name, v.id).toBe(`vits-piper-${v.id}.tar.bz2`);
+      expect(o!.digest, v.id).toBe(`sha256:${v.sha256}`);
+      expect(o!.size, v.id).toBe(v.bytes);
+      expect(o!.url, v.id).toBe(urlVozSherpa(v));
     }
   });
 
@@ -135,18 +148,6 @@ describe('huellas fijadas = huellas oficiales (fixtures)', () => {
       expect(o.licencia).toBe('MIT');
     }
   });
-
-  it('el programa de Piper no tiene huella oficial: el release archivado no publica digest', () => {
-    const f = json<{
-      antiguo: { archivado: boolean; activo: { name: string; digest: string | null } };
-      sucesor: { activos: string[] };
-    }>('piper-release.json');
-    expect(f.antiguo.archivado).toBe(true);
-    expect(f.antiguo.activo.name).toBe('piper_windows_amd64.zip');
-    expect(f.antiguo.activo.digest).toBeNull();
-    // El sucesor solo distribuye paquetes de Python, ningún ejecutable.
-    expect(f.sucesor.activos.every((a) => /\.(whl|tar\.gz)$/.test(a))).toBe(true);
-  });
 });
 
 describe('entradas del catálogo', () => {
@@ -154,24 +155,27 @@ describe('entradas del catálogo', () => {
     ocrdatos: await fuenteOcrDatos.listar(ctx),
     whispercpp: await fuenteWhisperCpp.listar(ctx),
     whispermodelos: await fuenteWhisperModelos.listar(ctx),
-    piper: await fuentePiper.listar(ctx),
-    vocespiper: await fuenteVocesPiper.listar(ctx),
+    sherpatts: await fuenteSherpa.listar(ctx),
+    vocessherpa: await fuenteVocesSherpa.listar(ctx),
   });
 
-  it('todas pasan la validación del índice, con URL oficial y huella fuerte (salvo Piper)', async () => {
+  it('todas pasan la validación del índice, con URL oficial y huella fuerte', async () => {
     for (const [servicio, v] of Object.entries(await entradas())) {
       expect(validarIndice(servicio as never, v), servicio).toHaveLength(v.length);
       for (const x of v) {
         expect(urlOficial(x.url), x.url).toBe(true);
-        if (servicio !== 'piper') {
-          expect(huellaFuerte(x.huella ?? null), x.version).toBe(true);
-          expect(x.bytes, x.version).toBeGreaterThan(0);
-        }
+        expect(huellaFuerte(x.huella ?? null), x.version).toBe(true);
+        expect(x.bytes, x.version).toBeGreaterThan(0);
       }
     }
     expect((await entradas()).ocrdatos!.map((x) => x.version)).toContain('1.0.0-spa');
     expect((await entradas()).ocrdatos!.every((x) => x.huella?.algoritmo === 'sha512')).toBe(true);
-    expect((await entradas()).vocespiper!.every((x) => x.espejos === true)).toBe(true);
+    // Programa y voces salen de GitHub Releases (host propio, sin espejos de terceros).
+    for (const x of [...(await entradas()).sherpatts!, ...(await entradas()).vocessherpa!]) {
+      expect(x.formato).toBe('tbz2');
+      expect(x.espejos).toBeUndefined();
+      expect(new URL(x.url).hostname).toBe('github.com');
+    }
     expect((await entradas()).whispermodelos!.every((x) => x.espejos === true)).toBe(true);
   });
 
@@ -180,19 +184,19 @@ describe('entradas del catálogo', () => {
       fuenteOcrDatos,
       fuenteWhisperCpp,
       fuenteWhisperModelos,
-      fuentePiper,
-      fuenteVocesPiper,
+      fuenteSherpa,
+      fuenteVocesSherpa,
     ]) {
       expect(await f.listar({ ...ctx, idCatalogo: 'linux-x64' as never })).toEqual([]);
     }
   });
 
-  it('cada voz y cada modelo se pide por revisión (commit), nunca por rama', async () => {
-    for (const v of VOCES_PIPER) {
-      expect(urlVozPiper(v, 'onnx')).toContain(`/resolve/${REVISION_VOCES_PIPER}/`);
-      expect(urlOficial(urlVozPiper(v, 'onnx'))).toBe(true);
-      expect(urlOficial(urlVozPiper(v, 'onnx.json'))).toBe(true);
+  it('cada modelo de whisper se pide por revisión (commit), nunca por rama; el programa y las voces, por etiqueta de release', async () => {
+    for (const v of VOCES_SHERPA) {
+      expect(urlVozSherpa(v)).toContain('/releases/download/tts-models/');
+      expect(urlOficial(urlVozSherpa(v))).toBe(true);
     }
+    expect(urlOficial(URL_SHERPA_X64)).toBe(true);
     for (const x of (await entradas()).whispermodelos!) {
       expect(x.url).toContain(`/resolve/${REVISION_MODELOS_WHISPER}/`);
     }
@@ -200,32 +204,44 @@ describe('entradas del catálogo', () => {
 
   it('los ejecutables de cada servicio y las voces con cuatro calidades en es_ES, es_MX y en_US', () => {
     expect(ejecutableDe('whispercpp')).toBe('whisper-cli.exe');
-    expect(ejecutableDe('piper')).toBe('piper.exe');
-    expect(new Set(VOCES_PIPER.map((v) => v.idioma))).toEqual(new Set(['es_ES', 'es_MX', 'en_US']));
-    expect(new Set(VOCES_PIPER.map((v) => v.calidad))).toEqual(
-      new Set(['x_low', 'low', 'medium', 'high']),
+    expect(ejecutableDe('sherpatts')).toBe('sherpa-onnx-offline-tts.exe');
+    expect(ejecutableDe('vocessherpa', '1.0.0-es_ES-davefx-medium')).toBe(
+      'es_ES-davefx-medium.onnx',
     );
+    expect(ejecutableDe('piper')).toBeUndefined();
+    expect(new Set(VOCES_SHERPA.map((v) => v.idioma))).toEqual(
+      new Set(['es_ES', 'es_MX', 'en_US']),
+    );
+    // Al menos una voz de calidad media o alta por idioma.
+    for (const idioma of ['es_ES', 'es_MX', 'en_US']) {
+      expect(
+        VOCES_SHERPA.some((v) => v.idioma === idioma && ['medium', 'high'].includes(v.calidad)),
+        idioma,
+      ).toBe(true);
+    }
+    // Los ids son únicos y son el nombre del modelo dentro de cada archivo.
+    expect(new Set(VOCES_SHERPA.map((v) => v.id)).size).toBe(VOCES_SHERPA.length);
     expect(IDIOMAS_OCR.map((i) => i.idioma).slice(0, 2)).toEqual(['spa', 'eng']);
   });
 });
 
 describe('hosts compartidos: solo las rutas de estos modelos', () => {
-  it('Hugging Face: solo los dos repositorios, por resolve y con nombre de archivo esperado', () => {
+  it('Hugging Face: solo el repositorio de whisper.cpp, por resolve y con nombre de archivo esperado', () => {
     const base = 'https://huggingface.co';
-    expect(
-      urlOficial(`${base}/rhasspy/piper-voices/resolve/${REVISION_VOCES_PIPER}/es/x.onnx`),
-    ).toBe(true);
     expect(urlOficial(`${base}/ggerganov/whisper.cpp/resolve/abc/ggml-tiny.bin`)).toBe(true);
     for (const mal of [
       `${base}/otro/modelo/resolve/abc/ggml-tiny.bin`,
-      `${base}/rhasspy/piper-voices/blob/abc/x.onnx`,
-      `${base}/rhasspy/piper-voices/resolve/abc/x.exe`,
-      `${base}/rhasspy/piper-voices/resolve/abc/x.pickle`,
+      // Las voces de rhasspy ya no se descargan: sus rutas dejaron de ser del catálogo.
+      `${base}/rhasspy/piper-voices/resolve/abc/x.onnx`,
+      `${base}/rhasspy/piper-voices/raw/abc/x.onnx.json`,
+      `${base}/ggerganov/whisper.cpp/blob/abc/ggml-tiny.bin`,
+      `${base}/ggerganov/whisper.cpp/resolve/abc/x.exe`,
+      `${base}/ggerganov/whisper.cpp/resolve/abc/x.onnx`,
       `${base}/ggerganov/whisper.cpp/resolve/abc/ggml-large.bin`,
-      `${base}/rhasspy/piper-voices/resolve/abc%2f..%2fx.onnx`,
-      `http://huggingface.co/rhasspy/piper-voices/resolve/abc/x.onnx`,
-      'https://huggingface.co:8443/rhasspy/piper-voices/resolve/abc/x.onnx',
-      'https://cdn-lfs.huggingface.co/x.onnx',
+      `${base}/ggerganov/whisper.cpp/resolve/abc%2f..%2fggml-tiny.bin`,
+      'http://huggingface.co/ggerganov/whisper.cpp/resolve/abc/ggml-tiny.bin',
+      'https://huggingface.co:8443/ggerganov/whisper.cpp/resolve/abc/ggml-tiny.bin',
+      'https://cdn-lfs.huggingface.co/ggml-tiny.bin',
     ]) {
       expect(urlOficial(mal), mal).toBe(false);
     }
@@ -253,15 +269,142 @@ describe('instalación con el catálogo (fetch, tar y reloj falsos)', () => {
     await rutas.asegurar();
   });
 
-  it('Piper: sin huella falla con catalogo.sin_huella ANTES de pedir nada', async () => {
-    const v = (await fuentePiper.listar(ctx))[0]!;
-    expect(v.sha256).toBeNull();
-    expect(v.huella).toBeNull();
-    expect(MOTIVO_BLOQUEO_PIPER.length).toBeGreaterThan(20);
-    const ff = fetchFalso({ [v.url]: Buffer.from('zip') });
-    const inst = new Instalador(rutas, eventos, ff.f, { esperasReintentoMs: [] });
-    await expect(inst.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.sin_huella' });
-    expect(ff.pedidas).toEqual([]);
+  it('sherpa-onnx: el .tar.bz2 se verifica, se extrae con tar y se guarda solo la carpeta bin/ con su programa', async () => {
+    const base = (await fuenteSherpa.listar(ctx))[0]!;
+    expect(base.huella).toEqual({ algoritmo: 'sha256', valor: SHA256_SHERPA_X64 });
+    const cuerpo = Buffer.from('tar.bz2 falso del programa de voz');
+    const v = {
+      ...base,
+      sha256: sha(cuerpo),
+      huella: { algoritmo: 'sha256' as const, valor: sha(cuerpo) },
+    };
+    const raiz = `sherpa-onnx-v${VERSION_SHERPA}-win-x64-shared-MT-Release`;
+    const llamadas: string[][] = [];
+    const exec: Ejecutor = async (_cmd, args) => {
+      llamadas.push(args);
+      if (args[0] === '-tf') {
+        return {
+          codigo: 0,
+          stdout: [
+            `${raiz}/bin/sherpa-onnx-offline-tts.exe`,
+            `${raiz}/bin/onnxruntime.dll`,
+            `${raiz}/LICENSE`,
+          ].join('\n'),
+          stderr: '',
+        };
+      }
+      if (args[0] === '-tvf') {
+        return {
+          codigo: 0,
+          stdout: [
+            `-rw-r--r--  0 0      0          10 oct. 26  1985 ${raiz}/bin/sherpa-onnx-offline-tts.exe`,
+            `-rw-r--r--  0 0      0          10 oct. 26  1985 ${raiz}/bin/onnxruntime.dll`,
+            `-rw-r--r--  0 0      0          10 oct. 26  1985 ${raiz}/LICENSE`,
+          ].join('\n'),
+          stderr: '',
+        };
+      }
+      const destino = args[args.indexOf('-C') + 1]!;
+      await mkdir(path.join(destino, raiz, 'bin'), { recursive: true });
+      await writeFile(path.join(destino, raiz, 'bin', 'sherpa-onnx-offline-tts.exe'), 'EXE');
+      await writeFile(path.join(destino, raiz, 'bin', 'onnxruntime.dll'), 'DLL');
+      await writeFile(path.join(destino, raiz, 'LICENSE'), 'x');
+      return { codigo: 0, stdout: '', stderr: '' };
+    };
+    const ff = fetchFalso({ [v.url]: cuerpo });
+    const inst = new Instalador(rutas, eventos, ff.f, {
+      esperasReintentoMs: [],
+      exec,
+      rutaTar: 'tar-falso',
+    });
+    await inst.instalar(v);
+    const carpeta = rutas.bin('sherpatts', VERSION_SHERPA);
+    expect(existsSync(path.join(carpeta, 'sherpa-onnx-offline-tts.exe'))).toBe(true);
+    expect(existsSync(path.join(carpeta, 'onnxruntime.dll'))).toBe(true);
+    expect(existsSync(path.join(carpeta, 'LICENSE'))).toBe(false);
+    expect(llamadas.map((a) => a[0])).toEqual(['-tf', '-tvf', '-xf']);
+    expect(await inst.integridadEjecutable('sherpatts', VERSION_SHERPA)).toBe('ok');
+    // Una DLL plantada junto al programa cuenta como alteración (manifiesto de toda la carpeta).
+    await writeFile(path.join(carpeta, 'plantada.dll'), 'mala');
+    expect(await inst.integridadEjecutable('sherpatts', VERSION_SHERPA, { sinCache: true })).toBe(
+      'alterado',
+    );
+  });
+
+  it('sherpa-onnx con otra suma: no se extrae ni se instala nada', async () => {
+    const v = (await fuenteSherpa.listar(ctx))[0]!;
+    let extrajo = false;
+    const exec: Ejecutor = async () => {
+      extrajo = true;
+      return { codigo: 0, stdout: '', stderr: '' };
+    };
+    const ff = fetchFalso({ [v.url]: Buffer.from('otro contenido') });
+    const inst = new Instalador(rutas, eventos, ff.f, {
+      esperasReintentoMs: [],
+      exec,
+      rutaTar: 'tar-falso',
+    });
+    await expect(inst.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.huella_no_coincide' });
+    expect(extrajo).toBe(false);
+    expect(await inst.instalados('sherpatts')).toEqual([]);
+  });
+
+  it('una voz: .tar.bz2 con SHA-256, se guarda su carpeta con el modelo, tokens y espeak-ng-data', async () => {
+    const base = (await fuenteVocesSherpa.listar(ctx)).find(
+      (x) => x.version === '1.0.0-es_ES-davefx-medium',
+    )!;
+    const cuerpo = Buffer.from('tar.bz2 falso de la voz');
+    const v = {
+      ...base,
+      sha256: sha(cuerpo),
+      huella: { algoritmo: 'sha256' as const, valor: sha(cuerpo) },
+    };
+    const raiz = 'vits-piper-es_ES-davefx-medium';
+    const archivos = [
+      'es_ES-davefx-medium.onnx',
+      'tokens.txt',
+      'espeak-ng-data/phontab',
+      'MODEL_CARD',
+    ];
+    const exec: Ejecutor = async (_cmd, args) => {
+      if (args[0] === '-tf') {
+        return {
+          codigo: 0,
+          stdout: archivos.map((a) => `${raiz}/${a}`).join('\n'),
+          stderr: '',
+        };
+      }
+      if (args[0] === '-tvf') {
+        return {
+          codigo: 0,
+          stdout: archivos
+            .map((a) => `-rw-r--r--  0 0      0          10 oct. 26  1985 ${raiz}/${a}`)
+            .join('\n'),
+          stderr: '',
+        };
+      }
+      const destino = args[args.indexOf('-C') + 1]!;
+      for (const a of archivos) {
+        await mkdir(path.dirname(path.join(destino, raiz, a)), { recursive: true });
+        await writeFile(path.join(destino, raiz, a), 'datos');
+      }
+      return { codigo: 0, stdout: '', stderr: '' };
+    };
+    const inst = new Instalador(rutas, eventos, fetchFalso({ [v.url]: cuerpo }).f, {
+      esperasReintentoMs: [],
+      exec,
+      rutaTar: 'tar-falso',
+    });
+    await inst.instalar(v);
+    const carpeta = rutas.bin('vocessherpa', v.version);
+    for (const a of archivos) expect(existsSync(path.join(carpeta, a)), a).toBe(true);
+    expect(existsSync(path.join(carpeta, raiz))).toBe(false);
+    expect(await inst.integridadEjecutable('vocessherpa', v.version)).toBe('ok');
+    // Cualquier archivo de la voz que cambie (también los datos de espeak-ng) se detecta.
+    await writeFile(path.join(carpeta, 'espeak-ng-data', 'phontab'), 'cambiado');
+    expect(await inst.integridadEjecutable('vocessherpa', v.version, { sinCache: true })).toBe(
+      'alterado',
+    );
   });
 
   it('datos de idioma: tgz con SHA-512, extraído con tar, deja solo la variante best_int', async () => {
@@ -390,12 +533,12 @@ describe('instalación con el catálogo (fetch, tar y reloj falsos)', () => {
     await expect(malo.instalar(v)).rejects.toMatchObject({ codigo: 'catalogo.huella_no_coincide' });
   });
 
-  it('una voz o un modelo redirigidos a una IP, a un host interno o por http se cortan', async () => {
-    const v = (await fuenteVocesPiper.listar(ctx))[0]!;
+  it('una voz redirigida a una IP, a un host interno, por http o a otro sitio se corta', async () => {
+    const v = (await fuenteVocesSherpa.listar(ctx))[0]!;
     for (const destino of [
-      'https://127.0.0.1/voz.onnx',
-      'https://servidor.local/voz.onnx',
-      'http://cdn.example.org/voz.onnx',
+      'https://127.0.0.1/voz.tar.bz2',
+      'https://servidor.local/voz.tar.bz2',
+      'http://cdn.example.org/voz.tar.bz2',
     ]) {
       const ff = fetchFalso({ [v.url]: { ir: destino }, [destino]: Buffer.from('x') });
       const inst = new Instalador(rutas, eventos, ff.f, { esperasReintentoMs: [] });

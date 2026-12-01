@@ -44,6 +44,8 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.voz_ruta_voz':
+        '음성이 설치된 폴더 경로에 음성 프로그램이 지원하지 않는 문자(예: 다른 문자 체계의 글자)가 있습니다. 앱 데이터 폴더를 해당 문자가 없는 경로로 옮기세요.',
       'herramientas.transcripcion_ruta_modelo':
         '모델이 설치된 폴더 경로에 받아쓰기 프로그램이 지원하지 않는 문자(예: 다른 문자 체계의 글자)가 있습니다. 앱 데이터 폴더를 해당 문자가 없는 경로로 옮기세요.',
       'herramientas.motor_sin_confirmar': '설치하기 전에 다운로드를 확인해야 합니다.',
@@ -64,8 +66,6 @@ export const koExtra: TextosParciales = {
       'herramientas.voz_ocupada': '이미 변환이 진행 중입니다. 끝날 때까지 기다리세요.',
       'herramientas.voz_sin_motor': '음성 프로그램이 설치되어 있지 않습니다.',
       'herramientas.voz_no_instalada': '해당 음성이 설치되어 있지 않습니다.',
-      'herramientas.voz_config_invalida':
-        '음성 설정이 공식 설정과 달라 사용하지 않습니다. 음성을 다시 설치하세요.',
       'herramientas.voz_texto_vacio': '듣고 싶은 텍스트를 입력하세요.',
       'herramientas.voz_texto_largo':
         '텍스트가 너무 길어 한 번에 변환할 수 없습니다(최대 {maximo}자).',
@@ -1358,10 +1358,7 @@ export const koExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        'Piper의 신경망 음성으로 텍스트를 음성으로 바꿉니다. 모든 작업은 이 컴퓨터에서 이루어지며 텍스트는 밖으로 나가지 않습니다.',
-      bloqueadoTitulo: 'Piper를 아직 설치할 수 없습니다',
-      bloqueadoTexto:
-        'Piper는 Windows용 프로그램의 공식 해시를 공개하지 않습니다. 원래 프로젝트는 보관 처리되었고 후속 프로젝트는 Python 패키지만 배포합니다. WolfCore Dev는 해시로 확인할 수 없는 프로그램은 설치하지 않으므로 이 도구는 차단되어 있습니다. 음성에는 해시가 있지만 프로그램 없이는 쓸 수 없습니다.',
+        '신경망 음성(sherpa-onnx가 실행하는 Piper 음성)으로 텍스트를 음성으로 바꿉니다. 모든 작업은 이 컴퓨터에서 이루어지며 텍스트는 밖으로 나가지 않습니다.',
       voz: '음성',
       sinVoz: '시작하려면 아래에서 음성을 설치하세요.',
       texto: '텍스트',
@@ -1375,13 +1372,13 @@ export const koExtra: TextosParciales = {
       guardado: '{ruta}에 저장했습니다.',
       duracion: '오디오 길이 {segundos}초',
       noSuena: '이 창에서 오디오를 재생하지 못했습니다.',
-      motorTitulo: 'Piper 프로그램',
+      motorTitulo: '음성 프로그램(sherpa-onnx)',
       vocesTitulo: '음성(선택)',
       vocesAyuda:
         '중간·높은 품질의 음성이 더 자연스럽게 들리며 "매우 낮음"이 가장 가볍습니다. 각 음성은 요청할 때만 내려받습니다.',
       calidad: '품질: {q}',
       probar: '음성 들어보기',
-      primeroPrograma: '음성을 쓰려면 먼저 Piper 프로그램을 설치하세요.',
+      primeroPrograma: '음성을 사용하려면 먼저 음성 프로그램(sherpa-onnx)을 설치하세요.',
       calidades: {
         x_low: '매우 낮음',
         low: '낮음',
@@ -2256,7 +2253,8 @@ export const koExtra: TextosParciales = {
       },
       textoAVoz: {
         nombre: '텍스트 음성 변환',
-        descripcion: '이 컴퓨터에서 실행되는 자연스러운 신경망 음성(Piper)으로 텍스트를 듣습니다.',
+        descripcion:
+          '이 컴퓨터에서 sherpa-onnx로 동작하는 자연스러운 신경망 음성으로 텍스트를 들어 보세요.',
       },
       imagenATexto: {
         nombre: '이미지를 텍스트로(OCR)',

@@ -1,0 +1,98 @@
+{
+  "nota": "Consulta de solo lectura a la API de GitHub (releases/tags/tts-models)",
+  "repo": "k2-fsa/sherpa-onnx",
+  "tag": "tts-models",
+  "voces": [
+    {
+      "id": "es_ES-davefx-medium",
+      "name": "vits-piper-es_ES-davefx-medium.tar.bz2",
+      "size": 67184952,
+      "digest": "sha256:a3f6beb54a9cb893279f72978a22f807a4d9fc9c7848157b524d5cc7b7f58b22",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-es_ES-davefx-medium.tar.bz2"
+    },
+    {
+      "id": "es_ES-sharvard-medium",
+      "name": "vits-piper-es_ES-sharvard-medium.tar.bz2",
+      "size": 80318184,
+      "digest": "sha256:b30a7a83df0518f0ee1c7039506648cade99f1f9b498fc49ed2ced2e2536bb5a",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-es_ES-sharvard-medium.tar.bz2"
+    },
+    {
+      "id": "es_ES-carlfm-x_low",
+      "name": "vits-piper-es_ES-carlfm-x_low.tar.bz2",
+      "size": 26520563,
+      "digest": "sha256:15585c5add2ab1915ce69e8c966c7c9fb0b6afb21f9b92f18110fda5a4787f99",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-es_ES-carlfm-x_low.tar.bz2"
+    },
+    {
+      "id": "es_ES-miro-high",
+      "name": "vits-piper-es_ES-miro-high.tar.bz2",
+      "size": 67162898,
+      "digest": "sha256:15c7593c9e6eed29b48df983708672091c6ce3556485f351c2eb917cf3e5c2db",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-es_ES-miro-high.tar.bz2"
+    },
+    {
+      "id": "es_MX-ald-medium",
+      "name": "vits-piper-es_MX-ald-medium.tar.bz2",
+      "size": 67196497,
+      "digest": "sha256:c60cf7bc853eb01a875fba0756523fecf9d9f46c763b19785d223fc981fb4fb6",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-es_MX-ald-medium.tar.bz2"
+    },
+    {
+      "id": "es_MX-claude-high",
+      "name": "vits-piper-es_MX-claude-high.tar.bz2",
+      "size": 67207890,
+      "digest": "sha256:ec33fb689c248fe64810aab564cba97babf0f506672cfd404928d46e751a4721",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-es_MX-claude-high.tar.bz2"
+    },
+    {
+      "id": "en_US-amy-medium",
+      "name": "vits-piper-en_US-amy-medium.tar.bz2",
+      "size": 67223746,
+      "digest": "sha256:9a5d1fc497f85e8022b785bff5f8105203b1e33099ee6265203efc70b0cb0264",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-amy-medium.tar.bz2"
+    },
+    {
+      "id": "en_US-lessac-medium",
+      "name": "vits-piper-en_US-lessac-medium.tar.bz2",
+      "size": 67230653,
+      "digest": "sha256:9e3febfacf0abf4270172d2958bcec246032b7e88efc2720840cc80c93de334e",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-medium.tar.bz2"
+    },
+    {
+      "id": "en_US-lessac-high",
+      "name": "vits-piper-en_US-lessac-high.tar.bz2",
+      "size": 115545841,
+      "digest": "sha256:8619d204c7005866fe4f420181dfa79622af6a6222389f0b0818d2af31e0db0e",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-high.tar.bz2"
+    },
+    {
+      "id": "en_US-ryan-high",
+      "name": "vits-piper-en_US-ryan-high.tar.bz2",
+      "size": 115630708,
+      "digest": "sha256:6a71edf4d308b9cb2eaeadc8d1f3c6bf96120ecb7fe52c29a2b6e139c59760ed",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ryan-high.tar.bz2"
+    },
+    {
+      "id": "en_US-hfc_female-medium",
+      "name": "vits-piper-en_US-hfc_female-medium.tar.bz2",
+      "size": 67228166,
+      "digest": "sha256:3fffdceb0c65bd9415a085d09c3cb88cc82f9d74a6ca453f8ce7fc5eaee81ff8",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-hfc_female-medium.tar.bz2"
+    },
+    {
+      "id": "en_US-joe-medium",
+      "name": "vits-piper-en_US-joe-medium.tar.bz2",
+      "size": 67169394,
+      "digest": "sha256:261b903a1fb2ce621e2b5b14233cd41223c3b9f9590f896c11daee4df22d9bd3",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-joe-medium.tar.bz2"
+    },
+    {
+      "id": "en_US-kristin-medium",
+      "name": "vits-piper-en_US-kristin-medium.tar.bz2",
+      "size": 67259230,
+      "digest": "sha256:c2206f572df2956c50b1ae3367eebce3853c663e890cba8048cd62b1e4dbe6c7",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-kristin-medium.tar.bz2"
+    }
+  ]
+}

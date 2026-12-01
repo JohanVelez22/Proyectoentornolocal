@@ -1,23 +1,26 @@
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
-import { VOCES_PIPER, type VozPiper } from '../catalogo/fuentes/piper';
+import { VOCES_SHERPA, type VozSherpa } from '../catalogo/fuentes/sherpa';
 import { leerCabeceraWav } from './audioWav';
-import { validarConfigVoz } from './configVozPiper';
 import { ejecutarProcesoLocal, ProcesoTerminado, type LanzarProceso } from './procesoLocal';
+import { rutaRepresentableEnAnsi } from './rutaAnsi';
 
 /**
- * Texto a voz con Piper (voces neuronales), todo LOCAL: nada sale del equipo. El programa y cada
- * voz son paquetes opcionales del catálogo con huella oficial; el programa de Windows de Piper NO
- * tiene huella oficial (ver `catalogo/fuentes/piper.ts`) y por eso este módulo no se puede usar
- * hasta que el catálogo lo desbloquee.
+ * Texto a voz con sherpa-onnx y voces neuronales de Piper, todo LOCAL: nada sale del equipo. El
+ * programa y cada voz son paquetes opcionales del catálogo con huella oficial (el `digest` de
+ * GitHub, ver `catalogo/fuentes/sherpa.ts`).
  *
  * Seguridad del proceso (como la mejora de imágenes):
- * - Piper se lanza por RUTA ABSOLUTA del catálogo, sin shell y con argumentos FIJOS (el modelo y la
- *   configuración son los del catálogo, la salida va a una carpeta temporal propia y la velocidad
- *   es un número validado); el TEXTO entra por la entrada estándar, nunca por la línea de comandos;
- * - se comprueba la integridad del programa y de la voz, y la configuración de la voz se vuelve a
- *   verificar contra su huella antes de cada uso;
+ * - `sherpa-onnx-offline-tts.exe` se lanza por RUTA ABSOLUTA del catálogo, sin shell y con
+ *   argumentos FIJOS validados: el modelo, los `tokens` y los datos de `espeak-ng` son los de la
+ *   voz instalada, el WAV sale a un nombre fijo dentro de la carpeta temporal PROPIA (que es la
+ *   carpeta de trabajo del proceso) y la velocidad es un número acotado;
+ * - el TEXTO va como único argumento posicional (este programa no lo lee de otro sitio), ya
+ *   limpio: sin controles, de tamaño acotado, sin guion inicial (que se tomaría por una opción) y
+ *   solo con caracteres que la página de códigos ANSI de Windows conserva (el programa lee su
+ *   línea de comandos así);
+ * - se comprueba la integridad del programa y de la voz (toda su carpeta) antes de cada uso;
  * - tope de texto, de tiempo y de tamaño de lo que se escribe; una síntesis a la vez; cancelar mata
  *   solo ese proceso (su PID), nunca por nombre.
  */
@@ -46,22 +49,28 @@ export const MUESTRAS_VOZ: Record<string, string> = {
 export interface ArchivosVoz {
   /** Ruta absoluta del `.onnx` del catálogo. */
   modelo: string;
-  /** Ruta absoluta del `.onnx.json` (ya descargado y verificado al instalar). */
-  config: string;
+  /** Ruta absoluta de `tokens.txt` de la misma voz. */
+  tokens: string;
+  /** Ruta absoluta de la carpeta `espeak-ng-data` de la misma voz. */
+  datosEspeak: string;
 }
 
 export interface DependenciasVoz {
-  /** Ruta absoluta de `piper.exe` del catálogo, o null si no está instalado. */
-  rutaPiper: () => Promise<string | null>;
-  integridadPiper: () => Promise<'ok' | 'alterado' | 'ausente'>;
+  /** Ruta absoluta de `sherpa-onnx-offline-tts.exe` del catálogo, o null si no está instalado. */
+  rutaSherpa: () => Promise<string | null>;
+  integridadSherpa: () => Promise<'ok' | 'alterado' | 'ausente'>;
   /** Archivos de la voz instalada, o null si no lo está. */
   archivosVoz: (id: string) => Promise<ArchivosVoz | null>;
   integridadVoz: (id: string) => Promise<'ok' | 'alterado' | 'ausente'>;
   carpetaTemporal: () => Promise<string>;
+  /** Hilos de cálculo (por omisión 2). */
+  hilos?: () => number;
+  /** ¿La ruta cabe en la página de códigos ANSI? (por omisión, la del oeste de Europa). */
+  rutaAnsi?: ((ruta: string) => boolean) | undefined;
   lanzar?: LanzarProceso | undefined;
   plazoMs?: number;
-  /** Lista de voces (solo pruebas: una voz con una configuración cuya huella se pueda fabricar). */
-  voces?: readonly VozPiper[];
+  /** Lista de voces (solo pruebas). */
+  voces?: readonly VozSherpa[];
 }
 
 export interface EntradaVoz {
@@ -83,21 +92,28 @@ export interface ResultadoVoz {
 const fallo = (): ErrorWolf =>
   new ErrorWolf('herramientas.voz_fallo', 'No se pudo convertir el texto en voz.');
 
-/** Quita controles y unifica el espacio: Piper lee una frase por línea y aquí va una sola. */
+/**
+ * Prepara el texto para la línea de comandos: quita controles, unifica el espacio, cambia por un
+ * espacio lo que la página ANSI de Windows no conserva y quita guiones iniciales (el programa los
+ * tomaría por una opción).
+ */
 export function prepararTextoVoz(texto: string): string {
   let limpio = '';
   for (const c of texto) {
     const n = c.codePointAt(0)!;
-    limpio += n < 0x20 || (n >= 0x7f && n <= 0x9f) ? ' ' : c;
+    limpio += n < 0x20 || (n >= 0x7f && n <= 0x9f) || !rutaRepresentableEnAnsi(c) ? ' ' : c;
   }
-  return limpio.replace(/\s+/g, ' ').trim();
+  return limpio
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^[-\s]+/, '');
 }
 
 /** Voz del catálogo por su id. */
 export function vozDelCatalogo(
   id: string,
-  voces: readonly VozPiper[] = VOCES_PIPER,
-): VozPiper | null {
+  voces: readonly VozSherpa[] = VOCES_SHERPA,
+): VozSherpa | null {
   return voces.find((v) => v.id === id) ?? null;
 }
 
@@ -159,53 +175,56 @@ export class TextoAVoz {
         { maximo: LIMITES_VOZ.textoMax },
       );
     }
-    const exe = await this.d.rutaPiper();
+    const exe = await this.d.rutaSherpa();
     if (!exe) {
       throw new ErrorWolf('herramientas.voz_sin_motor', 'El programa de voz no está instalado.');
     }
-    if (!path.isAbsolute(exe) || (await this.d.integridadPiper()) !== 'ok') throw fallo();
+    if (!path.isAbsolute(exe) || (await this.d.integridadSherpa()) !== 'ok') throw fallo();
     const archivos = await this.d.archivosVoz(voz.id);
     if (!archivos) {
       throw new ErrorWolf('herramientas.voz_no_instalada', 'Esa voz no está instalada.');
     }
-    if (
-      !path.isAbsolute(archivos.modelo) ||
-      !path.isAbsolute(archivos.config) ||
-      (await this.d.integridadVoz(voz.id)) !== 'ok'
-    ) {
+    const rutas = [archivos.modelo, archivos.tokens, archivos.datosEspeak];
+    if (!rutas.every((r) => path.isAbsolute(r)) || (await this.d.integridadVoz(voz.id)) !== 'ok') {
       throw fallo();
     }
-    // La configuración se vuelve a verificar contra su huella antes de cada uso.
-    const config = await readFile(archivos.config).catch(() => null);
-    if (!config) throw fallo();
-    validarConfigVoz(config, voz);
+    // El programa abre estas rutas con la página de códigos ANSI: una carpeta con letras que no
+    // tiene no se encontraría. Se dice claro en vez de fallar sin explicación.
+    const cabe = this.d.rutaAnsi ?? rutaRepresentableEnAnsi;
+    if (!rutas.every((r) => cabe(r))) {
+      throw new ErrorWolf(
+        'herramientas.voz_ruta_voz',
+        'La carpeta de la voz tiene caracteres que el programa de voz no admite.',
+      );
+    }
     if (senal.aborted) throw cancelada();
 
     const dir = path.resolve(await this.d.carpetaTemporal());
-    const salida = path.join(dir, 'salida.wav');
     const plazoMs = this.d.plazoMs ?? PLAZO_VOZ_MS;
+    const hilos = Math.max(1, Math.min(8, Math.floor(this.d.hilos?.() ?? 2)));
     try {
+      const salida = 'salida.wav';
       const args = [
-        '--model',
-        archivos.modelo,
-        '--config',
-        archivos.config,
-        '--output_file',
-        salida,
-        '--length_scale',
-        (1 / o.velocidad).toFixed(3),
+        `--vits-model=${archivos.modelo}`,
+        `--vits-tokens=${archivos.tokens}`,
+        `--vits-data-dir=${archivos.datosEspeak}`,
+        // Mayor escala = más lento: la velocidad pedida es su inverso.
+        `--vits-length-scale=${(1 / o.velocidad).toFixed(3)}`,
+        `--num-threads=${hilos}`,
+        `--output-filename=${salida}`,
+        texto,
       ];
       const r = await ejecutarProcesoLocal(exe, args, {
         cwd: dir,
         plazoMs,
         senal,
-        entrada: `${texto}\n`,
         lanzar: this.d.lanzar,
       });
       if (r.codigo !== 0) throw fallo();
-      const st = await stat(salida).catch(() => null);
+      const ruta = path.join(dir, salida);
+      const st = await stat(ruta).catch(() => null);
       if (!st?.isFile() || st.size > LIMITES_VOZ.wavMax) throw fallo();
-      const wav = new Uint8Array(await readFile(salida));
+      const wav = new Uint8Array(await readFile(ruta));
       const cab = leerCabeceraWav(wav);
       if (!cab) throw fallo();
       return {

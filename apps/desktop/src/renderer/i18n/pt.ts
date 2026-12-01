@@ -105,6 +105,8 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'herramientas.voz_ruta_voz':
+        'A pasta onde a voz está instalada tem caracteres que o programa de voz não aceita (por exemplo, letras de outro alfabeto). Mude a pasta de dados do aplicativo para um caminho sem esses caracteres.',
       'herramientas.transcripcion_ruta_modelo':
         'A pasta onde o modelo está instalado tem caracteres que o programa de transcrição não aceita (por exemplo, letras de outro alfabeto). Mude a pasta de dados do aplicativo para um caminho sem esses caracteres.',
       'herramientas.motor_sin_confirmar': 'É preciso confirmar o download antes de instalar.',
@@ -125,8 +127,6 @@ export const pt: Textos = {
       'herramientas.voz_ocupada': 'Já há uma conversão em andamento. Espere terminar.',
       'herramientas.voz_sin_motor': 'O programa de voz não está instalado.',
       'herramientas.voz_no_instalada': 'Essa voz não está instalada.',
-      'herramientas.voz_config_invalida':
-        'A configuração da voz não coincide com a oficial e não é usada. Reinstale a voz.',
       'herramientas.voz_texto_vacio': 'Escreva o texto que quer ouvir.',
       'herramientas.voz_texto_largo':
         'O texto é longo demais para converter de uma vez (máximo {maximo} caracteres).',
@@ -4515,10 +4515,7 @@ export const pt: Textos = {
     },
     textoAVoz: {
       ayuda:
-        'Converta texto em voz com as vozes neurais do Piper. Tudo acontece neste computador: o texto não sai daqui.',
-      bloqueadoTitulo: 'O Piper ainda não pode ser instalado',
-      bloqueadoTexto:
-        'O Piper não publica um hash oficial para o seu programa do Windows: o projeto original está arquivado e o sucessor só distribui pacotes Python. O WolfCore Dev não instala programas sem um hash que possa verificar, então esta ferramenta fica bloqueada. As vozes têm hash, mas sem o programa não podem ser usadas.',
+        'Converta texto em voz com vozes neurais (vozes do Piper executadas pelo sherpa-onnx). Tudo acontece neste computador: o texto não sai daqui.',
       voz: 'Voz',
       sinVoz: 'Instale uma voz, abaixo, para começar.',
       texto: 'Texto',
@@ -4532,13 +4529,13 @@ export const pt: Textos = {
       guardado: 'Salvo em {ruta}.',
       duracion: 'Áudio de {segundos} s',
       noSuena: 'Não foi possível reproduzir o áudio nesta janela.',
-      motorTitulo: 'Programa Piper',
+      motorTitulo: 'Programa de voz (sherpa-onnx)',
       vocesTitulo: 'Vozes (opcionais)',
       vocesAyuda:
         'As vozes de qualidade média e alta soam mais naturais; a «muito baixa» é a mais leve. Cada voz só é baixada se você pedir.',
       calidad: 'Qualidade {q}',
       probar: 'Testar voz',
-      primeroPrograma: 'Instale primeiro o programa Piper para poder usar as vozes.',
+      primeroPrograma: 'Instale primeiro o programa de voz (sherpa-onnx) para poder usar as vozes.',
       calidades: {
         x_low: 'muito baixa',
         low: 'baixa',
@@ -5060,7 +5057,7 @@ export const pt: Textos = {
       textoAVoz: {
         nombre: 'Texto para voz',
         descripcion:
-          'Ouvir um texto com vozes neurais naturais (Piper) que funcionam neste computador.',
+          'Ouvir um texto com vozes neurais naturais que funcionam neste computador, com o sherpa-onnx.',
       },
       imagenATexto: {
         nombre: 'Imagem para texto (OCR)',

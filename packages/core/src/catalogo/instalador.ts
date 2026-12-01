@@ -171,8 +171,8 @@ const CON_HUELLA_DE_EXE: ReadonlySet<string> = new Set([
   'ocrdatos',
   'whispercpp',
   'whispermodelos',
-  'piper',
-  'vocespiper',
+  'sherpatts',
+  'vocessherpa',
 ]);
 /**
  * Paquetes con más archivos que el ejecutable (DLL, modelos) que también se lanzan o se cargan:
@@ -184,14 +184,16 @@ const CON_MANIFIESTO: ReadonlySet<string> = new Set([
   'ohmyposhtemas',
   // Programas de voz (G2d): traen DLL que se cargan junto al ejecutable.
   'whispercpp',
-  'piper',
+  'sherpatts',
+  // Cada voz trae su `espeak-ng-data` y sus `tokens.txt`: se cargan, así que se vigilan todos.
+  'vocessherpa',
 ]);
 /**
  * Paquetes cuya carpeta con el ejecutable no se conoce de antemano (el zip de whisper.cpp lo trae
  * dentro de `Release/`): tras extraer se busca `ejecutable` (hasta 6 niveles) y se guarda solo esa
  * carpeta, la misma búsqueda que hace el MSI de LibreOffice.
  */
-const CON_RAIZ_BUSCADA: ReadonlySet<string> = new Set(['whispercpp', 'piper']);
+const CON_RAIZ_BUSCADA: ReadonlySet<string> = new Set(['whispercpp', 'sherpatts', 'vocessherpa']);
 const MARCA_MANIFIESTO = '.pel-manifiesto.json';
 const MARCAS = new Set([MARCA, MARCA_EXE, MARCA_MANIFIESTO]);
 
@@ -690,8 +692,8 @@ export class Instalador {
         // La imagen administrativa trae la estructura del instalador: se guarda solo la carpeta
         // del programa (la que contiene `program/soffice.exe`).
         origen = (await localizarRaiz(stage, exe)) ?? stage;
-      } else if (v.formato === '7z' || v.formato === 'tgz') {
-        // `tar` del sistema (bsdtar) lee también `.tgz`: las mismas defensas que con `.7z`.
+      } else if (v.formato === '7z' || v.formato === 'tgz' || v.formato === 'tbz2') {
+        // `tar` del sistema (bsdtar) lee también `.tgz` y `.tar.bz2`: las mismas defensas que con `.7z`.
         await extraer7z(
           this.opciones.exec ?? ejecutorPorDefecto,
           this.opciones.rutaTar ?? rutaTarSistema(),
@@ -699,6 +701,8 @@ export class Instalador {
           stage,
         );
         if (v.subcarpeta) origen = path.join(stage, v.subcarpeta);
+        else if (CON_RAIZ_BUSCADA.has(v.servicio))
+          origen = (await localizarRaiz(stage, exe)) ?? stage;
       } else {
         // 'exe' y 'archivo': el archivo se copia tal cual con el nombre de `ejecutable`.
         await mkdir(path.dirname(path.join(stage, exe)), { recursive: true });
