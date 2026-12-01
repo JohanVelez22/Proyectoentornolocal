@@ -1,4 +1,4 @@
-import { lstat, readdir } from 'node:fs/promises';
+import { lstat, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import { DISPOSITIVO_WINDOWS } from './archivo';
@@ -76,6 +76,30 @@ export interface OpcionesRecopilar {
   evitar: readonly string[];
   maxArchivos: number;
   maxBytes: number;
+  /**
+   * Carpeta de trabajo donde se escribe la versión sin credenciales de cada `config` de Git. Sin
+   * ella, esos archivos se dejan fuera.
+   */
+  temporal?: string;
+}
+
+/** Un `config` de Git más grande que esto no se reescribe: se deja fuera. */
+const MAX_BYTES_CONFIG_GIT = 1024 * 1024;
+
+/** Claves de `config` de Git que llevan un secreto (cabeceras con token, contraseñas…). */
+const CLAVE_SECRETA_GIT = /^\s*[\w.-]*(extraheader|password|passwd|token|secret)[\w.-]*\s*=/i;
+
+/**
+ * `config` de Git sin credenciales: quita el usuario y la contraseña (o token) de las URL
+ * (`https://usuario:token@host/…` → `https://host/…`) y las líneas de claves que guardan
+ * secretos (`http.extraheader = AUTHORIZATION: …`, `password = …`).
+ */
+export function sanearConfigGit(texto: string): string {
+  return texto
+    .split(/\r?\n/)
+    .filter((l) => !CLAVE_SECRETA_GIT.test(l))
+    .map((l) => l.replace(/([a-z][a-z0-9+.-]*:\/\/)[^/@\s]+@/gi, '$1'))
+    .join('\n');
 }
 
 const normal = (r: string): string => path.resolve(r).toLowerCase();
@@ -98,6 +122,7 @@ export async function recopilarProyecto(
   }
   const evitar = new Set(o.evitar.map(normal));
   const r: Recopilado = { archivos: [], bytes: 0, excluidos: 0 };
+  let saneados = 0;
   const pila: { abs: string; rel: string }[] = [{ abs: carpeta, rel: '' }];
   while (pila.length > 0) {
     const { abs, rel } = pila.pop()!;
@@ -141,7 +166,27 @@ export async function recopilarProyecto(
         r.excluidos++;
         continue;
       }
-      if (r.archivos.length + 1 > o.maxArchivos || r.bytes + info.size > o.maxBytes) {
+      // Dentro de `.git`: las credenciales nunca entran y cada `config` va sin usuario ni token.
+      let origen = absH;
+      let bytes = info.size;
+      if (relH.toLowerCase().split('/').includes('.git')) {
+        if (n === 'credentials' || n.endsWith('.credentials')) {
+          r.excluidos++;
+          continue;
+        }
+        if (n === 'config') {
+          if (!o.temporal || info.size > MAX_BYTES_CONFIG_GIT) {
+            r.excluidos++;
+            continue;
+          }
+          const limpio = Buffer.from(sanearConfigGit(await readFile(absH, 'utf8')), 'utf8');
+          await mkdir(o.temporal, { recursive: true });
+          origen = path.join(o.temporal, `config-git-${saneados++}`);
+          await writeFile(origen, limpio, { flag: 'wx' });
+          bytes = limpio.length;
+        }
+      }
+      if (r.archivos.length + 1 > o.maxArchivos || r.bytes + bytes > o.maxBytes) {
         throw new ErrorWolf(
           'copias.demasiado_grande',
           'El proyecto es demasiado grande para la copia.',
@@ -150,8 +195,8 @@ export async function recopilarProyecto(
           },
         );
       }
-      r.archivos.push({ rel: relH, abs: absH, bytes: info.size });
-      r.bytes += info.size;
+      r.archivos.push({ rel: relH, abs: origen, bytes });
+      r.bytes += bytes;
     }
   }
   return r;

@@ -580,6 +580,7 @@ export class ServicioCopias {
         try {
           const r = await recopilarProyecto(s.carpeta, {
             git: c.incluir.git,
+            temporal: path.join(dir, 'git', s.id),
             evitar,
             maxArchivos: limites.maxArchivos - entradas.length,
             maxBytes: limites.maxBytes - total,

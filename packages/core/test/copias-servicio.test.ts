@@ -191,6 +191,53 @@ describe('qué entra en una copia', () => {
     expect(readdirSync(path.join(datos, 'tmp'))).toEqual([]);
   });
 
+  it('con .git: sin credenciales y el config sin usuario ni token en las URL (revisión M3)', async () => {
+    escribir(
+      '.git/config',
+      [
+        '[remote "origin"]',
+        '\turl = https://ana:ghp_TOKENSECRETO123@github.com/ana/tienda.git',
+        '[http "https://github.com/"]',
+        '\textraheader = AUTHORIZATION: basic c2VjcmV0bw==',
+        '[user]',
+        '\tname = Ana',
+      ].join('\n'),
+    );
+    escribir('.git/credentials', 'https://ana:otro-token@github.com');
+    escribir('.git/modules/lib/config', 'url = https://x:tok3n@gitlab.com/a.git');
+    config.incluir.git = true;
+    const r = await new ServicioCopias(deps).hacerCopia({ origen: 'manual' });
+    const m = await verificarCopia(path.join(nube, r.nombre));
+    const rutas = m.archivos.map((a) => a.ruta);
+    expect(rutas).toContain('proyectos/tienda-test/.git/config');
+    expect(rutas).toContain('proyectos/tienda-test/.git/modules/lib/config');
+    expect(rutas).not.toContain('proyectos/tienda-test/.git/credentials');
+    const destino = path.join(raiz, 'restaurado-git');
+    mkdirSync(destino);
+    const s = new ServicioCopias(deps);
+    const v = await s.prepararRestauracion(r.nombre);
+    const res = await s.restaurar({
+      id: v.id,
+      carpeta: destino,
+      proyectos: ['tienda-test'],
+      bases: [],
+      config: false,
+      confirmado: true,
+    });
+    const cfg = readFileSync(path.join(res.proyectos[0]!.carpeta, '.git', 'config'), 'utf8');
+    expect(cfg).toContain('url = https://github.com/ana/tienda.git');
+    expect(cfg).toContain('name = Ana');
+    expect(cfg).not.toMatch(/TOKENSECRETO|extraheader|c2VjcmV0bw|ana:/);
+    expect(
+      readFileSync(
+        path.join(res.proyectos[0]!.carpeta, '.git', 'modules', 'lib', 'config'),
+        'utf8',
+      ),
+    ).toBe('url = https://gitlab.com/a.git');
+    // El original no se tocó.
+    expect(readFileSync(path.join(proyecto, '.git', 'config'), 'utf8')).toContain('TOKENSECRETO');
+  });
+
   it('los nombres de secretos se reconocen a cualquier profundidad', () => {
     for (const [rel, n] of [
       ['.env', '.env'],
