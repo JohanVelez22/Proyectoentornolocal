@@ -132,8 +132,24 @@ export class ServidorFtp {
     return servidor;
   }
 
-  async iniciar(): Promise<void> {
-    if (this.servidores.length > 0) return;
+  /**
+   * Encendido en curso. Dos `iniciar()` a la vez comparten el mismo (si no, el segundo abría el
+   * puerto que el primero ya tenía y daba un EADDRINUSE falso) y `detener()` lo espera antes de
+   * cerrar (si no, el servidor quedaba encendido tras pedir apagarlo).
+   */
+  private arranque: Promise<void> | null = null;
+
+  iniciar(): Promise<void> {
+    if (this.arranque) return this.arranque;
+    if (this.servidores.length > 0) return Promise.resolve();
+    const arranque = this.arrancar().finally(() => {
+      if (this.arranque === arranque) this.arranque = null;
+    });
+    this.arranque = arranque;
+    return arranque;
+  }
+
+  private async arrancar(): Promise<void> {
     const cfg = await this.d.leerConfig();
     const { puerto, redLocal, pasivos } = cfg.ftp;
     // Siempre 127.0.0.1; con "red local", además la IP local elegida (nunca 0.0.0.0).
@@ -169,6 +185,8 @@ export class ServidorFtp {
   }
 
   async detener(): Promise<void> {
+    // Un encendido a medias se deja terminar (o fallar) y después se cierra lo que abrió.
+    if (this.arranque) await this.arranque.catch(() => undefined);
     const lista = this.servidores;
     this.servidores = [];
     this.sesiones.clear();

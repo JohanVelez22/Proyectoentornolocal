@@ -429,6 +429,30 @@ describe('ServidorFtp', () => {
     expect(otro.direcciones()).toEqual([]);
   });
 
+  it('dos iniciar() a la vez abren un solo servidor y quedan encendidos, sin error', async () => {
+    await servidor.detener();
+    await Promise.all([servidor.iniciar(), servidor.iniciar()]);
+    const e = await servidor.estado();
+    expect(e.estado).toBe('encendido');
+    expect(e.mensaje).toBeUndefined();
+    expect(servidor.direcciones()).toEqual(['127.0.0.1']);
+    // Funciona de verdad: se puede entrar.
+    const c = await conClave();
+    expect((await c.list()).map((f) => f.name)).toContain('index.html');
+  });
+
+  it('detener() durante iniciar() deja el servidor apagado y el puerto libre', async () => {
+    await servidor.detener();
+    const encendido = servidor.iniciar();
+    await servidor.detener();
+    await encendido;
+    expect((await servidor.estado()).estado).toBe('apagado');
+    expect(servidor.direcciones()).toEqual([]);
+    const libre = await escuchaEn(puerto);
+    expect(libre).not.toBeNull();
+    await new Promise((r) => libre!.close(r));
+  });
+
   it('un puerto ocupado da un error claro y queda en error', async () => {
     await servidor.detener();
     const ocupante = net.createServer();
