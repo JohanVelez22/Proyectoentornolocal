@@ -139,8 +139,9 @@ function digito(c: number): number {
 export function decodificarPunycode(entrada: string): string | null {
   if (entrada.length > 63) return null;
   const salida: number[] = [];
-  let basicos = entrada.lastIndexOf('-');
-  if (basicos < 0) basicos = 0;
+  // RFC 3492: los basicos son los previos al ultimo guion; un guion en la posicion 0 es solo el delimitador.
+  const delimitador = entrada.lastIndexOf('-');
+  const basicos = Math.max(delimitador, 0);
   for (let j = 0; j < basicos; j++) {
     const c = entrada.charCodeAt(j);
     if (c >= 0x80) return null;
@@ -149,7 +150,7 @@ export function decodificarPunycode(entrada: string): string | null {
   let n = 128;
   let i = 0;
   let sesgo = 72;
-  for (let idx = basicos > 0 ? basicos + 1 : 0; idx < entrada.length;) {
+  for (let idx = delimitador >= 0 ? delimitador + 1 : 0; idx < entrada.length;) {
     const antes = i;
     let w = 1;
     for (let k = BASE; ; k += BASE) {

@@ -196,6 +196,9 @@ describe('componentes y punycode', () => {
     expect(decodificarPunycode('mnchen-3ya')).toBe('münchen');
     expect(decodificarPunycode('80ak6aa92e')).toBe('аррӏе');
     expect(decodificarPunycode('ab!')).toBeNull();
+    // Un solo guion en la posicion 0: no hay basicos y el delimitador se salta (RFC 3492).
+    expect(decodificarPunycode('-tda')).toBe('ü');
+    expect(decodificarPunycode('tda')).toBe('ü');
     expect(decodificarPunycode('zzzzzzzzzzzzzz')).toBeNull();
     expect(hostAUnicode('xn--bcher-kva.xn--invalido-.com')).toContain('bücher');
   });
