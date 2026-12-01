@@ -4651,6 +4651,21 @@ export const deExtra: TextosParciales = {
       contextoLargo: 'verarbeitet lange Texte auf einmal',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? 'Tokens pro Tag und Anbieter' : 'Geschätzte Kosten pro Tag und Anbieter',
+    metrica: 'Anzeigen',
+    tokens: 'Tokens',
+    coste: 'Kosten',
+    unidadTokens: 'Tokens',
+    dias90: '90 Tage',
+    totalPeriodo: (tokens: string, coste: string) => `Im Zeitraum: ${tokens} · ${coste} geschätzt`,
+    otros: 'Andere',
+    sinUso: 'Keine Anfragen an diesem Tag',
+    solicitudes: (n: number) => (n === 1 ? '1 Anfrage' : `${n} Anfragen`),
+    vacioTitulo: 'Keine Nutzung in diesem Zeitraum',
+    cargando: 'Nutzungsverlauf wird geladen …',
+  },
   panelDisco: {
     limpiezaCompleta: 'Weitere Bereinigungsoptionen',
     buscando: 'Suche nach dem, was bereinigt werden kann …',

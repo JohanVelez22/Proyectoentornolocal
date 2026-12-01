@@ -4531,6 +4531,21 @@ export const ukExtra: TextosParciales = {
       contextoLargo: 'приймає довгі тексти за один раз',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? 'Токени за днями й провайдерами' : 'Орієнтовна вартість за днями й провайдерами',
+    metrica: 'Показати',
+    tokens: 'Токени',
+    coste: 'Вартість',
+    unidadTokens: 'токенів',
+    dias90: '90 днів',
+    totalPeriodo: (tokens: string, coste: string) => `За період: ${tokens} · орієнтовно ${coste}`,
+    otros: 'Інші',
+    sinUso: 'Цього дня запитів не було',
+    solicitudes: (n: number) => `Запитів: ${n}`,
+    vacioTitulo: 'За цей період використання немає',
+    cargando: 'Завантаження історії використання…',
+  },
   panelDisco: {
     limpiezaCompleta: 'Інші параметри очищення',
     buscando: 'Шукаємо, що можна очистити…',

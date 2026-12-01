@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DownloadOutline, Refresh, TrashOutline } from '@vicons/ionicons5';
+import { BarChartOutline, DownloadOutline, Refresh, TrashOutline } from '@vicons/ionicons5';
 import {
   NButton,
   NIcon,
@@ -10,12 +10,14 @@ import {
   useMessage,
 } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
-import type { OrigenUsoIa, ResumenUsoIa } from '../../shared/api';
+import type { DiasUsoIa, OrigenUsoIa, ResumenUsoIa } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { formatearNumero, textos } from '../i18n';
 import { rellenar } from '../utilidades/equipo';
+import type { MetricaUso } from '../utilidades/graficaUso';
 import Desplegable from './Desplegable.vue';
+import EstadoVacio from './EstadoVacio.vue';
 import GraficaUsoIa from './GraficaUsoIa.vue';
 
 /**
@@ -28,7 +30,10 @@ const dialog = useDialog();
 const message = useMessage();
 const { ejecutar, ocupado } = useAccion();
 
-const dias = ref<7 | 30>(7);
+const tg = textos.graficoUso;
+const dias = ref<DiasUsoIa>(7);
+/** D2b: el gráfico muestra tokens o coste estimado (un solo eje cada vez). */
+const metrica = ref<MetricaUso>('tokens');
 const origen = ref<'todos' | OrigenUsoIa>('todos');
 const resumen = ref<ResumenUsoIa | null>(null);
 const cargando = ref(true);
@@ -92,6 +97,28 @@ const textoDia = (
     salida: num(p.salida),
   });
 
+/** Valor de la métrica del gráfico: tokens con separador de miles o dólares. */
+const formatoMetrica = (n: number): string =>
+  metrica.value === 'tokens' ? `${num(n)} ${tg.unidadTokens}` : usd(n);
+/** Eje Y en corto: «12 k» tokens o «US$ 0,05». */
+const formatoEje = (n: number): string =>
+  metrica.value === 'tokens'
+    ? formatearNumero(n, { notation: 'compact', maximumFractionDigits: 1 })
+    : formatearNumero(n, {
+        style: 'currency',
+        currency: 'USD',
+        notation: n >= 1000 ? 'compact' : 'standard',
+        maximumFractionDigits: n > 0 && n < 0.1 ? 3 : 2,
+      });
+const totalPeriodo = computed(() => {
+  const r = resumen.value;
+  if (!r) return '';
+  return tg.totalPeriodo(
+    `${num(r.totales.entrada + r.totales.salida)} ${tg.unidadTokens}`,
+    usd(r.totales.costeUsd),
+  );
+});
+
 function celdaCoste(f: ResumenUsoIa['porModelo'][number]): string {
   if (f.local) return `${usd(0)} (${t.local})`;
   return f.costeUsd === null ? t.sinPrecio : usd(f.costeUsd);
@@ -133,6 +160,7 @@ function pedirBorrar(): void {
         <NRadioGroup v-model:value="dias" size="small" :aria-label="t.periodo">
           <NRadioButton :value="7">{{ t.dias7 }}</NRadioButton>
           <NRadioButton :value="30">{{ t.dias30 }}</NRadioButton>
+          <NRadioButton :value="90">{{ tg.dias90 }}</NRadioButton>
         </NRadioGroup>
       </div>
       <div class="campo">
@@ -182,7 +210,21 @@ function pedirBorrar(): void {
       </span>
     </div>
 
-    <NSkeleton v-if="cargando" :height="120" />
+    <!-- Cargando: la misma forma que tendrá la pantalla (tarjetas y gráfico), sin saltos. -->
+    <div v-if="cargando" class="cargando" :aria-label="tg.cargando" aria-busy="true">
+      <div class="tarjetas">
+        <NSkeleton v-for="i in 4" :key="i" :height="88" :sharp="false" />
+      </div>
+      <div class="esqueleto-grafica">
+        <NSkeleton
+          v-for="(alto, i) in [40, 64, 52, 88, 72, 110, 96]"
+          :key="i"
+          :height="alto"
+          :width="24"
+          :sharp="false"
+        />
+      </div>
+    </div>
     <template v-else-if="resumen">
       <div class="tarjetas" data-testid="uso-tarjetas">
         <div class="tarjeta">
@@ -220,16 +262,41 @@ function pedirBorrar(): void {
         </div>
       </div>
 
-      <p v-if="!hayDatos" class="ayuda" role="status" data-testid="uso-vacio">{{ t.vacio }}</p>
+      <EstadoVacio
+        v-if="!hayDatos"
+        pequena
+        marco
+        :icono="BarChartOutline"
+        :titulo="tg.vacioTitulo"
+        :texto="t.vacio"
+        data-testid="uso-vacio"
+      />
       <template v-else>
-        <h3>{{ t.graficaTitulo }}</h3>
-        <GraficaUsoIa
-          :serie="resumen.serie"
-          :etiqueta="t.graficaAria"
-          :leyenda-entrada="t.tokensEntrada"
-          :leyenda-salida="t.tokensSalida"
-          :texto-dia="textoDia"
-        />
+        <section class="bloque-grafica" :aria-label="tg.titulo(metrica === 'tokens')">
+          <header class="grafica-cabeza">
+            <div class="grafica-titulos">
+              <h3>{{ tg.titulo(metrica === 'tokens') }}</h3>
+              <span class="grafica-total" data-testid="uso-total-periodo">{{ totalPeriodo }}</span>
+            </div>
+            <NRadioGroup
+              v-model:value="metrica"
+              size="small"
+              :aria-label="tg.metrica"
+              data-testid="uso-metrica"
+            >
+              <NRadioButton value="tokens">{{ tg.tokens }}</NRadioButton>
+              <NRadioButton value="coste">{{ tg.coste }}</NRadioButton>
+            </NRadioGroup>
+          </header>
+          <GraficaUsoIa
+            :serie="resumen.serie"
+            :metrica="metrica"
+            :etiqueta="tg.titulo(metrica === 'tokens')"
+            :texto-dia="textoDia"
+            :formato="formatoMetrica"
+            :formato-eje="formatoEje"
+          />
+        </section>
 
         <h3>{{ t.tablaTitulo }}</h3>
         <div class="tabla-caja">
@@ -308,6 +375,50 @@ h3 {
   gap: var(--wc-esp-2);
   margin-inline-start: auto;
 }
+/* D2b: el gráfico va en su propia tarjeta, con el título, el total del período y la métrica. */
+.bloque-grafica {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-4);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-lg);
+  background: var(--wc-superficie-tarjeta);
+}
+.grafica-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--wc-esp-3);
+}
+.grafica-titulos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+}
+.grafica-titulos h3 {
+  margin: 0;
+}
+.grafica-total {
+  font-size: var(--wc-texto-sm);
+  color: var(--wc-texto-secundario);
+  font-variant-numeric: tabular-nums;
+}
+.cargando {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+}
+.esqueleto-grafica {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 140px;
+  padding: var(--wc-esp-4);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-lg);
+}
 .tarjetas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -318,8 +429,9 @@ h3 {
   flex-direction: column;
   gap: var(--wc-esp-1);
   padding: var(--wc-esp-3) var(--wc-esp-4);
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid var(--wc-borde);
   border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-tarjeta);
 }
 .tarjeta strong {
   font-size: var(--wc-texto-xl);

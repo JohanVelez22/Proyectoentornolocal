@@ -4484,6 +4484,21 @@ export const jaExtra: TextosParciales = {
       contextoLargo: '長いテキストを一度に扱えます',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? '日別・プロバイダー別のトークン' : '日別・プロバイダー別の推定コスト',
+    metrica: '表示',
+    tokens: 'トークン',
+    coste: 'コスト',
+    unidadTokens: 'トークン',
+    dias90: '90 日',
+    totalPeriodo: (tokens: string, coste: string) => `期間合計：${tokens} · 推定 ${coste}`,
+    otros: 'その他',
+    sinUso: 'この日のリクエストはありません',
+    solicitudes: (n: number) => `${n} 件のリクエスト`,
+    vacioTitulo: 'この期間の使用はありません',
+    cargando: '使用履歴を読み込んでいます…',
+  },
   panelDisco: {
     limpiezaCompleta: 'その他のクリーンアップ',
     buscando: 'クリーンアップできるものを探しています…',

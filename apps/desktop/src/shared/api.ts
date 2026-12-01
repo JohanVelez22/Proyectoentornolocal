@@ -197,6 +197,8 @@ import type {
   SaludProveedorIa,
   OrigenUsoIa,
   ResumenUsoIa,
+  DiasUsoIa,
+  ParteUsoIa,
   EstadoArchivoReglas,
   ReglasEditables,
   EtiquetaModelo,
@@ -599,6 +601,8 @@ export type {
   SaludProveedorIa,
   OrigenUsoIa,
   ResumenUsoIa,
+  DiasUsoIa,
+  ParteUsoIa,
   EstadoArchivoReglas,
   ReglasEditables,
   EtiquetaModelo,
@@ -1534,7 +1538,7 @@ export interface ApiEntorno {
      * Historial local de uso de IA (G2i): totales, tendencia y tabla por modelo. Solo cifras: nunca el
      * texto de las preguntas ni de las respuestas ni claves. `desfaseMin` lo pone el proceso principal.
      */
-    usoResumen(filtro: { dias: 7 | 30; origen?: OrigenUsoIa }): Promise<ResumenUsoIa>;
+    usoResumen(filtro: { dias: DiasUsoIa; origen?: OrigenUsoIa }): Promise<ResumenUsoIa>;
     /** Exporta el historial a CSV: el proceso principal abre «Guardar como» y escribe. */
     usoExportar(origen?: OrigenUsoIa): Promise<{ guardado: boolean }>;
     /** Borra todo el historial. Exige `confirmado === true`. Devuelve cuántas solicitudes había. */

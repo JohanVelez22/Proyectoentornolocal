@@ -4594,6 +4594,22 @@ export const nlExtra: TextosParciales = {
       contextoLargo: 'accepteert lange teksten in één keer',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? 'Tokens per dag en aanbieder' : 'Geschatte kosten per dag en aanbieder',
+    metrica: 'Tonen',
+    tokens: 'Tokens',
+    coste: 'Kosten',
+    unidadTokens: 'tokens',
+    dias90: '90 dagen',
+    totalPeriodo: (tokens: string, coste: string) =>
+      `In deze periode: ${tokens} · ${coste} geschat`,
+    otros: 'Overige',
+    sinUso: 'Geen verzoeken op deze dag',
+    solicitudes: (n: number) => (n === 1 ? '1 verzoek' : `${n} verzoeken`),
+    vacioTitulo: 'Geen gebruik in deze periode',
+    cargando: 'Gebruiksgeschiedenis laden…',
+  },
   panelDisco: {
     limpiezaCompleta: 'Meer opschoonopties',
     buscando: 'Zoeken naar wat opgeschoond kan worden…',

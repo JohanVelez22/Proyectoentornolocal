@@ -9633,6 +9633,22 @@ export const en: Textos = {
       contextoLargo: 'accepts long texts in one go',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? 'Tokens per day and provider' : 'Estimated cost per day and provider',
+    metrica: 'Show',
+    tokens: 'Tokens',
+    coste: 'Cost',
+    unidadTokens: 'tokens',
+    dias90: '90 days',
+    totalPeriodo: (tokens: string, coste: string) =>
+      `In this period: ${tokens} · ${coste} estimated`,
+    otros: 'Others',
+    sinUso: 'No requests this day',
+    solicitudes: (n: number) => (n === 1 ? '1 request' : `${n} requests`),
+    vacioTitulo: 'No usage in this period',
+    cargando: 'Loading usage history…',
+  },
   panelDisco: {
     limpiezaCompleta: 'More cleanup options',
     buscando: 'Looking for what can be cleaned…',

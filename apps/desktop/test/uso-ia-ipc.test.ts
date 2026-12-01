@@ -50,8 +50,10 @@ describe('IPC del historial de uso de IA', () => {
     }
   });
 
-  it('el filtro admite 7 o 30 días y un origen conocido; lo demás se rechaza', () => {
+  it('el filtro admite 7, 30 o 90 días y un origen conocido; lo demás se rechaza', () => {
     expect(filtroUsoIa({ dias: 7 })).toEqual({ dias: 7 });
+    expect(filtroUsoIa({ dias: 90 })).toEqual({ dias: 90 });
+    expect(() => filtroUsoIa({ dias: 365 })).toThrow();
     expect(filtroUsoIa({ dias: 30, origen: 'telegram' })).toEqual({ dias: 30, origen: 'telegram' });
     for (const malo of [
       null,

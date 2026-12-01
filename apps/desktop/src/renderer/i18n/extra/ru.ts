@@ -4542,6 +4542,21 @@ export const ruExtra: TextosParciales = {
       contextoLargo: 'принимает длинные тексты целиком',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? 'Токены по дням и провайдерам' : 'Оценка стоимости по дням и провайдерам',
+    metrica: 'Показать',
+    tokens: 'Токены',
+    coste: 'Стоимость',
+    unidadTokens: 'токенов',
+    dias90: '90 дней',
+    totalPeriodo: (tokens: string, coste: string) => `За период: ${tokens} · примерно ${coste}`,
+    otros: 'Другие',
+    sinUso: 'В этот день запросов не было',
+    solicitudes: (n: number) => `Запросов: ${n}`,
+    vacioTitulo: 'За этот период использования нет',
+    cargando: 'Загрузка истории использования…',
+  },
   panelDisco: {
     limpiezaCompleta: 'Другие параметры очистки',
     buscando: 'Ищем, что можно очистить…',

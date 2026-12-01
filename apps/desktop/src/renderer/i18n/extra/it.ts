@@ -4561,6 +4561,21 @@ export const itExtra: TextosParciales = {
       contextoLargo: 'accetta testi lunghi in una volta',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? 'Token per giorno e fornitore' : 'Costo stimato per giorno e fornitore',
+    metrica: 'Mostra',
+    tokens: 'Token',
+    coste: 'Costo',
+    unidadTokens: 'token',
+    dias90: '90 giorni',
+    totalPeriodo: (tokens: string, coste: string) => `Nel periodo: ${tokens} · ${coste} stimati`,
+    otros: 'Altri',
+    sinUso: 'Nessuna richiesta in questo giorno',
+    solicitudes: (n: number) => (n === 1 ? '1 richiesta' : `${n} richieste`),
+    vacioTitulo: 'Nessun utilizzo in questo periodo',
+    cargando: "Caricamento della cronologia d'uso…",
+  },
   panelDisco: {
     limpiezaCompleta: 'Altre opzioni di pulizia',
     buscando: 'Ricerca di ciò che si può pulire…',

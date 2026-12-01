@@ -4585,6 +4585,21 @@ export const plExtra: TextosParciales = {
       contextoLargo: 'przyjmuje długie teksty naraz',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? 'Tokeny według dnia i dostawcy' : 'Szacowany koszt według dnia i dostawcy',
+    metrica: 'Pokaż',
+    tokens: 'Tokeny',
+    coste: 'Koszt',
+    unidadTokens: 'tokenów',
+    dias90: '90 dni',
+    totalPeriodo: (tokens: string, coste: string) => `W okresie: ${tokens} · szacunkowo ${coste}`,
+    otros: 'Inne',
+    sinUso: 'Brak zapytań tego dnia',
+    solicitudes: (n: number) => `Zapytania: ${n}`,
+    vacioTitulo: 'Brak użycia w tym okresie',
+    cargando: 'Wczytywanie historii użycia…',
+  },
   panelDisco: {
     limpiezaCompleta: 'Więcej opcji czyszczenia',
     buscando: 'Szukanie tego, co można wyczyścić…',

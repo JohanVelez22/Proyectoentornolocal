@@ -9919,6 +9919,22 @@ export const fr: Textos = {
       contextoLargo: 'accepte de longs textes en une fois',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? 'Tokens par jour et par fournisseur' : 'Coût estimé par jour et par fournisseur',
+    metrica: 'Afficher',
+    tokens: 'Tokens',
+    coste: 'Coût',
+    unidadTokens: 'tokens',
+    dias90: '90 jours',
+    totalPeriodo: (tokens: string, coste: string) =>
+      `Sur la période : ${tokens} · ${coste} estimés`,
+    otros: 'Autres',
+    sinUso: 'Aucune requête ce jour-là',
+    solicitudes: (n: number) => (n === 1 ? '1 requête' : `${n} requêtes`),
+    vacioTitulo: 'Aucune utilisation sur cette période',
+    cargando: "Chargement de l'historique d'utilisation…",
+  },
   panelDisco: {
     limpiezaCompleta: "Plus d'options de nettoyage",
     buscando: 'Recherche de ce qui peut être nettoyé…',

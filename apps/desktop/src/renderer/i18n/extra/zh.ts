@@ -4086,6 +4086,21 @@ export const zhExtra: TextosParciales = {
       contextoLargo: '可一次处理长文本',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? '按日期和提供方统计的令牌' : '按日期和提供方统计的预估费用',
+    metrica: '显示',
+    tokens: '令牌',
+    coste: '费用',
+    unidadTokens: '令牌',
+    dias90: '90 天',
+    totalPeriodo: (tokens: string, coste: string) => `本期合计：${tokens} · 预估 ${coste}`,
+    otros: '其他',
+    sinUso: '当天没有请求',
+    solicitudes: (n: number) => `${n} 次请求`,
+    vacioTitulo: '此期间没有使用记录',
+    cargando: '正在加载使用记录…',
+  },
   panelDisco: {
     limpiezaCompleta: '更多清理选项',
     buscando: '正在查找可清理的内容…',

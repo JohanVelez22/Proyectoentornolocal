@@ -640,6 +640,21 @@ describe('resumen del uso', () => {
     expect(resumirUso(lista, { dias: 30, ahora: AHORA }).serie).toHaveLength(30);
   });
 
+  it('D2b: cada día se reparte por proveedor (de más a menos tokens) y 90 días entra todo', () => {
+    const r = resumirUso(lista, { dias: 7, ahora: AHORA });
+    const hoy = r.serie[6]!.porProveedor;
+    expect(hoy.map((p) => p.proveedor)).toEqual(
+      [...hoy].sort((a, b) => b.tokens - a.tokens).map((p) => p.proveedor),
+    );
+    expect(hoy.reduce((s, p) => s + p.solicitudes, 0)).toBe(4);
+    expect(hoy.reduce((s, p) => s + p.tokens, 0)).toBe(r.serie[6]!.entrada + r.serie[6]!.salida);
+    expect(hoy.find((p) => p.proveedor === 'Raro')).toMatchObject({ tokens: 50, costeUsd: 0 });
+    expect(r.serie[5]!.porProveedor).toEqual([]);
+    const r90 = resumirUso(lista, { dias: 90, ahora: AHORA });
+    expect(r90.serie).toHaveLength(90);
+    expect(r90.totales.solicitudes).toBe(7);
+  });
+
   it('a 30 días entra la de hace 10 días y la de hace 40 no', () => {
     const r = resumirUso(lista, { dias: 30, ahora: AHORA });
     expect(r.totales.solicitudes).toBe(6);

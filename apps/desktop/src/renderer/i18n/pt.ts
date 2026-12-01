@@ -9681,6 +9681,21 @@ export const pt: Textos = {
       contextoLargo: 'aceita textos longos de uma só vez',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? 'Tokens por dia e fornecedor' : 'Custo estimado por dia e fornecedor',
+    metrica: 'O que mostrar',
+    tokens: 'Tokens',
+    coste: 'Custo',
+    unidadTokens: 'tokens',
+    dias90: '90 dias',
+    totalPeriodo: (tokens: string, coste: string) => `No período: ${tokens} · ${coste} estimados`,
+    otros: 'Outros',
+    sinUso: 'Sem pedidos neste dia',
+    solicitudes: (n: number) => (n === 1 ? '1 pedido' : `${n} pedidos`),
+    vacioTitulo: 'Sem uso neste período',
+    cargando: 'A carregar o histórico de uso…',
+  },
   panelDisco: {
     limpiezaCompleta: 'Mais opções de limpeza',
     buscando: 'Procurando o que pode ser limpo…',

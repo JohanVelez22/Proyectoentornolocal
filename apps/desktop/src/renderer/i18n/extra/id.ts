@@ -4469,6 +4469,22 @@ export const idExtra: TextosParciales = {
       contextoLargo: 'menerima teks panjang sekaligus',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? 'Token per hari dan penyedia' : 'Perkiraan biaya per hari dan penyedia',
+    metrica: 'Tampilkan',
+    tokens: 'Token',
+    coste: 'Biaya',
+    unidadTokens: 'token',
+    dias90: '90 hari',
+    totalPeriodo: (tokens: string, coste: string) =>
+      `Dalam periode ini: ${tokens} · perkiraan ${coste}`,
+    otros: 'Lainnya',
+    sinUso: 'Tidak ada permintaan pada hari ini',
+    solicitudes: (n: number) => `${n} permintaan`,
+    vacioTitulo: 'Tidak ada penggunaan pada periode ini',
+    cargando: 'Memuat riwayat penggunaan…',
+  },
   panelDisco: {
     limpiezaCompleta: 'Opsi pembersihan lainnya',
     buscando: 'Mencari yang bisa dibersihkan…',

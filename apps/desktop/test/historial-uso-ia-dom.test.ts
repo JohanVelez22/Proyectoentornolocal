@@ -9,6 +9,7 @@ import { PESTANAS_IA } from '../src/renderer/rutas';
 
 // G2i: la pestaña «Uso» de IA con una API simulada (datos fijos; nada del disco ni de la hora real).
 const t = diccionarios.es.iaUso;
+const tg = diccionarios.es.graficoUso;
 
 function resumen(extra: Partial<ResumenUsoIa> = {}): ResumenUsoIa {
   return {
@@ -29,7 +30,15 @@ function resumen(extra: Partial<ResumenUsoIa> = {}): ResumenUsoIa {
       solicitudes: i === 6 ? 4 : 0,
       entrada: i === 6 ? 1500 : 0,
       salida: i === 6 ? 600 : 0,
-      costeUsd: 0,
+      costeUsd: i === 6 ? 0.0123 : 0,
+      porProveedor:
+        i === 6
+          ? [
+              { proveedor: 'OpenAI', local: false, solicitudes: 2, tokens: 1500, costeUsd: 0.0123 },
+              { proveedor: 'Ollama', local: true, solicitudes: 1, tokens: 480, costeUsd: 0 },
+              { proveedor: 'Otro', local: false, solicitudes: 1, tokens: 120, costeUsd: 0 },
+            ]
+          : [],
     })),
     porModelo: [
       {
@@ -141,9 +150,48 @@ describe('IA › Uso: historial de uso', () => {
     const barras = el.querySelectorAll('[data-testid="grafica-uso-barra"]');
     expect(barras).toHaveLength(7);
     expect(el.querySelector('[data-testid="grafica-uso"] svg')!.getAttribute('aria-label')).toBe(
-      t.graficaAria,
+      tg.titulo(true),
     );
     expect(barras[0]!.querySelector('title')!.textContent).toMatch(/0 solicitudes/);
+  });
+
+  it('D2b: barras apiladas por proveedor, leyenda con totales, globo y total del período', async () => {
+    const el = await montar();
+    const barras = el.querySelectorAll('[data-testid="grafica-uso-barra"]');
+    // Los días vacíos no tienen segmentos; el de hoy, uno por proveedor.
+    expect(barras[0]!.querySelectorAll('path.serie')).toHaveLength(0);
+    expect(barras[6]!.querySelectorAll('path.serie')).toHaveLength(3);
+    const leyenda = q(el, 'grafica-uso-leyenda')!.textContent!;
+    expect(leyenda).toContain('OpenAI');
+    expect(leyenda).toContain('Ollama');
+    expect(leyenda).toMatch(/1\.?500/);
+    expect(q(el, 'uso-total-periodo')!.textContent).toContain('2.100');
+    // Ratón (o foco con el teclado) sobre hoy: el globo dice el día, el total y cada proveedor.
+    (barras[6]!.querySelector('rect.zona') as SVGElement).dispatchEvent(new Event('mouseenter'));
+    await nextTick();
+    const globo = q(el, 'grafica-uso-globo')!.textContent!;
+    expect(globo).toContain('4 solicitudes');
+    expect(globo).toContain('OpenAI');
+    expect(barras[0]!.classList.contains('apagada')).toBe(true);
+  });
+
+  it('D2b: cambiar a coste redibuja con el coste (solo los proveedores con coste)', async () => {
+    const el = await montar();
+    const coste = [...el.querySelectorAll('[data-testid="uso-metrica"] input')][1] as HTMLElement;
+    coste.click();
+    await nextTick();
+    await nextTick();
+    const barras = el.querySelectorAll('[data-testid="grafica-uso-barra"]');
+    expect(barras[6]!.querySelectorAll('path.serie')).toHaveLength(1);
+    expect(el.querySelector('[data-testid="grafica-uso"] svg')!.getAttribute('aria-label')).toBe(
+      tg.titulo(false),
+    );
+  });
+
+  it('D2b: 90 días pide el resumen de 90', async () => {
+    const el = await montar();
+    (el.querySelectorAll('input[type="radio"]')[2] as HTMLInputElement).click();
+    await vi.waitFor(() => expect(api.usoResumen).toHaveBeenLastCalledWith({ dias: 90 }));
   });
 
   it('la tabla marca lo local, lo sin precio y los tokens estimados', async () => {
@@ -207,7 +255,8 @@ describe('IA › Uso: historial de uso', () => {
       }),
     );
     const el = await montar();
-    expect(q(el, 'uso-vacio')!.textContent).toBe(t.vacio);
+    expect(q(el, 'uso-vacio')!.textContent).toContain(t.vacio);
+    expect(q(el, 'uso-vacio')!.textContent).toContain(tg.vacioTitulo);
     expect(q(el, 'grafica-uso')).toBeNull();
     expect(q(el, 'uso-tabla')).toBeNull();
     expect((q(el, 'uso-borrar') as HTMLButtonElement).disabled).toBe(true);

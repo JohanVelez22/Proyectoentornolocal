@@ -383,9 +383,13 @@ export class AlmacenUsoIa implements RegistroUsoIa {
 // Resumen para la vista y exportación
 // ---------------------------------------------------------------------------------------------
 
+/** Ventanas que ofrece IA › Uso (D2b: también 90 días, todo lo que se guarda). */
+export const DIAS_USO_IA = [7, 30, 90] as const;
+export type DiasUsoIa = (typeof DIAS_USO_IA)[number];
+
 export interface FiltroUsoIa {
-  /** Ventana: los últimos 7 o 30 días (hoy incluido). */
-  dias: 7 | 30;
+  /** Ventana: los últimos 7, 30 o 90 días (hoy incluido). */
+  dias: DiasUsoIa;
   /** Solo un origen; sin él, todos. */
   origen?: OrigenUsoIa;
   /** Minutos de desfase de la zona horaria respecto de UTC (para cortar los días). Por omisión 0. */
@@ -414,6 +418,20 @@ export interface PuntoUsoIa {
   entrada: number;
   salida: number;
   costeUsd: number;
+  /**
+   * D2b: el mismo día repartido por proveedor (para las barras apiladas), de más a menos tokens.
+   * Solo los que tuvieron solicitudes ese día.
+   */
+  porProveedor: ParteUsoIa[];
+}
+
+/** Parte de un día de un proveedor: tokens (entrada + salida), coste y solicitudes. */
+export interface ParteUsoIa {
+  proveedor: string;
+  local: boolean;
+  solicitudes: number;
+  tokens: number;
+  costeUsd: number;
 }
 
 export interface FilaModeloUsoIa {
@@ -430,7 +448,7 @@ export interface FilaModeloUsoIa {
 }
 
 export interface ResumenUsoIa {
-  dias: 7 | 30;
+  dias: DiasUsoIa;
   origen: OrigenUsoIa | null;
   totales: TotalesUsoIa;
   serie: PuntoUsoIa[];
@@ -467,7 +485,10 @@ export function resumirUso(
   const filtradas = f.origen ? enVentana.filter((e) => e.origen === f.origen) : enVentana;
 
   const serie = new Map<string, PuntoUsoIa>(
-    dias.map((dia) => [dia, { dia, solicitudes: 0, entrada: 0, salida: 0, costeUsd: 0 }]),
+    dias.map((dia) => [
+      dia,
+      { dia, solicitudes: 0, entrada: 0, salida: 0, costeUsd: 0, porProveedor: [] },
+    ]),
   );
   const filas = new Map<string, FilaModeloUsoIa>();
   const totales: TotalesUsoIa = {
@@ -502,6 +523,16 @@ export function resumirUso(
       punto.entrada += e.entrada;
       punto.salida += e.salida;
       punto.costeUsd += coste ?? 0;
+      let parte = punto.porProveedor.find(
+        (p) => p.proveedor === e.proveedor && p.local === e.local,
+      );
+      if (!parte) {
+        parte = { proveedor: e.proveedor, local: e.local, solicitudes: 0, tokens: 0, costeUsd: 0 };
+        punto.porProveedor.push(parte);
+      }
+      parte.solicitudes++;
+      parte.tokens += e.entrada + e.salida;
+      parte.costeUsd += coste ?? 0;
     }
     const clave = `${e.proveedor}\u0000${e.modelo}\u0000${e.local ? 1 : 0}`;
     let fila = filas.get(clave);
@@ -533,7 +564,12 @@ export function resumirUso(
     dias: f.dias,
     origen: f.origen ?? null,
     totales,
-    serie: [...serie.values()],
+    serie: [...serie.values()].map((p) => ({
+      ...p,
+      porProveedor: p.porProveedor.sort(
+        (a, b) => b.tokens - a.tokens || a.proveedor.localeCompare(b.proveedor),
+      ),
+    })),
     porModelo: [...filas.values()].sort(
       (a, b) =>
         b.solicitudes - a.solicitudes ||

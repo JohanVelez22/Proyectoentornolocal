@@ -4274,6 +4274,21 @@ export const hiExtra: TextosParciales = {
       contextoLargo: 'लंबे टेक्स्ट एक साथ स्वीकार करता है',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? 'दिन और प्रदाता के अनुसार टोकन' : 'दिन और प्रदाता के अनुसार अनुमानित लागत',
+    metrica: 'दिखाएँ',
+    tokens: 'टोकन',
+    coste: 'लागत',
+    unidadTokens: 'टोकन',
+    dias90: '90 दिन',
+    totalPeriodo: (tokens: string, coste: string) => `इस अवधि में: ${tokens} · अनुमानित ${coste}`,
+    otros: 'अन्य',
+    sinUso: 'इस दिन कोई अनुरोध नहीं',
+    solicitudes: (n: number) => `${n} अनुरोध`,
+    vacioTitulo: 'इस अवधि में कोई उपयोग नहीं',
+    cargando: 'उपयोग इतिहास लोड हो रहा है…',
+  },
   panelDisco: {
     limpiezaCompleta: 'सफ़ाई के और विकल्प',
     buscando: 'साफ़ किए जा सकने वाले आइटम खोजे जा रहे हैं…',

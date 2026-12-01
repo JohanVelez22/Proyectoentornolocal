@@ -9680,6 +9680,23 @@ export const es = {
       contextoLargo: 'admite textos largos de una vez',
     },
   },
+  // Gráfico de IA › Uso (D2b): barras apiladas por proveedor, tokens o coste.
+  graficoUso: {
+    titulo: (tokens: boolean): string =>
+      tokens ? 'Tokens por día y proveedor' : 'Coste estimado por día y proveedor',
+    metrica: 'Qué mostrar',
+    tokens: 'Tokens',
+    coste: 'Coste',
+    unidadTokens: 'tokens',
+    dias90: '90 días',
+    totalPeriodo: (tokens: string, coste: string) =>
+      `En el período: ${tokens} · ${coste} estimados`,
+    otros: 'Otros',
+    sinUso: 'Sin solicitudes este día',
+    solicitudes: (n: number) => (n === 1 ? '1 solicitud' : `${n} solicitudes`),
+    vacioTitulo: 'Sin uso en este período',
+    cargando: 'Cargando el historial de uso…',
+  },
   panelDisco: {
     limpiezaCompleta: 'Más opciones de limpieza',
     buscando: 'Buscando qué se puede limpiar…',

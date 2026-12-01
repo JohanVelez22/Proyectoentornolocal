@@ -4444,6 +4444,21 @@ export const trExtra: TextosParciales = {
       contextoLargo: 'uzun metinleri tek seferde kabul eder',
     },
   },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? 'Güne ve sağlayıcıya göre token' : 'Güne ve sağlayıcıya göre tahmini maliyet',
+    metrica: 'Göster',
+    tokens: 'Token',
+    coste: 'Maliyet',
+    unidadTokens: 'token',
+    dias90: '90 gün',
+    totalPeriodo: (tokens: string, coste: string) => `Bu dönemde: ${tokens} · tahmini ${coste}`,
+    otros: 'Diğerleri',
+    sinUso: 'Bu gün istek yok',
+    solicitudes: (n: number) => `${n} istek`,
+    vacioTitulo: 'Bu dönemde kullanım yok',
+    cargando: 'Kullanım geçmişi yükleniyor…',
+  },
   panelDisco: {
     limpiezaCompleta: 'Daha fazla temizlik seçeneği',
     buscando: 'Temizlenebilecekler aranıyor…',
