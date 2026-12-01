@@ -101,6 +101,8 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'ia.uso_destino_existe':
+        'A file with that name already exists (.csv was added). Choose another name so it is not overwritten.',
       'ia.uso_no_guardado':
         'The AI usage history could not be saved. Check the disk space and the permissions of the data folder.',
       'ia.uso_sin_confirmar': 'Confirm before deleting the AI usage history: it cannot be undone.',

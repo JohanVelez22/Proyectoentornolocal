@@ -1651,10 +1651,15 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const csv = await n.csvUsoIa(o);
     const ruta = await s.guardarArchivo(`uso-ia${o ? `-${o}` : ''}.csv`, ['csv']);
     if (!ruta) return { guardado: false };
-    await escribirDiagrama(
-      ruta.toLowerCase().endsWith('.csv') ? ruta : `${ruta}.csv`,
-      Buffer.from(csv, 'utf8'),
-    );
+    const anadida = !ruta.toLowerCase().endsWith('.csv');
+    const destino = anadida ? `${ruta}.csv` : ruta;
+    // El diálogo ya preguntó por pisar `ruta`; si se le añadió la extensión, el destino es otro y
+    // nadie ha confirmado pisarlo: no se escribe.
+    if (anadida && existsSync(destino)) {
+      throw new ErrorWolf('ia.uso_destino_existe', 'Ya existe un archivo con ese nombre.');
+    }
+    // El BOM UTF-8 ya va en el texto: la hoja de cálculo lee bien los acentos.
+    await escribirDiagrama(destino, Buffer.from(csv, 'utf8'));
     return { guardado: true };
   },
   'ia.usoBorrar': (n, _s, confirmado) => {

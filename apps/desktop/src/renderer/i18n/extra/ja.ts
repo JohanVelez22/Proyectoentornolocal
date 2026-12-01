@@ -45,6 +45,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'ia.uso_destino_existe':
+        '同じ名前のファイルが既にあります（.csv を追加しました）。上書きしないよう別の名前を選んでください。',
       'ia.uso_no_guardado':
         'AI の使用履歴を保存できませんでした。ディスクの空き容量とデータフォルダーの権限を確認してください。',
       'ia.uso_sin_confirmar': 'AI の使用履歴を削除する前に確認してください。元に戻せません。',

@@ -55,6 +55,8 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'ia.uso_destino_existe':
+        'Plik o tej nazwie już istnieje (dodano .csv). Wybierz inną nazwę, aby go nie nadpisać.',
       'ia.uso_no_guardado':
         'Nie udało się zapisać historii użycia AI. Sprawdź miejsce na dysku i uprawnienia folderu danych.',
       'ia.uso_sin_confirmar':

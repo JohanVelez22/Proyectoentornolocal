@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { registrarIpc, type IpcMainLike, type NucleoIpc } from '../src/main/ipc';
 import { confirmadoUsoIa, filtroUsoIa } from '../src/main/validacion';
 import { RUTAS_IPC } from '../src/shared/api';
@@ -33,6 +34,11 @@ function montar(ruta: string | null = null) {
     }>;
   return { nucleo, llamar, guardarArchivo };
 }
+
+const temporales: string[] = [];
+afterEach(() => {
+  for (const d of temporales.splice(0)) rmSync(d, { recursive: true, force: true });
+});
 
 describe('IPC del historial de uso de IA', () => {
   it('los canales están en la lista cerrada y en el preload', () => {
@@ -91,5 +97,29 @@ describe('IPC del historial de uso de IA', () => {
     expect(nucleo.csvUsoIa).toHaveBeenCalledWith('chat');
     expect(guardarArchivo).toHaveBeenCalledWith('uso-ia-chat.csv', ['csv']);
     expect((await llamar('ia.usoExportar', 'inventado')).ok).toBe(false);
+  });
+
+  it('exportar: si se añade .csv y ese destino ya existe, no se escribe y el error es claro', async () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'uso-ia-exp-'));
+    temporales.push(dir);
+    writeFileSync(path.join(dir, 'datos.csv'), 'previo');
+    const { llamar } = montar(path.join(dir, 'datos'));
+    expect(await llamar('ia.usoExportar')).toMatchObject({
+      ok: false,
+      error: { codigo: 'ia.uso_destino_existe' },
+    });
+    expect(readFileSync(path.join(dir, 'datos.csv'), 'utf8')).toBe('previo');
+  });
+
+  it('exportar: sin extensión y sin choque la añade; con .csv elegido (ya confirmado) sobrescribe', async () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'uso-ia-exp-'));
+    temporales.push(dir);
+    const nueva = montar(path.join(dir, 'nuevo'));
+    expect(await nueva.llamar('ia.usoExportar')).toMatchObject({ ok: true });
+    expect(existsSync(path.join(dir, 'nuevo.csv'))).toBe(true);
+    writeFileSync(path.join(dir, 'viejo.csv'), 'previo');
+    const viejo = montar(path.join(dir, 'viejo.csv'));
+    expect(await viejo.llamar('ia.usoExportar')).toMatchObject({ ok: true });
+    expect(readFileSync(path.join(dir, 'viejo.csv'), 'utf8')).toBe('a,b\n');
   });
 });

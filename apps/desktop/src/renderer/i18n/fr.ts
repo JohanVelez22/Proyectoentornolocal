@@ -106,6 +106,8 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'ia.uso_destino_existe':
+        "Un fichier portant ce nom existe déjà (.csv a été ajouté). Choisissez un autre nom pour ne pas l'écraser.",
       'ia.uso_no_guardado':
         "Impossible d'enregistrer l'historique d'utilisation de l'IA. Vérifiez l'espace disque et les droits du dossier de données.",
       'ia.uso_sin_confirmar':

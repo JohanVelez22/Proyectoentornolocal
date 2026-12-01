@@ -760,6 +760,7 @@ export const PARAMETROS_ERROR = {
   // G2i: historial de uso de IA
   'ia.uso_no_guardado': [],
   'ia.uso_sin_confirmar': [],
+  'ia.uso_destino_existe': [],
   // F10: Lobo, asistente flotante
   'lobo.pregunta_invalida': [],
   'lobo.datos_sensibles': [],

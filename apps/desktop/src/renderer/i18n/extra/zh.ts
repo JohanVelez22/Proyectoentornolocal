@@ -44,6 +44,7 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'ia.uso_destino_existe': '已存在同名文件（已添加 .csv）。请换一个名称，以免覆盖它。',
       'ia.uso_no_guardado': '无法保存 AI 使用记录。请检查磁盘空间和数据文件夹的权限。',
       'ia.uso_sin_confirmar': '删除 AI 使用记录前请确认：此操作无法撤销。',
       'herramientas.juego_invalido': '代码片段中的数据无效：{campo}。',

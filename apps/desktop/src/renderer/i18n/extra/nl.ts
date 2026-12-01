@@ -50,6 +50,8 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'ia.uso_destino_existe':
+        'Er bestaat al een bestand met die naam (.csv is toegevoegd). Kies een andere naam om het niet te overschrijven.',
       'ia.uso_no_guardado':
         'De AI-gebruiksgeschiedenis kon niet worden opgeslagen. Controleer de schijfruimte en de rechten van de gegevensmap.',
       'ia.uso_sin_confirmar':

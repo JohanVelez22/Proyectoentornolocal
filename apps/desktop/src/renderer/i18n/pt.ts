@@ -105,6 +105,8 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'ia.uso_destino_existe':
+        'Já existe um arquivo com esse nome (foi acrescentado .csv). Escolha outro nome para não o sobrescrever.',
       'ia.uso_no_guardado':
         'Não foi possível guardar o histórico de uso de IA. Verifique o espaço em disco e as permissões da pasta de dados.',
       'ia.uso_sin_confirmar':

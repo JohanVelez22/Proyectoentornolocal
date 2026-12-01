@@ -48,6 +48,8 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'ia.uso_destino_existe':
+        'Bu adda bir dosya zaten var (.csv eklendi). Üzerine yazılmaması için başka bir ad seçin.',
       'ia.uso_no_guardado':
         'Yapay zekâ kullanım geçmişi kaydedilemedi. Disk alanını ve veri klasörünün izinlerini kontrol edin.',
       'ia.uso_sin_confirmar':

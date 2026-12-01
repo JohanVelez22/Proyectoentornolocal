@@ -49,6 +49,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'ia.uso_destino_existe':
+        'Esiste già un file con questo nome (è stato aggiunto .csv). Scegli un altro nome per non sovrascriverlo.',
       'ia.uso_no_guardado':
         "Impossibile salvare la cronologia d'uso dell'IA. Controlli lo spazio su disco e i permessi della cartella dei dati.",
       'ia.uso_sin_confirmar':

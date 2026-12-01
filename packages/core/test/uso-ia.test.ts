@@ -103,7 +103,13 @@ describe('tabla de precios', () => {
     expect(precioDeModelo('o3-ultra')).toBeNull();
     expect(precioDeModelo('gemini-2.5-flash-image')).toBeNull();
     expect(
-      costeEstimadoUsd({ modelo: 'claude-opus-4-7', local: false, ok: true, entrada: 5, salida: 5 }),
+      costeEstimadoUsd({
+        modelo: 'claude-opus-4-7',
+        local: false,
+        ok: true,
+        entrada: 5,
+        salida: 5,
+      }),
     ).toBeNull();
   });
 
@@ -374,7 +380,9 @@ describe('crearClienteIa con historial (de punta a punta)', () => {
     };
     await crearClienteIa(
       ollama,
-      vi.fn(async () => new Response(JSON.stringify({ message: { content: 'hola' } }), { status: 200 })),
+      vi.fn(
+        async () => new Response(JSON.stringify({ message: { content: 'hola' } }), { status: 200 }),
+      ),
       { uso: { registro: almacen, origen: 'zenpas' } },
     ).mensaje(null, 'llama3', 'hola');
     await vi.waitFor(async () => expect((await almacen.entradas()).length).toBe(1));
@@ -483,7 +491,9 @@ describe('almacén del historial de uso', () => {
     writeFileSync(archivo, `{"version":1,"entradas":[${Array(150_000).fill(una).join(',')}]}`);
     const a = nuevo();
     expect(await a.entradas()).toEqual([]);
-    const aparte = readdirSync(path.dirname(archivo)).filter((f) => f.startsWith('uso-ia.corrupto-'));
+    const aparte = readdirSync(path.dirname(archivo)).filter((f) =>
+      f.startsWith('uso-ia.corrupto-'),
+    );
     expect(aparte).toHaveLength(1);
     // Sigue funcionando y no vuelve a leer lo apartado.
     await a.registrar(sinHora());
@@ -506,7 +516,8 @@ describe('almacén del historial de uso', () => {
   it('antes de reescribir un archivo de otra versión o con entradas inválidas, guarda una copia', async () => {
     const dir = path.dirname(archivo);
     mkdirSync(dir, { recursive: true });
-    const copias = (): string[] => readdirSync(dir).filter((f) => f.startsWith('uso-ia.descartado-'));
+    const copias = (): string[] =>
+      readdirSync(dir).filter((f) => f.startsWith('uso-ia.descartado-'));
     // Todo válido y versión 1: no hay copia.
     writeFileSync(archivo, JSON.stringify({ version: 1, entradas: [entrada()] }));
     await nuevo().registrar(sinHora());

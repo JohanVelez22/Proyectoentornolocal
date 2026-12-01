@@ -47,6 +47,8 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'ia.uso_destino_existe':
+        'Sudah ada berkas dengan nama itu (.csv ditambahkan). Pilih nama lain agar tidak tertimpa.',
       'ia.uso_no_guardado':
         'Riwayat penggunaan AI tidak dapat disimpan. Periksa ruang disk dan izin folder data.',
       'ia.uso_sin_confirmar':
