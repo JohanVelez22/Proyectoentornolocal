@@ -887,10 +887,11 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
 }
 .tabla .acc {
   width: 1%;
+  font-family: var(--fuente);
   white-space: nowrap;
 }
 .oculta {
-  font-family: inherit;
+  font-family: var(--fuente);
   font-style: italic;
   opacity: 0.75;
 }
