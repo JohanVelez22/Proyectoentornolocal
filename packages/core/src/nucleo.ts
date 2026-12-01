@@ -168,6 +168,7 @@ import { AlmacenUsoIa, type FiltroUsoIa, type ResumenUsoIa } from './ia/usoIa';
 import { detectarOmniRoute, type EstadoOmniRoute } from './ia/omniroute';
 import { AlmacenChat } from './chat/almacen';
 import { ServicioChat } from './chat/servicio';
+import { ServicioDictado } from './voz/servicio';
 import { AsistenteLobo } from './lobo/asistente';
 import type { SeccionManual } from './lobo/manual';
 import { GestorSmtp } from './correo/gestorSmtp';
@@ -3818,9 +3819,34 @@ export class Nucleo {
    * Lobo (F10): asistente de solo lectura. El manual lo trae el proceso principal (va embebido en
    * el binario); el estado que ve es un resumen de servicios y proyectos, sin rutas ni claves.
    */
+  /**
+   * G4: visión de los modelos de Ollama según su ficha (`/api/show` → `capabilities`), con la caché
+   * de fichas por modelo y versión. Lo que no tiene ficha no aparece (se estima por el nombre).
+   */
+  async visionModelosOllama(nombres: readonly string[]): Promise<Record<string, boolean>> {
+    const salida: Record<string, boolean> = {};
+    let instalados: ModeloOllama[];
+    try {
+      await this.refrescarPuertoOllama();
+      instalados = await this.ollama.modelos();
+    } catch {
+      return salida;
+    }
+    for (const nombre of nombres.slice(0, 200)) {
+      const ya = instalados.find((m) => m.nombre === nombre);
+      if (!ya) continue;
+      const ficha = await this.fichasOllama.obtener(ya.nombre, ya.modificado, () =>
+        this.ollama.ficha(ya.nombre),
+      );
+      if (ficha?.capacidades) salida[nombre] = ficha.capacidades.includes('vision');
+    }
+    return salida;
+  }
+
   crearLobo(manual: readonly SeccionManual[], version: string): AsistenteLobo {
     return new AsistenteLobo({
       uso: this.usoIa,
+      visionLocales: (nombres) => this.visionModelosOllama(nombres),
       proveedores: () => this.ia.proveedores(),
       manual: () => manual,
       estado: async () => {
@@ -3859,10 +3885,33 @@ export class Nucleo {
    * Chat libre (G3c): conversa con cualquier modelo configurado. No recibe manual, estado ni nombres de
    * proyectos; el historial vive en `etc/chat.json`. La clave del proveedor la pone el proceso principal.
    */
+  private vozServ: ServicioDictado | null = null;
+
+  /**
+   * Dictado por voz (G4): whisper.cpp del catálogo (local) o un proveedor con `/audio/transcriptions`.
+   * La clave del proveedor la pone el proceso principal; el audio no se guarda en ningún sitio.
+   */
+  get dictado(): ServicioDictado {
+    return (this.vozServ ??= new ServicioDictado({
+      leerConfig: () => this.config.leer(),
+      modificarConfig: (fn) => this.sitios.modificarConfig(fn),
+      proveedores: () => this.ia.proveedores(),
+      estadoLocal: () => this.transcripcionEstado(),
+      transcribirLocal: (wav, o) =>
+        this.motoresLocales().transcribirGrabacion(wav, {
+          modelo: o.modelo,
+          idioma: o.idioma,
+          ...(o.senal ? { senal: o.senal } : {}),
+        }),
+      uso: this.usoIa,
+    }));
+  }
+
   crearChat(): ServicioChat {
     return new ServicioChat({
       almacen: new AlmacenChat({ archivo: this.rutas.chat() }),
       ia: this.ia,
+      visionLocales: (nombres) => this.visionModelosOllama(nombres),
       detectarLocales: async () => {
         await this.refrescarPuertoOllama();
         return detectarLocales({

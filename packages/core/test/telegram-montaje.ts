@@ -50,10 +50,23 @@ export const TEXTOS: TextosTelegram = {
   gracias: 'GRACIAS',
   despedida: 'DESPEDIDA',
   avisosOmitidos: 'OMITIDOS {n}',
+  escuchado: 'ESCUCHADO {texto}',
+  sinDictado: 'SIN_DICTADO',
+  dictadoSoloNube: 'DICTADO_SOLO_NUBE',
+  notaLarga: 'NOTA_LARGA {segundos}',
+  audioVacio: 'AUDIO_VACIO',
+  sinVision: 'SIN_VISION',
+  fotoInvalida: 'FOTO_INVALIDA',
+  preguntaFoto: 'PREGUNTA_FOTO',
 };
 
 export interface AsistenteFalso {
-  preguntas: { pregunta: string; proveedorId: string | null; confirmadoNube: boolean }[];
+  preguntas: {
+    pregunta: string;
+    proveedorId: string | null;
+    confirmadoNube: boolean;
+    imagenes?: number;
+  }[];
   /** Lo que responde (o lanza) la próxima pregunta. */
   responder: (
     pregunta: string,
@@ -169,6 +182,7 @@ export function montar(
         pregunta,
         proveedorId: o.proveedorId,
         confirmadoNube: o.confirmadoNube,
+        ...(o.imagenes ? { imagenes: o.imagenes.length } : {}),
       });
       if (asistente.nube && !o.confirmadoNube) {
         throw new ErrorWolf('lobo.nube_sin_confirmar', 'Acepte antes el aviso.');

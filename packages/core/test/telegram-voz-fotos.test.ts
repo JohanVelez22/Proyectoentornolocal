@@ -1,0 +1,120 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { ErrorWolf } from '../src/errores';
+import { hasta, TOKEN_PRUEBA } from './telegram-falso';
+import { carpeta, montar, usarCarpetaTemporal, vinculado, type Montaje } from './telegram-montaje';
+
+usarCarpetaTemporal();
+
+const OGG = new Uint8Array(Buffer.from('OggS\0\x02 nota de voz opus de prueba', 'latin1'));
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]);
+const textos = (m: Montaje): string[] => m.tg.enviados().map((e) => e.texto);
+
+describe('Telegram G4: notas de voz', () => {
+  it('descarga la nota del host oficial por HTTPS, la transcribe y responde a lo entendido', async () => {
+    const recibidas: Uint8Array[] = [];
+    const m = montar({
+      transcribir: async (audio) => {
+        recibidas.push(audio);
+        return '¿cómo creo una base?';
+      },
+    });
+    await vinculado(m);
+    m.tg.notaDeVoz(55, OGG);
+    await hasta(() => textos(m).includes('respuesta de Zen-Pas'));
+    expect(textos(m)).toContain('ESCUCHADO ¿cómo creo una base?');
+    expect(m.asistente.preguntas.at(-1)).toMatchObject({ pregunta: '¿cómo creo una base?' });
+    expect(Buffer.from(recibidas[0]!)).toEqual(Buffer.from(OGG));
+    const descarga = m.tg.llamadas.find((l) => l.metodo === 'descarga')!;
+    expect(new URL(descarga.url)).toMatchObject({ protocol: 'https:', host: 'api.telegram.org' });
+    // El registro local dice que llegó una nota de voz, sin su contenido ni el token.
+    await m.svc.detener();
+    const registro = await readFile(path.join(carpeta, 'run', 'telegram-registro.json'), 'utf8');
+    expect(registro).toContain('(voz)');
+    expect(registro).not.toContain(TOKEN_PRUEBA);
+    expect(registro).not.toContain('OggS');
+  });
+
+  it('sin vía de dictado responde el motivo y no descarga nada', async () => {
+    const m = montar();
+    await vinculado(m);
+    m.tg.notaDeVoz(55, OGG);
+    await hasta(() => textos(m).includes('SIN_DICTADO'));
+    expect(m.tg.llamadas.some((l) => l.metodo === 'getFile' || l.metodo === 'descarga')).toBe(
+      false,
+    );
+    await m.svc.detener();
+  });
+
+  it('una nota demasiado larga no se descarga', async () => {
+    const m = montar({ transcribir: async () => 'x' });
+    await vinculado(m);
+    m.tg.notaDeVoz(55, OGG, { duracion: 301 });
+    await hasta(() => textos(m).includes('NOTA_LARGA 300'));
+    expect(m.tg.llamadas.some((l) => l.metodo === 'descarga')).toBe(false);
+    await m.svc.detener();
+  });
+
+  it('con el dictado local (Opus no) explica que hace falta un proveedor', async () => {
+    const m = montar({
+      transcribir: async () => {
+        throw new ErrorWolf('voz.formato_local', 'no');
+      },
+    });
+    await vinculado(m);
+    m.tg.notaDeVoz(55, OGG);
+    await hasta(() => textos(m).includes('DICTADO_SOLO_NUBE'));
+    expect(m.asistente.preguntas).toHaveLength(0);
+    await m.svc.detener();
+  });
+
+  it('las notas de un chat no aprobado se ignoran sin descargar', async () => {
+    let llamadas = 0;
+    const m = montar({
+      transcribir: async () => {
+        llamadas++;
+        return 'x';
+      },
+    });
+    await vinculado(m);
+    const id = m.tg.notaDeVoz(99, OGG);
+    await hasta(() => m.tg.offsets().some((o) => o > id));
+    expect(llamadas).toBe(0);
+    expect(m.tg.llamadas.some((l) => l.metodo === 'getFile')).toBe(false);
+    await m.svc.detener();
+  });
+});
+
+describe('Telegram G4: fotos', () => {
+  it('envía la foto (comprobada por su firma) a Zen-Pas con su leyenda', async () => {
+    const m = montar();
+    await vinculado(m);
+    m.tg.foto(55, JPEG, '¿qué error es este?');
+    await hasta(() => textos(m).includes('respuesta de Zen-Pas'));
+    expect(m.asistente.preguntas.at(-1)).toMatchObject({
+      pregunta: '¿qué error es este?',
+      imagenes: 1,
+    });
+    await m.svc.detener();
+  });
+
+  it('sin leyenda usa la pregunta por defecto; sin visión responde el motivo', async () => {
+    const m = montar();
+    m.asistente.responder = () => Promise.reject(new ErrorWolf('chat.sin_vision', 'no'));
+    await vinculado(m);
+    m.tg.foto(55, JPEG);
+    await hasta(() => textos(m).includes('SIN_VISION'));
+    expect(m.asistente.preguntas.at(-1)).toMatchObject({ pregunta: 'PREGUNTA_FOTO' });
+    await m.svc.detener();
+  });
+
+  it('un archivo que no es una imagen no llega al modelo', async () => {
+    const m = montar();
+    await vinculado(m);
+    m.tg.foto(55, OGG);
+    await hasta(() => textos(m).includes('FOTO_INVALIDA'));
+    expect(m.asistente.preguntas).toHaveLength(0);
+    await m.svc.detener();
+  });
+});

@@ -46,7 +46,12 @@ export function sinTokenTelegram(texto: string, token?: string | null): string {
 }
 
 export type MetodoTelegram =
-  'getMe' | 'getUpdates' | 'sendMessage' | 'answerCallbackQuery' | 'editMessageReplyMarkup';
+  | 'getMe'
+  | 'getUpdates'
+  | 'sendMessage'
+  | 'answerCallbackQuery'
+  | 'editMessageReplyMarkup'
+  | 'getFile';
 
 const METODOS: readonly MetodoTelegram[] = [
   'getMe',
@@ -54,7 +59,15 @@ const METODOS: readonly MetodoTelegram[] = [
   'sendMessage',
   'answerCallbackQuery',
   'editMessageReplyMarkup',
+  'getFile',
 ];
+
+/** Lo que se anota de una descarga de archivo (nunca su ruta: va junto al token en la URL). */
+export const DESCARGA_TELEGRAM = 'descargarArchivo';
+/** Ruta de un archivo según `getFile`: solo letras, números, `_`, `-`, `.` y `/`, sin `..`. */
+const RUTA_ARCHIVO = /^[A-Za-z0-9_-][A-Za-z0-9_./-]{0,199}$/;
+/** Id de un archivo de Telegram (opaco). */
+const ID_ARCHIVO = /^[A-Za-z0-9_-]{10,200}$/;
 
 export interface BotTelegram {
   id: number;
@@ -71,6 +84,12 @@ export interface MensajeTelegram {
   nombre: string;
   usuario: string | null;
   texto: string | null;
+  /** G4: nota de voz (OGG con Opus): su archivo, duración (s) y tamaño en bytes si lo dice. */
+  voz?: { archivoId: string; duracion: number; tamano: number | null };
+  /** G4: foto (la mayor que cabe en el tope de una imagen), con su tamaño si lo dice. */
+  foto?: { archivoId: string; tamano: number | null };
+  /** Texto que acompaña a una foto (`caption`). */
+  leyenda?: string | null;
 }
 
 export interface PulsacionTelegram {
@@ -96,14 +115,51 @@ export interface OpcionesClienteTelegram {
   fetch?: FetchTelegram;
   plazoMs?: number;
   /** Se llama con el NOMBRE del método y el estado HTTP (nunca con la URL). */
-  alRegistrar?: (metodo: MetodoTelegram, estado: number | null) => void;
+  alRegistrar?: (metodo: MetodoTelegram | typeof DESCARGA_TELEGRAM, estado: number | null) => void;
 }
+
+/** Tope de bytes de una foto que se elige de las que ofrece Telegram (la imagen se vuelve a medir). */
+export const MAX_BYTES_FOTO_TELEGRAM = 5 * 1024 * 1024;
 
 const objeto = (v: unknown): Record<string, unknown> | null =>
   v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 const entero = (v: unknown): number | null =>
   typeof v === 'number' && Number.isSafeInteger(v) ? v : null;
 const texto = (v: unknown): string | null => (typeof v === 'string' ? v : null);
+
+/** La nota de voz de un mensaje, si la trae y tiene la forma esperada. */
+function vozDe(m: Record<string, unknown>): MensajeTelegram['voz'] {
+  const v = objeto(m['voice']);
+  const id = texto(v?.['file_id']);
+  const duracion = entero(v?.['duration']);
+  if (!v || !id || !ID_ARCHIVO.test(id) || duracion === null || duracion < 0) return undefined;
+  const tamano = entero(v['file_size']);
+  return { archivoId: id, duracion, tamano: tamano !== null && tamano >= 0 ? tamano : null };
+}
+
+/** De las versiones de una foto, la mayor que no pasa del tope (Telegram las da de menor a mayor). */
+function fotoDe(m: Record<string, unknown>): MensajeTelegram['foto'] {
+  const lista = m['photo'];
+  if (!Array.isArray(lista)) return undefined;
+  let elegida: MensajeTelegram['foto'];
+  for (const x of lista) {
+    const f = objeto(x);
+    const id = texto(f?.['file_id']);
+    if (!f || !id || !ID_ARCHIVO.test(id)) continue;
+    const tamano = entero(f['file_size']);
+    if (tamano !== null && tamano > MAX_BYTES_FOTO_TELEGRAM) continue;
+    elegida = { archivoId: id, tamano: tamano !== null && tamano >= 0 ? tamano : null };
+  }
+  return elegida;
+}
+
+/** Nota de voz o foto (con su leyenda) de un mensaje, si las trae. */
+function adjuntosDe(m: Record<string, unknown>): Partial<MensajeTelegram> {
+  const voz = vozDe(m);
+  if (voz) return { voz };
+  const foto = fotoDe(m);
+  return foto ? { foto, leyenda: texto(m['caption'])?.slice(0, 1000) ?? null } : {};
+}
 
 async function leerAcotado(r: Response, max: number): Promise<string | null> {
   if (!r.body) return '';
@@ -323,6 +379,7 @@ export class ClienteTelegram {
               nombre: nombre.slice(0, 64),
               usuario: texto(de?.['username'])?.slice(0, 64) ?? null,
               texto: texto(m['text']),
+              ...adjuntosDe(m),
             },
           });
           continue;
@@ -376,6 +433,111 @@ export class ClienteTelegram {
       ultimo = entero(r?.['message_id']);
     }
     return ultimo;
+  }
+
+  /** G4: dónde está un archivo (nota de voz o foto) y cuánto pesa, según `getFile`. */
+  async rutaArchivo(archivoId: string): Promise<{ ruta: string; tamano: number | null }> {
+    if (!ID_ARCHIVO.test(archivoId)) {
+      throw new ErrorWolf('telegram.argumento_invalido', 'Archivo no válido.', {
+        campo: 'archivo',
+      });
+    }
+    const r = objeto(await this.llamar('getFile', { file_id: archivoId }));
+    const ruta = texto(r?.['file_path']);
+    if (!ruta || !RUTA_ARCHIVO.test(ruta) || ruta.includes('..')) {
+      throw new ErrorWolf('telegram.respuesta_rara', 'La respuesta de Telegram no es válida.', {
+        estado: 200,
+      });
+    }
+    const tamano = entero(r?.['file_size']);
+    return { ruta, tamano: tamano !== null && tamano >= 0 ? tamano : null };
+  }
+
+  /**
+   * G4: descarga un archivo (como mucho `max` bytes) SOLO por HTTPS del host oficial. La URL lleva
+   * el token: nunca se escribe en ningún texto, error ni registro, y no se siguen redirecciones.
+   */
+  async descargar(ruta: string, max: number, senal?: AbortSignal): Promise<Uint8Array> {
+    if (!RUTA_ARCHIVO.test(ruta) || ruta.includes('..')) {
+      throw new ErrorWolf('telegram.argumento_invalido', 'Archivo no válido.', {
+        campo: 'archivo',
+      });
+    }
+    const ctl = new AbortController();
+    let porPlazo = false;
+    const reloj = setTimeout(
+      () => {
+        porPlazo = true;
+        ctl.abort();
+      },
+      (this.o.plazoMs ?? PLAZO_TELEGRAM_MS) * 4,
+    );
+    const cancelar = (): void => ctl.abort();
+    if (senal?.aborted) ctl.abort();
+    senal?.addEventListener('abort', cancelar, { once: true });
+    const registrar = (estado: number | null): void => {
+      try {
+        this.o.alRegistrar?.(DESCARGA_TELEGRAM, estado);
+      } catch {
+        // el registro nunca rompe la descarga
+      }
+    };
+    const fallo = (): ErrorWolf =>
+      porPlazo
+        ? new ErrorWolf('telegram.plazo', 'Telegram no respondió a tiempo.')
+        : new ErrorWolf('telegram.sin_red', 'No se pudo descargar el archivo de Telegram.');
+    try {
+      let r: Response;
+      try {
+        r = await this.fetchImpl(`https://${HOST_TELEGRAM}/file/bot${this.token}/${ruta}`, {
+          method: 'GET',
+          redirect: 'manual',
+          signal: ctl.signal,
+        });
+      } catch {
+        // El error original lleva la URL (y con ella el token): se descarta.
+        registrar(null);
+        throw fallo();
+      }
+      registrar(r.status);
+      if (!r.ok) {
+        await r.body?.cancel().catch(() => undefined);
+        throw new ErrorWolf('telegram.respuesta_rara', 'Telegram respondió con un error.', {
+          estado: r.status,
+        });
+      }
+      const largo = Number(r.headers.get('content-length') ?? '');
+      if (Number.isFinite(largo) && largo > max) {
+        await r.body?.cancel().catch(() => undefined);
+        throw new ErrorWolf('telegram.archivo_grande', 'El archivo es demasiado grande.');
+      }
+      if (!r.body) return new Uint8Array(0);
+      const lector = r.body.getReader();
+      const trozos: Uint8Array[] = [];
+      let total = 0;
+      try {
+        for (;;) {
+          let paso: { done: boolean; value?: Uint8Array };
+          try {
+            paso = await lector.read();
+          } catch {
+            throw fallo();
+          }
+          if (paso.done) break;
+          total += paso.value?.byteLength ?? 0;
+          if (total > max) {
+            throw new ErrorWolf('telegram.archivo_grande', 'El archivo es demasiado grande.');
+          }
+          if (paso.value) trozos.push(paso.value);
+        }
+      } finally {
+        await lector.cancel().catch(() => undefined);
+      }
+      return new Uint8Array(Buffer.concat(trozos));
+    } finally {
+      clearTimeout(reloj);
+      senal?.removeEventListener('abort', cancelar);
+    }
   }
 
   async responderPulsacion(id: string): Promise<void> {

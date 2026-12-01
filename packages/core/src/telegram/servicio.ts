@@ -16,10 +16,14 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Aviso } from '../avisos/avisos';
 import { TIPOS_AVISO, type TipoAviso } from '../avisos/tipos';
+import { imagenDeBytes } from '../chat/imagenes';
+import { MAX_BYTES_AUDIO, MAX_SEGUNDOS_NOTA_VOZ } from '../chat/limites';
 import { ErrorWolf, esErrorWolf } from '../errores';
+import type { ImagenChatIa } from '../ia/proveedores';
 import { enmascararSecretos } from '../patronesSecretos';
 import {
   ClienteTelegram,
+  MAX_BYTES_FOTO_TELEGRAM,
   validarTokenTelegram,
   type BotTelegram,
   type FetchTelegram,
@@ -96,6 +100,22 @@ export interface TextosTelegram extends TextosOrdenes {
   despedida: string;
   /** `{n}`: avisos que no se enviaron por el límite de frecuencia. */
   avisosOmitidos: string;
+  /** G4: `{texto}`: lo que se entendió de una nota de voz (se responde a eso). */
+  escuchado: string;
+  /** G4: no hay vía de dictado configurada o no se puede usar ahora. */
+  sinDictado: string;
+  /** G4: el dictado es local (whisper.cpp) y no entiende las notas de voz de Telegram (Opus). */
+  dictadoSoloNube: string;
+  /** G4: `{segundos}`: la nota de voz es demasiado larga o pesada. */
+  notaLarga: string;
+  /** G4: no se entendió nada en la nota de voz. */
+  audioVacio: string;
+  /** G4: el modelo elegido no acepta imágenes. */
+  sinVision: string;
+  /** G4: la foto no se pudo usar (demasiado grande o de un tipo que no es imagen). */
+  fotoInvalida: string;
+  /** G4: la pregunta que se hace con una foto sin texto. */
+  preguntaFoto: string;
 }
 
 /** Lo que el asistente (Zen-Pas) devuelve; coincide con `ResultadoLobo`. */
@@ -130,8 +150,19 @@ export interface DepsServicioTelegram {
    */
   preguntar(
     pregunta: string,
-    o: { proveedorId: string | null; confirmadoNube: boolean; senal: AbortSignal },
+    o: {
+      proveedorId: string | null;
+      confirmadoNube: boolean;
+      senal: AbortSignal;
+      /** G4: la foto del mensaje (solo con un modelo con visión). */
+      imagenes?: ImagenChatIa[];
+    },
   ): Promise<RespuestaAsistenteTelegram>;
+  /**
+   * G4: transcribe una nota de voz (OGG) con la vía de dictado configurada. Sin ella, las notas de
+   * voz se responden con el motivo.
+   */
+  transcribir?(audio: Uint8Array, senal: AbortSignal): Promise<string>;
   /** El texto de un aviso en el idioma de la persona. */
   textoAviso(a: Aviso): TextoAvisoTelegram;
   fetch?: FetchTelegram;
@@ -739,11 +770,12 @@ export class ServicioTelegram {
     if (m.chatTipo !== 'private') return this.ignorar();
     if (this.esDelChatAprobado(m.chatId, m.deId)) {
       if (!this.cabeMensaje()) return this.ignorar();
+      // De una nota de voz o una foto solo se anota qué era: nunca su contenido.
       this.registrar(
         'recibido',
         esOrden(m.texto) ? 'comando' : 'pregunta',
         m.chatId,
-        m.texto ?? '',
+        m.texto ?? (m.voz ? '(voz)' : m.foto ? `(foto) ${m.leyenda ?? ''}`.trim() : ''),
       );
       await this.manejarMensaje(m);
       return;
@@ -817,6 +849,8 @@ export class ServicioTelegram {
   protected async manejarMensaje(m: MensajeTelegram): Promise<void> {
     const texto = m.texto;
     if (texto === null) {
+      if (m.voz) return this.alNotaDeVoz(m, m.voz);
+      if (m.foto) return this.alFoto(m, m.foto);
       await this.enviarAlChat(this.d.textos().soloTexto, 'respuesta');
       return;
     }
@@ -843,15 +877,143 @@ export class ServicioTelegram {
     this.preguntarAlAsistente(m.chatId, texto, this.config.nubeAceptada);
   }
 
-  /** Lanza la pregunta en segundo plano: el sondeo sigue y puede recibir un «Sí» o un «No». */
-  private preguntarAlAsistente(chatId: number, texto: string, nubeAceptada: boolean): void {
+  /** Lanza un trabajo en segundo plano: el sondeo sigue y puede recibir un «Sí» o un «No». */
+  private enSegundoPlano(f: (senal: AbortSignal) => Promise<void>): void {
     const ctl = new AbortController();
     this.preguntaEnCurso = ctl;
-    const tarea = this.responderPregunta(chatId, texto, nubeAceptada, ctl.signal).finally(() => {
+    const tarea = f(ctl.signal).finally(() => {
       if (this.preguntaEnCurso === ctl) this.preguntaEnCurso = null;
       this.tareas.delete(tarea);
     });
     this.tareas.add(tarea);
+  }
+
+  /** Lanza la pregunta en segundo plano: el sondeo sigue y puede recibir un «Sí» o un «No». */
+  private preguntarAlAsistente(
+    chatId: number,
+    texto: string,
+    nubeAceptada: boolean,
+    imagenes?: ImagenChatIa[],
+  ): void {
+    this.enSegundoPlano((senal) =>
+      this.responderPregunta(chatId, texto, nubeAceptada, senal, imagenes),
+    );
+  }
+
+  /**
+   * G4: una nota de voz del chat aprobado. Con topes de duración y tamaño, se descarga del host
+   * oficial, se transcribe con la vía de dictado y se responde a lo entendido. El audio no se
+   * guarda ni se anota: solo que llegó una nota de voz.
+   */
+  private async alNotaDeVoz(
+    m: MensajeTelegram,
+    voz: NonNullable<MensajeTelegram['voz']>,
+  ): Promise<void> {
+    const t = this.d.textos();
+    if (this.preguntaEnCurso) {
+      await this.enviarAlChat(t.ocupado, 'respuesta');
+      return;
+    }
+    if (voz.duracion > MAX_SEGUNDOS_NOTA_VOZ || (voz.tamano ?? 0) > MAX_BYTES_AUDIO) {
+      await this.enviarAlChat(
+        t.notaLarga.split('{segundos}').join(String(MAX_SEGUNDOS_NOTA_VOZ)),
+        'respuesta',
+      );
+      return;
+    }
+    const transcribir = this.d.transcribir;
+    if (!transcribir) {
+      await this.enviarAlChat(t.sinDictado, 'respuesta');
+      return;
+    }
+    const chatId = m.chatId;
+    const nube = this.config.nubeAceptada;
+    this.enSegundoPlano(async (senal) => {
+      let texto: string;
+      try {
+        const cliente = this.cliente;
+        if (!cliente) return;
+        const archivo = await cliente.rutaArchivo(voz.archivoId);
+        if ((archivo.tamano ?? 0) > MAX_BYTES_AUDIO)
+          throw new ErrorWolf('telegram.archivo_grande', '');
+        const audio = await cliente.descargar(archivo.ruta, MAX_BYTES_AUDIO, senal);
+        texto = (await transcribir(audio, senal)).trim();
+      } catch (e) {
+        if (senal.aborted || this.config.chat?.id !== chatId) return;
+        const codigo = esErrorWolf(e) ? e.codigo : '';
+        const salida =
+          codigo === 'voz.formato_local'
+            ? t.dictadoSoloNube
+            : codigo === 'voz.sin_texto'
+              ? t.audioVacio
+              : codigo === 'telegram.archivo_grande' || codigo === 'voz.audio_largo'
+                ? t.notaLarga.split('{segundos}').join(String(MAX_SEGUNDOS_NOTA_VOZ))
+                : codigo.startsWith('telegram.')
+                  ? t.errorPregunta
+                  : t.sinDictado;
+        await this.enviarAlChat(salida, 'respuesta');
+        return;
+      }
+      if (senal.aborted || this.config.chat?.id !== chatId) return;
+      if (texto === '') {
+        await this.enviarAlChat(t.audioVacio, 'respuesta');
+        return;
+      }
+      await this.enviarAlChat(
+        textoParaMensaje(t.escuchado.split('{texto}').join(texto.slice(0, 1000))),
+        'respuesta',
+      );
+      await this.responderPregunta(chatId, texto, nube, senal);
+    });
+  }
+
+  /**
+   * G4: una foto del chat aprobado. Se descarga (con tope) del host oficial, se comprueba que sea
+   * una imagen de verdad (por su firma) y va a Zen-Pas junto a su leyenda; sin un modelo con visión
+   * se responde el motivo. La foto no se guarda ni se anota.
+   */
+  private async alFoto(
+    m: MensajeTelegram,
+    foto: NonNullable<MensajeTelegram['foto']>,
+  ): Promise<void> {
+    const t = this.d.textos();
+    if (this.preguntaEnCurso) {
+      await this.enviarAlChat(t.ocupado, 'respuesta');
+      return;
+    }
+    if ((foto.tamano ?? 0) > MAX_BYTES_FOTO_TELEGRAM) {
+      await this.enviarAlChat(t.fotoInvalida, 'respuesta');
+      return;
+    }
+    const chatId = m.chatId;
+    const nube = this.config.nubeAceptada;
+    const pregunta = (m.leyenda ?? '').trim() || t.preguntaFoto;
+    this.enSegundoPlano(async (senal) => {
+      let imagen: ImagenChatIa;
+      try {
+        const cliente = this.cliente;
+        if (!cliente) return;
+        const archivo = await cliente.rutaArchivo(foto.archivoId);
+        if ((archivo.tamano ?? 0) > MAX_BYTES_FOTO_TELEGRAM) {
+          throw new ErrorWolf('telegram.archivo_grande', '');
+        }
+        imagen = imagenDeBytes(
+          await cliente.descargar(archivo.ruta, MAX_BYTES_FOTO_TELEGRAM, senal),
+        );
+      } catch (e) {
+        if (senal.aborted || this.config.chat?.id !== chatId) return;
+        const codigo = esErrorWolf(e) ? e.codigo : '';
+        await this.enviarAlChat(
+          codigo === 'telegram.archivo_grande' || codigo === 'chat.imagen_invalida'
+            ? t.fotoInvalida
+            : t.errorPregunta,
+          'respuesta',
+        );
+        return;
+      }
+      if (senal.aborted || this.config.chat?.id !== chatId) return;
+      await this.responderPregunta(chatId, pregunta, nube, senal, [imagen]);
+    });
   }
 
   private async responderPregunta(
@@ -859,6 +1021,7 @@ export class ServicioTelegram {
     texto: string,
     nubeAceptada: boolean,
     senal: AbortSignal,
+    imagenes?: ImagenChatIa[],
   ): Promise<void> {
     const t = this.d.textos();
     try {
@@ -866,6 +1029,7 @@ export class ServicioTelegram {
         proveedorId: this.config.proveedorIa,
         confirmadoNube: nubeAceptada,
         senal,
+        ...(imagenes?.length ? { imagenes } : {}),
       });
       if (senal.aborted || this.config.chat?.id !== chatId) return;
       let salida: string;
@@ -893,13 +1057,19 @@ export class ServicioTelegram {
           this.config.nubeAceptada = true;
           await this.guardarConfig();
           await this.notificar();
-          this.preguntarAlAsistente(chatId, texto, true);
+          this.preguntarAlAsistente(chatId, texto, true, imagenes);
         });
         return;
       }
       // Sin el mensaje del error: puede traer rutas, direcciones o restos de la respuesta.
       await this.enviarAlChat(
-        codigo === 'lobo.datos_sensibles' ? t.datosSensibles : t.errorPregunta,
+        codigo === 'lobo.datos_sensibles'
+          ? t.datosSensibles
+          : codigo === 'chat.sin_vision'
+            ? t.sinVision
+            : codigo === 'chat.imagen_invalida'
+              ? t.fotoInvalida
+              : t.errorPregunta,
         'respuesta',
       );
     }

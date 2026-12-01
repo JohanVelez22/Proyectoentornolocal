@@ -31,6 +31,8 @@ export class TelegramFalso {
   fallos: (Response | Error)[] = [];
   /** Si es true, `sendMessage` falla como una caída de red. */
   fallarEnvios = false;
+  /** G4: archivos que sirven `getFile` y la descarga (id → ruta y bytes). */
+  readonly archivos = new Map<string, { ruta: string; bytes: Uint8Array; tamano?: number }>();
   /** Respuesta de `getMe`. */
   getMe: Response = json({
     ok: true,
@@ -38,9 +40,30 @@ export class TelegramFalso {
   });
 
   readonly fetch: FetchTelegram = (url, init) => {
+    if (url.includes('/file/bot')) {
+      this.llamadas.push({ metodo: 'descarga', url, cuerpo: {} });
+      const ruta = url.split('/file/bot')[1]!.split('/').slice(1).join('/');
+      const a = [...this.archivos.values()].find((x) => x.ruta === ruta);
+      return Promise.resolve(a ? new Response(new Uint8Array(a.bytes)) : json({ ok: false }, 404));
+    }
     const metodo = url.split('/').pop() ?? '';
     const cuerpo = JSON.parse(String(init.body ?? '{}')) as Record<string, unknown>;
     this.llamadas.push({ metodo, url, cuerpo });
+    if (metodo === 'getFile') {
+      const a = this.archivos.get(String(cuerpo['file_id']));
+      return Promise.resolve(
+        a
+          ? json({
+              ok: true,
+              result: {
+                file_id: cuerpo['file_id'],
+                file_path: a.ruta,
+                file_size: a.tamano ?? a.bytes.byteLength,
+              },
+            })
+          : json({ ok: false, description: 'not found' }, 400),
+      );
+    }
     if (metodo === 'getMe') return Promise.resolve(this.getMe.clone());
     if (metodo === 'getUpdates') return this.sondeo(cuerpo, init.signal ?? null);
     if (metodo === 'sendMessage') {
@@ -99,6 +122,51 @@ export class TelegramFalso {
           ...(o.usuario ? { username: o.usuario } : {}),
         },
         text: texto,
+      },
+    });
+  }
+
+  /** G4: una nota de voz (el archivo se registra en `archivos`). */
+  notaDeVoz(
+    chat: number,
+    bytes: Uint8Array,
+    o: { duracion?: number; tamano?: number; id?: string } = {},
+  ): number {
+    const id = o.id ?? `voz_${this.siguiente}_abcdefghij`;
+    this.archivos.set(id, {
+      ruta: `voice/file_${this.siguiente}.oga`,
+      bytes,
+      ...(o.tamano ? { tamano: o.tamano } : {}),
+    });
+    return this.meter({
+      message: {
+        message_id: this.mensajeId++,
+        chat: { id: chat, type: 'private' },
+        from: { id: chat, first_name: 'Ana' },
+        voice: {
+          file_id: id,
+          duration: o.duracion ?? 3,
+          mime_type: 'audio/ogg',
+          file_size: o.tamano ?? bytes.byteLength,
+        },
+      },
+    });
+  }
+
+  /** G4: una foto con su leyenda (Telegram da varias versiones, de menor a mayor). */
+  foto(chat: number, bytes: Uint8Array, leyenda?: string): number {
+    const id = `foto_${this.siguiente}_abcdefghij`;
+    this.archivos.set(id, { ruta: `photos/file_${this.siguiente}.jpg`, bytes });
+    return this.meter({
+      message: {
+        message_id: this.mensajeId++,
+        chat: { id: chat, type: 'private' },
+        from: { id: chat, first_name: 'Ana' },
+        photo: [
+          { file_id: `mini_${this.siguiente}_abcdefghij`, width: 90, height: 90, file_size: 900 },
+          { file_id: id, width: 1280, height: 960, file_size: bytes.byteLength },
+        ],
+        ...(leyenda ? { caption: leyenda } : {}),
       },
     });
   }

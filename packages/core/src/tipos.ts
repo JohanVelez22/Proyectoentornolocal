@@ -4,6 +4,7 @@ import { TIPOS_AVISO, type TipoAviso } from './avisos/tipos';
 import { ID_PROVEEDOR_SMTP, ListaProveedoresSmtpSchema } from './correo/proveedores';
 import { TunelSitioSchema } from './tuneles/proveedor';
 import { ConfigIaSchema } from './ia/proveedores';
+import { ConfigDictadoSchema } from './voz/config';
 import { IDS_EDITOR, IDS_TERMINAL } from './plataforma/tipos';
 
 export const TIPOS_SITIO = [
@@ -1010,6 +1011,8 @@ export const ConfigSchema = z.object({
    * aquí: viven cifradas en etc/secretos/ y solo las lee el proceso principal.
    */
   ia: ConfigIaSchema,
+  /** Dictado por voz (G4): la vía (whisper.cpp local o un proveedor), su modelo y el idioma. */
+  voz: ConfigDictadoSchema.catch(() => ConfigDictadoSchema.parse({})),
   /** Workspaces de arranque (D28): conjuntos con nombre de instancias, servicios y procesos. */
   workspaces: ListaWorkspacesSchema,
   /** Preferencias de la interfaz (tema, idioma, acento, asistente de primer uso). */

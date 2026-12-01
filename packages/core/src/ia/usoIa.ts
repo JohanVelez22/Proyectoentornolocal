@@ -77,6 +77,9 @@ function limpio(t: string): string {
   return t === '' || enmascararSecretos(t) !== t ? '?' : t;
 }
 
+/** Lo mismo para quien anota a mano (la transcripción, G4). */
+export const nombreParaUsoIa = limpio;
+
 export interface InfoClienteUso {
   proveedor: string;
   local: boolean;

@@ -43,10 +43,20 @@ export {
   vidaRestanteEstimada,
 } from './discos/puntuacion';
 export {
+  LADO_MAX_IMAGEN,
+  MAX_BYTES_ARCHIVO_IMAGEN,
+  MAX_BYTES_AUDIO,
   MAX_BYTES_IMAGEN,
   MAX_IMAGENES_CHAT,
+  MAX_SEGUNDOS_DICTADO,
+  MAX_SEGUNDOS_NOTA_VOZ,
   MAX_TEXTO_CHAT,
+  TIPOS_IMAGEN_ADJUNTAR,
   TIPOS_IMAGEN_CHAT,
+  medidasReducidas,
+  tipoImagenPorFirma,
+  type TipoImagenAdjuntar,
+  type TipoImagenChat,
 } from './chat/limites';
 export { ancla as anclaManual, buscarSecciones, trocearManual } from './lobo/manual';
 export {

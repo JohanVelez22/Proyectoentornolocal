@@ -30,11 +30,11 @@ import {
 } from '../ia/proveedores';
 import { elegirModeloLocal, NOMBRES_IDIOMA_IA } from '../lobo/asistente';
 import type { EstadoLocales, LocalDetectado } from '../lobo/localesIa';
-import { MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT, TIPOS_IMAGEN_CHAT } from './limites';
+import { MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT } from './limites';
+import { validarImagenes } from './imagenes';
 import { AlmacenChat, type Conversacion, type ResumenConversacion } from './almacen';
 import { buscarSecretos, quitarSecretos, type HallazgoSecreto } from './guardia';
 
-const MAX_BYTES_IMAGENES_TOTAL = 15 * 1024 * 1024;
 /** Lo que se reenvía de la conversación anterior (caracteres): lo más viejo se descarta primero. */
 export const MAX_CONTEXTO_CHAT = 120_000;
 export { MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT };
@@ -142,6 +142,11 @@ export interface DepsServicioChat {
   ia: Pick<GestorIa, 'proveedores' | 'combos' | 'cadenaDeCombo' | 'registrarMuestra'> &
     Partial<Pick<GestorIa, 'opcionesUso'>>;
   detectarLocales(): Promise<EstadoLocales | null>;
+  /**
+   * G4: visión de los modelos de Ollama según su ficha (`/api/show` → `capabilities`). Lo que no
+   * aparece (sin ficha, Ollama apagado) se estima por el nombre.
+   */
+  visionLocales?(modelos: readonly string[]): Promise<Record<string, boolean>>;
   fetch?: FetchIa;
   /** Reloj monotónico en ms (por omisión `performance.now`). */
   ahora?: () => number;
@@ -172,57 +177,6 @@ function instruccion(idioma: string): string {
     'Nunca pidas contraseñas, claves ni tokens.',
     `Responde en ${lengua} (salvo que la persona use otro idioma) y en Markdown simple, sin HTML.`,
   ].join('\n');
-}
-
-/** Firma de los bytes de cada tipo de imagen admitido. */
-function firmaValida(tipo: string, b: Buffer): boolean {
-  if (tipo === 'image/png') {
-    return (
-      b.length > 8 &&
-      b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
-    );
-  }
-  if (tipo === 'image/jpeg') return b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
-  if (tipo === 'image/webp') {
-    return (
-      b.length > 12 &&
-      b.toString('latin1', 0, 4) === 'RIFF' &&
-      b.toString('latin1', 8, 12) === 'WEBP'
-    );
-  }
-  return false;
-}
-
-/** Imágenes de la petición ya comprobadas: tipo de la lista, base64 limpio, firma y tamaños. */
-function validarImagenes(v: unknown): ImagenChatIa[] {
-  if (v === undefined || v === null) return [];
-  if (!Array.isArray(v)) throw argumento('imagenes');
-  if (v.length > MAX_IMAGENES_CHAT) {
-    throw new ErrorWolf('chat.demasiadas_imagenes', 'Hay demasiadas imágenes en el mensaje.', {
-      maximo: MAX_IMAGENES_CHAT,
-    });
-  }
-  const malas = (): ErrorWolf => new ErrorWolf('chat.imagen_invalida', 'La imagen no es válida.');
-  let total = 0;
-  return v.map((x) => {
-    const i = x as Partial<ImagenChatIa> | null;
-    if (
-      !i ||
-      typeof i.tipo !== 'string' ||
-      !(TIPOS_IMAGEN_CHAT as readonly string[]).includes(i.tipo) ||
-      typeof i.base64 !== 'string' ||
-      i.base64 === '' ||
-      i.base64.length > Math.ceil((MAX_BYTES_IMAGEN * 4) / 3) + 8 ||
-      !/^[A-Za-z0-9+/]+={0,2}$/.test(i.base64)
-    ) {
-      throw malas();
-    }
-    const bytes = Buffer.from(i.base64, 'base64');
-    total += bytes.length;
-    if (bytes.length > MAX_BYTES_IMAGEN || total > MAX_BYTES_IMAGENES_TOTAL) throw malas();
-    if (!firmaValida(i.tipo, bytes)) throw malas();
-    return { tipo: i.tipo as ImagenChatIa['tipo'], base64: i.base64 };
-  });
 }
 
 /** Lo guardado a lo que se envía: turnos alternados, sin vacíos, empezando por la persona y acotado. */
@@ -277,12 +231,38 @@ export class ServicioChat {
 
   // ---- Lectura ----
 
+  /** Visión de los modelos de Ollama según su ficha (vacío si no hay a quién preguntar). */
+  private async visionOllama(locales: readonly LocalDetectado[]): Promise<Record<string, boolean>> {
+    const nombres = locales.filter((l) => l.motor === 'ollama').map((l) => l.modelo);
+    if (nombres.length === 0 || !this.d.visionLocales) return {};
+    return this.d.visionLocales(nombres).catch(() => ({}));
+  }
+
+  /** ¿Todos los modelos de la cadena aceptan imágenes? (Ollama local por su ficha; el resto por nombre.) */
+  private async todosConVision(intentos: readonly Intento[]): Promise<boolean> {
+    for (const i of intentos) {
+      const deOllama = i.local && i.proveedor.id === 'ollama-local';
+      const ficha = deOllama
+        ? (
+            await this.visionOllama([
+              { motor: 'ollama', puerto: 0, modelo: i.modelo, embedding: false },
+            ])
+          )[i.modelo]
+        : undefined;
+      if (!(ficha ?? tieneVision(i.modelo))) return false;
+    }
+    return true;
+  }
+
   /** Lo que se puede elegir (sin claves): modelos locales, proveedores y combos. */
   async estado(): Promise<EstadoChat> {
     const det = await this.d.detectarLocales().catch(() => null);
-    const locales = (det?.locales ?? [])
-      .filter((l) => !l.embedding)
-      .map((l) => ({ ...l, vision: tieneVision(l.modelo) }));
+    const paraChat = (det?.locales ?? []).filter((l) => !l.embedding);
+    const fichas = await this.visionOllama(paraChat);
+    const locales = paraChat.map((l) => ({
+      ...l,
+      vision: (l.motor === 'ollama' ? fichas[l.modelo] : undefined) ?? tieneVision(l.modelo),
+    }));
     const auto = this.autoLocal(det);
     const todos = await this.d.ia.proveedores();
     const combos = await this.d.ia.combos();
@@ -588,7 +568,7 @@ export class ServicioChat {
     try {
       const { intentos, combo } = await this.resolver(pet.seleccion, o.clave);
       await this.exigirNube(intentos);
-      if (imagenes.length > 0 && !intentos.every((i) => tieneVision(i.modelo))) {
+      if (imagenes.length > 0 && !(await this.todosConVision(intentos))) {
         throw new ErrorWolf('chat.sin_vision', 'Este modelo no admite imágenes.');
       }
 
