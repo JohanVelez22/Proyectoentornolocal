@@ -70,7 +70,7 @@ describe('validación del destino S3', () => {
       'https://s3.eu-west-1.amazonaws.com',
     );
     expect(validarEndpoint('http://127.0.0.1:9000')).toBe('http://127.0.0.1:9000');
-    expect(validarEndpoint('http://localhost:9000/')).toBe('http://localhost:9000');
+    expect(validarEndpoint('http://[::1]:9000/')).toBe('http://[::1]:9000');
     const codigo = (f: () => unknown): string => {
       try {
         f();
@@ -81,6 +81,31 @@ describe('validación del destino S3', () => {
     };
     expect(codigo(() => validarEndpoint('http://s3.example.com'))).toBe('copias.s3_sin_https');
     expect(codigo(() => validarEndpoint('http://192.168.1.5:9000'))).toBe('copias.s3_sin_https');
+    // localhost pasa por el archivo hosts: sin HTTPS solo valen las IP de bucle local.
+    expect(codigo(() => validarEndpoint('http://localhost:9000'))).toBe('copias.s3_sin_https');
+    // Sin HTTPS, el estilo de host virtual (bucket.127.0.0.1) iría al DNS: se rechaza.
+    const local = { endpoint: 'http://127.0.0.1:9000', region: 'eu-1', bucket: 'b1b' };
+    expect(validarDestinoS3({ ...local, estiloRuta: true }).estiloRuta).toBe(true);
+    expect(codigo(() => validarDestinoS3({ ...local, estiloRuta: false }))).toBe(
+      'copias.s3_invalido',
+    );
+    expect(
+      codigo(
+        () =>
+          new ClienteS3(
+            { tipo: 's3', ...local, prefijo: '', estiloRuta: false },
+            { clave: 'CLAVE1234', secreta: 'secreta1234' },
+          ),
+      ),
+    ).toBe('copias.s3_invalido');
+    expect(
+      validarDestinoS3({
+        endpoint: 'https://s3.example.com',
+        region: 'eu-1',
+        bucket: 'b1b',
+        estiloRuta: false,
+      }).estiloRuta,
+    ).toBe(false);
     expect(codigo(() => validarEndpoint('https://clave:secreta@s3.example.com'))).toBe(
       'copias.s3_invalido',
     );

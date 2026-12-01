@@ -294,7 +294,7 @@ export const idExtra: TextosParciales = {
         'Basis data memakai mesin yang berbeda dari instans {instancia}.',
       'copias.s3_invalido': 'Kolom “{campo}” penyimpanan S3 tidak valid.',
       'copias.s3_sin_https':
-        'Endpoint S3 harus memakai HTTPS (hanya 127.0.0.1 atau localhost yang dikecualikan).',
+        'Endpoint S3 harus memakai HTTPS (hanya 127.0.0.1 atau [::1] yang dikecualikan).',
       'copias.s3_sin_claves': 'Kunci akses atau kunci rahasia S3 belum ada.',
       'copias.s3_credenciales': 'Penyimpanan menolak kunci akses.',
       'copias.s3_no_existe': 'Bucket tidak ada di penyimpanan itu.',

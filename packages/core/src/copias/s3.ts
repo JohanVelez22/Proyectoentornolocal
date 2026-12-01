@@ -19,7 +19,11 @@ export interface CredencialesS3 {
   secreta: string;
 }
 
-const HOSTS_LOCALES = new Set(['127.0.0.1', 'localhost', '[::1]']);
+/**
+ * Sin HTTPS solo se admiten las IP literales de bucle local: ni `localhost` (pasa por el archivo
+ * hosts) ni un nombre que lleve delante el bucket (`bucket.127.0.0.1` va al DNS).
+ */
+const HOSTS_LOCALES = new Set(['127.0.0.1', '[::1]']);
 export const REGION_VALIDA = /^[a-z0-9-]{1,40}$/;
 export const BUCKET_VALIDO = /^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/;
 /** Caracteres seguros en una clave de S3 (los demás obligan a codificar de formas distintas). */
@@ -30,7 +34,7 @@ const CLAVE_VALIDA = /^[\x21-\x7e]{8,256}$/;
 const invalido = (campo: string): ErrorWolf =>
   new ErrorWolf('copias.s3_invalido', `El dato «${campo}» de S3 no es válido.`, { campo });
 
-/** Valida y normaliza el endpoint: `https://host[:puerto]` o `http://127.0.0.1|localhost[:puerto]`. */
+/** Valida y normaliza el endpoint: `https://host[:puerto]` o `http://127.0.0.1|[::1][:puerto]`. */
 export function validarEndpoint(v: unknown): string {
   if (typeof v !== 'string' || v.length === 0 || v.length > 300) throw invalido('endpoint');
   let u: URL;
@@ -66,14 +70,22 @@ export function validarDestinoS3(o: unknown): DestinoS3 {
   const bucket = typeof x.bucket === 'string' ? x.bucket.trim() : '';
   if (!REGION_VALIDA.test(region)) throw invalido('region');
   if (!BUCKET_VALIDO.test(bucket) || bucket.includes('..')) throw invalido('bucket');
+  const endpoint = validarEndpoint(x.endpoint);
+  const estiloRuta = x.estiloRuta !== false;
+  exigirRutaSinHttps(endpoint, estiloRuta);
   return {
     tipo: 's3',
-    endpoint: validarEndpoint(x.endpoint),
+    endpoint,
     region,
     bucket,
     prefijo: validarPrefijo(x.prefijo ?? ''),
-    estiloRuta: x.estiloRuta !== false,
+    estiloRuta,
   };
+}
+
+/** Sin HTTPS (bucle local) solo vale el estilo de ruta: `bucket.127.0.0.1` saldría al DNS. */
+function exigirRutaSinHttps(endpoint: string, estiloRuta: boolean): void {
+  if (endpoint.startsWith('http:') && !estiloRuta) throw invalido('estiloRuta');
 }
 
 export function validarCredencial(v: unknown, campo: 'clave' | 'secreta'): string {
@@ -206,6 +218,7 @@ export class ClienteS3 {
     private readonly o: OpcionesClienteS3 = {},
   ) {
     this.url = new URL(validarEndpoint(destino.endpoint));
+    exigirRutaSinHttps(this.url.protocol === 'http:' ? 'http:' : 'https:', destino.estiloRuta);
   }
 
   private ahora(): Date {

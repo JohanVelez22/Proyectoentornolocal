@@ -309,7 +309,7 @@ export const plExtra: TextosParciales = {
       'copias.instancia_incompatible': 'Baza używa innego silnika niż instancja {instancia}.',
       'copias.s3_invalido': 'Pole „{campo}” magazynu S3 jest nieprawidłowe.',
       'copias.s3_sin_https':
-        'Endpoint S3 musi używać HTTPS (wyjątek tylko dla 127.0.0.1 lub localhost).',
+        'Endpoint S3 musi używać HTTPS (wyjątek tylko dla 127.0.0.1 lub [::1]).',
       'copias.s3_sin_claves': 'Brakuje klucza dostępu lub klucza tajnego S3.',
       'copias.s3_credenciales': 'Magazyn odrzucił klucze dostępu.',
       'copias.s3_no_existe': 'Taki kubeł nie istnieje w tym magazynie.',

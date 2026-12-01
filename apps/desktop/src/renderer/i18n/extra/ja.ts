@@ -297,7 +297,7 @@ export const jaExtra: TextosParciales = {
         'データベースのエンジンがインスタンス {instancia} と異なります。',
       'copias.s3_invalido': 'S3 ストレージの「{campo}」が無効です。',
       'copias.s3_sin_https':
-        'S3 のエンドポイントは HTTPS を使う必要があります (127.0.0.1 と localhost のみ例外)。',
+        'S3 のエンドポイントは HTTPS を使う必要があります (127.0.0.1 と [::1] のみ例外)。',
       'copias.s3_sin_claves': 'S3 のアクセスキーまたはシークレットキーがありません。',
       'copias.s3_credenciales': 'ストレージがアクセスキーを拒否しました。',
       'copias.s3_no_existe': 'そのストレージにバケットが存在しません。',

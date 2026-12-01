@@ -314,7 +314,7 @@ export const deExtra: TextosParciales = {
         'Die Datenbank gehört zu einer anderen Engine als die Instanz {instancia}.',
       'copias.s3_invalido': 'Das Feld „{campo}“ des S3-Speichers ist ungültig.',
       'copias.s3_sin_https':
-        'Der S3-Endpoint muss HTTPS verwenden (nur 127.0.0.1 oder localhost dürfen ohne).',
+        'Der S3-Endpoint muss HTTPS verwenden (nur 127.0.0.1 oder [::1] dürfen ohne).',
       'copias.s3_sin_claves': 'Zugriffsschlüssel oder geheimer Schlüssel für S3 fehlen.',
       'copias.s3_credenciales': 'Der Speicher hat die Zugriffsschlüssel abgelehnt.',
       'copias.s3_no_existe': 'Der Bucket existiert in diesem Speicher nicht.',

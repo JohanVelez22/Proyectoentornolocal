@@ -900,7 +900,7 @@ export const pt: Textos = {
       'copias.instancia_incompatible': 'A base é de outro motor que a instância {instancia}.',
       'copias.s3_invalido': 'O dado «{campo}» do armazenamento S3 não é válido.',
       'copias.s3_sin_https':
-        'O endpoint S3 deve usar HTTPS (só 127.0.0.1 ou localhost podem ir sem ele).',
+        'O endpoint S3 deve usar HTTPS (só 127.0.0.1 ou [::1] podem ir sem ele).',
       'copias.s3_sin_claves': 'Falta a chave de acesso ou a chave secreta do S3.',
       'copias.s3_credenciales': 'O armazenamento recusou as chaves de acesso.',
       'copias.s3_no_existe': 'O bucket não existe nesse armazenamento.',

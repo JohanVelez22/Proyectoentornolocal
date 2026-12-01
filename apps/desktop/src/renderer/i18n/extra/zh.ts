@@ -241,7 +241,7 @@ export const zhExtra: TextosParciales = {
       'copias.instancia_apagada': '请启动 WolfCore Dev 实例 {instancia} 以使用其数据库。',
       'copias.instancia_incompatible': '该数据库的引擎与实例 {instancia} 不同。',
       'copias.s3_invalido': 'S3 存储的“{campo}”无效。',
-      'copias.s3_sin_https': 'S3 端点必须使用 HTTPS（仅 127.0.0.1 或 localhost 例外）。',
+      'copias.s3_sin_https': 'S3 端点必须使用 HTTPS（仅 127.0.0.1 或 [::1] 例外）。',
       'copias.s3_sin_claves': '缺少 S3 访问密钥或私密密钥。',
       'copias.s3_credenciales': '存储拒绝了访问密钥。',
       'copias.s3_no_existe': '该存储中不存在此存储桶。',

@@ -288,7 +288,7 @@ export const trExtra: TextosParciales = {
         'Veritabanı, {instancia} örneğinden farklı bir motor kullanıyor.',
       'copias.s3_invalido': 'S3 depolamanın “{campo}” alanı geçerli değil.',
       'copias.s3_sin_https':
-        'S3 uç noktası HTTPS kullanmalıdır (yalnızca 127.0.0.1 veya localhost hariç).',
+        'S3 uç noktası HTTPS kullanmalıdır (yalnızca 127.0.0.1 veya [::1] hariç).',
       'copias.s3_sin_claves': 'S3 erişim anahtarı veya gizli anahtar eksik.',
       'copias.s3_credenciales': 'Depolama erişim anahtarlarını reddetti.',
       'copias.s3_no_existe': 'Bu depolamada kova yok.',

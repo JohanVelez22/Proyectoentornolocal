@@ -300,7 +300,7 @@ export const ruExtra: TextosParciales = {
         'База относится к другому движку, чем экземпляр {instancia}.',
       'copias.s3_invalido': 'Поле «{campo}» хранилища S3 недействительно.',
       'copias.s3_sin_https':
-        'Endpoint S3 должен использовать HTTPS (без него можно только 127.0.0.1 или localhost).',
+        'Endpoint S3 должен использовать HTTPS (без него можно только 127.0.0.1 или [::1]).',
       'copias.s3_sin_claves': 'Не указан ключ доступа или секретный ключ S3.',
       'copias.s3_credenciales': 'Хранилище отклонило ключи доступа.',
       'copias.s3_no_existe': 'Такого бакета в хранилище нет.',

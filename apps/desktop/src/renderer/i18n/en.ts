@@ -888,7 +888,7 @@ export const en: Textos = {
         'The database uses a different engine than instance {instancia}.',
       'copias.s3_invalido': 'The S3 storage field “{campo}” is not valid.',
       'copias.s3_sin_https':
-        'The S3 endpoint must use HTTPS (only 127.0.0.1 or localhost can skip it).',
+        'The S3 endpoint must use HTTPS (only 127.0.0.1 or [::1] can skip it).',
       'copias.s3_sin_claves': 'The S3 access key or secret key is missing.',
       'copias.s3_credenciales': 'The storage rejected the access keys.',
       'copias.s3_no_existe': 'The bucket does not exist in that storage.',

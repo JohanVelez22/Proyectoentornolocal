@@ -284,8 +284,7 @@ export const koExtra: TextosParciales = {
         '데이터베이스를 사용하려면 WolfCore Dev 인스턴스 {instancia}를 시작하세요.',
       'copias.instancia_incompatible': '데이터베이스의 엔진이 인스턴스 {instancia}와 다릅니다.',
       'copias.s3_invalido': 'S3 저장소의 “{campo}” 값이 올바르지 않습니다.',
-      'copias.s3_sin_https':
-        'S3 엔드포인트는 HTTPS를 사용해야 합니다(127.0.0.1과 localhost만 예외).',
+      'copias.s3_sin_https': 'S3 엔드포인트는 HTTPS를 사용해야 합니다(127.0.0.1과 [::1]만 예외).',
       'copias.s3_sin_claves': 'S3 액세스 키나 비밀 키가 없습니다.',
       'copias.s3_credenciales': '저장소가 액세스 키를 거부했습니다.',
       'copias.s3_no_existe': '그 저장소에 버킷이 없습니다.',

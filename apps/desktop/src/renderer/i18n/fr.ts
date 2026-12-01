@@ -946,7 +946,7 @@ export const fr: Textos = {
         'La base utilise un autre moteur que l’instance {instancia}.',
       'copias.s3_invalido': 'Le champ « {campo} » du stockage S3 n’est pas valide.',
       'copias.s3_sin_https':
-        'L’endpoint S3 doit utiliser HTTPS (seuls 127.0.0.1 ou localhost peuvent s’en passer).',
+        'L’endpoint S3 doit utiliser HTTPS (seuls 127.0.0.1 ou [::1] peuvent s’en passer).',
       'copias.s3_sin_claves': 'Il manque la clé d’accès ou la clé secrète S3.',
       'copias.s3_credenciales': 'Le stockage a refusé les clés d’accès.',
       'copias.s3_no_existe': 'Le bucket n’existe pas dans ce stockage.',

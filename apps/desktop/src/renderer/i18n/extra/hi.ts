@@ -264,8 +264,7 @@ export const hiExtra: TextosParciales = {
         'इसके डेटाबेस का उपयोग करने के लिए WolfCore Dev इंस्टेंस {instancia} चालू करें।',
       'copias.instancia_incompatible': 'डेटाबेस का इंजन इंस्टेंस {instancia} से अलग है।',
       'copias.s3_invalido': 'S3 स्टोरेज का “{campo}” मान्य नहीं है।',
-      'copias.s3_sin_https':
-        'S3 एंडपॉइंट को HTTPS उपयोग करना होगा (केवल 127.0.0.1 या localhost को छूट है)।',
+      'copias.s3_sin_https': 'S3 एंडपॉइंट को HTTPS उपयोग करना होगा (केवल 127.0.0.1 या [::1] को छूट है)।',
       'copias.s3_sin_claves': 'S3 की एक्सेस कुंजी या गुप्त कुंजी नहीं है।',
       'copias.s3_credenciales': 'स्टोरेज ने एक्सेस कुंजियाँ अस्वीकार कर दीं।',
       'copias.s3_no_existe': 'उस स्टोरेज में यह बकेट मौजूद नहीं है।',

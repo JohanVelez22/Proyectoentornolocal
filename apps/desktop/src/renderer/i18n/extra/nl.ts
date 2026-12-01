@@ -302,7 +302,7 @@ export const nlExtra: TextosParciales = {
         'De database gebruikt een andere engine dan instantie {instancia}.',
       'copias.s3_invalido': 'Het veld ‘{campo}’ van de S3-opslag is ongeldig.',
       'copias.s3_sin_https':
-        'Het S3-endpoint moet HTTPS gebruiken (alleen 127.0.0.1 of localhost mogen zonder).',
+        'Het S3-endpoint moet HTTPS gebruiken (alleen 127.0.0.1 of [::1] mogen zonder).',
       'copias.s3_sin_claves': 'De S3-toegangssleutel of geheime sleutel ontbreekt.',
       'copias.s3_credenciales': 'De opslag heeft de toegangssleutels geweigerd.',
       'copias.s3_no_existe': 'De bucket bestaat niet in die opslag.',

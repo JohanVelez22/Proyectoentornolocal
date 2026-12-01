@@ -298,7 +298,7 @@ export const ukExtra: TextosParciales = {
       'copias.instancia_incompatible': 'База належить до іншого рушія, ніж екземпляр {instancia}.',
       'copias.s3_invalido': 'Поле «{campo}» сховища S3 недійсне.',
       'copias.s3_sin_https':
-        'Endpoint S3 має використовувати HTTPS (без нього можна лише 127.0.0.1 або localhost).',
+        'Endpoint S3 має використовувати HTTPS (без нього можна лише 127.0.0.1 або [::1]).',
       'copias.s3_sin_claves': 'Не вказано ключ доступу або секретний ключ S3.',
       'copias.s3_credenciales': 'Сховище відхилило ключі доступу.',
       'copias.s3_no_existe': 'Такого бакета у сховищі немає.',

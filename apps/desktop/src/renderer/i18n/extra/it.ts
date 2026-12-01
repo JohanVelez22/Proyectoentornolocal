@@ -301,7 +301,7 @@ export const itExtra: TextosParciales = {
         'Il database usa un motore diverso dall’istanza {instancia}.',
       'copias.s3_invalido': 'Il campo «{campo}» dello storage S3 non è valido.',
       'copias.s3_sin_https':
-        'L’endpoint S3 deve usare HTTPS (solo 127.0.0.1 o localhost possono farne a meno).',
+        'L’endpoint S3 deve usare HTTPS (solo 127.0.0.1 o [::1] possono farne a meno).',
       'copias.s3_sin_claves': 'Manca la chiave di accesso o la chiave segreta di S3.',
       'copias.s3_credenciales': 'Lo storage ha rifiutato le chiavi di accesso.',
       'copias.s3_no_existe': 'Il bucket non esiste in quello storage.',
