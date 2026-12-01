@@ -294,6 +294,8 @@ export const pl: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell działa na tym komputerze w trybie ograniczonego języka (zasady organizacji lub AppLocker): WolfCore Dev nie może otworzyć terminala. Należy otworzyć go ręcznie w folderze projektu.',
       'proyectos.no_existe': 'Projekt nie istnieje.',
+      'sitios.bajo_demanda_invalido':
+        'Nieprawidłowe uruchamianie na żądanie: minuty muszą mieścić się między 5 a 1440.',
       'sitios.subdominio_invalido':
         'Nieprawidłowa subdomena: proszę użyć liter, cyfr i łączników, bez kropek i spacji.',
       'sitios.subdominio_ocupado': '{dominio} jest już domeną witryny {sitio}.',
@@ -2109,6 +2111,28 @@ export const pl: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Certyfikat HTTPS: ${nombres}`,
     confirmar: 'Zmień hosts i zapisz',
+  },
+  bajoDemanda: {
+    etiqueta: 'Uruchamianie',
+    aMano: 'Ręcznie',
+    alAbrirResumen: 'Przy otwarciu projektu',
+    conApagado: (minutos: number) => `Przy otwarciu · zatrzymanie po ${minutos} min bezczynności`,
+    mostrar: 'Skonfiguruj',
+    ocultar: 'Ukryj',
+    alAbrir: 'Uruchamiaj przy otwarciu projektu',
+    queConPhp: (rama: string) =>
+      `Po otwarciu z WolfCore Dev (Otwórz, edytor lub terminal) uruchamiane są, jeśli są zatrzymane, jego lokalna baza danych, PHP ${rama} i Nginx.`,
+    queSinPhp:
+      'Po otwarciu z WolfCore Dev (Otwórz, edytor lub terminal) uruchamiane są, jeśli są zatrzymane, jego lokalna baza danych i Nginx.',
+    apagarTras: 'Zatrzymaj po',
+    minutos: 'Minuty bezczynności',
+    minutosSinUso: 'min bezczynności',
+    ayudaApagar:
+      'Zatrzymywane jest tylko to, co uruchomiono w ten sposób, gdy żadna witryna, która z tego korzysta, nie otrzymuje żądań w tym czasie. To, co uruchamia lub zatrzymuje Pan/Pani ręcznie, oraz usługi zewnętrzne nie są ruszane.',
+    guardar: 'Zapisz uruchamianie',
+    guardado: 'Uruchamianie projektu zapisane.',
+    encendidos: (nombres: string) => `Uruchomiono dla projektu: ${nombres}`,
+    fallo: (nombre: string) => `Nie udało się uruchomić ${nombre}`,
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug wersji',

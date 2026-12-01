@@ -804,6 +804,8 @@ describe('registrarIpc', () => {
         'sitios.xdebug',
         'sitios.subdominiosPrevia',
         'sitios.subdominios',
+        'sitios.alAbrir',
+        'sitios.bajoDemanda',
         'sitios.launchJsonVista',
         'sitios.launchJson',
         'nginx.vista',

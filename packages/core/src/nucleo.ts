@@ -272,6 +272,11 @@ import {
 import { ExtensionesPhp } from './php/extensiones';
 import { XdebugRama } from './php/xdebugRama';
 import {
+  ArranqueBajoDemanda,
+  validarBajoDemanda,
+  type ResultadoAlAbrir,
+} from './servicios/bajoDemanda';
+import {
   dominiosHostsDe,
   previaSubdominios,
   validarSubdominios,
@@ -2387,6 +2392,8 @@ export class Nucleo {
     // Recién arrancada la app (p. ej. con --iniciar-todo), primero termina el arranque automático:
     // así no se arrancan los mismos servicios y procesos dos veces a la vez.
     await this.esperarArranque();
+    // Lo que se encendió bajo demanda pasa a ser del usuario: ya no se apaga solo (G3c).
+    this.bajoDemandaServ?.liberar();
     try {
       await this.servicios.iniciarTodo();
     } catch (e) {
@@ -5583,6 +5590,59 @@ export class Nucleo {
     }));
   }
 
+  private bajoDemandaServ?: ArranqueBajoDemanda;
+
+  /**
+   * Arranque bajo demanda por proyecto (G3c): enciende al abrir lo que el proyecto necesita y
+   * está parado, y apaga SOLO eso tras sus minutos sin peticiones en el registro de acceso. Lo
+   * que el usuario detiene a mano deja de vigilarse.
+   */
+  get bajoDemanda(): ArranqueBajoDemanda {
+    if (this.bajoDemandaServ) return this.bajoDemandaServ;
+    const b = new ArranqueBajoDemanda({
+      leerSitios: () => this.sitios.listar(),
+      parados: async (s) =>
+        this.servicios.paradosParaProyecto(
+          { php: s.php, usaPhp: TIPOS_CON_PHP.includes(s.tipo) },
+          await usosDeCarpeta(s.carpeta).catch(() => []),
+        ),
+      iniciar: (id) => this.servicios.iniciar(id as IdServicio),
+      detener: (id) => this.servicios.detener(id as IdServicio),
+      encendido: (id) => this.servicios.encendido(id as IdServicio),
+      huellaAcceso: async (id) => {
+        const st = await stat(this.rutas.logs('sitios', `${id}.access.log`)).catch(() => null);
+        return st ? `${st.size}:${st.mtimeMs}` : null;
+      },
+    });
+    // Detenido a mano (o caído): deja de estar reclamado y nunca se vuelve a apagar solo.
+    this.eventos.on('servicio:estado', (e) => {
+      if (e.estado === 'apagado' || e.estado === 'error') b.liberar(e.id);
+    });
+    return (this.bajoDemandaServ = b);
+  }
+
+  /**
+   * El usuario abrió el proyecto (Abrir, editor o terminal de su tarjeta): con «Encender al
+   * abrir», enciende lo que necesita y está parado. Nunca lanza; devuelve qué encendió.
+   */
+  alAbrirProyecto(sitioId: string): Promise<ResultadoAlAbrir> {
+    return this.bajoDemanda.alAbrir(sitioId);
+  }
+
+  /** Guarda el arranque bajo demanda del sitio (`{ alAbrir, apagarTrasMin }`). */
+  async bajoDemandaSitio(sitioId: string, datos: unknown): Promise<Sitio> {
+    const b = validarBajoDemanda(datos);
+    await this.sitios.modificarConfig((c) => {
+      const s = c.sitios.find((x) => x.id === sitioId);
+      if (!s) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${sitioId}`);
+      if (b.alAbrir || b.apagarTrasMin !== null) s.bajoDemanda = b;
+      else delete s.bajoDemanda;
+    });
+    const s = await this.sitioPorId(sitioId);
+    this.eventos.emit('sitio:cambio', await this.sitios.listar());
+    return s;
+  }
+
   /** Certificado firmado por la CA local; devuelve los PEM (no escribe nada). */
   emitirCertificadoLibre(dominios: string[]): Promise<{ certPem: string; clavePem: string }> {
     return emitirCertificadoLibre(dominios, { rutas: this.rutas });
@@ -6415,6 +6475,7 @@ export class Nucleo {
         delete resto.phpIni;
         delete resto.xdebug;
         delete resto.subdominios;
+        delete resto.bajoDemanda;
         delete resto.capturaDumps;
         delete resto.vhostManual;
         delete resto.vhostDesactivado;
@@ -6512,6 +6573,8 @@ export class Nucleo {
     delete resto.xdebug;
     // Los subdominios solo cambian con `subdominiosSitio` (confirmación si tocan el archivo hosts).
     delete resto.subdominios;
+    // El arranque bajo demanda solo cambia con `bajoDemandaSitio`.
+    delete resto.bajoDemanda;
     // La captura de dumps solo cambia con capturaDumpsSitio (confirmación de la ventana).
     delete resto.capturaDumps;
     // A dónde envía correo el proyecto solo cambia con `usarCorreoEnSitio`: sin `correo` en los
@@ -6775,6 +6838,7 @@ export class Nucleo {
   async detenerTodo(): Promise<void> {
     // Si no, el arranque automático aún en curso podría encender algo después de apagarlo todo.
     await this.esperarArranque();
+    this.bajoDemandaServ?.liberar();
     const errores = await this.tuneles.cerrarTodos();
     await this.compartirServ?.detener().catch((e: unknown) => errores.push(e));
     await this.servicios.detenerTodo();
@@ -6935,6 +6999,8 @@ export class Nucleo {
     await this.inspectorServ?.cerrar().catch(() => undefined);
     // El registro de todas las consultas lleva SQL con valores: no se queda encendido (G3b).
     await this.registroSql.apagarTodo().catch(() => undefined);
+    // La vigilancia del arranque bajo demanda no sobrevive a la app (G3c).
+    this.bajoDemandaServ?.cerrar();
     // Un UAC abierto no debe sobrevivir a la app: se corta la PowerShell que lo espera.
     this.hosts.cancelarElevacion();
     if (this.temporizador) clearInterval(this.temporizador);

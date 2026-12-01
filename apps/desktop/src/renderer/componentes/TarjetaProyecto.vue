@@ -74,6 +74,7 @@ import SeccionFtpSitio from './SeccionFtpSitio.vue';
 import SeccionTareasSitio from './SeccionTareasSitio.vue';
 import SeccionPhpSitio from './SeccionPhpSitio.vue';
 import SeccionSubdominiosSitio from './SeccionSubdominiosSitio.vue';
+import SeccionBajoDemandaSitio from './SeccionBajoDemandaSitio.vue';
 import { destinoIa } from '../rutas';
 import { abiertaActual, alternarTarjeta } from '../utilidades/proyectosPlegado';
 
@@ -261,6 +262,7 @@ async function reinstalar(): Promise<void> {
 
 function abrirEditor(editor: IdEditor | null = null): void {
   if (ocupado('editor')) return;
+  void alAbrir();
   void ejecutar(
     'editor',
     async () => {
@@ -300,14 +302,44 @@ function elegirEditor(k: string | number): void {
   abrirEditor(k as IdEditor);
 }
 
+/**
+ * Arranque bajo demanda (G3c): abrir el proyecto avisa al núcleo, que con «Encender al abrir»
+ * enciende lo que necesita y está parado. Nunca impide abrir; dice qué encendió o qué falló.
+ */
+async function alAbrir(): Promise<void> {
+  const r = await api()
+    .sitios.alAbrir(props.sitio.id)
+    .catch(() => null);
+  if (!r) return;
+  if (r.encendidos.length) message.info(textos.bajoDemanda.encendidos(r.encendidos.join(', ')));
+  for (const f of r.fallos) {
+    notification.warning({
+      title: textos.bajoDemanda.fallo(f.nombre),
+      content: f.mensaje,
+      duration: 10000,
+      keepAliveOnHover: true,
+    });
+  }
+}
+
 function abrirSitio(): void {
-  void ejecutar('abrir', () => api().sistema.abrirUrl(url.value));
+  void ejecutar('abrir', async () => {
+    // El navegador espera a que Nginx y PHP estén arriba (si los enciende el arranque bajo demanda).
+    if (props.sitio.bajoDemanda?.alAbrir) await alAbrir();
+    else void alAbrir();
+    await api().sistema.abrirUrl(url.value);
+  });
 }
 function abrirSitioHttps(): void {
-  void ejecutar('abrirHttps', () => api().sistema.abrirUrl(urlSegura.value));
+  void ejecutar('abrirHttps', async () => {
+    if (props.sitio.bajoDemanda?.alAbrir) await alAbrir();
+    else void alAbrir();
+    await api().sistema.abrirUrl(urlSegura.value);
+  });
 }
 function abrirTerminal(terminal: IdTerminal | null = null): void {
   if (ocupado('terminal')) return;
+  void alAbrir();
   void ejecutar('terminal', () => api().terminal.abrir(props.sitio.id, terminal));
 }
 
@@ -752,6 +784,7 @@ function abrirCarpeta(): void {
       <SeccionPhpSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <EditorVhost :sitio="sitio" />
       <SeccionSubdominiosSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
+      <SeccionBajoDemandaSitio :sitio="sitio" />
       <section class="compartir" :aria-label="textos.tarjetaProyecto.compartir">
         <span class="compartir-titulo">{{ textos.tarjetaProyecto.compartir }}</span>
         <InterruptorTunel :sitio="sitio" />

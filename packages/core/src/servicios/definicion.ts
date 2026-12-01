@@ -1212,8 +1212,22 @@ export class ServiciosDatos {
       .map((x) => x.objetivo);
   }
 
+  /**
+   * Instancias propias que usa un proyecto según su `.env` (por motor y puerto) y que ahora están
+   * paradas: lo que el arranque bajo demanda enciende (G3c). Nunca un servicio externo.
+   */
+  async paradasDeUsos(usos: readonly UsoBase[]): Promise<ObjetivoInicio[]> {
+    return (await this.objetivosConProceso(usos, true))
+      .filter((x) => {
+        const e = this.d.supervisor.estado(x.proceso);
+        return e === 'apagado' || e === 'error';
+      })
+      .map((x) => x.objetivo);
+  }
+
   private async objetivosConProceso(
     usos: readonly UsoBase[],
+    soloUsadas = false,
   ): Promise<{ objetivo: ObjetivoInicio; proceso: string }[]> {
     const cfg = await this.d.leerConfig();
     const res: { objetivo: ObjetivoInicio; proceso: string }[] = [];
@@ -1223,7 +1237,7 @@ export class ServiciosDatos {
       for (const inst of await this.resolver(def, cfg)) {
         const usada = usos.some((u) => usoCompatible(u, def.id) && u.puerto === inst.puerto);
         const base = def.categoria === 'bd' && inst.predeterminada;
-        if (!inst.autoIniciar && !base && !usada) continue;
+        if (soloUsadas ? !usada : !inst.autoIniciar && !base && !usada) continue;
         res.push({
           objetivo: {
             ref: inst.implicita ? def.id : inst.id,

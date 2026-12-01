@@ -686,6 +686,8 @@ export const es = {
       'terminal.powershell_restringido':
         'PowerShell está en modo de lenguaje restringido en este equipo (directiva de la organización o AppLocker): WolfCore Dev no puede abrir la terminal. Ábrala usted en la carpeta del proyecto.',
       'proyectos.no_existe': 'No existe el proyecto.',
+      'sitios.bajo_demanda_invalido':
+        'Arranque bajo demanda no válido: los minutos deben estar entre 5 y 1440.',
       'sitios.subdominio_invalido':
         'Subdominio no válido: use letras, números y guiones, sin puntos ni espacios.',
       'sitios.subdominio_ocupado': '{dominio} ya es un dominio del sitio {sitio}.',
@@ -2855,6 +2857,28 @@ export const es = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Certificado HTTPS: ${nombres}`,
     confirmar: 'Cambiar hosts y guardar',
+  },
+  bajoDemanda: {
+    etiqueta: 'Arranque',
+    aMano: 'A mano',
+    alAbrirResumen: 'Al abrir el proyecto',
+    conApagado: (minutos: number) => `Al abrir · se apaga tras ${minutos} min sin uso`,
+    mostrar: 'Configurar',
+    ocultar: 'Ocultar',
+    alAbrir: 'Encender al abrir el proyecto',
+    queConPhp: (rama: string) =>
+      `Al abrirlo desde WolfCore Dev (Abrir, editor o terminal) se encienden, si están apagados, su base de datos local, PHP ${rama} y Nginx.`,
+    queSinPhp:
+      'Al abrirlo desde WolfCore Dev (Abrir, editor o terminal) se encienden, si están apagados, su base de datos local y Nginx.',
+    apagarTras: 'Apagar tras',
+    minutos: 'Minutos sin uso',
+    minutosSinUso: 'minutos sin uso',
+    ayudaApagar:
+      'Solo se apaga lo que se encendió así, cuando ningún sitio que lo usa recibe peticiones en ese tiempo. Lo que usted encienda o detenga a mano y los servicios externos no se tocan.',
+    guardar: 'Guardar arranque',
+    guardado: 'Arranque del proyecto guardado.',
+    encendidos: (nombres: string) => `Encendido para el proyecto: ${nombres}`,
+    fallo: (nombre: string) => `No se pudo encender ${nombre}`,
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug de la versión',

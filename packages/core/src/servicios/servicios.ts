@@ -435,6 +435,53 @@ export class Servicios {
     return res;
   }
 
+  /**
+   * Lo que un proyecto necesita y está parado (G3c, arranque bajo demanda), en orden de
+   * dependencias: sus bases locales (por su `.env`), el PHP de su rama y Nginx. Solo servicios
+   * propios e instalados; nunca uno externo.
+   */
+  async paradosParaProyecto(
+    sitio: { php: string | null; usaPhp: boolean },
+    usos: readonly UsoBase[],
+  ): Promise<PendienteArranque[]> {
+    const res: PendienteArranque[] = [];
+    for (const o of await this.datos.paradasDeUsos(usos)) {
+      res.push({ id: o.ref, nombre: o.nombre, tipo: 'datos' });
+    }
+    const sup = this.d.supervisor;
+    const cfg = await this.d.leerConfig();
+    const r = sitio.php;
+    if (sitio.usaPhp && r && (await this.d.instalador.instalados('php')).includes(r)) {
+      const ids = puertosPhp(r, cfg.servicios.php.trabajadores).map((_, i) =>
+        this.php.idTrabajador(r, i),
+      );
+      const e = agregar(ids.map((id) => sup.estado(id)));
+      if (e === 'apagado' || e === 'error')
+        res.push({ id: `php-${r}`, nombre: `PHP ${r}`, tipo: 'php' });
+    }
+    const nginxInstalado = await this.nginx.versionActiva(cfg).then(
+      () => true,
+      () => false,
+    );
+    const en = sup.estado('nginx');
+    if (nginxInstalado && (en === 'apagado' || en === 'error')) {
+      res.push({ id: 'nginx', nombre: 'Nginx', tipo: 'nginx' });
+    }
+    return res;
+  }
+
+  /** ¿Sigue encendido (o arrancando) el servicio? (el arranque bajo demanda lo vigila) */
+  async encendido(id: IdServicio): Promise<boolean> {
+    const vivo = (e: EstadoProceso): boolean => e === 'encendido' || e === 'iniciando';
+    const sup = this.d.supervisor;
+    if (id === 'nginx') return vivo(sup.estado('nginx'));
+    if (id === 'ftp') return false;
+    if (esIdServicioDatos(id) || esIdInstancia(id)) return this.datos.encendido(id);
+    const r = id.slice('php-'.length);
+    const n = (await this.d.leerConfig()).servicios.php.trabajadores;
+    return puertosPhp(r, n).some((_, i) => vivo(sup.estado(this.php.idTrabajador(r, i))));
+  }
+
   /** Ramas de PHP que usa algún sitio y ya están instaladas (las que enciende un workspace). */
   async ramasPhpEnUso(): Promise<string[]> {
     const instaladas = await this.d.instalador.instalados('php');

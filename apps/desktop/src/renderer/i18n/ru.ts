@@ -288,6 +288,8 @@ export const ru: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell работает в ограниченном режиме языка на этом компьютере (политика организации или AppLocker): WolfCore Dev не может открыть терминал. Откройте его вручную в папке проекта.',
       'proyectos.no_existe': 'Проект не существует.',
+      'sitios.bajo_demanda_invalido':
+        'Недопустимый запуск по требованию: минуты должны быть от 5 до 1440.',
       'sitios.subdominio_invalido':
         'Недопустимый поддомен: используйте буквы, цифры и дефисы, без точек и пробелов.',
       'sitios.subdominio_ocupado': '{dominio} уже является доменом сайта {sitio}.',
@@ -2058,6 +2060,28 @@ export const ru: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Сертификат HTTPS: ${nombres}`,
     confirmar: 'Изменить hosts и сохранить',
+  },
+  bajoDemanda: {
+    etiqueta: 'Запуск',
+    aMano: 'Вручную',
+    alAbrirResumen: 'При открытии проекта',
+    conApagado: (minutos: number) => `При открытии · остановка через ${minutos} мин простоя`,
+    mostrar: 'Настроить',
+    ocultar: 'Скрыть',
+    alAbrir: 'Запускать при открытии проекта',
+    queConPhp: (rama: string) =>
+      `При открытии из WolfCore Dev (Открыть, редактор или терминал) запускаются, если остановлены, его локальная база данных, PHP ${rama} и Nginx.`,
+    queSinPhp:
+      'При открытии из WolfCore Dev (Открыть, редактор или терминал) запускаются, если остановлены, его локальная база данных и Nginx.',
+    apagarTras: 'Остановить через',
+    minutos: 'Минуты простоя',
+    minutosSinUso: 'мин простоя',
+    ayudaApagar:
+      'Останавливается только то, что было запущено так, когда ни один сайт, который это использует, не получает запросов за это время. То, что вы запускаете или останавливаете вручную, и внешние службы не затрагиваются.',
+    guardar: 'Сохранить запуск',
+    guardado: 'Запуск проекта сохранён.',
+    encendidos: (nombres: string) => `Запущено для проекта: ${nombres}`,
+    fallo: (nombre: string) => `Не удалось запустить ${nombre}`,
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug версии',

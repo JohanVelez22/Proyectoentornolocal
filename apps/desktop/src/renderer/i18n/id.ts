@@ -278,6 +278,8 @@ export const id: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell berada dalam mode bahasa terbatas di komputer ini (kebijakan organisasi atau AppLocker): WolfCore Dev tidak dapat membuka terminal. Buka sendiri di folder proyek.',
       'proyectos.no_existe': 'Proyek tidak ada.',
+      'sitios.bajo_demanda_invalido':
+        'Mulai sesuai permintaan tidak valid: menit harus antara 5 dan 1440.',
       'sitios.subdominio_invalido':
         'Subdomain tidak valid: gunakan huruf, angka, dan tanda hubung, tanpa titik atau spasi.',
       'sitios.subdominio_ocupado': '{dominio} sudah menjadi domain situs {sitio}.',
@@ -2056,6 +2058,29 @@ export const id: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Sertifikat HTTPS: ${nombres}`,
     confirmar: 'Ubah hosts dan simpan',
+  },
+  bajoDemanda: {
+    etiqueta: 'Mulai',
+    aMano: 'Manual',
+    alAbrirResumen: 'Saat proyek dibuka',
+    conApagado: (minutos: number) =>
+      `Saat dibuka · berhenti setelah ${minutos} menit tanpa pemakaian`,
+    mostrar: 'Atur',
+    ocultar: 'Sembunyikan',
+    alAbrir: 'Nyalakan saat proyek dibuka',
+    queConPhp: (rama: string) =>
+      `Saat dibuka dari WolfCore Dev (Buka, editor, atau terminal), basis data lokal, PHP ${rama}, dan Nginx dinyalakan jika sedang mati.`,
+    queSinPhp:
+      'Saat dibuka dari WolfCore Dev (Buka, editor, atau terminal), basis data lokal dan Nginx dinyalakan jika sedang mati.',
+    apagarTras: 'Matikan setelah',
+    minutos: 'Menit tanpa pemakaian',
+    minutosSinUso: 'menit tanpa pemakaian',
+    ayudaApagar:
+      'Hanya yang dinyalakan dengan cara ini yang dimatikan, saat tidak ada situs pemakainya yang menerima permintaan selama waktu itu. Yang Anda nyalakan atau hentikan secara manual dan layanan eksternal tidak disentuh.',
+    guardar: 'Simpan cara mulai',
+    guardado: 'Cara mulai proyek disimpan.',
+    encendidos: (nombres: string) => `Dinyalakan untuk proyek: ${nombres}`,
+    fallo: (nombre: string) => `Tidak dapat menyalakan ${nombre}`,
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug versi',

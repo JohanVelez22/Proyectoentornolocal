@@ -54,6 +54,8 @@ const api: ApiEntorno = {
     xdebug: (id, x) => invocar('sitios.xdebug', id, x),
     subdominiosPrevia: (id, datos) => invocar('sitios.subdominiosPrevia', id, datos),
     subdominios: (id, datos, confirmado) => invocar('sitios.subdominios', id, datos, confirmado),
+    alAbrir: (id) => invocar('sitios.alAbrir', id),
+    bajoDemanda: (id, datos) => invocar('sitios.bajoDemanda', id, datos),
     launchJsonVista: (id) => invocar('sitios.launchJsonVista', id),
     launchJson: (id) => invocar('sitios.launchJson', id),
   },

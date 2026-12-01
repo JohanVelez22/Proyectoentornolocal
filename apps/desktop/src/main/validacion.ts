@@ -1304,6 +1304,17 @@ export function datosSubdominios(v: unknown): Record<string, unknown> {
   }
 }
 
+/** `{ alAbrir, apagarTrasMin }` del arranque bajo demanda como objeto plano (el núcleo valida). */
+export function datosBajoDemanda(v: unknown): Record<string, unknown> {
+  try {
+    return objetoPlano<Record<string, unknown>>(v, 'bajoDemanda');
+  } catch {
+    throw new ErrorWolf('sitios.bajo_demanda_invalido', 'Arranque bajo demanda no válido.', {
+      campo: 'bajoDemanda',
+    });
+  }
+}
+
 /** Confirmación de cambiar el archivo hosts: solo `true` exacto cuenta (el núcleo la exige). */
 export const confirmadoSubdominios = (v: unknown): boolean => v === true;
 

@@ -252,6 +252,7 @@ export const zh: TextosParciales = {
       'terminal.powershell_restringido':
         '此计算机上的 PowerShell 处于受限语言模式（组织策略或 AppLocker）：WolfCore Dev 无法打开终端。请自行在项目文件夹中打开。',
       'proyectos.no_existe': '该项目不存在。',
+      'sitios.bajo_demanda_invalido': '按需启动设置无效：分钟数须在 5 到 1440 之间。',
       'sitios.subdominio_invalido': '子域名无效：请使用字母、数字和连字符，不含点或空格。',
       'sitios.subdominio_ocupado': '{dominio} 已是站点 {sitio} 的域名。',
       'sitios.subdominios_sin_confirmar': '保存子域名前，请先确认对 hosts 文件的更改。',
@@ -1833,6 +1834,28 @@ export const zh: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS 证书：${nombres}`,
     confirmar: '更改 hosts 并保存',
+  },
+  bajoDemanda: {
+    etiqueta: '启动',
+    aMano: '手动',
+    alAbrirResumen: '打开项目时',
+    conApagado: (minutos: number) => `打开时 · 闲置 ${minutos} 分钟后停止`,
+    mostrar: '设置',
+    ocultar: '隐藏',
+    alAbrir: '打开项目时启动',
+    queConPhp: (rama: string) =>
+      `从 WolfCore Dev 打开（打开、编辑器或终端）时，如已停止，将启动其本地数据库、PHP ${rama} 和 Nginx。`,
+    queSinPhp:
+      '从 WolfCore Dev 打开（打开、编辑器或终端）时，如已停止，将启动其本地数据库和 Nginx。',
+    apagarTras: '停止时间',
+    minutos: '闲置分钟数',
+    minutosSinUso: '分钟闲置后',
+    ayudaApagar:
+      '只停止以此方式启动的服务，且仅当使用它的站点在此期间都没有收到请求时。您手动启动或停止的服务以及外部服务不会被触动。',
+    guardar: '保存启动设置',
+    guardado: '已保存项目的启动设置。',
+    encendidos: (nombres: string) => `已为项目启动：${nombres}`,
+    fallo: (nombre: string) => `无法启动 ${nombre}`,
   },
   phpSitio: {
     ramaXdebugTitulo: '版本的 Xdebug',

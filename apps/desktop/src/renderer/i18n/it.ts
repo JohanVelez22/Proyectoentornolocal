@@ -282,6 +282,8 @@ export const it: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell è in modalità linguaggio limitato su questo computer (criterio aziendale o AppLocker): WolfCore Dev non può aprire il terminale. Lo apra manualmente nella cartella del progetto.',
       'proyectos.no_existe': 'Il progetto non esiste.',
+      'sitios.bajo_demanda_invalido':
+        'Avvio su richiesta non valido: i minuti devono essere tra 5 e 1440.',
       'sitios.subdominio_invalido':
         'Sottodominio non valido: usi lettere, numeri e trattini, senza punti né spazi.',
       'sitios.subdominio_ocupado': '{dominio} è già un dominio del sito {sitio}.',
@@ -2084,6 +2086,28 @@ export const it: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Certificato HTTPS: ${nombres}`,
     confirmar: 'Modifica hosts e salva',
+  },
+  bajoDemanda: {
+    etiqueta: 'Avvio',
+    aMano: 'Manuale',
+    alAbrirResumen: 'All’apertura del progetto',
+    conApagado: (minutos: number) => `All’apertura · si spegne dopo ${minutos} min di inattività`,
+    mostrar: 'Configura',
+    ocultar: 'Nascondi',
+    alAbrir: 'Avvia all’apertura del progetto',
+    queConPhp: (rama: string) =>
+      `Aprendolo da WolfCore Dev (Apri, editor o terminale) si avviano, se spenti, il suo database locale, PHP ${rama} e Nginx.`,
+    queSinPhp:
+      'Aprendolo da WolfCore Dev (Apri, editor o terminale) si avviano, se spenti, il suo database locale e Nginx.',
+    apagarTras: 'Spegni dopo',
+    minutos: 'Minuti di inattività',
+    minutosSinUso: 'minuti di inattività',
+    ayudaApagar:
+      'Si spegne solo ciò che è stato avviato così, quando nessun sito che lo usa riceve richieste in quel tempo. Ciò che Lei avvia o ferma a mano e i servizi esterni non vengono toccati.',
+    guardar: 'Salva avvio',
+    guardado: 'Avvio del progetto salvato.',
+    encendidos: (nombres: string) => `Avviato per il progetto: ${nombres}`,
+    fallo: (nombre: string) => `Impossibile avviare ${nombre}`,
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug della versione',

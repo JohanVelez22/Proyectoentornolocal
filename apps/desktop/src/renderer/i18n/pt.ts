@@ -689,6 +689,8 @@ export const pt: Textos = {
       'terminal.powershell_restringido':
         'O PowerShell está em modo de linguagem restrito neste computador (política da organização ou AppLocker): o WolfCore Dev não consegue abrir o terminal. Abra-o você mesmo na pasta do projeto.',
       'proyectos.no_existe': 'O projeto não existe.',
+      'sitios.bajo_demanda_invalido':
+        'Início sob demanda inválido: os minutos devem estar entre 5 e 1440.',
       'sitios.subdominio_invalido':
         'Subdomínio inválido: use letras, números e hífens, sem pontos nem espaços.',
       'sitios.subdominio_ocupado': '{dominio} já é um domínio do site {sitio}.',
@@ -2857,6 +2859,28 @@ export const pt: Textos = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Certificado HTTPS: ${nombres}`,
     confirmar: 'Alterar hosts e salvar',
+  },
+  bajoDemanda: {
+    etiqueta: 'Início',
+    aMano: 'Manual',
+    alAbrirResumen: 'Ao abrir o projeto',
+    conApagado: (minutos: number) => `Ao abrir · desliga após ${minutos} min sem uso`,
+    mostrar: 'Configurar',
+    ocultar: 'Ocultar',
+    alAbrir: 'Ligar ao abrir o projeto',
+    queConPhp: (rama: string) =>
+      `Ao abri-lo pelo WolfCore Dev (Abrir, editor ou terminal), ligam-se, se estiverem desligados, o banco de dados local, o PHP ${rama} e o Nginx.`,
+    queSinPhp:
+      'Ao abri-lo pelo WolfCore Dev (Abrir, editor ou terminal), ligam-se, se estiverem desligados, o banco de dados local e o Nginx.',
+    apagarTras: 'Desligar após',
+    minutos: 'Minutos sem uso',
+    minutosSinUso: 'minutos sem uso',
+    ayudaApagar:
+      'Só se desliga o que foi ligado assim, quando nenhum site que o usa recebe requisições nesse tempo. O que você ligar ou parar à mão e os serviços externos não são tocados.',
+    guardar: 'Salvar início',
+    guardado: 'Início do projeto salvo.',
+    encendidos: (nombres: string) => `Ligado para o projeto: ${nombres}`,
+    fallo: (nombre: string) => `Não foi possível ligar ${nombre}`,
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug da versão',

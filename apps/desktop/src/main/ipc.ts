@@ -158,6 +158,7 @@ import {
   idSitioSubdominios,
   datosSubdominios,
   confirmadoSubdominios,
+  datosBajoDemanda,
   cambioVhost,
   idSitioNginx,
   versionVhost,
@@ -2026,6 +2027,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'sitios.subdominios': (n, _s, id, datos, confirmado) => {
     const sitio = idSitioSubdominios(id);
     return n.subdominiosSitio(sitio, datosSubdominios(datos), confirmadoSubdominios(confirmado));
+  },
+  // ---- Arranque bajo demanda (G3c): abrir el proyecto y guardar su opción ----
+  'sitios.alAbrir': (n, _s, id) => n.alAbrirProyecto(idSitioSubdominios(id)),
+  'sitios.bajoDemanda': (n, _s, id, datos) => {
+    const sitio = idSitioSubdominios(id);
+    return n.bajoDemandaSitio(sitio, datosBajoDemanda(datos));
   },
   'sitios.launchJsonVista': (n, _s, id) => n.vistaLaunchJsonSitio(idSitioPhp(id)),
   // La confirmación la da el diálogo de la tarjeta (con la vista previa y el diff).

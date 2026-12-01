@@ -275,6 +275,8 @@ export const tr: TextosParciales = {
       'terminal.powershell_restringido':
         'Bu bilgisayarda PowerShell kısıtlı dil modunda (kuruluş ilkesi veya AppLocker): WolfCore Dev terminali açamıyor. Proje klasöründe kendiniz açın.',
       'proyectos.no_existe': 'Proje mevcut değil.',
+      'sitios.bajo_demanda_invalido':
+        'Geçersiz isteğe bağlı başlatma: dakika 5 ile 1440 arasında olmalı.',
       'sitios.subdominio_invalido':
         'Geçersiz alt alan adı: nokta ve boşluk olmadan harf, rakam ve kısa çizgi kullanın.',
       'sitios.subdominio_ocupado': '{dominio} zaten {sitio} sitesinin bir alan adı.',
@@ -2028,6 +2030,28 @@ export const tr: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS sertifikası: ${nombres}`,
     confirmar: 'hosts dosyasını değiştir ve kaydet',
+  },
+  bajoDemanda: {
+    etiqueta: 'Başlatma',
+    aMano: 'Elle',
+    alAbrirResumen: 'Proje açılınca',
+    conApagado: (minutos: number) => `Açılınca · ${minutos} dk kullanılmayınca durur`,
+    mostrar: 'Yapılandır',
+    ocultar: 'Gizle',
+    alAbrir: 'Proje açılınca başlat',
+    queConPhp: (rama: string) =>
+      `WolfCore Dev’den (Aç, düzenleyici veya terminal) açıldığında, kapalıysa yerel veritabanı, PHP ${rama} ve Nginx başlatılır.`,
+    queSinPhp:
+      'WolfCore Dev’den (Aç, düzenleyici veya terminal) açıldığında, kapalıysa yerel veritabanı ve Nginx başlatılır.',
+    apagarTras: 'Şu süre sonra durdur',
+    minutos: 'Kullanılmayan dakika',
+    minutosSinUso: 'dakika kullanılmayınca',
+    ayudaApagar:
+      'Yalnızca bu şekilde başlatılan durdurulur; onu kullanan hiçbir site bu sürede istek almadığında. Elle başlattığınız veya durdurduğunuz şeylere ve harici hizmetlere dokunulmaz.',
+    guardar: 'Başlatmayı kaydet',
+    guardado: 'Proje başlatma ayarı kaydedildi.',
+    encendidos: (nombres: string) => `Proje için başlatıldı: ${nombres}`,
+    fallo: (nombre: string) => `${nombre} başlatılamadı`,
   },
   phpSitio: {
     ramaXdebugTitulo: 'Sürümün Xdebug’ı',

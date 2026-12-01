@@ -285,6 +285,8 @@ export const uk: TextosParciales = {
       'terminal.powershell_restringido':
         "PowerShell працює в режимі обмеженої мови на цьому комп'ютері (політика організації або AppLocker): WolfCore Dev не може відкрити термінал. Відкрийте його самостійно в папці проєкту.",
       'proyectos.no_existe': 'Проєкт не існує.',
+      'sitios.bajo_demanda_invalido':
+        'Неприпустимий запуск на вимогу: хвилини мають бути від 5 до 1440.',
       'sitios.subdominio_invalido':
         'Неприпустимий піддомен: використовуйте літери, цифри й дефіси, без крапок і пробілів.',
       'sitios.subdominio_ocupado': '{dominio} уже є доменом сайту {sitio}.',
@@ -2048,6 +2050,28 @@ export const uk: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Сертифікат HTTPS: ${nombres}`,
     confirmar: 'Змінити hosts і зберегти',
+  },
+  bajoDemanda: {
+    etiqueta: 'Запуск',
+    aMano: 'Вручну',
+    alAbrirResumen: 'Під час відкриття проєкту',
+    conApagado: (minutos: number) => `Під час відкриття · зупинка через ${minutos} хв простою`,
+    mostrar: 'Налаштувати',
+    ocultar: 'Сховати',
+    alAbrir: 'Запускати під час відкриття проєкту',
+    queConPhp: (rama: string) =>
+      `Під час відкриття з WolfCore Dev (Відкрити, редактор або термінал) запускаються, якщо зупинені, його локальна база даних, PHP ${rama} і Nginx.`,
+    queSinPhp:
+      'Під час відкриття з WolfCore Dev (Відкрити, редактор або термінал) запускаються, якщо зупинені, його локальна база даних і Nginx.',
+    apagarTras: 'Зупинити через',
+    minutos: 'Хвилини простою',
+    minutosSinUso: 'хв простою',
+    ayudaApagar:
+      'Зупиняється лише те, що запущено так, коли жоден сайт, який це використовує, не отримує запитів за цей час. Те, що ви запускаєте або зупиняєте вручну, і зовнішні служби не зачіпаються.',
+    guardar: 'Зберегти запуск',
+    guardado: 'Запуск проєкту збережено.',
+    encendidos: (nombres: string) => `Запущено для проєкту: ${nombres}`,
+    fallo: (nombre: string) => `Не вдалося запустити ${nombre}`,
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug версії',

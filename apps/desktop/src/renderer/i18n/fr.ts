@@ -721,6 +721,8 @@ export const fr: Textos = {
       'terminal.powershell_restringido':
         'PowerShell est en mode de langage restreint sur cet ordinateur (stratégie de l’organisation ou AppLocker) : WolfCore Dev ne peut pas ouvrir le terminal. Ouvrez-le vous-même dans le dossier du projet.',
       'proyectos.no_existe': 'Le projet n’existe pas.',
+      'sitios.bajo_demanda_invalido':
+        'Démarrage à la demande non valide : les minutes doivent être entre 5 et 1440.',
       'sitios.subdominio_invalido':
         'Sous-domaine non valide : utilisez des lettres, des chiffres et des tirets, sans points ni espaces.',
       'sitios.subdominio_ocupado': '{dominio} est déjà un domaine du site {sitio}.',
@@ -2950,6 +2952,28 @@ export const fr: Textos = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Certificat HTTPS : ${nombres}`,
     confirmar: 'Modifier hosts et enregistrer',
+  },
+  bajoDemanda: {
+    etiqueta: 'Démarrage',
+    aMano: 'Manuel',
+    alAbrirResumen: 'À l’ouverture du projet',
+    conApagado: (minutos: number) => `À l’ouverture · s’arrête après ${minutos} min d’inactivité`,
+    mostrar: 'Configurer',
+    ocultar: 'Masquer',
+    alAbrir: 'Démarrer à l’ouverture du projet',
+    queConPhp: (rama: string) =>
+      `En l’ouvrant depuis WolfCore Dev (Ouvrir, éditeur ou terminal), sa base de données locale, PHP ${rama} et Nginx démarrent s’ils sont arrêtés.`,
+    queSinPhp:
+      'En l’ouvrant depuis WolfCore Dev (Ouvrir, éditeur ou terminal), sa base de données locale et Nginx démarrent s’ils sont arrêtés.',
+    apagarTras: 'Arrêter après',
+    minutos: 'Minutes d’inactivité',
+    minutosSinUso: 'minutes d’inactivité',
+    ayudaApagar:
+      'Seul ce qui a démarré ainsi s’arrête, quand aucun site qui l’utilise ne reçoit de requêtes pendant ce temps. Ce que vous démarrez ou arrêtez à la main et les services externes ne sont jamais touchés.',
+    guardar: 'Enregistrer le démarrage',
+    guardado: 'Démarrage du projet enregistré.',
+    encendidos: (nombres: string) => `Démarré pour le projet : ${nombres}`,
+    fallo: (nombre: string) => `Impossible de démarrer ${nombre}`,
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug de la version',

@@ -288,6 +288,8 @@ export const ja: TextosParciales = {
       'terminal.powershell_restringido':
         'この端末では PowerShell が制限付き言語モードになっています（組織ポリシーまたは AppLocker）。WolfCore Dev からターミナルを開けないため、プロジェクトフォルダーでご自身で開いてください。',
       'proyectos.no_existe': 'プロジェクトが存在しません。',
+      'sitios.bajo_demanda_invalido':
+        'オンデマンド起動の設定が無効です。分は 5～1440 の範囲で指定してください。',
       'sitios.subdominio_invalido':
         'サブドメインが無効です。英字、数字、ハイフンを使い、ドットや空白は使わないでください。',
       'sitios.subdominio_ocupado': '{dominio} はすでにサイト {sitio} のドメインです。',
@@ -2073,6 +2075,28 @@ export const ja: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS 証明書: ${nombres}`,
     confirmar: 'hosts を変更して保存',
+  },
+  bajoDemanda: {
+    etiqueta: '起動',
+    aMano: '手動',
+    alAbrirResumen: 'プロジェクトを開いたとき',
+    conApagado: (minutos: number) => `開いたとき · ${minutos} 分間使われないと停止`,
+    mostrar: '設定',
+    ocultar: '閉じる',
+    alAbrir: 'プロジェクトを開いたときに起動',
+    queConPhp: (rama: string) =>
+      `WolfCore Dev から（開く、エディター、ターミナル）開くと、停止中ならローカルのデータベース、PHP ${rama}、Nginx を起動します。`,
+    queSinPhp:
+      'WolfCore Dev から（開く、エディター、ターミナル）開くと、停止中ならローカルのデータベースと Nginx を起動します。',
+    apagarTras: '停止までの時間',
+    minutos: '未使用の分数',
+    minutosSinUso: '分間使われないとき',
+    ayudaApagar:
+      'この方法で起動したものだけを、それを使うサイトにその間リクエストがなかったときに停止します。手動で起動・停止したものや外部サービスには触れません。',
+    guardar: '起動設定を保存',
+    guardado: 'プロジェクトの起動設定を保存しました。',
+    encendidos: (nombres: string) => `プロジェクトのために起動しました: ${nombres}`,
+    fallo: (nombre: string) => `${nombre} を起動できませんでした`,
   },
   phpSitio: {
     ramaXdebugTitulo: 'バージョンの Xdebug',

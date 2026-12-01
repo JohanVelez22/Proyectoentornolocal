@@ -283,6 +283,8 @@ export const nl: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell staat op dit systeem in de beperkte taalmodus (organisatiebeleid of AppLocker): WolfCore Dev kan de terminal niet openen. Open deze zelf in de projectmap.',
       'proyectos.no_existe': 'Het project bestaat niet.',
+      'sitios.bajo_demanda_invalido':
+        'Ongeldige start op aanvraag: de minuten moeten tussen 5 en 1440 liggen.',
       'sitios.subdominio_invalido':
         'Ongeldig subdomein: gebruik letters, cijfers en koppeltekens, zonder punten of spaties.',
       'sitios.subdominio_ocupado': '{dominio} is al een domein van de site {sitio}.',
@@ -2102,6 +2104,28 @@ export const nl: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS-certificaat: ${nombres}`,
     confirmar: 'Hosts wijzigen en opslaan',
+  },
+  bajoDemanda: {
+    etiqueta: 'Starten',
+    aMano: 'Handmatig',
+    alAbrirResumen: 'Bij het openen van het project',
+    conApagado: (minutos: number) => `Bij openen · stopt na ${minutos} min zonder gebruik`,
+    mostrar: 'Instellen',
+    ocultar: 'Verbergen',
+    alAbrir: 'Starten bij het openen van het project',
+    queConPhp: (rama: string) =>
+      `Bij openen vanuit WolfCore Dev (Openen, editor of terminal) starten de lokale database, PHP ${rama} en Nginx als ze gestopt zijn.`,
+    queSinPhp:
+      'Bij openen vanuit WolfCore Dev (Openen, editor of terminal) starten de lokale database en Nginx als ze gestopt zijn.',
+    apagarTras: 'Stoppen na',
+    minutos: 'Minuten zonder gebruik',
+    minutosSinUso: 'minuten zonder gebruik',
+    ayudaApagar:
+      'Alleen wat zo is gestart wordt gestopt, wanneer geen enkele site die het gebruikt in die tijd verzoeken krijgt. Wat u met de hand start of stopt en externe services blijven ongemoeid.',
+    guardar: 'Starten opslaan',
+    guardado: 'Projectstart opgeslagen.',
+    encendidos: (nombres: string) => `Gestart voor het project: ${nombres}`,
+    fallo: (nombre: string) => `${nombre} kon niet worden gestart`,
   },
   phpSitio: {
     ramaXdebugTitulo: 'Xdebug van de versie',

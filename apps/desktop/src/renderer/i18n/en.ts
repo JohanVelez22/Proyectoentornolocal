@@ -678,6 +678,8 @@ export const en: Textos = {
       'terminal.powershell_restringido':
         'PowerShell is in Constrained Language Mode on this computer (organization policy or AppLocker): WolfCore Dev cannot open the terminal. Open it yourself in the project folder.',
       'proyectos.no_existe': 'The project does not exist.',
+      'sitios.bajo_demanda_invalido':
+        'Invalid on-demand start: the minutes must be between 5 and 1440.',
       'sitios.subdominio_invalido':
         'Invalid subdomain: use letters, numbers and hyphens, without dots or spaces.',
       'sitios.subdominio_ocupado': '{dominio} is already a domain of the site {sitio}.',
@@ -2832,6 +2834,28 @@ export const en: Textos = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS certificate: ${nombres}`,
     confirmar: 'Change hosts and save',
+  },
+  bajoDemanda: {
+    etiqueta: 'Start',
+    aMano: 'Manual',
+    alAbrirResumen: 'When opening the project',
+    conApagado: (minutos: number) => `When opening · stops after ${minutos} min idle`,
+    mostrar: 'Configure',
+    ocultar: 'Hide',
+    alAbrir: 'Start when opening the project',
+    queConPhp: (rama: string) =>
+      `Opening it from WolfCore Dev (Open, editor or terminal) starts its local database, PHP ${rama} and Nginx if they are stopped.`,
+    queSinPhp:
+      'Opening it from WolfCore Dev (Open, editor or terminal) starts its local database and Nginx if they are stopped.',
+    apagarTras: 'Stop after',
+    minutos: 'Idle minutes',
+    minutosSinUso: 'idle minutes',
+    ayudaApagar:
+      'Only what was started this way is stopped, when no site using it gets requests during that time. What you start or stop by hand and external services are never touched.',
+    guardar: 'Save start',
+    guardado: 'Project start saved.',
+    encendidos: (nombres: string) => `Started for the project: ${nombres}`,
+    fallo: (nombre: string) => `Could not start ${nombre}`,
   },
   phpSitio: {
     ramaXdebugTitulo: 'Version-wide Xdebug',

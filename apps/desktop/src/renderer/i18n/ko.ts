@@ -281,6 +281,8 @@ export const ko: TextosParciales = {
       'terminal.powershell_restringido':
         '이 컴퓨터에서 PowerShell이 제한된 언어 모드(조직 정책 또는 AppLocker)로 설정되어 있어 WolfCore Dev가 터미널을 열 수 없습니다. 프로젝트 폴더에서 직접 터미널을 여십시오.',
       'proyectos.no_existe': '프로젝트가 존재하지 않습니다.',
+      'sitios.bajo_demanda_invalido':
+        '필요할 때 시작 설정이 올바르지 않습니다. 분은 5~1440 사이여야 합니다.',
       'sitios.subdominio_invalido':
         '하위 도메인이 올바르지 않습니다. 점이나 공백 없이 영문자, 숫자, 하이픈을 사용하세요.',
       'sitios.subdominio_ocupado': '{dominio}은(는) 이미 사이트 {sitio}의 도메인입니다.',
@@ -2032,6 +2034,28 @@ export const ko: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS 인증서: ${nombres}`,
     confirmar: 'hosts 변경 후 저장',
+  },
+  bajoDemanda: {
+    etiqueta: '시작',
+    aMano: '수동',
+    alAbrirResumen: '프로젝트를 열 때',
+    conApagado: (minutos: number) => `열 때 · ${minutos}분 동안 사용하지 않으면 중지`,
+    mostrar: '설정',
+    ocultar: '숨기기',
+    alAbrir: '프로젝트를 열 때 시작',
+    queConPhp: (rama: string) =>
+      `WolfCore Dev에서(열기, 편집기, 터미널) 열면 중지된 경우 로컬 데이터베이스, PHP ${rama}, Nginx를 시작합니다.`,
+    queSinPhp:
+      'WolfCore Dev에서(열기, 편집기, 터미널) 열면 중지된 경우 로컬 데이터베이스와 Nginx를 시작합니다.',
+    apagarTras: '중지까지',
+    minutos: '미사용 시간(분)',
+    minutosSinUso: '분 동안 사용하지 않으면',
+    ayudaApagar:
+      '이 방식으로 시작한 것만, 그것을 쓰는 사이트가 그 시간 동안 요청을 받지 않을 때 중지합니다. 직접 시작하거나 중지한 것과 외부 서비스는 건드리지 않습니다.',
+    guardar: '시작 설정 저장',
+    guardado: '프로젝트 시작 설정을 저장했습니다.',
+    encendidos: (nombres: string) => `프로젝트를 위해 시작함: ${nombres}`,
+    fallo: (nombre: string) => `${nombre}을(를) 시작할 수 없습니다`,
   },
   phpSitio: {
     ramaXdebugTitulo: '버전 Xdebug',

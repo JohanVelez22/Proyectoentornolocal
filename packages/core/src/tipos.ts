@@ -202,6 +202,27 @@ export const SubdominiosSitioSchema = z.object({
 });
 export type SubdominiosSitio = z.infer<typeof SubdominiosSitioSchema>;
 
+/** Minutos sin uso que se pueden elegir para apagar lo encendido bajo demanda. */
+export const MINUTOS_BAJO_DEMANDA = { min: 5, max: 1440 } as const;
+
+/**
+ * Arranque bajo demanda del proyecto (G3c): `alAbrir` enciende lo que necesita y está parado
+ * (sus bases locales, el PHP de su rama y Nginx) al abrirlo desde WolfCore Dev; con
+ * `apagarTrasMin`, solo lo que se encendió así se apaga tras esos minutos sin peticiones en su
+ * registro de acceso. null = no se apaga solo.
+ */
+export const BajoDemandaSitioSchema = z.object({
+  alAbrir: z.boolean().default(false),
+  apagarTrasMin: z
+    .number()
+    .int()
+    .min(MINUTOS_BAJO_DEMANDA.min)
+    .max(MINUTOS_BAJO_DEMANDA.max)
+    .nullable()
+    .default(null),
+});
+export type BajoDemandaSitio = z.infer<typeof BajoDemandaSitioSchema>;
+
 export const SitioSchema = z.object({
   id: z.string(),
   nombre: z.string(),
@@ -307,6 +328,8 @@ export const SitioSchema = z.object({
   lan: LanSitioSchema.optional(),
   /** Subdominios `*.dominio` (solo los cambia `Nucleo.subdominiosSitio`, con confirmación). */
   subdominios: SubdominiosSitioSchema.optional().catch(undefined),
+  /** Arranque bajo demanda (solo lo cambia `Nucleo.bajoDemandaSitio`). */
+  bajoDemanda: BajoDemandaSitioSchema.optional().catch(undefined),
   /**
    * Importado de un perfil (D26) con algo por resolver: `carpeta` = su carpeta no existe en este
    * equipo (el usuario la busca con "buscar carpeta"). Ausente o null = nada pendiente.

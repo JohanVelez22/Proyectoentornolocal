@@ -268,6 +268,7 @@ export const hi: TextosParciales = {
       'terminal.powershell_restringido':
         'इस कंप्यूटर पर PowerShell प्रतिबंधित भाषा मोड में है (संगठन नीति या AppLocker): WolfCore Dev टर्मिनल नहीं खोल सकता। इसे प्रोजेक्ट फ़ोल्डर में स्वयं खोलें।',
       'proyectos.no_existe': 'प्रोजेक्ट मौजूद नहीं है।',
+      'sitios.bajo_demanda_invalido': 'माँग पर शुरू करना अमान्य: मिनट 5 से 1440 के बीच होने चाहिए।',
       'sitios.subdominio_invalido':
         'अमान्य सबडोमेन: अक्षर, अंक और हाइफ़न का उपयोग करें, बिना बिंदु या स्पेस के।',
       'sitios.subdominio_ocupado': '{dominio} पहले से साइट {sitio} का डोमेन है।',
@@ -1978,6 +1979,28 @@ export const hi: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS प्रमाणपत्र: ${nombres}`,
     confirmar: 'hosts बदलें और सहेजें',
+  },
+  bajoDemanda: {
+    etiqueta: 'शुरुआत',
+    aMano: 'हाथ से',
+    alAbrirResumen: 'प्रोजेक्ट खोलने पर',
+    conApagado: (minutos: number) => `खोलने पर · ${minutos} मिनट बिना उपयोग के बाद बंद`,
+    mostrar: 'सेट करें',
+    ocultar: 'छिपाएँ',
+    alAbrir: 'प्रोजेक्ट खोलने पर शुरू करें',
+    queConPhp: (rama: string) =>
+      `WolfCore Dev से (खोलें, एडिटर या टर्मिनल) खोलने पर, बंद होने की स्थिति में उसका स्थानीय डेटाबेस, PHP ${rama} और Nginx शुरू होते हैं।`,
+    queSinPhp:
+      'WolfCore Dev से (खोलें, एडिटर या टर्मिनल) खोलने पर, बंद होने की स्थिति में उसका स्थानीय डेटाबेस और Nginx शुरू होते हैं।',
+    apagarTras: 'इतने बाद बंद करें',
+    minutos: 'बिना उपयोग के मिनट',
+    minutosSinUso: 'मिनट बिना उपयोग के',
+    ayudaApagar:
+      'केवल इसी तरह शुरू की गई चीज़ें बंद होती हैं, जब उनका उपयोग करने वाली किसी भी साइट को उस समय में कोई अनुरोध नहीं मिलता। आप जो हाथ से शुरू या बंद करते हैं और बाहरी सेवाएँ नहीं छुई जातीं।',
+    guardar: 'शुरुआत सहेजें',
+    guardado: 'प्रोजेक्ट की शुरुआत सहेजी गई।',
+    encendidos: (nombres: string) => `प्रोजेक्ट के लिए शुरू किया गया: ${nombres}`,
+    fallo: (nombre: string) => `${nombre} शुरू नहीं हो सका`,
   },
   phpSitio: {
     ramaXdebugTitulo: 'संस्करण का Xdebug',

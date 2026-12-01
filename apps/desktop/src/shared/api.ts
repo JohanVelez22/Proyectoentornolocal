@@ -38,6 +38,8 @@ import type {
   AjustesXdebugRama,
   PreviaSubdominios,
   SubdominiosSitio,
+  BajoDemandaSitio,
+  ResultadoAlAbrir,
   Aviso,
   ClaveRapida,
   ExtensionPhp,
@@ -470,6 +472,8 @@ export type {
   AjustesXdebugRama,
   PreviaSubdominios,
   SubdominiosSitio,
+  BajoDemandaSitio,
+  ResultadoAlAbrir,
   ClaveRapida,
   ExtensionPhp,
   PlanParchePhp,
@@ -1035,6 +1039,10 @@ export interface ApiEntorno {
       datos: SubdominiosSitio,
       confirmado: boolean,
     ): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }>;
+    /** El usuario abrió el proyecto: con «Encender al abrir», enciende lo parado que necesita. */
+    alAbrir(id: string): Promise<ResultadoAlAbrir>;
+    /** Guarda el arranque bajo demanda del proyecto. */
+    bajoDemanda(id: string, datos: BajoDemandaSitio): Promise<Sitio>;
     /** Lo que se escribiría en .vscode/launch.json (para confirmarlo). */
     launchJsonVista(id: string): Promise<{ existe: boolean; contenido: string; diff: string }>;
     /** Escribe .vscode/launch.json (fusiona; copia previa fuera del proyecto). */
@@ -2987,6 +2995,8 @@ export const RUTAS_IPC = [
   'sitios.xdebug',
   'sitios.subdominiosPrevia',
   'sitios.subdominios',
+  'sitios.alAbrir',
+  'sitios.bajoDemanda',
   'sitios.launchJsonVista',
   'sitios.launchJson',
   'nginx.vista',
