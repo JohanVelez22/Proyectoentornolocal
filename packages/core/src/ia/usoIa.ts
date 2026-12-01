@@ -9,7 +9,8 @@
  * Nada sale del equipo: el archivo vive en la carpeta de datos, se escribe de forma atómica y tiene
  * topes de antigüedad (90 días), de número de entradas y de tamaño; lo más viejo se va primero.
  */
-import { mkdir, readFile, rename } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { copyFile, mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import { ErrorWolf } from '../errores';
@@ -197,33 +198,79 @@ export class AlmacenUsoIa implements RegistroUsoIa {
 
   private async cargar(): Promise<EntradaUsoIa[]> {
     if (this.datos) return this.datos;
-    let texto: string;
     try {
-      texto = await readFile(this.d.archivo, 'utf8');
+      return (this.datos = await this.leerDeDisco());
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code === 'ENOENT') return (this.datos = []);
+      if (e instanceof ErrorWolf) throw e;
       throw new ErrorWolf('ia.uso_no_guardado', 'No se pudo leer el historial de uso de IA.');
     }
+  }
+
+  /** Una copia aparte con nombre `uso-ia.<tipo>-<fecha>.json` (nunca pisa otra). */
+  private async apartar(tipo: 'corrupto' | 'descartado', copiar: boolean): Promise<void> {
+    const fecha = new Date(this.ahora()).toISOString().replace(/[:.]/g, '-');
+    const dir = path.dirname(this.d.archivo);
+    for (let n = 0; n < 100; n++) {
+      const destino = path.join(dir, `uso-ia.${tipo}-${fecha}${n === 0 ? '' : `-${n}`}.json`);
+      try {
+        if (copiar) await copyFile(this.d.archivo, destino, constants.COPYFILE_EXCL);
+        else {
+          // `rename` pisaría un destino que ya exista: se comprueba antes.
+          await stat(destino).then(
+            () => {
+              throw Object.assign(new Error('existe'), { code: 'EEXIST' });
+            },
+            (e: NodeJS.ErrnoException) => {
+              if (e.code === 'EEXIST') throw e;
+            },
+          );
+          await rename(this.d.archivo, destino);
+        }
+        return;
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+      }
+    }
+    throw new Error('sin nombre libre');
+  }
+
+  private async leerDeDisco(): Promise<EntradaUsoIa[]> {
+    const tope = 2 * (this.d.maxBytes ?? MAX_BYTES_USO_IA);
+    try {
+      const { size } = await stat(this.d.archivo);
+      if (size > tope) {
+        // Absurdamente grande para lo que se escribe aquí: no se lee (ahorra memoria); se aparta.
+        await this.apartar('corrupto', false);
+        return [];
+      }
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === 'ENOENT') return [];
+      throw e;
+    }
+    const texto = await readFile(this.d.archivo, 'utf8');
     let crudo: unknown;
     try {
-      crudo = JSON.parse(texto.replace(/^\uFEFF/, ''));
+      crudo = JSON.parse(texto.replace(/^﻿/, ''));
     } catch {
       // Ilegible: se aparta (nunca se pisa ni se pierde) y se empieza con uno vacío.
-      const fecha = new Date().toISOString().replace(/[:.]/g, '-');
-      await rename(
-        this.d.archivo,
-        path.join(path.dirname(this.d.archivo), `uso-ia.corrupto-${fecha}.json`),
-      ).catch(() => undefined);
-      return (this.datos = []);
+      await this.apartar('corrupto', false);
+      return [];
     }
     const lista = (crudo as { entradas?: unknown } | null)?.entradas;
+    const version = (crudo as { version?: unknown } | null)?.version;
     const buenas: EntradaUsoIa[] = [];
+    let descartadas = 0;
     for (const x of Array.isArray(lista) ? lista : []) {
       const r = EntradaUsoIaSchema.safeParse(x);
       if (r.success) buenas.push(r.data);
+      else descartadas++;
+    }
+    if (version !== 1 || descartadas > 0) {
+      // Se va a reescribir sin lo que no se entiende: antes se guarda una copia tal cual estaba.
+      await this.apartar('descartado', true);
     }
     this.podar(buenas);
-    return (this.datos = buenas);
+    return buenas;
   }
 
   /** Antigüedad, número de entradas y tamaño: lo más viejo se va primero (rotación). */
@@ -231,7 +278,9 @@ export class AlmacenUsoIa implements RegistroUsoIa {
     const limite = this.ahora() - (this.d.maxDias ?? MAX_DIAS_USO_IA) * DIA_MS;
     // Casi ordenadas por fecha; se filtra sin suponer un orden estricto.
     const vivas = lista.filter((e) => e.t >= limite);
-    lista.splice(0, lista.length, ...vivas);
+    // (sin `splice(0, n, ...vivas)`: con decenas de miles de entradas desborda la pila)
+    lista.length = 0;
+    for (const e of vivas) lista.push(e);
     const maxN = this.d.maxEntradas ?? MAX_ENTRADAS_USO_IA;
     if (lista.length > maxN) lista.splice(0, lista.length - maxN);
     const maxB = this.d.maxBytes ?? MAX_BYTES_USO_IA;
@@ -310,6 +359,13 @@ export class AlmacenUsoIa implements RegistroUsoIa {
       const n = lista.length;
       lista.length = 0;
       await this.escribir();
+      // También las copias apartadas (ilegibles o con lo descartado): «borrar» es borrar todo.
+      const dir = path.dirname(this.d.archivo);
+      for (const f of await readdir(dir).catch(() => [] as string[])) {
+        if (/^uso-ia.(?:corrupto|descartado)-.+.json$/.test(f)) {
+          await rm(path.join(dir, f), { force: true }).catch(() => undefined);
+        }
+      }
       return n;
     });
   }

@@ -477,6 +477,68 @@ describe('almacén del historial de uso', () => {
     expect((await nuevo().entradas()).map((e) => e.ms)).toEqual([800, 3]);
   });
 
+  it('un archivo enorme (más del doble del tope) se aparta sin leerlo y se empieza vacío', async () => {
+    mkdirSync(path.dirname(archivo), { recursive: true });
+    const una = JSON.stringify(entrada({ t: AHORA - 1000 }));
+    writeFileSync(archivo, `{"version":1,"entradas":[${Array(150_000).fill(una).join(',')}]}`);
+    const a = nuevo();
+    expect(await a.entradas()).toEqual([]);
+    const aparte = readdirSync(path.dirname(archivo)).filter((f) => f.startsWith('uso-ia.corrupto-'));
+    expect(aparte).toHaveLength(1);
+    // Sigue funcionando y no vuelve a leer lo apartado.
+    await a.registrar(sinHora());
+    expect(await nuevo().entradas()).toHaveLength(1);
+  });
+
+  it('una lista de 150 000 entradas válidas bajo un tope grande se poda sin reventar', async () => {
+    mkdirSync(path.dirname(archivo), { recursive: true });
+    const una = JSON.stringify(entrada({ t: AHORA - 1000 }));
+    writeFileSync(archivo, `{"version":1,"entradas":[${Array(150_000).fill(una).join(',')}]}`);
+    const lista = await nuevo({ maxBytes: 100 * 1024 * 1024, maxEntradas: 1000 }).entradas();
+    expect(lista).toHaveLength(1000);
+  });
+
+  it('si el archivo no se puede leer, el error es ia.uso_no_guardado', async () => {
+    mkdirSync(archivo, { recursive: true });
+    await expect(nuevo().entradas()).rejects.toMatchObject({ codigo: 'ia.uso_no_guardado' });
+  });
+
+  it('antes de reescribir un archivo de otra versión o con entradas inválidas, guarda una copia', async () => {
+    const dir = path.dirname(archivo);
+    mkdirSync(dir, { recursive: true });
+    const copias = (): string[] => readdirSync(dir).filter((f) => f.startsWith('uso-ia.descartado-'));
+    // Todo válido y versión 1: no hay copia.
+    writeFileSync(archivo, JSON.stringify({ version: 1, entradas: [entrada()] }));
+    await nuevo().registrar(sinHora());
+    expect(copias()).toEqual([]);
+    // Una entrada inválida: la copia conserva el archivo original tal cual.
+    const original = JSON.stringify({ version: 1, entradas: [entrada(), { t: 'x' }] });
+    writeFileSync(archivo, original);
+    const a = nuevo();
+    await a.registrar(sinHora());
+    expect(copias()).toHaveLength(1);
+    expect(readFileSync(path.join(dir, copias()[0]!), 'utf8')).toBe(original);
+    expect(JSON.parse(readFileSync(archivo, 'utf8')).entradas).toHaveLength(2);
+    // Otra versión: también se copia (otra hora, para no pisar la anterior).
+    reloj += 5000;
+    const v2 = JSON.stringify({ version: 2, entradas: [entrada()] });
+    writeFileSync(archivo, v2);
+    await nuevo().registrar(sinHora());
+    expect(copias()).toHaveLength(2);
+  });
+
+  it('borrar también quita los archivos apartados (corrupto y descartado)', async () => {
+    const dir = path.dirname(archivo);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, 'uso-ia.corrupto-2026-11-30T10-00-00-000Z.json'), '{x');
+    writeFileSync(path.join(dir, 'uso-ia.descartado-2026-11-30T10-00-00-000Z.json'), '{}');
+    writeFileSync(path.join(dir, 'otro.json'), '{}');
+    const a = nuevo();
+    await a.registrar(sinHora());
+    await a.borrar();
+    expect(readdirSync(dir).sort()).toEqual(['otro.json', 'uso-ia.json']);
+  });
+
   it('borrar vacía el historial y lo dice', async () => {
     const a = nuevo();
     await a.registrar(sinHora());
