@@ -169,6 +169,8 @@ export interface DepsContenedores {
   alDetenido?: (d: DetenidoInesperado) => void;
   /** Proyectos de WolfCore (id, nombre y carpeta) para compose; sin esto no hay compose. */
   proyectos?: () => Promise<{ id: string; nombre: string; carpeta: string }[]>;
+  /** Plazos de compose (ms); por defecto los de siempre. Para pruebas. */
+  plazosCompose?: { leerMs?: number; upMs?: number; downMs?: number };
   /** Cada cuánto se juntan las líneas antes de emitirlas (por defecto 200 ms). */
   intervaloLineasMs?: number;
   ahora?: () => number;
@@ -411,6 +413,8 @@ const PLAZO_COMPOSE_LEER_MS = 30_000;
 /** `compose up` puede descargar imágenes y construir. */
 const PLAZO_COMPOSE_UP_MS = 10 * 60_000;
 const PLAZO_COMPOSE_DOWN_MS = 3 * 60_000;
+/** Tras abortar, cuánto se espera a que cierren los hilos de salida antes de darlo por terminado. */
+const GRACIA_LANZAMIENTO_MS = 5_000;
 /** Id de un proyecto de WolfCore. */
 const RE_ID_PROYECTO = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/;
 /** Una detección vale este tiempo antes de repetirse. */
@@ -703,6 +707,58 @@ export class Contenedores {
     });
   }
 
+  /**
+   * Como `correr`, pero con el lanzador: al vencer el plazo se aborta la señal y el lanzador mata
+   * el proceso y todo su árbol (`taskkill /PID /T /F` en Windows, el grupo en los demás sistemas).
+   * Con el ejecutor solo moriría la CLI de docker y compose seguiría con sus hijos. Nunca lanza por
+   * un código de salida ni por no poder lanzar: devuelve el fallo como `stderr`.
+   */
+  private async correrConPlazo(
+    inv: Invocacion,
+    args: string[],
+    timeoutMs: number,
+    cwd: string,
+  ): Promise<{ codigo: number; stdout: string; stderr: string }> {
+    const control = new AbortController();
+    const ultimas: string[] = [];
+    let vencido = false;
+    const tope = setTimeout(() => {
+      vencido = true;
+      control.abort();
+    }, timeoutMs);
+    tope.unref?.();
+    let codigo = 1;
+    let fallo = '';
+    try {
+      const res = await this.d.lanzar(inv.cmd, [...inv.previos, ...args], {
+        cwd,
+        env: inv.env,
+        senal: control.signal,
+        matarGrupo: true,
+        graciaMs: GRACIA_LANZAMIENTO_MS,
+        alLinea: (l) => {
+          const t = limpiarLineaRegistro(l).trim();
+          if (t === '') return;
+          ultimas.push(t);
+          if (ultimas.length > 3) ultimas.shift();
+        },
+      });
+      codigo = res.codigo;
+    } catch (e) {
+      fallo = e instanceof Error ? e.message : String(e);
+    } finally {
+      clearTimeout(tope);
+    }
+    if (vencido) {
+      return {
+        codigo: 1,
+        stdout: '',
+        stderr: `Se agotó el plazo (${Math.round(timeoutMs / 1000)} s) y se detuvo el proceso.`,
+      };
+    }
+    return { codigo, stdout: '', stderr: fallo || ultimas.join(' | ') };
+  }
+
   private fallo(r: { stderr: string; stdout: string }, que: string): ErrorWolf {
     return new ErrorWolf('contenedores.accion_fallo', `No se pudo ${que}.`, {
       detalle: textoCorto(r.stderr || r.stdout, 190),
@@ -880,7 +936,7 @@ export class Contenedores {
     const cfg = await this.correr(
       inv,
       this.argsCompose(r, 'config', '--format', 'json'),
-      PLAZO_COMPOSE_LEER_MS,
+      this.d.plazosCompose?.leerMs ?? PLAZO_COMPOSE_LEER_MS,
       r.carpeta,
     );
     if (cfg.codigo !== 0) {
@@ -1005,10 +1061,13 @@ export class Contenedores {
       }
     }
     const args = accion === 'levantar' ? ['up', '-d'] : ['down'];
-    const res = await this.correr(
+    const plazos = this.d.plazosCompose;
+    const res = await this.correrConPlazo(
       inv,
       this.argsCompose(r, ...args),
-      accion === 'levantar' ? PLAZO_COMPOSE_UP_MS : PLAZO_COMPOSE_DOWN_MS,
+      accion === 'levantar'
+        ? (plazos?.upMs ?? PLAZO_COMPOSE_UP_MS)
+        : (plazos?.downMs ?? PLAZO_COMPOSE_DOWN_MS),
       r.carpeta,
     );
     await this.lista(motor).catch(() => undefined);

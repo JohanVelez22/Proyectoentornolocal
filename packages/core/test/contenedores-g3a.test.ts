@@ -44,6 +44,9 @@ type Llamada = {
   timeoutMs: number | undefined;
   cwd: string | undefined;
   env: Record<string, string> | undefined;
+  /** Se lanzó con el lanzador (con señal para matar el árbol), no con el ejecutor. */
+  lanzada?: boolean;
+  senal?: AbortSignal;
 };
 
 /** Salida de `compose config --format json` de un archivo sencillo. */
@@ -62,6 +65,7 @@ function montar(
     config?: string;
     /** Salida de `ps -a` (por omisión, la de ejemplo). */
     ps?: string;
+    plazosCompose?: { leerMs?: number; upMs?: number; downMs?: number };
   } = {},
 ) {
   const llamadas: Llamada[] = [];
@@ -95,7 +99,23 @@ function montar(
   };
   const c = new Contenedores({
     exec,
-    lanzar: opciones.lanzar ?? (async () => ({ codigo: 0 })),
+    lanzar:
+      opciones.lanzar ??
+      (async (_cmd, args, opts) => {
+        llamadas.push({
+          args,
+          timeoutMs: undefined,
+          cwd: opts?.cwd,
+          env: opts?.env,
+          lanzada: true,
+          ...(opts?.senal ? { senal: opts.senal } : {}),
+        });
+        const a = args[0] === '-H' ? args.slice(2) : args;
+        const r = opciones.responder?.(a);
+        for (const l of (r?.stderr ?? '').split('\n')) if (l) opts?.alLinea?.(l, 'stderr');
+        for (const l of (r?.stdout ?? '').split('\n')) if (l) opts?.alLinea?.(l, 'stdout');
+        return { codigo: r?.codigo ?? 0 };
+      }),
     plataforma: {
       nombreEjecutable: (b) => `${b}.bin`,
       carpetasContenedores: async () => ['/conocida'],
@@ -106,6 +126,7 @@ function montar(
     emitir: (d) => emitidos.push(d),
     ...(opciones.proyectos ? { proyectos: async () => opciones.proyectos! } : {}),
     intervaloLineasMs: 5,
+    ...(opciones.plazosCompose ? { plazosCompose: opciones.plazosCompose } : {}),
   });
   /** Llamadas después de la detección y de la lista que sirve de base. */
   const con = (primero: string) => llamadas.filter((l) => l.args[2] === primero);
@@ -696,6 +717,88 @@ describe('compose por proyecto', () => {
       // DOCKER_CONFIG no se toca: vaciarlo rompería el inicio de sesión en el registro.
       expect(l.env).not.toHaveProperty('DOCKER_CONFIG');
     }
+  });
+
+  describe('up y down se lanzan con el lanzador que mata el árbol de procesos', () => {
+    it('van por el lanzador, con señal, carpeta y entorno fijados, y no por el ejecutor', async () => {
+      const p = await proyecto();
+      const { c, llamadas } = montar({ proyectos: [p] });
+      const huella = await huellaDe(c);
+      llamadas.length = 0;
+      await c.accionCompose('docker', 'p1', 'levantar', true, huella);
+      await c.accionCompose('docker', 'p1', 'bajar', true, huella);
+      const lanzadas = llamadas.filter((l) => l.lanzada);
+      expect(lanzadas.map((l) => sinPrefijo(l).slice(sinPrefijo(l).indexOf('-p') + 2))).toEqual([
+        ['up', '-d'],
+        ['down'],
+      ]);
+      expect(
+        llamadas.filter((l) => !l.lanzada && (l.args.includes('up') || l.args.includes('down'))),
+      ).toEqual([]);
+      for (const l of lanzadas) {
+        expect(l.args.slice(0, 2)).toEqual(['-H', PIPE]);
+        expect(l.cwd).toBe(await realpathDe(p.carpeta));
+        expect(l.env).toHaveProperty('COMPOSE_FILE', '');
+        expect(l.senal).toBeInstanceOf(AbortSignal);
+        expect(l.senal!.aborted).toBe(false);
+      }
+    });
+
+    it('al vencer el plazo se aborta la señal (taskkill del árbol) y se informa', async () => {
+      const p = await proyecto();
+      for (const [accion, plazo] of [
+        ['levantar', { upMs: 30 }],
+        ['bajar', { downMs: 30 }],
+      ] as const) {
+        let senal: AbortSignal | undefined;
+        let opcionesLanzar: OpcionesLanzar | undefined;
+        const lanzar: Lanzador = (_c, _a, o) => {
+          senal = o?.senal;
+          opcionesLanzar = o;
+          return new Promise((resolve) =>
+            senal?.addEventListener('abort', () => resolve({ codigo: 1 })),
+          );
+        };
+        const { c } = montar({ proyectos: [p], lanzar, plazosCompose: plazo });
+        const huella = await huellaDe(c);
+        const r = c.accionCompose('docker', 'p1', accion, true, huella);
+        await expect(r).rejects.toMatchObject({
+          codigo: 'contenedores.accion_fallo',
+          datos: { detalle: expect.stringContaining('plazo') },
+        });
+        expect(senal!.aborted).toBe(true);
+        expect(opcionesLanzar!.matarGrupo).toBe(true);
+        expect(opcionesLanzar!.graciaMs).toBeGreaterThan(0);
+      }
+    });
+
+    it('si compose falla, el detalle sale de las últimas líneas que escribió', async () => {
+      const p = await proyecto();
+      const { c } = montar({
+        proyectos: [p],
+        responder: (a) =>
+          esCompose(a) && a.includes('up')
+            ? { codigo: 1, stderr: 'Pulling web\nError response: port is already allocated' }
+            : undefined,
+      });
+      await expect(
+        c.accionCompose('docker', 'p1', 'levantar', true, await huellaDe(c)),
+      ).rejects.toMatchObject({
+        codigo: 'contenedores.accion_fallo',
+        datos: { detalle: expect.stringContaining('port is already allocated') },
+      });
+    });
+
+    it('si el lanzador no puede lanzar el programa, es un fallo normal', async () => {
+      const p = await proyecto();
+      const lanzar: Lanzador = async () => {
+        throw new Error('spawn docker ENOENT');
+      };
+      const { c } = montar({ proyectos: [p], lanzar });
+      await expect(
+        c.accionCompose('docker', 'p1', 'bajar', true, await huellaDe(c)),
+      ).rejects.toMatchObject({ codigo: 'contenedores.accion_fallo' });
+    });
   });
 
   it('registros de compose: logs -f con tope, cancelables, emitidos con compose: true', async () => {
