@@ -120,6 +120,7 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
 <style scoped>
 .panel {
   margin-bottom: var(--wc-esp-4);
+  container-type: inline-size;
 }
 .panel-cabecera {
   display: flex;
@@ -147,11 +148,25 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
   gap: var(--wc-esp-2);
   min-width: 0;
 }
+/*
+ * Las tarjetas llenan la fila a cualquier ancho, sin hueco a la derecha (F07). Con cuatro (D2b:
+ * CPU, memoria, red y disco) las filas son siempre completas: 4, 2×2 o una debajo de otra, nunca
+ * tres arriba y una sola abajo (lo que daba `auto-fit` a 1024 px).
+ */
 .metricas {
   display: grid;
-  /* Las tarjetas llenan la fila a cualquier ancho, sin hueco a la derecha (F07). */
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--wc-esp-3);
+}
+@container (min-width: 400px) {
+  .metricas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 720px) {
+  .metricas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .metrica {
   border-radius: var(--wc-radio-lg);

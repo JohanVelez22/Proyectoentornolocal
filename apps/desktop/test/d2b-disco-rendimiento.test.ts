@@ -148,6 +148,14 @@ describe('TarjetaActividadDisco (DOM)', () => {
   it('el panel de Rendimiento incluye la tarjeta junto a CPU, memoria y red', () => {
     expect(fuente('componentes/PanelRendimiento.vue')).toContain('<TarjetaActividadDisco />');
   });
+
+  it('con cuatro tarjetas las filas van completas (4, 2×2 o 1): nunca tres y una suelta', () => {
+    const src = fuente('componentes/PanelRendimiento.vue');
+    expect(src).toContain('container-type: inline-size');
+    expect(src).toContain('repeat(4, minmax(0, 1fr))');
+    expect(src).toContain('repeat(2, minmax(0, 1fr))');
+    expect(src).not.toMatch(/\.metricas\s*\{[^}]*auto-fit/);
+  });
 });
 
 describe('icono del disco de la barra superior (D2b)', () => {

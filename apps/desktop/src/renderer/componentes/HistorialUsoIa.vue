@@ -340,6 +340,7 @@ function pedirBorrar(): void {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-3);
+  container-type: inline-size;
 }
 .cabecera h2 {
   margin: 0 0 var(--wc-esp-1);
@@ -419,10 +420,21 @@ h3 {
   border: 1px solid var(--wc-borde);
   border-radius: var(--wc-radio-lg);
 }
+/* Cuatro cifras: siempre filas completas (4, 2×2 o 1), nunca tres y una suelta a 1024 px (D2b). */
 .tarjetas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--wc-esp-3);
+}
+@container (min-width: 400px) {
+  .tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 720px) {
+  .tarjetas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .tarjeta {
   display: flex;
