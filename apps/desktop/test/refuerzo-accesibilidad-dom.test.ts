@@ -90,8 +90,102 @@ describe('refuerzo de accesibilidad', () => {
     const i = document.createElement('input');
     i.setAttribute('placeholder', 'Buscar');
     el.appendChild(i);
-    await new Promise((r) => setTimeout(r, 50));
+    await new Promise((r) => setTimeout(r, 250));
     expect(i.getAttribute('aria-label')).toBe('Buscar');
+    baja();
+  });
+
+  it('lo que puso el repaso se recalcula (placeholder reutilizado); lo puesto por el código, no', async () => {
+    const el = document.createElement('div');
+    const auto = document.createElement('input');
+    auto.setAttribute('placeholder', 'Buscar');
+    const propio = document.createElement('input');
+    propio.setAttribute('aria-label', 'Del código');
+    propio.setAttribute('placeholder', 'Otro');
+    el.append(auto, propio);
+    document.body.appendChild(el);
+    reforzarAccesibilidad(el, T);
+    expect(auto.getAttribute('aria-label')).toBe('Buscar');
+    expect(auto.hasAttribute('data-a11y-auto')).toBe(true);
+    auto.setAttribute('placeholder', 'Filtrar');
+    propio.setAttribute('placeholder', 'Cambiado');
+    reforzarAccesibilidad(el, T);
+    expect(auto.getAttribute('aria-label')).toBe('Filtrar');
+    expect(propio.getAttribute('aria-label')).toBe('Del código');
+    expect(propio.hasAttribute('data-a11y-auto')).toBe(false);
+    // Sin ningún nombre posible, se quita el que se había puesto (no queda uno viejo).
+    auto.removeAttribute('placeholder');
+    reforzarAccesibilidad(el, T);
+    expect(auto.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('al cambiar el idioma, «+» y «−» toman los textos nuevos', async () => {
+    const el = await montar(() => h(NInputNumber, { value: 5, min: 0, max: 10 }));
+    let textos = T;
+    const baja = vigilarAccesibilidad(el, () => textos, { espera: 5 });
+    const nombres = (): (string | null)[] =>
+      [...el.querySelectorAll('.n-button')].map((b) => b.getAttribute('aria-label'));
+    expect(nombres()).toEqual(['Disminuir', 'Aumentar']);
+    textos = { aumentar: 'Increase', disminuir: 'Decrease' };
+    const lang = document.documentElement.lang;
+    document.documentElement.lang = 'en';
+    await new Promise((r) => setTimeout(r, 50));
+    expect(nombres()).toEqual(['Decrease', 'Increase']);
+    document.documentElement.lang = lang;
+    baja();
+  });
+
+  it('un hermano con un texto de 1 MB no se lee entero (ni con textContent)', () => {
+    const el = document.createElement('div');
+    const enorme = document.createElement('pre');
+    enorme.appendChild(document.createTextNode('x'.repeat(1024 * 1024)));
+    let lecturas = 0;
+    const original = Object.getOwnPropertyDescriptor(
+      Object.getPrototypeOf(Object.getPrototypeOf(Object.getPrototypeOf(enorme))),
+      'textContent',
+    );
+    Object.defineProperty(enorme, 'textContent', {
+      get() {
+        lecturas++;
+        return original?.get?.call(enorme) ?? '';
+      },
+    });
+    const campo = document.createElement('textarea');
+    el.append(enorme, campo);
+    document.body.appendChild(el);
+    expect(nombreProbable(campo)).toBe('');
+    expect(lecturas).toBe(0);
+  });
+
+  it('un hermano con muchos nodos no se recorre entero', () => {
+    const el = document.createElement('div');
+    const tabla = document.createElement('div');
+    for (let i = 0; i < 5000; i++) tabla.appendChild(document.createElement('span'));
+    tabla.lastElementChild!.textContent = 'Nombre';
+    const campo = document.createElement('textarea');
+    el.append(tabla, campo);
+    document.body.appendChild(el);
+    // Con el tope, el texto del final (tras miles de nodos) no llega a leerse.
+    expect(nombreProbable(campo)).toBe('');
+  });
+
+  it('1000 nodos añadidos en ráfaga dan un solo repaso, y solo de lo añadido', async () => {
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const repasos: boolean[] = [];
+    const baja = vigilarAccesibilidad(el, () => T, {
+      espera: 20,
+      alRepasar: (completo) => repasos.push(completo),
+    });
+    expect(repasos).toEqual([true]);
+    for (let i = 0; i < 1000; i++) {
+      const c = document.createElement('input');
+      c.setAttribute('placeholder', `Campo ${i}`);
+      el.appendChild(c);
+    }
+    await new Promise((r) => setTimeout(r, 100));
+    expect(repasos).toEqual([true, false]);
+    expect(el.lastElementChild!.getAttribute('aria-label')).toBe('Campo 999');
     baja();
   });
 });
