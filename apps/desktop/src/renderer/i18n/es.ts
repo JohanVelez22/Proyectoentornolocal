@@ -3332,6 +3332,12 @@ export const es = {
       enviar: 'Enviar el mensaje',
     },
     dialogo: {
+      nombreObligatorio: 'Escriba un nombre para el proveedor.',
+      urlInvalida:
+        'La dirección debe empezar por https://. Solo http://127.0.0.1 (su propio equipo) puede ir sin cifrar, y sin usuario, espacios ni parámetros.',
+      claveLarga:
+        'La clave es demasiado larga (máximo 512 caracteres): revise que pegó solo la clave.',
+      claveMalFormada: 'La clave no puede llevar espacios, saltos de línea ni letras con tilde.',
       avanzado: 'Avanzado',
       nuevo: 'Agregar proveedor de IA',
       editar: (nombre: string) => `Editar ${nombre}`,
@@ -8391,7 +8397,7 @@ export const es = {
       cual: 'Terminal',
     },
     faltaRuntime: (n: string) =>
-      `Falta ${n}: instálalo desde Servicios antes de crear el proyecto.`,
+      `Falta ${n}: instálelo desde Servicios antes de crear el proyecto.`,
     categorias: {
       frontend: 'Frontend',
       backend: 'Backend',
@@ -8483,6 +8489,9 @@ export const es = {
       },
     },
     campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `Se creará como «${nombre}» (sin tildes, en minúsculas y con guiones).`,
+      irAVersiones: 'Ir a Versiones',
       nombre: 'Nombre del proyecto',
       nombrePlaceholder: 'mi-tienda',
       nombreAyuda: (dominio: string) => `Será ${dominio}: minúsculas, números y guiones.`,

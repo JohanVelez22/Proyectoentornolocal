@@ -28,6 +28,7 @@ import {
   TIPOS_CON_CLAVE,
   TIPOS_NUBE,
   URL_POR_DEFECTO,
+  urlBaseValida,
   urlEfectiva,
   type TipoNube,
 } from '../utilidades/ia';
@@ -75,13 +76,24 @@ const enmascarada = computed(() => (props.proveedor ? claveEnmascarada(props.pro
 const hostPrivado = computed(() =>
   hostPrivadoDe(urlBase.value.trim() || (URL_POR_DEFECTO[tipo.value] ?? '')),
 );
-const errorUrl = computed(() =>
-  tipo.value === 'compatible' && !urlBase.value.trim() ? t.urlObligatoria : null,
-);
-const errorNombre = computed(() => (nombre.value.trim() ? null : t.nombre));
+const errorUrl = computed(() => {
+  const u = urlBase.value.trim();
+  if (!u) return tipo.value === 'compatible' ? t.urlObligatoria : null;
+  // La misma regla que el proceso principal: así el error sale junto al campo y no como un aviso genérico.
+  return urlBaseValida(u) ? null : t.urlInvalida;
+});
+const errorNombre = computed(() => (nombre.value.trim() ? null : t.nombreObligatorio));
+/** Tope de la clave: las reales miden decenas de caracteres; más de esto es haber pegado de más. */
+const MAX_CLAVE = 512;
+const errorClave = computed(() => {
+  const c = clave.value;
+  if (c.length > MAX_CLAVE) return t.claveLarga;
+  // Si lleva un blanco o letras fuera de ASCII, el proceso principal la rechazaría al guardar.
+  return c !== '' && !/^[!-~]+$/.test(c.trim()) ? t.claveMalFormada : null;
+});
 const placeholderUrl = computed(() => URL_POR_DEFECTO[tipo.value] ?? 'https://');
 const documentacion = computed(() => documentacionDePreset(preset.value));
-const valido = computed(() => !errorUrl.value && !errorNombre.value);
+const valido = computed(() => !errorUrl.value && !errorNombre.value && !errorClave.value);
 
 watch(mostrar, (v) => {
   clave.value = '';
@@ -167,6 +179,8 @@ async function guardarConfig(c: ConfigProveedorIa): Promise<boolean> {
 
 async function guardar(): Promise<void> {
   intentado.value = true;
+  // La dirección de un proveedor no compatible vive en «Avanzado»: se abre para que se vea el error.
+  if (errorUrl.value) avanzadoAbierto.value = true;
   if (!valido.value || ocupado('guardar')) return;
   const c = datos();
   // La clave sale del campo ya mismo: aunque algo falle, no queda en la pantalla.
@@ -224,9 +238,15 @@ function borrarClave(): void {
       </NFormItem>
       <NFormItem
         :label="t.nombre"
+        :feedback="intentado && errorNombre ? errorNombre : undefined"
         :validation-status="intentado && errorNombre ? 'error' : undefined"
       >
-        <NInput v-model:value="nombre" :maxlength="60" :placeholder="conEj('OpenRouter')" />
+        <NInput
+          v-model:value="nombre"
+          :maxlength="60"
+          :placeholder="conEj('OpenRouter')"
+          :input-props="{ 'aria-invalid': intentado && errorNombre !== null }"
+        />
       </NFormItem>
       <NFormItem
         v-if="tipo === 'compatible'"
@@ -245,17 +265,20 @@ function borrarClave(): void {
       <NFormItem
         :label="t.clave"
         :feedback="
-          enmascarada
-            ? t.claveGuardada(enmascarada)
-            : TIPOS_CON_CLAVE.has(tipo)
-              ? t.claveAyuda
-              : t.claveOpcional
+          errorClave
+            ? errorClave
+            : enmascarada
+              ? t.claveGuardada(enmascarada)
+              : TIPOS_CON_CLAVE.has(tipo)
+                ? t.claveAyuda
+                : t.claveOpcional
         "
+        :validation-status="errorClave ? 'error' : undefined"
       >
         <NInput
           v-model:value="clave"
           type="password"
-          :maxlength="4096"
+          :maxlength="MAX_CLAVE + 1"
           :placeholder="t.claveNueva"
           :input-props="{ spellcheck: false, autocomplete: 'off' }"
           class="mono"

@@ -811,6 +811,12 @@ export const ruExtra: TextosParciales = {
       importado: (n: number) => `Импортировано: ${n} (без ключей: добавьте ключ каждому).`,
     },
     dialogo: {
+      nombreObligatorio: 'Введите имя поставщика.',
+      urlInvalida:
+        'Адрес должен начинаться с https://. Без шифрования допустим только http://127.0.0.1 (ваш компьютер), без пользователя, пробелов и параметров.',
+      claveLarga:
+        'Ключ слишком длинный (не более 512 символов): проверьте, что вставлен только ключ.',
+      claveMalFormada: 'Ключ не может содержать пробелы, переводы строки и буквы с диакритикой.',
       avanzado: 'Дополнительно',
     },
     guia: {
@@ -4510,6 +4516,11 @@ export const ruExtra: TextosParciales = {
     usados: (u: string, t: string) => `Занято ${u} из ${t}`,
   },
   nuevoProyecto: {
+    campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `Будет создан как «${nombre}» (без диакритики, строчными буквами и с дефисами).`,
+      irAVersiones: 'Перейти к версиям',
+    },
     terminal: {
       abrir: 'Открыть терминал в папке по завершении',
       cual: 'Терминал',

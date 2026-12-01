@@ -39,6 +39,9 @@ import {
   formularioInicial,
   infoDe,
   nombreBaseDe,
+  nombreValido,
+  normalizarNombre,
+  motorDeObjetivo,
   opcionesBase,
   ordenarRamas,
   ramasPython,
@@ -48,6 +51,7 @@ import {
   type AccionError,
   type FormProyecto,
 } from '../utilidades/nuevoProyecto';
+import { REGLA_NOMBRE } from '../utilidades/bd';
 import { avanceReceta, etiquetaPaso, pasoConError } from '../utilidades/proyectos';
 import { urlLocal } from '../utilidades/sitios';
 import Desplegable from './Desplegable.vue';
@@ -82,6 +86,8 @@ const paso = ref<Paso>(0);
 const fase = ref<Fase>('asistente');
 const form = reactive<FormProyecto>(formularioInicial('laravel'));
 const baseEditada = ref(false);
+/** La persona marcó o desmarcó «Crear una base»: deja de ajustarse sola a lo instalado. */
+const conBaseTocada = ref(false);
 
 /* ───── Versiones y bases disponibles ───── */
 
@@ -154,7 +160,11 @@ function completarPorDefecto(): void {
   if (info.value.usaBase && !bases.value.some((b) => b.value === form.objetivoBd)) {
     form.objetivoBd = baseSugerida(bases.value, info.value.motor);
   }
-  if (!baseEditada.value) form.nombreBase = nombreBaseDe(form.nombre.trim());
+  // Sin ningún motor instalado por WolfCore Dev, la base queda en «Ninguna» (y no en un MySQL externo).
+  if (info.value.usaBase && !conBaseTocada.value && !form.plantilla) {
+    form.conBase = form.objetivoBd !== null;
+  }
+  if (!baseEditada.value) form.nombreBase = nombreBaseDe(normalizarNombre(form.nombre));
 }
 watch([ramasPhp, ramasPy, bases, () => form.nombre], completarPorDefecto);
 
@@ -162,6 +172,7 @@ function elegirTipo(tipo: TipoGenerador): void {
   const { nombre, carpetaPadre } = form;
   Object.assign(form, formularioInicial(tipo), { nombre, carpetaPadre });
   baseEditada.value = false;
+  conBaseTocada.value = false;
   completarPorDefecto();
 }
 
@@ -180,6 +191,7 @@ function elegirPlantilla(pl: Plantilla): void {
   const { nombre, carpetaPadre } = form;
   Object.assign(form, formularioDePlantilla(pl), { nombre, carpetaPadre });
   baseEditada.value = false;
+  conBaseTocada.value = false;
   completarPorDefecto();
 }
 
@@ -232,6 +244,35 @@ const errorDatos = computed(
   () =>
     validarPedido({ ...form, confirmarHuellaDebil: true }, t.errores) ?? textoFaltaRuntime.value,
 );
+/** Errores junto al campo que los causa (F45): el nombre del proyecto y el de la base, cada uno aparte. */
+const nombreNormalizado = computed(() => normalizarNombre(form.nombre));
+const errorNombre = computed(() =>
+  form.nombre.trim() && !nombreValido(nombreNormalizado.value) ? t.errores.nombreInvalido : null,
+);
+const nombreSeNormaliza = computed(
+  () =>
+    form.nombre.trim() !== '' &&
+    !errorNombre.value &&
+    nombreNormalizado.value !== form.nombre.trim(),
+);
+const errorBase = computed(() => {
+  if (!info.value.usaBase || !form.conBase || !form.objetivoBd) return null;
+  const regla = REGLA_NOMBRE[motorDeObjetivo(form.objetivoBd)];
+  return regla && !regla.test(form.nombreBase) ? t.errores.baseInvalida : null;
+});
+/** Lo que queda para el pie del paso: lo que no tiene un campo propio. */
+const errorGeneral = computed(() =>
+  errorDatos.value === t.errores.nombreInvalido || errorDatos.value === t.errores.baseInvalida
+    ? null
+    : errorDatos.value,
+);
+
+/** Sin PHP o Python instalados: lleva a Servicios › Versiones para instalarlos (F46). */
+function irAVersiones(servicio: 'php' | 'python'): void {
+  emit('cerrar');
+  void router.push({ name: 'servicios.versiones', params: { servicio } });
+}
+
 const errorTotal = computed(() => validarPedido(form, t.errores) ?? textoFaltaRuntime.value);
 const sinMotores = computed(() => info.value.usaBase && form.conBase && bases.value.length === 0);
 
@@ -292,6 +333,7 @@ watch(
     if (!v) return;
     Object.assign(form, formularioInicial('laravel'));
     baseEditada.value = false;
+    conBaseTocada.value = false;
     paso.value = 0;
     fase.value = 'asistente';
     errorCreacion.value = null;
@@ -516,10 +558,21 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             size="small"
             class="mono"
             :placeholder="conEj(t.campos.nombrePlaceholder)"
-            :input-props="{ spellcheck: false, autocomplete: 'off' }"
+            :status="errorNombre ? 'error' : undefined"
+            :input-props="{
+              spellcheck: false,
+              autocomplete: 'off',
+              'aria-invalid': errorNombre !== null,
+            }"
           />
+          <small v-if="errorNombre" class="nota error" role="alert" data-error-nombre>{{
+            errorNombre
+          }}</small>
+          <small v-else-if="nombreSeNormaliza" class="nota" role="status" data-nombre-normalizado>{{
+            t.campos.nombreNormalizado(nombreNormalizado)
+          }}</small>
           <small class="nota">{{
-            t.campos.nombreAyuda(`${form.nombre.trim() || t.campos.nombrePlaceholder}.test`)
+            t.campos.nombreAyuda(`${nombreNormalizado || t.campos.nombrePlaceholder}.test`)
           }}</small>
         </label>
 
@@ -548,7 +601,12 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             :options="opcionesPhp"
             :aria-label="t.campos.php"
           />
-          <small v-else class="nota error">{{ t.campos.sinInstalada }}</small>
+          <small v-else class="nota error">
+            {{ t.campos.sinInstalada }}
+            <NButton text type="primary" size="tiny" data-ir-versiones @click="irAVersiones('php')">
+              {{ t.campos.irAVersiones }}
+            </NButton>
+          </small>
         </div>
         <div v-if="info.usaPython" class="campo">
           <span>{{ t.campos.python }}</span>
@@ -559,7 +617,18 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             :options="opcionesPy"
             :aria-label="t.campos.python"
           />
-          <small v-else class="nota error">{{ t.campos.sinInstalada }}</small>
+          <small v-else class="nota error">
+            {{ t.campos.sinInstalada }}
+            <NButton
+              text
+              type="primary"
+              size="tiny"
+              data-ir-versiones
+              @click="irAVersiones('python')"
+            >
+              {{ t.campos.irAVersiones }}
+            </NButton>
+          </small>
         </div>
 
         <template v-if="form.tipo === 'laravel' && !form.plantilla">
@@ -585,7 +654,9 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
         >
 
         <template v-if="info.usaBase">
-          <NCheckbox v-model:checked="form.conBase">{{ t.campos.conBase }}</NCheckbox>
+          <NCheckbox v-model:checked="form.conBase" @update:checked="conBaseTocada = true">{{
+            t.campos.conBase
+          }}</NCheckbox>
           <template v-if="form.conBase">
             <NAlert v-if="sinMotores" type="warning" :bordered="false">{{
               t.campos.sinMotores
@@ -610,9 +681,17 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
                   v-model:value="form.nombreBase"
                   size="small"
                   class="mono"
-                  :input-props="{ spellcheck: false, autocomplete: 'off' }"
+                  :status="errorBase ? 'error' : undefined"
+                  :input-props="{
+                    spellcheck: false,
+                    autocomplete: 'off',
+                    'aria-invalid': errorBase !== null,
+                  }"
                   @input="baseEditada = true"
                 />
+                <small v-if="errorBase" class="nota error" role="alert" data-error-base>{{
+                  errorBase
+                }}</small>
               </label>
             </template>
             <NCheckbox v-if="form.tipo === 'fastapi'" v-model:checked="form.pgvector">{{
@@ -624,8 +703,8 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
         <p v-if="runtimeFalta" class="nota error" role="status" data-falta-runtime>
           {{ t.faltaRuntime(runtimeFalta) }}
         </p>
-        <p v-if="errorDatos && form.nombre && !runtimeFalta" class="nota error" role="status">
-          {{ errorDatos }}
+        <p v-if="errorGeneral && form.nombre && !runtimeFalta" class="nota error" role="status">
+          {{ errorGeneral }}
         </p>
       </section>
 

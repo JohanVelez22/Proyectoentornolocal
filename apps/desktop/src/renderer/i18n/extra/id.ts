@@ -798,6 +798,12 @@ export const idExtra: TextosParciales = {
       importado: (n: number) => `${n} diimpor (tanpa kunci: tambahkan kunci masing-masing).`,
     },
     dialogo: {
+      nombreObligatorio: 'Ketik nama untuk penyedia.',
+      urlInvalida:
+        'Alamat harus diawali https://. Hanya http://127.0.0.1 (komputer Anda sendiri) yang boleh tanpa enkripsi, tanpa pengguna, spasi, atau parameter.',
+      claveLarga:
+        'Kunci terlalu panjang (maksimal 512 karakter): pastikan yang ditempel hanya kuncinya.',
+      claveMalFormada: 'Kunci tidak boleh berisi spasi, pemisah baris, atau huruf beraksen.',
       avanzado: 'Lanjutan',
     },
     pestanas: { etiqueta: 'Bagian AI', agentes: 'Agen', nube: 'Cloud', local: 'Model lokal' },
@@ -4439,6 +4445,11 @@ export const idExtra: TextosParciales = {
     usados: (u: string, t: string) => `${u} terpakai dari ${t}`,
   },
   nuevoProyecto: {
+    campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `Akan dibuat sebagai “${nombre}” (tanpa aksen, huruf kecil, dengan tanda hubung).`,
+      irAVersiones: 'Buka Versi',
+    },
     terminal: {
       abrir: 'Buka terminal di folder setelah selesai',
       cual: 'Terminal',

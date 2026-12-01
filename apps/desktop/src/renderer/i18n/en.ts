@@ -3307,6 +3307,12 @@ export const en: Textos = {
       enviar: 'Send the message',
     },
     dialogo: {
+      nombreObligatorio: 'Enter a name for the provider.',
+      urlInvalida:
+        'The address must start with https://. Only http://127.0.0.1 (your own computer) may go unencrypted, with no user, spaces or parameters.',
+      claveLarga:
+        'The key is too long (512 characters at most): check that you pasted only the key.',
+      claveMalFormada: 'The key cannot contain spaces, line breaks or accented letters.',
       avanzado: 'Advanced',
       nuevo: 'Add AI provider',
       editar: (nombre: string) => `Edit ${nombre}`,
@@ -8442,6 +8448,9 @@ export const en: Textos = {
       },
     },
     campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `It will be created as “${nombre}” (no accents, lowercase, with hyphens).`,
+      irAVersiones: 'Go to Versions',
       nombre: 'Project name',
       nombrePlaceholder: 'mi-tienda',
       nombreAyuda: (dominio: string) =>

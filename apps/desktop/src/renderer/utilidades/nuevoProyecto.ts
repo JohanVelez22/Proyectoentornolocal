@@ -347,6 +347,20 @@ export function formularioDePlantilla(pl: Plantilla): FormProyecto {
 const NOMBRE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const RESERVADOS = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/;
 
+/**
+ * Lo que se escribe como nombre se normaliza a lo que el núcleo acepta: sin tildes ni eñes, en
+ * minúsculas y con un guion entre cada grupo de letras y números («Mi Tienda ñandú» → «mi-tienda-nandu»).
+ * Se muestra el resultado real antes de crear (F45).
+ */
+export function normalizarNombre(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export const nombreValido = (n: string): boolean =>
   NOMBRE.test(n) && !n.endsWith('-') && !n.includes('--') && !RESERVADOS.test(n);
 
@@ -375,8 +389,8 @@ export function validarPedido(
   f: FormProyecto,
   t: Textos['nuevoProyecto']['errores'],
 ): string | null {
-  const nombre = f.nombre.trim();
-  if (!nombre) return t.nombreVacio;
+  if (!f.nombre.trim()) return t.nombreVacio;
+  const nombre = normalizarNombre(f.nombre);
   if (!nombreValido(nombre)) return t.nombreInvalido;
   if (!f.carpetaPadre) return t.sinCarpeta;
   const info = infoDe(f);
@@ -420,7 +434,7 @@ export function aPedido(f: FormProyecto): PedidoProyectoIpc {
   }
   return {
     tipo: f.tipo,
-    nombre: f.nombre.trim(),
+    nombre: normalizarNombre(f.nombre),
     carpetaPadre: f.carpetaPadre ?? '',
     ...(f.plantilla ? { plantilla: f.plantilla.id } : {}),
     ...(info.usaPhp && f.php ? { php: f.php } : {}),
@@ -437,12 +451,12 @@ export interface LineaResumen {
 
 /** Carpeta final del proyecto: la padre (sin barra final) más el nombre. */
 export const carpetaFinal = (f: Pick<FormProyecto, 'carpetaPadre' | 'nombre'>): string =>
-  `${(f.carpetaPadre ?? '').replace(/[\\/]+$/, '')}\\${f.nombre.trim()}`;
+  `${(f.carpetaPadre ?? '').replace(/[\\/]+$/, '')}\\${normalizarNombre(f.nombre)}`;
 
 /** Lo que se va a crear, en el orden en que se muestra. */
 export function resumen(f: FormProyecto): LineaResumen[] {
   const info = infoDe(f);
-  const n = f.nombre.trim();
+  const n = normalizarNombre(f.nombre);
   const r: LineaResumen[] = [
     { clave: 'tipo', valor: f.tipo },
     { clave: 'carpeta', valor: carpetaFinal(f) },
@@ -504,6 +518,8 @@ export interface OpcionBase {
   motor: MotorBd;
   apagada: boolean;
   predeterminada: boolean;
+  /** Un servidor que corre por fuera de WolfCore Dev (no instalado por la app): no se propone solo. */
+  externo?: boolean;
 }
 
 const MOTORES_SQL: readonly MotorBd[] = ['mysql', 'mariadb', 'postgresql'];
@@ -516,7 +532,8 @@ const MOTORES_SQL: readonly MotorBd[] = ['mysql', 'mariadb', 'postgresql'];
 export function opcionesBase(
   tipo: TipoGenerador,
   pgvector: boolean,
-  servicios: readonly Pick<EstadoServicio, 'id' | 'nombre' | 'instancias'>[],
+  servicios: readonly (Pick<EstadoServicio, 'id' | 'nombre' | 'instancias'> &
+    Partial<Pick<EstadoServicio, 'estado'>>)[],
   plantilla: Pick<Plantilla, 'motorBase'> | null = null,
 ): OpcionBase[] {
   if (plantilla ? plantilla.motorBase === null : !infoTipo(tipo).usaBase) return [];
@@ -545,19 +562,31 @@ export function opcionesBase(
         });
       }
     } else {
-      r.push({ value: motor, label: s.nombre, motor, apagada: false, predeterminada: true });
+      r.push({
+        value: motor,
+        label: s.nombre,
+        motor,
+        apagada: false,
+        predeterminada: true,
+        ...(s.estado === 'externo' ? { externo: true } : {}),
+      });
     }
   }
   return r;
 }
 
-/** Elige la primera instancia predeterminada (o la primera) de la lista. */
+/**
+ * Elige la primera instancia predeterminada (o la primera) de la lista. Un servidor externo (que
+ * corre fuera de WolfCore Dev) no se propone solo: sin ninguno propio devuelve null, que el
+ * asistente toma como «Ninguna» (F46).
+ */
 export function baseSugerida(
   opciones: readonly OpcionBase[],
   motor: MotorBd | null,
 ): string | null {
-  const delMotor = opciones.filter((o) => o.motor === motor);
-  return (delMotor.find((o) => o.predeterminada) ?? delMotor[0] ?? opciones[0])?.value ?? null;
+  const propias = opciones.filter((o) => o.externo !== true);
+  const delMotor = propias.filter((o) => o.motor === motor);
+  return (delMotor.find((o) => o.predeterminada) ?? delMotor[0] ?? propias[0])?.value ?? null;
 }
 
 const numeros = (v: string): number[] => v.split('.').map((x) => Number.parseInt(x, 10) || 0);

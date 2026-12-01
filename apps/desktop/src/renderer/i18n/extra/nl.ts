@@ -841,6 +841,12 @@ export const nlExtra: TextosParciales = {
       importado: (n: number) => `${n} geïmporteerd (zonder sleutel: voeg die van elk toe).`,
     },
     dialogo: {
+      nombreObligatorio: 'Typ een naam voor de provider.',
+      urlInvalida:
+        'Het adres moet met https:// beginnen. Alleen http://127.0.0.1 (uw eigen computer) mag zonder versleuteling, zonder gebruiker, spaties of parameters.',
+      claveLarga:
+        'De sleutel is te lang (maximaal 512 tekens): controleer of u alleen de sleutel hebt geplakt.',
+      claveMalFormada: 'De sleutel mag geen spaties, regeleinden of letters met accenten bevatten.',
       avanzado: 'Geavanceerd',
     },
     guia: {
@@ -4564,6 +4570,11 @@ export const nlExtra: TextosParciales = {
     usados: (u: string, t: string) => `${u} in gebruik van ${t}`,
   },
   nuevoProyecto: {
+    campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `Wordt aangemaakt als “${nombre}” (zonder accenten, kleine letters, met koppeltekens).`,
+      irAVersiones: 'Naar Versies',
+    },
     terminal: {
       abrir: 'Open na afloop een terminal in de map',
       cual: 'Terminal',

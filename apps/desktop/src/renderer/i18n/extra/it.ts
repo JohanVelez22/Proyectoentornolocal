@@ -830,6 +830,12 @@ export const itExtra: TextosParciales = {
       importado: (n: number) => `${n} importati (senza chiave: aggiungi quella di ciascuno).`,
     },
     dialogo: {
+      nombreObligatorio: 'Scriva un nome per il fornitore.',
+      urlInvalida:
+        'L’indirizzo deve iniziare con https://. Solo http://127.0.0.1 (il suo computer) può essere non cifrato, senza utente, spazi né parametri.',
+      claveLarga:
+        'La chiave è troppo lunga (al massimo 512 caratteri): controlli di aver incollato solo la chiave.',
+      claveMalFormada: 'La chiave non può contenere spazi, a capo né lettere accentate.',
       avanzado: 'Avanzate',
     },
     guia: {
@@ -4529,6 +4535,11 @@ export const itExtra: TextosParciales = {
     usados: (u: string, t: string) => `${u} usati su ${t}`,
   },
   nuevoProyecto: {
+    campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `Verrà creato come «${nombre}» (senza accenti, in minuscolo e con trattini).`,
+      irAVersiones: 'Vai a Versioni',
+    },
     terminal: {
       abrir: 'Apri un terminale nella cartella al termine',
       cual: 'Terminale',

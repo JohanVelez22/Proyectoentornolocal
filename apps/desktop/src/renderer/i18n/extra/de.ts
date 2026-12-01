@@ -867,6 +867,13 @@ export const deExtra: TextosParciales = {
       importado: (n: number) => `${n} importiert (ohne Schlüssel: Schlüssel jeweils ergänzen).`,
     },
     dialogo: {
+      nombreObligatorio: 'Geben Sie einen Namen für den Anbieter ein.',
+      urlInvalida:
+        'Die Adresse muss mit https:// beginnen. Nur http://127.0.0.1 (Ihr eigener Rechner) darf unverschlüsselt sein, ohne Benutzer, Leerzeichen oder Parameter.',
+      claveLarga:
+        'Der Schlüssel ist zu lang (höchstens 512 Zeichen): Prüfen Sie, ob Sie nur den Schlüssel eingefügt haben.',
+      claveMalFormada:
+        'Der Schlüssel darf keine Leerzeichen, Zeilenumbrüche oder Buchstaben mit Akzent enthalten.',
       avanzado: 'Erweitert',
     },
     guia: {
@@ -4619,6 +4626,11 @@ export const deExtra: TextosParciales = {
     usados: (u: string, t: string) => `${u} von ${t} belegt`,
   },
   nuevoProyecto: {
+    campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `Es wird als „${nombre}“ angelegt (ohne Akzente, kleingeschrieben, mit Bindestrichen).`,
+      irAVersiones: 'Zu Versionen',
+    },
     terminal: {
       abrir: 'Am Ende ein Terminal im Ordner öffnen',
       cual: 'Terminal',

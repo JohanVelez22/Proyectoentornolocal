@@ -785,6 +785,11 @@ export const koExtra: TextosParciales = {
       importado: (n: number) => `${n}개를 가져왔습니다(키 없음: 각각 키를 추가하세요).`,
     },
     dialogo: {
+      nombreObligatorio: '공급자 이름을 입력하십시오.',
+      urlInvalida:
+        '주소는 https://로 시작해야 합니다. 암호화 없이 쓸 수 있는 것은 http://127.0.0.1(본인 컴퓨터)뿐이며, 사용자·공백·매개변수는 안 됩니다.',
+      claveLarga: '키가 너무 깁니다(최대 512자). 키만 붙여넣었는지 확인하십시오.',
+      claveMalFormada: '키에는 공백, 줄바꿈, 악센트 문자를 쓸 수 없습니다.',
       avanzado: '고급',
     },
     guia: {
@@ -4348,6 +4353,11 @@ export const koExtra: TextosParciales = {
     usados: (u: string, t: string) => `${t} 중 ${u} 사용`,
   },
   nuevoProyecto: {
+    campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `“${nombre}”(으)로 만들어집니다(악센트 제거, 소문자, 하이픈 사용).`,
+      irAVersiones: '버전으로 이동',
+    },
     terminal: {
       abrir: '완료되면 폴더에서 터미널 열기',
       cual: '터미널',

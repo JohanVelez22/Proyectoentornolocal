@@ -682,6 +682,11 @@ export const zhExtra: TextosParciales = {
       importado: (n: number) => `已导入 ${n} 个（无密钥：请为每个添加密钥）。`,
     },
     dialogo: {
+      nombreObligatorio: '请为提供商输入名称。',
+      urlInvalida:
+        '地址必须以 https:// 开头。只有 http://127.0.0.1（您自己的电脑）可以不加密，且不能含用户名、空格或参数。',
+      claveLarga: '密钥太长（最多 512 个字符）：请确认只粘贴了密钥。',
+      claveMalFormada: '密钥不能包含空格、换行或带重音的字母。',
       avanzado: '高级',
     },
     pestanas: { etiqueta: 'AI 分区', agentes: '智能体', nube: '云端', local: '本地模型' },
@@ -4055,6 +4060,11 @@ export const zhExtra: TextosParciales = {
     usados: (u: string, t: string) => `已用 ${u} / 共 ${t}`,
   },
   nuevoProyecto: {
+    campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `将创建为“${nombre}”（去掉重音、小写、用连字符）。`,
+      irAVersiones: '前往版本',
+    },
     terminal: {
       abrir: '完成后在该文件夹中打开终端',
       cual: '终端',

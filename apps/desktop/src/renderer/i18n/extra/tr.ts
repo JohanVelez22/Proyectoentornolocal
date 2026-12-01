@@ -792,6 +792,12 @@ export const trExtra: TextosParciales = {
       importado: (n: number) => `${n} içe aktarıldı (anahtarsız: her birine anahtarını ekleyin).`,
     },
     dialogo: {
+      nombreObligatorio: 'Sağlayıcı için bir ad yazın.',
+      urlInvalida:
+        'Adres https:// ile başlamalı. Şifrelenmeden yalnızca http://127.0.0.1 (kendi bilgisayarınız) kullanılabilir; kullanıcı, boşluk veya parametre olmadan.',
+      claveLarga:
+        'Anahtar çok uzun (en fazla 512 karakter): yalnızca anahtarı yapıştırdığınızı denetleyin.',
+      claveMalFormada: 'Anahtar boşluk, satır sonu veya aksanlı harf içeremez.',
       avanzado: 'Gelişmiş',
     },
     guia: {
@@ -4413,6 +4419,11 @@ export const trExtra: TextosParciales = {
     usados: (u: string, t: string) => `${t} içinde ${u} kullanımda`,
   },
   nuevoProyecto: {
+    campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `“${nombre}” olarak oluşturulacak (aksansız, küçük harf, tire ile).`,
+      irAVersiones: 'Sürümlere git',
+    },
     terminal: {
       abrir: 'Bittiğinde klasörde bir terminal aç',
       cual: 'Terminal',

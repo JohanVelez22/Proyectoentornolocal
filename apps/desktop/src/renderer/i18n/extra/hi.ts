@@ -743,6 +743,11 @@ export const hiExtra: TextosParciales = {
       importado: (n: number) => `${n} आयात हुए (कुंजी नहीं: हर एक की कुंजी जोड़ें)।`,
     },
     dialogo: {
+      nombreObligatorio: 'प्रदाता के लिए नाम लिखें।',
+      urlInvalida:
+        'पता https:// से शुरू होना चाहिए। केवल http://127.0.0.1 (आपका अपना कंप्यूटर) बिना एन्क्रिप्शन के चल सकता है, उपयोगकर्ता, स्पेस या पैरामीटर के बिना।',
+      claveLarga: 'कुंजी बहुत लंबी है (अधिकतम 512 अक्षर): जाँचें कि आपने केवल कुंजी चिपकाई है।',
+      claveMalFormada: 'कुंजी में स्पेस, नई पंक्ति या उच्चारण-चिह्न वाले अक्षर नहीं हो सकते।',
       avanzado: 'उन्नत',
     },
     pestanas: { etiqueta: 'AI अनुभाग', agentes: 'एजेंट्स', nube: 'क्लाउड', local: 'लोकल मॉडल' },
@@ -4243,6 +4248,11 @@ export const hiExtra: TextosParciales = {
     usados: (u: string, t: string) => `${t} में से ${u} उपयोग में`,
   },
   nuevoProyecto: {
+    campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `यह “${nombre}” के रूप में बनेगा (बिना उच्चारण-चिह्न, छोटे अक्षर, हाइफ़न के साथ)।`,
+      irAVersiones: 'संस्करण पर जाएँ',
+    },
     terminal: {
       abrir: 'समाप्त होने पर फ़ोल्डर में टर्मिनल खोलें',
       cual: 'टर्मिनल',

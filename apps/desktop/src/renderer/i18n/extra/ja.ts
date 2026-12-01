@@ -809,6 +809,11 @@ export const jaExtra: TextosParciales = {
         `${n} 件をインポートしました（キーなし：各自のキーを追加してください）。`,
     },
     dialogo: {
+      nombreObligatorio: 'プロバイダー名を入力してください。',
+      urlInvalida:
+        'アドレスは https:// で始めてください。暗号化なしで使えるのは http://127.0.0.1（ご自身のコンピューター）だけで、ユーザー名・空白・パラメーターは使えません。',
+      claveLarga: 'キーが長すぎます（最大 512 文字）。キーだけを貼り付けたか確認してください。',
+      claveMalFormada: 'キーに空白、改行、アクセント付きの文字は使えません。',
       avanzado: '詳細設定',
     },
     guia: {
@@ -4454,6 +4459,11 @@ export const jaExtra: TextosParciales = {
     usados: (u: string, t: string) => `${t} 中 ${u} 使用`,
   },
   nuevoProyecto: {
+    campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `「${nombre}」として作成されます（アクセント記号なし、小文字、ハイフン区切り）。`,
+      irAVersiones: 'バージョンへ',
+    },
     terminal: {
       abrir: '完了したらフォルダーでターミナルを開く',
       cual: 'ターミナル',

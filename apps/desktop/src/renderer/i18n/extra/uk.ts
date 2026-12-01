@@ -807,6 +807,11 @@ export const ukExtra: TextosParciales = {
       importado: (n: number) => `Імпортовано: ${n} (без ключів: додайте ключ кожному).`,
     },
     dialogo: {
+      nombreObligatorio: 'Введіть назву постачальника.',
+      urlInvalida:
+        'Адреса має починатися з https://. Без шифрування допустимо лише http://127.0.0.1 (ваш комп’ютер), без користувача, пробілів і параметрів.',
+      claveLarga: 'Ключ задовгий (не більше 512 символів): перевірте, що вставлено лише ключ.',
+      claveMalFormada: 'Ключ не може містити пробілів, переносів рядка й літер з діакритикою.',
       avanzado: 'Додатково',
     },
     guia: {
@@ -4500,6 +4505,11 @@ export const ukExtra: TextosParciales = {
     usados: (u: string, t: string) => `Зайнято ${u} із ${t}`,
   },
   nuevoProyecto: {
+    campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `Буде створено як «${nombre}» (без діакритики, малими літерами й з дефісами).`,
+      irAVersiones: 'Перейти до версій',
+    },
     terminal: {
       abrir: 'Після завершення відкрити термінал у теці',
       cual: 'Термінал',

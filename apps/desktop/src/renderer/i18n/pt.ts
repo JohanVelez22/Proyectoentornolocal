@@ -3334,6 +3334,11 @@ export const pt: Textos = {
       enviar: 'Enviar a mensagem',
     },
     dialogo: {
+      nombreObligatorio: 'Escreva um nome para o provedor.',
+      urlInvalida:
+        'O endereço deve começar por https://. Só http://127.0.0.1 (o seu próprio computador) pode ir sem criptografia, sem usuário, espaços nem parâmetros.',
+      claveLarga: 'A chave é longa demais (máximo de 512 caracteres): confira se colou só a chave.',
+      claveMalFormada: 'A chave não pode ter espaços, quebras de linha nem letras acentuadas.',
       avanzado: 'Avançado',
       nuevo: 'Adicionar provedor de IA',
       editar: (nombre: string) => `Editar ${nombre}`,
@@ -8490,6 +8495,9 @@ export const pt: Textos = {
       },
     },
     campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `Será criado como «${nombre}» (sem acentos, em minúsculas e com hífens).`,
+      irAVersiones: 'Ir para Versões',
       nombre: 'Nome do projeto',
       nombrePlaceholder: 'mi-tienda',
       nombreAyuda: (dominio: string) => `Será ${dominio}: minúsculas, números e hifens.`,

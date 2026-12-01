@@ -831,6 +831,11 @@ export const plExtra: TextosParciales = {
       importado: (n: number) => `Zaimportowano ${n} (bez kluczy: dodaj klucz każdego).`,
     },
     dialogo: {
+      nombreObligatorio: 'Wpisz nazwę dostawcy.',
+      urlInvalida:
+        'Adres musi zaczynać się od https://. Bez szyfrowania działa tylko http://127.0.0.1 (własny komputer), bez użytkownika, spacji i parametrów.',
+      claveLarga: 'Klucz jest za długi (najwyżej 512 znaków): sprawdź, czy wklejono tylko klucz.',
+      claveMalFormada: 'Klucz nie może zawierać spacji, łamań wiersza ani liter z akcentami.',
       avanzado: 'Zaawansowane',
     },
     guia: {
@@ -4555,6 +4560,11 @@ export const plExtra: TextosParciales = {
     usados: (u: string, t: string) => `Zajęte ${u} z ${t}`,
   },
   nuevoProyecto: {
+    campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `Zostanie utworzony jako „${nombre}” (bez akcentów, małymi literami, z myślnikami).`,
+      irAVersiones: 'Przejdź do Wersji',
+    },
     terminal: {
       abrir: 'Po zakończeniu otwórz terminal w folderze',
       cual: 'Terminal',

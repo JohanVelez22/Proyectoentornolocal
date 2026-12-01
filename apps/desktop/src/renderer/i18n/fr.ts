@@ -3434,6 +3434,13 @@ export const fr: Textos = {
       enviar: 'Envoyer le message',
     },
     dialogo: {
+      nombreObligatorio: 'Saisissez un nom pour le fournisseur.',
+      urlInvalida:
+        'L’adresse doit commencer par https://. Seul http://127.0.0.1 (votre propre ordinateur) peut être non chiffré, sans utilisateur, espaces ni paramètres.',
+      claveLarga:
+        'La clé est trop longue (512 caractères au maximum) : vérifiez que vous n’avez collé que la clé.',
+      claveMalFormada:
+        'La clé ne peut contenir ni espaces, ni sauts de ligne, ni lettres accentuées.',
       avanzado: 'Avancé',
       nuevo: 'Ajouter un fournisseur d’IA',
       editar: (nombre: string) => `Modifier ${nombre}`,
@@ -8698,6 +8705,9 @@ export const fr: Textos = {
       },
     },
     campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `Il sera créé sous « ${nombre} » (sans accents, en minuscules et avec des tirets).`,
+      irAVersiones: 'Aller à Versions',
       nombre: 'Nom du projet',
       nombrePlaceholder: 'mi-tienda',
       nombreAyuda: (dominio: string) => `Ce sera ${dominio} : minuscules, chiffres et tirets.`,

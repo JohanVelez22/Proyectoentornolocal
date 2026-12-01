@@ -126,6 +126,29 @@ export const TIPOS_CON_CLAVE: ReadonlySet<TipoProveedorIa> = new Set([
   'anthropic',
 ]);
 
+/**
+ * La misma regla que `validarUrlBase` del núcleo (se vuelve a comprobar allí): `https://`, o `http://`
+ * solo hacia 127.0.0.1 o [::1]; sin usuario, espacios, consulta ni fragmento.
+ */
+export function urlBaseValida(url: string): boolean {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  const local = u.hostname === '127.0.0.1' || u.hostname === '[::1]';
+  return !(
+    (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) ||
+    u.username !== '' ||
+    u.password !== '' ||
+    u.search !== '' ||
+    u.hash !== '' ||
+    url.includes('@') ||
+    /[\s\\]/.test(url)
+  );
+}
+
 /** URL que usará el proveedor (la escrita o la del tipo), sin barra final. */
 export function urlEfectiva(p: Pick<ProveedorIaPublico, 'tipo' | 'urlBase'>): string | null {
   return (p.urlBase ?? URL_POR_DEFECTO[p.tipo])?.replace(/\/+$/, '') ?? null;
