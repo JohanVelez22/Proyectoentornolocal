@@ -192,6 +192,41 @@ describe('Chat: guardia de secretos en la ventana', () => {
   });
 });
 
+describe('Chat: lo que se envía cruza el puente hacia el proceso principal', () => {
+  // `ipcRenderer.invoke` clona los argumentos (algoritmo de clonado estructurado): un Proxy
+  // reactivo de Vue no se puede clonar y el envío fallaba con «An object could not be cloned»
+  // sin llegar al núcleo. El doble hace lo mismo que el puente.
+  const comoElPuente = async (p: PeticionChat): Promise<ResultadoChat> => {
+    const copia = structuredClone(p);
+    return {
+      conversacion: conv(CONV, [copia.texto, 'respuesta']),
+      cancelada: false,
+      proveedor: { id: 'ollama-local', nombre: 'Ollama', local: true },
+      modelo: 'llama3.2',
+      huboRespaldo: false,
+    };
+  };
+
+  for (const sel of [
+    { tipo: 'auto' as const },
+    { tipo: 'local' as const, motor: 'ollama' as const, modelo: 'llama3.2' },
+  ]) {
+    it(`con la elección «${sel.tipo}» el mensaje se envía (sin error de clonado)`, async () => {
+      const m = montar({ enviar: comoElPuente });
+      await m.chat.cargarEstado();
+      m.chat.elegirSeleccion(sel);
+      m.chat.borrador = 'Di hola en una palabra.';
+      await m.chat.enviar();
+      expect(m.chat.error).toBeNull();
+      expect(m.api['enviar']).toHaveBeenCalledTimes(1);
+      const p = m.api['enviar']!.mock.calls[0]![0] as PeticionChat;
+      expect(() => structuredClone(p)).not.toThrow();
+      expect(p.seleccion).toEqual(sel);
+      expect(m.chat.actual?.mensajes.at(-1)?.texto).toBe('respuesta');
+    });
+  }
+});
+
 describe('Chat: aviso de la nube en la ventana', () => {
   it('un proveedor sin aceptar pide el aviso; aceptar lo registra y entonces envía', async () => {
     const m = montar();

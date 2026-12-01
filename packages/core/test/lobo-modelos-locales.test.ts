@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AsistenteLobo, type DepsLobo } from '../src/lobo/asistente';
 import { detectarLocales, PUERTO_LMSTUDIO } from '../src/lobo/localesIa';
 import { trocearManual } from '../src/lobo/manual';
@@ -221,5 +221,43 @@ describe('elegir con qué modelo responde', () => {
     const r = await lobo(d).preguntar(pet(), null);
     expect(r).toMatchObject({ estado: 'fija', fija: 'sinModelo' });
     expect(d.llamadas.some((l) => l.includes('/chat'))).toBe(false);
+  });
+});
+
+describe('Zen-Pas con un modelo local que tarda (carga en frío)', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('espera más de 30 s a un modelo de este equipo (sin flujo, la respuesta llega entera al final)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const d = doble();
+    let senal: AbortSignal | undefined;
+    let contestar: (() => void) | null = null;
+    let pedido: () => void = () => undefined;
+    const llegoAlModelo = new Promise<void>((r) => (pedido = r));
+    const f: FetchIa = (u, i) => {
+      if (!u.endsWith('/api/chat')) return d.fetch(u, i);
+      senal = i.signal ?? undefined;
+      pedido();
+      return new Promise<Response>((resolver, rechazar) => {
+        senal?.addEventListener('abort', () => rechazar(new Error('abortado')));
+        contestar = () =>
+          resolver(new Response(JSON.stringify({ message: { content: 'Pulse Nueva base.' } })));
+      });
+    };
+    const p = lobo(d, { fetch: f }).preguntar(
+      pet({ modeloLocal: { motor: 'ollama', modelo: 'llama3.2:latest' } }),
+      null,
+    );
+    const resultado = p.then(
+      (r) => ({ r }),
+      (e: unknown) => ({ e }),
+    );
+    await llegoAlModelo;
+    // 45 s: el modelo aún carga (antes, a los 30 s se cortaba con «ia.plazo»).
+    await vi.advanceTimersByTimeAsync(45_000);
+    expect(senal?.aborted).toBe(false);
+    contestar!();
+    const fin = await resultado;
+    expect(fin).toMatchObject({ r: { estado: 'ok', proveedor: { local: true } } });
   });
 });

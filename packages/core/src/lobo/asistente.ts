@@ -32,6 +32,8 @@ export const MAX_MANUAL_LOBO = 6000;
 export const MAX_SECCIONES_LOBO = 4;
 export const MAX_TOKENS_LOBO = 600;
 export const PLAZO_LOBO_MS = 30_000;
+/** Con un modelo de este equipo (el mismo margen que el Chat da a un modelo local). */
+export const PLAZO_LOBO_LOCAL_MS = 120_000;
 export const ID_OLLAMA_LOCAL = 'ollama-local';
 
 /** Nombre de cada idioma de la interfaz, para pedirle al modelo que responda en él. */
@@ -360,7 +362,9 @@ export class AsistenteLobo {
     const usuario = [manual.texto, estado.texto, preg.texto].join('\n\n');
 
     const r = await crearClienteIa(proveedor, this.d.fetch, {
-      plazoMs: this.d.plazoMs ?? PLAZO_LOBO_MS,
+      // Un modelo local en frío carga, lee ~2.000 tokens de contexto y escribe la respuesta entera
+      // antes de contestar (sin flujo): 30 s no alcanzan en un equipo sin GPU.
+      plazoMs: this.d.plazoMs ?? (local ? PLAZO_LOBO_LOCAL_MS : PLAZO_LOBO_MS),
       ...(this.d.uso ? { uso: { registro: this.d.uso, origen: pet.origen ?? 'zenpas' } } : {}),
     }).mensaje(clave, modelo, usuario, {
       maxTokens: MAX_TOKENS_LOBO,

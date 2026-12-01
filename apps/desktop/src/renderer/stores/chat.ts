@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { computed, ref } from 'vue';
+import { computed, ref, toRaw } from 'vue';
 import type {
   Conversacion,
   EstadoChat,
@@ -308,7 +308,9 @@ export const useChat = defineStore('chat', () => {
       conversacionId: actual.value?.id ?? null,
       texto: p.texto,
       imagenes: p.imagenes.map((i) => ({ tipo: i.tipo, base64: i.base64 })),
-      seleccion: seleccion.value,
+      // Copia plana: `seleccion.value` es un Proxy reactivo de Vue y el puente hacia el proceso
+      // principal no lo puede clonar («An object could not be cloned»): nada llegaba al núcleo.
+      seleccion: { ...toRaw(seleccion.value) },
       idioma: idioma.value,
       ...(p.secretos ? { secretos: p.secretos } : {}),
       ...(p.regenerar ? { regenerar: true as const } : {}),
