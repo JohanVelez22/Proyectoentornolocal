@@ -308,7 +308,8 @@ describe('compose por proyecto', () => {
     return { id: 'p1', nombre: 'Tienda', carpeta };
   }
   afterEach(async () => {
-    for (const d of temporales.splice(0)) await rm(d, { recursive: true, force: true });
+    for (const d of temporales.splice(0))
+      await rm(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 
   const esCompose = (a: string[]): boolean => a[0] === 'compose';

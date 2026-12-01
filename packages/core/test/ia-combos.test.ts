@@ -23,7 +23,8 @@ const temporal = (): string => {
   return d;
 };
 afterEach(() => {
-  for (const d of temporales.splice(0)) rmSync(d, { recursive: true, force: true });
+  for (const d of temporales.splice(0))
+    rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const OPENAI = { id: 'openai', tipo: 'openai', nombre: 'OpenAI', urlBase: null, modelo: 'gpt-4o' };

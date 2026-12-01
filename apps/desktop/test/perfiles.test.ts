@@ -471,7 +471,7 @@ describe('perfiles (D27): validación en el proceso principal', () => {
   });
 
   it('cleanup', () => {
-    rmSync(carpeta, { recursive: true, force: true });
+    rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 });
 
@@ -624,7 +624,7 @@ describe('perfiles (D27): rutas IPC', () => {
       expect(a).toBe(archivo);
       expect(o.frase).toBe(FRASE);
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 

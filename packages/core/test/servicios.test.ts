@@ -119,7 +119,7 @@ beforeEach(() => {
   codigoExec = 0;
   cfg = ConfigSchema.parse({});
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('ServicioPhp', () => {
   const crear = () =>

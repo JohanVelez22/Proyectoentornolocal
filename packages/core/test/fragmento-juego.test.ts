@@ -10,7 +10,7 @@ beforeEach(() => {
   dir = mkdtempSync(path.join(os.tmpdir(), 'pel-frag-'));
 });
 afterEach(() => {
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 describe('guardar y abrir fragmentos', () => {

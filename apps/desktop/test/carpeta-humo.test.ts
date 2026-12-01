@@ -6,15 +6,15 @@ import { ARG_HUMO, carpetaDeHumo } from '../src/main/carpetaHumo';
 
 /** D51 (M3): el gancho que deja a la prueba de humo «elegir» una carpeta sin diálogo. */
 const raiz = mkdtempSync(join(tmpdir(), 'pel-d51-humo-'));
-afterAll(() => rmSync(raiz, { recursive: true, force: true }));
+afterAll(() => rmSync(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 const valida = join(tmpdir(), 'wolfcore-humo-disco-prueba');
 mkdirSync(valida, { recursive: true });
-afterAll(() => rmSync(valida, { recursive: true, force: true }));
+afterAll(() => rmSync(valida, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 const fuera = join(raiz, 'otra');
 mkdirSync(fuera);
 const mal = join(tmpdir(), 'otro-nombre-prueba');
 mkdirSync(mal, { recursive: true });
-afterAll(() => rmSync(mal, { recursive: true, force: true }));
+afterAll(() => rmSync(mal, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 const env = (c: string | undefined, datos: string | null = 'C:\\datos') => ({
   ...(datos ? { WOLFCORE_DATOS: datos } : {}),

@@ -50,7 +50,7 @@ beforeEach(async () => {
   carpeta = await mkdtemp(path.join(tmpdir(), 'pel-discos-reg-'));
 });
 afterEach(async () => {
-  await rm(carpeta, { recursive: true, force: true });
+  await rm(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const entorno = { SystemRoot: 'C:\\Windows' };

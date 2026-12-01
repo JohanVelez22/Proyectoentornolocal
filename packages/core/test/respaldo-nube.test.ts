@@ -68,7 +68,7 @@ beforeEach(() => {
     },
   };
 });
-afterEach(() => rmSync(raiz, { recursive: true, force: true }));
+afterEach(() => rmSync(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('sugerirCarpetasNube (F9): solo sugerencias', () => {
   it('lista solo las que existen, sin repetir, con su servicio', async () => {
@@ -283,14 +283,14 @@ describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
     const roto = path.join(raiz, 'solo-lectura');
     mkdirSync(roto);
     const quitarCarpeta = async (): Promise<void> => {
-      rmSync(roto, { recursive: true, force: true });
+      rmSync(roto, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
       mkdirSync(roto); // existe al comprobar, pero se vuelve archivo antes de escribir
     };
     await quitarCarpeta();
     const sabotaje: DepsRespaldoNube = {
       ...deps,
       exportar: async (o) => {
-        rmSync(roto, { recursive: true, force: true });
+        rmSync(roto, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
         writeFileSync(roto, 'ahora soy un archivo');
         writeFileSync(o.destino, 'x');
         return { archivo: o.destino, bytes: 1, avisos: [] };

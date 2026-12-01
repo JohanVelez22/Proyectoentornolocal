@@ -210,7 +210,7 @@ describe('supervisor contra un proceso real', () => {
     dir = mkdtempSync(path.join(os.tmpdir(), 'pel-sup-'));
   });
   afterEach(() => {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 
   /** Lanza un proceso Node real; el script informa de su propia memoria (`{mem}`) cada 15 ms. */

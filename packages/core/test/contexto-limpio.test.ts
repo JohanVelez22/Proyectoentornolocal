@@ -111,7 +111,7 @@ describe('el supervisor reinicia fuera del contexto de quien lo arrancó', () =>
       expect(almacenes[1]).toBeUndefined();
       await s.cerrar();
     } finally {
-      rmSync(base, { recursive: true, force: true });
+      rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   }, 15_000);
 

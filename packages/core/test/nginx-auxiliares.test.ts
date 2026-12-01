@@ -24,7 +24,7 @@ beforeEach(() => {
     },
   });
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('generarVhostProxy', () => {
   it('atiende cualquier Host en su puerto y reenvía a Nginx con el Host del sitio', () => {

@@ -20,7 +20,7 @@ beforeEach(() => {
   dir = mkdtempSync(path.join(os.tmpdir(), 'pel-conv-rev-'));
 });
 afterEach(() => {
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const convertir = (

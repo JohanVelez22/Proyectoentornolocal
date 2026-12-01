@@ -42,7 +42,7 @@ const ctx = (id: IdCaptador, puerto: number): CtxServicio => {
 beforeEach(() => {
   base = mkdtempSync(path.join(os.tmpdir(), 'pel-capt-'));
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('captadores de correo (D21)', () => {
   it('los captadores admitidos y los descartados con su motivo', () => {

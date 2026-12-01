@@ -49,7 +49,7 @@ beforeEach(() => {
   plat = new PlataformaFalsa();
   propios = {};
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('Tuneles.restaurar: cloudflared huérfanos', () => {
   it('cierra por PID los de su carpeta que el supervisor no controla', async () => {

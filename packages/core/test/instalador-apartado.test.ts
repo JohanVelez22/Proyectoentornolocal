@@ -40,7 +40,7 @@ beforeEach(async () => {
   await rutas.asegurar();
   eventos = new Eventos<EventosNucleo>();
 });
-afterEach(() => rm(base, { recursive: true, force: true }));
+afterEach(() => rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 const zipNuevo = zip({ 'php-cgi.exe': 'NUEVO', 'php.ini-development': 'ini' });
 const vPhp = (z: Buffer, extra: Partial<VersionDisponible> = {}): VersionDisponible => ({

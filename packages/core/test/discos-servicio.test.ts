@@ -57,7 +57,7 @@ beforeEach(async () => {
 const creados: SaludDiscos[] = [];
 afterEach(async () => {
   await Promise.all(creados.splice(0).map((x) => x.guardado()));
-  await rm(carpeta, { recursive: true, force: true });
+  await rm(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 function montar(lectura: LecturaDiscos | null, activados = true) {

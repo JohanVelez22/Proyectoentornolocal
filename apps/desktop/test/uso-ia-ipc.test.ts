@@ -37,7 +37,8 @@ function montar(ruta: string | null = null) {
 
 const temporales: string[] = [];
 afterEach(() => {
-  for (const d of temporales.splice(0)) rmSync(d, { recursive: true, force: true });
+  for (const d of temporales.splice(0))
+    rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 describe('IPC del historial de uso de IA', () => {

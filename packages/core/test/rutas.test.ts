@@ -56,7 +56,7 @@ describe('purgarTemporales', () => {
       await r.purgarTemporales();
       expect(readdirSync(r.tmp()).sort()).toEqual(['lanzar-123.txt', 'otra-carpeta']);
     } finally {
-      rmSync(base, { recursive: true, force: true });
+      rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 

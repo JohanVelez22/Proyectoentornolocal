@@ -1451,7 +1451,7 @@ describe('registrarIpc', () => {
         expect(r.ok, `${ruta} ${JSON.stringify(args)}`).toBe(false);
       }
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
     for (const m of [
       'cambiarPuertoServicio',
@@ -1537,7 +1537,7 @@ describe('registrarIpc', () => {
         (await llamar('instalador.instalar', { servicio: 'mysql', version: '1.28.0' })).ok,
       ).toBe(true);
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -1683,7 +1683,7 @@ describe('registrarIpc', () => {
       };
       expect(numero.error).not.toHaveProperty('datos');
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -1780,7 +1780,7 @@ describe('constantes compartidas', () => {
       rmSync(archivo);
       expect((await llamar('bd.formato', archivo)).error?.mensaje).toBe('El archivo no existe');
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 });
@@ -1794,7 +1794,8 @@ describe('IPC de la Etapa B', () => {
     return d;
   };
   afterEach(() => {
-    for (const d of temporales.splice(0)) rmSync(d, { recursive: true, force: true });
+    for (const d of temporales.splice(0))
+      rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 
   function secretosFalsos(token: string | null = TOKEN) {
@@ -1981,7 +1982,7 @@ describe('IPC de la Etapa B', () => {
         expect(f[m], m).not.toHaveBeenCalled();
       }
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -2025,7 +2026,7 @@ describe('IPC de la Etapa B', () => {
         expect((await llamar('instalador.instalados', servicio)).ok, servicio).toBe(true);
       }
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -2048,7 +2049,7 @@ describe('IPC de la Etapa B', () => {
         receta: [expect.objectContaining({ args: { archivo: path.resolve(archivo) } })],
       });
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -2169,7 +2170,7 @@ describe('IPC de la Etapa B', () => {
       const otra = await llamar('herramientas.emitirCertificado', ['mi.test'], crt);
       expect(otra.error?.mensaje).toMatch(/Ya existe/);
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -2183,7 +2184,7 @@ describe('IPC de la Etapa B', () => {
       expect((await llamar('herramientas.limpiarBom', [a], true)).ok).toBe(true);
       expect(f['limpiarBom']).toHaveBeenCalledWith([a], true);
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -2259,7 +2260,7 @@ describe('IPC de la Etapa B', () => {
       }
       expect(f['tamanoRedimensionado']).toHaveBeenCalledTimes(1);
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -2408,7 +2409,7 @@ describe('IPC de la Etapa B', () => {
         false,
       );
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
     // Cancelar no lleva argumentos.
     for (const c of [
@@ -2474,7 +2475,7 @@ describe('IPC de la Etapa B', () => {
       expect((await llamar('herramientas.optimizarPdf', pdf, destino)).ok).toBe(false);
       expect(f['optimizarPdf']).not.toHaveBeenCalled();
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -2502,7 +2503,7 @@ describe('IPC de la Etapa B', () => {
         (await llamar('herramientas.descomprimirExtraer', zip, carpeta, { confirmado: true })).ok,
       ).toBe(true);
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -2573,7 +2574,7 @@ describe('IPC de la Etapa B', () => {
         false,
       );
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -2662,7 +2663,7 @@ describe('IPC de la Etapa B', () => {
       expect((await llamar('herramientas.juegoGuardar', archivo, 'x', 'python')).ok).toBe(true);
       expect(f['juegoGuardar']).toHaveBeenCalledWith(archivo, 'x', 'python');
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -2699,7 +2700,7 @@ describe('IPC de la Etapa B', () => {
       expect(f['convertirDocumento']).toHaveBeenCalledWith(origen, 'md', destino);
       expect((await llamar('herramientas.conversionesDocumento')).ok).toBe(true);
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -3028,8 +3029,8 @@ describe('IPC de la Etapa B', () => {
       expect((await llamar('plantillas.renombrar', 'tienda-a1b2c3', 'Tienda nueva')).ok).toBe(true);
       expect(pl['renombrar']).toHaveBeenCalledWith('tienda-a1b2c3', 'Tienda nueva');
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
-      rmSync(otra, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      rmSync(otra, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 

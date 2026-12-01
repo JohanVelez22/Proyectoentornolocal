@@ -246,7 +246,7 @@ beforeEach(() => {
   mkdirSync(rutas.cloudflaredEtc(), { recursive: true });
   writeFileSync(path.join(rutas.cloudflaredEtc(), 'cert.pem'), '-----BEGIN PRUEBA-----');
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('Cloudflare con nombre: abrir', () => {
   it('genera el config.yml con el dominio y el puerto, y lanza cloudflared con la ruta del config', async () => {

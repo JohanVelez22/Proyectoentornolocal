@@ -117,7 +117,9 @@ export function usarCarpetaTemporal(): void {
   beforeEach(() => {
     carpeta = mkdtempSync(path.join(os.tmpdir(), 'chat-svc-'));
   });
-  afterEach(() => rmSync(carpeta, { recursive: true, force: true }));
+  afterEach(() =>
+    rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }),
+  );
 }
 
 export const SELECCION_LOCAL: SeleccionChat = {

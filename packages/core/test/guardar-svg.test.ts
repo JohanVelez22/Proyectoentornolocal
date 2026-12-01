@@ -12,7 +12,7 @@ describe('guardarSvg', () => {
   beforeEach(async () => {
     dir = await mkdtemp(path.join(tmpdir(), 'wolf-svg-'));
   });
-  afterEach(() => rm(dir, { recursive: true, force: true }));
+  afterEach(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
   it('guarda un SVG permitido en un archivo nuevo', async () => {
     const r = await guardarSvg(path.join(dir, 'a.svg'), SVG);

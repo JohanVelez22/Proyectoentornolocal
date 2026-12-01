@@ -113,7 +113,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   await c.cerrar();
-  rmSync(base, { recursive: true, force: true });
+  rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const iniciar = (ruta = compartido, extra: Partial<Parameters<Compartir['iniciar']>[0]> = {}) =>

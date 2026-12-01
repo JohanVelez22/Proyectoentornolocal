@@ -22,7 +22,7 @@ beforeEach(() => {
   mkdirSync(carpeta);
   rutas = new Rutas(path.join(base, 'datos'));
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 async function tunelAbierto(original: Buffer): Promise<void> {
   writeFileSync(path.join(carpeta, '.env'), original);

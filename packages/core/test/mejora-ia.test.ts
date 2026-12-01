@@ -100,7 +100,7 @@ beforeEach(async () => {
   carpeta = await mkdtemp(path.join(tmpdir(), 'wolf-mejora-'));
   await mkdir(path.dirname(EXE), { recursive: true });
 });
-afterEach(() => rm(carpeta, { recursive: true, force: true }));
+afterEach(() => rm(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 function armar(d: Doble, sobre: Partial<ConstructorParameters<typeof MejoraIa>[0]> = {}): MejoraIa {
   return new MejoraIa({

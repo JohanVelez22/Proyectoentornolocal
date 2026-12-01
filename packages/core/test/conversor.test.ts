@@ -30,7 +30,7 @@ beforeEach(() => {
   dir = mkdtempSync(path.join(os.tmpdir(), 'pel-conv-'));
 });
 afterEach(() => {
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 async function codigoDe(p: Promise<unknown>): Promise<string> {

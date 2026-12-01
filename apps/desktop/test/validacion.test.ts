@@ -18,7 +18,7 @@ import {
 const dir = mkdtempSync(join(tmpdir(), 'pel-val-'));
 const archivo = join(dir, 'a.exe');
 writeFileSync(archivo, 'x');
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('urlHttp', () => {
   it('acepta http y https', () => {

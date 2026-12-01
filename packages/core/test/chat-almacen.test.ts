@@ -17,7 +17,7 @@ beforeEach(() => {
   carpeta = mkdtempSync(path.join(os.tmpdir(), 'chat-almacen-'));
   archivo = path.join(carpeta, 'etc', 'chat.json');
 });
-afterEach(() => rmSync(carpeta, { recursive: true, force: true }));
+afterEach(() => rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 let reloj = 1_700_000_000_000;
 const nuevo = (extra: Partial<ConstructorParameters<typeof AlmacenChat>[0]> = {}): AlmacenChat =>

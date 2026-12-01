@@ -45,7 +45,7 @@ beforeEach(() => {
   base = mkdtempSync(path.join(os.tmpdir(), 'pel-pg-'));
   llamadas = [];
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 /** Imita a initdb: lee el pwfile y crea la carpeta de datos con sus archivos de configuración. */
 const ejecutorFalso =

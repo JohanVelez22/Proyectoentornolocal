@@ -41,7 +41,7 @@ beforeEach(() => {
   base = mkdtempSync(path.join(os.tmpdir(), 'pel-extra-'));
   llamadas = [];
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('registro y datos', () => {
   it('registra los cuatro servicios con sus puertos y categorías', () => {

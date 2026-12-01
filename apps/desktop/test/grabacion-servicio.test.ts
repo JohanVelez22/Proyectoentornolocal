@@ -187,8 +187,8 @@ afterEach(async () => {
   vi.useRealTimers();
   // Cierra lo que una prueba dejó abierto (manejadores de archivo y plazos pendientes).
   for (const s of activos.splice(0)) await s.liberar();
-  rmSync(carpeta, { recursive: true, force: true });
-  rmSync(destinoDir, { recursive: true, force: true });
+  rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  rmSync(destinoDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 describe('grabación: permiso e inicio (G2g)', () => {

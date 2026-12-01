@@ -42,7 +42,7 @@ beforeEach(async () => {
   progreso = [];
   eventos.on('instalacion:progreso', (p) => progreso.push(p));
 });
-afterEach(() => rm(base, { recursive: true, force: true }));
+afterEach(() => rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 const zipGenerico = zip({
   'mailpit-x/mailpit.exe': 'EXE',

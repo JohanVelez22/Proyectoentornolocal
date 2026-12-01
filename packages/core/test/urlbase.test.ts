@@ -100,7 +100,7 @@ describe('UrlBase', () => {
     llamadas = [];
     codigo = 0;
   });
-  afterEach(() => rmSync(base, { recursive: true, force: true }));
+  afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
   it('variable ausente: se agrega y al restaurar el .env queda idéntico (sin salto final)', async () => {
     const original = 'APP_NAME=Demo\r\nAPP_KEY=abc';

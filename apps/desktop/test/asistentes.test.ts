@@ -11,7 +11,8 @@ type Resultado = { ok: boolean; valor?: unknown; error?: { codigo?: string } };
 const HUELLA = 'a'.repeat(64);
 const carpetas: string[] = [];
 afterEach(() => {
-  for (const c of carpetas.splice(0)) rmSync(c, { recursive: true, force: true });
+  for (const c of carpetas.splice(0))
+    rmSync(c, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 function montar() {

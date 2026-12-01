@@ -51,7 +51,7 @@ beforeEach(() => {
   base = mkdtempSync(path.join(os.tmpdir(), 'pel-mysql-'));
   llamadas = [];
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 const ejecutorFalso =
   (codigo = 0, stderr = ''): Ejecutor =>

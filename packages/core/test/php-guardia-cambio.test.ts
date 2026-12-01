@@ -52,7 +52,8 @@ describe('GuardiaCambioPhp', () => {
 
 const montajes: Montaje[] = [];
 afterEach(async () => {
-  for (const m of montajes.splice(0)) await rm(m.base, { recursive: true, force: true });
+  for (const m of montajes.splice(0))
+    await rm(m.base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 describe('el actualizador marca la versión mientras cambia', () => {

@@ -46,7 +46,8 @@ function pngDeclarado(ancho: number, alto: number): Uint8Array {
 
 const carpetas: string[] = [];
 afterEach(() => {
-  for (const c of carpetas.splice(0)) rmSync(c, { recursive: true, force: true });
+  for (const c of carpetas.splice(0))
+    rmSync(c, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 function carpetaTemporal(): string {
   const c = mkdtempSync(join(tmpdir(), 'wolf-captura-prueba-'));
@@ -496,7 +497,7 @@ describe('salida de la captura', () => {
         if (v === undefined) delete process.env[k];
         else process.env[k] = v;
       }
-      rmSync(propia, { recursive: true, force: true });
+      rmSync(propia, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 });

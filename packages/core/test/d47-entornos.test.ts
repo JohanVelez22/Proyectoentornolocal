@@ -29,7 +29,8 @@ import { carpetaTemporal } from './temporales';
 
 const temporales: string[] = [];
 afterEach(async () => {
-  for (const t of temporales.splice(0)) await rm(t, { recursive: true, force: true });
+  for (const t of temporales.splice(0))
+    await rm(t, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 async function temp(prefijo = 'pel-d47-'): Promise<string> {
   const c = await carpetaTemporal(prefijo);

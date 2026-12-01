@@ -1069,7 +1069,12 @@ describe('Nucleo.crearProyecto (estático, de punta a punta)', () => {
         await expect(n.usarUsuarioPropio(id, opciones(guardada), true)).rejects.toMatchObject({
           codigo,
         });
-        await rm(path.join(proyectos, 'mi-sitio'), { recursive: true, force: true });
+        await rm(path.join(proyectos, 'mi-sitio'), {
+          recursive: true,
+          force: true,
+          maxRetries: 10,
+          retryDelay: 100,
+        });
         await n.borrarSitio(id).catch(() => undefined);
       }
       expect(guardada).toEqual([]);

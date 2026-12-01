@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await uso.vaciar();
-  rmSync(carpeta, { recursive: true, force: true });
+  rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const MANUAL = [

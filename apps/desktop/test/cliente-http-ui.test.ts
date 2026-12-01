@@ -63,7 +63,7 @@ describe('AlmacenSecretos: valores del cliente HTTP (http:<id>)', () => {
     decryptString: (b) => Buffer.from(b).reverse().toString('utf8'),
   };
   let dir = '';
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  afterEach(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   const nuevo = (): AlmacenSecretos => {
     dir = mkdtempSync(path.join(os.tmpdir(), 'pel-secretos-http-'));
     return new AlmacenSecretos(path.join(dir, 'secretos'), null, cifrado);

@@ -112,7 +112,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   await Promise.all(servidores.map((s) => s.cerrar()));
-  rmSync(base, { recursive: true, force: true });
+  rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 describe('token', () => {

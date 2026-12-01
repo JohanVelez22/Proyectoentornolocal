@@ -41,7 +41,7 @@ let carpeta = '';
 beforeEach(() => {
   carpeta = mkdtempSync(path.join(os.tmpdir(), 'chat-ipc-'));
 });
-afterEach(() => rmSync(carpeta, { recursive: true, force: true }));
+afterEach(() => rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 function montar(
   enviar: Enviar = async () => ({ conversacion: { id: CONV, mensajes: [] }, cancelada: false }),

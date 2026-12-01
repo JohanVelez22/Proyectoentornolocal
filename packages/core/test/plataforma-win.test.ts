@@ -42,7 +42,7 @@ describe.skipIf(process.platform !== 'win32')('PlataformaWindows real (solo Wind
       expect(acl).not.toContain('(I)');
       expect(acl).toContain(process.env.USERNAME ?? '');
     } finally {
-      await rm(carpeta, { recursive: true, force: true });
+      await rm(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   }, 30_000);
 
@@ -75,7 +75,7 @@ describe.skipIf(process.platform !== 'win32')('PlataformaWindows real (solo Wind
       expect(fallos).toBe(0);
       expect(await readdir(path.join(carpeta, 'etc'))).toEqual(['credenciales.json']);
     } finally {
-      await rm(carpeta, { recursive: true, force: true });
+      await rm(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   }, 60_000);
 
@@ -133,7 +133,9 @@ describe.skipIf(process.platform !== 'win32')('handles heredados (solo Windows)'
     } finally {
       if (pid) await plat.matarArbol(pid);
       await log.close();
-      await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+      await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }).catch(
+        () => undefined,
+      );
     }
   }, 60_000);
 });

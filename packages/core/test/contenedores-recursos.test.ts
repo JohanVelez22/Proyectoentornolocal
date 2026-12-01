@@ -364,7 +364,8 @@ describe('buscarArchivoCompose', () => {
     return d;
   }
   afterEach(async () => {
-    for (const d of temporales.splice(0)) await rm(d, { recursive: true, force: true });
+    for (const d of temporales.splice(0))
+      await rm(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 
   it('prefiere compose.yaml y devuelve rutas absolutas ', async () => {

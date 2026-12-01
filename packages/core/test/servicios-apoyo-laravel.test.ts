@@ -25,7 +25,7 @@ let base: string;
 beforeEach(() => {
   base = mkdtempSync(path.join(tmpdir(), 'pel-apoyo-'));
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 const ctx = (
   id: string,

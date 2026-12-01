@@ -26,7 +26,8 @@ function puertoLibre(): Promise<number> {
 
 const carpetas: string[] = [];
 afterAll(async () => {
-  for (const c of carpetas) await rm(c, { recursive: true, force: true });
+  for (const c of carpetas)
+    await rm(c, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 describe('FTP empaquetado como el proceso principal', () => {

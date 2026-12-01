@@ -111,7 +111,8 @@ beforeAll(async () => {
 afterAll(async () => {
   servidor.closeAllConnections();
   await new Promise<void>((r) => servidor.close(() => r()));
-  for (const c of carpetas) rmSync(c, { recursive: true, force: true });
+  for (const c of carpetas)
+    rmSync(c, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 afterEach(() => {

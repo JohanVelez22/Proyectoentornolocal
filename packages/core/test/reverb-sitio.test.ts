@@ -19,7 +19,7 @@ let carpeta: string;
 beforeEach(() => {
   carpeta = mkdtempSync(path.join(tmpdir(), 'pel-reverb-'));
 });
-afterEach(() => rmSync(carpeta, { recursive: true, force: true }));
+afterEach(() => rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 function conPaquete(): void {
   const d = path.join(carpeta, 'vendor', 'laravel', 'reverb');
@@ -200,7 +200,7 @@ describe('I2: no se fía de un proceso reverb que ya existe', () => {
     const a = entorno(sitio({ procesos: [malo(8085)] }));
     await a.reverb.activar('app', true);
     expect(a.estado.pedidos[0]!.preferido).toBe(8085);
-    rmSync(carpeta, { recursive: true, force: true });
+    rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     mkdirSync(carpeta, { recursive: true });
     conPaquete();
     const b = entorno(sitio());
@@ -250,7 +250,7 @@ describe('M4: vendor/laravel/reverb debe ser una carpeta de verdad', () => {
         codigo: 'reverb.sin_paquete',
       });
     } finally {
-      rmSync(fuera, { recursive: true, force: true });
+      rmSync(fuera, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -266,7 +266,7 @@ describe('M4: vendor/laravel/reverb debe ser una carpeta de verdad', () => {
       }
       expect(await hayPaqueteReverb(carpeta)).toBe(false);
     } finally {
-      rmSync(fuera, { recursive: true, force: true });
+      rmSync(fuera, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 

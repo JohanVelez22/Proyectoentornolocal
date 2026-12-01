@@ -75,7 +75,8 @@ describe('comillas tipográficas en PowerShell', () => {
 
 const carpetas: string[] = [];
 afterAll(() => {
-  for (const c of carpetas) rmSync(c, { recursive: true, force: true });
+  for (const c of carpetas)
+    rmSync(c, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 interface Escenario {
@@ -180,7 +181,7 @@ describe('Supervisor con lanzador oculto', () => {
     base = mkdtempSync(path.join(os.tmpdir(), 'pel-oculto-'));
     mkdirSync(path.join(base, 'run'), { recursive: true });
   });
-  afterEach(() => rmSync(base, { recursive: true, force: true }));
+  afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
   it('sigue el PID real del servidor y detecta su muerte por sondeo', async () => {
     const vivos = new Set<number>();

@@ -26,7 +26,7 @@ describe('M3: los procesos de PHP se comparan por ruta real', () => {
       // Y pasando la carpeta por el enlace, igual.
       expect(await procesosPhpDeCarpeta(lista, path.join(enlace, 'php', '8.3'))).toEqual([1, 3]);
     } finally {
-      await rm(raiz, { recursive: true, force: true });
+      await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 });

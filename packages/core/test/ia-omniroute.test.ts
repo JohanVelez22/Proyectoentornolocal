@@ -13,7 +13,8 @@ import { validarUrlBase } from '../src/ia/proveedores';
 
 const temporales: string[] = [];
 afterEach(async () => {
-  for (const d of temporales.splice(0)) await rm(d, { recursive: true, force: true });
+  for (const d of temporales.splice(0))
+    await rm(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 async function prefijoCon(
   paquete: Record<string, unknown> | null,

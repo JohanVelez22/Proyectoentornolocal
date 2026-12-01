@@ -53,7 +53,7 @@ const creados: AlmacenUsoIa[] = [];
 afterEach(async () => {
   // Las anotaciones de los clientes envueltos se guardan sin que nadie las espere: se espera aquí.
   await Promise.all(creados.splice(0).map((a) => a.vaciar()));
-  rmSync(carpeta, { recursive: true, force: true });
+  rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 let reloj = AHORA;

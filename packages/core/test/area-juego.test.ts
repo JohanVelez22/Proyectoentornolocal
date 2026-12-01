@@ -47,7 +47,7 @@ beforeEach(() => {
   base = mkdtempSync(path.join(os.tmpdir(), 'pel-juego-'));
 });
 afterEach(() => {
-  rmSync(base, { recursive: true, force: true });
+  rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 interface Montaje {

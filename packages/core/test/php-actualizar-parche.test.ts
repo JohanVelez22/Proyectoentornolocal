@@ -17,7 +17,8 @@ import {
 
 const montajes: Montaje[] = [];
 afterEach(async () => {
-  for (const m of montajes.splice(0)) await rm(m.base, { recursive: true, force: true });
+  for (const m of montajes.splice(0))
+    await rm(m.base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 async function nuevo(o: Parameters<typeof montar>[0] = {}): Promise<Montaje> {
   const m = await montar(o);
@@ -397,7 +398,7 @@ describe('M5: carpetas huérfanas y borrados que fallan', () => {
       extra: {
         borrar: async (ruta) => {
           if (ruta.includes('8.3.14')) throw new Error('EBUSY: bloqueado');
-          await rm(ruta, { recursive: true, force: true });
+          await rm(ruta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
         },
       },
     });

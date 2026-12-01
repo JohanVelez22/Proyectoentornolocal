@@ -972,7 +972,7 @@ describe('leer run/cli.json con comprobaciones', () => {
     ruta = path.join(dir, 'run', 'cli.json');
   });
   afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 
   it('un archivo bueno se lee', async () => {

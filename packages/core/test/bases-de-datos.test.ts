@@ -55,7 +55,7 @@ beforeEach(() => {
   ejecuciones = [];
   salidaMongo = { codigo: 0, stdout: '[]', stderr: '' };
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 function instalarMongosh(): string {
   const dir = path.join(base, 'bin', 'mongosh', '2.3.0', 'bin');

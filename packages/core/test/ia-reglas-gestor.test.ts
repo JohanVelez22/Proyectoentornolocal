@@ -31,7 +31,8 @@ const temporal = (): string => {
   return d;
 };
 afterEach(() => {
-  for (const d of temporales.splice(0)) rmSync(d, { recursive: true, force: true });
+  for (const d of temporales.splice(0))
+    rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 function montar() {
@@ -340,7 +341,12 @@ describe('B1, B2, B3, B4 en el gestor', () => {
         sitioId: 'tienda',
         // Simula una carrera: entre la comprobación y la escritura la carpeta pasa a ser un enlace.
         antesDeEscribir: async () => {
-          rmSync(path.join(proyecto, '.cursor', 'rules'), { recursive: true, force: true });
+          rmSync(path.join(proyecto, '.cursor', 'rules'), {
+            recursive: true,
+            force: true,
+            maxRetries: 10,
+            retryDelay: 100,
+          });
           symlinkSync(ajena, path.join(proyecto, '.cursor', 'rules'), 'junction');
         },
       }),

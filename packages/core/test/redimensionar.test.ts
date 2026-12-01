@@ -113,7 +113,7 @@ describe('guardarImagenJunto', () => {
   beforeEach(async () => {
     dir = await mkdtemp(path.join(tmpdir(), 'wolf-redim-'));
   });
-  afterEach(() => rm(dir, { recursive: true, force: true }));
+  afterEach(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
   it('crea una copia con sufijo y no toca el original', async () => {
     const original = path.join(dir, 'foto.png');

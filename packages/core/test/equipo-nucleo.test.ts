@@ -16,7 +16,7 @@ beforeEach(() => {
 afterEach(async () => {
   if (nucleo) await nucleo.cerrar({ detenerServicios: false });
   nucleo = null;
-  rmSync(base, { recursive: true, force: true });
+  rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 async function crear(

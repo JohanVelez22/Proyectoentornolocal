@@ -35,7 +35,7 @@ afterEach(async () => {
   // El historial de uso se guarda en segundo plano: se espera antes de borrar la carpeta.
   await Promise.all(usosPendientes.map((u) => u.vaciar()));
   usosPendientes = [];
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 interface Montaje {

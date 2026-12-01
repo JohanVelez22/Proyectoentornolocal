@@ -533,7 +533,7 @@ describe('instancia bloqueada tras una devolución fallida (T18-N1)', () => {
     const s = crear();
     await bloquear(s);
     // Simula el peor caso: la carpeta de datos no está (quedó apartada).
-    await rm(datosDe('8.4'), { recursive: true, force: true });
+    await rm(datosDe('8.4'), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await expect(s.datos.iniciar('mysql@8.4' as IdInstancia)).rejects.toMatchObject({
       codigo: 'servicios.instancia_bloqueada',
     });
@@ -546,7 +546,7 @@ describe('instancia bloqueada tras una devolución fallida (T18-N1)', () => {
     await expect(
       s.datos.instancias.desbloquear('mysql@8.4' as IdInstancia, { confirmacion: 'mysql' }),
     ).rejects.toMatchObject({ codigo: 'instancias.confirmacion' });
-    await rm(datosDe('8.4'), { recursive: true, force: true });
+    await rm(datosDe('8.4'), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await expect(
       s.datos.instancias.desbloquear('mysql@8.4' as IdInstancia, { confirmacion: 'mysql@8.4' }),
     ).rejects.toMatchObject({ codigo: 'instancias.sin_datos' });
@@ -718,7 +718,7 @@ describe('ronda de revisión de la Task 19 (datos reales)', () => {
     const s = crear();
     await preparar(s);
     await s.datos.detener('mysql@8.4' as IdInstancia);
-    await rm(datosDe('8.4'), { recursive: true, force: true });
+    await rm(datosDe('8.4'), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await mkdir(`${datosDe('8.4')}.fallida-${SELLO}`, { recursive: true });
     await expect(s.datos.iniciar('mysql@8.4' as IdInstancia)).rejects.toMatchObject({
       codigo: 'servicios.datos_apartados',
@@ -802,7 +802,7 @@ describe('ronda de revisión de la Task 19 (datos reales)', () => {
     // El permiso se consume: si la carpeta vuelve a faltar, la guarda vale otra vez.
     expect(existsSync(`${datosDe('8.4')}.pel-reinicio`)).toBe(false);
     await s.datos.detener('mysql');
-    await rm(datosDe('8.4'), { recursive: true, force: true });
+    await rm(datosDe('8.4'), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await expect(s.datos.iniciar('mysql')).rejects.toMatchObject({
       codigo: 'servicios.datos_apartados',
     });

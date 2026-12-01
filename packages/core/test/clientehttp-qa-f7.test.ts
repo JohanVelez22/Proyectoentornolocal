@@ -41,7 +41,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   for (const c of cerrar.splice(0)) await c();
-  rmSync(carpeta, { recursive: true, force: true });
+  rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 async function escuchar(s: http.Server | https.Server): Promise<number> {

@@ -119,7 +119,7 @@ describe('leerInfoRuta con PlataformaFalsa', () => {
     dir = mkdtempSync(path.join(os.tmpdir(), 'info-archivo-'));
     plat = new PlataformaFalsa({ carpetaDatos: dir });
   });
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  afterEach(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
   const png = (ancho: number, alto: number): Buffer => {
     const b = Buffer.alloc(33);
@@ -221,7 +221,7 @@ describe('calcularHashesRuta', () => {
   beforeEach(() => {
     dir = mkdtempSync(path.join(os.tmpdir(), 'info-hash-'));
   });
-  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  afterEach(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
   it('MD5, SHA-1 y SHA-256 conocidos de «abc»', async () => {
     const f = path.join(dir, 'abc.txt');

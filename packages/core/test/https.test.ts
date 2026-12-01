@@ -43,7 +43,7 @@ beforeEach(() => {
   descendientesFalla = false;
   rutasProceso = new Map();
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 // Plataforma falsa: nunca toca el almacén de certificados real.
 function gestorHttps(ahora?: () => Date): GestorHttps {

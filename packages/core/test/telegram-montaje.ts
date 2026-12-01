@@ -92,7 +92,7 @@ export function usarCarpetaTemporal(): void {
     carpeta = await mkdtemp(path.join(tmpdir(), 'tg-'));
   });
   afterEach(async () => {
-    await rm(carpeta, { recursive: true, force: true });
+    await rm(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 }
 

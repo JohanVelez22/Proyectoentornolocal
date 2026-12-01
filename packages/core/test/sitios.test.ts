@@ -103,7 +103,7 @@ beforeEach(() => {
   emitidos = [];
   gestorValidarHook = null;
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('GestorSitios', () => {
   it('crea un sitio con id derivado del dominio y emite el cambio', async () => {

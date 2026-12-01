@@ -227,7 +227,7 @@ beforeEach(() => {
     },
   });
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('esquema y alcance', () => {
   it('el modo solo existe con Tailscale y Serve es el predeterminado', () => {
@@ -492,7 +492,7 @@ describe('Expose', () => {
   });
 
   it('expose_no_instalado lleva la carpeta para que el texto no muestre {carpeta}', async () => {
-    rmSync(rutas.exposeBin(), { recursive: true, force: true });
+    rmSync(rutas.exposeBin(), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await expect(crear().abrir('wolf', SI)).rejects.toMatchObject({
       codigo: 'tuneles.expose_no_instalado',
       datos: { carpeta: rutas.exposeBin() },
@@ -562,7 +562,7 @@ describe('Expose', () => {
   });
 
   it('sin Expose instalado, sin token o con un token alterado: error con código', async () => {
-    rmSync(rutas.exposeBin(), { recursive: true, force: true });
+    rmSync(rutas.exposeBin(), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await expect(crear().abrir('wolf', SI)).rejects.toMatchObject({
       codigo: 'tuneles.expose_no_instalado',
     });

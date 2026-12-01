@@ -150,7 +150,7 @@ beforeEach(() => {
   mensajes = new Map();
   consultas = [];
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('Config de servicios de datos', () => {
   it('trae los puertos por defecto de las Global Constraints', () => {

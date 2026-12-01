@@ -31,7 +31,7 @@ let base: string;
 beforeEach(() => {
   base = mkdtempSync(path.join(os.tmpdir(), 'pel-herrb-'));
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 /* ───────────────────────────── Puertos y procesos ───────────────────────────── */
 
@@ -468,7 +468,7 @@ describe('limpiarBom', () => {
       expect(r).toEqual([]);
       expect(readFileSync(path.join(fuera, 'x.php'))[0]).toBe(0xef);
     } finally {
-      rmSync(fuera, { recursive: true, force: true });
+      rmSync(fuera, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 });

@@ -66,7 +66,7 @@ beforeEach(() => {
   instalados = ['2026.3.0'];
   integridad = 'ok';
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('Tuneles.abrirPuerto', () => {
   it('abre cloudflared hacia 127.0.0.1:puerto y devuelve la URL, sin tocar sitios', async () => {
