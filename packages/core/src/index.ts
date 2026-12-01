@@ -335,3 +335,27 @@ export {
 } from './git/laboratorio';
 export { ServidorEjemplo, type EstadoServidorEjemplo } from './clientehttp/ejemplo';
 export { esNombreSecreto } from './clientehttp/sensibles';
+export {
+  InspectorHttp,
+  PROVEEDORES_TUNEL_INSPECTOR,
+  PUERTO_MIN_INSPECTOR,
+  type EstadoInspector,
+  type EstadoTunelInspector,
+  type ProveedorTunelInspector,
+} from './inspector/inspector';
+export {
+  ESQUEMAS_FIRMA,
+  MAX_BYTES_INSPECTOR,
+  MAX_CUERPO_INSPECTOR,
+  MAX_CUERPO_RESPUESTA_INSPECTOR,
+  MAX_PETICIONES_INSPECTOR,
+  MAX_SECRETO_FIRMA,
+  type CabeceraCapturada,
+  type CuerpoCapturado,
+  type EsquemaFirma,
+  type PeticionInspector,
+  type RespuestaInspector,
+  type ResultadoFirma,
+  type ResumenPeticionInspector,
+  type TipoCuerpo,
+} from './inspector/captura';

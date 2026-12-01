@@ -456,6 +456,17 @@ export const PARAMETROS_ERROR = {
   'compartir.tunel_sin_url': ['segundos'],
   'compartir.tunel_cerrado': [],
   'compartir.fallo': [],
+  // inspector de peticiones HTTP / webhooks (G3b)
+  'inspector.puerto_invalido': ['min'],
+  'inspector.puerto_ocupado': ['puerto'],
+  'inspector.inactivo': [],
+  'inspector.peticion_no_existe': [],
+  'inspector.respuesta_invalida': ['campo'],
+  'inspector.metodo_no_reenviable': ['metodo'],
+  'inspector.cuerpo_no_reenviable': [],
+  'inspector.confirmacion_requerida': [],
+  'inspector.secreto_invalido': [],
+  'inspector.fallo': [],
   // terminal
   'terminal.no_abrio': [],
   'terminal.no_instalada': ['nombre'],

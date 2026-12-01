@@ -533,6 +533,7 @@ import { ejecutarUsoDiscoEnProceso, type EjecutorUsoDisco } from './herramientas
 import { UsoDisco } from './herramientas/usoDiscoServicio';
 import { MiRed, type DepsMiRed } from './miRed/servicio';
 import { Compartir } from './compartir/compartir';
+import { InspectorHttp } from './inspector/inspector';
 import { emitirCertificadoLibre } from './herramientas/certificadosLibres';
 import { entornoSistema, PLAZO_VERSION_MS, type EntornoSistema } from './herramientas/entorno';
 import { muestraSistemaWindows } from './plataforma/win';
@@ -5532,6 +5533,21 @@ export class Nucleo {
     }));
   }
 
+  private inspectorServ?: InspectorHttp;
+
+  /**
+   * Inspector de peticiones HTTP / webhooks (G3b): servidor propio solo en 127.0.0.1, con lo
+   * capturado en memoria. Nunca arranca solo y se apaga al cerrar la herramienta o la app. Su
+   * túnel (el mismo de Compartir) solo lo abre el usuario, con confirmación.
+   */
+  get inspector(): InspectorHttp {
+    return (this.inspectorServ ??= new InspectorHttp({
+      tunel: (puerto, proveedor, alCaer) => this.tuneles.abrirPuerto(puerto, proveedor, alCaer),
+      alEstado: (e) => this.eventos.emit('inspector:estado', e),
+      alPeticion: (r) => this.eventos.emit('inspector:peticion', r),
+    }));
+  }
+
   /** Certificado firmado por la CA local; devuelve los PEM (no escribe nada). */
   emitirCertificadoLibre(dominios: string[]): Promise<{ certPem: string; clavePem: string }> {
     return emitirCertificadoLibre(dominios, { rutas: this.rutas });
@@ -6820,6 +6836,8 @@ export class Nucleo {
     await this.descartarRestauracionesNube().catch(() => undefined);
     // Lo compartido por túnel nunca sobrevive a la app: cierra el servidor y el túnel.
     await this.compartirServ?.cerrar().catch(() => undefined);
+    // El inspector de peticiones (y su túnel) tampoco sobrevive a la app (G3b).
+    await this.inspectorServ?.cerrar().catch(() => undefined);
     // Un UAC abierto no debe sobrevivir a la app: se corta la PowerShell que lo espera.
     this.hosts.cancelarElevacion();
     if (this.temporizador) clearInterval(this.temporizador);

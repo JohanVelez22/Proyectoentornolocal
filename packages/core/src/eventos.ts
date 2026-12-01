@@ -8,6 +8,8 @@ import type { MotorBd } from './bd/env';
 import type { FinBusqueda, LoteBusqueda } from './herramientas/buscar';
 import type { EstadoCompartir } from './compartir/compartir';
 import type { AccesoCompartido } from './compartir/servidor';
+import type { EstadoInspector } from './inspector/inspector';
+import type { ResumenPeticionInspector } from './inspector/captura';
 import type { ProgresoUsoDisco } from './herramientas/usoDisco';
 import type { ProgresoDescompresion } from './herramientas/descomprimir';
 import type { ProgresoEscaneoRed, ProgresoVelocidad } from './miRed/servicio';
@@ -147,6 +149,10 @@ export type EventosNucleo = {
   'compartir:estado': EstadoCompartir;
   /** Un acceso a lo compartido (hora, IP, ruta relativa y código; nunca el token). */
   'compartir:acceso': AccesoCompartido;
+  /** Cambió el inspector de peticiones (G3b): encendido, puerto, respuesta, recuento o túnel. */
+  'inspector:estado': EstadoInspector;
+  /** Llegó una petición al cubo del inspector (solo el resumen: sin cabeceras ni cuerpo). */
+  'inspector:peticion': ResumenPeticionInspector;
   /** Una captura de pantalla espera en el proceso principal para el conversor de imágenes (D35). */
   'captura:imagen': { ancho: number; alto: number };
   /** Cambió el estado de la grabación de pantalla (fase, tiempo, tamaño o resultado; G2g). */

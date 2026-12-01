@@ -117,7 +117,7 @@ const IP_VISIBLE = /^[0-9a-fA-F:.]{2,45}$/;
  * `cf-connecting-ip`; ngrok: el último salto de `x-forwarded-for`, el que añadió ngrok) y, sin
  * túnel, la del socket. Cualquier otra cabecera la puede inventar quien pida. Solo para mostrar.
  */
-function ipDe(req: http.IncomingMessage, proveedor: ProveedorIp): string {
+export function ipDe(req: http.IncomingMessage, proveedor: ProveedorIp): string {
   const texto = (v: string | string[] | undefined): string | undefined =>
     Array.isArray(v) ? v[0] : v;
   let h: string | undefined;
