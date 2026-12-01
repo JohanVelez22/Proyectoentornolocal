@@ -55,6 +55,8 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        'Уже есть контейнеры с именем этого проекта Compose, запущенные из другой папки. Ничего не изменяется, чтобы не смешивать проекты.',
       'contenedores.compose_proveedor':
         'В этом файле Compose объявлен провайдер (provider): Compose запустил бы на вашем компьютере программу из папки проекта. Проект не будет запущен или остановлен.',
       'contenedores.no_detenido':

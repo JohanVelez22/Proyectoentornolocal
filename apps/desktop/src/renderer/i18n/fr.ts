@@ -106,6 +106,8 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        "Il existe déjà des conteneurs portant le nom de ce projet Compose, lancés depuis un autre dossier. Rien n'est modifié, pour ne pas mélanger les projets.",
       'contenedores.compose_proveedor':
         'Ce fichier Compose déclare un fournisseur (provider) : Compose exécuterait sur votre ordinateur un programme du dossier du projet. Il ne sera ni démarré ni arrêté.',
       'contenedores.no_detenido':

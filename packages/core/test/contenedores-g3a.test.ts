@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { nombreProyectoCompose } from '../src/contenedores/compose';
 import { Contenedores, type LineasContenedor } from '../src/contenedores/contenedores';
 import type { Ejecutor, Lanzador, OpcionesLanzar } from '../src/plataforma/tipos';
 import { IMAGENES_DOCKER, STATS_DOCKER, VOLUMENES_DOCKER } from './contenedores-ejemplos';
@@ -59,6 +60,8 @@ function montar(
     lanzar?: Lanzador;
     /** Salida de `compose config --format json`. */
     config?: string;
+    /** Salida de `ps -a` (por omisión, la de ejemplo). */
+    ps?: string;
   } = {},
 ) {
   const llamadas: Llamada[] = [];
@@ -80,7 +83,7 @@ function montar(
                 ? { codigo: 0, stdout: opciones.config ?? CONFIG_SENCILLO }
                 : { codigo: 0, stdout: '' }
             : a[0] === 'ps'
-              ? { codigo: 0, stdout: PS }
+              ? { codigo: 0, stdout: opciones.ps ?? PS }
               : a[0] === 'images'
                 ? { codigo: 0, stdout: IMAGENES_DOCKER }
                 : a[0] === 'volume'
@@ -305,13 +308,7 @@ describe('compose por proyecto', () => {
     const { c, llamadas } = montar({ proyectos: [p] });
     const e = await c.estadoCompose('docker', 'p1');
     expect(e.composeDisponible).toBe(true);
-    expect(e.nombre).toBe(
-      p.carpeta
-        .split(path.sep)
-        .pop()!
-        .toLowerCase()
-        .replace(/[^a-z0-9_-]/g, ''),
-    );
+    expect(e.nombre).toBe(nombreProyectoCompose(await realpathDe(p.carpeta)));
     // El proyecto de los contenedores de prueba se llama «tienda»: los servicios coinciden por nombre de proyecto.
     expect(e.servicios.map((s) => s.nombre)).toEqual(['web', 'cache', 'db']);
     const cfg = llamadas.find((l) => l.args.includes('config'))!;
@@ -349,25 +346,87 @@ describe('compose por proyecto', () => {
     expect(e.proveedor).toBe(false);
   });
 
+  /** `ps -a` con contenedores del proyecto de compose `nombre` levantados desde `carpeta`. */
+  const psDe = (nombre: string, carpeta: string | null, servicios = ['web', 'cache']): string =>
+    servicios
+      .map((s, n) =>
+        JSON.stringify({
+          ID: String(n + 1)
+            .repeat(12)
+            .padEnd(64, '0'),
+          Image: 'x',
+          Names: `${nombre}-${s}-1`,
+          State: s === 'web' ? 'running' : 'exited',
+          Status: s === 'web' ? 'Up 1 hour' : 'Exited (0) 1 minute ago',
+          Labels: [
+            `com.docker.compose.project=${nombre}`,
+            `com.docker.compose.service=${s}`,
+            ...(carpeta === null ? [] : [`com.docker.compose.project.working_dir=${carpeta}`]),
+          ].join(','),
+        }),
+      )
+      .join('\n');
+
   it('el estado de cada servicio sale de los contenedores del proyecto de compose', async () => {
     const p = await proyecto();
-    // Carpeta llamada como el proyecto de los contenedores de prueba.
-    const dir = path.join(path.dirname(p.carpeta), 'tienda');
-    await rm(dir, { recursive: true, force: true });
-    const { mkdir } = await import('node:fs/promises');
-    await mkdir(dir);
-    temporales.push(dir);
-    await writeFile(path.join(dir, 'compose.yaml'), 'services: {}\n');
-    const { c } = montar({
-      proyectos: [{ id: 'p1', nombre: 'Tienda', carpeta: dir }],
-    });
+    const real = await realpathDe(p.carpeta);
+    const nombre = nombreProyectoCompose(real);
+    const { c } = montar({ proyectos: [p], ps: psDe(nombre, real) });
     const e = await c.estadoCompose('docker', 'p1');
-    expect(e.nombre).toBe('tienda');
+    expect(e.nombre).toBe(nombre);
     expect(e.servicios).toEqual([
       { nombre: 'web', estado: 'corriendo', enMarcha: 1, total: 1 },
       { nombre: 'cache', estado: 'detenido', enMarcha: 0, total: 1 },
       { nombre: 'db', estado: 'sin_crear', enMarcha: 0, total: 0 },
     ]);
+  });
+
+  describe('el nombre del proyecto es único por carpeta', () => {
+    it('lleva un sufijo de la ruta real y es el que se pasa con -p', async () => {
+      const p = await proyecto();
+      const real = await realpathDe(p.carpeta);
+      const { c, llamadas } = montar({ proyectos: [p] });
+      await c.accionCompose('docker', 'p1', 'levantar', true);
+      const up = llamadas.find((l) => l.args.includes('up'))!;
+      const args = sinPrefijo(up);
+      expect(args[args.indexOf('-p') + 1]).toBe(nombreProyectoCompose(real));
+      expect(args[args.indexOf('-p') + 1]).toMatch(/-[0-9a-f]{6}$/);
+    });
+
+    it('un contenedor con el mismo nombre de proyecto pero de otra carpeta no cuenta en el estado', async () => {
+      const p = await proyecto();
+      const real = await realpathDe(p.carpeta);
+      const nombre = nombreProyectoCompose(real);
+      const { c } = montar({ proyectos: [p], ps: psDe(nombre, path.join(real, '..', 'otra')) });
+      const e = await c.estadoCompose('docker', 'p1');
+      expect(e.servicios.map((s) => s.total)).toEqual([0, 0, 0]);
+    });
+
+    it('si hay contenedores del proyecto de otra carpeta, levantar y bajar se niegan', async () => {
+      const p = await proyecto();
+      const real = await realpathDe(p.carpeta);
+      const nombre = nombreProyectoCompose(real);
+      for (const ajena of [path.join(path.dirname(real), 'otra'), null]) {
+        const { c, llamadas } = montar({ proyectos: [p], ps: psDe(nombre, ajena) });
+        for (const a of ['levantar', 'bajar'] as const) {
+          await expect(c.accionCompose('docker', 'p1', a, true)).rejects.toMatchObject({
+            codigo: 'contenedores.compose_proyecto_ajeno',
+          });
+        }
+        expect(llamadas.some((l) => l.args.includes('up') || l.args.includes('down'))).toBe(false);
+      }
+    });
+
+    it('si los contenedores son de esta carpeta, o de otro proyecto, sigue adelante', async () => {
+      const p = await proyecto();
+      const real = await realpathDe(p.carpeta);
+      const nombre = nombreProyectoCompose(real);
+      for (const ps of [psDe(nombre, real), psDe('otro-123456', '/en/otro/lado')]) {
+        const { c, llamadas } = montar({ proyectos: [p], ps });
+        await c.accionCompose('docker', 'p1', 'bajar', true);
+        expect(llamadas.some((l) => l.args.includes('down'))).toBe(true);
+      }
+    });
   });
 
   it('sin el complemento de compose lo dice, sin fallar', async () => {

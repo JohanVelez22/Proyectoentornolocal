@@ -44,6 +44,8 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        '이 Compose 프로젝트와 이름이 같은 컨테이너가 다른 폴더에서 시작되어 있습니다. 프로젝트가 섞이지 않도록 아무것도 변경하지 않습니다.',
       'contenedores.compose_proveedor':
         '이 Compose 파일은 provider를 선언합니다. Compose가 프로젝트 폴더의 프로그램을 이 컴퓨터에서 실행하게 되므로 시작하거나 중지하지 않습니다.',
       'contenedores.no_detenido': '중지된 컨테이너만 삭제할 수 있습니다. 먼저 중지하세요.',

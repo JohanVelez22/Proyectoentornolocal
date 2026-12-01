@@ -50,6 +50,8 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        'Es gibt bereits Container mit dem Namen dieses Compose-Projekts, die aus einem anderen Ordner gestartet wurden. Es wird nichts angefasst, um Projekte nicht zu vermischen.',
       'contenedores.compose_proveedor':
         'Diese Compose-Datei deklariert einen Provider: Compose würde auf Ihrem Rechner ein Programm aus dem Projektordner ausführen. Sie wird weder gestartet noch beendet.',
       'contenedores.no_detenido':

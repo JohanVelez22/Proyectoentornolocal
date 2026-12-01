@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { lstat, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
@@ -49,21 +50,33 @@ export function validarNombreProyectoCompose(v: unknown): string {
 }
 
 /**
- * Nombre de proyecto de compose a partir de la carpeta: el mismo que calcula compose solo (minúsculas
- * y sin símbolos), para que lo ya levantado a mano desde esa carpeta se reconozca.
+ * Nombre de proyecto de compose, único por carpeta: el nombre de la carpeta (minúsculas y sin
+ * símbolos, como lo haría compose) más un sufijo corto y estable de un hash de su ruta real.
+ * Así dos carpetas con el mismo nombre no comparten contenedores, redes ni volúmenes.
  */
-export function nombreProyectoCompose(carpeta: string): string {
+export function nombreProyectoCompose(carpetaReal: string): string {
   const base =
-    carpeta
+    carpetaReal
       .split(/[\\/]+/)
       .filter(Boolean)
       .pop() ?? '';
-  const n = base
+  const limpio = base
     .toLowerCase()
     .replace(/[^a-z0-9_-]/g, '')
     .replace(/^[^a-z0-9]+/, '')
-    .slice(0, 63);
-  return RE_NOMBRE_PROYECTO.test(n) ? n : 'proyecto';
+    .slice(0, 56);
+  const sufijo = createHash('sha256').update(carpetaReal).digest('hex').slice(0, 6);
+  const n = `${limpio === '' ? 'proyecto' : limpio}-${sufijo}`;
+  return RE_NOMBRE_PROYECTO.test(n) ? n : `proyecto-${sufijo}`;
+}
+
+/**
+ * ¿Es `etiqueta` (el `com.docker.compose.project.working_dir` de un contenedor) esta carpeta? Sin
+ * etiqueta no hay coincidencia.
+ */
+export function mismaCarpetaCompose(etiqueta: string | null, carpeta: string): boolean {
+  if (etiqueta === null || etiqueta === '') return false;
+  return path.relative(path.resolve(etiqueta), path.resolve(carpeta)) === '';
 }
 
 /** ¿Está `hijo` dentro de `padre` (ambas rutas reales)? */

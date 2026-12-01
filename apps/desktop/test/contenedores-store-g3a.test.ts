@@ -34,6 +34,7 @@ const C1: Contenedor = {
   puertos: [],
   proyectoCompose: null,
   servicioCompose: null,
+  carpetaCompose: null,
   enlaces: [],
   codigoSalida: 0,
 };

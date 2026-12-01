@@ -45,6 +45,8 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        'このComposeプロジェクトと同じ名前のコンテナーが、別のフォルダーから起動されています。プロジェクトが混ざらないよう、何も変更しません。',
       'contenedores.compose_proveedor':
         'この Compose ファイルは provider を宣言しています。Compose がプロジェクトフォルダー内のプログラムをこのパソコンで実行してしまうため、起動も停止も行いません。',
       'contenedores.no_detenido':

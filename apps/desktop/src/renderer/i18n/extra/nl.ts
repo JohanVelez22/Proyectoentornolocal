@@ -50,6 +50,8 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        'Er zijn al containers met de naam van dit Compose-project die vanuit een andere map zijn gestart. Er wordt niets aangeraakt, om projecten niet te mengen.',
       'contenedores.compose_proveedor':
         'Dit Compose-bestand declareert een provider: Compose zou op uw computer een programma uit de projectmap uitvoeren. Het wordt niet gestart of gestopt.',
       'contenedores.no_detenido':

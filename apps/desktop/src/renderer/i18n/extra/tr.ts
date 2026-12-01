@@ -48,6 +48,8 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        'Bu Compose projesinin adını taşıyan kapsayıcılar zaten başka bir klasörden başlatılmış. Projeler karışmasın diye hiçbir şeye dokunulmaz.',
       'contenedores.compose_proveedor':
         'Bu Compose dosyası bir sağlayıcı (provider) tanımlıyor: Compose, proje klasöründeki bir programı bilgisayarınızda çalıştırırdı. Başlatılmaz ve durdurulmaz.',
       'contenedores.no_detenido': 'Yalnızca durdurulmuş bir kapsayıcı silinebilir. Önce durdurun.',

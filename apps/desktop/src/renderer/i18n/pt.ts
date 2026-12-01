@@ -105,6 +105,8 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        'Já existem contêineres com o nome deste projeto do Compose iniciados a partir de outra pasta. Nada é alterado, para não misturar projetos.',
       'contenedores.compose_proveedor':
         'Este arquivo do Compose declara um provedor (provider): o Compose executaria no seu computador um programa da pasta do projeto. Ele não será iniciado nem encerrado.',
       'contenedores.no_detenido': 'Só é possível apagar um contêiner parado. Pare-o primeiro.',

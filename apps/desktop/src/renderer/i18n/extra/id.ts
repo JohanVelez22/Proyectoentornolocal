@@ -47,6 +47,8 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        'Sudah ada kontainer dengan nama proyek Compose ini yang dijalankan dari folder lain. Tidak ada yang diubah agar proyek tidak tercampur.',
       'contenedores.compose_proveedor':
         'Berkas Compose ini mendeklarasikan provider: Compose akan menjalankan program dari folder proyek di komputer Anda. Proyek tidak dijalankan maupun dihentikan.',
       'contenedores.no_detenido':

@@ -49,6 +49,8 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        "Esistono già contenitori con il nome di questo progetto Compose avviati da un'altra cartella. Non viene toccato nulla, per non mescolare i progetti.",
       'contenedores.compose_proveedor':
         'Questo file Compose dichiara un provider: Compose eseguirebbe sul suo computer un programma della cartella del progetto. Non viene avviato né fermato.',
       'contenedores.no_detenido': 'Si può eliminare solo un contenitore fermo. Lo fermi prima.',

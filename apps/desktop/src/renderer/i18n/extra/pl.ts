@@ -55,6 +55,8 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        'Istnieją już kontenery o nazwie tego projektu Compose uruchomione z innego folderu. Nic nie jest zmieniane, aby nie mieszać projektów.',
       'contenedores.compose_proveedor':
         'Ten plik Compose deklaruje dostawcę (provider): Compose uruchomiłby na twoim komputerze program z folderu projektu. Projekt nie zostanie uruchomiony ani zatrzymany.',
       'contenedores.no_detenido': 'Można usunąć tylko zatrzymany kontener. Najpierw go zatrzymaj.',

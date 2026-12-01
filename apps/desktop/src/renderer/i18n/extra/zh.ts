@@ -44,6 +44,8 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        '已有同名的 Compose 项目容器是从另一个文件夹启动的。为避免混淆项目，不会做任何操作。',
       'contenedores.compose_proveedor':
         '此 Compose 文件声明了 provider：Compose 会在您的电脑上运行项目文件夹中的程序。因此不会启动或停止该项目。',
       'contenedores.no_detenido': '只能删除已停止的容器。请先停止它。',

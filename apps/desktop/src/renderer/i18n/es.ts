@@ -99,6 +99,8 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        'Ya hay contenedores con el nombre de este proyecto de Compose levantados desde otra carpeta. No se toca nada para no mezclar proyectos.',
       'contenedores.compose_proveedor':
         'Este archivo de Compose declara un proveedor (provider): Compose ejecutaría en su equipo un programa de la carpeta del proyecto. No se levanta ni se baja.',
       'contenedores.no_detenido': 'Solo se puede borrar un contenedor detenido. Deténgalo primero.',

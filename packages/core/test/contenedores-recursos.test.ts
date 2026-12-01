@@ -149,11 +149,27 @@ describe('interpretarUso', () => {
 });
 
 describe('compose: nombre y revisión del archivo', () => {
-  it('el nombre del proyecto es el de la carpeta, como lo calcula compose', () => {
-    expect(nombreProyectoCompose('C:\\Sitios\\Mi Tienda_2')).toBe('mitienda_2');
-    expect(nombreProyectoCompose('/home/u/proyectos/Blog.App/')).toBe('blogapp');
-    expect(nombreProyectoCompose('/x/---')).toBe('proyecto');
-    expect(nombreProyectoCompose('/')).toBe('proyecto');
+  it('el nombre del proyecto es el de la carpeta más un sufijo estable de su ruta real', () => {
+    const n = nombreProyectoCompose(path.resolve('/sitios/Mi Tienda_2'));
+    expect(n).toMatch(/^mitienda_2-[0-9a-f]{6}$/);
+    expect(nombreProyectoCompose(path.resolve('/sitios/Mi Tienda_2'))).toBe(n);
+    expect(nombreProyectoCompose(path.resolve('/sitios/Blog.App/'))).toMatch(
+      /^blogapp-[0-9a-f]{6}$/,
+    );
+    expect(nombreProyectoCompose(path.resolve('/x/---'))).toMatch(/^proyecto-[0-9a-f]{6}$/);
+    expect(validarNombreProyectoCompose(nombreProyectoCompose(path.resolve('/')))).toMatch(
+      /-[0-9a-f]{6}$/,
+    );
+  });
+
+  it('dos carpetas con el mismo nombre no comparten proyecto; el nombre siempre es válido', () => {
+    const a = nombreProyectoCompose(path.resolve('/uno/web'));
+    const b = nombreProyectoCompose(path.resolve('/dos/web'));
+    expect(a).not.toBe(b);
+    expect(a.startsWith('web-') && b.startsWith('web-')).toBe(true);
+    const largo = nombreProyectoCompose(path.resolve('/sitios/' + 'x'.repeat(200)));
+    expect(largo.length).toBeLessThanOrEqual(63);
+    for (const n of [a, b, largo]) expect(validarNombreProyectoCompose(n)).toBe(n);
   });
 
   it('el nombre de proyecto se valida con una expresión estricta', () => {

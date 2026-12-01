@@ -225,6 +225,7 @@ describe('interpretarPs', () => {
         puertos: ['0.0.0.0:3307->3306/tcp', '[::]:3307->3306/tcp'],
         proyectoCompose: 'tienda',
         servicioCompose: 'db',
+        carpetaCompose: null,
         enlaces: [],
         codigoSalida: null,
       },
@@ -237,6 +238,7 @@ describe('interpretarPs', () => {
         puertos: [],
         proyectoCompose: null,
         servicioCompose: null,
+        carpetaCompose: null,
         enlaces: [],
         codigoSalida: 137,
       },
@@ -253,6 +255,26 @@ describe('interpretarPs', () => {
     expect(l[0]!.id).toBe(ID_PODMAN);
     expect(l[0]!.puertos).toEqual(['0.0.0.0:8080->80/tcp', '127.0.0.1:9000-9002->9000-9002/tcp']);
     expect(l[1]!.puertos).toEqual([]);
+  });
+
+  it('lee la carpeta del proyecto de compose de la etiqueta working_dir (en texto, con comas, o en objeto)', () => {
+    const dir = 'com.docker.compose.project.working_dir';
+    const l = interpretarPs(
+      [
+        JSON.stringify({
+          ID: 'abc123',
+          State: 'running',
+          Labels: `com.docker.compose.project=p,${dir}=C:\\Sitios\\a,b\\web,com.docker.compose.service=web`,
+        }),
+        JSON.stringify({ ID: 'abc124', State: 'running', Labels: `${dir}=/srv/tienda` }),
+        JSON.stringify({ ID: 'abc125', State: 'running', Labels: 'otra=1' }),
+      ].join('\n'),
+    );
+    expect(l.map((c) => c.carpetaCompose)).toEqual(['C:\\Sitios\\a,b\\web', '/srv/tienda', null]);
+    const p = interpretarPs(
+      JSON.stringify([{ Id: 'abc126', State: 'running', Labels: { [dir]: '/srv/blog' } }]),
+    );
+    expect(p[0]!.carpetaCompose).toBe('/srv/blog');
   });
 
   it('descarta entradas con id inválido o líneas dañadas sin perder las demás', () => {

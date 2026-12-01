@@ -101,6 +101,8 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        'There are already containers with this Compose project name started from another folder. Nothing is touched, to avoid mixing projects.',
       'contenedores.compose_proveedor':
         'This Compose file declares a provider: Compose would run a program from the project folder on your computer. It will not be started or stopped.',
       'contenedores.no_detenido': 'Only a stopped container can be deleted. Stop it first.',

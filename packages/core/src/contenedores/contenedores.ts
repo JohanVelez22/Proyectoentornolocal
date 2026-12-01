@@ -7,6 +7,7 @@ import {
   ACCIONES_COMPOSE,
   buscarArchivoCompose,
   interpretarConfigCompose,
+  mismaCarpetaCompose,
   nombreProyectoCompose,
   validarNombreProyectoCompose,
   type AccionCompose,
@@ -67,6 +68,8 @@ export interface Contenedor {
   proyectoCompose: string | null;
   /** Servicio dentro del proyecto de compose, si lo dice la etiqueta. */
   servicioCompose: string | null;
+  /** Carpeta desde la que se levantó el proyecto de compose (etiqueta `working_dir`). */
+  carpetaCompose: string | null;
   /** Direcciones `http(s)://localhost:puerto` de los puertos publicados que parecen páginas. */
   enlaces: string[];
   /** Código de salida si se detuvo y el motor lo dice. */
@@ -257,6 +260,30 @@ const ETIQUETAS_COMPOSE = ['com.docker.compose.project', 'io.podman.compose.proj
 
 const ETIQUETAS_SERVICIO = ['com.docker.compose.service', 'io.podman.compose.service'];
 
+const ETIQUETA_CARPETA = 'com.docker.compose.project.working_dir';
+
+/**
+ * Valor de una etiqueta que es una ruta: sin recortes ni enmascarado (la comparación con la carpeta
+ * del proyecto tiene que ser exacta). En el texto "k=v,k2=v2" de Docker una ruta puede llevar comas:
+ * el valor llega hasta la siguiente etiqueta.
+ */
+function etiquetaRuta(v: unknown, clave: string): string | null {
+  let crudo = '';
+  if (typeof v === 'string') {
+    const marca = `,${clave}=`;
+    const i = `,${v}`.indexOf(marca);
+    if (i < 0) return null;
+    const resto = v.slice(i + marca.length - 1);
+    const sig = /,[A-Za-z0-9_./-]+=/.exec(resto);
+    crudo = sig ? resto.slice(0, sig.index) : resto;
+  } else if (typeof v === 'object' && v !== null) {
+    const x = (v as Record<string, unknown>)[clave];
+    crudo = typeof x === 'string' ? x : '';
+  }
+  const t = sinControl(crudo).trim().slice(0, 500);
+  return t === '' ? null : t;
+}
+
 /** Valor de la primera etiqueta conocida (Docker: texto "k=v,k2=v2"; Podman: objeto). */
 function etiquetaDe(v: unknown, claves: string[]): string | null {
   if (typeof v === 'string') {
@@ -305,6 +332,7 @@ function contenedorDe(x: unknown): Contenedor | null {
     puertos,
     proyectoCompose: proyectoDe(o['Labels']),
     servicioCompose: servicioDe(o['Labels']),
+    carpetaCompose: etiquetaRuta(o['Labels'], ETIQUETA_CARPETA),
     enlaces: estado === 'corriendo' ? enlacesWeb(puertos) : [],
     codigoSalida: codigoSalidaDe(o, estado),
   };
@@ -867,7 +895,9 @@ export class Contenedores {
     if ('error' in cfg) return { ...base, error: cfg.error };
     base.proveedor = cfg.revision.proveedores.length > 0;
     base.avisos = cfg.revision.avisos;
-    const delProyecto = (await this.lista(motor)).filter((c) => c.proyectoCompose === r.nombre);
+    const delProyecto = (await this.lista(motor)).filter(
+      (c) => c.proyectoCompose === r.nombre && mismaCarpetaCompose(c.carpetaCompose, r.carpeta),
+    );
     base.servicios = cfg.revision.servicios.map((nombre) => {
       const cs = delProyecto.filter((c) => c.servicioCompose === nombre);
       const enMarcha = cs.filter((c) => c.estado === 'corriendo').length;
@@ -921,6 +951,16 @@ export class Contenedores {
       throw new ErrorWolf(
         'contenedores.compose_proveedor',
         'El archivo declara un proveedor (provider) que ejecutaría un programa en este equipo.',
+      );
+    }
+    // Un proyecto con ese nombre levantado desde otra carpeta no se toca: no es de este archivo.
+    const ajenos = (await this.lista(motor)).filter(
+      (c) => c.proyectoCompose === r.nombre && !mismaCarpetaCompose(c.carpetaCompose, r.carpeta),
+    );
+    if (ajenos.length > 0) {
+      throw new ErrorWolf(
+        'contenedores.compose_proyecto_ajeno',
+        'Hay contenedores con el nombre de este proyecto levantados desde otra carpeta.',
       );
     }
     if (accion === 'bajar') {

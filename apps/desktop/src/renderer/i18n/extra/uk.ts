@@ -55,6 +55,8 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        'Уже є контейнери з назвою цього проєкту Compose, запущені з іншої папки. Нічого не змінюється, щоб не змішувати проєкти.',
       'contenedores.compose_proveedor':
         'У цьому файлі Compose оголошено провайдера (provider): Compose запустив би на вашому комп’ютері програму з папки проєкту. Проєкт не буде запущено чи зупинено.',
       'contenedores.no_detenido': 'Видалити можна лише зупинений контейнер. Спершу зупиніть його.',

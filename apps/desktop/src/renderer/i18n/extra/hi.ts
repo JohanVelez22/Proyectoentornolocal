@@ -46,6 +46,8 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'contenedores.compose_proyecto_ajeno':
+        'इस Compose प्रोजेक्ट के नाम वाले कंटेनर पहले से किसी दूसरे फ़ोल्डर से शुरू किए गए हैं। प्रोजेक्ट मिल न जाएँ, इसलिए कुछ नहीं बदला जाएगा।',
       'contenedores.compose_proveedor':
         'इस Compose फ़ाइल में provider घोषित है: Compose आपके कंप्यूटर पर प्रोजेक्ट फ़ोल्डर का एक प्रोग्राम चलाएगा। इसलिए इसे न शुरू किया जाएगा, न रोका जाएगा।',
       'contenedores.no_detenido': 'केवल रुका हुआ कंटेनर ही हटाया जा सकता है। पहले उसे रोकें।',
