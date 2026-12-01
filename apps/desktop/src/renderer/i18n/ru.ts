@@ -259,7 +259,7 @@ export const ru: TextosParciales = {
         'Запрос прав администратора не получил ответа за {segundos} с; файл hosts остался без изменений.',
       'https.sin_dominio': 'Для сертификата нужен хотя бы один домен.',
       'https.sin_autoridad':
-        'Центр сертификации WolfCore Dev отсутствует. Установите CA в разделе HTTPS перед выпуском сертификатов.',
+        'Центр сертификации WolfCore Dev отсутствует. Установите CA в разделе Настройки › HTTPS перед выпуском сертификатов.',
       'herramientas.pid_invalido': 'Недопустимый PID.',
       'herramientas.pid_sistema': 'PID {pid} является системным и не может быть завершён.',
       'herramientas.proceso_propio':

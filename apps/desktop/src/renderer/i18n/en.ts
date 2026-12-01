@@ -524,7 +524,7 @@ export const en: Textos = {
         'The administrator prompt got no answer within {segundos} s; the hosts file was not changed.',
       'https.sin_dominio': 'A certificate needs at least one domain.',
       'https.sin_autoridad':
-        'The WolfCore Dev certificate authority does not exist. Install the CA from the HTTPS section before issuing certificates.',
+        'The WolfCore Dev certificate authority does not exist. Install the CA in Settings › HTTPS before issuing certificates.',
       'clientehttp.peticion_invalida': 'Invalid data in the request: {campo}.',
       'clientehttp.variable_sin_definir':
         'The variable “{nombre}” is not defined in the active environment.',
@@ -4931,6 +4931,8 @@ export const en: Textos = {
       avisoOtros: 'Any user on the server could modify it: avoid giving write access to "others".',
     },
     wsl: {
+      comprobando: 'Checking…',
+      noSePudoComprobar: 'Could not check',
       rebHora: 'Expected restart time:',
       dlgComando: 'Command that will run:',
       comprobar: 'Check again',
@@ -5486,6 +5488,17 @@ export const en: Textos = {
       copia: 'Copy',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `“${nombre}” is not a valid name or IP: use letters without accents, numbers and hyphens (no spaces or symbols).`,
+      comodinInvalido: (nombre: string): string =>
+        `“${nombre}” is not a valid wildcard: use *. at the start and a domain of two or more parts (for example *.mysite.test).`,
+      ipInvalida: (nombre: string): string =>
+        `“${nombre}” is not a valid IP: each number goes from 0 to 255.`,
+      demasiadoLargo: (nombre: string): string =>
+        `“${nombre}” is too long: at most 253 characters in total and 63 per part between dots.`,
+      sinCa:
+        'The WolfCore Dev certificate authority (CA) is missing: install it to be able to issue certificates.',
+      instalarCa: 'Install the CA',
       explicacionResumen: 'Signs a certificate with the local WolfCore Dev CA',
       explicacion:
         'Signs a certificate with the WolfCore Dev local CA. The .crt is saved where you choose and the key (.key) next to it; the key never passes through the UI.',
@@ -8129,6 +8142,8 @@ export const en: Textos = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo: 'Scanning the disk: this can take half a minute. You can cancel at any time.',
+    nadaQueLiberar: 'What is selected would free no space (0 B): there is nothing to clean there.',
     intro:
       'First it analyzes and shows how much each item takes. Nothing is deleted until you confirm, and it never runs on its own or in the background.',
     analizar: 'Analyze',

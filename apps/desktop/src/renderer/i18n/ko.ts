@@ -251,7 +251,7 @@ export const ko: TextosParciales = {
         '{segundos}초 동안 관리자 권한 응답이 없어 hosts 파일이 변경되지 않았습니다.',
       'https.sin_dominio': '인증서에는 최소 하나 이상의 도메인이 필요합니다.',
       'https.sin_autoridad':
-        'WolfCore Dev 인증 기관(CA)이 존재하지 않습니다. 인증서를 발급하기 전에 HTTPS 섹션에서 CA를 설치하십시오.',
+        'WolfCore Dev 인증 기관(CA)이 존재하지 않습니다. 인증서를 발급하기 전에 설정 › HTTPS에서 CA를 설치하십시오.',
       'herramientas.pid_invalido': 'PID가 올바르지 않습니다.',
       'herramientas.pid_sistema': 'PID {pid}은(는) 시스템 프로세스이므로 종료할 수 없습니다.',
       'herramientas.proceso_propio': 'WolfCore Dev 또는 이를 시작한 프로세스는 종료할 수 없습니다.',

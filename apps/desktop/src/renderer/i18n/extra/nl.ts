@@ -1884,6 +1884,8 @@ export const nlExtra: TextosParciales = {
       soloUsuario: 'Systeembrede lettertypen kunnen hier niet worden verwijderd.',
     },
     wsl: {
+      comprobando: 'Controleren…',
+      noSePudoComprobar: 'Controle mislukt',
       rebHora: 'Verwachte herstarttijd:',
       dlgComando: 'Opdracht die wordt uitgevoerd:',
       comprobar: 'Opnieuw controleren',
@@ -2133,6 +2135,17 @@ export const nlExtra: TextosParciales = {
         'Toont welke bestanden een BOM hebben en bewaart een kopie voor het opschonen',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `“${nombre}” is geen geldige naam of IP: gebruik letters zonder accenten, cijfers en koppeltekens (geen spaties of symbolen).`,
+      comodinInvalido: (nombre: string): string =>
+        `“${nombre}” is geen geldig jokerteken: gebruik *. vooraan en een domein van twee of meer delen (bijvoorbeeld *.mijnsite.test).`,
+      ipInvalida: (nombre: string): string =>
+        `“${nombre}” is geen geldig IP: elk getal loopt van 0 tot 255.`,
+      demasiadoLargo: (nombre: string): string =>
+        `“${nombre}” is te lang: maximaal 253 tekens in totaal en 63 per deel tussen de punten.`,
+      sinCa:
+        'De certificeringsinstantie (CA) van WolfCore Dev ontbreekt: installeer die om certificaten te kunnen uitgeven.',
+      instalarCa: 'CA installeren',
       explicacionResumen: 'Ondertekent een certificaat met de lokale WolfCore Dev-CA',
     },
     entorno: {
@@ -3838,6 +3851,9 @@ export const nlExtra: TextosParciales = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      'De schijf wordt geanalyseerd: dit kan een halve minuut duren. U kunt op elk moment annuleren.',
+    nadaQueLiberar: 'Wat is aangevinkt maakt geen ruimte vrij (0 B): er valt niets op te ruimen.',
     intro:
       'Eerst wordt geanalyseerd en getoond hoeveel elk item inneemt. Er wordt niets verwijderd totdat u bevestigt, en het draait nooit uit zichzelf of op de achtergrond.',
     analizar: 'Analyseren',

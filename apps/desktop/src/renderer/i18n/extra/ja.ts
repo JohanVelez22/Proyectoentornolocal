@@ -1829,6 +1829,8 @@ export const jaExtra: TextosParciales = {
       soloUsuario: 'システムにインストールされたフォントはここから削除できません。',
     },
     wsl: {
+      comprobando: '確認中…',
+      noSePudoComprobar: '確認できませんでした',
       rebHora: '再起動の予定時刻：',
       dlgComando: '実行されるコマンド：',
       comprobar: '再確認',
@@ -2073,6 +2075,17 @@ export const jaExtra: TextosParciales = {
       explicacionResumen: 'BOM のあるファイルを表示し、クリーンアップ前にコピーを保存します',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `「${nombre}」は有効な名前でも IP でもありません。アクセント記号のない英字、数字、ハイフンを使ってください（空白や記号は不可）。`,
+      comodinInvalido: (nombre: string): string =>
+        `「${nombre}」は有効なワイルドカードではありません。先頭に *. を付け、2 つ以上の部分からなるドメインにしてください（例: *.misite.test）。`,
+      ipInvalida: (nombre: string): string =>
+        `「${nombre}」は有効な IP ではありません。各数字は 0 から 255 までです。`,
+      demasiadoLargo: (nombre: string): string =>
+        `「${nombre}」が長すぎます。全体で 253 文字まで、ドットで区切った各部分は 63 文字までです。`,
+      sinCa:
+        'WolfCore Dev の認証局（CA）がありません。証明書を発行するにはインストールしてください。',
+      instalarCa: 'CA をインストール',
       explicacionResumen: 'WolfCore Dev のローカル CA で証明書に署名します',
     },
     entorno: {
@@ -3744,6 +3757,10 @@ export const jaExtra: TextosParciales = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      'ディスクを分析しています。30 秒ほどかかることがあります。いつでもキャンセルできます。',
+    nadaQueLiberar:
+      '選択した項目では空き容量が増えません（0 B）。クリーンアップするものはありません。',
     intro:
       'まず分析して、各項目のサイズを表示します。確認するまでは何も削除されず、自動で、またはバックグラウンドで実行されることもありません。',
     analizar: '分析',

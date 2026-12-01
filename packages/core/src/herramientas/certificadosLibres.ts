@@ -92,7 +92,7 @@ export async function emitirCertificadoLibre(
   if (!existsSync(d.rutas.caCrt()) || !existsSync(d.rutas.caKey())) {
     throw new ErrorWolf(
       'https.sin_autoridad',
-      'No existe la autoridad de certificados de WolfCore Dev. Instale la CA desde la sección HTTPS antes de emitir certificados.',
+      'No existe la autoridad de certificados de WolfCore Dev. Instale la CA en Ajustes › HTTPS antes de emitir certificados.',
     );
   }
   const ca = {

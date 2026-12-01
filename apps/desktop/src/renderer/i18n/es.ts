@@ -527,7 +527,7 @@ export const es = {
         'No hubo respuesta al permiso de administrador en {segundos} s; el archivo hosts quedó igual.',
       'https.sin_dominio': 'Un certificado necesita al menos un dominio.',
       'https.sin_autoridad':
-        'No existe la autoridad de certificados de WolfCore Dev. Instale la CA desde la sección HTTPS antes de emitir certificados.',
+        'No existe la autoridad de certificados de WolfCore Dev. Instale la CA en Ajustes › HTTPS antes de emitir certificados.',
       'clientehttp.peticion_invalida': 'Dato no válido en la petición: {campo}.',
       'clientehttp.variable_sin_definir':
         'La variable «{nombre}» no está definida en el entorno activo.',
@@ -3447,7 +3447,7 @@ export const es = {
       editorEtiqueta: 'Contenido del archivo',
       titulo: 'Reglas de IA para un proyecto',
       intro:
-        'Escribe las reglas de WolfCore Dev en el archivo que leen los agentes de IA. Solo cambia el bloque entre las marcas de WolfCore Dev: lo suyo no se toca y antes se guarda una copia con fecha.',
+        'Escriba las reglas de WolfCore Dev en el archivo que leen los agentes de IA. Solo cambia el bloque entre las marcas de WolfCore Dev: lo suyo no se toca y antes se guarda una copia con fecha.',
       proyecto: 'Proyecto',
       archivo: 'Archivo',
       modoPoner: 'Poner o actualizar las reglas',
@@ -4962,6 +4962,8 @@ export const es = {
         'Cualquier usuario del servidor podría modificarlo: evite dar escritura a «otros».',
     },
     wsl: {
+      comprobando: 'Comprobando…',
+      noSePudoComprobar: 'No se pudo comprobar',
       rebHora: 'Hora prevista del reinicio:',
       dlgComando: 'Comando que se ejecutará:',
       comprobar: 'Comprobar de nuevo',
@@ -5521,6 +5523,17 @@ export const es = {
       copia: 'Copia',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `«${nombre}» no es un nombre ni una IP válidos: use letras sin tildes ni eñes, números y guiones (sin espacios ni signos).`,
+      comodinInvalido: (nombre: string): string =>
+        `«${nombre}» no es un comodín válido: use *. al principio y un dominio de dos partes o más (por ejemplo *.misitio.test).`,
+      ipInvalida: (nombre: string): string =>
+        `«${nombre}» no es una IP válida: cada número va de 0 a 255.`,
+      demasiadoLargo: (nombre: string): string =>
+        `«${nombre}» es demasiado largo: máximo 253 caracteres en total y 63 por cada parte entre puntos.`,
+      sinCa:
+        'Falta la autoridad de certificados (CA) de WolfCore Dev: instálela para poder emitir certificados.',
+      instalarCa: 'Instalar la CA',
       explicacionResumen: 'Firma un certificado con la CA local de WolfCore Dev',
       explicacion:
         'Firma un certificado con la CA local de WolfCore Dev. El .crt se guarda donde elija y la clave (.key) junto a él; la clave nunca pasa por la interfaz.',
@@ -8168,6 +8181,9 @@ export const es = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      'Analizando el disco: puede tardar medio minuto. Puede cancelar cuando quiera.',
+    nadaQueLiberar: 'Lo marcado no libera espacio (0 B): no hay nada que limpiar ahí.',
     intro:
       'Primero se analiza y se ve cuánto ocupa cada cosa. No se borra nada hasta que usted lo confirme, y nunca corre sola ni en segundo plano.',
     analizar: 'Analizar',
@@ -8215,7 +8231,7 @@ export const es = {
     },
     bloqueos: {
       'navegador-abierto':
-        'Navegador abierto o en segundo plano: ciérralo del todo para limpiar su caché (en Edge, desactiva también el inicio rápido y las extensiones en segundo plano)',
+        'Navegador abierto o en segundo plano: ciérrelo del todo para limpiar su caché (en Edge, desactive también el inicio rápido y las extensiones en segundo plano)',
       'requiere-admin': 'Requiere ejecutar WolfCore Dev como administrador',
       'ruta-vetada': 'Ruta protegida: no se limpia',
       'temp-no-seguro':

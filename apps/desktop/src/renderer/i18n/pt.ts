@@ -529,7 +529,7 @@ export const pt: Textos = {
         'Não houve resposta à permissão de administrador em {segundos} s; o arquivo hosts ficou como estava.',
       'https.sin_dominio': 'Um certificado precisa de pelo menos um domínio.',
       'https.sin_autoridad':
-        'A autoridade certificadora do WolfCore Dev não existe. Instale a CA na seção HTTPS antes de emitir certificados.',
+        'A autoridade certificadora do WolfCore Dev não existe. Instale a CA em Configurações › HTTPS antes de emitir certificados.',
       'clientehttp.peticion_invalida': 'Dado inválido na requisição: {campo}.',
       'clientehttp.variable_sin_definir':
         'A variável «{nombre}» não está definida no ambiente ativo.',
@@ -4966,6 +4966,8 @@ export const pt: Textos = {
       avisoOtros: 'Qualquer usuário do servidor poderia modificá-lo: evite dar escrita a «outros».',
     },
     wsl: {
+      comprobando: 'Verificando…',
+      noSePudoComprobar: 'Não foi possível verificar',
       rebHora: 'Hora prevista da reinicialização:',
       dlgComando: 'Comando que será executado:',
       comprobar: 'Verificar novamente',
@@ -5529,6 +5531,17 @@ export const pt: Textos = {
       copia: 'Cópia',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `«${nombre}» não é um nome nem um IP válido: use letras sem acentos, números e hífens (sem espaços nem símbolos).`,
+      comodinInvalido: (nombre: string): string =>
+        `«${nombre}» não é um curinga válido: use *. no início e um domínio de duas ou mais partes (por exemplo *.meusite.test).`,
+      ipInvalida: (nombre: string): string =>
+        `«${nombre}» não é um IP válido: cada número vai de 0 a 255.`,
+      demasiadoLargo: (nombre: string): string =>
+        `«${nombre}» é longo demais: no máximo 253 caracteres no total e 63 por parte entre pontos.`,
+      sinCa:
+        'Falta a autoridade certificadora (CA) do WolfCore Dev: instale-a para poder emitir certificados.',
+      instalarCa: 'Instalar a CA',
       explicacionResumen: 'Assina um certificado com a CA local do WolfCore Dev',
       explicacion:
         'Assina um certificado com a CA local do WolfCore Dev. O .crt é salvo onde você escolher e a chave (.key) ao lado dele; a chave nunca passa pela interface.',
@@ -8183,6 +8196,9 @@ export const pt: Textos = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      'Analisando o disco: pode levar meio minuto. Você pode cancelar quando quiser.',
+    nadaQueLiberar: 'O que está marcado não libera espaço (0 B): não há nada para limpar aí.',
     intro:
       'Primeiro se analisa e se vê quanto ocupa cada item. Nada é apagado até você confirmar, e nunca roda sozinho nem em segundo plano.',
     analizar: 'Analisar',

@@ -1861,6 +1861,8 @@ export const plExtra: TextosParciales = {
       soloUsuario: 'Czcionek zainstalowanych w systemie nie można stąd usunąć.',
     },
     wsl: {
+      comprobando: 'Sprawdzanie…',
+      noSePudoComprobar: 'Nie udało się sprawdzić',
       rebHora: 'Przewidywana godzina ponownego uruchomienia:',
       dlgComando: 'Polecenie, które zostanie uruchomione:',
       comprobar: 'Sprawdź ponownie',
@@ -2107,6 +2109,17 @@ export const plExtra: TextosParciales = {
       explicacionResumen: 'Pokazuje, które pliki mają BOM, i zachowuje kopię przed czyszczeniem',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `„${nombre}” nie jest prawidłową nazwą ani adresem IP: użyj liter bez akcentów, cyfr i myślników (bez spacji i symboli).`,
+      comodinInvalido: (nombre: string): string =>
+        `„${nombre}” nie jest prawidłowym symbolem wieloznacznym: użyj *. na początku i domeny złożonej z co najmniej dwóch części (na przykład *.mojastrona.test).`,
+      ipInvalida: (nombre: string): string =>
+        `„${nombre}” nie jest prawidłowym adresem IP: każda liczba mieści się w zakresie 0–255.`,
+      demasiadoLargo: (nombre: string): string =>
+        `„${nombre}” jest za długie: najwyżej 253 znaki łącznie i 63 w każdej części między kropkami.`,
+      sinCa:
+        'Brakuje urzędu certyfikacji (CA) WolfCore Dev: zainstaluj go, aby wystawiać certyfikaty.',
+      instalarCa: 'Zainstaluj CA',
       explicacionResumen: 'Podpisuje certyfikat lokalnym urzędem certyfikacji WolfCore Dev',
     },
     entorno: {
@@ -3813,6 +3826,9 @@ export const plExtra: TextosParciales = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo: 'Trwa analiza dysku: może potrwać pół minuty. W każdej chwili można anulować.',
+    nadaQueLiberar:
+      'Zaznaczone elementy nie zwolnią miejsca (0 B): nie ma tam nic do wyczyszczenia.',
     intro:
       'Najpierw analizuje i pokazuje, ile zajmuje każda pozycja. Nic nie jest usuwane, dopóki nie zostanie to potwierdzone, i nigdy nie działa samo ani w tle.',
     analizar: 'Analizuj',

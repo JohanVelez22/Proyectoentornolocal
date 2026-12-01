@@ -247,7 +247,7 @@ export const tr: TextosParciales = {
         'Yönetici iznine {segundos} sn içinde yanıt verilmedi; hosts dosyası değişmeden kaldı.',
       'https.sin_dominio': 'Bir sertifika için en az bir alan adı gerekir.',
       'https.sin_autoridad':
-        'WolfCore Dev sertifika otoritesi mevcut değil. Sertifika oluşturmadan önce HTTPS bölümünden CA yükleyin.',
+        'WolfCore Dev sertifika otoritesi mevcut değil. Sertifika oluşturmadan önce Ayarlar › HTTPS bölümünden CA yükleyin.',
       'herramientas.pid_invalido': 'PID geçerli değil.',
       'herramientas.pid_sistema': 'PID {pid} sisteme aittir ve sonlandırılamaz.',
       'herramientas.proceso_propio': 'WolfCore Dev veya onu başlatan işlem sonlandırılamaz.',

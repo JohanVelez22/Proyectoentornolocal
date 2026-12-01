@@ -242,7 +242,7 @@ export const hi: TextosParciales = {
         '{segundos} सेकंड में व्यवस्थापक अनुमति की कोई प्रतिक्रिया नहीं मिली; hosts फ़ाइल अपरिवर्तित रही।',
       'https.sin_dominio': 'प्रमाणपत्र के लिए कम से कम एक डोमेन आवश्यक है।',
       'https.sin_autoridad':
-        'WolfCore Dev प्रमाणपत्र प्राधिकरण मौजूद नहीं है। प्रमाणपत्र जारी करने से पहले HTTPS अनुभाग से CA इंस्टॉल करें।',
+        'WolfCore Dev प्रमाणपत्र प्राधिकरण मौजूद नहीं है। प्रमाणपत्र जारी करने से पहले सेटिंग्स › HTTPS से CA इंस्टॉल करें।',
       'herramientas.pid_invalido': 'PID अमान्य है।',
       'herramientas.pid_sistema': 'PID {pid} एक सिस्टम प्रक्रिया है और इसे समाप्त नहीं किया जा सकता।',
       'herramientas.proceso_propio':

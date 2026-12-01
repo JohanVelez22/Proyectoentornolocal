@@ -563,6 +563,15 @@ onBeforeRouteLeave(() => confirmarSalida());
   font-size: 12.5px;
   margin: 0;
 }
+/* Lista de errores por campo (un nombre por línea): sin viñetas y pegada al campo. */
+.herr-errores {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 .herr-ok {
   color: var(--texto-ok);
   font-size: 12.5px;

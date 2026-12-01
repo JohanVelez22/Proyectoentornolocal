@@ -1778,6 +1778,8 @@ export const koExtra: TextosParciales = {
       soloUsuario: '시스템에 설치된 글꼴은 여기서 제거할 수 없습니다.',
     },
     wsl: {
+      comprobando: '확인하는 중…',
+      noSePudoComprobar: '확인하지 못했습니다',
       rebHora: '예상 다시 시작 시각:',
       dlgComando: '실행될 명령:',
       comprobar: '다시 확인',
@@ -2019,6 +2021,16 @@ export const koExtra: TextosParciales = {
       explicacionResumen: 'BOM이 있는 파일을 보여 주고 정리하기 전에 사본을 보관합니다',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `“${nombre}”은(는) 올바른 이름이나 IP가 아닙니다. 악센트 없는 영문자, 숫자, 하이픈만 사용하십시오(공백·기호 불가).`,
+      comodinInvalido: (nombre: string): string =>
+        `“${nombre}”은(는) 올바른 와일드카드가 아닙니다. 맨 앞에 *.을 쓰고 두 부분 이상의 도메인을 사용하십시오(예: *.misite.test).`,
+      ipInvalida: (nombre: string): string =>
+        `“${nombre}”은(는) 올바른 IP가 아닙니다. 각 숫자는 0에서 255 사이여야 합니다.`,
+      demasiadoLargo: (nombre: string): string =>
+        `“${nombre}”이(가) 너무 깁니다. 전체 최대 253자, 점으로 나뉜 각 부분은 최대 63자입니다.`,
+      sinCa: 'WolfCore Dev 인증 기관(CA)이 없습니다. 인증서를 발급하려면 먼저 설치하십시오.',
+      instalarCa: 'CA 설치',
       explicacionResumen: 'WolfCore Dev 로컬 CA로 인증서에 서명합니다',
     },
     entorno: {
@@ -3661,6 +3673,9 @@ export const koExtra: TextosParciales = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      '디스크를 분석하는 중입니다. 30초쯤 걸릴 수 있습니다. 언제든 취소할 수 있습니다.',
+    nadaQueLiberar: '선택한 항목은 공간을 확보하지 못합니다(0 B). 정리할 것이 없습니다.',
     intro:
       '먼저 각 항목이 차지하는 크기를 분석하여 보여 줍니다. 확인하기 전에는 아무것도 삭제하지 않으며, 자동으로 또는 백그라운드에서 실행되지도 않습니다.',
     analizar: '분석',

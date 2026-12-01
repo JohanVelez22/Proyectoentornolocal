@@ -253,7 +253,7 @@ export const nl: TextosParciales = {
         'Geen reactie op de beheerdersmachtiging binnen {segundos} s; het hosts-bestand is ongewijzigd gebleven.',
       'https.sin_dominio': 'Een certificaat heeft minstens één domein nodig.',
       'https.sin_autoridad':
-        'De certificeringsinstantie van WolfCore Dev bestaat niet. Installeer de CA via de sectie HTTPS voordat u certificaten uitgeeft.',
+        'De certificeringsinstantie van WolfCore Dev bestaat niet. Installeer de CA via Instellingen › HTTPS voordat u certificaten uitgeeft.',
       'herramientas.pid_invalido': 'De PID is ongeldig.',
       'herramientas.pid_sistema': 'PID {pid} is een systeemproces en kan niet worden beëindigd.',
       'herramientas.proceso_propio':

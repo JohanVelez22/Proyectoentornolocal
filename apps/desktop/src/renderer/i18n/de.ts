@@ -263,7 +263,7 @@ export const de: TextosParciales = {
         'Keine Antwort auf die Administratorberechtigung innerhalb von {segundos} s; die hosts-Datei blieb unverändert.',
       'https.sin_dominio': 'Ein Zertifikat benötigt mindestens eine Domain.',
       'https.sin_autoridad':
-        'Die Zertifizierungsstelle von WolfCore Dev existiert nicht. Installieren Sie die CA im Bereich HTTPS, bevor Sie Zertifikate ausstellen.',
+        'Die Zertifizierungsstelle von WolfCore Dev existiert nicht. Installieren Sie die CA unter Einstellungen › HTTPS, bevor Sie Zertifikate ausstellen.',
       'herramientas.pid_invalido': 'Die PID ist ungültig.',
       'herramientas.pid_sistema': 'Die PID {pid} gehört zum System und kann nicht beendet werden.',
       'herramientas.proceso_propio':

@@ -258,7 +258,7 @@ export const ja: TextosParciales = {
         '管理者権限の許可が {segundos} 秒以内に得られなかったため、hosts ファイルは変更されませんでした。',
       'https.sin_dominio': '証明書には少なくとも 1 つのドメインが必要です。',
       'https.sin_autoridad':
-        'WolfCore Dev の認証局（CA）が存在しません。証明書を発行する前に HTTPS セクションから CA をインストールしてください。',
+        'WolfCore Dev の認証局（CA）が存在しません。証明書を発行する前に 設定 › HTTPS から CA をインストールしてください。',
       'herramientas.pid_invalido': 'PID が無効です。',
       'herramientas.pid_sistema': 'PID {pid} はシステムプロセスのため終了できません。',
       'herramientas.proceso_propio': 'WolfCore Dev やそれを起動したプロセスは終了できません。',

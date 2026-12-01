@@ -1631,6 +1631,8 @@ export const zhExtra: TextosParciales = {
       soloUsuario: '系统级字体无法在此移除。',
     },
     wsl: {
+      comprobando: '正在检查…',
+      noSePudoComprobar: '无法检查',
       rebHora: '预计重启时间：',
       dlgComando: '将执行的命令：',
       comprobar: '重新检查',
@@ -1852,6 +1854,16 @@ export const zhExtra: TextosParciales = {
       explicacionResumen: '显示哪些文件带有 BOM，并在清理前保留副本',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `“${nombre}”不是有效的名称或 IP：请使用不带重音的字母、数字和连字符（不含空格或符号）。`,
+      comodinInvalido: (nombre: string): string =>
+        `“${nombre}”不是有效的通配符：请在开头使用 *.，并配合至少两段的域名（例如 *.mysite.test）。`,
+      ipInvalida: (nombre: string): string =>
+        `“${nombre}”不是有效的 IP：每个数字应在 0 到 255 之间。`,
+      demasiadoLargo: (nombre: string): string =>
+        `“${nombre}”太长：总长最多 253 个字符，点之间的每段最多 63 个。`,
+      sinCa: '缺少 WolfCore Dev 证书颁发机构（CA）：请先安装它才能签发证书。',
+      instalarCa: '安装 CA',
       explicacionResumen: '使用 WolfCore Dev 本地 CA 为证书签名',
     },
     entorno: {
@@ -3402,6 +3414,8 @@ export const zhExtra: TextosParciales = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo: '正在分析磁盘：可能需要半分钟。您可以随时取消。',
+    nadaQueLiberar: '所选内容不会释放空间（0 B）：那里没有可清理的内容。',
     intro:
       '首先会分析并显示每一项的占用空间。在您确认之前不会删除任何内容，也绝不会自动或在后台运行。',
     analizar: '分析',

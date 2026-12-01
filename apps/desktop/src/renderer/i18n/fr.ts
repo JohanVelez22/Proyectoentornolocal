@@ -557,7 +557,7 @@ export const fr: Textos = {
         'Aucune réponse à la demande d’autorisation administrateur en {segundos} s ; le fichier hosts est resté tel quel.',
       'https.sin_dominio': 'Un certificat a besoin d’au moins un domaine.',
       'https.sin_autoridad':
-        'L’autorité de certification de WolfCore Dev n’existe pas. Installez la CA depuis la section HTTPS avant d’émettre des certificats.',
+        'L’autorité de certification de WolfCore Dev n’existe pas. Installez la CA dans Réglages › HTTPS avant d’émettre des certificats.',
       'clientehttp.peticion_invalida': 'Donnée non valide dans la requête : {campo}.',
       'clientehttp.variable_sin_definir':
         'La variable «{nombre}» n’est pas définie dans l’environnement actif.',
@@ -5099,6 +5099,8 @@ export const fr: Textos = {
         'Tout utilisateur du serveur pourrait le modifier : évitez de donner l’écriture à « autres ».',
     },
     wsl: {
+      comprobando: 'Vérification…',
+      noSePudoComprobar: 'Vérification impossible',
       rebHora: 'Heure prévue du redémarrage :',
       dlgComando: 'Commande qui sera exécutée :',
       comprobar: 'Revérifier',
@@ -5679,6 +5681,17 @@ export const fr: Textos = {
       copia: 'Copie',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `« ${nombre} » n’est ni un nom ni une IP valide : utilisez des lettres sans accents, des chiffres et des tirets (sans espaces ni symboles).`,
+      comodinInvalido: (nombre: string): string =>
+        `« ${nombre} » n’est pas un joker valide : utilisez *. au début et un domaine de deux parties ou plus (par exemple *.monsite.test).`,
+      ipInvalida: (nombre: string): string =>
+        `« ${nombre} » n’est pas une IP valide : chaque nombre va de 0 à 255.`,
+      demasiadoLargo: (nombre: string): string =>
+        `« ${nombre} » est trop long : 253 caractères au maximum au total et 63 par partie entre les points.`,
+      sinCa:
+        'L’autorité de certification (CA) de WolfCore Dev est absente : installez-la pour pouvoir émettre des certificats.',
+      instalarCa: 'Installer la CA',
       explicacionResumen: 'Signe un certificat avec l’autorité locale de WolfCore Dev',
       explicacion:
         'Signe un certificat avec la CA locale de WolfCore Dev. Le .crt est enregistré où vous voulez et la clé (.key) à côté ; la clé ne passe jamais par l’interface.',
@@ -8376,6 +8389,9 @@ export const fr: Textos = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      'Analyse du disque : cela peut prendre une demi-minute. Vous pouvez annuler à tout moment.',
+    nadaQueLiberar: 'Ce qui est coché ne libère aucun espace (0 o) : il n’y a rien à nettoyer.',
     intro:
       'On analyse d’abord et on voit ce que chaque élément occupe. Rien n’est supprimé tant que vous n’avez pas confirmé, et rien ne tourne seul ni en arrière-plan.',
     analizar: 'Analyser',

@@ -251,7 +251,7 @@ export const it: TextosParciales = {
         'Nessuna risposta alla richiesta di autorizzazione amministratore entro {segundos} s; il file hosts è rimasto invariato.',
       'https.sin_dominio': 'Un certificato richiede almeno un dominio.',
       'https.sin_autoridad':
-        "L'autorità di certificazione di WolfCore Dev non esiste. Installi la CA dalla sezione HTTPS prima di emettere certificati.",
+        "L'autorità di certificazione di WolfCore Dev non esiste. Installi la CA da Impostazioni › HTTPS prima di emettere certificati.",
       'herramientas.pid_invalido': 'Il PID non è valido.',
       'herramientas.pid_sistema':
         'Il PID {pid} è un processo di sistema e non può essere terminato.',

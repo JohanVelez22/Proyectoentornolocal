@@ -1807,6 +1807,8 @@ export const idExtra: TextosParciales = {
       soloUsuario: 'Font yang terpasang di sistem tidak dapat dihapus dari sini.',
     },
     wsl: {
+      comprobando: 'Memeriksa…',
+      noSePudoComprobar: 'Gagal memeriksa',
       rebHora: 'Perkiraan waktu mulai ulang:',
       dlgComando: 'Perintah yang akan dijalankan:',
       comprobar: 'Periksa lagi',
@@ -2051,6 +2053,17 @@ export const idExtra: TextosParciales = {
         'Menampilkan berkas yang memiliki BOM dan menyimpan salinan sebelum dibersihkan',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `“${nombre}” bukan nama atau IP yang valid: gunakan huruf tanpa aksen, angka, dan tanda hubung (tanpa spasi atau simbol).`,
+      comodinInvalido: (nombre: string): string =>
+        `“${nombre}” bukan wildcard yang valid: gunakan *. di awal dan domain dengan dua bagian atau lebih (misalnya *.situsku.test).`,
+      ipInvalida: (nombre: string): string =>
+        `“${nombre}” bukan IP yang valid: setiap angka berkisar dari 0 sampai 255.`,
+      demasiadoLargo: (nombre: string): string =>
+        `“${nombre}” terlalu panjang: maksimal 253 karakter secara keseluruhan dan 63 per bagian di antara titik.`,
+      sinCa:
+        'Otoritas sertifikat (CA) WolfCore Dev belum ada: pasang dulu agar bisa menerbitkan sertifikat.',
+      instalarCa: 'Pasang CA',
       explicacionResumen: 'Menandatangani sertifikat dengan CA lokal WolfCore Dev',
     },
     entorno: {
@@ -3728,6 +3741,10 @@ export const idExtra: TextosParciales = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      'Menganalisis disk: bisa memakan waktu setengah menit. Anda dapat membatalkan kapan saja.',
+    nadaQueLiberar:
+      'Yang ditandai tidak membebaskan ruang (0 B): tidak ada yang perlu dibersihkan.',
     intro:
       'Pertama menganalisis dan menampilkan berapa banyak yang dimakan tiap item. Tidak ada yang dihapus sampai Anda mengonfirmasi, dan tidak pernah berjalan sendiri atau di latar belakang.',
     analizar: 'Analisis',

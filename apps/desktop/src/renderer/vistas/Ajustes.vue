@@ -483,7 +483,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
         </NCard>
       </section>
 
-      <section id="ajustes-https" class="seccion-ajustes">
+      <section id="ajustes-https" class="seccion-ajustes" data-foco="https">
         <NCard size="small" class="tarjeta">
           <template #header
             ><TituloSeccion :icono="LockClosedOutline" :texto="th.titulo"

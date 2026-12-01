@@ -648,8 +648,48 @@ export function agregarAcotado<T>(lista: readonly T[], item: T, max: number): T[
 
 export const MAX_DOMINIOS = 20;
 
-/** Separa por espacios, comas o líneas; el núcleo valida cada nombre. */
-export function validarDominios(texto: string): { dominios: string[]; error?: string } {
+const ETIQUETA_DNS = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+const parecidoAIpv4 = (n: string): boolean => /^\d+(\.\d+){3}$/.test(n);
+const esIpv4Valida = (n: string): boolean =>
+  /^\d{1,3}(\.\d{1,3}){3}$/.test(n) && n.split('.').every((o) => Number(o) <= 255);
+const esIpv6Valida = (n: string): boolean => {
+  if (!n.includes(':') || !/^[0-9a-f:.]+$/.test(n)) return false;
+  try {
+    return new URL(`http://[${n}]/`).hostname !== '';
+  } catch {
+    return false;
+  }
+};
+
+/** Lo mismo que valida el núcleo por nombre, para avisar ANTES de abrir ningún diálogo (F32). */
+function errorDeDominio(entrada: string): string | null {
+  const c = textos.herramientas.certificados;
+  const visible = entrada.length > 40 ? `${entrada.slice(0, 40)}…` : entrada;
+  let n = entrada;
+  if (/^\[.*\]$/.test(n)) n = n.slice(1, -1);
+  if (esIpv4Valida(n) || esIpv6Valida(n)) return null;
+  if (parecidoAIpv4(n)) return c.ipInvalida(visible);
+  if (n.length > 253 || n.split('.').some((e) => e.length > 63)) return c.demasiadoLargo(visible);
+  const esNombre = (x: string): boolean =>
+    x.split('.').every((e) => ETIQUETA_DNS.test(e)) &&
+    !/^\d+$/.test(x.slice(x.lastIndexOf('.') + 1));
+  if (n.includes('*')) {
+    const resto = n.slice(2);
+    const bien = n.startsWith('*.') && !resto.includes('*') && resto.split('.').length >= 2;
+    return bien && esNombre(resto) ? null : c.comodinInvalido(visible);
+  }
+  return esNombre(n) ? null : c.nombreInvalido(visible);
+}
+
+/**
+ * Separa por espacios, comas o líneas y valida cada nombre (el núcleo vuelve a validar). `errores`
+ * dice cuál falla y por qué, para marcarlo junto al campo antes de pedir dónde guardar.
+ */
+export function validarDominios(texto: string): {
+  dominios: string[];
+  error?: string;
+  errores?: string[];
+} {
   const dominios = [
     ...new Set(
       texto
@@ -660,7 +700,8 @@ export function validarDominios(texto: string): { dominios: string[]; error?: st
   ];
   if (!dominios.length) return { dominios, error: t.sinDominios };
   if (dominios.length > MAX_DOMINIOS) return { dominios, error: t.muchosDominios(MAX_DOMINIOS) };
-  return { dominios };
+  const errores = dominios.map(errorDeDominio).filter((e): e is string => e !== null);
+  return errores.length > 0 ? { dominios, error: errores[0]!, errores } : { dominios };
 }
 
 /** Recorta un texto largo para mostrarlo (p. ej. un mensaje WebSocket). */

@@ -1800,6 +1800,8 @@ export const trExtra: TextosParciales = {
       soloUsuario: 'Sistemde yüklü yazı tipleri buradan kaldırılamaz.',
     },
     wsl: {
+      comprobando: 'Denetleniyor…',
+      noSePudoComprobar: 'Denetlenemedi',
       rebHora: 'Beklenen yeniden başlatma saati:',
       dlgComando: 'Çalıştırılacak komut:',
       comprobar: 'Yeniden denetle',
@@ -2045,6 +2047,17 @@ export const trExtra: TextosParciales = {
         'Hangi dosyaların BOM içerdiğini gösterir ve temizlemeden önce kopya saklar',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `“${nombre}” geçerli bir ad veya IP değil: aksansız harfler, rakamlar ve tire kullanın (boşluk veya simge olmadan).`,
+      comodinInvalido: (nombre: string): string =>
+        `“${nombre}” geçerli bir joker karakter değil: başta *. kullanın ve iki veya daha fazla parçalı bir alan adı yazın (örneğin *.sitem.test).`,
+      ipInvalida: (nombre: string): string =>
+        `“${nombre}” geçerli bir IP değil: her sayı 0 ile 255 arasındadır.`,
+      demasiadoLargo: (nombre: string): string =>
+        `“${nombre}” çok uzun: toplamda en çok 253 karakter, noktalar arasındaki her parça için en çok 63.`,
+      sinCa:
+        'WolfCore Dev sertifika otoritesi (CA) eksik: sertifika oluşturabilmek için önce yükleyin.',
+      instalarCa: 'CA’yı yükle',
       explicacionResumen: 'Bir sertifikayı WolfCore Dev yerel CA’sı ile imzalar',
     },
     entorno: {
@@ -3707,6 +3720,9 @@ export const trExtra: TextosParciales = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      'Disk çözümleniyor: yarım dakika sürebilir. İstediğiniz zaman iptal edebilirsiniz.',
+    nadaQueLiberar: 'İşaretlenenler alan açmaz (0 B): orada temizlenecek bir şey yok.',
     intro:
       'Önce çözümler ve her öğenin ne kadar yer kapladığını gösterir. Siz onaylayana kadar hiçbir şey silinmez ve kendiliğinden veya arka planda asla çalışmaz.',
     analizar: 'Çözümle',

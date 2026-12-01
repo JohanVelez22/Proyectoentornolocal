@@ -255,7 +255,7 @@ export const uk: TextosParciales = {
         'Не отримано відповіді на запит прав адміністратора за {segundos} с; файл hosts залишився без змін.',
       'https.sin_dominio': 'Для сертифіката потрібен щонайменше один домен.',
       'https.sin_autoridad':
-        'Центр сертифікації WolfCore Dev не існує. Встановіть CA у розділі HTTPS перед випуском сертифікатів.',
+        'Центр сертифікації WolfCore Dev не існує. Встановіть CA у розділі Налаштування › HTTPS перед випуском сертифікатів.',
       'herramientas.pid_invalido': 'PID недійсний.',
       'herramientas.pid_sistema': 'PID {pid} є системним процесом, і його не можна завершити.',
       'herramientas.proceso_propio':

@@ -62,7 +62,13 @@ const opciones = computed(() => [
   { label: t.soloMotor, value: SOLO_MOTOR },
 ]);
 
+/**
+ * Mientras se lee el estado (varios segundos) no se afirma nada: «Comprobando…». Si la lectura
+ * falla, «No se pudo comprobar» (antes se decía «WSL todavía no está instalado» sin saberlo).
+ */
+const comprobando = computed(() => estado.value === null && ocupado('estado'));
 const etiquetaEtapa = computed(() => {
+  if (estado.value === null) return comprobando.value ? t.comprobando : t.noSePudoComprobar;
   switch (etapa.value) {
     case 'listo':
       return t.etapaListo;
@@ -76,6 +82,18 @@ const etiquetaEtapa = computed(() => {
       return t.etapaNoInstalado;
   }
 });
+/** «N. Título»: los pasos se numeran según los que se ven, sin saltos (1, 2, 4). */
+const sinNumero = (titulo: string): string => titulo.replace(/^\d+\.\s*/, '');
+const numeroPaso = computed(() => {
+  let n = 1;
+  const siguiente = (visible: boolean): number => (visible ? ++n : 0);
+  return {
+    instalar: siguiente(mostrarInstalar.value),
+    reinicio: siguiente(mostrarReinicio.value),
+    uso: siguiente(mostrarUso.value),
+  };
+});
+
 const tipoEtapa = computed<'success' | 'warning' | 'default'>(() =>
   etapa.value === 'listo'
     ? 'success'
@@ -203,6 +221,9 @@ async function abrir(nombre: string): Promise<void> {
     <!-- 1. Requisitos -->
     <section class="wsl-paso">
       <h3 class="wsl-titulo">{{ t.paso1 }}</h3>
+      <p v-if="comprobando" class="herr-tenue" role="status" data-testid="wsl-comprobando">
+        {{ t.comprobando }}
+      </p>
       <table v-if="filas.length" class="wsl-tabla" data-testid="wsl-requisitos">
         <tbody>
           <tr v-for="f in filas" :key="f.id">
@@ -224,7 +245,7 @@ async function abrir(nombre: string): Promise<void> {
 
     <!-- 2. Instalar -->
     <section v-if="mostrarInstalar" class="wsl-paso">
-      <h3 class="wsl-titulo">{{ t.paso2 }}</h3>
+      <h3 class="wsl-titulo">{{ numeroPaso.instalar }}. {{ sinNumero(t.paso2) }}</h3>
       <p class="herr-tenue">{{ t.paso2Intro }}</p>
       <div class="herr-fila">
         <span class="herr-etiqueta">{{ t.queInstalar }}</span>
@@ -289,7 +310,7 @@ async function abrir(nombre: string): Promise<void> {
 
     <!-- 3. Reiniciar (nunca automático) -->
     <section v-if="mostrarReinicio" class="wsl-paso" data-testid="wsl-reinicio">
-      <h3 class="wsl-titulo">{{ t.paso3 }}</h3>
+      <h3 class="wsl-titulo">{{ numeroPaso.reinicio }}. {{ sinNumero(t.paso3) }}</h3>
       <NAlert type="warning" :title="t.rebTitulo" :show-icon="false">{{ t.rebTexto }}</NAlert>
       <div v-if="!reinicioProgramado" class="herr-fila">
         <NButton
@@ -331,7 +352,7 @@ async function abrir(nombre: string): Promise<void> {
 
     <!-- 4. Usar WSL -->
     <section v-if="mostrarUso" class="wsl-paso">
-      <h3 class="wsl-titulo">{{ t.paso4 }}</h3>
+      <h3 class="wsl-titulo">{{ numeroPaso.uso }}. {{ sinNumero(t.paso4) }}</h3>
       <NAlert
         v-if="etapa === 'listo'"
         type="success"

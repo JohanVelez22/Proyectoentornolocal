@@ -1722,6 +1722,8 @@ export const hiExtra: TextosParciales = {
       soloUsuario: 'सिस्टम में इंस्टॉल फ़ॉन्ट यहाँ से नहीं हटाए जा सकते।',
     },
     wsl: {
+      comprobando: 'जाँच हो रही है…',
+      noSePudoComprobar: 'जाँच नहीं हो सकी',
       rebHora: 'पुनः प्रारंभ का अनुमानित समय:',
       dlgComando: 'चलाया जाने वाला कमांड:',
       comprobar: 'फिर से जाँचें',
@@ -1956,6 +1958,17 @@ export const hiExtra: TextosParciales = {
       explicacionResumen: 'दिखाता है कि किन फ़ाइलों में BOM है और सफ़ाई से पहले प्रति रखता है',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `“${nombre}” मान्य नाम या IP नहीं है: बिना उच्चारण-चिह्न वाले अक्षर, अंक और हाइफ़न इस्तेमाल करें (स्पेस या चिह्न नहीं)।`,
+      comodinInvalido: (nombre: string): string =>
+        `“${nombre}” मान्य वाइल्डकार्ड नहीं है: शुरुआत में *. लगाएँ और दो या अधिक भागों वाला डोमेन रखें (जैसे *.misite.test)।`,
+      ipInvalida: (nombre: string): string =>
+        `“${nombre}” मान्य IP नहीं है: हर संख्या 0 से 255 के बीच होती है।`,
+      demasiadoLargo: (nombre: string): string =>
+        `“${nombre}” बहुत लंबा है: कुल अधिकतम 253 अक्षर और बिंदुओं के बीच हर भाग में अधिकतम 63।`,
+      sinCa:
+        'WolfCore Dev का प्रमाणपत्र प्राधिकरण (CA) नहीं है: प्रमाणपत्र जारी करने के लिए पहले उसे इंस्टॉल करें।',
+      instalarCa: 'CA इंस्टॉल करें',
       explicacionResumen: 'WolfCore Dev की स्थानीय CA से प्रमाणपत्र पर हस्ताक्षर करता है',
     },
     entorno: {
@@ -3565,6 +3578,8 @@ export const hiExtra: TextosParciales = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo: 'डिस्क का विश्लेषण हो रहा है: इसमें आधा मिनट लग सकता है। आप कभी भी रद्द कर सकते हैं।',
+    nadaQueLiberar: 'चुनी गई चीज़ें कोई जगह खाली नहीं करेंगी (0 B): वहाँ साफ़ करने को कुछ नहीं है।',
     intro:
       'पहले यह विश्लेषण करता है और दिखाता है कि प्रत्येक आइटम कितना लेता है। आपकी पुष्टि तक कुछ भी हटाया नहीं जाता, और वह कभी अपने-आप या बैकग्राउंड में नहीं चलता।',
     analizar: 'विश्लेषण करें',

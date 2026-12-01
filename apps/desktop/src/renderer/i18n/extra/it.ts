@@ -1861,6 +1861,8 @@ export const itExtra: TextosParciales = {
       soloUsuario: 'I caratteri installati nel sistema non si possono rimuovere da qui.',
     },
     wsl: {
+      comprobando: 'Verifica in corso…',
+      noSePudoComprobar: 'Verifica non riuscita',
       rebHora: 'Ora prevista del riavvio:',
       dlgComando: 'Comando che verrà eseguito:',
       comprobar: 'Ricontrolla',
@@ -2106,6 +2108,17 @@ export const itExtra: TextosParciales = {
       explicacionResumen: 'Mostra quali file hanno un BOM e conserva una copia prima di pulire',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `«${nombre}» non è un nome né un IP valido: usi lettere senza accenti, numeri e trattini (senza spazi né simboli).`,
+      comodinInvalido: (nombre: string): string =>
+        `«${nombre}» non è un carattere jolly valido: usi *. all’inizio e un dominio di due o più parti (ad esempio *.misito.test).`,
+      ipInvalida: (nombre: string): string =>
+        `«${nombre}» non è un IP valido: ogni numero va da 0 a 255.`,
+      demasiadoLargo: (nombre: string): string =>
+        `«${nombre}» è troppo lungo: al massimo 253 caratteri in totale e 63 per ogni parte tra i punti.`,
+      sinCa:
+        'Manca l’autorità di certificazione (CA) di WolfCore Dev: la installi per poter emettere certificati.',
+      instalarCa: 'Installa la CA',
       explicacionResumen: 'Firma un certificato con la CA locale di WolfCore Dev',
     },
     entorno: {
@@ -3814,6 +3827,9 @@ export const itExtra: TextosParciales = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      'Analisi del disco in corso: può richiedere mezzo minuto. Può annullare in qualsiasi momento.',
+    nadaQueLiberar: 'Ciò che è selezionato non libera spazio (0 B): non c’è nulla da pulire.',
     intro:
       'Prima analizza e mostra quanto occupa ogni elemento. Nulla viene eliminato finché non conferma, e non si avvia mai da solo né in background.',
     analizar: 'Analizza',

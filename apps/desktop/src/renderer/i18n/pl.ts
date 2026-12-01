@@ -262,7 +262,7 @@ export const pl: TextosParciales = {
         'Brak odpowiedzi na prośbę o uprawnienia administratora w ciągu {segundos} s; plik hosts pozostał bez zmian.',
       'https.sin_dominio': 'Certyfikat wymaga co najmniej jednej domeny.',
       'https.sin_autoridad':
-        'Urząd certyfikacji WolfCore Dev nie istnieje. Przed wystawieniem certyfikatów należy zainstalować CA w sekcji HTTPS.',
+        'Urząd certyfikacji WolfCore Dev nie istnieje. Przed wystawieniem certyfikatów należy zainstalować CA w Ustawienia › HTTPS.',
       'herramientas.pid_invalido': 'Identyfikator PID jest nieprawidłowy.',
       'herramientas.pid_sistema':
         'PID {pid} należy do procesu systemowego i nie można go zakończyć.',

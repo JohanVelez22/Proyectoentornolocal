@@ -227,7 +227,7 @@ export const zh: TextosParciales = {
       'hosts.tiempo_agotado': '管理员权限请求在 {segundos} 秒内未获响应；hosts 文件未作更改。',
       'https.sin_dominio': '证书至少需要一个域名。',
       'https.sin_autoridad':
-        'WolfCore Dev 证书颁发机构不存在。签发证书前请先在 HTTPS 区域安装 CA。',
+        'WolfCore Dev 证书颁发机构不存在。签发证书前请先在 设置 › HTTPS 中安装 CA。',
       'herramientas.pid_invalido': 'PID 无效。',
       'herramientas.pid_sistema': 'PID {pid} 属于系统进程，无法结束。',
       'herramientas.proceso_propio': '无法结束 WolfCore Dev 或启动它的进程。',

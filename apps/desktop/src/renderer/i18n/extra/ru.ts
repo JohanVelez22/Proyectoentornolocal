@@ -1832,6 +1832,8 @@ export const ruExtra: TextosParciales = {
       soloUsuario: 'Системные шрифты нельзя удалить отсюда.',
     },
     wsl: {
+      comprobando: 'Проверка…',
+      noSePudoComprobar: 'Не удалось проверить',
       rebHora: 'Ожидаемое время перезагрузки:',
       dlgComando: 'Будет выполнена команда:',
       comprobar: 'Проверить снова',
@@ -2076,6 +2078,17 @@ export const ruExtra: TextosParciales = {
       explicacionResumen: 'Показывает, у каких файлов есть BOM, и сохраняет копию перед очисткой',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `«${nombre}» — недопустимое имя или IP: используйте буквы без диакритики, цифры и дефисы (без пробелов и символов).`,
+      comodinInvalido: (nombre: string): string =>
+        `«${nombre}» — недопустимый подстановочный знак: используйте *. в начале и домен из двух или более частей (например, *.misite.test).`,
+      ipInvalida: (nombre: string): string =>
+        `«${nombre}» — недопустимый IP: каждое число от 0 до 255.`,
+      demasiadoLargo: (nombre: string): string =>
+        `«${nombre}» слишком длинное: не более 253 символов всего и 63 на каждую часть между точками.`,
+      sinCa:
+        'Отсутствует центр сертификации (CA) WolfCore Dev: установите его, чтобы выпускать сертификаты.',
+      instalarCa: 'Установить CA',
       explicacionResumen: 'Подписывает сертификат локальным центром сертификации WolfCore Dev',
     },
     entorno: {
@@ -3774,6 +3787,9 @@ export const ruExtra: TextosParciales = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      'Идёт анализ диска: это может занять полминуты. Вы можете отменить в любой момент.',
+    nadaQueLiberar: 'Отмеченное не освободит место (0 Б): чистить там нечего.',
     intro:
       'Сначала выполняется анализ, и показывается, сколько занимает каждый пункт. Ничего не удаляется, пока вы не подтвердите, и это никогда не запускается само или в фоновом режиме.',
     analizar: 'Анализировать',

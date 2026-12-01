@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NAlert, NButton, NCheckbox, NEmpty, NTag } from 'naive-ui';
+import { NAlert, NButton, NCheckbox, NEmpty, NProgress, NTag } from 'naive-ui';
 import { computed, reactive, ref } from 'vue';
 import type {
   CategoriaLimpieza,
@@ -138,6 +138,11 @@ const motivos = computed(() =>
           {{ t.cancelarAnalisis }}
         </NButton>
       </div>
+      <!-- El análisis puede tardar ~30 s y el núcleo no da avance: una barra en movimiento y el aviso. -->
+      <div v-if="ocupado('disco-analizar')" class="progreso" role="status" data-analizando>
+        <NProgress type="line" processing :percentage="100" :show-indicator="false" />
+        <p class="herr-tenue">{{ t.analizandoLargo }}</p>
+      </div>
 
       <template v-if="resumen">
         <NEmpty v-if="categorias.length === 0" :description="t.vacio" class="vacio" />
@@ -177,13 +182,17 @@ const motivos = computed(() =>
 
         <template v-if="categorias.length > 0">
           <p class="resumen">
-            {{ t.marcadas(marcadas.length, elegibles.length) }} · {{ t.total(formatoBytes(total)) }}
+            {{ t.marcadas(marcadas.length, elegibles.length) }}
+            <template v-if="total > 0"> · {{ t.total(formatoBytes(total)) }}</template>
+          </p>
+          <p v-if="marcadas.length > 0 && total === 0" class="herr-tenue" data-nada-que-liberar>
+            {{ t.nadaQueLiberar }}
           </p>
           <div v-if="!confirmando" class="acciones">
             <NButton
               type="warning"
               size="small"
-              :disabled="marcadas.length === 0"
+              :disabled="marcadas.length === 0 || total === 0"
               @click="confirmando = true"
             >
               {{ t.limpiar }}
@@ -220,6 +229,9 @@ const motivos = computed(() =>
 </template>
 
 <style scoped>
+.progreso {
+  margin: 8px 0 12px;
+}
 .lista {
   list-style: none;
   margin: 12px 0;

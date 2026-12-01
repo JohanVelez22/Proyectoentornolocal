@@ -1832,6 +1832,8 @@ export const ukExtra: TextosParciales = {
       soloUsuario: 'Системні шрифти звідси видалити не можна.',
     },
     wsl: {
+      comprobando: 'Перевірка…',
+      noSePudoComprobar: 'Не вдалося перевірити',
       rebHora: 'Очікуваний час перезавантаження:',
       dlgComando: 'Буде виконано команду:',
       comprobar: 'Перевірити знову',
@@ -2076,6 +2078,17 @@ export const ukExtra: TextosParciales = {
       explicacionResumen: 'Показує, які файли мають BOM, і зберігає копію перед очищенням',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `«${nombre}» — недійсне ім’я або IP: використовуйте літери без діакритики, цифри та дефіси (без пробілів і символів).`,
+      comodinInvalido: (nombre: string): string =>
+        `«${nombre}» — недійсний шаблон: використовуйте *. на початку та домен із двох або більше частин (наприклад, *.misite.test).`,
+      ipInvalida: (nombre: string): string =>
+        `«${nombre}» — недійсний IP: кожне число від 0 до 255.`,
+      demasiadoLargo: (nombre: string): string =>
+        `«${nombre}» задовге: не більше 253 символів загалом і 63 на кожну частину між крапками.`,
+      sinCa:
+        'Бракує центру сертифікації (CA) WolfCore Dev: встановіть його, щоб випускати сертифікати.',
+      instalarCa: 'Встановити CA',
       explicacionResumen: 'Підписує сертифікат локальним центром сертифікації WolfCore Dev',
     },
     entorno: {
@@ -3763,6 +3776,9 @@ export const ukExtra: TextosParciales = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      'Триває аналіз диска: це може зайняти пів хвилини. Ви можете скасувати будь-коли.',
+    nadaQueLiberar: 'Позначене не звільнить місця (0 Б): там нічого чистити.',
     intro:
       'Спочатку виконується аналіз, і показується, скільки займає кожен пункт. Нічого не видаляється, доки ви не підтвердите, і це ніколи не запускається саме чи у фоновому режимі.',
     analizar: 'Аналізувати',

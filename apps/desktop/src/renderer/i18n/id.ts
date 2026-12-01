@@ -249,7 +249,7 @@ export const id: TextosParciales = {
         'Tidak ada respons untuk izin administrator dalam {segundos} detik; file hosts tetap sama.',
       'https.sin_dominio': 'Sertifikat memerlukan setidaknya satu domain.',
       'https.sin_autoridad':
-        'Otoritas sertifikat WolfCore Dev tidak ada. Pasang CA melalui bagian HTTPS sebelum menerbitkan sertifikat.',
+        'Otoritas sertifikat WolfCore Dev tidak ada. Pasang CA melalui Pengaturan › HTTPS sebelum menerbitkan sertifikat.',
       'herramientas.pid_invalido': 'PID tidak valid.',
       'herramientas.pid_sistema': 'PID {pid} adalah proses sistem dan tidak dapat dihentikan.',
       'herramientas.proceso_propio':

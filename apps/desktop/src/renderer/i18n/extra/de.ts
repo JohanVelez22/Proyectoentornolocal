@@ -1914,6 +1914,8 @@ export const deExtra: TextosParciales = {
       soloUsuario: 'Systemweit installierte Schriften lassen sich hier nicht entfernen.',
     },
     wsl: {
+      comprobando: 'Wird geprüft …',
+      noSePudoComprobar: 'Prüfung nicht möglich',
       rebHora: 'Voraussichtliche Neustartzeit:',
       dlgComando: 'Auszuführender Befehl:',
       comprobar: 'Erneut prüfen',
@@ -2165,6 +2167,17 @@ export const deExtra: TextosParciales = {
         'Zeigt, welche Dateien eine BOM haben, und sichert vor dem Bereinigen eine Kopie',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `„${nombre}“ ist weder ein gültiger Name noch eine gültige IP: Verwenden Sie Buchstaben ohne Akzente, Ziffern und Bindestriche (keine Leerzeichen oder Sonderzeichen).`,
+      comodinInvalido: (nombre: string): string =>
+        `„${nombre}“ ist kein gültiger Platzhalter: Verwenden Sie *. am Anfang und eine Domain mit mindestens zwei Teilen (zum Beispiel *.meineseite.test).`,
+      ipInvalida: (nombre: string): string =>
+        `„${nombre}“ ist keine gültige IP: Jede Zahl reicht von 0 bis 255.`,
+      demasiadoLargo: (nombre: string): string =>
+        `„${nombre}“ ist zu lang: höchstens 253 Zeichen insgesamt und 63 pro Teil zwischen den Punkten.`,
+      sinCa:
+        'Die Zertifizierungsstelle (CA) von WolfCore Dev fehlt: Installieren Sie sie, um Zertifikate ausstellen zu können.',
+      instalarCa: 'CA installieren',
       explicacionResumen: 'Signiert ein Zertifikat mit der lokalen WolfCore-Dev-CA',
     },
     entorno: {
@@ -3890,6 +3903,10 @@ export const deExtra: TextosParciales = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      'Das Laufwerk wird analysiert: das kann eine halbe Minute dauern. Sie können jederzeit abbrechen.',
+    nadaQueLiberar:
+      'Das Markierte gibt keinen Speicherplatz frei (0 B): dort gibt es nichts zu bereinigen.',
     intro:
       'Zuerst wird analysiert und angezeigt, wie viel jeder Eintrag belegt. Nichts wird gelöscht, bevor Sie bestätigen, und es läuft nie von selbst oder im Hintergrund.',
     analizar: 'Analysieren',
