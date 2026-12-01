@@ -1363,6 +1363,8 @@ export const ukExtra: TextosParciales = {
   },
   herramientas: {
     analizadorUrl: {
+      copiarConClave: 'Копіювати (з паролем)',
+      copiarSinClave: 'Копіювати без пароля',
       avisoSinTls:
         'Використовується схема без шифрування (http, ws або ftp): усе, що йде мережею, можна прочитати й змінити.',
       avisoCredenciales:

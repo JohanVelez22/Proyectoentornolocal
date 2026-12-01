@@ -1266,6 +1266,8 @@ export const hiExtra: TextosParciales = {
   },
   herramientas: {
     analizadorUrl: {
+      copiarConClave: 'कॉपी करें (पासवर्ड सहित)',
+      copiarSinClave: 'पासवर्ड के बिना कॉपी करें',
       avisoSinTls:
         'यह बिना एन्क्रिप्शन वाली स्कीम (http, ws या ftp) इस्तेमाल करता है: नेटवर्क पर जाने वाली चीज़ें पढ़ी और बदली जा सकती हैं।',
       avisoCredenciales:

@@ -4467,6 +4467,8 @@ export const es = {
 
   herramientas: {
     analizadorUrl: {
+      copiarConClave: 'Copiar (incluye la contraseña)',
+      copiarSinClave: 'Copiar sin contraseña',
       avisoSinTls:
         'Usa un esquema sin cifrado (http, ws o ftp): lo que viaje por la red puede leerse y modificarse.',
       avisoCredenciales:

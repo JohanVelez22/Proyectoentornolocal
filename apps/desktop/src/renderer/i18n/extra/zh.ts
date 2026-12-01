@@ -1195,6 +1195,8 @@ export const zhExtra: TextosParciales = {
   },
   herramientas: {
     analizadorUrl: {
+      copiarConClave: '复制（包含密码）',
+      copiarSinClave: '复制（不含密码）',
       avisoSinTls: '使用了未加密的协议（http、ws 或 ftp）：经网络传输的内容可能被读取和篡改。',
       avisoCredenciales:
         '该 URL 含有用户名或密码。请勿分享，也不要放在他人可见之处：看到的人都可以使用它们。',

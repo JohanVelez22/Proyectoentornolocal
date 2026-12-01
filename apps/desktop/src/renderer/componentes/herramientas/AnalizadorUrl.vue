@@ -256,9 +256,17 @@ function decodificar(): void {
       <h4 class="titulo">{{ t.resultado }}</h4>
       <div class="resultado">
         <code class="url-final" data-testid="url-final">{{ urlVisible }}</code>
-        <NButton size="small" secondary @click="copiar(urlFinal)">{{
-          textos.acciones.copiar
+        <NButton size="small" secondary data-testid="copiar-url" @click="copiar(urlFinal)">{{
+          ok?.tieneClave ? t.copiarConClave : textos.acciones.copiar
         }}</NButton>
+        <NButton
+          v-if="ok?.tieneClave"
+          size="small"
+          secondary
+          data-testid="copiar-sin-clave"
+          @click="copiar(urlVisible)"
+          >{{ t.copiarSinClave }}</NButton
+        >
       </div>
     </template>
 
@@ -365,6 +373,7 @@ function decodificar(): void {
 }
 .resultado {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--wc-esp-2);
   align-items: flex-start;
   margin: var(--wc-esp-2) 0;

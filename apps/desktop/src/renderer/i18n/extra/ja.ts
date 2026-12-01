@@ -1357,6 +1357,8 @@ export const jaExtra: TextosParciales = {
   },
   herramientas: {
     analizadorUrl: {
+      copiarConClave: 'コピー（パスワードを含む）',
+      copiarSinClave: 'パスワードなしでコピー',
       avisoSinTls:
         '暗号化されていないスキーム（http、ws、ftp）です。ネットワーク上の内容は読み取りや改ざんが可能です。',
       avisoCredenciales:

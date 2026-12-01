@@ -1333,6 +1333,8 @@ export const trExtra: TextosParciales = {
   },
   herramientas: {
     analizadorUrl: {
+      copiarConClave: 'Kopyala (parola dahil)',
+      copiarSinClave: 'Parolasız kopyala',
       avisoSinTls:
         'Şifrelenmemiş bir şema (http, ws veya ftp) kullanıyor: ağ üzerinden giden her şey okunabilir ve değiştirilebilir.',
       avisoCredenciales:

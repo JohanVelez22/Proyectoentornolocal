@@ -1431,6 +1431,8 @@ export const deExtra: TextosParciales = {
   },
   herramientas: {
     analizadorUrl: {
+      copiarConClave: 'Kopieren (mit Passwort)',
+      copiarSinClave: 'Ohne Passwort kopieren',
       avisoSinTls:
         'Es nutzt ein unverschlüsseltes Schema (http, ws oder ftp): Was über das Netz geht, kann gelesen und verändert werden.',
       avisoCredenciales:

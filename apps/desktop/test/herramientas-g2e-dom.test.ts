@@ -71,10 +71,28 @@ describe('Analizador de URL (DOM)', () => {
       'https://ana:••••••@ejemplo.com/ruta/a%20b?id=7#sec',
     );
     // Copiar entrega la URL completa (es la del propio usuario); en pantalla nunca se ve la contraseña.
-    const copiarBtn = [...el.querySelectorAll('button')].find((b) => b.textContent === 'Copiar')!;
+    const copiarBtn = porId(el, 'copiar-url') as HTMLButtonElement;
+    expect(copiarBtn.textContent).toBe('Copiar (incluye la contraseña)');
     copiarBtn.click();
     await nextTick();
     expect(copiar).toHaveBeenCalledWith('https://ana:claveSecreta@ejemplo.com/ruta/a%20b?id=7#sec');
+    // Y hay otro botón que copia lo que se ve, sin la contraseña.
+    const sinClave = porId(el, 'copiar-sin-clave') as HTMLButtonElement;
+    expect(sinClave.textContent).toBe('Copiar sin contraseña');
+    sinClave.click();
+    await nextTick();
+    expect(copiar).toHaveBeenLastCalledWith('https://ana:••••••@ejemplo.com/ruta/a%20b?id=7#sec');
+  });
+
+  it('sin contraseña en la URL solo hay un botón «Copiar»', async () => {
+    const { el, copiar } = await montarAnalizador();
+    await escribir(el, 'https://ejemplo.com/ruta?x=1');
+    expect(porId(el, 'copiar-sin-clave')).toBeNull();
+    const btn = porId(el, 'copiar-url') as HTMLButtonElement;
+    expect(btn.textContent).toBe('Copiar');
+    btn.click();
+    await nextTick();
+    expect(copiar).toHaveBeenCalledWith('https://ejemplo.com/ruta?x=1');
   });
 
   it('avisa de http sin TLS y de un posible homógrafo, y dice si no es una URL', async () => {

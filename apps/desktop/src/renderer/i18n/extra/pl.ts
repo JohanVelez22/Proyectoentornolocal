@@ -1389,6 +1389,8 @@ export const plExtra: TextosParciales = {
   },
   herramientas: {
     analizadorUrl: {
+      copiarConClave: 'Kopiuj (z hasłem)',
+      copiarSinClave: 'Kopiuj bez hasła',
       avisoSinTls:
         'Używa schematu bez szyfrowania (http, ws lub ftp): to, co idzie przez sieć, można odczytać i zmienić.',
       avisoCredenciales:

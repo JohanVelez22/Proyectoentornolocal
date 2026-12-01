@@ -1402,6 +1402,8 @@ export const nlExtra: TextosParciales = {
   },
   herramientas: {
     analizadorUrl: {
+      copiarConClave: 'Kopiëren (met wachtwoord)',
+      copiarSinClave: 'Kopiëren zonder wachtwoord',
       avisoSinTls:
         'Er wordt een onversleuteld schema gebruikt (http, ws of ftp): wat over het netwerk gaat, kan worden gelezen en gewijzigd.',
       avisoCredenciales:

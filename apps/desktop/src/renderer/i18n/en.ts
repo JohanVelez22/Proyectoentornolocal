@@ -4441,6 +4441,8 @@ export const en: Textos = {
 
   herramientas: {
     analizadorUrl: {
+      copiarConClave: 'Copy (includes the password)',
+      copiarSinClave: 'Copy without the password',
       avisoSinTls:
         'It uses an unencrypted scheme (http, ws or ftp): anything sent over the network can be read and altered.',
       avisoCredenciales:

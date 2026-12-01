@@ -1318,6 +1318,8 @@ export const koExtra: TextosParciales = {
   },
   herramientas: {
     analizadorUrl: {
+      copiarConClave: '복사(비밀번호 포함)',
+      copiarSinClave: '비밀번호 없이 복사',
       avisoSinTls:
         '암호화되지 않은 스킴(http, ws, ftp)을 사용합니다. 네트워크로 오가는 내용은 읽히거나 변조될 수 있습니다.',
       avisoCredenciales:

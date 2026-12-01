@@ -1389,6 +1389,8 @@ export const itExtra: TextosParciales = {
   },
   herramientas: {
     analizadorUrl: {
+      copiarConClave: 'Copia (include la password)',
+      copiarSinClave: 'Copia senza la password',
       avisoSinTls:
         'Usa uno schema non cifrato (http, ws o ftp): ciò che viaggia in rete può essere letto e modificato.',
       avisoCredenciales:

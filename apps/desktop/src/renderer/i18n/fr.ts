@@ -4594,6 +4594,8 @@ export const fr: Textos = {
 
   herramientas: {
     analizadorUrl: {
+      copiarConClave: 'Copier (avec le mot de passe)',
+      copiarSinClave: 'Copier sans le mot de passe',
       avisoSinTls:
         'Il utilise un schéma non chiffré (http, ws ou ftp) : ce qui circule sur le réseau peut être lu et modifié.',
       avisoCredenciales:

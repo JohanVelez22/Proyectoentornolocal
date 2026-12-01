@@ -1364,6 +1364,8 @@ export const ruExtra: TextosParciales = {
   },
   herramientas: {
     analizadorUrl: {
+      copiarConClave: 'Копировать (с паролем)',
+      copiarSinClave: 'Копировать без пароля',
       avisoSinTls:
         'Используется схема без шифрования (http, ws или ftp): всё, что идёт по сети, можно прочитать и изменить.',
       avisoCredenciales:

@@ -1338,6 +1338,8 @@ export const idExtra: TextosParciales = {
   },
   herramientas: {
     analizadorUrl: {
+      copiarConClave: 'Salin (termasuk kata sandi)',
+      copiarSinClave: 'Salin tanpa kata sandi',
       avisoSinTls:
         'Memakai skema tanpa enkripsi (http, ws, atau ftp): yang melewati jaringan dapat dibaca dan diubah.',
       avisoCredenciales:
