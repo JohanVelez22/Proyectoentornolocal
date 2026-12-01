@@ -26,7 +26,8 @@ function tarFalso(version: string) {
   return { exec, llamadas };
 }
 
-const CON_BZ2 = 'bsdtar 3.7.7 - libarchive 3.7.7 zlib/1.3.1 liblzma/5.4.6 bz2lib/1.0.8 libzstd/1.5.6';
+const CON_BZ2 =
+  'bsdtar 3.7.7 - libarchive 3.7.7 zlib/1.3.1 liblzma/5.4.6 bz2lib/1.0.8 libzstd/1.5.6';
 const SIN_BZ2 = 'bsdtar 3.5.2 - libarchive 3.5.2 zlib/1.2.5.f-ipp';
 
 describe('extraer7z con tbz2: tar del sistema con bz2lib y carpeta propia', () => {
