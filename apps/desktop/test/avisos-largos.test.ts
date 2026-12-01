@@ -12,7 +12,8 @@ const CONVERTIDOS: Record<string, [string, string][]> = {
   'componentes/DialogoTarea.vue': [
     ['textos.tareas.repoEjecuta', 'textos.tareas.repoEjecutaResumen'],
   ],
-  'componentes/herramientas/Compartir.vue': [['t.explicacion', 't.explicacionResumen']],
+  // G5a: el título cubre también «Recibir archivos» (tr = t.recibir).
+  'componentes/herramientas/Compartir.vue': [['t.explicacion', 't.recibir.resumen']],
   'componentes/herramientas/MiRed.vue': [['t.explicacion', 't.explicacionResumen']],
   'componentes/herramientas/UsoDisco.vue': [['t.explicacion', 't.explicacionResumen']],
   'componentes/herramientas/DiffCarpetas.vue': [['t.explicacion', 't.explicacionResumen']],

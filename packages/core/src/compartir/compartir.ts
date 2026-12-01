@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { open, readdir, realpath, stat } from 'node:fs/promises';
+import { mkdir, open, readdir, realpath, rmdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { segmentosDeRuta } from '../rutas/nombreDeRuta';
 import { ErrorWolf } from '../errores';
@@ -68,6 +68,8 @@ export interface ArchivoRecibido {
   ejecutable: boolean;
   /** Marca de «llegado de internet» (Zone.Identifier en Windows): puesta, no aplica o falló. */
   marca: 'si' | 'no_aplica' | 'fallo';
+  /** Se le añadió `.txt` porque Windows lo activaría solo (desktop.ini, .lnk, .url…). */
+  neutralizado: boolean;
 }
 
 export interface EstadoRecepcion {
@@ -78,6 +80,10 @@ export interface EstadoRecepcion {
   archivos: number;
   /** Los últimos recibidos (hasta 200), del más antiguo al más reciente. */
   recibidos: ArchivoRecibido[];
+  /** La carpeta que eligió el usuario; lo recibido va a una subcarpeta nueva dentro (`ruta`). */
+  elegida: string;
+  /** Una subida se rechazó porque el disco no tiene espacio libre suficiente (507). */
+  sinEspacio: boolean;
 }
 
 export interface EstadoCompartir {
@@ -158,14 +164,10 @@ export function topesRecepcion(r: unknown): { maxArchivo: number; maxTotal: numb
   const archivo = o?.maxArchivoMb;
   const total = o?.maxTotalMb;
   if (!entero(archivo, MAX_MB_ARCHIVO)) {
-    throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: tope por archivo', {
-      campo: 'maxArchivoMb',
-    });
+    throw new ErrorWolf('compartir.topes_invalidos', 'Topes no válidos: tope por archivo');
   }
   if (!entero(total, MAX_MB_TOTAL) || total < archivo) {
-    throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: tope total', {
-      campo: 'maxTotalMb',
-    });
+    throw new ErrorWolf('compartir.topes_invalidos', 'Topes no válidos: tope total');
   }
   const MB = 1024 * 1024;
   return { maxArchivo: archivo * MB, maxTotal: total * MB };
@@ -232,6 +234,8 @@ export class Compartir {
   private ventanaAccesos = { desde: 0, n: 0 };
   /** El inicio en curso (si lo hay): `parar` lo aborta y espera a que termine de limpiar. */
   private inicio: { control: AbortController; hecho: Promise<void> } | null = null;
+  /** Generación de la recepción en curso o de la última (lo que llega tarde se anota igual). */
+  private sesionRecepcion: number | null = null;
 
   constructor(private readonly d: DepsCompartir) {}
 
@@ -305,15 +309,26 @@ export class Compartir {
     this.fijar({ ...INACTIVA, fase: 'iniciando', ruta: o.ruta, proveedor, duracionMin, modo });
     let servidor: ServidorCompartir | null = null;
     let tunel: TunelAbierto | null = null;
+    let subcarpeta: string | null = null;
     try {
       const { real, tipo, detector } = await this.validar(o.ruta);
-      // Recibir solo va a una carpeta (nunca a un archivo que se pisaría).
+      // Recibir solo va a una carpeta (nunca a un archivo que se pisaría), nunca a la de un sitio o
+      // proyecto, y siempre a una subcarpeta nueva y vacía creada aquí (G5a, M1).
       if (topes && tipo !== 'carpeta') throw rutaInvalida();
+      if (topes) await this.noEsDeSitio(real);
       if (gen !== this.generacion) return this.estado();
-      const rutaReal = mismaRuta(o.ruta, real) ? null : real;
+      if (topes) {
+        subcarpeta = await crearSubcarpeta(real, new Date(this.ahora()));
+        if (gen !== this.generacion) {
+          await rmdir(subcarpeta).catch(() => undefined);
+          return this.estado();
+        }
+      }
+      const raiz = subcarpeta ?? real;
+      const rutaReal = subcarpeta || mismaRuta(o.ruta, real) ? null : real;
       const token = randomBytes(16).toString('base64url');
       servidor = await ServidorCompartir.iniciar({
-        raiz: real,
+        raiz,
         tipo,
         token,
         detector,
@@ -324,6 +339,7 @@ export class Compartir {
               recepcion: {
                 ...topes,
                 alRecibido: (r: Omit<ArchivoRecibido, 'ejecutable'>) => this.recibido(gen, r),
+                alSinEspacio: () => this.sinEspacio(gen),
                 ...(this.d.marcarRecibido ? { marcar: this.d.marcarRecibido } : {}),
                 alTope: () => {
                   if (gen === this.generacion) void this.parar('tope');
@@ -360,9 +376,10 @@ export class Compartir {
       this.tunel = tunel;
       servidor.fijarExpira(expira);
       this.vigilar(gen, expira);
+      this.sesionRecepcion = topes ? gen : null;
       this.fijar({
         fase: 'activa',
-        ruta: o.ruta,
+        ruta: subcarpeta ?? o.ruta,
         rutaReal,
         tipo,
         proveedor,
@@ -372,12 +389,23 @@ export class Compartir {
         fin: null,
         acceso,
         modo,
-        recepcion: topes ? { ...topes, bytes: 0, archivos: 0, recibidos: [] } : null,
+        recepcion: topes
+          ? {
+              ...topes,
+              bytes: 0,
+              archivos: 0,
+              recibidos: [],
+              elegida: o.ruta,
+              sinEspacio: false,
+            }
+          : null,
       });
       return this.estado();
     } catch (e) {
       if (tunel) await tunel.cerrar().catch(() => undefined);
       if (servidor) await servidor.cerrar().catch(() => undefined);
+      // La subcarpeta recién creada se quita si quedó vacía (rmdir falla si tiene algo).
+      if (subcarpeta) await rmdir(subcarpeta).catch(() => undefined);
       // Se pidió dejar de compartir mientras se abría: no es un error, `parar` ya lo dejó todo cerrado.
       if (control.signal.aborted || gen !== this.generacion) return this.estado();
       this.fijar({ ...INACTIVA });
@@ -388,7 +416,8 @@ export class Compartir {
   /** Un archivo recibido: se anota en el estado (la ventana lo ve llegar por `compartir:estado`). */
   private recibido(gen: number, r: Omit<ArchivoRecibido, 'ejecutable'>): void {
     const e = this.estadoActual;
-    if (gen !== this.generacion || !e.recepcion) return;
+    // De la misma sesión de recepción aunque ya se haya cerrado (lo guardado se anota igual).
+    if (gen !== this.sesionRecepcion || !e.recepcion) return;
     const recibidos = [...e.recepcion.recibidos, { ...r, ejecutable: esEjecutable(r.nombre) }];
     this.fijar({
       ...e,
@@ -399,6 +428,23 @@ export class Compartir {
         recibidos: recibidos.slice(-MAX_RECIBIDOS_ESTADO),
       },
     });
+  }
+
+  private sinEspacio(gen: number): void {
+    const e = this.estadoActual;
+    if (gen !== this.sesionRecepcion || !e.recepcion || e.recepcion.sinEspacio) return;
+    this.fijar({ ...e, recepcion: { ...e.recepcion, sinEspacio: true } });
+  }
+
+  /** Destino de recepción: nunca la carpeta de un sitio o proyecto de WolfCore ni algo dentro. */
+  private async noEsDeSitio(real: string): Promise<void> {
+    const sitios = await sitiosConRutasReales(await this.d.sitios());
+    if (sitios.some((s) => rutaDentroDe(s.carpeta, real))) {
+      throw new ErrorWolf(
+        'compartir.destino_sitio',
+        'La carpeta de un sitio o proyecto (ni nada dentro) no sirve para recibir archivos.',
+      );
+    }
   }
 
   private ahora(): number {
@@ -428,6 +474,7 @@ export class Compartir {
   ): Promise<{ ruta: string; real: string; tipo: 'carpeta' | 'archivo'; difiere: boolean }> {
     const { real, tipo } = await this.validar(ruta);
     if (modo === 'recibir' && tipo !== 'carpeta') throw rutaInvalida();
+    if (modo === 'recibir') await this.noEsDeSitio(real);
     return { ruta, real, tipo, difiere: !mismaRuta(ruta, real) };
   }
 
@@ -636,6 +683,25 @@ export class Compartir {
     }
     return { real, tipo: 'archivo', detector };
   }
+}
+
+/**
+ * Crea `Recibidos AAAA-MM-DD HHmm` (con « (n)» si ya existe) dentro de `dir`: lo recibido nunca
+ * cae en una carpeta «viva» (Descargas, un proyecto…) donde un `.npmrc` o una DLL harían efecto.
+ */
+async function crearSubcarpeta(dir: string, cuando: Date): Promise<string> {
+  const d = (n: number): string => String(n).padStart(2, '0');
+  const base = `Recibidos ${cuando.getFullYear()}-${d(cuando.getMonth() + 1)}-${d(cuando.getDate())} ${d(cuando.getHours())}${d(cuando.getMinutes())}`;
+  for (let i = 0; i < 100; i++) {
+    const ruta = path.join(dir, i === 0 ? base : `${base} (${i})`);
+    try {
+      await mkdir(ruta);
+      return await realpath(ruta);
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+    }
+  }
+  throw new ErrorWolf('compartir.fallo', 'No se pudo crear la carpeta para lo recibido.');
 }
 
 const rutaInvalida = (): ErrorWolf =>

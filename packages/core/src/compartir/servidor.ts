@@ -1,5 +1,14 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { access, open, readdir, realpath, lstat, stat, type FileHandle } from 'node:fs/promises';
+import {
+  access,
+  open,
+  readdir,
+  realpath,
+  lstat,
+  stat,
+  statfs,
+  type FileHandle,
+} from 'node:fs/promises';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
@@ -9,7 +18,9 @@ import {
   guardarSubida,
   MAX_ARCHIVOS_RECIBIDOS,
   MAX_SUBIDAS_A_LA_VEZ,
+  neutralizar,
   nombreSubida,
+  SubidaVencida,
   nonceNuevo,
   paginaSubida,
 } from './recepcion';
@@ -111,11 +122,28 @@ export interface OpcionesRecepcion {
     bytes: number;
     hora: number;
     marca: 'si' | 'no_aplica' | 'fallo';
+    /** El nombre se neutralizó con «.txt» (desktop.ini, .lnk, .url…). */
+    neutralizado: boolean;
   }) => void;
+  /** No hay espacio libre suficiente para una subida (se respondió 507). */
+  alSinEspacio?: () => void;
+  /** Espacio libre y total del disco del destino (por defecto, statfs); solo lo cambian las pruebas. */
+  espacioLibre?: (dir: string) => Promise<{ libre: number; total: number }>;
+  /** Ritmo mínimo de subida (por defecto, 60 KB en 60 s); solo lo cambian las pruebas. */
+  ritmo?: { ventanaMs: number; minBytes: number };
   /** Marca el archivo guardado como llegado de internet (Mark-of-the-Web). */
   marcar?: (ruta: string) => Promise<boolean>;
   /** Se llegó al tope de bytes o de archivos: quien lo creó debe cerrar. */
   alTope: () => void;
+}
+
+/** Un cuerpo rechazado de hasta 64 KB se lee y descarta (el navegador ve la respuesta); más, se corta. */
+const MAX_DESCARTE = 64 * 1024;
+
+/** Espacio libre (para quien no es administrador) y total del disco de la carpeta. */
+async function espacioLibreDe(dir: string): Promise<{ libre: number; total: number }> {
+  const s = await statfs(dir);
+  return { libre: Number(s.bavail) * Number(s.bsize), total: Number(s.blocks) * Number(s.bsize) };
 }
 
 const CABECERAS_COMUNES: Record<string, string> = {
@@ -241,21 +269,30 @@ export class ServidorCompartir {
       vacia: Vacia,
       r: OpcionesRecepcion,
     ): Promise<void> => {
-      const cerrarCon = { Connection: 'close' };
-      if (!autorizado(req)) return pedirClave(vacia);
-      if (resto === '') return vacia(302, '/', { Location: `/${o.token}/` });
+      // Toda respuesta que no sea 201 cierra la conexión. Un cuerpo que siga llegando se descarta
+      // si es pequeño (así el navegador lee la respuesta) y, si no, se corta.
+      const anunciado = Number(req.headers['content-length'] ?? 0);
+      const rechazar = (codigo: number, ruta: string, extra: Record<string, string> = {}): void => {
+        const conCuerpo = metodo === 'POST' || metodo === 'PUT' || anunciado > 0;
+        if (conCuerpo && Number.isFinite(anunciado) && anunciado <= MAX_DESCARTE) req.resume();
+        else if (conCuerpo) res.once('finish', () => req.destroy());
+        vacia(codigo, ruta, { ...extra, Connection: 'close' });
+      };
+      if (!autorizado(req)) return pedirClave((c, ruta, extra) => rechazar(c, ruta ?? '/', extra));
+      if (resto === '') return rechazar(302, '/', { Location: `/${o.token}/` });
+      const restante = (): number => Math.max(0, r.maxTotal - cuenta.recibido - cuenta.reservado);
+      const archivosRestantes = (): number =>
+        Math.max(0, MAX_ARCHIVOS_RECIBIDOS - cuenta.archivos - cuenta.enCurso);
       if (resto === '/') {
-        if (metodo !== 'GET' && metodo !== 'HEAD') return vacia(405, '/', { Allow: 'GET, HEAD' });
+        if (metodo !== 'GET' && metodo !== 'HEAD')
+          return rechazar(405, '/', { Allow: 'GET, HEAD' });
         const nonce = nonceNuevo();
         const cuerpo = Buffer.from(
           paginaSubida({
             nonce,
             maxArchivo: r.maxArchivo,
-            restante: Math.max(0, r.maxTotal - cuenta.recibido - cuenta.reservado),
-            archivosRestantes: Math.max(
-              0,
-              MAX_ARCHIVOS_RECIBIDOS - cuenta.archivos - cuenta.enCurso,
-            ),
+            restante: restante(),
+            archivosRestantes: archivosRestantes(),
           }),
           'utf8',
         );
@@ -268,8 +305,29 @@ export class ServidorCompartir {
         res.end(metodo === 'HEAD' ? undefined : cuerpo);
         return;
       }
-      if (resto !== '/subir') return vacia(404, sinControles(resto, 300), cerrarCon);
-      if (metodo !== 'POST') return vacia(405, '/subir', { Allow: 'POST', ...cerrarCon });
+      // Lo que queda, para que la página no mande lo que ya no cabe (un 413 a mitad de envío el
+      // navegador lo ve como «conexión reiniciada»).
+      if (resto === '/estado') {
+        if (metodo !== 'GET') return rechazar(405, '/estado', { Allow: 'GET' });
+        const cuerpo = Buffer.from(
+          JSON.stringify({
+            maxArchivo: r.maxArchivo,
+            restante: restante(),
+            archivosRestantes: archivosRestantes(),
+          }),
+          'utf8',
+        );
+        res.writeHead(200, {
+          ...CABECERAS_COMUNES,
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Security-Policy': "default-src 'none'",
+          'Content-Length': String(cuerpo.length),
+        });
+        res.end(cuerpo);
+        return;
+      }
+      if (resto !== '/subir') return rechazar(404, resto);
+      if (metodo !== 'POST') return rechazar(405, '/subir', { Allow: 'POST' });
       // Sin longitud anunciada (o troceado) no se acepta: hay que poder reservar antes de escribir.
       const largo = req.headers['content-length'];
       if (
@@ -277,57 +335,58 @@ export class ServidorCompartir {
         typeof largo !== 'string' ||
         !/^\d{1,15}$/.test(largo)
       ) {
-        return vacia(411, '/subir', cerrarCon);
+        // Sin longitud no se puede descartar con tope: se responde y se corta.
+        res.once('finish', () => req.destroy());
+        return vacia(411, '/subir', { Connection: 'close' });
       }
       const bytes = Number(largo);
-      // Un rechazo con el cuerpo aún llegando: si lo anunciado cabe en el tope por archivo, se lee y
-      // se descarta para que el navegador vea la respuesta (si se corta, solo ve «conexión
-      // reiniciada»); si es más grande, se cierra la conexión sin leerlo.
-      const rechazar = (codigo: number, extra: Record<string, string> = {}): void => {
-        if (bytes <= r.maxArchivo) {
-          req.resume();
-          vacia(codigo, '/subir', extra);
-        } else vacia(codigo, '/subir', { ...extra, ...cerrarCon });
-      };
       const crudo = req.headers['x-wolfcore-nombre'];
-      let nombre: string | null = null;
+      let saneado: string | null = null;
       try {
-        nombre = typeof crudo === 'string' ? nombreSubida(decodeURIComponent(crudo)) : null;
+        saneado = typeof crudo === 'string' ? nombreSubida(decodeURIComponent(crudo)) : null;
       } catch {
-        nombre = null;
+        saneado = null;
       }
-      if (nombre === null) return rechazar(400);
-      if (
-        bytes > r.maxArchivo ||
-        cuenta.recibido + cuenta.reservado + bytes > r.maxTotal ||
-        cuenta.archivos + cuenta.enCurso >= MAX_ARCHIVOS_RECIBIDOS
-      ) {
-        return rechazar(413);
+      if (saneado === null) return rechazar(400, '/subir');
+      const { nombre, neutralizado } = neutralizar(saneado);
+      if (bytes > r.maxArchivo || bytes > restante() || archivosRestantes() <= 0) {
+        return rechazar(413, '/subir');
       }
       if (cuenta.enCurso >= MAX_SUBIDAS_A_LA_VEZ) {
-        return rechazar(503, { 'Retry-After': '5' });
+        return rechazar(503, '/subir', { 'Retry-After': '5' });
+      }
+      // Espacio libre: lo anunciado más lo que ya está llegando, con margen (1 GB o el 5 %).
+      const disco = await (r.espacioLibre ?? espacioLibreDe)(raiz).catch(() => null);
+      if (
+        disco !== null &&
+        disco.libre - cuenta.reservado < bytes + Math.max(1024 ** 3, disco.total * 0.05)
+      ) {
+        r.alSinEspacio?.();
+        return rechazar(507, '/subir');
       }
       cuenta.reservado += bytes;
       cuenta.enCurso++;
-      const trabajo = guardarSubida(raiz, nombre, req, bytes);
+      const trabajo = guardarSubida(raiz, nombre, req, bytes, {
+        ...(r.marcar ? { marcar: r.marcar } : {}),
+        vigente: () => o.expira === undefined || ahora() < o.expira,
+        ...(r.ritmo ? { ventanaMs: r.ritmo.ventanaMs, minBytes: r.ritmo.minBytes } : {}),
+      });
       const limpio = trabajo.then(
         () => undefined,
         () => undefined,
       );
       subidas.add(limpio);
       try {
-        const final = await trabajo;
+        const guardado = await trabajo;
         cuenta.recibido += bytes;
         cuenta.archivos++;
-        // La marca de «llegado de internet» no rompe la recepción si falla: se anota y ya.
-        let marca: 'si' | 'no_aplica' | 'fallo' = 'no_aplica';
-        if (r.marcar) {
-          marca = await r.marcar(path.join(raiz, final)).then(
-            (hecho) => (hecho ? 'si' : 'no_aplica'),
-            () => 'fallo',
-          );
-        }
-        r.alRecibido({ nombre: final, bytes, hora: ahora(), marca });
+        r.alRecibido({
+          nombre: guardado.nombre,
+          bytes,
+          hora: ahora(),
+          marca: guardado.marca,
+          neutralizado,
+        });
         const lleno = cuenta.recibido >= r.maxTotal || cuenta.archivos >= MAX_ARCHIVOS_RECIBIDOS;
         if (lleno && !topeAvisado) {
           // Primero sale la respuesta; después se cierra todo.
@@ -335,9 +394,9 @@ export class ServidorCompartir {
           res.once('finish', () => r.alTope());
         }
         vacia(201, '/subir');
-      } catch {
-        if (!res.headersSent && !res.destroyed) vacia(500, '/subir', cerrarCon);
-        else res.destroy();
+      } catch (e) {
+        if (res.headersSent || res.destroyed) res.destroy();
+        else rechazar(e instanceof SubidaVencida ? 410 : 500, '/subir');
       } finally {
         cuenta.reservado -= bytes;
         cuenta.enCurso--;
@@ -379,7 +438,11 @@ export class ServidorCompartir {
       if (!igualTiempoConstante(segmento, o.token)) return noEncontrado(null);
       // Vencido: 410 vacío, sin nada más (ni la ruta pedida ni si existe). Lo impone el servidor
       // aunque quien lo creó aún no lo haya cerrado (p. ej. el equipo estuvo suspendido).
-      if (o.expira !== undefined && ahora() >= o.expira) return vacia(410, '/');
+      if (o.expira !== undefined && ahora() >= o.expira) {
+        // Con contraseña, primero la contraseña: sin ella no se sabe ni que el enlace venció.
+        if (!autorizado(req)) return pedirClave(vacia);
+        return vacia(410, '/', o.recepcion ? { Connection: 'close' } : {});
+      }
       if (o.recepcion) return recibir(req, res, metodo, resto, vacia, o.recepcion);
 
       if (metodo !== 'GET' && metodo !== 'HEAD') {

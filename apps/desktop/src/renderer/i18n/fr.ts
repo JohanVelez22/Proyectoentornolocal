@@ -673,6 +673,10 @@ export const fr: Textos = {
       'red.velocidad_fallo': 'Impossible de mesurer le débit : vérifiez la connexion.',
       'compartir.confirmacion_requerida':
         'Le partage sur internet doit être confirmé dans la fenêtre de WolfCore Dev.',
+      'compartir.topes_invalidos':
+        'Les limites ne sont pas valides : la limite par fichier va de 1 à 4096 Mo, la totale de 1 à 16384 Mo, et la limite par fichier ne peut pas dépasser la totale.',
+      'compartir.destino_sitio':
+        'Le dossier d’un site ou d’un projet (ni rien à l’intérieur) ne peut pas servir à recevoir des fichiers : choisissez-en un autre.',
       'compartir.ocupado': 'Quelque chose est déjà partagé : arrêtez d’abord le partage.',
       'compartir.ruta_invalida': 'Choisissez un dossier ou un fichier existant.',
       'compartir.duracion_invalida': 'Choisissez 15 minutes, 1 heure, 24 heures ou 7 jours.',
@@ -6321,6 +6325,15 @@ export const fr: Textos = {
         d7: '7 jours',
       },
       recibir: {
+        subcarpeta:
+          'Ce sera enregistré dans un nouveau sous-dossier vide (« Recibidos » avec la date et l’heure) dans celui-ci, jamais à côté de ce qu’il contient déjà.',
+        neutralizado: 'Renommé en .txt',
+        neutralizadoAyuda:
+          'Windows l’ouvrirait ou l’interpréterait rien qu’en affichant le dossier (raccourcis, desktop.ini…) : .txt a été ajouté pour qu’il ne fasse rien.',
+        sinEspacio:
+          'Un dépôt a été refusé car le disque n’a pas assez d’espace libre (1 Go ou 5 % restent toujours libres).',
+        avisoTunel:
+          'Le tunnel peut limiter chaque envoi : avec Cloudflare rapide, les fichiers de plus de 100 Mo environ peuvent échouer même si la limite est plus élevée.',
         resumen:
           'Publie un dossier ou un fichier avec un lien temporaire, ou reçoit des fichiers d’autres personnes',
         explicacion:

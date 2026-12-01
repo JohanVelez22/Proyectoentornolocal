@@ -549,6 +549,10 @@ export const deExtra: TextosParciales = {
         'Die Geschwindigkeit konnte nicht gemessen werden: Prüfen Sie die Verbindung.',
       'compartir.confirmacion_requerida':
         'Die Freigabe im Internet muss im Fenster von WolfCore Dev bestätigt werden.',
+      'compartir.topes_invalidos':
+        'Die Grenzen sind ungültig: pro Datei 1 bis 4096 MB, gesamt 1 bis 16384 MB, und die Grenze pro Datei darf nicht größer als die Gesamtgrenze sein.',
+      'compartir.destino_sitio':
+        'Der Ordner einer Website oder eines Projekts (und nichts darin) eignet sich nicht zum Empfangen von Dateien: Wählen Sie einen anderen.',
       'compartir.ocupado': 'Es ist bereits etwas freigegeben: Beenden Sie zuerst die Freigabe.',
       'compartir.ruta_invalida': 'Wählen Sie einen vorhandenen Ordner oder eine vorhandene Datei.',
       'compartir.duracion_invalida': 'Wählen Sie 15 Minuten, 1 Stunde, 24 Stunden oder 7 Tage.',
@@ -2896,6 +2900,15 @@ export const deExtra: TextosParciales = {
         d7: '7 Tage',
       },
       recibir: {
+        subcarpeta:
+          'Gespeichert wird in einem neuen, leeren Unterordner („Recibidos“ mit Datum und Uhrzeit) darin, nie neben dem, was er schon enthält.',
+        neutralizado: 'In .txt umbenannt',
+        neutralizadoAyuda:
+          'Windows würde die Datei schon beim Anzeigen des Ordners öffnen oder auswerten (Verknüpfungen, desktop.ini…): .txt wurde angehängt, damit nichts passiert.',
+        sinEspacio:
+          'Ein Upload wurde abgelehnt, weil auf dem Datenträger nicht genug Platz frei ist (1 GB oder 5 % bleiben immer frei).',
+        avisoTunel:
+          'Der Tunnel kann jeden Upload begrenzen: Mit Cloudflare schnell können Dateien über etwa 100 MB scheitern, auch wenn die Grenze höher ist.',
         resumen:
           'Veröffentlicht einen Ordner oder eine Datei mit temporärem Link oder empfängt Dateien von anderen',
         explicacion:

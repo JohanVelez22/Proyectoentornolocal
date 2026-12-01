@@ -14,8 +14,14 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { crearDetectorSensible } from '../src/herramientas/archivoSensible';
 import { topesRecepcion } from '../src/compartir/compartir';
-import { esEjecutable, nombreSubida, variante } from '../src/compartir/recepcion';
-import { ServidorCompartir } from '../src/compartir/servidor';
+import {
+  esEjecutable,
+  MAX_COLISIONES,
+  neutralizar,
+  nombreSubida,
+  variante,
+} from '../src/compartir/recepcion';
+import { ServidorCompartir, type OpcionesRecepcion } from '../src/compartir/servidor';
 import { CONTENIDO_ZONA, marcarZonaInternet } from '../src/plataforma/marcaOrigen';
 import { sistemaActual } from '../src/plataforma/sistema';
 import { esErrorWolf } from '../src/errores';
@@ -181,7 +187,7 @@ describe('topes', () => {
       } catch (e) {
         codigo = esErrorWolf(e) ? e.codigo : 'otro';
       }
-      expect(codigo, JSON.stringify(malo)).toBe('ia.argumento_invalido');
+      expect(codigo, JSON.stringify(malo)).toBe('compartir.topes_invalidos');
     }
   });
 });
@@ -340,7 +346,15 @@ describe('marca de «llegado de internet» (Mark-of-the-Web)', () => {
     expect((await subir(s.puerto, 'a.txt', 'A')).codigo).toBe(201);
     falla = true;
     expect((await subir(s.puerto, 'b.txt', 'B')).codigo).toBe(201);
-    expect(marcadas).toEqual([path.join(destino, 'a.txt')]);
+    // Se marcan el temporal (antes de tener su nombre final) y la reserva; nunca queda un .part.
+    expect(marcadas).toContain(path.join(destino, 'a.txt'));
+    expect(
+      marcadas.some(
+        (r) =>
+          path.dirname(r) === destino && /^\.wc-subida-[0-9a-f]{16}\.part$/.test(path.basename(r)),
+      ),
+    ).toBe(true);
+    expect(readdirSync(destino).filter((n) => n.endsWith('.part'))).toEqual([]);
     expect(anotados.map((a) => [a.nombre, a.marca])).toEqual([
       ['a.txt', 'si'],
       ['b.txt', 'fallo'],
@@ -367,4 +381,231 @@ describe('marca de «llegado de internet» (Mark-of-the-Web)', () => {
       expect(readFileSync(f, 'utf8')).toBe('ORIGINAL');
     },
   );
+});
+
+describe('revisión de seguridad (G5a)', () => {
+  async function con(
+    rec: Partial<OpcionesRecepcion> = {},
+    extra: Partial<Parameters<typeof ServidorCompartir.iniciar>[0]> = {},
+  ) {
+    const s = await ServidorCompartir.iniciar({
+      raiz: destino,
+      tipo: 'carpeta',
+      token: TOKEN,
+      detector: crearDetectorSensible([]),
+      alAcceso: () => undefined,
+      recepcion: {
+        maxArchivo: 1000,
+        maxTotal: 5000,
+        alRecibido: (r) => recibidos.push(r),
+        alTope: () => topes++,
+        ...rec,
+      },
+      ...extra,
+    });
+    servidores.push(s);
+    return s;
+  }
+
+  it('M2: nombres que Windows activa solo se neutralizan con .txt; los que empiezan por punto llevan _', async () => {
+    for (const [n, e] of [
+      ['desktop.ini', 'desktop.ini.txt'],
+      ['AUTORUN.INF', 'AUTORUN.INF.txt'],
+      ['acceso.lnk', 'acceso.lnk.txt'],
+      ['web.URL', 'web.URL.txt'],
+      ['x.scf', 'x.scf.txt'],
+      ['b.library-ms', 'b.library-ms.txt'],
+      ['c.searchconnector-ms', 'c.searchconnector-ms.txt'],
+      ['d.settingcontent-ms', 'd.settingcontent-ms.txt'],
+      ['e.appref-ms', 'e.appref-ms.txt'],
+    ]) {
+      expect(neutralizar(n!), n).toEqual({ nombre: e, neutralizado: true });
+    }
+    expect(neutralizar('foto.jpg')).toEqual({ nombre: 'foto.jpg', neutralizado: false });
+    expect(nombreSubida('.htaccess')).toBe('_.htaccess');
+    expect(nombreSubida('.npmrc')).toBe('_.npmrc');
+    const s = await con();
+    expect((await subir(s.puerto, 'desktop.ini', '[x]')).codigo).toBe(201);
+    expect(readFileSync(path.join(destino, 'desktop.ini.txt'), 'utf8')).toBe('[x]');
+    expect(existsSync(path.join(destino, 'desktop.ini'))).toBe(false);
+    expect(recibidos.at(-1)).toMatchObject({ nombre: 'desktop.ini.txt', neutralizado: true });
+  });
+
+  it('M2: la marca se pone antes de que el archivo tenga su nombre final', async () => {
+    const vistos: { ruta: string; existeFinal: boolean }[] = [];
+    const s = await con({
+      marcar: async (ruta) => {
+        const f = path.join(destino, 'a.txt');
+        vistos.push({ ruta, existeFinal: existsSync(f) && readFileSync(f).length > 0 });
+        return true;
+      },
+    });
+    expect((await subir(s.puerto, 'a.txt', 'A')).codigo).toBe(201);
+    // Al marcar, el nombre final existía solo como reserva vacía, nunca con el contenido.
+    expect(vistos.length).toBeGreaterThan(0);
+    expect(vistos.every((v) => !v.existeFinal)).toBe(true);
+    expect(readFileSync(path.join(destino, 'a.txt'), 'utf8')).toBe('A');
+  });
+
+  it('M3: sin espacio libre (con margen de 1 GB o 5 %) responde 507 y avisa', async () => {
+    let avisos = 0;
+    const GB = 1024 ** 3;
+    let libre = 2 * GB;
+    const s = await con({
+      espacioLibre: async () => ({ libre, total: 10 * GB }),
+      alSinEspacio: () => avisos++,
+    });
+    expect((await subir(s.puerto, 'a.txt', 'A')).codigo).toBe(201);
+    libre = GB + 10; // menos de 1 GB + lo anunciado
+    const r = await subir(s.puerto, 'b.txt', 'B'.repeat(20));
+    expect(r.codigo).toBe(507);
+    expect(r.cabeceras.connection).toBe('close');
+    expect(avisos).toBe(1);
+    expect(existsSync(path.join(destino, 'b.txt'))).toBe(false);
+    // Con 100 GB de disco, el margen es el 5 % (5 GB): 4 GB libres no bastan.
+    libre = 4 * GB;
+    const s2 = await con({ espacioLibre: async () => ({ libre, total: 100 * GB }) });
+    expect((await subir(s2.puerto, 'c.txt', 'C')).codigo).toBe(507);
+  });
+
+  it('B1: toda respuesta que no es 201 cierra la conexión', async () => {
+    const s = await con();
+    for (const r of [
+      await subir(s.puerto, '..', 'x'),
+      await subir(s.puerto, 'g.bin', Buffer.alloc(2000)),
+      await pedir(s.puerto, `/${TOKEN}/subir`),
+      await pedir(s.puerto, `/${TOKEN}/otra`),
+    ]) {
+      expect(r.cabeceras.connection, String(r.codigo)).toBe('close');
+    }
+    const ok = await subir(s.puerto, 'a.txt', 'A');
+    expect(ok.codigo).toBe(201);
+  });
+
+  it('B3: si vence mientras llega, se borra y responde 410', async () => {
+    let ahora = 1000;
+    const s = await con({}, { expira: 2000, ahora: () => ahora });
+    const codigo = await new Promise<number>((ok, mal) => {
+      const r = http.request(
+        {
+          host: '127.0.0.1',
+          port: s.puerto,
+          path: `/${TOKEN}/subir`,
+          method: 'POST',
+          headers: { 'X-Wolfcore-Nombre': 'tarde.txt', 'Content-Length': '10' },
+        },
+        (res) => {
+          res.resume();
+          ok(res.statusCode ?? 0);
+        },
+      );
+      r.on('error', mal);
+      r.write('12345');
+      setTimeout(() => {
+        ahora = 2500;
+        r.end('67890');
+      }, 100);
+    });
+    expect(codigo).toBe(410);
+    expect(readdirSync(destino)).toEqual(['ya-estaba.txt']);
+    expect(recibidos).toHaveLength(0);
+  });
+
+  it('B4: tras recortar no queda punto ni espacio al final, y el nombre cabe en 240 bytes UTF-8', () => {
+    const n = nombreSubida(`${'ñ'.repeat(170)}. .pdf`)!;
+    expect(Buffer.byteLength(n, 'utf8')).toBeLessThanOrEqual(240);
+    expect(n.endsWith('.pdf')).toBe(true);
+    const sinExt = nombreSubida(`${'a'.repeat(179)}. ${'b'.repeat(30)}`)!;
+    expect(sinExt).not.toMatch(/[. ]$/);
+    const emoji = nombreSubida(`${'😀'.repeat(100)}.txt`)!;
+    expect(Buffer.byteLength(emoji, 'utf8')).toBeLessThanOrEqual(240);
+    expect(emoji).not.toContain('�');
+  });
+
+  it('B5: más tipos marcados como ejecutables', () => {
+    for (const ext of [
+      'library-ms',
+      'searchconnector-ms',
+      'settingcontent-ms',
+      'appref-ms',
+      'wsc',
+      'sct',
+      'xll',
+      'xlam',
+      'ppam',
+      'dotm',
+      'xltm',
+      'potm',
+      'msu',
+      'cab',
+      'diagcab',
+      'mht',
+      'jnlp',
+      'ps1xml',
+      'psc1',
+      'vb',
+      'ws',
+    ]) {
+      expect(esEjecutable(`x.${ext}`), ext).toBe(true);
+    }
+  });
+
+  it('B6: tras 50 colisiones usa un sufijo aleatorio corto', async () => {
+    writeFileSync(path.join(destino, 'x.txt'), '0');
+    for (let i = 1; i <= MAX_COLISIONES; i++)
+      writeFileSync(path.join(destino, `x (${i}).txt`), '0');
+    const s = await con();
+    expect((await subir(s.puerto, 'x.txt', 'nuevo')).codigo).toBe(201);
+    expect(recibidos.at(-1)!.nombre).toMatch(/^x \([0-9a-f]{8}\)\.txt$/);
+  });
+
+  it('B7: una subida más lenta que el ritmo mínimo se corta y no deja nada', async () => {
+    const s = await con({ ritmo: { ventanaMs: 100, minBytes: 1000 } });
+    await new Promise<void>((ok) => {
+      const r = http.request({
+        host: '127.0.0.1',
+        port: s.puerto,
+        path: `/${TOKEN}/subir`,
+        method: 'POST',
+        headers: { 'X-Wolfcore-Nombre': 'lenta.txt', 'Content-Length': '500' },
+      });
+      r.on('error', () => ok());
+      r.on('response', (res) => {
+        res.resume();
+        ok();
+      });
+      r.write('poco');
+      setTimeout(() => {
+        r.destroy();
+        ok();
+      }, 1500);
+    });
+    await new Promise((r) => setTimeout(r, 200));
+    expect(readdirSync(destino)).toEqual(['ya-estaba.txt']);
+  });
+
+  it('B8: con contraseña, un enlace vencido pide la contraseña antes de decir 410', async () => {
+    const s = await con(
+      {},
+      { expira: 1, ahora: () => 5, autenticacion: { usuario: 'u', clave: 'clave-larga' } },
+    );
+    expect((await pedir(s.puerto, `/${TOKEN}/`)).codigo).toBe(401);
+    const auth = `Basic ${Buffer.from('u:clave-larga').toString('base64')}`;
+    expect(
+      (await pedir(s.puerto, `/${TOKEN}/`, { cabeceras: { Authorization: auth } })).codigo,
+    ).toBe(410);
+  });
+
+  it('estado: la página sabe cuánto queda antes de mandar nada', async () => {
+    const s = await con();
+    await subir(s.puerto, 'a.txt', 'x'.repeat(100));
+    const r = await pedir(s.puerto, `/${TOKEN}/estado`);
+    expect(r.codigo).toBe(200);
+    expect(JSON.parse(r.cuerpo)).toEqual({
+      maxArchivo: 1000,
+      restante: 4900,
+      archivosRestantes: 999,
+    });
+    expect(r.cabeceras['content-type']).toContain('application/json');
+  });
 });

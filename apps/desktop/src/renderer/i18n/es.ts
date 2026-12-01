@@ -641,6 +641,10 @@ export const es = {
       'red.velocidad_fallo': 'No se pudo medir la velocidad: compruebe la conexión.',
       'compartir.confirmacion_requerida':
         'Compartir en internet exige confirmarlo en la ventana de WolfCore Dev.',
+      'compartir.topes_invalidos':
+        'Los topes no son válidos: el tope por archivo va de 1 a 4096 MB, el total de 1 a 16384 MB y el de archivo no puede ser mayor que el total.',
+      'compartir.destino_sitio':
+        'La carpeta de un sitio o proyecto (ni nada dentro de ella) no sirve para recibir archivos: elija otra.',
       'compartir.ocupado': 'Ya hay algo compartido: deje de compartir primero.',
       'compartir.ruta_invalida': 'Elija una carpeta o un archivo que exista.',
       'compartir.duracion_invalida': 'Elija 15 minutos, 1 hora, 24 horas o 7 días.',
@@ -6150,6 +6154,15 @@ export const es = {
       duracion: 'Dejar de compartir en',
       duraciones: { m15: '15 minutos', h1: '1 hora', h4: '4 horas', h24: '24 horas', d7: '7 días' },
       recibir: {
+        subcarpeta:
+          'Se guardará en una subcarpeta nueva y vacía («Recibidos» con la fecha y la hora) dentro de esta, nunca junto a lo que ya contiene.',
+        neutralizado: 'Renombrado a .txt',
+        neutralizadoAyuda:
+          'Windows lo abriría o lo interpretaría solo al mirar la carpeta (accesos directos, desktop.ini…): se le añadió .txt para que no haga nada.',
+        sinEspacio:
+          'Una subida se rechazó porque el disco no tiene espacio libre suficiente (se deja siempre 1 GB o el 5 % libre).',
+        avisoTunel:
+          'El túnel puede limitar el tamaño de cada envío: con Cloudflare rápido, los archivos de más de unos 100 MB pueden fallar aunque el tope sea mayor.',
         resumen: 'Publica una carpeta o archivo con enlace temporal, o recibe archivos de otros',
         explicacion:
           'Con «Recibir archivos» el enlace abre en cambio una página de subida: quien lo tenga puede enviarle archivos a la carpeta que usted elija, hasta los topes que fije. Los nombres se sanean, nada se sobrescribe, cada archivo queda marcado como llegado de internet (Windows lo trata con la cautela de una descarga) y los tipos ejecutables se señalan. La recepción también vence y se cierra al salir de WolfCore Dev.',

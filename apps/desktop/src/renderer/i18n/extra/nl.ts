@@ -529,6 +529,10 @@ export const nlExtra: TextosParciales = {
       'red.velocidad_fallo': 'De snelheid kon niet worden gemeten: controleer de verbinding.',
       'compartir.confirmacion_requerida':
         'Delen op internet moet worden bevestigd in het venster van WolfCore Dev.',
+      'compartir.topes_invalidos':
+        'De limieten zijn ongeldig: per bestand van 1 tot 4096 MB, totaal van 1 tot 16384 MB, en de limiet per bestand mag niet groter zijn dan het totaal.',
+      'compartir.destino_sitio':
+        'De map van een site of project (of iets daarin) kan niet worden gebruikt om bestanden te ontvangen: kies een andere.',
       'compartir.ocupado': 'Er wordt al iets gedeeld: stop eerst met delen.',
       'compartir.ruta_invalida': 'Kies een bestaande map of een bestaand bestand.',
       'compartir.duracion_invalida': 'Kies 15 minuten, 1 uur, 24 uur of 7 dagen.',
@@ -2849,6 +2853,15 @@ export const nlExtra: TextosParciales = {
         d7: '7 dagen',
       },
       recibir: {
+        subcarpeta:
+          'Het wordt opgeslagen in een nieuwe, lege submap („Recibidos” met datum en tijd) hierin, nooit naast wat er al in staat.',
+        neutralizado: 'Hernoemd naar .txt',
+        neutralizadoAyuda:
+          'Windows zou het al openen of interpreteren door de map te bekijken (snelkoppelingen, desktop.ini…): .txt is toegevoegd zodat het niets doet.',
+        sinEspacio:
+          'Een upload is geweigerd omdat de schijf niet genoeg vrije ruimte heeft (er blijft altijd 1 GB of 5% vrij).',
+        avisoTunel:
+          'De tunnel kan elke upload beperken: met snelle Cloudflare kunnen bestanden boven ongeveer 100 MB mislukken, ook als de limiet hoger is.',
         resumen:
           'Publiceert een map of bestand met een tijdelijke link, of ontvangt bestanden van anderen',
         explicacion:

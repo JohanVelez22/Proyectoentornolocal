@@ -1,4 +1,12 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -794,7 +802,7 @@ describe('recibir archivos (G5a)', () => {
     expect(await codigoDe(c.vista(archivo, 'recibir'))).toBe('compartir.ruta_invalida');
     expect(
       await codigoDe(iniciar(compartido, { recibir: { maxArchivoMb: 10, maxTotalMb: 5 } })),
-    ).toBe('ia.argumento_invalido');
+    ).toBe('compartir.topes_invalidos');
     expect(c.estado().fase).toBe('inactiva');
   });
 
@@ -805,5 +813,86 @@ describe('recibir archivos (G5a)', () => {
     expect(await codigoDe(iniciar(datos, { recibir: { maxArchivoMb: 1, maxTotalMb: 1 } }))).toBe(
       'compartir.carpeta_datos',
     );
+  });
+});
+
+describe('recibir: subcarpeta nueva y destinos prohibidos (G5a, M1/B2)', () => {
+  const TOPES = { maxArchivoMb: 1, maxTotalMb: 2 };
+
+  it('lo recibido va a «Recibidos AAAA-MM-DD HHmm» nueva dentro de la elegida, con sufijo si existe', async () => {
+    reloj = new Date(2026, 11, 1, 16, 5).getTime();
+    mkdirSync(path.join(compartido, 'Recibidos 2026-12-01 1605'));
+    const e = await iniciar(compartido, { recibir: TOPES });
+    const esperada = path.join(compartido, 'Recibidos 2026-12-01 1605 (1)');
+    expect(e.ruta).toBe(esperada);
+    expect(e.recepcion?.elegida).toBe(compartido);
+    expect(readdirSync(esperada)).toEqual([]);
+    // El servidor escribe en la subcarpeta, nunca junto a lo que ya había en la elegida.
+    const u = new URL(e.url!);
+    const codigo = await new Promise<number>((ok, mal) => {
+      const r = http.request(
+        {
+          host: '127.0.0.1',
+          port: tuneles.at(-1)!.puerto,
+          path: `${u.pathname}subir`,
+          method: 'POST',
+          headers: { 'X-Wolfcore-Nombre': 'nota.txt' },
+        },
+        (res) => {
+          res.resume();
+          res.on('end', () => ok(res.statusCode ?? 0));
+        },
+      );
+      r.on('error', mal);
+      r.end('hola');
+    });
+    expect(codigo).toBe(201);
+    expect(readdirSync(esperada)).toEqual(['nota.txt']);
+    expect(readdirSync(compartido).sort()).toEqual(
+      ['Recibidos 2026-12-01 1605', 'Recibidos 2026-12-01 1605 (1)', 'foto.txt'].sort(),
+    );
+  });
+
+  it('si no se llega a abrir, la subcarpeta vacía se quita', async () => {
+    fallaTunel = new Error('sin túnel');
+    expect(await codigoDe(iniciar(compartido, { recibir: TOPES }))).not.toBeNull();
+    expect(readdirSync(compartido)).toEqual(['foto.txt']);
+  });
+
+  it('la carpeta de un sitio o proyecto (aunque no tenga datos reales) o algo dentro no vale', async () => {
+    const sitio = path.join(compartido, 'mi-sitio');
+    mkdirSync(path.join(sitio, 'public'), { recursive: true });
+    sitios = [{ carpeta: sitio, datosReales: false }];
+    for (const r of [sitio, path.join(sitio, 'public')]) {
+      expect(await codigoDe(iniciar(r, { recibir: TOPES })), r).toBe('compartir.destino_sitio');
+      expect(await codigoDe(c.vista(r, 'recibir')), r).toBe('compartir.destino_sitio');
+    }
+    // Compartir (solo lectura) esa carpeta sigue permitido.
+    expect(await codigoDe(c.vista(sitio))).toBeNull();
+    expect(readdirSync(sitio)).toEqual(['public']);
+  });
+
+  it('B2: lo que termina de guardarse tras cerrar se anota en la misma sesión', async () => {
+    await iniciar(compartido, { recibir: TOPES });
+    const gen = (c as unknown as { generacion: number }).generacion;
+    await c.detener();
+    (c as unknown as { recibido: (g: number, r: object) => void }).recibido(gen, {
+      nombre: 'tarde.txt',
+      bytes: 3,
+      hora: reloj,
+      marca: 'no_aplica',
+      neutralizado: false,
+    });
+    expect(c.estado().fase).toBe('inactiva');
+    expect(c.estado().recepcion?.recibidos.map((r) => r.nombre)).toEqual(['tarde.txt']);
+    // Uno de una sesión anterior no se mezcla.
+    (c as unknown as { recibido: (g: number, r: object) => void }).recibido(gen - 1, {
+      nombre: 'ajeno.txt',
+      bytes: 1,
+      hora: reloj,
+      marca: 'no_aplica',
+      neutralizado: false,
+    });
+    expect(c.estado().recepcion?.archivos).toBe(1);
   });
 });

@@ -642,6 +642,10 @@ export const pt: Textos = {
       'red.velocidad_fallo': 'Não foi possível medir a velocidade: verifique a conexão.',
       'compartir.confirmacion_requerida':
         'Compartilhar na internet exige confirmação na janela do WolfCore Dev.',
+      'compartir.topes_invalidos':
+        'Os limites não são válidos: o limite por arquivo vai de 1 a 4096 MB, o total de 1 a 16384 MB, e o limite por arquivo não pode ser maior que o total.',
+      'compartir.destino_sitio':
+        'A pasta de um site ou projeto (nem nada dentro dela) não serve para receber arquivos: escolha outra.',
       'compartir.ocupado': 'Já há algo compartilhado: deixe de compartilhar primeiro.',
       'compartir.ruta_invalida': 'Escolha uma pasta ou um arquivo que exista.',
       'compartir.duracion_invalida': 'Escolha 15 minutos, 1 hora, 24 horas ou 7 dias.',
@@ -6153,6 +6157,15 @@ export const pt: Textos = {
       duracion: 'Deixar de compartilhar em',
       duraciones: { m15: '15 minutos', h1: '1 hora', h4: '4 horas', h24: '24 horas', d7: '7 dias' },
       recibir: {
+        subcarpeta:
+          'Será salvo em uma subpasta nova e vazia («Recibidos» com a data e a hora) dentro desta, nunca junto ao que ela já contém.',
+        neutralizado: 'Renomeado para .txt',
+        neutralizadoAyuda:
+          'O Windows o abriria ou interpretaria só ao exibir a pasta (atalhos, desktop.ini…): foi acrescentado .txt para que não faça nada.',
+        sinEspacio:
+          'Um envio foi recusado porque o disco não tem espaço livre suficiente (sempre se deixa 1 GB ou 5 % livre).',
+        avisoTunel:
+          'O túnel pode limitar cada envio: com o Cloudflare rápido, arquivos acima de cerca de 100 MB podem falhar mesmo que o limite seja maior.',
         resumen:
           'Publica uma pasta ou arquivo com link temporário, ou recebe arquivos de outras pessoas',
         explicacion:

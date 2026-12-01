@@ -456,6 +456,8 @@ export const PARAMETROS_ERROR = {
   'compartir.tunel_sin_url': ['segundos'],
   'compartir.tunel_cerrado': [],
   'compartir.fallo': [],
+  'compartir.topes_invalidos': [],
+  'compartir.destino_sitio': [],
   // inspector de peticiones HTTP / webhooks (G3b)
   'inspector.puerto_invalido': ['min'],
   'inspector.puerto_ocupado': ['puerto'],

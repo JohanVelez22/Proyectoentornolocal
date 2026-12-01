@@ -528,6 +528,10 @@ export const plExtra: TextosParciales = {
       'red.velocidad_fallo': 'Nie udało się zmierzyć szybkości: proszę sprawdzić połączenie.',
       'compartir.confirmacion_requerida':
         'Udostępnienie w internecie trzeba potwierdzić w oknie WolfCore Dev.',
+      'compartir.topes_invalidos':
+        'Limity są nieprawidłowe: limit na plik wynosi od 1 do 4096 MB, łączny od 1 do 16384 MB, a limit na plik nie może przekraczać łącznego.',
+      'compartir.destino_sitio':
+        'Folder witryny lub projektu (ani nic w jego środku) nie może służyć do odbierania plików: należy wybrać inny.',
       'compartir.ocupado': 'Coś jest już udostępnione: najpierw zatrzymaj udostępnianie.',
       'compartir.ruta_invalida': 'Należy wybrać istniejący folder lub plik.',
       'compartir.duracion_invalida': 'Należy wybrać 15 minut, 1 godzinę, 24 godziny lub 7 dni.',
@@ -2816,6 +2820,15 @@ export const plExtra: TextosParciales = {
         d7: '7 dni',
       },
       recibir: {
+        subcarpeta:
+          'Zostanie zapisane w nowym, pustym podfolderze („Recibidos” z datą i godziną) wewnątrz tego folderu, nigdy obok tego, co już zawiera.',
+        neutralizado: 'Zmieniono nazwę na .txt',
+        neutralizadoAyuda:
+          'Windows otworzyłby lub zinterpretował ten plik już przy wyświetleniu folderu (skróty, desktop.ini…): dodano .txt, aby nic nie robił.',
+        sinEspacio:
+          'Przesyłanie odrzucono, ponieważ na dysku brakuje wolnego miejsca (zawsze zostaje 1 GB lub 5% wolnego).',
+        avisoTunel:
+          'Tunel może ograniczać każde przesłanie: przy szybkim Cloudflare pliki powyżej ok. 100 MB mogą się nie udać, nawet jeśli limit jest wyższy.',
         resumen: 'Publikuje folder lub plik z tymczasowym linkiem albo odbiera pliki od innych',
         explicacion:
           'W trybie „Odbieraj pliki” link otwiera stronę przesyłania: każdy, kto go ma, może przesłać pliki do wybranego folderu w ustalonych limitach. Nazwy są oczyszczane, nic nie jest nadpisywane, każdy plik jest oznaczany jako pochodzący z internetu (Windows traktuje go ostrożnie jak pobrany) i typy wykonywalne są wyróżniane. Odbieranie również wygasa i kończy się po zamknięciu WolfCore Dev.',

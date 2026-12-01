@@ -514,6 +514,10 @@ export const jaExtra: TextosParciales = {
       'red.velocidad_fallo': '速度を測定できませんでした。接続を確認してください。',
       'compartir.confirmacion_requerida':
         'インターネットでの共有は、WolfCore Dev のウィンドウで確認する必要があります。',
+      'compartir.topes_invalidos':
+        '上限が無効です。1 ファイルの上限は 1～4096 MB、合計は 1～16384 MB で、1 ファイルの上限は合計を超えられません。',
+      'compartir.destino_sitio':
+        'サイトやプロジェクトのフォルダー（およびその中）はファイルの受け取りに使えません。別のフォルダーを選んでください。',
       'compartir.ocupado': 'すでに何かを共有中です。先に共有を停止してください。',
       'compartir.ruta_invalida': '存在するフォルダーまたはファイルを選択してください。',
       'compartir.duracion_invalida': '15 分、1 時間、24 時間、7 日のいずれかを選択してください。',
@@ -2775,6 +2779,15 @@ export const jaExtra: TextosParciales = {
       duracion: '共有を停止するまでの時間',
       duraciones: { m15: '15 分', h1: '1 時間', h4: '4 時間', h24: '24 時間', d7: '7 日' },
       recibir: {
+        subcarpeta:
+          'この中に新しく作る空のサブフォルダー（日付と時刻付きの「Recibidos」）に保存され、既存の内容と同じ場所には保存されません。',
+        neutralizado: '.txt に名前を変更',
+        neutralizadoAyuda:
+          'フォルダーを表示しただけで Windows が開いたり解釈したりするため（ショートカット、desktop.ini など）、何も起きないよう .txt を付けました。',
+        sinEspacio:
+          'ディスクの空き容量が不足しているため、アップロードを拒否しました（常に 1 GB または 5% の空きを残します）。',
+        avisoTunel:
+          'トンネルによって 1 回の送信サイズが制限される場合があります。Cloudflare のクイックトンネルでは、上限が大きくても約 100 MB を超えるファイルは失敗することがあります。',
         resumen: 'フォルダーやファイルを一時リンクで公開するか、他の人からファイルを受け取ります',
         explicacion:
           '「ファイルを受け取る」では、リンクはアップロードページを開きます。リンクを持つ人は、設定した上限まで、選んだフォルダーにファイルを送れます。ファイル名は安全な形に整えられ、上書きはされず、各ファイルにはインターネットから来たことを示すマークが付き（Windows はダウンロードと同じく慎重に扱います）、実行可能な種類は表示されます。受け取りにも期限があり、WolfCore Dev の終了時に閉じます。',

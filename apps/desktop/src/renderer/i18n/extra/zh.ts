@@ -414,6 +414,10 @@ export const zhExtra: TextosParciales = {
       'red.quitar_fallo': '无法停止共享该文件夹。',
       'red.velocidad_fallo': '无法测量速度：请检查网络连接。',
       'compartir.confirmacion_requerida': '在互联网上共享必须在 WolfCore Dev 窗口中确认。',
+      'compartir.topes_invalidos':
+        '上限无效：单个文件上限为 1 到 4096 MB，总上限为 1 到 16384 MB，且单个文件上限不能大于总上限。',
+      'compartir.destino_sitio':
+        '站点或项目的文件夹（及其中的任何内容）不能用于接收文件：请选择其他文件夹。',
       'compartir.ocupado': '已有内容正在共享：请先停止共享。',
       'compartir.ruta_invalida': '请选择存在的文件夹或文件。',
       'compartir.duracion_invalida': '请选择 15 分钟、1 小时、24 小时或 7 天。',
@@ -2483,6 +2487,14 @@ export const zhExtra: TextosParciales = {
       duracion: '停止共享的时间',
       duraciones: { m15: '15 分钟', h1: '1 小时', h4: '4 小时', h24: '24 小时', d7: '7 天' },
       recibir: {
+        subcarpeta:
+          '将保存在其中新建的空子文件夹（以“Recibidos”加日期和时间命名）中，绝不会与其中已有的内容放在一起。',
+        neutralizado: '已重命名为 .txt',
+        neutralizadoAyuda:
+          'Windows 仅在查看文件夹时就会打开或解析它（快捷方式、desktop.ini 等）：已添加 .txt，使其不会产生作用。',
+        sinEspacio: '因磁盘可用空间不足，一次上传被拒绝（始终保留 1 GB 或 5% 的可用空间）。',
+        avisoTunel:
+          '隧道可能会限制每次上传的大小：使用 Cloudflare 快速隧道时，超过约 100 MB 的文件即使在上限内也可能失败。',
         resumen: '通过临时链接发布文件夹或文件，或接收他人的文件',
         explicacion:
           '启用“接收文件”后，链接会改为打开上传页面：拥有链接的人可以在您设定的上限内向所选文件夹发送文件。文件名会被清理，不会覆盖任何文件，每个文件都会被标记为来自互联网（Windows 会像对待下载一样谨慎处理），可执行类型会被标出。接收同样会到期，并在退出 WolfCore Dev 时关闭。',

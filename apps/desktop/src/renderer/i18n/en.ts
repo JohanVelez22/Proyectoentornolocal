@@ -634,6 +634,10 @@ export const en: Textos = {
       'red.velocidad_fallo': 'Could not measure the speed: check the connection.',
       'compartir.confirmacion_requerida':
         'Sharing on the internet must be confirmed in the WolfCore Dev window.',
+      'compartir.topes_invalidos':
+        'The limits are not valid: the per-file limit goes from 1 to 4096 MB, the total from 1 to 16384 MB, and the per-file limit cannot exceed the total.',
+      'compartir.destino_sitio':
+        'A site or project folder (or anything inside it) cannot be used to receive files: choose another one.',
       'compartir.ocupado': 'Something is already shared: stop sharing first.',
       'compartir.ruta_invalida': 'Choose a folder or a file that exists.',
       'compartir.duracion_invalida': 'Choose 15 minutes, 1 hour, 24 hours or 7 days.',
@@ -6103,6 +6107,15 @@ export const en: Textos = {
       duracion: 'Stop sharing in',
       duraciones: { m15: '15 minutes', h1: '1 hour', h4: '4 hours', h24: '24 hours', d7: '7 days' },
       recibir: {
+        subcarpeta:
+          'It will be saved in a new, empty subfolder (“Recibidos” with the date and time) inside this one, never next to what it already contains.',
+        neutralizado: 'Renamed to .txt',
+        neutralizadoAyuda:
+          'Windows would open or interpret it just by viewing the folder (shortcuts, desktop.ini…): .txt was added so it does nothing.',
+        sinEspacio:
+          'An upload was rejected because the disk does not have enough free space (1 GB or 5 % is always left free).',
+        avisoTunel:
+          'The tunnel may limit each upload: with quick Cloudflare, files over about 100 MB may fail even if the limit is higher.',
         resumen: 'Publish a folder or file with a temporary link, or receive files from others',
         explicacion:
           'With “Receive files” the link opens an upload page instead: anyone who has it can send files to the folder you choose, up to the limits you set. Names are sanitized, nothing is overwritten, every file is marked as coming from the internet (Windows treats it as cautiously as a download) and executable types are flagged. Receiving also expires and closes when you quit WolfCore Dev.',

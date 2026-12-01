@@ -497,6 +497,10 @@ export const trExtra: TextosParciales = {
       'red.velocidad_fallo': 'Hız ölçülemedi: bağlantıyı denetleyin.',
       'compartir.confirmacion_requerida':
         'İnternette paylaşım WolfCore Dev penceresinde onaylanmalıdır.',
+      'compartir.topes_invalidos':
+        'Sınırlar geçersiz: dosya başına sınır 1–4096 MB, toplam 1–16384 MB ve dosya başına sınır toplamdan büyük olamaz.',
+      'compartir.destino_sitio':
+        'Bir sitenin veya projenin klasörü (ya da içindeki herhangi bir şey) dosya almak için kullanılamaz: başka birini seçin.',
       'compartir.ocupado': 'Zaten bir şey paylaşılıyor: önce paylaşımı durdurun.',
       'compartir.ruta_invalida': 'Var olan bir klasör veya dosya seçin.',
       'compartir.duracion_invalida': '15 dakika, 1 saat, 24 saat veya 7 gün seçin.',
@@ -2745,6 +2749,15 @@ export const trExtra: TextosParciales = {
       duracion: 'Paylaşımı durdur',
       duraciones: { m15: '15 dakika', h1: '1 saat', h4: '4 saat', h24: '24 saat', d7: '7 gün' },
       recibir: {
+        subcarpeta:
+          'Bunun içinde yeni ve boş bir alt klasöre (tarih ve saatli «Recibidos») kaydedilir; içinde zaten olanların yanına asla kaydedilmez.',
+        neutralizado: '.txt olarak yeniden adlandırıldı',
+        neutralizadoAyuda:
+          'Windows bu dosyayı yalnızca klasöre bakarken açar veya yorumlar (kısayollar, desktop.ini…): hiçbir şey yapmaması için .txt eklendi.',
+        sinEspacio:
+          'Diskte yeterli boş alan olmadığı için bir yükleme reddedildi (her zaman 1 GB veya %5 boş bırakılır).',
+        avisoTunel:
+          'Tünel her gönderimi sınırlayabilir: Hızlı Cloudflare ile yaklaşık 100 MB üzerindeki dosyalar, sınır daha yüksek olsa bile başarısız olabilir.',
         resumen: 'Geçici bağlantıyla bir klasör veya dosya yayımlar ya da başkalarından dosya alır',
         explicacion:
           '“Dosya al” ile bağlantı bunun yerine bir yükleme sayfası açar: bağlantıya sahip olan herkes, belirlediğiniz sınırlar dahilinde seçtiğiniz klasöre dosya gönderebilir. Adlar temizlenir, hiçbir şeyin üzerine yazılmaz, her dosya internetten gelmiş olarak işaretlenir (Windows onu bir indirme kadar dikkatli ele alır) ve yürütülebilir türler belirtilir. Alım da sona erer ve WolfCore Dev kapatılınca kapanır.',

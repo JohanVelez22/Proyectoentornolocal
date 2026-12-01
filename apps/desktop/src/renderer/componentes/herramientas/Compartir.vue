@@ -279,7 +279,7 @@ const recientes = computed(() => [...accesos.value].reverse());
 <template>
   <div class="herr compartir">
     <!-- Lo que se explica una vez va plegado (F33): a la vista, solo el aviso de seguridad y los botones. -->
-    <AvisoPlegable :titulo="tr.resumen">
+    <AvisoPlegable :titulo="t.recibir.resumen">
       <p class="parrafo">{{ t.explicacion }}</p>
       <p class="parrafo" data-testid="compartir-explicacion-recibir">{{ tr.explicacion }}</p>
       <p class="parrafo">{{ t.grandes }} {{ t.instaladores }}</p>
@@ -346,6 +346,7 @@ const recientes = computed(() => [...accesos.value].reverse());
         <TextoLargo :texto="seleccion.ruta" mono />
 
         <template v-if="recibir">
+          <p class="herr-tenue" data-testid="compartir-subcarpeta">{{ tr.subcarpeta }}</p>
           <div class="topes">
             <label class="tope">
               <span class="herr-etiqueta">{{ tr.topeArchivo }}</span>
@@ -370,6 +371,7 @@ const recientes = computed(() => [...accesos.value].reverse());
           </div>
           <p v-if="!topesValidos" class="herr-tenue mal-texto">{{ tr.topeInvalido }}</p>
           <p class="herr-tenue">{{ tr.topesAyuda }} {{ tr.cierreAyuda }}</p>
+          <p class="herr-tenue" data-testid="compartir-aviso-tunel">{{ tr.avisoTunel }}</p>
         </template>
 
         <div class="herr-etiqueta">{{ recibir ? tr.duracion : t.duracion }}</div>
@@ -455,6 +457,16 @@ const recientes = computed(() => [...accesos.value].reverse());
                   >{{ tr.ejecutable }}</NTag
                 >
                 <NTag
+                  v-if="a.neutralizado"
+                  size="small"
+                  type="info"
+                  :bordered="false"
+                  class="etiqueta"
+                  :title="tr.neutralizadoAyuda"
+                  data-testid="compartir-neutralizado"
+                  >{{ tr.neutralizado }}</NTag
+                >
+                <NTag
                   v-if="a.marca === 'fallo'"
                   size="small"
                   :bordered="false"
@@ -486,6 +498,13 @@ const recientes = computed(() => [...accesos.value].reverse());
           <span class="herr-tenue" data-testid="compartir-vence">{{ venceTexto }}</span>
         </div>
         <TextoLargo v-if="estado?.ruta" :texto="estado.ruta" mono />
+        <NAlert
+          v-if="recibiendo && recepcion?.sinEspacio"
+          type="warning"
+          :show-icon="false"
+          data-testid="compartir-sin-espacio"
+          >{{ tr.sinEspacio }}</NAlert
+        >
         <div v-if="recibiendo && recepcion" class="contador" data-testid="compartir-contador">
           <div class="herr-fila">
             <span>{{
@@ -583,6 +602,16 @@ const recientes = computed(() => [...accesos.value].reverse());
                   class="etiqueta"
                   :title="tr.ejecutableAyuda"
                   >{{ tr.ejecutable }}</NTag
+                >
+                <NTag
+                  v-if="a.neutralizado"
+                  size="small"
+                  type="info"
+                  :bordered="false"
+                  class="etiqueta"
+                  :title="tr.neutralizadoAyuda"
+                  data-testid="compartir-neutralizado"
+                  >{{ tr.neutralizado }}</NTag
                 >
                 <NTag
                   v-if="a.marca === 'fallo'"

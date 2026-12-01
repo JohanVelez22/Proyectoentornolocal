@@ -523,6 +523,10 @@ export const itExtra: TextosParciales = {
         'Non è stato possibile misurare la velocità: controlli la connessione.',
       'compartir.confirmacion_requerida':
         'La condivisione su internet deve essere confermata nella finestra di WolfCore Dev.',
+      'compartir.topes_invalidos':
+        'I limiti non sono validi: quello per file va da 1 a 4096 MB, quello totale da 1 a 16384 MB e quello per file non può superare il totale.',
+      'compartir.destino_sitio':
+        'La cartella di un sito o progetto (né nulla al suo interno) non può ricevere file: ne scelga un’altra.',
       'compartir.ocupado': 'Qualcosa è già condiviso: interrompa prima la condivisione.',
       'compartir.ruta_invalida': 'Scelga una cartella o un file esistente.',
       'compartir.duracion_invalida': 'Scelga 15 minuti, 1 ora, 24 ore o 7 giorni.',
@@ -2823,6 +2827,15 @@ export const itExtra: TextosParciales = {
         d7: '7 giorni',
       },
       recibir: {
+        subcarpeta:
+          'Verrà salvato in una nuova sottocartella vuota («Recibidos» con data e ora) al suo interno, mai accanto a ciò che contiene già.',
+        neutralizado: 'Rinominato in .txt',
+        neutralizadoAyuda:
+          'Windows lo aprirebbe o interpreterebbe solo visualizzando la cartella (collegamenti, desktop.ini…): è stato aggiunto .txt perché non faccia nulla.',
+        sinEspacio:
+          'Un caricamento è stato rifiutato perché sul disco non c’è abbastanza spazio libero (si lasciano sempre liberi 1 GB o il 5 %).',
+        avisoTunel:
+          'Il tunnel può limitare ogni invio: con Cloudflare rapido i file oltre circa 100 MB possono non riuscire anche se il limite è più alto.',
         resumen: 'Pubblica una cartella o un file con link temporaneo, o riceve file da altri',
         explicacion:
           'Con «Ricevere file» il link apre invece una pagina di caricamento: chi lo ha può inviarle file nella cartella scelta, fino ai limiti impostati. I nomi vengono ripuliti, nulla viene sovrascritto, ogni file viene contrassegnato come proveniente da internet (Windows lo tratta con la cautela di un download) e i tipi eseguibili vengono segnalati. Anche la ricezione scade e si chiude all’uscita da WolfCore Dev.',

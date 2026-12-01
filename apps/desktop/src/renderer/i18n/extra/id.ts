@@ -506,6 +506,10 @@ export const idExtra: TextosParciales = {
       'red.velocidad_fallo': 'Kecepatan tidak dapat diukur: periksa koneksi.',
       'compartir.confirmacion_requerida':
         'Berbagi di internet harus dikonfirmasi di jendela WolfCore Dev.',
+      'compartir.topes_invalidos':
+        'Batas tidak valid: batas per file 1 sampai 4096 MB, total 1 sampai 16384 MB, dan batas per file tidak boleh melebihi total.',
+      'compartir.destino_sitio':
+        'Folder situs atau proyek (atau apa pun di dalamnya) tidak dapat dipakai untuk menerima file: pilih yang lain.',
       'compartir.ocupado': 'Sesuatu sedang dibagikan: hentikan dulu pembagiannya.',
       'compartir.ruta_invalida': 'Pilih folder atau berkas yang ada.',
       'compartir.duracion_invalida': 'Pilih 15 menit, 1 jam, 24 jam, atau 7 hari.',
@@ -2754,6 +2758,15 @@ export const idExtra: TextosParciales = {
       duracion: 'Hentikan berbagi dalam',
       duraciones: { m15: '15 menit', h1: '1 jam', h4: '4 jam', h24: '24 jam', d7: '7 hari' },
       recibir: {
+        subcarpeta:
+          'Akan disimpan di subfolder baru yang kosong («Recibidos» dengan tanggal dan jam) di dalamnya, tidak pernah di samping isi yang sudah ada.',
+        neutralizado: 'Diganti nama menjadi .txt',
+        neutralizadoAyuda:
+          'Windows akan membuka atau menafsirkannya hanya dengan melihat foldernya (pintasan, desktop.ini…): ditambahkan .txt agar tidak melakukan apa pun.',
+        sinEspacio:
+          'Sebuah unggahan ditolak karena ruang kosong di disk tidak cukup (selalu disisakan 1 GB atau 5%).',
+        avisoTunel:
+          'Terowongan bisa membatasi setiap kiriman: dengan Cloudflare cepat, file di atas sekitar 100 MB bisa gagal walaupun batasnya lebih besar.',
         resumen:
           'Menerbitkan folder atau file dengan tautan sementara, atau menerima file dari orang lain',
         explicacion:

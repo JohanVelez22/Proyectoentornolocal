@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { open, realpath, unlink, type FileHandle } from 'node:fs/promises';
+import { open, realpath, rename, unlink, type FileHandle } from 'node:fs/promises';
 import type http from 'node:http';
 import path from 'node:path';
 import { Transform, type TransformCallback } from 'node:stream';
@@ -92,6 +92,27 @@ const EJECUTABLES = new Set([
   'docm',
   'xlsm',
   'pptm',
+  'library-ms',
+  'searchconnector-ms',
+  'settingcontent-ms',
+  'appref-ms',
+  'wsc',
+  'sct',
+  'xll',
+  'xlam',
+  'ppam',
+  'dotm',
+  'xltm',
+  'potm',
+  'msu',
+  'cab',
+  'diagcab',
+  'mht',
+  'jnlp',
+  'ps1xml',
+  'psc1',
+  'vb',
+  'ws',
 ]);
 
 export function esEjecutable(nombre: string): boolean {
@@ -100,31 +121,83 @@ export function esEjecutable(nombre: string): boolean {
 }
 
 const DISPOSITIVO = /^(?:con|prn|aux|nul|clock\$|conin\$|conout\$|com[0-9¹²³]|lpt[0-9¹²³])$/i;
+/** Tope del nombre en bytes UTF-8 (NTFS admite 255 unidades; se deja margen para « (n)»). */
+const MAX_NOMBRE_BYTES = 240;
+
+/**
+ * Nombres que Windows abre o interpreta solo con mirar la carpeta (el Explorador lee `desktop.ini`
+ * y los accesos directos, que pueden apuntar a un recurso de red y filtrar la identidad NTLM) o que
+ * se ejecutan al insertar un medio. Se neutralizan añadiendo `.txt`.
+ */
+const NOMBRES_ACTIVOS = new Set(['desktop.ini', 'autorun.inf']);
+const EXTENSIONES_ACTIVAS = new Set([
+  'lnk',
+  'url',
+  'scf',
+  'library-ms',
+  'searchconnector-ms',
+  'settingcontent-ms',
+  'appref-ms',
+]);
+
+/** Recorta por bytes UTF-8 sin partir un carácter. */
+function recortarBytes(t: string, max: number): string {
+  if (Buffer.byteLength(t, 'utf8') <= max) return t;
+  let r = '';
+  for (const c of t) {
+    if (Buffer.byteLength(r + c, 'utf8') > max) break;
+    r += c;
+  }
+  return r;
+}
 
 /**
  * Nombre de archivo seguro a partir del que mandó el navegador (ya decodificado), o null si no
  * queda nada usable. Solo el último tramo (sin carpetas), sin controles, sin `<>:"/\|?*`, sin
  * caracteres de dirección del texto (que disfrazan `exe.txt` como `txt.exe`), sin punto ni
- * espacio al final y sin nombres de dispositivo (`CON`, `NUL.txt`, `COM1`…).
+ * espacio al final, sin nombres de dispositivo (`CON`, `NUL.txt`, `COM1`…) y sin empezar por
+ * punto (`.htaccess`, `.npmrc`… pasan a `_.htaccess`). Como mucho 180 caracteres y 240 bytes.
  */
 export function nombreSubida(crudo: string): string | null {
   if (typeof crudo !== 'string' || crudo.length === 0 || crudo.length > 1024) return null;
   let n = crudo.normalize('NFC');
   n = n.split(/[\\/]/).pop() ?? '';
-  n = n
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\x00-\x1f\x7f-\x9f]/g, '')
-    .replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '')
-    .replace(/[<>:"|?*]/g, '_')
-    .trim()
-    .replace(/[. ]+$/, '');
+  const limpiar = (t: string): string => t.trim().replace(/[. ]+$/, '');
+  n = limpiar(
+    n
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\x00-\x1f\x7f-\x9f]/g, '')
+      .replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '')
+      .replace(/[<>:"|?*]/g, '_'),
+  );
   if (n === '' || /^\.+$/.test(n)) return null;
+  if (n.startsWith('.')) n = `_${n}`;
   if (DISPOSITIVO.test(n.split('.')[0]!.trim())) n = `_${n}`;
-  if (n.length > MAX_NOMBRE) {
-    const ext = path.extname(n).slice(0, 20);
-    n = `${n.slice(0, MAX_NOMBRE - ext.length)}${ext}`;
+  if (n.length > MAX_NOMBRE || Buffer.byteLength(n, 'utf8') > MAX_NOMBRE_BYTES) {
+    const ext = recortarBytes(path.extname(n).slice(0, 20), 40);
+    const base = n.slice(0, n.length - path.extname(n).length);
+    const cabe = recortarBytes(
+      base.slice(0, MAX_NOMBRE - ext.length),
+      MAX_NOMBRE_BYTES - Buffer.byteLength(ext, 'utf8'),
+    );
+    n = limpiar(`${limpiar(cabe)}${ext}`);
+    if (n === '' || /^\.+$/.test(n)) return null;
   }
   return n;
+}
+
+/**
+ * Neutraliza un nombre ya saneado que Windows activaría solo (ver `NOMBRES_ACTIVOS`): le añade
+ * `.txt`. `neutralizado` dice si se cambió (la ventana lo marca).
+ */
+export function neutralizar(nombre: string): { nombre: string; neutralizado: boolean } {
+  const bajo = nombre.toLowerCase();
+  const i = bajo.lastIndexOf('.');
+  const ext = i >= 0 ? bajo.slice(i + 1) : '';
+  if (NOMBRES_ACTIVOS.has(bajo) || EXTENSIONES_ACTIVAS.has(ext)) {
+    return { nombre: `${nombre}.txt`, neutralizado: true };
+  }
+  return { nombre, neutralizado: false };
 }
 
 /** `nombre (i).ext`: la variante que se prueba cuando el nombre ya existe. */
@@ -134,6 +207,9 @@ export function variante(nombre: string, i: number): string {
   const base = ext && ext !== nombre ? nombre.slice(0, -ext.length) : nombre;
   return `${base} (${i})${ext === nombre ? '' : ext}`;
 }
+
+/** Colisiones que se prueban con « (n)» antes de pasar a un sufijo aleatorio corto. */
+export const MAX_COLISIONES = 50;
 
 /** Cuenta los bytes que pasan y corta si llegan más de los anunciados. */
 class Contador extends Transform {
@@ -148,39 +224,99 @@ class Contador extends Transform {
   }
 }
 
+/** La subida terminó después del vencimiento: se borró y se responde 410. */
+export class SubidaVencida extends Error {}
+
+export interface OpcionesGuardar {
+  /** Marca el archivo como llegado de internet (antes de que tenga su nombre final). */
+  marcar?: (ruta: string) => Promise<boolean>;
+  /** ¿Sigue vigente el enlace? Se vuelve a mirar al terminar de recibir. */
+  vigente?: () => boolean;
+  /** Ritmo mínimo: menos de `minBytes` en `ventanaMs` corta la subida (1 KB/s durante 60 s). */
+  ventanaMs?: number;
+  minBytes?: number;
+}
+
+export interface Guardado {
+  nombre: string;
+  marca: 'si' | 'no_aplica' | 'fallo';
+}
+
 /**
- * Guarda el cuerpo de `req` en `dir` con un nombre libre a partir de `nombre`. Devuelve el nombre
- * final. Si no llegan exactamente `bytes` bytes, borra lo escrito y lanza.
+ * Guarda el cuerpo de `req` en `dir` con un nombre libre a partir de `nombre`, sin pisar nada:
+ *  1. reserva el nombre final con un archivo vacío creado con `wx` (« (n)» y, tras 50 colisiones,
+ *     un sufijo aleatorio);
+ *  2. escribe en un temporal propio (también `wx`), contando los bytes y con ritmo mínimo;
+ *  3. marca el temporal y la reserva como llegados de internet;
+ *  4. si el enlace venció mientras llegaba, lo borra todo (410);
+ *  5. renombra el temporal sobre su propia reserva.
+ * Así nunca hay un archivo con su nombre final y contenido sin la marca. Si algo falla, borra lo
+ * escrito y lanza.
  */
 export async function guardarSubida(
   dir: string,
   nombre: string,
   req: http.IncomingMessage,
   bytes: number,
-): Promise<string> {
+  o: OpcionesGuardar = {},
+): Promise<Guardado> {
   // La carpeta de destino no debe haber cambiado (p. ej. por una unión puesta después de elegirla).
   if ((await realpath(dir)) !== dir) throw new Error('destino cambiado');
-  let fh: FileHandle | null = null;
-  let final = '';
-  for (let i = 0; i < MAX_ARCHIVOS_RECIBIDOS && !fh; i++) {
-    final = variante(nombre, i);
+  let reserva: string | null = null;
+  for (let i = 0; i < MAX_COLISIONES + 5 && !reserva; i++) {
+    const candidato =
+      i <= MAX_COLISIONES
+        ? variante(nombre, i)
+        : variante(nombre, 0).replace(
+            /(\.[^.]*)?$/,
+            (ext) => ` (${randomBytes(4).toString('hex')})${ext}`,
+          );
     try {
-      fh = await open(path.join(dir, final), 'wx');
+      const fh = await open(path.join(dir, candidato), 'wx');
+      await fh.close();
+      reserva = candidato;
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
     }
   }
-  if (!fh) throw new Error('sin nombre libre');
-  const ruta = path.join(dir, final);
-  const contador = new Contador(bytes);
+  if (!reserva) throw new Error('sin nombre libre');
+  const final = path.join(dir, reserva);
+  const temporal = path.join(dir, `.wc-subida-${randomBytes(8).toString('hex')}.part`);
+  let fh: FileHandle | null = null;
+  let reloj: ReturnType<typeof setInterval> | null = null;
   try {
+    fh = await open(temporal, 'wx');
+    const contador = new Contador(bytes);
+    const ventana = o.ventanaMs ?? 60_000;
+    const minimo = o.minBytes ?? 60 * 1024;
+    let visto = 0;
+    reloj = setInterval(() => {
+      if (contador.n - visto < minimo && contador.n < bytes)
+        req.destroy(new Error('demasiado lenta'));
+      visto = contador.n;
+    }, ventana);
     await pipeline(req, contador, fh.createWriteStream({ autoClose: true }));
+    fh = null;
     if (contador.n !== bytes) throw new Error('subida incompleta');
-    return final;
+    let marca: Guardado['marca'] = 'no_aplica';
+    if (o.marcar) {
+      marca = await o.marcar(temporal).then(
+        (hecho) => (hecho ? 'si' : 'no_aplica'),
+        () => 'fallo',
+      );
+      // La reserva vacía también, por si el renombrado no la sustituye en este sistema.
+      await o.marcar(final).catch(() => false);
+    }
+    if (o.vigente && !o.vigente()) throw new SubidaVencida('vencido');
+    await rename(temporal, final);
+    return { nombre: reserva, marca };
   } catch (e) {
-    await fh.close().catch(() => undefined);
-    await unlink(ruta).catch(() => undefined);
+    await fh?.close().catch(() => undefined);
+    await unlink(temporal).catch(() => undefined);
+    await unlink(final).catch(() => undefined);
     throw e;
+  } finally {
+    if (reloj) clearInterval(reloj);
   }
 }
 
@@ -211,11 +347,15 @@ export function paginaSubida(o: {
 <script nonce="${n}">
 (function(){var max=${o.maxArchivo};var f=document.getElementById('f'),b=document.getElementById('b'),p=document.getElementById('p'),l=document.getElementById('lista');
 function fila(t,c){var li=document.createElement('li');li.textContent=t;li.className=c;l.appendChild(li);}
-function una(a){return new Promise(function(ok){if(a.size>max){fila(a.name+': too large','mal');return ok();}
+var M={400:'name not allowed',410:'link expired',413:'over the limit',503:'busy, try again',507:'not enough disk space on the receiving computer'};
+function mal(a,s){fila(a.name+': '+(M[s]||('error '+s)),'mal');}
+function estado(){return new Promise(function(ok){var x=new XMLHttpRequest();x.open('GET','estado');x.onload=function(){try{ok(x.status===200?JSON.parse(x.responseText):{s:x.status});}catch(e){ok(null);}};x.onerror=function(){ok(null);};x.send();});}
+function una(a){return estado().then(function(e){return new Promise(function(ok){if(a.size>max){fila(a.name+': too large','mal');return ok();}
+if(e&&e.s){mal(a,e.s);return ok();}if(e&&(a.size>e.restante||e.archivosRestantes<=0)){mal(a,413);return ok();}
 var x=new XMLHttpRequest();x.open('POST','subir');x.setRequestHeader('X-Wolfcore-Nombre',encodeURIComponent(a.name));
 x.upload.onprogress=function(e){if(e.lengthComputable){p.max=e.total;p.value=e.loaded;}};
-x.onload=function(){if(x.status===201){fila(a.name+': sent','ok');}else{var m={400:'name not allowed',410:'link expired',413:'over the limit',503:'busy, try again'}[x.status]||('error '+x.status);fila(a.name+': '+m,'mal');}ok();};
-x.onerror=function(){fila(a.name+': connection lost','mal');ok();};x.send(a);});}
+x.onload=function(){if(x.status===201){fila(a.name+': sent','ok');}else{mal(a,x.status);}ok();};
+x.onerror=function(){fila(a.name+': connection lost','mal');ok();};x.send(a);});});}
 b.addEventListener('click',function(){var fs=Array.prototype.slice.call(f.files);if(!fs.length)return;b.disabled=true;p.hidden=false;
 fs.reduce(function(c,a){return c.then(function(){return una(a);});},Promise.resolve()).then(function(){b.disabled=false;p.hidden=true;f.value='';});});})();
 </script></body></html>`;

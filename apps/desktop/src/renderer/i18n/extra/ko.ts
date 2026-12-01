@@ -497,6 +497,10 @@ export const koExtra: TextosParciales = {
       'red.quitar_fallo': '폴더 공유를 중지할 수 없습니다.',
       'red.velocidad_fallo': '속도를 측정할 수 없습니다. 연결을 확인해 주십시오.',
       'compartir.confirmacion_requerida': '인터넷 공유는 WolfCore Dev 창에서 확인해야 합니다.',
+      'compartir.topes_invalidos':
+        '한도가 올바르지 않습니다. 파일당 한도는 1~4096MB, 전체 한도는 1~16384MB이며 파일당 한도가 전체보다 클 수 없습니다.',
+      'compartir.destino_sitio':
+        '사이트나 프로젝트 폴더(및 그 안의 모든 것)는 파일 받기에 사용할 수 없습니다. 다른 폴더를 선택하십시오.',
       'compartir.ocupado': '이미 공유 중인 항목이 있습니다. 먼저 공유를 중지하십시오.',
       'compartir.ruta_invalida': '존재하는 폴더 또는 파일을 선택하십시오.',
       'compartir.duracion_invalida': '15분, 1시간, 24시간 또는 7일 중에서 선택하십시오.',
@@ -2701,6 +2705,15 @@ export const koExtra: TextosParciales = {
       duracion: '공유 중지 시간',
       duraciones: { m15: '15분', h1: '1시간', h4: '4시간', h24: '24시간', d7: '7일' },
       recibir: {
+        subcarpeta:
+          '이 폴더 안에 새로 만든 빈 하위 폴더(날짜와 시간이 붙은 "Recibidos")에 저장되며, 기존 내용 옆에 저장되지 않습니다.',
+        neutralizado: '.txt로 이름 변경',
+        neutralizadoAyuda:
+          'Windows가 폴더를 보기만 해도 열거나 해석하는 파일(바로 가기, desktop.ini 등)이라 아무 동작도 하지 않도록 .txt를 붙였습니다.',
+        sinEspacio:
+          '디스크 여유 공간이 부족하여 업로드를 거부했습니다(항상 1GB 또는 5%를 비워 둡니다).',
+        avisoTunel:
+          '터널이 업로드마다 크기를 제한할 수 있습니다. Cloudflare 빠른 터널에서는 한도가 더 커도 약 100MB가 넘는 파일이 실패할 수 있습니다.',
         resumen: '임시 링크로 폴더나 파일을 게시하거나 다른 사람에게서 파일을 받습니다',
         explicacion:
           '"파일 받기"를 사용하면 링크가 업로드 페이지를 엽니다. 링크를 가진 사람은 설정한 한도 내에서 선택한 폴더로 파일을 보낼 수 있습니다. 이름은 안전하게 정리되고 아무것도 덮어쓰지 않으며, 각 파일은 인터넷에서 온 것으로 표시되고(Windows가 다운로드처럼 신중하게 다룹니다) 실행 파일 형식은 따로 표시됩니다. 받기도 만료되며 WolfCore Dev를 종료하면 닫힙니다.',
