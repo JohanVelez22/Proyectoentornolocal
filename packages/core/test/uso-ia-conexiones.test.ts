@@ -16,7 +16,10 @@ beforeEach(() => {
   carpeta = mkdtempSync(path.join(os.tmpdir(), 'uso-ia-con-'));
   uso = new AlmacenUsoIa({ archivo: path.join(carpeta, 'uso-ia.json'), ahora: () => AHORA });
 });
-afterEach(() => rmSync(carpeta, { recursive: true, force: true }));
+afterEach(async () => {
+  await uso.vaciar();
+  rmSync(carpeta, { recursive: true, force: true });
+});
 
 const MANUAL = [
   { id: '05-bases', texto: '# 05 · Bases de datos\n\n## Crear una base\n\nPulse «Nueva base».' },

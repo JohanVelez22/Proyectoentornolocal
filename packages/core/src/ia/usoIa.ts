@@ -171,6 +171,8 @@ export class AlmacenUsoIa implements RegistroUsoIa {
   private cola: Promise<unknown> = Promise.resolve();
   /** Una escritura en espera que aún no empezó: lo que llegue antes se guarda con ella. */
   private escrituraEnEspera: Promise<void> | null = null;
+  /** Anotaciones que aún no terminaron de guardarse (para `vaciar`). */
+  private readonly enVuelo = new Set<Promise<void>>();
 
   constructor(private readonly d: DepsAlmacenUsoIa) {}
 
@@ -248,8 +250,22 @@ export class AlmacenUsoIa implements RegistroUsoIa {
     }
   }
 
+  /** Espera a que todo lo anotado hasta ahora esté en disco (al salir de la app y en las pruebas). */
+  async vaciar(): Promise<void> {
+    while (this.enVuelo.size > 0) await Promise.allSettled([...this.enVuelo]);
+    await this.cola;
+  }
+
   /** Anota y guarda. Varias solicitudes seguidas comparten una sola escritura. */
   registrar(e: NuevaEntradaUsoIa): Promise<void> {
+    const p = this.anotar(e);
+    this.enVuelo.add(p);
+    const quitar = (): void => void this.enVuelo.delete(p);
+    void p.then(quitar, quitar);
+    return p;
+  }
+
+  private anotar(e: NuevaEntradaUsoIa): Promise<void> {
     const entrada = EntradaUsoIaSchema.safeParse({ ...e, t: this.ahora() });
     if (!entrada.success) return Promise.resolve();
     const dato = entrada.data;

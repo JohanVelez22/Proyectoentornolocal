@@ -30,7 +30,11 @@ let dir: string;
 beforeEach(() => {
   dir = mkdtempSync(path.join(os.tmpdir(), 'pel-tg-main-'));
 });
-afterEach(() => {
+let usosPendientes: AlmacenUsoIa[] = [];
+afterEach(async () => {
+  // El historial de uso se guarda en segundo plano: se espera antes de borrar la carpeta.
+  await Promise.all(usosPendientes.map((u) => u.vaciar()));
+  usosPendientes = [];
   rmSync(dir, { recursive: true, force: true });
 });
 
@@ -56,6 +60,7 @@ function montar(proveedores: unknown[] = []): Montaje {
   };
   const config = ConfigSchema.parse({ ia: { proveedores } });
   const uso = new AlmacenUsoIa({ archivo: path.join(dir, 'uso-ia.json') });
+  usosPendientes.push(uso);
   const depsLobo: DepsLobo = {
     uso,
     proveedores: async () => config.ia.proveedores,

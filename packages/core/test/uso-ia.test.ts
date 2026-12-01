@@ -49,11 +49,16 @@ beforeEach(() => {
   carpeta = mkdtempSync(path.join(os.tmpdir(), 'uso-ia-'));
   archivo = path.join(carpeta, 'etc', 'uso-ia.json');
 });
-afterEach(() => rmSync(carpeta, { recursive: true, force: true }));
+const creados: AlmacenUsoIa[] = [];
+afterEach(async () => {
+  // Las anotaciones de los clientes envueltos se guardan sin que nadie las espere: se espera aquí.
+  await Promise.all(creados.splice(0).map((a) => a.vaciar()));
+  rmSync(carpeta, { recursive: true, force: true });
+});
 
 let reloj = AHORA;
 const nuevo = (extra: Partial<ConstructorParameters<typeof AlmacenUsoIa>[0]> = {}): AlmacenUsoIa =>
-  new AlmacenUsoIa({ archivo, ahora: () => reloj, ...extra });
+  creados[creados.push(new AlmacenUsoIa({ archivo, ahora: () => reloj, ...extra })) - 1]!;
 const sinHora = (e: Partial<NuevaEntradaUsoIa> = {}): NuevaEntradaUsoIa => {
   const resto: Partial<EntradaUsoIa> = entrada(e);
   delete resto.t;
@@ -346,6 +351,14 @@ describe('almacén del historial de uso', () => {
     });
     expect(readdirSync(path.dirname(archivo))).toEqual(['uso-ia.json']);
     expect(JSON.parse(readFileSync(archivo, 'utf8')).version).toBe(1);
+  });
+
+  it('vaciar espera a que lo anotado sin esperar esté en disco', async () => {
+    const a = nuevo();
+    void a.registrar(sinHora());
+    void a.registrar(sinHora({ ms: 9 }));
+    await a.vaciar();
+    expect(JSON.parse(readFileSync(archivo, 'utf8')).entradas).toHaveLength(2);
   });
 
   it('varias solicitudes a la vez no se pierden', async () => {
