@@ -101,8 +101,19 @@ export interface OpcionesRecepcion {
   /** Bytes por archivo y en total. */
   maxArchivo: number;
   maxTotal: number;
-  /** Un archivo quedó guardado (nombre final, ya saneado y sin pisar nada). */
-  alRecibido: (r: { nombre: string; bytes: number; hora: number }) => void;
+  /**
+   * Un archivo quedó guardado (nombre final, ya saneado y sin pisar nada). `marca`: si se le puso
+   * la marca de «llegado de internet» (`si`), si no aplica en este sistema o si falló (el archivo
+   * se conserva igual).
+   */
+  alRecibido: (r: {
+    nombre: string;
+    bytes: number;
+    hora: number;
+    marca: 'si' | 'no_aplica' | 'fallo';
+  }) => void;
+  /** Marca el archivo guardado como llegado de internet (Mark-of-the-Web). */
+  marcar?: (ruta: string) => Promise<boolean>;
   /** Se llegó al tope de bytes o de archivos: quien lo creó debe cerrar. */
   alTope: () => void;
 }
@@ -269,6 +280,15 @@ export class ServidorCompartir {
         return vacia(411, '/subir', cerrarCon);
       }
       const bytes = Number(largo);
+      // Un rechazo con el cuerpo aún llegando: si lo anunciado cabe en el tope por archivo, se lee y
+      // se descarta para que el navegador vea la respuesta (si se corta, solo ve «conexión
+      // reiniciada»); si es más grande, se cierra la conexión sin leerlo.
+      const rechazar = (codigo: number, extra: Record<string, string> = {}): void => {
+        if (bytes <= r.maxArchivo) {
+          req.resume();
+          vacia(codigo, '/subir', extra);
+        } else vacia(codigo, '/subir', { ...extra, ...cerrarCon });
+      };
       const crudo = req.headers['x-wolfcore-nombre'];
       let nombre: string | null = null;
       try {
@@ -276,16 +296,16 @@ export class ServidorCompartir {
       } catch {
         nombre = null;
       }
-      if (nombre === null) return vacia(400, '/subir', cerrarCon);
+      if (nombre === null) return rechazar(400);
       if (
         bytes > r.maxArchivo ||
         cuenta.recibido + cuenta.reservado + bytes > r.maxTotal ||
         cuenta.archivos + cuenta.enCurso >= MAX_ARCHIVOS_RECIBIDOS
       ) {
-        return vacia(413, '/subir', cerrarCon);
+        return rechazar(413);
       }
       if (cuenta.enCurso >= MAX_SUBIDAS_A_LA_VEZ) {
-        return vacia(503, '/subir', { 'Retry-After': '5', ...cerrarCon });
+        return rechazar(503, { 'Retry-After': '5' });
       }
       cuenta.reservado += bytes;
       cuenta.enCurso++;
@@ -299,7 +319,15 @@ export class ServidorCompartir {
         const final = await trabajo;
         cuenta.recibido += bytes;
         cuenta.archivos++;
-        r.alRecibido({ nombre: final, bytes, hora: ahora() });
+        // La marca de «llegado de internet» no rompe la recepción si falla: se anota y ya.
+        let marca: 'si' | 'no_aplica' | 'fallo' = 'no_aplica';
+        if (r.marcar) {
+          marca = await r.marcar(path.join(raiz, final)).then(
+            (hecho) => (hecho ? 'si' : 'no_aplica'),
+            () => 'fallo',
+          );
+        }
+        r.alRecibido({ nombre: final, bytes, hora: ahora(), marca });
         const lleno = cuenta.recibido >= r.maxTotal || cuenta.archivos >= MAX_ARCHIVOS_RECIBIDOS;
         if (lleno && !topeAvisado) {
           // Primero sale la respuesta; después se cierra todo.

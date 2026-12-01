@@ -3871,10 +3871,14 @@ describe('IPC de versiones e instancias (Task 19)', () => {
       ['../php'],
       ['mysql', { url: 'https://x' }],
       ['mysql', { rama: '../8' }],
+      ['mysql', { sinSoporte: 'si' }],
     ]) {
       expect((await llamar('catalogo.versiones', ...malo)).ok).toBe(false);
     }
     expect(n['versionesServicio']).toHaveBeenCalledTimes(1);
+    // «Versiones antiguas» (G5a): sin soporte, sin previews.
+    expect((await llamar('catalogo.versiones', 'php', { sinSoporte: true })).ok).toBe(true);
+    expect(n['versionesServicio']).toHaveBeenLastCalledWith('php', { sinSoporte: true });
   });
 
   it('instalador.instalar: fuera del catálogo falla; sin confirmar sin huella no se confirma', async () => {

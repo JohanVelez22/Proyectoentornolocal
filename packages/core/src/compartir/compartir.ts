@@ -66,6 +66,8 @@ export interface ArchivoRecibido {
   hora: number;
   /** Extensión que el sistema puede ejecutar o instalar: la ventana lo marca. */
   ejecutable: boolean;
+  /** Marca de «llegado de internet» (Zone.Identifier en Windows): puesta, no aplica o falló. */
+  marca: 'si' | 'no_aplica' | 'fallo';
 }
 
 export interface EstadoRecepcion {
@@ -127,6 +129,8 @@ export interface DepsCompartir {
   sitios: () => Promise<readonly { carpeta: string; datosReales: boolean }[]>;
   alEstado: (e: EstadoCompartir) => void;
   alAcceso: (a: AccesoCompartido) => void;
+  /** Marca un archivo recibido como llegado de internet (por defecto, no se marca). */
+  marcarRecibido?: (ruta: string) => Promise<boolean>;
   ahora?: () => number;
   /** Programa `fn` dentro de `ms` y devuelve cómo cancelarlo (por defecto, `setTimeout`). */
   programar?: (fn: () => void, ms: number) => () => void;
@@ -319,8 +323,8 @@ export class Compartir {
           ? {
               recepcion: {
                 ...topes,
-                alRecibido: (r: { nombre: string; bytes: number; hora: number }) =>
-                  this.recibido(gen, r),
+                alRecibido: (r: Omit<ArchivoRecibido, 'ejecutable'>) => this.recibido(gen, r),
+                ...(this.d.marcarRecibido ? { marcar: this.d.marcarRecibido } : {}),
                 alTope: () => {
                   if (gen === this.generacion) void this.parar('tope');
                 },
@@ -382,7 +386,7 @@ export class Compartir {
   }
 
   /** Un archivo recibido: se anota en el estado (la ventana lo ve llegar por `compartir:estado`). */
-  private recibido(gen: number, r: { nombre: string; bytes: number; hora: number }): void {
+  private recibido(gen: number, r: Omit<ArchivoRecibido, 'ejecutable'>): void {
     const e = this.estadoActual;
     if (gen !== this.generacion || !e.recepcion) return;
     const recibidos = [...e.recepcion.recibidos, { ...r, ejecutable: esEjecutable(r.nombre) }];

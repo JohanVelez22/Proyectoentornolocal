@@ -2896,6 +2896,15 @@ export const deExtra: TextosParciales = {
         d7: '7 Tage',
       },
       recibir: {
+        resumen:
+          'Veröffentlicht einen Ordner oder eine Datei mit temporärem Link oder empfängt Dateien von anderen',
+        explicacion:
+          'Mit „Dateien empfangen“ öffnet der Link stattdessen eine Upload-Seite: Wer ihn hat, kann Ihnen Dateien in den gewählten Ordner senden, bis zu den festgelegten Grenzen. Namen werden bereinigt, nichts wird überschrieben, jede Datei wird als aus dem Internet stammend markiert (Windows behandelt sie so vorsichtig wie einen Download) und ausführbare Typen werden gekennzeichnet. Auch der Empfang läuft ab und endet beim Beenden von WolfCore Dev.',
+        duracion: 'Empfang beenden in',
+        dejar: 'Empfang beenden',
+        cierreAyuda:
+          'Er schließt sich von selbst bei Ablauf oder wenn die Gesamtgrenze voll ist. Ist noch Platz, passt aber die nächste Datei nicht, bleibt er offen, bis er abläuft oder Sie ihn schließen.',
+        sinMarca: 'Ohne Internet-Markierung',
         activar: 'Dateien empfangen statt freigeben',
         aviso:
           'Wer den Link hat, kann Dateien in den gewählten Ordner hochladen, bis zu den festgelegten Grenzen. Was ankommt, kann Schadsoftware enthalten: Öffnen Sie nichts Unerwartetes, vor allem nichts, was als ausführbar markiert ist.',

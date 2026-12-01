@@ -2849,6 +2849,15 @@ export const nlExtra: TextosParciales = {
         d7: '7 dagen',
       },
       recibir: {
+        resumen:
+          'Publiceert een map of bestand met een tijdelijke link, of ontvangt bestanden van anderen',
+        explicacion:
+          'Met „Bestanden ontvangen” opent de link in plaats daarvan een uploadpagina: iedereen die hem heeft kan bestanden naar de gekozen map sturen, tot de limieten die u instelt. Namen worden opgeschoond, niets wordt overschreven, elk bestand wordt gemarkeerd als afkomstig van internet (Windows behandelt het zo voorzichtig als een download) en uitvoerbare typen worden aangegeven. Ook het ontvangen verloopt en stopt wanneer u WolfCore Dev afsluit.',
+        duracion: 'Stoppen met ontvangen over',
+        dejar: 'Stoppen met ontvangen',
+        cierreAyuda:
+          'Het sluit vanzelf bij het verlopen of wanneer de totale limiet vol is. Is er nog ruimte maar past het volgende bestand niet, dan blijft het open tot het verloopt of u het sluit.',
+        sinMarca: 'Zonder internetmarkering',
         activar: 'Bestanden ontvangen in plaats van delen',
         aviso:
           'Iedereen met de link kan bestanden uploaden naar de gekozen map, tot de limieten die u instelt. Wat binnenkomt kan malware bevatten: open niets wat u niet verwachtte, vooral niet wat als uitvoerbaar is gemarkeerd.',

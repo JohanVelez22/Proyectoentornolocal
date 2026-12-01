@@ -2823,6 +2823,14 @@ export const itExtra: TextosParciales = {
         d7: '7 giorni',
       },
       recibir: {
+        resumen: 'Pubblica una cartella o un file con link temporaneo, o riceve file da altri',
+        explicacion:
+          'Con «Ricevere file» il link apre invece una pagina di caricamento: chi lo ha può inviarle file nella cartella scelta, fino ai limiti impostati. I nomi vengono ripuliti, nulla viene sovrascritto, ogni file viene contrassegnato come proveniente da internet (Windows lo tratta con la cautela di un download) e i tipi eseguibili vengono segnalati. Anche la ricezione scade e si chiude all’uscita da WolfCore Dev.',
+        duracion: 'Smetti di ricevere tra',
+        dejar: 'Smetti di ricevere',
+        cierreAyuda:
+          'Si chiude da sola alla scadenza o quando il limite totale è pieno. Se resta spazio ma il file successivo non ci sta, resta aperta finché scade o finché la chiude lei.',
+        sinMarca: 'Senza marchio internet',
         activar: 'Ricevere file invece di condividere',
         aviso:
           'Chi ha il link potrà caricare file nella cartella scelta, fino ai limiti impostati. Ciò che arriva può contenere virus: non apra nulla che non si aspettava, soprattutto ciò che è segnato come eseguibile.',

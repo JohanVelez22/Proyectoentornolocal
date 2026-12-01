@@ -10,7 +10,7 @@ La pestaña **Servicios → Versiones** permite instalar, actualizar, desinstala
 
 1. Abra **Servicios** en la barra lateral y seleccione la pestaña **Versiones**.
 2. En el desplegable **Servicio**, elija el programa o lenguaje que quiere gestionar (por ejemplo, `PHP`, `PostgreSQL` o `Node.js`).
-3. Filtre por versión principal con el selector **Versión** si la lista es larga, o marque **Mostrar todas** para incluir versiones *Preview* y versiones **Sin soporte** (fin de vida).
+3. Filtre por versión principal con el selector **Versión** si la lista es larga. Por omisión solo se ven las versiones con soporte. El interruptor **Mostrar versiones antiguas** añade las ramas **Sin soporte** (fin de vida), marcadas con esa etiqueta en rojo y con un aviso: ya no reciben parches de seguridad, así que úselas solo para probar o mantener un proyecto que las necesite, nunca en algo expuesto. Las versiones de prueba (*Preview*) no se muestran con este interruptor. WolfCore Dev recuerda su elección para la próxima vez.
 4. En la cabecera verá el origen de la lista:
    - **En línea:** recién leída de las fuentes oficiales.
    - **Caché de hace X h:** guardada localmente hasta 6 horas.

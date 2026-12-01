@@ -247,7 +247,8 @@ export const useVersiones = defineStore('versiones', () => {
     try {
       const t = await api().catalogo.versiones(s, {
         ...(rama.value ? { rama: rama.value } : {}),
-        ...(todas.value ? { todas: true } : {}),
+        // «Mostrar versiones antiguas»: las ramas sin soporte, nunca las previews (G5a).
+        ...(todas.value ? { sinSoporte: true } : {}),
         ...(o.refrescar ? { refrescar: true } : {}),
       });
       if (s !== servicio.value) return; // se cambió de servicio mientras llegaba

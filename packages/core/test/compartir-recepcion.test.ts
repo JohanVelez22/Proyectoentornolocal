@@ -16,6 +16,8 @@ import { crearDetectorSensible } from '../src/herramientas/archivoSensible';
 import { topesRecepcion } from '../src/compartir/compartir';
 import { esEjecutable, nombreSubida, variante } from '../src/compartir/recepcion';
 import { ServidorCompartir } from '../src/compartir/servidor';
+import { CONTENIDO_ZONA, marcarZonaInternet } from '../src/plataforma/marcaOrigen';
+import { sistemaActual } from '../src/plataforma/sistema';
 import { esErrorWolf } from '../src/errores';
 
 /** Todo en 127.0.0.1 y en una carpeta temporal: nada sale a la red. */
@@ -309,4 +311,60 @@ describe('servidor de recepción', () => {
     expect(r.cuerpo).toBe('');
     expect(existsSync(path.join(destino, 'a.txt'))).toBe(false);
   });
+});
+
+describe('marca de «llegado de internet» (Mark-of-the-Web)', () => {
+  it('la plataforma falsa recibe la ruta final dentro del destino; si falla, el archivo se conserva', async () => {
+    const marcadas: string[] = [];
+    let falla = false;
+    const anotados: { nombre: string; marca: string }[] = [];
+    const s = await ServidorCompartir.iniciar({
+      raiz: destino,
+      tipo: 'carpeta',
+      token: TOKEN,
+      detector: crearDetectorSensible([]),
+      alAcceso: () => undefined,
+      recepcion: {
+        maxArchivo: 100,
+        maxTotal: 1000,
+        alRecibido: (r) => anotados.push(r),
+        alTope: () => undefined,
+        marcar: async (ruta) => {
+          if (falla) throw new Error('sin flujos alternativos');
+          marcadas.push(ruta);
+          return true;
+        },
+      },
+    });
+    servidores.push(s);
+    expect((await subir(s.puerto, 'a.txt', 'A')).codigo).toBe(201);
+    falla = true;
+    expect((await subir(s.puerto, 'b.txt', 'B')).codigo).toBe(201);
+    expect(marcadas).toEqual([path.join(destino, 'a.txt')]);
+    expect(anotados.map((a) => [a.nombre, a.marca])).toEqual([
+      ['a.txt', 'si'],
+      ['b.txt', 'fallo'],
+    ]);
+    expect(readFileSync(path.join(destino, 'b.txt'), 'utf8')).toBe('B');
+  });
+
+  it('fuera de Windows no hace nada', async () => {
+    const f = path.join(destino, 'ya-estaba.txt');
+    expect(await marcarZonaInternet(f, 'linux')).toBe(false);
+    expect(readdirSync(destino)).toEqual(['ya-estaba.txt']);
+  });
+
+  it.runIf(sistemaActual() === 'win32')(
+    'en Windows escribe Zone.Identifier con ZoneId=3 y nada más',
+    async () => {
+      const f = path.join(destino, 'ya-estaba.txt');
+      expect(await marcarZonaInternet(f)).toBe(true);
+      const ads = readFileSync(`${f}:Zone.Identifier`, 'utf8');
+      expect(ads).toBe(CONTENIDO_ZONA);
+      expect(ads).toContain('ZoneId=3');
+      expect(ads).not.toMatch(/HostUrl|ReferrerUrl/);
+      // El contenido del archivo no cambia.
+      expect(readFileSync(f, 'utf8')).toBe('ORIGINAL');
+    },
+  );
 });

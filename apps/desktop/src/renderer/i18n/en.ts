@@ -6103,6 +6103,14 @@ export const en: Textos = {
       duracion: 'Stop sharing in',
       duraciones: { m15: '15 minutes', h1: '1 hour', h4: '4 hours', h24: '24 hours', d7: '7 days' },
       recibir: {
+        resumen: 'Publish a folder or file with a temporary link, or receive files from others',
+        explicacion:
+          'With “Receive files” the link opens an upload page instead: anyone who has it can send files to the folder you choose, up to the limits you set. Names are sanitized, nothing is overwritten, every file is marked as coming from the internet (Windows treats it as cautiously as a download) and executable types are flagged. Receiving also expires and closes when you quit WolfCore Dev.',
+        duracion: 'Stop receiving in',
+        dejar: 'Stop receiving',
+        cierreAyuda:
+          'It closes by itself when it expires or the total limit fills up. If there is space left but the next file does not fit, it stays open until it expires or you close it.',
+        sinMarca: 'No internet mark',
         activar: 'Receive files instead of sharing',
         aviso:
           'Anyone with the link will be able to upload files to the folder you choose, up to the limits you set. What arrives may carry malware: do not open anything you did not expect, especially files marked as executable.',

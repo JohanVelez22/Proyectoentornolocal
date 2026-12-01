@@ -6321,6 +6321,15 @@ export const fr: Textos = {
         d7: '7 jours',
       },
       recibir: {
+        resumen:
+          'Publie un dossier ou un fichier avec un lien temporaire, ou reçoit des fichiers d’autres personnes',
+        explicacion:
+          'Avec « Recevoir des fichiers », le lien ouvre une page de dépôt : toute personne qui l’a peut vous envoyer des fichiers dans le dossier choisi, dans les limites fixées. Les noms sont assainis, rien n’est écrasé, chaque fichier est marqué comme provenant d’internet (Windows le traite avec la prudence d’un téléchargement) et les types exécutables sont signalés. La réception expire aussi et se ferme quand vous quittez WolfCore Dev.',
+        duracion: 'Arrêter la réception dans',
+        dejar: 'Arrêter la réception',
+        cierreAyuda:
+          'Elle se ferme d’elle-même à l’expiration ou quand la limite totale est atteinte. S’il reste de la place mais que le fichier suivant ne tient pas, elle reste ouverte jusqu’à l’expiration ou jusqu’à ce que vous la fermiez.',
+        sinMarca: 'Sans marque internet',
         activar: 'Recevoir des fichiers au lieu de partager',
         aviso:
           'Toute personne disposant du lien pourra déposer des fichiers dans le dossier choisi, dans les limites que vous fixez. Ce qui arrive peut contenir des virus : n’ouvrez rien d’inattendu, surtout ce qui est marqué comme exécutable.',

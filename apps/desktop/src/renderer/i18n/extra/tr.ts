@@ -2745,6 +2745,14 @@ export const trExtra: TextosParciales = {
       duracion: 'Paylaşımı durdur',
       duraciones: { m15: '15 dakika', h1: '1 saat', h4: '4 saat', h24: '24 saat', d7: '7 gün' },
       recibir: {
+        resumen: 'Geçici bağlantıyla bir klasör veya dosya yayımlar ya da başkalarından dosya alır',
+        explicacion:
+          '“Dosya al” ile bağlantı bunun yerine bir yükleme sayfası açar: bağlantıya sahip olan herkes, belirlediğiniz sınırlar dahilinde seçtiğiniz klasöre dosya gönderebilir. Adlar temizlenir, hiçbir şeyin üzerine yazılmaz, her dosya internetten gelmiş olarak işaretlenir (Windows onu bir indirme kadar dikkatli ele alır) ve yürütülebilir türler belirtilir. Alım da sona erer ve WolfCore Dev kapatılınca kapanır.',
+        duracion: 'Almayı durdurma süresi',
+        dejar: 'Almayı durdur',
+        cierreAyuda:
+          'Süresi dolunca veya toplam sınır dolunca kendiliğinden kapanır. Yer kalmışsa ama sonraki dosya sığmıyorsa, süresi dolana veya siz kapatana kadar açık kalır.',
+        sinMarca: 'İnternet işareti yok',
         activar: 'Paylaşmak yerine dosya al',
         aviso:
           'Bağlantıya sahip herkes, belirlediğiniz sınırlar dahilinde seçtiğiniz klasöre dosya yükleyebilir. Gelenler virüs içerebilir: beklemediğiniz hiçbir şeyi, özellikle yürütülebilir olarak işaretlenenleri açmayın.',

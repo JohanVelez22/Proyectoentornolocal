@@ -6153,6 +6153,15 @@ export const pt: Textos = {
       duracion: 'Deixar de compartilhar em',
       duraciones: { m15: '15 minutos', h1: '1 hora', h4: '4 horas', h24: '24 horas', d7: '7 dias' },
       recibir: {
+        resumen:
+          'Publica uma pasta ou arquivo com link temporário, ou recebe arquivos de outras pessoas',
+        explicacion:
+          'Com «Receber arquivos», o link abre uma página de envio: quem o tiver pode enviar arquivos para a pasta que você escolher, até os limites definidos. Os nomes são saneados, nada é sobrescrito, cada arquivo fica marcado como vindo da internet (o Windows o trata com a cautela de um download) e os tipos executáveis são sinalizados. O recebimento também expira e se fecha ao sair do WolfCore Dev.',
+        duracion: 'Parar de receber em',
+        dejar: 'Parar de receber',
+        cierreAyuda:
+          'Fecha sozinho ao expirar ou ao encher o limite total. Se houver espaço mas o próximo arquivo não couber, continua aberto até expirar ou até você fechá-lo.',
+        sinMarca: 'Sem marca de internet',
         activar: 'Receber arquivos em vez de compartilhar',
         aviso:
           'Quem tiver o link poderá enviar arquivos para a pasta que escolher, até os limites que definir. O que chegar pode trazer vírus: não abra nada que não esperava, principalmente o que estiver marcado como executável.',

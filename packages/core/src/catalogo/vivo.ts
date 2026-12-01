@@ -280,6 +280,8 @@ export interface FiltroVersiones {
   rama?: string;
   /** Muestra también previews y ramas sin soporte. */
   todas?: boolean;
+  /** Muestra también las ramas sin soporte, pero NO las previews (G5a: «versiones antiguas»). */
+  sinSoporte?: boolean;
   /** Ignora la caché vigente y consulta la fuente. */
   refrescar?: boolean;
 }
@@ -477,7 +479,11 @@ export class CatalogoVivo {
     const base = await this.indice(servicio, o.refrescar === true);
     const versiones = base.versiones
       .filter((v) => o.rama === undefined || v.rama === o.rama)
-      .filter((v) => o.todas === true || (v.soporte !== 'preview' && v.soporte !== 'fin'))
+      .filter(
+        (v) =>
+          o.todas === true ||
+          (v.soporte !== 'preview' && (o.sinSoporte === true || v.soporte !== 'fin')),
+      )
       .sort((a, b) => compararVersionesDesc(a.version, b.version));
     return { ...base, versiones };
   }

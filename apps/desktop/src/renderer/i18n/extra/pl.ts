@@ -2816,6 +2816,14 @@ export const plExtra: TextosParciales = {
         d7: '7 dni',
       },
       recibir: {
+        resumen: 'Publikuje folder lub plik z tymczasowym linkiem albo odbiera pliki od innych',
+        explicacion:
+          'W trybie „Odbieraj pliki” link otwiera stronę przesyłania: każdy, kto go ma, może przesłać pliki do wybranego folderu w ustalonych limitach. Nazwy są oczyszczane, nic nie jest nadpisywane, każdy plik jest oznaczany jako pochodzący z internetu (Windows traktuje go ostrożnie jak pobrany) i typy wykonywalne są wyróżniane. Odbieranie również wygasa i kończy się po zamknięciu WolfCore Dev.',
+        duracion: 'Zakończ odbieranie za',
+        dejar: 'Zakończ odbieranie',
+        cierreAyuda:
+          'Zamyka się samo po wygaśnięciu lub po zapełnieniu limitu łącznego. Jeśli zostało miejsce, ale kolejny plik się nie mieści, pozostaje otwarte do wygaśnięcia lub do ręcznego zamknięcia.',
+        sinMarca: 'Bez znacznika internetu',
         activar: 'Odbieraj pliki zamiast udostępniać',
         aviso:
           'Każdy, kto ma link, będzie mógł przesyłać pliki do wybranego folderu w ustalonych limitach. To, co przyjdzie, może zawierać wirusy: nie należy otwierać niczego niespodziewanego, zwłaszcza plików oznaczonych jako wykonywalne.',

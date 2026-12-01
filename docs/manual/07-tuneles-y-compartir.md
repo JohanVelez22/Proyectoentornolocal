@@ -66,9 +66,11 @@ Si compartió un sitio por red local con **Usar HTTPS** y quiere evitar el aviso
 Para publicar algo que no es un sitio (por ejemplo, un PDF o una carpeta de capturas) no hace falta crear un proyecto:
 
 1. Abra **Túneles** y pulse el enlace **Compartir carpeta o archivo…** (o abra directamente **Herramientas → Red → Compartir carpeta o archivo**; también hay un acceso con ese nombre en la tarjeta del servicio FTP de **Servicios**, porque el FTP nunca se comparte por túnel).
-2. Elija la carpeta o el archivo, cuánto tiempo debe durar (**15 minutos**, **1 hora** o **4 horas**) y el túnel (**Cloudflare (rápido, sin cuenta)** o **ngrok (con su token)**).
+2. Elija la carpeta o el archivo, cuánto tiempo debe durar (**15 minutos**, **1 hora**, **24 horas** —por omisión— o **7 días**) y el túnel (**Cloudflare (rápido, sin cuenta)** o **ngrok (con su token)**).
 3. Pulse **Compartir…**, lea la confirmación **Compartir en internet** (muestra la ruta exacta) y confirme.
-4. Copie el **Enlace público** o muestre su **Código QR**. El enlace lleva un código secreto, es de solo lectura y se cierra solo al vencer el plazo. Pulse **Dejar de compartir** para cerrarlo antes.
+4. Copie el **Enlace público** o muestre su **Código QR** (se genera en su equipo; no se envía a ningún servicio). El enlace lleva un código secreto, es de solo lectura y se cierra solo al vencer el plazo: pasada la hora, responde «410 Gone» sin mostrar nada. Pulse **Dejar de compartir** para cerrarlo antes.
+
+Con **Recibir archivos en vez de compartir** (apagado por omisión), el mismo enlace abre en cambio una página para que otros le **envíen** archivos a una carpeta que usted elige, con topes por archivo y en total. Cada archivo recibido queda marcado como llegado de internet y los ejecutables se señalan; las precauciones están en [10 · Herramientas](10-herramientas.md).
 
 El detalle de lo que se rechaza por seguridad y del registro de **Accesos** está en [10 · Herramientas](10-herramientas.md).
 

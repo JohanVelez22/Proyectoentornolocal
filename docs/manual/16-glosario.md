@@ -20,7 +20,7 @@ Este glosario explica en palabras sencillas los términos técnicos que aparecen
 - **Diff:** comparación línea por línea entre el contenido anterior y el nuevo de un archivo (por ejemplo en `php.ini`, `.env` o la herramienta **Comparar**).
 - **Doctor:** herramienta de diagnóstico integrada en WolfCore Dev que revisa puertos, `hosts`, certificados, PATH, Visual C++, cortafuegos y servicios, ofreciendo reparaciones guiadas que nunca se aplican sin su confirmación.
 - **Dominio `.test`:** dominio reservado oficialmente para desarrollo local (por ejemplo `mi-tienda.test`), que nunca choca con dominios reales de internet.
-- **Enlace temporal:** enlace público de solo lectura creado con **Compartir carpeta o archivo**, que lleva un código secreto y vence en 15 minutos, 1 hora o 4 horas.
+- **Enlace temporal:** enlace público de solo lectura creado con **Compartir carpeta o archivo**, que lleva un código secreto y vence en 15 minutos, 1 hora, 24 horas o 7 días.
 - **Esquema (visor):** vista de solo lectura de las tablas, columnas, índices y relaciones de una base, sin leer ninguna fila de datos. Se abre con **Ver esquema** en **Bases de datos**.
 - **Externo (servicio):** motor (por ejemplo, un MySQL o un Nginx) que corre por fuera de WolfCore Dev y lo administra otro programa. **Servicios** lo muestra en la franja **Detectados en su equipo**, solo para consulta.
 - **Huella (SHA-256 / SHA-512) y firma PGP:** códigos criptográficos que verifican que un archivo descargado coincide exactamente con el original publicado por su fabricante.

@@ -310,13 +310,14 @@ export function servicioDelCatalogo(v: unknown): ServicioInstalable {
 export function filtroVersiones(v: unknown): {
   rama?: string;
   todas?: boolean;
+  sinSoporte?: boolean;
   refrescar?: boolean;
 } {
   if (v === undefined || v === null) return {};
   const o = objetoPlano<Record<string, unknown>>(v, 'filtro');
-  const salida: { rama?: string; todas?: boolean; refrescar?: boolean } = {};
+  const salida: { rama?: string; todas?: boolean; sinSoporte?: boolean; refrescar?: boolean } = {};
   for (const k of Object.keys(o)) {
-    if (k !== 'rama' && k !== 'todas' && k !== 'refrescar') {
+    if (k !== 'rama' && k !== 'todas' && k !== 'sinSoporte' && k !== 'refrescar') {
       throw new Error('Argumento no válido: filtro');
     }
   }
@@ -326,7 +327,7 @@ export function filtroVersiones(v: unknown): {
     }
     salida.rama = o['rama'];
   }
-  for (const k of ['todas', 'refrescar'] as const) {
+  for (const k of ['todas', 'sinSoporte', 'refrescar'] as const) {
     if (o[k] === undefined) continue;
     if (typeof o[k] !== 'boolean') throw new Error(`Argumento no válido: ${k}`);
     salida[k] = o[k];

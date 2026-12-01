@@ -279,8 +279,9 @@ const recientes = computed(() => [...accesos.value].reverse());
 <template>
   <div class="herr compartir">
     <!-- Lo que se explica una vez va plegado (F33): a la vista, solo el aviso de seguridad y los botones. -->
-    <AvisoPlegable :titulo="t.explicacionResumen">
+    <AvisoPlegable :titulo="tr.resumen">
       <p class="parrafo">{{ t.explicacion }}</p>
+      <p class="parrafo" data-testid="compartir-explicacion-recibir">{{ tr.explicacion }}</p>
       <p class="parrafo">{{ t.grandes }} {{ t.instaladores }}</p>
       <p class="parrafo" data-testid="compartir-navegador">{{ t.navegadorBloquea }}</p>
     </AvisoPlegable>
@@ -368,10 +369,10 @@ const recientes = computed(() => [...accesos.value].reverse());
             </label>
           </div>
           <p v-if="!topesValidos" class="herr-tenue mal-texto">{{ tr.topeInvalido }}</p>
-          <p class="herr-tenue">{{ tr.topesAyuda }}</p>
+          <p class="herr-tenue">{{ tr.topesAyuda }} {{ tr.cierreAyuda }}</p>
         </template>
 
-        <div class="herr-etiqueta">{{ t.duracion }}</div>
+        <div class="herr-etiqueta">{{ recibir ? tr.duracion : t.duracion }}</div>
         <NRadioGroup v-model:value="duracion" name="compartir-duracion">
           <NRadioButton v-for="d in DURACIONES" :key="d" :value="d">{{
             t.duraciones[CLAVES_DURACION[d]]
@@ -452,6 +453,14 @@ const recientes = computed(() => [...accesos.value].reverse());
                   class="etiqueta"
                   :title="tr.ejecutableAyuda"
                   >{{ tr.ejecutable }}</NTag
+                >
+                <NTag
+                  v-if="a.marca === 'fallo'"
+                  size="small"
+                  :bordered="false"
+                  class="etiqueta"
+                  data-testid="compartir-sin-marca"
+                  >{{ tr.sinMarca }}</NTag
                 >
               </td>
               <td class="num">{{ tamanoLegible(a.bytes) }}</td>
@@ -542,7 +551,7 @@ const recientes = computed(() => [...accesos.value].reverse());
                 <template #icon
                   ><NIcon><Stop /></NIcon
                 ></template>
-                {{ t.dejar }}
+                {{ recibiendo ? tr.dejar : t.dejar }}
               </NButton>
             </div>
           </div>
@@ -574,6 +583,14 @@ const recientes = computed(() => [...accesos.value].reverse());
                   class="etiqueta"
                   :title="tr.ejecutableAyuda"
                   >{{ tr.ejecutable }}</NTag
+                >
+                <NTag
+                  v-if="a.marca === 'fallo'"
+                  size="small"
+                  :bordered="false"
+                  class="etiqueta"
+                  data-testid="compartir-sin-marca"
+                  >{{ tr.sinMarca }}</NTag
                 >
               </td>
               <td class="num">{{ tamanoLegible(a.bytes) }}</td>

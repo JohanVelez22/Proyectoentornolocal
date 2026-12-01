@@ -2754,6 +2754,15 @@ export const idExtra: TextosParciales = {
       duracion: 'Hentikan berbagi dalam',
       duraciones: { m15: '15 menit', h1: '1 jam', h4: '4 jam', h24: '24 jam', d7: '7 hari' },
       recibir: {
+        resumen:
+          'Menerbitkan folder atau file dengan tautan sementara, atau menerima file dari orang lain',
+        explicacion:
+          'Dengan “Terima file”, tautan membuka halaman unggah: siapa pun yang memilikinya dapat mengirim file ke folder yang Anda pilih, hingga batas yang Anda tetapkan. Nama dibersihkan, tidak ada yang ditimpa, setiap file ditandai berasal dari internet (Windows memperlakukannya sehati-hati unduhan) dan jenis yang dapat dieksekusi ditandai. Penerimaan juga kedaluwarsa dan ditutup saat Anda keluar dari WolfCore Dev.',
+        duracion: 'Berhenti menerima dalam',
+        dejar: 'Berhenti menerima',
+        cierreAyuda:
+          'Ditutup otomatis saat kedaluwarsa atau saat batas total penuh. Jika masih ada ruang tetapi file berikutnya tidak muat, tetap terbuka hingga kedaluwarsa atau Anda menutupnya.',
+        sinMarca: 'Tanpa tanda internet',
         activar: 'Terima file alih-alih membagikan',
         aviso:
           'Siapa pun yang memiliki tautan dapat mengunggah file ke folder yang Anda pilih, hingga batas yang Anda tetapkan. Yang masuk bisa membawa virus: jangan buka apa pun yang tidak Anda harapkan, terutama yang ditandai dapat dieksekusi.',

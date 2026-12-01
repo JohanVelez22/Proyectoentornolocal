@@ -6150,6 +6150,14 @@ export const es = {
       duracion: 'Dejar de compartir en',
       duraciones: { m15: '15 minutos', h1: '1 hora', h4: '4 horas', h24: '24 horas', d7: '7 días' },
       recibir: {
+        resumen: 'Publica una carpeta o archivo con enlace temporal, o recibe archivos de otros',
+        explicacion:
+          'Con «Recibir archivos» el enlace abre en cambio una página de subida: quien lo tenga puede enviarle archivos a la carpeta que usted elija, hasta los topes que fije. Los nombres se sanean, nada se sobrescribe, cada archivo queda marcado como llegado de internet (Windows lo trata con la cautela de una descarga) y los tipos ejecutables se señalan. La recepción también vence y se cierra al salir de WolfCore Dev.',
+        duracion: 'Dejar de recibir en',
+        dejar: 'Dejar de recibir',
+        cierreAyuda:
+          'Se cierra sola al vencer o al llenarse el tope total. Si queda espacio pero el siguiente archivo no cabe, sigue abierta hasta que venza o usted la cierre.',
+        sinMarca: 'Sin marca de internet',
         activar: 'Recibir archivos en vez de compartir',
         aviso:
           'Quien tenga el enlace podrá subir archivos a la carpeta que elija, hasta los topes que fije. Lo que llegue puede traer virus: no abra nada que no esperaba, y menos lo marcado como ejecutable.',

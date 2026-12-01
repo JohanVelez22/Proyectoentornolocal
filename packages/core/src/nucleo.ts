@@ -559,6 +559,7 @@ import { ejecutarUsoDiscoEnProceso, type EjecutorUsoDisco } from './herramientas
 import { UsoDisco } from './herramientas/usoDiscoServicio';
 import { MiRed, type DepsMiRed } from './miRed/servicio';
 import { Compartir } from './compartir/compartir';
+import { marcarZonaInternet } from './plataforma/marcaOrigen';
 import { InspectorHttp } from './inspector/inspector';
 import { emitirCertificadoLibre } from './herramientas/certificadosLibres';
 import { entornoSistema, PLAZO_VERSION_MS, type EntornoSistema } from './herramientas/entorno';
@@ -5649,6 +5650,7 @@ export class Nucleo {
       sitios: () => this.sitios.listar(),
       alEstado: (e) => this.eventos.emit('compartir:estado', e),
       alAcceso: (a) => this.eventos.emit('compartir:acceso', a),
+      marcarRecibido: (ruta) => marcarZonaInternet(ruta),
     }));
   }
 
