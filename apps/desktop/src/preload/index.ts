@@ -420,6 +420,19 @@ const api: ApiEntorno = {
       invocar('contenedores.accion', motor, id, accion, confirmacion),
     seguir: (motor, id) => invocar('contenedores.seguir', motor, id),
     dejar: (motor, id) => invocar('contenedores.dejar', motor, id),
+    imagenes: (motor) => invocar('contenedores.imagenes', motor),
+    volumenes: (motor) => invocar('contenedores.volumenes', motor),
+    uso: (motor) => invocar('contenedores.uso', motor),
+    eliminar: (motor, id, confirmacion) =>
+      invocar('contenedores.eliminar', motor, id, confirmacion),
+    quitarImagen: (motor, imagen, confirmacion) =>
+      invocar('contenedores.quitarImagen', motor, imagen, confirmacion),
+    composeProyectos: () => invocar('contenedores.composeProyectos'),
+    composeEstado: (motor, proyecto) => invocar('contenedores.composeEstado', motor, proyecto),
+    composeAccion: (motor, proyecto, accion, confirmacion) =>
+      invocar('contenedores.composeAccion', motor, proyecto, accion, confirmacion),
+    composeSeguir: (motor, proyecto) => invocar('contenedores.composeSeguir', motor, proyecto),
+    composeDejar: (motor, proyecto) => invocar('contenedores.composeDejar', motor, proyecto),
   },
   avisos: {
     lista: () => invocar('avisos.lista'),

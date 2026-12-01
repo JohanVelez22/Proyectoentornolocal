@@ -8,8 +8,12 @@ import {
   LaboratorioGit,
   NOMBRE_LABORATORIO,
   ACCIONES_CONTENEDOR,
+  ACCIONES_COMPOSE,
+  esIdImagen,
   esMotorContenedores,
+  esReferenciaImagen,
   validarIdContenedor,
+  type AccionCompose,
   type AccionContenedor,
   type MotorContenedores,
   datosPermitidos,
@@ -499,9 +503,15 @@ export class SeguimientosContenedores {
     return typeof emisor === 'object' && emisor !== null ? emisor : this.anonimo;
   }
 
-  async seguir(n: NucleoIpc, emisor: unknown, motor: MotorContenedores, id: string): Promise<void> {
+  async seguir(
+    n: NucleoIpc,
+    emisor: unknown,
+    motor: MotorContenedores,
+    id: string,
+    compose = false,
+  ): Promise<void> {
     const clave = this.clave(emisor);
-    const k = `${motor}:${id}`;
+    const k = `${motor}:${compose ? 'compose:' : ''}${id}`;
     let mapa = this.porEmisor.get(clave);
     if (mapa?.has(k)) return;
     if (!mapa) {
@@ -512,7 +522,9 @@ export class SeguimientosContenedores {
         once.call(emisor, 'destroyed', () => this.dejarEmisor(clave));
       }
     }
-    const dejar = n.contenedores.seguirLogs(motor, id);
+    const dejar = compose
+      ? n.contenedores.seguirLogsCompose(motor, id)
+      : n.contenedores.seguirLogs(motor, id);
     mapa.set(k, dejar);
     try {
       await dejar;
@@ -526,9 +538,9 @@ export class SeguimientosContenedores {
     void p.then((f) => f()).catch(() => undefined);
   }
 
-  dejar(emisor: unknown, motor: MotorContenedores, id: string): void {
+  dejar(emisor: unknown, motor: MotorContenedores, id: string, compose = false): void {
     const mapa = this.porEmisor.get(this.clave(emisor));
-    const k = `${motor}:${id}`;
+    const k = `${motor}:${compose ? 'compose:' : ''}${id}`;
     const p = mapa?.get(k);
     if (!mapa || !p) return;
     mapa.delete(k);
@@ -574,6 +586,35 @@ function confirmacionContenedor(a: AccionContenedor, v: unknown): void {
   if (a !== 'iniciar' && v !== true) {
     throw new ErrorWolf('contenedores.sin_confirmar', 'Falta confirmar la acción.');
   }
+}
+
+/** Borrar un contenedor, quitar una imagen y compose exigen `confirmacion === true` (solo la pasa el diálogo). */
+function exigirConfirmacionContenedor(v: unknown): true {
+  if (v !== true) throw new ErrorWolf('contenedores.sin_confirmar', 'Falta confirmar la acción.');
+  return true;
+}
+
+/** Referencia o id de imagen estrictos (nunca una opción ni texto libre). */
+function objetivoImagen(v: unknown): string {
+  if (typeof v !== 'string' || !(esReferenciaImagen(v) || esIdImagen(v))) {
+    throw new Error('Argumento no válido: imagen');
+  }
+  return v;
+}
+
+const RE_PROYECTO_COMPOSE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/;
+function proyectoCompose(v: unknown): string {
+  if (typeof v !== 'string' || !RE_PROYECTO_COMPOSE.test(v)) {
+    throw new Error('Argumento no válido: proyecto');
+  }
+  return v;
+}
+
+function accionCompose(v: unknown): AccionCompose {
+  if (typeof v !== 'string' || !(ACCIONES_COMPOSE as readonly string[]).includes(v)) {
+    throw new Error('Argumento no válido: accion');
+  }
+  return v as AccionCompose;
 }
 
 /** Lo que la ventana principal usa de la captura (`ServicioCaptura`, D35). */
@@ -3149,6 +3190,32 @@ const TABLA: Record<RutaIpc, Manejador> = {
     s.contenedores.seguir(n, s.emisor, motorContenedores(motor), validarIdContenedor(id)),
   'contenedores.dejar': (_n, s, motor, id) =>
     s.contenedores.dejar(s.emisor, motorContenedores(motor), validarIdContenedor(id)),
+  'contenedores.imagenes': (n, _s, motor) => n.contenedores.imagenes(motorContenedores(motor)),
+  'contenedores.volumenes': (n, _s, motor) => n.contenedores.volumenes(motorContenedores(motor)),
+  'contenedores.uso': (n, _s, motor) => n.contenedores.uso(motorContenedores(motor)),
+  'contenedores.eliminar': async (n, _s, motor, id, confirmacion) => {
+    const m = motorContenedores(motor);
+    const i = validarIdContenedor(id);
+    await n.contenedores.eliminar(m, i, exigirConfirmacionContenedor(confirmacion));
+  },
+  'contenedores.quitarImagen': async (n, _s, motor, imagen, confirmacion) => {
+    const m = motorContenedores(motor);
+    const i = objetivoImagen(imagen);
+    await n.contenedores.quitarImagen(m, i, exigirConfirmacionContenedor(confirmacion));
+  },
+  'contenedores.composeProyectos': (n) => n.contenedores.proyectosCompose(),
+  'contenedores.composeEstado': (n, _s, motor, proyecto) =>
+    n.contenedores.estadoCompose(motorContenedores(motor), proyectoCompose(proyecto)),
+  'contenedores.composeAccion': async (n, _s, motor, proyecto, accion, confirmacion) => {
+    const m = motorContenedores(motor);
+    const p = proyectoCompose(proyecto);
+    const a = accionCompose(accion);
+    await n.contenedores.accionCompose(m, p, a, exigirConfirmacionContenedor(confirmacion));
+  },
+  'contenedores.composeSeguir': (n, s, motor, proyecto) =>
+    s.contenedores.seguir(n, s.emisor, motorContenedores(motor), proyectoCompose(proyecto), true),
+  'contenedores.composeDejar': (_n, s, motor, proyecto) =>
+    s.contenedores.dejar(s.emisor, motorContenedores(motor), proyectoCompose(proyecto), true),
 
   'avisos.lista': (n) => n.avisos.lista(),
   // Sin ids marca todos; con ids, solo esos (lista acotada de ids cortos).

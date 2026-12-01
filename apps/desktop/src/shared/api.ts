@@ -1,4 +1,5 @@
 import type {
+  AccionCompose,
   AccionContenedor,
   EntradaRegistroTelegram,
   EstadoTelegram,
@@ -13,9 +14,15 @@ import type {
   PeticionHttp,
   RespuestaHttp,
   Contenedor,
+  EstadoCompose,
   EstadoMotor,
+  Imagen,
   LineasContenedor,
   MotorContenedores,
+  ProyectoCompose,
+  ServicioCompose,
+  UsoContenedor,
+  Volumen,
   Dump,
   EstadoReceptor,
   ErrorAgrupado,
@@ -411,11 +418,18 @@ export type {
   ResultadoVelocidad,
   ProgresoEscaneoRed,
   ProgresoVelocidad,
+  AccionCompose,
   AccionContenedor,
   Contenedor,
+  EstadoCompose,
   EstadoMotor,
+  Imagen,
   LineasContenedor,
   MotorContenedores,
+  ProyectoCompose,
+  ServicioCompose,
+  UsoContenedor,
+  Volumen,
   Dump,
   EstadoReceptor,
   ErrorAgrupado,
@@ -2702,6 +2716,29 @@ export interface ApiEntorno {
     /** Empieza a recibir `contenedor:lineas` (logs -f --tail 500) hasta `dejar`. */
     seguir(motor: MotorContenedores, id: string): Promise<void>;
     dejar(motor: MotorContenedores, id: string): Promise<void>;
+    /** Imágenes del motor; `enUso` marca las que algún contenedor referencia. */
+    imagenes(motor: MotorContenedores): Promise<Imagen[]>;
+    /** Volúmenes (solo lista: no hay forma de borrarlos desde aquí). */
+    volumenes(motor: MotorContenedores): Promise<Volumen[]>;
+    /** CPU y memoria de los contenedores en marcha (una muestra; tarda un par de segundos). */
+    uso(motor: MotorContenedores): Promise<UsoContenedor[]>;
+    /** Borra un contenedor DETENIDO; exige `confirmacion: true` (solo la pasa el diálogo). */
+    eliminar(motor: MotorContenedores, id: string, confirmacion: true): Promise<void>;
+    /** Quita una imagen sin uso (nunca con --force); exige `confirmacion: true`. */
+    quitarImagen(motor: MotorContenedores, imagen: string, confirmacion: true): Promise<void>;
+    /** Proyectos de WolfCore con compose.yaml o docker-compose.yml en su carpeta. */
+    composeProyectos(): Promise<ProyectoCompose[]>;
+    composeEstado(motor: MotorContenedores, proyecto: string): Promise<EstadoCompose>;
+    /** `up -d` o `down` (sin -v); exige `confirmacion: true`. */
+    composeAccion(
+      motor: MotorContenedores,
+      proyecto: string,
+      accion: AccionCompose,
+      confirmacion: true,
+    ): Promise<void>;
+    /** Registros del proyecto (`contenedor:lineas` con `compose: true`) hasta `composeDejar`. */
+    composeSeguir(motor: MotorContenedores, proyecto: string): Promise<void>;
+    composeDejar(motor: MotorContenedores, proyecto: string): Promise<void>;
   };
   avisos: {
     /** Historial (hasta 200, los más nuevos primero). */
@@ -3328,6 +3365,16 @@ export const RUTAS_IPC = [
   'contenedores.accion',
   'contenedores.seguir',
   'contenedores.dejar',
+  'contenedores.imagenes',
+  'contenedores.volumenes',
+  'contenedores.uso',
+  'contenedores.eliminar',
+  'contenedores.quitarImagen',
+  'contenedores.composeProyectos',
+  'contenedores.composeEstado',
+  'contenedores.composeAccion',
+  'contenedores.composeSeguir',
+  'contenedores.composeDejar',
   'avisos.lista',
   'avisos.marcarLeidos',
   'avisos.limpiar',
