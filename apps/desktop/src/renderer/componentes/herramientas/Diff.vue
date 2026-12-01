@@ -36,6 +36,11 @@ async function cargar(e: Event, lado: 'izq' | 'der'): Promise<void> {
 
 function comparar(): void {
   error.value = null;
+  if (izquierda.value === '' && derecha.value === '') {
+    resultado.value = null;
+    error.value = t.vacio;
+    return;
+  }
   // Lo pegado tiene el mismo tope que un archivo: el diff es O(N·D) y la tabla, pesada.
   if (
     tamanoTexto(izquierda.value) > MAX_TEXTO_DIFF ||
@@ -69,6 +74,7 @@ function comparar(): void {
           v-if="lado === 'izq'"
           v-model:value="izquierda"
           type="textarea"
+          :input-props="{ 'aria-label': t.original }"
           class="herr-mono"
           :autosize="{ minRows: 8, maxRows: 14 }"
         />
@@ -76,6 +82,7 @@ function comparar(): void {
           v-else
           v-model:value="derecha"
           type="textarea"
+          :input-props="{ 'aria-label': t.modificado }"
           class="herr-mono"
           :autosize="{ minRows: 8, maxRows: 14 }"
         />

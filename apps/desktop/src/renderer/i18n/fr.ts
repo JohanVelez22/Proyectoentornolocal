@@ -4627,7 +4627,7 @@ export const fr: Textos = {
       avisoCredenciales:
         'L’URL contient un identifiant ou un mot de passe. Ne la partagez pas et ne la laissez pas visible : quiconque la voit peut les utiliser.',
       avisoHomografo:
-        'Le nom mélange des alphabets ({etiquetas}) : il pourrait s’agir d’un homographe imitant un autre site.',
+        'Le nom mélange des alphabets ou utilise des lettres qui imitent les lettres latines ({etiquetas}) : ce pourrait être un homographe imitant un autre site.',
       avisoRastreo: 'Cela ressemble à un lien de suivi : {claves}.',
       avisoEsquema: 'Sans schéma : https:// a été supposé.',
       quitarRastreo: 'Retirer le suivi',
@@ -5612,6 +5612,7 @@ export const fr: Textos = {
       ] as [string, string][],
     },
     diff: {
+      vacio: 'Saisissez ou chargez du texte à comparer.',
       original: 'Original',
       modificado: 'Modifié',
       cargarArchivo: 'Charger un fichier',

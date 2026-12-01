@@ -1388,6 +1388,9 @@ export const ruExtra: TextosParciales = {
     hacerRespaldo: 'Сделать резервную копию',
   },
   herramientas: {
+    diff: {
+      vacio: 'Введите или загрузите текст для сравнения.',
+    },
     analizadorUrl: {
       copiarConClave: 'Копировать (с паролем)',
       copiarSinClave: 'Копировать без пароля',
@@ -1396,7 +1399,7 @@ export const ruExtra: TextosParciales = {
       avisoCredenciales:
         'В URL есть имя пользователя или пароль. Не делитесь ей и не оставляйте на виду: любой, кто её увидит, сможет ими воспользоваться.',
       avisoHomografo:
-        'Имя смешивает алфавиты ({etiquetas}): это может быть омограф, имитирующий другой сайт.',
+        'Имя смешивает алфавиты или использует буквы, похожие на латинские ({etiquetas}): это может быть омограф, выдающий себя за другой сайт.',
       avisoRastreo: 'Похоже на ссылку с отслеживанием: {claves}.',
       avisoEsquema: 'Схемы не было: принято https://.',
       quitarRastreo: 'Убрать отслеживание',

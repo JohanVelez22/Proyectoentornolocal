@@ -4498,7 +4498,7 @@ export const es = {
       avisoCredenciales:
         'La URL trae usuario o contraseña. No la comparta ni la deje en lugares visibles: quien la vea puede usarlas.',
       avisoHomografo:
-        'El nombre mezcla alfabetos ({etiquetas}): podría ser un homógrafo que imita a otro sitio.',
+        'El nombre mezcla alfabetos o usa letras que imitan a las latinas ({etiquetas}): podría ser un homógrafo que imita a otro sitio.',
       avisoRastreo: 'Parece un enlace de rastreo: {claves}.',
       avisoEsquema: 'No traía esquema: se asumió https://.',
       quitarRastreo: 'Quitar rastreo',
@@ -5454,6 +5454,7 @@ export const es = {
       ] as [string, string][],
     },
     diff: {
+      vacio: 'Escriba o cargue algún texto para comparar.',
       original: 'Original',
       modificado: 'Modificado',
       cargarArchivo: 'Cargar archivo',

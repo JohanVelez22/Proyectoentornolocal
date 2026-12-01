@@ -141,7 +141,11 @@ function decodificar(): void {
           :show-icon="false"
           data-testid="aviso-homografo"
           >{{
-            rellenar(t.avisoHomografo, { etiquetas: ok.host.etiquetasMezcladas.join(', ') })
+            rellenar(t.avisoHomografo, {
+              etiquetas: [...ok.host.etiquetasMezcladas, ...ok.host.etiquetasConfundibles].join(
+                ', ',
+              ),
+            })
           }}</NAlert
         >
         <NAlert v-if="aviso('esquemaAsumido')" type="info" :show-icon="false">{{

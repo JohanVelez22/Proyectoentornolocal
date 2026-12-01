@@ -1216,13 +1216,17 @@ export const zhExtra: TextosParciales = {
     hacerRespaldo: '立即备份',
   },
   herramientas: {
+    diff: {
+      vacio: '请输入或加载要比较的文本。',
+    },
     analizadorUrl: {
       copiarConClave: '复制（包含密码）',
       copiarSinClave: '复制（不含密码）',
       avisoSinTls: '使用了未加密的协议（http、ws 或 ftp）：经网络传输的内容可能被读取和篡改。',
       avisoCredenciales:
         '该 URL 含有用户名或密码。请勿分享，也不要放在他人可见之处：看到的人都可以使用它们。',
-      avisoHomografo: '该名称混用了多种文字（{etiquetas}）：可能是仿冒其他网站的同形异义域名。',
+      avisoHomografo:
+        '该名称混用了多种字母表，或使用了形似拉丁字母的字符（{etiquetas}）：可能是冒充其他网站的同形异义域名。',
       avisoRastreo: '这看起来是带跟踪参数的链接：{claves}。',
       avisoEsquema: '没有协议：已按 https:// 处理。',
       quitarRastreo: '移除跟踪参数',

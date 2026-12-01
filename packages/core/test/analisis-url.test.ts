@@ -95,8 +95,44 @@ describe('analizarUrl', () => {
     expect(r.avisos).toContain('homografo');
   });
 
+  it('F40: un nombre entero con letras cirílicas que imitan a las latinas avisa, también si llega en punycode', () => {
+    const cirilico = ok('https://аррӏе.com/');
+    expect(cirilico.avisos).toContain('homografo');
+    expect(cirilico.host.etiquetasConfundibles).toEqual(['аррӏе']);
+    expect(cirilico.host.etiquetasMezcladas).toEqual([]);
+    const punycode = ok('http://xn--80ak6aa92e.com/');
+    expect(punycode.host.unicode).toBe('аррӏе.com');
+    expect(punycode.avisos).toContain('homografo');
+    // El ruso de verdad no imita a nadie: tiene letras sin parecido latino.
+    expect(ok('https://пример.рф/').avisos).not.toContain('homografo');
+    expect(ok('https://ejemplo.com/').host.etiquetasConfundibles).toEqual([]);
+  });
+
+  it('F16: texto que no es una URL se rechaza (frases, palabras sueltas, hosts con blancos)', () => {
+    for (const mala of [
+      'esto no es una url',
+      'hola',
+      'http://hola mundo.com/',
+      'https://ejemplo.com%20malo/',
+      'una frase con.punto',
+    ]) {
+      expect(analizarUrl(mala), mala).toEqual({ ok: false, motivo: 'invalida' });
+    }
+    // Lo que sí es una dirección sigue entrando, con o sin esquema.
+    for (const buena of [
+      'ejemplo.com',
+      'ejemplo.com/ruta con espacios?x=1',
+      'localhost:3000',
+      'localhost',
+      '192.168.1.5',
+      '[::1]:8080',
+      'http://servidor:8080/',
+    ]) {
+      expect(analizarUrl(buena).ok, buena).toBe(true);
+    }
+  });
+
   it('un nombre entero en un solo alfabeto no es mezcla, ni el japonés con kanji y kana', () => {
-    expect(ok('https://аррӏе.com/').avisos).not.toContain('homografo');
     expect(ok('https://日本語のドメイン.jp/').avisos).not.toContain('homografo');
     expect(ok('https://ejemplo.com/').host.esIdn).toBe(false);
   });

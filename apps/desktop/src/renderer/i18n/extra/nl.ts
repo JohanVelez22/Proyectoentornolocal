@@ -1428,6 +1428,9 @@ export const nlExtra: TextosParciales = {
     hacerRespaldo: 'Nu een back-up maken',
   },
   herramientas: {
+    diff: {
+      vacio: 'Typ of laad tekst om te vergelijken.',
+    },
     analizadorUrl: {
       copiarConClave: 'Kopiëren (met wachtwoord)',
       copiarSinClave: 'Kopiëren zonder wachtwoord',
@@ -1436,7 +1439,7 @@ export const nlExtra: TextosParciales = {
       avisoCredenciales:
         'De URL bevat een gebruikersnaam of wachtwoord. Deel hem niet en laat hem niet zichtbaar achter: iedereen die hem ziet, kan ze gebruiken.',
       avisoHomografo:
-        'De naam combineert alfabetten ({etiquetas}): het kan een homograaf zijn die een andere site nabootst.',
+        'De naam mengt alfabetten of gebruikt letters die Latijnse nabootsen ({etiquetas}): het kan een homograaf zijn die een andere site nabootst.',
       avisoRastreo: 'Dit lijkt een trackinglink: {claves}.',
       avisoEsquema: 'Er was geen schema: https:// is aangenomen.',
       quitarRastreo: 'Tracking verwijderen',

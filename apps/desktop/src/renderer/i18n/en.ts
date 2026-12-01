@@ -4471,7 +4471,7 @@ export const en: Textos = {
       avisoCredenciales:
         'The URL includes a user name or password. Do not share it or leave it where others can see it: anyone who sees it can use them.',
       avisoHomografo:
-        'The name mixes alphabets ({etiquetas}): it could be a homograph imitating another site.',
+        'The name mixes alphabets or uses letters that imitate Latin ones ({etiquetas}): it could be a homograph imitating another site.',
       avisoRastreo: 'This looks like a tracking link: {claves}.',
       avisoEsquema: 'It had no scheme: https:// was assumed.',
       quitarRastreo: 'Remove tracking',
@@ -5419,6 +5419,7 @@ export const en: Textos = {
       ] as [string, string][],
     },
     diff: {
+      vacio: 'Type or load some text to compare.',
       original: 'Original',
       modificado: 'Modified',
       cargarArchivo: 'Load file',

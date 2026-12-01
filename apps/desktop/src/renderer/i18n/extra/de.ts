@@ -1457,6 +1457,9 @@ export const deExtra: TextosParciales = {
     hacerRespaldo: 'Jetzt Sicherung erstellen',
   },
   herramientas: {
+    diff: {
+      vacio: 'Geben Sie einen Text ein oder laden Sie einen, um zu vergleichen.',
+    },
     analizadorUrl: {
       copiarConClave: 'Kopieren (mit Passwort)',
       copiarSinClave: 'Ohne Passwort kopieren',
@@ -1465,7 +1468,7 @@ export const deExtra: TextosParciales = {
       avisoCredenciales:
         'Die URL enthält Benutzername oder Passwort. Geben Sie sie nicht weiter und lassen Sie sie nicht sichtbar liegen: Wer sie sieht, kann sie nutzen.',
       avisoHomografo:
-        'Der Name mischt Schriften ({etiquetas}): Es könnte ein Homograph sein, der eine andere Seite nachahmt.',
+        'Der Name mischt Alphabete oder verwendet Buchstaben, die lateinische nachahmen ({etiquetas}): Es könnte ein Homograph sein, der eine andere Seite imitiert.',
       avisoRastreo: 'Das sieht nach einem Tracking-Link aus: {claves}.',
       avisoEsquema: 'Es gab kein Schema: https:// wurde angenommen.',
       quitarRastreo: 'Tracking entfernen',

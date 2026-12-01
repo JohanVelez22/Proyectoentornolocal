@@ -291,7 +291,13 @@ const lineasDe = (valor: string): string[] => {
 
 /** Comparación por líneas, lista para mostrar lado a lado. Lanza si tarda demasiado. */
 export function compararTextos(a: string, b: string, timeout = 3000): ResultadoDiff {
-  const cambios = diffLines(a.replace(/\r\n/g, '\n'), b.replace(/\r\n/g, '\n'), { timeout });
+  // Un texto sin salto de línea final y otro con él no difieren en su última línea: se iguala
+  // (si no, «linea3» y «linea3\n» salían como una línea quitada y otra agregada, F29).
+  const conFinal = (x: string): string => {
+    const n = x.replace(/\r\n/g, '\n');
+    return n === '' || n.endsWith('\n') ? n : `${n}\n`;
+  };
+  const cambios = diffLines(conFinal(a), conFinal(b), { timeout });
   if (!cambios) throw new Error(t.diffLento);
   const filas: FilaDiff[] = [];
   let ni = 1;

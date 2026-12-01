@@ -106,6 +106,19 @@ describe('Analizador de URL (DOM)', () => {
     expect(el.querySelector('[role="alert"]')).not.toBeNull();
   });
 
+  it('F16: una frase no es una URL (se dice, sin inventar un host)', async () => {
+    const { el } = await montarAnalizador();
+    await escribir(el, 'esto no es una url');
+    expect(porId(el, 'url-partes')).toBeNull();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('no parece una URL');
+  });
+
+  it('F40: un dominio cirílico que imita a «apple» avisa aunque llegue en punycode', async () => {
+    const { el } = await montarAnalizador();
+    await escribir(el, 'http://xn--80ak6aa92e.com/');
+    expect(porId(el, 'aviso-homografo')?.textContent).toContain('аррӏе');
+  });
+
   it('codifica y decodifica un componente, y no decodifica un % roto', async () => {
     const { el } = await montarAnalizador();
     const area = el.querySelectorAll('textarea')[1]!;

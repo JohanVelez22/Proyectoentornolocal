@@ -237,6 +237,20 @@ describe('diff', () => {
     expect(r.filas).toHaveLength(2);
   });
 
+  it('F29: el salto de línea final de uno solo de los textos no cuenta como cambio', () => {
+    const r = compararTextos('linea1\nlinea2\nlinea3\n', 'linea1\nlinea2 cambiada\nlinea3\nnueva');
+    expect(r.agregadas).toBe(2);
+    expect(r.quitadas).toBe(1);
+    expect(r.filas.map((f) => f.tipo)).toEqual(['igual', 'cambiado', 'igual', 'agregado']);
+    const sinFinal = compararTextos(
+      'linea1\nlinea2\nlinea3',
+      'linea1\nlinea2 cambiada\nlinea3\nnueva',
+    );
+    expect(sinFinal.agregadas).toBe(2);
+    expect(sinFinal.quitadas).toBe(1);
+    expect(compararTextos('a\nb', 'a\nb\n').agregadas).toBe(0);
+  });
+
   it('una línea quitada queda sola a la izquierda', () => {
     const r = compararTextos('a\nb\nc', 'a\nc');
     expect(r.filas[1]).toMatchObject({ tipo: 'quitado', izq: 'b', der: null });

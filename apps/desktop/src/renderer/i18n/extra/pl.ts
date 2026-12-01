@@ -1413,6 +1413,9 @@ export const plExtra: TextosParciales = {
     hacerRespaldo: 'Wykonaj kopię zapasową teraz',
   },
   herramientas: {
+    diff: {
+      vacio: 'Wpisz lub wczytaj tekst do porównania.',
+    },
     analizadorUrl: {
       copiarConClave: 'Kopiuj (z hasłem)',
       copiarSinClave: 'Kopiuj bez hasła',
@@ -1421,7 +1424,7 @@ export const plExtra: TextosParciales = {
       avisoCredenciales:
         'Adres URL zawiera nazwę użytkownika lub hasło. Nie udostępniaj go i nie zostawiaj w widocznych miejscach: każdy, kto go zobaczy, może ich użyć.',
       avisoHomografo:
-        'Nazwa miesza alfabety ({etiquetas}): może to być homograf podszywający się pod inną stronę.',
+        'Nazwa miesza alfabety lub używa liter podobnych do łacińskich ({etiquetas}): może to być homograf podszywający się pod inną witrynę.',
       avisoRastreo: 'Wygląda na link śledzący: {claves}.',
       avisoEsquema: 'Brak schematu: przyjęto https://.',
       quitarRastreo: 'Usuń śledzenie',

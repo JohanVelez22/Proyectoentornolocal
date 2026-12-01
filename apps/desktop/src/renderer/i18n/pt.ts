@@ -4504,7 +4504,7 @@ export const pt: Textos = {
       avisoCredenciales:
         'A URL traz usuário ou senha. Não a compartilhe nem a deixe em locais visíveis: quem a vir pode usá-los.',
       avisoHomografo:
-        'O nome mistura alfabetos ({etiquetas}): pode ser um homógrafo que imita outro site.',
+        'O nome mistura alfabetos ou usa letras que imitam as latinas ({etiquetas}): pode ser um homógrafo que imita outro site.',
       avisoRastreo: 'Parece um link de rastreamento: {claves}.',
       avisoEsquema: 'Não tinha esquema: assumiu-se https://.',
       quitarRastreo: 'Remover rastreamento',
@@ -5462,6 +5462,7 @@ export const pt: Textos = {
       ] as [string, string][],
     },
     diff: {
+      vacio: 'Escreva ou carregue algum texto para comparar.',
       original: 'Original',
       modificado: 'Modificado',
       cargarArchivo: 'Carregar arquivo',

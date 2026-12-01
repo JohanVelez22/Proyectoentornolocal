@@ -1363,6 +1363,9 @@ export const idExtra: TextosParciales = {
     hacerRespaldo: 'Buat cadangan sekarang',
   },
   herramientas: {
+    diff: {
+      vacio: 'Ketik atau muat teks untuk dibandingkan.',
+    },
     analizadorUrl: {
       copiarConClave: 'Salin (termasuk kata sandi)',
       copiarSinClave: 'Salin tanpa kata sandi',
@@ -1371,7 +1374,7 @@ export const idExtra: TextosParciales = {
       avisoCredenciales:
         'URL berisi nama pengguna atau kata sandi. Jangan dibagikan atau dibiarkan di tempat yang terlihat: siapa pun yang melihatnya dapat memakainya.',
       avisoHomografo:
-        'Nama mencampur beberapa aksara ({etiquetas}): bisa jadi homograf yang meniru situs lain.',
+        'Nama mencampur alfabet atau memakai huruf yang menyerupai huruf Latin ({etiquetas}): mungkin homograf yang menirukan situs lain.',
       avisoRastreo: 'Tampaknya tautan pelacakan: {claves}.',
       avisoEsquema: 'Tidak ada skema: diasumsikan https://.',
       quitarRastreo: 'Hapus pelacakan',

@@ -1413,6 +1413,9 @@ export const itExtra: TextosParciales = {
     hacerRespaldo: 'Eseguire il backup ora',
   },
   herramientas: {
+    diff: {
+      vacio: 'Scriva o carichi del testo da confrontare.',
+    },
     analizadorUrl: {
       copiarConClave: 'Copia (include la password)',
       copiarSinClave: 'Copia senza la password',
@@ -1421,7 +1424,7 @@ export const itExtra: TextosParciales = {
       avisoCredenciales:
         'L’URL contiene utente o password. Non la condivida né la lasci in luoghi visibili: chi la vede può usarli.',
       avisoHomografo:
-        'Il nome mescola alfabeti ({etiquetas}): potrebbe essere un omografo che imita un altro sito.',
+        'Il nome mescola alfabeti o usa lettere che imitano quelle latine ({etiquetas}): potrebbe essere un omografo che imita un altro sito.',
       avisoRastreo: 'Sembra un link di tracciamento: {claves}.',
       avisoEsquema: 'Non aveva schema: si è assunto https://.',
       quitarRastreo: 'Rimuovi tracciamento',

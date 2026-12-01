@@ -1357,6 +1357,9 @@ export const trExtra: TextosParciales = {
     hacerRespaldo: 'Şimdi yedek al',
   },
   herramientas: {
+    diff: {
+      vacio: 'Karşılaştırmak için bir metin yazın veya yükleyin.',
+    },
     analizadorUrl: {
       copiarConClave: 'Kopyala (parola dahil)',
       copiarSinClave: 'Parolasız kopyala',
@@ -1365,7 +1368,7 @@ export const trExtra: TextosParciales = {
       avisoCredenciales:
         'URL kullanıcı adı veya parola içeriyor. Paylaşmayın ve görünür yerlerde bırakmayın: görenler bunları kullanabilir.',
       avisoHomografo:
-        'Ad, birden çok alfabeyi karıştırıyor ({etiquetas}): başka bir siteyi taklit eden bir eş görünümlü karakter oyunu olabilir.',
+        'Ad, alfabeleri karıştırıyor veya Latin harflerine benzeyen harfler kullanıyor ({etiquetas}): başka bir siteyi taklit eden bir homograf olabilir.',
       avisoRastreo: 'Bir izleme bağlantısına benziyor: {claves}.',
       avisoEsquema: 'Şema yoktu: https:// varsayıldı.',
       quitarRastreo: 'İzlemeyi kaldır',

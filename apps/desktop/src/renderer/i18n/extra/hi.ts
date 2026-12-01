@@ -1289,6 +1289,9 @@ export const hiExtra: TextosParciales = {
     hacerRespaldo: 'अभी बैकअप लें',
   },
   herramientas: {
+    diff: {
+      vacio: 'तुलना के लिए कुछ टेक्स्ट लिखें या लोड करें।',
+    },
     analizadorUrl: {
       copiarConClave: 'कॉपी करें (पासवर्ड सहित)',
       copiarSinClave: 'पासवर्ड के बिना कॉपी करें',
@@ -1297,7 +1300,7 @@ export const hiExtra: TextosParciales = {
       avisoCredenciales:
         'इस URL में उपयोगकर्ता नाम या पासवर्ड है। इसे साझा न करें और दिखने वाली जगह पर न छोड़ें: जो भी इसे देखेगा, उनका उपयोग कर सकता है।',
       avisoHomografo:
-        'नाम में कई लिपियाँ मिली हुई हैं ({etiquetas}): यह किसी दूसरी साइट की नकल करने वाला होमोग्राफ़ हो सकता है।',
+        'नाम में अलग-अलग लिपियाँ मिली हैं या लैटिन जैसे दिखने वाले अक्षर हैं ({etiquetas}): यह किसी दूसरी साइट की नकल करने वाला होमोग्राफ़ हो सकता है।',
       avisoRastreo: 'यह ट्रैकिंग लिंक जैसा लगता है: {claves}।',
       avisoEsquema: 'कोई स्कीम नहीं थी: https:// मान लिया गया।',
       quitarRastreo: 'ट्रैकिंग हटाएँ',

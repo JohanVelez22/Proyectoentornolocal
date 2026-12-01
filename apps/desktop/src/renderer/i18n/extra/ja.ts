@@ -1381,6 +1381,9 @@ export const jaExtra: TextosParciales = {
     hacerRespaldo: '今すぐバックアップ',
   },
   herramientas: {
+    diff: {
+      vacio: '比較するテキストを入力するか読み込んでください。',
+    },
     analizadorUrl: {
       copiarConClave: 'コピー（パスワードを含む）',
       copiarSinClave: 'パスワードなしでコピー',
@@ -1389,7 +1392,7 @@ export const jaExtra: TextosParciales = {
       avisoCredenciales:
         'この URL にはユーザー名またはパスワードが含まれています。共有したり、人目に付く場所に残したりしないでください。見た人が利用できてしまいます。',
       avisoHomografo:
-        '名前に複数の文字体系が混在しています（{etiquetas}）。別のサイトを装った同形異字の可能性があります。',
+        '名前に複数の文字体系が混在しているか、ラテン文字に似た文字が使われています（{etiquetas}）。別のサイトになりすました同形異字の可能性があります。',
       avisoRastreo: 'トラッキング用のリンクのようです：{claves}。',
       avisoEsquema: 'スキームがなかったため https:// とみなしました。',
       quitarRastreo: 'トラッキングを削除',

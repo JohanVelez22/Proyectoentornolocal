@@ -28,6 +28,11 @@ export interface HostUrl {
   esIp: boolean;
   /** Etiquetas que mezclan alfabetos (posible homógrafo), en Unicode. */
   etiquetasMezcladas: string[];
+  /**
+   * Etiquetas escritas enteras con letras de otro alfabeto que se parecen a las latinas («аррӏе»
+   * en cirílico se ve como «apple»): también un posible homógrafo, aunque no mezclen alfabetos.
+   */
+  etiquetasConfundibles: string[];
 }
 
 export interface UrlAnalizada {
@@ -226,13 +231,65 @@ function mezclaSospechosa(a: Set<string>): boolean {
   return true;
 }
 
+/**
+ * Letras cirílicas y griegas que se ven igual que una latina (en minúscula: los nombres de host se
+ * normalizan así). Una etiqueta cuyas letras SON todas de esta lista imita a una palabra latina.
+ */
+const PARECIDAS_A_LATINAS = new Set([
+  // cirílicas
+  'а',
+  'е',
+  'о',
+  'р',
+  'с',
+  'х',
+  'у',
+  'і',
+  'ј',
+  'ѕ',
+  'ԁ',
+  'ԛ',
+  'ԝ',
+  'ӏ',
+  'һ',
+  'ѵ',
+  'ѕ',
+  'ԍ',
+  // griegas
+  'ο',
+  'ν',
+  'ι',
+  'α',
+  'ρ',
+  'υ',
+  'κ',
+  'τ',
+]);
+
+/** ¿La etiqueta no es latina y todas sus letras se parecen a letras latinas? */
+function imitaLatinas(etiqueta: string): boolean {
+  const alfabetos = alfabetosDe(etiqueta);
+  if (alfabetos.size !== 1 || !(alfabetos.has('Cyrillic') || alfabetos.has('Greek'))) return false;
+  for (const ch of etiqueta) {
+    if (/\p{L}/u.test(ch) && !PARECIDAS_A_LATINAS.has(ch)) return false;
+  }
+  return true;
+}
+
 const esIpv4 = (h: string): boolean => /^\d{1,3}(\.\d{1,3}){3}$/.test(h);
 
 function analizarHost(asciiBruto: string): HostUrl {
   const ascii = asciiBruto.toLowerCase();
   const esIp = ascii.startsWith('[') || esIpv4(ascii);
   if (esIp) {
-    return { ascii, unicode: ascii, esIdn: false, esIp: true, etiquetasMezcladas: [] };
+    return {
+      ascii,
+      unicode: ascii,
+      esIdn: false,
+      esIp: true,
+      etiquetasMezcladas: [],
+      etiquetasConfundibles: [],
+    };
   }
   const unicode = hostAUnicode(ascii);
   const mezcladas = unicode.split('.').filter((et) => mezclaSospechosa(alfabetosDe(et)));
@@ -242,6 +299,7 @@ function analizarHost(asciiBruto: string): HostUrl {
     esIdn: unicode !== ascii,
     esIp: false,
     etiquetasMezcladas: mezcladas,
+    etiquetasConfundibles: unicode.split('.').filter(imitaLatinas),
   };
 }
 
@@ -313,10 +371,20 @@ export function analizarUrl(texto: string): ResultadoUrl {
   if (t === '') return { ok: false, motivo: 'vacia' };
   if (t.length > MAX_URL_ANALISIS) return { ok: false, motivo: 'demasiado_larga' };
   const asumido = !TIENE_ESQUEMA.test(t);
+  // Un espacio (o cualquier blanco) antes de la ruta no cabe en un nombre de host: es una frase,
+  // no una dirección. El `URL` de algunos motores lo codifica en el host en lugar de rechazarlo.
+  const autoridad = (asumido ? t : t.slice(t.indexOf('://') + 3)).split(/[/?#]/, 1)[0] ?? '';
+  if (/\s/.test(autoridad)) return { ok: false, motivo: 'invalida' };
   let u: URL;
   try {
     u = new URL(asumido ? `https://${t}` : t);
   } catch {
+    return { ok: false, motivo: 'invalida' };
+  }
+  if (u.hostname.includes('%') || u.hostname === '') return { ok: false, motivo: 'invalida' };
+  // Sin esquema solo se acepta algo que parezca una dirección: con punto (ejemplo.com), una IP,
+  // «localhost» o con puerto; una palabra suelta («hola») no es una URL.
+  if (asumido && !/[.[:]/.test(u.hostname + (u.port ? ':' : '')) && u.hostname !== 'localhost') {
     return { ok: false, motivo: 'invalida' };
   }
   const host = analizarHost(u.hostname);
@@ -331,7 +399,9 @@ export function analizarUrl(texto: string): ResultadoUrl {
   if ((u.protocol === 'http:' || u.protocol === 'ws:' || u.protocol === 'ftp:') && !esLocal(host)) {
     avisos.push('sinTls');
   }
-  if (host.etiquetasMezcladas.length > 0) avisos.push('homografo');
+  if (host.etiquetasMezcladas.length > 0 || host.etiquetasConfundibles.length > 0) {
+    avisos.push('homografo');
+  }
   if (rastreo.length > 0) avisos.push('rastreo');
   return {
     ok: true,

@@ -1387,6 +1387,9 @@ export const ukExtra: TextosParciales = {
     hacerRespaldo: 'Зробити резервну копію',
   },
   herramientas: {
+    diff: {
+      vacio: 'Введіть або завантажте текст для порівняння.',
+    },
     analizadorUrl: {
       copiarConClave: 'Копіювати (з паролем)',
       copiarSinClave: 'Копіювати без пароля',
@@ -1395,7 +1398,7 @@ export const ukExtra: TextosParciales = {
       avisoCredenciales:
         'URL містить ім’я користувача або пароль. Не діліться ним і не залишайте на видноті: будь-хто, хто його побачить, зможе ними скористатися.',
       avisoHomografo:
-        'Назва змішує абетки ({etiquetas}): це може бути омограф, що імітує інший сайт.',
+        'Ім’я змішує алфавіти або використовує літери, схожі на латинські ({etiquetas}): це може бути омограф, що видає себе за інший сайт.',
       avisoRastreo: 'Схоже на посилання з відстеженням: {claves}.',
       avisoEsquema: 'Схеми не було: прийнято https://.',
       quitarRastreo: 'Прибрати відстеження',

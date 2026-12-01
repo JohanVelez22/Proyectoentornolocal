@@ -1341,6 +1341,9 @@ export const koExtra: TextosParciales = {
     hacerRespaldo: '지금 백업',
   },
   herramientas: {
+    diff: {
+      vacio: '비교할 텍스트를 입력하거나 불러오십시오.',
+    },
     analizadorUrl: {
       copiarConClave: '복사(비밀번호 포함)',
       copiarSinClave: '비밀번호 없이 복사',
@@ -1349,7 +1352,7 @@ export const koExtra: TextosParciales = {
       avisoCredenciales:
         '이 URL에는 사용자 이름이나 비밀번호가 들어 있습니다. 공유하거나 눈에 띄는 곳에 두지 마세요. 본 사람은 누구나 사용할 수 있습니다.',
       avisoHomografo:
-        '이름에 서로 다른 문자 체계가 섞여 있습니다({etiquetas}). 다른 사이트를 흉내 낸 동형이의 도메인일 수 있습니다.',
+        '이름에 여러 문자 체계가 섞여 있거나 라틴 문자와 비슷한 글자가 쓰였습니다({etiquetas}). 다른 사이트를 흉내 내는 동형 문자일 수 있습니다.',
       avisoRastreo: '추적 링크로 보입니다: {claves}.',
       avisoEsquema: '스킴이 없어 https://로 간주했습니다.',
       quitarRastreo: '추적 제거',
