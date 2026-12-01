@@ -192,6 +192,7 @@ export * from './php/actualizarParche';
 export * from './php/extensiones';
 export * from './php/poolSitio';
 export * from './php/xdebug';
+export * from './php/xdebugRama';
 export * from './patronesSecretos';
 export {
   clasificarErrorIa,

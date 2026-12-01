@@ -270,6 +270,7 @@ import {
   procesosPhpDeCarpeta,
 } from './php/actualizarParche';
 import { ExtensionesPhp } from './php/extensiones';
+import { XdebugRama } from './php/xdebugRama';
 import { GuardiaCambioPhp } from './php/guardiaCambio';
 import { IniPhp } from './php/ini';
 import { puertoResponde } from './procesos/sonda';
@@ -716,6 +717,8 @@ interface ModulosNucleo {
   ajustesPhpSitio: AjustesPhpSitio;
   /** Extensiones de PHP de cada rama (ext/ y catálogo de terceros). */
   extensionesPhp: ExtensionesPhp;
+  /** Interruptor de Xdebug por versión de PHP (G3c). */
+  xdebugRama: XdebugRama;
   /** Actualización de un parche de PHP al lado, con cambio confirmado y vuelta atrás (F1). */
   actualizadorPhp: ActualizadorPhp;
   /** Agentes de programación (Claude Code, Codex CLI, Hermes, Opencode, Gemini CLI, Qwen Code, Copilot CLI, Antigravity). */
@@ -1010,6 +1013,8 @@ export class Nucleo {
   readonly iniPhp: IniPhp;
   /** Extensiones de PHP: activar, desactivar e instalar del catálogo. */
   readonly extensionesPhp: ExtensionesPhp;
+  /** Interruptor de Xdebug por versión de PHP: bloque propio en su php.ini y reinicio (G3c). */
+  readonly xdebugRama: XdebugRama;
   /** Parche nuevo de PHP: preparar al lado, cambiar con confirmación y volver a la anterior. */
   readonly actualizadorPhp: ActualizadorPhp;
   /** Pools de php-cgi propios de los sitios (ini por sitio y Xdebug). */
@@ -1144,6 +1149,7 @@ export class Nucleo {
     this.iniPhp = m.iniPhp;
     this.editorVhost = m.editorVhost;
     this.extensionesPhp = m.extensionesPhp;
+    this.xdebugRama = m.xdebugRama;
     this.actualizadorPhp = m.actualizadorPhp;
     this.poolsSitio = m.poolsSitio;
     this.ajustesPhpSitio = m.ajustesPhpSitio;
@@ -1947,6 +1953,12 @@ export class Nucleo {
       poolsSitio: pools,
       ajustesPhpSitio,
       extensionesPhp,
+      xdebugRama: new XdebugRama({
+        ini: iniPhp,
+        extensiones: extensionesPhp,
+        catalogo: catalogo.extensionesPhp,
+        encendida: (r) => vivo(servicios.php.idTrabajador(r, 0)),
+      }),
       actualizadorPhp,
       agentes: new Agentes({
         uso: usoIa,
