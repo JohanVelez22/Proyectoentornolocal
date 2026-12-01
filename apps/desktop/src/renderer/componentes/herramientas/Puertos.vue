@@ -145,7 +145,7 @@ onMounted(() => void cargar());
  * La tabla ocupa el alto del cajón hasta su borde (F19): la ventana menos la cabecera del cajón, la
  * descripción, el buscador y el relleno inferior. La última fila no queda a medias.
  */
-const ALTO_TABLA = 'calc(100vh - 300px)';
+const ALTO_TABLA = 'calc(100vh - 160px)';
 </script>
 
 <template>
