@@ -11,6 +11,7 @@ import { literalPowerShell } from './literalPowerShell';
 import { detectarVirtualizacion, type EntornoVirtualizado } from './virtualizacionWin';
 import { rutaBasePorDefecto } from './carpetas';
 import { detectarCarpetasNubeWin } from './carpetasNubeWin';
+import { crearDetectorSoloNubeWin } from './soloNubeWin';
 import { editoresPorRegistro } from './editoresRegistroWin';
 import { editoresWindows, NOMBRES_EDITOR } from './editoresWin';
 import {
@@ -2197,6 +2198,11 @@ export class PlataformaWindows implements PlataformaCompleta {
 
   ejecutable(nombre: 'nginx' | 'php-cgi' | 'php' | 'cloudflared'): string {
     return `${nombre}.exe`;
+  }
+
+  /** Marcadores «solo en la nube» por sus atributos (GetFileAttributesW; nunca descarga). */
+  detectorSoloNube(): Promise<((ruta: string) => boolean) | null> {
+    return crearDetectorSoloNubeWin();
   }
 
   /** OneDrive, Google Drive y Dropbox: solo lectura del entorno, del registro y de info.json. */

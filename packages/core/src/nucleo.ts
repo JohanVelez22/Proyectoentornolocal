@@ -6465,6 +6465,7 @@ export class Nucleo {
           this.depsPerfiles().restaurarBase(instancia, archivos, base, o),
         ),
       secretos: () => this.secretosCopias?.() ?? null,
+      soloNube: async () => (await this.plataforma.detectorSoloNube?.()) ?? null,
       avisar: (a) => void this.avisos.publicar(a),
       emitir: (e) => this.eventos.emit('copias:estado', e),
     });

@@ -187,7 +187,9 @@ async function copiaNube(): Promise<void> {
       clave === undefined ? undefined : { contrasena: clave },
     ),
   );
-  if (r) message.success(textos.copias.menuHecha(nombre.value));
+  if (!r) return;
+  message.success(textos.copias.menuHecha(nombre.value));
+  if (r.soloNube > 0) message.warning(textos.copias.soloNube(r.soloNube), { duration: 10000 });
 }
 
 function confirmarBorrar(): void {

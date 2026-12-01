@@ -190,6 +190,8 @@ export interface ResultadoCopia {
   borradas: number;
   /** Lo que no entró (base con el servicio apagado, carpeta que no existe…). */
   omitidos: string[];
+  /** Archivos «solo en la nube» (OneDrive a petición) que no se copiaron. */
+  soloNube: number;
 }
 
 /** Ids cortos de los secretos de las copias en el almacén del proceso principal. */

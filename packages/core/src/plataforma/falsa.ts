@@ -273,6 +273,13 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return this.carpetasNubeFalsas.map((c) => ({ ...c }));
   }
 
+  /** Rutas que la prueba marca como «solo en la nube». */
+  soloNubeFalsos = new Set<string>();
+
+  async detectorSoloNube(): Promise<(ruta: string) => boolean> {
+    return (ruta) => this.soloNubeFalsos.has(ruta);
+  }
+
   carpetaDatos(): string {
     return this.o.carpetaDatos ?? '/datos-falsos/WolfCoreDev';
   }

@@ -6,6 +6,7 @@ import {
   onedriveDeRegistro,
 } from '../src/plataforma/carpetasNubeWin';
 import { PlataformaFalsa } from '../src/plataforma/falsa';
+import { esSoloNube } from '../src/plataforma/soloNubeWin';
 
 /**
  * Detección de carpetas sincronizadas (G3d) con salidas de `reg.exe` y archivos FALSOS: nunca se
@@ -72,6 +73,16 @@ describe('carpetas de OneDrive, Google Drive y Dropbox', () => {
     ]);
     // Solo consultas de lectura con reg.exe del sistema.
     for (const a of llamadas) expect(a[0]).toBe('query');
+  });
+
+  it('atributos de archivos «solo en la nube» (OneDrive a petición)', () => {
+    expect(esSoloNube(0x400000 | 0x20 | 0x400)).toBe(true);
+    expect(esSoloNube(0x40000 | 0x10)).toBe(true);
+    expect(esSoloNube(0x1000)).toBe(true);
+    // Disponible localmente (reparse point sin recall) o archivo normal: se copia.
+    expect(esSoloNube(0x20 | 0x400)).toBe(false);
+    expect(esSoloNube(0x20)).toBe(false);
+    expect(esSoloNube(0xffffffff)).toBe(false);
   });
 
   it('la plataforma falsa devuelve las que pone la prueba', async () => {

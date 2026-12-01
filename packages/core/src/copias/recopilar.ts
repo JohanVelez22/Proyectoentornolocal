@@ -100,6 +100,8 @@ export interface Recopilado {
   bytes: number;
   /** Cuántos archivos o carpetas se dejaron fuera (secretos, enlaces, dependencias…). */
   excluidos: number;
+  /** Archivos o carpetas «solo en la nube» que no se copiaron (no se descargan en silencio). */
+  soloNube: number;
 }
 
 export interface OpcionesRecopilar {
@@ -113,6 +115,8 @@ export interface OpcionesRecopilar {
    * ella, esos archivos se dejan fuera.
    */
   temporal?: string;
+  /** ¿Es un marcador «solo en la nube»? (atributos; leerlo lo descargaría). */
+  soloNube?: ((ruta: string) => boolean) | null;
 }
 
 /** Un `config` de Git más grande que esto no se reescribe: se deja fuera. */
@@ -153,7 +157,7 @@ export async function recopilarProyecto(
     throw new ErrorWolf('copias.proyecto_sin_carpeta', 'La carpeta del proyecto no existe.');
   }
   const evitar = new Set(o.evitar.map(normal));
-  const r: Recopilado = { archivos: [], bytes: 0, excluidos: 0 };
+  const r: Recopilado = { archivos: [], bytes: 0, excluidos: 0, soloNube: 0 };
   let saneados = 0;
   const pila: { abs: string; rel: string }[] = [{ abs: carpeta, rel: '' }];
   while (pila.length > 0) {
@@ -178,6 +182,11 @@ export async function recopilarProyecto(
         evitar.has(normal(absH))
       ) {
         r.excluidos++;
+        continue;
+      }
+      // Un marcador de OneDrive a petición: leerlo lo descargaría. Se cuenta aparte, no se calla.
+      if ((h.isDirectory() || h.isFile()) && o.soloNube?.(absH)) {
+        r.soloNube++;
         continue;
       }
       if (h.isDirectory()) {

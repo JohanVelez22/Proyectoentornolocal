@@ -715,6 +715,11 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
    * cliente (entorno, registro, su archivo de configuración). Solo lectura; solo las que existen.
    */
   carpetasNube?(): Promise<CarpetaNubeDetectada[]>;
+  /**
+   * Detector de archivos «solo en la nube» (marcadores de OneDrive a petición): solo lee
+   * atributos, nunca descarga. null si no se puede saber en este sistema.
+   */
+  detectorSoloNube?(): Promise<((ruta: string) => boolean) | null>;
 }
 
 /** Carpeta sincronizada que se detectó (copias de seguridad, G3d). */

@@ -83,6 +83,8 @@ export interface DepsCopias {
   avisar(a: EntradaAviso): void;
   emitir(e: EstadoCopias): void;
   reloj?: () => Date;
+  /** Detector de marcadores «solo en la nube» (plataforma); null o ausente si no hay. */
+  soloNube?: () => Promise<((ruta: string) => boolean) | null>;
   /** Bytes libres en la unidad de `ruta` (por omisión `statfs`; pruebas). */
   espacioLibre?: (ruta: string) => Promise<number>;
   opcionesS3?: OpcionesClienteS3;
@@ -450,7 +452,11 @@ export class ServicioCopias {
       const contrasena = await this.contrasena(c, o.contrasena);
       const almacen = await this.almacen(c.destino);
       dir = await this.trabajo();
-      const { entradas, proyectos, bases, config, omitidos } = await this.reunir(c, o, dir);
+      const { entradas, proyectos, bases, config, omitidos, soloNube } = await this.reunir(
+        c,
+        o,
+        dir,
+      );
       if (entradas.length === 0) {
         throw new ErrorWolf('copias.nada_que_copiar', 'No hay nada que copiar con lo elegido.');
       }
@@ -526,6 +532,7 @@ export class ServicioCopias {
         copias: Math.min(propias - borradas, c.conservar),
         borradas,
         omitidos,
+        soloNube,
       };
     } catch (e) {
       const codigo = codigoDe(e);
@@ -569,12 +576,14 @@ export class ServicioCopias {
     bases: BaseManifiesto[];
     config: boolean;
     omitidos: string[];
+    soloNube: number;
   }> {
     const limites = this.d.limites ?? LIMITES;
     const entradas: EntradaArchivo[] = [];
     const proyectos: ProyectoManifiesto[] = [];
     const bases: BaseManifiesto[] = [];
     const omitidos: string[] = [];
+    let soloNube = 0;
     const completa = !o.sitioId && !o.base;
     const evitar = [this.d.rutas.base];
     if (c.destino?.tipo === 'carpeta') evitar.push(c.destino.ruta);
@@ -586,17 +595,20 @@ export class ServicioCopias {
         throw new ErrorWolf('copias.proyecto_sin_carpeta', 'La carpeta del proyecto no existe.');
       }
       let total = 0;
+      const detector = (await this.d.soloNube?.().catch(() => null)) ?? null;
       for (const s of sitios) {
         if (!/^[a-z0-9][a-z0-9-]{0,127}$/.test(s.id)) continue;
         try {
           const r = await recopilarProyecto(s.carpeta, {
             git: c.incluir.git,
             temporal: path.join(dir, 'git', s.id),
+            soloNube: detector,
             evitar,
             maxArchivos: limites.maxArchivos - entradas.length,
             maxBytes: limites.maxBytes - total,
           });
           total += r.bytes;
+          soloNube += r.soloNube;
           for (const a of r.archivos)
             entradas.push({ ruta: `proyectos/${s.id}/${a.rel}`, abs: a.abs });
           proyectos.push({
@@ -654,7 +666,7 @@ export class ServicioCopias {
         omitidos.push('config');
       }
     }
-    return { entradas, proyectos, bases, config, omitidos };
+    return { entradas, proyectos, bases, config, omitidos, soloNube };
   }
 
   /* ───────────── Restaurar ───────────── */

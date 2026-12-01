@@ -238,6 +238,32 @@ describe('qué entra en una copia', () => {
     expect(readFileSync(path.join(proyecto, '.git', 'config'), 'utf8')).toContain('TOKENSECRETO');
   });
 
+  it('los marcadores «solo en la nube» no se descargan: se cuentan aparte (revisión, baja)', async () => {
+    escribir('docs/manual.pdf', 'marcador');
+    escribir('fotos/a.jpg', 'marcador');
+    const marcados = new Set([
+      path.join(proyecto, 'docs', 'manual.pdf'),
+      path.join(proyecto, 'fotos'),
+    ]);
+    const leidos: string[] = [];
+    const r = await new ServicioCopias({
+      ...deps,
+      soloNube: async () => (ruta) => {
+        leidos.push(ruta);
+        return marcados.has(ruta);
+      },
+    }).hacerCopia({ origen: 'manual' });
+    expect(r.soloNube).toBe(2);
+    const rutas = (await verificarCopia(path.join(nube, r.nombre))).archivos.map((a) => a.ruta);
+    expect(rutas).not.toContain('proyectos/tienda-test/docs/manual.pdf');
+    expect(rutas.some((x) => x.startsWith('proyectos/tienda-test/fotos/'))).toBe(false);
+    expect(rutas).toContain('proyectos/tienda-test/index.php');
+    expect(leidos.length).toBeGreaterThan(0);
+    // Sin detector (otro sistema), nada cambia y la cuenta es 0.
+    ahora = new Date(2026, 11, 1, 12, 0, 0);
+    expect((await new ServicioCopias(deps).hacerCopia({ origen: 'manual' })).soloNube).toBe(0);
+  });
+
   it('los nombres de secretos se reconocen a cualquier profundidad', () => {
     for (const [rel, n] of [
       ['.env', '.env'],

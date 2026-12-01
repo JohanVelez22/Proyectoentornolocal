@@ -116,6 +116,7 @@ function abrirAsistente(paso: number): void {
 function avisarHecha(r: ResultadoCopia): void {
   message.success(t.hecha(r.copias));
   if (r.omitidos.length) message.warning(t.omitidos(r.omitidos.length), { duration: 6000 });
+  if (r.soloNube > 0) message.warning(t.soloNube(r.soloNube), { duration: 10000 });
 }
 
 /** «Hacer copia ahora»: si van cifradas y la contraseña no se recordó, se pide para esta vez. */
