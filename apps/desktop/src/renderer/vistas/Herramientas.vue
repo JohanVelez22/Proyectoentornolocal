@@ -160,7 +160,14 @@ const abierta = ref<string | null>(null);
  * el cajón ofrece volver a ella con su nombre. Solo vale para la primera herramienta abierta así.
  */
 const volverDesde = ref<string | null>(null);
-let primeraSolicitud = true;
+/**
+ * Desplazamiento del cajón al saltar de una pestaña a otra de la misma herramienta. Se declara
+ * ANTES del `watch` inmediato de abajo: asignarla desde él con la declaración más abajo lanzaba
+ * «Cannot access … before initialization» y abortaba la apertura (F10).
+ */
+let desplazamientoVolver = 0;
+/** Verdadero solo durante la primera ejecución (inmediata) del `watch` de pedidos. */
+let alMontar = true;
 /** Pestaña de la que se saltó a otra de la misma herramienta (p. ej. de la guía HTTP al cliente). */
 const volverPestana = ref<string | null>(null);
 const herramienta = ref<string | null>(null);
@@ -188,6 +195,21 @@ function abrir(tarjeta: string, dentro?: string): void {
   herramienta.value = dentro ?? pestanasDe(tarjeta)[0] ?? tarjeta;
 }
 
+/** Abrir desde la cuadrícula: no se llegó desde otra pantalla, así que no hay a dónde «volver» (F31). */
+function abrirDesdeTarjeta(tarjeta: string): void {
+  volverDesde.value = null;
+  volverPestana.value = null;
+  abrir(tarjeta);
+}
+
+/** Cierra el cajón y olvida de dónde se venía (la barra «Volver a …» no sobrevive al cierre). */
+function cerrarCajon(): void {
+  abierta.value = null;
+  herramienta.value = null;
+  volverDesde.value = null;
+  volverPestana.value = null;
+}
+
 // Pedido de la paleta de comandos, de `abrirEnEditor` o de una alerta de Inicio (p. ej. 'puertos').
 // Los ids viejos (`diff`, `diffCarpetas`, `qrWifi`, `guiaTuneles`, `guiaHttp`) abren la tarjeta
 // unificada en su pestaña.
@@ -199,11 +221,12 @@ watch(
     const destino = resolverHerramienta(c);
     if (!destino) return;
     const venia = origenNavegacion.seccion;
+    // Solo el pedido que llega al montar la pantalla viene de otra: uno hecho con Herramientas ya
+    // en pantalla (Ctrl+K, una guía) se origina aquí mismo y no tiene a dónde «volver».
     volverDesde.value =
-      primeraSolicitud && venia && origenNavegacion.nombre !== 'herramientas'
+      alMontar && venia && origenNavegacion.nombre !== 'herramientas'
         ? textos.barra.volverA(textos.nav[venia])
         : null;
-    primeraSolicitud = false;
     // Dentro de la misma herramienta ya abierta (la guía HTTP lleva al cliente): «Volver» a la pestaña.
     volverPestana.value =
       abierta.value === destino.tarjeta &&
@@ -225,6 +248,7 @@ watch(
   },
   { immediate: true },
 );
+alMontar = false;
 
 const dialogo = useDialog();
 
@@ -251,10 +275,7 @@ const visible = computed({
   set: (v: boolean) => {
     if (v) return;
     void confirmarSalida().then((ok) => {
-      if (ok) {
-        abierta.value = null;
-        herramienta.value = null;
-      }
+      if (ok) cerrarCajon();
     });
   },
 });
@@ -280,7 +301,6 @@ function volverAPestana(): void {
   }
 }
 
-let desplazamientoVolver = 0;
 function cuerpoDelCajon(): HTMLElement | null {
   return document.querySelector<HTMLElement>('.n-drawer-body-content-wrapper');
 }
@@ -288,9 +308,7 @@ function cuerpoDelCajon(): HTMLElement | null {
 function volverAOrigen(): void {
   void confirmarSalida().then((ok) => {
     if (!ok) return;
-    abierta.value = null;
-    herramienta.value = null;
-    volverDesde.value = null;
+    cerrarCajon();
     volverAlOrigen(router);
   });
 }
@@ -323,7 +341,7 @@ onBeforeRouteLeave(() => confirmarSalida());
             class="tarjeta"
             :data-herramienta="c"
             :aria-label="`${t.abrir}: ${textoDe(c).nombre}`"
-            @click="abrir(c)"
+            @click="abrirDesdeTarjeta(c)"
           >
             <span class="icono"
               ><NIcon :size="20"><component :is="iconos[c]" /></NIcon
