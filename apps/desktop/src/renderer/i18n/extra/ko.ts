@@ -290,6 +290,10 @@ export const koExtra: TextosParciales = {
       'copias.s3_no_existe': '그 저장소에 버킷이 없습니다.',
       'copias.s3_red': 'S3 저장소에 연결할 수 없습니다. 엔드포인트와 네트워크를 확인하세요.',
       'copias.s3_respuesta': 'S3 저장소가 오류로 응답했습니다({estado}).',
+      'copias.sin_cifrar':
+        '백업을 암호화하도록 설정했지만 이 백업은 암호화되지 않았습니다. 출처를 확인할 수 없습니다.',
+      'copias.nombre_no_coincide':
+        '백업이 이름과 맞지 않습니다(날짜, 컴퓨터 또는 종류가 다름). 아무것도 복원하지 않았습니다.',
       'wsl.no_disponible': '이 컴퓨터에서는 WSL을 사용할 수 없습니다.',
       'wsl.distro_invalida': '해당 배포판이 없거나 열 수 없습니다.',
       'herramientas.ohmyposh_no_instalado':
@@ -4501,6 +4505,16 @@ export const koExtra: TextosParciales = {
   },
   copias: {
     titulo: '백업',
+    integra:
+      '백업 무결함: 모든 파일이 SHA-256 지문과 일치합니다. 암호화되지 않아 출처는 확인할 수 없습니다.',
+    sinCifrarTitulo: '암호화되지 않은 백업',
+    sinCifrarTexto:
+      '암호화되지 않음: 출처를 확인할 수 없습니다. 저장 위치에 쓸 수 있는 누구나 둘 수 있었습니다. 내 백업이 확실할 때만 여세요.',
+    sinCifrarAbrir: '그래도 열기',
+    soloNube: (n: number) =>
+      n === 1
+        ? '클라우드에만 있는 파일 1개는 백업되지 않았습니다(OneDrive에 있지만 내려받지 않음).'
+        : `클라우드에만 있는 파일 ${n}개는 백업되지 않았습니다(OneDrive에 있지만 내려받지 않음).`,
     configuracion: '설정',
     descripcion:
       '프로젝트, WolfCore Dev 데이터베이스, 설정을 동기화 폴더(OneDrive, Google Drive, Dropbox)나 S3 호환 저장소에 백업합니다. .env, 키, node_modules는 절대 포함하지 않습니다.',

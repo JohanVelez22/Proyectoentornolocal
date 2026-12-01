@@ -444,8 +444,18 @@ export class ServicioCopias {
         throw new ErrorWolf('copias.nada_que_copiar', 'No hay nada que copiar con lo elegido.');
       }
       const equipo = await this.d.equipo();
+      // El nombre va dentro del manifiesto: al restaurar se comprueba que el archivo es ese.
+      const existentes = await almacen.listar();
+      const nombre = nombreCopia(
+        fecha,
+        equipo,
+        alcance,
+        contrasena !== null,
+        new Set(existentes.map((x) => x.nombre)),
+      );
       const zip = path.join(dir, 'copia.zip');
       await escribirCopia(zip, entradas, {
+        nombre,
         fecha: fecha.toISOString(),
         app: this.d.versionApp(),
         equipo,
@@ -467,14 +477,6 @@ export class ServicioCopias {
       }
       const h = await huellas(final);
       const bytes = (await lstat(final)).size;
-      const existentes = await almacen.listar();
-      const nombre = nombreCopia(
-        fecha,
-        equipo,
-        alcance,
-        contrasena !== null,
-        new Set(existentes.map((x) => x.nombre)),
-      );
       await almacen.subir(final, nombre, h);
       // Rotación: solo tras subir, solo las propias de este alcance y nunca la recién hecha.
       const nombres = [...existentes.map((x) => x.nombre), nombre];
@@ -652,11 +654,20 @@ export class ServicioCopias {
   async prepararRestauracion(
     nombre: string,
     contrasenaDada?: string,
+    o: { aceptarSinCifrar?: boolean } = {},
   ): Promise<VistaPreviaRestaurar> {
     const leido = leerNombre(nombre);
     if (!leido) throw new ErrorWolf('copias.no_encontrada', 'La copia no existe.');
     const c = await this.d.leerConfig();
     if (!c.destino) throw new ErrorWolf('copias.sin_destino', 'Elija dónde guardar las copias.');
+    // Con el cifrado activo, una copia sin cifrar pudo dejarla cualquiera que escriba en el
+    // destino: solo se abre con una confirmación aparte y explícita.
+    if (c.cifrar && !leido.cifrada && o.aceptarSinCifrar !== true) {
+      throw new ErrorWolf(
+        'copias.sin_cifrar',
+        'Esta copia no está cifrada: no se puede comprobar su origen.',
+      );
+    }
     await this.descartar();
     const dir = await this.trabajo();
     try {
@@ -695,6 +706,18 @@ export class ServicioCopias {
         await rm(bajada, { force: true });
       }
       const m = await verificarCopia(zip);
+      // El manifiesto debe describir ESTE archivo: nombre, fecha, alcance y equipo.
+      if (
+        m.nombre !== nombre ||
+        m.equipo !== leido.equipo ||
+        m.alcance !== leido.alcance ||
+        sello(new Date(m.fecha)) !== sello(leido.fecha)
+      ) {
+        throw new ErrorWolf(
+          'copias.nombre_no_coincide',
+          'La copia no corresponde al archivo: no se restaura.',
+        );
+      }
       const id = randomBytes(8).toString('hex');
       this.preparada = { id, dir, zip, nombre, manifiesto: m };
       return await this.vistaPrevia(this.preparada, leido.cifrada);

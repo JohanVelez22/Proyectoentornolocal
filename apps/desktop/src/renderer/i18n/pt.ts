@@ -906,6 +906,10 @@ export const pt: Textos = {
       'copias.s3_no_existe': 'O bucket não existe nesse armazenamento.',
       'copias.s3_red': 'Não foi possível ligar ao armazenamento S3. Verifique o endpoint e a rede.',
       'copias.s3_respuesta': 'O armazenamento S3 respondeu com um erro ({estado}).',
+      'copias.sin_cifrar':
+        'Esta cópia não está cifrada e as cópias são cifradas: não é possível comprovar a sua origem.',
+      'copias.nombre_no_coincide':
+        'A cópia não corresponde ao seu nome (data, computador ou tipo diferentes): nada foi restaurado.',
       'perfiles.frase_incorrecta': 'A frase não está correta: nada foi importado.',
       'perfiles.certificados_sin_ca':
         'Os certificados dos sites só viajam junto com a CA cifrada: inclua a CA com uma frase.',
@@ -9292,6 +9296,16 @@ export const pt: Textos = {
   },
   copias: {
     titulo: 'Cópias de segurança',
+    integra:
+      'Cópia íntegra: cada arquivo coincide com a sua impressão SHA-256. Sem cifrar, não é possível comprovar a sua origem.',
+    sinCifrarTitulo: 'Cópia sem cifrar',
+    sinCifrarTexto:
+      'Sem cifrar: não é possível comprovar a sua origem. Qualquer pessoa que possa escrever no destino pode tê-la deixado lá. Abra-a só se souber que é sua.',
+    sinCifrarAbrir: 'Abrir mesmo assim',
+    soloNube: (n: number) =>
+      n === 1
+        ? '1 arquivo só na nuvem não foi copiado (está no OneDrive sem baixar).'
+        : `${n} arquivos só na nuvem não foram copiados (estão no OneDrive sem baixar).`,
     configuracion: 'Configuração',
     descripcion:
       'Cópias dos seus projetos, das bases do WolfCore Dev e da sua configuração numa pasta sincronizada (OneDrive, Google Drive, Dropbox) ou num armazenamento compatível com S3. Nunca levam .env, chaves nem node_modules.',

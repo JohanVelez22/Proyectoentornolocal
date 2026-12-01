@@ -651,6 +651,8 @@ export const PARAMETROS_ERROR = {
   'copias.s3_no_existe': [],
   'copias.s3_red': [],
   'copias.s3_respuesta': ['estado'],
+  'copias.sin_cifrar': [],
+  'copias.nombre_no_coincide': [],
   'perfiles.frase_incorrecta': [],
   'perfiles.certificados_sin_ca': [],
   'perfiles.no_existe': [],

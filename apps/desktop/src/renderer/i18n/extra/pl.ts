@@ -315,6 +315,10 @@ export const plExtra: TextosParciales = {
       'copias.s3_no_existe': 'Taki kubeł nie istnieje w tym magazynie.',
       'copias.s3_red': 'Nie udało się połączyć z magazynem S3. Sprawdź endpoint i sieć.',
       'copias.s3_respuesta': 'Magazyn S3 odpowiedział błędem ({estado}).',
+      'copias.sin_cifrar':
+        'Ta kopia nie jest zaszyfrowana, choć kopie mają być szyfrowane: nie da się sprawdzić jej pochodzenia.',
+      'copias.nombre_no_coincide':
+        'Kopia nie odpowiada swojej nazwie (inna data, komputer lub typ): nic nie przywrócono.',
       'wsl.no_disponible': 'WSL nie jest dostępny na tym komputerze.',
       'wsl.distro_invalida': 'Ta dystrybucja nie istnieje lub nie można jej otworzyć.',
       'herramientas.ohmyposh_no_instalado':
@@ -4705,6 +4709,16 @@ export const plExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Kopie zapasowe',
+    integra:
+      'Kopia nienaruszona: każdy plik zgadza się ze swoim odciskiem SHA-256. Bez szyfrowania nie da się sprawdzić jej pochodzenia.',
+    sinCifrarTitulo: 'Kopia bez szyfrowania',
+    sinCifrarTexto:
+      'Bez szyfrowania: nie da się sprawdzić jej pochodzenia. Mógł ją tam zostawić każdy, kto może zapisywać w miejscu docelowym. Otwórz ją tylko, jeśli wiesz, że jest Twoja.',
+    sinCifrarAbrir: 'Otwórz mimo to',
+    soloNube: (n: number) =>
+      n === 1
+        ? '1 plik dostępny tylko w chmurze nie został skopiowany (jest w OneDrive, ale nie został pobrany).'
+        : `Pliki dostępne tylko w chmurze nieskopiowane: ${n} (są w OneDrive, ale nie zostały pobrane).`,
     configuracion: 'Konfiguracja',
     descripcion:
       'Kopie Twoich projektów, baz WolfCore Dev i ustawień w synchronizowanym folderze (OneDrive, Google Drive, Dropbox) lub w magazynie zgodnym z S3. Nigdy nie zawierają .env, kluczy ani node_modules.',

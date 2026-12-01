@@ -6519,8 +6519,12 @@ export class Nucleo {
     return this.copias.listar();
   }
 
-  prepararRestaurarCopia(nombre: string, contrasena?: string): Promise<VistaPreviaRestaurar> {
-    return this.copias.prepararRestauracion(nombre, contrasena);
+  prepararRestaurarCopia(
+    nombre: string,
+    contrasena?: string,
+    o: { aceptarSinCifrar?: boolean } = {},
+  ): Promise<VistaPreviaRestaurar> {
+    return this.copias.prepararRestauracion(nombre, contrasena, o);
   }
 
   restaurarCopia(o: OpcionesRestaurarCopia): Promise<ResultadoRestaurarCopia> {

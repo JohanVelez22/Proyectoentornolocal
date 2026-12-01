@@ -320,6 +320,10 @@ export const deExtra: TextosParciales = {
       'copias.s3_no_existe': 'Der Bucket existiert in diesem Speicher nicht.',
       'copias.s3_red': 'Keine Verbindung zum S3-Speicher. Prüfen Sie Endpoint und Netzwerk.',
       'copias.s3_respuesta': 'Der S3-Speicher hat mit einem Fehler geantwortet ({estado}).',
+      'copias.sin_cifrar':
+        'Diese Sicherung ist nicht verschlüsselt, obwohl Sicherungen verschlüsselt werden: Ihre Herkunft lässt sich nicht prüfen.',
+      'copias.nombre_no_coincide':
+        'Die Sicherung passt nicht zu ihrem Namen (anderes Datum, anderer Computer oder Typ): Es wurde nichts wiederhergestellt.',
       'wsl.no_disponible': 'WSL ist auf diesem Computer nicht verfügbar.',
       'wsl.distro_invalida': 'Diese Distribution existiert nicht oder kann nicht geöffnet werden.',
       'herramientas.ohmyposh_no_instalado':
@@ -4787,6 +4791,16 @@ export const deExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Datensicherungen',
+    integra:
+      'Sicherung unversehrt: Jede Datei stimmt mit ihrem SHA-256-Fingerabdruck überein. Unverschlüsselt lässt sich ihre Herkunft nicht prüfen.',
+    sinCifrarTitulo: 'Unverschlüsselte Sicherung',
+    sinCifrarTexto:
+      'Unverschlüsselt: Ihre Herkunft lässt sich nicht prüfen. Jeder, der in das Ziel schreiben kann, könnte sie abgelegt haben. Öffnen Sie sie nur, wenn Sie wissen, dass sie von Ihnen ist.',
+    sinCifrarAbrir: 'Trotzdem öffnen',
+    soloNube: (n: number) =>
+      n === 1
+        ? '1 reine Cloud-Datei wurde nicht gesichert (sie liegt in OneDrive, ist aber nicht heruntergeladen).'
+        : `${n} reine Cloud-Dateien wurden nicht gesichert (sie liegen in OneDrive, sind aber nicht heruntergeladen).`,
     configuracion: 'Konfiguration',
     descripcion:
       'Sicherungen Ihrer Projekte, der WolfCore-Dev-Datenbanken und Ihrer Einstellungen in einem synchronisierten Ordner (OneDrive, Google Drive, Dropbox) oder in S3-kompatiblem Speicher. Sie enthalten nie .env, Schlüssel oder node_modules.',

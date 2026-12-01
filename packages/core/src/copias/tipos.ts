@@ -129,6 +129,8 @@ export interface BaseManifiesto {
 export interface ManifiestoCopia {
   formato: 'wolfcore-copia';
   version: 1;
+  /** Nombre del archivo de la copia: al restaurar debe coincidir con el del archivo abierto. */
+  nombre: string;
   /** ISO. */
   fecha: string;
   /** Versión de WolfCore Dev que la hizo. */

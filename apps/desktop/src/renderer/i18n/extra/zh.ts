@@ -247,6 +247,8 @@ export const zhExtra: TextosParciales = {
       'copias.s3_no_existe': '该存储中不存在此存储桶。',
       'copias.s3_red': '无法连接到 S3 存储。请检查端点和网络。',
       'copias.s3_respuesta': 'S3 存储返回了错误（{estado}）。',
+      'copias.sin_cifrar': '备份设置为加密，但此备份未加密：无法确认其来源。',
+      'copias.nombre_no_coincide': '备份与其名称不符（日期、计算机或类型不同）：未恢复任何内容。',
       'wsl.no_disponible': '此电脑上无法使用 WSL。',
       'wsl.distro_invalida': '该发行版不存在或无法打开。',
       'herramientas.ohmyposh_no_instalado': '未安装 Oh My Posh：请先安装。',
@@ -4190,6 +4192,15 @@ export const zhExtra: TextosParciales = {
   },
   copias: {
     titulo: '备份',
+    integra: '备份完整：每个文件都与其 SHA-256 指纹一致。备份未加密，因此无法确认其来源。',
+    sinCifrarTitulo: '未加密的备份',
+    sinCifrarTexto:
+      '未加密：无法确认其来源。任何能写入存储位置的人都可能放置它。仅在确认是您自己的备份时才打开。',
+    sinCifrarAbrir: '仍然打开',
+    soloNube: (n: number) =>
+      n === 1
+        ? '有 1 个仅在云端的文件未备份（它在 OneDrive 中但未下载）。'
+        : `有 ${n} 个仅在云端的文件未备份（它们在 OneDrive 中但未下载）。`,
     configuracion: '设置',
     descripcion:
       '将您的项目、WolfCore Dev 数据库和设置备份到同步文件夹（OneDrive、Google Drive、Dropbox）或兼容 S3 的存储中。备份绝不包含 .env、密钥或 node_modules。',

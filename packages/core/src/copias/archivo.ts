@@ -7,6 +7,7 @@ import { pipeline } from 'node:stream/promises';
 import yauzl from 'yauzl';
 import yazl from 'yazl';
 import { ErrorWolf } from '../errores';
+import { PATRON_COPIA } from './nombres';
 import {
   ALCANCES_COPIA,
   type AlcanceCopia,
@@ -81,6 +82,7 @@ export interface EntradaArchivo {
 }
 
 export interface CabeceraManifiesto {
+  nombre: string;
   fecha: string;
   app: string;
   equipo: string;
@@ -179,7 +181,10 @@ export function validarManifiesto(bruto: unknown): ManifiestoCopia {
   const fecha = bruto['fecha'];
   const equipo = bruto['equipo'];
   const alcance = bruto['alcance'];
+  const nombre = bruto['nombre'];
   if (
+    typeof nombre !== 'string' ||
+    !PATRON_COPIA.test(nombre) ||
     !textoCorto(fecha, 40) ||
     Number.isNaN(Date.parse(fecha)) ||
     typeof equipo !== 'string' ||
@@ -246,6 +251,7 @@ export function validarManifiesto(bruto: unknown): ManifiestoCopia {
   return {
     formato: 'wolfcore-copia',
     version: 1,
+    nombre,
     fecha,
     app: typeof bruto['app'] === 'string' ? bruto['app'].slice(0, 40) : '',
     equipo,

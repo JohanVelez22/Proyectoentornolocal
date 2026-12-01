@@ -59,10 +59,12 @@ const api: ApiEntorno = {
     hacerProyecto: (sitioId, o) => invocar('copias.hacerProyecto', sitioId, o ?? {}),
     hacerBase: (motor, base, o) => invocar('copias.hacerBase', motor, base, o ?? {}),
     lista: () => invocar('copias.lista'),
-    preparar: (nombre, contrasena) =>
-      contrasena === undefined
-        ? invocar('copias.preparar', nombre)
-        : invocar('copias.preparar', nombre, contrasena),
+    preparar: (nombre, contrasena, opciones) =>
+      opciones !== undefined
+        ? invocar('copias.preparar', nombre, contrasena ?? null, opciones)
+        : contrasena === undefined
+          ? invocar('copias.preparar', nombre)
+          : invocar('copias.preparar', nombre, contrasena),
     elegirCarpetaRestaurar: () => invocar('copias.elegirCarpetaRestaurar'),
     restaurar: (o) => invocar('copias.restaurar', o),
     descartar: () => invocar('copias.descartar'),

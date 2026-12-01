@@ -309,6 +309,10 @@ export const nlExtra: TextosParciales = {
       'copias.s3_red':
         'Kon geen verbinding maken met de S3-opslag. Controleer het endpoint en het netwerk.',
       'copias.s3_respuesta': 'De S3-opslag antwoordde met een fout ({estado}).',
+      'copias.sin_cifrar':
+        'Deze back-up is niet versleuteld terwijl back-ups versleuteld worden: de herkomst kan niet worden gecontroleerd.',
+      'copias.nombre_no_coincide':
+        'De back-up komt niet overeen met zijn naam (andere datum, computer of type): er is niets hersteld.',
       'wsl.no_disponible': 'WSL is niet beschikbaar op deze computer.',
       'wsl.distro_invalida': 'Die distributie bestaat niet of kan niet worden geopend.',
       'herramientas.ohmyposh_no_instalado':
@@ -4723,6 +4727,16 @@ export const nlExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Back-ups',
+    integra:
+      'Back-up intact: elk bestand komt overeen met zijn SHA-256-vingerafdruk. Hij is niet versleuteld, dus de herkomst kan niet worden gecontroleerd.',
+    sinCifrarTitulo: 'Onversleutelde back-up',
+    sinCifrarTexto:
+      'Niet versleuteld: de herkomst kan niet worden gecontroleerd. Iedereen die naar de bestemming kan schrijven, kan hem daar hebben neergezet. Open hem alleen als je weet dat hij van jou is.',
+    sinCifrarAbrir: 'Toch openen',
+    soloNube: (n: number) =>
+      n === 1
+        ? '1 bestand dat alleen in de cloud staat is niet geback-upt (het staat in OneDrive maar is niet gedownload).'
+        : `${n} bestanden die alleen in de cloud staan zijn niet geback-upt (ze staan in OneDrive maar zijn niet gedownload).`,
     configuracion: 'Configuratie',
     descripcion:
       'Back-ups van je projecten, van de WolfCore Dev-databases en van je instellingen in een gesynchroniseerde map (OneDrive, Google Drive, Dropbox) of in S3-compatibele opslag. Ze bevatten nooit .env, sleutels of node_modules.',

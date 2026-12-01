@@ -68,12 +68,30 @@ watch(mostrar, (v) => {
   }
 });
 
-async function abrir(): Promise<void> {
+async function abrir(aceptarSinCifrar = false): Promise<void> {
   const c = props.copia;
   if (!c) return;
   const clave = contrasena.value;
+  // Con el cifrado activo, una copia sin cifrar solo se abre con una confirmación aparte.
+  if (!c.cifrada && copias.estado?.config.cifrar && !aceptarSinCifrar) {
+    dialog.warning({
+      title: t.sinCifrarTitulo,
+      content: t.sinCifrarTexto,
+      positiveText: t.sinCifrarAbrir,
+      negativeText: textos.acciones.cancelar,
+      onPositiveClick: () => void abrir(true),
+      onNegativeClick: () => {
+        mostrar.value = false;
+      },
+    });
+    return;
+  }
   const v = await ejecutar('abrir', () =>
-    clave ? api().copias.preparar(c.nombre, clave) : api().copias.preparar(c.nombre),
+    aceptarSinCifrar
+      ? api().copias.preparar(c.nombre, clave || undefined, { aceptarSinCifrar: true })
+      : clave
+        ? api().copias.preparar(c.nombre, clave)
+        : api().copias.preparar(c.nombre),
   );
   contrasena.value = '';
   if (!v) return;
@@ -159,7 +177,7 @@ const fecha = (iso: string): string =>
           :aria-label="t.contrasena"
           :input-props="{ autocomplete: 'off', spellcheck: false }"
           maxlength="1024"
-          @keyup.enter="abrir"
+          @keyup.enter="abrir()"
         />
       </template>
       <p v-else-if="ocupado('abrir')" class="cargando">
@@ -185,7 +203,7 @@ const fecha = (iso: string): string =>
       <template v-else-if="vista">
         <p class="verificada">
           <NIcon :size="16"><CheckmarkCircle /></NIcon>
-          <span>{{ t.verificada }}</span>
+          <span>{{ vista.cifrada ? t.verificada : t.integra }}</span>
         </p>
         <template v-if="vista.proyectos.length">
           <p class="subtitulo">{{ t.proyectos }}</p>
@@ -261,7 +279,7 @@ const fecha = (iso: string): string =>
           type="primary"
           :disabled="contrasena === ''"
           :loading="ocupado('abrir')"
-          @click="abrir"
+          @click="abrir()"
         >
           {{ t.abrir }}
         </NButton>

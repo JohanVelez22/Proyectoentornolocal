@@ -265,6 +265,7 @@ import {
   contrasenaCopias,
   opcionesHacerCopia,
   nombreCopiaIpc,
+  opcionesPrepararCopia,
   sitioCopia,
   validarRestaurarCopia,
   accesoCompartir,
@@ -1249,9 +1250,11 @@ const TABLA: Record<RutaIpc, Manejador> = {
     return sinClave(p.contrasena ?? '', () => n.copiaDeBase(objetivo, b, p.contrasena));
   },
   'copias.lista': (n) => n.listarCopias(),
-  'copias.preparar': async (n, _s, nombre, contrasena) => {
-    const c = contrasena === undefined ? undefined : contrasenaCopias(contrasena);
-    return sinClave(c ?? '', () => n.prepararRestaurarCopia(nombreCopiaIpc(nombre), c));
+  'copias.preparar': async (n, _s, nombre, contrasena, opciones) => {
+    const c =
+      contrasena === undefined || contrasena === null ? undefined : contrasenaCopias(contrasena);
+    const o = opcionesPrepararCopia(opciones);
+    return sinClave(c ?? '', () => n.prepararRestaurarCopia(nombreCopiaIpc(nombre), c, o));
   },
   'copias.elegirCarpetaRestaurar': async (_n, s) =>
     s.elegidas.registrar(await s.elegirCarpeta(), 'restaurarCopia'),

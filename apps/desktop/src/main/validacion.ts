@@ -2712,6 +2712,19 @@ export function opcionesHacerCopia(v: unknown): { contrasena?: string } {
   return o['contrasena'] === undefined ? {} : { contrasena: contrasenaCopias(o['contrasena']) };
 }
 
+/**
+ * Opciones de «Abrir la copia»: solo `aceptarSinCifrar` (la confirmación aparte de abrir una copia
+ * sin cifrar con el cifrado activo); el núcleo exige exactamente `true`.
+ */
+export function opcionesPrepararCopia(v: unknown): { aceptarSinCifrar?: boolean } {
+  if (v === undefined) return {};
+  const o = objetoPlano<Record<string, unknown>>(v, 'opciones');
+  soloClaves(o, ['aceptarSinCifrar'], 'opciones');
+  return o['aceptarSinCifrar'] === undefined
+    ? {}
+    : { aceptarSinCifrar: booleano(o['aceptarSinCifrar'], 'aceptarSinCifrar') };
+}
+
 /** Solo el nombre exacto de una copia de WolfCore Dev: nunca una ruta ni otra clave del bucket. */
 export function nombreCopiaIpc(v: unknown): string {
   const n = textoAcotado(v, 1, 100, 'nombre');

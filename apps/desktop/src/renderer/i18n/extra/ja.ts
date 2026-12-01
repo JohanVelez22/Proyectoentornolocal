@@ -304,6 +304,10 @@ export const jaExtra: TextosParciales = {
       'copias.s3_red':
         'S3 ストレージに接続できませんでした。エンドポイントとネットワークを確認してください。',
       'copias.s3_respuesta': 'S3 ストレージがエラーを返しました ({estado})。',
+      'copias.sin_cifrar':
+        'バックアップを暗号化する設定なのに、このバックアップは暗号化されていません: 出所を確認できません。',
+      'copias.nombre_no_coincide':
+        'バックアップが名前と一致しません (日付、コンピューター、種類が異なります)。何も復元されていません。',
       'wsl.no_disponible': 'このコンピューターでは WSL を利用できません。',
       'wsl.distro_invalida': 'そのディストリビューションは存在しないか、開けません。',
       'herramientas.ohmyposh_no_instalado':
@@ -4617,6 +4621,16 @@ export const jaExtra: TextosParciales = {
   },
   copias: {
     titulo: 'バックアップ',
+    integra:
+      'バックアップは完全です: すべてのファイルが SHA-256 フィンガープリントと一致しました。暗号化されていないため、出所は確認できません。',
+    sinCifrarTitulo: '暗号化されていないバックアップ',
+    sinCifrarTexto:
+      '暗号化されていません: 出所を確認できません。保存先に書き込める人なら誰でも置けたものです。自分のものだと分かっている場合だけ開いてください。',
+    sinCifrarAbrir: 'それでも開く',
+    soloNube: (n: number) =>
+      n === 1
+        ? 'クラウドのみのファイル 1 件はバックアップされませんでした (OneDrive にあり、ダウンロードされていません)。'
+        : `クラウドのみのファイル ${n} 件はバックアップされませんでした (OneDrive にあり、ダウンロードされていません)。`,
     configuracion: '設定',
     descripcion:
       'プロジェクト、WolfCore Dev のデータベース、設定のバックアップを、同期フォルダー (OneDrive、Google Drive、Dropbox) または S3 互換ストレージに保存します。.env、鍵、node_modules は決して含みません。',

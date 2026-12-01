@@ -307,6 +307,10 @@ export const itExtra: TextosParciales = {
       'copias.s3_no_existe': 'Il bucket non esiste in quello storage.',
       'copias.s3_red': 'Impossibile connettersi allo storage S3. Verifica l’endpoint e la rete.',
       'copias.s3_respuesta': 'Lo storage S3 ha risposto con un errore ({estado}).',
+      'copias.sin_cifrar':
+        'Questo backup non è cifrato mentre i backup lo sono: la sua origine non si può verificare.',
+      'copias.nombre_no_coincide':
+        'Il backup non corrisponde al suo nome (data, computer o tipo diversi): non è stato ripristinato nulla.',
       'wsl.no_disponible': 'WSL non è disponibile su questo computer.',
       'wsl.distro_invalida': 'Questa distribuzione non esiste o non può essere aperta.',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh non è installato: lo installi prima.',
@@ -4689,6 +4693,16 @@ export const itExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Backup',
+    integra:
+      'Backup integro: ogni file corrisponde alla sua impronta SHA-256. Non essendo cifrato, la sua origine non si può verificare.',
+    sinCifrarTitulo: 'Backup non cifrato',
+    sinCifrarTexto:
+      'Non cifrato: la sua origine non si può verificare. Chiunque possa scrivere nella destinazione potrebbe averlo lasciato lì. Aprilo solo se sai che è tuo.',
+    sinCifrarAbrir: 'Apri comunque',
+    soloNube: (n: number) =>
+      n === 1
+        ? '1 file solo nel cloud non è stato copiato (è in OneDrive ma non scaricato).'
+        : `${n} file solo nel cloud non sono stati copiati (sono in OneDrive ma non scaricati).`,
     configuracion: 'Configurazione',
     descripcion:
       'Backup dei tuoi progetti, dei database di WolfCore Dev e della tua configurazione in una cartella sincronizzata (OneDrive, Google Drive, Dropbox) o in uno storage compatibile S3. Non contengono mai .env, chiavi né node_modules.',

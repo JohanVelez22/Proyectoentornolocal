@@ -1,4 +1,5 @@
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -344,6 +345,39 @@ describe('restaurar', () => {
   });
 });
 
+describe('origen de la copia (revisión M2)', () => {
+  it('con el cifrado activo, una copia sin cifrar solo se abre con su confirmación aparte', async () => {
+    const s = new ServicioCopias(deps);
+    const r = await s.hacerCopia({ origen: 'manual' });
+    expect(r.nombre.endsWith('.zip')).toBe(true);
+    config.cifrar = true;
+    expect(await codigo(s.prepararRestauracion(r.nombre))).toBe('copias.sin_cifrar');
+    expect(
+      await codigo(
+        s.prepararRestauracion(r.nombre, undefined, { aceptarSinCifrar: 'si' as never }),
+      ),
+    ).toBe('copias.sin_cifrar');
+    const v = await s.prepararRestauracion(r.nombre, undefined, { aceptarSinCifrar: true });
+    expect(v.cifrada).toBe(false);
+    await s.descartar();
+  });
+
+  it('el manifiesto lleva el nombre del archivo: otro nombre (otra fecha o equipo) se rechaza', async () => {
+    const s = new ServicioCopias(deps);
+    const r = await s.hacerCopia({ origen: 'manual' });
+    expect((await verificarCopia(path.join(nube, r.nombre))).nombre).toBe(r.nombre);
+    for (const otro of [
+      'wolfcore-copia-20261130-100000-abcdef12-completa.zip',
+      'wolfcore-copia-20261201-100000-99999999-completa.zip',
+      'wolfcore-copia-20261201-100000-abcdef12-proyecto.zip',
+    ]) {
+      copyFileSync(path.join(nube, r.nombre), path.join(nube, otro));
+      expect(await codigo(s.prepararRestauracion(otro)), otro).toBe('copias.nombre_no_coincide');
+    }
+    expect(readdirSync(path.join(datos, 'tmp'))).toEqual([]);
+  });
+});
+
 describe('formato y zip-slip', () => {
   async function zipCon(
     entradas: { nombre: string; datos: string }[],
@@ -360,6 +394,7 @@ describe('formato y zip-slip', () => {
     JSON.stringify({
       formato: 'wolfcore-copia',
       version: 1,
+      nombre: 'wolfcore-copia-20261201-100000-abcdef12-completa.zip',
       fecha: '2026-12-01T10:00:00.000Z',
       app: '0.1.0',
       equipo: EQ,
@@ -455,6 +490,7 @@ describe('formato y zip-slip', () => {
     writeFileSync(f, 'a');
     await expect(
       escribirCopia(path.join(raiz, 'x.zip'), [{ ruta: '../fuera', abs: f }], {
+        nombre: 'wolfcore-copia-20261201-100000-abcdef12-completa.zip',
         fecha: new Date().toISOString(),
         app: '',
         equipo: EQ,

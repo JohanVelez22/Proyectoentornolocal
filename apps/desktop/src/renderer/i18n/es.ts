@@ -908,6 +908,10 @@ export const es = {
       'copias.s3_red':
         'No se pudo conectar con el almacenamiento S3. Compruebe el endpoint y la red.',
       'copias.s3_respuesta': 'El almacenamiento S3 respondió con un error ({estado}).',
+      'copias.sin_cifrar':
+        'Esta copia no está cifrada y las copias van cifradas: no se puede comprobar su origen.',
+      'copias.nombre_no_coincide':
+        'La copia no corresponde a su nombre (fecha, equipo o tipo distintos): no se restauró nada.',
       'perfiles.frase_incorrecta': 'La frase no es correcta: no se importó nada.',
       'perfiles.certificados_sin_ca':
         'Los certificados de los sitios solo viajan junto con la CA cifrada: incluya la CA con una frase.',
@@ -9286,6 +9290,16 @@ export const es = {
   /** Copias de seguridad (G3d): Ajustes, asistente, restaurar y accesos. */
   copias: {
     titulo: 'Copias de seguridad',
+    integra:
+      'Copia íntegra: cada archivo coincide con su huella SHA-256. Sin cifrar, no se puede comprobar su origen.',
+    sinCifrarTitulo: 'Copia sin cifrar',
+    sinCifrarTexto:
+      'Sin cifrar: no se puede comprobar su origen. Cualquiera que pueda escribir en el destino pudo dejarla ahí. Ábrala solo si sabe que es suya.',
+    sinCifrarAbrir: 'Abrir de todos modos',
+    soloNube: (n: number) =>
+      n === 1
+        ? '1 archivo solo en la nube no se copió (está en OneDrive sin descargar).'
+        : `${n} archivos solo en la nube no se copiaron (están en OneDrive sin descargar).`,
     configuracion: 'Configuración',
     descripcion:
       'Copias de sus proyectos, de las bases de WolfCore Dev y de su configuración en una carpeta sincronizada (OneDrive, Google Drive, Dropbox) o en un almacenamiento compatible con S3. Nunca llevan .env, claves ni node_modules.',

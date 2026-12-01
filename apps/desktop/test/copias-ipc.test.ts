@@ -8,6 +8,7 @@ import {
   contrasenaCopias,
   nombreCopiaIpc,
   opcionesHacerCopia,
+  opcionesPrepararCopia,
   RutasElegidas,
   sitioCopia,
   validarCambiosCopias,
@@ -121,6 +122,13 @@ describe('validación del IPC de copias', () => {
     }
     expect(sitioCopia('tienda-test')).toBe('tienda-test');
     expect(() => sitioCopia('../otro')).toThrow();
+  });
+
+  it('abrir la copia: solo aceptarSinCifrar y booleano (revisión M2)', () => {
+    expect(opcionesPrepararCopia(undefined)).toEqual({});
+    expect(opcionesPrepararCopia({ aceptarSinCifrar: true })).toEqual({ aceptarSinCifrar: true });
+    expect(() => opcionesPrepararCopia({ aceptarSinCifrar: 'true' })).toThrow();
+    expect(() => opcionesPrepararCopia({ aceptarSinCifrar: true, otra: 1 })).toThrow();
   });
 
   it('restaurar: carpeta del diálogo de restaurar, listas acotadas y confirmado tal cual', () => {

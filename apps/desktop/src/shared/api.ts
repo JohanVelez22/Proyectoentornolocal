@@ -1057,7 +1057,11 @@ export interface ApiEntorno {
     ): Promise<ResultadoCopia>;
     lista(): Promise<ItemCopia[]>;
     /** Baja, descifra y verifica la copia; devuelve lo que se puede restaurar (no extrae nada). */
-    preparar(nombre: string, contrasena?: string): Promise<VistaPreviaRestaurar>;
+    preparar(
+      nombre: string,
+      contrasena?: string,
+      opciones?: { aceptarSinCifrar: boolean },
+    ): Promise<VistaPreviaRestaurar>;
     /** Diálogo de la carpeta donde se restauran los proyectos (cada uno en una subcarpeta nueva). */
     elegirCarpetaRestaurar(): Promise<string | null>;
     restaurar(o: {

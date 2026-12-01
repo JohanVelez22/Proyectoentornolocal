@@ -300,6 +300,10 @@ export const idExtra: TextosParciales = {
       'copias.s3_no_existe': 'Bucket tidak ada di penyimpanan itu.',
       'copias.s3_red': 'Tidak dapat terhubung ke penyimpanan S3. Periksa endpoint dan jaringan.',
       'copias.s3_respuesta': 'Penyimpanan S3 membalas dengan galat ({estado}).',
+      'copias.sin_cifrar':
+        'Cadangan ini tidak dienkripsi padahal cadangan diatur terenkripsi: asalnya tidak dapat diperiksa.',
+      'copias.nombre_no_coincide':
+        'Cadangan tidak cocok dengan namanya (tanggal, komputer, atau jenis berbeda): tidak ada yang dipulihkan.',
       'wsl.no_disponible': 'WSL tidak tersedia di komputer ini.',
       'wsl.distro_invalida': 'Distribusi itu tidak ada atau tidak dapat dibuka.',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh belum terpasang: pasang terlebih dahulu.',
@@ -4590,6 +4594,16 @@ export const idExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Cadangan',
+    integra:
+      'Cadangan utuh: setiap berkas cocok dengan sidik jari SHA-256-nya. Karena tidak dienkripsi, asalnya tidak dapat diperiksa.',
+    sinCifrarTitulo: 'Cadangan tidak terenkripsi',
+    sinCifrarTexto:
+      'Tidak dienkripsi: asalnya tidak dapat diperiksa. Siapa pun yang dapat menulis ke tujuan bisa meletakkannya di sana. Buka hanya jika Anda yakin itu milik Anda.',
+    sinCifrarAbrir: 'Tetap buka',
+    soloNube: (n: number) =>
+      n === 1
+        ? '1 berkas yang hanya ada di cloud tidak dicadangkan (ada di OneDrive tetapi belum diunduh).'
+        : `${n} berkas yang hanya ada di cloud tidak dicadangkan (ada di OneDrive tetapi belum diunduh).`,
     configuracion: 'Konfigurasi',
     descripcion:
       'Cadangan proyek Anda, basis data WolfCore Dev, dan pengaturan Anda di folder yang disinkronkan (OneDrive, Google Drive, Dropbox) atau penyimpanan yang kompatibel dengan S3. Cadangan tidak pernah berisi .env, kunci, atau node_modules.',

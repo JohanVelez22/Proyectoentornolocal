@@ -953,6 +953,10 @@ export const fr: Textos = {
       'copias.s3_red':
         'Impossible de se connecter au stockage S3. Vérifiez l’endpoint et le réseau.',
       'copias.s3_respuesta': 'Le stockage S3 a répondu par une erreur ({estado}).',
+      'copias.sin_cifrar':
+        'Cette sauvegarde n’est pas chiffrée alors que les sauvegardes le sont : son origine ne peut pas être vérifiée.',
+      'copias.nombre_no_coincide':
+        'La sauvegarde ne correspond pas à son nom (date, ordinateur ou type différents) : rien n’a été restauré.',
       'perfiles.frase_incorrecta': "La phrase n'est pas correcte : rien n'a été importé.",
       'perfiles.certificados_sin_ca':
         "Les certificats des sites ne voyagent qu'avec la CA chiffrée : incluez la CA avec une phrase.",
@@ -9519,6 +9523,16 @@ export const fr: Textos = {
   },
   copias: {
     titulo: 'Sauvegardes',
+    integra:
+      'Sauvegarde intacte : chaque fichier correspond à son empreinte SHA-256. Non chiffrée, son origine ne peut pas être vérifiée.',
+    sinCifrarTitulo: 'Sauvegarde non chiffrée',
+    sinCifrarTexto:
+      'Non chiffrée : son origine ne peut pas être vérifiée. Toute personne pouvant écrire dans la destination a pu la déposer. Ne l’ouvrez que si vous savez qu’elle est à vous.',
+    sinCifrarAbrir: 'Ouvrir quand même',
+    soloNube: (n: number) =>
+      n === 1
+        ? '1 fichier uniquement dans le cloud n’a pas été sauvegardé (il est dans OneDrive sans être téléchargé).'
+        : `${n} fichiers uniquement dans le cloud n’ont pas été sauvegardés (ils sont dans OneDrive sans être téléchargés).`,
     configuracion: 'Configuration',
     descripcion:
       'Sauvegardes de vos projets, des bases de WolfCore Dev et de votre configuration dans un dossier synchronisé (OneDrive, Google Drive, Dropbox) ou dans un stockage compatible S3. Elles ne contiennent jamais .env, de clés ni node_modules.',

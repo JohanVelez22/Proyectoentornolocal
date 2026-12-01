@@ -294,6 +294,10 @@ export const trExtra: TextosParciales = {
       'copias.s3_no_existe': 'Bu depolamada kova yok.',
       'copias.s3_red': 'S3 depolamaya bağlanılamadı. Uç noktayı ve ağı kontrol edin.',
       'copias.s3_respuesta': 'S3 depolama bir hatayla yanıt verdi ({estado}).',
+      'copias.sin_cifrar':
+        'Yedekler şifreli olarak ayarlı ama bu yedek şifresiz: kaynağı doğrulanamaz.',
+      'copias.nombre_no_coincide':
+        'Yedek adıyla eşleşmiyor (farklı tarih, bilgisayar veya tür): hiçbir şey geri yüklenmedi.',
       'wsl.no_disponible': 'WSL bu bilgisayarda kullanılamıyor.',
       'wsl.distro_invalida': 'Bu dağıtım yok veya açılamıyor.',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh yüklü değil: önce yükleyin.',
@@ -4565,6 +4569,16 @@ export const trExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Yedekler',
+    integra:
+      'Yedek sağlam: her dosya SHA-256 parmak iziyle eşleşiyor. Şifresiz olduğu için kaynağı doğrulanamaz.',
+    sinCifrarTitulo: 'Şifresiz yedek',
+    sinCifrarTexto:
+      'Şifresiz: kaynağı doğrulanamaz. Hedefe yazabilen herkes onu oraya bırakmış olabilir. Yalnızca sizin olduğunu biliyorsanız açın.',
+    sinCifrarAbrir: 'Yine de aç',
+    soloNube: (n: number) =>
+      n === 1
+        ? 'Yalnızca bulutta olan 1 dosya yedeklenmedi (OneDrive’da ama indirilmemiş).'
+        : `Yalnızca bulutta olan ${n} dosya yedeklenmedi (OneDrive’da ama indirilmemiş).`,
     configuracion: 'Yapılandırma',
     descripcion:
       'Projelerinizin, WolfCore Dev veritabanlarının ve ayarlarınızın yedekleri; eşitlenen bir klasörde (OneDrive, Google Drive, Dropbox) veya S3 uyumlu depolamada. Yedekler hiçbir zaman .env, anahtar veya node_modules içermez.',

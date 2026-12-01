@@ -894,6 +894,10 @@ export const en: Textos = {
       'copias.s3_no_existe': 'The bucket does not exist in that storage.',
       'copias.s3_red': 'Could not connect to the S3 storage. Check the endpoint and the network.',
       'copias.s3_respuesta': 'The S3 storage replied with an error ({estado}).',
+      'copias.sin_cifrar':
+        'This backup is not encrypted while backups are set to be encrypted: its origin cannot be checked.',
+      'copias.nombre_no_coincide':
+        'The backup does not match its name (different date, computer or type): nothing was restored.',
       'perfiles.frase_incorrecta': 'The passphrase is not correct: nothing was imported.',
       'perfiles.certificados_sin_ca':
         'Site certificates only travel together with the encrypted CA: include the CA with a passphrase.',
@@ -9240,6 +9244,16 @@ export const en: Textos = {
   },
   copias: {
     titulo: 'Backups',
+    integra:
+      'Backup intact: every file matches its SHA-256 fingerprint. It is not encrypted, so its origin cannot be checked.',
+    sinCifrarTitulo: 'Unencrypted backup',
+    sinCifrarTexto:
+      'Not encrypted: its origin cannot be checked. Anyone who can write to the destination could have left it there. Open it only if you know it is yours.',
+    sinCifrarAbrir: 'Open anyway',
+    soloNube: (n: number) =>
+      n === 1
+        ? '1 cloud-only file was not backed up (it is in OneDrive but not downloaded).'
+        : `${n} cloud-only files were not backed up (they are in OneDrive but not downloaded).`,
     configuracion: 'Settings',
     descripcion:
       'Backups of your projects, of the WolfCore Dev databases and of your settings in a synced folder (OneDrive, Google Drive, Dropbox) or in S3-compatible storage. They never include .env, keys or node_modules.',
