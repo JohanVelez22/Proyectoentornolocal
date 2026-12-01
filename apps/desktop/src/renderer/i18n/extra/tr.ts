@@ -1332,6 +1332,83 @@ export const trExtra: TextosParciales = {
     hacerRespaldo: 'Şimdi yedek al',
   },
   herramientas: {
+    analizadorUrl: {
+      avisoSinTls:
+        'Şifrelenmemiş bir şema (http, ws veya ftp) kullanıyor: ağ üzerinden giden her şey okunabilir ve değiştirilebilir.',
+      avisoCredenciales:
+        'URL kullanıcı adı veya parola içeriyor. Paylaşmayın ve görünür yerlerde bırakmayın: görenler bunları kullanabilir.',
+      avisoHomografo:
+        'Ad, birden çok alfabeyi karıştırıyor ({etiquetas}): başka bir siteyi taklit eden bir eş görünümlü karakter oyunu olabilir.',
+      avisoRastreo: 'Bir izleme bağlantısına benziyor: {claves}.',
+      avisoEsquema: 'Şema yoktu: https:// varsayıldı.',
+      quitarRastreo: 'İzlemeyi kaldır',
+      resultado: 'Sonuç URL',
+      componente: 'Bir bileşeni kodla veya çöz',
+      componenteAyuda:
+        'Bir parametre değeri veya yol bölümü için kullanışlı (yüzde kodlama: boşluk = %20).',
+      codificar: 'Kodla',
+      decodificar: 'Çöz',
+      decodificarMal: 'Geçerli bir % dizisi değil: çözülemiyor.',
+      ayuda:
+        'Bir URL yapıştırın; parçalarını görün, parametrelerini düzenleyin, izleme veya şüpheli bağlantıları tespit edin. Her şey bu bilgisayarda olur: hiçbir ağ isteği gönderilmez.',
+      entrada: 'Çözümlenecek URL',
+      limpiar: 'Temizle',
+      invalida: "Bu geçerli bir URL'ye benzemiyor.",
+      larga: 'URL çok uzun (en fazla {maximo} karakter).',
+      esquema: 'Şema',
+      usuario: 'Kullanıcı',
+      clave: 'Parola',
+      host: 'Ana bilgisayar (host)',
+      hostUnicode: 'Unicode olarak',
+      puerto: 'Bağlantı noktası',
+      puertoDefecto: '{puerto} (şemanın varsayılanı)',
+      ninguno: '(yok)',
+      ruta: 'Yol',
+      segmentos: 'Bölümler (çözülmüş)',
+      fragmento: 'Parça',
+      parametros: 'Sorgu parametreleri',
+      colClave: 'Anahtar',
+      colValor: 'Değer',
+      anadir: 'Parametre ekle',
+      quitar: '{clave} parametresini kaldır',
+    },
+    areaJuego: {
+      abrirArchivo: 'Dosya aç…',
+      guardarArchivo: 'Farklı kaydet…',
+      guardado: '{archivo} konumuna kaydedildi.',
+      salida: 'Standart çıktı',
+      salidaError: 'Hata çıktısı',
+      sinSalida: '(boş)',
+      truncada: '{tope} ile sınırlandı: gösterilenden daha fazla çıktı var.',
+      codigoSalida: 'Çıkış kodu',
+      tiempo: 'Süre',
+      finPlazo: "{segundos} sn'lik süre sınırı aşıldığı için durduruldu.",
+      finDetenido: 'Bitmeden durduruldu.',
+      senal: '{senal} sinyaliyle sonlandı.',
+      vacio: 'Çalıştırmak için biraz kod yazın.',
+      editorAria: 'Kod parçası',
+      ayuda:
+        "Bir kod parçası yazın, dili seçin ve Çalıştır'a basın. Proje oluşturmadan pratik yapmak ve bildiklerinizi sınamak için kullanışlıdır.",
+      aviso:
+        'Kod, SİZİN bilgisayarınızda, sizin izinlerinizle çalışır: dosyalarınızı okuyabilir, değiştirebilir veya silebilir ve ağı kullanabilir. Yalıtılmış bir ortam (sandbox) değildir. Yalnızca anladığınız kodu çalıştırın.',
+      nota: 'Her çalıştırma kendi geçici klasörünü (bitince silinir) ve en az düzeyde bir ortamı (WolfCore Dev değişkenleri veya anahtarları yok) kullanır; aynı anda yalnızca bir kod parçası çalışır.',
+      lenguaje: 'Dil',
+      version: 'Sürüm',
+      predeterminada: '{version} (varsayılan)',
+      sinRuntime: '{lenguaje} için kurulu bir sürüm yok.',
+      irVersiones: "Sürümler'e git",
+      ejecutar: 'Çalıştır',
+      ejecutando: 'Çalışıyor…',
+      detener: 'Durdur',
+      atajo: 'Çalıştırmak için Ctrl+Enter',
+      plazo: 'Süre sınırı (saniye)',
+      entrada: 'Standart girdi (isteğe bağlı)',
+      entradaAyuda: 'Programın standart girdiden aldığı metin.',
+      ejemplo: 'Örnek',
+      ejemploHola: 'Merhaba dünya',
+      ejemploBucle: 'Döngü',
+      ejemploFuncion: 'Fonksiyon',
+    },
     vozATexto: {
       ayuda:
         'whisper.cpp ile bir sesi veya kendi sesinizi yazıya dökün. Her şey bu bilgisayarda olur: ses ve metin buradan çıkmaz.',
@@ -2279,6 +2356,16 @@ export const trExtra: TextosParciales = {
         'Sunucudaki herhangi bir kullanıcı bunu değiştirebilir: «diğerleri» için yazma izni vermekten kaçının.',
     },
     lista: {
+      analizadorUrl: {
+        nombre: 'URL çözümleyici',
+        descripcion:
+          "Bir URL'yi parçalarına ayırın, parametrelerini düzenleyin, izleme ve şüpheli bağlantıları tespit edin; hepsi bu bilgisayarda.",
+      },
+      areaJuego: {
+        nombre: 'Kod oyun alanı',
+        descripcion:
+          "Bu bilgisayarda kurulu sürümlerle PHP, JavaScript veya Python'u deneyin ve pratik yapın.",
+      },
       vozATexto: {
         nombre: 'Sesten metne',
         descripcion:

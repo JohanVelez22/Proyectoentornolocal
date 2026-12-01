@@ -31,7 +31,16 @@ export type TarjetaConPestanas = keyof typeof PESTANAS_TARJETA;
  * (timestamps y zonas horarias) va en Sistema junto a la limpieza de disco.
  */
 export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]> = {
-  codigo: ['editor', 'buscar', 'comparar', 'regex', 'json', 'markdown'],
+  codigo: [
+    'editor',
+    'buscar',
+    'comparar',
+    'regex',
+    'json',
+    'markdown',
+    'areaJuego',
+    'analizadorUrl',
+  ],
   red: ['clienteHttp', 'puertos', 'websocket', 'certificados', 'compartir', 'miRed', 'guias'],
   seguridad: ['contrasenas', 'cripto', 'entorno'],
   archivos: [
@@ -102,4 +111,6 @@ export const HERRAMIENTAS_ANCHAS: readonly string[] = [
   'guiaGit',
   'clienteHttp',
   'editor',
+  'areaJuego',
+  'analizadorUrl',
 ];

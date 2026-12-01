@@ -1337,6 +1337,83 @@ export const idExtra: TextosParciales = {
     hacerRespaldo: 'Buat cadangan sekarang',
   },
   herramientas: {
+    analizadorUrl: {
+      avisoSinTls:
+        'Memakai skema tanpa enkripsi (http, ws, atau ftp): yang melewati jaringan dapat dibaca dan diubah.',
+      avisoCredenciales:
+        'URL berisi nama pengguna atau kata sandi. Jangan dibagikan atau dibiarkan di tempat yang terlihat: siapa pun yang melihatnya dapat memakainya.',
+      avisoHomografo:
+        'Nama mencampur beberapa aksara ({etiquetas}): bisa jadi homograf yang meniru situs lain.',
+      avisoRastreo: 'Tampaknya tautan pelacakan: {claves}.',
+      avisoEsquema: 'Tidak ada skema: diasumsikan https://.',
+      quitarRastreo: 'Hapus pelacakan',
+      resultado: 'URL hasil',
+      componente: 'Enkode atau dekode komponen',
+      componenteAyuda:
+        'Berguna untuk nilai parameter atau segmen path (pengodean persen: spasi = %20).',
+      codificar: 'Enkode',
+      decodificar: 'Dekode',
+      decodificarMal: 'Bukan urutan % yang valid: tidak dapat didekode.',
+      ayuda:
+        'Tempel URL untuk melihat bagiannya, mengubah parameter, dan mengenali pelacakan atau tautan mencurigakan. Semua dilakukan di komputer ini: tidak ada permintaan jaringan yang dikirim.',
+      entrada: 'URL yang dianalisis',
+      limpiar: 'Bersihkan',
+      invalida: 'Itu tampaknya bukan URL yang valid.',
+      larga: 'URL terlalu panjang (maksimal {maximo} karakter).',
+      esquema: 'Skema',
+      usuario: 'Pengguna',
+      clave: 'Kata sandi',
+      host: 'Host',
+      hostUnicode: 'Dalam Unicode',
+      puerto: 'Port',
+      puertoDefecto: '{puerto} (bawaan skema)',
+      ninguno: '(tidak ada)',
+      ruta: 'Path',
+      segmentos: 'Segmen (didekode)',
+      fragmento: 'Fragmen',
+      parametros: 'Parameter kueri',
+      colClave: 'Kunci',
+      colValor: 'Nilai',
+      anadir: 'Tambah parameter',
+      quitar: 'Hapus parameter {clave}',
+    },
+    areaJuego: {
+      abrirArchivo: 'Buka berkas…',
+      guardarArchivo: 'Simpan sebagai…',
+      guardado: 'Disimpan ke {archivo}.',
+      salida: 'Keluaran standar',
+      salidaError: 'Keluaran galat',
+      sinSalida: '(kosong)',
+      truncada: 'Dipotong hingga {tope}: keluaran lebih banyak daripada yang ditampilkan.',
+      codigoSalida: 'Kode keluar',
+      tiempo: 'Waktu',
+      finPlazo: 'Dihentikan karena melewati batas waktu {segundos} dtk.',
+      finDetenido: 'Dihentikan sebelum selesai.',
+      senal: 'Berakhir oleh sinyal {senal}.',
+      vacio: 'Tulis kode untuk dijalankan.',
+      editorAria: 'Kode cuplikan',
+      ayuda:
+        'Tulis cuplikan, pilih bahasa, lalu tekan Jalankan. Berguna untuk berlatih dan menguji pengetahuan tanpa membuat proyek.',
+      aviso:
+        'Kode berjalan di komputer ANDA dengan izin Anda: dapat membaca, mengubah, atau menghapus berkas Anda dan menggunakan jaringan. Ini bukan lingkungan terisolasi (bukan sandbox). Jalankan hanya kode yang Anda pahami.',
+      nota: 'Setiap eksekusi memakai folder sementara sendiri yang dihapus setelah selesai, lingkungan minimal (tanpa variabel atau kunci WolfCore Dev), dan hanya satu cuplikan berjalan pada satu waktu.',
+      lenguaje: 'Bahasa',
+      version: 'Versi',
+      predeterminada: '{version} (bawaan)',
+      sinRuntime: 'Belum ada versi {lenguaje} yang terpasang.',
+      irVersiones: 'Buka Versi',
+      ejecutar: 'Jalankan',
+      ejecutando: 'Berjalan…',
+      detener: 'Hentikan',
+      atajo: 'Ctrl+Enter untuk menjalankan',
+      plazo: 'Batas waktu (detik)',
+      entrada: 'Masukan standar (opsional)',
+      entradaAyuda: 'Teks yang diterima program lewat masukan standar.',
+      ejemplo: 'Contoh',
+      ejemploHola: 'Halo dunia',
+      ejemploBucle: 'Perulangan',
+      ejemploFuncion: 'Fungsi',
+    },
     vozATexto: {
       ayuda:
         'Transkripsikan audio atau suara Anda sendiri dengan whisper.cpp. Semuanya terjadi di komputer ini: audio dan teks tidak pernah keluar.',
@@ -2286,6 +2363,16 @@ export const idExtra: TextosParciales = {
         'Pengguna mana pun di server dapat mengubahnya: hindari memberi izin tulis kepada «lainnya».',
     },
     lista: {
+      analizadorUrl: {
+        nombre: 'Penganalisis URL',
+        descripcion:
+          'Uraikan URL, ubah parameternya, dan kenali pelacakan serta tautan mencurigakan, semuanya di komputer ini.',
+      },
+      areaJuego: {
+        nombre: 'Area latihan kode',
+        descripcion:
+          'Berlatih dan coba PHP, JavaScript, atau Python dengan versi yang terpasang di komputer ini.',
+      },
       vozATexto: {
         nombre: 'Suara ke teks',
         descripcion:

@@ -1388,6 +1388,83 @@ export const itExtra: TextosParciales = {
     hacerRespaldo: 'Eseguire il backup ora',
   },
   herramientas: {
+    analizadorUrl: {
+      avisoSinTls:
+        'Usa uno schema non cifrato (http, ws o ftp): ciò che viaggia in rete può essere letto e modificato.',
+      avisoCredenciales:
+        'L’URL contiene utente o password. Non la condivida né la lasci in luoghi visibili: chi la vede può usarli.',
+      avisoHomografo:
+        'Il nome mescola alfabeti ({etiquetas}): potrebbe essere un omografo che imita un altro sito.',
+      avisoRastreo: 'Sembra un link di tracciamento: {claves}.',
+      avisoEsquema: 'Non aveva schema: si è assunto https://.',
+      quitarRastreo: 'Rimuovi tracciamento',
+      resultado: 'URL risultante',
+      componente: 'Codificare o decodificare un componente',
+      componenteAyuda:
+        'Utile per il valore di un parametro o un segmento del percorso (codifica percentuale: spazio = %20).',
+      codificar: 'Codifica',
+      decodificar: 'Decodifica',
+      decodificarMal: 'Non è una sequenza % valida: impossibile decodificare.',
+      ayuda:
+        'Incolli un URL per vederlo a pezzi, modificarne i parametri e individuare tracciamento o link sospetti. Tutto avviene su questo computer: non viene inviata alcuna richiesta di rete.',
+      entrada: 'URL da analizzare',
+      limpiar: 'Pulisci',
+      invalida: 'Non sembra un URL valido.',
+      larga: 'L’URL è troppo lungo (massimo {maximo} caratteri).',
+      esquema: 'Schema',
+      usuario: 'Utente',
+      clave: 'Password',
+      host: 'Host',
+      hostUnicode: 'In Unicode',
+      puerto: 'Porta',
+      puertoDefecto: '{puerto} (quello dello schema)',
+      ninguno: '(nessuno)',
+      ruta: 'Percorso',
+      segmentos: 'Segmenti (decodificati)',
+      fragmento: 'Frammento',
+      parametros: 'Parametri della query',
+      colClave: 'Chiave',
+      colValor: 'Valore',
+      anadir: 'Aggiungi parametro',
+      quitar: 'Rimuovi il parametro {clave}',
+    },
+    areaJuego: {
+      abrirArchivo: 'Apri file…',
+      guardarArchivo: 'Salva con nome…',
+      guardado: 'Salvato in {archivo}.',
+      salida: 'Output standard',
+      salidaError: 'Output di errore',
+      sinSalida: '(vuoto)',
+      truncada: 'Ridotto a {tope}: c’è più output di quello mostrato.',
+      codigoSalida: 'Codice di uscita',
+      tiempo: 'Tempo',
+      finPlazo: 'Interrotto allo scadere del limite di {segundos} s.',
+      finDetenido: 'Interrotto prima della fine.',
+      senal: 'Terminato dal segnale {senal}.',
+      vacio: 'Scriva del codice da eseguire.',
+      editorAria: 'Codice del frammento',
+      ayuda:
+        'Scriva un frammento, scelga il linguaggio e prema Esegui. Utile per esercitarsi e mettere alla prova ciò che sa, senza creare un progetto.',
+      aviso:
+        'Il codice viene eseguito sul SUO computer, con i suoi permessi: può leggere, modificare o eliminare i suoi file e usare la rete. Non è un ambiente isolato (non è una sandbox). Esegua solo codice che comprende.',
+      nota: 'Ogni esecuzione usa una cartella temporanea propria, eliminata al termine, un ambiente minimo (senza variabili né chiavi di WolfCore Dev) e viene eseguito un solo frammento alla volta.',
+      lenguaje: 'Linguaggio',
+      version: 'Versione',
+      predeterminada: '{version} (predefinita)',
+      sinRuntime: 'Non è installata alcuna versione di {lenguaje}.',
+      irVersiones: 'Vai a Versioni',
+      ejecutar: 'Esegui',
+      ejecutando: 'In esecuzione…',
+      detener: 'Interrompi',
+      atajo: 'Ctrl+Invio per eseguire',
+      plazo: 'Limite di tempo (secondi)',
+      entrada: 'Input standard (facoltativo)',
+      entradaAyuda: 'Testo che il programma riceve dall’input standard.',
+      ejemplo: 'Esempio',
+      ejemploHola: 'Ciao mondo',
+      ejemploBucle: 'Ciclo',
+      ejemploFuncion: 'Funzione',
+    },
     vozATexto: {
       ayuda:
         'Trascriva un audio o la sua voce con whisper.cpp. Tutto avviene su questo computer: l’audio e il testo non ne escono.',
@@ -2343,6 +2420,16 @@ export const itExtra: TextosParciales = {
         'Qualsiasi utente del server potrebbe modificarlo: eviti di dare scrittura a «altri».',
     },
     lista: {
+      analizadorUrl: {
+        nombre: 'Analizzatore di URL',
+        descripcion:
+          'Scomponga un URL, modifichi i parametri e individui tracciamento e link sospetti, senza uscire da questo computer.',
+      },
+      areaJuego: {
+        nombre: 'Area di prova del codice',
+        descripcion:
+          'Eserciti e provi PHP, JavaScript o Python con le versioni installate su questo computer.',
+      },
       vozATexto: {
         nombre: 'Da voce a testo',
         descripcion:

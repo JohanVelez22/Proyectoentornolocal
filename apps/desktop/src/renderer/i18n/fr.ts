@@ -4593,6 +4593,83 @@ export const fr: Textos = {
   },
 
   herramientas: {
+    analizadorUrl: {
+      avisoSinTls:
+        'Il utilise un schéma non chiffré (http, ws ou ftp) : ce qui circule sur le réseau peut être lu et modifié.',
+      avisoCredenciales:
+        'L’URL contient un identifiant ou un mot de passe. Ne la partagez pas et ne la laissez pas visible : quiconque la voit peut les utiliser.',
+      avisoHomografo:
+        'Le nom mélange des alphabets ({etiquetas}) : il pourrait s’agir d’un homographe imitant un autre site.',
+      avisoRastreo: 'Cela ressemble à un lien de suivi : {claves}.',
+      avisoEsquema: 'Sans schéma : https:// a été supposé.',
+      quitarRastreo: 'Retirer le suivi',
+      resultado: 'URL obtenue',
+      componente: 'Encoder ou décoder un composant',
+      componenteAyuda:
+        'Utile pour la valeur d’un paramètre ou un segment de chemin (encodage pourcent : espace = %20).',
+      codificar: 'Encoder',
+      decodificar: 'Décoder',
+      decodificarMal: 'Séquence % non valide : décodage impossible.',
+      ayuda:
+        'Collez une URL pour la voir par parties, modifier ses paramètres et repérer le pistage ou les liens suspects. Tout se passe sur cet ordinateur : aucune requête réseau n’est envoyée.',
+      entrada: 'URL à analyser',
+      limpiar: 'Effacer',
+      invalida: 'Cela ne ressemble pas à une URL valide.',
+      larga: 'L’URL est trop longue ({maximo} caractères au maximum).',
+      esquema: 'Schéma',
+      usuario: 'Utilisateur',
+      clave: 'Mot de passe',
+      host: 'Hôte',
+      hostUnicode: 'En Unicode',
+      puerto: 'Port',
+      puertoDefecto: '{puerto} (celui du schéma)',
+      ninguno: '(aucun)',
+      ruta: 'Chemin',
+      segmentos: 'Segments (décodés)',
+      fragmento: 'Fragment',
+      parametros: 'Paramètres de requête',
+      colClave: 'Clé',
+      colValor: 'Valeur',
+      anadir: 'Ajouter un paramètre',
+      quitar: 'Retirer le paramètre {clave}',
+    },
+    areaJuego: {
+      abrirArchivo: 'Ouvrir un fichier…',
+      guardarArchivo: 'Enregistrer sous…',
+      guardado: 'Enregistré dans {archivo}.',
+      salida: 'Sortie standard',
+      salidaError: 'Sortie d’erreur',
+      sinSalida: '(vide)',
+      truncada: 'Tronquée à {tope} : il y a plus de sortie que ce qui est affiché.',
+      codigoSalida: 'Code de sortie',
+      tiempo: 'Durée',
+      finPlazo: 'Interrompu après le délai de {segundos} s.',
+      finDetenido: 'Arrêté avant la fin.',
+      senal: 'Terminé par le signal {senal}.',
+      vacio: 'Écrivez du code à exécuter.',
+      editorAria: 'Code de l’extrait',
+      ayuda:
+        'Écrivez un extrait, choisissez le langage et cliquez sur Exécuter. Pratique pour s’exercer et tester ses connaissances sans créer de projet.',
+      aviso:
+        'Le code s’exécute sur VOTRE ordinateur, avec vos droits : il peut lire, modifier ou supprimer vos fichiers et utiliser le réseau. Ce n’est pas un environnement isolé (pas un sandbox). N’exécutez que du code que vous comprenez.',
+      nota: 'Chaque exécution utilise son propre dossier temporaire, supprimé à la fin, un environnement minimal (sans variables ni clés de WolfCore Dev) et un seul extrait tourne à la fois.',
+      lenguaje: 'Langage',
+      version: 'Version',
+      predeterminada: '{version} (par défaut)',
+      sinRuntime: 'Aucune version de {lenguaje} n’est installée.',
+      irVersiones: 'Aller à Versions',
+      ejecutar: 'Exécuter',
+      ejecutando: 'Exécution…',
+      detener: 'Arrêter',
+      atajo: 'Ctrl+Entrée pour exécuter',
+      plazo: 'Délai (secondes)',
+      entrada: 'Entrée standard (facultative)',
+      entradaAyuda: 'Texte que le programme reçoit sur l’entrée standard.',
+      ejemplo: 'Exemple',
+      ejemploHola: 'Bonjour le monde',
+      ejemploBucle: 'Boucle',
+      ejemploFuncion: 'Fonction',
+    },
     vozATexto: {
       ayuda:
         'Transcrivez un fichier audio ou votre propre voix avec whisper.cpp. Tout se passe sur cet ordinateur : l’audio et le texte n’en sortent jamais.',
@@ -5191,6 +5268,16 @@ export const fr: Textos = {
       hayBloque: 'Ce profil contient déjà le bloc de WolfCore Dev.',
     },
     lista: {
+      analizadorUrl: {
+        nombre: 'Analyseur d’URL',
+        descripcion:
+          'Décomposez une URL, modifiez ses paramètres et repérez le pistage et les liens suspects, sans quitter cet ordinateur.',
+      },
+      areaJuego: {
+        nombre: 'Bac à sable de code',
+        descripcion:
+          'Exercez-vous et testez PHP, JavaScript ou Python avec les versions installées sur cet ordinateur.',
+      },
       vozATexto: {
         nombre: 'Voix en texte',
         descripcion:

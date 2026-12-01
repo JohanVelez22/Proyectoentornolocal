@@ -4440,6 +4440,83 @@ export const en: Textos = {
   },
 
   herramientas: {
+    analizadorUrl: {
+      avisoSinTls:
+        'It uses an unencrypted scheme (http, ws or ftp): anything sent over the network can be read and altered.',
+      avisoCredenciales:
+        'The URL includes a user name or password. Do not share it or leave it where others can see it: anyone who sees it can use them.',
+      avisoHomografo:
+        'The name mixes alphabets ({etiquetas}): it could be a homograph imitating another site.',
+      avisoRastreo: 'This looks like a tracking link: {claves}.',
+      avisoEsquema: 'It had no scheme: https:// was assumed.',
+      quitarRastreo: 'Remove tracking',
+      resultado: 'Resulting URL',
+      componente: 'Encode or decode a component',
+      componenteAyuda:
+        'Handy for a parameter value or a path segment (percent-encoding: space = %20).',
+      codificar: 'Encode',
+      decodificar: 'Decode',
+      decodificarMal: 'Not a valid % sequence: it cannot be decoded.',
+      ayuda:
+        'Paste a URL to see its parts, edit its parameters and spot tracking or suspicious links. Everything happens on this computer: no network request is made.',
+      entrada: 'URL to analyze',
+      limpiar: 'Clear',
+      invalida: 'That does not look like a valid URL.',
+      larga: 'The URL is too long (maximum {maximo} characters).',
+      esquema: 'Scheme',
+      usuario: 'User',
+      clave: 'Password',
+      host: 'Host',
+      hostUnicode: 'In Unicode',
+      puerto: 'Port',
+      puertoDefecto: '{puerto} (the scheme’s default)',
+      ninguno: '(none)',
+      ruta: 'Path',
+      segmentos: 'Segments (decoded)',
+      fragmento: 'Fragment',
+      parametros: 'Query parameters',
+      colClave: 'Key',
+      colValor: 'Value',
+      anadir: 'Add parameter',
+      quitar: 'Remove parameter {clave}',
+    },
+    areaJuego: {
+      abrirArchivo: 'Open file…',
+      guardarArchivo: 'Save as…',
+      guardado: 'Saved to {archivo}.',
+      salida: 'Standard output',
+      salidaError: 'Error output',
+      sinSalida: '(empty)',
+      truncada: 'Trimmed to {tope}: there is more output than shown.',
+      codigoSalida: 'Exit code',
+      tiempo: 'Time',
+      finPlazo: 'Stopped after exceeding the {segundos} s time limit.',
+      finDetenido: 'Stopped before it finished.',
+      senal: 'Ended by signal {senal}.',
+      vacio: 'Write some code to run.',
+      editorAria: 'Snippet code',
+      ayuda:
+        'Write a snippet, pick the language and press Run. Handy for practicing and testing what you know, without creating a project.',
+      aviso:
+        'The code runs on YOUR computer with your permissions: it can read, change or delete your files and use the network. It is not an isolated environment (not a sandbox). Only run code you understand.',
+      nota: 'Each run uses its own temporary folder, deleted when it ends, a minimal environment (no WolfCore Dev variables or keys), and only one snippet runs at a time.',
+      lenguaje: 'Language',
+      version: 'Version',
+      predeterminada: '{version} (default)',
+      sinRuntime: 'No version of {lenguaje} is installed.',
+      irVersiones: 'Go to Versions',
+      ejecutar: 'Run',
+      ejecutando: 'Running…',
+      detener: 'Stop',
+      atajo: 'Ctrl+Enter to run',
+      plazo: 'Time limit (seconds)',
+      entrada: 'Standard input (optional)',
+      entradaAyuda: 'Text the program receives on standard input.',
+      ejemplo: 'Example',
+      ejemploHola: 'Hello world',
+      ejemploBucle: 'Loop',
+      ejemploFuncion: 'Function',
+    },
     vozATexto: {
       ayuda:
         'Transcribe an audio file or your own voice with whisper.cpp. Everything happens on this computer: the audio and the text never leave it.',
@@ -5017,6 +5094,16 @@ export const en: Textos = {
       hayBloque: 'This profile already has the WolfCore Dev block.',
     },
     lista: {
+      analizadorUrl: {
+        nombre: 'URL analyzer',
+        descripcion:
+          'Break a URL into parts, edit its parameters and spot tracking and suspicious links, without leaving this computer.',
+      },
+      areaJuego: {
+        nombre: 'Code playground',
+        descripcion:
+          'Practice and try out PHP, JavaScript or Python with the versions installed on this computer.',
+      },
       vozATexto: {
         nombre: 'Speech to text',
         descripcion:

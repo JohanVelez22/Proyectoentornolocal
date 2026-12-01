@@ -1356,6 +1356,83 @@ export const jaExtra: TextosParciales = {
     hacerRespaldo: '今すぐバックアップ',
   },
   herramientas: {
+    analizadorUrl: {
+      avisoSinTls:
+        '暗号化されていないスキーム（http、ws、ftp）です。ネットワーク上の内容は読み取りや改ざんが可能です。',
+      avisoCredenciales:
+        'この URL にはユーザー名またはパスワードが含まれています。共有したり、人目に付く場所に残したりしないでください。見た人が利用できてしまいます。',
+      avisoHomografo:
+        '名前に複数の文字体系が混在しています（{etiquetas}）。別のサイトを装った同形異字の可能性があります。',
+      avisoRastreo: 'トラッキング用のリンクのようです：{claves}。',
+      avisoEsquema: 'スキームがなかったため https:// とみなしました。',
+      quitarRastreo: 'トラッキングを削除',
+      resultado: '結果の URL',
+      componente: 'コンポーネントのエンコード／デコード',
+      componenteAyuda:
+        'パラメーターの値やパスのセグメントに便利です（パーセントエンコード：スペース = %20）。',
+      codificar: 'エンコード',
+      decodificar: 'デコード',
+      decodificarMal: '有効な % シーケンスではないため、デコードできません。',
+      ayuda:
+        'URL を貼り付けると、パーツごとに確認し、パラメーターを編集し、トラッキングや不審なリンクを検出できます。すべてこのコンピューター内で処理され、ネットワーク要求は一切送信されません。',
+      entrada: '解析する URL',
+      limpiar: 'クリア',
+      invalida: '有効な URL ではないようです。',
+      larga: 'URL が長すぎます（最大 {maximo} 文字）。',
+      esquema: 'スキーム',
+      usuario: 'ユーザー',
+      clave: 'パスワード',
+      host: 'ホスト',
+      hostUnicode: 'Unicode 表記',
+      puerto: 'ポート',
+      puertoDefecto: '{puerto}（スキームの既定）',
+      ninguno: '（なし）',
+      ruta: 'パス',
+      segmentos: 'セグメント（デコード済み）',
+      fragmento: 'フラグメント',
+      parametros: 'クエリパラメーター',
+      colClave: 'キー',
+      colValor: '値',
+      anadir: 'パラメーターを追加',
+      quitar: 'パラメーター {clave} を削除',
+    },
+    areaJuego: {
+      abrirArchivo: 'ファイルを開く…',
+      guardarArchivo: '名前を付けて保存…',
+      guardado: '{archivo} に保存しました。',
+      salida: '標準出力',
+      salidaError: '標準エラー出力',
+      sinSalida: '（空）',
+      truncada: '{tope} に切り詰めました。表示されている以上の出力があります。',
+      codigoSalida: '終了コード',
+      tiempo: '所要時間',
+      finPlazo: '制限時間 {segundos} 秒を超えたため中断しました。',
+      finDetenido: '完了前に停止しました。',
+      senal: 'シグナル {senal} で終了しました。',
+      vacio: '実行するコードを入力してください。',
+      editorAria: 'スニペットのコード',
+      ayuda:
+        'コードの断片を書き、言語を選んで「実行」を押します。プロジェクトを作らずに練習や確認ができます。',
+      aviso:
+        'コードは、お使いのコンピューター上で、あなたの権限で実行されます。ファイルの読み取り・変更・削除やネットワークの利用が可能です。隔離された環境（サンドボックス）ではありません。理解できるコードだけを実行してください。',
+      nota: '実行ごとに専用の一時フォルダー（終了時に削除）と最小限の環境（WolfCore Dev の変数やキーなし）を使い、同時に実行できるスニペットは 1 つだけです。',
+      lenguaje: '言語',
+      version: 'バージョン',
+      predeterminada: '{version}（既定）',
+      sinRuntime: '{lenguaje} のバージョンがインストールされていません。',
+      irVersiones: 'バージョンへ移動',
+      ejecutar: '実行',
+      ejecutando: '実行中…',
+      detener: '停止',
+      atajo: 'Ctrl+Enter で実行',
+      plazo: '制限時間（秒）',
+      entrada: '標準入力（任意）',
+      entradaAyuda: 'プログラムが標準入力で受け取るテキスト。',
+      ejemplo: 'サンプル',
+      ejemploHola: 'Hello world',
+      ejemploBucle: 'ループ',
+      ejemploFuncion: '関数',
+    },
     vozATexto: {
       ayuda:
         'whisper.cpp で音声ファイルや自分の声を文字起こしします。処理はすべてこのパソコン内で行われ、音声もテキストも外に出ることはありません。',
@@ -2310,6 +2387,16 @@ export const jaExtra: TextosParciales = {
         'サーバーのどのユーザーでも変更できてしまいます。「その他」に書き込み権限を与えないでください。',
     },
     lista: {
+      analizadorUrl: {
+        nombre: 'URL アナライザー',
+        descripcion:
+          'URL を分解し、パラメーターを編集し、トラッキングや不審なリンクを見つけます。すべてこのコンピューター内で完結します。',
+      },
+      areaJuego: {
+        nombre: 'コードの練習場',
+        descripcion:
+          'このコンピューターにインストール済みのバージョンで、PHP・JavaScript・Python を練習・試行できます。',
+      },
       vozATexto: {
         nombre: '音声からテキスト',
         descripcion:

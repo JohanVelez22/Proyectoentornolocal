@@ -23,7 +23,16 @@ describe('Herramientas por secciones (D38a)', () => {
   it('hay 5 secciones con las tarjetas pedidas', () => {
     expect(SECCIONES_HERRAMIENTAS).toEqual(['codigo', 'red', 'seguridad', 'archivos', 'sistema']);
     expect(TARJETAS_POR_SECCION).toEqual({
-      codigo: ['editor', 'buscar', 'comparar', 'regex', 'json', 'markdown'],
+      codigo: [
+        'editor',
+        'buscar',
+        'comparar',
+        'regex',
+        'json',
+        'markdown',
+        'areaJuego',
+        'analizadorUrl',
+      ],
       red: ['clienteHttp', 'puertos', 'websocket', 'certificados', 'compartir', 'miRed', 'guias'],
       seguridad: ['contrasenas', 'cripto', 'entorno'],
       archivos: [

@@ -1388,6 +1388,83 @@ export const plExtra: TextosParciales = {
     hacerRespaldo: 'Wykonaj kopię zapasową teraz',
   },
   herramientas: {
+    analizadorUrl: {
+      avisoSinTls:
+        'Używa schematu bez szyfrowania (http, ws lub ftp): to, co idzie przez sieć, można odczytać i zmienić.',
+      avisoCredenciales:
+        'Adres URL zawiera nazwę użytkownika lub hasło. Nie udostępniaj go i nie zostawiaj w widocznych miejscach: każdy, kto go zobaczy, może ich użyć.',
+      avisoHomografo:
+        'Nazwa miesza alfabety ({etiquetas}): może to być homograf podszywający się pod inną stronę.',
+      avisoRastreo: 'Wygląda na link śledzący: {claves}.',
+      avisoEsquema: 'Brak schematu: przyjęto https://.',
+      quitarRastreo: 'Usuń śledzenie',
+      resultado: 'Wynikowy adres URL',
+      componente: 'Kodowanie lub dekodowanie składnika',
+      componenteAyuda:
+        'Przydatne dla wartości parametru lub segmentu ścieżki (kodowanie procentowe: spacja = %20).',
+      codificar: 'Zakoduj',
+      decodificar: 'Zdekoduj',
+      decodificarMal: 'To nie jest prawidłowa sekwencja %: nie można zdekodować.',
+      ayuda:
+        'Wklej adres URL, aby zobaczyć jego części, edytować parametry i wykrywać śledzenie lub podejrzane linki. Wszystko dzieje się na tym komputerze: nie jest wysyłane żadne żądanie sieciowe.',
+      entrada: 'Adres URL do analizy',
+      limpiar: 'Wyczyść',
+      invalida: 'To nie wygląda na prawidłowy adres URL.',
+      larga: 'Adres URL jest za długi (maksymalnie {maximo} znaków).',
+      esquema: 'Schemat',
+      usuario: 'Użytkownik',
+      clave: 'Hasło',
+      host: 'Host',
+      hostUnicode: 'W Unicode',
+      puerto: 'Port',
+      puertoDefecto: '{puerto} (domyślny dla schematu)',
+      ninguno: '(brak)',
+      ruta: 'Ścieżka',
+      segmentos: 'Segmenty (zdekodowane)',
+      fragmento: 'Fragment',
+      parametros: 'Parametry zapytania',
+      colClave: 'Klucz',
+      colValor: 'Wartość',
+      anadir: 'Dodaj parametr',
+      quitar: 'Usuń parametr {clave}',
+    },
+    areaJuego: {
+      abrirArchivo: 'Otwórz plik…',
+      guardarArchivo: 'Zapisz jako…',
+      guardado: 'Zapisano w {archivo}.',
+      salida: 'Standardowe wyjście',
+      salidaError: 'Wyjście błędów',
+      sinSalida: '(puste)',
+      truncada: 'Przycięto do {tope}: wyjścia jest więcej, niż pokazano.',
+      codigoSalida: 'Kod wyjścia',
+      tiempo: 'Czas',
+      finPlazo: 'Zatrzymano po przekroczeniu limitu {segundos} s.',
+      finDetenido: 'Zatrzymano przed zakończeniem.',
+      senal: 'Zakończono sygnałem {senal}.',
+      vacio: 'Napisz kod do uruchomienia.',
+      editorAria: 'Kod fragmentu',
+      ayuda:
+        'Napisz fragment, wybierz język i kliknij Uruchom. Przydatne do ćwiczeń i sprawdzania wiedzy bez tworzenia projektu.',
+      aviso:
+        'Kod działa na TWOIM komputerze z Twoimi uprawnieniami: może czytać, zmieniać i usuwać Twoje pliki oraz korzystać z sieci. To nie jest środowisko izolowane (nie piaskownica). Uruchamiaj tylko kod, który rozumiesz.',
+      nota: 'Każde uruchomienie używa własnego folderu tymczasowego, usuwanego po zakończeniu, minimalnego środowiska (bez zmiennych i kluczy WolfCore Dev), a naraz działa tylko jeden fragment.',
+      lenguaje: 'Język',
+      version: 'Wersja',
+      predeterminada: '{version} (domyślna)',
+      sinRuntime: 'Nie zainstalowano żadnej wersji {lenguaje}.',
+      irVersiones: 'Przejdź do Wersji',
+      ejecutar: 'Uruchom',
+      ejecutando: 'Uruchamianie…',
+      detener: 'Zatrzymaj',
+      atajo: 'Ctrl+Enter, aby uruchomić',
+      plazo: 'Limit czasu (sekundy)',
+      entrada: 'Standardowe wejście (opcjonalne)',
+      entradaAyuda: 'Tekst, który program otrzymuje przez standardowe wejście.',
+      ejemplo: 'Przykład',
+      ejemploHola: 'Witaj, świecie',
+      ejemploBucle: 'Pętla',
+      ejemploFuncion: 'Funkcja',
+    },
     vozATexto: {
       ayuda:
         'Przepisz nagranie lub własny głos za pomocą whisper.cpp. Wszystko dzieje się na tym komputerze: nagranie i tekst nigdy go nie opuszczają.',
@@ -2345,6 +2422,16 @@ export const plExtra: TextosParciales = {
         'Dowolny użytkownik serwera mógłby go zmienić: lepiej nie nadawać zapisu grupie „inni”.',
     },
     lista: {
+      analizadorUrl: {
+        nombre: 'Analizator adresów URL',
+        descripcion:
+          'Rozłóż adres URL na części, edytuj parametry i wykrywaj śledzenie oraz podejrzane linki, nie opuszczając tego komputera.',
+      },
+      areaJuego: {
+        nombre: 'Plac zabaw dla kodu',
+        descripcion:
+          'Ćwicz i testuj PHP, JavaScript lub Pythona na wersjach zainstalowanych na tym komputerze.',
+      },
       vozATexto: {
         nombre: 'Mowa na tekst',
         descripcion:

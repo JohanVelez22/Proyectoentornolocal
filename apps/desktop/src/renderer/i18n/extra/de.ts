@@ -1430,6 +1430,83 @@ export const deExtra: TextosParciales = {
     hacerRespaldo: 'Jetzt Sicherung erstellen',
   },
   herramientas: {
+    analizadorUrl: {
+      avisoSinTls:
+        'Es nutzt ein unverschlüsseltes Schema (http, ws oder ftp): Was über das Netz geht, kann gelesen und verändert werden.',
+      avisoCredenciales:
+        'Die URL enthält Benutzername oder Passwort. Geben Sie sie nicht weiter und lassen Sie sie nicht sichtbar liegen: Wer sie sieht, kann sie nutzen.',
+      avisoHomografo:
+        'Der Name mischt Schriften ({etiquetas}): Es könnte ein Homograph sein, der eine andere Seite nachahmt.',
+      avisoRastreo: 'Das sieht nach einem Tracking-Link aus: {claves}.',
+      avisoEsquema: 'Es gab kein Schema: https:// wurde angenommen.',
+      quitarRastreo: 'Tracking entfernen',
+      resultado: 'Resultierende URL',
+      componente: 'Eine Komponente kodieren oder dekodieren',
+      componenteAyuda:
+        'Praktisch für einen Parameterwert oder ein Pfadsegment (Prozent-Kodierung: Leerzeichen = %20).',
+      codificar: 'Kodieren',
+      decodificar: 'Dekodieren',
+      decodificarMal: 'Keine gültige %-Sequenz: Dekodieren nicht möglich.',
+      ayuda:
+        'Fügen Sie eine URL ein, um sie in ihre Teile zu zerlegen, Parameter zu bearbeiten und Tracking oder verdächtige Links zu erkennen. Alles geschieht auf diesem Rechner: Es wird keine Netzwerkanfrage gesendet.',
+      entrada: 'Zu analysierende URL',
+      limpiar: 'Leeren',
+      invalida: 'Das sieht nicht nach einer gültigen URL aus.',
+      larga: 'Die URL ist zu lang (höchstens {maximo} Zeichen).',
+      esquema: 'Schema',
+      usuario: 'Benutzer',
+      clave: 'Passwort',
+      host: 'Host',
+      hostUnicode: 'In Unicode',
+      puerto: 'Port',
+      puertoDefecto: '{puerto} (Standard des Schemas)',
+      ninguno: '(keine)',
+      ruta: 'Pfad',
+      segmentos: 'Segmente (dekodiert)',
+      fragmento: 'Fragment',
+      parametros: 'Abfrageparameter',
+      colClave: 'Schlüssel',
+      colValor: 'Wert',
+      anadir: 'Parameter hinzufügen',
+      quitar: 'Parameter {clave} entfernen',
+    },
+    areaJuego: {
+      abrirArchivo: 'Datei öffnen …',
+      guardarArchivo: 'Speichern unter …',
+      guardado: 'Gespeichert unter {archivo}.',
+      salida: 'Standardausgabe',
+      salidaError: 'Fehlerausgabe',
+      sinSalida: '(leer)',
+      truncada: 'Auf {tope} gekürzt: Es gibt mehr Ausgabe als angezeigt.',
+      codigoSalida: 'Exitcode',
+      tiempo: 'Dauer',
+      finPlazo: 'Nach Überschreiten des Zeitlimits von {segundos} s abgebrochen.',
+      finDetenido: 'Vor dem Ende gestoppt.',
+      senal: 'Durch das Signal {senal} beendet.',
+      vacio: 'Schreiben Sie Code, den Sie ausführen können.',
+      editorAria: 'Code des Schnipsels',
+      ayuda:
+        'Schreiben Sie ein Codeschnipsel, wählen Sie die Sprache und klicken Sie auf Ausführen. Ideal zum Üben und Testen ohne ein Projekt anzulegen.',
+      aviso:
+        'Der Code läuft auf IHREM Rechner mit Ihren Berechtigungen: Er kann Ihre Dateien lesen, ändern oder löschen und das Netzwerk nutzen. Es ist keine isolierte Umgebung (keine Sandbox). Führen Sie nur Code aus, den Sie verstehen.',
+      nota: 'Jede Ausführung nutzt einen eigenen temporären Ordner, der am Ende gelöscht wird, eine minimale Umgebung (ohne Variablen oder Schlüssel von WolfCore Dev) und es läuft immer nur ein Schnipsel.',
+      lenguaje: 'Sprache',
+      version: 'Version',
+      predeterminada: '{version} (Standard)',
+      sinRuntime: 'Es ist keine Version von {lenguaje} installiert.',
+      irVersiones: 'Zu Versionen',
+      ejecutar: 'Ausführen',
+      ejecutando: 'Läuft …',
+      detener: 'Stoppen',
+      atajo: 'Strg+Eingabe zum Ausführen',
+      plazo: 'Zeitlimit (Sekunden)',
+      entrada: 'Standardeingabe (optional)',
+      entradaAyuda: 'Text, den das Programm über die Standardeingabe erhält.',
+      ejemplo: 'Beispiel',
+      ejemploHola: 'Hallo Welt',
+      ejemploBucle: 'Schleife',
+      ejemploFuncion: 'Funktion',
+    },
     vozATexto: {
       ayuda:
         'Transkribieren Sie ein Audio oder Ihre eigene Stimme mit whisper.cpp. Alles passiert auf diesem Rechner: Audio und Text verlassen ihn nie.',
@@ -2407,6 +2484,16 @@ export const deExtra: TextosParciales = {
         'Jeder Benutzer des Servers könnte die Datei ändern: Vermeiden Sie Schreibrechte für „Andere“.',
     },
     lista: {
+      analizadorUrl: {
+        nombre: 'URL-Analyse',
+        descripcion:
+          'Zerlegen Sie eine URL, bearbeiten Sie ihre Parameter und erkennen Sie Tracking und verdächtige Links, ohne diesen Rechner zu verlassen.',
+      },
+      areaJuego: {
+        nombre: 'Code-Spielwiese',
+        descripcion:
+          'Üben und testen Sie PHP, JavaScript oder Python mit den auf diesem Rechner installierten Versionen.',
+      },
       vozATexto: {
         nombre: 'Sprache zu Text',
         descripcion:

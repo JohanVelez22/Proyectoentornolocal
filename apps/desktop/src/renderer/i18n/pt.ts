@@ -4472,6 +4472,83 @@ export const pt: Textos = {
   },
 
   herramientas: {
+    analizadorUrl: {
+      avisoSinTls:
+        'Usa um esquema sem criptografia (http, ws ou ftp): o que trafegar pela rede pode ser lido e alterado.',
+      avisoCredenciales:
+        'A URL traz usuário ou senha. Não a compartilhe nem a deixe em locais visíveis: quem a vir pode usá-los.',
+      avisoHomografo:
+        'O nome mistura alfabetos ({etiquetas}): pode ser um homógrafo que imita outro site.',
+      avisoRastreo: 'Parece um link de rastreamento: {claves}.',
+      avisoEsquema: 'Não tinha esquema: assumiu-se https://.',
+      quitarRastreo: 'Remover rastreamento',
+      resultado: 'URL resultante',
+      componente: 'Codificar ou decodificar um componente',
+      componenteAyuda:
+        'Útil para o valor de um parâmetro ou um segmento do caminho (codificação por cento: espaço = %20).',
+      codificar: 'Codificar',
+      decodificar: 'Decodificar',
+      decodificarMal: 'Não é uma sequência % válida: não é possível decodificar.',
+      ayuda:
+        'Cole uma URL para vê-la por partes, editar os parâmetros e detectar rastreamento ou links suspeitos. Tudo é feito neste computador: nenhuma requisição de rede é enviada.',
+      entrada: 'URL a analisar',
+      limpiar: 'Limpar',
+      invalida: 'Isso não parece uma URL válida.',
+      larga: 'A URL é longa demais (máximo de {maximo} caracteres).',
+      esquema: 'Esquema',
+      usuario: 'Usuário',
+      clave: 'Senha',
+      host: 'Servidor (host)',
+      hostUnicode: 'Em Unicode',
+      puerto: 'Porta',
+      puertoDefecto: '{puerto} (o padrão do esquema)',
+      ninguno: '(nenhum)',
+      ruta: 'Caminho',
+      segmentos: 'Segmentos (decodificados)',
+      fragmento: 'Fragmento',
+      parametros: 'Parâmetros da consulta',
+      colClave: 'Chave',
+      colValor: 'Valor',
+      anadir: 'Adicionar parâmetro',
+      quitar: 'Remover o parâmetro {clave}',
+    },
+    areaJuego: {
+      abrirArchivo: 'Abrir arquivo…',
+      guardarArchivo: 'Salvar como…',
+      guardado: 'Guardado em {archivo}.',
+      salida: 'Saída padrão',
+      salidaError: 'Saída de erro',
+      sinSalida: '(vazia)',
+      truncada: 'Recortada a {tope}: há mais saída do que a mostrada.',
+      codigoSalida: 'Código de saída',
+      tiempo: 'Tempo',
+      finPlazo: 'Interrompido ao passar o prazo de {segundos} s.',
+      finDetenido: 'Foi interrompido antes de terminar.',
+      senal: 'Terminou pelo sinal {senal}.',
+      vacio: 'Escreva algum código para executar.',
+      editorAria: 'Código do fragmento',
+      ayuda:
+        'Escreva um fragmento, escolha a linguagem e clique em Executar. Serve para praticar e testar o que sabe, sem criar um projeto.',
+      aviso:
+        'O código é executado no SEU computador, com as suas permissões: pode ler, alterar ou apagar os seus arquivos e usar a rede. Não é um ambiente isolado (não é um sandbox). Execute apenas código que entenda.',
+      nota: 'Cada execução usa uma pasta temporária própria, apagada ao terminar, um ambiente mínimo (sem variáveis nem chaves do WolfCore Dev) e roda um só fragmento de cada vez.',
+      lenguaje: 'Linguagem',
+      version: 'Versão',
+      predeterminada: '{version} (padrão)',
+      sinRuntime: 'Nenhuma versão de {lenguaje} está instalada.',
+      irVersiones: 'Ir para Versões',
+      ejecutar: 'Executar',
+      ejecutando: 'Executando…',
+      detener: 'Parar',
+      atajo: 'Ctrl+Enter para executar',
+      plazo: 'Prazo (segundos)',
+      entrada: 'Entrada padrão (opcional)',
+      entradaAyuda: 'Texto que o programa recebe pela entrada padrão.',
+      ejemplo: 'Exemplo',
+      ejemploHola: 'Olá, mundo',
+      ejemploBucle: 'Laço',
+      ejemploFuncion: 'Função',
+    },
     vozATexto: {
       ayuda:
         'Transcreva um áudio ou a sua própria voz com o whisper.cpp. Tudo acontece neste computador: o áudio e o texto não saem daqui.',
@@ -5056,6 +5133,16 @@ export const pt: Textos = {
       hayBloque: 'Este perfil já tem o bloco do WolfCore Dev.',
     },
     lista: {
+      analizadorUrl: {
+        nombre: 'Analisador de URL',
+        descripcion:
+          'Decomponha uma URL, edite os parâmetros e detecte rastreamento e links suspeitos, sem sair deste computador.',
+      },
+      areaJuego: {
+        nombre: 'Área de testes de código',
+        descripcion:
+          'Pratique e teste PHP, JavaScript ou Python com as versões instaladas neste computador.',
+      },
       vozATexto: {
         nombre: 'Voz para texto',
         descripcion:

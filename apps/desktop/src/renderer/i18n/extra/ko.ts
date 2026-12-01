@@ -1317,6 +1317,82 @@ export const koExtra: TextosParciales = {
     hacerRespaldo: '지금 백업',
   },
   herramientas: {
+    analizadorUrl: {
+      avisoSinTls:
+        '암호화되지 않은 스킴(http, ws, ftp)을 사용합니다. 네트워크로 오가는 내용은 읽히거나 변조될 수 있습니다.',
+      avisoCredenciales:
+        '이 URL에는 사용자 이름이나 비밀번호가 들어 있습니다. 공유하거나 눈에 띄는 곳에 두지 마세요. 본 사람은 누구나 사용할 수 있습니다.',
+      avisoHomografo:
+        '이름에 서로 다른 문자 체계가 섞여 있습니다({etiquetas}). 다른 사이트를 흉내 낸 동형이의 도메인일 수 있습니다.',
+      avisoRastreo: '추적 링크로 보입니다: {claves}.',
+      avisoEsquema: '스킴이 없어 https://로 간주했습니다.',
+      quitarRastreo: '추적 제거',
+      resultado: '결과 URL',
+      componente: '구성 요소 인코딩/디코딩',
+      componenteAyuda: '매개변수 값이나 경로 세그먼트에 유용합니다(퍼센트 인코딩: 공백 = %20).',
+      codificar: '인코딩',
+      decodificar: '디코딩',
+      decodificarMal: '올바른 % 시퀀스가 아니어서 디코딩할 수 없습니다.',
+      ayuda:
+        'URL을 붙여넣으면 구성 요소별로 보고, 매개변수를 편집하고, 추적이나 의심스러운 링크를 찾을 수 있습니다. 모든 처리는 이 컴퓨터에서 이루어지며 네트워크 요청은 보내지 않습니다.',
+      entrada: '분석할 URL',
+      limpiar: '지우기',
+      invalida: '올바른 URL이 아닌 것 같습니다.',
+      larga: 'URL이 너무 깁니다(최대 {maximo}자).',
+      esquema: '스킴',
+      usuario: '사용자',
+      clave: '비밀번호',
+      host: '호스트',
+      hostUnicode: '유니코드로',
+      puerto: '포트',
+      puertoDefecto: '{puerto}(스킴 기본값)',
+      ninguno: '(없음)',
+      ruta: '경로',
+      segmentos: '세그먼트(디코딩됨)',
+      fragmento: '프래그먼트',
+      parametros: '쿼리 매개변수',
+      colClave: '키',
+      colValor: '값',
+      anadir: '매개변수 추가',
+      quitar: '매개변수 {clave} 제거',
+    },
+    areaJuego: {
+      abrirArchivo: '파일 열기…',
+      guardarArchivo: '다른 이름으로 저장…',
+      guardado: '{archivo}에 저장했습니다.',
+      salida: '표준 출력',
+      salidaError: '오류 출력',
+      sinSalida: '(비어 있음)',
+      truncada: '{tope}로 잘렸습니다. 표시된 것보다 출력이 더 많습니다.',
+      codigoSalida: '종료 코드',
+      tiempo: '소요 시간',
+      finPlazo: '제한 시간 {segundos}초를 넘겨 중단되었습니다.',
+      finDetenido: '끝나기 전에 중지되었습니다.',
+      senal: '{senal} 신호로 종료되었습니다.',
+      vacio: '실행할 코드를 작성하세요.',
+      editorAria: '스니펫 코드',
+      ayuda:
+        '스니펫을 작성하고 언어를 선택한 뒤 실행을 누르세요. 프로젝트를 만들지 않고도 연습하고 지식을 시험해 볼 수 있습니다.',
+      aviso:
+        '코드는 사용자의 컴퓨터에서 사용자의 권한으로 실행됩니다. 파일을 읽고, 바꾸고, 삭제할 수 있으며 네트워크도 사용할 수 있습니다. 격리된 환경(샌드박스)이 아닙니다. 이해하는 코드만 실행하세요.',
+      nota: '실행할 때마다 전용 임시 폴더(종료 시 삭제)와 최소한의 환경(WolfCore Dev의 변수나 키 없음)을 사용하며, 한 번에 하나의 스니펫만 실행됩니다.',
+      lenguaje: '언어',
+      version: '버전',
+      predeterminada: '{version} (기본)',
+      sinRuntime: '설치된 {lenguaje} 버전이 없습니다.',
+      irVersiones: '버전으로 이동',
+      ejecutar: '실행',
+      ejecutando: '실행 중…',
+      detener: '중지',
+      atajo: 'Ctrl+Enter로 실행',
+      plazo: '제한 시간(초)',
+      entrada: '표준 입력(선택)',
+      entradaAyuda: '프로그램이 표준 입력으로 받는 텍스트입니다.',
+      ejemplo: '예제',
+      ejemploHola: 'Hello world',
+      ejemploBucle: '반복문',
+      ejemploFuncion: '함수',
+    },
     vozATexto: {
       ayuda:
         'whisper.cpp로 오디오나 내 목소리를 받아씁니다. 모든 작업은 이 컴퓨터에서 이루어지며 오디오와 텍스트는 밖으로 나가지 않습니다.',
@@ -2254,6 +2330,16 @@ export const koExtra: TextosParciales = {
         '서버의 모든 사용자가 수정할 수 있습니다. 「기타 사용자」에게 쓰기 권한을 주지 마십시오.',
     },
     lista: {
+      analizadorUrl: {
+        nombre: 'URL 분석기',
+        descripcion:
+          'URL을 구성 요소로 나누고 매개변수를 편집하며 추적과 의심스러운 링크를 찾아냅니다. 모두 이 컴퓨터 안에서 처리됩니다.',
+      },
+      areaJuego: {
+        nombre: '코드 연습장',
+        descripcion:
+          '이 컴퓨터에 설치된 버전으로 PHP, JavaScript 또는 Python을 연습하고 시험해 보세요.',
+      },
       vozATexto: {
         nombre: '음성 텍스트 변환',
         descripcion:

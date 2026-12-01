@@ -1401,6 +1401,83 @@ export const nlExtra: TextosParciales = {
     hacerRespaldo: 'Nu een back-up maken',
   },
   herramientas: {
+    analizadorUrl: {
+      avisoSinTls:
+        'Er wordt een onversleuteld schema gebruikt (http, ws of ftp): wat over het netwerk gaat, kan worden gelezen en gewijzigd.',
+      avisoCredenciales:
+        'De URL bevat een gebruikersnaam of wachtwoord. Deel hem niet en laat hem niet zichtbaar achter: iedereen die hem ziet, kan ze gebruiken.',
+      avisoHomografo:
+        'De naam combineert alfabetten ({etiquetas}): het kan een homograaf zijn die een andere site nabootst.',
+      avisoRastreo: 'Dit lijkt een trackinglink: {claves}.',
+      avisoEsquema: 'Er was geen schema: https:// is aangenomen.',
+      quitarRastreo: 'Tracking verwijderen',
+      resultado: 'Resulterende URL',
+      componente: 'Een onderdeel coderen of decoderen',
+      componenteAyuda:
+        'Handig voor een parameterwaarde of padsegment (procentcodering: spatie = %20).',
+      codificar: 'Coderen',
+      decodificar: 'Decoderen',
+      decodificarMal: 'Geen geldige %-reeks: decoderen is niet mogelijk.',
+      ayuda:
+        'Plak een URL om hem in delen te zien, de parameters te bewerken en tracking of verdachte links te herkennen. Alles gebeurt op deze computer: er wordt geen netwerkverzoek verstuurd.',
+      entrada: 'Te analyseren URL',
+      limpiar: 'Wissen',
+      invalida: 'Dit ziet er niet uit als een geldige URL.',
+      larga: 'De URL is te lang (maximaal {maximo} tekens).',
+      esquema: 'Schema',
+      usuario: 'Gebruiker',
+      clave: 'Wachtwoord',
+      host: 'Host',
+      hostUnicode: 'In Unicode',
+      puerto: 'Poort',
+      puertoDefecto: '{puerto} (standaard van het schema)',
+      ninguno: '(geen)',
+      ruta: 'Pad',
+      segmentos: 'Segmenten (gedecodeerd)',
+      fragmento: 'Fragment',
+      parametros: 'Queryparameters',
+      colClave: 'Sleutel',
+      colValor: 'Waarde',
+      anadir: 'Parameter toevoegen',
+      quitar: 'Parameter {clave} verwijderen',
+    },
+    areaJuego: {
+      abrirArchivo: 'Bestand openen…',
+      guardarArchivo: 'Opslaan als…',
+      guardado: 'Opgeslagen in {archivo}.',
+      salida: 'Standaarduitvoer',
+      salidaError: 'Foutuitvoer',
+      sinSalida: '(leeg)',
+      truncada: 'Ingekort tot {tope}: er is meer uitvoer dan getoond.',
+      codigoSalida: 'Afsluitcode',
+      tiempo: 'Duur',
+      finPlazo: 'Gestopt na overschrijding van de limiet van {segundos} s.',
+      finDetenido: 'Gestopt voordat het klaar was.',
+      senal: 'Beëindigd door signaal {senal}.',
+      vacio: 'Schrijf code om uit te voeren.',
+      editorAria: 'Code van het fragment',
+      ayuda:
+        'Schrijf een fragment, kies de taal en klik op Uitvoeren. Handig om te oefenen en je kennis te testen zonder een project aan te maken.',
+      aviso:
+        'De code draait op UW computer met uw rechten: hij kan uw bestanden lezen, wijzigen of verwijderen en het netwerk gebruiken. Het is geen geïsoleerde omgeving (geen sandbox). Voer alleen code uit die u begrijpt.',
+      nota: 'Elke uitvoering gebruikt een eigen tijdelijke map die na afloop wordt verwijderd, een minimale omgeving (zonder variabelen of sleutels van WolfCore Dev) en er draait telkens maar één fragment.',
+      lenguaje: 'Taal',
+      version: 'Versie',
+      predeterminada: '{version} (standaard)',
+      sinRuntime: 'Er is geen versie van {lenguaje} geïnstalleerd.',
+      irVersiones: 'Naar Versies',
+      ejecutar: 'Uitvoeren',
+      ejecutando: 'Bezig met uitvoeren…',
+      detener: 'Stoppen',
+      atajo: 'Ctrl+Enter om uit te voeren',
+      plazo: 'Tijdslimiet (seconden)',
+      entrada: 'Standaardinvoer (optioneel)',
+      entradaAyuda: 'Tekst die het programma via de standaardinvoer ontvangt.',
+      ejemplo: 'Voorbeeld',
+      ejemploHola: 'Hallo wereld',
+      ejemploBucle: 'Lus',
+      ejemploFuncion: 'Functie',
+    },
     vozATexto: {
       ayuda:
         'Transcribeer een audiobestand of uw eigen stem met whisper.cpp. Alles gebeurt op deze computer: audio en tekst verlaten hem nooit.',
@@ -2367,6 +2444,16 @@ export const nlExtra: TextosParciales = {
         'Elke gebruiker op de server kan het wijzigen: geef «anderen» liever geen schrijfrechten.',
     },
     lista: {
+      analizadorUrl: {
+        nombre: 'URL-analyse',
+        descripcion:
+          'Splits een URL in onderdelen, bewerk de parameters en herken tracking en verdachte links, zonder deze computer te verlaten.',
+      },
+      areaJuego: {
+        nombre: 'Code-speeltuin',
+        descripcion:
+          'Oefen en probeer PHP, JavaScript of Python uit met de versies die op deze computer staan.',
+      },
       vozATexto: {
         nombre: 'Spraak naar tekst',
         descripcion:
