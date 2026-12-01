@@ -3143,8 +3143,8 @@ export const de: TextosParciales = {
     red: 'Netzwerk',
     deTotal: (usado: string, total: string) => `${usado} von ${total}`,
     libre: (libre: string) => `${libre} frei`,
-    bajada: 'Download',
-    subida: 'Upload',
+    bajada: 'Empfangen',
+    subida: 'Gesendet',
     graficaCpu: (valor: string) => `CPU-Verlauf der letzten 5 Minuten; aktuell ${valor}`,
     graficaRam: (valor: string) => `Speicherverlauf der letzten 5 Minuten; aktuell ${valor}`,
     graficaRed: (bajada: string, subida: string) =>

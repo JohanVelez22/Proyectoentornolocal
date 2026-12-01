@@ -428,3 +428,26 @@ export function fichaDeDisco(
     atributos,
   };
 }
+
+/**
+ * Junta los eventos que dicen lo mismo (mismo código, disco, gravedad y origen): doce líneas
+ * idénticas de «Unidad D: Crítico» enterraban los avisos distintos (F39). Conserva el orden de la
+ * primera aparición y deja el más reciente de cada grupo como el que se muestra.
+ */
+export function agruparEventosIguales<T extends EventoDisco>(
+  eventos: readonly T[],
+): { evento: T; veces: number; masAntiguo: string }[] {
+  const grupos = new Map<string, { evento: T; veces: number; masAntiguo: string }>();
+  for (const e of eventos) {
+    const clave = `${e.codigo}|${e.gravedad}|${e.proveedor}|${e.disco?.tipo ?? ''}${e.disco?.valor ?? ''}`;
+    const g = grupos.get(clave);
+    if (!g) {
+      grupos.set(clave, { evento: e, veces: 1, masAntiguo: e.fecha });
+      continue;
+    }
+    g.veces++;
+    if (e.fecha > g.evento.fecha) g.evento = e;
+    if (e.fecha < g.masAntiguo) g.masAntiguo = e.fecha;
+  }
+  return [...grupos.values()];
+}

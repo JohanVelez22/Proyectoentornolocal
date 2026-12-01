@@ -111,7 +111,7 @@ onMounted(() => void cargar());
 
 <template>
   <div data-testid="salud-discos">
-    <h3 class="titulo">{{ t.titulo }}</h3>
+    <!-- El título «Salud de discos» ya lo lleva la cabecera del cajón: no se repite (F17). -->
     <p class="herr-tenue intro">{{ t.intro }}</p>
     <div class="herr-fila acciones">
       <NButton

@@ -10,6 +10,7 @@ import { rellenar } from '../../utilidades/equipo';
 import {
   DIAS_EVENTOS,
   TOPE_EVENTOS,
+  agruparEventosIguales,
   explicacionEvento,
   textoCopiaEventos,
   textoDiscoEvento,
@@ -23,9 +24,11 @@ const eventos = ref<EventoDisco[] | null>(null);
 const TONO = { info: 'info', aviso: 'warning', critico: 'error' } as const;
 
 const filas = computed(() =>
-  (eventos.value ?? []).map((e) => ({
+  agruparEventosIguales(eventos.value ?? []).map(({ evento: e, veces, masAntiguo }) => ({
     e,
+    veces,
     fecha: formatearFecha(e.fecha, { dateStyle: 'short', timeStyle: 'short' }),
+    desde: formatearFecha(masAntiguo, { dateStyle: 'short', timeStyle: 'short' }),
     disco: textoDiscoEvento(e, t),
     texto: explicacionEvento(e, t),
   })),
@@ -80,7 +83,14 @@ onMounted(() => void cargar());
     <ul v-else-if="eventos" class="lista" data-testid="eventos-lista">
       <li v-for="(f, i) in filas" :key="i" class="evento">
         <div class="cabecera">
-          <time :datetime="f.e.fecha">{{ f.fecha }}</time>
+          <time
+            :datetime="f.e.fecha"
+            :title="f.veces > 1 ? `${f.desde} – ${f.fecha}` : undefined"
+            >{{ f.fecha }}</time
+          >
+          <NTag v-if="f.veces > 1" size="small" round :bordered="false" data-repetido>
+            ×{{ f.veces }}
+          </NTag>
           <span class="disco">{{ f.disco }}</span>
           <NTag size="small" :type="TONO[f.e.gravedad]" :bordered="false">
             {{ t.gravedad[f.e.gravedad] }}

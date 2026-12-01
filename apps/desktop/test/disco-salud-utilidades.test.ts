@@ -7,6 +7,7 @@ import { diccionarios } from '../src/renderer/i18n';
 import { es } from '../src/renderer/i18n/es';
 import { en } from '../src/renderer/i18n/en';
 import {
+  agruparEventosIguales,
   etiquetasDisco,
   filasContadores,
   hayDatosDeAdministrador,
@@ -374,5 +375,42 @@ describe('interfaz de la salud de los discos tras la revisión de seguridad', ()
       expect(e['disco_98'], id).toBeTruthy();
       expect(e['disco_140'], id).toBeTruthy();
     }
+  });
+});
+
+describe('agruparEventosIguales (F39)', () => {
+  const ev = (fecha: string, extra: Partial<EventoDisco> = {}): EventoDisco => ({
+    fecha,
+    id: 140,
+    proveedor: 'ntfs',
+    codigo: 'disco_140',
+    gravedad: 'critico',
+    disco: { tipo: 'unidad', valor: 'D:' },
+    detalle: '',
+    ...extra,
+  });
+
+  it('doce líneas idénticas pasan a una con ×12 y no entierran las distintas', () => {
+    const lista = [
+      ...Array.from({ length: 12 }, (_, i) =>
+        ev(`2026-11-30T10:${String(i).padStart(2, '0')}:00.000Z`),
+      ),
+      ev('2026-11-30T09:00:00.000Z', { codigo: 'disco_98', id: 98, gravedad: 'aviso' }),
+    ];
+    const g = agruparEventosIguales(lista);
+    expect(g).toHaveLength(2);
+    expect(g[0]?.veces).toBe(12);
+    expect(g[0]?.evento.fecha).toBe('2026-11-30T10:11:00.000Z');
+    expect(g[0]?.masAntiguo).toBe('2026-11-30T10:00:00.000Z');
+    expect(g[1]).toMatchObject({ veces: 1 });
+  });
+
+  it('otro disco o otra gravedad no se mezclan', () => {
+    const g = agruparEventosIguales([
+      ev('2026-11-30T10:00:00.000Z'),
+      ev('2026-11-30T10:01:00.000Z', { disco: { tipo: 'unidad', valor: 'E:' } }),
+      ev('2026-11-30T10:02:00.000Z', { gravedad: 'aviso' }),
+    ]);
+    expect(g.map((x) => x.veces)).toEqual([1, 1, 1]);
   });
 });

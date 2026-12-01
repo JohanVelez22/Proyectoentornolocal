@@ -138,7 +138,11 @@ watch(
 
 async function elegir(tipo: 'carpeta' | 'archivo'): Promise<void> {
   const ruta = await ejecutar('elegir', () => api().compartir.elegir(tipo));
-  if (ruta) elegido.value = { ruta, tipo };
+  if (!ruta) return;
+  // El núcleo valida al elegir (AppData, carpetas del sistema…): el rechazo sale ya, no al pulsar
+  // «Compartir…» (F33). Lo rechazado no queda elegido.
+  const v = await ejecutar('vista-elegida', () => api().compartir.vista(ruta));
+  elegido.value = v ? { ruta, tipo } : null;
 }
 
 async function abrirConfirmacion(): Promise<void> {
