@@ -4502,6 +4502,7 @@ export const koExtra: TextosParciales = {
   },
   copias: {
     titulo: '백업',
+    configuracion: '설정',
     descripcion:
       '프로젝트, WolfCore Dev 데이터베이스, 설정을 동기화 폴더(OneDrive, Google Drive, Dropbox)나 S3 호환 저장소에 백업합니다. .env, 키, node_modules는 절대 포함하지 않습니다.',
     sinConfigurar:

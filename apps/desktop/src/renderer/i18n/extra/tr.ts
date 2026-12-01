@@ -4565,6 +4565,7 @@ export const trExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Yedekler',
+    configuracion: 'Yapılandırma',
     descripcion:
       'Projelerinizin, WolfCore Dev veritabanlarının ve ayarlarınızın yedekleri; eşitlenen bir klasörde (OneDrive, Google Drive, Dropbox) veya S3 uyumlu depolamada. Yedekler hiçbir zaman .env, anahtar veya node_modules içermez.',
     sinConfigurar:

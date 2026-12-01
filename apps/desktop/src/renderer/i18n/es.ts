@@ -9286,6 +9286,7 @@ export const es = {
   /** Copias de seguridad (G3d): Ajustes, asistente, restaurar y accesos. */
   copias: {
     titulo: 'Copias de seguridad',
+    configuracion: 'Configuración',
     descripcion:
       'Copias de sus proyectos, de las bases de WolfCore Dev y de su configuración en una carpeta sincronizada (OneDrive, Google Drive, Dropbox) o en un almacenamiento compatible con S3. Nunca llevan .env, claves ni node_modules.',
     sinConfigurar:

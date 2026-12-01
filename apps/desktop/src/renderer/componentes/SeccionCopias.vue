@@ -202,7 +202,7 @@ const fecha = (iso: string): string =>
         </div>
 
         <!-- Configuración (resumen; se cambia con el asistente) -->
-        <p class="subtitulo">{{ t.titulo }}</p>
+        <p class="subtitulo">{{ t.configuracion }}</p>
         <div class="filas">
           <div class="fila">
             <span class="rotulo">{{ t.destino }}</span>

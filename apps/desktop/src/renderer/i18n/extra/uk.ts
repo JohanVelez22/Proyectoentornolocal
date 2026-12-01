@@ -4650,6 +4650,7 @@ export const ukExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Резервні копії',
+    configuracion: 'Налаштування',
     descripcion:
       'Копії ваших проєктів, баз WolfCore Dev і налаштувань у синхронізованій теці (OneDrive, Google Drive, Dropbox) або в S3-сумісному сховищі. У них ніколи немає .env, ключів і node_modules.',
     sinConfigurar:

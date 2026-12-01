@@ -4723,6 +4723,7 @@ export const nlExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Back-ups',
+    configuracion: 'Configuratie',
     descripcion:
       'Back-ups van je projecten, van de WolfCore Dev-databases en van je instellingen in een gesynchroniseerde map (OneDrive, Google Drive, Dropbox) of in S3-compatibele opslag. Ze bevatten nooit .env, sleutels of node_modules.',
     sinConfigurar:

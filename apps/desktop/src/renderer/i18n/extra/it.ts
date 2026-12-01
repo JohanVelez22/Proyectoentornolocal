@@ -4689,6 +4689,7 @@ export const itExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Backup',
+    configuracion: 'Configurazione',
     descripcion:
       'Backup dei tuoi progetti, dei database di WolfCore Dev e della tua configurazione in una cartella sincronizzata (OneDrive, Google Drive, Dropbox) o in uno storage compatibile S3. Non contengono mai .env, chiavi né node_modules.',
     sinConfigurar:

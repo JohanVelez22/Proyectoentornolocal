@@ -4391,6 +4391,7 @@ export const hiExtra: TextosParciales = {
   },
   copias: {
     titulo: 'बैकअप',
+    configuracion: 'कॉन्फ़िगरेशन',
     descripcion:
       'आपके प्रोजेक्ट, WolfCore Dev के डेटाबेस और आपकी सेटिंग्स का बैकअप किसी सिंक फ़ोल्डर (OneDrive, Google Drive, Dropbox) या S3-संगत स्टोरेज में। इनमें .env, कुंजियाँ या node_modules कभी नहीं होते।',
     sinConfigurar: 'अभी कोई बैकअप सेट नहीं है। चुनें कि उन्हें कहाँ रखना है, क्या शामिल करना है और कब बनाना है।',

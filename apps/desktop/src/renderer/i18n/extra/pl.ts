@@ -4705,6 +4705,7 @@ export const plExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Kopie zapasowe',
+    configuracion: 'Konfiguracja',
     descripcion:
       'Kopie Twoich projektów, baz WolfCore Dev i ustawień w synchronizowanym folderze (OneDrive, Google Drive, Dropbox) lub w magazynie zgodnym z S3. Nigdy nie zawierają .env, kluczy ani node_modules.',
     sinConfigurar:

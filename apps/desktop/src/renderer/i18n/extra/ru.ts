@@ -4661,6 +4661,7 @@ export const ruExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Резервные копии',
+    configuracion: 'Настройка',
     descripcion:
       'Копии ваших проектов, баз WolfCore Dev и настроек в синхронизируемой папке (OneDrive, Google Drive, Dropbox) или в S3-совместимом хранилище. В них никогда нет .env, ключей и node_modules.',
     sinConfigurar:

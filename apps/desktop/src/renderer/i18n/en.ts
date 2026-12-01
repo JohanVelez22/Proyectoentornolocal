@@ -9240,6 +9240,7 @@ export const en: Textos = {
   },
   copias: {
     titulo: 'Backups',
+    configuracion: 'Settings',
     descripcion:
       'Backups of your projects, of the WolfCore Dev databases and of your settings in a synced folder (OneDrive, Google Drive, Dropbox) or in S3-compatible storage. They never include .env, keys or node_modules.',
     sinConfigurar:

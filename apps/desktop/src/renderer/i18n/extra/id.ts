@@ -4590,6 +4590,7 @@ export const idExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Cadangan',
+    configuracion: 'Konfigurasi',
     descripcion:
       'Cadangan proyek Anda, basis data WolfCore Dev, dan pengaturan Anda di folder yang disinkronkan (OneDrive, Google Drive, Dropbox) atau penyimpanan yang kompatibel dengan S3. Cadangan tidak pernah berisi .env, kunci, atau node_modules.',
     sinConfigurar:

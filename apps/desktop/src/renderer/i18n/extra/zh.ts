@@ -4190,6 +4190,7 @@ export const zhExtra: TextosParciales = {
   },
   copias: {
     titulo: '备份',
+    configuracion: '设置',
     descripcion:
       '将您的项目、WolfCore Dev 数据库和设置备份到同步文件夹（OneDrive、Google Drive、Dropbox）或兼容 S3 的存储中。备份绝不包含 .env、密钥或 node_modules。',
     sinConfigurar: '尚未设置备份。请选择存储位置、备份内容和备份时间。',

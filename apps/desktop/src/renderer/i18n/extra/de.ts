@@ -4787,6 +4787,7 @@ export const deExtra: TextosParciales = {
   },
   copias: {
     titulo: 'Datensicherungen',
+    configuracion: 'Konfiguration',
     descripcion:
       'Sicherungen Ihrer Projekte, der WolfCore-Dev-Datenbanken und Ihrer Einstellungen in einem synchronisierten Ordner (OneDrive, Google Drive, Dropbox) oder in S3-kompatiblem Speicher. Sie enthalten nie .env, Schlüssel oder node_modules.',
     sinConfigurar:

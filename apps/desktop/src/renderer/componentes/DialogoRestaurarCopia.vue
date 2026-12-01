@@ -228,7 +228,7 @@ const fecha = (iso: string): string =>
           </NCheckbox>
         </template>
         <template v-if="vista.config">
-          <p class="subtitulo">{{ t.config }}</p>
+          <div class="separador" />
           <NCheckbox v-model:checked="config">
             <span class="elemento">
               <strong>{{ t.config }}</strong>
@@ -321,6 +321,17 @@ const fecha = (iso: string): string =>
   border-top: 1px solid var(--wc-borde-suave);
   font-size: var(--wc-texto-sm);
   font-weight: 600;
+}
+.separador {
+  margin-top: var(--wc-esp-2);
+  border-top: 1px solid var(--wc-borde-suave);
+}
+/* La casilla, a la altura de la primera línea de su texto (no centrada en el bloque). */
+.cuerpo :deep(.n-checkbox) {
+  align-items: flex-start;
+}
+.cuerpo :deep(.n-checkbox-box-wrapper) {
+  margin-top: var(--wc-esp-1);
 }
 .elemento {
   display: flex;

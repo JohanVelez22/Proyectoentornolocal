@@ -9519,6 +9519,7 @@ export const fr: Textos = {
   },
   copias: {
     titulo: 'Sauvegardes',
+    configuracion: 'Configuration',
     descripcion:
       'Sauvegardes de vos projets, des bases de WolfCore Dev et de votre configuration dans un dossier synchronisé (OneDrive, Google Drive, Dropbox) ou dans un stockage compatible S3. Elles ne contiennent jamais .env, de clés ni node_modules.',
     sinConfigurar:

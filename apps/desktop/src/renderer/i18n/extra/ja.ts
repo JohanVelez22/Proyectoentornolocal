@@ -4617,6 +4617,7 @@ export const jaExtra: TextosParciales = {
   },
   copias: {
     titulo: 'バックアップ',
+    configuracion: '設定',
     descripcion:
       'プロジェクト、WolfCore Dev のデータベース、設定のバックアップを、同期フォルダー (OneDrive、Google Drive、Dropbox) または S3 互換ストレージに保存します。.env、鍵、node_modules は決して含みません。',
     sinConfigurar:
