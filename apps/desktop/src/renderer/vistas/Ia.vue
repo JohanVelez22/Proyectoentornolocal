@@ -43,6 +43,7 @@ import Agentes from './Agentes.vue';
 import ConectarAsistentes from './ConectarAsistentes.vue';
 import PestanaChat from '../componentes/PestanaChat.vue';
 import PestanaCombos from '../componentes/PestanaCombos.vue';
+import HistorialUsoIa from '../componentes/HistorialUsoIa.vue';
 import PestanaReglas from '../componentes/PestanaReglas.vue';
 import DialogoEnvIa from '../componentes/DialogoEnvIa.vue';
 import DialogoImportarPlantillas from '../componentes/DialogoImportarPlantillas.vue';
@@ -79,7 +80,7 @@ const pestana = computed<PestanaIa>(() => {
 function etiquetaPestana(p: PestanaIa): string {
   if (p === 'conectar') return textos.asistentes.pestana;
   if (p === 'chat') return textos.chat.pestana;
-  if (p === 'combos' || p === 'reglas') return textos.iaProyecto.pestanas[p];
+  if (p === 'combos' || p === 'reglas' || p === 'uso') return textos.iaProyecto.pestanas[p];
   return tn.pestanas[p];
 }
 function cambiarPestana(p: string): void {
@@ -514,6 +515,7 @@ const filasConexion = computed(() => [
     <PestanaChat v-else-if="pestana === 'chat'" />
     <PestanaCombos v-else-if="pestana === 'combos'" />
     <PestanaReglas v-else-if="pestana === 'reglas'" />
+    <HistorialUsoIa v-else-if="pestana === 'uso'" />
 
     <!-- IA en la nube -->
     <template v-else-if="pestana === 'nube'">
