@@ -55,6 +55,14 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'herramientas.juego_invalido': 'Недійсні дані у фрагменті: {campo}.',
+      'herramientas.juego_sin_runtime':
+        '{lenguaje} не встановлено. Встановіть його в розділі «Версії».',
+      'herramientas.juego_ocupado': 'Фрагмент уже виконується.',
+      'herramientas.juego_no_lanza':
+        'Не вдалося запустити інтерпретатор. Перевірте, чи версія все ще встановлена.',
+      'herramientas.juego_archivo':
+        'Цей файл не можна відкрити чи зберегти тут (потрібен текстовий файл .php, .js або .py розміром до 256 КіБ).',
       'herramientas.voz_ruta_voz':
         'У шляху до папки з голосом є символи, які програма озвучування не підтримує (наприклад, літери іншого алфавіту). Перенесіть папку даних застосунку в шлях без таких символів.',
       'herramientas.transcripcion_ruta_modelo':

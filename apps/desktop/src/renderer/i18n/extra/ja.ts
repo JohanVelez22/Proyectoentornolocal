@@ -45,6 +45,14 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'herramientas.juego_invalido': 'スニペットのデータが無効です：{campo}。',
+      'herramientas.juego_sin_runtime':
+        '{lenguaje} がインストールされていません。「バージョン」からインストールしてください。',
+      'herramientas.juego_ocupado': 'すでにスニペットを実行中です。',
+      'herramientas.juego_no_lanza':
+        'インタープリターを起動できませんでした。そのバージョンがまだインストールされているか確認してください。',
+      'herramientas.juego_archivo':
+        'このファイルはここでは開けず、保存もできません（256 KiB までの .php、.js、.py テキストファイルが必要です）。',
       'herramientas.voz_ruta_voz':
         '音声をインストールしたフォルダーのパスに、音声プログラムが扱えない文字（別の文字体系の文字など）が含まれています。アプリのデータフォルダーを、そのような文字のないパスに移してください。',
       'herramientas.transcripcion_ruta_modelo':

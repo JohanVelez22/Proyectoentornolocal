@@ -99,6 +99,13 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      'herramientas.juego_invalido': 'Dato no válido en el fragmento: {campo}.',
+      'herramientas.juego_sin_runtime': '{lenguaje} no está instalado. Instálelo desde Versiones.',
+      'herramientas.juego_ocupado': 'Ya hay un fragmento en ejecución.',
+      'herramientas.juego_no_lanza':
+        'No se pudo iniciar el intérprete. Revise que la versión siga instalada.',
+      'herramientas.juego_archivo':
+        'Ese archivo no se puede abrir ni guardar aquí (debe ser texto .php, .js o .py de hasta 256 KiB).',
       'herramientas.voz_ruta_voz':
         'La carpeta donde está instalada la voz tiene caracteres que el programa de voz no admite (por ejemplo, letras de otro alfabeto). Cambie la carpeta de datos de la aplicación a una ruta sin esos caracteres.',
       'herramientas.transcripcion_ruta_modelo':

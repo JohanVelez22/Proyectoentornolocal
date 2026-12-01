@@ -49,6 +49,13 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'herramientas.juego_invalido': 'Dato non valido nel frammento: {campo}.',
+      'herramientas.juego_sin_runtime': '{lenguaje} non è installato. Lo installi da Versioni.',
+      'herramientas.juego_ocupado': 'C’è già un frammento in esecuzione.',
+      'herramientas.juego_no_lanza':
+        'Impossibile avviare l’interprete. Verifichi che la versione sia ancora installata.',
+      'herramientas.juego_archivo':
+        'Questo file non può essere aperto né salvato qui (deve essere un testo .php, .js o .py fino a 256 KiB).',
       'herramientas.voz_ruta_voz':
         "La cartella in cui è installata la voce contiene caratteri che il programma vocale non supporta (ad esempio lettere di un altro alfabeto). Sposta la cartella dei dati dell'applicazione in un percorso senza questi caratteri.",
       'herramientas.transcripcion_ruta_modelo':

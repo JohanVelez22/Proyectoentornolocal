@@ -48,6 +48,13 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'herramientas.juego_invalido': 'Kod parçasında geçersiz veri: {campo}.',
+      'herramientas.juego_sin_runtime': '{lenguaje} kurulu değil. Sürümler bölümünden kurun.',
+      'herramientas.juego_ocupado': 'Zaten çalışan bir kod parçası var.',
+      'herramientas.juego_no_lanza':
+        'Yorumlayıcı başlatılamadı. Sürümün hâlâ kurulu olduğunu kontrol edin.',
+      'herramientas.juego_archivo':
+        "Bu dosya burada açılamaz veya kaydedilemez (en çok 256 KiB'lık .php, .js veya .py metin dosyası olmalı).",
       'herramientas.voz_ruta_voz':
         'Sesin kurulu olduğu klasörün yolunda ses programının desteklemediği karakterler var (örneğin başka bir alfabenin harfleri). Uygulamanın veri klasörünü bu karakterler olmayan bir yola taşıyın.',
       'herramientas.transcripcion_ruta_modelo':

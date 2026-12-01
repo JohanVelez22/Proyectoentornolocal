@@ -106,6 +106,14 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      'herramientas.juego_invalido': 'Donnée non valide dans l’extrait : {campo}.',
+      'herramientas.juego_sin_runtime':
+        '{lenguaje} n’est pas installé. Installez-le depuis Versions.',
+      'herramientas.juego_ocupado': 'Un extrait est déjà en cours d’exécution.',
+      'herramientas.juego_no_lanza':
+        'Impossible de démarrer l’interpréteur. Vérifiez que la version est toujours installée.',
+      'herramientas.juego_archivo':
+        'Ce fichier ne peut pas être ouvert ni enregistré ici (il doit être un fichier texte .php, .js ou .py d’au plus 256 Kio).',
       'herramientas.voz_ruta_voz':
         "Le dossier où la voix est installée contient des caractères que le programme de voix ne gère pas (par exemple, des lettres d'un autre alphabet). Déplacez le dossier de données de l'application vers un chemin sans ces caractères.",
       'herramientas.transcripcion_ruta_modelo':

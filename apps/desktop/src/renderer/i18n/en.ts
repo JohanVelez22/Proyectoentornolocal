@@ -101,6 +101,13 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'herramientas.juego_invalido': 'Invalid snippet data: {campo}.',
+      'herramientas.juego_sin_runtime': '{lenguaje} is not installed. Install it from Versions.',
+      'herramientas.juego_ocupado': 'A snippet is already running.',
+      'herramientas.juego_no_lanza':
+        'The interpreter could not be started. Check that the version is still installed.',
+      'herramientas.juego_archivo':
+        'That file cannot be opened or saved here (it must be a text .php, .js or .py file of up to 256 KiB).',
       'herramientas.voz_ruta_voz':
         'The folder where the voice is installed has characters the voice program does not support (for example, letters from another alphabet). Move the application data folder to a path without them.',
       'herramientas.transcripcion_ruta_modelo':

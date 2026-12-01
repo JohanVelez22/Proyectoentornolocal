@@ -55,6 +55,14 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      'herramientas.juego_invalido': 'Nieprawidłowe dane we fragmencie: {campo}.',
+      'herramientas.juego_sin_runtime':
+        '{lenguaje} nie jest zainstalowany. Zainstaluj go w sekcji Wersje.',
+      'herramientas.juego_ocupado': 'Fragment jest już uruchomiony.',
+      'herramientas.juego_no_lanza':
+        'Nie udało się uruchomić interpretera. Sprawdź, czy wersja jest nadal zainstalowana.',
+      'herramientas.juego_archivo':
+        'Tego pliku nie można tu otworzyć ani zapisać (musi to być plik tekstowy .php, .js lub .py do 256 KiB).',
       'herramientas.voz_ruta_voz':
         'Ścieżka folderu, w którym zainstalowano głos, zawiera znaki nieobsługiwane przez program głosowy (na przykład litery innego alfabetu). Przenieś folder danych aplikacji do ścieżki bez takich znaków.',
       'herramientas.transcripcion_ruta_modelo':

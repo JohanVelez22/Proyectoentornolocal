@@ -49,6 +49,8 @@ import {
   MAX_TEXTO_CHAT,
   type ServicioTelegram,
   type LimitesDescomprimir,
+  LENGUAJES_JUEGO,
+  LIMITES_JUEGO,
   type AmbitoPath,
   type OpcionesDeshacerPath,
   type OpcionesGuardarPath,
@@ -2800,6 +2802,45 @@ const TABLA: Record<RutaIpc, Manejador> = {
     });
   },
   'herramientas.descomprimirCancelar': (n) => n.descomprimirCancelar(),
+  // Área de juego (G2e): el código y la entrada son texto libre acotado (el núcleo vuelve a validar
+  // todo); el lenguaje es de una lista cerrada. El archivo de abrir sale de un diálogo y el de
+  // guardar de «Guardar como».
+  'herramientas.juegoEstado': (n) => n.juegoEstado(),
+  'herramientas.juegoEjecutar': (n, _s, pedido) => {
+    const o = objetoPlano<Record<string, unknown>>(pedido, 'pedido');
+    const codigo = o['codigo'];
+    const entrada = o['entrada'];
+    if (typeof codigo !== 'string' || codigo.length > LIMITES_JUEGO.codigoMax) {
+      throw new Error('Argumento no válido: codigo');
+    }
+    if (
+      entrada !== undefined &&
+      (typeof entrada !== 'string' || entrada.length > LIMITES_JUEGO.entradaMax)
+    ) {
+      throw new Error('Argumento no válido: entrada');
+    }
+    return n.juegoEjecutar({
+      lenguaje: unoDe(o['lenguaje'], LENGUAJES_JUEGO, 'lenguaje'),
+      version: o['version'] === null ? null : textoAcotado(o['version'], 1, 40, 'version'),
+      codigo,
+      entrada: entrada ?? '',
+      ...(o['plazoSeg'] === undefined
+        ? {}
+        : { plazoSeg: enteroEn(o['plazoSeg'], 1, LIMITES_JUEGO.plazoMaxSeg, 'plazoSeg') }),
+    });
+  },
+  'herramientas.juegoDetener': (n) => n.juegoDetener(),
+  'herramientas.juegoGuardar': (n, s, destino, codigo, lenguaje) => {
+    if (typeof codigo !== 'string' || codigo.length > LIMITES_JUEGO.codigoMax) {
+      throw new Error('Argumento no válido: codigo');
+    }
+    return n.juegoGuardar(
+      s.elegidas.exigir(destino, 'archivo', 'guardar'),
+      codigo,
+      unoDe(lenguaje, LENGUAJES_JUEGO, 'lenguaje'),
+    );
+  },
+  'herramientas.juegoAbrir': (n, s, ruta) => n.juegoAbrir(s.elegidas.exigir(ruta, 'archivo')),
   // Conversor de documentos (D34): el origen sale de un diálogo "Abrir", el destino de uno "Guardar"
   // y el formato es de una lista fija. El núcleo no pisa nada y fuerza la extensión del formato.
   'herramientas.conversionesDocumento': (n) => n.conversionesDocumento(),

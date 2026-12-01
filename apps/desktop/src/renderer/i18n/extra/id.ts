@@ -47,6 +47,13 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'herramientas.juego_invalido': 'Data tidak valid pada cuplikan: {campo}.',
+      'herramientas.juego_sin_runtime': '{lenguaje} belum terpasang. Pasang dari Versi.',
+      'herramientas.juego_ocupado': 'Sudah ada cuplikan yang berjalan.',
+      'herramientas.juego_no_lanza':
+        'Interpreter tidak dapat dimulai. Periksa apakah versinya masih terpasang.',
+      'herramientas.juego_archivo':
+        'Berkas itu tidak dapat dibuka atau disimpan di sini (harus berkas teks .php, .js, atau .py maksimal 256 KiB).',
       'herramientas.voz_ruta_voz':
         'Folder tempat suara terpasang memiliki karakter yang tidak didukung program suara (misalnya huruf dari alfabet lain). Pindahkan folder data aplikasi ke lokasi tanpa karakter tersebut.',
       'herramientas.transcripcion_ruta_modelo':

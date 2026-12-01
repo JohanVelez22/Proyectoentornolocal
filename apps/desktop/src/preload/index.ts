@@ -735,6 +735,12 @@ const api: ApiEntorno = {
     descomprimirExtraer: (archivo, destino, opciones) =>
       invocar('herramientas.descomprimirExtraer', archivo, destino, opciones),
     descomprimirCancelar: () => invocar('herramientas.descomprimirCancelar'),
+    juegoEstado: () => invocar('herramientas.juegoEstado'),
+    juegoEjecutar: (pedido) => invocar('herramientas.juegoEjecutar', pedido),
+    juegoDetener: () => invocar('herramientas.juegoDetener'),
+    juegoGuardar: (destino, codigo, lenguaje) =>
+      invocar('herramientas.juegoGuardar', destino, codigo, lenguaje),
+    juegoAbrir: (ruta) => invocar('herramientas.juegoAbrir', ruta),
     optimizarPdf: (origen, destino) => invocar('herramientas.optimizarPdf', origen, destino),
     conversionesDocumento: () => invocar('herramientas.conversionesDocumento'),
     operarPdf: (operacion) => invocar('herramientas.operarPdf', operacion),

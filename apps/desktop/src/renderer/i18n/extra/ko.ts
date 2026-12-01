@@ -44,6 +44,14 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'herramientas.juego_invalido': '스니펫 데이터가 올바르지 않습니다: {campo}.',
+      'herramientas.juego_sin_runtime':
+        '{lenguaje}이(가) 설치되어 있지 않습니다. 버전에서 설치하세요.',
+      'herramientas.juego_ocupado': '이미 실행 중인 스니펫이 있습니다.',
+      'herramientas.juego_no_lanza':
+        '인터프리터를 시작할 수 없습니다. 해당 버전이 아직 설치되어 있는지 확인하세요.',
+      'herramientas.juego_archivo':
+        '이 파일은 여기서 열거나 저장할 수 없습니다(256 KiB 이하의 .php, .js 또는 .py 텍스트 파일이어야 합니다).',
       'herramientas.voz_ruta_voz':
         '음성이 설치된 폴더 경로에 음성 프로그램이 지원하지 않는 문자(예: 다른 문자 체계의 글자)가 있습니다. 앱 데이터 폴더를 해당 문자가 없는 경로로 옮기세요.',
       'herramientas.transcripcion_ruta_modelo':

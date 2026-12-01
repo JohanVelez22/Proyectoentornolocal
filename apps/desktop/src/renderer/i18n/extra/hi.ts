@@ -46,6 +46,12 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'herramientas.juego_invalido': 'स्निपेट में अमान्य डेटा: {campo}।',
+      'herramientas.juego_sin_runtime': '{lenguaje} इंस्टॉल नहीं है। इसे संस्करण (Versions) से इंस्टॉल करें।',
+      'herramientas.juego_ocupado': 'एक स्निपेट पहले से चल रहा है।',
+      'herramientas.juego_no_lanza': 'इंटरप्रेटर शुरू नहीं हो सका। जाँचें कि यह संस्करण अभी भी इंस्टॉल है।',
+      'herramientas.juego_archivo':
+        'यह फ़ाइल यहाँ खोली या सहेजी नहीं जा सकती (यह 256 KiB तक की .php, .js या .py टेक्स्ट फ़ाइल होनी चाहिए)।',
       'herramientas.voz_ruta_voz':
         'जिस फ़ोल्डर में आवाज़ इंस्टॉल है, उसके पथ में ऐसे अक्षर हैं जिन्हें आवाज़ वाला प्रोग्राम नहीं समझता (जैसे किसी दूसरी लिपि के अक्षर)। ऐप के डेटा फ़ोल्डर को ऐसे अक्षरों के बिना किसी पथ पर ले जाएँ।',
       'herramientas.transcripcion_ruta_modelo':

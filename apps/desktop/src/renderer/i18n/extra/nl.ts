@@ -50,6 +50,14 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'herramientas.juego_invalido': 'Ongeldige gegevens in het fragment: {campo}.',
+      'herramientas.juego_sin_runtime':
+        '{lenguaje} is niet geïnstalleerd. Installeer het via Versies.',
+      'herramientas.juego_ocupado': 'Er wordt al een fragment uitgevoerd.',
+      'herramientas.juego_no_lanza':
+        'De interpreter kon niet worden gestart. Controleer of de versie nog is geïnstalleerd.',
+      'herramientas.juego_archivo':
+        'Dit bestand kan hier niet worden geopend of opgeslagen (het moet een tekstbestand .php, .js of .py van maximaal 256 KiB zijn).',
       'herramientas.voz_ruta_voz':
         'De map waarin de stem is geïnstalleerd bevat tekens die het stemprogramma niet ondersteunt (bijvoorbeeld letters uit een ander alfabet). Verplaats de gegevensmap van de app naar een pad zonder die tekens.',
       'herramientas.transcripcion_ruta_modelo':

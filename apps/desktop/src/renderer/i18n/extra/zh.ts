@@ -44,6 +44,12 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'herramientas.juego_invalido': '代码片段中的数据无效：{campo}。',
+      'herramientas.juego_sin_runtime': '未安装 {lenguaje}。请在“版本”中安装。',
+      'herramientas.juego_ocupado': '已有一个代码片段正在运行。',
+      'herramientas.juego_no_lanza': '无法启动解释器。请检查该版本是否仍已安装。',
+      'herramientas.juego_archivo':
+        '此处无法打开或保存该文件（必须是不超过 256 KiB 的 .php、.js 或 .py 文本文件）。',
       'herramientas.voz_ruta_voz':
         '语音所在文件夹的路径包含语音程序不支持的字符（例如其他文字的字母）。请把应用数据文件夹移到不含这些字符的路径。',
       'herramientas.transcripcion_ruta_modelo':

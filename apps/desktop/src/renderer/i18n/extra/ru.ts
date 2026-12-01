@@ -55,6 +55,14 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'herramientas.juego_invalido': 'Недопустимые данные во фрагменте: {campo}.',
+      'herramientas.juego_sin_runtime':
+        '{lenguaje} не установлен. Установите его в разделе «Версии».',
+      'herramientas.juego_ocupado': 'Фрагмент уже выполняется.',
+      'herramientas.juego_no_lanza':
+        'Не удалось запустить интерпретатор. Проверьте, что версия по-прежнему установлена.',
+      'herramientas.juego_archivo':
+        'Этот файл нельзя открыть или сохранить здесь (нужен текстовый файл .php, .js или .py размером до 256 КиБ).',
       'herramientas.voz_ruta_voz':
         'В пути к папке с голосом есть символы, которые программа озвучивания не поддерживает (например, буквы другого алфавита). Перенесите папку данных приложения в путь без таких символов.',
       'herramientas.transcripcion_ruta_modelo':

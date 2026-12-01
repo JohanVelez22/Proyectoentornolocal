@@ -311,6 +311,11 @@ function nucleoFalso() {
         'descomprimirListar',
         'descomprimirExtraer',
         'descomprimirCancelar',
+        'juegoEstado',
+        'juegoEjecutar',
+        'juegoDetener',
+        'juegoGuardar',
+        'juegoAbrir',
         'pathEditorLeer',
         'pathEditorVistaPrevia',
         'pathEditorGuardar',
@@ -1304,6 +1309,11 @@ describe('registrarIpc', () => {
         'herramientas.descomprimirListar',
         'herramientas.descomprimirExtraer',
         'herramientas.descomprimirCancelar',
+        'herramientas.juegoEstado',
+        'herramientas.juegoEjecutar',
+        'herramientas.juegoDetener',
+        'herramientas.juegoGuardar',
+        'herramientas.juegoAbrir',
         'herramientas.optimizarPdf',
         'herramientas.conversionesDocumento',
         'herramientas.operarPdf',
@@ -2587,6 +2597,60 @@ describe('IPC de la Etapa B', () => {
       confirmadoSistema: false,
       base,
     });
+  });
+
+  it('el área de juego acota el pedido, no deja pasar campos ajenos y exige diálogos para abrir y guardar', async () => {
+    const { f, llamar } = montar();
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipc-juego-'));
+    const archivo = path.join(carpeta, 'a.py');
+    try {
+      for (const malo of [
+        null,
+        { lenguaje: 'ruby', version: null, codigo: 'x' },
+        { lenguaje: 'python', version: null, codigo: 5 },
+        { lenguaje: 'python', version: null, codigo: 'x'.repeat(256 * 1024 + 1) },
+        { lenguaje: 'python', version: '../x/' + 'y'.repeat(60), codigo: 'x' },
+        { lenguaje: 'python', version: null, codigo: 'x', entrada: 7 },
+        { lenguaje: 'python', version: null, codigo: 'x', plazoSeg: 61 },
+        { lenguaje: 'python', version: null, codigo: 'x', plazoSeg: 'diez' },
+      ]) {
+        expect((await llamar('herramientas.juegoEjecutar', malo)).ok).toBe(false);
+      }
+      expect(f['juegoEjecutar']).not.toHaveBeenCalled();
+      expect(
+        (
+          await llamar('herramientas.juegoEjecutar', {
+            lenguaje: 'python',
+            version: '3.13.1',
+            codigo: 'print(1)',
+            plazoSeg: 5,
+            exe: '/malo/programa',
+            args: ['--x'],
+          })
+        ).ok,
+      ).toBe(true);
+      // Solo pasan los campos conocidos: nunca una ruta ni argumentos del usuario.
+      expect(f['juegoEjecutar']).toHaveBeenCalledWith({
+        lenguaje: 'python',
+        version: '3.13.1',
+        codigo: 'print(1)',
+        entrada: '',
+        plazoSeg: 5,
+      });
+      // Abrir y guardar solo con rutas de un diálogo.
+      expect((await llamar('herramientas.juegoAbrir', archivo)).ok).toBe(false);
+      expect((await llamar('herramientas.juegoGuardar', archivo, 'x', 'python')).ok).toBe(false);
+      sistema.elegirArchivo.mockResolvedValueOnce(archivo);
+      await llamar('sistema.elegirArchivo');
+      expect((await llamar('herramientas.juegoAbrir', archivo)).ok).toBe(true);
+      sistema.guardarArchivo.mockResolvedValueOnce(archivo);
+      await llamar('sistema.guardarArchivo');
+      expect((await llamar('herramientas.juegoGuardar', archivo, 'x', 'ruby')).ok).toBe(false);
+      expect((await llamar('herramientas.juegoGuardar', archivo, 'x', 'python')).ok).toBe(true);
+      expect(f['juegoGuardar']).toHaveBeenCalledWith(archivo, 'x', 'python');
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true });
+    }
   });
 
   it('el conversor de documentos solo acepta rutas de diálogos y formatos de la lista', async () => {

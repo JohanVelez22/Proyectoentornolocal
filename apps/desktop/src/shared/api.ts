@@ -114,6 +114,10 @@ import type {
   ListaArchivo,
   EntradaArchivo,
   LimitesDescomprimir,
+  EstadoJuego,
+  ResultadoJuego,
+  FragmentoAbierto,
+  LenguajeJuego,
   ProgresoDescompresion,
   ResultadoDescompresion,
   Conversion,
@@ -503,6 +507,10 @@ export type {
   ListaArchivo,
   EntradaArchivo,
   LimitesDescomprimir,
+  EstadoJuego,
+  ResultadoJuego,
+  FragmentoAbierto,
+  LenguajeJuego,
   ProgresoDescompresion,
   ResultadoDescompresion,
   Conversion,
@@ -2263,6 +2271,29 @@ export interface ApiEntorno {
     ): Promise<ResultadoDescompresion>;
     /** Cancela la extracción en curso; `false` si no había ninguna. */
     descomprimirCancelar(): Promise<boolean>;
+    /** Área de juego de código (G2e): lenguajes con sus versiones instaladas y si hay uno en marcha. */
+    juegoEstado(): Promise<EstadoJuego>;
+    /**
+     * Ejecuta un fragmento EN ESTE EQUIPO (no es un sandbox): carpeta temporal propia, intérprete del
+     * catálogo, entorno mínimo, plazo (10 s por omisión, 60 máximo) y tope de salida. Uno a la vez.
+     */
+    juegoEjecutar(pedido: {
+      lenguaje: LenguajeJuego;
+      version: string | null;
+      codigo: string;
+      entrada?: string;
+      plazoSeg?: number;
+    }): Promise<ResultadoJuego>;
+    /** Detiene el fragmento en marcha (solo su proceso y su rama); false si no había ninguno. */
+    juegoDetener(): Promise<boolean>;
+    /** Guarda un fragmento en un archivo nuevo; el destino sale de `sistema.guardarArchivo`. */
+    juegoGuardar(
+      destino: string,
+      codigo: string,
+      lenguaje: LenguajeJuego,
+    ): Promise<{ archivo: string; bytes: number }>;
+    /** Lee un fragmento de un archivo elegido con `sistema.elegirArchivo` (.php, .js, .mjs, .cjs, .py). */
+    juegoAbrir(ruta: string): Promise<FragmentoAbierto>;
     /**
      * Optimiza un PDF en un hilo aparte; solo escribe el archivo nuevo si pesa menos
      * (`mejoro: false` y `archivo: null` si no).
@@ -3167,6 +3198,11 @@ export const RUTAS_IPC = [
   'herramientas.descomprimirListar',
   'herramientas.descomprimirExtraer',
   'herramientas.descomprimirCancelar',
+  'herramientas.juegoEstado',
+  'herramientas.juegoEjecutar',
+  'herramientas.juegoDetener',
+  'herramientas.juegoGuardar',
+  'herramientas.juegoAbrir',
   'herramientas.optimizarPdf',
   'herramientas.conversionesDocumento',
   'herramientas.operarPdf',

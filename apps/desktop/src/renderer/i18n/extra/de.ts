@@ -50,6 +50,14 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'herramientas.juego_invalido': 'Ungültige Angabe im Codeschnipsel: {campo}.',
+      'herramientas.juego_sin_runtime':
+        '{lenguaje} ist nicht installiert. Installieren Sie es unter Versionen.',
+      'herramientas.juego_ocupado': 'Es läuft bereits ein Codeschnipsel.',
+      'herramientas.juego_no_lanza':
+        'Der Interpreter konnte nicht gestartet werden. Prüfen Sie, ob die Version noch installiert ist.',
+      'herramientas.juego_archivo':
+        'Diese Datei kann hier nicht geöffnet oder gespeichert werden (nötig ist eine Textdatei .php, .js oder .py bis 256 KiB).',
       'herramientas.voz_ruta_voz':
         'Der Ordner, in dem die Stimme installiert ist, enthält Zeichen, die das Sprachprogramm nicht unterstützt (zum Beispiel Buchstaben eines anderen Alphabets). Verlegen Sie den Datenordner der Anwendung in einen Pfad ohne diese Zeichen.',
       'herramientas.transcripcion_ruta_modelo':
