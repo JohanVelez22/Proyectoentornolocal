@@ -410,6 +410,17 @@ import {
 } from './herramientas/redimensionar';
 import { guardarSvg } from './herramientas/svgGuardar';
 import {
+  AreaJuego,
+  type EstadoJuego,
+  type LenguajeJuego,
+  type ResultadoJuego,
+} from './herramientas/areaJuego';
+import {
+  abrirFragmento,
+  guardarFragmento,
+  type FragmentoAbierto,
+} from './herramientas/fragmentoJuego';
+import {
   carpetaTemporalMejora,
   MejoraIa,
   type Estimacion,
@@ -5195,6 +5206,60 @@ export class Nucleo {
     return true;
   }
 
+  private areaJuegoServ?: AreaJuego;
+
+  /** Área de juego de código (G2e): intérpretes del catálogo por ruta absoluta, uno a la vez. */
+  private areaJuego(): AreaJuego {
+    this.areaJuegoServ ??= new AreaJuego({
+      versiones: async (l: LenguajeJuego) => {
+        if (l === 'php') {
+          const ramas = [...(await this.instalador.instalados('php'))]
+            .sort(compararVersiones)
+            .reverse();
+          return { versiones: ramas, predeterminada: await this.composer.phpPorDefecto() };
+        }
+        const tipo = l === 'javascript' ? 'node' : 'python';
+        const versiones = await this.runtimes.instalados(tipo);
+        return { versiones, predeterminada: await this.versionPreferida(tipo, versiones) };
+      },
+      exe: (l: LenguajeJuego, version: string) => {
+        if (l === 'php') return path.join(this.rutas.bin('php', version), nombreEjecutable('php'));
+        const tipo = l === 'javascript' ? 'node' : 'python';
+        return path.join(this.rutas.bin(tipo, version), ejecutableDe(tipo)!);
+      },
+    });
+    return this.areaJuegoServ;
+  }
+
+  /** Lenguajes del área de juego con las versiones instaladas y la predeterminada de cada uno. */
+  juegoEstado(): Promise<EstadoJuego> {
+    return this.areaJuego().estado();
+  }
+
+  /** Ejecuta un fragmento (el núcleo valida todo); rechaza si ya hay uno en marcha. */
+  juegoEjecutar(pedido: unknown): Promise<ResultadoJuego> {
+    return this.areaJuego().ejecutar(pedido);
+  }
+
+  /** Detiene el fragmento en marcha (solo su proceso y su rama); false si no había ninguno. */
+  juegoDetener(): boolean {
+    return this.areaJuegoServ?.detener() ?? false;
+  }
+
+  /** Guarda un fragmento en un archivo NUEVO (la ruta sale de «Guardar como»). */
+  juegoGuardar(
+    destino: string,
+    codigo: unknown,
+    lenguaje: unknown,
+  ): Promise<{ archivo: string; bytes: number }> {
+    return guardarFragmento(destino, codigo, lenguaje);
+  }
+
+  /** Lee un fragmento de un archivo elegido en el diálogo «Abrir» (texto acotado). */
+  juegoAbrir(ruta: string): Promise<FragmentoAbierto> {
+    return abrirFragmento(ruta);
+  }
+
   /** PDF re-guardado en un hilo aparte; solo deja archivo si pesa menos que el original. */
   optimizarPdf(origen: string, destino: string): Promise<ResultadoPdf> {
     return optimizarPdf(origen, destino, {
@@ -6703,6 +6768,8 @@ export class Nucleo {
     this.busquedasEnCurso?.cancelarTodas();
     this.diffCarpetasServ?.cancelar();
     this.usoDiscoServ?.cancelar();
+    // Un fragmento del área de juego en marcha no sobrevive a la app.
+    this.areaJuegoServ?.detener();
     // El escaneo, los pings y la prueba de velocidad no sobreviven a la app.
     this.miRedServ?.cancelarTodo();
     // Un respaldo de la nube descifrado a medio restaurar no se queda en el disco.

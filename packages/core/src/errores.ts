@@ -255,6 +255,12 @@ export const PARAMETROS_ERROR = {
   'herramientas.descomprimir_conflicto': ['nombre'],
   'herramientas.descomprimir_destino': [],
   'herramientas.descomprimir_ocupado': [],
+  // área de juego de código (G2e)
+  'herramientas.juego_invalido': ['campo'],
+  'herramientas.juego_sin_runtime': ['lenguaje'],
+  'herramientas.juego_ocupado': [],
+  'herramientas.juego_no_lanza': [],
+  'herramientas.juego_archivo': [],
   // editor del PATH (G2h)
   'herramientas.path_invalido': ['entrada', 'razon'],
   'herramientas.path_largo': ['longitud', 'maximo'],
