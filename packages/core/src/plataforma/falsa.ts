@@ -31,6 +31,7 @@ import { ENTORNO_REAL, type EntornoVirtualizado } from './virtualizacionWin';
 import type {
   AccesoPathSistema,
   AccesoPathUsuario,
+  CarpetaNubeDetectada,
   ComandoManual,
   EditorDisponible,
   EstadoAntivirus,
@@ -263,6 +264,13 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   async carpetaDocumentos(): Promise<string> {
     return this.documentos;
+  }
+
+  /** Lo que devuelve `carpetasNube` (la prueba pone aquí las suyas; nunca las reales). */
+  carpetasNubeFalsas: CarpetaNubeDetectada[] = [];
+
+  async carpetasNube(): Promise<CarpetaNubeDetectada[]> {
+    return this.carpetasNubeFalsas.map((c) => ({ ...c }));
   }
 
   carpetaDatos(): string {

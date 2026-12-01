@@ -1,0 +1,158 @@
+import { lstat, readdir } from 'node:fs/promises';
+import path from 'node:path';
+import { ErrorWolf } from '../errores';
+import { DISPOSITIVO_WINDOWS } from './archivo';
+
+/**
+ * Archivos de un proyecto que entran en una copia. Lo que se reinstala (node_modules, vendor,
+ * entornos de Python) nunca entra; `.git` solo si el usuario lo pide; y los archivos de secretos
+ * (`.env`, claves, credenciales de herramientas) NUNCA, sin opción para incluirlos. No se siguen
+ * enlaces ni uniones: no se sale de la carpeta del proyecto.
+ */
+
+/** Carpetas que se reinstalan o se regeneran. */
+const CARPETAS_PESADAS = new Set(['node_modules', 'vendor', '.venv', 'venv', '__pycache__']);
+
+/** Nombres exactos (sin distinguir mayúsculas) que nunca entran: llevan secretos. */
+const SECRETOS_EXACTOS = new Set([
+  '.env',
+  '.envrc',
+  '.npmrc',
+  '.pypirc',
+  '.netrc',
+  '.git-credentials',
+  '.pgpass',
+  '.my.cnf',
+  '.htpasswd',
+  'auth.json',
+  'sftp.json',
+  'wp-config.php',
+  'settings.local.php',
+  '.aws',
+  '.ssh',
+  '.docker',
+  '.gnupg',
+]);
+
+/** `.env.*` sí entra solo si es una plantilla sin valores reales. */
+const ENV_PLANTILLA = new Set(['.env.example', '.env.sample', '.env.dist', '.env.template']);
+
+/** Extensiones de claves y almacenes de claves. */
+const EXTENSIONES_SECRETAS = ['.pem', '.key', '.p12', '.pfx', '.jks', '.keystore', '.kdbx', '.ppk'];
+
+/** Prefijos de claves SSH privadas. */
+const PREFIJOS_SECRETOS = ['id_rsa', 'id_ed25519', 'id_ecdsa', 'id_dsa'];
+
+/** Rutas (desde la raíz del proyecto) que llevan la clave de la base. */
+const RUTAS_SECRETAS = new Set(['app/etc/env.php']);
+
+/** ¿Es un archivo o carpeta de secretos? (`rel` con `/`, `nombre` el último tramo). */
+export function esSecreto(rel: string, nombre: string): boolean {
+  const n = nombre.toLowerCase();
+  if (SECRETOS_EXACTOS.has(n)) return true;
+  if (n.startsWith('.env.') && !ENV_PLANTILLA.has(n)) return true;
+  if (EXTENSIONES_SECRETAS.some((e) => n.endsWith(e))) return true;
+  if (PREFIJOS_SECRETOS.some((p) => n.startsWith(p))) return true;
+  return RUTAS_SECRETAS.has(rel.toLowerCase());
+}
+
+export interface ArchivoRecopilado {
+  /** Ruta relativa con `/`. */
+  rel: string;
+  abs: string;
+  bytes: number;
+}
+
+export interface Recopilado {
+  archivos: ArchivoRecopilado[];
+  bytes: number;
+  /** Cuántos archivos o carpetas se dejaron fuera (secretos, enlaces, dependencias…). */
+  excluidos: number;
+}
+
+export interface OpcionesRecopilar {
+  git: boolean;
+  /** Carpetas que nunca se recorren aunque estén dentro (el destino de las copias, los datos). */
+  evitar: readonly string[];
+  maxArchivos: number;
+  maxBytes: number;
+}
+
+const normal = (r: string): string => path.resolve(r).toLowerCase();
+
+/** Caracteres que no pueden ir en un nombre portátil (ni en una entrada de zip segura). */
+const RARO = /[\\:*?"<>|]/;
+const nombreRaro = (n: string): boolean =>
+  RARO.test(n) ||
+  DISPOSITIVO_WINDOWS.test(n) ||
+  /[. ]$/.test(n) ||
+  [...n].some((c) => c.charCodeAt(0) < 0x20);
+
+export async function recopilarProyecto(
+  carpeta: string,
+  o: OpcionesRecopilar,
+): Promise<Recopilado> {
+  const raiz = await lstat(carpeta).catch(() => null);
+  if (!raiz?.isDirectory() || raiz.isSymbolicLink()) {
+    throw new ErrorWolf('copias.proyecto_sin_carpeta', 'La carpeta del proyecto no existe.');
+  }
+  const evitar = new Set(o.evitar.map(normal));
+  const r: Recopilado = { archivos: [], bytes: 0, excluidos: 0 };
+  const pila: { abs: string; rel: string }[] = [{ abs: carpeta, rel: '' }];
+  while (pila.length > 0) {
+    const { abs, rel } = pila.pop()!;
+    const hijos = await readdir(abs, { withFileTypes: true }).catch(() => null);
+    if (!hijos) {
+      r.excluidos++;
+      continue;
+    }
+    hijos.sort((a, b) => (a.name < b.name ? -1 : 1));
+    for (const h of hijos) {
+      const relH = rel ? `${rel}/${h.name}` : h.name;
+      const absH = path.join(abs, h.name);
+      const n = h.name.toLowerCase();
+      if (
+        h.isSymbolicLink() ||
+        nombreRaro(h.name) ||
+        h.name === '.' ||
+        h.name === '..' ||
+        esSecreto(relH, h.name) ||
+        (h.isDirectory() && (CARPETAS_PESADAS.has(n) || (n === '.git' && !o.git))) ||
+        evitar.has(normal(absH))
+      ) {
+        r.excluidos++;
+        continue;
+      }
+      if (h.isDirectory()) {
+        pila.push({ abs: absH, rel: relH });
+        continue;
+      }
+      if (!h.isFile()) {
+        r.excluidos++;
+        continue;
+      }
+      // `.git` como archivo (submódulos, worktrees) apunta fuera: solo con `git`.
+      if (n === '.git' && !o.git) {
+        r.excluidos++;
+        continue;
+      }
+      const info = await lstat(absH).catch(() => null);
+      if (!info?.isFile()) {
+        r.excluidos++;
+        continue;
+      }
+      if (r.archivos.length + 1 > o.maxArchivos || r.bytes + info.size > o.maxBytes) {
+        throw new ErrorWolf(
+          'copias.demasiado_grande',
+          'El proyecto es demasiado grande para la copia.',
+          {
+            maximo: Math.floor(o.maxBytes / (1024 * 1024 * 1024)),
+          },
+        );
+      }
+      r.archivos.push({ rel: relH, abs: absH, bytes: info.size });
+      r.bytes += info.size;
+    }
+  }
+  return r;
+}

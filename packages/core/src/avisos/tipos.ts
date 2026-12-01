@@ -13,5 +13,6 @@ export const TIPOS_AVISO = [
   'contenedor-detenido',
   'version-nueva',
   'salud-disco',
+  'copia-seguridad',
 ] as const;
 export type TipoAviso = (typeof TIPOS_AVISO)[number];

@@ -282,6 +282,44 @@ export const deExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'Das Backup hat die Prüfung nicht bestanden und wurde deshalb nicht gespeichert. Es wurde keine frühere Kopie gelöscht.',
       'respaldo_nube.archivo_invalido': 'Diese Datei ist kein WolfCore-Dev-Backup.',
+      'copias.sin_destino': 'Wählen Sie, wo die Datensicherungen gespeichert werden.',
+      'copias.en_curso': 'Es läuft bereits eine Sicherung. Warten Sie, bis sie fertig ist.',
+      'copias.fallo': 'Die Datensicherung konnte nicht erstellt werden.',
+      'copias.nada_que_copiar': 'Mit Ihrer Auswahl gibt es nichts zu sichern.',
+      'copias.nada_que_restaurar': 'Wählen Sie, was wiederhergestellt werden soll.',
+      'copias.proyecto_sin_carpeta': 'Der Projektordner existiert nicht.',
+      'copias.demasiado_grande': 'Die Sicherung wäre zu groß (bis {maximo} GB).',
+      'copias.no_escribe':
+        'In den Sicherungsordner konnte nicht geschrieben werden. Prüfen Sie, ob er existiert und ob Sie Schreibrechte haben.',
+      'copias.verificacion':
+        'Die Sicherung hat die Prüfung nicht bestanden und wurde nicht gespeichert.',
+      'copias.no_encontrada': 'Diese Sicherung ist nicht mehr im Ziel.',
+      'copias.copia_danada':
+        'Die Sicherung ist beschädigt oder wurde verändert: Es wurde nichts wiederhergestellt.',
+      'copias.contrasena_requerida': 'Geben Sie das Passwort der Sicherungen ein.',
+      'copias.contrasena_incorrecta': 'Das Passwort ist falsch: Es wurde nichts wiederhergestellt.',
+      'copias.contrasena_debil': 'Das Passwort muss mindestens {minimo} Zeichen haben.',
+      'copias.clave_ilegible':
+        'Ein gespeicherter Schlüssel der Sicherungen konnte nicht gelesen werden: Geben Sie ihn erneut ein.',
+      'copias.sin_cifrado_sistema':
+        'Dieser Computer kann keine verschlüsselten Schlüssel speichern (die Systemverschlüsselung ist nicht verfügbar).',
+      'copias.confirmacion': 'Bestätigen Sie die Wiederherstellung, um fortzufahren.',
+      'copias.no_preparada': 'Öffnen Sie die Sicherung erneut, um sie wiederherzustellen.',
+      'copias.sin_carpeta': 'Wählen Sie den Zielordner der Wiederherstellung.',
+      'copias.destino_existe':
+        'Im Ziel gibt es bereits einen Ordner oder eine Datei mit diesem Namen: Es wurde nichts geschrieben.',
+      'copias.instancia_apagada':
+        'Starten Sie die WolfCore-Dev-Instanz {instancia}, um ihre Datenbank zu verwenden.',
+      'copias.instancia_incompatible':
+        'Die Datenbank gehört zu einer anderen Engine als die Instanz {instancia}.',
+      'copias.s3_invalido': 'Das Feld „{campo}“ des S3-Speichers ist ungültig.',
+      'copias.s3_sin_https':
+        'Der S3-Endpoint muss HTTPS verwenden (nur 127.0.0.1 oder localhost dürfen ohne).',
+      'copias.s3_sin_claves': 'Zugriffsschlüssel oder geheimer Schlüssel für S3 fehlen.',
+      'copias.s3_credenciales': 'Der Speicher hat die Zugriffsschlüssel abgelehnt.',
+      'copias.s3_no_existe': 'Der Bucket existiert in diesem Speicher nicht.',
+      'copias.s3_red': 'Keine Verbindung zum S3-Speicher. Prüfen Sie Endpoint und Netzwerk.',
+      'copias.s3_respuesta': 'Der S3-Speicher hat mit einem Fehler geantwortet ({estado}).',
       'wsl.no_disponible': 'WSL ist auf diesem Computer nicht verfügbar.',
       'wsl.distro_invalida': 'Diese Distribution existiert nicht oder kann nicht geöffnet werden.',
       'herramientas.ohmyposh_no_instalado':
@@ -1516,6 +1554,7 @@ export const deExtra: TextosParciales = {
     avisos: {
       tipos: {
         'salud-disco': 'Hinweise zum Laufwerkzustand',
+        'copia-seguridad': 'Hinweise zu Datensicherungen',
       },
     },
   },
@@ -4745,6 +4784,187 @@ export const deExtra: TextosParciales = {
     cancelar: 'Abbrechen',
     preguntar: 'Fragen',
     enmascarado: 'Ein Teil der Antwort wurde ausgeblendet, weil er wie ein Geheimnis aussah.',
+  },
+  copias: {
+    titulo: 'Datensicherungen',
+    descripcion:
+      'Sicherungen Ihrer Projekte, der WolfCore-Dev-Datenbanken und Ihrer Einstellungen in einem synchronisierten Ordner (OneDrive, Google Drive, Dropbox) oder in S3-kompatiblem Speicher. Sie enthalten nie .env, Schlüssel oder node_modules.',
+    sinConfigurar:
+      'Es sind noch keine Sicherungen eingerichtet. Wählen Sie Ziel, Inhalt und Zeitpunkt.',
+    configurar: 'Sicherungen einrichten',
+    estados: {
+      ok: 'Aktuell',
+      error: 'Letzte fehlgeschlagen',
+      sin: 'Nicht eingerichtet',
+      curso: 'Sichert…',
+      nunca: 'Noch keine Sicherung',
+    },
+    estado: 'Status',
+    ultima: 'Letzte Sicherung',
+    proxima: 'Nächste Sicherung',
+    nunca: 'Noch keine',
+    soloManual: 'Nur wenn Sie sie anstoßen',
+    correcta: 'Erfolgreich',
+    fallida: (motivo: string) => `Fehlgeschlagen: ${motivo}`,
+    hacerAhora: 'Jetzt sichern',
+    copiando: 'Sicherung läuft…',
+    hecha: (n: number) =>
+      n === 1
+        ? 'Sicherung gespeichert. 1 Sicherung wird aufbewahrt.'
+        : `Sicherung gespeichert. ${n} Sicherungen werden aufbewahrt.`,
+    omitidos: (n: number) =>
+      n === 1
+        ? '1 Element wurde ausgelassen (z. B. eine Datenbank, deren Dienst gestoppt ist).'
+        : `${n} Elemente wurden ausgelassen (z. B. eine Datenbank, deren Dienst gestoppt ist).`,
+    destino: 'Ziel',
+    incluir: 'Inhalt',
+    cuando: 'Zeitpunkt',
+    cifrado: 'Verschlüsselung',
+    cambiar: 'Ändern',
+    probar: 'Verbindung testen',
+    probarOk: 'Verbindung in Ordnung: In das Ziel kann geschrieben werden.',
+    servicios: {
+      onedrive: 'OneDrive',
+      'google-drive': 'Google Drive',
+      dropbox: 'Dropbox',
+      otra: 'Anderer Ordner',
+      s3: 'S3-kompatibel',
+    },
+    opciones: {
+      proyectos: 'Projekte',
+      git: '.git-Ordner jedes Projekts',
+      bases: 'Datenbanken von WolfCore Dev',
+      config: 'Einstellungen von WolfCore Dev',
+    },
+    ayudas: {
+      proyectos: 'Ohne node_modules und vendor. Nie .env oder Schlüsseldateien.',
+      git: 'Der Git-Verlauf jedes Projekts (braucht mehr Platz).',
+      bases:
+        'Dumps der laufenden WolfCore-Dev-Instanzen. Ein MySQL oder PostgreSQL eines anderen Programms wird nie angefasst.',
+      config: 'Sites, Versionen und Einstellungen, ohne Schlüssel und Geheimnisse.',
+    },
+    nadaIncluido: 'Nichts ausgewählt',
+    frecuencias: { manual: 'Manuell', diaria: 'Täglich', semanal: 'Wöchentlich' },
+    frecuencia: 'Häufigkeit',
+    hora: 'Uhrzeit',
+    dia: 'Tag',
+    dias: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+    conservar: 'Aufbewahrte Sicherungen',
+    conservarAyuda: 'Die ältesten dieses Computers werden automatisch gelöscht (1 bis 100).',
+    resumenCuando: (frecuencia: string, hora: string, conservar: number) =>
+      `${frecuencia} um ${hora} · ${conservar} aufbewahrt`,
+    resumenManual: (conservar: number) => `Manuell · ${conservar} aufbewahrt`,
+    programaAyuda:
+      'Die Sicherung läuft, während WolfCore Dev geöffnet ist; war es zu dieser Zeit geschlossen, läuft sie beim Öffnen.',
+    cifrar: 'Mit Passwort verschlüsseln',
+    cifrarAyuda:
+      'AES-256-GCM mit einem aus Ihrem Passwort abgeleiteten Schlüssel. Ohne Passwort lässt sich nichts wiederherstellen: Bewahren Sie es sicher auf.',
+    sinCifrar: 'Unverschlüsselt',
+    cifradaRecordada: 'Verschlüsselt · Passwort auf diesem Computer gespeichert',
+    cifradaSinRecordar: 'Verschlüsselt · Passwort wird bei jeder Sicherung abgefragt',
+    contrasena: 'Passwort',
+    contrasenaRepetir: 'Passwort wiederholen',
+    recordar: 'Auf diesem Computer merken (vom System verschlüsselt)',
+    recordarAyuda: 'Geplante Sicherungen funktionieren nur mit gespeichertem Passwort.',
+    contrasenaGuardada: 'Passwort gespeichert ✓',
+    olvidar: 'Vergessen',
+    problemaCorta: (n: number) => `Das Passwort muss mindestens ${n} Zeichen haben.`,
+    problemaDistinta: 'Die beiden Passwörter stimmen nicht überein.',
+    pedirTitulo: 'Passwort der Sicherungen',
+    pedirTexto:
+      'Geben Sie das Passwort ein, mit dem die Sicherungen verschlüsselt werden. Es wird nur dieses Mal verwendet.',
+    continuar: 'Weiter',
+    lista: 'Gespeicherte Sicherungen',
+    listaVacia: 'In diesem Ziel gibt es noch keine Sicherungen.',
+    actualizar: 'Aktualisieren',
+    alcances: { completa: 'Vollständig', proyecto: 'Projekt', base: 'Datenbank' },
+    cifradaEtiqueta: 'Verschlüsselt',
+    deOtroEquipo: 'Von anderem Computer',
+    restaurar: 'Wiederherstellen…',
+    asistente: {
+      titulo: 'Datensicherungen einrichten',
+      pasos: ['Ziel', 'Inhalt', 'Zeitpunkt und Verschlüsselung'],
+      atras: 'Zurück',
+      siguiente: 'Weiter',
+      guardar: 'Speichern',
+      destinoAyuda:
+        'WolfCore Dev schreibt pro Sicherung eine Datei ins Ziel; in einem synchronisierten Ordner lädt die Cloud-App sie hoch.',
+      detectadas: 'Synchronisierte Ordner dieses Computers',
+      ningunaDetectada:
+        'Auf diesem Computer wurde kein OneDrive, Google Drive oder Dropbox gefunden. Wählen Sie einen anderen Ordner oder S3-Speicher.',
+      otraCarpeta: 'Anderer Ordner…',
+      carpetaElegida: 'Gewählter Ordner',
+      s3: 'S3-kompatibler Speicher',
+      s3Ayuda: 'AWS S3, Cloudflare R2, Backblaze B2, Wasabi, MinIO… Nur mit HTTPS.',
+      endpoint: 'Endpoint',
+      region: 'Region',
+      bucket: 'Bucket',
+      prefijo: 'Präfix (optional)',
+      estiloRuta: 'Pfadbasierte Adressen',
+      estiloRutaAyuda:
+        'Für MinIO und die meisten kompatiblen Dienste aktiviert lassen; deaktivieren, wenn Ihr Anbieter bucket.domain verlangt.',
+      clave: 'Zugriffsschlüssel',
+      secreta: 'Geheimer Schlüssel',
+      guardada: 'Gespeichert ✓',
+      clavesAyuda: 'Sie werden vom System verschlüsselt gespeichert und nie wieder angezeigt.',
+      oauth:
+        'Die direkte Verbindung mit einem Google-Drive-, OneDrive- oder Dropbox-Konto (ohne synchronisierten Ordner) kommt später.',
+      elegirDestino: 'Wählen Sie ein Ziel, um fortzufahren.',
+      faltanClaves: 'Geben Sie Zugriffsschlüssel und geheimen Schlüssel ein.',
+      incluirAyuda:
+        'Nie enthalten: .env, private Schlüssel, Zugangsdaten von Werkzeugen, node_modules und vendor.',
+      guardado: 'Datensicherungen eingerichtet.',
+    },
+    restaurarTitulo: (fecha: string) => `Sicherung vom ${fecha} wiederherstellen`,
+    abrir: 'Sicherung öffnen',
+    abriendo: 'Sicherung wird heruntergeladen und geprüft…',
+    contrasenaCopia: 'Diese Sicherung ist verschlüsselt: Geben Sie ihr Passwort ein.',
+    verificada: 'Sicherung geprüft: Jede Datei stimmt mit ihrem SHA-256-Fingerabdruck überein.',
+    proyectos: 'Projekte',
+    archivos: (n: number, tamano: string) =>
+      n === 1 ? `1 Datei · ${tamano}` : `${n} Dateien · ${tamano}`,
+    bases: 'Datenbanken',
+    baseReemplaza: 'Existiert bereits: wird ersetzt (vorher wird ein Snapshot gespeichert).',
+    baseNueva: 'Wird in ihrer WolfCore-Dev-Instanz angelegt.',
+    baseApagada: 'Starten Sie ihre WolfCore-Dev-Instanz, um sie wiederherzustellen.',
+    config: 'Einstellungen von WolfCore Dev',
+    configAyuda:
+      'Wird als .wolfperfil-Profil gespeichert: Importieren Sie es unter Profile, um vor dem Anwenden zu sehen, was sich ändert.',
+    carpeta: 'Zielordner der Wiederherstellung',
+    elegirCarpeta: 'Ordner wählen…',
+    sinCarpeta: 'Kein Ordner gewählt',
+    carpetaAyuda:
+      'Jedes Projekt kommt in einen neuen Unterordner: Es wird nie etwas überschrieben.',
+    nadaElegido: 'Wählen Sie, was wiederhergestellt werden soll.',
+    confirmarTitulo: 'Jetzt wiederherstellen?',
+    confirmarProyectos: (n: number) =>
+      n === 1 ? '1 Projekt kommt in einen neuen Ordner.' : `${n} Projekte kommen in neue Ordner.`,
+    confirmarBases: (n: number) =>
+      n === 1
+        ? '1 Datenbank wird in ihrer WolfCore-Dev-Instanz wiederhergestellt; existiert sie schon, wird vorher ein Snapshot gespeichert.'
+        : `${n} Datenbanken werden in ihren WolfCore-Dev-Instanzen wiederhergestellt; vorhandene erhalten vorher einen Snapshot.`,
+    confirmarConfig: 'Die Einstellungen werden als Profil zum späteren Import gespeichert.',
+    confirmar: 'Wiederherstellen',
+    restaurado: 'Wiederherstellung abgeschlossen.',
+    restauradoProyecto: (nombre: string, carpeta: string) => `${nombre} → ${carpeta}`,
+    restauradoBase: (base: string) => `Datenbank ${base} wiederhergestellt.`,
+    restauradoConfig: (archivo: string) => `Einstellungsprofil: ${archivo}`,
+    inicio: {
+      ok: (hace: string) => `Sicherungen: letzte ${hace}`,
+      error: (hace: string) => `Sicherungen: letzte fehlgeschlagen (${hace})`,
+      nunca: 'Sicherungen: noch keine',
+      curso: 'Sicherungen: Sicherung läuft…',
+      sin: 'Datensicherungen nicht eingerichtet',
+    },
+    menuProyecto: 'Jetzt in die Cloud sichern',
+    menuSinConfigurar: 'Richten Sie zuerst die Datensicherungen in den Einstellungen ein.',
+    menuHecha: (nombre: string) => `Sicherung von ${nombre} in der Cloud gespeichert.`,
+    respaldarNube: 'Auch in der Cloud speichern',
+    respaldarNubeAyuda: (destino: string) =>
+      `Zusätzlich eine Sicherung dieser Datenbank in: ${destino}`,
+    respaldarNubeHecha: 'Cloud-Sicherung gespeichert.',
+    respaldarNubeFallo:
+      'Die lokale Sicherung ist erstellt, aber die Cloud-Sicherung ist fehlgeschlagen.',
   },
   respaldoNube: {
     titulo: 'Verschlüsseltes Cloud-Backup',

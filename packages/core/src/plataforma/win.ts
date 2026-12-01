@@ -10,6 +10,7 @@ import path from 'node:path';
 import { literalPowerShell } from './literalPowerShell';
 import { detectarVirtualizacion, type EntornoVirtualizado } from './virtualizacionWin';
 import { rutaBasePorDefecto } from './carpetas';
+import { detectarCarpetasNubeWin } from './carpetasNubeWin';
 import { editoresPorRegistro } from './editoresRegistroWin';
 import { editoresWindows, NOMBRES_EDITOR } from './editoresWin';
 import {
@@ -179,6 +180,7 @@ export { interpretarTasklist, interpretarTasklistTodos } from './netstat';
 import type {
   AccesoPathSistema,
   AccesoPathUsuario,
+  CarpetaNubeDetectada,
   ComandoManual,
   EstadoAntivirus,
   EstadoCaptura,
@@ -2195,6 +2197,15 @@ export class PlataformaWindows implements PlataformaCompleta {
 
   ejecutable(nombre: 'nginx' | 'php-cgi' | 'php' | 'cloudflared'): string {
     return `${nombre}.exe`;
+  }
+
+  /** OneDrive, Google Drive y Dropbox: solo lectura del entorno, del registro y de info.json. */
+  carpetasNube(): Promise<CarpetaNubeDetectada[]> {
+    return detectarCarpetasNubeWin({
+      entorno: this.entorno,
+      ejecutar: async (archivo, args, plazoMs) =>
+        (await this.ejecutar(archivo, args, { timeoutMs: plazoMs })).stdout,
+    }).catch(() => []);
   }
 
   private documentos: string | null = null;

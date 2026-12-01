@@ -1,0 +1,626 @@
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import yazl from 'yazl';
+import { createWriteStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
+import { createHash } from 'node:crypto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { EntradaAviso } from '../src/avisos/avisos';
+import { escribirCopia, rutaEntradaValida, verificarCopia } from '../src/copias/archivo';
+import { leerNombre, nombreCopia, sobrantes } from '../src/copias/nombres';
+import { copiaPendiente, proximaFranja, ultimaFranja } from '../src/copias/programa';
+import { esSecreto } from '../src/copias/recopilar';
+import { ServicioCopias, type DepsCopias } from '../src/copias/servicio';
+import {
+  CONFIG_COPIAS_POR_DEFECTO,
+  type ConfigCopias,
+  type IdSecretoCopias,
+  type SecretosCopias,
+} from '../src/copias/tipos';
+import { ErrorWolf } from '../src/errores';
+import { servidorS3Falso } from './s3-falso';
+
+/**
+ * Copias de seguridad (G3d) de punta a punta con carpetas TEMPORALES: la «nube» es una carpeta
+ * de la prueba o un S3 falso en 127.0.0.1. Nunca se toca una carpeta real de OneDrive/Drive/
+ * Dropbox, los datos reales de WolfCore Dev ni ninguna base.
+ */
+const CONTRASENA = 'una contraseña larga de prueba';
+const EQ = 'abcdef12';
+
+let raiz: string;
+let datos: string;
+let nube: string;
+let proyecto: string;
+let config: ConfigCopias;
+let avisos: EntradaAviso[];
+let secretos: Map<IdSecretoCopias, string>;
+let ahora: Date;
+let volcados: { instancia: string; base: string }[];
+let restauradas: { instancia: string; base: string; existe: boolean; archivos: string[] }[];
+let instantaneas: string[];
+let basesExistentes: Record<string, string[]>;
+let deps: DepsCopias;
+
+const codigo = async (p: Promise<unknown>): Promise<string> => {
+  try {
+    await p;
+  } catch (e) {
+    return e instanceof ErrorWolf ? e.codigo : `otro: ${String(e)}`;
+  }
+  return 'sin error';
+};
+
+function escribir(rel: string, contenido: string): void {
+  const r = path.join(proyecto, rel);
+  mkdirSync(path.dirname(r), { recursive: true });
+  writeFileSync(r, contenido);
+}
+
+const almacenSecretos = (): SecretosCopias => ({
+  disponible: () => true,
+  leer: async (id) => secretos.get(id) ?? null,
+  guardar: async (id, v) => {
+    secretos.set(id, v);
+  },
+  borrar: async (id) => {
+    secretos.delete(id);
+  },
+  hay: (id) => secretos.has(id),
+});
+
+beforeEach(() => {
+  raiz = mkdtempSync(path.join(os.tmpdir(), 'pel-copias-'));
+  datos = path.join(raiz, 'WolfCoreDev');
+  nube = path.join(raiz, 'Nube');
+  proyecto = path.join(raiz, 'proyectos', 'tienda');
+  mkdirSync(datos, { recursive: true });
+  mkdirSync(nube);
+  escribir('index.php', '<?php echo "hola";');
+  escribir('src/App.php', 'clase');
+  escribir('.env', 'DB_PASSWORD=secreta-que-no-viaja');
+  escribir('.env.production', 'APP_KEY=otra');
+  escribir('.env.example', 'DB_PASSWORD=');
+  escribir('node_modules/paquete/index.js', 'pesado');
+  escribir('vendor/autoload.php', 'pesado');
+  escribir('.git/HEAD', 'ref: refs/heads/main');
+  escribir('certs/servidor.key', 'CLAVE PRIVADA');
+  escribir('.ssh/id_rsa', 'CLAVE SSH');
+  config = structuredClone({
+    ...CONFIG_COPIAS_POR_DEFECTO,
+    destino: { tipo: 'carpeta', servicio: 'otra', ruta: nube },
+  });
+  avisos = [];
+  secretos = new Map();
+  ahora = new Date(2026, 11, 1, 10, 0, 0);
+  volcados = [];
+  restauradas = [];
+  instantaneas = [];
+  basesExistentes = { 'mysql@8.4': ['tienda'] };
+  deps = {
+    rutas: { base: datos, tmp: () => path.join(datos, 'tmp') },
+    archivoEstado: path.join(datos, 'run', 'copias.json'),
+    leerConfig: async () => structuredClone(config),
+    guardarConfig: async (c) => {
+      config = structuredClone(c);
+    },
+    equipo: async () => EQ,
+    versionApp: () => '0.1.0',
+    sitios: async () => [{ id: 'tienda-test', nombre: 'Tienda', carpeta: proyecto }],
+    basesParaExportar: async () => [{ instancia: 'mysql@8.4', base: 'tienda' }],
+    baseDeProyecto: async () => ({ instancia: 'mysql@8.4', base: 'tienda' }),
+    volcarBase: async (instancia, base, carpeta) => {
+      volcados.push({ instancia, base });
+      mkdirSync(carpeta, { recursive: true });
+      writeFileSync(path.join(carpeta, 'esquema.sql'), 'CREATE TABLE t (id int);');
+      writeFileSync(path.join(carpeta, 'datos.sql'), 'INSERT INTO t VALUES (1);');
+      return { esquema: path.join(carpeta, 'esquema.sql'), datos: path.join(carpeta, 'datos.sql') };
+    },
+    exportarConfig: async (destino) => {
+      writeFileSync(destino, 'PERFIL-SIN-SECRETOS');
+    },
+    instancias: async () => [
+      { id: 'mysql@8.4', servicio: 'mysql', encendida: true },
+      { id: 'postgresql@17', servicio: 'postgresql', encendida: false },
+    ],
+    basesDe: async (i) => basesExistentes[i] ?? [],
+    instantaneaPrevia: async (i, b) => {
+      instantaneas.push(`${i}/${b}`);
+    },
+    restaurarBase: async (instancia, archivos, base, o) => {
+      restauradas.push({
+        instancia,
+        base,
+        existe: o.existe,
+        archivos: Object.values(archivos).map((a) => readFileSync(a, 'utf8')),
+      });
+    },
+    secretos: almacenSecretos,
+    avisar: (a) => avisos.push(a),
+    emitir: () => undefined,
+    reloj: () => ahora,
+  };
+});
+
+afterEach(async () => {
+  await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+});
+
+const copiasEnNube = (): string[] =>
+  readdirSync(nube)
+    .filter((n) => leerNombre(n))
+    .sort();
+
+describe('qué entra en una copia', () => {
+  it('nunca .env, claves ni dependencias; .git solo si se pide', async () => {
+    const s = new ServicioCopias(deps);
+    const r = await s.hacerCopia({ origen: 'manual' });
+    expect(r.nombre).toMatch(/^wolfcore-copia-20261201-100000-abcdef12-completa\.zip$/);
+    const m = await verificarCopia(path.join(nube, r.nombre));
+    const rutas = m.archivos.map((a) => a.ruta).sort();
+    expect(rutas).toEqual([
+      'bases/mysql@8.4/tienda/datos.sql',
+      'bases/mysql@8.4/tienda/esquema.sql',
+      'config/perfil.wolfperfil',
+      'proyectos/tienda-test/.env.example',
+      'proyectos/tienda-test/index.php',
+      'proyectos/tienda-test/src/App.php',
+    ]);
+    expect(m.proyectos).toEqual([
+      { id: 'tienda-test', nombre: 'Tienda', archivos: 3, bytes: expect.any(Number) },
+    ]);
+    expect(m.bases).toEqual([{ instancia: 'mysql@8.4', base: 'tienda', formato: 'sql' }]);
+    expect(readFileSync(path.join(nube, r.nombre)).includes('secreta-que-no-viaja')).toBe(false);
+    // Con .git
+    config.incluir.git = true;
+    ahora = new Date(2026, 11, 1, 11, 0, 0);
+    const r2 = await s.hacerCopia({ origen: 'manual' });
+    const m2 = await verificarCopia(path.join(nube, r2.nombre));
+    expect(m2.archivos.map((a) => a.ruta)).toContain('proyectos/tienda-test/.git/HEAD');
+    // Nada a medias en tmp/
+    expect(readdirSync(path.join(datos, 'tmp'))).toEqual([]);
+  });
+
+  it('los nombres de secretos se reconocen a cualquier profundidad', () => {
+    for (const [rel, n] of [
+      ['.env', '.env'],
+      ['a/.env.local', '.env.local'],
+      ['x/id_ed25519', 'id_ed25519'],
+      ['k/cert.PEM', 'cert.PEM'],
+      ['app/etc/env.php', 'env.php'],
+      ['wp-config.php', 'wp-config.php'],
+      ['.npmrc', '.npmrc'],
+    ] as const) {
+      expect(esSecreto(rel, n), rel).toBe(true);
+    }
+    expect(esSecreto('.env.example', '.env.example')).toBe(false);
+    expect(esSecreto('src/env.php', 'env.php')).toBe(false);
+  });
+
+  it('copia de un solo proyecto (menú de la tarjeta) con su base', async () => {
+    const s = new ServicioCopias(deps);
+    const r = await s.hacerCopia({ origen: 'proyecto', sitioId: 'tienda-test' });
+    expect(r.nombre).toContain('-proyecto.zip');
+    const m = await verificarCopia(path.join(nube, r.nombre));
+    expect(m.alcance).toBe('proyecto');
+    expect(m.config).toBe(false);
+    expect(m.bases).toHaveLength(1);
+  });
+});
+
+describe('cifrado', () => {
+  it('con contraseña: .wolfcopia; sin la correcta no se restaura', async () => {
+    config.cifrar = true;
+    const s = new ServicioCopias(deps);
+    expect(await codigo(s.hacerCopia({ origen: 'manual' }))).toBe('copias.contrasena_requerida');
+    expect(await codigo(s.hacerCopia({ origen: 'manual', contrasena: 'corta' }))).toBe(
+      'copias.contrasena_debil',
+    );
+    const r = await s.hacerCopia({ origen: 'manual', contrasena: CONTRASENA });
+    expect(r.nombre.endsWith('.wolfcopia')).toBe(true);
+    const bruto = readFileSync(path.join(nube, r.nombre));
+    expect(bruto.includes('index.php')).toBe(false);
+    expect(bruto.includes('manifiesto')).toBe(false);
+    // La contraseña no se guardó en ningún sitio.
+    expect(secretos.size).toBe(0);
+    expect(JSON.stringify(config)).not.toContain(CONTRASENA);
+    expect(readFileSync(deps.archivoEstado, 'utf8')).not.toContain(CONTRASENA);
+    expect(await codigo(s.prepararRestauracion(r.nombre, 'otra contraseña larga'))).toBe(
+      'copias.contrasena_incorrecta',
+    );
+    expect(await codigo(s.prepararRestauracion(r.nombre))).toBe('copias.contrasena_requerida');
+    const v = await s.prepararRestauracion(r.nombre, CONTRASENA);
+    expect(v.cifrada).toBe(true);
+    expect(v.proyectos[0]?.id).toBe('tienda-test');
+    await s.descartar();
+  });
+
+  it('«recordar» la guarda en el almacén de secretos y la usa el programador', async () => {
+    config.cifrar = true;
+    const s = new ServicioCopias(deps);
+    await s.recordarContrasena(CONTRASENA);
+    expect(secretos.get('contrasena')).toBe(CONTRASENA);
+    const r = await s.hacerCopia({ origen: 'programada' });
+    expect(r.nombre.endsWith('.wolfcopia')).toBe(true);
+    // Quitar el cifrado borra la contraseña recordada.
+    await s.guardarConfig({ cifrar: false });
+    expect(secretos.has('contrasena')).toBe(false);
+  });
+});
+
+describe('restaurar', () => {
+  it('a una carpeta nueva, con vista previa y confirmación; nunca encima de nada', async () => {
+    const s = new ServicioCopias(deps);
+    const r = await s.hacerCopia({ origen: 'manual' });
+    const v = await s.prepararRestauracion(r.nombre);
+    expect(v.bases).toEqual([
+      {
+        instancia: 'mysql@8.4',
+        base: 'tienda',
+        formato: 'sql',
+        instanciaLista: true,
+        existe: true,
+      },
+    ]);
+    const destino = path.join(raiz, 'restaurado');
+    mkdirSync(destino);
+    const o = {
+      id: v.id,
+      carpeta: destino,
+      proyectos: ['tienda-test'],
+      bases: [{ instancia: 'mysql@8.4', base: 'tienda' }],
+      config: true,
+    };
+    expect(await codigo(s.restaurar({ ...o, confirmado: 'true' }))).toBe('copias.confirmacion');
+    expect(restauradas).toEqual([]);
+    const res = await s.restaurar({ ...o, confirmado: true });
+    const carpeta = res.proyectos[0]!.carpeta;
+    expect(path.dirname(carpeta)).toBe(destino);
+    expect(readFileSync(path.join(carpeta, 'index.php'), 'utf8')).toBe('<?php echo "hola";');
+    expect(existsSync(path.join(carpeta, '.env'))).toBe(false);
+    expect(readFileSync(res.config!, 'utf8')).toBe('PERFIL-SIN-SECRETOS');
+    // La base existía: primero su instantánea, después la restauración acotada.
+    expect(instantaneas).toEqual(['mysql@8.4/tienda']);
+    expect(restauradas).toEqual([
+      {
+        instancia: 'mysql@8.4',
+        base: 'tienda',
+        existe: true,
+        archivos: ['CREATE TABLE t (id int);', 'INSERT INTO t VALUES (1);'],
+      },
+    ]);
+    // Otra vez al mismo sitio: ya existe, no se escribe nada.
+    const v2 = await s.prepararRestauracion(r.nombre);
+    expect(
+      await codigo(
+        s.restaurar({
+          id: v2.id,
+          carpeta: destino,
+          proyectos: ['tienda-test'],
+          bases: [],
+          config: false,
+          confirmado: true,
+        }),
+      ),
+    ).toBe('copias.destino_existe');
+    await s.descartar();
+    expect(readdirSync(path.join(datos, 'tmp'))).toEqual([]);
+  });
+
+  it('una base solo vuelve a su instancia de WolfCore Dev encendida', async () => {
+    const s = new ServicioCopias(deps);
+    deps.basesParaExportar = async () => [{ instancia: 'postgresql@17', base: 'pg' }];
+    deps.volcarBase = async (_i, _b, carpeta) => {
+      mkdirSync(carpeta, { recursive: true });
+      writeFileSync(path.join(carpeta, 'v.dump'), 'PGDMP');
+      return { volcado: path.join(carpeta, 'v.dump') };
+    };
+    const r = await new ServicioCopias(deps).hacerCopia({ origen: 'manual' });
+    const v = await s.prepararRestauracion(r.nombre);
+    expect(v.bases[0]).toMatchObject({ instancia: 'postgresql@17', instanciaLista: false });
+    expect(
+      await codigo(
+        s.restaurar({
+          id: v.id,
+          carpeta: null,
+          proyectos: [],
+          bases: [{ instancia: 'postgresql@17', base: 'pg' }],
+          config: false,
+          confirmado: true,
+        }),
+      ),
+    ).toBe('copias.instancia_apagada');
+    expect(restauradas).toEqual([]);
+    await s.descartar();
+  });
+});
+
+describe('formato y zip-slip', () => {
+  async function zipCon(
+    entradas: { nombre: string; datos: string }[],
+    destino: string,
+  ): Promise<void> {
+    const z = new yazl.ZipFile();
+    const fin = pipeline(z.outputStream, createWriteStream(destino));
+    for (const e of entradas) z.addBuffer(Buffer.from(e.datos), e.nombre);
+    z.end();
+    await fin;
+  }
+  const sha = (t: string): string => createHash('sha256').update(t).digest('hex');
+  const manifiesto = (archivos: { ruta: string; datos: string }[]): string =>
+    JSON.stringify({
+      formato: 'wolfcore-copia',
+      version: 1,
+      fecha: '2026-12-01T10:00:00.000Z',
+      app: '0.1.0',
+      equipo: EQ,
+      alcance: 'completa',
+      proyectos: [{ id: 'p1', nombre: 'P1', archivos: 1, bytes: 1 }],
+      bases: [],
+      config: false,
+      archivos: archivos.map((a) => ({
+        ruta: a.ruta,
+        bytes: a.datos.length,
+        sha256: sha(a.datos),
+      })),
+    });
+
+  it('rutas: sin .., sin absolutas, sin unidades y solo carpetas conocidas', () => {
+    expect(rutaEntradaValida('proyectos/p1/a/b.txt')).toBe(true);
+    for (const r of [
+      '../x',
+      'proyectos/p1/../../x',
+      '/proyectos/p1/a',
+      'C:/x',
+      'proyectos/p1/a\\b',
+      'otra/cosa',
+      'proyectos/P1/a',
+      'bases/i/b/otro.sql',
+      'proyectos/p1/con:flujo',
+      'proyectos/p1/fin.',
+      'proyectos/p1/CON',
+      'proyectos/p1/nul.txt',
+    ]) {
+      expect(rutaEntradaValida(r), r).toBe(false);
+    }
+  });
+
+  it('una entrada con .. (zip-slip) o un SHA-256 que no cuadra no se extrae', async () => {
+    const dir = path.join(raiz, 'zips');
+    mkdirSync(dir);
+    // Mismo largo que «proyectos/p1/aa/b.txt» para cambiarlo en los bytes del zip.
+    const bueno = path.join(dir, 'bueno.zip');
+    await zipCon(
+      [
+        { nombre: 'proyectos/p1/aa/b.txt', datos: 'x' },
+        {
+          nombre: 'manifiesto.json',
+          datos: manifiesto([{ ruta: 'proyectos/p1/aa/b.txt', datos: 'x' }]),
+        },
+      ],
+      bueno,
+    );
+    expect((await verificarCopia(bueno)).archivos).toHaveLength(1);
+    const malo = path.join(dir, 'malo.zip');
+    const bytes = readFileSync(bueno);
+    const a = Buffer.from('proyectos/p1/aa/b.txt');
+    const b = Buffer.from('proyectos/p1/../b.txt');
+    let i = bytes.indexOf(a);
+    while (i >= 0) {
+      b.copy(bytes, i);
+      i = bytes.indexOf(a, i + 1);
+    }
+    writeFileSync(malo, bytes);
+    expect(await codigo(verificarCopia(malo))).toBe('copias.copia_danada');
+    // Huella cambiada
+    const huella = path.join(dir, 'huella.zip');
+    await zipCon(
+      [
+        { nombre: 'proyectos/p1/aa/b.txt', datos: 'y' },
+        {
+          nombre: 'manifiesto.json',
+          datos: manifiesto([{ ruta: 'proyectos/p1/aa/b.txt', datos: 'x' }]),
+        },
+      ],
+      huella,
+    );
+    expect(await codigo(verificarCopia(huella))).toBe('copias.copia_danada');
+    // Entrada que el manifiesto no declara
+    const sobra = path.join(dir, 'sobra.zip');
+    await zipCon(
+      [
+        { nombre: 'proyectos/p1/aa/b.txt', datos: 'x' },
+        { nombre: 'proyectos/p1/otro.txt', datos: 'z' },
+        {
+          nombre: 'manifiesto.json',
+          datos: manifiesto([{ ruta: 'proyectos/p1/aa/b.txt', datos: 'x' }]),
+        },
+      ],
+      sobra,
+    );
+    expect(await codigo(verificarCopia(sobra))).toBe('copias.copia_danada');
+  });
+
+  it('escribirCopia rechaza rutas fuera de las carpetas conocidas', async () => {
+    const f = path.join(raiz, 'f.txt');
+    writeFileSync(f, 'a');
+    await expect(
+      escribirCopia(path.join(raiz, 'x.zip'), [{ ruta: '../fuera', abs: f }], {
+        fecha: new Date().toISOString(),
+        app: '',
+        equipo: EQ,
+        alcance: 'completa',
+        proyectos: [],
+        bases: [],
+        config: false,
+      }),
+    ).rejects.toThrow();
+    expect(existsSync(path.join(raiz, 'x.zip'))).toBe(false);
+  });
+});
+
+describe('rotación, cerrojo y avisos', () => {
+  it('conserva N propias por alcance y nunca toca las de otro equipo', async () => {
+    writeFileSync(path.join(nube, 'wolfcore-copia-20261101-100000-99999999-completa.zip'), 'ajena');
+    writeFileSync(path.join(nube, 'notas.txt'), 'del usuario');
+    config.conservar = 2;
+    const s = new ServicioCopias(deps);
+    for (let h = 1; h <= 4; h++) {
+      ahora = new Date(2026, 11, 1, h, 0, 0);
+      await s.hacerCopia({ origen: 'manual' });
+    }
+    expect(copiasEnNube()).toEqual([
+      'wolfcore-copia-20261101-100000-99999999-completa.zip',
+      'wolfcore-copia-20261201-030000-abcdef12-completa.zip',
+      'wolfcore-copia-20261201-040000-abcdef12-completa.zip',
+    ]);
+    expect(existsSync(path.join(nube, 'notas.txt'))).toBe(true);
+    const lista = await s.listar();
+    expect(lista.map((x) => x.propia)).toEqual([true, true, false]);
+    expect(
+      sobrantes(['wolfcore-copia-20991201-100000-abcdef12-completa.zip'], {
+        equipo: EQ,
+        alcance: 'completa',
+        conservar: 1,
+        ahora,
+        recien: 'x',
+      }),
+    ).toEqual([]);
+  });
+
+  it('nunca dos copias a la vez', async () => {
+    const s = new ServicioCopias(deps);
+    const a = s.hacerCopia({ origen: 'manual' });
+    expect(await codigo(s.hacerCopia({ origen: 'manual' }))).toBe('copias.en_curso');
+    await a;
+  });
+
+  it('un fallo va a la campana solo con su código (sin rutas ni secretos)', async () => {
+    config.destino = { tipo: 'carpeta', servicio: 'otra', ruta: path.join(raiz, 'no-existe') };
+    const s = new ServicioCopias(deps);
+    expect(await codigo(s.hacerCopia({ origen: 'programada' }))).toBe(
+      'respaldo_nube.carpeta_invalida',
+    );
+    expect(avisos).toHaveLength(1);
+    expect(avisos[0]).toMatchObject({
+      tipo: 'copia-seguridad',
+      codigo: 'avisos.copia_fallida',
+      datos: { motivo: 'respaldo_nube.carpeta_invalida', origen: 'programada' },
+      accion: { ruta: 'ajustes', foco: 'copias' },
+    });
+    expect(JSON.stringify(avisos)).not.toContain(raiz);
+    const e = await s.estado();
+    expect(e.ultima).toMatchObject({ ok: false, codigo: 'respaldo_nube.carpeta_invalida' });
+  });
+
+  it('la carpeta de datos de WolfCore Dev no sirve de destino', async () => {
+    const s = new ServicioCopias(deps);
+    expect(
+      await codigo(
+        s.guardarConfig({ destino: { tipo: 'carpeta', servicio: 'otra', ruta: datos } }),
+      ),
+    ).toBe('respaldo_nube.carpeta_invalida');
+  });
+});
+
+describe('S3 de punta a punta (servidor falso en 127.0.0.1)', () => {
+  it('sube, lista, rota y restaura; las claves no salen del almacén', async () => {
+    const s3 = servidorS3Falso({ clave: 'CLAVEPRUEBA1', secreta: 'secreta-de-prueba-123' });
+    const url = await s3.iniciar();
+    try {
+      const s = new ServicioCopias(deps);
+      expect(
+        await codigo(
+          s.guardarConfig({
+            destino: {
+              tipo: 's3',
+              endpoint: url,
+              region: 'eu-test-1',
+              bucket: 'copias-wc',
+              prefijo: 'wc',
+              estiloRuta: true,
+            },
+          }),
+        ),
+      ).toBe('sin error');
+      expect(await codigo(s.probar())).toBe('copias.s3_sin_claves');
+      await s.guardarClavesS3({ clave: 'CLAVEPRUEBA1', secreta: 'secreta-de-prueba-123' });
+      await s.probar();
+      const e = await s.estado();
+      expect(e.s3).toEqual({ claveGuardada: true, secretaGuardada: true });
+      expect(JSON.stringify(e)).not.toContain('secreta-de-prueba-123');
+      expect(JSON.stringify(config)).not.toContain('secreta-de-prueba-123');
+      const r = await s.hacerCopia({ origen: 'manual' });
+      expect([...s3.objetos.keys()]).toEqual([`wc/${r.nombre}`]);
+      expect((await s.listar()).map((x) => x.nombre)).toEqual([r.nombre]);
+      const v = await s.prepararRestauracion(r.nombre);
+      expect(v.archivos).toBe(6);
+      await s.descartar();
+    } finally {
+      await s3.cerrar();
+    }
+  });
+});
+
+describe('programador', () => {
+  const p = (frecuencia: ConfigCopias['frecuencia'], hora = '13:00', dia = 1) => ({
+    frecuencia,
+    hora,
+    dia,
+  });
+
+  it('franjas diaria y semanal', () => {
+    const lunes10 = new Date(2026, 10, 30, 10, 0); // lunes 30-nov-2026
+    expect(ultimaFranja(p('manual'), lunes10)).toBeNull();
+    expect(ultimaFranja(p('diaria'), lunes10)).toEqual(new Date(2026, 10, 29, 13, 0));
+    expect(proximaFranja(p('diaria'), lunes10)).toEqual(new Date(2026, 10, 30, 13, 0));
+    expect(ultimaFranja(p('semanal', '13:00', 1), lunes10)).toEqual(new Date(2026, 10, 23, 13, 0));
+    expect(proximaFranja(p('semanal', '13:00', 1), lunes10)).toEqual(new Date(2026, 10, 30, 13, 0));
+  });
+
+  it('copia al abrir si la hora pasó con la app cerrada; no antes de programarla', () => {
+    const ahoraP = new Date(2026, 10, 30, 15, 0);
+    const programada = new Date(2026, 10, 20, 9, 0);
+    expect(copiaPendiente(p('diaria'), new Date(2026, 10, 29, 13, 5), programada, ahoraP)).toBe(
+      true,
+    );
+    expect(copiaPendiente(p('diaria'), new Date(2026, 10, 30, 13, 1), programada, ahoraP)).toBe(
+      false,
+    );
+    // Programada a las 14:00 de hoy: la franja de las 13:00 de hoy no cuenta.
+    expect(copiaPendiente(p('diaria'), null, new Date(2026, 10, 30, 14, 0), ahoraP)).toBe(false);
+  });
+
+  it('vuelta: hace la copia pendiente y vuelve a programarse con un temporizador unref', async () => {
+    config.frecuencia = 'diaria';
+    config.hora = '09:00';
+    const s = new ServicioCopias(deps);
+    await s.vuelta();
+    expect(copiasEnNube()).toHaveLength(1);
+    await s.vuelta();
+    expect(copiasEnNube()).toHaveLength(1);
+    s.detener();
+  });
+
+  it('los nombres: equipo y alcance obligatorios', () => {
+    expect(() => nombreCopia(ahora, 'nombre-pc', 'completa', false)).toThrow();
+    expect(
+      nombreCopia(
+        ahora,
+        EQ,
+        'base',
+        true,
+        new Set([`wolfcore-copia-20261201-100000-${EQ}-base.wolfcopia`]),
+      ),
+    ).toBe(`wolfcore-copia-20261201-100000-${EQ}-base-2.wolfcopia`);
+  });
+});

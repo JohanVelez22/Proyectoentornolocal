@@ -3,6 +3,7 @@ import type { EstadoGrabacion } from './grabacion/tipos';
 import type { Aviso } from './avisos/avisos';
 import type { EventoChat } from './chat/servicio';
 import type { EstadoTelegram } from './telegram/servicio';
+import type { EstadoCopias } from './copias/tipos';
 import type { LineasContenedor } from './contenedores/contenedores';
 import type { MotorBd } from './bd/env';
 import type { FinBusqueda, LoteBusqueda } from './herramientas/buscar';
@@ -115,6 +116,8 @@ export type EventosNucleo = {
   'chat:flujo': EventoChat;
   /** Telegram (G3t): cambió la conexión, el chat, los pendientes o las preferencias (sin el token). */
   'telegram:estado': EstadoTelegram;
+  /** Copias de seguridad (G3d): estado sin secretos (última, próxima, en curso). */
+  'copias:estado': EstadoCopias;
   /** El usuario hizo clic en la notificación nativa de este aviso: la interfaz navega a su acción. */
   'aviso:abrir': Aviso;
   /** Una muestra de rendimiento (solo mientras las métricas están iniciadas). */

@@ -272,6 +272,43 @@ export const nlExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'De back-up is niet door de controle gekomen en is daarom niet opgeslagen. Er is geen eerdere kopie verwijderd.',
       'respaldo_nube.archivo_invalido': 'Dat bestand is geen back-up van WolfCore Dev.',
+      'copias.sin_destino': 'Kies waar de back-ups worden opgeslagen.',
+      'copias.en_curso': 'Er loopt al een back-up. Wacht tot die klaar is.',
+      'copias.fallo': 'De back-up kon niet worden gemaakt.',
+      'copias.nada_que_copiar': 'Met je keuze valt er niets te back-uppen.',
+      'copias.nada_que_restaurar': 'Kies wat je wilt herstellen.',
+      'copias.proyecto_sin_carpeta': 'De projectmap bestaat niet.',
+      'copias.demasiado_grande': 'De back-up zou te groot worden (tot {maximo} GB).',
+      'copias.no_escribe':
+        'Kon niet naar de back-upmap schrijven. Controleer of die bestaat en of je schrijfrechten hebt.',
+      'copias.verificacion': 'De back-up is niet door de controle gekomen en is niet opgeslagen.',
+      'copias.no_encontrada': 'Die back-up staat niet meer op de bestemming.',
+      'copias.copia_danada': 'De back-up is beschadigd of gewijzigd: er is niets hersteld.',
+      'copias.contrasena_requerida': 'Typ het wachtwoord van de back-ups.',
+      'copias.contrasena_incorrecta': 'Het wachtwoord is onjuist: er is niets hersteld.',
+      'copias.contrasena_debil': 'Het wachtwoord moet minstens {minimo} tekens hebben.',
+      'copias.clave_ilegible':
+        'Een opgeslagen sleutel van de back-ups kon niet worden gelezen: typ hem opnieuw.',
+      'copias.sin_cifrado_sistema':
+        'Deze computer kan geen versleutelde sleutels opslaan (systeemversleuteling is niet beschikbaar).',
+      'copias.confirmacion': 'Bevestig het herstel om verder te gaan.',
+      'copias.no_preparada': 'Open de back-up opnieuw om hem te herstellen.',
+      'copias.sin_carpeta': 'Kies de map om naar te herstellen.',
+      'copias.destino_existe':
+        'Op de bestemming bestaat al een map of bestand met die naam: er is niets geschreven.',
+      'copias.instancia_apagada':
+        'Start de WolfCore Dev-instantie {instancia} om de database te gebruiken.',
+      'copias.instancia_incompatible':
+        'De database gebruikt een andere engine dan instantie {instancia}.',
+      'copias.s3_invalido': 'Het veld ‘{campo}’ van de S3-opslag is ongeldig.',
+      'copias.s3_sin_https':
+        'Het S3-endpoint moet HTTPS gebruiken (alleen 127.0.0.1 of localhost mogen zonder).',
+      'copias.s3_sin_claves': 'De S3-toegangssleutel of geheime sleutel ontbreekt.',
+      'copias.s3_credenciales': 'De opslag heeft de toegangssleutels geweigerd.',
+      'copias.s3_no_existe': 'De bucket bestaat niet in die opslag.',
+      'copias.s3_red':
+        'Kon geen verbinding maken met de S3-opslag. Controleer het endpoint en het netwerk.',
+      'copias.s3_respuesta': 'De S3-opslag antwoordde met een fout ({estado}).',
       'wsl.no_disponible': 'WSL is niet beschikbaar op deze computer.',
       'wsl.distro_invalida': 'Die distributie bestaat niet of kan niet worden geopend.',
       'herramientas.ohmyposh_no_instalado':
@@ -1484,6 +1521,7 @@ export const nlExtra: TextosParciales = {
     avisos: {
       tipos: {
         'salud-disco': 'Meldingen over de schijfgezondheid',
+        'copia-seguridad': 'Meldingen over back-ups',
       },
     },
   },
@@ -4682,6 +4720,185 @@ export const nlExtra: TextosParciales = {
     cancelar: 'Annuleren',
     preguntar: 'Vragen',
     enmascarado: 'Een deel van het antwoord is verborgen omdat het op een geheim leek.',
+  },
+  copias: {
+    titulo: 'Back-ups',
+    descripcion:
+      'Back-ups van je projecten, van de WolfCore Dev-databases en van je instellingen in een gesynchroniseerde map (OneDrive, Google Drive, Dropbox) of in S3-compatibele opslag. Ze bevatten nooit .env, sleutels of node_modules.',
+    sinConfigurar:
+      'Er zijn nog geen back-ups ingesteld. Kies waar ze komen, wat erin gaat en wanneer ze gemaakt worden.',
+    configurar: 'Back-ups instellen',
+    estados: {
+      ok: 'Bijgewerkt',
+      error: 'Laatste mislukt',
+      sin: 'Niet ingesteld',
+      curso: 'Back-up bezig…',
+      nunca: 'Nog geen back-ups',
+    },
+    estado: 'Status',
+    ultima: 'Laatste back-up',
+    proxima: 'Volgende back-up',
+    nunca: 'Nog geen',
+    soloManual: 'Alleen als je erom vraagt',
+    correcta: 'Geslaagd',
+    fallida: (motivo: string) => `Mislukt: ${motivo}`,
+    hacerAhora: 'Nu back-uppen',
+    copiando: 'Back-up wordt gemaakt…',
+    hecha: (n: number) =>
+      n === 1
+        ? 'Back-up opgeslagen. 1 back-up wordt bewaard.'
+        : `Back-up opgeslagen. ${n} back-ups worden bewaard.`,
+    omitidos: (n: number) =>
+      n === 1
+        ? '1 item is overgeslagen (bijvoorbeeld een database waarvan de service gestopt is).'
+        : `${n} items zijn overgeslagen (bijvoorbeeld een database waarvan de service gestopt is).`,
+    destino: 'Bestemming',
+    incluir: 'Wat erin gaat',
+    cuando: 'Wanneer',
+    cifrado: 'Versleuteling',
+    cambiar: 'Wijzigen',
+    probar: 'Verbinding testen',
+    probarOk: 'Verbinding in orde: er kan naar de bestemming worden geschreven.',
+    servicios: {
+      onedrive: 'OneDrive',
+      'google-drive': 'Google Drive',
+      dropbox: 'Dropbox',
+      otra: 'Andere map',
+      s3: 'S3-compatibel',
+    },
+    opciones: {
+      proyectos: 'Projecten',
+      git: '.git-map van elk project',
+      bases: 'Databases van WolfCore Dev',
+      config: 'Instellingen van WolfCore Dev',
+    },
+    ayudas: {
+      proyectos: 'Zonder node_modules en vendor. Nooit .env of sleutelbestanden.',
+      git: 'De Git-geschiedenis van elk project (neemt meer ruimte in).',
+      bases:
+        'Dumps van de draaiende WolfCore Dev-instanties. Een MySQL of PostgreSQL van een ander programma wordt nooit aangeraakt.',
+      config: 'Sites, versies en instellingen, zonder sleutels of geheimen.',
+    },
+    nadaIncluido: 'Niets gekozen',
+    frecuencias: { manual: 'Handmatig', diaria: 'Elke dag', semanal: 'Elke week' },
+    frecuencia: 'Frequentie',
+    hora: 'Tijd',
+    dia: 'Dag',
+    dias: ['Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag'],
+    conservar: 'Te bewaren back-ups',
+    conservarAyuda: 'De oudste van deze computer worden automatisch verwijderd (1 tot 100).',
+    resumenCuando: (frecuencia: string, hora: string, conservar: number) =>
+      `${frecuencia} om ${hora} · ${conservar} bewaard`,
+    resumenManual: (conservar: number) => `Handmatig · ${conservar} bewaard`,
+    programaAyuda:
+      'De back-up loopt terwijl WolfCore Dev open is; was het op dat moment gesloten, dan loopt hij bij het openen.',
+    cifrar: 'Versleutelen met wachtwoord',
+    cifrarAyuda:
+      'AES-256-GCM met een sleutel afgeleid van je wachtwoord. Zonder wachtwoord kan niets worden hersteld: bewaar het op een veilige plek.',
+    sinCifrar: 'Niet versleuteld',
+    cifradaRecordada: 'Versleuteld · wachtwoord onthouden op deze computer',
+    cifradaSinRecordar: 'Versleuteld · wachtwoord wordt bij elke back-up gevraagd',
+    contrasena: 'Wachtwoord',
+    contrasenaRepetir: 'Herhaal het wachtwoord',
+    recordar: 'Onthouden op deze computer (versleuteld door het systeem)',
+    recordarAyuda: 'Geplande back-ups werken alleen met een onthouden wachtwoord.',
+    contrasenaGuardada: 'Wachtwoord onthouden ✓',
+    olvidar: 'Vergeten',
+    problemaCorta: (n: number) => `Het wachtwoord moet minstens ${n} tekens hebben.`,
+    problemaDistinta: 'De twee wachtwoorden komen niet overeen.',
+    pedirTitulo: 'Wachtwoord van de back-ups',
+    pedirTexto:
+      'Typ het wachtwoord waarmee de back-ups worden versleuteld. Het wordt alleen deze keer gebruikt.',
+    continuar: 'Doorgaan',
+    lista: 'Opgeslagen back-ups',
+    listaVacia: 'Er zijn nog geen back-ups op deze bestemming.',
+    actualizar: 'Vernieuwen',
+    alcances: { completa: 'Volledig', proyecto: 'Project', base: 'Database' },
+    cifradaEtiqueta: 'Versleuteld',
+    deOtroEquipo: 'Van een andere computer',
+    restaurar: 'Herstellen…',
+    asistente: {
+      titulo: 'Back-ups instellen',
+      pasos: ['Bestemming', 'Wat erin gaat', 'Wanneer en versleuteling'],
+      atras: 'Terug',
+      siguiente: 'Volgende',
+      guardar: 'Opslaan',
+      destinoAyuda:
+        'WolfCore Dev schrijft per back-up één bestand naar de bestemming; in een gesynchroniseerde map uploadt de cloud-app het.',
+      detectadas: 'Gesynchroniseerde mappen op deze computer',
+      ningunaDetectada:
+        'Op deze computer is geen OneDrive, Google Drive of Dropbox gevonden. Kies een andere map of S3-opslag.',
+      otraCarpeta: 'Andere map…',
+      carpetaElegida: 'Gekozen map',
+      s3: 'S3-compatibele opslag',
+      s3Ayuda: 'AWS S3, Cloudflare R2, Backblaze B2, Wasabi, MinIO… Alleen HTTPS.',
+      endpoint: 'Endpoint',
+      region: 'Regio',
+      bucket: 'Bucket',
+      prefijo: 'Voorvoegsel (optioneel)',
+      estiloRuta: 'Adressen in padstijl',
+      estiloRutaAyuda:
+        'Laat aan voor MinIO en de meeste compatibele diensten; zet uit als je provider bucket.domein vereist.',
+      clave: 'Toegangssleutel',
+      secreta: 'Geheime sleutel',
+      guardada: 'Opgeslagen ✓',
+      clavesAyuda: 'Ze worden versleuteld door het systeem opgeslagen en nooit meer getoond.',
+      oauth:
+        'Rechtstreeks verbinden met een Google Drive-, OneDrive- of Dropbox-account (zonder gesynchroniseerde map) komt later.',
+      elegirDestino: 'Kies een bestemming om verder te gaan.',
+      faltanClaves: 'Typ de toegangssleutel en de geheime sleutel.',
+      incluirAyuda:
+        'Nooit inbegrepen: .env, privésleutels, inloggegevens van tools, node_modules en vendor.',
+      guardado: 'Back-ups ingesteld.',
+    },
+    restaurarTitulo: (fecha: string) => `Back-up van ${fecha} herstellen`,
+    abrir: 'Back-up openen',
+    abriendo: 'Back-up downloaden en controleren…',
+    contrasenaCopia: 'Deze back-up is versleuteld: typ het wachtwoord.',
+    verificada: 'Back-up gecontroleerd: elk bestand komt overeen met zijn SHA-256-vingerafdruk.',
+    proyectos: 'Projecten',
+    archivos: (n: number, tamano: string) =>
+      n === 1 ? `1 bestand · ${tamano}` : `${n} bestanden · ${tamano}`,
+    bases: 'Databases',
+    baseReemplaza: 'Bestaat al: wordt vervangen (eerst wordt een snapshot opgeslagen).',
+    baseNueva: 'Wordt aangemaakt in de eigen WolfCore Dev-instantie.',
+    baseApagada: 'Start de WolfCore Dev-instantie om deze te herstellen.',
+    config: 'Instellingen van WolfCore Dev',
+    configAyuda:
+      'Opgeslagen als .wolfperfil-profiel: importeer het via Profielen om te zien wat er verandert voordat je het toepast.',
+    carpeta: 'Map om naar te herstellen',
+    elegirCarpeta: 'Map kiezen…',
+    sinCarpeta: 'Geen map gekozen',
+    carpetaAyuda: 'Elk project gaat naar een nieuwe submap: er wordt nooit iets overschreven.',
+    nadaElegido: 'Kies wat je wilt herstellen.',
+    confirmarTitulo: 'Nu herstellen?',
+    confirmarProyectos: (n: number) =>
+      n === 1 ? '1 project gaat naar een nieuwe map.' : `${n} projecten gaan naar nieuwe mappen.`,
+    confirmarBases: (n: number) =>
+      n === 1
+        ? '1 database wordt hersteld in de eigen WolfCore Dev-instantie; bestaat die al, dan wordt eerst een snapshot opgeslagen.'
+        : `${n} databases worden hersteld in hun WolfCore Dev-instanties; bestaande krijgen eerst een snapshot.`,
+    confirmarConfig: 'De instellingen worden opgeslagen als profiel om later te importeren.',
+    confirmar: 'Herstellen',
+    restaurado: 'Herstel voltooid.',
+    restauradoProyecto: (nombre: string, carpeta: string) => `${nombre} → ${carpeta}`,
+    restauradoBase: (base: string) => `Database ${base} hersteld.`,
+    restauradoConfig: (archivo: string) => `Instellingenprofiel: ${archivo}`,
+    inicio: {
+      ok: (hace: string) => `Back-ups: laatste ${hace}`,
+      error: (hace: string) => `Back-ups: laatste mislukt (${hace})`,
+      nunca: 'Back-ups: nog geen',
+      curso: 'Back-ups: back-up bezig…',
+      sin: 'Back-ups niet ingesteld',
+    },
+    menuProyecto: 'Nu back-uppen naar de cloud',
+    menuSinConfigurar: 'Stel eerst de back-ups in bij Instellingen.',
+    menuHecha: (nombre: string) => `Back-up van ${nombre} opgeslagen in de cloud.`,
+    respaldarNube: 'Ook in de cloud opslaan',
+    respaldarNubeAyuda: (destino: string) =>
+      `Daarnaast een back-up van deze database in: ${destino}`,
+    respaldarNubeHecha: 'Cloud-back-up opgeslagen.',
+    respaldarNubeFallo: 'De lokale back-up is gemaakt, maar de cloud-back-up is mislukt.',
   },
   respaldoNube: {
     titulo: 'Versleutelde back-up in de cloud',

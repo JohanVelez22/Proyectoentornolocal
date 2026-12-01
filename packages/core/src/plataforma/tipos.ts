@@ -710,6 +710,17 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
   ejecutable(nombre: 'nginx' | 'php-cgi' | 'php' | 'cloudflared'): string;
   /** Carpeta "Documentos" del usuario (puede estar redirigida, p. ej. a OneDrive). */
   carpetaDocumentos(): Promise<string>;
+  /**
+   * Carpetas que sincronizan OneDrive, Google Drive y Dropbox, leídas de donde las anota cada
+   * cliente (entorno, registro, su archivo de configuración). Solo lectura; solo las que existen.
+   */
+  carpetasNube?(): Promise<CarpetaNubeDetectada[]>;
+}
+
+/** Carpeta sincronizada que se detectó (copias de seguridad, G3d). */
+export interface CarpetaNubeDetectada {
+  servicio: 'onedrive' | 'google-drive' | 'dropbox';
+  ruta: string;
 }
 
 export type PlataformaCompleta = Plataforma & CapacidadesPlataforma;

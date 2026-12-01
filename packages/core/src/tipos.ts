@@ -835,6 +835,50 @@ export const ConfigSchema = z.object({
         .catch(null),
     })
     .prefault({}),
+  /**
+   * Copias de seguridad (G3d): destino, qué incluir, cuándo y cuántas se conservan. Nunca las
+   * claves de S3 ni la contraseña (viven cifradas en el almacén de secretos del sistema).
+   */
+  copias: z
+    .object({
+      destino: z
+        .discriminatedUnion('tipo', [
+          z.object({
+            tipo: z.literal('carpeta'),
+            servicio: z.enum(['onedrive', 'google-drive', 'dropbox', 'otra']).catch('otra'),
+            ruta: z.string().min(1).max(1024),
+          }),
+          z.object({
+            tipo: z.literal('s3'),
+            endpoint: z.string().min(1).max(300),
+            region: z.string().regex(/^[a-z0-9-]{1,40}$/),
+            bucket: z.string().regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/),
+            prefijo: z.string().max(201).default(''),
+            estiloRuta: z.boolean().default(true),
+          }),
+        ])
+        .nullable()
+        .default(null)
+        .catch(null),
+      incluir: z
+        .object({
+          proyectos: z.boolean().default(true).catch(true),
+          git: z.boolean().default(false).catch(false),
+          bases: z.boolean().default(true).catch(true),
+          config: z.boolean().default(true).catch(true),
+        })
+        .prefault({}),
+      frecuencia: z.enum(['manual', 'diaria', 'semanal']).default('manual').catch('manual'),
+      hora: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):([0-5]\d)$/)
+        .default('13:00')
+        .catch('13:00'),
+      dia: z.number().int().min(0).max(6).default(1).catch(1),
+      conservar: z.number().int().min(1).max(100).default(7).catch(7),
+      cifrar: z.boolean().default(false).catch(false),
+    })
+    .prefault({}),
   /** Editor de código: null = el primero detectado. */
   editor: z
     .object({

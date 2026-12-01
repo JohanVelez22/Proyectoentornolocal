@@ -914,6 +914,45 @@ export const fr: Textos = {
       'respaldo_nube.verificacion':
         "La sauvegarde n'a pas réussi la vérification : elle n'a donc pas été enregistrée. Aucune copie précédente n'a été supprimée.",
       'respaldo_nube.archivo_invalido': "Ce fichier n'est pas une sauvegarde de WolfCore Dev.",
+      'copias.sin_destino': 'Choisissez où stocker les sauvegardes.',
+      'copias.en_curso': 'Une sauvegarde est déjà en cours. Attendez qu’elle se termine.',
+      'copias.fallo': 'La sauvegarde n’a pas pu être faite.',
+      'copias.nada_que_copiar': 'Avec ce que vous avez choisi, il n’y a rien à sauvegarder.',
+      'copias.nada_que_restaurar': 'Choisissez quoi restaurer.',
+      'copias.proyecto_sin_carpeta': 'Le dossier du projet n’existe pas.',
+      'copias.demasiado_grande': 'La sauvegarde serait trop volumineuse (jusqu’à {maximo} Go).',
+      'copias.no_escribe':
+        'Impossible d’écrire dans le dossier des sauvegardes. Vérifiez qu’il existe et que vous pouvez y écrire.',
+      'copias.verificacion':
+        'La sauvegarde n’a pas passé la vérification et n’a pas été enregistrée.',
+      'copias.no_encontrada': 'Cette sauvegarde n’est plus dans la destination.',
+      'copias.copia_danada':
+        'La sauvegarde est endommagée ou a été modifiée : rien n’a été restauré.',
+      'copias.contrasena_requerida': 'Saisissez le mot de passe des sauvegardes.',
+      'copias.contrasena_incorrecta': 'Le mot de passe est incorrect : rien n’a été restauré.',
+      'copias.contrasena_debil': 'Le mot de passe doit comporter au moins {minimo} caractères.',
+      'copias.clave_ilegible':
+        'Une clé enregistrée des sauvegardes n’a pas pu être lue : saisissez-la à nouveau.',
+      'copias.sin_cifrado_sistema':
+        'Cet ordinateur ne peut pas stocker de clés chiffrées (le chiffrement du système n’est pas disponible).',
+      'copias.confirmacion': 'Confirmez la restauration pour continuer.',
+      'copias.no_preparada': 'Ouvrez à nouveau la sauvegarde pour la restaurer.',
+      'copias.sin_carpeta': 'Choisissez le dossier de restauration.',
+      'copias.destino_existe':
+        'Un dossier ou un fichier portant ce nom existe déjà dans la destination : rien n’a été écrit.',
+      'copias.instancia_apagada':
+        'Démarrez l’instance WolfCore Dev {instancia} pour utiliser sa base.',
+      'copias.instancia_incompatible':
+        'La base utilise un autre moteur que l’instance {instancia}.',
+      'copias.s3_invalido': 'Le champ « {campo} » du stockage S3 n’est pas valide.',
+      'copias.s3_sin_https':
+        'L’endpoint S3 doit utiliser HTTPS (seuls 127.0.0.1 ou localhost peuvent s’en passer).',
+      'copias.s3_sin_claves': 'Il manque la clé d’accès ou la clé secrète S3.',
+      'copias.s3_credenciales': 'Le stockage a refusé les clés d’accès.',
+      'copias.s3_no_existe': 'Le bucket n’existe pas dans ce stockage.',
+      'copias.s3_red':
+        'Impossible de se connecter au stockage S3. Vérifiez l’endpoint et le réseau.',
+      'copias.s3_respuesta': 'Le stockage S3 a répondu par une erreur ({estado}).',
       'perfiles.frase_incorrecta': "La phrase n'est pas correcte : rien n'a été importé.",
       'perfiles.certificados_sin_ca':
         "Les certificats des sites ne voyagent qu'avec la CA chiffrée : incluez la CA avec une phrase.",
@@ -2804,6 +2843,7 @@ export const fr: Textos = {
         doctor: 'Diagnostic (Doctor)',
         'contenedor-detenido': 'Un conteneur s’est arrêté',
         'salud-disco': 'Alertes de santé du disque',
+        'copia-seguridad': 'Alertes de sauvegarde',
         'version-nueva': 'Une nouvelle version d’un service installé est disponible',
       } as Record<string, string>,
       errorGuardar: 'Impossible d’enregistrer les avis',
@@ -9476,6 +9516,189 @@ export const fr: Textos = {
     cancelar: 'Annuler',
     preguntar: 'Demander',
     enmascarado: 'Une partie de la réponse a été masquée car elle ressemblait à un secret.',
+  },
+  copias: {
+    titulo: 'Sauvegardes',
+    descripcion:
+      'Sauvegardes de vos projets, des bases de WolfCore Dev et de votre configuration dans un dossier synchronisé (OneDrive, Google Drive, Dropbox) ou dans un stockage compatible S3. Elles ne contiennent jamais .env, de clés ni node_modules.',
+    sinConfigurar:
+      'Aucune sauvegarde n’est encore configurée. Choisissez où les stocker, quoi inclure et quand les faire.',
+    configurar: 'Configurer les sauvegardes',
+    estados: {
+      ok: 'À jour',
+      error: 'La dernière a échoué',
+      sin: 'Non configurées',
+      curso: 'Sauvegarde…',
+      nunca: 'Aucune sauvegarde',
+    },
+    estado: 'État',
+    ultima: 'Dernière sauvegarde',
+    proxima: 'Prochaine sauvegarde',
+    nunca: 'Aucune pour l’instant',
+    soloManual: 'Seulement quand vous la demandez',
+    correcta: 'Réussie',
+    fallida: (motivo: string) => `Échec : ${motivo}`,
+    hacerAhora: 'Sauvegarder maintenant',
+    copiando: 'Sauvegarde en cours…',
+    hecha: (n: number) =>
+      n === 1
+        ? 'Sauvegarde enregistrée. 1 sauvegarde est conservée.'
+        : `Sauvegarde enregistrée. ${n} sauvegardes sont conservées.`,
+    omitidos: (n: number) =>
+      n === 1
+        ? '1 élément n’a pas été inclus (par exemple, une base dont le service est arrêté).'
+        : `${n} éléments n’ont pas été inclus (par exemple, une base dont le service est arrêté).`,
+    destino: 'Destination',
+    incluir: 'Contenu',
+    cuando: 'Quand',
+    cifrado: 'Chiffrement',
+    cambiar: 'Modifier',
+    probar: 'Tester la connexion',
+    probarOk: 'Connexion correcte : la destination est accessible en écriture.',
+    servicios: {
+      onedrive: 'OneDrive',
+      'google-drive': 'Google Drive',
+      dropbox: 'Dropbox',
+      otra: 'Autre dossier',
+      s3: 'Compatible S3',
+    },
+    opciones: {
+      proyectos: 'Projets',
+      git: 'Dossier .git de chaque projet',
+      bases: 'Bases de données de WolfCore Dev',
+      config: 'Configuration de WolfCore Dev',
+    },
+    ayudas: {
+      proyectos: 'Sans node_modules ni vendor. Jamais .env ni fichiers de clés.',
+      git: 'L’historique Git de chaque projet (prend plus de place).',
+      bases:
+        'Exports des instances WolfCore Dev démarrées. Un MySQL ou PostgreSQL d’un autre programme n’est jamais touché.',
+      config: 'Sites, versions et réglages, sans clés ni secrets.',
+    },
+    nadaIncluido: 'Rien de choisi',
+    frecuencias: { manual: 'Manuelle', diaria: 'Chaque jour', semanal: 'Chaque semaine' },
+    frecuencia: 'Fréquence',
+    hora: 'Heure',
+    dia: 'Jour',
+    dias: ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
+    conservar: 'Sauvegardes conservées',
+    conservarAyuda:
+      'Les plus anciennes de cet ordinateur sont supprimées automatiquement (de 1 à 100).',
+    resumenCuando: (frecuencia: string, hora: string, conservar: number) =>
+      `${frecuencia} à ${hora} · ${conservar} conservées`,
+    resumenManual: (conservar: number) => `Manuelle · ${conservar} conservées`,
+    programaAyuda:
+      'La sauvegarde se fait quand WolfCore Dev est ouvert ; s’il était fermé à cette heure, elle se fait à son ouverture.',
+    cifrar: 'Chiffrer avec un mot de passe',
+    cifrarAyuda:
+      'AES-256-GCM avec une clé dérivée de votre mot de passe. Sans le mot de passe, rien ne peut être restauré : gardez-le en lieu sûr.',
+    sinCifrar: 'Non chiffrées',
+    cifradaRecordada: 'Chiffrées · mot de passe mémorisé sur cet ordinateur',
+    cifradaSinRecordar: 'Chiffrées · le mot de passe est demandé à chaque sauvegarde',
+    contrasena: 'Mot de passe',
+    contrasenaRepetir: 'Répétez le mot de passe',
+    recordar: 'Mémoriser sur cet ordinateur (chiffré par le système)',
+    recordarAyuda:
+      'Les sauvegardes programmées ne peuvent se faire qu’avec le mot de passe mémorisé.',
+    contrasenaGuardada: 'Mot de passe mémorisé ✓',
+    olvidar: 'Oublier',
+    problemaCorta: (n: number) => `Le mot de passe doit comporter au moins ${n} caractères.`,
+    problemaDistinta: 'Les deux mots de passe ne correspondent pas.',
+    pedirTitulo: 'Mot de passe des sauvegardes',
+    pedirTexto:
+      'Saisissez le mot de passe qui chiffre les sauvegardes. Il n’est utilisé que cette fois.',
+    continuar: 'Continuer',
+    lista: 'Sauvegardes enregistrées',
+    listaVacia: 'Il n’y a encore aucune sauvegarde dans cette destination.',
+    actualizar: 'Actualiser',
+    alcances: { completa: 'Complète', proyecto: 'Projet', base: 'Base de données' },
+    cifradaEtiqueta: 'Chiffrée',
+    deOtroEquipo: 'D’un autre ordinateur',
+    restaurar: 'Restaurer…',
+    asistente: {
+      titulo: 'Configurer les sauvegardes',
+      pasos: ['Destination', 'Contenu', 'Quand et chiffrement'],
+      atras: 'Retour',
+      siguiente: 'Suivant',
+      guardar: 'Enregistrer',
+      destinoAyuda:
+        'WolfCore Dev écrit un fichier par sauvegarde dans la destination ; dans un dossier synchronisé, l’application cloud l’envoie.',
+      detectadas: 'Dossiers synchronisés de cet ordinateur',
+      ningunaDetectada:
+        'OneDrive, Google Drive ou Dropbox introuvables sur cet ordinateur. Choisissez un autre dossier ou un stockage S3.',
+      otraCarpeta: 'Autre dossier…',
+      carpetaElegida: 'Dossier choisi',
+      s3: 'Stockage compatible S3',
+      s3Ayuda: 'AWS S3, Cloudflare R2, Backblaze B2, Wasabi, MinIO… HTTPS uniquement.',
+      endpoint: 'Endpoint',
+      region: 'Région',
+      bucket: 'Bucket',
+      prefijo: 'Préfixe (facultatif)',
+      estiloRuta: 'Adresses de style chemin',
+      estiloRutaAyuda:
+        'Laissez-le activé pour MinIO et la plupart des services compatibles ; désactivez-le si votre fournisseur exige bucket.domaine.',
+      clave: 'Clé d’accès',
+      secreta: 'Clé secrète',
+      guardada: 'Enregistrée ✓',
+      clavesAyuda: 'Elles sont stockées chiffrées par le système et ne sont plus jamais affichées.',
+      oauth:
+        'La connexion directe à un compte Google Drive, OneDrive ou Dropbox (sans dossier synchronisé) arrivera plus tard.',
+      elegirDestino: 'Choisissez une destination pour continuer.',
+      faltanClaves: 'Saisissez la clé d’accès et la clé secrète.',
+      incluirAyuda:
+        'Jamais inclus : .env, clés privées, identifiants d’outils, node_modules et vendor.',
+      guardado: 'Sauvegardes configurées.',
+    },
+    restaurarTitulo: (fecha: string) => `Restaurer la sauvegarde du ${fecha}`,
+    abrir: 'Ouvrir la sauvegarde',
+    abriendo: 'Téléchargement et vérification de la sauvegarde…',
+    contrasenaCopia: 'Cette sauvegarde est chiffrée : saisissez son mot de passe.',
+    verificada: 'Sauvegarde vérifiée : chaque fichier correspond à son empreinte SHA-256.',
+    proyectos: 'Projets',
+    archivos: (n: number, tamano: string) =>
+      n === 1 ? `1 fichier · ${tamano}` : `${n} fichiers · ${tamano}`,
+    bases: 'Bases de données',
+    baseReemplaza: 'Existe déjà : elle est remplacée (un instantané est enregistré avant).',
+    baseNueva: 'Elle est créée dans son instance WolfCore Dev.',
+    baseApagada: 'Démarrez son instance WolfCore Dev pour la restaurer.',
+    config: 'Configuration de WolfCore Dev',
+    configAyuda:
+      'Enregistrée comme profil .wolfperfil : importez-la depuis Profils pour voir ce qui change avant de l’appliquer.',
+    carpeta: 'Dossier de restauration',
+    elegirCarpeta: 'Choisir un dossier…',
+    sinCarpeta: 'Aucun dossier choisi',
+    carpetaAyuda: 'Chaque projet va dans un nouveau sous-dossier : rien n’est jamais écrasé.',
+    nadaElegido: 'Choisissez quoi restaurer.',
+    confirmarTitulo: 'Restaurer maintenant ?',
+    confirmarProyectos: (n: number) =>
+      n === 1
+        ? '1 projet ira dans un nouveau dossier.'
+        : `${n} projets iront dans de nouveaux dossiers.`,
+    confirmarBases: (n: number) =>
+      n === 1
+        ? '1 base est restaurée dans son instance WolfCore Dev ; si elle existe déjà, un instantané est enregistré avant.'
+        : `${n} bases sont restaurées dans leurs instances WolfCore Dev ; celles qui existent ont d’abord un instantané.`,
+    confirmarConfig: 'La configuration est enregistrée comme profil à importer ensuite.',
+    confirmar: 'Restaurer',
+    restaurado: 'Restauration terminée.',
+    restauradoProyecto: (nombre: string, carpeta: string) => `${nombre} → ${carpeta}`,
+    restauradoBase: (base: string) => `Base ${base} restaurée.`,
+    restauradoConfig: (archivo: string) => `Profil de configuration : ${archivo}`,
+    inicio: {
+      ok: (hace: string) => `Sauvegardes : dernière ${hace}`,
+      error: (hace: string) => `Sauvegardes : la dernière a échoué (${hace})`,
+      nunca: 'Sauvegardes : aucune pour l’instant',
+      curso: 'Sauvegardes : sauvegarde en cours…',
+      sin: 'Sauvegardes non configurées',
+    },
+    menuProyecto: 'Sauvegarder dans le cloud',
+    menuSinConfigurar: 'Configurez d’abord les sauvegardes dans Réglages.',
+    menuHecha: (nombre: string) => `Sauvegarde de ${nombre} enregistrée dans le cloud.`,
+    respaldarNube: 'Enregistrer aussi dans le cloud',
+    respaldarNubeAyuda: (destino: string) =>
+      `En plus, une sauvegarde de cette base dans : ${destino}`,
+    respaldarNubeHecha: 'Sauvegarde cloud enregistrée.',
+    respaldarNubeFallo: 'La sauvegarde locale est faite, mais la sauvegarde cloud a échoué.',
   },
   respaldoNube: {
     titulo: 'Sauvegarde chiffrée dans le cloud',

@@ -48,6 +48,17 @@ import {
   type ResultadoRespaldoNube,
 } from './respaldoNube/respaldoNube';
 import { sugerirCarpetasNube, type SugerenciaNube } from './respaldoNube/carpetas';
+import { ServicioCopias, type OpcionesCopia } from './copias/servicio';
+import type {
+  ConfigCopias,
+  EstadoCopias,
+  ItemCopia,
+  OpcionesRestaurarCopia,
+  ResultadoCopia,
+  ResultadoRestaurarCopia,
+  SecretosCopias,
+  VistaPreviaRestaurar,
+} from './copias/tipos';
 import { EXTENSION_PERFIL } from './perfiles/manifiesto';
 import type { ConfigActualizaciones } from './actualizador/tipos';
 import {
@@ -6234,9 +6245,35 @@ export class Nucleo {
     return { carpeta, conservar };
   }
 
-  /** Carpetas típicas de Drive, OneDrive y Dropbox: solo sugerencias para el diálogo. */
-  sugerenciasRespaldoNube(): Promise<SugerenciaNube[]> {
-    return sugerirCarpetasNube({ env: process.env, home: homedir() });
+  /**
+   * Carpetas de Drive, OneDrive y Dropbox: las que anota cada cliente (registro, info.json) y las
+   * típicas de la carpeta personal. Solo sugerencias para el diálogo; nada se lee de dentro.
+   */
+  async sugerenciasRespaldoNube(): Promise<SugerenciaNube[]> {
+    const detectadas = await (this.plataforma.carpetasNube?.() ?? Promise.resolve([])).catch(
+      () => [],
+    );
+    const tipicas = await sugerirCarpetasNube({ env: process.env, home: homedir() });
+    const vistas = new Set<string>();
+    const res: SugerenciaNube[] = [];
+    for (const c of [...detectadas, ...tipicas]) {
+      const clave = path.normalize(c.ruta).toLowerCase();
+      if (vistas.has(clave)) continue;
+      vistas.add(clave);
+      res.push({ servicio: c.servicio, ruta: c.ruta });
+    }
+    return res;
+  }
+
+  /** Id anónimo de este equipo (8 hexadecimales al azar), compartido por el respaldo y las copias. */
+  private async idEquipoNube(): Promise<string> {
+    const actual = (await this.config.leer()).respaldoNube.equipo;
+    if (actual) return actual;
+    const nuevo = randomBytes(4).toString('hex');
+    await this.sitios.modificarConfig((c) => {
+      c.respaldoNube.equipo ??= nuevo;
+    });
+    return (await this.config.leer()).respaldoNube.equipo ?? nuevo;
   }
 
   /** Guarda la carpeta (comprobada) y/o el número de copias. */
@@ -6282,15 +6319,7 @@ export class Nucleo {
   }): Promise<ResultadoRespaldoNube> {
     const { conservar } = await this.configRespaldoNube();
     // Id anónimo de este equipo (nunca su nombre): etiqueta las copias para rotar solo las propias.
-    let equipo = (await this.config.leer()).respaldoNube.equipo;
-    if (!equipo) {
-      equipo = randomBytes(4).toString('hex');
-      const nuevo = equipo;
-      await this.sitios.modificarConfig((c) => {
-        c.respaldoNube.equipo ??= nuevo;
-      });
-      equipo = (await this.config.leer()).respaldoNube.equipo ?? nuevo;
-    }
+    const equipo = await this.idEquipoNube();
     return crearRespaldoNube(this.depsRespaldoNube(), {
       equipo,
       carpeta: await this.carpetaNube(),
@@ -6327,6 +6356,179 @@ export class Nucleo {
 
   descartarRestauracionNube(archivo: unknown): Promise<void> {
     return descartarRestauracion(this.depsRespaldoNube(), archivo);
+  }
+
+  /* ───────────── Copias de seguridad (G3d) ───────────── */
+
+  private copiasServ?: ServicioCopias;
+  private secretosCopias: (() => SecretosCopias | null) | null = null;
+  private versionAppCopias = '';
+
+  /** El proceso principal da acceso a las claves de S3 y a la contraseña recordada (cifradas). */
+  fijarSecretosCopias(fn: () => SecretosCopias | null): void {
+    this.secretosCopias = fn;
+  }
+
+  /** Instancias SQL de WolfCore Dev (nunca un servidor ajeno). */
+  private async instanciasSqlPropias(): Promise<
+    { id: string; servicio: string; puerto: number; encendida: boolean; predeterminada: boolean }[]
+  > {
+    const res: {
+      id: string;
+      servicio: string;
+      puerto: number;
+      encendida: boolean;
+      predeterminada: boolean;
+    }[] = [];
+    for (const m of ['mysql', 'mariadb', 'postgresql'] as const) {
+      for (const i of await this.servicios.datos.listaInstancias(m).catch(() => [])) {
+        res.push({
+          id: i.id,
+          servicio: i.servicio,
+          puerto: i.puerto,
+          encendida: i.estado === 'encendido',
+          predeterminada: i.predeterminada,
+        });
+      }
+    }
+    return res;
+  }
+
+  /** Base del proyecto en una instancia de WolfCore Dev encendida, o null. */
+  private async baseCopiaDeProyecto(
+    sitioId: string,
+  ): Promise<{ instancia: string; base: string } | null> {
+    const sitio = await this.sitioPorId(sitioId);
+    const b = await leerBaseDelProyecto(sitio.carpeta).catch(() => null);
+    if (!b || (b.host && !/^(127\.0\.0\.1|localhost|\[?::1\]?)$/i.test(b.host))) return null;
+    // Solo una instancia de WolfCore Dev encendida del mismo motor (la del puerto del .env si lo
+    // declara; si no, la predeterminada) y solo si la base existe en ella.
+    const candidatas = (await this.instanciasSqlPropias()).filter(
+      (i) => i.servicio === b.motor && i.encendida,
+    );
+    const inst = b.puerto
+      ? candidatas.find((i) => i.puerto === b.puerto)
+      : candidatas.find((i) => i.predeterminada);
+    if (!inst) return null;
+    const bases = (await this.bd.listar(inst.id as IdInstancia).catch(() => [])).map(
+      (x) => x.nombre,
+    );
+    return bases.includes(b.base) ? { instancia: inst.id, base: b.base } : null;
+  }
+
+  get copias(): ServicioCopias {
+    this.copiasServ ??= new ServicioCopias({
+      rutas: this.rutas,
+      archivoEstado: path.join(this.rutas.base, 'run', 'copias.json'),
+      leerConfig: async () => structuredClone((await this.config.leer()).copias) as ConfigCopias,
+      guardarConfig: (c) =>
+        this.sitios.modificarConfig((x) => {
+          x.copias = structuredClone(c);
+        }),
+      equipo: () => this.idEquipoNube(),
+      versionApp: () => this.versionAppCopias,
+      sitios: async () =>
+        (await this.sitios.listar()).map((s) => ({
+          id: s.id,
+          nombre: s.nombre,
+          carpeta: s.carpeta,
+        })),
+      basesParaExportar: () => this.depsPerfiles().basesParaExportar(),
+      baseDeProyecto: (sitioId) => this.baseCopiaDeProyecto(sitioId),
+      volcarBase: (instancia, base, carpeta) =>
+        this.depsPerfiles().volcarBase(instancia, base, carpeta),
+      exportarConfig: async (destino) => {
+        await this.exportarPerfil({
+          destino,
+          bases: false,
+          certificados: false,
+          ca: false,
+          frase: null,
+        });
+      },
+      instancias: async () =>
+        (await this.instanciasSqlPropias()).map((i) => ({
+          id: i.id,
+          servicio: i.servicio,
+          encendida: i.encendida,
+        })),
+      basesDe: (instancia) => this.depsPerfiles().basesDe(instancia),
+      instantaneaPrevia: async (instancia, base) => {
+        await this.instantaneas.tomar(
+          instancia as IdInstancia,
+          base,
+          'Antes de restaurar una copia de seguridad',
+        );
+      },
+      restaurarBase: (instancia, archivos, base, o) =>
+        this.cerrojoBases.con(instancia as IdInstancia, base, () =>
+          this.depsPerfiles().restaurarBase(instancia, archivos, base, o),
+        ),
+      secretos: () => this.secretosCopias?.() ?? null,
+      avisar: (a) => void this.avisos.publicar(a),
+      emitir: (e) => this.eventos.emit('copias:estado', e),
+    });
+    return this.copiasServ;
+  }
+
+  /** Arranca el programador de copias (lo llama el proceso principal con la versión de la app). */
+  iniciarCopias(versionApp: string): void {
+    this.versionAppCopias = /^[0-9A-Za-z.+-]{1,40}$/.test(versionApp) ? versionApp : '';
+    void this.copias.limpiarTemporales().catch(() => undefined);
+    this.copias.iniciar();
+  }
+
+  estadoCopias(): Promise<EstadoCopias> {
+    return this.copias.estado();
+  }
+
+  guardarConfigCopias(cambios: Partial<ConfigCopias>): Promise<EstadoCopias> {
+    return this.copias.guardarConfig(cambios);
+  }
+
+  hacerCopia(o: OpcionesCopia): Promise<ResultadoCopia> {
+    return this.copias.hacerCopia(o);
+  }
+
+  /**
+   * «Guardar también en la nube» del diálogo Respaldar: una copia de esa base sola, volcada de su
+   * instancia de WolfCore Dev (si el objetivo es el motor, la instancia predeterminada).
+   */
+  async copiaDeBase(
+    objetivo: ObjetivoBd,
+    base: string,
+    contrasena?: string,
+  ): Promise<ResultadoCopia> {
+    const instancias = await this.instanciasSqlPropias();
+    const inst =
+      instancias.find((i) => i.id === objetivo) ??
+      instancias.find((i) => i.servicio === objetivo && i.predeterminada);
+    if (!inst?.encendida) {
+      throw new ErrorWolf('copias.instancia_apagada', 'Encienda la instancia de la base.', {
+        instancia: String(objetivo),
+      });
+    }
+    return this.copias.hacerCopia({
+      origen: 'respaldar',
+      base: { instancia: inst.id, base },
+      ...(contrasena !== undefined ? { contrasena } : {}),
+    });
+  }
+
+  listarCopias(): Promise<ItemCopia[]> {
+    return this.copias.listar();
+  }
+
+  prepararRestaurarCopia(nombre: string, contrasena?: string): Promise<VistaPreviaRestaurar> {
+    return this.copias.prepararRestauracion(nombre, contrasena);
+  }
+
+  restaurarCopia(o: OpcionesRestaurarCopia): Promise<ResultadoRestaurarCopia> {
+    return this.copias.restaurar(o);
+  }
+
+  descartarRestaurarCopia(): Promise<void> {
+    return this.copias.descartar();
   }
 
   /** Ajustes del actualizador de la app (F3). */
@@ -7034,6 +7236,9 @@ export class Nucleo {
     this.miRedServ?.cancelarTodo();
     // Un respaldo de la nube descifrado a medio restaurar no se queda en el disco.
     await this.descartarRestauracionesNube().catch(() => undefined);
+    // El programador de copias se para y una copia descifrada a medio restaurar se borra (G3d).
+    this.copiasServ?.detener();
+    await this.copiasServ?.limpiarTemporales().catch(() => undefined);
     // Lo compartido por túnel nunca sobrevive a la app: cierra el servidor y el túnel.
     await this.compartirServ?.cerrar().catch(() => undefined);
     // El inspector de peticiones (y su túnel) tampoco sobrevive a la app (G3b).

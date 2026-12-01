@@ -35,6 +35,13 @@ interface Diccionario {
 
 const ES: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo:
+        d['origen'] === 'programada'
+          ? 'Falló la copia de seguridad programada'
+          : 'La copia de seguridad falló',
+      cuerpo: 'Abra Ajustes › Copias de seguridad para ver el motivo y volver a intentarlo.',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico'
@@ -239,6 +246,10 @@ const ES: Diccionario = {
       titulo: 'La salud de un disco empeoró',
       cuerpo: 'Abra WolfCore Dev para revisarla.',
     },
+    'copia-seguridad': {
+      titulo: 'Una copia de seguridad falló',
+      cuerpo: 'Abra WolfCore Dev para ver el detalle.',
+    },
     'version-nueva': {
       titulo: 'Hay una versión nueva',
       cuerpo: 'Abra WolfCore Dev para actualizar.',
@@ -248,6 +259,10 @@ const ES: Diccionario = {
 
 const EN: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo: d['origen'] === 'programada' ? 'The scheduled backup failed' : 'The backup failed',
+      cuerpo: 'Open Settings › Backups to see why and try again.',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico' ? 'A disk is in a critical state' : 'A disk needs attention',
@@ -439,6 +454,10 @@ const EN: Diccionario = {
       titulo: 'The health of a disk got worse',
       cuerpo: 'Open WolfCore Dev to review it.',
     },
+    'copia-seguridad': {
+      titulo: 'A backup failed',
+      cuerpo: 'Open WolfCore Dev for details.',
+    },
     'version-nueva': {
       titulo: 'A new version is available',
       cuerpo: 'Open WolfCore Dev to update.',
@@ -448,6 +467,13 @@ const EN: Diccionario = {
 
 const PT: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo:
+        d['origen'] === 'programada'
+          ? 'A cópia de segurança programada falhou'
+          : 'A cópia de segurança falhou',
+      cuerpo: 'Abra Ajustes › Cópias de segurança para ver o motivo e tentar de novo.',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico'
@@ -655,6 +681,10 @@ const PT: Diccionario = {
       titulo: 'A saúde de um disco piorou',
       cuerpo: 'Abra o WolfCore Dev para conferir.',
     },
+    'copia-seguridad': {
+      titulo: 'Uma cópia de segurança falhou',
+      cuerpo: 'Abra o WolfCore Dev para ver o detalhe.',
+    },
     'version-nueva': {
       titulo: 'Há uma nova versão',
       cuerpo: 'Abra o WolfCore Dev para atualizar.',
@@ -664,6 +694,13 @@ const PT: Diccionario = {
 
 const FR: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo:
+        d['origen'] === 'programada'
+          ? 'La sauvegarde programmée a échoué'
+          : 'La sauvegarde a échoué',
+      cuerpo: 'Ouvrez Réglages › Sauvegardes pour voir la cause et réessayer.',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico'
@@ -872,6 +909,10 @@ const FR: Diccionario = {
       titulo: 'La santé d’un disque s’est dégradée',
       cuerpo: 'Ouvrez WolfCore Dev pour la consulter.',
     },
+    'copia-seguridad': {
+      titulo: 'Une sauvegarde a échoué',
+      cuerpo: 'Ouvrez WolfCore Dev pour voir le détail.',
+    },
     'version-nueva': {
       titulo: 'Une nouvelle version est disponible',
       cuerpo: 'Ouvrez WolfCore Dev pour mettre à jour.',
@@ -881,6 +922,14 @@ const FR: Diccionario = {
 
 const DE: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo:
+        d['origen'] === 'programada'
+          ? 'Die geplante Datensicherung ist fehlgeschlagen'
+          : 'Die Datensicherung ist fehlgeschlagen',
+      cuerpo:
+        'Öffnen Sie Einstellungen › Datensicherungen, um den Grund zu sehen und es erneut zu versuchen.',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico'
@@ -1088,6 +1137,10 @@ const DE: Diccionario = {
       titulo: 'Der Zustand eines Laufwerks hat sich verschlechtert',
       cuerpo: 'Öffnen Sie WolfCore Dev, um ihn zu prüfen.',
     },
+    'copia-seguridad': {
+      titulo: 'Eine Datensicherung ist fehlgeschlagen',
+      cuerpo: 'Öffnen Sie WolfCore Dev für Details.',
+    },
     'version-nueva': {
       titulo: 'Eine neue Version ist verfügbar',
       cuerpo: 'Öffnen Sie WolfCore Dev zum Aktualisieren.',
@@ -1097,6 +1150,13 @@ const DE: Diccionario = {
 
 const IT: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo:
+        d['origen'] === 'programada'
+          ? 'Il backup programmato non è riuscito'
+          : 'Il backup non è riuscito',
+      cuerpo: 'Apri Impostazioni › Backup per vedere il motivo e riprovare.',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico' ? 'Un disco è in stato critico' : 'Un disco richiede attenzione',
@@ -1302,6 +1362,10 @@ const IT: Diccionario = {
       titulo: 'La salute di un disco è peggiorata',
       cuerpo: 'Apra WolfCore Dev per controllarla.',
     },
+    'copia-seguridad': {
+      titulo: 'Un backup non è riuscito',
+      cuerpo: 'Apri WolfCore Dev per i dettagli.',
+    },
     'version-nueva': {
       titulo: 'Nuova versione disponibile',
       cuerpo: 'Apra WolfCore Dev per aggiornare.',
@@ -1311,6 +1375,13 @@ const IT: Diccionario = {
 
 const RU: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo:
+        d['origen'] === 'programada'
+          ? 'Плановая резервная копия не создана'
+          : 'Резервная копия не создана',
+      cuerpo: 'Откройте «Настройки › Резервные копии», чтобы увидеть причину и повторить.',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'Диск в критическом состоянии' : 'Диск требует внимания',
       cuerpo: `${limpio(d['modelo'], 'Диск')}: Проверьте состояние дисков и сделайте резервную копию.`,
@@ -1513,6 +1584,10 @@ const RU: Diccionario = {
       titulo: 'Состояние диска ухудшилось',
       cuerpo: 'Откройте WolfCore Dev, чтобы проверить.',
     },
+    'copia-seguridad': {
+      titulo: 'Резервная копия не создана',
+      cuerpo: 'Откройте WolfCore Dev, чтобы увидеть подробности.',
+    },
     'version-nueva': {
       titulo: 'Доступна новая версия',
       cuerpo: 'Откройте WolfCore Dev для обновления.',
@@ -1522,6 +1597,10 @@ const RU: Diccionario = {
 
 const ZH: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo: d['origen'] === 'programada' ? '计划备份失败' : '备份失败',
+      cuerpo: '请打开“设置 › 备份”查看原因并重试。',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? '有磁盘处于严重状态' : '有磁盘需要注意',
       cuerpo: `${limpio(d['modelo'], '一个磁盘')}: 请查看磁盘健康状况并进行备份。`,
@@ -1721,6 +1800,10 @@ const ZH: Diccionario = {
       titulo: '有磁盘的健康状况变差',
       cuerpo: '请打开 WolfCore Dev 查看。',
     },
+    'copia-seguridad': {
+      titulo: '备份失败',
+      cuerpo: '打开 WolfCore Dev 查看详情。',
+    },
     'version-nueva': {
       titulo: '有新版本可用',
       cuerpo: '请打开 WolfCore Dev 进行更新。',
@@ -1730,6 +1813,13 @@ const ZH: Diccionario = {
 
 const JA: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo:
+        d['origen'] === 'programada'
+          ? 'スケジュールされたバックアップに失敗しました'
+          : 'バックアップに失敗しました',
+      cuerpo: '「設定 › バックアップ」を開いて原因を確認し、もう一度お試しください。',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'ディスクが危険な状態です' : 'ディスクに注意が必要です',
       cuerpo: `${limpio(d['modelo'], 'ディスク')}: ディスクの健全性を確認してバックアップを取ってください。`,
@@ -1932,6 +2022,10 @@ const JA: Diccionario = {
       titulo: 'ディスクの健全性が悪化しました',
       cuerpo: 'WolfCore Dev を開いて確認してください。',
     },
+    'copia-seguridad': {
+      titulo: 'バックアップに失敗しました',
+      cuerpo: 'WolfCore Dev を開いて詳細を確認してください。',
+    },
     'version-nueva': {
       titulo: '新しいバージョンがあります',
       cuerpo: 'WolfCore Dev を開いて更新してください。',
@@ -1941,6 +2035,10 @@ const JA: Diccionario = {
 
 const KO: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo: d['origen'] === 'programada' ? '예약된 백업에 실패했습니다' : '백업에 실패했습니다',
+      cuerpo: '설정 › 백업을 열어 원인을 확인하고 다시 시도하세요.',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico' ? '디스크가 위험한 상태입니다' : '디스크에 주의가 필요합니다',
@@ -2144,6 +2242,10 @@ const KO: Diccionario = {
       titulo: '디스크 상태가 나빠졌습니다',
       cuerpo: 'WolfCore Dev를 열어 확인하십시오.',
     },
+    'copia-seguridad': {
+      titulo: '백업에 실패했습니다',
+      cuerpo: 'WolfCore Dev를 열어 자세한 내용을 확인하세요.',
+    },
     'version-nueva': {
       titulo: '새 버전이 있습니다',
       cuerpo: '업데이트하려면 WolfCore Dev를 여십시오.',
@@ -2153,6 +2255,10 @@ const KO: Diccionario = {
 
 const HI: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo: d['origen'] === 'programada' ? 'निर्धारित बैकअप विफल रहा' : 'बैकअप विफल रहा',
+      cuerpo: 'कारण देखने और फिर से कोशिश करने के लिए सेटिंग्स › बैकअप खोलें।',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'एक डिस्क गंभीर स्थिति में है' : 'एक डिस्क पर ध्यान देने की ज़रूरत है',
       cuerpo: `${limpio(d['modelo'], 'एक डिस्क')}: डिस्क की सेहत देखें और बैकअप लें।`,
@@ -2355,6 +2461,10 @@ const HI: Diccionario = {
       titulo: 'एक डिस्क की सेहत बिगड़ गई',
       cuerpo: 'जाँचने के लिए WolfCore Dev खोलें।',
     },
+    'copia-seguridad': {
+      titulo: 'एक बैकअप विफल रहा',
+      cuerpo: 'विवरण देखने के लिए WolfCore Dev खोलें।',
+    },
     'version-nueva': {
       titulo: 'एक नया संस्करण उपलब्ध है',
       cuerpo: 'अपडेट करने के लिए WolfCore Dev खोलें।',
@@ -2364,6 +2474,13 @@ const HI: Diccionario = {
 
 const TR: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo:
+        d['origen'] === 'programada'
+          ? 'Zamanlanmış yedekleme başarısız oldu'
+          : 'Yedekleme başarısız oldu',
+      cuerpo: 'Nedenini görmek ve yeniden denemek için Ayarlar › Yedekler’i açın.',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico' ? 'Bir disk kritik durumda' : 'Bir disk dikkat gerektiriyor',
@@ -2567,6 +2684,10 @@ const TR: Diccionario = {
       titulo: 'Bir diskin sağlığı kötüleşti',
       cuerpo: 'İncelemek için WolfCore Dev’i açın.',
     },
+    'copia-seguridad': {
+      titulo: 'Bir yedekleme başarısız oldu',
+      cuerpo: 'Ayrıntılar için WolfCore Dev’i açın.',
+    },
     'version-nueva': {
       titulo: 'Yeni bir sürüm mevcut',
       cuerpo: 'Güncellemek için WolfCore Dev uygulamasını açın.',
@@ -2576,6 +2697,10 @@ const TR: Diccionario = {
 
 const ID: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo: d['origen'] === 'programada' ? 'Pencadangan terjadwal gagal' : 'Pencadangan gagal',
+      cuerpo: 'Buka Pengaturan › Cadangan untuk melihat penyebabnya dan coba lagi.',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico'
@@ -2781,6 +2906,10 @@ const ID: Diccionario = {
       titulo: 'Kesehatan sebuah disk memburuk',
       cuerpo: 'Buka WolfCore Dev untuk memeriksanya.',
     },
+    'copia-seguridad': {
+      titulo: 'Sebuah pencadangan gagal',
+      cuerpo: 'Buka WolfCore Dev untuk melihat detailnya.',
+    },
     'version-nueva': {
       titulo: 'Tersedia versi baru',
       cuerpo: 'Buka WolfCore Dev untuk memperbarui.',
@@ -2790,6 +2919,13 @@ const ID: Diccionario = {
 
 const PL: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo:
+        d['origen'] === 'programada'
+          ? 'Zaplanowana kopia zapasowa nie powiodła się'
+          : 'Kopia zapasowa nie powiodła się',
+      cuerpo: 'Otwórz Ustawienia › Kopie zapasowe, aby zobaczyć przyczynę i spróbować ponownie.',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'Dysk jest w stanie krytycznym' : 'Dysk wymaga uwagi',
       cuerpo: `${limpio(d['modelo'], 'Dysk')}: Proszę sprawdzić kondycję dysków i wykonać kopię zapasową.`,
@@ -2992,6 +3128,10 @@ const PL: Diccionario = {
       titulo: 'Kondycja dysku się pogorszyła',
       cuerpo: 'Proszę otworzyć WolfCore Dev, aby ją sprawdzić.',
     },
+    'copia-seguridad': {
+      titulo: 'Kopia zapasowa nie powiodła się',
+      cuerpo: 'Otwórz WolfCore Dev, aby zobaczyć szczegóły.',
+    },
     'version-nueva': {
       titulo: 'Dostępna jest nowa wersja',
       cuerpo: 'Aktualizacja w WolfCore Dev.',
@@ -3001,6 +3141,11 @@ const PL: Diccionario = {
 
 const NL: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo:
+        d['origen'] === 'programada' ? 'De geplande back-up is mislukt' : 'De back-up is mislukt',
+      cuerpo: 'Open Instellingen › Back-ups om de oorzaak te zien en het opnieuw te proberen.',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo:
         d['estado'] === 'critico'
@@ -3208,6 +3353,10 @@ const NL: Diccionario = {
       titulo: 'De gezondheid van een schijf is verslechterd',
       cuerpo: 'Open WolfCore Dev om dit te controleren.',
     },
+    'copia-seguridad': {
+      titulo: 'Een back-up is mislukt',
+      cuerpo: 'Open WolfCore Dev voor details.',
+    },
     'version-nueva': {
       titulo: 'Er is een nieuwe versie',
       cuerpo: 'Open WolfCore Dev om bij te werken.',
@@ -3217,6 +3366,13 @@ const NL: Diccionario = {
 
 const UK: Diccionario = {
   porCodigo: {
+    'avisos.copia_fallida': (d) => ({
+      titulo:
+        d['origen'] === 'programada'
+          ? 'Планову резервну копію не створено'
+          : 'Резервну копію не створено',
+      cuerpo: 'Відкрийте «Налаштування › Резервні копії», щоб побачити причину й повторити.',
+    }),
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'Диск у критичному стані' : 'Диск потребує уваги',
       cuerpo: `${limpio(d['modelo'], 'Диск')}: Перевірте стан дисків і зробіть резервну копію.`,
@@ -3418,6 +3574,10 @@ const UK: Diccionario = {
     'salud-disco': {
       titulo: 'Стан диска погіршився',
       cuerpo: 'Відкрийте WolfCore Dev, щоб перевірити.',
+    },
+    'copia-seguridad': {
+      titulo: 'Резервну копію не створено',
+      cuerpo: 'Відкрийте WolfCore Dev, щоб побачити подробиці.',
     },
     'version-nueva': {
       titulo: 'Доступна нова версія',

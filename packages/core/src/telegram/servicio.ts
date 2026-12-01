@@ -174,7 +174,8 @@ const configPorOmision = (): ConfigTelegram => ({
         t === 'proceso-error' ||
         t === 'receta-terminada' ||
         t === 'version-nueva' ||
-        t === 'salud-disco',
+        t === 'salud-disco' ||
+        t === 'copia-seguridad',
     ]),
   ) as Record<TipoAviso, boolean>,
   proveedorIa: null,

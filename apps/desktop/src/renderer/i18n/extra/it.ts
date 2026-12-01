@@ -270,6 +270,43 @@ export const itExtra: TextosParciales = {
       'respaldo_nube.verificacion':
         'Il backup non ha superato la verifica e quindi non è stato salvato. Nessuna copia precedente è stata eliminata.',
       'respaldo_nube.archivo_invalido': 'Questo file non è un backup di WolfCore Dev.',
+      'copias.sin_destino': 'Scegli dove salvare i backup.',
+      'copias.en_curso': 'C’è già un backup in corso. Attendi che finisca.',
+      'copias.fallo': 'Non è stato possibile fare il backup.',
+      'copias.nada_que_copiar': 'Con ciò che hai scelto non c’è nulla da salvare.',
+      'copias.nada_que_restaurar': 'Scegli cosa ripristinare.',
+      'copias.proyecto_sin_carpeta': 'La cartella del progetto non esiste.',
+      'copias.demasiado_grande': 'Il backup sarebbe troppo grande (fino a {maximo} GB).',
+      'copias.no_escribe':
+        'Impossibile scrivere nella cartella dei backup. Verifica che esista e che tu abbia i permessi di scrittura.',
+      'copias.verificacion': 'Il backup non ha superato la verifica e non è stato salvato.',
+      'copias.no_encontrada': 'Quel backup non è più nella destinazione.',
+      'copias.copia_danada':
+        'Il backup è danneggiato o è stato modificato: non è stato ripristinato nulla.',
+      'copias.contrasena_requerida': 'Scrivi la password dei backup.',
+      'copias.contrasena_incorrecta': 'La password non è corretta: non è stato ripristinato nulla.',
+      'copias.contrasena_debil': 'La password deve avere almeno {minimo} caratteri.',
+      'copias.clave_ilegible':
+        'Impossibile leggere una chiave salvata dei backup: scrivila di nuovo.',
+      'copias.sin_cifrado_sistema':
+        'Questo computer non può salvare chiavi cifrate (la cifratura di sistema non è disponibile).',
+      'copias.confirmacion': 'Conferma il ripristino per continuare.',
+      'copias.no_preparada': 'Apri di nuovo il backup per ripristinarlo.',
+      'copias.sin_carpeta': 'Scegli la cartella di ripristino.',
+      'copias.destino_existe':
+        'Nella destinazione esiste già una cartella o un file con quel nome: non è stato scritto nulla.',
+      'copias.instancia_apagada':
+        'Avvia l’istanza {instancia} di WolfCore Dev per usare il suo database.',
+      'copias.instancia_incompatible':
+        'Il database usa un motore diverso dall’istanza {instancia}.',
+      'copias.s3_invalido': 'Il campo «{campo}» dello storage S3 non è valido.',
+      'copias.s3_sin_https':
+        'L’endpoint S3 deve usare HTTPS (solo 127.0.0.1 o localhost possono farne a meno).',
+      'copias.s3_sin_claves': 'Manca la chiave di accesso o la chiave segreta di S3.',
+      'copias.s3_credenciales': 'Lo storage ha rifiutato le chiavi di accesso.',
+      'copias.s3_no_existe': 'Il bucket non esiste in quello storage.',
+      'copias.s3_red': 'Impossibile connettersi allo storage S3. Verifica l’endpoint e la rete.',
+      'copias.s3_respuesta': 'Lo storage S3 ha risposto con un errore ({estado}).',
       'wsl.no_disponible': 'WSL non è disponibile su questo computer.',
       'wsl.distro_invalida': 'Questa distribuzione non esiste o non può essere aperta.',
       'herramientas.ohmyposh_no_instalado': 'Oh My Posh non è installato: lo installi prima.',
@@ -1469,6 +1506,7 @@ export const itExtra: TextosParciales = {
     avisos: {
       tipos: {
         'salud-disco': 'Avvisi sulla salute del disco',
+        'copia-seguridad': 'Avvisi dei backup',
       },
     },
   },
@@ -4648,6 +4686,185 @@ export const itExtra: TextosParciales = {
     cancelar: 'Annulla',
     preguntar: 'Chiedi',
     enmascarado: 'Una parte della risposta è stata nascosta perché sembrava un segreto.',
+  },
+  copias: {
+    titulo: 'Backup',
+    descripcion:
+      'Backup dei tuoi progetti, dei database di WolfCore Dev e della tua configurazione in una cartella sincronizzata (OneDrive, Google Drive, Dropbox) o in uno storage compatibile S3. Non contengono mai .env, chiavi né node_modules.',
+    sinConfigurar:
+      'Nessun backup è ancora configurato. Scegli dove salvarli, cosa includere e quando farli.',
+    configurar: 'Configura i backup',
+    estados: {
+      ok: 'Aggiornati',
+      error: 'L’ultimo non è riuscito',
+      sin: 'Non configurati',
+      curso: 'Backup in corso…',
+      nunca: 'Ancora nessun backup',
+    },
+    estado: 'Stato',
+    ultima: 'Ultimo backup',
+    proxima: 'Prossimo backup',
+    nunca: 'Ancora nessuno',
+    soloManual: 'Solo quando lo chiedi tu',
+    correcta: 'Riuscito',
+    fallida: (motivo: string) => `Non riuscito: ${motivo}`,
+    hacerAhora: 'Fai il backup ora',
+    copiando: 'Backup in corso…',
+    hecha: (n: number) =>
+      n === 1
+        ? 'Backup salvato. Si conserva 1 backup.'
+        : `Backup salvato. Si conservano ${n} backup.`,
+    omitidos: (n: number) =>
+      n === 1
+        ? '1 elemento è stato escluso (ad esempio un database con il servizio spento).'
+        : `${n} elementi sono stati esclusi (ad esempio un database con il servizio spento).`,
+    destino: 'Destinazione',
+    incluir: 'Cosa includere',
+    cuando: 'Quando',
+    cifrado: 'Cifratura',
+    cambiar: 'Modifica',
+    probar: 'Prova connessione',
+    probarOk: 'Connessione corretta: si può scrivere nella destinazione.',
+    servicios: {
+      onedrive: 'OneDrive',
+      'google-drive': 'Google Drive',
+      dropbox: 'Dropbox',
+      otra: 'Altra cartella',
+      s3: 'Compatibile S3',
+    },
+    opciones: {
+      proyectos: 'Progetti',
+      git: 'Cartella .git di ogni progetto',
+      bases: 'Database di WolfCore Dev',
+      config: 'Configurazione di WolfCore Dev',
+    },
+    ayudas: {
+      proyectos: 'Senza node_modules né vendor. Mai .env né file di chiavi.',
+      git: 'La cronologia Git di ogni progetto (occupa più spazio).',
+      bases:
+        'Dump delle istanze di WolfCore Dev accese. Un MySQL o PostgreSQL di un altro programma non viene mai toccato.',
+      config: 'Siti, versioni e impostazioni, senza chiavi né segreti.',
+    },
+    nadaIncluido: 'Niente selezionato',
+    frecuencias: { manual: 'Manuale', diaria: 'Ogni giorno', semanal: 'Ogni settimana' },
+    frecuencia: 'Frequenza',
+    hora: 'Ora',
+    dia: 'Giorno',
+    dias: ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'],
+    conservar: 'Backup da conservare',
+    conservarAyuda: 'I più vecchi di questo computer vengono eliminati da soli (da 1 a 100).',
+    resumenCuando: (frecuencia: string, hora: string, conservar: number) =>
+      `${frecuencia} alle ${hora} · se ne conservano ${conservar}`,
+    resumenManual: (conservar: number) => `Manuale · se ne conservano ${conservar}`,
+    programaAyuda:
+      'Il backup si fa con WolfCore Dev aperto; se a quell’ora era chiuso, si fa all’apertura.',
+    cifrar: 'Cifra con password',
+    cifrarAyuda:
+      'AES-256-GCM con una chiave derivata dalla tua password. Senza la password non si può ripristinare: conservala in un posto sicuro.',
+    sinCifrar: 'Non cifrati',
+    cifradaRecordada: 'Cifrati · password memorizzata su questo computer',
+    cifradaSinRecordar: 'Cifrati · la password viene chiesta a ogni backup',
+    contrasena: 'Password',
+    contrasenaRepetir: 'Ripeti la password',
+    recordar: 'Memorizza su questo computer (cifrata dal sistema)',
+    recordarAyuda: 'I backup programmati funzionano solo con la password memorizzata.',
+    contrasenaGuardada: 'Password memorizzata ✓',
+    olvidar: 'Dimentica',
+    problemaCorta: (n: number) => `La password deve avere almeno ${n} caratteri.`,
+    problemaDistinta: 'Le due password non coincidono.',
+    pedirTitulo: 'Password dei backup',
+    pedirTexto: 'Scrivi la password con cui si cifrano i backup. Si usa solo questa volta.',
+    continuar: 'Continua',
+    lista: 'Backup salvati',
+    listaVacia: 'Non ci sono ancora backup in questa destinazione.',
+    actualizar: 'Aggiorna',
+    alcances: { completa: 'Completo', proyecto: 'Progetto', base: 'Database' },
+    cifradaEtiqueta: 'Cifrato',
+    deOtroEquipo: 'Da un altro computer',
+    restaurar: 'Ripristina…',
+    asistente: {
+      titulo: 'Configura i backup',
+      pasos: ['Destinazione', 'Cosa includere', 'Quando e cifratura'],
+      atras: 'Indietro',
+      siguiente: 'Avanti',
+      guardar: 'Salva',
+      destinoAyuda:
+        'WolfCore Dev scrive un file per backup nella destinazione; in una cartella sincronizzata, l’app cloud lo carica.',
+      detectadas: 'Cartelle sincronizzate di questo computer',
+      ningunaDetectada:
+        'Su questo computer non sono stati trovati OneDrive, Google Drive né Dropbox. Scegli un’altra cartella o uno storage S3.',
+      otraCarpeta: 'Altra cartella…',
+      carpetaElegida: 'Cartella scelta',
+      s3: 'Storage compatibile S3',
+      s3Ayuda: 'AWS S3, Cloudflare R2, Backblaze B2, Wasabi, MinIO… Solo con HTTPS.',
+      endpoint: 'Endpoint',
+      region: 'Regione',
+      bucket: 'Bucket',
+      prefijo: 'Prefisso (facoltativo)',
+      estiloRuta: 'Indirizzi in stile percorso',
+      estiloRutaAyuda:
+        'Lascialo attivo per MinIO e per la maggior parte dei servizi compatibili; disattivalo se il tuo provider richiede bucket.dominio.',
+      clave: 'Chiave di accesso',
+      secreta: 'Chiave segreta',
+      guardada: 'Salvata ✓',
+      clavesAyuda: 'Vengono salvate cifrate dal sistema e non vengono più mostrate.',
+      oauth:
+        'La connessione diretta a un account Google Drive, OneDrive o Dropbox (senza cartella sincronizzata) arriverà più avanti.',
+      elegirDestino: 'Scegli una destinazione per continuare.',
+      faltanClaves: 'Scrivi la chiave di accesso e la chiave segreta.',
+      incluirAyuda:
+        'Mai inclusi: .env, chiavi private, credenziali degli strumenti, node_modules e vendor.',
+      guardado: 'Backup configurati.',
+    },
+    restaurarTitulo: (fecha: string) => `Ripristina il backup del ${fecha}`,
+    abrir: 'Apri il backup',
+    abriendo: 'Download e verifica del backup…',
+    contrasenaCopia: 'Questo backup è cifrato: scrivi la sua password.',
+    verificada: 'Backup verificato: ogni file corrisponde alla sua impronta SHA-256.',
+    proyectos: 'Progetti',
+    archivos: (n: number, tamano: string) =>
+      n === 1 ? `1 file · ${tamano}` : `${n} file · ${tamano}`,
+    bases: 'Database',
+    baseReemplaza: 'Esiste già: viene sostituito (prima si salva uno snapshot).',
+    baseNueva: 'Viene creato nella sua istanza di WolfCore Dev.',
+    baseApagada: 'Avvia la sua istanza di WolfCore Dev per ripristinarlo.',
+    config: 'Configurazione di WolfCore Dev',
+    configAyuda:
+      'Si salva come profilo .wolfperfil: importalo da Profili per vedere cosa cambia prima di applicarlo.',
+    carpeta: 'Cartella di ripristino',
+    elegirCarpeta: 'Scegli cartella…',
+    sinCarpeta: 'Nessuna cartella scelta',
+    carpetaAyuda: 'Ogni progetto va in una nuova sottocartella: non si sovrascrive mai nulla.',
+    nadaElegido: 'Scegli cosa ripristinare.',
+    confirmarTitulo: 'Ripristinare ora?',
+    confirmarProyectos: (n: number) =>
+      n === 1
+        ? '1 progetto andrà in una nuova cartella.'
+        : `${n} progetti andranno in nuove cartelle.`,
+    confirmarBases: (n: number) =>
+      n === 1
+        ? '1 database viene ripristinato nella sua istanza di WolfCore Dev; se esiste già, prima si salva uno snapshot.'
+        : `${n} database vengono ripristinati nelle loro istanze di WolfCore Dev; quelli esistenti hanno prima uno snapshot.`,
+    confirmarConfig: 'La configurazione si salva come profilo da importare dopo.',
+    confirmar: 'Ripristina',
+    restaurado: 'Ripristino completato.',
+    restauradoProyecto: (nombre: string, carpeta: string) => `${nombre} → ${carpeta}`,
+    restauradoBase: (base: string) => `Database ${base} ripristinato.`,
+    restauradoConfig: (archivo: string) => `Profilo di configurazione: ${archivo}`,
+    inicio: {
+      ok: (hace: string) => `Backup: ultimo ${hace}`,
+      error: (hace: string) => `Backup: l’ultimo non è riuscito (${hace})`,
+      nunca: 'Backup: ancora nessuno',
+      curso: 'Backup: backup in corso…',
+      sin: 'Backup non configurati',
+    },
+    menuProyecto: 'Backup nel cloud ora',
+    menuSinConfigurar: 'Configura prima i backup in Impostazioni.',
+    menuHecha: (nombre: string) => `Backup di ${nombre} salvato nel cloud.`,
+    respaldarNube: 'Salva anche nel cloud',
+    respaldarNubeAyuda: (destino: string) => `Inoltre, un backup di questo database in: ${destino}`,
+    respaldarNubeHecha: 'Backup nel cloud salvato.',
+    respaldarNubeFallo: 'Il backup locale è fatto, ma il backup nel cloud non è riuscito.',
   },
   respaldoNube: {
     titulo: 'Backup cifrato nel cloud',

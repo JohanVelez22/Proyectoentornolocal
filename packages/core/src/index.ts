@@ -22,6 +22,23 @@ export * from './errores';
 export * from './actualizador/tipos';
 export * from './respaldoNube/carpetas';
 export * from './respaldoNube/respaldoNube';
+export * from './copias/tipos';
+export {
+  ServicioCopias,
+  validarContrasena,
+  type DepsCopias,
+  type OpcionesCopia,
+} from './copias/servicio';
+export {
+  validarDestinoS3,
+  validarEndpoint,
+  validarPrefijo,
+  validarCredencial,
+  firmarSigV4,
+  ClienteS3,
+} from './copias/s3';
+export { PATRON_COPIA, leerNombre as leerNombreCopia } from './copias/nombres';
+export { HORA_VALIDA as HORA_COPIA_VALIDA } from './copias/programa';
 export * from './rutas';
 export * from './rutas/nombreDeRuta';
 export * from './almacen';

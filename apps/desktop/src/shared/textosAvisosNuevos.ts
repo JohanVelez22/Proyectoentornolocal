@@ -9,8 +9,9 @@ interface Texto {
   cuerpo: string;
 }
 type PorTipo = Record<Aviso['tipo'], Texto>;
-/** Títulos en este orden: servicio, puerto, certificado, túnel, proceso con error, proceso, receta, Doctor, contenedor, disco, versión. */
+/** Títulos en este orden: servicio, puerto, certificado, túnel, proceso con error, proceso, receta, Doctor, contenedor, disco, versión, copia de seguridad. */
 type Titulos = [
+  string,
   string,
   string,
   string,
@@ -36,6 +37,7 @@ const mk = (ver: string, revisar: string, actualizar: string, t: Titulos): PorTi
   'contenedor-detenido': { titulo: t[8], cuerpo: ver },
   'salud-disco': { titulo: t[9], cuerpo: revisar },
   'version-nueva': { titulo: t[10], cuerpo: actualizar },
+  'copia-seguridad': { titulo: t[11], cuerpo: revisar },
 });
 
 export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | 'el', PorTipo> = {
@@ -55,6 +57,7 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
       'Một container đã dừng',
       'Sức khỏe của một ổ đĩa đã xấu đi',
       'Có phiên bản mới',
+      'Một bản sao lưu đã thất bại',
     ],
   ),
   th: mk(
@@ -73,6 +76,7 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
       'คอนเทนเนอร์หยุดทำงาน',
       'สุขภาพของดิสก์แย่ลง',
       'มีเวอร์ชันใหม่',
+      'การสำรองข้อมูลล้มเหลว',
     ],
   ),
   sv: mk(
@@ -91,6 +95,7 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
       'En container har stoppats',
       'En disks hälsa har försämrats',
       'En ny version finns',
+      'En säkerhetskopiering misslyckades',
     ],
   ),
   cs: mk(
@@ -109,6 +114,7 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
       'Kontejner se zastavil',
       'Stav disku se zhoršil',
       'Je dostupná nová verze',
+      'Záloha se nezdařila',
     ],
   ),
   ro: mk(
@@ -127,6 +133,7 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
       'Un container s-a oprit',
       'Starea unui disc s-a înrăutățit',
       'Este disponibilă o versiune nouă',
+      'O copie de rezervă a eșuat',
     ],
   ),
   el: mk(
@@ -145,6 +152,7 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
       'Ένα κοντέινερ σταμάτησε',
       'Η υγεία ενός δίσκου επιδεινώθηκε',
       'Υπάρχει νέα έκδοση',
+      'Ένα αντίγραφο ασφαλείας απέτυχε',
     ],
   ),
 };

@@ -7,6 +7,7 @@ import { PlataformaWindows } from './win';
 export type {
   AccesoPathUsuario,
   CapacidadesPlataforma,
+  CarpetaNubeDetectada,
   ComandoManual,
   Ejecutor,
   EditorDisponible,
