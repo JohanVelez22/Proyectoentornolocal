@@ -4396,9 +4396,6 @@ export const idExtra: TextosParciales = {
   acercaDe: {
     queEs:
       'WolfCore Dev mengelola lingkungan pengembangan lokal Anda di Windows: layanan, situs .test dengan HTTPS, basis data, terowongan, alat, dan AI, semuanya dalam satu aplikasi.',
-    incluyeTitulo: 'Isinya',
-    incluye:
-      'Layanan (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), proyek dengan resep dan situs .test, terowongan, surel uji, alat (konverter, editor, tangkapan layar, klien HTTP), AI lokal dan cloud, Doctor, kesehatan disk, dan 16 bahasa.',
     licenciaPrograma: 'WolfCore Dev didistribusikan dengan lisensi MIT.',
     notasTitulo: (v: string) => `Yang baru di versi ${v}`,
     sinNotas: 'Versi ini tidak punya catatan.',

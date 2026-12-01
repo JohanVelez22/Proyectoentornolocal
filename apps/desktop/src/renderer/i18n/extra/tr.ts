@@ -4371,9 +4371,6 @@ export const trExtra: TextosParciales = {
   acercaDe: {
     queEs:
       "WolfCore Dev, Windows'taki yerel geliştirme ortamınızı yönetir: hizmetler, HTTPS'li .test siteleri, veritabanları, tüneller, araçlar ve yapay zekâ, hepsi tek uygulamada.",
-    incluyeTitulo: 'Neler içerir',
-    incluye:
-      'Hizmetler (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), tarifli projeler ve .test siteleri, tüneller, test postası, araçlar (dönüştürücü, düzenleyici, ekran görüntüsü, HTTP istemcisi), yerel ve bulut yapay zekâ, Doctor, disk sağlığı ve 16 dil.',
     licenciaPrograma: 'WolfCore Dev, MIT lisansı altında dağıtılır.',
     notasTitulo: (v: string) => `${v} sürümündeki yenilikler`,
     sinNotas: 'Bu sürümün notu yok.',

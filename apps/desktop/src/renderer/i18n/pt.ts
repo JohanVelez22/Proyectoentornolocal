@@ -9626,9 +9626,6 @@ export const pt: Textos = {
   acercaDe: {
     queEs:
       'O WolfCore Dev gerencia seu ambiente de desenvolvimento local no Windows: serviços, sites .test com HTTPS, bancos de dados, túneis, ferramentas e IA, tudo em um só aplicativo.',
-    incluyeTitulo: 'O que inclui',
-    incluye:
-      'Serviços (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), projetos com receita e sites .test, túneis, e-mail de teste, ferramentas (conversor, editor, capturas, cliente HTTP), IA local e na nuvem, Doctor, saúde dos discos e 16 idiomas.',
     licenciaPrograma: 'O WolfCore Dev é distribuído sob a licença MIT.',
     notasTitulo: (v: string) => `Novidades da versão ${v}`,
     sinNotas: 'Esta versão não tem notas.',

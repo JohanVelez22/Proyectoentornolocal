@@ -78,8 +78,8 @@ async function aplicar(agregar: boolean): Promise<void> {
   <section id="ajustes-cli" class="seccion-ajustes">
     <NCard size="small" class="tarjeta">
       <template #header><TituloSeccion :icono="CodeSlashOutline" :texto="t.titulo" /></template>
-      <p class="ayuda texto">{{ t.descripcion }}</p>
-      <div class="fila">
+      <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
+      <div class="fila-estado">
         <span v-if="errorCarga && !estado" class="ayuda error con-boton">
           {{ errorCarga }}
           <NButton size="small" secondary @click="cargar">{{ textos.acciones.reintentar }}</NButton>
@@ -109,47 +109,21 @@ async function aplicar(agregar: boolean): Promise<void> {
           {{ estado?.enPath ? (estado.instalado ? t.quitarBoton : t.reparar) : t.agregarBoton }}
         </NButton>
       </div>
-      <small v-if="estado?.aislado" class="ayuda">{{ t.aislado }}</small>
-      <small v-else class="ayuda">{{ t.ayuda }}</small>
+      <small v-if="estado?.aislado" class="ayuda ayuda-bajo">{{ t.aislado }}</small>
+      <small v-else class="ayuda ayuda-bajo">{{ t.ayuda }}</small>
     </NCard>
   </section>
 </template>
 
 <style scoped>
-.tarjeta {
-  border-radius: 12px;
-  margin-bottom: 14px;
-  max-width: 760px;
-}
-.titulo-tarjeta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.texto {
-  display: block;
-  margin: 0 0 12px;
-}
-.fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 34px;
-  width: 100%;
-  margin-bottom: 6px;
-}
-.ayuda {
-  font-size: 12px;
-  opacity: 0.72;
-}
-.ayuda.error {
-  color: var(--texto-error);
-  opacity: 1;
-}
+/* Tarjeta, ayuda y filas: sistema común de Ajustes (Ajustes.vue). */
 .con-boton {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
+}
+.ayuda-bajo {
+  margin-top: var(--wc-esp-2);
 }
 </style>

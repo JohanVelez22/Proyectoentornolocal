@@ -4201,9 +4201,6 @@ export const hiExtra: TextosParciales = {
   acercaDe: {
     queEs:
       'WolfCore Dev Windows पर आपके स्थानीय डेवलपमेंट वातावरण को संभालता है: सेवाएँ, HTTPS वाली .test साइटें, डेटाबेस, टनल, टूल और AI, सब एक ही ऐप में।',
-    incluyeTitulo: 'इसमें क्या है',
-    incluye:
-      'सेवाएँ (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), रेसिपी वाले प्रोजेक्ट और .test साइटें, टनल, टेस्ट मेल, टूल (कनवर्टर, एडिटर, स्क्रीनशॉट, HTTP क्लाइंट), लोकल और क्लाउड AI, Doctor, डिस्क की सेहत और 16 भाषाएँ।',
     licenciaPrograma: 'WolfCore Dev MIT लाइसेंस के तहत वितरित किया जाता है।',
     notasTitulo: (v: string) => `संस्करण ${v} में नया क्या है`,
     sinNotas: 'इस संस्करण के लिए कोई नोट नहीं है।',

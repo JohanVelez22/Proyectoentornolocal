@@ -4305,9 +4305,6 @@ export const koExtra: TextosParciales = {
   acercaDe: {
     queEs:
       'WolfCore Dev는 Windows의 로컬 개발 환경을 관리합니다. 서비스, HTTPS가 적용된 .test 사이트, 데이터베이스, 터널, 도구, AI를 하나의 앱에서 다룹니다.',
-    incluyeTitulo: '포함된 기능',
-    incluye:
-      '서비스(Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), 레시피가 있는 프로젝트와 .test 사이트, 터널, 테스트 메일, 도구(변환기, 편집기, 캡처, HTTP 클라이언트), 로컬·클라우드 AI, Doctor, 디스크 상태, 16개 언어.',
     licenciaPrograma: 'WolfCore Dev는 MIT 라이선스로 배포됩니다.',
     notasTitulo: (v: string) => `버전 ${v}의 새로운 기능`,
     sinNotas: '이 버전에는 노트가 없습니다.',

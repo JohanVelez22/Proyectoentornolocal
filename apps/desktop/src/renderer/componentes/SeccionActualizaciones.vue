@@ -31,13 +31,13 @@ const alDia = computed(
   <section id="ajustes-actualizaciones" class="seccion-ajustes">
     <NCard size="small" class="tarjeta">
       <template #header><TituloSeccion :icono="CloudDownloadOutline" :texto="t.titulo" /></template>
-      <p class="descripcion">{{ a.descripcion }}</p>
+      <p class="ayuda-tarjeta">{{ a.descripcion }}</p>
       <template v-if="sinClave">
         <NAlert type="warning" :bordered="false" class="aviso">{{ a.sinClave }}</NAlert>
         <NButton @click="act.abrirPagina()">{{ a.abrirPagina }}</NButton>
       </template>
       <template v-else>
-        <div class="fila">
+        <div class="fila-opcion">
           <span>{{ a.buscarAlAbrir }}</span>
           <NSwitch
             :value="e?.buscarAlAbrir ?? true"
@@ -46,7 +46,7 @@ const alDia = computed(
             @update:value="(v: boolean) => act.configurar(v)"
           />
         </div>
-        <div class="fila">
+        <div class="fila-opcion">
           <span class="estado">{{ alDia ? `${a.alDia} ` : '' }}{{ ultima }}</span>
           <NButton
             :loading="act.ocupado === 'comprobar'"
@@ -56,14 +56,14 @@ const alDia = computed(
             {{ a.buscarAhora }}
           </NButton>
         </div>
-        <div v-if="e?.omitida" class="fila">
+        <div v-if="e?.omitida" class="fila-opcion">
           <span>{{ a.omitida(e.omitida) }}</span>
           <NButton quaternary :disabled="act.ocupado !== null" @click="act.olvidarOmitida()">{{
             a.volverAvisar
           }}</NButton>
         </div>
       </template>
-      <div class="fila">
+      <div class="fila-opcion">
         <NButton quaternary :disabled="act.ocupado !== null" @click="act.reportarProblema()">{{
           a.reportar
         }}</NButton>
@@ -76,20 +76,11 @@ const alDia = computed(
 </template>
 
 <style scoped>
-.descripcion {
-  margin: 0 0 12px;
-}
-.fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
+/* Tarjeta, descripción y filas de opción: sistema común de Ajustes (Ajustes.vue). */
 .estado {
   overflow-wrap: anywhere;
 }
 .aviso {
-  margin-top: 8px;
+  margin: var(--wc-esp-2) 0;
 }
 </style>

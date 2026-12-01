@@ -67,10 +67,10 @@ const t = textos.ajustes;
   display: block;
   width: 100%;
   min-width: 0;
-  padding: 6px 10px;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   border: 0;
   border-left: 2px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--wc-radio-sm);
   background: none;
   color: inherit;
   font: inherit;
@@ -102,7 +102,7 @@ const t = textos.ajustes;
   min-width: 0;
   overflow-wrap: anywhere;
   hyphens: auto;
-  line-height: 1.25;
+  line-height: var(--wc-interlineado-compacto);
 }
 @media (prefers-reduced-motion: no-preference) {
   .entrada {

@@ -60,11 +60,9 @@ async function elegirAcento(claro: string): Promise<void> {
       <template #header><TituloSeccion :icono="ColorPaletteOutline" :texto="t.titulo" /></template>
       <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
       <NForm label-placement="top" :show-feedback="false">
-        <div class="dos">
-          <NFormItem :label="t.tema">
-            <SelectorTema />
-          </NFormItem>
-        </div>
+        <NFormItem :label="t.tema">
+          <SelectorTema />
+        </NFormItem>
         <NFormItem :label="t.idioma" class="separado">
           <SelectorIdioma />
         </NFormItem>
@@ -91,84 +89,73 @@ async function elegirAcento(claro: string): Promise<void> {
           </div>
         </NFormItem>
       </NForm>
-      <div class="asistente">
-        <div>
-          <strong id="etiqueta-cristal">{{ t.efectoCristal }}</strong>
-          <small class="ayuda">{{ t.efectoCristalAyuda }}</small>
+      <div class="opciones">
+        <div class="fila-opcion">
+          <div>
+            <span id="etiqueta-cristal" class="nombre">{{ t.efectoCristal }}</span>
+            <small class="ayuda">{{ t.efectoCristalAyuda }}</small>
+          </div>
+          <NSwitch
+            :value="preferencias.efectoCristal"
+            aria-labelledby="etiqueta-cristal"
+            data-efecto-cristal-interruptor
+            @update:value="cambiarCristal"
+          />
         </div>
-        <NSwitch
-          :value="preferencias.efectoCristal"
-          aria-labelledby="etiqueta-cristal"
-          data-efecto-cristal-interruptor
-          @update:value="cambiarCristal"
-        />
-      </div>
-      <div class="asistente">
-        <div>
-          <strong id="etiqueta-avanzadas">{{ t.avanzadas }}</strong>
-          <small class="ayuda">{{ t.avanzadasAyuda }}</small>
+        <div class="fila-opcion">
+          <div>
+            <span id="etiqueta-avanzadas" class="nombre">{{ t.avanzadas }}</span>
+            <small class="ayuda">{{ t.avanzadasAyuda }}</small>
+          </div>
+          <NSwitch
+            :value="preferencias.seccionesAvanzadas"
+            aria-labelledby="etiqueta-avanzadas"
+            @update:value="cambiarAvanzadas"
+          />
         </div>
-        <NSwitch
-          :value="preferencias.seccionesAvanzadas"
-          aria-labelledby="etiqueta-avanzadas"
-          @update:value="cambiarAvanzadas"
-        />
-      </div>
-      <div class="asistente">
-        <div>
-          <strong id="etiqueta-animacion">{{ t.animacionInicio }}</strong>
-          <small class="ayuda">{{ t.animacionInicioAyuda }}</small>
+        <div class="fila-opcion">
+          <div>
+            <span id="etiqueta-animacion" class="nombre">{{ t.animacionInicio }}</span>
+            <small class="ayuda">{{ t.animacionInicioAyuda }}</small>
+          </div>
+          <NSwitch
+            :value="preferencias.animacionInicio"
+            aria-labelledby="etiqueta-animacion"
+            data-animacion-inicio-interruptor
+            @update:value="cambiarAnimacion"
+          />
         </div>
-        <NSwitch
-          :value="preferencias.animacionInicio"
-          aria-labelledby="etiqueta-animacion"
-          data-animacion-inicio-interruptor
-          @update:value="cambiarAnimacion"
-        />
-      </div>
-      <div class="asistente">
-        <div>
-          <strong>{{ t.asistente }}</strong>
-          <small class="ayuda">{{ t.asistenteAyuda }}</small>
+        <div class="fila-opcion">
+          <div>
+            <span class="nombre">{{ t.asistente }}</span>
+            <small class="ayuda">{{ t.asistenteAyuda }}</small>
+          </div>
+          <NButton secondary size="small" @click="solicitudes.asistente = true">
+            <template #icon
+              ><NIcon><RocketOutline /></NIcon
+            ></template>
+            {{ t.asistenteAbrir }}
+          </NButton>
         </div>
-        <NButton secondary size="small" @click="solicitudes.asistente = true">
-          <template #icon
-            ><NIcon><RocketOutline /></NIcon
-          ></template>
-          {{ t.asistenteAbrir }}
-        </NButton>
       </div>
     </NCard>
   </section>
 </template>
 
 <style scoped>
-.ayuda-tarjeta {
-  margin: -4px 0 14px;
-  font-size: 12.5px;
-  opacity: 0.75;
-}
-.dos {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 18px;
-  align-items: start;
-}
-.separado {
-  margin-top: 16px;
-}
+/* Tarjeta, descripción, ayuda y filas de opción: sistema común de Ajustes (Ajustes.vue). */
 .acentos {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--wc-esp-3);
   flex-wrap: wrap;
 }
 .acento {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--wc-radio-completo);
   border: 2px solid transparent;
   background: var(--muestra);
   color: #fff;
@@ -183,33 +170,20 @@ async function elegirAcento(claro: string): Promise<void> {
 }
 .acento.activo {
   box-shadow:
-    0 0 0 2px var(--n-color, transparent),
+    0 0 0 2px var(--wc-superficie-tarjeta),
     0 0 0 4px var(--muestra);
 }
 .acento:focus-visible {
   outline: 2px solid var(--muestra);
 }
 .propio {
-  font-size: 12.5px;
-  opacity: 0.76;
+  font-size: var(--wc-texto-sm);
+  color: var(--wc-texto-secundario);
 }
-.asistente {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(128, 128, 128, 0.18);
-}
-.asistente > div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.ayuda {
-  font-size: 12px;
-  opacity: 0.72;
+/* Las opciones de abajo, separadas del bloque de tema, idioma y acento. */
+.opciones {
+  margin-top: var(--wc-esp-6);
+  border-top: 1px solid var(--wc-borde-suave);
 }
 @media (prefers-reduced-motion: reduce) {
   .acento {

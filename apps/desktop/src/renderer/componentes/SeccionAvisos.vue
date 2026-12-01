@@ -74,7 +74,7 @@ async function guardar(cambios: Parameters<ReturnType<typeof api>['avisos']['con
       <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
       <NSkeleton v-if="!avisos" text :repeat="3" />
       <template v-else>
-        <label class="fila">
+        <label class="fila-opcion">
           <span>
             <span class="nombre">{{ t.nativas }}</span>
             <small class="ayuda">{{ t.nativasAyuda }}</small>
@@ -87,26 +87,30 @@ async function guardar(cambios: Parameters<ReturnType<typeof api>['avisos']['con
           />
         </label>
         <p class="subtitulo">{{ t.tiposTitulo }}</p>
-        <label v-for="tipo in tipos()" :key="tipo" class="fila">
-          <span class="nombre">{{ t.tipos[tipo] ?? tipo }}</span>
-          <NSwitch
-            :value="avisos.tipos[tipo]"
-            :disabled="guardando"
-            :aria-label="t.tipos[tipo] ?? tipo"
-            @update:value="(v: boolean) => guardar({ tipos: { [tipo]: v } })"
-          />
-        </label>
+        <div class="rejilla-opciones">
+          <label v-for="tipo in tipos()" :key="tipo" class="fila-opcion">
+            <span class="nombre">{{ t.tipos[tipo] ?? tipo }}</span>
+            <NSwitch
+              :value="avisos.tipos[tipo]"
+              :disabled="guardando"
+              :aria-label="t.tipos[tipo] ?? tipo"
+              @update:value="(v: boolean) => guardar({ tipos: { [tipo]: v } })"
+            />
+          </label>
+        </div>
         <p class="subtitulo">{{ t.versionesTitulo }}</p>
-        <small class="ayuda">{{ t.versionesAyuda }}</small>
-        <label v-for="s in SERVICIOS_CON_VERSIONES" :key="s" class="fila">
-          <span class="nombre">{{ textos.versiones.servicios[s] }}</span>
-          <NSwitch
-            :value="!silenciados.includes(s)"
-            :disabled="guardando || !avisos.tipos['version-nueva']"
-            :aria-label="t.versionesDe(textos.versiones.servicios[s])"
-            @update:value="(v: boolean) => avisarVersiones(s, v)"
-          />
-        </label>
+        <small class="ayuda ayuda-grupo">{{ t.versionesAyuda }}</small>
+        <div class="rejilla-opciones">
+          <label v-for="s in SERVICIOS_CON_VERSIONES" :key="s" class="fila-opcion">
+            <span class="nombre">{{ textos.versiones.servicios[s] }}</span>
+            <NSwitch
+              :value="!silenciados.includes(s)"
+              :disabled="guardando || !avisos.tipos['version-nueva']"
+              :aria-label="t.versionesDe(textos.versiones.servicios[s])"
+              @update:value="(v: boolean) => avisarVersiones(s, v)"
+            />
+          </label>
+        </div>
       </template>
     </NCard>
     <SeccionTelegram id="ajustes-telegram" />
@@ -114,35 +118,24 @@ async function guardar(cambios: Parameters<ReturnType<typeof api>['avisos']['con
 </template>
 
 <style scoped>
-.tarjeta {
-  border-radius: var(--wc-radio-lg);
-  margin-bottom: var(--wc-esp-4);
-  max-width: 760px;
+/* Tarjeta, subtítulos, ayuda y filas de opción: sistema común de Ajustes (Ajustes.vue). */
+.ayuda-grupo {
+  margin-bottom: var(--wc-esp-2);
 }
-.ayuda-tarjeta {
-  margin: -4px 0 14px;
-  font-size: 12.5px;
-  opacity: 0.75;
+/*
+ * Listas largas de interruptores en dos columnas: la tarjeta mide la mitad y cada interruptor queda
+ * junto a su nombre. Con poco sitio, una sola columna.
+ */
+.rejilla-opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  column-gap: var(--wc-esp-8);
 }
-.fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 7px 0;
+.rejilla-opciones .fila-opcion {
+  padding: var(--wc-esp-2) 0;
+  border-top: 0;
 }
-.nombre {
-  display: block;
-}
-.ayuda {
-  display: block;
-  font-size: 12px;
-  opacity: 0.75;
-}
-.subtitulo {
-  margin: 14px 0 4px;
-  font-size: 12.5px;
-  font-weight: 600;
-  opacity: 0.8;
+.fila-opcion {
+  cursor: pointer;
 }
 </style>

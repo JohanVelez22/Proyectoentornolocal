@@ -139,7 +139,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
       >
         {{ t.aislado.texto(carpetaPrueba) }}
       </NAlert>
-      <p class="descripcion">{{ t.descripcion }}</p>
+      <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
 
       <section class="bloque">
         <h3 class="subtitulo">{{ t.exportar.titulo }}</h3>
@@ -252,77 +252,59 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
 </template>
 
 <style scoped>
-.tarjeta {
-  border-radius: 12px;
-  margin-bottom: 14px;
-  max-width: 760px;
+/* Tarjeta, subtítulos, ayuda, errores y filas de botones: sistema común de Ajustes (Ajustes.vue). */
+.bloque > .ayuda,
+.bloque > .error {
+  margin: 0 0 var(--wc-esp-2);
 }
-.titulo-tarjeta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.descripcion {
-  margin: 0 0 6px;
-  font-size: 12.5px;
-  opacity: 0.8;
-}
-.bloque {
-  margin-top: 16px;
-}
-.subtitulo {
-  margin: 0 0 4px;
-  font-size: 14px;
-}
-.ayuda {
-  margin: 4px 0;
-  font-size: 12px;
-  opacity: 0.75;
+.bloque > .acciones {
+  margin: var(--wc-esp-3) 0;
 }
 .casillas {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 8px 0;
-}
-.casillas small {
-  display: block;
-  margin-left: 24px;
+  gap: var(--wc-esp-2);
+  margin: var(--wc-esp-3) 0;
 }
 .frase {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   max-width: 420px;
-  margin: 8px 0;
+  margin: var(--wc-esp-3) 0;
 }
-.error {
-  margin: 6px 0;
-  font-size: 12px;
-  color: var(--texto-error);
+.n-alert.bloque {
+  margin-bottom: var(--wc-esp-4);
 }
-.acciones {
-  display: flex;
-  gap: 8px;
-  margin: 8px 0;
+.titulo-tarjeta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.casillas small {
+  margin-inline-start: var(--wc-esp-6);
 }
 .avisos {
-  margin: 6px 0 0;
-  padding-left: 18px;
+  margin: var(--wc-esp-1) 0 0;
+  padding-inline-start: var(--wc-esp-4);
 }
 .instantaneas {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin: 6px 0;
-  padding: 0;
+  gap: var(--wc-esp-1);
+  margin: var(--wc-esp-2) 0;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   list-style: none;
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
   max-height: 180px;
   overflow: auto;
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
 }
 .instantaneas li {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
 }
 </style>

@@ -52,31 +52,37 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
       <template #header
         ><TituloSeccion :icono="InformationCircleOutline" :texto="t.acerca"
       /></template>
+      <!-- Lo esencial a la vista (D2): marca, versión, una frase y los dos enlaces. -->
       <div class="acerca-marca">
-        <img :src="logo" alt="" aria-hidden="true" width="96" height="96" />
+        <img :src="logo" alt="" aria-hidden="true" width="64" height="64" class="acerca-logo" />
         <div class="acerca-cuerpo">
           <h3 class="acerca-nombre">{{ textos.app.nombre }}</h3>
           <p class="acerca-version">
             {{ t.versionPrograma }} <code>{{ version || '…' }}</code>
           </p>
           <p class="acerca-texto">{{ a.queEs }}</p>
+          <div class="enlaces">
+            <NButton size="small" secondary @click="abrirManual">{{ a.abrirManual }}</NButton>
+            <NButton size="small" secondary @click="abrirRepositorio">{{
+              a.abrirRepositorio
+            }}</NButton>
+          </div>
         </div>
       </div>
 
-      <h4 class="subtitulo">{{ a.incluyeTitulo }}</h4>
-      <p class="acerca-texto">{{ a.incluye }}</p>
-
-      <h4 class="subtitulo">{{ actual ? a.notasTitulo(actual.version) : a.sinNotas }}</h4>
-      <template v-if="actual">
-        <template v-for="s in actual.secciones" :key="s.titulo">
-          <h5 v-if="s.titulo" class="seccion-notas">{{ s.titulo }}</h5>
-          <ul class="notas">
-            <li v-for="(i, n) in s.items" :key="n">{{ i }}</li>
-          </ul>
-        </template>
-      </template>
-      <NCollapse v-if="anteriores.length" class="anteriores">
-        <NCollapseItem :title="a.anteriores" name="anteriores">
+      <!-- Lo demás, plegado: novedades, versiones anteriores y licencias. -->
+      <NCollapse class="acerca-plegables" :default-expanded-names="[]">
+        <NCollapseItem :title="actual ? a.notasTitulo(actual.version) : a.sinNotas" name="notas">
+          <template v-if="actual">
+            <template v-for="s in actual.secciones" :key="s.titulo">
+              <h5 v-if="s.titulo" class="seccion-notas">{{ s.titulo }}</h5>
+              <ul class="notas">
+                <li v-for="(i, n) in s.items" :key="n">{{ i }}</li>
+              </ul>
+            </template>
+          </template>
+        </NCollapseItem>
+        <NCollapseItem v-if="anteriores.length" :title="a.anteriores" name="anteriores">
           <div v-for="v in anteriores" :key="v.version" class="version-previa">
             <strong>{{ v.version }}</strong>
             <span v-if="v.fecha" class="fecha"> · {{ v.fecha }}</span>
@@ -85,30 +91,30 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
             </ul>
           </div>
         </NCollapseItem>
+        <NCollapseItem :title="a.creditosTitulo" name="creditos">
+          <p class="ayuda">{{ a.creditosTexto }} {{ a.licenciaPrograma }}</p>
+          <NButton
+            size="small"
+            secondary
+            class="ver-lista"
+            :aria-expanded="verLista"
+            @click="verLista = !verLista"
+          >
+            {{ verLista ? a.ocultarLicencias : a.verLicencias(total) }}
+          </NButton>
+          <div v-if="verLista" class="licencias">
+            <NInput v-model:value="filtro" size="small" clearable :placeholder="a.buscarLicencia" />
+            <ul class="lista-licencias" tabindex="0">
+              <li v-for="l in coincidencias" :key="`${l.n}@${l.v}`">
+                <span class="lic-nombre">{{ l.n }}</span>
+                <code class="lic-version">{{ l.v }}</code>
+                <span class="lic-tipo">{{ l.l }}</span>
+              </li>
+              <li v-if="coincidencias.length === 0" class="vacio">{{ a.sinCoincidencias }}</li>
+            </ul>
+          </div>
+        </NCollapseItem>
       </NCollapse>
-
-      <h4 class="subtitulo">{{ a.creditosTitulo }}</h4>
-      <p class="acerca-texto">{{ a.creditosTexto }}</p>
-      <p class="acerca-texto">{{ a.licenciaPrograma }}</p>
-      <NButton size="small" secondary :aria-expanded="verLista" @click="verLista = !verLista">
-        {{ verLista ? a.ocultarLicencias : a.verLicencias(total) }}
-      </NButton>
-      <div v-if="verLista" class="licencias">
-        <NInput v-model:value="filtro" size="small" clearable :placeholder="a.buscarLicencia" />
-        <ul class="lista-licencias" tabindex="0">
-          <li v-for="l in coincidencias" :key="`${l.n}@${l.v}`">
-            <span class="lic-nombre">{{ l.n }}</span>
-            <code class="lic-version">{{ l.v }}</code>
-            <span class="lic-tipo">{{ l.l }}</span>
-          </li>
-          <li v-if="coincidencias.length === 0" class="vacio">{{ a.sinCoincidencias }}</li>
-        </ul>
-      </div>
-
-      <div class="enlaces">
-        <NButton size="small" secondary @click="abrirManual">{{ a.abrirManual }}</NButton>
-        <NButton size="small" secondary @click="abrirRepositorio">{{ a.abrirRepositorio }}</NButton>
-      </div>
     </NCard>
   </section>
 </template>
@@ -119,6 +125,9 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
   gap: var(--wc-esp-4);
   align-items: flex-start;
 }
+.acerca-logo {
+  flex: none;
+}
 .acerca-cuerpo {
   flex: 1;
   min-width: 0;
@@ -127,49 +136,63 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
   margin: 0;
   font-size: var(--wc-texto-lg);
   font-weight: 600;
+  line-height: var(--wc-interlineado-compacto);
 }
 .acerca-version {
   margin: 0 0 var(--wc-esp-2);
   font-size: var(--wc-texto-sm);
-  opacity: 0.75;
+  color: var(--wc-texto-secundario);
 }
 .acerca-version code {
   font-family: var(--fuente-mono);
 }
 .acerca-texto {
-  margin: 0 0 8px;
+  margin: 0;
+  max-width: 60ch;
+  line-height: var(--wc-interlineado);
   overflow-wrap: anywhere;
 }
-.subtitulo {
-  margin: var(--wc-esp-4) 0 var(--wc-esp-1);
-  font-size: var(--wc-texto-md);
-  font-weight: 600;
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-3);
+}
+.acerca-plegables {
+  margin-top: var(--wc-esp-6);
+  padding-top: var(--wc-esp-2);
+  border-top: 1px solid var(--wc-borde-suave);
 }
 .seccion-notas {
-  margin: var(--wc-esp-2) 0 0;
+  margin: var(--wc-esp-2) 0 var(--wc-esp-1);
   font-size: var(--wc-texto-sm);
-  opacity: 0.8;
+  color: var(--wc-texto-secundario);
 }
 .notas {
-  margin: 0 0 8px;
-  padding-left: 1.25rem;
+  margin: 0 0 var(--wc-esp-2);
+  padding-inline-start: var(--wc-esp-6);
+  font-size: var(--wc-texto-sm);
+  line-height: var(--wc-interlineado);
 }
-.anteriores {
-  margin-top: 8px;
+.version-previa + .version-previa {
+  margin-top: var(--wc-esp-2);
 }
 .fecha {
-  opacity: 0.7;
+  color: var(--wc-texto-secundario);
+}
+.ver-lista {
+  margin-top: var(--wc-esp-2);
 }
 .licencias {
-  margin-top: 8px;
+  margin-top: var(--wc-esp-2);
 }
 .lista-licencias {
   max-height: 15rem;
-  margin: 8px 0 0;
+  margin: var(--wc-esp-2) 0 0;
   padding: 0;
   overflow: auto;
   list-style: none;
-  border: 1px solid var(--n-border-color, rgba(128, 128, 128, 0.3));
+  border: 1px solid var(--wc-borde);
   border-radius: var(--wc-radio-sm);
 }
 .lista-licencias li {
@@ -180,24 +203,18 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
   font-size: var(--wc-texto-sm);
 }
 .lista-licencias li + li {
-  border-top: 1px solid var(--n-border-color, rgba(128, 128, 128, 0.15));
+  border-top: 1px solid var(--wc-borde-suave);
 }
 .lic-nombre {
   overflow-wrap: anywhere;
 }
 .lic-version,
 .lic-tipo {
-  opacity: 0.75;
+  color: var(--wc-texto-secundario);
   white-space: nowrap;
 }
 .vacio {
   display: block !important;
-  opacity: 0.7;
-}
-.enlaces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wc-esp-2);
-  margin-top: var(--wc-esp-4);
+  color: var(--wc-texto-secundario);
 }
 </style>

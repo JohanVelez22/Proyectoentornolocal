@@ -4458,9 +4458,6 @@ export const ukExtra: TextosParciales = {
   acercaDe: {
     queEs:
       'WolfCore Dev керує вашим локальним середовищем розробки у Windows: служби, сайти .test з HTTPS, бази даних, тунелі, інструменти та ШІ — усе в одному застосунку.',
-    incluyeTitulo: 'Що входить',
-    incluye:
-      'Служби (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), проєкти з рецептами та сайти .test, тунелі, тестова пошта, інструменти (конвертер, редактор, знімки екрана, HTTP-клієнт), локальний і хмарний ШІ, Doctor, стан дисків і 16 мов.',
     licenciaPrograma: 'WolfCore Dev розповсюджується за ліцензією MIT.',
     notasTitulo: (v: string) => `Що нового у версії ${v}`,
     sinNotas: 'Для цієї версії немає приміток.',

@@ -123,10 +123,10 @@ function regenerar(): void {
       <template #header
         ><TituloSeccion :icono="ExtensionPuzzleOutline" :texto="t.titulo"
       /></template>
-      <p class="ayuda texto">{{ t.descripcion }}</p>
+      <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
       <NForm label-placement="top" :show-feedback="false">
         <NFormItem :label="t.estado">
-          <div class="fila">
+          <div class="fila-estado">
             <span v-if="errorCarga && !estado" class="ayuda error con-boton">
               {{ errorCarga }}
               <NButton size="small" secondary :loading="cargando" @click="cargar">
@@ -151,8 +151,9 @@ function regenerar(): void {
         <div class="dos">
           <NFormItem :label="t.puerto">
             <div class="campo">
-              <div class="fila">
+              <div class="fila-campo">
                 <NInputNumber
+                  size="small"
                   v-model:value="puerto"
                   :min="1024"
                   :max="65535"
@@ -163,6 +164,7 @@ function regenerar(): void {
                 <NButton
                   size="small"
                   type="success"
+                  class="boton-guardar"
                   :disabled="!puertoCambiado || !puertoValido"
                   :loading="ocupado('mcp-puerto')"
                   @click="guardarPuerto"
@@ -176,7 +178,7 @@ function regenerar(): void {
             </div>
           </NFormItem>
           <NFormItem :label="t.direccion">
-            <NInput :value="direccion" readonly class="ruta" />
+            <NInput size="small" :value="direccion" readonly class="ruta" />
           </NFormItem>
         </div>
         <NFormItem class="separado" :show-label="false">
@@ -210,66 +212,18 @@ function regenerar(): void {
 </template>
 
 <style scoped>
-.tarjeta {
-  border-radius: 12px;
-  margin-bottom: 14px;
-  max-width: 760px;
-}
-.titulo-tarjeta {
+/* Tarjeta, ayuda y filas: sistema común de Ajustes (Ajustes.vue). */
+.con-boton {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
-.texto {
-  display: block;
-  margin: 0 0 12px;
-}
-.campo {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.fila-estado {
   width: 100%;
-}
-.fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 34px;
-  width: 100%;
-}
-.numero {
-  width: 160px;
-  margin-right: auto;
-}
-.dos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
 }
 .ruta :deep(input) {
   font-family: var(--fuente-mono);
-  font-size: 12.5px;
-}
-.ayuda {
-  font-size: 12px;
-  opacity: 0.72;
-}
-.ayuda.error {
-  color: var(--texto-error);
-  opacity: 1;
-}
-.con-boton {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.botones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.separado {
-  margin-top: 16px;
+  font-size: var(--wc-texto-sm);
 }
 </style>

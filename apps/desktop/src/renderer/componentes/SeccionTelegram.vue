@@ -412,16 +412,7 @@ const hora = (iso: string): string =>
 </template>
 
 <style scoped>
-.tarjeta {
-  border-radius: var(--wc-radio-lg);
-  margin-bottom: var(--wc-esp-4);
-  max-width: 760px;
-}
-.ayuda-tarjeta {
-  margin: -4px 0 var(--wc-esp-3);
-  font-size: var(--wc-texto-sm);
-  opacity: 0.8;
-}
+/* Tarjeta, descripción, subtítulos y ayuda: sistema común de Ajustes (Ajustes.vue). */
 .bloque {
   display: flex;
   flex-direction: column;
@@ -429,10 +420,9 @@ const hora = (iso: string): string =>
 }
 .pasos {
   margin: 0;
-  padding-left: var(--wc-esp-6);
+  padding-inline-start: var(--wc-esp-6);
   font-size: var(--wc-texto-sm);
-  line-height: 1.5;
-  text-align: justify;
+  line-height: var(--wc-interlineado);
 }
 .fila {
   display: flex;
@@ -444,36 +434,17 @@ const hora = (iso: string): string =>
 .campo {
   display: flex;
   flex-direction: column;
-  gap: var(--wc-esp-1);
+  gap: var(--wc-esp-2);
   margin: var(--wc-esp-2) 0;
 }
 .nombre {
   display: block;
+  font-weight: 500;
 }
-.ayuda {
-  display: block;
-  font-size: var(--wc-texto-xs);
-  opacity: 0.8;
-  text-align: justify;
-}
-.ayuda.ok {
-  color: var(--texto-ok);
-  opacity: 1;
-}
-.ayuda.error,
-.error {
-  color: var(--texto-error);
-  opacity: 1;
-}
-.ayuda.aviso {
-  color: var(--texto-aviso);
-  opacity: 1;
-}
-.subtitulo {
-  margin: var(--wc-esp-4) 0 var(--wc-esp-1);
-  font-size: var(--wc-texto-sm);
-  font-weight: 600;
-  opacity: 0.85;
+.subtitulo:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 .espera {
   margin: var(--wc-esp-2) 0;

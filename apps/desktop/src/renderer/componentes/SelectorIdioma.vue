@@ -87,15 +87,15 @@ async function elegir(i: Idioma): Promise<void> {
 
 <style scoped>
 .codigo {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
 }
 
 .lista {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: var(--wc-esp-2);
   width: 100%;
 }
 
@@ -103,15 +103,16 @@ async function elegir(i: Idioma): Promise<void> {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
-  min-height: 44px;
-  padding: 6px 12px;
+  justify-content: center;
+  gap: 0;
+  min-height: 40px;
+  padding: var(--wc-esp-1) var(--wc-esp-3);
   text-align: start;
   color: inherit;
   font: inherit;
   background: transparent;
-  border: 1px solid var(--n-border-color, rgba(128, 128, 128, 0.35));
-  border-radius: 6px;
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-sm);
   cursor: pointer;
 }
 
@@ -130,6 +131,10 @@ async function elegir(i: Idioma): Promise<void> {
 }
 
 .nombre {
+  font-weight: 500;
+  line-height: var(--wc-interlineado-compacto);
+}
+.opcion.activo .nombre {
   font-weight: 600;
 }
 
@@ -150,9 +155,9 @@ async function elegir(i: Idioma): Promise<void> {
 }
 
 .aviso {
-  font-size: 11px;
-  line-height: 1.3;
-  opacity: 0.75;
+  font-size: var(--wc-texto-xs);
+  line-height: var(--wc-interlineado-compacto);
+  color: var(--wc-texto-secundario);
 }
 </style>
 
@@ -165,8 +170,8 @@ async function elegir(i: Idioma): Promise<void> {
 /* La opción de Naive tiene altura fija: con el aviso debajo del nombre hay que dejarla crecer. */
 .n-dropdown-option:has(.idioma-aviso) .n-dropdown-option-body {
   height: auto;
-  padding-block: 4px;
-  line-height: 1.3;
+  padding-block: var(--wc-esp-1);
+  line-height: var(--wc-interlineado-compacto);
 }
 
 /* Cada nombre nativo con una fuente propia de su escritura, incluso fuera de su idioma. */
@@ -188,8 +193,8 @@ async function elegir(i: Idioma): Promise<void> {
 
 .idioma-aviso {
   display: block;
-  font-size: 11px;
-  line-height: 1.3;
-  opacity: 0.75;
+  font-size: var(--wc-texto-xs);
+  line-height: var(--wc-interlineado-compacto);
+  color: var(--wc-texto-secundario);
 }
 </style>

@@ -402,6 +402,8 @@ async function aplicarPath(activar: boolean): Promise<void> {
 
 <template>
   <div ref="raiz" class="ajustes" :class="`modo-${modo}`">
+    <!-- Ocupa las dos columnas: empieza en el mismo borde que en las demás pantallas (F04). -->
+    <p class="wc-descripcion-vista descripcion-ajustes">{{ t.descripcion }} <EnlaceManual /></p>
     <div v-if="modo === 'indice'" class="columna-indice">
       <IndiceAjustes :modo="modo" :activa="activa" :etiquetas="etiquetas" @ir="irASeccion" />
     </div>
@@ -413,7 +415,6 @@ async function aplicarPath(activar: boolean): Promise<void> {
       >
         <IndiceAjustes :modo="modo" :activa="activa" :etiquetas="etiquetas" @ir="irASeccion" />
       </div>
-      <p class="descripcion">{{ t.descripcion }} <EnlaceManual /></p>
 
       <SeccionApariencia />
 
@@ -429,7 +430,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
               <div class="campo">
                 <NSkeleton v-if="!carpeta" text :height="34" />
                 <NInputGroup v-else>
-                  <NInput :value="carpeta" readonly class="ruta" />
+                  <NInput size="small" :value="carpeta" readonly class="ruta" />
                   <NButton size="small" secondary :loading="ocupado('abrir')" @click="abrirCarpeta">
                     <template #icon
                       ><NIcon><FolderOpen /></NIcon
@@ -451,13 +452,13 @@ async function aplicarPath(activar: boolean): Promise<void> {
             <div class="dos">
               <NFormItem :label="t.puertoNginx">
                 <div class="campo">
-                  <NInputNumber v-model:value="puerto" :min="1" :max="65535" />
+                  <NInputNumber size="small" v-model:value="puerto" :min="1" :max="65535" />
                   <small class="ayuda">{{ t.puertoNginxAyuda }}</small>
                 </div>
               </NFormItem>
               <NFormItem :label="t.trabajadores">
                 <div class="campo">
-                  <NInputNumber v-model:value="trabajadores" :min="1" :max="8" />
+                  <NInputNumber size="small" v-model:value="trabajadores" :min="1" :max="8" />
                   <small class="ayuda">{{ t.trabajadoresAyuda }}</small>
                 </div>
               </NFormItem>
@@ -470,8 +471,9 @@ async function aplicarPath(activar: boolean): Promise<void> {
                 {{ t.nota }}
               </span>
               <NButton
-                type="success"
                 size="small"
+                type="success"
+                class="boton-guardar"
                 :disabled="!cambiado || !valido"
                 :loading="ocupado('guardar')"
                 @click="guardar"
@@ -531,8 +533,9 @@ async function aplicarPath(activar: boolean): Promise<void> {
             </NFormItem>
             <NFormItem :label="th.puerto" class="separado">
               <div class="campo">
-                <div class="fila-estado">
+                <div class="fila-campo">
                   <NInputNumber
+                    size="small"
                     v-model:value="puertoHttps"
                     :min="1"
                     :max="65535"
@@ -543,6 +546,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
                   <NButton
                     size="small"
                     type="success"
+                    class="boton-guardar"
                     :disabled="!puertoHttpsCambiado || !puertoHttpsValido"
                     :loading="ocupado('https')"
                     @click="guardarPuertoHttps"
@@ -576,6 +580,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
               <NFormItem :label="tt.phpPorDefecto">
                 <div class="campo">
                   <Desplegable
+                    size="small"
                     :value="phpPorDefecto"
                     :options="opcionesPhp"
                     :loading="ramasPhp === null || ocupado('php')"
@@ -590,7 +595,12 @@ async function aplicarPath(activar: boolean): Promise<void> {
               </NFormItem>
               <NFormItem :label="tt.adminer">
                 <div class="campo">
-                  <NInput :value="`127.0.0.1:${PUERTO_ADMINER}`" readonly class="ruta" />
+                  <NInput
+                    size="small"
+                    :value="`127.0.0.1:${PUERTO_ADMINER}`"
+                    readonly
+                    class="ruta"
+                  />
                   <small class="ayuda">{{ tt.adminerAyuda }}</small>
                 </div>
               </NFormItem>
@@ -598,6 +608,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
             <NFormItem :label="tt.terminal" class="separado">
               <div class="campo">
                 <Desplegable
+                  size="small"
                   :value="terminal"
                   :options="opcionesTerminal"
                   :loading="terminales === null || ocupado('terminal')"
@@ -612,6 +623,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
             <NFormItem :label="tt.editor" class="separado">
               <div class="campo">
                 <Desplegable
+                  size="small"
                   :value="editor"
                   :options="opcionesEditor"
                   :loading="editores === null || ocupado('editor')"
@@ -677,13 +689,10 @@ async function aplicarPath(activar: boolean): Promise<void> {
 </template>
 
 <style scoped>
-.descripcion {
-  margin: 0 0 16px;
-  opacity: 0.75;
-}
 /*
  * Con sitio (contenedor ≥ 900 px): índice de 180 px y tarjetas de hasta 760 px, pegados al borde
  * izquierdo, el mismo que el del título de la pantalla. Sin sitio, una sola columna con pestañas.
+ * La descripción va encima de las dos columnas, en el mismo borde que en las demás pantallas.
  */
 .ajustes {
   /* El contenedor ocupa todo el ancho: es lo que mide el índice (las tarjetas se limitan aparte). */
@@ -692,13 +701,16 @@ async function aplicarPath(activar: boolean): Promise<void> {
 .ajustes.modo-indice {
   display: grid;
   grid-template-columns: 180px minmax(0, 760px);
-  column-gap: 24px;
+  column-gap: var(--wc-esp-6);
   justify-content: start;
   align-items: start;
 }
+.ajustes.modo-indice .descripcion-ajustes {
+  grid-column: 1 / -1;
+}
 .columna-indice {
   position: sticky;
-  top: 16px;
+  top: var(--wc-esp-4);
   align-self: start;
   min-width: 0;
 }
@@ -710,84 +722,188 @@ async function aplicarPath(activar: boolean): Promise<void> {
   position: sticky;
   top: 0;
   z-index: 5;
-  margin-bottom: 8px;
-  padding-top: 4px;
+  padding-top: var(--wc-esp-1);
 }
 .ajustes :deep(.seccion-ajustes) {
-  scroll-margin-top: 12px;
+  scroll-margin-top: var(--wc-esp-3);
 }
 .ajustes.modo-pestanas :deep(.seccion-ajustes) {
   scroll-margin-top: 56px;
 }
-.tarjeta {
-  border-radius: 12px;
-  margin-bottom: 14px;
-  max-width: 760px;
-}
-.campo {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-}
 .ruta :deep(input) {
   font-family: var(--fuente-mono);
-  font-size: 12.5px;
-}
-.ayuda {
-  font-size: 12px;
-  opacity: 0.72;
-}
-.ayuda.error {
-  color: var(--texto-error);
-  opacity: 1;
-}
-.dos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-}
-.pie {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.nota {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  opacity: 0.75;
+  font-size: var(--wc-texto-sm);
 }
 .nota code {
   font-family: var(--fuente-mono);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
 }
-.titulo-tarjeta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.fila-estado {
+.fila-estado .botones {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 34px;
-}
-.fila-estado .numero {
-  width: 160px;
-  margin-right: auto;
-}
-.botones {
-  display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
 }
 .selector-terminal {
   max-width: 360px;
 }
-.separado {
-  margin-top: 16px;
+</style>
+
+<!--
+  Sistema de las tarjetas de Ajustes (D2), sin `scoped`: lo comparten Ajustes y sus secciones
+  (Apariencia, Avisos, Telegram, Terminal, Captura, MCP, Perfiles, Actualizaciones, Acerca de),
+  así todas tienen el mismo aire entre tarjetas, el mismo relleno, la misma jerarquía de título,
+  descripción, subtítulo y ayuda, y la misma rejilla de etiqueta y control.
+-->
+<style>
+/* Tarjetas separadas siempre por el mismo hueco (también las dos de «Avisos»). */
+.ajustes .columna-tarjetas,
+.ajustes .seccion-ajustes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-6);
+}
+.ajustes .seccion-ajustes > .n-card {
+  max-width: 760px;
+  margin: 0;
+  border-radius: var(--wc-radio-lg);
+  box-shadow: var(--wc-sombra-1);
+  --n-padding-top: var(--wc-esp-4) !important;
+  --n-padding-left: var(--wc-esp-6) !important;
+  --n-padding-bottom: var(--wc-esp-6) !important;
+  --n-title-font-size: var(--wc-texto-lg) !important;
+}
+.ajustes .seccion-ajustes > .n-card > .n-card__action {
+  padding: var(--wc-esp-3) var(--wc-esp-6);
+}
+/* Descripción de la tarjeta, justo bajo el título. */
+.ajustes .ayuda-tarjeta {
+  margin: 0 0 var(--wc-esp-4);
+  font-size: var(--wc-texto-sm);
+  line-height: var(--wc-interlineado);
+  color: var(--wc-texto-secundario);
+}
+/* Ayuda bajo un campo u opción. */
+.ajustes .ayuda {
+  display: block;
+  margin: 0;
+  font-size: var(--wc-texto-xs);
+  line-height: var(--wc-interlineado);
+  color: var(--wc-texto-secundario);
+  opacity: 1;
+}
+.ajustes .ayuda.error,
+.ajustes .error {
+  color: var(--texto-error);
+}
+.ajustes .ayuda.ok {
+  color: var(--texto-ok);
+}
+.ajustes .ayuda.aviso {
+  color: var(--texto-aviso);
+}
+/* Subtítulo de un grupo dentro de la tarjeta. */
+.ajustes .subtitulo {
+  margin: var(--wc-esp-6) 0 var(--wc-esp-2);
+  padding-top: var(--wc-esp-4);
+  border-top: 1px solid var(--wc-borde-suave);
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+  line-height: var(--wc-interlineado-compacto);
+  color: var(--wc-texto-principal);
+}
+/* Etiquetas de los campos: mismo tamaño y peso en todas las tarjetas. */
+.ajustes .n-form-item .n-form-item-label {
+  font-weight: 500;
+  min-height: 0;
+  padding-bottom: var(--wc-esp-2);
+}
+/* Campos apilados: el mismo hueco vertical entre uno y otro. */
+.ajustes .separado {
+  margin-top: var(--wc-esp-4);
+}
+/* Dos campos lado a lado, con la etiqueta, el control y la ayuda a la misma altura (rejilla). */
+.ajustes .dos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wc-esp-4) var(--wc-esp-6);
+  align-items: start;
+}
+.ajustes .campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  width: 100%;
+  min-width: 0;
+}
+/* Control con su botón al lado (número + Guardar): los dos del mismo alto y alineados. */
+.ajustes .fila-campo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.ajustes .numero {
+  width: 160px;
+}
+/* Estado (punto y texto) a la izquierda y sus acciones a la derecha. */
+.ajustes .fila-estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
+  min-height: 34px;
+}
+/*
+ * Fila de opción: nombre y ayuda a la izquierda, interruptor o botón a la derecha, separadas por un
+ * filete suave. Rejilla de dos columnas: todos los interruptores caen en la misma vertical.
+ */
+.ajustes .fila-opcion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--wc-esp-1) var(--wc-esp-4);
+  padding: var(--wc-esp-3) 0;
+  border-top: 1px solid var(--wc-borde-suave);
+}
+.ajustes .fila-opcion:first-child {
+  border-top: 0;
+}
+.ajustes .fila-opcion .nombre {
+  display: block;
+  font-weight: 500;
+}
+/* Pie de la tarjeta: nota a la izquierda y el botón Guardar siempre a la derecha (F25). */
+.ajustes .pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
+}
+.ajustes .pie .boton-guardar {
+  margin-inline-start: auto;
+}
+.ajustes .nota {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--wc-esp-2);
+  flex: 1 1 260px;
+  min-width: 0;
+  font-size: var(--wc-texto-xs);
+  line-height: var(--wc-interlineado);
+  color: var(--wc-texto-secundario);
+}
+.ajustes .nota .n-icon {
+  flex: none;
+  margin-top: 2px;
+}
+/* Fila de botones de una tarjeta. */
+.ajustes .botones,
+.ajustes .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-2);
 }
 </style>

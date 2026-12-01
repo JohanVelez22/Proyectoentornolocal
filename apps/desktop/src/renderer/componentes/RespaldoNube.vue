@@ -241,70 +241,58 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
 </template>
 
 <style scoped>
-.bloque {
-  margin-top: 16px;
+/* Tarjeta, subtítulos, ayuda, errores y filas de botones: sistema común de Ajustes (Ajustes.vue). */
+.bloque > .ayuda,
+.bloque > .error {
+  margin: 0 0 var(--wc-esp-2);
 }
-.subtitulo {
-  margin: 0 0 4px;
-  font-size: 14px;
+.bloque > .acciones {
+  margin: var(--wc-esp-3) 0;
+}
+.casillas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  margin: var(--wc-esp-3) 0;
+}
+.frase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  max-width: 420px;
+  margin: var(--wc-esp-3) 0;
 }
 .subtitulo2 {
-  margin: 16px 0 4px;
-  font-size: 13px;
-}
-.ayuda {
-  margin: 4px 0;
-  font-size: 12px;
-  opacity: 0.75;
+  margin: var(--wc-esp-4) 0 var(--wc-esp-1);
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
 }
 .fila {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin: 8px 0;
+  gap: var(--wc-esp-2);
+  margin: var(--wc-esp-2) 0;
 }
 .rotulo {
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
 }
 .ruta {
-  font-size: 12px;
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-xs);
   overflow-wrap: anywhere;
 }
 .copias {
-  width: 110px;
-}
-.casillas {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 8px 0;
-}
-.frase {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 420px;
-  margin: 8px 0;
-}
-.error {
-  margin: 8px 0;
-  font-size: 12px;
-  color: var(--texto-error);
-}
-.acciones {
-  display: flex;
-  gap: 8px;
-  margin: 8px 0;
+  width: 120px;
 }
 .respaldos {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 8px 0;
+  gap: var(--wc-esp-2);
+  margin: var(--wc-esp-2) 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
   max-height: 220px;
   overflow: auto;
 }
@@ -312,11 +300,11 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .botones {
   display: inline-flex;
-  gap: 8px;
-  margin-left: auto;
+  gap: var(--wc-esp-2);
+  margin-inline-start: auto;
 }
 </style>

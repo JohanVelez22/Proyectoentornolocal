@@ -9579,9 +9579,6 @@ export const en: Textos = {
   acercaDe: {
     queEs:
       'WolfCore Dev manages your local development environment on Windows: services, .test sites with HTTPS, databases, tunnels, tools and AI, all from a single app.',
-    incluyeTitulo: 'What it includes',
-    incluye:
-      'Services (Nginx, PHP, MySQL, MariaDB, PostgreSQL, Redis, MongoDB), projects with recipes and .test sites, tunnels, test mail, tools (converter, editor, screenshots, HTTP client), local and cloud AI, Doctor, disk health and 16 languages.',
     licenciaPrograma: 'WolfCore Dev is distributed under the MIT license.',
     notasTitulo: (v: string) => `What's new in version ${v}`,
     sinNotas: 'This version has no notes.',

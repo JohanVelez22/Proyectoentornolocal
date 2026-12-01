@@ -4013,9 +4013,6 @@ export const zhExtra: TextosParciales = {
   acercaDe: {
     queEs:
       'WolfCore Dev 在 Windows 上管理你的本地开发环境：服务、带 HTTPS 的 .test 站点、数据库、隧道、工具和 AI，全部集成在一个应用中。',
-    incluyeTitulo: '包含内容',
-    incluye:
-      '服务（Nginx、PHP、MySQL、MariaDB、PostgreSQL、Redis、MongoDB）、带配方的项目和 .test 站点、隧道、测试邮件、工具（转换器、编辑器、截图、HTTP 客户端）、本地和云端 AI、Doctor、磁盘健康以及 16 种语言。',
     licenciaPrograma: 'WolfCore Dev 以 MIT 许可证分发。',
     notasTitulo: (v: string) => `版本 ${v} 的新内容`,
     sinNotas: '此版本没有说明。',

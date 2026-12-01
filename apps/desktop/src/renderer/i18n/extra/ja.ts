@@ -4411,9 +4411,6 @@ export const jaExtra: TextosParciales = {
   acercaDe: {
     queEs:
       'WolfCore Dev は Windows のローカル開発環境をまとめて管理します。サービス、HTTPS 付き .test サイト、データベース、トンネル、ツール、AI を 1 つのアプリで扱えます。',
-    incluyeTitulo: '含まれるもの',
-    incluye:
-      'サービス（Nginx、PHP、MySQL、MariaDB、PostgreSQL、Redis、MongoDB）、レシピ付きプロジェクトと .test サイト、トンネル、テストメール、ツール（変換、エディター、スクリーンショット、HTTP クライアント）、ローカル／クラウド AI、Doctor、ディスクの状態、16 言語。',
     licenciaPrograma: 'WolfCore Dev は MIT ライセンスで配布されています。',
     notasTitulo: (v: string) => `バージョン ${v} の新機能`,
     sinNotas: 'このバージョンにはノートがありません。',

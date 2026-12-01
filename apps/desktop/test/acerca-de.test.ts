@@ -69,7 +69,7 @@ describe('Acerca de: créditos y licencias de terceros (G1d)', () => {
         expect(['vi', 'th', 'sv', 'cs', 'ro', 'el'], id).toContain(id);
         continue;
       }
-      for (const k of ['queEs', 'incluye', 'creditosTitulo', 'abrirManual', 'abrirRepositorio']) {
+      for (const k of ['queEs', 'creditosTitulo', 'abrirManual', 'abrirRepositorio']) {
         expect(a[k], `${id}.${k}`).toBeTruthy();
       }
       expect(typeof a.notasTitulo, id).toBe('function');
