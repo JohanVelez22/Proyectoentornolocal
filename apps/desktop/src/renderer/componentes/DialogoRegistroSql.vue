@@ -1,15 +1,6 @@
 <script setup lang="ts">
 import { Pause, Play, Refresh, Reader, TrashBin, Warning } from '@vicons/ionicons5';
-import {
-  NButton,
-  NIcon,
-  NInput,
-  NInputNumber,
-  NModal,
-  NSelect,
-  NSkeleton,
-  NTooltip,
-} from 'naive-ui';
+import { NButton, NIcon, NInput, NInputNumber, NModal, NSkeleton, NTooltip } from 'naive-ui';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import type {
   ConsultaRegistrada,
@@ -22,6 +13,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { formatearFecha, textos } from '../i18n';
 import { tamanoLegible } from '../utilidades/herramientas';
+import Desplegable from './Desplegable.vue';
 import EstadoVacio from './EstadoVacio.vue';
 
 /**
@@ -309,7 +301,7 @@ const hora = (f: string | null): string => {
             :aria-label="t.filtroTexto"
             class="filtro-texto"
           />
-          <NSelect
+          <Desplegable
             v-model:value="base"
             size="small"
             clearable
@@ -318,7 +310,7 @@ const hora = (f: string | null): string => {
             :aria-label="t.filtroBase"
             class="filtro"
           />
-          <NSelect
+          <Desplegable
             v-model:value="tipo"
             size="small"
             clearable
