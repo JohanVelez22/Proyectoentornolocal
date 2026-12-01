@@ -516,7 +516,7 @@ export const jaExtra: TextosParciales = {
         'インターネットでの共有は、WolfCore Dev のウィンドウで確認する必要があります。',
       'compartir.ocupado': 'すでに何かを共有中です。先に共有を停止してください。',
       'compartir.ruta_invalida': '存在するフォルダーまたはファイルを選択してください。',
-      'compartir.duracion_invalida': '15 分、1 時間、4 時間のいずれかを選択してください。',
+      'compartir.duracion_invalida': '15 分、1 時間、24 時間、7 日のいずれかを選択してください。',
       'compartir.proveedor_invalido':
         'そのトンネルには対応していません。Cloudflare または ngrok を使用してください。',
       'compartir.raiz_unidad':
@@ -2773,7 +2773,41 @@ export const jaExtra: TextosParciales = {
       elegirArchivo: 'ファイルを選択…',
       elegido: '選択済み',
       duracion: '共有を停止するまでの時間',
-      duraciones: { m15: '15 分', h1: '1 時間', h4: '4 時間' },
+      duraciones: { m15: '15 分', h1: '1 時間', h4: '4 時間', h24: '24 時間', d7: '7 日' },
+      recibir: {
+        activar: '共有の代わりにファイルを受け取る',
+        aviso:
+          'リンクを知っている人は誰でも、設定した上限まで、選んだフォルダーにファイルをアップロードできます。届いたものにはウイルスが含まれている可能性があります。心当たりのないもの、特に実行可能と表示されたものは開かないでください。',
+        destino: '保存先フォルダー',
+        elegirDestino: '保存先フォルダーを選択…',
+        topeArchivo: '1 ファイルの上限 (MB)',
+        topeTotal: '合計の上限 (MB)',
+        topesAyuda:
+          '合計の上限または有効期限に達すると、受け取りは自動的に終了します。ファイル名は安全な形に整えられ、上書きはされません。同名がある場合は (1)、(2)… が付きます。',
+        topeInvalido: '1 ファイルの上限を合計より大きくすることはできません。',
+        iniciar: '受け取る…',
+        vacioTitulo: 'ファイルを受け取っていません',
+        vacioTexto:
+          '送られてきたものを保存するフォルダーを選んでください。確認するまで何も公開されません。',
+        confirmarTitulo: 'インターネットからファイルを受け取る',
+        confirmarPregunta: 'インターネット上にアップロードページを開きますか？',
+        confirmarAviso: (dur: string, total: string) =>
+          `リンクの準備ができてから ${dur} の間、リンクを知っている人は誰でもこのフォルダーに最大 ${total} までアップロードできます。`,
+        confirmarBoton: 'アップロードページを開く',
+        activa: 'ファイルを受け取り中',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `ファイル: ${archivos} · ${recibido} / ${total}`,
+        porArchivo: (max: string) => `1 ファイル最大 ${max}`,
+        abrirCarpeta: 'フォルダーを開く',
+        recibidos: '受け取ったファイル',
+        vacioRecibidos: 'まだ何も届いていません。',
+        ejecutable: '実行可能',
+        ejecutableAyuda:
+          '実行可能と表示されたファイルは、開くとコードが実行されることがあります。予定していたもので、送信者を信頼できる場合にのみ開いてください。',
+        col: { hora: '時刻', nombre: '名前', tamano: 'サイズ' },
+        finTope: '上限に達したため、アップロードページとトンネルを閉じました。',
+        venceFecha: (cuando: string, restan: string) => `${cuando} に期限切れ（${restan}）`,
+      },
       tunel: 'トンネル',
       tuneles: {
         'cloudflare-rapido': 'Cloudflare（クイック、アカウント不要）',
@@ -5430,5 +5464,10 @@ export const jaExtra: TextosParciales = {
         'この言語の Windows 音声がないため、既定の声を使います。設定 › 時刻と言語 › 音声認識 で声を追加できます。',
       sinSintesis: 'このパソコンでは音声合成を使えません。',
     },
+  },
+  versionesAntiguas: {
+    mostrar: '古いバージョンを表示',
+    aviso:
+      'サポートが終了したバージョンも表示されます。セキュリティ修正はもう提供されません。テストや、それを必要とするプロジェクトの保守にのみ使用し、公開するものには決して使わないでください。',
   },
 };

@@ -156,7 +156,7 @@ describe('Compartir: lo que no debe existir', () => {
     expect(f).not.toMatch(/v-model:value="(ruta|elegido)/);
     expect(f).toMatch(/botonCancelar/);
     // La confirmación enseña la ruta real (validada por el núcleo antes) y se puede cancelar mientras se abre.
-    expect(f).toMatch(/api\(\)\s*\.compartir\.vista\(e\.ruta\)/);
+    expect(f).toMatch(/api\(\)\s*\.compartir\.vista\(e\.ruta[,)]/);
     expect(f).toMatch(/compartir-ruta-real-confirmar/);
     expect(f).toMatch(/compartir-cancelar-inicio/);
     expect(f).toMatch(/:auto-focus="false"/);
@@ -219,5 +219,43 @@ describe('D39: la tarjeta FTP lleva a «Compartir carpeta o archivo»', () => {
     // El texto va por el catálogo, no escrito en el componente.
     expect(seccion).toContain('t.compartirNota');
     expect(seccion).toContain('t.compartirIr');
+  });
+});
+
+describe('IPC de Recibir archivos (G5a)', () => {
+  it('el destino sale de su propio diálogo y solo vale para recibir; topes con claves cerradas', async () => {
+    const t = preparar({ elegirCarpeta: 'C:\\Buzon' });
+    const topes = { maxArchivoMb: 100, maxTotalMb: 100 };
+    // Elegida para compartir: no vale como destino.
+    await t.llamar('compartir.elegir', 'carpeta');
+    expect(
+      (await t.llamar('compartir.iniciar', 'C:\\Buzon', 1440, 'ngrok', true, null, topes)).ok,
+    ).toBe(false);
+    expect((await t.llamar('compartir.vista', 'C:\\Buzon', 'recibir')).ok).toBe(false);
+    await t.llamar('compartir.elegir', 'recibir');
+    expect((await t.llamar('compartir.vista', 'C:\\Buzon', 'recibir')).ok).toBe(true);
+    expect(t.compartir.vista).toHaveBeenLastCalledWith('C:\\Buzon', 'recibir');
+    for (const malo of [
+      { maxArchivoMb: 1 },
+      { ...topes, extra: 1 },
+      { maxArchivoMb: '1', maxTotalMb: 1 },
+      5,
+    ]) {
+      expect(
+        (await t.llamar('compartir.iniciar', 'C:\\Buzon', 1440, 'ngrok', true, null, malo)).ok,
+      ).toBe(false);
+    }
+    expect(t.compartir.iniciar).not.toHaveBeenCalled();
+    expect(
+      (await t.llamar('compartir.iniciar', 'C:\\Buzon', 1440, 'ngrok', true, null, topes)).ok,
+    ).toBe(true);
+    expect(t.compartir.iniciar).toHaveBeenCalledWith({
+      ruta: 'C:\\Buzon',
+      duracionMin: 1440,
+      proveedor: 'ngrok',
+      confirmado: true,
+      acceso: null,
+      recibir: topes,
+    });
   });
 });

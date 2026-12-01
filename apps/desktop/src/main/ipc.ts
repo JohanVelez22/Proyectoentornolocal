@@ -272,6 +272,7 @@ import {
   sitioCopia,
   validarRestaurarCopia,
   accesoCompartir,
+  recibirCompartir,
 } from './validacion';
 
 type MotorBdIpc = ReturnType<typeof motorBd>;
@@ -3295,23 +3296,32 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'miRed.medirVelocidad': (n, _s, confirmacion) => n.miRed.medirVelocidad(confirmado(confirmacion)),
   'miRed.cancelarVelocidad': (n) => n.miRed.cancelarVelocidad(),
   // ---- Compartir carpeta o archivo (D52): publica en internet; la ruta solo sale del diálogo ----
+  // `recibir` (G5a): la carpeta de DESTINO de una página de subida; se registra aparte y solo
+  // sirve para recibir (una carpeta elegida para compartir no vale de destino, ni al revés).
   'compartir.elegir': async (_n, s, tipo) => {
-    if (tipo !== 'carpeta' && tipo !== 'archivo') throw new Error('Argumento no válido: tipo');
-    const ruta = tipo === 'carpeta' ? await s.elegirCarpeta() : await s.elegirArchivo();
-    return s.elegidas.registrar(ruta, 'compartir');
+    if (tipo !== 'carpeta' && tipo !== 'archivo' && tipo !== 'recibir') {
+      throw new Error('Argumento no válido: tipo');
+    }
+    const ruta = tipo === 'archivo' ? await s.elegirArchivo() : await s.elegirCarpeta();
+    return s.elegidas.registrar(ruta, tipo === 'recibir' ? 'recibir' : 'compartir');
   },
-  'compartir.vista': (n, s, ruta) =>
-    n.compartir.vista(s.elegidas.exigir(ruta, 'carpeta', 'compartir')),
+  'compartir.vista': (n, s, ruta, modo) =>
+    modo === 'recibir'
+      ? n.compartir.vista(s.elegidas.exigir(ruta, 'carpeta', 'recibir'), 'recibir')
+      : n.compartir.vista(s.elegidas.exigir(ruta, 'carpeta', 'compartir')),
   'compartir.estado': (n) => n.compartir.estado(),
   'compartir.accesos': (n) => n.compartir.accesos(),
-  'compartir.iniciar': (n, s, ruta, duracion, proveedor, confirmacion, acceso) =>
-    n.compartir.iniciar({
+  'compartir.iniciar': (n, s, ruta, duracion, proveedor, confirmacion, acceso, recibir) => {
+    const topes = recibirCompartir(recibir);
+    return n.compartir.iniciar({
       acceso: accesoCompartir(acceso),
-      ruta: s.elegidas.exigir(ruta, 'carpeta', 'compartir'),
+      ruta: s.elegidas.exigir(ruta, 'carpeta', topes ? 'recibir' : 'compartir'),
       duracionMin: enteroPositivo(duracion, 'duración'),
       proveedor: textoAcotado(proveedor, 1, 40, 'proveedor'),
       confirmado: confirmado(confirmacion),
-    }),
+      ...(topes ? { recibir: topes } : {}),
+    });
+  },
   'compartir.detener': (n) => n.compartir.detener(),
   // ---- Inspector de peticiones HTTP / webhooks (G3b): solo 127.0.0.1, todo en memoria ----
   // El secreto de `inspector.firma` llega como argumento, se usa y se olvida: no se guarda ni se

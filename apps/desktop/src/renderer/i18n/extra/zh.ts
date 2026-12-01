@@ -416,7 +416,7 @@ export const zhExtra: TextosParciales = {
       'compartir.confirmacion_requerida': '在互联网上共享必须在 WolfCore Dev 窗口中确认。',
       'compartir.ocupado': '已有内容正在共享：请先停止共享。',
       'compartir.ruta_invalida': '请选择存在的文件夹或文件。',
-      'compartir.duracion_invalida': '请选择 15 分钟、1 小时或 4 小时。',
+      'compartir.duracion_invalida': '请选择 15 分钟、1 小时、24 小时或 7 天。',
       'compartir.proveedor_invalido': '不支持该隧道：请使用 Cloudflare 或 ngrok。',
       'compartir.raiz_unidad': '不会共享驱动器根目录。请选择其中的文件夹。',
       'compartir.carpeta_usuario': '不会共享整个个人文件夹（或包含它的文件夹）。请选择子文件夹。',
@@ -2481,7 +2481,40 @@ export const zhExtra: TextosParciales = {
       elegirArchivo: '选择文件…',
       elegido: '已选择',
       duracion: '停止共享的时间',
-      duraciones: { m15: '15 分钟', h1: '1 小时', h4: '4 小时' },
+      duraciones: { m15: '15 分钟', h1: '1 小时', h4: '4 小时', h24: '24 小时', d7: '7 天' },
+      recibir: {
+        activar: '接收文件而不是共享',
+        aviso:
+          '拥有链接的任何人都可以在您设定的上限内向所选文件夹上传文件。收到的内容可能带有病毒：不要打开意料之外的文件，尤其是标记为可执行的文件。',
+        destino: '目标文件夹',
+        elegirDestino: '选择目标文件夹…',
+        topeArchivo: '单个文件上限 (MB)',
+        topeTotal: '总上限 (MB)',
+        topesAyuda:
+          '达到总上限或到期时间时，接收会自动关闭。文件名会被清理且不会覆盖任何文件：如已存在，会添加 (1)、(2)…',
+        topeInvalido: '单个文件上限不能大于总上限。',
+        iniciar: '接收…',
+        vacioTitulo: '未在接收文件',
+        vacioTexto: '选择保存他人发送内容的文件夹。在您确认之前不会开放任何内容。',
+        confirmarTitulo: '从互联网接收文件',
+        confirmarPregunta: '要在互联网上打开上传页面吗？',
+        confirmarAviso: (dur: string, total: string) =>
+          `从链接就绪起的 ${dur} 内，任何拥有链接的人都可以向此文件夹上传最多 ${total}。`,
+        confirmarBoton: '打开上传页面',
+        activa: '正在接收文件',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `文件：${archivos} · ${recibido} / ${total}`,
+        porArchivo: (max: string) => `每个文件最多 ${max}`,
+        abrirCarpeta: '打开文件夹',
+        recibidos: '已接收的文件',
+        vacioRecibidos: '尚未收到任何内容。',
+        ejecutable: '可执行',
+        ejecutableAyuda:
+          '标记为可执行的文件在打开时可能运行代码：仅在您预期收到且信任发送者时才打开。',
+        col: { hora: '时间', nombre: '名称', tamano: '大小' },
+        finTope: '已达到上限：上传页面和隧道已关闭。',
+        venceFecha: (cuando: string, restan: string) => `于 ${cuando} 到期（${restan}）`,
+      },
       tunel: '隧道',
       tuneles: {
         'cloudflare-rapido': 'Cloudflare（快速，无需账户）',
@@ -4951,5 +4984,10 @@ export const zhExtra: TextosParciales = {
       sinVoces: 'Windows 没有该语言的语音：将使用默认语音。可在 设置 › 时间和语言 › 语音 中添加。',
       sinSintesis: '本机不提供语音合成。',
     },
+  },
+  versionesAntiguas: {
+    mostrar: '显示旧版本',
+    aviso:
+      '也会显示已停止支持的版本：它们不再获得安全补丁。仅用于测试或维护需要它们的项目，切勿用于对外公开的内容。',
   },
 };

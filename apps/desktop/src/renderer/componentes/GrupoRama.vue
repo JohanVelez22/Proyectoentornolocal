@@ -38,12 +38,21 @@ const tipoSoporte = computed(() => {
       return 'info';
     case 'preview':
       return 'warning';
+    case 'fin':
+      return 'error';
     default:
       return 'default';
   }
 });
 
 const cabecera = computed(() => t.cabecera(t.servicios[props.tabla.servicio], props.rama.rama));
+
+/** Sin soporte: marcada así por el catálogo o con la fecha de fin ya pasada. */
+const sinSoporte = computed(
+  () =>
+    props.rama.soporte === 'fin' ||
+    (props.rama.finSoporte !== null && Date.parse(props.rama.finSoporte) < Date.now()),
+);
 
 const finTexto = computed(() => {
   const f = props.rama.finSoporte;
@@ -87,6 +96,14 @@ function argumentos(f: Fila) {
       <NTag v-if="rama.soporte" size="small" :bordered="false" :type="tipoSoporte">
         {{ t.soporte[rama.soporte] }}
       </NTag>
+      <NTag
+        v-if="sinSoporte && rama.soporte !== 'fin'"
+        size="small"
+        :bordered="false"
+        type="error"
+        data-testid="rama-sin-soporte"
+        >{{ t.soporte.fin }}</NTag
+      >
       <small v-if="finTexto">{{ finTexto }}</small>
     </header>
     <div v-if="instaladas.length" class="instaladas" role="list" :aria-label="t.marcas.instalada">

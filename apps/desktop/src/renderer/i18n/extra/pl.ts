@@ -530,7 +530,7 @@ export const plExtra: TextosParciales = {
         'Udostępnienie w internecie trzeba potwierdzić w oknie WolfCore Dev.',
       'compartir.ocupado': 'Coś jest już udostępnione: najpierw zatrzymaj udostępnianie.',
       'compartir.ruta_invalida': 'Należy wybrać istniejący folder lub plik.',
-      'compartir.duracion_invalida': 'Należy wybrać 15 minut, 1 godzinę lub 4 godziny.',
+      'compartir.duracion_invalida': 'Należy wybrać 15 minut, 1 godzinę, 24 godziny lub 7 dni.',
       'compartir.proveedor_invalido':
         'Ten tunel nie jest obsługiwany: należy użyć Cloudflare lub ngrok.',
       'compartir.raiz_unidad':
@@ -2812,6 +2812,42 @@ export const plExtra: TextosParciales = {
         m15: '15 minut',
         h1: '1 godzinę',
         h4: '4 godziny',
+        h24: '24 godziny',
+        d7: '7 dni',
+      },
+      recibir: {
+        activar: 'Odbieraj pliki zamiast udostępniać',
+        aviso:
+          'Każdy, kto ma link, będzie mógł przesyłać pliki do wybranego folderu w ustalonych limitach. To, co przyjdzie, może zawierać wirusy: nie należy otwierać niczego niespodziewanego, zwłaszcza plików oznaczonych jako wykonywalne.',
+        destino: 'Folder docelowy',
+        elegirDestino: 'Wybierz folder docelowy…',
+        topeArchivo: 'Limit na plik (MB)',
+        topeTotal: 'Limit łączny (MB)',
+        topesAyuda:
+          'Po osiągnięciu limitu łącznego lub czasu wygaśnięcia odbieranie zamyka się samo. Nazwy są oczyszczane i nic nie jest nadpisywane: jeśli nazwa istnieje, dodawane jest (1), (2)…',
+        topeInvalido: 'Limit na plik nie może być większy niż łączny.',
+        iniciar: 'Odbieraj…',
+        vacioTitulo: 'Pliki nie są odbierane',
+        vacioTexto:
+          'Należy wybrać folder, w którym zostanie zapisane to, co zostanie przesłane. Nic nie zostanie otwarte bez potwierdzenia.',
+        confirmarTitulo: 'Odbieranie plików z internetu',
+        confirmarPregunta: 'Otworzyć stronę przesyłania w internecie?',
+        confirmarAviso: (dur: string, total: string) =>
+          `Przez ${dur} od chwili, gdy link będzie gotowy, każdy, kto go ma, będzie mógł przesłać do tego folderu do ${total}.`,
+        confirmarBoton: 'Otwórz stronę przesyłania',
+        activa: 'Odbieranie plików',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `Pliki: ${archivos} · ${recibido} z ${total}`,
+        porArchivo: (max: string) => `do ${max} na plik`,
+        abrirCarpeta: 'Otwórz folder',
+        recibidos: 'Odebrane pliki',
+        vacioRecibidos: 'Nic jeszcze nie dotarło.',
+        ejecutable: 'Wykonywalny',
+        ejecutableAyuda:
+          'Pliki oznaczone jako wykonywalne mogą uruchomić kod po otwarciu: należy je otwierać tylko, jeśli były oczekiwane, a nadawca jest zaufany.',
+        col: { hora: 'Godzina', nombre: 'Nazwa', tamano: 'Rozmiar' },
+        finTope: 'Osiągnięto limit: strona przesyłania i tunel zostały zamknięte.',
+        venceFecha: (cuando: string, restan: string) => `Wygasa ${cuando} (${restan})`,
       },
       tunel: 'Tunel',
       tuneles: {
@@ -5515,5 +5551,10 @@ export const plExtra: TextosParciales = {
         'Windows nie ma głosów dla tego języka: zostanie użyty domyślny. Głosy dodasz w Ustawienia › Czas i język › Mowa.',
       sinSintesis: 'Ten komputer nie oferuje syntezy mowy.',
     },
+  },
+  versionesAntiguas: {
+    mostrar: 'Pokaż stare wersje',
+    aviso:
+      'Wyświetlane są też wersje bez wsparcia: nie otrzymują już poprawek bezpieczeństwa. Należy używać ich tylko do testów lub utrzymania projektu, który ich wymaga, nigdy w czymś publicznie dostępnym.',
   },
 };

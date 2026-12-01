@@ -499,7 +499,7 @@ export const trExtra: TextosParciales = {
         'İnternette paylaşım WolfCore Dev penceresinde onaylanmalıdır.',
       'compartir.ocupado': 'Zaten bir şey paylaşılıyor: önce paylaşımı durdurun.',
       'compartir.ruta_invalida': 'Var olan bir klasör veya dosya seçin.',
-      'compartir.duracion_invalida': '15 dakika, 1 saat veya 4 saat seçin.',
+      'compartir.duracion_invalida': '15 dakika, 1 saat, 24 saat veya 7 gün seçin.',
       'compartir.proveedor_invalido': 'Bu tünel desteklenmiyor: Cloudflare veya ngrok kullanın.',
       'compartir.raiz_unidad': 'Sürücünün kök dizini paylaşılmaz. İçindeki bir klasörü seçin.',
       'compartir.carpeta_usuario':
@@ -2743,7 +2743,41 @@ export const trExtra: TextosParciales = {
       elegirArchivo: 'Dosya seç…',
       elegido: 'Seçilen',
       duracion: 'Paylaşımı durdur',
-      duraciones: { m15: '15 dakika', h1: '1 saat', h4: '4 saat' },
+      duraciones: { m15: '15 dakika', h1: '1 saat', h4: '4 saat', h24: '24 saat', d7: '7 gün' },
+      recibir: {
+        activar: 'Paylaşmak yerine dosya al',
+        aviso:
+          'Bağlantıya sahip herkes, belirlediğiniz sınırlar dahilinde seçtiğiniz klasöre dosya yükleyebilir. Gelenler virüs içerebilir: beklemediğiniz hiçbir şeyi, özellikle yürütülebilir olarak işaretlenenleri açmayın.',
+        destino: 'Hedef klasör',
+        elegirDestino: 'Hedef klasörü seç…',
+        topeArchivo: 'Dosya başına sınır (MB)',
+        topeTotal: 'Toplam sınır (MB)',
+        topesAyuda:
+          'Toplam sınıra veya bitiş saatine ulaşıldığında alım kendiliğinden kapanır. Adlar temizlenir ve hiçbir şeyin üzerine yazılmaz: ad zaten varsa (1), (2)… eklenir.',
+        topeInvalido: 'Dosya başına sınır toplamdan büyük olamaz.',
+        iniciar: 'Al…',
+        vacioTitulo: 'Dosya alınmıyor',
+        vacioTexto:
+          'Size gönderilenlerin kaydedileceği klasörü seçin. Siz onaylayana kadar hiçbir şey açılmaz.',
+        confirmarTitulo: 'İnternetten dosya al',
+        confirmarPregunta: 'İnternette bir yükleme sayfası açılsın mı?',
+        confirmarAviso: (dur: string, total: string) =>
+          `Bağlantı hazır olduktan sonra ${dur} boyunca bağlantıya sahip herkes bu klasöre en fazla ${total} yükleyebilir.`,
+        confirmarBoton: 'Yükleme sayfasını aç',
+        activa: 'Dosyalar alınıyor',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `Dosyalar: ${archivos} · ${recibido} / ${total}`,
+        porArchivo: (max: string) => `dosya başına en fazla ${max}`,
+        abrirCarpeta: 'Klasörü aç',
+        recibidos: 'Alınan dosyalar',
+        vacioRecibidos: 'Henüz bir şey gelmedi.',
+        ejecutable: 'Yürütülebilir',
+        ejecutableAyuda:
+          'Yürütülebilir olarak işaretlenen dosyalar açıldığında kod çalıştırabilir: yalnızca bekliyorsanız ve gönderene güveniyorsanız açın.',
+        col: { hora: 'Saat', nombre: 'Ad', tamano: 'Boyut' },
+        finTope: 'Sınıra ulaşıldı: yükleme sayfası ve tünel kapatıldı.',
+        venceFecha: (cuando: string, restan: string) => `${cuando} tarihinde sona erer (${restan})`,
+      },
       tunel: 'Tünel',
       tuneles: {
         'cloudflare-rapido': 'Cloudflare (hızlı, hesapsız)',
@@ -5372,5 +5406,10 @@ export const trExtra: TextosParciales = {
         'Windows’ta bu dil için ses yok: varsayılan ses kullanılacak. Sesleri Ayarlar › Saat ve dil › Konuşma’dan ekleyebilirsiniz.',
       sinSintesis: 'Bu bilgisayar konuşma sentezi sunmuyor.',
     },
+  },
+  versionesAntiguas: {
+    mostrar: 'Eski sürümleri göster',
+    aviso:
+      'Desteği biten sürümler de gösterilir: artık güvenlik yaması almazlar. Yalnızca test için ya da onlara ihtiyaç duyan bir projeyi sürdürmek için kullanın, dışarıya açık hiçbir şeyde kullanmayın.',
   },
 };

@@ -525,7 +525,7 @@ export const itExtra: TextosParciales = {
         'La condivisione su internet deve essere confermata nella finestra di WolfCore Dev.',
       'compartir.ocupado': 'Qualcosa è già condiviso: interrompa prima la condivisione.',
       'compartir.ruta_invalida': 'Scelga una cartella o un file esistente.',
-      'compartir.duracion_invalida': 'Scelga 15 minuti, 1 ora o 4 ore.',
+      'compartir.duracion_invalida': 'Scelga 15 minuti, 1 ora, 24 ore o 7 giorni.',
       'compartir.proveedor_invalido': 'Quel tunnel non è supportato: usi Cloudflare o ngrok.',
       'compartir.raiz_unidad':
         "La radice di un'unità non viene condivisa. Scelga una cartella al suo interno.",
@@ -2819,6 +2819,43 @@ export const itExtra: TextosParciales = {
         m15: '15 minuti',
         h1: '1 ora',
         h4: '4 ore',
+        h24: '24 ore',
+        d7: '7 giorni',
+      },
+      recibir: {
+        activar: 'Ricevere file invece di condividere',
+        aviso:
+          'Chi ha il link potrà caricare file nella cartella scelta, fino ai limiti impostati. Ciò che arriva può contenere virus: non apra nulla che non si aspettava, soprattutto ciò che è segnato come eseguibile.',
+        destino: 'Cartella di destinazione',
+        elegirDestino: 'Scegli cartella di destinazione…',
+        topeArchivo: 'Limite per file (MB)',
+        topeTotal: 'Limite totale (MB)',
+        topesAyuda:
+          'Al raggiungimento del limite totale, o dell’ora di scadenza, la ricezione si chiude da sola. I nomi vengono ripuliti e nulla viene sovrascritto: se esiste già, si aggiunge (1), (2)…',
+        topeInvalido: 'Il limite per file non può superare quello totale.',
+        iniciar: 'Ricevi…',
+        vacioTitulo: 'Nessuna ricezione in corso',
+        vacioTexto:
+          'Scelga la cartella in cui salvare ciò che le inviano. Nulla si apre finché non conferma.',
+        confirmarTitulo: 'Ricevere file da internet',
+        confirmarPregunta: 'Aprire una pagina di caricamento su internet?',
+        confirmarAviso: (dur: string, total: string) =>
+          `Per ${dur} da quando il link è pronto, chiunque abbia il link potrà caricare fino a ${total} in questa cartella.`,
+        confirmarBoton: 'Apri la pagina di caricamento',
+        activa: 'Ricezione di file',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `File: ${archivos} · ${recibido} di ${total}`,
+        porArchivo: (max: string) => `fino a ${max} per file`,
+        abrirCarpeta: 'Apri cartella',
+        recibidos: 'File ricevuti',
+        vacioRecibidos: 'Non è ancora arrivato nulla.',
+        ejecutable: 'Eseguibile',
+        ejecutableAyuda:
+          'I file segnati come eseguibili possono eseguire codice all’apertura: li apra solo se li aspettava e si fida del mittente.',
+        col: { hora: 'Ora', nombre: 'Nome', tamano: 'Dimensione' },
+        finTope:
+          'Il limite è stato raggiunto: la pagina di caricamento e il tunnel sono stati chiusi.',
+        venceFecha: (cuando: string, restan: string) => `Scade il ${cuando} (${restan})`,
       },
       tunel: 'Tunnel',
       tuneles: {
@@ -5513,5 +5550,10 @@ export const itExtra: TextosParciales = {
         'Windows non ha voci per questa lingua: verrà usata quella predefinita. Può aggiungere voci in Impostazioni › Data/ora e lingua › Voce.',
       sinSintesis: 'Questo computer non offre la sintesi vocale.',
     },
+  },
+  versionesAntiguas: {
+    mostrar: 'Mostra versioni vecchie',
+    aviso:
+      'Vengono mostrate anche le versioni senza supporto: non ricevono più patch di sicurezza. Le usi solo per provare o mantenere un progetto che ne ha bisogno, mai su qualcosa di esposto.',
   },
 };

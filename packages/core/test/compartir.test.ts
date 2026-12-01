@@ -138,12 +138,12 @@ describe('confirmación y datos', () => {
   });
 
   it('la duración es obligatoria y de la lista', async () => {
-    for (const d of [0, 5, 30, 61, 241, -1, NaN, '60' as unknown as number]) {
+    for (const d of [0, 5, 30, 61, 240, 241, 10081, -1, NaN, '60' as unknown as number]) {
       expect(await codigoDe(iniciar(compartido, { duracionMin: d }))).toBe(
         'compartir.duracion_invalida',
       );
     }
-    for (const d of [15, 60, 240]) {
+    for (const d of [15, 60, 1440, 10080]) {
       expect(await codigoDe(iniciar(compartido, { duracionMin: d }))).toBeNull();
       await c.detener();
     }
@@ -348,7 +348,7 @@ describe('vencimiento por el reloj', () => {
     expect(r1.codigo).toBe(200);
     reloj += 61 * 60_000; // pasó la hora y el temporizador no se enteró
     const r2 = await pedir(e.url!);
-    expect(r2.codigo).toBe(404);
+    expect(r2.codigo).toBe(410);
     // y en cuanto el temporizador corre, se cierra todo
     plazos.at(-1)!.fn();
     await new Promise((r) => setTimeout(r, 50));
@@ -743,5 +743,67 @@ describe('tercera revisión: validar coincide con el servidor', () => {
     writeFileSync(path.join(f, 'prefs.js'), 'user_pref("a", 1);');
     writeFileSync(path.join(f, 'times.json'), '{}');
     expect(await codigoDe(iniciar(f))).toBe('compartir.carpeta_perfil');
+  });
+});
+
+describe('recibir archivos (G5a)', () => {
+  const subirA = (puerto: number, url: string, nombre: string, datos: string) =>
+    new Promise<number>((ok, mal) => {
+      const u = new URL(url);
+      const r = http.request(
+        {
+          host: '127.0.0.1',
+          port: puerto,
+          path: `${u.pathname}subir`,
+          method: 'POST',
+          headers: { 'X-Wolfcore-Nombre': encodeURIComponent(nombre) },
+        },
+        (res) => {
+          res.resume();
+          res.on('end', () => ok(res.statusCode ?? 0));
+        },
+      );
+      r.on('error', mal);
+      r.end(datos);
+    });
+
+  it('a una carpeta: anota lo recibido, marca ejecutables y se cierra sola al llegar al tope', async () => {
+    const e = await iniciar(compartido, { recibir: { maxArchivoMb: 1, maxTotalMb: 1 } });
+    expect(e.modo).toBe('recibir');
+    expect(e.recepcion).toMatchObject({ maxArchivo: 1048576, maxTotal: 1048576, bytes: 0 });
+    expect(e.url).toMatch(/\/$/);
+    const puerto = tuneles.at(-1)!.puerto;
+    expect(await subirA(puerto, e.url!, 'setup.exe', 'MZ')).toBe(201);
+    expect(c.estado().recepcion?.recibidos).toEqual([
+      expect.objectContaining({ nombre: 'setup.exe', bytes: 2, ejecutable: true }),
+    ]);
+    expect(await subirA(puerto, e.url!, 'resto.bin', 'x'.repeat(1048576 - 2))).toBe(201);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(c.estado().fase).toBe('inactiva');
+    expect(c.estado().fin).toBe('tope');
+    // Lo recibido sigue a la vista tras cerrar.
+    expect(c.estado().recepcion?.archivos).toBe(2);
+    expect(tuneles.at(-1)!.cerrado).toBe(1);
+  });
+
+  it('nunca a un archivo, y con topes válidos', async () => {
+    const archivo = path.join(compartido, 'foto.txt');
+    expect(await codigoDe(iniciar(archivo, { recibir: { maxArchivoMb: 1, maxTotalMb: 1 } }))).toBe(
+      'compartir.ruta_invalida',
+    );
+    expect(await codigoDe(c.vista(archivo, 'recibir'))).toBe('compartir.ruta_invalida');
+    expect(
+      await codigoDe(iniciar(compartido, { recibir: { maxArchivoMb: 10, maxTotalMb: 5 } })),
+    ).toBe('ia.argumento_invalido');
+    expect(c.estado().fase).toBe('inactiva');
+  });
+
+  it('las carpetas prohibidas tampoco valen de destino', async () => {
+    expect(await codigoDe(iniciar(inicio, { recibir: { maxArchivoMb: 1, maxTotalMb: 1 } }))).toBe(
+      'compartir.carpeta_usuario',
+    );
+    expect(await codigoDe(iniciar(datos, { recibir: { maxArchivoMb: 1, maxTotalMb: 1 } }))).toBe(
+      'compartir.carpeta_datos',
+    );
   });
 });

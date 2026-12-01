@@ -360,6 +360,8 @@ import type {
   ProgresoUsoDisco,
   UnidadDisco,
   EstadoCompartir,
+  EstadoRecepcion,
+  ArchivoRecibido,
   AccesoCompartido,
   EstadoInspector,
   EsquemaFirma,
@@ -763,6 +765,8 @@ export type {
   DuracionCompartir,
   ProveedorCompartir,
   FinCompartir,
+  EstadoRecepcion,
+  ArchivoRecibido,
   EstadoInstancia,
   IdInstancia,
   PlanActualizar,
@@ -2740,12 +2744,16 @@ export interface ApiEntorno {
      * Elige con el diálogo nativo lo que se va a compartir (una carpeta o un archivo); la ruta solo
      * sirve para `iniciar` si salió de aquí. null si se cancela.
      */
-    elegir(tipo: 'carpeta' | 'archivo'): Promise<string | null>;
+    elegir(tipo: 'carpeta' | 'archivo' | 'recibir'): Promise<string | null>;
     /**
      * Valida lo elegido igual que `iniciar` (los rechazos salen antes de confirmar) y devuelve la
      * ruta real; `difiere` es true si pasa por enlaces, uniones o nombres cortos.
      */
-    vista(ruta: string): Promise<{
+    vista(
+      ruta: string,
+      /** `recibir`: la ruta es una carpeta de destino elegida con `elegir('recibir')`. */
+      modo?: 'compartir' | 'recibir',
+    ): Promise<{
       ruta: string;
       real: string;
       tipo: 'carpeta' | 'archivo';
@@ -2765,6 +2773,11 @@ export interface ApiEntorno {
       confirmado: true,
       /** Usuario y contraseña opcionales (Basic) además del código secreto del enlace. */
       acceso?: { usuario: string; clave: string } | null,
+      /**
+       * «Recibir archivos» (G5a): con topes, la ruta es la carpeta de destino (de
+       * `elegir('recibir')`) y el enlace abre una página de subida.
+       */
+      recibir?: { maxArchivoMb: number; maxTotalMb: number } | null,
     ): Promise<EstadoCompartir>;
     /** «Dejar de compartir»: cierra el servidor y el túnel. */
     detener(): Promise<EstadoCompartir>;

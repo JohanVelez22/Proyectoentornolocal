@@ -891,11 +891,11 @@ const api: ApiEntorno = {
   },
   compartir: {
     elegir: (tipo) => invocar('compartir.elegir', tipo),
-    vista: (ruta) => invocar('compartir.vista', ruta),
+    vista: (ruta, modo) => invocar('compartir.vista', ruta, modo),
     estado: () => invocar('compartir.estado'),
     accesos: () => invocar('compartir.accesos'),
-    iniciar: (ruta, duracion, proveedor, confirmado, acceso) =>
-      invocar('compartir.iniciar', ruta, duracion, proveedor, confirmado, acceso),
+    iniciar: (ruta, duracion, proveedor, confirmado, acceso, recibir) =>
+      invocar('compartir.iniciar', ruta, duracion, proveedor, confirmado, acceso, recibir),
     detener: () => invocar('compartir.detener'),
   },
   inspector: {

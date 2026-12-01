@@ -499,7 +499,7 @@ export const koExtra: TextosParciales = {
       'compartir.confirmacion_requerida': '인터넷 공유는 WolfCore Dev 창에서 확인해야 합니다.',
       'compartir.ocupado': '이미 공유 중인 항목이 있습니다. 먼저 공유를 중지하십시오.',
       'compartir.ruta_invalida': '존재하는 폴더 또는 파일을 선택하십시오.',
-      'compartir.duracion_invalida': '15분, 1시간 또는 4시간 중에서 선택하십시오.',
+      'compartir.duracion_invalida': '15분, 1시간, 24시간 또는 7일 중에서 선택하십시오.',
       'compartir.proveedor_invalido':
         '지원하지 않는 터널입니다. Cloudflare 또는 ngrok을 사용하십시오.',
       'compartir.raiz_unidad': '드라이브의 루트는 공유하지 않습니다. 그 안의 폴더를 선택하십시오.',
@@ -2699,7 +2699,41 @@ export const koExtra: TextosParciales = {
       elegirArchivo: '파일 선택…',
       elegido: '선택됨',
       duracion: '공유 중지 시간',
-      duraciones: { m15: '15분', h1: '1시간', h4: '4시간' },
+      duraciones: { m15: '15분', h1: '1시간', h4: '4시간', h24: '24시간', d7: '7일' },
+      recibir: {
+        activar: '공유 대신 파일 받기',
+        aviso:
+          '링크를 가진 사람은 누구나 설정한 한도 내에서 선택한 폴더에 파일을 업로드할 수 있습니다. 받은 파일에는 바이러스가 있을 수 있습니다. 예상하지 못한 파일, 특히 실행 파일로 표시된 것은 열지 마십시오.',
+        destino: '대상 폴더',
+        elegirDestino: '대상 폴더 선택…',
+        topeArchivo: '파일당 한도 (MB)',
+        topeTotal: '전체 한도 (MB)',
+        topesAyuda:
+          '전체 한도나 만료 시간에 도달하면 받기가 자동으로 닫힙니다. 이름은 안전하게 정리되고 아무것도 덮어쓰지 않습니다. 이미 있으면 (1), (2)…가 붙습니다.',
+        topeInvalido: '파일당 한도는 전체 한도보다 클 수 없습니다.',
+        iniciar: '받기…',
+        vacioTitulo: '파일을 받고 있지 않습니다',
+        vacioTexto:
+          '보내온 파일을 저장할 폴더를 선택하십시오. 확인하기 전에는 아무것도 열리지 않습니다.',
+        confirmarTitulo: '인터넷에서 파일 받기',
+        confirmarPregunta: '인터넷에 업로드 페이지를 여시겠습니까?',
+        confirmarAviso: (dur: string, total: string) =>
+          `링크가 준비된 때부터 ${dur} 동안 링크를 가진 사람은 누구나 이 폴더에 최대 ${total}까지 업로드할 수 있습니다.`,
+        confirmarBoton: '업로드 페이지 열기',
+        activa: '파일 받는 중',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `파일: ${archivos} · ${recibido} / ${total}`,
+        porArchivo: (max: string) => `파일당 최대 ${max}`,
+        abrirCarpeta: '폴더 열기',
+        recibidos: '받은 파일',
+        vacioRecibidos: '아직 받은 파일이 없습니다.',
+        ejecutable: '실행 파일',
+        ejecutableAyuda:
+          '실행 파일로 표시된 파일은 열 때 코드를 실행할 수 있습니다. 예상한 파일이고 보낸 사람을 신뢰할 때만 여십시오.',
+        col: { hora: '시간', nombre: '이름', tamano: '크기' },
+        finTope: '한도에 도달하여 업로드 페이지와 터널을 닫았습니다.',
+        venceFecha: (cuando: string, restan: string) => `${cuando}에 만료 (${restan})`,
+      },
       tunel: '터널',
       tuneles: {
         'cloudflare-rapido': 'Cloudflare(빠른 방식, 계정 불필요)',
@@ -5302,5 +5336,10 @@ export const koExtra: TextosParciales = {
         'Windows에 이 언어의 음성이 없어 기본 음성을 사용합니다. 설정 › 시간 및 언어 › 음성에서 음성을 추가할 수 있습니다.',
       sinSintesis: '이 컴퓨터는 음성 합성을 제공하지 않습니다.',
     },
+  },
+  versionesAntiguas: {
+    mostrar: '이전 버전 표시',
+    aviso:
+      '지원이 끝난 버전도 표시됩니다. 더 이상 보안 패치를 받지 않습니다. 테스트하거나 해당 버전이 필요한 프로젝트를 유지할 때만 사용하고, 외부에 공개되는 곳에는 절대 사용하지 마십시오.',
   },
 };

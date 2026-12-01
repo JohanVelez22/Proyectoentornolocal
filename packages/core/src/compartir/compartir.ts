@@ -25,11 +25,12 @@ import {
   ServidorCompartir,
   type AccesoCompartido,
 } from './servidor';
+import { esEjecutable, MAX_MB_ARCHIVO, MAX_MB_TOTAL } from './recepcion';
 
 /**
  * «Compartir carpeta o archivo» (D52): publica en internet, por un túnel, una carpeta o un archivo
  * que el usuario eligió en el diálogo nativo. Solo hay una compartición a la vez y siempre vence
- * (15 min, 1 h o 4 h): al vencer, al dejar de compartir, si el túnel cae o al cerrar la app, se
+ * (15 min, 1 h, 24 h o 7 días; pasada la hora el propio servidor responde 410): al vencer, al dejar de compartir, si el túnel cae o al cerrar la app, se
  * cierran el servidor y el túnel.
  *
  * Toda compartición exige `confirmado === true` (el diálogo de la ventana, con la ruta exacta y la
@@ -39,8 +40,12 @@ import {
  * sistema. Dentro de lo compartido, el servidor tampoco sirve nada sensible (ver `servidor.ts`).
  */
 
-export const DURACIONES_MIN = [15, 60, 240] as const;
+export const DURACIONES_MIN = [15, 60, 1440, 10080] as const;
 export type DuracionCompartir = (typeof DURACIONES_MIN)[number];
+/** Por omisión, 24 horas (G5a). */
+export const DURACION_POR_OMISION: DuracionCompartir = 1440;
+/** Archivos recibidos que se recuerdan en el estado (los últimos). */
+export const MAX_RECIBIDOS_ESTADO = 200;
 export const PROVEEDORES_COMPARTIR = ['cloudflare-rapido', 'ngrok'] as const;
 export type ProveedorCompartir = (typeof PROVEEDORES_COMPARTIR)[number];
 export const MAX_ACCESOS = 200;
@@ -51,7 +56,27 @@ export const REVISION_MS = 15_000;
 /** Tope de accesos anotados por segundo: una avalancha de peticiones no inunda el registro ni la ventana. */
 export const MAX_ACCESOS_POR_SEGUNDO = 50;
 
-export type FinCompartir = 'usuario' | 'vencio' | 'tunel' | 'cierre';
+/** `tope`: la recepción llegó a su tope de bytes o de archivos y se cerró sola. */
+export type FinCompartir = 'usuario' | 'vencio' | 'tunel' | 'cierre' | 'tope';
+
+export interface ArchivoRecibido {
+  /** Nombre con el que quedó guardado (saneado y sin pisar nada). */
+  nombre: string;
+  bytes: number;
+  hora: number;
+  /** Extensión que el sistema puede ejecutar o instalar: la ventana lo marca. */
+  ejecutable: boolean;
+}
+
+export interface EstadoRecepcion {
+  maxArchivo: number;
+  maxTotal: number;
+  /** Bytes y archivos recibidos hasta ahora. */
+  bytes: number;
+  archivos: number;
+  /** Los últimos recibidos (hasta 200), del más antiguo al más reciente. */
+  recibidos: ArchivoRecibido[];
+}
 
 export interface EstadoCompartir {
   fase: 'inactiva' | 'iniciando' | 'activa';
@@ -70,6 +95,9 @@ export interface EstadoCompartir {
   fin: FinCompartir | null;
   /** Usuario y contraseña (Basic) si se pidieron; solo se ven en la ventana, nunca van al registro. */
   acceso: AccesoBasic | null;
+  /** `recibir`: la ruta es la carpeta de DESTINO de una página de subida (G5a). */
+  modo: 'compartir' | 'recibir' | null;
+  recepcion: EstadoRecepcion | null;
 }
 
 export interface AccesoBasic {
@@ -111,6 +139,32 @@ export interface OpcionesCompartir {
   confirmado?: boolean;
   /** Usuario y contraseña opcionales (Basic) además del código secreto del enlace. */
   acceso?: AccesoBasic | null;
+  /**
+   * «Recibir archivos» (G5a): la ruta es una carpeta de destino y el enlace abre una página de
+   * subida. Topes en MB (enteros): por archivo de 1 a 4096 y en total de 1 a 16384.
+   */
+  recibir?: { maxArchivoMb: number; maxTotalMb: number } | null;
+}
+
+/** Topes de recepción en bytes, validados (enteros, en rango y el de archivo no mayor que el total). */
+export function topesRecepcion(r: unknown): { maxArchivo: number; maxTotal: number } {
+  const o = r as { maxArchivoMb?: unknown; maxTotalMb?: unknown } | null;
+  const entero = (v: unknown, max: number): v is number =>
+    typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= max;
+  const archivo = o?.maxArchivoMb;
+  const total = o?.maxTotalMb;
+  if (!entero(archivo, MAX_MB_ARCHIVO)) {
+    throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: tope por archivo', {
+      campo: 'maxArchivoMb',
+    });
+  }
+  if (!entero(total, MAX_MB_TOTAL) || total < archivo) {
+    throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: tope total', {
+      campo: 'maxTotalMb',
+    });
+  }
+  const MB = 1024 * 1024;
+  return { maxArchivo: archivo * MB, maxTotal: total * MB };
 }
 
 /** Usuario de 1 a 64 y contraseña de 8 a 128 caracteres, sin controles; el usuario sin «:». */
@@ -150,6 +204,8 @@ const INACTIVA: EstadoCompartir = {
   expira: null,
   fin: null,
   acceso: null,
+  modo: null,
+  recepcion: null,
 };
 
 const esUnc = (r: string): boolean => /^[\\/]{2}/.test(r);
@@ -198,7 +254,10 @@ export class Compartir {
     }
     const duracionMin = DURACIONES_MIN.find((x) => x === o.duracionMin);
     if (duracionMin === undefined) {
-      throw new ErrorWolf('compartir.duracion_invalida', 'Elija 15 minutos, 1 hora o 4 horas.');
+      throw new ErrorWolf(
+        'compartir.duracion_invalida',
+        'Elija 15 minutos, 1 hora, 24 horas o 7 días.',
+      );
     }
     const proveedor = PROVEEDORES_COMPARTIR.find((x) => x === o.proveedor);
     if (proveedor === undefined) {
@@ -211,9 +270,10 @@ export class Compartir {
       );
     }
     const acceso = o.acceso ? accesoValido(o.acceso) : null;
+    const topes = o.recibir ? topesRecepcion(o.recibir) : null;
     const gen = ++this.generacion;
     const control = new AbortController();
-    const trabajo = this.arrancar(o, gen, duracionMin, proveedor, control, acceso);
+    const trabajo = this.arrancar(o, gen, duracionMin, proveedor, control, acceso, topes);
     const hecho = trabajo.then(
       () => undefined,
       () => undefined,
@@ -233,14 +293,18 @@ export class Compartir {
     proveedor: ProveedorCompartir,
     control: AbortController,
     acceso: AccesoBasic | null,
+    topes: { maxArchivo: number; maxTotal: number } | null,
   ): Promise<EstadoCompartir> {
     this.accesosRecientes = [];
     this.ventanaAccesos = { desde: 0, n: 0 };
-    this.fijar({ ...INACTIVA, fase: 'iniciando', ruta: o.ruta, proveedor, duracionMin });
+    const modo = topes ? 'recibir' : 'compartir';
+    this.fijar({ ...INACTIVA, fase: 'iniciando', ruta: o.ruta, proveedor, duracionMin, modo });
     let servidor: ServidorCompartir | null = null;
     let tunel: TunelAbierto | null = null;
     try {
       const { real, tipo, detector } = await this.validar(o.ruta);
+      // Recibir solo va a una carpeta (nunca a un archivo que se pisaría).
+      if (topes && tipo !== 'carpeta') throw rutaInvalida();
       if (gen !== this.generacion) return this.estado();
       const rutaReal = mismaRuta(o.ruta, real) ? null : real;
       const token = randomBytes(16).toString('base64url');
@@ -251,6 +315,18 @@ export class Compartir {
         detector,
         proveedor,
         ...(acceso ? { autenticacion: acceso } : {}),
+        ...(topes
+          ? {
+              recepcion: {
+                ...topes,
+                alRecibido: (r: { nombre: string; bytes: number; hora: number }) =>
+                  this.recibido(gen, r),
+                alTope: () => {
+                  if (gen === this.generacion) void this.parar('tope');
+                },
+              },
+            }
+          : {}),
         alAcceso: (a) => this.anotar(gen, a),
         ahora: () => this.ahora(),
       });
@@ -275,7 +351,7 @@ export class Compartir {
       const ms = duracionMin * 60_000;
       const expira = ahora + ms;
       const base = tunel.url.replace(/\/+$/, '');
-      const sufijo = tipo === 'archivo' ? encodeURIComponent(path.basename(real)) : '';
+      const sufijo = tipo === 'archivo' && !topes ? encodeURIComponent(path.basename(real)) : '';
       this.servidor = servidor;
       this.tunel = tunel;
       servidor.fijarExpira(expira);
@@ -291,6 +367,8 @@ export class Compartir {
         expira,
         fin: null,
         acceso,
+        modo,
+        recepcion: topes ? { ...topes, bytes: 0, archivos: 0, recibidos: [] } : null,
       });
       return this.estado();
     } catch (e) {
@@ -301,6 +379,22 @@ export class Compartir {
       this.fijar({ ...INACTIVA });
       throw e;
     }
+  }
+
+  /** Un archivo recibido: se anota en el estado (la ventana lo ve llegar por `compartir:estado`). */
+  private recibido(gen: number, r: { nombre: string; bytes: number; hora: number }): void {
+    const e = this.estadoActual;
+    if (gen !== this.generacion || !e.recepcion) return;
+    const recibidos = [...e.recepcion.recibidos, { ...r, ejecutable: esEjecutable(r.nombre) }];
+    this.fijar({
+      ...e,
+      recepcion: {
+        ...e.recepcion,
+        bytes: e.recepcion.bytes + r.bytes,
+        archivos: e.recepcion.archivos + 1,
+        recibidos: recibidos.slice(-MAX_RECIBIDOS_ESTADO),
+      },
+    });
   }
 
   private ahora(): number {
@@ -326,8 +420,10 @@ export class Compartir {
    */
   async vista(
     ruta: string,
+    modo: 'compartir' | 'recibir' = 'compartir',
   ): Promise<{ ruta: string; real: string; tipo: 'carpeta' | 'archivo'; difiere: boolean }> {
     const { real, tipo } = await this.validar(ruta);
+    if (modo === 'recibir' && tipo !== 'carpeta') throw rutaInvalida();
     return { ruta, real, tipo, difiere: !mismaRuta(ruta, real) };
   }
 
@@ -352,7 +448,8 @@ export class Compartir {
     const servidor = this.servidor;
     this.tunel = null;
     this.servidor = null;
-    this.fijar({ ...INACTIVA, fin });
+    // Lo recibido sigue a la vista tras cerrar (qué llegó y qué es ejecutable).
+    this.fijar({ ...INACTIVA, fin, recepcion: this.estadoActual.recepcion });
     // El servidor se cierra siempre, aunque el túnel no responda al cerrarse.
     await Promise.allSettled([tunel?.cerrar(), servidor?.cerrar()]);
     // Un inicio en curso termina de cerrar lo suyo (túnel y servidor a medio abrir) antes de volver:
@@ -536,6 +633,9 @@ export class Compartir {
     return { real, tipo: 'archivo', detector };
   }
 }
+
+const rutaInvalida = (): ErrorWolf =>
+  new ErrorWolf('compartir.ruta_invalida', 'Elija una carpeta o un archivo que exista.');
 
 const programarPorDefecto = (fn: () => void, ms: number): (() => void) => {
   const h = setTimeout(fn, ms);

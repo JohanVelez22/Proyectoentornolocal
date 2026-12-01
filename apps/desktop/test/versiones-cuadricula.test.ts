@@ -48,11 +48,13 @@ describe('Versiones en cuadrícula (D41, compacta en D38a)', () => {
     expect(css).toContain('var(--acento-rgb)');
   });
 
-  it('el filtro de serie y "mostrar todas" siguen en la barra', () => {
+  it('el filtro de serie y "mostrar versiones antiguas" (persistente, G5a) siguen en la barra', () => {
     const v = fuente('componentes', 'VersionesServicio.vue');
     expect(v).toContain(':options="opcionesRama"');
-    expect(v).toContain('@update:checked="cambiarTodas"');
-    expect(v).toContain('mostrarTodas');
+    expect(v).toContain('@update:value="cambiarTodas"');
+    expect(v).toContain('versionesAntiguas.mostrar');
+    expect(v).toContain('preferencias.cambiarVersionesAntiguas');
+    expect(v).toContain('versiones-antiguas-aviso');
   });
 
   it('los textos de la cuadrícula existen en los 4 idiomas', () => {

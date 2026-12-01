@@ -1495,6 +1495,7 @@ describe('Nucleo (Etapa B)', () => {
       seccionesAvanzadas: false,
       animacionInicio: true,
       efectoCristal: true,
+      versionesAntiguas: false,
     });
     expect(await n.guardarPreferenciasUi({ avisoCostoAgentes: true })).toMatchObject({
       avisoCostoAgentes: true,

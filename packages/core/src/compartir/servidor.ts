@@ -5,6 +5,14 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { segmentosDeRuta } from '../rutas/nombreDeRuta';
 import { pipeline } from 'node:stream';
+import {
+  guardarSubida,
+  MAX_ARCHIVOS_RECIBIDOS,
+  MAX_SUBIDAS_A_LA_VEZ,
+  nombreSubida,
+  nonceNuevo,
+  paginaSubida,
+} from './recepcion';
 import type { DetectorSensible } from '../herramientas/archivoSensible';
 import { rutaDentroDe } from '../plataforma/sistema';
 import {
@@ -71,7 +79,7 @@ export interface OpcionesServidor {
   maxConexiones?: number;
   ahora?: () => number;
   /**
-   * Momento (ms desde 1970) a partir del cual todo da 404, aunque el temporizador de quien lo creó
+   * Momento (ms desde 1970) a partir del cual todo da 410 (con el token; sin él, 404), aunque el temporizador de quien lo creó
    * no haya corrido (p. ej. tras suspender el equipo).
    */
   expira?: number;
@@ -81,6 +89,22 @@ export interface OpcionesServidor {
    * nunca llega al registro de accesos.
    */
   autenticacion?: { usuario: string; clave: string };
+  /**
+   * «Recibir archivos» (G5a): en vez de servir la carpeta, la raíz es el DESTINO de las subidas.
+   * `GET /<token>/` da la página de subida y `POST /<token>/subir` guarda un archivo; nada de la
+   * carpeta se lista ni se sirve.
+   */
+  recepcion?: OpcionesRecepcion;
+}
+
+export interface OpcionesRecepcion {
+  /** Bytes por archivo y en total. */
+  maxArchivo: number;
+  maxTotal: number;
+  /** Un archivo quedó guardado (nombre final, ya saneado y sin pisar nada). */
+  alRecibido: (r: { nombre: string; bytes: number; hora: number }) => void;
+  /** Se llegó al tope de bytes o de archivos: quien lo creó debe cerrar. */
+  alTope: () => void;
 }
 
 const CABECERAS_COMUNES: Record<string, string> = {
@@ -171,6 +195,8 @@ export class ServidorCompartir {
     private readonly o: OpcionesServidor,
     private readonly servidor: http.Server,
     readonly puerto: number,
+    /** Subidas en curso: al cerrar se espera a que borren lo que dejaron a medias. */
+    private readonly subidas: Set<Promise<void>> = new Set(),
   ) {}
 
   static async iniciar(o: OpcionesServidor): Promise<ServidorCompartir> {
@@ -179,6 +205,118 @@ export class ServidorCompartir {
     const esArchivo = o.tipo === 'archivo';
     const nombreArchivo = esArchivo ? path.basename(raiz) : '';
     const ahora = o.ahora ?? Date.now;
+    type Vacia = (codigo: number, ruta: string | null, extra?: Record<string, string>) => void;
+
+    /** Usuario y contraseña (si se pidieron): las dos partes siempre, en tiempo constante. */
+    const autorizado = (req: http.IncomingMessage): boolean => {
+      if (!o.autenticacion) return true;
+      const c = credencialesBasic(req.headers.authorization);
+      const okUsuario = igualTiempoConstante(c?.usuario ?? '', o.autenticacion.usuario);
+      const okClave = igualTiempoConstante(c?.clave ?? '', o.autenticacion.clave);
+      return c !== null && okUsuario && okClave;
+    };
+    const pedirClave = (vacia: Vacia): void =>
+      vacia(401, '/', { 'WWW-Authenticate': 'Basic realm="WolfCore Dev", charset="UTF-8"' });
+
+    // Recepción: lo recibido, lo reservado por subidas en curso y esas subidas (para limpiar al cerrar).
+    const cuenta = { recibido: 0, reservado: 0, archivos: 0, enCurso: 0 };
+    let topeAvisado = false;
+
+    const recibir = async (
+      req: http.IncomingMessage,
+      res: http.ServerResponse,
+      metodo: string,
+      resto: string,
+      vacia: Vacia,
+      r: OpcionesRecepcion,
+    ): Promise<void> => {
+      const cerrarCon = { Connection: 'close' };
+      if (!autorizado(req)) return pedirClave(vacia);
+      if (resto === '') return vacia(302, '/', { Location: `/${o.token}/` });
+      if (resto === '/') {
+        if (metodo !== 'GET' && metodo !== 'HEAD') return vacia(405, '/', { Allow: 'GET, HEAD' });
+        const nonce = nonceNuevo();
+        const cuerpo = Buffer.from(
+          paginaSubida({
+            nonce,
+            maxArchivo: r.maxArchivo,
+            restante: Math.max(0, r.maxTotal - cuenta.recibido - cuenta.reservado),
+            archivosRestantes: Math.max(
+              0,
+              MAX_ARCHIVOS_RECIBIDOS - cuenta.archivos - cuenta.enCurso,
+            ),
+          }),
+          'utf8',
+        );
+        res.writeHead(200, {
+          ...CABECERAS_COMUNES,
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`,
+          'Content-Length': String(cuerpo.length),
+        });
+        res.end(metodo === 'HEAD' ? undefined : cuerpo);
+        return;
+      }
+      if (resto !== '/subir') return vacia(404, sinControles(resto, 300), cerrarCon);
+      if (metodo !== 'POST') return vacia(405, '/subir', { Allow: 'POST', ...cerrarCon });
+      // Sin longitud anunciada (o troceado) no se acepta: hay que poder reservar antes de escribir.
+      const largo = req.headers['content-length'];
+      if (
+        req.headers['transfer-encoding'] ||
+        typeof largo !== 'string' ||
+        !/^\d{1,15}$/.test(largo)
+      ) {
+        return vacia(411, '/subir', cerrarCon);
+      }
+      const bytes = Number(largo);
+      const crudo = req.headers['x-wolfcore-nombre'];
+      let nombre: string | null = null;
+      try {
+        nombre = typeof crudo === 'string' ? nombreSubida(decodeURIComponent(crudo)) : null;
+      } catch {
+        nombre = null;
+      }
+      if (nombre === null) return vacia(400, '/subir', cerrarCon);
+      if (
+        bytes > r.maxArchivo ||
+        cuenta.recibido + cuenta.reservado + bytes > r.maxTotal ||
+        cuenta.archivos + cuenta.enCurso >= MAX_ARCHIVOS_RECIBIDOS
+      ) {
+        return vacia(413, '/subir', cerrarCon);
+      }
+      if (cuenta.enCurso >= MAX_SUBIDAS_A_LA_VEZ) {
+        return vacia(503, '/subir', { 'Retry-After': '5', ...cerrarCon });
+      }
+      cuenta.reservado += bytes;
+      cuenta.enCurso++;
+      const trabajo = guardarSubida(raiz, nombre, req, bytes);
+      const limpio = trabajo.then(
+        () => undefined,
+        () => undefined,
+      );
+      subidas.add(limpio);
+      try {
+        const final = await trabajo;
+        cuenta.recibido += bytes;
+        cuenta.archivos++;
+        r.alRecibido({ nombre: final, bytes, hora: ahora() });
+        const lleno = cuenta.recibido >= r.maxTotal || cuenta.archivos >= MAX_ARCHIVOS_RECIBIDOS;
+        if (lleno && !topeAvisado) {
+          // Primero sale la respuesta; después se cierra todo.
+          topeAvisado = true;
+          res.once('finish', () => r.alTope());
+        }
+        vacia(201, '/subir');
+      } catch {
+        if (!res.headersSent && !res.destroyed) vacia(500, '/subir', cerrarCon);
+        else res.destroy();
+      } finally {
+        cuenta.reservado -= bytes;
+        cuenta.enCurso--;
+        subidas.delete(limpio);
+      }
+    };
+    const subidas = new Set<Promise<void>>();
 
     const manejar = async (req: http.IncomingMessage, res: http.ServerResponse): Promise<void> => {
       const metodo = (req.method ?? '').slice(0, 16);
@@ -202,7 +340,6 @@ export class ServidorCompartir {
       };
       const noEncontrado = (ruta: string | null) => vacia(404, ruta);
 
-      if (o.expira !== undefined && ahora() >= o.expira) return noEncontrado(null);
       const url = req.url ?? '';
       const q = url.indexOf('?');
       const camino = q >= 0 ? url.slice(0, q) : url;
@@ -212,21 +349,15 @@ export class ServidorCompartir {
       const segmento = i < 0 ? sinBarra : sinBarra.slice(0, i);
       const resto = i < 0 ? '' : sinBarra.slice(i);
       if (!igualTiempoConstante(segmento, o.token)) return noEncontrado(null);
+      // Vencido: 410 vacío, sin nada más (ni la ruta pedida ni si existe). Lo impone el servidor
+      // aunque quien lo creó aún no lo haya cerrado (p. ej. el equipo estuvo suspendido).
+      if (o.expira !== undefined && ahora() >= o.expira) return vacia(410, '/');
+      if (o.recepcion) return recibir(req, res, metodo, resto, vacia, o.recepcion);
 
       if (metodo !== 'GET' && metodo !== 'HEAD') {
         return vacia(405, '/', { Allow: 'GET, HEAD' });
       }
-      if (o.autenticacion) {
-        const c = credencialesBasic(req.headers.authorization);
-        // Se comparan siempre las dos partes (sin cortocircuito) y en tiempo constante.
-        const okUsuario = igualTiempoConstante(c?.usuario ?? '', o.autenticacion.usuario);
-        const okClave = igualTiempoConstante(c?.clave ?? '', o.autenticacion.clave);
-        if (!c || !okUsuario || !okClave) {
-          return vacia(401, '/', {
-            'WWW-Authenticate': 'Basic realm="WolfCore Dev", charset="UTF-8"',
-          });
-        }
-      }
+      if (!autorizado(req)) return pedirClave(vacia);
       if (resto === '') return vacia(302, '/', { Location: `/${o.token}/` });
 
       const pedida = leerRutaPedida(resto);
@@ -441,7 +572,9 @@ export class ServidorCompartir {
     );
     servidor.maxConnections = o.maxConexiones ?? LIMITE_CONEXIONES;
     servidor.headersTimeout = Math.min(15_000, plazo);
-    servidor.requestTimeout = Math.min(15_000, plazo);
+    // Una subida grande tarda más que unos segundos: con recepción, la petición entera tiene 2 h
+    // (y sigue el plazo de inactividad: una subida que se para pierde la conexión).
+    servidor.requestTimeout = o.recepcion ? 2 * 60 * 60_000 : Math.min(15_000, plazo);
     servidor.timeout = plazo;
     servidor.keepAliveTimeout = Math.min(3_000, plazo);
     servidor.on('clientError', (_e, socket) => socket.destroy());
@@ -452,10 +585,10 @@ export class ServidorCompartir {
         ok();
       });
     });
-    return new ServidorCompartir(o, servidor, (servidor.address() as AddressInfo).port);
+    return new ServidorCompartir(o, servidor, (servidor.address() as AddressInfo).port, subidas);
   }
 
-  /** Fija el vencimiento (ms desde 1970): desde ahí, todo da 404. */
+  /** Fija el vencimiento (ms desde 1970): desde ahí, todo da 410 vacío. */
   fijarExpira(expira: number): void {
     this.o.expira = expira;
   }
@@ -466,5 +599,6 @@ export class ServidorCompartir {
       this.servidor.close(() => ok());
       this.servidor.closeAllConnections();
     });
+    await Promise.allSettled([...this.subidas]);
   }
 }

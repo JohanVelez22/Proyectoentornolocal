@@ -335,7 +335,7 @@ describe('cabeceras', () => {
 });
 
 describe('vencimiento', () => {
-  it('pasado el vencimiento todo da 404 y se puede fijar después de iniciar', async () => {
+  it('pasado el vencimiento da 410 vacío (con el token) y se puede fijar después de iniciar', async () => {
     let ahora = 1000;
     const s = await ServidorCompartir.iniciar({
       raiz,
@@ -350,8 +350,15 @@ describe('vencimiento', () => {
     s.fijarExpira(2000);
     expect((await pedir(s.puerto, `/${TOKEN}/a.txt`)).codigo).toBe(200);
     ahora = 2000;
-    expect((await pedir(s.puerto, `/${TOKEN}/a.txt`)).codigo).toBe(404);
-    expect((await pedir(s.puerto, `/${TOKEN}/`)).codigo).toBe(404);
+    for (const r of [`/${TOKEN}/a.txt`, `/${TOKEN}/`, `/${TOKEN}/no-existe`, `/${TOKEN}/.env`]) {
+      const x = await pedir(s.puerto, r);
+      expect(x.codigo, r).toBe(410);
+      expect(x.cuerpo.length, r).toBe(0);
+      expect(x.cabeceras['content-type'], r).toBeUndefined();
+    }
+    // Sin el token sigue siendo un 404: el vencimiento no revela que hubo algo.
+    expect((await pedir(s.puerto, `/otro-token/a.txt`)).codigo).toBe(404);
+    expect((await pedir(s.puerto, `/${TOKEN}/a.txt`, { metodo: 'POST' })).codigo).toBe(410);
   });
 });
 

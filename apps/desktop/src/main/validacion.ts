@@ -555,6 +555,7 @@ export type PropositoRuta =
   | 'guardar'
   | 'editor'
   | 'compartir'
+  | 'recibir'
   | 'info'
   | 'respaldoNube'
   | 'copias'
@@ -3134,6 +3135,17 @@ export function idsProveedorChat(v: unknown): string[] {
 export function textoChat(v: unknown, max: number, campo: string): string {
   if (typeof v !== 'string' || v.length > max) throw argumentoChat(campo);
   return v;
+}
+
+/** Topes de «Recibir archivos» (G5a): claves cerradas y enteros; el núcleo valida los rangos. */
+export function recibirCompartir(v: unknown): { maxArchivoMb: number; maxTotalMb: number } | null {
+  if (v === undefined || v === null) return null;
+  const o = objetoPlano<Record<string, unknown>>(v, 'recibir');
+  soloClaves(o, ['maxArchivoMb', 'maxTotalMb'], 'recibir');
+  return {
+    maxArchivoMb: enteroEn(o.maxArchivoMb, 1, 1_000_000, 'maxArchivoMb'),
+    maxTotalMb: enteroEn(o.maxTotalMb, 1, 1_000_000, 'maxTotalMb'),
+  };
 }
 
 /** Usuario y contraseña opcionales de Compartir (G1): claves cerradas; el núcleo valida el contenido. */

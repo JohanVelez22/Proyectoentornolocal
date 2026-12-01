@@ -522,6 +522,11 @@ export const PreferenciasUiSchema = z
      * defecto; la interfaz lo desactiva sola si el equipo pide menos transparencia.
      */
     efectoCristal: z.boolean().default(true).catch(true),
+    /**
+     * Listas de versiones (G5a): muestra también las versiones sin soporte (y las de prueba).
+     * Apagado por omisión: lo antiguo no recibe parches de seguridad.
+     */
+    versionesAntiguas: z.boolean().default(false).catch(false),
   })
   .prefault({});
 export type PreferenciasUi = z.infer<typeof PreferenciasUiSchema>;
@@ -536,6 +541,7 @@ export const CambiosPreferenciasUiSchema = z.strictObject({
   seccionesAvanzadas: z.boolean().optional(),
   animacionInicio: z.boolean().optional(),
   efectoCristal: z.boolean().optional(),
+  versionesAntiguas: z.boolean().optional(),
 });
 export type CambiosPreferenciasUi = z.infer<typeof CambiosPreferenciasUiSchema>;
 

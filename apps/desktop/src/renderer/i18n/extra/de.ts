@@ -551,7 +551,7 @@ export const deExtra: TextosParciales = {
         'Die Freigabe im Internet muss im Fenster von WolfCore Dev bestätigt werden.',
       'compartir.ocupado': 'Es ist bereits etwas freigegeben: Beenden Sie zuerst die Freigabe.',
       'compartir.ruta_invalida': 'Wählen Sie einen vorhandenen Ordner oder eine vorhandene Datei.',
-      'compartir.duracion_invalida': 'Wählen Sie 15 Minuten, 1 Stunde oder 4 Stunden.',
+      'compartir.duracion_invalida': 'Wählen Sie 15 Minuten, 1 Stunde, 24 Stunden oder 7 Tage.',
       'compartir.proveedor_invalido':
         'Dieser Tunnel wird nicht unterstützt: Verwenden Sie Cloudflare oder ngrok.',
       'compartir.raiz_unidad':
@@ -2892,6 +2892,42 @@ export const deExtra: TextosParciales = {
         m15: '15 Minuten',
         h1: '1 Stunde',
         h4: '4 Stunden',
+        h24: '24 Stunden',
+        d7: '7 Tage',
+      },
+      recibir: {
+        activar: 'Dateien empfangen statt freigeben',
+        aviso:
+          'Wer den Link hat, kann Dateien in den gewählten Ordner hochladen, bis zu den festgelegten Grenzen. Was ankommt, kann Schadsoftware enthalten: Öffnen Sie nichts Unerwartetes, vor allem nichts, was als ausführbar markiert ist.',
+        destino: 'Zielordner',
+        elegirDestino: 'Zielordner wählen…',
+        topeArchivo: 'Grenze pro Datei (MB)',
+        topeTotal: 'Gesamtgrenze (MB)',
+        topesAyuda:
+          'Bei Erreichen der Gesamtgrenze oder der Ablaufzeit schließt sich der Empfang von selbst. Namen werden bereinigt und nichts wird überschrieben: Existiert ein Name, wird (1), (2)… angehängt.',
+        topeInvalido: 'Die Grenze pro Datei darf nicht größer als die Gesamtgrenze sein.',
+        iniciar: 'Empfangen…',
+        vacioTitulo: 'Es werden keine Dateien empfangen',
+        vacioTexto:
+          'Wählen Sie den Ordner, in dem Gesendetes gespeichert wird. Nichts wird geöffnet, bevor Sie bestätigen.',
+        confirmarTitulo: 'Dateien aus dem Internet empfangen',
+        confirmarPregunta: 'Eine Upload-Seite im Internet öffnen?',
+        confirmarAviso: (dur: string, total: string) =>
+          `${dur} lang ab Bereitstellung des Links kann jeder mit dem Link bis zu ${total} in diesen Ordner hochladen.`,
+        confirmarBoton: 'Upload-Seite öffnen',
+        activa: 'Dateien werden empfangen',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `Dateien: ${archivos} · ${recibido} von ${total}`,
+        porArchivo: (max: string) => `bis zu ${max} pro Datei`,
+        abrirCarpeta: 'Ordner öffnen',
+        recibidos: 'Empfangene Dateien',
+        vacioRecibidos: 'Noch ist nichts angekommen.',
+        ejecutable: 'Ausführbar',
+        ejecutableAyuda:
+          'Als ausführbar markierte Dateien können beim Öffnen Code ausführen: Öffnen Sie sie nur, wenn Sie sie erwartet haben und dem Absender vertrauen.',
+        col: { hora: 'Uhrzeit', nombre: 'Name', tamano: 'Größe' },
+        finTope: 'Die Grenze wurde erreicht: Upload-Seite und Tunnel wurden geschlossen.',
+        venceFecha: (cuando: string, restan: string) => `Läuft ab am ${cuando} (${restan})`,
       },
       tunel: 'Tunnel',
       tuneles: {
@@ -5622,5 +5658,10 @@ export const deExtra: TextosParciales = {
         'Windows hat keine Stimmen für diese Sprache: Die Standardstimme wird verwendet. Stimmen fügen Sie unter Einstellungen › Zeit und Sprache › Spracherkennung hinzu.',
       sinSintesis: 'Dieser Computer bietet keine Sprachausgabe.',
     },
+  },
+  versionesAntiguas: {
+    mostrar: 'Alte Versionen anzeigen',
+    aviso:
+      'Auch Versionen ohne Support werden angezeigt: Sie erhalten keine Sicherheitsupdates mehr. Verwenden Sie sie nur zum Testen oder für ein Projekt, das sie braucht, nie für etwas Öffentliches.',
   },
 };

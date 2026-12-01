@@ -675,7 +675,7 @@ export const fr: Textos = {
         'Le partage sur internet doit être confirmé dans la fenêtre de WolfCore Dev.',
       'compartir.ocupado': 'Quelque chose est déjà partagé : arrêtez d’abord le partage.',
       'compartir.ruta_invalida': 'Choisissez un dossier ou un fichier existant.',
-      'compartir.duracion_invalida': 'Choisissez 15 minutes, 1 heure ou 4 heures.',
+      'compartir.duracion_invalida': 'Choisissez 15 minutes, 1 heure, 24 heures ou 7 jours.',
       'compartir.proveedor_invalido':
         'Ce tunnel n’est pas pris en charge : utilisez Cloudflare ou ngrok.',
       'compartir.raiz_unidad':
@@ -6313,7 +6313,47 @@ export const fr: Textos = {
       elegirArchivo: 'Choisir un fichier…',
       elegido: 'Choisi',
       duracion: 'Arrêter le partage dans',
-      duraciones: { m15: '15 minutes', h1: '1 heure', h4: '4 heures' },
+      duraciones: {
+        m15: '15 minutes',
+        h1: '1 heure',
+        h4: '4 heures',
+        h24: '24 heures',
+        d7: '7 jours',
+      },
+      recibir: {
+        activar: 'Recevoir des fichiers au lieu de partager',
+        aviso:
+          'Toute personne disposant du lien pourra déposer des fichiers dans le dossier choisi, dans les limites que vous fixez. Ce qui arrive peut contenir des virus : n’ouvrez rien d’inattendu, surtout ce qui est marqué comme exécutable.',
+        destino: 'Dossier de destination',
+        elegirDestino: 'Choisir le dossier de destination…',
+        topeArchivo: 'Limite par fichier (Mo)',
+        topeTotal: 'Limite totale (Mo)',
+        topesAyuda:
+          'À la limite totale, ou à l’heure d’expiration, la réception se ferme d’elle-même. Les noms sont assainis et rien n’est écrasé : si le nom existe, (1), (2)… est ajouté.',
+        topeInvalido: 'La limite par fichier ne peut pas dépasser la limite totale.',
+        iniciar: 'Recevoir…',
+        vacioTitulo: 'Aucune réception en cours',
+        vacioTexto:
+          'Choisissez le dossier où sera enregistré ce qu’on vous envoie. Rien ne s’ouvre avant votre confirmation.',
+        confirmarTitulo: 'Recevoir des fichiers depuis internet',
+        confirmarPregunta: 'Ouvrir une page de dépôt sur internet ?',
+        confirmarAviso: (dur: string, total: string) =>
+          `Pendant ${dur} à partir du moment où le lien est prêt, toute personne disposant du lien pourra déposer jusqu’à ${total} dans ce dossier.`,
+        confirmarBoton: 'Ouvrir la page de dépôt',
+        activa: 'Réception de fichiers',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `Fichiers : ${archivos} · ${recibido} sur ${total}`,
+        porArchivo: (max: string) => `jusqu’à ${max} par fichier`,
+        abrirCarpeta: 'Ouvrir le dossier',
+        recibidos: 'Fichiers reçus',
+        vacioRecibidos: 'Rien n’est encore arrivé.',
+        ejecutable: 'Exécutable',
+        ejecutableAyuda:
+          'Les fichiers marqués comme exécutables peuvent exécuter du code à l’ouverture : ouvrez-les seulement si vous les attendiez et faites confiance à l’expéditeur.',
+        col: { hora: 'Heure', nombre: 'Nom', tamano: 'Taille' },
+        finTope: 'La limite a été atteinte : la page de dépôt et le tunnel ont été fermés.',
+        venceFecha: (cuando: string, restan: string) => `Expire le ${cuando} (${restan})`,
+      },
       tunel: 'Tunnel',
       tuneles: {
         'cloudflare-rapido': 'Cloudflare (rapide, sans compte)',
@@ -10821,5 +10861,10 @@ export const fr: Textos = {
         'Windows n’a pas de voix pour cette langue : la voix par défaut sera utilisée. Vous pouvez en ajouter dans Paramètres › Heure et langue › Voix.',
       sinSintesis: 'Cet ordinateur ne propose pas de synthèse vocale.',
     },
+  },
+  versionesAntiguas: {
+    mostrar: 'Afficher les anciennes versions',
+    aviso:
+      'Les versions sans support sont aussi affichées : elles ne reçoivent plus de correctifs de sécurité. Utilisez-les uniquement pour tester ou maintenir un projet qui en a besoin, jamais sur quelque chose d’exposé.',
   },
 };

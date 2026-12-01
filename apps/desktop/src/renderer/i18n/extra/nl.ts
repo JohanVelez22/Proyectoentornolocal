@@ -531,7 +531,7 @@ export const nlExtra: TextosParciales = {
         'Delen op internet moet worden bevestigd in het venster van WolfCore Dev.',
       'compartir.ocupado': 'Er wordt al iets gedeeld: stop eerst met delen.',
       'compartir.ruta_invalida': 'Kies een bestaande map of een bestaand bestand.',
-      'compartir.duracion_invalida': 'Kies 15 minuten, 1 uur of 4 uur.',
+      'compartir.duracion_invalida': 'Kies 15 minuten, 1 uur, 24 uur of 7 dagen.',
       'compartir.proveedor_invalido':
         'Die tunnel wordt niet ondersteund: gebruik Cloudflare of ngrok.',
       'compartir.raiz_unidad':
@@ -2845,6 +2845,42 @@ export const nlExtra: TextosParciales = {
         m15: '15 minuten',
         h1: '1 uur',
         h4: '4 uur',
+        h24: '24 uur',
+        d7: '7 dagen',
+      },
+      recibir: {
+        activar: 'Bestanden ontvangen in plaats van delen',
+        aviso:
+          'Iedereen met de link kan bestanden uploaden naar de gekozen map, tot de limieten die u instelt. Wat binnenkomt kan malware bevatten: open niets wat u niet verwachtte, vooral niet wat als uitvoerbaar is gemarkeerd.',
+        destino: 'Doelmap',
+        elegirDestino: 'Doelmap kiezen…',
+        topeArchivo: 'Limiet per bestand (MB)',
+        topeTotal: 'Totale limiet (MB)',
+        topesAyuda:
+          'Bij het bereiken van de totale limiet of de vervaltijd sluit het ontvangen vanzelf. Namen worden opgeschoond en niets wordt overschreven: bestaat de naam al, dan wordt (1), (2)… toegevoegd.',
+        topeInvalido: 'De limiet per bestand mag niet groter zijn dan de totale limiet.',
+        iniciar: 'Ontvangen…',
+        vacioTitulo: 'Er worden geen bestanden ontvangen',
+        vacioTexto:
+          'Kies de map waarin wat u wordt gestuurd wordt opgeslagen. Er gaat niets open voordat u bevestigt.',
+        confirmarTitulo: 'Bestanden ontvangen van internet',
+        confirmarPregunta: 'Een uploadpagina op internet openen?',
+        confirmarAviso: (dur: string, total: string) =>
+          `Gedurende ${dur} vanaf het moment dat de link klaar is, kan iedereen met de link tot ${total} naar deze map uploaden.`,
+        confirmarBoton: 'Uploadpagina openen',
+        activa: 'Bestanden ontvangen',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `Bestanden: ${archivos} · ${recibido} van ${total}`,
+        porArchivo: (max: string) => `tot ${max} per bestand`,
+        abrirCarpeta: 'Map openen',
+        recibidos: 'Ontvangen bestanden',
+        vacioRecibidos: 'Er is nog niets binnengekomen.',
+        ejecutable: 'Uitvoerbaar',
+        ejecutableAyuda:
+          'Als uitvoerbaar gemarkeerde bestanden kunnen bij het openen code uitvoeren: open ze alleen als u ze verwachtte en de afzender vertrouwt.',
+        col: { hora: 'Tijd', nombre: 'Naam', tamano: 'Grootte' },
+        finTope: 'De limiet is bereikt: de uploadpagina en de tunnel zijn gesloten.',
+        venceFecha: (cuando: string, restan: string) => `Verloopt op ${cuando} (${restan})`,
       },
       tunel: 'Tunnel',
       tuneles: {
@@ -5553,5 +5589,10 @@ export const nlExtra: TextosParciales = {
         'Windows heeft geen stemmen voor deze taal: de standaardstem wordt gebruikt. U kunt stemmen toevoegen via Instellingen › Tijd en taal › Spraak.',
       sinSintesis: 'Deze computer biedt geen spraaksynthese.',
     },
+  },
+  versionesAntiguas: {
+    mostrar: 'Oude versies tonen',
+    aviso:
+      'Ook versies zonder ondersteuning worden getoond: ze krijgen geen beveiligingspatches meer. Gebruik ze alleen om te testen of een project te onderhouden dat ze nodig heeft, nooit voor iets dat openbaar is.',
   },
 };

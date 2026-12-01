@@ -508,7 +508,7 @@ export const idExtra: TextosParciales = {
         'Berbagi di internet harus dikonfirmasi di jendela WolfCore Dev.',
       'compartir.ocupado': 'Sesuatu sedang dibagikan: hentikan dulu pembagiannya.',
       'compartir.ruta_invalida': 'Pilih folder atau berkas yang ada.',
-      'compartir.duracion_invalida': 'Pilih 15 menit, 1 jam, atau 4 jam.',
+      'compartir.duracion_invalida': 'Pilih 15 menit, 1 jam, 24 jam, atau 7 hari.',
       'compartir.proveedor_invalido':
         'Terowongan itu tidak didukung: gunakan Cloudflare atau ngrok.',
       'compartir.raiz_unidad': 'Akar drive tidak dibagikan. Pilih folder di dalamnya.',
@@ -2752,7 +2752,41 @@ export const idExtra: TextosParciales = {
       elegirArchivo: 'Pilih berkas…',
       elegido: 'Terpilih',
       duracion: 'Hentikan berbagi dalam',
-      duraciones: { m15: '15 menit', h1: '1 jam', h4: '4 jam' },
+      duraciones: { m15: '15 menit', h1: '1 jam', h4: '4 jam', h24: '24 jam', d7: '7 hari' },
+      recibir: {
+        activar: 'Terima file alih-alih membagikan',
+        aviso:
+          'Siapa pun yang memiliki tautan dapat mengunggah file ke folder yang Anda pilih, hingga batas yang Anda tetapkan. Yang masuk bisa membawa virus: jangan buka apa pun yang tidak Anda harapkan, terutama yang ditandai dapat dieksekusi.',
+        destino: 'Folder tujuan',
+        elegirDestino: 'Pilih folder tujuan…',
+        topeArchivo: 'Batas per file (MB)',
+        topeTotal: 'Batas total (MB)',
+        topesAyuda:
+          'Saat batas total atau waktu kedaluwarsa tercapai, penerimaan ditutup otomatis. Nama dibersihkan dan tidak ada yang ditimpa: jika sudah ada, ditambahkan (1), (2)…',
+        topeInvalido: 'Batas per file tidak boleh lebih besar dari batas total.',
+        iniciar: 'Terima…',
+        vacioTitulo: 'Tidak sedang menerima file',
+        vacioTexto:
+          'Pilih folder tempat kiriman akan disimpan. Tidak ada yang dibuka sampai Anda mengonfirmasi.',
+        confirmarTitulo: 'Terima file dari internet',
+        confirmarPregunta: 'Buka halaman unggah di internet?',
+        confirmarAviso: (dur: string, total: string) =>
+          `Selama ${dur} sejak tautan siap, siapa pun yang memiliki tautan dapat mengunggah hingga ${total} ke folder ini.`,
+        confirmarBoton: 'Buka halaman unggah',
+        activa: 'Menerima file',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `File: ${archivos} · ${recibido} dari ${total}`,
+        porArchivo: (max: string) => `hingga ${max} per file`,
+        abrirCarpeta: 'Buka folder',
+        recibidos: 'File yang diterima',
+        vacioRecibidos: 'Belum ada yang masuk.',
+        ejecutable: 'Dapat dieksekusi',
+        ejecutableAyuda:
+          'File yang ditandai dapat dieksekusi bisa menjalankan kode saat dibuka: buka hanya jika Anda mengharapkannya dan memercayai pengirimnya.',
+        col: { hora: 'Waktu', nombre: 'Nama', tamano: 'Ukuran' },
+        finTope: 'Batas tercapai: halaman unggah dan terowongan ditutup.',
+        venceFecha: (cuando: string, restan: string) => `Kedaluwarsa pada ${cuando} (${restan})`,
+      },
       tunel: 'Terowongan',
       tuneles: {
         'cloudflare-rapido': 'Cloudflare (cepat, tanpa akun)',
@@ -5400,5 +5434,10 @@ export const idExtra: TextosParciales = {
         'Windows tidak punya suara untuk bahasa ini: suara bawaan akan digunakan. Anda bisa menambah suara di Pengaturan › Waktu & bahasa › Ucapan.',
       sinSintesis: 'Komputer ini tidak menyediakan sintesis suara.',
     },
+  },
+  versionesAntiguas: {
+    mostrar: 'Tampilkan versi lama',
+    aviso:
+      'Versi tanpa dukungan juga ditampilkan: versi ini tidak lagi menerima patch keamanan. Gunakan hanya untuk menguji atau memelihara proyek yang membutuhkannya, jangan pernah pada sesuatu yang terbuka.',
   },
 };

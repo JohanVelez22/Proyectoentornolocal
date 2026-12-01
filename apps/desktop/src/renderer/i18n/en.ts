@@ -636,7 +636,7 @@ export const en: Textos = {
         'Sharing on the internet must be confirmed in the WolfCore Dev window.',
       'compartir.ocupado': 'Something is already shared: stop sharing first.',
       'compartir.ruta_invalida': 'Choose a folder or a file that exists.',
-      'compartir.duracion_invalida': 'Choose 15 minutes, 1 hour or 4 hours.',
+      'compartir.duracion_invalida': 'Choose 15 minutes, 1 hour, 24 hours or 7 days.',
       'compartir.proveedor_invalido': 'That tunnel is not supported: use Cloudflare or ngrok.',
       'compartir.raiz_unidad': 'The root of a drive is not shared. Choose a folder inside it.',
       'compartir.carpeta_usuario':
@@ -6101,7 +6101,41 @@ export const en: Textos = {
       elegirArchivo: 'Choose file…',
       elegido: 'Chosen',
       duracion: 'Stop sharing in',
-      duraciones: { m15: '15 minutes', h1: '1 hour', h4: '4 hours' },
+      duraciones: { m15: '15 minutes', h1: '1 hour', h4: '4 hours', h24: '24 hours', d7: '7 days' },
+      recibir: {
+        activar: 'Receive files instead of sharing',
+        aviso:
+          'Anyone with the link will be able to upload files to the folder you choose, up to the limits you set. What arrives may carry malware: do not open anything you did not expect, especially files marked as executable.',
+        destino: 'Destination folder',
+        elegirDestino: 'Choose destination folder…',
+        topeArchivo: 'Limit per file (MB)',
+        topeTotal: 'Total limit (MB)',
+        topesAyuda:
+          'When the total limit or the expiry time is reached, receiving closes by itself. Names are sanitized and nothing is overwritten: if a name exists, (1), (2)… is added.',
+        topeInvalido: 'The per-file limit cannot be larger than the total.',
+        iniciar: 'Receive…',
+        vacioTitulo: 'Not receiving files',
+        vacioTexto:
+          'Choose the folder where what you are sent will be saved. Nothing opens until you confirm.',
+        confirmarTitulo: 'Receive files from the internet',
+        confirmarPregunta: 'Open an upload page on the internet?',
+        confirmarAviso: (dur: string, total: string) =>
+          `For ${dur} from when the link is ready, anyone with the link will be able to upload up to ${total} to this folder.`,
+        confirmarBoton: 'Open the upload page',
+        activa: 'Receiving files',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `Files: ${archivos} · ${recibido} of ${total}`,
+        porArchivo: (max: string) => `up to ${max} per file`,
+        abrirCarpeta: 'Open folder',
+        recibidos: 'Received files',
+        vacioRecibidos: 'Nothing has arrived yet.',
+        ejecutable: 'Executable',
+        ejecutableAyuda:
+          'Files marked as executable can run code when opened: open them only if you expected them and trust the sender.',
+        col: { hora: 'Time', nombre: 'Name', tamano: 'Size' },
+        finTope: 'The limit was reached: the upload page and the tunnel were closed.',
+        venceFecha: (cuando: string, restan: string) => `Expires on ${cuando} (${restan})`,
+      },
       tunel: 'Tunnel',
       tuneles: {
         'cloudflare-rapido': 'Cloudflare (quick, no account)',
@@ -10508,5 +10542,10 @@ export const en: Textos = {
         'Windows has no voices for this language: the default one will be used. You can add voices in Settings › Time & language › Speech.',
       sinSintesis: 'This computer does not offer speech synthesis.',
     },
+  },
+  versionesAntiguas: {
+    mostrar: 'Show old versions',
+    aviso:
+      'Unsupported versions are shown too: they no longer get security patches. Use them only to test or maintain a project that needs them, never on anything exposed.',
   },
 };

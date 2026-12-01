@@ -3,8 +3,8 @@ import { CloudOffline, Layers, Refresh, TrashOutline } from '@vicons/ionicons5';
 import EstadoVacio from './EstadoVacio.vue';
 import {
   NButton,
-  NCheckbox,
   NAlert,
+  NSwitch,
   NIcon,
   NSkeleton,
   NTag,
@@ -26,6 +26,7 @@ import {
   useVersiones,
   type FilaVersion,
 } from '../stores/versiones';
+import { usePreferencias } from '../stores/preferencias';
 import DialogoActualizar from './DialogoActualizar.vue';
 import DialogoActualizarPhp from './DialogoActualizarPhp.vue';
 import DialogoDesbloquear from './DialogoDesbloquear.vue';
@@ -43,6 +44,9 @@ const emit = defineEmits<{ elegir: [servicio: ServicioVersiones] }>();
 
 const t = textos.versiones;
 const v = useVersiones();
+const preferencias = usePreferencias();
+// La preferencia «Mostrar versiones antiguas» se recuerda entre sesiones (G5a).
+v.todas = preferencias.versionesAntiguas;
 const dialog = useDialog();
 const notification = useNotification();
 const { ejecutar, ocupado } = useAccion();
@@ -106,6 +110,7 @@ function cambiarRama(r: string): void {
 function cambiarTodas(x: boolean): void {
   v.todas = x;
   cargar();
+  void ejecutar('preferencia', () => preferencias.cambiarVersionesAntiguas(x));
 }
 
 const ocupada = computed(() => ocupado('fila') || ocupado('cargar'));
@@ -236,7 +241,15 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
         :aria-label="t.filtroRama"
         @update:value="cambiarRama"
       />
-      <NCheckbox :checked="v.todas" @update:checked="cambiarTodas">{{ t.mostrarTodas }}</NCheckbox>
+      <label class="antiguas">
+        <NSwitch
+          size="small"
+          :value="v.todas"
+          data-testid="versiones-antiguas"
+          @update:value="cambiarTodas"
+        />
+        <span>{{ textos.versionesAntiguas.mostrar }}</span>
+      </label>
       <div class="derecha">
         <NTag
           v-if="origen"
@@ -258,6 +271,14 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
       </div>
     </div>
     <p class="descripcion">{{ t.ayuda[v.tabla?.interruptor ?? 'ninguno'] }}</p>
+    <NAlert
+      v-if="v.todas"
+      type="warning"
+      :show-icon="false"
+      class="aviso-meili"
+      data-testid="versiones-antiguas-aviso"
+      >{{ textos.versionesAntiguas.aviso }}</NAlert
+    >
 
     <div v-if="!v.tabla && ocupado('cargar')" aria-busy="true">
       <NSkeleton v-for="n in 2" :key="n" :height="120" :sharp="false" class="esqueleto" />
@@ -379,6 +400,12 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
   flex-wrap: wrap;
   gap: var(--wc-esp-2);
   margin-bottom: var(--wc-esp-2);
+}
+.antiguas {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  cursor: pointer;
 }
 .servicio {
   width: 170px;

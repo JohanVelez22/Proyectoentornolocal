@@ -644,7 +644,7 @@ export const pt: Textos = {
         'Compartilhar na internet exige confirmação na janela do WolfCore Dev.',
       'compartir.ocupado': 'Já há algo compartilhado: deixe de compartilhar primeiro.',
       'compartir.ruta_invalida': 'Escolha uma pasta ou um arquivo que exista.',
-      'compartir.duracion_invalida': 'Escolha 15 minutos, 1 hora ou 4 horas.',
+      'compartir.duracion_invalida': 'Escolha 15 minutos, 1 hora, 24 horas ou 7 dias.',
       'compartir.proveedor_invalido': 'Esse túnel não é aceito: use Cloudflare ou ngrok.',
       'compartir.raiz_unidad':
         'A raiz de uma unidade não é compartilhada. Escolha uma pasta dentro dela.',
@@ -6151,7 +6151,41 @@ export const pt: Textos = {
       elegirArchivo: 'Escolher arquivo…',
       elegido: 'Escolhido',
       duracion: 'Deixar de compartilhar em',
-      duraciones: { m15: '15 minutos', h1: '1 hora', h4: '4 horas' },
+      duraciones: { m15: '15 minutos', h1: '1 hora', h4: '4 horas', h24: '24 horas', d7: '7 dias' },
+      recibir: {
+        activar: 'Receber arquivos em vez de compartilhar',
+        aviso:
+          'Quem tiver o link poderá enviar arquivos para a pasta que escolher, até os limites que definir. O que chegar pode trazer vírus: não abra nada que não esperava, principalmente o que estiver marcado como executável.',
+        destino: 'Pasta de destino',
+        elegirDestino: 'Escolher pasta de destino…',
+        topeArchivo: 'Limite por arquivo (MB)',
+        topeTotal: 'Limite total (MB)',
+        topesAyuda:
+          'Ao atingir o limite total, ou a hora de expiração, o recebimento se fecha sozinho. Os nomes são saneados e nada é sobrescrito: se já existir, adiciona-se (1), (2)…',
+        topeInvalido: 'O limite por arquivo não pode ser maior que o total.',
+        iniciar: 'Receber…',
+        vacioTitulo: 'Não está recebendo arquivos',
+        vacioTexto:
+          'Escolha a pasta onde será salvo o que lhe enviarem. Nada é aberto até que confirme.',
+        confirmarTitulo: 'Receber arquivos da internet',
+        confirmarPregunta: 'Abrir uma página de envio na internet?',
+        confirmarAviso: (dur: string, total: string) =>
+          `Durante ${dur} a partir do momento em que o link estiver pronto, qualquer pessoa com o link poderá enviar até ${total} para esta pasta.`,
+        confirmarBoton: 'Abrir a página de envio',
+        activa: 'Recebendo arquivos',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `Arquivos: ${archivos} · ${recibido} de ${total}`,
+        porArchivo: (max: string) => `até ${max} por arquivo`,
+        abrirCarpeta: 'Abrir pasta',
+        recibidos: 'Arquivos recebidos',
+        vacioRecibidos: 'Ainda não chegou nada.',
+        ejecutable: 'Executável',
+        ejecutableAyuda:
+          'Os marcados como executáveis podem executar código ao serem abertos: abra-os só se os esperava e confia em quem os enviou.',
+        col: { hora: 'Hora', nombre: 'Nome', tamano: 'Tamanho' },
+        finTope: 'O limite foi atingido: a página de envio e o túnel foram fechados.',
+        venceFecha: (cuando: string, restan: string) => `Expira em ${cuando} (${restan})`,
+      },
       tunel: 'Túnel',
       tuneles: {
         'cloudflare-rapido': 'Cloudflare (rápido, sem conta)',
@@ -10558,5 +10592,10 @@ export const pt: Textos = {
         'O Windows não tem vozes para este idioma: será usada a padrão. Você pode adicionar vozes em Configurações › Hora e idioma › Fala.',
       sinSintesis: 'Este computador não oferece síntese de voz.',
     },
+  },
+  versionesAntiguas: {
+    mostrar: 'Mostrar versões antigas',
+    aviso:
+      'As versões sem suporte também são exibidas: elas não recebem mais correções de segurança. Use-as só para testar ou manter um projeto que precise delas, nunca em algo exposto.',
   },
 };

@@ -643,7 +643,7 @@ export const es = {
         'Compartir en internet exige confirmarlo en la ventana de WolfCore Dev.',
       'compartir.ocupado': 'Ya hay algo compartido: deje de compartir primero.',
       'compartir.ruta_invalida': 'Elija una carpeta o un archivo que exista.',
-      'compartir.duracion_invalida': 'Elija 15 minutos, 1 hora o 4 horas.',
+      'compartir.duracion_invalida': 'Elija 15 minutos, 1 hora, 24 horas o 7 días.',
       'compartir.proveedor_invalido': 'Ese túnel no se admite: use Cloudflare o ngrok.',
       'compartir.raiz_unidad': 'La raíz de una unidad no se comparte. Elija una carpeta de dentro.',
       'compartir.carpeta_usuario':
@@ -6148,7 +6148,41 @@ export const es = {
       elegirArchivo: 'Elegir archivo…',
       elegido: 'Elegido',
       duracion: 'Dejar de compartir en',
-      duraciones: { m15: '15 minutos', h1: '1 hora', h4: '4 horas' },
+      duraciones: { m15: '15 minutos', h1: '1 hora', h4: '4 horas', h24: '24 horas', d7: '7 días' },
+      recibir: {
+        activar: 'Recibir archivos en vez de compartir',
+        aviso:
+          'Quien tenga el enlace podrá subir archivos a la carpeta que elija, hasta los topes que fije. Lo que llegue puede traer virus: no abra nada que no esperaba, y menos lo marcado como ejecutable.',
+        destino: 'Carpeta de destino',
+        elegirDestino: 'Elegir carpeta de destino…',
+        topeArchivo: 'Tope por archivo (MB)',
+        topeTotal: 'Tope total (MB)',
+        topesAyuda:
+          'Al llegar al tope total, o a la hora de vencimiento, la recepción se cierra sola. Los nombres se sanean y nada se sobrescribe: si ya existe, se añade (1), (2)…',
+        topeInvalido: 'El tope por archivo no puede ser mayor que el total.',
+        iniciar: 'Recibir…',
+        vacioTitulo: 'No está recibiendo archivos',
+        vacioTexto:
+          'Elija la carpeta donde se guardará lo que le envíen. Nada se abre hasta que lo confirme.',
+        confirmarTitulo: 'Recibir archivos desde internet',
+        confirmarPregunta: '¿Abrir una página de subida en internet?',
+        confirmarAviso: (dur: string, total: string) =>
+          `Durante ${dur} desde que el enlace esté listo, cualquiera que tenga el enlace podrá subir hasta ${total} a esta carpeta.`,
+        confirmarBoton: 'Abrir la página de subida',
+        activa: 'Recibiendo archivos',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `Archivos: ${archivos} · ${recibido} de ${total}`,
+        porArchivo: (max: string) => `hasta ${max} por archivo`,
+        abrirCarpeta: 'Abrir carpeta',
+        recibidos: 'Archivos recibidos',
+        vacioRecibidos: 'Aún no ha llegado nada.',
+        ejecutable: 'Ejecutable',
+        ejecutableAyuda:
+          'Los marcados como ejecutables pueden ejecutar código al abrirlos: ábralos solo si los esperaba y confía en quien los envió.',
+        col: { hora: 'Hora', nombre: 'Nombre', tamano: 'Tamaño' },
+        finTope: 'Se llegó al tope: se cerraron la página de subida y el túnel.',
+        venceFecha: (cuando: string, restan: string) => `Vence el ${cuando} (${restan})`,
+      },
       tunel: 'Túnel',
       tuneles: {
         'cloudflare-rapido': 'Cloudflare (rápido, sin cuenta)',
@@ -10564,6 +10598,11 @@ export const es = {
         'Windows no tiene voces para este idioma: se usará la predeterminada. Puede añadir voces en Configuración › Hora e idioma › Voz.',
       sinSintesis: 'Este equipo no ofrece síntesis de voz.',
     },
+  },
+  versionesAntiguas: {
+    mostrar: 'Mostrar versiones antiguas',
+    aviso:
+      'Se muestran también las versiones sin soporte: ya no reciben parches de seguridad. Úselas solo para probar o mantener un proyecto que las necesite, nunca en algo expuesto.',
   },
 };
 
