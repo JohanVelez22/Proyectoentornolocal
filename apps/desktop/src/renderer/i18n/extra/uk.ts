@@ -4719,4 +4719,88 @@ export const ukExtra: TextosParciales = {
     exportado: 'Файл CSV збережено',
     errorLeer: 'Не вдалося прочитати історію використання ШІ',
   },
+  contenedores: {
+    compose: {
+      explicacion:
+        'Docker Compose запускає одразу кілька контейнерів за файлом compose.yaml або docker-compose.yml у теці проєкту. «Вимкнути» зупиняє й видаляє ці контейнери, але ніколи не видаляє томи (їхні дані).',
+      vacioTitulo: 'Жоден проєкт не використовує Compose',
+      vacioTexto:
+        "Тут з'являються проєкти WolfCore Dev, у теці яких є файл compose.yaml або docker-compose.yml.",
+      servicios: 'Сервіси',
+      estadoCorriendo: 'Працює',
+      estadoDetenido: 'Зупинено',
+      estadoSinCrear: 'Не створено',
+      resumen: (en: number, total: number) => `Працює ${en} із ${total}`,
+      levantar: 'Підняти',
+      bajar: 'Вимкнути',
+      registros: 'Журнали',
+      archivo: (a: string) => `Файл: ${a}`,
+      sinCompose: (m: string) =>
+        `Для ${m} недоступний Compose. Встановіть плагін Compose для рушія (у Docker Desktop він уже є).`,
+      errorArchivo: 'Compose не зміг прочитати файл:',
+      confirmarLevantarTitulo: 'Підняти проєкт?',
+      confirmarLevantar: (n: string, a: string) =>
+        `Буде виконано «docker compose up -d» з файлом ${a} проєкту «${n}». Буде зроблено все, що вказано в цьому файлі: можливе завантаження образів з Інтернету та створення контейнерів. Перевірте файл, якщо писали його не ви.`,
+      confirmarBajarTitulo: 'Вимкнути проєкт?',
+      confirmarBajar: (n: string) =>
+        `Контейнери проєкту «${n}» буде зупинено й видалено («docker compose down»). Томи й образи не видаляються: дані зберігаються.`,
+      avisoSocket:
+        'Файл підключає сокет Docker або Podman: цей контейнер зможе керувати всіма іншими.',
+      avisoPrivilegiado:
+        "Файл вимагає привілейований контейнер (privileged): він матиме майже такі самі права, як ваш комп'ютер.",
+      avisoRedHost:
+        "Файл використовує мережу вашого комп'ютера (network_mode: host): контейнер не ізольований від мережі.",
+      avisoPidHost:
+        "Файл ділить процеси вашого комп'ютера (pid: host): контейнер бачить інші процеси.",
+      hechoLevantar: (n: string) => `Проєкт «${n}» піднято.`,
+      hechoBajar: (n: string) => `Проєкт «${n}» вимкнено.`,
+    },
+    volumenes: {
+      aviso:
+        'Томи зберігають дані контейнерів (наприклад, базу даних). Тут їх лише перелічено: WolfCore Dev ніколи їх не видаляє, щоб ви не втратили дані випадково.',
+      vacio: 'Томів немає.',
+      columnaNombre: 'Назва',
+      columnaDriver: 'Драйвер',
+    },
+    imagenes: {
+      vacioTitulo: 'Образів немає',
+      vacioTexto:
+        "Образи — це шаблони, з яких створюються контейнери. Вони з'являться тут, коли Docker або Podman завантажить чи збере образ.",
+      columnaNombre: 'Назва',
+      columnaEtiqueta: 'Тег',
+      columnaTamano: 'Розмір',
+      columnaEstado: 'Використання',
+      enUso: 'Використовується',
+      sinUso: 'Не використовується',
+      sinNombre: '(без назви)',
+      quitar: 'Видалити',
+      quitarEnUso: 'Її використовує контейнер: видалити не можна',
+      confirmarTitulo: 'Видалити образ?',
+      confirmar: (n: string) =>
+        `Образ «${n}» буде видалено з цього комп'ютера. Якщо він знову знадобиться, його доведеться завантажити заново. Контейнери й томи не зачіпаються.`,
+      hecho: (n: string) => `Образ «${n}» видалено.`,
+    },
+    queSon:
+      "Контейнер — це запакована програма, що працює ізольовано на вашому комп'ютері (база даних, тестовий сервер…). Для них потрібен Docker або Podman.",
+    pestanaContenedores: 'Контейнери',
+    pestanaImagenes: 'Образи',
+    pestanaVolumenes: 'Томи',
+    pestanaCompose: 'Compose',
+    abrir: 'Відкрити',
+    abrirEn: (u: string) => `Відкрити ${u} у браузері`,
+    columnaUso: "ЦП і пам'ять",
+    usoCelda: (cpu: string, mem: string) => `ЦП ${cpu} · ${mem}`,
+    borrar: 'Видалити',
+    borrarSoloDetenido: 'Видалити можна лише зупинений контейнер',
+    confirmarBorrarTitulo: 'Видалити контейнер?',
+    confirmarBorrar: (n: string) =>
+      `Контейнер «${n}» буде видалено. Томи (збережені дані) не зачіпаються. Це не можна скасувати.`,
+    hechoBorrado: (n: string) => `«${n}» видалено.`,
+    registroPausar: 'Пауза',
+    registroSeguir: 'Стежити',
+    registroCopiar: 'Копіювати',
+    registroCopiado: 'Журнал скопійовано.',
+    registroPausado: (n: number) => `Пауза: нових рядків очікує — ${n}.`,
+    registroTope: (n: number) => `Показується щонайбільше останні ${n} рядків.`,
+  },
 };

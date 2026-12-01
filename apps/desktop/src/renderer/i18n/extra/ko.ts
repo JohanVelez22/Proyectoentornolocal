@@ -4567,4 +4567,88 @@ export const koExtra: TextosParciales = {
     exportado: 'CSV 파일을 저장했습니다',
     errorLeer: 'AI 사용 기록을 읽을 수 없습니다',
   },
+  contenedores: {
+    compose: {
+      explicacion:
+        'Docker Compose는 프로젝트 폴더의 compose.yaml 또는 docker-compose.yml 파일로 여러 컨테이너를 한 번에 실행합니다. “내리기”는 해당 컨테이너를 중지하고 제거하지만 볼륨(데이터)은 절대 삭제하지 않습니다.',
+      vacioTitulo: 'Compose를 사용하는 프로젝트가 없습니다',
+      vacioTexto:
+        '폴더에 compose.yaml 또는 docker-compose.yml 파일이 있는 WolfCore Dev 프로젝트가 여기에 나타납니다.',
+      servicios: '서비스',
+      estadoCorriendo: '실행 중',
+      estadoDetenido: '중지됨',
+      estadoSinCrear: '만들어지지 않음',
+      resumen: (en: number, total: number) => `${total}개 중 ${en}개 실행 중`,
+      levantar: '올리기',
+      bajar: '내리기',
+      registros: '로그',
+      archivo: (a: string) => `파일: ${a}`,
+      sinCompose: (m: string) =>
+        `${m}에서 Compose를 사용할 수 없습니다. 엔진의 Compose 플러그인을 설치하세요(Docker Desktop에는 이미 포함되어 있습니다).`,
+      errorArchivo: 'Compose가 파일을 읽지 못했습니다:',
+      confirmarLevantarTitulo: '프로젝트를 올릴까요?',
+      confirmarLevantar: (n: string, a: string) =>
+        `프로젝트 “${n}”의 파일 ${a}(으)로 “docker compose up -d”를 실행합니다. 해당 파일에 적힌 대로 동작하며, 인터넷에서 이미지를 내려받고 컨테이너를 만들 수 있습니다. 직접 작성한 파일이 아니라면 내용을 확인하세요.`,
+      confirmarBajarTitulo: '프로젝트를 내릴까요?',
+      confirmarBajar: (n: string) =>
+        `프로젝트 “${n}”의 컨테이너를 중지하고 제거합니다(“docker compose down”). 볼륨과 이미지는 삭제되지 않으며 데이터는 보존됩니다.`,
+      avisoSocket:
+        '이 파일은 Docker 또는 Podman 소켓을 마운트합니다. 해당 컨테이너가 다른 모든 컨테이너를 제어할 수 있습니다.',
+      avisoPrivilegiado:
+        '이 파일은 특권 컨테이너(privileged)를 요구합니다. 컴퓨터와 거의 같은 권한을 갖게 됩니다.',
+      avisoRedHost:
+        '이 파일은 컴퓨터의 네트워크를 사용합니다(network_mode: host). 컨테이너가 네트워크에서 격리되지 않습니다.',
+      avisoPidHost:
+        '이 파일은 컴퓨터의 프로세스를 공유합니다(pid: host). 컨테이너가 다른 프로세스를 볼 수 있습니다.',
+      hechoLevantar: (n: string) => `프로젝트 “${n}”을(를) 올렸습니다.`,
+      hechoBajar: (n: string) => `프로젝트 “${n}”을(를) 내렸습니다.`,
+    },
+    volumenes: {
+      aviso:
+        '볼륨은 컨테이너의 데이터(예: 데이터베이스)를 보관합니다. 여기서는 목록만 보여 주며, 실수로 데이터를 잃지 않도록 WolfCore Dev는 볼륨을 삭제하지 않습니다.',
+      vacio: '볼륨이 없습니다.',
+      columnaNombre: '이름',
+      columnaDriver: '드라이버',
+    },
+    imagenes: {
+      vacioTitulo: '이미지가 없습니다',
+      vacioTexto:
+        '이미지는 컨테이너를 만드는 템플릿입니다. Docker나 Podman이 이미지를 내려받거나 빌드하면 여기에 나타납니다.',
+      columnaNombre: '이름',
+      columnaEtiqueta: '태그',
+      columnaTamano: '크기',
+      columnaEstado: '사용 여부',
+      enUso: '사용 중',
+      sinUso: '미사용',
+      sinNombre: '(이름 없음)',
+      quitar: '제거',
+      quitarEnUso: '컨테이너가 사용 중이어서 제거할 수 없습니다',
+      confirmarTitulo: '이미지를 제거할까요?',
+      confirmar: (n: string) =>
+        `이 컴퓨터에서 이미지 “${n}”을(를) 제거합니다. 다시 필요하면 다시 내려받아야 합니다. 컨테이너와 볼륨은 건드리지 않습니다.`,
+      hecho: (n: string) => `이미지 “${n}”을(를) 제거했습니다.`,
+    },
+    queSon:
+      '컨테이너는 컴퓨터에서 격리되어 실행되는 패키지된 애플리케이션입니다(데이터베이스, 테스트 서버 등). 사용하려면 Docker 또는 Podman이 필요합니다.',
+    pestanaContenedores: '컨테이너',
+    pestanaImagenes: '이미지',
+    pestanaVolumenes: '볼륨',
+    pestanaCompose: 'Compose',
+    abrir: '열기',
+    abrirEn: (u: string) => `브라우저에서 ${u} 열기`,
+    columnaUso: 'CPU 및 메모리',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: '삭제',
+    borrarSoloDetenido: '중지된 컨테이너만 삭제할 수 있습니다',
+    confirmarBorrarTitulo: '컨테이너를 삭제할까요?',
+    confirmarBorrar: (n: string) =>
+      `컨테이너 “${n}”을(를) 삭제합니다. 볼륨(저장된 데이터)은 건드리지 않습니다. 되돌릴 수 없습니다.`,
+    hechoBorrado: (n: string) => `“${n}”을(를) 삭제했습니다.`,
+    registroPausar: '일시정지',
+    registroSeguir: '따라가기',
+    registroCopiar: '복사',
+    registroCopiado: '로그를 복사했습니다.',
+    registroPausado: (n: number) => `일시정지됨: 새 줄 ${n}개가 대기 중입니다.`,
+    registroTope: (n: number) => `최근 ${n}줄까지만 표시합니다.`,
+  },
 };

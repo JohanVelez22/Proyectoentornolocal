@@ -4084,7 +4084,7 @@ export const ja: TextosParciales = {
   },
   contenedores: {
     descripcion:
-      'このPC上の Docker または Podman コンテナを表示・操作します。WolfCore Dev はコンテナ・イメージ・ボリュームの作成・削除・取得を行いません。',
+      'このコンピューターの Docker または Podman のコンテナー、イメージ、Compose を使うプロジェクトを確認・操作できます。WolfCore Dev が単独のコンテナーを作ったりボリュームを削除したりすることはなく、Docker や Podman を勝手にインストールすることもありません。',
     motor: 'エンジン',
     refrescar: '更新',
     detectando: 'Docker と Podman を検出中…',

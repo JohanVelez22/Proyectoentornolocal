@@ -7280,8 +7280,90 @@ export const es = {
     sinTraza: 'Sin traza.',
   },
   contenedores: {
+    compose: {
+      explicacion:
+        'Docker Compose levanta varios contenedores a la vez a partir del archivo compose.yaml o docker-compose.yml de la carpeta de un proyecto. «Bajar» detiene y quita esos contenedores, pero nunca borra los volúmenes (sus datos).',
+      vacioTitulo: 'Ningún proyecto usa Compose',
+      vacioTexto:
+        'Aquí aparecen los proyectos de WolfCore Dev que tengan un archivo compose.yaml o docker-compose.yml en su carpeta.',
+      servicios: 'Servicios',
+      estadoCorriendo: 'En marcha',
+      estadoDetenido: 'Detenido',
+      estadoSinCrear: 'Sin crear',
+      resumen: (en: number, total: number) => `${en} de ${total} en marcha`,
+      levantar: 'Levantar',
+      bajar: 'Bajar',
+      registros: 'Registros',
+      archivo: (a: string) => `Archivo: ${a}`,
+      sinCompose: (m: string) =>
+        `${m} no tiene Compose disponible. Instale el complemento de Compose del motor (Docker Desktop ya lo incluye).`,
+      errorArchivo: 'Compose no pudo leer el archivo:',
+      confirmarLevantarTitulo: '¿Levantar el proyecto?',
+      confirmarLevantar: (n: string, a: string) =>
+        `Se ejecutará «docker compose up -d» con el archivo ${a} del proyecto «${n}». Hará lo que ese archivo indique: puede descargar imágenes de Internet y crear contenedores. Revise el archivo si no lo escribió usted.`,
+      confirmarBajarTitulo: '¿Bajar el proyecto?',
+      confirmarBajar: (n: string) =>
+        `Se detendrán y quitarán los contenedores del proyecto «${n}» («docker compose down»). Los volúmenes y las imágenes no se borran: los datos se conservan.`,
+      avisoSocket:
+        'El archivo monta el socket de Docker o Podman: ese contenedor podrá controlar todos los demás.',
+      avisoPrivilegiado:
+        'El archivo pide un contenedor privilegiado (privileged): tendrá casi los mismos permisos que su equipo.',
+      avisoRedHost:
+        'El archivo usa la red de su equipo (network_mode: host): el contenedor no queda aislado de la red.',
+      avisoPidHost:
+        'El archivo comparte los procesos de su equipo (pid: host): el contenedor puede ver los demás procesos.',
+      hechoLevantar: (n: string) => `Proyecto «${n}» levantado.`,
+      hechoBajar: (n: string) => `Proyecto «${n}» bajado.`,
+    },
+    volumenes: {
+      aviso:
+        'Los volúmenes guardan los datos de los contenedores (por ejemplo, una base de datos). Aquí solo se listan: WolfCore Dev no los borra, para que no pierda datos sin querer.',
+      vacio: 'No hay volúmenes.',
+      columnaNombre: 'Nombre',
+      columnaDriver: 'Controlador',
+    },
+    imagenes: {
+      vacioTitulo: 'No hay imágenes',
+      vacioTexto:
+        'Las imágenes son las plantillas de las que nacen los contenedores. Aparecen aquí cuando Docker o Podman descargan o construyen una.',
+      columnaNombre: 'Nombre',
+      columnaEtiqueta: 'Etiqueta',
+      columnaTamano: 'Tamaño',
+      columnaEstado: 'Uso',
+      enUso: 'En uso',
+      sinUso: 'Sin uso',
+      sinNombre: '(sin nombre)',
+      quitar: 'Quitar',
+      quitarEnUso: 'Un contenedor la usa: no se puede quitar',
+      confirmarTitulo: '¿Quitar la imagen?',
+      confirmar: (n: string) =>
+        `Se quitará la imagen «${n}» de este equipo. Si la necesita de nuevo, habrá que descargarla otra vez. Los contenedores y volúmenes no se tocan.`,
+      hecho: (n: string) => `Imagen «${n}» quitada.`,
+    },
+    queSon:
+      'Un contenedor es una aplicación empaquetada que corre aislada en su equipo (una base de datos, un servidor de pruebas…). Para usarlos hace falta Docker o Podman.',
+    pestanaContenedores: 'Contenedores',
+    pestanaImagenes: 'Imágenes',
+    pestanaVolumenes: 'Volúmenes',
+    pestanaCompose: 'Compose',
+    abrir: 'Abrir',
+    abrirEn: (u: string) => `Abrir ${u} en el navegador`,
+    columnaUso: 'CPU y memoria',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: 'Borrar',
+    borrarSoloDetenido: 'Solo se puede borrar un contenedor detenido',
+    confirmarBorrarTitulo: '¿Borrar el contenedor?',
+    confirmarBorrar: (n: string) =>
+      `Se borrará el contenedor «${n}». Los volúmenes (los datos guardados) no se tocan. No se puede deshacer.`,
+    hechoBorrado: (n: string) => `«${n}» borrado.`,
+    registroPausar: 'Pausar',
+    registroSeguir: 'Seguir',
+    registroCopiar: 'Copiar',
+    registroCopiado: 'Registro copiado.',
+    registroPausado: (n: number) => `En pausa: ${n} líneas nuevas esperan.`,
+    registroTope: (n: number) => `Se muestran como mucho las últimas ${n} líneas.`,
     descripcion:
-      'Vea y controle los contenedores de Docker o Podman de este equipo. WolfCore Dev no crea, borra ni descarga contenedores, imágenes ni volúmenes.',
+      'Vea y controle los contenedores de Docker o Podman de este equipo, sus imágenes y los proyectos con Compose. WolfCore Dev no crea contenedores sueltos ni borra volúmenes, y nunca instala Docker o Podman por su cuenta.',
     motor: 'Motor',
     refrescar: 'Refrescar',
     detectando: 'Buscando Docker y Podman…',

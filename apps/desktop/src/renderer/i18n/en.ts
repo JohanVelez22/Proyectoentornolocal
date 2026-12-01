@@ -7239,8 +7239,90 @@ export const en: Textos = {
     sinTraza: 'No trace.',
   },
   contenedores: {
+    compose: {
+      explicacion:
+        "Docker Compose starts several containers at once from the compose.yaml or docker-compose.yml file in a project's folder. “Down” stops and removes those containers, but it never deletes the volumes (their data).",
+      vacioTitulo: 'No project uses Compose',
+      vacioTexto:
+        'Projects from WolfCore Dev that have a compose.yaml or docker-compose.yml file in their folder appear here.',
+      servicios: 'Services',
+      estadoCorriendo: 'Running',
+      estadoDetenido: 'Stopped',
+      estadoSinCrear: 'Not created',
+      resumen: (en: number, total: number) => `${en} of ${total} running`,
+      levantar: 'Start up',
+      bajar: 'Take down',
+      registros: 'Logs',
+      archivo: (a: string) => `File: ${a}`,
+      sinCompose: (m: string) =>
+        `${m} has no Compose available. Install the engine's Compose plugin (Docker Desktop already includes it).`,
+      errorArchivo: 'Compose could not read the file:',
+      confirmarLevantarTitulo: 'Start the project?',
+      confirmarLevantar: (n: string, a: string) =>
+        `“docker compose up -d” will run with the file ${a} of the project “${n}”. It will do whatever that file says: it may download images from the Internet and create containers. Review the file if you did not write it.`,
+      confirmarBajarTitulo: 'Take the project down?',
+      confirmarBajar: (n: string) =>
+        `The containers of the project “${n}” will be stopped and removed (“docker compose down”). Volumes and images are not deleted: the data is kept.`,
+      avisoSocket:
+        'The file mounts the Docker or Podman socket: that container will be able to control all the others.',
+      avisoPrivilegiado:
+        'The file asks for a privileged container: it will have almost the same permissions as your computer.',
+      avisoRedHost:
+        "The file uses your computer's network (network_mode: host): the container is not isolated from the network.",
+      avisoPidHost:
+        "The file shares your computer's processes (pid: host): the container can see the other processes.",
+      hechoLevantar: (n: string) => `Project “${n}” started.`,
+      hechoBajar: (n: string) => `Project “${n}” taken down.`,
+    },
+    volumenes: {
+      aviso:
+        "Volumes keep the containers' data (for example, a database). They are only listed here: WolfCore Dev never deletes them, so you cannot lose data by accident.",
+      vacio: 'No volumes.',
+      columnaNombre: 'Name',
+      columnaDriver: 'Driver',
+    },
+    imagenes: {
+      vacioTitulo: 'No images',
+      vacioTexto:
+        'Images are the templates containers are created from. They appear here when Docker or Podman downloads or builds one.',
+      columnaNombre: 'Name',
+      columnaEtiqueta: 'Tag',
+      columnaTamano: 'Size',
+      columnaEstado: 'Usage',
+      enUso: 'In use',
+      sinUso: 'Unused',
+      sinNombre: '(no name)',
+      quitar: 'Remove',
+      quitarEnUso: 'A container uses it: it cannot be removed',
+      confirmarTitulo: 'Remove the image?',
+      confirmar: (n: string) =>
+        `The image “${n}” will be removed from this computer. If you need it again, it will have to be downloaded again. Containers and volumes are not touched.`,
+      hecho: (n: string) => `Image “${n}” removed.`,
+    },
+    queSon:
+      'A container is a packaged application that runs isolated on your computer (a database, a test server…). To use them you need Docker or Podman.',
+    pestanaContenedores: 'Containers',
+    pestanaImagenes: 'Images',
+    pestanaVolumenes: 'Volumes',
+    pestanaCompose: 'Compose',
+    abrir: 'Open',
+    abrirEn: (u: string) => `Open ${u} in the browser`,
+    columnaUso: 'CPU and memory',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: 'Delete',
+    borrarSoloDetenido: 'Only a stopped container can be deleted',
+    confirmarBorrarTitulo: 'Delete the container?',
+    confirmarBorrar: (n: string) =>
+      `The container “${n}” will be deleted. Volumes (the saved data) are not touched. This cannot be undone.`,
+    hechoBorrado: (n: string) => `“${n}” deleted.`,
+    registroPausar: 'Pause',
+    registroSeguir: 'Follow',
+    registroCopiar: 'Copy',
+    registroCopiado: 'Log copied.',
+    registroPausado: (n: number) => `Paused: ${n} new lines waiting.`,
+    registroTope: (n: number) => `At most the last ${n} lines are shown.`,
     descripcion:
-      'View and control the Docker or Podman containers on this computer. WolfCore Dev never creates, removes or pulls containers, images or volumes.',
+      "See and control this computer's Docker or Podman containers, their images and the projects that use Compose. WolfCore Dev does not create loose containers or delete volumes, and never installs Docker or Podman on its own.",
     motor: 'Engine',
     refrescar: 'Refresh',
     detectando: 'Looking for Docker and Podman…',

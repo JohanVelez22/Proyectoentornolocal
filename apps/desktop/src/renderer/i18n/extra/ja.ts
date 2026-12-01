@@ -4671,4 +4671,88 @@ export const jaExtra: TextosParciales = {
     exportado: 'CSV ファイルを保存しました',
     errorLeer: 'AI の使用履歴を読み込めませんでした',
   },
+  contenedores: {
+    compose: {
+      explicacion:
+        'Docker Compose は、プロジェクトのフォルダーにある compose.yaml または docker-compose.yml をもとに、複数のコンテナーをまとめて起動します。「停止して削除」はそれらのコンテナーを停止して削除しますが、ボリューム（データ）は決して削除しません。',
+      vacioTitulo: 'Compose を使うプロジェクトはありません',
+      vacioTexto:
+        'フォルダーに compose.yaml または docker-compose.yml がある WolfCore Dev のプロジェクトがここに表示されます。',
+      servicios: 'サービス',
+      estadoCorriendo: '実行中',
+      estadoDetenido: '停止中',
+      estadoSinCrear: '未作成',
+      resumen: (en: number, total: number) => `${total} 個中 ${en} 個が実行中`,
+      levantar: '起動',
+      bajar: '停止して削除',
+      registros: 'ログ',
+      archivo: (a: string) => `ファイル: ${a}`,
+      sinCompose: (m: string) =>
+        `${m} では Compose を利用できません。エンジンの Compose プラグインをインストールしてください（Docker Desktop には含まれています）。`,
+      errorArchivo: 'Compose がファイルを読み取れませんでした:',
+      confirmarLevantarTitulo: 'プロジェクトを起動しますか？',
+      confirmarLevantar: (n: string, a: string) =>
+        `プロジェクト「${n}」のファイル ${a} で「docker compose up -d」を実行します。ファイルの記述どおりに動作し、インターネットからイメージをダウンロードしたりコンテナーを作成したりすることがあります。ご自身で書いたファイルでない場合は内容を確認してください。`,
+      confirmarBajarTitulo: 'プロジェクトを停止して削除しますか？',
+      confirmarBajar: (n: string) =>
+        `プロジェクト「${n}」のコンテナーを停止して削除します（「docker compose down」）。ボリュームとイメージは削除されず、データは保持されます。`,
+      avisoSocket:
+        'このファイルは Docker または Podman のソケットをマウントします。そのコンテナーは他のすべてのコンテナーを操作できます。',
+      avisoPrivilegiado:
+        'このファイルは特権コンテナー（privileged）を要求しています。お使いのコンピューターとほぼ同じ権限を持ちます。',
+      avisoRedHost:
+        'このファイルはコンピューターのネットワークを使います（network_mode: host）。コンテナーはネットワークから隔離されません。',
+      avisoPidHost:
+        'このファイルはコンピューターのプロセスを共有します（pid: host）。コンテナーから他のプロセスが見えます。',
+      hechoLevantar: (n: string) => `プロジェクト「${n}」を起動しました。`,
+      hechoBajar: (n: string) => `プロジェクト「${n}」を停止して削除しました。`,
+    },
+    volumenes: {
+      aviso:
+        'ボリュームはコンテナーのデータ（たとえばデータベース）を保存します。ここでは一覧表示のみで、WolfCore Dev がボリュームを削除することはありません。誤ってデータを失う心配はありません。',
+      vacio: 'ボリュームはありません。',
+      columnaNombre: '名前',
+      columnaDriver: 'ドライバー',
+    },
+    imagenes: {
+      vacioTitulo: 'イメージはありません',
+      vacioTexto:
+        'イメージはコンテナーの元になるひな形です。Docker または Podman がダウンロードまたはビルドすると、ここに表示されます。',
+      columnaNombre: '名前',
+      columnaEtiqueta: 'タグ',
+      columnaTamano: 'サイズ',
+      columnaEstado: '使用状況',
+      enUso: '使用中',
+      sinUso: '未使用',
+      sinNombre: '（名前なし）',
+      quitar: '削除',
+      quitarEnUso: 'コンテナーが使用中のため削除できません',
+      confirmarTitulo: 'イメージを削除しますか？',
+      confirmar: (n: string) =>
+        `このコンピューターからイメージ「${n}」を削除します。再び必要になったら、もう一度ダウンロードする必要があります。コンテナーとボリュームには触れません。`,
+      hecho: (n: string) => `イメージ「${n}」を削除しました。`,
+    },
+    queSon:
+      'コンテナーは、パソコン上で隔離されて動くパッケージ化されたアプリです（データベースやテスト用サーバーなど）。利用するには Docker または Podman が必要です。',
+    pestanaContenedores: 'コンテナー',
+    pestanaImagenes: 'イメージ',
+    pestanaVolumenes: 'ボリューム',
+    pestanaCompose: 'Compose',
+    abrir: '開く',
+    abrirEn: (u: string) => `${u} をブラウザーで開く`,
+    columnaUso: 'CPU とメモリ',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: '削除',
+    borrarSoloDetenido: '削除できるのは停止中のコンテナーだけです',
+    confirmarBorrarTitulo: 'コンテナーを削除しますか？',
+    confirmarBorrar: (n: string) =>
+      `コンテナー「${n}」を削除します。ボリューム（保存されたデータ）には触れません。元に戻せません。`,
+    hechoBorrado: (n: string) => `「${n}」を削除しました。`,
+    registroPausar: '一時停止',
+    registroSeguir: '追従',
+    registroCopiar: 'コピー',
+    registroCopiado: 'ログをコピーしました。',
+    registroPausado: (n: number) => `一時停止中：新しい ${n} 行が待機しています。`,
+    registroTope: (n: number) => `表示するのは最新の ${n} 行までです。`,
+  },
 };

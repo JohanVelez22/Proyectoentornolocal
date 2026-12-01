@@ -4185,7 +4185,7 @@ export const pl: TextosParciales = {
   },
   contenedores: {
     descripcion:
-      'Podgląd i sterowanie kontenerami Docker lub Podman na tym komputerze. WolfCore Dev nie tworzy, nie usuwa ani nie pobiera kontenerów, obrazów ani wolumenów.',
+      'Przeglądaj i kontroluj kontenery Docker lub Podman na tym komputerze, ich obrazy oraz projekty z Compose. WolfCore Dev nie tworzy pojedynczych kontenerów ani nie usuwa woluminów i nigdy sam nie instaluje Dockera ani Podmana.',
     motor: 'Silnik',
     refrescar: 'Odśwież',
     detectando: 'Wyszukiwanie Docker i Podman…',

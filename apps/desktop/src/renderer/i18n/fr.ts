@@ -7468,8 +7468,90 @@ export const fr: Textos = {
     sinTraza: 'Pas de trace.',
   },
   contenedores: {
+    compose: {
+      explicacion:
+        "Docker Compose démarre plusieurs conteneurs à la fois à partir du fichier compose.yaml ou docker-compose.yml du dossier d'un projet. « Arrêter » stoppe et retire ces conteneurs, mais ne supprime jamais les volumes (leurs données).",
+      vacioTitulo: "Aucun projet n'utilise Compose",
+      vacioTexto:
+        'Les projets de WolfCore Dev qui ont un fichier compose.yaml ou docker-compose.yml dans leur dossier apparaissent ici.',
+      servicios: 'Services',
+      estadoCorriendo: 'En marche',
+      estadoDetenido: 'Arrêté',
+      estadoSinCrear: 'Non créé',
+      resumen: (en: number, total: number) => `${en} sur ${total} en marche`,
+      levantar: 'Démarrer',
+      bajar: 'Arrêter',
+      registros: 'Journaux',
+      archivo: (a: string) => `Fichier : ${a}`,
+      sinCompose: (m: string) =>
+        `${m} n'a pas Compose disponible. Installez le module Compose du moteur (Docker Desktop l'inclut déjà).`,
+      errorArchivo: "Compose n'a pas pu lire le fichier :",
+      confirmarLevantarTitulo: 'Démarrer le projet ?',
+      confirmarLevantar: (n: string, a: string) =>
+        `« docker compose up -d » sera exécuté avec le fichier ${a} du projet « ${n} ». Il fera ce que ce fichier indique : il peut télécharger des images depuis Internet et créer des conteneurs. Relisez le fichier si ce n'est pas vous qui l'avez écrit.`,
+      confirmarBajarTitulo: 'Arrêter le projet ?',
+      confirmarBajar: (n: string) =>
+        `Les conteneurs du projet « ${n} » seront arrêtés et retirés (« docker compose down »). Les volumes et les images ne sont pas supprimés : les données sont conservées.`,
+      avisoSocket:
+        'Le fichier monte le socket de Docker ou de Podman : ce conteneur pourra contrôler tous les autres.',
+      avisoPrivilegiado:
+        'Le fichier demande un conteneur privilégié (privileged) : il aura presque les mêmes droits que votre ordinateur.',
+      avisoRedHost:
+        "Le fichier utilise le réseau de votre ordinateur (network_mode: host) : le conteneur n'est pas isolé du réseau.",
+      avisoPidHost:
+        'Le fichier partage les processus de votre ordinateur (pid: host) : le conteneur peut voir les autres processus.',
+      hechoLevantar: (n: string) => `Projet « ${n} » démarré.`,
+      hechoBajar: (n: string) => `Projet « ${n} » arrêté.`,
+    },
+    volumenes: {
+      aviso:
+        'Les volumes conservent les données des conteneurs (par exemple une base de données). Ils ne sont que listés ici : WolfCore Dev ne les supprime jamais, pour que vous ne perdiez pas de données par accident.',
+      vacio: 'Aucun volume.',
+      columnaNombre: 'Nom',
+      columnaDriver: 'Pilote',
+    },
+    imagenes: {
+      vacioTitulo: 'Aucune image',
+      vacioTexto:
+        'Les images sont les modèles dont naissent les conteneurs. Elles apparaissent ici quand Docker ou Podman en télécharge ou en construit une.',
+      columnaNombre: 'Nom',
+      columnaEtiqueta: 'Étiquette',
+      columnaTamano: 'Taille',
+      columnaEstado: 'Utilisation',
+      enUso: 'Utilisée',
+      sinUso: 'Inutilisée',
+      sinNombre: '(sans nom)',
+      quitar: 'Retirer',
+      quitarEnUso: "Un conteneur l'utilise : impossible de la retirer",
+      confirmarTitulo: "Retirer l'image ?",
+      confirmar: (n: string) =>
+        `L'image « ${n} » sera retirée de cet ordinateur. Si vous en avez de nouveau besoin, il faudra la télécharger à nouveau. Les conteneurs et les volumes ne sont pas touchés.`,
+      hecho: (n: string) => `Image « ${n} » retirée.`,
+    },
+    queSon:
+      "Un conteneur est une application empaquetée qui s'exécute de façon isolée sur votre ordinateur (une base de données, un serveur de test…). Il faut Docker ou Podman pour en utiliser.",
+    pestanaContenedores: 'Conteneurs',
+    pestanaImagenes: 'Images',
+    pestanaVolumenes: 'Volumes',
+    pestanaCompose: 'Compose',
+    abrir: 'Ouvrir',
+    abrirEn: (u: string) => `Ouvrir ${u} dans le navigateur`,
+    columnaUso: 'CPU et mémoire',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: 'Supprimer',
+    borrarSoloDetenido: 'Seul un conteneur arrêté peut être supprimé',
+    confirmarBorrarTitulo: 'Supprimer le conteneur ?',
+    confirmarBorrar: (n: string) =>
+      `Le conteneur « ${n} » sera supprimé. Les volumes (les données enregistrées) ne sont pas touchés. Action irréversible.`,
+    hechoBorrado: (n: string) => `« ${n} » supprimé.`,
+    registroPausar: 'Pause',
+    registroSeguir: 'Suivre',
+    registroCopiar: 'Copier',
+    registroCopiado: 'Journal copié.',
+    registroPausado: (n: number) => `En pause : ${n} nouvelles lignes en attente.`,
+    registroTope: (n: number) => `Au plus les ${n} dernières lignes sont affichées.`,
     descripcion:
-      'Voyez et contrôlez les conteneurs Docker ou Podman de cet ordinateur. WolfCore Dev ne crée, ne supprime ni ne télécharge de conteneurs, d’images ou de volumes.',
+      "Voyez et contrôlez les conteneurs Docker ou Podman de cet ordinateur, leurs images et les projets avec Compose. WolfCore Dev ne crée pas de conteneurs isolés ni ne supprime de volumes, et n'installe jamais Docker ou Podman de lui-même.",
     motor: 'Moteur',
     refrescar: 'Actualiser',
     detectando: 'Recherche de Docker et Podman…',

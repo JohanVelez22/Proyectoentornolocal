@@ -3758,7 +3758,7 @@ export const zh: TextosParciales = {
   },
   contenedores: {
     descripcion:
-      '查看并控制本机上的 Docker 或 Podman 容器。WolfCore Dev 不会创建、删除或拉取容器、镜像或卷。',
+      '查看和管理这台电脑上的 Docker 或 Podman 容器、镜像以及使用 Compose 的项目。WolfCore Dev 不会单独创建容器，也不会删除卷，更不会自行安装 Docker 或 Podman。',
     motor: '引擎',
     refrescar: '刷新',
     detectando: '正在检测 Docker 和 Podman…',

@@ -7291,8 +7291,90 @@ export const pt: Textos = {
     sinTraza: 'Sem stack trace.',
   },
   contenedores: {
+    compose: {
+      explicacion:
+        'O Docker Compose sobe vários contêineres de uma vez a partir do arquivo compose.yaml ou docker-compose.yml da pasta de um projeto. «Baixar» para e remove esses contêineres, mas nunca apaga os volumes (seus dados).',
+      vacioTitulo: 'Nenhum projeto usa Compose',
+      vacioTexto:
+        'Aqui aparecem os projetos do WolfCore Dev que têm um arquivo compose.yaml ou docker-compose.yml na pasta.',
+      servicios: 'Serviços',
+      estadoCorriendo: 'Em execução',
+      estadoDetenido: 'Parado',
+      estadoSinCrear: 'Não criado',
+      resumen: (en: number, total: number) => `${en} de ${total} em execução`,
+      levantar: 'Subir',
+      bajar: 'Baixar',
+      registros: 'Registros',
+      archivo: (a: string) => `Arquivo: ${a}`,
+      sinCompose: (m: string) =>
+        `${m} não tem o Compose disponível. Instale o complemento Compose do motor (o Docker Desktop já o inclui).`,
+      errorArchivo: 'O Compose não conseguiu ler o arquivo:',
+      confirmarLevantarTitulo: 'Subir o projeto?',
+      confirmarLevantar: (n: string, a: string) =>
+        `Será executado «docker compose up -d» com o arquivo ${a} do projeto «${n}». Ele fará o que esse arquivo indicar: pode baixar imagens da Internet e criar contêineres. Revise o arquivo se não foi você quem o escreveu.`,
+      confirmarBajarTitulo: 'Baixar o projeto?',
+      confirmarBajar: (n: string) =>
+        `Os contêineres do projeto «${n}» serão parados e removidos («docker compose down»). Volumes e imagens não são apagados: os dados são mantidos.`,
+      avisoSocket:
+        'O arquivo monta o socket do Docker ou do Podman: esse contêiner poderá controlar todos os outros.',
+      avisoPrivilegiado:
+        'O arquivo pede um contêiner privilegiado (privileged): ele terá quase as mesmas permissões do seu computador.',
+      avisoRedHost:
+        'O arquivo usa a rede do seu computador (network_mode: host): o contêiner não fica isolado da rede.',
+      avisoPidHost:
+        'O arquivo compartilha os processos do seu computador (pid: host): o contêiner pode ver os demais processos.',
+      hechoLevantar: (n: string) => `Projeto «${n}» iniciado.`,
+      hechoBajar: (n: string) => `Projeto «${n}» baixado.`,
+    },
+    volumenes: {
+      aviso:
+        'Os volumes guardam os dados dos contêineres (por exemplo, um banco de dados). Aqui só são listados: o WolfCore Dev não os apaga, para que você não perca dados sem querer.',
+      vacio: 'Não há volumes.',
+      columnaNombre: 'Nome',
+      columnaDriver: 'Driver',
+    },
+    imagenes: {
+      vacioTitulo: 'Não há imagens',
+      vacioTexto:
+        'As imagens são os modelos dos quais nascem os contêineres. Aparecem aqui quando o Docker ou o Podman baixa ou constrói uma.',
+      columnaNombre: 'Nome',
+      columnaEtiqueta: 'Etiqueta',
+      columnaTamano: 'Tamanho',
+      columnaEstado: 'Uso',
+      enUso: 'Em uso',
+      sinUso: 'Sem uso',
+      sinNombre: '(sem nome)',
+      quitar: 'Remover',
+      quitarEnUso: 'Um contêiner a usa: não é possível removê-la',
+      confirmarTitulo: 'Remover a imagem?',
+      confirmar: (n: string) =>
+        `A imagem «${n}» será removida deste computador. Se precisar dela de novo, será preciso baixá-la outra vez. Contêineres e volumes não são tocados.`,
+      hecho: (n: string) => `Imagem «${n}» removida.`,
+    },
+    queSon:
+      'Um contêiner é um aplicativo empacotado que roda isolado no seu computador (um banco de dados, um servidor de testes…). Para usá-los é preciso ter Docker ou Podman.',
+    pestanaContenedores: 'Contêineres',
+    pestanaImagenes: 'Imagens',
+    pestanaVolumenes: 'Volumes',
+    pestanaCompose: 'Compose',
+    abrir: 'Abrir',
+    abrirEn: (u: string) => `Abrir ${u} no navegador`,
+    columnaUso: 'CPU e memória',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: 'Apagar',
+    borrarSoloDetenido: 'Só é possível apagar um contêiner parado',
+    confirmarBorrarTitulo: 'Apagar o contêiner?',
+    confirmarBorrar: (n: string) =>
+      `O contêiner «${n}» será apagado. Os volumes (os dados salvos) não são tocados. Não é possível desfazer.`,
+    hechoBorrado: (n: string) => `«${n}» apagado.`,
+    registroPausar: 'Pausar',
+    registroSeguir: 'Seguir',
+    registroCopiar: 'Copiar',
+    registroCopiado: 'Registro copiado.',
+    registroPausado: (n: number) => `Em pausa: ${n} linhas novas aguardando.`,
+    registroTope: (n: number) => `São exibidas no máximo as últimas ${n} linhas.`,
     descripcion:
-      'Veja e controle os contêineres do Docker ou do Podman deste computador. O WolfCore Dev não cria, apaga nem baixa contêineres, imagens ou volumes.',
+      'Veja e controle os contêineres do Docker ou do Podman deste computador, suas imagens e os projetos com Compose. O WolfCore Dev não cria contêineres avulsos nem apaga volumes, e nunca instala o Docker ou o Podman por conta própria.',
     motor: 'Mecanismo',
     refrescar: 'Atualizar',
     detectando: 'Procurando Docker e Podman…',

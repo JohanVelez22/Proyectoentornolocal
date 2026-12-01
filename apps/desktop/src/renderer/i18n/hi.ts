@@ -3988,7 +3988,7 @@ export const hi: TextosParciales = {
   },
   contenedores: {
     descripcion:
-      'इस कंप्यूटर पर Docker या Podman कंटेनर देखें और नियंत्रित करें। WolfCore Dev कंटेनर, इमेज या वॉल्यूम न तो बनाता है, न हटाता है और न ही डाउनलोड करता है।',
+      'इस कंप्यूटर के Docker या Podman कंटेनर, उनकी इमेज और Compose वाले प्रोजेक्ट देखें और नियंत्रित करें। WolfCore Dev अलग से कंटेनर नहीं बनाता, वॉल्यूम नहीं हटाता, और Docker या Podman अपने आप कभी इंस्टॉल नहीं करता।',
     motor: 'इंजन',
     refrescar: 'रीफ़्रेश करें',
     detectando: 'Docker और Podman खोजा जा रहा है…',

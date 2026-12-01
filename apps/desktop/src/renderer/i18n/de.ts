@@ -4197,7 +4197,7 @@ export const de: TextosParciales = {
   },
   contenedores: {
     descripcion:
-      'Sehen und steuern Sie die Docker- oder Podman-Container auf diesem Rechner. WolfCore Dev erstellt, löscht oder lädt keine Container, Images oder Volumes herunter.',
+      'Sehen und steuern Sie die Docker- oder Podman-Container dieses Computers, ihre Images und die Projekte mit Compose. WolfCore Dev erstellt keine einzelnen Container, löscht keine Volumes und installiert Docker oder Podman nie von selbst.',
     motor: 'Engine',
     refrescar: 'Aktualisieren',
     detectando: 'Suche nach Docker und Podman…',

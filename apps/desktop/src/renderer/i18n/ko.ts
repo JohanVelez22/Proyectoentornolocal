@@ -4060,7 +4060,7 @@ export const ko: TextosParciales = {
   },
   contenedores: {
     descripcion:
-      '이 PC의 Docker 또는 Podman 컨테이너를 조회하고 제어합니다. WolfCore Dev는 컨테이너, 이미지, 볼륨을 생성, 삭제하거나 다운로드하지 않습니다.',
+      '이 컴퓨터의 Docker 또는 Podman 컨테이너, 이미지, Compose를 쓰는 프로젝트를 확인하고 제어합니다. WolfCore Dev는 단독 컨테이너를 만들거나 볼륨을 삭제하지 않으며, Docker나 Podman을 임의로 설치하지도 않습니다.',
     motor: '엔진',
     refrescar: '새로고침',
     detectando: 'Docker 및 Podman 검색 중…',

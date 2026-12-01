@@ -4657,4 +4657,88 @@ export const idExtra: TextosParciales = {
     exportado: 'File CSV disimpan',
     errorLeer: 'Riwayat penggunaan AI tidak dapat dibaca',
   },
+  contenedores: {
+    compose: {
+      explicacion:
+        'Docker Compose menjalankan beberapa kontainer sekaligus dari berkas compose.yaml atau docker-compose.yml di folder proyek. «Turunkan» menghentikan dan menghapus kontainer tersebut, tetapi tidak pernah menghapus volume (datanya).',
+      vacioTitulo: 'Tidak ada proyek yang memakai Compose',
+      vacioTexto:
+        'Proyek WolfCore Dev yang memiliki berkas compose.yaml atau docker-compose.yml di foldernya muncul di sini.',
+      servicios: 'Layanan',
+      estadoCorriendo: 'Berjalan',
+      estadoDetenido: 'Dihentikan',
+      estadoSinCrear: 'Belum dibuat',
+      resumen: (en: number, total: number) => `${en} dari ${total} berjalan`,
+      levantar: 'Jalankan',
+      bajar: 'Turunkan',
+      registros: 'Log',
+      archivo: (a: string) => `Berkas: ${a}`,
+      sinCompose: (m: string) =>
+        `${m} tidak memiliki Compose. Pasang plugin Compose milik engine (Docker Desktop sudah menyertakannya).`,
+      errorArchivo: 'Compose tidak dapat membaca berkas:',
+      confirmarLevantarTitulo: 'Jalankan proyek?',
+      confirmarLevantar: (n: string, a: string) =>
+        `«docker compose up -d» akan dijalankan dengan berkas ${a} milik proyek «${n}». Perintah ini melakukan apa pun yang tertulis di berkas itu: dapat mengunduh image dari Internet dan membuat kontainer. Periksa berkas jika bukan Anda yang menulisnya.`,
+      confirmarBajarTitulo: 'Turunkan proyek?',
+      confirmarBajar: (n: string) =>
+        `Kontainer proyek «${n}» akan dihentikan dan dihapus («docker compose down»). Volume dan image tidak dihapus: data tetap tersimpan.`,
+      avisoSocket:
+        'Berkas ini memasang socket Docker atau Podman: kontainer itu dapat mengendalikan semua kontainer lain.',
+      avisoPrivilegiado:
+        'Berkas ini meminta kontainer berhak istimewa (privileged): izinnya hampir sama dengan komputer Anda.',
+      avisoRedHost:
+        'Berkas ini memakai jaringan komputer Anda (network_mode: host): kontainer tidak terisolasi dari jaringan.',
+      avisoPidHost:
+        'Berkas ini berbagi proses komputer Anda (pid: host): kontainer dapat melihat proses lain.',
+      hechoLevantar: (n: string) => `Proyek «${n}» dijalankan.`,
+      hechoBajar: (n: string) => `Proyek «${n}» diturunkan.`,
+    },
+    volumenes: {
+      aviso:
+        'Volume menyimpan data kontainer (misalnya database). Di sini hanya ditampilkan: WolfCore Dev tidak pernah menghapusnya, agar Anda tidak kehilangan data tanpa sengaja.',
+      vacio: 'Tidak ada volume.',
+      columnaNombre: 'Nama',
+      columnaDriver: 'Driver',
+    },
+    imagenes: {
+      vacioTitulo: 'Tidak ada image',
+      vacioTexto:
+        'Image adalah templat tempat kontainer dibuat. Image muncul di sini saat Docker atau Podman mengunduh atau membuatnya.',
+      columnaNombre: 'Nama',
+      columnaEtiqueta: 'Tag',
+      columnaTamano: 'Ukuran',
+      columnaEstado: 'Pemakaian',
+      enUso: 'Dipakai',
+      sinUso: 'Tidak dipakai',
+      sinNombre: '(tanpa nama)',
+      quitar: 'Hapus',
+      quitarEnUso: 'Sebuah kontainer memakainya: tidak dapat dihapus',
+      confirmarTitulo: 'Hapus image?',
+      confirmar: (n: string) =>
+        `Image «${n}» akan dihapus dari komputer ini. Jika diperlukan lagi, image harus diunduh ulang. Kontainer dan volume tidak disentuh.`,
+      hecho: (n: string) => `Image «${n}» dihapus.`,
+    },
+    queSon:
+      'Kontainer adalah aplikasi terkemas yang berjalan terisolasi di komputer Anda (database, server uji…). Untuk memakainya diperlukan Docker atau Podman.',
+    pestanaContenedores: 'Kontainer',
+    pestanaImagenes: 'Image',
+    pestanaVolumenes: 'Volume',
+    pestanaCompose: 'Compose',
+    abrir: 'Buka',
+    abrirEn: (u: string) => `Buka ${u} di peramban`,
+    columnaUso: 'CPU dan memori',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: 'Hapus',
+    borrarSoloDetenido: 'Hanya kontainer yang dihentikan yang dapat dihapus',
+    confirmarBorrarTitulo: 'Hapus kontainer?',
+    confirmarBorrar: (n: string) =>
+      `Kontainer «${n}» akan dihapus. Volume (data tersimpan) tidak disentuh. Tindakan ini tidak dapat dibatalkan.`,
+    hechoBorrado: (n: string) => `«${n}» dihapus.`,
+    registroPausar: 'Jeda',
+    registroSeguir: 'Ikuti',
+    registroCopiar: 'Salin',
+    registroCopiado: 'Log disalin.',
+    registroPausado: (n: number) => `Dijeda: ${n} baris baru menunggu.`,
+    registroTope: (n: number) => `Paling banyak ${n} baris terakhir ditampilkan.`,
+  },
 };

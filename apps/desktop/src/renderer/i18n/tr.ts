@@ -4043,7 +4043,7 @@ export const tr: TextosParciales = {
   },
   contenedores: {
     descripcion:
-      'Bu bilgisayardaki Docker veya Podman kapsayıcılarını görüntüleyin ve denetleyin. WolfCore Dev kapsayıcı, imaj veya birim oluşturmaz, silmez ve indirmez.',
+      "Bu bilgisayardaki Docker veya Podman kapsayıcılarını, imajlarını ve Compose kullanan projeleri görün ve yönetin. WolfCore Dev tek başına kapsayıcı oluşturmaz, birimleri silmez ve Docker ya da Podman'i kendiliğinden asla kurmaz.",
     motor: 'Motor',
     refrescar: 'Yenile',
     detectando: 'Docker ve Podman aranıyor…',

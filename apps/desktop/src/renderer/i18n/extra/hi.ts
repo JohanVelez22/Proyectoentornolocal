@@ -4459,4 +4459,88 @@ export const hiExtra: TextosParciales = {
     exportado: 'CSV फ़ाइल सहेजी गई',
     errorLeer: 'AI उपयोग का इतिहास पढ़ा नहीं जा सका',
   },
+  contenedores: {
+    compose: {
+      explicacion:
+        'Docker Compose किसी प्रोजेक्ट के फ़ोल्डर की compose.yaml या docker-compose.yml फ़ाइल से कई कंटेनर एक साथ चलाता है। «नीचे लाएँ» उन कंटेनरों को रोककर हटाता है, लेकिन वॉल्यूम (उनका डेटा) कभी नहीं हटाता।',
+      vacioTitulo: 'कोई प्रोजेक्ट Compose का उपयोग नहीं करता',
+      vacioTexto:
+        'जिन WolfCore Dev प्रोजेक्ट के फ़ोल्डर में compose.yaml या docker-compose.yml फ़ाइल है, वे यहाँ दिखते हैं।',
+      servicios: 'सेवाएँ',
+      estadoCorriendo: 'चल रहा है',
+      estadoDetenido: 'रुका हुआ',
+      estadoSinCrear: 'बनाया नहीं गया',
+      resumen: (en: number, total: number) => `${total} में से ${en} चल रहे हैं`,
+      levantar: 'चालू करें',
+      bajar: 'नीचे लाएँ',
+      registros: 'लॉग',
+      archivo: (a: string) => `फ़ाइल: ${a}`,
+      sinCompose: (m: string) =>
+        `${m} में Compose उपलब्ध नहीं है। इंजन का Compose प्लगइन इंस्टॉल करें (Docker Desktop में पहले से शामिल है)।`,
+      errorArchivo: 'Compose फ़ाइल नहीं पढ़ सका:',
+      confirmarLevantarTitulo: 'प्रोजेक्ट चालू करें?',
+      confirmarLevantar: (n: string, a: string) =>
+        `प्रोजेक्ट «${n}» की फ़ाइल ${a} के साथ «docker compose up -d» चलेगा। यह वही करेगा जो उस फ़ाइल में लिखा है: इंटरनेट से इमेज डाउनलोड हो सकती हैं और कंटेनर बन सकते हैं। फ़ाइल आपने खुद नहीं लिखी हो तो उसे जाँच लें।`,
+      confirmarBajarTitulo: 'प्रोजेक्ट नीचे लाएँ?',
+      confirmarBajar: (n: string) =>
+        `प्रोजेक्ट «${n}» के कंटेनर रोककर हटा दिए जाएँगे («docker compose down»)। वॉल्यूम और इमेज नहीं हटाई जातीं: डेटा सुरक्षित रहता है।`,
+      avisoSocket:
+        'फ़ाइल Docker या Podman का सॉकेट माउंट करती है: वह कंटेनर बाकी सभी कंटेनरों को नियंत्रित कर सकेगा।',
+      avisoPrivilegiado:
+        'फ़ाइल विशेषाधिकार वाला कंटेनर (privileged) माँगती है: उसे आपके कंप्यूटर जैसी लगभग सभी अनुमतियाँ मिलेंगी।',
+      avisoRedHost:
+        'फ़ाइल आपके कंप्यूटर का नेटवर्क उपयोग करती है (network_mode: host): कंटेनर नेटवर्क से अलग नहीं रहता।',
+      avisoPidHost:
+        'फ़ाइल आपके कंप्यूटर की प्रक्रियाएँ साझा करती है (pid: host): कंटेनर बाकी प्रक्रियाएँ देख सकता है।',
+      hechoLevantar: (n: string) => `प्रोजेक्ट «${n}» चालू हो गया।`,
+      hechoBajar: (n: string) => `प्रोजेक्ट «${n}» नीचे ला दिया गया।`,
+    },
+    volumenes: {
+      aviso:
+        'वॉल्यूम कंटेनरों का डेटा (जैसे डेटाबेस) रखते हैं। यहाँ उन्हें केवल सूचीबद्ध किया जाता है: WolfCore Dev उन्हें कभी नहीं हटाता, ताकि गलती से डेटा न खोए।',
+      vacio: 'कोई वॉल्यूम नहीं है।',
+      columnaNombre: 'नाम',
+      columnaDriver: 'ड्राइवर',
+    },
+    imagenes: {
+      vacioTitulo: 'कोई इमेज नहीं है',
+      vacioTexto:
+        'इमेज वे टेम्पलेट हैं जिनसे कंटेनर बनते हैं। जब Docker या Podman कोई इमेज डाउनलोड या बनाता है, तो वह यहाँ दिखती है।',
+      columnaNombre: 'नाम',
+      columnaEtiqueta: 'टैग',
+      columnaTamano: 'आकार',
+      columnaEstado: 'उपयोग',
+      enUso: 'उपयोग में',
+      sinUso: 'उपयोग में नहीं',
+      sinNombre: '(बिना नाम)',
+      quitar: 'हटाएँ',
+      quitarEnUso: 'कोई कंटेनर इसका उपयोग कर रहा है: इसे हटाया नहीं जा सकता',
+      confirmarTitulo: 'इमेज हटाएँ?',
+      confirmar: (n: string) =>
+        `इमेज «${n}» इस कंप्यूटर से हटा दी जाएगी। दोबारा ज़रूरत पड़ने पर उसे फिर से डाउनलोड करना होगा। कंटेनर और वॉल्यूम को छुआ नहीं जाता।`,
+      hecho: (n: string) => `इमेज «${n}» हटा दी गई।`,
+    },
+    queSon:
+      'कंटेनर एक पैकेज्ड ऐप्लिकेशन है जो आपके कंप्यूटर पर अलग-थलग चलता है (जैसे डेटाबेस या टेस्ट सर्वर)। इन्हें चलाने के लिए Docker या Podman चाहिए।',
+    pestanaContenedores: 'कंटेनर',
+    pestanaImagenes: 'इमेज',
+    pestanaVolumenes: 'वॉल्यूम',
+    pestanaCompose: 'Compose',
+    abrir: 'खोलें',
+    abrirEn: (u: string) => `${u} को ब्राउज़र में खोलें`,
+    columnaUso: 'CPU और मेमोरी',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: 'हटाएँ',
+    borrarSoloDetenido: 'केवल रुका हुआ कंटेनर हटाया जा सकता है',
+    confirmarBorrarTitulo: 'कंटेनर हटाएँ?',
+    confirmarBorrar: (n: string) =>
+      `कंटेनर «${n}» हटाया जाएगा। वॉल्यूम (सहेजा गया डेटा) को छुआ नहीं जाता। इसे पूर्ववत नहीं किया जा सकता।`,
+    hechoBorrado: (n: string) => `«${n}» हटा दिया गया।`,
+    registroPausar: 'रोकें',
+    registroSeguir: 'फ़ॉलो करें',
+    registroCopiar: 'कॉपी करें',
+    registroCopiado: 'लॉग कॉपी हो गया।',
+    registroPausado: (n: number) => `रुका हुआ: ${n} नई पंक्तियाँ प्रतीक्षा में हैं।`,
+    registroTope: (n: number) => `अधिकतम अंतिम ${n} पंक्तियाँ दिखाई जाती हैं।`,
+  },
 };

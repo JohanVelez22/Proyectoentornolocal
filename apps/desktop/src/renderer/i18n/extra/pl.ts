@@ -4774,4 +4774,88 @@ export const plExtra: TextosParciales = {
     exportado: 'Zapisano plik CSV',
     errorLeer: 'Nie udało się odczytać historii użycia AI',
   },
+  contenedores: {
+    compose: {
+      explicacion:
+        'Docker Compose uruchamia kilka kontenerów naraz na podstawie pliku compose.yaml lub docker-compose.yml w folderze projektu. „Wyłącz” zatrzymuje i usuwa te kontenery, ale nigdy nie usuwa woluminów (ich danych).',
+      vacioTitulo: 'Żaden projekt nie używa Compose',
+      vacioTexto:
+        'Tutaj pojawiają się projekty WolfCore Dev, które mają w folderze plik compose.yaml lub docker-compose.yml.',
+      servicios: 'Usługi',
+      estadoCorriendo: 'Działa',
+      estadoDetenido: 'Zatrzymany',
+      estadoSinCrear: 'Nie utworzono',
+      resumen: (en: number, total: number) => `Działa ${en} z ${total}`,
+      levantar: 'Uruchom',
+      bajar: 'Wyłącz',
+      registros: 'Dzienniki',
+      archivo: (a: string) => `Plik: ${a}`,
+      sinCompose: (m: string) =>
+        `${m} nie ma dostępnego Compose. Zainstaluj wtyczkę Compose silnika (Docker Desktop już ją zawiera).`,
+      errorArchivo: 'Compose nie mógł odczytać pliku:',
+      confirmarLevantarTitulo: 'Uruchomić projekt?',
+      confirmarLevantar: (n: string, a: string) =>
+        `Zostanie uruchomione „docker compose up -d” z plikiem ${a} projektu „${n}”. Wykona to, co jest w tym pliku: może pobrać obrazy z Internetu i utworzyć kontenery. Jeśli nie Pan/Pani go pisał(a), proszę sprawdzić plik.`,
+      confirmarBajarTitulo: 'Wyłączyć projekt?',
+      confirmarBajar: (n: string) =>
+        `Kontenery projektu „${n}” zostaną zatrzymane i usunięte („docker compose down”). Woluminy i obrazy nie są usuwane: dane zostają zachowane.`,
+      avisoSocket:
+        'Plik montuje gniazdo Dockera lub Podmana: ten kontener będzie mógł kontrolować wszystkie pozostałe.',
+      avisoPrivilegiado:
+        'Plik żąda kontenera uprzywilejowanego (privileged): będzie miał niemal takie same uprawnienia jak komputer.',
+      avisoRedHost:
+        'Plik używa sieci komputera (network_mode: host): kontener nie jest odizolowany od sieci.',
+      avisoPidHost:
+        'Plik współdzieli procesy komputera (pid: host): kontener widzi pozostałe procesy.',
+      hechoLevantar: (n: string) => `Projekt „${n}” uruchomiony.`,
+      hechoBajar: (n: string) => `Projekt „${n}” wyłączony.`,
+    },
+    volumenes: {
+      aviso:
+        'Woluminy przechowują dane kontenerów (na przykład bazę danych). Tutaj są tylko wyświetlane: WolfCore Dev nigdy ich nie usuwa, aby nie stracić danych przez pomyłkę.',
+      vacio: 'Brak woluminów.',
+      columnaNombre: 'Nazwa',
+      columnaDriver: 'Sterownik',
+    },
+    imagenes: {
+      vacioTitulo: 'Brak obrazów',
+      vacioTexto:
+        'Obrazy to szablony, z których powstają kontenery. Pojawią się tutaj, gdy Docker lub Podman pobierze lub zbuduje obraz.',
+      columnaNombre: 'Nazwa',
+      columnaEtiqueta: 'Tag',
+      columnaTamano: 'Rozmiar',
+      columnaEstado: 'Użycie',
+      enUso: 'Używany',
+      sinUso: 'Nieużywany',
+      sinNombre: '(bez nazwy)',
+      quitar: 'Usuń',
+      quitarEnUso: 'Używa go kontener: nie można go usunąć',
+      confirmarTitulo: 'Usunąć obraz?',
+      confirmar: (n: string) =>
+        `Obraz „${n}” zostanie usunięty z tego komputera. Jeśli będzie znów potrzebny, trzeba go będzie pobrać ponownie. Kontenery i woluminy pozostają nietknięte.`,
+      hecho: (n: string) => `Usunięto obraz „${n}”.`,
+    },
+    queSon:
+      'Kontener to spakowana aplikacja działająca w izolacji na Pana/Pani komputerze (baza danych, serwer testowy…). Do ich używania potrzebny jest Docker lub Podman.',
+    pestanaContenedores: 'Kontenery',
+    pestanaImagenes: 'Obrazy',
+    pestanaVolumenes: 'Woluminy',
+    pestanaCompose: 'Compose',
+    abrir: 'Otwórz',
+    abrirEn: (u: string) => `Otwórz ${u} w przeglądarce`,
+    columnaUso: 'CPU i pamięć',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: 'Usuń',
+    borrarSoloDetenido: 'Można usunąć tylko zatrzymany kontener',
+    confirmarBorrarTitulo: 'Usunąć kontener?',
+    confirmarBorrar: (n: string) =>
+      `Kontener „${n}” zostanie usunięty. Woluminy (zapisane dane) pozostają nietknięte. Tego nie można cofnąć.`,
+    hechoBorrado: (n: string) => `Usunięto „${n}”.`,
+    registroPausar: 'Wstrzymaj',
+    registroSeguir: 'Śledź',
+    registroCopiar: 'Kopiuj',
+    registroCopiado: 'Skopiowano dziennik.',
+    registroPausado: (n: number) => `Wstrzymano: ${n} nowych wierszy czeka.`,
+    registroTope: (n: number) => `Wyświetlane jest co najwyżej ostatnie ${n} wierszy.`,
+  },
 };

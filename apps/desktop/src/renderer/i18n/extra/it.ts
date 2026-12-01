@@ -4750,4 +4750,88 @@ export const itExtra: TextosParciales = {
     exportado: 'File CSV salvato',
     errorLeer: "Impossibile leggere la cronologia d'uso dell'IA",
   },
+  contenedores: {
+    compose: {
+      explicacion:
+        'Docker Compose avvia più contenitori insieme a partire dal file compose.yaml o docker-compose.yml nella cartella di un progetto. «Abbassa» ferma e rimuove quei contenitori, ma non elimina mai i volumi (i loro dati).',
+      vacioTitulo: 'Nessun progetto usa Compose',
+      vacioTexto:
+        'Qui compaiono i progetti di WolfCore Dev che hanno un file compose.yaml o docker-compose.yml nella cartella.',
+      servicios: 'Servizi',
+      estadoCorriendo: 'In esecuzione',
+      estadoDetenido: 'Fermo',
+      estadoSinCrear: 'Non creato',
+      resumen: (en: number, total: number) => `${en} di ${total} in esecuzione`,
+      levantar: 'Avvia',
+      bajar: 'Abbassa',
+      registros: 'Registri',
+      archivo: (a: string) => `File: ${a}`,
+      sinCompose: (m: string) =>
+        `${m} non ha Compose disponibile. Installi il plugin Compose del motore (Docker Desktop lo include già).`,
+      errorArchivo: 'Compose non è riuscito a leggere il file:',
+      confirmarLevantarTitulo: 'Avviare il progetto?',
+      confirmarLevantar: (n: string, a: string) =>
+        `Verrà eseguito «docker compose up -d» con il file ${a} del progetto «${n}». Farà ciò che quel file indica: può scaricare immagini da Internet e creare contenitori. Controlli il file se non l'ha scritto lei.`,
+      confirmarBajarTitulo: 'Abbassare il progetto?',
+      confirmarBajar: (n: string) =>
+        `I contenitori del progetto «${n}» verranno fermati e rimossi («docker compose down»). Volumi e immagini non vengono eliminati: i dati restano.`,
+      avisoSocket:
+        'Il file monta il socket di Docker o Podman: quel contenitore potrà controllare tutti gli altri.',
+      avisoPrivilegiado:
+        'Il file richiede un contenitore privilegiato (privileged): avrà quasi gli stessi permessi del suo computer.',
+      avisoRedHost:
+        'Il file usa la rete del suo computer (network_mode: host): il contenitore non è isolato dalla rete.',
+      avisoPidHost:
+        'Il file condivide i processi del suo computer (pid: host): il contenitore può vedere gli altri processi.',
+      hechoLevantar: (n: string) => `Progetto «${n}» avviato.`,
+      hechoBajar: (n: string) => `Progetto «${n}» abbassato.`,
+    },
+    volumenes: {
+      aviso:
+        'I volumi conservano i dati dei contenitori (per esempio un database). Qui sono solo elencati: WolfCore Dev non li elimina mai, così non perde dati per errore.',
+      vacio: 'Nessun volume.',
+      columnaNombre: 'Nome',
+      columnaDriver: 'Driver',
+    },
+    imagenes: {
+      vacioTitulo: 'Nessuna immagine',
+      vacioTexto:
+        'Le immagini sono i modelli da cui nascono i contenitori. Compaiono qui quando Docker o Podman ne scarica o ne costruisce una.',
+      columnaNombre: 'Nome',
+      columnaEtiqueta: 'Tag',
+      columnaTamano: 'Dimensione',
+      columnaEstado: 'Utilizzo',
+      enUso: 'In uso',
+      sinUso: 'Non usata',
+      sinNombre: '(senza nome)',
+      quitar: 'Rimuovi',
+      quitarEnUso: 'Un contenitore la usa: non si può rimuovere',
+      confirmarTitulo: "Rimuovere l'immagine?",
+      confirmar: (n: string) =>
+        `L'immagine «${n}» verrà rimossa da questo computer. Se servirà di nuovo, andrà scaricata ancora. Contenitori e volumi non vengono toccati.`,
+      hecho: (n: string) => `Immagine «${n}» rimossa.`,
+    },
+    queSon:
+      "Un contenitore è un'applicazione impacchettata che gira isolata sul suo computer (un database, un server di prova…). Per usarli servono Docker o Podman.",
+    pestanaContenedores: 'Contenitori',
+    pestanaImagenes: 'Immagini',
+    pestanaVolumenes: 'Volumi',
+    pestanaCompose: 'Compose',
+    abrir: 'Apri',
+    abrirEn: (u: string) => `Apri ${u} nel browser`,
+    columnaUso: 'CPU e memoria',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: 'Elimina',
+    borrarSoloDetenido: 'Si può eliminare solo un contenitore fermo',
+    confirmarBorrarTitulo: 'Eliminare il contenitore?',
+    confirmarBorrar: (n: string) =>
+      `Il contenitore «${n}» verrà eliminato. I volumi (i dati salvati) non vengono toccati. Non si può annullare.`,
+    hechoBorrado: (n: string) => `«${n}» eliminato.`,
+    registroPausar: 'Pausa',
+    registroSeguir: 'Segui',
+    registroCopiar: 'Copia',
+    registroCopiado: 'Registro copiato.',
+    registroPausado: (n: number) => `In pausa: ${n} nuove righe in attesa.`,
+    registroTope: (n: number) => `Vengono mostrate al massimo le ultime ${n} righe.`,
+  },
 };

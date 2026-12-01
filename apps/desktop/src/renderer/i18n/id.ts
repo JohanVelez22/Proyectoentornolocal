@@ -4101,7 +4101,7 @@ export const id: TextosParciales = {
   },
   contenedores: {
     descripcion:
-      'Lihat dan kendalikan kontainer Docker atau Podman di komputer ini. WolfCore Dev tidak membuat, menghapus, atau mengunduh kontainer, image, maupun volume.',
+      'Lihat dan kendalikan kontainer Docker atau Podman di komputer ini, image-nya, dan proyek yang memakai Compose. WolfCore Dev tidak membuat kontainer lepas atau menghapus volume, dan tidak pernah memasang Docker atau Podman sendiri.',
     motor: 'Mesin',
     refrescar: 'Segarkan',
     detectando: 'Mencari Docker dan Podman…',

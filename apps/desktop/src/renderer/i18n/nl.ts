@@ -4171,7 +4171,7 @@ export const nl: TextosParciales = {
   },
   contenedores: {
     descripcion:
-      'Bekijk en beheer de Docker- of Podman-containers op deze computer. WolfCore Dev maakt, verwijdert of downloadt geen containers, images of volumes.',
+      'Bekijk en beheer de Docker- of Podman-containers van deze computer, hun images en de projecten met Compose. WolfCore Dev maakt geen losse containers aan, verwijdert geen volumes en installeert Docker of Podman nooit uit zichzelf.',
     motor: 'Engine',
     refrescar: 'Vernieuwen',
     detectando: 'Zoeken naar Docker en Podman…',

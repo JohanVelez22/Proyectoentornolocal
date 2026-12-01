@@ -4730,4 +4730,88 @@ export const ruExtra: TextosParciales = {
     exportado: 'Файл CSV сохранён',
     errorLeer: 'Не удалось прочитать историю использования ИИ',
   },
+  contenedores: {
+    compose: {
+      explicacion:
+        'Docker Compose запускает сразу несколько контейнеров по файлу compose.yaml или docker-compose.yml в папке проекта. «Остановить» останавливает и удаляет эти контейнеры, но никогда не удаляет тома (их данные).',
+      vacioTitulo: 'Ни один проект не использует Compose',
+      vacioTexto:
+        'Здесь появятся проекты WolfCore Dev, в папке которых есть файл compose.yaml или docker-compose.yml.',
+      servicios: 'Сервисы',
+      estadoCorriendo: 'Работает',
+      estadoDetenido: 'Остановлен',
+      estadoSinCrear: 'Не создан',
+      resumen: (en: number, total: number) => `Работает ${en} из ${total}`,
+      levantar: 'Запустить',
+      bajar: 'Остановить',
+      registros: 'Журналы',
+      archivo: (a: string) => `Файл: ${a}`,
+      sinCompose: (m: string) =>
+        `Для ${m} недоступен Compose. Установите плагин Compose для движка (в Docker Desktop он уже есть).`,
+      errorArchivo: 'Compose не смог прочитать файл:',
+      confirmarLevantarTitulo: 'Запустить проект?',
+      confirmarLevantar: (n: string, a: string) =>
+        `Будет выполнено «docker compose up -d» с файлом ${a} проекта «${n}». Будет сделано всё, что указано в этом файле: возможна загрузка образов из Интернета и создание контейнеров. Проверьте файл, если писали его не вы.`,
+      confirmarBajarTitulo: 'Остановить проект?',
+      confirmarBajar: (n: string) =>
+        `Контейнеры проекта «${n}» будут остановлены и удалены («docker compose down»). Тома и образы не удаляются: данные сохраняются.`,
+      avisoSocket:
+        'Файл подключает сокет Docker или Podman: этот контейнер сможет управлять всеми остальными.',
+      avisoPrivilegiado:
+        'Файл требует привилегированный контейнер (privileged): у него будут почти такие же права, как у вашего компьютера.',
+      avisoRedHost:
+        'Файл использует сеть вашего компьютера (network_mode: host): контейнер не изолирован от сети.',
+      avisoPidHost:
+        'Файл делит процессы вашего компьютера (pid: host): контейнер видит остальные процессы.',
+      hechoLevantar: (n: string) => `Проект «${n}» запущен.`,
+      hechoBajar: (n: string) => `Проект «${n}» остановлен.`,
+    },
+    volumenes: {
+      aviso:
+        'Тома хранят данные контейнеров (например, базу данных). Здесь они только перечислены: WolfCore Dev никогда их не удаляет, чтобы вы не потеряли данные случайно.',
+      vacio: 'Томов нет.',
+      columnaNombre: 'Имя',
+      columnaDriver: 'Драйвер',
+    },
+    imagenes: {
+      vacioTitulo: 'Образов нет',
+      vacioTexto:
+        'Образы — это шаблоны, из которых создаются контейнеры. Они появятся здесь, когда Docker или Podman загрузит или соберёт образ.',
+      columnaNombre: 'Имя',
+      columnaEtiqueta: 'Тег',
+      columnaTamano: 'Размер',
+      columnaEstado: 'Использование',
+      enUso: 'Используется',
+      sinUso: 'Не используется',
+      sinNombre: '(без имени)',
+      quitar: 'Удалить',
+      quitarEnUso: 'Её использует контейнер: удалить нельзя',
+      confirmarTitulo: 'Удалить образ?',
+      confirmar: (n: string) =>
+        `Образ «${n}» будет удалён с этого компьютера. Если он понадобится снова, его придётся загрузить заново. Контейнеры и тома не затрагиваются.`,
+      hecho: (n: string) => `Образ «${n}» удалён.`,
+    },
+    queSon:
+      'Контейнер — это упакованное приложение, которое работает изолированно на вашем компьютере (база данных, тестовый сервер…). Для них нужен Docker или Podman.',
+    pestanaContenedores: 'Контейнеры',
+    pestanaImagenes: 'Образы',
+    pestanaVolumenes: 'Тома',
+    pestanaCompose: 'Compose',
+    abrir: 'Открыть',
+    abrirEn: (u: string) => `Открыть ${u} в браузере`,
+    columnaUso: 'ЦП и память',
+    usoCelda: (cpu: string, mem: string) => `ЦП ${cpu} · ${mem}`,
+    borrar: 'Удалить',
+    borrarSoloDetenido: 'Удалить можно только остановленный контейнер',
+    confirmarBorrarTitulo: 'Удалить контейнер?',
+    confirmarBorrar: (n: string) =>
+      `Контейнер «${n}» будет удалён. Тома (сохранённые данные) не затрагиваются. Это нельзя отменить.`,
+    hechoBorrado: (n: string) => `«${n}» удалён.`,
+    registroPausar: 'Пауза',
+    registroSeguir: 'Следить',
+    registroCopiar: 'Копировать',
+    registroCopiado: 'Журнал скопирован.',
+    registroPausado: (n: number) => `Пауза: новых строк в ожидании — ${n}.`,
+    registroTope: (n: number) => `Показываются не более последних ${n} строк.`,
+  },
 };

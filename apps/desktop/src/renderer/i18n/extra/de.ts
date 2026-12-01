@@ -4843,4 +4843,88 @@ export const deExtra: TextosParciales = {
     exportado: 'CSV-Datei gespeichert',
     errorLeer: 'Der KI-Nutzungsverlauf konnte nicht gelesen werden',
   },
+  contenedores: {
+    compose: {
+      explicacion:
+        'Docker Compose startet mehrere Container auf einmal anhand der Datei compose.yaml oder docker-compose.yml im Ordner eines Projekts. „Herunterfahren“ stoppt und entfernt diese Container, löscht aber nie die Volumes (deren Daten).',
+      vacioTitulo: 'Kein Projekt verwendet Compose',
+      vacioTexto:
+        'Hier erscheinen Projekte von WolfCore Dev, die in ihrem Ordner eine Datei compose.yaml oder docker-compose.yml haben.',
+      servicios: 'Dienste',
+      estadoCorriendo: 'Läuft',
+      estadoDetenido: 'Angehalten',
+      estadoSinCrear: 'Nicht erstellt',
+      resumen: (en: number, total: number) => `${en} von ${total} laufen`,
+      levantar: 'Hochfahren',
+      bajar: 'Herunterfahren',
+      registros: 'Protokolle',
+      archivo: (a: string) => `Datei: ${a}`,
+      sinCompose: (m: string) =>
+        `Für ${m} ist Compose nicht verfügbar. Installieren Sie das Compose-Plugin der Engine (Docker Desktop enthält es bereits).`,
+      errorArchivo: 'Compose konnte die Datei nicht lesen:',
+      confirmarLevantarTitulo: 'Projekt hochfahren?',
+      confirmarLevantar: (n: string, a: string) =>
+        `„docker compose up -d“ wird mit der Datei ${a} des Projekts „${n}“ ausgeführt. Es geschieht, was diese Datei vorgibt: Images können aus dem Internet geladen und Container erstellt werden. Prüfen Sie die Datei, wenn Sie sie nicht selbst geschrieben haben.`,
+      confirmarBajarTitulo: 'Projekt herunterfahren?',
+      confirmarBajar: (n: string) =>
+        `Die Container des Projekts „${n}“ werden angehalten und entfernt („docker compose down“). Volumes und Images werden nicht gelöscht: Die Daten bleiben erhalten.`,
+      avisoSocket:
+        'Die Datei bindet den Docker- oder Podman-Socket ein: Dieser Container kann alle anderen steuern.',
+      avisoPrivilegiado:
+        'Die Datei verlangt einen privilegierten Container (privileged): Er hat fast dieselben Rechte wie Ihr Computer.',
+      avisoRedHost:
+        'Die Datei nutzt das Netzwerk Ihres Computers (network_mode: host): Der Container ist nicht vom Netzwerk isoliert.',
+      avisoPidHost:
+        'Die Datei teilt die Prozesse Ihres Computers (pid: host): Der Container kann die anderen Prozesse sehen.',
+      hechoLevantar: (n: string) => `Projekt „${n}“ hochgefahren.`,
+      hechoBajar: (n: string) => `Projekt „${n}“ heruntergefahren.`,
+    },
+    volumenes: {
+      aviso:
+        'Volumes speichern die Daten der Container (zum Beispiel eine Datenbank). Hier werden sie nur aufgelistet: WolfCore Dev löscht sie nie, damit Sie nicht versehentlich Daten verlieren.',
+      vacio: 'Keine Volumes.',
+      columnaNombre: 'Name',
+      columnaDriver: 'Treiber',
+    },
+    imagenes: {
+      vacioTitulo: 'Keine Images',
+      vacioTexto:
+        'Images sind die Vorlagen, aus denen Container entstehen. Sie erscheinen hier, sobald Docker oder Podman eines herunterlädt oder erstellt.',
+      columnaNombre: 'Name',
+      columnaEtiqueta: 'Tag',
+      columnaTamano: 'Größe',
+      columnaEstado: 'Nutzung',
+      enUso: 'In Benutzung',
+      sinUso: 'Ungenutzt',
+      sinNombre: '(ohne Namen)',
+      quitar: 'Entfernen',
+      quitarEnUso: 'Ein Container verwendet es: Es kann nicht entfernt werden',
+      confirmarTitulo: 'Image entfernen?',
+      confirmar: (n: string) =>
+        `Das Image „${n}“ wird von diesem Computer entfernt. Wenn Sie es wieder brauchen, muss es erneut heruntergeladen werden. Container und Volumes bleiben unberührt.`,
+      hecho: (n: string) => `Image „${n}“ entfernt.`,
+    },
+    queSon:
+      'Ein Container ist eine verpackte Anwendung, die isoliert auf Ihrem Computer läuft (eine Datenbank, ein Testserver …). Dafür benötigen Sie Docker oder Podman.',
+    pestanaContenedores: 'Container',
+    pestanaImagenes: 'Images',
+    pestanaVolumenes: 'Volumes',
+    pestanaCompose: 'Compose',
+    abrir: 'Öffnen',
+    abrirEn: (u: string) => `${u} im Browser öffnen`,
+    columnaUso: 'CPU und Speicher',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: 'Löschen',
+    borrarSoloDetenido: 'Nur ein angehaltener Container kann gelöscht werden',
+    confirmarBorrarTitulo: 'Container löschen?',
+    confirmarBorrar: (n: string) =>
+      `Der Container „${n}“ wird gelöscht. Volumes (die gespeicherten Daten) bleiben unberührt. Das lässt sich nicht rückgängig machen.`,
+    hechoBorrado: (n: string) => `„${n}“ gelöscht.`,
+    registroPausar: 'Pausieren',
+    registroSeguir: 'Folgen',
+    registroCopiar: 'Kopieren',
+    registroCopiado: 'Protokoll kopiert.',
+    registroPausado: (n: number) => `Pausiert: ${n} neue Zeilen warten.`,
+    registroTope: (n: number) => `Es werden höchstens die letzten ${n} Zeilen angezeigt.`,
+  },
 };

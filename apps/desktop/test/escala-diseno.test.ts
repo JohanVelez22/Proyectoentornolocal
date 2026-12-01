@@ -51,6 +51,12 @@ const MIGRADOS: string[] = [
   'componentes/chat/DialogoSecretosChat.vue',
   'componentes/chat/ListaConversaciones.vue',
   'componentes/chat/MensajeChat.vue',
+  'vistas/Contenedores.vue',
+  'componentes/FilaContenedor.vue',
+  'componentes/contenedores/PanelCompose.vue',
+  'componentes/contenedores/PanelImagenes.vue',
+  'componentes/contenedores/PanelVolumenes.vue',
+  'componentes/contenedores/VisorRegistro.vue',
 ];
 
 /**

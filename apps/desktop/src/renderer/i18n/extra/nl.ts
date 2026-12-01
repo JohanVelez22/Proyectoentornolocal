@@ -4786,4 +4786,88 @@ export const nlExtra: TextosParciales = {
     exportado: 'CSV-bestand opgeslagen',
     errorLeer: 'De AI-gebruiksgeschiedenis kon niet worden gelezen',
   },
+  contenedores: {
+    compose: {
+      explicacion:
+        'Docker Compose start meerdere containers tegelijk vanuit het bestand compose.yaml of docker-compose.yml in de map van een project. ‘Omlaag’ stopt en verwijdert die containers, maar verwijdert nooit de volumes (hun gegevens).',
+      vacioTitulo: 'Geen project gebruikt Compose',
+      vacioTexto:
+        'Hier verschijnen projecten van WolfCore Dev die een bestand compose.yaml of docker-compose.yml in hun map hebben.',
+      servicios: 'Services',
+      estadoCorriendo: 'Actief',
+      estadoDetenido: 'Gestopt',
+      estadoSinCrear: 'Niet aangemaakt',
+      resumen: (en: number, total: number) => `${en} van ${total} actief`,
+      levantar: 'Omhoog',
+      bajar: 'Omlaag',
+      registros: 'Logboeken',
+      archivo: (a: string) => `Bestand: ${a}`,
+      sinCompose: (m: string) =>
+        `Voor ${m} is Compose niet beschikbaar. Installeer de Compose-plug-in van de engine (Docker Desktop bevat die al).`,
+      errorArchivo: 'Compose kon het bestand niet lezen:',
+      confirmarLevantarTitulo: 'Project omhoog brengen?',
+      confirmarLevantar: (n: string, a: string) =>
+        `‘docker compose up -d’ wordt uitgevoerd met het bestand ${a} van het project ‘${n}’. Het doet wat dat bestand voorschrijft: er kunnen images van internet worden gedownload en containers worden aangemaakt. Controleer het bestand als u het niet zelf hebt geschreven.`,
+      confirmarBajarTitulo: 'Project omlaag brengen?',
+      confirmarBajar: (n: string) =>
+        `De containers van het project ‘${n}’ worden gestopt en verwijderd (‘docker compose down’). Volumes en images worden niet verwijderd: de gegevens blijven bewaard.`,
+      avisoSocket:
+        'Het bestand koppelt de Docker- of Podman-socket: die container kan alle andere besturen.',
+      avisoPrivilegiado:
+        'Het bestand vraagt om een bevoorrechte container (privileged): die krijgt bijna dezelfde rechten als uw computer.',
+      avisoRedHost:
+        'Het bestand gebruikt het netwerk van uw computer (network_mode: host): de container is niet van het netwerk geïsoleerd.',
+      avisoPidHost:
+        'Het bestand deelt de processen van uw computer (pid: host): de container kan de andere processen zien.',
+      hechoLevantar: (n: string) => `Project ‘${n}’ is omhoog gebracht.`,
+      hechoBajar: (n: string) => `Project ‘${n}’ is omlaag gebracht.`,
+    },
+    volumenes: {
+      aviso:
+        'Volumes bewaren de gegevens van containers (bijvoorbeeld een database). Hier worden ze alleen getoond: WolfCore Dev verwijdert ze nooit, zodat u niet per ongeluk gegevens kwijtraakt.',
+      vacio: 'Geen volumes.',
+      columnaNombre: 'Naam',
+      columnaDriver: 'Stuurprogramma',
+    },
+    imagenes: {
+      vacioTitulo: 'Geen images',
+      vacioTexto:
+        'Images zijn de sjablonen waaruit containers ontstaan. Ze verschijnen hier zodra Docker of Podman er een downloadt of bouwt.',
+      columnaNombre: 'Naam',
+      columnaEtiqueta: 'Tag',
+      columnaTamano: 'Grootte',
+      columnaEstado: 'Gebruik',
+      enUso: 'In gebruik',
+      sinUso: 'Ongebruikt',
+      sinNombre: '(zonder naam)',
+      quitar: 'Verwijderen',
+      quitarEnUso: 'Een container gebruikt het: het kan niet worden verwijderd',
+      confirmarTitulo: 'Image verwijderen?',
+      confirmar: (n: string) =>
+        `Het image ‘${n}’ wordt van deze computer verwijderd. Als u het weer nodig hebt, moet het opnieuw worden gedownload. Containers en volumes blijven ongemoeid.`,
+      hecho: (n: string) => `Image ‘${n}’ verwijderd.`,
+    },
+    queSon:
+      'Een container is een verpakte toepassing die geïsoleerd op uw computer draait (een database, een testserver…). Om ze te gebruiken hebt u Docker of Podman nodig.',
+    pestanaContenedores: 'Containers',
+    pestanaImagenes: 'Images',
+    pestanaVolumenes: 'Volumes',
+    pestanaCompose: 'Compose',
+    abrir: 'Openen',
+    abrirEn: (u: string) => `${u} openen in de browser`,
+    columnaUso: 'CPU en geheugen',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: 'Verwijderen',
+    borrarSoloDetenido: 'Alleen een gestopte container kan worden verwijderd',
+    confirmarBorrarTitulo: 'Container verwijderen?',
+    confirmarBorrar: (n: string) =>
+      `De container ‘${n}’ wordt verwijderd. Volumes (de opgeslagen gegevens) blijven ongemoeid. Dit kan niet ongedaan worden gemaakt.`,
+    hechoBorrado: (n: string) => `‘${n}’ verwijderd.`,
+    registroPausar: 'Pauzeren',
+    registroSeguir: 'Volgen',
+    registroCopiar: 'Kopiëren',
+    registroCopiado: 'Logboek gekopieerd.',
+    registroPausado: (n: number) => `Gepauzeerd: ${n} nieuwe regels wachten.`,
+    registroTope: (n: number) => `Er worden hoogstens de laatste ${n} regels getoond.`,
+  },
 };

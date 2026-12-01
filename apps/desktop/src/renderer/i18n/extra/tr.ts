@@ -4631,4 +4631,88 @@ export const trExtra: TextosParciales = {
     exportado: 'CSV dosyası kaydedildi',
     errorLeer: 'Yapay zekâ kullanım geçmişi okunamadı',
   },
+  contenedores: {
+    compose: {
+      explicacion:
+        'Docker Compose, bir projenin klasöründeki compose.yaml veya docker-compose.yml dosyasından birkaç kapsayıcıyı birden başlatır. «İndir» bu kapsayıcıları durdurup kaldırır, ancak birimleri (verilerini) asla silmez.',
+      vacioTitulo: 'Hiçbir proje Compose kullanmıyor',
+      vacioTexto:
+        'Klasöründe compose.yaml veya docker-compose.yml dosyası bulunan WolfCore Dev projeleri burada görünür.',
+      servicios: 'Hizmetler',
+      estadoCorriendo: 'Çalışıyor',
+      estadoDetenido: 'Durduruldu',
+      estadoSinCrear: 'Oluşturulmadı',
+      resumen: (en: number, total: number) => `${total} içinden ${en} çalışıyor`,
+      levantar: 'Başlat',
+      bajar: 'İndir',
+      registros: 'Günlükler',
+      archivo: (a: string) => `Dosya: ${a}`,
+      sinCompose: (m: string) =>
+        `${m} için Compose kullanılamıyor. Motorun Compose eklentisini kurun (Docker Desktop zaten içerir).`,
+      errorArchivo: 'Compose dosyayı okuyamadı:',
+      confirmarLevantarTitulo: 'Proje başlatılsın mı?',
+      confirmarLevantar: (n: string, a: string) =>
+        `«${n}» projesinin ${a} dosyasıyla «docker compose up -d» çalıştırılacak. Dosyada yazanı yapar: İnternetten imaj indirebilir ve kapsayıcı oluşturabilir. Dosyayı siz yazmadıysanız gözden geçirin.`,
+      confirmarBajarTitulo: 'Proje indirilsin mi?',
+      confirmarBajar: (n: string) =>
+        `«${n}» projesinin kapsayıcıları durdurulup kaldırılacak («docker compose down»). Birimler ve imajlar silinmez: veriler korunur.`,
+      avisoSocket:
+        'Dosya Docker veya Podman soketini bağlıyor: bu kapsayıcı diğer tüm kapsayıcıları denetleyebilir.',
+      avisoPrivilegiado:
+        'Dosya ayrıcalıklı bir kapsayıcı (privileged) istiyor: bilgisayarınızla neredeyse aynı izinlere sahip olur.',
+      avisoRedHost:
+        'Dosya bilgisayarınızın ağını kullanıyor (network_mode: host): kapsayıcı ağdan yalıtılmaz.',
+      avisoPidHost:
+        'Dosya bilgisayarınızın işlemlerini paylaşıyor (pid: host): kapsayıcı diğer işlemleri görebilir.',
+      hechoLevantar: (n: string) => `«${n}» projesi başlatıldı.`,
+      hechoBajar: (n: string) => `«${n}» projesi indirildi.`,
+    },
+    volumenes: {
+      aviso:
+        'Birimler kapsayıcıların verilerini (örneğin bir veritabanı) saklar. Burada yalnızca listelenir: WolfCore Dev bunları asla silmez, böylece yanlışlıkla veri kaybetmezsiniz.',
+      vacio: 'Birim yok.',
+      columnaNombre: 'Ad',
+      columnaDriver: 'Sürücü',
+    },
+    imagenes: {
+      vacioTitulo: 'İmaj yok',
+      vacioTexto:
+        'İmajlar, kapsayıcıların oluşturulduğu şablonlardır. Docker veya Podman bir imaj indirdiğinde ya da oluşturduğunda burada görünür.',
+      columnaNombre: 'Ad',
+      columnaEtiqueta: 'Etiket',
+      columnaTamano: 'Boyut',
+      columnaEstado: 'Kullanım',
+      enUso: 'Kullanımda',
+      sinUso: 'Kullanılmıyor',
+      sinNombre: '(adsız)',
+      quitar: 'Kaldır',
+      quitarEnUso: 'Bir kapsayıcı kullanıyor: kaldırılamaz',
+      confirmarTitulo: 'İmaj kaldırılsın mı?',
+      confirmar: (n: string) =>
+        `«${n}» imajı bu bilgisayardan kaldırılacak. Yeniden gerekirse tekrar indirilmesi gerekir. Kapsayıcılara ve birimlere dokunulmaz.`,
+      hecho: (n: string) => `«${n}» imajı kaldırıldı.`,
+    },
+    queSon:
+      'Kapsayıcı, bilgisayarınızda yalıtılmış çalışan paketlenmiş bir uygulamadır (veritabanı, test sunucusu…). Kullanmak için Docker veya Podman gerekir.',
+    pestanaContenedores: 'Kapsayıcılar',
+    pestanaImagenes: 'İmajlar',
+    pestanaVolumenes: 'Birimler',
+    pestanaCompose: 'Compose',
+    abrir: 'Aç',
+    abrirEn: (u: string) => `${u} adresini tarayıcıda aç`,
+    columnaUso: 'CPU ve bellek',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: 'Sil',
+    borrarSoloDetenido: 'Yalnızca durdurulmuş bir kapsayıcı silinebilir',
+    confirmarBorrarTitulo: 'Kapsayıcı silinsin mi?',
+    confirmarBorrar: (n: string) =>
+      `«${n}» kapsayıcısı silinecek. Birimlere (kayıtlı verilere) dokunulmaz. Bu işlem geri alınamaz.`,
+    hechoBorrado: (n: string) => `«${n}» silindi.`,
+    registroPausar: 'Duraklat',
+    registroSeguir: 'Takip et',
+    registroCopiar: 'Kopyala',
+    registroCopiado: 'Günlük kopyalandı.',
+    registroPausado: (n: number) => `Duraklatıldı: ${n} yeni satır bekliyor.`,
+    registroTope: (n: number) => `En fazla son ${n} satır gösterilir.`,
+  },
 };

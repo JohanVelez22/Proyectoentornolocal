@@ -4111,7 +4111,7 @@ export const ru: TextosParciales = {
   },
   contenedores: {
     descripcion:
-      'Просматривайте и управляйте контейнерами Docker или Podman на этом компьютере. WolfCore Dev не создаёт, не удаляет и не загружает контейнеры, образы или тома.',
+      'Просматривайте контейнеры Docker или Podman на этом компьютере, их образы и проекты с Compose и управляйте ими. WolfCore Dev не создаёт отдельные контейнеры, не удаляет тома и никогда не устанавливает Docker или Podman сам.',
     motor: 'Движок',
     refrescar: 'Обновить',
     detectando: 'Поиск Docker и Podman…',

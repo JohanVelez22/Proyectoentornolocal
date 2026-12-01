@@ -4103,7 +4103,7 @@ export const uk: TextosParciales = {
   },
   contenedores: {
     descripcion:
-      'Переглядайте та керуйте контейнерами Docker або Podman на цьому комп’ютері. WolfCore Dev не створює, не видаляє і не завантажує контейнери, образи чи томи.',
+      "Переглядайте й керуйте контейнерами Docker або Podman на цьому комп'ютері, їхніми образами та проєктами з Compose. WolfCore Dev не створює окремих контейнерів, не видаляє томи й ніколи сам не встановлює Docker чи Podman.",
     motor: 'Рушій',
     refrescar: 'Оновити',
     detectando: 'Пошук Docker і Podman…',
