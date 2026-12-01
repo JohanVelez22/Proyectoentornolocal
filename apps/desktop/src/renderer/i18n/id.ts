@@ -278,6 +278,8 @@ export const id: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell berada dalam mode bahasa terbatas di komputer ini (kebijakan organisasi atau AppLocker): WolfCore Dev tidak dapat membuka terminal. Buka sendiri di folder proyek.',
       'proyectos.no_existe': 'Proyek tidak ada.',
+      'sitios.subdominios_cambiaron':
+        'Subdomain atau berkas hosts berubah sejak pratinjau: periksa lagi dan simpan ulang.',
       'sitios.bajo_demanda_invalido':
         'Mulai sesuai permintaan tidak valid: menit harus antara 5 dan 1440.',
       'sitios.subdominio_invalido':

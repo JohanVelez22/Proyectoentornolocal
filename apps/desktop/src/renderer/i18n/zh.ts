@@ -252,6 +252,7 @@ export const zh: TextosParciales = {
       'terminal.powershell_restringido':
         '此计算机上的 PowerShell 处于受限语言模式（组织策略或 AppLocker）：WolfCore Dev 无法打开终端。请自行在项目文件夹中打开。',
       'proyectos.no_existe': '该项目不存在。',
+      'sitios.subdominios_cambiaron': '自预览以来子域名或 hosts 文件已更改：请检查后重新保存。',
       'sitios.bajo_demanda_invalido': '按需启动设置无效：分钟数须在 5 到 1440 之间。',
       'sitios.subdominio_invalido': '子域名无效：请使用字母、数字和连字符，不含点或空格。',
       'sitios.subdominio_ocupado': '{dominio} 已是站点 {sitio} 的域名。',

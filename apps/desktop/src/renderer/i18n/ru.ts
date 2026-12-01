@@ -288,6 +288,8 @@ export const ru: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell работает в ограниченном режиме языка на этом компьютере (политика организации или AppLocker): WolfCore Dev не может открыть терминал. Откройте его вручную в папке проекта.',
       'proyectos.no_existe': 'Проект не существует.',
+      'sitios.subdominios_cambiaron':
+        'Поддомены или файл hosts изменились после предпросмотра: проверьте их и сохраните снова.',
       'sitios.bajo_demanda_invalido':
         'Недопустимый запуск по требованию: минуты должны быть от 5 до 1440.',
       'sitios.subdominio_invalido':

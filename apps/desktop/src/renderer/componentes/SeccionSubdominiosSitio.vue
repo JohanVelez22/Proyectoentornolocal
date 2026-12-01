@@ -81,12 +81,21 @@ function quitar(l: string): void {
 
 // ---- Guardar: vista previa de hosts y confirmación antes de escribirlo ----
 const previa = ref<PreviaSubdominios | null>(null);
+/** Lo que se pidió en la vista previa: se envía eso mismo (no lo que haya ahora en el campo). */
+const datosPrevia = ref<{ comodin: boolean; lista: string[] } | null>(null);
 const verConfirmar = ref(false);
 
 async function enviar(confirmado: boolean): Promise<void> {
-  const datos = { comodin: comodin.value, lista: [...lista.value] };
+  const p = previa.value;
+  const datos = datosPrevia.value;
+  if (!p || !datos) return;
   const r = await ejecutar('guardar', () =>
-    api().sitios.subdominios(props.sitio.id, datos, confirmado),
+    api().sitios.subdominios(
+      props.sitio.id,
+      { ...datos, lista: [...datos.lista] },
+      confirmado,
+      p.huella,
+    ),
   );
   if (!r) return;
   verConfirmar.value = false;
@@ -100,6 +109,7 @@ async function guardar(): Promise<void> {
   const p = await ejecutar('previa', () => api().sitios.subdominiosPrevia(props.sitio.id, datos));
   if (!p) return;
   previa.value = p;
+  datosPrevia.value = datos;
   // Solo cambia Nginx (y el certificado): no hace falta permiso de administrador.
   if (!p.tocaHosts) await enviar(false);
   else verConfirmar.value = true;

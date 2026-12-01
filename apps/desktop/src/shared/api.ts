@@ -1038,6 +1038,8 @@ export interface ApiEntorno {
       id: string,
       datos: SubdominiosSitio,
       confirmado: boolean,
+      /** La `huella` de la vista previa que se mostró (el núcleo la exige igual). */
+      huella: string,
     ): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }>;
     /** El usuario abrió el proyecto: con «Encender al abrir», enciende lo parado que necesita. */
     alAbrir(id: string): Promise<ResultadoAlAbrir>;

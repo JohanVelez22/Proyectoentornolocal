@@ -721,6 +721,8 @@ export const fr: Textos = {
       'terminal.powershell_restringido':
         'PowerShell est en mode de langage restreint sur cet ordinateur (stratégie de l’organisation ou AppLocker) : WolfCore Dev ne peut pas ouvrir le terminal. Ouvrez-le vous-même dans le dossier du projet.',
       'proyectos.no_existe': 'Le projet n’existe pas.',
+      'sitios.subdominios_cambiaron':
+        'Les sous-domaines ou le fichier hosts ont changé depuis l’aperçu : vérifiez-les et enregistrez à nouveau.',
       'sitios.bajo_demanda_invalido':
         'Démarrage à la demande non valide : les minutes doivent être entre 5 et 1440.',
       'sitios.subdominio_invalido':

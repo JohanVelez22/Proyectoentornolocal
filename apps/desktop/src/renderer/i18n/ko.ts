@@ -281,6 +281,8 @@ export const ko: TextosParciales = {
       'terminal.powershell_restringido':
         '이 컴퓨터에서 PowerShell이 제한된 언어 모드(조직 정책 또는 AppLocker)로 설정되어 있어 WolfCore Dev가 터미널을 열 수 없습니다. 프로젝트 폴더에서 직접 터미널을 여십시오.',
       'proyectos.no_existe': '프로젝트가 존재하지 않습니다.',
+      'sitios.subdominios_cambiaron':
+        '미리 보기 이후 하위 도메인이나 hosts 파일이 바뀌었습니다. 확인한 뒤 다시 저장하세요.',
       'sitios.bajo_demanda_invalido':
         '필요할 때 시작 설정이 올바르지 않습니다. 분은 5~1440 사이여야 합니다.',
       'sitios.subdominio_invalido':

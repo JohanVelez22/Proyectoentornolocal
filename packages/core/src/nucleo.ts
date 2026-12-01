@@ -6699,15 +6699,31 @@ export class Nucleo {
     sitioId: string,
     datos: unknown,
     confirmado: unknown,
+    huella: unknown,
   ): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }> {
-    const { nuevos, previa } = await this.subdominiosPedidos(sitioId, datos);
-    if (previa.tocaHosts && confirmado !== true) {
-      throw new ErrorWolf(
-        'sitios.subdominios_sin_confirmar',
-        'Confirme el cambio del archivo hosts antes de guardar los subdominios.',
-      );
-    }
-    const sitio = await this.sitios.editar(sitioId, { subdominios: nuevos });
+    // Validar, comparar con lo mostrado y guardar en la misma cola de la configuración: entre la
+    // vista previa confirmada y la escritura nada puede cambiar las líneas de hosts (B1).
+    await this.sitios.modificarConfig((c) => {
+      const s = c.sitios.find((x) => x.id === sitioId);
+      if (!s) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${sitioId}`);
+      const nuevos = validarSubdominios(datos, s, c.sitios);
+      const previa = previaSubdominios(s, nuevos, c.sitios);
+      if (previa.tocaHosts && confirmado !== true) {
+        throw new ErrorWolf(
+          'sitios.subdominios_sin_confirmar',
+          'Confirme el cambio del archivo hosts antes de guardar los subdominios.',
+        );
+      }
+      if (huella !== previa.huella) {
+        throw new ErrorWolf(
+          'sitios.subdominios_cambiaron',
+          'Los subdominios o el archivo hosts cambiaron desde la vista previa: revíselos otra vez.',
+        );
+      }
+      s.subdominios = nuevos;
+    });
+    const sitio = await this.sitioPorId(sitioId);
+    this.eventos.emit('sitio:cambio', await this.sitios.listar());
     if (sitio.https) {
       try {
         await this.https.asegurarCertificado(sitio);

@@ -268,6 +268,8 @@ export const hi: TextosParciales = {
       'terminal.powershell_restringido':
         'इस कंप्यूटर पर PowerShell प्रतिबंधित भाषा मोड में है (संगठन नीति या AppLocker): WolfCore Dev टर्मिनल नहीं खोल सकता। इसे प्रोजेक्ट फ़ोल्डर में स्वयं खोलें।',
       'proyectos.no_existe': 'प्रोजेक्ट मौजूद नहीं है।',
+      'sitios.subdominios_cambiaron':
+        'पूर्वावलोकन के बाद सबडोमेन या hosts फ़ाइल बदल गई: इन्हें जाँचें और फिर से सहेजें।',
       'sitios.bajo_demanda_invalido': 'माँग पर शुरू करना अमान्य: मिनट 5 से 1440 के बीच होने चाहिए।',
       'sitios.subdominio_invalido':
         'अमान्य सबडोमेन: अक्षर, अंक और हाइफ़न का उपयोग करें, बिना बिंदु या स्पेस के।',

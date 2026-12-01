@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { ErrorWolf } from '../errores';
 import type { Sitio, SubdominiosSitio } from '../tipos';
 
@@ -100,6 +101,11 @@ export interface PreviaSubdominios {
   certificado: string[];
   /** ¿Hay que escribir el archivo hosts (pide confirmación y permiso de administrador)? */
   tocaHosts: boolean;
+  /**
+   * SHA-256 de lo pedido y de lo que se mostró: guardar exige la misma (si entre la vista previa
+   * y la confirmación cambió algo, las líneas de hosts ya no son las que el usuario vio).
+   */
+  huella: string;
 }
 
 export function previaSubdominios(
@@ -118,11 +124,15 @@ export function previaSubdominios(
   const hostsQuitar = [...antes]
     .filter((d) => !ahora.has(d) && !ajenos.has(d))
     .flatMap(lineasHosts);
-  return {
+  const previa = {
     hostsAgregar,
     hostsQuitar,
     serverName: `server_name ${nombresServidor(despues).join(' ')};`,
     certificado: s.https ? nombresServidor(despues) : [],
     tocaHosts: hostsAgregar.length + hostsQuitar.length > 0,
   };
+  const huella = createHash('sha256')
+    .update(JSON.stringify({ sitio: s.id, nuevos, previa }))
+    .digest('hex');
+  return { ...previa, huella };
 }

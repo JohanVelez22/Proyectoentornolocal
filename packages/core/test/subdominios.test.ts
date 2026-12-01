@@ -171,14 +171,22 @@ describe('Nucleo.subdominiosSitio', () => {
   it('sin confirmación no guarda nada si cambia hosts; con ella escribe las líneas concretas', async () => {
     const { n, hosts } = await crear();
     const datos = { comodin: true, lista: ['api'] };
-    expect((await n.previaSubdominiosSitio('tienda', datos)).hostsAgregar).toContain(
-      '127.0.0.1  api.tienda.test',
-    );
-    await expect(n.subdominiosSitio('tienda', datos, 'true')).rejects.toMatchObject({
+    const previa = await n.previaSubdominiosSitio('tienda', datos);
+    expect(previa.hostsAgregar).toContain('127.0.0.1  api.tienda.test');
+
+    await expect(n.subdominiosSitio('tienda', datos, 'true', previa.huella)).rejects.toMatchObject({
       codigo: 'sitios.subdominios_sin_confirmar',
     });
     expect((await n.config.leer()).sitios[0]!.subdominios).toBeUndefined();
-    const r = await n.subdominiosSitio('tienda', datos, true);
+    // B1: otros datos (o lo mismo con otra huella) que los de la vista previa no se guardan.
+    await expect(
+      n.subdominiosSitio('tienda', { comodin: true, lista: ['otro'] }, true, previa.huella),
+    ).rejects.toMatchObject({ codigo: 'sitios.subdominios_cambiaron' });
+    await expect(n.subdominiosSitio('tienda', datos, true, 'f'.repeat(64))).rejects.toMatchObject({
+      codigo: 'sitios.subdominios_cambiaron',
+    });
+    expect((await n.config.leer()).sitios[0]!.subdominios).toBeUndefined();
+    const r = await n.subdominiosSitio('tienda', datos, true, previa.huella);
     expect(r.sitio.subdominios).toEqual(datos);
     expect(existsSync(hosts)).toBe(true);
     const texto = readFileSync(hosts, 'utf8');
@@ -188,7 +196,9 @@ describe('Nucleo.subdominiosSitio', () => {
 
   it('solo el comodín (sin concretos) no pide confirmación; guardar el sitio no lo borra', async () => {
     const { n } = await crear();
-    await n.subdominiosSitio('tienda', { comodin: true, lista: [] }, false);
+    const solo = { comodin: true, lista: [] };
+    const p = await n.previaSubdominiosSitio('tienda', solo);
+    await n.subdominiosSitio('tienda', solo, false, p.huella);
     const { id: _id, ...resto } = (await n.config.leer()).sitios[0]!;
     void _id;
     await n.guardarSitio(

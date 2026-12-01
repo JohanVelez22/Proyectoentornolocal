@@ -28,6 +28,7 @@ beforeEach(() => {
       serverName: `server_name tienda.test${d.comodin ? ' *.tienda.test' : ''};`,
       certificado: [],
       tocaHosts: d.comodin && d.lista.length > 0,
+      huella: 'a'.repeat(64),
     })),
     subdominios: vi.fn(async (_id: string, d: object) => ({ sitio: { subdominios: d }, aplicar })),
   };
@@ -93,7 +94,12 @@ describe('SeccionSubdominiosSitio.vue', () => {
     document.querySelector<HTMLButtonElement>('[data-testid="subdominios-guardar"]')!.click();
     await espera();
     expect(sitios.subdominiosPrevia).toHaveBeenCalledWith('tienda', { comodin: true, lista: [] });
-    expect(sitios.subdominios).toHaveBeenCalledWith('tienda', { comodin: true, lista: [] }, false);
+    expect(sitios.subdominios).toHaveBeenCalledWith(
+      'tienda',
+      { comodin: true, lista: [] },
+      false,
+      'a'.repeat(64),
+    );
     expect(document.querySelector('[data-testid="subdominios-confirmar"]')).toBeNull();
     expect(aplicados).toContainEqual(aplicar);
   });
@@ -112,12 +118,17 @@ describe('SeccionSubdominiosSitio.vue', () => {
       ),
     );
     expect(sitios.subdominios).not.toHaveBeenCalled();
+    // B1: lo que se escriba con el diálogo abierto no cambia lo que se envía (lo de la vista previa).
+    await escribir('pagos');
+    botonCon(t.agregar)!.click();
+    await espera();
     document.querySelector<HTMLButtonElement>('[data-testid="subdominios-confirmar"]')!.click();
     await espera();
     expect(sitios.subdominios).toHaveBeenCalledWith(
       'tienda',
       { comodin: true, lista: ['api'] },
       true,
+      'a'.repeat(64),
     );
   });
 
@@ -165,17 +176,25 @@ describe('IPC de subdominios', () => {
     expect(r.error?.codigo).toBe('sitios.subdominio_invalido');
     expect((await llamar('sitios.subdominiosPrevia', 'tienda', ['api'])).ok).toBe(false);
     expect(nucleo.subdominiosSitio).not.toHaveBeenCalled();
-    await llamar('sitios.subdominios', 'tienda', { comodin: true, lista: ['api'] }, 'true');
+    await llamar('sitios.subdominios', 'tienda', { comodin: true, lista: ['api'] }, 'true', 'x');
     expect(nucleo.subdominiosSitio).toHaveBeenLastCalledWith(
       'tienda',
       { comodin: true, lista: ['api'] },
       false,
+      '',
     );
-    await llamar('sitios.subdominios', 'tienda', { comodin: true, lista: ['api'] }, true);
+    await llamar(
+      'sitios.subdominios',
+      'tienda',
+      { comodin: true, lista: ['api'] },
+      true,
+      'b'.repeat(64),
+    );
     expect(nucleo.subdominiosSitio).toHaveBeenLastCalledWith(
       'tienda',
       { comodin: true, lista: ['api'] },
       true,
+      'b'.repeat(64),
     );
   });
 });

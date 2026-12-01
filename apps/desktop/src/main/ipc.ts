@@ -158,6 +158,7 @@ import {
   idSitioSubdominios,
   datosSubdominios,
   confirmadoSubdominios,
+  huellaSubdominios,
   datosBajoDemanda,
   cambioVhost,
   idSitioNginx,
@@ -2024,9 +2025,14 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const sitio = idSitioSubdominios(id);
     return n.previaSubdominiosSitio(sitio, datosSubdominios(datos));
   },
-  'sitios.subdominios': (n, _s, id, datos, confirmado) => {
+  'sitios.subdominios': (n, _s, id, datos, confirmado, huella) => {
     const sitio = idSitioSubdominios(id);
-    return n.subdominiosSitio(sitio, datosSubdominios(datos), confirmadoSubdominios(confirmado));
+    return n.subdominiosSitio(
+      sitio,
+      datosSubdominios(datos),
+      confirmadoSubdominios(confirmado),
+      huellaSubdominios(huella),
+    );
   },
   // ---- Arranque bajo demanda (G3c): abrir el proyecto y guardar su opción ----
   'sitios.alAbrir': (n, _s, id) => n.alAbrirProyecto(idSitioSubdominios(id)),

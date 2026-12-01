@@ -1318,6 +1318,10 @@ export function datosBajoDemanda(v: unknown): Record<string, unknown> {
 /** Confirmación de cambiar el archivo hosts: solo `true` exacto cuenta (el núcleo la exige). */
 export const confirmadoSubdominios = (v: unknown): boolean => v === true;
 
+/** Huella de la vista previa de subdominios: 64 hex; otra cosa llega vacía y el núcleo la rechaza. */
+export const huellaSubdominios = (v: unknown): string =>
+  typeof v === 'string' && /^[0-9a-f]{64}$/.test(v) ? v : '';
+
 /** Ajustes del interruptor de Xdebug de una versión: objeto plano (el núcleo valida cada campo). */
 export function ajustesXdebugRama(v: unknown): Record<string, unknown> {
   try {

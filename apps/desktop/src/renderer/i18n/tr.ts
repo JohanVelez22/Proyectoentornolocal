@@ -275,6 +275,8 @@ export const tr: TextosParciales = {
       'terminal.powershell_restringido':
         'Bu bilgisayarda PowerShell kısıtlı dil modunda (kuruluş ilkesi veya AppLocker): WolfCore Dev terminali açamıyor. Proje klasöründe kendiniz açın.',
       'proyectos.no_existe': 'Proje mevcut değil.',
+      'sitios.subdominios_cambiaron':
+        'Alt alan adları veya hosts dosyası önizlemeden bu yana değişti: gözden geçirip yeniden kaydedin.',
       'sitios.bajo_demanda_invalido':
         'Geçersiz isteğe bağlı başlatma: dakika 5 ile 1440 arasında olmalı.',
       'sitios.subdominio_invalido':

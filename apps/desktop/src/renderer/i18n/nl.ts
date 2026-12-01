@@ -283,6 +283,8 @@ export const nl: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell staat op dit systeem in de beperkte taalmodus (organisatiebeleid of AppLocker): WolfCore Dev kan de terminal niet openen. Open deze zelf in de projectmap.',
       'proyectos.no_existe': 'Het project bestaat niet.',
+      'sitios.subdominios_cambiaron':
+        'De subdomeinen of het hosts-bestand zijn gewijzigd sinds het voorbeeld: controleer ze en sla opnieuw op.',
       'sitios.bajo_demanda_invalido':
         'Ongeldige start op aanvraag: de minuten moeten tussen 5 en 1440 liggen.',
       'sitios.subdominio_invalido':

@@ -495,6 +495,7 @@ export const PARAMETROS_ERROR = {
   'sitios.subdominio_invalido': ['campo', 'valor'],
   'sitios.subdominio_ocupado': ['dominio', 'sitio'],
   'sitios.subdominios_sin_confirmar': [],
+  'sitios.subdominios_cambiaron': [],
   'sitios.bajo_demanda_invalido': ['campo'],
   // workspaces de arranque (D28)
   'workspaces.no_existe': [],

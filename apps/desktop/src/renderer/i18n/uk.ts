@@ -285,6 +285,8 @@ export const uk: TextosParciales = {
       'terminal.powershell_restringido':
         "PowerShell працює в режимі обмеженої мови на цьому комп'ютері (політика організації або AppLocker): WolfCore Dev не може відкрити термінал. Відкрийте його самостійно в папці проєкту.",
       'proyectos.no_existe': 'Проєкт не існує.',
+      'sitios.subdominios_cambiaron':
+        'Піддомени або файл hosts змінилися після попереднього перегляду: перевірте їх і збережіть знову.',
       'sitios.bajo_demanda_invalido':
         'Неприпустимий запуск на вимогу: хвилини мають бути від 5 до 1440.',
       'sitios.subdominio_invalido':

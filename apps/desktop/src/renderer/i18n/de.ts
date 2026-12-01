@@ -294,6 +294,8 @@ export const de: TextosParciales = {
       'terminal.powershell_restringido':
         'PowerShell befindet sich auf diesem Computer im eingeschränkten Sprachmodus (Organisationsrichtlinie oder AppLocker): WolfCore Dev kann das Terminal nicht öffnen. Öffnen Sie es selbst im Projektordner.',
       'proyectos.no_existe': 'Das Projekt existiert nicht.',
+      'sitios.subdominios_cambiaron':
+        'Die Subdomains oder die hosts-Datei haben sich seit der Vorschau geändert: Prüfen Sie sie und speichern Sie erneut.',
       'sitios.bajo_demanda_invalido':
         'Ungültiger Start bei Bedarf: Die Minuten müssen zwischen 5 und 1440 liegen.',
       'sitios.subdominio_invalido':

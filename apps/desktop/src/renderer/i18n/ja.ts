@@ -288,6 +288,8 @@ export const ja: TextosParciales = {
       'terminal.powershell_restringido':
         'この端末では PowerShell が制限付き言語モードになっています（組織ポリシーまたは AppLocker）。WolfCore Dev からターミナルを開けないため、プロジェクトフォルダーでご自身で開いてください。',
       'proyectos.no_existe': 'プロジェクトが存在しません。',
+      'sitios.subdominios_cambiaron':
+        'プレビュー後にサブドメインまたは hosts ファイルが変わりました。確認してからもう一度保存してください。',
       'sitios.bajo_demanda_invalido':
         'オンデマンド起動の設定が無効です。分は 5～1440 の範囲で指定してください。',
       'sitios.subdominio_invalido':
