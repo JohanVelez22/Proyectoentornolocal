@@ -1243,6 +1243,7 @@ describe('registrarIpc', () => {
         'inspector.lista',
         'inspector.detalle',
         'inspector.revelar',
+        'inspector.revelarParametro',
         'inspector.curl',
         'inspector.respuesta',
         'inspector.reenviar',

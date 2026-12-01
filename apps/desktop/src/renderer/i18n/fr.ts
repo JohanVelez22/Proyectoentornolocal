@@ -9800,6 +9800,11 @@ export const fr: Textos = {
     },
     reenviarAyuda:
       'Elle est envoyée avec la même méthode, les mêmes en-têtes et le même corps à l’URL que vous saisissez (http et https uniquement ; 10 s au maximum).',
+    incluirSensibles: (n: number) => `Inclure les en-têtes sensibles (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie et les signatures seront envoyés tels quels à l’URL de destination : ne le faites que si elle vous appartient.',
+    cabeceraNoValida: (n: string) =>
+      `En-tête non valide : ${n}. La valeur n’accepte que des caractères latins (ni « € », ni « ✓ », ni emoji).`,
     noReenviable: 'Cette requête ne peut pas être rejouée : son corps est tronqué ou binaire.',
     urlDestino: 'URL de destination',
     urlDestinoEj: 'Ex. : http://localhost:8000/webhook',

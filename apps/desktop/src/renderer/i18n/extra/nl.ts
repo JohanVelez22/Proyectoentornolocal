@@ -4304,6 +4304,11 @@ export const nlExtra: TextosParciales = {
     },
     reenviarAyuda:
       'Wordt met dezelfde methode, headers en body verzonden naar de URL die u invoert (alleen http en https; maximaal 10 s).',
+    incluirSensibles: (n: number) => `Gevoelige headers meesturen (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie en handtekeningen gaan ongewijzigd naar de doel-URL: doe dit alleen als die van u is.',
+    cabeceraNoValida: (n: string) =>
+      `Ongeldige header: ${n}. De waarde accepteert alleen Latijnse tekens (geen ‘€’, ‘✓’ of emoji).`,
     noReenviable: 'Dit verzoek kan niet opnieuw worden verzonden: de body is ingekort of binair.',
     urlDestino: 'Doel-URL',
     urlDestinoEj: 'Bijv.: http://localhost:8000/webhook',

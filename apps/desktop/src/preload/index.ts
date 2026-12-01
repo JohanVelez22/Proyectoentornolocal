@@ -867,9 +867,11 @@ const api: ApiEntorno = {
     lista: () => invocar('inspector.lista'),
     detalle: (id) => invocar('inspector.detalle', id),
     revelar: (id, indice) => invocar('inspector.revelar', id, indice),
+    revelarParametro: (id, indice) => invocar('inspector.revelarParametro', id, indice),
     curl: (id, incluirSecretos) => invocar('inspector.curl', id, incluirSecretos),
     configurarRespuesta: (r) => invocar('inspector.respuesta', r),
-    reenviar: (id, url) => invocar('inspector.reenviar', id, url),
+    reenviar: (id, url, incluirSensibles) =>
+      invocar('inspector.reenviar', id, url, incluirSensibles),
     verificarFirma: (id, esquema, secreto, cabecera) =>
       invocar('inspector.firma', id, esquema, secreto, cabecera),
     exportar: (formato) => invocar('inspector.exportar', formato),

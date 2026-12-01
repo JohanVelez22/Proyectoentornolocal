@@ -4217,6 +4217,11 @@ export const ukExtra: TextosParciales = {
     },
     reenviarAyuda:
       'Запит надсилається з тим самим методом, заголовками й тілом на вказаний URL (лише http і https; не більше 10 с).',
+    incluirSensibles: (n: number) => `Додати чутливі заголовки (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie і підписи буде надіслано як є на цільовий URL: робіть це, лише якщо він ваш.',
+    cabeceraNoValida: (n: string) =>
+      `Недійсний заголовок: ${n}. Значення приймає лише латинські символи (без «€», «✓» та емодзі).`,
     noReenviable: 'Цей запит не можна переслати: його тіло обрізано або воно двійкове.',
     urlDestino: 'URL призначення',
     urlDestinoEj: 'Напр.: http://localhost:8000/webhook',

@@ -2655,11 +2655,13 @@ export interface ApiEntorno {
     detalle(id: string): Promise<PeticionInspector>;
     /** Valor real de una cabecera sensible («Mostrar»). */
     revelar(id: string, indice: number): Promise<string>;
+    /** Valor real de un parámetro de consulta de nombre secreto («Mostrar»). */
+    revelarParametro(id: string, indice: number): Promise<string>;
     /** Comando curl; los secretos como `<secreto>` salvo con `incluirSecretos`. */
     curl(id: string, incluirSecretos: boolean): Promise<string>;
     configurarRespuesta(r: RespuestaInspector): Promise<EstadoInspector>;
     /** Reenvía a una URL http(s) que escribe el usuario, con tiempo límite. */
-    reenviar(id: string, url: string): Promise<RespuestaHttp>;
+    reenviar(id: string, url: string, incluirSensibles: boolean): Promise<RespuestaHttp>;
     /** Verifica la firma HMAC con un secreto que no se guarda en ningún sitio. */
     verificarFirma(
       id: string,
@@ -3430,6 +3432,7 @@ export const RUTAS_IPC = [
   'inspector.lista',
   'inspector.detalle',
   'inspector.revelar',
+  'inspector.revelarParametro',
   'inspector.curl',
   'inspector.respuesta',
   'inspector.reenviar',

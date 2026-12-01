@@ -4198,6 +4198,11 @@ export const jaExtra: TextosParciales = {
     },
     reenviarAyuda:
       '同じメソッド、ヘッダー、本文で、入力した URL に送信します（http と https のみ、最大 10 秒）。',
+    incluirSensibles: (n: number) => `機密ヘッダーを含める（${n}）`,
+    incluirSensiblesAviso:
+      'Authorization、Cookie、署名がそのまま送信先 URL に送られます。自分の URL の場合にのみ使用してください。',
+    cabeceraNoValida: (n: string) =>
+      `無効なヘッダー: ${n}。値にはラテン文字のみ使えます（「€」「✓」や絵文字は不可）。`,
     noReenviable: 'このリクエストは再送信できません：本文が切り詰められているか、バイナリです。',
     urlDestino: '送信先 URL',
     urlDestinoEj: '例: http://localhost:8000/webhook',

@@ -9561,6 +9561,11 @@ export const pt: Textos = {
     },
     reenviarAyuda:
       'É enviada com o mesmo método, cabeçalhos e corpo para a URL que você digitar (somente http e https; 10 s no máximo).',
+    incluirSensibles: (n: number) => `Incluir os cabeçalhos sensíveis (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie e as assinaturas viajarão como estão para a URL de destino: faça isso só se ela for sua.',
+    cabeceraNoValida: (n: string) =>
+      `Cabeçalho inválido: ${n}. O valor só aceita caracteres latinos (sem «€», «✓» nem emojis).`,
     noReenviable: 'Esta requisição não pode ser reenviada: o corpo está truncado ou é binário.',
     urlDestino: 'URL de destino',
     urlDestinoEj: 'Ex.: http://localhost:8000/webhook',

@@ -9553,6 +9553,11 @@ export const es = {
     },
     reenviarAyuda:
       'Se envía con el mismo método, cabeceras y cuerpo a la URL que escriba (solo http y https; 10 s como mucho).',
+    incluirSensibles: (n: number) => `Incluir las cabeceras sensibles (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie y las firmas viajarán tal cual a la URL de destino: hágalo solo si es suya.',
+    cabeceraNoValida: (n: string) =>
+      `Cabecera no válida: ${n}. El valor solo admite caracteres latinos (sin «€», «✓» ni emojis).`,
     noReenviable: 'Esta petición no se puede reenviar: su cuerpo está truncado o es binario.',
     urlDestino: 'URL de destino',
     urlDestinoEj: 'Ej.: http://localhost:8000/webhook',

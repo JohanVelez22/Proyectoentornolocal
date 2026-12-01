@@ -4096,6 +4096,11 @@ export const koExtra: TextosParciales = {
         `서명된 타임스탬프가 ${s}초 전 것입니다. Stripe는 300초보다 오래된 것을 거부합니다.`,
     },
     reenviarAyuda: '같은 메서드, 헤더, 본문으로 입력한 URL에 보냅니다(http 및 https만, 최대 10초).',
+    incluirSensibles: (n: number) => `민감한 헤더 포함(${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie, 서명이 그대로 대상 URL로 전송됩니다. 본인의 URL인 경우에만 사용하세요.',
+    cabeceraNoValida: (n: string) =>
+      `잘못된 헤더: ${n}. 값에는 라틴 문자만 쓸 수 있습니다(“€”, “✓”, 이모지 불가).`,
     noReenviable: '이 요청은 다시 보낼 수 없습니다. 본문이 잘렸거나 바이너리입니다.',
     urlDestino: '대상 URL',
     urlDestinoEj: '예: http://localhost:8000/webhook',

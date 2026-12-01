@@ -4229,6 +4229,11 @@ export const ruExtra: TextosParciales = {
     },
     reenviarAyuda:
       'Запрос отправляется с тем же методом, заголовками и телом на указанный URL (только http и https; не более 10 с).',
+    incluirSensibles: (n: number) => `Включить чувствительные заголовки (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie и подписи будут отправлены как есть на целевой URL: делайте это, только если он ваш.',
+    cabeceraNoValida: (n: string) =>
+      `Недопустимый заголовок: ${n}. Значение допускает только латинские символы (без «€», «✓» и эмодзи).`,
     noReenviable: 'Этот запрос нельзя переслать: его тело обрезано или двоичное.',
     urlDestino: 'URL назначения',
     urlDestinoEj: 'Напр.: http://localhost:8000/webhook',

@@ -9513,6 +9513,11 @@ export const en: Textos = {
     },
     reenviarAyuda:
       'It is sent with the same method, headers and body to the URL you type (http and https only; 10 s at most).',
+    incluirSensibles: (n: number) => `Include sensitive headers (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie and signatures will travel as is to the target URL: do this only if it is yours.',
+    cabeceraNoValida: (n: string) =>
+      `Invalid header: ${n}. The value only accepts Latin characters (no “€”, “✓” or emoji).`,
     noReenviable: 'This request cannot be replayed: its body is truncated or binary.',
     urlDestino: 'Target URL',
     urlDestinoEj: 'E.g. http://localhost:8000/webhook',

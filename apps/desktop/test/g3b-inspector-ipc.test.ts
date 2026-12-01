@@ -60,7 +60,7 @@ describe('IPC del inspector de peticiones (G3b)', () => {
     for (const c of RUTAS_IPC.filter((r) => r.startsWith('inspector.'))) {
       expect(preload).toContain(`'${c}'`);
     }
-    expect(RUTAS_IPC.filter((r) => r.startsWith('inspector.'))).toHaveLength(14);
+    expect(RUTAS_IPC.filter((r) => r.startsWith('inspector.'))).toHaveLength(15);
     expect(EVENTOS_IPC).toContain('inspector:estado');
     expect(EVENTOS_IPC).toContain('inspector:peticion');
   });

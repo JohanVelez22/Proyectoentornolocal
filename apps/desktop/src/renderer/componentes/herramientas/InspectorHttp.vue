@@ -14,6 +14,7 @@ import {
 import type { ParHttp, RespuestaHttp } from '@pel/core';
 import {
   NButton,
+  NCheckbox,
   NIcon,
   NInput,
   NInputNumber,
@@ -44,6 +45,7 @@ import {
   jsonBonito,
   paresFormulario,
   vistaPorDefecto,
+  cabeceraRespuestaValida,
   vistasDe,
   volcadoHex,
   MAX_HEX,
@@ -120,6 +122,8 @@ onBeforeUnmount(() => {
 // Lo de una petición (valores mostrados, resultado de la firma o del reenvío) no pasa a otra.
 watch(elegida, () => {
   revelados.value = {};
+  parametrosVistos.value = {};
+  incluirSensibles.value = false;
   firma.value = null;
   secreto.value = '';
   reenvio.value = null;
@@ -180,6 +184,24 @@ async function alternar(indice: number): Promise<void> {
     revelados.value = { ...revelados.value, [indice]: v };
 }
 
+/** Valores mostrados de los parámetros de consulta de nombre secreto (índice → valor). */
+const parametrosVistos = ref<Record<number, string>>({});
+async function alternarParametro(indice: number): Promise<void> {
+  const d = detalle.value;
+  if (!d) return;
+  if (parametrosVistos.value[indice] !== undefined) {
+    const resto = { ...parametrosVistos.value };
+    delete resto[indice];
+    parametrosVistos.value = resto;
+    return;
+  }
+  const v = await ejecutar(`parametro:${indice}`, () =>
+    api().inspector.revelarParametro(d.id, indice),
+  );
+  if (v !== undefined && detalle.value?.id === d.id)
+    parametrosVistos.value = { ...parametrosVistos.value, [indice]: v };
+}
+
 async function copiarCurl(): Promise<void> {
   const d = detalle.value;
   if (!d) return;
@@ -227,6 +249,9 @@ const textoFirma = computed(() => {
 
 // ---- Reenviar ----
 const urlReenvio = ref('');
+/** Las cabeceras sensibles solo viajan a otra dirección si el usuario lo marca (por defecto, no). */
+const incluirSensibles = ref(false);
+const nSensibles = computed(() => detalle.value?.cabeceras.filter((c) => c.sensible).length ?? 0);
 const reenvio = ref<RespuestaHttp | null>(null);
 const errorReenvio = ref<string | null>(null);
 const reenviable = computed(
@@ -237,7 +262,7 @@ async function reenviar(): Promise<void> {
   if (!d || !urlReenvio.value.trim()) return;
   errorReenvio.value = null;
   const r = await ejecutar('reenviar', () =>
-    api().inspector.reenviar(d.id, urlReenvio.value.trim()),
+    api().inspector.reenviar(d.id, urlReenvio.value.trim(), incluirSensibles.value),
   );
   if (r) reenvio.value = r;
 }
@@ -246,6 +271,14 @@ async function reenviar(): Promise<void> {
 const editando = ref(false);
 const codigo = ref<number | null>(200);
 const filasRespuesta = ref<ParHttp[]>([]);
+/** Cabeceras que Node no podría escribir (p. ej. con «€» o «✓»): se avisa junto al editor. */
+const cabecerasNoValidas = computed(() =>
+  filasRespuesta.value
+    .filter(
+      (f) => f.activo && f.clave.trim() !== '' && !cabeceraRespuestaValida(f.clave.trim(), f.valor),
+    )
+    .map((f) => f.clave.trim()),
+);
 const cuerpoRespuesta = ref('');
 function abrirRespuesta(): void {
   const r = estado.value?.respuesta;
@@ -546,9 +579,29 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
             <p v-if="!detalle.parametros.length" class="herr-tenue">{{ t.sinConsulta }}</p>
             <table v-else class="tabla">
               <tbody>
-                <tr v-for="([k, v], i) in detalle.parametros" :key="i">
-                  <th scope="row">{{ k }}</th>
-                  <td>{{ v }}</td>
+                <tr v-for="(c, i) in detalle.parametros" :key="i">
+                  <th scope="row">{{ c.nombre }}</th>
+                  <td>
+                    <span v-if="c.sensible && parametrosVistos[i] === undefined" class="oculta">
+                      {{ t.oculta }}
+                    </span>
+                    <span v-else class="valor">{{ parametrosVistos[i] ?? c.valor }}</span>
+                  </td>
+                  <td class="acc">
+                    <NButton
+                      v-if="c.sensible"
+                      size="tiny"
+                      quaternary
+                      :loading="ocupado(`parametro:${i}`)"
+                      @click="alternarParametro(i)"
+                    >
+                      <template #icon
+                        ><NIcon
+                          ><EyeOff v-if="parametrosVistos[i] !== undefined" /><Eye v-else /></NIcon
+                      ></template>
+                      {{ parametrosVistos[i] !== undefined ? t.ocultar : t.mostrar }}
+                    </NButton>
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -610,6 +663,17 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
             <div class="bloque">
               <p class="herr-tenue">{{ t.reenviarAyuda }}</p>
               <p v-if="!reenviable" class="nota-aviso" role="note">{{ t.noReenviable }}</p>
+              <template v-if="nSensibles > 0">
+                <NCheckbox
+                  v-model:checked="incluirSensibles"
+                  data-testid="inspector-incluir-sensibles"
+                >
+                  {{ t.incluirSensibles(nSensibles) }}
+                </NCheckbox>
+                <p v-if="incluirSensibles" class="nota-aviso" role="note">
+                  {{ t.incluirSensiblesAviso }}
+                </p>
+              </template>
               <div class="herr-fila">
                 <NInput
                   v-model:value="urlReenvio"
@@ -665,6 +729,14 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
         <div class="campo">
           <span class="herr-etiqueta">{{ t.cabeceras }}</span>
           <EditorPares v-model="filasRespuesta" />
+          <p
+            v-if="cabecerasNoValidas.length"
+            class="herr-error"
+            role="alert"
+            data-testid="inspector-cabecera-invalida"
+          >
+            {{ t.cabeceraNoValida(cabecerasNoValidas.join(', ')) }}
+          </p>
         </div>
         <label class="campo">
           <span class="herr-etiqueta">{{ t.cuerpo }}</span>
@@ -682,7 +754,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
           <NButton quaternary @click="editando = false">{{ textos.acciones.cancelar }}</NButton>
           <NButton
             type="primary"
-            :disabled="codigo === null"
+            :disabled="codigo === null || cabecerasNoValidas.length > 0"
             :loading="ocupado('respuesta')"
             @click="guardarRespuesta"
             >{{ t.guardarRespuesta }}</NButton

@@ -114,8 +114,8 @@ describe('InspectorHttp: servidor', () => {
     });
     const d = i.detalle(p!.id);
     expect(d.parametros).toEqual([
-      ['x', '1'],
-      ['y', 'dos tres'],
+      { nombre: 'x', valor: '1', sensible: false },
+      { nombre: 'y', valor: 'dos tres', sensible: false },
     ]);
     expect(Buffer.from(d.cuerpo.base64, 'base64').toString()).toBe('{"a":1}');
     expect(d.cabeceras.find((c) => c.nombre === 'X-Prueba')?.valor).toBe('sí');
@@ -293,7 +293,7 @@ describe('InspectorHttp: firma, reenvío, exportar y túnel', () => {
     await expect(i.reenviar(p!.id, 'no es url')).rejects.toMatchObject({
       codigo: 'clientehttp.url_invalida',
     });
-    await i.reenviar(p!.id, 'https://ejemplo.test/hook', 5000);
+    await i.reenviar(p!.id, 'https://ejemplo.test/hook', { plazoMs: 5000 });
     const [peticion, opciones] = red.mock.calls[0] as unknown as [
       {
         metodo: string;
@@ -433,5 +433,84 @@ describe('captura: piezas puras', () => {
     expect(c).not.toContain('Host:');
     expect(c).toContain(`--data-raw 'it'\\''s'`);
     expect(curlDe(p, 'http://x/h/c', true)).toContain("'Authorization: Bearer zz'");
+  });
+});
+
+describe('revisión de seguridad (G3b)', () => {
+  it('la respuesta configurable rechaza cabeceras que Node no puede escribir («€», «✓»)', () => {
+    for (const v of ['5 €', 'ok ✓', 'a\u0000b']) {
+      expect(() =>
+        respuestaValida({ codigo: 200, cabeceras: [['X-Precio', v]], cuerpo: '' }),
+      ).toThrow(
+        expect.objectContaining({
+          codigo: 'inspector.respuesta_invalida',
+          datos: { campo: 'X-Precio' },
+        }) as Error,
+      );
+    }
+    expect(
+      respuestaValida({ codigo: 200, cabeceras: [['X-Nombre', 'Pérez']], cuerpo: '' }).cabeceras,
+    ).toEqual([['X-Nombre', 'Pérez']]);
+  });
+
+  it('una respuesta que no se puede escribir corta esa conexión sin tumbar el proceso', async () => {
+    const { i } = crear();
+    const { url } = await i.iniciar();
+    // Se salta la validación a propósito: el servidor debe sobrevivir igualmente.
+    (i as unknown as { respuesta: unknown }).respuesta = {
+      codigo: 200,
+      cabeceras: [['X-Mal', 'ok ✓']],
+      cuerpo: 'x',
+    };
+    await expect(pedir(url!, { metodo: 'POST', cuerpo: '1' })).rejects.toThrow();
+    i.configurarRespuesta({ codigo: 202, cabeceras: [], cuerpo: 'bien' });
+    expect((await pedir(url!, { metodo: 'POST', cuerpo: '2' })).codigo).toBe(202);
+  });
+
+  it('reenviar no manda cabeceras sensibles salvo que se pida', async () => {
+    const red = vi.fn(async () => ({ estado: 200 }) as never);
+    const { i } = crear({ red });
+    const { url } = await i.iniciar();
+    await pedir(url!, {
+      metodo: 'POST',
+      cabeceras: {
+        Authorization: 'Bearer x',
+        Cookie: 'a=b',
+        'X-Hub-Signature-256': 'sha256=0',
+        'X-Evento': 'push',
+      },
+      cuerpo: '{}',
+    });
+    const [p] = i.lista();
+    const nombres = (n: number) =>
+      (red.mock.calls[n] as unknown as [{ cabeceras: [string, string][] }])[0].cabeceras.map(
+        ([k]) => k.toLowerCase(),
+      );
+    await i.reenviar(p!.id, 'https://destino.test/');
+    expect(nombres(0)).toEqual(['x-evento']);
+    await i.reenviar(p!.id, 'https://destino.test/', { incluirSensibles: true });
+    expect(nombres(1)).toEqual(
+      expect.arrayContaining(['authorization', 'cookie', 'x-hub-signature-256', 'x-evento']),
+    );
+  });
+
+  it('los parámetros de consulta con nombre de secreto se ven, exportan y copian enmascarados', async () => {
+    const { i } = crear();
+    const { url } = await i.iniciar();
+    await pedir(`${url}/cb?code=abc123&token=tok999&page=2`);
+    const [r] = i.lista();
+    expect(r!.consulta).toBe('code=***&token=***&page=2');
+    const d = i.detalle(r!.id);
+    expect(d.parametros).toEqual([
+      { nombre: 'code', valor: '***', sensible: true },
+      { nombre: 'token', valor: '***', sensible: true },
+      { nombre: 'page', valor: '2', sensible: false },
+    ]);
+    expect(i.revelarParametro(r!.id, 1)).toBe('tok999');
+    for (const texto of [i.exportar('json'), i.exportar('har'), i.curl(r!.id, false)]) {
+      expect(texto).not.toContain('abc123');
+      expect(texto).not.toContain('tok999');
+    }
+    expect(i.curl(r!.id, true)).toContain('token=tok999');
   });
 });

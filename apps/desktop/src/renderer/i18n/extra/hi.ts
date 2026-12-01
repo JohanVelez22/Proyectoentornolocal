@@ -3997,6 +3997,11 @@ export const hiExtra: TextosParciales = {
     },
     reenviarAyuda:
       'यह उसी मेथड, हेडर और बॉडी के साथ आपके द्वारा लिखे URL पर भेजा जाता है (केवल http और https; अधिकतम 10 s)।',
+    incluirSensibles: (n: number) => `संवेदनशील हेडर शामिल करें (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie और हस्ताक्षर जैसे हैं वैसे ही लक्ष्य URL पर जाएँगे: ऐसा केवल तभी करें जब वह आपका हो।',
+    cabeceraNoValida: (n: string) =>
+      `अमान्य हेडर: ${n}। मान में केवल लैटिन अक्षर हो सकते हैं (“€”, “✓” या इमोजी नहीं)।`,
     noReenviable: 'यह अनुरोध फिर से नहीं भेजा जा सकता: इसकी बॉडी छोटी की गई है या बाइनरी है।',
     urlDestino: 'लक्ष्य URL',
     urlDestinoEj: 'उदा.: http://localhost:8000/webhook',

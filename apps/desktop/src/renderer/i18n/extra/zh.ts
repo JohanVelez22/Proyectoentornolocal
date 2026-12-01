@@ -3812,6 +3812,11 @@ export const zhExtra: TextosParciales = {
       antigua: (s: number) => `签名的时间戳已过去 ${s} 秒：Stripe 会拒绝超过 300 秒的时间戳。`,
     },
     reenviarAyuda: '以相同的方法、标头和正文发送到您输入的 URL（仅限 http 和 https；最长 10 秒）。',
+    incluirSensibles: (n: number) => `包含敏感标头（${n}）`,
+    incluirSensiblesAviso:
+      'Authorization、Cookie 和签名将原样发送到目标 URL：仅在该地址属于您时这样做。',
+    cabeceraNoValida: (n: string) =>
+      `标头无效：${n}。值只能包含拉丁字符（不能有“€”“✓”或表情符号）。`,
     noReenviable: '无法重发此请求：其正文已截断或为二进制。',
     urlDestino: '目标 URL',
     urlDestinoEj: '例：http://localhost:8000/webhook',

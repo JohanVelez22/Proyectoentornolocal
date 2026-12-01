@@ -3180,8 +3180,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'inspector.curl': (n, _s, id, incluir) =>
     n.inspector.curl(idCorto(id, 'petición', 64), booleano(incluir, 'incluirSecretos')),
   'inspector.respuesta': (n, _s, r) => n.inspector.configurarRespuesta(r),
-  'inspector.reenviar': (n, _s, id, url) =>
-    n.inspector.reenviar(idCorto(id, 'petición', 64), textoAcotado(url, 8, 2048, 'url')),
+  'inspector.revelarParametro': (n, _s, id, indice) =>
+    n.inspector.revelarParametro(
+      idCorto(id, 'petición', 64),
+      enteroEn(indice, 0, 10_000, 'parámetro'),
+    ),
+  // Las cabeceras sensibles solo viajan a otra dirección si el usuario lo marca (true exacto).
+  'inspector.reenviar': (n, _s, id, url, incluir) =>
+    n.inspector.reenviar(idCorto(id, 'petición', 64), textoAcotado(url, 8, 2048, 'url'), {
+      incluirSensibles: booleano(incluir, 'incluirSensibles'),
+    }),
   'inspector.firma': (n, _s, id, esquema, secreto, cabecera) => {
     if (esquema !== 'github' && esquema !== 'stripe' && esquema !== 'hmac-sha256') {
       throw new Error('Argumento no válido: esquema');

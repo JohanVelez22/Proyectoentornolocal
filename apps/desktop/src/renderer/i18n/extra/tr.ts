@@ -4154,6 +4154,11 @@ export const trExtra: TextosParciales = {
     },
     reenviarAyuda:
       'Aynı yöntem, başlıklar ve gövdeyle yazdığınız URL’ye gönderilir (yalnızca http ve https; en fazla 10 sn).',
+    incluirSensibles: (n: number) => `Hassas başlıkları ekle (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie ve imzalar olduğu gibi hedef URL’ye gidecek: bunu yalnızca adres size aitse yapın.',
+    cabeceraNoValida: (n: string) =>
+      `Geçersiz başlık: ${n}. Değer yalnızca Latin karakterleri kabul eder (“€”, “✓” veya emoji olmaz).`,
     noReenviable: 'Bu istek yeniden gönderilemez: gövdesi kısaltılmış veya ikili.',
     urlDestino: 'Hedef URL',
     urlDestinoEj: 'Örn.: http://localhost:8000/webhook',

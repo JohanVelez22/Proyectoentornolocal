@@ -4359,6 +4359,11 @@ export const deExtra: TextosParciales = {
     },
     reenviarAyuda:
       'Wird mit derselben Methode, denselben Headern und demselben Body an die eingegebene URL gesendet (nur http und https; höchstens 10 s).',
+    incluirSensibles: (n: number) => `Sensible Header einschließen (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie und Signaturen werden unverändert an die Ziel-URL gesendet: Tun Sie das nur, wenn sie Ihnen gehört.',
+    cabeceraNoValida: (n: string) =>
+      `Ungültiger Header: ${n}. Der Wert erlaubt nur lateinische Zeichen (kein „€“, „✓“ und keine Emojis).`,
     noReenviable:
       'Diese Anfrage kann nicht erneut gesendet werden: Ihr Body ist gekürzt oder binär.',
     urlDestino: 'Ziel-URL',

@@ -4272,6 +4272,11 @@ export const itExtra: TextosParciales = {
     },
     reenviarAyuda:
       'Viene inviata con lo stesso metodo, le stesse intestazioni e lo stesso corpo all’URL indicato (solo http e https; al massimo 10 s).',
+    incluirSensibles: (n: number) => `Includi le intestazioni sensibili (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie e le firme verranno inviati così come sono all’URL di destinazione: fallo solo se è tua.',
+    cabeceraNoValida: (n: string) =>
+      `Intestazione non valida: ${n}. Il valore accetta solo caratteri latini (niente «€», «✓» né emoji).`,
     noReenviable: 'Questa richiesta non può essere reinviata: il corpo è troncato o binario.',
     urlDestino: 'URL di destinazione',
     urlDestinoEj: 'Es.: http://localhost:8000/webhook',

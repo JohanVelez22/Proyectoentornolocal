@@ -8,6 +8,7 @@ import TunelInspector from '../src/renderer/componentes/TunelInspector.vue';
 import { solicitudes } from '../src/renderer/composables/solicitudes';
 import { diccionarios } from '../src/renderer/i18n';
 import {
+  cabeceraRespuestaValida,
   jsonBonito,
   paresFormulario,
   vistasDe,
@@ -255,6 +256,73 @@ describe('InspectorHttp.vue', () => {
     app2.unmount();
     montados.length = 0;
     expect(inspector.detener).not.toHaveBeenCalled();
+  });
+});
+
+describe('InspectorHttp.vue: revisión de seguridad', () => {
+  it('reenviar no incluye las cabeceras sensibles salvo que se marque la casilla', async () => {
+    inspector.estado!.mockResolvedValue(ESTADO_ACTIVO);
+    inspector.lista!.mockResolvedValue([resumen('p1')]);
+    inspector.reenviar!.mockResolvedValue(null);
+    await montar(InspectorHttp);
+    const casilla = $('[data-testid="inspector-incluir-sensibles"]')!;
+    expect(casilla.textContent).toContain(t.incluirSensibles(1));
+    expect(casilla.querySelector('[aria-checked="true"]')).toBeNull();
+    const campo = $<HTMLInputElement>(`input[placeholder="${t.urlDestinoEj}"]`)!;
+    campo.value = 'https://destino.test/hook';
+    campo.dispatchEvent(new Event('input'));
+    await espera();
+    botonCon(t.reenviar)!.click();
+    await espera();
+    expect(inspector.reenviar).toHaveBeenLastCalledWith('p1', 'https://destino.test/hook', false);
+    (casilla.querySelector('.n-checkbox') ?? casilla).dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+    await espera();
+    expect(document.body.textContent).toContain(t.incluirSensiblesAviso);
+    botonCon(t.reenviar)!.click();
+    await espera();
+    expect(inspector.reenviar).toHaveBeenLastCalledWith('p1', 'https://destino.test/hook', true);
+  });
+
+  it('los parámetros de consulta sensibles salen ocultos hasta «Mostrar»', async () => {
+    inspector.estado!.mockResolvedValue(ESTADO_ACTIVO);
+    inspector.lista!.mockResolvedValue([resumen('p1')]);
+    inspector.detalle!.mockResolvedValue({
+      ...detalle('p1'),
+      parametros: [
+        { nombre: 'token', valor: '***', sensible: true },
+        { nombre: 'page', valor: '2', sensible: false },
+      ],
+    });
+    inspector.revelarParametro = vi.fn(async () => 'tok999');
+    await montar(InspectorHttp);
+    const tablas = [...document.querySelectorAll('.detalle table.tabla')];
+    const consulta = tablas.find((x) => x.textContent?.includes('page'))!;
+    expect(consulta.textContent).toContain(t.oculta);
+    expect(consulta.textContent).not.toContain('tok999');
+    (
+      [...consulta.querySelectorAll('button')].find((b) =>
+        b.textContent?.includes(t.mostrar),
+      ) as HTMLElement
+    ).click();
+    await espera();
+    expect(inspector.revelarParametro).toHaveBeenCalledWith('p1', 0);
+    expect(consulta.textContent).toContain('tok999');
+  });
+
+  it('la respuesta con «€» o «✓» en una cabecera avisa junto al campo y no deja guardar', async () => {
+    inspector.estado!.mockResolvedValue({
+      ...ESTADO_ACTIVO,
+      respuesta: { codigo: 200, cabeceras: [['X-Precio', '5 €']], cuerpo: '' },
+    });
+    await montar(InspectorHttp);
+    botonCon(t.respuestaBoton(200))!.click();
+    await espera();
+    expect($('[data-testid="inspector-cabecera-invalida"]')?.textContent).toContain('X-Precio');
+    expect(botonCon(t.guardarRespuesta)!.disabled).toBe(true);
+    expect(cabeceraRespuestaValida('X-Ok', 'listo ✓')).toBe(false);
+    expect(cabeceraRespuestaValida('X-Ok', 'Pérez')).toBe(true);
   });
 });
 

@@ -66,6 +66,14 @@ export function volcadoHex(b: Uint8Array, max = MAX_HEX): { texto: string; recor
   return { texto: lineas.join('\n'), recortado: b.length > max };
 }
 
+/**
+ * ¿Node podrá escribir esta cabecera en la respuesta? Nombre token y valor latin1 sin controles
+ * (lo mismo que `validateHeaderName`/`validateHeaderValue`): «€» o «✓» no valen.
+ */
+export function cabeceraRespuestaValida(nombre: string, valor: string): boolean {
+  return /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(nombre) && !/[^\t\x20-\x7e\x80-\xff]/.test(valor);
+}
+
 /** La vista con la que se abre un cuerpo según su tipo. */
 export function vistaPorDefecto(tipo: string): VistaCuerpo {
   if (tipo === 'json') return 'json';

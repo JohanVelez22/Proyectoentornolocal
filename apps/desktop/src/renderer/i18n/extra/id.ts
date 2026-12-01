@@ -4174,6 +4174,11 @@ export const idExtra: TextosParciales = {
     },
     reenviarAyuda:
       'Dikirim dengan metode, header, dan isi yang sama ke URL yang Anda tulis (hanya http dan https; paling lama 10 dtk).',
+    incluirSensibles: (n: number) => `Sertakan header sensitif (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie, dan tanda tangan akan dikirim apa adanya ke URL tujuan: lakukan hanya jika URL itu milik Anda.',
+    cabeceraNoValida: (n: string) =>
+      `Header tidak valid: ${n}. Nilainya hanya menerima karakter Latin (tanpa “€”, “✓”, atau emoji).`,
     noReenviable: 'Permintaan ini tidak dapat dikirim ulang: isinya dipotong atau biner.',
     urlDestino: 'URL tujuan',
     urlDestinoEj: 'Mis.: http://localhost:8000/webhook',

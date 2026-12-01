@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { validateHeaderName, validateHeaderValue } from 'node:http';
 import { ErrorWolf } from '../errores';
 import { esNombreSecreto, MASCARA } from '../clientehttp/sensibles';
 import { NOMBRE_CABECERA } from '../clientehttp/validar';
@@ -62,7 +63,8 @@ export interface ResumenPeticionInspector {
 
 export interface PeticionInspector extends ResumenPeticionInspector {
   cabeceras: CabeceraCapturada[];
-  parametros: [string, string][];
+  /** Parámetros de la consulta; los de nombre secreto, enmascarados (se piden con «Mostrar»). */
+  parametros: CabeceraCapturada[];
   cuerpo: CuerpoCapturado;
 }
 
@@ -210,10 +212,9 @@ export function respuestaValida(v: unknown): RespuestaInspector {
     if (!NOMBRE_CABECERA.test(nombre) || CABECERAS_DEL_SERVIDOR.has(nombre.toLowerCase())) {
       throw invalida(nombre || 'cabeceras');
     }
-    // eslint-disable-next-line no-control-regex
-    if (val.length > 4096 || /[\u0000-\u0008\u000a-\u001f\u007f]/.test(val)) {
-      throw invalida(nombre);
-    }
+    // Lo mismo que comprueba Node al escribir la respuesta: un carácter fuera de latin1 («€»,
+    // «✓») o un control haría fallar cada petición.
+    if (val.length > 4096 || !cabeceraEscribible(nombre, val)) throw invalida(nombre);
     cabeceras.push([nombre, val]);
   }
   const cuerpo = o['cuerpo'];
@@ -221,6 +222,39 @@ export function respuestaValida(v: unknown): RespuestaInspector {
     throw invalida('cuerpo');
   }
   return { codigo, cabeceras, cuerpo };
+}
+
+/** ¿Node puede escribir esta cabecera tal cual? (nombre token y valor latin1 sin controles). */
+export function cabeceraEscribible(nombre: string, valor: string): boolean {
+  try {
+    validateHeaderName(nombre);
+    validateHeaderValue(nombre, valor);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Parámetros de consulta con los de nombre secreto (token, signature, code…) enmascarados. */
+export function enmascararParametros(consulta: string): CabeceraCapturada[] {
+  return paresConsulta(consulta).map(([nombre, valor]) => {
+    const sensible = esNombreSecreto(nombre);
+    return { nombre, valor: sensible ? MASCARA : valor, sensible };
+  });
+}
+
+/** La consulta tal cual, con el valor de los parámetros de nombre secreto cambiado por la máscara. */
+export function consultaVisible(consulta: string): string {
+  if (!consulta) return consulta;
+  return consulta
+    .split('&')
+    .map((trozo) => {
+      const i = trozo.indexOf('=');
+      if (i < 0) return trozo;
+      const nombre = decodificar(trozo.slice(0, i));
+      return esNombreSecreto(nombre) ? `${trozo.slice(0, i)}=${MASCARA}` : trozo;
+    })
+    .join('&');
 }
 
 const comillas = (s: string): string => `'${s.replace(/'/g, `'\\''`)}'`;
@@ -245,7 +279,8 @@ export function curlDe(p: PeticionGuardada, base: string, incluirSecretos: boole
   if (p.metodo === 'HEAD') partes.push('-I');
   else if (p.metodo !== 'GET' || conCuerpo) partes.push('-X', p.metodo);
   const ruta = p.ruta === '/' ? '' : p.ruta;
-  partes.push(comillas(`${base}${ruta}${p.consulta ? `?${p.consulta}` : ''}`));
+  const consulta = incluirSecretos ? p.consulta : consultaVisible(p.consulta);
+  partes.push(comillas(`${base}${ruta}${consulta ? `?${consulta}` : ''}`));
   for (const [k, v] of p.cabeceras) {
     if (CABECERAS_FUERA_DE_CURL.has(k.toLowerCase())) continue;
     const valor = !incluirSecretos && cabeceraSensible(k) ? '<secreto>' : v;
@@ -286,7 +321,7 @@ export function exportar(
           hora: new Date(p.hora).toISOString(),
           metodo: p.metodo,
           ruta: p.ruta,
-          consulta: p.consulta,
+          consulta: consultaVisible(p.consulta),
           ip: p.ip,
           cabeceras: cabecerasExportadas(p.cabeceras),
           cuerpo: { ...cuerpoExportado(p), tamano: p.tamano, truncado: p.truncado },
@@ -297,7 +332,8 @@ export function exportar(
     );
   }
   const entries = peticiones.map((p) => {
-    const url = `${o.base}${p.ruta === '/' ? '' : p.ruta}${p.consulta ? `?${p.consulta}` : ''}`;
+    const consulta = consultaVisible(p.consulta);
+    const url = `${o.base}${p.ruta === '/' ? '' : p.ruta}${consulta ? `?${consulta}` : ''}`;
     const tipo = p.tipoContenido ?? 'application/octet-stream';
     const respTipo =
       o.respuesta.cabeceras.find(([k]) => k.toLowerCase() === 'content-type')?.[1] ?? '';
@@ -310,7 +346,10 @@ export function exportar(
         httpVersion: 'HTTP/1.1',
         cookies: [],
         headers: cabecerasExportadas(p.cabeceras),
-        queryString: paresConsulta(p.consulta).map(([name, value]) => ({ name, value })),
+        queryString: enmascararParametros(p.consulta).map((x) => ({
+          name: x.nombre,
+          value: x.valor,
+        })),
         ...(p.cuerpo.length > 0 ? { postData: { mimeType: tipo, ...cuerpoExportado(p) } } : {}),
         headersSize: -1,
         bodySize: p.tamano,

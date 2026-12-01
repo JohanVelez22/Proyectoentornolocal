@@ -7,7 +7,10 @@ import { METODOS_HTTP, type MetodoHttp, type RespuestaHttp } from '../clientehtt
 import { ipDe, type ProveedorIp } from '../compartir/servidor';
 import {
   curlDe,
+  cabeceraSensible,
+  consultaVisible,
   enmascararCabeceras,
+  enmascararParametros,
   exportar,
   MAX_BYTES_INSPECTOR,
   MAX_CUERPO_INSPECTOR,
@@ -251,7 +254,7 @@ export class InspectorHttp {
     return {
       ...resumen(p),
       cabeceras: enmascararCabeceras(p.cabeceras),
-      parametros: paresConsulta(p.consulta),
+      parametros: enmascararParametros(p.consulta),
       cuerpo: {
         base64: p.cuerpo.toString('base64'),
         tipo: p.tipo,
@@ -267,6 +270,14 @@ export class InspectorHttp {
     const c = Number.isInteger(indice) ? p.cabeceras[indice] : undefined;
     if (!c) throw new ErrorWolf('inspector.peticion_no_existe', 'Esa cabecera no existe.');
     return c[1];
+  }
+
+  /** Valor real del parámetro de consulta `indice` («Mostrar»). */
+  revelarParametro(id: string, indice: number): string {
+    const p = this.buscar(id);
+    const par = Number.isInteger(indice) ? paresConsulta(p.consulta)[indice] : undefined;
+    if (!par) throw new ErrorWolf('inspector.peticion_no_existe', 'Ese parámetro no existe.');
+    return par[1];
   }
 
   curl(id: string, incluirSecretos: boolean): string {
@@ -298,8 +309,17 @@ export class InspectorHttp {
     });
   }
 
-  /** Reenvía la petición a `url` (http/https) con un tiempo límite; devuelve la respuesta. */
-  async reenviar(id: string, url: string, plazoMs = PLAZO_REENVIO_MS): Promise<RespuestaHttp> {
+  /**
+   * Reenvía la petición a `url` (http/https) con un tiempo límite; devuelve la respuesta. Las
+   * cabeceras sensibles (Authorization, Cookie, firmas…) solo van con `incluirSensibles`: el
+   * usuario las ve enmascaradas y no tiene por qué saber que viajan a otra dirección.
+   */
+  async reenviar(
+    id: string,
+    url: string,
+    o: { incluirSensibles?: boolean; plazoMs?: number } = {},
+  ): Promise<RespuestaHttp> {
+    const plazoMs = o.plazoMs ?? PLAZO_REENVIO_MS;
     const p = this.buscar(id);
     let destino: URL;
     try {
@@ -325,7 +345,10 @@ export class InspectorHttp {
         'El cuerpo está truncado o es binario: no se puede reenviar tal cual.',
       );
     }
-    const cabeceras = p.cabeceras.filter(([k]) => !NO_REENVIAR.has(k.toLowerCase()));
+    const cabeceras = p.cabeceras.filter(
+      ([k]) =>
+        !NO_REENVIAR.has(k.toLowerCase()) && (o.incluirSensibles === true || !cabeceraSensible(k)),
+    );
     const tipoContenido =
       p.cabeceras.find(([k]) => k.toLowerCase() === 'content-type')?.[1] ?? null;
     const red = this.d.red ?? ejecutar;
@@ -466,8 +489,14 @@ export class InspectorHttp {
       const r = this.respuesta;
       const cab: Record<string, string> = { 'Cache-Control': 'no-store' };
       for (const [k, v] of r.cabeceras) cab[k] = v;
-      res.writeHead(r.codigo, cab);
-      res.end(req.method === 'HEAD' ? undefined : r.cuerpo);
+      // La respuesta ya se validó al configurarla; aun así, un fallo al escribirla no puede
+      // tumbar el proceso principal: se corta esa conexión y nada más.
+      try {
+        res.writeHead(r.codigo, cab);
+        res.end(req.method === 'HEAD' ? undefined : r.cuerpo);
+      } catch {
+        res.destroy();
+      }
     });
   }
 
@@ -514,7 +543,7 @@ function resumen(p: PeticionGuardada): ResumenPeticionInspector {
     hora: p.hora,
     metodo: p.metodo,
     ruta: p.ruta,
-    consulta: p.consulta,
+    consulta: consultaVisible(p.consulta),
     ip: p.ip,
     tamano: p.tamano,
     truncado: p.truncado,

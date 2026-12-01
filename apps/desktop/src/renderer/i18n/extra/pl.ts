@@ -4271,6 +4271,11 @@ export const plExtra: TextosParciales = {
     },
     reenviarAyuda:
       'Żądanie zostanie wysłane z tą samą metodą, nagłówkami i treścią na wpisany URL (tylko http i https; maksymalnie 10 s).',
+    incluirSensibles: (n: number) => `Dołącz wrażliwe nagłówki (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie i podpisy zostaną wysłane bez zmian na docelowy URL: zrób to tylko, jeśli należy do Ciebie.',
+    cabeceraNoValida: (n: string) =>
+      `Nieprawidłowy nagłówek: ${n}. Wartość przyjmuje tylko znaki łacińskie (bez „€”, „✓” i emoji).`,
     noReenviable: 'Tego żądania nie można wysłać ponownie: jego treść jest obcięta lub binarna.',
     urlDestino: 'Docelowy URL',
     urlDestinoEj: 'Np.: http://localhost:8000/webhook',
