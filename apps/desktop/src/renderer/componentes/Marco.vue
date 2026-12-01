@@ -70,6 +70,7 @@ import { useSitios } from '../stores/sitios';
 import type { SeccionNav } from '../router';
 import { detenerEntorno, iniciarEntorno } from '../stores/entorno';
 import { resumenPastilla } from '../utilidades/pastilla';
+import { propsTeclado, type PropsEntradaMenu } from '../utilidades/menuTeclado';
 import { useAvisos } from '../stores/avisos';
 import { useTelegram } from '../stores/telegram';
 import { useMetricas, INTERVALO_PUERTOS_MS } from '../stores/metricas';
@@ -160,18 +161,19 @@ const item = (k: SeccionNav): MenuOption => ({
   icon: icono(ICONOS[k], k),
 });
 /** Barra lateral agrupada (se rearma al cambiar de idioma). */
-const opciones = computed<MenuOption[]>(() => [
-  ...gruposVisibles(preferencias.seccionesAvanzadas).map((g) => ({
+const opciones = computed<MenuOption[]>(() =>
+  gruposVisibles(preferencias.seccionesAvanzadas).map((g) => ({
     type: 'group' as const,
     key: `grupo-${g.grupo}`,
     label: textos.navGrupos[g.grupo],
     children: g.secciones.map(item),
   })),
-  { type: 'divider' as const, key: 'division' },
-  // Ayuda va justo debajo de Ajustes (G1d).
-  item('ajustes'),
-  item('ayuda'),
-]);
+);
+/**
+ * Ajustes y Ayuda (Ayuda justo debajo, G1d) van fijas al pie del lateral: con el menú largo y la
+ * ventana a 1280×800 quedaban bajo el pliegue sin ninguna pista (F44). El resto se desplaza.
+ */
+const opcionesPie = computed<MenuOption[]>(() => [item('ajustes'), item('ayuda')]);
 
 const seccion = computed<SeccionNav>(() => route.meta.seccion ?? 'inicio');
 const titulo = computed(() => textos.nav[seccion.value]);
@@ -201,10 +203,13 @@ function abrirPastilla(): void {
   else navegar('servicios');
 }
 
-/** Plegado, el menú solo muestra iconos: cada entrada lleva su nombre para lectores de pantalla. */
-function propsEntrada(o: MenuOption): Record<string, string> {
+/**
+ * Cada entrada lleva su nombre (plegado, el menú solo muestra iconos), recibe el foco con Tab y se
+ * recorre con las flechas (F42).
+ */
+function propsEntrada(o: MenuOption): PropsEntradaMenu {
   const clave = typeof o.key === 'string' ? o.key : '';
-  return clave in ICONOS ? { 'aria-label': textos.nav[clave as SeccionNav] } : {};
+  return clave in ICONOS ? propsTeclado(textos.nav[clave as SeccionNav]) : {};
 }
 
 function navegar(clave: string): void {
@@ -378,24 +383,41 @@ onBeforeUnmount(() => {
       @collapse="contraido = true"
       @expand="contraido = false"
     >
-      <div class="marca" :class="{ contraida: contraido }">
-        <img class="logo" :src="logo" alt="" aria-hidden="true" width="32" height="32" />
-        <div v-if="!contraido" class="marca-texto">
-          <strong>{{ textos.app.nombre }}</strong>
-          <span>{{ textos.app.lema }}</span>
+      <div class="lateral-columna" data-menu-lateral>
+        <div class="marca" :class="{ contraida: contraido }">
+          <img class="logo" :src="logo" alt="" aria-hidden="true" width="32" height="32" />
+          <div v-if="!contraido" class="marca-texto">
+            <strong>{{ textos.app.nombre }}</strong>
+            <span>{{ textos.app.lema }}</span>
+          </div>
+        </div>
+        <div class="menu-desplazable">
+          <NMenu
+            :value="seccion"
+            :options="opciones"
+            :collapsed="contraido"
+            :collapsed-width="64"
+            :collapsed-icon-size="20"
+            :icon-size="18"
+            :indent="20"
+            :node-props="propsEntrada"
+            @update:value="navegar"
+          />
+        </div>
+        <div class="menu-pie">
+          <NMenu
+            :value="seccion"
+            :options="opcionesPie"
+            :collapsed="contraido"
+            :collapsed-width="64"
+            :collapsed-icon-size="20"
+            :icon-size="18"
+            :indent="20"
+            :node-props="propsEntrada"
+            @update:value="navegar"
+          />
         </div>
       </div>
-      <NMenu
-        :value="seccion"
-        :options="opciones"
-        :collapsed="contraido"
-        :collapsed-width="64"
-        :collapsed-icon-size="20"
-        :icon-size="18"
-        :indent="20"
-        :node-props="propsEntrada"
-        @update:value="navegar"
-      />
     </NLayoutSider>
 
     <NLayout class="principal">
@@ -503,6 +525,23 @@ onBeforeUnmount(() => {
 <style scoped>
 .marco {
   height: 100vh;
+}
+.lateral-columna {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+/* El menú largo se desplaza por dentro con la barra a la vista; Ajustes y Ayuda quedan fijas abajo. */
+.menu-desplazable {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.menu-pie {
+  flex: none;
+  border-top: 1px solid rgba(128, 128, 128, 0.22);
+  padding-block: var(--wc-esp-1);
 }
 .marca {
   display: flex;

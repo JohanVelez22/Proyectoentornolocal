@@ -46,6 +46,8 @@ export const ruExtra: TextosParciales = {
       plural(n, 'проблема на «Главной»', 'проблемы на «Главной»', 'проблем на «Главной»'),
   },
   acciones: {
+    aumentar: 'Увеличить',
+    disminuir: 'Уменьшить',
     irA: (destino: string) => `Перейти: ${destino}`,
     elegirOpcion: 'Выберите вариант',
     ejemploPrefijo: 'Напр.:',
@@ -1242,6 +1244,8 @@ export const ruExtra: TextosParciales = {
     errorVentana: 'Не удалось захватить это окно.',
     dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} пикс.`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `Через ${segundos} с будет снят ВЕСЬ экран вместе со всем, что на нём будет видно (в том числе другие программы).`,
       pestanas: 'Снимок или запись',
       pestanaCaptura: 'Снимок',
       pestanaGrabacion: 'Запись',

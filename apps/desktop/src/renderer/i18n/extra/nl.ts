@@ -41,6 +41,8 @@ export const nlExtra: TextosParciales = {
     problemasInicio: (n: number) => plural(n, 'probleem in Start', 'problemen in Start'),
   },
   acciones: {
+    aumentar: 'Verhogen',
+    disminuir: 'Verlagen',
     irA: (destino: string) => `Ga naar ${destino}`,
     elegirOpcion: 'Kies een optie',
     ejemploPrefijo: 'Bijv.:',
@@ -1281,6 +1283,8 @@ export const nlExtra: TextosParciales = {
     errorVentana: 'Dat venster kon niet worden vastgelegd.',
     dimensiones: (ancho, alto) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `Over ${segundos} s wordt het HELE scherm vastgelegd, met alles wat dan zichtbaar is (ook andere programma's).`,
       pestanas: 'Opname of vastlegging',
       pestanaCaptura: 'Schermafbeelding',
       pestanaGrabacion: 'Opname',

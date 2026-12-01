@@ -63,6 +63,8 @@ export const fr: Textos = {
     aviso: 'Attention',
   },
   acciones: {
+    aumentar: 'Augmenter',
+    disminuir: 'Diminuer',
     irA: (destino: string) => `Aller à ${destino}`,
     elegirOpcion: 'Choisissez une option',
     ejemploPrefijo: 'Ex. :',
@@ -4571,6 +4573,8 @@ export const fr: Textos = {
     errorVentana: 'Impossible de capturer cette fenêtre.',
     dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `TOUT l’écran sera capturé dans ${segundos} s, avec tout ce qui est visible à ce moment-là (y compris d’autres programmes).`,
       pestanas: 'Capture ou enregistrement',
       pestanaCaptura: 'Capture',
       pestanaGrabacion: 'Enregistrement',

@@ -46,6 +46,8 @@ export const plExtra: TextosParciales = {
       plural(n, 'problem w Start', 'problemy w Start', 'problemów w Start'),
   },
   acciones: {
+    aumentar: 'Zwiększ',
+    disminuir: 'Zmniejsz',
     irA: (destino: string) => `Przejdź do: ${destino}`,
     elegirOpcion: 'Wybierz opcję',
     ejemploPrefijo: 'Np.:',
@@ -1266,6 +1268,8 @@ export const plExtra: TextosParciales = {
     errorVentana: 'Nie udało się przechwycić tego okna.',
     dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `Za ${segundos} s zostanie zrobiony zrzut CAŁEGO ekranu, ze wszystkim, co będzie wtedy widać (także z innych programów).`,
       pestanas: 'Przechwytywanie lub nagrywanie',
       pestanaCaptura: 'Zrzut',
       pestanaGrabacion: 'Nagrywanie',

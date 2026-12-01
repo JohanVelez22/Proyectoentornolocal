@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Expand, Images, Scan } from '@vicons/ionicons5';
 import { NButton, NIcon, NTabPane, NTabs, useMessage } from 'naive-ui';
-import { defineAsyncComponent, onMounted, ref, type Component } from 'vue';
+import { defineAsyncComponent, onBeforeUnmount, onMounted, ref, type Component } from 'vue';
 import type { EstadoCapturaUi, ModoCaptura } from '../../../shared/api';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
@@ -34,6 +34,38 @@ const MODOS: { id: ModoCaptura; icono: Component; nombre: () => string; ayuda: (
   { id: 'pantalla', icono: Expand, nombre: () => t.pantalla, ayuda: () => t.pantallaAyuda },
 ];
 
+/** Segundos de cuenta atrás antes de captar TODA la pantalla (F54): el usuario ve qué se va a captar. */
+const SEGUNDOS_CUENTA = 3;
+const cuenta = ref<number | null>(null);
+let relojCuenta: ReturnType<typeof setInterval> | null = null;
+
+function pararCuenta(): void {
+  if (relojCuenta) clearInterval(relojCuenta);
+  relojCuenta = null;
+  cuenta.value = null;
+}
+
+function iniciarCuenta(): void {
+  pararCuenta();
+  cuenta.value = SEGUNDOS_CUENTA;
+  relojCuenta = setInterval(() => {
+    const quedan = (cuenta.value ?? 1) - 1;
+    if (quedan > 0) {
+      cuenta.value = quedan;
+      return;
+    }
+    pararCuenta();
+    void capturar('pantalla');
+  }, 1000);
+}
+onBeforeUnmount(pararCuenta);
+
+/** «Región» y «Ventana» piden elegir en pantalla; «Pantalla completa» capta ya, así que antes avisa. */
+function pedir(modo: ModoCaptura): void {
+  if (modo === 'pantalla') iniciarCuenta();
+  else void capturar(modo);
+}
+
 async function capturar(modo: ModoCaptura): Promise<void> {
   const r = await ejecutar('captura-' + modo, () => api().captura.iniciar(modo));
   if (!r || r.ok) return;
@@ -55,8 +87,9 @@ async function capturar(modo: ModoCaptura): Promise<void> {
             class="modo"
             secondary
             :loading="ocupado('captura-' + m.id)"
-            :disabled="estado !== null && !estado.sistema.disponible"
-            @click="capturar(m.id)"
+            :disabled="(estado !== null && !estado.sistema.disponible) || cuenta !== null"
+            :data-modo="m.id"
+            @click="pedir(m.id)"
           >
             <template #icon
               ><NIcon><component :is="m.icono" /></NIcon
@@ -66,6 +99,12 @@ async function capturar(modo: ModoCaptura): Promise<void> {
               <small>{{ m.ayuda() }}</small>
             </span>
           </NButton>
+        </div>
+        <div v-if="cuenta !== null" class="cuenta" role="alert" data-cuenta>
+          <span>{{ t.cuentaPantalla(cuenta) }}</span>
+          <NButton size="small" data-cancelar-cuenta @click="pararCuenta">{{
+            textos.acciones.cancelar
+          }}</NButton>
         </div>
         <p v-if="estado && !estado.sistema.disponible" class="herr-tenue">{{ t.noDisponible }}</p>
         <p v-else-if="estado" class="herr-tenue">
@@ -101,6 +140,16 @@ async function capturar(modo: ModoCaptura): Promise<void> {
   flex-direction: column;
   gap: 2px;
   white-space: normal;
+}
+.cuenta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--acento);
+  border-radius: 8px;
 }
 .modo-texto small {
   opacity: 0.75;

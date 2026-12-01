@@ -41,6 +41,8 @@ export const deExtra: TextosParciales = {
     problemasInicio: (n: number) => plural(n, 'Problem im Start', 'Probleme im Start'),
   },
   acciones: {
+    aumentar: 'Erhöhen',
+    disminuir: 'Verringern',
     irA: (destino: string) => `Zu ${destino}`,
     elegirOpcion: 'Wählen Sie eine Option',
     ejemploPrefijo: 'z. B.',
@@ -1309,6 +1311,8 @@ export const deExtra: TextosParciales = {
     errorVentana: 'Dieses Fenster konnte nicht aufgenommen werden.',
     dimensiones: (ancho, alto) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `In ${segundos} s wird der GESAMTE Bildschirm aufgenommen, mit allem, was dann sichtbar ist (auch andere Programme).`,
       pestanas: 'Aufnahme oder Aufzeichnung',
       pestanaCaptura: 'Bildschirmfoto',
       pestanaGrabacion: 'Aufnahme',

@@ -38,6 +38,8 @@ export const idExtra: TextosParciales = {
     problemasInicio: (n: number) => `${n} masalah di Beranda`,
   },
   acciones: {
+    aumentar: 'Tambah',
+    disminuir: 'Kurangi',
     irA: (destino: string) => `Buka ${destino}`,
     elegirOpcion: 'Pilih salah satu opsi',
     ejemploPrefijo: 'Mis.:',
@@ -1216,6 +1218,8 @@ export const idExtra: TextosParciales = {
     errorVentana: 'Jendela itu tidak dapat ditangkap.',
     dimensiones: (ancho, alto) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `SELURUH layar akan diambil dalam ${segundos} dtk, termasuk semua yang terlihat saat itu (program lain juga).`,
       pestanas: 'Tangkapan atau perekaman',
       pestanaCaptura: 'Tangkapan',
       pestanaGrabacion: 'Perekaman',

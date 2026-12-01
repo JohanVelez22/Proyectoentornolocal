@@ -46,6 +46,8 @@ export const ukExtra: TextosParciales = {
       plural(n, 'проблема на «Головній»', 'проблеми на «Головній»', 'проблем на «Головній»'),
   },
   acciones: {
+    aumentar: 'Збільшити',
+    disminuir: 'Зменшити',
     irA: (destino: string) => `Перейти до: ${destino}`,
     elegirOpcion: 'Виберіть варіант',
     ejemploPrefijo: 'Напр.:',
@@ -1241,6 +1243,8 @@ export const ukExtra: TextosParciales = {
     errorVentana: 'Не вдалося захопити це вікно.',
     dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} пікс.`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `Через ${segundos} с буде знято ВЕСЬ екран разом з усім, що буде видно (зокрема інші програми).`,
       pestanas: 'Знімок або запис',
       pestanaCaptura: 'Знімок',
       pestanaGrabacion: 'Запис',

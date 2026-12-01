@@ -57,6 +57,8 @@ export const es = {
     aviso: 'Atención',
   },
   acciones: {
+    aumentar: 'Aumentar',
+    disminuir: 'Disminuir',
     irA: (destino: string): string => `Ir a ${destino}`,
     elegirOpcion: 'Elija una opción',
     ejemploPrefijo: 'Ej.:',
@@ -4442,6 +4444,8 @@ export const es = {
     errorVentana: 'No se pudo capturar esa ventana.',
     dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `Se capturará TODA la pantalla en ${segundos} s, con todo lo que se vea en ese momento (también otros programas).`,
       pestanas: 'Captura o grabación',
       pestanaCaptura: 'Captura',
       pestanaGrabacion: 'Grabación',

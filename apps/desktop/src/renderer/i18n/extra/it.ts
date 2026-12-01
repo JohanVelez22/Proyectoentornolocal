@@ -40,6 +40,8 @@ export const itExtra: TextosParciales = {
     problemasInicio: (n: number) => plural(n, 'problema in Home', 'problemi in Home'),
   },
   acciones: {
+    aumentar: 'Aumenta',
+    disminuir: 'Diminuisci',
     irA: (destino: string) => `Vai a ${destino}`,
     elegirOpcion: "Scelga un'opzione",
     ejemploPrefijo: 'Es.:',
@@ -1267,6 +1269,8 @@ export const itExtra: TextosParciales = {
     errorVentana: 'Non è stato possibile acquisire quella finestra.',
     dimensiones: (ancho, alto) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `TUTTO lo schermo verrà catturato tra ${segundos} s, con tutto ciò che sarà visibile in quel momento (anche altri programmi).`,
       pestanas: 'Cattura o registrazione',
       pestanaCaptura: 'Cattura',
       pestanaGrabacion: 'Registrazione',

@@ -36,6 +36,8 @@ export const zhExtra: TextosParciales = {
     problemasInicio: (n: number) => `首页有 ${n} 个问题`,
   },
   acciones: {
+    aumentar: '增加',
+    disminuir: '减少',
     irA: (destino: string) => `前往${destino}`,
     elegirOpcion: '请选择',
     ejemploPrefijo: '例如：',
@@ -1079,6 +1081,8 @@ export const zhExtra: TextosParciales = {
     errorVentana: '无法截取该窗口。',
     dimensiones: (ancho, alto) => `${ancho}×${alto} 像素`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `将在 ${segundos} 秒后截取整个屏幕，包含当时可见的所有内容（也包括其他程序）。`,
       pestanas: '截图或录制',
       pestanaCaptura: '截图',
       pestanaGrabacion: '录制',

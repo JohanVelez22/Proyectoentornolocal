@@ -62,6 +62,8 @@ export const pt: Textos = {
     aviso: 'Atenção',
   },
   acciones: {
+    aumentar: 'Aumentar',
+    disminuir: 'Diminuir',
     irA: (destino: string) => `Ir para ${destino}`,
     elegirOpcion: 'Escolha uma opção',
     ejemploPrefijo: 'Ex.:',
@@ -4448,6 +4450,8 @@ export const pt: Textos = {
     errorVentana: 'Não foi possível capturar essa janela.',
     dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `TODO o ecrã será capturado em ${segundos} s, com tudo o que estiver visível nesse momento (também outros programas).`,
       pestanas: 'Captura ou gravação',
       pestanaCaptura: 'Captura',
       pestanaGrabacion: 'Gravação',

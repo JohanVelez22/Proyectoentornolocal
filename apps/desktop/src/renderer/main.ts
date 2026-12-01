@@ -3,7 +3,9 @@ import { createApp } from 'vue';
 import { z } from 'zod';
 import App from './App.vue';
 import { router } from './router';
+import { textos } from './i18n';
 import { usePreferencias } from './stores/preferencias';
+import { vigilarAccesibilidad } from './utilidades/refuerzoAccesibilidad';
 import './estilos.css';
 
 // La CSP no admite `eval`: sin esto zod intenta `new Function` para acelerar y deja un aviso en la
@@ -18,4 +20,11 @@ const app = createApp(App).use(pinia).use(router);
 void usePreferencias(pinia)
   .cargar()
   .catch(() => undefined)
-  .finally(() => app.mount('#app'));
+  .finally(() => {
+    app.mount('#app');
+    // Nombres accesibles de lo que Naive UI deja sin nombre (los «+»/«−» de los campos numéricos…).
+    vigilarAccesibilidad(document.body, () => ({
+      aumentar: textos.acciones.aumentar,
+      disminuir: textos.acciones.disminuir,
+    }));
+  });

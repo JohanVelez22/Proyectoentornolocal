@@ -58,6 +58,8 @@ export const en: Textos = {
     aviso: 'Attention',
   },
   acciones: {
+    aumentar: 'Increase',
+    disminuir: 'Decrease',
     irA: (destino: string) => `Go to ${destino}`,
     elegirOpcion: 'Choose an option',
     ejemploPrefijo: 'e.g.',
@@ -4415,6 +4417,8 @@ export const en: Textos = {
     errorVentana: 'That window could not be captured.',
     dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `The WHOLE screen will be captured in ${segundos} s, with everything visible at that moment (other programs too).`,
       pestanas: 'Capture or recording',
       pestanaCaptura: 'Capture',
       pestanaGrabacion: 'Recording',

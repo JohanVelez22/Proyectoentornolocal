@@ -36,6 +36,8 @@ export const koExtra: TextosParciales = {
     problemasInicio: (n: number) => `홈에 문제 ${n}건`,
   },
   acciones: {
+    aumentar: '늘리기',
+    disminuir: '줄이기',
     irA: (destino: string) => `${destino}(으)로 이동`,
     elegirOpcion: '선택해 주세요',
     ejemploPrefijo: '예:',
@@ -1197,6 +1199,8 @@ export const koExtra: TextosParciales = {
     errorVentana: '해당 창을 캡처할 수 없습니다.',
     dimensiones: (ancho, alto) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `${segundos}초 후 화면 전체를 캡처합니다. 그 순간 보이는 모든 것(다른 프로그램 포함)이 찍힙니다.`,
       pestanas: '캡처 또는 녹화',
       pestanaCaptura: '캡처',
       pestanaGrabacion: '녹화',

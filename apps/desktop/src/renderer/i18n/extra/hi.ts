@@ -38,6 +38,8 @@ export const hiExtra: TextosParciales = {
     problemasInicio: (n: number) => `होम में ${n} समस्या`,
   },
   acciones: {
+    aumentar: 'बढ़ाएँ',
+    disminuir: 'घटाएँ',
     irA: (destino: string) => `${destino} पर जाएँ`,
     elegirOpcion: 'एक विकल्प चुनें',
     ejemploPrefijo: 'उदा.:',
@@ -1148,6 +1150,8 @@ export const hiExtra: TextosParciales = {
     errorVentana: 'वह विंडो कैप्चर नहीं की जा सकी।',
     dimensiones: (ancho, alto) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `${segundos} सेकंड में पूरी स्क्रीन कैप्चर होगी, उस समय दिख रही हर चीज़ के साथ (दूसरे प्रोग्राम भी)।`,
       pestanas: 'कैप्चर या रिकॉर्डिंग',
       pestanaCaptura: 'कैप्चर',
       pestanaGrabacion: 'रिकॉर्डिंग',

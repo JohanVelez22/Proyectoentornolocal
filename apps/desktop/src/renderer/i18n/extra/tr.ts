@@ -39,6 +39,8 @@ export const trExtra: TextosParciales = {
     problemasInicio: (n: number) => `Başlangıç’ta ${n} sorun`,
   },
   acciones: {
+    aumentar: 'Artır',
+    disminuir: 'Azalt',
     irA: (destino: string) => `${destino} sayfasına git`,
     elegirOpcion: 'Bir seçenek seçin',
     ejemploPrefijo: 'Örn.:',
@@ -1213,6 +1215,8 @@ export const trExtra: TextosParciales = {
     errorVentana: 'Bu pencere yakalanamadı.',
     dimensiones: (ancho, alto) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `${segundos} sn sonra TÜM ekran yakalanacak; o anda görünen her şey (diğer programlar dahil) çıkacak.`,
       pestanas: 'Yakalama veya kayıt',
       pestanaCaptura: 'Yakalama',
       pestanaGrabacion: 'Kayıt',

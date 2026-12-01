@@ -36,6 +36,8 @@ export const jaExtra: TextosParciales = {
     problemasInicio: (n: number) => `ホームに ${n} 件の問題`,
   },
   acciones: {
+    aumentar: '増やす',
+    disminuir: '減らす',
     irA: (destino: string) => `${destino}へ移動`,
     elegirOpcion: '選択してください',
     ejemploPrefijo: '例:',
@@ -1235,6 +1237,8 @@ export const jaExtra: TextosParciales = {
     errorVentana: 'そのウィンドウをキャプチャできませんでした。',
     dimensiones: (ancho, alto) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `${segundos} 秒後に画面全体を撮影します。そのとき見えているものすべて（他のプログラムも）が写ります。`,
       pestanas: 'キャプチャまたは録画',
       pestanaCaptura: 'キャプチャ',
       pestanaGrabacion: '録画',
