@@ -6815,6 +6815,17 @@ export class Nucleo {
     this.bajaFuentesAvisos?.();
     this.bajaFuentesAvisos = null;
     await this.saludDiscosServ?.cerrar().catch(() => undefined);
+    // El historial de uso de IA se anota sin esperar: se espera (con tope) a que llegue a disco.
+    {
+      let temporizador: NodeJS.Timeout | undefined;
+      await Promise.race([
+        this.usoIa.vaciar().catch(() => undefined),
+        new Promise<void>((r) => {
+          temporizador = setTimeout(r, 1000);
+        }),
+      ]);
+      clearTimeout(temporizador);
+    }
     await this.avisos.guardado();
     // Primero lo que solo observa (vigilancia, métricas y registros), luego el MCP y al final
     // túneles, procesos y servicios.
