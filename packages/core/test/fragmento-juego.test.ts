@@ -24,10 +24,17 @@ describe('guardar y abrir fragmentos', () => {
     expect(readFileSync(destino, 'utf8')).toBe('print("hola ñ")');
   });
 
-  it('rechaza una extensión que no es la del lenguaje, NUL y tamaños excesivos', async () => {
+  it('pone la extensión del lenguaje si el destino no la trae', async () => {
+    const a = await guardarFragmento(path.join(dir, 'nota'), 'x = 1', 'python');
+    expect(a.archivo).toBe(path.join(dir, 'nota.py'));
+    const b = await guardarFragmento(path.join(dir, 'a.php'), 'print(1)', 'python');
+    expect(b.archivo).toBe(path.join(dir, 'a.php.py'));
+    const c = await guardarFragmento(path.join(dir, 'MAYUS.PY'), 'x', 'python');
+    expect(c.archivo).toBe(path.join(dir, 'MAYUS.PY'));
+  });
+
+  it('rechaza lenguajes que no son, NUL y tamaños excesivos', async () => {
     for (const [ruta, codigo, lenguaje] of [
-      [path.join(dir, 'a.txt'), 'x', 'python'],
-      [path.join(dir, 'a.php'), 'x', 'python'],
       [path.join(dir, 'a.py'), 'x', 'ruby'],
       [path.join(dir, 'a.py'), 'a\0b', 'python'],
       [path.join(dir, 'a.py'), 'x'.repeat(LIMITES_JUEGO.codigoMax + 1), 'python'],

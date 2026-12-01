@@ -7,7 +7,7 @@ import { abrirNuevo } from './salidaNueva';
 /**
  * Guardar y abrir fragmentos del «Área de juego de código» (G2e) como archivos sueltos (no hay
  * biblioteca de fragmentos). La ruta sale de un diálogo del sistema (el proceso principal ya la
- * validó). Guardar nunca pisa un archivo (si existe, `nombre (1).ext`); abrir solo lee texto de
+ * validó). Guardar pone la extensión del lenguaje si falta y nunca pisa un archivo (si existe, `nombre (1).ext`); abrir solo lee texto de
  * un tamaño acotado.
  */
 
@@ -31,7 +31,6 @@ export async function guardarFragmento(
   if (
     !esLenguajeJuego(lenguaje) ||
     typeof destino !== 'string' ||
-    path.extname(destino).toLowerCase() !== `.${EXTENSION_JUEGO[lenguaje]}` ||
     typeof codigo !== 'string' ||
     codigo.includes('\0') ||
     Buffer.byteLength(codigo, 'utf8') > LIMITES_JUEGO.codigoMax
@@ -39,7 +38,11 @@ export async function guardarFragmento(
     throw invalido();
   }
   const bytes = Buffer.from(codigo, 'utf8');
-  const { ruta, handle } = await abrirNuevo(destino);
+  // La extensión es la del lenguaje: si el diálogo no la añadió, se añade aquí.
+  const ext = `.${EXTENSION_JUEGO[lenguaje]}`;
+  const { ruta, handle } = await abrirNuevo(
+    path.extname(destino).toLowerCase() === ext ? destino : `${destino}${ext}`,
+  );
   try {
     await handle.writeFile(bytes);
     await handle.close();

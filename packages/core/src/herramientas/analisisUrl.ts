@@ -299,6 +299,11 @@ export function conParametros(url: string, pares: readonly ParConsulta[]): strin
 export const quitarRastreo = (pares: readonly ParConsulta[]): ParConsulta[] =>
   pares.filter((p) => !esParametroRastreo(p.clave));
 
+/** La misma URL con la contraseña tapada (para mostrarla en pantalla); sin contraseña no cambia. */
+export function taparClaveUrl(url: string): string {
+  return url.replace(/^([a-z][a-z0-9+.-]*:\/\/[^/?#@:]*):[^/?#@]*@/i, '$1:••••••@');
+}
+
 const TIENE_ESQUEMA = /^[a-z][a-z0-9+.-]*:\/\//i;
 
 /** Explica una URL pegada. Sin esquema se asume `https://` (y se avisa). */

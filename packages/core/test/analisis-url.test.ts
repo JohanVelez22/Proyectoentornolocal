@@ -6,6 +6,7 @@ import {
   construirConsulta,
   decodificarComponente,
   decodificarPunycode,
+  taparClaveUrl,
   esParametroRastreo,
   hostAUnicode,
   leerConsulta,
@@ -171,6 +172,15 @@ describe('parámetros de consulta', () => {
   it('acota la cantidad de parámetros', () => {
     const q = Array.from({ length: 700 }, (_, i) => `k${i}=v`).join('&');
     expect(leerConsulta(q)).toHaveLength(500);
+  });
+});
+
+describe('taparClaveUrl', () => {
+  it('tapa la contraseña y deja el resto', () => {
+    const r = ok('https://ana:p%40ss%3Aw@ejemplo.com:8443/a?x=1#f');
+    expect(taparClaveUrl(r.normalizada)).toBe('https://ana:••••••@ejemplo.com:8443/a?x=1#f');
+    expect(taparClaveUrl('https://ejemplo.com/a:b@c')).toBe('https://ejemplo.com/a:b@c');
+    expect(taparClaveUrl('https://ana@ejemplo.com/')).toBe('https://ana@ejemplo.com/');
   });
 });
 

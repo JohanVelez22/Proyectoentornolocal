@@ -56,4 +56,5 @@ export {
   decodificarComponente,
   esParametroRastreo,
   quitarRastreo,
+  taparClaveUrl,
 } from './herramientas/analisisUrl';
