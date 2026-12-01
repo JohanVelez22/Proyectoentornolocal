@@ -86,6 +86,27 @@ describe('tabla de precios', () => {
     expect(precioDeModelo('')).toBeNull();
   });
 
+  it('familias por prefijo: lo exacto o lo más específico gana y lo que no se reconoce no tiene precio', () => {
+    expect(precioDeModelo('o1-mini')).toEqual({ entrada: 1.1, salida: 4.4 });
+    expect(precioDeModelo('o1-mini-2024-09-12')).toEqual({ entrada: 1.1, salida: 4.4 });
+    expect(precioDeModelo('o3-pro')).toEqual({ entrada: 20, salida: 80 });
+    expect(precioDeModelo('o3-pro-2025-06-10')).toEqual({ entrada: 20, salida: 80 });
+    expect(precioDeModelo('o3')).toEqual(PRECIOS_IA.o3);
+    expect(precioDeModelo('o1')).toEqual(PRECIOS_IA.o1);
+    expect(precioDeModelo('claude-opus-4-1-20250805')).toEqual(PRECIOS_IA['claude-opus-4']);
+    expect(precioDeModelo('claude-opus-4-20250514')).toEqual(PRECIOS_IA['claude-opus-4']);
+    // Variantes futuras o desconocidas: no se les aplica el precio de la familia.
+    expect(precioDeModelo('claude-opus-4-7')).toBeNull();
+    expect(precioDeModelo('claude-opus-4-fantasma')).toBeNull();
+    expect(precioDeModelo('gpt-4o-mini-realtime')).toBeNull();
+    expect(precioDeModelo('gpt-5-9')).toBeNull();
+    expect(precioDeModelo('o3-ultra')).toBeNull();
+    expect(precioDeModelo('gemini-2.5-flash-image')).toBeNull();
+    expect(
+      costeEstimadoUsd({ modelo: 'claude-opus-4-7', local: false, ok: true, entrada: 5, salida: 5 }),
+    ).toBeNull();
+  });
+
   it('coste: local y :free valen 0, lo fallido no se cobra, lo desconocido es null', () => {
     const base = {
       modelo: 'gpt-4o-mini',

@@ -17,13 +17,17 @@ export interface PrecioIa {
 }
 
 /**
- * Prefijos de nombre de modelo (en minúsculas, sin el proveedor que antepone OpenRouter y similares).
- * Gana el prefijo más largo: `gpt-4o-mini` antes que `gpt-4o`.
+ * Familias de modelo (en minúsculas, sin el proveedor que antepone OpenRouter y similares; el punto
+ * y el guion valen igual). Gana la más larga: `gpt-4o-mini` antes que `gpt-4o`. Un nombre solo coincide
+ * si es exacto o si lo que sobra es una fecha, `latest`, una revisión o `preview`/`exp`: una variante
+ * futura (`claude-opus-4-7`) NO hereda el precio de la familia, queda «sin precio».
  */
 export const PRECIOS_IA: Readonly<Record<string, PrecioIa>> = {
   // Anthropic
   'claude-opus-4-5': { entrada: 5, salida: 25 },
+  'claude-opus-4-1': { entrada: 15, salida: 75 },
   'claude-opus-4': { entrada: 15, salida: 75 },
+  'claude-sonnet-4-5': { entrada: 3, salida: 15 },
   'claude-sonnet-4': { entrada: 3, salida: 15 },
   'claude-haiku-4-5': { entrada: 1, salida: 5 },
   'claude-3-7-sonnet': { entrada: 3, salida: 15 },
@@ -42,6 +46,8 @@ export const PRECIOS_IA: Readonly<Record<string, PrecioIa>> = {
   'gpt-4o': { entrada: 2.5, salida: 10 },
   'o4-mini': { entrada: 1.1, salida: 4.4 },
   'o3-mini': { entrada: 1.1, salida: 4.4 },
+  'o3-pro': { entrada: 20, salida: 80 },
+  'o1-mini': { entrada: 1.1, salida: 4.4 },
   o3: { entrada: 2, salida: 8 },
   o1: { entrada: 15, salida: 60 },
   // Google
@@ -60,7 +66,13 @@ export const PRECIOS_IA: Readonly<Record<string, PrecioIa>> = {
   codestral: { entrada: 0.3, salida: 0.9 },
 };
 
-const PREFIJOS_ORDENADOS = Object.keys(PRECIOS_IA).sort((a, b) => b.length - a.length);
+const normalizar = (n: string): string => n.replace(/\./g, '-');
+const FAMILIAS_ORDENADAS = Object.keys(PRECIOS_IA)
+  .map((k) => ({ clave: k, norm: normalizar(k) }))
+  .sort((a, b) => b.norm.length - a.norm.length);
+/** Lo que puede seguir al nombre de la familia sin cambiar de modelo. */
+const SUFIJO_CONOCIDO =
+  /^(?:-(?:latest|\d{8}|\d{4}-\d{2}-\d{2}|\d{2}-\d{2}|\d{3}|preview(?:-[a-z0-9-]+)?|exp(?:-[a-z0-9-]+)?))?$/;
 
 /** Nombre del modelo sin proveedor (`anthropic/claude-…`) ni etiqueta (`:free`, `:latest`). */
 export function nombreBaseModelo(modelo: string): string {
@@ -78,9 +90,10 @@ export function esModeloSinCoste(modelo: string): boolean {
 export function precioDeModelo(modelo: string): PrecioIa | null {
   const base = nombreBaseModelo(modelo);
   if (base === '') return null;
-  for (const p of PREFIJOS_ORDENADOS) {
-    if (base === p || base.startsWith(`${p}-`) || base.startsWith(`${p}.`)) {
-      return PRECIOS_IA[p] ?? null;
+  const nombre = normalizar(base);
+  for (const f of FAMILIAS_ORDENADAS) {
+    if (nombre.startsWith(f.norm) && SUFIJO_CONOCIDO.test(nombre.slice(f.norm.length))) {
+      return PRECIOS_IA[f.clave] ?? null;
     }
   }
   return null;
