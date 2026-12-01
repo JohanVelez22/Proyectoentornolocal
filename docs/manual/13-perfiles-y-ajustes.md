@@ -79,6 +79,26 @@ La tarjeta **Respaldo y perfiles** permite mover su entorno a otro equipo sin ex
 
 Nada se cierra ni se termina: solo se vacía el conjunto de trabajo de los procesos de su usuario y sesión, comprobando de nuevo cada uno justo antes de actuar. Nunca se tocan los procesos del sistema, los servicios de Windows, los de otros usuarios, los elevados, los antivirus, FlyEnv ni PhpWebStudy. Si algo no se puede vaciar, se omite y el resumen lo cuenta.
 
+## Copias de seguridad
+
+**Ajustes → Copias de seguridad** guarda copias de sus proyectos, de las bases de las instancias de WolfCore Dev y de su configuración. También se llega desde la línea **Copias: última hace…** de **Inicio**.
+
+1. Pulse **Configurar copias**. El asistente tiene tres pasos:
+   - **Destino.** Elija una carpeta sincronizada que WolfCore Dev encuentra en el equipo (**OneDrive**, **Google Drive** para escritorio o **Dropbox**), **Otra carpeta…** con el diálogo de Windows, o un **Almacenamiento compatible con S3** (AWS S3, Cloudflare R2, Backblaze B2, Wasabi, MinIO…). Para S3 escriba el endpoint (solo `https://`), la región, el bucket, un prefijo opcional y las claves de acceso. Las claves se guardan cifradas por el sistema y nunca vuelven a mostrarse (solo «Guardada ✓»). **Probar conexión** comprueba que se puede escribir.
+   - **Qué incluir.** **Proyectos** (sin `node_modules` ni `vendor`), la carpeta **.git** si la quiere, las **bases de datos de WolfCore Dev** (volcados de sus instancias encendidas; nunca se toca un MySQL o PostgreSQL de otro programa) y la **configuración** (como un perfil `.wolfperfil` sin claves). Nunca entran `.env`, claves privadas, `id_rsa`, `.npmrc`, `auth.json`, `wp-config.php` ni otros archivos de credenciales, y no hay opción para incluirlos.
+   - **Cuándo y cifrado.** **Manual**, **Cada día** o **Cada semana** a una hora, y cuántas copias se conservan (de 1 a 100: se borran solas las más antiguas de este equipo, nunca las de otro). Con **Cifrar con contraseña** cada copia va cifrada con AES-256-GCM y una clave derivada de su contraseña (scrypt). La contraseña no se guarda salvo que marque **Recordar en este equipo**; las copias programadas la necesitan recordada. Sin la contraseña correcta no se puede restaurar.
+2. **Hacer copia ahora** hace una copia en el momento. Las programadas se hacen con WolfCore Dev abierto; si a esa hora estaba cerrado, se hacen al abrirlo. Nunca hay dos copias a la vez.
+3. Cada copia es un único archivo (`wolfcore-copia-AAAAMMDD-HHMMSS-….zip`, o `.wolfcopia` si va cifrada) con un manifiesto que lista cada archivo con su huella SHA-256.
+4. **Restaurar…** en la lista: WolfCore Dev descarga la copia, la descifra y comprueba la huella de cada archivo y que ninguna ruta salga de su carpeta **antes** de enseñar nada. Después elija qué restaurar:
+   - Los **proyectos** van siempre a una subcarpeta **nueva** dentro de la carpeta que elija; si ya existe, no se escribe nada.
+   - Las **bases** solo se restauran en su instancia de WolfCore Dev encendida; si la base ya existe se guarda antes una instantánea.
+   - La **configuración** queda como un `.wolfperfil` que puede importar desde **Respaldo y perfiles** para ver qué cambia antes de aplicarlo.
+   - Nada se hace sin el diálogo de confirmación.
+
+Otros accesos: en el menú **⋯** de un proyecto, **Copia en la nube ahora** copia solo ese proyecto (y su base si es de WolfCore Dev); en **Bases de datos → Respaldar**, la casilla **Guardar también en la nube** sube además una copia de esa base. Si una copia falla, aparece en la campana de avisos y, si tiene Telegram configurado con el aviso **Avisos de copias de seguridad**, también llega allí (solo el motivo, nunca rutas ni claves).
+
+> La conexión directa con una cuenta de Google Drive, OneDrive o Dropbox (OAuth, sin carpeta sincronizada) queda para más adelante: necesita registrar WolfCore Dev como aplicación en cada servicio. Mientras tanto use su carpeta sincronizada o S3.
+
 ## Telegram: avisos y órdenes desde el teléfono
 
 En **Ajustes → Avisos**, la tarjeta **Telegram** conecta WolfCore Dev con un bot propio. No abre puertos: la app solo se conecta a Telegram. Junto a la campana hay un indicador (conectado, desconectado o error) que abre esa tarjeta.
@@ -89,6 +109,12 @@ En **Ajustes → Avisos**, la tarjeta **Telegram** conecta WolfCore Dev con un b
 4. Marque qué avisos quiere recibir (servicio caído, error de proyecto, receta terminada, versión nueva, salud del disco…). Como mucho llega uno por minuto del mismo tipo y 20 por hora.
 
 Desde el chat aprobado: `/estado` muestra los servicios; `/encender <servicio>` y `/apagar <servicio>` piden confirmación con botones **Sí/No** (caduca a los 60 segundos y vale una sola vez); `/ayuda` lista las órdenes. Todo lo demás que escriba lo responde Zen-Pas con sus mismas reglas y su guardia de secretos; si el modelo elegido está en la nube, el bot avisa la primera vez de que el texto sale del equipo. No hay órdenes de administrador, borrar, instalar ni túneles públicos. La tarjeta guarda un registro local, que puede borrar.
+
+## Ejemplo de copias de seguridad
+
+1. En **Ajustes → Copias de seguridad**, pulse **Configurar copias**, elija **OneDrive**, deje marcados **Proyectos**, **Bases de datos de WolfCore Dev** y **Configuración**, y elija **Cada día** a las 13:00 conservando 7.
+2. Active **Cifrar con contraseña**, escriba una contraseña larga, marque **Recordar en este equipo** y pulse **Guardar**.
+3. Al día siguiente, la línea de **Inicio** dirá «Copias: última hace 2 horas». Si un día falla (por ejemplo, OneDrive está lleno), lo verá en la campana.
 
 ## Ejemplo
 
