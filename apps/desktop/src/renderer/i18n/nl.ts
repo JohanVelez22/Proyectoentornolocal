@@ -2067,6 +2067,11 @@ export const nl: TextosParciales = {
     error: 'De editor kon niet worden geopend',
   },
   phpSitio: {
+    ramaXdebugTitulo: 'Xdebug van de versie',
+    ramaXdebugActivo: (rama: string) => `Xdebug staat aan in PHP ${rama} voor al zijn sites.`,
+    ramaXdebugApagado: (rama: string) => `Xdebug staat uit in PHP ${rama}.`,
+    ramaXdebugGestionar: 'Xdebug van de versie openen',
+    ramaXdebugCopiar: 'launch.json kopiëren',
     etiqueta: 'PHP',
     compartido: (rama: string) => `Gedeelde PHP ${rama}`,
     propio: (rama: string) => `Eigen PHP ${rama} voor deze site`,
@@ -4009,7 +4014,42 @@ export const nl: TextosParciales = {
       'php.ini en extensies van elke geïnstalleerde PHP-versie. Vóór het opslaan wordt de diff getoond, wordt getest met php -v en wordt een gedateerde kopie opgeslagen; als PHP niet opnieuw opstart, wordt de vorige versie hersteld.',
     rama: 'PHP-versie',
     sinPhp: 'Er is nog geen PHP. Installeer het op het tabblad Versies.',
-    pestanas: { ini: 'php.ini', extensiones: 'Extensies' },
+    pestanas: { ini: 'php.ini', extensiones: 'Extensies', xdebug: 'Xdebug' },
+    xdebugRama: {
+      ayuda:
+        'Zet Xdebug aan in de php.ini van deze versie: alle sites op deze PHP zonder eigen PHP gebruiken het. Bij een wijziging wordt de php.ini getest, een gedateerde kopie bewaard en worden de php-cgi-processen herstart.',
+      cargando: 'Xdebug lezen…',
+      titulo: (rama: string) => `Xdebug in PHP ${rama}`,
+      interruptor: (rama: string) => `Xdebug in PHP ${rama} aanzetten`,
+      activo: 'Aan: de sites van deze versie kunnen worden gedebugd.',
+      apagado: 'Uit.',
+      aMano: 'Met de hand in php.ini gezet',
+      rendimientoTitulo: 'PHP is trager met Xdebug',
+      rendimiento: (rama: string) =>
+        `Met Xdebug aan duurt elk verzoek aan PHP ${rama} langer (vooral met ‘develop’, ‘profile’ of ‘trace’). Zet het uit als u klaar bent met debuggen.`,
+      sinHuellaTitulo: 'Geen controleerbare officiële DLL',
+      sinHuella: (rama: string) =>
+        `xdebug.org publiceert geen DLL met SHA-256-controlesom voor deze build van PHP ${rama}, dus WolfCore Dev downloadt hem niet. Als u php_xdebug.dll zelf in de map ext van deze versie zet, werkt de schakelaar.`,
+      descarga: (version: string) =>
+        `Bij aanzetten wordt Xdebug ${version} van xdebug.org gedownload en gecontroleerd met de gepubliceerde SHA-256.`,
+      descargaDesconocida:
+        'Bij aanzetten wordt gecontroleerd hoe PHP is gebouwd om de officiële DLL te kiezen.',
+      apagadaRama: (rama: string) => `PHP ${rama} is gestopt: de wijziging geldt zodra het start.`,
+      ajustesTitulo: 'Instellingen',
+      modo: 'Modi (xdebug.mode)',
+      inicio: 'Start van het debuggen',
+      puerto: 'Editorpoort (xdebug.client_port)',
+      ajustesAyuda:
+        'Xdebug maakt alleen verbinding met 127.0.0.1. Met XDEBUG_TRIGGER start u het debuggen met de browserextensie of met ?XDEBUG_TRIGGER=1.',
+      aplicarAjustes: 'Instellingen toepassen',
+      ajustesAplicados: 'Xdebug-instellingen toegepast.',
+      activado: (rama: string) => `Xdebug aangezet in PHP ${rama}.`,
+      desactivado: (rama: string) => `Xdebug uitgezet in PHP ${rama}.`,
+      copiarLaunch: 'launch.json voor VS Code kopiëren',
+      launchCopiado: 'launch.json naar het klembord gekopieerd.',
+      launchAyuda:
+        'Plak het in .vscode/launch.json van het project (vereist de extensie PHP Debug).',
+    },
     rapidosTitulo: 'Snelle waarden',
     rapidosAyuda:
       'Worden toegepast op de onderstaande tekst; niets wordt opgeslagen totdat u de diff bevestigt.',

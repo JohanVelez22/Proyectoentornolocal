@@ -1389,6 +1389,9 @@ describe('registrarIpc', () => {
         'php.extensiones',
         'php.extensionActivar',
         'php.extensionInstalar',
+        'php.xdebug',
+        'php.xdebugCambiar',
+        'php.xdebugCopiarLaunch',
       ].sort(),
     );
   });

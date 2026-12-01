@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path';
 import {
   CLAVES_RAPIDAS,
+  launchJsonXdebug,
   ClienteHttp,
   ServidorEjemplo,
   LaboratorioGit,
@@ -153,6 +154,7 @@ import {
   archivoEditor,
   lineaEditor,
   xdebugSitio,
+  ajustesXdebugRama,
   cambioVhost,
   idSitioNginx,
   versionVhost,
@@ -1966,6 +1968,17 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'php.extensionInstalar': (n, _s, rama, nombre) => {
     const r = ramaPhpIni(rama);
     return n.extensionesPhp.instalar(r, nombreExtensionPhp(nombre));
+  },
+  // ---- Xdebug por versión: interruptor (bloque propio en su php.ini) y launch.json ----
+  'php.xdebug': (n, _s, rama) => n.xdebugRama.estado(ramaPhpIni(rama)),
+  'php.xdebugCambiar': (n, _s, rama, activo, ajustes) => {
+    const r = ramaPhpIni(rama);
+    return n.xdebugRama.cambiar(r, activaExtension(activo), ajustesXdebugRama(ajustes));
+  },
+  'php.xdebugCopiarLaunch': async (n, s, rama) => {
+    const r = ramaPhpIni(rama);
+    const e = await n.xdebugRama.estado(r);
+    await s.copiar(launchJsonXdebug(`PHP ${r}`, e.ajustes.puerto));
   },
   // ---- Parche de PHP al lado: el renderer manda solo la rama (y la confirmación) ----
   'php.parchePlan': (n, _s, rama) => n.actualizadorPhp.plan(ramaPhpIni(rama)),

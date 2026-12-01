@@ -2797,6 +2797,11 @@ export const en: Textos = {
     error: 'Could not open the editor',
   },
   phpSitio: {
+    ramaXdebugTitulo: 'Version-wide Xdebug',
+    ramaXdebugActivo: (rama: string) => `Xdebug is on in PHP ${rama} for all its sites.`,
+    ramaXdebugApagado: (rama: string) => `Xdebug is off in PHP ${rama}.`,
+    ramaXdebugGestionar: 'Open version Xdebug',
+    ramaXdebugCopiar: 'Copy launch.json',
     etiqueta: 'PHP',
     compartido: (rama: string) => `Shared PHP ${rama}`,
     propio: (rama: string) => `PHP ${rama} of its own for this site`,
@@ -7108,7 +7113,41 @@ export const en: Textos = {
       'php.ini and extensions for each installed PHP version. Before saving you see the diff, it is tested with php -v and a dated copy is kept; if PHP does not start again, the previous file is restored.',
     rama: 'PHP version',
     sinPhp: 'There is no PHP yet. Install it in the Versions tab.',
-    pestanas: { ini: 'php.ini', extensiones: 'Extensions' },
+    pestanas: { ini: 'php.ini', extensiones: 'Extensions', xdebug: 'Xdebug' },
+    xdebugRama: {
+      ayuda:
+        'Turns Xdebug on in this version’s php.ini: every site on this PHP without its own PHP uses it. Changing it tests the php.ini, keeps a dated copy and restarts its php-cgi processes.',
+      cargando: 'Reading Xdebug…',
+      titulo: (rama: string) => `Xdebug on PHP ${rama}`,
+      interruptor: (rama: string) => `Turn on Xdebug on PHP ${rama}`,
+      activo: 'On: the sites on this version can be debugged.',
+      apagado: 'Off.',
+      aMano: 'Written by hand in php.ini',
+      rendimientoTitulo: 'PHP is slower with Xdebug',
+      rendimiento: (rama: string) =>
+        `With Xdebug on, every PHP ${rama} request takes longer (especially with “develop”, “profile” or “trace”). Turn it off when you finish debugging.`,
+      sinHuellaTitulo: 'No verifiable official DLL',
+      sinHuella: (rama: string) =>
+        `xdebug.org publishes no DLL with a SHA-256 checksum for this PHP ${rama} build, so WolfCore Dev does not download it. If you copy php_xdebug.dll into this version’s ext folder yourself, the switch will work.`,
+      descarga: (version: string) =>
+        `Turning it on downloads Xdebug ${version} from xdebug.org and checks its published SHA-256 checksum.`,
+      descargaDesconocida: 'Turning it on checks how PHP was built to choose the official DLL.',
+      apagadaRama: (rama: string) => `PHP ${rama} is stopped: the change applies when it starts.`,
+      ajustesTitulo: 'Settings',
+      modo: 'Modes (xdebug.mode)',
+      inicio: 'Start debugging',
+      puerto: 'Editor port (xdebug.client_port)',
+      ajustesAyuda:
+        'Xdebug only connects to 127.0.0.1. With XDEBUG_TRIGGER, start debugging with the browser extension or with ?XDEBUG_TRIGGER=1.',
+      aplicarAjustes: 'Apply settings',
+      ajustesAplicados: 'Xdebug settings applied.',
+      activado: (rama: string) => `Xdebug turned on in PHP ${rama}.`,
+      desactivado: (rama: string) => `Xdebug turned off in PHP ${rama}.`,
+      copiarLaunch: 'Copy VS Code launch.json',
+      launchCopiado: 'launch.json copied to the clipboard.',
+      launchAyuda:
+        'Paste it into the project’s .vscode/launch.json (requires the PHP Debug extension).',
+    },
     rapidosTitulo: 'Quick values',
     rapidosAyuda:
       'They are applied to the text below; nothing is saved until you confirm the diff.',

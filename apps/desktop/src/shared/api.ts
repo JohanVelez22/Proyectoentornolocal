@@ -34,6 +34,8 @@ import type {
   EstadoPhpSitio,
   ResultadoPhpSitio,
   XdebugSitio,
+  EstadoXdebugRama,
+  AjustesXdebugRama,
   Aviso,
   ClaveRapida,
   ExtensionPhp,
@@ -462,6 +464,8 @@ export type {
   EstadoPhpSitio,
   ResultadoPhpSitio,
   XdebugSitio,
+  EstadoXdebugRama,
+  AjustesXdebugRama,
   ClaveRapida,
   ExtensionPhp,
   PlanParchePhp,
@@ -1956,6 +1960,19 @@ export interface ApiEntorno {
     extensionActivar(rama: string, nombre: string, activa: boolean): Promise<void>;
     /** Solo del catálogo (variante de la compilación, host permitido y SHA-256). */
     extensionInstalar(rama: string, nombre: string): Promise<void>;
+    /** Xdebug de la versión entera (interruptor): estado, DLL y ajustes del bloque propio. */
+    xdebug(rama: string): Promise<EstadoXdebugRama>;
+    /**
+     * Enciende o apaga Xdebug en el php.ini de la rama (DLL del catálogo con huella si falta) y
+     * reinicia sus php-cgi; vuelta atrás si no responden.
+     */
+    xdebugCambiar(
+      rama: string,
+      activo: boolean,
+      ajustes: AjustesXdebugRama,
+    ): Promise<EstadoXdebugRama>;
+    /** Copia al portapapeles un launch.json de VS Code (127.0.0.1 y el puerto de la rama). */
+    xdebugCopiarLaunch(rama: string): Promise<void>;
     /** Qué parche hay, qué sitios afectaría y si ya está preparado (solo lee). */
     parchePlan(rama: string): Promise<PlanParchePhp>;
     /** Descarga el parche con huella verificada y lo deja al lado: no cambia nada. */
@@ -3527,6 +3544,9 @@ export const RUTAS_IPC = [
   'php.extensiones',
   'php.extensionActivar',
   'php.extensionInstalar',
+  'php.xdebug',
+  'php.xdebugCambiar',
+  'php.xdebugCopiarLaunch',
   'php.parchePlan',
   'php.parchePreparar',
   'php.parcheCambiar',

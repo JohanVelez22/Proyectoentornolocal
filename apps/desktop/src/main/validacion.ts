@@ -1278,6 +1278,15 @@ export function xdebugSitio(v: unknown): Record<string, unknown> | null {
   }
 }
 
+/** Ajustes del interruptor de Xdebug de una versión: objeto plano (el núcleo valida cada campo). */
+export function ajustesXdebugRama(v: unknown): Record<string, unknown> {
+  try {
+    return objetoPlano<Record<string, unknown>>(v, 'xdebug');
+  } catch {
+    throw argumentoPhp('xdebug');
+  }
+}
+
 // ---- Editor de vhost de Nginx: id del sitio, texto acotado y nombre de versión (nunca rutas) ----
 
 function argumentoNginx(campo: string): ErrorWolf {

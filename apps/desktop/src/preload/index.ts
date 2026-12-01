@@ -553,6 +553,9 @@ const api: ApiEntorno = {
     extensionActivar: (rama, nombre, activa) =>
       invocar('php.extensionActivar', rama, nombre, activa),
     extensionInstalar: (rama, nombre) => invocar('php.extensionInstalar', rama, nombre),
+    xdebug: (rama) => invocar('php.xdebug', rama),
+    xdebugCambiar: (rama, activo, ajustes) => invocar('php.xdebugCambiar', rama, activo, ajustes),
+    xdebugCopiarLaunch: (rama) => invocar('php.xdebugCopiarLaunch', rama),
     parchePlan: (rama) => invocar('php.parchePlan', rama),
     parchePreparar: (rama) => invocar('php.parchePreparar', rama),
     parcheCambiar: (rama, confirmado) => invocar('php.parcheCambiar', rama, confirmado),

@@ -2013,6 +2013,11 @@ export const uk: TextosParciales = {
     error: 'Не вдалося відкрити редактор',
   },
   phpSitio: {
+    ramaXdebugTitulo: 'Xdebug версії',
+    ramaXdebugActivo: (rama: string) => `Xdebug увімкнено в PHP ${rama} для всіх його сайтів.`,
+    ramaXdebugApagado: (rama: string) => `Xdebug вимкнено в PHP ${rama}.`,
+    ramaXdebugGestionar: 'Відкрити Xdebug версії',
+    ramaXdebugCopiar: 'Копіювати launch.json',
     etiqueta: 'PHP',
     compartido: (rama: string) => `Спільний PHP ${rama}`,
     propio: (rama: string) => `Власний PHP ${rama} цього сайту`,
@@ -3941,7 +3946,41 @@ export const uk: TextosParciales = {
       'php.ini та розширення для кожної встановленої версії PHP. Перед збереженням показується diff, виконується перевірка через php -v і зберігається копія з датою; якщо PHP не запуститься знову, відновлюється попередня конфігурація.',
     rama: 'Версія PHP',
     sinPhp: 'PHP ще немає. Установіть його на вкладці «Версії».',
-    pestanas: { ini: 'php.ini', extensiones: 'Розширення' },
+    pestanas: { ini: 'php.ini', extensiones: 'Розширення', xdebug: 'Xdebug' },
+    xdebugRama: {
+      ayuda:
+        'Вмикає Xdebug у php.ini цієї версії: його використовують усі сайти на цьому PHP без власного PHP. Під час зміни php.ini перевіряється, зберігається копія з датою і перезапускаються його php-cgi.',
+      cargando: 'Читання Xdebug…',
+      titulo: (rama: string) => `Xdebug у PHP ${rama}`,
+      interruptor: (rama: string) => `Увімкнути Xdebug у PHP ${rama}`,
+      activo: 'Увімкнено: сайти цієї версії можна налагоджувати.',
+      apagado: 'Вимкнено.',
+      aMano: 'Вписано вручну в php.ini',
+      rendimientoTitulo: 'З Xdebug PHP працює повільніше',
+      rendimiento: (rama: string) =>
+        `Поки Xdebug увімкнено, кожен запит до PHP ${rama} триває довше (особливо з «develop», «profile» або «trace»). Вимкніть його, коли завершите налагодження.`,
+      sinHuellaTitulo: 'Немає офіційної DLL, яку можна перевірити',
+      sinHuella: (rama: string) =>
+        `xdebug.org не публікує DLL із контрольною сумою SHA-256 для цієї збірки PHP ${rama}, тому WolfCore Dev її не завантажує. Якщо ви самі скопіюєте php_xdebug.dll у теку ext цієї версії, перемикач працюватиме.`,
+      descarga: (version: string) =>
+        `Під час увімкнення Xdebug ${version} буде завантажено з xdebug.org і перевірено за опублікованою сумою SHA-256.`,
+      descargaDesconocida:
+        'Під час увімкнення буде перевірено, як зібрано PHP, щоб вибрати офіційну DLL.',
+      apagadaRama: (rama: string) => `PHP ${rama} зупинено: зміна застосується під час запуску.`,
+      ajustesTitulo: 'Налаштування',
+      modo: 'Режими (xdebug.mode)',
+      inicio: 'Початок налагодження',
+      puerto: 'Порт редактора (xdebug.client_port)',
+      ajustesAyuda:
+        'Xdebug підключається лише до 127.0.0.1. З XDEBUG_TRIGGER запускайте налагодження розширенням браузера або через ?XDEBUG_TRIGGER=1.',
+      aplicarAjustes: 'Застосувати налаштування',
+      ajustesAplicados: 'Налаштування Xdebug застосовано.',
+      activado: (rama: string) => `Xdebug увімкнено в PHP ${rama}.`,
+      desactivado: (rama: string) => `Xdebug вимкнено в PHP ${rama}.`,
+      copiarLaunch: 'Копіювати launch.json для VS Code',
+      launchCopiado: 'launch.json скопійовано в буфер обміну.',
+      launchAyuda: 'Вставте його в .vscode/launch.json проєкту (потрібне розширення PHP Debug).',
+    },
     rapidosTitulo: 'Швидкі параметри',
     rapidosAyuda:
       'Застосовуються до тексту нижче; нічого не зберігається, доки ви не підтвердите diff.',

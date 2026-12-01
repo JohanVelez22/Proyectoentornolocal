@@ -67,6 +67,12 @@ Dentro de **Servicios**, abra la pestaña **PHP** (también accesible desde `Ctr
 3. En la pestaña **Extensiones**:
    - Use el buscador **Buscar extensión** para encontrar una extensión incluida en `ext/` y active o desactive su interruptor.
    - Para extensiones de terceros del catálogo (como Xdebug), pulse **Instalar**: WolfCore Dev descarga la compilación compatible con esa versión de PHP verificando su huella SHA-256.
+4. En la pestaña **Xdebug** hay un interruptor para toda la versión:
+   - Al activarlo, WolfCore Dev escribe en el `php.ini` de esa versión un bloque propio (`zend_extension=xdebug`, `xdebug.mode=debug,develop`, `xdebug.start_with_request=trigger`, `xdebug.client_host=127.0.0.1`, `xdebug.client_port=9003`), con la misma prueba, copia con fecha y vuelta atrás que el editor, y reinicia los `php-cgi` de esa versión. Al apagarlo, el bloque se quita.
+   - Los modos, el inicio (solo con `XDEBUG_TRIGGER` o siempre) y el puerto se pueden cambiar. Mientras está activo se avisa de que PHP va más lento.
+   - **Copiar launch.json de VS Code** deja en el portapapeles una configuración para la extensión PHP Debug que escucha en `127.0.0.1`.
+   - **De dónde sale la DLL:** solo de xdebug.org, con la URL fija del catálogo y la huella SHA-256 que xdebug.org publica junto a cada DLL de Windows en su página de descargas. Si su compilación de PHP (TS/NTS, Visual Studio, x64) no tiene una DLL con huella publicada, no se descarga nada y se explica por qué; si copia usted `php_xdebug.dll` en la carpeta `ext` de esa versión, el interruptor funciona igual.
+   - Desde la tarjeta de un proyecto PHP, **Ajustes PHP** muestra si Xdebug está activo en su versión y lleva a esta pestaña.
 
 [CAPTURA: Pestaña Servicios → PHP mostrando Valores rápidos, el editor de php.ini y la lista de Copias con fecha]
 

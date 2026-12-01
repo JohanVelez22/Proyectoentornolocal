@@ -1993,6 +1993,11 @@ export const tr: TextosParciales = {
     error: 'Düzenleyici açılamadı',
   },
   phpSitio: {
+    ramaXdebugTitulo: 'Sürümün Xdebug’ı',
+    ramaXdebugActivo: (rama: string) => `Xdebug, PHP ${rama} içinde tüm siteleri için açık.`,
+    ramaXdebugApagado: (rama: string) => `Xdebug, PHP ${rama} içinde kapalı.`,
+    ramaXdebugGestionar: 'Sürümün Xdebug’ını aç',
+    ramaXdebugCopiar: 'launch.json kopyala',
     etiqueta: 'PHP',
     compartido: (rama: string) => `Paylaşılan PHP ${rama}`,
     propio: (rama: string) => `Bu siteye özel PHP ${rama}`,
@@ -3882,7 +3887,43 @@ export const tr: TextosParciales = {
       'Yüklü her PHP sürümü için php.ini ve eklentiler. Kaydetmeden önce diff gösterilir, php -v ile test edilir ve tarihli bir yedek kaydedilir; PHP yeniden başlamazsa önceki dosya geri yüklenir.',
     rama: 'PHP sürümü',
     sinPhp: 'Henüz PHP yok. “Sürümler” sekmesinden kurun.',
-    pestanas: { ini: 'php.ini', extensiones: 'Eklentiler' },
+    pestanas: { ini: 'php.ini', extensiones: 'Eklentiler', xdebug: 'Xdebug' },
+    xdebugRama: {
+      ayuda:
+        'Bu sürümün php.ini dosyasında Xdebug’ı açar: bu PHP’yi kullanan ve kendi PHP’si olmayan tüm siteler onu kullanır. Değiştirildiğinde php.ini test edilir, tarihli bir kopya saklanır ve php-cgi süreçleri yeniden başlatılır.',
+      cargando: 'Xdebug okunuyor…',
+      titulo: (rama: string) => `PHP ${rama} içinde Xdebug`,
+      interruptor: (rama: string) => `PHP ${rama} içinde Xdebug’ı aç`,
+      activo: 'Açık: bu sürümün siteleri hata ayıklanabilir.',
+      apagado: 'Kapalı.',
+      aMano: 'php.ini içine elle yazılmış',
+      rendimientoTitulo: 'Xdebug ile PHP daha yavaştır',
+      rendimiento: (rama: string) =>
+        `Xdebug açıkken PHP ${rama} için her istek daha uzun sürer (özellikle «develop», «profile» veya «trace» ile). Hata ayıklamayı bitirince kapatın.`,
+      sinHuellaTitulo: 'Doğrulanabilir resmî DLL yok',
+      sinHuella: (rama: string) =>
+        `xdebug.org bu PHP ${rama} derlemesi için SHA-256 özetli bir DLL yayımlamıyor; bu yüzden WolfCore Dev onu indirmez. php_xdebug.dll dosyasını bu sürümün ext klasörüne kendiniz kopyalarsanız anahtar çalışır.`,
+      descarga: (version: string) =>
+        `Açıldığında Xdebug ${version} xdebug.org adresinden indirilir ve yayımlanan SHA-256 özeti doğrulanır.`,
+      descargaDesconocida:
+        'Açıldığında resmî DLL’i seçmek için PHP’nin nasıl derlendiği kontrol edilir.',
+      apagadaRama: (rama: string) =>
+        `PHP ${rama} durdurulmuş: değişiklik başlatıldığında uygulanır.`,
+      ajustesTitulo: 'Ayarlar',
+      modo: 'Modlar (xdebug.mode)',
+      inicio: 'Hata ayıklamanın başlaması',
+      puerto: 'Düzenleyici bağlantı noktası (xdebug.client_port)',
+      ajustesAyuda:
+        'Xdebug yalnızca 127.0.0.1 adresine bağlanır. XDEBUG_TRIGGER ile hata ayıklamayı tarayıcı eklentisiyle veya ?XDEBUG_TRIGGER=1 ile başlatın.',
+      aplicarAjustes: 'Ayarları uygula',
+      ajustesAplicados: 'Xdebug ayarları uygulandı.',
+      activado: (rama: string) => `PHP ${rama} içinde Xdebug açıldı.`,
+      desactivado: (rama: string) => `PHP ${rama} içinde Xdebug kapatıldı.`,
+      copiarLaunch: 'VS Code için launch.json kopyala',
+      launchCopiado: 'launch.json panoya kopyalandı.',
+      launchAyuda:
+        'Projenin .vscode/launch.json dosyasına yapıştırın (PHP Debug eklentisi gerekir).',
+    },
     rapidosTitulo: 'Hızlı değerler',
     rapidosAyuda: 'Aşağıdaki metne uygulanır; diff onaylanana kadar hiçbir şey kaydedilmez.',
     aplicarRapidos: 'Metne uygula',

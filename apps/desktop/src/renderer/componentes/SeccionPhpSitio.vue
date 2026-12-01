@@ -18,6 +18,7 @@ import {
 import { computed, ref, watch } from 'vue';
 import type {
   EstadoPhpSitio,
+  EstadoXdebugRama,
   ResultadoAplicar,
   ResultadoPhpSitio,
   Sitio,
@@ -27,6 +28,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useServicios } from '../stores/servicios';
+import { useRouter } from 'vue-router';
 import VistaDiff from './VistaDiff.vue';
 
 const props = defineProps<{ sitio: Sitio }>();
@@ -46,6 +48,7 @@ const servicios = useServicios();
 const dialog = useDialog();
 const message = useMessage();
 const { ejecutar, ocupado } = useAccion();
+const router = useRouter();
 
 const rama = computed(() => props.sitio.php ?? '');
 const propio = computed(
@@ -69,6 +72,27 @@ function desdeEstado(e: EstadoPhpSitio): void {
 async function leer(): Promise<void> {
   const e = await ejecutar('leer', () => api().sitios.phpSitio(props.sitio.id));
   if (e && abierto.value) desdeEstado(e);
+  // Xdebug de toda la versión (G3c): solo se informa aquí; se cambia en Servicios › PHP.
+  const r = rama.value;
+  if (r) {
+    const x = await api()
+      .php.xdebug(r)
+      .catch(() => null);
+    if (abierto.value && r === rama.value) xdebugRama.value = x;
+  }
+}
+
+/** Estado del interruptor de Xdebug de la versión del sitio (null mientras no se sabe). */
+const xdebugRama = ref<EstadoXdebugRama | null>(null);
+
+function irXdebugRama(): void {
+  void router.push({ name: 'servicios.php', query: { rama: rama.value, pestana: 'xdebug' } });
+}
+
+function copiarLaunchRama(): void {
+  void ejecutar('launchRama', () => api().php.xdebugCopiarLaunch(rama.value), {
+    exito: textos.php.xdebugRama.launchCopiado,
+  });
 }
 
 watch(abierto, (v) => {
@@ -334,6 +358,33 @@ function copiarPhpStorm(): void {
               @click="confirmarQuitarXdebug"
             >
               {{ t.quitarXdebug }}
+            </NButton>
+          </div>
+        </section>
+
+        <section v-if="xdebugRama" class="bloque" :aria-label="t.ramaXdebugTitulo">
+          <h4>{{ t.ramaXdebugTitulo }}</h4>
+          <small class="tenue">
+            {{ xdebugRama.activo ? t.ramaXdebugActivo(rama) : t.ramaXdebugApagado(rama) }}
+          </small>
+          <div class="acciones">
+            <NButton size="small" secondary @click="irXdebugRama">
+              <template #icon
+                ><NIcon><Bug /></NIcon
+              ></template>
+              {{ t.ramaXdebugGestionar }}
+            </NButton>
+            <NButton
+              v-if="xdebugRama.activo"
+              size="small"
+              quaternary
+              :loading="ocupado('launchRama')"
+              @click="copiarLaunchRama"
+            >
+              <template #icon
+                ><NIcon><Copy /></NIcon
+              ></template>
+              {{ t.ramaXdebugCopiar }}
             </NButton>
           </div>
         </section>

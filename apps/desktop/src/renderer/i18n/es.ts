@@ -2820,6 +2820,11 @@ export const es = {
     error: 'No se pudo abrir el editor',
   },
   phpSitio: {
+    ramaXdebugTitulo: 'Xdebug de la versión',
+    ramaXdebugActivo: (rama: string) => `Xdebug está activo en PHP ${rama} para todos sus sitios.`,
+    ramaXdebugApagado: (rama: string) => `Xdebug está apagado en PHP ${rama}.`,
+    ramaXdebugGestionar: 'Abrir Xdebug de la versión',
+    ramaXdebugCopiar: 'Copiar launch.json',
     etiqueta: 'PHP',
     compartido: (rama: string) => `PHP ${rama} compartido`,
     propio: (rama: string) => `PHP ${rama} propio de este sitio`,
@@ -7153,7 +7158,42 @@ export const es = {
       'php.ini y extensiones de cada versión de PHP instalada. Antes de guardar se muestra el diff, se prueba con php -v y se guarda una copia con fecha; si PHP no vuelve a arrancar, se restaura el anterior.',
     rama: 'Versión de PHP',
     sinPhp: 'Todavía no hay PHP. Instálelo en la pestaña Versiones.',
-    pestanas: { ini: 'php.ini', extensiones: 'Extensiones' },
+    pestanas: { ini: 'php.ini', extensiones: 'Extensiones', xdebug: 'Xdebug' },
+    xdebugRama: {
+      ayuda:
+        'Activa Xdebug en el php.ini de esta versión: lo usan todos los sitios con este PHP que no tienen un PHP propio. Al cambiarlo se prueba el php.ini, se guarda una copia con fecha y se reinician sus php-cgi.',
+      cargando: 'Leyendo Xdebug…',
+      titulo: (rama: string) => `Xdebug en PHP ${rama}`,
+      interruptor: (rama: string) => `Activar Xdebug en PHP ${rama}`,
+      activo: 'Activo: los sitios de esta versión se pueden depurar.',
+      apagado: 'Apagado.',
+      aMano: 'Escrito a mano en el php.ini',
+      rendimientoTitulo: 'PHP va más lento con Xdebug',
+      rendimiento: (rama: string) =>
+        `Con Xdebug activo, cada petición de PHP ${rama} tarda más (sobre todo con «develop», «profile» o «trace»). Apáguelo cuando termine de depurar.`,
+      sinHuellaTitulo: 'No hay una DLL oficial verificable',
+      sinHuella: (rama: string) =>
+        `xdebug.org no publica una DLL con huella SHA-256 para esta compilación de PHP ${rama}, así que WolfCore Dev no la descarga. Si copia usted php_xdebug.dll en la carpeta ext de esta versión, el interruptor funcionará.`,
+      descarga: (version: string) =>
+        `Al activarlo se descargará Xdebug ${version} de xdebug.org y se comprobará su huella SHA-256 publicada.`,
+      descargaDesconocida:
+        'Al activarlo se comprobará cómo está compilado PHP para elegir la DLL oficial.',
+      apagadaRama: (rama: string) =>
+        `PHP ${rama} está apagado: el cambio se aplicará al encenderlo.`,
+      ajustesTitulo: 'Ajustes',
+      modo: 'Modos (xdebug.mode)',
+      inicio: 'Inicio de la depuración',
+      puerto: 'Puerto del editor (xdebug.client_port)',
+      ajustesAyuda:
+        'Xdebug solo se conecta a 127.0.0.1. Con XDEBUG_TRIGGER, inicie la depuración con la extensión del navegador o con ?XDEBUG_TRIGGER=1.',
+      aplicarAjustes: 'Aplicar ajustes',
+      ajustesAplicados: 'Ajustes de Xdebug aplicados.',
+      activado: (rama: string) => `Xdebug activado en PHP ${rama}.`,
+      desactivado: (rama: string) => `Xdebug desactivado en PHP ${rama}.`,
+      copiarLaunch: 'Copiar launch.json de VS Code',
+      launchCopiado: 'launch.json copiado al portapapeles.',
+      launchAyuda: 'Péguelo en .vscode/launch.json del proyecto (necesita la extensión PHP Debug).',
+    },
     rapidosTitulo: 'Valores rápidos',
     rapidosAyuda: 'Se aplican al texto de abajo; nada se guarda hasta confirmar el diff.',
     aplicarRapidos: 'Aplicar al texto',

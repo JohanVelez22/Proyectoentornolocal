@@ -2021,6 +2021,11 @@ export const id: TextosParciales = {
     error: 'Tidak dapat membuka editor',
   },
   phpSitio: {
+    ramaXdebugTitulo: 'Xdebug versi',
+    ramaXdebugActivo: (rama: string) => `Xdebug aktif di PHP ${rama} untuk semua situsnya.`,
+    ramaXdebugApagado: (rama: string) => `Xdebug mati di PHP ${rama}.`,
+    ramaXdebugGestionar: 'Buka Xdebug versi',
+    ramaXdebugCopiar: 'Salin launch.json',
     etiqueta: 'PHP',
     compartido: (rama: string) => `PHP ${rama} bersama`,
     propio: (rama: string) => `PHP ${rama} khusus untuk situs ini`,
@@ -3938,7 +3943,42 @@ export const id: TextosParciales = {
       'php.ini dan ekstensi untuk setiap versi PHP terpasang. Sebelum menyimpan, diff ditampilkan, diuji dengan php -v, dan salinan bertanggal disimpan; jika PHP gagal berjalan kembali, versi sebelumnya dipulihkan.',
     rama: 'Versi PHP',
     sinPhp: 'Belum ada PHP. Pasang di tab Versi.',
-    pestanas: { ini: 'php.ini', extensiones: 'Ekstensi' },
+    pestanas: { ini: 'php.ini', extensiones: 'Ekstensi', xdebug: 'Xdebug' },
+    xdebugRama: {
+      ayuda:
+        'Mengaktifkan Xdebug di php.ini versi ini: semua situs dengan PHP ini yang tidak punya PHP sendiri memakainya. Saat diubah, php.ini diuji, salinan bertanggal disimpan, dan php-cgi-nya dimulai ulang.',
+      cargando: 'Membaca Xdebug…',
+      titulo: (rama: string) => `Xdebug di PHP ${rama}`,
+      interruptor: (rama: string) => `Aktifkan Xdebug di PHP ${rama}`,
+      activo: 'Aktif: situs versi ini dapat di-debug.',
+      apagado: 'Mati.',
+      aMano: 'Ditulis manual di php.ini',
+      rendimientoTitulo: 'PHP lebih lambat dengan Xdebug',
+      rendimiento: (rama: string) =>
+        `Dengan Xdebug aktif, setiap permintaan ke PHP ${rama} lebih lama (terutama dengan «develop», «profile» atau «trace»). Matikan setelah Anda selesai melakukan debug.`,
+      sinHuellaTitulo: 'Tidak ada DLL resmi yang dapat diverifikasi',
+      sinHuella: (rama: string) =>
+        `xdebug.org tidak menerbitkan DLL dengan checksum SHA-256 untuk build PHP ${rama} ini, jadi WolfCore Dev tidak mengunduhnya. Jika Anda menyalin sendiri php_xdebug.dll ke folder ext versi ini, sakelar akan berfungsi.`,
+      descarga: (version: string) =>
+        `Saat diaktifkan, Xdebug ${version} diunduh dari xdebug.org dan checksum SHA-256 yang diterbitkan diperiksa.`,
+      descargaDesconocida:
+        'Saat diaktifkan, cara PHP dikompilasi diperiksa untuk memilih DLL resmi.',
+      apagadaRama: (rama: string) =>
+        `PHP ${rama} sedang berhenti: perubahan berlaku saat dijalankan.`,
+      ajustesTitulo: 'Pengaturan',
+      modo: 'Mode (xdebug.mode)',
+      inicio: 'Mulai debug',
+      puerto: 'Port editor (xdebug.client_port)',
+      ajustesAyuda:
+        'Xdebug hanya terhubung ke 127.0.0.1. Dengan XDEBUG_TRIGGER, mulai debug dengan ekstensi peramban atau dengan ?XDEBUG_TRIGGER=1.',
+      aplicarAjustes: 'Terapkan pengaturan',
+      ajustesAplicados: 'Pengaturan Xdebug diterapkan.',
+      activado: (rama: string) => `Xdebug diaktifkan di PHP ${rama}.`,
+      desactivado: (rama: string) => `Xdebug dimatikan di PHP ${rama}.`,
+      copiarLaunch: 'Salin launch.json VS Code',
+      launchCopiado: 'launch.json disalin ke papan klip.',
+      launchAyuda: 'Tempelkan ke .vscode/launch.json proyek (memerlukan ekstensi PHP Debug).',
+    },
     rapidosTitulo: 'Nilai cepat',
     rapidosAyuda:
       'Diterapkan ke teks di bawah; tidak ada yang disimpan sampai Anda mengonfirmasi diff.',
