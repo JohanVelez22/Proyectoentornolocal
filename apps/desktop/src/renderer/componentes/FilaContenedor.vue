@@ -53,10 +53,21 @@ interface Boton {
   texto: string;
   visible: boolean;
 }
+/**
+ * «Iniciar» solo con el contenedor detenido (cierre, F53): antes salía también en pausa y en otros
+ * estados («Restarting»…), donde `docker start` falla («cannot start a paused container»). En pausa
+ * se puede detener o reiniciar; en un estado transitorio no se ofrece nada hasta que termine.
+ */
+const enPausa = computed(() => props.contenedor.estado === 'pausado');
 const botones = computed<Boton[]>(() => [
-  { clave: 'iniciar', icono: Play, texto: t.iniciar, visible: !enMarcha.value },
-  { clave: 'detener', icono: Stop, texto: t.detener, visible: enMarcha.value },
-  { clave: 'reiniciar', icono: Refresh, texto: t.reiniciar, visible: enMarcha.value },
+  { clave: 'iniciar', icono: Play, texto: t.iniciar, visible: detenido.value },
+  { clave: 'detener', icono: Stop, texto: t.detener, visible: enMarcha.value || enPausa.value },
+  {
+    clave: 'reiniciar',
+    icono: Refresh,
+    texto: t.reiniciar,
+    visible: enMarcha.value || enPausa.value,
+  },
 ]);
 </script>
 
