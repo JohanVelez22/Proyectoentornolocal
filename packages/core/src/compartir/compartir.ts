@@ -575,16 +575,15 @@ export class Compartir {
         );
       }
     }
-    for (const propia of this.d.carpetasPropias()) {
-      for (const p of await conReal(propia)) {
-        if (rutas.some((r) => rutaDentroDe(p, r) || rutaDentroDe(r, p))) {
-          throw new ErrorWolf(
-            'compartir.carpeta_datos',
-            'La carpeta de datos de WolfCore Dev no se comparte.',
-          );
-        }
-      }
-    }
+    const datos = (): ErrorWolf =>
+      new ErrorWolf(
+        'compartir.carpeta_datos',
+        'La carpeta de datos de WolfCore Dev no se comparte.',
+      );
+    const propias: string[] = [];
+    for (const propia of this.d.carpetasPropias()) propias.push(...(await conReal(propia)));
+    // Dentro de la carpeta de datos (o ella misma): su mensaje propio.
+    if (propias.some((p) => rutas.some((r) => rutaDentroDe(p, r)))) throw datos();
     for (const sis of this.d.carpetasSistema()) {
       for (const s of await conReal(sis)) {
         if (rutas.some((r) => rutaDentroDe(s, r))) {
@@ -606,6 +605,10 @@ export class Compartir {
         }
       }
     }
+    // Una carpeta que CONTIENE la de datos, después de mirar AppData (cierre, F33): quien elige
+    // AppData o AppData\Local lee que AppData no se comparte, no que «la carpeta de datos de
+    // WolfCore Dev» (que no eligió) no se comparte. Fuera de AppData (otra unidad) sigue este.
+    if (propias.some((p) => rutas.some((r) => rutaDentroDe(r, p)))) throw datos();
     const sitios = await this.d.sitios();
     const rutasSitios = await sitiosConRutasReales(sitios);
     for (const s of rutasSitios) {

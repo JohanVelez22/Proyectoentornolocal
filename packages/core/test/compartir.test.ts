@@ -503,8 +503,10 @@ describe('datos de los programas del usuario (AppData y carpetas de configuraci�
 
   it('AppData, Roaming y lo que hay dentro se rechazan', async () => {
     const roaming = path.join(inicio, 'AppData', 'Roaming');
-    // (`AppData` entera contiene la carpeta de datos de esta prueba: la rechaza antes por ese motivo.)
+    // `AppData` entera contiene la carpeta de datos de esta prueba: desde el cierre (F33) se dice
+    // que AppData no se comparte, no que «la carpeta de datos de WolfCore Dev» no se comparte.
     for (const r of [
+      path.join(inicio, 'AppData'),
       roaming,
       path.join(roaming, 'Mozilla'),
       path.join(roaming, 'Mozilla', 'Firefox'),
