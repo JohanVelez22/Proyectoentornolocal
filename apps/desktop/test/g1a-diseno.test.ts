@@ -107,7 +107,8 @@ describe('diseño y uso (G1a)', () => {
     expect(v).toContain('textos.barra.volverA(textos.nav[venia])');
     // Dentro de la misma herramienta (la guía HTTP lleva al cliente): vuelve a la pestaña.
     expect(v).toContain('volverPestana');
-    expect(v).toContain('volverA(t.pestanas[volverPestana');
+    expect(v).toContain('t.pestanas[volverPestana');
+    expect(v).toContain('volverTarjeta');
   });
 
   it('QA G6/G3/G8: Esc cierra también el editor de código, GitHub dice «Comprobando…» y el Doctor cuenta los segundos', () => {

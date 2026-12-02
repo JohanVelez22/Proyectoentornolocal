@@ -3626,13 +3626,6 @@ export const koExtra: TextosParciales = {
   },
   guias: {
     tunelesManuales: {
-      titulo: '수동 터널: 폴더와 FTP',
-      intro:
-        'WolfCore Dev가 대신 열어 주지 않는 것은 cloudflared 또는 ngrok으로 직접 터널을 시작할 수 있습니다. 각 명령은 내 컴퓨터의 포트를 인터넷에 공개합니다. 필요한 동안만 쓰고 Ctrl+C로 닫으세요.',
-      carpetaTitulo: '웹으로 폴더 공유하기',
-      carpetaServir: '1. 폴더를 로컬 포트로 제공합니다(127.0.0.1만):',
-      carpetaTunel:
-        '2. cloudflared(무료, 계정 불필요) 또는 ngrok(계정과 토큰 필요)으로 터널을 엽니다:',
       carpetaAviso:
         '링크가 있는 사람은 폴더의 모든 내용을 볼 수 있습니다. 비밀번호, 키, .env 파일이 들어 있는 것은 공유하지 마세요. 안전하고 만료가 있는 방식은 도구 › 공유를 사용하세요.',
       ftpTitulo: 'FTP 서버 노출하기(TCP)',
@@ -3643,7 +3636,91 @@ export const koExtra: TextosParciales = {
       ftpPasivo:
         '또한 FTP는 별도의 데이터 포트(패시브 모드)를 열기 때문에 터널로 포트 하나만으로는 거의 충분하지 않습니다. 가능하면 SFTP를 쓰거나 폴더를 웹으로 공유하세요.',
       ftpEjemplo: 'ngrok 예시(테스트 FTP의 2121 포트):',
-      nota: 'WolfCore Dev는 이 명령을 실제 서비스에서 테스트하지 않았습니다. 변경 사항이 없는지 cloudflared와 ngrok 문서를 확인하세요.',
+      titulo: '수동 터널: 도구별 명령',
+      intro:
+        '도구를 고르고 필요한 경우의 명령을 복사하세요. 각 명령은 이 컴퓨터의 내용을 인터넷에 공개합니다. 필요한 동안만 쓰고 끝나면 닫으세요. WolfCore Dev는 아무 명령도 실행하지 않습니다.',
+      datos: '명령에 들어갈 값',
+      puerto: '로컬 포트',
+      sitio: '사이트(.test)',
+      carpeta: '폴더',
+      herramienta: '터널 도구',
+      herramientas: {
+        cloudflared:
+          'cloudflared(Cloudflare): 빠른 터널은 무료이고 계정이 필요 없으며, 주소는 매번 바뀝니다.',
+        ngrok: 'ngrok 3: 무료 계정과 토큰이 필요합니다. 요청 검사기와 파일 서버가 있습니다.',
+        expose: 'Expose(Beyond Code): PHP와 Laravel의 .test 사이트용이며 계정이 필요합니다.',
+        tailscale:
+          'Tailscale: «serve»는 사설 네트워크의 기기와만 공유하고, «funnel»은 인터넷에 공개합니다.',
+      },
+      casos: {
+        puerto: {
+          titulo: '로컬 포트 공유',
+          texto: '이미 127.0.0.1에서 듣고 있는 앱(Vite, artisan serve로 실행한 Laravel, Node…).',
+        },
+        sitio: {
+          titulo: '.test 사이트 공유',
+          texto:
+            '.test 도메인을 쓰는 Apache나 Nginx 사이트: 서버가 그 이름의 Host 헤더를 받아야 합니다.',
+        },
+        carpeta: {
+          titulo: '폴더나 파일 공유',
+          texto: '파일을 내려받게 할 때. 읽기 전용이고 기한이 있는 공유는 도구 › 공유를 쓰세요.',
+        },
+        clave: {
+          titulo: '비밀번호 사용',
+          texto: '링크를 연 사람이 먼저 인증해야 합니다.',
+        },
+        prueba: {
+          titulo: '빠른 테스트 포트 열기',
+          texto: '터널이 되는지 확인할 최소 서버와 그 터널.',
+        },
+        estado: {
+          titulo: '상태 또는 검사기 보기',
+          texto: '어떤 터널이 열려 있고 어떤 요청이 오는지.',
+        },
+        cerrar: {
+          titulo: '닫기',
+          texto: '끝나면 터널을 닫아 더 이상 접근할 수 없게 하세요.',
+        },
+      },
+      notas: {
+        cfUrl: '시작할 때마다 바뀌는 *.trycloudflare.com 주소를 출력합니다.',
+        cfHost:
+          '--http-host-header가 Host 헤더를 바꿔 Apache나 Nginx가 그 사이트를 제공하게 합니다.',
+        servidorLocal:
+          '1. 폴더를 로컬 포트로 제공합니다(127.0.0.1만, Node.js 필요). 2. 그 포트로 터널을 엽니다:',
+        cfCorreo:
+          'cloudflared에는 기본 비밀번호가 없습니다. --allowed-mail을 쓰면 그 이메일로 받은 코드를 방문자에게 요구합니다.',
+        claveServidor: '또는 로컬 서버 자체에 비밀번호를 설정하세요. 브라우저가 물어봅니다.',
+        servidorPrueba: 'Python 최소 서버(현재 폴더를 그 포트로 제공):',
+        cfHola: '또는 cloudflared에 내장된 테스트 서버:',
+        cfMetricas: '터널이 열려 있는 동안 지표는 http://127.0.0.1:20241/metrics 에 있습니다.',
+        cfNombre: '이름 있는 터널(Cloudflare 계정의 터널)용:',
+        ctrlC: '실행 중인 콘솔에서 누르세요:',
+        ngrokToken: '한 번만: ngrok 토큰을 저장합니다(dashboard.ngrok.com에서 확인).',
+        ngrokArchivoPolitica: '다음 내용을 .yml 파일로 저장하세요(ngrok 트래픽 정책):',
+        ngrokPolitica:
+          '그 정책으로 터널을 엽니다(ngrok 3에서는 --host-header와 --basic-auth가 더 이상 권장되지 않음):',
+        ngrokArchivos: 'ngrok에는 파일 서버가 있습니다. «file:» 뒤에 슬래시 두 개와 절대 경로.',
+        ngrokInspector:
+          'ngrok 웹 검사기를 엽니다. 요청과 응답을 보고 «Replay»로 다시 보낼 수 있습니다.',
+        exposeInstalar: '한 번만: Expose 계정으로 로그인합니다.',
+        exposeSitio: 'Expose는 .test 사이트를 이름으로 공유합니다.',
+        exposeClave: 'Expose 기본 비밀번호(사용자:비밀번호):',
+        exposePanel: '요청이 보이는 Expose 대시보드를 엽니다(ngrok과 같은 4040 포트).',
+        tsFunnel:
+          'https://<기기>.<네트워크>.ts.net 에 공개됩니다(Funnel은 443, 8443, 10000 포트만 사용).',
+        tsServe: 'Tailscale 네트워크의 기기만:',
+        tsHost:
+          'Tailscale은 Host 헤더를 바꾸지 않습니다. Apache나 Nginx에서 *.ts.net 이름을 사이트 별칭으로 추가하거나 그 사이트 전용 포트를 쓰세요.',
+        tsArchivos: '관리자 콘솔에서 절대 경로로 실행합니다. 폴더는 목록을 보여 줍니다.',
+        tsSinClave: 'Funnel은 공개되고 비밀번호가 없습니다. 네트워크 안에서만 공유하려면 serve로…',
+        tsEstado: '지금 공개 중인 내용:',
+        tsCerrar:
+          '--bg로 실행하면 재시작 후에도 유지됩니다. reset으로 끄세요(또는 원래 명령에 off를 붙여 다시 실행).',
+      },
+      probar: (url) => `HTTP 클라이언트에서 ${url} 테스트`,
+      nota: '명령은 2026년 12월에 cloudflared, ngrok, Expose, Tailscale 공식 문서로 확인했습니다. 작동하지 않으면 문서를 확인하세요. 바뀔 수 있습니다.',
     },
     plantillasTuneles: {
       plantillas: {

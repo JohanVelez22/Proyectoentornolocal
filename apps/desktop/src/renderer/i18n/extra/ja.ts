@@ -3721,13 +3721,6 @@ export const jaExtra: TextosParciales = {
   },
   guias: {
     tunelesManuales: {
-      titulo: '手動トンネル：フォルダーと FTP',
-      intro:
-        'WolfCore Dev が代わりに開かないものは、cloudflared または ngrok で自分でトンネルを開始できます。各コマンドはPCのポートをインターネットに公開します。必要な間だけ使い、Ctrl+C で閉じてください。',
-      carpetaTitulo: 'フォルダーをWebで共有する',
-      carpetaServir: '1. フォルダーをローカルポートで配信します（127.0.0.1 のみ）：',
-      carpetaTunel:
-        '2. cloudflared（無料・アカウント不要）または ngrok（アカウントとトークンが必要）でトンネルを開きます：',
       carpetaAviso:
         'リンクを知っている人はフォルダー内のすべてを見られます。パスワード、キー、.env を含むものは共有しないでください。安全で期限付きにするには「ツール › 共有」を使います。',
       ftpTitulo: 'FTP サーバーを公開する（TCP）',
@@ -3738,7 +3731,99 @@ export const jaExtra: TextosParciales = {
       ftpPasivo:
         'また FTP は別のデータポート（パッシブモード）を開くため、トンネルで1つのポートだけではほぼ足りません。可能なら SFTP を使うか、フォルダーを Web で共有してください。',
       ftpEjemplo: 'ngrok の例（テスト用 FTP のポート 2121）：',
-      nota: 'WolfCore Dev はこれらのコマンドを実際のサービスで試していません。変更がないか cloudflared と ngrok のドキュメントで確認してください。',
+      titulo: '手動トンネル: ツール別のコマンド',
+      intro:
+        'ツールを選び、目的に合うコマンドをコピーしてください。どのコマンドもこのコンピューターの内容をインターネットに公開します。必要な間だけ使い、終わったら閉じてください。WolfCore Dev はどれも実行しません。',
+      datos: 'コマンドの値',
+      puerto: 'ローカルポート',
+      sitio: 'サイト（.test）',
+      carpeta: 'フォルダー',
+      herramienta: 'トンネルツール',
+      herramientas: {
+        cloudflared:
+          'cloudflared（Cloudflare）: 簡易トンネルは無料でアカウント不要。アドレスは毎回変わります。',
+        ngrok:
+          'ngrok 3: 無料アカウントとそのトークンが必要。リクエストインスペクターとファイルサーバーがあります。',
+        expose: 'Expose（Beyond Code）: PHP と Laravel の .test サイト向け。アカウントが必要です。',
+        tailscale:
+          'Tailscale: 「serve」はプライベートネットワーク内の機器とだけ共有し、「funnel」はインターネットに公開します。',
+      },
+      casos: {
+        puerto: {
+          titulo: 'ローカルポートを共有',
+          texto:
+            'すでに 127.0.0.1 で待ち受けているアプリ（Vite、artisan serve の Laravel、Node など）。',
+        },
+        sitio: {
+          titulo: '.test サイトを共有',
+          texto:
+            '.test ドメインの Apache または Nginx サイト。サーバーにはその名前の Host ヘッダーが必要です。',
+        },
+        carpeta: {
+          titulo: 'フォルダーやファイルを共有',
+          texto:
+            'ファイルをダウンロードしてもらうため。読み取り専用で期限付きなら「ツール › 共有」を使ってください。',
+        },
+        clave: {
+          titulo: 'パスワード付き',
+          texto: 'リンクを開いた人は先に認証が必要です。',
+        },
+        prueba: {
+          titulo: 'テスト用ポートをすぐ開く',
+          texto: 'トンネルが動くか確かめる最小サーバーとそのトンネル。',
+        },
+        estado: {
+          titulo: '状態やインスペクターを見る',
+          texto: 'どのトンネルが開いていて、どんなリクエストが来ているか。',
+        },
+        cerrar: {
+          titulo: '閉じる',
+          texto: '終わったらトンネルを閉じ、アクセスできないようにします。',
+        },
+      },
+      notas: {
+        cfUrl: '起動のたびに変わる *.trycloudflare.com のアドレスを表示します。',
+        cfHost:
+          '--http-host-header が Host ヘッダーを書き換え、Apache や Nginx がそのサイトを返せるようにします。',
+        servidorLocal:
+          '1. フォルダーをローカルポートで配信します（127.0.0.1 のみ、Node.js が必要）。2. そのポートへのトンネルを開きます:',
+        cfCorreo:
+          'cloudflared には基本認証がありません。--allowed-mail を使うと、そのメールアドレスに届くコードを訪問者に求めます。',
+        claveServidor:
+          'またはローカルサーバー自体にパスワードを設定します。ブラウザーが入力を求めます。',
+        servidorPrueba: 'Python の最小サーバー（そのポートで現在のフォルダーを配信）:',
+        cfHola: 'または cloudflared に内蔵のテストサーバー:',
+        cfMetricas:
+          'トンネルが開いている間、メトリクスは http://127.0.0.1:20241/metrics にあります。',
+        cfNombre: '名前付きトンネル（Cloudflare アカウントのもの）の場合:',
+        ctrlC: '実行中のコンソールで押します:',
+        ngrokToken: '最初の一度だけ: ngrok のトークンを保存します（dashboard.ngrok.com で確認）。',
+        ngrokArchivoPolitica: 'これを .yml ファイルに保存します（ngrok のトラフィックポリシー）:',
+        ngrokPolitica:
+          'そのポリシーでトンネルを開きます（ngrok 3 では --host-header と --basic-auth は非推奨）:',
+        ngrokArchivos:
+          'ngrok にはファイルサーバーがあります。「file:」の後にスラッシュ 2 つと絶対パス。',
+        ngrokInspector:
+          'ngrok の Web インスペクターを開きます。各リクエストと応答、「Replay」で再送。',
+        exposeInstalar: '最初の一度だけ: Expose のアカウントでログインします。',
+        exposeSitio: 'Expose は .test サイトを名前で共有します。',
+        exposeClave: 'Expose の基本認証（ユーザー:パスワード）:',
+        exposePanel:
+          'リクエスト一覧の Expose ダッシュボードを開きます（ngrok と同じ 4040 番ポート）。',
+        tsFunnel:
+          'https://<機器>.<ネットワーク>.ts.net で公開されます（Funnel は 443、8443、10000 番ポートのみ）。',
+        tsServe: 'Tailscale ネットワーク内の機器だけ:',
+        tsHost:
+          'Tailscale は Host ヘッダーを書き換えません。Apache や Nginx で *.ts.net の名前をサイトの別名に加えるか、そのサイト専用のポートを使ってください。',
+        tsArchivos: '管理者コンソールで絶対パスを指定します。フォルダーは一覧を表示します。',
+        tsSinClave:
+          'Funnel は公開されパスワードもありません。ネットワーク内だけで共有するなら serve を…',
+        tsEstado: '公開中の内容:',
+        tsCerrar:
+          '--bg を付けると再起動後も有効です。reset で止めます（または元のコマンドに off を付けて再実行）。',
+      },
+      probar: (url) => `${url} を HTTP クライアントで試す`,
+      nota: 'コマンドは 2026 年 12 月に cloudflared、ngrok、Expose、Tailscale の公式ドキュメントで確認しました。動かない場合は各ドキュメントを確認してください。変更されることがあります。',
     },
     plantillasTuneles: {
       plantillas: {

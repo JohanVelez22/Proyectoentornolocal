@@ -3678,13 +3678,6 @@ export const trExtra: TextosParciales = {
   },
   guias: {
     tunelesManuales: {
-      titulo: 'Elle tüneller: klasör ve FTP',
-      intro:
-        'WolfCore Dev’in sizin için açmadıklarını cloudflared veya ngrok ile kendiniz tünelleyebilirsiniz. Her komut bilgisayarınızın bir portunu İnternet’e açar: yalnızca gerektiği kadar kullanın ve Ctrl+C ile kapatın.',
-      carpetaTitulo: 'Bir klasörü web üzerinden paylaşın',
-      carpetaServir: '1. Klasörü yerel bir portta sunun (yalnızca 127.0.0.1):',
-      carpetaTunel:
-        '2. Tüneli cloudflared (ücretsiz, hesapsız) veya ngrok (hesap ve belirteç gerekir) ile açın:',
       carpetaAviso:
         'Bağlantıya sahip herkes klasördeki her şeyi görür. Parola, anahtar veya .env dosyası içeren hiçbir şeyi paylaşmayın. Güvenli ve süreli bir paylaşım için Araçlar › Paylaş’ı kullanın.',
       ftpTitulo: 'Bir FTP sunucusunu açmak (TCP)',
@@ -3695,7 +3688,96 @@ export const trExtra: TextosParciales = {
       ftpPasivo:
         'Ayrıca FTP ayrı veri portları açar (pasif mod): tünelden tek bir port neredeyse hiç yetmez. Mümkünse SFTP kullanın veya klasörü web üzerinden paylaşın.',
       ftpEjemplo: 'ngrok ile örnek (test FTP’nizin 2121 portu):',
-      nota: 'WolfCore Dev bu komutları gerçek hizmetlerde denemedi: bir şey değişmiş olabilir, cloudflared ve ngrok belgelerine bakın.',
+      titulo: 'Elle tüneller: araca göre komutlar',
+      intro:
+        'Aracı seçin ve ihtiyacınız olan durumun komutunu kopyalayın. Her komut bilgisayarınızdan bir şeyi İnternet’te yayınlar: yalnızca gerektiği kadar kullanın ve bitince kapatın. WolfCore Dev hiçbirini çalıştırmaz.',
+      datos: 'Komut değerleri',
+      puerto: 'Yerel port',
+      sitio: 'Site (.test)',
+      carpeta: 'Klasör',
+      herramienta: 'Tünel aracı',
+      herramientas: {
+        cloudflared:
+          'cloudflared (Cloudflare): hızlı tünel ücretsiz ve hesapsız; adres her seferinde değişir.',
+        ngrok:
+          'ngrok 3: ücretsiz bir hesap ve onun belirteci gerekir; istek denetçisi ve dosya sunucusu içerir.',
+        expose: 'Expose (Beyond Code): PHP ve Laravel .test siteleri için; hesap gerekir.',
+        tailscale:
+          'Tailscale: «serve» yalnızca özel ağınızdaki cihazlarla paylaşır; «funnel» İnternet’te yayınlar.',
+      },
+      casos: {
+        puerto: {
+          titulo: 'Yerel bir portu paylaşma',
+          texto:
+            'Zaten 127.0.0.1’de dinleyen bir uygulama (Vite, artisan serve ile Laravel, Node…).',
+        },
+        sitio: {
+          titulo: 'Bir .test sitesini paylaşma',
+          texto:
+            '.test alan adlı bir Apache veya Nginx sitesi: sunucunun o adı taşıyan Host başlığını alması gerekir.',
+        },
+        carpeta: {
+          titulo: 'Bir klasör veya dosya paylaşma',
+          texto:
+            'Dosya indirtmek için. Salt okunur ve süreli paylaşım için Araçlar › Paylaş’ı kullanın.',
+        },
+        clave: {
+          titulo: 'Parolayla',
+          texto: 'Bağlantıyı açan kişi önce kimliğini doğrulamalı.',
+        },
+        prueba: {
+          titulo: 'Hızlı bir test portu açma',
+          texto: 'Tünelin çalıştığını denetlemek için küçük bir sunucu ve onun tüneli.',
+        },
+        estado: {
+          titulo: 'Durumu veya denetçiyi görme',
+          texto: 'Hangi tüneller açık ve hangi istekler geliyor.',
+        },
+        cerrar: {
+          titulo: 'Kapatma',
+          texto: 'Bitince tüneli kapatın; artık erişilemez olsun.',
+        },
+      },
+      notas: {
+        cfUrl: 'Her başlatmada değişen bir *.trycloudflare.com adresi yazdırır.',
+        cfHost:
+          '--http-host-header, Apache veya Nginx’in o siteyi sunması için Host başlığını yeniden yazar.',
+        servidorLocal:
+          '1. Klasörü yerel bir portta sunun (yalnızca 127.0.0.1; Node.js gerekir). 2. O porta tünel açın:',
+        cfCorreo:
+          'cloudflared’de temel parola yok: --allowed-mail ziyaretçiden o e-postaya gelen bir kodu ister.',
+        claveServidor: 'Ya da parolayı yerel sunucunun kendisine koyun: tarayıcı soracaktır.',
+        servidorPrueba: 'Python ile küçük sunucu (geçerli klasörü o portta sunar):',
+        cfHola: 'Ya da cloudflared’in yerleşik test sunucusu:',
+        cfMetricas: 'Tünel açıkken ölçümler http://127.0.0.1:20241/metrics adresinde.',
+        cfNombre: 'Adlandırılmış tüneller için (Cloudflare hesabınızdakiler):',
+        ctrlC: 'Çalıştığı konsolda basın:',
+        ngrokToken: 'Bir kez: ngrok belirtecinizi kaydedin (dashboard.ngrok.com’da görünür).',
+        ngrokArchivoPolitica: 'Bunu bir .yml dosyasına kaydedin (ngrok trafik politikası):',
+        ngrokPolitica:
+          'Ve tüneli bu politikayla açın (ngrok 3 --host-header ve --basic-auth’u eskimiş sayar):',
+        ngrokArchivos:
+          'ngrok’ta dosya sunucusu var: «file:» sonrasında iki eğik çizgi ve mutlak yol.',
+        ngrokInspector:
+          'ngrok web denetçisini açar: her istek yanıtıyla birlikte ve yinelemek için «Replay».',
+        exposeInstalar: 'Bir kez: Expose hesabınızla oturum açın.',
+        exposeSitio: 'Expose .test sitesini adıyla paylaşır.',
+        exposeClave: 'Expose temel parolası (kullanıcı:parola):',
+        exposePanel: 'İsteklerle Expose panelini açar (4040 portu, ngrok ile aynı).',
+        tsFunnel:
+          'https://<cihaz>.<ağ>.ts.net adresinde herkese açık (Funnel yalnızca 443, 8443 ve 10000 portlarını kullanır).',
+        tsServe: 'Yalnızca Tailscale ağınızdaki cihazlar için:',
+        tsHost:
+          'Tailscale Host başlığını yeniden yazmaz: *.ts.net adını Apache veya Nginx’te sitenin takma adı olarak ekleyin ya da siteye ayrı bir port verin.',
+        tsArchivos: 'Yönetici konsolunda ve mutlak yolla; klasör listesini gösterir.',
+        tsSinClave:
+          'Funnel herkese açıktır ve parolası yoktur: yalnızca ağınız içinde serve ile paylaşın…',
+        tsEstado: 'Şu anda yayınlanan:',
+        tsCerrar:
+          '--bg ile yeniden başlatmadan sonra da açık kalır: reset ile kapatın (ya da komutu off ile yineleyin).',
+      },
+      probar: (url) => `${url} adresini HTTP istemcisinde dene`,
+      nota: 'Komutlar Aralık 2026’da cloudflared, ngrok, Expose ve Tailscale’in resmî belgeleriyle denetlendi. Bir şey çalışmazsa belgelerine bakın: değişebilirler.',
     },
     plantillasTuneles: {
       plantillas: {

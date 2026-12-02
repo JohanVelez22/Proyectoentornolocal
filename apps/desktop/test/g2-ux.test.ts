@@ -234,9 +234,11 @@ describe('G2g: túneles con su proyecto y guía manual', () => {
   });
   it('la guía manual trae cloudflared y ngrok para carpeta y FTP y avisa de TCP y de FTP en claro', async () => {
     const g = fuente('componentes', 'herramientas', 'GuiaTunelesManuales.vue');
-    for (const c of ['cloudflared tunnel --url', 'ngrok http', 'ngrok tcp', 'http-server']) {
-      expect(g, c).toContain(c);
+    const ordenes = fuente('utilidades', 'tunelesOrdenes.ts');
+    for (const c of ['cloudflared tunnel --url', 'ngrok http', 'http-server']) {
+      expect(ordenes, c).toContain(c);
     }
+    expect(g).toContain('ngrok tcp');
     expect(g).toContain('data-aviso-tcp');
     expect(g).toContain('data-aviso-claro');
     expect(fuente('componentes', 'herramientas', 'GuiaTuneles.vue')).toContain(

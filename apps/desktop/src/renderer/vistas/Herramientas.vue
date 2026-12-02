@@ -174,8 +174,12 @@ const volverDesde = ref<string | null>(null);
 let desplazamientoVolver = 0;
 /** Verdadero solo durante la primera ejecución (inmediata) del `watch` de pedidos. */
 let alMontar = true;
-/** Pestaña de la que se saltó a otra de la misma herramienta (p. ej. de la guía HTTP al cliente). */
+/**
+ * Herramienta (o pestaña) de la que se saltó a otra con el cajón abierto: «Probar» de la guía HTTP
+ * o de la de túneles lleva al cliente HTTP, que es OTRA tarjeta. `volverTarjeta` es su tarjeta.
+ */
 const volverPestana = ref<string | null>(null);
+const volverTarjeta = ref<string | null>(null);
 const herramienta = ref<string | null>(null);
 
 const normalizar = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -205,6 +209,7 @@ function abrir(tarjeta: string, dentro?: string): void {
 function abrirDesdeTarjeta(tarjeta: string): void {
   volverDesde.value = null;
   volverPestana.value = null;
+  volverTarjeta.value = null;
   abrir(tarjeta);
 }
 
@@ -214,6 +219,7 @@ function cerrarCajon(): void {
   herramienta.value = null;
   volverDesde.value = null;
   volverPestana.value = null;
+  volverTarjeta.value = null;
 }
 
 // Pedido de la paleta de comandos, de `abrirEnEditor` o de una alerta de Inicio (p. ej. 'puertos').
@@ -233,14 +239,15 @@ watch(
       alMontar && venia && origenNavegacion.nombre !== 'herramientas'
         ? textos.barra.volverA(textos.nav[venia])
         : null;
-    // Dentro de la misma herramienta ya abierta (la guía HTTP lleva al cliente): «Volver» a la pestaña.
-    volverPestana.value =
-      abierta.value === destino.tarjeta &&
+    // Con el cajón abierto en otra herramienta (la guía HTTP o la de túneles llevan al cliente, de
+    // la misma tarjeta o de otra): «Volver» a esa herramienta y pestaña, en el mismo punto.
+    const saltando =
+      abierta.value !== null &&
       herramienta.value !== null &&
       destino.herramienta !== undefined &&
-      destino.herramienta !== herramienta.value
-        ? herramienta.value
-        : null;
+      destino.herramienta !== herramienta.value;
+    volverPestana.value = saltando ? herramienta.value : null;
+    volverTarjeta.value = saltando ? abierta.value : null;
     // El punto exacto de la guía (su estado ya sobrevive en `estadoGuias`): se recupera al volver.
     desplazamientoVolver = volverPestana.value ? (cuerpoDelCajon()?.scrollTop ?? 0) : 0;
     // Cambiar de herramienta desde Ctrl+K con cambios sin guardar en el editor: se pregunta antes.
@@ -295,8 +302,12 @@ const esEditor = computed(() => herramienta.value === 'editor');
 /** Cierra el cajón (pidiendo confirmar si el editor tiene cambios) y vuelve a donde se estaba. */
 /** Vuelve a la pestaña de la que se vino (la guía, por ejemplo). */
 function volverAPestana(): void {
-  if (volverPestana.value) herramienta.value = volverPestana.value;
+  const destino = volverPestana.value;
+  const tarjeta = volverTarjeta.value;
+  if (destino && tarjeta && tarjeta !== abierta.value) abrir(tarjeta, destino);
+  else if (destino) herramienta.value = destino;
   volverPestana.value = null;
+  volverTarjeta.value = null;
   // La guía se vuelve a montar (async): se restaura el desplazamiento cuando ya tiene contenido.
   const y = desplazamientoVolver;
   for (const espera of [0, 60, 200]) {
@@ -388,7 +399,11 @@ onBeforeRouteLeave(() => confirmarSalida());
           <NIcon aria-hidden="true"><ArrowBack /></NIcon>
           <span>{{
             volverPestana
-              ? textos.barra.volverA(t.pestanas[volverPestana as keyof typeof t.pestanas])
+              ? textos.barra.volverA(
+                  t.pestanas[volverPestana as keyof typeof t.pestanas] ??
+                    t.lista[volverPestana as Clave]?.nombre ??
+                    volverPestana,
+                )
               : volverDesde
           }}</span>
         </button>
@@ -399,7 +414,7 @@ onBeforeRouteLeave(() => confirmarSalida());
           size="small"
           class="pestanas"
           :aria-label="textoDe(abierta).nombre"
-          @update:value="volverPestana = null"
+          @update:value="((volverPestana = null), (volverTarjeta = null))"
         >
           <NTab v-for="p in pestanas" :key="p" :name="p">{{
             t.pestanas[p as keyof typeof t.pestanas]

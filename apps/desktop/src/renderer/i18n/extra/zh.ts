@@ -3361,12 +3361,6 @@ export const zhExtra: TextosParciales = {
   },
   guias: {
     tunelesManuales: {
-      titulo: '手动隧道：文件夹和 FTP',
-      intro:
-        '对于 WolfCore Dev 不会替你打开的内容，可以自己用 cloudflared 或 ngrok 启动隧道。每条命令都会把你电脑的一个端口发布到互联网：仅在需要时使用，并用 Ctrl+C 关闭。',
-      carpetaTitulo: '通过网页共享文件夹',
-      carpetaServir: '1. 在本地端口提供该文件夹（仅 127.0.0.1）：',
-      carpetaTunel: '2. 用 cloudflared（免费，无需账号）或 ngrok（需要账号和令牌）打开隧道：',
       carpetaAviso:
         '任何拥有链接的人都能看到文件夹里的所有内容。不要共享含密码、密钥或 .env 文件的内容。需要安全且有期限的共享，请用“工具 › 共享”。',
       ftpTitulo: '公开 FTP 服务器（TCP）',
@@ -3377,7 +3371,84 @@ export const zhExtra: TextosParciales = {
       ftpPasivo:
         '此外，FTP 会另开数据端口（被动模式）：通过隧道只开一个端口几乎从来不够。如果可以，请使用 SFTP，或通过网页共享文件夹。',
       ftpEjemplo: 'ngrok 示例（测试 FTP 的 2121 端口）：',
-      nota: 'WolfCore Dev 未在真实服务上测试过这些命令：请查阅 cloudflared 和 ngrok 的文档确认是否有变化。',
+      titulo: '手动隧道：各工具的命令',
+      intro:
+        '选择工具并复制所需场景的命令。每条命令都会把本机的内容发布到互联网上：只在需要时使用，用完后关闭。WolfCore Dev 不会执行其中任何命令。',
+      datos: '命令中的值',
+      puerto: '本地端口',
+      sitio: '站点（.test）',
+      carpeta: '文件夹',
+      herramienta: '隧道工具',
+      herramientas: {
+        cloudflared: 'cloudflared（Cloudflare）：快速隧道免费且无需账户；每次地址都会变化。',
+        ngrok: 'ngrok 3：需要免费账户及其令牌；自带请求检查器和文件服务器。',
+        expose: 'Expose（Beyond Code）：为 PHP 和 Laravel 的 .test 站点设计；需要账户。',
+        tailscale: 'Tailscale：“serve”只与您私有网络中的设备共享；“funnel”发布到互联网。',
+      },
+      casos: {
+        puerto: {
+          titulo: '共享本地端口',
+          texto: '已在 127.0.0.1 上监听的应用（Vite、使用 artisan serve 的 Laravel、Node……）。',
+        },
+        sitio: {
+          titulo: '共享 .test 站点',
+          texto: '带 .test 域名的 Apache 或 Nginx 站点：服务器需要收到该名称的 Host 头。',
+        },
+        carpeta: {
+          titulo: '共享文件夹或文件',
+          texto: '让别人下载文件。如需只读且会过期的共享，请使用“工具 › 共享”。',
+        },
+        clave: {
+          titulo: '使用密码',
+          texto: '打开链接的人需要先验证身份。',
+        },
+        prueba: {
+          titulo: '快速打开测试端口',
+          texto: '一个用来检查隧道是否可用的最小服务器，以及它的隧道。',
+        },
+        estado: {
+          titulo: '查看状态或检查器',
+          texto: '有哪些隧道开着，收到了哪些请求。',
+        },
+        cerrar: {
+          titulo: '关闭',
+          texto: '完成后关闭隧道，使其不再可访问。',
+        },
+      },
+      notas: {
+        cfUrl: '会输出一个每次启动都会变化的 *.trycloudflare.com 地址。',
+        cfHost: '--http-host-header 会改写 Host 头，让 Apache 或 Nginx 提供该站点。',
+        servidorLocal:
+          '1. 在本地端口提供该文件夹（仅 127.0.0.1；需要 Node.js）。2. 打开到该端口的隧道：',
+        cfCorreo: 'cloudflared 没有基本密码：使用 --allowed-mail 时，访客会在该邮箱收到验证码。',
+        claveServidor: '或者在本地服务器上设置密码：浏览器会提示输入。',
+        servidorPrueba: '用 Python 启动最小服务器（在该端口提供当前文件夹）：',
+        cfHola: '或者使用 cloudflared 自带的测试服务器：',
+        cfMetricas: '隧道开启期间，指标在 http://127.0.0.1:20241/metrics。',
+        cfNombre: '用于命名隧道（您 Cloudflare 账户中的隧道）：',
+        ctrlC: '在运行它的控制台中按下：',
+        ngrokToken: '只需一次：保存您的 ngrok 令牌（在 dashboard.ngrok.com 查看）。',
+        ngrokArchivoPolitica: '把以下内容保存为 .yml 文件（ngrok 流量策略）：',
+        ngrokPolitica:
+          '然后用该策略打开隧道（ngrok 3 已将 --host-header 和 --basic-auth 标为弃用）：',
+        ngrokArchivos: 'ngrok 自带文件服务器：使用绝对路径，“file:”后跟两个斜杠。',
+        ngrokInspector: '打开 ngrok 网页检查器：每个请求及其响应，可用“Replay”重放。',
+        exposeInstalar: '只需一次：用您的 Expose 账户登录。',
+        exposeSitio: 'Expose 按名称共享 .test 站点。',
+        exposeClave: 'Expose 的基本密码（用户:密码）：',
+        exposePanel: '打开 Expose 面板查看请求（使用 4040 端口，与 ngrok 相同）。',
+        tsFunnel:
+          '公开地址为 https://<设备>.<网络>.ts.net（Funnel 只使用 443、8443 和 10000 端口）。',
+        tsServe: '仅供您 Tailscale 网络中的设备使用：',
+        tsHost:
+          'Tailscale 不会改写 Host 头：请在 Apache 或 Nginx 中把 *.ts.net 名称添加为站点别名，或为该站点使用单独端口。',
+        tsArchivos: '在管理员控制台中使用绝对路径；文件夹会显示其列表。',
+        tsSinClave: 'Funnel 是公开的且没有密码：只在您的网络内用 serve 共享……',
+        tsEstado: '当前正在发布的内容：',
+        tsCerrar: '使用 --bg 时重启后仍然生效：用 reset 关闭（或在原命令后加 off 再执行一次）。',
+      },
+      probar: (url) => `在 HTTP 客户端中测试 ${url}`,
+      nota: '这些命令已于 2026 年 12 月对照 cloudflared、ngrok、Expose 和 Tailscale 的官方文档检查。如有问题，请查阅其文档：可能会变化。',
     },
     plantillasTuneles: {
       plantillas: {

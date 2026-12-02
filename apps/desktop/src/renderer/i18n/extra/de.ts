@@ -3869,13 +3869,6 @@ export const deExtra: TextosParciales = {
   },
   guias: {
     tunelesManuales: {
-      titulo: 'Manuelle Tunnel: Ordner und FTP',
-      intro:
-        'Für alles, was WolfCore Dev nicht für Sie öffnet, können Sie selbst einen Tunnel mit cloudflared oder ngrok starten. Jeder Befehl veröffentlicht einen Port Ihres Rechners im Internet: Nutzen Sie ihn nur, solange nötig, und beenden Sie ihn mit Strg+C.',
-      carpetaTitulo: 'Einen Ordner im Web teilen',
-      carpetaServir: '1. Stellen Sie den Ordner an einem lokalen Port bereit (nur 127.0.0.1):',
-      carpetaTunel:
-        '2. Öffnen Sie den Tunnel mit cloudflared (kostenlos, ohne Konto) oder ngrok (Konto und Token nötig):',
       carpetaAviso:
         'Jeder mit dem Link sieht alles im Ordner. Teilen Sie nichts mit Passwörtern, Schlüsseln oder .env-Dateien. Für etwas Sicheres mit Ablaufdatum nutzen Sie Werkzeuge › Teilen.',
       ftpTitulo: 'Einen FTP-Server freigeben (TCP)',
@@ -3886,7 +3879,98 @@ export const deExtra: TextosParciales = {
       ftpPasivo:
         'Außerdem öffnet FTP separate Datenports (passiver Modus): Ein einzelner Port durch den Tunnel reicht fast nie. Nutzen Sie wenn möglich SFTP oder teilen Sie den Ordner im Web.',
       ftpEjemplo: 'Beispiel mit ngrok (Port 2121 Ihres Test-FTP):',
-      nota: 'WolfCore Dev hat diese Befehle nicht gegen die echten Dienste getestet: Prüfen Sie in der Dokumentation von cloudflared und ngrok, ob sich etwas geändert hat.',
+      titulo: 'Tunnel von Hand: Befehle pro Werkzeug',
+      intro:
+        'Wählen Sie das Werkzeug und kopieren Sie den Befehl für Ihren Fall. Jeder Befehl macht etwas von Ihrem Computer im Internet erreichbar: nur so lange wie nötig verwenden und danach schließen. WolfCore Dev führt keinen davon aus.',
+      datos: 'Werte der Befehle',
+      puerto: 'Lokaler Port',
+      sitio: 'Website (.test)',
+      carpeta: 'Ordner',
+      herramienta: 'Tunnel-Werkzeug',
+      herramientas: {
+        cloudflared:
+          'cloudflared (Cloudflare): kostenlos und ohne Konto für einen Schnelltunnel; die Adresse ändert sich jedes Mal.',
+        ngrok:
+          'ngrok 3: braucht ein kostenloses Konto und dessen Token; mit Anfrage-Inspektor und Dateiserver.',
+        expose: 'Expose (Beyond Code): für .test-Websites mit PHP und Laravel; braucht ein Konto.',
+        tailscale:
+          'Tailscale: „serve“ teilt nur mit Geräten Ihres privaten Netzes; „funnel“ veröffentlicht im Internet.',
+      },
+      casos: {
+        puerto: {
+          titulo: 'Einen lokalen Port teilen',
+          texto:
+            'Eine App, die schon auf 127.0.0.1 lauscht (Vite, Laravel mit artisan serve, Node…).',
+        },
+        sitio: {
+          titulo: 'Eine .test-Website teilen',
+          texto:
+            'Eine Apache- oder Nginx-Website mit .test-Domain: Der Server braucht den Host-Header mit diesem Namen.',
+        },
+        carpeta: {
+          titulo: 'Einen Ordner oder eine Datei teilen',
+          texto:
+            'Um Dateien herunterladen zu lassen. Für schreibgeschützt und befristet: Werkzeuge › Teilen.',
+        },
+        clave: {
+          titulo: 'Mit Passwort',
+          texto: 'Wer den Link öffnet, muss sich zuerst anmelden.',
+        },
+        prueba: {
+          titulo: 'Schnell einen Testport öffnen',
+          texto: 'Ein Minimalserver, um zu prüfen, ob der Tunnel geht, und sein Tunnel.',
+        },
+        estado: {
+          titulo: 'Status oder Inspektor ansehen',
+          texto: 'Welche Tunnel offen sind und welche Anfragen ankommen.',
+        },
+        cerrar: {
+          titulo: 'Schließen',
+          texto: 'Schließen Sie den Tunnel am Ende, damit er nicht mehr erreichbar ist.',
+        },
+      },
+      notas: {
+        cfUrl: 'Gibt eine *.trycloudflare.com-Adresse aus, die sich bei jedem Start ändert.',
+        cfHost:
+          '--http-host-header schreibt den Host-Header um, damit Apache oder Nginx diese Website liefern.',
+        servidorLocal:
+          '1. Den Ordner auf einem lokalen Port bereitstellen (nur 127.0.0.1; braucht Node.js). 2. Den Tunnel zu diesem Port öffnen:',
+        cfCorreo:
+          'cloudflared hat kein Basis-Passwort: Mit --allowed-mail wird ein Code an diese E-Mail-Adresse geschickt.',
+        claveServidor:
+          'Oder das Passwort im lokalen Server selbst setzen: Der Browser fragt danach.',
+        servidorPrueba: 'Minimalserver mit Python (liefert den aktuellen Ordner auf diesem Port):',
+        cfHola: 'Oder der in cloudflared eingebaute Testserver:',
+        cfMetricas: 'Metriken unter http://127.0.0.1:20241/metrics, solange der Tunnel offen ist.',
+        cfNombre: 'Für benannte Tunnel (die in Ihrem Cloudflare-Konto):',
+        ctrlC: 'In der Konsole drücken, in der er läuft:',
+        ngrokToken: 'Einmalig: Ihr ngrok-Token speichern (unter dashboard.ngrok.com).',
+        ngrokArchivoPolitica: 'Das in einer .yml-Datei speichern (ngrok-Traffic-Policy):',
+        ngrokPolitica:
+          'Und den Tunnel mit dieser Policy öffnen (ngrok 3 markiert --host-header und --basic-auth als veraltet):',
+        ngrokArchivos:
+          'ngrok hat einen Dateiserver: absoluter Pfad mit zwei Schrägstrichen nach „file:“.',
+        ngrokInspector:
+          'Öffnet den ngrok-Webinspektor: jede Anfrage mit Antwort und „Replay“ zum Wiederholen.',
+        exposeInstalar: 'Einmalig: mit Ihrem Expose-Konto anmelden.',
+        exposeSitio: 'Expose teilt die .test-Website über ihren Namen.',
+        exposeClave: 'Basis-Passwort von Expose (Benutzer:Passwort):',
+        exposePanel: 'Öffnet das Expose-Dashboard mit den Anfragen (Port 4040, wie ngrok).',
+        tsFunnel:
+          'Öffentlich unter https://<gerät>.<netz>.ts.net (Funnel nutzt nur die Ports 443, 8443 und 10000).',
+        tsServe: 'Nur für die Geräte in Ihrem Tailscale-Netz:',
+        tsHost:
+          'Tailscale schreibt den Host-Header nicht um: den *.ts.net-Namen als Alias der Website in Apache oder Nginx eintragen oder einen eigenen Port verwenden.',
+        tsArchivos:
+          'In einer Administrator-Konsole und mit absolutem Pfad; ein Ordner zeigt seine Liste.',
+        tsSinClave:
+          'Funnel ist öffentlich und ohne Passwort: nur im eigenen Netz mit serve teilen…',
+        tsEstado: 'Was gerade veröffentlicht wird:',
+        tsCerrar:
+          'Mit --bg bleibt es nach einem Neustart aktiv: mit reset abschalten (oder den Befehl mit off wiederholen).',
+      },
+      probar: (url) => `${url} im HTTP-Client testen`,
+      nota: 'Befehle im Dezember 2026 mit der offiziellen Dokumentation von cloudflared, ngrok, Expose und Tailscale geprüft. Falls etwas nicht geht, dort nachsehen: Sie können sich ändern.',
     },
     plantillasTuneles: {
       plantillas: {

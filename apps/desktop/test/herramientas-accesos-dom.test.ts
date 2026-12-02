@@ -223,6 +223,27 @@ describe('Herramientas: la barra «Volver a …» (F31)', () => {
     expect(document.querySelector('[data-volver]')).toBeNull();
   });
 
+  it('«Probar» de una guía lleva al cliente HTTP (otra tarjeta) y ofrece volver a la guía', async () => {
+    await montar();
+    solicitudes.herramienta = 'guiaTuneles';
+    expect(await esperarCajon()).toBe('GuiaTuneles');
+    solicitudes.herramienta = 'clienteHttp';
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-doble]')?.getAttribute('data-doble')).toBe(
+        'ClienteHttp',
+      ),
+    );
+    const volver = document.querySelector<HTMLButtonElement>('[data-volver]')!;
+    expect(volver.textContent).toContain(t.pestanas.guiaTuneles);
+    volver.click();
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-doble]')?.getAttribute('data-doble')).toBe(
+        'GuiaTuneles',
+      ),
+    );
+    expect(document.querySelector('[data-volver]')).toBeNull();
+  });
+
   it('un pedido hecho con la pantalla ya abierta no ofrece volver a una pantalla vieja', async () => {
     origenNavegacion.seccion = 'inicio';
     origenNavegacion.nombre = 'inicio';

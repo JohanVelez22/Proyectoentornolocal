@@ -3695,13 +3695,6 @@ export const idExtra: TextosParciales = {
   },
   guias: {
     tunelesManuales: {
-      titulo: 'Terowongan manual: folder dan FTP',
-      intro:
-        'Untuk yang tidak dibukakan WolfCore Dev, Anda bisa menjalankan terowongan sendiri dengan cloudflared atau ngrok. Setiap perintah mempublikasikan satu port komputer Anda ke Internet: pakai seperlunya dan tutup dengan Ctrl+C.',
-      carpetaTitulo: 'Bagikan folder lewat web',
-      carpetaServir: '1. Sajikan folder di port lokal (hanya 127.0.0.1):',
-      carpetaTunel:
-        '2. Buka terowongan dengan cloudflared (gratis, tanpa akun) atau ngrok (perlu akun dan tokennya):',
       carpetaAviso:
         'Siapa pun yang punya tautan akan melihat semua isi folder. Jangan bagikan apa pun yang berisi kata sandi, kunci, atau berkas .env. Untuk yang aman dan berbatas waktu gunakan Alat › Bagikan.',
       ftpTitulo: 'Mengekspos server FTP (TCP)',
@@ -3712,7 +3705,98 @@ export const idExtra: TextosParciales = {
       ftpPasivo:
         'Selain itu FTP membuka port data terpisah (mode pasif): satu port lewat terowongan hampir tidak pernah cukup. Jika bisa, gunakan SFTP atau bagikan folder lewat web.',
       ftpEjemplo: 'Contoh dengan ngrok (port 2121 FTP uji Anda):',
-      nota: 'WolfCore Dev belum menguji perintah ini pada layanan nyata: periksa dokumentasi cloudflared dan ngrok bila ada yang berubah.',
+      titulo: 'Terowongan manual: perintah per alat',
+      intro:
+        'Pilih alatnya lalu salin perintah untuk kasus Anda. Setiap perintah memublikasikan sesuatu dari komputer Anda ke Internet: gunakan selama diperlukan saja dan tutup setelah selesai. WolfCore Dev tidak menjalankan satu pun.',
+      datos: 'Nilai perintah',
+      puerto: 'Port lokal',
+      sitio: 'Situs (.test)',
+      carpeta: 'Folder',
+      herramienta: 'Alat terowongan',
+      herramientas: {
+        cloudflared:
+          'cloudflared (Cloudflare): terowongan cepat gratis tanpa akun; alamatnya berubah setiap kali.',
+        ngrok:
+          'ngrok 3: perlu akun gratis dan tokennya; dilengkapi pemeriksa permintaan dan server file.',
+        expose: 'Expose (Beyond Code): dibuat untuk situs .test PHP dan Laravel; perlu akun.',
+        tailscale:
+          'Tailscale: «serve» hanya berbagi dengan perangkat di jaringan pribadi Anda; «funnel» memublikasikan ke Internet.',
+      },
+      casos: {
+        puerto: {
+          titulo: 'Membagikan port lokal',
+          texto:
+            'Aplikasi yang sudah mendengarkan di 127.0.0.1 (Vite, Laravel dengan artisan serve, Node…).',
+        },
+        sitio: {
+          titulo: 'Membagikan situs .test',
+          texto:
+            'Situs Apache atau Nginx dengan domain .test: server perlu menerima header Host dengan nama itu.',
+        },
+        carpeta: {
+          titulo: 'Membagikan folder atau file',
+          texto:
+            'Agar orang bisa mengunduh file. Untuk yang hanya-baca dan berbatas waktu, gunakan Alat › Bagikan.',
+        },
+        clave: {
+          titulo: 'Dengan kata sandi',
+          texto: 'Siapa pun yang membuka tautan harus mengidentifikasi diri dulu.',
+        },
+        prueba: {
+          titulo: 'Membuka port uji cepat',
+          texto: 'Server minimal untuk memeriksa terowongan berjalan, beserta terowongannya.',
+        },
+        estado: {
+          titulo: 'Melihat status atau pemeriksa',
+          texto: 'Terowongan mana yang terbuka dan permintaan apa yang masuk.',
+        },
+        cerrar: {
+          titulo: 'Menutup',
+          texto: 'Setelah selesai, tutup terowongan agar tidak bisa diakses lagi.',
+        },
+      },
+      notas: {
+        cfUrl: 'Menampilkan alamat *.trycloudflare.com yang berubah setiap kali dijalankan.',
+        cfHost:
+          '--http-host-header menulis ulang header Host agar Apache atau Nginx menyajikan situs itu.',
+        servidorLocal:
+          '1. Sajikan folder di port lokal (hanya 127.0.0.1; perlu Node.js). 2. Buka terowongan ke port itu:',
+        cfCorreo:
+          'cloudflared tidak punya kata sandi dasar: --allowed-mail meminta pengunjung kode yang dikirim ke email itu.',
+        claveServidor: 'Atau pasang kata sandi di server lokalnya: peramban akan memintanya.',
+        servidorPrueba: 'Server minimal dengan Python (menyajikan folder saat ini di port itu):',
+        cfHola: 'Atau server uji bawaan cloudflared:',
+        cfMetricas: 'Metrik di http://127.0.0.1:20241/metrics selama terowongan terbuka.',
+        cfNombre: 'Untuk terowongan bernama (yang ada di akun Cloudflare Anda):',
+        ctrlC: 'Tekan di konsol tempat ia berjalan:',
+        ngrokToken: 'Sekali saja: simpan token ngrok Anda (terlihat di dashboard.ngrok.com).',
+        ngrokArchivoPolitica: 'Simpan ini dalam file .yml (kebijakan lalu lintas ngrok):',
+        ngrokPolitica:
+          'Lalu buka terowongan dengan kebijakan itu (ngrok 3 menandai --host-header dan --basic-auth sebagai usang):',
+        ngrokArchivos:
+          'ngrok punya server file: jalur absolut dengan dua garis miring setelah «file:».',
+        ngrokInspector:
+          'Membuka pemeriksa web ngrok: setiap permintaan beserta responsnya, dan «Replay» untuk mengulanginya.',
+        exposeInstalar: 'Sekali saja: masuk dengan akun Expose Anda.',
+        exposeSitio: 'Expose membagikan situs .test berdasarkan namanya.',
+        exposeClave: 'Kata sandi dasar Expose (pengguna:kata sandi):',
+        exposePanel:
+          'Membuka dasbor Expose dengan permintaan (memakai port 4040, sama dengan ngrok).',
+        tsFunnel:
+          'Publik di https://<perangkat>.<jaringan>.ts.net (Funnel hanya memakai port 443, 8443, dan 10000).',
+        tsServe: 'Hanya untuk perangkat di jaringan Tailscale Anda:',
+        tsHost:
+          'Tailscale tidak menulis ulang header Host: tambahkan nama *.ts.net sebagai alias situs di Apache atau Nginx, atau gunakan port tersendiri untuk situs itu.',
+        tsArchivos:
+          'Di konsol administrator dan dengan jalur absolut; folder menampilkan daftarnya.',
+        tsSinClave:
+          'Funnel bersifat publik dan tanpa kata sandi: bagikan hanya di jaringan Anda dengan serve…',
+        tsEstado: 'Yang sedang dipublikasikan:',
+        tsCerrar:
+          'Dengan --bg tetap aktif setelah restart: matikan dengan reset (atau ulangi perintahnya dengan off).',
+      },
+      probar: (url) => `Coba ${url} di klien HTTP`,
+      nota: 'Perintah diperiksa dengan dokumentasi resmi cloudflared, ngrok, Expose, dan Tailscale pada Desember 2026. Jika ada yang tidak berjalan, periksa dokumentasinya: bisa berubah.',
     },
     plantillasTuneles: {
       plantillas: {

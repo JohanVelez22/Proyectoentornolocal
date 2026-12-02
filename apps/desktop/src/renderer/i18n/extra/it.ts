@@ -3788,13 +3788,6 @@ export const itExtra: TextosParciales = {
   },
   guias: {
     tunelesManuales: {
-      titulo: 'Tunnel manuali: cartella e FTP',
-      intro:
-        'Per ciò che WolfCore Dev non apre al posto tuo puoi avviare un tunnel con cloudflared o ngrok. Ogni comando pubblica una porta del tuo computer su Internet: usalo solo il tempo necessario e chiudilo con Ctrl+C.',
-      carpetaTitulo: 'Condividere una cartella sul web',
-      carpetaServir: '1. Servi la cartella su una porta locale (solo su 127.0.0.1):',
-      carpetaTunel:
-        '2. Apri il tunnel con cloudflared (gratis, senza account) o con ngrok (servono account e token):',
       carpetaAviso:
         'Chi ha il link vedrà tutto il contenuto della cartella. Non condividere nulla con password, chiavi o file .env. Per qualcosa di sicuro e con scadenza usa Strumenti › Condividi.',
       ftpTitulo: 'Esporre un server FTP (TCP)',
@@ -3805,7 +3798,94 @@ export const itExtra: TextosParciales = {
       ftpPasivo:
         'Inoltre FTP apre porte dati separate (modalità passiva): una sola porta nel tunnel non basta quasi mai. Se puoi, usa SFTP o condividi la cartella sul web.',
       ftpEjemplo: 'Esempio con ngrok (porta 2121 del tuo FTP di prova):',
-      nota: 'WolfCore Dev non ha provato questi comandi sui servizi reali: controlla nella documentazione di cloudflared e ngrok se qualcosa è cambiato.',
+      titulo: 'Tunnel a mano: comandi per strumento',
+      intro:
+        'Scegli lo strumento e copia il comando del caso che ti serve. Ogni comando pubblica qualcosa del tuo computer su Internet: usalo solo per il tempo necessario e chiudilo alla fine. WolfCore Dev non ne esegue nessuno.',
+      datos: 'Valori dei comandi',
+      puerto: 'Porta locale',
+      sitio: 'Sito (.test)',
+      carpeta: 'Cartella',
+      herramienta: 'Strumento di tunnel',
+      herramientas: {
+        cloudflared:
+          'cloudflared (Cloudflare): gratis e senza account per un tunnel rapido; l’indirizzo cambia ogni volta.',
+        ngrok:
+          'ngrok 3: serve un account gratuito e il suo token; include ispettore delle richieste e server di file.',
+        expose: 'Expose (Beyond Code): pensato per i siti .test PHP e Laravel; serve un account.',
+        tailscale:
+          'Tailscale: «serve» condivide solo con i dispositivi della tua rete privata; «funnel» pubblica su Internet.',
+      },
+      casos: {
+        puerto: {
+          titulo: 'Condividere una porta locale',
+          texto: 'Un’app che ascolta già su 127.0.0.1 (Vite, Laravel con artisan serve, Node…).',
+        },
+        sitio: {
+          titulo: 'Condividere un sito .test',
+          texto:
+            'Un sito Apache o Nginx con dominio .test: il server deve ricevere l’intestazione Host con quel nome.',
+        },
+        carpeta: {
+          titulo: 'Condividere una cartella o un file',
+          texto:
+            'Per far scaricare file. Per qualcosa di sola lettura e con scadenza usa Strumenti › Condividi.',
+        },
+        clave: {
+          titulo: 'Con password',
+          texto: 'Chi apre il link deve prima identificarsi.',
+        },
+        prueba: {
+          titulo: 'Aprire una porta di prova veloce',
+          texto: 'Un server minimo per verificare che il tunnel funzioni, e il suo tunnel.',
+        },
+        estado: {
+          titulo: 'Vedere lo stato o l’ispettore',
+          texto: 'Quali tunnel sono aperti e quali richieste arrivano.',
+        },
+        cerrar: {
+          titulo: 'Chiudere',
+          texto: 'Alla fine chiudi il tunnel perché non sia più raggiungibile.',
+        },
+      },
+      notas: {
+        cfUrl: 'Mostra un indirizzo *.trycloudflare.com che cambia a ogni avvio.',
+        cfHost:
+          '--http-host-header riscrive l’intestazione Host perché Apache o Nginx servano quel sito.',
+        servidorLocal:
+          '1. Servi la cartella su una porta locale (solo 127.0.0.1; serve Node.js). 2. Apri il tunnel verso quella porta:',
+        cfCorreo:
+          'cloudflared non ha password di base: con --allowed-mail chiede al visitatore un codice ricevuto a quell’e-mail.',
+        claveServidor: 'Oppure metti la password nel server locale stesso: la chiederà il browser.',
+        servidorPrueba: 'Server minimo con Python (serve la cartella corrente su quella porta):',
+        cfHola: 'Oppure il server di prova incluso in cloudflared:',
+        cfMetricas: 'Metriche su http://127.0.0.1:20241/metrics mentre il tunnel è aperto.',
+        cfNombre: 'Per i tunnel con nome (quelli del tuo account Cloudflare):',
+        ctrlC: 'Premi nella console dove gira:',
+        ngrokToken: 'Una sola volta: salva il tuo token ngrok (lo vedi su dashboard.ngrok.com).',
+        ngrokArchivoPolitica: 'Salva questo in un file .yml (policy di traffico di ngrok):',
+        ngrokPolitica:
+          'E apri il tunnel con quella policy (ngrok 3 segna --host-header e --basic-auth come obsoleti):',
+        ngrokArchivos: 'ngrok ha un server di file: percorso assoluto con due barre dopo «file:».',
+        ngrokInspector:
+          'Apre l’ispettore web di ngrok: ogni richiesta con la sua risposta e «Replay» per ripeterla.',
+        exposeInstalar: 'Una sola volta: accedi con il tuo account Expose.',
+        exposeSitio: 'Expose condivide il sito .test per nome.',
+        exposeClave: 'Password di base di Expose (utente:password):',
+        exposePanel: 'Apre il pannello di Expose con le richieste (usa la porta 4040, come ngrok).',
+        tsFunnel:
+          'Pubblico su https://<dispositivo>.<rete>.ts.net (Funnel usa solo le porte 443, 8443 e 10000).',
+        tsServe: 'Solo per i dispositivi della tua rete Tailscale:',
+        tsHost:
+          'Tailscale non riscrive l’intestazione Host: aggiungi il nome *.ts.net come alias del sito in Apache o Nginx, oppure usa una porta dedicata.',
+        tsArchivos:
+          'In una console da amministratore e con percorso assoluto; una cartella mostra il suo elenco.',
+        tsSinClave: 'Funnel è pubblico e senza password: condividi solo nella tua rete con serve…',
+        tsEstado: 'Cosa si sta pubblicando:',
+        tsCerrar:
+          'Con --bg resta attivo dopo il riavvio: spegnilo con reset (o ripetendo il comando con off).',
+      },
+      probar: (url) => `Prova ${url} nel client HTTP`,
+      nota: 'Comandi verificati nella documentazione ufficiale di cloudflared, ngrok, Expose e Tailscale a dicembre 2026. Se qualcosa non funziona, consulta la loro documentazione: possono cambiare.',
     },
     plantillasTuneles: {
       plantillas: {

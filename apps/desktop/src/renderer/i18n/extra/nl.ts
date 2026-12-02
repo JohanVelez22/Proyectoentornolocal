@@ -3810,13 +3810,6 @@ export const nlExtra: TextosParciales = {
   },
   guias: {
     tunelesManuales: {
-      titulo: 'Handmatige tunnels: map en FTP',
-      intro:
-        'Voor wat WolfCore Dev niet voor je opent, kun je zelf een tunnel starten met cloudflared of ngrok. Elk commando publiceert een poort van je computer op internet: gebruik het alleen zolang nodig en sluit het met Ctrl+C.',
-      carpetaTitulo: 'Een map delen via het web',
-      carpetaServir: '1. Serveer de map op een lokale poort (alleen 127.0.0.1):',
-      carpetaTunel:
-        '2. Open de tunnel met cloudflared (gratis, zonder account) of met ngrok (account en token nodig):',
       carpetaAviso:
         'Iedereen met de link ziet alles in de map. Deel niets met wachtwoorden, sleutels of .env-bestanden. Voor iets veiligs en met een vervaldatum gebruik je Hulpmiddelen › Delen.',
       ftpTitulo: 'Een FTP-server beschikbaar maken (TCP)',
@@ -3827,7 +3820,98 @@ export const nlExtra: TextosParciales = {
       ftpPasivo:
         'Bovendien opent FTP aparte dataporten (passieve modus): één poort door de tunnel is vrijwel nooit genoeg. Gebruik als het kan SFTP of deel de map via het web.',
       ftpEjemplo: 'Voorbeeld met ngrok (poort 2121 van je test-FTP):',
-      nota: 'WolfCore Dev heeft deze commando’s niet getest tegen de echte diensten: controleer de documentatie van cloudflared en ngrok voor het geval er iets is veranderd.',
+      titulo: 'Tunnels met de hand: opdrachten per tool',
+      intro:
+        'Kies de tool en kopieer de opdracht voor uw situatie. Elke opdracht zet iets van uw computer op internet: gebruik die alleen zolang nodig en sluit hem daarna. WolfCore Dev voert er geen enkele uit.',
+      datos: 'Waarden in de opdrachten',
+      puerto: 'Lokale poort',
+      sitio: 'Site (.test)',
+      carpeta: 'Map',
+      herramienta: 'Tunneltool',
+      herramientas: {
+        cloudflared:
+          'cloudflared (Cloudflare): een snelle tunnel is gratis en zonder account; het adres verandert elke keer.',
+        ngrok:
+          'ngrok 3: vraagt een gratis account en het token; met verzoekinspecteur en bestandsserver.',
+        expose:
+          'Expose (Beyond Code): bedoeld voor .test-sites met PHP en Laravel; vraagt een account.',
+        tailscale:
+          'Tailscale: „serve” deelt alleen met apparaten in uw privénetwerk; „funnel” publiceert op internet.',
+      },
+      casos: {
+        puerto: {
+          titulo: 'Een lokale poort delen',
+          texto: 'Een app die al op 127.0.0.1 luistert (Vite, Laravel met artisan serve, Node…).',
+        },
+        sitio: {
+          titulo: 'Een .test-site delen',
+          texto:
+            'Een Apache- of Nginx-site met .test-domein: de server moet de Host-header met die naam krijgen.',
+        },
+        carpeta: {
+          titulo: 'Een map of bestand delen',
+          texto:
+            'Om bestanden te laten downloaden. Voor alleen-lezen met verloopdatum: Hulpmiddelen › Delen.',
+        },
+        clave: {
+          titulo: 'Met wachtwoord',
+          texto: 'Wie de link opent, moet zich eerst aanmelden.',
+        },
+        prueba: {
+          titulo: 'Snel een testpoort openen',
+          texto:
+            'Een minimale server om te controleren of de tunnel werkt, en de tunnel ernaartoe.',
+        },
+        estado: {
+          titulo: 'Status of inspecteur bekijken',
+          texto: 'Welke tunnels open zijn en welke verzoeken binnenkomen.',
+        },
+        cerrar: {
+          titulo: 'Sluiten',
+          texto: 'Sluit na afloop de tunnel zodat hij niet meer bereikbaar is.',
+        },
+      },
+      notas: {
+        cfUrl: 'Toont een *.trycloudflare.com-adres dat bij elke start verandert.',
+        cfHost:
+          '--http-host-header herschrijft de Host-header zodat Apache of Nginx die site leveren.',
+        servidorLocal:
+          '1. Lever de map op een lokale poort (alleen 127.0.0.1; vraagt Node.js). 2. Open de tunnel naar die poort:',
+        cfCorreo:
+          'cloudflared heeft geen basiswachtwoord: met --allowed-mail vraagt het de bezoeker om een code die naar dat e-mailadres gaat.',
+        claveServidor: 'Of zet het wachtwoord op de lokale server zelf: de browser vraagt erom.',
+        servidorPrueba: 'Minimale server met Python (levert de huidige map op die poort):',
+        cfHola: 'Of de testserver die in cloudflared zit:',
+        cfMetricas: 'Statistieken op http://127.0.0.1:20241/metrics zolang de tunnel open is.',
+        cfNombre: 'Voor tunnels met een naam (die in uw Cloudflare-account):',
+        ctrlC: 'Druk in de console waarin hij draait op:',
+        ngrokToken: 'Eenmalig: sla uw ngrok-token op (te zien op dashboard.ngrok.com).',
+        ngrokArchivoPolitica: 'Sla dit op in een .yml-bestand (ngrok-verkeersbeleid):',
+        ngrokPolitica:
+          'En open de tunnel met dat beleid (ngrok 3 markeert --host-header en --basic-auth als verouderd):',
+        ngrokArchivos:
+          'ngrok heeft een bestandsserver: absoluut pad met twee schuine strepen na „file:”.',
+        ngrokInspector:
+          'Opent de webinspecteur van ngrok: elk verzoek met het antwoord, en „Replay” om het te herhalen.',
+        exposeInstalar: 'Eenmalig: meld u aan met uw Expose-account.',
+        exposeSitio: 'Expose deelt de .test-site op naam.',
+        exposeClave: 'Basiswachtwoord van Expose (gebruiker:wachtwoord):',
+        exposePanel:
+          'Opent het Expose-dashboard met de verzoeken (poort 4040, dezelfde als ngrok).',
+        tsFunnel:
+          'Openbaar op https://<apparaat>.<netwerk>.ts.net (Funnel gebruikt alleen de poorten 443, 8443 en 10000).',
+        tsServe: 'Alleen voor de apparaten in uw Tailscale-netwerk:',
+        tsHost:
+          'Tailscale herschrijft de Host-header niet: voeg de *.ts.net-naam toe als alias van de site in Apache of Nginx, of gebruik een eigen poort voor die site.',
+        tsArchivos: 'In een beheerdersconsole en met een absoluut pad; een map toont zijn lijst.',
+        tsSinClave:
+          'Funnel is openbaar en zonder wachtwoord: deel alleen binnen uw netwerk met serve…',
+        tsEstado: 'Wat er nu gepubliceerd wordt:',
+        tsCerrar:
+          'Met --bg blijft het actief na een herstart: zet het uit met reset (of herhaal de opdracht met off).',
+      },
+      probar: (url) => `${url} testen in de HTTP-client`,
+      nota: 'Opdrachten in december 2026 gecontroleerd in de officiële documentatie van cloudflared, ngrok, Expose en Tailscale. Werkt iets niet, raadpleeg dan hun documentatie: die kan veranderen.',
     },
     plantillasTuneles: {
       plantillas: {

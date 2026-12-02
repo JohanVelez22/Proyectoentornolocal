@@ -8538,13 +8538,6 @@ export const fr: Textos = {
   },
   guias: {
     tunelesManuales: {
-      titulo: 'Tunnels manuels : dossier et FTP',
-      intro:
-        'Pour ce que WolfCore Dev n’ouvre pas à votre place, vous pouvez lancer un tunnel avec cloudflared ou ngrok. Chaque commande publie un port de votre ordinateur sur Internet : utilisez-la le temps nécessaire et fermez-la avec Ctrl+C.',
-      carpetaTitulo: 'Partager un dossier sur le web',
-      carpetaServir: '1. Servez le dossier sur un port local (127.0.0.1 uniquement) :',
-      carpetaTunel:
-        '2. Ouvrez le tunnel avec cloudflared (gratuit, sans compte) ou avec ngrok (compte et jeton requis) :',
       carpetaAviso:
         'Quiconque a le lien verra tout le contenu du dossier. Ne partagez rien contenant mots de passe, clés ou fichiers .env. Pour quelque chose de sûr et limité dans le temps, utilisez Outils › Partager.',
       ftpTitulo: 'Exposer un serveur FTP (TCP)',
@@ -8555,7 +8548,101 @@ export const fr: Textos = {
       ftpPasivo:
         'De plus, FTP ouvre des ports de données séparés (mode passif) : un seul port par le tunnel ne suffit presque jamais. Si possible, utilisez SFTP ou partagez le dossier sur le web.',
       ftpEjemplo: 'Exemple avec ngrok (port 2121 de votre FTP de test) :',
-      nota: 'WolfCore Dev n’a pas testé ces commandes contre les vrais services : vérifiez dans la documentation de cloudflared et de ngrok si quelque chose a changé.',
+      titulo: 'Tunnels à la main : commandes par outil',
+      intro:
+        'Pour ce que WolfCore Dev n’ouvre pas pour vous, choisissez l’outil et copiez la commande du cas voulu. Chaque commande publie quelque chose de votre ordinateur sur Internet : utilisez-la seulement le temps nécessaire et fermez-la ensuite. WolfCore Dev n’en exécute aucune.',
+      datos: 'Valeurs des commandes',
+      puerto: 'Port local',
+      sitio: 'Site (.test)',
+      carpeta: 'Dossier',
+      herramienta: 'Outil de tunnel',
+      herramientas: {
+        cloudflared:
+          'cloudflared (Cloudflare) : gratuit et sans compte pour un tunnel rapide ; l’adresse change à chaque fois.',
+        ngrok:
+          'ngrok 3 : nécessite un compte gratuit et son jeton ; inclut un inspecteur de requêtes et un serveur de fichiers.',
+        expose:
+          'Expose (Beyond Code) : conçu pour les sites .test PHP et Laravel ; nécessite un compte.',
+        tailscale:
+          'Tailscale : « serve » partage seulement avec les appareils de votre réseau privé ; « funnel » publie sur Internet.',
+      },
+      casos: {
+        puerto: {
+          titulo: 'Partager un port local',
+          texto:
+            'Une application qui écoute déjà sur 127.0.0.1 (Vite, Laravel avec artisan serve, Node…).',
+        },
+        sitio: {
+          titulo: 'Partager un site .test',
+          texto:
+            'Un site Apache ou Nginx avec son domaine .test : le serveur doit recevoir l’en-tête Host avec ce nom.',
+        },
+        carpeta: {
+          titulo: 'Partager un dossier ou un fichier',
+          texto:
+            'Pour laisser télécharger des fichiers. Pour un partage en lecture seule qui expire, utilisez Outils › Partager.',
+        },
+        clave: {
+          titulo: 'Avec mot de passe',
+          texto: 'La personne qui ouvre le lien doit d’abord s’identifier.',
+        },
+        prueba: {
+          titulo: 'Ouvrir un port de test rapide',
+          texto: 'Un serveur minimal pour vérifier que le tunnel fonctionne, et son tunnel.',
+        },
+        estado: {
+          titulo: 'Voir l’état ou l’inspecteur',
+          texto: 'Quels tunnels sont ouverts et quelles requêtes arrivent.',
+        },
+        cerrar: {
+          titulo: 'Fermer',
+          texto: 'Une fois terminé, fermez le tunnel pour qu’il ne soit plus accessible.',
+        },
+      },
+      notas: {
+        cfUrl: 'Affiche une adresse *.trycloudflare.com qui change à chaque démarrage.',
+        cfHost:
+          '--http-host-header réécrit l’en-tête Host pour qu’Apache ou Nginx servent ce site.',
+        servidorLocal:
+          '1. Servez le dossier sur un port local (127.0.0.1 seulement ; nécessite Node.js). 2. Ouvrez le tunnel vers ce port :',
+        cfCorreo:
+          'cloudflared n’a pas de mot de passe basique : avec --allowed-mail, il demande au visiteur un code reçu à cette adresse.',
+        claveServidor:
+          'Ou mettez le mot de passe sur le serveur local lui-même : le navigateur le demandera.',
+        servidorPrueba: 'Serveur minimal avec Python (sert le dossier courant sur ce port) :',
+        cfHola: 'Ou le serveur de test intégré à cloudflared :',
+        cfMetricas: 'Métriques sur http://127.0.0.1:20241/metrics tant que le tunnel est ouvert.',
+        cfNombre: 'Pour les tunnels nommés (ceux de votre compte Cloudflare) :',
+        ctrlC: 'Appuyez dans la console où il tourne :',
+        ngrokToken:
+          'Une seule fois : enregistrez votre jeton ngrok (visible sur dashboard.ngrok.com).',
+        ngrokArchivoPolitica: 'Enregistrez ceci dans un fichier .yml (politique de trafic ngrok) :',
+        ngrokPolitica:
+          'Puis ouvrez le tunnel avec cette politique (ngrok 3 marque --host-header et --basic-auth comme obsolètes) :',
+        ngrokArchivos:
+          'ngrok inclut un serveur de fichiers : chemin absolu avec deux barres après « file: ».',
+        ngrokInspector:
+          'Ouvre l’inspecteur web de ngrok : chaque requête avec sa réponse, et « Replay » pour la rejouer.',
+        exposeInstalar: 'Une seule fois : connectez-vous avec votre compte Expose.',
+        exposeSitio: 'Expose partage le site .test par son nom.',
+        exposeClave: 'Mot de passe basique d’Expose (utilisateur:mot de passe) :',
+        exposePanel:
+          'Ouvre le tableau de bord d’Expose avec les requêtes (il utilise le port 4040, comme ngrok).',
+        tsFunnel:
+          'Public sur https://<machine>.<réseau>.ts.net (Funnel n’utilise que les ports 443, 8443 et 10000).',
+        tsServe: 'Seulement pour les appareils de votre réseau Tailscale :',
+        tsHost:
+          'Tailscale ne réécrit pas l’en-tête Host : ajoutez le nom *.ts.net comme alias du site dans Apache ou Nginx, ou utilisez un port dédié à ce site.',
+        tsArchivos:
+          'Dans une console administrateur et avec un chemin absolu ; un dossier affiche sa liste.',
+        tsSinClave:
+          'Funnel est public et sans mot de passe : partagez seulement dans votre réseau avec serve…',
+        tsEstado: 'Ce qui est publié :',
+        tsCerrar:
+          'Avec --bg, il reste actif après un redémarrage : coupez-le avec reset (ou en répétant la commande avec off).',
+      },
+      probar: (url) => `Tester ${url} dans le client HTTP`,
+      nota: 'Commandes vérifiées dans la documentation officielle de cloudflared, ngrok, Expose et Tailscale en décembre 2026. Si quelque chose ne marche pas, consultez leur documentation : elles peuvent changer.',
     },
     plantillasTuneles: {
       plantillas: {
