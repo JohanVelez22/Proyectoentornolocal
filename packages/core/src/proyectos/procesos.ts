@@ -498,6 +498,7 @@ export class ProcesosProyecto {
       ? await this.d.confianza.envProyecto(sitio, { carpetaVenv: carpeta }).catch(() => ({}))
       : {};
     let lanzamiento: { cmd: string; args: string[] };
+    const extra: Record<string, string> = {};
     if (programa === 'pnpm' || programa === 'yarn') {
       const node = nodeExe(this.d, entorno);
       const corepack = path.join(
@@ -515,12 +516,14 @@ export class ProcesosProyecto {
         );
       }
       lanzamiento = { cmd: node, args: [corepack, ...comando] };
+      // Sin preguntas: si el gestor no está en la caché de corepack, lo descarga (la interfaz lo avisa).
+      extra.COREPACK_ENABLE_DOWNLOAD_PROMPT = '0';
     } else {
       lanzamiento = await resolverPrograma(comando, carpeta, this.d, entorno);
     }
     return lanzar(lanzamiento.cmd, lanzamiento.args, {
       cwd: carpeta,
-      env: { ...entorno.cambios, ...ca, CI: '1' },
+      env: { ...entorno.cambios, ...ca, CI: '1', ...extra },
       senal: o.senal,
       alLinea: (l) => o.alLinea(l),
       matarGrupo: true,

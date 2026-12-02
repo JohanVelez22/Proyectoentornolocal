@@ -5492,6 +5492,8 @@ export const jaExtra: TextosParciales = {
       'サポートが終了したバージョンも表示されます。セキュリティ修正はもう提供されません。テストや、それを必要とするプロジェクトの保守にのみ使用し、公開するものには決して使わないでください。',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `ポート ${puerto} は ${nombre} (PID ${pid}) が使用中です。解放されるまで Apache は起動できません。`,
     etiqueta: 'Web サーバー',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -5527,6 +5529,11 @@ export const jaExtra: TextosParciales = {
     errorCargar: 'サイトの Web サーバーを読み取れませんでした',
   },
   pruebasSitio: {
+    scripts: '実行される内容 (package.json)',
+    codigoRepo: 'リポジトリのコードが実行されます（テストと、それが読み込むもの）。',
+    corepack:
+      '初回は corepack がプロジェクトのパッケージマネージャーをダウンロードすることがあります。',
+    noConfiado: 'テストを実行するには、カードで「このリポジトリを信頼する」をオンにしてください。',
     etiqueta: 'テスト',
     sinEjecutar: '未実行',
     sinPruebas: '見つかりません',

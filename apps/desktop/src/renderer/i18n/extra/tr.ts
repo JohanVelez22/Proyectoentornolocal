@@ -5434,6 +5434,8 @@ export const trExtra: TextosParciales = {
       'Desteği biten sürümler de gösterilir: artık güvenlik yaması almazlar. Yalnızca test için ya da onlara ihtiyaç duyan bir projeyi sürdürmek için kullanın, dışarıya açık hiçbir şeyde kullanmayın.',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `${puerto} bağlantı noktasını ${nombre} (PID ${pid}) kullanıyor: boşalana kadar Apache başlatılamaz.`,
     etiqueta: 'Web sunucusu',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -5469,6 +5471,10 @@ export const trExtra: TextosParciales = {
     errorCargar: 'Sitenin web sunucusu okunamadı',
   },
   pruebasSitio: {
+    scripts: 'Çalıştırılan (package.json)',
+    codigoRepo: 'Depodaki kod çalıştırılır: testler ve yükledikleri her şey.',
+    corepack: 'İlk seferde corepack projenin paket yöneticisini indirebilir.',
+    noConfiado: 'Testleri çalıştırmak için kartta “Bu depoya güveniyorum”u işaretleyin.',
     etiqueta: 'Testler',
     sinEjecutar: 'Çalıştırılmadı',
     sinPruebas: 'Bulunamadı',

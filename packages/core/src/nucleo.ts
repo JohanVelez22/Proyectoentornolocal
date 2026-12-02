@@ -329,7 +329,7 @@ import {
   type PreferenciasUi,
 } from './tipos';
 import { VhostsAuxiliares } from './nginx/auxiliares';
-import { PruebasSitios } from './proyectos/pruebas';
+import { PruebasSitios, secretosEnvProyecto } from './proyectos/pruebas';
 import { GestorLan, PRIMER_PUERTO_LAN, ULTIMO_PUERTO_LAN } from './red/lan';
 import { ServidorCa } from './red/servidorCa';
 import { Tuneles } from './tuneles/tuneles';
@@ -716,6 +716,8 @@ export interface EstadoServidorWebSitio {
   conf: string;
   /** `VirtualHost` que se generaría para el sitio (vista previa), o '' si no aplica. */
   vista: string;
+  /** Otro programa (no nuestro Apache) escucha en el puerto interno: Apache no podrá arrancar. */
+  ocupadoPor: { pid: number; nombre: string } | null;
 }
 
 export interface EstadoPhpSitio {
@@ -1250,6 +1252,13 @@ export class Nucleo {
       leerSitios: () => this.sitios.listar(),
       lanzar: (sitio, comando, o) => this.procesos.ejecutarPruebas(sitio, comando, o),
       emitir: (e) => this.eventos.emit('pruebas:evento', e),
+      // Los secretos de sus .env y la clave FTP del sitio nunca salen en la salida (B5).
+      secretos: async (sitio) => [
+        ...(await secretosEnvProyecto(sitio.carpeta)),
+        ...[
+          (await this.almacenCredenciales.leer(`ftp:${sitio.id}`).catch(() => null))?.clave,
+        ].filter((v): v is string => typeof v === 'string'),
+      ],
     });
     this.tareas = new GestorTareas({
       leerSitios: () => this.sitios.listar(),
@@ -7057,6 +7066,7 @@ export class Nucleo {
       puerto: cfg.servicios.apache.puerto,
       conf: this.rutas.apacheConf(),
       vista,
+      ocupadoPor: await apache.ocupantePuerto().catch(() => null),
     };
   }
 
@@ -7080,7 +7090,8 @@ export class Nucleo {
       throw new ErrorWolf('sitios.servidor_web_invalido', 'Servidor web no válido.');
     }
     if (servidor === 'apache') await this.servicios.apache.versionActiva();
-    await this.sitios.modificarConfig((c) => {
+    // El cambio va en la misma cola que el aplicar (B7): nada se cuela entre guardar y aplicar.
+    const cambio = (c: Config): void => {
       const s = c.sitios.find((x) => x.id === sitioId);
       if (!s) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${sitioId}`);
       if (servidor === 'apache') {
@@ -7094,10 +7105,9 @@ export class Nucleo {
       } else {
         delete s.servidorWeb;
       }
-    });
+    };
+    const aplicar = await this.sitios.aplicar({ cambio });
     const sitio = await this.sitioPorId(sitioId);
-    this.eventos.emit('sitio:cambio', await this.sitios.listar());
-    const aplicar = await this.sitios.aplicar();
     if (
       servidor === 'apache' &&
       aplicar.nginx.ok &&
@@ -7446,7 +7456,9 @@ export class Nucleo {
       this.recetas.cancelar(s.id);
     }
     // Las pruebas y las tareas en curso se cancelan (solo el árbol de cada una) antes de apagar nada más.
-    this.pruebas.cancelarTodas();
+    if (!(await this.pruebas.cancelarTodas().catch(() => false))) {
+      console.error('Unas pruebas no terminaron a tiempo al cerrar.');
+    }
     await this.programador.detener().catch((e: unknown) => {
       console.error('No se pudo detener el planificador de tareas:', mensajeDe(e));
     });

@@ -2934,6 +2934,8 @@ export const pt: Textos = {
     confirmar: 'Alterar hosts e salvar',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `A porta ${puerto} está em uso por ${nombre} (PID ${pid}): o Apache não poderá ser ligado até ela ser liberada.`,
     etiqueta: 'Servidor web',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -2969,6 +2971,10 @@ export const pt: Textos = {
     errorCargar: 'Não foi possível ler o servidor web do site',
   },
   pruebasSitio: {
+    scripts: 'O que é executado (package.json)',
+    codigoRepo: 'É executado código do repositório: os testes e o que eles carregarem.',
+    corepack: 'Na primeira vez, o corepack pode baixar o gerenciador do projeto.',
+    noConfiado: 'Marque «Confio neste repositório» no cartão para executar os testes.',
     etiqueta: 'Testes',
     sinEjecutar: 'Não executados',
     sinPruebas: 'Nenhum encontrado',

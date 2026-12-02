@@ -2908,6 +2908,8 @@ export const en: Textos = {
     confirmar: 'Change hosts and save',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `Port ${puerto} is used by ${nombre} (PID ${pid}): Apache can't start until it is free.`,
     etiqueta: 'Web server',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -2943,6 +2945,10 @@ export const en: Textos = {
     errorCargar: "Couldn't read the site's web server",
   },
   pruebasSitio: {
+    scripts: 'What runs (package.json)',
+    codigoRepo: 'This runs code from the repository: the tests and whatever they load.',
+    corepack: "The first time, corepack may download the project's package manager.",
+    noConfiado: 'Check “I trust this repository” on the card to run its tests.',
     etiqueta: 'Tests',
     sinEjecutar: 'Not run yet',
     sinPruebas: 'None found',

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
@@ -5,7 +6,8 @@ import { ErrorWolf } from '../errores';
 import type { Rutas } from '../rutas';
 import { escribirAtomico } from '../sitios/urlbase';
 import type { Sitio } from '../tipos';
-import { sanear } from './recetas';
+import { esSecreta, leerEnv } from './env/leer';
+import { MENSAJE_NO_CONFIADO, sanear } from './recetas';
 
 /**
  * Pruebas por sitio (G5b): «Ejecutar pruebas» en la tarjeta del proyecto.
@@ -35,6 +37,26 @@ export interface EjecutorDetectado {
   id: EjecutorPruebas;
   /** Lista de argumentos exacta (sin shell); el primero es el programa que resuelve el sitio. */
   comando: string[];
+  /**
+   * npm/pnpm/yarn: lo que de verdad corre (`scripts.test` y, si existen, `pretest`/`posttest` de
+   * package.json), para mostrarlo antes de ejecutar.
+   */
+  scripts?: { pretest?: string; test: string; posttest?: string };
+  /**
+   * Huella (SHA-256) del comando y de esos scripts: la interfaz la devuelve al ejecutar y, si el
+   * proyecto cambió desde que se mostró, no corre (`pruebas.comando_cambio`).
+   */
+  huella: string;
+}
+
+/** Huella de lo que se mostró: el comando y, en Node, el texto de sus scripts. */
+export function huellaPruebas(
+  comando: readonly string[],
+  scripts?: EjecutorDetectado['scripts'],
+): string {
+  return createHash('sha256')
+    .update(JSON.stringify({ v: 1, comando, scripts: scripts ?? null }))
+    .digest('hex');
 }
 
 /** Comando de cada ejecutor: la única forma en que se puede lanzar. */
@@ -70,8 +92,14 @@ async function leerTexto(ruta: string, max = 512 * 1024): Promise<string | null>
 export async function detectarPruebas(carpeta: string): Promise<EjecutorDetectado[]> {
   const res: EjecutorDetectado[] = [];
   const en = (...p: string[]): string => path.join(carpeta, ...p);
-  const agregar = (id: EjecutorPruebas): void => {
-    res.push({ id, comando: [...COMANDO_PRUEBAS[id]] });
+  const agregar = (id: EjecutorPruebas, scripts?: EjecutorDetectado['scripts']): void => {
+    const comando = [...COMANDO_PRUEBAS[id]];
+    res.push({
+      id,
+      comando,
+      ...(scripts ? { scripts } : {}),
+      huella: huellaPruebas(comando, scripts),
+    });
   };
   if (await esArchivo(en('vendor', 'bin', 'pest'))) agregar('pest');
   // `php artisan test` existe con Laravel y su paquete Collision (lo trae por defecto).
@@ -85,16 +113,28 @@ export async function detectarPruebas(carpeta: string): Promise<EjecutorDetectad
 
   const pkg = await leerTexto(en('package.json'));
   if (pkg !== null) {
-    let test: unknown;
+    let scripts: Record<string, unknown> = {};
     try {
-      test = (JSON.parse(pkg) as { scripts?: Record<string, unknown> })?.scripts?.test;
+      const sc = (JSON.parse(pkg) as { scripts?: unknown })?.scripts;
+      if (sc && typeof sc === 'object' && !Array.isArray(sc))
+        scripts = sc as Record<string, unknown>;
     } catch {
-      test = undefined;
+      scripts = {};
     }
-    if (typeof test === 'string' && test.trim() && !TEST_POR_DEFECTO.test(test)) {
-      if (await esArchivo(en('pnpm-lock.yaml'))) agregar('pnpm');
-      else if (await esArchivo(en('yarn.lock'))) agregar('yarn');
-      else agregar('npm');
+    const texto = (k: string): string | undefined =>
+      typeof scripts[k] === 'string' ? (scripts[k] as string).slice(0, 2000) : undefined;
+    const test = texto('test');
+    if (test !== undefined && test.trim() && !TEST_POR_DEFECTO.test(test)) {
+      const pre = texto('pretest');
+      const post = texto('posttest');
+      const sc = {
+        ...(pre !== undefined ? { pretest: pre } : {}),
+        test,
+        ...(post !== undefined ? { posttest: post } : {}),
+      };
+      if (await esArchivo(en('pnpm-lock.yaml'))) agregar('pnpm', sc);
+      else if (await esArchivo(en('yarn.lock'))) agregar('yarn', sc);
+      else agregar('npm', sc);
     }
   }
 
@@ -192,6 +232,11 @@ export type ResultadoPruebas = z.infer<typeof ResultadoPruebasSchema>;
 export interface EstadoPruebas {
   ejecutores: EjecutorDetectado[];
   ultimo: ResultadoPruebas | null;
+  /**
+   * El usuario marcó «Confío en este repositorio» (y el proyecto no está pendiente): sin eso las
+   * pruebas no corren, como las tareas y los procesos (`proyectos.no_confiado`).
+   */
+  confiado: boolean;
   /** Corrida en marcha (sus líneas hasta ahora), o null. */
   enCurso: {
     ejecutor: EjecutorPruebas;
@@ -201,8 +246,9 @@ export interface EstadoPruebas {
   } | null;
 }
 
+/** Las líneas llegan agrupadas (cada ~50 ms) para no saturar el IPC con una salida larga. */
 export type EventoPruebas =
-  | { sitioId: string; tipo: 'linea'; linea: string }
+  | { sitioId: string; tipo: 'lineas'; lineas: string[] }
   | { sitioId: string; tipo: 'fin'; resultado: ResultadoPruebas };
 
 export interface DepsPruebas {
@@ -216,12 +262,42 @@ export interface DepsPruebas {
   ) => Promise<{ codigo: number }>;
   emitir: (e: EventoPruebas) => void;
   detectar?: (carpeta: string) => Promise<EjecutorDetectado[]>;
+  /**
+   * Valores secretos del sitio que no deben verse en la salida: por omisión, los de sus `.env`
+   * (`esSecreta`: por el nombre de la variable o la forma del valor).
+   */
+  secretos?: (sitio: Sitio) => Promise<string[]>;
   ahora?: () => Date;
+  /** Cada cuánto se envían las líneas acumuladas (ms; por omisión 50). */
+  intervaloLineasMs?: number;
 }
 
 /** Líneas que se guardan con el resultado y que se conservan en memoria durante la corrida. */
 const MAX_LINEAS_GUARDADAS = 400;
 const MAX_LINEAS_VIVO = 2000;
+/** `.env` del proyecto de los que se toman los valores secretos a ocultar. */
+const ARCHIVOS_ENV = ['.env', '.env.local', '.env.testing'];
+
+/** Valores secretos de los `.env` del proyecto (al menos 4 caracteres). Nunca lanza. */
+export async function secretosEnvProyecto(carpeta: string): Promise<string[]> {
+  const res = new Set<string>();
+  for (const nombre of ARCHIVOS_ENV) {
+    const texto = await leerTexto(path.join(carpeta, nombre));
+    if (texto === null) continue;
+    for (const l of leerEnv(texto)) {
+      if (l.tipo !== 'variable' || !l.clave || !l.valor || l.valor.length < 4) continue;
+      if (esSecreta(l.clave, l.valor)) res.add(l.valor);
+    }
+  }
+  return [...res];
+}
+
+/** Cambia por `••••` cada aparición de un valor secreto (los más largos primero). */
+function ocultar(texto: string, secretos: readonly string[]): string {
+  let t = texto;
+  for (const v of secretos) if (t.includes(v)) t = t.split(v).join('••••');
+  return t;
+}
 
 interface Corrida {
   control: AbortController;
@@ -229,6 +305,8 @@ interface Corrida {
   comando: string[];
   inicio: Date;
   salida: string[];
+  /** Termina cuando la corrida acabó del todo (resultado guardado y emitido). */
+  fin: Promise<unknown>;
 }
 
 export class PruebasSitios {
@@ -256,6 +334,7 @@ export class PruebasSitios {
     return {
       ejecutores: await this.detectar(s.carpeta),
       ultimo: await this.ultimo(sitioId),
+      confiado: confiado(s),
       enCurso: c
         ? {
             ejecutor: c.ejecutor,
@@ -279,15 +358,17 @@ export class PruebasSitios {
   }
 
   /**
-   * Ejecuta las pruebas con el ejecutor elegido. `comandoVisto` es el comando que la interfaz
-   * mostró (debe coincidir con el detectado ahora) y `confirmado` debe ser `true` (el usuario
-   * pulsó «Ejecutar pruebas»). Devuelve el resultado al terminar; las líneas llegan antes por
-   * `emitir`. Un fallo al lanzar también queda como resultado (estado `error`).
+   * Ejecuta las pruebas con el ejecutor elegido. `comandoVisto` y `huellaVista` son lo que la
+   * interfaz mostró (deben coincidir con lo detectado ahora, scripts de package.json incluidos) y
+   * `confirmado` debe ser `true` (el usuario pulsó «Ejecutar pruebas»). Exige un proyecto de
+   * confianza. Devuelve el resultado al terminar; las líneas llegan antes por `emitir`. Un fallo
+   * al lanzar también queda como resultado (estado `error`).
    */
   async ejecutar(
     sitioId: string,
     ejecutor: unknown,
     comandoVisto: unknown,
+    huellaVista: unknown,
     confirmado: unknown,
   ): Promise<ResultadoPruebas> {
     if (confirmado !== true) {
@@ -303,12 +384,14 @@ export class PruebasSitios {
       throw new ErrorWolf('pruebas.sin_ejecutor', 'No se encontró cómo ejecutar las pruebas.');
     }
     const s = await this.sitio(sitioId);
+    if (!confiado(s)) throw new ErrorWolf('proyectos.no_confiado', MENSAJE_NO_CONFIADO);
     const det = (await this.detectar(s.carpeta)).find((e) => e.id === ejecutor);
     if (!det)
       throw new ErrorWolf('pruebas.sin_ejecutor', 'No se encontró cómo ejecutar las pruebas.');
     if (
       !esComandoPruebas(comandoVisto) ||
-      JSON.stringify(comandoVisto) !== JSON.stringify(det.comando)
+      JSON.stringify(comandoVisto) !== JSON.stringify(det.comando) ||
+      huellaVista !== det.huella
     ) {
       throw new ErrorWolf(
         'pruebas.comando_cambio',
@@ -318,14 +401,49 @@ export class PruebasSitios {
     if (this.enCurso.has(sitioId)) {
       throw new ErrorWolf('pruebas.en_curso', 'Las pruebas de este proyecto ya están en marcha.');
     }
+    let terminar!: () => void;
     const corrida: Corrida = {
       control: new AbortController(),
       ejecutor: det.id,
       comando: [...det.comando],
       inicio: this.ahora(),
       salida: [],
+      fin: new Promise<void>((r) => {
+        terminar = r;
+      }),
     };
     this.enCurso.set(sitioId, corrida);
+    try {
+      return await this.correr(s, det, corrida);
+    } finally {
+      this.enCurso.delete(sitioId);
+      terminar();
+    }
+  }
+
+  private async correr(
+    s: Sitio,
+    det: EjecutorDetectado,
+    corrida: Corrida,
+  ): Promise<ResultadoPruebas> {
+    const sitioId = s.id;
+    const secretos = (
+      await (this.d.secretos ?? ((x: Sitio) => secretosEnvProyecto(x.carpeta)))(s).catch(
+        () => [] as string[],
+      )
+    )
+      .filter((v) => typeof v === 'string' && v.length >= 4)
+      .sort((a, b) => b.length - a.length);
+    let pendientes: string[] = [];
+    let temporizador: ReturnType<typeof setTimeout> | null = null;
+    const enviar = (): void => {
+      if (temporizador) clearTimeout(temporizador);
+      temporizador = null;
+      if (pendientes.length === 0) return;
+      const lineas = pendientes;
+      pendientes = [];
+      this.d.emitir({ sitioId, tipo: 'lineas', lineas });
+    };
     let codigo: number | null = null;
     let estado: ResultadoPruebas['estado'];
     let mensaje: string | undefined;
@@ -333,20 +451,22 @@ export class PruebasSitios {
       const r = await this.d.lanzar(s, [...det.comando], {
         senal: corrida.control.signal,
         alLinea: (bruta) => {
-          const linea = sanear(bruta.replace(ANSI, ''));
+          const linea = ocultar(sanear(bruta.replace(ANSI, '')), secretos);
           corrida.salida.push(linea);
           if (corrida.salida.length > MAX_LINEAS_VIVO) corrida.salida.shift();
-          this.d.emitir({ sitioId, tipo: 'linea', linea });
+          pendientes.push(linea);
+          temporizador ??= setTimeout(enviar, this.d.intervaloLineasMs ?? 50);
         },
       });
       codigo = r.codigo;
       estado = corrida.control.signal.aborted ? 'cancelada' : r.codigo === 0 ? 'ok' : 'fallo';
     } catch (e) {
       estado = corrida.control.signal.aborted ? 'cancelada' : 'error';
-      if (estado === 'error') mensaje = sanear(e instanceof Error ? e.message : String(e));
-    } finally {
-      this.enCurso.delete(sitioId);
+      if (estado === 'error') {
+        mensaje = ocultar(sanear(e instanceof Error ? e.message : String(e)), secretos);
+      }
     }
+    enviar();
     const fin = this.ahora();
     const resumen = resumirSalida(corrida.salida);
     const resultado: ResultadoPruebas = {
@@ -383,8 +503,29 @@ export class PruebasSitios {
     return true;
   }
 
-  /** Al cerrar la app: cancela todas las corridas. */
-  cancelarTodas(): void {
-    for (const c of this.enCurso.values()) c.control.abort();
+  /**
+   * Al cerrar la app: cancela todas las corridas y espera a que terminen, con un plazo (un nieto
+   * que no suelta la salida no frena el cierre). Devuelve true si todas terminaron a tiempo.
+   */
+  async cancelarTodas(plazoMs = 8000): Promise<boolean> {
+    const fines = [...this.enCurso.values()].map((c) => {
+      c.control.abort();
+      return c.fin;
+    });
+    if (fines.length === 0) return true;
+    let temporizador: ReturnType<typeof setTimeout> | undefined;
+    const plazo = new Promise<boolean>((r) => {
+      temporizador = setTimeout(() => r(false), plazoMs);
+    });
+    try {
+      return await Promise.race([Promise.all(fines).then(() => true), plazo]);
+    } finally {
+      clearTimeout(temporizador);
+    }
   }
+}
+
+/** Proyecto de confianza: marcado por el usuario y sin nada pendiente (perfil importado). */
+function confiado(s: Sitio): boolean {
+  return s.confiado === true && !s.pendiente;
 }

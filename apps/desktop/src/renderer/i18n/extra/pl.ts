@@ -5579,6 +5579,8 @@ export const plExtra: TextosParciales = {
       'Wyświetlane są też wersje bez wsparcia: nie otrzymują już poprawek bezpieczeństwa. Należy używać ich tylko do testów lub utrzymania projektu, który ich wymaga, nigdy w czymś publicznie dostępnym.',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `Port ${puerto} jest używany przez ${nombre} (PID ${pid}): Apache nie uruchomi się, dopóki nie zostanie zwolniony.`,
     etiqueta: 'Serwer WWW',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -5614,6 +5616,10 @@ export const plExtra: TextosParciales = {
     errorCargar: 'Nie udało się odczytać serwera WWW witryny',
   },
   pruebasSitio: {
+    scripts: 'Co jest uruchamiane (package.json)',
+    codigoRepo: 'Uruchamiany jest kod z repozytorium: testy i wszystko, co ładują.',
+    corepack: 'Za pierwszym razem corepack może pobrać menedżer pakietów projektu.',
+    noConfiado: 'Zaznacz na karcie „Ufam temu repozytorium”, aby uruchomić testy.',
     etiqueta: 'Testy',
     sinEjecutar: 'Nie uruchomiono',
     sinPruebas: 'Nie znaleziono',

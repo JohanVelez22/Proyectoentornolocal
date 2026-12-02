@@ -5687,6 +5687,8 @@ export const deExtra: TextosParciales = {
       'Auch Versionen ohne Support werden angezeigt: Sie erhalten keine Sicherheitsupdates mehr. Verwenden Sie sie nur zum Testen oder für ein Projekt, das sie braucht, nie für etwas Öffentliches.',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `Port ${puerto} wird von ${nombre} (PID ${pid}) verwendet: Apache kann erst starten, wenn er frei ist.`,
     etiqueta: 'Webserver',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -5722,6 +5724,11 @@ export const deExtra: TextosParciales = {
     errorCargar: 'Der Webserver der Website konnte nicht gelesen werden',
   },
   pruebasSitio: {
+    scripts: 'Was ausgeführt wird (package.json)',
+    codigoRepo: 'Es wird Code aus dem Repository ausgeführt: die Tests und alles, was sie laden.',
+    corepack: 'Beim ersten Mal kann corepack den Paketmanager des Projekts herunterladen.',
+    noConfiado:
+      'Aktivieren Sie auf der Karte „Ich vertraue diesem Repository“, um die Tests auszuführen.',
     etiqueta: 'Tests',
     sinEjecutar: 'Noch nicht ausgeführt',
     sinPruebas: 'Keine gefunden',

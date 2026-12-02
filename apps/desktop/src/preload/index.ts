@@ -114,8 +114,8 @@ const api: ApiEntorno = {
   },
   pruebas: {
     estado: (sitioId) => invocar('pruebas.estado', sitioId),
-    ejecutar: (sitioId, ejecutor, comando, confirmado) =>
-      invocar('pruebas.ejecutar', sitioId, ejecutor, comando, confirmado),
+    ejecutar: (sitioId, ejecutor, comando, huella, confirmado) =>
+      invocar('pruebas.ejecutar', sitioId, ejecutor, comando, huella, confirmado),
     cancelar: (sitioId) => invocar('pruebas.cancelar', sitioId),
   },
   workspaces: {

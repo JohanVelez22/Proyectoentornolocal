@@ -5463,6 +5463,8 @@ export const idExtra: TextosParciales = {
       'Versi tanpa dukungan juga ditampilkan: versi ini tidak lagi menerima patch keamanan. Gunakan hanya untuk menguji atau memelihara proyek yang membutuhkannya, jangan pernah pada sesuatu yang terbuka.',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `Port ${puerto} dipakai oleh ${nombre} (PID ${pid}): Apache tidak dapat berjalan sampai port itu bebas.`,
     etiqueta: 'Server web',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -5498,6 +5500,10 @@ export const idExtra: TextosParciales = {
     errorCargar: 'Tidak dapat membaca server web situs',
   },
   pruebasSitio: {
+    scripts: 'Yang dijalankan (package.json)',
+    codigoRepo: 'Kode dari repositori dijalankan: pengujian dan apa pun yang dimuatnya.',
+    corepack: 'Pertama kali, corepack dapat mengunduh pengelola paket proyek.',
+    noConfiado: 'Centang “Saya memercayai repositori ini” di kartu untuk menjalankan pengujiannya.',
     etiqueta: 'Pengujian',
     sinEjecutar: 'Belum dijalankan',
     sinPruebas: 'Tidak ditemukan',

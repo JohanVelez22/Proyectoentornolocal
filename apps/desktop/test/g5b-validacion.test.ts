@@ -3,6 +3,7 @@ import {
   comandoPruebasVisto,
   confirmadoExacto,
   ejecutorPruebas,
+  huellaPruebasVista,
   servidorWebSitio,
 } from '../src/main/validacion';
 
@@ -41,6 +42,13 @@ describe('validación IPC de G5b (servidor web y pruebas)', () => {
         expect.objectContaining({ codigo: 'pruebas.comando_cambio' }),
       );
     }
+  });
+
+  it('huella de las pruebas: 64 hex o vacía (el núcleo rechaza la vacía)', () => {
+    const h = 'a'.repeat(64);
+    expect(huellaPruebasVista(h)).toBe(h);
+    for (const v of ['A'.repeat(64), 'a'.repeat(63), 1, null])
+      expect(huellaPruebasVista(v)).toBe('');
   });
 
   it('confirmación: solo true exacto', () => {

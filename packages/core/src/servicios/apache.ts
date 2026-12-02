@@ -6,8 +6,10 @@ import type { Ejecutor, Plataforma } from '../plataforma/tipos';
 import { ejecutorPorDefecto } from '../plataforma/win';
 import type { Rutas } from '../rutas';
 import { usaApache, type Config, type Sitio } from '../tipos';
+import { randomBytes } from 'node:crypto';
 import {
   compararVersiones,
+  ErrorPuertoOcupado,
   verificarPuerto,
   type InstaladorServicios,
   type SupervisorServicios,
@@ -27,6 +29,8 @@ export interface DepsApache {
   /** Upstreams de PHP (ramas y pools propios), los mismos que recibe Nginx. */
   upstreams: () => Promise<UpstreamPhp[]>;
   exec?: Ejecutor;
+  /** Cuánto se reintenta un puerto ocupado al encender (ms; pruebas: 0). */
+  esperaPuertoMs?: number;
 }
 
 const mensaje = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -123,12 +127,24 @@ export class ServicioApache {
    * Escribe un candidato, lo prueba y solo entonces lo pone en su sitio (renombrado atómico),
    * guardando antes una copia del anterior. Lanza con la salida de `httpd -t` si no es válido.
    */
-  async escribir(): Promise<{ bin: string; conf: string }> {
+  escribir(): Promise<{ bin: string; conf: string }> {
+    // Una escritura a la vez (B7): dos aplicar seguidos no se pisan el candidato ni el renombrado.
+    const r = this.cola.then(
+      () => this.escribirSinCola(),
+      () => this.escribirSinCola(),
+    );
+    this.cola = r.catch(() => undefined);
+    return r;
+  }
+
+  private cola: Promise<unknown> = Promise.resolve();
+
+  private async escribirSinCola(): Promise<{ bin: string; conf: string }> {
     const bin = await this.rutaBin();
     const conf = this.d.rutas.apacheConf();
     await mkdir(path.dirname(conf), { recursive: true });
     await mkdir(this.d.rutas.logs(), { recursive: true });
-    const candidato = `${conf}.nuevo`;
+    const candidato = `${conf}.${randomBytes(4).toString('hex')}.nuevo`;
     await writeFile(candidato, await this.generar(bin), 'utf8');
     const prueba = await this.probar(candidato);
     if (!prueba.ok) {
@@ -143,7 +159,17 @@ export class ServicioApache {
   async iniciar(): Promise<void> {
     const cfg = await this.d.leerConfig();
     const puerto = cfg.servicios.apache.puerto;
-    await verificarPuerto(this.d.plataforma, this.d.supervisor, ID_APACHE, puerto);
+    // Tras detenerlo (reinicio al aplicar) el puerto puede tardar un momento en liberarse.
+    const limite = Date.now() + (this.d.esperaPuertoMs ?? 3000);
+    for (;;) {
+      try {
+        await verificarPuerto(this.d.plataforma, this.d.supervisor, ID_APACHE, puerto);
+        break;
+      } catch (e) {
+        if (!(e instanceof ErrorPuertoOcupado) || Date.now() >= limite) throw e;
+        await new Promise((r) => setTimeout(r, 250));
+      }
+    }
     const { bin, conf } = await this.escribir();
     await this.d.supervisor.iniciar({
       id: ID_APACHE,
@@ -155,6 +181,14 @@ export class ServicioApache {
       log: this.d.rutas.logs('apache.log'),
       reiniciar: true,
     });
+  }
+
+  /** Programa ajeno que escucha en el puerto interno (null si está libre o es nuestro Apache). */
+  async ocupantePuerto(): Promise<{ pid: number; nombre: string } | null> {
+    const puerto = (await this.d.leerConfig()).servicios.apache.puerto;
+    const uso = await this.d.plataforma.quienUsaPuerto(puerto);
+    if (!uso || uso.pid === this.d.supervisor.pid(ID_APACHE)) return null;
+    return { pid: uso.pid, nombre: uso.nombre };
   }
 
   /** Detiene solo el proceso propio (por su PID, con su árbol: el hijo de mpm_winnt). */

@@ -1157,6 +1157,8 @@ export interface ApiEntorno {
       sitioId: string,
       ejecutor: EjecutorPruebas,
       comando: string[],
+      /** La `huella` del ejecutor que se mostró (comando y scripts de package.json). */
+      huella: string,
       confirmado: boolean,
     ): Promise<ResultadoPruebas>;
     cancelar(sitioId: string): Promise<boolean>;

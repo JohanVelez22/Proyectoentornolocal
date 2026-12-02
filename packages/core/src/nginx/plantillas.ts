@@ -45,25 +45,66 @@ function bloqueIndexPhp(up: string): string[] {
   return ['location = /index.php {', ...bloqueFastcgi(up), '}'];
 }
 
+/** Extensiones que nunca se sirven (respaldos, registros, configuración). */
+const SENSIBLES =
+  'location ~* \\.(sql|md|rst|lock|log|ini|sh|py|bak|old|dist|dump|backup)$ { deny all; }';
+
+/** Lo único PHP que se ejecuta en Laravel, CodeIgniter 3 y 4 es index.php: el resto, 404. */
+const SOLO_INDEX_PHP = 'location ~* \\.php$ { return 404; }';
+
+/**
+ * Denegaciones por tipo de proyecto (G5b, compartidas): las usa el vhost con PHP en Nginx y el
+ * proxy hacia Apache, para que elegir Apache no quite ninguna. No incluyen lo que ejecuta PHP.
+ */
+export function denegacionesTipo(tipo: Sitio['tipo'], o: { apache?: boolean } = {}): string[] {
+  switch (tipo) {
+    case 'laravel':
+      return [OCULTOS];
+    case 'codeigniter3':
+      return [
+        ...['application', 'system', 'sql', 'docs', 'tests'].map(
+          (d) => `location ^~ /${d}/ { deny all; }`,
+        ),
+        'location ~* /\\. { deny all; }',
+        SENSIBLES,
+        'location ~* (^|/)(composer|package)(-lock)?\\.json$ { deny all; }',
+        // Con Apache detrás, vendor/ no se sirve entero (Nginx no puede filtrar lo que Apache
+        // ejecutaría); con Nginx solo, sus estáticos sí (ver `bloqueCi3`).
+        ...(o.apache ? ['location ^~ /vendor/ { deny all; }'] : []),
+      ];
+    case 'codeigniter4':
+      return [OCULTOS, SENSIBLES];
+    case 'wordpress':
+      return [
+        'location = /wp-config.php { deny all; }',
+        'location = /xmlrpc.php { deny all; }',
+        OCULTOS,
+        'location ~* ^/wp-content/uploads/.*\\.(php\\d?|phtml|phar|phps)$ { deny all; }',
+        'location ~* \\.(sql|log|ini|sh|bak|old|dist|dump|backup)$ { deny all; }',
+      ];
+    default:
+      return [OCULTOS];
+  }
+}
+
+/** ¿Solo index.php ejecuta PHP en este tipo? */
+const soloIndexPhp = (tipo: Sitio['tipo']): boolean =>
+  tipo === 'laravel' || tipo === 'codeigniter3' || tipo === 'codeigniter4';
+
 function bloqueLaravel(up: string): string[] {
   return [
     'index index.php index.html;',
     'location / { try_files $uri $uri/ /index.php?$query_string; }',
     ...bloqueIndexPhp(up),
-    'location ~* \\.php$ { return 404; }',
-    OCULTOS,
+    SOLO_INDEX_PHP,
+    ...denegacionesTipo('laravel'),
   ];
 }
 
 function bloqueCi3(up: string): string[] {
   return [
     'index index.php index.html;',
-    ...['application', 'system', 'sql', 'docs', 'tests'].map(
-      (d) => `location ^~ /${d}/ { deny all; }`,
-    ),
-    'location ~* /\\. { deny all; }',
-    'location ~* \\.(sql|md|rst|lock|log|ini|sh|py|bak|old|dist|dump|backup)$ { deny all; }',
-    'location ~* (^|/)(composer|package)(-lock)?\\.json$ { deny all; }',
+    ...denegacionesTipo('codeigniter3'),
     'location ^~ /vendor/ {',
     '    location ~* /\\. { deny all; }',
     '    location ~* \\.(php\\d?|phtml|phar|phps)$ { deny all; }',
@@ -73,13 +114,9 @@ function bloqueCi3(up: string): string[] {
     '}',
     'location / { try_files $uri $uri/ /index.php$is_args$query_string; }',
     ...bloqueIndexPhp(up),
-    'location ~* \\.php$ { return 404; }',
+    SOLO_INDEX_PHP,
   ];
 }
-
-/** Extensiones que nunca se sirven (respaldos, registros, configuración). */
-const SENSIBLES =
-  'location ~* \\.(sql|md|rst|lock|log|ini|sh|py|bak|old|dist|dump|backup)$ { deny all; }';
 
 /** CodeIgniter 4: raíz en public/ (app/ y writable/ quedan fuera), index.php como único PHP. */
 function bloqueCi4(up: string): string[] {
@@ -87,9 +124,8 @@ function bloqueCi4(up: string): string[] {
     'index index.php index.html;',
     'location / { try_files $uri $uri/ /index.php$is_args$query_string; }',
     ...bloqueIndexPhp(up),
-    OCULTOS,
-    SENSIBLES,
-    'location ~* \\.php$ { return 404; }',
+    ...denegacionesTipo('codeigniter4'),
+    SOLO_INDEX_PHP,
   ];
 }
 
@@ -100,11 +136,7 @@ function bloqueCi4(up: string): string[] {
 function bloqueWordpress(up: string): string[] {
   return [
     'index index.php index.html;',
-    'location = /wp-config.php { deny all; }',
-    'location = /xmlrpc.php { deny all; }',
-    OCULTOS,
-    'location ~* ^/wp-content/uploads/.*\\.(php\\d?|phtml|phar|phps)$ { deny all; }',
-    'location ~* \\.(sql|log|ini|sh|bak|old|dist|dump|backup)$ { deny all; }',
+    ...denegacionesTipo('wordpress'),
     'location / { try_files $uri $uri/ /index.php?$args; }',
     'location ~* \\.php$ {',
     '    try_files $uri =404;',
@@ -113,38 +145,57 @@ function bloqueWordpress(up: string): string[] {
   ];
 }
 
+/**
+ * Cabeceras de reenvío (G5b, B2): nunca se pasa una cadena `X-Forwarded-For` ni un esquema
+ * arbitrario. Nginx solo escucha en 127.0.0.1, así que lo que llega con estas cabeceras es un
+ * agente local (túnel o red local); de él solo se acepta UNA IP bien formada y el paso a `https`.
+ */
+const REENVIO = [
+  'set $wc_xff $remote_addr;',
+  'if ($http_x_forwarded_for ~ "^([0-9A-Fa-f.:]{2,45})$") { set $wc_xff $1; }',
+  'if ($http_cf_connecting_ip ~ "^([0-9A-Fa-f.:]{2,45})$") { set $wc_xff $1; }',
+  'set $wc_proto $scheme;',
+  'if ($http_x_forwarded_proto = "https") { set $wc_proto https; }',
+];
+
+const CABECERAS_PROXY = [
+  '    proxy_set_header Host $host;',
+  '    proxy_set_header X-Forwarded-For $wc_xff;',
+  '    proxy_set_header X-Forwarded-Proto $wc_proto;',
+];
+
 function bloqueProxy(puerto: number): string[] {
   return [
+    ...REENVIO,
     'location / {',
     `    proxy_pass http://127.0.0.1:${puerto};`,
     '    proxy_http_version 1.1;',
     '    proxy_set_header Upgrade $http_upgrade;',
     '    proxy_set_header Connection "upgrade";',
-    '    proxy_set_header Host $host;',
-    '    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;',
-    '    proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;',
+    ...CABECERAS_PROXY,
     '}',
   ];
 }
 
 /**
- * Sitio servido por Apache (G5b): Nginx pasa TODO (también los estáticos, para que manden las
- * reglas de los `.htaccess`) al Apache interno de 127.0.0.1, con el Host original (subdominios
- * incluidos) y el esquema: `https` si la petición llegó por TLS o por un túnel que lo indica.
+ * Sitio servido por Apache (G5b): Nginx pasa al Apache interno de 127.0.0.1 lo que el tipo de
+ * proyecto permite (las mismas denegaciones que con Nginx solo, delante), con el Host original
+ * (subdominios incluidos) y el esquema. En Laravel y CodeIgniter solo index.php llega como PHP.
  */
-function bloqueApache(puerto: number): string[] {
-  return [
-    OCULTOS,
-    'set $wc_proto $scheme;',
-    'if ($http_x_forwarded_proto = "https") { set $wc_proto https; }',
-    'location / {',
+function bloqueApache(puerto: number, tipo: Sitio['tipo']): string[] {
+  const proxy = [
     `    proxy_pass http://127.0.0.1:${puerto};`,
     '    proxy_http_version 1.1;',
-    '    proxy_set_header Host $host;',
-    '    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;',
-    '    proxy_set_header X-Forwarded-Proto $wc_proto;',
+    ...CABECERAS_PROXY,
     '    proxy_set_header X-Forwarded-Host $host;',
     '    proxy_read_timeout 300s;',
+  ];
+  return [
+    ...denegacionesTipo(tipo, { apache: true }),
+    ...REENVIO,
+    ...(soloIndexPhp(tipo) ? ['location = /index.php {', ...proxy, '}', SOLO_INDEX_PHP] : []),
+    'location / {',
+    ...proxy,
     '}',
   ];
 }
@@ -161,7 +212,7 @@ export function generarVhost(s: Sitio, o: OpcionesVhost): string {
 
   let cuerpo: string[];
   if (usaApache(s) && o.puertoApache !== undefined) {
-    cuerpo = bloqueApache(o.puertoApache);
+    cuerpo = bloqueApache(o.puertoApache, s.tipo);
   } else
     switch (s.tipo) {
       case 'laravel':

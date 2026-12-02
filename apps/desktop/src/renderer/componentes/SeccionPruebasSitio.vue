@@ -97,8 +97,8 @@ onMounted(() => {
     .catch(() => undefined);
   baja = api().on('pruebas:evento', (e) => {
     if (e.sitioId !== props.sitio.id) return;
-    if (e.tipo === 'linea') {
-      lineas.value.push(e.linea);
+    if (e.tipo === 'lineas') {
+      lineas.value.push(...e.lineas);
       if (lineas.value.length > MAX_LINEAS)
         lineas.value.splice(0, lineas.value.length - MAX_LINEAS);
       void bajarAlFinal();
@@ -116,7 +116,7 @@ async function correr(): Promise<void> {
   corriendo.value = true;
   lineas.value = [];
   const r = await ejecutar('ejecutar', () =>
-    api().pruebas.ejecutar(props.sitio.id, d.id, [...d.comando], true),
+    api().pruebas.ejecutar(props.sitio.id, d.id, [...d.comando], d.huella, true),
   );
   corriendo.value = false;
   if (r) {
@@ -190,14 +190,35 @@ function cancelar(): void {
             comandoATexto(detectado.comando)
           }}</code>
         </div>
+        <div v-if="detectado?.scripts" class="scripts" data-testid="pruebas-scripts">
+          <span class="nombre">{{ t.scripts }}</span>
+          <dl>
+            <template v-for="k in ['pretest', 'test', 'posttest'] as const" :key="k">
+              <template v-if="detectado.scripts[k] !== undefined">
+                <dt>{{ k }}</dt>
+                <dd>
+                  <code class="comando">{{ detectado.scripts[k] }}</code>
+                </dd>
+              </template>
+            </template>
+          </dl>
+        </div>
         <small class="tenue">{{ t.ayuda }}</small>
+        <small v-if="detectado" class="aviso" role="note" data-testid="pruebas-codigo-repo">{{
+          detectado.id === 'pnpm' || detectado.id === 'yarn'
+            ? `${t.codigoRepo} ${t.corepack}`
+            : t.codigoRepo
+        }}</small>
+        <small v-if="!estado.confiado" class="mal" role="note" data-testid="pruebas-no-confiado">{{
+          t.noConfiado
+        }}</small>
 
         <div class="acciones">
           <NButton
             v-if="!corriendo"
             size="small"
             type="primary"
-            :disabled="!detectado"
+            :disabled="!detectado || !estado.confiado"
             data-testid="pruebas-ejecutar"
             @click="correr"
           >
@@ -320,6 +341,34 @@ function cancelar(): void {
   border-radius: var(--wc-radio-sm, 4px);
   background: var(--wc-superficie-hundida);
   overflow-wrap: anywhere;
+}
+.scripts {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+}
+.scripts dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+}
+.scripts dt {
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-xs);
+  color: var(--wc-texto-secundario);
+}
+.scripts dd {
+  margin: 0;
+  min-width: 0;
+}
+.aviso {
+  color: var(--texto-aviso);
+  font-weight: 500;
 }
 .acciones {
   display: flex;

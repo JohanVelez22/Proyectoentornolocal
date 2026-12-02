@@ -5011,6 +5011,8 @@ export const zhExtra: TextosParciales = {
       '也会显示已停止支持的版本：它们不再获得安全补丁。仅用于测试或维护需要它们的项目，切勿用于对外公开的内容。',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `端口 ${puerto} 正被 ${nombre} (PID ${pid}) 使用：在其释放之前 Apache 无法启动。`,
     etiqueta: 'Web 服务器',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -5045,6 +5047,10 @@ export const zhExtra: TextosParciales = {
     errorCargar: '无法读取站点的 Web 服务器',
   },
   pruebasSitio: {
+    scripts: '实际运行的内容 (package.json)',
+    codigoRepo: '会运行仓库中的代码：测试及其加载的所有内容。',
+    corepack: '首次运行时，corepack 可能会下载项目的包管理器。',
+    noConfiado: '请在卡片上勾选“我信任此仓库”后再运行测试。',
     etiqueta: '测试',
     sinEjecutar: '尚未运行',
     sinPruebas: '未找到',

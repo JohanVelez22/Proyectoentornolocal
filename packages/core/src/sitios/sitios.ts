@@ -13,7 +13,14 @@ import { nombreUpstreamSitio } from '../php/poolSitio';
 import { puertosPhp } from '../nginx/principal';
 import type { Rutas } from '../rutas';
 import type { ServicioNginx, UpstreamPhp } from '../servicios/nginx';
-import { SitioSchema, TIPOS_CON_PHP, TIPOS_PROXY, type Config, type Sitio } from '../tipos';
+import {
+  SitioSchema,
+  TIPOS_CON_PHP,
+  TIPOS_PROXY,
+  usaApache,
+  type Config,
+  type Sitio,
+} from '../tipos';
 import {
   dominiosHostsDe,
   dominiosHostsSitio,
@@ -309,9 +316,19 @@ export class GestorSitios {
     o: {
       /** Corre tras aplicar Nginx y ANTES de hosts (p. ej. volver a encender Nginx). */
       trasNginx?: (nginx: ResultadoAplicar['nginx']) => Promise<ResultadoAplicar['nginx']>;
+      /** Cambia la configuración dentro de la cola, justo antes de aplicar (lanza = nada cambia). */
+      cambio?: (c: Config) => void;
     } = {},
   ): Promise<ResultadoAplicar> {
-    const aplicado = await this.serializar(() => this.aplicarSinCola());
+    const aplicado = await this.serializar(async () => {
+      // Un cambio de la configuración que debe ir en la misma cola que el aplicar (B7).
+      if (o.cambio) {
+        const cfg = await this.d.almacen.leer();
+        o.cambio(cfg);
+        await this.d.almacen.guardar(cfg);
+      }
+      return this.aplicarSinCola();
+    });
     const { httpsPendiente, sitios, apache } = aplicado;
     // Los sitios ya están aplicados: la interfaz se entera sin esperar al UAC.
     this.d.eventos.emit('sitio:cambio', sitios);
@@ -453,10 +470,13 @@ export class GestorSitios {
       acceso: this.d.rutas.logs('sitios', `${s.id}.access.log`),
       error: this.d.rutas.logs('sitios', `${s.id}.error.log`),
     };
+    // Sin Apache instalado no se genera el proxy hacia él: el sitio sigue servido por Nginx (B3).
+    const conApache =
+      usaApache(s) && (await this.d.instalador.instalados('apache').catch(() => [])).length > 0;
     const generado = generarVhost(s, {
       ...(https ? { https } : {}),
       puertoNginx: cfg.servicios.nginx.puerto,
-      puertoApache: cfg.servicios.apache.puerto,
+      ...(conApache ? { puertoApache: cfg.servicios.apache.puerto } : {}),
       rutasLogs: logs,
     });
     const contexto: ContextoVhost = {

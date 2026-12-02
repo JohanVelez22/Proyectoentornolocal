@@ -131,8 +131,9 @@ describe('generarVhost', () => {
     expect(v).toContain('proxy_set_header Upgrade $http_upgrade;');
     expect(v).toContain('proxy_set_header Connection "upgrade";');
     expect(v).toContain('proxy_set_header Host $host;');
-    expect(v).toContain('proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;');
-    expect(v).toContain('proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;');
+    expect(v).toContain('proxy_set_header X-Forwarded-For $wc_xff;');
+    expect(v).toContain('proxy_set_header X-Forwarded-Proto $wc_proto;');
+    expect(v).not.toContain('$proxy_add_x_forwarded_for');
   });
 
   it('personalizado: reglasExtra y fastcgi genérico si hay PHP', () => {

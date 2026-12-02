@@ -5618,6 +5618,8 @@ export const nlExtra: TextosParciales = {
       'Ook versies zonder ondersteuning worden getoond: ze krijgen geen beveiligingspatches meer. Gebruik ze alleen om te testen of een project te onderhouden dat ze nodig heeft, nooit voor iets dat openbaar is.',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `Poort ${puerto} wordt gebruikt door ${nombre} (PID ${pid}): Apache kan pas starten als die vrij is.`,
     etiqueta: 'Webserver',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -5653,6 +5655,10 @@ export const nlExtra: TextosParciales = {
     errorCargar: 'Kan de webserver van de site niet lezen',
   },
   pruebasSitio: {
+    scripts: 'Wat er wordt uitgevoerd (package.json)',
+    codigoRepo: 'Er wordt code uit de repository uitgevoerd: de tests en alles wat ze laden.',
+    corepack: 'De eerste keer kan corepack de pakketbeheerder van het project downloaden.',
+    noConfiado: 'Vink „Ik vertrouw deze repository” aan op de kaart om de tests uit te voeren.',
     etiqueta: 'Tests',
     sinEjecutar: 'Nog niet uitgevoerd',
     sinPruebas: 'Geen gevonden',

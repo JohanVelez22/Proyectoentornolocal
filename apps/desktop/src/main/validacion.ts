@@ -1365,6 +1365,10 @@ export function comandoPruebasVisto(v: unknown): string[] {
   return [...(v as string[])];
 }
 
+/** Huella de lo que se mostró de las pruebas: 64 hex; otra cosa llega vacía y el núcleo la rechaza. */
+export const huellaPruebasVista = (v: unknown): string =>
+  typeof v === 'string' && /^[0-9a-f]{64}$/.test(v) ? v : '';
+
 /** Confirmación de una acción con efectos: solo `true` exacto cuenta (el núcleo la exige). */
 export const confirmadoExacto = (v: unknown): boolean => v === true;
 

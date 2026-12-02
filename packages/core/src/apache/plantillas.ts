@@ -87,8 +87,76 @@ function balanceador(u: UpstreamApache): string[] {
   return [
     `<Proxy "balancer://${u.nombre}">`,
     ...u.puertos.map((p) => `    BalancerMember "fcgi://127.0.0.1:${p}"`),
+    // Solo los upstreams propios: `<Proxy "*">` niega todo lo demás (ver `generarApacheConf`).
+    '    Require all granted',
     '</Proxy>',
   ];
+}
+
+/**
+ * Lo que un `.htaccess` puede cambiar (G5b, B1): reescrituras, cabeceras, autenticación, `Order`/
+ * `Deny` y unas pocas opciones; nunca `ExecCGI`, `Includes` ni nada fuera de estas clases.
+ */
+export const ALLOW_OVERRIDE =
+  'AuthConfig FileInfo Indexes Limit Options=Indexes,FollowSymLinks,SymLinksIfOwnerMatch,MultiViews';
+
+const denegar = (abre: string, cierra: string): string[] => [
+  `    ${abre}`,
+  '        Require all denied',
+  `    ${cierra}`,
+];
+
+/** Extensiones de PHP (sin distinguir mayúsculas: Windows no las distingue). */
+const EXT_PHP = '\\.(php\\d?|phtml|phar|phps)$';
+const EXT_SENSIBLES = '\\.(sql|md|rst|lock|log|ini|sh|py|bak|old|dist|dump|backup)$';
+
+/**
+ * Segunda capa de las denegaciones por tipo (G5b, M1/M2): las mismas que pone Nginx delante,
+ * repetidas en Apache y siempre con `(?i)` (en Windows `WP-CONFIG.PHP` es el mismo archivo).
+ */
+function denegacionesApache(s: Sitio): string[] {
+  const res = [
+    // Ocultos (.env, .git, .htaccess) nunca se sirven, salvo .well-known.
+    ...denegar('<LocationMatch "(?i)/\\.(?!well-known)">', '</LocationMatch>'),
+  ];
+  switch (s.tipo) {
+    case 'wordpress':
+      res.push(
+        ...denegar('<FilesMatch "(?i)^(wp-config\\.php|xmlrpc\\.php)$">', '</FilesMatch>'),
+        ...denegar(
+          '<FilesMatch "(?i)\\.(sql|log|ini|sh|bak|old|dist|dump|backup)$">',
+          '</FilesMatch>',
+        ),
+        `    <Directory "${barras(s.carpeta)}/wp-content/uploads">`,
+        `        <FilesMatch "(?i)${EXT_PHP}">`,
+        '            Require all denied',
+        '        </FilesMatch>',
+        '    </Directory>',
+      );
+      break;
+    case 'codeigniter3':
+      res.push(
+        ...denegar(
+          '<LocationMatch "(?i)^/(application|system|sql|docs|tests|vendor)(/|$)">',
+          '</LocationMatch>',
+        ),
+        ...denegar(`<FilesMatch "(?i)${EXT_SENSIBLES}">`, '</FilesMatch>'),
+        ...denegar('<FilesMatch "(?i)^(composer|package)(-lock)?\\.json$">', '</FilesMatch>'),
+      );
+      break;
+    case 'codeigniter4':
+      res.push(...denegar(`<FilesMatch "(?i)${EXT_SENSIBLES}">`, '</FilesMatch>'));
+      break;
+    default:
+      break;
+  }
+  if (s.tipo === 'laravel' || s.tipo === 'codeigniter3' || s.tipo === 'codeigniter4') {
+    // Solo index.php ejecuta PHP (también tras la reescritura del .htaccess, que llega como /index.php).
+    res.push(
+      ...denegar(`<LocationMatch "(?i)^/(?!index\\.php(/|$)).*${EXT_PHP}">`, '</LocationMatch>'),
+    );
+  }
+  return res;
 }
 
 /** El `VirtualHost` de un sitio (vacío si el sitio no se sirve con Apache). */
@@ -98,6 +166,7 @@ export function vhostApache(s: Sitio, o: Pick<OpcionesApache, 'puerto' | 'upstre
   const [principal, ...alias] = nombres;
   if (!principal) return [];
   const raiz = ruta(raizDeSitio(s));
+  ruta(s.carpeta);
   const up = upstreamApacheDe(s, o.upstreams);
   return [
     `# ${s.id}`,
@@ -108,37 +177,23 @@ export function vhostApache(s: Sitio, o: Pick<OpcionesApache, 'puerto' | 'upstre
     `    <Directory "${raiz}">`,
     '        Options -Indexes +FollowSymLinks',
     // Solo aquí: los .htaccess del proyecto mandan dentro de su raíz y en ningún otro sitio.
-    '        AllowOverride All',
+    `        AllowOverride ${ALLOW_OVERRIDE}`,
     '        Require all granted',
     '    </Directory>',
-    // Ocultos (.env, .git, .htaccess) nunca se sirven, salvo .well-known.
-    '    <LocationMatch "/\\.(?!well-known)">',
-    '        Require all denied',
-    '    </LocationMatch>',
-    ...(s.tipo === 'wordpress'
-      ? [
-          '    <Files "wp-config.php">',
-          '        Require all denied',
-          '    </Files>',
-          '    <LocationMatch "^/wp-content/uploads/.*\\.(php\\d?|phtml|phar|phps)$">',
-          '        Require all denied',
-          '    </LocationMatch>',
-        ]
-      : []),
+    ...denegacionesApache(s),
     ...(up
       ? [
-          '    <FilesMatch "\\.php$">',
+          '    <FilesMatch "(?i)\\.php$">',
           '        <If "-f %{REQUEST_FILENAME}">',
           `            SetHandler "proxy:balancer://${up.nombre}"`,
           '        </If>',
           '    </FilesMatch>',
         ]
-      : // Sin PHP disponible, un .php nunca se entrega como texto (su código quedaría a la vista).
-        [
-          '    <FilesMatch "\\.(php\\d?|phtml|phar|phps)$">',
-          '        Require all denied',
-          '    </FilesMatch>',
-        ]),
+      : []),
+    // Lo PHP que no va a PHP (otra extensión, o sin PHP disponible) nunca sale como texto.
+    ...(up
+      ? denegar('<FilesMatch "(?i)\\.(php\\d|phtml|phar|phps)$">', '</FilesMatch>')
+      : denegar(`<FilesMatch "(?i)${EXT_PHP}">`, '</FilesMatch>')),
     '</VirtualHost>',
   ];
 }
@@ -183,10 +238,15 @@ export function generarApacheConf(o: OpcionesApache): string {
       '    AllowOverride None',
       '    Require all denied',
       '</Directory>',
-      '<Files ".ht*">',
+      '<FilesMatch "(?i)^\\.ht">',
       '    Require all denied',
-      '</Files>',
+      '</FilesMatch>',
       '',
+      // Nada se reenvía salvo a los PHP propios (un `RewriteRule [P]` de un .htaccess no llega a
+      // otro FastCGI): `<Proxy "*">` primero y cada balanceador propio después lo permite.
+      '<Proxy "*">',
+      '    Require all denied',
+      '</Proxy>',
       ...[...usados.values()].flatMap(balanceador),
       '',
       // Un Host desconocido no cae en el primer sitio: 403 sin contenido.

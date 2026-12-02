@@ -5240,6 +5240,8 @@ export const hiExtra: TextosParciales = {
       'बिना समर्थन वाले संस्करण भी दिखाए जाते हैं: इन्हें अब सुरक्षा पैच नहीं मिलते। इन्हें केवल परीक्षण या ऐसे प्रोजेक्ट के रखरखाव के लिए उपयोग करें जिसे इनकी ज़रूरत हो, कभी भी सार्वजनिक चीज़ पर नहीं।',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `पोर्ट ${puerto} का उपयोग ${nombre} (PID ${pid}) कर रहा है: खाली होने तक Apache शुरू नहीं हो सकेगा।`,
     etiqueta: 'वेब सर्वर',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -5275,6 +5277,10 @@ export const hiExtra: TextosParciales = {
     errorCargar: 'साइट का वेब सर्वर पढ़ा नहीं जा सका',
   },
   pruebasSitio: {
+    scripts: 'क्या चलता है (package.json)',
+    codigoRepo: 'रिपॉज़िटरी का कोड चलता है: टेस्ट और जो कुछ वे लोड करते हैं।',
+    corepack: 'पहली बार corepack प्रोजेक्ट का पैकेज मैनेजर डाउनलोड कर सकता है।',
+    noConfiado: 'टेस्ट चलाने के लिए कार्ड पर “मुझे इस रिपॉज़िटरी पर भरोसा है” चुनें।',
     etiqueta: 'टेस्ट',
     sinEjecutar: 'अभी नहीं चलाए गए',
     sinPruebas: 'कोई नहीं मिला',

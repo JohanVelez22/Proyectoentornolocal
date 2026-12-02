@@ -3031,6 +3031,8 @@ export const fr: Textos = {
     confirmar: 'Modifier hosts et enregistrer',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `Le port ${puerto} est utilisé par ${nombre} (PID ${pid}) : Apache ne pourra pas démarrer tant qu’il n’est pas libéré.`,
     etiqueta: 'Serveur web',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -3066,6 +3068,10 @@ export const fr: Textos = {
     errorCargar: 'Impossible de lire le serveur web du site',
   },
   pruebasSitio: {
+    scripts: 'Ce qui s’exécute (package.json)',
+    codigoRepo: 'Du code du dépôt s’exécute : les tests et tout ce qu’ils chargent.',
+    corepack: 'La première fois, corepack peut télécharger le gestionnaire du projet.',
+    noConfiado: 'Cochez « J’ai confiance dans ce dépôt » sur la carte pour lancer ses tests.',
     etiqueta: 'Tests',
     sinEjecutar: 'Jamais exécutés',
     sinPruebas: 'Aucun trouvé',

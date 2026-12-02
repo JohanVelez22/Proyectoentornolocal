@@ -148,6 +148,15 @@ function aplicar(): void {
             {{ t.irAServicios }}
           </NButton>
         </small>
+        <small
+          v-else-if="estado.ocupadoPor"
+          class="aviso"
+          role="alert"
+          data-testid="servidor-web-ocupado"
+          >{{
+            t.puertoOcupado(estado.ocupadoPor.nombre, estado.ocupadoPor.pid, estado.puerto)
+          }}</small
+        >
         <small v-else class="tenue estado-apache">
           {{ t.estadoApache(estado.version ?? '', estado.puerto) }} ·
           {{ estado.encendido ? t.encendido : t.apagado }}

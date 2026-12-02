@@ -5578,6 +5578,8 @@ export const itExtra: TextosParciales = {
       'Vengono mostrate anche le versioni senza supporto: non ricevono più patch di sicurezza. Le usi solo per provare o mantenere un progetto che ne ha bisogno, mai su qualcosa di esposto.',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `La porta ${puerto} è usata da ${nombre} (PID ${pid}): Apache non potrà avviarsi finché non si libera.`,
     etiqueta: 'Server web',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -5613,6 +5615,10 @@ export const itExtra: TextosParciales = {
     errorCargar: 'Impossibile leggere il server web del sito',
   },
   pruebasSitio: {
+    scripts: 'Cosa viene eseguito (package.json)',
+    codigoRepo: 'Viene eseguito codice del repository: i test e ciò che caricano.',
+    corepack: 'La prima volta corepack può scaricare il gestore del progetto.',
+    noConfiado: 'Seleziona «Mi fido di questo repository» nella scheda per eseguire i test.',
     etiqueta: 'Test',
     sinEjecutar: 'Mai eseguiti',
     sinPruebas: 'Nessuno trovato',

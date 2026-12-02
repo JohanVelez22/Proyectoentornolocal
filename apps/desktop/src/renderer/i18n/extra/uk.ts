@@ -5520,6 +5520,8 @@ export const ukExtra: TextosParciales = {
       'Показуються й версії без підтримки: вони більше не отримують виправлень безпеки. Використовуйте їх лише для тестів або підтримки проєкту, якому вони потрібні, і ніколи — для чогось відкритого.',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `Порт ${puerto} зайнято ${nombre} (PID ${pid}): Apache не запуститься, доки порт не звільниться.`,
     etiqueta: 'Вебсервер',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -5555,6 +5557,10 @@ export const ukExtra: TextosParciales = {
     errorCargar: 'Не вдалося прочитати вебсервер сайту',
   },
   pruebasSitio: {
+    scripts: 'Що виконується (package.json)',
+    codigoRepo: 'Виконується код із репозиторію: тести й усе, що вони завантажують.',
+    corepack: 'Першого разу corepack може завантажити менеджер пакетів проєкту.',
+    noConfiado: 'Позначте на картці «Я довіряю цьому репозиторію», щоб запускати тести.',
     etiqueta: 'Тести',
     sinEjecutar: 'Не запускалися',
     sinPruebas: 'Не знайдено',

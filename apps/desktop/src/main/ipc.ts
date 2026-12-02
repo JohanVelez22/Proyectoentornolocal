@@ -165,6 +165,7 @@ import {
   servidorWebSitio,
   ejecutorPruebas,
   comandoPruebasVisto,
+  huellaPruebasVista,
   huellaSubdominios,
   datosBajoDemanda,
   cambioVhost,
@@ -1305,11 +1306,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.tareas.confirmar(idSitioTarea(sitioId), idTarea(tareaId), huellaDeTarea(huella)),
   // Pruebas por sitio (G5b): el comando mostrado vuelve tal cual y el núcleo lo compara.
   'pruebas.estado': (n, _s, sitioId) => n.pruebas.estado(idSitioTarea(sitioId)),
-  'pruebas.ejecutar': (n, _s, sitioId, ejecutor, comando, confirmado) =>
+  'pruebas.ejecutar': (n, _s, sitioId, ejecutor, comando, huella, confirmado) =>
     n.pruebas.ejecutar(
       idSitioTarea(sitioId),
       ejecutorPruebas(ejecutor),
       comandoPruebasVisto(comando),
+      huellaPruebasVista(huella),
       confirmadoExacto(confirmado),
     ),
   'pruebas.cancelar': async (n, _s, sitioId) => n.pruebas.cancelar(idSitioTarea(sitioId)),

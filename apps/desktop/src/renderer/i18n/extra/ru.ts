@@ -5533,6 +5533,8 @@ export const ruExtra: TextosParciales = {
       'Показываются и версии без поддержки: они больше не получают исправлений безопасности. Используйте их только для тестов или поддержки проекта, которому они нужны, и никогда — для чего-то открытого.',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `Порт ${puerto} занят ${nombre} (PID ${pid}): Apache не запустится, пока порт не освободится.`,
     etiqueta: 'Веб-сервер',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -5568,6 +5570,10 @@ export const ruExtra: TextosParciales = {
     errorCargar: 'Не удалось прочитать веб-сервер сайта',
   },
   pruebasSitio: {
+    scripts: 'Что выполняется (package.json)',
+    codigoRepo: 'Выполняется код из репозитория: тесты и всё, что они загружают.',
+    corepack: 'В первый раз corepack может скачать менеджер пакетов проекта.',
+    noConfiado: 'Отметьте на карточке «Я доверяю этому репозиторию», чтобы запускать тесты.',
     etiqueta: 'Тесты',
     sinEjecutar: 'Не запускались',
     sinPruebas: 'Не найдены',

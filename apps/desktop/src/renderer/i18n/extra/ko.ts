@@ -5364,6 +5364,8 @@ export const koExtra: TextosParciales = {
       '지원이 끝난 버전도 표시됩니다. 더 이상 보안 패치를 받지 않습니다. 테스트하거나 해당 버전이 필요한 프로젝트를 유지할 때만 사용하고, 외부에 공개되는 곳에는 절대 사용하지 마십시오.',
   },
   servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `포트 ${puerto}을(를) ${nombre}(PID ${pid})이(가) 사용 중입니다. 비워질 때까지 Apache를 시작할 수 없습니다.`,
     etiqueta: '웹 서버',
     nginx: 'Nginx',
     apache: 'Apache',
@@ -5399,6 +5401,10 @@ export const koExtra: TextosParciales = {
     errorCargar: '사이트 웹 서버를 읽을 수 없습니다',
   },
   pruebasSitio: {
+    scripts: '실행되는 내용 (package.json)',
+    codigoRepo: '저장소의 코드가 실행됩니다: 테스트와 테스트가 불러오는 모든 것.',
+    corepack: '처음에는 corepack이 프로젝트의 패키지 관리자를 내려받을 수 있습니다.',
+    noConfiado: '테스트를 실행하려면 카드에서 “이 저장소를 신뢰함”을 선택하세요.',
     etiqueta: '테스트',
     sinEjecutar: '실행 안 함',
     sinPruebas: '찾을 수 없음',

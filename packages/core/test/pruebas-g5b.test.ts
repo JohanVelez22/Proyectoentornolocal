@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   detectarPruebas,
+  huellaPruebas,
   esComandoPruebas,
   PruebasSitios,
   resumirSalida,
@@ -46,7 +47,9 @@ describe('detectarPruebas (G5b)', () => {
 
   it('el gestor de Node sale del lockfile; el test de npm init no cuenta', async () => {
     escribir('package.json', JSON.stringify({ scripts: { test: 'vitest run' } }));
-    expect(await detectarPruebas(carpeta)).toEqual([{ id: 'npm', comando: ['npm', 'test'] }]);
+    expect(await detectarPruebas(carpeta)).toMatchObject([
+      { id: 'npm', comando: ['npm', 'test'], scripts: { test: 'vitest run' } },
+    ]);
     escribir('yarn.lock');
     expect((await detectarPruebas(carpeta))[0]?.id).toBe('yarn');
     escribir('pnpm-lock.yaml');
@@ -61,7 +64,7 @@ describe('detectarPruebas (G5b)', () => {
   it('pytest por pytest.ini, conftest.py o pyproject; nada en una carpeta vacía', async () => {
     expect(await detectarPruebas(carpeta)).toEqual([]);
     escribir('pyproject.toml', '[tool.pytest.ini_options]\naddopts = "-q"\n');
-    expect(await detectarPruebas(carpeta)).toEqual([
+    expect(await detectarPruebas(carpeta)).toMatchObject([
       { id: 'pytest', comando: ['python', '-m', 'pytest'] },
     ]);
   });
@@ -103,6 +106,8 @@ describe('resumirSalida (G5b)', () => {
   });
 });
 
+const H = huellaPruebas(['php', 'vendor/bin/phpunit']);
+
 describe('PruebasSitios (G5b)', () => {
   let eventos: EventoPruebas[];
   let lanzados: { comando: string[] }[];
@@ -121,6 +126,7 @@ describe('PruebasSitios (G5b)', () => {
         return lanzar(s, c, o);
       },
       emitir: (e) => eventos.push(e),
+      intervaloLineasMs: 1,
     });
 
   beforeEach(() => {
@@ -133,6 +139,7 @@ describe('PruebasSitios (G5b)', () => {
       carpeta,
       tipo: 'laravel',
       php: '8.4',
+      confiado: true,
     });
     escribir('vendor/bin/phpunit');
     lanzar = async (_s, _c, o) => {
@@ -146,24 +153,28 @@ describe('PruebasSitios (G5b)', () => {
   it('nada corre sin confirmar ni con un comando distinto del mostrado', async () => {
     const p = pruebas();
     await expect(
-      p.ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/phpunit'], 'si'),
+      p.ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/phpunit'], H, 'si'),
     ).rejects.toMatchObject({ codigo: 'pruebas.sin_confirmar' });
     await expect(
-      p.ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/pest'], true),
+      p.ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/pest'], H, true),
     ).rejects.toMatchObject({ codigo: 'pruebas.comando_cambio' });
     await expect(
-      p.ejecutar('tienda', 'pest', ['php', 'vendor/bin/pest'], true),
+      p.ejecutar('tienda', 'pest', ['php', 'vendor/bin/pest'], H, true),
     ).rejects.toMatchObject({ codigo: 'pruebas.sin_ejecutor' });
     expect(lanzados).toHaveLength(0);
   });
 
   it('ejecuta, emite las líneas enmascaradas y guarda el último resultado con su resumen', async () => {
     const p = pruebas();
-    const r = await p.ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/phpunit'], true);
+    const r = await p.ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/phpunit'], H, true);
     expect(lanzados).toEqual([{ comando: ['php', 'vendor/bin/phpunit'] }]);
     expect(r).toMatchObject({ estado: 'ok', codigo: 0, pasadas: 3, fallidas: 0 });
     expect(r.salida.join('\n')).not.toContain('secreta123');
-    expect(eventos.filter((e) => e.tipo === 'linea')).toHaveLength(3);
+    expect(
+      eventos
+        .filter((e) => e.tipo === 'lineas')
+        .flatMap((e) => (e.tipo === 'lineas' ? e.lineas : [])),
+    ).toHaveLength(3);
     expect(eventos.at(-1)).toMatchObject({ tipo: 'fin', sitioId: 'tienda' });
     expect((await p.estado('tienda')).ultimo).toEqual(r);
   });
@@ -176,10 +187,10 @@ describe('PruebasSitios (G5b)', () => {
         o.senal.addEventListener('abort', () => res({ codigo: 1 }));
       });
     const p = pruebas();
-    const corrida = p.ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/phpunit'], true);
+    const corrida = p.ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/phpunit'], H, true);
     await new Promise((r) => setTimeout(r, 10));
     await expect(
-      p.ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/phpunit'], true),
+      p.ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/phpunit'], H, true),
     ).rejects.toMatchObject({ codigo: 'pruebas.en_curso' });
     expect((await p.estado('tienda')).enCurso?.comando).toEqual(['php', 'vendor/bin/phpunit']);
     expect(p.cancelar('otro')).toBe(false);
@@ -192,7 +203,7 @@ describe('PruebasSitios (G5b)', () => {
     lanzar = async () => {
       throw new Error('No hay PHP instalado');
     };
-    const r = await pruebas().ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/phpunit'], true);
+    const r = await pruebas().ejecutar('tienda', 'phpunit', ['php', 'vendor/bin/phpunit'], H, true);
     expect(r).toMatchObject({ estado: 'error', codigo: null, mensaje: 'No hay PHP instalado' });
   });
 });

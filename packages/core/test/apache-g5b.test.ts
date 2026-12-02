@@ -49,7 +49,8 @@ describe('Apache: plantillas (G5b)', () => {
     expect(conf).not.toMatch(/mod_(php|cgi|status|info|autoindex|userdir)/);
     expect(conf).toContain('ProxyFCGIBackendType GENERIC');
     // AllowOverride All solo en la raíz del sitio (public/ en Laravel).
-    expect(conf.match(/AllowOverride All/g)).toHaveLength(1);
+    expect(conf.match(/AllowOverride AuthConfig FileInfo/g)).toHaveLength(1);
+    expect(conf).not.toContain('AllowOverride All');
     expect(conf).toContain('<Directory "C:/Proyectos/tienda/public">');
     expect(conf).toContain('<Proxy "balancer://php84">');
     expect(conf).toContain('BalancerMember "fcgi://127.0.0.1:9841"');
@@ -87,12 +88,12 @@ describe('Apache: plantillas (G5b)', () => {
     expect(conf).toContain('ServerAlias *.blog.test');
     expect(conf).toContain('SetHandler "proxy:balancer://phpsitio_blog"');
     expect(conf).not.toContain('balancer://php84');
-    expect(conf).toContain('<Files "wp-config.php">');
+    expect(conf).toContain('(wp-config');
     // El estático no lleva PHP.
     const web = conf.slice(conf.indexOf('# web'));
     expect(web).not.toContain('SetHandler');
     // Sin PHP, un .php nunca se entrega como texto.
-    expect(web).toContain('<FilesMatch "\\.(php\\d?|phtml|phar|phps)$">');
+    expect(web).toContain('<FilesMatch "(?i)\\.(php\\d?|phtml|phar|phps)$">');
   });
 
   it('un proxy no se sirve con Apache aunque lo pida; una ruta con comillas se rechaza', () => {
@@ -283,6 +284,6 @@ describe('ServicioApache (G5b)', () => {
   it('vistaSitio muestra el VirtualHost del sitio aunque aún use Nginx', async () => {
     const v = await servicio().vistaSitio(sitio());
     expect(v).toContain('<VirtualHost 127.0.0.1:8581>');
-    expect(v).toContain('AllowOverride All');
+    expect(v).toContain('AllowOverride AuthConfig FileInfo');
   });
 });
