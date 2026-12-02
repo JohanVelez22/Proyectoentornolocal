@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaIt } from '../terminalRemota/it';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -51,6 +52,7 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      ...terminalRemotaIt.codigos,
       'contenedores.compose_proyecto_ajeno':
         "Esistono già contenitori con il nome di questo progetto Compose avviati da un'altra cartella. Non viene toccato nulla, per non mescolare i progetti.",
       'contenedores.compose_proveedor':
@@ -2666,6 +2668,7 @@ export const itExtra: TextosParciales = {
         'Qualsiasi utente del server potrebbe modificarlo: eviti di dare scrittura a «altri».',
     },
     lista: {
+      terminalRemota: terminalRemotaIt.lista,
       saludDiscos: {
         nombre: 'Salute dei dischi',
         descripcion: 'Stato di ogni disco, i suoi eventi e come si decide il verdetto.',
@@ -6213,4 +6216,5 @@ export const itExtra: TextosParciales = {
     ayudaRotas:
       'I marcatori del blocco di WolfCore Dev sono incompleti o ripetuti: correggili nell’editor prima di aggiungere o rimuovere regole.',
   },
+  terminalRemota: terminalRemotaIt.ui,
 };

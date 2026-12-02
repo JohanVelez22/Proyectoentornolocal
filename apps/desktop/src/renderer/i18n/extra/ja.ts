@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaJa } from '../terminalRemota/ja';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -47,6 +48,7 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      ...terminalRemotaJa.codigos,
       'contenedores.compose_proyecto_ajeno':
         'このComposeプロジェクトと同じ名前のコンテナーが、別のフォルダーから起動されています。プロジェクトが混ざらないよう、何も変更しません。',
       'contenedores.compose_proveedor':
@@ -2631,6 +2633,7 @@ export const jaExtra: TextosParciales = {
         'サーバーのどのユーザーでも変更できてしまいます。「その他」に書き込み権限を与えないでください。',
     },
     lista: {
+      terminalRemota: terminalRemotaJa.lista,
       saludDiscos: {
         nombre: 'ディスクの状態',
         descripcion: '各ディスクの状態、イベント、判定の仕組み。',
@@ -6132,4 +6135,5 @@ export const jaExtra: TextosParciales = {
     ayudaRotas:
       'WolfCore Dev ブロックのマーカーが不完全か重複しています。ルールを追加・削除する前にエディターで修正してください。',
   },
+  terminalRemota: terminalRemotaJa.ui,
 };

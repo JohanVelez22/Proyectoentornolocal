@@ -4,6 +4,7 @@
  * Doctor e WolfCore Dev não se traduzem. Tratamento por "você" (imperativo), sem "tu".
  */
 import type { Textos } from './es';
+import { terminalRemotaPt } from './terminalRemota/pt';
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
 
@@ -107,6 +108,7 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      ...terminalRemotaPt.codigos,
       'sitios.servidor_web_invalido': 'Escolha Nginx ou Apache.',
       'sitios.servidor_web_tipo':
         'Este tipo de projeto não pode ser servido pelo Apache: só PHP e estáticos.',
@@ -5593,6 +5595,7 @@ export const pt: Textos = {
       hayBloque: 'Este perfil já tem o bloco do WolfCore Dev.',
     },
     lista: {
+      terminalRemota: terminalRemotaPt.lista,
       saludDiscos: {
         nombre: 'Saúde dos discos',
         descripcion: 'Estado de cada disco, seus eventos e como o veredito é decidido.',
@@ -11243,4 +11246,5 @@ export const pt: Textos = {
     ayudaRotas:
       'As marcas do bloco do WolfCore Dev estão incompletas ou repetidas: corrija-as no editor antes de adicionar ou remover regras.',
   },
+  terminalRemota: terminalRemotaPt.ui,
 };

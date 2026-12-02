@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaKo } from '../terminalRemota/ko';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -46,6 +47,7 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      ...terminalRemotaKo.codigos,
       'contenedores.compose_proyecto_ajeno':
         '이 Compose 프로젝트와 이름이 같은 컨테이너가 다른 폴더에서 시작되어 있습니다. 프로젝트가 섞이지 않도록 아무것도 변경하지 않습니다.',
       'contenedores.compose_proveedor':
@@ -2561,6 +2563,7 @@ export const koExtra: TextosParciales = {
         '서버의 모든 사용자가 수정할 수 있습니다. 「기타 사용자」에게 쓰기 권한을 주지 마십시오.',
     },
     lista: {
+      terminalRemota: terminalRemotaKo.lista,
       saludDiscos: { nombre: '디스크 상태', descripcion: '각 디스크의 상태, 이벤트, 판정 기준.' },
       analizadorUrl: {
         nombre: 'URL 분석기',
@@ -5976,4 +5979,5 @@ export const koExtra: TextosParciales = {
     ayudaRotas:
       'WolfCore Dev 블록의 표시가 불완전하거나 중복되었습니다. 규칙을 추가하거나 제거하기 전에 편집기에서 고치세요.',
   },
+  terminalRemota: terminalRemotaKo.ui,
 };

@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaPl } from '../terminalRemota/pl';
 
 const pr = new Intl.PluralRules('pl');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -57,6 +58,7 @@ export const plExtra: TextosParciales = {
     uacHuerfano:
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
+      ...terminalRemotaPl.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Istnieją już kontenery o nazwie tego projektu Compose uruchomione z innego folderu. Nic nie jest zmieniane, aby nie mieszać projektów.',
       'contenedores.compose_proveedor':
@@ -2660,6 +2662,7 @@ export const plExtra: TextosParciales = {
         'Dowolny użytkownik serwera mógłby go zmienić: lepiej nie nadawać zapisu grupie „inni”.',
     },
     lista: {
+      terminalRemota: terminalRemotaPl.lista,
       saludDiscos: {
         nombre: 'Kondycja dysków',
         descripcion: 'Stan każdego dysku, jego zdarzenia i sposób ustalania werdyktu.',
@@ -6210,4 +6213,5 @@ export const plExtra: TextosParciales = {
     ayudaRotas:
       'Znaczniki bloku WolfCore Dev są niepełne lub powtórzone: popraw je w edytorze przed dodaniem lub usunięciem reguł.',
   },
+  terminalRemota: terminalRemotaPl.ui,
 };

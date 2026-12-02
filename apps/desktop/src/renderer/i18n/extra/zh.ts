@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaZh } from '../terminalRemota/zh';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -46,6 +47,7 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      ...terminalRemotaZh.codigos,
       'contenedores.compose_proyecto_ajeno':
         '已有同名的 Compose 项目容器是从另一个文件夹启动的。为避免混淆项目，不会做任何操作。',
       'contenedores.compose_proveedor':
@@ -2361,6 +2363,7 @@ export const zhExtra: TextosParciales = {
       avisoOtros: '服务器上的任何用户都可能修改它：请避免给“其他人”写入权限。',
     },
     lista: {
+      terminalRemota: terminalRemotaZh.lista,
       saludDiscos: { nombre: '磁盘健康', descripcion: '每个磁盘的状态、事件以及结论的判定方式。' },
       analizadorUrl: {
         nombre: 'URL 分析器',
@@ -5598,4 +5601,5 @@ export const zhExtra: TextosParciales = {
     ayudaAlDia: '此文件中的规则已是此版本 WolfCore Dev 的规则。',
     ayudaRotas: 'WolfCore Dev 块的标记不完整或重复：请先在编辑器中修复，再添加或移除规则。',
   },
+  terminalRemota: terminalRemotaZh.ui,
 };

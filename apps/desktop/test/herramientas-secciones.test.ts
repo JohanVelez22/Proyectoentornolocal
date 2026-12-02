@@ -35,7 +35,16 @@ describe('Herramientas por secciones (D38a)', () => {
         'nit',
         'listaComas',
       ],
-      red: ['clienteHttp', 'puertos', 'websocket', 'certificados', 'compartir', 'miRed', 'guias'],
+      red: [
+        'clienteHttp',
+        'puertos',
+        'websocket',
+        'certificados',
+        'compartir',
+        'miRed',
+        'terminalRemota',
+        'guias',
+      ],
       seguridad: ['contrasenas', 'cripto', 'entorno'],
       archivos: [
         'imagenes',

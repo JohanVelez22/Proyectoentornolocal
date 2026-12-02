@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaDe } from '../terminalRemota/de';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -52,6 +53,7 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      ...terminalRemotaDe.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Es gibt bereits Container mit dem Namen dieses Compose-Projekts, die aus einem anderen Ordner gestartet wurden. Es wird nichts angefasst, um Projekte nicht zu vermischen.',
       'contenedores.compose_proveedor':
@@ -2739,6 +2741,7 @@ export const deExtra: TextosParciales = {
         'Jeder Benutzer des Servers könnte die Datei ändern: Vermeiden Sie Schreibrechte für „Andere“.',
     },
     lista: {
+      terminalRemota: terminalRemotaDe.lista,
       saludDiscos: {
         nombre: 'Laufwerkszustand',
         descripcion: 'Zustand jedes Laufwerks, seine Ereignisse und wie das Urteil zustande kommt.',
@@ -6331,4 +6334,5 @@ export const deExtra: TextosParciales = {
     ayudaRotas:
       'Die Markierungen des WolfCore-Dev-Blocks sind unvollständig oder doppelt: Korrigieren Sie sie im Editor, bevor Sie Regeln hinzufügen oder entfernen.',
   },
+  terminalRemota: terminalRemotaDe.ui,
 };

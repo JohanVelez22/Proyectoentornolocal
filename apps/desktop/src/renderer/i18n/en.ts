@@ -1,5 +1,6 @@
 /** English UI texts. Same keys and same function signatures as es.ts (a test checks it). */
 import type { Textos } from './es';
+import { terminalRemotaEn } from './terminalRemota/en';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
@@ -103,6 +104,7 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      ...terminalRemotaEn.codigos,
       'sitios.servidor_web_invalido': 'Choose Nginx or Apache.',
       'sitios.servidor_web_tipo':
         "This kind of project can't be served by Apache: only PHP and static sites.",
@@ -5543,6 +5545,7 @@ export const en: Textos = {
       hayBloque: 'This profile already has the WolfCore Dev block.',
     },
     lista: {
+      terminalRemota: terminalRemotaEn.lista,
       saludDiscos: {
         nombre: 'Disk health',
         descripcion: 'Status of each disk, its events and how the verdict is decided.',
@@ -11186,4 +11189,5 @@ export const en: Textos = {
     ayudaRotas:
       'The markers of the WolfCore Dev block are incomplete or repeated: fix them in the editor before adding or removing rules.',
   },
+  terminalRemota: terminalRemotaEn.ui,
 };

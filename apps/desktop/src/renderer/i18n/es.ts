@@ -1,3 +1,4 @@
+import { terminalRemotaEs } from './terminalRemota/es';
 /** Todos los textos visibles de la interfaz. Nada en español va escrito directo en los componentes. */
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
@@ -101,6 +102,7 @@ export const es = {
       'sintaxis.falta_llave': 'falta una «}»',
     },
     codigos: {
+      ...terminalRemotaEs.codigos,
       'sitios.servidor_web_invalido': 'Elija Nginx o Apache.',
       'sitios.servidor_web_tipo':
         'Este tipo de proyecto no se puede servir con Apache: solo PHP y estáticos.',
@@ -5591,6 +5593,7 @@ export const es = {
       hayBloque: 'Este perfil ya tiene el bloque de WolfCore Dev.',
     },
     lista: {
+      terminalRemota: terminalRemotaEs.lista,
       saludDiscos: {
         nombre: 'Salud de discos',
         descripcion: 'Estado de cada disco, sus eventos y cómo se decide el veredicto.',
@@ -11248,6 +11251,7 @@ export const es = {
     ayudaRotas:
       'Las marcas del bloque de WolfCore Dev están incompletas o repetidas: arréglelas en el editor antes de añadir o quitar reglas.',
   },
+  terminalRemota: terminalRemotaEs.ui,
 };
 
 export type Textos = typeof es;

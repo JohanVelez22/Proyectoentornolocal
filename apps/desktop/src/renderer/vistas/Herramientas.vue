@@ -95,6 +95,9 @@ const componentes: Record<Clave, Component> = {
   usoDisco: defineAsyncComponent(() => import('../componentes/herramientas/UsoDisco.vue')),
   compartir: defineAsyncComponent(() => import('../componentes/herramientas/Compartir.vue')),
   miRed: defineAsyncComponent(() => import('../componentes/herramientas/MiRed.vue')),
+  terminalRemota: defineAsyncComponent(
+    () => import('../componentes/herramientas/TerminalRemota.vue'),
+  ),
   saludDiscos: defineAsyncComponent(() => import('../componentes/herramientas/SaludDiscos.vue')),
   limpiezaDisco: defineAsyncComponent(
     () => import('../componentes/herramientas/LimpiezaDisco.vue'),
@@ -148,6 +151,7 @@ const iconos: Record<string, Component> = {
   usoDisco: PieChart,
   compartir: ShareSocial,
   miRed: Wifi,
+  terminalRemota: Terminal,
   limpiezaDisco: TrashBin,
   saludDiscos: ShieldCheckmark,
   guias: Book,
