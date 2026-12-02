@@ -189,7 +189,7 @@ describe('IPC de la terminal remota', () => {
       { visibilidad: 'unlisted', servidor: 'https://cast.ejemplo.com' },
       true,
     );
-    const otro = tr.subirAsciinema.mock.calls.at(-1)![2] as string;
+    const otro = (tr.subirAsciinema.mock.calls.at(-1) as unknown[])[2] as string;
     expect(otro).not.toBe(id);
     expect(secretos.size).toBe(2);
 
@@ -290,7 +290,7 @@ describe('IPC de la terminal remota', () => {
     await M['terminalRemota.guardarHost'](n, s, conClave('D:\\claves\\vieja'));
     // La que trajo la importación de PuTTY (leída en el proceso principal).
     tr.sesionesPutty.mockResolvedValueOnce([{ rutaClave: 'E:\\putty\\ana.ppk' }]);
-    await M['terminalRemota.sesionesPutty'](n, s);
+    await (M['terminalRemota.sesionesPutty'] as (n: unknown, s: unknown) => Promise<unknown>)(n, s);
     await M['terminalRemota.guardarHost'](n, s, { ...conClave('E:\\putty\\ana.ppk'), id: null });
     expect(tr.guardarHost).toHaveBeenCalledTimes(3);
     // Una UNC elegida en el diálogo tampoco.
