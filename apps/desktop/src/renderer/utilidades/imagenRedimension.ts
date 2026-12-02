@@ -112,9 +112,9 @@ export async function redimensionarArchivo(
   }
 }
 
-export interface ResultadoLote {
+export interface ResultadoLote<T = CopiaRedimensionada> {
   ruta: string;
-  copia?: CopiaRedimensionada;
+  copia?: T;
   error?: unknown;
 }
 
@@ -122,12 +122,12 @@ export interface ResultadoLote {
  * Procesa las rutas una a una (nunca en paralelo: cada decodificación puede pesar cientos de MB).
  * El fallo de una no detiene las demás; `senal` corta el lote entre una imagen y la siguiente.
  */
-export async function procesarLote(
+export async function procesarLote<T = CopiaRedimensionada>(
   rutas: string[],
-  una: (ruta: string) => Promise<CopiaRedimensionada>,
+  una: (ruta: string) => Promise<T>,
   opciones: { alProgreso?: (hechas: number, total: number) => void; senal?: AbortSignal } = {},
-): Promise<ResultadoLote[]> {
-  const res: ResultadoLote[] = [];
+): Promise<ResultadoLote<T>[]> {
+  const res: ResultadoLote<T>[] = [];
   for (const ruta of rutas) {
     if (opciones.senal?.aborted) break;
     try {

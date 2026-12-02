@@ -441,6 +441,7 @@ import { limpiarBom, type ResultadoBom } from './herramientas/bom';
 import { guardarImagen, leerImagen, type ImagenLeida } from './herramientas/imagenes';
 import {
   calcularTamano,
+  guardarImagenConvertida,
   guardarImagenJunto,
   type ModoRedimension,
   type Tamano,
@@ -580,6 +581,8 @@ import { DiffCarpetas } from './herramientas/diffCarpetasServicio';
 import { ejecutarUsoDiscoEnProceso, type EjecutorUsoDisco } from './herramientas/usoDisco';
 import { UsoDisco } from './herramientas/usoDiscoServicio';
 import { MiRed, type DepsMiRed } from './miRed/servicio';
+import { TerminalRemota } from './terminalRemota/servicio';
+import { rutaAgenteSsh } from './plataforma/terminalRemota';
 import { Compartir } from './compartir/compartir';
 import { CompartirFtp } from './compartir/ftpLocal';
 import { marcarZonaInternet } from './plataforma/marcaOrigen';
@@ -5550,7 +5553,8 @@ export class Nucleo {
 
   /** Imagen elegida en un diálogo, con dimensiones y peso ya acotados (no se decodifica aquí). */
   leerImagen(ruta: string): Promise<ImagenLeida> {
-    return leerImagen(ruta);
+    // También SVG (lo rasteriza la ventana como imagen, sin scripts), con su propio tope.
+    return leerImagen(ruta, { svg: true });
   }
 
   /**
@@ -5583,6 +5587,18 @@ export class Nucleo {
     datos: Uint8Array,
   ): Promise<{ archivo: string; bytes: number }> {
     return guardarImagenJunto(origen, sufijo, datos);
+  }
+
+  /**
+   * «Convertir formato»: copia con el nombre del original y la extensión de su nuevo formato (del
+   * contenido), en `carpeta` o junto al original; nunca pisa un archivo existente.
+   */
+  guardarImagenConvertida(
+    origen: string,
+    carpeta: string | null,
+    datos: Uint8Array,
+  ): Promise<{ archivo: string; bytes: number }> {
+    return guardarImagenConvertida(origen, carpeta, datos);
   }
 
   /** SVG vectorizado en un archivo nuevo, tras la lista permitida por atributo. */
@@ -5890,6 +5906,25 @@ export class Nucleo {
       ejecutor: this.ejecutorUsoDisco ?? ejecutarUsoDiscoEnProceso,
       unidades: () => this.plataforma.unidadesLocales(),
       progreso: (p) => this.eventos.emit('disco:progreso', p),
+    }));
+  }
+
+  private terminalRemotaServ?: TerminalRemota;
+
+  /**
+   * Terminal remota (ronda usuario): sesiones SSH y Telnet con id opaco, huellas verificadas
+   * (known_hosts propio), grabación asciicast y subida opcional a asciinema. Solo la ventana la
+   * usa; el MCP y la CLI no la exponen.
+   */
+  get terminalRemota(): TerminalRemota {
+    return (this.terminalRemotaServ ??= new TerminalRemota({
+      rutaHuellas: this.rutas.huellasSsh(),
+      leerConfig: () => this.config.leer(),
+      modificarConfig: (fn) => this.sitios.modificarConfig(fn),
+      alDatos: (d) => this.eventos.emit('terminal:datos', d),
+      alEstado: (e) => this.eventos.emit('terminal:estado', e),
+      agenteSsh: (tipo) => rutaAgenteSsh(tipo),
+      sesionesPutty: () => this.plataforma.sesionesPutty?.() ?? Promise.resolve(''),
     }));
   }
 
@@ -7669,6 +7704,8 @@ export class Nucleo {
     this.areaJuegoServ?.detener();
     // El escaneo, los pings y la prueba de velocidad no sobreviven a la app.
     this.miRedServ?.cancelarTodo();
+    // Las sesiones SSH y Telnet no sobreviven a la app.
+    this.terminalRemotaServ?.cerrarTodo();
     // Un respaldo de la nube descifrado a medio restaurar no se queda en el disco.
     await this.descartarRestauracionesNube().catch(() => undefined);
     // El programador de copias se para y una copia descifrada a medio restaurar se borra (G3d).

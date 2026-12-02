@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaHi } from '../terminalRemota/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
 
@@ -48,6 +49,7 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      ...terminalRemotaHi.codigos,
       'contenedores.compose_proyecto_ajeno':
         'इस Compose प्रोजेक्ट के नाम वाले कंटेनर पहले से किसी दूसरे फ़ोल्डर से शुरू किए गए हैं। प्रोजेक्ट मिल न जाएँ, इसलिए कुछ नहीं बदला जाएगा।',
       'contenedores.compose_proveedor':
@@ -2555,6 +2557,7 @@ export const hiExtra: TextosParciales = {
       avisoOtros: 'सर्वर का कोई भी उपयोगकर्ता इसे बदल सकता है: «अन्य» को लिखने की अनुमति देने से बचें।',
     },
     lista: {
+      terminalRemota: terminalRemotaHi.lista,
       saludDiscos: {
         nombre: 'डिस्क की सेहत',
         descripcion: 'हर डिस्क की स्थिति, उसकी घटनाएँ और निर्णय कैसे तय होता है।',
@@ -4295,6 +4298,98 @@ export const hiExtra: TextosParciales = {
     protegidas:
       'इन्हें कभी नहीं छुआ जाता: डेटा, बैकअप, प्रोजेक्ट्स, डेटाबेस या .env फ़ाइलें। लिंक का अनुसरण नहीं किया जाता और इस सूची के पथों के बाहर कुछ नहीं छुआ जाता।',
   },
+  temasUi: {
+    modo: 'थीम कैसे चुनी जाती है',
+    modoFijo: 'एक थीम चुनें',
+    modoSistema: 'सिस्टम के अनुसार',
+    modoSistemaAyuda:
+      'थीम आपके सिस्टम के लाइट या डार्क मोड के साथ बदलती है। लाइट मोड के लिए एक हल्की थीम और डार्क मोड के लिए एक गहरी थीम पर क्लिक करें।',
+    paraClaro: 'लाइट मोड',
+    paraOscuro: 'डार्क मोड',
+    buscar: 'थीम खोजें',
+    sinResultados: 'खोज से कोई थीम मेल नहीं खाती।',
+    grupos: { claro: 'हल्की', oscuro: 'गहरी', degradado: 'ग्रेडिएंट वाली' },
+    grupoDegradadoAyuda: 'पृष्ठभूमि में हल्का ग्रेडिएंट और ऊपर ठोस कार्ड, ताकि टेक्स्ट साफ़ दिखे।',
+    nombres: {
+      claro: 'WolfCore हल्की',
+      oscuro: 'WolfCore गहरी',
+      aurora: 'अरोरा',
+      atardecer: 'सूर्यास्त',
+      oceano: 'महासागर',
+      bosque: 'वन',
+      lavanda: 'लैवेंडर',
+      medianoche: 'मध्यरात्रि',
+    },
+    elegir: (nombre: string) => `${nombre} थीम का उपयोग करें`,
+    activo: 'उपयोग में',
+    origen: (nombre: string, licencia: string) => `${nombre} पैलेट · ${licencia}`,
+    propio: 'WolfCore थीम',
+    acentoDelTema: 'थीम से',
+    cristalSoloWolfcore: 'केवल WolfCore हल्की और गहरी थीम में उपलब्ध।',
+    masTemas: 'और थीम…',
+  },
+  grabacionExtra: {
+    resolucion: 'आउटपुट रिज़ॉल्यूशन',
+    resoluciones: {
+      original: 'मूल',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'नीचे दाएँ',
+      'inf-izq': 'नीचे बाएँ',
+      'sup-der': 'ऊपर दाएँ',
+      'sup-izq': 'ऊपर बाएँ',
+    },
+    tamanos: { pequena: 'छोटा', mediana: 'मध्यम', grande: 'बड़ा' },
+    agrandar: 'स्रोत छोटा हो तो बड़ा करें',
+    agrandarAyuda:
+      'इसके बिना, चुने गए रिज़ॉल्यूशन से छोटा स्रोत अपने ही आकार में रिकॉर्ड होता है (बड़ा करने से विवरण नहीं बढ़ता)।',
+    estimacionSinOrigen: 'प्रति मिनट अनुमानित आकार देखने के लिए चुनें कि क्या रिकॉर्ड करना है।',
+    formato: 'फ़ॉर्मेट',
+    mp4NoDisponible: 'इस कंप्यूटर पर MP4 उपलब्ध नहीं है: WebM में रिकॉर्ड होगा।',
+    formatoAyuda:
+      'WebM (VP9 और Opus) हमेशा काम करता है। MP4 (H.264 और AAC) ऐप खुद एन्कोड करता है, किसी बाहरी प्रोग्राम के बिना, और लगभग हर प्लेयर में चलता है।',
+    camara: 'वेबकैम ओवरले',
+    camaraAyuda:
+      'डिफ़ॉल्ट कैमरा इस्तेमाल होता है; सिस्टम अनुमति माँग सकता है। यह सिर्फ़ रिकॉर्डिंग के दौरान चालू रहता है।',
+    camaraEsquina: 'कैमरे का कोना',
+    camaraTamano: 'कैमरे का आकार',
+    soloWindows: 'सिर्फ़ Windows',
+    windowsMac: 'Windows और macOS',
+    clicsNota:
+      'क्लिक हाइलाइट करना और कुंजियाँ दिखाना उपलब्ध नहीं है: ऐप के बाहर सिस्टम अलग प्रोग्राम के बिना उन्हें भरोसेमंद तरीके से पढ़ने नहीं देता।',
+    formatoNota:
+      'WebM में सहेजा जाता है, या आपका कंप्यूटर समर्थन करे तो MP4 में। पूर्वावलोकन में आप शुरुआत और अंत काट सकते हैं और छोटा GIF निर्यात कर सकते हैं। सब कुछ इसी कंप्यूटर पर होता है: कुछ भी अपलोड नहीं होता।',
+    alternativaNota: 'चाहें तो आपके सिस्टम का अपना रिकॉर्डर भी है:',
+    editar: 'काटें और निर्यात करें',
+    inicio: 'शुरुआत (से.)',
+    fin: 'अंत (से.)',
+    marcarInicio: 'यहाँ से शुरू',
+    marcarFin: 'यहाँ तक',
+    rangoInvalido: 'अंत से पहले की शुरुआत चुनें, दोनों में कम से कम आधे सेकंड का अंतर हो।',
+    recortar: 'काटें',
+    recortarAyuda:
+      'चुना गया हिस्सा फिर से रिकॉर्ड होता है (उतना ही समय लगता है) और बिना सहेजी रिकॉर्डिंग की जगह लेता है।',
+    recortada: 'हो गया: रिकॉर्डिंग काट दी गई।',
+    cancelar: 'रद्द करें',
+    gif: 'GIF',
+    gifFps: 'फ़्रेम प्रति सेकंड',
+    gifAncho: 'चौड़ाई',
+    gifExportar: 'GIF निर्यात करें…',
+    gifGuardado: 'GIF यहाँ सहेजा गया:',
+    errorEdicion: 'पूरा नहीं हो सका। छोटा हिस्सा आज़माएँ।',
+    vistaFormatoNota: 'WebM ब्राउज़र और VLC में खुलता है; MP4 लगभग हर प्लेयर में।',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `आउटपुट ${ancho}×${alto}, ${fps} fps: लगभग ${tamano} प्रति मिनट।`,
+    recortando: (pct: number) => `काटा जा रहा है… ${pct}%`,
+    gifAyuda: (max: number) => `चुने गए हिस्से से, अधिकतम ${max} से. और बिना आवाज़।`,
+    gifProgreso: (n: number, total: number) => `फ़्रेम ${n} / ${total}…`,
+    gifRecortado: (max: number) => `हिस्सा ${max} से. से लंबा है: GIF सिर्फ़ पहले ${max} से. लेता है।`,
+  },
   preferencias: {
     efectoCristal: 'काँच प्रभाव',
     efectoCristalAyuda:
@@ -5130,7 +5225,6 @@ export const hiExtra: TextosParciales = {
     discoAyuda: 'हटाई जा सकने वाली अस्थायी फ़ाइलें और कैश खोजता है और कुछ भी हटाने से पहले सूची दिखाता है',
     atras: 'पीछे (Alt+←)',
     adelante: 'आगे (Alt+→)',
-    ayuda: 'इस स्क्रीन की सहायता (F1)',
     volverA: (pantalla: string) => `${pantalla} पर वापस जाएँ`,
   },
   ayuda: {
@@ -5910,4 +6004,5 @@ export const hiExtra: TextosParciales = {
     ayudaRotas:
       'WolfCore Dev ब्लॉक के चिह्न अधूरे या दोहराए गए हैं: नियम जोड़ने या हटाने से पहले उन्हें एडिटर में ठीक करें।',
   },
+  terminalRemota: terminalRemotaHi.ui,
 };

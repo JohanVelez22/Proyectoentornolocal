@@ -1,5 +1,6 @@
 /** English UI texts. Same keys and same function signatures as es.ts (a test checks it). */
 import type { Textos } from './es';
+import { terminalRemotaEn } from './terminalRemota/en';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
@@ -103,6 +104,7 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      ...terminalRemotaEn.codigos,
       'sitios.servidor_web_invalido': 'Choose Nginx or Apache.',
       'sitios.servidor_web_tipo':
         "This kind of project can't be served by Apache: only PHP and static sites.",
@@ -5613,6 +5615,7 @@ export const en: Textos = {
       hayBloque: 'This profile already has the WolfCore Dev block.',
     },
     lista: {
+      terminalRemota: terminalRemotaEn.lista,
       saludDiscos: {
         nombre: 'Disk health',
         descripcion: 'Status of each disk, its events and how the verdict is decided.',
@@ -5718,7 +5721,8 @@ export const en: Textos = {
       },
       imagenes: {
         nombre: 'Images',
-        descripcion: 'Convert (ICO, PNG), compress, resize, vectorize to SVG and enhance with AI.',
+        descripcion:
+          'Convert between formats (PNG, JPEG, WebP, GIF, BMP, ICO…), compress, resize, vectorize to SVG and enhance with AI.',
       },
       comprimir: {
         nombre: 'ZIP and PDF',
@@ -7267,7 +7271,39 @@ export const en: Textos = {
       original: 'Original',
       accion: 'What to do',
       aIco: 'Convert to ICO',
-      aPng: 'Convert to PNG',
+      convertir: {
+        accion: 'Convert format',
+        ayuda:
+          'Change the format of one or more images (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO or SVG). A copy with the new extension is created; the original is not touched and nothing leaves this computer.',
+        formato: 'Output format',
+        sinPerdida: 'Lossless (larger, identical to the original)',
+        bmp32: '32-bit BMP (keeps transparency)',
+        fondo: 'Background for transparent areas',
+        ladoSvg: 'SVG size when rasterizing (longest side, px)',
+        destino: 'Save',
+        junto: 'Next to the original',
+        otraCarpeta: 'In another folder…',
+        nombre: (nombre: string) => `Copy name: ${nombre} (if it already exists, “(1)” is added).`,
+        boton: 'Convert',
+        convirtiendo: 'Converting…',
+        archivo: 'File created',
+        notas: 'Notes',
+        avisos: {
+          vectorial: 'The SVG becomes a pixel image of the chosen size.',
+          animacion: 'Only the first frame of an animated GIF is converted.',
+          transparencia:
+            'This format has no transparency: transparent areas are filled with the background color.',
+          calidad: 'Lossy compression: lower quality means a smaller file and less detail.',
+          paleta: 'GIF supports at most 256 colors and all-or-nothing transparency.',
+        },
+        avisosCortos: {
+          vectorial: 'rasterized',
+          animacion: 'first frame only',
+          transparencia: 'transparency on background',
+          calidad: 'lossy',
+          paleta: '256 colors',
+        },
+      },
       comprimir: 'Compress',
       tamanos: 'ICO sizes',
       formato: 'Format',
@@ -7281,7 +7317,6 @@ export const en: Textos = {
       sinMejora: 'The result is not smaller than the original: try another quality or format.',
       errorAbrir: 'The image could not be opened on this computer.',
       errorProcesar: 'The image could not be processed.',
-      sufijoConvertida: '-converted',
       sufijoComprimida: '-compressed',
       nombreCaptura: 'screenshot',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
@@ -9083,12 +9118,105 @@ export const en: Textos = {
       'Finds temporary files and caches that can be deleted and shows you the list before deleting anything',
     atras: 'Back (Alt+←)',
     adelante: 'Forward (Alt+→)',
-    ayuda: 'Help for this screen (F1)',
     volverA: (pantalla: string) => `Back to ${pantalla}`,
     paleta: 'Search or run a command',
     atajoPaleta: 'Ctrl+K',
     tema: 'Change theme',
     idioma: 'Change language',
+  },
+  temasUi: {
+    modo: 'How the theme is chosen',
+    modoFijo: 'Pick a theme',
+    modoSistema: 'Follow the system',
+    modoSistemaAyuda:
+      'The theme changes with your system’s light or dark mode. Click a light theme for light mode and a dark theme for dark mode.',
+    paraClaro: 'Light mode',
+    paraOscuro: 'Dark mode',
+    buscar: 'Search themes',
+    sinResultados: 'No theme matches the search.',
+    grupos: { claro: 'Light', oscuro: 'Dark', degradado: 'Gradient' },
+    grupoDegradadoAyuda:
+      'A soft gradient in the background with solid cards on top, so text stays crisp.',
+    nombres: {
+      claro: 'WolfCore Light',
+      oscuro: 'WolfCore Dark',
+      aurora: 'Aurora',
+      atardecer: 'Sunset',
+      oceano: 'Ocean',
+      bosque: 'Forest',
+      lavanda: 'Lavender',
+      medianoche: 'Midnight',
+    },
+    elegir: (nombre: string) => `Use the ${nombre} theme`,
+    activo: 'In use',
+    origen: (nombre: string, licencia: string) => `${nombre} palette · ${licencia}`,
+    propio: 'WolfCore theme',
+    acentoDelTema: 'From the theme',
+    cristalSoloWolfcore: 'Only available in the WolfCore Light and Dark themes.',
+    masTemas: 'More themes…',
+  },
+  grabacionExtra: {
+    resolucion: 'Output resolution',
+    resoluciones: {
+      original: 'Original',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'Bottom right',
+      'inf-izq': 'Bottom left',
+      'sup-der': 'Top right',
+      'sup-izq': 'Top left',
+    },
+    tamanos: { pequena: 'Small', mediana: 'Medium', grande: 'Large' },
+    agrandar: 'Upscale if the source is smaller',
+    agrandarAyuda:
+      'Without this, a source smaller than the chosen resolution is recorded at its own size (upscaling adds no detail).',
+    estimacionSinOrigen: 'Choose what to record to see the estimated size per minute.',
+    formato: 'Format',
+    mp4NoDisponible: 'MP4 isn’t available on this computer: recording in WebM.',
+    formatoAyuda:
+      'WebM (VP9 with Opus) always works. MP4 (H.264 with AAC) is encoded by the app itself, with no external programs, and plays in almost any player.',
+    camara: 'Webcam overlay',
+    camaraAyuda:
+      'Uses the default camera; the system may ask for permission. It is only on while recording.',
+    camaraEsquina: 'Camera corner',
+    camaraTamano: 'Camera size',
+    soloWindows: 'Windows only',
+    windowsMac: 'Windows and macOS',
+    clicsNota:
+      'Highlighting clicks and showing keystrokes isn’t available: outside the app the system doesn’t let them be read reliably without a separate program.',
+    formatoNota:
+      'Saved as WebM or, if your computer supports it, MP4. In the preview you can trim the start and end and export a short GIF. Everything happens on this computer: nothing is uploaded.',
+    alternativaNota: 'If you prefer, your system also has its own recorder:',
+    editar: 'Trim and export',
+    inicio: 'Start (s)',
+    fin: 'End (s)',
+    marcarInicio: 'Start here',
+    marcarFin: 'End here',
+    rangoInvalido: 'Choose a start before the end, at least half a second apart.',
+    recortar: 'Trim',
+    recortarAyuda:
+      'The chosen part is recorded again (it takes as long as it lasts) and replaces the unsaved recording.',
+    recortada: 'Done: the recording was trimmed.',
+    cancelar: 'Cancel',
+    gif: 'GIF',
+    gifFps: 'Frames per second',
+    gifAncho: 'Width',
+    gifExportar: 'Export GIF…',
+    gifGuardado: 'GIF saved to',
+    errorEdicion: 'Couldn’t finish. Try a shorter part.',
+    vistaFormatoNota: 'WebM opens in browsers and VLC; MP4 in almost any player.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `Output: ${ancho}×${alto} at ${fps} fps, about ${tamano} per minute.`,
+    recortando: (pct: number) => `Trimming… ${pct}%`,
+    gifAyuda: (max: number) => `From the chosen part, at most ${max} s, without sound.`,
+    gifProgreso: (n: number, total: number) => `Frame ${n} of ${total}…`,
+    gifRecortado: (max: number) =>
+      `The part is longer than ${max} s: the GIF uses only the first ${max} s.`,
   },
   preferencias: {
     efectoCristal: 'Glass effect',
@@ -11256,4 +11384,5 @@ export const en: Textos = {
     ayudaRotas:
       'The markers of the WolfCore Dev block are incomplete or repeated: fix them in the editor before adding or removing rules.',
   },
+  terminalRemota: terminalRemotaEn.ui,
 };

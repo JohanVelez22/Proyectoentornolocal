@@ -21,6 +21,12 @@ type Tipo = keyof typeof ESCALA;
 
 /** Archivos ya migrados a los tokens (ruta desde `src/renderer`): cero valores fuera de escala. */
 const MIGRADOS: string[] = [
+  // Terminal remota (SSH y Telnet, ronda usuario): nace con los tokens.
+  'componentes/herramientas/TerminalRemota.vue',
+  'componentes/herramientas/terminalRemota/PanelConexion.vue',
+  'componentes/herramientas/terminalRemota/VistaSesion.vue',
+  'componentes/herramientas/terminalRemota/ReproductorCast.vue',
+  'componentes/herramientas/terminalRemota/DialogoSubirAsciinema.vue',
   'componentes/TarjetaAgente.vue',
   'componentes/TarjetaCaptador.vue',
   'componentes/TarjetaHerramienta.vue',
@@ -66,6 +72,7 @@ const MIGRADOS: string[] = [
   'componentes/IndiceAjustes.vue',
   'componentes/SelectorIdioma.vue',
   'componentes/SeccionApariencia.vue',
+  'componentes/GaleriaTemas.vue',
   'componentes/SeccionAvisos.vue',
   'componentes/SeccionTelegram.vue',
   'componentes/SeccionCli.vue',

@@ -16,6 +16,7 @@ import type { ResumenPeticionInspector } from './inspector/captura';
 import type { ProgresoUsoDisco } from './herramientas/usoDisco';
 import type { ProgresoDescompresion } from './herramientas/descomprimir';
 import type { ProgresoEscaneoRed, ProgresoVelocidad } from './miRed/servicio';
+import type { DatosTerminal, EstadoTerminal } from './terminalRemota/tipos';
 import type { ResumenDump } from './depuracion/receptor';
 import type { CierreConfirmacion, SolicitudConfirmacion } from './mcp/servidor';
 import type { MuestraSistema } from './monitor/metricas';
@@ -173,6 +174,10 @@ export type EventosNucleo = {
   'captura:imagen-ocr': { ancho: number; alto: number };
   /** Cambió el estado de la grabación de pantalla (fase, tiempo, tamaño o resultado; G2g). */
   'grabacion:estado': EstadoGrabacion;
+  /** Salida de una sesión de la terminal remota (texto UTF-8, en lotes). */
+  'terminal:datos': DatosTerminal;
+  /** Cambió la fase de una sesión de la terminal remota (huella, conectada, cerrada, error). */
+  'terminal:estado': EstadoTerminal;
 };
 
 export class Eventos<M extends Record<string, unknown>> {

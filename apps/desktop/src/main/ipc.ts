@@ -81,6 +81,7 @@ import type { ServicioCaptura } from './captura';
 import type { ServicioGrabacion } from './grabacion';
 import { manualEmbebido } from './manualLobo';
 import { SECRETOS_NO_DISPONIBLES, type AlmacenSecretos } from './secretos';
+import { MANEJADORES_TERMINAL_REMOTA } from './terminalRemotaIpc';
 import {
   CANAL_EVENTO,
   EVENTOS_IPC,
@@ -2772,6 +2773,14 @@ const TABLA: Record<RutaIpc, Manejador> = {
       textoLibre(sufijo, 1, 24, 'sufijo'),
       bytesAcotados(datos, LIMITES_IMAGEN.bytesSalida, 'imagen'),
     ),
+  // Convertir formato: el original y la carpeta salen de diálogos; el núcleo pone la extensión
+  // según el contenido y nunca pisa nada.
+  'herramientas.guardarImagenConvertida': (n, s, origen, carpeta, datos) =>
+    n.guardarImagenConvertida(
+      s.elegidas.exigir(origen, 'archivo'),
+      carpeta === null ? null : s.elegidas.exigir(carpeta, 'carpeta'),
+      bytesAcotados(datos, LIMITES_IMAGEN.bytesSalida, 'imagen'),
+    ),
   'herramientas.guardarSvg': (n, s, destino, svg) =>
     n.guardarSvg(s.elegidas.exigir(destino, 'archivo', 'guardar'), texto(svg, 'svg')),
   // Mejora con IA (IMG): el programa lo lanza el núcleo (ruta absoluta, argumentos fijos, tope de
@@ -3390,6 +3399,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
       textoAcotado(ruta, 1, 1000, 'ruta'),
       confirmado(confirmacion),
     ),
+  ...MANEJADORES_TERMINAL_REMOTA,
   'miRed.lectura': (n) => n.miRed.lectura(),
   'miRed.conexion': (n) => n.miRed.conexion(),
   'miRed.ipPublica': (n, _s, confirmacion) => n.miRed.ipPublica(confirmado(confirmacion)),

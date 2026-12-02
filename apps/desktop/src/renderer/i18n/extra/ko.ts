@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaKo } from '../terminalRemota/ko';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -46,6 +47,7 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      ...terminalRemotaKo.codigos,
       'contenedores.compose_proyecto_ajeno':
         '이 Compose 프로젝트와 이름이 같은 컨테이너가 다른 폴더에서 시작되어 있습니다. 프로젝트가 섞이지 않도록 아무것도 변경하지 않습니다.',
       'contenedores.compose_proveedor':
@@ -2629,6 +2631,7 @@ export const koExtra: TextosParciales = {
         '서버의 모든 사용자가 수정할 수 있습니다. 「기타 사용자」에게 쓰기 권한을 주지 마십시오.',
     },
     lista: {
+      terminalRemota: terminalRemotaKo.lista,
       saludDiscos: { nombre: '디스크 상태', descripcion: '각 디스크의 상태, 이벤트, 판정 기준.' },
       analizadorUrl: {
         nombre: 'URL 분석기',
@@ -4404,6 +4407,100 @@ export const koExtra: TextosParciales = {
     protegidas:
       '데이터, 백업, 프로젝트, 데이터베이스, .env 파일은 절대 건드리지 않습니다. 링크를 따라가지 않으며, 이 목록의 경로 밖은 건드리지 않습니다.',
   },
+  temasUi: {
+    modo: '테마 선택 방식',
+    modoFijo: '테마 고르기',
+    modoSistema: '시스템 따르기',
+    modoSistemaAyuda:
+      '시스템의 라이트 또는 다크 모드에 따라 테마가 바뀝니다. 라이트 모드에 쓸 밝은 테마와 다크 모드에 쓸 어두운 테마를 각각 클릭하세요.',
+    paraClaro: '라이트 모드',
+    paraOscuro: '다크 모드',
+    buscar: '테마 검색',
+    sinResultados: '검색과 일치하는 테마가 없습니다.',
+    grupos: { claro: '밝은 테마', oscuro: '어두운 테마', degradado: '그라데이션' },
+    grupoDegradadoAyuda:
+      '배경은 부드러운 그라데이션, 그 위는 불투명한 카드라 글자가 선명하게 보입니다.',
+    nombres: {
+      claro: 'WolfCore 라이트',
+      oscuro: 'WolfCore 다크',
+      aurora: '오로라',
+      atardecer: '노을',
+      oceano: '바다',
+      bosque: '숲',
+      lavanda: '라벤더',
+      medianoche: '자정',
+    },
+    elegir: (nombre: string) => `${nombre} 테마 사용`,
+    activo: '사용 중',
+    origen: (nombre: string, licencia: string) => `${nombre} 팔레트 · ${licencia}`,
+    propio: 'WolfCore 테마',
+    acentoDelTema: '테마 색',
+    cristalSoloWolfcore: 'WolfCore 라이트와 다크 테마에서만 쓸 수 있습니다.',
+    masTemas: '테마 더 보기…',
+  },
+  grabacionExtra: {
+    resolucion: '출력 해상도',
+    resoluciones: {
+      original: '원본',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': '오른쪽 아래',
+      'inf-izq': '왼쪽 아래',
+      'sup-der': '오른쪽 위',
+      'sup-izq': '왼쪽 위',
+    },
+    tamanos: { pequena: '작게', mediana: '보통', grande: '크게' },
+    agrandar: '원본이 작으면 확대',
+    agrandarAyuda:
+      '끄면 선택한 해상도보다 작은 원본은 원래 크기로 녹화됩니다(확대해도 디테일은 늘지 않습니다).',
+    estimacionSinOrigen: '녹화할 대상을 고르면 분당 예상 크기가 표시됩니다.',
+    formato: '형식',
+    mp4NoDisponible: '이 컴퓨터에서는 MP4를 쓸 수 없어 WebM으로 녹화합니다.',
+    formatoAyuda:
+      'WebM(VP9 + Opus)은 항상 쓸 수 있습니다. MP4(H.264 + AAC)는 앱이 직접 인코딩하므로 외부 프로그램이 필요 없고 거의 모든 플레이어에서 열립니다.',
+    camara: '웹캠 겹쳐 넣기',
+    camaraAyuda:
+      '기본 카메라를 사용하며 시스템이 권한을 물을 수 있습니다. 녹화하는 동안에만 켜집니다.',
+    camaraEsquina: '카메라 위치',
+    camaraTamano: '카메라 크기',
+    soloWindows: 'Windows 전용',
+    windowsMac: 'Windows 및 macOS',
+    clicsNota:
+      '클릭 강조와 키 표시는 쓸 수 없습니다. 앱 밖에서는 별도 프로그램 없이 시스템이 이를 안정적으로 읽게 해 주지 않습니다.',
+    formatoNota:
+      'WebM으로 저장하며, 컴퓨터가 지원하면 MP4로도 저장합니다. 미리 보기에서 시작과 끝을 자르고 짧은 GIF를 내보낼 수 있습니다. 모든 작업은 이 컴퓨터에서 이루어지며 아무것도 업로드하지 않습니다.',
+    alternativaNota: '원하면 시스템에 있는 기본 녹화 도구를 써도 됩니다:',
+    editar: '자르기와 내보내기',
+    inicio: '시작(초)',
+    fin: '끝(초)',
+    marcarInicio: '여기서 시작',
+    marcarFin: '여기서 끝',
+    rangoInvalido: '끝보다 앞선 시작을 고르세요. 둘 사이는 0.5초 이상이어야 합니다.',
+    recortar: '자르기',
+    recortarAyuda:
+      '선택한 구간을 다시 녹화하고(그 길이만큼 걸립니다) 저장하지 않은 녹화를 대신합니다.',
+    recortada: '완료: 녹화를 잘랐습니다.',
+    cancelar: '취소',
+    gif: 'GIF',
+    gifFps: '초당 프레임',
+    gifAncho: '너비',
+    gifExportar: 'GIF 내보내기…',
+    gifGuardado: 'GIF 저장 위치:',
+    errorEdicion: '완료하지 못했습니다. 더 짧은 구간으로 해 보세요.',
+    vistaFormatoNota: 'WebM은 브라우저와 VLC에서, MP4는 거의 모든 플레이어에서 열립니다.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `출력 ${ancho}×${alto}, ${fps} fps: 분당 약 ${tamano}.`,
+    recortando: (pct: number) => `자르는 중… ${pct}%`,
+    gifAyuda: (max: number) => `선택한 구간에서 최대 ${max}초, 소리 없이.`,
+    gifProgreso: (n: number, total: number) => `프레임 ${n}/${total}…`,
+    gifRecortado: (max: number) =>
+      `구간이 ${max}초보다 깁니다. GIF에는 처음 ${max}초만 들어갑니다.`,
+  },
   preferencias: {
     efectoCristal: '유리 효과',
     efectoCristalAyuda:
@@ -5254,7 +5351,6 @@ export const koExtra: TextosParciales = {
     discoAyuda: '삭제할 수 있는 임시 파일과 캐시를 찾아, 삭제하기 전에 목록을 보여 드립니다',
     atras: '뒤로 (Alt+←)',
     adelante: '앞으로 (Alt+→)',
-    ayuda: '이 화면 도움말 (F1)',
     volverA: (pantalla: string) => `${pantalla}(으)로 돌아가기`,
   },
   ayuda: {
@@ -6044,4 +6140,5 @@ export const koExtra: TextosParciales = {
     ayudaRotas:
       'WolfCore Dev 블록의 표시가 불완전하거나 중복되었습니다. 규칙을 추가하거나 제거하기 전에 편집기에서 고치세요.',
   },
+  terminalRemota: terminalRemotaKo.ui,
 };

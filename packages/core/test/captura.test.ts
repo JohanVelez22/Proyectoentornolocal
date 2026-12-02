@@ -131,12 +131,18 @@ describe('configuración de la grabación (G2g)', () => {
       maxMinutos: 60,
       maxMb: 2048,
       excluirWolf: true,
+      resolucion: 'original',
+      agrandar: false,
+      formato: 'webm',
+      camara: false,
+      camaraEsquina: 'inf-der',
+      camaraTamano: 'pequena',
     });
   });
 
   it('un valor raro cae al de fábrica campo a campo sin dañar el resto', () => {
     const c = GrabacionConfigSchema.parse({
-      fps: 24,
+      fps: 25,
       calidad: 'ultra',
       cuentaAtras: 'si',
       atajoDetener: 'S',

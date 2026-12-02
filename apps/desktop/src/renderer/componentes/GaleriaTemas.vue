@@ -1,0 +1,367 @@
+<script setup lang="ts">
+import { MoonOutline, SearchOutline, SunnyOutline } from '@vicons/ionicons5';
+import { IDS_TEMAS, temaEsOscuro, type IdTema } from '@pel/core';
+import { NIcon, NInput, NRadioButton, NRadioGroup, useNotification, useOsTheme } from 'naive-ui';
+import { computed, ref } from 'vue';
+import { mensajeDeError } from '../composables/useAccion';
+import { textos } from '../i18n';
+import { usePreferencias } from '../stores/preferencias';
+import { degradadoCss } from '../tema';
+import { resolverTema, type GrupoTema, type TemaResuelto } from '../temas';
+import { nombreTema } from '../utilidades/nombreTema';
+
+/**
+ * Galería de temas (Ajustes › Apariencia): tarjetas con una vista previa en miniatura (barra
+ * lateral, tarjeta con texto y botón) agrupadas en claros, oscuros y con degradado, con búsqueda.
+ * Con «Seguir al sistema» cada tarjeta se asigna al modo de su base (un tema claro al modo claro y
+ * uno oscuro al oscuro). El cambio se aplica al instante (App.vue) y se guarda en config.json.
+ */
+const t = textos.temasUi;
+const preferencias = usePreferencias();
+const notification = useNotification();
+const osTheme = useOsTheme();
+
+const modo = computed(() => (preferencias.tema === 'sistema' ? 'sistema' : 'fijo'));
+const activo = computed(() => preferencias.temaActivo(osTheme.value === 'dark'));
+const busqueda = ref('');
+
+const GRUPOS: GrupoTema[] = ['claro', 'oscuro', 'degradado'];
+
+interface Tarjeta {
+  id: IdTema;
+  nombre: string;
+  r: TemaResuelto;
+  fondo: string;
+}
+
+const tarjetas = computed<Tarjeta[]>(() =>
+  (IDS_TEMAS as readonly IdTema[]).map((id) => {
+    const r = resolverTema(id, preferencias.acento);
+    return { id, nombre: nombreTema(id), r, fondo: r.degradado ? degradadoCss(r) : r.pagina };
+  }),
+);
+
+const normalizar = (s: string): string =>
+  s
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+
+const grupos = computed(() => {
+  const q = normalizar(busqueda.value.trim());
+  return GRUPOS.map((g) => ({
+    id: g,
+    tarjetas: tarjetas.value.filter(
+      (c) =>
+        c.r.grupo === g &&
+        (q === '' ||
+          normalizar(`${c.nombre} ${c.r.origen?.nombre ?? ''} ${t.grupos[g]}`).includes(q)),
+    ),
+  })).filter((g) => g.tarjetas.length > 0);
+});
+
+const elegido = (id: IdTema): boolean =>
+  modo.value === 'fijo'
+    ? preferencias.tema === id
+    : preferencias.temaSistemaClaro === id || preferencias.temaSistemaOscuro === id;
+
+async function guardar(f: () => Promise<void>): Promise<void> {
+  try {
+    await f();
+  } catch (e) {
+    notification.error({
+      title: textos.preferencias.errorGuardar,
+      content: mensajeDeError(e),
+      duration: 6000,
+    });
+  }
+}
+
+function elegir(id: IdTema): void {
+  if (modo.value === 'fijo') void guardar(() => preferencias.cambiarTema(id));
+  else
+    void guardar(() => preferencias.cambiarTemaSistema(temaEsOscuro(id) ? 'oscuro' : 'claro', id));
+}
+
+function cambiarModo(m: 'fijo' | 'sistema'): void {
+  // Al dejar de seguir al sistema se queda el tema que se está viendo.
+  void guardar(() => preferencias.cambiarTema(m === 'sistema' ? 'sistema' : activo.value));
+}
+</script>
+
+<template>
+  <div class="galeria-temas" data-galeria-temas>
+    <div class="cabecera">
+      <NRadioGroup :value="modo" size="small" :aria-label="t.modo" @update:value="cambiarModo">
+        <NRadioButton value="fijo" data-modo-tema="fijo">{{ t.modoFijo }}</NRadioButton>
+        <NRadioButton value="sistema" data-modo-tema="sistema">{{ t.modoSistema }}</NRadioButton>
+      </NRadioGroup>
+      <NInput
+        v-model:value="busqueda"
+        size="small"
+        clearable
+        class="buscar"
+        :placeholder="t.buscar"
+        :aria-label="t.buscar"
+        data-buscar-tema
+      >
+        <template #prefix>
+          <NIcon><SearchOutline /></NIcon>
+        </template>
+      </NInput>
+    </div>
+    <p v-if="modo === 'sistema'" class="wc-ayuda sistema" data-ayuda-sistema>
+      {{ t.modoSistemaAyuda }}
+      <span class="asignados">
+        <span class="asignado">
+          <NIcon :size="14" aria-hidden="true"><SunnyOutline /></NIcon>
+          {{ t.paraClaro }}: <strong>{{ nombreTema(preferencias.temaSistemaClaro) }}</strong>
+        </span>
+        <span class="asignado">
+          <NIcon :size="14" aria-hidden="true"><MoonOutline /></NIcon>
+          {{ t.paraOscuro }}: <strong>{{ nombreTema(preferencias.temaSistemaOscuro) }}</strong>
+        </span>
+      </span>
+    </p>
+
+    <p v-if="grupos.length === 0" class="wc-ayuda vacio" data-sin-temas>{{ t.sinResultados }}</p>
+
+    <section
+      v-for="g in grupos"
+      :key="g.id"
+      class="grupo"
+      :aria-labelledby="`grupo-tema-${g.id}`"
+      :data-grupo-tema="g.id"
+    >
+      <h4 :id="`grupo-tema-${g.id}`" class="titulo-grupo">
+        {{ t.grupos[g.id] }}
+        <small v-if="g.id === 'degradado'" class="wc-ayuda">{{ t.grupoDegradadoAyuda }}</small>
+      </h4>
+      <div class="rejilla">
+        <button
+          v-for="c in g.tarjetas"
+          :key="c.id"
+          type="button"
+          class="tema"
+          :class="{ elegido: elegido(c.id), activo: activo === c.id }"
+          :aria-pressed="elegido(c.id)"
+          :aria-label="t.elegir(c.nombre)"
+          :data-tema-tarjeta="c.id"
+          @click="elegir(c.id)"
+        >
+          <span
+            class="muestra"
+            aria-hidden="true"
+            :style="{ background: c.fondo, borderColor: c.r.borde }"
+          >
+            <span class="m-lateral" :style="{ background: c.r.lateral }">
+              <i class="m-punto" :style="{ background: c.r.primario }" />
+              <i class="m-raya" :style="{ background: c.r.texto3 }" />
+              <i class="m-raya" :style="{ background: c.r.texto3 }" />
+            </span>
+            <span class="m-tarjeta" :style="{ background: c.r.tarjeta, borderColor: c.r.borde }">
+              <i class="m-linea" :style="{ background: c.r.texto }" />
+              <i class="m-linea corta" :style="{ background: c.r.texto3 }" />
+              <span class="m-pie">
+                <i class="m-estado" :style="{ background: c.r.estado.ok }" />
+                <i class="m-boton" :style="{ background: c.r.primario }" />
+              </span>
+            </span>
+          </span>
+          <span class="pie">
+            <span class="nombre">{{ c.nombre }}</span>
+            <small v-if="c.r.origen" class="origen">
+              {{ t.origen(c.r.origen.nombre, c.r.origen.licencia) }}
+            </small>
+            <small v-else class="origen">{{ t.propio }}</small>
+            <span v-if="modo === 'sistema' && elegido(c.id)" class="insignia">
+              <NIcon :size="12" aria-hidden="true">
+                <component :is="temaEsOscuro(c.id) ? MoonOutline : SunnyOutline" />
+              </NIcon>
+              {{ temaEsOscuro(c.id) ? t.paraOscuro : t.paraClaro }}
+            </span>
+            <span v-else-if="activo === c.id" class="insignia">{{ t.activo }}</span>
+          </span>
+        </button>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.galeria-temas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+  width: 100%;
+}
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-3);
+}
+.buscar {
+  flex: 0 1 260px;
+  min-width: 180px;
+}
+.sistema,
+.vacio {
+  margin: 0;
+}
+.asignados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-1) var(--wc-esp-4);
+  margin-top: var(--wc-esp-1);
+}
+.asignado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+  color: var(--wc-texto-principal);
+}
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+}
+.titulo-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--wc-esp-2);
+  margin: var(--wc-esp-2) 0 0;
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+  color: var(--wc-texto-principal);
+}
+.titulo-grupo .wc-ayuda {
+  display: inline;
+  font-weight: 400;
+}
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: var(--wc-esp-3);
+}
+.tema {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-tarjeta);
+  color: var(--wc-texto-principal);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--transicion) ease,
+    box-shadow var(--transicion) ease;
+}
+.tema:hover {
+  border-color: var(--acento);
+}
+.tema.elegido {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 1px var(--acento);
+}
+.muestra {
+  display: flex;
+  gap: var(--wc-esp-1);
+  height: 72px;
+  padding: var(--wc-esp-1);
+  border: 1px solid;
+  border-radius: var(--wc-radio-sm);
+  overflow: hidden;
+}
+.m-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  width: 30%;
+  padding: var(--wc-esp-1);
+  border-radius: var(--wc-radio-sm);
+}
+.m-punto {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--wc-radio-completo);
+}
+.m-raya {
+  height: 4px;
+  border-radius: var(--wc-radio-completo);
+  opacity: 0.7;
+}
+.m-tarjeta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  padding: var(--wc-esp-2);
+  border: 1px solid;
+  border-radius: var(--wc-radio-sm);
+}
+.m-linea {
+  height: 5px;
+  width: 80%;
+  border-radius: var(--wc-radio-completo);
+}
+.m-linea.corta {
+  width: 55%;
+}
+.m-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+}
+.m-estado {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--wc-radio-completo);
+}
+.m-boton {
+  width: 40%;
+  height: 10px;
+  border-radius: var(--wc-radio-sm);
+}
+/* Nombre, origen e insignia centrados bajo la vista previa. */
+.pie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+.nombre {
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+  line-height: var(--wc-interlineado-compacto);
+}
+.origen {
+  font-size: var(--wc-texto-xs);
+  color: var(--wc-texto-secundario);
+  line-height: var(--wc-interlineado-compacto);
+}
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+  margin-top: var(--wc-esp-1);
+  padding: 0 var(--wc-esp-2);
+  border-radius: var(--wc-radio-completo);
+  background: rgba(var(--acento-rgb), 0.12);
+  color: var(--wc-texto-principal);
+  font-size: var(--wc-texto-xs);
+  line-height: var(--wc-interlineado);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tema {
+    transition: none;
+  }
+}
+</style>

@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaJa } from '../terminalRemota/ja';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -47,6 +48,7 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      ...terminalRemotaJa.codigos,
       'contenedores.compose_proyecto_ajeno':
         'このComposeプロジェクトと同じ名前のコンテナーが、別のフォルダーから起動されています。プロジェクトが混ざらないよう、何も変更しません。',
       'contenedores.compose_proveedor':
@@ -2701,6 +2703,7 @@ export const jaExtra: TextosParciales = {
         'サーバーのどのユーザーでも変更できてしまいます。「その他」に書き込み権限を与えないでください。',
     },
     lista: {
+      terminalRemota: terminalRemotaJa.lista,
       saludDiscos: {
         nombre: 'ディスクの状態',
         descripcion: '各ディスクの状態、イベント、判定の仕組み。',
@@ -4527,6 +4530,95 @@ export const jaExtra: TextosParciales = {
     protegidas:
       'データ、バックアップ、プロジェクト、データベース、.env ファイルには一切触れません。リンクは辿らず、この一覧のパス以外にも触れません。',
   },
+  temasUi: {
+    modo: 'テーマの選び方',
+    modoFijo: 'テーマを選ぶ',
+    modoSistema: 'システムに合わせる',
+    modoSistemaAyuda:
+      'システムのライト／ダークモードに合わせてテーマが切り替わります。ライトモード用にライトのテーマを、ダークモード用にダークのテーマをクリックしてください。',
+    paraClaro: 'ライトモード',
+    paraOscuro: 'ダークモード',
+    buscar: 'テーマを検索',
+    sinResultados: '検索に一致するテーマはありません。',
+    grupos: { claro: 'ライト', oscuro: 'ダーク', degradado: 'グラデーション' },
+    grupoDegradadoAyuda:
+      '背景はやわらかなグラデーション、その上は不透明なカードなので文字はくっきり読めます。',
+    nombres: {
+      claro: 'WolfCore ライト',
+      oscuro: 'WolfCore ダーク',
+      aurora: 'オーロラ',
+      atardecer: '夕焼け',
+      oceano: '海',
+      bosque: '森',
+      lavanda: 'ラベンダー',
+      medianoche: '真夜中',
+    },
+    elegir: (nombre: string) => `テーマ ${nombre} を使う`,
+    activo: '使用中',
+    origen: (nombre: string, licencia: string) => `${nombre} パレット · ${licencia}`,
+    propio: 'WolfCore のテーマ',
+    acentoDelTema: 'テーマの色',
+    cristalSoloWolfcore: 'WolfCore のライトとダークのテーマでのみ使えます。',
+    masTemas: 'その他のテーマ…',
+  },
+  grabacionExtra: {
+    resolucion: '出力解像度',
+    resoluciones: {
+      original: '元のまま',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: { 'inf-der': '右下', 'inf-izq': '左下', 'sup-der': '右上', 'sup-izq': '左上' },
+    tamanos: { pequena: '小', mediana: '中', grande: '大' },
+    agrandar: '元が小さいときは拡大する',
+    agrandarAyuda:
+      'オフの場合、選んだ解像度より小さい元はそのサイズで録画されます（拡大しても細部は増えません）。',
+    estimacionSinOrigen: '録画する対象を選ぶと、1 分あたりの推定サイズが表示されます。',
+    formato: '形式',
+    mp4NoDisponible: 'このコンピューターでは MP4 を使えません：WebM で録画します。',
+    formatoAyuda:
+      'WebM（VP9 と Opus）は常に使えます。MP4（H.264 と AAC）はアプリ自身がエンコードし、外部プログラムは不要で、ほぼすべてのプレーヤーで再生できます。',
+    camara: 'Web カメラを重ねる',
+    camaraAyuda:
+      '既定のカメラを使います。システムが許可を求めることがあります。録画中だけオンになります。',
+    camaraEsquina: 'カメラの位置',
+    camaraTamano: 'カメラの大きさ',
+    soloWindows: 'Windows のみ',
+    windowsMac: 'Windows と macOS',
+    clicsNota:
+      'クリックの強調表示とキー表示は使えません：アプリの外では、別のプログラムなしにシステムがそれらを確実に読み取らせないためです。',
+    formatoNota:
+      'WebM で保存します。対応していれば MP4 でも保存できます。プレビューで先頭と末尾をカットし、短い GIF を書き出せます。すべてこのコンピューターで行われ、何もアップロードされません。',
+    alternativaNota: 'お好みで、システムにも独自の録画機能があります：',
+    editar: 'カットと書き出し',
+    inicio: '開始（秒）',
+    fin: '終了（秒）',
+    marcarInicio: 'ここを開始に',
+    marcarFin: 'ここを終了に',
+    rangoInvalido: '終了より前の開始を、0.5 秒以上の間隔で選んでください。',
+    recortar: 'カット',
+    recortarAyuda:
+      '選んだ区間を録画し直し（その長さだけ時間がかかります）、保存していない録画と置き換えます。',
+    recortada: '完了：録画をカットしました。',
+    cancelar: 'キャンセル',
+    gif: 'GIF',
+    gifFps: 'フレーム／秒',
+    gifAncho: '幅',
+    gifExportar: 'GIF を書き出す…',
+    gifGuardado: 'GIF の保存先：',
+    errorEdicion: '完了できませんでした。短い区間で試してください。',
+    vistaFormatoNota: 'WebM はブラウザーと VLC で、MP4 はほぼすべてのプレーヤーで開けます。',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `出力 ${ancho}×${alto}、${fps} fps：1 分あたり約 ${tamano}。`,
+    recortando: (pct: number) => `カット中… ${pct}%`,
+    gifAyuda: (max: number) => `選んだ区間から最大 ${max} 秒、音声なし。`,
+    gifProgreso: (n: number, total: number) => `フレーム ${n} / ${total}…`,
+    gifRecortado: (max: number) =>
+      `区間が ${max} 秒を超えています：GIF は最初の ${max} 秒だけを使います。`,
+  },
   preferencias: {
     efectoCristal: 'ガラス効果',
     efectoCristalAyuda:
@@ -5398,7 +5490,6 @@ export const jaExtra: TextosParciales = {
     discoAyuda: '削除できる一時ファイルとキャッシュを探し、削除する前に一覧を表示します',
     atras: '戻る (Alt+←)',
     adelante: '進む (Alt+→)',
-    ayuda: 'この画面のヘルプ (F1)',
     volverA: (pantalla: string) => `${pantalla}に戻る`,
   },
   ayuda: {
@@ -6202,4 +6293,5 @@ export const jaExtra: TextosParciales = {
     ayudaRotas:
       'WolfCore Dev ブロックのマーカーが不完全か重複しています。ルールを追加・削除する前にエディターで修正してください。',
   },
+  terminalRemota: terminalRemotaJa.ui,
 };

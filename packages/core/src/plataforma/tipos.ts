@@ -745,6 +745,11 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
    */
   carpetasNube?(): Promise<CarpetaNubeDetectada[]>;
   /**
+   * Salida de `reg query` de las sesiones guardadas de PuTTY (terminal remota). Solo lectura;
+   * '' si no hay o no aplica en este sistema.
+   */
+  sesionesPutty?(): Promise<string>;
+  /**
    * Detector de archivos «solo en la nube» (marcadores de OneDrive a petición): solo lee
    * atributos, nunca descarga. null si no se puede saber en este sistema.
    */

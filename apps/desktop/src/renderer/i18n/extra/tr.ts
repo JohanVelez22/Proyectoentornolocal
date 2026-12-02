@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaTr } from '../terminalRemota/tr';
 
 const plural = (n: number, tekil: string, cogul: string): string =>
   `${n} ${n === 1 ? tekil : cogul}`;
@@ -50,6 +51,7 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      ...terminalRemotaTr.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Bu Compose projesinin adını taşıyan kapsayıcılar zaten başka bir klasörden başlatılmış. Projeler karışmasın diye hiçbir şeye dokunulmaz.',
       'contenedores.compose_proveedor':
@@ -2665,6 +2667,7 @@ export const trExtra: TextosParciales = {
         'Sunucudaki herhangi bir kullanıcı bunu değiştirebilir: «diğerleri» için yazma izni vermekten kaçının.',
     },
     lista: {
+      terminalRemota: terminalRemotaTr.lista,
       saludDiscos: {
         nombre: 'Disk sağlığı',
         descripcion: 'Her diskin durumu, olayları ve kararın nasıl verildiği.',
@@ -4480,6 +4483,100 @@ export const trExtra: TextosParciales = {
     protegidas:
       'Asla dokunulmaz: veriler, yedekler, projeler, veritabanları veya .env dosyaları. Bağlantılar izlenmez ve bu listedeki yolların dışındaki hiçbir şeye dokunulmaz.',
   },
+  temasUi: {
+    modo: 'Tema nasıl seçilir',
+    modoFijo: 'Bir tema seç',
+    modoSistema: 'Sistemi izle',
+    modoSistemaAyuda:
+      'Tema, sisteminizin açık veya koyu moduyla birlikte değişir. Açık mod için açık bir temaya, koyu mod için koyu bir temaya tıklayın.',
+    paraClaro: 'Açık mod',
+    paraOscuro: 'Koyu mod',
+    buscar: 'Tema ara',
+    sinResultados: 'Aramayla eşleşen tema yok.',
+    grupos: { claro: 'Açık', oscuro: 'Koyu', degradado: 'Geçişli' },
+    grupoDegradadoAyuda:
+      'Arka planda yumuşak bir renk geçişi, üstünde opak kartlar; metin net kalır.',
+    nombres: {
+      claro: 'WolfCore Açık',
+      oscuro: 'WolfCore Koyu',
+      aurora: 'Kutup ışığı',
+      atardecer: 'Gün batımı',
+      oceano: 'Okyanus',
+      bosque: 'Orman',
+      lavanda: 'Lavanta',
+      medianoche: 'Gece yarısı',
+    },
+    elegir: (nombre: string) => `${nombre} temasını kullan`,
+    activo: 'Kullanımda',
+    origen: (nombre: string, licencia: string) => `${nombre} paleti · ${licencia}`,
+    propio: 'WolfCore teması',
+    acentoDelTema: 'Temadan',
+    cristalSoloWolfcore: 'Yalnızca WolfCore Açık ve Koyu temalarında kullanılabilir.',
+    masTemas: 'Daha fazla tema…',
+  },
+  grabacionExtra: {
+    resolucion: 'Çıkış çözünürlüğü',
+    resoluciones: {
+      original: 'Özgün',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'Sağ alt',
+      'inf-izq': 'Sol alt',
+      'sup-der': 'Sağ üst',
+      'sup-izq': 'Sol üst',
+    },
+    tamanos: { pequena: 'Küçük', mediana: 'Orta', grande: 'Büyük' },
+    agrandar: 'Kaynak küçükse büyüt',
+    agrandarAyuda:
+      'Bu kapalıyken seçilen çözünürlükten küçük bir kaynak kendi boyutunda kaydedilir (büyütmek ayrıntı eklemez).',
+    estimacionSinOrigen: 'Dakikadaki tahmini boyutu görmek için neyi kaydedeceğinizi seçin.',
+    formato: 'Biçim',
+    mp4NoDisponible: 'MP4 bu bilgisayarda kullanılamıyor: WebM olarak kaydedilir.',
+    formatoAyuda:
+      'WebM (VP9 ve Opus) her zaman çalışır. MP4’ü (H.264 ve AAC) uygulamanın kendisi, harici program olmadan kodlar; neredeyse her oynatıcıda açılır.',
+    camara: 'Web kamerası katmanı',
+    camaraAyuda:
+      'Varsayılan kamerayı kullanır; sistem izin isteyebilir. Yalnızca kayıt sırasında açıktır.',
+    camaraEsquina: 'Kamera köşesi',
+    camaraTamano: 'Kamera boyutu',
+    soloWindows: 'Yalnızca Windows',
+    windowsMac: 'Windows ve macOS',
+    clicsNota:
+      'Tıklamaları vurgulama ve tuşları gösterme kullanılamıyor: uygulamanın dışında sistem bunların ayrı bir program olmadan güvenilir biçimde okunmasına izin vermiyor.',
+    formatoNota:
+      'WebM olarak ya da bilgisayarınız destekliyorsa MP4 olarak kaydedilir. Önizlemede başı ve sonu kırpabilir, kısa bir GIF dışa aktarabilirsiniz. Her şey bu bilgisayarda olur: hiçbir şey yüklenmez.',
+    alternativaNota: 'İsterseniz sisteminizin kendi kaydedicisi de var:',
+    editar: 'Kırp ve dışa aktar',
+    inicio: 'Başlangıç (sn)',
+    fin: 'Bitiş (sn)',
+    marcarInicio: 'Başlangıç burası',
+    marcarFin: 'Bitiş burası',
+    rangoInvalido: 'Bitişten önce, arada en az yarım saniye olan bir başlangıç seçin.',
+    recortar: 'Kırp',
+    recortarAyuda:
+      'Seçilen bölüm yeniden kaydedilir (süresi kadar sürer) ve kaydedilmemiş kaydın yerini alır.',
+    recortada: 'Tamam: kayıt kırpıldı.',
+    cancelar: 'İptal',
+    gif: 'GIF',
+    gifFps: 'Saniyedeki kare',
+    gifAncho: 'Genişlik',
+    gifExportar: 'GIF olarak dışa aktar…',
+    gifGuardado: 'GIF şuraya kaydedildi:',
+    errorEdicion: 'Tamamlanamadı. Daha kısa bir bölüm deneyin.',
+    vistaFormatoNota: 'WebM tarayıcılarda ve VLC’de, MP4 neredeyse her oynatıcıda açılır.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `Çıkış ${ancho}×${alto}, ${fps} fps: dakikada yaklaşık ${tamano}.`,
+    recortando: (pct: number) => `Kırpılıyor… %${pct}`,
+    gifAyuda: (max: number) => `Seçilen bölümden, en fazla ${max} sn ve sessiz.`,
+    gifProgreso: (n: number, total: number) => `Kare ${n} / ${total}…`,
+    gifRecortado: (max: number) =>
+      `Bölüm ${max} sn’den uzun: GIF yalnızca ilk ${max} sn’yi kullanır.`,
+  },
   preferencias: {
     efectoCristal: 'Cam efekti',
     efectoCristalAyuda:
@@ -5340,7 +5437,6 @@ export const trExtra: TextosParciales = {
       'Silinebilecek geçici dosyaları ve önbellekleri bulur, hiçbir şey silmeden önce listeyi gösterir',
     atras: 'Geri (Alt+←)',
     adelante: 'İleri (Alt+→)',
-    ayuda: 'Bu ekranla ilgili yardım (F1)',
     volverA: (pantalla: string) => `${pantalla} sayfasına dön`,
   },
   ayuda: {
@@ -6139,4 +6235,5 @@ export const trExtra: TextosParciales = {
     ayudaRotas:
       'WolfCore Dev bloğunun işaretleri eksik veya yinelenmiş: kural eklemeden ya da kaldırmadan önce düzenleyicide düzeltin.',
   },
+  terminalRemota: terminalRemotaTr.ui,
 };

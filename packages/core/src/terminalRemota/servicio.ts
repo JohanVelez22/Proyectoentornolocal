@@ -1,0 +1,639 @@
+/**
+ * Terminal remota (Herramientas → Red): sesiones SSH y Telnet en el proceso principal, con un id
+ * opaco por sesión. El renderer solo manda teclas y tamaños y recibe texto por eventos.
+ *
+ * Reglas: la huella de un servidor SSH se verifica siempre (TOFU con confirmación de la persona; si
+ * cambia, se bloquea); los secretos no se guardan aquí ni salen en errores o eventos; hay topes de
+ * sesiones, de escritura y de grabación; al cerrar la app se cierran todas las sesiones.
+ */
+import { randomBytes } from 'node:crypto';
+import { readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { TextDecoder } from 'node:util';
+import { ErrorWolf, datosPermitidos } from '../errores';
+import { abrirNuevo } from '../herramientas/salidaNueva';
+import type { Config } from '../tipos';
+import { GrabadorCast, leerCast, revisarCast } from './asciicast';
+import { subirAsciinema, servidorAsciinemaValido } from './asciinema';
+import { HuellasConocidas } from './huellas';
+import { sesionesDePutty } from './putty';
+import { comprobarClavePrivada, conectarSsh, errorDeConexion, type AuthSsh } from './ssh';
+import { conectarTelnet } from './telnet';
+import {
+  HostGuardadoSchema,
+  ID_HOST,
+  ID_SESION,
+  LIMITES_TERMINAL,
+  normalizarHost,
+  puertoValido,
+  USUARIO_SSH,
+  VISIBILIDADES_ASCIINEMA,
+  type AgenteSsh,
+  type CastLeido,
+  type DatosTerminal,
+  type EstadoTerminal,
+  type FaseTerminal,
+  type HostGuardado,
+  type HuellaConocida,
+  type HuellaServidor,
+  type OpcionesConexionTerminal,
+  type ProtocoloTerminal,
+  type ResultadoSubidaAsciinema,
+  type ResumenGrabacion,
+  type RevisionCast,
+  type SecretosConexion,
+  type SesionPutty,
+  type VisibilidadAsciinema,
+} from './tipos';
+
+export interface DepsTerminalRemota {
+  /** Ruta del known_hosts propio (`etc/ssh-huellas.json`). */
+  rutaHuellas: string;
+  leerConfig(): Promise<Config>;
+  modificarConfig(fn: (c: Config) => void): Promise<void>;
+  alDatos(d: DatosTerminal): void;
+  alEstado(e: EstadoTerminal): void;
+  /** Ruta del agente SSH del sistema (capa de plataforma); null si no hay. */
+  agenteSsh(tipo: AgenteSsh): string | null;
+  /** Salida de `reg query` de las sesiones de PuTTY (capa de plataforma); '' si no hay. */
+  sesionesPutty?(): Promise<string>;
+  /** Solo pruebas. */
+  fetch?: typeof fetch;
+  reloj?: () => number;
+  plazoConexionMs?: number;
+  plazoHuellaMs?: number;
+}
+
+interface Conexion {
+  escribir(texto: string): void;
+  redimensionar(columnas: number, filas: number): void;
+  cerrar(): void;
+}
+
+interface Sesion {
+  id: string;
+  protocolo: ProtocoloTerminal;
+  host: string;
+  puerto: number;
+  titulo: string;
+  fase: FaseTerminal;
+  columnas: number;
+  filas: number;
+  conexion: Conexion | null;
+  decodificador: TextDecoder;
+  pendiente: string;
+  temporizador: NodeJS.Timeout | null;
+  grabador: GrabadorCast | null;
+  /** Grabación detenida que espera a guardarse o descartarse. */
+  grabada: GrabadorCast | null;
+  huellaPendiente: { resolver: (ok: boolean) => void; temporizador: NodeJS.Timeout } | null;
+}
+
+const sinSesion = (): ErrorWolf =>
+  new ErrorWolf('terminal.sesion_no_existe', 'Esa sesión ya no existe.');
+
+const confirmacion = (v: unknown): void => {
+  if (v !== true) {
+    throw new ErrorWolf(
+      'terminal.confirmacion_requerida',
+      'Confirme la acción en la ventana de WolfCore Dev.',
+    );
+  }
+};
+
+function entero(v: unknown, min: number, max: number): number | null {
+  return typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : null;
+}
+
+export class TerminalRemota {
+  private readonly sesiones = new Map<string, Sesion>();
+  private readonly huellas: HuellasConocidas;
+  private cerrandoTodo = false;
+
+  constructor(private readonly d: DepsTerminalRemota) {
+    this.huellas = new HuellasConocidas(d.rutaHuellas);
+  }
+
+  // ------------------------------------------------------------------ hosts guardados
+
+  async hosts(): Promise<HostGuardado[]> {
+    return (await this.d.leerConfig()).terminalRemota.hosts;
+  }
+
+  /** Crea (sin `id`) o reemplaza un host. Nunca lleva secretos. */
+  async guardarHost(
+    entrada: Omit<HostGuardado, 'id'> & { id?: string | null },
+  ): Promise<HostGuardado> {
+    const id = entrada.id && ID_HOST.test(entrada.id) ? entrada.id : randomBytes(8).toString('hex');
+    const host = normalizarHost(entrada.host);
+    if (!host)
+      throw new ErrorWolf(
+        'terminal.host_invalido',
+        'El servidor no es un nombre o una IP válidos.',
+      );
+    if (!puertoValido(entrada.puerto)) {
+      throw new ErrorWolf('terminal.puerto_invalido', 'El puerto va de 1 a 65535.');
+    }
+    if (entrada.usuario && !USUARIO_SSH.test(entrada.usuario)) {
+      throw new ErrorWolf('terminal.usuario_invalido', 'El usuario no es válido.');
+    }
+    if (entrada.rutaClave != null && !path.isAbsolute(entrada.rutaClave)) {
+      throw new ErrorWolf('ssh.clave_ilegible', 'El archivo no es una clave privada válida.');
+    }
+    const p = HostGuardadoSchema.safeParse({ ...entrada, id, host });
+    if (!p.success)
+      throw new ErrorWolf('terminal.host_invalido', 'Los datos del servidor no son válidos.');
+    const nuevo = p.data;
+    await this.d.modificarConfig((c) => {
+      const lista = c.terminalRemota.hosts.filter((h) => h.id !== id);
+      if (lista.length >= LIMITES_TERMINAL.hosts) {
+        throw new ErrorWolf('terminal.demasiados_hosts', 'Hay demasiados servidores guardados.', {
+          maximo: LIMITES_TERMINAL.hosts,
+        });
+      }
+      const i = c.terminalRemota.hosts.findIndex((h) => h.id === id);
+      if (i >= 0) c.terminalRemota.hosts[i] = nuevo;
+      else c.terminalRemota.hosts.push(nuevo);
+    });
+    return nuevo;
+  }
+
+  async borrarHost(id: string, confirmado: unknown): Promise<void> {
+    confirmacion(confirmado);
+    if (!ID_HOST.test(id))
+      throw new ErrorWolf('terminal.host_no_existe', 'Ese servidor no está guardado.');
+    await this.d.modificarConfig((c) => {
+      c.terminalRemota.hosts = c.terminalRemota.hosts.filter((h) => h.id !== id);
+    });
+  }
+
+  async host(id: string): Promise<HostGuardado> {
+    const h = (await this.hosts()).find((x) => x.id === id);
+    if (!h) throw new ErrorWolf('terminal.host_no_existe', 'Ese servidor no está guardado.');
+    return h;
+  }
+
+  async servidorAsciinema(): Promise<string> {
+    return (await this.d.leerConfig()).terminalRemota.servidorAsciinema;
+  }
+
+  async guardarServidorAsciinema(v: unknown): Promise<string> {
+    const s = servidorAsciinemaValido(v);
+    if (!s)
+      throw new ErrorWolf('asciinema.servidor_invalido', 'El servidor de asciinema no es válido.');
+    await this.d.modificarConfig((c) => {
+      c.terminalRemota.servidorAsciinema = s;
+    });
+    return s;
+  }
+
+  /** Sesiones SSH y Telnet guardadas en PuTTY (solo lectura del registro). */
+  async sesionesPutty(): Promise<SesionPutty[]> {
+    if (!this.d.sesionesPutty) return [];
+    const salida = await this.d.sesionesPutty().catch(() => '');
+    return sesionesDePutty(salida);
+  }
+
+  // ------------------------------------------------------------------ huellas
+
+  listarHuellas(): Promise<HuellaConocida[]> {
+    return this.huellas.listar();
+  }
+
+  /** Borra la huella guardada de un servidor (paso explícito tras un cambio de huella). */
+  async olvidarHuella(host: string, puerto: number, confirmado: unknown): Promise<boolean> {
+    confirmacion(confirmado);
+    const h = normalizarHost(host);
+    if (!h || !puertoValido(puerto)) {
+      throw new ErrorWolf(
+        'terminal.host_invalido',
+        'El servidor no es un nombre o una IP válidos.',
+      );
+    }
+    return this.huellas.borrar(h, puerto);
+  }
+
+  /** Respuesta de la persona a «¿confía en esta huella?» de una sesión en fase `huella`. */
+  confirmarHuella(id: string, aceptar: boolean): void {
+    const s = this.sesion(id);
+    const p = s.huellaPendiente;
+    if (!p) return;
+    s.huellaPendiente = null;
+    clearTimeout(p.temporizador);
+    p.resolver(aceptar === true);
+  }
+
+  // ------------------------------------------------------------------ sesiones
+
+  private sesion(id: unknown): Sesion {
+    if (typeof id !== 'string' || !ID_SESION.test(id)) throw sinSesion();
+    const s = this.sesiones.get(id);
+    if (!s) throw sinSesion();
+    return s;
+  }
+
+  private emitir(s: Sesion, extra: Partial<EstadoTerminal> = {}): void {
+    this.d.alEstado({
+      id: s.id,
+      fase: s.fase,
+      protocolo: s.protocolo,
+      grabando: s.grabador !== null,
+      ...extra,
+    });
+  }
+
+  private vaciar(s: Sesion): void {
+    if (s.temporizador) clearTimeout(s.temporizador);
+    s.temporizador = null;
+    if (!s.pendiente) return;
+    const datos = s.pendiente;
+    s.pendiente = '';
+    this.d.alDatos({ id: s.id, datos });
+  }
+
+  private recibir(s: Sesion, b: Buffer): void {
+    const texto = s.decodificador.decode(b, { stream: true });
+    if (!texto) return;
+    if (s.grabador) {
+      s.grabador.salida(texto);
+      if (s.grabador.llena) this.detenerPorTope(s);
+    }
+    s.pendiente += texto;
+    if (s.pendiente.length >= LIMITES_TERMINAL.bytesLote) this.vaciar(s);
+    else s.temporizador ??= setTimeout(() => this.vaciar(s), LIMITES_TERMINAL.loteMs);
+  }
+
+  private detenerPorTope(s: Sesion): void {
+    s.grabada = s.grabador;
+    s.grabador = null;
+    this.emitir(s, { grabacionLlena: true });
+  }
+
+  private async leerClave(ruta: string | null | undefined): Promise<Buffer> {
+    if (!ruta || !path.isAbsolute(ruta)) {
+      throw new ErrorWolf('ssh.clave_no_elegida', 'Elija el archivo de la clave privada.');
+    }
+    try {
+      const st = await stat(ruta);
+      if (!st.isFile() || st.size > LIMITES_TERMINAL.bytesClave) throw new Error('tamaño');
+      return await readFile(ruta);
+    } catch {
+      throw new ErrorWolf('ssh.clave_ilegible', 'El archivo no es una clave privada válida.');
+    }
+  }
+
+  /**
+   * Abre una sesión. Valida todo antes de tocar la red (host, puerto, usuario, clave y su frase);
+   * la conexión sigue por eventos (`terminal:estado`, `terminal:datos`). Devuelve el id opaco.
+   */
+  async conectar(
+    o: OpcionesConexionTerminal,
+    secretos: SecretosConexion = {},
+  ): Promise<{ id: string }> {
+    if (this.cerrandoTodo) throw sinSesion();
+    const protocolo = o.protocolo;
+    if (protocolo !== 'ssh' && protocolo !== 'telnet') {
+      throw new ErrorWolf('terminal.host_invalido', 'Los datos del servidor no son válidos.');
+    }
+    const host = normalizarHost(o.host);
+    if (!host)
+      throw new ErrorWolf(
+        'terminal.host_invalido',
+        'El servidor no es un nombre o una IP válidos.',
+      );
+    if (!puertoValido(o.puerto))
+      throw new ErrorWolf('terminal.puerto_invalido', 'El puerto va de 1 a 65535.');
+    const columnas =
+      entero(o.columnas, LIMITES_TERMINAL.columnas.min, LIMITES_TERMINAL.columnas.max) ?? 80;
+    const filas = entero(o.filas, LIMITES_TERMINAL.filas.min, LIMITES_TERMINAL.filas.max) ?? 24;
+    const activas = [...this.sesiones.values()].filter((s) => s.fase !== 'cerrado').length;
+    if (activas >= LIMITES_TERMINAL.sesiones) {
+      throw new ErrorWolf('terminal.demasiadas_sesiones', 'Hay demasiadas sesiones abiertas.', {
+        maximo: LIMITES_TERMINAL.sesiones,
+      });
+    }
+
+    let auth: AuthSsh | null = null;
+    let usuario = '';
+    if (protocolo === 'ssh') {
+      usuario = (o.usuario ?? '').trim();
+      if (!USUARIO_SSH.test(usuario)) {
+        throw new ErrorWolf('terminal.usuario_invalido', 'El usuario no es válido.');
+      }
+      const metodo = o.auth ?? 'contrasena';
+      if (metodo === 'contrasena') {
+        const c = secretos.contrasena;
+        if (typeof c !== 'string' || c.length === 0 || c.length > 4096) {
+          throw new ErrorWolf('ssh.contrasena_requerida', 'Escriba la contraseña.');
+        }
+        auth = { tipo: 'contrasena', contrasena: c };
+      } else if (metodo === 'clave') {
+        const clave = await this.leerClave(o.rutaClave);
+        const frase = typeof secretos.frase === 'string' && secretos.frase ? secretos.frase : null;
+        comprobarClavePrivada(clave, frase);
+        auth = { tipo: 'clave', clave, frase };
+      } else {
+        const agente = this.d.agenteSsh(o.agente === 'pageant' ? 'pageant' : 'openssh');
+        if (!agente)
+          throw new ErrorWolf('ssh.agente_no_disponible', 'No se pudo usar el agente SSH.');
+        auth = { tipo: 'agente', agente };
+      }
+    }
+
+    const id = randomBytes(16).toString('hex');
+    const s: Sesion = {
+      id,
+      protocolo,
+      host,
+      puerto: o.puerto,
+      titulo: protocolo === 'ssh' ? `${usuario}@${host}` : host,
+      fase: 'conectando',
+      columnas,
+      filas,
+      conexion: null,
+      decodificador: new TextDecoder('utf-8'),
+      pendiente: '',
+      temporizador: null,
+      grabador: null,
+      grabada: null,
+      huellaPendiente: null,
+    };
+    this.sesiones.set(id, s);
+    this.emitir(s);
+
+    const alCerrar = (error?: ErrorWolf, extra: Partial<EstadoTerminal> = {}): void => {
+      if (s.fase === 'cerrado') return;
+      this.vaciar(s);
+      const resto = s.decodificador.decode();
+      if (resto) this.d.alDatos({ id, datos: resto });
+      s.fase = 'cerrado';
+      s.conexion = null;
+      if (s.huellaPendiente) {
+        clearTimeout(s.huellaPendiente.temporizador);
+        s.huellaPendiente.resolver(false);
+        s.huellaPendiente = null;
+      }
+      // Lo grabado no se pierde al caerse la conexión: queda para guardarlo.
+      if (s.grabador) {
+        s.grabada = s.grabador;
+        s.grabador = null;
+      }
+      const err = error
+        ? { codigo: error.codigo, ...(datosDe(error) ? { datos: datosDe(error)! } : {}) }
+        : undefined;
+      this.emitir(s, { ...(err ? { error: err } : {}), ...extra });
+    };
+
+    if (protocolo === 'telnet') {
+      s.conexion = conectarTelnet({
+        host,
+        puerto: o.puerto,
+        columnas,
+        filas,
+        plazoMs: this.d.plazoConexionMs ?? LIMITES_TERMINAL.plazoConexionMs,
+        alConectar: () => {
+          s.fase = 'conectado';
+          this.emitir(s);
+        },
+        alDatos: (b) => this.recibir(s, b),
+        alCerrar: (e) => alCerrar(e ? errorDeConexion(e) : undefined),
+      });
+      return { id };
+    }
+
+    let cambio: { anterior: string; huella: HuellaServidor } | null = null;
+    s.conexion = conectarSsh({
+      host,
+      puerto: o.puerto,
+      usuario,
+      auth: auth!,
+      columnas,
+      filas,
+      keepalive: o.keepalive !== false,
+      ...(this.d.plazoConexionMs ? { plazoConexionMs: this.d.plazoConexionMs } : {}),
+      verificarHuella: async (h) => {
+        const conocida = await this.huellas.buscar(h.host, h.puerto);
+        if (conocida) {
+          if (conocida.huella === h.huella) return { aceptar: true };
+          cambio = { anterior: conocida.huella, huella: h };
+          return {
+            aceptar: false,
+            error: new ErrorWolf(
+              'ssh.huella_cambiada',
+              'La huella del servidor cambió: la conexión se bloqueó (posible ataque).',
+            ),
+          };
+        }
+        // Huella nueva: la persona la confirma (o no) en la ventana.
+        s.fase = 'huella';
+        const aceptada = await new Promise<boolean>((resolver) => {
+          const temporizador = setTimeout(() => {
+            s.huellaPendiente = null;
+            resolver(false);
+          }, this.d.plazoHuellaMs ?? LIMITES_TERMINAL.plazoHuellaMs);
+          s.huellaPendiente = { resolver, temporizador };
+          this.emitir(s, { huella: h });
+        });
+        if (!aceptada) {
+          return {
+            aceptar: false,
+            error: new ErrorWolf('ssh.huella_rechazada', 'No se aceptó la huella del servidor.'),
+          };
+        }
+        await this.huellas.guardar(h);
+        return { aceptar: true };
+      },
+      alAutenticando: () => {
+        s.fase = 'autenticando';
+        this.emitir(s);
+      },
+      alConectar: () => {
+        s.fase = 'conectado';
+        this.emitir(s);
+      },
+      alDatos: (b) => this.recibir(s, b),
+      alCerrar: (e) => {
+        const c = cambio as { anterior: string; huella: HuellaServidor } | null;
+        alCerrar(e, c ? { huella: c.huella, huellaAnterior: c.anterior } : {});
+      },
+    });
+    return { id };
+  }
+
+  escribir(id: string, datos: unknown): void {
+    const s = this.sesion(id);
+    if (typeof datos !== 'string' || datos.length === 0) return;
+    if (datos.length > LIMITES_TERMINAL.bytesEscritura) {
+      throw new ErrorWolf('terminal.escritura_grande', 'Lo que se pega es demasiado grande.');
+    }
+    if (s.fase !== 'conectado' || !s.conexion) return;
+    s.grabador?.entrada(datos);
+    s.conexion.escribir(datos);
+  }
+
+  redimensionar(id: string, columnas: unknown, filas: unknown): void {
+    const s = this.sesion(id);
+    const c = entero(columnas, LIMITES_TERMINAL.columnas.min, LIMITES_TERMINAL.columnas.max);
+    const f = entero(filas, LIMITES_TERMINAL.filas.min, LIMITES_TERMINAL.filas.max);
+    if (c === null || f === null || (c === s.columnas && f === s.filas)) return;
+    s.columnas = c;
+    s.filas = f;
+    s.grabador?.redimension(c, f);
+    s.conexion?.redimensionar(c, f);
+  }
+
+  /** Cierra la conexión (si sigue) y olvida la sesión, con su grabación sin guardar. */
+  cerrar(id: string): void {
+    const s = this.sesion(id);
+    s.conexion?.cerrar();
+    if (s.huellaPendiente) {
+      clearTimeout(s.huellaPendiente.temporizador);
+      s.huellaPendiente.resolver(false);
+      s.huellaPendiente = null;
+    }
+    if (s.temporizador) clearTimeout(s.temporizador);
+    this.sesiones.delete(id);
+  }
+
+  /** Al cerrar la app: corta todas las sesiones. */
+  cerrarTodo(): void {
+    this.cerrandoTodo = true;
+    for (const id of [...this.sesiones.keys()]) {
+      try {
+        this.cerrar(id);
+      } catch {
+        // sigue con las demás
+      }
+    }
+  }
+
+  get abiertas(): number {
+    return [...this.sesiones.values()].filter((s) => s.fase !== 'cerrado').length;
+  }
+
+  // ------------------------------------------------------------------ grabación
+
+  iniciarGrabacion(id: string, o: { entrada?: unknown } = {}): void {
+    const s = this.sesion(id);
+    if (s.grabador) throw new ErrorWolf('cast.ya_grabando', 'Esta sesión ya se está grabando.');
+    if (s.fase !== 'conectado') throw sinSesion();
+    s.grabada = null;
+    s.grabador = new GrabadorCast({
+      columnas: s.columnas,
+      filas: s.filas,
+      titulo: s.titulo,
+      entrada: o.entrada === true,
+      ...(this.d.reloj ? { reloj: this.d.reloj } : {}),
+    });
+    this.emitir(s);
+  }
+
+  private resumen(g: GrabadorCast): ResumenGrabacion {
+    return {
+      eventos: g.eventos,
+      bytes: g.bytes,
+      segundos: g.duracion,
+      conEntrada: g.conEntrada,
+      llena: g.llena,
+    };
+  }
+
+  detenerGrabacion(id: string): ResumenGrabacion {
+    const s = this.sesion(id);
+    const g = s.grabador ?? s.grabada;
+    if (!g) throw new ErrorWolf('cast.sin_grabacion', 'No hay ninguna grabación.');
+    s.grabada = g;
+    s.grabador = null;
+    this.emitir(s);
+    return this.resumen(g);
+  }
+
+  /** Guarda la grabación detenida en un archivo NUEVO (nunca pisa uno existente). */
+  async guardarGrabacion(id: string, destino: string): Promise<{ ruta: string }> {
+    const s = this.sesion(id);
+    const g = s.grabada;
+    if (!g) throw new ErrorWolf('cast.sin_grabacion', 'No hay ninguna grabación.');
+    const { ruta, handle } = await abrirNuevo(destino);
+    try {
+      await handle.writeFile(g.texto(), 'utf8');
+    } finally {
+      await handle.close();
+    }
+    s.grabada = null;
+    return { ruta };
+  }
+
+  descartarGrabacion(id: string): void {
+    const s = this.sesion(id);
+    s.grabada = null;
+  }
+
+  private async leerArchivoCast(ruta: string): Promise<string> {
+    try {
+      const st = await stat(ruta);
+      if (!st.isFile()) throw new Error('no es archivo');
+      if (st.size > LIMITES_TERMINAL.bytesCastLeido) {
+        throw new ErrorWolf('cast.demasiado_grande', 'La grabación es demasiado grande.', {
+          megas: Math.round(LIMITES_TERMINAL.bytesCastLeido / (1024 * 1024)),
+        });
+      }
+      return await readFile(ruta, 'utf8');
+    } catch (e) {
+      if (e instanceof ErrorWolf) throw e;
+      throw new ErrorWolf('cast.invalido', 'El archivo no es una grabación asciicast válida.');
+    }
+  }
+
+  /** Abre un .cast para el reproductor (v1, v2 o v3). */
+  async abrirCast(ruta: string): Promise<CastLeido> {
+    return leerCast(await this.leerArchivoCast(ruta));
+  }
+
+  /** Revisión previa a subir: posibles secretos y teclas grabadas. */
+  async revisarCast(ruta: string): Promise<RevisionCast> {
+    const texto = await this.leerArchivoCast(ruta);
+    leerCast(texto);
+    return revisarCast(texto);
+  }
+
+  /**
+   * Sube un .cast al servidor de asciinema. Solo con `confirmado === true` (la persona vio el
+   * título, la visibilidad, el servidor y el aviso de que se publica fuera del equipo).
+   */
+  async subirAsciinema(
+    ruta: string,
+    o: { titulo?: unknown; visibilidad?: unknown; servidor?: unknown },
+    idInstalacion: string,
+    confirmado: unknown,
+    version = '0',
+  ): Promise<ResultadoSubidaAsciinema> {
+    confirmacion(confirmado);
+    const servidor = servidorAsciinemaValido(o.servidor ?? (await this.servidorAsciinema()));
+    if (!servidor)
+      throw new ErrorWolf('asciinema.servidor_invalido', 'El servidor de asciinema no es válido.');
+    const visibilidad = (VISIBILIDADES_ASCIINEMA as readonly unknown[]).includes(o.visibilidad)
+      ? (o.visibilidad as VisibilidadAsciinema)
+      : 'unlisted';
+    const titulo =
+      // eslint-disable-next-line no-control-regex -- se buscan o rechazan justamente los caracteres de control.
+      typeof o.titulo === 'string' && !/[\u0000-\u001f\u007f]/.test(o.titulo)
+        ? o.titulo.slice(0, 200)
+        : null;
+    const contenido = await this.leerArchivoCast(ruta);
+    leerCast(contenido);
+    return subirAsciinema({
+      servidor,
+      idInstalacion,
+      contenido,
+      nombreArchivo: path.basename(ruta),
+      titulo,
+      visibilidad,
+      version,
+      ...(this.d.fetch ? { fetch: this.d.fetch } : {}),
+    });
+  }
+}
+
+function datosDe(e: ErrorWolf): Record<string, string | number> | undefined {
+  return datosPermitidos(e.codigo, e.datos);
+}

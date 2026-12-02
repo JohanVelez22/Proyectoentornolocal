@@ -46,7 +46,15 @@ import type { TextosMain } from './textos';
 export const ESQUEMA_PRIVILEGIADO = {
   scheme: ESQUEMA_GRABACION,
   // `stream` permite reproducir y buscar en un vídeo por trozos; la CSP sigue aplicándose.
-  privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true },
+  // `corsEnabled`: la vista previa dibuja el vídeo en un lienzo para recortarlo y hacer el GIF, y
+  // un vídeo de otro origen sin CORS «ensucia» el lienzo (ronda usuario).
+  privileges: {
+    standard: true,
+    secure: true,
+    supportFetchAPI: true,
+    stream: true,
+    corsEnabled: true,
+  },
 } as const;
 
 const MAX_VENTANAS = 40;
@@ -290,11 +298,12 @@ export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGr
       return v;
     },
     excluirPropias: protegerVentanas,
-    async pedirDestino(sugerido, ventana) {
+    async pedirDestino(sugerido, ventana, extension = 'webm') {
       const padre = ventana ? ventanas.get(ventana) : undefined;
+      const nombres = { webm: 'WebM', mp4: 'MP4', gif: 'GIF' } as const;
       const opciones = {
-        defaultPath: join(app.getPath('videos'), sugerido),
-        filters: [{ name: 'WebM', extensions: ['webm'] }],
+        defaultPath: join(app.getPath(extension === 'gif' ? 'pictures' : 'videos'), sugerido),
+        filters: [{ name: nombres[extension], extensions: [extension] }],
       };
       const r =
         padre && !padre.isDestroyed()
@@ -325,7 +334,7 @@ export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGr
       if (sesion) return;
       const ses = session.fromPartition(PARTICION_GRABADORA);
       sesion = ses;
-      // Permisos: captura de pantalla y micrófono solo mientras se graba; nada más, nunca.
+      // Permisos: captura de pantalla, micrófono y (si se pidió) cámara solo mientras se graba.
       const permitir = crearManejadorPermisosGrabacion(() => o.servicio().estadoPermisos());
       ses.setPermissionRequestHandler((_wc, permiso, devolver, detalles) => {
         const tipos = (detalles as { mediaTypes?: string[] }).mediaTypes;
@@ -367,8 +376,17 @@ export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGr
         const id = url.host === 'grabacion' ? decodeURIComponent(url.pathname.slice(1)) : '';
         const ruta = o.servicio().rutaVideo(id);
         if (!ruta) return new Response(null, { status: 404 });
-        return net.fetch(pathToFileURL(ruta).toString(), {
+        const r = await net.fetch(pathToFileURL(ruta).toString(), {
           headers: peticion.headers,
+        });
+        // Solo las páginas de esta sesión (la de la grabadora) llegan a este esquema: se permite
+        // leerlo desde su propio origen para dibujarlo en un lienzo (recorte y GIF).
+        const cabeceras = new Headers(r.headers);
+        cabeceras.set('Access-Control-Allow-Origin', '*');
+        return new Response(r.body, {
+          status: r.status,
+          statusText: r.statusText,
+          headers: cabeceras,
         });
       });
     },

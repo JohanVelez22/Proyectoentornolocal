@@ -3527,7 +3527,7 @@ export const pl: TextosParciales = {
       imagenes: {
         nombre: 'Obrazy',
         descripcion:
-          'Konwersja (ICO, PNG), kompresja, zmiana rozmiaru, wektoryzacja do SVG i ulepszanie z AI.',
+          'Konwersja między formatami (PNG, JPEG, WebP, GIF, BMP, ICO…), kompresja, zmiana rozmiaru, wektoryzacja do SVG i ulepszanie z AI.',
       },
       comprimir: {
         nombre: 'ZIP i PDF',
@@ -3841,7 +3841,40 @@ export const pl: TextosParciales = {
       original: 'Oryginał',
       accion: 'Co zrobić',
       aIco: 'Konwertuj na ICO',
-      aPng: 'Konwertuj na PNG',
+      convertir: {
+        accion: 'Zmień format',
+        ayuda:
+          'Proszę zmienić format jednego lub kilku obrazów (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO lub SVG). Powstaje kopia z nowym rozszerzeniem; oryginał pozostaje bez zmian i nic nie opuszcza tego komputera.',
+        formato: 'Format wyjściowy',
+        sinPerdida: 'Bezstratnie (większy, identyczny z oryginałem)',
+        bmp32: 'BMP 32-bitowy (zachowuje przezroczystość)',
+        fondo: 'Tło dla przezroczystych obszarów',
+        ladoSvg: 'Rozmiar SVG po rasteryzacji (dłuższy bok, px)',
+        destino: 'Zapisz',
+        junto: 'Obok oryginału',
+        otraCarpeta: 'W innym folderze…',
+        nombre: (nombre: string) =>
+          `Nazwa kopii: ${nombre} (jeśli już istnieje, dodaje się „(1)”).`,
+        boton: 'Konwertuj',
+        convirtiendo: 'Konwertowanie…',
+        archivo: 'Utworzony plik',
+        notas: 'Uwagi',
+        avisos: {
+          vectorial: 'SVG staje się obrazem rastrowym o wybranym rozmiarze.',
+          animacion: 'Z animowanego GIF-a konwertowana jest tylko pierwsza klatka.',
+          transparencia:
+            'Ten format nie ma przezroczystości: przezroczyste obszary wypełnia kolor tła.',
+          calidad: 'Kompresja stratna: niższa jakość to mniejszy plik i mniej szczegółów.',
+          paleta: 'GIF obsługuje najwyżej 256 kolorów i przezroczystość typu wszystko albo nic.',
+        },
+        avisosCortos: {
+          vectorial: 'zrasteryzowany',
+          animacion: 'tylko pierwsza klatka',
+          transparencia: 'przezroczystość na tle',
+          calidad: 'stratnie',
+          paleta: '256 kolorów',
+        },
+      },
       comprimir: 'Kompresuj',
       tamanos: 'Rozmiary ICO',
       formato: 'Format',
@@ -3856,7 +3889,6 @@ export const pl: TextosParciales = {
         'Wynik nie jest mniejszy od oryginału: proszę spróbować innej jakości lub formatu.',
       errorAbrir: 'Nie udało się otworzyć obrazu na tym komputerze.',
       errorProcesar: 'Nie udało się przetworzyć obrazu.',
-      sufijoConvertida: '-konwertowany',
       sufijoComprimida: '-skompresowany',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
       ahorro: (porcentaje: number) =>

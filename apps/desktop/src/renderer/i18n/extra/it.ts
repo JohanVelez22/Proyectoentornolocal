@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaIt } from '../terminalRemota/it';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -51,6 +52,7 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      ...terminalRemotaIt.codigos,
       'contenedores.compose_proyecto_ajeno':
         "Esistono già contenitori con il nome di questo progetto Compose avviati da un'altra cartella. Non viene toccato nulla, per non mescolare i progetti.",
       'contenedores.compose_proveedor':
@@ -2737,6 +2739,7 @@ export const itExtra: TextosParciales = {
         'Qualsiasi utente del server potrebbe modificarlo: eviti di dare scrittura a «altri».',
     },
     lista: {
+      terminalRemota: terminalRemotaIt.lista,
       saludDiscos: {
         nombre: 'Salute dei dischi',
         descripcion: 'Stato di ogni disco, i suoi eventi e come si decide il verdetto.',
@@ -4594,6 +4597,99 @@ export const itExtra: TextosParciales = {
     protegidas:
       'Mai toccati: dati, backup, progetti, database o file .env. I collegamenti non vengono seguiti e non viene toccato nulla al di fuori dei percorsi di questo elenco.',
   },
+  temasUi: {
+    modo: 'Come si sceglie il tema',
+    modoFijo: 'Scegli un tema',
+    modoSistema: 'Segui il sistema',
+    modoSistemaAyuda:
+      'Il tema cambia con la modalità chiara o scura del sistema. Fai clic su un tema chiaro per la modalità chiara e su uno scuro per quella scura.',
+    paraClaro: 'Modalità chiara',
+    paraOscuro: 'Modalità scura',
+    buscar: 'Cerca un tema',
+    sinResultados: 'Nessun tema corrisponde alla ricerca.',
+    grupos: { claro: 'Chiari', oscuro: 'Scuri', degradado: 'Con sfumatura' },
+    grupoDegradadoAyuda:
+      'Una sfumatura delicata sullo sfondo e schede piene sopra, perché il testo resti nitido.',
+    nombres: {
+      claro: 'WolfCore chiaro',
+      oscuro: 'WolfCore scuro',
+      aurora: 'Aurora',
+      atardecer: 'Tramonto',
+      oceano: 'Oceano',
+      bosque: 'Foresta',
+      lavanda: 'Lavanda',
+      medianoche: 'Mezzanotte',
+    },
+    elegir: (nombre: string) => `Usa il tema ${nombre}`,
+    activo: 'In uso',
+    origen: (nombre: string, licencia: string) => `Palette ${nombre} · ${licencia}`,
+    propio: 'Tema WolfCore',
+    acentoDelTema: 'Del tema',
+    cristalSoloWolfcore: 'Disponibile solo nei temi WolfCore chiaro e scuro.',
+    masTemas: 'Altri temi…',
+  },
+  grabacionExtra: {
+    resolucion: 'Risoluzione di uscita',
+    resoluciones: {
+      original: 'Originale',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'In basso a destra',
+      'inf-izq': 'In basso a sinistra',
+      'sup-der': 'In alto a destra',
+      'sup-izq': 'In alto a sinistra',
+    },
+    tamanos: { pequena: 'Piccola', mediana: 'Media', grande: 'Grande' },
+    agrandar: 'Ingrandisci se la sorgente è più piccola',
+    agrandarAyuda:
+      'Senza questa opzione, una sorgente più piccola della risoluzione scelta viene registrata alla sua dimensione (ingrandire non aggiunge dettagli).',
+    estimacionSinOrigen: 'Scegli cosa registrare per vedere la dimensione stimata al minuto.',
+    formato: 'Formato',
+    mp4NoDisponible: 'MP4 non è disponibile su questo computer: si registra in WebM.',
+    formatoAyuda:
+      'WebM (VP9 con Opus) funziona sempre. MP4 (H.264 con AAC) è codificato dall’app stessa, senza programmi esterni, e si apre in quasi tutti i lettori.',
+    camara: 'Webcam in sovrimpressione',
+    camaraAyuda:
+      'Usa la fotocamera predefinita; il sistema può chiedere il permesso. È accesa solo durante la registrazione.',
+    camaraEsquina: 'Angolo della webcam',
+    camaraTamano: 'Dimensione della webcam',
+    soloWindows: 'Solo Windows',
+    windowsMac: 'Windows e macOS',
+    clicsNota:
+      'Evidenziare i clic e mostrare i tasti non è disponibile: fuori dall’app il sistema non permette di leggerli in modo affidabile senza un programma a parte.',
+    formatoNota:
+      'Salvato in WebM o, se il computer lo supporta, in MP4. Nell’anteprima puoi tagliare inizio e fine ed esportare una breve GIF. Tutto avviene su questo computer: non si carica nulla.',
+    alternativaNota: 'Se preferisci, il tuo sistema ha anche un registratore proprio:',
+    editar: 'Taglia ed esporta',
+    inicio: 'Inizio (s)',
+    fin: 'Fine (s)',
+    marcarInicio: 'Inizio qui',
+    marcarFin: 'Fine qui',
+    rangoInvalido: 'Scegli un inizio prima della fine, con almeno mezzo secondo di distanza.',
+    recortar: 'Taglia',
+    recortarAyuda:
+      'Il tratto scelto viene registrato di nuovo (richiede la sua durata) e sostituisce la registrazione non salvata.',
+    recortada: 'Fatto: la registrazione è stata tagliata.',
+    cancelar: 'Annulla',
+    gif: 'GIF',
+    gifFps: 'Fotogrammi al secondo',
+    gifAncho: 'Larghezza',
+    gifExportar: 'Esporta GIF…',
+    gifGuardado: 'GIF salvata in',
+    errorEdicion: 'Impossibile completare. Prova con un tratto più breve.',
+    vistaFormatoNota: 'WebM si apre nei browser e in VLC; MP4 in quasi tutti i lettori.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `Uscita a ${ancho}×${alto} a ${fps} fps: circa ${tamano} al minuto.`,
+    recortando: (pct: number) => `Taglio in corso… ${pct} %`,
+    gifAyuda: (max: number) => `Dal tratto scelto, al massimo ${max} s e senza audio.`,
+    gifProgreso: (n: number, total: number) => `Fotogramma ${n} di ${total}…`,
+    gifRecortado: (max: number) => `Il tratto supera ${max} s: la GIF usa solo i primi ${max} s.`,
+  },
   preferencias: {
     efectoCristal: 'Effetto vetro',
     efectoCristalAyuda:
@@ -5480,7 +5576,6 @@ export const itExtra: TextosParciales = {
       'Cerca file temporanei e cache eliminabili e le mostra l’elenco prima di eliminare qualsiasi cosa',
     atras: 'Indietro (Alt+←)',
     adelante: 'Avanti (Alt+→)',
-    ayuda: 'Aiuto su questa schermata (F1)',
     volverA: (pantalla: string) => `Torna a ${pantalla}`,
   },
   ayuda: {
@@ -6284,4 +6379,5 @@ export const itExtra: TextosParciales = {
     ayudaRotas:
       'I marcatori del blocco di WolfCore Dev sono incompleti o ripetuti: correggili nell’editor prima di aggiungere o rimuovere regole.',
   },
+  terminalRemota: terminalRemotaIt.ui,
 };

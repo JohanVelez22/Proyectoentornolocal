@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaZh } from '../terminalRemota/zh';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -46,6 +47,7 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      ...terminalRemotaZh.codigos,
       'contenedores.compose_proyecto_ajeno':
         '已有同名的 Compose 项目容器是从另一个文件夹启动的。为避免混淆项目，不会做任何操作。',
       'contenedores.compose_proveedor':
@@ -2427,6 +2429,7 @@ export const zhExtra: TextosParciales = {
       avisoOtros: '服务器上的任何用户都可能修改它：请避免给“其他人”写入权限。',
     },
     lista: {
+      terminalRemota: terminalRemotaZh.lista,
       saludDiscos: { nombre: '磁盘健康', descripcion: '每个磁盘的状态、事件以及结论的判定方式。' },
       analizadorUrl: {
         nombre: 'URL 分析器',
@@ -4103,6 +4106,89 @@ export const zhExtra: TextosParciales = {
     protegidas:
       '绝不会触及：数据、备份、项目、数据库或 .env 文件。不会跟随链接，也不会触及此列表所列路径之外的任何内容。',
   },
+  temasUi: {
+    modo: '主题的选择方式',
+    modoFijo: '选择一个主题',
+    modoSistema: '跟随系统',
+    modoSistemaAyuda:
+      '主题随系统的浅色或深色模式切换。点击一个浅色主题用于浅色模式，点击一个深色主题用于深色模式。',
+    paraClaro: '浅色模式',
+    paraOscuro: '深色模式',
+    buscar: '搜索主题',
+    sinResultados: '没有与搜索匹配的主题。',
+    grupos: { claro: '浅色', oscuro: '深色', degradado: '渐变' },
+    grupoDegradadoAyuda: '背景是柔和的渐变，上面是不透明的卡片，文字保持清晰。',
+    nombres: {
+      claro: 'WolfCore 浅色',
+      oscuro: 'WolfCore 深色',
+      aurora: '极光',
+      atardecer: '日落',
+      oceano: '海洋',
+      bosque: '森林',
+      lavanda: '薰衣草',
+      medianoche: '午夜',
+    },
+    elegir: (nombre: string) => `使用主题 ${nombre}`,
+    activo: '使用中',
+    origen: (nombre: string, licencia: string) => `${nombre} 配色 · ${licencia}`,
+    propio: 'WolfCore 主题',
+    acentoDelTema: '跟随主题',
+    cristalSoloWolfcore: '仅适用于 WolfCore 浅色和深色主题。',
+    masTemas: '更多主题…',
+  },
+  grabacionExtra: {
+    resolucion: '输出分辨率',
+    resoluciones: {
+      original: '原始',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: { 'inf-der': '右下', 'inf-izq': '左下', 'sup-der': '右上', 'sup-izq': '左上' },
+    tamanos: { pequena: '小', mediana: '中', grande: '大' },
+    agrandar: '来源较小时放大',
+    agrandarAyuda: '不勾选时，小于所选分辨率的来源按原尺寸录制（放大不会增加细节）。',
+    estimacionSinOrigen: '选择要录制的内容后可查看每分钟的预计大小。',
+    formato: '格式',
+    mp4NoDisponible: '此电脑无法使用 MP4：将以 WebM 录制。',
+    formatoAyuda:
+      'WebM（VP9 + Opus）始终可用。MP4（H.264 + AAC）由应用自身编码，无需外部程序，几乎所有播放器都能打开。',
+    camara: '叠加摄像头画面',
+    camaraAyuda: '使用默认摄像头；系统可能会请求权限。只在录制时开启。',
+    camaraEsquina: '摄像头位置',
+    camaraTamano: '摄像头大小',
+    soloWindows: '仅 Windows',
+    windowsMac: 'Windows 和 macOS',
+    clicsNota: '无法高亮点击和显示按键：在应用之外，没有单独的程序时系统不允许可靠地读取它们。',
+    formatoNota:
+      '保存为 WebM；如果电脑支持，也可保存为 MP4。在预览中可以裁剪开头和结尾，并导出简短的 GIF。一切都在此电脑上完成，不会上传任何内容。',
+    alternativaNota: '如果愿意，您的系统也自带录屏工具：',
+    editar: '裁剪与导出',
+    inicio: '开始（秒）',
+    fin: '结束（秒）',
+    marcarInicio: '从这里开始',
+    marcarFin: '到这里结束',
+    rangoInvalido: '请选择早于结束的开始时间，两者至少相隔半秒。',
+    recortar: '裁剪',
+    recortarAyuda: '所选片段会重新录制（耗时与其长度相同），并替换未保存的录制。',
+    recortada: '完成：录制已裁剪。',
+    cancelar: '取消',
+    gif: 'GIF',
+    gifFps: '每秒帧数',
+    gifAncho: '宽度',
+    gifExportar: '导出 GIF…',
+    gifGuardado: 'GIF 已保存到',
+    errorEdicion: '无法完成。请尝试更短的片段。',
+    vistaFormatoNota: 'WebM 可在浏览器和 VLC 中打开；MP4 几乎所有播放器都能打开。',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `输出 ${ancho}×${alto}，${fps} fps：每分钟约 ${tamano}。`,
+    recortando: (pct: number) => `正在裁剪… ${pct}%`,
+    gifAyuda: (max: number) => `取自所选片段，最长 ${max} 秒，无声音。`,
+    gifProgreso: (n: number, total: number) => `第 ${n} 帧，共 ${total} 帧…`,
+    gifRecortado: (max: number) => `片段超过 ${max} 秒：GIF 只使用前 ${max} 秒。`,
+  },
   preferencias: {
     efectoCristal: '玻璃效果',
     efectoCristalAyuda:
@@ -4909,7 +4995,6 @@ export const zhExtra: TextosParciales = {
     discoAyuda: '查找可删除的临时文件和缓存，并在删除任何内容之前向您展示列表',
     atras: '后退 (Alt+←)',
     adelante: '前进 (Alt+→)',
-    ayuda: '本页面的帮助 (F1)',
     volverA: (pantalla: string) => `返回${pantalla}`,
   },
   ayuda: {
@@ -5664,4 +5749,5 @@ export const zhExtra: TextosParciales = {
     ayudaAlDia: '此文件中的规则已是此版本 WolfCore Dev 的规则。',
     ayudaRotas: 'WolfCore Dev 块的标记不完整或重复：请先在编辑器中修复，再添加或移除规则。',
   },
+  terminalRemota: terminalRemotaZh.ui,
 };

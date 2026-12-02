@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { IDIOMAS_UI } from './constantesUi';
+import { ConfigTerminalRemotaSchema } from './terminalRemota/tipos';
+import { IDIOMAS_UI, IDS_TEMAS, TEMAS_CLAROS, TEMAS_OSCUROS } from './constantesUi';
 import { TIPOS_AVISO, type TipoAviso } from './avisos/tipos';
 import { ID_PROVEEDOR_SMTP, ListaProveedoresSmtpSchema } from './correo/proveedores';
 import { TunelSitioSchema } from './tuneles/proveedor';
@@ -514,14 +515,26 @@ export const ArchivoCredencialesSchema = z
   .prefault({} as never);
 export type ArchivoCredenciales = Partial<Record<ClaveCredencial, Credenciales>>;
 
-/** Temas de la interfaz: 'sistema' sigue al de Windows. */
-export const TEMAS_UI = ['sistema', 'claro', 'oscuro'] as const;
+/**
+ * Tema de la interfaz: 'sistema' sigue al modo del sistema operativo (con el tema claro y el oscuro
+ * que el usuario eligió para cada modo) y el resto es un tema con nombre (ver `IDS_TEMAS`).
+ */
+export const TEMAS_UI = ['sistema', ...IDS_TEMAS] as const;
 export type TemaUi = (typeof TEMAS_UI)[number];
 export {
   IDIOMAS_UI,
   ATAJO_CAPTURA_POR_DEFECTO,
   ATAJO_TEXTO_POR_DEFECTO,
+  IDS_TEMAS,
+  TEMAS_CLAROS,
+  TEMAS_DEGRADADO,
+  TEMAS_OSCUROS,
+  temaEfectivo,
+  temaEsOscuro,
   type IdiomaUi,
+  type IdTema,
+  type IdTemaClaro,
+  type IdTemaOscuro,
 } from './constantesUi';
 /** Acento de la interfaz: un color #rrggbb. */
 export const ACENTO_UI = /^#[0-9a-f]{6}$/i;
@@ -533,9 +546,18 @@ export const ACENTO_UI = /^#[0-9a-f]{6}$/i;
 export const PreferenciasUiSchema = z
   .object({
     tema: z.enum(TEMAS_UI).default('sistema').catch('sistema'),
+    /**
+     * Con «Seguir al sistema»: el tema que se pinta cuando el sistema está en claro y en oscuro. Una
+     * configuración anterior no los trae y recibe los de siempre (esa es la migración).
+     */
+    temaSistemaClaro: z.enum(TEMAS_CLAROS).default('claro').catch('claro'),
+    temaSistemaOscuro: z.enum(TEMAS_OSCUROS).default('oscuro').catch('oscuro'),
     /** null = aún no se eligió: la ventana lo detecta con el idioma del sistema la primera vez. */
     idioma: z.enum(IDIOMAS_UI).nullable().default(null).catch(null),
-    /** null = el acento por defecto (índigo). */
+    /**
+     * null = el acento propio del tema (en los temas WolfCore, el índigo de siempre); un color
+     * #rrggbb se usa en todos los temas, ajustado lo justo para que siga llegando a AA.
+     */
     acento: z.string().regex(ACENTO_UI).nullable().default(null).catch(null),
     /** El asistente de primer uso ya se completó u omitió. */
     asistenteVisto: z.boolean().default(false).catch(false),
@@ -565,6 +587,8 @@ export type PreferenciasUi = z.infer<typeof PreferenciasUiSchema>;
 /** Cambios que pide la interfaz: estrictos (un valor no válido es un error, no un reinicio). */
 export const CambiosPreferenciasUiSchema = z.strictObject({
   tema: z.enum(TEMAS_UI).optional(),
+  temaSistemaClaro: z.enum(TEMAS_CLAROS).optional(),
+  temaSistemaOscuro: z.enum(TEMAS_OSCUROS).optional(),
   idioma: z.enum(IDIOMAS_UI).optional(),
   acento: z.string().regex(ACENTO_UI).nullable().optional(),
   asistenteVisto: z.boolean().optional(),
@@ -653,13 +677,36 @@ export const CambiosCapturaSchema = z.strictObject({
 });
 export type CambiosCaptura = z.infer<typeof CambiosCapturaSchema>;
 
-import { CALIDADES_GRABACION, FPS_GRABACION, LIMITES_GRABACION } from './constantesUi';
-export { CALIDADES_GRABACION, FPS_GRABACION, LIMITES_GRABACION };
-export type { CalidadGrabacion, FpsGrabacion } from './constantesUi';
+import {
+  CALIDADES_GRABACION,
+  ESQUINAS_CAMARA,
+  FORMATOS_GRABACION,
+  FPS_GRABACION,
+  LIMITES_GRABACION,
+  RESOLUCIONES_GRABACION,
+  TAMANOS_CAMARA,
+} from './constantesUi';
+export {
+  CALIDADES_GRABACION,
+  ESQUINAS_CAMARA,
+  FORMATOS_GRABACION,
+  FPS_GRABACION,
+  LIMITES_GRABACION,
+  RESOLUCIONES_GRABACION,
+  TAMANOS_CAMARA,
+};
+export type {
+  CalidadGrabacion,
+  EsquinaCamara,
+  FormatoGrabacion,
+  FpsGrabacion,
+  ResolucionGrabacion,
+  TamanoCamara,
+} from './constantesUi';
 /** Atajo global para detener: solo está registrado mientras se graba. */
 export const ATAJO_DETENER_GRABACION_POR_DEFECTO = 'Ctrl+Shift+F9';
 
-const fpsGrabacion = z.union([z.literal(15), z.literal(30), z.literal(60)]);
+const fpsGrabacion = z.union([z.literal(15), z.literal(24), z.literal(30), z.literal(60)]);
 const minutosGrabacion = z
   .number()
   .int()
@@ -694,6 +741,16 @@ export const GrabacionConfigSchema = z
     maxMb: megabytesGrabacion.default(2048).catch(2048),
     /** La ventana indicadora y la principal no salen en la grabación (protección de contenido). */
     excluirWolf: z.boolean().default(true).catch(true),
+    /** Resolución de salida (ronda usuario); una configuración anterior la recibe «original». */
+    resolucion: z.enum(RESOLUCIONES_GRABACION).default('original').catch('original'),
+    /** Escalar también hacia arriba si el origen es más pequeño que la resolución elegida. */
+    agrandar: z.boolean().default(false).catch(false),
+    /** WebM siempre funciona; MP4 solo si el motor lo codifica (la interfaz lo comprueba). */
+    formato: z.enum(FORMATOS_GRABACION).default('webm').catch('webm'),
+    /** Cámara web superpuesta (la predeterminada del sistema), con su permiso. */
+    camara: z.boolean().default(false).catch(false),
+    camaraEsquina: z.enum(ESQUINAS_CAMARA).default('inf-der').catch('inf-der'),
+    camaraTamano: z.enum(TAMANOS_CAMARA).default('pequena').catch('pequena'),
   })
   .prefault({});
 export type GrabacionConfig = z.infer<typeof GrabacionConfigSchema>;
@@ -710,6 +767,12 @@ export const CambiosGrabacionSchema = z.strictObject({
   maxMinutos: minutosGrabacion.optional(),
   maxMb: megabytesGrabacion.optional(),
   excluirWolf: z.boolean().optional(),
+  resolucion: z.enum(RESOLUCIONES_GRABACION).optional(),
+  agrandar: z.boolean().optional(),
+  formato: z.enum(FORMATOS_GRABACION).optional(),
+  camara: z.boolean().optional(),
+  camaraEsquina: z.enum(ESQUINAS_CAMARA).optional(),
+  camaraTamano: z.enum(TAMANOS_CAMARA).optional(),
 });
 export type CambiosGrabacion = z.infer<typeof CambiosGrabacionSchema>;
 
@@ -1071,6 +1134,8 @@ export const ConfigSchema = z.object({
   captura: CapturaConfigSchema.catch(() => CapturaConfigSchema.parse({})),
   /** Grabación de pantalla (G2g): opciones, atajo para detener y topes. */
   grabacion: GrabacionConfigSchema.catch(() => GrabacionConfigSchema.parse({})),
+  /** Terminal remota (SSH y Telnet): hosts guardados SIN secretos y servidor de asciinema. */
+  terminalRemota: ConfigTerminalRemotaSchema.catch(() => ConfigTerminalRemotaSchema.parse({})),
 });
 export type Config = z.infer<typeof ConfigSchema>;
 

@@ -57,6 +57,7 @@ vi.mock('../src/renderer/componentes/herramientas/Imagenes.vue', doble('Imagenes
 vi.mock('../src/renderer/componentes/herramientas/InfoArchivo.vue', doble('InfoArchivo'));
 vi.mock('../src/renderer/componentes/herramientas/InspectorHttp.vue', doble('InspectorHttp'));
 vi.mock('../src/renderer/componentes/herramientas/Json.vue', doble('Json'));
+vi.mock('../src/renderer/componentes/herramientas/TerminalRemota.vue', doble('TerminalRemota'));
 vi.mock('../src/renderer/componentes/herramientas/LimpiezaDisco.vue', doble('LimpiezaDisco'));
 vi.mock('../src/renderer/componentes/herramientas/Markdown.vue', doble('Markdown'));
 vi.mock('../src/renderer/componentes/herramientas/ListaComas.vue', doble('ListaComas'));

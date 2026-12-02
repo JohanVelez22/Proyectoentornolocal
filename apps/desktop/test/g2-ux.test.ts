@@ -9,15 +9,30 @@ const fuente = (...t: string[]): string =>
   readFileSync(path.join(__dirname, '..', 'src', 'renderer', ...t), 'utf8');
 
 describe('G2b: tema en la cabecera', () => {
-  it('el selector de tema compacto vive en la cabecera, entre la campana y la ayuda', () => {
+  it('el selector de tema compacto vive en la cabecera, entre la campana y la pastilla de estado', () => {
     const marco = fuente('componentes', 'Marco.vue');
     expect(marco).toContain('<SelectorTema compacto />');
     expect(marco.indexOf('<CampanaAvisos')).toBeLessThan(
       marco.indexOf('<SelectorTema compacto />'),
     );
     expect(marco.indexOf('<SelectorTema compacto />')).toBeLessThan(
-      marco.indexOf('textos.barra.ayuda'),
+      marco.indexOf('class="pastilla"'),
     );
+  });
+
+  it('la Ayuda no se repite en la cabecera: queda en el pie de la barra lateral y en F1', () => {
+    const marco = fuente('componentes', 'Marco.vue');
+    const cabecera = marco.slice(
+      marco.indexOf('<div class="cabecera-acciones">'),
+      marco.indexOf('class="pastilla"'),
+    );
+    expect(cabecera).not.toMatch(/IconoAyuda|abrirAyuda|barra\.ayuda/);
+    // En el pie del lateral, con texto.
+    expect(marco).toContain(
+      "const opcionesPie = computed<MenuOption[]>(() => [item('ajustes'), item('ayuda')]);",
+    );
+    // F1 sigue abriendo la ayuda de la pantalla.
+    expect(marco).toMatch(/e\.key === 'F1'[\s\S]{0,200}abrirAyuda\(\)/);
   });
 });
 

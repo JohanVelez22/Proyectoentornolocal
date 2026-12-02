@@ -654,7 +654,6 @@ describe('revisión de D33 (renderer)', () => {
         expect(f(-20)).not.toMatch(/-/);
         expect(f(0)).not.toMatch(/0/);
       }
-      expect(t.herramientas.imagenes.sufijoConvertida).toMatch(/^-/);
       expect(t.herramientas.imagenes.sufijoComprimida).toMatch(/^-/);
       expect(t.herramientas.comprimir.sufijoOptimizado).toMatch(/^-/);
       expect(t.herramientas.comprimir.pdfAyuda).toMatch(/PDF\/A/);

@@ -16,13 +16,13 @@ import { textos } from '../../i18n';
 import { pngsAIco, TAMANOS_ICO } from '../../utilidades/ico';
 import {
   abrirBitmapVerificado,
-  bitmapAPng,
   comprimirBitmap,
   cuadradoAPng,
   porcentajeAhorro,
   type FormatoCompresion,
 } from '../../utilidades/imagenCanvas';
 import { formatoBytes } from '../../utilidades/metricas';
+import ConvertirFormato from './imagenes/ConvertirFormato.vue';
 import MejorarImagen from './imagenes/MejorarImagen.vue';
 import RedimensionarImagen from './imagenes/RedimensionarImagen.vue';
 import VectorizarImagen from './imagenes/VectorizarImagen.vue';
@@ -31,7 +31,7 @@ const t = textos.herramientas.imagenes;
 const { ejecutar, ocupado } = useAccion();
 const message = useMessage();
 
-type Accion = 'ico' | 'png' | 'comprimir' | 'redimensionar' | 'vectorizar' | 'mejorar';
+type Accion = 'ico' | 'convertir' | 'comprimir' | 'redimensionar' | 'vectorizar' | 'mejorar';
 
 interface Origen {
   nombre: string;
@@ -58,8 +58,7 @@ const nombreBase = computed(() => (origen.value?.nombre ?? 'imagen').replace(/\.
 const sugerido = computed(() => {
   const r = resultado.value;
   if (!r) return '';
-  const sufijo =
-    accion.value === 'ico' ? '' : accion.value === 'png' ? t.sufijoConvertida : t.sufijoComprimida;
+  const sufijo = accion.value === 'ico' ? '' : t.sufijoComprimida;
   return `${nombreBase.value}${sufijo}.${r.extension}`;
 });
 
@@ -159,8 +158,6 @@ async function procesar(): Promise<void> {
         for (const tamano of lados)
           pngs.push({ tamano, datos: await cuadradoAPng(bitmap, tamano) });
         resultado.value = { bytes: pngsAIco(pngs), extension: 'ico' };
-      } else if (accion.value === 'png') {
-        resultado.value = { bytes: await bitmapAPng(bitmap, ladoMax.value), extension: 'png' };
       } else {
         resultado.value = {
           bytes: await comprimirBitmap(bitmap, {
@@ -200,8 +197,8 @@ const sinMejora = computed(
     resultado.value.bytes.length >= origen.value.bytes.length,
 );
 
-/** Las tres acciones de siempre (ICO, PNG, comprimir) comparten el botón «Procesar». */
-const clasicas = computed(() => ['ico', 'png', 'comprimir'].includes(accion.value));
+/** ICO y comprimir comparten el botón «Procesar»; las demás acciones traen el suyo. */
+const clasicas = computed(() => ['ico', 'comprimir'].includes(accion.value));
 
 const puedeProcesar = computed(
   () => origen.value !== null && (accion.value !== 'ico' || tamanos.value.length > 0),
@@ -238,7 +235,7 @@ onBeforeUnmount(() => {
         <div class="acciones">
           <NRadioGroup v-model:value="accion" @update:value="limpiarResultado">
             <NRadioButton value="ico">{{ t.aIco }}</NRadioButton>
-            <NRadioButton value="png">{{ t.aPng }}</NRadioButton>
+            <NRadioButton value="convertir">{{ t.convertir.accion }}</NRadioButton>
             <NRadioButton value="comprimir">{{ t.comprimir }}</NRadioButton>
           </NRadioGroup>
           <NRadioGroup v-model:value="accion" @update:value="limpiarResultado">
@@ -287,7 +284,7 @@ onBeforeUnmount(() => {
         </div>
       </template>
 
-      <div v-if="accion === 'png' || accion === 'comprimir'">
+      <div v-if="accion === 'comprimir'">
         <div class="herr-etiqueta">{{ t.ladoMax }}</div>
         <NInputNumber
           v-model:value="ladoMax"
@@ -299,8 +296,14 @@ onBeforeUnmount(() => {
         />
       </div>
 
+      <ConvertirFormato
+        v-if="accion === 'convertir'"
+        :key="`conv-${origen.nombre}-${origen.bytes.length}`"
+        :origen="origen"
+        :ruta="rutaOrigen"
+      />
       <RedimensionarImagen
-        v-if="accion === 'redimensionar'"
+        v-else-if="accion === 'redimensionar'"
         :key="`${origen.nombre}-${origen.bytes.length}`"
         :origen="origen"
         :ruta="rutaOrigen"

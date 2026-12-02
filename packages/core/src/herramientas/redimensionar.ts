@@ -113,3 +113,36 @@ export async function guardarImagenJunto(
   }
   return guardarImagen(nombreConSufijo(rutaOriginal, sufijo, ext), datos);
 }
+
+/** Extensión de una imagen convertida según su CONTENIDO (no la del original). */
+const EXTENSION_CONVERTIDA: Record<string, string> = {
+  png: '.png',
+  jpeg: '.jpg',
+  webp: '.webp',
+  gif: '.gif',
+  bmp: '.bmp',
+  ico: '.ico',
+  avif: '.avif',
+};
+
+/**
+ * «Convertir formato»: guarda la imagen con el nombre del original y la extensión de su nuevo
+ * formato (sacada del contenido), en `carpeta` (elegida en un diálogo) o junto al original. Nunca
+ * sobrescribe: si el nombre existe (también si es el propio original) usa `nombre (1)`.
+ */
+export async function guardarImagenConvertida(
+  rutaOriginal: string,
+  carpeta: string | null,
+  datos: Uint8Array,
+): Promise<{ archivo: string; bytes: number }> {
+  const dim = dimensionesImagen(datos);
+  const ext = dim ? EXTENSION_CONVERTIDA[dim.tipo] : undefined;
+  if (!ext) {
+    throw new ErrorWolf(
+      'herramientas.imagen_tipo',
+      'El contenido no coincide con el tipo de imagen del archivo.',
+    );
+  }
+  const { dir, name } = path.parse(rutaOriginal);
+  return guardarImagen(path.join(carpeta ?? dir, `${name}${ext}`), datos);
+}

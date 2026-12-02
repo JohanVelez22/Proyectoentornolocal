@@ -29,7 +29,9 @@ import { useOperacionWorkspace } from '../composables/useOperacionWorkspace';
 import { solicitudes } from '../composables/solicitudes';
 import { IDIOMAS, idioma, textos } from '../i18n';
 import { ACCESOS_NAV, SECCIONES_NAV } from '../navegacion';
+import { IDS_TEMAS } from '@pel/core';
 import { usePreferencias, type TemaUi } from '../stores/preferencias';
+import { nombreTema } from '../utilidades/nombreTema';
 import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
 import { useWorkspaces } from '../stores/workspaces';
@@ -238,11 +240,12 @@ const comandos = computed<Comando[]>(() => {
       ir('proyectos');
     }),
   );
-  for (const k of ['sistema', 'claro', 'oscuro'] as TemaUi[]) {
+  // Seguir al sistema y cada tema con nombre (Dracula, Nord, Aurora…).
+  for (const k of ['sistema', ...IDS_TEMAS] as TemaUi[]) {
     r.push({
       id: `tema-${k}`,
       grupo: 'general',
-      titulo: t.tema(textos.preferencias.temas[k]),
+      titulo: t.tema(k === 'sistema' ? textos.temasUi.modoSistema : nombreTema(k)),
       claves: 'theme tema',
       ejecutar: () => void preferencias.cambiarTema(k).catch(() => undefined),
     });

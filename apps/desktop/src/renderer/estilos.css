@@ -79,6 +79,17 @@
   --wc-calidad-baja: #b91c1c;
   --wc-calidad-media: #b4440a;
   --wc-calidad-alta: #166534;
+  /*
+   * Tokens del tema activo que App.vue fija con `variablesDe` (tema.ts): bordes de control (≥ 3:1),
+   * texto de las etiquetas de estado, fondo de la selección y degradado del fondo (temas con
+   * degradado). Estos son los valores de WolfCore claro, de respaldo hasta que carga la ventana.
+   */
+  --wc-borde-control: #858b96;
+  --wc-etiqueta-ok: #1d6b3f;
+  --wc-etiqueta-aviso: #8a5300;
+  --wc-etiqueta-error: #b0243f;
+  --wc-seleccion: #d5d8f0;
+  --wc-fondo-degradado: none;
 }
 :root[data-tema='oscuro'] {
   --wc-superficie-pagina: #14151a;
@@ -193,6 +204,25 @@ body {
 }
 :root[data-cristal='si'][data-tema='oscuro'] .n-card:not(.n-modal) {
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+/*
+ * Temas con degradado (ronda usuario): el degradado es solo el fondo de la aplicación; la barra
+ * lateral, las tarjetas, los diálogos y los menús son sólidos encima (sin `backdrop-filter`, por
+ * la misma razón de nitidez de arriba). Las paradas viven en `temas.ts` y el texto llega a AA sobre
+ * cada una (prueba contraste-temas).
+ */
+:root[data-degradado='si'] body {
+  background: var(--wc-fondo-degradado) fixed;
+}
+:root[data-degradado='si'] .n-card:not(.n-modal) {
+  box-shadow: var(--wc-sombra-1);
+}
+
+/* Texto seleccionado: un tinte del acento sobre la tarjeta que mantiene el texto en AA. */
+::selection {
+  background: var(--wc-seleccion, rgba(var(--acento-rgb), 0.25));
+  color: var(--wc-texto-principal);
 }
 
 /*
@@ -414,17 +444,15 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
  * Contraste de las etiquetas pequeñas (QA final, M1): «Aviso», «Error» e «Instalada» quedaban por
  * debajo de 4,5:1 sobre su fondo teñido. El color del texto se oscurece (claro) o aclara (oscuro).
  */
-:root[data-tema='claro'] .n-tag.n-tag--warning-type {
-  color: #8a5300;
+/* Cada tema fija su color en `--wc-etiqueta-*` (temas.ts); el respaldo es el de WolfCore claro. */
+.n-tag.n-tag--warning-type {
+  color: var(--wc-etiqueta-aviso, #8a5300);
 }
-:root[data-tema='claro'] .n-tag.n-tag--error-type {
-  color: #b0243f;
+.n-tag.n-tag--error-type {
+  color: var(--wc-etiqueta-error, #b0243f);
 }
-:root[data-tema='claro'] .n-tag.n-tag--success-type {
-  color: #1d6b3f;
-}
-:root[data-tema='oscuro'] .n-tag.n-tag--error-type {
-  color: #ff8a9a;
+.n-tag.n-tag--success-type {
+  color: var(--wc-etiqueta-ok, #1d6b3f);
 }
 /* Un botón verde desactivado parecía activo (verde lavado): se ve gris, como desactivado. */
 .n-button.n-button--disabled.n-button--success-type,

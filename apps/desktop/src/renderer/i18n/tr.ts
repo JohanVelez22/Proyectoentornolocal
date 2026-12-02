@@ -3402,7 +3402,7 @@ export const tr: TextosParciales = {
       imagenes: {
         nombre: 'Görseller',
         descripcion:
-          'Dönüştürün (ICO, PNG), sıkıştırın, yeniden boyutlandırın, SVG’ye vektörleştirin ve yapay zekâyla iyileştirin.',
+          'Biçimler arasında dönüştürme (PNG, JPEG, WebP, GIF, BMP, ICO…), sıkıştırma, yeniden boyutlandırma, SVG’ye vektörleştirme ve yapay zekâyla iyileştirme.',
       },
       comprimir: {
         nombre: 'ZIP ve PDF',
@@ -3708,7 +3708,39 @@ export const tr: TextosParciales = {
       original: 'Özgün',
       accion: 'İşlem',
       aIco: 'ICO’ya dönüştür',
-      aPng: 'PNG’ye dönüştür',
+      convertir: {
+        accion: 'Biçimi dönüştür',
+        ayuda:
+          'Bir veya birkaç görüntünün biçimini değiştirin (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO veya SVG). Yeni uzantıyla bir kopya oluşturulur; özgün dosyaya dokunulmaz ve hiçbir şey bu bilgisayardan çıkmaz.',
+        formato: 'Çıkış biçimi',
+        sinPerdida: 'Kayıpsız (daha büyük, özgünle aynı)',
+        bmp32: '32 bit BMP (saydamlığı korur)',
+        fondo: 'Saydam alanlar için arka plan',
+        ladoSvg: 'SVG’nin piksele dönüştürme boyutu (uzun kenar, px)',
+        destino: 'Kaydet',
+        junto: 'Özgünün yanına',
+        otraCarpeta: 'Başka bir klasöre…',
+        nombre: (nombre: string) => `Kopyanın adı: ${nombre} (zaten varsa “(1)” eklenir).`,
+        boton: 'Dönüştür',
+        convirtiendo: 'Dönüştürülüyor…',
+        archivo: 'Oluşturulan dosya',
+        notas: 'Notlar',
+        avisos: {
+          vectorial: 'SVG, seçilen boyutta piksel tabanlı bir görüntüye dönüşür.',
+          animacion: 'Hareketli bir GIF’in yalnızca ilk karesi dönüştürülür.',
+          transparencia:
+            'Bu biçimde saydamlık yoktur: saydam alanlar arka plan rengiyle doldurulur.',
+          calidad: 'Kayıplı sıkıştırma: kalite düştükçe dosya küçülür ve ayrıntı azalır.',
+          paleta: 'GIF en fazla 256 renk ve tam ya da hiç saydamlık destekler.',
+        },
+        avisosCortos: {
+          vectorial: 'piksele dönüştürüldü',
+          animacion: 'yalnızca ilk kare',
+          transparencia: 'saydamlık arka plana',
+          calidad: 'kayıplı',
+          paleta: '256 renk',
+        },
+      },
       comprimir: 'Sıkıştır',
       tamanos: 'ICO boyutları',
       formato: 'Biçim',
@@ -3722,7 +3754,6 @@ export const tr: TextosParciales = {
       sinMejora: 'Sonuç özgünden küçük değil: başka bir kalite veya biçim deneyin.',
       errorAbrir: 'Görsel bu bilgisayarda açılamadı.',
       errorProcesar: 'Görsel işlenemedi.',
-      sufijoConvertida: '-donusturuldu',
       sufijoComprimida: '-sikistirildi',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
       ahorro: (porcentaje: number) =>

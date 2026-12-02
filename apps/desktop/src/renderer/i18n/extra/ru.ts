@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaRu } from '../terminalRemota/ru';
 
 const pr = new Intl.PluralRules('ru');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -57,6 +58,7 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      ...terminalRemotaRu.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Уже есть контейнеры с именем этого проекта Compose, запущенные из другой папки. Ничего не изменяется, чтобы не смешивать проекты.',
       'contenedores.compose_proveedor':
@@ -2700,6 +2702,7 @@ export const ruExtra: TextosParciales = {
         'Любой пользователь сервера сможет его изменить: не давайте право записи группе «остальные».',
     },
     lista: {
+      terminalRemota: terminalRemotaRu.lista,
       saludDiscos: {
         nombre: 'Состояние дисков',
         descripcion: 'Состояние каждого диска, его события и как выносится вердикт.',
@@ -4547,6 +4550,100 @@ export const ruExtra: TextosParciales = {
     protegidas:
       'Никогда не затрагиваются: данные, резервные копии, проекты, базы данных и файлы .env. Ссылки не отслеживаются, и ничего вне путей из этого списка не трогается.',
   },
+  temasUi: {
+    modo: 'Как выбирается тема',
+    modoFijo: 'Выбрать тему',
+    modoSistema: 'Как в системе',
+    modoSistemaAyuda:
+      'Тема меняется вместе со светлым или тёмным режимом системы. Нажмите светлую тему для светлого режима и тёмную — для тёмного.',
+    paraClaro: 'Светлый режим',
+    paraOscuro: 'Тёмный режим',
+    buscar: 'Найти тему',
+    sinResultados: 'Ни одна тема не подходит под запрос.',
+    grupos: { claro: 'Светлые', oscuro: 'Тёмные', degradado: 'С градиентом' },
+    grupoDegradadoAyuda:
+      'Мягкий градиент на фоне и сплошные карточки поверх, чтобы текст оставался чётким.',
+    nombres: {
+      claro: 'WolfCore светлая',
+      oscuro: 'WolfCore тёмная',
+      aurora: 'Сияние',
+      atardecer: 'Закат',
+      oceano: 'Океан',
+      bosque: 'Лес',
+      lavanda: 'Лаванда',
+      medianoche: 'Полночь',
+    },
+    elegir: (nombre: string) => `Использовать тему ${nombre}`,
+    activo: 'Используется',
+    origen: (nombre: string, licencia: string) => `Палитра ${nombre} · ${licencia}`,
+    propio: 'Тема WolfCore',
+    acentoDelTema: 'Из темы',
+    cristalSoloWolfcore: 'Доступно только в темах WolfCore светлая и тёмная.',
+    masTemas: 'Другие темы…',
+  },
+  grabacionExtra: {
+    resolucion: 'Разрешение записи',
+    resoluciones: {
+      original: 'Исходное',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'Внизу справа',
+      'inf-izq': 'Внизу слева',
+      'sup-der': 'Вверху справа',
+      'sup-izq': 'Вверху слева',
+    },
+    tamanos: { pequena: 'Маленькая', mediana: 'Средняя', grande: 'Большая' },
+    agrandar: 'Увеличивать, если источник меньше',
+    agrandarAyuda:
+      'Без этого источник меньше выбранного разрешения записывается в своём размере (увеличение не добавляет деталей).',
+    estimacionSinOrigen: 'Выберите, что записывать, чтобы увидеть примерный размер в минуту.',
+    formato: 'Формат',
+    mp4NoDisponible: 'MP4 недоступен на этом компьютере: запись идёт в WebM.',
+    formatoAyuda:
+      'WebM (VP9 с Opus) работает всегда. MP4 (H.264 с AAC) кодирует само приложение, без внешних программ; он открывается почти в любом плеере.',
+    camara: 'Веб-камера поверх записи',
+    camaraAyuda:
+      'Используется камера по умолчанию; система может спросить разрешение. Она включена только во время записи.',
+    camaraEsquina: 'Угол камеры',
+    camaraTamano: 'Размер камеры',
+    soloWindows: 'Только Windows',
+    windowsMac: 'Windows и macOS',
+    clicsNota:
+      'Подсветка щелчков и показ клавиш недоступны: вне приложения система не даёт надёжно их считывать без отдельной программы.',
+    formatoNota:
+      'Сохраняется в WebM или, если компьютер поддерживает, в MP4. В предпросмотре можно обрезать начало и конец и экспортировать короткий GIF. Всё происходит на этом компьютере: ничего не загружается.',
+    alternativaNota: 'Если хотите, в системе есть и собственная программа записи:',
+    editar: 'Обрезка и экспорт',
+    inicio: 'Начало (с)',
+    fin: 'Конец (с)',
+    marcarInicio: 'Начало здесь',
+    marcarFin: 'Конец здесь',
+    rangoInvalido: 'Начало должно быть раньше конца, минимум на полсекунды.',
+    recortar: 'Обрезать',
+    recortarAyuda:
+      'Выбранный отрезок записывается заново (столько же, сколько он длится) и заменяет несохранённую запись.',
+    recortada: 'Готово: запись обрезана.',
+    cancelar: 'Отмена',
+    gif: 'GIF',
+    gifFps: 'Кадров в секунду',
+    gifAncho: 'Ширина',
+    gifExportar: 'Экспорт в GIF…',
+    gifGuardado: 'GIF сохранён в',
+    errorEdicion: 'Не удалось завершить. Попробуйте отрезок покороче.',
+    vistaFormatoNota: 'WebM открывается в браузерах и VLC, MP4 — почти в любом плеере.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `На выходе ${ancho}×${alto}, ${fps} кадр/с: около ${tamano} в минуту.`,
+    recortando: (pct: number) => `Обрезка… ${pct} %`,
+    gifAyuda: (max: number) => `Из выбранного отрезка, не больше ${max} с и без звука.`,
+    gifProgreso: (n: number, total: number) => `Кадр ${n} из ${total}…`,
+    gifRecortado: (max: number) =>
+      `Отрезок длиннее ${max} с: в GIF попадут только первые ${max} с.`,
+  },
   preferencias: {
     efectoCristal: 'Эффект стекла',
     efectoCristalAyuda:
@@ -5439,7 +5536,6 @@ export const ruExtra: TextosParciales = {
       'Находит временные файлы и кэши, которые можно удалить, и показывает список до удаления',
     atras: 'Назад (Alt+←)',
     adelante: 'Вперёд (Alt+→)',
-    ayuda: 'Справка по этому экрану (F1)',
     volverA: (pantalla: string) => `Вернуться: ${pantalla}`,
   },
   ayuda: {
@@ -6236,4 +6332,5 @@ export const ruExtra: TextosParciales = {
     ayudaRotas:
       'Метки блока WolfCore Dev неполные или повторяются: исправьте их в редакторе, прежде чем добавлять или удалять правила.',
   },
+  terminalRemota: terminalRemotaRu.ui,
 };

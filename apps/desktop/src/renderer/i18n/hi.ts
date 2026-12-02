@@ -3343,7 +3343,8 @@ export const hi: TextosParciales = {
       },
       imagenes: {
         nombre: 'छवियां',
-        descripcion: 'बदलें (ICO, PNG), कंप्रेस करें, आकार बदलें, SVG में वेक्टर बनाएँ और AI से सुधारें।',
+        descripcion:
+          'फ़ॉर्मैट के बीच बदलें (PNG, JPEG, WebP, GIF, BMP, ICO…), संपीड़ित करें, आकार बदलें, SVG में वेक्टर बनाएँ और AI से बेहतर करें।',
       },
       comprimir: {
         nombre: 'ZIP और PDF',
@@ -3649,7 +3650,39 @@ export const hi: TextosParciales = {
       original: 'मूल',
       accion: 'क्या करना है',
       aIco: 'ICO में बदलें',
-      aPng: 'PNG में बदलें',
+      convertir: {
+        accion: 'फ़ॉर्मैट बदलें',
+        ayuda:
+          'एक या कई छवियों का फ़ॉर्मैट बदलें (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO या SVG)। नए एक्सटेंशन के साथ एक प्रति बनती है; मूल फ़ाइल नहीं बदलती और कुछ भी इस कंप्यूटर से बाहर नहीं जाता।',
+        formato: 'आउटपुट फ़ॉर्मैट',
+        sinPerdida: 'बिना हानि (बड़ी, मूल के समान)',
+        bmp32: '32-बिट BMP (पारदर्शिता बनी रहती है)',
+        fondo: 'पारदर्शी हिस्सों का पृष्ठभूमि रंग',
+        ladoSvg: 'रैस्टर करते समय SVG का आकार (लंबी भुजा, px)',
+        destino: 'सहेजें',
+        junto: 'मूल फ़ाइल के पास',
+        otraCarpeta: 'किसी दूसरे फ़ोल्डर में…',
+        nombre: (nombre: string) =>
+          `प्रति का नाम: ${nombre} (यदि पहले से मौजूद है, तो “(1)” जोड़ा जाता है)।`,
+        boton: 'बदलें',
+        convirtiendo: 'बदला जा रहा है…',
+        archivo: 'बनाई गई फ़ाइल',
+        notas: 'टिप्पणियाँ',
+        avisos: {
+          vectorial: 'SVG चुने गए आकार की पिक्सेल छवि बन जाती है।',
+          animacion: 'एनिमेटेड GIF का केवल पहला फ़्रेम बदला जाता है।',
+          transparencia: 'इस फ़ॉर्मैट में पारदर्शिता नहीं है: पारदर्शी हिस्से पृष्ठभूमि रंग से भरे जाते हैं।',
+          calidad: 'हानि वाला संपीड़न: कम गुणवत्ता से फ़ाइल छोटी और विवरण कम होता है।',
+          paleta: 'GIF अधिकतम 256 रंग और पूरी या शून्य पारदर्शिता ही संभालता है।',
+        },
+        avisosCortos: {
+          vectorial: 'रैस्टर किया गया',
+          animacion: 'केवल पहला फ़्रेम',
+          transparencia: 'पारदर्शिता पृष्ठभूमि पर',
+          calidad: 'हानि वाला',
+          paleta: '256 रंग',
+        },
+      },
       comprimir: 'संपीड़ित करें',
       tamanos: 'ICO के आकार',
       formato: 'फ़ॉर्मेट',
@@ -3663,7 +3696,6 @@ export const hi: TextosParciales = {
       sinMejora: 'परिणाम मूल फ़ाइल से छोटा नहीं हुआ: किसी अन्य गुणवत्ता या फ़ॉर्मेट के साथ प्रयास करें।',
       errorAbrir: 'इस कंप्यूटर पर छवि खोली नहीं जा सकी।',
       errorProcesar: 'छवि प्रोसेस नहीं की जा सकी।',
-      sufijoConvertida: '-रूपांतरित',
       sufijoComprimida: '-संपीड़ित',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
       ahorro: (porcentaje: number) =>
