@@ -1922,14 +1922,14 @@ export function idPlantilla(v: unknown): string {
   return t;
 }
 
-/** Ids de sitios detectados en Laragon, XAMPP o Herd (`laragon-0123456789ab`): nunca una ruta. */
+/** Ids de sitios detectados en Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay o EnvKit (`laragon-0123456789ab`): nunca una ruta. */
 export function idsImportar(v: unknown): string[] {
   if (!Array.isArray(v) || v.length < 1 || v.length > 200) {
     throw new Error('Argumento no válido: sitios a importar');
   }
   return v.map((x) => {
     const t = textoAcotado(x, 1, 40, 'sitio a importar');
-    if (!/^(?:laragon|xampp|herd)-[0-9a-f]{12}$/.test(t)) {
+    if (!/^(?:laragon|xampp|herd|flyenv|wampserver|servbay|envkit)-[0-9a-f]{12}$/.test(t)) {
       throw new Error('Argumento no válido: sitio a importar');
     }
     return t;
