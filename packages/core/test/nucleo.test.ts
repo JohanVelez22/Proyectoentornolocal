@@ -1496,13 +1496,46 @@ describe('Nucleo (Etapa B)', () => {
     expect(vigilar).toHaveBeenCalledWith(base);
   });
 
+  it('primeros pasos: el estado de un equipo nuevo no tiene nada en uso y solo lee', async () => {
+    const n = await crear();
+    const antes = existsSync(path.join(base, 'config.json'))
+      ? readFileSync(path.join(base, 'config.json'), 'utf8')
+      : null;
+    expect(await n.primerosPasosEnUso()).toBe(false);
+    const e = await n.estadoPrimerosPasos();
+    expect(e.enUso).toBe(false);
+    expect(e.sitios).toBe(0);
+    expect(e.hechos.sitio).toBe(false);
+    expect(e.puertos.map((p) => p.puerto)).toEqual([80, 443]);
+    const despues = existsSync(path.join(base, 'config.json'))
+      ? readFileSync(path.join(base, 'config.json'), 'utf8')
+      : null;
+    expect(despues).toBe(antes);
+  });
+
+  it('primeros pasos: deshacer el primer sitio exige confirmado === true y un sitio que exista', async () => {
+    const n = await crear();
+    await expect(n.deshacerPrimerSitio('x', false, 'si')).rejects.toMatchObject({
+      codigo: 'proyectos.argumento_invalido',
+    });
+    await expect(n.deshacerPrimerSitio('no-existe', false, true)).rejects.toMatchObject({
+      codigo: 'proyectos.argumento_invalido',
+    });
+    await expect(n.comprobarPrimerSitio('no-existe')).rejects.toMatchObject({
+      codigo: 'proyectos.argumento_invalido',
+    });
+  });
+
   it('preferencias de la interfaz: por defecto, guardar parcial y rechazo estricto', async () => {
     const n = await crear();
     expect(await n.preferenciasUi()).toEqual({
       tema: 'sistema',
+      temaSistemaClaro: 'claro',
+      temaSistemaOscuro: 'oscuro',
       idioma: null,
       acento: null,
       asistenteVisto: false,
+      asistenteConfigVisto: false,
       avisoCostoAgentes: false,
       seccionesAvanzadas: false,
       animacionInicio: true,
@@ -1560,6 +1593,12 @@ describe('Nucleo (Etapa B)', () => {
       maxMinutos: 60,
       maxMb: 2048,
       excluirWolf: true,
+      resolucion: 'original',
+      agrandar: false,
+      formato: 'webm',
+      camara: false,
+      camaraEsquina: 'inf-der',
+      camaraTamano: 'pequena',
     };
     expect(await n.grabacionConfig()).toEqual(defecto);
     expect(await n.guardarGrabacionConfig({ fps: 60, audioSistema: true })).toEqual({
@@ -1568,7 +1607,7 @@ describe('Nucleo (Etapa B)', () => {
       audioSistema: true,
     });
     expect((await n.guardarGrabacionConfig({ maxMinutos: 5 })).fps).toBe(60);
-    await expect(n.guardarGrabacionConfig({ fps: 24 } as never)).rejects.toMatchObject({
+    await expect(n.guardarGrabacionConfig({ fps: 25 } as never)).rejects.toMatchObject({
       codigo: 'grabacion.config_invalida',
     });
     await expect(n.guardarGrabacionConfig({ maxMb: 1 })).rejects.toMatchObject({

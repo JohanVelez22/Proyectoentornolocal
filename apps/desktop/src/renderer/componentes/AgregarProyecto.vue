@@ -32,7 +32,11 @@ import {
 import ListaRepos from './ListaRepos.vue';
 import PanelProgreso from './PanelProgreso.vue';
 
-const props = defineProps<{ show: boolean }>();
+const props = defineProps<{
+  show: boolean;
+  /** Pestaña con la que se abre (por defecto, GitHub). */
+  pestanaInicial?: 'github' | 'url' | 'carpeta';
+}>();
 const emit = defineEmits<{
   cerrar: [];
   /** Carpeta lista para el asistente de receta (clonada o elegida). */
@@ -78,6 +82,7 @@ watch(
       return;
     }
     errorClon.value = null;
+    if (props.pestanaInicial) pestana.value = props.pestanaInicial;
     void cargarConexion();
     void ejecutar('carpeta', () => proyectos.cargarCarpeta());
   },

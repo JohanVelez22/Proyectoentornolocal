@@ -24,6 +24,10 @@ const prep = (o: Partial<PreparacionGrabacion> = {}): PreparacionGrabacion => ({
   nombreOrigen: 'Pantalla 1',
   atajoDetener: 'Ctrl+Shift+F9',
   trozoMs: 1000,
+  resolucion: 'original',
+  agrandar: false,
+  formato: 'webm',
+  camara: null,
   ...o,
 });
 
@@ -279,5 +283,85 @@ describe('motor de la grabadora (G2g)', () => {
     await t.motor.iniciar();
     await t.motor.iniciar();
     expect(t.entorno.abrirOrigen).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('motor de la grabadora: pausa, MP4 y cámara (ronda usuario)', () => {
+  it('pausar y reanudar son seguros: sin efecto fuera de lugar y sin repetir la orden', async () => {
+    const t = armar(prep({ cuentaAtras: true }), {
+      // La cuenta atrás no avanza hasta que se suelta: se prueba pausar dentro de ella.
+      esperar: () => new Promise<void>((r) => setTimeout(r, 0)),
+    });
+    const inicio = t.motor.iniciar();
+    t.motor.pausar();
+    t.motor.reanudar();
+    await inicio;
+    // Nada de pausar/reanudar llegó al grabador en la cuenta atrás ni antes de empezar.
+    expect(t.grabador.acciones).toEqual(['start']);
+    t.motor.reanudar(); // sin pausa: no hace nada
+    t.motor.pausar();
+    t.motor.pausar(); // dos veces: una sola pausa
+    expect(t.grabador.acciones).toEqual(['start', 'pause']);
+    t.motor.reanudar();
+    t.motor.reanudar();
+    expect(t.grabador.acciones).toEqual(['start', 'pause', 'resume']);
+    expect(t.tipos().filter((x) => x === 'pausada' || x === 'reanudada')).toEqual([
+      'pausada',
+      'reanudada',
+    ]);
+    // Tras detener, pausar ya no toca el grabador.
+    t.motor.detener();
+    await dejarCorrer();
+    t.motor.pausar();
+    expect(t.grabador.acciones).toEqual(['start', 'pause', 'resume', 'stop']);
+  });
+
+  it('con MP4 graba con H.264/AAC y nunca cae a WebM con la extensión equivocada', async () => {
+    let usado = '';
+    const t = armar(prep({ formato: 'mp4' }), {
+      soportaMime: (m) => m.startsWith('video/mp4'),
+    });
+    (t.entorno.componer as ReturnType<typeof vi.fn>).mockImplementation(async () => ({
+      cerrar: () => undefined,
+      alTerminar: () => undefined,
+      crearGrabador: (mime: string) => {
+        usado = mime;
+        return t.grabador;
+      },
+    }));
+    await t.motor.iniciar();
+    expect(usado).toBe('video/mp4;codecs=avc1.640028,mp4a.40.2');
+    const sinMp4 = armar(prep({ formato: 'mp4' }), {
+      soportaMime: (m) => m.startsWith('video/webm'),
+    });
+    await sinMp4.motor.iniciar();
+    expect(sinMp4.reportes).toEqual([{ tipo: 'error', codigo: 'codec' }]);
+    expect(sinMp4.entorno.abrirOrigen).not.toHaveBeenCalled();
+  });
+
+  it('con cámara la abre y la pasa a la composición; si se niega, no graba y suelta todo', async () => {
+    const cam = { getTracks: () => [{ stop: () => undefined }] };
+    const abrirCamara = vi.fn(async () => cam);
+    const t = armar(prep({ camara: { esquina: 'inf-der', tamano: 'pequena' } }), { abrirCamara });
+    await t.motor.iniciar();
+    expect(abrirCamara).toHaveBeenCalledTimes(1);
+    expect((t.entorno.componer as ReturnType<typeof vi.fn>).mock.calls[0]![0].camara).toBe(cam);
+
+    const negada = armar(prep({ camara: { esquina: 'sup-izq', tamano: 'grande' } }), {
+      abrirCamara: async () => {
+        throw Object.assign(new Error('no'), { name: 'NotAllowedError' });
+      },
+    });
+    await negada.motor.iniciar();
+    expect(negada.reportes).toEqual([{ tipo: 'error', codigo: 'permiso' }]);
+    expect(negada.parado).toContain('origen');
+    expect(negada.entorno.componer).not.toHaveBeenCalled();
+  });
+
+  it('sin cámara pedida no se abre la cámara', async () => {
+    const abrirCamara = vi.fn(async () => ({}));
+    const t = armar(prep(), { abrirCamara });
+    await t.motor.iniciar();
+    expect(abrirCamara).not.toHaveBeenCalled();
   });
 });

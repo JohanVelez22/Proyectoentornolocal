@@ -5,6 +5,15 @@
  */
 export { fuenteFirmaDe } from './catalogo/huellas';
 export {
+  BASE_POR_OMISION,
+  BASES_STACK,
+  COMPONENTES_STACK,
+  PERFILES,
+  PERFILES_STACK,
+  SERVIDORES_PRIMEROS_PASOS,
+  serviciosDeEleccion,
+} from './primerosPasos/perfiles';
+export {
   alcanceDe,
   dominioPublicoValido,
   modoTailscaleDe,
@@ -15,10 +24,20 @@ export {
   ATAJO_CAPTURA_POR_DEFECTO,
   BYTES_TEXTO_DIFF,
   CALIDADES_GRABACION,
+  ESQUINAS_CAMARA,
+  FORMATOS_GRABACION,
   FPS_GRABACION,
+  RESOLUCIONES_GRABACION,
+  TAMANOS_CAMARA,
   LIMITES_GRABACION,
   IDIOMAS_UI,
+  IDS_TEMAS,
   MAX_BYTES_EDITOR,
+  TEMAS_CLAROS,
+  TEMAS_DEGRADADO,
+  TEMAS_OSCUROS,
+  temaEfectivo,
+  temaEsOscuro,
 } from './constantesUi';
 export {
   MAX_COLECCION_HTTP,

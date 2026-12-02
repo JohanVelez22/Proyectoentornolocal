@@ -30,6 +30,7 @@ import {
   type Rutas,
   type ServicioTelegram,
   type TemaUi,
+  temaEsOscuro,
 } from '@pel/core';
 import type { ApiSistema } from '../shared/api';
 import { Notificador } from './notificaciones';
@@ -195,7 +196,8 @@ const sistema: ApiSistema = {
 
 /** Tema de la ventana (barra de título, diálogos nativos y `prefers-color-scheme`). */
 function aplicarTema(tema: TemaUi): void {
-  nativeTheme.themeSource = tema === 'claro' ? 'light' : tema === 'oscuro' ? 'dark' : 'system';
+  // Un tema con nombre fija el modo de su base (claro u oscuro); «Seguir al sistema» lo libera.
+  nativeTheme.themeSource = tema === 'sistema' ? 'system' : temaEsOscuro(tema) ? 'dark' : 'light';
 }
 
 /** Tema e idioma elegidos en la interfaz: ventana, bandeja y diálogos nativos. */

@@ -34,6 +34,11 @@ const api: ApiVentanaGrabadora & ApiVistaPrevia = {
   abrirCarpeta: () => ipcRenderer.invoke(CANALES_GRABADORA.vistaAbrirCarpeta),
   descartar: () => ipcRenderer.invoke(CANALES_GRABADORA.vistaDescartar),
   cerrar: () => ipcRenderer.invoke(CANALES_GRABADORA.vistaCerrar),
+  recorteIniciar: (formato) => ipcRenderer.invoke(CANALES_GRABADORA.vistaRecorteIniciar, formato),
+  recorteTrozo: (bytes) => ipcRenderer.invoke(CANALES_GRABADORA.vistaRecorteTrozo, bytes),
+  recorteFin: (segundos) => ipcRenderer.invoke(CANALES_GRABADORA.vistaRecorteFin, segundos),
+  recorteCancelar: () => ipcRenderer.invoke(CANALES_GRABADORA.vistaRecorteCancelar),
+  guardarGif: (bytes) => ipcRenderer.invoke(CANALES_GRABADORA.vistaGuardarGif, bytes),
 };
 
 contextBridge.exposeInMainWorld('grabadora', api);

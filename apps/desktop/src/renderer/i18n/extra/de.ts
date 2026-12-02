@@ -4619,6 +4619,102 @@ export const deExtra: TextosParciales = {
     protegidas:
       'Nie angetastet: Daten, Sicherungen, Projekte, Datenbanken oder .env-Dateien. Verknüpfungen werden nicht verfolgt, und nichts außerhalb der Pfade dieser Liste wird berührt.',
   },
+  temasUi: {
+    modo: 'Wie das Design gewählt wird',
+    modoFijo: 'Design wählen',
+    modoSistema: 'System folgen',
+    modoSistemaAyuda:
+      'Das Design wechselt mit dem hellen oder dunklen Modus Ihres Systems. Klicken Sie ein helles Design für den hellen Modus und ein dunkles für den dunklen Modus an.',
+    paraClaro: 'Heller Modus',
+    paraOscuro: 'Dunkler Modus',
+    buscar: 'Design suchen',
+    sinResultados: 'Kein Design passt zur Suche.',
+    grupos: { claro: 'Hell', oscuro: 'Dunkel', degradado: 'Mit Farbverlauf' },
+    grupoDegradadoAyuda:
+      'Ein sanfter Farbverlauf im Hintergrund und deckende Karten darüber, damit der Text scharf bleibt.',
+    nombres: {
+      claro: 'WolfCore Hell',
+      oscuro: 'WolfCore Dunkel',
+      aurora: 'Polarlicht',
+      atardecer: 'Sonnenuntergang',
+      oceano: 'Ozean',
+      bosque: 'Wald',
+      lavanda: 'Lavendel',
+      medianoche: 'Mitternacht',
+    },
+    elegir: (nombre: string) => `Design ${nombre} verwenden`,
+    activo: 'Aktiv',
+    origen: (nombre: string, licencia: string) => `Palette ${nombre} · ${licencia}`,
+    propio: 'WolfCore-Design',
+    acentoDelTema: 'Vom Design',
+    cristalSoloWolfcore: 'Nur in den Designs WolfCore Hell und Dunkel verfügbar.',
+    masTemas: 'Weitere Designs…',
+  },
+  grabacionExtra: {
+    resolucion: 'Ausgabeauflösung',
+    resoluciones: {
+      original: 'Original',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'Unten rechts',
+      'inf-izq': 'Unten links',
+      'sup-der': 'Oben rechts',
+      'sup-izq': 'Oben links',
+    },
+    tamanos: { pequena: 'Klein', mediana: 'Mittel', grande: 'Groß' },
+    agrandar: 'Vergrößern, wenn die Quelle kleiner ist',
+    agrandarAyuda:
+      'Ohne diese Option wird eine kleinere Quelle in ihrer eigenen Größe aufgenommen (Vergrößern fügt keine Details hinzu).',
+    estimacionSinOrigen:
+      'Wählen Sie aus, was aufgenommen wird, um die geschätzte Größe pro Minute zu sehen.',
+    formato: 'Format',
+    mp4NoDisponible: 'MP4 ist auf diesem Computer nicht verfügbar: Aufnahme in WebM.',
+    formatoAyuda:
+      'WebM (VP9 mit Opus) funktioniert immer. MP4 (H.264 mit AAC) kodiert die App selbst, ohne externe Programme, und es läuft in fast jedem Player.',
+    camara: 'Webcam einblenden',
+    camaraAyuda:
+      'Verwendet die Standardkamera; das System kann um Erlaubnis bitten. Sie ist nur während der Aufnahme an.',
+    camaraEsquina: 'Ecke der Kamera',
+    camaraTamano: 'Größe der Kamera',
+    soloWindows: 'Nur Windows',
+    windowsMac: 'Windows und macOS',
+    clicsNota:
+      'Klicks hervorheben und Tasten anzeigen ist nicht verfügbar: Außerhalb der App lässt das System sie ohne separates Programm nicht zuverlässig auslesen.',
+    formatoNota:
+      'Gespeichert als WebM oder, wenn Ihr Computer es unterstützt, als MP4. In der Vorschau können Sie Anfang und Ende kürzen und ein kurzes GIF exportieren. Alles geschieht auf diesem Computer: Nichts wird hochgeladen.',
+    alternativaNota: 'Wenn Sie möchten, hat Ihr System auch eine eigene Aufnahmefunktion:',
+    editar: 'Kürzen und exportieren',
+    inicio: 'Anfang (s)',
+    fin: 'Ende (s)',
+    marcarInicio: 'Anfang hier',
+    marcarFin: 'Ende hier',
+    rangoInvalido:
+      'Wählen Sie einen Anfang vor dem Ende, mit mindestens einer halben Sekunde Abstand.',
+    recortar: 'Kürzen',
+    recortarAyuda:
+      'Der gewählte Abschnitt wird neu aufgenommen (das dauert so lange wie er) und ersetzt die ungespeicherte Aufnahme.',
+    recortada: 'Fertig: Die Aufnahme wurde gekürzt.',
+    cancelar: 'Abbrechen',
+    gif: 'GIF',
+    gifFps: 'Bilder pro Sekunde',
+    gifAncho: 'Breite',
+    gifExportar: 'Als GIF exportieren…',
+    gifGuardado: 'GIF gespeichert unter',
+    errorEdicion: 'Konnte nicht abgeschlossen werden. Versuchen Sie einen kürzeren Abschnitt.',
+    vistaFormatoNota: 'WebM öffnet sich in Browsern und VLC, MP4 in fast jedem Player.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `Ausgabe: ${ancho}×${alto} bei ${fps} fps, etwa ${tamano} pro Minute.`,
+    recortando: (pct: number) => `Wird gekürzt… ${pct} %`,
+    gifAyuda: (max: number) => `Aus dem gewählten Abschnitt, höchstens ${max} s und ohne Ton.`,
+    gifProgreso: (n: number, total: number) => `Bild ${n} von ${total}…`,
+    gifRecortado: (max: number) =>
+      `Der Abschnitt ist länger als ${max} s: Das GIF nutzt nur die ersten ${max} s.`,
+  },
   preferencias: {
     efectoCristal: 'Glaseffekt',
     efectoCristalAyuda:
@@ -5666,6 +5762,11 @@ export const deExtra: TextosParciales = {
       estatico: 'Statisch',
     },
     tipos: {
+      php: { nombre: 'PHP-Seite', descripcion: 'Eine fertige index.php, ohne Downloads.' },
+      node: {
+        nombre: 'Minimales Node.js',
+        descripcion: 'Ein server.js ohne Pakete zum Herunterladen.',
+      },
       rails: {
         nombre: 'Ruby on Rails',
         descripcion: 'Ruby · rails new',
@@ -6336,4 +6437,237 @@ export const deExtra: TextosParciales = {
   },
   terminalRemota: terminalRemotaDe.ui,
   topologia: topologiaDe,
+  primerosPasos: {
+    titulo: 'Assistent für die ersten Schritte',
+    pasoDe: (n: number, total: number) => `Schritt ${n} von ${total}`,
+    etiquetas: {
+      bienvenida: 'Willkommen',
+      empezar: 'Start',
+      servidor: 'Webserver',
+      stack: 'Stack',
+      https: 'HTTPS',
+      sitio: 'Erste Website',
+    },
+    hecho: 'Fertig',
+    atras: 'Zurück',
+    omitir: 'Schritt überspringen',
+    luego: 'Später',
+    continuar: 'Weiter',
+    cerrar: 'Assistenten schließen',
+    recomendado: 'Empfohlen',
+    tardaMas: 'Dauert länger',
+    yaHecho: 'Bereits erledigt',
+    salir: {
+      titulo: 'Assistenten verlassen?',
+      texto:
+        'Was bereits installiert ist, bleibt erhalten. Sie können ihn unter Einstellungen › Allgemein erneut öffnen.',
+      seguir: 'Hier bleiben',
+      salir: 'Verlassen',
+    },
+    bienvenida: {
+      titulo: 'Willkommen bei WolfCore Dev',
+      texto:
+        'In wenigen Minuten haben Sie einen Webserver, Ihre Sprache und auf Wunsch eine Datenbank, mit Ihrer ersten Website unter https://….test. Sie können jeden Schritt überspringen.',
+      idioma: 'Sprache',
+      tema: 'Design',
+      nota: 'Es wird nichts installiert oder geändert, bis Sie die Schaltfläche des jeweiligen Schritts drücken.',
+      empezar: 'Los geht’s',
+    },
+    empezar: {
+      titulo: 'Wie möchten Sie beginnen?',
+      cero: 'Ganz neu anfangen',
+      ceroTexto: 'Wir installieren nur, was Sie auswählen.',
+      importar: 'Meine Projekte übernehmen',
+      importarTexto:
+        'Aus Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay oder EnvKit. Sie sehen die Liste vor dem Import.',
+      encontrado: (programa: string, n: number) =>
+        `Gefunden: ${programa} · ${n} ${n === 1 ? 'Projekt' : 'Projekte'}`,
+      ninguno:
+        'Auf diesem Computer wurde weder Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay noch EnvKit gefunden.',
+      abrirImportador: 'Importer öffnen',
+      perfil: 'Profil wiederherstellen',
+      perfilTexto: 'Eine .wolfperfil-Datei, die auf einem anderen Computer exportiert wurde.',
+      abrirPerfil: 'Profil auswählen',
+      otraPila: (programa: string) =>
+        `${programa} verwendet möglicherweise die Ports 80 und 3306. WolfCore Dev beendet es nicht: Schließen Sie es selbst oder wählen Sie im nächsten Schritt einen anderen Port.`,
+    },
+    servidor: {
+      titulo: 'Webserver',
+      texto: 'Er liefert Ihre .test-Websites aus. Er lauscht nur auf diesem Computer (127.0.0.1).',
+      nginx: 'Schnell und leicht. Passt für die meisten Projekte.',
+      apache: 'Für Websites mit .htaccess. Läuft hinter Nginx.',
+      puertoOcupado: (puerto: number, programa: string) =>
+        `Port ${puerto} wird von ${programa} verwendet. WolfCore Dev beendet es nicht.`,
+      usarOtroPuerto: 'Anderen Port verwenden',
+      sinArreglo:
+        'Es gibt keine automatische Lösung: Schließen Sie dieses Programm oder prüfen Sie es in Doctor.',
+      puertoCambiado: 'Erledigt: WolfCore Dev verwendet einen anderen Port.',
+      carpeta: 'Projektordner',
+      cambiar: 'Ändern…',
+      vigilar: 'Neue Projekte in diesem Ordner automatisch hinzufügen',
+      instalar: (nombre: string) => `${nombre} installieren`,
+    },
+    stack: {
+      titulo: 'Wählen Sie Ihren Stack',
+      texto: 'Ein Profil wählt die üblichen Optionen aus. Sie können jedes Kästchen ändern.',
+      perfiles: {
+        php: 'PHP / Laravel',
+        wordpress: 'WordPress',
+        node: 'Node / JS',
+        python: 'Python',
+        personalizado: 'Benutzerdefiniert',
+      },
+      lenguajes: 'Sprachen und Werkzeuge',
+      base: 'Datenbank',
+      ninguna: 'Keine',
+      componentes: {
+        php: 'Laravel, WordPress und PHP',
+        composer: 'PHP-Pakete',
+        node: 'JavaScript und TypeScript',
+        python: 'Skripte, Django und FastAPI',
+        mailpit: 'Test-E-Mail',
+        redis: 'Cache und Warteschlangen',
+      },
+      bases: {
+        mysql: 'Die kompatibelste (8.4 LTS)',
+        mariadb: 'Kompatibel mit MySQL',
+        postgresql: 'Für komplexe Daten',
+      },
+      sinVersion: 'Keine Version mit offizieller Prüfsumme: wird nicht angeboten.',
+      total: (tamano: string) =>
+        `Etwa ${tamano} werden aus den offiziellen Quellen heruntergeladen. Jede Datei wird mit ihrer SHA-256-Prüfsumme verifiziert.`,
+      totalSinTamano:
+        'Wird aus den offiziellen Quellen heruntergeladen. Jede Datei wird mit ihrer SHA-256-Prüfsumme verifiziert.',
+      nada: 'Alles Ausgewählte ist bereits installiert.',
+      instalar: (n: number) => `Installieren (${n})`,
+    },
+    plan: {
+      listo: 'Bereit',
+      seInstalara: 'Wird installiert',
+      cargando: 'Katalog wird gelesen…',
+    },
+    progreso: {
+      fases: {
+        esperando: 'Wartet',
+        descargando: 'Wird heruntergeladen',
+        verificando: 'Prüfsumme wird geprüft',
+        extrayendo: 'Wird entpackt',
+        compilando: 'Wird kompiliert',
+        listo: 'Bereit',
+        error: 'Fehler',
+        cancelado: 'Abgebrochen',
+      },
+      cancelar: 'Abbrechen',
+      reintentar: 'Erneut versuchen',
+      reintentarFallidos: 'Fehlgeschlagenes wiederholen',
+      anuncio: (nombre: string, fase: string) => `${nombre}: ${fase}`,
+    },
+    https: {
+      titulo: '.test-Domains und HTTPS',
+      texto:
+        'WolfCore Dev erstellt eine Zertifizierungsstelle nur für diesen Computer, beschränkt auf .test-Namen.',
+      instalada: 'Auf diesem Computer vertrauenswürdig',
+      noInstalada: 'Noch nicht vertrauenswürdig',
+      instalar: 'Lokale Zertifizierungsstelle installieren',
+      confirmarTitulo: 'Lokale Zertifizierungsstelle installieren',
+      confirmarTexto:
+        'Windows zeigt Ihnen eine Sicherheitswarnung: Bestätigen Sie, dass Sie „WolfCore Dev“ vertrauen. Sie gilt nur für .test-Namen.',
+      firefox: 'Auch in Firefox (vorher schließen)',
+      node: 'Auch in Node.js (alle Terminals)',
+      hosts:
+        'Jede Website fügt der hosts-Datei die Zeile „127.0.0.1 name.test“ hinzu. Windows fragt bei der Änderung nach der Administratorberechtigung.',
+      omitido:
+        'Ohne sie öffnen Websites mit einer Browserwarnung. Sie können es später unter Einstellungen › HTTPS nachholen.',
+    },
+    sitio: {
+      titulo: 'Ihre erste Website',
+      texto: 'Wir erstellen sie jetzt und öffnen sie in Ihrem Browser.',
+      opciones: {
+        php: {
+          titulo: 'PHP-Startseite',
+          texto: 'Eine index.php, die die PHP-Version anzeigt.',
+          coste: 'Keine Downloads · Sekunden',
+        },
+        laravel: {
+          titulo: 'Laravel',
+          texto: 'Eine neue Laravel-Anwendung.',
+          coste: 'Lädt Pakete herunter · einige Minuten',
+        },
+        node: {
+          titulo: 'Node.js',
+          texto: 'Ein winziger Server in server.js.',
+          coste: 'Keine Downloads · Sekunden',
+        },
+        react: {
+          titulo: 'Vite + React',
+          texto: 'Ein React-Projekt mit Vite.',
+          coste: 'Lädt Pakete herunter · einige Minuten',
+        },
+      },
+      existente: 'Ich habe bereits ein Projekt',
+      existenteTexto:
+        'Wählen Sie den Ordner unter Projekte: Es wird dort ausgeliefert, wo es liegt, nichts wird kopiert.',
+      elegirCarpeta: 'Meinen Ordner wählen',
+      nombre: 'Name',
+      url: (url: string) => `Wird unter ${url} geöffnet`,
+      nombreInvalido: 'Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche (bis zu 40).',
+      nombreUsado: 'Es gibt bereits eine Website mit diesem Namen.',
+      antes: 'Vor dem Erstellen',
+      sinCarpeta: 'Wählen Sie zuerst im Schritt Webserver den Projektordner.',
+      crear: (dominio: string) => `${dominio} erstellen`,
+      creando: 'Website wird erstellt…',
+      fallo: 'Die Website konnte nicht erstellt werden.',
+      deshacer: 'Erstelltes rückgängig machen',
+      deshacerTitulo: 'Erstelltes rückgängig machen',
+      deshacerTexto:
+        'Die Website und ihre Zeile in der hosts-Datei werden entfernt. Enthält der Ordner nur, was der Assistent erstellt hat, kommt er in den Papierkorb.',
+      deshecho: 'Die Website wurde entfernt.',
+      deshechoCarpeta: 'Die Website wurde entfernt und ihr Ordner liegt im Papierkorb.',
+    },
+    final: {
+      titulo: 'Alles bereit',
+      comprobando: 'Website wird geprüft…',
+      ok: (url: string) => `${url} antwortet.`,
+      abrir: 'Im Browser öffnen',
+      irProyectos: 'Zu Projekte',
+      bloqueado: 'Etwas verhindert das Öffnen der Website:',
+      bloqueos: {
+        servicio: (nombre: string) => `${nombre} ist ausgeschaltet.`,
+        puerto: (puerto: number, programa: string) =>
+          `Port ${puerto} wird von ${programa} verwendet.`,
+        ca: 'Der Browser vertraut der lokalen Zertifizierungsstelle noch nicht.',
+        noResponde: (puerto: number) => `Auf Port ${puerto} antwortet nichts.`,
+      },
+      encender: 'Einschalten',
+      encenderTitulo: (nombre: string) => `${nombre} einschalten`,
+      encenderTexto: 'Läuft nur auf diesem Computer (127.0.0.1).',
+      comprobar: 'Erneut prüfen',
+      sinSitio: 'Sie haben keine Website erstellt: Das geht jederzeit unter Projekte.',
+      cambios: 'Das hat sich auf Ihrem Computer geändert',
+      sinCambios: 'Auf Ihrem Computer hat sich nichts geändert.',
+      cambio: {
+        instalado: (nombre: string, version: string) =>
+          `${nombre} ${version}, im Datenordner von WolfCore Dev`,
+        phpDefecto: (rama: string) => `PHP ${rama} ist das PHP des Terminals`,
+        carpeta: (ruta: string) => `Projektordner: ${ruta}`,
+        ca: 'Lokale Zertifizierungsstelle in den Zertifikaten Ihres Benutzers',
+        firefox: 'Firefox vertraut der lokalen Zertifizierungsstelle',
+        node: 'Die Variable NODE_EXTRA_CA_CERTS Ihres Benutzers',
+        sitio: (dominio: string) => `Website ${dominio} und ihre Zeile in der hosts-Datei`,
+        puerto: 'Ein Port von WolfCore Dev wurde geändert, um ein anderes Programm zu umgehen',
+      },
+      recorrido: 'Sollen wir Ihnen zeigen, wo sich alles befindet?',
+      verRecorrido: 'Rundgang ansehen (1 Min.)',
+      terminar: 'Abschließen',
+    },
+    reabrir: {
+      ajustes: 'Assistent für die ersten Schritte',
+      ajustesAyuda:
+        'Richtet Webserver, Sprachen, HTTPS und eine erste Website ein. Markiert, was schon erledigt ist.',
+      abrir: 'Öffnen',
+      paleta: 'Assistenten für die ersten Schritte öffnen',
+      vacio: 'Zum ersten Mal hier? Richten Sie Ihre Umgebung in wenigen Minuten ein.',
+      vacioBoton: 'Meine Umgebung einrichten',
+    },
+  },
 };

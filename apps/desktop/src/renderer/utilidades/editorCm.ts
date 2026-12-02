@@ -19,7 +19,7 @@ import {
   lineNumbers,
 } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
-import { COLORES_EDITOR } from './coloresEditor';
+import { COLORES_EDITOR, variableEditor } from './coloresEditor';
 
 /**
  * Editor de código (D43): CodeMirror 6, empaquetado (sin CDN) y con los lenguajes en trozos aparte
@@ -29,7 +29,13 @@ import { COLORES_EDITOR } from './coloresEditor';
 
 /** Tema de CodeMirror a partir de los colores (fondo, texto, margen y resaltado de sintaxis). */
 export function temaEditor(oscuro: boolean): Extension {
-  const c = COLORES_EDITOR[oscuro ? 'oscuro' : 'claro'];
+  // Cada color es una variable CSS del tema activo (con el de WolfCore de respaldo).
+  const c = Object.fromEntries(
+    Object.keys(COLORES_EDITOR.claro).map((k) => [
+      k,
+      variableEditor(k as keyof typeof COLORES_EDITOR.claro, oscuro),
+    ]),
+  ) as Record<keyof typeof COLORES_EDITOR.claro, string>;
   const vista = EditorView.theme(
     {
       '&': { color: c.texto, backgroundColor: c.fondo, height: '100%' },

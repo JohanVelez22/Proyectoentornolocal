@@ -10,6 +10,10 @@ import type {
   VisibilidadAsciinema,
 } from '@pel/core';
 import type {
+  ComprobacionSitio,
+  ElementoPlan,
+  EstadoPrimerosPasos,
+  ServicioPrimerosPasos,
   EstadoLmStudio,
   SugerenciaModeloPublica,
   AccionCompose,
@@ -1907,6 +1911,39 @@ export interface ApiEntorno {
     instalados(servicio: string): Promise<string[]>;
     /** Solo los binarios (en servicios de datos, los datos quedan). */
     desinstalar(servicio: ServicioVersiones, version: string): Promise<void>;
+    /** Corta la descarga en curso de esa versión (true si había una); lo ya instalado no se toca. */
+    cancelar(seleccion: Pick<VersionDisponible, 'servicio' | 'version'>): Promise<boolean>;
+  };
+  /**
+   * Asistente de primeros pasos. `estado` y `plan` solo leen; lo que cambia algo lo pide el
+   * usuario con el botón de su paso (`confirmado` solo `true`). Las instalaciones van por
+   * `instalador.instalar` con versiones del catálogo con huella oficial.
+   */
+  primerosPasos: {
+    /** Lo instalado, la autoridad local, los puertos web, importables, carpeta y sitios. */
+    estado(): Promise<EstadoPrimerosPasos>;
+    /** Lectura rápida: ¿hay sitios o versiones instaladas? (decide si se abre solo). */
+    enUso(): Promise<boolean>;
+    /** «Listo / Se instalará» (con tamaño) de los servicios pedidos. No descarga nada. */
+    plan(servicios: ServicioPrimerosPasos[]): Promise<ElementoPlan[]>;
+    /** Carpeta de proyectos que se propone: la vigilada o, sin ella, la de por defecto. No crea nada. */
+    carpeta(): Promise<{ ruta: string; existe: boolean; vigilada: boolean }>;
+    /**
+     * Deja lista la carpeta de proyectos: la propuesta (se crea si falta) o una elegida con
+     * `sistema.elegirCarpeta`; con `vigilar`, sus proyectos nuevos se sugieren solos.
+     */
+    prepararCarpeta(ruta: string, vigilar: boolean, confirmado: true): Promise<string>;
+    /**
+     * «Deshacer lo creado» si el primer sitio falló: quita el sitio y, con `carpeta`, manda su
+     * carpeta a la Papelera (solo si tiene únicamente lo que dejó la plantilla).
+     */
+    deshacerSitio(
+      sitioId: string,
+      carpeta: boolean,
+      confirmado: true,
+    ): Promise<{ carpetaEnPapelera: boolean }>;
+    /** Qué impide abrir el sitio (servicio, puerto, autoridad o nada responde) y su dirección. Solo lee. */
+    comprobarSitio(sitioId: string): Promise<ComprobacionSitio>;
   };
   /** Limpieza de versiones sin uso (D30): solo `bin/<servicio>/<versión>`, nunca `data/`. */
   limpiezaVersiones: {
@@ -3584,6 +3621,14 @@ export const RUTAS_IPC = [
   'instalador.instalar',
   'instalador.instalados',
   'instalador.desinstalar',
+  'instalador.cancelar',
+  'primerosPasos.estado',
+  'primerosPasos.enUso',
+  'primerosPasos.plan',
+  'primerosPasos.carpeta',
+  'primerosPasos.prepararCarpeta',
+  'primerosPasos.deshacerSitio',
+  'primerosPasos.comprobarSitio',
   'limpiezaVersiones.sinUso',
   'limpiezaVersiones.limpiar',
   'limpiezaVersiones.papelera',

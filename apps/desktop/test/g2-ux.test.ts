@@ -290,6 +290,8 @@ describe('G2e: Proyecto nuevo con plantillas por categoría y terminal', () => {
       'go',
       'dotnet',
       'rails',
+      'php',
+      'node',
     ]);
     expect(de('estatico')).toEqual(['estatico']);
     const v = fuente('componentes', 'PasoTipoProyecto.vue');
@@ -315,7 +317,7 @@ describe('G2e: Proyecto nuevo con plantillas por categoría y terminal', () => {
     }
     expect(infoTipo('django').usaPython).toBe(true);
     expect(infoTipo('go').usaPython).toBe(false);
-    expect(TIPOS_PROYECTO.length).toBe(21);
+    expect(TIPOS_PROYECTO.length).toBe(23);
   });
   it('sin el runtime instalado el asistente lo dice y no deja avanzar; la terminal se elige al final', () => {
     const a = fuente('componentes', 'AsistenteNuevoProyecto.vue');

@@ -2,15 +2,24 @@
 import { ColorPaletteOutline } from '@vicons/ionicons5';
 import TituloSeccion from './TituloSeccion.vue';
 import { Checkmark, RocketOutline } from '@vicons/ionicons5';
-import { NButton, NCard, NForm, NFormItem, NIcon, NSwitch, useNotification } from 'naive-ui';
+import {
+  NButton,
+  NCard,
+  NForm,
+  NFormItem,
+  NIcon,
+  NSwitch,
+  useNotification,
+  useOsTheme,
+} from 'naive-ui';
 import { computed } from 'vue';
 import { mensajeDeError } from '../composables/useAccion';
 import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
 import { usePreferencias } from '../stores/preferencias';
-import { ACENTOS, acentoDe } from '../tema';
+import { ACENTOS, acentoDe, admiteCristal, resolverTema } from '../tema';
+import GaleriaTemas from './GaleriaTemas.vue';
 import SelectorIdioma from './SelectorIdioma.vue';
-import SelectorTema from './SelectorTema.vue';
 
 /** Ajustes → Apariencia e idioma: tema, idioma, acento y el asistente de primer uso. */
 const t = textos.preferencias;
@@ -41,13 +50,22 @@ async function cambiarCristal(v: boolean): Promise<void> {
   }
 }
 
-/** Acento elegido: el de la tabla, o null si es un color propio puesto a mano. */
-const actual = computed(() => acentoDe(preferencias.acento));
+const osTheme = useOsTheme();
+/** Tema que se está viendo (con «Seguir al sistema», el del modo actual). */
+const temaVisto = computed(() => preferencias.temaActivo(osTheme.value === 'dark'));
+/** El acento propio del tema que se ve (la muestra de «Del tema»). */
+const acentoDelTema = computed(() => resolverTema(temaVisto.value, null).primario);
+/** El efecto de cristal solo existe en los temas WolfCore. */
+const cristalDisponible = computed(() => admiteCristal(temaVisto.value));
 
-async function elegirAcento(claro: string): Promise<void> {
+/** Acento elegido: null = el del tema; uno de la tabla; o un color propio puesto a mano. */
+const actual = computed(() =>
+  preferencias.acento === null ? null : acentoDe(preferencias.acento),
+);
+
+async function elegirAcento(color: string | null): Promise<void> {
   try {
-    // El índigo es el predeterminado: se guarda como null.
-    await preferencias.cambiarAcento(claro === ACENTOS[0].claro ? null : claro);
+    await preferencias.cambiarAcento(color);
   } catch (e) {
     notification.error({ title: t.errorGuardar, content: mensajeDeError(e), duration: 6000 });
   }
@@ -55,19 +73,36 @@ async function elegirAcento(claro: string): Promise<void> {
 </script>
 
 <template>
-  <section id="ajustes-apariencia" class="seccion-ajustes">
+  <section id="ajustes-apariencia" class="seccion-ajustes" data-foco="apariencia">
     <NCard size="small" class="tarjeta">
       <template #header><TituloSeccion :icono="ColorPaletteOutline" :texto="t.titulo" /></template>
       <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
       <NForm label-placement="top" :show-feedback="false">
-        <NFormItem :label="t.tema">
-          <SelectorTema />
-        </NFormItem>
-        <NFormItem :label="t.idioma" class="separado">
+        <NFormItem :label="t.idioma">
           <SelectorIdioma />
+        </NFormItem>
+        <NFormItem :label="t.tema" class="separado">
+          <GaleriaTemas />
         </NFormItem>
         <NFormItem :label="t.acento" class="separado">
           <div class="acentos" role="radiogroup" :aria-label="t.acento">
+            <button
+              type="button"
+              role="radio"
+              class="acento"
+              :class="{ activo: preferencias.acento === null }"
+              :aria-checked="preferencias.acento === null"
+              :aria-label="textos.temasUi.acentoDelTema"
+              :title="textos.temasUi.acentoDelTema"
+              :style="{ '--muestra': acentoDelTema }"
+              data-acento-del-tema
+              @click="elegirAcento(null)"
+            >
+              <NIcon v-if="preferencias.acento === null" :size="14"><Checkmark /></NIcon>
+            </button>
+            <span class="etiqueta-del-tema" aria-hidden="true">{{
+              textos.temasUi.acentoDelTema
+            }}</span>
             <button
               v-for="a in ACENTOS"
               :key="a.id"
@@ -83,7 +118,7 @@ async function elegirAcento(claro: string): Promise<void> {
             >
               <NIcon v-if="actual?.id === a.id" :size="14"><Checkmark /></NIcon>
             </button>
-            <span v-if="!actual && preferencias.acento" class="propio">
+            <span v-if="!actual && preferencias.acento !== null" class="propio">
               {{ t.acentoPropio(preferencias.acento) }}
             </span>
           </div>
@@ -94,9 +129,13 @@ async function elegirAcento(claro: string): Promise<void> {
           <div>
             <span id="etiqueta-cristal" class="nombre">{{ t.efectoCristal }}</span>
             <small class="ayuda">{{ t.efectoCristalAyuda }}</small>
+            <small v-if="!cristalDisponible" class="ayuda" data-cristal-solo-wolfcore>{{
+              textos.temasUi.cristalSoloWolfcore
+            }}</small>
           </div>
           <NSwitch
             :value="preferencias.efectoCristal"
+            :disabled="!cristalDisponible"
             aria-labelledby="etiqueta-cristal"
             data-efecto-cristal-interruptor
             @update:value="cambiarCristal"
@@ -175,6 +214,11 @@ async function elegirAcento(claro: string): Promise<void> {
 }
 .acento:focus-visible {
   outline: 2px solid var(--muestra);
+}
+.etiqueta-del-tema {
+  margin-right: var(--wc-esp-2);
+  font-size: var(--wc-texto-sm);
+  color: var(--wc-texto-secundario);
 }
 .propio {
   font-size: var(--wc-texto-sm);

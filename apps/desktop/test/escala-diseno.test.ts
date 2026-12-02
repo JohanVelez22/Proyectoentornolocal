@@ -75,6 +75,7 @@ const MIGRADOS: string[] = [
   'componentes/IndiceAjustes.vue',
   'componentes/SelectorIdioma.vue',
   'componentes/SeccionApariencia.vue',
+  'componentes/GaleriaTemas.vue',
   'componentes/SeccionAvisos.vue',
   'componentes/SeccionTelegram.vue',
   'componentes/SeccionCli.vue',
@@ -104,6 +105,8 @@ const MIGRADOS: string[] = [
   'componentes/SeccionCopias.vue',
   'componentes/AsistenteCopias.vue',
   'componentes/DialogoRestaurarCopia.vue',
+  // Ronda usuario: asistente de primeros pasos.
+  'componentes/AsistentePrimerosPasos.vue',
 ];
 
 /**
