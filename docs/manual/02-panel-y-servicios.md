@@ -57,7 +57,7 @@ Los grupos de arranque le evitan encender 3 o 4 servicios uno por uno cada maña
 3. La **master key** se genera en su equipo la primera vez (48 caracteres aleatorios) y se guarda junto a las demás credenciales de los servicios, en un archivo que solo puede leer su usuario. Nunca va en `config.json`, en la línea de órdenes ni en los registros: el proceso la recibe por la variable `MEILI_MASTER_KEY`. Sin una clave suficiente, WolfCore Dev no lo arranca.
 4. En el menú **⋯** de la tarjeta:
    - **Datos de conexión** muestra el host y el puerto; la clave aparece enmascarada y solo se ve al pulsar **Mostrar**. **Copiar** la pide en ese momento y la deja en el portapapeles sin mostrarla. **Copiar .env** copia `MEILISEARCH_HOST` y `MEILISEARCH_KEY`.
-   - **Abrir panel web** (con el servicio encendido) abre en su navegador el panel local `http://127.0.0.1:<puerto>/`. El panel le pide una clave: pegue la master key.
+   - **Abrir panel web** (con el servicio encendido) abre en su navegador el panel local `http://127.0.0.1:<puerto>/`. El panel le pide una clave: pegue la master key. Antes de abrirlo, WolfCore Dev le recuerda que el panel guarda esa clave en el navegador: úselo en una ventana privada o borre los datos del sitio al terminar, y no lo use en un navegador compartido.
 5. Para escribir las variables en el `.env` de un proyecto, use **Agregar un bloque de variables → Meilisearch (con su clave)** en el editor de `.env` del proyecto (ver *Entorno .env*): verá la vista previa antes de guardar.
 6. **Iniciar todo** y **Detener todo** incluyen a Meilisearch si tiene activado el inicio automático.
 

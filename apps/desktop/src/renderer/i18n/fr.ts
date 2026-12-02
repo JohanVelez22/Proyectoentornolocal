@@ -763,6 +763,14 @@ export const fr: Textos = {
       'sitios.subdominios_sin_confirmar':
         'Confirmez la modification du fichier hosts avant d’enregistrer les sous-domaines.',
       'sandbox.no_disponible': 'Windows Sandbox n’est pas disponible sur cet ordinateur.',
+      'sandbox.cambio':
+        'La configuration ou le projet a changé depuis l’affichage. Cliquez à nouveau sur « Ouvrir dans Windows Sandbox ».',
+      'sandbox.externas_sin_confirmar':
+        'Le projet pointe vers des dossiers extérieurs : confirmez à part qu’ils seront aussi visibles.',
+      'sandbox.arbol_grande':
+        'Le dossier du projet est trop grand pour vérifier ses liens (plus de {entradas} entrées ou {segundos} s). Rien n’a été ouvert.',
+      'sandbox.carpeta_protegida':
+        'Ce dossier est votre profil utilisateur, l’un de ses dossiers principaux ou un dossier système : il n’est pas ouvert dans Windows Sandbox.',
       'sandbox.confirmacion_requerida':
         'L’ouverture dans Windows Sandbox doit être confirmée dans la fenêtre de WolfCore Dev. Rien n’a été ouvert.',
       'proyectos.no_confiado': 'Cochez "Je fais confiance à ce dépôt" pour exécuter la recette.',
@@ -2085,6 +2093,8 @@ export const fr: Textos = {
     pid: 'PID',
     sinVersion: 'sans version',
     datosConexion: 'Données de connexion',
+    avisoPanel:
+      'Le panneau enregistre dans ce navigateur la clé que vous y collez. Utilisez une fenêtre privée ou effacez les données du site à la fin, et ne l’utilisez pas dans un navigateur partagé.',
     abrirPanel: 'Ouvrir le panneau web',
     sinPuertos: '—',
     terminado: 'Terminé sans erreur',
@@ -3130,6 +3140,16 @@ export const fr: Textos = {
     ocultar: 'Masquer',
     explicacion:
       'Ouvre une machine Windows jetable avec le dossier du projet en lecture seule et aucun autre de vos dossiers. En la fermant, tout ce qui s’y est passé est effacé.',
+    avisoEnlaces:
+      'Si le projet contient des jonctions ou des liens vers des dossiers extérieurs, ils seraient aussi visibles à l’intérieur : WolfCore Dev les recherche et vous les montre avant d’ouvrir.',
+    configuracionExacta: 'Configuration exacte qui sera ouverte (.wsb) :',
+    externasTitulo: 'Dossiers extérieurs au projet.',
+    externasTexto:
+      'Ces liens du projet mènent à des dossiers extérieurs, qui seront aussi visibles dans le Sandbox (en lecture seule) :',
+    externasConfirmar: 'Je comprends que ces dossiers extérieurs seront aussi visibles',
+    destinoRoto: '(cible indisponible)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `Le dossier du projet n’a pas pu être entièrement vérifié (plus de ${entradas} entrées ou ${segundos} s) : on ne sait pas s’il pointe vers des dossiers extérieurs. Par sécurité, il n’est pas ouvert dans Windows Sandbox.`,
     dondeEsta: 'À l’intérieur, le projet se trouve sur le Bureau, dossier « Proyecto ».',
     red: 'Autoriser l’accès au réseau',
     avisoRed:

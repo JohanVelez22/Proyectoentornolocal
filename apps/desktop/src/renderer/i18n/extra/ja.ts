@@ -719,6 +719,8 @@ export const jaExtra: TextosParciales = {
       },
     },
     datosConexion: '接続情報',
+    avisoPanel:
+      'パネルは貼り付けたキーをこのブラウザーに保存します。プライベート ウィンドウで使うか、終了後にサイト データを削除し、共有ブラウザーでは使わないでください。',
     abrirPanel: 'Web パネルを開く',
     grupos: {
       complementos: 'アドオン',

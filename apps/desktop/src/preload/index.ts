@@ -121,7 +121,8 @@ const api: ApiEntorno = {
   sandbox: {
     disponibilidad: () => invocar('sandbox.disponibilidad'),
     vistaPrevia: (sitioId, red) => invocar('sandbox.vistaPrevia', sitioId, red),
-    abrir: (sitioId, red, confirmado) => invocar('sandbox.abrir', sitioId, red, confirmado),
+    abrir: (sitioId, red, huella, confirmado, confirmadoExternas) =>
+      invocar('sandbox.abrir', sitioId, red, huella, confirmado, confirmadoExternas),
   },
   workspaces: {
     lista: () => invocar('workspaces.lista'),

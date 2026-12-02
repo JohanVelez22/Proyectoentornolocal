@@ -317,6 +317,14 @@ export const pl: TextosParciales = {
       'sitios.subdominios_sin_confirmar':
         'Proszę potwierdzić zmianę pliku hosts przed zapisaniem subdomen.',
       'sandbox.no_disponible': 'Piaskownica systemu Windows nie jest dostępna na tym komputerze.',
+      'sandbox.cambio':
+        'Konfiguracja lub projekt zmieniły się od czasu wyświetlenia. Należy ponownie kliknąć „Otwórz w piaskownicy systemu Windows”.',
+      'sandbox.externas_sin_confirmar':
+        'Projekt zawiera łącza do folderów zewnętrznych: należy osobno potwierdzić, że również będą widoczne.',
+      'sandbox.arbol_grande':
+        'Folder projektu jest zbyt duży, aby sprawdzić jego łącza (ponad {entradas} wpisów lub {segundos} s). Nic nie zostało otwarte.',
+      'sandbox.carpeta_protegida':
+        'Ten folder to profil użytkownika, jeden z jego głównych folderów lub folder systemowy: nie jest otwierany w piaskownicy systemu Windows.',
       'sandbox.confirmacion_requerida':
         'Otwarcie w piaskownicy systemu Windows trzeba potwierdzić w oknie WolfCore Dev. Nic nie zostało otwarte.',
       'proyectos.no_confiado':
@@ -2150,6 +2158,16 @@ export const pl: TextosParciales = {
     ocultar: 'Ukryj',
     explicacion:
       'Otwiera jednorazową maszynę Windows z folderem projektu tylko do odczytu i bez innych folderów. Po zamknięciu wszystko, co działo się w środku, zostaje usunięte.',
+    avisoEnlaces:
+      'Jeśli projekt zawiera połączenia lub łącza do folderów zewnętrznych, one również będą widoczne w środku: WolfCore Dev je wyszukuje i pokazuje przed otwarciem.',
+    configuracionExacta: 'Dokładna konfiguracja, która zostanie otwarta (.wsb):',
+    externasTitulo: 'Foldery spoza projektu.',
+    externasTexto:
+      'Te łącza projektu prowadzą do folderów zewnętrznych, które również będą widoczne w piaskownicy (tylko do odczytu):',
+    externasConfirmar: 'Rozumiem, że te foldery zewnętrzne również będą widoczne',
+    destinoRoto: '(cel niedostępny)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `Nie udało się sprawdzić całego folderu projektu (ponad ${entradas} wpisów lub ${segundos} s), więc nie wiadomo, czy zawiera łącza do folderów zewnętrznych. Ze względów bezpieczeństwa nie zostanie otwarty w piaskownicy systemu Windows.`,
     dondeEsta: 'W środku projekt jest na pulpicie, w folderze „Proyecto”.',
     red: 'Zezwól na dostęp do sieci',
     avisoRed:

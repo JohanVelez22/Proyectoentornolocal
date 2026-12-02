@@ -744,6 +744,8 @@ export const nlExtra: TextosParciales = {
       },
     },
     datosConexion: 'Verbindingsgegevens',
+    avisoPanel:
+      'Het paneel bewaart in deze browser de sleutel die u erin plakt. Gebruik een privévenster of wis daarna de sitegegevens, en gebruik het niet in een gedeelde browser.',
     abrirPanel: 'Webpaneel openen',
     grupos: {
       complementos: 'Extra’s',

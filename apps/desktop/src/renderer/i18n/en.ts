@@ -719,6 +719,14 @@ export const en: Textos = {
       'sitios.subdominios_sin_confirmar':
         'Confirm the hosts file change before saving the subdomains.',
       'sandbox.no_disponible': 'Windows Sandbox is not available on this computer.',
+      'sandbox.cambio':
+        'The configuration or the project changed since they were shown. Click “Open in Windows Sandbox” again.',
+      'sandbox.externas_sin_confirmar':
+        'The project links to outside folders: confirm separately that they will also be visible.',
+      'sandbox.arbol_grande':
+        'The project folder is too large to check its links (more than {entradas} entries or {segundos} s). Nothing was opened.',
+      'sandbox.carpeta_protegida':
+        'That folder is your user profile, one of its main folders or a system folder: it is not opened in Windows Sandbox.',
       'sandbox.confirmacion_requerida':
         'Opening in Windows Sandbox must be confirmed in the WolfCore Dev window. Nothing was opened.',
       'proyectos.no_confiado': 'Check "I trust this repository" to run the recipe.',
@@ -1979,6 +1987,8 @@ export const en: Textos = {
     pid: 'PID',
     sinVersion: 'no version',
     datosConexion: 'Connection details',
+    avisoPanel:
+      'The panel stores in this browser the key you paste into it. Use it in a private window or clear the site data when you finish, and do not use it in a shared browser.',
     abrirPanel: 'Open web panel',
     sinPuertos: '—',
     terminado: 'Finished without errors',
@@ -3007,6 +3017,16 @@ export const en: Textos = {
     ocultar: 'Hide',
     explicacion:
       'Opens a disposable Windows machine with the project folder read-only and none of your other folders. Closing it erases everything that happened inside.',
+    avisoEnlaces:
+      'If the project contains junctions or links to outside folders, they would also be visible inside: WolfCore Dev looks for them and shows them to you before opening.',
+    configuracionExacta: 'Exact configuration that will be opened (.wsb):',
+    externasTitulo: 'Folders outside the project.',
+    externasTexto:
+      'These project links lead to outside folders, which will also be visible inside the Sandbox (read-only):',
+    externasConfirmar: 'I understand these outside folders will also be visible',
+    destinoRoto: '(target not available)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `The whole project folder could not be checked (more than ${entradas} entries or ${segundos} s), so it is unknown whether it links to outside folders. For safety, it is not opened in Windows Sandbox.`,
     dondeEsta: 'Inside, the project is on the Desktop, in the “Proyecto” folder.',
     red: 'Allow network access',
     avisoRed:

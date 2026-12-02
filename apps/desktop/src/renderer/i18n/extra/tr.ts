@@ -692,6 +692,8 @@ export const trExtra: TextosParciales = {
       },
     },
     datosConexion: 'Bağlantı bilgileri',
+    avisoPanel:
+      'Panel, içine yapıştırdığınız anahtarı bu tarayıcıda saklar. Gizli pencerede kullanın veya bitince site verilerini silin; paylaşılan bir tarayıcıda kullanmayın.',
     abrirPanel: 'Web panelini aç',
     grupos: {
       complementos: 'Eklentiler',

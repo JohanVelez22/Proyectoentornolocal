@@ -288,6 +288,14 @@ export const hi: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} पहले से साइट {sitio} का डोमेन है।',
       'sitios.subdominios_sin_confirmar': 'सबडोमेन सहेजने से पहले hosts फ़ाइल में बदलाव की पुष्टि करें।',
       'sandbox.no_disponible': 'इस कंप्यूटर पर Windows Sandbox उपलब्ध नहीं है।',
+      'sandbox.cambio':
+        'दिखाए जाने के बाद कॉन्फ़िगरेशन या प्रोजेक्ट बदल गया। «Windows Sandbox में खोलें» फिर से दबाएँ।',
+      'sandbox.externas_sin_confirmar':
+        'प्रोजेक्ट में बाहरी फ़ोल्डरों के लिंक हैं: अलग से पुष्टि करें कि वे भी दिखेंगे।',
+      'sandbox.arbol_grande':
+        'प्रोजेक्ट फ़ोल्डर उसके लिंक जाँचने के लिए बहुत बड़ा है ({entradas} से अधिक प्रविष्टियाँ या {segundos} s)। कुछ भी नहीं खोला गया।',
+      'sandbox.carpeta_protegida':
+        'यह फ़ोल्डर आपकी उपयोगकर्ता प्रोफ़ाइल, उसका कोई मुख्य फ़ोल्डर या सिस्टम फ़ोल्डर है: इसे Windows Sandbox में नहीं खोला जाता।',
       'sandbox.confirmacion_requerida':
         'Windows Sandbox में खोलने की पुष्टि WolfCore Dev की विंडो में करनी होगी। कुछ भी नहीं खोला गया।',
       'proyectos.no_confiado': 'रेसिपी चलाने के लिए "मैं इस रिपॉज़िटरी पर भरोसा करता हूँ" पर निशान लगाएँ।',
@@ -2017,6 +2025,16 @@ export const hi: TextosParciales = {
     ocultar: 'छिपाएँ',
     explicacion:
       'एक अस्थायी Windows मशीन खोलता है जिसमें प्रोजेक्ट फ़ोल्डर केवल पढ़ने के लिए है और आपका कोई अन्य फ़ोल्डर नहीं। बंद करने पर अंदर का सब कुछ मिट जाता है।',
+    avisoEnlaces:
+      'यदि प्रोजेक्ट में बाहर के फ़ोल्डरों की जंक्शन या लिंक हैं, तो वे भी अंदर दिखेंगे: WolfCore Dev उन्हें खोजता है और खोलने से पहले आपको दिखाता है।',
+    configuracionExacta: 'जो सटीक कॉन्फ़िगरेशन खुलेगा (.wsb):',
+    externasTitulo: 'प्रोजेक्ट के बाहर के फ़ोल्डर।',
+    externasTexto:
+      'प्रोजेक्ट के ये लिंक बाहरी फ़ोल्डरों तक जाते हैं, जो Sandbox के अंदर भी दिखेंगे (केवल पढ़ने के लिए):',
+    externasConfirmar: 'मैं समझता/समझती हूँ कि ये बाहरी फ़ोल्डर भी दिखेंगे',
+    destinoRoto: '(लक्ष्य उपलब्ध नहीं)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `प्रोजेक्ट का पूरा फ़ोल्डर जाँचा नहीं जा सका (${entradas} से अधिक प्रविष्टियाँ या ${segundos} s), इसलिए पता नहीं कि उसमें बाहरी फ़ोल्डरों के लिंक हैं या नहीं। सुरक्षा के लिए इसे Windows Sandbox में नहीं खोला जाता।`,
     dondeEsta: 'अंदर, प्रोजेक्ट डेस्कटॉप पर «Proyecto» फ़ोल्डर में है।',
     red: 'नेटवर्क एक्सेस की अनुमति दें',
     avisoRed:

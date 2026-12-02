@@ -298,6 +298,14 @@ export const tr: TextosParciales = {
       'sitios.subdominios_sin_confirmar':
         'Alt alan adlarını kaydetmeden önce hosts dosyası değişikliğini onaylayın.',
       'sandbox.no_disponible': 'Windows Korumalı Alan bu bilgisayarda kullanılamıyor.',
+      'sandbox.cambio':
+        "Yapılandırma veya proje gösterildikten sonra değişti. “Windows Korumalı Alan'da aç” düğmesine yeniden basın.",
+      'sandbox.externas_sin_confirmar':
+        'Projede dış klasörlere bağlantılar var: bunların da görüneceğini ayrıca onaylayın.',
+      'sandbox.arbol_grande':
+        "Proje klasörü bağlantılarını denetlemek için çok büyük ({entradas} öğeden veya {segundos} sn'den fazla). Hiçbir şey açılmadı.",
+      'sandbox.carpeta_protegida':
+        "Bu klasör kullanıcı profiliniz, ana klasörlerinden biri veya bir sistem klasörü: Windows Korumalı Alan'da açılmaz.",
       'sandbox.confirmacion_requerida':
         "Windows Korumalı Alan'da açmak için WolfCore Dev penceresinde onay gerekir. Hiçbir şey açılmadı.",
       'proyectos.no_confiado':
@@ -2069,6 +2077,16 @@ export const tr: TextosParciales = {
     ocultar: 'Gizle',
     explicacion:
       'Proje klasörü salt okunur olan ve başka hiçbir klasörünüzü içermeyen tek kullanımlık bir Windows makinesi açar. Kapatıldığında içeride olan her şey silinir.',
+    avisoEnlaces:
+      'Projede dış klasörlere bağlantı noktaları veya bağlantılar varsa, bunlar da içeride görünür: WolfCore Dev bunları arar ve açmadan önce size gösterir.',
+    configuracionExacta: 'Açılacak tam yapılandırma (.wsb):',
+    externasTitulo: 'Proje dışındaki klasörler.',
+    externasTexto:
+      'Projenin bu bağlantıları dış klasörlere gider; bunlar da Korumalı Alan içinde (salt okunur) görünür:',
+    externasConfirmar: 'Bu dış klasörlerin de görüneceğini anlıyorum',
+    destinoRoto: '(hedef kullanılamıyor)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `Proje klasörünün tamamı denetlenemedi (${entradas} öğeden veya ${segundos} sn'den fazla), bu yüzden dış klasörlere bağlantı olup olmadığı bilinmiyor. Güvenlik için Windows Korumalı Alan'da açılmaz.`,
     dondeEsta: 'İçeride proje, Masaüstündeki “Proyecto” klasöründedir.',
     red: 'Ağ erişimine izin ver',
     avisoRed:

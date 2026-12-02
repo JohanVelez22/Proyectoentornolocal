@@ -729,6 +729,14 @@ export const es = {
       'sitios.subdominios_sin_confirmar':
         'Confirme el cambio del archivo hosts antes de guardar los subdominios.',
       'sandbox.no_disponible': 'Windows Sandbox no está disponible en este equipo.',
+      'sandbox.cambio':
+        'La configuración o el proyecto cambiaron desde que se mostraron. Vuelva a pulsar «Abrir en Windows Sandbox».',
+      'sandbox.externas_sin_confirmar':
+        'El proyecto tiene enlaces a carpetas de fuera: confirme aparte que también serán visibles.',
+      'sandbox.arbol_grande':
+        'La carpeta del proyecto es demasiado grande para revisar sus enlaces (más de {entradas} entradas o {segundos} s). No se abrió nada.',
+      'sandbox.carpeta_protegida':
+        'Esa carpeta es su perfil de usuario, una de sus carpetas principales o del sistema: no se abre en Windows Sandbox.',
       'sandbox.confirmacion_requerida':
         'Abrir en Windows Sandbox exige confirmarlo en la ventana de WolfCore Dev. No se abrió nada.',
       'proyectos.no_confiado': 'Marque "Confío en este repositorio" para ejecutar la receta.',
@@ -1999,6 +2007,8 @@ export const es = {
     pid: 'PID',
     sinVersion: 'sin versión',
     datosConexion: 'Datos de conexión',
+    avisoPanel:
+      'El panel guarda en este navegador la clave que pegue en él. Úselo en una ventana privada o borre los datos del sitio al terminar, y no lo use en un navegador compartido.',
     abrirPanel: 'Abrir panel web',
     sinPuertos: '—',
     terminado: 'Terminó sin errores',
@@ -3038,6 +3048,16 @@ export const es = {
     ocultar: 'Ocultar',
     explicacion:
       'Abre una máquina Windows desechable con la carpeta del proyecto en solo lectura y ninguna otra carpeta suya. Al cerrarla se borra todo lo que pasó dentro.',
+    avisoEnlaces:
+      'Si el proyecto contiene uniones o enlaces a carpetas de fuera, también serían visibles dentro: WolfCore Dev los busca y se los muestra antes de abrir.',
+    configuracionExacta: 'Configuración exacta que se abrirá (.wsb):',
+    externasTitulo: 'Carpetas de fuera del proyecto.',
+    externasTexto:
+      'Estos enlaces del proyecto llevan a carpetas externas, que también serán visibles dentro del Sandbox (en solo lectura):',
+    externasConfirmar: 'Entiendo que estas carpetas externas también serán visibles',
+    destinoRoto: '(destino no disponible)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `No se pudo revisar toda la carpeta del proyecto (más de ${entradas} entradas o ${segundos} s), así que no se sabe si tiene enlaces a carpetas de fuera. Por seguridad, no se abre en Windows Sandbox.`,
     dondeEsta: 'Dentro, el proyecto está en el Escritorio, carpeta «Proyecto».',
     red: 'Permitir acceso a la red',
     avisoRed:

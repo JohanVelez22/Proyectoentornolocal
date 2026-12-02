@@ -1372,6 +1372,10 @@ export const huellaPruebasVista = (v: unknown): string =>
 /** Confirmación de una acción con efectos: solo `true` exacto cuenta (el núcleo la exige). */
 export const confirmadoExacto = (v: unknown): boolean => v === true;
 
+/** Huella de la vista del Sandbox (G5c): 64 hex; otra cosa llega vacía y el núcleo la rechaza. */
+export const huellaSandboxVista = (v: unknown): string =>
+  typeof v === 'string' && /^[0-9a-f]{64}$/.test(v) ? v : '';
+
 /** Confirmación de cambiar el archivo hosts: solo `true` exacto cuenta (el núcleo la exige). */
 export const confirmadoSubdominios = (v: unknown): boolean => v === true;
 

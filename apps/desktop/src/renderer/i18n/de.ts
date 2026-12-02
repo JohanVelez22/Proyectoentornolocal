@@ -318,6 +318,14 @@ export const de: TextosParciales = {
       'sitios.subdominios_sin_confirmar':
         'Bestätigen Sie die Änderung der hosts-Datei, bevor Sie die Subdomains speichern.',
       'sandbox.no_disponible': 'Windows-Sandbox ist auf diesem Computer nicht verfügbar.',
+      'sandbox.cambio':
+        'Die Konfiguration oder das Projekt hat sich seit der Anzeige geändert. Klicken Sie erneut auf „In Windows-Sandbox öffnen“.',
+      'sandbox.externas_sin_confirmar':
+        'Das Projekt verweist auf externe Ordner: Bestätigen Sie gesondert, dass sie ebenfalls sichtbar sind.',
+      'sandbox.arbol_grande':
+        'Der Projektordner ist zu groß, um seine Links zu prüfen (mehr als {entradas} Einträge oder {segundos} s). Es wurde nichts geöffnet.',
+      'sandbox.carpeta_protegida':
+        'Dieser Ordner ist Ihr Benutzerprofil, einer seiner Hauptordner oder ein Systemordner: Er wird nicht in der Windows-Sandbox geöffnet.',
       'sandbox.confirmacion_requerida':
         'Das Öffnen in der Windows-Sandbox muss im Fenster von WolfCore Dev bestätigt werden. Es wurde nichts geöffnet.',
       'proyectos.no_confiado':
@@ -2168,6 +2176,16 @@ export const de: TextosParciales = {
     ocultar: 'Ausblenden',
     explicacion:
       'Öffnet eine Wegwerf-Windows-Maschine mit dem Projektordner schreibgeschützt und ohne Ihre anderen Ordner. Beim Schließen wird alles darin gelöscht.',
+    avisoEnlaces:
+      'Enthält das Projekt Verzeichnisverbindungen oder Links zu Ordnern außerhalb, wären diese darin ebenfalls sichtbar: WolfCore Dev sucht sie und zeigt sie Ihnen vor dem Öffnen.',
+    configuracionExacta: 'Genaue Konfiguration, die geöffnet wird (.wsb):',
+    externasTitulo: 'Ordner außerhalb des Projekts.',
+    externasTexto:
+      'Diese Links des Projekts führen zu externen Ordnern, die in der Sandbox ebenfalls sichtbar sind (schreibgeschützt):',
+    externasConfirmar: 'Ich verstehe, dass diese externen Ordner ebenfalls sichtbar sind',
+    destinoRoto: '(Ziel nicht verfügbar)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `Der Projektordner konnte nicht vollständig geprüft werden (mehr als ${entradas} Einträge oder ${segundos} s), daher ist unklar, ob er auf externe Ordner verweist. Aus Sicherheitsgründen wird er nicht in der Windows-Sandbox geöffnet.`,
     dondeEsta: 'Darin liegt das Projekt auf dem Desktop im Ordner „Proyecto“.',
     red: 'Netzwerkzugriff erlauben',
     avisoRed:

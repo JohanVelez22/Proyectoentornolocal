@@ -303,6 +303,14 @@ export const ko: TextosParciales = {
       'sitios.subdominios_sin_confirmar':
         '하위 도메인을 저장하기 전에 hosts 파일 변경을 확인하세요.',
       'sandbox.no_disponible': '이 컴퓨터에서는 Windows 샌드박스를 사용할 수 없습니다.',
+      'sandbox.cambio':
+        '표시된 뒤 구성이나 프로젝트가 바뀌었습니다. «Windows 샌드박스에서 열기»를 다시 누르십시오.',
+      'sandbox.externas_sin_confirmar':
+        '프로젝트에 외부 폴더 링크가 있습니다. 그 폴더도 보인다는 것을 따로 확인하십시오.',
+      'sandbox.arbol_grande':
+        '프로젝트 폴더가 너무 커서 링크를 확인할 수 없습니다({entradas}개 항목 또는 {segundos}초 초과). 아무것도 열지 않았습니다.',
+      'sandbox.carpeta_protegida':
+        '그 폴더는 사용자 프로필, 그 주요 폴더 또는 시스템 폴더입니다. Windows 샌드박스에서 열지 않습니다.',
       'sandbox.confirmacion_requerida':
         'Windows 샌드박스에서 열려면 WolfCore Dev 창에서 확인해야 합니다. 아무것도 열지 않았습니다.',
       'proyectos.no_confiado': '레시피를 실행하려면 "이 저장소를 신뢰합니다"를 선택하십시오.',
@@ -2072,6 +2080,16 @@ export const ko: TextosParciales = {
     ocultar: '숨기기',
     explicacion:
       '프로젝트 폴더를 읽기 전용으로, 다른 폴더 없이 연결한 일회용 Windows 컴퓨터를 엽니다. 닫으면 안에서 일어난 모든 것이 지워집니다.',
+    avisoEnlaces:
+      '프로젝트에 외부 폴더로 가는 정션이나 링크가 있으면 그것도 안에서 보입니다. WolfCore Dev는 열기 전에 이를 찾아 보여 드립니다.',
+    configuracionExacta: '열릴 정확한 구성 (.wsb):',
+    externasTitulo: '프로젝트 외부 폴더.',
+    externasTexto:
+      '프로젝트의 이 링크는 외부 폴더로 연결되며, 샌드박스 안에서도 (읽기 전용으로) 보입니다:',
+    externasConfirmar: '이 외부 폴더도 보인다는 것을 이해했습니다',
+    destinoRoto: '(대상을 사용할 수 없음)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `프로젝트 폴더 전체를 확인하지 못했습니다(${entradas}개 항목 또는 ${segundos}초 초과). 외부 폴더 링크가 있는지 알 수 없어 안전을 위해 Windows 샌드박스에서 열지 않습니다.`,
     dondeEsta: '안에서 프로젝트는 바탕 화면의 «Proyecto» 폴더에 있습니다.',
     red: '네트워크 액세스 허용',
     avisoRed:

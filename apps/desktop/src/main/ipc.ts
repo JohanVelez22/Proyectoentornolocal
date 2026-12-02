@@ -162,6 +162,7 @@ import {
   datosSubdominios,
   confirmadoSubdominios,
   confirmadoExacto,
+  huellaSandboxVista,
   servidorWebSitio,
   ejecutorPruebas,
   comandoPruebasVisto,
@@ -1319,8 +1320,14 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'sandbox.disponibilidad': (n) => n.sandboxDisponibilidad(),
   'sandbox.vistaPrevia': (n, _s, sitioId, red) =>
     n.sandboxVistaPrevia(idSitioTarea(sitioId), booleano(red, 'red')),
-  'sandbox.abrir': (n, _s, sitioId, red, confirmado) =>
-    n.abrirEnSandbox(idSitioTarea(sitioId), booleano(red, 'red'), confirmadoExacto(confirmado)),
+  'sandbox.abrir': (n, _s, sitioId, red, huella, confirmado, confirmadoExternas) =>
+    n.abrirEnSandbox(
+      idSitioTarea(sitioId),
+      booleano(red, 'red'),
+      huellaSandboxVista(huella),
+      confirmadoExacto(confirmado),
+      confirmadoExacto(confirmadoExternas),
+    ),
   'tareas.borrar': (n, _s, sitioId, tareaId) =>
     n.tareas.borrar(idSitioTarea(sitioId), idTarea(tareaId)),
   'tareas.ejecutarAhora': (n, _s, sitioId, tareaId) =>

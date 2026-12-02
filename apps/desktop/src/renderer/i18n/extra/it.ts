@@ -735,6 +735,8 @@ export const itExtra: TextosParciales = {
       },
     },
     datosConexion: 'Dati di connessione',
+    avisoPanel:
+      'Il pannello salva in questo browser la chiave che vi incolla. Lo usi in una finestra privata o cancelli i dati del sito al termine, e non lo usi in un browser condiviso.',
     abrirPanel: 'Apri pannello web',
     grupos: {
       complementos: 'Componenti aggiuntivi',

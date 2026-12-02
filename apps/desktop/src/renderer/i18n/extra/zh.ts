@@ -575,6 +575,8 @@ export const zhExtra: TextosParciales = {
       },
     },
     datosConexion: '连接信息',
+    avisoPanel:
+      '面板会在此浏览器中保存您粘贴的密钥。请在隐私窗口中使用，或用完后清除网站数据，并且不要在共享浏览器中使用。',
     abrirPanel: '打开 Web 面板',
     grupos: {
       complementos: '附加组件',

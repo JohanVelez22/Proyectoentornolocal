@@ -231,7 +231,17 @@ function elegir(clave: string): void {
   if (tarjetaOcupada.value) return;
   if (clave === 'conexion') dialogoConexion.value = true;
   if (clave === 'panel' && urlPanel.value) {
-    void ejecutar('panel', () => api().sistema.abrirUrl(urlPanel.value!));
+    // M3: el panel guarda en el navegador la clave que se le pegue; se avisa antes de abrirlo.
+    const url = urlPanel.value;
+    dialog.warning({
+      title: t.abrirPanel,
+      content: t.avisoPanel,
+      positiveText: t.abrirPanel,
+      negativeText: textos.acciones.cancelar,
+      onPositiveClick: () => {
+        void ejecutar('panel', () => api().sistema.abrirUrl(url));
+      },
+    });
   }
   if (clave === 'puerto') abrirDialogoPuerto();
   if (clave === 'borrar') {

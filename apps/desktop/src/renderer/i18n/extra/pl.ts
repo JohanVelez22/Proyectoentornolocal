@@ -748,6 +748,8 @@ export const plExtra: TextosParciales = {
       },
     },
     datosConexion: 'Dane połączenia',
+    avisoPanel:
+      'Panel zapisuje w tej przeglądarce wklejony w nim klucz. Należy używać okna prywatnego lub po zakończeniu usunąć dane witryny i nie korzystać z niego we wspólnej przeglądarce.',
     abrirPanel: 'Otwórz panel WWW',
     grupos: {
       complementos: 'Dodatki',

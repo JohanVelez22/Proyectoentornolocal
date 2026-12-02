@@ -731,6 +731,14 @@ export const pt: Textos = {
       'sitios.subdominios_sin_confirmar':
         'Confirme a alteração do arquivo hosts antes de salvar os subdomínios.',
       'sandbox.no_disponible': 'O Windows Sandbox não está disponível neste computador.',
+      'sandbox.cambio':
+        'A configuração ou o projeto mudaram desde que foram mostrados. Carregue de novo em «Abrir no Windows Sandbox».',
+      'sandbox.externas_sin_confirmar':
+        'O projeto tem ligações a pastas de fora: confirme à parte que também serão visíveis.',
+      'sandbox.arbol_grande':
+        'A pasta do projeto é grande demais para verificar as ligações (mais de {entradas} entradas ou {segundos} s). Nada foi aberto.',
+      'sandbox.carpeta_protegida':
+        'Essa pasta é o seu perfil de utilizador, uma das pastas principais dele ou uma pasta do sistema: não é aberta no Windows Sandbox.',
       'sandbox.confirmacion_requerida':
         'Abrir no Windows Sandbox exige confirmação na janela do WolfCore Dev. Nada foi aberto.',
       'proyectos.no_confiado': 'Marque "Confio neste repositório" para executar a receita.',
@@ -2000,6 +2008,8 @@ export const pt: Textos = {
     pid: 'PID',
     sinVersion: 'sem versão',
     datosConexion: 'Dados de conexão',
+    avisoPanel:
+      'O painel guarda neste navegador a chave que colar nele. Use-o numa janela privada ou apague os dados do site no fim, e não o use num navegador partilhado.',
     abrirPanel: 'Abrir painel web',
     sinPuertos: '—',
     terminado: 'Terminou sem erros',
@@ -3038,6 +3048,16 @@ export const pt: Textos = {
     ocultar: 'Ocultar',
     explicacion:
       'Abre uma máquina Windows descartável com a pasta do projeto só de leitura e nenhuma outra pasta sua. Ao fechá-la, tudo o que aconteceu lá dentro é apagado.',
+    avisoEnlaces:
+      'Se o projeto tiver junções ou ligações a pastas de fora, também seriam visíveis lá dentro: o WolfCore Dev procura-as e mostra-lhas antes de abrir.',
+    configuracionExacta: 'Configuração exata que será aberta (.wsb):',
+    externasTitulo: 'Pastas fora do projeto.',
+    externasTexto:
+      'Estas ligações do projeto levam a pastas externas, que também serão visíveis dentro do Sandbox (só de leitura):',
+    externasConfirmar: 'Compreendo que estas pastas externas também serão visíveis',
+    destinoRoto: '(destino indisponível)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `Não foi possível verificar toda a pasta do projeto (mais de ${entradas} entradas ou ${segundos} s), por isso não se sabe se tem ligações a pastas de fora. Por segurança, não é aberta no Windows Sandbox.`,
     dondeEsta: 'Lá dentro, o projeto está na Área de Trabalho, pasta «Proyecto».',
     red: 'Permitir acesso à rede',
     avisoRed:

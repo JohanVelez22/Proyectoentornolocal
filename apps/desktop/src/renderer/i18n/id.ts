@@ -300,6 +300,14 @@ export const id: TextosParciales = {
       'sitios.subdominios_sin_confirmar':
         'Konfirmasikan perubahan berkas hosts sebelum menyimpan subdomain.',
       'sandbox.no_disponible': 'Windows Sandbox tidak tersedia di komputer ini.',
+      'sandbox.cambio':
+        'Konfigurasi atau proyek berubah sejak ditampilkan. Klik “Buka di Windows Sandbox” lagi.',
+      'sandbox.externas_sin_confirmar':
+        'Proyek memiliki tautan ke folder luar: konfirmasikan secara terpisah bahwa folder itu juga akan terlihat.',
+      'sandbox.arbol_grande':
+        'Folder proyek terlalu besar untuk memeriksa tautannya (lebih dari {entradas} entri atau {segundos} dtk). Tidak ada yang dibuka.',
+      'sandbox.carpeta_protegida':
+        'Folder itu adalah profil pengguna Anda, salah satu folder utamanya, atau folder sistem: tidak dibuka di Windows Sandbox.',
       'sandbox.confirmacion_requerida':
         'Membuka di Windows Sandbox harus dikonfirmasi di jendela WolfCore Dev. Tidak ada yang dibuka.',
       'proyectos.no_confiado': 'Centang "Saya memercayai repositori ini" untuk menjalankan resep.',
@@ -2096,6 +2104,16 @@ export const id: TextosParciales = {
     ocultar: 'Sembunyikan',
     explicacion:
       'Membuka mesin Windows sekali pakai dengan folder proyek hanya-baca dan tanpa folder Anda yang lain. Saat ditutup, semua yang terjadi di dalamnya dihapus.',
+    avisoEnlaces:
+      'Jika proyek berisi junction atau tautan ke folder luar, folder itu juga akan terlihat di dalam: WolfCore Dev mencarinya dan menunjukkannya sebelum membuka.',
+    configuracionExacta: 'Konfigurasi persis yang akan dibuka (.wsb):',
+    externasTitulo: 'Folder di luar proyek.',
+    externasTexto:
+      'Tautan proyek ini mengarah ke folder luar, yang juga akan terlihat di dalam Sandbox (hanya-baca):',
+    externasConfirmar: 'Saya mengerti folder luar ini juga akan terlihat',
+    destinoRoto: '(tujuan tidak tersedia)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `Seluruh folder proyek tidak dapat diperiksa (lebih dari ${entradas} entri atau ${segundos} dtk), jadi tidak diketahui apakah ada tautan ke folder luar. Demi keamanan, folder ini tidak dibuka di Windows Sandbox.`,
     dondeEsta: 'Di dalamnya, proyek ada di Desktop, folder “Proyecto”.',
     red: 'Izinkan akses jaringan',
     avisoRed:

@@ -17,9 +17,9 @@ function disponibilidad(): Promise<Disponibilidad> {
 
 <script setup lang="ts">
 import { ChevronDown, CubeOutline, Warning } from '@vicons/ionicons5';
-import { NButton, NIcon, NSwitch, useDialog } from 'naive-ui';
+import { NButton, NCheckbox, NIcon, NModal, NSwitch } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
-import type { DisponibilidadSandbox, Sitio } from '../../shared/api';
+import type { DisponibilidadSandbox, Sitio, VistaSandbox } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
@@ -32,7 +32,6 @@ import { textos } from '../i18n';
 const props = defineProps<{ sitio: Sitio }>();
 
 const t = textos.sandbox;
-const dialog = useDialog();
 const { ejecutar, ocupado } = useAccion();
 
 const estado = ref<DisponibilidadSandbox | null>(null);
@@ -43,6 +42,15 @@ const idPanel = computed(() => `sandbox-${props.sitio.id}`);
 const red = ref(false);
 const vista = ref<string | null>(null);
 watch(red, () => (vista.value = null));
+
+/** Confirmación: el .wsb exacto, los enlaces hacia fuera y la huella que el núcleo compara (B3). */
+const confirmacion = ref<{ vista: VistaSandbox; red: boolean } | null>(null);
+const aceptaExternas = ref(false);
+const puedeAbrir = computed(() => {
+  const c = confirmacion.value;
+  if (!c || !c.vista.completo) return false;
+  return c.vista.externas.length === 0 || aceptaExternas.value;
+});
 
 const resumen = computed(() =>
   estado.value === null ? '' : estado.value.disponible ? t.resumen : t.noDisponible,
@@ -58,23 +66,31 @@ function verConfiguracion(): void {
     return;
   }
   void ejecutar('vista', async () => {
-    vista.value = await api().sandbox.vistaPrevia(props.sitio.id, red.value);
+    vista.value = (await api().sandbox.vistaPrevia(props.sitio.id, red.value)).wsb;
   });
 }
 
 function abrir(): void {
   const conRed = red.value;
-  dialog.warning({
-    title: t.confirmarTitulo,
-    content: `${t.confirmarTexto(props.sitio.nombre || props.sitio.dominio)} ${conRed ? t.confirmarConRed : t.confirmarSinRed}`,
-    positiveText: t.abrir,
-    negativeText: textos.acciones.cancelar,
-    onPositiveClick: () => {
-      void ejecutar('abrir', () => api().sandbox.abrir(props.sitio.id, conRed, true), {
-        exito: t.abriendo,
-      });
-    },
+  void ejecutar('abrir', async () => {
+    const v = await api().sandbox.vistaPrevia(props.sitio.id, conRed);
+    aceptaExternas.value = false;
+    confirmacion.value = { vista: v, red: conRed };
   });
+}
+
+function confirmar(): void {
+  const c = confirmacion.value;
+  if (!c || !puedeAbrir.value) return;
+  const externas = c.vista.externas.length > 0 && aceptaExternas.value;
+  void ejecutar(
+    'abrir',
+    async () => {
+      await api().sandbox.abrir(props.sitio.id, c.red, c.vista.huella, true, externas);
+      confirmacion.value = null;
+    },
+    { exito: t.abriendo },
+  );
 }
 </script>
 
@@ -112,6 +128,7 @@ function abrir(): void {
         <small v-if="red" class="aviso" role="note" data-testid="sandbox-aviso-red">
           <NIcon aria-hidden="true"><Warning /></NIcon> {{ t.avisoRed }}
         </small>
+        <small class="tenue">{{ t.avisoEnlaces }}</small>
         <pre v-if="vista !== null" class="wsb" data-testid="sandbox-vista">{{ vista }}</pre>
         <div class="acciones">
           <NButton
@@ -133,6 +150,78 @@ function abrir(): void {
       </template>
       <small v-else class="tenue" role="note" data-testid="sandbox-motivo">{{ motivo }}</small>
     </div>
+
+    <NModal
+      :show="confirmacion !== null"
+      preset="card"
+      :title="t.confirmarTitulo"
+      size="small"
+      :bordered="false"
+      :style="{ width: '720px', maxWidth: 'calc(100vw - 32px)' }"
+      :mask-closable="!ocupado('abrir')"
+      :auto-focus="false"
+      @update:show="(v: boolean) => !v && (confirmacion = null)"
+    >
+      <template v-if="confirmacion">
+        <p class="texto-modal">
+          {{ t.confirmarTexto(sitio.nombre || sitio.dominio) }}
+          {{ confirmacion.red ? t.confirmarConRed : t.confirmarSinRed }}
+        </p>
+        <p class="tenue etiqueta-xml">{{ t.configuracionExacta }}</p>
+        <pre class="wsb" data-testid="sandbox-confirmar-wsb">{{ confirmacion.vista.wsb }}</pre>
+        <div
+          v-if="!confirmacion.vista.completo"
+          class="aviso bloque"
+          role="alert"
+          data-testid="sandbox-arbol-grande"
+        >
+          <NIcon aria-hidden="true"><Warning /></NIcon>
+          <span>{{
+            t.arbolGrande(confirmacion.vista.limiteEntradas, confirmacion.vista.limiteSegundos)
+          }}</span>
+        </div>
+        <div
+          v-else-if="confirmacion.vista.externas.length"
+          class="externas"
+          data-testid="sandbox-externas"
+        >
+          <p class="aviso bloque">
+            <NIcon aria-hidden="true"><Warning /></NIcon>
+            <span
+              ><strong>{{ t.externasTitulo }}</strong> {{ t.externasTexto }}</span
+            >
+          </p>
+          <ul class="lista-externas">
+            <li v-for="e in confirmacion.vista.externas" :key="e.ruta">
+              <code>{{ e.ruta }}</code> → <code>{{ e.destino ?? t.destinoRoto }}</code>
+            </li>
+          </ul>
+          <NCheckbox v-model:checked="aceptaExternas" data-testid="sandbox-acepta-externas">
+            {{ t.externasConfirmar }}
+          </NCheckbox>
+        </div>
+      </template>
+      <template #footer>
+        <div class="pie-modal">
+          <NButton size="small" :disabled="ocupado('abrir')" @click="confirmacion = null">{{
+            textos.acciones.cancelar
+          }}</NButton>
+          <NButton
+            size="small"
+            type="warning"
+            :disabled="!puedeAbrir"
+            :loading="ocupado('abrir')"
+            data-testid="sandbox-confirmar"
+            @click="confirmar"
+          >
+            <template #icon
+              ><NIcon><CubeOutline /></NIcon
+            ></template>
+            {{ t.abrir }}
+          </NButton>
+        </div>
+      </template>
+    </NModal>
   </div>
 </template>
 
@@ -220,6 +309,29 @@ function abrir(): void {
   flex-wrap: wrap;
   gap: var(--wc-esp-2);
   margin-top: var(--wc-esp-1);
+}
+.texto-modal {
+  margin: 0 0 var(--wc-esp-3);
+}
+.etiqueta-xml {
+  margin: 0 0 var(--wc-esp-1);
+  font-size: var(--wc-texto-xs);
+}
+.bloque {
+  margin: var(--wc-esp-3) 0 var(--wc-esp-2);
+}
+.lista-externas {
+  margin: 0 0 var(--wc-esp-2);
+  padding-left: var(--wc-esp-5);
+  max-height: 160px;
+  overflow: auto;
+  font-size: var(--wc-texto-xs);
+  overflow-wrap: anywhere;
+}
+.pie-modal {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--wc-esp-2);
 }
 @media (prefers-reduced-motion: reduce) {
   .chevron {

@@ -72,3 +72,27 @@ describe('G5c: panel web local de Meilisearch', () => {
     for (const x of [es, en, pt, fr]) expect(x.servicios.abrirPanel.length).toBeGreaterThan(3);
   });
 });
+
+describe('G5c (revisión): avisos antes de abrir', () => {
+  const leer = (f: string) =>
+    readFileSync(path.resolve(__dirname, `../src/renderer/componentes/${f}`), 'utf8');
+
+  it('M3: el panel de Meilisearch se abre tras un aviso de que guarda la clave en el navegador', () => {
+    const origen = leer('TarjetaServicio.vue');
+    expect(origen).toMatch(/content: t\.avisoPanel,[\s\S]*onPositiveClick[\s\S]*abrirUrl\(url\)/);
+    for (const x of [es, en, pt, fr])
+      expect(x.servicios.avisoPanel).toMatch(/naveg|browser|navig/i);
+  });
+
+  it('B3/M2: la confirmación del Sandbox muestra el .wsb exacto, manda su huella y pide aparte las externas', () => {
+    const origen = leer('SeccionSandboxSitio.vue');
+    expect(origen).toContain('{{ confirmacion.vista.wsb }}');
+    expect(origen).toContain('c.vista.huella, true, externas');
+    expect(origen).toContain('v-model:checked="aceptaExternas"');
+    expect(origen).toContain('return c.vista.externas.length === 0 || aceptaExternas.value;');
+    for (const x of [es, en, pt, fr]) {
+      expect(x.sandbox.arbolGrande(100000, 4)).toContain('100000');
+      expect(x.sandbox.externasConfirmar.length).toBeGreaterThan(10);
+    }
+  });
+});

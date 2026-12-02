@@ -268,6 +268,12 @@ export const zh: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} 已是站点 {sitio} 的域名。',
       'sitios.subdominios_sin_confirmar': '保存子域名前，请先确认对 hosts 文件的更改。',
       'sandbox.no_disponible': '此计算机上无法使用 Windows 沙盒。',
+      'sandbox.cambio': '显示之后配置或项目已更改。请再次点击“在 Windows 沙盒中打开”。',
+      'sandbox.externas_sin_confirmar': '项目包含指向外部文件夹的链接：请另行确认它们也将可见。',
+      'sandbox.arbol_grande':
+        '项目文件夹太大，无法检查其链接（超过 {entradas} 个条目或 {segundos} 秒）。未打开任何内容。',
+      'sandbox.carpeta_protegida':
+        '该文件夹是您的用户配置文件、其主要文件夹之一或系统文件夹：不会在 Windows 沙盒中打开。',
       'sandbox.confirmacion_requerida':
         '在 Windows 沙盒中打开需要在 WolfCore Dev 窗口中确认。未打开任何内容。',
       'proyectos.no_confiado': '请勾选“我信任此仓库”后再执行安装方案。',
@@ -1869,6 +1875,15 @@ export const zh: TextosParciales = {
     ocultar: '隐藏',
     explicacion:
       '打开一台一次性 Windows 机器，项目文件夹为只读，不含您的其他文件夹。关闭后，其中发生的一切都会被清除。',
+    avisoEnlaces:
+      '如果项目包含指向外部文件夹的联接或链接，它们在沙盒中也可见：WolfCore Dev 会在打开前查找并显示给您。',
+    configuracionExacta: '将打开的确切配置 (.wsb)：',
+    externasTitulo: '项目之外的文件夹。',
+    externasTexto: '项目中的这些链接指向外部文件夹，它们在沙盒中也可见（只读）：',
+    externasConfirmar: '我了解这些外部文件夹也将可见',
+    destinoRoto: '（目标不可用）',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `无法检查整个项目文件夹（超过 ${entradas} 个条目或 ${segundos} 秒），因此不确定是否有指向外部文件夹的链接。出于安全考虑，不会在 Windows 沙盒中打开。`,
     dondeEsta: '在沙盒中，项目位于桌面的“Proyecto”文件夹。',
     red: '允许网络访问',
     avisoRed: '开启网络后，在其中运行的内容可以连接互联网和您的本地网络。仅在需要时开启。',

@@ -441,28 +441,30 @@ describe('registrarIpc', () => {
     });
   });
 
-  it('G5c: sandbox.abrir exige red booleana y confirmado === true antes de llegar al núcleo', async () => {
+  it('G5c: sandbox.abrir valida red, huella y las dos confirmaciones antes de llegar al núcleo', async () => {
     const { ipcMain, canales } = ipcFalso();
     const { nucleo, crudo } = nucleoFalso();
     const abrir = vi.fn(async () => undefined);
     Object.assign(crudo, { abrirEnSandbox: abrir });
     registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema);
     const llamar = (...a: unknown[]) => canales.get('entorno:sandbox.abrir')!({}, ...a);
+    const H = 'a'.repeat(64);
     for (const args of [
-      ['mi-app', 'si', true],
-      ['mi-app', undefined, true],
-      ['../x', false, true],
+      ['mi-app', 'si', H, true, false],
+      ['mi-app', undefined, H, true, false],
+      ['../x', false, H, true, false],
     ]) {
       expect(await llamar(...args), JSON.stringify(args)).toMatchObject({ ok: false });
     }
     expect(abrir).not.toHaveBeenCalled();
-    // Lo que no es `true` exacto llega como false (y el núcleo lo rechaza: sandbox-windows.test).
+    // Lo que no es `true` exacto llega como false y una huella mal formada llega vacía (B3): el
+    // núcleo lo rechaza (sandbox-windows.test).
     for (const c of [false, 'true', 1, undefined]) {
-      await llamar('mi-app', false, c);
-      expect(abrir).toHaveBeenLastCalledWith('mi-app', false, false);
+      await llamar('mi-app', false, 'NO-HEX', c, c);
+      expect(abrir).toHaveBeenLastCalledWith('mi-app', false, '', false, false);
     }
-    expect(await llamar('mi-app', true, true)).toEqual({ ok: true, valor: undefined });
-    expect(abrir).toHaveBeenLastCalledWith('mi-app', true, true);
+    expect(await llamar('mi-app', true, H, true, true)).toEqual({ ok: true, valor: undefined });
+    expect(abrir).toHaveBeenLastCalledWith('mi-app', true, H, true, true);
   });
 
   it('solo registra los canales de la lista blanca', () => {

@@ -35,6 +35,7 @@ import type {
   EstadoServidorWebSitio,
   EstadoPruebas,
   DisponibilidadSandbox,
+  VistaSandbox,
   ResultadoPruebas,
   EjecutorPruebas,
   ResultadoPhpSitio,
@@ -486,6 +487,7 @@ export type {
   EstadoServidorWebSitio,
   EstadoPruebas,
   DisponibilidadSandbox,
+  VistaSandbox,
   ResultadoPruebas,
   EjecutorPruebas,
   ResultadoPhpSitio,
@@ -1171,8 +1173,16 @@ export interface ApiEntorno {
    */
   sandbox: {
     disponibilidad(): Promise<DisponibilidadSandbox>;
-    vistaPrevia(sitioId: string, red: boolean): Promise<string>;
-    abrir(sitioId: string, red: boolean, confirmado: boolean): Promise<void>;
+    /** El .wsb exacto, los enlaces que llevan fuera del proyecto y la huella de todo ello. */
+    vistaPrevia(sitioId: string, red: boolean): Promise<VistaSandbox>;
+    /** Con la huella mostrada; `confirmadoExternas` si la vista traía enlaces hacia fuera. */
+    abrir(
+      sitioId: string,
+      red: boolean,
+      huella: string,
+      confirmado: boolean,
+      confirmadoExternas: boolean,
+    ): Promise<void>;
   };
   /**
    * Tareas programadas por sitio (D29): un comando del proyecto (lista cerrada de programas, sin

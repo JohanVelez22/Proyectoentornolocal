@@ -311,6 +311,14 @@ export const ja: TextosParciales = {
       'sitios.subdominios_sin_confirmar':
         'サブドメインを保存する前に hosts ファイルの変更を確認してください。',
       'sandbox.no_disponible': 'このコンピューターでは Windows サンドボックスを利用できません。',
+      'sandbox.cambio':
+        '表示後に構成またはプロジェクトが変わりました。「Windows サンドボックスで開く」をもう一度押してください。',
+      'sandbox.externas_sin_confirmar':
+        'プロジェクトに外部フォルダーへのリンクがあります。それらも見えることを別途確認してください。',
+      'sandbox.arbol_grande':
+        'プロジェクト フォルダーが大きすぎてリンクを確認できません（{entradas} 項目または {segundos} 秒を超過）。何も開いていません。',
+      'sandbox.carpeta_protegida':
+        'そのフォルダーはユーザー プロファイル、その主要フォルダー、またはシステム フォルダーです。Windows サンドボックスでは開きません。',
       'sandbox.confirmacion_requerida':
         'Windows サンドボックスで開くには WolfCore Dev のウィンドウで確認が必要です。何も開いていません。',
       'proyectos.no_confiado':
@@ -2114,6 +2122,16 @@ export const ja: TextosParciales = {
     ocultar: '隠す',
     explicacion:
       'プロジェクト フォルダーを読み取り専用にし、ほかのフォルダーは含めない使い捨ての Windows マシンを開きます。閉じると中で起きたことはすべて消去されます。',
+    avisoEnlaces:
+      'プロジェクトに外部フォルダーへのジャンクションやリンクがある場合、それらも中から見えます。WolfCore Dev は開く前にそれらを探して表示します。',
+    configuracionExacta: '開かれる正確な構成 (.wsb):',
+    externasTitulo: 'プロジェクト外のフォルダー。',
+    externasTexto:
+      'プロジェクトのこれらのリンクは外部フォルダーを指しており、サンドボックス内でも（読み取り専用で）見えます:',
+    externasConfirmar: 'これらの外部フォルダーも見えることを理解しました',
+    destinoRoto: '（リンク先を利用できません）',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `プロジェクト フォルダー全体を確認できませんでした（${entradas} 項目または ${segundos} 秒を超過）。外部フォルダーへのリンクがあるか不明なため、安全のため Windows サンドボックスでは開きません。`,
     dondeEsta: '中では、プロジェクトはデスクトップの「Proyecto」フォルダーにあります。',
     red: 'ネットワーク アクセスを許可',
     avisoRed:

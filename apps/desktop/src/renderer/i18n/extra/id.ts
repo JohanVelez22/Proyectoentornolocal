@@ -699,6 +699,8 @@ export const idExtra: TextosParciales = {
       },
     },
     datosConexion: 'Detail koneksi',
+    avisoPanel:
+      'Panel menyimpan di browser ini kunci yang Anda tempelkan. Gunakan jendela pribadi atau hapus data situs setelah selesai, dan jangan gunakan di browser bersama.',
     abrirPanel: 'Buka panel web',
     grupos: {
       complementos: 'Pelengkap',

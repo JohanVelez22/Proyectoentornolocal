@@ -305,6 +305,14 @@ export const it: TextosParciales = {
       'sitios.subdominios_sin_confirmar':
         'Confermi la modifica del file hosts prima di salvare i sottodomini.',
       'sandbox.no_disponible': 'Windows Sandbox non è disponibile su questo computer.',
+      'sandbox.cambio':
+        'La configurazione o il progetto sono cambiati da quando sono stati mostrati. Prema di nuovo «Apri in Windows Sandbox».',
+      'sandbox.externas_sin_confirmar':
+        'Il progetto ha collegamenti a cartelle esterne: confermi a parte che saranno visibili anche quelle.',
+      'sandbox.arbol_grande':
+        'La cartella del progetto è troppo grande per controllarne i collegamenti (più di {entradas} voci o {segundos} s). Non è stato aperto nulla.',
+      'sandbox.carpeta_protegida':
+        'Quella cartella è il Suo profilo utente, una delle sue cartelle principali o una cartella di sistema: non viene aperta in Windows Sandbox.',
       'sandbox.confirmacion_requerida':
         "L'apertura in Windows Sandbox va confermata nella finestra di WolfCore Dev. Non è stato aperto nulla.",
       'proyectos.no_confiado': 'Selezioni "Mi fido di questo repository" per eseguire la ricetta.',
@@ -2125,6 +2133,16 @@ export const it: TextosParciales = {
     ocultar: 'Nascondi',
     explicacion:
       "Apre una macchina Windows usa e getta con la cartella del progetto in sola lettura e nessun'altra Sua cartella. Chiudendola si cancella tutto ciò che è accaduto all'interno.",
+    avisoEnlaces:
+      "Se il progetto contiene giunzioni o collegamenti a cartelle esterne, sarebbero visibili anche all'interno: WolfCore Dev li cerca e glieli mostra prima di aprire.",
+    configuracionExacta: 'Configurazione esatta che verrà aperta (.wsb):',
+    externasTitulo: 'Cartelle esterne al progetto.',
+    externasTexto:
+      'Questi collegamenti del progetto portano a cartelle esterne, che saranno visibili anche nella Sandbox (in sola lettura):',
+    externasConfirmar: 'Capisco che anche queste cartelle esterne saranno visibili',
+    destinoRoto: '(destinazione non disponibile)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `Non è stato possibile controllare tutta la cartella del progetto (più di ${entradas} voci o ${segundos} s), quindi non si sa se contiene collegamenti a cartelle esterne. Per sicurezza, non viene aperta in Windows Sandbox.`,
     dondeEsta: "All'interno, il progetto è sul Desktop, cartella «Proyecto».",
     red: "Consenti l'accesso alla rete",
     avisoRed:

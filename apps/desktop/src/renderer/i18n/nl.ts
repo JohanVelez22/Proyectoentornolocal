@@ -306,6 +306,14 @@ export const nl: TextosParciales = {
       'sitios.subdominios_sin_confirmar':
         'Bevestig de wijziging van het hosts-bestand voordat u de subdomeinen opslaat.',
       'sandbox.no_disponible': 'Windows Sandbox is niet beschikbaar op deze computer.',
+      'sandbox.cambio':
+        'De configuratie of het project is gewijzigd sinds ze werden getoond. Klik opnieuw op ‘Openen in Windows Sandbox’.',
+      'sandbox.externas_sin_confirmar':
+        'Het project linkt naar externe mappen: bevestig apart dat die ook zichtbaar zijn.',
+      'sandbox.arbol_grande':
+        'De projectmap is te groot om de links te controleren (meer dan {entradas} items of {segundos} s). Er is niets geopend.',
+      'sandbox.carpeta_protegida':
+        'Die map is uw gebruikersprofiel, een van de hoofdmappen ervan of een systeemmap: ze wordt niet in Windows Sandbox geopend.',
       'sandbox.confirmacion_requerida':
         'Openen in Windows Sandbox moet in het venster van WolfCore Dev worden bevestigd. Er is niets geopend.',
       'proyectos.no_confiado':
@@ -2143,6 +2151,16 @@ export const nl: TextosParciales = {
     ocultar: 'Verbergen',
     explicacion:
       'Opent een wegwerp-Windowsmachine met de projectmap alleen-lezen en geen andere mappen van u. Bij het sluiten wordt alles wat erin gebeurde gewist.',
+    avisoEnlaces:
+      'Als het project koppelingen of links naar mappen daarbuiten bevat, zijn die er ook in zichtbaar: WolfCore Dev zoekt ze en toont ze u vóór het openen.',
+    configuracionExacta: 'Exacte configuratie die wordt geopend (.wsb):',
+    externasTitulo: 'Mappen buiten het project.',
+    externasTexto:
+      'Deze links van het project leiden naar externe mappen, die ook zichtbaar zijn in de Sandbox (alleen-lezen):',
+    externasConfirmar: 'Ik begrijp dat deze externe mappen ook zichtbaar zijn',
+    destinoRoto: '(doel niet beschikbaar)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `De projectmap kon niet volledig worden gecontroleerd (meer dan ${entradas} items of ${segundos} s), dus het is onbekend of ze naar externe mappen linkt. Voor de veiligheid wordt ze niet in Windows Sandbox geopend.`,
     dondeEsta: 'Daarin staat het project op het bureaublad, map ‘Proyecto’.',
     red: 'Netwerktoegang toestaan',
     avisoRed:

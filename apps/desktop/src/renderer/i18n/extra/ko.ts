@@ -690,6 +690,8 @@ export const koExtra: TextosParciales = {
       },
     },
     datosConexion: '연결 정보',
+    avisoPanel:
+      '패널은 붙여 넣은 키를 이 브라우저에 저장합니다. 개인 창에서 사용하거나 끝난 뒤 사이트 데이터를 지우고, 공유 브라우저에서는 사용하지 마십시오.',
     abrirPanel: '웹 패널 열기',
     grupos: {
       complementos: '부가 기능',

@@ -772,6 +772,8 @@ export const deExtra: TextosParciales = {
       },
     },
     datosConexion: 'Verbindungsdaten',
+    avisoPanel:
+      'Die Oberfläche speichert in diesem Browser den Schlüssel, den Sie einfügen. Verwenden Sie ein privates Fenster oder löschen Sie danach die Websitedaten, und nutzen Sie keinen gemeinsam verwendeten Browser.',
     abrirPanel: 'Weboberfläche öffnen',
     grupos: {
       complementos: 'Zusatzprogramme',
