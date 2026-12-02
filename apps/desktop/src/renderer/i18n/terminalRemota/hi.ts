@@ -24,6 +24,8 @@ export const terminalRemotaHi: TextosTerminalRemota = {
     'terminal.conexion_cortada': 'कनेक्शन टूट गया।',
     'terminal.red': 'सर्वर से कनेक्ट नहीं हो सका।',
     'ssh.autenticacion_fallo': 'सर्वर ने क्रेडेंशियल (उपयोगकर्ता, पासवर्ड या कुंजी) स्वीकार नहीं किए।',
+    'ssh.contrasena_no_coincide':
+      'याद रखा गया पासवर्ड किसी अन्य सर्वर या उपयोगकर्ता का है: इस गंतव्य के लिए उसे लिखें।',
     'ssh.contrasena_requerida': 'पासवर्ड दर्ज करें।',
     'ssh.clave_no_elegida': 'निजी कुंजी की फ़ाइल चुनें।',
     'ssh.clave_ilegible': 'चुनी गई फ़ाइल कोई मान्य निजी कुंजी नहीं है।',
@@ -125,6 +127,13 @@ export const terminalRemotaHi: TextosTerminalRemota = {
     cerrarSesion: 'सत्र बंद करें',
     atajos:
       'Ctrl+Shift+C कॉपी करता है और Ctrl+Shift+V पेस्ट करता है (Ctrl+C अब भी सर्वर पर रोकने का काम करता है)।',
+    guardadaNoAplica: (destino: string) =>
+      `याद रखा गया पासवर्ड ${destino} के लिए है: सर्वर, पोर्ट या उपयोगकर्ता बदलने पर इसका उपयोग नहीं होता। इसे लिखें या सहेजा गया सर्वर फिर से चुनें।`,
+    enlaceTitulo: 'लिंक खोलें',
+    enlaceTexto: 'यह पता आपके ब्राउज़र में खुलेगा:',
+    enlaceAbrir: 'ब्राउज़र में खोलें',
+    pegarControl: (n: number) =>
+      `चिपकाए गए टेक्स्ट से नियंत्रण वर्ण (जैसे ESC) हटाए गए, क्योंकि वे टर्मिनल को प्रभावित कर सकते थे: ${n}।`,
     huellaNuevaTitulo: 'इस सर्वर से पहला कनेक्शन',
     huellaNuevaTexto:
       'WolfCore Dev अभी इस सर्वर की कुंजी नहीं जानता। भरोसा करने से पहले फ़िंगरप्रिंट की तुलना उसके व्यवस्थापक द्वारा दिए गए फ़िंगरप्रिंट से करें (उदाहरण के लिए, सर्वर पर «ssh-keygen -lf» से)।',

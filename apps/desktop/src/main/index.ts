@@ -321,11 +321,15 @@ function crearVentana(rutas: Rutas, alLista: () => void): BrowserWindow {
   // El aviso de «cambios sin guardar» del editor vale mientras viva la página: cuando una navegación
   // del marco principal YA se confirmó (el `beforeunload` pasó y la página nueva reemplazó a la
   // anterior) el editor dejó de existir. `did-navigate` no se emite si la navegación se cancela.
+  // Las sesiones SSH y Telnet son de esa página: si se recarga o su proceso cae, nadie las ve ya
+  // (ni puede cerrarlas), así que se cortan.
   v.webContents.on('did-navigate', () => {
     editorSinGuardar = false;
+    nucleo?.cerrarSesionesTerminal();
   });
   v.webContents.on('render-process-gone', () => {
     editorSinGuardar = false;
+    nucleo?.cerrarSesionesTerminal();
   });
   v.webContents.on('will-navigate', (e, url) => {
     if (!urlPropia(url)) e.preventDefault();

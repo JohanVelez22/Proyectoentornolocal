@@ -47,6 +47,8 @@ const form = reactive({
   recordar: false,
 });
 const hayGuardada = ref(false);
+/** Host guardado que se está editando, tal como está guardado (para saber si cambió el destino). */
+const original = ref<HostGuardado | null>(null);
 const error = ref<string | null>(null);
 const conectando = ref(false);
 const dialogo = useDialog();
@@ -76,6 +78,30 @@ function cambiarProtocolo(p: ProtocoloTerminal): void {
 const destino = computed(() =>
   form.protocolo === 'ssh' && form.usuario ? `${form.usuario}@${form.host}` : form.host,
 );
+/**
+ * ¿El formulario sigue apuntando al mismo destino que el host guardado? La contraseña recordada
+ * solo vale para ese servidor, puerto, usuario y método (el proceso principal lo exige también).
+ */
+const mismoDestino = computed(() => {
+  const h = original.value;
+  if (!h) return false;
+  return (
+    h.protocolo === form.protocolo &&
+    h.host ===
+      form.host
+        .trim()
+        .toLowerCase()
+        .replace(/^\[|\]$/g, '') &&
+    h.puerto === form.puerto &&
+    (h.usuario ?? '') === form.usuario.trim() &&
+    h.auth === form.auth
+  );
+});
+const guardadaAplica = computed(() => hayGuardada.value && mismoDestino.value);
+const destinoOriginal = computed(() => {
+  const h = original.value;
+  return h ? `${h.usuario ? `${h.usuario}@` : ''}${h.host}:${h.puerto}` : '';
+});
 const puedeConectar = computed(
   () =>
     form.host.trim() !== '' &&
@@ -99,6 +125,7 @@ function limpiar(): void {
     recordar: false,
   });
   hayGuardada.value = false;
+  original.value = null;
   error.value = null;
 }
 
@@ -117,6 +144,7 @@ async function editar(h: HostGuardado): Promise<void> {
     contrasena: '',
     recordar: false,
   });
+  original.value = { ...h };
   error.value = null;
   hayGuardada.value =
     h.recordarContrasena &&
@@ -147,6 +175,9 @@ async function guardar(): Promise<void> {
     const h = await api().terminalRemota.guardarHost(entradaHost());
     form.id = h.id;
     form.nombre = h.nombre;
+    original.value = { ...h };
+    // Si cambió el destino, el proceso principal olvidó la contraseña recordada.
+    hayGuardada.value = h.recordarContrasena;
     mensaje.success(t.guardado);
     await cargar();
   } catch (e) {
@@ -220,7 +251,10 @@ async function conectar(h?: HostGuardado): Promise<void> {
     hostId: form.id,
   };
   const usarGuardada =
-    form.protocolo === 'ssh' && form.auth === 'contrasena' && !form.contrasena && hayGuardada.value;
+    form.protocolo === 'ssh' &&
+    form.auth === 'contrasena' &&
+    !form.contrasena &&
+    guardadaAplica.value;
   let fraseActual: string | null = null;
   try {
     for (;;) {
@@ -229,9 +263,8 @@ async function conectar(h?: HostGuardado): Promise<void> {
           contrasena: form.auth === 'contrasena' ? form.contrasena || null : null,
           frase: fraseActual,
           usarGuardada,
-          recordar: form.recordar && form.id !== null,
+          recordar: form.recordar && form.id !== null && mismoDestino.value,
         });
-        if (usarGuardada || (form.recordar && form.id && form.contrasena)) hayGuardada.value = true;
         // La contraseña escrita no se queda en el formulario.
         form.contrasena = '';
         form.recordar = false;
@@ -392,20 +425,27 @@ const opcionesAgente = computed(() => [
               type="password"
               show-password-on="click"
               :input-props="{ autocomplete: 'off' }"
-              :placeholder="hayGuardada ? t.contrasenaGuardada : ''"
+              :placeholder="guardadaAplica ? t.contrasenaGuardada : ''"
               data-testid="tr-contrasena"
               @keyup.enter="conectar()"
             />
           </label>
           <p class="herr-tenue">{{ t.contrasenaAyuda }}</p>
-          <div v-if="hayGuardada" class="herr-fila">
+          <div v-if="guardadaAplica" class="herr-fila">
             <span class="herr-tenue">{{ t.contrasenaGuardada }}</span>
             <NButton size="tiny" quaternary @click="olvidarContrasena">
               {{ t.olvidarContrasena }}
             </NButton>
           </div>
-          <NCheckbox v-else v-model:checked="form.recordar" :disabled="!form.id">
-            {{ form.id ? t.recordar : t.recordarSoloGuardado }}
+          <p v-else-if="hayGuardada" class="herr-tenue" data-testid="tr-guardada-no-aplica">
+            {{ t.guardadaNoAplica(destinoOriginal) }}
+          </p>
+          <NCheckbox
+            v-if="!guardadaAplica"
+            v-model:checked="form.recordar"
+            :disabled="!form.id || !mismoDestino"
+          >
+            {{ form.id && mismoDestino ? t.recordar : t.recordarSoloGuardado }}
           </NCheckbox>
         </template>
         <template v-else-if="form.auth === 'clave'">

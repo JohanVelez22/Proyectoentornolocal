@@ -28,6 +28,8 @@ export const terminalRemotaId: TextosTerminalRemota = {
     'terminal.red': 'Tidak dapat terhubung ke server.',
     'ssh.autenticacion_fallo':
       'Server tidak menerima kredensial (pengguna, kata sandi, atau kunci).',
+    'ssh.contrasena_no_coincide':
+      'Kata sandi yang diingat milik server atau pengguna lain: ketikkan untuk tujuan ini.',
     'ssh.contrasena_requerida': 'Masukkan kata sandi.',
     'ssh.clave_no_elegida': 'Pilih file kunci privat.',
     'ssh.clave_ilegible': 'File yang dipilih bukan kunci privat yang valid.',
@@ -129,6 +131,13 @@ export const terminalRemotaId: TextosTerminalRemota = {
     cerrarSesion: 'Tutup sesi',
     atajos:
       'Ctrl+Shift+C menyalin dan Ctrl+Shift+V menempel (Ctrl+C tetap menginterupsi di server).',
+    guardadaNoAplica: (destino: string) =>
+      `Kata sandi yang diingat untuk ${destino}: tidak dipakai jika server, port, atau pengguna berubah. Ketikkan atau pilih lagi server yang disimpan.`,
+    enlaceTitulo: 'Buka tautan',
+    enlaceTexto: 'Alamat ini akan dibuka di browser Anda:',
+    enlaceAbrir: 'Buka di browser',
+    pegarControl: (n: number) =>
+      `Karakter kontrol yang dihapus dari teks yang ditempel (seperti ESC), karena dapat memanipulasi terminal: ${n}.`,
     huellaNuevaTitulo: 'Koneksi pertama ke server ini',
     huellaNuevaTexto:
       'WolfCore Dev belum mengenal kunci server ini. Bandingkan sidik jarinya dengan yang diberikan oleh administrator server (misalnya dengan «ssh-keygen -lf» di server) sebelum memercayainya.',

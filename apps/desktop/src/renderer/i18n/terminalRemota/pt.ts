@@ -27,6 +27,8 @@ export const terminalRemotaPt: TextosTerminalRemota = {
     'terminal.conexion_cortada': 'A conexão caiu.',
     'terminal.red': 'Não foi possível conectar ao servidor.',
     'ssh.autenticacion_fallo': 'O servidor não aceitou as credenciais (usuário, senha ou chave).',
+    'ssh.contrasena_no_coincide':
+      'A senha lembrada é de outro servidor ou usuário: digite-a para este destino.',
     'ssh.contrasena_requerida': 'Digite a senha.',
     'ssh.clave_no_elegida': 'Escolha o arquivo da chave privada.',
     'ssh.clave_ilegible': 'O arquivo escolhido não é uma chave privada válida.',
@@ -126,6 +128,13 @@ export const terminalRemotaPt: TextosTerminalRemota = {
     reconectar: 'Reconectar',
     cerrarSesion: 'Fechar sessão',
     atajos: 'Ctrl+Shift+C copia e Ctrl+Shift+V cola (Ctrl+C continua interrompendo no servidor).',
+    guardadaNoAplica: (destino: string) =>
+      `A senha lembrada é de ${destino}: ao mudar o servidor, a porta ou o usuário ela não é usada. Digite-a ou escolha de novo o servidor salvo.`,
+    enlaceTitulo: 'Abrir link',
+    enlaceTexto: 'Este endereço será aberto no seu navegador:',
+    enlaceAbrir: 'Abrir no navegador',
+    pegarControl: (n: number) =>
+      `Caracteres de controle removidos do texto colado (como ESC), porque poderiam manipular o terminal: ${n}.`,
     huellaNuevaTitulo: 'Primeira conexão com este servidor',
     huellaNuevaTexto:
       'O WolfCore Dev ainda não conhece a chave deste servidor. Compare a impressão digital com a informada por quem o administra (por exemplo, com «ssh-keygen -lf» no servidor) antes de confiar.',

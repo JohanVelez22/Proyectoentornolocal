@@ -37,6 +37,8 @@ function banco() {
     servidorAsciinema: vi.fn(async () => 'https://asciinema.org'),
     escribir: vi.fn(),
     olvidarHuella: vi.fn(async () => true),
+    esperarConexion: vi.fn(async () => true),
+    sesionesPutty: vi.fn(async () => [] as { rutaClave: string | null }[]),
   };
   const n = { terminalRemota: tr } as unknown as Nucleo;
   const s: ContextoTerminalRemota = {
@@ -83,7 +85,8 @@ describe('IPC de la terminal remota', () => {
       recordar: true,
     });
     expect(r).toEqual({ id: ID_SESION });
-    expect(secretos.get(`ssh:${HOST.id}`)).toBe('una clave');
+    // Se guarda cuando el servidor la aceptó (esperarConexion), no antes.
+    await vi.waitFor(() => expect(secretos.get(`ssh:${HOST.id}`)).toBe('una clave'));
     expect(tr.guardarHost).toHaveBeenCalledWith(
       expect.objectContaining({ recordarContrasena: true }),
     );
@@ -107,7 +110,7 @@ describe('IPC de la terminal remota', () => {
         conexion({ auth: 'clave', rutaClave: 'C:\\otra\\clave' }),
         {},
       ),
-    ).rejects.toThrow(/diálogo/);
+    ).rejects.toMatchObject({ codigo: 'ssh.clave_no_elegida' });
     expect(tr.conectar).not.toHaveBeenCalled();
     const elegida = await M['terminalRemota.elegirClave'](n, s);
     await M['terminalRemota.conectar'](n, s, conexion({ auth: 'clave', rutaClave: elegida }), {});
@@ -164,7 +167,9 @@ describe('IPC de la terminal remota', () => {
       true,
     );
     expect(r).toEqual({ url: 'https://asciinema.org/a/x' });
-    const id = secretos.get('asciinema')!;
+    const clave = [...secretos.keys()].find((k) => k.startsWith('asciinema:'))!;
+    expect(clave).toMatch(/^asciinema:[a-f0-9]{16}$/);
+    const id = secretos.get(clave)!;
     expect(id).toMatch(/^[a-f0-9-]{36}$/);
     expect(JSON.stringify(r)).not.toContain(id);
     expect(tr.subirAsciinema).toHaveBeenCalledWith(
@@ -175,11 +180,142 @@ describe('IPC de la terminal remota', () => {
       '1.0.0',
     );
     await M['terminalRemota.subirAsciinema'](n, s, ruta, { visibilidad: 'public' }, true);
-    expect(secretos.get('asciinema')).toBe(id);
+    expect(secretos.get(clave)).toBe(id);
+    // Otro servidor, otro install-id: el de asciinema.org nunca viaja a otro sitio.
+    await M['terminalRemota.subirAsciinema'](
+      n,
+      s,
+      ruta,
+      { visibilidad: 'unlisted', servidor: 'https://cast.ejemplo.com' },
+      true,
+    );
+    const otro = tr.subirAsciinema.mock.calls.at(-1)![2] as string;
+    expect(otro).not.toBe(id);
+    expect(secretos.size).toBe(2);
 
     const v = await M['terminalRemota.vincularAsciinema'](n, s, null, true);
     expect(v).toBeUndefined();
     expect(s.abrirUrl).toHaveBeenCalledWith(`https://asciinema.org/connect/${id}`);
     await expect(M['terminalRemota.vincularAsciinema'](n, s, null, false)).rejects.toThrow();
+    // Sin cifrado del sistema no se crea ni se usa ningún install-id.
+    (s.secretos.disponible as ReturnType<typeof vi.fn>).mockReturnValue(false);
+    await expect(
+      M['terminalRemota.subirAsciinema'](n, s, ruta, { visibilidad: 'unlisted' }, true),
+    ).rejects.toMatchObject({ codigo: 'secretos.sin_cifrado' });
+  });
+
+  it('la contraseña recordada nunca va a otro servidor, puerto o usuario', async () => {
+    const { n, s, tr, secretos } = banco();
+    secretos.set(`ssh:${HOST.id}`, 'secreta-del-host');
+    for (const cambio of [
+      { host: 'atacante.ejemplo.com' },
+      { puerto: 2222 },
+      { usuario: 'root' },
+      { protocolo: 'telnet' },
+    ]) {
+      await expect(
+        M['terminalRemota.conectar'](n, s, conexion(cambio), { usarGuardada: true }),
+        JSON.stringify(cambio),
+      ).rejects.toMatchObject({ codigo: 'ssh.contrasena_no_coincide' });
+    }
+    // Sin host guardado tampoco.
+    await expect(
+      M['terminalRemota.conectar'](n, s, conexion({ hostId: null }), { usarGuardada: true }),
+    ).rejects.toMatchObject({ codigo: 'ssh.contrasena_no_coincide' });
+    expect(tr.conectar).not.toHaveBeenCalled();
+    expect(s.secretos.leer).not.toHaveBeenCalled();
+    // Recordar una contraseña escrita para otro destino tampoco se acepta.
+    await expect(
+      M['terminalRemota.conectar'](n, s, conexion({ host: 'otro.ejemplo.com' }), {
+        contrasena: 'nueva',
+        recordar: true,
+      }),
+    ).rejects.toMatchObject({ codigo: 'ssh.contrasena_no_coincide' });
+    expect(secretos.get(`ssh:${HOST.id}`)).toBe('secreta-del-host');
+    // Con el mismo destino (mayúsculas aparte) sí, y el destino sale del host guardado.
+    await M['terminalRemota.conectar'](n, s, conexion({ host: 'SRV.ejemplo.com' }), {
+      usarGuardada: true,
+    });
+    expect(tr.conectar).toHaveBeenLastCalledWith(
+      expect.objectContaining({ host: 'srv.ejemplo.com', puerto: 22, usuario: 'ana' }),
+      { contrasena: 'secreta-del-host', frase: null },
+    );
+  });
+
+  it('«recordar» solo guarda la contraseña si la autenticación fue correcta', async () => {
+    const { n, s, tr, secretos } = banco();
+    tr.esperarConexion.mockResolvedValueOnce(false);
+    await M['terminalRemota.conectar'](n, s, conexion(), { contrasena: 'mala', recordar: true });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(secretos.size).toBe(0);
+    expect(tr.guardarHost).not.toHaveBeenCalled();
+  });
+
+  it('guardar un host: «recordar» no lo decide la ventana y cambiar el destino borra la contraseña', async () => {
+    const { n, s, tr, secretos } = banco();
+    tr.hosts.mockResolvedValue([{ ...HOST, recordarContrasena: true }]);
+    secretos.set(`ssh:${HOST.id}`, 'secreta');
+    await M['terminalRemota.guardarHost'](n, s, { ...HOST, nombre: 'Renombrado' });
+    expect(tr.guardarHost).toHaveBeenLastCalledWith(
+      expect.objectContaining({ recordarContrasena: true }),
+    );
+    expect(secretos.has(`ssh:${HOST.id}`)).toBe(true);
+    await M['terminalRemota.guardarHost'](n, s, { ...HOST, host: 'otro.ejemplo.com' });
+    expect(tr.guardarHost).toHaveBeenLastCalledWith(
+      expect.objectContaining({ recordarContrasena: false }),
+    );
+    expect(secretos.has(`ssh:${HOST.id}`)).toBe(false);
+    // Un host nuevo no puede nacer con «recordar» aunque la ventana lo pida.
+    await M['terminalRemota.guardarHost'](n, s, { ...HOST, id: null, recordarContrasena: true });
+    expect(tr.guardarHost).toHaveBeenLastCalledWith(
+      expect.objectContaining({ recordarContrasena: false }),
+    );
+  });
+
+  it('guardar un host: la ruta de la clave sale del diálogo, del host o de PuTTY (nunca UNC)', async () => {
+    const { n, s, tr } = banco();
+    const conClave = (rutaClave: string) => ({ ...HOST, auth: 'clave', rutaClave });
+    await expect(
+      M['terminalRemota.guardarHost'](n, s, conClave('C:\\Windows\\System32\\config\\SAM')),
+    ).rejects.toMatchObject({ codigo: 'ssh.clave_no_elegida' });
+    await expect(
+      M['terminalRemota.guardarHost'](n, s, conClave('\\\\atacante\\recurso\\id')),
+    ).rejects.toMatchObject({ codigo: 'ssh.clave_no_elegida' });
+    expect(tr.guardarHost).not.toHaveBeenCalled();
+    // Elegida en el diálogo.
+    const elegida = (await M['terminalRemota.elegirClave'](n, s)) as string;
+    await M['terminalRemota.guardarHost'](n, s, conClave(elegida));
+    // La que ya tenía el host.
+    tr.hosts.mockResolvedValueOnce([{ ...HOST, auth: 'clave', rutaClave: 'D:\\claves\\vieja' }]);
+    await M['terminalRemota.guardarHost'](n, s, conClave('D:\\claves\\vieja'));
+    // La que trajo la importación de PuTTY (leída en el proceso principal).
+    tr.sesionesPutty.mockResolvedValueOnce([{ rutaClave: 'E:\\putty\\ana.ppk' }]);
+    await M['terminalRemota.sesionesPutty'](n, s);
+    await M['terminalRemota.guardarHost'](n, s, { ...conClave('E:\\putty\\ana.ppk'), id: null });
+    expect(tr.guardarHost).toHaveBeenCalledTimes(3);
+    // Una UNC elegida en el diálogo tampoco.
+    s.elegidas.registrar('\\\\srv\\c\\id', 'abrir');
+    await expect(
+      M['terminalRemota.conectar'](
+        n,
+        s,
+        conexion({ auth: 'clave', rutaClave: '\\\\srv\\c\\id' }),
+        {},
+      ),
+    ).rejects.toMatchObject({ codigo: 'ssh.clave_no_elegida' });
+  });
+});
+
+describe('la ventana corta las sesiones al recargarse o caer', () => {
+  it('did-navigate y render-process-gone llaman a cerrarSesionesTerminal', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const fuente = readFileSync(join(__dirname, '../src/main/index.ts'), 'utf8');
+    for (const evento of ['did-navigate', 'render-process-gone']) {
+      const i = fuente.indexOf(`v.webContents.on('${evento}'`);
+      expect(i, evento).toBeGreaterThan(0);
+      const cuerpo = fuente.slice(i, fuente.indexOf('});', i));
+      expect(cuerpo, evento).toContain('cerrarSesionesTerminal()');
+    }
   });
 });

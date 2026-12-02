@@ -24,7 +24,9 @@ import {
   ID_HOST,
   ID_SESION,
   LIMITES_TERMINAL,
+  mismaIdentidad,
   normalizarHost,
+  rutaClaveAdmisible,
   puertoValido,
   USUARIO_SSH,
   VISIBILIDADES_ASCIINEMA,
@@ -68,6 +70,9 @@ interface Conexion {
   escribir(texto: string): void;
   redimensionar(columnas: number, filas: number): void;
   cerrar(): void;
+  /** Contrapresión: deja de leer del servidor un momento. */
+  pausar(): void;
+  reanudar(): void;
 }
 
 interface Sesion {
@@ -87,6 +92,13 @@ interface Sesion {
   /** Grabación detenida que espera a guardarse o descartarse. */
   grabada: GrabadorCast | null;
   huellaPendiente: { resolver: (ok: boolean) => void; temporizador: NodeJS.Timeout } | null;
+  /** Quien espera a saber si la sesión llegó a `conectado` (true) o se cerró antes (false). */
+  esperas: ((ok: boolean) => void)[];
+  /** Fuente pausada por contrapresión hasta este temporizador. */
+  pausa: NodeJS.Timeout | null;
+  /** Cerrada: cuándo, y el temporizador que la saca del mapa (con su grabación). */
+  cerradaEn: number;
+  caducidad: NodeJS.Timeout | null;
 }
 
 const sinSesion = (): ErrorWolf =>
@@ -137,13 +149,16 @@ export class TerminalRemota {
     if (entrada.usuario && !USUARIO_SSH.test(entrada.usuario)) {
       throw new ErrorWolf('terminal.usuario_invalido', 'El usuario no es válido.');
     }
-    if (entrada.rutaClave != null && !path.isAbsolute(entrada.rutaClave)) {
-      throw new ErrorWolf('ssh.clave_ilegible', 'El archivo no es una clave privada válida.');
+    if (entrada.rutaClave != null && !rutaClaveAdmisible(entrada.rutaClave)) {
+      throw new ErrorWolf('ssh.clave_no_elegida', 'Elija el archivo de la clave privada.');
     }
     const p = HostGuardadoSchema.safeParse({ ...entrada, id, host });
     if (!p.success)
       throw new ErrorWolf('terminal.host_invalido', 'Los datos del servidor no son válidos.');
     const nuevo = p.data;
+    // Una contraseña recordada solo vale para el mismo servidor, puerto, usuario y método.
+    const previo = (await this.hosts()).find((h) => h.id === id);
+    if (!previo || !mismaIdentidad(previo, nuevo)) nuevo.recordarContrasena = false;
     await this.d.modificarConfig((c) => {
       const lista = c.terminalRemota.hosts.filter((h) => h.id !== id);
       if (lista.length >= LIMITES_TERMINAL.hosts) {
@@ -259,8 +274,51 @@ export class TerminalRemota {
       if (s.grabador.llena) this.detenerPorTope(s);
     }
     s.pendiente += texto;
-    if (s.pendiente.length >= LIMITES_TERMINAL.bytesLote) this.vaciar(s);
-    else s.temporizador ??= setTimeout(() => this.vaciar(s), LIMITES_TERMINAL.loteMs);
+    if (s.pendiente.length >= LIMITES_TERMINAL.bytesLote) {
+      this.vaciar(s);
+      // Contrapresión: con un lote lleno se deja de leer un momento para que la ventana lo pinte.
+      if (s.conexion && !s.pausa) {
+        s.conexion.pausar();
+        s.pausa = setTimeout(() => {
+          s.pausa = null;
+          s.conexion?.reanudar();
+        }, LIMITES_TERMINAL.pausaMs);
+      }
+    } else s.temporizador ??= setTimeout(() => this.vaciar(s), LIMITES_TERMINAL.loteMs);
+  }
+
+  private resolverEsperas(s: Sesion, ok: boolean): void {
+    for (const r of s.esperas.splice(0)) r(ok);
+  }
+
+  /** Resuelve true cuando la sesión llega a `conectado` (autenticada) y false si se cierra antes. */
+  esperarConexion(id: string): Promise<boolean> {
+    const s = this.sesion(id);
+    if (s.fase === 'conectado') return Promise.resolve(true);
+    if (s.fase === 'cerrado') return Promise.resolve(false);
+    return new Promise((r) => s.esperas.push(r));
+  }
+
+  /** Saca del mapa las cerradas que sobran (las más antiguas primero). */
+  private podarCerradas(): void {
+    const cerradas = [...this.sesiones.values()]
+      .filter((x) => x.fase === 'cerrado')
+      .sort((a, b) => a.cerradaEn - b.cerradaEn);
+    while (cerradas.length > LIMITES_TERMINAL.sesionesCerradas) {
+      const vieja = cerradas.shift()!;
+      this.olvidar(vieja);
+    }
+  }
+
+  private olvidar(s: Sesion): void {
+    if (s.caducidad) clearTimeout(s.caducidad);
+    if (s.pausa) clearTimeout(s.pausa);
+    if (s.temporizador) clearTimeout(s.temporizador);
+    s.caducidad = null;
+    s.pausa = null;
+    s.grabador = null;
+    s.grabada = null;
+    this.sesiones.delete(s.id);
   }
 
   private detenerPorTope(s: Sesion): void {
@@ -270,7 +328,7 @@ export class TerminalRemota {
   }
 
   private async leerClave(ruta: string | null | undefined): Promise<Buffer> {
-    if (!ruta || !path.isAbsolute(ruta)) {
+    if (!ruta || !path.isAbsolute(ruta) || !rutaClaveAdmisible(ruta)) {
       throw new ErrorWolf('ssh.clave_no_elegida', 'Elija el archivo de la clave privada.');
     }
     try {
@@ -357,6 +415,10 @@ export class TerminalRemota {
       grabador: null,
       grabada: null,
       huellaPendiente: null,
+      esperas: [],
+      pausa: null,
+      cerradaEn: 0,
+      caducidad: null,
     };
     this.sesiones.set(id, s);
     this.emitir(s);
@@ -368,6 +430,13 @@ export class TerminalRemota {
       if (resto) this.d.alDatos({ id, datos: resto });
       s.fase = 'cerrado';
       s.conexion = null;
+      s.cerradaEn = Date.now();
+      if (s.pausa) clearTimeout(s.pausa);
+      s.pausa = null;
+      this.resolverEsperas(s, false);
+      // Una sesión cerrada se conserva un tiempo (reconectar, guardar lo grabado) y luego se olvida.
+      s.caducidad = setTimeout(() => this.olvidar(s), LIMITES_TERMINAL.caducidadCerradaMs);
+      s.caducidad.unref?.();
       if (s.huellaPendiente) {
         clearTimeout(s.huellaPendiente.temporizador);
         s.huellaPendiente.resolver(false);
@@ -382,6 +451,7 @@ export class TerminalRemota {
         ? { codigo: error.codigo, ...(datosDe(error) ? { datos: datosDe(error)! } : {}) }
         : undefined;
       this.emitir(s, { ...(err ? { error: err } : {}), ...extra });
+      this.podarCerradas();
     };
 
     if (protocolo === 'telnet') {
@@ -394,6 +464,7 @@ export class TerminalRemota {
         alConectar: () => {
           s.fase = 'conectado';
           this.emitir(s);
+          this.resolverEsperas(s, true);
         },
         alDatos: (b) => this.recibir(s, b),
         alCerrar: (e) => alCerrar(e ? errorDeConexion(e) : undefined),
@@ -450,6 +521,7 @@ export class TerminalRemota {
       alConectar: () => {
         s.fase = 'conectado';
         this.emitir(s);
+        this.resolverEsperas(s, true);
       },
       alDatos: (b) => this.recibir(s, b),
       alCerrar: (e) => {
@@ -491,11 +563,25 @@ export class TerminalRemota {
       s.huellaPendiente.resolver(false);
       s.huellaPendiente = null;
     }
-    if (s.temporizador) clearTimeout(s.temporizador);
-    this.sesiones.delete(id);
+    this.resolverEsperas(s, false);
+    this.olvidar(s);
   }
 
-  /** Al cerrar la app: corta todas las sesiones. */
+  /**
+   * Corta y olvida todas las sesiones sin impedir abrir otras: la ventana se recargó o su proceso
+   * cayó y ya nadie las ve.
+   */
+  cerrarSesiones(): void {
+    for (const id of [...this.sesiones.keys()]) {
+      try {
+        this.cerrar(id);
+      } catch {
+        // sigue con las demás
+      }
+    }
+  }
+
+  /** Al cerrar la app: corta todas las sesiones y no deja abrir más. */
   cerrarTodo(): void {
     this.cerrandoTodo = true;
     for (const id of [...this.sesiones.keys()]) {

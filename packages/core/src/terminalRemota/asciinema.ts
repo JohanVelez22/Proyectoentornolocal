@@ -5,6 +5,7 @@
  * contraseña). El install-id lo genera y guarda cifrado el proceso principal; aquí solo viaja en
  * la cabecera de esta petición y nunca va a un registro, una URL ni un error.
  */
+import { createHash } from 'node:crypto';
 import { ErrorWolf } from '../errores';
 import type { ResultadoSubidaAsciinema, VisibilidadAsciinema } from './tipos';
 
@@ -13,10 +14,42 @@ export const PLAZO_SUBIDA_MS = 60_000;
 const MAX_RESPUESTA = 64 * 1024;
 const ID_INSTALACION = /^[A-Za-z0-9-]{16,64}$/;
 
+/** ¿Es una IP (o un nombre) de la red local, del propio equipo o reservada? */
+function hostInterno(h: string): boolean {
+  const t = h.replace(/^\[|\]$/g, '').toLowerCase();
+  if (t === 'localhost' || t.endsWith('.localhost') || t.endsWith('.local')) return true;
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(t);
+  if (m) {
+    const [a, b] = [Number(m[1]), Number(m[2])];
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      a >= 224
+    );
+  }
+  if (t.includes(':')) {
+    return (
+      t === '::' ||
+      t === '::1' ||
+      /^f[cd]/.test(t) ||
+      /^fe[89ab]/.test(t) ||
+      t.startsWith('::ffff:') ||
+      t.startsWith('ff')
+    );
+  }
+  return false;
+}
+
 /**
- * Servidor admitido: https con nombre (asciinema.org o uno propio), sin usuario, consulta ni
- * fragmento. http solo hacia el propio equipo (127.0.0.1, ::1 o localhost), para un servidor local.
- * Devuelve el origen normalizado o null.
+ * Servidor admitido: https con un nombre o IP públicos (asciinema.org o uno propio), sin usuario,
+ * consulta ni fragmento. Nada de IP privadas, del propio equipo o reservadas (el install-id no
+ * debe salir hacia la red local), salvo `http://127.0.0.1[:puerto]` escrito tal cual, que sirve
+ * para un servidor de pruebas en este mismo equipo. Devuelve el origen normalizado o null.
  */
 export function servidorAsciinemaValido(v: unknown): string | null {
   if (typeof v !== 'string' || v.length > 200) return null;
@@ -28,8 +61,8 @@ export function servidorAsciinemaValido(v: unknown): string | null {
   }
   if (u.username || u.password || u.search || u.hash) return null;
   if (u.pathname !== '/' && u.pathname !== '') return null;
-  const local = ['127.0.0.1', '[::1]', 'localhost'].includes(u.hostname);
-  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) return null;
+  if (u.protocol === 'http:') return u.hostname === '127.0.0.1' ? u.origin : null;
+  if (u.protocol !== 'https:' || hostInterno(u.hostname)) return null;
   return u.origin;
 }
 
@@ -52,6 +85,36 @@ export interface PedidoSubida {
   version: string;
   fetch?: typeof fetch;
   plazoMs?: number;
+}
+
+/**
+ * Lee el cuerpo por trozos y corta (cancelando el resto) en cuanto pasa de `max` bytes: una
+ * respuesta enorme nunca se carga entera en memoria. null si se pasó del tope.
+ */
+export async function leerAcotado(r: Response, max: number): Promise<string | null> {
+  if (!r.body) return '';
+  const lector = r.body.getReader();
+  const trozos: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await lector.cancel().catch(() => undefined);
+      return null;
+    }
+    trozos.push(value);
+  }
+  return Buffer.concat(trozos).toString('utf8');
+}
+
+/** Id del install-id en el almacén de secretos: uno distinto por servidor (origen). */
+export function idSecretoAsciinema(servidor: string): string {
+  const s = servidorAsciinemaValido(servidor);
+  if (!s)
+    throw new ErrorWolf('asciinema.servidor_invalido', 'El servidor de asciinema no es válido.');
+  return `asciinema:${createHash('sha256').update(s).digest('hex').slice(0, 16)}`;
 }
 
 const fallo = (estado: number): ErrorWolf =>
@@ -98,8 +161,8 @@ export async function subirAsciinema(p: PedidoSubida): Promise<ResultadoSubidaAs
 
   let cuerpo: Record<string, unknown> = {};
   try {
-    const t = await r.text();
-    if (t.length <= MAX_RESPUESTA) cuerpo = JSON.parse(t) as Record<string, unknown>;
+    const t = await leerAcotado(r, MAX_RESPUESTA);
+    if (t !== null) cuerpo = JSON.parse(t) as Record<string, unknown>;
   } catch {
     cuerpo = {};
   }

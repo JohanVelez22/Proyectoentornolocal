@@ -69,6 +69,34 @@ export function lineasDePegado(texto: string): number {
   return t === '' ? 0 : t.split('\n').length;
 }
 
+/**
+ * Caracteres de control que no deben llegar a la terminal desde un pegado: ESC (que permitiría
+ * cerrar el «pegado entre corchetes» con `ESC[201~` y ejecutar lo que siga), los C0 salvo
+ * tabulador y saltos de línea, DEL y los C1.
+ */
+// eslint-disable-next-line no-control-regex -- se buscan justamente los caracteres de control.
+const CONTROL_PEGADO = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g;
+
+/** Texto pegado sin caracteres de control (y cuántos se quitaron). */
+export function limpiarPegado(texto: string): { texto: string; quitados: number } {
+  let quitados = 0;
+  const limpio = texto.replace(CONTROL_PEGADO, () => {
+    quitados++;
+    return '';
+  });
+  return { texto: limpio, quitados };
+}
+
+/** Solo se abren enlaces http y https. */
+export function enlaceAbrible(uri: string): boolean {
+  try {
+    const u = new URL(uri);
+    return (u.protocol === 'http:' || u.protocol === 'https:') && !u.username && !u.password;
+  } catch {
+    return false;
+  }
+}
+
 /** ¿Hay que confirmar el pegado? Sí si lleva un salto de línea (puede ejecutar órdenes). */
 export function pegadoPideConfirmacion(texto: string): boolean {
   return /[\r\n]/.test(texto);

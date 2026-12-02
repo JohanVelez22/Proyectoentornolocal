@@ -26,6 +26,8 @@ export const terminalRemotaEn: TextosTerminalRemota = {
     'terminal.conexion_cortada': 'The connection was lost.',
     'terminal.red': 'Could not connect to the server.',
     'ssh.autenticacion_fallo': 'The server did not accept the credentials (user, password or key).',
+    'ssh.contrasena_no_coincide':
+      'The remembered password belongs to another server or user: type it for this destination.',
     'ssh.contrasena_requerida': 'Enter the password.',
     'ssh.clave_no_elegida': 'Choose the private key file.',
     'ssh.clave_ilegible': 'The chosen file is not a valid private key.',
@@ -125,6 +127,13 @@ export const terminalRemotaEn: TextosTerminalRemota = {
     reconectar: 'Reconnect',
     cerrarSesion: 'Close session',
     atajos: 'Ctrl+Shift+C copies and Ctrl+Shift+V pastes (Ctrl+C still interrupts on the server).',
+    guardadaNoAplica: (destino: string) =>
+      `The remembered password is for ${destino}: it is not used when the server, port or user changes. Type it or choose the saved server again.`,
+    enlaceTitulo: 'Open link',
+    enlaceTexto: 'This address will open in your browser:',
+    enlaceAbrir: 'Open in browser',
+    pegarControl: (n: number) =>
+      `Control characters removed from the pasted text (such as ESC), because they could manipulate the terminal: ${n}.`,
     huellaNuevaTitulo: 'First connection to this server',
     huellaNuevaTexto:
       'WolfCore Dev does not know this server’s key yet. Compare the fingerprint with the one given by its administrator (for example, with “ssh-keygen -lf” on the server) before trusting it.',

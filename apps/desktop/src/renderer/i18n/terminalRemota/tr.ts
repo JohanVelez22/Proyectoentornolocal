@@ -29,6 +29,8 @@ export const terminalRemotaTr: TextosTerminalRemota = {
     'terminal.red': 'Sunucuya bağlanılamadı.',
     'ssh.autenticacion_fallo':
       'Sunucu kimlik bilgilerini kabul etmedi (kullanıcı, parola veya anahtar).',
+    'ssh.contrasena_no_coincide':
+      'Hatırlanan parola başka bir sunucuya veya kullanıcıya ait: bu hedef için yazın.',
     'ssh.contrasena_requerida': 'Parolayı girin.',
     'ssh.clave_no_elegida': 'Özel anahtar dosyasını seçin.',
     'ssh.clave_ilegible': 'Seçilen dosya geçerli bir özel anahtar değil.',
@@ -129,6 +131,13 @@ export const terminalRemotaTr: TextosTerminalRemota = {
     cerrarSesion: 'Oturumu kapat',
     atajos:
       'Ctrl+Shift+C kopyalar, Ctrl+Shift+V yapıştırır (Ctrl+C sunucuda kesme işlevini sürdürür).',
+    guardadaNoAplica: (destino: string) =>
+      `Hatırlanan parola ${destino} içindir: sunucu, bağlantı noktası veya kullanıcı değişince kullanılmaz. Yazın ya da kayıtlı sunucuyu yeniden seçin.`,
+    enlaceTitulo: 'Bağlantıyı aç',
+    enlaceTexto: 'Bu adres tarayıcınızda açılacak:',
+    enlaceAbrir: 'Tarayıcıda aç',
+    pegarControl: (n: number) =>
+      `Yapıştırılan metinden kaldırılan denetim karakterleri (ESC gibi), terminali etkileyebilecekleri için: ${n}.`,
     huellaNuevaTitulo: 'Bu sunucuya ilk bağlantı',
     huellaNuevaTexto:
       'WolfCore Dev bu sunucunun anahtarını henüz tanımıyor. Güvenmeden önce parmak izini sunucunun yöneticisinin verdiğiyle karşılaştırın (örneğin sunucuda «ssh-keygen -lf» ile).',

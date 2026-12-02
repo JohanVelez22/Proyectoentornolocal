@@ -30,6 +30,8 @@ export const terminalRemotaNl: TextosTerminalRemota = {
     'terminal.red': 'Kan geen verbinding maken met de server.',
     'ssh.autenticacion_fallo':
       'De server heeft de aanmeldgegevens niet geaccepteerd (gebruiker, wachtwoord of sleutel).',
+    'ssh.contrasena_no_coincide':
+      'Het onthouden wachtwoord hoort bij een andere server of gebruiker: typ het voor deze bestemming.',
     'ssh.contrasena_requerida': 'Voer het wachtwoord in.',
     'ssh.clave_no_elegida': 'Kies het bestand met de privésleutel.',
     'ssh.clave_ilegible': 'Het gekozen bestand is geen geldige privésleutel.',
@@ -132,6 +134,13 @@ export const terminalRemotaNl: TextosTerminalRemota = {
     cerrarSesion: 'Sessie sluiten',
     atajos:
       'Ctrl+Shift+C kopieert en Ctrl+Shift+V plakt (Ctrl+C onderbreekt nog steeds op de server).',
+    guardadaNoAplica: (destino: string) =>
+      `Het onthouden wachtwoord is van ${destino}: bij een andere server, poort of gebruiker wordt het niet gebruikt. Typ het of kies de opgeslagen server opnieuw.`,
+    enlaceTitulo: 'Link openen',
+    enlaceTexto: 'Dit adres wordt in uw browser geopend:',
+    enlaceAbrir: 'Openen in browser',
+    pegarControl: (n: number) =>
+      `Besturingstekens verwijderd uit de geplakte tekst (zoals ESC), omdat ze de terminal kunnen manipuleren: ${n}.`,
     huellaNuevaTitulo: 'Eerste verbinding met deze server',
     huellaNuevaTexto:
       'WolfCore Dev kent de sleutel van deze server nog niet. Vergelijk de vingerafdruk met die van de beheerder (bijvoorbeeld met “ssh-keygen -lf” op de server) voordat u deze vertrouwt.',

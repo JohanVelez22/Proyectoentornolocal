@@ -31,12 +31,13 @@ export interface CifradoSeguro {
  * `telegram` (token del bot de Telegram, que viaja en la ruta de cada URL de su API) o
  * `copias:<s3-clave|s3-secreta|contrasena>` (claves de S3 y contraseña recordada de las copias
  * de seguridad, G3d) o `ssh:<16 hex>` (contraseña de un host de la terminal remota, solo si la
- * persona pidió recordarla) o `asciinema` (install-id con el que se sube a asciinema.org).
+ * persona pidió recordarla) o `asciinema:<16 hex>` (install-id con el que se sube a un servidor de
+ * asciinema; uno por servidor, el hex sale del origen).
  */
 export type IdSecreto =
   | 'github'
   | 'telegram'
-  | 'asciinema'
+  | `asciinema:${string}`
   | `ssh:${string}`
   | `ia:${string}`
   | `bd:${string}`
@@ -97,7 +98,9 @@ const contrasenaValida = (v: string): boolean =>
 function archivoDe(id: IdSecreto): string {
   if (id === 'github') return 'github.bin';
   if (id === 'telegram') return 'telegram.bin';
-  if (id === 'asciinema') return 'asciinema.bin';
+  if (typeof id === 'string' && id.startsWith('asciinema:') && ID_HOST_SSH.test(id.slice(10))) {
+    return `asciinema-${id.slice(10)}.bin`;
+  }
   if (typeof id === 'string' && id.startsWith('ssh:') && ID_HOST_SSH.test(id.slice(4))) {
     return `ssh-${id.slice(4)}.bin`;
   }
@@ -216,7 +219,7 @@ export class AlmacenSecretos {
     const esContrasena = id === 'copias:contrasena';
     const v = typeof valor === 'string' ? (esHttp || esContrasena ? valor : valor.trim()) : '';
     if (id === 'github') validarToken(v);
-    else if (id === 'asciinema') {
+    else if (id.startsWith('asciinema:')) {
       if (!VALOR_ASCIINEMA.test(v)) throw new Error(MENSAJE_VALOR);
     } else if (id === 'telegram') {
       if (!esTokenTelegram(v)) throw new Error(MENSAJE_VALOR);
