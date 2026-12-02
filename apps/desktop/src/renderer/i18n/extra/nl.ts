@@ -2060,6 +2060,8 @@ export const nlExtra: TextosParciales = {
       soloInstaladas: 'Geïnstalleerd',
       sinResultados: 'Geen lettertype past bij de zoekopdracht.',
       peso: 'Elk lettertype toont de grootte van de download.',
+      quitarVariantes:
+        'Bij dit lettertype worden ook de voor uw gebruiker geïnstalleerde varianten Mono en Propo verwijderd.',
     },
     wsl: {
       comprobando: 'Controleren…',

@@ -2098,6 +2098,8 @@ export const deExtra: TextosParciales = {
       soloInstaladas: 'Installiert',
       sinResultados: 'Keine Schriftart passt zur Suche.',
       peso: 'Jede Schriftart zeigt ihre Downloadgröße.',
+      quitarVariantes:
+        'Bei dieser Schriftart werden auch ihre für Ihren Benutzer installierten Varianten Mono und Propo entfernt.',
     },
     wsl: {
       comprobando: 'Wird geprüft …',

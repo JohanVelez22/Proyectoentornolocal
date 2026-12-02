@@ -5479,6 +5479,8 @@ export const fr: Textos = {
       soloInstaladas: 'Installées',
       sinResultados: 'Aucune police ne correspond à la recherche.',
       peso: 'Chaque police indique la taille de son téléchargement.',
+      quitarVariantes:
+        'Pour cette police, ses variantes Mono et Propo installées pour votre utilisateur sont aussi supprimées.',
     },
     descripcion:
       'Utilitaires du quotidien. Ils fonctionnent hors connexion et sans services externes.',

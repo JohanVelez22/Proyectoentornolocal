@@ -2003,6 +2003,8 @@ export const ruExtra: TextosParciales = {
       soloInstaladas: 'Установленные',
       sinResultados: 'Ни один шрифт не подходит под поиск.',
       peso: 'Для каждого шрифта указан размер загрузки.',
+      quitarVariantes:
+        'Для этого шрифта также удаляются его варианты Mono и Propo, установленные для вашего пользователя.',
     },
     wsl: {
       comprobando: 'Проверка…',

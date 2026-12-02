@@ -1880,6 +1880,8 @@ export const hiExtra: TextosParciales = {
       soloInstaladas: 'इंस्टॉल किए गए',
       sinResultados: 'खोज से कोई फ़ॉन्ट मेल नहीं खाता।',
       peso: 'हर फ़ॉन्ट अपने डाउनलोड का आकार दिखाता है।',
+      quitarVariantes:
+        'इस फ़ॉन्ट के लिए आपके उपयोगकर्ता के लिए इंस्टॉल किए गए Mono और Propo रूप भी हटाए जाते हैं।',
     },
     wsl: {
       comprobando: 'जाँच हो रही है…',

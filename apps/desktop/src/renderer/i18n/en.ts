@@ -5303,6 +5303,8 @@ export const en: Textos = {
       soloInstaladas: 'Installed',
       sinResultados: 'No font matches the search.',
       peso: 'Each font shows its download size.',
+      quitarVariantes:
+        'For this font, its Mono and Propo variants installed for your user are removed too.',
     },
     descripcion: 'Everyday utilities. They work offline and without external services.',
     buscar: 'Search tools…',

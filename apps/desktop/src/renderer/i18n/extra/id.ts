@@ -1974,6 +1974,8 @@ export const idExtra: TextosParciales = {
       soloInstaladas: 'Terpasang',
       sinResultados: 'Tidak ada font yang cocok dengan pencarian.',
       peso: 'Setiap font menampilkan ukuran unduhannya.',
+      quitarVariantes:
+        'Untuk font ini, varian Mono dan Propo yang terpasang untuk pengguna Anda juga dihapus.',
     },
     wsl: {
       comprobando: 'Memeriksa…',

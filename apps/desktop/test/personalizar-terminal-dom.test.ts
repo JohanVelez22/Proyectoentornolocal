@@ -161,6 +161,44 @@ describe('Selector de Nerd Fonts', () => {
   });
 });
 
+describe('Quitar una Nerd Font sin nombres comprobados', () => {
+  it('el diálogo avisa de que también se quitan sus variantes Mono y Propo', async () => {
+    const el = await montar(SelectorFuentes, {
+      fuentesNerdEstado: vi.fn(async () => ({
+        version: '3.5.1',
+        fuentes: [
+          {
+            id: 'Monaspace',
+            nombre: 'Monaspace',
+            familia: 'Monaspice Nerd Font',
+            bytes: 1,
+            instalada: 'usuario',
+            archivos: 4,
+            verificada: false,
+          },
+          {
+            id: 'Hack',
+            nombre: 'Hack',
+            familia: 'Hack Nerd Font',
+            bytes: 1,
+            instalada: 'usuario',
+            archivos: 4,
+            verificada: true,
+          },
+        ],
+      })),
+    });
+    (el.querySelector('[data-testid="quitar-Hack"]') as HTMLButtonElement).click();
+    await esperar();
+    expect(document.body.textContent).not.toContain('Mono y Propo');
+    (document.querySelector('.n-dialog .n-base-close') as HTMLElement | null)?.click();
+    await esperar();
+    (el.querySelector('[data-testid="quitar-Monaspace"]') as HTMLButtonElement).click();
+    await esperar();
+    expect(document.body.textContent).toContain('Mono y Propo');
+  });
+});
+
 describe('Personalizar terminal: orden de los pasos', () => {
   it('1) fuente, 2) tema de Oh My Posh, 3) apariencia', () => {
     const v = readFileSync(

@@ -73,10 +73,11 @@ async function instalar(id: string, nombre: string): Promise<void> {
   emit('cambio');
 }
 
-function pedirQuitar(id: string, nombre: string): void {
+function pedirQuitar(id: string, nombre: string, verificada = true): void {
   const d = dialog.warning({
     title: t.quitarTitulo(nombre),
-    content: t.quitarTexto,
+    // Sin nombres comprobados se quita todo lo de su raíz, también sus variantes Mono y Propo.
+    content: verificada ? t.quitarTexto : `${t.quitarTexto} ${t.quitarVariantes}`,
     positiveText: t.quitar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
@@ -164,7 +165,7 @@ function pedirQuitar(id: string, nombre: string): void {
             secondary
             :disabled="hayOcupada"
             :data-testid="`quitar-${f.id}`"
-            @click="pedirQuitar(f.id, f.nombre)"
+            @click="pedirQuitar(f.id, f.nombre, f.verificada)"
           >
             {{ t.quitar }}
           </NButton>

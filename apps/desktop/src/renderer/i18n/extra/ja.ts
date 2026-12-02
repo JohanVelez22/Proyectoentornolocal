@@ -2004,6 +2004,8 @@ export const jaExtra: TextosParciales = {
       soloInstaladas: 'インストール済み',
       sinResultados: '検索に一致するフォントはありません。',
       peso: '各フォントにダウンロードサイズを表示しています。',
+      quitarVariantes:
+        'このフォントでは、ユーザーにインストールされた Mono と Propo の派生も削除されます。',
     },
     wsl: {
       comprobando: '確認中…',

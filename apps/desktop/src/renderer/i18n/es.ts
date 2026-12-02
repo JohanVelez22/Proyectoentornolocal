@@ -5344,6 +5344,8 @@ export const es = {
       soloInstaladas: 'Instaladas',
       sinResultados: 'Ninguna fuente coincide con la búsqueda.',
       peso: 'Cada fuente indica cuánto pesa su descarga.',
+      quitarVariantes:
+        'En esta fuente también se quitan sus variantes Mono y Propo instaladas para su usuario.',
     },
     descripcion: 'Utilidades para el día a día. Funcionan sin conexión y sin servicios externos.',
     buscar: 'Buscar herramienta…',

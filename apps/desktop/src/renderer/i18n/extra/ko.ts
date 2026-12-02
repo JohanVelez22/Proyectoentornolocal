@@ -1943,6 +1943,7 @@ export const koExtra: TextosParciales = {
       soloInstaladas: '설치됨',
       sinResultados: '검색과 일치하는 글꼴이 없습니다.',
       peso: '각 글꼴에 다운로드 크기가 표시됩니다.',
+      quitarVariantes: '이 글꼴은 사용자에게 설치된 Mono와 Propo 변형도 함께 제거됩니다.',
     },
     wsl: {
       comprobando: '확인하는 중…',

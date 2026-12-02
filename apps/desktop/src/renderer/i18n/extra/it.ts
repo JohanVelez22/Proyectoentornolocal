@@ -2037,6 +2037,8 @@ export const itExtra: TextosParciales = {
       soloInstaladas: 'Installati',
       sinResultados: 'Nessun font corrisponde alla ricerca.',
       peso: 'Ogni font indica il peso del suo download.',
+      quitarVariantes:
+        'Per questo font si rimuovono anche le varianti Mono e Propo installate per il tuo utente.',
     },
     wsl: {
       comprobando: 'Verifica in corso…',

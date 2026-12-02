@@ -2028,6 +2028,8 @@ export const plExtra: TextosParciales = {
       soloInstaladas: 'Zainstalowane',
       sinResultados: 'Żadna czcionka nie pasuje do wyszukiwania.',
       peso: 'Każda czcionka pokazuje rozmiar pobierania.',
+      quitarVariantes:
+        'W przypadku tej czcionki usuwane są też jej warianty Mono i Propo zainstalowane dla Twojego użytkownika.',
     },
     wsl: {
       comprobando: 'Sprawdzanie…',

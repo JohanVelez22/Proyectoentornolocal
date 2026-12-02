@@ -1971,6 +1971,8 @@ export const trExtra: TextosParciales = {
       soloInstaladas: 'Yüklü',
       sinResultados: 'Aramayla eşleşen yazı tipi yok.',
       peso: 'Her yazı tipi indirme boyutunu gösterir.',
+      quitarVariantes:
+        'Bu yazı tipinde, kullanıcınız için yüklü Mono ve Propo çeşitleri de kaldırılır.',
     },
     wsl: {
       comprobando: 'Denetleniyor…',

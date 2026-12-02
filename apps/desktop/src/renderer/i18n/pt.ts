@@ -5348,6 +5348,8 @@ export const pt: Textos = {
       soloInstaladas: 'Instaladas',
       sinResultados: 'Nenhuma fonte corresponde à busca.',
       peso: 'Cada fonte indica o tamanho do download.',
+      quitarVariantes:
+        'Nesta fonte também são removidas as variantes Mono e Propo instaladas para o seu usuário.',
     },
     descripcion: 'Utilitários para o dia a dia. Funcionam sem conexão e sem serviços externos.',
     buscar: 'Buscar ferramenta…',

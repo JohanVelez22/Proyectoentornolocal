@@ -1775,6 +1775,7 @@ export const zhExtra: TextosParciales = {
       soloInstaladas: '已安装',
       sinResultados: '没有与搜索匹配的字体。',
       peso: '每种字体都标明了下载大小。',
+      quitarVariantes: '对于此字体，为您的用户安装的 Mono 和 Propo 变体也会一并移除。',
     },
     wsl: {
       comprobando: '正在检查…',

@@ -2003,6 +2003,8 @@ export const ukExtra: TextosParciales = {
       soloInstaladas: 'Встановлені',
       sinResultados: 'Жоден шрифт не відповідає пошуку.',
       peso: 'Для кожного шрифту вказано розмір завантаження.',
+      quitarVariantes:
+        'Для цього шрифту також видаляються його варіанти Mono й Propo, встановлені для вашого користувача.',
     },
     wsl: {
       comprobando: 'Перевірка…',

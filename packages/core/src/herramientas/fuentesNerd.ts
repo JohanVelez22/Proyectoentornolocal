@@ -25,6 +25,8 @@ export interface EstadoFuenteNerd {
   familia: string;
   /** Tamaño de la descarga (zip) en bytes. */
   bytes: number;
+  /** false: sus nombres de archivo no se comprobaron; «Quitar» quita también sus variantes Mono/Propo. */
+  verificada: boolean;
   /** `usuario`: la puedo quitar; `sistema`: instalada para todos (solo lectura); `no`: no está. */
   instalada: 'usuario' | 'sistema' | 'no';
   /** Archivos de la fuente que hay en la carpeta del usuario. */
@@ -128,6 +130,7 @@ export class FuentesNerd {
           nombre: f.nombre,
           familia: f.familia,
           bytes: f.bytes,
+          verificada: f.verificada !== false,
           instalada: mias.length > 0 ? 'usuario' : delSistema ? 'sistema' : 'no',
           archivos: mias.length,
         };
