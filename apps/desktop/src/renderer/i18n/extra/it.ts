@@ -4486,7 +4486,7 @@ export const itExtra: TextosParciales = {
   preferencias: {
     efectoCristal: 'Effetto vetro',
     efectoCristalAyuda:
-      "Sfondo con un gradiente morbido e superfici traslucide che sfocano ciò che c'è dietro. Si disattiva da solo se il computer richiede meno trasparenza.",
+      'Sfondo con una sfumatura delicata e superfici leggermente traslucide, senza sfocatura perché il testo resti nitido. Si disattiva da solo se il computer chiede meno trasparenza.',
     traduccionParcial: 'Traduzione parziale',
     idiomas: {
       vi: 'Tiếng Việt',

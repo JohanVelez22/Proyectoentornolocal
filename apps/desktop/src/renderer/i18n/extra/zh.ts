@@ -4007,7 +4007,7 @@ export const zhExtra: TextosParciales = {
   preferencias: {
     efectoCristal: '玻璃效果',
     efectoCristalAyuda:
-      '柔和的渐变背景和半透明表面，会模糊其后方的内容。如果您的电脑要求减少透明度，该效果会自动关闭。',
+      '柔和的渐变背景和略微半透明的界面，不使用模糊，文字保持清晰。如果您的电脑要求降低透明度，它会自动关闭。',
     traduccionParcial: '部分翻译',
     idiomas: {
       vi: 'Tiếng Việt',

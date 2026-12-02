@@ -4517,7 +4517,7 @@ export const nlExtra: TextosParciales = {
   preferencias: {
     efectoCristal: 'Glaseffect',
     efectoCristalAyuda:
-      'Een zachte kleurverloopachtergrond en doorschijnende vlakken die wat erachter zit vervagen. Het effect schakelt zichzelf uit als uw computer om minder transparantie vraagt.',
+      'Een zachte kleurverloop-achtergrond en licht doorschijnende vlakken, zonder vervaging zodat tekst scherp blijft. Schakelt zichzelf uit als uw computer om minder transparantie vraagt.',
     traduccionParcial: 'Gedeeltelijke vertaling',
     idiomas: {
       vi: 'Tiếng Việt',

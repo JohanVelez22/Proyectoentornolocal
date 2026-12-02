@@ -4578,7 +4578,7 @@ export const deExtra: TextosParciales = {
   preferencias: {
     efectoCristal: 'Glaseffekt',
     efectoCristalAyuda:
-      'Ein weicher Farbverlauf als Hintergrund und durchscheinende Flächen, die das Dahinterliegende weichzeichnen. Er schaltet sich selbst ab, wenn Ihr Computer weniger Transparenz verlangt.',
+      'Ein sanfter Farbverlauf im Hintergrund und leicht durchscheinende Flächen, ohne Weichzeichnung, damit der Text scharf bleibt. Schaltet sich selbst ab, wenn Ihr Computer weniger Transparenz verlangt.',
     traduccionParcial: 'Teilweise übersetzt',
     idiomas: {
       vi: 'Tiếng Việt',

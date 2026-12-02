@@ -4375,7 +4375,7 @@ export const trExtra: TextosParciales = {
   preferencias: {
     efectoCristal: 'Cam efekti',
     efectoCristalAyuda:
-      'Yumuşak degradeli bir arka plan ve arkasındakini bulanıklaştıran yarı saydam yüzeyler. Bilgisayarınız daha az saydamlık isterse kendiliğinden kapanır.',
+      'Yumuşak geçişli bir arka plan ve hafif yarı saydam yüzeyler; metin net kalsın diye bulanıklık yok. Bilgisayarınız daha az saydamlık isterse kendiliğinden kapanır.',
     traduccionParcial: 'Kısmi çeviri',
     idiomas: {
       vi: 'Tiếng Việt',

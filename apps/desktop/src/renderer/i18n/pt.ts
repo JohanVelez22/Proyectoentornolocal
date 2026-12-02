@@ -9054,7 +9054,7 @@ export const pt: Textos = {
   preferencias: {
     efectoCristal: 'Efeito de vidro',
     efectoCristalAyuda:
-      'Fundo com um degradê suave e superfícies translúcidas que desfocam o que está atrás. Desliga sozinho se o seu computador pedir menos transparência.',
+      'Fundo com um degradê suave e superfícies levemente translúcidas, sem desfoque para o texto ficar nítido. Desliga sozinho se o seu computador pedir menos transparência.',
     titulo: 'Aparência e idioma',
     descripcion: 'As mudanças são aplicadas na hora e salvas neste computador.',
     tema: 'Tema',

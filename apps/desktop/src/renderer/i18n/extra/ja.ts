@@ -4421,7 +4421,7 @@ export const jaExtra: TextosParciales = {
   preferencias: {
     efectoCristal: 'ガラス効果',
     efectoCristalAyuda:
-      'やわらかなグラデーションの背景と、背後をぼかす半透明の面です。お使いのパソコンが透明度の低減を求める場合は、自動的にオフになります。',
+      'やわらかなグラデーションの背景とわずかに半透明な面。文字がくっきり見えるよう、ぼかしは使いません。コンピューターが透明度を下げるよう求めると自動でオフになります。',
     traduccionParcial: '一部翻訳',
     idiomas: {
       vi: 'Tiếng Việt',

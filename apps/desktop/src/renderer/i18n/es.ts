@@ -9046,7 +9046,7 @@ export const es = {
   preferencias: {
     efectoCristal: 'Efecto de cristal',
     efectoCristalAyuda:
-      'Fondo con un degradado suave y superficies translúcidas que difuminan lo que hay detrás. Se desactiva solo si su equipo pide menos transparencia.',
+      'Fondo con un degradado suave y superficies ligeramente translúcidas, sin desenfoque para que el texto se vea nítido. Se desactiva solo si su equipo pide menos transparencia.',
     titulo: 'Apariencia e idioma',
     descripcion: 'Los cambios se aplican al instante y se guardan en este equipo.',
     tema: 'Tema',

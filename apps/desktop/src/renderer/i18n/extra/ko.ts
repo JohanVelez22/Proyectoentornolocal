@@ -4305,7 +4305,7 @@ export const koExtra: TextosParciales = {
   preferencias: {
     efectoCristal: '유리 효과',
     efectoCristalAyuda:
-      '부드러운 그라데이션 배경과 뒤쪽을 흐리게 하는 반투명 표면입니다. 컴퓨터에서 투명도 줄이기를 요청하면 자동으로 꺼집니다.',
+      '부드러운 그라데이션 배경과 살짝 반투명한 면을 사용하며, 글자가 선명하도록 흐림 효과는 쓰지 않습니다. 컴퓨터가 투명도를 줄이도록 요청하면 자동으로 꺼집니다.',
     traduccionParcial: '부분 번역',
     idiomas: {
       vi: 'Tiếng Việt',

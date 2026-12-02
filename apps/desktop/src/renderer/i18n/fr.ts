@@ -9269,7 +9269,7 @@ export const fr: Textos = {
   preferencias: {
     efectoCristal: 'Effet de verre',
     efectoCristalAyuda:
-      "Un fond en dégradé doux et des surfaces translucides qui floutent ce qui se trouve derrière. L'effet se désactive tout seul si votre ordinateur demande moins de transparence.",
+      'Un fond en dégradé doux et des surfaces légèrement translucides, sans flou pour que le texte reste net. L’effet se désactive tout seul si votre ordinateur demande moins de transparence.',
     titulo: 'Apparence et langue',
     descripcion:
       'Les changements s’appliquent immédiatement et sont enregistrés sur cet ordinateur.',

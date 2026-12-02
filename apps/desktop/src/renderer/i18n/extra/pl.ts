@@ -4477,7 +4477,7 @@ export const plExtra: TextosParciales = {
   preferencias: {
     efectoCristal: 'Efekt szkła',
     efectoCristalAyuda:
-      'Tło z łagodnym gradientem i półprzezroczyste powierzchnie rozmywające to, co za nimi. Wyłącza się samo, jeśli komputer prosi o mniejszą przezroczystość.',
+      'Tło z delikatnym gradientem i lekko półprzezroczyste powierzchnie, bez rozmycia, aby tekst był ostry. Wyłącza się samo, jeśli komputer prosi o mniejszą przezroczystość.',
     traduccionParcial: 'Tłumaczenie częściowe',
     idiomas: {
       vi: 'Tiếng Việt',

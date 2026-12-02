@@ -4391,7 +4391,7 @@ export const idExtra: TextosParciales = {
   preferencias: {
     efectoCristal: 'Efek kaca',
     efectoCristalAyuda:
-      'Latar dengan gradasi lembut dan permukaan tembus pandang yang mengaburkan apa yang ada di belakangnya. Efek ini mati sendiri jika komputer Anda meminta transparansi lebih sedikit.',
+      'Latar gradasi lembut dan permukaan agak tembus pandang, tanpa efek buram agar teks tetap tajam. Mati sendiri jika komputer Anda meminta transparansi lebih sedikit.',
     traduccionParcial: 'Terjemahan sebagian',
     idiomas: {
       vi: 'Tiếng Việt',

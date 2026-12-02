@@ -8984,7 +8984,7 @@ export const en: Textos = {
   preferencias: {
     efectoCristal: 'Glass effect',
     efectoCristalAyuda:
-      'A soft gradient background and translucent surfaces that blur what is behind them. It turns itself off if your computer asks for less transparency.',
+      'A soft gradient background and slightly translucent surfaces, with no blur so text stays sharp. It turns itself off if your computer asks for less transparency.',
     titulo: 'Appearance and language',
     descripcion: 'Changes apply right away and are saved on this computer.',
     tema: 'Theme',
