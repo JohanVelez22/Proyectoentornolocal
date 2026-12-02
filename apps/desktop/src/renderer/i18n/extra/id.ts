@@ -1904,12 +1904,7 @@ export const idExtra: TextosParciales = {
         'Perintah di panduan dijalankan di terminal Anda, bukan di WolfCore Dev: bacalah sebelum menempel, karena beberapa mengunduh dan menjalankan skrip dari proyek resmi. Tombol WolfCore Dev (hanya Windows) selalu menulis dengan pratinjau dan konfirmasi Anda.',
     },
     contrasenas: {
-      auditar: {
-        titulo: 'Kata sandi lemah',
-        avanzado: 'Lanjutan',
-        avanzadoAyuda:
-          'Jika tabel bukan “users” dengan kolom “email” dan “password”, ubah di sini.',
-      },
+      pestanaGenerar: 'Buat',
     },
     fuentesNerd: {
       titulo: 'Pilih Nerd Font',
@@ -2639,6 +2634,14 @@ export const idExtra: TextosParciales = {
         nombre: 'Perbandingan folder',
         descripcion:
           'Membandingkan dua folder: hanya di satu, hanya di yang lain, dan berbeda, dengan diff tiap berkas.',
+      },
+      contrasenas: {
+        descripcion:
+          'Buat kata sandi yang kuat dan ukur kekuatan kata sandi, tanpa keluar dari komputer.',
+      },
+      nit: {
+        nombre: 'Digit pemeriksa NIT',
+        descripcion: 'Hitung digit pemeriksa NIT Kolombia (DIAN) dan salin NIT lengkap.',
       },
     },
     secciones: {
@@ -3463,6 +3466,35 @@ export const idExtra: TextosParciales = {
       resultadoIa: (s) => `Ditingkatkan dengan AI dalam ${s} dtk.`,
       resultadoClasico: 'Diperbesar dengan metode klasik (Lanczos). Ini bukan AI.',
       sufijoMejorada: '-enhanced',
+    },
+    nit: {
+      explicacionResumen: 'Cara menghitung digit pemeriksa',
+      explicacion:
+        'DIAN mengalikan setiap angka NIT, dari kanan ke kiri, dengan 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, dan 71, menjumlahkan hasilnya, lalu membaginya dengan 11. Jika sisanya 0 atau 1, itulah digitnya; jika tidak, digitnya adalah 11 dikurangi sisa. Perhitungan dilakukan di sini: RUT tidak diperiksa.',
+      etiqueta: 'NIT (tanpa digit pemeriksa)',
+      marcador: 'Mis.: 800.197.268',
+      formatos:
+        'Boleh ditulis dengan titik, koma, atau spasi. Jika Anda menambahkan tanda hubung dan satu angka (800197268-4), angka itu akan diperiksa.',
+      dv: 'Digit pemeriksa',
+      completo: 'NIT lengkap',
+      copiar: 'Salin NIT',
+      copiarSinPuntos: (nit) => `Salin ${nit}`,
+      dvCorrecto: (dv) => `Digit yang Anda tulis (${dv}) benar.`,
+      dvIncorrecto: (escrito, correcto) =>
+        `Digit yang Anda tulis (${escrito}) tidak cocok: yang benar adalah ${correcto}.`,
+      errores: {
+        caracteres:
+          'Tulis angka saja (titik, koma, spasi, dan tanda hubung sebelum digit pemeriksa diperbolehkan).',
+        largo: 'NIT paling banyak 15 angka.',
+        dv: 'Setelah tanda hubung hanya ada satu angka.',
+      },
+      calculoTitulo: 'Lihat perhitungan',
+      calculo: (productos, suma, residuo, dv) =>
+        `${productos} = ${suma}. ${suma} dibagi 11 bersisa ${residuo}, jadi digitnya ${dv}.`,
+      cedulaTitulo: 'Cédula (kartu identitas) tidak punya digit pemeriksa.',
+      cedula:
+        'Digit pemeriksa hanya ada untuk NIT. Meskipun perorangan memakai nomor cédula sebagai NIT, digit itu milik NIT (tercantum di RUT), bukan milik cédula.',
+      privacidad: 'Tidak ada yang Anda tulis keluar dari komputer atau disimpan.',
     },
   },
   doctor: {

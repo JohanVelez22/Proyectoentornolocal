@@ -1990,12 +1990,7 @@ export const nlExtra: TextosParciales = {
         'De opdrachten uit de gids draaien in uw terminal, niet in WolfCore Dev: lees ze voordat u ze plakt, want sommige downloaden en voeren een script van het officiële project uit. De knoppen van WolfCore Dev (alleen Windows) schrijven altijd met voorbeeld en uw bevestiging.',
     },
     contrasenas: {
-      auditar: {
-        titulo: 'Zwakke wachtwoorden',
-        avanzado: 'Geavanceerd',
-        avanzadoAyuda:
-          'Als de tabel niet “users” is met de kolommen “email” en “password”, wijzig dat dan hier.',
-      },
+      pestanaGenerar: 'Genereren',
     },
     fuentesNerd: {
       titulo: 'Een Nerd Font kiezen',
@@ -2729,6 +2724,15 @@ export const nlExtra: TextosParciales = {
         nombre: 'Mapvergelijking',
         descripcion:
           'Vergelijkt twee mappen: alleen in de ene, alleen in de andere en verschillend, met de diff van elk bestand.',
+      },
+      contrasenas: {
+        descripcion:
+          'Sterke wachtwoorden genereren en de sterkte van een wachtwoord meten, zonder dat iets de computer verlaat.',
+      },
+      nit: {
+        nombre: 'NIT-controlecijfer',
+        descripcion:
+          'Het controlecijfer van een Colombiaans NIT (DIAN) berekenen en het volledige NIT kopiëren.',
       },
     },
     secciones: {
@@ -3572,6 +3576,35 @@ export const nlExtra: TextosParciales = {
       resultadoClasico: 'Vergroot met de klassieke methode (Lanczos). Dit is geen AI.',
       sufijoMejorada: '-enhanced',
       nombreCaptura: 'schermafbeelding',
+    },
+    nit: {
+      explicacionResumen: 'Zo wordt het controlecijfer berekend',
+      explicacion:
+        'De DIAN vermenigvuldigt elk cijfer van het NIT, van rechts naar links, met 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 en 71, telt de producten op en deelt door 11. Is de rest 0 of 1, dan is dat het cijfer; anders is het cijfer 11 min de rest. De berekening gebeurt hier: het RUT wordt niet geraadpleegd.',
+      etiqueta: 'NIT (zonder controlecijfer)',
+      marcador: 'Bijv. 800.197.268',
+      formatos:
+        'U kunt het met punten, komma’s of spaties typen. Voegt u een streepje en een cijfer toe (800197268-4), dan wordt dat cijfer gecontroleerd.',
+      dv: 'Controlecijfer',
+      completo: 'Volledig NIT',
+      copiar: 'NIT kopiëren',
+      copiarSinPuntos: (nit) => `${nit} kopiëren`,
+      dvCorrecto: (dv) => `Het ingevoerde cijfer (${dv}) klopt.`,
+      dvIncorrecto: (escrito, correcto) =>
+        `Het ingevoerde cijfer (${escrito}) klopt niet: het juiste is ${correcto}.`,
+      errores: {
+        caracteres:
+          'Typ alleen cijfers (punten, komma’s, spaties en een streepje vóór het controlecijfer zijn toegestaan).',
+        largo: 'Een NIT heeft hoogstens 15 cijfers.',
+        dv: 'Na het streepje komt maar één cijfer.',
+      },
+      calculoTitulo: 'Berekening tonen',
+      calculo: (productos, suma, residuo, dv) =>
+        `${productos} = ${suma}. ${suma} gedeeld door 11 geeft rest ${residuo}, dus het cijfer is ${dv}.`,
+      cedulaTitulo: 'De cédula heeft geen controlecijfer.',
+      cedula:
+        'Het controlecijfer bestaat alleen voor het NIT. Ook als een particulier zijn cédulanummer als NIT gebruikt, hoort het cijfer bij het NIT (het staat op het RUT), niet bij de cédula.',
+      privacidad: 'Niets van wat u typt verlaat de computer of wordt opgeslagen.',
     },
   },
   doctor: {

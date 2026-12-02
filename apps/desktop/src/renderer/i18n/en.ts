@@ -5576,7 +5576,8 @@ export const en: Textos = {
       websocket: { nombre: 'WebSocket client', descripcion: 'Connect, send and view messages.' },
       contrasenas: {
         nombre: 'Passwords',
-        descripcion: 'Measure a password and review weak accounts in your databases.',
+        descripcion:
+          'Generate strong passwords and measure a password’s strength, without leaving your computer.',
       },
       qrWifi: {
         nombre: 'Wi-Fi QR',
@@ -5638,6 +5639,10 @@ export const en: Textos = {
         nombre: 'Folder diff',
         descripcion:
           'Compares two folders: only in one, only in the other and different, with each file’s diff.',
+      },
+      nit: {
+        nombre: 'NIT check digit',
+        descripcion: 'Calculate the check digit of a Colombian NIT (DIAN) and copy the full NIT.',
       },
     },
     secciones: {
@@ -7198,7 +7203,6 @@ export const en: Textos = {
     },
     contrasenas: {
       pestanaFortaleza: 'Strength',
-      pestanaAuditar: 'Audit a database',
       fortaleza: {
         etiqueta: 'Password to measure',
         marcador: 'Type a password',
@@ -7236,103 +7240,36 @@ export const en: Textos = {
           noNeed: 'You can be secure without symbols or numbers: length is what counts.',
         },
       },
-      auditar: {
-        titulo: 'Weak passwords',
-        avanzado: 'Advanced',
-        avanzadoAyuda:
-          'If the table is not “users” with the columns “email” and “password”, change it here.',
-        limite:
-          'This only detects very common passwords: it compares each hash with a short list of about 200. It is not an attack or a brute-force test. An account not being flagged does not mean its password is good.',
-        privacidad:
-          'Which password matched is never shown, and the data is read with a temporary read-only user (on PostgreSQL, with a read-only session). Use it only on your own databases.',
-        motor: 'Engine',
-        base: 'Database',
-        tabla: 'Table',
-        columnaUsuario: 'User column',
-        columnaHash: 'Hash column',
-        tablaMarcador: 'users',
-        usuarioMarcador: 'email',
-        hashMarcador: 'password',
-        apagado: 'Start the server from Databases to review its databases.',
-        sinBases: 'There are no databases on this server.',
-        sinMotores: 'There is no MySQL, MariaDB or PostgreSQL server of your own.',
-        revisar: 'Review',
-        revisando: 'Reviewing…',
-        resumen: (r: number, d: number) =>
-          `${r} ${r === 1 ? 'account reviewed' : 'accounts reviewed'} · ${d} weak`,
-        sinDebiles: 'No reviewed account matches a very common password.',
-        noRevisables: (n: number) =>
-          `${n} ${n === 1 ? 'account could not be reviewed' : 'accounts could not be reviewed'}:`,
-        truncado:
-          'The review stopped at the limit of 10,000 rows or 60 seconds: some accounts were not reviewed.',
-        usuario: 'User',
-        motivo: 'Reason',
-        accion: 'Action',
-        motivos: {
-          comun: 'Very common password',
-          formato_debil: 'Weak format (unsalted md5 or sha1)',
-        },
-        restablecer: 'Reset',
-        mas: (n: number) => `and ${n} more (the first 200 are shown)`,
-        esquema: 'Schema (PostgreSQL)',
-        esquemaMarcador: 'public',
-        cancelar: 'Cancel',
-        cancelando: 'Cancelling…',
-        cancelada: 'Audit cancelled.',
-        progreso: (a: number, b: number) => `Reviewed ${a} of ${b}`,
-        tiposNoRevisables: {
-          vacio: 'empty hash',
-          md5crypt: 'md5crypt ($1$)',
-          sha256crypt: 'sha256crypt ($5$)',
-          sha512crypt: 'sha512crypt ($6$)',
-          scrypt: 'scrypt',
-          argon2: 'Argon2 (not available on this computer or with parameters over the limit)',
-          bcrypt_otro: 'bcrypt with a cost out of range or the $2x$ variant',
-          pbkdf2_otro: 'PBKDF2 with parameters over the limit',
-          ldap: 'LDAP format ({SHA}…)',
-          otro: 'unknown format',
-        },
-        rlsActiva:
-          'The table has row-level security (RLS): the audit sees only the rows the policy allows the limited role, so some accounts may be missing.',
-        falsoPositivo:
-          'A value of 32 or 40 hexadecimal characters is taken for md5 or sha1, but it could be something else (a token, for example). If the column does not store passwords, the result is meaningless.',
+      pestanaGenerar: 'Generate',
+    },
+    nit: {
+      explicacionResumen: 'How the check digit is calculated',
+      explicacion:
+        'DIAN multiplies each digit of the NIT, from right to left, by 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 and 71, adds the products and divides by 11. If the remainder is 0 or 1, that is the digit; otherwise the digit is 11 minus the remainder. It is calculated right here: the RUT is not looked up.',
+      etiqueta: 'NIT (without the check digit)',
+      marcador: 'E.g. 800.197.268',
+      formatos:
+        'You can type it with dots, commas or spaces. If you add a hyphen and a digit (800197268-4), that digit is checked.',
+      dv: 'Check digit',
+      completo: 'Full NIT',
+      copiar: 'Copy NIT',
+      copiarSinPuntos: (nit) => `Copy ${nit}`,
+      dvCorrecto: (dv) => `The digit you typed (${dv}) is correct.`,
+      dvIncorrecto: (escrito, correcto) =>
+        `The digit you typed (${escrito}) does not match: the correct one is ${correcto}.`,
+      errores: {
+        caracteres:
+          'Type digits only (dots, commas, spaces and a hyphen before the check digit are allowed).',
+        largo: 'A NIT has at most 15 digits.',
+        dv: 'Only one digit goes after the hyphen.',
       },
-      restablecer: {
-        titulo: (u: string) => `Reset the password of ${u}`,
-        ayuda:
-          'A password cannot be recovered: a new one is set. First a snapshot of the database is taken and a copy of the row is saved.',
-        cargando: 'Preparing the preview…',
-        sentencia: 'This will run (the values are sent separately and not shown)',
-        formatoActual: (f: string) => `Current format: ${f}`,
-        cambiaFormato:
-          'The account will switch to bcrypt: the application must be able to verify it (for example with password_verify); otherwise nobody will be able to sign in with that account.',
-        nueva: 'New password',
-        generar: 'Generate one',
-        mostrar: 'Show',
-        ocultar: 'Hide',
-        anotar: 'Write it down now: it is not shown again or saved.',
-        escribaUsuario: (u: string) => `To confirm, type the user: ${u}`,
-        confirmar: 'Reset password',
-        cancelar: 'Cancel',
-        cerrar: 'Close',
-        hecho: 'Password reset.',
-        copiaFila: 'Copy of the row (identification and previous hash, kept for 30 days):',
-        instantanea: 'Snapshot of the database taken before:',
-        instantaneaAyuda: 'You can go back to it from Databases › Snapshots.',
-        aBcrypt: 'Switch to bcrypt: only if the application uses password_verify or the equivalent',
-        avisoLegado:
-          'This hash is unsalted md5 or sha1 and keeps that format. If the application stores the salt separately (in another column or a constant), the hash cannot be reproduced and the new password would not work for sign-in.',
-        datosReales: {
-          titulo: 'Database with real data',
-          texto:
-            'This database belongs to a site marked as having real customer data: resetting a password changes a real account.',
-          casilla: 'I understand this is real data and I want to reset this password',
-        },
-        rlsActiva:
-          'The table has row-level security (RLS): if the policy hides this account from the limited role, it cannot be reset.',
-        copiaSinRestringir:
-          'That copy could not be restricted to this computer’s user: check the folder permissions.',
-      },
+      calculoTitulo: 'Show the calculation',
+      calculo: (productos, suma, residuo, dv) =>
+        `${productos} = ${suma}. ${suma} divided by 11 leaves a remainder of ${residuo}, so the digit is ${dv}.`,
+      cedulaTitulo: 'The cédula (ID card) has no check digit.',
+      cedula:
+        'The check digit only exists for the NIT. Even when an individual uses their cédula number as their NIT, the digit belongs to the NIT (it appears on the RUT), not to the cédula.',
+      privacidad: 'Nothing you type leaves your computer or is stored.',
     },
   },
   doctor: {

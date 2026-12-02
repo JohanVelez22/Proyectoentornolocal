@@ -60,25 +60,15 @@ describe('G2c: volver al mismo paso', () => {
   });
 });
 
-describe('G2f: auditar base', () => {
-  it('«Contraseñas débiles» a la vista y tabla, columnas y notas dentro de «Avanzado»', () => {
+describe('Ronda usuario: Contraseñas sin auditar bases', () => {
+  it('solo quedan el generador y el medidor de fortaleza', () => {
     const v = fuente('componentes', 'herramientas', 'Contrasenas.vue');
-    const avanzado = v.slice(v.indexOf('data-avanzado'), v.indexOf('</details>'));
-    expect(v).toContain('t.auditar.titulo');
-    for (const k of [
-      't.auditar.tabla',
-      't.auditar.columnaUsuario',
-      't.auditar.columnaHash',
-      't.auditar.esquema',
-      't.auditar.privacidad',
-    ]) {
-      expect(avanzado, k).toContain(k);
-    }
-    // Lo principal queda fuera del bloque plegado.
-    const fuera = v.slice(0, v.indexOf('data-avanzado'));
-    expect(fuera).toContain('t.auditar.motor');
-    expect(fuera).toContain('t.auditar.base');
-    expect(fuera).not.toContain('t.auditar.tabla');
+    expect(v).not.toContain('auditar');
+    expect(v).not.toContain('auditoriaClaves');
+    expect(v).toContain('name="generar"');
+    expect(v).toContain('name="fortaleza"');
+    expect(v).toContain('generarContrasena(');
+    expect(v).toContain('<MedidorClave');
   });
 });
 

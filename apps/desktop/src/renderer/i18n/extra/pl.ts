@@ -1957,12 +1957,7 @@ export const plExtra: TextosParciales = {
         'Polecenia z przewodnika uruchamiają się w Twoim terminalu, nie w WolfCore Dev: przeczytaj je przed wklejeniem, bo niektóre pobierają i uruchamiają skrypt z oficjalnego projektu. Przyciski WolfCore Dev (tylko Windows) zawsze zapisują z podglądem i Twoim potwierdzeniem.',
     },
     contrasenas: {
-      auditar: {
-        titulo: 'Słabe hasła',
-        avanzado: 'Zaawansowane',
-        avanzadoAyuda:
-          'Jeśli tabela nie jest „users” z kolumnami „email” i „password”, zmień to tutaj.',
-      },
+      pestanaGenerar: 'Generuj',
     },
     fuentesNerd: {
       titulo: 'Wybierz Nerd Font',
@@ -2694,6 +2689,14 @@ export const plExtra: TextosParciales = {
         nombre: 'Porównanie folderów',
         descripcion:
           'Porównuje dwa foldery: tylko w jednym, tylko w drugim i różniące się, z różnicami każdego pliku.',
+      },
+      contrasenas: {
+        descripcion: 'Generowanie silnych haseł i ocena siły hasła — wszystko na tym komputerze.',
+      },
+      nit: {
+        nombre: 'Cyfra kontrolna NIT',
+        descripcion:
+          'Obliczanie cyfry kontrolnej kolumbijskiego NIT (DIAN) i kopiowanie pełnego NIT.',
       },
     },
     secciones: {
@@ -3538,6 +3541,35 @@ export const plExtra: TextosParciales = {
       resultadoClasico: 'Powiększono metodą klasyczną (Lanczos). To nie jest AI.',
       sufijoMejorada: '-enhanced',
       nombreCaptura: 'screenshot',
+    },
+    nit: {
+      explicacionResumen: 'Jak obliczana jest cyfra kontrolna',
+      explicacion:
+        'DIAN mnoży każdą cyfrę NIT, od prawej do lewej, przez 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 i 71, sumuje iloczyny i dzieli przez 11. Jeśli reszta wynosi 0 lub 1, to jest cyfra kontrolna; w przeciwnym razie cyfra to 11 minus reszta. Obliczenie odbywa się tutaj: RUT nie jest sprawdzany.',
+      etiqueta: 'NIT (bez cyfry kontrolnej)',
+      marcador: 'Np. 800.197.268',
+      formatos:
+        'Można wpisać z kropkami, przecinkami lub spacjami. Jeśli dodasz myślnik i cyfrę (800197268-4), ta cyfra zostanie sprawdzona.',
+      dv: 'Cyfra kontrolna',
+      completo: 'Pełny NIT',
+      copiar: 'Kopiuj NIT',
+      copiarSinPuntos: (nit) => `Kopiuj ${nit}`,
+      dvCorrecto: (dv) => `Wpisana cyfra (${dv}) jest poprawna.`,
+      dvIncorrecto: (escrito, correcto) =>
+        `Wpisana cyfra (${escrito}) się nie zgadza: poprawna to ${correcto}.`,
+      errores: {
+        caracteres:
+          'Wpisz tylko cyfry (dozwolone są kropki, przecinki, spacje i myślnik przed cyfrą kontrolną).',
+        largo: 'NIT ma najwyżej 15 cyfr.',
+        dv: 'Po myślniku jest tylko jedna cyfra.',
+      },
+      calculoTitulo: 'Pokaż obliczenie',
+      calculo: (productos, suma, residuo, dv) =>
+        `${productos} = ${suma}. ${suma} podzielone przez 11 daje resztę ${residuo}, więc cyfra to ${dv}.`,
+      cedulaTitulo: 'Cédula (dowód osobisty) nie ma cyfry kontrolnej.',
+      cedula:
+        'Cyfra kontrolna istnieje tylko dla NIT. Nawet gdy osoba fizyczna używa numeru cédula jako NIT, cyfra należy do NIT (widnieje w RUT), a nie do cédula.',
+      privacidad: 'Nic z tego, co wpiszesz, nie opuszcza komputera ani nie jest zapisywane.',
     },
   },
   doctor: {

@@ -3902,7 +3902,6 @@ export const nl: TextosParciales = {
     },
     contrasenas: {
       pestanaFortaleza: 'Sterkte',
-      pestanaAuditar: 'Database auditen',
       fortaleza: {
         etiqueta: 'Te testen wachtwoord',
         marcador: 'Voer een wachtwoord in',
@@ -3940,101 +3939,6 @@ export const nl: TextosParciales = {
           useWords: 'Meerdere willekeurige woorden vormen samen een goed wachtwoord.',
           noNeed: 'U kunt veilig zijn zonder symbolen of cijfers: de lengte is doorslaggevend.',
         },
-      },
-      auditar: {
-        limite:
-          'Dit detecteert alleen zeer veelgebruikte wachtwoorden: elke hash wordt vergeleken met een korte lijst van ongeveer 200 wachtwoorden. Het is geen aanval of brute-forcetest. Dat een account niet wordt gemarkeerd betekent niet dat het wachtwoord sterk is.',
-        privacidad:
-          'Er wordt nooit getoond welk wachtwoord overeenkwam, en er wordt gelezen met een tijdelijke alleen-lezen gebruiker (in PostgreSQL met de sessie in alleen-lezen modus). Gebruik dit uitsluitend op uw eigen databases.',
-        motor: 'Engine',
-        base: 'Database',
-        tabla: 'Tabel',
-        columnaUsuario: 'Gebruikerskolom',
-        columnaHash: 'Hashkolom',
-        tablaMarcador: 'users',
-        usuarioMarcador: 'email',
-        hashMarcador: 'password',
-        apagado: 'Start de server vanuit Databases om de databases te controleren.',
-        sinBases: 'Er zijn geen databases op deze server.',
-        sinMotores: 'Er is geen eigen MySQL-, MariaDB- of PostgreSQL-server.',
-        revisar: 'Controleren',
-        revisando: 'Controleren…',
-        resumen: (r: number, d: number) =>
-          `${r} ${r === 1 ? 'gecontroleerd account' : 'gecontroleerde accounts'} · ${d} zwak`,
-        sinDebiles:
-          'Geen enkel gecontroleerd account komt overeen met een veelgebruikt wachtwoord.',
-        noRevisables: (n: number) =>
-          `${n} ${n === 1 ? 'account kon niet worden gecontroleerd' : 'accounts konden niet worden gecontroleerd'}:`,
-        truncado:
-          'De controle is afgebroken door de limiet van 10.000 rijen of 60 seconden: er zijn accounts overgeslagen.',
-        usuario: 'Gebruiker',
-        motivo: 'Reden',
-        accion: 'Actie',
-        motivos: {
-          comun: 'Zeer veelgebruikt wachtwoord',
-          formato_debil: 'Zwakke indeling (md5 of sha1 zonder salt)',
-        },
-        restablecer: 'Opnieuw instellen',
-        mas: (n: number) => `en nog ${n} (de eerste 200 worden getoond)`,
-        esquema: 'Schema (PostgreSQL)',
-        esquemaMarcador: 'public',
-        cancelar: 'Annuleren',
-        cancelando: 'Annuleren…',
-        cancelada: 'Audit geannuleerd.',
-        progreso: (a: number, b: number) => `${a} van ${b} gecontroleerd`,
-        tiposNoRevisables: {
-          vacio: 'lege hash',
-          md5crypt: 'md5crypt ($1$)',
-          sha256crypt: 'sha256crypt ($5$)',
-          sha512crypt: 'sha512crypt ($6$)',
-          scrypt: 'scrypt',
-          argon2: 'Argon2 (niet beschikbaar op dit apparaat of parameters buiten bereik)',
-          bcrypt_otro: 'bcrypt met kostenfactor buiten bereik of $2x$-variant',
-          pbkdf2_otro: 'PBKDF2 met parameters buiten bereik',
-          ldap: 'LDAP-indeling ({SHA}…)',
-          otro: 'onbekende indeling',
-        },
-        rlsActiva:
-          'De tabel gebruikt rijbeveiliging (RLS): de audit ziet alleen de rijen die het beleid toestaat voor de beperkte rol, waardoor accounts kunnen ontbreken.',
-        falsoPositivo:
-          'Een waarde van 32 of 40 hexadecimale tekens wordt als md5 of sha1 beschouwd, maar kan iets anders zijn (bijvoorbeeld een token). Als de kolom geen wachtwoorden opslaat, is het resultaat niet bruikbaar.',
-      },
-      restablecer: {
-        titulo: (u: string) => `Wachtwoord opnieuw instellen voor ${u}`,
-        ayuda:
-          'Een wachtwoord kan niet worden achterhaald: u stelt een nieuw wachtwoord in. Vooraf wordt een momentopname van de database gemaakt en een kopie van de rij opgeslagen.',
-        cargando: 'Voorbeeld voorbereiden…',
-        sentencia: 'Wordt uitgevoerd (de waarden worden apart doorgegeven en niet getoond)',
-        formatoActual: (f: string) => `Huidige indeling: ${f}`,
-        cambiaFormato:
-          'Het account wordt omgezet naar bcrypt: de applicatie moet dit kunnen verifiëren (bijvoorbeeld met password_verify); anders kan niemand met dit account inloggen.',
-        nueva: 'Nieuw wachtwoord',
-        generar: 'Genereren',
-        mostrar: 'Tonen',
-        ocultar: 'Verbergen',
-        anotar: 'Noteer het nu: het wordt niet opnieuw getoond en niet opgeslagen.',
-        escribaUsuario: (u: string) => `Typ ter bevestiging de gebruiker: ${u}`,
-        confirmar: 'Wachtwoord opnieuw instellen',
-        cancelar: 'Annuleren',
-        cerrar: 'Sluiten',
-        hecho: 'Wachtwoord opnieuw ingesteld.',
-        copiaFila: 'Kopie van de rij (identificatie en vorige hash, 30 dagen bewaard):',
-        instantanea: 'Voorafgaande momentopname van de database:',
-        instantaneaAyuda: 'U kunt hiernaar terugkeren via Databases › Momentopnamen.',
-        aBcrypt:
-          'Omzetten naar bcrypt: alleen als de applicatie password_verify of iets gelijkwaardigs gebruikt',
-        avisoLegado:
-          'Deze hash is md5 of sha1 zonder salt en blijft in die indeling behouden. Als de applicatie de salt apart opslaat (in een andere kolom of in een constante), kan de hash niet worden gereproduceerd en werkt het nieuwe wachtwoord niet om in te loggen.',
-        datosReales: {
-          titulo: 'Database met echte gegevens',
-          texto:
-            'Deze database hoort bij een site die is gemarkeerd met echte klantgegevens: het opnieuw instellen van een wachtwoord wijzigt een echt account.',
-          casilla: 'Ik begrijp dat dit echte gegevens zijn en wil dit wachtwoord opnieuw instellen',
-        },
-        rlsActiva:
-          'De tabel gebruikt rijbeveiliging (RLS): als het beleid dit account verbergt voor de beperkte rol, kan het wachtwoord niet opnieuw worden ingesteld.',
-        copiaSinRestringir:
-          'Deze kopie kon niet worden beperkt tot de gebruiker van dit apparaat: controleer de maprechten.',
       },
     },
   },

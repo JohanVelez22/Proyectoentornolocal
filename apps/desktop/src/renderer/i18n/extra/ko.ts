@@ -1874,11 +1874,7 @@ export const koExtra: TextosParciales = {
         '안내의 명령은 WolfCore Dev가 아니라 사용자의 터미널에서 실행됩니다. 공식 프로젝트의 스크립트를 내려받아 실행하는 명령도 있으니 붙여 넣기 전에 읽어 보세요. WolfCore Dev의 버튼(Windows 전용)은 항상 미리보기와 사용자의 확인을 거쳐 기록합니다.',
     },
     contrasenas: {
-      auditar: {
-        titulo: '약한 비밀번호',
-        avanzado: '고급',
-        avanzadoAyuda: '테이블이 “email”, “password” 열이 있는 “users”가 아니면 여기서 바꾸세요.',
-      },
+      pestanaGenerar: '생성',
     },
     fuentesNerd: {
       titulo: 'Nerd Font 선택',
@@ -2592,6 +2588,14 @@ export const koExtra: TextosParciales = {
         nombre: '폴더 비교',
         descripcion:
           '두 폴더를 비교합니다. 한쪽에만 있는 항목, 다른 쪽에만 있는 항목, 서로 다른 항목을 파일별 차이와 함께 보여 줍니다.',
+      },
+      contrasenas: {
+        descripcion:
+          '안전한 비밀번호를 만들고 비밀번호 강도를 측정합니다. 모두 이 컴퓨터 안에서 처리됩니다.',
+      },
+      nit: {
+        nombre: 'NIT 검증 숫자',
+        descripcion: '콜롬비아 NIT(DIAN)의 검증 숫자를 계산하고 전체 NIT를 복사합니다.',
       },
     },
     secciones: {
@@ -3396,6 +3400,34 @@ export const koExtra: TextosParciales = {
       resultadoIa: (s) => `AI로 ${s}초 만에 개선했습니다.`,
       resultadoClasico: '기존 방식(Lanczos)으로 확대했습니다. AI가 아닙니다.',
       sufijoMejorada: '-enhanced',
+    },
+    nit: {
+      explicacionResumen: '검증 숫자를 계산하는 방법',
+      explicacion:
+        'DIAN은 NIT의 각 자릿수를 오른쪽부터 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71과 곱해 모두 더한 뒤 11로 나눕니다. 나머지가 0 또는 1이면 그 값이 검증 숫자이고, 아니면 11에서 나머지를 뺀 값입니다. 계산은 이 컴퓨터에서 하며 RUT를 조회하지 않습니다.',
+      etiqueta: 'NIT(검증 숫자 제외)',
+      marcador: '예: 800.197.268',
+      formatos:
+        '마침표, 쉼표, 공백을 넣어 입력해도 됩니다. 하이픈과 숫자 하나(800197268-4)를 붙이면 그 숫자를 확인합니다.',
+      dv: '검증 숫자',
+      completo: '전체 NIT',
+      copiar: 'NIT 복사',
+      copiarSinPuntos: (nit) => `${nit} 복사`,
+      dvCorrecto: (dv) => `입력한 숫자(${dv})가 맞습니다.`,
+      dvIncorrecto: (escrito, correcto) =>
+        `입력한 숫자(${escrito})가 맞지 않습니다. 올바른 숫자는 ${correcto}입니다.`,
+      errores: {
+        caracteres: '숫자만 입력하세요(마침표, 쉼표, 공백, 검증 숫자 앞의 하이픈은 허용됩니다).',
+        largo: 'NIT는 최대 15자리입니다.',
+        dv: '하이픈 뒤에는 숫자 하나만 옵니다.',
+      },
+      calculoTitulo: '계산 보기',
+      calculo: (productos, suma, residuo, dv) =>
+        `${productos} = ${suma}. ${suma}을(를) 11로 나눈 나머지는 ${residuo}이므로 숫자는 ${dv}입니다.`,
+      cedulaTitulo: '세둘라(신분증)에는 검증 숫자가 없습니다.',
+      cedula:
+        '검증 숫자는 NIT에만 있습니다. 개인이 세둘라 번호를 NIT로 쓰더라도 이 숫자는 NIT의 것(RUT에 표시)이지 세둘라의 것이 아닙니다.',
+      privacidad: '입력한 내용은 컴퓨터 밖으로 나가지 않으며 저장되지 않습니다.',
     },
   },
   doctor: {

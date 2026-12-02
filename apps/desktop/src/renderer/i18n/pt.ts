@@ -5628,7 +5628,7 @@ export const pt: Textos = {
       websocket: { nombre: 'Cliente WebSocket', descripcion: 'Conectar, enviar e ver mensagens.' },
       contrasenas: {
         nombre: 'Senhas',
-        descripcion: 'Medir uma senha e rever as contas fracas das suas bases.',
+        descripcion: 'Gerar senhas seguras e medir a força de uma senha, sem sair do computador.',
       },
       qrWifi: {
         nombre: 'QR de Wi-Fi',
@@ -5692,6 +5692,11 @@ export const pt: Textos = {
         nombre: 'Diff de pastas',
         descripcion:
           'Compara duas pastas: só em uma, só na outra e diferentes, com o diff de cada arquivo.',
+      },
+      nit: {
+        nombre: 'Dígito verificador do NIT',
+        descripcion:
+          'Calcular o dígito verificador de um NIT da Colômbia (DIAN) e copiar o NIT completo.',
       },
     },
     secciones: {
@@ -7255,7 +7260,6 @@ export const pt: Textos = {
     },
     contrasenas: {
       pestanaFortaleza: 'Força',
-      pestanaAuditar: 'Auditar uma base',
       fortaleza: {
         etiqueta: 'Senha a medir',
         marcador: 'Escreva uma senha',
@@ -7293,103 +7297,36 @@ export const pt: Textos = {
           noNeed: 'É possível ser seguro sem símbolos nem números: o que conta é o tamanho.',
         },
       },
-      auditar: {
-        titulo: 'Senhas fracas',
-        avanzado: 'Avançado',
-        avanzadoAyuda:
-          'Se a tabela não for «users» com as colunas «email» e «password», mude aqui.',
-        limite:
-          'Isto detecta apenas senhas muito comuns: compara cada hash com uma lista curta de cerca de 200. Não é um ataque nem um teste de força bruta. Uma conta não aparecer marcada não quer dizer que a senha seja boa.',
-        privacidad:
-          'Nunca se mostra qual senha coincidiu, e a leitura é feita com um usuário temporário somente leitura (no PostgreSQL, com a sessão em somente leitura). Use apenas nas suas próprias bases.',
-        motor: 'Motor',
-        base: 'Base de dados',
-        tabla: 'Tabela',
-        columnaUsuario: 'Coluna do usuário',
-        columnaHash: 'Coluna do hash',
-        tablaMarcador: 'users',
-        usuarioMarcador: 'email',
-        hashMarcador: 'password',
-        apagado: 'Ligue o servidor em Bases de dados para rever as suas bases.',
-        sinBases: 'Não há bases neste servidor.',
-        sinMotores: 'Não há um servidor MySQL, MariaDB ou PostgreSQL próprio.',
-        revisar: 'Rever',
-        revisando: 'A rever…',
-        resumen: (r: number, d: number) =>
-          `${r} ${r === 1 ? 'conta revista' : 'contas revistas'} · ${d} ${d === 1 ? 'fraca' : 'fracas'}`,
-        sinDebiles: 'Nenhuma conta revista coincide com uma senha muito comum.',
-        noRevisables: (n: number) =>
-          `${n} ${n === 1 ? 'conta não pôde ser revista' : 'contas não puderam ser revistas'}:`,
-        truncado:
-          'A revisão parou no limite de 10 000 linhas ou 60 segundos: ficaram contas por rever.',
-        usuario: 'Usuário',
-        motivo: 'Motivo',
-        accion: 'Ação',
-        motivos: {
-          comun: 'Senha muito comum',
-          formato_debil: 'Formato fraco (md5 ou sha1 sem sal)',
-        },
-        restablecer: 'Redefinir',
-        mas: (n: number) => `e mais ${n} (mostram-se as primeiras 200)`,
-        esquema: 'Esquema (PostgreSQL)',
-        esquemaMarcador: 'public',
-        cancelar: 'Cancelar',
-        cancelando: 'A cancelar…',
-        cancelada: 'Auditoria cancelada.',
-        progreso: (a: number, b: number) => `Revistas ${a} de ${b}`,
-        tiposNoRevisables: {
-          vacio: 'hash vazio',
-          md5crypt: 'md5crypt ($1$)',
-          sha256crypt: 'sha256crypt ($5$)',
-          sha512crypt: 'sha512crypt ($6$)',
-          scrypt: 'scrypt',
-          argon2: 'Argon2 (não disponível neste computador ou com parâmetros acima do limite)',
-          bcrypt_otro: 'bcrypt com custo fora do intervalo ou variante $2x$',
-          pbkdf2_otro: 'PBKDF2 com parâmetros acima do limite',
-          ldap: 'formato LDAP ({SHA}…)',
-          otro: 'formato desconhecido',
-        },
-        rlsActiva:
-          'A tabela tem segurança por linhas (RLS): a auditoria vê apenas as linhas que a política permite ao papel limitado, por isso pode faltar alguma conta.',
-        falsoPositivo:
-          'Um valor de 32 ou 40 caracteres hexadecimais é tomado por md5 ou sha1, mas pode ser outra coisa (um token, por exemplo). Se a coluna não guarda senhas, o resultado não serve.',
+      pestanaGenerar: 'Gerar',
+    },
+    nit: {
+      explicacionResumen: 'Como o dígito verificador é calculado',
+      explicacion:
+        'A DIAN multiplica cada algarismo do NIT, da direita para a esquerda, por 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 e 71, soma os produtos e divide por 11. Se o resto for 0 ou 1, esse é o dígito; caso contrário, o dígito é 11 menos o resto. O cálculo é feito aqui mesmo: o RUT não é consultado.',
+      etiqueta: 'NIT (sem o dígito verificador)',
+      marcador: 'Ex.: 800.197.268',
+      formatos:
+        'Pode digitá-lo com pontos, vírgulas ou espaços. Se acrescentar um hífen e um dígito (800197268-4), esse dígito é conferido.',
+      dv: 'Dígito verificador',
+      completo: 'NIT completo',
+      copiar: 'Copiar NIT',
+      copiarSinPuntos: (nit) => `Copiar ${nit}`,
+      dvCorrecto: (dv) => `O dígito digitado (${dv}) está correto.`,
+      dvIncorrecto: (escrito, correcto) =>
+        `O dígito digitado (${escrito}) não confere: o correto é ${correcto}.`,
+      errores: {
+        caracteres:
+          'Digite apenas algarismos (são aceitos pontos, vírgulas, espaços e um hífen antes do dígito).',
+        largo: 'Um NIT tem no máximo 15 algarismos.',
+        dv: 'Depois do hífen vai um único dígito.',
       },
-      restablecer: {
-        titulo: (u: string) => `Redefinir a senha de ${u}`,
-        ayuda:
-          'Uma senha não pode ser recuperada: define-se uma nova. Antes, é tirado um instantâneo da base e guardada uma cópia da linha.',
-        cargando: 'A preparar a pré-visualização…',
-        sentencia: 'Vai ser executado (os valores vão à parte e não se mostram)',
-        formatoActual: (f: string) => `Formato atual: ${f}`,
-        cambiaFormato:
-          'A conta passará a bcrypt: a aplicação tem de o poder verificar (por exemplo com password_verify); caso contrário, ninguém entrará com essa conta.',
-        nueva: 'Nova senha',
-        generar: 'Gerar uma',
-        mostrar: 'Mostrar',
-        ocultar: 'Ocultar',
-        anotar: 'Anote-a agora: não volta a ser mostrada nem é guardada.',
-        escribaUsuario: (u: string) => `Para confirmar, escreva o usuário: ${u}`,
-        confirmar: 'Redefinir senha',
-        cancelar: 'Cancelar',
-        cerrar: 'Fechar',
-        hecho: 'Senha redefinida.',
-        copiaFila: 'Cópia da linha (identificação e hash anterior, guardada 30 dias):',
-        instantanea: 'Instantâneo da base tirado antes:',
-        instantaneaAyuda: 'Pode voltar a ele em Bases de dados › Instantâneos.',
-        aBcrypt: 'Passar para bcrypt: só se a aplicação usa password_verify ou equivalente',
-        avisoLegado:
-          'Este hash é md5 ou sha1 sem sal e mantém esse formato. Se a aplicação guarda o sal à parte (noutra coluna ou numa constante), o hash não pode ser reproduzido e a nova senha não serviria para entrar.',
-        datosReales: {
-          titulo: 'Base com dados reais',
-          texto:
-            'Esta base é de um site marcado com dados reais de clientes: redefinir uma senha altera uma conta de verdade.',
-          casilla: 'Entendo que são dados reais e quero redefinir esta senha',
-        },
-        rlsActiva:
-          'A tabela tem segurança por linhas (RLS): se a política ocultar esta conta ao papel limitado, não poderá ser redefinida.',
-        copiaSinRestringir:
-          'Não foi possível limitar essa cópia ao usuário deste computador: verifique as permissões da pasta.',
-      },
+      calculoTitulo: 'Ver o cálculo',
+      calculo: (productos, suma, residuo, dv) =>
+        `${productos} = ${suma}. ${suma} dividido por 11 deixa resto ${residuo}, então o dígito é ${dv}.`,
+      cedulaTitulo: 'A cédula não tem dígito verificador.',
+      cedula:
+        'O dígito verificador existe só para o NIT. Mesmo quando uma pessoa física usa o número da cédula como NIT, o dígito é do NIT (aparece no RUT), não da cédula.',
+      privacidad: 'Nada do que você digita sai do computador nem é guardado.',
     },
   },
   doctor: {

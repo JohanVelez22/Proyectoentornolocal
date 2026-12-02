@@ -82,4 +82,3 @@ Antes de ejecutar una migración delicada en `mi_tienda_demo` (MySQL 8.4):
 - **«Falta mongosh» al usar MongoDB:** vaya a **Servicios**, instale `mongosh` y recargue la pestaña de MongoDB.
 - **No se puede borrar una base:** por seguridad, borrar exige escribir el **nombre exacto** de la base en el campo de confirmación.
 - **Error de versión al importar desde otro servidor:** si el servidor externo es más nuevo que su instancia local, instale una versión igual o superior desde **Servicios → Versiones** e intente de nuevo.
-- **Quiere revisar contraseñas débiles en una tabla de usuarios:** use **Herramientas → Seguridad → Contraseñas** (ver [10 · Herramientas](10-herramientas.md)).

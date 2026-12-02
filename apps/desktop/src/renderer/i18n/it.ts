@@ -3862,7 +3862,6 @@ export const it: TextosParciales = {
     },
     contrasenas: {
       pestanaFortaleza: 'Sicurezza',
-      pestanaAuditar: 'Verifica un database',
       fortaleza: {
         etiqueta: 'Password da valutare',
         marcador: 'Inserisca una password',
@@ -3899,98 +3898,6 @@ export const it: TextosParciales = {
           useWords: 'Più parole casuali formano una buona password.',
           noNeed: 'Si può essere sicuri senza simboli né numeri: ciò che conta è la lunghezza.',
         },
-      },
-      auditar: {
-        limite:
-          'Questo rileva solo password molto comuni: confronta ogni hash con un breve elenco di circa 200. Non è un attacco né un test di forza bruta. Se un account non viene segnalato non significa che la sua password sia sicura.',
-        privacidad:
-          'Non viene mai mostrato quale password ha corrisposto, e la lettura avviene con un utente temporaneo di sola lettura (in PostgreSQL, con la sessione in sola lettura). La usi solo sui propri database.',
-        motor: 'Motore',
-        base: 'Database',
-        tabla: 'Tabella',
-        columnaUsuario: 'Colonna utente',
-        columnaHash: 'Colonna hash',
-        tablaMarcador: 'users',
-        usuarioMarcador: 'email',
-        hashMarcador: 'password',
-        apagado: 'Avvii il server da Database per verificare i suoi database.',
-        sinBases: 'Non ci sono database su questo server.',
-        sinMotores: 'Non è presente un server MySQL, MariaDB o PostgreSQL locale.',
-        revisar: 'Verifica',
-        revisando: 'Verifica in corso…',
-        resumen: (r: number, d: number) =>
-          `${r} ${r === 1 ? 'account verificato' : 'account verificati'} · ${d} ${d === 1 ? 'debole' : 'deboli'}`,
-        sinDebiles: 'Nessun account verificato corrisponde a una password molto comune.',
-        noRevisables: (n: number) => `Impossibile verificare ${n} account:`,
-        truncado:
-          'La verifica è stata interrotta per il limite di 10 000 righe o di 60 secondi: alcuni account non sono stati verificati.',
-        usuario: 'Utente',
-        motivo: 'Motivo',
-        accion: 'Azione',
-        motivos: {
-          comun: 'Password molto comune',
-          formato_debil: 'Formato debole (md5 o sha1 senza salt)',
-        },
-        restablecer: 'Reimposta',
-        mas: (n: number) => `e altri ${n} (si mostrano i primi 200)`,
-        esquema: 'Schema (PostgreSQL)',
-        esquemaMarcador: 'public',
-        cancelar: 'Annulla',
-        cancelando: 'Annullamento…',
-        cancelada: 'Verifica annullata.',
-        progreso: (a: number, b: number) => `Verificati ${a} di ${b}`,
-        tiposNoRevisables: {
-          vacio: 'hash vuoto',
-          md5crypt: 'md5crypt ($1$)',
-          sha256crypt: 'sha256crypt ($5$)',
-          sha512crypt: 'sha512crypt ($6$)',
-          scrypt: 'scrypt',
-          argon2: 'Argon2 (non disponibile su questo computer o con parametri fuori limite)',
-          bcrypt_otro: 'bcrypt con costo fuori intervallo o variante $2x$',
-          pbkdf2_otro: 'PBKDF2 con parametri fuori limite',
-          ldap: 'formato LDAP ({SHA}…)',
-          otro: 'formato sconosciuto',
-        },
-        rlsActiva:
-          'La tabella dispone di sicurezza a livello di riga (RLS): la verifica vede solo le righe consentite dalla policy al ruolo limitato, quindi potrebbe mancare qualche account.',
-        falsoPositivo:
-          "Un valore di 32 o 40 caratteri esadecimali viene considerato md5 o sha1, ma potrebbe essere qualcos'altro (un token, ad esempio). Se la colonna non memorizza password, il risultato non è valido.",
-      },
-      restablecer: {
-        titulo: (u: string) => `Reimpostare la password di ${u}`,
-        ayuda:
-          "Non è possibile recuperare una password: se ne imposta una nuova. Prima viene creata un'istantanea del database e salvata una copia della riga.",
-        cargando: "Preparazione dell'anteprima…",
-        sentencia: 'Verrà eseguita (i valori sono separati e non vengono mostrati)',
-        formatoActual: (f: string) => `Formato attuale: ${f}`,
-        cambiaFormato:
-          "L'account passerà a bcrypt: l'applicazione deve essere in grado di verificarlo (ad esempio con password_verify); altrimenti nessuno potrà accedere con quell'account.",
-        nueva: 'Nuova password',
-        generar: 'Genera password',
-        mostrar: 'Mostra',
-        ocultar: 'Nascondi',
-        anotar: 'La annoti ora: non verrà più mostrata né salvata.',
-        escribaUsuario: (u: string) => `Per confermare, digiti l'utente: ${u}`,
-        confirmar: 'Reimposta password',
-        cancelar: 'Annulla',
-        cerrar: 'Chiudi',
-        hecho: 'Password reimpostata.',
-        copiaFila: 'Copia della riga (identificativo e hash precedente, conservata per 30 giorni):',
-        instantanea: 'Istantanea precedente del database:',
-        instantaneaAyuda: 'È possibile ripristinarla da Database › Istantanee.',
-        aBcrypt: "Passa a bcrypt: solo se l'applicazione usa password_verify o equivalente",
-        avisoLegado:
-          "Questo hash è md5 o sha1 senza salt e viene mantenuto in tale formato. Se l'applicazione memorizza il salt separatamente (in un'altra colonna o in una costante), l'hash non può essere riprodotto e la nuova password non consentirebbe l'accesso.",
-        datosReales: {
-          titulo: 'Database con dati reali',
-          texto:
-            'Questo database appartiene a un sito contrassegnato con dati reali di clienti: reimpostare una password modifica un account reale.',
-          casilla: 'Comprendo che si tratta di dati reali e desidero reimpostare questa password',
-        },
-        rlsActiva:
-          'La tabella dispone di sicurezza a livello di riga (RLS): se la policy nasconde questo account al ruolo limitato, non sarà possibile reimpostarlo.',
-        copiaSinRestringir:
-          "Impossibile limitare tale copia all'utente di questo computer: verifichi i permessi della cartella.",
       },
     },
   },

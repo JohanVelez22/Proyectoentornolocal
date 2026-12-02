@@ -3917,7 +3917,6 @@ export const pl: TextosParciales = {
     },
     contrasenas: {
       pestanaFortaleza: 'Siła hasła',
-      pestanaAuditar: 'Audyt bazy danych',
       fortaleza: {
         etiqueta: 'Hasło do sprawdzenia',
         marcador: 'Proszę wpisać hasło',
@@ -3955,99 +3954,6 @@ export const pl: TextosParciales = {
           useWords: 'Kilka losowych słów tworzy dobre hasło.',
           noNeed: 'Hasło może być bezpieczne bez symboli i cyfr: najważniejsza jest długość.',
         },
-      },
-      auditar: {
-        limite:
-          'To narzędzie wykrywa wyłącznie bardzo popularne hasła: porównuje każdy hash z krótką listą około 200 haseł. To nie jest atak ani test brute-force. Brak oznaczenia konta nie oznacza, że jego hasło jest silne.',
-        privacidad:
-          'Nigdy nie jest wyświetlane, które hasło pasowało, a odczyt odbywa się przez tymczasowego użytkownika tylko do odczytu (w PostgreSQL w sesji tylko do odczytu). Proszę używać wyłącznie na własnych bazach.',
-        motor: 'Silnik',
-        base: 'Baza danych',
-        tabla: 'Tabela',
-        columnaUsuario: 'Kolumna użytkownika',
-        columnaHash: 'Kolumna hasha',
-        tablaMarcador: 'users',
-        usuarioMarcador: 'email',
-        hashMarcador: 'password',
-        apagado: 'Proszę uruchomić serwer w sekcji Bazy danych, aby sprawdzić bazy.',
-        sinBases: 'Brak baz danych na tym serwerze.',
-        sinMotores: 'Brak własnego serwera MySQL, MariaDB lub PostgreSQL.',
-        revisar: 'Sprawdź',
-        revisando: 'Sprawdzanie…',
-        resumen: (r: number, d: number) =>
-          `${plural(r, 'sprawdzone konto', 'sprawdzone konta', 'sprawdzonych kont')} · ${plural(d, 'słabe', 'słabe', 'słabych')}`,
-        sinDebiles: 'Żadne sprawdzone konto nie pasuje do bardzo popularnego hasła.',
-        noRevisables: (n: number) =>
-          `Nie udało się sprawdzić ${plural(n, 'konta', 'kont', 'kont')}:`,
-        truncado:
-          'Sprawdzanie zostało przerwane po osiągnięciu limitu 10 000 wierszy lub 60 sekund: część kont pozostała niesprawdzona.',
-        usuario: 'Użytkownik',
-        motivo: 'Powód',
-        accion: 'Akcja',
-        motivos: {
-          comun: 'Bardzo popularne hasło',
-          formato_debil: 'Słaby format (md5 lub sha1 bez soli)',
-        },
-        restablecer: 'Resetuj',
-        mas: (n: number) => `i jeszcze ${n} (wyświetlono pierwsze 200)`,
-        esquema: 'Schemat (PostgreSQL)',
-        esquemaMarcador: 'public',
-        cancelar: 'Anuluj',
-        cancelando: 'Anulowanie…',
-        cancelada: 'Audyt anulowany.',
-        progreso: (a: number, b: number) => `Sprawdzono ${a} z ${b}`,
-        tiposNoRevisables: {
-          vacio: 'pusty hash',
-          md5crypt: 'md5crypt ($1$)',
-          sha256crypt: 'sha256crypt ($5$)',
-          sha512crypt: 'sha512crypt ($6$)',
-          scrypt: 'scrypt',
-          argon2: 'Argon2 (niedostępny na tym komputerze lub parametry poza limitem)',
-          bcrypt_otro: 'bcrypt z kosztem poza zakresem lub wariant $2x$',
-          pbkdf2_otro: 'PBKDF2 z parametrami poza limitem',
-          ldap: 'format LDAP ({SHA}…)',
-          otro: 'nieznany format',
-        },
-        rlsActiva:
-          'Tabela ma włączone zabezpieczenia na poziomie wiersza (RLS): audyt widzi wyłącznie wiersze dozwolone przez politykę dla ograniczonej roli, więc część kont może zostać pominięta.',
-        falsoPositivo:
-          'Wartość 32 lub 40 znaków szesnastkowych jest traktowana jako md5 lub sha1, ale może być czymś innym (np. tokenem). Jeśli kolumna nie przechowuje haseł, wynik nie jest miarodajny.',
-      },
-      restablecer: {
-        titulo: (u: string) => `Resetowanie hasła użytkownika ${u}`,
-        ayuda:
-          'Hasła nie można odzyskać: ustawiane jest nowe. Wcześniej tworzona jest migawka bazy oraz zapisywana kopia wiersza.',
-        cargando: 'Przygotowywanie podglądu…',
-        sentencia: 'Zostanie wykonane (wartości są przekazywane osobno i nie są wyświetlane)',
-        formatoActual: (f: string) => `Bieżący format: ${f}`,
-        cambiaFormato:
-          'Konto zostanie przełączone na bcrypt: aplikacja musi umieć go weryfikować (np. przez password_verify); w przeciwnym razie nikt nie zaloguje się na to konto.',
-        nueva: 'Nowe hasło',
-        generar: 'Wygeneruj',
-        mostrar: 'Pokaż',
-        ocultar: 'Ukryj',
-        anotar: 'Proszę zapisać je teraz: nie zostanie ponownie pokazane ani zapisane.',
-        escribaUsuario: (u: string) => `Aby potwierdzić, proszę wpisać użytkownika: ${u}`,
-        confirmar: 'Resetuj hasło',
-        cancelar: 'Anuluj',
-        cerrar: 'Zamknij',
-        hecho: 'Hasło zostało zresetowane.',
-        copiaFila: 'Kopia wiersza (identyfikator i poprzedni hash, przechowywana przez 30 dni):',
-        instantanea: 'Poprzednia migawka bazy:',
-        instantaneaAyuda: 'Można do niej wrócić w sekcji Bazy danych › Migawki.',
-        aBcrypt: 'Przełącz na bcrypt: tylko jeśli aplikacja używa password_verify lub odpowiednika',
-        avisoLegado:
-          'Ten hash to md5 lub sha1 bez soli i zostaje zachowany w tym formacie. Jeśli aplikacja przechowuje sól osobno (w innej kolumnie lub stałej), hasha nie można odtworzyć i nowe hasło nie pozwoli na logowanie.',
-        datosReales: {
-          titulo: 'Baza z prawdziwymi danymi',
-          texto:
-            'Ta baza należy do strony oznaczonej jako zawierająca prawdziwe dane klientów: zresetowanie hasła zmienia prawdziwe konto.',
-          casilla: 'Rozumiem, że to prawdziwe dane i chcę zresetować to hasło',
-        },
-        rlsActiva:
-          'Tabela ma włączone zabezpieczenia na poziomie wiersza (RLS): jeśli polityka ukrywa to konto przed ograniczoną rolą, reset nie będzie możliwy.',
-        copiaSinRestringir:
-          'Nie udało się ograniczyć dostępu do tej kopii wyłącznie do użytkownika tego komputera: proszę sprawdzić uprawnienia folderu.',
       },
     },
   },

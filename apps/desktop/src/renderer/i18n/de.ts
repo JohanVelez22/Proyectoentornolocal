@@ -3928,7 +3928,6 @@ export const de: TextosParciales = {
     },
     contrasenas: {
       pestanaFortaleza: 'Stärke',
-      pestanaAuditar: 'Datenbank prüfen',
       fortaleza: {
         etiqueta: 'Zu prüfendes Passwort',
         marcador: 'Passwort eingeben',
@@ -3966,102 +3965,6 @@ export const de: TextosParciales = {
           useWords: 'Mehrere zufällige Wörter ergeben ein gutes Passwort.',
           noNeed: 'Sicherheit gelingt auch ohne Symbole und Ziffern: Entscheidend ist die Länge.',
         },
-      },
-      auditar: {
-        limite:
-          'Erkennt nur sehr häufige Passwörter durch Vergleich mit einer kurzen Liste von etwa 200 Einträgen. Kein Angriff und kein Brute-Force-Test. Ein unmarkiertes Konto garantiert kein starkes Passwort.',
-        privacidad:
-          'Das passende Passwort wird niemals angezeigt und es wird mit einem temporären Nur-Lese-Benutzer geprüft (in PostgreSQL mit Nur-Lese-Sitzung). Nur auf eigenen Datenbanken verwenden.',
-        motor: 'Engine',
-        base: 'Datenbank',
-        tabla: 'Tabelle',
-        columnaUsuario: 'Benutzerspalte',
-        columnaHash: 'Hash-Spalte',
-        tablaMarcador: 'users',
-        usuarioMarcador: 'email',
-        hashMarcador: 'password',
-        apagado: 'Starten Sie den Server unter Datenbanken, um seine Datenbanken zu prüfen.',
-        sinBases: 'Keine Datenbanken auf diesem Server.',
-        sinMotores: 'Kein eigener MySQL-, MariaDB- oder PostgreSQL-Server vorhanden.',
-        revisar: 'Prüfen',
-        revisando: 'Prüfung läuft…',
-        resumen: (r: number, d: number) =>
-          `${r} ${r === 1 ? 'Konto geprüft' : 'Konten geprüft'} · ${d} ${d === 1 ? 'schwach' : 'schwach'}`,
-        sinDebiles: 'Keines der geprüften Konten stimmt mit einem sehr häufigen Passwort überein.',
-        noRevisables: (n: number) =>
-          `${n} ${n === 1 ? 'Konto konnte nicht geprüft werden' : 'Konten konnten nicht geprüft werden'}:`,
-        truncado:
-          'Die Prüfung stoppte beim Limit von 10 000 Zeilen oder 60 Sekunden: Einige Konten blieben ungeprüft.',
-        usuario: 'Benutzer',
-        motivo: 'Grund',
-        accion: 'Aktion',
-        motivos: {
-          comun: 'Sehr häufiges Passwort',
-          formato_debil: 'Schwaches Format (md5 oder sha1 ohne Salt)',
-        },
-        restablecer: 'Zurücksetzen',
-        mas: (n: number) => `und ${n} weitere (die ersten 200 werden angezeigt)`,
-        esquema: 'Schema (PostgreSQL)',
-        esquemaMarcador: 'public',
-        cancelar: 'Abbrechen',
-        cancelando: 'Wird abgebrochen…',
-        cancelada: 'Prüfung abgebrochen.',
-        progreso: (a: number, b: number) => `${a} von ${b} geprüft`,
-        tiposNoRevisables: {
-          vacio: 'leerer Hash',
-          md5crypt: 'md5crypt ($1$)',
-          sha256crypt: 'sha256crypt ($5$)',
-          sha512crypt: 'sha512crypt ($6$)',
-          scrypt: 'scrypt',
-          argon2:
-            'Argon2 (auf diesem Computer nicht verfügbar oder Parameter außerhalb des Limits)',
-          bcrypt_otro: 'bcrypt mit Kosten außerhalb des Bereichs oder Variante $2x$',
-          pbkdf2_otro: 'PBKDF2 mit Parametern außerhalb des Limits',
-          ldap: 'LDAP-Format ({SHA}…)',
-          otro: 'unbekanntes Format',
-        },
-        rlsActiva:
-          'Die Tabelle nutzt Row-Level Security (RLS): Die Prüfung sieht nur Zeilen, die für die eingeschränkte Rolle freigegeben sind.',
-        falsoPositivo:
-          'Ein Wert aus 32 oder 40 Hex-Zeichen wird als md5 oder sha1 gewertet, könnte aber etwas anderes sein (z. B. ein Token). Enthält die Spalte keine Passwörter, ist das Ergebnis bedeutungslos.',
-      },
-      restablecer: {
-        titulo: (u: string) => `Passwort von ${u} zurücksetzen`,
-        ayuda:
-          'Ein Passwort lässt sich nicht auslesen, sondern nur neu setzen. Zuvor wird ein Schnappschuss der Datenbank erstellt und eine Kopie der Zeile gespeichert.',
-        cargando: 'Vorschau wird vorbereitet…',
-        sentencia: 'Wird ausgeführt (Werte laufen separat und werden nicht angezeigt)',
-        formatoActual: (f: string) => `Aktuelles Format: ${f}`,
-        cambiaFormato:
-          'Das Konto wechselt zu bcrypt: Die Anwendung muss dies prüfen können (z. B. mit password_verify), sonst ist keine Anmeldung mehr möglich.',
-        nueva: 'Neues Passwort',
-        generar: 'Erzeugen',
-        mostrar: 'Anzeigen',
-        ocultar: 'Ausblenden',
-        anotar: 'Jetzt notieren: Es wird weder erneut angezeigt noch gespeichert.',
-        escribaUsuario: (u: string) => `Geben Sie zur Bestätigung den Benutzer ein: ${u}`,
-        confirmar: 'Passwort zurücksetzen',
-        cancelar: 'Abbrechen',
-        cerrar: 'Schließen',
-        hecho: 'Passwort zurückgesetzt.',
-        copiaFila: 'Zeilenkopie (Kennung und alter Hash, 30 Tage aufbewahrt):',
-        instantanea: 'Vorheriger Schnappschuss der Datenbank:',
-        instantaneaAyuda: 'Wiederherstellbar unter Datenbanken › Schnappschüsse.',
-        aBcrypt:
-          'Auf bcrypt umstellen: nur wenn die Anwendung password_verify oder Ähnliches nutzt',
-        avisoLegado:
-          'Dieser Hash ist md5 oder sha1 ohne Salt und bleibt in diesem Format. Nutzt die Anwendung ein separates Salt (andere Spalte oder Konstante), lässt sich der Hash nicht nachbilden und das neue Passwort funktioniert nicht.',
-        datosReales: {
-          titulo: 'Datenbank mit echten Daten',
-          texto:
-            'Diese Datenbank gehört zu einer Website mit echten Kundendaten: Das Zurücksetzen ändert ein reales Benutzerkonto.',
-          casilla:
-            'Ich verstehe, dass es echte Daten sind, und möchte dieses Passwort zurücksetzen',
-        },
-        rlsActiva:
-          'Die Tabelle nutzt Row-Level Security (RLS): Verbirgt die Richtlinie dieses Konto vor der eingeschränkten Rolle, ist kein Zurücksetzen möglich.',
-        copiaSinRestringir:
-          'Diese Kopie konnte nicht auf Ihren Benutzer beschränkt werden: Prüfen Sie die Ordnerberechtigungen.',
       },
     },
   },

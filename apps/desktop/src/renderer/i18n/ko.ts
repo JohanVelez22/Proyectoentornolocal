@@ -3794,7 +3794,6 @@ export const ko: TextosParciales = {
     },
     contrasenas: {
       pestanaFortaleza: '강도 측정',
-      pestanaAuditar: '데이터베이스 감사',
       fortaleza: {
         etiqueta: '측정할 비밀번호',
         marcador: '비밀번호를 입력하십시오',
@@ -3831,98 +3830,6 @@ export const ko: TextosParciales = {
           useWords: '무작위 단어 여러 개를 조합하면 안전한 비밀번호가 됩니다.',
           noNeed: '기호나 숫자가 없어도 안전할 수 있습니다. 중요한 것은 길이입니다.',
         },
-      },
-      auditar: {
-        limite:
-          '이 기능은 매우 흔한 비밀번호만 탐지합니다. 각 해시를 약 200개의 짧은 목록과 비교할 뿐이며, 공격이나 무차별 대입 테스트가 아닙니다. 계정이 표시되지 않았다고 해서 비밀번호가 안전하다는 뜻은 아닙니다.',
-        privacidad:
-          '일치한 비밀번호가 무엇인지는 절대 표시되지 않으며, 읽기 전용 임시 사용자로 조회합니다(PostgreSQL의 경우 읽기 전용 세션 사용). 반드시 본인의 데이터베이스에서만 사용하십시오.',
-        motor: '엔진',
-        base: '데이터베이스',
-        tabla: '테이블',
-        columnaUsuario: '사용자 열',
-        columnaHash: '해시 열',
-        tablaMarcador: 'users',
-        usuarioMarcador: 'email',
-        hashMarcador: 'password',
-        apagado: '데이터베이스를 검사하려면 데이터베이스 메뉴에서 서버를 시작하십시오.',
-        sinBases: '이 서버에 데이터베이스가 없습니다.',
-        sinMotores: '로컬 MySQL, MariaDB 또는 PostgreSQL 서버가 없습니다.',
-        revisar: '검사',
-        revisando: '검사 중…',
-        resumen: (r: number, d: number) => `계정 ${r}개 검사함 · 취약 ${d}개`,
-        sinDebiles: '검사한 계정 중 매우 흔한 비밀번호와 일치하는 항목이 없습니다.',
-        noRevisables: (n: number) => `검사할 수 없는 계정 ${n}개:`,
-        truncado:
-          '10,000행 또는 60초 제한에 도달하여 검사가 중단되었습니다. 아직 검사되지 않은 계정이 남아 있습니다.',
-        usuario: '사용자',
-        motivo: '사유',
-        accion: '작업',
-        motivos: {
-          comun: '매우 흔한 비밀번호',
-          formato_debil: '취약한 형식(솔트 없는 md5 또는 sha1)',
-        },
-        restablecer: '재설정',
-        mas: (n: number) => `외 ${n}개(처음 200개만 표시됩니다)`,
-        esquema: '스키마(PostgreSQL)',
-        esquemaMarcador: 'public',
-        cancelar: '취소',
-        cancelando: '취소 중…',
-        cancelada: '감사가 취소되었습니다.',
-        progreso: (a: number, b: number) => `${b}개 중 ${a}개 검사함`,
-        tiposNoRevisables: {
-          vacio: '빈 해시',
-          md5crypt: 'md5crypt ($1$)',
-          sha256crypt: 'sha256crypt ($5$)',
-          sha512crypt: 'sha512crypt ($6$)',
-          scrypt: 'scrypt',
-          argon2: 'Argon2(이 기기에서 사용할 수 없거나 매개변수가 허용 한도를 초과함)',
-          bcrypt_otro: '비용이 범위를 벗어난 bcrypt 또는 $2x$ 변형',
-          pbkdf2_otro: '매개변수가 허용 한도를 초과한 PBKDF2',
-          ldap: 'LDAP 형식({SHA}…)',
-          otro: '알 수 없는 형식',
-        },
-        rlsActiva:
-          '이 테이블에 행 수준 보안(RLS)이 적용되어 있습니다. 감사는 제한된 역할에 정책이 허용한 행만 조회하므로 일부 계정이 누락될 수 있습니다.',
-        falsoPositivo:
-          '32자 또는 40자의 16진수 값은 md5 또는 sha1로 간주되지만 다른 값(예: 토큰)일 수도 있습니다. 해당 열이 비밀번호를 저장하지 않는다면 결과는 의미가 없습니다.',
-      },
-      restablecer: {
-        titulo: (u: string) => `${u}의 비밀번호 재설정`,
-        ayuda:
-          '기존 비밀번호는 복구할 수 없으며 새 비밀번호를 설정합니다. 실행 전에 데이터베이스 스냅샷을 생성하고 해당 행의 사본을 저장합니다.',
-        cargando: '미리 보기 준비 중…',
-        sentencia: '실행될 구문(값은 별도로 전달되며 표시되지 않습니다)',
-        formatoActual: (f: string) => `현재 형식: ${f}`,
-        cambiaFormato:
-          '이 계정은 bcrypt로 전환됩니다. 애플리케이션이 bcrypt를 검증할 수 있어야 하며(예: password_verify), 그렇지 않으면 해당 계정으로 아무도 로그인할 수 없게 됩니다.',
-        nueva: '새 비밀번호',
-        generar: '자동 생성',
-        mostrar: '표시',
-        ocultar: '숨기기',
-        anotar: '지금 바로 기록해 두십시오. 다시 표시되거나 저장되지 않습니다.',
-        escribaUsuario: (u: string) => `확인하려면 사용자 이름을 입력하십시오: ${u}`,
-        confirmar: '비밀번호 재설정',
-        cancelar: '취소',
-        cerrar: '닫기',
-        hecho: '비밀번호를 재설정했습니다.',
-        copiaFila: '행 사본(식별자 및 이전 해시, 30일간 보관):',
-        instantanea: '이전 데이터베이스 스냅샷:',
-        instantaneaAyuda: '데이터베이스 › 스냅샷에서 이전 상태로 복원할 수 있습니다.',
-        aBcrypt:
-          'bcrypt로 전환: 애플리케이션이 password_verify 또는 동등한 방식을 사용하는 경우에만 선택하십시오',
-        avisoLegado:
-          '이 해시는 솔트가 없는 md5 또는 sha1이며 해당 형식이 유지됩니다. 애플리케이션이 솔트를 별도로 저장하는 경우(다른 열이나 상수) 해시를 재현할 수 없으므로 새 비밀번호로 로그인할 수 없게 됩니다.',
-        datosReales: {
-          titulo: '실제 데이터가 포함된 데이터베이스',
-          texto:
-            '이 데이터베이스는 실제 고객 데이터가 있는 것으로 표시된 사이트에 속합니다. 비밀번호를 재설정하면 실제 계정이 변경됩니다.',
-          casilla: '실제 데이터임을 이해했으며 이 비밀번호를 재설정하겠습니다',
-        },
-        rlsActiva:
-          '이 테이블에 행 수준 보안(RLS)이 적용되어 있습니다. 정책이 제한된 역할에 이 계정을 숨기는 경우 재설정할 수 없습니다.',
-        copiaSinRestringir:
-          '해당 사본의 접근 권한을 이 기기의 사용자로 제한할 수 없었습니다. 폴더 권한을 확인하십시오.',
       },
     },
   },

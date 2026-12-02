@@ -1967,12 +1967,7 @@ export const itExtra: TextosParciales = {
         'I comandi della guida vengono eseguiti nel suo terminale, non in WolfCore Dev: li legga prima di incollarli, perché alcuni scaricano ed eseguono uno script del progetto ufficiale. I pulsanti di WolfCore Dev (solo Windows) scrivono sempre con anteprima e la sua conferma.',
     },
     contrasenas: {
-      auditar: {
-        titulo: 'Password deboli',
-        avanzado: 'Avanzate',
-        avanzadoAyuda:
-          'Se la tabella non è «users» con le colonne «email» e «password», cambiala qui.',
-      },
+      pestanaGenerar: 'Genera',
     },
     fuentesNerd: {
       titulo: 'Scegli una Nerd Font',
@@ -2703,6 +2698,15 @@ export const itExtra: TextosParciales = {
         nombre: 'Confronto cartelle',
         descripcion:
           "Confronta due cartelle: solo in una, solo nell'altra e diversi, con il diff di ogni file.",
+      },
+      contrasenas: {
+        descripcion:
+          'Genera password sicure e misura la robustezza di una password, senza uscire dal computer.',
+      },
+      nit: {
+        nombre: 'Cifra di controllo del NIT',
+        descripcion:
+          'Calcola la cifra di controllo di un NIT colombiano (DIAN) e copia il NIT completo.',
       },
     },
     secciones: {
@@ -3545,6 +3549,35 @@ export const itExtra: TextosParciales = {
       resultadoClasico: 'Ingrandita con il metodo classico (Lanczos). Non è IA.',
       sufijoMejorada: '-enhanced',
       nombreCaptura: 'schermata',
+    },
+    nit: {
+      explicacionResumen: 'Come si calcola la cifra di controllo',
+      explicacion:
+        'La DIAN moltiplica ogni cifra del NIT, da destra a sinistra, per 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 e 71, somma i prodotti e divide per 11. Se il resto è 0 o 1, quella è la cifra; altrimenti la cifra è 11 meno il resto. Il calcolo avviene qui: il RUT non viene consultato.',
+      etiqueta: 'NIT (senza cifra di controllo)',
+      marcador: 'Es.: 800.197.268',
+      formatos:
+        'Puoi scriverlo con punti, virgole o spazi. Se aggiungi un trattino e una cifra (800197268-4), quella cifra viene verificata.',
+      dv: 'Cifra di controllo',
+      completo: 'NIT completo',
+      copiar: 'Copia NIT',
+      copiarSinPuntos: (nit) => `Copia ${nit}`,
+      dvCorrecto: (dv) => `La cifra inserita (${dv}) è corretta.`,
+      dvIncorrecto: (escrito, correcto) =>
+        `La cifra inserita (${escrito}) non corrisponde: quella corretta è ${correcto}.`,
+      errores: {
+        caracteres:
+          'Scrivi solo cifre (sono ammessi punti, virgole, spazi e un trattino prima della cifra).',
+        largo: 'Un NIT ha al massimo 15 cifre.',
+        dv: 'Dopo il trattino va una sola cifra.',
+      },
+      calculoTitulo: 'Mostra il calcolo',
+      calculo: (productos, suma, residuo, dv) =>
+        `${productos} = ${suma}. ${suma} diviso 11 dà resto ${residuo}, quindi la cifra è ${dv}.`,
+      cedulaTitulo: 'La cédula non ha cifra di controllo.',
+      cedula:
+        'La cifra di controllo esiste solo per il NIT. Anche se una persona fisica usa il numero della cédula come NIT, la cifra appartiene al NIT (compare nel RUT), non alla cédula.',
+      privacidad: 'Nulla di ciò che scrivi esce dal computer o viene salvato.',
     },
   },
   doctor: {

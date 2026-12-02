@@ -1901,11 +1901,7 @@ export const trExtra: TextosParciales = {
         'Kılavuzdaki komutlar WolfCore Dev’de değil, sizin terminalinizde çalışır: yapıştırmadan önce okuyun, çünkü bazıları resmî projenin bir betiğini indirip çalıştırır. WolfCore Dev düğmeleri (yalnızca Windows) her zaman önizleme ve onayınızla yazar.',
     },
     contrasenas: {
-      auditar: {
-        titulo: 'Zayıf parolalar',
-        avanzado: 'Gelişmiş',
-        avanzadoAyuda: 'Tablo “email” ve “password” sütunlu “users” değilse burada değiştirin.',
-      },
+      pestanaGenerar: 'Oluştur',
     },
     fuentesNerd: {
       titulo: 'Nerd Font seç',
@@ -2633,6 +2629,15 @@ export const trExtra: TextosParciales = {
         nombre: 'Klasör karşılaştırma',
         descripcion:
           'İki klasörü karşılaştırır: yalnızca birinde olanlar, yalnızca diğerinde olanlar ve farklı olanlar; her dosyanın farkıyla.',
+      },
+      contrasenas: {
+        descripcion:
+          'Güçlü parolalar oluşturun ve bir parolanın gücünü ölçün; hiçbir şey bilgisayardan çıkmaz.',
+      },
+      nit: {
+        nombre: 'NIT kontrol hanesi',
+        descripcion:
+          'Kolombiya NIT’inin (DIAN) kontrol hanesini hesaplayın ve tam NIT’i kopyalayın.',
       },
     },
     secciones: {
@@ -3445,6 +3450,35 @@ export const trExtra: TextosParciales = {
       resultadoIa: (s) => `Yapay zekâyla ${s} sn’de iyileştirildi.`,
       resultadoClasico: 'Klasik yöntemle (Lanczos) büyütüldü. Yapay zekâ değildir.',
       sufijoMejorada: '-enhanced',
+    },
+    nit: {
+      explicacionResumen: 'Kontrol hanesi nasıl hesaplanır',
+      explicacion:
+        'DIAN, NIT’in her rakamını sağdan sola 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 ve 71 ile çarpar, çarpımları toplar ve 11’e böler. Kalan 0 ya da 1 ise hane odur; değilse hane 11 eksi kalandır. Hesap burada yapılır: RUT sorgulanmaz.',
+      etiqueta: 'NIT (kontrol hanesi olmadan)',
+      marcador: 'Örn.: 800.197.268',
+      formatos:
+        'Nokta, virgül veya boşlukla yazabilirsiniz. Kısa çizgi ve bir rakam eklerseniz (800197268-4) o rakam kontrol edilir.',
+      dv: 'Kontrol hanesi',
+      completo: 'Tam NIT',
+      copiar: 'NIT’i kopyala',
+      copiarSinPuntos: (nit) => `${nit} kopyala`,
+      dvCorrecto: (dv) => `Yazdığınız rakam (${dv}) doğru.`,
+      dvIncorrecto: (escrito, correcto) =>
+        `Yazdığınız rakam (${escrito}) uyuşmuyor: doğrusu ${correcto}.`,
+      errores: {
+        caracteres:
+          'Yalnızca rakam yazın (nokta, virgül, boşluk ve kontrol hanesinden önce kısa çizgi kullanılabilir).',
+        largo: 'Bir NIT en fazla 15 rakamdır.',
+        dv: 'Kısa çizgiden sonra tek bir rakam gelir.',
+      },
+      calculoTitulo: 'Hesabı göster',
+      calculo: (productos, suma, residuo, dv) =>
+        `${productos} = ${suma}. ${suma} sayısının 11’e bölümünden kalan ${residuo}, bu yüzden hane ${dv}.`,
+      cedulaTitulo: 'Cédula’nın (kimlik kartı) kontrol hanesi yoktur.',
+      cedula:
+        'Kontrol hanesi yalnızca NIT için vardır. Bir kişi cédula numarasını NIT olarak kullansa bile bu hane NIT’e aittir (RUT’ta görünür), cédula’ya değil.',
+      privacidad: 'Yazdığınız hiçbir şey bilgisayardan çıkmaz ve kaydedilmez.',
     },
   },
   doctor: {

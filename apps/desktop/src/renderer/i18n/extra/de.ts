@@ -2027,12 +2027,7 @@ export const deExtra: TextosParciales = {
         'Die Befehle der Anleitung laufen in Ihrem Terminal, nicht in WolfCore Dev: Lesen Sie sie vor dem Einfügen, denn manche laden ein Skript des offiziellen Projekts herunter und führen es aus. Die Schaltflächen von WolfCore Dev (nur Windows) schreiben immer mit Vorschau und Ihrer Bestätigung.',
     },
     contrasenas: {
-      auditar: {
-        titulo: 'Schwache Passwörter',
-        avanzado: 'Erweitert',
-        avanzadoAyuda:
-          'Falls die Tabelle nicht „users“ mit den Spalten „email“ und „password“ ist, ändern Sie das hier.',
-      },
+      pestanaGenerar: 'Erzeugen',
     },
     fuentesNerd: {
       titulo: 'Nerd Font wählen',
@@ -2778,6 +2773,15 @@ export const deExtra: TextosParciales = {
         nombre: 'Ordnervergleich',
         descripcion:
           'Vergleicht zwei Ordner: nur in einem, nur im anderen und unterschiedlich, mit dem Diff jeder Datei.',
+      },
+      contrasenas: {
+        descripcion:
+          'Sichere Passwörter erzeugen und die Stärke eines Passworts messen, ohne dass etwas den Computer verlässt.',
+      },
+      nit: {
+        nombre: 'NIT-Prüfziffer',
+        descripcion:
+          'Die Prüfziffer einer kolumbianischen NIT (DIAN) berechnen und die vollständige NIT kopieren.',
       },
     },
     secciones: {
@@ -3629,6 +3633,35 @@ export const deExtra: TextosParciales = {
       resultadoClasico: 'Mit der klassischen Methode (Lanczos) vergrößert. Das ist keine KI.',
       sufijoMejorada: '-verbessert',
       nombreCaptura: 'bildschirmfoto',
+    },
+    nit: {
+      explicacionResumen: 'So wird die Prüfziffer berechnet',
+      explicacion:
+        'Die DIAN multipliziert jede Ziffer der NIT von rechts nach links mit 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 und 71, addiert die Produkte und teilt durch 11. Ist der Rest 0 oder 1, ist das die Ziffer; sonst ist sie 11 minus Rest. Die Berechnung erfolgt hier: Das RUT wird nicht abgefragt.',
+      etiqueta: 'NIT (ohne Prüfziffer)',
+      marcador: 'z. B. 800.197.268',
+      formatos:
+        'Punkte, Kommas oder Leerzeichen sind erlaubt. Mit Bindestrich und Ziffer (800197268-4) wird diese Ziffer geprüft.',
+      dv: 'Prüfziffer',
+      completo: 'Vollständige NIT',
+      copiar: 'NIT kopieren',
+      copiarSinPuntos: (nit) => `${nit} kopieren`,
+      dvCorrecto: (dv) => `Die eingegebene Ziffer (${dv}) ist korrekt.`,
+      dvIncorrecto: (escrito, correcto) =>
+        `Die eingegebene Ziffer (${escrito}) stimmt nicht: richtig ist ${correcto}.`,
+      errores: {
+        caracteres:
+          'Nur Ziffern eingeben (Punkte, Kommas, Leerzeichen und ein Bindestrich vor der Prüfziffer sind erlaubt).',
+        largo: 'Eine NIT hat höchstens 15 Ziffern.',
+        dv: 'Nach dem Bindestrich steht nur eine Ziffer.',
+      },
+      calculoTitulo: 'Berechnung anzeigen',
+      calculo: (productos, suma, residuo, dv) =>
+        `${productos} = ${suma}. ${suma} geteilt durch 11 ergibt Rest ${residuo}, also ist die Ziffer ${dv}.`,
+      cedulaTitulo: 'Die Cédula hat keine Prüfziffer.',
+      cedula:
+        'Die Prüfziffer gibt es nur für die NIT. Auch wenn eine Privatperson ihre Cédula-Nummer als NIT nutzt, gehört die Ziffer zur NIT (sie steht im RUT), nicht zur Cédula.',
+      privacidad: 'Nichts von dem, was Sie eingeben, verlässt den Computer oder wird gespeichert.',
     },
   },
   doctor: {

@@ -33,6 +33,7 @@ Hay **26 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 - **Expresiones regulares:** probador con coincidencias resaltadas, grupos de captura, banderas y **Referencia rápida**.
 - **JSON:** formatea, valida (indicando línea y columna de error), minifica y muestra el árbol interactivo.
 - **Vista previa de Markdown:** escribe Markdown y ve la vista renderizada al lado (el HTML crudo se muestra como texto y las imágenes no se cargan).
+- **Dígito de verificación del NIT:** escriba un NIT de Colombia (con o sin puntos, comas o espacios) y verá su dígito de verificación (DV) según la fórmula de la DIAN (pesos 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 y 71 de derecha a izquierda, módulo 11) y el NIT completo formateado (`800.197.268-4`), con botones para copiarlo con o sin puntos. Si escribe el NIT con guion y dígito, comprueba si ese dígito es el correcto; **Ver el cálculo** muestra la suma y el residuo. La **cédula no tiene dígito de verificación**: el DV solo existe para el NIT, aunque una persona natural use su cédula como NIT. Todo se calcula en el equipo, sin consultar el RUT.
 
 #### Red
 
@@ -73,8 +74,8 @@ Hay **26 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 #### Seguridad
 
 - **Contraseñas** (2 pestañas):
-  - **Fortaleza:** mide una contraseña localmente, sin enviarla ni guardarla.
-  - **Auditar una base:** revisa una tabla de usuarios de una base local de MySQL, MariaDB o PostgreSQL (compara cada hash contra unas 200 contraseñas muy comunes en bcrypt, PBKDF2 de Django, MD5/SHA-1 y Argon2 si está disponible; no es un ataque de fuerza bruta). Marca las cuentas débiles **sin mostrar nunca la contraseña** y ofrece **Restablecer**, guardando antes una instantánea de la base y una copia de la fila. En bases de sitios con datos reales pide una confirmación adicional.
+  - **Generar:** crea una contraseña segura (longitud de 4 a 256 y mayúsculas, minúsculas, números y símbolos a elegir), con **Copiar** y la medida de su fortaleza debajo.
+  - **Fortaleza:** mide una contraseña escrita, localmente, sin enviarla ni guardarla.
 - **Cripto:** calcula hashes, codifica/decodifica Base64 y URL, genera UUID y contraseñas seguras e inspecciona tokens JWT localmente (sin verificar su firma).
 - **Entorno del sistema:** muestra el PATH, versiones detectadas y variables de entorno (enmascarando las que parecen secretas).
 

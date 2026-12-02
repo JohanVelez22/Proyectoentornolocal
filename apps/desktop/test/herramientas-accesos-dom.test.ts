@@ -60,6 +60,7 @@ vi.mock('../src/renderer/componentes/herramientas/Json.vue', doble('Json'));
 vi.mock('../src/renderer/componentes/herramientas/LimpiezaDisco.vue', doble('LimpiezaDisco'));
 vi.mock('../src/renderer/componentes/herramientas/Markdown.vue', doble('Markdown'));
 vi.mock('../src/renderer/componentes/herramientas/MiRed.vue', doble('MiRed'));
+vi.mock('../src/renderer/componentes/herramientas/Nit.vue', doble('Nit'));
 vi.mock('../src/renderer/componentes/herramientas/PromptTerminal.vue', doble('PromptTerminal'));
 vi.mock('../src/renderer/componentes/herramientas/Puertos.vue', doble('Puertos'));
 vi.mock('../src/renderer/componentes/herramientas/Qr.vue', doble('Qr'));

@@ -1933,12 +1933,7 @@ export const jaExtra: TextosParciales = {
         'ガイドのコマンドはお使いのターミナルで実行され、WolfCore Dev では実行されません。公式プロジェクトのスクリプトをダウンロードして実行するものもあるため、貼り付ける前にお読みください。WolfCore Dev のボタン（Windows のみ）は、常にプレビューとお客様の確認のうえで書き込みます。',
     },
     contrasenas: {
-      auditar: {
-        titulo: '弱いパスワード',
-        avanzado: '詳細設定',
-        avanzadoAyuda:
-          'テーブルが「users」（列「email」「password」）でない場合は、ここで変更します。',
-      },
+      pestanaGenerar: '生成',
     },
     fuentesNerd: {
       titulo: 'Nerd Font を選ぶ',
@@ -2666,6 +2661,15 @@ export const jaExtra: TextosParciales = {
         nombre: 'フォルダー比較',
         descripcion:
           '2 つのフォルダーを比較します。片方のみにあるもの、もう片方のみにあるもの、内容が異なるものを、ファイルごとの差分付きで表示。',
+      },
+      contrasenas: {
+        descripcion:
+          '安全なパスワードを生成し、パスワードの強度を測ります。すべてこのコンピューター内で行います。',
+      },
+      nit: {
+        nombre: 'NIT のチェックディジット',
+        descripcion:
+          'コロンビアの NIT（DIAN）のチェックディジットを計算し、完全な NIT をコピーします。',
       },
     },
     secciones: {
@@ -3487,6 +3491,35 @@ export const jaExtra: TextosParciales = {
       resultadoIa: (s) => `AI で高画質化しました（${s} 秒）。`,
       resultadoClasico: '従来の方法（Lanczos）で拡大しました。AI ではありません。',
       sufijoMejorada: '-enhanced',
+    },
+    nit: {
+      explicacionResumen: 'チェックディジットの計算方法',
+      explicacion:
+        'DIAN は NIT の各桁を右から順に 3、7、13、17、19、23、29、37、41、43、47、53、59、67、71 で掛け、その積を合計して 11 で割ります。余りが 0 または 1 ならそれがチェックディジット、それ以外は 11 から余りを引いた値です。計算はこの場で行い、RUT は照会しません。',
+      etiqueta: 'NIT（チェックディジットなし）',
+      marcador: '例: 800.197.268',
+      formatos:
+        'ピリオド、カンマ、スペースを含めて入力できます。ハイフンと 1 桁（800197268-4）を付けると、その数字を検証します。',
+      dv: 'チェックディジット',
+      completo: '完全な NIT',
+      copiar: 'NIT をコピー',
+      copiarSinPuntos: (nit) => `${nit} をコピー`,
+      dvCorrecto: (dv) => `入力した数字（${dv}）は正しいです。`,
+      dvIncorrecto: (escrito, correcto) =>
+        `入力した数字（${escrito}）は一致しません。正しくは ${correcto} です。`,
+      errores: {
+        caracteres:
+          '数字のみを入力してください（ピリオド、カンマ、スペース、チェックディジット前のハイフンは使えます）。',
+        largo: 'NIT は最大 15 桁です。',
+        dv: 'ハイフンの後は 1 桁だけです。',
+      },
+      calculoTitulo: '計算を表示',
+      calculo: (productos, suma, residuo, dv) =>
+        `${productos} = ${suma}。${suma} を 11 で割った余りは ${residuo} なので、数字は ${dv} です。`,
+      cedulaTitulo: 'セドゥラ（身分証）にはチェックディジットがありません。',
+      cedula:
+        'チェックディジットは NIT にのみ存在します。個人がセドゥラ番号を NIT として使う場合でも、この数字は NIT のもの（RUT に記載）で、セドゥラのものではありません。',
+      privacidad: '入力した内容はこのコンピューターの外に出ず、保存もされません。',
     },
   },
   doctor: {

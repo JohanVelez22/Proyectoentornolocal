@@ -5772,7 +5772,8 @@ export const fr: Textos = {
       },
       contrasenas: {
         nombre: 'Mots de passe',
-        descripcion: 'Mesurer un mot de passe et repérer les comptes faibles de vos bases.',
+        descripcion:
+          'Générer des mots de passe robustes et mesurer la force d’un mot de passe, sans quitter l’ordinateur.',
       },
       qrWifi: {
         nombre: 'QR Wi-Fi',
@@ -5838,6 +5839,11 @@ export const fr: Textos = {
         nombre: 'Différences de dossiers',
         descripcion:
           'Compare deux dossiers : seulement dans l’un, seulement dans l’autre et différents, avec les différences de chaque fichier.',
+      },
+      nit: {
+        nombre: 'Chiffre de contrôle du NIT',
+        descripcion:
+          'Calculer le chiffre de contrôle d’un NIT colombien (DIAN) et copier le NIT complet.',
       },
     },
     secciones: {
@@ -7434,7 +7440,6 @@ export const fr: Textos = {
     },
     contrasenas: {
       pestanaFortaleza: 'Robustesse',
-      pestanaAuditar: 'Auditer une base',
       fortaleza: {
         etiqueta: 'Mot de passe à mesurer',
         marcador: 'Saisissez un mot de passe',
@@ -7473,105 +7478,36 @@ export const fr: Textos = {
             "On peut être en sécurité sans symboles ni chiffres : c'est la longueur qui compte.",
         },
       },
-      auditar: {
-        titulo: 'Mots de passe faibles',
-        avanzado: 'Avancé',
-        avanzadoAyuda:
-          'Si la table n’est pas « users » avec les colonnes « email » et « password », changez-la ici.',
-        limite:
-          "Cela ne détecte que les mots de passe très courants : chaque hash est comparé à une courte liste d'environ 200. Ce n'est ni une attaque ni un test par force brute. Un compte non signalé n'a pas forcément un bon mot de passe.",
-        privacidad:
-          "Le mot de passe qui correspond n'est jamais affiché, et la lecture se fait avec un utilisateur temporaire en lecture seule (sur PostgreSQL, avec la session en lecture seule). À utiliser uniquement sur vos propres bases.",
-        motor: 'Moteur',
-        base: 'Base de données',
-        tabla: 'Table',
-        columnaUsuario: "Colonne de l'utilisateur",
-        columnaHash: 'Colonne du hash',
-        tablaMarcador: 'users',
-        usuarioMarcador: 'email',
-        hashMarcador: 'password',
-        apagado: 'Démarrez le serveur depuis Bases de données pour examiner ses bases.',
-        sinBases: "Il n'y a aucune base sur ce serveur.",
-        sinMotores: "Il n'y a pas de serveur MySQL, MariaDB ou PostgreSQL propre.",
-        revisar: 'Examiner',
-        revisando: 'Examen en cours…',
-        resumen: (r: number, d: number) =>
-          `${r} ${r === 1 ? 'compte examiné' : 'comptes examinés'} · ${d} ${d === 1 ? 'faible' : 'faibles'}`,
-        sinDebiles: 'Aucun compte examiné ne correspond à un mot de passe très courant.',
-        noRevisables: (n: number) =>
-          `${n} ${n === 1 ? "compte n'a pas pu être examiné" : "comptes n'ont pas pu être examinés"} :`,
-        truncado:
-          "L'examen s'est arrêté à la limite de 10 000 lignes ou de 60 secondes : des comptes n'ont pas été examinés.",
-        usuario: 'Utilisateur',
-        motivo: 'Motif',
-        accion: 'Action',
-        motivos: {
-          comun: 'Mot de passe très courant',
-          formato_debil: 'Format faible (md5 ou sha1 sans sel)',
-        },
-        restablecer: 'Réinitialiser',
-        mas: (n: number) => `et ${n} de plus (les 200 premiers sont affichés)`,
-        esquema: 'Schéma (PostgreSQL)',
-        esquemaMarcador: 'public',
-        cancelar: 'Annuler',
-        cancelando: 'Annulation…',
-        cancelada: 'Audit annulé.',
-        progreso: (a: number, b: number) => `${a} sur ${b} examinés`,
-        tiposNoRevisables: {
-          vacio: 'hash vide',
-          md5crypt: 'md5crypt ($1$)',
-          sha256crypt: 'sha256crypt ($5$)',
-          sha512crypt: 'sha512crypt ($6$)',
-          scrypt: 'scrypt',
-          argon2: 'Argon2 (indisponible sur cet ordinateur ou paramètres au-delà de la limite)',
-          bcrypt_otro: 'bcrypt avec un coût hors limites ou variante $2x$',
-          pbkdf2_otro: 'PBKDF2 avec des paramètres au-delà de la limite',
-          ldap: 'format LDAP ({SHA}…)',
-          otro: 'format inconnu',
-        },
-        rlsActiva:
-          "La table a la sécurité au niveau des lignes (RLS) : l'audit ne voit que les lignes que la politique autorise au rôle limité, il peut donc manquer des comptes.",
-        falsoPositivo:
-          "Une valeur de 32 ou 40 caractères hexadécimaux est prise pour du md5 ou du sha1, mais ce peut être autre chose (un jeton, par exemple). Si la colonne ne stocke pas de mots de passe, le résultat n'a aucune valeur.",
+      pestanaGenerar: 'Générer',
+    },
+    nit: {
+      explicacionResumen: 'Comment le chiffre de contrôle est calculé',
+      explicacion:
+        'La DIAN multiplie chaque chiffre du NIT, de droite à gauche, par 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 et 71, additionne les produits et divise par 11. Si le reste vaut 0 ou 1, c’est le chiffre ; sinon, le chiffre est 11 moins le reste. Le calcul se fait ici même : le RUT n’est pas consulté.',
+      etiqueta: 'NIT (sans le chiffre de contrôle)',
+      marcador: 'Ex. : 800.197.268',
+      formatos:
+        'Vous pouvez le saisir avec des points, des virgules ou des espaces. Si vous ajoutez un tiret et un chiffre (800197268-4), ce chiffre est vérifié.',
+      dv: 'Chiffre de contrôle',
+      completo: 'NIT complet',
+      copiar: 'Copier le NIT',
+      copiarSinPuntos: (nit) => `Copier ${nit}`,
+      dvCorrecto: (dv) => `Le chiffre saisi (${dv}) est correct.`,
+      dvIncorrecto: (escrito, correcto) =>
+        `Le chiffre saisi (${escrito}) ne correspond pas : le bon est ${correcto}.`,
+      errores: {
+        caracteres:
+          'Saisissez uniquement des chiffres (points, virgules, espaces et un tiret avant le chiffre de contrôle sont admis).',
+        largo: 'Un NIT compte au plus 15 chiffres.',
+        dv: 'Un seul chiffre après le tiret.',
       },
-      restablecer: {
-        titulo: (u: string) => `Réinitialiser le mot de passe de ${u}`,
-        ayuda:
-          'Un mot de passe ne se récupère pas : on en définit un nouveau. Avant, un instantané de la base est pris et une copie de la ligne est enregistrée.',
-        cargando: "Préparation de l'aperçu…",
-        sentencia: "Sera exécuté (les valeurs sont envoyées à part et ne s'affichent pas)",
-        formatoActual: (f: string) => `Format actuel : ${f}`,
-        cambiaFormato:
-          "Le compte passera à bcrypt : l'application doit pouvoir le vérifier (par exemple avec password_verify) ; sinon personne ne pourra se connecter avec ce compte.",
-        nueva: 'Nouveau mot de passe',
-        generar: 'En générer un',
-        mostrar: 'Afficher',
-        ocultar: 'Masquer',
-        anotar: "Notez-le maintenant : il n'est plus affiché ni enregistré.",
-        escribaUsuario: (u: string) => `Pour confirmer, saisissez l'utilisateur : ${u}`,
-        confirmar: 'Réinitialiser le mot de passe',
-        cancelar: 'Annuler',
-        cerrar: 'Fermer',
-        hecho: 'Mot de passe réinitialisé.',
-        copiaFila: 'Copie de la ligne (identification et ancien hash, conservée 30 jours) :',
-        instantanea: 'Instantané de la base pris avant :',
-        instantaneaAyuda: 'Vous pouvez y revenir depuis Bases de données › Instantanés.',
-        aBcrypt:
-          "Passer à bcrypt : seulement si l'application utilise password_verify ou équivalent",
-        avisoLegado:
-          "Ce hash est du md5 ou du sha1 sans sel et garde ce format. Si l'application stocke le sel à part (dans une autre colonne ou une constante), le hash ne peut pas être reproduit et le nouveau mot de passe ne permettrait pas de se connecter.",
-        datosReales: {
-          titulo: 'Base avec données réelles',
-          texto:
-            'Cette base appartient à un site marqué avec des données réelles de clients : réinitialiser un mot de passe modifie un vrai compte.',
-          casilla:
-            'Je comprends que ce sont des données réelles et je veux réinitialiser ce mot de passe',
-        },
-        rlsActiva:
-          'La table a la sécurité au niveau des lignes (RLS) : si la politique masque ce compte au rôle limité, il ne pourra pas être réinitialisé.',
-        copiaSinRestringir:
-          "Impossible de limiter cette copie à l'utilisateur de cet ordinateur : vérifiez les droits du dossier.",
-      },
+      calculoTitulo: 'Voir le calcul',
+      calculo: (productos, suma, residuo, dv) =>
+        `${productos} = ${suma}. ${suma} divisé par 11 laisse un reste de ${residuo}, donc le chiffre est ${dv}.`,
+      cedulaTitulo: 'La cédula n’a pas de chiffre de contrôle.',
+      cedula:
+        'Le chiffre de contrôle n’existe que pour le NIT. Même lorsqu’une personne physique utilise son numéro de cédula comme NIT, le chiffre appartient au NIT (il figure sur le RUT), pas à la cédula.',
+      privacidad: 'Rien de ce que vous saisissez ne quitte l’ordinateur ni n’est enregistré.',
     },
   },
   doctor: {

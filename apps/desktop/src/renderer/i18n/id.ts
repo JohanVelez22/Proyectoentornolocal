@@ -3835,7 +3835,6 @@ export const id: TextosParciales = {
     },
     contrasenas: {
       pestanaFortaleza: 'Kekuatan',
-      pestanaAuditar: 'Audit basis data',
       fortaleza: {
         etiqueta: 'Kata sandi yang akan diukur',
         marcador: 'Masukkan kata sandi',
@@ -3875,97 +3874,6 @@ export const id: TextosParciales = {
           noNeed:
             'Kata sandi bisa tetap aman tanpa simbol atau angka: yang terpenting adalah panjangnya.',
         },
-      },
-      auditar: {
-        limite:
-          'Alat ini hanya mendeteksi kata sandi yang sangat umum: membandingkan setiap hash dengan daftar pendek berisi sekitar 200 kata sandi. Ini bukan serangan atau uji brute force. Akun yang tidak ditandai bukan berarti kata sandinya kuat.',
-        privacidad:
-          'Kata sandi yang cocok tidak pernah ditampilkan, dan pembacaan dilakukan dengan pengguna sementara khusus baca-saja (di PostgreSQL, dengan sesi baca-saja). Gunakan hanya pada basis data milik Anda sendiri.',
-        motor: 'Mesin',
-        base: 'Basis data',
-        tabla: 'Tabel',
-        columnaUsuario: 'Kolom pengguna',
-        columnaHash: 'Kolom hash',
-        tablaMarcador: 'users',
-        usuarioMarcador: 'email',
-        hashMarcador: 'password',
-        apagado: 'Nyalakan server dari Basis data untuk memeriksa basis data Anda.',
-        sinBases: 'Tidak ada basis data di server ini.',
-        sinMotores: 'Tidak ada server MySQL, MariaDB, atau PostgreSQL milik sendiri.',
-        revisar: 'Periksa',
-        revisando: 'Memeriksa…',
-        resumen: (r: number, d: number) => `${r} akun diperiksa · ${d} lemah`,
-        sinDebiles: 'Tidak ada akun yang diperiksa cocok dengan kata sandi sangat umum.',
-        noRevisables: (n: number) => `${n} akun tidak dapat diperiksa:`,
-        truncado:
-          'Pemeriksaan dihentikan karena batas 10 000 baris atau 60 detik: masih ada akun yang belum diperiksa.',
-        usuario: 'Pengguna',
-        motivo: 'Alasan',
-        accion: 'Tindakan',
-        motivos: {
-          comun: 'Kata sandi sangat umum',
-          formato_debil: 'Format lemah (md5 atau sha1 tanpa salt)',
-        },
-        restablecer: 'Atur ulang',
-        mas: (n: number) => `dan ${n} lainnya (menampilkan 200 pertama)`,
-        esquema: 'Skema (PostgreSQL)',
-        esquemaMarcador: 'public',
-        cancelar: 'Batal',
-        cancelando: 'Membatalkan…',
-        cancelada: 'Audit dibatalkan.',
-        progreso: (a: number, b: number) => `Diperiksa ${a} dari ${b}`,
-        tiposNoRevisables: {
-          vacio: 'hash kosong',
-          md5crypt: 'md5crypt ($1$)',
-          sha256crypt: 'sha256crypt ($5$)',
-          sha512crypt: 'sha512crypt ($6$)',
-          scrypt: 'scrypt',
-          argon2: 'Argon2 (tidak tersedia di perangkat ini atau parameter melebihi batas)',
-          bcrypt_otro: 'bcrypt dengan biaya di luar rentang atau varian $2x$',
-          pbkdf2_otro: 'PBKDF2 dengan parameter melebihi batas',
-          ldap: 'format LDAP ({SHA}…)',
-          otro: 'format tidak dikenal',
-        },
-        rlsActiva:
-          'Tabel memiliki keamanan tingkat baris (RLS): audit hanya melihat baris yang diizinkan kebijakan untuk peran terbatas, sehingga beberapa akun mungkin tidak terlihat.',
-        falsoPositivo:
-          'Nilai 32 atau 40 karakter heksadesimal dianggap sebagai md5 atau sha1, tetapi bisa jadi hal lain (misalnya token). Jika kolom tidak menyimpan kata sandi, hasilnya tidak berlaku.',
-      },
-      restablecer: {
-        titulo: (u: string) => `Atur ulang kata sandi untuk ${u}`,
-        ayuda:
-          'Kata sandi tidak dapat dipulihkan: kata sandi baru akan ditetapkan. Sebelumnya akan dibuat snapshot basis data dan disimpan salinan barisnya.',
-        cargando: 'Menyiapkan pratinjau…',
-        sentencia: 'Akan dijalankan (nilai dikirim terpisah dan tidak ditampilkan)',
-        formatoActual: (f: string) => `Format saat ini: ${f}`,
-        cambiaFormato:
-          'Akun akan beralih ke bcrypt: aplikasi harus dapat memverifikasinya (misalnya dengan password_verify); jika tidak, tidak ada yang dapat masuk dengan akun tersebut.',
-        nueva: 'Kata sandi baru',
-        generar: 'Buat baru',
-        mostrar: 'Tampilkan',
-        ocultar: 'Sembunyikan',
-        anotar: 'Catat sekarang: tidak akan ditampilkan lagi dan tidak disimpan.',
-        escribaUsuario: (u: string) => `Untuk mengonfirmasi, ketik nama pengguna: ${u}`,
-        confirmar: 'Atur ulang kata sandi',
-        cancelar: 'Batal',
-        cerrar: 'Tutup',
-        hecho: 'Kata sandi telah diatur ulang.',
-        copiaFila: 'Salinan baris (identitas dan hash sebelumnya, disimpan 30 hari):',
-        instantanea: 'Snapshot basis data sebelumnya:',
-        instantaneaAyuda: 'Anda dapat kembali ke sana dari Basis data › Snapshot.',
-        aBcrypt: 'Ubah ke bcrypt: hanya jika aplikasi menggunakan password_verify atau yang setara',
-        avisoLegado:
-          'Hash ini adalah md5 atau sha1 tanpa salt dan tetap dipertahankan dalam format tersebut. Jika aplikasi menyimpan salt secara terpisah (di kolom lain atau konstanta), hash tidak dapat direproduksi dan kata sandi baru tidak akan berfungsi untuk masuk.',
-        datosReales: {
-          titulo: 'Basis data berisi data nyata',
-          texto:
-            'Basis data ini berasal dari situs yang ditandai berisi data nyata pelanggan: mengatur ulang kata sandi akan mengubah akun yang sebenarnya.',
-          casilla: 'Saya memahami ini adalah data nyata dan ingin mengatur ulang kata sandi ini',
-        },
-        rlsActiva:
-          'Tabel memiliki keamanan tingkat baris (RLS): jika kebijakan menyembunyikan akun ini dari peran terbatas, kata sandi tidak dapat diatur ulang.',
-        copiaSinRestringir:
-          'Tidak dapat membatasi salinan tersebut hanya untuk pengguna perangkat ini: periksa izin folder.',
       },
     },
   },

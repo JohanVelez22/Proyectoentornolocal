@@ -5622,7 +5622,8 @@ export const es = {
       websocket: { nombre: 'Cliente WebSocket', descripcion: 'Conectar, enviar y ver mensajes.' },
       contrasenas: {
         nombre: 'Contraseñas',
-        descripcion: 'Medir una contraseña y revisar las cuentas débiles de sus bases.',
+        descripcion:
+          'Generar contraseñas seguras y medir la fortaleza de una contraseña, sin salir del equipo.',
       },
       qrWifi: {
         nombre: 'QR de Wi-Fi',
@@ -5686,6 +5687,10 @@ export const es = {
         nombre: 'Diff de carpetas',
         descripcion:
           'Compara dos carpetas: solo en una, solo en la otra y distintos, con el diff de cada archivo.',
+      },
+      nit: {
+        nombre: 'Dígito de verificación del NIT',
+        descripcion: 'Calcular el DV de un NIT de Colombia (DIAN) y copiar el NIT completo.',
       },
     },
     secciones: {
@@ -7249,7 +7254,6 @@ export const es = {
     },
     contrasenas: {
       pestanaFortaleza: 'Fortaleza',
-      pestanaAuditar: 'Auditar una base',
       fortaleza: {
         etiqueta: 'Contraseña a medir',
         marcador: 'Escriba una contraseña',
@@ -7287,103 +7291,36 @@ export const es = {
           noNeed: 'Se puede ser seguro sin símbolos ni números: lo que cuenta es el largo.',
         },
       },
-      auditar: {
-        titulo: 'Contraseñas débiles',
-        avanzado: 'Avanzado',
-        avanzadoAyuda:
-          'Si la tabla no es «users» con las columnas «email» y «password», cámbielo aquí.',
-        limite:
-          'Esto detecta solo contraseñas muy comunes: compara cada hash con una lista corta de unas 200. No es un ataque ni una prueba de fuerza bruta. Que una cuenta no salga marcada no quiere decir que su contraseña sea buena.',
-        privacidad:
-          'Nunca se muestra cuál contraseña coincidió, y se lee con un usuario temporal solo de lectura (en PostgreSQL, con la sesión en solo lectura). Úsela solo en sus propias bases.',
-        motor: 'Motor',
-        base: 'Base de datos',
-        tabla: 'Tabla',
-        columnaUsuario: 'Columna del usuario',
-        columnaHash: 'Columna del hash',
-        tablaMarcador: 'users',
-        usuarioMarcador: 'email',
-        hashMarcador: 'password',
-        apagado: 'Encienda el servidor desde Bases de datos para revisar sus bases.',
-        sinBases: 'No hay bases en este servidor.',
-        sinMotores: 'No hay un servidor de MySQL, MariaDB o PostgreSQL propio.',
-        revisar: 'Revisar',
-        revisando: 'Revisando…',
-        resumen: (r: number, d: number) =>
-          `${r} ${r === 1 ? 'cuenta revisada' : 'cuentas revisadas'} · ${d} ${d === 1 ? 'débil' : 'débiles'}`,
-        sinDebiles: 'Ninguna cuenta revisada coincide con una contraseña muy común.',
-        noRevisables: (n: number) =>
-          `${n} ${n === 1 ? 'cuenta no se pudo revisar' : 'cuentas no se pudieron revisar'}:`,
-        truncado:
-          'La revisión se cortó por el tope de 10 000 filas o de 60 segundos: quedaron cuentas sin revisar.',
-        usuario: 'Usuario',
-        motivo: 'Motivo',
-        accion: 'Acción',
-        motivos: {
-          comun: 'Contraseña muy común',
-          formato_debil: 'Formato débil (md5 o sha1 sin sal)',
-        },
-        restablecer: 'Restablecer',
-        mas: (n: number) => `y ${n} más (se muestran las primeras 200)`,
-        esquema: 'Esquema (PostgreSQL)',
-        esquemaMarcador: 'public',
-        cancelar: 'Cancelar',
-        cancelando: 'Cancelando…',
-        cancelada: 'Auditoría cancelada.',
-        progreso: (a: number, b: number) => `Revisadas ${a} de ${b}`,
-        tiposNoRevisables: {
-          vacio: 'hash vacío',
-          md5crypt: 'md5crypt ($1$)',
-          sha256crypt: 'sha256crypt ($5$)',
-          sha512crypt: 'sha512crypt ($6$)',
-          scrypt: 'scrypt',
-          argon2: 'Argon2 (no disponible en este equipo o con parámetros fuera del tope)',
-          bcrypt_otro: 'bcrypt con costo fuera de rango o variante $2x$',
-          pbkdf2_otro: 'PBKDF2 con parámetros fuera del tope',
-          ldap: 'formato LDAP ({SHA}…)',
-          otro: 'formato desconocido',
-        },
-        rlsActiva:
-          'La tabla tiene seguridad por filas (RLS): la auditoría ve solo las filas que la política permite al rol limitado, así que puede faltar alguna cuenta.',
-        falsoPositivo:
-          'Un valor de 32 o 40 caracteres hexadecimales se toma por md5 o sha1, pero podría ser otra cosa (un token, por ejemplo). Si la columna no guarda contraseñas, el resultado no sirve.',
+      pestanaGenerar: 'Generar',
+    },
+    nit: {
+      explicacionResumen: 'Cómo se calcula el dígito de verificación',
+      explicacion:
+        'La DIAN multiplica cada cifra del NIT, de derecha a izquierda, por 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 y 71, suma los productos y divide entre 11. Si el residuo es 0 o 1, ese es el dígito; si no, el dígito es 11 menos el residuo. Se calcula aquí mismo: no se consulta el RUT.',
+      etiqueta: 'NIT (sin el dígito de verificación)',
+      marcador: 'Ej.: 800.197.268',
+      formatos:
+        'Puede escribirlo con puntos, comas o espacios. Si añade un guion y un dígito (800197268-4), se comprueba ese dígito.',
+      dv: 'Dígito de verificación',
+      completo: 'NIT completo',
+      copiar: 'Copiar NIT',
+      copiarSinPuntos: (nit: string) => `Copiar ${nit}`,
+      dvCorrecto: (dv: string) => `El dígito escrito (${dv}) es correcto.`,
+      dvIncorrecto: (escrito: string, correcto: string) =>
+        `El dígito escrito (${escrito}) no coincide: el correcto es ${correcto}.`,
+      errores: {
+        caracteres:
+          'Escriba solo cifras (se admiten puntos, comas, espacios y un guion antes del dígito).',
+        largo: 'Un NIT tiene como mucho 15 cifras.',
+        dv: 'Después del guion va un solo dígito.',
       },
-      restablecer: {
-        titulo: (u: string) => `Restablecer la contraseña de ${u}`,
-        ayuda:
-          'No se puede recuperar una contraseña: se pone una nueva. Antes se toma una instantánea de la base y se guarda una copia de la fila.',
-        cargando: 'Preparando la vista previa…',
-        sentencia: 'Se ejecutará (los valores van aparte y no se muestran)',
-        formatoActual: (f: string) => `Formato actual: ${f}`,
-        cambiaFormato:
-          'La cuenta pasará a bcrypt: la aplicación debe poder verificarlo (por ejemplo con password_verify); si no, nadie podrá entrar con esa cuenta.',
-        nueva: 'Contraseña nueva',
-        generar: 'Generar una',
-        mostrar: 'Mostrar',
-        ocultar: 'Ocultar',
-        anotar: 'Anótela ahora: no se vuelve a mostrar ni se guarda.',
-        escribaUsuario: (u: string) => `Para confirmar, escriba el usuario: ${u}`,
-        confirmar: 'Restablecer contraseña',
-        cancelar: 'Cancelar',
-        cerrar: 'Cerrar',
-        hecho: 'Contraseña restablecida.',
-        copiaFila: 'Copia de la fila (identificación y hash anterior, se conserva 30 días):',
-        instantanea: 'Instantánea previa de la base:',
-        instantaneaAyuda: 'Se puede volver a ella desde Bases de datos › Instantáneas.',
-        aBcrypt: 'Pasar a bcrypt: solo si la aplicación usa password_verify o algo equivalente',
-        avisoLegado:
-          'Este hash es md5 o sha1 sin sal y se conserva en ese formato. Si la aplicación guarda la sal aparte (en otra columna o en una constante), el hash no se puede reproducir y la contraseña nueva no serviría para entrar.',
-        datosReales: {
-          titulo: 'Base con datos reales',
-          texto:
-            'Esta base es de un sitio marcado con datos reales de clientes: restablecer una contraseña cambia una cuenta de verdad.',
-          casilla: 'Entiendo que son datos reales y quiero restablecer esta contraseña',
-        },
-        rlsActiva:
-          'La tabla tiene seguridad por filas (RLS): si la política oculta esta cuenta al rol limitado, no se podrá restablecer.',
-        copiaSinRestringir:
-          'No se pudo limitar esa copia al usuario de este equipo: revise los permisos de la carpeta.',
-      },
+      calculoTitulo: 'Ver el cálculo',
+      calculo: (productos: string, suma: string, residuo: string, dv: string) =>
+        `${productos} = ${suma}. ${suma} entre 11 deja un residuo de ${residuo}, así que el dígito es ${dv}.`,
+      cedulaTitulo: 'La cédula no tiene dígito de verificación.',
+      cedula:
+        'El DV solo existe para el NIT. Aunque una persona natural use su número de cédula como NIT, el dígito es del NIT (se ve en el RUT), no de la cédula.',
+      privacidad: 'Nada de lo que escribe sale del equipo ni se guarda.',
     },
   },
   doctor: {

@@ -1708,11 +1708,7 @@ export const zhExtra: TextosParciales = {
         '指南中的命令在您的终端中运行，而不是在 WolfCore Dev 中：粘贴前请先阅读，因为有些命令会下载并运行官方项目的脚本。WolfCore Dev 的按钮（仅限 Windows）写入时始终提供预览并需要您的确认。',
     },
     contrasenas: {
-      auditar: {
-        titulo: '弱密码',
-        avanzado: '高级',
-        avanzadoAyuda: '如果表不是带有“email”和“password”列的“users”，请在此修改。',
-      },
+      pestanaGenerar: '生成',
     },
     fuentesNerd: {
       titulo: '选择 Nerd Font',
@@ -2380,6 +2376,13 @@ export const zhExtra: TextosParciales = {
         nombre: '文件夹比较',
         descripcion:
           '比较两个文件夹：仅在一方存在、仅在另一方存在以及内容不同的项目，并显示每个文件的差异。',
+      },
+      contrasenas: {
+        descripcion: '生成强密码并评估密码强度，全部在本机完成。',
+      },
+      nit: {
+        nombre: 'NIT 校验位',
+        descripcion: '计算哥伦比亚 NIT（DIAN）的校验位并复制完整 NIT。',
       },
     },
     secciones: {
@@ -3142,6 +3145,34 @@ export const zhExtra: TextosParciales = {
       resultadoIa: (s) => `已用 AI 增强，用时 ${s} 秒。`,
       resultadoClasico: '已用传统方法（Lanczos）放大。这不是 AI。',
       sufijoMejorada: '-enhanced',
+    },
+    nit: {
+      explicacionResumen: '校验位的计算方法',
+      explicacion:
+        'DIAN 将 NIT 的每一位数字从右到左依次乘以 3、7、13、17、19、23、29、37、41、43、47、53、59、67 和 71，把乘积相加后除以 11。余数为 0 或 1 时，校验位就是余数；否则校验位为 11 减去余数。计算在本机完成，不会查询 RUT。',
+      etiqueta: 'NIT（不含校验位）',
+      marcador: '例如：800.197.268',
+      formatos:
+        '可以带点、逗号或空格输入。如果加上连字符和一位数字（800197268-4），会核对这位数字。',
+      dv: '校验位',
+      completo: '完整 NIT',
+      copiar: '复制 NIT',
+      copiarSinPuntos: (nit) => `复制 ${nit}`,
+      dvCorrecto: (dv) => `输入的校验位（${dv}）正确。`,
+      dvIncorrecto: (escrito, correcto) =>
+        `输入的校验位（${escrito}）不正确：正确的是 ${correcto}。`,
+      errores: {
+        caracteres: '请只输入数字（允许点、逗号、空格以及校验位前的连字符）。',
+        largo: 'NIT 最多 15 位数字。',
+        dv: '连字符后只能有一位数字。',
+      },
+      calculoTitulo: '查看计算过程',
+      calculo: (productos, suma, residuo, dv) =>
+        `${productos} = ${suma}。${suma} 除以 11 余 ${residuo}，所以校验位是 ${dv}。`,
+      cedulaTitulo: '身份证（cédula）没有校验位。',
+      cedula:
+        '校验位只属于 NIT。即使个人使用身份证号码作为 NIT，这个数字也属于 NIT（显示在 RUT 上），而不是身份证。',
+      privacidad: '您输入的内容不会离开本机，也不会被保存。',
     },
   },
   doctor: {
