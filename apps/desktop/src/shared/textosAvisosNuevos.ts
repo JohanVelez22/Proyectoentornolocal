@@ -42,9 +42,9 @@ const mk = (ver: string, revisar: string, actualizar: string, t: Titulos): PorTi
 
 export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | 'el', PorTipo> = {
   vi: mk(
-    'Mở WolfCore Dev để xem chi tiết.',
-    'Mở WolfCore Dev để xem xét.',
-    'Mở WolfCore Dev để cập nhật.',
+    'Chi tiết nằm trong mục tương ứng.',
+    'Hãy xem lại trong mục tương ứng.',
+    'Bạn có thể cập nhật trong mục tương ứng.',
     [
       'Một dịch vụ đã dừng',
       'Cổng đang được sử dụng',
@@ -60,29 +60,24 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
       'Một bản sao lưu đã thất bại',
     ],
   ),
-  th: mk(
-    'เปิด WolfCore Dev เพื่อดูรายละเอียด',
-    'เปิด WolfCore Dev เพื่อตรวจสอบ',
-    'เปิด WolfCore Dev เพื่ออัปเดต',
-    [
-      'มีบริการหยุดทำงาน',
-      'พอร์ตถูกใช้งานอยู่',
-      'ใบรับรองใกล้หมดอายุ',
-      'อุโมงค์ถูกตัดการเชื่อมต่อ',
-      'กระบวนการสิ้นสุดด้วยข้อผิดพลาด',
-      'กระบวนการเสร็จสิ้น',
-      'สูตรงานเสร็จสิ้น',
-      'Doctor พบปัญหา',
-      'คอนเทนเนอร์หยุดทำงาน',
-      'สุขภาพของดิสก์แย่ลง',
-      'มีเวอร์ชันใหม่',
-      'การสำรองข้อมูลล้มเหลว',
-    ],
-  ),
+  th: mk('ดูรายละเอียดได้ในส่วนที่เกี่ยวข้อง', 'ตรวจสอบได้ในส่วนที่เกี่ยวข้อง', 'อัปเดตได้จากส่วนที่เกี่ยวข้อง', [
+    'มีบริการหยุดทำงาน',
+    'พอร์ตถูกใช้งานอยู่',
+    'ใบรับรองใกล้หมดอายุ',
+    'อุโมงค์ถูกตัดการเชื่อมต่อ',
+    'กระบวนการสิ้นสุดด้วยข้อผิดพลาด',
+    'กระบวนการเสร็จสิ้น',
+    'สูตรงานเสร็จสิ้น',
+    'Doctor พบปัญหา',
+    'คอนเทนเนอร์หยุดทำงาน',
+    'สุขภาพของดิสก์แย่ลง',
+    'มีเวอร์ชันใหม่',
+    'การสำรองข้อมูลล้มเหลว',
+  ]),
   sv: mk(
-    'Öppna WolfCore Dev för detaljer.',
-    'Öppna WolfCore Dev för att granska.',
-    'Öppna WolfCore Dev för att uppdatera.',
+    'Detaljerna finns i motsvarande avsnitt.',
+    'Granska det i motsvarande avsnitt.',
+    'Du kan uppdatera i motsvarande avsnitt.',
     [
       'En tjänst har stoppats',
       'Porten är upptagen',
@@ -99,9 +94,9 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
     ],
   ),
   cs: mk(
-    'Podrobnosti zobrazíte v aplikaci WolfCore Dev.',
-    'Zkontrolujte to v aplikaci WolfCore Dev.',
-    'Aktualizujte v aplikaci WolfCore Dev.',
+    'Podrobnosti najdete v příslušné sekci.',
+    'Zkontrolujte to v příslušné sekci.',
+    'Aktualizovat můžete v příslušné sekci.',
     [
       'Služba se zastavila',
       'Port je obsazený',
@@ -118,9 +113,9 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
     ],
   ),
   ro: mk(
-    'Deschideți WolfCore Dev pentru detalii.',
-    'Deschideți WolfCore Dev pentru a verifica.',
-    'Deschideți WolfCore Dev pentru a actualiza.',
+    'Detaliile se află în secțiunea corespunzătoare.',
+    'Verificați în secțiunea corespunzătoare.',
+    'Puteți actualiza din secțiunea corespunzătoare.',
     [
       'Un serviciu s-a oprit',
       'Portul este ocupat',
@@ -137,9 +132,9 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
     ],
   ),
   el: mk(
-    'Ανοίξτε το WolfCore Dev για λεπτομέρειες.',
-    'Ανοίξτε το WolfCore Dev για έλεγχο.',
-    'Ανοίξτε το WolfCore Dev για ενημέρωση.',
+    'Οι λεπτομέρειες βρίσκονται στην αντίστοιχη ενότητα.',
+    'Ελέγξτε το στην αντίστοιχη ενότητα.',
+    'Μπορείτε να ενημερώσετε από την αντίστοιχη ενότητα.',
     [
       'Μια υπηρεσία σταμάτησε',
       'Η θύρα χρησιμοποιείται',

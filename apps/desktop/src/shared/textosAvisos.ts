@@ -51,7 +51,7 @@ const ES: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Un servicio se detuvo con un error',
-      cuerpo: `${limpio(d['nombre'], 'Un servicio')} dejó de funcionar. Abra WolfCore Dev para ver el detalle.`,
+      cuerpo: `${limpio(d['nombre'], 'Un servicio')} dejó de funcionar. Abra Servicios para ver el detalle.`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: 'Iniciar todo no pudo encender todo',
@@ -211,48 +211,51 @@ const ES: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: 'Un servicio se detuvo',
-      cuerpo: 'Abra WolfCore Dev para ver el detalle.',
+      cuerpo: 'Abra Servicios para ver el detalle.',
     },
     'puerto-ocupado': {
       titulo: 'Puerto ocupado',
-      cuerpo: 'Abra WolfCore Dev para ver el detalle.',
+      cuerpo: 'Abra Servicios para ver el detalle.',
     },
     'certificado-por-vencer': {
       titulo: 'Un certificado vence pronto',
-      cuerpo: 'Abra WolfCore Dev para ver el detalle.',
+      cuerpo: 'Encontrará el detalle en la sección correspondiente.',
     },
-    'tunel-caido': { titulo: 'Un túnel se cayó', cuerpo: 'Abra WolfCore Dev para ver el detalle.' },
+    'tunel-caido': {
+      titulo: 'Un túnel se cayó',
+      cuerpo: 'Encontrará el detalle en la sección correspondiente.',
+    },
     'proceso-error': {
       titulo: 'Un proceso terminó con un error',
-      cuerpo: 'Abra WolfCore Dev para ver el detalle.',
+      cuerpo: 'Encontrará el detalle en la sección correspondiente.',
     },
     'proceso-terminado': {
       titulo: 'Un proceso terminó',
-      cuerpo: 'Abra WolfCore Dev para ver el detalle.',
+      cuerpo: 'Encontrará el detalle en la sección correspondiente.',
     },
     'receta-terminada': {
       titulo: 'Una receta terminó',
-      cuerpo: 'Abra WolfCore Dev para ver el detalle.',
+      cuerpo: 'Encontrará el detalle en la sección correspondiente.',
     },
     doctor: {
       titulo: 'El Doctor encontró problemas',
-      cuerpo: 'Abra WolfCore Dev para revisarlos.',
+      cuerpo: 'Abra el Doctor para ver cómo corregirlos.',
     },
     'contenedor-detenido': {
       titulo: 'Un contenedor se detuvo',
-      cuerpo: 'Abra WolfCore Dev para ver el detalle.',
+      cuerpo: 'Encontrará el detalle en la sección correspondiente.',
     },
     'salud-disco': {
       titulo: 'La salud de un disco empeoró',
-      cuerpo: 'Abra WolfCore Dev para revisarla.',
+      cuerpo: 'Revise la salud de los discos y haga un respaldo.',
     },
     'copia-seguridad': {
       titulo: 'Una copia de seguridad falló',
-      cuerpo: 'Abra WolfCore Dev para ver el detalle.',
+      cuerpo: 'Abra Ajustes › Copias de seguridad para ver el motivo y volver a intentarlo.',
     },
     'version-nueva': {
       titulo: 'Hay una versión nueva',
-      cuerpo: 'Abra WolfCore Dev para actualizar.',
+      cuerpo: 'Puede actualizar desde la sección correspondiente.',
     },
   },
 };
@@ -270,7 +273,7 @@ const EN: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'A service stopped with an error',
-      cuerpo: `${limpio(d['nombre'], 'A service')} stopped working. Open WolfCore Dev for details.`,
+      cuerpo: `${limpio(d['nombre'], 'A service')} stopped working. Open Services for details.`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: 'Start all could not start everything',
@@ -426,41 +429,47 @@ const EN: Diccionario = {
     }),
   },
   porTipo: {
-    'servicio-caido': { titulo: 'A service stopped', cuerpo: 'Open WolfCore Dev for details.' },
-    'puerto-ocupado': { titulo: 'Port in use', cuerpo: 'Open WolfCore Dev for details.' },
+    'servicio-caido': { titulo: 'A service stopped', cuerpo: 'Open Services for details.' },
+    'puerto-ocupado': { titulo: 'Port in use', cuerpo: 'Open Services for details.' },
     'certificado-por-vencer': {
       titulo: 'A certificate expires soon',
-      cuerpo: 'Open WolfCore Dev for details.',
+      cuerpo: 'You will find the details in the matching section.',
     },
-    'tunel-caido': { titulo: 'A tunnel went down', cuerpo: 'Open WolfCore Dev for details.' },
+    'tunel-caido': {
+      titulo: 'A tunnel went down',
+      cuerpo: 'You will find the details in the matching section.',
+    },
     'proceso-error': {
       titulo: 'A process ended with an error',
-      cuerpo: 'Open WolfCore Dev for details.',
+      cuerpo: 'You will find the details in the matching section.',
     },
     'proceso-terminado': {
       titulo: 'A process finished',
-      cuerpo: 'Open WolfCore Dev for details.',
+      cuerpo: 'You will find the details in the matching section.',
     },
     'receta-terminada': {
       titulo: 'A recipe finished',
-      cuerpo: 'Open WolfCore Dev for details.',
+      cuerpo: 'You will find the details in the matching section.',
     },
-    doctor: { titulo: 'The Doctor found problems', cuerpo: 'Open WolfCore Dev to review them.' },
+    doctor: {
+      titulo: 'The Doctor found problems',
+      cuerpo: 'Open the Doctor to see how to fix them.',
+    },
     'contenedor-detenido': {
       titulo: 'A container stopped',
-      cuerpo: 'Open WolfCore Dev for details.',
+      cuerpo: 'You will find the details in the matching section.',
     },
     'salud-disco': {
       titulo: 'The health of a disk got worse',
-      cuerpo: 'Open WolfCore Dev to review it.',
+      cuerpo: 'Review the disk health and make a backup.',
     },
     'copia-seguridad': {
       titulo: 'A backup failed',
-      cuerpo: 'Open WolfCore Dev for details.',
+      cuerpo: 'Open Settings › Backups to see why and try again.',
     },
     'version-nueva': {
       titulo: 'A new version is available',
-      cuerpo: 'Open WolfCore Dev to update.',
+      cuerpo: 'You can update from the matching section.',
     },
   },
 };
@@ -483,7 +492,7 @@ const PT: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Um serviço parou com um erro',
-      cuerpo: `${limpio(d['nombre'], 'Um serviço')} parou de funcionar. Abra o WolfCore Dev para ver os detalhes.`,
+      cuerpo: `${limpio(d['nombre'], 'Um serviço')} parou de funcionar. Abra Serviços para ver os detalhes.`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: 'Iniciar tudo não conseguiu ligar tudo',
@@ -643,51 +652,51 @@ const PT: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: 'Um serviço parou',
-      cuerpo: 'Abra o WolfCore Dev para ver os detalhes.',
+      cuerpo: 'Abra Serviços para ver os detalhes.',
     },
     'puerto-ocupado': {
       titulo: 'Porta ocupada',
-      cuerpo: 'Abra o WolfCore Dev para ver os detalhes.',
+      cuerpo: 'Abra Serviços para ver os detalhes.',
     },
     'certificado-por-vencer': {
       titulo: 'Um certificado vence em breve',
-      cuerpo: 'Abra o WolfCore Dev para ver os detalhes.',
+      cuerpo: 'Os detalhes estão na seção correspondente.',
     },
     'tunel-caido': {
       titulo: 'Um túnel caiu',
-      cuerpo: 'Abra o WolfCore Dev para ver os detalhes.',
+      cuerpo: 'Os detalhes estão na seção correspondente.',
     },
     'proceso-error': {
       titulo: 'Um processo terminou com um erro',
-      cuerpo: 'Abra o WolfCore Dev para ver os detalhes.',
+      cuerpo: 'Os detalhes estão na seção correspondente.',
     },
     'proceso-terminado': {
       titulo: 'Um processo terminou',
-      cuerpo: 'Abra o WolfCore Dev para ver os detalhes.',
+      cuerpo: 'Os detalhes estão na seção correspondente.',
     },
     'receta-terminada': {
       titulo: 'Uma receita terminou',
-      cuerpo: 'Abra o WolfCore Dev para ver os detalhes.',
+      cuerpo: 'Os detalhes estão na seção correspondente.',
     },
     doctor: {
       titulo: 'O Doctor encontrou problemas',
-      cuerpo: 'Abra o WolfCore Dev para revisá-los.',
+      cuerpo: 'Abra o Doctor para ver como corrigi-los.',
     },
     'contenedor-detenido': {
       titulo: 'Um contêiner parou',
-      cuerpo: 'Abra o WolfCore Dev para ver os detalhes.',
+      cuerpo: 'Os detalhes estão na seção correspondente.',
     },
     'salud-disco': {
       titulo: 'A saúde de um disco piorou',
-      cuerpo: 'Abra o WolfCore Dev para conferir.',
+      cuerpo: 'Confira a saúde dos discos e faça um backup.',
     },
     'copia-seguridad': {
       titulo: 'Uma cópia de segurança falhou',
-      cuerpo: 'Abra o WolfCore Dev para ver o detalhe.',
+      cuerpo: 'Abra Ajustes › Cópias de segurança para ver o motivo e tentar de novo.',
     },
     'version-nueva': {
       titulo: 'Há uma nova versão',
-      cuerpo: 'Abra o WolfCore Dev para atualizar.',
+      cuerpo: 'Pode atualizar na seção correspondente.',
     },
   },
 };
@@ -710,7 +719,7 @@ const FR: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Un service s’est arrêté sur une erreur',
-      cuerpo: `${limpio(d['nombre'], 'Un service')} a cessé de fonctionner. Ouvrez WolfCore Dev pour voir le détail.`,
+      cuerpo: `${limpio(d['nombre'], 'Un service')} a cessé de fonctionner. Ouvrez Services pour voir le détail.`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: 'Tout démarrer n’a pas pu tout allumer',
@@ -871,51 +880,51 @@ const FR: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: 'Un service s’est arrêté',
-      cuerpo: 'Ouvrez WolfCore Dev pour voir le détail.',
+      cuerpo: 'Ouvrez Services pour voir le détail.',
     },
     'puerto-ocupado': {
       titulo: 'Port occupé',
-      cuerpo: 'Ouvrez WolfCore Dev pour voir le détail.',
+      cuerpo: 'Ouvrez Services pour voir le détail.',
     },
     'certificado-por-vencer': {
       titulo: 'Un certificat expire bientôt',
-      cuerpo: 'Ouvrez WolfCore Dev pour voir le détail.',
+      cuerpo: 'Le détail se trouve dans la section correspondante.',
     },
     'tunel-caido': {
       titulo: 'Un tunnel est tombé',
-      cuerpo: 'Ouvrez WolfCore Dev pour voir le détail.',
+      cuerpo: 'Le détail se trouve dans la section correspondante.',
     },
     'proceso-error': {
       titulo: 'Un processus s’est terminé sur une erreur',
-      cuerpo: 'Ouvrez WolfCore Dev pour voir le détail.',
+      cuerpo: 'Le détail se trouve dans la section correspondante.',
     },
     'proceso-terminado': {
       titulo: 'Un processus s’est terminé',
-      cuerpo: 'Ouvrez WolfCore Dev pour voir le détail.',
+      cuerpo: 'Le détail se trouve dans la section correspondante.',
     },
     'receta-terminada': {
       titulo: 'Une recette est terminée',
-      cuerpo: 'Ouvrez WolfCore Dev pour voir le détail.',
+      cuerpo: 'Le détail se trouve dans la section correspondante.',
     },
     doctor: {
       titulo: 'Le Doctor a trouvé des problèmes',
-      cuerpo: 'Ouvrez WolfCore Dev pour les examiner.',
+      cuerpo: 'Ouvrez le Doctor pour voir comment les corriger.',
     },
     'contenedor-detenido': {
       titulo: 'Un conteneur s’est arrêté',
-      cuerpo: 'Ouvrez WolfCore Dev pour voir le détail.',
+      cuerpo: 'Le détail se trouve dans la section correspondante.',
     },
     'salud-disco': {
       titulo: 'La santé d’un disque s’est dégradée',
-      cuerpo: 'Ouvrez WolfCore Dev pour la consulter.',
+      cuerpo: 'Consultez la santé des disques et faites une sauvegarde.',
     },
     'copia-seguridad': {
       titulo: 'Une sauvegarde a échoué',
-      cuerpo: 'Ouvrez WolfCore Dev pour voir le détail.',
+      cuerpo: 'Ouvrez Réglages › Sauvegardes pour voir la cause et réessayer.',
     },
     'version-nueva': {
       titulo: 'Une nouvelle version est disponible',
-      cuerpo: 'Ouvrez WolfCore Dev pour mettre à jour.',
+      cuerpo: 'Vous pouvez mettre à jour depuis la section correspondante.',
     },
   },
 };
@@ -939,7 +948,7 @@ const DE: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Ein Dienst wurde mit einem Fehler beendet',
-      cuerpo: `${limpio(d['nombre'], 'Ein Dienst')} funktioniert nicht mehr. Öffnen Sie WolfCore Dev für Details.`,
+      cuerpo: `${limpio(d['nombre'], 'Ein Dienst')} funktioniert nicht mehr. Öffnen Sie Dienste für Details.`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: 'Alle starten konnte nicht alles starten',
@@ -1099,51 +1108,52 @@ const DE: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: 'Ein Dienst wurde gestoppt',
-      cuerpo: 'Öffnen Sie WolfCore Dev für Details.',
+      cuerpo: 'Öffnen Sie Dienste für Details.',
     },
     'puerto-ocupado': {
       titulo: 'Port belegt',
-      cuerpo: 'Öffnen Sie WolfCore Dev für Details.',
+      cuerpo: 'Öffnen Sie Dienste für Details.',
     },
     'certificado-por-vencer': {
       titulo: 'Ein Zertifikat läuft bald ab',
-      cuerpo: 'Öffnen Sie WolfCore Dev für Details.',
+      cuerpo: 'Details finden Sie im entsprechenden Bereich.',
     },
     'tunel-caido': {
       titulo: 'Ein Tunnel wurde unterbrochen',
-      cuerpo: 'Öffnen Sie WolfCore Dev für Details.',
+      cuerpo: 'Details finden Sie im entsprechenden Bereich.',
     },
     'proceso-error': {
       titulo: 'Ein Prozess endete mit einem Fehler',
-      cuerpo: 'Öffnen Sie WolfCore Dev für Details.',
+      cuerpo: 'Details finden Sie im entsprechenden Bereich.',
     },
     'proceso-terminado': {
       titulo: 'Ein Prozess wurde beendet',
-      cuerpo: 'Öffnen Sie WolfCore Dev für Details.',
+      cuerpo: 'Details finden Sie im entsprechenden Bereich.',
     },
     'receta-terminada': {
       titulo: 'Ein Rezept wurde abgeschlossen',
-      cuerpo: 'Öffnen Sie WolfCore Dev für Details.',
+      cuerpo: 'Details finden Sie im entsprechenden Bereich.',
     },
     doctor: {
       titulo: 'Doctor hat Probleme gefunden',
-      cuerpo: 'Öffnen Sie WolfCore Dev zur Prüfung.',
+      cuerpo: 'Öffnen Sie Doctor, um sie zu beheben.',
     },
     'contenedor-detenido': {
       titulo: 'Ein Container wurde gestoppt',
-      cuerpo: 'Öffnen Sie WolfCore Dev für Details.',
+      cuerpo: 'Details finden Sie im entsprechenden Bereich.',
     },
     'salud-disco': {
       titulo: 'Der Zustand eines Laufwerks hat sich verschlechtert',
-      cuerpo: 'Öffnen Sie WolfCore Dev, um ihn zu prüfen.',
+      cuerpo: 'Prüfen Sie den Zustand der Laufwerke und erstellen Sie eine Sicherung.',
     },
     'copia-seguridad': {
       titulo: 'Eine Datensicherung ist fehlgeschlagen',
-      cuerpo: 'Öffnen Sie WolfCore Dev für Details.',
+      cuerpo:
+        'Öffnen Sie Einstellungen › Datensicherungen, um den Grund zu sehen und es erneut zu versuchen.',
     },
     'version-nueva': {
       titulo: 'Eine neue Version ist verfügbar',
-      cuerpo: 'Öffnen Sie WolfCore Dev zum Aktualisieren.',
+      cuerpo: 'Sie können im entsprechenden Bereich aktualisieren.',
     },
   },
 };
@@ -1164,7 +1174,7 @@ const IT: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Un servizio si è fermato con un errore',
-      cuerpo: `${limpio(d['nombre'], 'Un servizio')} ha smesso di funzionare. Apra WolfCore Dev per i dettagli.`,
+      cuerpo: `${limpio(d['nombre'], 'Un servizio')} ha smesso di funzionare. Apra Servizi per i dettagli.`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: 'Avvia tutto non ha potuto avviare tutto',
@@ -1324,51 +1334,51 @@ const IT: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: 'Un servizio si è fermato',
-      cuerpo: 'Apra WolfCore Dev per i dettagli.',
+      cuerpo: 'Apra Servizi per i dettagli.',
     },
     'puerto-ocupado': {
       titulo: 'Porta occupata',
-      cuerpo: 'Apra WolfCore Dev per i dettagli.',
+      cuerpo: 'Apra Servizi per i dettagli.',
     },
     'certificado-por-vencer': {
       titulo: 'Un certificato scade presto',
-      cuerpo: 'Apra WolfCore Dev per i dettagli.',
+      cuerpo: 'Trova i dettagli nella sezione corrispondente.',
     },
     'tunel-caido': {
       titulo: 'Un tunnel è caduto',
-      cuerpo: 'Apra WolfCore Dev per i dettagli.',
+      cuerpo: 'Trova i dettagli nella sezione corrispondente.',
     },
     'proceso-error': {
       titulo: 'Un processo è terminato con un errore',
-      cuerpo: 'Apra WolfCore Dev per i dettagli.',
+      cuerpo: 'Trova i dettagli nella sezione corrispondente.',
     },
     'proceso-terminado': {
       titulo: 'Un processo è terminato',
-      cuerpo: 'Apra WolfCore Dev per i dettagli.',
+      cuerpo: 'Trova i dettagli nella sezione corrispondente.',
     },
     'receta-terminada': {
       titulo: 'Una ricetta è terminata',
-      cuerpo: 'Apra WolfCore Dev per i dettagli.',
+      cuerpo: 'Trova i dettagli nella sezione corrispondente.',
     },
     doctor: {
       titulo: 'Doctor ha rilevato problemi',
-      cuerpo: 'Apra WolfCore Dev per esaminarli.',
+      cuerpo: 'Apra Doctor per vedere come risolverli.',
     },
     'contenedor-detenido': {
       titulo: 'Un container si è fermato',
-      cuerpo: 'Apra WolfCore Dev per i dettagli.',
+      cuerpo: 'Trova i dettagli nella sezione corrispondente.',
     },
     'salud-disco': {
       titulo: 'La salute di un disco è peggiorata',
-      cuerpo: 'Apra WolfCore Dev per controllarla.',
+      cuerpo: 'Controlli lo stato dei dischi e faccia una copia di sicurezza.',
     },
     'copia-seguridad': {
       titulo: 'Un backup non è riuscito',
-      cuerpo: 'Apri WolfCore Dev per i dettagli.',
+      cuerpo: 'Apri Impostazioni › Backup per vedere il motivo e riprovare.',
     },
     'version-nueva': {
       titulo: 'Nuova versione disponibile',
-      cuerpo: 'Apra WolfCore Dev per aggiornare.',
+      cuerpo: 'Può aggiornare dalla sezione corrispondente.',
     },
   },
 };
@@ -1388,7 +1398,7 @@ const RU: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Служба остановилась с ошибкой',
-      cuerpo: `${limpio(d['nombre'], 'Служба')} перестала работать. Откройте WolfCore Dev для подробностей.`,
+      cuerpo: `${limpio(d['nombre'], 'Служба')} перестала работать. Откройте Службы для подробностей.`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: 'Команда «Запустить всё» не смогла запустить всё',
@@ -1546,51 +1556,51 @@ const RU: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: 'Служба остановлена',
-      cuerpo: 'Откройте WolfCore Dev для подробностей.',
+      cuerpo: 'Откройте Службы для подробностей.',
     },
     'puerto-ocupado': {
       titulo: 'Порт занят',
-      cuerpo: 'Откройте WolfCore Dev для подробностей.',
+      cuerpo: 'Откройте Службы для подробностей.',
     },
     'certificado-por-vencer': {
       titulo: 'Сертификат скоро истечёт',
-      cuerpo: 'Откройте WolfCore Dev для подробностей.',
+      cuerpo: 'Подробности — в соответствующем разделе.',
     },
     'tunel-caido': {
       titulo: 'Туннель оборвался',
-      cuerpo: 'Откройте WolfCore Dev для подробностей.',
+      cuerpo: 'Подробности — в соответствующем разделе.',
     },
     'proceso-error': {
       titulo: 'Процесс завершился с ошибкой',
-      cuerpo: 'Откройте WolfCore Dev для подробностей.',
+      cuerpo: 'Подробности — в соответствующем разделе.',
     },
     'proceso-terminado': {
       titulo: 'Процесс завершён',
-      cuerpo: 'Откройте WolfCore Dev для подробностей.',
+      cuerpo: 'Подробности — в соответствующем разделе.',
     },
     'receta-terminada': {
       titulo: 'Рецепт завершён',
-      cuerpo: 'Откройте WolfCore Dev для подробностей.',
+      cuerpo: 'Подробности — в соответствующем разделе.',
     },
     doctor: {
       titulo: 'Doctor обнаружил проблемы',
-      cuerpo: 'Откройте WolfCore Dev для проверки.',
+      cuerpo: 'Откройте Doctor, чтобы узнать, как их исправить.',
     },
     'contenedor-detenido': {
       titulo: 'Контейнер остановлен',
-      cuerpo: 'Откройте WolfCore Dev для подробностей.',
+      cuerpo: 'Подробности — в соответствующем разделе.',
     },
     'salud-disco': {
       titulo: 'Состояние диска ухудшилось',
-      cuerpo: 'Откройте WolfCore Dev, чтобы проверить.',
+      cuerpo: 'Проверьте состояние дисков и сделайте резервную копию.',
     },
     'copia-seguridad': {
       titulo: 'Резервная копия не создана',
-      cuerpo: 'Откройте WolfCore Dev, чтобы увидеть подробности.',
+      cuerpo: 'Откройте «Настройки › Резервные копии», чтобы увидеть причину и повторить.',
     },
     'version-nueva': {
       titulo: 'Доступна новая версия',
-      cuerpo: 'Откройте WolfCore Dev для обновления.',
+      cuerpo: 'Обновить можно в соответствующем разделе.',
     },
   },
 };
@@ -1607,7 +1617,7 @@ const ZH: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: '某项服务因错误停止',
-      cuerpo: `${limpio(d['nombre'], '某项服务')} 已停止运行。请打开 WolfCore Dev 查看详情。`,
+      cuerpo: `${limpio(d['nombre'], '某项服务')} 已停止运行。请打开“服务”查看详情。`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: '全部启动未能启动所有服务',
@@ -1762,51 +1772,51 @@ const ZH: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: '某项服务已停止',
-      cuerpo: '请打开 WolfCore Dev 查看详情。',
+      cuerpo: '请打开“服务”查看详情。',
     },
     'puerto-ocupado': {
       titulo: '端口被占用',
-      cuerpo: '请打开 WolfCore Dev 查看详情。',
+      cuerpo: '请打开“服务”查看详情。',
     },
     'certificado-por-vencer': {
       titulo: '证书即将过期',
-      cuerpo: '请打开 WolfCore Dev 查看详情。',
+      cuerpo: '详情请见对应的部分。',
     },
     'tunel-caido': {
       titulo: '隧道已断开',
-      cuerpo: '请打开 WolfCore Dev 查看详情。',
+      cuerpo: '详情请见对应的部分。',
     },
     'proceso-error': {
       titulo: '进程因错误结束',
-      cuerpo: '请打开 WolfCore Dev 查看详情。',
+      cuerpo: '详情请见对应的部分。',
     },
     'proceso-terminado': {
       titulo: '进程已结束',
-      cuerpo: '请打开 WolfCore Dev 查看详情。',
+      cuerpo: '详情请见对应的部分。',
     },
     'receta-terminada': {
       titulo: '安装方案已完成',
-      cuerpo: '请打开 WolfCore Dev 查看详情。',
+      cuerpo: '详情请见对应的部分。',
     },
     doctor: {
       titulo: 'Doctor 发现了问题',
-      cuerpo: '请打开 WolfCore Dev 进行检查。',
+      cuerpo: '请打开 Doctor 查看修复方式。',
     },
     'contenedor-detenido': {
       titulo: '容器已停止',
-      cuerpo: '请打开 WolfCore Dev 查看详情。',
+      cuerpo: '详情请见对应的部分。',
     },
     'salud-disco': {
       titulo: '有磁盘的健康状况变差',
-      cuerpo: '请打开 WolfCore Dev 查看。',
+      cuerpo: '请查看磁盘健康状况并进行备份。',
     },
     'copia-seguridad': {
       titulo: '备份失败',
-      cuerpo: '打开 WolfCore Dev 查看详情。',
+      cuerpo: '请打开“设置 › 备份”查看原因并重试。',
     },
     'version-nueva': {
       titulo: '有新版本可用',
-      cuerpo: '请打开 WolfCore Dev 进行更新。',
+      cuerpo: '可在对应的部分进行更新。',
     },
   },
 };
@@ -1826,7 +1836,7 @@ const JA: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'サービスがエラーで停止しました',
-      cuerpo: `${limpio(d['nombre'], 'サービス')} が停止しました。詳細は WolfCore Dev を開いて確認してください。`,
+      cuerpo: `${limpio(d['nombre'], 'サービス')} が停止しました。詳細は「サービス」を確認してください。`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: '「すべて起動」で一部起動できませんでした',
@@ -1984,51 +1994,51 @@ const JA: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: 'サービスが停止しました',
-      cuerpo: '詳細は WolfCore Dev を開いて確認してください。',
+      cuerpo: '詳細は「サービス」を確認してください。',
     },
     'puerto-ocupado': {
       titulo: 'ポートが使用中です',
-      cuerpo: '詳細は WolfCore Dev を開いて確認してください。',
+      cuerpo: '詳細は「サービス」を確認してください。',
     },
     'certificado-por-vencer': {
       titulo: '証明書の有効期限が近づいています',
-      cuerpo: '詳細は WolfCore Dev を開いて確認してください。',
+      cuerpo: '詳細は該当するセクションで確認できます。',
     },
     'tunel-caido': {
       titulo: 'トンネルが切断されました',
-      cuerpo: '詳細は WolfCore Dev を開いて確認してください。',
+      cuerpo: '詳細は該当するセクションで確認できます。',
     },
     'proceso-error': {
       titulo: 'プロセスがエラーで終了しました',
-      cuerpo: '詳細は WolfCore Dev を開いて確認してください。',
+      cuerpo: '詳細は該当するセクションで確認できます。',
     },
     'proceso-terminado': {
       titulo: 'プロセスが終了しました',
-      cuerpo: '詳細は WolfCore Dev を開いて確認してください。',
+      cuerpo: '詳細は該当するセクションで確認できます。',
     },
     'receta-terminada': {
       titulo: 'レシピが完了しました',
-      cuerpo: '詳細は WolfCore Dev を開いて確認してください。',
+      cuerpo: '詳細は該当するセクションで確認できます。',
     },
     doctor: {
       titulo: 'Doctor が問題を検出しました',
-      cuerpo: 'WolfCore Dev を開いて確認してください。',
+      cuerpo: 'Doctor を開いて修復方法を確認してください。',
     },
     'contenedor-detenido': {
       titulo: 'コンテナが停止しました',
-      cuerpo: '詳細は WolfCore Dev を開いて確認してください。',
+      cuerpo: '詳細は該当するセクションで確認できます。',
     },
     'salud-disco': {
       titulo: 'ディスクの健全性が悪化しました',
-      cuerpo: 'WolfCore Dev を開いて確認してください。',
+      cuerpo: 'ディスクの健全性を確認してバックアップを取ってください。',
     },
     'copia-seguridad': {
       titulo: 'バックアップに失敗しました',
-      cuerpo: 'WolfCore Dev を開いて詳細を確認してください。',
+      cuerpo: '「設定 › バックアップ」を開いて原因を確認し、もう一度お試しください。',
     },
     'version-nueva': {
       titulo: '新しいバージョンがあります',
-      cuerpo: 'WolfCore Dev を開いて更新してください。',
+      cuerpo: '該当するセクションから更新できます。',
     },
   },
 };
@@ -2046,7 +2056,7 @@ const KO: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: '서비스가 오류로 중지되었습니다',
-      cuerpo: `${limpio(d['nombre'], '서비스')}의 작동이 중지되었습니다. 자세한 내용을 보려면 WolfCore Dev를 여십시오.`,
+      cuerpo: `${limpio(d['nombre'], '서비스')}의 작동이 중지되었습니다. 자세한 내용을 보려면 서비스를 여십시오.`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: '모두 시작에서 일부 서비스를 시작하지 못했습니다',
@@ -2204,51 +2214,51 @@ const KO: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: '서비스가 중지되었습니다',
-      cuerpo: '자세한 내용을 보려면 WolfCore Dev를 여십시오.',
+      cuerpo: '자세한 내용을 보려면 서비스를 여십시오.',
     },
     'puerto-ocupado': {
       titulo: '포트가 사용 중입니다',
-      cuerpo: '자세한 내용을 보려면 WolfCore Dev를 여십시오.',
+      cuerpo: '자세한 내용을 보려면 서비스를 여십시오.',
     },
     'certificado-por-vencer': {
       titulo: '인증서의 만료가 임박했습니다',
-      cuerpo: '자세한 내용을 보려면 WolfCore Dev를 여십시오.',
+      cuerpo: '자세한 내용은 해당 섹션에서 확인할 수 있습니다.',
     },
     'tunel-caido': {
       titulo: '터널 연결이 끊어졌습니다',
-      cuerpo: '자세한 내용을 보려면 WolfCore Dev를 여십시오.',
+      cuerpo: '자세한 내용은 해당 섹션에서 확인할 수 있습니다.',
     },
     'proceso-error': {
       titulo: '프로세스가 오류로 종료되었습니다',
-      cuerpo: '자세한 내용을 보려면 WolfCore Dev를 여십시오.',
+      cuerpo: '자세한 내용은 해당 섹션에서 확인할 수 있습니다.',
     },
     'proceso-terminado': {
       titulo: '프로세스가 종료되었습니다',
-      cuerpo: '자세한 내용을 보려면 WolfCore Dev를 여십시오.',
+      cuerpo: '자세한 내용은 해당 섹션에서 확인할 수 있습니다.',
     },
     'receta-terminada': {
       titulo: '레시피가 완료되었습니다',
-      cuerpo: '자세한 내용을 보려면 WolfCore Dev를 여십시오.',
+      cuerpo: '자세한 내용은 해당 섹션에서 확인할 수 있습니다.',
     },
     doctor: {
       titulo: 'Doctor가 문제를 발견했습니다',
-      cuerpo: '확인하려면 WolfCore Dev를 여십시오.',
+      cuerpo: '해결 방법을 보려면 Doctor를 여십시오.',
     },
     'contenedor-detenido': {
       titulo: '컨테이너가 중지되었습니다',
-      cuerpo: '자세한 내용을 보려면 WolfCore Dev를 여십시오.',
+      cuerpo: '자세한 내용은 해당 섹션에서 확인할 수 있습니다.',
     },
     'salud-disco': {
       titulo: '디스크 상태가 나빠졌습니다',
-      cuerpo: 'WolfCore Dev를 열어 확인하십시오.',
+      cuerpo: '디스크 상태를 확인하고 백업하십시오.',
     },
     'copia-seguridad': {
       titulo: '백업에 실패했습니다',
-      cuerpo: 'WolfCore Dev를 열어 자세한 내용을 확인하세요.',
+      cuerpo: '설정 › 백업을 열어 원인을 확인하고 다시 시도하세요.',
     },
     'version-nueva': {
       titulo: '새 버전이 있습니다',
-      cuerpo: '업데이트하려면 WolfCore Dev를 여십시오.',
+      cuerpo: '해당 섹션에서 업데이트할 수 있습니다.',
     },
   },
 };
@@ -2265,7 +2275,7 @@ const HI: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'एक सेवा त्रुटि के साथ बंद हो गई',
-      cuerpo: `${limpio(d['nombre'], 'एक सेवा')} ने काम करना बंद कर दिया है। विवरण देखने के लिए WolfCore Dev खोलें।`,
+      cuerpo: `${limpio(d['nombre'], 'एक सेवा')} ने काम करना बंद कर दिया है। विवरण देखने के लिए सेवाएँ खोलें।`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: 'सभी शुरू करें सभी सेवाओं को चालू नहीं कर सका',
@@ -2423,51 +2433,51 @@ const HI: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: 'एक सेवा बंद हो गई',
-      cuerpo: 'विवरण देखने के लिए WolfCore Dev खोलें।',
+      cuerpo: 'विवरण देखने के लिए सेवाएँ खोलें।',
     },
     'puerto-ocupado': {
       titulo: 'पोर्ट व्यस्त है',
-      cuerpo: 'विवरण देखने के लिए WolfCore Dev खोलें।',
+      cuerpo: 'विवरण देखने के लिए सेवाएँ खोलें।',
     },
     'certificado-por-vencer': {
       titulo: 'एक प्रमाणपत्र जल्द समाप्त होने वाला है',
-      cuerpo: 'विवरण देखने के लिए WolfCore Dev खोलें।',
+      cuerpo: 'विवरण संबंधित अनुभाग में मिलेगा।',
     },
     'tunel-caido': {
       titulo: 'एक टनल बंद हो गई',
-      cuerpo: 'विवरण देखने के लिए WolfCore Dev खोलें।',
+      cuerpo: 'विवरण संबंधित अनुभाग में मिलेगा।',
     },
     'proceso-error': {
       titulo: 'एक प्रक्रिया त्रुटि के साथ समाप्त हो गई',
-      cuerpo: 'विवरण देखने के लिए WolfCore Dev खोलें।',
+      cuerpo: 'विवरण संबंधित अनुभाग में मिलेगा।',
     },
     'proceso-terminado': {
       titulo: 'एक प्रक्रिया समाप्त हो गई',
-      cuerpo: 'विवरण देखने के लिए WolfCore Dev खोलें।',
+      cuerpo: 'विवरण संबंधित अनुभाग में मिलेगा।',
     },
     'receta-terminada': {
       titulo: 'एक रेसिपी समाप्त हो गई',
-      cuerpo: 'विवरण देखने के लिए WolfCore Dev खोलें।',
+      cuerpo: 'विवरण संबंधित अनुभाग में मिलेगा।',
     },
     doctor: {
       titulo: 'Doctor को समस्याएँ मिलीं',
-      cuerpo: 'उनकी जांच करने के लिए WolfCore Dev खोलें।',
+      cuerpo: 'इन्हें ठीक करने का तरीका देखने के लिए Doctor खोलें।',
     },
     'contenedor-detenido': {
       titulo: 'एक कंटेनर बंद हो गया',
-      cuerpo: 'विवरण देखने के लिए WolfCore Dev खोलें।',
+      cuerpo: 'विवरण संबंधित अनुभाग में मिलेगा।',
     },
     'salud-disco': {
       titulo: 'एक डिस्क की सेहत बिगड़ गई',
-      cuerpo: 'जाँचने के लिए WolfCore Dev खोलें।',
+      cuerpo: 'डिस्क की सेहत देखें और बैकअप लें।',
     },
     'copia-seguridad': {
       titulo: 'एक बैकअप विफल रहा',
-      cuerpo: 'विवरण देखने के लिए WolfCore Dev खोलें।',
+      cuerpo: 'कारण देखने और फिर से कोशिश करने के लिए सेटिंग्स › बैकअप खोलें।',
     },
     'version-nueva': {
       titulo: 'एक नया संस्करण उपलब्ध है',
-      cuerpo: 'अपडेट करने के लिए WolfCore Dev खोलें।',
+      cuerpo: 'आप संबंधित अनुभाग से अपडेट कर सकते हैं।',
     },
   },
 };
@@ -2488,7 +2498,7 @@ const TR: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Bir hizmet hatayla durdu',
-      cuerpo: `${limpio(d['nombre'], 'Bir hizmet')} çalışmayı durdurdu. Ayrıntılar için WolfCore Dev uygulamasını açın.`,
+      cuerpo: `${limpio(d['nombre'], 'Bir hizmet')} çalışmayı durdurdu. Ayrıntılar için Hizmetler bölümünü açın.`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: 'Tümünü başlat her şeyi başlatamadı',
@@ -2646,51 +2656,51 @@ const TR: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: 'Bir hizmet durdu',
-      cuerpo: 'Ayrıntılar için WolfCore Dev uygulamasını açın.',
+      cuerpo: 'Ayrıntılar için Hizmetler bölümünü açın.',
     },
     'puerto-ocupado': {
       titulo: 'Bağlantı noktası kullanımda',
-      cuerpo: 'Ayrıntılar için WolfCore Dev uygulamasını açın.',
+      cuerpo: 'Ayrıntılar için Hizmetler bölümünü açın.',
     },
     'certificado-por-vencer': {
       titulo: 'Bir sertifikanın süresi yakında doluyor',
-      cuerpo: 'Ayrıntılar için WolfCore Dev uygulamasını açın.',
+      cuerpo: 'Ayrıntıları ilgili bölümde bulabilirsiniz.',
     },
     'tunel-caido': {
       titulo: 'Bir tünel kesildi',
-      cuerpo: 'Ayrıntılar için WolfCore Dev uygulamasını açın.',
+      cuerpo: 'Ayrıntıları ilgili bölümde bulabilirsiniz.',
     },
     'proceso-error': {
       titulo: 'Bir işlem hatayla sonlandı',
-      cuerpo: 'Ayrıntılar için WolfCore Dev uygulamasını açın.',
+      cuerpo: 'Ayrıntıları ilgili bölümde bulabilirsiniz.',
     },
     'proceso-terminado': {
       titulo: 'Bir işlem tamamlandı',
-      cuerpo: 'Ayrıntılar için WolfCore Dev uygulamasını açın.',
+      cuerpo: 'Ayrıntıları ilgili bölümde bulabilirsiniz.',
     },
     'receta-terminada': {
       titulo: 'Bir reçete tamamlandı',
-      cuerpo: 'Ayrıntılar için WolfCore Dev uygulamasını açın.',
+      cuerpo: 'Ayrıntıları ilgili bölümde bulabilirsiniz.',
     },
     doctor: {
       titulo: 'Doctor sorunlar buldu',
-      cuerpo: 'İncelemek için WolfCore Dev uygulamasını açın.',
+      cuerpo: 'Nasıl onaracağınızı görmek için Doctor bölümünü açın.',
     },
     'contenedor-detenido': {
       titulo: 'Bir konteyner durdu',
-      cuerpo: 'Ayrıntılar için WolfCore Dev uygulamasını açın.',
+      cuerpo: 'Ayrıntıları ilgili bölümde bulabilirsiniz.',
     },
     'salud-disco': {
       titulo: 'Bir diskin sağlığı kötüleşti',
-      cuerpo: 'İncelemek için WolfCore Dev’i açın.',
+      cuerpo: 'Disk sağlığını inceleyin ve yedek alın.',
     },
     'copia-seguridad': {
       titulo: 'Bir yedekleme başarısız oldu',
-      cuerpo: 'Ayrıntılar için WolfCore Dev’i açın.',
+      cuerpo: 'Nedenini görmek ve yeniden denemek için Ayarlar › Yedekler’i açın.',
     },
     'version-nueva': {
       titulo: 'Yeni bir sürüm mevcut',
-      cuerpo: 'Güncellemek için WolfCore Dev uygulamasını açın.',
+      cuerpo: 'İlgili bölümden güncelleyebilirsiniz.',
     },
   },
 };
@@ -2710,7 +2720,7 @@ const ID: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Layanan berhenti karena kesalahan',
-      cuerpo: `${limpio(d['nombre'], 'Sebuah layanan')} berhenti bekerja. Buka WolfCore Dev untuk melihat detailnya.`,
+      cuerpo: `${limpio(d['nombre'], 'Sebuah layanan')} berhenti bekerja. Buka Layanan untuk melihat detailnya.`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: 'Mulai semua tidak dapat menyalakan semua layanan',
@@ -2868,51 +2878,51 @@ const ID: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: 'Sebuah layanan berhenti',
-      cuerpo: 'Buka WolfCore Dev untuk melihat detailnya.',
+      cuerpo: 'Buka Layanan untuk melihat detailnya.',
     },
     'puerto-ocupado': {
       titulo: 'Port sedang digunakan',
-      cuerpo: 'Buka WolfCore Dev untuk melihat detailnya.',
+      cuerpo: 'Buka Layanan untuk melihat detailnya.',
     },
     'certificado-por-vencer': {
       titulo: 'Sertifikat segera kedaluwarsa',
-      cuerpo: 'Buka WolfCore Dev untuk melihat detailnya.',
+      cuerpo: 'Detailnya ada di bagian terkait.',
     },
     'tunel-caido': {
       titulo: 'Terowongan terputus',
-      cuerpo: 'Buka WolfCore Dev untuk melihat detailnya.',
+      cuerpo: 'Detailnya ada di bagian terkait.',
     },
     'proceso-error': {
       titulo: 'Proses berakhir dengan kesalahan',
-      cuerpo: 'Buka WolfCore Dev untuk melihat detailnya.',
+      cuerpo: 'Detailnya ada di bagian terkait.',
     },
     'proceso-terminado': {
       titulo: 'Proses selesai',
-      cuerpo: 'Buka WolfCore Dev untuk melihat detailnya.',
+      cuerpo: 'Detailnya ada di bagian terkait.',
     },
     'receta-terminada': {
       titulo: 'Resep selesai',
-      cuerpo: 'Buka WolfCore Dev untuk melihat detailnya.',
+      cuerpo: 'Detailnya ada di bagian terkait.',
     },
     doctor: {
       titulo: 'Doctor menemukan masalah',
-      cuerpo: 'Buka WolfCore Dev untuk meninjaunya.',
+      cuerpo: 'Buka Doctor untuk melihat cara memperbaikinya.',
     },
     'contenedor-detenido': {
       titulo: 'Kontainer berhenti',
-      cuerpo: 'Buka WolfCore Dev untuk melihat detailnya.',
+      cuerpo: 'Detailnya ada di bagian terkait.',
     },
     'salud-disco': {
       titulo: 'Kesehatan sebuah disk memburuk',
-      cuerpo: 'Buka WolfCore Dev untuk memeriksanya.',
+      cuerpo: 'Periksa kesehatan disk, lalu buat cadangan.',
     },
     'copia-seguridad': {
       titulo: 'Sebuah pencadangan gagal',
-      cuerpo: 'Buka WolfCore Dev untuk melihat detailnya.',
+      cuerpo: 'Buka Pengaturan › Cadangan untuk melihat penyebabnya dan coba lagi.',
     },
     'version-nueva': {
       titulo: 'Tersedia versi baru',
-      cuerpo: 'Buka WolfCore Dev untuk memperbarui.',
+      cuerpo: 'Anda dapat memperbarui dari bagian terkait.',
     },
   },
 };
@@ -2932,7 +2942,7 @@ const PL: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Usługa zatrzymała się z błędem',
-      cuerpo: `${limpio(d['nombre'], 'Usługa')} przestała działać. Szczegóły w WolfCore Dev.`,
+      cuerpo: `${limpio(d['nombre'], 'Usługa')} przestała działać. Szczegóły w sekcji Usługi.`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: 'Nie udało się uruchomić wszystkich usług',
@@ -3090,51 +3100,51 @@ const PL: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: 'Usługa zatrzymała się',
-      cuerpo: 'Szczegóły w WolfCore Dev.',
+      cuerpo: 'Szczegóły w sekcji Usługi.',
     },
     'puerto-ocupado': {
       titulo: 'Port jest zajęty',
-      cuerpo: 'Szczegóły w WolfCore Dev.',
+      cuerpo: 'Szczegóły w sekcji Usługi.',
     },
     'certificado-por-vencer': {
       titulo: 'Certyfikat wkrótce wygaśnie',
-      cuerpo: 'Szczegóły w WolfCore Dev.',
+      cuerpo: 'Szczegóły znajdują się w odpowiedniej sekcji.',
     },
     'tunel-caido': {
       titulo: 'Tunel został przerwany',
-      cuerpo: 'Szczegóły w WolfCore Dev.',
+      cuerpo: 'Szczegóły znajdują się w odpowiedniej sekcji.',
     },
     'proceso-error': {
       titulo: 'Proces zakończył się błędem',
-      cuerpo: 'Szczegóły w WolfCore Dev.',
+      cuerpo: 'Szczegóły znajdują się w odpowiedniej sekcji.',
     },
     'proceso-terminado': {
       titulo: 'Proces zakończył działanie',
-      cuerpo: 'Szczegóły w WolfCore Dev.',
+      cuerpo: 'Szczegóły znajdują się w odpowiedniej sekcji.',
     },
     'receta-terminada': {
       titulo: 'Przepis zakończony',
-      cuerpo: 'Szczegóły w WolfCore Dev.',
+      cuerpo: 'Szczegóły znajdują się w odpowiedniej sekcji.',
     },
     doctor: {
       titulo: 'Doctor wykrył problemy',
-      cuerpo: 'Szczegóły w WolfCore Dev.',
+      cuerpo: 'Sposoby naprawy w Doctor.',
     },
     'contenedor-detenido': {
       titulo: 'Kontener zatrzymał się',
-      cuerpo: 'Szczegóły w WolfCore Dev.',
+      cuerpo: 'Szczegóły znajdują się w odpowiedniej sekcji.',
     },
     'salud-disco': {
       titulo: 'Kondycja dysku się pogorszyła',
-      cuerpo: 'Proszę otworzyć WolfCore Dev, aby ją sprawdzić.',
+      cuerpo: 'Proszę sprawdzić kondycję dysków i wykonać kopię zapasową.',
     },
     'copia-seguridad': {
       titulo: 'Kopia zapasowa nie powiodła się',
-      cuerpo: 'Otwórz WolfCore Dev, aby zobaczyć szczegóły.',
+      cuerpo: 'Otwórz Ustawienia › Kopie zapasowe, aby zobaczyć przyczynę i spróbować ponownie.',
     },
     'version-nueva': {
       titulo: 'Dostępna jest nowa wersja',
-      cuerpo: 'Aktualizacja w WolfCore Dev.',
+      cuerpo: 'Aktualizację można wykonać w odpowiedniej sekcji.',
     },
   },
 };
@@ -3155,7 +3165,7 @@ const NL: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Een dienst is gestopt met een fout',
-      cuerpo: `${limpio(d['nombre'], 'Een dienst')} werkt niet meer. Open WolfCore Dev voor meer details.`,
+      cuerpo: `${limpio(d['nombre'], 'Een dienst')} werkt niet meer. Open Diensten voor meer details.`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: 'Alles starten kon niet alles opstarten',
@@ -3315,51 +3325,51 @@ const NL: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: 'Een dienst is gestopt',
-      cuerpo: 'Open WolfCore Dev voor meer details.',
+      cuerpo: 'Open Diensten voor meer details.',
     },
     'puerto-ocupado': {
       titulo: 'Poort in gebruik',
-      cuerpo: 'Open WolfCore Dev voor meer details.',
+      cuerpo: 'Open Diensten voor meer details.',
     },
     'certificado-por-vencer': {
       titulo: 'Een certificaat verloopt binnenkort',
-      cuerpo: 'Open WolfCore Dev voor meer details.',
+      cuerpo: 'De details staan in het bijbehorende onderdeel.',
     },
     'tunel-caido': {
       titulo: 'Een tunnel is verbroken',
-      cuerpo: 'Open WolfCore Dev voor meer details.',
+      cuerpo: 'De details staan in het bijbehorende onderdeel.',
     },
     'proceso-error': {
       titulo: 'Een proces is gestopt met een fout',
-      cuerpo: 'Open WolfCore Dev voor meer details.',
+      cuerpo: 'De details staan in het bijbehorende onderdeel.',
     },
     'proceso-terminado': {
       titulo: 'Een proces is voltooid',
-      cuerpo: 'Open WolfCore Dev voor meer details.',
+      cuerpo: 'De details staan in het bijbehorende onderdeel.',
     },
     'receta-terminada': {
       titulo: 'Een recept is voltooid',
-      cuerpo: 'Open WolfCore Dev voor meer details.',
+      cuerpo: 'De details staan in het bijbehorende onderdeel.',
     },
     doctor: {
       titulo: 'Doctor heeft problemen gevonden',
-      cuerpo: 'Open WolfCore Dev om ze te bekijken.',
+      cuerpo: 'Open Doctor om te zien hoe u deze kunt oplossen.',
     },
     'contenedor-detenido': {
       titulo: 'Een container is gestopt',
-      cuerpo: 'Open WolfCore Dev voor meer details.',
+      cuerpo: 'De details staan in het bijbehorende onderdeel.',
     },
     'salud-disco': {
       titulo: 'De gezondheid van een schijf is verslechterd',
-      cuerpo: 'Open WolfCore Dev om dit te controleren.',
+      cuerpo: 'Controleer de gezondheid van de schijven en maak een back-up.',
     },
     'copia-seguridad': {
       titulo: 'Een back-up is mislukt',
-      cuerpo: 'Open WolfCore Dev voor details.',
+      cuerpo: 'Open Instellingen › Back-ups om de oorzaak te zien en het opnieuw te proberen.',
     },
     'version-nueva': {
       titulo: 'Er is een nieuwe versie',
-      cuerpo: 'Open WolfCore Dev om bij te werken.',
+      cuerpo: 'U kunt bijwerken via het bijbehorende onderdeel.',
     },
   },
 };
@@ -3379,7 +3389,7 @@ const UK: Diccionario = {
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Служба зупинилася з помилкою',
-      cuerpo: `${limpio(d['nombre'], 'Служба')}: роботу припинено. Відкрийте WolfCore Dev, щоб переглянути подробиці.`,
+      cuerpo: `${limpio(d['nombre'], 'Служба')}: роботу припинено. Відкрийте «Служби», щоб переглянути подробиці.`,
     }),
     'avisos.iniciar_todo_fallos': (d) => ({
       titulo: 'Не вдалося запустити всі служби',
@@ -3537,51 +3547,51 @@ const UK: Diccionario = {
   porTipo: {
     'servicio-caido': {
       titulo: 'Служба зупинилася',
-      cuerpo: 'Відкрийте WolfCore Dev, щоб переглянути подробиці.',
+      cuerpo: 'Відкрийте «Служби», щоб переглянути подробиці.',
     },
     'puerto-ocupado': {
       titulo: 'Порт зайнято',
-      cuerpo: 'Відкрийте WolfCore Dev, щоб переглянути подробиці.',
+      cuerpo: 'Відкрийте «Служби», щоб переглянути подробиці.',
     },
     'certificado-por-vencer': {
       titulo: 'Термін дії сертифіката скоро спливає',
-      cuerpo: 'Відкрийте WolfCore Dev, щоб переглянути подробиці.',
+      cuerpo: 'Подробиці — у відповідному розділі.',
     },
     'tunel-caido': {
       titulo: 'Тунель перестав працювати',
-      cuerpo: 'Відкрийте WolfCore Dev, щоб переглянути подробиці.',
+      cuerpo: 'Подробиці — у відповідному розділі.',
     },
     'proceso-error': {
       titulo: 'Процес завершився з помилкою',
-      cuerpo: 'Відкрийте WolfCore Dev, щоб переглянути подробиці.',
+      cuerpo: 'Подробиці — у відповідному розділі.',
     },
     'proceso-terminado': {
       titulo: 'Процес завершився',
-      cuerpo: 'Відкрийте WolfCore Dev, щоб переглянути подробиці.',
+      cuerpo: 'Подробиці — у відповідному розділі.',
     },
     'receta-terminada': {
       titulo: 'Рецепт виконано',
-      cuerpo: 'Відкрийте WolfCore Dev, щоб переглянути подробиці.',
+      cuerpo: 'Подробиці — у відповідному розділі.',
     },
     doctor: {
       titulo: 'Doctor виявив проблеми',
-      cuerpo: 'Відкрийте WolfCore Dev, щоб перевірити їх.',
+      cuerpo: 'Відкрийте Doctor, щоб дізнатися, як їх виправити.',
     },
     'contenedor-detenido': {
       titulo: 'Контейнер зупинився',
-      cuerpo: 'Відкрийте WolfCore Dev, щоб переглянути подробиці.',
+      cuerpo: 'Подробиці — у відповідному розділі.',
     },
     'salud-disco': {
       titulo: 'Стан диска погіршився',
-      cuerpo: 'Відкрийте WolfCore Dev, щоб перевірити.',
+      cuerpo: 'Перевірте стан дисків і зробіть резервну копію.',
     },
     'copia-seguridad': {
       titulo: 'Резервну копію не створено',
-      cuerpo: 'Відкрийте WolfCore Dev, щоб побачити подробиці.',
+      cuerpo: 'Відкрийте «Налаштування › Резервні копії», щоб побачити причину й повторити.',
     },
     'version-nueva': {
       titulo: 'Доступна нова версія',
-      cuerpo: 'Відкрийте WolfCore Dev, щоб оновити.',
+      cuerpo: 'Оновити можна у відповідному розділі.',
     },
   },
 };
