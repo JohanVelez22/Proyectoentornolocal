@@ -281,29 +281,33 @@ describe('B1: lo subido por FTP lleva su tamaño y la marca «por FTP»', () => 
 });
 
 describe('B2: el canal pasivo no se puede robar ni cortar desde otra IP', () => {
-  it('una conexión al puerto pasivo desde otra IP se corta sola; la sesión sigue y lista', async () => {
-    const e = await iniciar();
-    const c = await crudo(e);
-    await c.entrar(e);
-    const r = await c.orden('PASV');
-    expect(r).toMatch(/^227/);
-    const puerto = puertoPasv(r);
-    // 127.0.0.2 hace de «otro equipo» (Windows enruta todo 127.0.0.0/8 por el loopback).
-    const intruso = net.connect({ host: '127.0.0.1', port: puerto, localAddress: '127.0.0.2' });
-    intruso.on('error', () => undefined);
-    await new Promise<void>((ok) => intruso.once('close', () => ok()));
-    // El cliente legítimo abre su canal de datos y LIST funciona.
-    const datos = net.connect({ host: '127.0.0.1', port: puerto });
-    const trozos: string[] = [];
-    datos.setEncoding('utf8');
-    datos.on('data', (d: string) => trozos.push(d));
-    await new Promise<void>((ok) => datos.once('connect', () => ok()));
-    expect(await c.orden('LIST')).toMatch(/^150/);
-    expect(await c.siguiente()).toMatch(/^226/);
-    await new Promise<void>((ok) => (datos.closed ? ok() : datos.once('close', () => ok())));
-    expect(trozos.join('')).toContain('a.txt');
-    expect(accesos.some((a) => a.metodo === 'PASV' && a.ip === '127.0.0.2')).toBe(true);
-  });
+  // macOS solo tiene 127.0.0.1 en lo0 (127.0.0.2 no existe sin un alias), así que allí se salta.
+  it.skipIf(process.platform === 'darwin')(
+    'una conexión al puerto pasivo desde otra IP se corta sola; la sesión sigue y lista',
+    async () => {
+      const e = await iniciar();
+      const c = await crudo(e);
+      await c.entrar(e);
+      const r = await c.orden('PASV');
+      expect(r).toMatch(/^227/);
+      const puerto = puertoPasv(r);
+      // 127.0.0.2 hace de «otro equipo» (Windows enruta todo 127.0.0.0/8 por el loopback).
+      const intruso = net.connect({ host: '127.0.0.1', port: puerto, localAddress: '127.0.0.2' });
+      intruso.on('error', () => undefined);
+      await new Promise<void>((ok) => intruso.once('close', () => ok()));
+      // El cliente legítimo abre su canal de datos y LIST funciona.
+      const datos = net.connect({ host: '127.0.0.1', port: puerto });
+      const trozos: string[] = [];
+      datos.setEncoding('utf8');
+      datos.on('data', (d: string) => trozos.push(d));
+      await new Promise<void>((ok) => datos.once('connect', () => ok()));
+      expect(await c.orden('LIST')).toMatch(/^150/);
+      expect(await c.siguiente()).toMatch(/^226/);
+      await new Promise<void>((ok) => (datos.closed ? ok() : datos.once('close', () => ok())));
+      expect(trozos.join('')).toContain('a.txt');
+      expect(accesos.some((a) => a.metodo === 'PASV' && a.ip === '127.0.0.2')).toBe(true);
+    },
+  );
 });
 
 describe('B3 y B4: parar corta los canales de datos; cambiar de red deja de compartir', () => {
