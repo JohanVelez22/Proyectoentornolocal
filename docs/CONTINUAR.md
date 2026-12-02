@@ -449,7 +449,7 @@ Todo está en `feat/etapa-c`, sin fusionar a `main`. Cada tanda siguió el mismo
 **G5a: Compartir con caducidad y Recibir archivos**
 
 - Compartir (`packages/core/src/compartir/`) con caducidad de 15 min, 1 h, 24 h (por omisión) o 7 días impuesta por el servidor. «Recibir archivos» (`compartir/recepcion.ts`), apagado por omisión: página de subida con CSP y nonce, destino elegido con el diálogo, siempre en una subcarpeta nueva «Recibidos AAAA-MM-DD HHmm», nunca en un sitio; nombres saneados, accesos directos y `desktop.ini` neutralizados, y cada archivo con la marca «llegado de internet» (`plataforma/marcaOrigen.ts`).
-- Versiones antiguas (PHP 5.6–7.4, MySQL 5.7…): **no se encontró en el historial** ningún commit que las implemente; siguen en la lista de G5 como pendientes.
+- Versiones antiguas: interruptor «Mostrar versiones antiguas» en Servicios › Versiones, apagado por omisión (preferencia `versionesAntiguas` en `packages/core/src/tipos.ts`; `VersionesServicio.vue` y `GrupoRama.vue`). Con él, el catálogo en vivo (`catalogo/vivo.ts`, opción `sinSoporte`) también muestra las ramas con soporte `fin`, nunca las preview, con la etiqueta «Sin soporte» y un aviso de que no reciben parches. Llegó junto con los commits de Compartir de G5a (`3bc04279`, `a424eff0`).
 - Sin probar contra lo real: un túnel real (Cloudflare o ngrok) con Recibir archivos desde otro equipo, y SmartScreen con un archivo recibido.
 
 **G5b: Apache por sitio y pruebas por sitio**
@@ -467,7 +467,7 @@ Todo está en `feat/etapa-c`, sin fusionar a `main`. Cada tanda siguió el mismo
 
 **Cierre (2026-12-01)**
 
-- Arreglos de QA: pestañas de Ajustes en varias filas a 1024 px; Compartir nombra AppData (no «la carpeta de datos de WolfCore Dev») al elegir AppData (F33); «Iniciar» de Contenedores solo con el contenedor detenido (F53); un Ollama instalado aparte se reconoce en Inicio y en Modelos locales (F49); los avisos ya no dicen «Abra WolfCore Dev…».
+- Arreglos de QA: pestañas de Ajustes en varias filas a 1024 px; Compartir nombra AppData (no «la carpeta de datos de WolfCore Dev») al elegir AppData (F33); «Iniciar» de Contenedores solo con el contenedor detenido (F53); un Ollama instalado aparte se reconoce en Inicio y en Modelos locales, en solo lectura: no se descargan ni se borran sus modelos, y el núcleo lo impide con `ia.ollama_ajeno` (F49); los avisos ya no dicen «Abra WolfCore Dev…».
 - Tabla de precios de IA revisada contra las páginas oficiales (`packages/core/src/ia/preciosIa.ts`, fecha 2026-12-01; lo que no se pudo leer queda anotado en el propio archivo).
 
 #### Pruebas pendientes con el usuario
@@ -495,7 +495,7 @@ Todo está en `feat/etapa-c`, sin fusionar a `main`. Cada tanda siguió el mismo
 
 - La master key de Meilisearch se guarda en `etc/credenciales.json` (como las demás credenciales de servicios), no en el almacén de secretos cifrado (`AlmacenSecretos`). Moverla es un cambio de formato con migración.
 - La Etapa E (Linux y macOS) sigue aplazada (§4.3).
-- Versiones antiguas de G5 sin implementar (ver G5a).
+- Versiones antiguas: el interruptor muestra solo las ramas sin soporte que ya ofrecen las fuentes actuales (PHP desde 8.1, porque `releases.json` de windows.php.net solo lista ramas vigentes; MySQL 8.0 y 8.4 en `RAMAS_MYSQL`; PostgreSQL hasta 2 ramas sin soporte). Falta añadir al catálogo fuentes oficiales con huella para ramas más antiguas (PHP 5.6–7.4 desde el archivo de windows.php.net, MySQL 5.7, MariaDB y Node LTS antiguos).
 
 #### Cadena de verificación (antes de cada commit que se vaya a subir)
 
