@@ -154,9 +154,9 @@ body {
  * puntos e iconos (3:1) pueden seguir siendo más vivos; el texto usa estos.
  */
 :root {
-  --texto-ok: #15803d;
-  --texto-aviso: #b45309;
-  --texto-error: #d92424;
+  --texto-ok: #16733a;
+  --texto-aviso: #a14a07;
+  --texto-error: #c22020;
   --texto-enlace: #4f5bd5;
   --texto-peligro: #b91c1c;
 }

@@ -594,9 +594,11 @@ onBeforeRouteLeave(() => confirmarSalida());
   font-size: 12.5px;
   margin: 0;
 }
+/* Color secundario (no opacidad): un enlace o un botón dentro de un texto tenue conserva su
+   contraste AA en vez de quedar desvaído. */
 .herr-tenue {
   font-size: 12px;
-  opacity: 0.75;
+  color: var(--wc-texto-secundario);
   margin: 0;
 }
 .herr-datos {

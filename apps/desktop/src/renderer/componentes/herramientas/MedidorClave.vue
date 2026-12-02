@@ -80,25 +80,26 @@ const consejos = computed(() =>
 .tramo.activo.n4 {
   background: #16a34a;
 }
+/* El texto usa los tonos AA de cada tema; los tramos de la barra conservan el color vivo. */
 .nivel {
   margin: 0;
   font-weight: 600;
   font-size: 13px;
 }
 .nivel.n0 {
-  color: #dc2626;
+  color: var(--texto-error);
 }
 .nivel.n1 {
-  color: #ea580c;
+  color: var(--texto-aviso);
 }
 .nivel.n2 {
-  color: #ca8a04;
+  color: var(--texto-aviso);
 }
 .nivel.n3 {
-  color: #65a30d;
+  color: var(--texto-ok);
 }
 .nivel.n4 {
-  color: #16a34a;
+  color: var(--texto-ok);
 }
 .consejos {
   margin: 0;

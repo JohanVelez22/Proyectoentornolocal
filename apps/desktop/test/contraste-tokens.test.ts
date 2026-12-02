@@ -33,10 +33,14 @@ const TEMAS = {
   claro: {
     tokens: tokensTexto(bloque(':root {\n  --texto-ok')),
     fondos: ['#f5f6f8', '#ffffff', '#fbfbfc', ...FONDOS_D2.claro, ...FONDO_CRISTAL.claro],
+    // Solo para el texto de estado: #e9ebf6 es la tarjeta resaltada con el acento (versión
+    // instalada) y #f0f1f3 la tarjeta gris sobre la página (captador elegido en Correo).
+    tintados: ['#e9ebf6', '#f0f1f3'],
   },
   oscuro: {
     tokens: tokensTexto(bloque(":root[data-tema='oscuro'] {\n  --texto-ok")),
     fondos: ['#121317', '#1a1b21', '#2a2c34', ...FONDOS_D2.oscuro, ...FONDO_CRISTAL.oscuro],
+    tintados: [] as string[],
   },
 };
 
@@ -49,7 +53,7 @@ function vues(d: string): string[] {
 }
 
 describe('contraste AA de los tokens de color (F2)', () => {
-  for (const [tema, { tokens, fondos }] of Object.entries(TEMAS)) {
+  for (const [tema, { tokens, fondos, tintados }] of Object.entries(TEMAS)) {
     it(`${tema}: los cinco textos de estado llegan a 4,5:1 sobre página, tarjeta y campo`, () => {
       expect(Object.keys(tokens).sort()).toEqual([
         'texto-aviso',
@@ -59,7 +63,7 @@ describe('contraste AA de los tokens de color (F2)', () => {
         'texto-peligro',
       ]);
       for (const [n, c] of Object.entries(tokens)) {
-        for (const f of fondos) {
+        for (const f of [...fondos, ...tintados]) {
           expect(contraste(c, f), `${n} ${c} sobre ${f}`).toBeGreaterThanOrEqual(4.5);
         }
       }

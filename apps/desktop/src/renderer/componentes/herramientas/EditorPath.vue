@@ -512,7 +512,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
   width: 128px;
 }
 .tabla .n {
-  opacity: 0.6;
+  color: var(--wc-texto-secundario);
 }
 .tabla .estados {
   overflow-wrap: normal;
