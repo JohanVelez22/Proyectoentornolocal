@@ -1582,12 +1582,8 @@ export const idExtra: TextosParciales = {
         'Format yang didukung: {formatos}. M4A, AAC, dan video perlu dikonversi dulu: versi ini tidak menyertakan konverter audio.',
       elegir: 'Pilih audio…',
       cambiar: 'Ganti…',
-      mantener: 'Tahan untuk merekam',
-      grabando: 'Merekam… lepaskan untuk selesai ({t})',
       indicador: '● MEREKAM: mikrofon aktif',
       grabacionLista: 'Rekaman siap ({t}). Tekan “Transkripsikan”.',
-      privacidad:
-        'Mikrofon hanya dipakai selama Anda menahan tombol. Rekaman tetap di memori jendela: tidak disimpan dan tidak keluar dari komputer.',
       sinMicrofono:
         'Mikrofon tidak dapat digunakan. Periksa apakah Windows mengizinkan akses di Pengaturan › Privasi › Mikrofon dan ada mikrofon yang terhubung.',
       muyCorta: 'Rekaman terlalu pendek: tahan tombol selama Anda berbicara.',
@@ -1618,6 +1614,11 @@ export const idExtra: TextosParciales = {
         base: 'Dasar (base)',
         small: 'Kecil (small)',
       },
+      empezarGrabar: 'Klik untuk merekam',
+      detenerGrabar: 'Hentikan',
+      tope: 'maksimal {m} menit; Esc juga menghentikan',
+      privacidad:
+        'Mikrofon hanya dipakai sejak Anda mengklik «Klik untuk merekam» sampai mengklik «Hentikan» (atau menekan Esc). Rekaman tetap di memori jendela: tidak disimpan dan tidak keluar dari komputer.',
     },
     textoAVoz: {
       ayuda:

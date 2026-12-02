@@ -4912,12 +4912,8 @@ export const en: Textos = {
         'Supported formats: {formatos}. M4A, AAC and video would need converting first: this version does not include an audio converter.',
       elegir: 'Choose audio…',
       cambiar: 'Change…',
-      mantener: 'Hold to record',
-      grabando: 'Recording… release to finish ({t})',
       indicador: '● RECORDING: the microphone is on',
       grabacionLista: 'Recording ready ({t}). Press “Transcribe”.',
-      privacidad:
-        'The microphone is only used while you hold the button down. The recording stays in the window’s memory: it is not saved and never leaves the computer.',
       sinMicrofono:
         'The microphone could not be used. Check that Windows allows access in Settings › Privacy › Microphone and that one is connected.',
       muyCorta: 'The recording is too short: hold the button down while you speak.',
@@ -4948,6 +4944,11 @@ export const en: Textos = {
         base: 'Base',
         small: 'Small',
       },
+      empezarGrabar: 'Click to record',
+      detenerGrabar: 'Stop',
+      tope: 'up to {m} min; Esc also stops',
+      privacidad:
+        'The microphone is only used from when you click «Click to record» until you click «Stop» (or press Esc). The recording stays in the window’s memory: it is not saved and does not leave your computer.',
     },
     textoAVoz: {
       ayuda:

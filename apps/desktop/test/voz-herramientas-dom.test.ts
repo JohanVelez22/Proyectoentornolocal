@@ -288,7 +288,7 @@ describe('Voz a texto', () => {
     expect(herramientas.transcribirArchivo).not.toHaveBeenCalled();
   });
 
-  it('mantener pulsado graba con un indicador visible y soltar apaga el micrófono', async () => {
+  it('un clic empieza a grabar con indicador rojo y temporizador, otro clic apaga el micrófono', async () => {
     const pistas = [{ stop: vi.fn() }];
     const pedidos: unknown[] = [];
     vi.stubGlobal('navigator', {
@@ -339,20 +339,71 @@ describe('Voz a texto', () => {
     const boton = el.querySelector('[data-testid="stt-grabar"]') as HTMLButtonElement;
     expect(boton.disabled).toBe(false);
     expect(el.querySelector('[data-testid="stt-indicador"]')).toBeNull();
-    boton.dispatchEvent(new Event('pointerdown', { bubbles: true, cancelable: true }));
+    boton.click();
     await esperar();
     // Solo audio, y mientras se graba el indicador es visible.
     expect(pedidos).toEqual([{ audio: true, video: false }]);
     expect(el.querySelector('[data-testid="stt-indicador"]')?.textContent).toMatch(
       /GRABANDO|RECORDING/,
     );
+    expect(el.querySelector('[data-testid="stt-tiempo"]')?.textContent).toBe('0:00');
+    expect(boton.classList.contains('grabando')).toBe(true);
     expect(pistas[0]!.stop).not.toHaveBeenCalled();
-    boton.dispatchEvent(new Event('pointerup', { bubbles: true }));
+    boton.click();
     await esperar();
     expect(pistas[0]!.stop).toHaveBeenCalledTimes(1);
     expect(el.querySelector('[data-testid="stt-indicador"]')).toBeNull();
     // Una grabación de menos de un segundo no se acepta: ni siquiera se ofrece transcribirla.
     expect(el.querySelector('[data-testid="stt-grabacion-lista"]')).toBeNull();
     expect(herramientas.transcribirGrabacion).not.toHaveBeenCalled();
+  });
+  it('Esc detiene la grabación igual que el botón', async () => {
+    const pistas = [{ stop: vi.fn() }];
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      mediaDevices: { getUserMedia: async () => ({ getTracks: () => pistas }) },
+    });
+    vi.stubGlobal(
+      'MediaRecorder',
+      class {
+        state = 'recording';
+        onstop: (() => void) | null = null;
+        ondataavailable: ((e: { data: Blob }) => void) | null = null;
+        start() {
+          this.ondataavailable?.({ data: new Blob([new Uint8Array([1])]) });
+        }
+        stop() {
+          this.state = 'inactive';
+          this.onstop?.();
+        }
+      },
+    );
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        decodeAudioData() {
+          return Promise.resolve({
+            numberOfChannels: 1,
+            getChannelData: () => new Float32Array(16_000),
+          });
+        }
+        close() {
+          return Promise.resolve();
+        }
+      },
+    );
+    const herramientas = {
+      transcripcionEstado: vi.fn(async () =>
+        estadoStt({ instalado: true, version: '1.9.2' }, ['tiny']),
+      ),
+    };
+    const { el } = await montar(VozATexto, herramientas);
+    (el.querySelector('[data-testid="stt-grabar"]') as HTMLButtonElement).click();
+    await esperar();
+    expect(el.querySelector('[data-testid="stt-indicador"]')).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await esperar();
+    expect(pistas[0]!.stop).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[data-testid="stt-indicador"]')).toBeNull();
   });
 });

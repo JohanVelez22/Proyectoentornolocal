@@ -1642,12 +1642,8 @@ export const itExtra: TextosParciales = {
         'Formati supportati: {formatos}. M4A, AAC e video andrebbero convertiti prima: questa versione non include un convertitore audio.',
       elegir: 'Scegli audio…',
       cambiar: 'Cambia…',
-      mantener: 'Tieni premuto per registrare',
-      grabando: 'Registrazione… rilasci per terminare ({t})',
       indicador: '● REGISTRAZIONE: il microfono è acceso',
       grabacionLista: 'Registrazione pronta ({t}). Prema «Trascrivi».',
-      privacidad:
-        'Il microfono viene usato solo finché tiene premuto il pulsante. La registrazione resta nella memoria della finestra: non viene salvata né esce dal computer.',
       sinMicrofono:
         'Impossibile usare il microfono. Verifichi che Windows consenta l’accesso in Impostazioni › Privacy › Microfono e che ce ne sia uno collegato.',
       muyCorta: 'La registrazione è troppo breve: tenga premuto il pulsante mentre parla.',
@@ -1678,6 +1674,11 @@ export const itExtra: TextosParciales = {
         base: 'Base',
         small: 'Piccolo (small)',
       },
+      empezarGrabar: 'Fai clic per registrare',
+      detenerGrabar: 'Ferma',
+      tope: 'massimo {m} min; anche Esc ferma',
+      privacidad:
+        'Il microfono si usa solo da quando fai clic su «Fai clic per registrare» finché fai clic su «Ferma» (o premi Esc). La registrazione resta nella memoria della finestra: non viene salvata né esce dal computer.',
     },
     textoAVoz: {
       ayuda:

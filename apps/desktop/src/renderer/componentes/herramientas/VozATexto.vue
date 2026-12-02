@@ -92,7 +92,7 @@ async function alSoltar(e: DragEvent): Promise<void> {
   if (info && info.tipo === 'archivo') elegirFuenteArchivo(info.ruta);
 }
 
-/* ───── Micrófono: mantener para grabar ───── */
+/* ───── Micrófono: un clic para empezar y otro (o Esc) para detener ───── */
 const grabando = ref(false);
 const segundosGrabados = ref(0);
 let grabacion: GrabacionMicrofono | null = null;
@@ -145,6 +145,23 @@ async function terminarGrabar(): Promise<void> {
     fuente.value = { tipo: 'grabacion', wav, segundos };
   } catch {
     message.error(t.sinMicrofono, { duration: 8000 });
+  }
+}
+
+/** Un clic empieza; el siguiente detiene. Mientras arranca el micrófono, un clic lo deja en nada. */
+function alternarGrabar(): void {
+  if (grabando.value) void terminarGrabar();
+  else if (iniciando) soltado = true;
+  else void empezarGrabar();
+}
+
+/** Esc detiene la grabación (la deja lista para transcribir, igual que el botón). */
+function alTecla(e: KeyboardEvent): void {
+  if (e.key === 'Escape' && (grabando.value || iniciando)) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (grabando.value) void terminarGrabar();
+    else soltado = true;
   }
 }
 
@@ -217,11 +234,14 @@ async function quitar(que: () => Promise<void>, clave: string, nombre: string): 
 let baja: (() => void) | null = null;
 onMounted(() => {
   void cargar();
+  // En captura: Esc detiene la grabación antes de que el cajón lo use para cerrarse.
+  document.addEventListener('keydown', alTecla, true);
   baja = api().on('voz:progreso', (p) => {
     if (ocupado('transcribir')) progreso.value = p.porcentaje;
   });
 });
 onBeforeUnmount(() => {
+  document.removeEventListener('keydown', alTecla, true);
   baja?.();
   cancelarGrabar();
   if (ocupado('transcribir')) cancelar();
@@ -270,21 +290,17 @@ const mmss = (s: number): string =>
         :disabled="!motorListo || ocupado('transcribir')"
         :aria-pressed="grabando"
         data-testid="stt-grabar"
-        @pointerdown.prevent="empezarGrabar"
-        @pointerup="terminarGrabar"
-        @pointerleave="grabando && terminarGrabar()"
-        @pointercancel="terminarGrabar"
-        @keydown.space.prevent="empezarGrabar"
-        @keyup.space.prevent="terminarGrabar"
-        @keydown.enter.prevent="empezarGrabar"
-        @keyup.enter.prevent="terminarGrabar"
-        @blur="grabando && terminarGrabar()"
+        @click="alternarGrabar"
       >
         <span class="mic-punto" aria-hidden="true"></span>
-        {{ grabando ? rellenar(t.grabando, { t: mmss(segundosGrabados) }) : t.mantener }}
+        <template v-if="grabando">
+          {{ t.detenerGrabar }}
+          <span class="mic-tiempo" data-testid="stt-tiempo">{{ mmss(segundosGrabados) }}</span>
+        </template>
+        <template v-else>{{ t.empezarGrabar }}</template>
       </button>
       <span v-if="grabando" class="mic-indicador" role="status" data-testid="stt-indicador">
-        {{ t.indicador }}
+        {{ t.indicador }} · {{ rellenar(t.tope, { m: String(MAX_GRABACION_S / 60) }) }}
       </span>
       <span
         v-else-if="fuente?.tipo === 'grabacion'"
@@ -461,7 +477,10 @@ const mmss = (s: number): string =>
   font-weight: 600;
   cursor: pointer;
   user-select: none;
-  touch-action: none;
+}
+.mic-tiempo {
+  min-width: 3.5ch;
+  font-variant-numeric: tabular-nums;
 }
 .mic-boton:disabled {
   opacity: 0.45;

@@ -1409,12 +1409,8 @@ export const zhExtra: TextosParciales = {
       formatos: '支持的格式：{formatos}。M4A、AAC 和视频需要先转换：此版本不含音频转换器。',
       elegir: '选择音频…',
       cambiar: '更换…',
-      mantener: '按住录音',
-      grabando: '正在录音… 松开结束（{t}）',
       indicador: '● 录音中：麦克风已开启',
       grabacionLista: '录音已完成（{t}）。请点击“转写”。',
-      privacidad:
-        '只有在按住按钮时才会使用麦克风。录音只保留在窗口内存中：不会被保存，也不会离开这台电脑。',
       sinMicrofono:
         '无法使用麦克风。请检查 Windows 是否在“设置 › 隐私 › 麦克风”中允许访问，并确认已连接麦克风。',
       muyCorta: '录音太短：说话时请一直按住按钮。',
@@ -1444,6 +1440,11 @@ export const zhExtra: TextosParciales = {
         base: '基础（base）',
         small: '小（small）',
       },
+      empezarGrabar: '点击开始录音',
+      detenerGrabar: '停止',
+      tope: '最长 {m} 分钟；按 Esc 也可停止',
+      privacidad:
+        '只有在点击“点击开始录音”到点击“停止”（或按 Esc）之间才使用麦克风。录音只保存在窗口内存中，不会存盘，也不会离开本机。',
     },
     textoAVoz: {
       ayuda:

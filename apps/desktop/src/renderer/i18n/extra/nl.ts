@@ -1657,12 +1657,8 @@ export const nlExtra: TextosParciales = {
         'Ondersteunde formaten: {formatos}. M4A, AAC en video moeten eerst worden geconverteerd: deze versie bevat geen audioconverter.',
       elegir: 'Audio kiezen…',
       cambiar: 'Wijzigen…',
-      mantener: 'Ingedrukt houden om op te nemen',
-      grabando: 'Opnemen… loslaten om te stoppen ({t})',
       indicador: '● OPNAME: de microfoon staat aan',
       grabacionLista: 'Opname klaar ({t}). Druk op “Transcriberen”.',
-      privacidad:
-        'De microfoon wordt alleen gebruikt zolang u de knop ingedrukt houdt. De opname blijft in het geheugen van het venster: ze wordt niet opgeslagen en verlaat de computer nooit.',
       sinMicrofono:
         'De microfoon kon niet worden gebruikt. Controleer of Windows toegang toestaat in Instellingen › Privacy › Microfoon en of er een is aangesloten.',
       muyCorta: 'De opname is te kort: houd de knop ingedrukt terwijl u praat.',
@@ -1694,6 +1690,11 @@ export const nlExtra: TextosParciales = {
         base: 'Basis (base)',
         small: 'Klein (small)',
       },
+      empezarGrabar: 'Klik om op te nemen',
+      detenerGrabar: 'Stoppen',
+      tope: 'maximaal {m} min; Esc stopt ook',
+      privacidad:
+        'De microfoon wordt alleen gebruikt vanaf het klikken op „Klik om op te nemen” tot het klikken op „Stoppen” (of Esc). De opname blijft in het geheugen van het venster: ze wordt niet opgeslagen en verlaat de computer niet.',
     },
     textoAVoz: {
       ayuda:

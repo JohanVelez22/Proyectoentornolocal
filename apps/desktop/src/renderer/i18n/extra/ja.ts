@@ -1608,12 +1608,8 @@ export const jaExtra: TextosParciales = {
         '対応形式：{formatos}。M4A、AAC、動画は先に変換が必要です。このバージョンには音声変換機能はありません。',
       elegir: '音声を選択…',
       cambiar: '変更…',
-      mantener: '押している間録音',
-      grabando: '録音中… 離すと終了します（{t}）',
       indicador: '● 録音中：マイクがオンです',
       grabacionLista: '録音ができました（{t}）。「文字起こし」を押してください。',
-      privacidad:
-        'マイクはボタンを押している間だけ使われます。録音はウィンドウのメモリ上にのみ残り、保存されることも、パソコンの外に出ることもありません。',
       sinMicrofono:
         'マイクを使用できませんでした。Windows の「設定 › プライバシー › マイク」でアクセスが許可されているか、マイクが接続されているか確認してください。',
       muyCorta: '録音が短すぎます。話している間はボタンを押し続けてください。',
@@ -1645,6 +1641,11 @@ export const jaExtra: TextosParciales = {
         base: '標準（base）',
         small: '小（small）',
       },
+      empezarGrabar: 'クリックして録音',
+      detenerGrabar: '停止',
+      tope: '最大 {m} 分。Esc でも停止します',
+      privacidad:
+        'マイクを使うのは「クリックして録音」を押してから「停止」（または Esc）を押すまでです。録音はウィンドウのメモリーにだけあり、保存されず、このコンピューターの外にも出ません。',
     },
     textoAVoz: {
       ayuda:

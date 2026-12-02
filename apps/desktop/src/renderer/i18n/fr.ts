@@ -5078,12 +5078,8 @@ export const fr: Textos = {
         'Formats pris en charge : {formatos}. M4A, AAC et vidéo devraient être convertis avant : cette version n’inclut pas de convertisseur audio.',
       elegir: 'Choisir un audio…',
       cambiar: 'Changer…',
-      mantener: 'Maintenir pour enregistrer',
-      grabando: 'Enregistrement… relâchez pour terminer ({t})',
       indicador: '● ENREGISTREMENT : le microphone est allumé',
       grabacionLista: 'Enregistrement prêt ({t}). Appuyez sur « Transcrire ».',
-      privacidad:
-        'Le microphone n’est utilisé que tant que vous maintenez le bouton. L’enregistrement reste dans la mémoire de la fenêtre : il n’est ni sauvegardé ni envoyé hors de l’ordinateur.',
       sinMicrofono:
         'Impossible d’utiliser le microphone. Vérifiez que Windows autorise l’accès dans Paramètres › Confidentialité › Microphone et qu’un microphone est branché.',
       muyCorta:
@@ -5115,6 +5111,11 @@ export const fr: Textos = {
         base: 'Base',
         small: 'Petit (small)',
       },
+      empezarGrabar: 'Cliquer pour enregistrer',
+      detenerGrabar: 'Arrêter',
+      tope: '{m} min au maximum ; Échap arrête aussi',
+      privacidad:
+        'Le micro n’est utilisé qu’entre le clic sur « Cliquer pour enregistrer » et le clic sur « Arrêter » (ou Échap). L’enregistrement reste dans la mémoire de la fenêtre : il n’est ni enregistré ni envoyé hors de l’ordinateur.',
     },
     textoAVoz: {
       ayuda:

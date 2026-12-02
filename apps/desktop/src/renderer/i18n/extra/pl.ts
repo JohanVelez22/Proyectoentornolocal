@@ -1632,12 +1632,8 @@ export const plExtra: TextosParciales = {
         'Obsługiwane formaty: {formatos}. M4A, AAC i wideo trzeba najpierw przekonwertować: ta wersja nie zawiera konwertera audio.',
       elegir: 'Wybierz nagranie…',
       cambiar: 'Zmień…',
-      mantener: 'Przytrzymaj, aby nagrywać',
-      grabando: 'Nagrywanie… puść, aby zakończyć ({t})',
       indicador: '● NAGRYWANIE: mikrofon jest włączony',
       grabacionLista: 'Nagranie gotowe ({t}). Naciśnij „Przepisz”.',
-      privacidad:
-        'Mikrofon jest używany tylko, gdy przytrzymujesz przycisk. Nagranie zostaje w pamięci okna: nie jest zapisywane ani nie opuszcza komputera.',
       sinMicrofono:
         'Nie udało się użyć mikrofonu. Sprawdź, czy system Windows zezwala na dostęp w Ustawienia › Prywatność › Mikrofon i czy jakiś mikrofon jest podłączony.',
       muyCorta: 'Nagranie jest za krótkie: przytrzymaj przycisk podczas mówienia.',
@@ -1668,6 +1664,11 @@ export const plExtra: TextosParciales = {
         base: 'Podstawowy (base)',
         small: 'Mały (small)',
       },
+      empezarGrabar: 'Kliknij, aby nagrać',
+      detenerGrabar: 'Zatrzymaj',
+      tope: 'maksymalnie {m} min; Esc też zatrzymuje',
+      privacidad:
+        'Mikrofon działa tylko od kliknięcia „Kliknij, aby nagrać” do kliknięcia „Zatrzymaj” (lub Esc). Nagranie zostaje w pamięci okna: nie jest zapisywane i nie opuszcza komputera.',
     },
     textoAVoz: {
       ayuda:

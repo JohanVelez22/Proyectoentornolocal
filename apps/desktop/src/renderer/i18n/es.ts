@@ -4950,12 +4950,8 @@ export const es = {
         'Formatos admitidos: {formatos}. M4A, AAC y vídeo habría que convertirlos antes: esta versión no incluye un conversor de audio.',
       elegir: 'Elegir audio…',
       cambiar: 'Cambiar…',
-      mantener: 'Mantener para grabar',
-      grabando: 'Grabando… suelte para terminar ({t})',
       indicador: '● GRABANDO: el micrófono está encendido',
       grabacionLista: 'Grabación lista ({t}). Pulse «Transcribir».',
-      privacidad:
-        'El micrófono solo se usa mientras mantiene pulsado el botón. La grabación queda en la memoria de la ventana: no se guarda ni sale del equipo.',
       sinMicrofono:
         'No se pudo usar el micrófono. Compruebe que Windows permite el acceso en Configuración › Privacidad › Micrófono y que hay uno conectado.',
       muyCorta: 'La grabación es demasiado corta: mantenga pulsado el botón mientras habla.',
@@ -4986,6 +4982,11 @@ export const es = {
         base: 'Base',
         small: 'Pequeño (small)',
       },
+      empezarGrabar: 'Pulsar para grabar',
+      detenerGrabar: 'Detener',
+      tope: 'máximo {m} min; Esc también detiene',
+      privacidad:
+        'El micrófono solo se usa desde que pulsa «Pulsar para grabar» hasta que pulsa «Detener» (o Esc). La grabación queda en la memoria de la ventana: no se guarda ni sale del equipo.',
     },
     textoAVoz: {
       ayuda:

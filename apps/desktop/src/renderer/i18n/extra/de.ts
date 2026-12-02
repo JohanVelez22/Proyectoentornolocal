@@ -1693,12 +1693,8 @@ export const deExtra: TextosParciales = {
         'Unterstützte Formate: {formatos}. M4A, AAC und Video müssten vorher konvertiert werden: Diese Version enthält keinen Audiokonverter.',
       elegir: 'Audio auswählen…',
       cambiar: 'Ändern…',
-      mantener: 'Gedrückt halten zum Aufnehmen',
-      grabando: 'Aufnahme läuft… loslassen zum Beenden ({t})',
       indicador: '● AUFNAHME: Das Mikrofon ist eingeschaltet',
       grabacionLista: 'Aufnahme bereit ({t}). Klicken Sie auf „Transkribieren“.',
-      privacidad:
-        'Das Mikrofon wird nur verwendet, solange Sie die Taste gedrückt halten. Die Aufnahme bleibt im Speicher des Fensters: Sie wird weder gespeichert noch verlässt sie den Rechner.',
       sinMicrofono:
         'Das Mikrofon konnte nicht verwendet werden. Prüfen Sie, ob Windows den Zugriff unter Einstellungen › Datenschutz › Mikrofon erlaubt und ob eines angeschlossen ist.',
       muyCorta: 'Die Aufnahme ist zu kurz: Halten Sie die Taste gedrückt, während Sie sprechen.',
@@ -1731,6 +1727,11 @@ export const deExtra: TextosParciales = {
         base: 'Basis (base)',
         small: 'Klein (small)',
       },
+      empezarGrabar: 'Zum Aufnehmen klicken',
+      detenerGrabar: 'Stoppen',
+      tope: 'höchstens {m} Min.; Esc stoppt ebenfalls',
+      privacidad:
+        'Das Mikrofon wird nur zwischen „Zum Aufnehmen klicken“ und „Stoppen“ (oder Esc) verwendet. Die Aufnahme bleibt im Speicher des Fensters: Sie wird nicht gespeichert und verlässt den Computer nicht.',
     },
     textoAVoz: {
       ayuda:

@@ -109,6 +109,10 @@ Convierte texto en voz con voces neuronales que funcionan en este equipo (el tex
 
 La misma insignia de color se usa en los modelos de IA (ligero, equilibrado, pesado) y en **Salud de discos** (buena, regular, mala).
 
+### Voz a texto (Archivos y medios)
+
+Transcribe un archivo de audio o una grabación del micrófono con un motor local (el audio no sale del equipo). Para grabar, pulse **Pulsar para grabar**: el botón se vuelve rojo, aparece **● GRABANDO** y un temporizador; pulse **Detener** (o la tecla **Esc**) para terminar. Una grabación dura como mucho 15 minutos; al llegar al tope se detiene sola. Luego pulse **Transcribir**.
+
 ### Prompt de terminal (Sistema)
 
 **Herramientas → Sistema → Prompt de terminal** es una guía con selector de sistema (**Windows**, **macOS** o **Linux**) para dejar el prompt de su terminal con colores, iconos y datos de Git:

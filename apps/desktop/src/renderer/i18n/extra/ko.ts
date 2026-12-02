@@ -1557,12 +1557,8 @@ export const koExtra: TextosParciales = {
         '지원 형식: {formatos}. M4A, AAC, 동영상은 먼저 변환해야 합니다. 이 버전에는 오디오 변환기가 없습니다.',
       elegir: '오디오 선택…',
       cambiar: '변경…',
-      mantener: '누르고 있는 동안 녹음',
-      grabando: '녹음 중… 놓으면 끝납니다({t})',
       indicador: '● 녹음 중: 마이크가 켜져 있습니다',
       grabacionLista: '녹음이 끝났습니다({t}). "받아쓰기"를 누르세요.',
-      privacidad:
-        '버튼을 누르고 있는 동안에만 마이크를 사용합니다. 녹음은 창의 메모리에만 남으며 저장되거나 컴퓨터 밖으로 나가지 않습니다.',
       sinMicrofono:
         '마이크를 사용하지 못했습니다. Windows의 설정 › 개인 정보 › 마이크에서 접근이 허용되어 있는지, 마이크가 연결되어 있는지 확인하세요.',
       muyCorta: '녹음이 너무 짧습니다. 말하는 동안 버튼을 누르고 계세요.',
@@ -1592,6 +1588,11 @@ export const koExtra: TextosParciales = {
         base: '기본(base)',
         small: '소형(small)',
       },
+      empezarGrabar: '클릭하여 녹음',
+      detenerGrabar: '중지',
+      tope: '최대 {m}분, Esc로도 중지',
+      privacidad:
+        '마이크는 «클릭하여 녹음»을 누른 뒤 «중지»(또는 Esc)를 누를 때까지만 사용됩니다. 녹음은 창의 메모리에만 있으며 저장되거나 컴퓨터 밖으로 나가지 않습니다.',
     },
     textoAVoz: {
       ayuda:

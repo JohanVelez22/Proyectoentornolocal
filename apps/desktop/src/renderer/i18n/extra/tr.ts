@@ -1579,12 +1579,8 @@ export const trExtra: TextosParciales = {
         'Desteklenen biçimler: {formatos}. M4A, AAC ve video önce dönüştürülmelidir: bu sürümde ses dönüştürücü yok.',
       elegir: 'Ses seç…',
       cambiar: 'Değiştir…',
-      mantener: 'Kaydetmek için basılı tutun',
-      grabando: 'Kaydediliyor… bitirmek için bırakın ({t})',
       indicador: '● KAYIT: mikrofon açık',
       grabacionLista: 'Kayıt hazır ({t}). “Yazıya dök”e basın.',
-      privacidad:
-        'Mikrofon yalnızca düğmeyi basılı tuttuğunuz sürece kullanılır. Kayıt pencerenin belleğinde kalır: kaydedilmez ve bilgisayardan çıkmaz.',
       sinMicrofono:
         'Mikrofon kullanılamadı. Windows’un Ayarlar › Gizlilik › Mikrofon bölümünde erişime izin verdiğini ve bir mikrofonun bağlı olduğunu kontrol edin.',
       muyCorta: 'Kayıt çok kısa: konuşurken düğmeyi basılı tutun.',
@@ -1615,6 +1611,11 @@ export const trExtra: TextosParciales = {
         base: 'Temel (base)',
         small: 'Küçük (small)',
       },
+      empezarGrabar: 'Kaydetmek için tıklayın',
+      detenerGrabar: 'Durdur',
+      tope: 'en fazla {m} dk; Esc de durdurur',
+      privacidad:
+        'Mikrofon yalnızca «Kaydetmek için tıklayın» düğmesine bastığınızdan «Durdur» düğmesine (veya Esc tuşuna) basana kadar kullanılır. Kayıt pencerenin belleğinde kalır: kaydedilmez ve bilgisayardan çıkmaz.',
     },
     textoAVoz: {
       ayuda:
