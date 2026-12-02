@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { readFile, rm } from 'node:fs/promises';
 import net from 'node:net';
+import { puertosLibres } from './puertosLibres';
 import path from 'node:path';
 import { Readable, Writable } from 'node:stream';
 import { Client } from 'basic-ftp';
@@ -74,7 +75,7 @@ function depsDe(extra: Partial<DepsCompartirFtp> = {}): DepsCompartirFtp {
   };
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   base = realpathSync.native(mkdtempSync(path.join(DIR_PRUEBAS, '.tmp-d52-ftp-')));
   inicio = path.join(base, 'usuario');
   compartido = path.join(inicio, 'Fotos');
@@ -97,9 +98,8 @@ beforeEach(() => {
   marcados = [];
   reloj = 1_000_000;
   ocupante = null;
-  // Puertos altos al azar: el primero hace de «FTP de los sitios» (reservado, nunca se usa).
-  const p = 43000 + Math.floor(Math.random() * 2000) * 4;
-  puertos = [p, p + 1, p + 2, p + 3];
+  // Puertos libres que da el sistema: el primero hace de «FTP de los sitios» (reservado, nunca se usa).
+  puertos = await puertosLibres(4);
   ftp = new CompartirFtp(depsDe());
 });
 

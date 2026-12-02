@@ -8,6 +8,7 @@ import {
 } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import net from 'node:net';
+import { puertosLibres } from './puertosLibres';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { Client } from 'basic-ftp';
@@ -89,7 +90,7 @@ function depsDe(extra: Partial<DepsCompartirFtp> = {}): DepsCompartirFtp {
   };
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   base = realpathSync.native(mkdtempSync(path.join(DIR_PRUEBAS, '.tmp-ftp-seg-')));
   inicio = path.join(base, 'usuario');
   compartido = path.join(inicio, 'Compartida');
@@ -106,8 +107,7 @@ beforeEach(() => {
   plazos = [];
   reloj = 1_000_000;
   ip = '127.0.0.1';
-  const p = 47000 + Math.floor(Math.random() * 1500) * 4;
-  puertos = [p, p + 1, p + 2, p + 3];
+  puertos = await puertosLibres(4);
   ftp = new CompartirFtp(depsDe());
 });
 
