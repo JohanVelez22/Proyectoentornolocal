@@ -6665,11 +6665,11 @@ export const pt: Textos = {
       duracion: (segundos: string) => `Levou ${segundos} s.`,
       vistas: {
         mapa: 'Mapa',
-        circular: 'Circular',
         arbol: 'Árvore',
         carpetas: 'Pastas',
         archivos: 'Arquivos',
         extensiones: 'Extensões',
+        barras: 'Barras',
       },
       arbolAyuda:
         'Ordenado por tamanho. Só aparecem as pastas e os arquivos que pesam pelo menos 0,5 % do total; o resto é resumido em “Outros”.',
@@ -6723,6 +6723,11 @@ export const pt: Textos = {
       sinContenido: {
         titulo: 'Nada a contar',
         texto: 'Essa pasta não tem arquivos que possam ser lidos.',
+      },
+      barras: {
+        ayuda:
+          'Cada linha é uma pasta ou arquivo da pasta atual, do maior para o menor, com sua porcentagem e seu tamanho. Clique numa pasta (as marcadas com ›) para entrar nela e use «Subir um nível» ou o caminho acima para voltar. A rosca só resume a distribuição.',
+        resto: (n: string, total: string) => `E mais ${n} itens menores (${total} no total)`,
       },
     },
     diffCarpetas: {

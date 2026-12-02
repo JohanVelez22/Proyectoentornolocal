@@ -3104,11 +3104,11 @@ export const idExtra: TextosParciales = {
       duracion: (segundos) => `Memakan waktu ${segundos} dtk.`,
       vistas: {
         mapa: 'Peta',
-        circular: 'Melingkar',
         arbol: 'Pohon',
         carpetas: 'Folder',
         archivos: 'Berkas',
         extensiones: 'Ekstensi',
+        barras: 'Batang',
       },
       arbolAyuda:
         'Diurutkan menurut ukuran. Hanya folder dan berkas yang beratnya setidaknya 0,5% dari total yang ditampilkan; sisanya dijumlahkan di “Lainnya”.',
@@ -3162,6 +3162,11 @@ export const idExtra: TextosParciales = {
       sinContenido: {
         titulo: 'Tidak ada yang dihitung',
         texto: 'Folder itu tidak memiliki berkas yang dapat dibaca.',
+      },
+      barras: {
+        ayuda:
+          'Setiap baris adalah folder atau file di folder saat ini, dari yang terbesar, beserta persentase dan ukurannya. Klik folder (yang bertanda ›) untuk masuk dan gunakan «Naik satu tingkat» atau jalur di atas untuk kembali. Donat hanya merangkum pembagiannya.',
+        resto: (n: string, total: string) => `Dan ${n} item lain yang lebih kecil (total ${total})`,
       },
     },
     diffCarpetas: {

@@ -6608,11 +6608,11 @@ export const en: Textos = {
       duracion: (segundos: string) => `It took ${segundos} s.`,
       vistas: {
         mapa: 'Map',
-        circular: 'Circular',
         arbol: 'Tree',
         carpetas: 'Folders',
         archivos: 'Files',
         extensiones: 'Extensions',
+        barras: 'Bars',
       },
       arbolAyuda:
         'Sorted by size. Only folders and files that weigh at least 0.5% of the total are shown; the rest is summed up in “Others”.',
@@ -6667,6 +6667,11 @@ export const en: Textos = {
       sinContenido: {
         titulo: 'Nothing to count',
         texto: 'That folder has no files that can be read.',
+      },
+      barras: {
+        ayuda:
+          'Each row is a folder or file inside the current folder, largest first, with its percentage and size. Click a folder (marked ›) to open it and use «Up one level» or the path above to go back. The donut only summarises the split.',
+        resto: (n: string, total: string) => `And ${n} smaller items (${total} in total)`,
       },
     },
     diffCarpetas: {

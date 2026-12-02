@@ -31,7 +31,7 @@ const analizando = ref(false);
 const cancelada = ref(false);
 const progreso = ref<ProgresoUsoDisco | null>(null);
 const analisis = ref<AnalisisDisco | null>(null);
-const vista = ref<'mapa' | 'circular' | 'arbol' | 'carpetas' | 'archivos' | 'extensiones'>('mapa');
+const vista = ref<'barras' | 'mapa' | 'arbol' | 'carpetas' | 'archivos' | 'extensiones'>('barras');
 const expandidos = reactive(new Set<number>());
 let baja: (() => void) | null = null;
 
@@ -69,7 +69,7 @@ async function correr(hacer: () => Promise<AnalisisDisco>): Promise<void> {
     analisis.value = r;
     expandidos.clear();
     expandidos.add(r.arbol.id);
-    vista.value = 'mapa';
+    vista.value = 'barras';
   } catch (e) {
     if ((e as { codigo?: unknown } | null)?.codigo === 'disco.cancelado') cancelada.value = true;
     else
@@ -167,25 +167,36 @@ function irAVersiones(): void {
     <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
 
     <div class="herr-etiqueta">{{ t.unidades }}</div>
-    <div class="herr-fila">
+    <!-- Todos los botones con el mismo alto y estilo; la letra de la unidad AL LADO de su espacio. -->
+    <div class="unidades">
       <NButton
         v-for="u in unidades ?? []"
         :key="u.ruta"
         secondary
         class="unidad"
         :disabled="analizando"
+        :data-unidad="u.ruta"
         @click="analizarUnidad(u)"
       >
         <span class="unidad-texto">
-          <strong>{{ t.unidad(u.ruta, u.etiqueta) }}</strong>
-          <small v-if="u.libre !== null && u.total !== null">{{
+          <strong class="unidad-letra">{{ t.unidad(u.ruta, u.etiqueta) }}</strong>
+          <span v-if="u.libre !== null && u.total !== null" class="unidad-espacio">{{
             t.espacioUnidad(formatoBytes(u.libre), formatoBytes(u.total))
-          }}</small>
+          }}</span>
         </span>
       </NButton>
-      <NButton secondary :disabled="analizando" data-testid="disco-elegir" @click="elegirCarpeta">{{
-        t.elegirCarpeta
-      }}</NButton>
+      <NButton
+        secondary
+        class="unidad"
+        :disabled="analizando"
+        data-testid="disco-elegir"
+        @click="elegirCarpeta"
+      >
+        <span class="unidad-texto">
+          <NIcon aria-hidden="true"><FolderOpenOutline /></NIcon>
+          <strong class="unidad-letra">{{ t.elegirCarpeta }}</strong>
+        </span>
+      </NButton>
     </div>
     <p v-if="unidades !== null && unidades.length === 0" class="herr-tenue">
       {{ t.sinUnidades }}
@@ -266,8 +277,8 @@ function irAVersiones(): void {
         </details>
 
         <NTabs v-model:value="vista" type="line" size="small" :aria-label="t.unidades">
+          <NTab name="barras">{{ t.vistas.barras }}</NTab>
           <NTab name="mapa">{{ t.vistas.mapa }}</NTab>
-          <NTab name="circular">{{ t.vistas.circular }}</NTab>
           <NTab name="arbol">{{ t.vistas.arbol }}</NTab>
           <NTab name="carpetas">{{ t.vistas.carpetas }}</NTab>
           <NTab name="archivos">{{ t.vistas.archivos }}</NTab>
@@ -275,7 +286,7 @@ function irAVersiones(): void {
         </NTabs>
 
         <MapaDisco
-          v-if="vista === 'mapa' || vista === 'circular'"
+          v-if="vista === 'mapa' || vista === 'barras'"
           :analisis="analisis"
           :modo="vista"
           @abrir="abrir"
@@ -487,18 +498,30 @@ function irAVersiones(): void {
 </template>
 
 <style scoped>
+.unidades {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--wc-esp-2);
+}
 .unidad {
-  height: auto;
-  padding: 6px 12px;
+  height: 40px;
+  padding: 0 14px;
 }
 .unidad-texto {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.3;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.2;
 }
-.unidad-texto small {
-  opacity: 0.75;
+.unidad-letra {
+  font-weight: 600;
+}
+.unidad-espacio {
+  padding-left: 10px;
+  border-left: 1px solid rgba(128, 128, 128, 0.35);
+  font-size: 12.5px;
+  opacity: 0.85;
 }
 .progreso {
   gap: 12px;

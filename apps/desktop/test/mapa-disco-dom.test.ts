@@ -39,7 +39,7 @@ const ANALISIS = {
   ]),
 } as unknown as AnalisisDisco;
 
-function montar(modo: 'mapa' | 'circular', alAbrir = vi.fn()): HTMLElement {
+function montar(modo: 'mapa' | 'barras', alAbrir = vi.fn()): HTMLElement {
   const el = document.createElement('div');
   document.body.appendChild(el);
   const app = createApp({
@@ -97,12 +97,39 @@ describe('MapaDisco en un DOM real (G1b)', () => {
     expect(alAbrir).toHaveBeenCalledWith(1);
   });
 
-  it('el gráfico circular dibuja arcos y también permite entrar en una carpeta', async () => {
-    const el = montar('circular');
-    const arcos = el.querySelectorAll('path.arco');
-    expect(arcos.length).toBeGreaterThanOrEqual(4);
-    (arcos[0] as SVGPathElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  it('las barras van de mayor a menor, con % y tamaño, y pulsar una carpeta entra en ella', async () => {
+    const el = montar('barras');
+    const filas = [...el.querySelectorAll<HTMLButtonElement>('.barra-boton')];
+    expect(filas.map((b) => b.querySelector('.barra-nombre')!.textContent)).toEqual([
+      'videos',
+      'notas.txt',
+    ]);
+    expect(filas[0]!.querySelector('.barra-relleno')!.getAttribute('style')).toContain(
+      'width: 70%',
+    );
+    expect(filas[0]!.hasAttribute('data-entrable')).toBe(true);
+    expect(filas[1]!.hasAttribute('data-entrable')).toBe(false);
+    filas[0]!.click();
     await nextTick();
     expect(el.querySelectorAll('.miga')).toHaveLength(2);
+    expect([...el.querySelectorAll('.barra-nombre')].map((n) => n.textContent)).toEqual([
+      'peli.mp4',
+      'clip.mkv',
+    ]);
+  });
+
+  it('la dona solo resume: es decorativa, sin foco ni botones', () => {
+    const el = montar('barras');
+    const dona = el.querySelector('.dona')!;
+    expect(dona.getAttribute('aria-hidden')).toBe('true');
+    expect(dona.querySelectorAll('path').length).toBeGreaterThanOrEqual(2);
+    expect(dona.querySelector('[tabindex], [role="button"]')).toBeNull();
+  });
+
+  it('el botón de carpeta de cada barra abre esa entrada en el Explorador', () => {
+    const alAbrir = vi.fn();
+    const el = montar('barras', alAbrir);
+    (el.querySelectorAll('.barra-abrir')[1] as HTMLButtonElement).click();
+    expect(alAbrir).toHaveBeenCalledWith(5);
   });
 });

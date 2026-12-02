@@ -3179,11 +3179,11 @@ export const itExtra: TextosParciales = {
       duracion: (segundos) => `Ha richiesto ${segundos} s.`,
       vistas: {
         mapa: 'Mappa',
-        circular: 'Circolare',
         arbol: 'Albero',
         carpetas: 'Cartelle',
         archivos: 'File',
         extensiones: 'Estensioni',
+        barras: 'Barre',
       },
       arbolAyuda:
         'Ordinato per dimensione. Vengono mostrate solo le cartelle e i file che pesano almeno lo 0,5% del totale; il resto è riassunto in «Altri».',
@@ -3240,6 +3240,12 @@ export const itExtra: TextosParciales = {
       sinContenido: {
         titulo: 'Niente da contare',
         texto: 'Quella cartella non contiene file leggibili.',
+      },
+      barras: {
+        ayuda:
+          'Ogni riga è una cartella o un file della cartella corrente, dal più grande al più piccolo, con percentuale e dimensione. Fai clic su una cartella (quelle con ›) per entrarci e usa «Su di un livello» o il percorso in alto per tornare. L’anello riassume solo la ripartizione.',
+        resto: (n: string, total: string) =>
+          `E altri ${n} elementi più piccoli (${total} in totale)`,
       },
     },
     diffCarpetas: {

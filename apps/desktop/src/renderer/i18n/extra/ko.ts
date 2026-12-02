@@ -3045,11 +3045,11 @@ export const koExtra: TextosParciales = {
       duracion: (segundos) => `${segundos}초 걸렸습니다.`,
       vistas: {
         mapa: '지도',
-        circular: '원형',
         arbol: '트리',
         carpetas: '폴더',
         archivos: '파일',
         extensiones: '확장자',
+        barras: '막대',
       },
       arbolAyuda:
         '크기순으로 정렬되어 있습니다. 전체의 0.5% 이상을 차지하는 폴더와 파일만 표시하며, 나머지는 "기타"에 합산됩니다.',
@@ -3103,6 +3103,11 @@ export const koExtra: TextosParciales = {
       sinContenido: {
         titulo: '계산할 항목이 없습니다',
         texto: '해당 폴더에는 읽을 수 있는 파일이 없습니다.',
+      },
+      barras: {
+        ayuda:
+          '각 행은 현재 폴더 안의 폴더 또는 파일이며 큰 순서대로 비율과 크기를 보여 줍니다. 폴더(› 표시)를 누르면 들어가고, «한 단계 위로» 또는 위의 경로로 돌아옵니다. 도넛은 분포를 요약할 뿐입니다.',
+        resto: (n: string, total: string) => `그 밖의 작은 항목 ${n}개 (총 ${total})`,
       },
     },
     diffCarpetas: {

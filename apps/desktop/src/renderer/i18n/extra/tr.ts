@@ -3091,11 +3091,11 @@ export const trExtra: TextosParciales = {
       duracion: (segundos) => `${segundos} sn sürdü.`,
       vistas: {
         mapa: 'Harita',
-        circular: 'Dairesel',
         arbol: 'Ağaç',
         carpetas: 'Klasörler',
         archivos: 'Dosyalar',
         extensiones: 'Uzantılar',
+        barras: 'Çubuklar',
       },
       arbolAyuda:
         "Boyuta göre sıralı. Yalnızca toplamın en az %0,5'i ağırlığındaki klasörler ve dosyalar gösterilir; geri kalanı “Diğerleri” içinde toplanır.",
@@ -3148,6 +3148,11 @@ export const trExtra: TextosParciales = {
       sinContenido: {
         titulo: 'Sayılacak bir şey yok',
         texto: 'Bu klasörde okunabilecek dosya yok.',
+      },
+      barras: {
+        ayuda:
+          'Her satır, geçerli klasördeki bir klasör ya da dosyadır; büyükten küçüğe, yüzdesi ve boyutuyla. İçine girmek için bir klasöre (› işaretli) tıklayın; geri dönmek için «Bir düzey yukarı» düğmesini ya da üstteki yolu kullanın. Halka yalnızca dağılımı özetler.',
+        resto: (n: string, total: string) => `Ve ${n} küçük öğe daha (toplam ${total})`,
       },
     },
     diffCarpetas: {

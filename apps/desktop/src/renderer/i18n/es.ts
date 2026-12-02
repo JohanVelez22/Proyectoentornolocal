@@ -6659,11 +6659,11 @@ export const es = {
       duracion: (segundos: string) => `Tardó ${segundos} s.`,
       vistas: {
         mapa: 'Mapa',
-        circular: 'Circular',
         arbol: 'Árbol',
         carpetas: 'Carpetas',
         archivos: 'Archivos',
         extensiones: 'Extensiones',
+        barras: 'Barras',
       },
       arbolAyuda:
         'Ordenado por tamaño. Solo se ven las carpetas y los archivos que pesan al menos el 0,5 % del total; el resto se resume en «Otros».',
@@ -6717,6 +6717,11 @@ export const es = {
       sinContenido: {
         titulo: 'Nada que contar',
         texto: 'Esa carpeta no tiene archivos que se puedan leer.',
+      },
+      barras: {
+        ayuda:
+          'Cada fila es una carpeta o un archivo de la carpeta que se ve, de mayor a menor, con su porcentaje y su tamaño. Pulse una carpeta (las que llevan ›) para entrar en ella y use «Subir un nivel» o la ruta de arriba para volver. La dona solo resume el reparto.',
+        resto: (n: string, total: string) => `Y ${n} elementos más pequeños (${total} en total)`,
       },
     },
     diffCarpetas: {

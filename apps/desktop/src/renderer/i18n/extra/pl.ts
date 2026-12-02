@@ -3169,11 +3169,11 @@ export const plExtra: TextosParciales = {
       duracion: (segundos: string) => `Zajęło ${segundos} s.`,
       vistas: {
         mapa: 'Mapa',
-        circular: 'Kołowy',
         arbol: 'Drzewo',
         carpetas: 'Foldery',
         archivos: 'Pliki',
         extensiones: 'Rozszerzenia',
+        barras: 'Słupki',
       },
       arbolAyuda:
         'Posortowane według rozmiaru. Pokazano tylko foldery i pliki ważące co najmniej 0,5% całości; reszta jest zsumowana w „Pozostałe”.',
@@ -3229,6 +3229,11 @@ export const plExtra: TextosParciales = {
       sinContenido: {
         titulo: 'Nie ma czego liczyć',
         texto: 'Ten folder nie zawiera plików, które można odczytać.',
+      },
+      barras: {
+        ayuda:
+          'Każdy wiersz to folder lub plik w bieżącym folderze, od największego, z udziałem procentowym i rozmiarem. Kliknij folder (oznaczony ›), aby do niego wejść, a wróć przyciskiem „Poziom wyżej” lub ścieżką u góry. Pierścień tylko podsumowuje podział.',
+        resto: (n: string, total: string) => `Oraz ${n} mniejszych elementów (łącznie ${total})`,
       },
     },
     diffCarpetas: {

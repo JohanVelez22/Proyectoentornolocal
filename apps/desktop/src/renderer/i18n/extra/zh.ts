@@ -2811,11 +2811,11 @@ export const zhExtra: TextosParciales = {
       duracion: (segundos) => `耗时 ${segundos} 秒。`,
       vistas: {
         mapa: '地图',
-        circular: '环形',
         arbol: '树状',
         carpetas: '文件夹',
         archivos: '文件',
         extensiones: '扩展名',
+        barras: '条形图',
       },
       arbolAyuda: '按大小排序。仅显示占总量至少 0.5% 的文件夹和文件；其余汇总在“其他”中。',
       carpetasAyuda: '自身占用最大的 50 个文件夹：即直接包含的文件的大小，不含其子文件夹。',
@@ -2862,6 +2862,11 @@ export const zhExtra: TextosParciales = {
         texto: '选择一个驱动器或文件夹，查看什么占用了空间。不会更改任何内容。',
       },
       sinContenido: { titulo: '没有可统计的内容', texto: '该文件夹中没有可读取的文件。' },
+      barras: {
+        ayuda:
+          '每一行是当前文件夹中的一个文件夹或文件，按大小排列，并显示百分比和大小。点击文件夹（带 › 的）可进入，使用“上一级”或上方的路径返回。环形图只用于概览分布。',
+        resto: (n: string, total: string) => `以及另外 ${n} 个较小的项目（共 ${total}）`,
+      },
     },
     diffCarpetas: {
       explicacionResumen: '比较两个文件夹，不更改其中任何内容',

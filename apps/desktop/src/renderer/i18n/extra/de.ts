@@ -3258,11 +3258,11 @@ export const deExtra: TextosParciales = {
       duracion: (segundos) => `Dauer: ${segundos} s.`,
       vistas: {
         mapa: 'Karte',
-        circular: 'Kreis',
         arbol: 'Baum',
         carpetas: 'Ordner',
         archivos: 'Dateien',
         extensiones: 'Erweiterungen',
+        barras: 'Balken',
       },
       arbolAyuda:
         'Nach Größe sortiert. Es werden nur Ordner und Dateien angezeigt, die mindestens 0,5 % der Gesamtgröße ausmachen; der Rest wird unter „Andere“ zusammengefasst.',
@@ -3318,6 +3318,11 @@ export const deExtra: TextosParciales = {
       sinContenido: {
         titulo: 'Nichts zu zählen',
         texto: 'Dieser Ordner enthält keine lesbaren Dateien.',
+      },
+      barras: {
+        ayuda:
+          'Jede Zeile ist ein Ordner oder eine Datei im aktuellen Ordner, nach Größe sortiert, mit Prozentanteil und Größe. Klicken Sie auf einen Ordner (mit ›), um ihn zu öffnen, und kehren Sie mit „Eine Ebene höher“ oder dem Pfad oben zurück. Der Ring fasst die Aufteilung nur zusammen.',
+        resto: (n: string, total: string) => `Und ${n} kleinere Elemente (${total} insgesamt)`,
       },
     },
     diffCarpetas: {

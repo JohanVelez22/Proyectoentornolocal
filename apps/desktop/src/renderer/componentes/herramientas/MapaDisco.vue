@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUndoOutline, FolderOpenOutline } from '@vicons/ionicons5';
+import { ArrowUndoOutline, ChevronForward, FolderOpenOutline } from '@vicons/ionicons5';
 import { NButton, NIcon } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { AnalisisDisco, NodoUsoUi } from '../../../shared/api';
@@ -12,7 +12,6 @@ import {
   extensionDe,
 } from '../../utilidades/tipoArchivo';
 import {
-  anillosDe,
   colorDeGrupo,
   COLOR_OTROS,
   mapaDeBloques,
@@ -22,12 +21,15 @@ import {
 import { formatearNumero } from '../../i18n';
 
 /**
- * Mapa de bloques (treemap) y gráfico circular de «Uso del disco» (G1b), al estilo de WizTree.
+ * Barras y mapa de bloques (treemap) de «Uso del disco» (G1b; barras en la ronda de usuario), al
+ * estilo de WizTree. Las barras son la vista principal: cada hijo de la carpeta que se ve, ordenado
+ * por tamaño, con su porcentaje y su tamaño; pulsar una carpeta entra en ella. La dona pequeña de al
+ * lado solo resume (decorativa: no se pulsa, no se enfoca ni cambia de forma al pasar el puntero).
  * Solo dibuja el árbol que ya entregó el análisis (nombres y tamaños). Se puede entrar en las
  * carpetas y volver por la ruta de arriba; abrir en el Explorador es lo único que sale de aquí, y
  * lo hace el proceso principal con la ruta que él mismo guardó del análisis.
  */
-const props = defineProps<{ analisis: AnalisisDisco; modo: 'mapa' | 'circular' }>();
+const props = defineProps<{ analisis: AnalisisDisco; modo: 'mapa' | 'barras' }>();
 const emit = defineEmits<{ abrir: [id: number] }>();
 const t = textos.herramientas.usoDisco;
 
@@ -99,27 +101,41 @@ const estiloBloque = (b: {
 });
 const conEtiqueta = (b: { w: number; h: number }): boolean => b.w >= 80 && b.h >= 30;
 
-// ---- Gráfico circular ----
-const LADO = 340;
-const C = LADO / 2;
-const R_HUECO = 52;
-const ANILLOS = 3;
-const ANCHO_ANILLO = (C - 4 - R_HUECO) / ANILLOS;
-const arcos = computed(() =>
-  anillosDe(actual.value, ANILLOS).map((a) => ({
-    ...a,
-    d: trazoArco(
-      C,
-      C,
-      R_HUECO + (a.anillo - 1) * ANCHO_ANILLO + 1,
-      R_HUECO + a.anillo * ANCHO_ANILLO - 1,
-      a.a0,
-      a.a1,
-    ),
-    // Los anillos de fuera se aclaran un poco para distinguirlos del interior.
-    claro: (a.anillo - 1) * 0.16,
-  })),
+// ---- Barras (vista principal) y dona de resumen ----
+/** Más de esto no se dibuja como barra: el resto se resume en una fila final. */
+const MAX_BARRAS = 60;
+const hijosOrdenados = computed(() =>
+  [...(actual.value.hijos ?? [])].filter((h) => h.tamano > 0).sort((a, b) => b.tamano - a.tamano),
 );
+const barras = computed(() => hijosOrdenados.value.slice(0, MAX_BARRAS));
+const restoBarras = computed(() => {
+  const resto = hijosOrdenados.value.slice(MAX_BARRAS);
+  return resto.length ? { n: resto.length, bytes: resto.reduce((s, h) => s + h.tamano, 0) } : null;
+});
+/** Ancho de cada barra: relativo a la carpeta que se ve (el 100 % es su tamaño). */
+const pctActual = (n: NodoUsoUi): number => porcentaje(n.tamano, actual.value.tamano);
+const colorBarra = (n: NodoUsoUi, i: number): string =>
+  colorDe(n, n.id, indices.value.get(n.id) ?? i);
+
+/** Porciones de la dona: los 7 mayores y «el resto» en gris; solo resume, no se pulsa. */
+const LADO_DONA = 132;
+const CD = LADO_DONA / 2;
+const porciones = computed(() => {
+  const total = actual.value.tamano;
+  if (total <= 0) return [];
+  const top = hijosOrdenados.value.slice(0, 7);
+  const resto = total - top.reduce((s, h) => s + h.tamano, 0);
+  const lista = top.map((h, i) => ({ id: h.id, bytes: h.tamano, color: colorBarra(h, i) }));
+  if (resto > 0) lista.push({ id: -1, bytes: resto, color: COLOR_OTROS });
+  let a = 0;
+  return lista
+    .filter((p) => p.bytes > 0)
+    .map((p) => {
+      const a0 = a;
+      a += (p.bytes / total) * Math.PI * 2;
+      return { ...p, d: trazoArco(CD, CD, CD - 22, CD - 2, a0, Math.min(a, Math.PI * 2)) };
+    });
+});
 
 const total = computed(() => props.analisis.total);
 const infoFoco = computed(() => {
@@ -156,7 +172,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
 
 <template>
   <div class="mapa-disco">
-    <p class="herr-tenue">{{ t.mapa.ayuda }}</p>
+    <p class="herr-tenue">{{ modo === 'barras' ? t.barras.ayuda : t.mapa.ayuda }}</p>
 
     <nav class="migas" :aria-label="t.mapa.camino">
       <NButton
@@ -230,39 +246,62 @@ const hayAlgo = computed(() => bloques.value.length > 0);
       </button>
     </div>
 
-    <div v-else class="lienzo circular" data-testid="mapa-circular">
-      <svg
-        :viewBox="`0 0 ${LADO} ${LADO}`"
-        class="rosca"
-        role="group"
-        :aria-label="t.vistas.circular"
-      >
-        <path
-          v-for="a in arcos"
-          :key="a.nodo.id"
-          :d="a.d"
-          class="arco"
-          :class="{ activo: foco?.id === a.nodo.id }"
-          :style="{ fill: colorDe(a.nodo, a.grupo, indices.get(a.grupo) ?? -1) }"
-          :opacity="1 - a.claro"
-          :tabindex="a.anillo === 1 ? 0 : -1"
-          role="button"
-          :aria-label="etiquetaBloque(a.nodo)"
-          @mouseenter="foco = a.nodo"
-          @focus="foco = a.nodo"
-          @click="entrar(a.nodo)"
-          @keydown.enter.prevent="entrar(a.nodo)"
-          @keydown.space.prevent="entrar(a.nodo)"
-        >
-          <title>{{ etiquetaBloque(a.nodo) }}</title>
-        </path>
-        <text :x="C" :y="C - 4" text-anchor="middle" class="centro-nombre">
-          {{ formatoBytes(actual.tamano) }}
-        </text>
-        <text :x="C" :y="C + 14" text-anchor="middle" class="centro-sub">
-          {{ formatearNumero(actual.archivos ?? 0) }}
-        </text>
-      </svg>
+    <div v-else class="vista-barras" data-testid="mapa-barras">
+      <figure class="dona" aria-hidden="true">
+        <svg :viewBox="`0 0 ${LADO_DONA} ${LADO_DONA}`" class="dona-svg">
+          <path v-for="p in porciones" :key="p.id" :d="p.d" :style="{ fill: p.color }" />
+          <text :x="CD" :y="CD + 5" text-anchor="middle" class="dona-total">
+            {{ formatoBytes(actual.tamano) }}
+          </text>
+        </svg>
+      </figure>
+      <ul class="barras" :aria-label="t.vistas.barras">
+        <li v-for="(n, i) in barras" :key="n.id" class="barra-fila">
+          <button
+            type="button"
+            class="barra-boton"
+            :class="{ activo: foco?.id === n.id }"
+            :aria-label="etiquetaBloque(n)"
+            :data-entrable="puedeEntrar(n) ? '' : undefined"
+            @click="entrar(n)"
+          >
+            <i class="punto" :style="{ background: colorBarra(n, i) }" aria-hidden="true" />
+            <span class="barra-nombre">{{ nombreDe(n) }}</span>
+            <span class="barra-pista" aria-hidden="true">
+              <span
+                class="barra-relleno"
+                :style="{
+                  width: `${Math.max(0.5, Math.min(100, pctActual(n)))}%`,
+                  background: colorBarra(n, i),
+                }"
+              />
+            </span>
+            <span class="barra-num">{{ formatoPorcentaje(pctActual(n)) }}</span>
+            <span class="barra-num barra-peso">{{ formatoBytes(n.tamano) }}</span>
+            <span class="barra-flecha" aria-hidden="true"
+              ><NIcon v-if="puedeEntrar(n)"><ChevronForward /></NIcon
+            ></span>
+          </button>
+          <NButton
+            v-if="n.tipo !== 'otros'"
+            quaternary
+            circle
+            size="tiny"
+            class="barra-abrir"
+            :aria-label="`${t.abrir}: ${nombreDe(n)}`"
+            :title="t.abrir"
+            @click="emit('abrir', n.id)"
+          >
+            <template #icon
+              ><NIcon><FolderOpenOutline /></NIcon
+            ></template>
+          </NButton>
+          <span v-else class="barra-abrir" />
+        </li>
+        <li v-if="restoBarras" class="barra-resto herr-tenue">
+          {{ t.barras.resto(formatearNumero(restoBarras.n), formatoBytes(restoBarras.bytes)) }}
+        </li>
+      </ul>
     </div>
 
     <p class="seleccion" aria-live="polite">
@@ -388,38 +427,113 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.circular {
-  display: flex;
-  justify-content: center;
+.vista-barras {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: var(--wc-esp-4);
+  align-items: start;
 }
-.rosca {
-  width: min(100%, 340px);
-  height: auto;
+@media (max-width: 640px) {
+  .vista-barras {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dona {
+    justify-self: center;
+  }
 }
-.arco {
-  stroke: rgba(0, 0, 0, 0.25);
+.dona {
+  margin: 0;
+  width: 132px;
+  height: 132px;
+  pointer-events: none;
+}
+.dona-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dona-svg path {
+  stroke: rgba(0, 0, 0, 0.2);
   stroke-width: 0.5;
-  cursor: pointer;
 }
-.arco:hover,
-.arco.activo {
-  stroke: #fff;
-  stroke-width: 2;
-}
-.arco:focus-visible {
-  outline: none;
-  stroke: var(--acento);
-  stroke-width: 3;
-}
-.centro-nombre {
+.dona-total {
   fill: currentColor;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
 }
-.centro-sub {
-  fill: currentColor;
+.barras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: var(--wc-radio-md, 8px);
+  overflow: hidden;
+}
+.barra-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+}
+.barra-fila:last-child {
+  border-bottom: 0;
+}
+.barra-boton {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1.2fr) minmax(60px, 1fr) 56px 76px 16px;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: start;
+  cursor: pointer;
+}
+.barra-boton:hover,
+.barra-boton.activo {
+  background: rgba(128, 128, 128, 0.1);
+}
+.barra-boton:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: -2px;
+}
+.barra-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.barra-pista {
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(128, 128, 128, 0.18);
+  overflow: hidden;
+}
+.barra-relleno {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+}
+.barra-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.barra-peso {
+  font-weight: 600;
+}
+.barra-flecha {
+  display: inline-flex;
+  opacity: 0.7;
+}
+.barra-abrir {
+  justify-self: center;
+}
+.barra-resto {
+  padding: 6px 12px;
   font-size: 12px;
-  opacity: 0.8;
 }
 .seleccion {
   display: flex;
@@ -446,10 +560,5 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   width: 10px;
   height: 10px;
   border-radius: 3px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .arco {
-    transition: stroke-width 0.1s;
-  }
 }
 </style>

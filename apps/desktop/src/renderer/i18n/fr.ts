@@ -6835,11 +6835,11 @@ export const fr: Textos = {
       duracion: (segundos: string) => `Durée : ${segundos} s.`,
       vistas: {
         mapa: 'Carte',
-        circular: 'Circulaire',
         arbol: 'Arborescence',
         carpetas: 'Dossiers',
         archivos: 'Fichiers',
         extensiones: 'Extensions',
+        barras: 'Barres',
       },
       arbolAyuda:
         'Trié par taille. Seuls les dossiers et fichiers qui pèsent au moins 0,5 % du total sont affichés ; le reste est résumé dans « Autres ».',
@@ -6895,6 +6895,11 @@ export const fr: Textos = {
       sinContenido: {
         titulo: 'Rien à compter',
         texto: 'Ce dossier ne contient aucun fichier lisible.',
+      },
+      barras: {
+        ayuda:
+          'Chaque ligne est un dossier ou un fichier du dossier affiché, du plus grand au plus petit, avec son pourcentage et sa taille. Cliquez sur un dossier (marqué ›) pour y entrer et utilisez « Remonter d’un niveau » ou le chemin ci-dessus pour revenir. L’anneau ne fait que résumer la répartition.',
+        resto: (n: string, total: string) => `Et ${n} éléments plus petits (${total} au total)`,
       },
     },
     diffCarpetas: {

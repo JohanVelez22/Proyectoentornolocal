@@ -3129,11 +3129,11 @@ export const jaExtra: TextosParciales = {
       duracion: (segundos) => `${segundos} 秒かかりました。`,
       vistas: {
         mapa: 'マップ',
-        circular: '円形',
         arbol: 'ツリー',
         carpetas: 'フォルダー',
         archivos: 'ファイル',
         extensiones: '拡張子',
+        barras: 'バー',
       },
       arbolAyuda:
         'サイズ順に並べています。合計の 0.5% 以上を占めるフォルダーとファイルのみ表示し、残りは「その他」にまとめています。',
@@ -3188,6 +3188,11 @@ export const jaExtra: TextosParciales = {
       sinContenido: {
         titulo: '数えるものがありません',
         texto: 'そのフォルダーには読み取れるファイルがありません。',
+      },
+      barras: {
+        ayuda:
+          '各行は表示中のフォルダー内のフォルダーまたはファイルで、大きい順に割合とサイズを表示します。フォルダー（› 付き）をクリックすると中に入り、「1 つ上へ」または上のパスで戻れます。ドーナツは内訳の要約です。',
+        resto: (n: string, total: string) => `ほかに小さな項目が ${n} 件（合計 ${total}）`,
       },
     },
     diffCarpetas: {

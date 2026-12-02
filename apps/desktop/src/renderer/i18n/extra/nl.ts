@@ -3207,11 +3207,11 @@ export const nlExtra: TextosParciales = {
       duracion: (segundos) => `Het duurde ${segundos} s.`,
       vistas: {
         mapa: 'Kaart',
-        circular: 'Cirkel',
         arbol: 'Boom',
         carpetas: 'Mappen',
         archivos: 'Bestanden',
         extensiones: 'Extensies',
+        barras: 'Balken',
       },
       arbolAyuda:
         'Gesorteerd op grootte. Alleen mappen en bestanden die minstens 0,5% van het totaal wegen worden getoond; de rest wordt samengevat onder "Overige".',
@@ -3267,6 +3267,11 @@ export const nlExtra: TextosParciales = {
       sinContenido: {
         titulo: 'Niets om te tellen',
         texto: 'Die map bevat geen leesbare bestanden.',
+      },
+      barras: {
+        ayuda:
+          'Elke rij is een map of bestand in de huidige map, van groot naar klein, met percentage en grootte. Klik op een map (met ›) om erin te gaan en gebruik „Eén niveau omhoog” of het pad bovenaan om terug te gaan. De ring vat de verdeling alleen samen.',
+        resto: (n: string, total: string) => `En nog ${n} kleinere items (${total} in totaal)`,
       },
     },
     diffCarpetas: {
