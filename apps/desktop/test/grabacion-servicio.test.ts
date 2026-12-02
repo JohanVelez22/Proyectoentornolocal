@@ -664,8 +664,12 @@ describe('grabación: un detener tardío no corta otra sesión (G2g)', () => {
     a.disparaCierre();
     const tarde = m.s.detener();
     await tarde;
-    for (let i = 0; i < 100; i++) await new Promise((r) => setImmediate(r));
-    expect((await m.s.estadoUi()).estado.fase).toBe('terminada');
+    // El cierre escribe en disco de verdad: en un Windows lento de CI puede tardar más
+    // que unas vueltas del bucle, así que se espera a la fase con temporizadores reales.
+    await vi.waitFor(async () => expect((await m.s.estadoUi()).estado.fase).toBe('terminada'), {
+      timeout: 10000,
+      interval: 20,
+    });
     await m.s.descartar();
     await m.s.iniciar({ tipo: 'pantalla', id: 'screen:1:0' }, true);
     const b = m.ventanas[1]!;
