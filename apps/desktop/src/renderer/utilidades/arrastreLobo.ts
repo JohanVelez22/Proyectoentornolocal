@@ -103,3 +103,31 @@ export function pasoPendulo(
 export function reposado(e: EstadoPendulo, objetivo = 0): boolean {
   return Math.abs(e.angulo - objetivo) < 0.05 && Math.abs(e.velocidad) < 0.5;
 }
+
+/** Un rectángulo de pantalla (lo que da `getBoundingClientRect`). */
+export interface CajaPantalla {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * ¿Tapa Lobo algún control de la pantalla? (QA final, I5: a 1024 px tapaba el «⋯» de un problema
+ * en Inicio o «Encender» de un servicio). Cuenta solo controles visibles que se cruzan con él.
+ */
+export function tapaAlgunControl(lobo: CajaPantalla, controles: Iterable<CajaPantalla>): boolean {
+  for (const c of controles) {
+    if (c.width <= 0 || c.height <= 0) continue;
+    if (c.left < lobo.right && c.right > lobo.left && c.top < lobo.bottom && c.bottom > lobo.top) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Controles del contenido de la pantalla que Lobo no debe tapar. */
+export const SELECTOR_CONTROLES =
+  '.contenido-interno :is(button, a[href], input, select, textarea, [role="button"], [role="switch"], [role="tab"])';

@@ -1060,6 +1060,30 @@ const filasConexion = computed(() => [
 .pestanas {
   margin-bottom: 14px;
 }
+/*
+ * Las nueve pestañas pasan a otra fila cuando no caben (1024 px, alemán: «Lokale Modelle» quedaba
+ * fuera sin pista; QA final, M3). La barra deslizante de Naive no sabe de filas: la activa se
+ * subraya con su propio borde.
+ */
+.pestanas :deep(.n-tabs-wrapper) {
+  flex-wrap: wrap;
+  column-gap: var(--wc-esp-8);
+}
+/* El hueco entre pestañas lo da el `gap`: así la segunda fila empieza en el mismo borde. */
+.pestanas :deep(.n-tabs-tab-pad),
+.pestanas :deep(.n-tabs-scroll-padding) {
+  display: none;
+}
+.pestanas :deep(.n-tabs-nav-scroll-content) {
+  min-width: 0;
+  width: 100%;
+}
+.pestanas :deep(.n-tabs-bar) {
+  display: none;
+}
+.pestanas :deep(.n-tabs-tab--active) {
+  box-shadow: inset 0 -2px 0 var(--acento);
+}
 .titulo-local {
   margin: 0 0 4px;
   font-size: 16px;

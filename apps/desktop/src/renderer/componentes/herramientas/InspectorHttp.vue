@@ -459,7 +459,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
       <pre class="herr-salida">{{ ejemploCurl }}</pre>
     </div>
 
-    <div v-if="lista.length" class="marco">
+    <div v-if="lista.length" class="rejilla-peticiones">
       <ul class="lista" :aria-label="t.lista" data-testid="inspector-lista">
         <li v-for="p in lista" :key="p.id">
           <button
@@ -832,7 +832,11 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
   display: flex;
   flex-direction: column;
 }
-.marco {
+/*
+ * No se llama «marco»: el estado vacío lleva esa clase (prop `marco`) y, como su raíz recibe los
+ * estilos con ámbito de esta vista, la rejilla de lista y detalle lo partía en dos (QA final, I2).
+ */
+.rejilla-peticiones {
   display: grid;
   grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
   gap: var(--wc-esp-4);
@@ -994,7 +998,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
   justify-content: flex-end;
 }
 @media (max-width: 760px) {
-  .marco {
+  .rejilla-peticiones {
     grid-template-columns: minmax(0, 1fr);
   }
   .lista {

@@ -20,6 +20,8 @@ import {
   PENDULO,
   puntoDeMirada,
   reposado,
+  SELECTOR_CONTROLES,
+  tapaAlgunControl,
   type EstadoPendulo,
 } from '../utilidades/arrastreLobo';
 import { OJOS_LOBO, crearSeguidorOjos, type SeguidorOjos } from '../utilidades/ojosLobo';
@@ -115,13 +117,56 @@ function iniciarOjos(): void {
   );
 }
 
+/**
+ * Si Lobo (cerrado) queda encima de un botón del contenido, se vuelve casi transparente y deja
+ * pasar el clic a lo de debajo (QA final, I5). Se revisa al desplazar, al redimensionar, al
+ * soltarlo y cada poco (la pantalla cambia sola: listas que cargan, pestañas…).
+ */
+const raizLobo = ref<HTMLElement | null>(null);
+const tapa = ref(false);
+function revisarSolape(): void {
+  const r = raizLobo.value;
+  if (!r || lobo.abierto || arrastre) {
+    tapa.value = false;
+    return;
+  }
+  const caja = r.getBoundingClientRect();
+  const controles = [...document.querySelectorAll(SELECTOR_CONTROLES)]
+    .filter((el) => !r.contains(el))
+    .map((el) => el.getBoundingClientRect());
+  tapa.value = tapaAlgunControl(caja, controles);
+}
+watch(
+  () => lobo.abierto,
+  (a) => {
+    if (a) tapa.value = false;
+    else programarSolape();
+  },
+);
+let relojSolape: ReturnType<typeof setInterval> | null = null;
+let esperaSolape: ReturnType<typeof setTimeout> | null = null;
+const programarSolape = (): void => {
+  if (esperaSolape) return;
+  esperaSolape = setTimeout(() => {
+    esperaSolape = null;
+    revisarSolape();
+  }, 120);
+};
+
 onMounted(() => {
   window.addEventListener('resize', alRedimensionar);
+  window.addEventListener('resize', programarSolape);
+  document.addEventListener('scroll', programarSolape, { capture: true, passive: true });
+  relojSolape = setInterval(revisarSolape, 1500);
   void lobo.cargarEstado();
   iniciarOjos();
 });
 onBeforeUnmount(() => {
   window.removeEventListener('resize', alRedimensionar);
+  window.removeEventListener('resize', programarSolape);
+  document.removeEventListener('scroll', programarSolape, { capture: true });
+  if (relojSolape) clearInterval(relojSolape);
+  if (esperaSolape) clearTimeout(esperaSolape);
   quitarOjos.splice(0).forEach((q) => q());
 });
 
@@ -485,8 +530,9 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 
 <template>
   <div
+    ref="raizLobo"
     class="lobo"
-    :class="{ 'panel-abajo': panelDebajo, 'panel-izquierda': panelAlaIzquierda }"
+    :class="{ 'panel-abajo': panelDebajo, 'panel-izquierda': panelAlaIzquierda, tapa }"
     :style="{ right: `${derecha}px`, bottom: `${abajo}px`, ...colores }"
     @keydown="alTeclaRaiz"
   >
@@ -709,6 +755,11 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   z-index: 900;
   width: 56px;
   height: 56px;
+}
+/* Encima de un botón del contenido: casi transparente y el clic pasa al botón (I5). */
+.lobo.tapa {
+  opacity: 0.25;
+  pointer-events: none;
 }
 /* Sin círculo: la cabeza entera flota con un brillo cian suave alrededor (filtro, no un aro). */
 .lobito {

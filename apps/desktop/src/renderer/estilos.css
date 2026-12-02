@@ -196,13 +196,21 @@ body {
   gap: var(--wc-esp-3) var(--wc-esp-4);
   margin-bottom: var(--wc-esp-4);
 }
+/*
+ * La base de 320 px solo vale en la cabecera común, que es una fila. En una vista en columna
+ * (Registros, Depuración, Servicios › PHP…) esa base era su ALTO: un hueco de ~300 px bajo la
+ * descripción (QA final, I1). Fuera de la cabecera ocupa lo que su texto.
+ */
 .wc-descripcion-vista {
-  flex: 1 1 320px;
+  flex: 0 1 auto;
   min-width: 0;
   max-width: 80ch;
   margin: 0;
   color: var(--wc-texto-secundario);
   line-height: var(--wc-interlineado);
+}
+.wc-cabecera-vista > .wc-descripcion-vista {
+  flex: 1 1 320px;
 }
 /* Sin cabecera de acciones, la descripción deja el mismo aire antes del contenido. */
 p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
@@ -388,4 +396,26 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
 .mono .n-input__placeholder,
 .herr-mono .n-input__placeholder {
   font-style: italic;
+}
+
+/*
+ * Contraste de las etiquetas pequeñas (QA final, M1): «Aviso», «Error» e «Instalada» quedaban por
+ * debajo de 4,5:1 sobre su fondo teñido. El color del texto se oscurece (claro) o aclara (oscuro).
+ */
+:root[data-tema='claro'] .n-tag.n-tag--warning-type {
+  color: #8a5300;
+}
+:root[data-tema='claro'] .n-tag.n-tag--error-type {
+  color: #b0243f;
+}
+:root[data-tema='claro'] .n-tag.n-tag--success-type {
+  color: #1d6b3f;
+}
+:root[data-tema='oscuro'] .n-tag.n-tag--error-type {
+  color: #ff8a9a;
+}
+/* Un botón verde desactivado parecía activo (verde lavado): se ve gris, como desactivado. */
+.n-button.n-button--disabled.n-button--success-type,
+.n-button.n-button--disabled.n-button--primary-type {
+  filter: grayscale(0.9);
 }
