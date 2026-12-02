@@ -6,6 +6,8 @@ import {
   INTERVALO_MIN_AVISO_MS,
   VENTANA_REFERENCIA_CORREGIDOS_MS,
   leerEstadoGuardado,
+  limiteAvisoTemperatura,
+  UMBRALES_AVISO_TEMPERATURA,
 } from '../src/discos/alertas';
 import type { DiscoSalud, MotivoVeredicto, Veredicto } from '../src/discos/tipos';
 
@@ -173,6 +175,8 @@ describe('leerEstadoGuardado', () => {
         avisoNivel: 0,
         avisoEn: null,
         ultimo: null,
+        caliente: false,
+        avisoTempEn: null,
       },
     });
   });
@@ -379,5 +383,77 @@ describe('una lectura con menos información no rebaja el veredicto (I1)', () =>
       'admin',
     );
     expect(b.estado.discos['d0']?.ultimo).toMatchObject({ veredicto: 'bien', en: T + 1000 });
+  });
+});
+
+describe('aviso de temperatura (ronda usuario)', () => {
+  const caliente = (t: number, extra: Partial<DiscoSalud> = {}): DiscoSalud =>
+    disco('atencion', { contadores: { ...CTR, desgastePct: 10, temperaturaC: t }, ...extra });
+
+  it('umbrales: 70 °C en SSD/NVMe, 55 °C en HDD o el máximo que declara el fabricante', () => {
+    expect(UMBRALES_AVISO_TEMPERATURA).toMatchObject({ ssd: 70, hdd: 55 });
+    expect(limiteAvisoTemperatura(caliente(40))).toBe(70);
+    expect(limiteAvisoTemperatura(caliente(40, { medio: 'hdd', bus: 'sata' }))).toBe(55);
+    expect(
+      limiteAvisoTemperatura(
+        caliente(40, { contadores: { ...CTR, temperaturaC: 40, temperaturaMaxC: 82 } }),
+      ),
+    ).toBe(82);
+    // Un máximo increíblemente bajo (controlador mudo) no cuenta: se usa el del tipo.
+    expect(
+      limiteAvisoTemperatura(
+        caliente(40, { contadores: { ...CTR, temperaturaC: 40, temperaturaMaxC: 20 } }),
+      ),
+    ).toBe(70);
+    expect(limiteAvisoTemperatura(caliente(40, { medio: null, bus: null }))).toBeNull();
+  });
+
+  it('avisa una vez al pasar el umbral, no en bucle, y otra vez solo tras enfriarse y pasar el intervalo', () => {
+    const a = decidirAlertas([caliente(72)], estadoSaludVacio(), T0);
+    expect(a.avisosTemperatura).toEqual([
+      { clave: 'd0', numero: 0, modelo: 'Disco de prueba', temperatura: 72, limite: 70 },
+    ]);
+    // Sigue caliente: no se repite.
+    const b = decidirAlertas([caliente(75)], a.estado, T0 + 30 * 60_000);
+    expect(b.avisosTemperatura).toEqual([]);
+    // Baja un poco (68): aún dentro de la histéresis, sigue «caliente».
+    const c = decidirAlertas([caliente(68)], b.estado, T0 + 60 * 60_000);
+    expect(c.estado.discos['d0']!.caliente).toBe(true);
+    // Se enfría (64 ≤ 70 − 5) y vuelve a subir antes del intervalo: no avisa.
+    const d = decidirAlertas([caliente(64)], c.estado, T0 + 90 * 60_000);
+    expect(d.estado.discos['d0']!.caliente).toBe(false);
+    const e = decidirAlertas([caliente(71)], d.estado, T0 + 2 * 3_600_000);
+    expect(e.avisosTemperatura).toEqual([]);
+    // Tras enfriarse otra vez y pasar el intervalo, sí vuelve a avisar.
+    const f = decidirAlertas([caliente(60)], e.estado, T0 + 3 * 3_600_000);
+    const g = decidirAlertas([caliente(71)], f.estado, T0 + INTERVALO_MIN_AVISO_MS + 1);
+    expect(g.avisosTemperatura).toHaveLength(1);
+  });
+
+  it('un HDD avisa a 55 °C y uno con máximo del fabricante solo al llegar a él', () => {
+    const hdd = (t: number) => caliente(t, { medio: 'hdd', bus: 'sata' });
+    expect(decidirAlertas([hdd(54)], estadoSaludVacio(), T0).avisosTemperatura).toEqual([]);
+    expect(decidirAlertas([hdd(55)], estadoSaludVacio(), T0).avisosTemperatura).toHaveLength(1);
+    const fab = (t: number) =>
+      caliente(t, {
+        contadores: { ...CTR, desgastePct: 10, temperaturaC: t, temperaturaMaxC: 80 },
+      });
+    expect(decidirAlertas([fab(75)], estadoSaludVacio(), T0).avisosTemperatura).toEqual([]);
+    expect(decidirAlertas([fab(80)], estadoSaludVacio(), T0).avisosTemperatura).toHaveLength(1);
+  });
+
+  it('sin temperatura (lectura sin contadores) no cambia nada', () => {
+    const a = decidirAlertas([caliente(72)], estadoSaludVacio(), T0);
+    const b = decidirAlertas([disco('bien')], a.estado, T0 + 60_000);
+    expect(b.avisosTemperatura).toEqual([]);
+    expect(b.estado.discos['d0']!.caliente).toBe(true);
+  });
+
+  it('el estado guardado conserva «caliente» y rechaza un aviso con fecha del futuro', () => {
+    const r = leerEstadoGuardado(
+      { discos: { d0: { veredicto: 'bien', caliente: true, avisoTempEn: T0 + 10 } } },
+      T0,
+    );
+    expect(r.discos['d0']).toMatchObject({ caliente: true, avisoTempEn: null });
   });
 });

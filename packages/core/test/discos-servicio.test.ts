@@ -138,6 +138,37 @@ describe('SaludDiscos', () => {
     await s.guardado();
   });
 
+  it('NVMe a 74 °C: aviso de temperatura (además del de atención), una sola vez y no si están apagados', async () => {
+    const lectura: LecturaDiscos = {
+      discos: [nvme({ contadores: { ...contadoresNulos, temperaturaC: 74 } })],
+      prediccion: 'ok',
+    };
+    const { s, avisos, avanzar } = montar(lectura);
+    await s.leer();
+    const temp = avisos.filter((a) => a.codigo === 'avisos.disco_temperatura');
+    expect(temp).toHaveLength(1);
+    expect(temp[0]).toMatchObject({
+      tipo: 'salud-disco',
+      nivel: 'aviso',
+      accion: { ruta: 'herramientas', foco: 'saludDiscos' },
+      datos: {
+        temperatura: 74,
+        limite: 70,
+        modelo: 'Disco NVMe de ejemplo',
+        fuente: 'disco-temp:0',
+      },
+    });
+    avanzar(30 * 60_000);
+    await s.leer();
+    expect(avisos.filter((a) => a.codigo === 'avisos.disco_temperatura')).toHaveLength(1);
+    await s.guardado();
+
+    const apagados = montar(lectura, false);
+    await apagados.s.leer();
+    expect(apagados.avisos).toEqual([]);
+    await apagados.s.guardado();
+  });
+
   it('un evento crítico del disco se lista con su disco y gravedad', async () => {
     const { s, plataforma } = montar({ discos: [], prediccion: 'ok' });
     const ev: EventoDisco = {

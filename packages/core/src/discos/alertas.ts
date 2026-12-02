@@ -1,4 +1,10 @@
-import { GRAVEDAD_VEREDICTO, tieneContadores, type ResultadoVeredicto } from './veredicto';
+import {
+  GRAVEDAD_VEREDICTO,
+  temperaturaCreible,
+  tieneContadores,
+  UMBRALES_DISCO,
+  type ResultadoVeredicto,
+} from './veredicto';
 import type {
   ContadoresDisco,
   DatoConservado,
@@ -50,6 +56,10 @@ export interface EstadoDiscoGuardado {
   avisoEn: number | null;
   /** Último resultado de los contadores (null si nunca se leyeron). */
   ultimo: UltimoContadores | null;
+  /** Se avisó de temperatura alta y todavía no bajó del umbral menos la histéresis. */
+  caliente?: boolean;
+  /** Cuándo se publicó el último aviso de temperatura (ms desde 1970). */
+  avisoTempEn?: number | null;
 }
 
 export interface EstadoSaludGuardado {
@@ -142,7 +152,39 @@ export interface AvisoDiscoPorPublicar {
 
 export interface DecisionAlertas {
   avisos: AvisoDiscoPorPublicar[];
+  /** Discos que pasaron a estar demasiado calientes (aviso aparte, ronda de usuario). */
+  avisosTemperatura: AvisoTemperaturaPorPublicar[];
   estado: EstadoSaludGuardado;
+}
+
+/**
+ * Aviso de temperatura (ronda de usuario): se avisa cuando un disco supera el umbral crítico que
+ * declara el fabricante (`TemperatureMax`) o, sin él, 70 °C en SSD/NVMe y 55 °C en HDD. Son más altos
+ * que los de «Atención» del veredicto (60 y 50): este aviso es para cuando el calor ya es serio.
+ * Una vez avisado, no se repite hasta que la temperatura baja `histeresis` grados por debajo del
+ * umbral (el disco se enfrió) y han pasado `INTERVALO_MIN_AVISO_MS`.
+ */
+export const UMBRALES_AVISO_TEMPERATURA = { ssd: 70, hdd: 55, histeresis: 5 } as const;
+
+export interface AvisoTemperaturaPorPublicar {
+  clave: string;
+  numero: number;
+  modelo: string | null;
+  temperatura: number;
+  limite: number;
+}
+
+/** Umbral del aviso de temperatura de un disco; null si no se sabe su tipo ni su máximo. */
+export function limiteAvisoTemperatura(
+  d: Pick<DiscoSalud, 'medio' | 'bus' | 'contadores'>,
+): number | null {
+  const declarado = temperaturaCreible(d.contadores?.temperaturaMaxC ?? null);
+  if (declarado !== null && declarado >= UMBRALES_DISCO.temperaturaMaxFabricanteMin) {
+    return declarado;
+  }
+  if (d.medio === 'ssd' || d.bus === 'nvme') return UMBRALES_AVISO_TEMPERATURA.ssd;
+  if (d.medio === 'hdd') return UMBRALES_AVISO_TEMPERATURA.hdd;
+  return null;
 }
 
 /**
@@ -160,8 +202,33 @@ export function decidirAlertas(
 ): DecisionAlertas {
   const discos: Record<string, EstadoDiscoGuardado> = {};
   const avisos: AvisoDiscoPorPublicar[] = [];
+  const avisosTemperatura: AvisoTemperaturaPorPublicar[] = [];
   for (const d of actuales) {
     const antes = previo.discos[d.clave];
+    // Temperatura: aviso aparte, una vez por subida (con histéresis) y como mucho cada intervalo.
+    let caliente = antes?.caliente ?? false;
+    let avisoTempEn = antes?.avisoTempEn ?? null;
+    const temp = temperaturaCreible(d.contadores?.temperaturaC ?? null);
+    const limite = limiteAvisoTemperatura(d);
+    if (temp !== null && limite !== null) {
+      if (temp >= limite) {
+        const reciente = avisoTempEn !== null && ahora - avisoTempEn < intervaloMs;
+        if (!caliente && !reciente) {
+          avisosTemperatura.push({
+            clave: d.clave,
+            numero: d.numero,
+            modelo: d.modelo,
+            temperatura: temp,
+            limite,
+          });
+          avisoTempEn = ahora;
+        }
+        caliente = true;
+      } else if (temp <= limite - UMBRALES_AVISO_TEMPERATURA.histeresis) {
+        caliente = false;
+      }
+    }
+    const calor = { caliente, avisoTempEn };
     // Referencia de errores corregidos: se renueva si no había, si bajó o si pasó la ventana.
     const actual = d.contadores?.erroresLecturaCorregidos ?? null;
     let corregidos = antes?.corregidos ?? null;
@@ -178,7 +245,7 @@ export function decidirAlertas(
     }
     const ultimo = resultadoDeContadores(d, ahora, origen) ?? antes?.ultimo ?? null;
     if (d.veredicto === 'no_disponible') {
-      if (antes) discos[d.clave] = { ...antes, corregidos, corregidosEn, ultimo };
+      if (antes) discos[d.clave] = { ...antes, corregidos, corregidosEn, ultimo, ...calor };
       continue;
     }
     const nivel = GRAVEDAD_VEREDICTO[d.veredicto];
@@ -206,11 +273,12 @@ export function decidirAlertas(
       avisoNivel,
       avisoEn,
       ultimo,
+      ...calor,
     };
   }
   // Los discos que no se vieron esta vez (desconectados) se conservan: si vuelven, sigue su historia.
   for (const [k, v] of Object.entries(previo.discos)) if (!(k in discos)) discos[k] = v;
-  return { avisos, estado: { version: 1, discos } };
+  return { avisos, avisosTemperatura, estado: { version: 1, discos } };
 }
 
 const esNumero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -293,6 +361,8 @@ export function leerEstadoGuardado(
       avisoNivel: o['avisoNivel'] === 1 || o['avisoNivel'] === 2 ? o['avisoNivel'] : 0,
       avisoEn: pasado(o['avisoEn']) ? o['avisoEn'] : null,
       ultimo: ultimoGuardado(o['ultimo'], ahora),
+      caliente: o['caliente'] === true,
+      avisoTempEn: pasado(o['avisoTempEn']) ? o['avisoTempEn'] : null,
     };
   }
   return res;

@@ -109,6 +109,8 @@ Convierte texto en voz con voces neuronales que funcionan en este equipo (el tex
 
 La misma insignia de color se usa en los modelos de IA (ligero, equilibrado, pesado) y en **Salud de discos** (buena, regular, mala).
 
+**Avisos de Salud de discos:** con el aviso «Salud del disco» activado en **Ajustes → Avisos** (y en Telegram, si lo tiene conectado), WolfCore Dev revisa los discos cada 30 minutos y avisa en la campana cuando un disco **pasa a un estado peor** (atención o crítico, es decir, por debajo de «regular») y cuando **se calienta demasiado**: a partir del máximo que declara el fabricante o, si no lo declara, de **70 °C en SSD/NVMe** y **55 °C en HDD**. Cada aviso sale **una vez** por disco y estado: el de temperatura no se repite hasta que el disco baja 5 °C del umbral y han pasado 6 horas. La temperatura solo se conoce cuando Windows la entrega (a menudo, con la lectura de administrador).
+
 ### Voz a texto (Archivos y medios)
 
 Transcribe un archivo de audio o una grabación del micrófono con un motor local (el audio no sale del equipo). Para grabar, pulse **Pulsar para grabar**: el botón se vuelve rojo, aparece **● GRABANDO** y un temporizador; pulse **Detener** (o la tecla **Esc**) para terminar. Una grabación dura como mucho 15 minutos; al llegar al tope se detiene sola. Luego pulse **Transcribir**.

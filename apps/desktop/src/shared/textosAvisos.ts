@@ -49,6 +49,10 @@ const ES: Diccionario = {
           : 'Un disco necesita atención',
       cuerpo: `${limpio(d['modelo'], 'Un disco')}: Revise la salud de los discos y haga un respaldo.`,
     }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'Un disco está muy caliente',
+      cuerpo: `${limpio(d['modelo'], 'Un disco')}: ${limpio(d['temperatura'], '?')} °C (se avisa desde ${limpio(d['limite'], '?')} °C). Revise la ventilación y Salud de discos; si sigue así, haga un respaldo.`,
+    }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Un servicio se detuvo con un error',
       cuerpo: `${limpio(d['nombre'], 'Un servicio')} dejó de funcionar. Abra Servicios para ver el detalle.`,
@@ -271,6 +275,10 @@ const EN: Diccionario = {
         d['estado'] === 'critico' ? 'A disk is in a critical state' : 'A disk needs attention',
       cuerpo: `${limpio(d['modelo'], 'A disk')}: Review the disk health and make a backup.`,
     }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'A drive is running very hot',
+      cuerpo: `${limpio(d['modelo'], 'A drive')}: ${limpio(d['temperatura'], '?')} °C (warning from ${limpio(d['limite'], '?')} °C). Check the airflow and Disk health; if it stays like this, make a backup.`,
+    }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'A service stopped with an error',
       cuerpo: `${limpio(d['nombre'], 'A service')} stopped working. Open Services for details.`,
@@ -489,6 +497,10 @@ const PT: Diccionario = {
           ? 'Um disco está em estado crítico'
           : 'Um disco precisa de atenção',
       cuerpo: `${limpio(d['modelo'], 'Um disco')}: Confira a saúde dos discos e faça um backup.`,
+    }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'Um disco está muito quente',
+      cuerpo: `${limpio(d['modelo'], 'Um disco')}: ${limpio(d['temperatura'], '?')} °C (aviso a partir de ${limpio(d['limite'], '?')} °C). Verifique a ventilação e a Saúde dos discos; se continuar assim, faça um backup.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Um serviço parou com um erro',
@@ -716,6 +728,10 @@ const FR: Diccionario = {
           ? 'Un disque est dans un état critique'
           : 'Un disque demande de l’attention',
       cuerpo: `${limpio(d['modelo'], 'Un disque')}: Consultez la santé des disques et faites une sauvegarde.`,
+    }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'Un disque est très chaud',
+      cuerpo: `${limpio(d['modelo'], 'Un disque')} : ${limpio(d['temperatura'], '?')} °C (alerte à partir de ${limpio(d['limite'], '?')} °C). Vérifiez la ventilation et la Santé des disques ; si cela continue, faites une sauvegarde.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Un service s’est arrêté sur une erreur',
@@ -946,6 +962,10 @@ const DE: Diccionario = {
           : 'Ein Laufwerk benötigt Aufmerksamkeit',
       cuerpo: `${limpio(d['modelo'], 'Ein Laufwerk')}: Prüfen Sie den Zustand der Laufwerke und erstellen Sie eine Sicherung.`,
     }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'Ein Laufwerk ist sehr heiß',
+      cuerpo: `${limpio(d['modelo'], 'Ein Laufwerk')}: ${limpio(d['temperatura'], '?')} °C (Warnung ab ${limpio(d['limite'], '?')} °C). Prüfen Sie die Belüftung und den Laufwerkszustand; bleibt es so, erstellen Sie eine Sicherung.`,
+    }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Ein Dienst wurde mit einem Fehler beendet',
       cuerpo: `${limpio(d['nombre'], 'Ein Dienst')} funktioniert nicht mehr. Öffnen Sie Dienste für Details.`,
@@ -1172,6 +1192,10 @@ const IT: Diccionario = {
         d['estado'] === 'critico' ? 'Un disco è in stato critico' : 'Un disco richiede attenzione',
       cuerpo: `${limpio(d['modelo'], 'Un disco')}: Controlli lo stato dei dischi e faccia una copia di sicurezza.`,
     }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'Un disco è molto caldo',
+      cuerpo: `${limpio(d['modelo'], 'Un disco')}: ${limpio(d['temperatura'], '?')} °C (avviso da ${limpio(d['limite'], '?')} °C). Controlla la ventilazione e la Salute dei dischi; se continua così, fai un backup.`,
+    }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Un servizio si è fermato con un errore',
       cuerpo: `${limpio(d['nombre'], 'Un servizio')} ha smesso di funzionare. Apra Servizi per i dettagli.`,
@@ -1396,6 +1420,10 @@ const RU: Diccionario = {
       titulo: d['estado'] === 'critico' ? 'Диск в критическом состоянии' : 'Диск требует внимания',
       cuerpo: `${limpio(d['modelo'], 'Диск')}: Проверьте состояние дисков и сделайте резервную копию.`,
     }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'Диск сильно нагрелся',
+      cuerpo: `${limpio(d['modelo'], 'Диск')}: ${limpio(d['temperatura'], '?')} °C (предупреждение с ${limpio(d['limite'], '?')} °C). Проверьте охлаждение и «Состояние дисков»; если так и останется, сделайте резервную копию.`,
+    }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Служба остановилась с ошибкой',
       cuerpo: `${limpio(d['nombre'], 'Служба')} перестала работать. Откройте Службы для подробностей.`,
@@ -1615,6 +1643,10 @@ const ZH: Diccionario = {
       titulo: d['estado'] === 'critico' ? '有磁盘处于严重状态' : '有磁盘需要注意',
       cuerpo: `${limpio(d['modelo'], '一个磁盘')}: 请查看磁盘健康状况并进行备份。`,
     }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: '有磁盘温度过高',
+      cuerpo: `${limpio(d['modelo'], '某个磁盘')}：${limpio(d['temperatura'], '?')} °C（${limpio(d['limite'], '?')} °C 起提醒）。请检查散热和“磁盘健康”；如果持续如此，请做好备份。`,
+    }),
     'avisos.servicio_caido': (d) => ({
       titulo: '某项服务因错误停止',
       cuerpo: `${limpio(d['nombre'], '某项服务')} 已停止运行。请打开“服务”查看详情。`,
@@ -1833,6 +1865,10 @@ const JA: Diccionario = {
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'ディスクが危険な状態です' : 'ディスクに注意が必要です',
       cuerpo: `${limpio(d['modelo'], 'ディスク')}: ディスクの健全性を確認してバックアップを取ってください。`,
+    }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'ディスクがかなり高温です',
+      cuerpo: `${limpio(d['modelo'], 'ディスク')}: ${limpio(d['temperatura'], '?')} °C（${limpio(d['limite'], '?')} °C から通知）。冷却と「ディスクの健康状態」を確認し、続くようならバックアップを取ってください。`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'サービスがエラーで停止しました',
@@ -2054,6 +2090,10 @@ const KO: Diccionario = {
         d['estado'] === 'critico' ? '디스크가 위험한 상태입니다' : '디스크에 주의가 필요합니다',
       cuerpo: `${limpio(d['modelo'], '디스크')}: 디스크 상태를 확인하고 백업하십시오.`,
     }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: '디스크 온도가 매우 높습니다',
+      cuerpo: `${limpio(d['modelo'], '디스크')}: ${limpio(d['temperatura'], '?')} °C(${limpio(d['limite'], '?')} °C부터 알림). 통풍과 디스크 상태를 확인하고, 계속되면 백업하세요.`,
+    }),
     'avisos.servicio_caido': (d) => ({
       titulo: '서비스가 오류로 중지되었습니다',
       cuerpo: `${limpio(d['nombre'], '서비스')}의 작동이 중지되었습니다. 자세한 내용을 보려면 서비스를 여십시오.`,
@@ -2272,6 +2312,10 @@ const HI: Diccionario = {
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'एक डिस्क गंभीर स्थिति में है' : 'एक डिस्क पर ध्यान देने की ज़रूरत है',
       cuerpo: `${limpio(d['modelo'], 'एक डिस्क')}: डिस्क की सेहत देखें और बैकअप लें।`,
+    }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'एक डिस्क बहुत गर्म है',
+      cuerpo: `${limpio(d['modelo'], 'एक डिस्क')}: ${limpio(d['temperatura'], '?')} °C (${limpio(d['limite'], '?')} °C से चेतावनी)। हवा का प्रवाह और डिस्क स्वास्थ्य जाँचें; ऐसा ही रहे तो बैकअप लें।`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'एक सेवा त्रुटि के साथ बंद हो गई',
@@ -2496,6 +2540,10 @@ const TR: Diccionario = {
         d['estado'] === 'critico' ? 'Bir disk kritik durumda' : 'Bir disk dikkat gerektiriyor',
       cuerpo: `${limpio(d['modelo'], 'Bir disk')}: Disk sağlığını inceleyin ve yedek alın.`,
     }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'Bir disk çok ısındı',
+      cuerpo: `${limpio(d['modelo'], 'Bir disk')}: ${limpio(d['temperatura'], '?')} °C (${limpio(d['limite'], '?')} °C’den itibaren uyarı). Havalandırmayı ve Disk sağlığını denetleyin; böyle sürerse yedek alın.`,
+    }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Bir hizmet hatayla durdu',
       cuerpo: `${limpio(d['nombre'], 'Bir hizmet')} çalışmayı durdurdu. Ayrıntılar için Hizmetler bölümünü açın.`,
@@ -2718,6 +2766,10 @@ const ID: Diccionario = {
           : 'Sebuah disk perlu perhatian',
       cuerpo: `${limpio(d['modelo'], 'Sebuah disk')}: Periksa kesehatan disk, lalu buat cadangan.`,
     }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'Sebuah disk sangat panas',
+      cuerpo: `${limpio(d['modelo'], 'Sebuah disk')}: ${limpio(d['temperatura'], '?')} °C (peringatan mulai ${limpio(d['limite'], '?')} °C). Periksa aliran udara dan Kesehatan disk; jika terus begini, buat cadangan.`,
+    }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Layanan berhenti karena kesalahan',
       cuerpo: `${limpio(d['nombre'], 'Sebuah layanan')} berhenti bekerja. Buka Layanan untuk melihat detailnya.`,
@@ -2939,6 +2991,10 @@ const PL: Diccionario = {
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'Dysk jest w stanie krytycznym' : 'Dysk wymaga uwagi',
       cuerpo: `${limpio(d['modelo'], 'Dysk')}: Proszę sprawdzić kondycję dysków i wykonać kopię zapasową.`,
+    }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'Dysk jest bardzo gorący',
+      cuerpo: `${limpio(d['modelo'], 'Dysk')}: ${limpio(d['temperatura'], '?')} °C (ostrzeżenie od ${limpio(d['limite'], '?')} °C). Sprawdź chłodzenie i Stan dysków; jeśli tak zostanie, zrób kopię zapasową.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Usługa zatrzymała się z błędem',
@@ -3163,6 +3219,10 @@ const NL: Diccionario = {
           : 'Een schijf heeft aandacht nodig',
       cuerpo: `${limpio(d['modelo'], 'Een schijf')}: Controleer de gezondheid van de schijven en maak een back-up.`,
     }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'Een schijf is erg heet',
+      cuerpo: `${limpio(d['modelo'], 'Een schijf')}: ${limpio(d['temperatura'], '?')} °C (waarschuwing vanaf ${limpio(d['limite'], '?')} °C). Controleer de ventilatie en de schijfgezondheid; blijft het zo, maak dan een back-up.`,
+    }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Een dienst is gestopt met een fout',
       cuerpo: `${limpio(d['nombre'], 'Een dienst')} werkt niet meer. Open Diensten voor meer details.`,
@@ -3386,6 +3446,10 @@ const UK: Diccionario = {
     'avisos.disco_salud': (d) => ({
       titulo: d['estado'] === 'critico' ? 'Диск у критичному стані' : 'Диск потребує уваги',
       cuerpo: `${limpio(d['modelo'], 'Диск')}: Перевірте стан дисків і зробіть резервну копію.`,
+    }),
+    'avisos.disco_temperatura': (d) => ({
+      titulo: 'Диск дуже нагрівся',
+      cuerpo: `${limpio(d['modelo'], 'Диск')}: ${limpio(d['temperatura'], '?')} °C (попередження з ${limpio(d['limite'], '?')} °C). Перевірте охолодження й «Стан дисків»; якщо так і залишиться, зробіть резервну копію.`,
     }),
     'avisos.servicio_caido': (d) => ({
       titulo: 'Служба зупинилася з помилкою',
