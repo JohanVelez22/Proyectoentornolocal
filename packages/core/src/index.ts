@@ -454,8 +454,10 @@ export {
   METODOS_AUTH_SSH,
   PROTOCOLOS_TERMINAL,
   VISIBILIDADES_ASCIINEMA,
+  mismaIdentidad,
   normalizarHost,
   puertoValido,
+  rutaClaveAdmisible,
   type AgenteSsh,
   type CastLeido,
   type ConfigTerminalRemota,
@@ -477,6 +479,7 @@ export {
 } from './terminalRemota/tipos';
 export {
   SERVIDOR_ASCIINEMA,
+  idSecretoAsciinema,
   servidorAsciinemaValido,
   urlVincular as urlVincularAsciinema,
 } from './terminalRemota/asciinema';

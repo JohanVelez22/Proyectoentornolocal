@@ -6,16 +6,22 @@
  *  - la frase de paso se usa en esta llamada y se olvida;
  *  - el install-id de asciinema se genera aquí la primera vez y solo sale en la cabecera de la
  *    subida o en la URL de vinculación que se abre en el navegador del sistema.
- * Las rutas de archivos salen de diálogos (`RutasElegidas`) o, la clave, de un host guardado.
+ * Las rutas de archivos salen de diálogos (`RutasElegidas`) o, la clave, de un host guardado o de
+ * la importación de PuTTY hecha aquí. La contraseña recordada de un host solo se usa (y solo se
+ * guarda, tras autenticarse) contra ESE servidor, puerto, usuario y método.
  */
 import { randomUUID } from 'node:crypto';
 import {
   AGENTES_SSH,
+  ErrorWolf,
   ID_HOST,
   ID_SESION,
   LIMITES_TERMINAL,
   METODOS_AUTH_SSH,
   PROTOCOLOS_TERMINAL,
+  idSecretoAsciinema,
+  mismaIdentidad,
+  rutaClaveAdmisible,
   urlVincularAsciinema,
   type HostGuardado,
   type Nucleo,
@@ -35,6 +41,19 @@ export interface ContextoTerminalRemota {
 }
 
 type Manejador = (n: Nucleo, s: ContextoTerminalRemota, ...args: unknown[]) => unknown;
+
+/** Rutas de clave que vinieron de la importación de PuTTY (leídas aquí, no de la ventana). */
+const rutasPutty = new Set<string>();
+
+const claveNoElegida = (): ErrorWolf =>
+  new ErrorWolf('ssh.clave_no_elegida', 'Elija el archivo de la clave privada.');
+const sinCifrado = (): ErrorWolf =>
+  new ErrorWolf('secretos.sin_cifrado', 'El cifrado del sistema no está disponible.');
+const noCoincide = (): ErrorWolf =>
+  new ErrorWolf(
+    'ssh.contrasena_no_coincide',
+    'La contraseña recordada es de otro servidor o usuario.',
+  );
 
 const invalido = (nombre: string): Error => new Error(`Argumento no válido: ${nombre}`);
 
@@ -110,9 +129,10 @@ async function opcionesConexion(
   const o = objeto(v, 'conexión');
   const hostId = o['hostId'] === undefined || o['hostId'] === null ? null : idHost(o['hostId']);
   const rutaClave = textoOpcional(o['rutaClave'], 1024, 'clave');
+  if (rutaClave && !rutaClaveAdmisible(rutaClave)) throw claveNoElegida();
   if (rutaClave && !s.elegidas.tiene(rutaClave, 'abrir')) {
     const h = hostId ? await n.terminalRemota.host(hostId) : null;
-    if (!h || h.rutaClave !== rutaClave) throw new Error('Elija el archivo desde el diálogo');
+    if (!h || h.rutaClave !== rutaClave) throw claveNoElegida();
   }
   return {
     protocolo: de(o['protocolo'], PROTOCOLOS_TERMINAL, 'protocolo'),
@@ -134,44 +154,111 @@ async function opcionesConexion(
   };
 }
 
-/** install-id de asciinema: se genera una sola vez y vive cifrado en el almacén de secretos. */
-async function idInstalacion(s: ContextoTerminalRemota): Promise<string> {
-  const previo = await s.secretos.leer('asciinema');
+/**
+ * install-id de asciinema: uno por servidor (un servidor no puede usar el de otro), generado la
+ * primera vez y guardado cifrado en el almacén de secretos.
+ */
+async function idInstalacion(s: ContextoTerminalRemota, servidor: string): Promise<string> {
+  if (!s.secretos.disponible()) throw sinCifrado();
+  const id = idSecretoAsciinema(servidor) as `asciinema:${string}`;
+  const previo = await s.secretos.leer(id);
   if (previo) return previo;
   const nuevo = randomUUID();
-  await s.secretos.guardar('asciinema', nuevo);
+  await s.secretos.guardar(id, nuevo);
   return nuevo;
 }
 
 export const MANEJADORES_TERMINAL_REMOTA = {
   'terminalRemota.hosts': (n) => n.terminalRemota.hosts(),
-  'terminalRemota.guardarHost': (n, _s, h) => n.terminalRemota.guardarHost(entradaHost(h)),
+  'terminalRemota.guardarHost': async (n, s, h) => {
+    const e = entradaHost(h);
+    const previo = e.id ? (await n.terminalRemota.hosts()).find((x) => x.id === e.id) : undefined;
+    // La ruta de la clave nunca la inventa la ventana: diálogo, la que ya tenía o la de PuTTY.
+    if (e.rutaClave) {
+      const conocida =
+        s.elegidas.tiene(e.rutaClave, 'abrir') ||
+        previo?.rutaClave === e.rutaClave ||
+        rutasPutty.has(e.rutaClave);
+      if (!conocida || !rutaClaveAdmisible(e.rutaClave)) throw claveNoElegida();
+    }
+    // «Recordar» no lo decide la ventana: se conserva solo si el destino no cambió.
+    const misma = previo !== undefined && mismaIdentidad(previo, e);
+    e.recordarContrasena = misma && previo.recordarContrasena;
+    const r = await n.terminalRemota.guardarHost(e);
+    if (!misma && s.secretos.hay(`ssh:${r.id}`)) await s.secretos.borrar(`ssh:${r.id}`);
+    return r;
+  },
   'terminalRemota.borrarHost': async (n, s, id, conf) => {
     const host = idHost(id);
     await n.terminalRemota.borrarHost(host, confirmado(conf));
     // La contraseña recordada (si la había) se va con el host.
     if (s.secretos.hay(`ssh:${host}`)) await s.secretos.borrar(`ssh:${host}`);
   },
-  'terminalRemota.sesionesPutty': (n) => n.terminalRemota.sesionesPutty(),
+  'terminalRemota.sesionesPutty': async (n) => {
+    const sesiones = await n.terminalRemota.sesionesPutty();
+    for (const x of sesiones)
+      if (x.rutaClave && rutaClaveAdmisible(x.rutaClave)) rutasPutty.add(x.rutaClave);
+    return sesiones;
+  },
   'terminalRemota.elegirClave': async (_n, s) => s.elegidas.registrar(await s.elegirArchivo()),
   'terminalRemota.conectar': async (n, s, o, sec) => {
-    const op = await opcionesConexion(n, s, o);
+    let op = await opcionesConexion(n, s, o);
     const se = sec === undefined ? {} : objeto(sec, 'secretos');
     let contrasena = textoOpcional(se['contrasena'], 4096, 'contraseña');
     const frase = textoOpcional(se['frase'], 1024, 'frase');
-    if (!contrasena && se['usarGuardada'] === true && op.hostId) {
-      contrasena = s.secretos.hay(`ssh:${op.hostId}`)
-        ? await s.secretos.leer(`ssh:${op.hostId}`)
-        : null;
+    const usar = se['usarGuardada'] === true;
+    const recordar = se['recordar'] === true;
+    const hostId = op.hostId ?? null;
+    if (usar || recordar) {
+      // La contraseña recordada es de UN host: el destino sale de ese host y lo enviado tiene
+      // que coincidir (servidor, puerto, usuario, protocolo y método).
+      if (!hostId) throw noCoincide();
+      const h = await n.terminalRemota.host(hostId);
+      const enviado = {
+        protocolo: op.protocolo,
+        host: op.host,
+        puerto: op.puerto,
+        usuario: op.usuario ?? null,
+        auth: op.auth ?? 'contrasena',
+      };
+      if (h.protocolo !== 'ssh' || h.auth !== 'contrasena' || !mismaIdentidad(h, enviado)) {
+        throw noCoincide();
+      }
+      op = { ...op, protocolo: h.protocolo, host: h.host, puerto: h.puerto, usuario: h.usuario };
+      if (!contrasena && usar) {
+        contrasena = s.secretos.hay(`ssh:${hostId}`)
+          ? await s.secretos.leer(`ssh:${hostId}`)
+          : null;
+      }
     }
     const r = await n.terminalRemota.conectar(op, { contrasena, frase });
-    // Solo si la persona lo pidió, y sin tocar config.json: la contraseña va cifrada al almacén.
-    if (se['recordar'] === true && op.hostId && contrasena && s.secretos.disponible()) {
-      await s.secretos.guardar(`ssh:${op.hostId}`, contrasena);
-      const h = await n.terminalRemota.host(op.hostId);
-      if (!h.recordarContrasena) {
-        await n.terminalRemota.guardarHost({ ...h, recordarContrasena: true });
-      }
+    // Solo si la persona lo pidió y solo cuando el servidor la ACEPTÓ (fase «conectado»).
+    if (recordar && hostId && contrasena) {
+      if (!s.secretos.disponible()) throw sinCifrado();
+      const clave = contrasena;
+      const destino = op;
+      void n.terminalRemota
+        .esperarConexion(r.id)
+        .then(async (ok) => {
+          if (!ok) return;
+          const h = await n.terminalRemota.host(hostId);
+          if (
+            !mismaIdentidad(h, {
+              protocolo: destino.protocolo,
+              host: destino.host,
+              puerto: destino.puerto,
+              usuario: destino.usuario ?? null,
+              auth: destino.auth ?? 'contrasena',
+            })
+          ) {
+            return;
+          }
+          await s.secretos.guardar(`ssh:${hostId}`, clave);
+          if (!h.recordarContrasena) {
+            await n.terminalRemota.guardarHost({ ...h, recordarContrasena: true });
+          }
+        })
+        .catch(() => undefined);
     }
     return r;
   },
@@ -227,15 +314,17 @@ export const MANEJADORES_TERMINAL_REMOTA = {
     confirmado(conf);
     const archivo = rutaElegida(s, ruta);
     const op = objeto(o, 'opciones');
-    if (!s.secretos.disponible()) throw new Error('El cifrado del sistema no está disponible.');
+    const servidor =
+      textoOpcional(op['servidor'], 200, 'servidor') ??
+      (await n.terminalRemota.servidorAsciinema());
     return n.terminalRemota.subirAsciinema(
       archivo,
       {
         titulo: textoOpcional(op['titulo'], 200, 'título'),
         visibilidad: op['visibilidad'],
-        servidor: textoOpcional(op['servidor'], 200, 'servidor') ?? undefined,
+        servidor,
       },
-      await idInstalacion(s),
+      await idInstalacion(s, servidor),
       true,
       await s.version(),
     );
@@ -245,7 +334,6 @@ export const MANEJADORES_TERMINAL_REMOTA = {
     confirmado(conf);
     const srv =
       textoOpcional(servidor, 200, 'servidor') ?? (await n.terminalRemota.servidorAsciinema());
-    if (!s.secretos.disponible()) throw new Error('El cifrado del sistema no está disponible.');
-    await s.abrirUrl(urlVincularAsciinema(srv, await idInstalacion(s)));
+    await s.abrirUrl(urlVincularAsciinema(srv, await idInstalacion(s, srv)));
   },
 } satisfies Record<string, Manejador>;

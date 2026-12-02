@@ -41,6 +41,8 @@ export interface ConexionSsh {
   escribir(texto: string): void;
   redimensionar(columnas: number, filas: number): void;
   cerrar(): void;
+  pausar(): void;
+  reanudar(): void;
 }
 
 /** Algoritmo de una clave pública en formato SSH (`ssh-ed25519`, `rsa-sha2-512`…). */
@@ -190,16 +192,35 @@ export function conectarSsh(o: OpcionesSsh): ConexionSsh {
     config.agent = o.auth.agente;
   }
 
+  // La credencial vive solo hasta autenticarse: después se borran todas las referencias.
+  let auth: AuthSsh | null = o.auth;
+  const olvidarCredenciales = (): void => {
+    auth = null;
+    for (const c of [config, (cliente as unknown as { config?: Record<string, unknown> }).config]) {
+      if (!c) continue;
+      for (const k of ['password', 'privateKey', 'passphrase']) {
+        if (k in c) (c as Record<string, unknown>)[k] = undefined;
+      }
+    }
+  };
+
   let respuestasTeclado = 0;
   cliente.on('keyboard-interactive', (_n, _i, _l, preguntas, terminarTeclado) => {
-    // Solo se contesta una vez y solo con la contraseña: nunca se reenvía a otra pregunta.
-    if (o.auth.tipo === 'contrasena' && respuestasTeclado++ === 0) {
-      const clave = o.auth.contrasena;
-      terminarTeclado(preguntas.map(() => clave));
+    // Solo una vez, solo con la contraseña y solo si es exactamente UNA pregunta sin eco (la de
+    // la contraseña): nunca se contesta con ella a otra cosa (un código, un «¿seguro?»…).
+    const a = auth;
+    if (
+      a?.tipo === 'contrasena' &&
+      respuestasTeclado++ === 0 &&
+      preguntas.length === 1 &&
+      preguntas[0]?.echo !== true
+    ) {
+      terminarTeclado([a.contrasena]);
     } else terminarTeclado([]);
   });
 
   cliente.on('ready', () => {
+    olvidarCredenciales();
     plazo(plazoConexion);
     cliente.shell({ term: 'xterm-256color', cols: o.columnas, rows: o.filas }, (err, stream) => {
       plazo(null);
@@ -214,8 +235,14 @@ export function conectarSsh(o: OpcionesSsh): ConexionSsh {
       o.alConectar();
     });
   });
-  cliente.on('error', (e) => terminar(motivo ?? errorDeConexion(e)));
-  cliente.on('close', () => terminar(motivo ?? undefined));
+  cliente.on('error', (e) => {
+    olvidarCredenciales();
+    terminar(motivo ?? errorDeConexion(e));
+  });
+  cliente.on('close', () => {
+    olvidarCredenciales();
+    terminar(motivo ?? undefined);
+  });
 
   try {
     cliente.connect(config);
@@ -229,6 +256,12 @@ export function conectarSsh(o: OpcionesSsh): ConexionSsh {
     },
     redimensionar(columnas, filas) {
       if (!cerrado && canal) canal.setWindow(filas, columnas, 0, 0);
+    },
+    pausar() {
+      if (!cerrado && canal) canal.pause();
+    },
+    reanudar() {
+      if (!cerrado && canal) canal.resume();
     },
     cerrar() {
       if (cerrado) return;

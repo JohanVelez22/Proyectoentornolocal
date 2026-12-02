@@ -24,7 +24,12 @@ import {
   WONT,
   escaparSalida,
 } from '../src/terminalRemota/telnet';
-import { servidorAsciinemaValido, urlVincular } from '../src/terminalRemota/asciinema';
+import {
+  idSecretoAsciinema,
+  leerAcotado,
+  servidorAsciinemaValido,
+  urlVincular,
+} from '../src/terminalRemota/asciinema';
 import { sesionesDePutty } from '../src/terminalRemota/putty';
 import { normalizarHost } from '../src/terminalRemota/tipos';
 import { algoritmoDeClave, comprobarClavePrivada } from '../src/terminalRemota/ssh';
@@ -126,12 +131,14 @@ interface ServidorSsh {
   ventanas: { cols: number; rows: number }[];
   ptys: { cols: number; rows: number; term: string }[];
   cierres: number;
+  respuestasTeclado: string[][];
   cerrar(): Promise<void>;
 }
 
 const claveCliente = utils.generateKeyPairSync('ed25519', {
   passphrase: 'frase-correcta',
   cipher: 'aes256-cbc',
+  rounds: 16,
 });
 const clienteSinFrase = utils.generateKeyPairSync('ed25519');
 
@@ -155,10 +162,28 @@ async function servidorSsh(): Promise<ServidorSsh> {
     ventanas: [],
     ptys: [],
     cierres: 0,
+    respuestasTeclado: [],
     cerrar: async () => undefined,
   };
   const srv = new Server({ hostKeys: [host.private] }, (cliente) => {
     cliente.on('authentication', (ctx) => {
+      // Teclado interactivo: «kbd1» pregunta solo la contraseña (sin eco); «kbd2» dos cosas.
+      if (ctx.username === 'kbd1' || ctx.username === 'kbd2') {
+        if (ctx.method !== 'keyboard-interactive') return ctx.reject(['keyboard-interactive']);
+        const preguntas =
+          ctx.username === 'kbd1'
+            ? [{ prompt: 'Password: ', echo: false }]
+            : [
+                { prompt: 'Password: ', echo: false },
+                { prompt: 'Código: ', echo: true },
+              ];
+        return ctx.prompt(preguntas, (respuestas) => {
+          estado.respuestasTeclado.push([...respuestas]);
+          return respuestas.length === 1 && respuestas[0] === 'clave secreta'
+            ? ctx.accept()
+            : ctx.reject();
+        });
+      }
       if (ctx.username !== 'ana') return ctx.reject();
       if (ctx.method === 'password') {
         return ctx.password === 'clave secreta' ? ctx.accept() : ctx.reject();
@@ -1080,5 +1105,198 @@ describe('known_hosts propio', () => {
     await expect(h.guardar({ ...base, huella: 'SHA256:' + 'C'.repeat(43) })).rejects.toThrow();
     expect(await h.borrar('srv', 22)).toBe(true);
     expect(await h.borrar('srv', 22)).toBe(false);
+  });
+});
+
+// ----------------------------------------------------------------------- revisión de seguridad
+
+describe('revisión de seguridad de la terminal remota', () => {
+  const huellaConocida = async (b: Banco): Promise<void> =>
+    new HuellasConocidas(b.rutaHuellas).guardar({
+      host: LOCAL,
+      puerto: ssh.puerto,
+      algoritmo: 'ssh-ed25519',
+      huella: ssh.huella,
+    });
+  const hostBase = {
+    nombre: 'Producción',
+    protocolo: 'ssh' as const,
+    host: 'srv.ejemplo.com',
+    puerto: 22,
+    usuario: 'ana',
+    auth: 'contrasena' as const,
+    rutaClave: null,
+    agente: 'openssh' as const,
+    keepalive: true,
+  };
+
+  it('cambiar servidor, puerto, usuario o método de un host invalida «recordar contraseña»', async () => {
+    const b = banco();
+    const h = await b.t.guardarHost({ ...hostBase, recordarContrasena: true });
+    // Nuevo: nunca nace recordado (lo decide el proceso principal tras autenticarse).
+    expect(h.recordarContrasena).toBe(false);
+    const r = await b.t.guardarHost({ ...h, recordarContrasena: true });
+    expect(r.recordarContrasena).toBe(true);
+    const mismo = await b.t.guardarHost({ ...r, nombre: 'Otro nombre' });
+    expect(mismo.recordarContrasena).toBe(true);
+    for (const cambio of [
+      { host: 'otro.ejemplo.com' },
+      { puerto: 2222 },
+      { usuario: 'root' },
+      { auth: 'agente' as const },
+    ]) {
+      await b.t.guardarHost({ ...r, recordarContrasena: true });
+      const x = await b.t.guardarHost({ ...r, ...cambio, recordarContrasena: true });
+      expect(x.recordarContrasena, JSON.stringify(cambio)).toBe(false);
+      await b.t.guardarHost({ ...r, recordarContrasena: true });
+    }
+  });
+
+  it('la clave privada no puede ser una ruta UNC ni de dispositivo (ni se lee)', async () => {
+    const b = banco();
+    for (const ruta of [
+      '\\\\servidor\\recurso\\id_rsa',
+      '\\\\?\\C:\\claves\\id_rsa',
+      '\\\\.\\pipe\\algo',
+      '//servidor/recurso/id_rsa',
+    ]) {
+      await expect(
+        b.t.conectar(opcionesSsh({ auth: 'clave', rutaClave: ruta })),
+        ruta,
+      ).rejects.toMatchObject({ codigo: 'ssh.clave_no_elegida' });
+      await expect(
+        b.t.guardarHost({ ...hostBase, auth: 'clave', rutaClave: ruta, recordarContrasena: false }),
+      ).rejects.toMatchObject({ codigo: 'ssh.clave_no_elegida' });
+    }
+    // Un archivo grande no se lee entero: mismo error que cualquier otra clave inválida.
+    const grande = path.join(carpeta, 'clave-grande');
+    await writeFile(grande, Buffer.alloc(200 * 1024, 65));
+    await expect(
+      b.t.conectar(opcionesSsh({ auth: 'clave', rutaClave: grande })),
+    ).rejects.toMatchObject({ codigo: 'ssh.clave_ilegible' });
+    await expect(
+      b.t.conectar(opcionesSsh({ auth: 'clave', rutaClave: path.join(carpeta, 'no-existe') })),
+    ).rejects.toMatchObject({ codigo: 'ssh.clave_ilegible' });
+  });
+
+  it('esperarConexion: true al autenticarse y false si falla', async () => {
+    const b = banco();
+    await huellaConocida(b);
+    const bien = await b.t.conectar(opcionesSsh(), { contrasena: 'clave secreta' });
+    expect(await b.t.esperarConexion(bien.id)).toBe(true);
+    const mal = await b.t.conectar(opcionesSsh(), { contrasena: 'mala' });
+    expect(await b.t.esperarConexion(mal.id)).toBe(false);
+  });
+
+  it('cerrarSesiones (recarga de la ventana) corta todo pero deja abrir sesiones nuevas', async () => {
+    const b = banco();
+    await huellaConocida(b);
+    const antes = ssh.cierres;
+    const a = await b.t.conectar(opcionesSsh(), { contrasena: 'clave secreta' });
+    await b.esperar((e) => e.id === a.id && e.fase === 'conectado');
+    b.t.cerrarSesiones();
+    expect(b.t.abiertas).toBe(0);
+    expect(() => b.t.escribir(a.id, 'x')).toThrow();
+    await expect.poll(() => ssh.cierres, { timeout: 5000 }).toBeGreaterThan(antes);
+    const otra = await b.t.conectar(opcionesSsh(), { contrasena: 'clave secreta' });
+    expect(await b.t.esperarConexion(otra.id)).toBe(true);
+  });
+
+  it('teclado interactivo: la contraseña solo responde a UNA pregunta sin eco', async () => {
+    const b = banco();
+    await huellaConocida(b);
+    const uno = await b.t.conectar(opcionesSsh({ usuario: 'kbd1' }), {
+      contrasena: 'clave secreta',
+    });
+    expect(await b.t.esperarConexion(uno.id)).toBe(true);
+    const n = ssh.respuestasTeclado.length;
+    const dos = await b.t.conectar(opcionesSsh({ usuario: 'kbd2' }), {
+      contrasena: 'clave secreta',
+    });
+    expect(await b.t.esperarConexion(dos.id)).toBe(false);
+    const nuevas = ssh.respuestasTeclado.slice(n).flat();
+    expect(nuevas).not.toContain('clave secreta');
+  });
+
+  it('las sesiones cerradas se podan (como mucho 12) y liberan su grabación', async () => {
+    const libre = crearTcp();
+    await new Promise<void>((r) => libre.listen(0, LOCAL, r));
+    const puerto = (libre.address() as AddressInfo).port;
+    await new Promise((r) => libre.close(r));
+    const b = banco();
+    const ids: string[] = [];
+    for (let i = 0; i < 15; i++) {
+      const { id } = await b.t.conectar({
+        protocolo: 'telnet',
+        host: LOCAL,
+        puerto,
+        columnas: 80,
+        filas: 24,
+      });
+      ids.push(id);
+      await b.esperar((e) => e.id === id && e.fase === 'cerrado');
+    }
+    expect(() => b.t.descartarGrabacion(ids[0]!)).toThrow(
+      expect.objectContaining({ codigo: 'terminal.sesion_no_existe' }),
+    );
+    expect(() => b.t.descartarGrabacion(ids[2]!)).toThrow();
+    expect(() => b.t.descartarGrabacion(ids[3]!)).not.toThrow();
+    expect(() => b.t.descartarGrabacion(ids[14]!)).not.toThrow();
+  });
+
+  it('Telnet: no repite DONT/WONT de una opción ya rechazada (RFC 1143)', () => {
+    const n = new NegociadorTelnet(80, 24);
+    const r1 = n.recibir(Buffer.from([IAC, WILL, 24, IAC, WILL, 24, IAC, DO, 39, IAC, DO, 39]));
+    expect([...r1.respuesta]).toEqual([IAC, DONT, 24, IAC, WONT, 39]);
+    const r2 = n.recibir(Buffer.from([IAC, WILL, 24, IAC, DO, 39]));
+    expect(r2.respuesta.length).toBe(0);
+  });
+
+  it('contrapresión: una salida grande llega entera (la fuente se pausa y se reanuda)', async () => {
+    const MB = 'x'.repeat(1024 * 1024);
+    const srv = crearTcp((s) => s.end(MB + 'FIN'));
+    await new Promise<void>((r) => srv.listen(0, LOCAL, r));
+    const b = banco();
+    const { id } = await b.t.conectar({
+      protocolo: 'telnet',
+      host: LOCAL,
+      puerto: (srv.address() as AddressInfo).port,
+      columnas: 80,
+      filas: 24,
+    });
+    await b.esperarTexto(id, 'FIN', 15_000);
+    expect(b.datos.get(id)!.length).toBe(MB.length + 3);
+    await new Promise((r) => srv.close(r));
+  });
+
+  it('asciinema: nada de IP privadas ni del equipo (salvo http://127.0.0.1) e install-id por servidor', async () => {
+    for (const malo of [
+      'https://127.0.0.1',
+      'https://10.1.2.3',
+      'https://192.168.1.20',
+      'https://172.20.0.1',
+      'https://169.254.1.1',
+      'https://[::1]',
+      'https://[fd00::1]',
+      'http://localhost:4000',
+      'https://localhost',
+      'https://servidor.local',
+      'http://10.0.0.1',
+    ]) {
+      expect(servidorAsciinemaValido(malo), malo).toBeNull();
+    }
+    expect(servidorAsciinemaValido('http://127.0.0.1:4000')).toBe('http://127.0.0.1:4000');
+    expect(servidorAsciinemaValido('https://cast.ejemplo.com')).toBe('https://cast.ejemplo.com');
+    const a = idSecretoAsciinema('https://asciinema.org');
+    expect(a).toMatch(/^asciinema:[a-f0-9]{16}$/);
+    expect(idSecretoAsciinema('https://asciinema.org/')).toBe(a);
+    expect(idSecretoAsciinema('https://cast.ejemplo.com')).not.toBe(a);
+  });
+
+  it('asciinema: una respuesta enorme se corta a 64 KB sin leerla entera', async () => {
+    const enorme = 'x'.repeat(5 * 1024 * 1024);
+    const r = new Response(enorme);
+    expect(await leerAcotado(r, 64 * 1024)).toBeNull();
+    expect(await leerAcotado(new Response('{"url":"x"}'), 64 * 1024)).toBe('{"url":"x"}');
   });
 });

@@ -49,6 +49,11 @@ export const LIMITES_TERMINAL = {
   /** Lo que se junta antes de mandar la salida al renderer, y cada cuánto. */
   bytesLote: 256 * 1024,
   loteMs: 12,
+  /** Pausa de la fuente (socket o canal) tras mandar un lote lleno: contrapresión. */
+  pausaMs: 50,
+  /** Sesiones cerradas que se conservan (para reconectar o guardar su grabación) y su caducidad. */
+  sesionesCerradas: 12,
+  caducidadCerradaMs: 30 * 60_000,
 } as const;
 
 /** Id opaco de un host guardado: 16 hex. */
@@ -83,6 +88,32 @@ export function normalizarHost(v: unknown): string | null {
   // Un nombre que parece una IPv4 mal escrita (999.1.1.1) no es un nombre.
   if (/^[\d.]+$/.test(t)) return null;
   return nombreDns.test(t) ? t.toLowerCase().replace(/\.$/, '') : null;
+}
+
+/**
+ * Ruta de clave admisible: absoluta, local y sin forma de red ni de dispositivo. Se rechazan las
+ * UNC (`\\servidor\recurso`, que harían salir una autenticación SMB/NTLM al leerla) y las de
+ * dispositivo (`\\?\`, `\\.\`).
+ */
+export function rutaClaveAdmisible(v: unknown): v is string {
+  if (typeof v !== 'string' || v.length < 3 || v.length > 1024) return false;
+  // eslint-disable-next-line no-control-regex -- se rechazan justamente los caracteres de control.
+  if (/^[\\/]{2}/.test(v) || /[\u0000-\u001f]/.test(v)) return false;
+  return /^[A-Za-z]:[\\/]/.test(v) || v.startsWith('/');
+}
+
+/** Lo que identifica a qué servidor y con qué usuario va una contraseña recordada. */
+export function mismaIdentidad(
+  a: Pick<HostGuardado, 'protocolo' | 'host' | 'puerto' | 'usuario' | 'auth'>,
+  b: Pick<HostGuardado, 'protocolo' | 'host' | 'puerto' | 'usuario' | 'auth'>,
+): boolean {
+  return (
+    a.protocolo === b.protocolo &&
+    normalizarHost(a.host) === normalizarHost(b.host) &&
+    a.puerto === b.puerto &&
+    (a.usuario ?? null) === (b.usuario ?? null) &&
+    a.auth === b.auth
+  );
 }
 
 export function puertoValido(v: unknown): v is number {

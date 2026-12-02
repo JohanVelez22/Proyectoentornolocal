@@ -6087,6 +6087,11 @@ export class Nucleo {
     }));
   }
 
+  /** La ventana se recargó o su proceso cayó: corta las sesiones de la terminal remota. */
+  cerrarSesionesTerminal(): void {
+    this.terminalRemotaServ?.cerrarSesiones();
+  }
+
   private miRedServ?: MiRed;
 
   /**

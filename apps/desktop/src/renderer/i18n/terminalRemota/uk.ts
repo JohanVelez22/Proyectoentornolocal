@@ -31,6 +31,8 @@ export const terminalRemotaUk: TextosTerminalRemota = {
     'terminal.conexion_cortada': "З'єднання розірвано.",
     'terminal.red': 'Не вдалося підключитися до сервера.',
     'ssh.autenticacion_fallo': 'Сервер не прийняв облікові дані (користувач, пароль або ключ).',
+    'ssh.contrasena_no_coincide':
+      'Збережений пароль належить іншому серверу або користувачу: введіть його для цієї адреси.',
     'ssh.contrasena_requerida': 'Введіть пароль.',
     'ssh.clave_no_elegida': 'Виберіть файл закритого ключа.',
     'ssh.clave_ilegible': 'Вибраний файл не є допустимим закритим ключем.',
@@ -132,6 +134,13 @@ export const terminalRemotaUk: TextosTerminalRemota = {
     cerrarSesion: 'Закрити сеанс',
     atajos:
       'Ctrl+Shift+C копіює, Ctrl+Shift+V вставляє (Ctrl+C, як і раніше, перериває команду на сервері).',
+    guardadaNoAplica: (destino: string) =>
+      `Збережений пароль — для ${destino}: у разі зміни сервера, порту або користувача він не використовується. Введіть його або знову виберіть збережений сервер.`,
+    enlaceTitulo: 'Відкрити посилання',
+    enlaceTexto: 'Цю адресу буде відкрито у вашому браузері:',
+    enlaceAbrir: 'Відкрити в браузері',
+    pegarControl: (n: number) =>
+      `Із вставленого тексту вилучено керівні символи (наприклад, ESC), бо вони можуть впливати на термінал: ${n}.`,
     huellaNuevaTitulo: 'Перше підключення до цього сервера',
     huellaNuevaTexto:
       'WolfCore Dev ще не знає ключа цього сервера. Перш ніж довіряти, порівняйте відбиток із тим, який надав адміністратор сервера (наприклад, за допомогою «ssh-keygen -lf» на сервері).',

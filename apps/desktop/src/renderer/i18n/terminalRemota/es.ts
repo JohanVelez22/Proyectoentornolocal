@@ -32,6 +32,8 @@ export const terminalRemotaEs = {
     'terminal.red': 'No se pudo conectar con el servidor.',
     'ssh.autenticacion_fallo':
       'El servidor no aceptó las credenciales (usuario, contraseña o clave).',
+    'ssh.contrasena_no_coincide':
+      'La contraseña recordada es de otro servidor o usuario: escríbala para este destino.',
     'ssh.contrasena_requerida': 'Escriba la contraseña.',
     'ssh.clave_no_elegida': 'Elija el archivo de la clave privada.',
     'ssh.clave_ilegible': 'El archivo elegido no es una clave privada válida.',
@@ -131,6 +133,13 @@ export const terminalRemotaEs = {
     reconectar: 'Reconectar',
     cerrarSesion: 'Cerrar sesión',
     atajos: 'Ctrl+Mayús+C copia y Ctrl+Mayús+V pega (Ctrl+C sigue interrumpiendo en el servidor).',
+    guardadaNoAplica: (destino: string) =>
+      `La contraseña recordada es de ${destino}: al cambiar el servidor, el puerto o el usuario no se usa. Escríbala o vuelva a elegir el servidor guardado.`,
+    enlaceTitulo: 'Abrir enlace',
+    enlaceTexto: 'Se abrirá esta dirección en su navegador:',
+    enlaceAbrir: 'Abrir en el navegador',
+    pegarControl: (n: number) =>
+      `Caracteres de control quitados del texto pegado (como ESC), porque podrían manipular la terminal: ${n}.`,
     huellaNuevaTitulo: 'Primera conexión con este servidor',
     huellaNuevaTexto:
       'WolfCore Dev todavía no conoce la clave de este servidor. Compare la huella con la que le dé quien lo administra (por ejemplo, con «ssh-keygen -lf» en el servidor) antes de confiar.',

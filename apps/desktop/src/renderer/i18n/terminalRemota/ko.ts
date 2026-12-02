@@ -27,6 +27,8 @@ export const terminalRemotaKo: TextosTerminalRemota = {
     'terminal.red': '서버에 연결할 수 없습니다.',
     'ssh.autenticacion_fallo':
       '서버가 자격 증명(사용자, 비밀번호 또는 키)을 받아들이지 않았습니다.',
+    'ssh.contrasena_no_coincide':
+      '기억된 비밀번호는 다른 서버 또는 사용자의 것입니다. 이 대상에 맞게 입력하십시오.',
     'ssh.contrasena_requerida': '비밀번호를 입력하십시오.',
     'ssh.clave_no_elegida': '개인 키 파일을 선택하십시오.',
     'ssh.clave_ilegible': '선택한 파일은 올바른 개인 키가 아닙니다.',
@@ -126,6 +128,13 @@ export const terminalRemotaKo: TextosTerminalRemota = {
     cerrarSesion: '세션 닫기',
     atajos:
       'Ctrl+Shift+C는 복사, Ctrl+Shift+V는 붙여넣기입니다(Ctrl+C는 계속 서버에서 중단에 사용됩니다).',
+    guardadaNoAplica: (destino: string) =>
+      `기억된 비밀번호는 ${destino}용입니다. 서버, 포트 또는 사용자를 바꾸면 사용되지 않습니다. 입력하거나 저장된 서버를 다시 선택하십시오.`,
+    enlaceTitulo: '링크 열기',
+    enlaceTexto: '이 주소를 브라우저에서 엽니다:',
+    enlaceAbrir: '브라우저에서 열기',
+    pegarControl: (n: number) =>
+      `터미널을 조작할 수 있는 제어 문자(ESC 등)를 붙여 넣은 텍스트에서 제거했습니다: ${n}개.`,
     huellaNuevaTitulo: '이 서버에 처음 연결',
     huellaNuevaTexto:
       'WolfCore Dev는 아직 이 서버의 키를 알지 못합니다. 신뢰하기 전에 지문을 관리자가 제공한 지문과 비교하십시오(예: 서버에서 «ssh-keygen -lf» 실행).',

@@ -27,6 +27,8 @@ export const terminalRemotaJa: TextosTerminalRemota = {
     'terminal.red': 'サーバーに接続できませんでした。',
     'ssh.autenticacion_fallo':
       'サーバーが資格情報（ユーザー、パスワード、またはキー）を受け付けませんでした。',
+    'ssh.contrasena_no_coincide':
+      '記憶されたパスワードは別のサーバーまたはユーザーのものです。この接続先用に入力してください。',
     'ssh.contrasena_requerida': 'パスワードを入力してください。',
     'ssh.clave_no_elegida': '秘密キーのファイルを選択してください。',
     'ssh.clave_ilegible': '選択したファイルは有効な秘密キーではありません。',
@@ -127,6 +129,13 @@ export const terminalRemotaJa: TextosTerminalRemota = {
     cerrarSesion: 'セッションを閉じる',
     atajos:
       'Ctrl+Shift+C でコピー、Ctrl+Shift+V で貼り付けます（Ctrl+C は引き続きサーバー上で中断に使われます）。',
+    guardadaNoAplica: (destino: string) =>
+      `記憶されたパスワードは ${destino} 用です。サーバー、ポート、ユーザーを変更すると使われません。入力するか、保存済みのサーバーをもう一度選んでください。`,
+    enlaceTitulo: 'リンクを開く',
+    enlaceTexto: '次のアドレスをブラウザーで開きます:',
+    enlaceAbrir: 'ブラウザーで開く',
+    pegarControl: (n: number) =>
+      `端末を操作できる制御文字（ESC など）を貼り付けたテキストから取り除きました: ${n} 個。`,
     huellaNuevaTitulo: 'このサーバーへの初回接続',
     huellaNuevaTexto:
       'WolfCore Dev はまだこのサーバーのキーを知りません。信頼する前に、フィンガープリントを管理者から提供されたもの（例: サーバー上で「ssh-keygen -lf」を実行）と照合してください。',

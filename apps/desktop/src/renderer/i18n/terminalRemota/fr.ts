@@ -30,6 +30,8 @@ export const terminalRemotaFr: TextosTerminalRemota = {
     'terminal.red': 'Impossible de se connecter au serveur.',
     'ssh.autenticacion_fallo':
       'Le serveur n’a pas accepté les identifiants (utilisateur, mot de passe ou clé).',
+    'ssh.contrasena_no_coincide':
+      'Le mot de passe mémorisé appartient à un autre serveur ou utilisateur : saisissez-le pour cette destination.',
     'ssh.contrasena_requerida': 'Saisissez le mot de passe.',
     'ssh.clave_no_elegida': 'Choisissez le fichier de la clé privée.',
     'ssh.clave_ilegible': 'Le fichier choisi n’est pas une clé privée valide.',
@@ -132,6 +134,13 @@ export const terminalRemotaFr: TextosTerminalRemota = {
     cerrarSesion: 'Fermer la session',
     atajos:
       'Ctrl+Maj+C copie et Ctrl+Maj+V colle (Ctrl+C interrompt toujours la commande sur le serveur).',
+    guardadaNoAplica: (destino: string) =>
+      `Le mot de passe mémorisé est celui de ${destino} : il n’est pas utilisé si le serveur, le port ou l’utilisateur change. Saisissez-le ou choisissez à nouveau le serveur enregistré.`,
+    enlaceTitulo: 'Ouvrir le lien',
+    enlaceTexto: 'Cette adresse s’ouvrira dans votre navigateur :',
+    enlaceAbrir: 'Ouvrir dans le navigateur',
+    pegarControl: (n: number) =>
+      `Caractères de contrôle retirés du texte collé (comme ESC), car ils pourraient manipuler le terminal : ${n}.`,
     huellaNuevaTitulo: 'Première connexion à ce serveur',
     huellaNuevaTexto:
       'WolfCore Dev ne connaît pas encore la clé de ce serveur. Comparez l’empreinte avec celle que vous fournit son administrateur (par exemple avec « ssh-keygen -lf » sur le serveur) avant de lui faire confiance.',

@@ -458,6 +458,7 @@ export const PARAMETROS_ERROR = {
   'terminal.red': [],
   'ssh.autenticacion_fallo': [],
   'ssh.contrasena_requerida': [],
+  'ssh.contrasena_no_coincide': [],
   'ssh.clave_no_elegida': [],
   'ssh.clave_ilegible': [],
   'ssh.frase_requerida': [],

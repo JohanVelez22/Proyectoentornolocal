@@ -17,7 +17,12 @@ import type {
   ProtocoloTerminal,
 } from '@pel/core';
 import { api } from '../../../api';
-import { pilaFuente, temaXterm } from '../../../utilidades/terminalRemota';
+import {
+  enlaceAbrible,
+  limpiarPegado,
+  pilaFuente,
+  temaXterm,
+} from '../../../utilidades/terminalRemota';
 
 export interface SesionVista {
   /** Clave estable de la pestaña (el id del núcleo cambia al reconectar). */
@@ -58,9 +63,23 @@ let fuenteLeida = false;
 let observador: MutationObserver | null = null;
 
 /** Lo que hace la ventana con un pegado de varias líneas (pide confirmación). */
-let pedirPegado: ((texto: string, pegar: () => void) => void) | null = null;
-export function alPegarVariasLineas(fn: ((texto: string, pegar: () => void) => void) | null): void {
+type PedidoPegado = (texto: string, pegar: () => void, quitados: number) => void;
+let pedirPegado: PedidoPegado | null = null;
+/** Lo que hace la ventana con un pegado de varias líneas o con caracteres de control. */
+export function alPegarVariasLineas(fn: PedidoPegado | null): void {
   pedirPegado = fn;
+}
+
+/** Lo que hace la ventana al pulsar un enlace de la terminal (confirmar mostrando la URL). */
+let pedirEnlace: ((url: string, abrir: () => void) => void) | null = null;
+export function alAbrirEnlace(fn: ((url: string, abrir: () => void) => void) | null): void {
+  pedirEnlace = fn;
+}
+
+/** Enlace pulsado (texto con forma de URL u OSC 8): solo http(s) y siempre con confirmación. */
+export function abrirEnlace(uri: string): void {
+  if (!enlaceAbrible(uri) || !pedirEnlace) return;
+  pedirEnlace(uri, () => void api().sistema.abrirUrl(uri));
 }
 
 const oscuro = (): boolean =>
@@ -150,19 +169,16 @@ function crearXterm(clave: number): Xterm {
     lineHeight: 1.15,
     cursorBlink: true,
     scrollback: 5000,
-    allowProposedApi: true,
     theme: temaXterm(oscuro()),
+    // Enlaces OSC 8 (los que el servidor marca a propósito): misma regla que los detectados.
+    linkHandler: { activate: (_e, uri) => abrirEnlace(uri), allowNonHttpProtocols: false },
   });
   const fit = new FitAddon();
   const buscar = new SearchAddon();
   term.loadAddon(fit);
   term.loadAddon(buscar);
   // Los enlaces solo se abren con clic y en el navegador del sistema (http y https).
-  term.loadAddon(
-    new WebLinksAddon((_e, uri) => {
-      if (/^https?:\/\//i.test(uri)) void api().sistema.abrirUrl(uri);
-    }),
-  );
+  term.loadAddon(new WebLinksAddon((_e, uri) => abrirEnlace(uri)));
   term.onData((d) => void enviar(clave, d).catch(() => undefined));
   term.onResize(({ cols, rows }) => {
     const s = sesionPorClave(clave);
@@ -194,8 +210,11 @@ function crearXterm(clave: number): Xterm {
 export function pegar(clave: number, texto: string): void {
   const x = terminales.get(clave);
   if (!x || !texto) return;
-  if (/[\r\n]/.test(texto) && pedirPegado) pedirPegado(texto, () => x.term.paste(texto));
-  else x.term.paste(texto);
+  const { texto: limpio, quitados } = limpiarPegado(texto);
+  if (!limpio && !quitados) return;
+  const hacer = (): void => x.term.paste(limpio);
+  if ((quitados > 0 || /[\r\n]/.test(limpio)) && pedirPegado) pedirPegado(limpio, hacer, quitados);
+  else if (quitados === 0) hacer();
 }
 
 export async function pegarDesdePortapapeles(clave: number): Promise<void> {
@@ -219,7 +238,7 @@ export function montar(clave: number, contenedor: HTMLElement): void {
       'paste',
       (e: Event) => {
         const texto = (e as ClipboardEvent).clipboardData?.getData('text/plain') ?? '';
-        if (!/[\r\n]/.test(texto) || !pedirPegado) return;
+        if (!/[\r\n]/.test(texto) && limpiarPegado(texto).quitados === 0) return;
         e.preventDefault();
         e.stopPropagation();
         pegar(clave, texto);

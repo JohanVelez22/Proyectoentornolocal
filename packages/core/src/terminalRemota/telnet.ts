@@ -33,6 +33,12 @@ export class NegociadorTelnet {
   /** Opciones que el servidor hace (WILL aceptado) y las que hacemos nosotros (DO aceptado). */
   private readonly remotas = new Set<number>();
   private readonly locales = new Set<number>();
+  /**
+   * Opciones ya rechazadas (DONT o WONT enviado): no se vuelve a contestar lo mismo aunque el
+   * servidor insista (RFC 1143), así no hay bucles de negociación.
+   */
+  private readonly rechazadasRemotas = new Set<number>();
+  private readonly rechazadasLocales = new Set<number>();
   private columnas: number;
   private filas: number;
 
@@ -95,11 +101,14 @@ export class NegociadorTelnet {
         this.remotas.add(op);
         return [IAC, DO, op];
       }
+      if (this.rechazadasRemotas.has(op)) return [];
+      this.rechazadasRemotas.add(op);
       return [IAC, DONT, op];
     }
     if (verbo === WONT) {
       if (!this.remotas.has(op)) return [];
       this.remotas.delete(op);
+      this.rechazadasRemotas.add(op);
       return [IAC, DONT, op];
     }
     if (verbo === DO) {
@@ -109,11 +118,14 @@ export class NegociadorTelnet {
         const r = ya ? [] : [IAC, WILL, op];
         return op === OPC_NAWS ? [...r, ...this.naws()] : r;
       }
+      if (this.rechazadasLocales.has(op)) return [];
+      this.rechazadasLocales.add(op);
       return [IAC, WONT, op];
     }
     // DONT
     if (!this.locales.has(op)) return [];
     this.locales.delete(op);
+    this.rechazadasLocales.add(op);
     return [IAC, WONT, op];
   }
 
@@ -154,6 +166,8 @@ export interface ConexionTelnet {
   escribir(texto: string): void;
   redimensionar(columnas: number, filas: number): void;
   cerrar(): void;
+  pausar(): void;
+  reanudar(): void;
 }
 
 export interface OpcionesTelnet {
@@ -207,6 +221,12 @@ export function conectarTelnet(o: OpcionesTelnet): ConexionTelnet {
     redimensionar(columnas, filas) {
       const b = neg.redimensionar(columnas, filas);
       if (!cerrado && conectado && b.length) socket.write(b);
+    },
+    pausar() {
+      if (!cerrado) socket.pause();
+    },
+    reanudar() {
+      if (!cerrado) socket.resume();
     },
     cerrar() {
       if (cerrado) return;

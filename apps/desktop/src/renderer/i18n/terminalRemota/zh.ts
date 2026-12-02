@@ -22,6 +22,7 @@ export const terminalRemotaZh: TextosTerminalRemota = {
     'terminal.conexion_cortada': '连接已断开。',
     'terminal.red': '无法连接到服务器。',
     'ssh.autenticacion_fallo': '服务器未接受凭据（用户、密码或密钥）。',
+    'ssh.contrasena_no_coincide': '记住的密码属于其他服务器或用户：请为此目标输入密码。',
     'ssh.contrasena_requerida': '请输入密码。',
     'ssh.clave_no_elegida': '请选择私钥文件。',
     'ssh.clave_ilegible': '所选文件不是有效的私钥。',
@@ -118,6 +119,12 @@ export const terminalRemotaZh: TextosTerminalRemota = {
     reconectar: '重新连接',
     cerrarSesion: '关闭会话',
     atajos: 'Ctrl+Shift+C 复制，Ctrl+Shift+V 粘贴（Ctrl+C 仍会在服务器上中断）。',
+    guardadaNoAplica: (destino: string) =>
+      `记住的密码属于 ${destino}：更改服务器、端口或用户后将不再使用。请输入密码，或重新选择已保存的服务器。`,
+    enlaceTitulo: '打开链接',
+    enlaceTexto: '将在浏览器中打开以下地址：',
+    enlaceAbrir: '在浏览器中打开',
+    pegarControl: (n: number) => `已从粘贴的文本中移除可能操控终端的控制字符（如 ESC）：${n} 个。`,
     huellaNuevaTitulo: '首次连接到此服务器',
     huellaNuevaTexto:
       'WolfCore Dev 尚不认识此服务器的密钥。在信任之前，请将指纹与其管理员提供的指纹进行比对（例如在服务器上运行“ssh-keygen -lf”）。',
