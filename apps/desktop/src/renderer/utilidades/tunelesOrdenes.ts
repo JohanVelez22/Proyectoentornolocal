@@ -112,7 +112,7 @@ export const sitioTunel = (s: string): string =>
  * caracteres de control).
  */
 // eslint-disable-next-line no-control-regex -- se rechazan a propósito los caracteres de control
-const RUTA_SEGURA =/^[A-Za-z]:\\[^"'`$%!&|;<>^\u2018-\u201F\u0000-\u001F]*$/;
+const RUTA_SEGURA = /^[A-Za-z]:\\[^"'`$%!&|;<>^\u2018-\u201F\u0000-\u001F]*$/;
 
 /** La ruta escrita, sin espacios alrededor ni barras finales (una `\"` rompería el argumento). */
 function normalizarCarpeta(s: string): string {
