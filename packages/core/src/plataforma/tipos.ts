@@ -7,6 +7,7 @@ import type {
 import type { PerfilRed, ReglasEntrada } from './firewallWin';
 import type { Readable } from 'node:stream';
 import type { EdicionWindows } from './edicionWin';
+import type { DisponibilidadSandbox } from './sandboxWin';
 import type { ResultadoWsl } from './wslWin';
 import type { DiagnosticoWsl, DistroWslInstalable } from './wslGuiadoWin';
 import type { ResultadoPasosElevados } from './pasosElevadosWin';
@@ -451,6 +452,16 @@ export interface CapacidadesPlataforma {
    * Nunca escribe ni toca claves de licencia.
    */
   edicionWindows(): Promise<EdicionWindows | null>;
+  /**
+   * Windows Sandbox (G5c): ¿existe `System32\WindowsSandbox.exe`? Si no, por qué (edición Home o
+   * característica sin activar). Solo consulta; nunca la activa.
+   */
+  windowsSandbox(): Promise<DisponibilidadSandbox>;
+  /**
+   * Abre un `.wsb` con `WindowsSandbox.exe` por ruta absoluta (bajo la carpeta de Windows), en una
+   * ventana propia. Lanza `sandbox.no_disponible` si no existe.
+   */
+  abrirWindowsSandbox(archivoWsb: string): Promise<void>;
   /** ¿Se ejecuta con permisos de administrador? Solo consulta; nunca pide elevación. */
   esAdministrador(): Promise<boolean>;
   /**

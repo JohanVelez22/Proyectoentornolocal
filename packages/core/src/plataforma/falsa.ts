@@ -60,6 +60,7 @@ import type {
   UnidadDisco,
 } from './tipos';
 import type { EdicionWindows } from './edicionWin';
+import type { DisponibilidadSandbox } from './sandboxWin';
 import type { ResultadoWsl } from './wslWin';
 import { CATALOGO_DISTROS_WSL, pasosInstalarWsl } from './wslGuiadoWin';
 import type { DiagnosticoWsl, DistroWslInstalable } from './wslGuiadoWin';
@@ -723,6 +724,22 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   async edicionWindows(): Promise<EdicionWindows | null> {
     return this.edicionFalsa ? { ...this.edicionFalsa } : null;
+  }
+
+  /** Windows Sandbox (G5c): por defecto, no disponible por edición Home (como el equipo real). */
+  sandboxFalso: DisponibilidadSandbox = { disponible: false, motivo: 'edicion-home' };
+  /** Los `.wsb` que se pidieron abrir (nunca se abre nada de verdad). */
+  sandboxAbiertos: string[] = [];
+
+  async windowsSandbox(): Promise<DisponibilidadSandbox> {
+    return { ...this.sandboxFalso };
+  }
+
+  async abrirWindowsSandbox(archivoWsb: string): Promise<void> {
+    if (!this.sandboxFalso.disponible) {
+      throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible.');
+    }
+    this.sandboxAbiertos.push(archivoWsb);
   }
 
   async navegadoresAbiertos(): Promise<NavegadorLimpieza[]> {

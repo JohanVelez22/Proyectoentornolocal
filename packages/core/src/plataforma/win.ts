@@ -86,6 +86,11 @@ import {
 } from './pasosElevadosWin';
 import { pasosHomeAPro, scriptPuntoRestauracion, SALIDA_PUNTO_RESTAURACION } from './edicionProWin';
 import { leerEdicionWindows, type EdicionWindows } from './edicionWin';
+import {
+  disponibilidadSandbox,
+  rutaWindowsSandbox,
+  type DisponibilidadSandbox,
+} from './sandboxWin';
 import { crearLanzadorOculto, type LanzadorOculto } from './lanzarOculto';
 import { interpretarNetstatTodos, interpretarTasklist, interpretarTasklistTodos } from './netstat';
 import { aBase64, codificarPowerShell, PathUsuarioWindows } from './pathUsuarioWin';
@@ -1483,6 +1488,21 @@ export class PlataformaWindows implements PlataformaCompleta {
   /** Edición de Windows (solo lectura de `EditionID`, sin administrador). */
   edicionWindows(): Promise<EdicionWindows | null> {
     return leerEdicionWindows(this.entorno);
+  }
+
+  /** Windows Sandbox (G5c): solo mira si existe el ejecutable y, si no, la edición. */
+  async windowsSandbox(): Promise<DisponibilidadSandbox> {
+    if (this.existeRuta(rutaWindowsSandbox(this.entorno))) return disponibilidadSandbox(true, null);
+    return disponibilidadSandbox(false, await this.edicionWindows().catch(() => null));
+  }
+
+  /** `WindowsSandbox.exe <archivo.wsb>` por ruta absoluta, ventana propia, sin elevar. */
+  async abrirWindowsSandbox(archivoWsb: string): Promise<void> {
+    const ruta = rutaWindowsSandbox(this.entorno);
+    if (!this.existeRuta(ruta)) {
+      throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible.');
+    }
+    await this.lanzarGui(ruta, [archivoWsb], { cwd: raizSistema(this.entorno), env: this.entorno });
   }
 
   async unidadesLocales(): Promise<UnidadDisco[]> {

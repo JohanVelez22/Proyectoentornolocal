@@ -145,6 +145,8 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'rutasLimpieza',
   'navegadoresAbiertos',
   'edicionWindows',
+  'windowsSandbox',
+  'abrirWindowsSandbox',
   'wslDistribuciones',
   'wslDiagnostico',
   'abrirCaracteristicasWindows',

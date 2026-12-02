@@ -25,6 +25,8 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'rutasLimpieza'
   | 'navegadoresAbiertos'
   | 'edicionWindows'
+  | 'windowsSandbox'
+  | 'abrirWindowsSandbox'
   | 'wslDistribuciones'
   | 'wslDiagnostico'
   | 'abrirCaracteristicasWindows'
@@ -75,6 +77,11 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   rutasLimpieza: async () => [],
   navegadoresAbiertos: async () => [],
   edicionWindows: async () => null,
+  // Windows Sandbox (G5c) solo existe en Windows.
+  windowsSandbox: async () => ({ disponible: false, motivo: 'no-windows' }),
+  abrirWindowsSandbox: async () => {
+    throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible aquí.');
+  },
   wslDistribuciones: async () => ({ estado: 'no-disponible', ruta: null, distribuciones: [] }),
   // WSL guiado y Home a Pro (G3s): solo existen en Windows; fuera de él no hay nada que leer ni cambiar.
   wslDiagnostico: async () => ({

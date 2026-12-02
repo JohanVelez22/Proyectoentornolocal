@@ -491,6 +491,8 @@ export const PARAMETROS_ERROR = {
   // proyectos
   'proyectos.no_existe': [],
   'proyectos.no_confiado': [],
+  'sandbox.no_disponible': [],
+  'sandbox.confirmacion_requerida': [],
   'proyectos.receta_en_curso': [],
   'proyectos.paso_no_omitible': [],
   'proyectos.paso_generar_no_omitible': [],

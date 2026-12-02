@@ -1,7 +1,7 @@
 import type * as childProcess from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, realpathSync } from 'node:fs';
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { NOMBRE_EXE } from './plataforma/lanzadorWin';
 import path from 'node:path';
 import {
@@ -506,6 +506,7 @@ import {
 } from './plataforma/ohMyPoshWin';
 import { detectarLocales } from './lobo/localesIa';
 import type { EdicionWindows } from './plataforma/edicionWin';
+import { generarWsb, type DisponibilidadSandbox } from './plataforma/sandboxWin';
 import type { ResultadoWsl } from './plataforma/wslWin';
 import { Wsl } from './wsl/wsl';
 import { WslGuiado, type EstadoWslGuiado, type ResultadoInstalacionWsl } from './wsl/guiado';
@@ -3449,6 +3450,57 @@ export class Nucleo {
   /** Edición de Windows (F12, solo lectura); null si no se pudo leer. */
   edicionWindows(): Promise<EdicionWindows | null> {
     return this.plataforma.edicionWindows();
+  }
+
+  /** ¿Se puede abrir un proyecto en Windows Sandbox? (G5c; solo consulta, nunca la activa). */
+  sandboxDisponibilidad(): Promise<DisponibilidadSandbox> {
+    return this.plataforma.windowsSandbox();
+  }
+
+  /**
+   * `.wsb` que se escribiría para el proyecto (G5c), para mostrarlo antes de abrir: su carpeta
+   * real en SOLO LECTURA, ninguna otra carpeta y la red según `red`.
+   */
+  async sandboxVistaPrevia(sitioId: string, red: boolean): Promise<string> {
+    return generarWsb(await this.carpetaParaSandbox(sitioId), red === true);
+  }
+
+  /**
+   * Escribe el `.wsb` en run/sandbox/<id>.wsb y lo abre con `WindowsSandbox.exe` (ruta absoluta).
+   * Exige `confirmado === true` y que Windows Sandbox esté disponible; no activa nada.
+   */
+  async abrirEnSandbox(sitioId: string, red: boolean, confirmado: boolean): Promise<void> {
+    if (confirmado !== true) {
+      throw new ErrorWolf(
+        'sandbox.confirmacion_requerida',
+        'Abrir en Windows Sandbox exige confirmarlo en la ventana.',
+      );
+    }
+    const disp = await this.plataforma.windowsSandbox();
+    if (!disp.disponible) {
+      throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible.');
+    }
+    const contenido = generarWsb(await this.carpetaParaSandbox(sitioId), red === true);
+    const archivo = this.rutas.sandboxWsb(sitioId);
+    await mkdir(path.dirname(archivo), { recursive: true });
+    await writeFile(archivo, contenido, 'utf8');
+    await this.plataforma.abrirWindowsSandbox(archivo);
+  }
+
+  /** Carpeta real del proyecto (sin uniones) para mapearla; nunca la raíz de una unidad. */
+  private async carpetaParaSandbox(sitioId: string): Promise<string> {
+    const sitio = await this.sitioPorId(sitioId);
+    let real: string;
+    try {
+      real = await realpath(sitio.carpeta);
+      if (!(await stat(real)).isDirectory()) throw new Error('no es carpeta');
+    } catch {
+      throw new ErrorWolf('proyectos.no_existe', 'La carpeta del proyecto no existe.');
+    }
+    if (path.parse(real).root === real || path.dirname(real) === real) {
+      throw new ErrorWolf('proyectos.no_existe', 'No se mapea la raíz de una unidad.');
+    }
+    return real;
   }
 
   ohMyPoshEstado(): Promise<EstadoOhMyPosh> {

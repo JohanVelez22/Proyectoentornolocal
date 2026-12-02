@@ -298,6 +298,13 @@ export class Rutas {
     }
     return path.join(this.base, 'run', 'pruebas', `${sitioId}.json`);
   }
+  /** `.wsb` de Windows Sandbox de un sitio (G5c): run/sandbox/<id>.wsb (id validado). */
+  sandboxWsb(sitioId: string): string {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(sitioId)) {
+      throw new Error(`Id de sitio no válido: ${sitioId}`);
+    }
+    return path.join(this.base, 'run', 'sandbox', `${sitioId}.wsb`);
+  }
   vhost(id: string): string {
     return path.join(this.base, 'etc', 'nginx', 'sites', `${id}.conf`);
   }
