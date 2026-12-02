@@ -254,7 +254,15 @@ export function generarVhost(s: Sitio, o: OpcionesVhost): string {
         break;
       }
       case 'personalizado':
-        cuerpo = [OCULTOS, ...(s.php ? ['location ~* \\.php$ {', ...bloqueFastcgi(up), '}'] : [])];
+        cuerpo = [
+          // Con PHP, `/` abre index.php (sin esto Nginx solo prueba index.html y da 403). Si las
+          // reglas propias ya dicen su `index`, no se repite.
+          ...(s.php && !/(^|\n)\s*index\s/.test(s.reglasExtra)
+            ? ['index index.php index.html;']
+            : []),
+          OCULTOS,
+          ...(s.php ? ['location ~* \\.php$ {', ...bloqueFastcgi(up), '}'] : []),
+        ];
         break;
     }
 

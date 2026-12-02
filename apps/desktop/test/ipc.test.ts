@@ -658,6 +658,8 @@ describe('registrarIpc', () => {
         url: 'https://nginx.org/download/nginx-1.28.0.zip',
         sha256: 'a'.repeat(64),
       }),
+      // La señal para «Cancelar» (asistente de primeros pasos); nada más del renderer.
+      { senal: expect.any(AbortSignal) },
     );
     for (const malo of [
       { servicio: 'nginx', version: '9.9.9' },
@@ -678,7 +680,7 @@ describe('registrarIpc', () => {
     );
     expect(crudo.instalador.instalar).toHaveBeenLastCalledWith(
       expect.objectContaining({ version: '1.28.0' }),
-      { confirmarSinHuella: true },
+      { confirmarSinHuella: true, senal: expect.any(AbortSignal) },
     );
   });
 
@@ -1097,6 +1099,14 @@ describe('registrarIpc', () => {
         'instalador.instalar',
         'instalador.instalados',
         'instalador.desinstalar',
+        'instalador.cancelar',
+        'primerosPasos.estado',
+        'primerosPasos.enUso',
+        'primerosPasos.plan',
+        'primerosPasos.carpeta',
+        'primerosPasos.prepararCarpeta',
+        'primerosPasos.deshacerSitio',
+        'primerosPasos.comprobarSitio',
         'limpiezaVersiones.sinUso',
         'limpiezaVersiones.limpiar',
         'limpiezaVersiones.papelera',
@@ -4033,7 +4043,8 @@ describe('IPC de versiones e instancias (Task 19)', () => {
     inst.mockRejectedValueOnce(new ErrorWolf('catalogo.sin_huella', 'sin huella'));
     const sin = await llamar('instalador.instalar', { servicio: 'mysql', version: '1.28.0' });
     expect(sin.error?.codigo).toBe('catalogo.sin_huella');
-    expect(inst.mock.lastCall).toHaveLength(1);
+    // Sin `confirmarSinHuella`: solo la señal de cancelar.
+    expect(inst.mock.lastCall?.[1]).toEqual({ senal: expect.any(AbortSignal) });
     // Solo `true` exacto confirma.
     for (const c of ['true', 1, {}]) {
       const r = await llamar('instalador.instalar', {

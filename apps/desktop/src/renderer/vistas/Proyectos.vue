@@ -50,6 +50,8 @@ const busqueda = ref('');
 const objetivo = ref<ObjetivoForm | null>(null);
 const falloHosts = ref<FalloHosts | null>(null);
 const agregando = ref(false);
+/** Pestaña con la que se abre «Agregar proyecto» (el asistente de primeros pasos pide la de carpeta). */
+const pestanaAgregar = ref<'github' | 'carpeta'>('github');
 const creandoProyecto = ref(false);
 const importando = ref(false);
 const asistente = ref<ObjetivoAsistente | null>(null);
@@ -106,6 +108,19 @@ watch(
   (v) => {
     if (!v) return;
     solicitudes.agregarProyecto = false;
+    pestanaAgregar.value = 'github';
+    agregando.value = true;
+  },
+  { immediate: true },
+);
+
+// «Ya tengo un proyecto» del asistente de primeros pasos: Agregar, en la pestaña de carpeta.
+watch(
+  () => solicitudes.agregarCarpeta,
+  (v) => {
+    if (!v) return;
+    solicitudes.agregarCarpeta = false;
+    pestanaAgregar.value = 'carpeta';
     agregando.value = true;
   },
   { immediate: true },
@@ -246,6 +261,7 @@ onMounted(() => {
     <FormSitio :objetivo="objetivo" @cerrar="objetivo = null" @aplicado="alAplicar" />
     <AgregarProyecto
       :show="agregando"
+      :pestana-inicial="pestanaAgregar"
       @cerrar="agregando = false"
       @preparar="preparar"
       @manual="manual"

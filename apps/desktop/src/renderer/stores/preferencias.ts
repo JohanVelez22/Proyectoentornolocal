@@ -30,6 +30,8 @@ export const usePreferencias = defineStore('preferencias', () => {
   const temaSistemaOscuro = ref<IdTemaOscuro>('oscuro');
   const acento = ref<string | null>(null);
   const asistenteVisto = ref(true);
+  /** El asistente de primeros pasos ya se completó u omitió (true hasta leerlo: no se abre solo). */
+  const asistenteConfigVisto = ref(true);
   /** Ya se avisó del costo de abrir un agente (se muestra una sola vez). */
   const avisoCostoAgentes = ref(false);
   /** Muestra las secciones avanzadas de la barra lateral (Contenedores). */
@@ -48,6 +50,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     temaSistemaOscuro.value = p.temaSistemaOscuro ?? 'oscuro';
     acento.value = p.acento;
     asistenteVisto.value = p.asistenteVisto;
+    asistenteConfigVisto.value = p.asistenteConfigVisto !== false;
     avisoCostoAgentes.value = p.avisoCostoAgentes;
     seccionesAvanzadas.value = p.seccionesAvanzadas === true;
     animacionInicio.value = p.animacionInicio !== false;
@@ -72,6 +75,7 @@ export const usePreferencias = defineStore('preferencias', () => {
       idioma: idioma.value,
       acento: acento.value,
       asistenteVisto: asistenteVisto.value,
+      asistenteConfigVisto: asistenteConfigVisto.value,
       avisoCostoAgentes: avisoCostoAgentes.value,
       seccionesAvanzadas: seccionesAvanzadas.value,
       animacionInicio: animacionInicio.value,
@@ -107,6 +111,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     idioma: computed<Idioma>(() => idioma.value),
     acento,
     asistenteVisto,
+    asistenteConfigVisto,
     avisoCostoAgentes,
     seccionesAvanzadas,
     animacionInicio,
@@ -125,6 +130,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     cambiarIdioma: (i: Idioma) => guardar({ idioma: i }),
     cambiarAcento: (a: string | null) => guardar({ acento: a }),
     marcarAsistenteVisto: () => guardar({ asistenteVisto: true }),
+    marcarAsistenteConfigVisto: () => guardar({ asistenteConfigVisto: true }),
     cambiarSeccionesAvanzadas: (v: boolean) => guardar({ seccionesAvanzadas: v }),
     cambiarAnimacionInicio: (v: boolean) => guardar({ animacionInicio: v }),
     cambiarEfectoCristal: (v: boolean) => guardar({ efectoCristal: v }),

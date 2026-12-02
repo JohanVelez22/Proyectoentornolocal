@@ -561,6 +561,12 @@ export const PreferenciasUiSchema = z
     acento: z.string().regex(ACENTO_UI).nullable().default(null).catch(null),
     /** El asistente de primer uso ya se completó u omitió. */
     asistenteVisto: z.boolean().default(false).catch(false),
+    /**
+     * El asistente de primeros pasos (el que prepara el entorno) ya se completó u omitió. Una
+     * configuración anterior con sitios lo recibe en true (`heredarAsistenteConfig`): quien ya
+     * usaba la app no lo ve solo al actualizar.
+     */
+    asistenteConfigVisto: z.boolean().default(false).catch(false),
     /** Ya se mostró el aviso de costo al abrir un agente por primera vez. */
     avisoCostoAgentes: z.boolean().default(false).catch(false),
     /** Muestra en la barra lateral las secciones avanzadas (hoy, Contenedores). */
@@ -592,6 +598,7 @@ export const CambiosPreferenciasUiSchema = z.strictObject({
   idioma: z.enum(IDIOMAS_UI).optional(),
   acento: z.string().regex(ACENTO_UI).nullable().optional(),
   asistenteVisto: z.boolean().optional(),
+  asistenteConfigVisto: z.boolean().optional(),
   avisoCostoAgentes: z.boolean().optional(),
   seccionesAvanzadas: z.boolean().optional(),
   animacionInicio: z.boolean().optional(),

@@ -12,6 +12,7 @@ import {
   type DefPlantillaCli,
 } from '../src/proyectos/generadores/cli';
 import { archivosGo } from '../src/proyectos/generadores/plantillas/go';
+import { archivosNode } from '../src/proyectos/generadores/plantillas/node';
 import { PASOS_SOLO_GENERADOR, TIPOS_PASO, type PasoReceta } from '../src/proyectos/config';
 import {
   pasoGenerarConComando,
@@ -37,7 +38,8 @@ describe('plantillas con el comando oficial (G2e)', () => {
     const f = IDS_PLANTILLA_CLI.filter((i) => PLANTILLAS_CLI[i].categoria === 'frontend');
     const b = IDS_PLANTILLA_CLI.filter((i) => PLANTILLAS_CLI[i].categoria === 'backend');
     expect(f).toEqual(['react', 'vue', 'svelte', 'angular', 'astro', 'next', 'nuxt']);
-    expect(b).toEqual(['express', 'nest', 'django', 'flask', 'go', 'dotnet', 'rails']);
+    // `node` (asistente de primeros pasos) es un servidor mínimo propio, sin comandos.
+    expect(b).toEqual(['express', 'nest', 'django', 'flask', 'go', 'dotnet', 'rails', 'node']);
     for (const id of IDS_PLANTILLA_CLI) expect(TIPOS_GENERADOR).toContain(id);
   });
 
@@ -57,6 +59,7 @@ describe('plantillas con el comando oficial (G2e)', () => {
       go: 'mod init',
       dotnet: 'new web',
       rails: 'rails new',
+      node: '',
     };
     for (const id of IDS_PLANTILLA_CLI) {
       const todos = PLANTILLAS_CLI[id].comandos.map((c) => c.join(' ')).join(' | ');
@@ -359,8 +362,10 @@ describe('ninguna plantilla escucha fuera del equipo (G2)', () => {
       const enArranque = def.arranque.some((a) => a.includes('127.0.0.1'));
       const enParche = def.parche !== undefined && parchesDeHost.includes(def.parche);
       const enPropio =
-        def.interna === 'go' &&
-        Object.values(archivosGo({ nombre: 'x' })).some((c) => c.includes('127.0.0.1:'));
+        (def.interna === 'go' &&
+          Object.values(archivosGo({ nombre: 'x' })).some((c) => c.includes('127.0.0.1:'))) ||
+        (def.interna === 'node' &&
+          Object.values(archivosNode({ nombre: 'x' })).some((c) => c.includes("'127.0.0.1'")));
       // Django: el arranque ya lleva 127.0.0.1; su parche solo permite el dominio.
       expect(enArranque || enParche || enPropio, id).toBe(true);
       expect(def.arranque.join(' '), id).not.toContain('0.0.0.0');

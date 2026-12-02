@@ -228,6 +228,8 @@ export {
 } from './ia/errores';
 export { VERSION_ANTHROPIC } from './ia/clienteAnthropic';
 export * from './runtimes/runtimes';
+export * from './primerosPasos/perfiles';
+export * from './primerosPasos/estado';
 export * from './proyectos/config';
 export * from './proyectos/crear';
 export * from './proyectos/generadores';

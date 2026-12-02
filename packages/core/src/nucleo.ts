@@ -593,6 +593,15 @@ import { muestraSistemaWindows } from './plataforma/win';
 import { lanzadorPorDefecto } from './plataforma/lanzar';
 import type { Lanzador, MuestraPlataforma } from './plataforma/tipos';
 import { PUERTO_ADMINER, PUERTO_PHPMYADMIN } from './nginx/principal';
+import {
+  comprobarSitio,
+  estadoPrimerosPasos,
+  planPrimerosPasos,
+  type ComprobacionSitio,
+  type ElementoPlan,
+  type EstadoPrimerosPasos,
+} from './primerosPasos/estado';
+import { SERVICIOS_PRIMEROS_PASOS, type ServicioPrimerosPasos } from './primerosPasos/perfiles';
 
 export interface OpcionesNucleo {
   base?: string;
@@ -792,6 +801,8 @@ interface ModulosNucleo {
   >;
   /** Solo pruebas: IP «de la red local» y puertos del FTP de Compartir (ronda usuario). */
   compartirFtp?: { ipLocal?: () => string | null; puertos?: readonly number[] };
+  /** Sonda de puertos TCP (en pruebas, una falsa): la usa la comprobación del primer sitio. */
+  sonda?: (puerto: number) => Promise<boolean>;
   /** Editor del vhost de cada sitio (reglas propias o vhost completo, con nginx -t y vuelta atrás). */
   editorVhost: EditorVhost;
   /** php.ini de cada rama (editor con prueba, copia y vuelta atrás). */
@@ -1043,6 +1054,7 @@ export class Nucleo {
   readonly limpiezaVersiones: Limpieza;
   private readonly almacenCredenciales: AlmacenCredenciales;
   private readonly plataforma: PlataformaCompleta;
+  private readonly sondaPuerto: (puerto: number) => Promise<boolean>;
   private readonly lanzarEditor: LanzadorSeparado | undefined;
   private readonly imprimirPdf: ImprimirPdf | undefined;
   private readonly ejecutorConversor: EjecutorTrabajo | undefined;
@@ -1179,6 +1191,7 @@ export class Nucleo {
     this.ejecutorOcr = m.ejecutorOcr;
     this.depsMiRed = m.miRed;
     this.depsCompartirFtp = m.compartirFtp;
+    this.sondaPuerto = m.sonda ?? ((p: number) => puertoResponde(p));
     this.bd = m.bd;
     this.respaldos = m.respaldos;
     this.pgvector = m.pgvector;
@@ -2072,6 +2085,7 @@ export class Nucleo {
       ...(o.ejecutorOcr ? { ejecutorOcr: o.ejecutorOcr } : {}),
       ...(o.miRed ? { miRed: o.miRed } : {}),
       ...(o.compartirFtp ? { compartirFtp: o.compartirFtp } : {}),
+      ...(o.sonda ? { sonda: o.sonda } : {}),
       iniPhp,
       poolsSitio: pools,
       ajustesPhpSitio,
@@ -5293,6 +5307,151 @@ export class Nucleo {
       c.proyectos.carpetaVigilada = carpeta;
     });
     await this.vigilante.vigilar(carpeta);
+  }
+
+  // ---- Asistente de primeros pasos ----
+
+  /**
+   * Lo que el asistente necesita saber al abrirse, en una sola lectura: versiones instaladas,
+   * autoridad local, dueños de los puertos web, importables, carpeta de proyectos y sitios. Solo
+   * lee: no escribe, no arranca ni detiene nada (ni siquiera publica avisos como el Doctor).
+   */
+  estadoPrimerosPasos(): Promise<EstadoPrimerosPasos> {
+    return estadoPrimerosPasos({
+      instalados: (s) => this.instalador.instalados(s),
+      ca: () => this.https.estado(),
+      puertosWeb: async () => {
+        const c = await this.config.leer();
+        return { http: c.servicios.nginx.puerto, https: c.https.puerto };
+      },
+      duenos: (puertos) => this.plataforma.duenosDePuertos(puertos),
+      pidsPropios: () => this.pidsPropiosPrimerosPasos(),
+      importables: () => this.vistaPreviaImportar(),
+      carpetaVigilada: async () => (await this.config.leer()).proyectos.carpetaVigilada,
+      sitios: async () => (await this.config.leer()).sitios.length,
+    });
+  }
+
+  /**
+   * ¿Hay algo de WolfCore Dev en uso (sitios o versiones instaladas)? La lectura rápida con la
+   * que la ventana decide si abre sola el asistente (sin puertos, CA ni importables).
+   */
+  async primerosPasosEnUso(): Promise<boolean> {
+    if ((await this.config.leer()).sitios.length > 0) return true;
+    const listas = await Promise.all(
+      SERVICIOS_PRIMEROS_PASOS.map((s) => this.instalador.instalados(s).catch(() => [])),
+    );
+    return listas.some((l) => l.length > 0);
+  }
+
+  /** PIDs de WolfCore Dev y de sus servicios (con sus hijos): un puerto suyo no está «ocupado». */
+  private async pidsPropiosPrimerosPasos(): Promise<Set<number>> {
+    const raiz = (await this.servicios.estados())
+      .map((e) => e.pid)
+      .filter((p): p is number => typeof p === 'number');
+    const res = new Set<number>([process.pid, ...raiz]);
+    try {
+      for (const hijos of (await this.plataforma.descendientes(raiz)).values()) {
+        for (const h of hijos) res.add(h);
+      }
+    } catch {
+      // Sin árbol de procesos solo cuentan los PID directos.
+    }
+    return res;
+  }
+
+  /**
+   * Comprobación final del asistente: qué impide abrir el sitio (servicio apagado, puerto de otro
+   * programa, autoridad sin instalar o nada que responda) y la dirección que se abriría. Solo lee.
+   */
+  async comprobarPrimerSitio(sitioId: string): Promise<ComprobacionSitio> {
+    const config = await this.config.leer();
+    const sitio = config.sitios.find((s) => s.id === sitioId);
+    if (!sitio) {
+      throw new ErrorWolf('proyectos.argumento_invalido', 'El sitio no existe.', {
+        campo: 'sitio',
+      });
+    }
+    return comprobarSitio({
+      sitio: { dominio: sitio.dominio, https: sitio.https, php: sitio.php },
+      encendidos: async () =>
+        new Set(
+          (await this.servicios.estados()).filter((e) => e.estado === 'encendido').map((e) => e.id),
+        ),
+      caInstalada: async () => (await this.https.estado()).caInstalada,
+      puertosWeb: async () => ({ http: config.servicios.nginx.puerto, https: config.https.puerto }),
+      ocupantes: async (puertos) => {
+        const [duenos, propios] = await Promise.all([
+          this.plataforma.duenosDePuertos(puertos),
+          this.pidsPropiosPrimerosPasos(),
+        ]);
+        const res = new Map<number, string>();
+        for (const [p, d] of duenos) if (!propios.has(d.pid)) res.set(p, d.nombre);
+        return res;
+      },
+      responde: (p) => this.sondaPuerto(p),
+    });
+  }
+
+  /**
+   * «Listo / Se instalará» de los servicios pedidos: lo instalado o la versión del catálogo que
+   * se instalaría (solo con huella oficial) y su tamaño. No descarga nada.
+   */
+  planPrimerosPasos(servicios: readonly ServicioPrimerosPasos[]): Promise<ElementoPlan[]> {
+    return planPrimerosPasos(servicios, {
+      listar: (s) => this.listarVersiones(s),
+      instalados: (s) => this.instalador.instalados(s),
+    });
+  }
+
+  /**
+   * «Deshacer lo creado» del primer sitio del asistente cuando su creación falló: quita el sitio
+   * (Nginx, hosts y certificado al aplicar) y, si `carpeta` es true (la creó esa operación), la
+   * manda a la Papelera de reciclaje: se puede recuperar. Nunca borra de forma definitiva ni toca
+   * una carpeta con más archivos de los que deja la plantilla. Exige `confirmado === true`.
+   */
+  async deshacerPrimerSitio(
+    sitioId: string,
+    carpeta: boolean,
+    confirmado: unknown,
+  ): Promise<{ carpetaEnPapelera: boolean }> {
+    if (confirmado !== true) {
+      throw new ErrorWolf('proyectos.argumento_invalido', 'Falta la confirmación.', {
+        campo: 'confirmado',
+      });
+    }
+    const sitio = (await this.config.leer()).sitios.find((s) => s.id === sitioId);
+    if (!sitio) {
+      throw new ErrorWolf('proyectos.argumento_invalido', 'El sitio no existe.', {
+        campo: 'sitio',
+      });
+    }
+    await this.borrarSitio(sitioId);
+    if (!carpeta) return { carpetaEnPapelera: false };
+    // Solo lo que deja una plantilla del asistente (y lo que generan npm o Composer al fallar).
+    const permitidos = new Set([
+      'index.php',
+      'index.html',
+      'estilos.css',
+      'server.js',
+      'package.json',
+      'package-lock.json',
+      'node_modules',
+      'composer.json',
+      'composer.lock',
+      'vendor',
+    ]);
+    let entradas: string[];
+    try {
+      entradas = await readdir(sitio.carpeta);
+    } catch {
+      return { carpetaEnPapelera: false };
+    }
+    if (entradas.some((e) => !permitidos.has(e.toLowerCase()))) {
+      return { carpetaEnPapelera: false };
+    }
+    const enviada = await this.plataforma.aPapelera(sitio.carpeta).catch(() => false);
+    return { carpetaEnPapelera: enviada };
   }
 
   // ---- Preferencias de la interfaz ----

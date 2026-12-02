@@ -255,6 +255,27 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     runtime: 'ruby',
     nombreRuntime: 'Ruby',
   },
+  // Sin descargas (asistente de primeros pasos): una página PHP y un servidor Node mínimo.
+  {
+    id: 'php',
+    usaPhp: true,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+  },
+  {
+    id: 'node',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
 ];
 
 export const infoTipo = (tipo: TipoGenerador): InfoTipo =>
@@ -262,7 +283,9 @@ export const infoTipo = (tipo: TipoGenerador): InfoTipo =>
 
 /** Tipo de generador que corresponde al tipo de sitio de una plantilla (el núcleo lo ignora). */
 export const tipoGeneradorDe = (tipoSitio: string): TipoGenerador =>
-  TIPOS_PROYECTO.find((x) => x.id === tipoSitio)?.id ?? 'estatico';
+  // `php` y `node` son los generadores sin descargas del asistente, no tipos de sitio.
+  TIPOS_PROYECTO.find((x) => x.id === tipoSitio && !INICIALES.includes(x.id))?.id ?? 'estatico';
+const INICIALES: readonly TipoGenerador[] = ['php', 'node'];
 
 /**
  * Lo que una plantilla permite elegir: PHP si lo traía, Python si es FastAPI y una base solo si

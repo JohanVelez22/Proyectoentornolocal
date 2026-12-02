@@ -205,7 +205,35 @@ try {
   }
   const api = await ventana.evaluate(() => typeof window.entorno === 'object');
   if (!api) falla('El puente del preload (window.entorno) no existe.');
-  // Primer uso: sin el asistente encima.
+  // Primer arranque (carpeta de datos vacía): el asistente de primeros pasos se abre solo. Se
+  // comprueba que abre y se omite con «Lo haré más tarde», que debe cerrarlo y dejarlo visto.
+  const asistente = await ventana
+    .waitForSelector('[data-primeros-pasos]', { timeout: 45_000 })
+    .catch(() => null);
+  if (!asistente) {
+    const diag = await ventana
+      .evaluate(async () => {
+        const e = await window.entorno.primerosPasos.estado();
+        const p = await window.entorno.preferencias.leer();
+        return JSON.stringify({ enUso: e.enUso, sitios: e.sitios, visto: p.asistenteConfigVisto });
+      })
+      .catch((e) => String(e));
+    falla(`El asistente de primeros pasos no se abrió en el primer arranque (${diag}).`);
+  } else {
+    await ventana.click('[data-primeros-pasos] [data-luego]');
+    await ventana.waitForTimeout(600);
+    if (await ventana.$('[data-primeros-pasos]')) {
+      falla('«Lo haré más tarde» no cerró el asistente de primeros pasos.');
+    }
+    const visto = await ventana
+      .evaluate(() => window.entorno.preferencias.leer())
+      .then((p) => p.asistenteConfigVisto)
+      .catch(() => null);
+    if (visto !== true) falla('Omitir el asistente de primeros pasos no lo dejó como visto.');
+    else
+      registro('ok   asistente de primeros pasos: se abrió solo y «Lo haré más tarde» lo omitió');
+  }
+  // Primer uso: sin el recorrido encima.
   await ventana
     .evaluate(() => window.entorno.preferencias.guardar({ asistenteVisto: true }))
     .catch(() => undefined);

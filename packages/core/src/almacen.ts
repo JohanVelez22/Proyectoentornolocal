@@ -36,6 +36,24 @@ export function heredarPuertoSmtp(crudo: unknown): unknown {
   };
 }
 
+/**
+ * Migración del asistente de primeros pasos: una configuración anterior que no trae
+ * `ui.asistenteConfigVisto` y ya tiene sitios es de alguien que ya usaba la app, así que el
+ * asistente no se le abre solo (se marca visto). Sin sitios se deja como viene: la ventana mira
+ * además si hay versiones instaladas antes de abrirlo (`estadoPrimerosPasos`).
+ */
+export function heredarAsistenteConfig(crudo: unknown): unknown {
+  if (!crudo || typeof crudo !== 'object' || Array.isArray(crudo)) return crudo;
+  const c = crudo as Record<string, unknown>;
+  const ui = c['ui'];
+  const uiObj =
+    ui && typeof ui === 'object' && !Array.isArray(ui) ? (ui as Record<string, unknown>) : null;
+  if (uiObj && 'asistenteConfigVisto' in uiObj) return crudo;
+  const sitios = c['sitios'];
+  if (!Array.isArray(sitios) || sitios.length === 0) return crudo;
+  return { ...c, ui: { ...(uiObj ?? {}), asistenteConfigVisto: true } };
+}
+
 export class Almacen {
   constructor(private readonly rutas: Rutas) {}
 
@@ -49,7 +67,9 @@ export class Almacen {
       throw e;
     }
     try {
-      return ConfigSchema.parse(heredarPuertoSmtp(JSON.parse(texto.replace(/^\uFEFF/, ''))));
+      return ConfigSchema.parse(
+        heredarAsistenteConfig(heredarPuertoSmtp(JSON.parse(texto.replace(/^\uFEFF/, '')))),
+      );
     } catch {
       const fecha = new Date().toISOString().replace(/[:.]/g, '-');
       await rename(archivo, path.join(path.dirname(archivo), `config.corrupto-${fecha}.json`));
