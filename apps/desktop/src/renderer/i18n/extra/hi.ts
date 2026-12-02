@@ -4258,6 +4258,68 @@ export const hiExtra: TextosParciales = {
     cristalSoloWolfcore: 'केवल WolfCore हल्की और गहरी थीम में उपलब्ध।',
     masTemas: 'और थीम…',
   },
+  grabacionExtra: {
+    resolucion: 'आउटपुट रिज़ॉल्यूशन',
+    resoluciones: {
+      original: 'मूल',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'नीचे दाएँ',
+      'inf-izq': 'नीचे बाएँ',
+      'sup-der': 'ऊपर दाएँ',
+      'sup-izq': 'ऊपर बाएँ',
+    },
+    tamanos: { pequena: 'छोटा', mediana: 'मध्यम', grande: 'बड़ा' },
+    agrandar: 'स्रोत छोटा हो तो बड़ा करें',
+    agrandarAyuda:
+      'इसके बिना, चुने गए रिज़ॉल्यूशन से छोटा स्रोत अपने ही आकार में रिकॉर्ड होता है (बड़ा करने से विवरण नहीं बढ़ता)।',
+    estimacionSinOrigen: 'प्रति मिनट अनुमानित आकार देखने के लिए चुनें कि क्या रिकॉर्ड करना है।',
+    formato: 'फ़ॉर्मेट',
+    mp4NoDisponible: 'इस कंप्यूटर पर MP4 उपलब्ध नहीं है: WebM में रिकॉर्ड होगा।',
+    formatoAyuda:
+      'WebM (VP9 और Opus) हमेशा काम करता है। MP4 (H.264 और AAC) ऐप खुद एन्कोड करता है, किसी बाहरी प्रोग्राम के बिना, और लगभग हर प्लेयर में चलता है।',
+    camara: 'वेबकैम ओवरले',
+    camaraAyuda:
+      'डिफ़ॉल्ट कैमरा इस्तेमाल होता है; सिस्टम अनुमति माँग सकता है। यह सिर्फ़ रिकॉर्डिंग के दौरान चालू रहता है।',
+    camaraEsquina: 'कैमरे का कोना',
+    camaraTamano: 'कैमरे का आकार',
+    soloWindows: 'सिर्फ़ Windows',
+    windowsMac: 'Windows और macOS',
+    clicsNota:
+      'क्लिक हाइलाइट करना और कुंजियाँ दिखाना उपलब्ध नहीं है: ऐप के बाहर सिस्टम अलग प्रोग्राम के बिना उन्हें भरोसेमंद तरीके से पढ़ने नहीं देता।',
+    formatoNota:
+      'WebM में सहेजा जाता है, या आपका कंप्यूटर समर्थन करे तो MP4 में। पूर्वावलोकन में आप शुरुआत और अंत काट सकते हैं और छोटा GIF निर्यात कर सकते हैं। सब कुछ इसी कंप्यूटर पर होता है: कुछ भी अपलोड नहीं होता।',
+    alternativaNota: 'चाहें तो आपके सिस्टम का अपना रिकॉर्डर भी है:',
+    editar: 'काटें और निर्यात करें',
+    inicio: 'शुरुआत (से.)',
+    fin: 'अंत (से.)',
+    marcarInicio: 'यहाँ से शुरू',
+    marcarFin: 'यहाँ तक',
+    rangoInvalido: 'अंत से पहले की शुरुआत चुनें, दोनों में कम से कम आधे सेकंड का अंतर हो।',
+    recortar: 'काटें',
+    recortarAyuda:
+      'चुना गया हिस्सा फिर से रिकॉर्ड होता है (उतना ही समय लगता है) और बिना सहेजी रिकॉर्डिंग की जगह लेता है।',
+    recortada: 'हो गया: रिकॉर्डिंग काट दी गई।',
+    cancelar: 'रद्द करें',
+    gif: 'GIF',
+    gifFps: 'फ़्रेम प्रति सेकंड',
+    gifAncho: 'चौड़ाई',
+    gifExportar: 'GIF निर्यात करें…',
+    gifGuardado: 'GIF यहाँ सहेजा गया:',
+    errorEdicion: 'पूरा नहीं हो सका। छोटा हिस्सा आज़माएँ।',
+    vistaFormatoNota: 'WebM ब्राउज़र और VLC में खुलता है; MP4 लगभग हर प्लेयर में।',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `आउटपुट ${ancho}×${alto}, ${fps} fps: लगभग ${tamano} प्रति मिनट।`,
+    recortando: (pct: number) => `काटा जा रहा है… ${pct}%`,
+    gifAyuda: (max: number) => `चुने गए हिस्से से, अधिकतम ${max} से. और बिना आवाज़।`,
+    gifProgreso: (n: number, total: number) => `फ़्रेम ${n} / ${total}…`,
+    gifRecortado: (max: number) => `हिस्सा ${max} से. से लंबा है: GIF सिर्फ़ पहले ${max} से. लेता है।`,
+  },
   preferencias: {
     efectoCristal: 'काँच प्रभाव',
     efectoCristalAyuda:

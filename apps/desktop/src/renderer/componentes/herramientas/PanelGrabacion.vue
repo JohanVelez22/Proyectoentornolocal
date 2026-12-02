@@ -11,17 +11,28 @@ import {
   NRadioButton,
   NRadioGroup,
   NSwitch,
+  NTag,
 } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
   CALIDADES_GRABACION,
+  ESQUINAS_CAMARA,
   FPS_GRABACION,
   LIMITES_GRABACION,
+  RESOLUCIONES_GRABACION,
+  TAMANOS_CAMARA,
   type CalidadGrabacion,
   type CambiosGrabacion,
+  type EsquinaCamara,
+  type FormatoGrabacion,
+  type FpsGrabacion,
+  type ResolucionGrabacion,
+  type TamanoCamara,
 } from '@pel/core';
 import {
+  estimacionGrabacion,
   formatearTiempo,
+  soportaMp4,
   tamanoLegibleGrabacion,
   type EstadoGrabacionUi,
   type FuenteGrabable,
@@ -43,6 +54,7 @@ import GrabarPantalla from './GrabarPantalla.vue';
  * previa, guardar, copiar la ruta, abrir la carpeta y descartar. Nada graba al abrir la app.
  */
 const t = textos.captura.grabacion;
+const te = textos.grabacionExtra;
 const { ejecutar, ocupado } = useAccion();
 
 type TipoOrigen = 'pantalla' | 'ventana' | 'area';
@@ -85,6 +97,41 @@ const opcionesMicrofono = computed(() => [
   { label: t.microfonoPredeterminado, value: '' },
   ...microfonos.value.map((m) => ({ label: m.nombre, value: m.id })),
 ]);
+/** MP4 (H.264/AAC) nativo: lo decide el propio motor de la app, sin ffmpeg. */
+const mp4Disponible =
+  typeof MediaRecorder !== 'undefined' &&
+  soportaMp4((m) => {
+    try {
+      return MediaRecorder.isTypeSupported(m);
+    } catch {
+      return false;
+    }
+  });
+/** Tamaño del origen elegido (área, pantalla o ventana) para la estimación. */
+const tamanoOrigen = computed<{ ancho: number; alto: number } | null>(() => {
+  if (tipo.value === 'area') return areaElegida.value;
+  const f = fuenteElegida.value;
+  return f ? { ancho: f.ancho, alto: f.alto } : null;
+});
+const estimacion = computed(() => {
+  const c = config.value;
+  const o = tamanoOrigen.value;
+  if (!c || !o) return null;
+  return estimacionGrabacion(
+    { ...c, audioSistema: c.audioSistema && (ui.value?.audioSistemaDisponible ?? false) },
+    o.ancho,
+    o.alto,
+  );
+});
+const opcionesResolucion = computed(() =>
+  RESOLUCIONES_GRABACION.map((r) => ({ label: te.resoluciones[r], value: r })),
+);
+const opcionesEsquina = computed(() =>
+  ESQUINAS_CAMARA.map((e) => ({ label: te.esquinas[e], value: e })),
+);
+const opcionesTamanoCamara = computed(() =>
+  TAMANOS_CAMARA.map((e) => ({ label: te.tamanos[e], value: e })),
+);
 const textoError = computed(() => {
   const e = estado.value?.error;
   return e ? t.errores[e] : null;
@@ -339,7 +386,10 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
       <section class="tarjeta" :aria-label="t.opciones">
         <strong>{{ t.opciones }}</strong>
         <div class="opcion">
-          <span>{{ t.audioSistema }}</span>
+          <span class="con-etiqueta"
+            >{{ t.audioSistema }}
+            <NTag size="small" :bordered="false" data-solo-windows>{{ te.soloWindows }}</NTag></span
+          >
           <NSwitch
             :value="config.audioSistema && ui.audioSistemaDisponible"
             :disabled="!ui.audioSistemaDisponible"
@@ -378,7 +428,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
           <NRadioGroup
             :value="config.fps"
             size="small"
-            @update:value="(v: 15 | 30 | 60) => guardarConfig({ fps: v })"
+            @update:value="(v: FpsGrabacion) => guardarConfig({ fps: v })"
           >
             <NRadioButton v-for="f in FPS_GRABACION" :key="f" :value="f">{{ f }}</NRadioButton>
           </NRadioGroup>
@@ -396,6 +446,82 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
           </NRadioGroup>
         </div>
         <div class="opcion">
+          <span>{{ te.resolucion }}</span>
+          <Desplegable
+            size="small"
+            class="selector-corto"
+            :value="config.resolucion"
+            :options="opcionesResolucion"
+            :aria-label="te.resolucion"
+            data-resolucion
+            @update:value="(v: ResolucionGrabacion) => guardarConfig({ resolucion: v })"
+          />
+        </div>
+        <div v-if="config.resolucion !== 'original'" class="opcion sub">
+          <NSwitch
+            :value="config.agrandar"
+            :aria-label="te.agrandar"
+            @update:value="(v: boolean) => guardarConfig({ agrandar: v })"
+          />
+          <span>{{ te.agrandar }}</span>
+        </div>
+        <small v-if="config.resolucion !== 'original'" class="herr-tenue">{{
+          te.agrandarAyuda
+        }}</small>
+        <div class="opcion">
+          <span>{{ te.formato }}</span>
+          <NRadioGroup
+            :value="config.formato === 'mp4' && mp4Disponible ? 'mp4' : 'webm'"
+            size="small"
+            :aria-label="te.formato"
+            @update:value="(v: FormatoGrabacion) => guardarConfig({ formato: v })"
+          >
+            <NRadioButton value="webm">WebM</NRadioButton>
+            <NRadioButton value="mp4" :disabled="!mp4Disponible" data-formato-mp4>MP4</NRadioButton>
+          </NRadioGroup>
+        </div>
+        <small class="herr-tenue">{{ mp4Disponible ? te.formatoAyuda : te.mp4NoDisponible }}</small>
+        <p class="estimacion" role="status" data-estimacion>
+          {{
+            estimacion
+              ? te.estimacion(
+                  estimacion.ancho,
+                  estimacion.alto,
+                  config.fps,
+                  tamanoLegibleGrabacion(estimacion.bytesMinuto),
+                )
+              : te.estimacionSinOrigen
+          }}
+        </p>
+        <div class="opcion">
+          <span>{{ te.camara }}</span>
+          <NSwitch
+            :value="config.camara"
+            :aria-label="te.camara"
+            data-camara
+            @update:value="(v: boolean) => guardarConfig({ camara: v })"
+          />
+        </div>
+        <div v-if="config.camara" class="opcion sub">
+          <Desplegable
+            size="small"
+            class="selector-corto"
+            :value="config.camaraEsquina"
+            :options="opcionesEsquina"
+            :aria-label="te.camaraEsquina"
+            @update:value="(v: EsquinaCamara) => guardarConfig({ camaraEsquina: v })"
+          />
+          <Desplegable
+            size="small"
+            class="selector-corto"
+            :value="config.camaraTamano"
+            :options="opcionesTamanoCamara"
+            :aria-label="te.camaraTamano"
+            @update:value="(v: TamanoCamara) => guardarConfig({ camaraTamano: v })"
+          />
+        </div>
+        <small class="herr-tenue">{{ te.camaraAyuda }}</small>
+        <div class="opcion">
           <span>{{ t.cuentaAtras }}</span>
           <NSwitch
             :value="config.cuentaAtras"
@@ -404,7 +530,10 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
           />
         </div>
         <div class="opcion">
-          <span>{{ t.excluirWolf }}</span>
+          <span class="con-etiqueta"
+            >{{ t.excluirWolf }}
+            <NTag size="small" :bordered="false">{{ te.windowsMac }}</NTag></span
+          >
           <NSwitch
             :value="config.excluirWolf"
             :aria-label="t.excluirWolf"
@@ -472,9 +601,11 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
       </div>
     </template>
 
-    <p class="herr-tenue">{{ t.formatoNota }}</p>
+    <p class="herr-tenue" data-formato-nota>{{ te.formatoNota }}</p>
+    <p class="herr-tenue">{{ te.clicsNota }}</p>
 
-    <NCollapse>
+    <!-- Nota pequeña al final: el flujo principal es la grabadora propia, en todos los sistemas. -->
+    <NCollapse class="alternativa">
       <NCollapseItem :title="t.alternativaTitulo" name="sistema">
         <GrabarPantalla />
       </NCollapseItem>
@@ -499,6 +630,17 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
         <dd>{{ config.microfono ? micNombre : t.no }}</dd>
         <dt>{{ t.fps }} / {{ t.calidad }}</dt>
         <dd>{{ config.fps }} · {{ calidadNombre(config.calidad) }}</dd>
+        <dt>{{ te.resolucion }} / {{ te.formato }}</dt>
+        <dd>
+          {{
+            estimacion
+              ? `${estimacion.ancho}×${estimacion.alto}`
+              : te.resoluciones[config.resolucion]
+          }}
+          · {{ config.formato === 'mp4' && mp4Disponible ? 'MP4' : 'WebM' }}
+        </dd>
+        <dt>{{ te.camara }}</dt>
+        <dd>{{ config.camara ? te.esquinas[config.camaraEsquina] : t.no }}</dd>
         <dt>{{ t.cuentaAtras }}</dt>
         <dd>{{ config.cuentaAtras ? t.si : t.no }}</dd>
         <dt>{{ t.confirmarDetener }}</dt>
@@ -591,6 +733,21 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
 }
 .numero {
   width: 150px;
+}
+.selector-corto {
+  min-width: 180px;
+}
+.con-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.estimacion {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.alternativa {
+  font-size: 12px;
 }
 .atajo {
   display: inline-flex;

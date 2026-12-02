@@ -672,13 +672,36 @@ export const CambiosCapturaSchema = z.strictObject({
 });
 export type CambiosCaptura = z.infer<typeof CambiosCapturaSchema>;
 
-import { CALIDADES_GRABACION, FPS_GRABACION, LIMITES_GRABACION } from './constantesUi';
-export { CALIDADES_GRABACION, FPS_GRABACION, LIMITES_GRABACION };
-export type { CalidadGrabacion, FpsGrabacion } from './constantesUi';
+import {
+  CALIDADES_GRABACION,
+  ESQUINAS_CAMARA,
+  FORMATOS_GRABACION,
+  FPS_GRABACION,
+  LIMITES_GRABACION,
+  RESOLUCIONES_GRABACION,
+  TAMANOS_CAMARA,
+} from './constantesUi';
+export {
+  CALIDADES_GRABACION,
+  ESQUINAS_CAMARA,
+  FORMATOS_GRABACION,
+  FPS_GRABACION,
+  LIMITES_GRABACION,
+  RESOLUCIONES_GRABACION,
+  TAMANOS_CAMARA,
+};
+export type {
+  CalidadGrabacion,
+  EsquinaCamara,
+  FormatoGrabacion,
+  FpsGrabacion,
+  ResolucionGrabacion,
+  TamanoCamara,
+} from './constantesUi';
 /** Atajo global para detener: solo está registrado mientras se graba. */
 export const ATAJO_DETENER_GRABACION_POR_DEFECTO = 'Ctrl+Shift+F9';
 
-const fpsGrabacion = z.union([z.literal(15), z.literal(30), z.literal(60)]);
+const fpsGrabacion = z.union([z.literal(15), z.literal(24), z.literal(30), z.literal(60)]);
 const minutosGrabacion = z
   .number()
   .int()
@@ -713,6 +736,16 @@ export const GrabacionConfigSchema = z
     maxMb: megabytesGrabacion.default(2048).catch(2048),
     /** La ventana indicadora y la principal no salen en la grabación (protección de contenido). */
     excluirWolf: z.boolean().default(true).catch(true),
+    /** Resolución de salida (ronda usuario); una configuración anterior la recibe «original». */
+    resolucion: z.enum(RESOLUCIONES_GRABACION).default('original').catch('original'),
+    /** Escalar también hacia arriba si el origen es más pequeño que la resolución elegida. */
+    agrandar: z.boolean().default(false).catch(false),
+    /** WebM siempre funciona; MP4 solo si el motor lo codifica (la interfaz lo comprueba). */
+    formato: z.enum(FORMATOS_GRABACION).default('webm').catch('webm'),
+    /** Cámara web superpuesta (la predeterminada del sistema), con su permiso. */
+    camara: z.boolean().default(false).catch(false),
+    camaraEsquina: z.enum(ESQUINAS_CAMARA).default('inf-der').catch('inf-der'),
+    camaraTamano: z.enum(TAMANOS_CAMARA).default('pequena').catch('pequena'),
   })
   .prefault({});
 export type GrabacionConfig = z.infer<typeof GrabacionConfigSchema>;
@@ -729,6 +762,12 @@ export const CambiosGrabacionSchema = z.strictObject({
   maxMinutos: minutosGrabacion.optional(),
   maxMb: megabytesGrabacion.optional(),
   excluirWolf: z.boolean().optional(),
+  resolucion: z.enum(RESOLUCIONES_GRABACION).optional(),
+  agrandar: z.boolean().optional(),
+  formato: z.enum(FORMATOS_GRABACION).optional(),
+  camara: z.boolean().optional(),
+  camaraEsquina: z.enum(ESQUINAS_CAMARA).optional(),
+  camaraTamano: z.enum(TAMANOS_CAMARA).optional(),
 });
 export type CambiosGrabacion = z.infer<typeof CambiosGrabacionSchema>;
 

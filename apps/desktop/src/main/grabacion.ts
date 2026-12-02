@@ -12,16 +12,20 @@ import {
   type FileHandle,
 } from 'node:fs/promises';
 import path from 'node:path';
-import { ErrorWolf, type GrabacionConfig, type IdiomaUi } from '@pel/core';
+import { ErrorWolf, type FormatoGrabacion, type GrabacionConfig, type IdiomaUi } from '@pel/core';
 import {
   CANALES_GRABADORA,
   PORCENTAJE_AVISO_TOPE,
   TROZO_MAX_BYTES,
   TROZO_MS,
   BITS_AUDIO,
+  GIF_MAX_BYTES,
   areaValida,
   bitsVideoGrabacion,
+  esGif,
+  formatoDeArchivo,
   nombreGrabacionSugerido,
+  tamanoSalida,
   type AreaGrabacion,
   type AvisoGrabacion,
   type DatosVistaPrevia,
@@ -51,7 +55,7 @@ import { aError } from './ipc';
 
 /** CSP de las ventanas de la grabadora: lo propio y el vídeo del esquema propio; sin red. */
 export const CSP_GRABADORA =
-  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self' wolf-grab:; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'";
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self' wolf-grab:; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'";
 
 /** Sesión propia de las ventanas de la grabadora (solo en memoria, sin `persist:`). */
 export const PARTICION_GRABADORA = 'wolf-grabadora';
@@ -63,14 +67,14 @@ export const PLAZO_MICROFONOS_MS = 8000;
 /** Una grabación sin guardar de una sesión anterior se ofrece durante 7 días y luego se borra. */
 export const DIAS_RECUPERABLE = 7;
 
-const RE_ID = /^grabacion-\d{8}-\d{6}-[0-9a-f]{6}\.webm$/;
+const RE_ID = /^grabacion-\d{8}-\d{6}-[0-9a-f]{6}\.(webm|mp4)$/;
 
 /** ¿Es el nombre de un archivo temporal de grabación de esta app? */
 export function esIdGrabacion(v: unknown): v is string {
   return typeof v === 'string' && RE_ID.test(v);
 }
 
-const metaDe = (id: string): string => id.replace(/\.webm$/, '.json');
+const metaDe = (id: string): string => id.replace(/\.(webm|mp4)$/, '.json');
 
 /** Lo que el servicio necesita de una ventana de la grabadora (en las pruebas, un doble). */
 export interface VentanaGrabacion {
@@ -110,8 +114,12 @@ export interface DepsGrabacion {
   crearVistaPrevia(): VentanaGrabacion;
   /** Oculta (o devuelve) la ventana principal de la grabación (protección de contenido). */
   excluirPropias(excluir: boolean): void;
-  /** "Guardar como": la ruta elegida o null si se canceló. */
-  pedirDestino(sugerido: string, ventana: VentanaGrabacion | null): Promise<string | null>;
+  /** "Guardar como" (con el filtro de la extensión): la ruta elegida o null si se canceló. */
+  pedirDestino(
+    sugerido: string,
+    ventana: VentanaGrabacion | null,
+    extension?: FormatoGrabacion | 'gif',
+  ): Promise<string | null>;
   copiarTexto(texto: string): void;
   mostrarEnCarpeta(ruta: string): void;
   avisar(aviso: AvisoGrabacion): void;
@@ -195,14 +203,17 @@ function validarReporte(r: unknown): ReporteGrabadora {
  * todo lo demás, nunca.
  */
 export function crearManejadorPermisosGrabacion(
-  estado: () => { activa: boolean; microfono: boolean },
+  estado: () => { activa: boolean; microfono: boolean; camara?: boolean },
 ): (permiso: string, detalles?: { mediaTypes?: readonly string[] }) => boolean {
   return (permiso, detalles) => {
     const e = estado();
     if (permiso === 'display-capture') return e.activa;
     if (permiso === 'media') {
       const tipos = detalles?.mediaTypes ?? [];
-      return e.microfono && tipos.length > 0 && tipos.every((t) => t === 'audio');
+      // Micrófono si se pidió; la cámara solo con una grabación en marcha que la lleve.
+      const vale = (t: string): boolean =>
+        (t === 'audio' && e.microfono) || (t === 'video' && e.activa && e.camara === true);
+      return tipos.length > 0 && tipos.every(vale);
     }
     return false;
   };
@@ -257,6 +268,14 @@ export class ServicioGrabacion {
   private ayudante: { ventana: VentanaGrabacion; fin: (l: MicrofonoGrabacion[]) => void } | null =
     null;
   private ultimoError: EstadoGrabacion['error'] = null;
+  /** Recorte que la vista previa está enviando (ronda usuario). */
+  private recorte: {
+    id: string;
+    fd: FileHandle;
+    bytes: number;
+    cola: Promise<void>;
+    tope: number;
+  } | null = null;
   private origenUltimo: EstadoGrabacion['origen'] = null;
 
   constructor(private readonly deps: DepsGrabacion) {}
@@ -309,9 +328,13 @@ export class ServicioGrabacion {
   }
 
   /** Lo que usa el manejador de permisos de la sesión de las ventanas de la grabadora. */
-  estadoPermisos(): { activa: boolean; microfono: boolean } {
+  estadoPermisos(): { activa: boolean; microfono: boolean; camara: boolean } {
     const mic = this.ayudante !== null || (this.sesion?.config.microfono ?? false);
-    return { activa: this.sesion !== null, microfono: mic };
+    return {
+      activa: this.sesion !== null,
+      microfono: mic,
+      camara: this.sesion?.config.camara ?? false,
+    };
   }
 
   // ---- Elegir qué grabar ----
@@ -374,7 +397,7 @@ export class ServicioGrabacion {
       }
       await mkdir(this.deps.carpetaTemporal, { recursive: true });
       const inicio = this.deps.ahora?.() ?? new Date();
-      const id = nombreTemporal(inicio);
+      const id = nombreTemporal(inicio, cfg.formato);
       const ruta = path.join(this.deps.carpetaTemporal, id);
       let fd: FileHandle;
       try {
@@ -446,13 +469,18 @@ export class ServicioGrabacion {
   preparacion(emisor: unknown): PreparacionGrabacion | null {
     const s = this.sesion;
     if (!s || !s.ventana.esDe(emisor)) return null;
-    const ancho = s.area?.ancho ?? s.fuente.ancho;
-    const alto = s.area?.alto ?? s.fuente.alto;
+    // La tasa de bits sale del tamaño de SALIDA (la resolución elegida), no del de origen.
+    const salida = tamanoSalida(
+      s.area?.ancho ?? s.fuente.ancho,
+      s.area?.alto ?? s.fuente.alto,
+      s.config.resolucion,
+      s.config.agrandar,
+    );
     return {
       fase: s.fase,
       idioma: this.deps.idioma(),
       fps: s.config.fps,
-      bitsVideo: bitsVideoGrabacion(s.config.calidad, ancho, alto, s.config.fps),
+      bitsVideo: bitsVideoGrabacion(s.config.calidad, salida.ancho, salida.alto, s.config.fps),
       bitsAudio: BITS_AUDIO,
       cuentaAtras: s.config.cuentaAtras,
       audioSistema: s.audioSistema,
@@ -462,6 +490,12 @@ export class ServicioGrabacion {
       nombreOrigen: s.fuente.nombre,
       atajoDetener: s.config.atajoDetener,
       trozoMs: TROZO_MS,
+      resolucion: s.config.resolucion,
+      agrandar: s.config.agrandar,
+      formato: formatoDeArchivo(s.id),
+      camara: s.config.camara
+        ? { esquina: s.config.camaraEsquina, tamano: s.config.camaraTamano }
+        : null,
     };
   }
 
@@ -739,10 +773,11 @@ export class ServicioGrabacion {
     if (!r) throw SIN_GRABACION();
     if (r.guardadoEn) return { archivo: r.guardadoEn };
     const origen = path.join(this.deps.carpetaTemporal, r.id);
-    const sugerido = nombreGrabacionSugerido(this.deps.ahora?.() ?? new Date());
-    const elegido = await this.deps.pedirDestino(sugerido, this.vista);
+    const ext = formatoDeArchivo(r.id);
+    const sugerido = nombreGrabacionSugerido(this.deps.ahora?.() ?? new Date(), ext);
+    const elegido = await this.deps.pedirDestino(sugerido, this.vista, ext);
     if (elegido === null) return null;
-    const destino = /\.webm$/i.test(elegido) ? elegido : `${elegido}.webm`;
+    const destino = elegido.toLowerCase().endsWith(`.${ext}`) ? elegido : `${elegido}.${ext}`;
     if (!path.isAbsolute(destino) || destino.includes('\0')) {
       throw new ErrorWolf('grabacion.destino_invalido', 'No se puede guardar en ese destino.');
     }
@@ -837,6 +872,125 @@ export class ServicioGrabacion {
     this.vista = null;
     v?.cerrar();
     this.emitir();
+  }
+
+  // ---- Recorte y GIF (ronda usuario) ----
+
+  /**
+   * Empieza a recibir un recorte re-codificado por la vista previa: un archivo temporal nuevo. La
+   * grabación original no se toca hasta que el recorte termina bien (`recorteFin`).
+   */
+  async recorteIniciar(formato: unknown): Promise<void> {
+    if (!this.resultado) throw SIN_GRABACION();
+    if (this.sesion) throw new ErrorWolf('grabacion.ocupada', 'Hay una grabación en curso.');
+    if (formato !== 'webm' && formato !== 'mp4') {
+      throw new ErrorWolf('grabacion.trozo_invalido', 'La grabadora envió datos no válidos.');
+    }
+    await this.recorteCancelar();
+    await mkdir(this.deps.carpetaTemporal, { recursive: true });
+    const id = nombreTemporal(this.deps.ahora?.() ?? new Date(), formato);
+    let fd: FileHandle;
+    try {
+      fd = await open(path.join(this.deps.carpetaTemporal, id), 'wx');
+    } catch {
+      throw ESCRITURA();
+    }
+    const tope = (await this.deps.config()).maxMb * MB;
+    this.recorte = { id, fd, bytes: 0, cola: Promise.resolve(), tope };
+  }
+
+  /** Un trozo del recorte; con un valor raro o pasado el tope de tamaño, se cancela. */
+  async recorteTrozo(datos: unknown): Promise<void> {
+    const r = this.recorte;
+    if (!r) throw SIN_GRABACION();
+    if (
+      !(datos instanceof Uint8Array) ||
+      datos.byteLength === 0 ||
+      datos.byteLength > TROZO_MAX_BYTES ||
+      r.bytes + datos.byteLength > r.tope
+    ) {
+      await this.recorteCancelar();
+      throw new ErrorWolf('grabacion.trozo_invalido', 'La grabadora envió datos no válidos.');
+    }
+    const copia = Uint8Array.from(datos);
+    r.bytes += copia.byteLength;
+    const escritura = r.cola.then(async () => {
+      await r.fd.write(copia);
+    });
+    r.cola = escritura.catch(() => undefined);
+    try {
+      await escritura;
+    } catch (e) {
+      this.deps.registrarError?.(e);
+      await this.recorteCancelar();
+      throw ESCRITURA();
+    }
+  }
+
+  /** Cierra el recorte: pasa a ser la grabación (la anterior sin guardar se borra). */
+  async recorteFin(segundos: unknown): Promise<void> {
+    const r = this.recorte;
+    const anterior = this.resultado;
+    if (!r || !anterior) throw SIN_GRABACION();
+    this.recorte = null;
+    await r.cola;
+    await r.fd.close().catch(() => undefined);
+    if (r.bytes === 0) {
+      await this.borrar(r.id);
+      throw new ErrorWolf('grabacion.trozo_invalido', 'La grabadora envió datos no válidos.');
+    }
+    const seg =
+      typeof segundos === 'number' && Number.isFinite(segundos) && segundos >= 0
+        ? Math.round(segundos)
+        : 0;
+    if (!anterior.guardadoEn) await this.borrar(anterior.id);
+    this.resultado = {
+      id: r.id,
+      bytes: r.bytes,
+      segundos: seg,
+      motivo: 'usuario',
+      guardadoEn: null,
+      recuperada: false,
+    };
+    await this.escribirMeta(r.id, this.deps.ahora?.() ?? new Date(), seg);
+    this.emitir();
+  }
+
+  /** Abandona un recorte a medias (borra su archivo). */
+  async recorteCancelar(): Promise<void> {
+    const r = this.recorte;
+    if (!r) return;
+    this.recorte = null;
+    await r.cola;
+    await this.descartarArchivos(r.id, r.fd);
+  }
+
+  /** «Guardar como…» de un GIF ya codificado por la vista previa; nunca pisa un archivo. */
+  async guardarGif(datos: unknown): Promise<{ archivo: string } | null> {
+    if (!this.resultado) throw SIN_GRABACION();
+    if (!(datos instanceof Uint8Array) || datos.byteLength > GIF_MAX_BYTES || !esGif(datos)) {
+      throw new ErrorWolf('grabacion.trozo_invalido', 'La grabadora envió datos no válidos.');
+    }
+    const sugerido = nombreGrabacionSugerido(this.deps.ahora?.() ?? new Date(), 'gif');
+    const elegido = await this.deps.pedirDestino(sugerido, this.vista, 'gif');
+    if (elegido === null) return null;
+    const destino = elegido.toLowerCase().endsWith('.gif') ? elegido : `${elegido}.gif`;
+    if (!path.isAbsolute(destino) || destino.includes('\0')) {
+      throw new ErrorWolf('grabacion.destino_invalido', 'No se puede guardar en ese destino.');
+    }
+    if (await this.estaEnCarpetaTemporal(destino)) {
+      throw new ErrorWolf('grabacion.destino_invalido', 'No se puede guardar en ese destino.');
+    }
+    try {
+      await writeFile(destino, datos, { flag: 'wx' });
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === 'EEXIST') {
+        throw new ErrorWolf('grabacion.destino_existe', 'Ya existe un archivo con ese nombre.');
+      }
+      this.deps.registrarError?.(e);
+      throw new ErrorWolf('grabacion.destino_invalido', 'No se puede guardar en ese destino.');
+    }
+    return { archivo: destino };
   }
 
   // ---- Recuperación ----
@@ -969,17 +1123,18 @@ export class ServicioGrabacion {
       if (s.bytes === 0) await this.borrar(s.id);
       else await this.escribirMeta(s.id, s.inicio, s.segundos);
     }
+    await this.recorteCancelar();
     const v = this.vista;
     this.vista = null;
     v?.cerrar();
   }
 }
 
-/** `grabacion-20261130-141500-a1b2c3.webm`. */
-function nombreTemporal(fecha: Date): string {
-  return nombreGrabacionSugerido(fecha).replace(
-    /\.webm$/,
-    `-${randomBytes(3).toString('hex')}.webm`,
+/** `grabacion-20261130-141500-a1b2c3.webm` (o `.mp4`). */
+function nombreTemporal(fecha: Date, formato: FormatoGrabacion = 'webm'): string {
+  return nombreGrabacionSugerido(fecha, formato).replace(
+    /\.(webm|mp4)$/,
+    `-${randomBytes(3).toString('hex')}.${formato}`,
   );
 }
 
@@ -1066,5 +1221,25 @@ export function registrarIpcGrabadora(ipc: IpcGrabacionLike, servicio: ServicioG
   ipc.handle(
     CANALES_GRABADORA.vistaCerrar,
     vista(() => servicio.cerrarVista()),
+  );
+  ipc.handle(
+    CANALES_GRABADORA.vistaRecorteIniciar,
+    vista((formato: unknown) => servicio.recorteIniciar(formato)),
+  );
+  ipc.handle(
+    CANALES_GRABADORA.vistaRecorteTrozo,
+    vista((bytes: unknown) => servicio.recorteTrozo(bytes)),
+  );
+  ipc.handle(
+    CANALES_GRABADORA.vistaRecorteFin,
+    vista((segundos: unknown) => servicio.recorteFin(segundos)),
+  );
+  ipc.handle(
+    CANALES_GRABADORA.vistaRecorteCancelar,
+    vista(() => servicio.recorteCancelar()),
+  );
+  ipc.handle(
+    CANALES_GRABADORA.vistaGuardarGif,
+    vista((bytes: unknown) => servicio.guardarGif(bytes)),
   );
 }

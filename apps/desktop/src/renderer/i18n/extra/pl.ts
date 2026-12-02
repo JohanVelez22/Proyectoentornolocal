@@ -4544,6 +4544,69 @@ export const plExtra: TextosParciales = {
     cristalSoloWolfcore: 'Dostępne tylko w motywach WolfCore jasny i ciemny.',
     masTemas: 'Więcej motywów…',
   },
+  grabacionExtra: {
+    resolucion: 'Rozdzielczość wyjściowa',
+    resoluciones: {
+      original: 'Oryginalna',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'Na dole po prawej',
+      'inf-izq': 'Na dole po lewej',
+      'sup-der': 'U góry po prawej',
+      'sup-izq': 'U góry po lewej',
+    },
+    tamanos: { pequena: 'Mała', mediana: 'Średnia', grande: 'Duża' },
+    agrandar: 'Powiększ, jeśli źródło jest mniejsze',
+    agrandarAyuda:
+      'Bez tego źródło mniejsze od wybranej rozdzielczości nagrywa się w swoim rozmiarze (powiększanie nie dodaje szczegółów).',
+    estimacionSinOrigen: 'Wybierz, co nagrać, aby zobaczyć szacowany rozmiar na minutę.',
+    formato: 'Format',
+    mp4NoDisponible: 'MP4 nie jest dostępny na tym komputerze: nagrywanie w WebM.',
+    formatoAyuda:
+      'WebM (VP9 z Opus) działa zawsze. MP4 (H.264 z AAC) koduje sama aplikacja, bez zewnętrznych programów; otwiera się w prawie każdym odtwarzaczu.',
+    camara: 'Nakładka z kamery',
+    camaraAyuda:
+      'Używa domyślnej kamery; system może poprosić o zgodę. Jest włączona tylko podczas nagrywania.',
+    camaraEsquina: 'Róg kamery',
+    camaraTamano: 'Rozmiar kamery',
+    soloWindows: 'Tylko Windows',
+    windowsMac: 'Windows i macOS',
+    clicsNota:
+      'Wyróżnianie kliknięć i pokazywanie klawiszy nie jest dostępne: poza aplikacją system nie pozwala ich niezawodnie odczytać bez osobnego programu.',
+    formatoNota:
+      'Zapisuje w WebM lub, jeśli komputer to obsługuje, w MP4. W podglądzie możesz przyciąć początek i koniec oraz wyeksportować krótki GIF. Wszystko dzieje się na tym komputerze: nic nie jest wysyłane.',
+    alternativaNota: 'Jeśli wolisz, system ma też własny rejestrator:',
+    editar: 'Przycinanie i eksport',
+    inicio: 'Początek (s)',
+    fin: 'Koniec (s)',
+    marcarInicio: 'Początek tutaj',
+    marcarFin: 'Koniec tutaj',
+    rangoInvalido: 'Wybierz początek przed końcem, co najmniej pół sekundy wcześniej.',
+    recortar: 'Przytnij',
+    recortarAyuda:
+      'Wybrany fragment nagrywa się ponownie (trwa tyle, ile on) i zastępuje niezapisane nagranie.',
+    recortada: 'Gotowe: nagranie zostało przycięte.',
+    cancelar: 'Anuluj',
+    gif: 'GIF',
+    gifFps: 'Klatki na sekundę',
+    gifAncho: 'Szerokość',
+    gifExportar: 'Eksportuj GIF…',
+    gifGuardado: 'GIF zapisano w',
+    errorEdicion: 'Nie udało się dokończyć. Spróbuj krótszego fragmentu.',
+    vistaFormatoNota: 'WebM otwiera się w przeglądarkach i VLC, MP4 w prawie każdym odtwarzaczu.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `Wyjście: ${ancho}×${alto}, ${fps} kl./s, około ${tamano} na minutę.`,
+    recortando: (pct: number) => `Przycinanie… ${pct}%`,
+    gifAyuda: (max: number) => `Z wybranego fragmentu, najwyżej ${max} s i bez dźwięku.`,
+    gifProgreso: (n: number, total: number) => `Klatka ${n} z ${total}…`,
+    gifRecortado: (max: number) =>
+      `Fragment przekracza ${max} s: GIF używa tylko pierwszych ${max} s.`,
+  },
   preferencias: {
     efectoCristal: 'Efekt szkła',
     efectoCristalAyuda:

@@ -4458,6 +4458,68 @@ export const idExtra: TextosParciales = {
     cristalSoloWolfcore: 'Hanya tersedia di tema WolfCore Terang dan Gelap.',
     masTemas: 'Tema lainnya…',
   },
+  grabacionExtra: {
+    resolucion: 'Resolusi keluaran',
+    resoluciones: {
+      original: 'Asli',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'Kanan bawah',
+      'inf-izq': 'Kiri bawah',
+      'sup-der': 'Kanan atas',
+      'sup-izq': 'Kiri atas',
+    },
+    tamanos: { pequena: 'Kecil', mediana: 'Sedang', grande: 'Besar' },
+    agrandar: 'Perbesar jika sumber lebih kecil',
+    agrandarAyuda:
+      'Tanpa ini, sumber yang lebih kecil dari resolusi pilihan direkam dalam ukurannya sendiri (memperbesar tidak menambah detail).',
+    estimacionSinOrigen: 'Pilih yang direkam untuk melihat perkiraan ukuran per menit.',
+    formato: 'Format',
+    mp4NoDisponible: 'MP4 tidak tersedia di komputer ini: direkam dalam WebM.',
+    formatoAyuda:
+      'WebM (VP9 dengan Opus) selalu berfungsi. MP4 (H.264 dengan AAC) dikodekan oleh aplikasi sendiri, tanpa program luar, dan bisa diputar di hampir semua pemutar.',
+    camara: 'Lapisan webcam',
+    camaraAyuda: 'Memakai kamera bawaan; sistem bisa meminta izin. Hanya menyala selama merekam.',
+    camaraEsquina: 'Sudut kamera',
+    camaraTamano: 'Ukuran kamera',
+    soloWindows: 'Hanya Windows',
+    windowsMac: 'Windows dan macOS',
+    clicsNota:
+      'Menyorot klik dan menampilkan tombol tidak tersedia: di luar aplikasi, sistem tidak mengizinkan membacanya dengan andal tanpa program terpisah.',
+    formatoNota:
+      'Disimpan sebagai WebM atau, jika komputer Anda mendukung, MP4. Di pratinjau Anda bisa memotong awal dan akhir serta mengekspor GIF pendek. Semuanya terjadi di komputer ini: tidak ada yang diunggah.',
+    alternativaNota: 'Jika lebih suka, sistem Anda juga punya perekam sendiri:',
+    editar: 'Potong dan ekspor',
+    inicio: 'Awal (dtk)',
+    fin: 'Akhir (dtk)',
+    marcarInicio: 'Awal di sini',
+    marcarFin: 'Akhir di sini',
+    rangoInvalido: 'Pilih awal sebelum akhir, dengan jarak minimal setengah detik.',
+    recortar: 'Potong',
+    recortarAyuda:
+      'Bagian yang dipilih direkam ulang (selama durasinya) dan menggantikan rekaman yang belum disimpan.',
+    recortada: 'Selesai: rekaman sudah dipotong.',
+    cancelar: 'Batal',
+    gif: 'GIF',
+    gifFps: 'Bingkai per detik',
+    gifAncho: 'Lebar',
+    gifExportar: 'Ekspor GIF…',
+    gifGuardado: 'GIF disimpan di',
+    errorEdicion: 'Tidak bisa diselesaikan. Coba bagian yang lebih pendek.',
+    vistaFormatoNota: 'WebM terbuka di peramban dan VLC; MP4 di hampir semua pemutar.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `Keluaran ${ancho}×${alto} pada ${fps} fps: sekitar ${tamano} per menit.`,
+    recortando: (pct: number) => `Memotong… ${pct}%`,
+    gifAyuda: (max: number) => `Dari bagian yang dipilih, paling lama ${max} dtk dan tanpa suara.`,
+    gifProgreso: (n: number, total: number) => `Bingkai ${n} dari ${total}…`,
+    gifRecortado: (max: number) =>
+      `Bagian lebih dari ${max} dtk: GIF hanya memakai ${max} dtk pertama.`,
+  },
   preferencias: {
     efectoCristal: 'Efek kaca',
     efectoCristalAyuda:

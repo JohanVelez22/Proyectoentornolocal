@@ -44,13 +44,28 @@ export const MAX_BYTES_EDITOR = 2 * 1024 * 1024;
 export const BYTES_TEXTO_DIFF = 2 * 1024 * 1024;
 
 /** Cuadros por segundo que ofrece la grabación de pantalla (G2g). */
-export const FPS_GRABACION = [15, 30, 60] as const;
+export const FPS_GRABACION = [15, 24, 30, 60] as const;
 export type FpsGrabacion = (typeof FPS_GRABACION)[number];
 /** Calidad de la grabación: fija la tasa de bits por píxel. */
 export const CALIDADES_GRABACION = ['baja', 'media', 'alta'] as const;
 export type CalidadGrabacion = (typeof CALIDADES_GRABACION)[number];
 /** Topes de duración (minutos) y de tamaño (MB) que se pueden configurar. */
 export const LIMITES_GRABACION = { minutos: [1, 480], megabytes: [50, 20480] } as const;
+/**
+ * Resolución de salida de la grabación (ronda usuario): la del origen o una altura estándar (para
+ * vídeo vertical, el ancho). Se escala manteniendo la proporción y, salvo que se pida, nunca por
+ * encima del origen.
+ */
+export const RESOLUCIONES_GRABACION = ['original', '2160', '1440', '1080', '720', '480'] as const;
+export type ResolucionGrabacion = (typeof RESOLUCIONES_GRABACION)[number];
+/** Contenedor del vídeo: WebM siempre; MP4 (H.264/AAC) si el motor de la app lo codifica. */
+export const FORMATOS_GRABACION = ['webm', 'mp4'] as const;
+export type FormatoGrabacion = (typeof FORMATOS_GRABACION)[number];
+/** Cámara web superpuesta: esquina y tamaño (fracción del ancho del vídeo). */
+export const ESQUINAS_CAMARA = ['inf-der', 'inf-izq', 'sup-der', 'sup-izq'] as const;
+export type EsquinaCamara = (typeof ESQUINAS_CAMARA)[number];
+export const TAMANOS_CAMARA = ['pequena', 'mediana', 'grande'] as const;
+export type TamanoCamara = (typeof TAMANOS_CAMARA)[number];
 
 /**
  * Temas de la interfaz con nombre (ronda usuario). Cada uno tiene una base clara u oscura (barra de

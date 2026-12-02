@@ -19,7 +19,8 @@ describe('seguridad de la grabadora (G2g)', () => {
     // Sin blob: ni data: (el vídeo sale por wolf-grab:), y sin marcos ni workers.
     expect(CSP_GRABADORA).not.toMatch(/blob:|data:/);
     expect(CSP_GRABADORA).toContain("frame-src 'none'");
-    expect(CSP_GRABADORA).toContain("worker-src 'none'");
+    // Ronda usuario: el GIF se codifica en un worker propio (solo 'self', nunca blob: ni remoto).
+    expect(CSP_GRABADORA).toContain("worker-src 'self';");
   });
 
   it('la CSP de la ventana principal no admite vídeo de otro origen ni del esquema propio', () => {
@@ -32,7 +33,8 @@ describe('seguridad de la grabadora (G2g)', () => {
     const src = leer('preload', 'grabadora.ts');
     expect(src).toContain("exposeInMainWorld('grabadora'");
     expect(src).not.toMatch(/ipcRenderer\.(send|sendSync)\(|require\(|process\./);
-    expect(src.match(/ipcRenderer\.invoke\(/g)).toHaveLength(11);
+    // 11 de G2g y 5 del recorte y el GIF de la vista previa (ronda usuario).
+    expect(src.match(/ipcRenderer\.invoke\(/g)).toHaveLength(16);
   });
 
   it('las ventanas son aisladas, con sesión en memoria, sin navegar ni abrir otras', () => {

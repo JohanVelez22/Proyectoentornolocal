@@ -9116,6 +9116,69 @@ export const pt: Textos = {
     cristalSoloWolfcore: 'Disponível apenas nos temas WolfCore claro e escuro.',
     masTemas: 'Mais temas…',
   },
+  grabacionExtra: {
+    resolucion: 'Resolução de saída',
+    resoluciones: {
+      original: 'Original',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'Embaixo à direita',
+      'inf-izq': 'Embaixo à esquerda',
+      'sup-der': 'Em cima à direita',
+      'sup-izq': 'Em cima à esquerda',
+    },
+    tamanos: { pequena: 'Pequena', mediana: 'Média', grande: 'Grande' },
+    agrandar: 'Ampliar se a origem for menor',
+    agrandarAyuda:
+      'Sem isso, uma origem menor que a resolução escolhida é gravada no seu tamanho (ampliar não acrescenta detalhe).',
+    estimacionSinOrigen: 'Escolha o que gravar para ver o tamanho estimado por minuto.',
+    formato: 'Formato',
+    mp4NoDisponible: 'MP4 não está disponível neste computador: grava-se em WebM.',
+    formatoAyuda:
+      'WebM (VP9 com Opus) funciona sempre. MP4 (H.264 com AAC) é codificado pelo próprio aplicativo, sem programas externos, e abre em quase qualquer reprodutor.',
+    camara: 'Câmera sobreposta',
+    camaraAyuda:
+      'Usa a câmera padrão; o sistema pode pedir permissão. Só fica ligada enquanto grava.',
+    camaraEsquina: 'Canto da câmera',
+    camaraTamano: 'Tamanho da câmera',
+    soloWindows: 'Só Windows',
+    windowsMac: 'Windows e macOS',
+    clicsNota:
+      'Destacar cliques e mostrar teclas não está disponível: fora do aplicativo o sistema não permite lê-los de forma confiável sem um programa à parte.',
+    formatoNota:
+      'Salva em WebM ou, se o seu computador permitir, em MP4. Na pré-visualização você pode cortar o início e o fim e exportar um GIF curto. Tudo acontece neste computador: nada é enviado.',
+    alternativaNota: 'Se preferir, o seu sistema também tem um gravador próprio:',
+    editar: 'Cortar e exportar',
+    inicio: 'Início (s)',
+    fin: 'Fim (s)',
+    marcarInicio: 'Início aqui',
+    marcarFin: 'Fim aqui',
+    rangoInvalido: 'Escolha um início antes do fim, com pelo menos meio segundo entre eles.',
+    recortar: 'Cortar',
+    recortarAyuda:
+      'O trecho escolhido é gravado de novo (demora o que dura) e substitui a gravação não salva.',
+    recortada: 'Pronto: a gravação foi cortada.',
+    cancelar: 'Cancelar',
+    gif: 'GIF',
+    gifFps: 'Quadros por segundo',
+    gifAncho: 'Largura',
+    gifExportar: 'Exportar GIF…',
+    gifGuardado: 'GIF salvo em',
+    errorEdicion: 'Não foi possível concluir. Tente um trecho mais curto.',
+    vistaFormatoNota: 'WebM abre em navegadores e no VLC; MP4, em quase qualquer reprodutor.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `Sairá em ${ancho}×${alto} a ${fps} fps: cerca de ${tamano} por minuto.`,
+    recortando: (pct: number) => `Cortando… ${pct} %`,
+    gifAyuda: (max: number) => `Do trecho escolhido, no máximo ${max} s e sem som.`,
+    gifProgreso: (n: number, total: number) => `Quadro ${n} de ${total}…`,
+    gifRecortado: (max: number) =>
+      `O trecho passa de ${max} s: o GIF usa só os primeiros ${max} s.`,
+  },
   preferencias: {
     efectoCristal: 'Efeito de vidro',
     efectoCristalAyuda:

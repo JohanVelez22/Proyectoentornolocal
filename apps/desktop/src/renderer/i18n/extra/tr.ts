@@ -4442,6 +4442,69 @@ export const trExtra: TextosParciales = {
     cristalSoloWolfcore: 'Yalnızca WolfCore Açık ve Koyu temalarında kullanılabilir.',
     masTemas: 'Daha fazla tema…',
   },
+  grabacionExtra: {
+    resolucion: 'Çıkış çözünürlüğü',
+    resoluciones: {
+      original: 'Özgün',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'Sağ alt',
+      'inf-izq': 'Sol alt',
+      'sup-der': 'Sağ üst',
+      'sup-izq': 'Sol üst',
+    },
+    tamanos: { pequena: 'Küçük', mediana: 'Orta', grande: 'Büyük' },
+    agrandar: 'Kaynak küçükse büyüt',
+    agrandarAyuda:
+      'Bu kapalıyken seçilen çözünürlükten küçük bir kaynak kendi boyutunda kaydedilir (büyütmek ayrıntı eklemez).',
+    estimacionSinOrigen: 'Dakikadaki tahmini boyutu görmek için neyi kaydedeceğinizi seçin.',
+    formato: 'Biçim',
+    mp4NoDisponible: 'MP4 bu bilgisayarda kullanılamıyor: WebM olarak kaydedilir.',
+    formatoAyuda:
+      'WebM (VP9 ve Opus) her zaman çalışır. MP4’ü (H.264 ve AAC) uygulamanın kendisi, harici program olmadan kodlar; neredeyse her oynatıcıda açılır.',
+    camara: 'Web kamerası katmanı',
+    camaraAyuda:
+      'Varsayılan kamerayı kullanır; sistem izin isteyebilir. Yalnızca kayıt sırasında açıktır.',
+    camaraEsquina: 'Kamera köşesi',
+    camaraTamano: 'Kamera boyutu',
+    soloWindows: 'Yalnızca Windows',
+    windowsMac: 'Windows ve macOS',
+    clicsNota:
+      'Tıklamaları vurgulama ve tuşları gösterme kullanılamıyor: uygulamanın dışında sistem bunların ayrı bir program olmadan güvenilir biçimde okunmasına izin vermiyor.',
+    formatoNota:
+      'WebM olarak ya da bilgisayarınız destekliyorsa MP4 olarak kaydedilir. Önizlemede başı ve sonu kırpabilir, kısa bir GIF dışa aktarabilirsiniz. Her şey bu bilgisayarda olur: hiçbir şey yüklenmez.',
+    alternativaNota: 'İsterseniz sisteminizin kendi kaydedicisi de var:',
+    editar: 'Kırp ve dışa aktar',
+    inicio: 'Başlangıç (sn)',
+    fin: 'Bitiş (sn)',
+    marcarInicio: 'Başlangıç burası',
+    marcarFin: 'Bitiş burası',
+    rangoInvalido: 'Bitişten önce, arada en az yarım saniye olan bir başlangıç seçin.',
+    recortar: 'Kırp',
+    recortarAyuda:
+      'Seçilen bölüm yeniden kaydedilir (süresi kadar sürer) ve kaydedilmemiş kaydın yerini alır.',
+    recortada: 'Tamam: kayıt kırpıldı.',
+    cancelar: 'İptal',
+    gif: 'GIF',
+    gifFps: 'Saniyedeki kare',
+    gifAncho: 'Genişlik',
+    gifExportar: 'GIF olarak dışa aktar…',
+    gifGuardado: 'GIF şuraya kaydedildi:',
+    errorEdicion: 'Tamamlanamadı. Daha kısa bir bölüm deneyin.',
+    vistaFormatoNota: 'WebM tarayıcılarda ve VLC’de, MP4 neredeyse her oynatıcıda açılır.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `Çıkış ${ancho}×${alto}, ${fps} fps: dakikada yaklaşık ${tamano}.`,
+    recortando: (pct: number) => `Kırpılıyor… %${pct}`,
+    gifAyuda: (max: number) => `Seçilen bölümden, en fazla ${max} sn ve sessiz.`,
+    gifProgreso: (n: number, total: number) => `Kare ${n} / ${total}…`,
+    gifRecortado: (max: number) =>
+      `Bölüm ${max} sn’den uzun: GIF yalnızca ilk ${max} sn’yi kullanır.`,
+  },
   preferencias: {
     efectoCristal: 'Cam efekti',
     efectoCristalAyuda:

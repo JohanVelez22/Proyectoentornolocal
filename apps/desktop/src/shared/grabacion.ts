@@ -1,5 +1,9 @@
 import type {
   CalidadGrabacion,
+  EsquinaCamara,
+  FormatoGrabacion,
+  ResolucionGrabacion,
+  TamanoCamara,
   EstadoGrabacion,
   FaseGrabacion,
   GrabacionConfig,
@@ -85,6 +89,13 @@ export interface PreparacionGrabacion {
   atajoDetener: string | null;
   /** Trozo de MediaRecorder cada tanto (ms). */
   trozoMs: number;
+  /** Resolución de salida y si se puede agrandar un origen menor (ronda usuario). */
+  resolucion: ResolucionGrabacion;
+  agrandar: boolean;
+  /** Contenedor pedido: con MP4 sin códec en el motor, la grabación no empieza (error «codec»). */
+  formato: FormatoGrabacion;
+  /** Cámara web superpuesta (la predeterminada), o null. */
+  camara: { esquina: EsquinaCamara; tamano: TamanoCamara } | null;
 }
 
 /** Lo que cuenta la ventana indicadora al proceso principal. */
@@ -131,6 +142,13 @@ export interface ApiVistaPrevia {
   abrirCarpeta(): Promise<ResultadoIpc<void>>;
   descartar(): Promise<ResultadoIpc<void>>;
   cerrar(): Promise<ResultadoIpc<void>>;
+  /** Recorte re-codificado (ronda usuario): se abre un archivo nuevo, se envía por trozos y se cierra. */
+  recorteIniciar(formato: FormatoGrabacion): Promise<ResultadoIpc<void>>;
+  recorteTrozo(bytes: Uint8Array): Promise<ResultadoIpc<void>>;
+  recorteFin(segundos: number): Promise<ResultadoIpc<void>>;
+  recorteCancelar(): Promise<ResultadoIpc<void>>;
+  /** GIF ya codificado en la ventana: «Guardar como…» y escritura (nunca pisa un archivo). */
+  guardarGif(bytes: Uint8Array): Promise<ResultadoIpc<{ archivo: string } | null>>;
 }
 
 /** Canales IPC de las ventanas de la grabadora (distintos de `captura:*` y de la ventana principal). */
@@ -148,6 +166,11 @@ export const CANALES_GRABADORA = {
   vistaAbrirCarpeta: 'vistaprevia:abrir-carpeta',
   vistaDescartar: 'vistaprevia:descartar',
   vistaCerrar: 'vistaprevia:cerrar',
+  vistaRecorteIniciar: 'vistaprevia:recorte-iniciar',
+  vistaRecorteTrozo: 'vistaprevia:recorte-trozo',
+  vistaRecorteFin: 'vistaprevia:recorte-fin',
+  vistaRecorteCancelar: 'vistaprevia:recorte-cancelar',
+  vistaGuardarGif: 'vistaprevia:guardar-gif',
 } as const;
 
 /** Esquema propio con el que la vista previa lee el archivo temporal (solo el de la grabación). */
@@ -188,9 +211,31 @@ export const MIMES_GRABACION = [
   'video/webm',
 ] as const;
 
-/** Primer tipo MIME aceptado por el motor (`isTypeSupported`), o null si no hay ninguno. */
-export function elegirMimeGrabacion(soporta: (mime: string) => boolean): string | null {
-  for (const m of MIMES_GRABACION) {
+/**
+ * MP4 con H.264 y AAC (ronda usuario). Chromium lo codifica con `MediaRecorder` (comprobado en
+ * Electron 45 / Chromium 156: High, Main y Baseline dan un MP4 válido; el nivel sube solo con la
+ * resolución). No se usa ffmpeg ni se descarga nada.
+ */
+export const MIMES_MP4 = [
+  'video/mp4;codecs=avc1.640028,mp4a.40.2',
+  'video/mp4;codecs=avc1.4D401F,mp4a.40.2',
+  'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+] as const;
+
+/** ¿El motor sabe grabar MP4 (H.264/AAC)? */
+export function soportaMp4(soporta: (mime: string) => boolean): boolean {
+  return elegirMimeGrabacion(soporta, 'mp4') !== null;
+}
+
+/**
+ * Primer tipo MIME aceptado por el motor (`isTypeSupported`) para el formato pedido, o null si no
+ * hay ninguno. Con MP4 no se cae a WebM: el archivo se llamaría .mp4 sin serlo.
+ */
+export function elegirMimeGrabacion(
+  soporta: (mime: string) => boolean,
+  formato: FormatoGrabacion = 'webm',
+): string | null {
+  for (const m of formato === 'mp4' ? MIMES_MP4 : MIMES_GRABACION) {
     try {
       if (soporta(m)) return m;
     } catch {
@@ -223,12 +268,171 @@ export function tamanoLegibleGrabacion(bytes: number): string {
   return `${i === 0 ? Math.round(v) : v.toFixed(1)} ${u[i]}`;
 }
 
-/** `grabacion-20261130-141500.webm`. */
-export function nombreGrabacionSugerido(fecha: Date): string {
+/** `grabacion-20261130-141500.webm` (o `.mp4`, `.gif`). */
+export function nombreGrabacionSugerido(
+  fecha: Date,
+  extension: FormatoGrabacion | 'gif' = 'webm',
+): string {
   const f =
     `${fecha.getFullYear()}${dosDigitos(fecha.getMonth() + 1)}${dosDigitos(fecha.getDate())}` +
     `-${dosDigitos(fecha.getHours())}${dosDigitos(fecha.getMinutes())}${dosDigitos(fecha.getSeconds())}`;
-  return `grabacion-${f}.webm`;
+  return `grabacion-${f}.${extension}`;
+}
+
+/** Formato de una grabación por la extensión de su archivo. */
+export const formatoDeArchivo = (nombre: string): FormatoGrabacion =>
+  /\.mp4$/i.test(nombre) ? 'mp4' : 'webm';
+
+// ---- Resolución de salida, tasa de bits y tamaño estimado (ronda usuario) ----
+
+/** Caja de cada resolución estándar en horizontal (16:9). */
+const CAJAS: Record<Exclude<ResolucionGrabacion, 'original'>, [number, number]> = {
+  '2160': [3840, 2160],
+  '1440': [2560, 1440],
+  '1080': [1920, 1080],
+  '720': [1280, 720],
+  '480': [854, 480],
+};
+
+/**
+ * Tamaño del vídeo de salida: el origen escalado para caber en la caja de la resolución (girada si
+ * el origen es vertical), manteniendo la proporción. Sin `agrandar`, un origen más pequeño que la
+ * caja se queda como está. Lados pares (los códecs los piden) y nunca menores de 2.
+ */
+export function tamanoSalida(
+  ancho: number,
+  alto: number,
+  resolucion: ResolucionGrabacion,
+  agrandar = false,
+): { ancho: number; alto: number } {
+  const lado = (n: number): number => (Number.isFinite(n) && n > 0 ? n : 2);
+  const w = lado(ancho);
+  const h = lado(alto);
+  const par = (n: number): number => Math.max(2, Math.round(n / 2) * 2);
+  if (resolucion === 'original') return { ancho: par(w), alto: par(h) };
+  const [cw, ch] = CAJAS[resolucion];
+  const [bw, bh] = w >= h ? [cw, ch] : [ch, cw];
+  let k = Math.min(bw / w, bh / h);
+  if (k > 1 && !agrandar) k = 1;
+  return { ancho: par(w * k), alto: par(h * k) };
+}
+
+/** Bytes por minuto de un vídeo con esas tasas de bits (vídeo + audio). */
+export function bytesPorMinuto(bitsVideo: number, bitsAudio: number): number {
+  const b = (n: number): number => (Number.isFinite(n) && n > 0 ? n : 0);
+  return Math.round(((b(bitsVideo) + b(bitsAudio)) / 8) * 60);
+}
+
+/** Lo que la pestaña Grabación muestra antes de empezar: tamaño de salida y peso por minuto. */
+export function estimacionGrabacion(
+  c: {
+    calidad: CalidadGrabacion;
+    fps: number;
+    resolucion: ResolucionGrabacion;
+    agrandar: boolean;
+    audioSistema: boolean;
+    microfono: boolean;
+  },
+  anchoOrigen: number,
+  altoOrigen: number,
+): { ancho: number; alto: number; bitsVideo: number; bytesMinuto: number } {
+  const s = tamanoSalida(anchoOrigen, altoOrigen, c.resolucion, c.agrandar);
+  const bitsVideo = bitsVideoGrabacion(c.calidad, s.ancho, s.alto, c.fps);
+  const audio = c.audioSistema || c.microfono ? BITS_AUDIO : 0;
+  return { ...s, bitsVideo, bytesMinuto: bytesPorMinuto(bitsVideo, audio) };
+}
+
+/** Lado de la cámara superpuesta: fracción del ancho del vídeo. */
+export const FRACCION_CAMARA: Record<TamanoCamara, number> = {
+  pequena: 0.18,
+  mediana: 0.25,
+  grande: 0.33,
+};
+
+/**
+ * Rectángulo de la cámara superpuesta dentro del vídeo: ancho según el tamaño, alto según la
+ * proporción de la cámara, con un margen del 2 % en la esquina elegida.
+ */
+export function rectCamara(
+  anchoVideo: number,
+  altoVideo: number,
+  anchoCamara: number,
+  altoCamara: number,
+  esquina: EsquinaCamara,
+  tamano: TamanoCamara,
+): { x: number; y: number; ancho: number; alto: number } {
+  const prop = anchoCamara > 0 && altoCamara > 0 ? altoCamara / anchoCamara : 9 / 16;
+  let ancho = Math.round(anchoVideo * FRACCION_CAMARA[tamano]);
+  let alto = Math.round(ancho * prop);
+  if (alto > altoVideo * 0.5) {
+    alto = Math.round(altoVideo * 0.5);
+    ancho = Math.round(alto / prop);
+  }
+  const m = Math.round(Math.min(anchoVideo, altoVideo) * 0.02);
+  const x = esquina.endsWith('izq') ? m : anchoVideo - ancho - m;
+  const y = esquina.startsWith('sup') ? m : altoVideo - alto - m;
+  return { x, y, ancho, alto };
+}
+
+// ---- Recorte y GIF de la vista previa (ronda usuario) ----
+
+/** Lo mínimo que puede durar un recorte (s). */
+export const RECORTE_MIN_SEGUNDOS = 0.5;
+/** Tope de un GIF: duración, cuadros por segundo y anchos que se ofrecen. */
+export const GIF_MAX_SEGUNDOS = 30;
+export const GIF_FPS = [5, 10, 15] as const;
+export const GIF_ANCHOS = [320, 480, 640, 800] as const;
+/** Un GIF más grande que esto no se guarda (algo salió mal). */
+export const GIF_MAX_BYTES = 200 * 1024 * 1024;
+
+/**
+ * Inicio y fin de un recorte válidos: dentro de la duración, en orden y con al menos
+ * `RECORTE_MIN_SEGUNDOS`. null si no se puede (vídeo demasiado corto o valores raros).
+ */
+export function rangoRecorte(
+  inicio: number,
+  fin: number,
+  duracion: number,
+): { inicio: number; fin: number } | null {
+  if (![inicio, fin, duracion].every(Number.isFinite) || duracion < RECORTE_MIN_SEGUNDOS) {
+    return null;
+  }
+  const i = Math.min(Math.max(0, inicio), duracion);
+  const f = Math.min(Math.max(0, fin), duracion);
+  if (f - i < RECORTE_MIN_SEGUNDOS) return null;
+  return { inicio: i, fin: f };
+}
+
+/**
+ * Cuadros de un GIF: los instantes (s) que se leen del vídeo, cada `1/fps` desde el inicio, con la
+ * duración recortada a `GIF_MAX_SEGUNDOS`; el alto mantiene la proporción (par) y el retardo de
+ * cada cuadro va en milisegundos.
+ */
+export function planGif(
+  inicio: number,
+  fin: number,
+  fps: number,
+  anchoDeseado: number,
+  anchoVideo: number,
+  altoVideo: number,
+): { tiempos: number[]; ancho: number; alto: number; retardoMs: number; recortado: boolean } {
+  const f = Math.max(1, Math.min(30, Math.round(fps)));
+  const dur = Math.max(0, fin - inicio);
+  const recortado = dur > GIF_MAX_SEGUNDOS;
+  const usar = Math.min(dur, GIF_MAX_SEGUNDOS);
+  const n = Math.max(1, Math.floor(usar * f));
+  const tiempos = Array.from({ length: n }, (_, k) => +(inicio + k / f).toFixed(4));
+  const ancho = Math.max(2, Math.min(Math.round(anchoDeseado), Math.round(anchoVideo) || 2));
+  const prop = anchoVideo > 0 && altoVideo > 0 ? altoVideo / anchoVideo : 9 / 16;
+  const alto = Math.max(2, Math.round((ancho * prop) / 2) * 2);
+  return { tiempos, ancho: ancho - (ancho % 2), alto, retardoMs: Math.round(1000 / f), recortado };
+}
+
+/** ¿Son los bytes de un GIF (cabecera GIF89a o GIF87a y final 0x3B)? */
+export function esGif(b: Uint8Array): boolean {
+  if (b.byteLength < 14 || b[b.byteLength - 1] !== 0x3b) return false;
+  const cab = String.fromCharCode(...b.subarray(0, 6));
+  return cab === 'GIF89a' || cab === 'GIF87a';
 }
 
 /** Un área válida cae dentro de su pantalla y mide al menos 16×16 píxeles. */

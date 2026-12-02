@@ -9051,6 +9051,69 @@ export const en: Textos = {
     cristalSoloWolfcore: 'Only available in the WolfCore Light and Dark themes.',
     masTemas: 'More themes…',
   },
+  grabacionExtra: {
+    resolucion: 'Output resolution',
+    resoluciones: {
+      original: 'Original',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'Bottom right',
+      'inf-izq': 'Bottom left',
+      'sup-der': 'Top right',
+      'sup-izq': 'Top left',
+    },
+    tamanos: { pequena: 'Small', mediana: 'Medium', grande: 'Large' },
+    agrandar: 'Upscale if the source is smaller',
+    agrandarAyuda:
+      'Without this, a source smaller than the chosen resolution is recorded at its own size (upscaling adds no detail).',
+    estimacionSinOrigen: 'Choose what to record to see the estimated size per minute.',
+    formato: 'Format',
+    mp4NoDisponible: 'MP4 isn’t available on this computer: recording in WebM.',
+    formatoAyuda:
+      'WebM (VP9 with Opus) always works. MP4 (H.264 with AAC) is encoded by the app itself, with no external programs, and plays in almost any player.',
+    camara: 'Webcam overlay',
+    camaraAyuda:
+      'Uses the default camera; the system may ask for permission. It is only on while recording.',
+    camaraEsquina: 'Camera corner',
+    camaraTamano: 'Camera size',
+    soloWindows: 'Windows only',
+    windowsMac: 'Windows and macOS',
+    clicsNota:
+      'Highlighting clicks and showing keystrokes isn’t available: outside the app the system doesn’t let them be read reliably without a separate program.',
+    formatoNota:
+      'Saved as WebM or, if your computer supports it, MP4. In the preview you can trim the start and end and export a short GIF. Everything happens on this computer: nothing is uploaded.',
+    alternativaNota: 'If you prefer, your system also has its own recorder:',
+    editar: 'Trim and export',
+    inicio: 'Start (s)',
+    fin: 'End (s)',
+    marcarInicio: 'Start here',
+    marcarFin: 'End here',
+    rangoInvalido: 'Choose a start before the end, at least half a second apart.',
+    recortar: 'Trim',
+    recortarAyuda:
+      'The chosen part is recorded again (it takes as long as it lasts) and replaces the unsaved recording.',
+    recortada: 'Done: the recording was trimmed.',
+    cancelar: 'Cancel',
+    gif: 'GIF',
+    gifFps: 'Frames per second',
+    gifAncho: 'Width',
+    gifExportar: 'Export GIF…',
+    gifGuardado: 'GIF saved to',
+    errorEdicion: 'Couldn’t finish. Try a shorter part.',
+    vistaFormatoNota: 'WebM opens in browsers and VLC; MP4 in almost any player.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `Output: ${ancho}×${alto} at ${fps} fps, about ${tamano} per minute.`,
+    recortando: (pct: number) => `Trimming… ${pct}%`,
+    gifAyuda: (max: number) => `From the chosen part, at most ${max} s, without sound.`,
+    gifProgreso: (n: number, total: number) => `Frame ${n} of ${total}…`,
+    gifRecortado: (max: number) =>
+      `The part is longer than ${max} s: the GIF uses only the first ${max} s.`,
+  },
   preferencias: {
     efectoCristal: 'Glass effect',
     efectoCristalAyuda:
