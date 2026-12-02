@@ -63,7 +63,9 @@ describe('WSL guiado: la interfaz', () => {
     const seccion = /data-testid="wsl-windows"[\s\S]*?<\/section>/.exec(WSL)?.[0] ?? '';
     // Fuera de las secciones condicionales (no lleva v-if) y con los dos botones.
     expect(WSL).toMatch(/<section class="wsl-paso" data-testid="wsl-windows">/);
-    expect(seccion).toMatch(/data-testid="wsl-caracteristicas"[\s\S]*?@click="abrirCaracteristicas"/);
+    expect(seccion).toMatch(
+      /data-testid="wsl-caracteristicas"[\s\S]*?@click="abrirCaracteristicas"/,
+    );
     expect(seccion).toMatch(/data-testid="wsl-instalar-ps"[\s\S]*?@click="pedirInstalar"/);
     expect(seccion).toContain('comandoActual');
     expect(seccion).toContain('copiar(comandoActual)');
