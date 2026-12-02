@@ -1,6 +1,6 @@
 # Cómo continuar WolfCore Dev
 
-Este documento sirve para retomar el proyecto en otro equipo, con otra herramienta o con otra persona. Resume el estado al 2026-11-28, las reglas de trabajo y lo que falta.
+Este documento sirve para retomar el proyecto en otro equipo, con otra herramienta o con otra persona. Resume el estado al 2026-12-01, las reglas de trabajo y lo que falta.
 
 ## 1. Estado actual
 
@@ -9,6 +9,7 @@ Este documento sirve para retomar el proyecto en otro equipo, con otra herramien
   - D53 (red y NTLM), D54a/D54b (memoria, interfaz, pgvector multibase), D54c (segunda pasada de diseño), D54d (fuente única de problemas, caché de discos, «Iniciar todo»), D55–D58 (rendimiento, salud de discos, asistentes MCP).
   - CI en verde en los 6 trabajos (Windows, Linux y macOS × verificar y empaquetado) en el último commit de cada tanda.
   - Nota de diseño de la interfaz: 7,5/10 (segunda pasada, 2026-11-28), frente a 6,5 en la primera.
+- **Etapas F y G (hasta G5c) y el cierre del 2026-12-01:** también en `feat/etapa-c`. Lo hecho en G3b–G5c, lo que falta probar con el usuario y las decisiones abiertas están en §4.2c.
 - **Fusión a `main`:** pendiente. Solo la aprueba el usuario.
 - **Plataforma:** solo Windows. El CI corre en los 3 sistemas para que el código siga siendo portable, pero la app solo arranca en Windows (`crearPlataforma` lanza «Plataforma aún no soportada» en los demás).
 
@@ -412,6 +413,101 @@ Orden final: **G1c → G2 → G3 → G4 → G5 → versión 0.1 probada en otro 
 - Pulido técnico: restos de CA, FTP y restauración; revisión de traducciones.
 - Caddy como tercera opción de servidor por sitio; FrankenPHP/Octane como receta de Laravel; Meilisearch, RabbitMQ y Reverb como servicios de un clic (binarios oficiales con huella, solo 127.0.0.1, credenciales aleatorias guardadas como las demás, botón para escribir sus variables en el .env con vista previa). Todo tras el catálogo opcional: nada se descarga si no se elige.
 
+### 4.2c Hecho en la Etapa G (G3b–G5c)
+
+Todo está en `feat/etapa-c`, sin fusionar a `main`. Cada tanda siguió el mismo método: núcleo con pruebas, IPC validado en `main`, interfaz, textos en 16 idiomas, capturas en la app real con datos aislados (`WOLFCORE_DATOS`) y una revisión de seguridad aparte cuyos hallazgos (M = medio, B = bajo) se arreglaron en commits propios. El historial completo sale con `git log --oneline 8eac050..HEAD`; cada mensaje lleva su tanda entre paréntesis.
+
+**G3b: inspector de webhooks y registro de consultas SQL**
+
+- Inspector (`packages/core/src/inspector/`, pestaña «Inspector de webhooks» en Herramientas › Cliente HTTP y tarjeta en Túneles): servidor propio solo en 127.0.0.1 con una ruta aleatoria `/h/<id>`, tope de 1 MB por petición y de 200 peticiones o 20 MB en memoria, cabeceras sensibles ocultas hasta «Mostrar», cURL, respuesta configurable (cada cabecera se valida como lo hace Node), reenvío y firma HMAC. Nada se guarda en disco.
+- Registro de consultas (`packages/core/src/bd/registroSql/`, Bases de datos › «Registro de consultas»): solo en instancias gestionadas, nunca en motores externos; `general_log` a archivo con `SET GLOBAL` en MySQL/MariaDB y `log_statement='all'` en PostgreSQL, con confirmación y apagado automático (30 min por omisión). Una marca en disco apaga al abrir la app cualquier registro que se quedara encendido.
+- Sin probar contra lo real: webhooks reales llegando por un túnel; el registro con un MySQL/MariaDB/PostgreSQL real de WolfCore y su apagado automático.
+
+**G3c: Xdebug por versión, subdominios `*.proyecto.test` y arranque bajo demanda**
+
+- Xdebug (`packages/core/src/php/xdebug.ts` y `xdebugRama.ts`, pestaña «Xdebug» en Servicios › PHP): interruptor por rama con un bloque propio entre marcas en el `php.ini` de WolfCore, DLL de xdebug.org con huella, `start_with_request=trigger` y puerto 9003 por omisión, «Copiar launch.json». Aviso en rojo si algún sitio de esa versión tiene túnel o se comparte en la red local.
+- Subdominios (`packages/core/src/sitios/subdominios.ts`, sección en la tarjeta del proyecto): con «Aceptar subdominios» Nginx usa `proyecto.test *.proyecto.test` y el certificado lleva los dos nombres; como `hosts` no admite comodines, los subdominios concretos se escriben en el bloque de WolfCore (pide UAC). Vista previa con huella.
+- Arranque bajo demanda (`packages/core/src/servicios/bajoDemanda.ts`): «Encender al abrir el proyecto» enciende lo que el proyecto necesita (sus bases según el `.env`, su PHP y Nginx) y «Apagar tras N minutos sin uso» suelta solo lo reclamado. Sin proxys. Un perfil importado nunca trae subdominios ni arranque bajo demanda.
+- Decisión: sin proxys de arranque; el navegador espera a que el servicio esté listo.
+- Sin probar contra lo real: Xdebug con VS Code y un PHP real; subdominios con UAC escribiendo `hosts` y el certificado nuevo en el navegador; el arranque y apagado bajo demanda con servicios reales.
+
+**G3d: copias de seguridad en la nube**
+
+- Núcleo `packages/core/src/copias/` (un zip por copia con manifiesto y SHA-256, cifrado opcional AES-256-GCM con clave de scrypt, rotación, programa, restaurar siempre a carpetas nuevas con verificación). Destinos: carpeta sincronizada (OneDrive, Google Drive y Dropbox detectados en `plataforma/carpetasNubeWin.ts`) o S3 propio (`copias/s3.ts`, HTTPS obligatorio salvo 127.0.0.1 y `[::1]`). Los archivos «solo en la nube» de OneDrive no se leen (se detectan en `plataforma/soloNubeWin.ts`) y se cuentan aparte.
+- Interfaz: Ajustes › Copias de seguridad (`SeccionCopias.vue`, asistente `AsistenteCopias.vue`). Las claves de S3 y la contraseña recordada van al almacén de secretos cifrado.
+- Nunca entran secretos (`.env`, claves, credenciales de nube, `tfstate`…); con `.git` incluido, su `config` va reescrito sin usuario ni token.
+- Decisión: sin OAuth propio con Google Drive o Dropbox; se usa la carpeta que sincroniza su cliente oficial.
+- Sin probar contra lo real: copias a OneDrive, Google Drive, Dropbox y un S3 real, y restaurar una de ellas.
+
+**G4: imágenes y voz en Zen-Pas y Telegram**
+
+- Zen-Pas y el Chat adjuntan imágenes (PNG, JPEG, WebP o GIF; tipo por la firma; se vuelven a codificar sin EXIF ni GPS; tope de 40 megapíxeles) solo con un modelo con visión (`packages/core/src/chat/imagenes.ts`, `renderer/utilidades/imagenesAdjuntas.ts`).
+- Voz: dictado local con whisper.cpp o con un proveedor de transcripción (`packages/core/src/voz/`, `ia/transcripcionIa.ts`, `herramientas/transcripcion.ts`), botón `BotonDictado.vue` con indicador rojo y tope de 2 minutos, y lectura en voz alta con sherpa-onnx (`herramientas/vozSherpa.ts`). El micrófono solo se concede a la página propia exacta.
+- Telegram (`packages/core/src/telegram/`): notas de voz y fotos del chat aprobado, procesadas en local salvo que se elija la nube (con su aviso).
+- Sin probar contra lo real: whisper.cpp y un proveedor de transcripción reales, el micrófono real con el permiso de privacidad de Windows, la voz con sherpa-onnx, y notas de voz y fotos por Telegram.
+
+**G5a: Compartir con caducidad y Recibir archivos**
+
+- Compartir (`packages/core/src/compartir/`) con caducidad de 15 min, 1 h, 24 h (por omisión) o 7 días impuesta por el servidor. «Recibir archivos» (`compartir/recepcion.ts`), apagado por omisión: página de subida con CSP y nonce, destino elegido con el diálogo, siempre en una subcarpeta nueva «Recibidos AAAA-MM-DD HHmm», nunca en un sitio; nombres saneados, accesos directos y `desktop.ini` neutralizados, y cada archivo con la marca «llegado de internet» (`plataforma/marcaOrigen.ts`).
+- Versiones antiguas (PHP 5.6–7.4, MySQL 5.7…): **no se encontró en el historial** ningún commit que las implemente; siguen en la lista de G5 como pendientes.
+- Sin probar contra lo real: un túnel real (Cloudflare o ngrok) con Recibir archivos desde otro equipo, y SmartScreen con un archivo recibido.
+
+**G5b: Apache por sitio y pruebas por sitio**
+
+- Servidor web por sitio, Nginx o Apache con `.htaccess` (`packages/core/src/servicios/apache.ts`, `apache/plantillas.ts`): Apache Lounge 2.4.71 con su SHA-256 oficial, solo en 127.0.0.1:8581 y con Nginx delante como proxy, que mantiene las denegaciones por tipo de sitio.
+- «Ejecutar pruebas» en la tarjeta del proyecto (`packages/core/src/proyectos/pruebas.ts`, `SeccionPruebasSitio.vue`): PHPUnit, Pest, pytest o Jest según lo que detecte.
+- Sin probar contra lo real: Apache real con `httpd -t` y `.htaccess` reales. Dos dudas abiertas: si un `.htaccess` con `RewriteRule … [P]` necesita `<Proxy "*">` en la plantilla, y si «solo index.php» en Laravel/CodeIgniter sigue bien tras una reescritura de Apache.
+
+**G5c: Meilisearch dev, Windows Sandbox y prototipo de Inicio en paneles**
+
+- Meilisearch (`packages/core/src/servicios/meilisearch.ts`) con `--env development` y panel web local; nunca arranca con una master key de menos de 16 caracteres; las nuevas tienen 48. «Abrir panel web» avisa antes de que el panel guarda la clave en el navegador.
+- Windows Sandbox por proyecto (`packages/core/src/plataforma/sandboxWin.ts`, `proyectos/enlacesExternos.ts`, `SeccionSandboxSitio.vue`): solo detecta si existe (nunca ofrece activarlo); el `.wsb` mapea la carpeta del proyecto en solo lectura, red apagada por omisión, sin portapapeles compartido y con cliente protegido. Antes de abrir se recorren los enlaces que salen del proyecto y hace falta una confirmación aparte; nunca se mapean el perfil del usuario, carpetas del sistema ni la carpeta de datos.
+- Prototipo de Inicio en paneles (`renderer/componentes/InicioPaneles.vue`): solo se ve abriendo `#/?disposicion=paneles`; el Inicio normal no cambia.
+- Sin probar contra lo real: Meilisearch real y su panel; Windows Sandbox en un equipo con Windows Pro (este equipo es Home).
+
+**Cierre (2026-12-01)**
+
+- Arreglos de QA: pestañas de Ajustes en varias filas a 1024 px; Compartir nombra AppData (no «la carpeta de datos de WolfCore Dev») al elegir AppData (F33); «Iniciar» de Contenedores solo con el contenedor detenido (F53); un Ollama instalado aparte se reconoce en Inicio y en Modelos locales (F49); los avisos ya no dicen «Abra WolfCore Dev…».
+- Tabla de precios de IA revisada contra las páginas oficiales (`packages/core/src/ia/preciosIa.ts`, fecha 2026-12-01; lo que no se pudo leer queda anotado en el propio archivo).
+
+#### Pruebas pendientes con el usuario
+
+1. Xdebug real con VS Code (punto de interrupción en un sitio, con y sin `XDEBUG_TRIGGER`).
+2. Subdominios con UAC (escribir `hosts`, certificado con `*.proyecto.test`).
+3. Arranque bajo demanda (abrir el proyecto con todo apagado y esperar el apagado por inactividad).
+4. Copias reales a OneDrive, Google Drive, Dropbox y S3, y restaurar una de cada.
+5. whisper.cpp y un proveedor de transcripción.
+6. Micrófono real (permiso de privacidad de Windows).
+7. Voz (lectura en voz alta con sherpa-onnx).
+8. Telegram: notas de voz y fotos.
+9. Túnel real con Recibir archivos desde otro equipo.
+10. Apache real: `httpd -t`, sitios con `.htaccess` y las dos dudas de G5b (`<Proxy "*">` con `[P]`, «solo index.php» tras una reescritura).
+11. Meilisearch real y su panel web.
+12. Windows Sandbox en un equipo Pro, Enterprise o Education.
+
+#### Decisiones pendientes del usuario
+
+- Adoptar o no el Inicio en paneles (hoy solo se ve con `#/?disposicion=paneles`). Si se adopta: pasar la disposición a una preferencia y escribir su nota en el manual (`docs/manual/02-panel-y-servicios.md`); si no, quitar `InicioPaneles.vue` y su ruta.
+- Repositorio privado para el código y uno público solo para instaladores (propuesta en §4.1k; hoy el repositorio es público porque el CI de Linux y macOS lo necesita).
+- Fusionar `feat/etapa-c` a `main` (solo con su aprobación).
+
+#### Restos conocidos
+
+- La master key de Meilisearch se guarda en `etc/credenciales.json` (como las demás credenciales de servicios), no en el almacén de secretos cifrado (`AlmacenSecretos`). Moverla es un cambio de formato con migración.
+- La Etapa E (Linux y macOS) sigue aplazada (§4.3).
+- Versiones antiguas de G5 sin implementar (ver G5a).
+
+#### Cadena de verificación (antes de cada commit que se vaya a subir)
+
+1. `npm run lint` (ESLint y Prettier).
+2. `npm run typecheck`.
+3. `npm test` (núcleo y escritorio; en Windows tarda varios minutos).
+4. `node scripts/i18n-faltantes.mjs`: 0 faltantes, 0 sobrantes en los 16 idiomas base.
+5. `git status`: nada ajeno preparado; `git add` con rutas explícitas.
+6. Push y CI en verde en los 6 trabajos (Windows, Linux y macOS × verificar y empaquetado).
+
+Para capturas en la app real: compilar con `npx electron-vite build` en `apps/desktop`, arrancar Electron con `WOLFCORE_DATOS` en una carpeta temporal y `--wolfcore-humo`, y no correr las pruebas mientras se capturan pantallas.
+
 ### 4.3 Etapa E (multiplataforma, al final)
 
 Aplazada por decisión del usuario (2026-11-26). El desglose está en el plan de etapas:
@@ -441,5 +537,15 @@ Linux solo se puede probar a medias en WSL2. macOS, solo en CI.
 - **Código:**
   - `packages/core`: núcleo, detrás de `Nucleo`; la capa `plataforma/` es lo único que depende del sistema.
   - `apps/desktop`: Electron (main y renderer, con Vue 3, Naive UI y Pinia).
+  - Módulos de la Etapa G en `packages/core/src/`:
+    - `inspector/` (inspector de webhooks) y `bd/registroSql/` (registro de consultas);
+    - `php/xdebug.ts` y `php/xdebugRama.ts` (Xdebug por versión), `sitios/subdominios.ts` y `servicios/bajoDemanda.ts`;
+    - `copias/` (copias de seguridad: `servicio.ts`, `archivo.ts`, `destinos.ts`, `s3.ts`, `programa.ts`, `recopilar.ts`), con `plataforma/carpetasNubeWin.ts` y `plataforma/soloNubeWin.ts`;
+    - `chat/imagenes.ts`, `voz/`, `ia/transcripcionIa.ts`, `herramientas/transcripcion.ts` y `herramientas/vozSherpa.ts` (imágenes y voz), `telegram/`;
+    - `compartir/recepcion.ts` (Recibir archivos) y `plataforma/marcaOrigen.ts` (marca «llegado de internet»);
+    - `servicios/apache.ts` y `apache/plantillas.ts` (Apache por sitio), `proyectos/pruebas.ts` (pruebas por sitio);
+    - `servicios/meilisearch.ts`, `plataforma/sandboxWin.ts` y `proyectos/enlacesExternos.ts` (Windows Sandbox);
+    - `ia/preciosIa.ts` (precios de referencia del historial de uso de IA, con su fecha y fuentes).
+  - Interfaz de la Etapa G en `apps/desktop/src/renderer/componentes/`: `TunelInspector.vue`, `PanelXdebugRama.vue`, `SeccionSubdominiosSitio.vue`, `SeccionCopias.vue`, `AsistenteCopias.vue`, `BotonDictado.vue`, `SeccionPruebasSitio.vue`, `SeccionSandboxSitio.vue` e `InicioPaneles.vue` (prototipo).
   - La CLI `wolf` es un cliente que la app copia a su carpeta de datos y que habla con el servidor local de órdenes de `apps/desktop` (ver `docs/manual/12-cli-wolf.md`).
 - **CI:** `.github/workflows/ci.yml`.
