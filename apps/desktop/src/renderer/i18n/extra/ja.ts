@@ -5328,7 +5328,6 @@ export const jaExtra: TextosParciales = {
     discoAyuda: '削除できる一時ファイルとキャッシュを探し、削除する前に一覧を表示します',
     atras: '戻る (Alt+←)',
     adelante: '進む (Alt+→)',
-    ayuda: 'この画面のヘルプ (F1)',
     volverA: (pantalla: string) => `${pantalla}に戻る`,
   },
   ayuda: {

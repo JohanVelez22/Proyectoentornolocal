@@ -5271,7 +5271,6 @@ export const trExtra: TextosParciales = {
       'Silinebilecek geçici dosyaları ve önbellekleri bulur, hiçbir şey silmeden önce listeyi gösterir',
     atras: 'Geri (Alt+←)',
     adelante: 'İleri (Alt+→)',
-    ayuda: 'Bu ekranla ilgili yardım (F1)',
     volverA: (pantalla: string) => `${pantalla} sayfasına dön`,
   },
   ayuda: {

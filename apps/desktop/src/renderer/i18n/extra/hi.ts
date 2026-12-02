@@ -5063,7 +5063,6 @@ export const hiExtra: TextosParciales = {
     discoAyuda: 'हटाई जा सकने वाली अस्थायी फ़ाइलें और कैश खोजता है और कुछ भी हटाने से पहले सूची दिखाता है',
     atras: 'पीछे (Alt+←)',
     adelante: 'आगे (Alt+→)',
-    ayuda: 'इस स्क्रीन की सहायता (F1)',
     volverA: (pantalla: string) => `${pantalla} पर वापस जाएँ`,
   },
   ayuda: {

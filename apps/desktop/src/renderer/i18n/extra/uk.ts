@@ -5363,7 +5363,6 @@ export const ukExtra: TextosParciales = {
       'Знаходить тимчасові файли та кеші, які можна видалити, і показує список до видалення',
     atras: 'Назад (Alt+←)',
     adelante: 'Вперед (Alt+→)',
-    ayuda: 'Довідка щодо цього екрана (F1)',
     volverA: (pantalla: string) => `Повернутися до: ${pantalla}`,
   },
   ayuda: {

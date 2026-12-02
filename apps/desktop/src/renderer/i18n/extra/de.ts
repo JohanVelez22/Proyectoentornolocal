@@ -5516,7 +5516,6 @@ export const deExtra: TextosParciales = {
       'Sucht temporäre Dateien und Caches, die gelöscht werden können, und zeigt Ihnen die Liste, bevor etwas gelöscht wird',
     atras: 'Zurück (Alt+←)',
     adelante: 'Vorwärts (Alt+→)',
-    ayuda: 'Hilfe zu diesem Bildschirm (F1)',
     volverA: (pantalla: string) => `Zurück zu ${pantalla}`,
   },
   ayuda: {

@@ -5295,7 +5295,6 @@ export const idExtra: TextosParciales = {
       'Mencari berkas sementara dan cache yang dapat dihapus, lalu menampilkan daftarnya sebelum menghapus apa pun',
     atras: 'Kembali (Alt+←)',
     adelante: 'Maju (Alt+→)',
-    ayuda: 'Bantuan untuk layar ini (F1)',
     volverA: (pantalla: string) => `Kembali ke ${pantalla}`,
   },
   ayuda: {

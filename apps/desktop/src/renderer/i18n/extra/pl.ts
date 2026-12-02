@@ -5410,7 +5410,6 @@ export const plExtra: TextosParciales = {
       'Wyszukuje pliki tymczasowe i pamięci podręczne, które można usunąć, i pokazuje listę przed usunięciem czegokolwiek',
     atras: 'Wstecz (Alt+←)',
     adelante: 'Dalej (Alt+→)',
-    ayuda: 'Pomoc dotycząca tego ekranu (F1)',
     volverA: (pantalla: string) => `Wróć do: ${pantalla}`,
   },
   ayuda: {

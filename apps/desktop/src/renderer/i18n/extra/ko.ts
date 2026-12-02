@@ -5186,7 +5186,6 @@ export const koExtra: TextosParciales = {
     discoAyuda: '삭제할 수 있는 임시 파일과 캐시를 찾아, 삭제하기 전에 목록을 보여 드립니다',
     atras: '뒤로 (Alt+←)',
     adelante: '앞으로 (Alt+→)',
-    ayuda: '이 화면 도움말 (F1)',
     volverA: (pantalla: string) => `${pantalla}(으)로 돌아가기`,
   },
   ayuda: {

@@ -4843,7 +4843,6 @@ export const zhExtra: TextosParciales = {
     discoAyuda: '查找可删除的临时文件和缓存，并在删除任何内容之前向您展示列表',
     atras: '后退 (Alt+←)',
     adelante: '前进 (Alt+→)',
-    ayuda: '本页面的帮助 (F1)',
     volverA: (pantalla: string) => `返回${pantalla}`,
   },
   ayuda: {

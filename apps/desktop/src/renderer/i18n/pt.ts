@@ -9110,7 +9110,6 @@ export const pt: Textos = {
       'Procura arquivos temporários e caches que podem ser apagados e mostra a lista antes de apagar qualquer coisa',
     atras: 'Voltar (Alt+←)',
     adelante: 'Avançar (Alt+→)',
-    ayuda: 'Ajuda sobre esta tela (F1)',
     volverA: (pantalla: string) => `Voltar para ${pantalla}`,
     paleta: 'Buscar ou executar um comando',
     atajoPaleta: 'Ctrl+K',

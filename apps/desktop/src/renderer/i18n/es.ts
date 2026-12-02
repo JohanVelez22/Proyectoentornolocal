@@ -9100,7 +9100,6 @@ export const es = {
       'Busca temporales y cachés que se pueden borrar; le enseña la lista antes de borrar nada',
     atras: 'Atrás (Alt+←)',
     adelante: 'Adelante (Alt+→)',
-    ayuda: 'Ayuda sobre esta pantalla (F1)',
     volverA: (pantalla: string) => `Volver a ${pantalla}`,
     paleta: 'Buscar o ejecutar un comando',
     atajoPaleta: 'Ctrl+K',

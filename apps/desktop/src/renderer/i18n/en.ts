@@ -9045,7 +9045,6 @@ export const en: Textos = {
       'Finds temporary files and caches that can be deleted and shows you the list before deleting anything',
     atras: 'Back (Alt+←)',
     adelante: 'Forward (Alt+→)',
-    ayuda: 'Help for this screen (F1)',
     volverA: (pantalla: string) => `Back to ${pantalla}`,
     paleta: 'Search or run a command',
     atajoPaleta: 'Ctrl+K',

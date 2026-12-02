@@ -5368,7 +5368,6 @@ export const ruExtra: TextosParciales = {
       'Находит временные файлы и кэши, которые можно удалить, и показывает список до удаления',
     atras: 'Назад (Alt+←)',
     adelante: 'Вперёд (Alt+→)',
-    ayuda: 'Справка по этому экрану (F1)',
     volverA: (pantalla: string) => `Вернуться: ${pantalla}`,
   },
   ayuda: {

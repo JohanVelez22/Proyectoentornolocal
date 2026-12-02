@@ -9331,7 +9331,6 @@ export const fr: Textos = {
       'Cherche les fichiers temporaires et caches supprimables et vous montre la liste avant de supprimer quoi que ce soit',
     atras: 'Précédent (Alt+←)',
     adelante: 'Suivant (Alt+→)',
-    ayuda: 'Aide sur cet écran (F1)',
     volverA: (pantalla: string) => `Retour à ${pantalla}`,
     paleta: 'Rechercher ou exécuter une commande',
     atajoPaleta: 'Ctrl+K',

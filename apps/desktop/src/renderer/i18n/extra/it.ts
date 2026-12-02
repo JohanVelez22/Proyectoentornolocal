@@ -5409,7 +5409,6 @@ export const itExtra: TextosParciales = {
       'Cerca file temporanei e cache eliminabili e le mostra l’elenco prima di eliminare qualsiasi cosa',
     atras: 'Indietro (Alt+←)',
     adelante: 'Avanti (Alt+→)',
-    ayuda: 'Aiuto su questa schermata (F1)',
     volverA: (pantalla: string) => `Torna a ${pantalla}`,
   },
   ayuda: {

@@ -488,9 +488,9 @@ onBeforeUnmount(() => {
             <BotonDisco />
             <CampanaAvisos @abrir="panelAvisos = true" />
             <IndicadorTelegram @abrir="router.push(rutaConFoco('ajustes', 'telegram'))" />
-            <!-- Tema Sistema / Claro / Oscuro (G2b): de vuelta en la cabecera. -->
+            <!-- Tema Sistema / Claro / Oscuro (G2b). La Ayuda vive en el pie de la barra lateral (con
+                 texto) y en F1: la cabecera ya no repite su icono. -->
             <SelectorTema compacto />
-            <BotonIcono :icono="IconoAyuda" :etiqueta="textos.barra.ayuda" @click="abrirAyuda" />
             <!-- Estado del entorno siempre con texto corto; al pulsarla lleva a Servicios. -->
             <button
               type="button"

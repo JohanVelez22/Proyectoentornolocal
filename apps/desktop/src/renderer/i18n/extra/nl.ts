@@ -5444,7 +5444,6 @@ export const nlExtra: TextosParciales = {
       'Zoekt tijdelijke bestanden en caches die kunnen worden verwijderd en toont u de lijst voordat er iets wordt verwijderd',
     atras: 'Terug (Alt+←)',
     adelante: 'Vooruit (Alt+→)',
-    ayuda: 'Help bij dit scherm (F1)',
     volverA: (pantalla: string) => `Terug naar ${pantalla}`,
   },
   ayuda: {
