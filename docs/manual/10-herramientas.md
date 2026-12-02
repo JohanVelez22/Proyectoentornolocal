@@ -156,7 +156,8 @@ WolfCore Dev **no integra ninguna VPN ni Tor**: es una guía para que la haga us
 **Herramientas → Sistema → WSL** lista las distribuciones de Linux de WSL y abre la **terminal externa que ya configuró en Ajustes** dentro de una de ellas (`wsl.exe -d <distribución> --cd ~`).
 
 - **Qué hace:** ejecuta `wsl.exe --list --verbose` desde System32 (solo lectura; no arranca ninguna distribución) y muestra nombre, estado y versión. Las distribuciones internas de Docker Desktop (`docker-desktop`) se muestran pero no se abren.
-- **Qué NO hace:** no instala distribuciones ni activa la función de Windows. Eso pide permisos de administrador y un reinicio, así que solo se explica: abra PowerShell como administrador, ejecute `wsl --install` y reinicie.
+- **Instalar:** el paso **Instalar WSL…** ejecuta `wsl.exe --install` (con la distribución elegida o solo el motor) con permisos de administrador, **solo después** de que marque la casilla y confirme en el diálogo; Windows le pide el permiso (UAC). El reinicio, si hace falta, es otra confirmación y se puede cancelar.
+- **Opciones de Windows** (siempre visibles, esté como esté WSL): **Abrir Características de Windows** abre `optionalfeatures.exe` de System32 (allí se marcan «Plataforma de máquina virtual» y «Subsistema de Windows para Linux»; si no se puede abrir, lo dice) e **Instalar WSL con PowerShell (administrador)…** pasa por el mismo diálogo de confirmación. Debajo aparece la **orden equivalente** (por ejemplo `wsl.exe --install -d Ubuntu --no-launch`) con **Copiar**, por si prefiere ejecutarla usted en PowerShell como administrador.
 - **Puertos:** WSL publica por sí mismo los puertos de una distribución en `127.0.0.1`. WolfCore Dev no abre ni reenvía ningún puerto.
 
 ### Home a Pro (Sistema)

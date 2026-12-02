@@ -1923,6 +1923,13 @@ export const hiExtra: TextosParciales = {
       puertos:
         'WSL वितरण के पोर्ट 127.0.0.1 पर स्वयं प्रकाशित करता है; WolfCore Dev पोर्ट न खोलता है, न आगे भेजता है।',
       abierta: 'टर्मिनल खुल गया।',
+      windowsTitulo: 'Windows विकल्प',
+      windowsTexto:
+        'WSL की स्थिति जो भी हो, हमेशा उपलब्ध: «Windows सुविधाएँ» विंडो खोलें या व्यवस्थापक के रूप में PowerShell से WSL इंस्टॉल करें (Windows अनुमति माँगेगा; पहले यहाँ पुष्टि करें)।',
+      instalarPs: 'PowerShell से WSL इंस्टॉल करें (व्यवस्थापक)…',
+      comandoPs: 'समान कमांड, व्यवस्थापक PowerShell में खुद चलाने के लिए:',
+      caracteristicasNo:
+        '«Windows सुविधाएँ» नहीं खुल सकीं (System32 में optionalfeatures.exe नहीं है या Windows ने अनुमति नहीं दी)।',
     },
     edicionWindows: {
       puntoDlgTitulo: 'पुनर्स्थापना बिंदु बनाएँ',

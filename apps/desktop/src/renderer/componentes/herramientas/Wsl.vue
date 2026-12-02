@@ -5,6 +5,7 @@ import Desplegable from '../Desplegable.vue';
 import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
+import { useCopiar } from '../../composables/useHerramienta';
 import { textos } from '../../i18n';
 import RegistroPasos from './RegistroPasos.vue';
 import { comandoInstalarWsl } from '../../utilidades/comandosEdicion';
@@ -17,6 +18,7 @@ import { comandoInstalarWsl } from '../../utilidades/comandosEdicion';
  */
 const t = textos.herramientas.wsl;
 const { ejecutar, ocupado } = useAccion();
+const copiar = useCopiar();
 
 const SOLO_MOTOR = '__motor__';
 
@@ -176,9 +178,17 @@ async function instalar(): Promise<void> {
   estado.value = r.diagnostico;
 }
 
+/** Si Windows no tiene `optionalfeatures.exe` en System32 (o no se pudo abrir), se dice. */
+const caracteristicasNo = ref(false);
 async function abrirCaracteristicas(): Promise<void> {
-  await ejecutar('caracteristicas', () => api().herramientas.wslAbrirCaracteristicas());
+  const ok = await ejecutar('caracteristicas', () => api().herramientas.wslAbrirCaracteristicas());
+  caracteristicasNo.value = ok === false;
 }
+
+/** La orden equivalente para copiar y ejecutar a mano en PowerShell como administrador. */
+const comandoActual = computed(() =>
+  comandoInstalarWsl(eleccion.value === SOLO_MOTOR ? null : eleccion.value),
+);
 
 async function reiniciarAhora(): Promise<void> {
   dialogoReiniciar.value = false;
@@ -267,16 +277,7 @@ async function abrir(nombre: string): Promise<void> {
         >
           {{ t.instalar }}
         </NButton>
-        <NButton
-          secondary
-          :loading="ocupado('caracteristicas')"
-          data-testid="wsl-caracteristicas"
-          @click="abrirCaracteristicas"
-        >
-          {{ t.abrirCaracteristicas }}
-        </NButton>
       </div>
-      <p class="herr-tenue">{{ t.caracteristicasAyuda }}</p>
       <NAlert
         v-if="resultado === 'instalado'"
         type="success"
@@ -402,6 +403,51 @@ async function abrir(nombre: string): Promise<void> {
       <p class="herr-tenue">{{ t.listoPrimera }}</p>
     </section>
 
+    <!-- Siempre a mano (ronda usuario): Características de Windows e instalar con PowerShell. -->
+    <section class="wsl-paso" data-testid="wsl-windows">
+      <h3 class="wsl-titulo">{{ t.windowsTitulo }}</h3>
+      <p class="herr-tenue">{{ t.windowsTexto }}</p>
+      <div class="herr-fila">
+        <NButton
+          secondary
+          :loading="ocupado('caracteristicas')"
+          data-testid="wsl-caracteristicas"
+          @click="abrirCaracteristicas"
+        >
+          {{ t.abrirCaracteristicas }}
+        </NButton>
+        <NButton
+          secondary
+          :disabled="etapa === 'virtualizacion-apagada'"
+          :loading="ocupado('instalar')"
+          data-testid="wsl-instalar-ps"
+          @click="pedirInstalar"
+        >
+          {{ t.instalarPs }}
+        </NButton>
+      </div>
+      <p class="herr-tenue">{{ t.caracteristicasAyuda }}</p>
+      <p
+        v-if="caracteristicasNo"
+        class="herr-error"
+        role="alert"
+        data-testid="wsl-caracteristicas-no"
+      >
+        {{ t.caracteristicasNo }}
+      </p>
+      <span class="herr-etiqueta">{{ t.comandoPs }}</span>
+      <div class="herr-fila wsl-orden">
+        <code class="wsl-comando" data-testid="wsl-comando-ps">{{ comandoActual }}</code>
+        <NButton
+          size="small"
+          secondary
+          data-testid="wsl-copiar-ps"
+          @click="copiar(comandoActual)"
+          >{{ textos.acciones.copiar }}</NButton
+        >
+      </div>
+    </section>
+
     <p class="herr-tenue">{{ t.puertos }}</p>
 
     <!-- Instalar: confirmación firme -->
@@ -476,6 +522,9 @@ async function abrir(nombre: string): Promise<void> {
 </template>
 
 <style scoped>
+.wsl-orden {
+  align-items: center;
+}
 .wsl {
   max-width: 720px;
 }

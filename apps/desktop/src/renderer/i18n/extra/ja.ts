@@ -2049,6 +2049,13 @@ export const jaExtra: TextosParciales = {
       puertos:
         'WSL はディストリビューションのポートを自動で 127.0.0.1 に公開します。WolfCore Dev はポートを開いたり転送したりしません。',
       abierta: 'ターミナルを開きました。',
+      windowsTitulo: 'Windows のオプション',
+      windowsTexto:
+        'WSL の状態にかかわらずいつでも使えます。「Windows の機能」ウィンドウを開くか、管理者として PowerShell で WSL をインストールします（Windows が許可を求めます。先にここで確認します）。',
+      instalarPs: 'PowerShell で WSL をインストール（管理者）…',
+      comandoPs: '同じ処理のコマンド（管理者の PowerShell で自分で実行する場合）:',
+      caracteristicasNo:
+        '「Windows の機能」を開けませんでした（System32 に optionalfeatures.exe がないか、Windows が許可しませんでした）。',
     },
     edicionWindows: {
       puntoDlgTitulo: '復元ポイントの作成',

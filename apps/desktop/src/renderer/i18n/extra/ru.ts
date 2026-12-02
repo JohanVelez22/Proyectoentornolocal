@@ -2049,6 +2049,14 @@ export const ruExtra: TextosParciales = {
       puertos:
         'WSL сама публикует порты дистрибутива на 127.0.0.1; WolfCore Dev не открывает и не пробрасывает порты.',
       abierta: 'Терминал открыт.',
+      windowsTitulo: 'Параметры Windows',
+      windowsTexto:
+        'Всегда под рукой, в каком бы состоянии ни был WSL: открыть окно «Компоненты Windows» или установить WSL через PowerShell от имени администратора (Windows запросит разрешение; сначала подтвердите здесь).',
+      instalarPs: 'Установить WSL через PowerShell (администратор)…',
+      comandoPs:
+        'Равнозначная команда, чтобы выполнить её самому в PowerShell от имени администратора:',
+      caracteristicasNo:
+        'Не удалось открыть «Компоненты Windows» (optionalfeatures.exe нет в System32 или Windows не разрешила).',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Создание точки восстановления',

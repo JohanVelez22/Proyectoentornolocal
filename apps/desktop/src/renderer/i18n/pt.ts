@@ -5426,6 +5426,13 @@ export const pt: Textos = {
       puertos:
         'O WSL publica por conta própria as portas de uma distribuição em 127.0.0.1; o WolfCore Dev não abre nem encaminha portas.',
       abierta: 'Terminal aberto.',
+      windowsTitulo: 'Opções do Windows',
+      windowsTexto:
+        'Sempre à mão, seja qual for o estado do WSL: abrir a janela Recursos do Windows ou instalar o WSL com o PowerShell como administrador (o Windows pedirá a permissão; antes você confirma aqui).',
+      instalarPs: 'Instalar o WSL com o PowerShell (administrador)…',
+      comandoPs: 'Comando equivalente, para executar você mesmo no PowerShell como administrador:',
+      caracteristicasNo:
+        'Não foi possível abrir Recursos do Windows (o optionalfeatures.exe não está em System32 ou o Windows não permitiu).',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Criar um ponto de restauração',

@@ -1816,6 +1816,13 @@ export const zhExtra: TextosParciales = {
       abrirTerminal: '打开终端',
       puertos: 'WSL 会自行在 127.0.0.1 上发布发行版的端口；WolfCore Dev 不会打开或转发端口。',
       abierta: '终端已打开。',
+      windowsTitulo: 'Windows 选项',
+      windowsTexto:
+        '无论 WSL 处于什么状态都可使用：打开“Windows 功能”窗口，或以管理员身份用 PowerShell 安装 WSL（Windows 会请求权限；请先在此确认）。',
+      instalarPs: '用 PowerShell 安装 WSL（管理员）…',
+      comandoPs: '等效命令，可在以管理员身份运行的 PowerShell 中自行执行：',
+      caracteristicasNo:
+        '无法打开“Windows 功能”（System32 中没有 optionalfeatures.exe，或 Windows 未允许）。',
     },
     edicionWindows: {
       puntoDlgTitulo: '创建还原点',

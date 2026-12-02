@@ -2016,6 +2016,13 @@ export const trExtra: TextosParciales = {
       puertos:
         'WSL, bir dağıtımın bağlantı noktalarını kendisi 127.0.0.1 üzerinde yayımlar; WolfCore Dev bağlantı noktası açmaz veya yönlendirmez.',
       abierta: 'Terminal açıldı.',
+      windowsTitulo: 'Windows seçenekleri',
+      windowsTexto:
+        'WSL hangi durumda olursa olsun her zaman elinizin altında: Windows Özellikleri penceresini açın ya da WSL’yi yönetici olarak PowerShell ile kurun (Windows izin ister; önce burada onaylarsınız).',
+      instalarPs: 'WSL’yi PowerShell ile kur (yönetici)…',
+      comandoPs: 'Yönetici PowerShell’de kendiniz çalıştırmak için eşdeğer komut:',
+      caracteristicasNo:
+        'Windows Özellikleri açılamadı (optionalfeatures.exe System32’de yok ya da Windows izin vermedi).',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Geri yükleme noktası oluştur',

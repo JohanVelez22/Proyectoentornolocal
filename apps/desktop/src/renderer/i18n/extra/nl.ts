@@ -2107,6 +2107,13 @@ export const nlExtra: TextosParciales = {
       puertos:
         'WSL publiceert de poorten van een distributie zelf op 127.0.0.1; WolfCore Dev opent of stuurt geen poorten door.',
       abierta: 'Terminal geopend.',
+      windowsTitulo: 'Windows-opties',
+      windowsTexto:
+        'Altijd bij de hand, hoe WSL er ook voor staat: het venster Windows-onderdelen openen of WSL met PowerShell als beheerder installeren (Windows vraagt om toestemming; eerst bevestigt u hier).',
+      instalarPs: 'WSL installeren met PowerShell (beheerder)…',
+      comandoPs: 'Gelijkwaardige opdracht om zelf uit te voeren in PowerShell als beheerder:',
+      caracteristicasNo:
+        'Windows-onderdelen kon niet worden geopend (optionalfeatures.exe staat niet in System32 of Windows stond het niet toe).',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Een herstelpunt maken',

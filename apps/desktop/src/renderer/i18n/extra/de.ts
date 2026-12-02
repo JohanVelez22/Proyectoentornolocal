@@ -2146,6 +2146,13 @@ export const deExtra: TextosParciales = {
       puertos:
         'WSL veröffentlicht die Ports einer Distribution selbst auf 127.0.0.1; WolfCore Dev öffnet oder leitet keine Ports weiter.',
       abierta: 'Terminal geöffnet.',
+      windowsTitulo: 'Windows-Optionen',
+      windowsTexto:
+        'Immer griffbereit, egal in welchem Zustand WSL ist: das Fenster „Windows-Features“ öffnen oder WSL mit PowerShell als Administrator installieren (Windows fragt nach der Berechtigung; zuerst bestätigen Sie hier).',
+      instalarPs: 'WSL mit PowerShell installieren (Administrator)…',
+      comandoPs: 'Gleichwertiger Befehl zum selbst Ausführen in PowerShell als Administrator:',
+      caracteristicasNo:
+        'Windows-Features ließen sich nicht öffnen (optionalfeatures.exe fehlt in System32 oder Windows hat es nicht erlaubt).',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Wiederherstellungspunkt erstellen',

@@ -2019,6 +2019,14 @@ export const idExtra: TextosParciales = {
       puertos:
         'WSL sendiri menerbitkan port distribusi di 127.0.0.1; WolfCore Dev tidak membuka atau meneruskan port.',
       abierta: 'Terminal dibuka.',
+      windowsTitulo: 'Opsi Windows',
+      windowsTexto:
+        'Selalu tersedia, apa pun status WSL: buka jendela Fitur Windows atau pasang WSL dengan PowerShell sebagai administrator (Windows akan meminta izin; Anda konfirmasi dulu di sini).',
+      instalarPs: 'Pasang WSL dengan PowerShell (administrator)…',
+      comandoPs:
+        'Perintah setara, untuk Anda jalankan sendiri di PowerShell sebagai administrator:',
+      caracteristicasNo:
+        'Fitur Windows tidak bisa dibuka (optionalfeatures.exe tidak ada di System32 atau Windows tidak mengizinkannya).',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Buat titik pemulihan',

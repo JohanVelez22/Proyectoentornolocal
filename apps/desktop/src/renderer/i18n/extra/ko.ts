@@ -1988,6 +1988,13 @@ export const koExtra: TextosParciales = {
       puertos:
         'WSL이 배포판의 포트를 스스로 127.0.0.1에 게시합니다. WolfCore Dev는 포트를 열거나 전달하지 않습니다.',
       abierta: '터미널을 열었습니다.',
+      windowsTitulo: 'Windows 옵션',
+      windowsTexto:
+        'WSL 상태와 관계없이 언제나 사용할 수 있습니다. «Windows 기능» 창을 열거나 관리자 권한 PowerShell로 WSL을 설치합니다(Windows가 권한을 묻습니다. 먼저 여기서 확인합니다).',
+      instalarPs: 'PowerShell로 WSL 설치(관리자)…',
+      comandoPs: '관리자 PowerShell에서 직접 실행할 수 있는 같은 명령:',
+      caracteristicasNo:
+        '«Windows 기능»을 열 수 없습니다(System32에 optionalfeatures.exe가 없거나 Windows가 허용하지 않았습니다).',
     },
     edicionWindows: {
       puntoDlgTitulo: '복원 지점 만들기',
