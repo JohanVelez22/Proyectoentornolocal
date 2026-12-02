@@ -2435,6 +2435,12 @@ export const fr: Textos = {
     },
   },
   instalar: {
+    catalogoFijo:
+      'Hors ligne : liste fournie avec WolfCore Dev ; des versions récentes peuvent manquer.',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? 'Hors ligne : liste enregistrée il y a moins d’1 h ; des versions récentes peuvent manquer.'
+        : `Hors ligne : liste enregistrée il y a ${h} h ; des versions récentes peuvent manquer.`,
     titulo: 'Installer',
     descripcion:
       'Téléchargez les versions officielles. Chaque fichier est vérifié avec son empreinte SHA-256 avant d’être utilisé.',
@@ -5126,7 +5132,7 @@ export const fr: Textos = {
       modelo: 'Modèle',
       idioma: 'Langue de l’audio',
       automatico: 'Détecter automatiquement',
-      sinMotor: 'Installez le programme et au moins un modèle, plus bas, pour pouvoir transcrire.',
+      sinMotor: 'Pour transcrire, installez d’abord le programme et au moins un modèle.',
       transcribir: 'Transcrire',
       transcribiendo: 'Transcription…',
       resultado: 'Texte transcrit (vous pouvez le corriger)',
@@ -5141,7 +5147,7 @@ export const fr: Textos = {
       motorTitulo: 'Programme whisper.cpp',
       motorBloqueado:
         'Ce programme n’a pas d’empreinte officielle vérifiable, il n’est donc pas installé.',
-      modelosTitulo: 'Modèles (facultatifs)',
+      modelosTitulo: 'Modèles : installez-en au moins un',
       modelosAyuda:
         'Le modèle minimal est le plus rapide et celui qui se trompe le plus ; le petit est plus précis, mais plus lourd et plus lent. Chaque modèle n’est téléchargé que sur votre demande.',
       primeroPrograma: 'Installez d’abord le programme whisper.cpp pour utiliser les modèles.',
@@ -5173,7 +5179,7 @@ export const fr: Textos = {
       duracion: 'Audio de {segundos} s',
       noSuena: 'Impossible de lire l’audio dans cette fenêtre.',
       motorTitulo: 'Programme de voix (sherpa-onnx)',
-      vocesTitulo: 'Voix (facultatives)',
+      vocesTitulo: 'Voix : installez-en au moins une',
       vocesAyuda:
         'Kokoro sonne plus naturel ; les voix Piper sont plus légères. Chaque voix n’est téléchargée que si vous le demandez.',
       calidad: 'Qualité {q}',
@@ -8050,6 +8056,7 @@ export const fr: Textos = {
     sinTraza: 'Pas de trace.',
   },
   contenedores: {
+    errorDetectar: 'Impossible de vérifier la présence de Docker ou Podman',
     compose: {
       avisoMontajeFuera:
         'Le fichier monte un dossier de votre ordinateur situé en dehors du dossier du projet : le conteneur pourra lire et modifier ces fichiers.',

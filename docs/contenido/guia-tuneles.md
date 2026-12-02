@@ -25,7 +25,7 @@ Los comandos de esta guía sirven para entender qué pasa por debajo o para usar
 Un **túnel** crea un puente temporal y cifrado entre un servidor público en internet y un puerto de su computadora. Quien abra la dirección pública del túnel verá su proyecto local como si estuviera publicado en un servidor.
 
 Cuándo conviene usarlo:
-- **Mostrar un avance a un cliente**: compartes un enlace temporal para que revise el diseño o una pantalla sin tener que subir el proyecto a un hosting.
+- **Mostrar un avance a un cliente**: comparte un enlace temporal para que revise el diseño o una pantalla sin tener que subir el proyecto a un hosting.
 - **Probar en el celular o en otro equipo**: abre su sitio desde su teléfono con datos móviles (sin estar en el mismo Wi-Fi) para revisar diseño adaptable, cámara o pagos.
 - **Recibir webhooks en local**: servicios externos (pasarelas de pago, bots, GitHub, mensajería) necesitan una dirección HTTPS pública para avisar a su aplicación cuando ocurre un evento.
 

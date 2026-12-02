@@ -872,6 +872,11 @@ export const deExtra: TextosParciales = {
     },
   },
   instalar: {
+    catalogoFijo: 'Offline: mit WolfCore Dev mitgelieferte Liste; neuere Versionen können fehlen.',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? 'Offline: Liste von vor weniger als 1 h; neuere Versionen können fehlen.'
+        : `Offline: Liste von vor ${h} h; neuere Versionen können fehlen.`,
     ngrokCuenta: {
       titulo: 'Ihr ngrok-Konto verbinden',
       intro: 'ngrok benötigt den Authtoken Ihres Kontos, um Tunnel zu öffnen.',
@@ -1740,8 +1745,7 @@ export const deExtra: TextosParciales = {
       modelo: 'Modell',
       idioma: 'Sprache des Audios',
       automatico: 'Automatisch erkennen',
-      sinMotor:
-        'Installieren Sie unten das Programm und mindestens ein Modell, um transkribieren zu können.',
+      sinMotor: 'Zum Transkribieren zuerst das Programm und mindestens ein Modell installieren.',
       transcribir: 'Transkribieren',
       transcribiendo: 'Wird transkribiert…',
       resultado: 'Transkribierter Text (Sie können ihn korrigieren)',
@@ -1756,7 +1760,7 @@ export const deExtra: TextosParciales = {
       motorTitulo: 'whisper.cpp-Programm',
       motorBloqueado:
         'Dieses Programm hat keine überprüfbare offizielle Prüfsumme und wird daher nicht installiert.',
-      modelosTitulo: 'Modelle (optional)',
+      modelosTitulo: 'Modelle: mindestens eines installieren',
       modelosAyuda:
         'Das Minimalmodell ist am schnellsten und macht die meisten Fehler; das kleine ist genauer, aber größer und langsamer. Jedes Modell wird nur auf Ihre Anforderung geladen.',
       primeroPrograma:
@@ -1789,7 +1793,7 @@ export const deExtra: TextosParciales = {
       duracion: 'Audio von {segundos} s',
       noSuena: 'Das Audio konnte in diesem Fenster nicht abgespielt werden.',
       motorTitulo: 'Sprachprogramm (sherpa-onnx)',
-      vocesTitulo: 'Stimmen (optional)',
+      vocesTitulo: 'Stimmen: mindestens eine installieren',
       vocesAyuda:
         'Kokoro klingt natürlicher; Piper-Stimmen sind leichter. Jede Stimme wird nur heruntergeladen, wenn Sie es möchten.',
       calidad: 'Qualität: {q}',
@@ -5787,6 +5791,7 @@ export const deExtra: TextosParciales = {
     errorLeer: 'Der KI-Nutzungsverlauf konnte nicht gelesen werden',
   },
   contenedores: {
+    errorDetectar: 'Docker oder Podman konnte nicht geprüft werden',
     compose: {
       avisoMontajeFuera:
         'Die Datei bindet einen Ordner Ihres Rechners ein, der außerhalb des Projektordners liegt: Der Container kann diese Dateien lesen und ändern.',

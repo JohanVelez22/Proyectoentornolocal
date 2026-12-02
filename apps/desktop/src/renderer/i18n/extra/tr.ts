@@ -788,6 +788,11 @@ export const trExtra: TextosParciales = {
     },
   },
   instalar: {
+    catalogoFijo: 'Çevrimdışı: WolfCore Dev ile gelen liste; yeni sürümler eksik olabilir.',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? 'Çevrimdışı: liste 1 saatten kısa süre önce kaydedildi; yeni sürümler eksik olabilir.'
+        : `Çevrimdışı: liste ${h} saat önce kaydedildi; yeni sürümler eksik olabilir.`,
     ngrokCuenta: {
       titulo: 'ngrok hesabınızı bağlayın',
       intro: 'ngrok, tünel açabilmek için hesabınızın authtoken değerine ihtiyaç duyar.',
@@ -1626,7 +1631,7 @@ export const trExtra: TextosParciales = {
       modelo: 'Model',
       idioma: 'Sesin dili',
       automatico: 'Otomatik algıla',
-      sinMotor: 'Yazıya dökmek için aşağıdan programı ve en az bir modeli kurun.',
+      sinMotor: 'Yazıya dökmek için önce programı ve en az bir modeli kurun.',
       transcribir: 'Yazıya dök',
       transcribiendo: 'Yazıya dökülüyor…',
       resultado: 'Yazıya dökülen metin (düzeltebilirsiniz)',
@@ -1641,7 +1646,7 @@ export const trExtra: TextosParciales = {
       motorTitulo: 'whisper.cpp programı',
       motorBloqueado:
         'Bu programın doğrulanabilir resmî bir sağlama toplamı yok, bu yüzden kurulmaz.',
-      modelosTitulo: 'Modeller (isteğe bağlı)',
+      modelosTitulo: 'Modeller: en az birini kurun',
       modelosAyuda:
         'En küçük model en hızlısıdır ve en çok hata yapar; small daha doğrudur ama daha büyük ve yavaştır. Her model yalnızca siz isterseniz indirilir.',
       primeroPrograma: 'Modelleri kullanmak için önce whisper.cpp programını kurun.',
@@ -1673,7 +1678,7 @@ export const trExtra: TextosParciales = {
       duracion: '{segundos} sn’lik ses',
       noSuena: 'Ses bu pencerede oynatılamadı.',
       motorTitulo: 'Ses programı (sherpa-onnx)',
-      vocesTitulo: 'Sesler (isteğe bağlı)',
+      vocesTitulo: 'Sesler: en az birini kurun',
       vocesAyuda:
         'Kokoro daha doğal duyulur; Piper sesleri daha hafiftir. Her ses yalnızca siz isterseniz indirilir.',
       calidad: 'Kalite: {q}',
@@ -5534,6 +5539,7 @@ export const trExtra: TextosParciales = {
     errorLeer: 'Yapay zekâ kullanım geçmişi okunamadı',
   },
   contenedores: {
+    errorDetectar: 'Docker veya Podman denetlenemedi',
     compose: {
       avisoMontajeFuera:
         'Dosya, bilgisayarınızda proje klasörünün dışında kalan bir klasörü bağlıyor: kapsayıcı bu dosyaları okuyabilir ve değiştirebilir.',

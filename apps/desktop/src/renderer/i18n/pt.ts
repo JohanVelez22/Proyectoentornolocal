@@ -2348,6 +2348,11 @@ export const pt: Textos = {
     },
   },
   instalar: {
+    catalogoFijo: 'Sem conexão: lista incluída no WolfCore Dev; pode faltar alguma versão nova.',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? 'Sem conexão: lista guardada há menos de 1 h; pode faltar alguma versão nova.'
+        : `Sem conexão: lista guardada há ${h} h; pode faltar alguma versão nova.`,
     titulo: 'Instalar',
     descripcion:
       'Baixe versões oficiais. Cada arquivo é verificado com o checksum SHA-256 antes de ser usado.',
@@ -5002,7 +5007,7 @@ export const pt: Textos = {
       modelo: 'Modelo',
       idioma: 'Idioma do áudio',
       automatico: 'Detectar automaticamente',
-      sinMotor: 'Instale o programa e pelo menos um modelo, abaixo, para poder transcrever.',
+      sinMotor: 'Para transcrever, instale primeiro o programa e pelo menos um modelo.',
       transcribir: 'Transcrever',
       transcribiendo: 'Transcrevendo…',
       resultado: 'Texto transcrito (pode corrigi-lo)',
@@ -5017,7 +5022,7 @@ export const pt: Textos = {
       motorTitulo: 'Programa whisper.cpp',
       motorBloqueado:
         'Este programa não tem um hash oficial que possa ser verificado, por isso não é instalado.',
-      modelosTitulo: 'Modelos (opcionais)',
+      modelosTitulo: 'Modelos: instale pelo menos um',
       modelosAyuda:
         'O modelo mínimo é o mais rápido e o que mais erra; o pequeno é mais preciso, mas pesa mais e demora mais. Cada modelo só é baixado se você pedir.',
       primeroPrograma: 'Instale primeiro o programa whisper.cpp para poder usar os modelos.',
@@ -5049,7 +5054,7 @@ export const pt: Textos = {
       duracion: 'Áudio de {segundos} s',
       noSuena: 'Não foi possível reproduzir o áudio nesta janela.',
       motorTitulo: 'Programa de voz (sherpa-onnx)',
-      vocesTitulo: 'Vozes (opcionais)',
+      vocesTitulo: 'Vozes: instale pelo menos uma',
       vocesAyuda:
         'O Kokoro soa mais natural; as vozes do Piper são mais leves. Cada voz só é baixada se você pedir.',
       calidad: 'Qualidade {q}',
@@ -7862,6 +7867,7 @@ export const pt: Textos = {
     sinTraza: 'Sem stack trace.',
   },
   contenedores: {
+    errorDetectar: 'Não foi possível verificar se há Docker ou Podman',
     compose: {
       avisoMontajeFuera:
         'O arquivo monta uma pasta do seu computador que está fora da pasta do projeto: o contêiner poderá ler e alterar esses arquivos.',

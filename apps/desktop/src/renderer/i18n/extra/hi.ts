@@ -733,6 +733,11 @@ export const hiExtra: TextosParciales = {
     },
   },
   instalar: {
+    catalogoFijo: 'ऑफ़लाइन: WolfCore Dev के साथ आई सूची; कुछ नए संस्करण छूट सकते हैं।',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? 'ऑफ़लाइन: 1 घंटे से कम पहले सहेजी गई सूची; कुछ नए संस्करण छूट सकते हैं।'
+        : `ऑफ़लाइन: ${h} घंटे पहले सहेजी गई सूची; कुछ नए संस्करण छूट सकते हैं।`,
     ngrokCuenta: {
       titulo: 'अपना ngrok खाता जोड़ें',
       intro: 'टनल खोलने के लिए ngrok को आपके खाते के authtoken की आवश्यकता होती है।',
@@ -1544,7 +1549,7 @@ export const hiExtra: TextosParciales = {
       modelo: 'मॉडल',
       idioma: 'ऑडियो की भाषा',
       automatico: 'अपने आप पहचानें',
-      sinMotor: 'लिप्यंतरण के लिए नीचे प्रोग्राम और कम से कम एक मॉडल इंस्टॉल करें।',
+      sinMotor: 'लिप्यंतरण के लिए पहले प्रोग्राम और कम से कम एक मॉडल इंस्टॉल करें।',
       transcribir: 'लिप्यंतरण करें',
       transcribiendo: 'लिप्यंतरण हो रहा है…',
       resultado: 'लिप्यंतरित पाठ (आप सुधार सकते हैं)',
@@ -1558,7 +1563,7 @@ export const hiExtra: TextosParciales = {
       guardado: '{ruta} में सहेजा गया।',
       motorTitulo: 'whisper.cpp प्रोग्राम',
       motorBloqueado: 'इस प्रोग्राम का कोई जाँचने योग्य आधिकारिक चेकसम नहीं है, इसलिए यह इंस्टॉल नहीं होता।',
-      modelosTitulo: 'मॉडल (वैकल्पिक)',
+      modelosTitulo: 'मॉडल: कम से कम एक इंस्टॉल करें',
       modelosAyuda:
         'सबसे छोटा मॉडल सबसे तेज़ है और सबसे ज़्यादा गलतियाँ करता है; small अधिक सटीक है पर बड़ा और धीमा है। हर मॉडल आपके कहने पर ही डाउनलोड होता है।',
       primeroPrograma: 'मॉडल उपयोग करने के लिए पहले whisper.cpp प्रोग्राम इंस्टॉल करें।',
@@ -1590,7 +1595,7 @@ export const hiExtra: TextosParciales = {
       duracion: '{segundos} सेकंड का ऑडियो',
       noSuena: 'इस विंडो में ऑडियो चलाया नहीं जा सका।',
       motorTitulo: 'आवाज़ प्रोग्राम (sherpa-onnx)',
-      vocesTitulo: 'आवाज़ें (वैकल्पिक)',
+      vocesTitulo: 'आवाज़ें: कम से कम एक इंस्टॉल करें',
       vocesAyuda:
         'Kokoro ज़्यादा स्वाभाविक लगता है; Piper आवाज़ें हल्की हैं। हर आवाज़ तभी डाउनलोड होती है जब आप कहें।',
       calidad: 'गुणवत्ता: {q}',
@@ -5327,6 +5332,7 @@ export const hiExtra: TextosParciales = {
     errorLeer: 'AI उपयोग का इतिहास पढ़ा नहीं जा सका',
   },
   contenedores: {
+    errorDetectar: 'Docker या Podman की जाँच नहीं हो सकी',
     compose: {
       avisoMontajeFuera:
         'फ़ाइल आपके कंप्यूटर का ऐसा फ़ोल्डर माउंट करती है जो प्रोजेक्ट फ़ोल्डर के बाहर है: कंटेनर उन फ़ाइलों को पढ़ और बदल सकेगा।',

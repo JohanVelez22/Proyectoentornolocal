@@ -43,6 +43,8 @@ const interfaz = computed(() => document.documentElement.lang || 'es');
 
 const motorListo = computed(() => estado.value?.motor.instalado === true);
 const modelosInstalados = computed(() => estado.value?.modelos.filter((m) => m.instalado) ?? []);
+/** Programa y al menos un modelo: hasta entonces la instalación se muestra arriba. */
+const listoParaUsar = computed(() => motorListo.value && modelosInstalados.value.length > 0);
 const puedeTranscribir = computed(
   () =>
     motorListo.value &&
@@ -253,8 +255,8 @@ const mmss = (s: number): string =>
 
 <template>
   <div class="herr">
-    <p class="herr-tenue">{{ t.ayuda }}</p>
-    <p class="aviso-local" data-testid="stt-aviso-tiempo">{{ t.avisoTiempo }}</p>
+    <p class="herr-tenue intro">{{ t.ayuda }}</p>
+    <p class="aviso-local intro" data-testid="stt-aviso-tiempo">{{ t.avisoTiempo }}</p>
 
     <div class="herr-etiqueta">{{ t.fuente }}</div>
     <div
@@ -381,59 +383,78 @@ const mmss = (s: number): string =>
       </div>
     </template>
 
-    <MotorLocal
-      v-if="estado"
-      servicio="whispercpp"
-      :nombre="t.motorTitulo"
-      :bytes="estado.motor.bytes"
-      :instalado="estado.motor.instalado"
-      :version="estado.motor.version"
-      :bloqueado="estado.motor.bloqueado"
-      :ocupado="ocupado('inst-motor')"
-      @instalar="
-        instalar(() => api().herramientas.transcripcionInstalarMotor(true), 'motor', t.motorTitulo)
-      "
-      @quitar="
-        quitar(() => api().herramientas.transcripcionQuitarMotor(true), 'motor', t.motorTitulo)
-      "
-    />
-    <NAlert v-if="estado?.motor.bloqueado" type="warning" :show-icon="false">{{
-      t.motorBloqueado
-    }}</NAlert>
-
-    <h3 class="titulo">{{ t.modelosTitulo }}</h3>
-    <p class="herr-tenue">{{ t.modelosAyuda }}</p>
-    <p v-if="estado && !motorListo" class="aviso-local">{{ t.primeroPrograma }}</p>
-    <div v-if="estado" class="lista-motores">
+    <!-- Lo que hay que instalar va PRIMERO mientras falte (paso 1 programa, paso 2 modelo); ya
+         listo, baja al final como gestión. -->
+    <section class="preparar" :class="{ primero: !listoParaUsar }" data-testid="stt-preparar">
       <MotorLocal
-        v-for="m in estado.modelos"
-        :key="m.id"
-        servicio="whispermodelos"
-        :nombre="nombreModelo(m.id)"
-        :bytes="m.bytes"
-        :instalado="m.instalado"
-        :deshabilitado="!motorListo"
-        :ocupado="ocupado('inst-m-' + m.id)"
+        v-if="estado"
+        servicio="whispercpp"
+        :nombre="t.motorTitulo"
+        :bytes="estado.motor.bytes"
+        :instalado="estado.motor.instalado"
+        :version="estado.motor.version"
+        :bloqueado="estado.motor.bloqueado"
+        :ocupado="ocupado('inst-motor')"
         @instalar="
           instalar(
-            () => api().herramientas.transcripcionInstalarModelo(m.id, true),
-            'm-' + m.id,
-            nombreModelo(m.id),
+            () => api().herramientas.transcripcionInstalarMotor(true),
+            'motor',
+            t.motorTitulo,
           )
         "
         @quitar="
-          quitar(
-            () => api().herramientas.transcripcionQuitarModelo(m.id, true),
-            'm-' + m.id,
-            nombreModelo(m.id),
-          )
+          quitar(() => api().herramientas.transcripcionQuitarMotor(true), 'motor', t.motorTitulo)
         "
       />
-    </div>
+      <NAlert v-if="estado?.motor.bloqueado" type="warning" :show-icon="false">{{
+        t.motorBloqueado
+      }}</NAlert>
+
+      <h3 class="titulo">{{ t.modelosTitulo }}</h3>
+      <p class="herr-tenue">{{ t.modelosAyuda }}</p>
+      <p v-if="estado && !motorListo" class="aviso-local">{{ t.primeroPrograma }}</p>
+      <div v-if="estado" class="lista-motores">
+        <MotorLocal
+          v-for="m in estado.modelos"
+          :key="m.id"
+          servicio="whispermodelos"
+          :nombre="nombreModelo(m.id)"
+          :bytes="m.bytes"
+          :instalado="m.instalado"
+          :deshabilitado="!motorListo"
+          :ocupado="ocupado('inst-m-' + m.id)"
+          @instalar="
+            instalar(
+              () => api().herramientas.transcripcionInstalarModelo(m.id, true),
+              'm-' + m.id,
+              nombreModelo(m.id),
+            )
+          "
+          @quitar="
+            quitar(
+              () => api().herramientas.transcripcionQuitarModelo(m.id, true),
+              'm-' + m.id,
+              nombreModelo(m.id),
+            )
+          "
+        />
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
+.intro {
+  order: -2;
+}
+.preparar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+}
+.preparar.primero {
+  order: -1;
+}
 .zona {
   display: flex;
   align-items: center;

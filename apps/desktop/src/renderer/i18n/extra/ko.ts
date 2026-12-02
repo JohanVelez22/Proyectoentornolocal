@@ -785,6 +785,11 @@ export const koExtra: TextosParciales = {
     },
   },
   instalar: {
+    catalogoFijo: '오프라인: WolfCore Dev에 포함된 목록입니다. 새 버전이 빠져 있을 수 있습니다.',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? '오프라인: 1시간 이내에 저장한 목록입니다. 새 버전이 빠져 있을 수 있습니다.'
+        : `오프라인: ${h}시간 전에 저장한 목록입니다. 새 버전이 빠져 있을 수 있습니다.`,
     ngrokCuenta: {
       titulo: 'ngrok 계정 연결',
       intro: '터널을 열려면 ngrok에 계정의 authtoken이 필요합니다.',
@@ -1603,7 +1608,7 @@ export const koExtra: TextosParciales = {
       modelo: '모델',
       idioma: '오디오 언어',
       automatico: '자동 감지',
-      sinMotor: '받아쓰려면 아래에서 프로그램과 모델을 하나 이상 설치하세요.',
+      sinMotor: '받아쓰려면 먼저 프로그램과 모델을 하나 이상 설치하세요.',
       transcribir: '받아쓰기',
       transcribiendo: '받아쓰는 중…',
       resultado: '받아쓴 텍스트(수정할 수 있습니다)',
@@ -1617,7 +1622,7 @@ export const koExtra: TextosParciales = {
       guardado: '{ruta}에 저장했습니다.',
       motorTitulo: 'whisper.cpp 프로그램',
       motorBloqueado: '이 프로그램에는 확인할 수 있는 공식 해시가 없어 설치하지 않습니다.',
-      modelosTitulo: '모델(선택)',
+      modelosTitulo: '모델: 하나 이상 설치하세요',
       modelosAyuda:
         '최소 모델은 가장 빠르지만 오류가 가장 많고, small 모델은 더 정확하지만 크기가 크고 느립니다. 각 모델은 요청할 때만 내려받습니다.',
       primeroPrograma: '모델을 쓰려면 먼저 whisper.cpp 프로그램을 설치하세요.',
@@ -1649,7 +1654,7 @@ export const koExtra: TextosParciales = {
       duracion: '오디오 길이 {segundos}초',
       noSuena: '이 창에서 오디오를 재생하지 못했습니다.',
       motorTitulo: '음성 프로그램(sherpa-onnx)',
-      vocesTitulo: '음성(선택)',
+      vocesTitulo: '음성: 하나 이상 설치하세요',
       vocesAyuda:
         'Kokoro가 더 자연스럽고, Piper 음성은 더 가볍습니다. 각 음성은 요청할 때만 다운로드됩니다.',
       calidad: '품질: {q}',
@@ -5453,6 +5458,7 @@ export const koExtra: TextosParciales = {
     errorLeer: 'AI 사용 기록을 읽을 수 없습니다',
   },
   contenedores: {
+    errorDetectar: 'Docker 또는 Podman을 확인할 수 없습니다',
     compose: {
       avisoMontajeFuera:
         '이 파일은 프로젝트 폴더 밖에 있는 컴퓨터의 폴더를 마운트합니다. 컨테이너가 해당 파일을 읽고 바꿀 수 있습니다.',

@@ -833,6 +833,11 @@ export const itExtra: TextosParciales = {
     },
   },
   instalar: {
+    catalogoFijo: 'Offline: elenco incluso in WolfCore Dev; potrebbero mancare versioni nuove.',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? 'Offline: elenco salvato meno di 1 h fa; potrebbero mancare versioni nuove.'
+        : `Offline: elenco salvato ${h} h fa; potrebbero mancare versioni nuove.`,
     ngrokCuenta: {
       titulo: 'Collegare il suo account ngrok',
       intro: 'ngrok ha bisogno dell’authtoken del suo account per aprire i tunnel.',
@@ -1688,7 +1693,7 @@ export const itExtra: TextosParciales = {
       modelo: 'Modello',
       idioma: 'Lingua dell’audio',
       automatico: 'Rileva automaticamente',
-      sinMotor: 'Installi il programma e almeno un modello, più sotto, per poter trascrivere.',
+      sinMotor: 'Per trascrivere, installa prima il programma e almeno un modello.',
       transcribir: 'Trascrivi',
       transcribiendo: 'Trascrizione…',
       resultado: 'Testo trascritto (può correggerlo)',
@@ -1703,7 +1708,7 @@ export const itExtra: TextosParciales = {
       motorTitulo: 'Programma whisper.cpp',
       motorBloqueado:
         'Questo programma non ha un’impronta ufficiale verificabile, quindi non viene installato.',
-      modelosTitulo: 'Modelli (facoltativi)',
+      modelosTitulo: 'Modelli: installane almeno uno',
       modelosAyuda:
         'Il modello minimo è il più veloce e quello che sbaglia di più; il piccolo è più preciso, ma più pesante e lento. Ogni modello si scarica solo se lo chiede.',
       primeroPrograma: 'Installi prima il programma whisper.cpp per usare i modelli.',
@@ -1735,7 +1740,7 @@ export const itExtra: TextosParciales = {
       duracion: 'Audio di {segundos} s',
       noSuena: 'Impossibile riprodurre l’audio in questa finestra.',
       motorTitulo: 'Programma vocale (sherpa-onnx)',
-      vocesTitulo: 'Voci (facoltative)',
+      vocesTitulo: 'Voci: installane almeno una',
       vocesAyuda:
         'Kokoro suona più naturale; le voci Piper sono più leggere. Ogni voce si scarica solo se lo chiedi.',
       calidad: 'Qualità {q}',
@@ -5674,6 +5679,7 @@ export const itExtra: TextosParciales = {
     errorLeer: "Impossibile leggere la cronologia d'uso dell'IA",
   },
   contenedores: {
+    errorDetectar: 'Impossibile verificare la presenza di Docker o Podman',
     compose: {
       avisoMontajeFuera:
         'Il file monta una cartella del suo computer che si trova fuori dalla cartella del progetto: il contenitore potrà leggere e modificare quei file.',

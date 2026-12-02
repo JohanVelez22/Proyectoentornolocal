@@ -151,10 +151,12 @@ function copiarComando(): void {
       <NAlert v-else-if="estado" type="warning" :show-icon="false" :bordered="false">
         {{ t.fuenteNo }}
       </NAlert>
+      <!-- Primero la lista (instala sin Oh My Posh); después la vía manual y, al final, usarla. -->
+      <SelectorFuentes @cambio="versionFuentes++" />
       <p class="herr-tenue">{{ t.fuenteGuia }}</p>
       <div class="herr-fila">
         <NButton
-          type="primary"
+          secondary
           :disabled="!listo || estado?.fuenteNerd === 'detectada'"
           :loading="ocupado('fuente')"
           data-testid="omp-fuente-instalar"
@@ -175,7 +177,6 @@ function copiarComando(): void {
         <code class="omp-comando">{{ COMANDO_FUENTE }}</code>
         <NButton size="small" @click="copiarComando">{{ textos.acciones.copiar }}</NButton>
       </div>
-      <SelectorFuentes @cambio="versionFuentes++" />
       <FuenteTerminales :version="versionFuentes" />
     </section>
 

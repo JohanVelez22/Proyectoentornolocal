@@ -175,6 +175,18 @@ function registros(c: Contenedor): void {
       </NSpace>
     </NAlert>
 
+    <!-- La detección falló (no es «no hay motor»): sin esto la pantalla quedaba en blanco. -->
+    <NAlert
+      v-else-if="!cargando && tienda.motores === null"
+      type="error"
+      :title="t.errorDetectar"
+      data-testid="contenedores-error-detectar"
+    >
+      <NButton size="small" :loading="ocupado('refrescar')" @click="refrescar">{{
+        textos.acciones.reintentar
+      }}</NButton>
+    </NAlert>
+
     <!-- Podman en Windows necesita su máquina: estado, crear, encender y apagar (ronda usuario). -->
     <PanelMaquinaPodman
       v-else-if="estado?.motor === 'podman'"

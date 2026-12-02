@@ -844,6 +844,11 @@ export const plExtra: TextosParciales = {
     },
   },
   instalar: {
+    catalogoFijo: 'Offline: lista dołączona do WolfCore Dev; może brakować nowszych wersji.',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? 'Offline: lista zapisana mniej niż 1 h temu; może brakować nowszych wersji.'
+        : `Offline: lista zapisana ${h} h temu; może brakować nowszych wersji.`,
     ngrokCuenta: {
       titulo: 'Połączenie konta ngrok',
       intro: 'Aby otwierać tunele, ngrok potrzebuje authtokenu konta.',
@@ -1679,7 +1684,7 @@ export const plExtra: TextosParciales = {
       modelo: 'Model',
       idioma: 'Język nagrania',
       automatico: 'Wykryj automatycznie',
-      sinMotor: 'Zainstaluj poniżej program i co najmniej jeden model, aby móc przepisywać.',
+      sinMotor: 'Aby transkrybować, najpierw zainstaluj program i co najmniej jeden model.',
       transcribir: 'Przepisz',
       transcribiendo: 'Przepisywanie…',
       resultado: 'Przepisany tekst (możesz go poprawić)',
@@ -1694,7 +1699,7 @@ export const plExtra: TextosParciales = {
       motorTitulo: 'Program whisper.cpp',
       motorBloqueado:
         'Ten program nie ma oficjalnej, weryfikowalnej sumy kontrolnej, więc nie jest instalowany.',
-      modelosTitulo: 'Modele (opcjonalne)',
+      modelosTitulo: 'Modele: zainstaluj co najmniej jeden',
       modelosAyuda:
         'Model minimalny jest najszybszy i najczęściej się myli; mały jest dokładniejszy, ale większy i wolniejszy. Każdy model jest pobierany tylko na Twoją prośbę.',
       primeroPrograma: 'Aby używać modeli, najpierw zainstaluj program whisper.cpp.',
@@ -1726,7 +1731,7 @@ export const plExtra: TextosParciales = {
       duracion: 'Nagranie: {segundos} s',
       noSuena: 'Nie udało się odtworzyć dźwięku w tym oknie.',
       motorTitulo: 'Program głosowy (sherpa-onnx)',
-      vocesTitulo: 'Głosy (opcjonalne)',
+      vocesTitulo: 'Głosy: zainstaluj co najmniej jeden',
       vocesAyuda:
         'Kokoro brzmi bardziej naturalnie; głosy Piper są lżejsze. Każdy głos pobiera się tylko na Twoją prośbę.',
       calidad: 'Jakość: {q}',
@@ -5673,6 +5678,7 @@ export const plExtra: TextosParciales = {
     errorLeer: 'Nie udało się odczytać historii użycia AI',
   },
   contenedores: {
+    errorDetectar: 'Nie udało się sprawdzić, czy jest Docker lub Podman',
     compose: {
       avisoMontajeFuera:
         'Plik montuje folder twojego komputera spoza folderu projektu: kontener będzie mógł odczytywać i zmieniać te pliki.',

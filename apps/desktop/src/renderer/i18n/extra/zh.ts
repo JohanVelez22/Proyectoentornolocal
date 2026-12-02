@@ -665,6 +665,11 @@ export const zhExtra: TextosParciales = {
     },
   },
   instalar: {
+    catalogoFijo: '离线：WolfCore Dev 自带的列表，可能缺少较新的版本。',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? '离线：列表保存于不到 1 小时前，可能缺少较新的版本。'
+        : `离线：列表保存于 ${h} 小时前，可能缺少较新的版本。`,
     ngrokCuenta: {
       titulo: '连接您的 ngrok 账户',
       intro: 'ngrok 需要您账户的 authtoken 才能打开隧道。',
@@ -1454,7 +1459,7 @@ export const zhExtra: TextosParciales = {
       modelo: '模型',
       idioma: '音频语言',
       automatico: '自动检测',
-      sinMotor: '请先在下方安装程序和至少一个模型才能转写。',
+      sinMotor: '要转写，请先安装程序和至少一个模型。',
       transcribir: '转写',
       transcribiendo: '正在转写…',
       resultado: '转写的文字（可修改）',
@@ -1468,7 +1473,7 @@ export const zhExtra: TextosParciales = {
       guardado: '已保存到 {ruta}。',
       motorTitulo: 'whisper.cpp 程序',
       motorBloqueado: '该程序没有可验证的官方校验值，因此不会安装。',
-      modelosTitulo: '模型（可选）',
+      modelosTitulo: '模型：至少安装一个',
       modelosAyuda:
         '最小模型最快，错误也最多；small 模型更准确，但体积更大、速度更慢。每个模型只有在您要求时才会下载。',
       primeroPrograma: '请先安装 whisper.cpp 程序才能使用这些模型。',
@@ -1500,7 +1505,7 @@ export const zhExtra: TextosParciales = {
       duracion: '音频时长 {segundos} 秒',
       noSuena: '无法在此窗口中播放音频。',
       motorTitulo: '语音程序（sherpa-onnx）',
-      vocesTitulo: '语音（可选）',
+      vocesTitulo: '语音：至少安装一个',
       vocesAyuda: 'Kokoro 听起来更自然；Piper 语音更轻巧。每种语音仅在您需要时才下载。',
       calidad: '质量：{q}',
       probar: '试听',
@@ -5104,6 +5109,7 @@ export const zhExtra: TextosParciales = {
     errorLeer: '无法读取 AI 使用记录',
   },
   contenedores: {
+    errorDetectar: '无法检查 Docker 或 Podman',
     compose: {
       avisoMontajeFuera: '该文件挂载了项目文件夹之外的本机文件夹：容器将能够读取并修改这些文件。',
       avisoCapAdd: '该文件添加了系统权限（cap_add）：容器将对您的电脑拥有额外权限。',

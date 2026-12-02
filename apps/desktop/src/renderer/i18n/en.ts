@@ -2321,6 +2321,11 @@ export const en: Textos = {
     },
   },
   instalar: {
+    catalogoFijo: 'Offline: list bundled with WolfCore Dev; newer versions may be missing.',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? 'Offline: list saved less than 1 h ago; newer versions may be missing.'
+        : `Offline: list saved ${h} h ago; newer versions may be missing.`,
     titulo: 'Install',
     descripcion:
       'Download official versions. Each file is verified against its SHA-256 hash before use.',
@@ -4959,7 +4964,7 @@ export const en: Textos = {
       modelo: 'Model',
       idioma: 'Audio language',
       automatico: 'Detect automatically',
-      sinMotor: 'Install the program and at least one model, below, to be able to transcribe.',
+      sinMotor: 'To transcribe, first install the program and at least one model.',
       transcribir: 'Transcribe',
       transcribiendo: 'Transcribing…',
       resultado: 'Transcribed text (you can correct it)',
@@ -4974,7 +4979,7 @@ export const en: Textos = {
       motorTitulo: 'whisper.cpp program',
       motorBloqueado:
         'This program has no official checksum that can be verified, so it is not installed.',
-      modelosTitulo: 'Models (optional)',
+      modelosTitulo: 'Models: install at least one',
       modelosAyuda:
         'The tiny model is the fastest and makes the most mistakes; the small one is more accurate but larger and slower. Each model is downloaded only if you ask.',
       primeroPrograma: 'Install the whisper.cpp program first to use the models.',
@@ -5006,7 +5011,7 @@ export const en: Textos = {
       duracion: 'Audio of {segundos} s',
       noSuena: 'The audio could not be played in this window.',
       motorTitulo: 'Voice program (sherpa-onnx)',
-      vocesTitulo: 'Voices (optional)',
+      vocesTitulo: 'Voices: install at least one',
       vocesAyuda:
         'Kokoro sounds more natural; Piper voices are lighter. Each voice is downloaded only if you ask for it.',
       calidad: 'Quality: {q}',
@@ -7798,6 +7803,7 @@ export const en: Textos = {
     sinTraza: 'No trace.',
   },
   contenedores: {
+    errorDetectar: 'Could not check for Docker or Podman',
     compose: {
       avisoMontajeFuera:
         'The file mounts a folder of your computer that is outside the project folder: the container will be able to read and change those files.',

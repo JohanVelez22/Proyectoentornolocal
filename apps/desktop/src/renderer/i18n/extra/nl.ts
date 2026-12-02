@@ -841,6 +841,11 @@ export const nlExtra: TextosParciales = {
     },
   },
   instalar: {
+    catalogoFijo: 'Offline: lijst die bij WolfCore Dev hoort; nieuwere versies kunnen ontbreken.',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? 'Offline: lijst van minder dan 1 u geleden; nieuwere versies kunnen ontbreken.'
+        : `Offline: lijst van ${h} u geleden; nieuwere versies kunnen ontbreken.`,
     ngrokCuenta: {
       titulo: 'Uw ngrok-account koppelen',
       intro: 'ngrok heeft het authtoken van uw account nodig om tunnels te openen.',
@@ -1703,8 +1708,7 @@ export const nlExtra: TextosParciales = {
       modelo: 'Model',
       idioma: 'Taal van de audio',
       automatico: 'Automatisch detecteren',
-      sinMotor:
-        'Installeer hieronder het programma en minstens één model om te kunnen transcriberen.',
+      sinMotor: 'Installeer eerst het programma en minstens één model om te transcriberen.',
       transcribir: 'Transcriberen',
       transcribiendo: 'Transcriberen…',
       resultado: 'Getranscribeerde tekst (u kunt hem corrigeren)',
@@ -1719,7 +1723,7 @@ export const nlExtra: TextosParciales = {
       motorTitulo: 'whisper.cpp-programma',
       motorBloqueado:
         'Dit programma heeft geen verifieerbare officiële controlesom en wordt daarom niet geïnstalleerd.',
-      modelosTitulo: 'Modellen (optioneel)',
+      modelosTitulo: 'Modellen: installeer er minstens één',
       modelosAyuda:
         'Het minimale model is het snelst en maakt de meeste fouten; het kleine is nauwkeuriger, maar groter en langzamer. Elk model wordt alleen op uw verzoek gedownload.',
       primeroPrograma: 'Installeer eerst het programma whisper.cpp om de modellen te gebruiken.',
@@ -1751,7 +1755,7 @@ export const nlExtra: TextosParciales = {
       duracion: 'Audio van {segundos} s',
       noSuena: 'De audio kon in dit venster niet worden afgespeeld.',
       motorTitulo: 'Stemprogramma (sherpa-onnx)',
-      vocesTitulo: 'Stemmen (optioneel)',
+      vocesTitulo: 'Stemmen: installeer er minstens één',
       vocesAyuda:
         'Kokoro klinkt natuurlijker; Piper-stemmen zijn lichter. Elke stem wordt alleen gedownload als u daarom vraagt.',
       calidad: 'Kwaliteit: {q}',
@@ -5713,6 +5717,7 @@ export const nlExtra: TextosParciales = {
     errorLeer: 'De AI-gebruiksgeschiedenis kon niet worden gelezen',
   },
   contenedores: {
+    errorDetectar: 'Kon niet controleren of Docker of Podman aanwezig is',
     compose: {
       avisoMontajeFuera:
         'Het bestand koppelt een map van uw computer die buiten de projectmap ligt: de container kan die bestanden lezen en wijzigen.',

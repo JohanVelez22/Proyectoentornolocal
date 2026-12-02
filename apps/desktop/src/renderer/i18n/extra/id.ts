@@ -795,6 +795,11 @@ export const idExtra: TextosParciales = {
     },
   },
   instalar: {
+    catalogoFijo: 'Luring: daftar bawaan WolfCore Dev; versi baru mungkin belum ada.',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? 'Luring: daftar disimpan kurang dari 1 jam lalu; versi baru mungkin belum ada.'
+        : `Luring: daftar disimpan ${h} jam lalu; versi baru mungkin belum ada.`,
     ngrokCuenta: {
       titulo: 'Hubungkan akun ngrok Anda',
       intro: 'ngrok memerlukan authtoken akun Anda untuk membuka tunnel.',
@@ -1629,7 +1634,7 @@ export const idExtra: TextosParciales = {
       modelo: 'Model',
       idioma: 'Bahasa audio',
       automatico: 'Deteksi otomatis',
-      sinMotor: 'Pasang program dan setidaknya satu model di bawah untuk dapat mentranskripsikan.',
+      sinMotor: 'Untuk mentranskripsi, pasang dulu programnya dan minimal satu model.',
       transcribir: 'Transkripsikan',
       transcribiendo: 'Mentranskripsikan…',
       resultado: 'Teks hasil transkripsi (dapat Anda koreksi)',
@@ -1644,7 +1649,7 @@ export const idExtra: TextosParciales = {
       motorTitulo: 'Program whisper.cpp',
       motorBloqueado:
         'Program ini tidak memiliki checksum resmi yang dapat diverifikasi, jadi tidak dipasang.',
-      modelosTitulo: 'Model (opsional)',
+      modelosTitulo: 'Model: pasang minimal satu',
       modelosAyuda:
         'Model minimum paling cepat dan paling sering salah; model small lebih akurat tetapi lebih besar dan lebih lambat. Setiap model hanya diunduh jika Anda memintanya.',
       primeroPrograma: 'Pasang program whisper.cpp terlebih dahulu untuk memakai modelnya.',
@@ -1676,7 +1681,7 @@ export const idExtra: TextosParciales = {
       duracion: 'Audio {segundos} dtk',
       noSuena: 'Audio tidak dapat diputar di jendela ini.',
       motorTitulo: 'Program suara (sherpa-onnx)',
-      vocesTitulo: 'Suara (opsional)',
+      vocesTitulo: 'Suara: pasang minimal satu',
       vocesAyuda:
         'Kokoro terdengar lebih alami; suara Piper lebih ringan. Setiap suara hanya diunduh jika Anda memintanya.',
       calidad: 'Kualitas: {q}',
@@ -5562,6 +5567,7 @@ export const idExtra: TextosParciales = {
     errorLeer: 'Riwayat penggunaan AI tidak dapat dibaca',
   },
   contenedores: {
+    errorDetectar: 'Tidak dapat memeriksa Docker atau Podman',
     compose: {
       avisoMontajeFuera:
         'Berkas ini memasang folder komputer Anda yang berada di luar folder proyek: kontainer dapat membaca dan mengubah berkas tersebut.',

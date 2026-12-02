@@ -817,6 +817,12 @@ export const jaExtra: TextosParciales = {
     },
   },
   instalar: {
+    catalogoFijo:
+      'オフライン: WolfCore Dev に同梱の一覧です。新しいバージョンが含まれていない場合があります。',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? 'オフライン: 1 時間以内に保存した一覧です。新しいバージョンが含まれていない場合があります。'
+        : `オフライン: ${h} 時間前に保存した一覧です。新しいバージョンが含まれていない場合があります。`,
     ngrokCuenta: {
       titulo: 'ngrok アカウントを接続する',
       intro: 'トンネルを開くには、ngrok にアカウントの authtoken が必要です。',
@@ -1655,8 +1661,7 @@ export const jaExtra: TextosParciales = {
       modelo: 'モデル',
       idioma: '音声の言語',
       automatico: '自動検出',
-      sinMotor:
-        '文字起こしするには、下でプログラムとモデルを少なくとも1つインストールしてください。',
+      sinMotor: '文字起こしするには、まずプログラムとモデルを 1 つ以上インストールしてください。',
       transcribir: '文字起こし',
       transcribiendo: '文字起こし中…',
       resultado: '文字起こしの結果（修正できます）',
@@ -1671,7 +1676,7 @@ export const jaExtra: TextosParciales = {
       motorTitulo: 'whisper.cpp プログラム',
       motorBloqueado:
         'このプログラムには検証できる公式ハッシュがないため、インストールされません。',
-      modelosTitulo: 'モデル（任意）',
+      modelosTitulo: 'モデル（1 つ以上インストール）',
       modelosAyuda:
         '最小モデルは最も速い反面、誤りが最も多くなります。small モデルはより正確ですが、サイズが大きく遅くなります。各モデルはご依頼のときだけダウンロードされます。',
       primeroPrograma: 'モデルを使うには、先に whisper.cpp プログラムをインストールしてください。',
@@ -1703,7 +1708,7 @@ export const jaExtra: TextosParciales = {
       duracion: '音声の長さ {segundos} 秒',
       noSuena: 'このウィンドウでは音声を再生できませんでした。',
       motorTitulo: '音声プログラム（sherpa-onnx）',
-      vocesTitulo: '音声（任意）',
+      vocesTitulo: '音声（1 つ以上インストール）',
       vocesAyuda:
         'Kokoro はより自然に聞こえ、Piper の音声は軽量です。各音声は必要なときだけダウンロードされます。',
       calidad: '品質：{q}',
@@ -5592,6 +5597,7 @@ export const jaExtra: TextosParciales = {
     errorLeer: 'AI の使用履歴を読み込めませんでした',
   },
   contenedores: {
+    errorDetectar: 'Docker または Podman の有無を確認できませんでした',
     compose: {
       avisoMontajeFuera:
         'このファイルは、プロジェクトフォルダーの外にあるパソコンのフォルダーをマウントします。コンテナーはそれらのファイルを読み取り、変更できます。',
