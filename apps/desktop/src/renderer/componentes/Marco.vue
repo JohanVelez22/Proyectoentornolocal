@@ -710,14 +710,15 @@ onBeforeUnmount(() => {
   display: grid;
   flex: none;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  /* Mismo alto que el buscador (30 px): la fila queda simétrica. */
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
   color: inherit;
-  opacity: 0.6;
+  opacity: 0.72;
   cursor: pointer;
 }
 .buscador-plegar:hover,

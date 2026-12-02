@@ -34,7 +34,6 @@ const alDia = computed(
       <p class="ayuda-tarjeta">{{ a.descripcion }}</p>
       <template v-if="sinClave">
         <NAlert type="warning" :bordered="false" class="aviso">{{ a.sinClave }}</NAlert>
-        <NButton @click="act.abrirPagina()">{{ a.abrirPagina }}</NButton>
       </template>
       <template v-else>
         <div class="fila-opcion">
@@ -63,8 +62,10 @@ const alDia = computed(
           }}</NButton>
         </div>
       </template>
-      <div class="fila-opcion">
-        <NButton quaternary :disabled="act.ocupado !== null" @click="act.reportarProblema()">{{
+      <!-- Los dos accesos como botones iguales, juntos y alineados a la izquierda. -->
+      <div class="acciones-pie">
+        <NButton v-if="sinClave" secondary @click="act.abrirPagina()">{{ a.abrirPagina }}</NButton>
+        <NButton secondary :disabled="act.ocupado !== null" @click="act.reportarProblema()">{{
           a.reportar
         }}</NButton>
       </div>
@@ -82,5 +83,11 @@ const alDia = computed(
 }
 .aviso {
   margin: var(--wc-esp-2) 0;
+}
+.acciones-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-3);
 }
 </style>

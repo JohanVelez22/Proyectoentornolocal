@@ -682,24 +682,27 @@ async function aplicarPath(activar: boolean): Promise<void> {
                     :estado="enPath ? 'encendido' : 'apagado'"
                     :etiqueta="enPath ? tt.pathActivo : tt.pathInactivo"
                   />
-                  <NButton
-                    size="small"
-                    :type="enPath ? 'default' : 'primary'"
-                    :secondary="!!enPath"
-                    :disabled="enPath === null"
-                    :loading="ocupado('path')"
-                    @click="cambiarPath"
-                  >
-                    {{ enPath ? tt.pathQuitar : tt.pathAgregar }}
-                  </NButton>
-                  <NButton
-                    size="small"
-                    secondary
-                    data-testid="path-variables"
-                    @click="abrirVariables"
-                  >
-                    {{ tt.pathAbrirVariables }}
-                  </NButton>
+                  <!-- Los dos botones juntos a la derecha (antes uno quedaba suelto en el centro). -->
+                  <div class="botones">
+                    <NButton
+                      size="small"
+                      :type="enPath ? 'default' : 'primary'"
+                      :secondary="!!enPath"
+                      :disabled="enPath === null"
+                      :loading="ocupado('path')"
+                      @click="cambiarPath"
+                    >
+                      {{ enPath ? tt.pathQuitar : tt.pathAgregar }}
+                    </NButton>
+                    <NButton
+                      size="small"
+                      secondary
+                      data-testid="path-variables"
+                      @click="abrirVariables"
+                    >
+                      {{ tt.pathAbrirVariables }}
+                    </NButton>
+                  </div>
                 </div>
                 <small class="ayuda">{{ tt.pathAyuda }}</small>
               </div>

@@ -1041,4 +1041,22 @@ function abrirCarpeta(): void {
   padding: var(--wc-esp-2) var(--wc-esp-4) var(--wc-esp-2) var(--wc-esp-8);
   border-top: 1px solid rgba(128, 128, 128, 0.14);
 }
+/*
+ * Filas del detalle (Preparación, Procesos, Tareas, Pruebas, PHP, Servidor web, Nginx,
+ * Subdominios, Arranque, Sandbox): la etiqueta con el mismo tamaño y peso y en una columna de
+ * ancho fijo, así los estados y los «Configurar» quedan alineados unos bajo otros.
+ */
+.pie .receta-titulo,
+.pie :deep(.procesos > .cabecera > .titulo),
+.pie :deep(.cabeza > .etiqueta) {
+  flex: none;
+  min-width: 8.5rem;
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.85;
+}
+.pie :deep(.cabeza) {
+  column-gap: var(--wc-esp-3);
+}
 </style>

@@ -91,6 +91,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       <NTag
         size="small"
         :bordered="false"
+        class="etiqueta-mcp"
         :type="a.mcpRegistrado ? 'info' : 'default'"
         :title="a.mcpSoportado ? undefined : t.mcpNoSoportado"
       >
@@ -238,8 +239,26 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
 }
 .mcp {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--wc-esp-2);
+  min-width: 0;
+}
+/* Un estado largo («MCP registrado, pero el programa no está instalado…») se parte en líneas
+   dentro de la tarjeta en vez de salirse por el borde; la ruta baja a la línea siguiente. */
+.etiqueta-mcp {
+  max-width: 100%;
+  height: auto;
+  min-height: 22px;
+  white-space: normal;
+  line-height: var(--wc-interlineado-compacto);
+}
+.mcp :deep(.etiqueta-mcp .n-tag__content) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mcp .ruta {
+  flex: 1 1 140px;
   min-width: 0;
 }
 .acciones {

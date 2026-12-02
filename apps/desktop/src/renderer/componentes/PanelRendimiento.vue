@@ -141,6 +141,8 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
       <NCard size="small" class="metrica">
         <div class="metrica-cabeza">
           <span class="etiqueta">{{ t.red }}</span>
+          <!-- Sin cifra grande: reserva su alto para que «Red» quede a la altura de las demás. -->
+          <strong class="valor" aria-hidden="true">&nbsp;</strong>
         </div>
         <GraficaLinea
           :series="[

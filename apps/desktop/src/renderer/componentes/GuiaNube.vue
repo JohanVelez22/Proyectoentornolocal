@@ -149,7 +149,8 @@ async function anadir(): Promise<void> {
             >{{ t.anadir }}</NButton
           >
           <span v-else-if="yaAnadido" class="herr-tenue">{{ t.anadido }}</span>
-          <NButton size="small" quaternary :disabled="comprobando" @click="comprobar">{{
+          <!-- Con fondo, como «Usar esta plantilla»: se ve que es un botón. -->
+          <NButton size="small" secondary :disabled="comprobando" @click="comprobar">{{
             t.comprobar
           }}</NButton>
           <a :href="DOC_OMNIROUTE" @click.prevent="abrirDocumentacion">{{ t.documentacion }}</a>
