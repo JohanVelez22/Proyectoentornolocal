@@ -235,7 +235,23 @@ function irAVersiones(): void {
         :texto="t.sinContenido.texto"
       />
       <template v-else>
-        <p class="herr-ok resumen" data-testid="disco-resumen">
+        <!-- Qué se analizó: la ruta y el espacio de la unidad en la MISMA fila (no uno encima del otro). -->
+        <div class="raiz-fila" data-testid="disco-raiz">
+          <strong class="raiz"><TextoLargo :texto="analisis.raiz" mono :copiable="false" /></strong>
+          <span
+            v-if="
+              analisis.unidad && analisis.unidad.libre !== null && analisis.unidad.total !== null
+            "
+            class="raiz-espacio"
+            >{{
+              t.espacioUnidad(
+                formatoBytes(analisis.unidad.libre),
+                formatoBytes(analisis.unidad.total),
+              )
+            }}</span
+          >
+        </div>
+        <p class="resumen" data-testid="disco-resumen">
           {{
             t.resumen(
               formatoBytes(analisis.total),
@@ -246,18 +262,6 @@ function irAVersiones(): void {
           <span class="herr-tenue">{{
             t.duracion(formatearNumero(analisis.duracionMs / 1000, { maximumFractionDigits: 1 }))
           }}</span>
-        </p>
-        <TextoLargo :texto="analisis.raiz" mono :copiable="false" />
-        <p
-          v-if="analisis.unidad && analisis.unidad.libre !== null && analisis.unidad.total !== null"
-          class="herr-tenue"
-        >
-          {{
-            t.espacioUnidad(
-              formatoBytes(analisis.unidad.libre),
-              formatoBytes(analisis.unidad.total),
-            )
-          }}
         </p>
         <NAlert
           v-for="(a, i) in avisos"
@@ -531,8 +535,25 @@ function irAVersiones(): void {
   gap: 6px;
   min-width: 0;
 }
+.raiz-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
+  min-width: 0;
+}
+.raiz {
+  min-width: 0;
+  font-size: var(--wc-texto-md);
+}
+.raiz-espacio {
+  padding-left: var(--wc-esp-3);
+  border-left: 1px solid rgba(128, 128, 128, 0.35);
+  font-size: var(--wc-texto-sm);
+}
 .resumen {
-  font-size: 14px;
+  margin: 0;
+  font-size: var(--wc-texto-sm);
 }
 .enlaces ul {
   margin: 6px 0 0;

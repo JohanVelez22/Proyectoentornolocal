@@ -176,7 +176,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
 
     <nav class="migas" :aria-label="t.mapa.camino">
       <NButton
-        size="tiny"
+        size="small"
         secondary
         :disabled="camino.length < 2"
         :aria-label="t.mapa.subir"
@@ -202,7 +202,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
       </template>
       <span class="peso-actual">{{ formatoBytes(actual.tamano) }}</span>
       <NButton
-        size="tiny"
+        size="small"
         secondary
         :aria-label="t.abrir"
         :title="t.abrir"
@@ -247,14 +247,23 @@ const hayAlgo = computed(() => bloques.value.length > 0);
     </div>
 
     <div v-else class="vista-barras" data-testid="mapa-barras">
-      <figure class="dona" aria-hidden="true">
-        <svg :viewBox="`0 0 ${LADO_DONA} ${LADO_DONA}`" class="dona-svg">
-          <path v-for="p in porciones" :key="p.id" :d="p.d" :style="{ fill: p.color }" />
-          <text :x="CD" :y="CD + 5" text-anchor="middle" class="dona-total">
-            {{ formatoBytes(actual.tamano) }}
-          </text>
-        </svg>
-      </figure>
+      <!-- La leyenda de tipos va bajo la dona, junto a las barras, no suelta al pie. -->
+      <div class="dona-columna">
+        <figure class="dona" aria-hidden="true">
+          <svg :viewBox="`0 0 ${LADO_DONA} ${LADO_DONA}`" class="dona-svg">
+            <path v-for="p in porciones" :key="p.id" :d="p.d" :style="{ fill: p.color }" />
+            <text :x="CD" :y="CD + 5" text-anchor="middle" class="dona-total">
+              {{ formatoBytes(actual.tamano) }}
+            </text>
+          </svg>
+        </figure>
+        <div v-if="leyenda.length" class="leyenda" :aria-label="t.mapa.tipos" role="group">
+          <span v-for="c in leyenda" :key="c" class="leyenda-item">
+            <i class="punto" :style="{ background: COLOR_CATEGORIA[c] }" aria-hidden="true" />
+            {{ textos.herramientas.infoArchivo.tipos[c] }}
+          </span>
+        </div>
+      </div>
       <ul class="barras" :aria-label="t.vistas.barras">
         <li v-for="(n, i) in barras" :key="n.id" class="barra-fila">
           <button
@@ -323,7 +332,12 @@ const hayAlgo = computed(() => bloques.value.length > 0);
       >
     </p>
 
-    <div v-if="leyenda.length" class="leyenda" :aria-label="t.mapa.tipos" role="group">
+    <div
+      v-if="leyenda.length && modo === 'mapa'"
+      class="leyenda"
+      :aria-label="t.mapa.tipos"
+      role="group"
+    >
       <span v-for="c in leyenda" :key="c" class="leyenda-item">
         <i class="punto" :style="{ background: COLOR_CATEGORIA[c] }" aria-hidden="true" />
         {{ textos.herramientas.infoArchivo.tipos[c] }}
@@ -347,10 +361,11 @@ const hayAlgo = computed(() => bloques.value.length > 0);
 }
 .miga {
   max-width: 280px;
+  min-height: 28px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 2px 4px;
+  padding: 0 4px;
   border: 0;
   border-radius: 4px;
   background: transparent;
@@ -437,9 +452,14 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   .vista-barras {
     grid-template-columns: minmax(0, 1fr);
   }
-  .dona {
-    justify-self: center;
+  .dona-columna {
+    align-items: center;
   }
+}
+.dona-columna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
 }
 .dona {
   margin: 0;
@@ -534,6 +554,10 @@ const hayAlgo = computed(() => bloques.value.length > 0);
 .barra-resto {
   padding: 8px 12px;
   font-size: 12px;
+}
+/* Sin nada señalado no ocupa alto (antes dejaba un hueco entre las barras y lo de abajo). */
+.seleccion:empty {
+  min-height: 0;
 }
 .seleccion {
   display: flex;
