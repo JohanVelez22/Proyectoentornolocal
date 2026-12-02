@@ -25,8 +25,9 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=6144
       # Plazo propio del paso: si las pruebas se cuelgan (en macOS el trabajo se cancelaba a los
       # 15 min sin guardar el registro), el paso falla y el registro queda para ver dónde.
+      # 20 min: en Windows la suite ya roza los 11-12 min en un ejecutor normal.
       - run: npm test
-        timeout-minutes: 12
+        timeout-minutes: 20
 
   # Empaquetado (electron-builder --dir: sin instalador ni firma) en los tres sistemas y prueba de humo
   # sobre la app empaquetada y sobre out/. La prueba solo corre en Windows: el núcleo aún no tiene
