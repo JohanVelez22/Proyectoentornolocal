@@ -9076,6 +9076,37 @@ export const es = {
     tema: 'Cambiar tema',
     idioma: 'Cambiar idioma',
   },
+  temasUi: {
+    modo: 'Cómo se elige el tema',
+    modoFijo: 'Elegir un tema',
+    modoSistema: 'Seguir al sistema',
+    modoSistemaAyuda:
+      'El tema cambia con el modo claro u oscuro de su sistema. Pulse un tema claro para el modo claro y uno oscuro para el modo oscuro.',
+    paraClaro: 'Modo claro',
+    paraOscuro: 'Modo oscuro',
+    buscar: 'Buscar un tema',
+    sinResultados: 'Ningún tema coincide con la búsqueda.',
+    grupos: { claro: 'Claros', oscuro: 'Oscuros', degradado: 'Con degradado' },
+    grupoDegradadoAyuda:
+      'Un degradado suave en el fondo y tarjetas sólidas encima, para que el texto se lea nítido.',
+    nombres: {
+      claro: 'WolfCore claro',
+      oscuro: 'WolfCore oscuro',
+      aurora: 'Aurora',
+      atardecer: 'Atardecer',
+      oceano: 'Océano',
+      bosque: 'Bosque',
+      lavanda: 'Lavanda',
+      medianoche: 'Medianoche',
+    },
+    elegir: (nombre: string) => `Usar el tema ${nombre}`,
+    activo: 'En uso',
+    origen: (nombre: string, licencia: string) => `Paleta ${nombre} · ${licencia}`,
+    propio: 'Tema de WolfCore',
+    acentoDelTema: 'Del tema',
+    cristalSoloWolfcore: 'Solo está disponible en los temas WolfCore claro y oscuro.',
+    masTemas: 'Más temas…',
+  },
   preferencias: {
     efectoCristal: 'Efecto de cristal',
     efectoCristalAyuda:

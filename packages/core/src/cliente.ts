@@ -18,7 +18,13 @@ export {
   FPS_GRABACION,
   LIMITES_GRABACION,
   IDIOMAS_UI,
+  IDS_TEMAS,
   MAX_BYTES_EDITOR,
+  TEMAS_CLAROS,
+  TEMAS_DEGRADADO,
+  TEMAS_OSCUROS,
+  temaEfectivo,
+  temaEsOscuro,
 } from './constantesUi';
 export {
   MAX_COLECCION_HTTP,

@@ -24,6 +24,78 @@
     "u": "https://simpleicons.org"
   },
   {
+    "n": "Paleta Dracula",
+    "v": "",
+    "l": "MIT",
+    "u": "https://github.com/dracula/dracula-theme"
+  },
+  {
+    "n": "Paleta Nord",
+    "v": "",
+    "l": "MIT",
+    "u": "https://github.com/nordtheme/nord"
+  },
+  {
+    "n": "Paleta Catppuccin",
+    "v": "",
+    "l": "MIT",
+    "u": "https://github.com/catppuccin/palette"
+  },
+  {
+    "n": "Paleta Solarized",
+    "v": "",
+    "l": "MIT",
+    "u": "https://github.com/altercation/solarized"
+  },
+  {
+    "n": "Paleta Gruvbox",
+    "v": "",
+    "l": "MIT",
+    "u": "https://github.com/morhetz/gruvbox"
+  },
+  {
+    "n": "Paleta Tokyo Night",
+    "v": "",
+    "l": "MIT",
+    "u": "https://github.com/enkia/tokyo-night-vscode-theme"
+  },
+  {
+    "n": "Paleta One Dark / One Light",
+    "v": "",
+    "l": "MIT",
+    "u": "https://github.com/atom/atom/tree/master/packages/one-dark-syntax"
+  },
+  {
+    "n": "Paleta Rosé Pine",
+    "v": "",
+    "l": "MIT",
+    "u": "https://github.com/rose-pine/palette"
+  },
+  {
+    "n": "Paleta Primer",
+    "v": "",
+    "l": "MIT",
+    "u": "https://github.com/primer/primitives"
+  },
+  {
+    "n": "Paleta Everforest",
+    "v": "",
+    "l": "MIT",
+    "u": "https://github.com/sainnhe/everforest"
+  },
+  {
+    "n": "Paleta Kanagawa",
+    "v": "",
+    "l": "MIT",
+    "u": "https://github.com/rebelot/kanagawa.nvim"
+  },
+  {
+    "n": "Paleta ayu",
+    "v": "",
+    "l": "MIT",
+    "u": "https://github.com/ayu-theme/ayu-colors"
+  },
+  {
     "n": "@babel/helper-string-parser",
     "v": "8.1.2",
     "l": "MIT",

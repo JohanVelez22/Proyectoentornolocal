@@ -4470,6 +4470,37 @@ export const ukExtra: TextosParciales = {
     protegidas:
       'Ніколи не зачіпаються: дані, резервні копії, проєкти, бази даних і файли .env. Посилання не відстежуються, і нічого поза шляхами з цього списку не чіпається.',
   },
+  temasUi: {
+    modo: 'Як вибирається тема',
+    modoFijo: 'Вибрати тему',
+    modoSistema: 'Як у системі',
+    modoSistemaAyuda:
+      'Тема змінюється разом зі світлим або темним режимом системи. Натисніть світлу тему для світлого режиму і темну — для темного.',
+    paraClaro: 'Світлий режим',
+    paraOscuro: 'Темний режим',
+    buscar: 'Шукати тему',
+    sinResultados: 'Жодна тема не відповідає пошуку.',
+    grupos: { claro: 'Світлі', oscuro: 'Темні', degradado: 'З градієнтом' },
+    grupoDegradadoAyuda:
+      'М’який градієнт на тлі й суцільні картки зверху, щоб текст залишався чітким.',
+    nombres: {
+      claro: 'WolfCore світла',
+      oscuro: 'WolfCore темна',
+      aurora: 'Сяйво',
+      atardecer: 'Захід сонця',
+      oceano: 'Океан',
+      bosque: 'Ліс',
+      lavanda: 'Лаванда',
+      medianoche: 'Північ',
+    },
+    elegir: (nombre: string) => `Використати тему ${nombre}`,
+    activo: 'Використовується',
+    origen: (nombre: string, licencia: string) => `Палітра ${nombre} · ${licencia}`,
+    propio: 'Тема WolfCore',
+    acentoDelTema: 'З теми',
+    cristalSoloWolfcore: 'Доступно лише в темах WolfCore світла й темна.',
+    masTemas: 'Більше тем…',
+  },
   preferencias: {
     efectoCristal: 'Ефект скла',
     efectoCristalAyuda:

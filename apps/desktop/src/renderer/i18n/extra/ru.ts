@@ -4476,6 +4476,37 @@ export const ruExtra: TextosParciales = {
     protegidas:
       'Никогда не затрагиваются: данные, резервные копии, проекты, базы данных и файлы .env. Ссылки не отслеживаются, и ничего вне путей из этого списка не трогается.',
   },
+  temasUi: {
+    modo: 'Как выбирается тема',
+    modoFijo: 'Выбрать тему',
+    modoSistema: 'Как в системе',
+    modoSistemaAyuda:
+      'Тема меняется вместе со светлым или тёмным режимом системы. Нажмите светлую тему для светлого режима и тёмную — для тёмного.',
+    paraClaro: 'Светлый режим',
+    paraOscuro: 'Тёмный режим',
+    buscar: 'Найти тему',
+    sinResultados: 'Ни одна тема не подходит под запрос.',
+    grupos: { claro: 'Светлые', oscuro: 'Тёмные', degradado: 'С градиентом' },
+    grupoDegradadoAyuda:
+      'Мягкий градиент на фоне и сплошные карточки поверх, чтобы текст оставался чётким.',
+    nombres: {
+      claro: 'WolfCore светлая',
+      oscuro: 'WolfCore тёмная',
+      aurora: 'Сияние',
+      atardecer: 'Закат',
+      oceano: 'Океан',
+      bosque: 'Лес',
+      lavanda: 'Лаванда',
+      medianoche: 'Полночь',
+    },
+    elegir: (nombre: string) => `Использовать тему ${nombre}`,
+    activo: 'Используется',
+    origen: (nombre: string, licencia: string) => `Палитра ${nombre} · ${licencia}`,
+    propio: 'Тема WolfCore',
+    acentoDelTema: 'Из темы',
+    cristalSoloWolfcore: 'Доступно только в темах WolfCore светлая и тёмная.',
+    masTemas: 'Другие темы…',
+  },
   preferencias: {
     efectoCristal: 'Эффект стекла',
     efectoCristalAyuda:

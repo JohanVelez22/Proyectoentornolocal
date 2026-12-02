@@ -4554,6 +4554,37 @@ export const nlExtra: TextosParciales = {
     protegidas:
       'Nooit aangeraakt: gegevens, back-ups, projecten, databases of .env-bestanden. Koppelingen worden niet gevolgd en er wordt niets buiten de paden in deze lijst aangeraakt.',
   },
+  temasUi: {
+    modo: 'Hoe het thema wordt gekozen',
+    modoFijo: 'Een thema kiezen',
+    modoSistema: 'Systeem volgen',
+    modoSistemaAyuda:
+      'Het thema wisselt mee met de lichte of donkere modus van uw systeem. Klik op een licht thema voor de lichte modus en op een donker thema voor de donkere modus.',
+    paraClaro: 'Lichte modus',
+    paraOscuro: 'Donkere modus',
+    buscar: 'Thema zoeken',
+    sinResultados: 'Geen thema komt overeen met de zoekopdracht.',
+    grupos: { claro: 'Licht', oscuro: 'Donker', degradado: 'Met verloop' },
+    grupoDegradadoAyuda:
+      'Een zacht kleurverloop op de achtergrond met dekkende kaarten erboven, zodat tekst scherp blijft.',
+    nombres: {
+      claro: 'WolfCore licht',
+      oscuro: 'WolfCore donker',
+      aurora: 'Noorderlicht',
+      atardecer: 'Zonsondergang',
+      oceano: 'Oceaan',
+      bosque: 'Bos',
+      lavanda: 'Lavendel',
+      medianoche: 'Middernacht',
+    },
+    elegir: (nombre: string) => `Thema ${nombre} gebruiken`,
+    activo: 'In gebruik',
+    origen: (nombre: string, licencia: string) => `Palet ${nombre} · ${licencia}`,
+    propio: 'WolfCore-thema',
+    acentoDelTema: 'Van het thema',
+    cristalSoloWolfcore: 'Alleen beschikbaar in de thema’s WolfCore licht en donker.',
+    masTemas: 'Meer thema’s…',
+  },
   preferencias: {
     efectoCristal: 'Glaseffect',
     efectoCristalAyuda:

@@ -9020,6 +9020,37 @@ export const en: Textos = {
     tema: 'Change theme',
     idioma: 'Change language',
   },
+  temasUi: {
+    modo: 'How the theme is chosen',
+    modoFijo: 'Pick a theme',
+    modoSistema: 'Follow the system',
+    modoSistemaAyuda:
+      'The theme changes with your system’s light or dark mode. Click a light theme for light mode and a dark theme for dark mode.',
+    paraClaro: 'Light mode',
+    paraOscuro: 'Dark mode',
+    buscar: 'Search themes',
+    sinResultados: 'No theme matches the search.',
+    grupos: { claro: 'Light', oscuro: 'Dark', degradado: 'Gradient' },
+    grupoDegradadoAyuda:
+      'A soft gradient in the background with solid cards on top, so text stays crisp.',
+    nombres: {
+      claro: 'WolfCore Light',
+      oscuro: 'WolfCore Dark',
+      aurora: 'Aurora',
+      atardecer: 'Sunset',
+      oceano: 'Ocean',
+      bosque: 'Forest',
+      lavanda: 'Lavender',
+      medianoche: 'Midnight',
+    },
+    elegir: (nombre: string) => `Use the ${nombre} theme`,
+    activo: 'In use',
+    origen: (nombre: string, licencia: string) => `${nombre} palette · ${licencia}`,
+    propio: 'WolfCore theme',
+    acentoDelTema: 'From the theme',
+    cristalSoloWolfcore: 'Only available in the WolfCore Light and Dark themes.',
+    masTemas: 'More themes…',
+  },
   preferencias: {
     efectoCristal: 'Glass effect',
     efectoCristalAyuda:

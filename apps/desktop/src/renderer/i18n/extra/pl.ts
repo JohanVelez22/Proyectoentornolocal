@@ -4514,6 +4514,36 @@ export const plExtra: TextosParciales = {
     protegidas:
       'Nigdy nie są ruszane: dane, kopie zapasowe, projekty, bazy danych ani pliki .env. Dowiązania nie są śledzone i nic poza ścieżkami z tej listy nie jest ruszane.',
   },
+  temasUi: {
+    modo: 'Sposób wyboru motywu',
+    modoFijo: 'Wybierz motyw',
+    modoSistema: 'Zgodnie z systemem',
+    modoSistemaAyuda:
+      'Motyw zmienia się razem z jasnym lub ciemnym trybem systemu. Kliknij jasny motyw dla trybu jasnego i ciemny dla trybu ciemnego.',
+    paraClaro: 'Tryb jasny',
+    paraOscuro: 'Tryb ciemny',
+    buscar: 'Szukaj motywu',
+    sinResultados: 'Żaden motyw nie pasuje do wyszukiwania.',
+    grupos: { claro: 'Jasne', oscuro: 'Ciemne', degradado: 'Z gradientem' },
+    grupoDegradadoAyuda: 'Łagodny gradient w tle i pełne karty na wierzchu, aby tekst był wyraźny.',
+    nombres: {
+      claro: 'WolfCore jasny',
+      oscuro: 'WolfCore ciemny',
+      aurora: 'Zorza',
+      atardecer: 'Zachód słońca',
+      oceano: 'Ocean',
+      bosque: 'Las',
+      lavanda: 'Lawenda',
+      medianoche: 'Północ',
+    },
+    elegir: (nombre: string) => `Użyj motywu ${nombre}`,
+    activo: 'W użyciu',
+    origen: (nombre: string, licencia: string) => `Paleta ${nombre} · ${licencia}`,
+    propio: 'Motyw WolfCore',
+    acentoDelTema: 'Z motywu',
+    cristalSoloWolfcore: 'Dostępne tylko w motywach WolfCore jasny i ciemny.',
+    masTemas: 'Więcej motywów…',
+  },
   preferencias: {
     efectoCristal: 'Efekt szkła',
     efectoCristalAyuda:

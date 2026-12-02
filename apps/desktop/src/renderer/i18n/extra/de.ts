@@ -4615,6 +4615,37 @@ export const deExtra: TextosParciales = {
     protegidas:
       'Nie angetastet: Daten, Sicherungen, Projekte, Datenbanken oder .env-Dateien. Verknüpfungen werden nicht verfolgt, und nichts außerhalb der Pfade dieser Liste wird berührt.',
   },
+  temasUi: {
+    modo: 'Wie das Design gewählt wird',
+    modoFijo: 'Design wählen',
+    modoSistema: 'System folgen',
+    modoSistemaAyuda:
+      'Das Design wechselt mit dem hellen oder dunklen Modus Ihres Systems. Klicken Sie ein helles Design für den hellen Modus und ein dunkles für den dunklen Modus an.',
+    paraClaro: 'Heller Modus',
+    paraOscuro: 'Dunkler Modus',
+    buscar: 'Design suchen',
+    sinResultados: 'Kein Design passt zur Suche.',
+    grupos: { claro: 'Hell', oscuro: 'Dunkel', degradado: 'Mit Farbverlauf' },
+    grupoDegradadoAyuda:
+      'Ein sanfter Farbverlauf im Hintergrund und deckende Karten darüber, damit der Text scharf bleibt.',
+    nombres: {
+      claro: 'WolfCore Hell',
+      oscuro: 'WolfCore Dunkel',
+      aurora: 'Polarlicht',
+      atardecer: 'Sonnenuntergang',
+      oceano: 'Ozean',
+      bosque: 'Wald',
+      lavanda: 'Lavendel',
+      medianoche: 'Mitternacht',
+    },
+    elegir: (nombre: string) => `Design ${nombre} verwenden`,
+    activo: 'Aktiv',
+    origen: (nombre: string, licencia: string) => `Palette ${nombre} · ${licencia}`,
+    propio: 'WolfCore-Design',
+    acentoDelTema: 'Vom Design',
+    cristalSoloWolfcore: 'Nur in den Designs WolfCore Hell und Dunkel verfügbar.',
+    masTemas: 'Weitere Designs…',
+  },
   preferencias: {
     efectoCristal: 'Glaseffekt',
     efectoCristalAyuda:

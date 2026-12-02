@@ -4228,6 +4228,36 @@ export const hiExtra: TextosParciales = {
     protegidas:
       'इन्हें कभी नहीं छुआ जाता: डेटा, बैकअप, प्रोजेक्ट्स, डेटाबेस या .env फ़ाइलें। लिंक का अनुसरण नहीं किया जाता और इस सूची के पथों के बाहर कुछ नहीं छुआ जाता।',
   },
+  temasUi: {
+    modo: 'थीम कैसे चुनी जाती है',
+    modoFijo: 'एक थीम चुनें',
+    modoSistema: 'सिस्टम के अनुसार',
+    modoSistemaAyuda:
+      'थीम आपके सिस्टम के लाइट या डार्क मोड के साथ बदलती है। लाइट मोड के लिए एक हल्की थीम और डार्क मोड के लिए एक गहरी थीम पर क्लिक करें।',
+    paraClaro: 'लाइट मोड',
+    paraOscuro: 'डार्क मोड',
+    buscar: 'थीम खोजें',
+    sinResultados: 'खोज से कोई थीम मेल नहीं खाती।',
+    grupos: { claro: 'हल्की', oscuro: 'गहरी', degradado: 'ग्रेडिएंट वाली' },
+    grupoDegradadoAyuda: 'पृष्ठभूमि में हल्का ग्रेडिएंट और ऊपर ठोस कार्ड, ताकि टेक्स्ट साफ़ दिखे।',
+    nombres: {
+      claro: 'WolfCore हल्की',
+      oscuro: 'WolfCore गहरी',
+      aurora: 'अरोरा',
+      atardecer: 'सूर्यास्त',
+      oceano: 'महासागर',
+      bosque: 'वन',
+      lavanda: 'लैवेंडर',
+      medianoche: 'मध्यरात्रि',
+    },
+    elegir: (nombre: string) => `${nombre} थीम का उपयोग करें`,
+    activo: 'उपयोग में',
+    origen: (nombre: string, licencia: string) => `${nombre} पैलेट · ${licencia}`,
+    propio: 'WolfCore थीम',
+    acentoDelTema: 'थीम से',
+    cristalSoloWolfcore: 'केवल WolfCore हल्की और गहरी थीम में उपलब्ध।',
+    masTemas: 'और थीम…',
+  },
   preferencias: {
     efectoCristal: 'काँच प्रभाव',
     efectoCristalAyuda:

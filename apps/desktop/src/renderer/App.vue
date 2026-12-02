@@ -55,12 +55,15 @@ import {
 import { computed, ref, watchEffect } from 'vue';
 import Marco from './componentes/Marco.vue';
 import { idioma, textos } from './i18n';
-import { esOscuro, usePreferencias } from './stores/preferencias';
-import { cristalEfectivo, mezclar, primarioDe, temaDe, textoSobre } from './tema';
+import { usePreferencias } from './stores/preferencias';
+import { admiteCristal, cristalEfectivo, mezclar, resolverTema, temaDe, variablesDe } from './tema';
 
 const preferencias = usePreferencias();
 const osTheme = useOsTheme();
-const oscuro = computed(() => esOscuro(preferencias.tema, osTheme.value === 'dark'));
+/** Tema que se pinta: el elegido o, con «Seguir al sistema», el del modo actual del sistema. */
+const temaId = computed(() => preferencias.temaActivo(osTheme.value === 'dark'));
+const resuelto = computed(() => resolverTema(temaId.value, preferencias.acento));
+const oscuro = computed(() => resuelto.value.oscuro);
 /** El equipo sabe difuminar el fondo y no pide menos transparencia (se vigila en vivo). */
 const soportaDifuminado =
   typeof CSS !== 'undefined' && CSS.supports('backdrop-filter', 'blur(1px)');
@@ -68,10 +71,12 @@ const consultaTransparencia =
   typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-transparency: reduce)') : null;
 const reducirTransparencia = ref(consultaTransparencia?.matches === true);
 consultaTransparencia?.addEventListener('change', (e) => (reducirTransparencia.value = e.matches));
-const cristal = computed(() =>
-  cristalEfectivo(preferencias.efectoCristal, soportaDifuminado, reducirTransparencia.value),
+const cristal = computed(
+  () =>
+    admiteCristal(temaId.value) &&
+    cristalEfectivo(preferencias.efectoCristal, soportaDifuminado, reducirTransparencia.value),
 );
-const ajustesTema = computed(() => temaDe(oscuro.value, preferencias.acento, cristal.value));
+const ajustesTema = computed(() => temaDe(temaId.value, preferencias.acento, cristal.value));
 const LOCALES_NAIVE = {
   es: [esAR, dateEsAR],
   en: [enUS, dateEnUS],
@@ -112,18 +117,25 @@ const locale = computed(() => {
 });
 const dateLocale = computed(() => LOCALES_NAIVE[idioma.value][1]);
 
-// El acento también llega a los estilos propios (bordes, fondos suaves, el logo).
+// El tema y el acento también llegan a los estilos propios (superficies, textos de estado, bordes,
+// el editor de código y el logo) por variables CSS en <html>: cambiar de tema no recarga nada.
 watchEffect(() => {
-  const p = primarioDe(preferencias.acento, oscuro.value);
+  const r = resuelto.value;
+  const p = r.primario;
   const n = Number.parseInt(p.slice(1), 16);
   const raiz = document.documentElement.style;
+  for (const [k, v] of Object.entries(variablesDe(r))) raiz.setProperty(k, v);
   raiz.setProperty('--acento', p);
   raiz.setProperty('--acento-rgb', `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`);
-  raiz.setProperty('--sobre-acento', textoSobre(p));
+  raiz.setProperty('--sobre-acento', r.sobrePrimario);
   raiz.setProperty('--acento-claro', mezclar(p, 0.15));
   raiz.setProperty('--acento-oscuro', mezclar(p, -0.2));
-  document.documentElement.dataset['tema'] = oscuro.value ? 'oscuro' : 'claro';
-  document.documentElement.dataset['cristal'] = cristal.value ? 'si' : 'no';
+  const d = document.documentElement.dataset;
+  // data-tema es la base (claro/oscuro): los estilos que solo distinguen eso siguen igual.
+  d['tema'] = oscuro.value ? 'oscuro' : 'claro';
+  d['temaId'] = r.id;
+  d['cristal'] = cristal.value ? 'si' : 'no';
+  d['degradado'] = r.degradado ? 'si' : 'no';
 });
 </script>
 

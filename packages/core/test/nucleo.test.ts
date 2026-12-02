@@ -1500,6 +1500,8 @@ describe('Nucleo (Etapa B)', () => {
     const n = await crear();
     expect(await n.preferenciasUi()).toEqual({
       tema: 'sistema',
+      temaSistemaClaro: 'claro',
+      temaSistemaOscuro: 'oscuro',
       idioma: null,
       acento: null,
       asistenteVisto: false,

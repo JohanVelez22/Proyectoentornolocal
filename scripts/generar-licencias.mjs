@@ -17,6 +17,21 @@ import { fileURLToPath } from 'node:url';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DESTINO = path.join(RAIZ, 'apps', 'desktop', 'src', 'renderer', 'assets', 'licencias.json');
+/** Paletas de los temas (nombre y repositorio oficial); todas con licencia MIT. */
+const PALETAS_TEMAS = [
+  ['Dracula', 'https://github.com/dracula/dracula-theme'],
+  ['Nord', 'https://github.com/nordtheme/nord'],
+  ['Catppuccin', 'https://github.com/catppuccin/palette'],
+  ['Solarized', 'https://github.com/altercation/solarized'],
+  ['Gruvbox', 'https://github.com/morhetz/gruvbox'],
+  ['Tokyo Night', 'https://github.com/enkia/tokyo-night-vscode-theme'],
+  ['One Dark / One Light', 'https://github.com/atom/atom/tree/master/packages/one-dark-syntax'],
+  ['Ros\u00e9 Pine', 'https://github.com/rose-pine/palette'],
+  ['Primer', 'https://github.com/primer/primitives'],
+  ['Everforest', 'https://github.com/sainnhe/everforest'],
+  ['Kanagawa', 'https://github.com/rebelot/kanagawa.nvim'],
+  ['ayu', 'https://github.com/ayu-theme/ayu-colors'],
+];
 const RAICES = [path.join(RAIZ, 'apps', 'desktop'), path.join(RAIZ, 'packages', 'core')];
 
 const leer = (ruta) => JSON.parse(readFileSync(ruta, 'utf8'));
@@ -90,6 +105,8 @@ export function generar() {
     { n: 'Chromium', v: '', l: 'BSD-3-Clause', u: 'https://www.chromium.org' },
     { n: 'Node.js', v: '', l: 'MIT', u: 'https://nodejs.org' },
     { n: 'Simple Icons', v: versionSimpleIcons, l: 'CC0-1.0', u: 'https://simpleicons.org' },
+    // Paletas de color de los temas de la interfaz (renderer/temas.ts, ORIGENES): solo colores.
+    ...PALETAS_TEMAS.map(([n, u]) => ({ n: `Paleta ${n}`, v: '', l: 'MIT', u })),
   ];
   const lista = [...propios, ...[...vistos.values()].sort((a, b) => a.n.localeCompare(b.n, 'en'))];
   return `${JSON.stringify(lista, null, 2)}\n`;

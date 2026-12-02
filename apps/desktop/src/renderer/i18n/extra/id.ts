@@ -4427,6 +4427,37 @@ export const idExtra: TextosParciales = {
     protegidas:
       'Tidak pernah disentuh: data, cadangan, proyek, basis data, atau berkas .env. Tautan tidak diikuti dan tidak ada yang di luar jalur dalam daftar ini yang disentuh.',
   },
+  temasUi: {
+    modo: 'Cara memilih tema',
+    modoFijo: 'Pilih tema',
+    modoSistema: 'Ikuti sistem',
+    modoSistemaAyuda:
+      'Tema berganti mengikuti mode terang atau gelap sistem Anda. Klik tema terang untuk mode terang dan tema gelap untuk mode gelap.',
+    paraClaro: 'Mode terang',
+    paraOscuro: 'Mode gelap',
+    buscar: 'Cari tema',
+    sinResultados: 'Tidak ada tema yang cocok dengan pencarian.',
+    grupos: { claro: 'Terang', oscuro: 'Gelap', degradado: 'Dengan gradien' },
+    grupoDegradadoAyuda:
+      'Gradien lembut di latar belakang dan kartu padat di atasnya, agar teks tetap tajam.',
+    nombres: {
+      claro: 'WolfCore Terang',
+      oscuro: 'WolfCore Gelap',
+      aurora: 'Aurora',
+      atardecer: 'Senja',
+      oceano: 'Samudra',
+      bosque: 'Hutan',
+      lavanda: 'Lavender',
+      medianoche: 'Tengah malam',
+    },
+    elegir: (nombre: string) => `Gunakan tema ${nombre}`,
+    activo: 'Digunakan',
+    origen: (nombre: string, licencia: string) => `Palet ${nombre} · ${licencia}`,
+    propio: 'Tema WolfCore',
+    acentoDelTema: 'Dari tema',
+    cristalSoloWolfcore: 'Hanya tersedia di tema WolfCore Terang dan Gelap.',
+    masTemas: 'Tema lainnya…',
+  },
   preferencias: {
     efectoCristal: 'Efek kaca',
     efectoCristalAyuda:

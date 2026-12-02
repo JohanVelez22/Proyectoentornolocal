@@ -4037,6 +4037,36 @@ export const zhExtra: TextosParciales = {
     protegidas:
       '绝不会触及：数据、备份、项目、数据库或 .env 文件。不会跟随链接，也不会触及此列表所列路径之外的任何内容。',
   },
+  temasUi: {
+    modo: '主题的选择方式',
+    modoFijo: '选择一个主题',
+    modoSistema: '跟随系统',
+    modoSistemaAyuda:
+      '主题随系统的浅色或深色模式切换。点击一个浅色主题用于浅色模式，点击一个深色主题用于深色模式。',
+    paraClaro: '浅色模式',
+    paraOscuro: '深色模式',
+    buscar: '搜索主题',
+    sinResultados: '没有与搜索匹配的主题。',
+    grupos: { claro: '浅色', oscuro: '深色', degradado: '渐变' },
+    grupoDegradadoAyuda: '背景是柔和的渐变，上面是不透明的卡片，文字保持清晰。',
+    nombres: {
+      claro: 'WolfCore 浅色',
+      oscuro: 'WolfCore 深色',
+      aurora: '极光',
+      atardecer: '日落',
+      oceano: '海洋',
+      bosque: '森林',
+      lavanda: '薰衣草',
+      medianoche: '午夜',
+    },
+    elegir: (nombre: string) => `使用主题 ${nombre}`,
+    activo: '使用中',
+    origen: (nombre: string, licencia: string) => `${nombre} 配色 · ${licencia}`,
+    propio: 'WolfCore 主题',
+    acentoDelTema: '跟随主题',
+    cristalSoloWolfcore: '仅适用于 WolfCore 浅色和深色主题。',
+    masTemas: '更多主题…',
+  },
   preferencias: {
     efectoCristal: '玻璃效果',
     efectoCristalAyuda:

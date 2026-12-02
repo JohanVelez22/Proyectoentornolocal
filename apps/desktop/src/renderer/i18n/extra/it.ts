@@ -4523,6 +4523,37 @@ export const itExtra: TextosParciales = {
     protegidas:
       'Mai toccati: dati, backup, progetti, database o file .env. I collegamenti non vengono seguiti e non viene toccato nulla al di fuori dei percorsi di questo elenco.',
   },
+  temasUi: {
+    modo: 'Come si sceglie il tema',
+    modoFijo: 'Scegli un tema',
+    modoSistema: 'Segui il sistema',
+    modoSistemaAyuda:
+      'Il tema cambia con la modalità chiara o scura del sistema. Fai clic su un tema chiaro per la modalità chiara e su uno scuro per quella scura.',
+    paraClaro: 'Modalità chiara',
+    paraOscuro: 'Modalità scura',
+    buscar: 'Cerca un tema',
+    sinResultados: 'Nessun tema corrisponde alla ricerca.',
+    grupos: { claro: 'Chiari', oscuro: 'Scuri', degradado: 'Con sfumatura' },
+    grupoDegradadoAyuda:
+      'Una sfumatura delicata sullo sfondo e schede piene sopra, perché il testo resti nitido.',
+    nombres: {
+      claro: 'WolfCore chiaro',
+      oscuro: 'WolfCore scuro',
+      aurora: 'Aurora',
+      atardecer: 'Tramonto',
+      oceano: 'Oceano',
+      bosque: 'Foresta',
+      lavanda: 'Lavanda',
+      medianoche: 'Mezzanotte',
+    },
+    elegir: (nombre: string) => `Usa il tema ${nombre}`,
+    activo: 'In uso',
+    origen: (nombre: string, licencia: string) => `Palette ${nombre} · ${licencia}`,
+    propio: 'Tema WolfCore',
+    acentoDelTema: 'Del tema',
+    cristalSoloWolfcore: 'Disponibile solo nei temi WolfCore chiaro e scuro.',
+    masTemas: 'Altri temi…',
+  },
   preferencias: {
     efectoCristal: 'Effetto vetro',
     efectoCristalAyuda:

@@ -4336,6 +4336,37 @@ export const koExtra: TextosParciales = {
     protegidas:
       '데이터, 백업, 프로젝트, 데이터베이스, .env 파일은 절대 건드리지 않습니다. 링크를 따라가지 않으며, 이 목록의 경로 밖은 건드리지 않습니다.',
   },
+  temasUi: {
+    modo: '테마 선택 방식',
+    modoFijo: '테마 고르기',
+    modoSistema: '시스템 따르기',
+    modoSistemaAyuda:
+      '시스템의 라이트 또는 다크 모드에 따라 테마가 바뀝니다. 라이트 모드에 쓸 밝은 테마와 다크 모드에 쓸 어두운 테마를 각각 클릭하세요.',
+    paraClaro: '라이트 모드',
+    paraOscuro: '다크 모드',
+    buscar: '테마 검색',
+    sinResultados: '검색과 일치하는 테마가 없습니다.',
+    grupos: { claro: '밝은 테마', oscuro: '어두운 테마', degradado: '그라데이션' },
+    grupoDegradadoAyuda:
+      '배경은 부드러운 그라데이션, 그 위는 불투명한 카드라 글자가 선명하게 보입니다.',
+    nombres: {
+      claro: 'WolfCore 라이트',
+      oscuro: 'WolfCore 다크',
+      aurora: '오로라',
+      atardecer: '노을',
+      oceano: '바다',
+      bosque: '숲',
+      lavanda: '라벤더',
+      medianoche: '자정',
+    },
+    elegir: (nombre: string) => `${nombre} 테마 사용`,
+    activo: '사용 중',
+    origen: (nombre: string, licencia: string) => `${nombre} 팔레트 · ${licencia}`,
+    propio: 'WolfCore 테마',
+    acentoDelTema: '테마 색',
+    cristalSoloWolfcore: 'WolfCore 라이트와 다크 테마에서만 쓸 수 있습니다.',
+    masTemas: '테마 더 보기…',
+  },
   preferencias: {
     efectoCristal: '유리 효과',
     efectoCristalAyuda:

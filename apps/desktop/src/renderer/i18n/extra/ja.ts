@@ -4457,6 +4457,37 @@ export const jaExtra: TextosParciales = {
     protegidas:
       'データ、バックアップ、プロジェクト、データベース、.env ファイルには一切触れません。リンクは辿らず、この一覧のパス以外にも触れません。',
   },
+  temasUi: {
+    modo: 'テーマの選び方',
+    modoFijo: 'テーマを選ぶ',
+    modoSistema: 'システムに合わせる',
+    modoSistemaAyuda:
+      'システムのライト／ダークモードに合わせてテーマが切り替わります。ライトモード用にライトのテーマを、ダークモード用にダークのテーマをクリックしてください。',
+    paraClaro: 'ライトモード',
+    paraOscuro: 'ダークモード',
+    buscar: 'テーマを検索',
+    sinResultados: '検索に一致するテーマはありません。',
+    grupos: { claro: 'ライト', oscuro: 'ダーク', degradado: 'グラデーション' },
+    grupoDegradadoAyuda:
+      '背景はやわらかなグラデーション、その上は不透明なカードなので文字はくっきり読めます。',
+    nombres: {
+      claro: 'WolfCore ライト',
+      oscuro: 'WolfCore ダーク',
+      aurora: 'オーロラ',
+      atardecer: '夕焼け',
+      oceano: '海',
+      bosque: '森',
+      lavanda: 'ラベンダー',
+      medianoche: '真夜中',
+    },
+    elegir: (nombre: string) => `テーマ ${nombre} を使う`,
+    activo: '使用中',
+    origen: (nombre: string, licencia: string) => `${nombre} パレット · ${licencia}`,
+    propio: 'WolfCore のテーマ',
+    acentoDelTema: 'テーマの色',
+    cristalSoloWolfcore: 'WolfCore のライトとダークのテーマでのみ使えます。',
+    masTemas: 'その他のテーマ…',
+  },
   preferencias: {
     efectoCristal: 'ガラス効果',
     efectoCristalAyuda:

@@ -1,14 +1,22 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
-import type { CambiosPreferenciasUi, PreferenciasUi } from '@pel/core';
+import {
+  temaEfectivo,
+  temaEsOscuro,
+  type CambiosPreferenciasUi,
+  type IdTema,
+  type IdTemaClaro,
+  type IdTemaOscuro,
+  type PreferenciasUi,
+} from '@pel/core';
 import { api } from '../api';
 import { cambiarIdioma, idioma, type Idioma } from '../i18n';
 
 export type TemaUi = PreferenciasUi['tema'];
 
-/** ¿Se pinta oscuro? 'sistema' sigue al de Windows (`prefers-color-scheme`). */
+/** ¿Se pinta oscuro? 'sistema' sigue al del sistema (`prefers-color-scheme`); un tema, su base. */
 export function esOscuro(tema: TemaUi, sistemaOscuro: boolean): boolean {
-  return tema === 'sistema' ? sistemaOscuro : tema === 'oscuro';
+  return tema === 'sistema' ? sistemaOscuro : temaEsOscuro(tema);
 }
 
 /**
@@ -17,6 +25,9 @@ export function esOscuro(tema: TemaUi, sistemaOscuro: boolean): boolean {
  */
 export const usePreferencias = defineStore('preferencias', () => {
   const tema = ref<TemaUi>('sistema');
+  /** Con «Seguir al sistema», el tema que se pinta en modo claro y en modo oscuro. */
+  const temaSistemaClaro = ref<IdTemaClaro>('claro');
+  const temaSistemaOscuro = ref<IdTemaOscuro>('oscuro');
   const acento = ref<string | null>(null);
   const asistenteVisto = ref(true);
   /** Ya se avisó del costo de abrir un agente (se muestra una sola vez). */
@@ -33,6 +44,8 @@ export const usePreferencias = defineStore('preferencias', () => {
 
   function aplicar(p: PreferenciasUi): void {
     tema.value = p.tema;
+    temaSistemaClaro.value = p.temaSistemaClaro ?? 'claro';
+    temaSistemaOscuro.value = p.temaSistemaOscuro ?? 'oscuro';
     acento.value = p.acento;
     asistenteVisto.value = p.asistenteVisto;
     avisoCostoAgentes.value = p.avisoCostoAgentes;
@@ -54,6 +67,8 @@ export const usePreferencias = defineStore('preferencias', () => {
   async function guardar(cambios: CambiosPreferenciasUi): Promise<void> {
     const previo: PreferenciasUi = {
       tema: tema.value,
+      temaSistemaClaro: temaSistemaClaro.value,
+      temaSistemaOscuro: temaSistemaOscuro.value,
       idioma: idioma.value,
       acento: acento.value,
       asistenteVisto: asistenteVisto.value,
@@ -72,8 +87,23 @@ export const usePreferencias = defineStore('preferencias', () => {
     }
   }
 
+  /** El tema que se pinta con el modo del sistema dado. */
+  function temaActivo(sistemaOscuro: boolean): IdTema {
+    return temaEfectivo(
+      {
+        tema: tema.value,
+        temaSistemaClaro: temaSistemaClaro.value,
+        temaSistemaOscuro: temaSistemaOscuro.value,
+      },
+      sistemaOscuro,
+    );
+  }
+
   return {
     tema,
+    temaSistemaClaro,
+    temaSistemaOscuro,
+    temaActivo,
     idioma: computed<Idioma>(() => idioma.value),
     acento,
     asistenteVisto,
@@ -86,6 +116,12 @@ export const usePreferencias = defineStore('preferencias', () => {
     cargar,
     guardar,
     cambiarTema: (t: TemaUi) => guardar({ tema: t }),
+    cambiarTemaSistema: (modo: 'claro' | 'oscuro', t: IdTema) =>
+      guardar(
+        modo === 'claro'
+          ? { temaSistemaClaro: t as IdTemaClaro }
+          : { temaSistemaOscuro: t as IdTemaOscuro },
+      ),
     cambiarIdioma: (i: Idioma) => guardar({ idioma: i }),
     cambiarAcento: (a: string | null) => guardar({ acento: a }),
     marcarAsistenteVisto: () => guardar({ asistenteVisto: true }),

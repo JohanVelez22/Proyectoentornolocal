@@ -66,6 +66,7 @@ const MIGRADOS: string[] = [
   'componentes/IndiceAjustes.vue',
   'componentes/SelectorIdioma.vue',
   'componentes/SeccionApariencia.vue',
+  'componentes/GaleriaTemas.vue',
   'componentes/SeccionAvisos.vue',
   'componentes/SeccionTelegram.vue',
   'componentes/SeccionCli.vue',

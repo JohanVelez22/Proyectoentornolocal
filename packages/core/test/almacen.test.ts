@@ -84,6 +84,8 @@ describe('Almacen', () => {
     expect(c.proyectos.carpetaVigilada).toBe('C:/Proyectos');
     expect(c.ui).toEqual({
       tema: 'sistema',
+      temaSistemaClaro: 'claro',
+      temaSistemaOscuro: 'oscuro',
       idioma: null,
       acento: null,
       asistenteVisto: false,
@@ -108,6 +110,8 @@ describe('Almacen', () => {
     expect(c.servicios.nginx.puerto).toBe(8081);
     expect(c.ui).toEqual({
       tema: 'sistema',
+      temaSistemaClaro: 'claro',
+      temaSistemaOscuro: 'oscuro',
       idioma: null,
       acento: null,
       asistenteVisto: false,

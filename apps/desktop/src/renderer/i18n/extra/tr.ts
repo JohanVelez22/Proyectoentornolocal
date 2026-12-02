@@ -4411,6 +4411,37 @@ export const trExtra: TextosParciales = {
     protegidas:
       'Asla dokunulmaz: veriler, yedekler, projeler, veritabanları veya .env dosyaları. Bağlantılar izlenmez ve bu listedeki yolların dışındaki hiçbir şeye dokunulmaz.',
   },
+  temasUi: {
+    modo: 'Tema nasıl seçilir',
+    modoFijo: 'Bir tema seç',
+    modoSistema: 'Sistemi izle',
+    modoSistemaAyuda:
+      'Tema, sisteminizin açık veya koyu moduyla birlikte değişir. Açık mod için açık bir temaya, koyu mod için koyu bir temaya tıklayın.',
+    paraClaro: 'Açık mod',
+    paraOscuro: 'Koyu mod',
+    buscar: 'Tema ara',
+    sinResultados: 'Aramayla eşleşen tema yok.',
+    grupos: { claro: 'Açık', oscuro: 'Koyu', degradado: 'Geçişli' },
+    grupoDegradadoAyuda:
+      'Arka planda yumuşak bir renk geçişi, üstünde opak kartlar; metin net kalır.',
+    nombres: {
+      claro: 'WolfCore Açık',
+      oscuro: 'WolfCore Koyu',
+      aurora: 'Kutup ışığı',
+      atardecer: 'Gün batımı',
+      oceano: 'Okyanus',
+      bosque: 'Orman',
+      lavanda: 'Lavanta',
+      medianoche: 'Gece yarısı',
+    },
+    elegir: (nombre: string) => `${nombre} temasını kullan`,
+    activo: 'Kullanımda',
+    origen: (nombre: string, licencia: string) => `${nombre} paleti · ${licencia}`,
+    propio: 'WolfCore teması',
+    acentoDelTema: 'Temadan',
+    cristalSoloWolfcore: 'Yalnızca WolfCore Açık ve Koyu temalarında kullanılabilir.',
+    masTemas: 'Daha fazla tema…',
+  },
   preferencias: {
     efectoCristal: 'Cam efekti',
     efectoCristalAyuda:

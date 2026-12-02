@@ -79,7 +79,10 @@ describe('QA final del cierre', () => {
 
   it('M1, M3 y M10: contraste de etiquetas, pestañas de IA en varias filas y manual en español', () => {
     const css = fuente('estilos.css');
-    expect(css).toMatch(/\[data-tema='claro'\] \.n-tag\.n-tag--warning-type \{\s*color: #8a5300/);
+    // Ronda usuario: cada tema fija el color en `--wc-etiqueta-*`; el respaldo es el de antes.
+    expect(css).toMatch(
+      /\.n-tag\.n-tag--warning-type \{\s*color: var\(--wc-etiqueta-aviso, #8a5300\)/,
+    );
     expect(css).toMatch(/\.n-button--disabled\.n-button--success-type/);
     const ia = fuente('vistas', 'Ia.vue');
     expect(ia).toMatch(/\.pestanas :deep\(\.n-tabs-wrapper\) \{\s*flex-wrap: wrap;/);

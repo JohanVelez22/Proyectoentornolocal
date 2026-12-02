@@ -1,37 +1,67 @@
 <script setup lang="ts">
-import { ContrastOutline, MoonOutline, SunnyOutline } from '@vicons/ionicons5';
-import { NButton, NIcon, NRadioButton, NRadioGroup, useNotification } from 'naive-ui';
-import MenuDesplegable from './MenuDesplegable.vue';
+import { ColorPaletteOutline, ContrastOutline, MoonOutline, SunnyOutline } from '@vicons/ionicons5';
+import { temaEsOscuro, type IdTema } from '@pel/core';
+import { NButton, NIcon, useNotification, useOsTheme } from 'naive-ui';
 import { computed, h, type Component } from 'vue';
+import { useRouter } from 'vue-router';
+import MenuDesplegable from './MenuDesplegable.vue';
 import { mensajeDeError } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { usePreferencias, type TemaUi } from '../stores/preferencias';
+import { nombreTema } from '../utilidades/nombreTema';
 
-/** Tema Sistema / Claro / Oscuro: botón con menú (barra superior) o botones (Ajustes). */
+/**
+ * Cambio rápido de tema en la barra superior: seguir al sistema, el tema claro o el oscuro que el
+ * usuario eligió para cada modo, y «Más temas…», que abre la galería de Ajustes › Apariencia.
+ */
+/** `compacto` se conserva por compatibilidad con la barra superior (siempre es el botón). */
 defineProps<{ compacto?: boolean }>();
 
 const t = textos.preferencias;
 const preferencias = usePreferencias();
 const notification = useNotification();
+const osTheme = useOsTheme();
+const router = useRouter();
 
-const TEMAS: TemaUi[] = ['sistema', 'claro', 'oscuro'];
-const ICONOS: Record<TemaUi, Component> = {
-  sistema: ContrastOutline,
-  claro: SunnyOutline,
-  oscuro: MoonOutline,
-};
+const icono = (k: TemaUi): Component =>
+  k === 'sistema' ? ContrastOutline : temaEsOscuro(k) ? MoonOutline : SunnyOutline;
+const iconoDe = (k: TemaUi) => () => h(NIcon, null, { default: () => h(icono(k)) });
 
-const opciones = computed(() =>
-  TEMAS.map((k) => ({
-    key: k,
-    label: t.temas[k],
-    icon: () => h(NIcon, null, { default: () => h(ICONOS[k]) }),
-  })),
+const opciones = computed(() => {
+  const claro: IdTema = preferencias.temaSistemaClaro;
+  const oscuro: IdTema = preferencias.temaSistemaOscuro;
+  const fijo = preferencias.tema;
+  const lista = [
+    { key: 'sistema', label: textos.temasUi.modoSistema, icon: iconoDe('sistema') },
+    { key: claro, label: nombreTema(claro), icon: iconoDe(claro) },
+    { key: oscuro, label: nombreTema(oscuro), icon: iconoDe(oscuro) },
+  ];
+  // Un tema fijo que no es ninguno de los dos también se ve (marcado) en la lista.
+  if (fijo !== 'sistema' && fijo !== claro && fijo !== oscuro) {
+    lista.push({ key: fijo, label: nombreTema(fijo), icon: iconoDe(fijo) });
+  }
+  return [
+    ...lista,
+    { type: 'divider', key: 'separador' },
+    {
+      key: 'mas',
+      label: textos.temasUi.masTemas,
+      icon: () => h(NIcon, null, { default: () => h(ColorPaletteOutline) }),
+    },
+  ];
+});
+
+const actual = computed<TemaUi>(() =>
+  preferencias.tema === 'sistema' ? 'sistema' : preferencias.temaActivo(osTheme.value === 'dark'),
 );
 
-async function elegir(tema: TemaUi): Promise<void> {
+async function elegir(k: string): Promise<void> {
+  if (k === 'mas') {
+    await router.push({ name: 'ajustes', query: { foco: 'apariencia' } });
+    return;
+  }
   try {
-    await preferencias.cambiarTema(tema);
+    await preferencias.cambiarTema(k as TemaUi);
   } catch (e) {
     notification.error({ title: t.errorGuardar, content: mensajeDeError(e), duration: 6000 });
   }
@@ -39,45 +69,18 @@ async function elegir(tema: TemaUi): Promise<void> {
 </script>
 
 <template>
-  <MenuDesplegable
-    v-if="compacto"
-    trigger="click"
-    :options="opciones"
-    :value="preferencias.tema"
-    @select="(k: TemaUi) => elegir(k)"
-  >
+  <MenuDesplegable trigger="click" :options="opciones" :value="actual" @select="elegir">
     <NButton
       quaternary
       circle
       size="small"
       :aria-label="textos.barra.tema"
       :title="textos.barra.tema"
+      data-selector-tema
     >
       <template #icon>
-        <NIcon><component :is="ICONOS[preferencias.tema]" /></NIcon>
+        <NIcon><component :is="icono(actual)" /></NIcon>
       </template>
     </NButton>
   </MenuDesplegable>
-  <NRadioGroup
-    v-else
-    :value="preferencias.tema"
-    size="small"
-    :aria-label="t.tema"
-    @update:value="(k: TemaUi) => elegir(k)"
-  >
-    <NRadioButton v-for="k in TEMAS" :key="k" :value="k">
-      <span class="opcion">
-        <NIcon :size="14"><component :is="ICONOS[k]" /></NIcon>
-        {{ t.temas[k] }}
-      </span>
-    </NRadioButton>
-  </NRadioGroup>
 </template>
-
-<style scoped>
-.opcion {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-</style>
