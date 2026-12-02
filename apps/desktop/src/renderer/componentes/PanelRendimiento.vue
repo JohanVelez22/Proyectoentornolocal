@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import { NCard, NTag } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted } from 'vue';
-import { textos } from '../i18n';
+import { formatearNumero, textos } from '../i18n';
 import { useMetricas } from '../stores/metricas';
 import { useProblemas } from '../stores/problemas';
-import { formatoBps, formatoBytes, formatoPorcentaje } from '../utilidades/metricas';
+import {
+  formatoBps,
+  formatoBytes,
+  formatoDuracion,
+  formatoPorcentaje,
+} from '../utilidades/metricas';
 import GraficaLinea from './GraficaLinea.vue';
+import LeyendaMetrica from './LeyendaMetrica.vue';
 import TarjetaActividadDisco from './TarjetaActividadDisco.vue';
 import TarjetaServiciosProcesos from './TarjetaServiciosProcesos.vue';
 
@@ -26,6 +32,55 @@ const serieRam = computed(() =>
 );
 const serieBajada = computed(() => metricas.serie.map((x) => x.red.rxBps));
 const serieSubida = computed(() => metricas.serie.map((x) => x.red.txBps));
+
+/** Lo que el sistema no da se dice («no disponible»), sin dejar la línea vacía. */
+const nd = t.noDisponible;
+const p = computed(() => m.value?.procesador ?? null);
+const filasCpu = computed(() => {
+  const x = p.value;
+  const ghz =
+    x?.mhz != null
+      ? `${formatearNumero(x.mhz / 1000, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} GHz`
+      : nd;
+  const hilos = x?.hilos != null ? formatearNumero(x.hilos) : null;
+  const nucleos = x?.nucleos != null ? formatearNumero(x.nucleos) : null;
+  return [
+    { etiqueta: t.velocidad, valor: m.value ? ghz : '—', titulo: t.velocidadAyuda },
+    {
+      etiqueta: t.nucleosHilos,
+      valor: !m.value ? '—' : hilos === null ? nd : `${nucleos ?? '—'} · ${hilos}`,
+    },
+    {
+      etiqueta: t.encendido,
+      valor: !m.value ? '—' : x?.encendidoS != null ? formatoDuracion(x.encendidoS) : nd,
+      titulo: t.encendidoAyuda,
+    },
+  ];
+});
+const filasRam = computed(() => {
+  const x = m.value;
+  return [
+    { etiqueta: t.enUso, valor: x ? formatoBytes(x.ramUsada) : '—', color: COLORES.ram },
+    {
+      etiqueta: t.disponible,
+      valor: x ? formatoBytes(Math.max(0, x.ramTotal - x.ramUsada)) : '—',
+      titulo: t.disponibleAyuda,
+    },
+    { etiqueta: t.total, valor: x ? formatoBytes(x.ramTotal) : '—' },
+  ];
+});
+const filasRed = computed(() => [
+  {
+    etiqueta: t.bajada,
+    valor: m.value ? formatoBps(m.value.red.rxBps) : '—',
+    color: COLORES.bajada,
+  },
+  {
+    etiqueta: t.subida,
+    valor: m.value ? formatoBps(m.value.red.txBps) : '—',
+    color: COLORES.subida,
+  },
+]);
 
 const ramPct = computed(() =>
   m.value && m.value.ramTotal > 0 ? (m.value.ramUsada / m.value.ramTotal) * 100 : 0,
@@ -56,6 +111,7 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
           :max="100"
           :etiqueta="t.graficaCpu(m ? formatoPorcentaje(m.cpu) : '—')"
         />
+        <LeyendaMetrica :filas="filasCpu" data-testid="leyenda-cpu" />
       </NCard>
 
       <NCard size="small" class="metrica">
@@ -79,9 +135,7 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
           :max="100"
           :etiqueta="t.graficaRam(m ? formatoPorcentaje(ramPct) : '—')"
         />
-        <small v-if="m" class="detalle">
-          {{ t.deTotal(formatoBytes(m.ramUsada), formatoBytes(m.ramTotal)) }}
-        </small>
+        <LeyendaMetrica :filas="filasRam" data-testid="leyenda-ram" />
       </NCard>
 
       <NCard size="small" class="metrica">
@@ -97,16 +151,7 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
             t.graficaRed(m ? formatoBps(m.red.rxBps) : '—', m ? formatoBps(m.red.txBps) : '—')
           "
         />
-        <small class="detalle leyenda">
-          <span
-            ><i :style="{ background: COLORES.bajada }" />{{ t.bajada }}
-            {{ m ? formatoBps(m.red.rxBps) : '—' }}</span
-          >
-          <span
-            ><i :style="{ background: COLORES.subida }" />{{ t.subida }}
-            {{ m ? formatoBps(m.red.txBps) : '—' }}</span
-          >
-        </small>
+        <LeyendaMetrica :filas="filasRed" data-testid="leyenda-red" />
       </NCard>
 
       <TarjetaActividadDisco />
@@ -171,6 +216,17 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
 .metrica {
   border-radius: var(--wc-radio-lg);
 }
+/* La leyenda va al pie de cada tarjeta: las cuatro alinean sus líneas aunque la cabecera o las
+   gráficas midan distinto (la de la red no lleva cifra grande; la del disco lleva dos gráficas). */
+.metricas :deep(.metrica > .n-card__content),
+.metricas :deep(.metrica > .n-card-content) {
+  display: flex;
+  flex-direction: column;
+}
+.metricas :deep(.leyenda-metrica) {
+  margin-top: auto;
+  padding-top: var(--wc-esp-2);
+}
 .metrica-cabeza {
   display: flex;
   align-items: baseline;
@@ -186,24 +242,5 @@ const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ram
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
-}
-.detalle {
-  display: block;
-  margin-top: var(--wc-esp-2);
-  font-size: var(--wc-texto-xs);
-  opacity: 0.75;
-  font-variant-numeric: tabular-nums;
-}
-.leyenda {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wc-esp-1) var(--wc-esp-3);
-}
-.leyenda i {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  margin-right: var(--wc-esp-1);
 }
 </style>

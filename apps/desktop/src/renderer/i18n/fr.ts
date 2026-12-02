@@ -4585,6 +4585,16 @@ export const fr: Textos = {
     libre: (libre: string) => `${libre} libres`,
     bajada: 'Réception',
     subida: 'Envoi',
+    noDisponible: 'non disponible',
+    velocidad: 'Vitesse',
+    velocidadAyuda: 'Vitesse actuelle du processeur, comme dans le Gestionnaire des tâches.',
+    nucleosHilos: 'Cœurs · threads',
+    encendido: 'Allumé depuis',
+    encendidoAyuda: 'Temps écoulé depuis l’allumage ou le redémarrage de l’ordinateur.',
+    enUso: 'Utilisée',
+    disponible: 'Disponible',
+    disponibleAyuda: 'Mémoire que les programmes peuvent utiliser maintenant.',
+    total: 'Total',
     graficaCpu: (valor: string) =>
       `Graphique du CPU des 5 dernières minutes ; actuellement ${valor}`,
     graficaRam: (valor: string) =>

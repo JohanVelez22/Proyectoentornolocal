@@ -821,6 +821,12 @@ export interface MuestraPlataforma {
    * muestras con el reloj del propio contador.
    */
   discos?: ContadorDisco[] | null;
+  /**
+   * Procesador (ronda usuario): velocidad actual en MHz (como la del Administrador de tareas:
+   * frecuencia base × % de rendimiento) y, si se pidieron, núcleos físicos e hilos. Ausente o null
+   * lo que el sistema no da.
+   */
+  procesador?: { mhz: number | null; nucleos: number | null; hilos: number | null } | null;
 }
 
 /** Contadores en bruto de una unidad (como los del Administrador de tareas). */

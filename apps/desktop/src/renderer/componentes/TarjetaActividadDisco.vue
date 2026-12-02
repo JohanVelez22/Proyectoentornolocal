@@ -12,6 +12,7 @@ import {
 } from '../utilidades/metricas';
 import Desplegable from './Desplegable.vue';
 import GraficaLinea from './GraficaLinea.vue';
+import LeyendaMetrica from './LeyendaMetrica.vue';
 
 /**
  * Tarjeta «Disco» de Rendimiento (D2b), como la del Administrador de tareas: tiempo activo de la
@@ -40,6 +41,11 @@ const opciones = computed(() => disponibles.value.map((u) => ({ label: u, value:
 const pct = computed(() => (actual.value ? formatoPorcentaje(actual.value.actividad) : '—'));
 const lectura = computed(() => (actual.value ? formatoBps(actual.value.lecturaBps) : '—'));
 const escritura = computed(() => (actual.value ? formatoBps(actual.value.escrituraBps) : '—'));
+/** El % activo ya está en la esquina: la leyenda solo lleva lectura y escritura (ronda usuario). */
+const filas = computed(() => [
+  { etiqueta: t.lectura, valor: lectura.value, color: COLORES.lectura },
+  { etiqueta: t.escritura, valor: escritura.value, color: COLORES.escritura },
+]);
 </script>
 
 <template>
@@ -82,13 +88,7 @@ const escritura = computed(() => (actual.value ? formatoBps(actual.value.escritu
         :alto="36"
         :etiqueta="t.graficaTransferencia(unidad ?? '—', lectura, escritura)"
       />
-      <small class="detalle leyenda">
-        <span><i :style="{ background: COLORES.actividad }" />{{ t.activo }} {{ pct }}</span>
-        <span><i :style="{ background: COLORES.lectura }" />{{ t.lectura }} {{ lectura }}</span>
-        <span
-          ><i :style="{ background: COLORES.escritura }" />{{ t.escritura }} {{ escritura }}</span
-        >
-      </small>
+      <LeyendaMetrica :filas="filas" data-testid="leyenda-disco" />
     </template>
   </NCard>
 </template>
@@ -137,24 +137,5 @@ const escritura = computed(() => (actual.value ? formatoBps(actual.value.escritu
   margin: 0;
   font-size: var(--wc-texto-sm);
   color: var(--wc-texto-secundario);
-}
-.detalle {
-  display: block;
-  margin-top: var(--wc-esp-2);
-  font-size: var(--wc-texto-xs);
-  opacity: 0.75;
-  font-variant-numeric: tabular-nums;
-}
-.leyenda {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wc-esp-1) var(--wc-esp-3);
-}
-.leyenda i {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  margin-right: var(--wc-esp-1);
 }
 </style>

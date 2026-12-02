@@ -30,6 +30,7 @@ const muestra = (marca: number, discos: MuestraSistema['discos']): MuestraSistem
   discoDatos: { usado: 1, libre: 1 },
   red: { rxBps: 0, txBps: 0 },
   discos,
+  procesador: { mhz: null, nucleos: null, hilos: null, encendidoS: null },
   procesos: [],
 });
 const d = (unidad: string, actividad: number, lecturaBps = 0, escrituraBps = 0) => ({

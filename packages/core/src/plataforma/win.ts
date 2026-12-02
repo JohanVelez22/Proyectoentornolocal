@@ -309,7 +309,13 @@ export function interpretarMuestraWindows(salida: string): MuestraPlataforma {
     return MUESTRA_VACIA();
   }
   if (typeof dato !== 'object' || dato === null || Array.isArray(dato)) return MUESTRA_VACIA();
-  const { p, n, d } = dato as { p?: unknown; n?: unknown; d?: unknown };
+  const { p, n, d, c, k } = dato as {
+    p?: unknown;
+    n?: unknown;
+    d?: unknown;
+    c?: unknown;
+    k?: unknown;
+  };
   const procesos: UsoProceso[] = [];
   for (const x of comoLista(p)) {
     const pid = numero(x.IDProcess);
@@ -333,7 +339,41 @@ export function interpretarMuestraWindows(salida: string): MuestraPlataforma {
     adaptadores++;
   }
   const discos = interpretarDiscos(d);
-  return { procesos, red: adaptadores > 0 ? { rx, tx } : null, ...(discos ? { discos } : {}) };
+  const procesador = interpretarProcesador(c, k);
+  return {
+    procesos,
+    red: adaptadores > 0 ? { rx, tx } : null,
+    ...(discos ? { discos } : {}),
+    ...(procesador ? { procesador } : {}),
+  };
+}
+
+/**
+ * Velocidad actual del procesador (`ProcessorFrequency` × `PercentProcessorPerformance` / 100, como
+ * el Administrador de tareas) y, si vinieron (`k`), núcleos físicos e hilos sumando los zócalos.
+ * Sin ninguno de los dos, null.
+ */
+function interpretarProcesador(
+  c: unknown,
+  k: unknown,
+): { mhz: number | null; nucleos: number | null; hilos: number | null } | null {
+  const fila = comoLista(c)[0];
+  const base = fila ? numero(fila.ProcessorFrequency) : null;
+  const rendimiento = fila ? numero(fila.PercentProcessorPerformance) : null;
+  const mhz =
+    base !== null && base > 0 && rendimiento !== null && rendimiento > 0
+      ? Math.round((base * rendimiento) / 100)
+      : null;
+  let nucleos: number | null = null;
+  let hilos: number | null = null;
+  for (const x of comoLista(k)) {
+    const n = numero(x.NumberOfCores);
+    const h = numero(x.NumberOfLogicalProcessors);
+    if (n !== null && n > 0) nucleos = (nucleos ?? 0) + n;
+    if (h !== null && h > 0) hilos = (hilos ?? 0) + h;
+  }
+  if (mhz === null && nucleos === null && hilos === null) return null;
+  return { mhz, nucleos, hilos };
 }
 
 /**
@@ -371,7 +411,7 @@ function interpretarDiscos(d: unknown): ContadorDisco[] | null {
  * Script de la muestra: CPU y RAM de los PIDs pedidos y los contadores de red de los adaptadores
  * físicos, en JSON compacto.
  */
-export function scriptMuestraWindows(pids: number[]): string {
+export function scriptMuestraWindows(pids: number[], conNucleos = false): string {
   const validos = [...new Set(pids)].filter((p) => Number.isInteger(p) && p > 0);
   const filtro = validos.map((p) => `IDProcess=${p}`).join(' OR ');
   return [
@@ -389,7 +429,15 @@ export function scriptMuestraWindows(pids: number[]): string {
     // Disco (D2b): contadores en bruto de las unidades con letra, en la misma consulta (sin otro
     // proceso). Las velocidades y el % de actividad salen de la diferencia entre dos muestras.
     "$d = @(Get-CimInstance -ClassName Win32_PerfRawData_PerfDisk_LogicalDisk | Where-Object { $_.Name -match '^[A-Za-z]:$' } | Select-Object Name,DiskReadBytesPerSec,DiskWriteBytesPerSec,PercentIdleTime,Timestamp_PerfTime,Frequency_PerfTime)",
-    'ConvertTo-Json -Compress -Depth 3 -InputObject ([pscustomobject]@{ p = $p; n = $n; d = $d })',
+    // Procesador (ronda usuario): velocidad actual, en cada muestra (un contador ya formateado).
+    '$c = @(Get-CimInstance -ClassName Win32_PerfFormattedData_Counters_ProcessorInformation -Filter "Name=\'_Total\'" | Select-Object ProcessorFrequency,PercentProcessorPerformance)',
+    // Núcleos e hilos no cambian: solo se piden hasta tenerlos (la consulta es más lenta).
+    ...(conNucleos
+      ? [
+          '$k = @(Get-CimInstance -ClassName Win32_Processor | Select-Object NumberOfCores,NumberOfLogicalProcessors)',
+        ]
+      : ['$k = $null']),
+    'ConvertTo-Json -Compress -Depth 3 -InputObject ([pscustomobject]@{ p = $p; n = $n; d = $d; c = $c; k = $k })',
   ].join('\n');
 }
 
@@ -400,6 +448,7 @@ export function scriptMuestraWindows(pids: number[]): string {
 export async function muestraSistemaWindows(
   ejecutar: Ejecutor,
   pids: number[],
+  opciones: { nucleos?: boolean } = {},
 ): Promise<MuestraPlataforma> {
   try {
     const r = await ejecutar(
@@ -411,9 +460,12 @@ export async function muestraSistemaWindows(
         '-ExecutionPolicy',
         'Bypass',
         '-EncodedCommand',
-        Buffer.from(scriptMuestraWindows(pids), 'utf16le').toString('base64'),
+        Buffer.from(scriptMuestraWindows(pids, opciones.nucleos === true), 'utf16le').toString(
+          'base64',
+        ),
       ],
-      { timeoutMs: 10_000 },
+      // Con núcleos (la consulta lenta, solo al principio) se espera un poco más.
+      { timeoutMs: opciones.nucleos === true ? 20_000 : 10_000 },
     );
     if (r.codigo !== 0) return MUESTRA_VACIA();
     return interpretarMuestraWindows(r.stdout);

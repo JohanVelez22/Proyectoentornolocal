@@ -92,6 +92,7 @@ const muestra = (marca: number, extra: Partial<MuestraSistema> = {}): MuestraSis
   discoDatos: { usado: 1, libre: 1 },
   red: { rxBps: 0, txBps: 0 },
   discos: null,
+  procesador: { mhz: null, nucleos: null, hilos: null, encendidoS: null },
   procesos: [],
   ...extra,
 });

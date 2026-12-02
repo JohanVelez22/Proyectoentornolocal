@@ -2156,7 +2156,7 @@ export class Nucleo {
       metricas: new Metricas({
         eventos,
         supervisor,
-        consultar: o.consultarMetricas ?? ((p) => muestraSistemaWindows(exec, p)),
+        consultar: o.consultarMetricas ?? ((p, op) => muestraSistemaWindows(exec, p, op)),
         // Con una consulta de prueba no se lee el árbol de procesos real.
         ...(o.consultarMetricas ? {} : { descendientes: (p: number[]) => plat.descendientes(p) }),
         rutaDatos: rutas.base,

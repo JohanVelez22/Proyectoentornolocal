@@ -34,7 +34,19 @@ export interface MuestraSistema {
    * sistema no da los contadores (fuera de Windows o si la consulta falló).
    */
   discos: ActividadDisco[] | null;
+  /**
+   * Procesador (ronda usuario): velocidad actual en MHz, núcleos físicos, hilos y segundos desde
+   * que se encendió el equipo. null lo que el sistema no da (la interfaz dice «no disponible»).
+   */
+  procesador: InfoProcesador;
   procesos: ProcesoMuestra[];
+}
+
+export interface InfoProcesador {
+  mhz: number | null;
+  nucleos: number | null;
+  hilos: number | null;
+  encendidoS: number | null;
 }
 
 /** Actividad de una unidad entre dos muestras. */
@@ -57,7 +69,9 @@ interface TiemposCpu {
 
 /** Lo que se lee del sistema operativo (en las pruebas, valores fijos). */
 export interface SistemaMetricas {
-  cpus: () => { times: TiemposCpu }[];
+  cpus: () => { times: TiemposCpu; speed?: number }[];
+  /** Segundos desde que se encendió el equipo (`os.uptime`); opcional en las pruebas. */
+  uptime?: () => number;
   totalmem: () => number;
   freemem: () => number;
   statfs: (ruta: string) => Promise<{
@@ -73,7 +87,7 @@ export interface DepsMetricas {
   /** Los PIDs que conoce el supervisor: solo esos se consultan. */
   supervisor: Pick<Supervisor, 'ids' | 'pid'>;
   /** Una sola consulta al sistema por muestra (en Windows, `muestraSistemaWindows`). */
-  consultar: (pids: number[]) => Promise<MuestraPlataforma>;
+  consultar: (pids: number[], opciones?: { nucleos?: boolean }) => Promise<MuestraPlataforma>;
   /**
    * Descendientes de los procesos supervisados (`Plataforma.descendientes`): su CPU y su RAM se
    * suman al proceso (p. ej. uvicorn detrás del lanzador del venv). Sin esto, solo el proceso.
@@ -96,6 +110,7 @@ const sistemaReal: SistemaMetricas = {
   cpus: () => os.cpus(),
   totalmem: () => os.totalmem(),
   freemem: () => os.freemem(),
+  uptime: () => os.uptime(),
   statfs: (ruta) => statfs(ruta),
 };
 
@@ -147,6 +162,13 @@ export class Metricas {
   private discosAnteriores: ContadorDisco[] | null = null;
   /** Último árbol leído: cambia poco y leerlo cuesta otra consulta al sistema. */
   private arbol: { pids: string; marca: number; hijos: Map<number, number[]> } | null = null;
+  /**
+   * Núcleos e hilos del sistema: no cambian y se piden hasta tenerlos. Esa consulta es la lenta y al
+   * abrir la app compite con otras: tres muestras seguidas y después una de cada diez (12 en total).
+   */
+  private nucleos: { nucleos: number | null; hilos: number | null } | null = null;
+  private intentosNucleos = 0;
+  private muestrasSinNucleos = 0;
 
   constructor(private readonly d: DepsMetricas) {
     this.sistema = d.sistema ?? sistemaReal;
@@ -208,9 +230,15 @@ export class Metricas {
     const consultados = new Set(conocidos.map((c) => c.pid));
     for (const l of hijos.values()) for (const h of l) consultados.add(h);
     let externa: MuestraPlataforma = { procesos: [], red: null };
+    const pedirNucleos =
+      this.nucleos === null &&
+      this.intentosNucleos < 12 &&
+      (this.intentosNucleos < 3 || this.muestrasSinNucleos++ % 10 === 9);
+    if (pedirNucleos) this.intentosNucleos++;
     try {
       externa = await this.d.consultar(
         hijos.size > 0 ? [...consultados] : conocidos.map((c) => c.pid),
+        pedirNucleos ? { nucleos: true } : {},
       );
     } catch {
       // Sin PowerShell la muestra sale igual con lo que da `os`.
@@ -252,12 +280,40 @@ export class Metricas {
       discoDatos: await this.disco(),
       red: this.red(externa.red, marca),
       discos: this.discos(externa.discos),
+      procesador: this.procesador(externa.procesador ?? null),
       procesos,
     };
     if (generacion !== this.generacion) return muestra;
     this.guardar(muestra);
     this.d.eventos.emit('metricas:muestra', muestra);
     return muestra;
+  }
+
+  /**
+   * Velocidad (la del sistema; si no la da, la que informa `os.cpus`), núcleos físicos e hilos (los
+   * del sistema, guardados la primera vez; los hilos, si no, los núcleos lógicos de `os.cpus`) y el
+   * tiempo encendido del equipo.
+   */
+  private procesador(p: MuestraPlataforma['procesador']): InfoProcesador {
+    if (p && (p.nucleos !== null || p.hilos !== null) && this.nucleos === null) {
+      this.nucleos = { nucleos: p.nucleos, hilos: p.hilos };
+    }
+    const cpus = this.sistema.cpus();
+    const velocidadOs = cpus[0]?.speed;
+    const positivo = (n: number | null | undefined): number | null =>
+      typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null;
+    let encendidoS: number | null = null;
+    try {
+      encendidoS = positivo(this.sistema.uptime?.());
+    } catch {
+      encendidoS = null;
+    }
+    return {
+      mhz: positivo(p?.mhz) ?? positivo(velocidadOs),
+      nucleos: this.nucleos?.nucleos ?? null,
+      hilos: this.nucleos?.hilos ?? positivo(cpus.length),
+      encendidoS,
+    };
   }
 
   /** Descendientes de los PIDs (de la caché si no cambiaron ni venció); vacío si falla. */
