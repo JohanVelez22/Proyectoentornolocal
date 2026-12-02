@@ -3535,6 +3535,14 @@ const TABLA: Record<RutaIpc, Manejador> = {
     s.contenedores.seguir(n, s.emisor, motorContenedores(motor), proyectoCompose(proyecto), true),
   'contenedores.composeDejar': (_n, s, motor, proyecto) =>
     s.contenedores.dejar(s.emisor, motorContenedores(motor), proyectoCompose(proyecto), true),
+  // Máquina de Podman (ronda usuario): sin argumentos libres; crear y apagar con confirmación.
+  'contenedores.maquinaEstado': (n) => n.contenedores.maquina.estado(),
+  'contenedores.maquinaPreparar': (n, _s, confirmacion) =>
+    n.contenedores.maquina.crear(exigirConfirmacionContenedor(confirmacion)),
+  'contenedores.maquinaEncender': (n) => n.contenedores.maquina.encender(),
+  'contenedores.maquinaApagar': (n, _s, confirmacion) =>
+    n.contenedores.maquina.apagar(exigirConfirmacionContenedor(confirmacion)),
+  'contenedores.maquinaCancelar': (n) => n.contenedores.maquina.cancelarOperacion(),
 
   'avisos.lista': (n) => n.avisos.lista(),
   // Sin ids marca todos; con ids, solo esos (lista acotada de ids cortos).

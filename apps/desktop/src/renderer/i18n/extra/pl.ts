@@ -534,6 +534,14 @@ export const plExtra: TextosParciales = {
         'Ten komputer nie jest podłączony do sieci lokalnej: nie ma komu udostępnić przez FTP.',
       'compartir.ftp_sin_puerto':
         'Brak wolnego portu dla FTP Udostępniania (2122–2141): zamknij program, który ich używa.',
+      'contenedores.sin_maquina': 'Podman nie ma maszyny: najpierw utwórz ją w sekcji Kontenery.',
+      'contenedores.maquina_existe': 'Podman ma już maszynę: kolejna nie zostanie utworzona.',
+      'contenedores.maquina_ocupada': 'Trwa już operacja na maszynie Podman.',
+      'contenedores.maquina_fallo':
+        'Podman nie zdołał ukończyć operacji na maszynie (kod {codigo}). Sprawdź wyświetlone komunikaty Podmana.',
+      'contenedores.maquina_plazo':
+        'Operacja na maszynie Podman trwała zbyt długo i została przerwana.',
+      'contenedores.maquina_cancelada': 'Operacja na maszynie Podman anulowana.',
       'compartir.ftp_subir_archivo': 'Aby zezwolić na wysyłanie, udostępnij folder (nie plik).',
       'compartir.destino_sitio':
         'Folder witryny lub projektu (ani nic w jego środku) nie może służyć do odbierania plików: należy wybrać inny.',
@@ -5637,7 +5645,73 @@ export const plExtra: TextosParciales = {
       sinSintesis: 'Ten komputer nie oferuje syntezy mowy.',
     },
   },
+  panelDiagrama: {
+    ayuda:
+      'Przeciągnij tło, aby się przesuwać, i używaj kółka myszy do powiększania. Kliknij tabelę (lub wyszukaj ją), aby ją wyśrodkować, wyróżnić jej relacje i zobaczyć szczegóły po prawej.',
+    cerrar: 'Zamknij panel',
+    clavePrimaria: 'Klucz główny',
+    claveForanea: (destino: string) => `Klucz obcy do ${destino}`,
+    admiteNulo: 'dopuszcza NULL',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `domyślnie ${valor}`,
+    referenciaA: 'Odwołuje się do…',
+    laReferencian: 'Odwołują się do niej…',
+    ninguna: 'Brak.',
+    verEnEsquema: 'Pokaż w schemacie',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'Podman nie ma maszyny',
+    sinMaquina:
+      'W systemie Windows Podman uruchamia kontenery w lekkiej maszynie wirtualnej (WSL 2). Ten komputer jeszcze jej nie ma, dlatego Podman nie odpowiada.',
+    avisoCrear:
+      'Pobierany jest oficjalny obraz maszyny Podman (około 1 GB) i tworzona jest maszyna w WSL 2. Jeśli WSL nie jest zainstalowany, Podman spróbuje go zainstalować, a Windows może poprosić o uprawnienia administratora lub ponowne uruchomienie.',
+    crear: 'Utwórz i uruchom maszynę Podman',
+    confirmarCrearTitulo: 'Utworzyć maszynę Podman?',
+    confirmarCrear:
+      'Zostanie wykonane „podman machine init --now” z domyślnymi ustawieniami Podmana. Może to potrwać kilka minut i można to anulować.',
+    apagadaTitulo: (nombre: string) => `Maszyna Podman „${nombre}” jest zatrzymana`,
+    apagada: 'Dopóki jest zatrzymana, Podman nie może wyświetlać ani uruchamiać kontenerów.',
+    encender: 'Uruchom maszynę',
+    encendida: 'Maszyna działa',
+    apagar: 'Zatrzymaj maszynę',
+    confirmarApagarTitulo: 'Zatrzymać maszynę Podman?',
+    confirmarApagar: (nombre: string) =>
+      `Maszyna „${nombre}” zostanie zatrzymana razem ze wszystkimi kontenerami, które w niej działają.`,
+    encendidaSinRespuesta:
+      'Maszyna działa, ale Podman jeszcze nie odpowiada. Odczekaj kilka sekund i kliknij „Odśwież”.',
+    desconocidoTitulo: 'Nie udało się odczytać stanu maszyny Podman',
+    desconocido:
+      'Podman nie odpowiedział na „podman machine list”. Sprawdź instalację i spróbuj ponownie.',
+    reintentar: 'Spróbuj ponownie',
+    cancelar: 'Anuluj',
+    paciencia: 'Za pierwszym razem pobiera około 1 GB: może to potrwać kilka minut.',
+    operacion: {
+      crear: 'Tworzenie maszyny Podman…',
+      encender: 'Uruchamianie maszyny Podman…',
+      apagar: 'Zatrzymywanie maszyny Podman…',
+    },
+    hecho: {
+      crear: 'Maszyna Podman utworzona i uruchomiona.',
+      encender: 'Maszyna Podman uruchomiona.',
+      apagar: 'Maszyna Podman zatrzymana.',
+    },
+    cpus: (n: number) => `${n} CPU`,
+    memoria: (gb: number) => `${gb} GB pamięci`,
+    disco: (gb: number) => `${gb} GB dysku`,
+  },
   versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe: do ładowania PHP jako modułu Apache. WolfCore Dev uruchamia PHP przez FastCGI (php-cgi): jeśli nie wiesz, którą wybrać, zainstaluj NTS. Obie trafiają do tego samego folderu: instalacja jednej zastępuje drugą.',
+        nts: 'Non Thread Safe: wersja używana przez WolfCore Dev (FastCGI z php-cgi). Obie trafiają do tego samego folderu: instalacja jednej zastępuje drugą.',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4 nie otrzymuje poprawek bezpieczeństwa od 28.11.2022. Wymaga 64-bitowego Visual C++ 2015–2022 (VC15) w systemie Windows. Używaj go tylko do utrzymania starego projektu na tym komputerze.',
+    },
     mostrar: 'Pokaż stare wersje',
     aviso:
       'Wyświetlane są też wersje bez wsparcia: nie otrzymują już poprawek bezpieczeństwa. Należy używać ich tylko do testów lub utrzymania projektu, który ich wymaga, nigdy w czymś publicznie dostępnym.',

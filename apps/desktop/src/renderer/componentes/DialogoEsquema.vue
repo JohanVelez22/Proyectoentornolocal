@@ -22,6 +22,8 @@ const props = defineProps<{
   motor: MotorSql;
   objetivo: ObjetivoSqlIpc;
   base: string;
+  /** Tabla que se muestra al abrir (desde «Ver en Esquema» del diagrama). */
+  tablaInicial?: RefTabla | null;
 }>();
 const mostrar = defineModel<boolean>('show', { required: true });
 
@@ -50,6 +52,7 @@ async function cargar(): Promise<void> {
   }
   esquema.value = r;
   elegida.value = null;
+  if (props.tablaInicial) elegir(props.tablaInicial);
 }
 
 watch(mostrar, (v) => {

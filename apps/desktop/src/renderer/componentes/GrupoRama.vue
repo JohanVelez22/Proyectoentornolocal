@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import type { TablaVersiones } from '../../shared/api';
 import { textos } from '../i18n';
 import { conInterruptor, puedeElegirVersion, type FilaVersion as Fila } from '../stores/versiones';
-import { partirRama, separarInstaladas } from '../utilidades/versionesCompactas';
+import { compilacionPhp, partirRama, separarInstaladas } from '../utilidades/versionesCompactas';
 import FilaVersion from './FilaVersion.vue';
 
 /**
@@ -75,8 +75,21 @@ const abrirAnteriores = computed(
   () => !!props.resaltada && partes.value.anteriores.some((f) => f.version === props.resaltada),
 );
 
+/** PHP con compilación TS y NTS en la misma serie (7.4): cada tarjeta dice cuál es. */
+const conCompilacion = computed(
+  () =>
+    props.tabla.servicio === 'php' &&
+    props.rama.versiones.some((f) => compilacionPhp(f.version) === 'ts'),
+);
+/** Nota de una serie antigua (sin parches de seguridad y con sus requisitos). */
+const notaRama = computed(() => {
+  const notas = textos.versionesAntiguas.notas as Record<string, string | undefined>;
+  return notas[`${props.tabla.servicio}${props.rama.rama.replace('.', '')}`] ?? null;
+});
+
 function argumentos(f: Fila) {
   return {
+    compilacion: conCompilacion.value ? compilacionPhp(f.version) : null,
     fila: f,
     servicio: props.tabla.servicio,
     interruptor: props.tabla.interruptor,
@@ -106,6 +119,7 @@ function argumentos(f: Fila) {
       >
       <small v-if="finTexto">{{ finTexto }}</small>
     </header>
+    <p v-if="notaRama" class="nota-rama" role="note" data-testid="nota-rama">{{ notaRama }}</p>
     <div v-if="instaladas.length" class="instaladas" role="list" :aria-label="t.marcas.instalada">
       <FilaVersion
         v-for="f in instaladas"
@@ -172,6 +186,11 @@ function argumentos(f: Fila) {
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 6px;
+}
+.nota-rama {
+  margin: 0 0 var(--wc-esp-2);
+  font-size: var(--wc-texto-xs);
+  opacity: 0.85;
 }
 .cabeza h3 {
   margin: 0;

@@ -96,8 +96,9 @@ describe('fuentes oficiales', () => {
   it('PHP: releases.json tras la redirección a downloads.php.net, 8.1+ NTS x64 con SHA-256', async () => {
     const c = ctx();
     const v = await fuentePhp.listar(c);
-    // 8.6 solo trae VS18 y 7.4 es vieja: quedan fuera, como siempre.
-    expect(v.map((x) => x.rama)).toEqual(['8.5', '8.4', '8.1']);
+    // 8.6 solo trae VS18 y la 7.4 de releases.json es vieja: quedan fuera. La 7.4 que se ve al
+    // final es la fija de versiones antiguas (NTS y TS, con el SHA-256 oficial; ronda usuario).
+    expect(v.map((x) => x.rama)).toEqual(['8.5', '8.4', '8.1', '7.4', '7.4']);
     const p84 = v.find((x) => x.rama === '8.4')!;
     expect(p84).toMatchObject({
       servicio: 'php',

@@ -2234,6 +2234,7 @@ export class Nucleo {
         lanzar,
         plataforma: plat,
         emitir: (d) => eventos.emit('contenedor:lineas', d),
+        emitirMaquina: (p) => eventos.emit('podman:maquina', p),
         proyectos: async () =>
           (await sitios.listar()).map((x) => ({ id: x.id, nombre: x.nombre, carpeta: x.carpeta })),
         alDetenido: (d) =>

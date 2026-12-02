@@ -503,6 +503,13 @@ export const trExtra: TextosParciales = {
         'Bu bilgisayar bir yerel ağa bağlı değil: FTP ile paylaşılacak kimse yok.',
       'compartir.ftp_sin_puerto':
         'Paylaşım FTP’si için boş bağlantı noktası yok (2122–2141): bunları kullanan programı kapatın.',
+      'contenedores.sin_maquina': 'Podman’ın makinesi yok: önce Kapsayıcılar bölümünde oluşturun.',
+      'contenedores.maquina_existe': 'Podman’ın zaten bir makinesi var: başka biri oluşturulmaz.',
+      'contenedores.maquina_ocupada': 'Podman makinesiyle ilgili bir işlem zaten sürüyor.',
+      'contenedores.maquina_fallo':
+        'Podman makineyle ilgili işlemi tamamlayamadı (kod {codigo}). Gösterilen Podman iletilerini inceleyin.',
+      'contenedores.maquina_plazo': 'Podman makinesiyle ilgili işlem çok uzun sürdü ve durduruldu.',
+      'contenedores.maquina_cancelada': 'Podman makinesi işlemi iptal edildi.',
       'compartir.ftp_subir_archivo':
         'Yüklemeye izin vermek için bir klasör paylaşın (dosya değil).',
       'compartir.destino_sitio':
@@ -5494,7 +5501,73 @@ export const trExtra: TextosParciales = {
       sinSintesis: 'Bu bilgisayar konuşma sentezi sunmuyor.',
     },
   },
+  panelDiagrama: {
+    ayuda:
+      'Hareket etmek için arka planı sürükleyin, yakınlaştırmak için fare tekerleğini kullanın. Bir tabloyu ortalamak, ilişkilerini vurgulamak ve ayrıntılarını sağda görmek için ona tıklayın (veya arayın).',
+    cerrar: 'Paneli kapat',
+    clavePrimaria: 'Birincil anahtar',
+    claveForanea: (destino: string) => `${destino} hedefli yabancı anahtar`,
+    admiteNulo: 'NULL olabilir',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `varsayılan ${valor}`,
+    referenciaA: 'Başvurduğu…',
+    laReferencian: 'Ona başvuranlar…',
+    ninguna: 'Yok.',
+    verEnEsquema: 'Şemada göster',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'Podman’ın makinesi yok',
+    sinMaquina:
+      'Windows’ta Podman, kapsayıcıları hafif bir sanal makine (WSL 2) içinde çalıştırır. Bu bilgisayarda henüz yok; bu yüzden Podman yanıt vermiyor.',
+    avisoCrear:
+      'Podman makinesinin resmî kalıbı indirilir (yaklaşık 1 GB) ve WSL 2 ile oluşturulur. WSL kurulu değilse Podman onu kurmayı dener; Windows yönetici izni veya yeniden başlatma isteyebilir.',
+    crear: 'Podman makinesini oluştur ve başlat',
+    confirmarCrearTitulo: 'Podman makinesi oluşturulsun mu?',
+    confirmarCrear:
+      'Podman’ın varsayılan ayarlarıyla “podman machine init --now” çalıştırılacak. Birkaç dakika sürebilir ve iptal edilebilir.',
+    apagadaTitulo: (nombre: string) => `“${nombre}” Podman makinesi durdurulmuş`,
+    apagada: 'Durduğu sürece Podman kapsayıcıları listeleyemez ve çalıştıramaz.',
+    encender: 'Makineyi başlat',
+    encendida: 'Makine çalışıyor',
+    apagar: 'Makineyi durdur',
+    confirmarApagarTitulo: 'Podman makinesi durdurulsun mu?',
+    confirmarApagar: (nombre: string) =>
+      `“${nombre}” makinesi, içinde çalışan tüm kapsayıcılarla birlikte durdurulacak.`,
+    encendidaSinRespuesta:
+      'Makine çalışıyor ama Podman henüz yanıt vermiyor. Birkaç saniye bekleyip “Yenile”ye tıklayın.',
+    desconocidoTitulo: 'Podman makinesinin durumu okunamadı',
+    desconocido:
+      'Podman “podman machine list” komutuna yanıt vermedi. Kurulumu kontrol edip yeniden deneyin.',
+    reintentar: 'Yeniden dene',
+    cancelar: 'İptal',
+    paciencia: 'İlk seferde yaklaşık 1 GB indirilir: birkaç dakika sürebilir.',
+    operacion: {
+      crear: 'Podman makinesi oluşturuluyor…',
+      encender: 'Podman makinesi başlatılıyor…',
+      apagar: 'Podman makinesi durduruluyor…',
+    },
+    hecho: {
+      crear: 'Podman makinesi oluşturuldu ve başlatıldı.',
+      encender: 'Podman makinesi başlatıldı.',
+      apagar: 'Podman makinesi durduruldu.',
+    },
+    cpus: (n: number) => `${n} CPU`,
+    memoria: (gb: number) => `${gb} GB bellek`,
+    disco: (gb: number) => `${gb} GB disk`,
+  },
   versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe: PHP’yi Apache modülü olarak yüklemek için. WolfCore Dev PHP’yi FastCGI (php-cgi) ile çalıştırır: emin değilseniz NTS’yi kurun. İkisi aynı klasöre kurulur: birini kurmak diğerinin yerini alır.',
+        nts: 'Non Thread Safe: WolfCore Dev’in kullandığı derleme (php-cgi ile FastCGI). İkisi aynı klasöre kurulur: birini kurmak diğerinin yerini alır.',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4, 28.11.2022’den beri güvenlik yaması almıyor. Windows’ta 64 bit Visual C++ 2015–2022 (VC15) kurulu olmalıdır. Yalnızca bu bilgisayarda eski bir projeyi sürdürmek için kullanın.',
+    },
     mostrar: 'Eski sürümleri göster',
     aviso:
       'Desteği biten sürümler de gösterilir: artık güvenlik yaması almazlar. Yalnızca test için ya da onlara ihtiyaç duyan bir projeyi sürdürmek için kullanın, dışarıya açık hiçbir şeyde kullanmayın.',

@@ -11,6 +11,8 @@ La pestaña **Servicios → Versiones** permite instalar, actualizar, desinstala
 1. Abra **Servicios** en la barra lateral y seleccione la pestaña **Versiones**.
 2. En el desplegable **Servicio**, elija el programa o lenguaje que quiere gestionar (por ejemplo, `PHP`, `PostgreSQL` o `Node.js`).
 3. Filtre por versión principal con el selector **Versión** si la lista es larga. Por omisión solo se ven las versiones con soporte. El interruptor **Mostrar versiones antiguas** añade las ramas **Sin soporte** (fin de vida), marcadas con esa etiqueta en rojo y con un aviso: ya no reciben parches de seguridad, así que úselas solo para probar o mantener un proyecto que las necesite, nunca en algo expuesto. Las versiones de prueba (*Preview*) no se muestran con este interruptor. WolfCore Dev recuerda su elección para la próxima vez.
+   - **PHP 7.4** aparece solo con este interruptor, en dos compilaciones x64: **NTS** (la que usa WolfCore Dev, por FastCGI con `php-cgi`) y **TS** (para cargar PHP como módulo de Apache). Las dos van en la misma carpeta `7.4`: instalar una reemplaza a la otra. Necesita el **Visual C++ 2015–2022 de 64 bits** (VC15) instalado en Windows y no recibe parches de seguridad desde el 28-11-2022. Su huella SHA-256 es la del `sha256sum.txt` oficial de windows.php.net.
+   - **No están** PHP 5.6 ni MySQL 5.7 ni la serie MySQL 9: sus fuentes oficiales no publican una huella SHA-256 (PHP 5.6 solo figura en el archivo histórico sin ella; MySQL publica MD5 y una firma GPG). WolfCore Dev no ofrece versiones sin una huella fuerte publicada por quien las distribuye.
 4. En la cabecera verá el origen de la lista:
    - **En línea:** recién leída de las fuentes oficiales.
    - **Caché de hace X h:** guardada localmente hasta 6 horas.

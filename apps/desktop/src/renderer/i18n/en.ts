@@ -652,6 +652,13 @@ export const en: Textos = {
         'This computer is not connected to a local network: there is no one to share with via FTP.',
       'compartir.ftp_sin_puerto':
         'There is no free port for the Share FTP (2122–2141): close the program using them.',
+      'contenedores.sin_maquina': 'Podman has no machine: create it first in Containers.',
+      'contenedores.maquina_existe': 'Podman already has a machine: another one is not created.',
+      'contenedores.maquina_ocupada': 'An operation on the Podman machine is already running.',
+      'contenedores.maquina_fallo':
+        'Podman could not complete the machine operation (code {codigo}). Check the Podman messages shown.',
+      'contenedores.maquina_plazo': 'The Podman machine operation took too long and was stopped.',
+      'contenedores.maquina_cancelada': 'Podman machine operation cancelled.',
       'compartir.ftp_subir_archivo': 'To allow uploads, share a folder (not a file).',
       'compartir.destino_sitio':
         'A site or project folder (or anything inside it) cannot be used to receive files: choose another one.',
@@ -10796,7 +10803,73 @@ export const en: Textos = {
       sinSintesis: 'This computer does not offer speech synthesis.',
     },
   },
+  panelDiagrama: {
+    ayuda:
+      'Drag the background to move and use the mouse wheel to zoom. Click a table (or search for it) to center it, highlight its relationships and see its details on the right.',
+    cerrar: 'Close the panel',
+    clavePrimaria: 'Primary key',
+    claveForanea: (destino: string) => `Foreign key to ${destino}`,
+    admiteNulo: 'nullable',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `default ${valor}`,
+    referenciaA: 'References…',
+    laReferencian: 'Referenced by…',
+    ninguna: 'None.',
+    verEnEsquema: 'View in Schema',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'Podman has no machine',
+    sinMaquina:
+      'On Windows, Podman runs containers inside a lightweight virtual machine (WSL 2). This computer does not have one yet, which is why Podman does not respond.',
+    avisoCrear:
+      'The official Podman machine image is downloaded (about 1 GB) and created with WSL 2. If WSL is not installed, Podman will try to install it and Windows may ask for administrator permission or a restart.',
+    crear: 'Create and start the Podman machine',
+    confirmarCrearTitulo: 'Create the Podman machine?',
+    confirmarCrear:
+      'This runs “podman machine init --now” with Podman’s default settings. It can take several minutes and can be cancelled.',
+    apagadaTitulo: (nombre: string) => `The Podman machine “${nombre}” is stopped`,
+    apagada: 'While it is stopped, Podman cannot list or run containers.',
+    encender: 'Start machine',
+    encendida: 'Machine running',
+    apagar: 'Stop machine',
+    confirmarApagarTitulo: 'Stop the Podman machine?',
+    confirmarApagar: (nombre: string) =>
+      `The machine “${nombre}” will be stopped, along with every container running in it.`,
+    encendidaSinRespuesta:
+      'The machine is running, but Podman does not respond yet. Wait a few seconds and click “Refresh”.',
+    desconocidoTitulo: 'Could not read the Podman machine status',
+    desconocido:
+      'Podman did not answer “podman machine list”. Check your Podman installation and try again.',
+    reintentar: 'Retry',
+    cancelar: 'Cancel',
+    paciencia: 'The first time it downloads about 1 GB: it can take several minutes.',
+    operacion: {
+      crear: 'Creating the Podman machine…',
+      encender: 'Starting the Podman machine…',
+      apagar: 'Stopping the Podman machine…',
+    },
+    hecho: {
+      crear: 'Podman machine created and started.',
+      encender: 'Podman machine started.',
+      apagar: 'Podman machine stopped.',
+    },
+    cpus: (n: number) => `${n} CPU`,
+    memoria: (gb: number) => `${gb} GB memory`,
+    disco: (gb: number) => `${gb} GB disk`,
+  },
   versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe: for loading PHP as an Apache module. WolfCore Dev runs PHP through FastCGI (php-cgi): if you are not sure, install NTS. Both go in the same folder: installing one replaces the other.',
+        nts: 'Non Thread Safe: the build WolfCore Dev uses (FastCGI with php-cgi). Both go in the same folder: installing one replaces the other.',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4 stopped getting security patches on 2022-11-28. It needs the 64-bit Visual C++ 2015–2022 runtime (VC15) installed on Windows. Use it only to maintain an old project on this computer.',
+    },
     mostrar: 'Show old versions',
     aviso:
       'Unsupported versions are shown too: they no longer get security patches. Use them only to test or maintain a project that needs them, never on anything exposed.',

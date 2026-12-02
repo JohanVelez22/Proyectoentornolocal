@@ -19,6 +19,7 @@ import type { AccionContenedor, Contenedor, MotorContenedores } from '../../shar
 import { api } from '../api';
 import FilaContenedor from '../componentes/FilaContenedor.vue';
 import PanelCompose from '../componentes/contenedores/PanelCompose.vue';
+import PanelMaquinaPodman from '../componentes/contenedores/PanelMaquinaPodman.vue';
 import PanelImagenes from '../componentes/contenedores/PanelImagenes.vue';
 import PanelVolumenes from '../componentes/contenedores/PanelVolumenes.vue';
 import VisorRegistro from '../componentes/contenedores/VisorRegistro.vue';
@@ -174,6 +175,12 @@ function registros(c: Contenedor): void {
       </NSpace>
     </NAlert>
 
+    <!-- Podman en Windows necesita su máquina: estado, crear, encender y apagar (ronda usuario). -->
+    <PanelMaquinaPodman
+      v-else-if="estado?.motor === 'podman'"
+      :responde="estado.responde"
+      @cambio="refrescar"
+    />
     <NAlert
       v-else-if="estado && !estado.responde"
       type="warning"

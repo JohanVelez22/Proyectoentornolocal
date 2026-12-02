@@ -35,6 +35,24 @@ export function quedaALaVista(f: FilaVersion): boolean {
 export function partirRama(versiones: readonly FilaVersion[]): PartesRama {
   const visibles: FilaVersion[] = [];
   const anteriores: FilaVersion[] = [];
-  versiones.forEach((f, i) => (i === 0 || quedaALaVista(f) ? visibles : anteriores).push(f));
+  // La compilación TS de PHP (`7.4.33-ts`) del mismo parche que la primera no es «anterior»: va
+  // a la vista junto a la NTS.
+  const primera = versiones[0] ? sinCompilacion(versiones[0].version) : null;
+  versiones.forEach((f, i) =>
+    (i === 0 || quedaALaVista(f) || sinCompilacion(f.version) === primera
+      ? visibles
+      : anteriores
+    ).push(f),
+  );
   return { visibles, anteriores };
+}
+
+/** Compilación de PHP de una versión de la tabla: `ts` con el sufijo `-ts`; si no, `nts`. */
+export function compilacionPhp(version: string): 'ts' | 'nts' {
+  return /^\d+\.\d+\.\d+-ts$/.test(version) ? 'ts' : 'nts';
+}
+
+/** El número sin el sufijo de compilación (`7.4.33-ts` → `7.4.33`). */
+export function sinCompilacion(version: string): string {
+  return version.replace(/^(\d+\.\d+\.\d+)-ts$/, '$1');
 }

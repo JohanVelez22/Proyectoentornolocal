@@ -490,6 +490,11 @@ const api: ApiEntorno = {
       invocar('contenedores.composeAccion', motor, proyecto, accion, confirmacion, huella),
     composeSeguir: (motor, proyecto) => invocar('contenedores.composeSeguir', motor, proyecto),
     composeDejar: (motor, proyecto) => invocar('contenedores.composeDejar', motor, proyecto),
+    maquinaEstado: () => invocar('contenedores.maquinaEstado'),
+    maquinaPreparar: (confirmacion) => invocar('contenedores.maquinaPreparar', confirmacion),
+    maquinaEncender: () => invocar('contenedores.maquinaEncender'),
+    maquinaApagar: (confirmacion) => invocar('contenedores.maquinaApagar', confirmacion),
+    maquinaCancelar: () => invocar('contenedores.maquinaCancelar'),
   },
   avisos: {
     lista: () => invocar('avisos.lista'),

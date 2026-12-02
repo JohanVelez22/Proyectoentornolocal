@@ -17,6 +17,8 @@ import type {
   Contenedor,
   EstadoCompose,
   EstadoMotor,
+  EstadoMaquinaPodman,
+  ProgresoMaquinaPodman,
   Imagen,
   LineasContenedor,
   MotorContenedores,
@@ -464,6 +466,8 @@ export type {
   Contenedor,
   EstadoCompose,
   EstadoMotor,
+  EstadoMaquinaPodman,
+  ProgresoMaquinaPodman,
   Imagen,
   LineasContenedor,
   MotorContenedores,
@@ -3061,6 +3065,19 @@ export interface ApiEntorno {
     /** Registros del proyecto (`contenedor:lineas` con `compose: true`) hasta `composeDejar`. */
     composeSeguir(motor: MotorContenedores, proyecto: string): Promise<void>;
     composeDejar(motor: MotorContenedores, proyecto: string): Promise<void>;
+    /** Estado de la máquina de Podman (sin Podman, sin máquina, apagada, encendida…). */
+    maquinaEstado(): Promise<EstadoMaquinaPodman>;
+    /**
+     * Crea la máquina predeterminada y la enciende (`podman machine init --now`): descarga la
+     * imagen oficial (~1 GB) y usa WSL. Exige `confirmacion: true`. El avance llega por
+     * `podman:maquina`; se corta con `maquinaCancelar`.
+     */
+    maquinaPreparar(confirmacion: true): Promise<void>;
+    maquinaEncender(): Promise<void>;
+    /** Apagar detiene todos sus contenedores: exige `confirmacion: true`. */
+    maquinaApagar(confirmacion: true): Promise<void>;
+    /** Corta la operación en marcha; false si no había ninguna. */
+    maquinaCancelar(): Promise<boolean>;
   };
   avisos: {
     /** Historial (hasta 200, los más nuevos primero). */
@@ -3755,6 +3772,11 @@ export const RUTAS_IPC = [
   'contenedores.composeAccion',
   'contenedores.composeSeguir',
   'contenedores.composeDejar',
+  'contenedores.maquinaEstado',
+  'contenedores.maquinaPreparar',
+  'contenedores.maquinaEncender',
+  'contenedores.maquinaApagar',
+  'contenedores.maquinaCancelar',
   'avisos.lista',
   'avisos.marcarLeidos',
   'avisos.limpiar',
@@ -3858,6 +3880,7 @@ export const EVENTOS_IPC = [
   'mcp:confirmacion-cerrada',
   'dump:nuevo',
   'contenedor:lineas',
+  'podman:maquina',
   'busqueda:resultado',
   'busqueda:fin',
   'disco:progreso',

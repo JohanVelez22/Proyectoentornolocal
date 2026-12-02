@@ -1028,6 +1028,13 @@ export const PARAMETROS_ERROR = {
   'contenedores.sin_compose': ['motor'],
   'contenedores.compose_proveedor': [],
   'contenedores.compose_proyecto_ajeno': [],
+  // Máquina de Podman (ronda usuario)
+  'contenedores.sin_maquina': [],
+  'contenedores.maquina_existe': [],
+  'contenedores.maquina_ocupada': [],
+  'contenedores.maquina_fallo': ['codigo'],
+  'contenedores.maquina_plazo': [],
+  'contenedores.maquina_cancelada': [],
   // Catálogo en vivo e instalador (Task 16)
   'catalogo.indice_invalido': ['servicio'],
   'catalogo.sin_huella': ['servicio', 'version'],

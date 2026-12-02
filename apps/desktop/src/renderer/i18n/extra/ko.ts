@@ -503,6 +503,13 @@ export const koExtra: TextosParciales = {
         '이 컴퓨터는 로컬 네트워크에 연결되어 있지 않아 FTP로 공유할 대상이 없습니다.',
       'compartir.ftp_sin_puerto':
         '공유 FTP에 사용할 수 있는 포트가 없습니다(2122–2141). 해당 포트를 사용하는 프로그램을 닫으십시오.',
+      'contenedores.sin_maquina': 'Podman 머신이 없습니다. 먼저 컨테이너에서 만드세요.',
+      'contenedores.maquina_existe': 'Podman에 이미 머신이 있습니다. 다른 머신은 만들지 않습니다.',
+      'contenedores.maquina_ocupada': 'Podman 머신 작업이 이미 진행 중입니다.',
+      'contenedores.maquina_fallo':
+        'Podman이 머신 작업을 완료하지 못했습니다(코드 {codigo}). 표시된 Podman 메시지를 확인하세요.',
+      'contenedores.maquina_plazo': 'Podman 머신 작업이 너무 오래 걸려 중단되었습니다.',
+      'contenedores.maquina_cancelada': 'Podman 머신 작업을 취소했습니다.',
       'compartir.ftp_subir_archivo': '업로드를 허용하려면 파일이 아닌 폴더를 공유하십시오.',
       'compartir.destino_sitio':
         '사이트나 프로젝트 폴더(및 그 안의 모든 것)는 파일 받기에 사용할 수 없습니다. 다른 폴더를 선택하십시오.',
@@ -5422,7 +5429,73 @@ export const koExtra: TextosParciales = {
       sinSintesis: '이 컴퓨터는 음성 합성을 제공하지 않습니다.',
     },
   },
+  panelDiagrama: {
+    ayuda:
+      '배경을 끌어 이동하고 마우스 휠로 확대·축소합니다. 테이블을 클릭(또는 검색)하면 가운데로 옮겨지고 관계가 강조되며 오른쪽에 세부 정보가 표시됩니다.',
+    cerrar: '패널 닫기',
+    clavePrimaria: '기본 키',
+    claveForanea: (destino: string) => `${destino}(으)로의 외래 키`,
+    admiteNulo: 'NULL 허용',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `기본값 ${valor}`,
+    referenciaA: '참조 대상…',
+    laReferencian: '이 테이블을 참조…',
+    ninguna: '없음.',
+    verEnEsquema: '스키마에서 보기',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'Podman 머신이 없습니다',
+    sinMaquina:
+      'Windows에서 Podman은 가벼운 가상 머신(WSL 2) 안에서 컨테이너를 실행합니다. 이 컴퓨터에는 아직 머신이 없어서 Podman이 응답하지 않습니다.',
+    avisoCrear:
+      'Podman 머신의 공식 이미지(약 1GB)를 내려받아 WSL 2로 만듭니다. WSL이 설치되어 있지 않으면 Podman이 설치를 시도하며, Windows가 관리자 권한이나 재시작을 요청할 수 있습니다.',
+    crear: 'Podman 머신 만들고 시작',
+    confirmarCrearTitulo: 'Podman 머신을 만드시겠습니까?',
+    confirmarCrear:
+      'Podman 기본 설정으로 “podman machine init --now”를 실행합니다. 몇 분 걸릴 수 있으며 취소할 수 있습니다.',
+    apagadaTitulo: (nombre: string) => `Podman 머신 “${nombre}”이(가) 중지되어 있습니다`,
+    apagada: '중지되어 있는 동안 Podman은 컨테이너를 나열하거나 실행할 수 없습니다.',
+    encender: '머신 시작',
+    encendida: '머신 실행 중',
+    apagar: '머신 중지',
+    confirmarApagarTitulo: 'Podman 머신을 중지하시겠습니까?',
+    confirmarApagar: (nombre: string) =>
+      `머신 “${nombre}”과(와) 그 안에서 실행 중인 모든 컨테이너가 중지됩니다.`,
+    encendidaSinRespuesta:
+      '머신은 실행 중이지만 Podman이 아직 응답하지 않습니다. 몇 초 기다린 뒤 “새로 고침”을 클릭하세요.',
+    desconocidoTitulo: 'Podman 머신 상태를 읽을 수 없습니다',
+    desconocido:
+      'Podman이 “podman machine list”에 응답하지 않았습니다. 설치를 확인하고 다시 시도하세요.',
+    reintentar: '다시 시도',
+    cancelar: '취소',
+    paciencia: '처음에는 약 1GB를 내려받으므로 몇 분 걸릴 수 있습니다.',
+    operacion: {
+      crear: 'Podman 머신을 만드는 중…',
+      encender: 'Podman 머신을 시작하는 중…',
+      apagar: 'Podman 머신을 중지하는 중…',
+    },
+    hecho: {
+      crear: 'Podman 머신을 만들고 시작했습니다.',
+      encender: 'Podman 머신을 시작했습니다.',
+      apagar: 'Podman 머신을 중지했습니다.',
+    },
+    cpus: (n: number) => `CPU ${n}개`,
+    memoria: (gb: number) => `메모리 ${gb}GB`,
+    disco: (gb: number) => `디스크 ${gb}GB`,
+  },
   versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe: PHP를 Apache 모듈로 불러올 때 쓰는 빌드입니다. WolfCore Dev는 PHP를 FastCGI(php-cgi)로 실행합니다. 잘 모르겠다면 NTS를 설치하세요. 둘은 같은 폴더에 들어가며, 하나를 설치하면 다른 하나가 대체됩니다.',
+        nts: 'Non Thread Safe: WolfCore Dev가 사용하는 빌드입니다(php-cgi를 통한 FastCGI). 둘은 같은 폴더에 들어가며, 하나를 설치하면 다른 하나가 대체됩니다.',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4는 2022-11-28부터 보안 패치를 받지 않습니다. Windows에 64비트 Visual C++ 2015–2022(VC15)가 설치되어 있어야 합니다. 이 컴퓨터에서 오래된 프로젝트를 유지할 때만 사용하세요.',
+    },
     mostrar: '이전 버전 표시',
     aviso:
       '지원이 끝난 버전도 표시됩니다. 더 이상 보안 패치를 받지 않습니다. 테스트하거나 해당 버전이 필요한 프로젝트를 유지할 때만 사용하고, 외부에 공개되는 곳에는 절대 사용하지 마십시오.',

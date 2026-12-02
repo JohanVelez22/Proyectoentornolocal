@@ -418,6 +418,13 @@ export const zhExtra: TextosParciales = {
         '上限无效：单个文件上限为 1 到 4096 MB，总上限为 1 到 16384 MB，且单个文件上限不能大于总上限。',
       'compartir.ftp_sin_red': '此电脑未连接到局域网：没有可以通过 FTP 共享的对象。',
       'compartir.ftp_sin_puerto': '共享 FTP 没有可用端口（2122–2141）：请关闭占用它们的程序。',
+      'contenedores.sin_maquina': 'Podman 没有虚拟机:请先在“容器”中创建。',
+      'contenedores.maquina_existe': 'Podman 已有虚拟机:不会再创建一个。',
+      'contenedores.maquina_ocupada': 'Podman 虚拟机已有操作正在进行。',
+      'contenedores.maquina_fallo':
+        'Podman 无法完成虚拟机操作(代码 {codigo})。请查看显示的 Podman 消息。',
+      'contenedores.maquina_plazo': 'Podman 虚拟机操作耗时过长,已被中止。',
+      'contenedores.maquina_cancelada': '已取消 Podman 虚拟机操作。',
       'compartir.ftp_subir_archivo': '要允许上传，请共享文件夹（而不是文件）。',
       'compartir.destino_sitio':
         '站点或项目的文件夹（及其中的任何内容）不能用于接收文件：请选择其他文件夹。',
@@ -5066,7 +5073,70 @@ export const zhExtra: TextosParciales = {
       sinSintesis: '本机不提供语音合成。',
     },
   },
+  panelDiagrama: {
+    ayuda:
+      '拖动背景可移动,用鼠标滚轮缩放。点击某个表(或搜索它)可将其居中、突出显示其关系并在右侧查看详情。',
+    cerrar: '关闭面板',
+    clavePrimaria: '主键',
+    claveForanea: (destino: string) => `指向 ${destino} 的外键`,
+    admiteNulo: '可为 NULL',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `默认 ${valor}`,
+    referenciaA: '引用…',
+    laReferencian: '被以下表引用…',
+    ninguna: '无。',
+    verEnEsquema: '在架构中查看',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'Podman 没有虚拟机',
+    sinMaquina:
+      '在 Windows 上,Podman 在一个轻量虚拟机(WSL 2)中运行容器。本机还没有虚拟机,因此 Podman 没有响应。',
+    avisoCrear:
+      '将下载 Podman 虚拟机的官方镜像(约 1 GB)并用 WSL 2 创建。若未安装 WSL,Podman 会尝试安装,Windows 可能会要求管理员权限或重启。',
+    crear: '创建并启动 Podman 虚拟机',
+    confirmarCrearTitulo: '创建 Podman 虚拟机?',
+    confirmarCrear:
+      '将以 Podman 的默认设置运行“podman machine init --now”。这可能需要几分钟,并且可以取消。',
+    apagadaTitulo: (nombre: string) => `Podman 虚拟机“${nombre}”已停止`,
+    apagada: '虚拟机停止期间,Podman 无法列出或运行容器。',
+    encender: '启动虚拟机',
+    encendida: '虚拟机运行中',
+    apagar: '停止虚拟机',
+    confirmarApagarTitulo: '停止 Podman 虚拟机?',
+    confirmarApagar: (nombre: string) => `将停止虚拟机“${nombre}”及其中运行的所有容器。`,
+    encendidaSinRespuesta: '虚拟机已在运行,但 Podman 尚未响应。请等待几秒后点击“刷新”。',
+    desconocidoTitulo: '无法读取 Podman 虚拟机的状态',
+    desconocido: 'Podman 未响应“podman machine list”。请检查安装后重试。',
+    reintentar: '重试',
+    cancelar: '取消',
+    paciencia: '首次会下载约 1 GB:可能需要几分钟。',
+    operacion: {
+      crear: '正在创建 Podman 虚拟机…',
+      encender: '正在启动 Podman 虚拟机…',
+      apagar: '正在停止 Podman 虚拟机…',
+    },
+    hecho: {
+      crear: 'Podman 虚拟机已创建并启动。',
+      encender: 'Podman 虚拟机已启动。',
+      apagar: 'Podman 虚拟机已停止。',
+    },
+    cpus: (n: number) => `${n} 个 CPU`,
+    memoria: (gb: number) => `${gb} GB 内存`,
+    disco: (gb: number) => `${gb} GB 磁盘`,
+  },
   versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe:用于将 PHP 作为 Apache 模块加载。WolfCore Dev 通过 FastCGI(php-cgi)运行 PHP:如果不确定,请安装 NTS。两者放在同一文件夹:安装其中一个会替换另一个。',
+        nts: 'Non Thread Safe:WolfCore Dev 使用的版本(php-cgi 的 FastCGI)。两者放在同一文件夹:安装其中一个会替换另一个。',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4 自 2022-11-28 起不再获得安全补丁。需要在 Windows 上安装 64 位 Visual C++ 2015–2022(VC15)。仅用于在本机维护旧项目。',
+    },
     mostrar: '显示旧版本',
     aviso:
       '也会显示已停止支持的版本：它们不再获得安全补丁。仅用于测试或维护需要它们的项目，切勿用于对外公开的内容。',

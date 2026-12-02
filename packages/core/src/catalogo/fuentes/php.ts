@@ -57,6 +57,63 @@ export function finSoportePhp(rama: string): string | null {
   return m ? `${2024 + Number(m[1])}-12-31` : null;
 }
 
+/**
+ * Ramas antiguas sin soporte (solo con «Mostrar versiones antiguas»): compilaciones x64 NTS y TS
+ * con el SHA-256 copiado del `sha256sum.txt` oficial de windows.php.net
+ * (https://downloads.php.net/~windows/releases/sha256sum.txt, consultado el 2026-12-02); nunca
+ * calculado descargando. El zip vive en `releases/archives/`. PHP 5.6 no entra: sus zips solo
+ * figuran en `archives/` sin SHA-256 publicado (el `sha1sum.txt` de esa carpeta ni siquiera los
+ * lista).
+ * - NTS (`7.4.33`): la que usa WolfCore Dev (FastCGI con `php-cgi.exe`).
+ * - TS (`7.4.33-ts`): para quien necesite el módulo de Apache; va en la misma carpeta de la rama,
+ *   así que instalar una reemplaza a la otra.
+ * Las dos piden Visual C++ 2015–2022 (VC15, x64).
+ */
+export const PHP_ANTIGUAS: readonly {
+  version: string;
+  rama: string;
+  archivo: string;
+  sha256: string;
+  finSoporte: string;
+}[] = [
+  {
+    version: '7.4.33',
+    rama: '7.4',
+    archivo: 'php-7.4.33-nts-Win32-vc15-x64.zip',
+    sha256: '14ae3250d4447c8ccfc4c45a70d90adfbcd61e728d85f0be56a7ddf8f9c8aace',
+    finSoporte: '2022-11-28',
+  },
+  {
+    version: '7.4.33-ts',
+    rama: '7.4',
+    archivo: 'php-7.4.33-Win32-vc15-x64.zip',
+    sha256: 'cdbb85b45f38f282f05764ca08648b5f92db99c75b2fb3848eb4a559f6553b48',
+    finSoporte: '2022-11-28',
+  },
+];
+const PHP_ARCHIVO = `${PHP_BASE}archives/`;
+
+/** Compilación TS (thread safe) de PHP: su versión lleva el sufijo `-ts`. */
+export function esCompilacionTsPhp(version: string): boolean {
+  return /^\d+\.\d+\.\d+-ts$/.test(version);
+}
+
+/** Versiones antiguas de PHP de la lista anterior, como entradas del índice (soporte «fin»). */
+export function versionesAntiguasPhp(): VersionDisponible[] {
+  return PHP_ANTIGUAS.map((a) => ({
+    servicio: 'php',
+    version: a.version,
+    rama: a.rama,
+    url: PHP_ARCHIVO + a.archivo,
+    sha256: a.sha256,
+    huella: { algoritmo: 'sha256', valor: a.sha256 },
+    formato: 'zip',
+    soporte: 'fin',
+    finSoporte: a.finSoporte,
+    origen: 'vivo',
+  }));
+}
+
 export const fuentePhp: FuenteVersiones = {
   servicio: 'php',
   hostsIndice: ['windows.php.net', 'downloads.php.net'],
@@ -70,7 +127,8 @@ export const fuentePhp: FuenteVersiones = {
       throw e;
     }
     const hoy = (ctx.ahora ?? new Date()).toISOString().slice(0, 10);
-    return crudas.map((v): VersionDisponible => {
+    const ramasVivas = new Set(crudas.map((v) => v.rama));
+    const vivas = crudas.map((v): VersionDisponible => {
       const fin = finSoportePhp(v.rama);
       const soporte: SoporteVersion = fin !== null && fin < hoy ? 'fin' : 'actual';
       // La huella se valida después (validarIndice): una mal formada descarta el índice.
@@ -91,5 +149,7 @@ export const fuentePhp: FuenteVersiones = {
         origen: 'vivo',
       };
     });
+    // Si un día releases.json vuelve a traer una rama antigua, manda lo publicado.
+    return [...vivas, ...versionesAntiguasPhp().filter((v) => !ramasVivas.has(v.rama ?? ''))];
   },
 };

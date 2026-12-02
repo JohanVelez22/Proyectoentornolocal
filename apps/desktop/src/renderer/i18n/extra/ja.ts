@@ -520,6 +520,15 @@ export const jaExtra: TextosParciales = {
         'このコンピューターはローカル ネットワークに接続されていないため、FTP で共有する相手がいません。',
       'compartir.ftp_sin_puerto':
         '共有用 FTP の空きポートがありません（2122–2141）。使用中のプログラムを閉じてください。',
+      'contenedores.sin_maquina':
+        'Podman のマシンがありません。まず「コンテナー」で作成してください。',
+      'contenedores.maquina_existe':
+        'Podman にはすでにマシンがあります。別のマシンは作成しません。',
+      'contenedores.maquina_ocupada': 'Podman マシンの操作がすでに実行中です。',
+      'contenedores.maquina_fallo':
+        'Podman はマシンの操作を完了できませんでした(コード {codigo})。表示された Podman のメッセージを確認してください。',
+      'contenedores.maquina_plazo': 'Podman マシンの操作に時間がかかりすぎたため中止しました。',
+      'contenedores.maquina_cancelada': 'Podman マシンの操作をキャンセルしました。',
       'compartir.ftp_subir_archivo':
         'アップロードを許可するには、ファイルではなくフォルダーを共有してください。',
       'compartir.destino_sitio':
@@ -5554,7 +5563,73 @@ export const jaExtra: TextosParciales = {
       sinSintesis: 'このパソコンでは音声合成を使えません。',
     },
   },
+  panelDiagrama: {
+    ayuda:
+      '背景をドラッグして移動し、マウスホイールで拡大・縮小します。テーブルをクリック(または検索)すると中央に表示され、関連が強調され、右側に詳細が表示されます。',
+    cerrar: 'パネルを閉じる',
+    clavePrimaria: '主キー',
+    claveForanea: (destino: string) => `${destino} への外部キー`,
+    admiteNulo: 'NULL 可',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `既定値 ${valor}`,
+    referenciaA: '参照先…',
+    laReferencian: '参照元…',
+    ninguna: 'なし。',
+    verEnEsquema: 'スキーマで表示',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'Podman のマシンがありません',
+    sinMaquina:
+      'Windows では、Podman は軽量な仮想マシン(WSL 2)の中でコンテナーを実行します。このコンピューターにはまだマシンがないため、Podman は応答しません。',
+    avisoCrear:
+      'Podman マシンの公式イメージ(約 1 GB)をダウンロードし、WSL 2 で作成します。WSL がインストールされていない場合、Podman がインストールを試み、Windows が管理者権限や再起動を求めることがあります。',
+    crear: 'Podman マシンを作成して起動',
+    confirmarCrearTitulo: 'Podman マシンを作成しますか?',
+    confirmarCrear:
+      'Podman の既定の設定で「podman machine init --now」を実行します。数分かかることがあり、キャンセルできます。',
+    apagadaTitulo: (nombre: string) => `Podman マシン「${nombre}」は停止しています`,
+    apagada: '停止している間、Podman はコンテナーの一覧表示も実行もできません。',
+    encender: 'マシンを起動',
+    encendida: 'マシン稼働中',
+    apagar: 'マシンを停止',
+    confirmarApagarTitulo: 'Podman マシンを停止しますか?',
+    confirmarApagar: (nombre: string) =>
+      `マシン「${nombre}」を停止し、その中で動いているすべてのコンテナーも停止します。`,
+    encendidaSinRespuesta:
+      'マシンは稼働していますが、Podman はまだ応答していません。数秒待ってから「更新」をクリックしてください。',
+    desconocidoTitulo: 'Podman マシンの状態を読み取れませんでした',
+    desconocido:
+      'Podman が「podman machine list」に応答しませんでした。インストールを確認して、もう一度お試しください。',
+    reintentar: '再試行',
+    cancelar: 'キャンセル',
+    paciencia: '初回は約 1 GB をダウンロードします。数分かかることがあります。',
+    operacion: {
+      crear: 'Podman マシンを作成しています…',
+      encender: 'Podman マシンを起動しています…',
+      apagar: 'Podman マシンを停止しています…',
+    },
+    hecho: {
+      crear: 'Podman マシンを作成して起動しました。',
+      encender: 'Podman マシンを起動しました。',
+      apagar: 'Podman マシンを停止しました。',
+    },
+    cpus: (n: number) => `CPU ${n} 個`,
+    memoria: (gb: number) => `メモリ ${gb} GB`,
+    disco: (gb: number) => `ディスク ${gb} GB`,
+  },
   versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe:PHP を Apache モジュールとして読み込むためのビルドです。WolfCore Dev は PHP を FastCGI(php-cgi)で実行します。迷ったら NTS をインストールしてください。両方とも同じフォルダーに入り、片方をインストールするともう片方は置き換えられます。',
+        nts: 'Non Thread Safe:WolfCore Dev が使うビルドです(php-cgi による FastCGI)。両方とも同じフォルダーに入り、片方をインストールするともう片方は置き換えられます。',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4 は 2022-11-28 にセキュリティ修正の提供が終了しました。Windows に 64 ビット版 Visual C++ 2015–2022(VC15)が必要です。このコンピューターで古いプロジェクトを保守する場合にのみ使用してください。',
+    },
     mostrar: '古いバージョンを表示',
     aviso:
       'サポートが終了したバージョンも表示されます。セキュリティ修正はもう提供されません。テストや、それを必要とするプロジェクトの保守にのみ使用し、公開するものには決して使わないでください。',

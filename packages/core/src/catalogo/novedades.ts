@@ -2,6 +2,7 @@ import type { Aviso, EntradaAviso } from '../avisos/avisos';
 import { claveMayor, claveMayorMenor } from '../rutas';
 import type { ServicioInstalable, VersionDisponible } from './catalogo';
 import { claveValida, compararVersionesDesc } from './comun';
+import { esCompilacionTsPhp } from './fuentes/php';
 import { huellaFuerte } from './huellas';
 import type { FiltroVersiones, ListadoVersiones } from './vivo';
 
@@ -141,6 +142,9 @@ export class Novedades {
       const rama = ramaDe(actual);
       if (ramasInstaladas.has(rama)) continue;
       ramasInstaladas.add(rama);
+      // Una compilación TS de PHP (`7.4.33-ts`) no tiene parches TS publicados con que comparar:
+      // la NTS del mismo número no es una versión más nueva.
+      if (servicio === 'php' && esCompilacionTsPhp(actual)) continue;
       const ultima = estables
         .filter((v) => v.rama === rama)
         .sort((a, b) => compararVersionesDesc(a.version, b.version))[0];

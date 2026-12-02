@@ -87,6 +87,18 @@ Dentro de **Servicios**, abra la pestaña **PHP** (también accesible desde `Ctr
 
 [CAPTURA: Pestaña Servicios → PHP mostrando Valores rápidos, el editor de php.ini y la lista de Copias con fecha]
 
+### 5. Contenedores con Podman: la máquina de Podman
+
+En Windows, Podman ejecuta los contenedores dentro de una máquina virtual ligera (WSL 2). Sin ella, Podman está instalado pero no responde. La pantalla **Contenedores** (en **Entorno**, visible con **Mostrar secciones avanzadas** o con `Ctrl+K`) lo detecta (`podman machine list` y `podman machine inspect`) y lo explica:
+
+- **Podman no tiene una máquina:** pulse **Crear y encender la máquina de Podman** y confirme. Se ejecuta `podman machine init --now` con la configuración por omisión de Podman: descarga la imagen oficial de la máquina (alrededor de **1 GB**) y la crea con WSL 2. Si WSL no está instalado, Podman intentará instalarlo y Windows puede pedir permisos de administrador o reiniciar. El avance se ve en vivo y se puede **Cancelar**.
+- **La máquina está apagada:** pulse **Encender máquina**.
+- **Máquina encendida:** una barra muestra su nombre y recursos (WSL, CPU, memoria y disco) y **Apagar máquina**, que pide confirmación porque detiene todos los contenedores que corren en ella.
+
+WolfCore Dev usa el `podman.exe` de su carpeta de instalación (por ejemplo `%LOCALAPPDATA%\Programs\Podman`), sin consola de por medio y con argumentos fijos; nunca borra una máquina ni cambia su configuración. Si Podman ya responde sin máquina (Linux), no se muestra nada de esto.
+
+[CAPTURA: Contenedores con Podman sin máquina y el botón Crear y encender la máquina de Podman]
+
 ## Ejemplo
 
 Quiere subir archivos de hasta 64 MB en su proyecto PHP 8.4 y arrancar cada día solo Nginx, PHP 8.4 y MySQL:

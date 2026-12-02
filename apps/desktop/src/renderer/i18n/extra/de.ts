@@ -555,6 +555,16 @@ export const deExtra: TextosParciales = {
         'Dieser Computer ist mit keinem lokalen Netz verbunden: Es gibt niemanden, mit dem per FTP geteilt werden kann.',
       'compartir.ftp_sin_puerto':
         'Für das Freigabe-FTP ist kein Port frei (2122–2141): Schließen Sie das Programm, das sie belegt.',
+      'contenedores.sin_maquina':
+        'Podman hat keine Maschine: Erstellen Sie sie zuerst unter Container.',
+      'contenedores.maquina_existe':
+        'Podman hat bereits eine Maschine: Es wird keine weitere erstellt.',
+      'contenedores.maquina_ocupada': 'Es läuft bereits ein Vorgang mit der Podman-Maschine.',
+      'contenedores.maquina_fallo':
+        'Podman konnte den Vorgang mit der Maschine nicht abschließen (Code {codigo}). Prüfen Sie die angezeigten Meldungen von Podman.',
+      'contenedores.maquina_plazo':
+        'Der Vorgang mit der Podman-Maschine dauerte zu lange und wurde abgebrochen.',
+      'contenedores.maquina_cancelada': 'Vorgang mit der Podman-Maschine abgebrochen.',
       'compartir.ftp_subir_archivo':
         'Um Hochladen zu erlauben, geben Sie einen Ordner frei (keine Datei).',
       'compartir.destino_sitio':
@@ -5748,7 +5758,73 @@ export const deExtra: TextosParciales = {
       sinSintesis: 'Dieser Computer bietet keine Sprachausgabe.',
     },
   },
+  panelDiagrama: {
+    ayuda:
+      'Ziehen Sie den Hintergrund, um sich zu bewegen, und zoomen Sie mit dem Mausrad. Klicken Sie auf eine Tabelle (oder suchen Sie sie), um sie zu zentrieren, ihre Beziehungen hervorzuheben und rechts ihre Details zu sehen.',
+    cerrar: 'Bereich schließen',
+    clavePrimaria: 'Primärschlüssel',
+    claveForanea: (destino: string) => `Fremdschlüssel auf ${destino}`,
+    admiteNulo: 'NULL erlaubt',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `Standard ${valor}`,
+    referenciaA: 'Verweist auf…',
+    laReferencian: 'Wird referenziert von…',
+    ninguna: 'Keine.',
+    verEnEsquema: 'Im Schema anzeigen',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'Podman hat keine Maschine',
+    sinMaquina:
+      'Unter Windows führt Podman Container in einer schlanken virtuellen Maschine (WSL 2) aus. Dieser Computer hat noch keine; deshalb antwortet Podman nicht.',
+    avisoCrear:
+      'Das offizielle Image der Podman-Maschine wird heruntergeladen (etwa 1 GB) und mit WSL 2 erstellt. Ist WSL nicht installiert, versucht Podman es zu installieren; Windows kann Administratorrechte oder einen Neustart verlangen.',
+    crear: 'Podman-Maschine erstellen und starten',
+    confirmarCrearTitulo: 'Podman-Maschine erstellen?',
+    confirmarCrear:
+      'Es wird „podman machine init --now“ mit den Standardeinstellungen von Podman ausgeführt. Das kann einige Minuten dauern und lässt sich abbrechen.',
+    apagadaTitulo: (nombre: string) => `Die Podman-Maschine „${nombre}“ ist gestoppt`,
+    apagada: 'Solange sie gestoppt ist, kann Podman keine Container auflisten oder ausführen.',
+    encender: 'Maschine starten',
+    encendida: 'Maschine läuft',
+    apagar: 'Maschine stoppen',
+    confirmarApagarTitulo: 'Podman-Maschine stoppen?',
+    confirmarApagar: (nombre: string) =>
+      `Die Maschine „${nombre}“ wird gestoppt, ebenso alle Container, die darin laufen.`,
+    encendidaSinRespuesta:
+      'Die Maschine läuft, aber Podman antwortet noch nicht. Warten Sie einige Sekunden und klicken Sie auf „Aktualisieren“.',
+    desconocidoTitulo: 'Der Status der Podman-Maschine konnte nicht gelesen werden',
+    desconocido:
+      'Podman hat auf „podman machine list“ nicht geantwortet. Prüfen Sie die Installation und versuchen Sie es erneut.',
+    reintentar: 'Erneut versuchen',
+    cancelar: 'Abbrechen',
+    paciencia: 'Beim ersten Mal werden etwa 1 GB heruntergeladen: Das kann einige Minuten dauern.',
+    operacion: {
+      crear: 'Podman-Maschine wird erstellt…',
+      encender: 'Podman-Maschine wird gestartet…',
+      apagar: 'Podman-Maschine wird gestoppt…',
+    },
+    hecho: {
+      crear: 'Podman-Maschine erstellt und gestartet.',
+      encender: 'Podman-Maschine gestartet.',
+      apagar: 'Podman-Maschine gestoppt.',
+    },
+    cpus: (n: number) => `${n} CPU`,
+    memoria: (gb: number) => `${gb} GB Arbeitsspeicher`,
+    disco: (gb: number) => `${gb} GB Festplatte`,
+  },
   versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe: zum Laden von PHP als Apache-Modul. WolfCore Dev nutzt PHP über FastCGI (php-cgi): Wenn Sie unsicher sind, installieren Sie NTS. Beide liegen im selben Ordner: Die Installation der einen ersetzt die andere.',
+        nts: 'Non Thread Safe: die Variante, die WolfCore Dev nutzt (FastCGI mit php-cgi). Beide liegen im selben Ordner: Die Installation der einen ersetzt die andere.',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4 erhält seit dem 28.11.2022 keine Sicherheitsupdates mehr. Es benötigt die 64-Bit-Laufzeit Visual C++ 2015–2022 (VC15) unter Windows. Nutzen Sie es nur, um ein altes Projekt auf diesem Computer zu pflegen.',
+    },
     mostrar: 'Alte Versionen anzeigen',
     aviso:
       'Auch Versionen ohne Support werden angezeigt: Sie erhalten keine Sicherheitsupdates mehr. Verwenden Sie sie nur zum Testen oder für ein Projekt, das sie braucht, nie für etwas Öffentliches.',

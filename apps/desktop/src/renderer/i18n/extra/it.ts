@@ -529,6 +529,14 @@ export const itExtra: TextosParciales = {
         'Questo computer non è collegato a una rete locale: non c’è nessuno con cui condividere via FTP.',
       'compartir.ftp_sin_puerto':
         'Non c’è una porta libera per l’FTP di Condividi (2122–2141): chiuda il programma che le usa.',
+      'contenedores.sin_maquina': 'Podman non ha una macchina: la crei prima in Container.',
+      'contenedores.maquina_existe': 'Podman ha già una macchina: non ne viene creata un’altra.',
+      'contenedores.maquina_ocupada': 'È già in corso un’operazione sulla macchina di Podman.',
+      'contenedores.maquina_fallo':
+        'Podman non è riuscito a completare l’operazione sulla macchina (codice {codigo}). Controlli i messaggi di Podman mostrati.',
+      'contenedores.maquina_plazo':
+        'L’operazione sulla macchina di Podman è durata troppo ed è stata interrotta.',
+      'contenedores.maquina_cancelada': 'Operazione sulla macchina di Podman annullata.',
       'compartir.ftp_subir_archivo':
         'Per consentire il caricamento, condivida una cartella (non un file).',
       'compartir.destino_sitio':
@@ -5639,7 +5647,73 @@ export const itExtra: TextosParciales = {
       sinSintesis: 'Questo computer non offre la sintesi vocale.',
     },
   },
+  panelDiagrama: {
+    ayuda:
+      'Trascini lo sfondo per spostarsi e usi la rotellina del mouse per lo zoom. Clicchi una tabella (o la cerchi) per centrarla, evidenziarne le relazioni e vederne i dettagli a destra.',
+    cerrar: 'Chiudi il pannello',
+    clavePrimaria: 'Chiave primaria',
+    claveForanea: (destino: string) => `Chiave esterna verso ${destino}`,
+    admiteNulo: 'ammette NULL',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `predefinito ${valor}`,
+    referenciaA: 'Fa riferimento a…',
+    laReferencian: 'Referenziata da…',
+    ninguna: 'Nessuna.',
+    verEnEsquema: 'Vedi nello schema',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'Podman non ha una macchina',
+    sinMaquina:
+      'Su Windows, Podman esegue i container dentro una macchina virtuale leggera (WSL 2). Questo computer non ne ha ancora una; per questo Podman non risponde.',
+    avisoCrear:
+      'Viene scaricata l’immagine ufficiale della macchina di Podman (circa 1 GB) e creata con WSL 2. Se WSL non è installato, Podman proverà a installarlo e Windows potrebbe chiedere permessi di amministratore o un riavvio.',
+    crear: 'Crea e avvia la macchina di Podman',
+    confirmarCrearTitulo: 'Creare la macchina di Podman?',
+    confirmarCrear:
+      'Verrà eseguito «podman machine init --now» con la configurazione predefinita di Podman. Può richiedere diversi minuti e si può annullare.',
+    apagadaTitulo: (nombre: string) => `La macchina di Podman «${nombre}» è spenta`,
+    apagada: 'Finché è spenta, Podman non può elencare né eseguire container.',
+    encender: 'Avvia macchina',
+    encendida: 'Macchina accesa',
+    apagar: 'Spegni macchina',
+    confirmarApagarTitulo: 'Spegnere la macchina di Podman?',
+    confirmarApagar: (nombre: string) =>
+      `La macchina «${nombre}» verrà spenta e tutti i container in esecuzione al suo interno verranno fermati.`,
+    encendidaSinRespuesta:
+      'La macchina è accesa, ma Podman non risponde ancora. Attenda qualche secondo e clicchi «Aggiorna».',
+    desconocidoTitulo: 'Impossibile leggere lo stato della macchina di Podman',
+    desconocido:
+      'Podman non ha risposto a «podman machine list». Verifichi l’installazione e riprovi.',
+    reintentar: 'Riprova',
+    cancelar: 'Annulla',
+    paciencia: 'La prima volta scarica circa 1 GB: può richiedere diversi minuti.',
+    operacion: {
+      crear: 'Creazione della macchina di Podman…',
+      encender: 'Avvio della macchina di Podman…',
+      apagar: 'Spegnimento della macchina di Podman…',
+    },
+    hecho: {
+      crear: 'Macchina di Podman creata e avviata.',
+      encender: 'Macchina di Podman avviata.',
+      apagar: 'Macchina di Podman spenta.',
+    },
+    cpus: (n: number) => `${n} CPU`,
+    memoria: (gb: number) => `${gb} GB di memoria`,
+    disco: (gb: number) => `${gb} GB di disco`,
+  },
   versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe: per caricare PHP come modulo di Apache. WolfCore Dev usa PHP tramite FastCGI (php-cgi): se non sa quale scegliere, installi la NTS. Entrambe vanno nella stessa cartella: installarne una sostituisce l’altra.',
+        nts: 'Non Thread Safe: quella usata da WolfCore Dev (FastCGI con php-cgi). Entrambe vanno nella stessa cartella: installarne una sostituisce l’altra.',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4 non riceve più patch di sicurezza dal 28-11-2022. Richiede Visual C++ 2015–2022 a 64 bit (VC15) installato su Windows. Lo usi solo per mantenere un vecchio progetto su questo computer.',
+    },
     mostrar: 'Mostra versioni vecchie',
     aviso:
       'Vengono mostrate anche le versioni senza supporto: non ricevono più patch di sicurezza. Le usi solo per provare o mantenere un progetto che ne ha bisogno, mai su qualcosa di esposto.',

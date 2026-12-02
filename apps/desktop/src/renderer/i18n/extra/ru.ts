@@ -522,6 +522,15 @@ export const ruExtra: TextosParciales = {
         'Этот компьютер не подключён к локальной сети: делиться по FTP не с кем.',
       'compartir.ftp_sin_puerto':
         'Нет свободного порта для FTP общего доступа (2122–2141): закройте программу, которая их занимает.',
+      'contenedores.sin_maquina':
+        'У Podman нет машины: сначала создайте её в разделе «Контейнеры».',
+      'contenedores.maquina_existe': 'У Podman уже есть машина: другая не создаётся.',
+      'contenedores.maquina_ocupada': 'С машиной Podman уже выполняется операция.',
+      'contenedores.maquina_fallo':
+        'Podman не смог завершить операцию с машиной (код {codigo}). Проверьте показанные сообщения Podman.',
+      'contenedores.maquina_plazo':
+        'Операция с машиной Podman заняла слишком много времени и была прервана.',
+      'contenedores.maquina_cancelada': 'Операция с машиной Podman отменена.',
       'compartir.ftp_subir_archivo':
         'Чтобы разрешить загрузку, откройте доступ к папке (а не к файлу).',
       'compartir.destino_sitio':
@@ -5594,7 +5603,73 @@ export const ruExtra: TextosParciales = {
       sinSintesis: 'На этом компьютере нет синтеза речи.',
     },
   },
+  panelDiagrama: {
+    ayuda:
+      'Перетаскивайте фон для перемещения и масштабируйте колесом мыши. Нажмите на таблицу (или найдите её), чтобы отцентрировать её, выделить связи и увидеть подробности справа.',
+    cerrar: 'Закрыть панель',
+    clavePrimaria: 'Первичный ключ',
+    claveForanea: (destino: string) => `Внешний ключ на ${destino}`,
+    admiteNulo: 'допускает NULL',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `по умолчанию ${valor}`,
+    referenciaA: 'Ссылается на…',
+    laReferencian: 'На неё ссылаются…',
+    ninguna: 'Нет.',
+    verEnEsquema: 'Открыть в схеме',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'У Podman нет машины',
+    sinMaquina:
+      'В Windows Podman запускает контейнеры внутри лёгкой виртуальной машины (WSL 2). На этом компьютере её ещё нет, поэтому Podman не отвечает.',
+    avisoCrear:
+      'Скачивается официальный образ машины Podman (около 1 ГБ), и она создаётся в WSL 2. Если WSL не установлен, Podman попытается его установить, и Windows может запросить права администратора или перезагрузку.',
+    crear: 'Создать и запустить машину Podman',
+    confirmarCrearTitulo: 'Создать машину Podman?',
+    confirmarCrear:
+      'Будет выполнено «podman machine init --now» с настройками Podman по умолчанию. Это может занять несколько минут; операцию можно отменить.',
+    apagadaTitulo: (nombre: string) => `Машина Podman «${nombre}» остановлена`,
+    apagada: 'Пока она остановлена, Podman не может показывать и запускать контейнеры.',
+    encender: 'Запустить машину',
+    encendida: 'Машина запущена',
+    apagar: 'Остановить машину',
+    confirmarApagarTitulo: 'Остановить машину Podman?',
+    confirmarApagar: (nombre: string) =>
+      `Машина «${nombre}» будет остановлена вместе со всеми контейнерами, работающими в ней.`,
+    encendidaSinRespuesta:
+      'Машина запущена, но Podman пока не отвечает. Подождите несколько секунд и нажмите «Обновить».',
+    desconocidoTitulo: 'Не удалось прочитать состояние машины Podman',
+    desconocido:
+      'Podman не ответил на «podman machine list». Проверьте установку и повторите попытку.',
+    reintentar: 'Повторить',
+    cancelar: 'Отмена',
+    paciencia: 'В первый раз скачивается около 1 ГБ: это может занять несколько минут.',
+    operacion: {
+      crear: 'Создание машины Podman…',
+      encender: 'Запуск машины Podman…',
+      apagar: 'Остановка машины Podman…',
+    },
+    hecho: {
+      crear: 'Машина Podman создана и запущена.',
+      encender: 'Машина Podman запущена.',
+      apagar: 'Машина Podman остановлена.',
+    },
+    cpus: (n: number) => `${n} ЦП`,
+    memoria: (gb: number) => `${gb} ГБ памяти`,
+    disco: (gb: number) => `${gb} ГБ диска`,
+  },
   versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe: для загрузки PHP как модуля Apache. WolfCore Dev запускает PHP через FastCGI (php-cgi): если не уверены, установите NTS. Обе сборки ставятся в одну папку: установка одной заменяет другую.',
+        nts: 'Non Thread Safe: сборка, которую использует WolfCore Dev (FastCGI с php-cgi). Обе сборки ставятся в одну папку: установка одной заменяет другую.',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4 не получает исправлений безопасности с 28.11.2022. Для работы нужен 64-битный Visual C++ 2015–2022 (VC15) в Windows. Используйте его только для поддержки старого проекта на этом компьютере.',
+    },
     mostrar: 'Показывать старые версии',
     aviso:
       'Показываются и версии без поддержки: они больше не получают исправлений безопасности. Используйте их только для тестов или поддержки проекта, которому они нужны, и никогда — для чего-то открытого.',

@@ -37,7 +37,13 @@ import {
 } from 'naive-ui';
 import { computed, h, onMounted, ref, watch, type Component } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import type { DisponibilidadAdminer, MotorBd, MotorSql, ObjetivoSqlIpc } from '../../shared/api';
+import type {
+  DisponibilidadAdminer,
+  MotorBd,
+  MotorSql,
+  ObjetivoSqlIpc,
+  RefTabla,
+} from '../../shared/api';
 import { api } from '../api';
 import DialogoConexion from '../componentes/DialogoConexion.vue';
 import DialogoConsultasLentas from '../componentes/DialogoConsultasLentas.vue';
@@ -232,9 +238,16 @@ function abrirInstantaneas(base: string): void {
   baseElegida.value = base;
   dlgInstantaneas.value = true;
 }
-function abrirEsquema(base: string): void {
+/** Tabla con la que se abre el visor de esquema («Ver en Esquema» del diagrama). */
+const tablaEsquema = ref<RefTabla | null>(null);
+function abrirEsquema(base: string, tabla: RefTabla | null = null): void {
   baseElegida.value = base;
+  tablaEsquema.value = tabla;
   dlgEsquema.value = true;
+}
+function verEnEsquema(r: RefTabla): void {
+  dlgDiagrama.value = false;
+  abrirEsquema(baseElegida.value, r);
 }
 function abrirDiagrama(base: string): void {
   baseElegida.value = base;
@@ -811,6 +824,7 @@ const textoSinMotor = computed(() =>
       :motor="motorSql"
       :objetivo="bd.objetivo(motorSql) as ObjetivoSqlIpc"
       :base="baseElegida"
+      :tabla-inicial="tablaEsquema"
     />
     <DialogoDiagrama
       v-if="motorSql"
@@ -818,6 +832,7 @@ const textoSinMotor = computed(() =>
       :motor="motorSql"
       :objetivo="bd.objetivo(motorSql) as ObjetivoSqlIpc"
       :base="baseElegida"
+      @ver-en-esquema="verEnEsquema"
     />
 
     <NModal

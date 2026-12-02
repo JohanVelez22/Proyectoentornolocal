@@ -535,6 +535,14 @@ export const nlExtra: TextosParciales = {
         'Deze computer is niet verbonden met een lokaal netwerk: er is niemand om via FTP mee te delen.',
       'compartir.ftp_sin_puerto':
         'Er is geen vrije poort voor de Delen-FTP (2122–2141): sluit het programma dat ze gebruikt.',
+      'contenedores.sin_maquina': 'Podman heeft geen machine: maak die eerst aan bij Containers.',
+      'contenedores.maquina_existe': 'Podman heeft al een machine: er wordt geen andere gemaakt.',
+      'contenedores.maquina_ocupada': 'Er loopt al een bewerking op de Podman-machine.',
+      'contenedores.maquina_fallo':
+        'Podman kon de bewerking op de machine niet voltooien (code {codigo}). Bekijk de getoonde meldingen van Podman.',
+      'contenedores.maquina_plazo':
+        'De bewerking op de Podman-machine duurde te lang en is afgebroken.',
+      'contenedores.maquina_cancelada': 'Bewerking op de Podman-machine geannuleerd.',
       'compartir.ftp_subir_archivo': 'Deel een map (geen bestand) om uploaden toe te staan.',
       'compartir.destino_sitio':
         'De map van een site of project (of iets daarin) kan niet worden gebruikt om bestanden te ontvangen: kies een andere.',
@@ -5677,7 +5685,73 @@ export const nlExtra: TextosParciales = {
       sinSintesis: 'Deze computer biedt geen spraaksynthese.',
     },
   },
+  panelDiagrama: {
+    ayuda:
+      'Sleep de achtergrond om te bewegen en zoom met het muiswiel. Klik op een tabel (of zoek die op) om hem te centreren, zijn relaties te markeren en rechts de details te zien.',
+    cerrar: 'Paneel sluiten',
+    clavePrimaria: 'Primaire sleutel',
+    claveForanea: (destino: string) => `Vreemde sleutel naar ${destino}`,
+    admiteNulo: 'staat NULL toe',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `standaard ${valor}`,
+    referenciaA: 'Verwijst naar…',
+    laReferencian: 'Waarnaar verwezen wordt door…',
+    ninguna: 'Geen.',
+    verEnEsquema: 'Bekijken in Schema',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'Podman heeft geen machine',
+    sinMaquina:
+      'Op Windows draait Podman containers in een lichte virtuele machine (WSL 2). Deze computer heeft er nog geen; daarom reageert Podman niet.',
+    avisoCrear:
+      'De officiële image van de Podman-machine wordt gedownload (ongeveer 1 GB) en met WSL 2 aangemaakt. Als WSL niet geïnstalleerd is, probeert Podman het te installeren en kan Windows om beheerdersrechten of een herstart vragen.',
+    crear: 'Podman-machine maken en starten',
+    confirmarCrearTitulo: 'Podman-machine maken?',
+    confirmarCrear:
+      '„podman machine init --now” wordt uitgevoerd met de standaardinstellingen van Podman. Dit kan enkele minuten duren en kan worden geannuleerd.',
+    apagadaTitulo: (nombre: string) => `De Podman-machine „${nombre}” is gestopt`,
+    apagada: 'Zolang ze gestopt is, kan Podman geen containers tonen of uitvoeren.',
+    encender: 'Machine starten',
+    encendida: 'Machine draait',
+    apagar: 'Machine stoppen',
+    confirmarApagarTitulo: 'Podman-machine stoppen?',
+    confirmarApagar: (nombre: string) =>
+      `De machine „${nombre}” wordt gestopt, samen met alle containers die erin draaien.`,
+    encendidaSinRespuesta:
+      'De machine draait, maar Podman reageert nog niet. Wacht enkele seconden en klik op „Vernieuwen”.',
+    desconocidoTitulo: 'De status van de Podman-machine kon niet worden gelezen',
+    desconocido:
+      'Podman reageerde niet op „podman machine list”. Controleer de installatie en probeer het opnieuw.',
+    reintentar: 'Opnieuw proberen',
+    cancelar: 'Annuleren',
+    paciencia: 'De eerste keer wordt ongeveer 1 GB gedownload: dit kan enkele minuten duren.',
+    operacion: {
+      crear: 'Podman-machine wordt gemaakt…',
+      encender: 'Podman-machine wordt gestart…',
+      apagar: 'Podman-machine wordt gestopt…',
+    },
+    hecho: {
+      crear: 'Podman-machine gemaakt en gestart.',
+      encender: 'Podman-machine gestart.',
+      apagar: 'Podman-machine gestopt.',
+    },
+    cpus: (n: number) => `${n} CPU`,
+    memoria: (gb: number) => `${gb} GB geheugen`,
+    disco: (gb: number) => `${gb} GB schijf`,
+  },
   versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe: om PHP als Apache-module te laden. WolfCore Dev gebruikt PHP via FastCGI (php-cgi): twijfelt u, installeer dan NTS. Beide komen in dezelfde map: de ene installeren vervangt de andere.',
+        nts: 'Non Thread Safe: de versie die WolfCore Dev gebruikt (FastCGI met php-cgi). Beide komen in dezelfde map: de ene installeren vervangt de andere.',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4 krijgt sinds 28-11-2022 geen beveiligingsupdates meer. Het vereist de 64-bits Visual C++ 2015–2022 (VC15) op Windows. Gebruik het alleen om een oud project op deze computer te onderhouden.',
+    },
     mostrar: 'Oude versies tonen',
     aviso:
       'Ook versies zonder ondersteuning worden getoond: ze krijgen geen beveiligingspatches meer. Gebruik ze alleen om te testen of een project te onderhouden dat ze nodig heeft, nooit voor iets dat openbaar is.',

@@ -6,6 +6,7 @@ import type {
   VersionDisponible,
 } from './catalogo';
 import { compararVersionesDesc } from './comun';
+import { esCompilacionTsPhp } from './fuentes/php';
 import { fuenteFirmaDe, huellaFuerte } from './huellas';
 import type { ListadoVersiones } from './vivo';
 
@@ -201,9 +202,13 @@ export function armarTabla(e: EntradaTabla): TablaVersiones {
   }
   for (const r of ramas.values()) {
     r.versiones.sort((a, b) => compararVersionesDesc(a.version, b.version));
-    // La más nueva publicada de la rama (sin contar lo instalado que ya no se publica).
-    const publicada = r.versiones.find((f) => porVersion.has(f.version))?.version ?? null;
+    // La más nueva publicada de la rama (sin contar lo instalado que ya no se publica). En PHP,
+    // una compilación TS solo se compara con otras TS (y NTS con NTS): no son parches entre sí.
+    const ts = (v: string): boolean => e.servicio === 'php' && esCompilacionTsPhp(v);
     for (const f of r.versiones) {
+      const publicada =
+        r.versiones.find((x) => porVersion.has(x.version) && ts(x.version) === ts(f.version))
+          ?.version ?? null;
       if (f.instalada && publicada && compararVersionesDesc(publicada, f.version) < 0) {
         f.actualizacion = publicada;
       }

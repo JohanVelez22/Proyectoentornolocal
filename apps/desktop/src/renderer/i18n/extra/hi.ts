@@ -466,6 +466,13 @@ export const hiExtra: TextosParciales = {
         'यह कंप्यूटर किसी लोकल नेटवर्क से नहीं जुड़ा है: FTP से साझा करने के लिए कोई नहीं है।',
       'compartir.ftp_sin_puerto':
         'साझा करने वाले FTP के लिए कोई पोर्ट खाली नहीं है (2122–2141): उन्हें उपयोग करने वाला प्रोग्राम बंद करें।',
+      'contenedores.sin_maquina': 'Podman के पास कोई मशीन नहीं है: पहले कंटेनर में इसे बनाएँ।',
+      'contenedores.maquina_existe': 'Podman के पास पहले से एक मशीन है: दूसरी नहीं बनाई जाती।',
+      'contenedores.maquina_ocupada': 'Podman मशीन पर पहले से एक कार्य चल रहा है।',
+      'contenedores.maquina_fallo':
+        'Podman मशीन का कार्य पूरा नहीं कर सका (कोड {codigo})। दिखाए गए Podman संदेश देखें।',
+      'contenedores.maquina_plazo': 'Podman मशीन के कार्य में बहुत समय लगा और उसे रोक दिया गया।',
+      'contenedores.maquina_cancelada': 'Podman मशीन का कार्य रद्द किया गया।',
       'compartir.ftp_subir_archivo': 'अपलोड की अनुमति देने के लिए फ़ोल्डर साझा करें (फ़ाइल नहीं)।',
       'compartir.destino_sitio':
         'किसी साइट या प्रोजेक्ट का फ़ोल्डर (या उसके भीतर कुछ भी) फ़ाइलें प्राप्त करने के लिए नहीं चलता: कोई दूसरा चुनें।',
@@ -5298,7 +5305,71 @@ export const hiExtra: TextosParciales = {
       sinSintesis: 'यह कंप्यूटर वाक् संश्लेषण नहीं देता।',
     },
   },
+  panelDiagrama: {
+    ayuda:
+      'घूमने के लिए पृष्ठभूमि खींचें और ज़ूम के लिए माउस व्हील का उपयोग करें। किसी तालिका को बीच में लाने, उसके संबंध हाइलाइट करने और दाईं ओर उसका विवरण देखने के लिए उस पर क्लिक करें (या उसे खोजें)।',
+    cerrar: 'पैनल बंद करें',
+    clavePrimaria: 'प्राथमिक कुंजी',
+    claveForanea: (destino: string) => `${destino} की ओर विदेशी कुंजी`,
+    admiteNulo: 'NULL स्वीकार्य',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `डिफ़ॉल्ट ${valor}`,
+    referenciaA: 'संदर्भित करती है…',
+    laReferencian: 'इसे संदर्भित करती हैं…',
+    ninguna: 'कोई नहीं।',
+    verEnEsquema: 'स्कीमा में देखें',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'Podman के पास कोई मशीन नहीं है',
+    sinMaquina:
+      'Windows पर Podman कंटेनरों को एक हल्की वर्चुअल मशीन (WSL 2) के अंदर चलाता है। इस कंप्यूटर पर अभी कोई नहीं है; इसलिए Podman जवाब नहीं देता।',
+    avisoCrear:
+      'Podman मशीन की आधिकारिक इमेज (लगभग 1 GB) डाउनलोड होती है और WSL 2 के साथ बनाई जाती है। यदि WSL इंस्टॉल नहीं है, तो Podman उसे इंस्टॉल करने का प्रयास करेगा और Windows व्यवस्थापक अनुमति या पुनः आरंभ माँग सकता है।',
+    crear: 'Podman मशीन बनाएँ और चालू करें',
+    confirmarCrearTitulo: 'Podman मशीन बनाएँ?',
+    confirmarCrear:
+      'Podman की डिफ़ॉल्ट सेटिंग्स के साथ “podman machine init --now” चलाया जाएगा। इसमें कई मिनट लग सकते हैं और इसे रद्द किया जा सकता है।',
+    apagadaTitulo: (nombre: string) => `Podman मशीन “${nombre}” बंद है`,
+    apagada: 'जब तक यह बंद है, Podman कंटेनर न सूचीबद्ध कर सकता है न चला सकता है।',
+    encender: 'मशीन चालू करें',
+    encendida: 'मशीन चालू है',
+    apagar: 'मशीन बंद करें',
+    confirmarApagarTitulo: 'Podman मशीन बंद करें?',
+    confirmarApagar: (nombre: string) => `मशीन “${nombre}” बंद होगी और उसमें चल रहे सभी कंटेनर रुक जाएँगे।`,
+    encendidaSinRespuesta:
+      'मशीन चालू है, पर Podman अभी जवाब नहीं दे रहा। कुछ सेकंड प्रतीक्षा करें और “रीफ़्रेश” पर क्लिक करें।',
+    desconocidoTitulo: 'Podman मशीन की स्थिति पढ़ी नहीं जा सकी',
+    desconocido: 'Podman ने “podman machine list” का जवाब नहीं दिया। इंस्टॉलेशन जाँचें और फिर से प्रयास करें।',
+    reintentar: 'फिर से प्रयास करें',
+    cancelar: 'रद्द करें',
+    paciencia: 'पहली बार लगभग 1 GB डाउनलोड होता है: इसमें कई मिनट लग सकते हैं।',
+    operacion: {
+      crear: 'Podman मशीन बनाई जा रही है…',
+      encender: 'Podman मशीन चालू की जा रही है…',
+      apagar: 'Podman मशीन बंद की जा रही है…',
+    },
+    hecho: {
+      crear: 'Podman मशीन बनाई और चालू की गई।',
+      encender: 'Podman मशीन चालू की गई।',
+      apagar: 'Podman मशीन बंद की गई।',
+    },
+    cpus: (n: number) => `${n} CPU`,
+    memoria: (gb: number) => `${gb} GB मेमोरी`,
+    disco: (gb: number) => `${gb} GB डिस्क`,
+  },
   versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe: PHP को Apache मॉड्यूल के रूप में लोड करने के लिए। WolfCore Dev PHP को FastCGI (php-cgi) से चलाता है: यदि निश्चित नहीं हैं, तो NTS इंस्टॉल करें। दोनों एक ही फ़ोल्डर में जाते हैं: एक को इंस्टॉल करने से दूसरा बदल जाता है।',
+        nts: 'Non Thread Safe: वही बिल्ड जिसे WolfCore Dev उपयोग करता है (php-cgi के साथ FastCGI)। दोनों एक ही फ़ोल्डर में जाते हैं: एक को इंस्टॉल करने से दूसरा बदल जाता है।',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4 को 28-11-2022 से सुरक्षा पैच नहीं मिलते। इसके लिए Windows में 64-बिट Visual C++ 2015–2022 (VC15) इंस्टॉल होना चाहिए। इसे केवल इस कंप्यूटर पर किसी पुराने प्रोजेक्ट को बनाए रखने के लिए उपयोग करें।',
+    },
     mostrar: 'पुराने संस्करण दिखाएँ',
     aviso:
       'बिना समर्थन वाले संस्करण भी दिखाए जाते हैं: इन्हें अब सुरक्षा पैच नहीं मिलते। इन्हें केवल परीक्षण या ऐसे प्रोजेक्ट के रखरखाव के लिए उपयोग करें जिसे इनकी ज़रूरत हो, कभी भी सार्वजनिक चीज़ पर नहीं।',

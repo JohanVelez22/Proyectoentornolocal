@@ -16,6 +16,7 @@ import {
   type AvisoCompose,
   type RevisionCompose,
 } from './compose';
+import { MaquinaPodman, type ProgresoMaquinaPodman } from './maquinaPodman';
 import {
   entradasJson,
   enlacesWeb,
@@ -165,6 +166,8 @@ export interface DepsContenedores {
   entorno?: NodeJS.ProcessEnv;
   /** Emite un lote de líneas de registro (el núcleo lo publica como `contenedor:lineas`). */
   emitir: (d: LineasContenedor) => void;
+  /** Avance de crear, encender o apagar la máquina de Podman (`podman:maquina`). */
+  emitirMaquina?: (p: ProgresoMaquinaPodman) => void;
   /** Un contenedor que estaba en marcha apareció detenido sin que se lo pidiéramos. */
   alDetenido?: (d: DetenidoInesperado) => void;
   /** Proyectos de WolfCore (id, nombre y carpeta) para compose; sin esto no hay compose. */
@@ -444,7 +447,19 @@ export class Contenedores {
   private readonly registros = new Map<string, { refs: number; cortar: () => void }>();
   private temporizador: ReturnType<typeof setInterval> | null = null;
 
-  constructor(private readonly d: DepsContenedores) {}
+  /** Máquina de Podman (Windows y macOS): estado, crear, encender y apagar. */
+  readonly maquina: MaquinaPodman;
+
+  constructor(private readonly d: DepsContenedores) {
+    this.maquina = new MaquinaPodman({
+      exec: d.exec,
+      lanzar: d.lanzar,
+      ubicar: async () => (await this.ubicar('podman'))?.ruta ?? null,
+      entorno: () => this.entornoLocal('podman').env,
+      ...(d.emitirMaquina ? { emitir: d.emitirMaquina } : {}),
+      invalidar: () => this.deteccion.delete('podman'),
+    });
+  }
 
   private get ahora(): number {
     return this.d.ahora ? this.d.ahora() : Date.now();
@@ -1218,6 +1233,7 @@ export class Contenedores {
 
   /** Corta todos los registros y la vigilancia (al cerrar la app). */
   cerrar(): void {
+    this.maquina.cerrar();
     if (this.temporizador) clearInterval(this.temporizador);
     this.temporizador = null;
     for (const e of [...this.registros.values()]) e.cortar();

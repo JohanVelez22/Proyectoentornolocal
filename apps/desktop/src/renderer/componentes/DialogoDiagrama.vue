@@ -4,12 +4,13 @@ import '@vue-flow/core/dist/style.css';
 import { Add, DocumentOutline, Grid, ImageOutline, Remove, ScanOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NModal, NSkeleton, useMessage } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue';
-import type { EsquemaBase, MotorSql, ObjetivoSqlIpc } from '../../shared/api';
+import type { EsquemaBase, MotorSql, ObjetivoSqlIpc, RefTabla } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { mensajeDeError } from '../utilidades/errores';
 import {
+  claveTabla,
   construirDiagrama,
   esquemasDe,
   listaTablas,
@@ -26,6 +27,7 @@ import BotonIcono from './BotonIcono.vue';
 import Desplegable from './Desplegable.vue';
 import EstadoVacio from './EstadoVacio.vue';
 import NodoTablaDiagrama from './NodoTablaDiagrama.vue';
+import PanelTablaDiagrama from './PanelTablaDiagrama.vue';
 
 /**
  * Diagrama de la base (F5, idea 17), solo lectura: tablas con sus columnas, PK y FK, y las
@@ -33,6 +35,11 @@ import NodoTablaDiagrama from './NodoTablaDiagrama.vue';
  * (`bd.esquema`: metadatos). Con muchas tablas dibuja un máximo (las más cercanas a la elegida) y lo
  * avisa; el cálculo de posiciones va en un Worker. Se puede guardar como SVG o PNG: el diálogo de
  * guardar lo abre el proceso principal.
+ *
+ * Elegir una tabla (pulsándola o con el buscador) la centra y la resalta con sus líneas, atenúa el
+ * resto y abre a la derecha su panel (columnas, índices y relaciones; ronda usuario). Antes, el
+ * buscador volvía a dibujar sin marcar nada y el clic alternaba la marca: un segundo evento de
+ * clic del mismo gesto la quitaba.
  */
 const props = defineProps<{
   motor: MotorSql;
@@ -40,6 +47,7 @@ const props = defineProps<{
   base: string;
 }>();
 const mostrar = defineModel<boolean>('show', { required: true });
+const emit = defineEmits<{ verEnEsquema: [r: RefTabla] }>();
 
 const t = textos.esquemaBd;
 const d = textos.diagramaBd;
@@ -49,10 +57,15 @@ const ID_FLUJO = 'diagrama-bd';
 const { fitView, zoomIn, zoomOut, getNodes, onNodesInitialized } = useVueFlow({ id: ID_FLUJO });
 /** Ajustar la vista cuando las tablas nuevas ya tienen su tamaño medido (antes no hay con qué). */
 let ajustarAlMedir = false;
+/** Tabla que se eligió con el buscador y aún no estaba dibujada: se elige al medirse. */
+let elegirAlMedir: string | null = null;
 onNodesInitialized(() => {
   if (!ajustarAlMedir) return;
   ajustarAlMedir = false;
-  vistaInicial();
+  const pendiente = elegirAlMedir;
+  elegirAlMedir = null;
+  if (pendiente !== null && nodos.value.some((n) => n.id === pendiente)) elegir(pendiente);
+  else vistaInicial();
 });
 
 /**
@@ -142,9 +155,10 @@ async function cargar(): Promise<void> {
 }
 
 /** Arma el diagrama (con el foco y el esquema elegidos) y calcula las posiciones en el Worker. */
-async function rearmar(foco: string | null): Promise<void> {
+async function rearmar(foco: string | null, elegirTras: string | null = null): Promise<void> {
   const e = esquema.value;
   if (!e) return;
+  elegirAlMedir = elegirTras;
   const mia = ++peticion;
   const dg = construirDiagrama(e, { foco, esquema: filtroEsquema.value });
   diagrama.value = dg;
@@ -211,8 +225,42 @@ function alElegirEsquema(v: string): void {
   void rearmar(null);
 }
 
+/**
+ * Elige una tabla ya dibujada: se resalta con sus líneas y vecinas, se centra a un zoom legible y
+ * se abre su panel. No alterna: el mismo gesto puede llegar dos veces (clic y fin de arrastre).
+ */
+function elegir(id: string): void {
+  elegida.value = id;
+  void nextTick(() =>
+    fitView({ nodes: [id], padding: 0.6, minZoom: 0.6, maxZoom: 1, duration: 250 }),
+  );
+}
+
 function alElegirNodo(id: string): void {
-  elegida.value = elegida.value === id ? null : id;
+  if (elegida.value !== id) elegir(id);
+}
+
+/** Buscador y saltos del panel: si la tabla no está dibujada (base grande), se redibuja en torno a ella. */
+function irATabla(id: string): void {
+  if (nodos.value.some((n) => n.id === id) && !calculando.value) elegir(id);
+  else void rearmar(id, id);
+}
+
+const tablaElegida = computed(() => {
+  const id = elegida.value;
+  if (id === null) return null;
+  return esquema.value?.tablas.find((x) => claveTabla(x.esquema, x.nombre) === id) ?? null;
+});
+const existe = (r: RefTabla): boolean =>
+  !!esquema.value?.tablas.some(
+    (x) =>
+      x.esquema === r.esquema &&
+      x.nombre === r.tabla &&
+      (!filtroEsquema.value || x.esquema === filtroEsquema.value),
+  );
+
+function verEnEsquema(r: RefTabla): void {
+  emit('verEnEsquema', r);
 }
 
 /* ---- Exportar ---- */
@@ -302,11 +350,12 @@ const hayNodos = computed(() => (diagrama.value?.nodos.length ?? 0) > 0);
           class="selector ancho"
           size="small"
           filterable
-          :value="diagrama?.foco ?? null"
+          :value="elegida ?? diagrama?.foco ?? null"
           :options="opcionesTabla"
           :placeholder="d.buscar"
           :aria-label="d.enfocar"
-          @update:value="(v: string) => rearmar(v)"
+          data-testid="diagrama-buscar"
+          @update:value="(v: string) => irATabla(v)"
         />
         <div class="botones">
           <BotonIcono :icono="Add" :etiqueta="d.acercar" @click="zoomIn()" />
@@ -343,31 +392,42 @@ const hayNodos = computed(() => (diagrama.value?.nodos.length ?? 0) > 0);
         {{ d.fueraDeVista(diagrama.fueraDeVista) }}
       </p>
 
-      <div class="lienzo diagrama-bd" role="img" :aria-label="d.lienzo" :aria-busy="calculando">
-        <VueFlow
-          :id="ID_FLUJO"
-          :nodes="nodos"
-          :edges="aristas"
-          :nodes-connectable="false"
-          :elements-selectable="false"
-          :delete-key-code="null"
-          :selection-key-code="null"
-          :min-zoom="0.05"
-          :max-zoom="2"
-          only-render-visible-elements
-          @node-click="({ node }: { node: Node }) => alElegirNodo(node.id)"
-          @pane-click="elegida = null"
-        >
-          <template #node-tabla="{ data }">
-            <NodoTablaDiagrama :data="data" />
-          </template>
-        </VueFlow>
-        <div v-if="calculando" class="calculando" aria-live="polite">
-          <NIcon :size="16"><ScanOutline /></NIcon>
-          {{ d.calculando }}
+      <div class="area diagrama-bd" :class="{ 'con-panel': tablaElegida }">
+        <div class="lienzo" role="img" :aria-label="d.lienzo" :aria-busy="calculando">
+          <VueFlow
+            :id="ID_FLUJO"
+            :nodes="nodos"
+            :edges="aristas"
+            :nodes-connectable="false"
+            :elements-selectable="false"
+            :delete-key-code="null"
+            :selection-key-code="null"
+            :min-zoom="0.05"
+            :max-zoom="2"
+            only-render-visible-elements
+            @node-click="({ node }: { node: Node }) => alElegirNodo(node.id)"
+            @pane-click="elegida = null"
+          >
+            <template #node-tabla="{ data }">
+              <NodoTablaDiagrama :data="data" />
+            </template>
+          </VueFlow>
+          <div v-if="calculando" class="calculando" aria-live="polite">
+            <NIcon :size="16"><ScanOutline /></NIcon>
+            {{ d.calculando }}
+          </div>
         </div>
+        <PanelTablaDiagrama
+          v-if="tablaElegida"
+          :motor="motor"
+          :tabla="tablaElegida"
+          :existe="existe"
+          @cerrar="elegida = null"
+          @ir="(r: RefTabla) => irATabla(claveTabla(r.esquema, r.tabla))"
+          @esquema="verEnEsquema"
+        />
       </div>
-      <p class="nota">{{ d.ayuda }}</p>
+      <p class="nota">{{ textos.panelDiagrama.ayuda }}</p>
       <p class="nota">{{ d.leyenda }}</p>
     </template>
   </NModal>
@@ -413,9 +473,18 @@ const hayNodos = computed(() => (diagrama.value?.nodos.length ?? 0) > 0);
   font-size: var(--wc-texto-xs);
   opacity: 0.85;
 }
+.area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wc-esp-2);
+  height: clamp(340px, 56vh, 640px);
+}
+.area.con-panel {
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 30%, 340px);
+}
 .lienzo {
   position: relative;
-  height: clamp(340px, 56vh, 640px);
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--dg-borde);
   border-radius: var(--wc-radio-sm);
@@ -442,7 +511,7 @@ const hayNodos = computed(() => (diagrama.value?.nodos.length ?? 0) > 0);
   stroke-width: 2.5;
 }
 .lienzo :deep(.vue-flow__edge.tenue) {
-  opacity: 0.25;
+  opacity: 0.15;
 }
 .lienzo :deep(.vue-flow__edge-text) {
   fill: var(--dg-texto);

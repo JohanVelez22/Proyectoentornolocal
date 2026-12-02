@@ -33,6 +33,8 @@ const props = defineProps<{
   ocupada: boolean;
   /** Se puede instalar esta versión (Composer solo instala la última). */
   instalable: boolean;
+  /** PHP con TS y NTS en la misma serie: cuál es esta (null si no hace falta decirlo). */
+  compilacion?: 'ts' | 'nts' | null;
 }>();
 const emit = defineEmits<{
   instalar: [];
@@ -75,7 +77,17 @@ const huellaTexto = computed(() =>
   >
     <!-- Una sola línea: versión, firma, estado y, a la derecha, Instalar o las acciones de lo instalado. -->
     <div class="linea">
-      <span class="numero" :title="f.version">{{ f.version }}</span>
+      <span class="numero" :title="f.version">{{
+        compilacion ? f.version.replace(/-ts$/, '') : f.version
+      }}</span>
+      <NTooltip v-if="compilacion">
+        <template #trigger>
+          <span class="marca compilacion" tabindex="0" :data-compilacion="compilacion">{{
+            textos.versionesAntiguas.compilacion[compilacion]
+          }}</span>
+        </template>
+        {{ textos.versionesAntiguas.compilacion.ayuda[compilacion] }}
+      </NTooltip>
       <NTooltip v-if="f.huella === 'firmada'">
         <template #trigger>
           <span class="firma ok" role="img" :aria-label="t.marcas.firmada" tabindex="0">

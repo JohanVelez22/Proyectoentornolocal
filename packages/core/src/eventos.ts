@@ -5,6 +5,7 @@ import type { EventoChat } from './chat/servicio';
 import type { EstadoTelegram } from './telegram/servicio';
 import type { EstadoCopias } from './copias/tipos';
 import type { LineasContenedor } from './contenedores/contenedores';
+import type { ProgresoMaquinaPodman } from './contenedores/maquinaPodman';
 import type { MotorBd } from './bd/env';
 import type { FinBusqueda, LoteBusqueda } from './herramientas/buscar';
 import type { EstadoCompartir } from './compartir/compartir';
@@ -138,6 +139,8 @@ export type EventosNucleo = {
   'dump:nuevo': ResumenDump;
   /** Líneas nuevas (saneadas) del registro de un contenedor que se está siguiendo. */
   'contenedor:lineas': LineasContenedor;
+  /** Avance de crear, encender o apagar la máquina de Podman (ronda usuario). */
+  'podman:maquina': ProgresoMaquinaPodman;
   /** Un lote de resultados de una búsqueda en curso (herramienta Buscar). */
   'busqueda:resultado': LoteBusqueda;
   /** La búsqueda terminó (con su resumen) o falló (con su error). Siempre llega una vez. */

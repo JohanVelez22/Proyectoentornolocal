@@ -512,6 +512,13 @@ export const idExtra: TextosParciales = {
         'Komputer ini tidak terhubung ke jaringan lokal: tidak ada yang bisa diajak berbagi lewat FTP.',
       'compartir.ftp_sin_puerto':
         'Tidak ada port kosong untuk FTP Bagikan (2122–2141): tutup program yang memakainya.',
+      'contenedores.sin_maquina': 'Podman belum punya mesin: buat dulu di Kontainer.',
+      'contenedores.maquina_existe': 'Podman sudah punya mesin: tidak dibuat mesin lain.',
+      'contenedores.maquina_ocupada': 'Sudah ada operasi yang berjalan pada mesin Podman.',
+      'contenedores.maquina_fallo':
+        'Podman tidak dapat menyelesaikan operasi mesin (kode {codigo}). Periksa pesan Podman yang ditampilkan.',
+      'contenedores.maquina_plazo': 'Operasi mesin Podman terlalu lama dan dihentikan.',
+      'contenedores.maquina_cancelada': 'Operasi mesin Podman dibatalkan.',
       'compartir.ftp_subir_archivo': 'Untuk mengizinkan unggahan, bagikan folder (bukan file).',
       'compartir.destino_sitio':
         'Folder situs atau proyek (atau apa pun di dalamnya) tidak dapat dipakai untuk menerima file: pilih yang lain.',
@@ -5522,7 +5529,72 @@ export const idExtra: TextosParciales = {
       sinSintesis: 'Komputer ini tidak menyediakan sintesis suara.',
     },
   },
+  panelDiagrama: {
+    ayuda:
+      'Seret latar untuk bergerak dan gunakan roda tetikus untuk memperbesar atau memperkecil. Klik sebuah tabel (atau cari) untuk menempatkannya di tengah, menyorot relasinya, dan melihat detailnya di kanan.',
+    cerrar: 'Tutup panel',
+    clavePrimaria: 'Kunci primer',
+    claveForanea: (destino: string) => `Kunci asing ke ${destino}`,
+    admiteNulo: 'boleh NULL',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `bawaan ${valor}`,
+    referenciaA: 'Merujuk ke…',
+    laReferencian: 'Dirujuk oleh…',
+    ninguna: 'Tidak ada.',
+    verEnEsquema: 'Lihat di Skema',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'Podman belum punya mesin',
+    sinMaquina:
+      'Di Windows, Podman menjalankan kontainer di dalam mesin virtual ringan (WSL 2). Komputer ini belum memilikinya; karena itu Podman tidak merespons.',
+    avisoCrear:
+      'Image resmi mesin Podman diunduh (sekitar 1 GB) lalu dibuat dengan WSL 2. Jika WSL belum terpasang, Podman akan mencoba memasangnya dan Windows mungkin meminta izin administrator atau mulai ulang.',
+    crear: 'Buat dan nyalakan mesin Podman',
+    confirmarCrearTitulo: 'Buat mesin Podman?',
+    confirmarCrear:
+      '“podman machine init --now” akan dijalankan dengan pengaturan bawaan Podman. Bisa memakan beberapa menit dan dapat dibatalkan.',
+    apagadaTitulo: (nombre: string) => `Mesin Podman “${nombre}” mati`,
+    apagada: 'Selama mati, Podman tidak dapat menampilkan atau menjalankan kontainer.',
+    encender: 'Nyalakan mesin',
+    encendida: 'Mesin menyala',
+    apagar: 'Matikan mesin',
+    confirmarApagarTitulo: 'Matikan mesin Podman?',
+    confirmarApagar: (nombre: string) =>
+      `Mesin “${nombre}” akan dimatikan beserta semua kontainer yang berjalan di dalamnya.`,
+    encendidaSinRespuesta:
+      'Mesin menyala, tetapi Podman belum merespons. Tunggu beberapa detik lalu klik “Segarkan”.',
+    desconocidoTitulo: 'Status mesin Podman tidak dapat dibaca',
+    desconocido: 'Podman tidak menjawab “podman machine list”. Periksa pemasangan lalu coba lagi.',
+    reintentar: 'Coba lagi',
+    cancelar: 'Batal',
+    paciencia: 'Pertama kali mengunduh sekitar 1 GB: bisa memakan beberapa menit.',
+    operacion: {
+      crear: 'Membuat mesin Podman…',
+      encender: 'Menyalakan mesin Podman…',
+      apagar: 'Mematikan mesin Podman…',
+    },
+    hecho: {
+      crear: 'Mesin Podman dibuat dan dinyalakan.',
+      encender: 'Mesin Podman dinyalakan.',
+      apagar: 'Mesin Podman dimatikan.',
+    },
+    cpus: (n: number) => `${n} CPU`,
+    memoria: (gb: number) => `memori ${gb} GB`,
+    disco: (gb: number) => `disk ${gb} GB`,
+  },
   versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe: untuk memuat PHP sebagai modul Apache. WolfCore Dev menjalankan PHP lewat FastCGI (php-cgi): jika ragu, pasang NTS. Keduanya berada di folder yang sama: memasang satu akan menggantikan yang lain.',
+        nts: 'Non Thread Safe: build yang dipakai WolfCore Dev (FastCGI dengan php-cgi). Keduanya berada di folder yang sama: memasang satu akan menggantikan yang lain.',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4 tidak lagi menerima patch keamanan sejak 28-11-2022. Memerlukan Visual C++ 2015–2022 64-bit (VC15) terpasang di Windows. Gunakan hanya untuk memelihara proyek lama di komputer ini.',
+    },
     mostrar: 'Tampilkan versi lama',
     aviso:
       'Versi tanpa dukungan juga ditampilkan: versi ini tidak lagi menerima patch keamanan. Gunakan hanya untuk menguji atau memelihara proyek yang membutuhkannya, jangan pernah pada sesuatu yang terbuka.',
