@@ -24,7 +24,7 @@ import {
   type SelectOption,
 } from 'naive-ui';
 import Desplegable from '../componentes/Desplegable.vue';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   PUERTO_ADMINER,
   type Config,
@@ -51,6 +51,8 @@ import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import {
   idDeSeccion,
+  lineaConPestanas,
+  LINEA_SECCION_PX,
   modoIndice,
   observarSecciones,
   SECCIONES_AJUSTES,
@@ -89,8 +91,25 @@ const etiquetas = computed<Record<SeccionAjustes, string>>(() => ({
   copias: textos.copias.titulo,
   acerca: t.acerca,
 }));
+/**
+ * Alto de la barra de pestañas fijas: pasa a dos o tres filas cuando no caben (cierre). Con él se
+ * ajustan el `scroll-margin` de las tarjetas y la línea de la sección activa.
+ */
+const barra = ref<HTMLElement | null>(null);
+const altoPestanas = ref(38);
 let medidor: ResizeObserver | null = null;
+let medidorBarra: ResizeObserver | null = null;
 let dejarDeObservar: () => void = () => undefined;
+watch(barra, (el) => {
+  medidorBarra?.disconnect();
+  medidorBarra = null;
+  if (!el || typeof ResizeObserver === 'undefined') return;
+  altoPestanas.value = el.offsetHeight || altoPestanas.value;
+  medidorBarra = new ResizeObserver(() => {
+    if (el.offsetHeight) altoPestanas.value = el.offsetHeight;
+  });
+  medidorBarra.observe(el);
+});
 onMounted(() => {
   if (raiz.value && typeof ResizeObserver !== 'undefined') {
     ancho.value = raiz.value.clientWidth || ancho.value;
@@ -100,12 +119,19 @@ onMounted(() => {
     });
     medidor.observe(raiz.value);
   }
-  dejarDeObservar = observarSecciones(SECCIONES_AJUSTES, (id) => {
-    activa.value = id;
-  });
+  dejarDeObservar = observarSecciones(
+    SECCIONES_AJUSTES,
+    (id) => {
+      activa.value = id;
+    },
+    undefined,
+    undefined,
+    () => (modo.value === 'pestanas' ? lineaConPestanas(altoPestanas.value) : LINEA_SECCION_PX),
+  );
 });
 onBeforeUnmount(() => {
   medidor?.disconnect();
+  medidorBarra?.disconnect();
   dejarDeObservar();
 });
 function irASeccion(id: SeccionAjustes): void {
@@ -403,7 +429,12 @@ async function aplicarPath(activar: boolean): Promise<void> {
 </script>
 
 <template>
-  <div ref="raiz" class="ajustes" :class="`modo-${modo}`">
+  <div
+    ref="raiz"
+    class="ajustes"
+    :class="`modo-${modo}`"
+    :style="{ '--alto-pestanas': `${altoPestanas}px` }"
+  >
     <!-- Ocupa las dos columnas: empieza en el mismo borde que en las demás pantallas (F04). -->
     <p class="wc-descripcion-vista descripcion-ajustes">{{ t.descripcion }} <EnlaceManual /></p>
     <div v-if="modo === 'indice'" class="columna-indice">
@@ -412,6 +443,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
     <div class="columna-tarjetas">
       <div
         v-if="modo === 'pestanas'"
+        ref="barra"
         class="barra-pestanas"
         :style="{ background: tema.bodyColor }"
       >
@@ -732,7 +764,8 @@ async function aplicarPath(activar: boolean): Promise<void> {
   scroll-margin-top: var(--wc-esp-3);
 }
 .ajustes.modo-pestanas :deep(.seccion-ajustes) {
-  scroll-margin-top: 56px;
+  /* La barra fija puede ocupar varias filas: se llega a la tarjeta justo debajo de ella. */
+  scroll-margin-top: calc(var(--alto-pestanas, 38px) + var(--wc-esp-4));
 }
 .ruta :deep(input) {
   font-family: var(--fuente-mono);

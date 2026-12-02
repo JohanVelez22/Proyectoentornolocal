@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { NTab, NTabs } from 'naive-ui';
 import { textos } from '../i18n';
 import { SECCIONES_AJUSTES, type SeccionAjustes } from '../utilidades/indiceAjustes';
 
 /**
  * Índice de Ajustes. Con sitio, una columna fija a la izquierda con la sección actual resaltada
- * (acento, no verde) y `aria-current`; sin él, pestañas fijas arriba. Son botones, no enlaces: el
- * router usa el hash y un `href="#…"` lo rompería. Las etiquetas largas (alemán, ruso, finés,
- * turco) parten en dos líneas sin ensanchar la columna y llevan el texto completo en `title`.
+ * (acento, no verde) y `aria-current`; sin él, pestañas fijas arriba que pasan a otra línea cuando
+ * no caben (cierre: con `NTabs` la última quedaba cortada a 1024 px, «Terminal: coma…», y el resto
+ * solo se alcanzaba desplazando de lado). Son botones, no enlaces: el router usa el hash y un
+ * `href="#…"` lo rompería. Las etiquetas largas (alemán, ruso, finés, turco) parten en dos líneas
+ * sin ensanchar la columna y llevan el texto completo en `title`.
  */
 defineProps<{
   modo: 'indice' | 'pestanas';
@@ -37,17 +38,21 @@ const t = textos.ajustes;
       </li>
     </ul>
   </nav>
-  <NTabs
-    v-else
-    class="pestanas-ajustes"
-    type="line"
-    size="small"
-    :value="activa ?? SECCIONES_AJUSTES[0]"
-    :aria-label="t.indiceAria"
-    @update:value="(v: string) => emit('ir', v as SeccionAjustes)"
-  >
-    <NTab v-for="id in SECCIONES_AJUSTES" :key="id" :name="id" :tab="etiquetas[id]" />
-  </NTabs>
+  <nav v-else class="pestanas" :aria-label="t.indiceAria">
+    <ul>
+      <li v-for="id in SECCIONES_AJUSTES" :key="id">
+        <button
+          type="button"
+          class="pestana"
+          :class="{ activa: (activa ?? SECCIONES_AJUSTES[0]) === id }"
+          :aria-current="(activa ?? SECCIONES_AJUSTES[0]) === id ? 'true' : undefined"
+          @click="emit('ir', id)"
+        >
+          {{ etiquetas[id] }}
+        </button>
+      </li>
+    </ul>
+  </nav>
 </template>
 
 <style scoped>
@@ -104,7 +109,44 @@ const t = textos.ajustes;
   hyphens: auto;
   line-height: var(--wc-interlineado-compacto);
 }
+/* Pestañas: una fila que pasa a la siguiente cuando no cabe; nada queda cortado ni escondido. */
+.pestanas ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--wc-esp-1);
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+.pestana {
+  padding: var(--wc-esp-2) var(--wc-esp-2);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--wc-texto-sm);
+  text-align: left;
+  cursor: pointer;
+  opacity: 0.8;
+}
+.pestana:hover {
+  opacity: 1;
+  color: var(--acento);
+}
+.pestana:focus-visible {
+  outline: 2px solid rgba(var(--acento-rgb), 0.9);
+  outline-offset: -2px;
+}
+.pestana.activa {
+  color: var(--acento);
+  border-bottom-color: var(--acento);
+  font-weight: 600;
+  opacity: 1;
+}
 @media (prefers-reduced-motion: no-preference) {
+  .pestana,
   .entrada {
     transition:
       background var(--transicion) ease,

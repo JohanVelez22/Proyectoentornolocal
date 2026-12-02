@@ -88,6 +88,11 @@ interface ElementoObservable {
 
 /** Margen del `IntersectionObserver` (solo avisa de que hay que recalcular). */
 export const MARGEN_SECCION_PX = 24;
+/** Lo que la línea queda por debajo de la barra de pestañas fijas (su `scroll-margin` + 8 px). */
+export const HOLGURA_PESTANAS_PX = 24;
+/** Línea con pestañas fijas de `alto` px (una, dos o tres filas). */
+export const lineaConPestanas = (alto: number): number =>
+  Math.max(LINEA_SECCION_PX, Math.round(alto) + HOLGURA_PESTANAS_PX);
 /**
  * Línea (px por debajo del borde superior del contenedor que se desplaza) desde la que una sección
  * «empieza» a contar como la actual. Cubre el `scroll-margin-top` con que se llega a una sección
@@ -99,7 +104,8 @@ export const LINEA_SECCION_PX = 64;
 /**
  * Observa las secciones y llama a `alCambiar` con la que corresponde (solo cuando cambia).
  * Devuelve la función que desconecta. Sin `IntersectionObserver` (y sin uno inyectado) no hace
- * nada y devuelve una función vacía.
+ * nada y devuelve una función vacía. `linea` da la línea de cada momento: con pestañas que pasan a
+ * dos o tres filas (cierre) la barra fija es más alta y la línea baja con ella.
  */
 export function observarSecciones(
   ids: readonly SeccionAjustes[],
@@ -109,6 +115,7 @@ export function observarSecciones(
     typeof document === 'undefined'
       ? null
       : (document.getElementById(idDeSeccion(id)) as unknown as ElementoObservable | null),
+  linea: () => number = () => LINEA_SECCION_PX,
 ): () => void {
   const fabrica: CrearObservador | null =
     crear ??
@@ -133,7 +140,7 @@ export function observarSecciones(
     const alFinal =
       !!cont && cont.scrollTop > 0 && cont.scrollTop + cont.clientHeight >= cont.scrollHeight - 2;
     const base = cont?.getBoundingClientRect?.().top ?? 0;
-    const id = seccionActiva(cajas, base + LINEA_SECCION_PX, alFinal);
+    const id = seccionActiva(cajas, base + linea(), alFinal);
     if (id !== null && id !== ultima) {
       ultima = id;
       alCambiar(id);

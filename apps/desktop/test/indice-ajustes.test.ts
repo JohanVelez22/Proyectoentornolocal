@@ -6,6 +6,8 @@ import {
   ANCHO_INDICE_PX,
   ANCHO_MINIMO_INDICE_PX,
   idDeSeccion,
+  LINEA_SECCION_PX,
+  lineaConPestanas,
   modoIndice,
   observarSecciones,
   SECCIONES_AJUSTES,
@@ -65,6 +67,63 @@ describe('modoIndice', () => {
     expect(modoIndice(0)).toBe('pestanas');
     expect(modoIndice(1600)).toBe('indice');
     expect(ANCHO_INDICE_PX).toBe(180);
+  });
+});
+
+describe('pestañas de Ajustes en varias filas (cierre)', () => {
+  it('pasan a otra línea en vez de cortarse: sin NTabs, botones en una lista que envuelve', () => {
+    const vue = fuente('componentes', 'IndiceAjustes.vue');
+    expect(vue).not.toContain('<NTabs');
+    expect(vue).not.toContain("from 'naive-ui'");
+    expect(vue).toMatch(/\.pestanas ul\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(vue).not.toMatch(/\.pestana\s*\{[^}]*white-space:\s*nowrap/);
+    expect(vue).toContain('class="pestana"');
+    expect(vue).toContain(
+      `:aria-current="(activa ?? SECCIONES_AJUSTES[0]) === id ? 'true' : undefined"`,
+    );
+  });
+
+  it('la línea de la sección activa baja con la barra (una, dos o tres filas)', () => {
+    expect(lineaConPestanas(38)).toBe(LINEA_SECCION_PX);
+    expect(lineaConPestanas(76)).toBe(100);
+    expect(lineaConPestanas(114.4)).toBe(138);
+    const ajustes = fuente('vistas', 'Ajustes.vue');
+    expect(ajustes).toContain(
+      'scroll-margin-top: calc(var(--alto-pestanas, 38px) + var(--wc-esp-4))',
+    );
+    expect(ajustes).toContain('lineaConPestanas(altoPestanas.value)');
+  });
+
+  it('observarSecciones usa la línea que se le pasa', () => {
+    const base = 70;
+    const cajas: Record<string, { top: number; bottom: number }> = {
+      avisos: { top: base - 500, bottom: base + 80 },
+      general: { top: base + 90, bottom: base + 400 },
+    };
+    const contenedor = {
+      getBoundingClientRect: () => ({ top: base }),
+      scrollTop: 100,
+      clientHeight: 500,
+      scrollHeight: 5000,
+    };
+    const ids: SeccionAjustes[] = ['avisos', 'general'];
+    const elementos = new Map(
+      ids.map((id) => [id, { getBoundingClientRect: () => cajas[id]!, closest: () => contenedor }]),
+    );
+    const vistas = (linea?: () => number): SeccionAjustes[] => {
+      const r: SeccionAjustes[] = [];
+      observarSecciones(
+        ids,
+        (id) => r.push(id),
+        () => ({ observe: () => undefined, disconnect: () => undefined }),
+        (id) => elementos.get(id) ?? null,
+        linea,
+      );
+      return r;
+    };
+    // Con la línea por omisión (64) «general» (a 90 px) aún no llega; con dos filas (100), sí.
+    expect(vistas()).toEqual(['avisos']);
+    expect(vistas(() => lineaConPestanas(76))).toEqual(['general']);
   });
 });
 
