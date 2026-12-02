@@ -253,3 +253,5 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
+  # Instalador nítido con escala alta: declara reconocimiento de DPI en su manifiesto (ver el .nsh).
+  include: resources/installer.nsh

@@ -169,23 +169,24 @@ body {
 }
 
 /*
- * Efecto de cristal (G1b): fondo con degradado suave y superficies translúcidas que difuminan lo
- * que hay detrás, como el cristal líquido de Apple. Solo con data-cristal='si' (App.vue lo pone
- * si la preferencia está activa, el equipo soporta backdrop-filter y no pide menos transparencia);
- * sin él, todo es sólido. Las paradas del degradado están en FONDO_CRISTAL (tema.ts); el texto
- * conserva AA sobre cada una (prueba contraste-tokens).
+ * Efecto de cristal (G1b): fondo con degradado suave y superficies translúcidas sobre él, como el
+ * cristal líquido de Apple. Solo con data-cristal='si' (App.vue lo pone si la preferencia está
+ * activa, el equipo soporta backdrop-filter y no pide menos transparencia); sin él, todo es sólido.
+ * Las paradas del degradado están en FONDO_CRISTAL (tema.ts); el texto conserva AA sobre cada una
+ * (prueba contraste-tokens).
+ *
+ * Nitidez: las superficies NO llevan `backdrop-filter`. Chromium pone cada elemento con ese filtro
+ * en una capa propia y transparente, y en una capa así el texto pierde el suavizado ClearType de
+ * Windows (pasa a gris): toda la interfaz se veía borrosa, más con escala alta. Detrás de la barra
+ * lateral, la cabecera y las tarjetas solo está el degradado fijo del fondo, así que difuminarlo no
+ * cambiaba nada a la vista; la translucidez y el degradado se conservan. Medido en una captura: el
+ * texto de una tarjeta pasó de 10 % a 37 % de píxeles con subpíxel de color (el de ClearType).
  */
 :root[data-cristal='si'] body {
   background: linear-gradient(135deg, #f8f9fc 0%, #f4f6fc 50%, #f7f5fc 100%) fixed;
 }
 :root[data-cristal='si'][data-tema='oscuro'] body {
   background: linear-gradient(135deg, #0f1016 0%, #14162a 50%, #1a1530 100%) fixed;
-}
-:root[data-cristal='si'] .n-layout-sider,
-:root[data-cristal='si'] .n-layout-header,
-:root[data-cristal='si'] .n-card:not(.n-modal) {
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  backdrop-filter: blur(18px) saturate(1.4);
 }
 :root[data-cristal='si'] .n-card:not(.n-modal) {
   box-shadow: 0 4px 18px rgba(31, 38, 80, 0.08);

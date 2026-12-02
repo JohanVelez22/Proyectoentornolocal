@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import cabeza64 from '../assets/lobo/cabeza-64.webp';
 import cabeza128 from '../assets/lobo/cabeza-128.webp';
 import fondo128 from '../assets/lobo/fondo-128.webp';
 import irisD128 from '../assets/lobo/iris-d-128.webp';
@@ -17,7 +16,9 @@ import {
  * fondo de cuenca y dos iris móviles (los mueve `crearSeguidorOjos` poniendo `transform` en
  * `.pupila`): en reposo se ve la imagen original encima y, mientras un iris está desplazado
  * (`mirando`), esa capa se oculta. «Pensando» añade un brillo cian pulsante en la línea de la
- * frente (capa aparte en modo pantalla). Sin `ojos` es solo la imagen pequeña (avatar del chat).
+ * frente (capa aparte en modo pantalla). Sin `ojos` es solo la imagen (avatar del chat). Siempre
+ * la de 128 px: el avatar de 30 px queda a más de 4× y sigue nítido con escala de 200–400 %
+ * (la de 64 px se veía borrosa desde 225 %). No hay una fuente de más resolución en el repositorio.
  * Decorativa: el nombre accesible lo pone quien la usa.
  */
 withDefaults(
@@ -70,12 +71,7 @@ const iris = { i: irisI128, d: irisD128 } as const;
         </g>
       </g>
     </template>
-    <image
-      class="reposo"
-      :href="ojos ? cabeza128 : cabeza64"
-      :width="LADO_CABEZA"
-      :height="LADO_CABEZA"
-    />
+    <image class="reposo" :href="cabeza128" :width="LADO_CABEZA" :height="LADO_CABEZA" />
     <ellipse
       v-if="ojos"
       class="brillo-frente"
