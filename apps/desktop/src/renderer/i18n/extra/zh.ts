@@ -2453,6 +2453,10 @@ export const zhExtra: TextosParciales = {
         nombre: 'NIT 校验位',
         descripcion: '计算哥伦比亚 NIT（DIAN）的校验位并复制完整 NIT。',
       },
+      listaComas: {
+        nombre: '列表 ↔ 逗号',
+        descripcion: '将列表（每行一个，如 Excel 的一列）转换为供 SQL 使用的逗号分隔值，反之亦然。',
+      },
     },
     secciones: {
       codigo: '代码',
@@ -3242,6 +3246,65 @@ export const zhExtra: TextosParciales = {
       cedula:
         '校验位只属于 NIT。即使个人使用身份证号码作为 NIT，这个数字也属于 NIT（显示在 RUT 上），而不是身份证。',
       privacidad: '您输入的内容不会离开本机，也不会被保存。',
+    },
+    listaComas: {
+      explicacionResumen: '用途',
+      explicacion:
+        '粘贴 Excel 的一列（每行一个），即可得到逗号分隔的值，可直接用于 SQL 查询（WHERE id IN (…)）或单元格。如果粘贴的是用逗号、分号或制表符分隔的文本，则会变成每行一个的列表。方向会自动识别，全部在本机离线转换。',
+      ejemplo:
+        '示例：包含 101、102 和 103 的列会变成“101, 102, 103”；勾选“用 IN ( … ) 包裹”后变成“IN (101, 102, 103)”，可直接粘贴到 WHERE 中。',
+      probarEjemplo: '用示例试试',
+      entrada: '输入文本',
+      marcador: '在此粘贴 Excel 的一列或逗号分隔的文本',
+      salida: '结果',
+      formas: {
+        lineas: '每行一个',
+        tabulador: '制表符分隔',
+        puntoComa: '分号分隔',
+        coma: '逗号分隔',
+        uno: '单个元素',
+        vacio: '空',
+      },
+      direcciones: {
+        aComas: '列表 → 逗号分隔',
+        aLista: '分隔文本 → 列表（每行一个）',
+      },
+      estado: (forma, direccion) => `输入：${forma}。转换：${direccion}。`,
+      forzada: '（手动选择）',
+      invertir: '反转方向',
+      automatica: '自动方向',
+      intercambiar: '互换',
+      opciones: {
+        separador: '分隔符',
+        comillas: '引号',
+        escapar: "转义内部引号（O'Brien → 'O''Brien'）",
+        quitarDuplicados: '删除重复项',
+        quitarVacios: '删除空项',
+        recortar: '去除空格',
+        ordenar: '排序',
+        envolverIn: '为 SQL 用 IN ( … ) 包裹',
+      },
+      separadores: {
+        coma: '逗号 (,)',
+        comaEspacio: '逗号加空格 (, )',
+        puntoComa: '分号 (;)',
+        tabulador: '制表符',
+        saltoLinea: '换行',
+      },
+      comillasOpciones: {
+        auto: '自动',
+        ninguna: '无',
+        simples: "单引号 ('SQL')",
+        dobles: '双引号 (")',
+      },
+      numeros:
+        '所有元素都是数字：选择“自动”且在 SQL 模式下不加引号。如果该列是文本，请选择“单引号”。',
+      elementos: (n) => `${n} 个元素`,
+      duplicados: (n) => `已删除重复项：${n}`,
+      vacios: (n) => `已删除空项：${n}`,
+      copiar: '复制结果',
+      sinResultado: '请在上方输入或粘贴文本。',
+      privacidad: '全部在这台电脑上转换：不会外传，也不会保存。',
     },
     aparienciaTerm: {
       titulo: '亚克力效果与不透明度',

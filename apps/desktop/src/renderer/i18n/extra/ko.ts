@@ -2667,6 +2667,11 @@ export const koExtra: TextosParciales = {
         nombre: 'NIT 검증 숫자',
         descripcion: '콜롬비아 NIT(DIAN)의 검증 숫자를 계산하고 전체 NIT를 복사합니다.',
       },
+      listaComas: {
+        nombre: '목록 ↔ 쉼표',
+        descripcion:
+          '목록(Excel 열처럼 한 줄에 하나)을 SQL용 쉼표로 구분된 값으로 바꾸고, 그 반대도 합니다.',
+      },
     },
     secciones: {
       codigo: '코드',
@@ -3498,6 +3503,66 @@ export const koExtra: TextosParciales = {
       cedula:
         '검증 숫자는 NIT에만 있습니다. 개인이 세둘라 번호를 NIT로 쓰더라도 이 숫자는 NIT의 것(RUT에 표시)이지 세둘라의 것이 아닙니다.',
       privacidad: '입력한 내용은 컴퓨터 밖으로 나가지 않으며 저장되지 않습니다.',
+    },
+    listaComas: {
+      explicacionResumen: '용도',
+      explicacion:
+        'Excel 열(한 줄에 하나)을 붙여 넣으면 SQL 쿼리(WHERE id IN (…))나 셀에 바로 쓸 수 있는 쉼표로 구분된 값이 됩니다. 쉼표, 세미콜론 또는 탭으로 구분된 텍스트를 붙여 넣으면 한 줄에 하나씩인 목록이 됩니다. 방향은 자동으로 감지되며 모든 변환은 연결 없이 여기에서 이루어집니다.',
+      ejemplo:
+        '예: 101, 102, 103이 있는 열은 “101, 102, 103”이 되고, “IN ( … )으로 감싸기”를 사용하면 “IN (101, 102, 103)”이 되어 WHERE에 바로 붙여 넣을 수 있습니다.',
+      probarEjemplo: '예제로 해 보기',
+      entrada: '입력 텍스트',
+      marcador: '여기에 Excel 열이나 쉼표로 구분된 텍스트를 붙여 넣으세요',
+      salida: '결과',
+      formas: {
+        lineas: '한 줄에 하나',
+        tabulador: '탭으로 구분',
+        puntoComa: '세미콜론으로 구분',
+        coma: '쉼표로 구분',
+        uno: '요소 하나',
+        vacio: '비어 있음',
+      },
+      direcciones: {
+        aComas: '목록 → 쉼표로 구분',
+        aLista: '구분된 값 → 목록(한 줄에 하나)',
+      },
+      estado: (forma, direccion) => `입력: ${forma}. 변환: ${direccion}.`,
+      forzada: '(직접 선택함)',
+      invertir: '방향 바꾸기',
+      automatica: '자동 방향',
+      intercambiar: '서로 바꾸기',
+      opciones: {
+        separador: '구분 기호',
+        comillas: '따옴표',
+        escapar: "내부 따옴표 이스케이프(O'Brien → 'O''Brien')",
+        quitarDuplicados: '중복 제거',
+        quitarVacios: '빈 항목 제거',
+        recortar: '공백 제거',
+        ordenar: '정렬',
+        envolverIn: 'SQL용 IN ( … )으로 감싸기',
+      },
+      separadores: {
+        coma: '쉼표 (,)',
+        comaEspacio: '쉼표와 공백 (, )',
+        puntoComa: '세미콜론 (;)',
+        tabulador: '탭',
+        saltoLinea: '줄 바꿈',
+      },
+      comillasOpciones: {
+        auto: '자동',
+        ninguna: '없음',
+        simples: "작은따옴표 ('SQL')",
+        dobles: '큰따옴표 (")',
+      },
+      numeros:
+        '모든 요소가 숫자입니다. “자동”이고 SQL 모드이면 따옴표 없이 들어갑니다. 열이 텍스트라면 “작은따옴표”를 선택하세요.',
+      elementos: (n) => `요소 ${n}개`,
+      duplicados: (n) => `제거한 중복: ${n}`,
+      vacios: (n) => `제거한 빈 항목: ${n}`,
+      copiar: '결과 복사',
+      sinResultado: '위에 텍스트를 입력하거나 붙여 넣으세요.',
+      privacidad:
+        '모든 변환은 이 컴퓨터에서 이루어지며, 아무것도 밖으로 나가거나 저장되지 않습니다.',
     },
     aparienciaTerm: {
       titulo: '아크릴 효과와 불투명도',

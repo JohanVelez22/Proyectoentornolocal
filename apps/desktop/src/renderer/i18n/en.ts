@@ -5706,6 +5706,11 @@ export const en: Textos = {
         nombre: 'NIT check digit',
         descripcion: 'Calculate the check digit of a Colombian NIT (DIAN) and copy the full NIT.',
       },
+      listaComas: {
+        nombre: 'List ↔ commas',
+        descripcion:
+          'Turn a list (one per line, like an Excel column) into comma-separated values for SQL, and back.',
+      },
     },
     secciones: {
       codigo: 'Code',
@@ -6132,11 +6137,6 @@ export const en: Textos = {
         numeroDisco: 'Disk {n}',
         unidades: 'Drives: {u}',
         sinUnidades: 'No drive letter',
-        datosWolf: 'WolfCore Dev data',
-        proyectos: 'Projects',
-        tipoDesconocido: 'Type not reported',
-        veredictos: {
-          bien: 'Good',
         formato: {
           particion: 'Partition table',
           sistemaArchivos: 'File system',
@@ -6146,6 +6146,11 @@ export const en: Textos = {
             raw: 'RAW: the disk is not initialized (it has no partition table yet).',
           },
         },
+        datosWolf: 'WolfCore Dev data',
+        proyectos: 'Projects',
+        tipoDesconocido: 'Type not reported',
+        veredictos: {
+          bien: 'Good',
           atencion: 'Attention',
           critico: 'Critical',
           no_disponible: 'Not available',
@@ -7341,6 +7346,65 @@ export const en: Textos = {
       cedula:
         'The check digit only exists for the NIT. Even when an individual uses their ID card number as their NIT, the digit belongs to the NIT (it appears on the RUT), not to the ID card.',
       privacidad: 'Nothing you type leaves your computer or is stored.',
+    },
+    listaComas: {
+      explicacionResumen: 'What it is for',
+      explicacion:
+        'Paste an Excel column (one per line) and you get the values separated by commas, ready for an SQL query (WHERE id IN (…)) or a cell. If you paste text separated by commas, semicolons or tabs, it turns it into a list, one per line. The direction is detected automatically and everything is converted right here, offline.',
+      ejemplo:
+        'Example: a column with 101, 102 and 103 becomes “101, 102, 103”; with “Wrap in IN ( … )”, it becomes “IN (101, 102, 103)”, ready to paste into a WHERE.',
+      probarEjemplo: 'Try an example',
+      entrada: 'Input text',
+      marcador: 'Paste an Excel column or comma-separated text here',
+      salida: 'Result',
+      formas: {
+        lineas: 'one per line',
+        tabulador: 'tab-separated',
+        puntoComa: 'semicolon-separated',
+        coma: 'comma-separated',
+        uno: 'a single item',
+        vacio: 'empty',
+      },
+      direcciones: {
+        aComas: 'list → comma-separated',
+        aLista: 'separated → list (one per line)',
+      },
+      estado: (forma: string, direccion: string) => `Input: ${forma}. Conversion: ${direccion}.`,
+      forzada: '(chosen manually)',
+      invertir: 'Reverse direction',
+      automatica: 'Automatic direction',
+      intercambiar: 'Swap',
+      opciones: {
+        separador: 'Separator',
+        comillas: 'Quotes',
+        escapar: "Escape inner quotes (O'Brien → 'O''Brien')",
+        quitarDuplicados: 'Remove duplicates',
+        quitarVacios: 'Remove empty items',
+        recortar: 'Trim spaces',
+        ordenar: 'Sort',
+        envolverIn: 'Wrap in IN ( … ) for SQL',
+      },
+      separadores: {
+        coma: 'Comma (,)',
+        comaEspacio: 'Comma and space (, )',
+        puntoComa: 'Semicolon (;)',
+        tabulador: 'Tab',
+        saltoLinea: 'Line break',
+      },
+      comillasOpciones: {
+        auto: 'Automatic',
+        ninguna: 'None',
+        simples: "Single ('SQL')",
+        dobles: 'Double (")',
+      },
+      numeros:
+        'All items are numbers: with “Automatic” and in SQL mode they go without quotes. Choose “Single” if the column is text.',
+      elementos: (n: number) => (n === 1 ? '1 item' : `${n} items`),
+      duplicados: (n: number) => `Duplicates removed: ${n}`,
+      vacios: (n: number) => `Empty items removed: ${n}`,
+      copiar: 'Copy result',
+      sinResultado: 'Type or paste some text above.',
+      privacidad: 'Everything is converted on this computer: nothing leaves it or is saved.',
     },
     aparienciaTerm: {
       titulo: 'Acrylic effect and opacity',

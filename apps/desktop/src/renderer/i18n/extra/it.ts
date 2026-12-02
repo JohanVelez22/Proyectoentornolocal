@@ -2779,6 +2779,11 @@ export const itExtra: TextosParciales = {
         descripcion:
           'Calcola la cifra di controllo di un NIT colombiano (DIAN) e copia il NIT completo.',
       },
+      listaComas: {
+        nombre: 'Elenco ↔ virgole',
+        descripcion:
+          'Trasformare un elenco (uno per riga, come una colonna di Excel) in valori separati da virgole per SQL, e viceversa.',
+      },
     },
     secciones: {
       codigo: 'Codice',
@@ -3649,6 +3654,65 @@ export const itExtra: TextosParciales = {
       cedula:
         'La cifra di controllo esiste solo per il NIT. Anche se una persona fisica usa il numero della cédula come NIT, la cifra appartiene al NIT (compare nel RUT), non alla cédula.',
       privacidad: 'Nulla di ciò che scrivi esce dal computer o viene salvato.',
+    },
+    listaComas: {
+      explicacionResumen: 'A cosa serve',
+      explicacion:
+        'Incolli una colonna di Excel (uno per riga) e otterrà i valori separati da virgole, pronti per una query SQL (WHERE id IN (…)) o per una cella. Se incolla un testo separato da virgole, punti e virgola o tabulazioni, diventa un elenco, uno per riga. La direzione si rileva da sola e tutto si converte qui, senza connessione.',
+      ejemplo:
+        'Esempio: una colonna con 101, 102 e 103 diventa «101, 102, 103»; con «Racchiudi in IN ( … )», diventa «IN (101, 102, 103)», pronta da incollare in un WHERE.',
+      probarEjemplo: 'Prova con un esempio',
+      entrada: 'Testo di ingresso',
+      marcador: 'Incolli qui una colonna di Excel o un testo separato da virgole',
+      salida: 'Risultato',
+      formas: {
+        lineas: 'uno per riga',
+        tabulador: 'separato da tabulazioni',
+        puntoComa: 'separato da punti e virgola',
+        coma: 'separato da virgole',
+        uno: 'un solo elemento',
+        vacio: 'vuoto',
+      },
+      direcciones: {
+        aComas: 'elenco → separato da virgole',
+        aLista: 'separato → elenco (uno per riga)',
+      },
+      estado: (forma, direccion) => `Ingresso: ${forma}. Conversione: ${direccion}.`,
+      forzada: '(scelta a mano)',
+      invertir: 'Inverti direzione',
+      automatica: 'Direzione automatica',
+      intercambiar: 'Scambia',
+      opciones: {
+        separador: 'Separatore',
+        comillas: 'Virgolette',
+        escapar: "Raddoppia le virgolette interne (O'Brien → 'O''Brien')",
+        quitarDuplicados: 'Rimuovi duplicati',
+        quitarVacios: 'Rimuovi vuoti',
+        recortar: 'Rimuovi spazi',
+        ordenar: 'Ordina',
+        envolverIn: 'Racchiudi in IN ( … ) per SQL',
+      },
+      separadores: {
+        coma: 'Virgola (,)',
+        comaEspacio: 'Virgola e spazio (, )',
+        puntoComa: 'Punto e virgola (;)',
+        tabulador: 'Tabulazione',
+        saltoLinea: 'A capo',
+      },
+      comillasOpciones: {
+        auto: 'Automatiche',
+        ninguna: 'Nessuna',
+        simples: "Singole ('SQL')",
+        dobles: 'Doppie (")',
+      },
+      numeros:
+        'Tutti gli elementi sono numeri: con «Automatiche» e in modalità SQL restano senza virgolette. Scelga «Singole» se la colonna è di testo.',
+      elementos: (n) => (n === 1 ? '1 elemento' : `${n} elementi`),
+      duplicados: (n) => `Duplicati rimossi: ${n}`,
+      vacios: (n) => `Vuoti rimossi: ${n}`,
+      copiar: 'Copia risultato',
+      sinResultado: 'Scriva o incolli un testo qui sopra.',
+      privacidad: 'Tutto si converte sul computer: nulla esce né viene salvato.',
     },
     aparienciaTerm: {
       titulo: 'Effetto acrilico e opacità',

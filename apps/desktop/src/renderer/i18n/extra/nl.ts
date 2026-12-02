@@ -2804,6 +2804,11 @@ export const nlExtra: TextosParciales = {
         descripcion:
           'Het controlecijfer van een Colombiaans NIT (DIAN) berekenen en het volledige NIT kopiëren.',
       },
+      listaComas: {
+        nombre: 'Lijst ↔ komma’s',
+        descripcion:
+          'Een lijst (één per regel, zoals een Excel-kolom) omzetten naar kommagescheiden waarden voor SQL, en omgekeerd.',
+      },
     },
     secciones: {
       codigo: 'Code',
@@ -3675,6 +3680,66 @@ export const nlExtra: TextosParciales = {
       cedula:
         'Het controlecijfer bestaat alleen voor het NIT. Ook als een particulier zijn cédulanummer als NIT gebruikt, hoort het cijfer bij het NIT (het staat op het RUT), niet bij de cédula.',
       privacidad: 'Niets van wat u typt verlaat de computer of wordt opgeslagen.',
+    },
+    listaComas: {
+      explicacionResumen: 'Waarvoor dient het',
+      explicacion:
+        'Plak een Excel-kolom (één per regel) en u krijgt de waarden gescheiden door komma’s, klaar voor een SQL-query (WHERE id IN (…)) of een cel. Plakt u tekst die gescheiden is door komma’s, puntkomma’s of tabs, dan wordt het een lijst, één per regel. De richting wordt automatisch herkend en alles wordt hier omgezet, zonder verbinding.',
+      ejemplo:
+        'Voorbeeld: een kolom met 101, 102 en 103 wordt „101, 102, 103”; met „In IN ( … ) zetten” wordt het „IN (101, 102, 103)”, klaar om in een WHERE te plakken.',
+      probarEjemplo: 'Probeer een voorbeeld',
+      entrada: 'Invoertekst',
+      marcador: 'Plak hier een Excel-kolom of kommagescheiden tekst',
+      salida: 'Resultaat',
+      formas: {
+        lineas: 'één per regel',
+        tabulador: 'gescheiden door tabs',
+        puntoComa: 'gescheiden door puntkomma’s',
+        coma: 'gescheiden door komma’s',
+        uno: 'één element',
+        vacio: 'leeg',
+      },
+      direcciones: {
+        aComas: 'lijst → kommagescheiden',
+        aLista: 'gescheiden → lijst (één per regel)',
+      },
+      estado: (forma, direccion) => `Invoer: ${forma}. Omzetting: ${direccion}.`,
+      forzada: '(handmatig gekozen)',
+      invertir: 'Richting omdraaien',
+      automatica: 'Automatische richting',
+      intercambiar: 'Wisselen',
+      opciones: {
+        separador: 'Scheidingsteken',
+        comillas: 'Aanhalingstekens',
+        escapar: "Interne aanhalingstekens escapen (O'Brien → 'O''Brien')",
+        quitarDuplicados: 'Dubbele verwijderen',
+        quitarVacios: 'Lege verwijderen',
+        recortar: 'Spaties verwijderen',
+        ordenar: 'Sorteren',
+        envolverIn: 'In IN ( … ) zetten voor SQL',
+      },
+      separadores: {
+        coma: 'Komma (,)',
+        comaEspacio: 'Komma en spatie (, )',
+        puntoComa: 'Puntkomma (;)',
+        tabulador: 'Tab',
+        saltoLinea: 'Regeleinde',
+      },
+      comillasOpciones: {
+        auto: 'Automatisch',
+        ninguna: 'Geen',
+        simples: "Enkel ('SQL')",
+        dobles: 'Dubbel (")',
+      },
+      numeros:
+        'Alle elementen zijn getallen: met „Automatisch” en in SQL-modus staan ze zonder aanhalingstekens. Kies „Enkel” als de kolom tekst is.',
+      elementos: (n) => (n === 1 ? '1 element' : `${n} elementen`),
+      duplicados: (n) => `Dubbele verwijderd: ${n}`,
+      vacios: (n) => `Lege verwijderd: ${n}`,
+      copiar: 'Resultaat kopiëren',
+      sinResultado: 'Typ of plak hierboven een tekst.',
+      privacidad:
+        'Alles wordt op deze computer omgezet: niets verlaat hem en niets wordt opgeslagen.',
     },
     aparienciaTerm: {
       titulo: 'Acryleffect en dekking',

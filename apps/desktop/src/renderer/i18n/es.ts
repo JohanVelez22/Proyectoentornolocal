@@ -5756,6 +5756,11 @@ export const es = {
         nombre: 'Dígito de verificación del NIT',
         descripcion: 'Calcular el DV de un NIT de Colombia (DIAN) y copiar el NIT completo.',
       },
+      listaComas: {
+        nombre: 'Lista ↔ comas',
+        descripcion:
+          'Convertir una lista (una por línea, como una columna de Excel) en valores separados por comas para SQL, y al revés.',
+      },
     },
     secciones: {
       codigo: 'Código',
@@ -6184,11 +6189,6 @@ export const es = {
         numeroDisco: 'Disco {n}',
         unidades: 'Unidades: {u}',
         sinUnidades: 'Sin letra de unidad',
-        datosWolf: 'Datos de WolfCore Dev',
-        proyectos: 'Proyectos',
-        tipoDesconocido: 'Tipo no indicado',
-        veredictos: {
-          bien: 'Bien',
         formato: {
           particion: 'Tabla de particiones',
           sistemaArchivos: 'Sistema de archivos',
@@ -6198,6 +6198,11 @@ export const es = {
             raw: 'RAW: el disco no está inicializado (aún no tiene tabla de particiones).',
           },
         },
+        datosWolf: 'Datos de WolfCore Dev',
+        proyectos: 'Proyectos',
+        tipoDesconocido: 'Tipo no indicado',
+        veredictos: {
+          bien: 'Bien',
           atencion: 'Atención',
           critico: 'Crítico',
           no_disponible: 'No disponible',
@@ -7394,6 +7399,65 @@ export const es = {
       cedula:
         'El DV solo existe para el NIT. Aunque una persona natural use su número de cédula como NIT, el dígito es del NIT (se ve en el RUT), no de la cédula.',
       privacidad: 'Nada de lo que escribe sale del equipo ni se guarda.',
+    },
+    listaComas: {
+      explicacionResumen: 'Para qué sirve',
+      explicacion:
+        'Pegue una columna de Excel (una por línea) y obtendrá los valores separados por comas, listos para una consulta SQL (WHERE id IN (…)) o para una celda. Si pega un texto separado por comas, punto y coma o tabuladores, lo vuelve una lista, uno por línea. La dirección se detecta sola y todo se convierte aquí mismo, sin conexión.',
+      ejemplo:
+        'Ejemplo: una columna con 101, 102 y 103 se convierte en «101, 102, 103»; con «Envolver en IN ( … )», en «IN (101, 102, 103)», listo para pegar en un WHERE.',
+      probarEjemplo: 'Probar con un ejemplo',
+      entrada: 'Texto de entrada',
+      marcador: 'Pegue aquí una columna de Excel o un texto separado por comas',
+      salida: 'Resultado',
+      formas: {
+        lineas: 'una por línea',
+        tabulador: 'separado por tabuladores',
+        puntoComa: 'separado por punto y coma',
+        coma: 'separado por comas',
+        uno: 'un solo elemento',
+        vacio: 'vacío',
+      },
+      direcciones: {
+        aComas: 'lista → separado por comas',
+        aLista: 'separado → lista (una por línea)',
+      },
+      estado: (forma: string, direccion: string) => `Entrada: ${forma}. Conversión: ${direccion}.`,
+      forzada: '(elegida a mano)',
+      invertir: 'Invertir dirección',
+      automatica: 'Dirección automática',
+      intercambiar: 'Intercambiar',
+      opciones: {
+        separador: 'Separador',
+        comillas: 'Comillas',
+        escapar: "Escapar comillas internas (O'Brien → 'O''Brien')",
+        quitarDuplicados: 'Quitar duplicados',
+        quitarVacios: 'Quitar vacíos',
+        recortar: 'Recortar espacios',
+        ordenar: 'Ordenar',
+        envolverIn: 'Envolver en IN ( … ) para SQL',
+      },
+      separadores: {
+        coma: 'Coma (,)',
+        comaEspacio: 'Coma y espacio (, )',
+        puntoComa: 'Punto y coma (;)',
+        tabulador: 'Tabulador',
+        saltoLinea: 'Salto de línea',
+      },
+      comillasOpciones: {
+        auto: 'Automáticas',
+        ninguna: 'Ninguna',
+        simples: "Simples ('SQL')",
+        dobles: 'Dobles (")',
+      },
+      numeros:
+        'Todos los elementos son números: con «Automáticas» y en modo SQL van sin comillas. Elija «Simples» si la columna es de texto.',
+      elementos: (n: number) => (n === 1 ? '1 elemento' : `${n} elementos`),
+      duplicados: (n: number) => `Duplicados quitados: ${n}`,
+      vacios: (n: number) => `Vacíos quitados: ${n}`,
+      copiar: 'Copiar resultado',
+      sinResultado: 'Escriba o pegue un texto arriba.',
+      privacidad: 'Todo se convierte en el equipo: nada sale ni se guarda.',
     },
     aparienciaTerm: {
       titulo: 'Efecto acrílico y opacidad',

@@ -5909,6 +5909,11 @@ export const fr: Textos = {
         descripcion:
           'Calculer le chiffre de contrôle d’un NIT colombien (DIAN) et copier le NIT complet.',
       },
+      listaComas: {
+        nombre: 'Liste ↔ virgules',
+        descripcion:
+          'Transformer une liste (une valeur par ligne, comme une colonne Excel) en valeurs séparées par des virgules pour SQL, et inversement.',
+      },
     },
     secciones: {
       codigo: 'Code',
@@ -6345,11 +6350,6 @@ export const fr: Textos = {
         numeroDisco: 'Disque {n}',
         unidades: 'Lecteurs : {u}',
         sinUnidades: 'Sans lettre de lecteur',
-        datosWolf: 'Données de WolfCore Dev',
-        proyectos: 'Projets',
-        tipoDesconocido: 'Type non indiqué',
-        veredictos: {
-          bien: 'Bon',
         formato: {
           particion: 'Table de partitions',
           sistemaArchivos: 'Système de fichiers',
@@ -6359,6 +6359,11 @@ export const fr: Textos = {
             raw: 'RAW : le disque n’est pas initialisé (il n’a pas encore de table de partitions).',
           },
         },
+        datosWolf: 'Données de WolfCore Dev',
+        proyectos: 'Projets',
+        tipoDesconocido: 'Type non indiqué',
+        veredictos: {
+          bien: 'Bon',
           atencion: 'Attention',
           critico: 'Critique',
           no_disponible: 'Indisponible',
@@ -7581,6 +7586,65 @@ export const fr: Textos = {
       cedula:
         'Le chiffre de contrôle n’existe que pour le NIT. Même lorsqu’une personne physique utilise son numéro de cédula comme NIT, le chiffre appartient au NIT (il figure sur le RUT), pas à la cédula.',
       privacidad: 'Rien de ce que vous saisissez ne quitte l’ordinateur ni n’est enregistré.',
+    },
+    listaComas: {
+      explicacionResumen: 'À quoi ça sert',
+      explicacion:
+        'Collez une colonne Excel (une valeur par ligne) et vous obtenez les valeurs séparées par des virgules, prêtes pour une requête SQL (WHERE id IN (…)) ou une cellule. Si vous collez un texte séparé par des virgules, des points-virgules ou des tabulations, il devient une liste, une valeur par ligne. Le sens est détecté automatiquement et tout est converti ici même, hors ligne.',
+      ejemplo:
+        'Exemple : une colonne avec 101, 102 et 103 devient « 101, 102, 103 » ; avec « Entourer de IN ( … ) », elle devient « IN (101, 102, 103) », prête à coller dans un WHERE.',
+      probarEjemplo: 'Essayer un exemple',
+      entrada: 'Texte d’entrée',
+      marcador: 'Collez ici une colonne Excel ou un texte séparé par des virgules',
+      salida: 'Résultat',
+      formas: {
+        lineas: 'une par ligne',
+        tabulador: 'séparé par des tabulations',
+        puntoComa: 'séparé par des points-virgules',
+        coma: 'séparé par des virgules',
+        uno: 'un seul élément',
+        vacio: 'vide',
+      },
+      direcciones: {
+        aComas: 'liste → séparé par des virgules',
+        aLista: 'séparé → liste (une par ligne)',
+      },
+      estado: (forma: string, direccion: string) => `Entrée : ${forma}. Conversion : ${direccion}.`,
+      forzada: '(choisi à la main)',
+      invertir: 'Inverser le sens',
+      automatica: 'Sens automatique',
+      intercambiar: 'Échanger',
+      opciones: {
+        separador: 'Séparateur',
+        comillas: 'Guillemets',
+        escapar: "Échapper les apostrophes internes (O'Brien → 'O''Brien')",
+        quitarDuplicados: 'Supprimer les doublons',
+        quitarVacios: 'Supprimer les vides',
+        recortar: 'Supprimer les espaces',
+        ordenar: 'Trier',
+        envolverIn: 'Entourer de IN ( … ) pour SQL',
+      },
+      separadores: {
+        coma: 'Virgule (,)',
+        comaEspacio: 'Virgule et espace (, )',
+        puntoComa: 'Point-virgule (;)',
+        tabulador: 'Tabulation',
+        saltoLinea: 'Saut de ligne',
+      },
+      comillasOpciones: {
+        auto: 'Automatiques',
+        ninguna: 'Aucun',
+        simples: "Simples ('SQL')",
+        dobles: 'Doubles (")',
+      },
+      numeros:
+        'Tous les éléments sont des nombres : avec « Automatiques » et en mode SQL, ils restent sans guillemets. Choisissez « Simples » si la colonne est du texte.',
+      elementos: (n: number) => (n === 1 ? '1 élément' : `${n} éléments`),
+      duplicados: (n: number) => `Doublons supprimés : ${n}`,
+      vacios: (n: number) => `Vides supprimés : ${n}`,
+      copiar: 'Copier le résultat',
+      sinResultado: 'Saisissez ou collez un texte ci-dessus.',
+      privacidad: 'Tout est converti sur l’ordinateur : rien n’en sort ni n’est enregistré.',
     },
     aparienciaTerm: {
       titulo: 'Effet acrylique et opacité',

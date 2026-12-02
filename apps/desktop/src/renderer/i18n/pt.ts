@@ -5761,6 +5761,11 @@ export const pt: Textos = {
         descripcion:
           'Calcular o dígito verificador de um NIT da Colômbia (DIAN) e copiar o NIT completo.',
       },
+      listaComas: {
+        nombre: 'Lista ↔ vírgulas',
+        descripcion:
+          'Converter uma lista (uma por linha, como uma coluna do Excel) em valores separados por vírgulas para SQL, e vice-versa.',
+      },
     },
     secciones: {
       codigo: 'Código',
@@ -6187,11 +6192,6 @@ export const pt: Textos = {
         numeroDisco: 'Disco {n}',
         unidades: 'Unidades: {u}',
         sinUnidades: 'Sem letra de unidade',
-        datosWolf: 'Dados do WolfCore Dev',
-        proyectos: 'Projetos',
-        tipoDesconocido: 'Tipo não informado',
-        veredictos: {
-          bien: 'Bom',
         formato: {
           particion: 'Tabela de partições',
           sistemaArchivos: 'Sistema de arquivos',
@@ -6201,6 +6201,11 @@ export const pt: Textos = {
             raw: 'RAW: o disco não está inicializado (ainda não tem tabela de partições).',
           },
         },
+        datosWolf: 'Dados do WolfCore Dev',
+        proyectos: 'Projetos',
+        tipoDesconocido: 'Tipo não informado',
+        veredictos: {
+          bien: 'Bom',
           atencion: 'Atenção',
           critico: 'Crítico',
           no_disponible: 'Indisponível',
@@ -7399,6 +7404,65 @@ export const pt: Textos = {
       cedula:
         'O dígito verificador existe só para o NIT. Mesmo quando uma pessoa física usa o número da cédula como NIT, o dígito é do NIT (aparece no RUT), não da cédula.',
       privacidad: 'Nada do que você digita sai do computador nem é guardado.',
+    },
+    listaComas: {
+      explicacionResumen: 'Para que serve',
+      explicacion:
+        'Cole uma coluna do Excel (uma por linha) e obterá os valores separados por vírgulas, prontos para uma consulta SQL (WHERE id IN (…)) ou para uma célula. Se colar um texto separado por vírgulas, ponto e vírgula ou tabulações, ele vira uma lista, um por linha. A direção é detectada sozinha e tudo é convertido aqui mesmo, sem conexão.',
+      ejemplo:
+        'Exemplo: uma coluna com 101, 102 e 103 vira «101, 102, 103»; com «Envolver em IN ( … )», vira «IN (101, 102, 103)», pronto para colar num WHERE.',
+      probarEjemplo: 'Testar com um exemplo',
+      entrada: 'Texto de entrada',
+      marcador: 'Cole aqui uma coluna do Excel ou um texto separado por vírgulas',
+      salida: 'Resultado',
+      formas: {
+        lineas: 'uma por linha',
+        tabulador: 'separado por tabulações',
+        puntoComa: 'separado por ponto e vírgula',
+        coma: 'separado por vírgulas',
+        uno: 'um único elemento',
+        vacio: 'vazio',
+      },
+      direcciones: {
+        aComas: 'lista → separado por vírgulas',
+        aLista: 'separado → lista (uma por linha)',
+      },
+      estado: (forma: string, direccion: string) => `Entrada: ${forma}. Conversão: ${direccion}.`,
+      forzada: '(escolhida manualmente)',
+      invertir: 'Inverter direção',
+      automatica: 'Direção automática',
+      intercambiar: 'Trocar',
+      opciones: {
+        separador: 'Separador',
+        comillas: 'Aspas',
+        escapar: "Escapar aspas internas (O'Brien → 'O''Brien')",
+        quitarDuplicados: 'Remover duplicados',
+        quitarVacios: 'Remover vazios',
+        recortar: 'Remover espaços',
+        ordenar: 'Ordenar',
+        envolverIn: 'Envolver em IN ( … ) para SQL',
+      },
+      separadores: {
+        coma: 'Vírgula (,)',
+        comaEspacio: 'Vírgula e espaço (, )',
+        puntoComa: 'Ponto e vírgula (;)',
+        tabulador: 'Tabulação',
+        saltoLinea: 'Quebra de linha',
+      },
+      comillasOpciones: {
+        auto: 'Automáticas',
+        ninguna: 'Nenhuma',
+        simples: "Simples ('SQL')",
+        dobles: 'Duplas (")',
+      },
+      numeros:
+        'Todos os elementos são números: com «Automáticas» e no modo SQL ficam sem aspas. Escolha «Simples» se a coluna for de texto.',
+      elementos: (n: number) => (n === 1 ? '1 elemento' : `${n} elementos`),
+      duplicados: (n: number) => `Duplicados removidos: ${n}`,
+      vacios: (n: number) => `Vazios removidos: ${n}`,
+      copiar: 'Copiar resultado',
+      sinResultado: 'Digite ou cole um texto acima.',
+      privacidad: 'Tudo é convertido no computador: nada sai dele nem é guardado.',
     },
     aparienciaTerm: {
       titulo: 'Efeito acrílico e opacidade',

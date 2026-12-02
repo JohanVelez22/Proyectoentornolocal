@@ -15,7 +15,7 @@ La pantalla **Herramientas** reúne utilidades diarias pensadas para desarrollad
 
 ### Catálogo completo por sección
 
-Hay **26 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
+Hay **39 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
 
 #### Código
 
@@ -35,6 +35,7 @@ Hay **26 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 - **Vista previa de Markdown:** escribe Markdown y ve la vista renderizada al lado (el HTML crudo se muestra como texto y las imágenes no se cargan).
 - **Área de juego:** tiene dos modos. **Editor** ejecuta un fragmento de PHP, JavaScript (Node) o Python en este equipo con el intérprete que tenga instalado (no es un entorno aislado: el aviso lo recuerda). **Retos** son preguntas cortas de **PHP**, **JavaScript**, **Python**, **SQL** y **Git** (16 por lenguaje, en niveles **Fácil**, **Medio** y **Difícil**): **¿Qué imprime?**, **Complete el hueco**, **¿En qué línea está el error?** y **Elija la orden correcta**, con opción múltiple. Tras cada respuesta se marca en verde la correcta (y en rojo la elegida si falló) y aparece la explicación; cada acierto suma 10, 20 o 30 puntos según el nivel y alarga la **Racha**, que vuelve a cero al fallar. El **Récord** (mejores puntos y racha) se guarda solo en este equipo. Los retos no ejecutan nada ni usan internet; las explicaciones están en español y en inglés (en los demás idiomas, en inglés).
 - **Dígito de verificación del NIT:** escriba un NIT de Colombia (con o sin puntos, comas o espacios) y verá su dígito de verificación (DV) según la fórmula de la DIAN (pesos 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 y 71 de derecha a izquierda, módulo 11) y el NIT completo formateado (`800.197.268-4`), con botones para copiarlo con o sin puntos. Si escribe el NIT con guion y dígito, comprueba si ese dígito es el correcto; **Ver el cálculo** muestra la suma y el residuo. La **cédula no tiene dígito de verificación**: el DV solo existe para el NIT, aunque una persona natural use su cédula como NIT. Todo se calcula en el equipo, sin consultar el RUT.
+- **Lista ↔ comas:** pegue una columna de Excel (una por línea) y obtendrá los valores separados por comas, listos para una consulta SQL o una celda; si pega un texto separado por comas, punto y coma o tabuladores (una fila de Excel), lo vuelve una lista, uno por línea. La dirección se detecta sola (**Invertir dirección** la fuerza y **Dirección automática** la devuelve) e **Intercambiar** pasa el resultado arriba para convertirlo de vuelta. Se quitan los retornos de carro (`\r`) que añade Excel; con varias filas y columnas, cada celda es un elemento. Opciones: separador de salida (coma, coma y espacio, punto y coma, tabulador o salto de línea), comillas (**Automáticas**, ninguna, simples o dobles), **Escapar comillas internas** (`O'Brien` → `'O''Brien'`), **Quitar duplicados**, **Quitar vacíos**, **Recortar espacios**, **Ordenar** y **Envolver en IN ( … ) para SQL**. Con **Automáticas**, en modo SQL se ponen comillas simples salvo que todos los elementos sean números (un código con ceros a la izquierda, como `007`, no cuenta como número). Muestra cuántos elementos hay (y cuántos duplicados o vacíos se quitaron) y **Copiar resultado**. También convierte de vuelta su propio resultado (`IN ('a', 'b')` → lista). Todo ocurre en el equipo, sin conexión.
 
 #### Red
 
@@ -112,9 +113,9 @@ La misma insignia de color se usa en los modelos de IA (ligero, equilibrado, pes
 
 **Avisos de Salud de discos:** con el aviso «Salud del disco» activado en **Ajustes → Avisos** (y en Telegram, si lo tiene conectado), WolfCore Dev revisa los discos cada 30 minutos y avisa en la campana cuando un disco **pasa a un estado peor** (atención o crítico, es decir, por debajo de «regular») y cuando **se calienta demasiado**: a partir del máximo que declara el fabricante o, si no lo declara, de **70 °C en SSD/NVMe** y **55 °C en HDD**. Cada aviso sale **una vez** por disco y estado: el de temperatura no se repite hasta que el disco baja 5 °C del umbral y han pasado 6 horas. La temperatura solo se conoce cuando Windows la entrega (a menudo, con la lectura de administrador).
 
-### Voz a texto (Archivos y medios)
 **Formato de los discos:** en **Salud de discos**, cada disco lleva una etiqueta con su tabla de particiones (**GPT**, **MBR** o **RAW**; al pasar el ratón o con el foco se explica: GPT es el formato moderno, que admite discos de más de 2 TB y muchas particiones y usan los equipos con arranque UEFI; MBR es el antiguo, limitado a 2 TB y 4 particiones principales; RAW, un disco sin inicializar) y, junto a cada letra de unidad, su sistema de archivos y su etiqueta (por ejemplo `C: (NTFS · Windows)`). Se lee sin permisos de administrador y sin cambiar nada; si Windows no lo da, simplemente no se muestra.
 
+### Voz a texto (Archivos y medios)
 
 Transcribe un archivo de audio o una grabación del micrófono con un motor local (el audio no sale del equipo). Para grabar, pulse **Pulsar para grabar**: el botón se vuelve rojo, aparece **● GRABANDO** y un temporizador; pulse **Detener** (o la tecla **Esc**) para terminar. Una grabación dura como mucho 15 minutos; al llegar al tope se detiene sola. Luego pulse **Transcribir**.
 

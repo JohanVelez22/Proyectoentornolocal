@@ -2771,6 +2771,11 @@ export const plExtra: TextosParciales = {
         descripcion:
           'Obliczanie cyfry kontrolnej kolumbijskiego NIT (DIAN) i kopiowanie pełnego NIT.',
       },
+      listaComas: {
+        nombre: 'Lista ↔ przecinki',
+        descripcion:
+          'Zamiana listy (jeden element w wierszu, jak kolumna z Excela) na wartości rozdzielone przecinkami dla SQL i odwrotnie.',
+      },
     },
     secciones: {
       codigo: 'Kod',
@@ -3643,6 +3648,66 @@ export const plExtra: TextosParciales = {
       cedula:
         'Cyfra kontrolna istnieje tylko dla NIT. Nawet gdy osoba fizyczna używa numeru cédula jako NIT, cyfra należy do NIT (widnieje w RUT), a nie do cédula.',
       privacidad: 'Nic z tego, co wpiszesz, nie opuszcza komputera ani nie jest zapisywane.',
+    },
+    listaComas: {
+      explicacionResumen: 'Do czego służy',
+      explicacion:
+        'Wklej kolumnę z Excela (jeden element w wierszu), a otrzymasz wartości rozdzielone przecinkami, gotowe do zapytania SQL (WHERE id IN (…)) lub komórki. Jeśli wkleisz tekst rozdzielony przecinkami, średnikami lub tabulatorami, zamieni go na listę, jeden element w wierszu. Kierunek wykrywa się sam, a wszystko jest konwertowane tutaj, bez połączenia.',
+      ejemplo:
+        'Przykład: kolumna z 101, 102 i 103 zmienia się w „101, 102, 103”; z opcją „Otocz IN ( … )” w „IN (101, 102, 103)”, gotowe do wklejenia w WHERE.',
+      probarEjemplo: 'Wypróbuj przykład',
+      entrada: 'Tekst wejściowy',
+      marcador: 'Wklej tutaj kolumnę z Excela lub tekst rozdzielony przecinkami',
+      salida: 'Wynik',
+      formas: {
+        lineas: 'jeden w wierszu',
+        tabulador: 'rozdzielony tabulatorami',
+        puntoComa: 'rozdzielony średnikami',
+        coma: 'rozdzielony przecinkami',
+        uno: 'jeden element',
+        vacio: 'pusty',
+      },
+      direcciones: {
+        aComas: 'lista → rozdzielone przecinkami',
+        aLista: 'rozdzielone → lista (jeden w wierszu)',
+      },
+      estado: (forma, direccion) => `Wejście: ${forma}. Konwersja: ${direccion}.`,
+      forzada: '(wybrane ręcznie)',
+      invertir: 'Odwróć kierunek',
+      automatica: 'Kierunek automatyczny',
+      intercambiar: 'Zamień',
+      opciones: {
+        separador: 'Separator',
+        comillas: 'Cudzysłowy',
+        escapar: "Podwajaj wewnętrzne cudzysłowy (O'Brien → 'O''Brien')",
+        quitarDuplicados: 'Usuń duplikaty',
+        quitarVacios: 'Usuń puste',
+        recortar: 'Usuń spacje',
+        ordenar: 'Sortuj',
+        envolverIn: 'Otocz IN ( … ) dla SQL',
+      },
+      separadores: {
+        coma: 'Przecinek (,)',
+        comaEspacio: 'Przecinek i spacja (, )',
+        puntoComa: 'Średnik (;)',
+        tabulador: 'Tabulator',
+        saltoLinea: 'Nowy wiersz',
+      },
+      comillasOpciones: {
+        auto: 'Automatyczne',
+        ninguna: 'Brak',
+        simples: "Pojedyncze ('SQL')",
+        dobles: 'Podwójne (")',
+      },
+      numeros:
+        'Wszystkie elementy są liczbami: przy „Automatyczne” i w trybie SQL są bez cudzysłowów. Wybierz „Pojedyncze”, jeśli kolumna zawiera tekst.',
+      elementos: (n) => `Elementy: ${n}`,
+      duplicados: (n) => `Usunięte duplikaty: ${n}`,
+      vacios: (n) => `Usunięte puste: ${n}`,
+      copiar: 'Kopiuj wynik',
+      sinResultado: 'Wpisz lub wklej tekst powyżej.',
+      privacidad:
+        'Wszystko jest konwertowane na tym komputerze: nic go nie opuszcza ani nie jest zapisywane.',
     },
     aparienciaTerm: {
       titulo: 'Efekt akrylu i krycie',

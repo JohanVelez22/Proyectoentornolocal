@@ -2853,6 +2853,11 @@ export const deExtra: TextosParciales = {
         descripcion:
           'Die Prüfziffer einer kolumbianischen NIT (DIAN) berechnen und die vollständige NIT kopieren.',
       },
+      listaComas: {
+        nombre: 'Liste ↔ Kommas',
+        descripcion:
+          'Eine Liste (eine pro Zeile, wie eine Excel-Spalte) in kommagetrennte Werte für SQL umwandeln und umgekehrt.',
+      },
     },
     secciones: {
       codigo: 'Code',
@@ -3732,6 +3737,66 @@ export const deExtra: TextosParciales = {
       cedula:
         'Die Prüfziffer gibt es nur für die NIT. Auch wenn eine Privatperson ihre Cédula-Nummer als NIT nutzt, gehört die Ziffer zur NIT (sie steht im RUT), nicht zur Cédula.',
       privacidad: 'Nichts von dem, was Sie eingeben, verlässt den Computer oder wird gespeichert.',
+    },
+    listaComas: {
+      explicacionResumen: 'Wofür es gut ist',
+      explicacion:
+        'Fügen Sie eine Excel-Spalte ein (eine pro Zeile) und Sie erhalten die Werte durch Kommas getrennt, bereit für eine SQL-Abfrage (WHERE id IN (…)) oder eine Zelle. Fügen Sie Text ein, der durch Kommas, Semikolons oder Tabulatoren getrennt ist, wird daraus eine Liste, eine pro Zeile. Die Richtung wird automatisch erkannt, und alles wird direkt hier umgewandelt, ohne Verbindung.',
+      ejemplo:
+        'Beispiel: Eine Spalte mit 101, 102 und 103 wird zu „101, 102, 103“; mit „In IN ( … ) einschließen“ zu „IN (101, 102, 103)“, bereit für ein WHERE.',
+      probarEjemplo: 'Mit einem Beispiel ausprobieren',
+      entrada: 'Eingabetext',
+      marcador: 'Fügen Sie hier eine Excel-Spalte oder kommagetrennten Text ein',
+      salida: 'Ergebnis',
+      formas: {
+        lineas: 'eine pro Zeile',
+        tabulador: 'durch Tabulatoren getrennt',
+        puntoComa: 'durch Semikolons getrennt',
+        coma: 'durch Kommas getrennt',
+        uno: 'ein einzelnes Element',
+        vacio: 'leer',
+      },
+      direcciones: {
+        aComas: 'Liste → kommagetrennt',
+        aLista: 'getrennt → Liste (eine pro Zeile)',
+      },
+      estado: (forma, direccion) => `Eingabe: ${forma}. Umwandlung: ${direccion}.`,
+      forzada: '(manuell gewählt)',
+      invertir: 'Richtung umkehren',
+      automatica: 'Automatische Richtung',
+      intercambiar: 'Tauschen',
+      opciones: {
+        separador: 'Trennzeichen',
+        comillas: 'Anführungszeichen',
+        escapar: "Innere Anführungszeichen maskieren (O'Brien → 'O''Brien')",
+        quitarDuplicados: 'Duplikate entfernen',
+        quitarVacios: 'Leere entfernen',
+        recortar: 'Leerzeichen entfernen',
+        ordenar: 'Sortieren',
+        envolverIn: 'In IN ( … ) einschließen (SQL)',
+      },
+      separadores: {
+        coma: 'Komma (,)',
+        comaEspacio: 'Komma und Leerzeichen (, )',
+        puntoComa: 'Semikolon (;)',
+        tabulador: 'Tabulator',
+        saltoLinea: 'Zeilenumbruch',
+      },
+      comillasOpciones: {
+        auto: 'Automatisch',
+        ninguna: 'Keine',
+        simples: "Einfache ('SQL')",
+        dobles: 'Doppelte (")',
+      },
+      numeros:
+        'Alle Elemente sind Zahlen: Mit „Automatisch“ und im SQL-Modus stehen sie ohne Anführungszeichen. Wählen Sie „Einfache“, wenn die Spalte Text enthält.',
+      elementos: (n) => (n === 1 ? '1 Element' : `${n} Elemente`),
+      duplicados: (n) => `Entfernte Duplikate: ${n}`,
+      vacios: (n) => `Entfernte leere Elemente: ${n}`,
+      copiar: 'Ergebnis kopieren',
+      sinResultado: 'Geben Sie oben einen Text ein oder fügen Sie ihn ein.',
+      privacidad:
+        'Alles wird auf diesem Computer umgewandelt: Nichts verlässt ihn, nichts wird gespeichert.',
     },
     aparienciaTerm: {
       titulo: 'Acryl-Effekt und Deckkraft',

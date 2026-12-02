@@ -43,6 +43,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'areaJuego',
     'analizadorUrl',
     'nit',
+    'listaComas',
   ],
   red: ['clienteHttp', 'puertos', 'websocket', 'certificados', 'compartir', 'miRed', 'guias'],
   seguridad: ['contrasenas', 'cripto', 'entorno'],

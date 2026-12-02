@@ -1,0 +1,227 @@
+// @vitest-environment happy-dom
+import { NMessageProvider } from 'naive-ui';
+import { createApp, h, nextTick, type App } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  convertirListaComas,
+  entrecomillar,
+  esNumero,
+  leerEntrada,
+  normalizarSaltos,
+  partirLinea,
+} from '../src/renderer/utilidades/listaComas';
+
+const copiado = vi.hoisted(() => ({ texto: '' }));
+vi.mock('../src/renderer/composables/useHerramienta', () => ({
+  useCopiar: () => (t: string) => {
+    copiado.texto = t;
+  },
+}));
+import ListaComas from '../src/renderer/componentes/herramientas/ListaComas.vue';
+
+describe('Lista ↔ comas: lectura de la entrada', () => {
+  it('una columna pegada de Excel (\\r\\n y salto final) es una lista', () => {
+    const r = leerEntrada('101\r\n102\r\n103\r\n');
+    expect(r).toEqual({ elementos: ['101', '102', '103'], forma: 'lineas', detectada: 'aComas' });
+  });
+
+  it('normaliza \\r\\n, \\r sueltos y el BOM', () => {
+    expect(normalizarSaltos('\uFEFFa\r\nb\rc\n')).toBe('a\nb\nc\n');
+  });
+
+  it('una fila de Excel (tabuladores) se parte en una por línea', () => {
+    expect(leerEntrada('Ana\tLuis\tEva')).toEqual({
+      elementos: ['Ana', 'Luis', 'Eva'],
+      forma: 'tabulador',
+      detectada: 'aLista',
+    });
+  });
+
+  it('varias filas y columnas de Excel: cada celda es un elemento, fila por fila', () => {
+    expect(convertirListaComas('1\tAna\r\n2\tLuis\r\n').elementos).toEqual([
+      '1',
+      'Ana',
+      '2',
+      'Luis',
+    ]);
+  });
+
+  it('comas, punto y coma (gana si aparece: coma decimal) y un solo elemento', () => {
+    expect(leerEntrada('a, b ,c').forma).toBe('coma');
+    expect(leerEntrada('a;b;c').forma).toBe('puntoComa');
+    expect(leerEntrada('1,5;2,5;3,5')).toMatchObject({
+      forma: 'puntoComa',
+      elementos: ['1,5', '2,5', '3,5'],
+    });
+    expect(leerEntrada('solo')).toEqual({ elementos: ['solo'], forma: 'uno', detectada: 'aComas' });
+    expect(leerEntrada('  \r\n ')).toEqual({ elementos: [], forma: 'vacio', detectada: 'aComas' });
+  });
+
+  it('no parte dentro de comillas y deshace las comillas duplicadas de SQL', () => {
+    expect(partirLinea("'O''Brien, Ana', 'Luis'", ',')).toEqual(["O'Brien, Ana", 'Luis']);
+    expect(partirLinea('"a,b","c""d"', ',')).toEqual(['a,b', 'c"d']);
+    // Un apóstrofo suelto dentro de un valor no abre comillas.
+    expect(partirLinea("O'Brien,Luis", ',')).toEqual(["O'Brien", 'Luis']);
+  });
+
+  it('el resultado de la herramienta (IN ( … ) con comillas) vuelve a ser una lista', () => {
+    const r = convertirListaComas("IN ('Ana', 'O''Brien', 'Luis')");
+    expect(r.direccion).toBe('aLista');
+    expect(r.salida).toBe("Ana\nO'Brien\nLuis");
+  });
+});
+
+describe('Lista ↔ comas: conversión', () => {
+  it('lista → «a, b, c» por omisión, sin comillas', () => {
+    const r = convertirListaComas('a\nb\nc');
+    expect(r.salida).toBe('a, b, c');
+    expect(r.comillas).toBe('ninguna');
+  });
+
+  it('separadores de salida', () => {
+    const t = 'a\nb';
+    expect(convertirListaComas(t, { separador: 'coma' }).salida).toBe('a,b');
+    expect(convertirListaComas(t, { separador: 'puntoComa' }).salida).toBe('a;b');
+    expect(convertirListaComas(t, { separador: 'tabulador' }).salida).toBe('a\tb');
+    expect(convertirListaComas(t, { separador: 'saltoLinea', comillas: 'simples' }).salida).toBe(
+      "'a'\n'b'",
+    );
+  });
+
+  it("modo SQL: comillas simples y escape de la comilla interna (O'Brien → 'O''Brien')", () => {
+    const r = convertirListaComas("Ana\r\nO'Brien\r\n", { envolverIn: true });
+    expect(r.salida).toBe("IN ('Ana', 'O''Brien')");
+    expect(convertirListaComas("O'Brien", { comillas: 'simples', escapar: false }).salida).toBe(
+      "'O'Brien'",
+    );
+    expect(entrecomillar('di "hola"', 'dobles', true)).toBe('"di ""hola"""');
+  });
+
+  it('modo SQL con todos números: sin comillas por omisión, con ellas si se piden', () => {
+    const r = convertirListaComas('101\r\n102\r\n103\r\n', { envolverIn: true });
+    expect(r.todosNumeros).toBe(true);
+    expect(r.salida).toBe('IN (101, 102, 103)');
+    expect(convertirListaComas('101\n102', { envolverIn: true, comillas: 'simples' }).salida).toBe(
+      "IN ('101', '102')",
+    );
+  });
+
+  it('un código con ceros a la izquierda no es número (perdería los ceros)', () => {
+    expect(esNumero('007')).toBe(false);
+    expect(esNumero('0')).toBe(true);
+    expect(esNumero('0.5')).toBe(true);
+    expect(esNumero('-12.5')).toBe(true);
+    expect(esNumero('1e3')).toBe(true);
+    expect(esNumero('1,5')).toBe(false);
+    expect(esNumero('')).toBe(false);
+    expect(convertirListaComas('007\n008', { envolverIn: true }).salida).toBe("IN ('007', '008')");
+  });
+
+  it('vacíos, espacios y duplicados (con su recuento)', () => {
+    const t = ' Ana \r\n\r\nLuis\r\nAna\r\n  \r\nEva';
+    const r = convertirListaComas(t, { quitarDuplicados: true });
+    expect(r.elementos).toEqual(['Ana', 'Luis', 'Eva']);
+    expect(r.vaciosQuitados).toBe(2);
+    expect(r.duplicadosQuitados).toBe(1);
+    const sinLimpiar = convertirListaComas(t, { quitarVacios: false, recortar: false });
+    expect(sinLimpiar.elementos).toEqual([' Ana ', '', 'Luis', 'Ana', '  ', 'Eva']);
+  });
+
+  it('ordenar: números de menor a mayor y textos de forma natural', () => {
+    expect(convertirListaComas('10\n9\n100', { ordenar: true }).salida).toBe('9, 10, 100');
+    expect(convertirListaComas('b2\na10\na2', { ordenar: true }).salida).toBe('a2, a10, b2');
+  });
+
+  it('separado por comas → una por línea, sin comillas', () => {
+    const r = convertirListaComas('Ana, Luis,Eva');
+    expect(r.direccion).toBe('aLista');
+    expect(r.salida).toBe('Ana\nLuis\nEva');
+  });
+
+  it('forzar la dirección: una línea con comas se vuelve a unir con otro formato', () => {
+    const r = convertirListaComas('a,b,c', { forzar: 'aComas', comillas: 'simples' });
+    expect(r.detectada).toBe('aLista');
+    expect(r.salida).toBe("'a', 'b', 'c'");
+    // Forzar a lista un texto de varias líneas parte además cada línea por su separador.
+    expect(convertirListaComas('a,b\nc', { forzar: 'aLista' }).salida).toBe('a\nb\nc');
+  });
+
+  it('sin entrada no hay salida (ni un IN vacío)', () => {
+    expect(convertirListaComas('', { envolverIn: true }).salida).toBe('');
+  });
+});
+
+describe('ListaComas.vue en un DOM real', () => {
+  let app: App | null = null;
+  afterEach(() => {
+    app?.unmount();
+    app = null;
+    document.body.replaceChildren();
+  });
+
+  async function montar(): Promise<HTMLElement> {
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    app = createApp({ render: () => h(NMessageProvider, null, () => h(ListaComas)) });
+    app.mount(el);
+    await nextTick();
+    return el;
+  }
+
+  async function escribir(el: HTMLElement, valor: string): Promise<void> {
+    const area = el.querySelector<HTMLTextAreaElement>('[data-testid="lista-entrada"] textarea')!;
+    area.value = valor;
+    area.dispatchEvent(new Event('input'));
+    await nextTick();
+  }
+
+  const salida = (el: HTMLElement): string =>
+    el.querySelector<HTMLTextAreaElement>('[data-testid="lista-salida"] textarea')!.value;
+
+  it('convierte en vivo una columna de Excel, cuenta y copia', async () => {
+    const el = await montar();
+    expect(el.querySelector('[data-testid="lista-ejemplo"]')).not.toBeNull();
+    await escribir(el, '101\r\n102\r\n103\r\n');
+    expect(salida(el)).toBe('101, 102, 103');
+    expect(el.querySelector('[data-testid="lista-contador"]')!.textContent).toContain('3');
+    (el.querySelector('[data-testid="lista-copiar"]') as HTMLButtonElement).click();
+    expect(copiado.texto).toBe('101, 102, 103');
+  });
+
+  it('modo SQL con números: sin comillas y con la línea que lo explica', async () => {
+    const el = await montar();
+    await escribir(el, '1\n2');
+    (
+      el.querySelector('[data-testid="lista-in"] input, [data-testid="lista-in"]') as HTMLElement
+    ).click();
+    await nextTick();
+    expect(salida(el)).toBe('IN (1, 2)');
+    expect(el.querySelector('[data-testid="lista-numeros"]')).not.toBeNull();
+  });
+
+  it('invertir, volver a automática e intercambiar', async () => {
+    const el = await montar();
+    await escribir(el, 'a,b');
+    expect(salida(el)).toBe('a\nb');
+    (el.querySelector('[data-testid="lista-invertir"]') as HTMLButtonElement).click();
+    await nextTick();
+    expect(salida(el)).toBe('a, b');
+    (el.querySelector('[data-testid="lista-automatica"]') as HTMLButtonElement).click();
+    await nextTick();
+    expect(salida(el)).toBe('a\nb');
+    (el.querySelector('[data-testid="lista-intercambiar"]') as HTMLButtonElement).click();
+    await nextTick();
+    const entrada = el.querySelector<HTMLTextAreaElement>(
+      '[data-testid="lista-entrada"] textarea',
+    )!;
+    expect(entrada.value).toBe('a\nb');
+    expect(salida(el)).toBe('a, b');
+  });
+
+  it('el ejemplo rellena la entrada (con su apóstrofo y su celda vacía)', async () => {
+    const el = await montar();
+    (el.querySelector('[data-testid="lista-probar"]') as HTMLButtonElement).click();
+    await nextTick();
+    expect(salida(el)).toBe("Ana López, O'Brien, Luis Pérez, Ana López");
+  });
+});

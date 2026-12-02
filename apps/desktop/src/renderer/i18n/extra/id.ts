@@ -2715,6 +2715,11 @@ export const idExtra: TextosParciales = {
         nombre: 'Digit pemeriksa NIT',
         descripcion: 'Hitung digit pemeriksa NIT Kolombia (DIAN) dan salin NIT lengkap.',
       },
+      listaComas: {
+        nombre: 'Daftar ↔ koma',
+        descripcion:
+          'Mengubah daftar (satu per baris, seperti kolom Excel) menjadi nilai yang dipisahkan koma untuk SQL, dan sebaliknya.',
+      },
     },
     secciones: {
       codigo: 'Kode',
@@ -3567,6 +3572,65 @@ export const idExtra: TextosParciales = {
       cedula:
         'Digit pemeriksa hanya ada untuk NIT. Meskipun perorangan memakai nomor cédula sebagai NIT, digit itu milik NIT (tercantum di RUT), bukan milik cédula.',
       privacidad: 'Tidak ada yang Anda tulis keluar dari komputer atau disimpan.',
+    },
+    listaComas: {
+      explicacionResumen: 'Kegunaannya',
+      explicacion:
+        'Tempelkan kolom Excel (satu per baris) dan Anda mendapat nilai yang dipisahkan koma, siap untuk kueri SQL (WHERE id IN (…)) atau sel. Jika Anda menempelkan teks yang dipisahkan koma, titik koma, atau tab, teks itu menjadi daftar, satu per baris. Arah dikenali otomatis dan semuanya dikonversi di sini, tanpa koneksi.',
+      ejemplo:
+        'Contoh: kolom berisi 101, 102, dan 103 menjadi “101, 102, 103”; dengan “Bungkus dalam IN ( … )” menjadi “IN (101, 102, 103)”, siap ditempel di WHERE.',
+      probarEjemplo: 'Coba dengan contoh',
+      entrada: 'Teks masukan',
+      marcador: 'Tempelkan kolom Excel atau teks yang dipisahkan koma di sini',
+      salida: 'Hasil',
+      formas: {
+        lineas: 'satu per baris',
+        tabulador: 'dipisahkan tab',
+        puntoComa: 'dipisahkan titik koma',
+        coma: 'dipisahkan koma',
+        uno: 'satu elemen',
+        vacio: 'kosong',
+      },
+      direcciones: {
+        aComas: 'daftar → dipisahkan koma',
+        aLista: 'terpisah → daftar (satu per baris)',
+      },
+      estado: (forma, direccion) => `Masukan: ${forma}. Konversi: ${direccion}.`,
+      forzada: '(dipilih manual)',
+      invertir: 'Balik arah',
+      automatica: 'Arah otomatis',
+      intercambiar: 'Tukar',
+      opciones: {
+        separador: 'Pemisah',
+        comillas: 'Tanda kutip',
+        escapar: "Gandakan tanda kutip di dalam (O'Brien → 'O''Brien')",
+        quitarDuplicados: 'Hapus duplikat',
+        quitarVacios: 'Hapus yang kosong',
+        recortar: 'Pangkas spasi',
+        ordenar: 'Urutkan',
+        envolverIn: 'Bungkus dalam IN ( … ) untuk SQL',
+      },
+      separadores: {
+        coma: 'Koma (,)',
+        comaEspacio: 'Koma dan spasi (, )',
+        puntoComa: 'Titik koma (;)',
+        tabulador: 'Tab',
+        saltoLinea: 'Baris baru',
+      },
+      comillasOpciones: {
+        auto: 'Otomatis',
+        ninguna: 'Tanpa',
+        simples: "Tunggal ('SQL')",
+        dobles: 'Ganda (")',
+      },
+      numeros:
+        'Semua elemen adalah angka: dengan “Otomatis” dan mode SQL, ditulis tanpa tanda kutip. Pilih “Tunggal” jika kolomnya teks.',
+      elementos: (n) => `${n} elemen`,
+      duplicados: (n) => `Duplikat dihapus: ${n}`,
+      vacios: (n) => `Kosong dihapus: ${n}`,
+      copiar: 'Salin hasil',
+      sinResultado: 'Ketik atau tempelkan teks di atas.',
+      privacidad: 'Semuanya dikonversi di komputer ini: tidak ada yang keluar atau disimpan.',
     },
     aparienciaTerm: {
       titulo: 'Efek akrilik dan opasitas',

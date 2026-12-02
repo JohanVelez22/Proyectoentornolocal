@@ -2743,6 +2743,11 @@ export const jaExtra: TextosParciales = {
         descripcion:
           'コロンビアの NIT（DIAN）のチェックディジットを計算し、完全な NIT をコピーします。',
       },
+      listaComas: {
+        nombre: 'リスト ↔ カンマ区切り',
+        descripcion:
+          'リスト（Excel の列のように 1 行に 1 つ）を SQL 用のカンマ区切りの値に変換し、その逆も行います。',
+      },
     },
     secciones: {
       codigo: 'コード',
@@ -3592,6 +3597,65 @@ export const jaExtra: TextosParciales = {
       cedula:
         'チェックディジットは NIT にのみ存在します。個人がセドゥラ番号を NIT として使う場合でも、この数字は NIT のもの（RUT に記載）で、セドゥラのものではありません。',
       privacidad: '入力した内容はこのコンピューターの外に出ず、保存もされません。',
+    },
+    listaComas: {
+      explicacionResumen: '用途',
+      explicacion:
+        'Excel の列（1 行に 1 つ）を貼り付けると、SQL クエリ（WHERE id IN (…)）やセルにそのまま使えるカンマ区切りの値になります。カンマ、セミコロン、タブで区切られたテキストを貼り付けると、1 行に 1 つのリストになります。方向は自動で判定され、すべてこの場でオフラインで変換されます。',
+      ejemplo:
+        '例: 101、102、103 の列は「101, 102, 103」になり、「IN ( … ) で囲む」を使うと「IN (101, 102, 103)」になって、そのまま WHERE に貼り付けられます。',
+      probarEjemplo: '例で試す',
+      entrada: '入力テキスト',
+      marcador: 'ここに Excel の列またはカンマ区切りのテキストを貼り付けます',
+      salida: '結果',
+      formas: {
+        lineas: '1 行に 1 つ',
+        tabulador: 'タブ区切り',
+        puntoComa: 'セミコロン区切り',
+        coma: 'カンマ区切り',
+        uno: '1 つの要素',
+        vacio: '空',
+      },
+      direcciones: {
+        aComas: 'リスト → カンマ区切り',
+        aLista: '区切り → リスト（1 行に 1 つ）',
+      },
+      estado: (forma, direccion) => `入力: ${forma}。変換: ${direccion}。`,
+      forzada: '（手動で選択）',
+      invertir: '方向を反転',
+      automatica: '方向を自動に',
+      intercambiar: '入れ替え',
+      opciones: {
+        separador: '区切り文字',
+        comillas: '引用符',
+        escapar: "内部の引用符をエスケープ（O'Brien → 'O''Brien'）",
+        quitarDuplicados: '重複を削除',
+        quitarVacios: '空の要素を削除',
+        recortar: '空白を除去',
+        ordenar: '並べ替え',
+        envolverIn: 'SQL 用に IN ( … ) で囲む',
+      },
+      separadores: {
+        coma: 'カンマ (,)',
+        comaEspacio: 'カンマとスペース (, )',
+        puntoComa: 'セミコロン (;)',
+        tabulador: 'タブ',
+        saltoLinea: '改行',
+      },
+      comillasOpciones: {
+        auto: '自動',
+        ninguna: 'なし',
+        simples: "一重 ('SQL')",
+        dobles: '二重 (")',
+      },
+      numeros:
+        'すべての要素が数値です。「自動」で SQL モードの場合は引用符なしになります。列がテキストなら「一重」を選んでください。',
+      elementos: (n) => `${n} 個の要素`,
+      duplicados: (n) => `削除した重複: ${n}`,
+      vacios: (n) => `削除した空の要素: ${n}`,
+      copiar: '結果をコピー',
+      sinResultado: '上にテキストを入力または貼り付けてください。',
+      privacidad: '変換はすべてこのコンピューター内で行われ、外部に送信も保存もされません。',
     },
     aparienciaTerm: {
       titulo: 'アクリル効果と不透明度',

@@ -2711,6 +2711,11 @@ export const trExtra: TextosParciales = {
         descripcion:
           'Kolombiya NIT’inin (DIAN) kontrol hanesini hesaplayın ve tam NIT’i kopyalayın.',
       },
+      listaComas: {
+        nombre: 'Liste ↔ virgül',
+        descripcion:
+          'Bir listeyi (Excel sütunu gibi satır başına bir öğe) SQL için virgülle ayrılmış değerlere ve tersine dönüştürün.',
+      },
     },
     secciones: {
       codigo: 'Kod',
@@ -3551,6 +3556,66 @@ export const trExtra: TextosParciales = {
       cedula:
         'Kontrol hanesi yalnızca NIT için vardır. Bir kişi cédula numarasını NIT olarak kullansa bile bu hane NIT’e aittir (RUT’ta görünür), cédula’ya değil.',
       privacidad: 'Yazdığınız hiçbir şey bilgisayardan çıkmaz ve kaydedilmez.',
+    },
+    listaComas: {
+      explicacionResumen: 'Ne işe yarar',
+      explicacion:
+        'Bir Excel sütunu yapıştırın (satır başına bir öğe); değerler virgülle ayrılmış olarak, bir SQL sorgusu (WHERE id IN (…)) veya bir hücre için hazır gelir. Virgül, noktalı virgül veya sekmeyle ayrılmış bir metin yapıştırırsanız, satır başına bir öğe olan bir listeye dönüşür. Yön kendiliğinden algılanır ve her şey burada, bağlantı olmadan dönüştürülür.',
+      ejemplo:
+        'Örnek: 101, 102 ve 103 içeren bir sütun “101, 102, 103” olur; “IN ( … ) içine al” ile “IN (101, 102, 103)” olur ve bir WHERE’e yapıştırmaya hazırdır.',
+      probarEjemplo: 'Bir örnekle deneyin',
+      entrada: 'Giriş metni',
+      marcador: 'Buraya bir Excel sütunu veya virgülle ayrılmış metin yapıştırın',
+      salida: 'Sonuç',
+      formas: {
+        lineas: 'satır başına bir',
+        tabulador: 'sekmeyle ayrılmış',
+        puntoComa: 'noktalı virgülle ayrılmış',
+        coma: 'virgülle ayrılmış',
+        uno: 'tek bir öğe',
+        vacio: 'boş',
+      },
+      direcciones: {
+        aComas: 'liste → virgülle ayrılmış',
+        aLista: 'ayrılmış → liste (satır başına bir)',
+      },
+      estado: (forma, direccion) => `Giriş: ${forma}. Dönüşüm: ${direccion}.`,
+      forzada: '(elle seçildi)',
+      invertir: 'Yönü ters çevir',
+      automatica: 'Otomatik yön',
+      intercambiar: 'Yer değiştir',
+      opciones: {
+        separador: 'Ayırıcı',
+        comillas: 'Tırnaklar',
+        escapar: "İç tırnakları kaçır (O'Brien → 'O''Brien')",
+        quitarDuplicados: 'Yinelenenleri kaldır',
+        quitarVacios: 'Boşları kaldır',
+        recortar: 'Boşlukları kırp',
+        ordenar: 'Sırala',
+        envolverIn: 'SQL için IN ( … ) içine al',
+      },
+      separadores: {
+        coma: 'Virgül (,)',
+        comaEspacio: 'Virgül ve boşluk (, )',
+        puntoComa: 'Noktalı virgül (;)',
+        tabulador: 'Sekme',
+        saltoLinea: 'Satır sonu',
+      },
+      comillasOpciones: {
+        auto: 'Otomatik',
+        ninguna: 'Yok',
+        simples: "Tek ('SQL')",
+        dobles: 'Çift (")',
+      },
+      numeros:
+        'Tüm öğeler sayı: “Otomatik” ile SQL modunda tırnaksız yazılır. Sütun metinse “Tek” seçin.',
+      elementos: (n) => `${n} öğe`,
+      duplicados: (n) => `Kaldırılan yinelenen: ${n}`,
+      vacios: (n) => `Kaldırılan boş: ${n}`,
+      copiar: 'Sonucu kopyala',
+      sinResultado: 'Yukarıya bir metin yazın veya yapıştırın.',
+      privacidad:
+        'Her şey bu bilgisayarda dönüştürülür: hiçbir şey dışarı çıkmaz veya kaydedilmez.',
     },
     aparienciaTerm: {
       titulo: 'Akrilik efekt ve opaklık',
