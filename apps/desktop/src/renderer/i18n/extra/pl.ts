@@ -526,6 +526,8 @@ export const plExtra: TextosParciales = {
       'red.lectura_fallo': 'Nie udało się odczytać sieci tego komputera.',
       'red.quitar_fallo': 'Nie udało się zakończyć udostępniania folderu.',
       'red.velocidad_fallo': 'Nie udało się zmierzyć szybkości: proszę sprawdzić połączenie.',
+      'red.ip_publica_fallo':
+        'Nie udało się sprawdzić publicznego IP: proszę sprawdzić połączenie.',
       'compartir.confirmacion_requerida':
         'Udostępnienie w internecie trzeba potwierdzić w oknie WolfCore Dev.',
       'compartir.topes_invalidos':
@@ -3073,6 +3075,44 @@ export const plExtra: TextosParciales = {
       },
     },
     miRed: {
+      conexion: {
+        titulo: 'Twoje połączenie',
+        ayuda:
+          'Jak ten komputer wychodzi do sieci. Odczytywane z tego komputera, bez wysyłania czegokolwiek do sieci.',
+        leyendo: 'Odczytywanie połączenia…',
+        sinConexion: 'Brak połączenia: żadna karta sieciowa nie ma wyjścia do sieci.',
+        tipos: {
+          wifi: 'Wi-Fi',
+          ethernet: 'Ethernet',
+          vpn: 'VPN lub tunel',
+          otro: 'Inne połączenie',
+        },
+        enUso: 'W użyciu',
+        copiarIp: 'Kopiuj IP',
+        velocidad: 'Szybkość łącza',
+        redWifi: 'Sieć Wi-Fi',
+        red: 'Sieć',
+        mascara: 'Maska podsieci',
+        ipv6Local: 'IPv6 łącza lokalnego',
+        puerta: 'Brama domyślna',
+        dns: 'Serwery DNS',
+        asignacion: 'Przydział',
+        dhcp: 'Automatyczny (DHCP)',
+        fija: 'Stały (ręczny)',
+        vence: (fecha: string) => `dzierżawa do ${fecha}`,
+        perfil: 'Profil sieci',
+        masDetalles: 'Więcej szczegółów',
+        adaptador: 'Karta sieciowa',
+        mac: 'Adres MAC',
+        servidorDhcp: 'Serwer DHCP',
+        obtenida: 'Dzierżawa uzyskana',
+        otras: (cantidad: number) => `Inne aktywne połączenia (${cantidad})`,
+        sinSalida: 'Brak wyjścia do sieci przez tę kartę',
+        ipPublica: 'Publiczny IP',
+        verIpPublica: 'Pokaż publiczny IP',
+        ayudaIpPublica:
+          'Po kliknięciu zewnętrzna usługa (api.ipify.org) podaje, pod jakim IP widać Cię w internecie. Nic nie jest zapisywane.',
+      },
       explicacionResumen:
         'Proszę zobaczyć sieć bez sterowania żadnym komputerem: tylko odczyt i zapytania',
       explicacion:

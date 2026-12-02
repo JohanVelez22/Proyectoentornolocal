@@ -644,6 +644,7 @@ export const en: Textos = {
       'red.lectura_fallo': 'Could not read this computer’s network.',
       'red.quitar_fallo': 'Could not stop sharing the folder.',
       'red.velocidad_fallo': 'Could not measure the speed: check the connection.',
+      'red.ip_publica_fallo': 'Could not look up the public IP: check the connection.',
       'compartir.confirmacion_requerida':
         'Sharing on the internet must be confirmed in the WolfCore Dev window.',
       'compartir.topes_invalidos':
@@ -6513,6 +6514,44 @@ export const en: Textos = {
       },
     },
     miRed: {
+      conexion: {
+        titulo: 'Your connection',
+        ayuda:
+          'How this computer reaches the network. Read from this computer without sending anything to the network.',
+        leyendo: 'Reading the connection…',
+        sinConexion: 'No connection: no adapter can reach the network.',
+        tipos: {
+          wifi: 'Wi-Fi',
+          ethernet: 'Ethernet',
+          vpn: 'VPN or tunnel',
+          otro: 'Other connection',
+        },
+        enUso: 'In use',
+        copiarIp: 'Copy IP',
+        velocidad: 'Link speed',
+        redWifi: 'Wi-Fi network',
+        red: 'Network',
+        mascara: 'Subnet mask',
+        ipv6Local: 'Link-local IPv6',
+        puerta: 'Default gateway',
+        dns: 'DNS servers',
+        asignacion: 'Assignment',
+        dhcp: 'Automatic (DHCP)',
+        fija: 'Static (manual)',
+        vence: (fecha: string) => `lease until ${fecha}`,
+        perfil: 'Network profile',
+        masDetalles: 'More details',
+        adaptador: 'Adapter',
+        mac: 'MAC address',
+        servidorDhcp: 'DHCP server',
+        obtenida: 'Lease obtained',
+        otras: (cantidad: number) => `Other active connections (${cantidad})`,
+        sinSalida: 'No route to the network through this adapter',
+        ipPublica: 'Public IP',
+        verIpPublica: 'Show public IP',
+        ayudaIpPublica:
+          'When you click, an external service (api.ipify.org) is asked which IP you appear with on the internet. It is not saved.',
+      },
       explicacionResumen:
         'See your network without controlling any computer: it only reads and queries',
       explicacion:

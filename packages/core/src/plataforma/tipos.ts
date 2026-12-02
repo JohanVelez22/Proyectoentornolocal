@@ -14,6 +14,7 @@ import type { ResultadoPasosElevados } from './pasosElevadosWin';
 import type { EntornoVirtualizado } from './virtualizacionWin';
 import type { LanzadorOculto } from './lanzarOculto';
 import type { InfoEquipo } from '../equipo/tipos';
+import type { InterfazConexion } from './conexionRed';
 import type {
   EventoDisco,
   FormatoUnidad,
@@ -531,6 +532,11 @@ export interface CapacidadesPlataforma {
   adaptadoresRed(): Promise<AdaptadorRed[] | null>;
   /** Tabla ARP del equipo (equipos privados vistos). Lectura pasiva: no genera tráfico. */
   vecinosRed(): Promise<VecinoRed[] | null>;
+  /**
+   * «Su conexión»: adaptadores activos con IP, puerta de enlace, DNS, DHCP y perfil. Solo lee, sin
+   * administrador ni tráfico de red; null si no se pudo leer.
+   */
+  conexionRed(): Promise<InterfazConexion[] | null>;
   /**
    * Ping a UNA IPv4 privada (ICMP, 1 a 10 paquetes). Cancelable con la señal (mata el proceso).
    * Rechaza IP públicas o raras: el sistema nunca recibe otra cosa.

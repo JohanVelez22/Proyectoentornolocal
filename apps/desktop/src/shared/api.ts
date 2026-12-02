@@ -395,6 +395,10 @@ import type {
   RiesgoEditor,
   HuellaArchivo,
   LecturaRed,
+  ConexionRed,
+  DireccionConPrefijo,
+  InterfazConexion,
+  ResultadoIpPublica,
   CarpetaCompartida,
   ResultadoDejarDeCompartir,
   ResultadoEscaneoRed,
@@ -461,6 +465,10 @@ export type {
 
 export type {
   LecturaRed,
+  ConexionRed,
+  DireccionConPrefijo,
+  InterfazConexion,
+  ResultadoIpPublica,
   CarpetaCompartida,
   ResultadoDejarDeCompartir,
   ResultadoEscaneoRed,
@@ -2820,6 +2828,13 @@ export interface ApiEntorno {
     ): Promise<ResultadoDejarDeCompartir>;
     /** Lectura pasiva: adaptadores, subred y tabla ARP. No envía paquetes. */
     lectura(): Promise<LecturaRed>;
+    /** «Su conexión»: adaptador en uso y los demás activos (IP, puerta, DNS, DHCP). Solo lee. */
+    conexion(): Promise<ConexionRed>;
+    /**
+     * IP pública: consulta un servicio externo (ipify) SOLO al pulsar el botón; `confirmado` solo
+     * vale `true`. No se guarda en disco ni en los registros.
+     */
+    ipPublica(confirmado: true): Promise<ResultadoIpPublica>;
     /**
      * Escaneo por ping de la red del adaptador activo (solo privada, máximo un /24, nunca en una
      * red pública de Windows). `confirmado` solo vale `true` tras el diálogo; avance por `red:escaneo`.
@@ -3736,6 +3751,8 @@ export const RUTAS_IPC = [
   'miRed.carpetas',
   'miRed.dejarDeCompartir',
   'miRed.lectura',
+  'miRed.conexion',
+  'miRed.ipPublica',
   'miRed.escanear',
   'miRed.cancelarEscaneo',
   'miRed.ping',

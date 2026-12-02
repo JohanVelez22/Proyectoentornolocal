@@ -521,6 +521,8 @@ export const itExtra: TextosParciales = {
       'red.quitar_fallo': 'Non è stato possibile interrompere la condivisione della cartella.',
       'red.velocidad_fallo':
         'Non è stato possibile misurare la velocità: controlli la connessione.',
+      'red.ip_publica_fallo':
+        'Non è stato possibile consultare l’IP pubblico: controlli la connessione.',
       'compartir.confirmacion_requerida':
         'La condivisione su internet deve essere confermata nella finestra di WolfCore Dev.',
       'compartir.topes_invalidos':
@@ -3082,6 +3084,44 @@ export const itExtra: TextosParciales = {
       },
     },
     miRed: {
+      conexion: {
+        titulo: 'La sua connessione',
+        ayuda:
+          'Come questo computer esce in rete. Letto da questo computer senza inviare nulla in rete.',
+        leyendo: 'Lettura della connessione…',
+        sinConexion: 'Nessuna connessione: nessun adattatore raggiunge la rete.',
+        tipos: {
+          wifi: 'Wi-Fi',
+          ethernet: 'Ethernet',
+          vpn: 'VPN o tunnel',
+          otro: 'Altra connessione',
+        },
+        enUso: 'In uso',
+        copiarIp: 'Copia IP',
+        velocidad: 'Velocità di collegamento',
+        redWifi: 'Rete Wi-Fi',
+        red: 'Rete',
+        mascara: 'Maschera',
+        ipv6Local: 'IPv6 link-local',
+        puerta: 'Gateway',
+        dns: 'Server DNS',
+        asignacion: 'Assegnazione',
+        dhcp: 'Automatica (DHCP)',
+        fija: 'Statica (manuale)',
+        vence: (fecha: string) => `lease fino al ${fecha}`,
+        perfil: 'Profilo di rete',
+        masDetalles: 'Altri dettagli',
+        adaptador: 'Adattatore',
+        mac: 'Indirizzo MAC',
+        servidorDhcp: 'Server DHCP',
+        obtenida: 'Lease ottenuto',
+        otras: (cantidad: number) => `Altre connessioni attive (${cantidad})`,
+        sinSalida: 'Nessuna uscita in rete da questo adattatore',
+        ipPublica: 'IP pubblico',
+        verIpPublica: 'Mostra IP pubblico',
+        ayudaIpPublica:
+          'Facendo clic si interroga un servizio esterno (api.ipify.org) per sapere con quale IP la si vede su internet. Non viene salvato.',
+      },
       explicacionResumen:
         'Veda la sua rete senza controllare alcun computer: legge e interroga soltanto',
       explicacion:

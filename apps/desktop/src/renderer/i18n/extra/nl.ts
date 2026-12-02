@@ -527,6 +527,8 @@ export const nlExtra: TextosParciales = {
       'red.lectura_fallo': 'Het netwerk van deze computer kon niet worden gelezen.',
       'red.quitar_fallo': 'Het delen van de map kon niet worden gestopt.',
       'red.velocidad_fallo': 'De snelheid kon niet worden gemeten: controleer de verbinding.',
+      'red.ip_publica_fallo':
+        'Het openbare IP kon niet worden opgevraagd: controleer de verbinding.',
       'compartir.confirmacion_requerida':
         'Delen op internet moet worden bevestigd in het venster van WolfCore Dev.',
       'compartir.topes_invalidos':
@@ -3107,6 +3109,44 @@ export const nlExtra: TextosParciales = {
       },
     },
     miRed: {
+      conexion: {
+        titulo: 'Uw verbinding',
+        ayuda:
+          'Hoe deze computer het netwerk bereikt. Gelezen op deze computer zonder iets naar het netwerk te sturen.',
+        leyendo: 'Verbinding wordt gelezen…',
+        sinConexion: 'Geen verbinding: geen enkele adapter bereikt het netwerk.',
+        tipos: {
+          wifi: 'Wifi',
+          ethernet: 'Ethernet',
+          vpn: 'VPN of tunnel',
+          otro: 'Andere verbinding',
+        },
+        enUso: 'In gebruik',
+        copiarIp: 'IP kopiëren',
+        velocidad: 'Verbindingssnelheid',
+        redWifi: 'Wifi-netwerk',
+        red: 'Netwerk',
+        mascara: 'Subnetmasker',
+        ipv6Local: 'Link-local IPv6',
+        puerta: 'Standaardgateway',
+        dns: 'DNS-servers',
+        asignacion: 'Toewijzing',
+        dhcp: 'Automatisch (DHCP)',
+        fija: 'Vast (handmatig)',
+        vence: (fecha: string) => `lease tot ${fecha}`,
+        perfil: 'Netwerkprofiel',
+        masDetalles: 'Meer details',
+        adaptador: 'Adapter',
+        mac: 'MAC-adres',
+        servidorDhcp: 'DHCP-server',
+        obtenida: 'Lease verkregen',
+        otras: (cantidad: number) => `Andere actieve verbindingen (${cantidad})`,
+        sinSalida: 'Geen route naar het netwerk via deze adapter',
+        ipPublica: 'Openbaar IP',
+        verIpPublica: 'Openbaar IP tonen',
+        ayudaIpPublica:
+          'Bij een klik wordt een externe dienst (api.ipify.org) gevraagd met welk IP u op internet zichtbaar bent. Het wordt niet opgeslagen.',
+      },
       explicacionResumen:
         'Bekijk uw netwerk zonder een computer te besturen: alleen lezen en opvragen',
       explicacion:

@@ -512,6 +512,7 @@ export const jaExtra: TextosParciales = {
       'red.lectura_fallo': 'このコンピューターのネットワークを読み取れませんでした。',
       'red.quitar_fallo': 'フォルダーの共有を停止できませんでした。',
       'red.velocidad_fallo': '速度を測定できませんでした。接続を確認してください。',
+      'red.ip_publica_fallo': 'パブリック IP を取得できませんでした。接続を確認してください。',
       'compartir.confirmacion_requerida':
         'インターネットでの共有は、WolfCore Dev のウィンドウで確認する必要があります。',
       'compartir.topes_invalidos':
@@ -3033,6 +3034,44 @@ export const jaExtra: TextosParciales = {
       },
     },
     miRed: {
+      conexion: {
+        titulo: 'お使いの接続',
+        ayuda:
+          'このコンピューターがネットワークに出る経路です。このコンピューター上で読み取り、ネットワークには何も送信しません。',
+        leyendo: '接続を読み取っています…',
+        sinConexion: '接続なし：ネットワークに出られるアダプターがありません。',
+        tipos: {
+          wifi: 'Wi-Fi',
+          ethernet: 'イーサネット',
+          vpn: 'VPN またはトンネル',
+          otro: 'その他の接続',
+        },
+        enUso: '使用中',
+        copiarIp: 'IP をコピー',
+        velocidad: 'リンク速度',
+        redWifi: 'Wi-Fi ネットワーク',
+        red: 'ネットワーク',
+        mascara: 'サブネット マスク',
+        ipv6Local: 'リンクローカル IPv6',
+        puerta: 'デフォルト ゲートウェイ',
+        dns: 'DNS サーバー',
+        asignacion: '割り当て',
+        dhcp: '自動 (DHCP)',
+        fija: '固定 (手動)',
+        vence: (fecha: string) => `${fecha} までのリース`,
+        perfil: 'ネットワーク プロファイル',
+        masDetalles: '詳細',
+        adaptador: 'アダプター',
+        mac: 'MAC アドレス',
+        servidorDhcp: 'DHCP サーバー',
+        obtenida: 'リース取得日時',
+        otras: (cantidad: number) => `その他のアクティブな接続 (${cantidad})`,
+        sinSalida: 'このアダプターからはネットワークに出られません',
+        ipPublica: 'パブリック IP',
+        verIpPublica: 'パブリック IP を表示',
+        ayudaIpPublica:
+          'クリックすると、外部サービス (api.ipify.org) に問い合わせて、インターネット上でどの IP として見えるかを調べます。保存はしません。',
+      },
       explicacionResumen:
         'どのコンピューターも操作せずにネットワークを確認できます。読み取りと照会のみ行います',
       explicacion:

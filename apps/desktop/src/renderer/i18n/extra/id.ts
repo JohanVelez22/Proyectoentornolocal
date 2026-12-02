@@ -504,6 +504,7 @@ export const idExtra: TextosParciales = {
       'red.lectura_fallo': 'Jaringan komputer ini tidak dapat dibaca.',
       'red.quitar_fallo': 'Berbagi folder tidak dapat dihentikan.',
       'red.velocidad_fallo': 'Kecepatan tidak dapat diukur: periksa koneksi.',
+      'red.ip_publica_fallo': 'IP publik tidak dapat diperiksa: periksa koneksi.',
       'compartir.confirmacion_requerida':
         'Berbagi di internet harus dikonfirmasi di jendela WolfCore Dev.',
       'compartir.topes_invalidos':
@@ -3006,6 +3007,44 @@ export const idExtra: TextosParciales = {
       },
     },
     miRed: {
+      conexion: {
+        titulo: 'Koneksi Anda',
+        ayuda:
+          'Cara komputer ini terhubung ke jaringan. Dibaca dari komputer ini tanpa mengirim apa pun ke jaringan.',
+        leyendo: 'Membaca koneksi…',
+        sinConexion: 'Tidak ada koneksi: tidak ada adaptor yang terhubung ke jaringan.',
+        tipos: {
+          wifi: 'Wi-Fi',
+          ethernet: 'Ethernet',
+          vpn: 'VPN atau terowongan',
+          otro: 'Koneksi lain',
+        },
+        enUso: 'Sedang dipakai',
+        copiarIp: 'Salin IP',
+        velocidad: 'Kecepatan tautan',
+        redWifi: 'Jaringan Wi-Fi',
+        red: 'Jaringan',
+        mascara: 'Subnet mask',
+        ipv6Local: 'IPv6 link-local',
+        puerta: 'Gateway default',
+        dns: 'Server DNS',
+        asignacion: 'Penetapan',
+        dhcp: 'Otomatis (DHCP)',
+        fija: 'Statis (manual)',
+        vence: (fecha: string) => `sewa hingga ${fecha}`,
+        perfil: 'Profil jaringan',
+        masDetalles: 'Detail lainnya',
+        adaptador: 'Adaptor',
+        mac: 'Alamat MAC',
+        servidorDhcp: 'Server DHCP',
+        obtenida: 'Sewa diperoleh',
+        otras: (cantidad: number) => `Koneksi aktif lainnya (${cantidad})`,
+        sinSalida: 'Tidak ada jalur ke jaringan melalui adaptor ini',
+        ipPublica: 'IP publik',
+        verIpPublica: 'Lihat IP publik',
+        ayudaIpPublica:
+          'Saat diklik, layanan eksternal (api.ipify.org) ditanya IP apa yang terlihat untuk Anda di internet. Tidak disimpan.',
+      },
       explicacionResumen:
         'Lihat jaringan Anda tanpa mengendalikan komputer mana pun: hanya membaca dan menanyakan',
       explicacion:

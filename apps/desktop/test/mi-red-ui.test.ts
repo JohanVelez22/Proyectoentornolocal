@@ -121,14 +121,15 @@ describe('Mi red: la interfaz', () => {
     }
   });
 
-  it('el núcleo solo habla con speed.cloudflare.com y no usa process.platform en Mi red', () => {
+  it('el núcleo solo habla con speed.cloudflare.com y api.ipify.org (IP pública, al pulsar) y no usa process.platform en Mi red', () => {
     const urls = new Set<string>();
     for (const f of fuentes(join(RAIZ, 'packages', 'core', 'src', 'miRed'))) {
       const texto = readFileSync(f, 'utf8');
       expect(texto, f).not.toMatch(/process\.platform/);
       for (const m of texto.matchAll(/https?:\/\/[a-z0-9.-]+/gi)) urls.add(m[0]);
     }
-    expect([...urls].filter((u) => !/speed\.cloudflare\.com/.test(u))).toEqual([]);
+    const permitidas = /^https:\/\/(speed\.cloudflare\.com|api\.ipify\.org)$/;
+    expect([...urls].filter((u) => !permitidas.test(u))).toEqual([]);
   });
 });
 

@@ -3374,6 +3374,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
       confirmado(confirmacion),
     ),
   'miRed.lectura': (n) => n.miRed.lectura(),
+  'miRed.conexion': (n) => n.miRed.conexion(),
+  'miRed.ipPublica': (n, _s, confirmacion) => n.miRed.ipPublica(confirmado(confirmacion)),
   'miRed.escanear': (n, _s, confirmacion) => n.miRed.escanear(confirmado(confirmacion)),
   'miRed.cancelarEscaneo': (n) => n.miRed.cancelarEscaneo(),
   'miRed.ping': (n, _s, ip) => n.miRed.ping(textoAcotado(ip, 7, 15, 'ip')),

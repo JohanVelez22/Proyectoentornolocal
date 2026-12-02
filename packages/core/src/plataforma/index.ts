@@ -80,6 +80,7 @@ export type {
   ResultadoRecursos,
   VecinoRed,
 } from './redWin';
+export type { DireccionConPrefijo, InterfazConexion, TipoConexion } from './conexionRed';
 
 export function crearPlataforma(): Plataforma {
   if (sistemaActual() === 'win32') return new PlataformaWindows();
@@ -171,6 +172,7 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'dejarDeCompartir',
   'adaptadoresRed',
   'vecinosRed',
+  'conexionRed',
   'pingEquipo',
   'recursosDeEquipo',
 ];

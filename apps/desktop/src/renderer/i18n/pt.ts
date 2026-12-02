@@ -653,6 +653,7 @@ export const pt: Textos = {
       'red.lectura_fallo': 'Não foi possível ler a rede deste computador.',
       'red.quitar_fallo': 'Não foi possível parar de compartilhar a pasta.',
       'red.velocidad_fallo': 'Não foi possível medir a velocidade: verifique a conexão.',
+      'red.ip_publica_fallo': 'Não foi possível consultar o IP público: verifique a ligação.',
       'compartir.confirmacion_requerida':
         'Compartilhar na internet exige confirmação na janela do WolfCore Dev.',
       'compartir.topes_invalidos':
@@ -6572,6 +6573,39 @@ export const pt: Textos = {
       },
     },
     miRed: {
+      conexion: {
+        titulo: 'A sua ligação',
+        ayuda:
+          'Como este computador sai para a rede. Lido deste computador sem enviar nada para a rede.',
+        leyendo: 'A ler a ligação…',
+        sinConexion: 'Sem ligação: nenhum adaptador tem saída para a rede.',
+        tipos: { wifi: 'Wi-Fi', ethernet: 'Ethernet', vpn: 'VPN ou túnel', otro: 'Outra ligação' },
+        enUso: 'Em uso',
+        copiarIp: 'Copiar IP',
+        velocidad: 'Velocidade da ligação',
+        redWifi: 'Rede Wi-Fi',
+        red: 'Rede',
+        mascara: 'Máscara',
+        ipv6Local: 'IPv6 de ligação local',
+        puerta: 'Gateway',
+        dns: 'Servidores DNS',
+        asignacion: 'Atribuição',
+        dhcp: 'Automática (DHCP)',
+        fija: 'Fixa (manual)',
+        vence: (fecha: string) => `concessão até ${fecha}`,
+        perfil: 'Perfil de rede',
+        masDetalles: 'Mais detalhes',
+        adaptador: 'Adaptador',
+        mac: 'Endereço MAC',
+        servidorDhcp: 'Servidor DHCP',
+        obtenida: 'Concessão obtida',
+        otras: (cantidad: number) => `Outras ligações ativas (${cantidad})`,
+        sinSalida: 'Sem saída para a rede por este adaptador',
+        ipPublica: 'IP pública',
+        verIpPublica: 'Ver IP pública',
+        ayudaIpPublica:
+          'Ao clicar, é consultado um serviço externo (api.ipify.org) para saber com que IP é visto na internet. Não é guardado.',
+      },
       explicacionResumen: 'Veja a sua rede sem controlar nenhum computador: só lê e consulta',
       explicacion:
         'Veja a sua rede sem controlar nenhum computador: as pastas que este computador compartilha, os computadores da rede local e um teste de velocidade. Só lê e consulta: não há controle remoto, área de trabalho remota nem execução em outros computadores.',

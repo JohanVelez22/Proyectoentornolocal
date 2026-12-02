@@ -4,6 +4,7 @@ import { PLAN_VELOCIDAD } from '@pel/core';
 import { NAlert, NButton, NCheckbox, NIcon, NModal, NTag } from 'naive-ui';
 import AvisoPlegable from '../AvisoPlegable.vue';
 import MedidorArco from './MedidorArco.vue';
+import TarjetaConexion from './TarjetaConexion.vue';
 import { PASOS_MS } from '../../utilidades/medidor';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import type {
@@ -239,6 +240,9 @@ const perfilTexto = (p: string | null): string =>
 <template>
   <div class="herr mi-red" data-testid="mi-red">
     <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
+
+    <!-- Su conexión: arriba y sin pulsar nada (lectura local; la IP pública solo con su botón) -->
+    <TarjetaConexion />
 
     <!-- Carpetas compartidas de este equipo -->
     <section class="bloque" data-testid="mi-red-carpetas">

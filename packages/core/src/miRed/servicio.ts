@@ -4,6 +4,8 @@ import { ErrorWolf } from '../errores';
 import type { PerfilRed } from '../plataforma/firewallWin';
 import type { AdaptadorRed, CarpetaCompartida, RecursoRed, VecinoRed } from '../plataforma/redWin';
 import type { PlataformaCompleta } from '../plataforma/tipos';
+import type { InterfazConexion } from '../plataforma/conexionRed';
+import { consultarIpPublica, type ConsultaIpPublica } from './ipPublica';
 import { escanearRango, PLAZO_PING_ESCANEO_MS, type RelojEscaneo } from './escaneo';
 import { fabricantePorMac } from './fabricante';
 import { limpiar, nombreMdns, nombreNetbios } from './nombres';
@@ -79,6 +81,20 @@ export interface EstadoEscaneo {
   equipos: number;
 }
 
+/**
+ * «Su conexión»: el adaptador por el que sale este equipo (el de la ruta por defecto de menor
+ * métrica) y los demás adaptadores activos con IP. `enUso` es null sin ninguna salida a la red.
+ */
+export interface ConexionRed {
+  enUso: InterfazConexion | null;
+  otras: InterfazConexion[];
+}
+
+export interface ResultadoIpPublica {
+  ip: string;
+  version: 4 | 6;
+}
+
 export interface LecturaRed {
   adaptadores: AdaptadorVista[];
   equipos: EquipoRed[];
@@ -133,6 +149,7 @@ type PlataformaRed = Pick<
   | 'dejarDeCompartir'
   | 'adaptadoresRed'
   | 'vecinosRed'
+  | 'conexionRed'
   | 'pingEquipo'
   | 'recursosDeEquipo'
 >;
@@ -153,6 +170,8 @@ export interface DepsMiRed {
   nombreEquipo?: () => string;
   /** Reloj del escaneo (tope de velocidad); las pruebas ponen uno virtual. */
   reloj?: RelojEscaneo;
+  /** Por defecto, `consultarIpPublica` contra api.ipify.org; las pruebas ponen una falsa. */
+  ipPublica?: ConsultaIpPublica;
 }
 
 const sinConfirmar = (): ErrorWolf =>
@@ -217,6 +236,7 @@ export class MiRed {
   private velocidad: AbortController | null = null;
   private quitando = false;
   private readonly pings = new Set<AbortController>();
+  private consultaIp: AbortController | null = null;
 
   constructor(private readonly deps: DepsMiRed) {}
 
@@ -655,6 +675,66 @@ export class MiRed {
     return rutaUncRecurso(v, recurso);
   }
 
+  // ---- Su conexión ----
+
+  /**
+   * Cómo sale este equipo a la red. Lectura local y pasiva (no envía nada): adaptadores activos con
+   * IP, puerta de enlace, DNS, DHCP y perfil. En uso, el de la ruta por defecto de menor métrica (donde
+   * solo se sabe lo que da Node, la plataforma marca así el primero con IPv4 que no sea VPN).
+   */
+  async conexion(): Promise<ConexionRed> {
+    const l = await this.deps.plataforma.conexionRed();
+    if (l === null) {
+      throw new ErrorWolf('red.lectura_fallo', 'No se pudo leer la red de este equipo.');
+    }
+    const conIp = l.filter((i) => i.ipv4.length > 0 || i.ipv6.length > 0 || i.ipv6Local.length > 0);
+    const conRuta = conIp
+      .filter((i) => i.metrica !== null)
+      .sort((a, b) => (a.metrica ?? 0) - (b.metrica ?? 0) || a.indice - b.indice);
+    const enUso = conRuta[0] ?? null;
+    // Las demás: primero las que también tienen salida, luego por índice.
+    const otras = conIp
+      .filter((i) => i !== enUso)
+      .sort(
+        (a, b) =>
+          Number(a.metrica === null) - Number(b.metrica === null) ||
+          (a.metrica ?? 0) - (b.metrica ?? 0) ||
+          a.indice - b.indice,
+      );
+    return { enUso, otras };
+  }
+
+  /**
+   * IP pública: SOLO a petición de la persona (`confirmado === true`, el botón que explica que se
+   * consulta un servicio externo). Una consulta HTTPS con plazo corto; la respuesta debe ser una IP.
+   * Nunca se guarda en disco ni en los registros.
+   */
+  async ipPublica(confirmado: unknown): Promise<ResultadoIpPublica> {
+    if (confirmado !== true) throw sinConfirmar();
+    if (this.consultaIp) throw ocupado();
+    const ctl = new AbortController();
+    this.consultaIp = ctl;
+    try {
+      const ip = await (this.deps.ipPublica ?? consultarIpPublica)(ctl.signal);
+      if (ip === null) {
+        throw new ErrorWolf(
+          'red.ip_publica_fallo',
+          'No se pudo consultar la IP pública: compruebe la conexión.',
+        );
+      }
+      return { ip, version: ip.includes(':') ? 6 : 4 };
+    } catch (e) {
+      if (e instanceof ErrorWolf) throw e;
+      // Sin la causa: su texto podría llevar la respuesta del servicio.
+      throw new ErrorWolf(
+        'red.ip_publica_fallo',
+        'No se pudo consultar la IP pública: compruebe la conexión.',
+      );
+    } finally {
+      this.consultaIp = null;
+    }
+  }
+
   // ---- Prueba de velocidad ----
 
   /**
@@ -701,6 +781,7 @@ export class MiRed {
   cancelarTodo(): void {
     this.escaneo?.abort();
     this.velocidad?.abort();
+    this.consultaIp?.abort();
     for (const c of this.pings) c.abort();
   }
 }

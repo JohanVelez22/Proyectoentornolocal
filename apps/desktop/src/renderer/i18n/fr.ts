@@ -684,6 +684,7 @@ export const fr: Textos = {
       'red.lectura_fallo': 'Impossible de lire le réseau de cet ordinateur.',
       'red.quitar_fallo': 'Impossible d’arrêter le partage du dossier.',
       'red.velocidad_fallo': 'Impossible de mesurer le débit : vérifiez la connexion.',
+      'red.ip_publica_fallo': 'Impossible de consulter l’IP publique : vérifiez la connexion.',
       'compartir.confirmacion_requerida':
         'Le partage sur internet doit être confirmé dans la fenêtre de WolfCore Dev.',
       'compartir.topes_invalidos':
@@ -6741,6 +6742,44 @@ export const fr: Textos = {
       },
     },
     miRed: {
+      conexion: {
+        titulo: 'Votre connexion',
+        ayuda:
+          'Comment cet ordinateur accède au réseau. Lu sur cet ordinateur sans rien envoyer sur le réseau.',
+        leyendo: 'Lecture de la connexion…',
+        sinConexion: 'Aucune connexion : aucun adaptateur n’accède au réseau.',
+        tipos: {
+          wifi: 'Wi-Fi',
+          ethernet: 'Ethernet',
+          vpn: 'VPN ou tunnel',
+          otro: 'Autre connexion',
+        },
+        enUso: 'En cours d’utilisation',
+        copiarIp: 'Copier l’IP',
+        velocidad: 'Vitesse de liaison',
+        redWifi: 'Réseau Wi-Fi',
+        red: 'Réseau',
+        mascara: 'Masque',
+        ipv6Local: 'IPv6 lien-local',
+        puerta: 'Passerelle',
+        dns: 'Serveurs DNS',
+        asignacion: 'Attribution',
+        dhcp: 'Automatique (DHCP)',
+        fija: 'Fixe (manuelle)',
+        vence: (fecha: string) => `bail jusqu’au ${fecha}`,
+        perfil: 'Profil réseau',
+        masDetalles: 'Plus de détails',
+        adaptador: 'Adaptateur',
+        mac: 'Adresse MAC',
+        servidorDhcp: 'Serveur DHCP',
+        obtenida: 'Bail obtenu',
+        otras: (cantidad: number) => `Autres connexions actives (${cantidad})`,
+        sinSalida: 'Pas d’accès au réseau par cet adaptateur',
+        ipPublica: 'IP publique',
+        verIpPublica: 'Voir l’IP publique',
+        ayudaIpPublica:
+          'En cliquant, un service externe (api.ipify.org) est interrogé pour savoir avec quelle IP vous êtes vu sur Internet. Rien n’est enregistré.',
+      },
       explicacionResumen:
         'Voyez votre réseau sans contrôler aucun ordinateur : lecture et consultation seulement',
       explicacion:

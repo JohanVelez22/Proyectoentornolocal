@@ -495,6 +495,7 @@ export const trExtra: TextosParciales = {
       'red.lectura_fallo': 'Bu bilgisayarın ağı okunamadı.',
       'red.quitar_fallo': 'Klasörün paylaşımı durdurulamadı.',
       'red.velocidad_fallo': 'Hız ölçülemedi: bağlantıyı denetleyin.',
+      'red.ip_publica_fallo': 'Genel IP sorgulanamadı: bağlantıyı denetleyin.',
       'compartir.confirmacion_requerida':
         'İnternette paylaşım WolfCore Dev penceresinde onaylanmalıdır.',
       'compartir.topes_invalidos':
@@ -2998,6 +2999,44 @@ export const trExtra: TextosParciales = {
       },
     },
     miRed: {
+      conexion: {
+        titulo: 'Bağlantınız',
+        ayuda:
+          'Bu bilgisayarın ağa nasıl çıktığı. Bu bilgisayardan okunur, ağa hiçbir şey gönderilmez.',
+        leyendo: 'Bağlantı okunuyor…',
+        sinConexion: 'Bağlantı yok: hiçbir bağdaştırıcı ağa çıkamıyor.',
+        tipos: {
+          wifi: 'Wi-Fi',
+          ethernet: 'Ethernet',
+          vpn: 'VPN veya tünel',
+          otro: 'Diğer bağlantı',
+        },
+        enUso: 'Kullanımda',
+        copiarIp: 'IP’yi kopyala',
+        velocidad: 'Bağlantı hızı',
+        redWifi: 'Wi-Fi ağı',
+        red: 'Ağ',
+        mascara: 'Alt ağ maskesi',
+        ipv6Local: 'Bağlantı yerel IPv6',
+        puerta: 'Varsayılan ağ geçidi',
+        dns: 'DNS sunucuları',
+        asignacion: 'Atama',
+        dhcp: 'Otomatik (DHCP)',
+        fija: 'Sabit (elle)',
+        vence: (fecha: string) => `kira süresi ${fecha} tarihine kadar`,
+        perfil: 'Ağ profili',
+        masDetalles: 'Diğer ayrıntılar',
+        adaptador: 'Bağdaştırıcı',
+        mac: 'MAC adresi',
+        servidorDhcp: 'DHCP sunucusu',
+        obtenida: 'Kira alındı',
+        otras: (cantidad: number) => `Diğer etkin bağlantılar (${cantidad})`,
+        sinSalida: 'Bu bağdaştırıcıdan ağa çıkış yok',
+        ipPublica: 'Genel IP',
+        verIpPublica: 'Genel IP’yi göster',
+        ayudaIpPublica:
+          'Tıkladığınızda, internette hangi IP ile göründüğünüzü öğrenmek için harici bir hizmete (api.ipify.org) sorulur. Kaydedilmez.',
+      },
       explicacionResumen:
         'Hiçbir bilgisayarı denetlemeden ağınızı görün: yalnızca okur ve sorgular',
       explicacion:

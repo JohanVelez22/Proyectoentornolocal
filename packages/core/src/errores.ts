@@ -439,6 +439,7 @@ export const PARAMETROS_ERROR = {
   'red.lectura_fallo': [],
   'red.quitar_fallo': [],
   'red.velocidad_fallo': [],
+  'red.ip_publica_fallo': [],
   // compartir carpeta o archivo (D52)
   'compartir.confirmacion_requerida': [],
   'compartir.ocupado': [],

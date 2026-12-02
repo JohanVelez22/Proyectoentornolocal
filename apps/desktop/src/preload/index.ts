@@ -920,6 +920,8 @@ const api: ApiEntorno = {
     dejarDeCompartir: (nombre, ruta, confirmado) =>
       invocar('miRed.dejarDeCompartir', nombre, ruta, confirmado),
     lectura: () => invocar('miRed.lectura'),
+    conexion: () => invocar('miRed.conexion'),
+    ipPublica: (confirmado) => invocar('miRed.ipPublica', confirmado),
     escanear: (confirmado) => invocar('miRed.escanear', confirmado),
     cancelarEscaneo: () => invocar('miRed.cancelarEscaneo'),
     ping: (ip) => invocar('miRed.ping', ip),

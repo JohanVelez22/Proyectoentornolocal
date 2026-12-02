@@ -1,4 +1,6 @@
+import { networkInterfaces } from 'node:os';
 import { equipoDesconocido } from '../equipo/tipos';
+import { conexionDesdeInterfaces } from './conexionRed';
 import { ErrorWolf } from '../errores';
 import type { CapacidadesPlataforma } from './tipos';
 
@@ -50,6 +52,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'dejarDeCompartir'
   | 'adaptadoresRed'
   | 'vecinosRed'
+  | 'conexionRed'
   | 'pingEquipo'
   | 'recursosDeEquipo'
 > = {
@@ -151,6 +154,14 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   }),
   adaptadoresRed: async () => null,
   vecinosRed: async () => null,
+  // «Su conexión» fuera de Windows: lo que da Node (IP y MAC; sin puerta de enlace, DNS ni perfil).
+  conexionRed: async () => {
+    try {
+      return conexionDesdeInterfaces(networkInterfaces());
+    } catch {
+      return null;
+    }
+  },
   pingEquipo: async (_ip, o) => ({
     enviados: o.intentos,
     recibidos: 0,

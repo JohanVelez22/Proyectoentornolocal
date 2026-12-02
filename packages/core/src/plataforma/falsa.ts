@@ -18,6 +18,7 @@ import {
 import { PROGRAMAS_VIGILADOS, type PerfilRed, type ReglasEntrada } from './firewallWin';
 import { resolverReal } from './rutaReal';
 import { argumentosPing } from './redWin';
+import type { InterfazConexion } from './conexionRed';
 import type {
   AdaptadorRed,
   CarpetaCompartida,
@@ -849,6 +850,8 @@ export class PlataformaFalsa implements PlataformaCompleta {
   adaptadoresFalsos: AdaptadorRed[] | null = [];
   /** Lo que devuelve `vecinosRed` (null: no se pudo leer). */
   vecinosFalsos: VecinoRed[] | null = [];
+  /** Lo que devuelve `conexionRed` (null: no se pudo leer). */
+  conexionFalsa: InterfazConexion[] | null = [];
   /** Lecturas de adaptadores y de ARP (para comprobar que la lectura pasiva no escanea). */
   lecturasRed = 0;
   /** Cada ping pedido, con sus opciones. */
@@ -897,6 +900,11 @@ export class PlataformaFalsa implements PlataformaCompleta {
   async vecinosRed(): Promise<VecinoRed[] | null> {
     this.lecturasRed++;
     return this.vecinosFalsos?.map((v) => ({ ...v })) ?? null;
+  }
+
+  async conexionRed(): Promise<InterfazConexion[] | null> {
+    this.lecturasRed++;
+    return this.conexionFalsa === null ? null : structuredClone(this.conexionFalsa);
   }
 
   async pingEquipo(ip: string, o: OpcionesPing): Promise<ResultadoPing> {

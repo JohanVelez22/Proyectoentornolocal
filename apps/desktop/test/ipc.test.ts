@@ -1294,6 +1294,8 @@ describe('registrarIpc', () => {
         'miRed.carpetas',
         'miRed.dejarDeCompartir',
         'miRed.lectura',
+        'miRed.conexion',
+        'miRed.ipPublica',
         'miRed.escanear',
         'miRed.cancelarEscaneo',
         'miRed.ping',

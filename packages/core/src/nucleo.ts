@@ -644,7 +644,13 @@ export interface OpcionesNucleo {
   /** Solo pruebas: medidor de velocidad y resolución de nombres falsos de «Mi red» (D53). */
   miRed?: Pick<
     DepsMiRed,
-    'medidor' | 'nombreInverso' | 'nombreNetbios' | 'nombreMdns' | 'nombreEquipo' | 'reloj'
+    | 'medidor'
+    | 'nombreInverso'
+    | 'nombreNetbios'
+    | 'nombreMdns'
+    | 'nombreEquipo'
+    | 'reloj'
+    | 'ipPublica'
   >;
   /** Solo pruebas: IP «de la red local» y puertos del FTP de Compartir (ronda usuario). */
   compartirFtp?: { ipLocal?: () => string | null; puertos?: readonly number[] };
@@ -773,7 +779,13 @@ interface ModulosNucleo {
   ejecutorOcr?: EjecutorOcr;
   miRed?: Pick<
     DepsMiRed,
-    'medidor' | 'nombreInverso' | 'nombreNetbios' | 'nombreMdns' | 'nombreEquipo' | 'reloj'
+    | 'medidor'
+    | 'nombreInverso'
+    | 'nombreNetbios'
+    | 'nombreMdns'
+    | 'nombreEquipo'
+    | 'reloj'
+    | 'ipPublica'
   >;
   /** Solo pruebas: IP «de la red local» y puertos del FTP de Compartir (ronda usuario). */
   compartirFtp?: { ipLocal?: () => string | null; puertos?: readonly number[] };
@@ -1039,7 +1051,13 @@ export class Nucleo {
   private readonly depsMiRed:
     | Pick<
         DepsMiRed,
-        'medidor' | 'nombreInverso' | 'nombreNetbios' | 'nombreMdns' | 'nombreEquipo' | 'reloj'
+        | 'medidor'
+        | 'nombreInverso'
+        | 'nombreNetbios'
+        | 'nombreMdns'
+        | 'nombreEquipo'
+        | 'reloj'
+        | 'ipPublica'
       >
     | undefined;
   /** Puerto de Ollama según la configuración (ClienteOllama lo lee de forma síncrona). */

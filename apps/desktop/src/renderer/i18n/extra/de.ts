@@ -547,6 +547,8 @@ export const deExtra: TextosParciales = {
       'red.quitar_fallo': 'Die Freigabe des Ordners konnte nicht beendet werden.',
       'red.velocidad_fallo':
         'Die Geschwindigkeit konnte nicht gemessen werden: Prüfen Sie die Verbindung.',
+      'red.ip_publica_fallo':
+        'Die öffentliche IP konnte nicht abgefragt werden: Prüfen Sie die Verbindung.',
       'compartir.confirmacion_requerida':
         'Die Freigabe im Internet muss im Fenster von WolfCore Dev bestätigt werden.',
       'compartir.topes_invalidos':
@@ -3158,6 +3160,44 @@ export const deExtra: TextosParciales = {
       },
     },
     miRed: {
+      conexion: {
+        titulo: 'Ihre Verbindung',
+        ayuda:
+          'Wie dieser Computer ins Netzwerk gelangt. Wird auf diesem Computer gelesen, ohne etwas ins Netzwerk zu senden.',
+        leyendo: 'Verbindung wird gelesen…',
+        sinConexion: 'Keine Verbindung: Kein Adapter erreicht das Netzwerk.',
+        tipos: {
+          wifi: 'WLAN',
+          ethernet: 'Ethernet',
+          vpn: 'VPN oder Tunnel',
+          otro: 'Andere Verbindung',
+        },
+        enUso: 'In Verwendung',
+        copiarIp: 'IP kopieren',
+        velocidad: 'Verbindungsgeschwindigkeit',
+        redWifi: 'WLAN-Netzwerk',
+        red: 'Netzwerk',
+        mascara: 'Subnetzmaske',
+        ipv6Local: 'Verbindungslokale IPv6',
+        puerta: 'Standardgateway',
+        dns: 'DNS-Server',
+        asignacion: 'Zuweisung',
+        dhcp: 'Automatisch (DHCP)',
+        fija: 'Statisch (manuell)',
+        vence: (fecha: string) => `Lease bis ${fecha}`,
+        perfil: 'Netzwerkprofil',
+        masDetalles: 'Weitere Details',
+        adaptador: 'Adapter',
+        mac: 'MAC-Adresse',
+        servidorDhcp: 'DHCP-Server',
+        obtenida: 'Lease erhalten',
+        otras: (cantidad: number) => `Weitere aktive Verbindungen (${cantidad})`,
+        sinSalida: 'Kein Weg ins Netzwerk über diesen Adapter',
+        ipPublica: 'Öffentliche IP',
+        verIpPublica: 'Öffentliche IP anzeigen',
+        ayudaIpPublica:
+          'Beim Klicken wird ein externer Dienst (api.ipify.org) gefragt, mit welcher IP Sie im Internet erscheinen. Sie wird nicht gespeichert.',
+      },
       explicacionResumen:
         'Sehen Sie Ihr Netzwerk, ohne einen Computer zu steuern: nur lesen und abfragen',
       explicacion:

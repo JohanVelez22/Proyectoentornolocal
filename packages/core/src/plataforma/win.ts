@@ -135,6 +135,7 @@ import {
   type ResultadoRecursos,
   type VecinoRed,
 } from './redWin';
+import { interpretarConexion, SCRIPT_CONEXION, type InterfazConexion } from './conexionRed';
 import { ErrorWolf } from '../errores';
 import { conControl, validarIpPrivada, validarNombreRecurso } from '../miRed/validacion';
 import { interpretarUnidades, SCRIPT_UNIDADES } from './unidadesWin';
@@ -1755,6 +1756,10 @@ export class PlataformaWindows implements PlataformaCompleta {
 
   vecinosRed(): Promise<VecinoRed[] | null> {
     return this.leerRed(SCRIPT_VECINOS, interpretarVecinos);
+  }
+
+  conexionRed(): Promise<InterfazConexion[] | null> {
+    return this.leerRed(SCRIPT_CONEXION, interpretarConexion);
   }
 
   /**

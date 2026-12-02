@@ -514,6 +514,7 @@ export const ruExtra: TextosParciales = {
       'red.lectura_fallo': 'Не удалось прочитать сеть этого компьютера.',
       'red.quitar_fallo': 'Не удалось закрыть общий доступ к папке.',
       'red.velocidad_fallo': 'Не удалось измерить скорость: проверьте соединение.',
+      'red.ip_publica_fallo': 'Не удалось узнать публичный IP: проверьте соединение.',
       'compartir.confirmacion_requerida':
         'Публикацию в интернете необходимо подтвердить в окне WolfCore Dev.',
       'compartir.topes_invalidos':
@@ -3045,6 +3046,44 @@ export const ruExtra: TextosParciales = {
       },
     },
     miRed: {
+      conexion: {
+        titulo: 'Ваше подключение',
+        ayuda:
+          'Как этот компьютер выходит в сеть. Читается на этом компьютере, в сеть ничего не отправляется.',
+        leyendo: 'Чтение подключения…',
+        sinConexion: 'Нет подключения: ни один адаптер не выходит в сеть.',
+        tipos: {
+          wifi: 'Wi-Fi',
+          ethernet: 'Ethernet',
+          vpn: 'VPN или туннель',
+          otro: 'Другое подключение',
+        },
+        enUso: 'Используется',
+        copiarIp: 'Копировать IP',
+        velocidad: 'Скорость канала',
+        redWifi: 'Сеть Wi-Fi',
+        red: 'Сеть',
+        mascara: 'Маска подсети',
+        ipv6Local: 'Локальный IPv6 канала',
+        puerta: 'Основной шлюз',
+        dns: 'DNS-серверы',
+        asignacion: 'Назначение',
+        dhcp: 'Автоматически (DHCP)',
+        fija: 'Статический (вручную)',
+        vence: (fecha: string) => `аренда до ${fecha}`,
+        perfil: 'Профиль сети',
+        masDetalles: 'Подробнее',
+        adaptador: 'Адаптер',
+        mac: 'MAC-адрес',
+        servidorDhcp: 'DHCP-сервер',
+        obtenida: 'Аренда получена',
+        otras: (cantidad: number) => `Другие активные подключения (${cantidad})`,
+        sinSalida: 'Через этот адаптер нет выхода в сеть',
+        ipPublica: 'Публичный IP',
+        verIpPublica: 'Показать публичный IP',
+        ayudaIpPublica:
+          'По нажатию внешний сервис (api.ipify.org) сообщает, с каким IP вас видно в интернете. Ничего не сохраняется.',
+      },
       explicacionResumen:
         'Просматривайте сеть, не управляя ни одним компьютером: только чтение и запросы',
       explicacion:

@@ -511,6 +511,7 @@ export const ukExtra: TextosParciales = {
       'red.lectura_fallo': 'Не вдалося прочитати мережу цього комп’ютера.',
       'red.quitar_fallo': 'Не вдалося закрити спільний доступ до папки.',
       'red.velocidad_fallo': 'Не вдалося виміряти швидкість: перевірте з’єднання.',
+      'red.ip_publica_fallo': 'Не вдалося дізнатися публічну IP: перевірте з’єднання.',
       'compartir.confirmacion_requerida':
         'Публікацію в інтернеті потрібно підтвердити у вікні WolfCore Dev.',
       'compartir.topes_invalidos':
@@ -3042,6 +3043,44 @@ export const ukExtra: TextosParciales = {
       },
     },
     miRed: {
+      conexion: {
+        titulo: 'Ваше підключення',
+        ayuda:
+          'Як цей комп’ютер виходить у мережу. Читається на цьому комп’ютері, у мережу нічого не надсилається.',
+        leyendo: 'Читання підключення…',
+        sinConexion: 'Немає підключення: жоден адаптер не виходить у мережу.',
+        tipos: {
+          wifi: 'Wi-Fi',
+          ethernet: 'Ethernet',
+          vpn: 'VPN або тунель',
+          otro: 'Інше підключення',
+        },
+        enUso: 'Використовується',
+        copiarIp: 'Копіювати IP',
+        velocidad: 'Швидкість каналу',
+        redWifi: 'Мережа Wi-Fi',
+        red: 'Мережа',
+        mascara: 'Маска підмережі',
+        ipv6Local: 'Локальний IPv6 каналу',
+        puerta: 'Основний шлюз',
+        dns: 'DNS-сервери',
+        asignacion: 'Призначення',
+        dhcp: 'Автоматично (DHCP)',
+        fija: 'Статична (вручну)',
+        vence: (fecha: string) => `оренда до ${fecha}`,
+        perfil: 'Профіль мережі',
+        masDetalles: 'Докладніше',
+        adaptador: 'Адаптер',
+        mac: 'MAC-адреса',
+        servidorDhcp: 'DHCP-сервер',
+        obtenida: 'Оренду отримано',
+        otras: (cantidad: number) => `Інші активні підключення (${cantidad})`,
+        sinSalida: 'Через цей адаптер немає виходу в мережу',
+        ipPublica: 'Публічна IP',
+        verIpPublica: 'Показати публічну IP',
+        ayudaIpPublica:
+          'Після натискання зовнішній сервіс (api.ipify.org) повідомляє, з якою IP вас видно в інтернеті. Нічого не зберігається.',
+      },
       explicacionResumen:
         'Переглядайте мережу, не керуючи жодним комп’ютером: лише читання й запити',
       explicacion:
