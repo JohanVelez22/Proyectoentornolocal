@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { COLORES_PANEL_TEMA } from '../utilidades/coloresPanel';
 import { ImageOutline } from '@vicons/ionicons5';
 import { MAX_BYTES_ARCHIVO_IMAGEN, MAX_IMAGENES_CHAT, MAX_PIXELES_IMAGEN } from '@pel/core';
 import { NIcon } from 'naive-ui';
@@ -344,19 +345,12 @@ function alTeclaRaiz(e: KeyboardEvent): void {
   }
 }
 
-/** Colores del tema actual, leídos del body (Naive los pone ahí según claro u oscuro). */
-const colores = ref<Record<string, string>>({});
-function leerColores(): void {
-  const c = getComputedStyle(document.body);
-  // Los controles nativos (lista y casilla) toman el esquema del tema: oscuro si el fondo lo es.
-  const [r = 255, g = 255, b = 255] = (c.backgroundColor.match(/\d+(\.\d+)?/g) ?? []).map(Number);
-  const oscuro = r * 0.299 + g * 0.587 + b * 0.114 < 128;
-  colores.value = {
-    '--lobo-fondo': c.backgroundColor,
-    '--lobo-texto': c.color,
-    colorScheme: oscuro ? 'dark' : 'light',
-  };
-}
+/**
+ * Colores del tema: variables CSS vivas (App.vue las cambia en <html> con cada tema), no una copia
+ * leída al abrir. Antes se copiaban del body al abrir el panel y un cambio de tema con el chat
+ * abierto no se veía hasta cerrarlo; con un tema con degradado el body no tiene color de fondo.
+ */
+const colores = COLORES_PANEL_TEMA;
 
 watch(
   () => lobo.abierto,
@@ -364,7 +358,6 @@ watch(
     if (!abierto) return;
     // Ollama pudo arrancar (o un modelo instalarse) desde la última vez: se vuelve a mirar.
     void lobo.cargarEstado();
-    leerColores();
     await nextTick();
     entrada.value?.focus();
   },

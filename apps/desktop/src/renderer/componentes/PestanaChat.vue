@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { COLORES_PANEL_TEMA } from '../utilidades/coloresPanel';
 import {
   ChatbubblesOutline,
   CloudOutline,
@@ -9,7 +10,7 @@ import {
   ShieldCheckmarkOutline,
 } from '@vicons/ionicons5';
 import { NButton, NIcon, NTooltip, useDialog, useMessage } from 'naive-ui';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   MAX_BYTES_ARCHIVO_IMAGEN,
@@ -46,26 +47,10 @@ const dialog = useDialog();
 
 const sugerencias = [t.sug1, t.sug2, t.sug3, t.sug4];
 
-/** Colores del tema actual (Naive los pone en el body): la lista nativa del selector los necesita. */
-const colores = ref<Record<string, string>>({});
-function leerColores(): void {
-  const c = getComputedStyle(document.body);
-  const [r = 255, g = 255, b = 255] = (c.backgroundColor.match(/\d+(\.\d+)?/g) ?? []).map(Number);
-  const oscuro = r * 0.299 + g * 0.587 + b * 0.114 < 128;
-  colores.value = {
-    '--lobo-fondo': c.backgroundColor,
-    '--lobo-texto': c.color,
-    colorScheme: oscuro ? 'dark' : 'light',
-  };
-}
-let observador: MutationObserver | null = null;
-onBeforeUnmount(() => observador?.disconnect());
+/** Colores del tema: variables CSS vivas (cambian con cada tema sin volver a montar nada). */
+const colores = COLORES_PANEL_TEMA;
 
 onMounted(async () => {
-  leerColores();
-  // Un cambio de tema se nota en el atributo de la página; Naive repinta el body un instante después.
-  observador = new MutationObserver(() => setTimeout(leerColores, 80));
-  observador.observe(document.documentElement, { attributes: true });
   chat.iniciar();
   await Promise.all([chat.cargarEstado(), chat.cargarLista()]);
   await nextTick();
