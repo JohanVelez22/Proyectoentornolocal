@@ -5847,7 +5847,7 @@ export const fr: Textos = {
       imagenes: {
         nombre: 'Images',
         descripcion:
-          'Convertir (ICO, PNG), compresser, redimensionner, vectoriser en SVG et améliorer avec l’IA.',
+          'Convertir entre formats (PNG, JPEG, WebP, GIF, BMP, ICO…), compresser, redimensionner, vectoriser en SVG et améliorer avec l’IA.',
       },
       comprimir: {
         nombre: 'ZIP et PDF',
@@ -7433,7 +7433,41 @@ export const fr: Textos = {
       original: 'Original',
       accion: 'Que faire',
       aIco: 'Convertir en ICO',
-      aPng: 'Convertir en PNG',
+      convertir: {
+        accion: 'Convertir le format',
+        ayuda:
+          'Changez le format d’une ou plusieurs images (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO ou SVG). Une copie avec la nouvelle extension est créée ; l’original n’est pas modifié et rien ne quitte cet ordinateur.',
+        formato: 'Format de sortie',
+        sinPerdida: 'Sans perte (plus lourd, identique à l’original)',
+        bmp32: 'BMP 32 bits (conserve la transparence)',
+        fondo: 'Fond pour les zones transparentes',
+        ladoSvg: 'Taille du SVG à la rastérisation (plus grand côté, px)',
+        destino: 'Enregistrer',
+        junto: 'À côté de l’original',
+        otraCarpeta: 'Dans un autre dossier…',
+        nombre: (nombre: string) =>
+          `Nom de la copie : ${nombre} (s’il existe déjà, « (1) » est ajouté).`,
+        boton: 'Convertir',
+        convirtiendo: 'Conversion…',
+        archivo: 'Fichier créé',
+        notas: 'Remarques',
+        avisos: {
+          vectorial: 'Le SVG devient une image en pixels de la taille choisie.',
+          animacion: 'Seule la première image d’un GIF animé est convertie.',
+          transparencia:
+            'Ce format n’a pas de transparence : les zones transparentes sont remplies avec la couleur de fond.',
+          calidad:
+            'Compression avec perte : moins de qualité, fichier plus petit et moins de détails.',
+          paleta: 'Le GIF accepte au plus 256 couleurs et une transparence tout ou rien.',
+        },
+        avisosCortos: {
+          vectorial: 'rastérisé',
+          animacion: 'première image seulement',
+          transparencia: 'transparence sur le fond',
+          calidad: 'avec perte',
+          paleta: '256 couleurs',
+        },
+      },
       comprimir: 'Compresser',
       tamanos: 'Tailles de l’ICO',
       formato: 'Format',
@@ -7448,7 +7482,6 @@ export const fr: Textos = {
         'Le résultat n’est pas plus léger que l’original : essayez une autre qualité ou un autre format.',
       errorAbrir: 'Impossible d’ouvrir l’image sur cet ordinateur.',
       errorProcesar: 'Impossible de traiter l’image.',
-      sufijoConvertida: '-convertie',
       sufijoComprimida: '-compressee',
       nombreCaptura: 'capture-d-ecran',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,

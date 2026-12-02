@@ -2768,6 +2768,14 @@ const TABLA: Record<RutaIpc, Manejador> = {
       textoLibre(sufijo, 1, 24, 'sufijo'),
       bytesAcotados(datos, LIMITES_IMAGEN.bytesSalida, 'imagen'),
     ),
+  // Convertir formato: el original y la carpeta salen de diálogos; el núcleo pone la extensión
+  // según el contenido y nunca pisa nada.
+  'herramientas.guardarImagenConvertida': (n, s, origen, carpeta, datos) =>
+    n.guardarImagenConvertida(
+      s.elegidas.exigir(origen, 'archivo'),
+      carpeta === null ? null : s.elegidas.exigir(carpeta, 'carpeta'),
+      bytesAcotados(datos, LIMITES_IMAGEN.bytesSalida, 'imagen'),
+    ),
   'herramientas.guardarSvg': (n, s, destino, svg) =>
     n.guardarSvg(s.elegidas.exigir(destino, 'archivo', 'guardar'), texto(svg, 'svg')),
   // Mejora con IA (IMG): el programa lo lanza el núcleo (ruta absoluta, argumentos fijos, tope de

@@ -3448,7 +3448,8 @@ export const ja: TextosParciales = {
       },
       imagenes: {
         nombre: '画像処理',
-        descripcion: '変換（ICO・PNG）、圧縮、サイズ変更、SVG へのベクター化、AI による高画質化。',
+        descripcion:
+          '形式の変換（PNG, JPEG, WebP, GIF, BMP, ICO…）、圧縮、サイズ変更、SVG へのベクター化、AI による高画質化。',
       },
       comprimir: {
         nombre: 'ZIP と PDF',
@@ -3752,7 +3753,38 @@ export const ja: TextosParciales = {
       original: '元画像',
       accion: '処理内容',
       aIco: 'ICO に変換',
-      aPng: 'PNG に変換',
+      convertir: {
+        accion: '形式を変換',
+        ayuda:
+          '1 枚または複数の画像の形式を変更します（PNG、JPEG、GIF、WebP、BMP、AVIF、ICO、SVG）。新しい拡張子のコピーを作成します。元のファイルは変更されず、このコンピューターの外には何も送りません。',
+        formato: '出力形式',
+        sinPerdida: '可逆圧縮（サイズは大きく、元の画像と同一）',
+        bmp32: '32 ビット BMP（透明度を保持）',
+        fondo: '透明部分の背景色',
+        ladoSvg: 'SVG をラスタライズするサイズ（長辺、px）',
+        destino: '保存先',
+        junto: '元のファイルと同じ場所',
+        otraCarpeta: '別のフォルダー…',
+        nombre: (nombre: string) => `コピーの名前: ${nombre}（既にある場合は「(1)」を付けます）。`,
+        boton: '変換',
+        convirtiendo: '変換しています…',
+        archivo: '作成したファイル',
+        notas: '注意',
+        avisos: {
+          vectorial: 'SVG は選んだサイズのピクセル画像になります。',
+          animacion: 'アニメーション GIF は最初のフレームだけを変換します。',
+          transparencia: 'この形式には透明度がありません。透明部分は背景色で塗りつぶします。',
+          calidad: '非可逆圧縮です。品質を下げるほどファイルは小さく、細部は失われます。',
+          paleta: 'GIF は最大 256 色で、透明は完全な透明か不透明のどちらかです。',
+        },
+        avisosCortos: {
+          vectorial: 'ラスタライズ済み',
+          animacion: '最初のフレームのみ',
+          transparencia: '透明部分は背景色',
+          calidad: '非可逆',
+          paleta: '256 色',
+        },
+      },
       comprimir: '圧縮',
       tamanos: 'ICO サイズ',
       formato: '形式',
@@ -3766,7 +3798,6 @@ export const ja: TextosParciales = {
       sinMejora: '元のサイズより小さくなりませんでした。別の品質や形式をお試しください。',
       errorAbrir: 'このPCで画像を開けませんでした。',
       errorProcesar: '画像を処理できませんでした。',
-      sufijoConvertida: '-converted',
       sufijoComprimida: '-compressed',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
       ahorro: (porcentaje: number) =>

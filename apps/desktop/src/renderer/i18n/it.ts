@@ -3479,7 +3479,7 @@ export const it: TextosParciales = {
       imagenes: {
         nombre: 'Immagini',
         descripcion:
-          'Converti (ICO, PNG), comprimi, ridimensiona, vettorizza in SVG e migliora con l’IA.',
+          'Convertire tra formati (PNG, JPEG, WebP, GIF, BMP, ICO…), comprimere, ridimensionare, vettorizzare in SVG e migliorare con l’IA.',
       },
       comprimir: {
         nombre: 'ZIP e PDF',
@@ -3787,7 +3787,41 @@ export const it: TextosParciales = {
       original: 'Originale',
       accion: 'Cosa fare',
       aIco: 'Converti in ICO',
-      aPng: 'Converti in PNG',
+      convertir: {
+        accion: 'Converti formato',
+        ayuda:
+          'Cambi il formato di una o più immagini (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO o SVG). Viene creata una copia con la nuova estensione; l’originale non viene toccato e nulla esce da questo computer.',
+        formato: 'Formato di uscita',
+        sinPerdida: 'Senza perdita (più grande, identica all’originale)',
+        bmp32: 'BMP a 32 bit (mantiene la trasparenza)',
+        fondo: 'Sfondo per le parti trasparenti',
+        ladoSvg: 'Dimensione dell’SVG rasterizzato (lato maggiore, px)',
+        destino: 'Salva',
+        junto: 'Accanto all’originale',
+        otraCarpeta: 'In un’altra cartella…',
+        nombre: (nombre: string) =>
+          `Nome della copia: ${nombre} (se esiste già, si aggiunge «(1)»).`,
+        boton: 'Converti',
+        convirtiendo: 'Conversione in corso…',
+        archivo: 'File creato',
+        notas: 'Note',
+        avisos: {
+          vectorial: 'L’SVG diventa un’immagine a pixel della dimensione scelta.',
+          animacion: 'Di una GIF animata si converte solo il primo fotogramma.',
+          transparencia:
+            'Questo formato non ha trasparenza: le parti trasparenti vengono riempite con il colore di sfondo.',
+          calidad:
+            'Compressione con perdita: meno qualità significa file più piccolo e meno dettagli.',
+          paleta: 'La GIF ammette al massimo 256 colori e una trasparenza tutto o niente.',
+        },
+        avisosCortos: {
+          vectorial: 'rasterizzata',
+          animacion: 'solo il primo fotogramma',
+          transparencia: 'trasparenza sullo sfondo',
+          calidad: 'con perdita',
+          paleta: '256 colori',
+        },
+      },
       comprimir: 'Comprimi',
       tamanos: "Dimensioni dell'ICO",
       formato: 'Formato',
@@ -3801,7 +3835,6 @@ export const it: TextosParciales = {
       sinMejora: "Il risultato non pesa meno dell'originale: provi con un'altra qualità o formato.",
       errorAbrir: "Impossibile aprire l'immagine su questo computer.",
       errorProcesar: "Impossibile elaborare l'immagine.",
-      sufijoConvertida: '-convertita',
       sufijoComprimida: '-compressa',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
       ahorro: (porcentaje: number) =>

@@ -279,6 +279,7 @@ function nucleoFalso() {
         'guardarImagen',
         'tamanoRedimensionado',
         'guardarImagenJunto',
+        'guardarImagenConvertida',
         'guardarSvg',
         'mejoraEstado',
         'ocrEstado',
@@ -1353,6 +1354,7 @@ describe('registrarIpc', () => {
         'herramientas.guardarImagen',
         'herramientas.tamanoRedimensionado',
         'herramientas.guardarImagenJunto',
+        'herramientas.guardarImagenConvertida',
         'herramientas.guardarSvg',
         'herramientas.mejoraEstado',
         'herramientas.edicionCambiarAPro',
@@ -2292,6 +2294,46 @@ describe('IPC de la Etapa B', () => {
       await llamar('sistema.elegirArchivos');
       expect((await llamar('herramientas.limpiarBom', [a], true)).ok).toBe(true);
       expect(f['limpiarBom']).toHaveBeenCalledWith([a], true);
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  });
+
+  it('Convertir formato: el original y la carpeta de salida solo salen de diálogos', async () => {
+    const { f, llamar } = montar();
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipcconv-'));
+    const imagen = path.join(carpeta, 'a.png');
+    const salida = path.join(carpeta, 'salida');
+    const datos = new Uint8Array([1]);
+    try {
+      expect((await llamar('herramientas.guardarImagenConvertida', imagen, null, datos)).ok).toBe(
+        false,
+      );
+      sistema.elegirArchivos.mockResolvedValueOnce([imagen]);
+      await llamar('sistema.elegirArchivos');
+      // Junto al original (carpeta null): vale.
+      expect((await llamar('herramientas.guardarImagenConvertida', imagen, null, datos)).ok).toBe(
+        true,
+      );
+      expect(f['guardarImagenConvertida']).toHaveBeenCalledWith(imagen, null, expect.anything());
+      // Una carpeta que no salió de un diálogo, o bytes que no lo son: ni se llama al núcleo.
+      expect((await llamar('herramientas.guardarImagenConvertida', imagen, salida, datos)).ok).toBe(
+        false,
+      );
+      expect((await llamar('herramientas.guardarImagenConvertida', imagen, null, 'texto')).ok).toBe(
+        false,
+      );
+      expect(f['guardarImagenConvertida']).toHaveBeenCalledTimes(1);
+      sistema.elegirCarpeta.mockResolvedValueOnce(salida);
+      await llamar('sistema.elegirCarpeta');
+      expect((await llamar('herramientas.guardarImagenConvertida', imagen, salida, datos)).ok).toBe(
+        true,
+      );
+      expect(f['guardarImagenConvertida']).toHaveBeenLastCalledWith(
+        imagen,
+        salida,
+        expect.anything(),
+      );
     } finally {
       rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }

@@ -3515,7 +3515,7 @@ export const nl: TextosParciales = {
       imagenes: {
         nombre: 'Afbeeldingen',
         descripcion:
-          'Converteren (ICO, PNG), comprimeren, formaat wijzigen, vectoriseren naar SVG en verbeteren met AI.',
+          'Omzetten tussen formaten (PNG, JPEG, WebP, GIF, BMP, ICO…), comprimeren, formaat wijzigen, vectoriseren naar SVG en verbeteren met AI.',
       },
       comprimir: {
         nombre: 'ZIP en PDF',
@@ -3826,7 +3826,41 @@ export const nl: TextosParciales = {
       original: 'Origineel',
       accion: 'Actie',
       aIco: 'Converteren naar ICO',
-      aPng: 'Converteren naar PNG',
+      convertir: {
+        accion: 'Formaat omzetten',
+        ayuda:
+          'Wijzig het formaat van een of meer afbeeldingen (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO of SVG). Er wordt een kopie met de nieuwe extensie gemaakt; het origineel blijft ongewijzigd en niets verlaat deze computer.',
+        formato: 'Uitvoerformaat',
+        sinPerdida: 'Verliesvrij (groter, identiek aan het origineel)',
+        bmp32: '32-bits BMP (behoudt transparantie)',
+        fondo: 'Achtergrond voor transparante delen',
+        ladoSvg: 'Grootte van de SVG bij rasteren (langste zijde, px)',
+        destino: 'Opslaan',
+        junto: 'Naast het origineel',
+        otraCarpeta: 'In een andere map…',
+        nombre: (nombre: string) =>
+          `Naam van de kopie: ${nombre} (bestaat die al, dan wordt “(1)” toegevoegd).`,
+        boton: 'Omzetten',
+        convirtiendo: 'Bezig met omzetten…',
+        archivo: 'Gemaakt bestand',
+        notas: 'Opmerkingen',
+        avisos: {
+          vectorial: 'De SVG wordt een pixelafbeelding van de gekozen grootte.',
+          animacion: 'Van een geanimeerde GIF wordt alleen het eerste frame omgezet.',
+          transparencia:
+            'Dit formaat heeft geen transparantie: transparante delen worden gevuld met de achtergrondkleur.',
+          calidad:
+            'Compressie met verlies: lagere kwaliteit geeft een kleiner bestand en minder detail.',
+          paleta: 'GIF ondersteunt maximaal 256 kleuren en alleen volledige of geen transparantie.',
+        },
+        avisosCortos: {
+          vectorial: 'gerasterd',
+          animacion: 'alleen eerste frame',
+          transparencia: 'transparantie op achtergrond',
+          calidad: 'met verlies',
+          paleta: '256 kleuren',
+        },
+      },
       comprimir: 'Comprimeren',
       tamanos: 'ICO-formaten',
       formato: 'Indeling',
@@ -3841,7 +3875,6 @@ export const nl: TextosParciales = {
         'Het resultaat is niet kleiner dan het origineel: probeer een andere kwaliteit of indeling.',
       errorAbrir: 'De afbeelding kon niet op dit apparaat worden geopend.',
       errorProcesar: 'De afbeelding kon niet worden verwerkt.',
-      sufijoConvertida: '-geconverteerd',
       sufijoComprimida: '-gecomprimeerd',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
       ahorro: (porcentaje: number) =>

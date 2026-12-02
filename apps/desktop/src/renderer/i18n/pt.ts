@@ -5701,7 +5701,7 @@ export const pt: Textos = {
       imagenes: {
         nombre: 'Imagens',
         descripcion:
-          'Converter (ICO, PNG), comprimir, redimensionar, vetorizar em SVG e melhorar com IA.',
+          'Converter entre formatos (PNG, JPEG, WebP, GIF, BMP, ICO…), comprimir, redimensionar, vetorizar para SVG e melhorar com IA.',
       },
       comprimir: {
         nombre: 'ZIP e PDF',
@@ -7249,7 +7249,40 @@ export const pt: Textos = {
       original: 'Original',
       accion: 'O que fazer',
       aIco: 'Converter para ICO',
-      aPng: 'Converter para PNG',
+      convertir: {
+        accion: 'Converter formato',
+        ayuda:
+          'Altere o formato de uma ou várias imagens (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO ou SVG). É criada uma cópia com a nova extensão; o original não é alterado e nada sai deste computador.',
+        formato: 'Formato de saída',
+        sinPerdida: 'Sem perdas (maior, idêntica ao original)',
+        bmp32: 'BMP de 32 bits (mantém a transparência)',
+        fondo: 'Fundo para as zonas transparentes',
+        ladoSvg: 'Tamanho do SVG ao rasterizar (lado maior, px)',
+        destino: 'Guardar',
+        junto: 'Junto ao original',
+        otraCarpeta: 'Noutra pasta…',
+        nombre: (nombre: string) =>
+          `Nome da cópia: ${nombre} (se já existir, acrescenta-se «(1)»).`,
+        boton: 'Converter',
+        convirtiendo: 'A converter…',
+        archivo: 'Ficheiro criado',
+        notas: 'Notas',
+        avisos: {
+          vectorial: 'O SVG passa a ser uma imagem de píxeis do tamanho escolhido.',
+          animacion: 'De um GIF animado só se converte a primeira imagem.',
+          transparencia:
+            'Este formato não tem transparência: as zonas transparentes são preenchidas com a cor de fundo.',
+          calidad: 'Compressão com perdas: menos qualidade, ficheiro mais pequeno e menos detalhe.',
+          paleta: 'O GIF admite no máximo 256 cores e transparência de tudo ou nada.',
+        },
+        avisosCortos: {
+          vectorial: 'rasterizado',
+          animacion: 'só a primeira imagem',
+          transparencia: 'transparência sobre o fundo',
+          calidad: 'com perdas',
+          paleta: '256 cores',
+        },
+      },
       comprimir: 'Comprimir',
       tamanos: 'Tamanhos do ICO',
       formato: 'Formato',
@@ -7263,7 +7296,6 @@ export const pt: Textos = {
       sinMejora: 'O resultado não é menor que o original: tente outra qualidade ou formato.',
       errorAbrir: 'Não foi possível abrir a imagem neste computador.',
       errorProcesar: 'Não foi possível processar a imagem.',
-      sufijoConvertida: '-convertida',
       sufijoComprimida: '-comprimida',
       nombreCaptura: 'captura-de-tela',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,

@@ -3450,7 +3450,7 @@ export const id: TextosParciales = {
       imagenes: {
         nombre: 'Gambar',
         descripcion:
-          'Konversi (ICO, PNG), kompres, ubah ukuran, vektorkan ke SVG, dan tingkatkan dengan AI.',
+          'Konversi antarformat (PNG, JPEG, WebP, GIF, BMP, ICO…), kompres, ubah ukuran, vektorkan ke SVG, dan tingkatkan dengan AI.',
       },
       comprimir: {
         nombre: 'ZIP dan PDF',
@@ -3759,7 +3759,41 @@ export const id: TextosParciales = {
       original: 'Asli',
       accion: 'Tindakan',
       aIco: 'Konversi ke ICO',
-      aPng: 'Konversi ke PNG',
+      convertir: {
+        accion: 'Ubah format',
+        ayuda:
+          'Ubah format satu atau beberapa gambar (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO, atau SVG). Salinan dengan ekstensi baru dibuat; file asli tidak diubah dan tidak ada yang keluar dari komputer ini.',
+        formato: 'Format keluaran',
+        sinPerdida: 'Tanpa kehilangan (lebih besar, identik dengan aslinya)',
+        bmp32: 'BMP 32-bit (mempertahankan transparansi)',
+        fondo: 'Latar untuk area transparan',
+        ladoSvg: 'Ukuran SVG saat dirasterisasi (sisi terpanjang, px)',
+        destino: 'Simpan',
+        junto: 'Di samping file asli',
+        otraCarpeta: 'Di folder lain…',
+        nombre: (nombre: string) => `Nama salinan: ${nombre} (jika sudah ada, ditambahkan “(1)”).`,
+        boton: 'Ubah',
+        convirtiendo: 'Mengubah…',
+        archivo: 'File yang dibuat',
+        notas: 'Catatan',
+        avisos: {
+          vectorial: 'SVG menjadi gambar piksel dengan ukuran yang dipilih.',
+          animacion: 'Dari GIF animasi hanya bingkai pertama yang diubah.',
+          transparencia:
+            'Format ini tidak punya transparansi: area transparan diisi dengan warna latar.',
+          calidad:
+            'Kompresi lossy: kualitas lebih rendah berarti file lebih kecil dan detail lebih sedikit.',
+          paleta:
+            'GIF mendukung paling banyak 256 warna dan transparansi penuh atau tidak sama sekali.',
+        },
+        avisosCortos: {
+          vectorial: 'dirasterisasi',
+          animacion: 'hanya bingkai pertama',
+          transparencia: 'transparansi di atas latar',
+          calidad: 'lossy',
+          paleta: '256 warna',
+        },
+      },
       comprimir: 'Kompres',
       tamanos: 'Ukuran ICO',
       formato: 'Format',
@@ -3773,7 +3807,6 @@ export const id: TextosParciales = {
       sinMejora: 'Ukuran hasil tidak lebih kecil dari aslinya: coba kualitas atau format lain.',
       errorAbrir: 'Tidak dapat membuka gambar di perangkat ini.',
       errorProcesar: 'Tidak dapat memproses gambar.',
-      sufijoConvertida: '-dikonversi',
       sufijoComprimida: '-dikompresi',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
       ahorro: (porcentaje: number) =>

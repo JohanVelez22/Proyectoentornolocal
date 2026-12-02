@@ -3544,7 +3544,7 @@ export const de: TextosParciales = {
       imagenes: {
         nombre: 'Bilder',
         descripcion:
-          'Umwandeln (ICO, PNG), komprimieren, Größe ändern, als SVG vektorisieren und mit KI verbessern.',
+          'Zwischen Formaten umwandeln (PNG, JPEG, WebP, GIF, BMP, ICO…), komprimieren, Größe ändern, in SVG vektorisieren und mit KI verbessern.',
       },
       comprimir: {
         nombre: 'ZIP und PDF',
@@ -3852,7 +3852,41 @@ export const de: TextosParciales = {
       original: 'Original',
       accion: 'Aktion',
       aIco: 'In ICO umwandeln',
-      aPng: 'In PNG umwandeln',
+      convertir: {
+        accion: 'Format umwandeln',
+        ayuda:
+          'Ändern Sie das Format eines oder mehrerer Bilder (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO oder SVG). Es wird eine Kopie mit der neuen Endung erstellt; das Original bleibt unverändert und nichts verlässt diesen Computer.',
+        formato: 'Ausgabeformat',
+        sinPerdida: 'Verlustfrei (größer, identisch mit dem Original)',
+        bmp32: '32-Bit-BMP (behält die Transparenz)',
+        fondo: 'Hintergrund für transparente Bereiche',
+        ladoSvg: 'Größe des SVG beim Rastern (längste Seite, px)',
+        destino: 'Speichern',
+        junto: 'Neben dem Original',
+        otraCarpeta: 'In einem anderen Ordner…',
+        nombre: (nombre: string) =>
+          `Name der Kopie: ${nombre} (wenn er schon existiert, wird „(1)“ angehängt).`,
+        boton: 'Umwandeln',
+        convirtiendo: 'Wird umgewandelt…',
+        archivo: 'Erstellte Datei',
+        notas: 'Hinweise',
+        avisos: {
+          vectorial: 'Das SVG wird zu einem Pixelbild in der gewählten Größe.',
+          animacion: 'Von einem animierten GIF wird nur das erste Einzelbild umgewandelt.',
+          transparencia:
+            'Dieses Format hat keine Transparenz: transparente Bereiche werden mit der Hintergrundfarbe gefüllt.',
+          calidad:
+            'Verlustbehaftete Komprimierung: weniger Qualität ergibt eine kleinere Datei und weniger Details.',
+          paleta: 'GIF unterstützt höchstens 256 Farben und nur volle oder keine Transparenz.',
+        },
+        avisosCortos: {
+          vectorial: 'gerastert',
+          animacion: 'nur erstes Einzelbild',
+          transparencia: 'Transparenz auf Hintergrund',
+          calidad: 'verlustbehaftet',
+          paleta: '256 Farben',
+        },
+      },
       comprimir: 'Komprimieren',
       tamanos: 'ICO-Größen',
       formato: 'Format',
@@ -3867,7 +3901,6 @@ export const de: TextosParciales = {
         'Das Ergebnis ist nicht kleiner als das Original: Probieren Sie eine andere Qualität oder ein anderes Format.',
       errorAbrir: 'Das Bild konnte auf diesem Computer nicht geöffnet werden.',
       errorProcesar: 'Das Bild konnte nicht verarbeitet werden.',
-      sufijoConvertida: '-konvertiert',
       sufijoComprimida: '-komprimiert',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
       ahorro: (porcentaje: number) =>

@@ -2345,6 +2345,16 @@ export interface ApiEntorno {
       sufijo: string,
       datos: Uint8Array,
     ): Promise<{ archivo: string; bytes: number }>;
+    /**
+     * «Convertir formato»: guarda la copia con el nombre del original (elegido en un diálogo) y la
+     * extensión del nuevo formato, en `carpeta` (elegida con `sistema.elegirCarpeta`) o junto al
+     * original si es null. Nunca pisa: si el nombre existe, `nombre (1)`.
+     */
+    guardarImagenConvertida(
+      origen: string,
+      carpeta: string | null,
+      datos: Uint8Array,
+    ): Promise<{ archivo: string; bytes: number }>;
     /** Estado de la mejora con IA: instalada o no, GPU con Vulkan, tile y motor (`ia` o `clasico`). */
     mejoraEstado(): Promise<EstadoMejora>;
     /** Edición de Windows (F12, solo lectura de `EditionID`); null si no se pudo leer. */
@@ -3621,6 +3631,7 @@ export const RUTAS_IPC = [
   'herramientas.guardarImagen',
   'herramientas.tamanoRedimensionado',
   'herramientas.guardarImagenJunto',
+  'herramientas.guardarImagenConvertida',
   'herramientas.guardarSvg',
   'herramientas.mejoraEstado',
   'herramientas.edicionWindows',

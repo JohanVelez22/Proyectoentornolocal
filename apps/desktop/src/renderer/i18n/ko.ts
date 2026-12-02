@@ -3412,7 +3412,8 @@ export const ko: TextosParciales = {
       },
       imagenes: {
         nombre: '이미지',
-        descripcion: '변환(ICO, PNG), 압축, 크기 조정, SVG 벡터화, AI로 화질 개선.',
+        descripcion:
+          '형식 간 변환(PNG, JPEG, WebP, GIF, BMP, ICO…), 압축, 크기 조정, SVG로 벡터화, AI로 개선.',
       },
       comprimir: {
         nombre: 'ZIP 및 PDF',
@@ -3719,7 +3720,38 @@ export const ko: TextosParciales = {
       original: '원본',
       accion: '작업 선택',
       aIco: 'ICO로 변환',
-      aPng: 'PNG로 변환',
+      convertir: {
+        accion: '형식 변환',
+        ayuda:
+          '하나 이상의 이미지 형식을 바꿉니다(PNG, JPEG, GIF, WebP, BMP, AVIF, ICO 또는 SVG). 새 확장자로 사본을 만들며, 원본은 건드리지 않고 이 컴퓨터 밖으로 아무것도 보내지 않습니다.',
+        formato: '출력 형식',
+        sinPerdida: '무손실(더 크고 원본과 동일)',
+        bmp32: '32비트 BMP(투명도 유지)',
+        fondo: '투명한 부분의 배경색',
+        ladoSvg: 'SVG 래스터화 크기(긴 변, px)',
+        destino: '저장 위치',
+        junto: '원본 옆',
+        otraCarpeta: '다른 폴더…',
+        nombre: (nombre: string) => `사본 이름: ${nombre} (이미 있으면 “(1)”을 붙입니다).`,
+        boton: '변환',
+        convirtiendo: '변환 중…',
+        archivo: '만든 파일',
+        notas: '참고',
+        avisos: {
+          vectorial: 'SVG는 선택한 크기의 픽셀 이미지가 됩니다.',
+          animacion: '애니메이션 GIF는 첫 프레임만 변환합니다.',
+          transparencia: '이 형식은 투명도가 없어 투명한 부분을 배경색으로 채웁니다.',
+          calidad: '손실 압축: 품질이 낮을수록 파일이 작아지고 디테일이 줄어듭니다.',
+          paleta: 'GIF는 최대 256색과 완전 투명 또는 불투명만 지원합니다.',
+        },
+        avisosCortos: {
+          vectorial: '래스터화됨',
+          animacion: '첫 프레임만',
+          transparencia: '투명 부분은 배경색',
+          calidad: '손실',
+          paleta: '256색',
+        },
+      },
       comprimir: '압축',
       tamanos: 'ICO 크기',
       formato: '형식',
@@ -3733,7 +3765,6 @@ export const ko: TextosParciales = {
       sinMejora: '결과 파일이 원본보다 작아지지 않았습니다. 다른 품질이나 형식을 시도해 보십시오.',
       errorAbrir: '이 기기에서 이미지를 열 수 없습니다.',
       errorProcesar: '이미지를 처리할 수 없습니다.',
-      sufijoConvertida: '-변환',
       sufijoComprimida: '-압축',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
       ahorro: (porcentaje: number) =>

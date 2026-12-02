@@ -5648,7 +5648,8 @@ export const en: Textos = {
       },
       imagenes: {
         nombre: 'Images',
-        descripcion: 'Convert (ICO, PNG), compress, resize, vectorize to SVG and enhance with AI.',
+        descripcion:
+          'Convert between formats (PNG, JPEG, WebP, GIF, BMP, ICO…), compress, resize, vectorize to SVG and enhance with AI.',
       },
       comprimir: {
         nombre: 'ZIP and PDF',
@@ -7197,7 +7198,39 @@ export const en: Textos = {
       original: 'Original',
       accion: 'What to do',
       aIco: 'Convert to ICO',
-      aPng: 'Convert to PNG',
+      convertir: {
+        accion: 'Convert format',
+        ayuda:
+          'Change the format of one or more images (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO or SVG). A copy with the new extension is created; the original is not touched and nothing leaves this computer.',
+        formato: 'Output format',
+        sinPerdida: 'Lossless (larger, identical to the original)',
+        bmp32: '32-bit BMP (keeps transparency)',
+        fondo: 'Background for transparent areas',
+        ladoSvg: 'SVG size when rasterizing (longest side, px)',
+        destino: 'Save',
+        junto: 'Next to the original',
+        otraCarpeta: 'In another folder…',
+        nombre: (nombre: string) => `Copy name: ${nombre} (if it already exists, “(1)” is added).`,
+        boton: 'Convert',
+        convirtiendo: 'Converting…',
+        archivo: 'File created',
+        notas: 'Notes',
+        avisos: {
+          vectorial: 'The SVG becomes a pixel image of the chosen size.',
+          animacion: 'Only the first frame of an animated GIF is converted.',
+          transparencia:
+            'This format has no transparency: transparent areas are filled with the background color.',
+          calidad: 'Lossy compression: lower quality means a smaller file and less detail.',
+          paleta: 'GIF supports at most 256 colors and all-or-nothing transparency.',
+        },
+        avisosCortos: {
+          vectorial: 'rasterized',
+          animacion: 'first frame only',
+          transparencia: 'transparency on background',
+          calidad: 'lossy',
+          paleta: '256 colors',
+        },
+      },
       comprimir: 'Compress',
       tamanos: 'ICO sizes',
       formato: 'Format',
@@ -7211,7 +7244,6 @@ export const en: Textos = {
       sinMejora: 'The result is not smaller than the original: try another quality or format.',
       errorAbrir: 'The image could not be opened on this computer.',
       errorProcesar: 'The image could not be processed.',
-      sufijoConvertida: '-converted',
       sufijoComprimida: '-compressed',
       nombreCaptura: 'screenshot',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,

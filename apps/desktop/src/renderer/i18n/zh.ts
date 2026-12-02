@@ -3137,7 +3137,8 @@ export const zh: TextosParciales = {
       },
       imagenes: {
         nombre: '图片处理',
-        descripcion: '转换（ICO、PNG）、压缩、调整尺寸、矢量化为 SVG，并用 AI 增强。',
+        descripcion:
+          '在格式之间转换（PNG, JPEG, WebP, GIF, BMP, ICO…）、压缩、调整大小、矢量化为 SVG，以及用 AI 增强。',
       },
       comprimir: {
         nombre: 'ZIP 与 PDF',
@@ -3437,7 +3438,38 @@ export const zh: TextosParciales = {
       original: '原图',
       accion: '操作方式',
       aIco: '转换为 ICO',
-      aPng: '转换为 PNG',
+      convertir: {
+        accion: '转换格式',
+        ayuda:
+          '更改一张或多张图片的格式（PNG、JPEG、GIF、WebP、BMP、AVIF、ICO 或 SVG）。会创建带新扩展名的副本；原文件不变，任何内容都不会离开本机。',
+        formato: '输出格式',
+        sinPerdida: '无损（更大，与原图完全相同）',
+        bmp32: '32 位 BMP（保留透明度）',
+        fondo: '透明区域的背景色',
+        ladoSvg: 'SVG 栅格化尺寸（长边，像素）',
+        destino: '保存位置',
+        junto: '原文件旁边',
+        otraCarpeta: '其他文件夹…',
+        nombre: (nombre: string) => `副本名称：${nombre}（如已存在，会加上“(1)”）。`,
+        boton: '转换',
+        convirtiendo: '正在转换…',
+        archivo: '已创建的文件',
+        notas: '说明',
+        avisos: {
+          vectorial: 'SVG 会变成所选尺寸的位图。',
+          animacion: '动画 GIF 只转换第一帧。',
+          transparencia: '此格式不支持透明：透明区域会填充为背景色。',
+          calidad: '有损压缩：质量越低，文件越小，细节越少。',
+          paleta: 'GIF 最多支持 256 种颜色，透明只能是全透明或不透明。',
+        },
+        avisosCortos: {
+          vectorial: '已栅格化',
+          animacion: '仅第一帧',
+          transparencia: '透明区域填充背景',
+          calidad: '有损',
+          paleta: '256 色',
+        },
+      },
       comprimir: '压缩',
       tamanos: 'ICO 尺寸',
       formato: '格式',
@@ -3451,7 +3483,6 @@ export const zh: TextosParciales = {
       sinMejora: '处理后的文件并未变小，请尝试其他质量或格式。',
       errorAbrir: '无法在此设备上打开该图片。',
       errorProcesar: '无法处理该图片。',
-      sufijoConvertida: '-已转换',
       sufijoComprimida: '-已压缩',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
       ahorro: (porcentaje: number) =>

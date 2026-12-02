@@ -3453,7 +3453,7 @@ export const uk: TextosParciales = {
       imagenes: {
         nombre: 'Зображення',
         descripcion:
-          'Конвертація (ICO, PNG), стиснення, зміна розміру, векторизація в SVG і покращення за допомогою ШІ.',
+          'Перетворення між форматами (PNG, JPEG, WebP, GIF, BMP, ICO…), стиснення, зміна розміру, векторизація в SVG і покращення з ШІ.',
       },
       comprimir: {
         nombre: 'ZIP і PDF',
@@ -3763,7 +3763,39 @@ export const uk: TextosParciales = {
       original: 'Оригінал',
       accion: 'Що зробити',
       aIco: 'Конвертувати в ICO',
-      aPng: 'Конвертувати в PNG',
+      convertir: {
+        accion: 'Змінити формат',
+        ayuda:
+          'Змініть формат одного чи кількох зображень (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO або SVG). Створюється копія з новим розширенням; оригінал не змінюється, і нічого не залишає цей комп’ютер.',
+        formato: 'Формат результату',
+        sinPerdida: 'Без втрат (більше, ідентично оригіналу)',
+        bmp32: '32-бітний BMP (зберігає прозорість)',
+        fondo: 'Тло для прозорих ділянок',
+        ladoSvg: 'Розмір SVG під час растеризації (довша сторона, px)',
+        destino: 'Зберегти',
+        junto: 'Поруч з оригіналом',
+        otraCarpeta: 'В іншу папку…',
+        nombre: (nombre: string) => `Назва копії: ${nombre} (якщо вже існує, додається «(1)»).`,
+        boton: 'Перетворити',
+        convirtiendo: 'Перетворення…',
+        archivo: 'Створений файл',
+        notas: 'Примітки',
+        avisos: {
+          vectorial: 'SVG стає растровим зображенням вибраного розміру.',
+          animacion: 'З анімованого GIF перетворюється лише перший кадр.',
+          transparencia:
+            'У цьому форматі немає прозорості: прозорі ділянки заповнюються кольором тла.',
+          calidad: 'Стиснення з втратами: нижча якість — менший файл і менше деталей.',
+          paleta: 'GIF підтримує щонайбільше 256 кольорів і прозорість «усе або нічого».',
+        },
+        avisosCortos: {
+          vectorial: 'растеризовано',
+          animacion: 'лише перший кадр',
+          transparencia: 'прозорість на тлі',
+          calidad: 'з втратами',
+          paleta: '256 кольорів',
+        },
+      },
       comprimir: 'Стиснути',
       tamanos: 'Розміри ICO',
       formato: 'Формат',
@@ -3777,7 +3809,6 @@ export const uk: TextosParciales = {
       sinMejora: 'Результат не менший за оригінал: спробуйте іншу якість або формат.',
       errorAbrir: "Не вдалося відкрити зображення на цьому комп'ютері.",
       errorProcesar: 'Не вдалося обробити зображення.',
-      sufijoConvertida: '-конвертовано',
       sufijoComprimida: '-стиснуто',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
       ahorro: (porcentaje: number) =>

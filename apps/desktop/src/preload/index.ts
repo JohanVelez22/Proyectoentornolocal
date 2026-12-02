@@ -701,6 +701,8 @@ const api: ApiEntorno = {
       invocar('herramientas.tamanoRedimensionado', origen, modo),
     guardarImagenJunto: (origen, sufijo, datos) =>
       invocar('herramientas.guardarImagenJunto', origen, sufijo, datos),
+    guardarImagenConvertida: (origen, carpeta, datos) =>
+      invocar('herramientas.guardarImagenConvertida', origen, carpeta, datos),
     guardarSvg: (destino, texto) => invocar('herramientas.guardarSvg', destino, texto),
     mejoraEstado: () => invocar('herramientas.mejoraEstado'),
     edicionWindows: () => invocar('herramientas.edicionWindows'),

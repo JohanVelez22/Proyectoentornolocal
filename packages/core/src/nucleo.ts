@@ -441,6 +441,7 @@ import { limpiarBom, type ResultadoBom } from './herramientas/bom';
 import { guardarImagen, leerImagen, type ImagenLeida } from './herramientas/imagenes';
 import {
   calcularTamano,
+  guardarImagenConvertida,
   guardarImagenJunto,
   type ModoRedimension,
   type Tamano,
@@ -5541,7 +5542,8 @@ export class Nucleo {
 
   /** Imagen elegida en un diálogo, con dimensiones y peso ya acotados (no se decodifica aquí). */
   leerImagen(ruta: string): Promise<ImagenLeida> {
-    return leerImagen(ruta);
+    // También SVG (lo rasteriza la ventana como imagen, sin scripts), con su propio tope.
+    return leerImagen(ruta, { svg: true });
   }
 
   /**
@@ -5574,6 +5576,18 @@ export class Nucleo {
     datos: Uint8Array,
   ): Promise<{ archivo: string; bytes: number }> {
     return guardarImagenJunto(origen, sufijo, datos);
+  }
+
+  /**
+   * «Convertir formato»: copia con el nombre del original y la extensión de su nuevo formato (del
+   * contenido), en `carpeta` o junto al original; nunca pisa un archivo existente.
+   */
+  guardarImagenConvertida(
+    origen: string,
+    carpeta: string | null,
+    datos: Uint8Array,
+  ): Promise<{ archivo: string; bytes: number }> {
+    return guardarImagenConvertida(origen, carpeta, datos);
   }
 
   /** SVG vectorizado en un archivo nuevo, tras la lista permitida por atributo. */

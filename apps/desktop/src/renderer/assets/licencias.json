@@ -1404,6 +1404,12 @@
     "u": "https://github.com/inspect-js/get-symbol-description#readme"
   },
   {
+    "n": "gifenc",
+    "v": "1.0.3",
+    "l": "MIT",
+    "u": "https://github.com/mattdesl/gifenc"
+  },
+  {
     "n": "glob",
     "v": "6.0.4",
     "l": "ISC",
