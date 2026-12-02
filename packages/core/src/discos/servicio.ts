@@ -135,16 +135,17 @@ export class SaludDiscos {
   /** Alertas por transición: publica solo lo que pasó a peor y guarda el estado nuevo. */
   private async alertar(discos: DiscoSalud[], conAdmin: boolean): Promise<void> {
     const previo = await this.cargarEstado();
+    const activados = await this.d.avisosActivados().catch(() => false);
     const { avisos, avisosTemperatura, estado } = decidirAlertas(
       discos,
       previo,
       this.ahora,
       undefined,
       conAdmin ? 'admin' : 'sondeo',
+      activados,
     );
     this.guardarEstado(estado);
-    if (avisos.length + avisosTemperatura.length === 0) return;
-    if (!(await this.d.avisosActivados().catch(() => false))) return;
+    if (!activados || avisos.length + avisosTemperatura.length === 0) return;
     for (const a of avisosTemperatura) {
       this.d.publicar({
         nivel: 'aviso',

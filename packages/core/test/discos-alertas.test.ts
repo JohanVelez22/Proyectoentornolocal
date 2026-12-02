@@ -442,6 +442,14 @@ describe('aviso de temperatura (ronda usuario)', () => {
     expect(decidirAlertas([fab(80)], estadoSaludVacio(), T0).avisosTemperatura).toHaveLength(1);
   });
 
+  it('con los avisos apagados no avisa ni marca «caliente» ni la hora del aviso', () => {
+    const r = decidirAlertas([caliente(75)], estadoSaludVacio(), T0, undefined, 'sondeo', false);
+    expect(r.avisosTemperatura).toEqual([]);
+    expect(r.estado.discos['d0']).toMatchObject({ caliente: false, avisoTempEn: null });
+    const s = decidirAlertas([caliente(75)], r.estado, T0 + 60_000);
+    expect(s.avisosTemperatura).toHaveLength(1);
+  });
+
   it('sin temperatura (lectura sin contadores) no cambia nada', () => {
     const a = decidirAlertas([caliente(72)], estadoSaludVacio(), T0);
     const b = decidirAlertas([disco('bien')], a.estado, T0 + 60_000);

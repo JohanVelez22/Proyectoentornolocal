@@ -199,6 +199,11 @@ export function decidirAlertas(
   ahora: number,
   intervaloMs: number = INTERVALO_MIN_AVISO_MS,
   origen: 'admin' | 'sondeo' = 'sondeo',
+  /**
+   * ¿Están activados los avisos? Si no, la temperatura no se marca como avisada ni «caliente»: al
+   * activarlos con el disco ya caliente, la siguiente revisión avisa.
+   */
+  avisosActivados = true,
 ): DecisionAlertas {
   const discos: Record<string, EstadoDiscoGuardado> = {};
   const avisos: AvisoDiscoPorPublicar[] = [];
@@ -206,11 +211,11 @@ export function decidirAlertas(
   for (const d of actuales) {
     const antes = previo.discos[d.clave];
     // Temperatura: aviso aparte, una vez por subida (con histéresis) y como mucho cada intervalo.
-    let caliente = antes?.caliente ?? false;
+    let caliente = avisosActivados ? (antes?.caliente ?? false) : false;
     let avisoTempEn = antes?.avisoTempEn ?? null;
     const temp = temperaturaCreible(d.contadores?.temperaturaC ?? null);
     const limite = limiteAvisoTemperatura(d);
-    if (temp !== null && limite !== null) {
+    if (avisosActivados && temp !== null && limite !== null) {
       if (temp >= limite) {
         const reciente = avisoTempEn !== null && ahora - avisoTempEn < intervaloMs;
         if (!caliente && !reciente) {

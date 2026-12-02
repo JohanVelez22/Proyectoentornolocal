@@ -169,6 +169,35 @@ describe('SaludDiscos', () => {
     await apagados.s.guardado();
   });
 
+  it('con los avisos apagados no marca la temperatura: al activarlos con el disco caliente, avisa', async () => {
+    const lectura: LecturaDiscos = {
+      discos: [nvme({ contadores: { ...contadoresNulos, temperaturaC: 74 } })],
+      prediccion: 'ok',
+    };
+    const plataforma = new PlataformaFalsa();
+    plataforma.discos = lectura;
+    const avisos: EntradaAviso[] = [];
+    let activados = false;
+    let ahora = 1_800_000_000_000;
+    const s = new SaludDiscos({
+      plataforma,
+      archivoEstado: path.join(carpeta, 'run', 'salud-discos.json'),
+      carpetaDatos: () => 'C:\\Users\\prueba\\AppData\\Local\\WolfCoreDev',
+      carpetasProyectos: async () => [],
+      publicar: (a) => avisos.push(a),
+      avisosActivados: async () => activados,
+      ahora: () => ahora,
+    });
+    creados.push(s);
+    await s.leer();
+    expect(avisos).toEqual([]);
+    activados = true;
+    ahora += 30 * 60_000;
+    await s.leer();
+    expect(avisos.filter((a) => a.codigo === 'avisos.disco_temperatura')).toHaveLength(1);
+    await s.guardado();
+  });
+
   it('un evento crítico del disco se lista con su disco y gravedad', async () => {
     const { s, plataforma } = montar({ discos: [], prediccion: 'ok' });
     const ev: EventoDisco = {
