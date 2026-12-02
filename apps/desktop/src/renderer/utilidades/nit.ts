@@ -50,7 +50,7 @@ export interface CalculoDv {
 
 /** DV de un número de NIT (solo cifras, hasta 15). Lanza si no son cifras. */
 export function calcularDvNit(numero: string): CalculoDv {
-  if (!/^\d{1,15}$/.test(numero)) throw new Error('NIT no válido');
+  if (!/^\d{1,15}$/.test(numero)) throw new RangeError('nit');
   const cifras = [...numero].reverse().map(Number);
   const productos = cifras.map((cifra, i) => ({ cifra, peso: PESOS_NIT[i]! }));
   const suma = productos.reduce((s, p) => s + p.cifra * p.peso, 0);
