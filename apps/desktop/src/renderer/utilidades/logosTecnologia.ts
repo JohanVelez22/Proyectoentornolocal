@@ -1,0 +1,197 @@
+import { CodeSlash, FolderOpen, Mail, SwapHorizontal } from '@vicons/ionicons5';
+import type { Component } from 'vue';
+import { SUPERFICIES } from '../../shared/superficies';
+import { contraste, mezclar } from '../tema';
+import { LOGOS, type ClaveLogo, type DatosLogo } from './logosDatos';
+
+/**
+ * Logo de cada tecnología (lenguaje, servicio, base de datos, tipo de proyecto) para reconocerla de
+ * un vistazo, como en otros gestores de entorno. Los trazos salen de Simple Icons (CC0, copiados en
+ * `logosDatos.ts` por `scripts/generar-logos.mjs`); lo que no está allí (los captadores de correo,
+ * FTP, proxy o un proyecto personalizado) usa un icono genérico coherente con el resto de la app.
+ */
+
+/** Iconos genéricos: van en el color del texto secundario. */
+export const GENERICOS = {
+  correo: Mail,
+  ftp: FolderOpen,
+  proxy: SwapHorizontal,
+  codigo: CodeSlash,
+} as const satisfies Record<string, Component>;
+export type ClaveGenerica = keyof typeof GENERICOS;
+
+/** Id de la app (catálogo, servicio, runtime o tipo de proyecto) → logo. */
+const LOGO_DE_ID: Record<string, ClaveLogo | ClaveGenerica> = {
+  // Servidores web y PHP
+  nginx: 'nginx',
+  apache: 'apache',
+  php: 'php',
+  extensionesPhp: 'php',
+  xdebug: 'php',
+  composer: 'composer',
+  adminer: 'adminer',
+  phpmyadmin: 'phpmyadmin',
+  // Bases de datos y servicios de datos
+  mysql: 'mysql',
+  mariadb: 'mariadb',
+  postgresql: 'postgresql',
+  'pgvector-src': 'postgresql',
+  pgvector: 'postgresql',
+  redis: 'redis',
+  mongodb: 'mongodb',
+  mongosh: 'mongodb',
+  meilisearch: 'meilisearch',
+  ollama: 'ollama',
+  // Correo de prueba: ninguno está en Simple Icons
+  mailpit: 'correo',
+  smtp4dev: 'correo',
+  inbucket: 'correo',
+  papercut: 'correo',
+  correo: 'correo',
+  ftp: 'ftp',
+  // Túneles
+  cloudflared: 'cloudflare',
+  ngrok: 'ngrok',
+  // Lenguajes y herramientas
+  node: 'node',
+  python: 'python',
+  java: 'openjdk',
+  dotnet: 'dotnet',
+  go: 'go',
+  rust: 'rust',
+  bun: 'bun',
+  deno: 'deno',
+  zig: 'zig',
+  kotlin: 'kotlin',
+  dart: 'dart',
+  ruby: 'ruby',
+  maven: 'maven',
+  gradle: 'gradle',
+  git: 'git',
+  docker: 'docker',
+  podman: 'podman',
+  // Tipos de proyecto
+  laravel: 'laravel',
+  codeigniter3: 'codeigniter',
+  codeigniter4: 'codeigniter',
+  wordpress: 'wordpress',
+  estatico: 'html5',
+  proxy: 'proxy',
+  personalizado: 'codigo',
+  fastapi: 'fastapi',
+  rails: 'rails',
+  springboot: 'springboot',
+  aspnet: 'dotnet',
+};
+
+/**
+ * Normaliza un id de la app: `php-8.4` → `php`, `mysql@8.4` (instancia) → `mysql`; mayúsculas
+ * aparte. Devuelve la clave del mapa o null si no hay logo.
+ */
+export function claveLogoDe(id: string): ClaveLogo | ClaveGenerica | null {
+  const base = id.trim().split('@')[0]!;
+  const sinRama = /^php-\d/.test(base) ? 'php' : base;
+  return LOGO_DE_ID[sinRama] ?? LOGO_DE_ID[sinRama.toLowerCase()] ?? null;
+}
+
+/** Contraste mínimo de un logo (elemento gráfico, WCAG 1.4.11) con el fondo. */
+export const CONTRASTE_MINIMO_LOGO = 3;
+
+/**
+ * Fondos sobre los que puede ir un logo en cada tema: las superficies (página, barra lateral,
+ * tarjeta, cajón o diálogo y pozos), las etiquetas teñidas, los menús flotantes y el degradado del
+ * efecto de cristal.
+ */
+export const FONDOS_LOGO = {
+  claro: [
+    SUPERFICIES.claro.pagina,
+    SUPERFICIES.claro.lateral,
+    SUPERFICIES.claro.tarjeta,
+    SUPERFICIES.claro.elevada,
+    SUPERFICIES.claro.hundida,
+    '#ffffff',
+    // Etiqueta de Naive UI (tagColor del tema claro).
+    '#eeeeee',
+    '#f4f6fc',
+    '#f7f5fc',
+  ],
+  oscuro: [
+    SUPERFICIES.oscuro.pagina,
+    SUPERFICIES.oscuro.lateral,
+    SUPERFICIES.oscuro.tarjeta,
+    SUPERFICIES.oscuro.elevada,
+    SUPERFICIES.oscuro.hundida,
+    // Etiqueta de Naive UI en oscuro: 20 % de blanco sobre la tarjeta.
+    '#494a4f',
+    '#24262f',
+    '#0f1016',
+    '#14162a',
+    '#1a1530',
+  ],
+} as const;
+export type TemaLogo = keyof typeof FONDOS_LOGO;
+
+/** Peor contraste del color con los fondos de un tema. */
+export function contrasteMinimo(hex: string, tema: TemaLogo): number {
+  return Math.min(...FONDOS_LOGO[tema].map((f) => contraste(hex, f)));
+}
+
+/** Gris (blanco, negro o casi): oscurecerlo o aclararlo no conserva ningún color de marca. */
+function acromatico(hex: string): boolean {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return Math.max(...c) - Math.min(...c) < 24;
+}
+
+/** Paso y tope con que se oscurece (claro) o aclara (oscuro) un color de marca que no contrasta. */
+const PASO_AJUSTE = 0.05;
+const MAX_AJUSTE = 0.6;
+
+/**
+ * Color del logo en un tema: el de la marca si llega a 3:1 con todos los fondos del tema; si no,
+ * el mismo tono oscurecido (tema claro) o aclarado (tema oscuro) lo justo para llegar, para que el
+ * logo se siga reconociendo (el verde de Node.js, el rojo de Redis). Un logo gris o negro (Rust,
+ * Bun, Deno en oscuro) no tiene tono que conservar: null, y va en el color del texto, que sí cumple.
+ */
+export function colorLogo(hex: string, tema: TemaLogo): string | null {
+  if (contrasteMinimo(hex, tema) >= CONTRASTE_MINIMO_LOGO) return hex;
+  if (acromatico(hex)) return null;
+  const signo = tema === 'claro' ? -1 : 1;
+  for (let k = PASO_AJUSTE; k <= MAX_AJUSTE + 1e-9; k += PASO_AJUSTE) {
+    const c = mezclar(hex, signo * k);
+    if (contrasteMinimo(c, tema) >= CONTRASTE_MINIMO_LOGO) return c;
+  }
+  return null;
+}
+
+export type LogoResuelto =
+  | {
+      tipo: 'marca';
+      clave: ClaveLogo;
+      datos: DatosLogo;
+      claro: string | null;
+      oscuro: string | null;
+    }
+  | { tipo: 'generico'; clave: ClaveGenerica; icono: Component };
+
+const esGenerica = (c: string): c is ClaveGenerica => c in GENERICOS;
+
+/** Logo de un id de la app, con el color ya resuelto para cada tema; null si no tiene. */
+export function logoDe(id: string): LogoResuelto | null {
+  const clave = claveLogoDe(id);
+  if (clave === null) return null;
+  if (esGenerica(clave)) return { tipo: 'generico', clave, icono: GENERICOS[clave] };
+  return logoDeClave(clave);
+}
+
+/** Logo de marca por su clave, con el color resuelto en cada tema. */
+export function logoDeClave(clave: ClaveLogo): LogoResuelto {
+  const datos: DatosLogo = LOGOS[clave];
+  return {
+    tipo: 'marca',
+    clave,
+    datos,
+    claro: colorLogo(datos.hex, 'claro'),
+    oscuro: colorLogo(datos.hex, 'oscuro'),
+  };
+}

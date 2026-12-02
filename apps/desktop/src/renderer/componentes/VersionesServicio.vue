@@ -19,6 +19,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { formatearTamano } from '../utilidades/bd';
+import { etiquetaConLogo } from '../utilidades/etiquetaLogo';
 import {
   origenCatalogo,
   SERVICIOS_CON_VERSIONES,
@@ -230,6 +231,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
         class="servicio"
         :value="servicio"
         :options="opcionesServicio"
+        :render-label="etiquetaConLogo"
         :aria-label="t.elegirServicio"
         @update:value="(s: ServicioVersiones) => emit('elegir', s)"
       />

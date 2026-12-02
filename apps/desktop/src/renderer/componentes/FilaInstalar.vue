@@ -3,6 +3,7 @@ import { CloudDownloadOutline } from '@vicons/ionicons5';
 import { fuenteFirmaDe } from '@pel/core';
 import { NButton, NIcon, NProgress, NTag, type SelectOption } from 'naive-ui';
 import Desplegable from './Desplegable.vue';
+import LogoTecnologia from './LogoTecnologia.vue';
 import PasoNgrokCuenta from './PasoNgrokCuenta.vue';
 import { computed, onMounted, ref } from 'vue';
 import type { ListadoVersiones, ProgresoInstalacion, VersionDisponible } from '../../shared/api';
@@ -126,7 +127,7 @@ onMounted(() => {
 <template>
   <div class="fila">
     <div class="info">
-      <strong>{{ textos.nombre }}</strong>
+      <strong class="nombre"><LogoTecnologia :id="servicio" />{{ textos.nombre }}</strong>
       <span class="detalle">{{ textos.detalle }}</span>
       <div class="instalados">
         <template v-if="instalados.length">
@@ -214,6 +215,12 @@ onMounted(() => {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+}
+/* Logo de la tecnología alineado con el nombre (el nombre siempre va en texto). */
+.nombre {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
 }
 .detalle {
   font-size: 12px;

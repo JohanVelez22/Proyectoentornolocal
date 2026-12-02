@@ -33,7 +33,7 @@ import { useAccion } from '../composables/useAccion';
 import { localeIntl, textos } from '../i18n';
 import { nombreServicio } from '../utilidades/nombreServicio';
 import { esServicioDatos, puertoAlternativo, useServicios } from '../stores/servicios';
-import { iconoDeServicio } from '../utilidades/iconosServicio';
+import LogoTecnologia from './LogoTecnologia.vue';
 import EstadoPunto from './EstadoPunto.vue';
 import { formatearTamano } from '../utilidades/bd';
 import { destinoVersion } from '../utilidades/foco';
@@ -69,8 +69,6 @@ const resumenInstancias = computed(() => {
   if (l.length < 2) return null;
   return t.instancias(l.length, l.filter((i) => i.estado === 'encendido').length);
 });
-
-const icono = computed(() => iconoDeServicio(props.servicio));
 
 const externo = computed(() => props.servicio.estado === 'externo');
 const encendido = computed(() => props.servicio.estado === 'encendido');
@@ -315,9 +313,7 @@ function cambiarRedLocal(valor: boolean): void {
     :data-foco="`servicio:${servicio.id}`"
   >
     <header class="cabeza">
-      <span class="icono"
-        ><NIcon :size="18"><component :is="icono" /></NIcon
-      ></span>
+      <span class="icono"><LogoTecnologia :id="servicio.id" :tamano="20" /></span>
       <div class="titulo">
         <h3 :title="nombreServicio(servicio.nombre)">{{ nombreServicio(servicio.nombre) }}</h3>
         <span class="version" :class="{ numero: esNumeroVersion(servicio.version) }">{{
@@ -627,8 +623,8 @@ function cambiarRedLocal(valor: boolean): void {
   width: 36px;
   height: 36px;
   border-radius: var(--wc-radio-md);
-  background: rgba(var(--acento-rgb), 0.12);
-  color: var(--texto-enlace);
+  /* Fondo neutro: el logo lleva el color de su marca (o el del texto si no contrasta). */
+  background: var(--wc-superficie-hundida);
   flex: none;
 }
 .titulo {

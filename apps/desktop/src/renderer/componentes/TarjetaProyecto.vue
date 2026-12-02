@@ -66,6 +66,7 @@ import {
 import { avanceReceta, resumenReinstalar } from '../utilidades/proyectos';
 import BotonIcono from './BotonIcono.vue';
 import EstadoPunto from './EstadoPunto.vue';
+import LogoTecnologia from './LogoTecnologia.vue';
 import GitProyecto from './GitProyecto.vue';
 import ProcesosProyecto from './ProcesosProyecto.vue';
 import SeccionReverb from './SeccionReverb.vue';
@@ -496,15 +497,17 @@ function abrirCarpeta(): void {
       <div class="cuerpo" @click="clicCuerpo">
         <div class="linea">
           <h3 class="nombre"><TextoLargo :texto="nombre" :cola="10" :copiable="false" /></h3>
-          <NTag size="small" :bordered="false" class="etiqueta">{{
-            t.tiposCortos[sitio.tipo]
-          }}</NTag>
+          <NTag size="small" :bordered="false" class="etiqueta" data-testid="tipo-proyecto">
+            <template #icon><LogoTecnologia :id="sitio.tipo" :tamano="14" /></template>
+            {{ t.tiposCortos[sitio.tipo] }}
+          </NTag>
           <NTag
             v-if="usaPhp(sitio.tipo) && sitio.php"
             size="small"
             :bordered="false"
             class="etiqueta mono"
           >
+            <template #icon><LogoTecnologia id="php" :tamano="14" /></template>
             {{ t.php(sitio.php) }}
           </NTag>
           <NTag

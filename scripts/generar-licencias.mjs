@@ -80,10 +80,16 @@ export function generar() {
   // Lo que va dentro del instalador sin ser un paquete npm de producción.
   const electron = carpetaDe('electron', RAICES[0]);
   const versionElectron = electron ? leer(path.join(electron, 'package.json')).version : '';
+  // Los logos de tecnologías se copian de Simple Icons (dependencia de desarrollo) a la ventana.
+  const simpleIcons = carpetaDe('simple-icons', RAICES[0]);
+  const versionSimpleIcons = simpleIcons
+    ? leer(path.join(simpleIcons, 'package.json')).version
+    : '';
   const propios = [
     { n: 'Electron', v: versionElectron, l: 'MIT', u: 'https://www.electronjs.org' },
     { n: 'Chromium', v: '', l: 'BSD-3-Clause', u: 'https://www.chromium.org' },
     { n: 'Node.js', v: '', l: 'MIT', u: 'https://nodejs.org' },
+    { n: 'Simple Icons', v: versionSimpleIcons, l: 'CC0-1.0', u: 'https://simpleicons.org' },
   ];
   const lista = [...propios, ...[...vistos.values()].sort((a, b) => a.n.localeCompare(b.n, 'en'))];
   return `${JSON.stringify(lista, null, 2)}\n`;

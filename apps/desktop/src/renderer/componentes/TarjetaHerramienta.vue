@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { CloudDownloadOutline, Grid, Open, Refresh, Terminal } from '@vicons/ionicons5';
+import LogoTecnologia from './LogoTecnologia.vue';
+import { CloudDownloadOutline, Open, Refresh } from '@vicons/ionicons5';
 import { NButton, NIcon, NProgress, NSkeleton, NTooltip, useMessage } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import {
@@ -146,9 +147,7 @@ watch(
 <template>
   <article class="tarjeta" :class="{ 'estado-encendido': estado.punto === 'encendido' }">
     <header class="cabeza">
-      <span class="icono"
-        ><NIcon :size="18"><component :is="esComposer ? Terminal : Grid" /></NIcon
-      ></span>
+      <span class="icono"><LogoTecnologia :id="herramienta" :tamano="20" /></span>
       <div class="titulo">
         <h3>{{ textos.nombre }}</h3>
         <span
@@ -276,8 +275,8 @@ watch(
   width: 36px;
   height: 36px;
   border-radius: var(--wc-radio-md);
-  background: rgba(var(--acento-rgb), 0.12);
-  color: var(--texto-enlace);
+  /* Fondo neutro, como en TarjetaServicio: el logo lleva el color de su marca. */
+  background: var(--wc-superficie-hundida);
   flex: none;
 }
 .titulo {

@@ -58,6 +58,7 @@ import DialogoRespaldar from '../componentes/DialogoRespaldar.vue';
 import DialogoRestaurar from '../componentes/DialogoRestaurar.vue';
 import PanelInstantaneas from '../componentes/PanelInstantaneas.vue';
 import EstadoPunto from '../componentes/EstadoPunto.vue';
+import LogoTecnologia from '../componentes/LogoTecnologia.vue';
 import PanelProgreso from '../componentes/PanelProgreso.vue';
 import ResultadoOperacion from '../componentes/ResultadoOperacion.vue';
 import SeccionPgvector from '../componentes/SeccionPgvector.vue';
@@ -451,6 +452,7 @@ const textoSinMotor = computed(() =>
         >
           <NTab v-for="m in motores" :key="m" :name="m">
             <span class="pestana">
+              <LogoTecnologia :id="m" />
               {{ nombre(m) }}
               <EstadoPunto v-if="estadoDe(m)" :estado="estadoDe(m)!.estado" solo-punto />
             </span>
@@ -910,6 +912,8 @@ const textoSinMotor = computed(() =>
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  /* Aire a los lados: el logo de una pestaña no se pega al punto de estado de la anterior. */
+  padding: 0 var(--wc-esp-1);
 }
 .principales {
   display: flex;

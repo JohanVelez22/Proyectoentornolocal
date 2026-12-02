@@ -18,6 +18,12 @@
     "u": "https://nodejs.org"
   },
   {
+    "n": "Simple Icons",
+    "v": "16.38.0",
+    "l": "CC0-1.0",
+    "u": "https://simpleicons.org"
+  },
+  {
     "n": "@babel/helper-string-parser",
     "v": "8.1.2",
     "l": "MIT",
