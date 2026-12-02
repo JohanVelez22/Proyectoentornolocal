@@ -48,6 +48,7 @@ import SeccionAcercaDe from '../componentes/SeccionAcercaDe.vue';
 import SeccionPerfiles from '../componentes/SeccionPerfiles.vue';
 import SeccionCopias from '../componentes/SeccionCopias.vue';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
+import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
 import {
   idDeSeccion,
@@ -473,6 +474,21 @@ async function aplicarPath(activar: boolean): Promise<void> {
                   </NButton>
                 </NInputGroup>
                 <small class="ayuda">{{ t.carpetaDatosAyuda }}</small>
+              </div>
+            </NFormItem>
+            <NFormItem :label="textos.primerosPasos.reabrir.ajustes">
+              <div class="campo">
+                <div>
+                  <NButton
+                    size="small"
+                    secondary
+                    data-abrir-primeros-pasos
+                    @click="solicitudes.primerosPasos = true"
+                  >
+                    {{ textos.primerosPasos.reabrir.abrir }}
+                  </NButton>
+                </div>
+                <small class="ayuda">{{ textos.primerosPasos.reabrir.ajustesAyuda }}</small>
               </div>
             </NFormItem>
           </NForm>

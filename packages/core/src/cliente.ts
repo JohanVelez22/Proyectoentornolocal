@@ -5,6 +5,15 @@
  */
 export { fuenteFirmaDe } from './catalogo/huellas';
 export {
+  BASE_POR_OMISION,
+  BASES_STACK,
+  COMPONENTES_STACK,
+  PERFILES,
+  PERFILES_STACK,
+  SERVIDORES_PRIMEROS_PASOS,
+  serviciosDeEleccion,
+} from './primerosPasos/perfiles';
+export {
   alcanceDe,
   dominioPublicoValido,
   modoTailscaleDe,

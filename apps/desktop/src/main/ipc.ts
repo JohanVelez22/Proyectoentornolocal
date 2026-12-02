@@ -66,6 +66,8 @@ import {
   DESTINOS_APARIENCIA,
   validarOpcionesApariencia,
   PROGRAMAS_WSL,
+  SERVICIOS_PRIMEROS_PASOS,
+  esServicioPrimerosPasos,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
@@ -793,6 +795,8 @@ type Contexto = ApiSistema & {
   lobo: () => AsistenteLobo;
   /** Preguntas de Lobo en curso, por id, para poder cancelarlas. */
   peticionesLobo: Map<string, AbortController>;
+  /** Instalaciones en curso (`servicio@versión`), para poder cancelar su descarga. */
+  instalaciones: Map<string, AbortController>;
   /** Chat libre (G3c); se crea la primera vez que se usa. */
   chat: () => ServicioChat;
   /** Mensajes del Chat en curso, por id, para poder detenerlos. */
@@ -2285,7 +2289,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.listarCatalogo(servicioDelCatalogo(servicio), filtroVersiones(filtro)),
   // El renderer solo elige servicio y versión (y, desde un diálogo, que acepta instalar sin
   // huella fuerte): URL, huella y carpeta salen del catálogo oficial.
-  'instalador.instalar': async (n, _s, sel) => {
+  'instalador.instalar': async (n, s, sel) => {
     const o = objetoPlano<Record<string, unknown>>(sel, 'versión');
     const servicio = servicioInstalable(o['servicio']);
     const version = idNoVacio(o['version'], 'versión');
@@ -2301,9 +2305,77 @@ const TABLA: Record<RutaIpc, Manejador> = {
         { servicio, version: version.slice(0, 40) },
       );
     }
-    return confirmar === true
-      ? n.instalador.instalar(v, { confirmarSinHuella: true })
-      : n.instalador.instalar(v);
+    // Una sola instalación de cada versión a la vez; su descarga se puede cortar con `cancelar`.
+    const clave = `${servicio}@${version}`;
+    const ctl = new AbortController();
+    s.instalaciones.get(clave)?.abort();
+    s.instalaciones.set(clave, ctl);
+    try {
+      return await (confirmar === true
+        ? n.instalador.instalar(v, { confirmarSinHuella: true, senal: ctl.signal })
+        : n.instalador.instalar(v, { senal: ctl.signal }));
+    } finally {
+      if (s.instalaciones.get(clave) === ctl) s.instalaciones.delete(clave);
+    }
+  },
+  'instalador.cancelar': (_n, s, sel) => {
+    const o = objetoPlano<Record<string, unknown>>(sel, 'versión');
+    const clave = `${servicioInstalable(o['servicio'])}@${idNoVacio(o['version'], 'versión')}`;
+    const ctl = s.instalaciones.get(clave);
+    if (!ctl || ctl.signal.aborted) return false;
+    ctl.abort();
+    return true;
+  },
+  // ---- Asistente de primeros pasos: `estado` y `plan` solo leen ----
+  'primerosPasos.estado': (n) => n.estadoPrimerosPasos(),
+  'primerosPasos.enUso': (n) => n.primerosPasosEnUso(),
+  'primerosPasos.plan': (n, _s, servicios) => {
+    if (!Array.isArray(servicios) || servicios.length > SERVICIOS_PRIMEROS_PASOS.length) {
+      throw new Error('Argumento no válido: servicios');
+    }
+    return n.planPrimerosPasos(
+      servicios.map((x) => {
+        if (!esServicioPrimerosPasos(x)) throw new Error('Argumento no válido: servicios');
+        return x;
+      }),
+    );
+  },
+  'primerosPasos.carpeta': async (n, s) => {
+    const vigilada = (await n.config.leer()).proyectos.carpetaVigilada;
+    const ruta = vigilada ?? s.carpetaProyectosPorDefecto;
+    return { ruta, existe: existsSync(ruta), vigilada: vigilada !== null };
+  },
+  'primerosPasos.prepararCarpeta': async (n, s, ruta, vigilar, confirmacion) => {
+    confirmado(confirmacion);
+    if (typeof vigilar !== 'boolean') throw new Error('Argumento no válido: vigilar');
+    const pedida = rutaAbsoluta(ruta, 'carpeta');
+    const vigilada = (await n.config.leer()).proyectos.carpetaVigilada;
+    const propuesta = vigilada ?? s.carpetaProyectosPorDefecto;
+    // Solo la propuesta (que se crea si falta) o una elegida en el diálogo: nunca otra ruta.
+    let final: string;
+    if (mismaRuta(pedida, propuesta)) {
+      if (!existsSync(propuesta)) await mkdir(propuesta, { recursive: true });
+      final = propuesta;
+    } else {
+      final = s.elegidas.exigir(pedida, 'carpeta');
+    }
+    final = await carpetaExistente(final);
+    if (vigilar && (vigilada === null || !mismaRuta(vigilada, final))) {
+      await n.cambiarCarpetaVigilada(final);
+    }
+    // Es la carpeta donde el usuario dijo que van sus proyectos: el primer sitio se crea dentro.
+    s.elegidas.registrar(final);
+    return final;
+  },
+  'primerosPasos.comprobarSitio': (n, _s, id) => n.comprobarPrimerSitio(idNoVacio(id)),
+  'primerosPasos.deshacerSitio': async (n, s, id, carpeta, confirmacion) => {
+    confirmado(confirmacion);
+    if (typeof carpeta !== 'boolean') throw new Error('Argumento no válido: carpeta');
+    const sitioId = idNoVacio(id);
+    s.seguimientos.dejarSitio(sitioId);
+    const r = await n.deshacerPrimerSitio(sitioId, carpeta, true);
+    await s.secretos.borrar(`bd:${sitioId}`).catch(() => undefined);
+    return r;
   },
   'instalador.instalados': (n, _s, servicio) =>
     n.instalador.instalados(servicioDelCatalogo(servicio)),
@@ -3883,6 +3955,7 @@ export function registrarIpc(
   let laboratorioGit: LaboratorioGit | null = opciones.laboratorioGit ?? null;
   let lobo: AsistenteLobo | null = null;
   const peticionesLobo = new Map<string, AbortController>();
+  const instalaciones = new Map<string, AbortController>();
   let chat: ServicioChat | null = null;
   const peticionesChat = new Map<string, AbortController>();
   const contexto: Omit<Contexto, 'emisor'> = {
@@ -3921,6 +3994,7 @@ export function registrarIpc(
     alCambiarEditorSinGuardar: opciones.alCambiarEditorSinGuardar ?? (() => undefined),
     lobo: () => (lobo ??= nucleo.crearLobo(manualEmbebido(), opciones.versionApp ?? '')),
     peticionesLobo,
+    instalaciones,
     chat: () => (chat ??= nucleo.crearChat()),
     peticionesChat,
   };
@@ -3950,6 +4024,8 @@ export function registrarIpc(
     bajas.forEach((b) => b());
     for (const c of peticionesLobo.values()) c.abort();
     peticionesLobo.clear();
+    for (const c of instalaciones.values()) c.abort();
+    instalaciones.clear();
     for (const c of peticionesChat.values()) c.abort();
     peticionesChat.clear();
     seguimientos.dejarTodo();
