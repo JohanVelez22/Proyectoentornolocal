@@ -95,8 +95,16 @@ describe('tabla de precios', () => {
     expect(precioDeModelo('o1')).toEqual(PRECIOS_IA.o1);
     expect(precioDeModelo('claude-opus-4-1-20250805')).toEqual(PRECIOS_IA['claude-opus-4']);
     expect(precioDeModelo('claude-opus-4-20250514')).toEqual(PRECIOS_IA['claude-opus-4']);
+    // Revisión del 2026-12-01 (página oficial de Anthropic): los modelos nuevos con su precio.
+    expect(precioDeModelo('claude-opus-5-5')).toEqual({ entrada: 4, salida: 20 });
+    expect(precioDeModelo('claude-opus-5')).toEqual({ entrada: 5, salida: 25 });
+    expect(precioDeModelo('claude-opus-4-7')).toEqual({ entrada: 5, salida: 25 });
+    expect(precioDeModelo('claude-sonnet-5-5')).toEqual({ entrada: 2, salida: 10 });
+    expect(precioDeModelo('claude-sonnet-4-6')).toEqual({ entrada: 3, salida: 15 });
+    expect(precioDeModelo('anthropic/claude-opus-4.5')).toEqual({ entrada: 5, salida: 25 });
     // Variantes futuras o desconocidas: no se les aplica el precio de la familia.
-    expect(precioDeModelo('claude-opus-4-7')).toBeNull();
+    expect(precioDeModelo('claude-opus-4-9')).toBeNull();
+    expect(precioDeModelo('claude-sonnet-5-9')).toBeNull();
     expect(precioDeModelo('claude-opus-4-fantasma')).toBeNull();
     expect(precioDeModelo('gpt-4o-mini-realtime')).toBeNull();
     expect(precioDeModelo('gpt-5-9')).toBeNull();
@@ -104,7 +112,7 @@ describe('tabla de precios', () => {
     expect(precioDeModelo('gemini-2.5-flash-image')).toBeNull();
     expect(
       costeEstimadoUsd({
-        modelo: 'claude-opus-4-7',
+        modelo: 'claude-opus-4-9',
         local: false,
         ok: true,
         entrada: 5,
