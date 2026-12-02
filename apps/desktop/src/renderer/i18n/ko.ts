@@ -2710,6 +2710,8 @@ export const ko: TextosParciales = {
     sinInstalarTitulo: 'Ollama가 설치되어 있지 않습니다',
     sinInstalar: '이 컴퓨터에서 모델을 다운로드하고 사용하려면 서비스에서 설치하십시오.',
     irAServicios: '서비스로 이동',
+    externo:
+      'Ollama가 이미 WolfCore Dev 밖에서 실행 중입니다(별도 설치). 해당 모델을 표시하고 사용합니다. WolfCore Dev가 시작하고 중지하게 하려면 서비스에서 설치하십시오.',
     apagadoTitulo: 'Ollama가 꺼져 있습니다',
     apagado: '모델을 보고 다운로드하거나 테스트하려면 Ollama를 켜십시오.',
     iniciando: 'Ollama를 켜는 중…',
@@ -3146,6 +3148,7 @@ export const ko: TextosParciales = {
     modelos: 'AI 모델',
     iaApagada: 'Ollama 중지됨',
     iaSinInstalar: 'Ollama 미설치',
+    iaExterno: '외부 Ollama',
     sinLeer: '읽을 수 없음',
     sinDato: '—',
   },

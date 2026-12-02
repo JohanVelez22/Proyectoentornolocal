@@ -2652,6 +2652,8 @@ export const hi: TextosParciales = {
     sinInstalarTitulo: 'Ollama इंस्टॉल नहीं है',
     sinInstalar: 'अपने कंप्यूटर पर मॉडल डाउनलोड और उपयोग करने के लिए इसे सेवाओं से इंस्टॉल करें।',
     irAServicios: 'सेवाओं पर जाएँ',
+    externo:
+      'Ollama पहले से WolfCore Dev के बाहर चल रहा है (अलग से इंस्टॉल): इसके मॉडल दिखाए और उपयोग किए जाते हैं। WolfCore Dev से इसे चालू और बंद करवाने के लिए इसे सेवाओं से इंस्टॉल करें।',
     apagadoTitulo: 'Ollama बंद है',
     apagado: 'मॉडल देखने, डाउनलोड करने और परीक्षण करने के लिए इसे चालू करें।',
     iniciando: 'Ollama चालू हो रहा है…',
@@ -3082,6 +3084,7 @@ export const hi: TextosParciales = {
     modelos: 'AI मॉडल',
     iaApagada: 'Ollama बंद है',
     iaSinInstalar: 'Ollama इंस्टॉल नहीं है',
+    iaExterno: 'बाहरी Ollama',
     sinLeer: 'पढ़ा नहीं जा सका',
     sinDato: '—',
   },

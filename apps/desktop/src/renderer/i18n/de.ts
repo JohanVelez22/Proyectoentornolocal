@@ -2819,6 +2819,8 @@ export const de: TextosParciales = {
     sinInstalar:
       'Installieren Sie es unter Dienste, um Modelle auf Ihrem Computer herunterzuladen und zu nutzen.',
     irAServicios: 'Zu Dienste wechseln',
+    externo:
+      'Ollama läuft bereits außerhalb von WolfCore Dev (separat installiert): Seine Modelle werden angezeigt und verwendet. Damit WolfCore Dev es startet und stoppt, installieren Sie es unter Dienste.',
     apagadoTitulo: 'Ollama ist ausgeschaltet',
     apagado: 'Schalten Sie es ein, um Modelle anzuzeigen, herunterzuladen und zu testen.',
     iniciando: 'Ollama wird gestartet…',
@@ -3264,6 +3266,7 @@ export const de: TextosParciales = {
     modelos: 'KI-Modelle',
     iaApagada: 'Ollama gestoppt',
     iaSinInstalar: 'Ollama nicht installiert',
+    iaExterno: 'Externes Ollama',
     sinLeer: 'Konnte nicht gelesen werden',
     sinDato: '—',
   },

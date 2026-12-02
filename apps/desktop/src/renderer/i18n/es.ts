@@ -3907,6 +3907,8 @@ export const es = {
     sinInstalarTitulo: 'Ollama no está instalado',
     sinInstalar: 'Instálelo desde Servicios para descargar y usar modelos en su equipo.',
     irAServicios: 'Ir a Servicios',
+    externo:
+      'Ollama ya está en marcha fuera de WolfCore Dev (instalado aparte): se muestran y se usan sus modelos. Para que WolfCore Dev lo encienda y lo apague, instálelo desde Servicios.',
     apagadoTitulo: 'Ollama está apagado',
     apagado: 'Enciéndalo para ver, descargar y probar modelos.',
     iniciando: 'Ollama se está encendiendo…',
@@ -4419,6 +4421,7 @@ export const es = {
     modelos: 'Modelos de IA',
     iaApagada: 'Ollama apagado',
     iaSinInstalar: 'Ollama sin instalar',
+    iaExterno: 'Ollama externo',
     sinLeer: 'No se pudo leer',
     sinDato: '—',
   },

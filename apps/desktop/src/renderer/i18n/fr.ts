@@ -4010,6 +4010,8 @@ export const fr: Textos = {
     sinInstalar:
       'Installez-le depuis Services pour télécharger et utiliser des modèles sur votre ordinateur.',
     irAServicios: 'Aller à Services',
+    externo:
+      'Ollama fonctionne déjà en dehors de WolfCore Dev (installé à part) : ses modèles sont affichés et utilisés. Pour que WolfCore Dev le démarre et l’arrête, installez-le depuis Services.',
     apagadoTitulo: 'Ollama est éteint',
     apagado: 'Allumez-le pour voir, télécharger et tester des modèles.',
     iniciando: 'Ollama est en cours de démarrage…',
@@ -4537,6 +4539,7 @@ export const fr: Textos = {
     modelos: 'Modèles d’IA',
     iaApagada: 'Ollama éteint',
     iaSinInstalar: 'Ollama non installé',
+    iaExterno: 'Ollama externe',
     sinLeer: 'Lecture impossible',
     sinDato: '—',
   },

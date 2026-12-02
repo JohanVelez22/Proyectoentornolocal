@@ -112,14 +112,16 @@ onBeforeUnmount(() => {
 const mailpit = computed(() => servicios.porId['mailpit']);
 const ollama = computed(() => servicios.porId['ollama']);
 const ollamaEncendido = computed(() => ollama.value?.estado === 'encendido');
-// Los modelos se cuentan cuando Ollama está encendido (al entrar o al terminar de encender).
+// Los modelos se cuentan cuando Ollama está encendido (al entrar o al terminar de encender). Si el
+// servicio propio no lo está, se pregunta igual: un Ollama instalado aparte también cuenta (F49).
 watch(
   ollamaEncendido,
   (v) => {
-    if (v) void ia.cargarModelos();
+    void (v ? ia.cargarModelos() : ia.sondearOllama());
   },
   { immediate: true },
 );
+const ollamaExterno = computed(() => !ollamaEncendido.value && ia.ollamaExterno);
 
 /** Mosaico de correos: número si se pudo leer; si no, por qué no hay número. */
 const tileCorreo = computed(() => {
@@ -131,6 +133,7 @@ const tileCorreo = computed(() => {
   return { valor: correo.noLeidos.value, detalle: '' };
 });
 const tileIa = computed(() => {
+  if (ollamaExterno.value && ia.modelos) return { valor: ia.modelos.length, detalle: ti.iaExterno };
   if (!ollama.value) return { valor: ti.sinDato, detalle: ti.iaSinInstalar };
   if (!ollamaEncendido.value) return { valor: ti.sinDato, detalle: ti.iaApagada };
   if (!ia.modelos) return { valor: ti.sinDato, detalle: ia.errorModelos ? ti.sinLeer : '' };

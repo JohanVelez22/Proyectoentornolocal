@@ -2731,6 +2731,8 @@ export const uk: TextosParciales = {
     sinInstalar:
       'Встановіть його в розділі Служби, щоб завантажувати та використовувати моделі на своєму комп’ютері.',
     irAServicios: 'Перейти до Служб',
+    externo:
+      'Ollama вже працює поза WolfCore Dev (встановлено окремо): її моделі показуються й використовуються. Щоб WolfCore Dev запускав і зупиняв її, встановіть її в розділі Служби.',
     apagadoTitulo: 'Ollama вимкнено',
     apagado: 'Увімкніть його, щоб переглядати, завантажувати та тестувати моделі.',
     iniciando: 'Ollama запускається…',
@@ -3174,6 +3176,7 @@ export const uk: TextosParciales = {
     modelos: 'Моделі ШІ',
     iaApagada: 'Ollama вимкнено',
     iaSinInstalar: 'Ollama не встановлено',
+    iaExterno: 'Зовнішня Ollama',
     sinLeer: 'Не вдалося прочитати',
     sinDato: '—',
   },

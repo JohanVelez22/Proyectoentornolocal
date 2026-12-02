@@ -2740,6 +2740,8 @@ export const ru: TextosParciales = {
     sinInstalar:
       'Установите её в разделе «Службы», чтобы скачивать и использовать модели на этом компьютере.',
     irAServicios: 'Перейти к службам',
+    externo:
+      'Ollama уже работает вне WolfCore Dev (установлена отдельно): её модели показываются и используются. Чтобы WolfCore Dev запускал и останавливал её, установите её в разделе «Службы».',
     apagadoTitulo: 'Ollama выключена',
     apagado: 'Включите её, чтобы просматривать, скачивать и проверять модели.',
     iniciando: 'Ollama запускается…',
@@ -3178,6 +3180,7 @@ export const ru: TextosParciales = {
     modelos: 'Модели ИИ',
     iaApagada: 'Ollama остановлена',
     iaSinInstalar: 'Ollama не установлена',
+    iaExterno: 'Внешняя Ollama',
     sinLeer: 'Не удалось прочитать',
     sinDato: '—',
   },

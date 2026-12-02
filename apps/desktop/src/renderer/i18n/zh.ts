@@ -2471,6 +2471,8 @@ export const zh: TextosParciales = {
     sinInstalarTitulo: '未安装 Ollama',
     sinInstalar: '请前往“服务”进行安装，以便在本机下载和使用模型。',
     irAServicios: '前往服务',
+    externo:
+      'Ollama 已在 WolfCore Dev 之外运行（单独安装）：会显示并使用它的模型。若要由 WolfCore Dev 启动和停止它，请前往“服务”进行安装。',
     apagadoTitulo: 'Ollama 已关闭',
     apagado: '启动后即可查看、下载和测试模型。',
     iniciando: 'Ollama 正在启动…',
@@ -2884,6 +2886,7 @@ export const zh: TextosParciales = {
     modelos: 'AI 模型',
     iaApagada: 'Ollama 已停止',
     iaSinInstalar: 'Ollama 未安装',
+    iaExterno: '外部 Ollama',
     sinLeer: '无法读取',
     sinDato: '—',
   },

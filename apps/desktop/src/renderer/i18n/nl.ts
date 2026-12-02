@@ -2790,6 +2790,8 @@ export const nl: TextosParciales = {
     sinInstalar:
       'Installeer Ollama via Diensten om modellen op uw computer te downloaden en te gebruiken.',
     irAServicios: 'Naar Diensten',
+    externo:
+      'Ollama draait al buiten WolfCore Dev (apart geïnstalleerd): de modellen ervan worden getoond en gebruikt. Installeer Ollama via Diensten als WolfCore Dev het moet starten en stoppen.',
     apagadoTitulo: 'Ollama is uitgeschakeld',
     apagado: 'Schakel Ollama in om modellen te bekijken, te downloaden en te testen.',
     iniciando: 'Ollama wordt ingeschakeld…',
@@ -3236,6 +3238,7 @@ export const nl: TextosParciales = {
     modelos: 'AI-modellen',
     iaApagada: 'Ollama uitgeschakeld',
     iaSinInstalar: 'Ollama niet geïnstalleerd',
+    iaExterno: 'Externe Ollama',
     sinLeer: 'Kan niet worden gelezen',
     sinDato: '—',
   },

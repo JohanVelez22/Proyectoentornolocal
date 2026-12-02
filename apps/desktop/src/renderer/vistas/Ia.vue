@@ -99,10 +99,17 @@ const { ejecutar, ocupado } = useAccion();
 
 const instaladosListos = ref(false);
 const servicio = computed(() => servicios.porId['ollama']);
-const encendido = computed(() => servicio.value?.estado === 'encendido');
+const servicioEncendido = computed(() => servicio.value?.estado === 'encendido');
+/**
+ * Un Ollama instalado aparte que ya responde (F49, cierre): sus modelos se ven y se usan igual que
+ * con el servicio propio, en vez de decir «no está instalado» mientras el Chat lo está usando.
+ */
+const externo = computed(() => !servicioEncendido.value && ia.ollamaExterno);
+const encendido = computed(() => servicioEncendido.value || externo.value);
 const sinInstalar = computed(
   () =>
     instaladosListos.value &&
+    !externo.value &&
     !servicio.value &&
     (servicios.instalados['ollama']?.length ?? 0) === 0,
 );
@@ -225,11 +232,12 @@ async function pedirBorrado(p: ProveedorIaPublico, que: 'clave' | 'proveedor'): 
   });
 }
 
-// La lista se lee al entrar y cada vez que Ollama termina de encender.
+// La lista se lee al entrar y cada vez que Ollama termina de encender. Con el servicio propio
+// apagado o sin instalar se pregunta igual, por si hay un Ollama externo (F49).
 watch(
-  encendido,
+  servicioEncendido,
   (v) => {
-    if (v) void ia.cargarModelos();
+    void (v ? ia.cargarModelos() : ia.sondearOllama());
   },
   { immediate: true },
 );
@@ -632,6 +640,17 @@ const filasConexion = computed(() => [
           </template>
         </NEmpty>
       </div>
+
+      <!-- Un Ollama instalado aparte ya responde: se usa (F49) -->
+      <NAlert
+        v-else-if="externo"
+        type="info"
+        :show-icon="false"
+        class="aviso-externo"
+        data-testid="ia-ollama-externo"
+      >
+        {{ t.externo }}
+      </NAlert>
 
       <!-- Apagado, encendiéndose o con error -->
       <div v-else-if="!encendido" class="apagado">
@@ -1086,6 +1105,9 @@ const filasConexion = computed(() => [
   border-radius: 12px;
   border: 1px dashed rgba(128, 128, 128, 0.35);
   margin-bottom: 16px;
+}
+.aviso-externo {
+  margin-bottom: var(--wc-esp-4);
 }
 .apagado-icono {
   display: grid;

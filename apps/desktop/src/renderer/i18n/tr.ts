@@ -2704,6 +2704,8 @@ export const tr: TextosParciales = {
     sinInstalarTitulo: 'Ollama yüklü değil',
     sinInstalar: 'Bilgisayarınızda model indirmek ve kullanmak için Hizmetler bölümünden yükleyin.',
     irAServicios: 'Hizmetlere git',
+    externo:
+      'Ollama zaten WolfCore Dev dışında çalışıyor (ayrıca yüklenmiş): modelleri gösterilir ve kullanılır. WolfCore Dev’in onu başlatıp durdurması için Hizmetler bölümünden yükleyin.',
     apagadoTitulo: 'Ollama kapalı',
     apagado: 'Modelleri görmek, indirmek ve test etmek için başlatın.',
     iniciando: 'Ollama başlatılıyor…',
@@ -3137,6 +3139,7 @@ export const tr: TextosParciales = {
     modelos: 'Yapay zekâ modelleri',
     iaApagada: 'Ollama kapalı',
     iaSinInstalar: 'Ollama yüklü değil',
+    iaExterno: 'Harici Ollama',
     sinLeer: 'Okunamadı',
     sinDato: '—',
   },

@@ -2739,6 +2739,8 @@ export const id: TextosParciales = {
     sinInstalarTitulo: 'Ollama belum terpasang',
     sinInstalar: 'Pasang dari Layanan untuk mengunduh dan menggunakan model di perangkat Anda.',
     irAServicios: 'Buka Layanan',
+    externo:
+      'Ollama sudah berjalan di luar WolfCore Dev (dipasang terpisah): modelnya ditampilkan dan digunakan. Agar WolfCore Dev yang menyalakan dan mematikannya, pasang dari Layanan.',
     apagadoTitulo: 'Ollama sedang mati',
     apagado: 'Nyalakan untuk melihat, mengunduh, dan menguji model.',
     iniciando: 'Ollama sedang menyala…',
@@ -3178,6 +3180,7 @@ export const id: TextosParciales = {
     modelos: 'Model AI',
     iaApagada: 'Ollama mati',
     iaSinInstalar: 'Ollama belum terinstal',
+    iaExterno: 'Ollama eksternal',
     sinLeer: 'Tidak dapat membaca',
     sinDato: '—',
   },

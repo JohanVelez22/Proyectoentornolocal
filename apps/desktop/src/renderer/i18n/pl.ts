@@ -2801,6 +2801,8 @@ export const pl: TextosParciales = {
     sinInstalar:
       'Należy zainstalować ją w sekcji Usługi, aby pobierać i uruchamiać modele lokalnie.',
     irAServicios: 'Przejdź do Usług',
+    externo:
+      'Ollama działa już poza WolfCore Dev (zainstalowana osobno): jej modele są wyświetlane i używane. Aby WolfCore Dev ją uruchamiał i zatrzymywał, należy zainstalować ją w sekcji Usługi.',
     apagadoTitulo: 'Ollama jest wyłączona',
     apagado: 'Należy ją uruchomić, aby przeglądać, pobierać i testować modele.',
     iniciando: 'Uruchamianie Ollama…',
@@ -3244,6 +3246,7 @@ export const pl: TextosParciales = {
     modelos: 'Modele AI',
     iaApagada: 'Ollama wyłączona',
     iaSinInstalar: 'Ollama niezainstalowana',
+    iaExterno: 'Zewnętrzna Ollama',
     sinLeer: 'Nie udało się odczytać',
     sinDato: '—',
   },

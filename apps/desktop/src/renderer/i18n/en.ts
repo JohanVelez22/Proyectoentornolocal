@@ -3874,6 +3874,8 @@ export const en: Textos = {
     sinInstalarTitulo: 'Ollama is not installed',
     sinInstalar: 'Install it from Services to download and use models on your computer.',
     irAServicios: 'Go to Services',
+    externo:
+      'Ollama is already running outside WolfCore Dev (installed separately): its models are shown and used. To have WolfCore Dev start and stop it, install it from Services.',
     apagadoTitulo: 'Ollama is stopped',
     apagado: 'Start it to view, download and try models.',
     iniciando: 'Ollama is starting…',
@@ -4384,6 +4386,7 @@ export const en: Textos = {
     modelos: 'AI models',
     iaApagada: 'Ollama stopped',
     iaSinInstalar: 'Ollama not installed',
+    iaExterno: 'External Ollama',
     sinLeer: 'Could not read',
     sinDato: '—',
   },

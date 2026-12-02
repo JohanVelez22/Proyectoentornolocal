@@ -160,6 +160,24 @@ export const useIa = defineStore('ia', () => {
     });
   }
 
+  /**
+   * Hay un Ollama que responde en su puerto sin ser el servicio de WolfCore Dev (instalado aparte,
+   * F49 en el cierre). Lo decide `sondearOllama`; las vistas lo usan solo cuando el servicio propio
+   * no está encendido, para no decir «Ollama no está instalado» mientras el Chat ya lo usa.
+   */
+  const ollamaExterno = ref(false);
+  /** Pregunta a Ollama por sus modelos: si responde, cuenta como externo y deja la lista cargada. */
+  async function sondearOllama(): Promise<boolean> {
+    try {
+      modelos.value = await api().ia.modelos();
+      errorModelos.value = null;
+      ollamaExterno.value = true;
+    } catch {
+      ollamaExterno.value = false;
+    }
+    return ollamaExterno.value;
+  }
+
   async function cargarModelos(): Promise<void> {
     cargandoModelos.value = true;
     try {
@@ -467,6 +485,8 @@ export const useIa = defineStore('ia', () => {
 
   return {
     modelos,
+    ollamaExterno,
+    sondearOllama,
     cargandoModelos,
     errorModelos,
     espacio,
