@@ -46,7 +46,7 @@ describe('I1: datos de conexión de Meilisearch', () => {
     const n = await crear(true);
     const a = await n.conexionServicio('meilisearch');
     expect(a).toMatchObject({ host: '127.0.0.1', puerto: 7702, usuario: '' });
-    expect(a.clave).toMatch(/^[A-Za-z0-9]{20}$/);
+    expect(a.clave).toMatch(/^[A-Za-z0-9]{48}$/);
     // Es la misma clave en el almacén de credenciales y estable entre llamadas.
     const b = await n.conexionServicio('meilisearch');
     expect(b.clave).toBe(a.clave);

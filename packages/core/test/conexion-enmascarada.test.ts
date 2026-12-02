@@ -101,7 +101,7 @@ describe('Nucleo: datos de conexión sin secreto y rutas «revelar»', () => {
     expect(vista).toMatchObject({ host: '127.0.0.1', puerto: 7702, tieneClave: true });
     expect(vista).not.toHaveProperty('clave');
     const clave = await n.revelarClaveServicio('meilisearch');
-    expect(clave).toMatch(/^[A-Za-z0-9]{20}$/);
+    expect(clave).toMatch(/^[A-Za-z0-9]{48}$/); // G5c: 48 caracteres
     expect(JSON.stringify(vista)).not.toContain(clave!);
     expect((await n.credenciales('meilisearch'))?.clave).toBe(clave);
   });
