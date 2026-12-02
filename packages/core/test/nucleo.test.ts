@@ -1496,6 +1496,35 @@ describe('Nucleo (Etapa B)', () => {
     expect(vigilar).toHaveBeenCalledWith(base);
   });
 
+  it('primeros pasos: el estado de un equipo nuevo no tiene nada en uso y solo lee', async () => {
+    const n = await crear();
+    const antes = existsSync(path.join(base, 'config.json'))
+      ? readFileSync(path.join(base, 'config.json'), 'utf8')
+      : null;
+    const e = await n.estadoPrimerosPasos();
+    expect(e.enUso).toBe(false);
+    expect(e.sitios).toBe(0);
+    expect(e.hechos.sitio).toBe(false);
+    expect(e.puertos.map((p) => p.puerto)).toEqual([80, 443]);
+    const despues = existsSync(path.join(base, 'config.json'))
+      ? readFileSync(path.join(base, 'config.json'), 'utf8')
+      : null;
+    expect(despues).toBe(antes);
+  });
+
+  it('primeros pasos: deshacer el primer sitio exige confirmado === true y un sitio que exista', async () => {
+    const n = await crear();
+    await expect(n.deshacerPrimerSitio('x', false, 'si')).rejects.toMatchObject({
+      codigo: 'proyectos.argumento_invalido',
+    });
+    await expect(n.deshacerPrimerSitio('no-existe', false, true)).rejects.toMatchObject({
+      codigo: 'proyectos.argumento_invalido',
+    });
+    await expect(n.comprobarPrimerSitio('no-existe')).rejects.toMatchObject({
+      codigo: 'proyectos.argumento_invalido',
+    });
+  });
+
   it('preferencias de la interfaz: por defecto, guardar parcial y rechazo estricto', async () => {
     const n = await crear();
     expect(await n.preferenciasUi()).toEqual({
@@ -1503,6 +1532,7 @@ describe('Nucleo (Etapa B)', () => {
       idioma: null,
       acento: null,
       asistenteVisto: false,
+      asistenteConfigVisto: false,
       avisoCostoAgentes: false,
       seccionesAvanzadas: false,
       animacionInicio: true,

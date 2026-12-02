@@ -27,6 +27,9 @@ export const TIPOS_GENERADOR = [
   'go',
   'dotnet',
   'rails',
+  // Asistente de primeros pasos: sin descargas (página PHP y servidor Node mínimo).
+  'php',
+  'node',
 ] as const;
 export type TipoGenerador = (typeof TIPOS_GENERADOR)[number];
 

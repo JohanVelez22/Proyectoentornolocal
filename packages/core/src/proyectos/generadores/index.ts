@@ -4,6 +4,7 @@ import { generadorCli, IDS_PLANTILLA_CLI, type TipoPlantillaCli } from './cli';
 import { generadorEstatico } from './estatico';
 import { generadorFastapi } from './fastapi';
 import { generadorLaravel } from './laravel';
+import { generadorPhp } from './php';
 import { generadorSymfony } from './symfony';
 import { generadorWordpress } from './wordpress';
 
@@ -31,6 +32,7 @@ const GENERADORES: Record<TipoGenerador, Generador> = {
   fastapi: generadorFastapi,
   wordpress: generadorWordpress,
   estatico: generadorEstatico,
+  php: generadorPhp,
   ...(Object.fromEntries(IDS_PLANTILLA_CLI.map((id) => [id, generadorCli(id)])) as Record<
     TipoPlantillaCli,
     Generador

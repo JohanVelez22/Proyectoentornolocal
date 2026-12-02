@@ -37,7 +37,7 @@ export interface DefPlantillaCli {
   /** Instalar las dependencias de Node al final (las herramientas se invocan con «sin instalar»). */
   npmInstall: boolean;
   /** Archivos propios que se añaden tras los comandos. */
-  interna?: 'flask' | 'go';
+  interna?: 'flask' | 'go' | 'node';
   /** Parche fijo para que el servidor de desarrollo acepte el dominio `.test`. */
   parche?: 'django-hosts' | 'rails-hosts' | 'express-host' | 'nest-host';
   tipoSitio: TipoSitio;
@@ -321,6 +321,20 @@ export const PLANTILLAS_CLI = {
       '{puerto}',
     ],
     runtimes: { ruby: 'latest' },
+  },
+  // Servidor Node mínimo (asistente de primeros pasos): sin comandos ni paquetes que descargar.
+  node: {
+    categoria: 'backend',
+    nombre: 'Node.js',
+    runtime: 'node',
+    comandos: [],
+    titulos: [],
+    npmInstall: false,
+    interna: 'node',
+    tipoSitio: 'node',
+    // El servidor lee el puerto de `PORT`.
+    arranque: ['node', 'server.js'],
+    runtimes: { node: 'latest' },
   },
 } as const satisfies Record<string, DefPlantillaCli>;
 
