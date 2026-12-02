@@ -6,7 +6,18 @@ import type {
   ResultadoOrdenLaboratorio,
 } from '@pel/core';
 import { GitBranch } from '@vicons/ionicons5';
-import { NAlert, NButton, NInput, NSpin, useMessage } from 'naive-ui';
+import { ArrowBack, ArrowForward } from '@vicons/ionicons5';
+import {
+  NAlert,
+  NButton,
+  NIcon,
+  NInput,
+  NProgress,
+  NRadioButton,
+  NRadioGroup,
+  NSpin,
+  useMessage,
+} from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { textos } from '../../i18n';
@@ -15,6 +26,7 @@ import {
   PASOS_CONFLICTO,
   PASO_ELEGIR,
   PASO_MERGE,
+  vistaDelPaso,
   type Eleccion,
 } from '../../utilidades/conflictoGuiado';
 import { mensajeDeError } from '../../utilidades/errores';
@@ -23,9 +35,15 @@ import EstadoVacio from '../EstadoVacio.vue';
 /**
  * Laboratorio de Git (D50): repositorio de práctica y remoto local en una carpeta propia de
  * WolfCore Dev. Cada botón es una orden de la lista cerrada del núcleo; aquí no hay shell ni rutas.
+ *
+ * Ronda de usuario: dos modos. «Ejercicio guiado» enseña UN paso a la vez con qué hace, por qué,
+ * las órdenes que se ejecutarán y, pegado debajo, lo que respondió git y el historial; arriba, el
+ * progreso (paso n de N) y «Anterior»/«Siguiente» para repasar. «Práctica libre» conserva los
+ * botones de órdenes, con la salida fija a la vista mientras se baja por la lista.
  */
 const t = textos.guias.git.lab;
 const message = useMessage();
+const modo = ref<'guiado' | 'libre'>('guiado');
 
 const estado = ref<EstadoLaboratorio | null>(null);
 const cargando = ref(true);
@@ -100,6 +118,9 @@ function reiniciar(): Promise<void> {
     resultado.value = null;
     grafo.value = '';
     pasoHecho.value = -1;
+    vistoPaso.value = 0;
+    salidasPaso.value = {};
+    grafosPaso.value = {};
     cargarTexto();
     message.success(t.reiniciado);
   });
@@ -249,9 +270,27 @@ const pasoHecho = ref(-1);
 const eleccion = ref<Eleccion | null>(null);
 const fallo = ref(false);
 const siguiente = computed(() => pasoHecho.value + 1);
+/** Paso que se está viendo (el siguiente por hacer o uno ya hecho que se repasa). */
+const vistoPaso = ref(0);
+/** Lo que respondió git en cada paso hecho y el historial que dejó (para repasarlo). */
+const salidasPaso = ref<Record<number, ResultadoOrdenLaboratorio[]>>({});
+const grafosPaso = ref<Record<number, string>>({});
 const textoConflicto = computed(
   () => archivos.value.find((a) => a.id === 'colores.txt')?.contenido ?? '',
 );
+const terminado = computed(() => siguiente.value >= PASOS_CONFLICTO);
+const pasoActual = computed(() => t.conflicto.pasos[vistoPaso.value]!);
+const accionesVistas = computed(() =>
+  vistaDelPaso(
+    vistoPaso.value,
+    vistoPaso.value === PASO_ELEGIR ? (eleccion.value ?? undefined) : undefined,
+  ),
+);
+const porcentaje = computed(() =>
+  Math.round((Math.min(siguiente.value, PASOS_CONFLICTO) / PASOS_CONFLICTO) * 100),
+);
+/** El contenido que se escribe, en una sola línea («color: verde / color: rojo»). */
+const enLinea = (texto: string): string => texto.split('\n').join(' / ');
 
 function correrPaso(): Promise<void> {
   const paso = siguiente.value;
@@ -261,10 +300,18 @@ function correrPaso(): Promise<void> {
     mostrar(r.ultimo);
     await refrescar();
     fallo.value = r.fallo;
+    salidasPaso.value = { ...salidasPaso.value, [paso]: r.todos };
+    grafosPaso.value = { ...grafosPaso.value, [paso]: grafo.value };
     if (!r.fallo) pasoHecho.value = paso;
     if (paso === 0) archivo.value = 'colores.txt';
     cargarTexto();
   });
+}
+
+/** Ir a un paso ya hecho (para repasarlo) o al siguiente por hacer; nunca más allá. */
+function irAPaso(i: number): void {
+  if (i < 0 || i > Math.min(siguiente.value, PASOS_CONFLICTO - 1)) return;
+  vistoPaso.value = i;
 }
 
 function reempezar(): Promise<void> {
@@ -306,7 +353,181 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
         <span v-if="estado.version" class="herr-tenue">{{ t.version(estado.version) }}</span>
       </div>
 
-      <div class="cuadricula">
+      <NRadioGroup v-model:value="modo" size="small" :aria-label="t.modos" data-testid="lab-modo">
+        <NRadioButton value="guiado">{{ t.modoGuiado }}</NRadioButton>
+        <NRadioButton value="libre">{{ t.modoLibre }}</NRadioButton>
+      </NRadioGroup>
+
+      <section v-if="modo === 'guiado'" class="conflicto" data-testid="lab-conflicto">
+        <header class="guia-cab">
+          <div>
+            <h4>{{ t.conflicto.titulo }}</h4>
+            <p class="herr-tenue">{{ t.conflicto.intro }}</p>
+          </div>
+          <NButton
+            v-if="pasoHecho >= 0"
+            size="small"
+            secondary
+            :disabled="ocupado"
+            @click="reempezar"
+          >
+            {{ t.conflicto.reempezar }}
+          </NButton>
+        </header>
+
+        <div class="progreso" data-testid="lab-progreso">
+          <strong>{{ t.conflicto.paso(vistoPaso + 1, PASOS_CONFLICTO) }}</strong>
+          <NProgress
+            type="line"
+            :percentage="porcentaje"
+            :show-indicator="false"
+            :height="8"
+            :aria-label="
+              t.conflicto.progreso(Math.min(siguiente, PASOS_CONFLICTO), PASOS_CONFLICTO)
+            "
+          />
+          <ol class="puntos">
+            <li v-for="(p, i) in t.conflicto.pasos" :key="i">
+              <button
+                type="button"
+                class="punto-paso"
+                :class="{ hecho: i <= pasoHecho, visto: i === vistoPaso }"
+                :disabled="i > siguiente || ocupado"
+                :aria-current="i === vistoPaso ? 'step' : undefined"
+                :aria-label="`${t.conflicto.paso(i + 1, PASOS_CONFLICTO)} · ${p.titulo}`"
+                :title="p.titulo"
+                @click="irAPaso(i)"
+              >
+                {{ i + 1 }}
+              </button>
+            </li>
+          </ol>
+        </div>
+
+        <article class="paso" :data-paso="vistoPaso">
+          <div class="paso-cab">
+            <h5>{{ pasoActual.titulo }}</h5>
+            <span v-if="vistoPaso <= pasoHecho" class="ok">✓ {{ t.conflicto.hecho }}</span>
+          </div>
+          <div class="explica">
+            <div>
+              <span class="herr-etiqueta">{{ t.conflicto.queHace }}</span>
+              <p>{{ pasoActual.texto }}</p>
+            </div>
+            <div>
+              <span class="herr-etiqueta">{{ t.conflicto.porQueTitulo }}</span>
+              <p>{{ t.conflicto.porQue[vistoPaso] }}</p>
+            </div>
+          </div>
+
+          <template v-if="vistoPaso === siguiente && vistoPaso === PASO_ELEGIR">
+            <pre v-if="textoConflicto" class="marcas">{{ textoConflicto }}</pre>
+            <div class="botones">
+              <NButton
+                v-for="e in ELECCIONES"
+                :key="e"
+                size="small"
+                :type="eleccion === e ? 'primary' : 'default'"
+                :secondary="eleccion === e"
+                :aria-pressed="eleccion === e"
+                :data-testid="`lab-elegir-${e}`"
+                @click="eleccion = e"
+              >
+                {{ t.conflicto.elegir[e] }}
+              </NButton>
+            </div>
+          </template>
+
+          <span class="herr-etiqueta">{{ t.conflicto.ordenes }}</span>
+          <ul class="ordenes-paso" data-testid="lab-ordenes-paso">
+            <li v-for="(a, i) in accionesVistas" :key="i">
+              <code v-if="a.tipo === 'orden'">$ {{ a.texto }}</code>
+              <span v-else-if="a.tipo === 'escribir'" class="herr-tenue">{{
+                t.conflicto.escribe(a.archivo, enLinea(a.contenido))
+              }}</span>
+              <span v-else class="herr-tenue">{{ t.conflicto.reinicia }}</span>
+            </li>
+            <li v-if="!accionesVistas.length" class="herr-tenue">{{ t.conflicto.eligeAntes }}</li>
+          </ul>
+
+          <div v-if="vistoPaso === siguiente && !terminado" class="herr-fila">
+            <NButton
+              type="primary"
+              :loading="ocupado"
+              :disabled="ocupado || (vistoPaso === PASO_ELEGIR && !eleccion)"
+              :data-testid="`lab-paso-${vistoPaso}`"
+              @click="correrPaso"
+            >
+              {{ t.conflicto.ejecutar }}
+            </NButton>
+          </div>
+
+          <div class="resultado-paso" aria-live="polite">
+            <div class="grupo">
+              <strong>{{ t.conflicto.resultado }}</strong>
+              <div class="bloque" data-testid="lab-salida-paso">
+                <pre
+                  v-if="salidasPaso[vistoPaso]?.length"
+                ><template v-for="(r, i) in salidasPaso[vistoPaso]" :key="i"><span class="cmd">$ {{ r.orden }}</span>
+{{ r.salida }}<span v-if="r.codigo !== 0" class="cod"> ({{ t.codigo(r.codigo) }})</span>
+</template></pre>
+                <pre v-else class="vacio">{{ t.conflicto.sinResultado }}</pre>
+              </div>
+              <p v-if="vistoPaso === PASO_MERGE && vistoPaso <= pasoHecho" class="herr-tenue">
+                {{ t.conflicto.esperado }}
+              </p>
+              <NAlert v-if="fallo && vistoPaso === siguiente" type="error" :show-icon="false">
+                {{ t.conflicto.fallo }}
+              </NAlert>
+            </div>
+            <div class="grupo">
+              <strong>{{ t.historial }}</strong>
+              <div class="bloque" data-testid="lab-historial-paso">
+                <pre v-if="grafosPaso[vistoPaso] ?? grafo">{{
+                  grafosPaso[vistoPaso] ?? grafo
+                }}</pre>
+                <pre v-else class="vacio">{{ t.historialVacio }}</pre>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <NAlert
+          v-if="terminado && vistoPaso === PASOS_CONFLICTO - 1"
+          type="success"
+          :show-icon="false"
+          data-testid="lab-final"
+          >{{ t.conflicto.final }}</NAlert
+        >
+
+        <nav class="navegacion">
+          <NButton
+            secondary
+            :disabled="vistoPaso === 0 || ocupado"
+            data-testid="lab-anterior"
+            @click="irAPaso(vistoPaso - 1)"
+          >
+            <template #icon
+              ><NIcon><ArrowBack /></NIcon
+            ></template>
+            {{ t.conflicto.anterior }}
+          </NButton>
+          <NButton
+            :type="vistoPaso <= pasoHecho ? 'primary' : 'default'"
+            :disabled="vistoPaso >= Math.min(siguiente, PASOS_CONFLICTO - 1) || ocupado"
+            icon-placement="right"
+            data-testid="lab-siguiente"
+            @click="irAPaso(vistoPaso + 1)"
+          >
+            <template #icon
+              ><NIcon><ArrowForward /></NIcon
+            ></template>
+            {{ t.conflicto.siguiente }}
+          </NButton>
+        </nav>
+      </section>
+
+      <div v-else class="cuadricula">
         <section class="columna" :aria-label="t.ordenes">
           <div class="campos">
             <label
@@ -374,7 +595,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
           </div>
         </section>
 
-        <section class="columna">
+        <section class="columna fija">
           <div class="grupo">
             <strong>{{ t.salida }}</strong>
             <div class="bloque" data-testid="lab-salida">
@@ -396,67 +617,6 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
           </div>
         </section>
       </div>
-
-      <section class="conflicto" data-testid="lab-conflicto">
-        <h4>{{ t.conflicto.titulo }}</h4>
-        <p class="herr-tenue">{{ t.conflicto.intro }}</p>
-        <ol class="pasos">
-          <li
-            v-for="(p, i) in t.conflicto.pasos"
-            :key="i"
-            :class="{ hecho: i <= pasoHecho, actual: i === siguiente }"
-            :aria-current="i === siguiente ? 'step' : undefined"
-          >
-            <div class="paso-cab">
-              <strong>{{ t.conflicto.paso(i + 1, PASOS_CONFLICTO) }} · {{ p.titulo }}</strong>
-              <span v-if="i <= pasoHecho" class="ok">{{ t.conflicto.hecho }}</span>
-            </div>
-            <p>{{ p.texto }}</p>
-            <template v-if="i === siguiente && i === PASO_ELEGIR">
-              <pre v-if="textoConflicto" class="marcas">{{ textoConflicto }}</pre>
-              <div class="botones">
-                <NButton
-                  v-for="e in ELECCIONES"
-                  :key="e"
-                  size="small"
-                  :type="eleccion === e ? 'primary' : 'default'"
-                  :secondary="eleccion === e"
-                  :aria-pressed="eleccion === e"
-                  :data-testid="`lab-elegir-${e}`"
-                  @click="eleccion = e"
-                >
-                  {{ t.conflicto.elegir[e] }}
-                </NButton>
-              </div>
-            </template>
-            <NButton
-              v-if="i === siguiente"
-              size="small"
-              type="primary"
-              :disabled="ocupado || (i === PASO_ELEGIR && !eleccion)"
-              :data-testid="`lab-paso-${i}`"
-              @click="correrPaso"
-            >
-              {{ t.conflicto.ejecutar }}
-            </NButton>
-            <p v-if="i === PASO_MERGE && i <= pasoHecho" class="herr-tenue">
-              {{ t.conflicto.esperado }}
-            </p>
-          </li>
-        </ol>
-        <NAlert v-if="siguiente >= PASOS_CONFLICTO" type="success" :show-icon="false">{{
-          t.conflicto.final
-        }}</NAlert>
-        <NButton
-          v-if="pasoHecho >= 0"
-          size="small"
-          quaternary
-          :disabled="ocupado"
-          @click="reempezar"
-        >
-          {{ t.conflicto.reempezar }}
-        </NButton>
-      </section>
     </template>
   </div>
 </template>
@@ -546,34 +706,119 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 .cmd {
   font-weight: 700;
 }
+.fija {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-self: start;
+}
 .conflicto {
   border: 1px solid rgba(128, 128, 128, 0.25);
   border-radius: 10px;
-  padding: 12px 14px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
-.conflicto h4 {
+.guia-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.guia-cab h4,
+.guia-cab p {
   margin: 0;
 }
-.pasos {
+.progreso {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.puntos {
+  display: flex;
+  gap: 6px;
   margin: 0;
-  padding-left: 22px;
+  padding: 0;
+  list-style: none;
+}
+.punto-paso {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(128, 128, 128, 0.45);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.punto-paso.hecho {
+  border-color: var(--n-success-color, #18a058);
+  background: rgba(24, 160, 88, 0.15);
+}
+.punto-paso.visto {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+.punto-paso:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.paso {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(128, 128, 128, 0.06);
 }
-.pasos li {
-  opacity: 0.7;
+.paso h5 {
+  margin: 0;
+  font-size: var(--wc-texto-md);
 }
-.pasos li.actual,
-.pasos li.hecho {
-  opacity: 1;
+.explica {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
 }
-.pasos p {
-  margin: 2px 0 6px;
+.explica p {
+  margin: 2px 0 0;
   font-size: 13px;
+}
+.ordenes-paso {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ordenes-paso code {
+  font-family: var(--fuente-mono);
+  font-size: 12.5px;
+}
+.resultado-paso {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  .explica,
+  .resultado-paso,
+  .progreso {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cod {
+  opacity: 0.8;
+}
+.navegacion {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
 }
 .paso-cab {
   display: flex;
