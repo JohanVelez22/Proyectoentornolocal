@@ -153,29 +153,12 @@ WolfCore Dev **no integra ninguna VPN ni Tor**: es una guía para que la haga us
 - WolfCore Dev **no incluye claves, activadores KMS ni herramientas de terceros, y nunca pide ni guarda claves de producto.** No ejecuta nada más.
 - Pasar a Pro es lo que habilita Windows Sandbox (siguiente apartado). WSL funciona también en Home.
 
-### Windows Sandbox (diseño y guía, aún sin función en la app)
+### Windows Sandbox (en la tarjeta de cada proyecto)
 
-WolfCore Dev **todavía no abre Windows Sandbox**: esta sección solo documenta cómo sería y qué necesita.
+Windows Sandbox ya se abre desde WolfCore Dev, pero no está en Herramientas: está en la **tarjeta de cada proyecto**, botón **Abrir en Windows Sandbox**. Todo el detalle (qué carpeta se ve dentro, red apagada por omisión, enlaces a carpetas de fuera y carpetas que nunca se abren) está en [04 · Proyectos y sitios](04-proyectos-y-sitios.md), apartado «7. Windows Sandbox del proyecto».
 
-- **Requisitos:** Windows 10/11 **Pro, Enterprise o Education** (no Home), virtualización activada en el BIOS o UEFI y la característica «Windows Sandbox» **activada con permisos de administrador y un reinicio**. WolfCore Dev no la activaría por usted.
-- **Cómo funcionaría:** un archivo de configuración `.wsb` (XML) que describe el entorno desechable. Ejemplo de lo que se generaría para probar un instalador sin tocar el equipo:
-
-  ```xml
-  <Configuration>
-    <VGpu>Disable</VGpu>
-    <Networking>Disable</Networking>
-    <MappedFolders>
-      <MappedFolder>
-        <HostFolder>C:\Users\usted\Descargas\prueba</HostFolder>
-        <SandboxFolder>C:\Users\WDAGUtilityAccount\Desktop\prueba</SandboxFolder>
-        <ReadOnly>true</ReadOnly>
-      </MappedFolder>
-    </MappedFolders>
-  </Configuration>
-  ```
-
-- **Valores por omisión pensados:** carpeta compartida **de solo lectura** (`<ReadOnly>true</ReadOnly>`), sin red, sin GPU virtual, sin portapapeles compartido ni impresoras; la lectura y escritura sobre una carpeta de su equipo solo se ofrecería como opción explícita y confirmada. Al cerrar la ventana de Sandbox todo lo que hubo dentro se descarta.
-- **Qué no haría:** no generaría ni abriría nada hasta que usted lo pida, no escribiría reglas de cortafuegos ni cambiaría la configuración de Windows. Hoy puede hacer esto a mano: cree un archivo con extensión `.wsb` con el contenido de arriba (ajustando las rutas) y ábralo con doble clic.
+- **Requisitos:** Windows 10/11 **Pro, Enterprise o Education** (no Home), virtualización activada en el BIOS o UEFI y la característica «Windows Sandbox» **activada con permisos de administrador y un reinicio**. WolfCore Dev no la activa por usted; en Windows Home la tarjeta explica que no está disponible.
+- **Qué hace:** genera un archivo `.wsb` con la carpeta del proyecto en **solo lectura**, sin red (salvo que usted la permita), sin GPU virtual, sin portapapeles compartido ni impresoras, y lo abre tras mostrarle el archivo exacto. Al cerrar la ventana de Sandbox todo lo que hubo dentro se descarta.
 
 ## Ejemplo
 
