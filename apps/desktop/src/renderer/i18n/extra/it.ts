@@ -2451,6 +2451,15 @@ export const itExtra: TextosParciales = {
         numeroDisco: 'Disco {n}',
         unidades: 'Unità: {u}',
         sinUnidades: 'Senza lettera di unità',
+        formato: {
+          particion: 'Tabella delle partizioni',
+          sistemaArchivos: 'File system',
+          ayuda: {
+            gpt: 'GPT è il formato moderno: supporta dischi oltre 2 TB e molte partizioni, ed è quello dei computer con avvio UEFI.',
+            mbr: 'MBR è il formato più vecchio: sfrutta solo fino a 2 TB e 4 partizioni primarie; lo usano i computer con avvio BIOS classico.',
+            raw: 'RAW: il disco non è inizializzato (non ha ancora una tabella delle partizioni).',
+          },
+        },
         datosWolf: 'Dati di WolfCore Dev',
         proyectos: 'Progetti',
         tipoDesconocido: 'Tipo non indicato',

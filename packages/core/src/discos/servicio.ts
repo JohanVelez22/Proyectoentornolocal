@@ -10,15 +10,27 @@ import {
   leerEstadoGuardado,
   type EstadoSaludGuardado,
 } from './alertas';
-import type { DiscoLeido, DiscoSalud, EventoDisco, LecturaDiscos, ResultadoSalud } from './tipos';
+import type {
+  DiscoLeido,
+  DiscoSalud,
+  EventoDisco,
+  FormatoUnidad,
+  LecturaDiscos,
+  ResultadoSalud,
+} from './tipos';
 import { evaluarDisco, tieneContadores } from './veredicto';
 
 /** Primera revisión tras arrancar (diferida: nunca frena el inicio) y cada cuánto se repite. */
 export const RETRASO_PRIMERA_REVISION_MS = 90_000;
 export const INTERVALO_REVISION_MS = 30 * 60 * 1000;
+/** Cuánto vale la lectura del formato de las unidades antes de repetirla. */
+export const MS_CACHE_FORMATO = 2 * 60 * 1000;
 
 export interface DepsSaludDiscos {
-  plataforma: Pick<PlataformaCompleta, 'saludDiscos' | 'saludDiscosAdmin' | 'eventosDisco'>;
+  plataforma: Pick<
+    PlataformaCompleta,
+    'saludDiscos' | 'saludDiscosAdmin' | 'eventosDisco' | 'formatoUnidades'
+  >;
   /** `run/salud-discos.json`. */
   archivoEstado: string;
   /** Carpeta de datos de WolfCore Dev (su unidad se destaca). */
@@ -228,6 +240,31 @@ export class SaludDiscos {
     const { resultado } = await this.armar(r.lectura, true);
     await this.alertar(resultado.discos, true);
     return resultado;
+  }
+
+  private formatoCache: { en: number; lista: FormatoUnidad[] } | null = null;
+  private formatoEnCurso: Promise<FormatoUnidad[]> | null = null;
+
+  /**
+   * Formato de las unidades (GPT/MBR, NTFS, ReFS…): solo consulta, sin administrador. Nunca lanza:
+   * si no se puede leer, `[]` y la interfaz no lo muestra. Se guarda `MS_CACHE_FORMATO` (cambia
+   * muy rara vez) y una lectura en curso se comparte.
+   */
+  async formatoUnidades(): Promise<FormatoUnidad[]> {
+    const c = this.formatoCache;
+    if (c && this.ahora - c.en < MS_CACHE_FORMATO) return c.lista.map((f) => ({ ...f }));
+    this.formatoEnCurso ??= this.d.plataforma
+      .formatoUnidades()
+      .catch((): FormatoUnidad[] => [])
+      .then((lista) => {
+        // Una lectura vacía (fallida) no se guarda: la próxima vez se reintenta.
+        if (lista.length > 0) this.formatoCache = { en: this.ahora, lista };
+        return lista;
+      })
+      .finally(() => {
+        this.formatoEnCurso = null;
+      });
+    return (await this.formatoEnCurso).map((f) => ({ ...f }));
   }
 
   /** Eventos del disco de los últimos 30 días (solo lectura). */

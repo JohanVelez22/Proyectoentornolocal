@@ -2445,6 +2445,15 @@ export const plExtra: TextosParciales = {
         numeroDisco: 'Dysk {n}',
         unidades: 'Dyski logiczne: {u}',
         sinUnidades: 'Bez litery dysku',
+        formato: {
+          particion: 'Tablica partycji',
+          sistemaArchivos: 'System plików',
+          ayuda: {
+            gpt: 'GPT to nowoczesny format: obsługuje dyski większe niż 2 TB i wiele partycji; używają go komputery uruchamiane przez UEFI.',
+            mbr: 'MBR to starszy format: wykorzystuje tylko do 2 TB i 4 partycje podstawowe; używają go komputery z klasycznym rozruchem BIOS.',
+            raw: 'RAW: dysk nie jest zainicjowany (nie ma jeszcze tablicy partycji).',
+          },
+        },
         datosWolf: 'Dane WolfCore Dev',
         proyectos: 'Projekty',
         tipoDesconocido: 'Typ nieznany',

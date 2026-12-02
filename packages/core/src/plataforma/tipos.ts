@@ -14,7 +14,12 @@ import type { ResultadoPasosElevados } from './pasosElevadosWin';
 import type { EntornoVirtualizado } from './virtualizacionWin';
 import type { LanzadorOculto } from './lanzarOculto';
 import type { InfoEquipo } from '../equipo/tipos';
-import type { EventoDisco, LecturaDiscos, ResultadoLecturaAdmin } from '../discos/tipos';
+import type {
+  EventoDisco,
+  FormatoUnidad,
+  LecturaDiscos,
+  ResultadoLecturaAdmin,
+} from '../discos/tipos';
 import type {
   AdaptadorRed,
   CarpetaCompartida,
@@ -491,6 +496,11 @@ export interface CapacidadesPlataforma {
   saludDiscosAdmin(): Promise<ResultadoLecturaAdmin>;
   /** Eventos del disco de los últimos 30 días (registro System, solo lectura); `null` si falla. */
   eventosDisco(): Promise<EventoDisco[] | null>;
+  /**
+   * Formato de las unidades con letra: estilo de partición del disco (GPT/MBR/RAW) y sistema de
+   * archivos y etiqueta del volumen. Solo consulta y sin administrador; si no se puede leer, `[]`.
+   */
+  formatoUnidades(): Promise<FormatoUnidad[]>;
   /**
    * Atributos de solo lectura y oculto de un archivo o carpeta (D55, «Info de archivo»). Solo
    * consulta; `null` si no se pudieron leer.

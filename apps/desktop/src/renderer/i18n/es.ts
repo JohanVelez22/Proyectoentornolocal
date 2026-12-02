@@ -6189,6 +6189,15 @@ export const es = {
         tipoDesconocido: 'Tipo no indicado',
         veredictos: {
           bien: 'Bien',
+        formato: {
+          particion: 'Tabla de particiones',
+          sistemaArchivos: 'Sistema de archivos',
+          ayuda: {
+            gpt: 'GPT es el formato moderno: admite discos de más de 2 TB y muchas particiones, y es el que usan los equipos con arranque UEFI.',
+            mbr: 'MBR es el formato antiguo: solo aprovecha hasta 2 TB y 4 particiones principales; lo usan los equipos con arranque BIOS clásico.',
+            raw: 'RAW: el disco no está inicializado (aún no tiene tabla de particiones).',
+          },
+        },
           atencion: 'Atención',
           critico: 'Crítico',
           no_disponible: 'No disponible',

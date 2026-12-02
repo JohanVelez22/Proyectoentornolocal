@@ -43,6 +43,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'saludDiscos'
   | 'saludDiscosAdmin'
   | 'eventosDisco'
+  | 'formatoUnidades'
   | 'aPapelera'
   | 'registrarPapelera'
   | 'carpetasCompartidas'
@@ -138,6 +139,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
     detalle: 'La salud de los discos no está disponible en este sistema',
   }),
   eventosDisco: async () => null,
+  formatoUnidades: async () => [],
   aPapelera: async () => false,
   registrarPapelera: () => undefined,
   // «Mi red» (D53): fuera de Windows aún no hay lectura de la red ni se cambia nada.

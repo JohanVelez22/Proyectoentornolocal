@@ -2155,6 +2155,15 @@ export const zhExtra: TextosParciales = {
         numeroDisco: '磁盘 {n}',
         unidades: '驱动器：{u}',
         sinUnidades: '无驱动器号',
+        formato: {
+          particion: '分区表',
+          sistemaArchivos: '文件系统',
+          ayuda: {
+            gpt: 'GPT 是新式格式：支持大于 2 TB 的磁盘和更多分区，UEFI 启动的电脑使用它。',
+            mbr: 'MBR 是旧式格式：最多只能使用 2 TB 和 4 个主分区，传统 BIOS 启动的电脑使用它。',
+            raw: 'RAW：磁盘尚未初始化（还没有分区表）。',
+          },
+        },
         datosWolf: 'WolfCore Dev 数据',
         proyectos: '项目',
         tipoDesconocido: '未注明类型',

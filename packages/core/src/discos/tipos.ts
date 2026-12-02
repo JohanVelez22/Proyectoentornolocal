@@ -166,3 +166,22 @@ export type MotivoLecturaAdmin = 'cancelado' | 'tiempo' | 'error' | 'denegado';
 export type ResultadoLecturaAdmin =
   | { ok: true; lectura: LecturaDiscos }
   | { ok: false; motivo: MotivoLecturaAdmin; detalle?: string };
+
+/** Estilo de partición de un disco físico: GPT (moderno), MBR (antiguo) o RAW (sin inicializar). */
+export type EstiloParticion = 'gpt' | 'mbr' | 'raw';
+
+/**
+ * Formato de una unidad con letra: el estilo de partición de su disco físico y el sistema de
+ * archivos y la etiqueta del volumen. Solo consulta; lo que no se pudo leer va como `null`.
+ */
+export interface FormatoUnidad {
+  /** `C:`. */
+  unidad: string;
+  /** Número de disco de Windows del que forma parte (null si no se supo). */
+  disco: number | null;
+  estiloParticion: EstiloParticion | null;
+  /** `NTFS`, `ReFS`, `exFAT`, `FAT32`… tal como lo da Windows (acotado); null si no se supo. */
+  sistemaArchivos: string | null;
+  /** Etiqueta del volumen (acotada); null si no tiene. */
+  etiqueta: string | null;
+}

@@ -138,6 +138,7 @@ import {
 import { ErrorWolf } from '../errores';
 import { conControl, validarIpPrivada, validarNombreRecurso } from '../miRed/validacion';
 import { interpretarUnidades, SCRIPT_UNIDADES } from './unidadesWin';
+import { interpretarFormatoUnidades, SCRIPT_FORMATO_UNIDADES } from './formatoDiscosWin';
 import {
   interpretarEquipo,
   interpretarNvidiaSmi,
@@ -148,7 +149,12 @@ import {
 } from './equipoWin';
 import { equipoDesconocido, type InfoEquipo } from '../equipo/tipos';
 import { interpretarEventosDisco } from '../discos/eventos';
-import type { EventoDisco, LecturaDiscos, ResultadoLecturaAdmin } from '../discos/tipos';
+import type {
+  EventoDisco,
+  FormatoUnidad,
+  LecturaDiscos,
+  ResultadoLecturaAdmin,
+} from '../discos/tipos';
 import {
   cuerpoSaludDiscosAdmin,
   DETALLE_SALUD_INSEGURA,
@@ -1621,6 +1627,20 @@ export class PlataformaWindows implements PlataformaCompleta {
       return r.codigo === 0 ? interpretarSaludDiscos(r.stdout) : null;
     } catch {
       return null;
+    }
+  }
+
+  /** Formato de las unidades (GPT/MBR, NTFS…): solo consulta, sin administrador; `[]` si falla. */
+  async formatoUnidades(): Promise<FormatoUnidad[]> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(SCRIPT_FORMATO_UNIDADES),
+        { timeoutMs: 20_000 },
+      );
+      return r.codigo === 0 ? interpretarFormatoUnidades(r.stdout) : [];
+    } catch {
+      return [];
     }
   }
 

@@ -694,6 +694,7 @@ const api: ApiEntorno = {
     saludDiscos: () => invocar('herramientas.saludDiscos'),
     saludDiscosAdmin: () => invocar('herramientas.saludDiscosAdmin'),
     eventosDisco: () => invocar('herramientas.eventosDisco'),
+    formatoUnidades: () => invocar('herramientas.formatoUnidades'),
     leerImagen: (ruta) => invocar('herramientas.leerImagen', ruta),
     guardarImagen: (destino, datos) => invocar('herramientas.guardarImagen', destino, datos),
     tamanoRedimensionado: (origen, modo) =>

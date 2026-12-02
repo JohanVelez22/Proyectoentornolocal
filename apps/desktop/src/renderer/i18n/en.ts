@@ -6137,6 +6137,15 @@ export const en: Textos = {
         tipoDesconocido: 'Type not reported',
         veredictos: {
           bien: 'Good',
+        formato: {
+          particion: 'Partition table',
+          sistemaArchivos: 'File system',
+          ayuda: {
+            gpt: 'GPT is the modern format: it supports disks over 2 TB and many partitions, and it is what UEFI-boot computers use.',
+            mbr: 'MBR is the older format: it only uses up to 2 TB and 4 primary partitions; computers with classic BIOS boot use it.',
+            raw: 'RAW: the disk is not initialized (it has no partition table yet).',
+          },
+        },
           atencion: 'Attention',
           critico: 'Critical',
           no_disponible: 'Not available',

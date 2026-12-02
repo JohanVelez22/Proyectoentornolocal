@@ -18,12 +18,14 @@ import {
   type DiscoSalud,
   type EstadoPrediccion,
   type EventoDisco,
+  type FormatoUnidad,
   type MotivoVeredicto,
   type Veredicto,
 } from '@pel/core';
 import type { Textos } from '../i18n';
 import { formatearTamano } from './bd';
 import { rellenar } from './equipo';
+import { unidadesConFormato } from './formatoDisco';
 
 export type TextosDiscos = Textos['herramientas']['entorno']['discos'];
 export type TextosEventosDisco = Textos['herramientas']['entorno']['eventosDisco'];
@@ -61,8 +63,14 @@ export function etiquetasDisco(d: DiscoSalud, t: TextosDiscos): string[] {
 export const nombreDisco = (d: DiscoSalud, t: TextosDiscos): string =>
   d.modelo ?? rellenar(t.numeroDisco, { n: d.numero });
 
-export const textoUnidades = (d: DiscoSalud, t: TextosDiscos): string =>
-  d.unidades.length > 0 ? rellenar(t.unidades, { u: d.unidades.join(' ') }) : t.sinUnidades;
+export const textoUnidades = (
+  d: DiscoSalud,
+  t: TextosDiscos,
+  formatos: readonly FormatoUnidad[] = [],
+): string =>
+  d.unidades.length > 0
+    ? rellenar(t.unidades, { u: unidadesConFormato(formatos, d.unidades) })
+    : t.sinUnidades;
 
 /** El desgaste de un NVMe puede pasar de 100: de ahí en adelante se muestra «≥ 100 %». */
 export const textoDesgaste = (n: number): string => (n >= 100 ? '≥ 100 %' : `${n} %`);

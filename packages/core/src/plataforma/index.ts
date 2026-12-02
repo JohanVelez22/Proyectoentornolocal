@@ -163,6 +163,7 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'saludDiscos',
   'saludDiscosAdmin',
   'eventosDisco',
+  'formatoUnidades',
   'atributosArchivo',
   'aPapelera',
   'registrarPapelera',

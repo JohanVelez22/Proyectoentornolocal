@@ -4,13 +4,20 @@ import { NAlert, NButton, NIcon, NTab, NTabs } from 'naive-ui';
 import AvisoPlegable from '../AvisoPlegable.vue';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import type { AnalisisDisco, NodoUsoUi, ProgresoUsoDisco, UnidadDisco } from '../../../shared/api';
+import type {
+  AnalisisDisco,
+  FormatoUnidad,
+  NodoUsoUi,
+  ProgresoUsoDisco,
+  UnidadDisco,
+} from '../../../shared/api';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { solicitudes } from '../../composables/solicitudes';
 import { textos } from '../../i18n';
 import { formatearNumero } from '../../i18n';
 import { formatoBytes, formatoPorcentaje } from '../../utilidades/metricas';
+import { formatoDeUnidad, NOMBRE_ESTILO } from '../../utilidades/formatoDisco';
 import { categoriaDeArchivo } from '../../utilidades/tipoArchivo';
 import EstadoVacio from '../EstadoVacio.vue';
 import IconoArchivo from '../IconoArchivo.vue';
@@ -27,6 +34,23 @@ const { ejecutar } = useAccion();
 const router = useRouter();
 
 const unidades = ref<UnidadDisco[] | null>(null);
+const tf = textos.herramientas.entorno.discos.formato;
+/** Formato de cada unidad (NTFS, GPT…); vacío si no se pudo leer, y entonces no se muestra. */
+const formatos = ref<FormatoUnidad[]>([]);
+
+/** `NTFS · GPT` y su explicación para el botón de la unidad; null si no se sabe nada. */
+function formatoBoton(u: UnidadDisco): { texto: string; titulo: string } | null {
+  const f = formatoDeUnidad(formatos.value, u.ruta);
+  if (!f || (f.sistemaArchivos === null && f.estiloParticion === null)) return null;
+  const estilo = f.estiloParticion ? NOMBRE_ESTILO[f.estiloParticion] : null;
+  const partes = [f.sistemaArchivos, estilo].filter((x): x is string => x !== null);
+  const titulo = [
+    f.sistemaArchivos ? `${tf.sistemaArchivos}: ${f.sistemaArchivos}` : null,
+    f.estiloParticion ? `${tf.particion}: ${estilo}. ${tf.ayuda[f.estiloParticion]}` : null,
+  ].filter((x): x is string => x !== null);
+  return { texto: partes.join(' · '), titulo: titulo.join('\n') };
+}
+
 const analizando = ref(false);
 const cancelada = ref(false);
 const progreso = ref<ProgresoUsoDisco | null>(null);
@@ -43,6 +67,10 @@ onMounted(() => {
     .discoUso.unidades()
     .then((l) => (unidades.value = l))
     .catch(() => (unidades.value = []));
+  void api()
+    .herramientas.formatoUnidades()
+    .then((l) => (formatos.value = l))
+    .catch(() => undefined);
   // «Abrir en Uso del disco» desde Info de archivo (D55): la carpeta ya está registrada.
   const pedida = solicitudes.carpetaDisco;
   if (pedida) {
@@ -183,6 +211,13 @@ function irAVersiones(): void {
           <span v-if="u.libre !== null && u.total !== null" class="unidad-espacio">{{
             t.espacioUnidad(formatoBytes(u.libre), formatoBytes(u.total))
           }}</span>
+          <span
+            v-if="formatoBoton(u)"
+            class="unidad-espacio"
+            :title="formatoBoton(u)!.titulo"
+            data-testid="unidad-formato"
+            >{{ formatoBoton(u)!.texto }}</span
+          >
         </span>
       </NButton>
       <NButton

@@ -2737,6 +2737,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'herramientas.saludDiscos': (n) => n.saludDiscos.leer(),
   'herramientas.saludDiscosAdmin': (n) => n.saludDiscos.leer({ admin: true }),
   'herramientas.eventosDisco': (n) => n.saludDiscos.eventos(),
+  // Formato de las unidades (GPT/MBR, NTFS…): solo consulta, sin argumentos; nunca lanza.
+  'herramientas.formatoUnidades': (n) => n.saludDiscos.formatoUnidades(),
   // Imágenes, ZIP y PDF (D33): toda ruta sale de un diálogo (lectura = abrir; escritura = guardar)
   // y el núcleo nunca pisa un archivo existente. Los bytes de la imagen tienen tope.
   'herramientas.leerImagen': (n, s, ruta) => n.leerImagen(s.elegidas.exigir(ruta, 'archivo')),

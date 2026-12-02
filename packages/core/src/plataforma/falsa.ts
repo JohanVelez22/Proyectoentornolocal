@@ -1,4 +1,9 @@
-import type { EventoDisco, LecturaDiscos, ResultadoLecturaAdmin } from '../discos/tipos';
+import type {
+  EventoDisco,
+  FormatoUnidad,
+  LecturaDiscos,
+  ResultadoLecturaAdmin,
+} from '../discos/tipos';
 import { equipoDesconocido, type InfoEquipo } from '../equipo/tipos';
 import { ErrorWolf } from '../errores';
 import {
@@ -798,6 +803,13 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return this.discos
       ? { ok: true, lectura: structuredClone(this.discos) }
       : { ok: false, motivo: 'error' };
+  }
+
+  /** Lo que devuelve `formatoUnidades`. */
+  formatos: FormatoUnidad[] = [];
+
+  async formatoUnidades(): Promise<FormatoUnidad[]> {
+    return this.formatos.map((f) => ({ ...f }));
   }
 
   async eventosDisco(): Promise<EventoDisco[] | null> {

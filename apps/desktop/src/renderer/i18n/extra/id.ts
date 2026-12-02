@@ -2388,6 +2388,15 @@ export const idExtra: TextosParciales = {
         numeroDisco: 'Disk {n}',
         unidades: 'Drive: {u}',
         sinUnidades: 'Tanpa huruf drive',
+        formato: {
+          particion: 'Tabel partisi',
+          sistemaArchivos: 'Sistem berkas',
+          ayuda: {
+            gpt: 'GPT adalah format modern: mendukung disk lebih dari 2 TB dan banyak partisi, dan dipakai komputer dengan boot UEFI.',
+            mbr: 'MBR adalah format lama: hanya memakai hingga 2 TB dan 4 partisi primer; dipakai komputer dengan boot BIOS klasik.',
+            raw: 'RAW: disk belum diinisialisasi (belum punya tabel partisi).',
+          },
+        },
         datosWolf: 'Data WolfCore Dev',
         proyectos: 'Proyek',
         tipoDesconocido: 'Jenis tidak dilaporkan',

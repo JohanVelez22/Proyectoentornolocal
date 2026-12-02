@@ -2476,6 +2476,15 @@ export const nlExtra: TextosParciales = {
         numeroDisco: 'Schijf {n}',
         unidades: 'Stations: {u}',
         sinUnidades: 'Zonder stationsletter',
+        formato: {
+          particion: 'Partitietabel',
+          sistemaArchivos: 'Bestandssysteem',
+          ayuda: {
+            gpt: 'GPT is het moderne formaat: het ondersteunt schijven groter dan 2 TB en veel partities, en wordt gebruikt door computers die via UEFI opstarten.',
+            mbr: 'MBR is het oudere formaat: het benut maar tot 2 TB en 4 primaire partities; computers met klassieke BIOS-opstart gebruiken het.',
+            raw: 'RAW: de schijf is niet geïnitialiseerd (hij heeft nog geen partitietabel).',
+          },
+        },
         datosWolf: 'Gegevens van WolfCore Dev',
         proyectos: 'Projecten',
         tipoDesconocido: 'Type niet opgegeven',

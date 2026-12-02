@@ -2349,6 +2349,15 @@ export const koExtra: TextosParciales = {
         numeroDisco: '디스크 {n}',
         unidades: '드라이브: {u}',
         sinUnidades: '드라이브 문자 없음',
+        formato: {
+          particion: '파티션 테이블',
+          sistemaArchivos: '파일 시스템',
+          ayuda: {
+            gpt: 'GPT는 최신 형식입니다. 2TB가 넘는 디스크와 많은 파티션을 지원하며, UEFI로 부팅하는 컴퓨터가 사용합니다.',
+            mbr: 'MBR은 이전 형식입니다. 2TB까지, 주 파티션 4개까지만 사용할 수 있으며, 기존 BIOS로 부팅하는 컴퓨터가 사용합니다.',
+            raw: 'RAW: 디스크가 초기화되지 않았습니다(아직 파티션 테이블이 없습니다).',
+          },
+        },
         datosWolf: 'WolfCore Dev 데이터',
         proyectos: '프로젝트',
         tipoDesconocido: '유형 미확인',

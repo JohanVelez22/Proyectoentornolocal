@@ -234,6 +234,8 @@ import type {
   ResultadoSalud,
   DiscoSalud,
   EventoDisco,
+  FormatoUnidad,
+  EstiloParticion,
   ModeloOllama,
   MotorBd,
   OpcionesCrearBase,
@@ -673,6 +675,8 @@ export type {
   ResultadoSalud,
   DiscoSalud,
   EventoDisco,
+  FormatoUnidad,
+  EstiloParticion,
   ModeloOllama,
   MotorBd,
   OpcionesCrearBase,
@@ -2303,6 +2307,11 @@ export interface ApiEntorno {
     /** Eventos del disco de los últimos 30 días (registro System, solo lectura, máximo 200). */
     eventosDisco(): Promise<EventoDisco[]>;
     /**
+     * Formato de las unidades con letra: estilo de partición del disco (GPT/MBR/RAW) y sistema de
+     * archivos y etiqueta del volumen. Solo consulta, sin administrador; `[]` si no se pudo leer.
+     */
+    formatoUnidades(): Promise<FormatoUnidad[]>;
+    /**
      * Imagen elegida con `sistema.elegirArchivo`: bytes más dimensiones y tipo leídos de la
      * cabecera. Rechaza lo que pesa más de 30 MB o supera 12000 px por lado (bombas de
      * descompresión) sin decodificarlo.
@@ -3592,6 +3601,7 @@ export const RUTAS_IPC = [
   'herramientas.saludDiscos',
   'herramientas.saludDiscosAdmin',
   'herramientas.eventosDisco',
+  'herramientas.formatoUnidades',
   'herramientas.leerImagen',
   'herramientas.guardarImagen',
   'herramientas.tamanoRedimensionado',

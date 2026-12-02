@@ -2383,6 +2383,15 @@ export const trExtra: TextosParciales = {
         numeroDisco: 'Disk {n}',
         unidades: 'Sürücüler: {u}',
         sinUnidades: 'Sürücü harfi yok',
+        formato: {
+          particion: 'Bölüm tablosu',
+          sistemaArchivos: 'Dosya sistemi',
+          ayuda: {
+            gpt: 'GPT modern biçimdir: 2 TB’tan büyük diskleri ve çok sayıda bölümü destekler; UEFI ile açılan bilgisayarlar bunu kullanır.',
+            mbr: 'MBR eski biçimdir: yalnızca 2 TB’a ve 4 birincil bölüme kadar kullanır; klasik BIOS ile açılan bilgisayarlar bunu kullanır.',
+            raw: 'RAW: disk başlatılmamış (henüz bölüm tablosu yok).',
+          },
+        },
         datosWolf: 'WolfCore Dev verileri',
         proyectos: 'Projeler',
         tipoDesconocido: 'Tür belirtilmedi',

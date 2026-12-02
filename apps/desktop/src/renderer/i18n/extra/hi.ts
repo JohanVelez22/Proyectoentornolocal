@@ -2280,6 +2280,15 @@ export const hiExtra: TextosParciales = {
         numeroDisco: 'डिस्क {n}',
         unidades: 'ड्राइव: {u}',
         sinUnidades: 'ड्राइव अक्षर नहीं',
+        formato: {
+          particion: 'विभाजन तालिका',
+          sistemaArchivos: 'फ़ाइल सिस्टम',
+          ayuda: {
+            gpt: 'GPT आधुनिक प्रारूप है: यह 2 TB से बड़ी डिस्क और कई विभाजन संभालता है, और UEFI से बूट होने वाले कंप्यूटर इसी का उपयोग करते हैं।',
+            mbr: 'MBR पुराना प्रारूप है: यह केवल 2 TB तक और 4 प्राथमिक विभाजन तक काम करता है; क्लासिक BIOS बूट वाले कंप्यूटर इसका उपयोग करते हैं।',
+            raw: 'RAW: डिस्क आरंभ नहीं की गई है (अभी इसकी कोई विभाजन तालिका नहीं है)।',
+          },
+        },
         datosWolf: 'WolfCore Dev का डेटा',
         proyectos: 'प्रोजेक्ट',
         tipoDesconocido: 'प्रकार नहीं बताया गया',

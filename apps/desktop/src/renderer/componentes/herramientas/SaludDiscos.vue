@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { Refresh, ShieldCheckmark } from '@vicons/ionicons5';
-import { NButton, NCollapse, NCollapseItem, NIcon, NSpin, NTag } from 'naive-ui';
+import { NButton, NCollapse, NCollapseItem, NIcon, NSpin, NTag, NTooltip } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { UMBRALES_DISCO } from '@pel/core';
-import type { DiscoSalud, ResultadoSalud } from '../../../shared/api';
+import type { DiscoSalud, FormatoUnidad, ResultadoSalud } from '../../../shared/api';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { formatearFecha, textos } from '../../i18n';
 import { rellenar } from '../../utilidades/equipo';
 import { rutaConFoco } from '../../utilidades/foco';
+import { estiloDeDisco, NOMBRE_ESTILO } from '../../utilidades/formatoDisco';
 import EventosDisco from './EventosDisco.vue';
 import {
   TONO_VEREDICTO,
@@ -40,6 +41,8 @@ const fechaCorta = (iso: string): string =>
   formatearFecha(iso, { dateStyle: 'short', timeStyle: 'short' });
 
 const resultado = ref<ResultadoSalud | null>(null);
+/** Formato de las unidades (GPT/MBR, NTFS…); vacío si no se pudo leer: entonces no se muestra. */
+const formatos = ref<FormatoUnidad[]>([]);
 
 const criterios = computed(() => {
   const n = {
@@ -60,7 +63,8 @@ const discos = computed(() =>
     d,
     nombre: nombreDisco(d, t),
     etiquetas: etiquetasDisco(d, t),
-    unidades: textoUnidades(d, t),
+    unidades: textoUnidades(d, t, formatos.value),
+    estilo: estiloDeDisco(formatos.value, d),
     veredicto: textoVeredicto(d, t),
     motivos: d.motivos.map((m) => textoMotivo(d, m, t)),
     conservado: textoDatoConservado(d, t, fechaCorta),
@@ -92,7 +96,16 @@ const pideAdmin = computed(
     hayDatosDeAdministrador(resultado.value.discos),
 );
 
+/** El formato es un dato aparte y nunca falla: si no llega, simplemente no se muestra. */
+function cargarFormato(): void {
+  void api()
+    .herramientas.formatoUnidades()
+    .then((l) => (formatos.value = l))
+    .catch(() => undefined);
+}
+
 async function cargar(): Promise<void> {
+  cargarFormato();
   const r = await ejecutar('discos', () => api().herramientas.saludDiscos());
   if (r) resultado.value = r;
 }
@@ -157,6 +170,21 @@ onMounted(() => void cargar());
         </div>
         <div class="herr-fila etiquetas">
           <NTag v-for="e in x.etiquetas" :key="e" size="small" :bordered="false">{{ e }}</NTag>
+          <NTooltip v-if="x.estilo" :style="{ maxWidth: '320px' }">
+            <template #trigger>
+              <NTag
+                size="small"
+                :bordered="false"
+                tabindex="0"
+                :aria-label="`${t.formato.particion}: ${NOMBRE_ESTILO[x.estilo]}. ${t.formato.ayuda[x.estilo]}`"
+                data-testid="disco-particion"
+              >
+                {{ NOMBRE_ESTILO[x.estilo] }}
+              </NTag>
+            </template>
+            <strong>{{ t.formato.particion }}: {{ NOMBRE_ESTILO[x.estilo] }}</strong
+            ><br />{{ t.formato.ayuda[x.estilo] }}
+          </NTooltip>
           <NTag v-if="x.d.contieneDatos" size="small" type="info" :bordered="false">
             {{ t.datosWolf }}
           </NTag>
@@ -164,7 +192,7 @@ onMounted(() => void cargar());
             {{ t.proyectos }}
           </NTag>
         </div>
-        <p class="herr-tenue">{{ x.unidades }}</p>
+        <p class="herr-tenue" data-testid="disco-unidades">{{ x.unidades }}</p>
         <ul v-if="x.motivos.length" class="motivos">
           <li v-for="(m, i) in x.motivos" :key="i">{{ m }}</li>
         </ul>

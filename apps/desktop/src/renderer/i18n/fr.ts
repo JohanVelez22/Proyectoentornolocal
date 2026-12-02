@@ -6350,6 +6350,15 @@ export const fr: Textos = {
         tipoDesconocido: 'Type non indiqué',
         veredictos: {
           bien: 'Bon',
+        formato: {
+          particion: 'Table de partitions',
+          sistemaArchivos: 'Système de fichiers',
+          ayuda: {
+            gpt: 'GPT est le format moderne : il gère les disques de plus de 2 To et de nombreuses partitions, et c’est celui des ordinateurs à démarrage UEFI.',
+            mbr: 'MBR est l’ancien format : il n’exploite que 2 To et 4 partitions principales ; il sert aux ordinateurs à démarrage BIOS classique.',
+            raw: 'RAW : le disque n’est pas initialisé (il n’a pas encore de table de partitions).',
+          },
+        },
           atencion: 'Attention',
           critico: 'Critique',
           no_disponible: 'Indisponible',

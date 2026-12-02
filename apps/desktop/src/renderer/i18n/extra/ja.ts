@@ -2417,6 +2417,15 @@ export const jaExtra: TextosParciales = {
         numeroDisco: 'ディスク {n}',
         unidades: 'ドライブ: {u}',
         sinUnidades: 'ドライブ文字なし',
+        formato: {
+          particion: 'パーティション テーブル',
+          sistemaArchivos: 'ファイル システム',
+          ayuda: {
+            gpt: 'GPT は新しい形式です。2 TB を超えるディスクや多数のパーティションに対応し、UEFI で起動するコンピューターが使います。',
+            mbr: 'MBR は古い形式です。2 TB までとプライマリ パーティション 4 つまでしか使えず、従来の BIOS で起動するコンピューターが使います。',
+            raw: 'RAW: ディスクが初期化されていません（パーティション テーブルがまだありません）。',
+          },
+        },
         datosWolf: 'WolfCore Dev のデータ',
         proyectos: 'プロジェクト',
         tipoDesconocido: '種類は不明',
