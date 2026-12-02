@@ -376,7 +376,8 @@ try {
     await ventana.evaluate(() =>
       document.querySelector('[data-testid="git-modo-laboratorio"]')?.click(),
     );
-    await ventana.waitForSelector('[data-testid="lab-status"], [data-testid="lab-sin-git"]', {
+    // Ronda usuario: el laboratorio abre en el ejercicio guiado (un paso a la vez).
+    await ventana.waitForSelector('[data-testid="lab-paso-0"], [data-testid="lab-sin-git"]', {
       state: 'attached',
       timeout: 60_000,
     });
@@ -385,15 +386,42 @@ try {
         'ok   Guía de Git: sin git en este equipo, el laboratorio lo explica y no instala nada',
       );
     } else {
-      await ventana.evaluate(() => document.querySelector('[data-testid="lab-init"]')?.click());
+      // 1) Ejercicio guiado: el paso 1 ejecuta init, add y commit, y su salida y el historial
+      //    aparecen pegados al paso.
+      await ventana.evaluate(() => document.querySelector('[data-testid="lab-paso-0"]')?.click());
       await ventana.waitForFunction(
-        () =>
-          /git init/.test(document.querySelector('[data-testid="lab-salida"]')?.textContent ?? ''),
+        () => {
+          const t = document.querySelector('[data-testid="lab-salida-paso"]')?.textContent ?? '';
+          return /git init/.test(t) && /git commit/.test(t);
+        },
         undefined,
         { timeout: 60_000 },
       );
-      // Tras mostrar la salida de init, la vista sigue ocupada refrescando el estado y sus botones
-      // están desactivados: un clic en ese momento se pierde. Se espera a que status esté activo.
+      await ventana.waitForFunction(
+        () =>
+          /Base: color azul/.test(
+            document.querySelector('[data-testid="lab-historial-paso"]')?.textContent ?? '',
+          ),
+        undefined,
+        { timeout: 60_000 },
+      );
+      // El paso queda hecho: «Siguiente» se activa.
+      await ventana.waitForFunction(
+        () => {
+          const b = document.querySelector('[data-testid="lab-siguiente"]');
+          return b !== null && !b.hasAttribute('disabled');
+        },
+        undefined,
+        { timeout: 60_000 },
+      );
+      registro('ok   Guía de Git: el ejercicio guiado ejecutó el paso 1 y mostró su salida');
+      // 2) Práctica libre: status sobre el mismo repositorio de práctica.
+      await ventana.evaluate(() => {
+        const r = [...document.querySelectorAll('[data-testid="lab-modo"] input')].find(
+          (i) => i.value === 'libre',
+        );
+        r?.click();
+      });
       await ventana.waitForFunction(
         () => {
           const b = document.querySelector('[data-testid="lab-status"]');
@@ -414,13 +442,13 @@ try {
       const salida = await ventana.textContent('[data-testid="lab-salida"]');
       if (!/On branch main/.test(salida ?? ''))
         falla(`El laboratorio de Git no mostró «On branch main»: ${salida}`);
-      else registro('ok   Guía de Git: el laboratorio ejecutó init y status en su carpeta propia');
+      else registro('ok   Guía de Git: la práctica libre ejecutó status en su carpeta propia');
     }
   } catch (e) {
     const vista = await ventana
       .evaluate(
         () =>
-          `${document.querySelector('[data-testid="lab-salida"]')?.textContent ?? ''} | ${[...document.querySelectorAll('.n-message')].map((m) => m.textContent).join(' / ')}`,
+          `${document.querySelector('[data-testid="lab-salida-paso"]')?.textContent ?? ''} ${document.querySelector('[data-testid="lab-salida"]')?.textContent ?? ''} | ${[...document.querySelectorAll('.n-message')].map((m) => m.textContent).join(' / ')}`,
       )
       .catch(() => '');
     falla(`La guía de Git (laboratorio) no funcionó: ${e} [${vista}]`);
