@@ -253,6 +253,14 @@ function abrir(url: string): void {
       </NButton>
     </div>
 
+    <!-- Estado vacío: sin proyectos, el asistente de primeros pasos prepara el entorno. -->
+    <div v-if="sitios.lista.length === 0" class="primera-vez" data-primera-vez>
+      <span>{{ textos.primerosPasos.reabrir.vacio }}</span>
+      <NButton size="small" secondary @click="solicitudes.primerosPasos = true">
+        {{ textos.primerosPasos.reabrir.vacioBoton }}
+      </NButton>
+    </div>
+
     <section class="tiles">
       <component
         :is="tile.destino ? 'button' : 'div'"
@@ -366,6 +374,18 @@ function abrir(url: string): void {
   flex: none;
 }
 /* Línea de las copias de seguridad: discreta, bajo los mosaicos; abre su tarjeta de Ajustes. */
+.primera-vez {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-3);
+  margin: 0 0 var(--wc-esp-4);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-tarjeta);
+  font-size: var(--wc-texto-md);
+}
 .linea-copias {
   display: inline-flex;
   align-items: center;

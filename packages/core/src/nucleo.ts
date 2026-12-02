@@ -599,7 +599,7 @@ import {
   type ElementoPlan,
   type EstadoPrimerosPasos,
 } from './primerosPasos/estado';
-import type { ServicioPrimerosPasos } from './primerosPasos/perfiles';
+import { SERVICIOS_PRIMEROS_PASOS, type ServicioPrimerosPasos } from './primerosPasos/perfiles';
 
 export interface OpcionesNucleo {
   base?: string;
@@ -5324,6 +5324,18 @@ export class Nucleo {
       carpetaVigilada: async () => (await this.config.leer()).proyectos.carpetaVigilada,
       sitios: async () => (await this.config.leer()).sitios.length,
     });
+  }
+
+  /**
+   * ¿Hay algo de WolfCore Dev en uso (sitios o versiones instaladas)? La lectura rápida con la
+   * que la ventana decide si abre sola el asistente (sin puertos, CA ni importables).
+   */
+  async primerosPasosEnUso(): Promise<boolean> {
+    if ((await this.config.leer()).sitios.length > 0) return true;
+    const listas = await Promise.all(
+      SERVICIOS_PRIMEROS_PASOS.map((s) => this.instalador.instalados(s).catch(() => [])),
+    );
+    return listas.some((l) => l.length > 0);
   }
 
   /** PIDs de WolfCore Dev y de sus servicios (con sus hijos): un puerto suyo no está «ocupado». */

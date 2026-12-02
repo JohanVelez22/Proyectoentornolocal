@@ -395,6 +395,18 @@ const api: ApiEntorno = {
     instalar: (v) => invocar('instalador.instalar', v),
     instalados: (s) => invocar('instalador.instalados', s),
     desinstalar: (s, v) => invocar('instalador.desinstalar', s, v),
+    cancelar: (v) => invocar('instalador.cancelar', v),
+  },
+  primerosPasos: {
+    estado: () => invocar('primerosPasos.estado'),
+    enUso: () => invocar('primerosPasos.enUso'),
+    plan: (servicios) => invocar('primerosPasos.plan', servicios),
+    carpeta: () => invocar('primerosPasos.carpeta'),
+    prepararCarpeta: (ruta, vigilar, confirmado) =>
+      invocar('primerosPasos.prepararCarpeta', ruta, vigilar, confirmado),
+    deshacerSitio: (id, carpeta, confirmado) =>
+      invocar('primerosPasos.deshacerSitio', id, carpeta, confirmado),
+    comprobarSitio: (id) => invocar('primerosPasos.comprobarSitio', id),
   },
   limpiezaVersiones: {
     sinUso: () => invocar('limpiezaVersiones.sinUso'),

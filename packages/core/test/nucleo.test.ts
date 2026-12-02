@@ -1501,6 +1501,7 @@ describe('Nucleo (Etapa B)', () => {
     const antes = existsSync(path.join(base, 'config.json'))
       ? readFileSync(path.join(base, 'config.json'), 'utf8')
       : null;
+    expect(await n.primerosPasosEnUso()).toBe(false);
     const e = await n.estadoPrimerosPasos();
     expect(e.enUso).toBe(false);
     expect(e.sitios).toBe(0);

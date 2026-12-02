@@ -34,8 +34,12 @@ export const solicitudes = reactive({
   nuevoProyecto: false,
   /** Proyecto en el que "Traer cambios" debe correr (con sus pasos sugeridos). */
   traerCambios: null as string | null,
-  /** Mostrar el asistente de primer uso. */
+  /** Mostrar el asistente de primer uso (el recorrido de 7 pasos). */
   asistente: false,
+  /** Mostrar el asistente de primeros pasos (el que prepara el entorno). */
+  primerosPasos: false,
+  /** Abrir "Agregar proyecto" en Proyectos directamente en la pestaña de carpeta. */
+  agregarCarpeta: false,
   /** Mostrar la paleta de comandos. */
   paleta: false,
 });

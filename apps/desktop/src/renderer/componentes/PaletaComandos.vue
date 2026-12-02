@@ -264,6 +264,15 @@ const comandos = computed<Comando[]>(() => {
       solicitudes.asistente = true;
     },
   });
+  r.push({
+    id: 'primeros-pasos',
+    grupo: 'general',
+    titulo: textos.primerosPasos.reabrir.paleta,
+    claves: 'primeros pasos asistente setup wizard onboarding first steps',
+    ejecutar: () => {
+      solicitudes.primerosPasos = true;
+    },
+  });
   return r;
 });
 

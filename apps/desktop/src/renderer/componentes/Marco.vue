@@ -51,6 +51,7 @@ import { destinoServicio, destinoVersion, rutaConFoco } from '../utilidades/foco
 import { recordarOrigen } from '../composables/origenNavegacion';
 import { solicitudes } from '../composables/solicitudes';
 import AsistenteInicio from './AsistenteInicio.vue';
+import AsistentePrimerosPasos from './AsistentePrimerosPasos.vue';
 import BotonDisco from './BotonDisco.vue';
 import BotonIcono from './BotonIcono.vue';
 import BotonMemoria from './BotonMemoria.vue';
@@ -294,14 +295,27 @@ function abrirAviso(a: Aviso): void {
   void router.push(foco ? rutaConFoco(ruta, foco) : { name: ruta });
 }
 
-// Primer uso: el asistente se abre solo una vez, con el entorno ya leído y sin proyectos.
+// Primer uso, con el entorno ya leído. Primero el asistente de primeros pasos (prepara el
+// entorno y al final ofrece el recorrido): solo si no se vio y no hay nada en uso (versiones
+// instaladas ni sitios). Quien ya usaba la app no lo ve solo: queda marcado como visto (migración)
+// y, como antes, ve el recorrido si no lo vio y no tiene proyectos.
 let asistenteRevisado = false;
 watch(
-  () => [preferencias.cargado, servicios.cargado, preferencias.asistenteVisto] as const,
-  ([prefs, entorno, visto]) => {
+  () => [preferencias.cargado, servicios.cargado] as const,
+  async ([prefs, entorno]) => {
     if (asistenteRevisado || !prefs || !entorno) return;
     asistenteRevisado = true;
-    if (!visto && sitios.lista.length === 0) solicitudes.asistente = true;
+    if (!preferencias.asistenteConfigVisto) {
+      const enUso = await api()
+        .primerosPasos.enUso()
+        .catch(() => null);
+      if (enUso === false && sitios.lista.length === 0) {
+        solicitudes.primerosPasos = true;
+        return;
+      }
+      if (enUso === true) void preferencias.marcarAsistenteConfigVisto().catch(() => undefined);
+    }
+    if (!preferencias.asistenteVisto && sitios.lista.length === 0) solicitudes.asistente = true;
   },
   { immediate: true },
 );
@@ -524,6 +538,7 @@ onBeforeUnmount(() => {
     <DialogoActualizacion />
     <PaletaComandos />
     <AsistenteInicio />
+    <AsistentePrimerosPasos />
     <SoltarArchivos />
     <!-- Lobo (F10): asistente flotante de solo lectura; se vuelve a montar al cambiar de idioma. -->
     <Lobo :key="idioma" />

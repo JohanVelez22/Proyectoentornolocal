@@ -95,6 +95,8 @@ const MIGRADOS: string[] = [
   'componentes/SeccionCopias.vue',
   'componentes/AsistenteCopias.vue',
   'componentes/DialogoRestaurarCopia.vue',
+  // Ronda usuario: asistente de primeros pasos.
+  'componentes/AsistentePrimerosPasos.vue',
 ];
 
 /**
