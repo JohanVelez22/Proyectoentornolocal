@@ -2,11 +2,20 @@
 import { Compartment, EditorState, Prec, type Extension } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { nombreDeRuta } from '@pel/core';
-import { NAlert, NButton, NInput, NInputNumber, useDialog } from 'naive-ui';
+import {
+  NAlert,
+  NButton,
+  NInput,
+  NInputNumber,
+  NRadioButton,
+  NRadioGroup,
+  useDialog,
+} from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import type { EstadoJuego, LenguajeJuego, ResultadoJuego } from '../../../shared/api';
 import { api } from '../../api';
 import Desplegable from '../Desplegable.vue';
+import RetosCodigo from './RetosCodigo.vue';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { router } from '../../router';
@@ -27,6 +36,8 @@ import { rellenar } from '../../utilidades/equipo';
  * mínimo, plazo, tope de salida y una ejecución a la vez. Aquí solo se pide y se muestra.
  */
 const t = textos.herramientas.areaJuego;
+/** Editor (ejecutar código) o retos de aprendizaje (ronda de usuario). */
+const modo = ref<'editor' | 'retos'>('editor');
 const te = textos.editorCodigo;
 const dialogo = useDialog();
 const { ejecutar: accion, ocupado } = useAccion();
@@ -266,136 +277,150 @@ onBeforeUnmount(() => {
 <template>
   <div class="herr juego">
     <p class="herr-tenue">{{ t.ayuda }}</p>
-    <NAlert type="warning" :show-icon="false" data-testid="aviso-juego">{{ t.aviso }}</NAlert>
+    <NRadioGroup v-model:value="modo" size="small" :aria-label="t.modos" data-testid="juego-modo">
+      <NRadioButton value="editor">{{ t.modoEditor }}</NRadioButton>
+      <NRadioButton value="retos">{{ t.modoRetos }}</NRadioButton>
+    </NRadioGroup>
 
-    <div class="controles">
-      <label class="campo">
-        <span class="herr-tenue">{{ t.lenguaje }}</span>
-        <Desplegable
-          :value="lenguaje"
-          :options="opcionesLenguaje"
-          :disabled="ejecutando"
-          size="small"
-          class="ancho-lenguaje"
-          @update:value="(v: LenguajeJuego) => void alCambiarLenguaje(v)"
-        />
-      </label>
-      <label class="campo">
-        <span class="herr-tenue">{{ t.version }}</span>
-        <Desplegable
-          v-model:value="version"
-          :options="opcionesVersion"
-          :disabled="ejecutando || sinRuntime"
-          size="small"
-          class="ancho-version"
-        />
-      </label>
-      <label class="campo">
-        <span class="herr-tenue">{{ t.plazo }}</span>
-        <NInputNumber
-          v-model:value="plazo"
-          :min="1"
-          :max="60"
-          :precision="0"
-          :disabled="ejecutando"
-          size="small"
-          class="ancho-plazo"
-        />
-      </label>
-      <label class="campo">
-        <span class="herr-tenue">{{ t.ejemplo }}</span>
-        <Desplegable
-          :value="null"
-          :options="opcionesEjemplo"
-          :disabled="ejecutando"
-          :placeholder="t.ejemplo"
-          size="small"
-          class="ancho-ejemplo"
-          @update:value="(v: IdEjemplo) => void cargarEjemplo(v)"
-        />
-      </label>
-      <div class="archivo">
-        <NButton size="small" secondary :disabled="ejecutando" @click="abrir">{{
-          t.abrirArchivo
-        }}</NButton>
-        <NButton size="small" secondary :disabled="ejecutando" @click="guardar">{{
-          t.guardarArchivo
-        }}</NButton>
-      </div>
-    </div>
+    <!-- El editor sigue montado (v-show) para no perder el código al ir a los retos y volver. -->
+    <div v-show="modo === 'editor'" class="modo-editor">
+      <NAlert type="warning" :show-icon="false" data-testid="aviso-juego">{{ t.aviso }}</NAlert>
 
-    <NAlert v-if="sinRuntime" type="info" :show-icon="false" data-testid="sin-runtime">
-      <div class="herr-fila">
-        <span>{{ rellenar(t.sinRuntime, { lenguaje: NOMBRES[lenguaje] }) }}</span>
-        <NButton size="small" type="primary" @click="irAVersiones">{{ t.irVersiones }}</NButton>
-      </div>
-    </NAlert>
-
-    <div ref="host" class="cm-host" data-testid="editor-juego"></div>
-
-    <div class="herr-fila acciones">
-      <NButton
-        v-if="!ejecutando"
-        type="primary"
-        :disabled="sinRuntime"
-        data-testid="ejecutar-juego"
-        @click="ejecutarCodigo"
-      >
-        {{ t.ejecutar }}
-      </NButton>
-      <NButton v-else type="primary" loading disabled>{{ t.ejecutando }}</NButton>
-      <NButton v-if="ejecutando" secondary data-testid="detener-juego" @click="detener">{{
-        t.detener
-      }}</NButton>
-      <span class="herr-tenue">{{ t.atajo }}</span>
-      <span v-if="vacio" class="herr-tenue">{{ t.vacio }}</span>
-      <span v-if="avisoGuardado" class="herr-ok">{{ avisoGuardado }}</span>
-    </div>
-
-    <details class="entrada">
-      <summary>{{ t.entrada }}</summary>
-      <NInput
-        v-model:value="entrada"
-        type="textarea"
-        :autosize="{ minRows: 2, maxRows: 6 }"
-        :placeholder="t.entradaAyuda"
-        :disabled="ejecutando"
-        maxlength="65536"
-      />
-    </details>
-
-    <section v-if="resultado" class="resultado" data-testid="resultado-juego">
-      <p class="resumen">
-        <strong>{{ t.codigoSalida }}:</strong>
-        <code>{{ resultado.codigo === null ? '—' : resultado.codigo }}</code>
-        <strong>{{ t.tiempo }}:</strong>
-        <code>{{ segundos(resultado.duracionMs) }}</code>
-        <span class="herr-tenue">{{ NOMBRES[resultado.lenguaje] }} {{ resultado.version }}</span>
-      </p>
-      <NAlert v-if="fin" type="warning" :show-icon="false">{{ fin }}</NAlert>
-      <div class="salidas">
-        <div class="salida">
-          <h4>{{ t.salida }}</h4>
-          <pre data-testid="salida-estandar">{{ resultado.stdout || t.sinSalida }}</pre>
-          <p v-if="resultado.stdoutTruncada" class="herr-tenue">
-            {{ rellenar(t.truncada, { tope: TOPE_SALIDA }) }}
-          </p>
-        </div>
-        <div class="salida error">
-          <h4>{{ t.salidaError }}</h4>
-          <pre data-testid="salida-error">{{ resultado.stderr || t.sinSalida }}</pre>
-          <p v-if="resultado.stderrTruncada" class="herr-tenue">
-            {{ rellenar(t.truncada, { tope: TOPE_SALIDA }) }}
-          </p>
+      <div class="controles">
+        <label class="campo">
+          <span class="herr-tenue">{{ t.lenguaje }}</span>
+          <Desplegable
+            :value="lenguaje"
+            :options="opcionesLenguaje"
+            :disabled="ejecutando"
+            size="small"
+            class="ancho-lenguaje"
+            @update:value="(v: LenguajeJuego) => void alCambiarLenguaje(v)"
+          />
+        </label>
+        <label class="campo">
+          <span class="herr-tenue">{{ t.version }}</span>
+          <Desplegable
+            v-model:value="version"
+            :options="opcionesVersion"
+            :disabled="ejecutando || sinRuntime"
+            size="small"
+            class="ancho-version"
+          />
+        </label>
+        <label class="campo">
+          <span class="herr-tenue">{{ t.plazo }}</span>
+          <NInputNumber
+            v-model:value="plazo"
+            :min="1"
+            :max="60"
+            :precision="0"
+            :disabled="ejecutando"
+            size="small"
+            class="ancho-plazo"
+          />
+        </label>
+        <label class="campo">
+          <span class="herr-tenue">{{ t.ejemplo }}</span>
+          <Desplegable
+            :value="null"
+            :options="opcionesEjemplo"
+            :disabled="ejecutando"
+            :placeholder="t.ejemplo"
+            size="small"
+            class="ancho-ejemplo"
+            @update:value="(v: IdEjemplo) => void cargarEjemplo(v)"
+          />
+        </label>
+        <div class="archivo">
+          <NButton size="small" secondary :disabled="ejecutando" @click="abrir">{{
+            t.abrirArchivo
+          }}</NButton>
+          <NButton size="small" secondary :disabled="ejecutando" @click="guardar">{{
+            t.guardarArchivo
+          }}</NButton>
         </div>
       </div>
-    </section>
 
-    <p class="herr-tenue">{{ t.nota }}</p>
+      <NAlert v-if="sinRuntime" type="info" :show-icon="false" data-testid="sin-runtime">
+        <div class="herr-fila">
+          <span>{{ rellenar(t.sinRuntime, { lenguaje: NOMBRES[lenguaje] }) }}</span>
+          <NButton size="small" type="primary" @click="irAVersiones">{{ t.irVersiones }}</NButton>
+        </div>
+      </NAlert>
+
+      <div ref="host" class="cm-host" data-testid="editor-juego"></div>
+
+      <div class="herr-fila acciones">
+        <NButton
+          v-if="!ejecutando"
+          type="primary"
+          :disabled="sinRuntime"
+          data-testid="ejecutar-juego"
+          @click="ejecutarCodigo"
+        >
+          {{ t.ejecutar }}
+        </NButton>
+        <NButton v-else type="primary" loading disabled>{{ t.ejecutando }}</NButton>
+        <NButton v-if="ejecutando" secondary data-testid="detener-juego" @click="detener">{{
+          t.detener
+        }}</NButton>
+        <span class="herr-tenue">{{ t.atajo }}</span>
+        <span v-if="vacio" class="herr-tenue">{{ t.vacio }}</span>
+        <span v-if="avisoGuardado" class="herr-ok">{{ avisoGuardado }}</span>
+      </div>
+
+      <details class="entrada">
+        <summary>{{ t.entrada }}</summary>
+        <NInput
+          v-model:value="entrada"
+          type="textarea"
+          :autosize="{ minRows: 2, maxRows: 6 }"
+          :placeholder="t.entradaAyuda"
+          :disabled="ejecutando"
+          maxlength="65536"
+        />
+      </details>
+
+      <section v-if="resultado" class="resultado" data-testid="resultado-juego">
+        <p class="resumen">
+          <strong>{{ t.codigoSalida }}:</strong>
+          <code>{{ resultado.codigo === null ? '—' : resultado.codigo }}</code>
+          <strong>{{ t.tiempo }}:</strong>
+          <code>{{ segundos(resultado.duracionMs) }}</code>
+          <span class="herr-tenue">{{ NOMBRES[resultado.lenguaje] }} {{ resultado.version }}</span>
+        </p>
+        <NAlert v-if="fin" type="warning" :show-icon="false">{{ fin }}</NAlert>
+        <div class="salidas">
+          <div class="salida">
+            <h4>{{ t.salida }}</h4>
+            <pre data-testid="salida-estandar">{{ resultado.stdout || t.sinSalida }}</pre>
+            <p v-if="resultado.stdoutTruncada" class="herr-tenue">
+              {{ rellenar(t.truncada, { tope: TOPE_SALIDA }) }}
+            </p>
+          </div>
+          <div class="salida error">
+            <h4>{{ t.salidaError }}</h4>
+            <pre data-testid="salida-error">{{ resultado.stderr || t.sinSalida }}</pre>
+            <p v-if="resultado.stderrTruncada" class="herr-tenue">
+              {{ rellenar(t.truncada, { tope: TOPE_SALIDA }) }}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <p class="herr-tenue">{{ t.nota }}</p>
+    </div>
+    <RetosCodigo v-if="modo === 'retos'" />
   </div>
 </template>
 
 <style scoped>
+.modo-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+}
 .controles {
   display: flex;
   flex-wrap: wrap;
