@@ -8716,6 +8716,12 @@ export const fr: Textos = {
       },
       probar: (url) => `Tester ${url} dans le client HTTP`,
       nota: 'Commandes vérifiées dans la documentation officielle de cloudflared, ngrok, Expose et Tailscale en décembre 2026. Si quelque chose ne marche pas, consultez leur documentation : elles peuvent changer.',
+      avisoPuerto:
+        'Le port doit être un entier de 1 à 65535 : les commandes utilisent 8080 tant qu’il n’est pas corrigé.',
+      avisoSitio:
+        'Le site ne peut contenir que des lettres, des chiffres, des points et des tirets (par exemple miapp.test) : les commandes utilisent miapp.test tant qu’il n’est pas corrigé.',
+      avisoCarpeta:
+        'Le dossier doit être un chemin comme C:\\ruta\\carpeta, sans guillemets ni les caractères $ ` % ! & | ; < > ^ : les commandes utilisent le chemin d’exemple tant qu’il n’est pas corrigé.',
     },
     plantillasTuneles: {
       plantillas: {

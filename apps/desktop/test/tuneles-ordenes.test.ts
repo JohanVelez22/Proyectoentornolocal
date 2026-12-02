@@ -6,9 +6,12 @@ import {
   CASOS_TUNEL,
   HERRAMIENTAS_TUNEL,
   carpetaTunel,
+  carpetaTunelValida,
   ordenesTunel,
   puertoTunel,
+  puertoTunelValido,
   sitioTunel,
+  sitioTunelValido,
 } from '../src/renderer/utilidades/tunelesOrdenes';
 import { diccionarios } from '../src/renderer/i18n';
 import { olvidarEstadoGuias } from '../src/renderer/composables/estadoGuias';
@@ -68,8 +71,44 @@ describe('Órdenes de túneles (ronda usuario)', () => {
     expect(puertoTunel(443)).toBe(443);
     expect(sitioTunel('Mi App.test; rm')).toBe('miapp.test');
     expect(sitioTunel('Tienda.TEST')).toBe('tienda.test');
-    expect(carpetaTunel('C:\\a"b\nc')).toBe('C:\\abc');
+    expect(sitioTunel('a$(calc).test')).toBe('miapp.test');
+    expect(sitioTunelValido('tienda.test')).toBe(true);
+    expect(sitioTunelValido('tienda .test')).toBe(false);
+    expect(puertoTunelValido(8080.5)).toBe(false);
     expect(carpetaTunel('  ')).toBe('C:\\ruta\\carpeta');
+    expect(carpetaTunelValida('  ')).toBe(true);
+    // Lo que expandiría PowerShell o cmd, o cortaría la cadena, no se usa: vuelve el ejemplo.
+    for (const mala of [
+      'C:\\a"b',
+      'C:\\a\nb',
+      'C:\\$(calc)',
+      'C:\\$env:USERPROFILE',
+      'C:\\a`b',
+      'C:\\%USERPROFILE%',
+      'C:\\a!b',
+      'C:\\a&calc',
+      'C:\\a|b',
+      'C:\\a;b',
+      'C:\\a<b>',
+      'C:\\a^b',
+      "C:\\a'b",
+      'C:\\a“b”',
+      'C:\\a„b',
+      'C:\\a‘b’',
+      'carpeta\\relativa',
+      '\\\\servidor\\recurso',
+    ]) {
+      expect(carpetaTunelValida(mala), mala).toBe(false);
+      expect(carpetaTunel(mala), mala).toBe('C:\\ruta\\carpeta');
+    }
+    // La barra final se quita siempre («\"» rompería el argumento); la raíz queda «C:\.».
+    expect(carpetaTunel('C:\\Users\\ana\\fotos\\')).toBe('C:\\Users\\ana\\fotos');
+    expect(carpetaTunel('  D:\\datos\\\\ ')).toBe('D:\\datos');
+    expect(carpetaTunel('C:\\')).toBe('C:\\.');
+    expect(carpetaTunel('C:\\Mis proyectos\\web (2)')).toBe('C:\\Mis proyectos\\web (2)');
+    expect(ordenesTunel('ngrok', 'carpeta', { ...DATOS, carpeta: 'C:\\x\\' })[0]!.texto).toBe(
+      'ngrok http "file://C:\\x"',
+    );
   });
 });
 
@@ -109,6 +148,17 @@ describe('GuiaTunelesManuales en un DOM real', () => {
     expect(el.querySelector('[data-caso="carpeta"] code')!.textContent).toContain(
       'ngrok http "file://',
     );
+  });
+
+  it('un dato inválido muestra su aviso y las órdenes usan el ejemplo', async () => {
+    const el = await montar();
+    expect(el.querySelector('[data-testid="tunel-aviso-dato"]')).toBeNull();
+    const input = [...el.querySelectorAll<HTMLInputElement>('.dato input')][2]!;
+    input.value = 'C:\\$(calc)';
+    input.dispatchEvent(new Event('input'));
+    await nextTick();
+    expect(el.querySelectorAll('[data-testid="tunel-aviso-dato"]')).toHaveLength(1);
+    expect(el.querySelector('[data-caso="carpeta"]')!.textContent).toContain('C:\\ruta\\carpeta');
   });
 
   it('«Probar» abre el cliente HTTP con la dirección local (sin enviarla)', async () => {

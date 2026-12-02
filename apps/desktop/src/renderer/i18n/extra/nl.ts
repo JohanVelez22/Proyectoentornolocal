@@ -3983,6 +3983,12 @@ export const nlExtra: TextosParciales = {
       },
       probar: (url) => `${url} testen in de HTTP-client`,
       nota: 'Opdrachten in december 2026 gecontroleerd in de officiële documentatie van cloudflared, ngrok, Expose en Tailscale. Werkt iets niet, raadpleeg dan hun documentatie: die kan veranderen.',
+      avisoPuerto:
+        'De poort moet een geheel getal van 1 tot 65535 zijn: de opdrachten gebruiken 8080 tot u het verbetert.',
+      avisoSitio:
+        'De site mag alleen letters, cijfers, punten en streepjes bevatten (bijvoorbeeld miapp.test): de opdrachten gebruiken miapp.test tot u het verbetert.',
+      avisoCarpeta:
+        'De map moet een pad zijn zoals C:\\ruta\\carpeta, zonder aanhalingstekens of de tekens $ ` % ! & | ; < > ^: de opdrachten gebruiken het voorbeeldpad tot u het verbetert.',
     },
     plantillasTuneles: {
       plantillas: {

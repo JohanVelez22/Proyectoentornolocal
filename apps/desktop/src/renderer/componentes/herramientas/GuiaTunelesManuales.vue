@@ -10,8 +10,11 @@ import {
   CASOS_TUNEL,
   DATOS_TUNEL_INICIALES,
   HERRAMIENTAS_TUNEL,
+  carpetaTunelValida,
   ordenesTunel,
   puertoTunel,
+  puertoTunelValido,
+  sitioTunelValido,
   type CasoTunel,
   type HerramientaTunel,
 } from '../../utilidades/tunelesOrdenes';
@@ -50,6 +53,13 @@ const casos = computed(() =>
   })),
 );
 
+/** Lo que no se puede usar tal cual: se avisa y las órdenes llevan el valor de ejemplo. */
+const avisos = computed(() => [
+  ...(puertoTunelValido(estado.puerto) ? [] : [t.avisoPuerto]),
+  ...(sitioTunelValido(estado.sitio) ? [] : [t.avisoSitio]),
+  ...(carpetaTunelValida(estado.carpeta) ? [] : [t.avisoCarpeta]),
+]);
+
 /** Casos en los que hay un servidor local al que se puede llamar desde el cliente HTTP. */
 const CON_PRUEBA: readonly CasoTunel[] = ['puerto', 'prueba'];
 
@@ -86,6 +96,16 @@ const COMANDOS_FTP = { ngrokTcp: 'ngrok tcp 127.0.0.1:2121' } as const;
         <NInput v-model:value="estado.carpeta" size="small" :maxlength="260" class="herr-mono" />
       </label>
     </div>
+
+    <NAlert
+      v-for="(a, i) in avisos"
+      :key="i"
+      type="warning"
+      :show-icon="false"
+      :bordered="false"
+      data-testid="tunel-aviso-dato"
+      >{{ a }}</NAlert
+    >
 
     <NRadioGroup
       v-model:value="estado.herramienta"

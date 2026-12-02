@@ -4043,6 +4043,12 @@ export const deExtra: TextosParciales = {
       },
       probar: (url) => `${url} im HTTP-Client testen`,
       nota: 'Befehle im Dezember 2026 mit der offiziellen Dokumentation von cloudflared, ngrok, Expose und Tailscale geprüft. Falls etwas nicht geht, dort nachsehen: Sie können sich ändern.',
+      avisoPuerto:
+        'Der Port muss eine ganze Zahl von 1 bis 65535 sein: Die Befehle verwenden 8080, bis Sie ihn korrigieren.',
+      avisoSitio:
+        'Die Website darf nur Buchstaben, Ziffern, Punkte und Bindestriche enthalten (z. B. miapp.test): Die Befehle verwenden miapp.test, bis Sie sie korrigieren.',
+      avisoCarpeta:
+        'Der Ordner muss ein Pfad wie C:\\ruta\\carpeta sein, ohne Anführungszeichen und ohne die Zeichen $ ` % ! & | ; < > ^: Die Befehle verwenden den Beispielpfad, bis Sie ihn korrigieren.',
     },
     plantillasTuneles: {
       plantillas: {

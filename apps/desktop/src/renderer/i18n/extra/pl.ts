@@ -3945,6 +3945,12 @@ export const plExtra: TextosParciales = {
       },
       probar: (url) => `Wypróbuj ${url} w kliencie HTTP`,
       nota: 'Polecenia sprawdzono w oficjalnej dokumentacji cloudflared, ngrok, Expose i Tailscale w grudniu 2026. Jeśli coś nie działa, zajrzyj do dokumentacji: może się zmienić.',
+      avisoPuerto:
+        'Port musi być liczbą całkowitą od 1 do 65535: polecenia używają 8080, dopóki go nie poprawisz.',
+      avisoSitio:
+        'Witryna może zawierać tylko litery, cyfry, kropki i myślniki (np. miapp.test): polecenia używają miapp.test, dopóki jej nie poprawisz.',
+      avisoCarpeta:
+        'Folder musi być ścieżką w rodzaju C:\\ruta\\carpeta, bez cudzysłowów i znaków $ ` % ! & | ; < > ^: polecenia używają ścieżki przykładowej, dopóki go nie poprawisz.',
     },
     plantillasTuneles: {
       plantillas: {

@@ -8447,6 +8447,12 @@ export const en: Textos = {
       },
       probar: (url) => `Try ${url} in the HTTP client`,
       nota: 'Commands checked against the official cloudflared, ngrok, Expose and Tailscale documentation in December 2026. If something does not work, check their documentation: they may change.',
+      avisoPuerto:
+        'The port must be a whole number from 1 to 65535: the commands use 8080 until you fix it.',
+      avisoSitio:
+        'The site may only contain letters, digits, dots and hyphens (for example, miapp.test): the commands use miapp.test until you fix it.',
+      avisoCarpeta:
+        'The folder must be a path like C:\\ruta\\carpeta, without quotes or the characters $ ` % ! & | ; < > ^: the commands use the example path until you fix it.',
     },
     plantillasTuneles: {
       plantillas: {

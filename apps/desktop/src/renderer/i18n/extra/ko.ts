@@ -3792,6 +3792,11 @@ export const koExtra: TextosParciales = {
       },
       probar: (url) => `HTTP 클라이언트에서 ${url} 테스트`,
       nota: '명령은 2026년 12월에 cloudflared, ngrok, Expose, Tailscale 공식 문서로 확인했습니다. 작동하지 않으면 문서를 확인하세요. 바뀔 수 있습니다.',
+      avisoPuerto: '포트는 1~65535 사이의 정수여야 합니다. 고칠 때까지 명령에는 8080을 사용합니다.',
+      avisoSitio:
+        '사이트에는 문자, 숫자, 마침표, 하이픈만 쓸 수 있습니다(예: miapp.test). 고칠 때까지 명령에는 miapp.test를 사용합니다.',
+      avisoCarpeta:
+        '폴더는 C:\\ruta\\carpeta 같은 경로여야 하며 따옴표나 $ ` % ! & | ; < > ^ 문자를 쓸 수 없습니다. 고칠 때까지 명령에는 예시 경로를 사용합니다.',
     },
     plantillasTuneles: {
       plantillas: {

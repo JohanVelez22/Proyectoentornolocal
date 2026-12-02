@@ -3850,6 +3850,12 @@ export const trExtra: TextosParciales = {
       },
       probar: (url) => `${url} adresini HTTP istemcisinde dene`,
       nota: 'Komutlar Aralık 2026’da cloudflared, ngrok, Expose ve Tailscale’in resmî belgeleriyle denetlendi. Bir şey çalışmazsa belgelerine bakın: değişebilirler.',
+      avisoPuerto:
+        'Port 1 ile 65535 arasında bir tam sayı olmalı: düzeltene kadar komutlar 8080 kullanır.',
+      avisoSitio:
+        'Site yalnızca harf, rakam, nokta ve kısa çizgi içerebilir (örneğin miapp.test): düzeltene kadar komutlar miapp.test kullanır.',
+      avisoCarpeta:
+        'Klasör C:\\ruta\\carpeta gibi bir yol olmalı; tırnak ve $ ` % ! & | ; < > ^ karakterleri olmamalı: düzeltene kadar komutlar örnek yolu kullanır.',
     },
     plantillasTuneles: {
       plantillas: {

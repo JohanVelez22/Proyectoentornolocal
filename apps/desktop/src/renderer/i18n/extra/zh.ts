@@ -3518,6 +3518,11 @@ export const zhExtra: TextosParciales = {
       },
       probar: (url) => `在 HTTP 客户端中测试 ${url}`,
       nota: '这些命令已于 2026 年 12 月对照 cloudflared、ngrok、Expose 和 Tailscale 的官方文档检查。如有问题，请查阅其文档：可能会变化。',
+      avisoPuerto: '端口必须是 1 到 65535 之间的整数：在您改正之前，命令使用 8080。',
+      avisoSitio:
+        '站点只能包含字母、数字、点和连字符（例如 miapp.test）：在您改正之前，命令使用 miapp.test。',
+      avisoCarpeta:
+        '文件夹必须是类似 C:\\ruta\\carpeta 的路径，不能含引号或 $ ` % ! & | ; < > ^ 字符：在您改正之前，命令使用示例路径。',
     },
     plantillasTuneles: {
       plantillas: {

@@ -8504,6 +8504,12 @@ export const es = {
       },
       probar: (url: string) => `Probar ${url} en el Cliente HTTP`,
       nota: 'Órdenes comprobadas en la documentación oficial de cloudflared, ngrok, Expose y Tailscale en diciembre de 2026. Si algo no funciona, consulte su documentación: pueden cambiar.',
+      avisoPuerto:
+        'El puerto debe ser un número entero de 1 a 65535: las órdenes usan 8080 hasta que lo corrija.',
+      avisoSitio:
+        'El sitio solo puede tener letras, cifras, puntos y guiones (por ejemplo, miapp.test): las órdenes usan miapp.test hasta que lo corrija.',
+      avisoCarpeta:
+        'La carpeta debe ser una ruta como C:\\ruta\\carpeta, sin comillas ni los caracteres $ ` % ! & | ; < > ^: las órdenes usan la ruta de ejemplo hasta que la corrija.',
     },
     plantillasTuneles: {
       plantillas: {

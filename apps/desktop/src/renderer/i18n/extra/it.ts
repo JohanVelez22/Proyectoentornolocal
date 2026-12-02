@@ -3957,6 +3957,12 @@ export const itExtra: TextosParciales = {
       },
       probar: (url) => `Prova ${url} nel client HTTP`,
       nota: 'Comandi verificati nella documentazione ufficiale di cloudflared, ngrok, Expose e Tailscale a dicembre 2026. Se qualcosa non funziona, consulta la loro documentazione: possono cambiare.',
+      avisoPuerto:
+        'La porta deve essere un intero da 1 a 65535: i comandi usano 8080 finché non la correggi.',
+      avisoSitio:
+        'Il sito può contenere solo lettere, cifre, punti e trattini (ad esempio miapp.test): i comandi usano miapp.test finché non lo correggi.',
+      avisoCarpeta:
+        'La cartella deve essere un percorso come C:\\ruta\\carpeta, senza virgolette né i caratteri $ ` % ! & | ; < > ^: i comandi usano il percorso di esempio finché non la correggi.',
     },
     plantillasTuneles: {
       plantillas: {

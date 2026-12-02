@@ -3896,6 +3896,11 @@ export const jaExtra: TextosParciales = {
       },
       probar: (url) => `${url} を HTTP クライアントで試す`,
       nota: 'コマンドは 2026 年 12 月に cloudflared、ngrok、Expose、Tailscale の公式ドキュメントで確認しました。動かない場合は各ドキュメントを確認してください。変更されることがあります。',
+      avisoPuerto: 'ポートは 1〜65535 の整数にしてください。直すまでコマンドには 8080 を使います。',
+      avisoSitio:
+        'サイトに使えるのは英字、数字、ピリオド、ハイフンだけです（例: miapp.test）。直すまでコマンドには miapp.test を使います。',
+      avisoCarpeta:
+        'フォルダーは C:\\ruta\\carpeta のようなパスにし、引用符や $ ` % ! & | ; < > ^ を含めないでください。直すまでコマンドには例のパスを使います。',
     },
     plantillasTuneles: {
       plantillas: {

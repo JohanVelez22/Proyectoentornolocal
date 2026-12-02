@@ -3869,6 +3869,12 @@ export const idExtra: TextosParciales = {
       },
       probar: (url) => `Coba ${url} di klien HTTP`,
       nota: 'Perintah diperiksa dengan dokumentasi resmi cloudflared, ngrok, Expose, dan Tailscale pada Desember 2026. Jika ada yang tidak berjalan, periksa dokumentasinya: bisa berubah.',
+      avisoPuerto:
+        'Port harus bilangan bulat 1 sampai 65535: perintah memakai 8080 sampai Anda memperbaikinya.',
+      avisoSitio:
+        'Situs hanya boleh berisi huruf, angka, titik, dan tanda hubung (misalnya miapp.test): perintah memakai miapp.test sampai Anda memperbaikinya.',
+      avisoCarpeta:
+        'Folder harus berupa jalur seperti C:\\ruta\\carpeta, tanpa tanda kutip atau karakter $ ` % ! & | ; < > ^: perintah memakai jalur contoh sampai Anda memperbaikinya.',
     },
     plantillasTuneles: {
       plantillas: {

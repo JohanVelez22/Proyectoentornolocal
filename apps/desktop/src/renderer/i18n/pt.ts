@@ -8515,6 +8515,12 @@ export const pt: Textos = {
       },
       probar: (url) => `Testar ${url} no Cliente HTTP`,
       nota: 'Comandos conferidos na documentação oficial do cloudflared, ngrok, Expose e Tailscale em dezembro de 2026. Se algo não funcionar, consulte a documentação: podem mudar.',
+      avisoPuerto:
+        'A porta deve ser um número inteiro de 1 a 65535: os comandos usam 8080 até você corrigi-la.',
+      avisoSitio:
+        'O site só pode ter letras, algarismos, pontos e hífens (por exemplo, miapp.test): os comandos usam miapp.test até você corrigi-lo.',
+      avisoCarpeta:
+        'A pasta deve ser um caminho como C:\\ruta\\carpeta, sem aspas nem os caracteres $ ` % ! & | ; < > ^: os comandos usam o caminho de exemplo até você corrigi-la.',
     },
     plantillasTuneles: {
       plantillas: {
