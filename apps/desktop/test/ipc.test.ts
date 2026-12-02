@@ -1346,6 +1346,7 @@ describe('registrarIpc', () => {
         'herramientas.entorno',
         'herramientas.equipo',
         'herramientas.eventosDisco',
+        'herramientas.formatoUnidades',
         'herramientas.leerImagen',
         'herramientas.guardarImagen',
         'herramientas.tamanoRedimensionado',

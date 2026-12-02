@@ -222,6 +222,6 @@ describe('ListaComas.vue en un DOM real', () => {
     const el = await montar();
     (el.querySelector('[data-testid="lista-probar"]') as HTMLButtonElement).click();
     await nextTick();
-    expect(salida(el)).toBe("Ana López, O'Brien, Luis Pérez, Ana López");
+    expect(salida(el)).toBe("Ana Lopez, O'Brien, Luis Perez, Ana Lopez");
   });
 });

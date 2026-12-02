@@ -67,8 +67,8 @@ onMounted(() => {
     .discoUso.unidades()
     .then((l) => (unidades.value = l))
     .catch(() => (unidades.value = []));
-  void api()
-    .herramientas.formatoUnidades()
+  void Promise.resolve()
+    .then(() => api().herramientas.formatoUnidades())
     .then((l) => (formatos.value = l))
     .catch(() => undefined);
   // «Abrir en Uso del disco» desde Info de archivo (D55): la carpeta ya está registrada.

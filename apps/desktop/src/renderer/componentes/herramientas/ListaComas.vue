@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Copy, SwapVertical, SwapHorizontal } from '@vicons/ionicons5';
-import { NButton, NCheckbox, NIcon, NInput, NSelect } from 'naive-ui';
+import { NButton, NCheckbox, NIcon, NInput } from 'naive-ui';
 import { computed, reactive, ref } from 'vue';
 import { useCopiar } from '../../composables/useHerramienta';
 import { textos } from '../../i18n';
@@ -14,6 +14,7 @@ import {
   type SeparadorSalida,
 } from '../../utilidades/listaComas';
 import AvisoPlegable from '../AvisoPlegable.vue';
+import Desplegable from '../Desplegable.vue';
 
 /**
  * «Lista ↔ comas»: una columna de Excel (una por línea) pasa a valores separados por comas para
@@ -24,7 +25,7 @@ const t = textos.herramientas.listaComas;
 const copiar = useCopiar();
 
 /** Ejemplo típico de una columna pegada de Excel: `\r\n`, una celda vacía, un duplicado y un apóstrofo. */
-const EJEMPLO = "Ana López\r\nO'Brien\r\n\r\nLuis Pérez\r\nAna López\r\n";
+const EJEMPLO = "Ana Lopez\r\nO'Brien\r\n\r\nLuis Perez\r\nAna Lopez\r\n";
 
 const entrada = ref('');
 const forzar = ref<Direccion | null>(null);
@@ -153,7 +154,7 @@ function probarEjemplo(): void {
       <template v-if="aComas">
         <label class="campo">
           <span class="herr-etiqueta">{{ t.opciones.separador }}</span>
-          <NSelect
+          <Desplegable
             v-model:value="opciones.separador"
             size="small"
             :options="opcionesSeparador"
@@ -163,7 +164,7 @@ function probarEjemplo(): void {
         </label>
         <label class="campo">
           <span class="herr-etiqueta">{{ t.opciones.comillas }}</span>
-          <NSelect
+          <Desplegable
             v-model:value="opciones.comillas"
             size="small"
             :options="opcionesComillas"
@@ -248,7 +249,6 @@ function probarEjemplo(): void {
 }
 .estado {
   min-width: 0;
-  margin-left: var(--wc-esp-2);
 }
 .opciones {
   display: flex;

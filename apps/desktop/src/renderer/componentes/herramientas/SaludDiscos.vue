@@ -98,8 +98,8 @@ const pideAdmin = computed(
 
 /** El formato es un dato aparte y nunca falla: si no llega, simplemente no se muestra. */
 function cargarFormato(): void {
-  void api()
-    .herramientas.formatoUnidades()
+  void Promise.resolve()
+    .then(() => api().herramientas.formatoUnidades())
     .then((l) => (formatos.value = l))
     .catch(() => undefined);
 }

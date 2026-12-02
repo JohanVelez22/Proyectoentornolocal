@@ -95,6 +95,82 @@ describe('Entorno del sistema sin la salud de los discos', () => {
     expect(salud).not.toBeNull();
     expect(salud.querySelector('[data-testid="eventos-disco"]')).not.toBeNull();
   });
+
+  it('muestra la tabla de particiones del disco y el sistema de archivos de cada unidad', async () => {
+    const disco = {
+      clave: 'd0',
+      numero: 0,
+      modelo: 'Disco de ejemplo',
+      medio: 'ssd',
+      bus: 'nvme',
+      tamanoBytes: 1_000_204_886_016,
+      salud: 'healthy',
+      operacional: ['OK'],
+      contadores: null,
+      motivoSinContadores: 'admin',
+      prediccionFallo: null,
+      unidades: ['C:', 'D:'],
+      veredicto: 'bien',
+      motivos: [],
+      contieneDatos: false,
+      contieneProyectos: false,
+    };
+    const api = {
+      herramientas: {
+        saludDiscos: vi.fn(async () => ({
+          discos: [disco],
+          prediccion: 'ok',
+          conAdmin: false,
+          leidoEn: '2026-11-30T12:00:00.000Z',
+        })),
+        eventosDisco: vi.fn(async () => []),
+        formatoUnidades: vi.fn(async () => [
+          {
+            unidad: 'C:',
+            disco: 0,
+            estiloParticion: 'gpt',
+            sistemaArchivos: 'NTFS',
+            etiqueta: 'Windows',
+          },
+          {
+            unidad: 'D:',
+            disco: 0,
+            estiloParticion: 'gpt',
+            sistemaArchivos: 'ReFS',
+            etiqueta: null,
+          },
+        ]),
+      },
+    };
+    const el = montar(SaludDiscos, api);
+    await vi.waitFor(() =>
+      expect(el.querySelector('[data-testid="disco-particion"]')?.textContent?.trim()).toBe('GPT'),
+    );
+    const t = diccionarios.es.herramientas.entorno.discos.formato;
+    expect(el.querySelector('[data-testid="disco-particion"]')!.getAttribute('aria-label')).toBe(
+      `${t.particion}: GPT. ${t.ayuda.gpt}`,
+    );
+    expect(el.querySelector('[data-testid="disco-unidades"]')!.textContent).toContain(
+      'C: (NTFS · Windows) D: (ReFS)',
+    );
+  });
+
+  it('si el formato no se puede leer, no se muestra (y la salud sale igual)', async () => {
+    const api = {
+      herramientas: {
+        saludDiscos: vi.fn(async () => ({ discos: [], leidoEn: '2026-11-30T12:00:00.000Z' })),
+        eventosDisco: vi.fn(async () => []),
+        formatoUnidades: vi.fn(async () => {
+          throw new Error('sin lectura');
+        }),
+      },
+    };
+    const el = montar(SaludDiscos, api);
+    await vi.waitFor(() => expect(api.herramientas.formatoUnidades).toHaveBeenCalled());
+    await nextTick();
+    expect(el.querySelector('[data-testid="disco-particion"]')).toBeNull();
+    expect(el.querySelector('[data-testid="salud-discos"]')).not.toBeNull();
+  });
 });
 
 describe('Salud de discos como herramienta propia', () => {

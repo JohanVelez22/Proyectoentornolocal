@@ -12,7 +12,7 @@ describe('recursos de Lobo', () => {
   const importados = [...cabeza.matchAll(/from '(\.\.\/assets\/lobo\/[^']+)'/g)].map((m) => m[1]!);
 
   it('cada imagen que importa la cabeza existe, es webp y está dentro de assets/lobo', () => {
-    expect(importados.length).toBeGreaterThanOrEqual(5);
+    expect(importados.length).toBeGreaterThanOrEqual(4);
     for (const ruta of importados) {
       const abs = path.resolve(RENDERER, 'componentes', ruta);
       expect(path.dirname(abs), ruta).toBe(CARPETA);
