@@ -59,8 +59,9 @@ describe('QA final del cierre', () => {
   });
 
   it('M6, M7 y M8: nota del FTP solo al compartir, MCP sin programa y limpiar con confirmación', () => {
-    expect(fuente('componentes', 'herramientas', 'Compartir.vue')).toContain(
-      '<p v-if="!recibir" class="herr-tenue">{{ t.sinFtp }}</p>',
+    // Ronda usuario: la nota sigue solo al compartir y ahora lleva al modo «Red local por FTP».
+    expect(fuente('componentes', 'herramientas', 'Compartir.vue')).toMatch(
+      /<p v-if="!recibir" class="herr-tenue">\s*\{\{ t\.sinFtp \}\}\s*<NButton[^>]*@click="modo = 'ftp'"/,
     );
     expect(fuente('componentes', 'TarjetaAgente.vue')).toContain('t.conectadoSinPrograma');
     const panel = fuente('componentes', 'PanelAvisos.vue');

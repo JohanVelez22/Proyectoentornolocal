@@ -648,6 +648,11 @@ export const en: Textos = {
         'Sharing on the internet must be confirmed in the WolfCore Dev window.',
       'compartir.topes_invalidos':
         'The limits are not valid: the per-file limit goes from 1 to 4096 MB, the total from 1 to 16384 MB, and the per-file limit cannot exceed the total.',
+      'compartir.ftp_sin_red':
+        'This computer is not connected to a local network: there is no one to share with via FTP.',
+      'compartir.ftp_sin_puerto':
+        'There is no free port for the Share FTP (2122–2141): close the program using them.',
+      'compartir.ftp_subir_archivo': 'To allow uploads, share a folder (not a file).',
       'compartir.destino_sitio':
         'A site or project folder (or anything inside it) cannot be used to receive files: choose another one.',
       'ia.ollama_ajeno':
@@ -6332,6 +6337,60 @@ export const en: Textos = {
       },
       ngrokSinToken: 'ngrok needs your token: save it in the tunnel options of a site.',
       compartir: 'Share…',
+      modo: {
+        enlace: 'Link (tunnel)',
+        ftp: 'Local network via FTP',
+        activo: 'Active',
+        irFtp: 'Share on the local network via FTP',
+      },
+      ftp: {
+        avisoTitulo: 'FTP is not encrypted',
+        aviso:
+          'The user name, password and files travel in clear text over the network: anyone on it could see them. Use it only on trusted networks (your home or office). For the internet or public networks, use the link with a tunnel.',
+        explicacion:
+          'Opens an FTP server only while you share, with a new user name and password for this time. Computers on your local network connect with an FTP client (FileZilla, WinSCP or File Explorer).',
+        soloLectura:
+          'By default it is read-only: files can be viewed and downloaded, but nothing can be changed or deleted.',
+        permitirSubir: 'Allow uploading files',
+        permitirSubirAyuda:
+          'Uploads go to a new “Recibidos …” subfolder inside the shared folder: with safe names, never overwriting anything, marked as coming from another computer and within these limits. Nothing is deleted or renamed.',
+        subirSoloCarpeta: 'To allow uploads, share a folder.',
+        iniciar: 'Share via FTP…',
+        abriendo: 'Opening FTP…',
+        activa: 'Shared on the local network via FTP',
+        direccion: 'Address',
+        copiarDireccion: 'Copy the FTP address',
+        usuario: 'User',
+        clave: 'Password',
+        mostrarClave: 'Show',
+        ocultarClave: 'Hide',
+        qr: 'QR code of the FTP address',
+        qrAviso: 'It only contains the address: the password is typed when connecting.',
+        ayudaCliente:
+          'On the other computer, open the address in File Explorer or an FTP client (passive mode) and type the user name and password. If Windows asks about the firewall, allow private networks only.',
+        subidaEn: (carpeta: string) => `Uploads are allowed to the “${carpeta}” folder.`,
+        confirmarTitulo: 'Share on the local network via FTP?',
+        confirmarPregunta:
+          'Computers on your local network will be able to view and download this:',
+        confirmarAviso: (duracion: string) =>
+          `Anyone with the user name and password can connect for ${duracion}. FTP is not encrypted: use it only on a trusted network. You can stop sharing earlier.`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `Anyone with the user name and password can connect for ${duracion} and upload up to ${total}. FTP is not encrypted: use it only on a trusted network. You can stop sharing earlier.`,
+        confirmarBoton: 'Share via FTP',
+        fin: {
+          vencio: 'FTP closed: the time ran out.',
+          tope: 'FTP closed: the upload limit was reached.',
+        },
+        registroAyuda:
+          'Logins, downloads and uploads from computers on your network (never the password).',
+        registroVacio: 'Nobody has connected yet.',
+        entrada: 'Login',
+        entradaFallida: 'Login rejected',
+        vacio: {
+          titulo: 'Nothing shared via FTP',
+          texto: 'Choose a folder or a file to share it with computers on your local network.',
+        },
+      },
       sinFtp:
         'FTP is not shared through a tunnel: it is unencrypted and the tunnel only carries HTTP.',
       vacio: {

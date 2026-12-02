@@ -25,7 +25,7 @@ export function urlFtp(o: { usuario: string; host: string; puerto: number }): st
 }
 
 /** Mensaje único para usuario desconocido, clave mala o sitio sin FTP: no revela cuál falló. */
-const MENSAJE_LOGIN = 'Usuario o clave incorrectos';
+export const MENSAJE_LOGIN = 'Usuario o clave incorrectos';
 
 const LARGO_CLAVE = 16;
 
@@ -38,20 +38,72 @@ const registroSilencioso = (): Record<string, unknown> => {
 };
 
 /** Comparación en tiempo constante (se comparan las huellas, que siempre miden lo mismo). */
-function clavesIguales(a: string, b: string): boolean {
+export function clavesIguales(a: string, b: string): boolean {
   const h = (s: string): Buffer => createHash('sha256').update(s, 'utf8').digest();
   return timingSafeEqual(h(a), h(b));
 }
 
 const claveDe = (sitioId: string): `ftp:${string}` => `ftp:${sitioId}`;
 
-type ServidorBase = {
+export type ServidorBase = {
   listen(): Promise<unknown>;
   close(): Promise<unknown>;
   on(evento: string, fn: (...a: never[]) => void): unknown;
   connections: Record<string, unknown>;
   disconnectClient(id: string): Promise<unknown>;
 };
+
+/** Datos de un intento de entrada que da ftp-srv (la conexión trae su IP en `ip`). */
+export interface IntentoLogin {
+  connection: { id: string; ip?: string; on?: (e: string, fn: (...a: unknown[]) => void) => void };
+  username: string;
+  password: string;
+}
+
+/**
+ * Un servidor de ftp-srv que escucha en `host:puerto` y anuncia esa misma IP en PASV (rango
+ * `pasivos`). Solo modo pasivo, sin anónimo y sin tocar las señales del proceso. Lo usan el FTP de
+ * los sitios y el FTP de Compartir en la red local (ronda usuario).
+ */
+export function crearServidorFtp(o: {
+  host: string;
+  puerto: number;
+  pasivos: readonly number[];
+  autenticar: (d: IntentoLogin) => Promise<{ fs: unknown; root: string }>;
+  alDesconectar?: (id: string) => void;
+}): ServidorBase {
+  const antes = new Map(
+    (['SIGTERM', 'SIGINT', 'SIGQUIT'] as const).map((s) => [s, new Set(process.listeners(s))]),
+  );
+  const FtpSrv = ftpSrv as unknown as new (o: Record<string, unknown>) => ServidorBase;
+  const servidor = new FtpSrv({
+    url: `ftp://${o.host}:${o.puerto}`,
+    // El canal de datos escucha en la misma IP que el de órdenes (ftp-srv usa su `hostname`).
+    pasv_url: o.host,
+    pasv_min: Math.min(...o.pasivos),
+    pasv_max: Math.max(...o.pasivos),
+    anonymous: false,
+    // Solo modo pasivo: sin PORT/EPRT el servidor nunca abre conexiones hacia el cliente.
+    blacklist: ['PORT', 'EPRT'],
+    log: registroSilencioso(),
+  });
+  // ftp-srv se cierra con process.exit() ante estas señales: aquí no debe tocarlas.
+  for (const [s, previos] of antes) {
+    for (const f of process.listeners(s)) if (!previos.has(f)) process.removeListener(s, f);
+  }
+  servidor.on('login', ((
+    datos: IntentoLogin,
+    resolver: (r: unknown) => void,
+    rechazar: (e: Error) => void,
+  ) => {
+    void o.autenticar(datos).then(resolver, () => rechazar(new Error(MENSAJE_LOGIN)));
+  }) as never);
+  if (o.alDesconectar) {
+    const fin = o.alDesconectar;
+    servidor.on('disconnect', ((datos: { id: string }) => fin(datos.id)) as never);
+  }
+  return servidor;
+}
 
 /**
  * Servidor FTP del proceso (`ftp-srv`): un usuario por sitio, encerrado en la carpeta del
@@ -97,39 +149,13 @@ export class ServidorFtp {
 
   /** Un servidor de ftp-srv que escucha en `host` y anuncia esa misma IP en PASV. */
   private crearServidor(host: string, puerto: number, pasivos: readonly number[]): ServidorBase {
-    const antes = new Map(
-      (['SIGTERM', 'SIGINT', 'SIGQUIT'] as const).map((s) => [s, new Set(process.listeners(s))]),
-    );
-    const FtpSrv = ftpSrv as unknown as new (o: Record<string, unknown>) => ServidorBase;
-    const servidor = new FtpSrv({
-      url: `ftp://${host}:${puerto}`,
-      // El canal de datos escucha en la misma IP que el de órdenes (ftp-srv usa su `hostname`).
-      pasv_url: host,
-      pasv_min: Math.min(...pasivos),
-      pasv_max: Math.max(...pasivos),
-      anonymous: false,
-      // Solo modo pasivo: sin PORT/EPRT el servidor nunca abre conexiones hacia el cliente.
-      blacklist: ['PORT', 'EPRT'],
-      log: registroSilencioso(),
+    return crearServidorFtp({
+      host,
+      puerto,
+      pasivos,
+      autenticar: (d) => this.autenticar(d.connection, d.username, d.password),
+      alDesconectar: (id) => this.sesiones.delete(id),
     });
-    // ftp-srv se cierra con process.exit() ante estas señales: aquí no debe tocarlas.
-    for (const [s, previos] of antes) {
-      for (const f of process.listeners(s)) if (!previos.has(f)) process.removeListener(s, f);
-    }
-
-    servidor.on('login', ((
-      datos: { connection: { id: string }; username: string; password: string },
-      resolver: (r: unknown) => void,
-      rechazar: (e: Error) => void,
-    ) => {
-      void this.autenticar(datos.connection, datos.username, datos.password).then(resolver, () =>
-        rechazar(new Error(MENSAJE_LOGIN)),
-      );
-    }) as never);
-    servidor.on('disconnect', ((datos: { id: string }) => {
-      this.sesiones.delete(datos.id);
-    }) as never);
-    return servidor;
   }
 
   /**

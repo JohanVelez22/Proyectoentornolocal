@@ -508,6 +508,11 @@ export const idExtra: TextosParciales = {
         'Berbagi di internet harus dikonfirmasi di jendela WolfCore Dev.',
       'compartir.topes_invalidos':
         'Batas tidak valid: batas per file 1 sampai 4096 MB, total 1 sampai 16384 MB, dan batas per file tidak boleh melebihi total.',
+      'compartir.ftp_sin_red':
+        'Komputer ini tidak terhubung ke jaringan lokal: tidak ada yang bisa diajak berbagi lewat FTP.',
+      'compartir.ftp_sin_puerto':
+        'Tidak ada port kosong untuk FTP Bagikan (2122–2141): tutup program yang memakainya.',
+      'compartir.ftp_subir_archivo': 'Untuk mengizinkan unggahan, bagikan folder (bukan file).',
       'compartir.destino_sitio':
         'Folder situs atau proyek (atau apa pun di dalamnya) tidak dapat dipakai untuk menerima file: pilih yang lain.',
       'ia.ollama_ajeno':
@@ -2821,6 +2826,59 @@ export const idExtra: TextosParciales = {
       },
       ngrokSinToken: 'ngrok membutuhkan token Anda: simpan di opsi terowongan sebuah situs.',
       compartir: 'Bagikan…',
+      modo: {
+        enlace: 'Tautan (tunnel)',
+        ftp: 'Jaringan lokal lewat FTP',
+        activo: 'Aktif',
+        irFtp: 'Bagikan di jaringan lokal lewat FTP',
+      },
+      ftp: {
+        avisoTitulo: 'FTP tidak dienkripsi',
+        aviso:
+          'Nama pengguna, kata sandi, dan file dikirim tanpa enkripsi di jaringan: siapa pun di dalamnya bisa melihatnya. Gunakan hanya di jaringan tepercaya (rumah atau kantor). Untuk internet atau jaringan publik, gunakan tautan dengan tunnel.',
+        explicacion:
+          'Membuka server FTP hanya selama berbagi, dengan nama pengguna dan kata sandi baru untuk kali ini. Komputer di jaringan lokal Anda terhubung dengan klien FTP (FileZilla, WinSCP, atau File Explorer).',
+        soloLectura:
+          'Secara bawaan hanya-baca: bisa dilihat dan diunduh, tetapi tidak ada yang bisa diubah atau dihapus.',
+        permitirSubir: 'Izinkan mengunggah file',
+        permitirSubirAyuda:
+          'Unggahan masuk ke subfolder baru «Recibidos …» di dalam folder yang dibagikan: dengan nama aman, tanpa menimpa apa pun, ditandai sebagai berasal dari komputer lain, dan dalam batas berikut. Tidak ada yang dihapus atau diganti namanya.',
+        subirSoloCarpeta: 'Untuk mengizinkan unggahan, bagikan sebuah folder.',
+        iniciar: 'Bagikan lewat FTP…',
+        abriendo: 'Membuka FTP…',
+        activa: 'Dibagikan di jaringan lokal lewat FTP',
+        direccion: 'Alamat',
+        copiarDireccion: 'Salin alamat FTP',
+        usuario: 'Pengguna',
+        clave: 'Kata sandi',
+        mostrarClave: 'Tampilkan',
+        ocultarClave: 'Sembunyikan',
+        qr: 'Kode QR alamat FTP',
+        qrAviso: 'Hanya berisi alamat: kata sandi diketik saat terhubung.',
+        ayudaCliente:
+          'Di komputer lain, buka alamat di File Explorer atau klien FTP (mode pasif), lalu ketik nama pengguna dan kata sandi. Jika Windows menanyakan firewall, izinkan hanya jaringan pribadi.',
+        subidaEn: (carpeta: string) => `Unggahan bisa ke folder «${carpeta}».`,
+        confirmarTitulo: 'Bagikan di jaringan lokal lewat FTP?',
+        confirmarPregunta: 'Komputer di jaringan lokal Anda akan bisa melihat dan mengunduh ini:',
+        confirmarAviso: (duracion: string) =>
+          `Siapa pun yang punya nama pengguna dan kata sandi bisa terhubung selama ${duracion}. FTP tidak dienkripsi: gunakan hanya di jaringan tepercaya. Anda bisa berhenti berbagi lebih awal.`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `Siapa pun yang punya nama pengguna dan kata sandi bisa terhubung selama ${duracion} dan mengunggah hingga ${total}. FTP tidak dienkripsi: gunakan hanya di jaringan tepercaya. Anda bisa berhenti berbagi lebih awal.`,
+        confirmarBoton: 'Bagikan lewat FTP',
+        fin: {
+          vencio: 'FTP ditutup: waktunya habis.',
+          tope: 'FTP ditutup: batas penerimaan tercapai.',
+        },
+        registroAyuda:
+          'Login, unduhan, dan unggahan dari komputer di jaringan Anda (kata sandi tidak pernah dicatat).',
+        registroVacio: 'Belum ada yang terhubung.',
+        entrada: 'Login',
+        entradaFallida: 'Login ditolak',
+        vacio: {
+          titulo: 'Tidak ada yang dibagikan lewat FTP',
+          texto: 'Pilih folder atau file untuk dibagikan dengan komputer di jaringan lokal Anda.',
+        },
+      },
       sinFtp:
         'FTP tidak dibagikan melalui terowongan: tidak terenkripsi dan terowongan hanya membawa HTTP.',
       vacio: {

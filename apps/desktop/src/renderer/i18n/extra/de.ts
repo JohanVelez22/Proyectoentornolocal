@@ -551,6 +551,12 @@ export const deExtra: TextosParciales = {
         'Die Freigabe im Internet muss im Fenster von WolfCore Dev bestätigt werden.',
       'compartir.topes_invalidos':
         'Die Grenzen sind ungültig: pro Datei 1 bis 4096 MB, gesamt 1 bis 16384 MB, und die Grenze pro Datei darf nicht größer als die Gesamtgrenze sein.',
+      'compartir.ftp_sin_red':
+        'Dieser Computer ist mit keinem lokalen Netz verbunden: Es gibt niemanden, mit dem per FTP geteilt werden kann.',
+      'compartir.ftp_sin_puerto':
+        'Für das Freigabe-FTP ist kein Port frei (2122–2141): Schließen Sie das Programm, das sie belegt.',
+      'compartir.ftp_subir_archivo':
+        'Um Hochladen zu erlauben, geben Sie einen Ordner frei (keine Datei).',
       'compartir.destino_sitio':
         'Der Ordner einer Website oder eines Projekts (und nichts darin) eignet sich nicht zum Empfangen von Dateien: Wählen Sie einen anderen.',
       'ia.ollama_ajeno':
@@ -2964,6 +2970,60 @@ export const deExtra: TextosParciales = {
       ngrokSinToken:
         'ngrok benötigt Ihren Token: Speichern Sie ihn in den Tunnel-Optionen einer Site.',
       compartir: 'Freigeben…',
+      modo: {
+        enlace: 'Link (Tunnel)',
+        ftp: 'Lokales Netz per FTP',
+        activo: 'Aktiv',
+        irFtp: 'Im lokalen Netz per FTP freigeben',
+      },
+      ftp: {
+        avisoTitulo: 'FTP ist unverschlüsselt',
+        aviso:
+          'Benutzername, Passwort und Dateien gehen unverschlüsselt durchs Netz: Jeder darin könnte sie sehen. Verwenden Sie es nur in vertrauenswürdigen Netzen (Zuhause oder Büro). Für das Internet oder öffentliche Netze verwenden Sie den Link mit Tunnel.',
+        explicacion:
+          'Öffnet einen FTP-Server nur während der Freigabe, mit neuem Benutzernamen und Passwort für dieses Mal. Computer in Ihrem lokalen Netz verbinden sich mit einem FTP-Client (FileZilla, WinSCP oder Datei-Explorer).',
+        soloLectura:
+          'Standardmäßig schreibgeschützt: Ansehen und Herunterladen ist möglich, Ändern oder Löschen nicht.',
+        permitirSubir: 'Hochladen erlauben',
+        permitirSubirAyuda:
+          'Hochgeladenes landet in einem neuen Unterordner „Recibidos …“ im freigegebenen Ordner: mit sicheren Namen, ohne etwas zu überschreiben, als von einem anderen Computer stammend markiert und innerhalb dieser Grenzen. Nichts wird gelöscht oder umbenannt.',
+        subirSoloCarpeta: 'Um Hochladen zu erlauben, geben Sie einen Ordner frei.',
+        iniciar: 'Per FTP freigeben…',
+        abriendo: 'FTP wird geöffnet…',
+        activa: 'Im lokalen Netz per FTP freigegeben',
+        direccion: 'Adresse',
+        copiarDireccion: 'FTP-Adresse kopieren',
+        usuario: 'Benutzer',
+        clave: 'Passwort',
+        mostrarClave: 'Anzeigen',
+        ocultarClave: 'Ausblenden',
+        qr: 'QR-Code der FTP-Adresse',
+        qrAviso: 'Enthält nur die Adresse: Das Passwort wird beim Verbinden eingegeben.',
+        ayudaCliente:
+          'Öffnen Sie die Adresse auf dem anderen Computer im Datei-Explorer oder in einem FTP-Client (passiver Modus) und geben Sie Benutzer und Passwort ein. Fragt Windows nach der Firewall, erlauben Sie nur private Netzwerke.',
+        subidaEn: (carpeta: string) => `Hochladen ist in den Ordner „${carpeta}“ möglich.`,
+        confirmarTitulo: 'Im lokalen Netz per FTP freigeben?',
+        confirmarPregunta: 'Computer in Ihrem lokalen Netz können dies ansehen und herunterladen:',
+        confirmarAviso: (duracion: string) =>
+          `Wer Benutzer und Passwort hat, kann sich ${duracion} lang verbinden. FTP ist unverschlüsselt: nur in einem vertrauenswürdigen Netz verwenden. Sie können die Freigabe vorher beenden.`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `Wer Benutzer und Passwort hat, kann sich ${duracion} lang verbinden und bis zu ${total} hochladen. FTP ist unverschlüsselt: nur in einem vertrauenswürdigen Netz verwenden. Sie können die Freigabe vorher beenden.`,
+        confirmarBoton: 'Per FTP freigeben',
+        fin: {
+          vencio: 'FTP geschlossen: Die Zeit ist abgelaufen.',
+          tope: 'FTP geschlossen: Die Empfangsgrenze wurde erreicht.',
+        },
+        registroAyuda:
+          'Anmeldungen, Downloads und Uploads der Computer in Ihrem Netz (nie das Passwort).',
+        registroVacio: 'Noch hat sich niemand verbunden.',
+        entrada: 'Anmeldung',
+        entradaFallida: 'Anmeldung abgelehnt',
+        vacio: {
+          titulo: 'Nichts per FTP freigegeben',
+          texto:
+            'Wählen Sie einen Ordner oder eine Datei, um sie mit Computern in Ihrem lokalen Netz zu teilen.',
+        },
+      },
       sinFtp:
         'FTP wird nicht über einen Tunnel freigegeben: Es ist unverschlüsselt und der Tunnel überträgt nur HTTP.',
       vacio: {

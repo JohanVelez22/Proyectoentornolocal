@@ -657,6 +657,12 @@ export const pt: Textos = {
         'Compartilhar na internet exige confirmação na janela do WolfCore Dev.',
       'compartir.topes_invalidos':
         'Os limites não são válidos: o limite por arquivo vai de 1 a 4096 MB, o total de 1 a 16384 MB, e o limite por arquivo não pode ser maior que o total.',
+      'compartir.ftp_sin_red':
+        'Este computador não está conectado a uma rede local: não há com quem compartilhar por FTP.',
+      'compartir.ftp_sin_puerto':
+        'Não há uma porta livre para o FTP de Compartilhar (2122–2141): feche o programa que as usa.',
+      'compartir.ftp_subir_archivo':
+        'Para permitir envios, compartilhe uma pasta (não um arquivo).',
       'compartir.destino_sitio':
         'A pasta de um site ou projeto (nem nada dentro dela) não serve para receber arquivos: escolha outra.',
       'ia.ollama_ajeno':
@@ -6389,6 +6395,59 @@ export const pt: Textos = {
       },
       ngrokSinToken: 'O ngrok precisa do seu token: guarde-o nas opções do túnel de um site.',
       compartir: 'Compartilhar…',
+      modo: {
+        enlace: 'Link (túnel)',
+        ftp: 'Rede local por FTP',
+        activo: 'Ativo',
+        irFtp: 'Compartilhar na rede local por FTP',
+      },
+      ftp: {
+        avisoTitulo: 'O FTP não é criptografado',
+        aviso:
+          'O usuário, a senha e os arquivos trafegam sem criptografia pela rede: qualquer pessoa nela poderia vê-los. Use apenas em redes de confiança (sua casa ou escritório). Para a internet ou redes públicas, use o link com túnel.',
+        explicacion:
+          'Abre um servidor FTP só enquanto você compartilha, com um usuário e uma senha novos para esta vez. Os computadores da sua rede local entram com um cliente FTP (FileZilla, WinSCP ou o Explorador de Arquivos).',
+        soloLectura:
+          'Por padrão é somente leitura: é possível ver e baixar, mas não alterar nem apagar nada.',
+        permitirSubir: 'Permitir enviar arquivos',
+        permitirSubirAyuda:
+          'O que for enviado vai para uma subpasta nova «Recibidos …» dentro da pasta compartilhada: com nomes seguros, sem sobrescrever nada, marcado como vindo de outro computador e com estes limites. Nada é apagado nem renomeado.',
+        subirSoloCarpeta: 'Para permitir envios, compartilhe uma pasta.',
+        iniciar: 'Compartilhar por FTP…',
+        abriendo: 'Abrindo o FTP…',
+        activa: 'Compartilhado na rede local por FTP',
+        direccion: 'Endereço',
+        copiarDireccion: 'Copiar o endereço FTP',
+        usuario: 'Usuário',
+        clave: 'Senha',
+        mostrarClave: 'Mostrar',
+        ocultarClave: 'Ocultar',
+        qr: 'Código QR do endereço FTP',
+        qrAviso: 'Só contém o endereço: a senha é digitada ao conectar.',
+        ayudaCliente:
+          'No outro computador, abra o endereço no Explorador de Arquivos ou num cliente FTP (modo passivo) e digite o usuário e a senha. Se o Windows perguntar pelo firewall, permita só as redes privadas.',
+        subidaEn: (carpeta: string) => `É possível enviar para a pasta «${carpeta}».`,
+        confirmarTitulo: 'Compartilhar na rede local por FTP?',
+        confirmarPregunta: 'Os computadores da sua rede local poderão ver e baixar isto:',
+        confirmarAviso: (duracion: string) =>
+          `Quem tiver o usuário e a senha poderá entrar durante ${duracion}. O FTP não é criptografado: use-o só numa rede de confiança. Você pode deixar de compartilhar antes.`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `Quem tiver o usuário e a senha poderá entrar durante ${duracion} e enviar até ${total}. O FTP não é criptografado: use-o só numa rede de confiança. Você pode deixar de compartilhar antes.`,
+        confirmarBoton: 'Compartilhar por FTP',
+        fin: {
+          vencio: 'O FTP foi fechado: o tempo acabou.',
+          tope: 'O FTP foi fechado: o limite do que se podia receber foi atingido.',
+        },
+        registroAyuda: 'Entradas, downloads e envios dos computadores da sua rede (nunca a senha).',
+        registroVacio: 'Ninguém se conectou ainda.',
+        entrada: 'Entrada',
+        entradaFallida: 'Entrada recusada',
+        vacio: {
+          titulo: 'Nada compartilhado por FTP',
+          texto:
+            'Escolha uma pasta ou um arquivo para compartilhá-lo com os computadores da sua rede local.',
+        },
+      },
       sinFtp:
         'O FTP não é compartilhado por túnel: vai sem criptografia e o túnel só deixa passar HTTP.',
       vacio: {

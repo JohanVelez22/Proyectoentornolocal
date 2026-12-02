@@ -8,6 +8,7 @@ import type { LineasContenedor } from './contenedores/contenedores';
 import type { MotorBd } from './bd/env';
 import type { FinBusqueda, LoteBusqueda } from './herramientas/buscar';
 import type { EstadoCompartir } from './compartir/compartir';
+import type { EstadoCompartirFtp } from './compartir/ftpLocal';
 import type { AccesoCompartido } from './compartir/servidor';
 import type { EstadoInspector } from './inspector/inspector';
 import type { ResumenPeticionInspector } from './inspector/captura';
@@ -155,6 +156,10 @@ export type EventosNucleo = {
   'compartir:estado': EstadoCompartir;
   /** Un acceso a lo compartido (hora, IP, ruta relativa y código; nunca el token). */
   'compartir:acceso': AccesoCompartido;
+  /** Cambió el FTP de Compartir en la red local (ronda usuario). */
+  'compartirFtp:estado': EstadoCompartirFtp;
+  /** Un acceso al FTP de Compartir (entrada, descarga o subida; nunca la contraseña). */
+  'compartirFtp:acceso': AccesoCompartido;
   /** Cambió el inspector de peticiones (G3b): encendido, puerto, respuesta, recuento o túnel. */
   'inspector:estado': EstadoInspector;
   /** Llegó una petición al cubo del inspector (solo el resumen: sin cabeceras ni cuerpo). */

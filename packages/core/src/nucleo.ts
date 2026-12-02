@@ -330,7 +330,7 @@ import {
 } from './tipos';
 import { VhostsAuxiliares } from './nginx/auxiliares';
 import { PruebasSitios, secretosEnvProyecto } from './proyectos/pruebas';
-import { GestorLan, PRIMER_PUERTO_LAN, ULTIMO_PUERTO_LAN } from './red/lan';
+import { GestorLan, ipLocal, PRIMER_PUERTO_LAN, ULTIMO_PUERTO_LAN } from './red/lan';
 import { ServidorCa } from './red/servidorCa';
 import { Tuneles } from './tuneles/tuneles';
 import type { SecretosTunel } from './tuneles/proveedor';
@@ -570,6 +570,7 @@ import { ejecutarUsoDiscoEnProceso, type EjecutorUsoDisco } from './herramientas
 import { UsoDisco } from './herramientas/usoDiscoServicio';
 import { MiRed, type DepsMiRed } from './miRed/servicio';
 import { Compartir } from './compartir/compartir';
+import { CompartirFtp } from './compartir/ftpLocal';
 import { marcarZonaInternet } from './plataforma/marcaOrigen';
 import { InspectorHttp } from './inspector/inspector';
 import { emitirCertificadoLibre } from './herramientas/certificadosLibres';
@@ -634,6 +635,8 @@ export interface OpcionesNucleo {
     DepsMiRed,
     'medidor' | 'nombreInverso' | 'nombreNetbios' | 'nombreMdns' | 'nombreEquipo' | 'reloj'
   >;
+  /** Solo pruebas: IP «de la red local» y puertos del FTP de Compartir (ronda usuario). */
+  compartirFtp?: { ipLocal?: () => string | null; puertos?: readonly number[] };
   /** Para pruebas: lanzador de los comandos con streaming (pasos de receta, git). */
   lanzar?: Lanzador;
   /** PID del proceso principal y de su padre (por defecto, los de este proceso). */
@@ -761,6 +764,8 @@ interface ModulosNucleo {
     DepsMiRed,
     'medidor' | 'nombreInverso' | 'nombreNetbios' | 'nombreMdns' | 'nombreEquipo' | 'reloj'
   >;
+  /** Solo pruebas: IP «de la red local» y puertos del FTP de Compartir (ronda usuario). */
+  compartirFtp?: { ipLocal?: () => string | null; puertos?: readonly number[] };
   /** Editor del vhost de cada sitio (reglas propias o vhost completo, con nginx -t y vuelta atrás). */
   editorVhost: EditorVhost;
   /** php.ini de cada rama (editor con prueba, copia y vuelta atrás). */
@@ -1018,6 +1023,8 @@ export class Nucleo {
   private readonly ejecutorDiff: EjecutorDiff | undefined;
   private readonly ejecutorUsoDisco: EjecutorUsoDisco | undefined;
   private readonly ejecutorOcr: EjecutorOcr | undefined;
+  private readonly depsCompartirFtp:
+    { ipLocal?: () => string | null; puertos?: readonly number[] } | undefined;
   private readonly depsMiRed:
     | Pick<
         DepsMiRed,
@@ -1139,6 +1146,7 @@ export class Nucleo {
     this.ejecutorUsoDisco = m.ejecutorUsoDisco;
     this.ejecutorOcr = m.ejecutorOcr;
     this.depsMiRed = m.miRed;
+    this.depsCompartirFtp = m.compartirFtp;
     this.bd = m.bd;
     this.respaldos = m.respaldos;
     this.pgvector = m.pgvector;
@@ -2031,6 +2039,7 @@ export class Nucleo {
       ...(o.ejecutorUsoDisco ? { ejecutorUsoDisco: o.ejecutorUsoDisco } : {}),
       ...(o.ejecutorOcr ? { ejecutorOcr: o.ejecutorOcr } : {}),
       ...(o.miRed ? { miRed: o.miRed } : {}),
+      ...(o.compartirFtp ? { compartirFtp: o.compartirFtp } : {}),
       iniPhp,
       poolsSitio: pools,
       ajustesPhpSitio,
@@ -5830,6 +5839,29 @@ export class Nucleo {
     }));
   }
 
+  private compartirFtpServ?: CompartirFtp;
+
+  /**
+   * Compartir en la red local por FTP (ronda usuario): un FTP propio de esta sesión, aparte del de
+   * los sitios, con los mismos vetos que el enlace, usuario y contraseña aleatorios y vencimiento.
+   * Escucha en 127.0.0.1 y en la IP de la red local solo mientras está activo. Sin cortafuegos.
+   */
+  get compartirFtp(): CompartirFtp {
+    return (this.compartirFtpServ ??= new CompartirFtp({
+      validar: (ruta) => this.compartir.validar(ruta),
+      noEsDeSitio: (real) => this.compartir.noEsDeSitio(real),
+      ipLocal: () => this.depsCompartirFtp?.ipLocal?.() ?? ipLocal(),
+      puertosReservados: async () => {
+        const cfg = await this.config.leer();
+        return { puerto: cfg.ftp.puerto, pasivos: cfg.ftp.pasivos };
+      },
+      alEstado: (e) => this.eventos.emit('compartirFtp:estado', e),
+      alAcceso: (a) => this.eventos.emit('compartirFtp:acceso', a),
+      marcarRecibido: (ruta) => marcarZonaInternet(ruta),
+      ...(this.depsCompartirFtp?.puertos ? { puertos: this.depsCompartirFtp.puertos } : {}),
+    }));
+  }
+
   private inspectorServ?: InspectorHttp;
 
   /**
@@ -7394,6 +7426,7 @@ export class Nucleo {
     this.bajoDemandaServ?.liberar();
     const errores = await this.tuneles.cerrarTodos();
     await this.compartirServ?.detener().catch((e: unknown) => errores.push(e));
+    await this.compartirFtpServ?.detener().catch((e: unknown) => errores.push(e));
     await this.servicios.detenerTodo();
     if (errores.length) throw errores[0];
   }
@@ -7551,6 +7584,8 @@ export class Nucleo {
     await this.copiasServ?.limpiarTemporales().catch(() => undefined);
     // Lo compartido por túnel nunca sobrevive a la app: cierra el servidor y el túnel.
     await this.compartirServ?.cerrar().catch(() => undefined);
+    // Ni el FTP de Compartir en la red local (ronda usuario).
+    await this.compartirFtpServ?.cerrar().catch(() => undefined);
     // El inspector de peticiones (y su túnel) tampoco sobrevive a la app (G3b).
     await this.inspectorServ?.cerrar().catch(() => undefined);
     // El registro de todas las consultas lleva SQL con valores: no se queda encendido (G3b).

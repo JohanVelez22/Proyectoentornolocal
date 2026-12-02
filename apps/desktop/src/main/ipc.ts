@@ -3356,6 +3356,19 @@ const TABLA: Record<RutaIpc, Manejador> = {
     });
   },
   'compartir.detener': (n) => n.compartir.detener(),
+  // ---- Compartir en la red local por FTP (ronda usuario): la ruta sale del mismo diálogo ----
+  'compartirFtp.estado': (n) => n.compartirFtp.estado(),
+  'compartirFtp.accesos': (n) => n.compartirFtp.accesos(),
+  'compartirFtp.iniciar': (n, s, ruta, duracion, confirmacion, subir) => {
+    const topes = recibirCompartir(subir);
+    return n.compartirFtp.iniciar({
+      ruta: s.elegidas.exigir(ruta, 'carpeta', 'compartir'),
+      duracionMin: enteroPositivo(duracion, 'duración'),
+      confirmado: confirmado(confirmacion),
+      ...(topes ? { subir: topes } : {}),
+    });
+  },
+  'compartirFtp.detener': (n) => n.compartirFtp.detener(),
   // ---- Inspector de peticiones HTTP / webhooks (G3b): solo 127.0.0.1, todo en memoria ----
   // El secreto de `inspector.firma` llega como argumento, se usa y se olvida: no se guarda ni se
   // registra (el IPC nunca anota argumentos).

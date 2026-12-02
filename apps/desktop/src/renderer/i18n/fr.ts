@@ -688,6 +688,12 @@ export const fr: Textos = {
         'Le partage sur internet doit être confirmé dans la fenêtre de WolfCore Dev.',
       'compartir.topes_invalidos':
         'Les limites ne sont pas valides : la limite par fichier va de 1 à 4096 Mo, la totale de 1 à 16384 Mo, et la limite par fichier ne peut pas dépasser la totale.',
+      'compartir.ftp_sin_red':
+        'Cet ordinateur n’est pas connecté à un réseau local : personne avec qui partager par FTP.',
+      'compartir.ftp_sin_puerto':
+        'Aucun port libre pour le FTP de Partager (2122–2141) : fermez le programme qui les utilise.',
+      'compartir.ftp_subir_archivo':
+        'Pour autoriser les envois, partagez un dossier (pas un fichier).',
       'compartir.destino_sitio':
         'Le dossier d’un site ou d’un projet (ni rien à l’intérieur) ne peut pas servir à recevoir des fichiers : choisissez-en un autre.',
       'ia.ollama_ajeno':
@@ -6553,6 +6559,61 @@ export const fr: Textos = {
       ngrokSinToken:
         'ngrok a besoin de votre jeton : enregistrez-le dans les options du tunnel d’un site.',
       compartir: 'Partager…',
+      modo: {
+        enlace: 'Lien (tunnel)',
+        ftp: 'Réseau local par FTP',
+        activo: 'Actif',
+        irFtp: 'Partager sur le réseau local par FTP',
+      },
+      ftp: {
+        avisoTitulo: 'Le FTP n’est pas chiffré',
+        aviso:
+          'Le nom d’utilisateur, le mot de passe et les fichiers circulent en clair sur le réseau : n’importe qui dessus pourrait les voir. Utilisez-le uniquement sur des réseaux de confiance (domicile ou bureau). Pour Internet ou les réseaux publics, utilisez le lien avec tunnel.',
+        explicacion:
+          'Ouvre un serveur FTP uniquement pendant le partage, avec un nouvel utilisateur et un nouveau mot de passe. Les ordinateurs de votre réseau local se connectent avec un client FTP (FileZilla, WinSCP ou l’Explorateur de fichiers).',
+        soloLectura:
+          'Par défaut, il est en lecture seule : on peut voir et télécharger, mais rien modifier ni supprimer.',
+        permitirSubir: 'Autoriser l’envoi de fichiers',
+        permitirSubirAyuda:
+          'Les envois vont dans un nouveau sous-dossier « Recibidos … » du dossier partagé : noms sûrs, rien n’est écrasé, marqués comme venant d’un autre ordinateur et dans ces limites. Rien n’est supprimé ni renommé.',
+        subirSoloCarpeta: 'Pour autoriser les envois, partagez un dossier.',
+        iniciar: 'Partager par FTP…',
+        abriendo: 'Ouverture du FTP…',
+        activa: 'Partagé sur le réseau local par FTP',
+        direccion: 'Adresse',
+        copiarDireccion: 'Copier l’adresse FTP',
+        usuario: 'Utilisateur',
+        clave: 'Mot de passe',
+        mostrarClave: 'Afficher',
+        ocultarClave: 'Masquer',
+        qr: 'Code QR de l’adresse FTP',
+        qrAviso: 'Il ne contient que l’adresse : le mot de passe se saisit à la connexion.',
+        ayudaCliente:
+          'Sur l’autre ordinateur, ouvrez l’adresse dans l’Explorateur de fichiers ou un client FTP (mode passif) et saisissez l’utilisateur et le mot de passe. Si Windows pose une question sur le pare-feu, n’autorisez que les réseaux privés.',
+        subidaEn: (carpeta: string) => `Les envois sont possibles dans le dossier « ${carpeta} ».`,
+        confirmarTitulo: 'Partager sur le réseau local par FTP ?',
+        confirmarPregunta:
+          'Les ordinateurs de votre réseau local pourront voir et télécharger ceci :',
+        confirmarAviso: (duracion: string) =>
+          `Toute personne ayant l’utilisateur et le mot de passe pourra se connecter pendant ${duracion}. Le FTP n’est pas chiffré : utilisez-le uniquement sur un réseau de confiance. Vous pouvez arrêter le partage avant.`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `Toute personne ayant l’utilisateur et le mot de passe pourra se connecter pendant ${duracion} et envoyer jusqu’à ${total}. Le FTP n’est pas chiffré : utilisez-le uniquement sur un réseau de confiance. Vous pouvez arrêter le partage avant.`,
+        confirmarBoton: 'Partager par FTP',
+        fin: {
+          vencio: 'Le FTP s’est fermé : le délai a expiré.',
+          tope: 'Le FTP s’est fermé : la limite de réception a été atteinte.',
+        },
+        registroAyuda:
+          'Connexions, téléchargements et envois des ordinateurs de votre réseau (jamais le mot de passe).',
+        registroVacio: 'Personne ne s’est encore connecté.',
+        entrada: 'Connexion',
+        entradaFallida: 'Connexion refusée',
+        vacio: {
+          titulo: 'Rien de partagé par FTP',
+          texto:
+            'Choisissez un dossier ou un fichier à partager avec les ordinateurs de votre réseau local.',
+        },
+      },
       sinFtp:
         'Le FTP ne se partage pas par tunnel : il circule sans chiffrement et le tunnel ne laisse passer que le HTTP.',
       vacio: {

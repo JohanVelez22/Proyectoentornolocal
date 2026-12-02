@@ -459,6 +459,9 @@ export const PARAMETROS_ERROR = {
   'compartir.fallo': [],
   'compartir.topes_invalidos': [],
   'compartir.destino_sitio': [],
+  'compartir.ftp_sin_red': [],
+  'compartir.ftp_sin_puerto': [],
+  'compartir.ftp_subir_archivo': [],
   // inspector de peticiones HTTP / webhooks (G3b)
   'inspector.puerto_invalido': ['min'],
   'inspector.puerto_ocupado': ['puerto'],

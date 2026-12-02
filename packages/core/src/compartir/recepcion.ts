@@ -1,8 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { open, realpath, rename, unlink, type FileHandle } from 'node:fs/promises';
-import type http from 'node:http';
 import path from 'node:path';
-import { Transform, type TransformCallback } from 'node:stream';
+import { Transform, type Readable, type TransformCallback } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { escaparHtml } from './contenido';
 
@@ -235,10 +234,17 @@ export interface OpcionesGuardar {
   /** Ritmo mínimo: menos de `minBytes` en `ventanaMs` corta la subida (1 KB/s durante 60 s). */
   ventanaMs?: number;
   minBytes?: number;
+  /**
+   * `false`: `bytes` es solo el tope y no la longitud anunciada (el FTP no la anuncia; ronda
+   * usuario). Por omisión, la subida debe medir exactamente `bytes`.
+   */
+  exacto?: boolean;
 }
 
 export interface Guardado {
   nombre: string;
+  /** Bytes guardados. */
+  bytes: number;
   marca: 'si' | 'no_aplica' | 'fallo';
 }
 
@@ -256,7 +262,7 @@ export interface Guardado {
 export async function guardarSubida(
   dir: string,
   nombre: string,
-  req: http.IncomingMessage,
+  req: Readable,
   bytes: number,
   o: OpcionesGuardar = {},
 ): Promise<Guardado> {
@@ -297,7 +303,7 @@ export async function guardarSubida(
     }, ventana);
     await pipeline(req, contador, fh.createWriteStream({ autoClose: true }));
     fh = null;
-    if (contador.n !== bytes) throw new Error('subida incompleta');
+    if (o.exacto !== false && contador.n !== bytes) throw new Error('subida incompleta');
     let marca: Guardado['marca'] = 'no_aplica';
     if (o.marcar) {
       marca = await o.marcar(temporal).then(
@@ -309,7 +315,7 @@ export async function guardarSubida(
     }
     if (o.vigente && !o.vigente()) throw new SubidaVencida('vencido');
     await rename(temporal, final);
-    return { nombre: reserva, marca };
+    return { nombre: reserva, bytes: contador.n, marca };
   } catch (e) {
     await fh?.close().catch(() => undefined);
     await unlink(temporal).catch(() => undefined);

@@ -525,6 +525,12 @@ export const itExtra: TextosParciales = {
         'La condivisione su internet deve essere confermata nella finestra di WolfCore Dev.',
       'compartir.topes_invalidos':
         'I limiti non sono validi: quello per file va da 1 a 4096 MB, quello totale da 1 a 16384 MB e quello per file non può superare il totale.',
+      'compartir.ftp_sin_red':
+        'Questo computer non è collegato a una rete locale: non c’è nessuno con cui condividere via FTP.',
+      'compartir.ftp_sin_puerto':
+        'Non c’è una porta libera per l’FTP di Condividi (2122–2141): chiuda il programma che le usa.',
+      'compartir.ftp_subir_archivo':
+        'Per consentire il caricamento, condivida una cartella (non un file).',
       'compartir.destino_sitio':
         'La cartella di un sito o progetto (né nulla al suo interno) non può ricevere file: ne scelga un’altra.',
       'ia.ollama_ajeno':
@@ -2890,6 +2896,60 @@ export const itExtra: TextosParciales = {
       },
       ngrokSinToken: 'ngrok richiede il suo token: lo salvi nelle opzioni del tunnel di un sito.',
       compartir: 'Condividi…',
+      modo: {
+        enlace: 'Link (tunnel)',
+        ftp: 'Rete locale via FTP',
+        activo: 'Attivo',
+        irFtp: 'Condividi nella rete locale via FTP',
+      },
+      ftp: {
+        avisoTitulo: 'L’FTP non è cifrato',
+        aviso:
+          'Nome utente, password e file viaggiano in chiaro sulla rete: chiunque vi sia collegato potrebbe vederli. Lo usi solo in reti fidate (casa o ufficio). Per internet o reti pubbliche usi il link con tunnel.',
+        explicacion:
+          'Apre un server FTP solo durante la condivisione, con nome utente e password nuovi per questa volta. I computer della sua rete locale si collegano con un client FTP (FileZilla, WinSCP o Esplora file).',
+        soloLectura:
+          'Per impostazione predefinita è di sola lettura: si può vedere e scaricare, ma non modificare né eliminare nulla.',
+        permitirSubir: 'Consenti il caricamento di file',
+        permitirSubirAyuda:
+          'I file caricati vanno in una nuova sottocartella «Recibidos …» nella cartella condivisa: con nomi sicuri, senza sovrascrivere nulla, contrassegnati come provenienti da un altro computer ed entro questi limiti. Nulla viene eliminato o rinominato.',
+        subirSoloCarpeta: 'Per consentire il caricamento, condivida una cartella.',
+        iniciar: 'Condividi via FTP…',
+        abriendo: 'Apertura dell’FTP…',
+        activa: 'Condiviso nella rete locale via FTP',
+        direccion: 'Indirizzo',
+        copiarDireccion: 'Copia l’indirizzo FTP',
+        usuario: 'Utente',
+        clave: 'Password',
+        mostrarClave: 'Mostra',
+        ocultarClave: 'Nascondi',
+        qr: 'Codice QR dell’indirizzo FTP',
+        qrAviso: 'Contiene solo l’indirizzo: la password si digita al collegamento.',
+        ayudaCliente:
+          'Sull’altro computer apra l’indirizzo in Esplora file o in un client FTP (modalità passiva) e digiti utente e password. Se Windows chiede del firewall, consenta solo le reti private.',
+        subidaEn: (carpeta: string) => `Si può caricare nella cartella «${carpeta}».`,
+        confirmarTitulo: 'Condividere nella rete locale via FTP?',
+        confirmarPregunta: 'I computer della sua rete locale potranno vedere e scaricare questo:',
+        confirmarAviso: (duracion: string) =>
+          `Chi ha utente e password potrà collegarsi per ${duracion}. L’FTP non è cifrato: lo usi solo in una rete fidata. Può interrompere la condivisione prima.`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `Chi ha utente e password potrà collegarsi per ${duracion} e caricare fino a ${total}. L’FTP non è cifrato: lo usi solo in una rete fidata. Può interrompere la condivisione prima.`,
+        confirmarBoton: 'Condividi via FTP',
+        fin: {
+          vencio: 'L’FTP si è chiuso: il tempo è scaduto.',
+          tope: 'L’FTP si è chiuso: è stato raggiunto il limite di ricezione.',
+        },
+        registroAyuda:
+          'Accessi, download e caricamenti dei computer della sua rete (mai la password).',
+        registroVacio: 'Nessuno si è ancora collegato.',
+        entrada: 'Accesso',
+        entradaFallida: 'Accesso rifiutato',
+        vacio: {
+          titulo: 'Niente condiviso via FTP',
+          texto:
+            'Scelga una cartella o un file da condividere con i computer della sua rete locale.',
+        },
+      },
       sinFtp: 'FTP non si condivide tramite tunnel: non è cifrato e il tunnel trasporta solo HTTP.',
       vacio: {
         titulo: 'Non è condiviso nulla',

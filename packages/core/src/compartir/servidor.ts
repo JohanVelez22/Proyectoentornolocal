@@ -1,19 +1,9 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import {
-  access,
-  open,
-  readdir,
-  realpath,
-  lstat,
-  stat,
-  statfs,
-  type FileHandle,
-} from 'node:fs/promises';
+import { realpath, statfs, type FileHandle } from 'node:fs/promises';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import path from 'node:path';
-import { segmentosDeRuta } from '../rutas/nombreDeRuta';
 import { pipeline } from 'node:stream';
+import { crearVista } from './vista';
 import {
   guardarSubida,
   MAX_ARCHIVOS_RECIBIDOS,
@@ -25,21 +15,7 @@ import {
   paginaSubida,
 } from './recepcion';
 import type { DetectorSensible } from '../herramientas/archivoSensible';
-import { rutaDentroDe } from '../plataforma/sistema';
-import {
-  esBinarioGrande,
-  esCarpetaProhibida,
-  firmaCoincide,
-  MARCAS_PERFIL_NAVEGADOR,
-  tramosDePerfilNavegador,
-  leerRutaPedida,
-  listadoHtml,
-  nombreDescarga,
-  nombreSeguro,
-  sinControles,
-  tipoDe,
-  type EntradaListado,
-} from './contenido';
+import { leerRutaPedida, listadoHtml, nombreDescarga, sinControles, tipoDe } from './contenido';
 
 /**
  * Servidor de solo lectura de «Compartir carpeta o archivo» (D52). Escucha solo en 127.0.0.1 (el
@@ -56,12 +32,6 @@ import {
  */
 
 export const LIMITE_CONEXIONES = 32;
-/** Se analiza entero el contenido de un archivo hasta este tamaño; de ahí en adelante, el inicio. */
-export const MAX_ANALISIS_BYTES = 8 * 1024 * 1024;
-const ANALISIS_INICIO_BYTES = 1024 * 1024;
-/** En un listado, solo se analiza el contenido de los archivos pequeños (el resto, por nombre). */
-const MAX_ANALISIS_LISTADO = 256 * 1024;
-const MAX_ENTRADAS_LISTADO = 1000;
 
 export interface AccesoCompartido {
   /** Marca de tiempo (ms desde 1970). */
@@ -190,44 +160,7 @@ export function ipDe(req: http.IncomingMessage, proveedor: ProveedorIp): string 
   return t && IP_VISIBLE.test(t) ? t : (req.socket.remoteAddress ?? '?');
 }
 
-/** ¿Es una carpeta de perfil de navegador (Firefox o Chromium), aunque sea una copia suelta? */
-export async function esPerfilNavegador(dir: string): Promise<boolean> {
-  for (const grupo of MARCAS_PERFIL_NAVEGADOR) {
-    const hay = await Promise.all(
-      grupo.map((n) =>
-        access(path.join(dir, n)).then(
-          () => true,
-          () => false,
-        ),
-      ),
-    );
-    if (hay.every(Boolean)) return true;
-  }
-  return false;
-}
-
-/** Los primeros bytes de un archivo (para comprobar su firma). */
-async function primerosBytes(fh: FileHandle, n = 16): Promise<Buffer> {
-  const b = Buffer.alloc(n);
-  const { bytesRead } = await fh.read(b, 0, n, 0);
-  return b.subarray(0, bytesRead);
-}
-
-/** ¿Es de verdad un medio o un paquete? Lista blanca de extensión y firma del archivo. */
-async function medioDeVerdad(ruta: string, nombre: string): Promise<boolean> {
-  if (!esBinarioGrande(nombre)) return false;
-  const fh = await open(ruta, 'r').catch(() => null);
-  if (!fh) return false;
-  try {
-    return firmaCoincide(nombre, await primerosBytes(fh));
-  } finally {
-    await fh.close().catch(() => undefined);
-  }
-}
-
-type Destino =
-  | { tipo: 'carpeta'; real: string; relativa: string[] }
-  | { tipo: 'archivo'; real: string; relativa: string[] };
+export { esPerfilNavegador, MAX_ANALISIS_BYTES } from './vista';
 
 export class ServidorCompartir {
   private constructor(
@@ -241,8 +174,6 @@ export class ServidorCompartir {
   static async iniciar(o: OpcionesServidor): Promise<ServidorCompartir> {
     // Siempre canónica (nombres 8.3 y mayúsculas resueltos), igual que lo que devuelve `realpath` de cada petición.
     const raiz = await realpath(o.raiz);
-    const esArchivo = o.tipo === 'archivo';
-    const nombreArchivo = esArchivo ? path.basename(raiz) : '';
     const ahora = o.ahora ?? Date.now;
     type Vacia = (codigo: number, ruta: string | null, extra?: Record<string, string>) => void;
 
@@ -479,34 +410,12 @@ export class ServidorCompartir {
 
       // Archivo: con `/` al final no es un archivo.
       if (terminaEnBarra) return noEncontrado(mostrada);
-      const abs = path.join(raiz, ...(esArchivo ? [] : tramos));
       let fh: FileHandle | null = null;
       try {
-        fh = await open(destino.real, 'r');
-        const info = await fh.stat();
-        if (!info.isFile()) return noEncontrado(mostrada);
-        if (o.detector.porRuta(destino.real, info.nlink) || o.detector.porRuta(abs, info.nlink)) {
-          return noEncontrado(mostrada);
-        }
-        // El nombre REAL (un nombre corto 8.3 no cambia el tipo ni el tamaño que se permite).
-        const nombre = path.basename(destino.real);
-        // Lo que pasa del tamaño revisable solo se sirve si es un medio o un paquete DE VERDAD:
-        // la extensión de la lista blanca y la firma del archivo tienen que coincidir.
-        if (
-          info.size > MAX_ANALISIS_BYTES &&
-          !(esBinarioGrande(nombre) && firmaCoincide(nombre, await primerosBytes(fh)))
-        ) {
-          return noEncontrado(mostrada);
-        }
-        const leer = Math.min(
-          info.size,
-          info.size <= MAX_ANALISIS_BYTES ? info.size : ANALISIS_INICIO_BYTES,
-        );
-        if (leer > 0) {
-          const b = Buffer.alloc(leer);
-          const { bytesRead } = await fh.read(b, 0, leer, 0);
-          if (o.detector.porContenido(b.subarray(0, bytesRead))) return noEncontrado(mostrada);
-        }
+        const abierto = await abrirArchivo(destino, tramos);
+        if (!abierto) return noEncontrado(mostrada);
+        fh = abierto.fh;
+        const { info, nombre } = abierto;
         const { tipo, descarga } = tipoDe(nombre);
         const cabeceras: Record<string, string> = {
           ...CABECERAS_COMUNES,
@@ -537,115 +446,11 @@ export class ServidorCompartir {
       }
     };
 
-    /** Lo pedido ya resuelto con `realpath`, o null si no existe, sale de la raíz o está prohibido. */
-    async function resolver(tramos: string[]): Promise<Destino | null> {
-      if (esArchivo) {
-        if (tramos.length === 0) return { tipo: 'carpeta', real: path.dirname(raiz), relativa: [] };
-        if (tramos.length === 1 && tramos[0]!.toLowerCase() === nombreArchivo.toLowerCase()) {
-          return { tipo: 'archivo', real: raiz, relativa: tramos };
-        }
-        return null;
-      }
-      if (tramos.some(esCarpetaProhibida) || tramosDePerfilNavegador(tramos)) return null;
-      const abs = path.join(raiz, ...tramos);
-      let real: string;
-      try {
-        real = await realpath(abs);
-      } catch {
-        return null;
-      }
-      if (!rutaDentroDe(raiz, real)) return null;
-      const rel = segmentosDeRuta(path.relative(raiz, real));
-      if (rel.some(esCarpetaProhibida) || tramosDePerfilNavegador(rel)) return null;
-      let info;
-      try {
-        info = await stat(real);
-      } catch {
-        return null;
-      }
-      if (!info.isDirectory() && !info.isFile()) return null;
-      // Nada que esté dentro de una copia de un perfil de navegador (ni ella misma), a ningún nivel.
-      for (
-        let d = info.isDirectory() ? real : path.dirname(real);
-        rutaDentroDe(raiz, d);
-        d = path.dirname(d)
-      ) {
-        if (await esPerfilNavegador(d)) return null;
-        if (path.dirname(d) === d) break;
-      }
-      if (info.isDirectory()) {
-        // Una carpeta de un sitio con datos reales (o con nombre de secreto) tampoco se abre.
-        if (o.detector.porRuta(real, 0)) return null;
-        return { tipo: 'carpeta', real, relativa: tramos };
-      }
-      return { tipo: 'archivo', real, relativa: tramos };
-    }
-
-    async function listar(d: {
-      real: string;
-    }): Promise<{ entradas: EntradaListado[]; hayMas: boolean }> {
-      if (esArchivo) {
-        const info = await stat(raiz).catch(() => null);
-        return {
-          entradas: info ? [{ nombre: nombreArchivo, carpeta: false, bytes: info.size }] : [],
-          hayMas: false,
-        };
-      }
-      const nombres = await readdir(d.real).catch(() => [] as string[]);
-      const entradas: EntradaListado[] = [];
-      let hayMas = false;
-      for (const nombre of nombres) {
-        if (!nombreSeguro(nombre) || esCarpetaProhibida(nombre)) continue;
-        const abs = path.join(d.real, nombre);
-        let real: string;
-        try {
-          real = await realpath(abs);
-        } catch {
-          continue;
-        }
-        if (!rutaDentroDe(raiz, real)) continue;
-        const relReal = segmentosDeRuta(path.relative(raiz, real));
-        if (relReal.some(esCarpetaProhibida) || tramosDePerfilNavegador(relReal)) continue;
-        const info = await lstat(real).catch(() => null);
-        if (!info) continue;
-        if (info.isDirectory()) {
-          if (o.detector.porRuta(abs, 0) || o.detector.porRuta(real, 0)) continue;
-          if (await esPerfilNavegador(real)) continue;
-          entradas.push({ nombre, carpeta: true, bytes: null });
-        } else if (info.isFile()) {
-          if (o.detector.porRuta(abs, info.nlink) || o.detector.porRuta(real, info.nlink)) continue;
-          if (info.size <= MAX_ANALISIS_LISTADO && info.size > 0) {
-            const fh = await open(real, 'r').catch(() => null);
-            if (!fh) continue;
-            try {
-              const b = Buffer.alloc(info.size);
-              const { bytesRead } = await fh.read(b, 0, info.size, 0);
-              if (o.detector.porContenido(b.subarray(0, bytesRead))) continue;
-            } finally {
-              await fh.close().catch(() => undefined);
-            }
-          }
-          entradas.push({
-            nombre,
-            carpeta: false,
-            bytes: info.size,
-            ...(info.size > MAX_ANALISIS_BYTES && !(await medioDeVerdad(real, nombre))
-              ? { grande: true }
-              : {}),
-          });
-        }
-        if (entradas.length >= MAX_ENTRADAS_LISTADO) {
-          hayMas = true;
-          break;
-        }
-      }
-      entradas.sort(
-        (a, b) =>
-          Number(b.carpeta) - Number(a.carpeta) ||
-          a.nombre.localeCompare(b.nombre, 'en', { numeric: true }),
-      );
-      return { entradas, hayMas };
-    }
+    const { resolver, listar, abrirArchivo } = crearVista({
+      raiz,
+      tipo: o.tipo,
+      detector: o.detector,
+    });
 
     const plazo = o.plazoMs ?? 60_000;
     const servidor = http.createServer(

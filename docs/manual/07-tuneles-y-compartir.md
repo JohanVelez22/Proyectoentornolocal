@@ -65,7 +65,7 @@ Si compartió un sitio por red local con **Usar HTTPS** y quiere evitar el aviso
 
 Para publicar algo que no es un sitio (por ejemplo, un PDF o una carpeta de capturas) no hace falta crear un proyecto:
 
-1. Abra **Túneles** y pulse el enlace **Compartir carpeta o archivo…** (o abra directamente **Herramientas → Red → Compartir carpeta o archivo**; también hay un acceso con ese nombre en la tarjeta del servicio FTP de **Servicios**, porque el FTP nunca se comparte por túnel).
+1. Abra **Túneles** y pulse el enlace **Compartir carpeta o archivo…** (o abra directamente **Herramientas → Red → Compartir carpeta o archivo**; también hay un acceso con ese nombre en la tarjeta del servicio FTP de **Servicios**, porque el FTP nunca se comparte por túnel). Arriba, **Enlace (túnel)** es el modo de este apartado; **Red local por FTP** es el del apartado 7.
 2. Elija la carpeta o el archivo, cuánto tiempo debe durar (**15 minutos**, **1 hora**, **24 horas** —por omisión— o **7 días**) y el túnel (**Cloudflare (rápido, sin cuenta)** o **ngrok (con su token)**).
 3. Pulse **Compartir…**, lea la confirmación **Compartir en internet** (muestra la ruta exacta) y confirme.
 4. Copie el **Enlace público** o muestre su **Código QR** (se genera en su equipo; no se envía a ningún servicio). El enlace lleva un código secreto, es de solo lectura y se cierra solo al vencer el plazo: pasada la hora, responde «410 Gone» sin mostrar nada. Pulse **Dejar de compartir** para cerrarlo antes.
@@ -73,6 +73,23 @@ Para publicar algo que no es un sitio (por ejemplo, un PDF o una carpeta de capt
 Con **Recibir archivos en vez de compartir** (apagado por omisión), el mismo enlace abre en cambio una página para que otros le **envíen** archivos a una carpeta que usted elige, con topes por archivo y en total. Cada archivo recibido queda marcado como llegado de internet y los ejecutables se señalan; las precauciones están en [10 · Herramientas](10-herramientas.md).
 
 El detalle de lo que se rechaza por seguridad y del registro de **Accesos** está en [10 · Herramientas](10-herramientas.md).
+
+### 7. Compartir en la red local por FTP
+
+Para pasar archivos a otro equipo de su casa u oficina sin internet (un portátil, el equipo de un compañero, un televisor o un móvil con un cliente FTP), Compartir abre su propio FTP solo mientras lo necesita:
+
+1. En **Compartir**, elija arriba **Red local por FTP**.
+2. Pulse **Elegir carpeta…** o **Elegir archivo…** (siempre el diálogo de Windows: nunca se escribe una ruta). Se rechaza lo mismo que con el enlace: la carpeta del usuario entera, AppData, la carpeta de datos de WolfCore Dev, las del sistema, las que tienen `.git` o `.ssh`, y los sitios con datos reales. Dentro de lo compartido tampoco se ven ni se descargan `.env`, claves ni carpetas como `.git`.
+3. Elija cuánto dura (**15 minutos**, **1 hora** —por omisión—, **24 horas** o **7 días**). Por omisión es de **solo lectura**. Con **Permitir subir archivos** (solo con carpetas), lo que suban va a una subcarpeta nueva **Recibidos …** con los mismos nombres seguros, topes y marca de «llegado de otro equipo» que **Recibir archivos**; nada se borra, se renombra ni se pisa.
+4. Pulse **Compartir por FTP…**, lea la confirmación (ruta exacta y plazo) y confirme.
+5. Pase a la otra persona la **Dirección** (`ftp://usuario@IP:puerto/`, con **Copiar** o el **Código QR**, que nunca lleva la contraseña), el **Usuario** y la **Contraseña** (**Mostrar** / **Copiar**). Se generan nuevos en cada sesión: no son los del FTP de ningún sitio.
+6. En el otro equipo, abra la dirección en el Explorador de archivos o en FileZilla/WinSCP (modo pasivo) y escriba el usuario y la contraseña.
+
+El FTP escucha en `127.0.0.1` y en la IP de su red local **solo mientras está activo**, en un puerto propio (2122 y siguientes; nunca el del FTP de los sitios). Se apaga solo al vencer, al pulsar **Dejar de compartir** o al cerrar la app, y corta las sesiones abiertas. El registro muestra las entradas, descargas y subidas (nunca la contraseña).
+
+> **El FTP va sin cifrar.** El usuario, la contraseña y los archivos viajan en claro: cualquiera en la misma red podría verlos. Úselo solo en redes de confianza. Para internet o una red pública (cafetería, hotel, aeropuerto) use el **Enlace (túnel)**, que va por HTTPS.
+
+WolfCore Dev no toca el cortafuegos: si Windows pregunta, permita solo las **redes privadas**.
 
 ## Ejemplo
 
@@ -88,4 +105,7 @@ Necesita mostrar un avance de `mi-tienda.test` a un cliente remoto y probar el d
 - **El túnel rápido da error al abrir o el enlace deja de responder:** compruebe que Nginx siga encendido y pulse **Renovar (nuevo enlace)** en **Túneles** o en la tarjeta del proyecto.
 - **Cloudflare con nombre dice que registró un dominio distinto:** el dominio no pertenece a la zona autorizada en Cloudflare; elimine el registro incorrecto desde el panel web de Cloudflare y vuelva a autorizar la zona correcta.
 - **Compartir carpeta o archivo dice que ngrok necesita su token:** guarde el token en las opciones del túnel de un sitio (**Opciones del túnel**) y vuelva a intentarlo; solo hay una compartición a la vez.
+- **«Este equipo no está conectado a una red local» al compartir por FTP:** conéctese a su Wi-Fi o cable (no cuentan las redes de máquinas virtuales, VPN ni WSL) y vuelva a intentarlo.
+- **«No hay un puerto libre para el FTP de Compartir»:** algún programa usa los puertos 2122–2141; ciérrelo y vuelva a intentarlo.
+- **El otro equipo no conecta por FTP:** compruebe que está en la misma red, que la red de Windows es **Privada** y que su cliente usa el modo **pasivo**; si Windows pidió permiso para el cortafuegos, permita las redes privadas.
 - **Quiere aprender más sobre Cloudflare y ngrok:** abra **Herramientas → Red → Guías → Túneles** para consultar la guía completa paso a paso con comandos copiables.

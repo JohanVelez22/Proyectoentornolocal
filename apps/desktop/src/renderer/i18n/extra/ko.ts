@@ -499,6 +499,11 @@ export const koExtra: TextosParciales = {
       'compartir.confirmacion_requerida': '인터넷 공유는 WolfCore Dev 창에서 확인해야 합니다.',
       'compartir.topes_invalidos':
         '한도가 올바르지 않습니다. 파일당 한도는 1~4096MB, 전체 한도는 1~16384MB이며 파일당 한도가 전체보다 클 수 없습니다.',
+      'compartir.ftp_sin_red':
+        '이 컴퓨터는 로컬 네트워크에 연결되어 있지 않아 FTP로 공유할 대상이 없습니다.',
+      'compartir.ftp_sin_puerto':
+        '공유 FTP에 사용할 수 있는 포트가 없습니다(2122–2141). 해당 포트를 사용하는 프로그램을 닫으십시오.',
+      'compartir.ftp_subir_archivo': '업로드를 허용하려면 파일이 아닌 폴더를 공유하십시오.',
       'compartir.destino_sitio':
         '사이트나 프로젝트 폴더(및 그 안의 모든 것)는 파일 받기에 사용할 수 없습니다. 다른 폴더를 선택하십시오.',
       'ia.ollama_ajeno':
@@ -2767,6 +2772,58 @@ export const koExtra: TextosParciales = {
       },
       ngrokSinToken: 'ngrok에는 내 토큰이 필요합니다. 사이트의 터널 옵션에서 저장하십시오.',
       compartir: '공유…',
+      modo: {
+        enlace: '링크(터널)',
+        ftp: '로컬 네트워크 FTP',
+        activo: '활성',
+        irFtp: 'FTP로 로컬 네트워크에 공유',
+      },
+      ftp: {
+        avisoTitulo: 'FTP는 암호화되지 않습니다',
+        aviso:
+          '사용자 이름, 암호, 파일이 암호화되지 않은 채 네트워크로 전송되어 같은 네트워크의 누구나 볼 수 있습니다. 신뢰할 수 있는 네트워크(집이나 사무실)에서만 사용하십시오. 인터넷이나 공용 네트워크에서는 터널 링크를 사용하십시오.',
+        explicacion:
+          '공유하는 동안에만 이번 전용의 새 사용자 이름과 암호로 FTP 서버를 엽니다. 로컬 네트워크의 컴퓨터는 FTP 클라이언트(FileZilla, WinSCP, 파일 탐색기)로 연결합니다.',
+        soloLectura:
+          '기본적으로 읽기 전용입니다. 보고 다운로드할 수 있지만 변경하거나 삭제할 수는 없습니다.',
+        permitirSubir: '파일 업로드 허용',
+        permitirSubirAyuda:
+          '업로드한 파일은 공유 폴더 안의 새 하위 폴더 「Recibidos …」에 저장됩니다. 안전한 이름으로, 아무것도 덮어쓰지 않고, 다른 컴퓨터에서 온 것으로 표시되며 아래 한도 안에서만 저장됩니다. 삭제하거나 이름을 바꾸지 않습니다.',
+        subirSoloCarpeta: '업로드를 허용하려면 폴더를 공유하십시오.',
+        iniciar: 'FTP로 공유…',
+        abriendo: 'FTP를 여는 중…',
+        activa: 'FTP로 로컬 네트워크에 공유 중',
+        direccion: '주소',
+        copiarDireccion: 'FTP 주소 복사',
+        usuario: '사용자',
+        clave: '암호',
+        mostrarClave: '표시',
+        ocultarClave: '숨기기',
+        qr: 'FTP 주소 QR 코드',
+        qrAviso: '주소만 들어 있습니다. 암호는 연결할 때 입력합니다.',
+        ayudaCliente:
+          '다른 컴퓨터의 파일 탐색기나 FTP 클라이언트(패시브 모드)에서 주소를 열고 사용자 이름과 암호를 입력하십시오. Windows가 방화벽을 물으면 개인 네트워크만 허용하십시오.',
+        subidaEn: (carpeta: string) => `「${carpeta}」 폴더에 업로드할 수 있습니다.`,
+        confirmarTitulo: 'FTP로 로컬 네트워크에 공유하시겠습니까?',
+        confirmarPregunta: '로컬 네트워크의 컴퓨터가 다음을 보고 다운로드할 수 있게 됩니다:',
+        confirmarAviso: (duracion: string) =>
+          `사용자 이름과 암호를 가진 사람은 ${duracion} 동안 연결할 수 있습니다. FTP는 암호화되지 않으므로 신뢰할 수 있는 네트워크에서만 사용하십시오. 그 전에 공유를 중지할 수 있습니다.`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `사용자 이름과 암호를 가진 사람은 ${duracion} 동안 연결하고 최대 ${total}까지 업로드할 수 있습니다. FTP는 암호화되지 않으므로 신뢰할 수 있는 네트워크에서만 사용하십시오. 그 전에 공유를 중지할 수 있습니다.`,
+        confirmarBoton: 'FTP로 공유',
+        fin: {
+          vencio: 'FTP가 닫혔습니다: 시간이 다 되었습니다.',
+          tope: 'FTP가 닫혔습니다: 받을 수 있는 한도에 도달했습니다.',
+        },
+        registroAyuda: '네트워크 컴퓨터의 로그인, 다운로드, 업로드(암호는 기록하지 않음).',
+        registroVacio: '아직 아무도 연결하지 않았습니다.',
+        entrada: '로그인',
+        entradaFallida: '로그인 거부',
+        vacio: {
+          titulo: 'FTP로 공유한 항목 없음',
+          texto: '폴더나 파일을 선택해 로컬 네트워크의 컴퓨터와 공유하십시오.',
+        },
+      },
       sinFtp:
         'FTP는 터널로 공유되지 않습니다. 암호화되지 않았고 터널은 HTTP만 전달하기 때문입니다.',
       vacio: {

@@ -531,6 +531,11 @@ export const nlExtra: TextosParciales = {
         'Delen op internet moet worden bevestigd in het venster van WolfCore Dev.',
       'compartir.topes_invalidos':
         'De limieten zijn ongeldig: per bestand van 1 tot 4096 MB, totaal van 1 tot 16384 MB, en de limiet per bestand mag niet groter zijn dan het totaal.',
+      'compartir.ftp_sin_red':
+        'Deze computer is niet verbonden met een lokaal netwerk: er is niemand om via FTP mee te delen.',
+      'compartir.ftp_sin_puerto':
+        'Er is geen vrije poort voor de Delen-FTP (2122–2141): sluit het programma dat ze gebruikt.',
+      'compartir.ftp_subir_archivo': 'Deel een map (geen bestand) om uploaden toe te staan.',
       'compartir.destino_sitio':
         'De map van een site of project (of iets daarin) kan niet worden gebruikt om bestanden te ontvangen: kies een andere.',
       'ia.ollama_ajeno':
@@ -2916,6 +2921,59 @@ export const nlExtra: TextosParciales = {
       },
       ngrokSinToken: 'ngrok heeft uw token nodig: sla het op in de tunnelopties van een site.',
       compartir: 'Delen…',
+      modo: {
+        enlace: 'Link (tunnel)',
+        ftp: 'Lokaal netwerk via FTP',
+        activo: 'Actief',
+        irFtp: 'Delen op het lokale netwerk via FTP',
+      },
+      ftp: {
+        avisoTitulo: 'FTP is niet versleuteld',
+        aviso:
+          'Gebruikersnaam, wachtwoord en bestanden gaan onversleuteld over het netwerk: iedereen erop kan ze zien. Gebruik het alleen op vertrouwde netwerken (thuis of op kantoor). Gebruik voor internet of openbare netwerken de link met tunnel.',
+        explicacion:
+          'Opent alleen tijdens het delen een FTP-server, met een nieuwe gebruikersnaam en wachtwoord voor deze keer. Computers op uw lokale netwerk maken verbinding met een FTP-client (FileZilla, WinSCP of Verkenner).',
+        soloLectura:
+          'Standaard alleen-lezen: bekijken en downloaden kan, maar niets wijzigen of verwijderen.',
+        permitirSubir: 'Uploaden toestaan',
+        permitirSubirAyuda:
+          'Uploads gaan naar een nieuwe submap „Recibidos …” in de gedeelde map: met veilige namen, zonder iets te overschrijven, gemarkeerd als afkomstig van een andere computer en binnen deze limieten. Niets wordt verwijderd of hernoemd.',
+        subirSoloCarpeta: 'Deel een map om uploaden toe te staan.',
+        iniciar: 'Delen via FTP…',
+        abriendo: 'FTP wordt geopend…',
+        activa: 'Gedeeld op het lokale netwerk via FTP',
+        direccion: 'Adres',
+        copiarDireccion: 'FTP-adres kopiëren',
+        usuario: 'Gebruiker',
+        clave: 'Wachtwoord',
+        mostrarClave: 'Tonen',
+        ocultarClave: 'Verbergen',
+        qr: 'QR-code van het FTP-adres',
+        qrAviso: 'Bevat alleen het adres: het wachtwoord typt u bij het verbinden.',
+        ayudaCliente:
+          'Open op de andere computer het adres in Verkenner of een FTP-client (passieve modus) en typ de gebruikersnaam en het wachtwoord. Vraagt Windows naar de firewall, sta dan alleen privénetwerken toe.',
+        subidaEn: (carpeta: string) => `Uploaden kan naar de map „${carpeta}”.`,
+        confirmarTitulo: 'Delen op het lokale netwerk via FTP?',
+        confirmarPregunta: 'Computers op uw lokale netwerk kunnen dit bekijken en downloaden:',
+        confirmarAviso: (duracion: string) =>
+          `Iedereen met de gebruikersnaam en het wachtwoord kan ${duracion} lang verbinden. FTP is niet versleuteld: gebruik het alleen op een vertrouwd netwerk. U kunt eerder stoppen met delen.`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `Iedereen met de gebruikersnaam en het wachtwoord kan ${duracion} lang verbinden en tot ${total} uploaden. FTP is niet versleuteld: gebruik het alleen op een vertrouwd netwerk. U kunt eerder stoppen met delen.`,
+        confirmarBoton: 'Delen via FTP',
+        fin: {
+          vencio: 'FTP gesloten: de tijd is verstreken.',
+          tope: 'FTP gesloten: de ontvangstlimiet is bereikt.',
+        },
+        registroAyuda:
+          'Aanmeldingen, downloads en uploads van computers op uw netwerk (nooit het wachtwoord).',
+        registroVacio: 'Nog niemand heeft verbinding gemaakt.',
+        entrada: 'Aanmelding',
+        entradaFallida: 'Aanmelding geweigerd',
+        vacio: {
+          titulo: 'Niets gedeeld via FTP',
+          texto: 'Kies een map of bestand om te delen met computers op uw lokale netwerk.',
+        },
+      },
       sinFtp:
         'FTP wordt niet via een tunnel gedeeld: het is niet versleuteld en de tunnel draagt alleen HTTP.',
       vacio: {

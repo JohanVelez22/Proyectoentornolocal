@@ -530,6 +530,11 @@ export const plExtra: TextosParciales = {
         'Udostępnienie w internecie trzeba potwierdzić w oknie WolfCore Dev.',
       'compartir.topes_invalidos':
         'Limity są nieprawidłowe: limit na plik wynosi od 1 do 4096 MB, łączny od 1 do 16384 MB, a limit na plik nie może przekraczać łącznego.',
+      'compartir.ftp_sin_red':
+        'Ten komputer nie jest podłączony do sieci lokalnej: nie ma komu udostępnić przez FTP.',
+      'compartir.ftp_sin_puerto':
+        'Brak wolnego portu dla FTP Udostępniania (2122–2141): zamknij program, który ich używa.',
+      'compartir.ftp_subir_archivo': 'Aby zezwolić na wysyłanie, udostępnij folder (nie plik).',
       'compartir.destino_sitio':
         'Folder witryny lub projektu (ani nic w jego środku) nie może służyć do odbierania plików: należy wybrać inny.',
       'ia.ollama_ajeno':
@@ -2882,6 +2887,58 @@ export const plExtra: TextosParciales = {
       },
       ngrokSinToken: 'ngrok potrzebuje tokenu: należy zapisać go w opcjach tunelu jakiejś strony.',
       compartir: 'Udostępnij…',
+      modo: {
+        enlace: 'Link (tunel)',
+        ftp: 'Sieć lokalna przez FTP',
+        activo: 'Aktywne',
+        irFtp: 'Udostępnij w sieci lokalnej przez FTP',
+      },
+      ftp: {
+        avisoTitulo: 'FTP nie jest szyfrowany',
+        aviso:
+          'Nazwa użytkownika, hasło i pliki płyną przez sieć jawnie: każdy w tej sieci mógłby je zobaczyć. Używaj tylko w zaufanych sieciach (dom lub biuro). Do internetu lub sieci publicznych użyj linku z tunelem.',
+        explicacion:
+          'Otwiera serwer FTP tylko na czas udostępniania, z nową nazwą użytkownika i hasłem na ten raz. Komputery w sieci lokalnej łączą się klientem FTP (FileZilla, WinSCP lub Eksplorator plików).',
+        soloLectura:
+          'Domyślnie tylko do odczytu: można przeglądać i pobierać, ale niczego zmienić ani usunąć.',
+        permitirSubir: 'Zezwól na wysyłanie plików',
+        permitirSubirAyuda:
+          'Wysłane pliki trafiają do nowego podfolderu «Recibidos …» w udostępnionym folderze: z bezpiecznymi nazwami, bez nadpisywania, oznaczone jako pochodzące z innego komputera i w tych limitach. Nic nie jest usuwane ani zmieniane.',
+        subirSoloCarpeta: 'Aby zezwolić na wysyłanie, udostępnij folder.',
+        iniciar: 'Udostępnij przez FTP…',
+        abriendo: 'Otwieranie FTP…',
+        activa: 'Udostępnione w sieci lokalnej przez FTP',
+        direccion: 'Adres',
+        copiarDireccion: 'Kopiuj adres FTP',
+        usuario: 'Użytkownik',
+        clave: 'Hasło',
+        mostrarClave: 'Pokaż',
+        ocultarClave: 'Ukryj',
+        qr: 'Kod QR adresu FTP',
+        qrAviso: 'Zawiera tylko adres: hasło wpisuje się przy łączeniu.',
+        ayudaCliente:
+          'Na drugim komputerze otwórz adres w Eksploratorze plików lub kliencie FTP (tryb pasywny) i wpisz nazwę użytkownika i hasło. Jeśli Windows zapyta o zaporę, zezwól tylko na sieci prywatne.',
+        subidaEn: (carpeta: string) => `Można wysyłać do folderu «${carpeta}».`,
+        confirmarTitulo: 'Udostępnić w sieci lokalnej przez FTP?',
+        confirmarPregunta: 'Komputery w sieci lokalnej będą mogły przeglądać i pobierać to:',
+        confirmarAviso: (duracion: string) =>
+          `Każdy, kto ma nazwę użytkownika i hasło, może się łączyć przez ${duracion}. FTP nie jest szyfrowany: używaj go tylko w zaufanej sieci. Udostępnianie możesz zakończyć wcześniej.`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `Każdy, kto ma nazwę użytkownika i hasło, może się łączyć przez ${duracion} i wysłać do ${total}. FTP nie jest szyfrowany: używaj go tylko w zaufanej sieci. Udostępnianie możesz zakończyć wcześniej.`,
+        confirmarBoton: 'Udostępnij przez FTP',
+        fin: {
+          vencio: 'FTP zamknięty: czas minął.',
+          tope: 'FTP zamknięty: osiągnięto limit odbioru.',
+        },
+        registroAyuda: 'Logowania, pobrania i wysyłki z komputerów w Twojej sieci (nigdy hasło).',
+        registroVacio: 'Nikt się jeszcze nie połączył.',
+        entrada: 'Logowanie',
+        entradaFallida: 'Logowanie odrzucone',
+        vacio: {
+          titulo: 'Nic nie udostępniono przez FTP',
+          texto: 'Wybierz folder lub plik, aby udostępnić go komputerom w sieci lokalnej.',
+        },
+      },
       sinFtp:
         'FTP nie jest udostępniany przez tunel: jest niezaszyfrowany, a tunel przenosi tylko HTTP.',
       vacio: {

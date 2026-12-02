@@ -656,6 +656,11 @@ export const es = {
         'Compartir en internet exige confirmarlo en la ventana de WolfCore Dev.',
       'compartir.topes_invalidos':
         'Los topes no son válidos: el tope por archivo va de 1 a 4096 MB, el total de 1 a 16384 MB y el de archivo no puede ser mayor que el total.',
+      'compartir.ftp_sin_red':
+        'Este equipo no está conectado a una red local: no hay con quién compartir por FTP.',
+      'compartir.ftp_sin_puerto':
+        'No hay un puerto libre para el FTP de Compartir (2122–2141): cierre el programa que los usa.',
+      'compartir.ftp_subir_archivo': 'Para permitir subir, comparta una carpeta (no un archivo).',
       'compartir.destino_sitio':
         'La carpeta de un sitio o proyecto (ni nada dentro de ella) no sirve para recibir archivos: elija otra.',
       'ia.ollama_ajeno':
@@ -6385,6 +6390,59 @@ export const es = {
       },
       ngrokSinToken: 'ngrok necesita su token: guárdelo en las opciones del túnel de un sitio.',
       compartir: 'Compartir…',
+      modo: {
+        enlace: 'Enlace (túnel)',
+        ftp: 'Red local por FTP',
+        activo: 'Activo',
+        irFtp: 'Compartir en la red local por FTP',
+      },
+      ftp: {
+        avisoTitulo: 'El FTP va sin cifrar',
+        aviso:
+          'El usuario, la contraseña y los archivos viajan en claro por la red: cualquiera en ella podría verlos. Úselo solo en redes de confianza (su casa u oficina). Para internet o redes públicas use el enlace con túnel.',
+        explicacion:
+          'Abre un servidor FTP solo mientras comparte, con un usuario y una contraseña nuevos para esta vez. Los equipos de su red local entran con un cliente FTP (FileZilla, WinSCP o el Explorador de archivos).',
+        soloLectura:
+          'Por omisión es de solo lectura: se puede ver y descargar, pero no cambiar ni borrar nada.',
+        permitirSubir: 'Permitir subir archivos',
+        permitirSubirAyuda:
+          'Lo que suban va a una subcarpeta nueva «Recibidos …» dentro de la carpeta compartida: con nombres seguros, sin pisar nada, marcado como llegado de otro equipo y con estos topes. Nada se borra ni se renombra.',
+        subirSoloCarpeta: 'Para permitir subir, comparta una carpeta.',
+        iniciar: 'Compartir por FTP…',
+        abriendo: 'Abriendo el FTP…',
+        activa: 'Compartido en la red local por FTP',
+        direccion: 'Dirección',
+        copiarDireccion: 'Copiar la dirección FTP',
+        usuario: 'Usuario',
+        clave: 'Contraseña',
+        mostrarClave: 'Mostrar',
+        ocultarClave: 'Ocultar',
+        qr: 'Código QR de la dirección FTP',
+        qrAviso: 'Solo lleva la dirección: la contraseña se escribe al conectarse.',
+        ayudaCliente:
+          'En el otro equipo, abra la dirección en el Explorador de archivos o en un cliente FTP (modo pasivo) y escriba el usuario y la contraseña. Si Windows pregunta por el cortafuegos, permita solo las redes privadas.',
+        subidaEn: (carpeta: string) => `Se puede subir a la carpeta «${carpeta}».`,
+        confirmarTitulo: '¿Compartir en la red local por FTP?',
+        confirmarPregunta: 'Los equipos de su red local podrán ver y descargar esto:',
+        confirmarAviso: (duracion: string) =>
+          `Quien tenga el usuario y la contraseña podrá entrar durante ${duracion}. El FTP va sin cifrar: úselo solo en una red de confianza. Puede dejar de compartir antes.`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `Quien tenga el usuario y la contraseña podrá entrar durante ${duracion} y subir hasta ${total}. El FTP va sin cifrar: úselo solo en una red de confianza. Puede dejar de compartir antes.`,
+        confirmarBoton: 'Compartir por FTP',
+        fin: {
+          vencio: 'El FTP se cerró: venció el tiempo.',
+          tope: 'El FTP se cerró: se llegó al tope de lo que se podía recibir.',
+        },
+        registroAyuda:
+          'Entradas, descargas y subidas de los equipos de su red (nunca la contraseña).',
+        registroVacio: 'Nadie se conectó todavía.',
+        entrada: 'Entrada',
+        entradaFallida: 'Entrada rechazada',
+        vacio: {
+          titulo: 'Nada compartido por FTP',
+          texto: 'Elija una carpeta o un archivo para compartirlo con los equipos de su red local.',
+        },
+      },
       sinFtp: 'El FTP no se comparte por túnel: va sin cifrar y el túnel solo deja pasar HTTP.',
       vacio: {
         titulo: 'No hay nada compartido',

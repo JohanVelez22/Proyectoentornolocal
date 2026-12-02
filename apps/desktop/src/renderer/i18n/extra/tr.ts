@@ -499,6 +499,12 @@ export const trExtra: TextosParciales = {
         'İnternette paylaşım WolfCore Dev penceresinde onaylanmalıdır.',
       'compartir.topes_invalidos':
         'Sınırlar geçersiz: dosya başına sınır 1–4096 MB, toplam 1–16384 MB ve dosya başına sınır toplamdan büyük olamaz.',
+      'compartir.ftp_sin_red':
+        'Bu bilgisayar bir yerel ağa bağlı değil: FTP ile paylaşılacak kimse yok.',
+      'compartir.ftp_sin_puerto':
+        'Paylaşım FTP’si için boş bağlantı noktası yok (2122–2141): bunları kullanan programı kapatın.',
+      'compartir.ftp_subir_archivo':
+        'Yüklemeye izin vermek için bir klasör paylaşın (dosya değil).',
       'compartir.destino_sitio':
         'Bir sitenin veya projenin klasörü (ya da içindeki herhangi bir şey) dosya almak için kullanılamaz: başka birini seçin.',
       'ia.ollama_ajeno':
@@ -2811,6 +2817,59 @@ export const trExtra: TextosParciales = {
       },
       ngrokSinToken: 'ngrok belirtecinizi gerektirir: bir sitenin tünel seçeneklerine kaydedin.',
       compartir: 'Paylaş…',
+      modo: {
+        enlace: 'Bağlantı (tünel)',
+        ftp: 'Yerel ağda FTP',
+        activo: 'Etkin',
+        irFtp: 'Yerel ağda FTP ile paylaş',
+      },
+      ftp: {
+        avisoTitulo: 'FTP şifrelenmez',
+        aviso:
+          'Kullanıcı adı, parola ve dosyalar ağda şifrelenmeden iletilir: ağdaki herkes görebilir. Yalnızca güvenilir ağlarda (ev veya ofis) kullanın. İnternet veya ortak ağlar için tünelli bağlantıyı kullanın.',
+        explicacion:
+          'Yalnızca paylaşım sürerken, bu sefere özel yeni bir kullanıcı adı ve parolayla bir FTP sunucusu açar. Yerel ağınızdaki bilgisayarlar bir FTP istemcisiyle (FileZilla, WinSCP veya Dosya Gezgini) bağlanır.',
+        soloLectura:
+          'Varsayılan olarak salt okunurdur: görülebilir ve indirilebilir, ancak hiçbir şey değiştirilemez veya silinemez.',
+        permitirSubir: 'Dosya yüklemeye izin ver',
+        permitirSubirAyuda:
+          'Yüklenenler paylaşılan klasörün içinde yeni bir «Recibidos …» alt klasörüne gider: güvenli adlarla, hiçbir şeyin üzerine yazmadan, başka bir bilgisayardan geldiği işaretlenerek ve bu sınırlar içinde. Hiçbir şey silinmez veya yeniden adlandırılmaz.',
+        subirSoloCarpeta: 'Yüklemeye izin vermek için bir klasör paylaşın.',
+        iniciar: 'FTP ile paylaş…',
+        abriendo: 'FTP açılıyor…',
+        activa: 'Yerel ağda FTP ile paylaşılıyor',
+        direccion: 'Adres',
+        copiarDireccion: 'FTP adresini kopyala',
+        usuario: 'Kullanıcı',
+        clave: 'Parola',
+        mostrarClave: 'Göster',
+        ocultarClave: 'Gizle',
+        qr: 'FTP adresinin QR kodu',
+        qrAviso: 'Yalnızca adresi içerir: parola bağlanırken yazılır.',
+        ayudaCliente:
+          'Diğer bilgisayarda adresi Dosya Gezgini’nde veya bir FTP istemcisinde (pasif mod) açın ve kullanıcı adını ve parolayı yazın. Windows güvenlik duvarını sorarsa yalnızca özel ağlara izin verin.',
+        subidaEn: (carpeta: string) => `«${carpeta}» klasörüne yükleme yapılabilir.`,
+        confirmarTitulo: 'Yerel ağda FTP ile paylaşılsın mı?',
+        confirmarPregunta: 'Yerel ağınızdaki bilgisayarlar bunu görebilecek ve indirebilecek:',
+        confirmarAviso: (duracion: string) =>
+          `Kullanıcı adı ve parolaya sahip olan herkes ${duracion} boyunca bağlanabilir. FTP şifrelenmez: yalnızca güvenilir bir ağda kullanın. Paylaşımı daha önce durdurabilirsiniz.`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `Kullanıcı adı ve parolaya sahip olan herkes ${duracion} boyunca bağlanabilir ve en fazla ${total} yükleyebilir. FTP şifrelenmez: yalnızca güvenilir bir ağda kullanın. Paylaşımı daha önce durdurabilirsiniz.`,
+        confirmarBoton: 'FTP ile paylaş',
+        fin: {
+          vencio: 'FTP kapandı: süre doldu.',
+          tope: 'FTP kapandı: alınabilecek sınıra ulaşıldı.',
+        },
+        registroAyuda:
+          'Ağınızdaki bilgisayarların girişleri, indirmeleri ve yüklemeleri (parola asla kaydedilmez).',
+        registroVacio: 'Henüz kimse bağlanmadı.',
+        entrada: 'Giriş',
+        entradaFallida: 'Giriş reddedildi',
+        vacio: {
+          titulo: 'FTP ile paylaşılan bir şey yok',
+          texto: 'Yerel ağınızdaki bilgisayarlarla paylaşmak için bir klasör veya dosya seçin.',
+        },
+      },
       sinFtp: 'FTP bir tünel üzerinden paylaşılmaz: şifrelenmemiştir ve tünel yalnızca HTTP taşır.',
       vacio: {
         titulo: 'Hiçbir şey paylaşılmıyor',

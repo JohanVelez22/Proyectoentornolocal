@@ -516,6 +516,12 @@ export const jaExtra: TextosParciales = {
         'インターネットでの共有は、WolfCore Dev のウィンドウで確認する必要があります。',
       'compartir.topes_invalidos':
         '上限が無効です。1 ファイルの上限は 1～4096 MB、合計は 1～16384 MB で、1 ファイルの上限は合計を超えられません。',
+      'compartir.ftp_sin_red':
+        'このコンピューターはローカル ネットワークに接続されていないため、FTP で共有する相手がいません。',
+      'compartir.ftp_sin_puerto':
+        '共有用 FTP の空きポートがありません（2122–2141）。使用中のプログラムを閉じてください。',
+      'compartir.ftp_subir_archivo':
+        'アップロードを許可するには、ファイルではなくフォルダーを共有してください。',
       'compartir.destino_sitio':
         'サイトやプロジェクトのフォルダー（およびその中）はファイルの受け取りに使えません。別のフォルダーを選んでください。',
       'ia.ollama_ajeno':
@@ -2842,6 +2848,61 @@ export const jaExtra: TextosParciales = {
       ngrokSinToken:
         'ngrok にはご自身のトークンが必要です。サイトのトンネルオプションで保存してください。',
       compartir: '共有…',
+      modo: {
+        enlace: 'リンク（トンネル）',
+        ftp: 'ローカル ネットワーク (FTP)',
+        activo: '有効',
+        irFtp: 'FTP でローカル ネットワークに共有',
+      },
+      ftp: {
+        avisoTitulo: 'FTP は暗号化されません',
+        aviso:
+          'ユーザー名、パスワード、ファイルは暗号化されずにネットワークを流れ、同じネットワークの誰でも見られる可能性があります。信頼できるネットワーク（自宅や職場）でのみ使用してください。インターネットや公共のネットワークでは、トンネル付きのリンクを使ってください。',
+        explicacion:
+          '共有中だけ FTP サーバーを開き、今回限りの新しいユーザー名とパスワードを使います。ローカル ネットワークのコンピューターは FTP クライアント（FileZilla、WinSCP、エクスプローラー）で接続します。',
+        soloLectura:
+          '既定では読み取り専用です。表示とダウンロードはできますが、変更や削除はできません。',
+        permitirSubir: 'ファイルのアップロードを許可',
+        permitirSubirAyuda:
+          'アップロードされたものは共有フォルダー内の新しいサブフォルダー「Recibidos …」に入ります。安全な名前で、何も上書きせず、別のコンピューターから届いたものとして印を付け、以下の上限内で保存します。削除や名前の変更はされません。',
+        subirSoloCarpeta: 'アップロードを許可するにはフォルダーを共有してください。',
+        iniciar: 'FTP で共有…',
+        abriendo: 'FTP を開いています…',
+        activa: 'FTP でローカル ネットワークに共有中',
+        direccion: 'アドレス',
+        copiarDireccion: 'FTP アドレスをコピー',
+        usuario: 'ユーザー',
+        clave: 'パスワード',
+        mostrarClave: '表示',
+        ocultarClave: '非表示',
+        qr: 'FTP アドレスの QR コード',
+        qrAviso: 'アドレスだけを含みます。パスワードは接続時に入力します。',
+        ayudaCliente:
+          'もう一方のコンピューターで、エクスプローラーまたは FTP クライアント（パッシブ モード）でアドレスを開き、ユーザー名とパスワードを入力します。Windows がファイアウォールについて尋ねたら、プライベート ネットワークだけを許可してください。',
+        subidaEn: (carpeta: string) => `「${carpeta}」フォルダーにアップロードできます。`,
+        confirmarTitulo: 'FTP でローカル ネットワークに共有しますか？',
+        confirmarPregunta:
+          'ローカル ネットワークのコンピューターがこれを表示・ダウンロードできるようになります：',
+        confirmarAviso: (duracion: string) =>
+          `ユーザー名とパスワードを知っている人は ${duracion} の間接続できます。FTP は暗号化されないため、信頼できるネットワークでのみ使ってください。途中で共有を停止できます。`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `ユーザー名とパスワードを知っている人は ${duracion} の間接続でき、最大 ${total} までアップロードできます。FTP は暗号化されないため、信頼できるネットワークでのみ使ってください。途中で共有を停止できます。`,
+        confirmarBoton: 'FTP で共有',
+        fin: {
+          vencio: 'FTP を閉じました：時間切れです。',
+          tope: 'FTP を閉じました：受け取りの上限に達しました。',
+        },
+        registroAyuda:
+          'ネットワーク内のコンピューターのログイン、ダウンロード、アップロード（パスワードは記録しません）。',
+        registroVacio: 'まだ誰も接続していません。',
+        entrada: 'ログイン',
+        entradaFallida: 'ログイン拒否',
+        vacio: {
+          titulo: 'FTP で共有しているものはありません',
+          texto:
+            'フォルダーまたはファイルを選んで、ローカル ネットワークのコンピューターと共有します。',
+        },
+      },
       sinFtp:
         'FTP はトンネル経由では共有されません。暗号化されておらず、トンネルは HTTP のみを通すためです。',
       vacio: {

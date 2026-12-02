@@ -366,6 +366,7 @@ import type {
   ProgresoUsoDisco,
   UnidadDisco,
   EstadoCompartir,
+  EstadoCompartirFtp,
   EstadoRecepcion,
   ArchivoRecibido,
   AccesoCompartido,
@@ -766,6 +767,7 @@ export type {
   ProgresoUsoDisco,
   UnidadDisco,
   EstadoCompartir,
+  EstadoCompartirFtp,
   AccesoCompartido,
   EstadoInspector,
   EsquemaFirma,
@@ -2837,6 +2839,28 @@ export interface ApiEntorno {
     detener(): Promise<EstadoCompartir>;
   };
   /**
+   * Compartir en la red local por FTP (ronda usuario): un FTP propio de esta sesión con usuario y
+   * contraseña aleatorios, en 127.0.0.1 y la IP de la red local, que vence como el enlace. Sin
+   * cifrar: solo para redes de confianza. La ruta sale de `compartir.elegir`.
+   */
+  compartirFtp: {
+    estado(): Promise<EstadoCompartirFtp>;
+    /** Últimos accesos (entradas, descargas y subidas; nunca la contraseña). */
+    accesos(): Promise<AccesoCompartido[]>;
+    /**
+     * Abre el FTP con lo elegido. `confirmado` solo vale `true` tras el diálogo de la ventana; con
+     * `subir` (solo carpetas) lo recibido va a una subcarpeta nueva, con estos topes en MB.
+     */
+    iniciar(
+      ruta: string,
+      duracionMin: DuracionCompartir,
+      confirmado: true,
+      subir?: { maxArchivoMb: number; maxTotalMb: number } | null,
+    ): Promise<EstadoCompartirFtp>;
+    /** «Dejar de compartir»: cierra el FTP y corta las sesiones abiertas. */
+    detener(): Promise<EstadoCompartirFtp>;
+  };
+  /**
    * Inspector de peticiones HTTP / webhooks (G3b): servidor propio solo en 127.0.0.1, con lo
    * capturado en memoria (200 peticiones / 20 MB). Nunca arranca solo; la ventana lo apaga al
    * cerrar la herramienta y el núcleo al cerrar la app.
@@ -3656,6 +3680,10 @@ export const RUTAS_IPC = [
   'compartir.accesos',
   'compartir.iniciar',
   'compartir.detener',
+  'compartirFtp.estado',
+  'compartirFtp.accesos',
+  'compartirFtp.iniciar',
+  'compartirFtp.detener',
   'inspector.estado',
   'inspector.iniciar',
   'inspector.detener',
@@ -3839,6 +3867,8 @@ export const EVENTOS_IPC = [
   'red:velocidad',
   'compartir:estado',
   'compartir:acceso',
+  'compartirFtp:estado',
+  'compartirFtp:acceso',
   'inspector:estado',
   'inspector:peticion',
   'captura:imagen',

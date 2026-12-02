@@ -437,7 +437,7 @@ export class Compartir {
   }
 
   /** Destino de recepción: nunca la carpeta de un sitio o proyecto de WolfCore ni algo dentro. */
-  private async noEsDeSitio(real: string): Promise<void> {
+  async noEsDeSitio(real: string): Promise<void> {
     const sitios = await sitiosConRutasReales(await this.d.sitios());
     if (sitios.some((s) => rutaDentroDe(s.carpeta, real))) {
       throw new ErrorWolf(
@@ -533,9 +533,10 @@ export class Compartir {
 
   /**
    * Valida lo elegido (con `realpath`) y devuelve su ruta real. Lanza el error del motivo
-   * exacto cuando es algo que nunca se publica.
+   * exacto cuando es algo que nunca se publica. También lo usa el FTP de la red local (ronda
+   * usuario): los mismos vetos para el enlace y para el FTP.
    */
-  private async validar(
+  async validar(
     ruta: string,
   ): Promise<{ real: string; tipo: 'carpeta' | 'archivo'; detector: DetectorSensible }> {
     const invalida = (): ErrorWolf =>
@@ -692,7 +693,7 @@ export class Compartir {
  * Crea `Recibidos AAAA-MM-DD HHmm` (con « (n)» si ya existe) dentro de `dir`: lo recibido nunca
  * cae en una carpeta «viva» (Descargas, un proyecto…) donde un `.npmrc` o una DLL harían efecto.
  */
-async function crearSubcarpeta(dir: string, cuando: Date): Promise<string> {
+export async function crearSubcarpeta(dir: string, cuando: Date): Promise<string> {
   const d = (n: number): string => String(n).padStart(2, '0');
   const base = `Recibidos ${cuando.getFullYear()}-${d(cuando.getMonth() + 1)}-${d(cuando.getDate())} ${d(cuando.getHours())}${d(cuando.getMinutes())}`;
   for (let i = 0; i < 100; i++) {

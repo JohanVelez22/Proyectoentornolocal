@@ -36,6 +36,7 @@ import { formatearFecha, formatearNumero, textos } from '../../i18n';
 import { tamanoLegible } from '../../utilidades/herramientas';
 import EstadoVacio from '../EstadoVacio.vue';
 import TextoLargo from '../TextoLargo.vue';
+import CompartirFtp from './CompartirFtp.vue';
 
 /**
  * Compartir carpeta o archivo (D52): publica en internet, por un túnel, algo que el usuario eligió
@@ -54,6 +55,12 @@ const CLAVES_DURACION = { 15: 'm15', 60: 'h1', 1440: 'h24', 10080: 'd7' } as con
 const DURACIONES: DuracionCompartir[] = [15, 60, 1440, 10080];
 const MB_POR_OMISION = 100;
 
+/**
+ * Cómo se comparte (ronda usuario): con un enlace (túnel a internet) o en la red local por FTP.
+ * Son independientes: los dos pueden estar activos a la vez.
+ */
+const modo = ref<'enlace' | 'ftp'>('enlace');
+const ftpActivo = ref(false);
 const estado = ref<EstadoCompartir | null>(null);
 const accesos = ref<AccesoCompartido[]>([]);
 const elegido = ref<{ ruta: string; tipo: 'carpeta' | 'archivo' } | null>(null);
@@ -159,7 +166,20 @@ onMounted(() => {
       accesos.value = [...accesos.value, a].slice(-MAX_ACCESOS);
     }),
   ];
+  bajas.push(
+    api().on('compartirFtp:estado', (e) => {
+      ftpActivo.value = e.fase !== 'inactiva';
+    }),
+  );
   reloj = setInterval(() => (ahora.value = Date.now()), 1000);
+  // Con el FTP ya abierto (y nada por enlace), se abre directamente en su modo.
+  void api()
+    .compartirFtp.estado()
+    .then((e) => {
+      ftpActivo.value = e.fase !== 'inactiva';
+      if (ftpActivo.value && (estado.value?.fase ?? 'inactiva') === 'inactiva') modo.value = 'ftp';
+    })
+    .catch(() => undefined);
   void api()
     .compartir.estado()
     .then((e) => (estado.value = e))
@@ -278,435 +298,462 @@ const recientes = computed(() => [...accesos.value].reverse());
 
 <template>
   <div class="herr compartir">
-    <!-- Lo que se explica una vez va plegado (F33): a la vista, solo el aviso de seguridad y los botones. -->
-    <AvisoPlegable :titulo="t.recibir.resumen">
-      <p class="parrafo">{{ t.explicacion }}</p>
-      <p class="parrafo" data-testid="compartir-explicacion-recibir">{{ tr.explicacion }}</p>
-      <p class="parrafo">{{ t.grandes }} {{ t.instaladores }}</p>
-      <p class="parrafo" data-testid="compartir-navegador">{{ t.navegadorBloquea }}</p>
-    </AvisoPlegable>
-    <NAlert type="warning" :show-icon="false" data-testid="compartir-comprimidos">{{
-      t.comprimidos
-    }}</NAlert>
-
-    <template v-if="!activa && !iniciando">
-      <NAlert v-if="estado?.fin === 'vencio'" type="warning" :show-icon="false">{{
-        t.fin.vencio
-      }}</NAlert>
-      <NAlert v-else-if="estado?.fin === 'tunel'" type="warning" :show-icon="false">{{
-        t.fin.tunel
-      }}</NAlert>
-      <NAlert v-else-if="estado?.fin === 'tope'" type="info" :show-icon="false">{{
-        tr.finTope
-      }}</NAlert>
-
-      <label class="modo">
-        <NSwitch v-model:value="recibir" data-testid="compartir-recibir" />
-        <span>{{ tr.activar }}</span>
-      </label>
-      <NAlert
-        v-if="recibir"
-        type="warning"
-        :show-icon="false"
-        data-testid="compartir-recibir-aviso"
-        >{{ tr.aviso }}</NAlert
-      >
-
-      <template v-if="!recibir">
-        <div class="herr-etiqueta">{{ t.eleccion }}</div>
-        <div class="herr-fila">
-          <NButton secondary data-testid="compartir-elegir-carpeta" @click="elegir('carpeta')">
-            <template #icon
-              ><NIcon><FolderOpenOutline /></NIcon
-            ></template>
-            {{ t.elegirCarpeta }}
-          </NButton>
-          <NButton secondary data-testid="compartir-elegir-archivo" @click="elegir('archivo')">
-            <template #icon
-              ><NIcon><DocumentOutline /></NIcon
-            ></template>
-            {{ t.elegirArchivo }}
-          </NButton>
-        </div>
-      </template>
-      <template v-else>
-        <div class="herr-etiqueta">{{ tr.destino }}</div>
-        <div class="herr-fila">
-          <NButton secondary data-testid="compartir-elegir-destino" @click="elegirDestino">
-            <template #icon
-              ><NIcon><FolderOpenOutline /></NIcon
-            ></template>
-            {{ tr.elegirDestino }}
-          </NButton>
-        </div>
-      </template>
-
-      <template v-if="seleccion">
-        <div v-if="!recibir" class="herr-etiqueta">{{ t.elegido }}</div>
-        <TextoLargo :texto="seleccion.ruta" mono />
-
-        <template v-if="recibir">
-          <p class="herr-tenue" data-testid="compartir-subcarpeta">{{ tr.subcarpeta }}</p>
-          <div class="topes">
-            <label class="tope">
-              <span class="herr-etiqueta">{{ tr.topeArchivo }}</span>
-              <NInputNumber
-                v-model:value="topeArchivo"
-                :min="1"
-                :max="4096"
-                :precision="0"
-                data-testid="compartir-tope-archivo"
-              />
-            </label>
-            <label class="tope">
-              <span class="herr-etiqueta">{{ tr.topeTotal }}</span>
-              <NInputNumber
-                v-model:value="topeTotal"
-                :min="1"
-                :max="16384"
-                :precision="0"
-                data-testid="compartir-tope-total"
-              />
-            </label>
-          </div>
-          <p v-if="!topesValidos" class="herr-tenue mal-texto">{{ tr.topeInvalido }}</p>
-          <p class="herr-tenue">{{ tr.topesAyuda }} {{ tr.cierreAyuda }}</p>
-          <p class="herr-tenue" data-testid="compartir-aviso-tunel">{{ tr.avisoTunel }}</p>
-        </template>
-
-        <div class="herr-etiqueta">{{ recibir ? tr.duracion : t.duracion }}</div>
-        <NRadioGroup v-model:value="duracion" name="compartir-duracion">
-          <NRadioButton v-for="d in DURACIONES" :key="d" :value="d">{{
-            t.duraciones[CLAVES_DURACION[d]]
-          }}</NRadioButton>
-        </NRadioGroup>
-
-        <div class="herr-etiqueta">{{ t.tunel }}</div>
-        <NRadioGroup v-model:value="proveedor" name="compartir-tunel">
-          <NRadioButton value="cloudflare-rapido">{{
-            t.tuneles['cloudflare-rapido']
-          }}</NRadioButton>
-          <NRadioButton value="ngrok" :disabled="!ngrokListo">{{ t.tuneles.ngrok }}</NRadioButton>
-        </NRadioGroup>
-        <p v-if="!ngrokListo" class="herr-tenue">{{ t.ngrokSinToken }}</p>
-
-        <NCheckbox v-model:checked="conClave" data-testid="compartir-con-clave">{{
-          t.clave.pedir
-        }}</NCheckbox>
-        <div v-if="conClave" class="herr-fila" data-testid="compartir-clave-campos">
-          <NInput v-model:value="usuario" :placeholder="t.clave.usuario" :maxlength="64" />
-          <NInput
-            v-model:value="clave"
-            type="password"
-            show-password-on="click"
-            :placeholder="t.clave.clave"
-            :maxlength="128"
-          />
-          <NButton secondary @click="clave = generarClave()">{{ t.clave.generar }}</NButton>
-        </div>
-        <p v-if="conClave" class="herr-tenue">{{ t.clave.ayuda }}</p>
-
-        <div class="herr-fila">
-          <NButton
-            type="primary"
-            :loading="ocupado('compartir')"
-            :disabled="!accesoValido || !topesValidos"
-            data-testid="compartir-iniciar"
-            @click="abrirConfirmacion"
-          >
-            <template #icon
-              ><NIcon><component :is="recibir ? CloudUploadOutline : ShareSocial" /></NIcon
-            ></template>
-            {{ recibir ? tr.iniciar : t.compartir }}
-          </NButton>
-        </div>
-      </template>
-
-      <EstadoVacio
-        v-else
-        pequena
-        :icono="recibir ? CloudUploadOutline : ShareSocial"
-        :titulo="recibir ? tr.vacioTitulo : t.vacio.titulo"
-        :texto="recibir ? tr.vacioTexto : t.vacio.texto"
-      />
-      <!-- Solo al compartir: en modo Recibir no aplica (QA final, M6). -->
-      <p v-if="!recibir" class="herr-tenue">{{ t.sinFtp }}</p>
-
-      <template v-if="recepcion">
-        <div class="herr-etiqueta">{{ tr.recibidos }}</div>
-        <p v-if="recibidos.length === 0" class="herr-tenue">{{ tr.vacioRecibidos }}</p>
-        <table v-else class="registro" data-testid="compartir-recibidos">
-          <thead>
-            <tr>
-              <th>{{ tr.col.hora }}</th>
-              <th>{{ tr.col.nombre }}</th>
-              <th class="num">{{ tr.col.tamano }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(a, i) in recibidos" :key="`${a.hora}-${i}`">
-              <td>{{ hora(a.hora) }}</td>
-              <td class="mono ruta">
-                {{ a.nombre }}
-                <NTag
-                  v-if="a.ejecutable"
-                  size="small"
-                  type="warning"
-                  :bordered="false"
-                  class="etiqueta"
-                  :title="tr.ejecutableAyuda"
-                  >{{ tr.ejecutable }}</NTag
-                >
-                <NTag
-                  v-if="a.neutralizado"
-                  size="small"
-                  type="info"
-                  :bordered="false"
-                  class="etiqueta"
-                  :title="tr.neutralizadoAyuda"
-                  data-testid="compartir-neutralizado"
-                  >{{ tr.neutralizado }}</NTag
-                >
-                <NTag
-                  v-if="a.marca === 'fallo'"
-                  size="small"
-                  :bordered="false"
-                  class="etiqueta"
-                  data-testid="compartir-sin-marca"
-                  >{{ tr.sinMarca }}</NTag
-                >
-              </td>
-              <td class="num">{{ tamanoLegible(a.bytes) }}</td>
-            </tr>
-          </tbody>
-        </table>
-        <p v-if="recibidos.some((a) => a.ejecutable)" class="herr-tenue">
-          {{ tr.ejecutableAyuda }}
-        </p>
-      </template>
-    </template>
-
+    <NRadioGroup v-model:value="modo" name="compartir-modo" data-testid="compartir-modo">
+      <NRadioButton value="enlace" data-testid="compartir-modo-enlace">{{
+        t.modo.enlace
+      }}</NRadioButton>
+      <NRadioButton value="ftp" data-testid="compartir-modo-ftp"
+        >{{ t.modo.ftp }}<span v-if="ftpActivo" class="punto" :title="t.modo.activo"
+      /></NRadioButton>
+    </NRadioGroup>
+    <CompartirFtp v-if="modo === 'ftp'" />
     <template v-else>
-      <div v-if="iniciando" class="herr-fila" role="status">
-        <span class="herr-tenue">{{ t.abriendo }}</span>
-        <NButton size="small" secondary data-testid="compartir-cancelar-inicio" @click="dejar">{{
-          textos.acciones.cancelar
-        }}</NButton>
-      </div>
-      <section v-else class="activa" data-testid="compartir-activa">
-        <div class="cabecera">
-          <strong>{{ recibiendo ? tr.activa : t.activa }}</strong>
-          <span class="herr-tenue" data-testid="compartir-vence">{{ venceTexto }}</span>
-        </div>
-        <TextoLargo v-if="estado?.ruta" :texto="estado.ruta" mono />
+      <!-- Lo que se explica una vez va plegado (F33): a la vista, solo el aviso de seguridad y los botones. -->
+      <AvisoPlegable :titulo="t.recibir.resumen">
+        <p class="parrafo">{{ t.explicacion }}</p>
+        <p class="parrafo" data-testid="compartir-explicacion-recibir">{{ tr.explicacion }}</p>
+        <p class="parrafo">{{ t.grandes }} {{ t.instaladores }}</p>
+        <p class="parrafo" data-testid="compartir-navegador">{{ t.navegadorBloquea }}</p>
+      </AvisoPlegable>
+      <NAlert type="warning" :show-icon="false" data-testid="compartir-comprimidos">{{
+        t.comprimidos
+      }}</NAlert>
+
+      <template v-if="!activa && !iniciando">
+        <NAlert v-if="estado?.fin === 'vencio'" type="warning" :show-icon="false">{{
+          t.fin.vencio
+        }}</NAlert>
+        <NAlert v-else-if="estado?.fin === 'tunel'" type="warning" :show-icon="false">{{
+          t.fin.tunel
+        }}</NAlert>
+        <NAlert v-else-if="estado?.fin === 'tope'" type="info" :show-icon="false">{{
+          tr.finTope
+        }}</NAlert>
+
+        <label class="modo">
+          <NSwitch v-model:value="recibir" data-testid="compartir-recibir" />
+          <span>{{ tr.activar }}</span>
+        </label>
         <NAlert
-          v-if="recibiendo && recepcion?.sinEspacio"
+          v-if="recibir"
           type="warning"
           :show-icon="false"
-          data-testid="compartir-sin-espacio"
-          >{{ tr.sinEspacio }}</NAlert
+          data-testid="compartir-recibir-aviso"
+          >{{ tr.aviso }}</NAlert
         >
-        <div v-if="recibiendo && recepcion" class="contador" data-testid="compartir-contador">
+
+        <template v-if="!recibir">
+          <div class="herr-etiqueta">{{ t.eleccion }}</div>
           <div class="herr-fila">
-            <span>{{
-              tr.contador(
-                recepcion.archivos,
-                tamanoLegible(recepcion.bytes),
-                tamanoLegible(recepcion.maxTotal),
-              )
-            }}</span>
-            <span class="herr-tenue">{{ tr.porArchivo(tamanoLegible(recepcion.maxArchivo)) }}</span>
-            <NButton size="small" secondary class="derecha" @click="abrirDestino">
+            <NButton secondary data-testid="compartir-elegir-carpeta" @click="elegir('carpeta')">
               <template #icon
                 ><NIcon><FolderOpenOutline /></NIcon
               ></template>
-              {{ tr.abrirCarpeta }}
+              {{ t.elegirCarpeta }}
+            </NButton>
+            <NButton secondary data-testid="compartir-elegir-archivo" @click="elegir('archivo')">
+              <template #icon
+                ><NIcon><DocumentOutline /></NIcon
+              ></template>
+              {{ t.elegirArchivo }}
             </NButton>
           </div>
-          <NProgress
-            type="line"
-            :percentage="porcentaje"
-            :show-indicator="false"
-            :height="6"
-            :aria-label="tr.recibidos"
-          />
-        </div>
-        <div v-if="estado?.rutaReal" class="real" data-testid="compartir-ruta-real">
-          <span class="herr-tenue">{{ t.confirmar.rutaReal }}</span>
-          <TextoLargo :texto="estado.rutaReal" mono />
-        </div>
-        <div class="cuerpo">
-          <div class="enlace">
-            <div class="herr-etiqueta">{{ t.enlace }}</div>
-            <div class="herr-fila">
-              <NInput
-                :value="estado?.url ?? ''"
-                readonly
-                class="url"
-                :aria-label="t.enlace"
-                data-testid="compartir-url"
-              />
-              <NButton secondary data-testid="compartir-copiar" @click="copiar">
-                <template #icon
-                  ><NIcon><Copy /></NIcon
-                ></template>
-                {{ t.copiar }}
-              </NButton>
-            </div>
-            <div v-if="estado?.acceso" class="herr-fila" data-testid="compartir-acceso">
-              <span class="herr-tenue">{{ t.clave.usuario }}:</span>
-              <code>{{ estado.acceso.usuario }}</code>
-              <span class="herr-tenue">{{ t.clave.clave }}:</span>
-              <code>{{ estado.acceso.clave }}</code>
-              <NButton size="small" secondary @click="copiarClave">{{ t.clave.copiar }}</NButton>
-            </div>
-            <div class="herr-fila">
-              <NButton
-                type="error"
-                secondary
-                :loading="ocupado('dejar')"
-                data-testid="compartir-dejar"
-                @click="dejar"
-              >
-                <template #icon
-                  ><NIcon><Stop /></NIcon
-                ></template>
-                {{ recibiendo ? tr.dejar : t.dejar }}
-              </NButton>
-            </div>
+        </template>
+        <template v-else>
+          <div class="herr-etiqueta">{{ tr.destino }}</div>
+          <div class="herr-fila">
+            <NButton secondary data-testid="compartir-elegir-destino" @click="elegirDestino">
+              <template #icon
+                ><NIcon><FolderOpenOutline /></NIcon
+              ></template>
+              {{ tr.elegirDestino }}
+            </NButton>
           </div>
-          <img v-if="qr" class="qr" :src="qr" :alt="t.qr" width="160" height="160" />
-        </div>
-      </section>
+        </template>
 
-      <template v-if="recibiendo && recepcion">
-        <div class="herr-etiqueta">{{ tr.recibidos }}</div>
-        <p v-if="recibidos.length === 0" class="herr-tenue">{{ tr.vacioRecibidos }}</p>
-        <table v-else class="registro" data-testid="compartir-recibidos">
+        <template v-if="seleccion">
+          <div v-if="!recibir" class="herr-etiqueta">{{ t.elegido }}</div>
+          <TextoLargo :texto="seleccion.ruta" mono />
+
+          <template v-if="recibir">
+            <p class="herr-tenue" data-testid="compartir-subcarpeta">{{ tr.subcarpeta }}</p>
+            <div class="topes">
+              <label class="tope">
+                <span class="herr-etiqueta">{{ tr.topeArchivo }}</span>
+                <NInputNumber
+                  v-model:value="topeArchivo"
+                  :min="1"
+                  :max="4096"
+                  :precision="0"
+                  data-testid="compartir-tope-archivo"
+                />
+              </label>
+              <label class="tope">
+                <span class="herr-etiqueta">{{ tr.topeTotal }}</span>
+                <NInputNumber
+                  v-model:value="topeTotal"
+                  :min="1"
+                  :max="16384"
+                  :precision="0"
+                  data-testid="compartir-tope-total"
+                />
+              </label>
+            </div>
+            <p v-if="!topesValidos" class="herr-tenue mal-texto">{{ tr.topeInvalido }}</p>
+            <p class="herr-tenue">{{ tr.topesAyuda }} {{ tr.cierreAyuda }}</p>
+            <p class="herr-tenue" data-testid="compartir-aviso-tunel">{{ tr.avisoTunel }}</p>
+          </template>
+
+          <div class="herr-etiqueta">{{ recibir ? tr.duracion : t.duracion }}</div>
+          <NRadioGroup v-model:value="duracion" name="compartir-duracion">
+            <NRadioButton v-for="d in DURACIONES" :key="d" :value="d">{{
+              t.duraciones[CLAVES_DURACION[d]]
+            }}</NRadioButton>
+          </NRadioGroup>
+
+          <div class="herr-etiqueta">{{ t.tunel }}</div>
+          <NRadioGroup v-model:value="proveedor" name="compartir-tunel">
+            <NRadioButton value="cloudflare-rapido">{{
+              t.tuneles['cloudflare-rapido']
+            }}</NRadioButton>
+            <NRadioButton value="ngrok" :disabled="!ngrokListo">{{ t.tuneles.ngrok }}</NRadioButton>
+          </NRadioGroup>
+          <p v-if="!ngrokListo" class="herr-tenue">{{ t.ngrokSinToken }}</p>
+
+          <NCheckbox v-model:checked="conClave" data-testid="compartir-con-clave">{{
+            t.clave.pedir
+          }}</NCheckbox>
+          <div v-if="conClave" class="herr-fila" data-testid="compartir-clave-campos">
+            <NInput v-model:value="usuario" :placeholder="t.clave.usuario" :maxlength="64" />
+            <NInput
+              v-model:value="clave"
+              type="password"
+              show-password-on="click"
+              :placeholder="t.clave.clave"
+              :maxlength="128"
+            />
+            <NButton secondary @click="clave = generarClave()">{{ t.clave.generar }}</NButton>
+          </div>
+          <p v-if="conClave" class="herr-tenue">{{ t.clave.ayuda }}</p>
+
+          <div class="herr-fila">
+            <NButton
+              type="primary"
+              :loading="ocupado('compartir')"
+              :disabled="!accesoValido || !topesValidos"
+              data-testid="compartir-iniciar"
+              @click="abrirConfirmacion"
+            >
+              <template #icon
+                ><NIcon><component :is="recibir ? CloudUploadOutline : ShareSocial" /></NIcon
+              ></template>
+              {{ recibir ? tr.iniciar : t.compartir }}
+            </NButton>
+          </div>
+        </template>
+
+        <EstadoVacio
+          v-else
+          pequena
+          :icono="recibir ? CloudUploadOutline : ShareSocial"
+          :titulo="recibir ? tr.vacioTitulo : t.vacio.titulo"
+          :texto="recibir ? tr.vacioTexto : t.vacio.texto"
+        />
+        <!-- Solo al compartir: en modo Recibir no aplica (QA final, M6). -->
+        <p v-if="!recibir" class="herr-tenue">
+          {{ t.sinFtp }}
+          <NButton text type="primary" data-testid="compartir-ir-ftp" @click="modo = 'ftp'">{{
+            t.modo.irFtp
+          }}</NButton>
+        </p>
+
+        <template v-if="recepcion">
+          <div class="herr-etiqueta">{{ tr.recibidos }}</div>
+          <p v-if="recibidos.length === 0" class="herr-tenue">{{ tr.vacioRecibidos }}</p>
+          <table v-else class="registro" data-testid="compartir-recibidos">
+            <thead>
+              <tr>
+                <th>{{ tr.col.hora }}</th>
+                <th>{{ tr.col.nombre }}</th>
+                <th class="num">{{ tr.col.tamano }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(a, i) in recibidos" :key="`${a.hora}-${i}`">
+                <td>{{ hora(a.hora) }}</td>
+                <td class="mono ruta">
+                  {{ a.nombre }}
+                  <NTag
+                    v-if="a.ejecutable"
+                    size="small"
+                    type="warning"
+                    :bordered="false"
+                    class="etiqueta"
+                    :title="tr.ejecutableAyuda"
+                    >{{ tr.ejecutable }}</NTag
+                  >
+                  <NTag
+                    v-if="a.neutralizado"
+                    size="small"
+                    type="info"
+                    :bordered="false"
+                    class="etiqueta"
+                    :title="tr.neutralizadoAyuda"
+                    data-testid="compartir-neutralizado"
+                    >{{ tr.neutralizado }}</NTag
+                  >
+                  <NTag
+                    v-if="a.marca === 'fallo'"
+                    size="small"
+                    :bordered="false"
+                    class="etiqueta"
+                    data-testid="compartir-sin-marca"
+                    >{{ tr.sinMarca }}</NTag
+                  >
+                </td>
+                <td class="num">{{ tamanoLegible(a.bytes) }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p v-if="recibidos.some((a) => a.ejecutable)" class="herr-tenue">
+            {{ tr.ejecutableAyuda }}
+          </p>
+        </template>
+      </template>
+
+      <template v-else>
+        <div v-if="iniciando" class="herr-fila" role="status">
+          <span class="herr-tenue">{{ t.abriendo }}</span>
+          <NButton size="small" secondary data-testid="compartir-cancelar-inicio" @click="dejar">{{
+            textos.acciones.cancelar
+          }}</NButton>
+        </div>
+        <section v-else class="activa" data-testid="compartir-activa">
+          <div class="cabecera">
+            <strong>{{ recibiendo ? tr.activa : t.activa }}</strong>
+            <span class="herr-tenue" data-testid="compartir-vence">{{ venceTexto }}</span>
+          </div>
+          <TextoLargo v-if="estado?.ruta" :texto="estado.ruta" mono />
+          <NAlert
+            v-if="recibiendo && recepcion?.sinEspacio"
+            type="warning"
+            :show-icon="false"
+            data-testid="compartir-sin-espacio"
+            >{{ tr.sinEspacio }}</NAlert
+          >
+          <div v-if="recibiendo && recepcion" class="contador" data-testid="compartir-contador">
+            <div class="herr-fila">
+              <span>{{
+                tr.contador(
+                  recepcion.archivos,
+                  tamanoLegible(recepcion.bytes),
+                  tamanoLegible(recepcion.maxTotal),
+                )
+              }}</span>
+              <span class="herr-tenue">{{
+                tr.porArchivo(tamanoLegible(recepcion.maxArchivo))
+              }}</span>
+              <NButton size="small" secondary class="derecha" @click="abrirDestino">
+                <template #icon
+                  ><NIcon><FolderOpenOutline /></NIcon
+                ></template>
+                {{ tr.abrirCarpeta }}
+              </NButton>
+            </div>
+            <NProgress
+              type="line"
+              :percentage="porcentaje"
+              :show-indicator="false"
+              :height="6"
+              :aria-label="tr.recibidos"
+            />
+          </div>
+          <div v-if="estado?.rutaReal" class="real" data-testid="compartir-ruta-real">
+            <span class="herr-tenue">{{ t.confirmar.rutaReal }}</span>
+            <TextoLargo :texto="estado.rutaReal" mono />
+          </div>
+          <div class="cuerpo">
+            <div class="enlace">
+              <div class="herr-etiqueta">{{ t.enlace }}</div>
+              <div class="herr-fila">
+                <NInput
+                  :value="estado?.url ?? ''"
+                  readonly
+                  class="url"
+                  :aria-label="t.enlace"
+                  data-testid="compartir-url"
+                />
+                <NButton secondary data-testid="compartir-copiar" @click="copiar">
+                  <template #icon
+                    ><NIcon><Copy /></NIcon
+                  ></template>
+                  {{ t.copiar }}
+                </NButton>
+              </div>
+              <div v-if="estado?.acceso" class="herr-fila" data-testid="compartir-acceso">
+                <span class="herr-tenue">{{ t.clave.usuario }}:</span>
+                <code>{{ estado.acceso.usuario }}</code>
+                <span class="herr-tenue">{{ t.clave.clave }}:</span>
+                <code>{{ estado.acceso.clave }}</code>
+                <NButton size="small" secondary @click="copiarClave">{{ t.clave.copiar }}</NButton>
+              </div>
+              <div class="herr-fila">
+                <NButton
+                  type="error"
+                  secondary
+                  :loading="ocupado('dejar')"
+                  data-testid="compartir-dejar"
+                  @click="dejar"
+                >
+                  <template #icon
+                    ><NIcon><Stop /></NIcon
+                  ></template>
+                  {{ recibiendo ? tr.dejar : t.dejar }}
+                </NButton>
+              </div>
+            </div>
+            <img v-if="qr" class="qr" :src="qr" :alt="t.qr" width="160" height="160" />
+          </div>
+        </section>
+
+        <template v-if="recibiendo && recepcion">
+          <div class="herr-etiqueta">{{ tr.recibidos }}</div>
+          <p v-if="recibidos.length === 0" class="herr-tenue">{{ tr.vacioRecibidos }}</p>
+          <table v-else class="registro" data-testid="compartir-recibidos">
+            <thead>
+              <tr>
+                <th>{{ tr.col.hora }}</th>
+                <th>{{ tr.col.nombre }}</th>
+                <th class="num">{{ tr.col.tamano }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(a, i) in recibidos" :key="`${a.hora}-${i}`">
+                <td>{{ hora(a.hora) }}</td>
+                <td class="mono ruta">
+                  {{ a.nombre }}
+                  <NTag
+                    v-if="a.ejecutable"
+                    size="small"
+                    type="warning"
+                    :bordered="false"
+                    class="etiqueta"
+                    :title="tr.ejecutableAyuda"
+                    >{{ tr.ejecutable }}</NTag
+                  >
+                  <NTag
+                    v-if="a.neutralizado"
+                    size="small"
+                    type="info"
+                    :bordered="false"
+                    class="etiqueta"
+                    :title="tr.neutralizadoAyuda"
+                    data-testid="compartir-neutralizado"
+                    >{{ tr.neutralizado }}</NTag
+                  >
+                  <NTag
+                    v-if="a.marca === 'fallo'"
+                    size="small"
+                    :bordered="false"
+                    class="etiqueta"
+                    data-testid="compartir-sin-marca"
+                    >{{ tr.sinMarca }}</NTag
+                  >
+                </td>
+                <td class="num">{{ tamanoLegible(a.bytes) }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p v-if="recibidos.some((a) => a.ejecutable)" class="herr-tenue">
+            {{ tr.ejecutableAyuda }}
+          </p>
+        </template>
+
+        <div class="herr-etiqueta">{{ t.registro.titulo }}</div>
+        <p class="herr-tenue">{{ t.registro.ayuda }}</p>
+        <EstadoVacio
+          v-if="recientes.length === 0"
+          pequena
+          :icono="ShareSocial"
+          :titulo="t.registro.vacioTitulo"
+          :texto="t.registro.vacioTexto"
+        />
+        <table v-else class="registro" data-testid="compartir-registro">
           <thead>
             <tr>
-              <th>{{ tr.col.hora }}</th>
-              <th>{{ tr.col.nombre }}</th>
-              <th class="num">{{ tr.col.tamano }}</th>
+              <th>{{ t.registro.col.hora }}</th>
+              <th>{{ t.registro.col.ip }}</th>
+              <th>{{ t.registro.col.ruta }}</th>
+              <th class="num">{{ t.registro.col.codigo }}</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(a, i) in recibidos" :key="`${a.hora}-${i}`">
+            <tr v-for="(a, i) in recientes" :key="`${a.hora}-${i}`">
               <td>{{ hora(a.hora) }}</td>
+              <td class="mono">{{ a.ip }}</td>
               <td class="mono ruta">
-                {{ a.nombre }}
-                <NTag
-                  v-if="a.ejecutable"
-                  size="small"
-                  type="warning"
-                  :bordered="false"
-                  class="etiqueta"
-                  :title="tr.ejecutableAyuda"
-                  >{{ tr.ejecutable }}</NTag
+                <template v-if="a.ruta !== null"
+                  >{{ a.metodo !== 'GET' ? `${a.metodo} ` : '' }}{{ a.ruta }}</template
                 >
-                <NTag
-                  v-if="a.neutralizado"
-                  size="small"
-                  type="info"
-                  :bordered="false"
-                  class="etiqueta"
-                  :title="tr.neutralizadoAyuda"
-                  data-testid="compartir-neutralizado"
-                  >{{ tr.neutralizado }}</NTag
-                >
-                <NTag
-                  v-if="a.marca === 'fallo'"
-                  size="small"
-                  :bordered="false"
-                  class="etiqueta"
-                  data-testid="compartir-sin-marca"
-                  >{{ tr.sinMarca }}</NTag
-                >
+                <em v-else class="herr-tenue">{{ t.registro.sinPermiso }}</em>
               </td>
-              <td class="num">{{ tamanoLegible(a.bytes) }}</td>
+              <td class="num" :class="{ mal: a.codigo >= 400 }">{{ a.codigo }}</td>
             </tr>
           </tbody>
         </table>
-        <p v-if="recibidos.some((a) => a.ejecutable)" class="herr-tenue">
-          {{ tr.ejecutableAyuda }}
-        </p>
       </template>
 
-      <div class="herr-etiqueta">{{ t.registro.titulo }}</div>
-      <p class="herr-tenue">{{ t.registro.ayuda }}</p>
-      <EstadoVacio
-        v-if="recientes.length === 0"
-        pequena
-        :icono="ShareSocial"
-        :titulo="t.registro.vacioTitulo"
-        :texto="t.registro.vacioTexto"
-      />
-      <table v-else class="registro" data-testid="compartir-registro">
-        <thead>
-          <tr>
-            <th>{{ t.registro.col.hora }}</th>
-            <th>{{ t.registro.col.ip }}</th>
-            <th>{{ t.registro.col.ruta }}</th>
-            <th class="num">{{ t.registro.col.codigo }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(a, i) in recientes" :key="`${a.hora}-${i}`">
-            <td>{{ hora(a.hora) }}</td>
-            <td class="mono">{{ a.ip }}</td>
-            <td class="mono ruta">
-              <template v-if="a.ruta !== null"
-                >{{ a.metodo !== 'GET' ? `${a.metodo} ` : '' }}{{ a.ruta }}</template
-              >
-              <em v-else class="herr-tenue">{{ t.registro.sinPermiso }}</em>
-            </td>
-            <td class="num" :class="{ mal: a.codigo >= 400 }">{{ a.codigo }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <NModal
+        v-model:show="confirmando"
+        preset="card"
+        :title="recibir ? tr.confirmarTitulo : t.confirmar.titulo"
+        class="dialogo-compartir"
+        style="max-width: 560px"
+        :auto-focus="false"
+        :mask-closable="false"
+      >
+        <p class="pregunta">{{ recibir ? tr.confirmarPregunta : t.confirmar.pregunta }}</p>
+        <div class="herr-etiqueta">{{ recibir ? tr.destino : t.confirmar.ruta }}</div>
+        <code class="ruta-exacta" data-testid="compartir-ruta-exacta">{{ seleccion?.ruta }}</code>
+        <template v-if="vista?.difiere">
+          <div class="herr-etiqueta">{{ t.confirmar.rutaReal }}</div>
+          <code class="ruta-exacta" data-testid="compartir-ruta-real-confirmar">{{
+            vista.real
+          }}</code>
+        </template>
+        <NAlert type="warning" :show-icon="false" class="aviso">{{
+          recibir
+            ? tr.confirmarAviso(duracionTexto, tamanoLegible((topeTotal ?? 0) * 1024 * 1024))
+            : t.confirmar.aviso(duracionTexto)
+        }}</NAlert>
+        <template #footer>
+          <div class="botones">
+            <NButton
+              ref="botonCancelar"
+              data-testid="compartir-cancelar"
+              @click="confirmando = false"
+              >{{ textos.acciones.cancelar }}</NButton
+            >
+            <NButton type="warning" data-testid="compartir-confirmar" @click="compartir">{{
+              recibir ? tr.confirmarBoton : t.confirmar.boton
+            }}</NButton>
+          </div>
+        </template>
+      </NModal>
     </template>
-
-    <NModal
-      v-model:show="confirmando"
-      preset="card"
-      :title="recibir ? tr.confirmarTitulo : t.confirmar.titulo"
-      class="dialogo-compartir"
-      style="max-width: 560px"
-      :auto-focus="false"
-      :mask-closable="false"
-    >
-      <p class="pregunta">{{ recibir ? tr.confirmarPregunta : t.confirmar.pregunta }}</p>
-      <div class="herr-etiqueta">{{ recibir ? tr.destino : t.confirmar.ruta }}</div>
-      <code class="ruta-exacta" data-testid="compartir-ruta-exacta">{{ seleccion?.ruta }}</code>
-      <template v-if="vista?.difiere">
-        <div class="herr-etiqueta">{{ t.confirmar.rutaReal }}</div>
-        <code class="ruta-exacta" data-testid="compartir-ruta-real-confirmar">{{
-          vista.real
-        }}</code>
-      </template>
-      <NAlert type="warning" :show-icon="false" class="aviso">{{
-        recibir
-          ? tr.confirmarAviso(duracionTexto, tamanoLegible((topeTotal ?? 0) * 1024 * 1024))
-          : t.confirmar.aviso(duracionTexto)
-      }}</NAlert>
-      <template #footer>
-        <div class="botones">
-          <NButton
-            ref="botonCancelar"
-            data-testid="compartir-cancelar"
-            @click="confirmando = false"
-            >{{ textos.acciones.cancelar }}</NButton
-          >
-          <NButton type="warning" data-testid="compartir-confirmar" @click="compartir">{{
-            recibir ? tr.confirmarBoton : t.confirmar.boton
-          }}</NButton>
-        </div>
-      </template>
-    </NModal>
   </div>
 </template>
 
 <style scoped>
+.punto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: var(--wc-esp-1);
+  border-radius: 50%;
+  background: #18a058;
+  vertical-align: middle;
+}
 .modo {
   display: flex;
   align-items: center;

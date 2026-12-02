@@ -416,6 +416,9 @@ export const zhExtra: TextosParciales = {
       'compartir.confirmacion_requerida': '在互联网上共享必须在 WolfCore Dev 窗口中确认。',
       'compartir.topes_invalidos':
         '上限无效：单个文件上限为 1 到 4096 MB，总上限为 1 到 16384 MB，且单个文件上限不能大于总上限。',
+      'compartir.ftp_sin_red': '此电脑未连接到局域网：没有可以通过 FTP 共享的对象。',
+      'compartir.ftp_sin_puerto': '共享 FTP 没有可用端口（2122–2141）：请关闭占用它们的程序。',
+      'compartir.ftp_subir_archivo': '要允许上传，请共享文件夹（而不是文件）。',
       'compartir.destino_sitio':
         '站点或项目的文件夹（及其中的任何内容）不能用于接收文件：请选择其他文件夹。',
       'ia.ollama_ajeno':
@@ -2547,6 +2550,57 @@ export const zhExtra: TextosParciales = {
       },
       ngrokSinToken: 'ngrok 需要您的令牌：请在站点的隧道选项中保存。',
       compartir: '共享…',
+      modo: {
+        enlace: '链接（隧道）',
+        ftp: '局域网 FTP',
+        activo: '已启用',
+        irFtp: '通过 FTP 在局域网中共享',
+      },
+      ftp: {
+        avisoTitulo: 'FTP 不加密',
+        aviso:
+          '用户名、密码和文件以明文在网络中传输：网络中的任何人都可能看到。仅在可信网络（家中或办公室）中使用。对于互联网或公共网络，请使用带隧道的链接。',
+        explicacion:
+          '仅在共享期间打开一个 FTP 服务器，并为本次生成新的用户名和密码。局域网中的电脑使用 FTP 客户端（FileZilla、WinSCP 或文件资源管理器）连接。',
+        soloLectura: '默认只读：可以查看和下载，但不能修改或删除任何内容。',
+        permitirSubir: '允许上传文件',
+        permitirSubirAyuda:
+          '上传的内容会进入共享文件夹中的新子文件夹“Recibidos …”：使用安全的文件名，不覆盖任何内容，标记为来自其他电脑，并受以下限制。不会删除或重命名任何内容。',
+        subirSoloCarpeta: '要允许上传，请共享一个文件夹。',
+        iniciar: '通过 FTP 共享…',
+        abriendo: '正在打开 FTP…',
+        activa: '已通过 FTP 在局域网中共享',
+        direccion: '地址',
+        copiarDireccion: '复制 FTP 地址',
+        usuario: '用户名',
+        clave: '密码',
+        mostrarClave: '显示',
+        ocultarClave: '隐藏',
+        qr: 'FTP 地址的二维码',
+        qrAviso: '只包含地址：连接时再输入密码。',
+        ayudaCliente:
+          '在另一台电脑上，用文件资源管理器或 FTP 客户端（被动模式）打开该地址，并输入用户名和密码。如果 Windows 询问防火墙，请只允许专用网络。',
+        subidaEn: (carpeta: string) => `可以上传到“${carpeta}”文件夹。`,
+        confirmarTitulo: '通过 FTP 在局域网中共享？',
+        confirmarPregunta: '局域网中的电脑将可以查看和下载：',
+        confirmarAviso: (duracion: string) =>
+          `拥有用户名和密码的人可在 ${duracion} 内连接。FTP 不加密：仅在可信网络中使用。您可以提前停止共享。`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `拥有用户名和密码的人可在 ${duracion} 内连接并上传最多 ${total}。FTP 不加密：仅在可信网络中使用。您可以提前停止共享。`,
+        confirmarBoton: '通过 FTP 共享',
+        fin: {
+          vencio: 'FTP 已关闭：时间已到。',
+          tope: 'FTP 已关闭：已达到接收上限。',
+        },
+        registroAyuda: '局域网中电脑的登录、下载和上传（从不记录密码）。',
+        registroVacio: '还没有人连接。',
+        entrada: '登录',
+        entradaFallida: '登录被拒绝',
+        vacio: {
+          titulo: '没有通过 FTP 共享的内容',
+          texto: '选择一个文件夹或文件，与局域网中的电脑共享。',
+        },
+      },
       sinFtp: 'FTP 不通过隧道共享：它未加密，而隧道只传输 HTTP。',
       vacio: {
         titulo: '没有正在共享的内容',

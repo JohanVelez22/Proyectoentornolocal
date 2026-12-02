@@ -258,6 +258,13 @@ export * from './herramientas/diffCarpetasServicio';
 export * from './herramientas/usoDisco';
 export * from './herramientas/usoDiscoServicio';
 export * from './compartir/compartir';
+export {
+  CompartirFtp,
+  PUERTOS_FTP_COMPARTIR,
+  type EstadoCompartirFtp,
+  type FinCompartirFtp,
+  type OpcionesCompartirFtp,
+} from './compartir/ftpLocal';
 export * from './miRed/servicio';
 export * from './miRed/rfc1918';
 export * from './miRed/validacion';

@@ -23,6 +23,7 @@ async function montar(vista: () => Promise<unknown>) {
       estado: vi.fn(async () => ({ fase: 'inactiva' })),
       accesos: vi.fn(async () => []),
     },
+    compartirFtp: { estado: vi.fn(async () => ({ fase: 'inactiva' })) },
     on: vi.fn(() => () => undefined),
     tuneles: { estadoToken: vi.fn(async () => ({ configurada: false })) },
     sistema: { copiar: vi.fn() },

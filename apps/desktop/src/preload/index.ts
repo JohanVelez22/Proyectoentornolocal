@@ -913,6 +913,13 @@ const api: ApiEntorno = {
       invocar('compartir.iniciar', ruta, duracion, proveedor, confirmado, acceso, recibir),
     detener: () => invocar('compartir.detener'),
   },
+  compartirFtp: {
+    estado: () => invocar('compartirFtp.estado'),
+    accesos: () => invocar('compartirFtp.accesos'),
+    iniciar: (ruta, duracion, confirmado, subir) =>
+      invocar('compartirFtp.iniciar', ruta, duracion, confirmado, subir),
+    detener: () => invocar('compartirFtp.detener'),
+  },
   inspector: {
     estado: () => invocar('inspector.estado'),
     iniciar: (puerto) => invocar('inspector.iniciar', puerto),
