@@ -235,7 +235,8 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       <h3>
         <NIcon><ShieldCheckmark /></NIcon> {{ tc.titulo }}
       </h3>
-      <p class="descripcion">{{ tc.texto }}</p>
+      <!-- Sin CA solo se dice que falta: «Windows ya confía…» la contradecía (QA final, I3). -->
+      <p v-if="conf?.caCreada" class="descripcion">{{ tc.texto }}</p>
       <NAlert v-if="conf && !conf.caCreada" type="info" :show-icon="false">
         {{ tc.sinCa }}
         <div class="sin-ca-accion">

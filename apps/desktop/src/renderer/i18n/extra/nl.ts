@@ -4185,6 +4185,8 @@ export const nlExtra: TextosParciales = {
       texto:
         'Installeer MySQL, MariaDB, PostgreSQL of MongoDB via Diensten om de databases van uw projecten aan te maken en te beheren.',
       accion: 'Naar Diensten',
+      externos: (n: string) =>
+        `Deze computer heeft al ${n} van een ander programma, maar WolfCore Dev beheert geen externe engines. Installeer via Diensten een eigen engine om hier databases te maken, te back-uppen en te herstellen.`,
     },
     serviciosVacio: {
       titulo: 'Nog geen diensten geïnstalleerd',

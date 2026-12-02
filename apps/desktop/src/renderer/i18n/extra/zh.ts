@@ -3695,6 +3695,8 @@ export const zhExtra: TextosParciales = {
       titulo: '尚无数据库引擎',
       texto: '请在“服务”中安装 MySQL、MariaDB、PostgreSQL 或 MongoDB，以创建和管理项目的数据库。',
       accion: '前往服务',
+      externos: (n: string) =>
+        `本机已有其他程序的 ${n}，但 WolfCore Dev 不管理外部引擎。请在“服务”中安装自己的引擎，以便在此创建、备份和恢复数据库。`,
     },
     serviciosVacio: {
       titulo: '尚未安装任何服务',

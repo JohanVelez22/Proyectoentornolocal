@@ -7670,6 +7670,7 @@ export const es = {
     },
     mcpRegistrado: 'MCP registrado',
     mcpSinRegistrar: 'MCP sin registrar',
+    conectadoSinPrograma: 'MCP registrado, pero el programa no está instalado en este equipo',
     mcpNoSoportado:
       'Su documentación no permite tomar el token de una variable de entorno: WolfCore Dev no le registra el MCP (el token nunca se escribe en archivos).',
     instalar: 'Instalar',
@@ -8239,6 +8240,8 @@ export const es = {
       'No hay avisos. Aquí aparecerán las caídas de servicios, los puertos ocupados y los certificados por vencer.',
     marcarTodos: 'Marcar todo como leído',
     limpiar: 'Limpiar historial',
+    limpiarConfirmar:
+      '¿Borrar los avisos de la lista? No se puede deshacer; los avisos nuevos seguirán llegando.',
     ver: 'Ver',
     actualizar: 'Actualizar',
     verVersiones: 'Ver versiones',
@@ -9322,6 +9325,8 @@ export const es = {
       texto:
         'Instale MySQL, MariaDB, PostgreSQL o MongoDB desde Servicios para crear y administrar las bases de sus proyectos.',
       accion: 'Ir a Servicios',
+      externos: (n: string) =>
+        `Su equipo ya tiene ${n} de otro programa, pero WolfCore Dev no administra motores externos. Instale uno propio desde Servicios para crear, respaldar y restaurar bases aquí.`,
     },
     serviciosVacio: {
       titulo: 'Todavía no hay servicios instalados',

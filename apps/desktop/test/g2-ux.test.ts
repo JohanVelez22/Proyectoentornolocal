@@ -85,7 +85,10 @@ describe('G2f: auditar base', () => {
 describe('G2h: agentes conectados', () => {
   it('conectado enseña «Conectado» y «Desconectar» (no «Conectar»); sin conectar sigue ofreciendo conectar', () => {
     const v = fuente('componentes', 'TarjetaAgente.vue');
-    expect(v).toContain('a.mcpRegistrado ? t.conectado : t.mcpSinRegistrar');
+    // Registrado sin el programa instalado se dice aparte (QA final, M7).
+    expect(v.replace(/\s+/g, ' ')).toContain(
+      'a.mcpRegistrado ? (a.instalado ? t.conectado : t.conectadoSinPrograma) : t.mcpSinRegistrar',
+    );
     expect(v).toContain('v-if="a.mcpSoportado && a.mcpRegistrado"');
     expect(v).toContain("emit('desconectar')");
     expect(v).toContain('v-else-if="a.mcpSoportado"');

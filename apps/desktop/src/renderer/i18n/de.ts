@@ -1441,7 +1441,7 @@ export const de: TextosParciales = {
     vacioTitulo: 'Kein Datenbankserver installiert',
     vacio:
       'Installieren Sie MySQL, MariaDB, PostgreSQL oder MongoDB unter Dienste, um Ihre Datenbanken zu verwalten.',
-    irAServicios: 'Zu Dienste',
+    irAServicios: 'Zu den Diensten',
     apagado: {
       titulo: (motor: string) => `${motor} ist gestoppt`,
       texto: (motor: string) =>
@@ -2644,7 +2644,7 @@ export const de: TextosParciales = {
     envAyuda: (captador: string) =>
       `Fügen Sie ihn in die .env-Datei Ihres Projekts ein. Die E-Mails landen in ${captador}, unverschlüsselt und ohne Benutzer.`,
     copiarEnv: 'Block kopieren',
-    irAServicios: 'Zu Dienste wechseln',
+    irAServicios: 'Zu den Diensten wechseln',
     cargando: 'E-Mail-Catcher werden geladen…',
     errorLista: 'Die Liste der E-Mail-Catcher konnte nicht gelesen werden',
     captador: {
@@ -2818,7 +2818,7 @@ export const de: TextosParciales = {
     sinInstalarTitulo: 'Ollama ist nicht installiert',
     sinInstalar:
       'Installieren Sie es unter Dienste, um Modelle auf Ihrem Computer herunterzuladen und zu nutzen.',
-    irAServicios: 'Zu Dienste wechseln',
+    irAServicios: 'Zu den Diensten wechseln',
     externo:
       'Ollama läuft bereits außerhalb von WolfCore Dev (separat installiert): Seine Modelle werden angezeigt und verwendet. Damit WolfCore Dev es startet und stoppt, installieren Sie es unter Dienste.',
     apagadoTitulo: 'Ollama ist ausgeschaltet',
@@ -4296,6 +4296,8 @@ export const de: TextosParciales = {
     },
     mcpRegistrado: 'MCP registriert',
     mcpSinRegistrar: 'MCP nicht registriert',
+    conectadoSinPrograma:
+      'MCP registriert, aber das Programm ist auf diesem Computer nicht installiert',
     mcpNoSoportado:
       'Seine Dokumentation unterstützt das Auslesen des Tokens aus einer Umgebungsvariable nicht: WolfCore Dev registriert den MCP dafür nicht (das Token wird niemals in Dateien geschrieben).',
     instalar: 'Installieren',
@@ -4714,6 +4716,8 @@ export const de: TextosParciales = {
       'Keine Hinweise vorhanden. Hier erscheinen Dienstausfälle, belegte Ports und bald ablaufende Zertifikate.',
     marcarTodos: 'Alle als gelesen markieren',
     limpiar: 'Verlauf leeren',
+    limpiarConfirmar:
+      'Die Benachrichtigungen in der Liste löschen? Das lässt sich nicht rückgängig machen; neue Benachrichtigungen kommen weiterhin an.',
     ver: 'Ansehen',
     actualizar: 'Aktualisieren',
     verVersiones: 'Versionen anzeigen',
@@ -4900,7 +4904,7 @@ export const de: TextosParciales = {
       cambiarBase: 'Datenbanknamen ändern',
       cambiarNombre: 'Namen ändern',
       reintentarPaso: 'Schritt wiederholen',
-      servicios: 'Zu Dienste wechseln',
+      servicios: 'Zu den Diensten wechseln',
       confirmarHuella: 'Bestätigung prüfen',
     },
     botones: {

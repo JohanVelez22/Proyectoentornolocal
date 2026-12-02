@@ -113,9 +113,19 @@ export function fragmentoDe(texto: string, consulta: string, ancho = 160): strin
     const i = base.indexOf(p);
     if (i >= 0 && (pos < 0 || i < pos)) pos = i;
   }
-  const ini = Math.max(0, (pos < 0 ? 0 : pos) - Math.floor(ancho / 4));
-  const trozo = plano.slice(ini, ini + ancho).trim();
-  return `${ini > 0 ? '…' : ''}${trozo}${ini + ancho < plano.length ? '…' : ''}`;
+  let ini = Math.max(0, (pos < 0 ? 0 : pos) - Math.floor(ancho / 4));
+  let fin = Math.min(plano.length, ini + ancho);
+  // Por palabras enteras (QA final, M2): «…ensiones de terceros… la compilación co…» no se leía.
+  if (ini > 0 && /\S/.test(plano[ini - 1] ?? '')) {
+    const sig = plano.indexOf(' ', ini);
+    if (sig >= 0 && sig < (pos < 0 ? fin : pos)) ini = sig + 1;
+  }
+  if (fin < plano.length && /\S/.test(plano[fin] ?? '')) {
+    const ant = plano.lastIndexOf(' ', fin);
+    if (ant > ini) fin = ant;
+  }
+  const trozo = plano.slice(ini, fin).trim();
+  return `${ini > 0 ? '…' : ''}${trozo}${fin < plano.length ? '…' : ''}`;
 }
 
 /** Secciones del manual que responden a la consulta (vacío si no hay nada parecido). */

@@ -7616,6 +7616,7 @@ export const en: Textos = {
     },
     mcpRegistrado: 'MCP registered',
     mcpSinRegistrar: 'MCP not registered',
+    conectadoSinPrograma: 'MCP registered, but the program is not installed on this computer',
     mcpNoSoportado:
       'Its documentation does not allow reading the token from an environment variable: WolfCore Dev does not register the MCP in it (the token is never written to files).',
     instalar: 'Install',
@@ -8187,6 +8188,8 @@ export const en: Textos = {
       'No notices. Service outages, ports in use and certificates about to expire will show up here.',
     marcarTodos: 'Mark all as read',
     limpiar: 'Clear history',
+    limpiarConfirmar:
+      'Clear the notifications in the list? This cannot be undone; new notifications will keep arriving.',
     ver: 'View',
     actualizar: 'Update',
     verVersiones: 'View versions',
@@ -9271,6 +9274,8 @@ export const en: Textos = {
       texto:
         'Install MySQL, MariaDB, PostgreSQL or MongoDB from Services to create and manage your projects’ databases.',
       accion: 'Go to Services',
+      externos: (n: string) =>
+        `This computer already has ${n} from another program, but WolfCore Dev does not manage external engines. Install its own engine from Services to create, back up and restore databases here.`,
     },
     serviciosVacio: {
       titulo: 'No services installed yet',

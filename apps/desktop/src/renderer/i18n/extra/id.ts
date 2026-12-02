@@ -4055,6 +4055,8 @@ export const idExtra: TextosParciales = {
       texto:
         'Pasang MySQL, MariaDB, PostgreSQL, atau MongoDB dari Layanan untuk membuat dan mengelola basis data proyek Anda.',
       accion: 'Buka Layanan',
+      externos: (n: string) =>
+        `Komputer ini sudah memiliki ${n} dari program lain, tetapi WolfCore Dev tidak mengelola mesin eksternal. Pasang mesin sendiri dari Layanan untuk membuat, mencadangkan, dan memulihkan basis data di sini.`,
     },
     serviciosVacio: {
       titulo: 'Belum ada layanan terpasang',

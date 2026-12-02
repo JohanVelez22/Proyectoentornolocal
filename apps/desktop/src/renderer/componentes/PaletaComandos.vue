@@ -27,7 +27,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { useOperacionWorkspace } from '../composables/useOperacionWorkspace';
 import { solicitudes } from '../composables/solicitudes';
-import { IDIOMAS, textos } from '../i18n';
+import { IDIOMAS, idioma, textos } from '../i18n';
 import { ACCESOS_NAV, SECCIONES_NAV } from '../navegacion';
 import { usePreferencias, type TemaUi } from '../stores/preferencias';
 import { useServicios } from '../stores/servicios';
@@ -320,8 +320,13 @@ function conEncabezado(i: number): boolean {
   }
   return i === 0 || resultados.value[i - 1]!.grupo !== c.grupo;
 }
+/** El manual solo está en español: en otro idioma su grupo lo dice (QA final, M10). */
 const encabezadoDe = (g: GrupoComando): string =>
-  g === 'manual' ? textos.ayuda.grupoManual : t.grupos[g];
+  g === 'manual'
+    ? idioma.value === 'es'
+      ? textos.ayuda.grupoManual
+      : `${textos.ayuda.grupoManual} (${IDIOMAS.find((i) => i.id === 'es')?.nombreNativo ?? 'es'})`
+    : t.grupos[g];
 
 watch(consulta, (q) => {
   seleccion.value = 0;

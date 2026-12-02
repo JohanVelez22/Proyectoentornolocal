@@ -96,7 +96,11 @@ describe('avisos largos con AvisoPlegable (F1)', () => {
           `${archivo} aún tiene un NAlert con ${cuerpo}`,
         ).toBe(false);
         const plegables = [...src.matchAll(/<AvisoPlegable([^>]*)>([\s\S]*?)<\/AvisoPlegable>/g)];
-        const uno = plegables.find((m) => m[2]!.replace(/\s+/g, ' ').includes(`{{ ${cuerpo} }}`));
+        // El cuerpo puede ir tal cual o partido en tramos de código (`tramosCodigo`, QA final M11).
+        const uno = plegables.find((m) => {
+          const c = m[2]!.replace(/\s+/g, ' ');
+          return c.includes(`{{ ${cuerpo} }}`) || c.includes(`tramosCodigo(${cuerpo})`);
+        });
         expect(uno, `${archivo}: ${cuerpo} dentro de un AvisoPlegable`).toBeDefined();
         expect(uno![1], archivo).toContain(`:titulo="${titulo}"`);
       }

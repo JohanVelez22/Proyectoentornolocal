@@ -4080,6 +4080,8 @@ export const jaExtra: TextosParciales = {
       texto:
         'サービスから MySQL、MariaDB、PostgreSQL、MongoDB をインストールすると、プロジェクトのデータベースを作成して管理できます。',
       accion: 'サービスへ移動',
+      externos: (n: string) =>
+        `このPCには別のプログラムの ${n} がありますが、WolfCore Dev は外部のエンジンを管理しません。ここでデータベースを作成・バックアップ・復元するには「サービス」から専用のエンジンをインストールしてください。`,
     },
     serviciosVacio: {
       titulo: 'インストール済みのサービスがありません',

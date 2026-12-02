@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tramosCodigo } from '../utilidades/tramosCodigo';
 import { ChevronDown, Play, Add, Create, Trash, DocumentText } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -266,7 +267,12 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
 
     <div v-if="abierto" :id="idPanel" class="panel">
       <NAlert type="info" :show-icon="false" class="aviso">{{ t.soloAbierta }}</NAlert>
-      <NAlert type="warning" :show-icon="false" class="aviso">{{ t.repoEjecuta }}</NAlert>
+      <NAlert type="warning" :show-icon="false" class="aviso">
+        <template v-for="(tr, i) in tramosCodigo(t.repoEjecuta)" :key="i">
+          <code v-if="tr.codigo">{{ tr.texto }}</code>
+          <template v-else>{{ tr.texto }}</template>
+        </template>
+      </NAlert>
 
       <NAlert v-if="plan?.aislado && !plan.permitido" type="warning" class="aviso">
         <strong>{{ t.aislado.titulo }}</strong> {{ t.aislado.texto }}

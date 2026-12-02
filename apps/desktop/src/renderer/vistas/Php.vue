@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { NButton, NEmpty, NFormItem, NSkeleton, NTabPane, NTabs } from 'naive-ui';
 import Desplegable from '../componentes/Desplegable.vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '../api';
 import EditorIni from '../componentes/EditorIni.vue';
@@ -23,11 +23,18 @@ const PESTANAS: readonly Pestana[] = ['ini', 'extensiones', 'xdebug'];
 const ramas = ref<string[] | null>(null);
 const rama = ref<string | null>(null);
 // Desde un proyecto se llega con ?rama=8.4&pestana=xdebug (abre la herramienta exacta).
-const pedida = route.query['pestana'];
-const pestana = ref<Pestana>(
-  typeof pedida === 'string' && (PESTANAS as readonly string[]).includes(pedida)
-    ? (pedida as Pestana)
-    : 'ini',
+const pestanaDe = (q: unknown): Pestana | null =>
+  typeof q === 'string' && (PESTANAS as readonly string[]).includes(q) ? (q as Pestana) : null;
+const pestana = ref<Pestana>(pestanaDe(route.query['pestana']) ?? 'ini');
+// Estando ya en PHP, la misma ruta con otra consulta no vuelve a montar la vista: se sigue la
+// consulta para que el acceso abra siempre la pestaña y la versión pedidas (QA final, I6).
+watch(
+  () => [route.query['pestana'], route.query['rama']] as const,
+  ([p, r]) => {
+    const nueva = pestanaDe(p);
+    if (nueva) pestana.value = nueva;
+    if (typeof r === 'string' && ramas.value?.includes(r)) rama.value = r;
+  },
 );
 /** Sube cuando una pestaña cambia el php.ini: la otra vuelve a leerlo. */
 const recarga = ref(0);

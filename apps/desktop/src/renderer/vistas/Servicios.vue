@@ -13,6 +13,7 @@ import VersionesServicio from '../componentes/VersionesServicio.vue';
 import Php from './Php.vue';
 import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
+import { FOCO_INSTALAR_BD } from '../utilidades/foco';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
 import { textos } from '../i18n';
 import {
@@ -67,10 +68,12 @@ function claveGrupo(c: CategoriaUi): Exclude<CategoriaUi, 'herramientas'> | 'com
   return c === 'herramientas' ? 'complementos' : c;
 }
 
-const gruposInstalar: { titulo: string; servicios: InstalableCatalogo[] }[] = [
+const gruposInstalar: { titulo: string; foco?: string; servicios: InstalableCatalogo[] }[] = [
   { titulo: textos.instalar.grupos.web, servicios: ['nginx', 'php', 'apache'] },
   {
     titulo: textos.instalar.grupos.bd,
+    // Bases de datos sin motor propio lleva aquí (QA final, I7).
+    foco: FOCO_INSTALAR_BD,
     servicios: ['mysql', 'mariadb', 'postgresql', 'redis', 'mongodb', 'mongosh'],
   },
   {
@@ -273,7 +276,12 @@ onMounted(() => {
             <small>{{ textos.instalar.descripcion }}</small>
           </div>
         </template>
-        <div v-for="g in gruposInstalar" :key="g.titulo" class="bloque-instalar">
+        <div
+          v-for="g in gruposInstalar"
+          :key="g.titulo"
+          class="bloque-instalar"
+          :data-foco="g.foco"
+        >
           <h3 class="subtitulo">{{ g.titulo }}</h3>
           <FilaInstalar v-for="s in g.servicios" :key="s" :servicio="s" />
         </div>

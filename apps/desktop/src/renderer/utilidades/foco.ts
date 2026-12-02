@@ -125,6 +125,8 @@ export function aplicarFoco(doc: DocumentoFoco, id: string, o: OpcionesFoco): ()
 /* ───── Ids de foco y destinos de navegación (todos los caminos usan estos) ───── */
 
 export const focoServicio = (id: string): string => `servicio:${id}`;
+/** Servicios › «Instalar» › grupo de bases de datos. */
+export const FOCO_INSTALAR_BD = 'instalar:bd';
 export const focoSitio = (id: string): string => `sitio:${id}`;
 export const focoVersion = (servicio: string, version: string): string =>
   `version:${servicio}:${version}`;

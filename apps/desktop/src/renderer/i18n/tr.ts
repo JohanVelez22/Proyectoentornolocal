@@ -4142,6 +4142,7 @@ export const tr: TextosParciales = {
     },
     mcpRegistrado: 'MCP kayıtlı',
     mcpSinRegistrar: 'MCP kayıtlı değil',
+    conectadoSinPrograma: 'MCP kayıtlı, ancak program bu bilgisayarda yüklü değil',
     mcpNoSoportado:
       'Belgeleri belirtecin ortam değişkeninden alınmasına izin vermiyor: WolfCore Dev bunun için MCP kaydetmez (belirteç asla dosyalara yazılmaz).',
     instalar: 'Yükle',
@@ -4550,6 +4551,8 @@ export const tr: TextosParciales = {
       'Bildirim yok. Hizmet kesintileri, meşgul bağlantı noktaları ve süresi yaklaşan sertifikalar burada görünür.',
     marcarTodos: 'Tümünü okundu olarak işaretle',
     limpiar: 'Geçmişi temizle',
+    limpiarConfirmar:
+      'Listedeki bildirimler temizlensin mi? Bu geri alınamaz; yeni bildirimler gelmeye devam edecek.',
     ver: 'Görüntüle',
     actualizar: 'Güncelle',
     verVersiones: 'Sürümleri gör',

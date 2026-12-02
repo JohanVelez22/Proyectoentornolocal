@@ -4284,6 +4284,8 @@ export const pl: TextosParciales = {
     },
     mcpRegistrado: 'MCP zarejestrowany',
     mcpSinRegistrar: 'MCP niezarejestrowany',
+    conectadoSinPrograma:
+      'MCP zarejestrowany, ale program nie jest zainstalowany na tym komputerze',
     mcpNoSoportado:
       'Dokumentacja tego narzędzia nie pozwala pobierać tokenu ze zmiennej środowiskowej: WolfCore Dev nie rejestruje dla niego MCP (token nigdy nie jest zapisywany w plikach).',
     instalar: 'Zainstaluj',
@@ -4702,6 +4704,8 @@ export const pl: TextosParciales = {
       'Brak powiadomień. Pojawią się tutaj informacje o awariach usług, zajętych portach i wygasających certyfikatach.',
     marcarTodos: 'Oznacz wszystkie jako przeczytane',
     limpiar: 'Wyczyść historię',
+    limpiarConfirmar:
+      'Wyczyścić powiadomienia z listy? Tego nie można cofnąć; nowe powiadomienia nadal będą przychodzić.',
     ver: 'Pokaż',
     actualizar: 'Aktualizuj',
     verVersiones: 'Pokaż wersje',

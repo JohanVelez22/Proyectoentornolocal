@@ -4155,6 +4155,7 @@ export const ko: TextosParciales = {
     },
     mcpRegistrado: 'MCP 등록됨',
     mcpSinRegistrar: 'MCP 미등록',
+    conectadoSinPrograma: 'MCP는 등록되어 있지만 이 컴퓨터에 프로그램이 설치되어 있지 않습니다',
     mcpNoSoportado:
       '공식 문서상 환경 변수에서 토큰을 읽는 기능을 지원하지 않으므로 WolfCore Dev가 MCP를 등록하지 않습니다(토큰은 파일에 절대 기록하지 않습니다).',
     instalar: '설치',
@@ -4562,6 +4563,7 @@ export const ko: TextosParciales = {
     vacio: '알림이 없습니다. 서비스 중단, 포트 충돌, 만료 예정 인증서 등이 여기에 표시됩니다.',
     marcarTodos: '모두 읽음으로 표시',
     limpiar: '기록 지우기',
+    limpiarConfirmar: '목록의 알림을 지우시겠습니까? 되돌릴 수 없으며, 새 알림은 계속 도착합니다.',
     ver: '보기',
     actualizar: '업데이트',
     verVersiones: '버전 보기',

@@ -3843,6 +3843,7 @@ export const zh: TextosParciales = {
     },
     mcpRegistrado: '已注册 MCP',
     mcpSinRegistrar: '未注册 MCP',
+    conectadoSinPrograma: 'MCP 已注册，但本机未安装该程序',
     mcpNoSoportado:
       '其文档不支持从环境变量读取令牌：WolfCore Dev 不会为其注册 MCP（令牌绝不写入文件）。',
     instalar: '安装',
@@ -4229,6 +4230,7 @@ export const zh: TextosParciales = {
     vacio: '暂无通知。服务异常停止、端口占用和证书即将过期等消息会显示在这里。',
     marcarTodos: '全部标为已读',
     limpiar: '清空历史',
+    limpiarConfirmar: '清除列表中的通知？此操作无法撤消；新的通知仍会继续到来。',
     ver: '查看',
     actualizar: '更新',
     verVersiones: '查看版本',

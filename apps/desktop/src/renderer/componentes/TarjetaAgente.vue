@@ -94,7 +94,10 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
         :type="a.mcpRegistrado ? 'info' : 'default'"
         :title="a.mcpSoportado ? undefined : t.mcpNoSoportado"
       >
-        {{ a.mcpRegistrado ? t.conectado : t.mcpSinRegistrar }}
+        <!-- Registrado sin el programa: «No instalado» y «Conectado» a la vez confundía (M7). -->
+        {{
+          a.mcpRegistrado ? (a.instalado ? t.conectado : t.conectadoSinPrograma) : t.mcpSinRegistrar
+        }}
       </NTag>
       <span class="tenue ruta"><TextoLargo :texto="a.archivoConfig" mono por-inicio /></span>
     </div>

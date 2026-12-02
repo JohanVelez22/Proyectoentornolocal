@@ -4154,6 +4154,8 @@ export const itExtra: TextosParciales = {
       texto:
         'Installi MySQL, MariaDB, PostgreSQL o MongoDB da Servizi per creare e gestire i database dei suoi progetti.',
       accion: 'Vai a Servizi',
+      externos: (n: string) =>
+        `Il computer ha già ${n} di un altro programma, ma WolfCore Dev non gestisce motori esterni. Ne installi uno proprio da Servizi per creare, salvare e ripristinare database qui.`,
     },
     serviciosVacio: {
       titulo: 'Ancora nessun servizio installato',

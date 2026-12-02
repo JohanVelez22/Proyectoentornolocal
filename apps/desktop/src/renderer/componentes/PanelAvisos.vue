@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Notifications, Warning } from '@vicons/ionicons5';
-import { NButton, NDrawer, NDrawerContent, NIcon, NTag } from 'naive-ui';
+import { NButton, NDrawer, NDrawerContent, NIcon, NTag, useDialog } from 'naive-ui';
 import EstadoVacio from './EstadoVacio.vue';
 import type { Aviso } from '../../shared/api';
 import { computed } from 'vue';
@@ -47,6 +47,20 @@ function verPuertos(): void {
   void router.push({ name: 'herramientas' });
 }
 
+const dialogo = useDialog();
+/** Borrar el historial no se puede deshacer: se confirma antes (QA final, M8). */
+function pedirLimpiar(): void {
+  dialogo.warning({
+    title: t.limpiar,
+    content: t.limpiarConfirmar,
+    positiveText: t.limpiar,
+    negativeText: textos.acciones.cancelar,
+    onPositiveClick: () => {
+      avisos.limpiar().catch(() => undefined);
+    },
+  });
+}
+
 function ver(a: Aviso): void {
   void avisos.marcarLeidos([a.id]).catch(() => undefined);
   emit('abrir', a);
@@ -89,7 +103,7 @@ function ver(a: Aviso): void {
         >
           {{ t.marcarTodos }}
         </NButton>
-        <NButton size="small" secondary @click="avisos.limpiar().catch(() => undefined)">
+        <NButton size="small" secondary data-limpiar-avisos @click="pedirLimpiar">
           {{ t.limpiar }}
         </NButton>
       </div>

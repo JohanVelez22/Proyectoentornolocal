@@ -4269,6 +4269,8 @@ export const nl: TextosParciales = {
     },
     mcpRegistrado: 'MCP geregistreerd',
     mcpSinRegistrar: 'MCP niet geregistreerd',
+    conectadoSinPrograma:
+      'MCP geregistreerd, maar het programma is niet op deze computer geïnstalleerd',
     mcpNoSoportado:
       'De documentatie staat niet toe om het token uit een omgevingsvariabele te lezen: WolfCore Dev registreert de MCP niet (het token wordt nooit naar bestanden geschreven).',
     instalar: 'Installeren',
@@ -4688,6 +4690,8 @@ export const nl: TextosParciales = {
       'Er zijn geen meldingen. Hier verschijnen uitgevallen diensten, bezette poorten en bijna verlopende certificaten.',
     marcarTodos: 'Alles als gelezen markeren',
     limpiar: 'Geschiedenis wissen',
+    limpiarConfirmar:
+      'De meldingen in de lijst wissen? Dit kan niet ongedaan worden gemaakt; nieuwe meldingen blijven binnenkomen.',
     ver: 'Bekijken',
     actualizar: 'Bijwerken',
     verVersiones: 'Versies bekijken',

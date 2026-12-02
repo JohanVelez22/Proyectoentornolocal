@@ -4223,6 +4223,7 @@ export const it: TextosParciales = {
     },
     mcpRegistrado: 'MCP registrato',
     mcpSinRegistrar: 'MCP non registrato',
+    conectadoSinPrograma: 'MCP registrato, ma il programma non è installato su questo computer',
     mcpNoSoportado:
       'La sua documentazione non consente di leggere il token da una variabile d’ambiente: WolfCore Dev non registra l’MCP (il token non viene mai scritto su file).',
     instalar: 'Installa',
@@ -4634,6 +4635,8 @@ export const it: TextosParciales = {
       'Non ci sono avvisi. Qui appariranno le interruzioni dei servizi, le porte occupate e i certificati in scadenza.',
     marcarTodos: 'Segna tutto come letto',
     limpiar: 'Cancella cronologia',
+    limpiarConfirmar:
+      'Cancellare gli avvisi dell’elenco? Non si può annullare; i nuovi avvisi continueranno ad arrivare.',
     ver: 'Visualizza',
     actualizar: 'Aggiorna',
     verVersiones: 'Vedi versioni',

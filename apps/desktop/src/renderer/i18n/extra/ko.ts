@@ -3980,6 +3980,8 @@ export const koExtra: TextosParciales = {
       texto:
         '서비스에서 MySQL, MariaDB, PostgreSQL 또는 MongoDB를 설치하면 프로젝트의 데이터베이스를 만들고 관리할 수 있습니다.',
       accion: '서비스로 이동',
+      externos: (n: string) =>
+        `이 컴퓨터에는 이미 다른 프로그램의 ${n}이(가) 있지만 WolfCore Dev는 외부 엔진을 관리하지 않습니다. 여기서 데이터베이스를 만들고 백업하고 복원하려면 서비스에서 자체 엔진을 설치하십시오.`,
     },
     serviciosVacio: {
       titulo: '설치된 서비스가 없습니다',

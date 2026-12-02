@@ -918,7 +918,7 @@ export const deExtra: TextosParciales = {
     manuales: 'Manuelle Tunnel: Ordner und FTP …',
     manualesAyuda:
       'Schritt-für-Schritt-Anleitung mit cloudflared und ngrok, mit den Hinweisen zu FTP und TCP.',
-    irAProyectos: 'Zu Projekte',
+    irAProyectos: 'Zu den Projekten',
     compartir: {
       enlace: 'Ordner oder Datei freigeben…',
       ayuda:
@@ -4239,7 +4239,9 @@ export const deExtra: TextosParciales = {
       titulo: 'Noch keine Datenbank-Engine',
       texto:
         'Installieren Sie MySQL, MariaDB, PostgreSQL oder MongoDB unter Dienste, um die Datenbanken Ihrer Projekte zu erstellen und zu verwalten.',
-      accion: 'Zu Dienste',
+      accion: 'Zu den Diensten',
+      externos: (n: string) =>
+        `Auf diesem Computer gibt es bereits ${n} aus einem anderen Programm, aber WolfCore Dev verwaltet keine externen Engines. Installieren Sie unter Dienste eine eigene, um hier Datenbanken zu erstellen, zu sichern und wiederherzustellen.`,
     },
     serviciosVacio: {
       titulo: 'Noch keine Dienste installiert',
@@ -4251,7 +4253,7 @@ export const deExtra: TextosParciales = {
       titulo: 'Noch keine Protokolle',
       texto:
         'Protokolle erscheinen, sobald ein Dienst, eine Site oder ein Prozess seine erste Zeile schreibt. Starten Sie einen Dienst und kommen Sie zurück.',
-      accion: 'Zu Dienste',
+      accion: 'Zu den Diensten',
     },
     registrosElegir: {
       titulo: 'Protokoll wählen',

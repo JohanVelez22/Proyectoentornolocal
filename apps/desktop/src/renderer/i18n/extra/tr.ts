@@ -4037,6 +4037,8 @@ export const trExtra: TextosParciales = {
       texto:
         'Projelerinizin veritabanlarını oluşturmak ve yönetmek için Hizmetler bölümünden MySQL, MariaDB, PostgreSQL veya MongoDB yükleyin.',
       accion: 'Hizmetlere git',
+      externos: (n: string) =>
+        `Bu bilgisayarda başka bir programa ait ${n} zaten var, ancak WolfCore Dev harici motorları yönetmez. Burada veritabanı oluşturmak, yedeklemek ve geri yüklemek için Hizmetler bölümünden kendi motorunu yükleyin.`,
     },
     serviciosVacio: {
       titulo: 'Henüz yüklü hizmet yok',

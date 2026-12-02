@@ -58,11 +58,17 @@ import SeccionPgvector from '../componentes/SeccionPgvector.vue';
 import SelectorInstancia from '../componentes/SelectorInstancia.vue';
 import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
-import { textos } from '../i18n';
+import { localeIntl, textos } from '../i18n';
 import { claveMotivo } from '../utilidades/vectorBases';
 import { LIMITE_LINEAS, useBd } from '../stores/bd';
 import { useServicios } from '../stores/servicios';
-import { destinoServicio, focoBase, motorDeFocoBase } from '../utilidades/foco';
+import {
+  destinoServicio,
+  FOCO_INSTALAR_BD,
+  focoBase,
+  motorDeFocoBase,
+  rutaConFoco,
+} from '../utilidades/foco';
 import {
   confirmacionValida,
   esMotorSql,
@@ -376,9 +382,25 @@ async function borrar(): Promise<void> {
 }
 
 function irAServicios(): void {
-  // Con un motor elegido, cae sobre su tarjeta (el servicio apagado que hay que encender).
-  void router.push(activo.value ? destinoServicio(activo.value) : { name: 'servicios' });
+  // Con un motor elegido, cae sobre su tarjeta (el servicio apagado que hay que encender); sin
+  // ninguno, sobre «Instalar › Bases de datos» (QA final, I7), no en lo alto de Servicios.
+  void router.push(
+    activo.value ? destinoServicio(activo.value) : rutaConFoco('servicios', FOCO_INSTALAR_BD),
+  );
 }
+/**
+ * Motores de otro programa detectados (MySQL en 3306, PostgreSQL en 5432): sin motor propio se
+ * explica que existen pero WolfCore Dev no los administra (QA final, I7).
+ */
+const NOMBRE_EXTERNO: Record<string, string> = { mysql: 'MySQL', postgresql: 'PostgreSQL' };
+const externosBd = computed(() => servicios.externos.map((s) => NOMBRE_EXTERNO[s.id] ?? s.nombre));
+const textoSinMotor = computed(() =>
+  externosBd.value.length
+    ? textos.estadosVacios.basesSinMotor.externos(
+        new Intl.ListFormat(localeIntl.value, { type: 'conjunction' }).format(externosBd.value),
+      )
+    : textos.estadosVacios.basesSinMotor.texto,
+);
 </script>
 
 <template>
@@ -393,7 +415,7 @@ function irAServicios(): void {
       marco
       :icono="Layers"
       :titulo="textos.estadosVacios.basesSinMotor.titulo"
-      :texto="textos.estadosVacios.basesSinMotor.texto"
+      :texto="textoSinMotor"
     >
       <NButton size="small" type="primary" @click="irAServicios">
         {{ textos.estadosVacios.basesSinMotor.accion }}

@@ -4198,6 +4198,7 @@ export const id: TextosParciales = {
     },
     mcpRegistrado: 'MCP terdaftar',
     mcpSinRegistrar: 'MCP belum terdaftar',
+    conectadoSinPrograma: 'MCP terdaftar, tetapi programnya belum terpasang di komputer ini',
     mcpNoSoportado:
       'Dokumentasinya tidak mendukung pengambilan token dari variabel lingkungan: WolfCore Dev tidak mendaftarkan MCP untuknya (token tidak pernah ditulis ke file).',
     instalar: 'Pasang',
@@ -4612,6 +4613,8 @@ export const id: TextosParciales = {
       'Tidak ada pemberitahuan. Layanan yang berhenti, port yang terpakai, dan sertifikat yang segera kedaluwarsa akan muncul di sini.',
     marcarTodos: 'Tandai semua sudah dibaca',
     limpiar: 'Bersihkan riwayat',
+    limpiarConfirmar:
+      'Hapus pemberitahuan di daftar? Tindakan ini tidak dapat dibatalkan; pemberitahuan baru tetap akan masuk.',
     ver: 'Lihat',
     actualizar: 'Perbarui',
     verVersiones: 'Lihat versi',

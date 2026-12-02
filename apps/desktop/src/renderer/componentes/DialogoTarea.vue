@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tramosCodigo } from '../utilidades/tramosCodigo';
 import {
   NAlert,
   NButton,
@@ -356,9 +357,12 @@ async function aceptar(): Promise<void> {
       </div>
 
       <NAlert type="warning" :show-icon="false" class="advertencia">{{ t.advertencia }}</NAlert>
-      <AvisoPlegable :titulo="textos.tareas.repoEjecutaResumen" class="advertencia">{{
-        textos.tareas.repoEjecuta
-      }}</AvisoPlegable>
+      <AvisoPlegable :titulo="textos.tareas.repoEjecutaResumen" class="advertencia">
+        <template v-for="(tr, i) in tramosCodigo(textos.tareas.repoEjecuta)" :key="i">
+          <code v-if="tr.codigo">{{ tr.texto }}</code>
+          <template v-else>{{ tr.texto }}</template>
+        </template>
+      </AvisoPlegable>
       <NCheckbox v-if="soloLectura" v-model:checked="revisado" class="revisado">
         {{ t.revise }}
       </NCheckbox>

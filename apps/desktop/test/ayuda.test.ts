@@ -82,6 +82,17 @@ describe('Ayuda: el manual dentro de la app (G1)', () => {
     expect(f.toLowerCase()).toContain('puerto');
   });
 
+  it('el fragmento empieza y acaba en palabras enteras (QA final, M2)', () => {
+    const texto =
+      'Para instalar extensiones de terceros del catálogo (como Xdebug), pulse Instalar: WolfCore Dev descarga la compilación correcta para su versión de PHP y la verifica.';
+    const f = fragmentoDe(texto, 'xdebug', 80);
+    const sinPuntos = f.replace(/^…/, '').replace(/…$/, '');
+    const palabras = texto.split(/\s+/);
+    expect(palabras).toContain(sinPuntos.split(/\s+/)[0]);
+    expect(palabras).toContain(sinPuntos.split(/\s+/).at(-1));
+    expect(f.toLowerCase()).toContain('xdebug');
+  });
+
   it('resaltar parte el texto en tramos con marca sin tocar tildes ni mayúsculas', () => {
     expect(resaltar('Cambiar el PUERTO aquí', 'puerto')).toEqual([
       { texto: 'Cambiar el ', marca: false },

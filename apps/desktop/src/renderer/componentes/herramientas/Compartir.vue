@@ -429,7 +429,8 @@ const recientes = computed(() => [...accesos.value].reverse());
         :titulo="recibir ? tr.vacioTitulo : t.vacio.titulo"
         :texto="recibir ? tr.vacioTexto : t.vacio.texto"
       />
-      <p class="herr-tenue">{{ t.sinFtp }}</p>
+      <!-- Solo al compartir: en modo Recibir no aplica (QA final, M6). -->
+      <p v-if="!recibir" class="herr-tenue">{{ t.sinFtp }}</p>
 
       <template v-if="recepcion">
         <div class="herr-etiqueta">{{ tr.recibidos }}</div>

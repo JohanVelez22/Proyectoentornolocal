@@ -7863,6 +7863,7 @@ export const fr: Textos = {
     },
     mcpRegistrado: 'MCP enregistré',
     mcpSinRegistrar: 'MCP non enregistré',
+    conectadoSinPrograma: 'MCP enregistré, mais le programme n’est pas installé sur cet ordinateur',
     mcpNoSoportado:
       'Sa documentation ne permet pas de lire le jeton depuis une variable d’environnement : WolfCore Dev n’y enregistre pas le MCP (le jeton n’est jamais écrit dans des fichiers).',
     instalar: 'Installer',
@@ -8442,6 +8443,8 @@ export const fr: Textos = {
       'Aucun avis. Ici apparaîtront les pannes de services, les ports occupés et les certificats bientôt expirés.',
     marcarTodos: 'Tout marquer comme lu',
     limpiar: 'Effacer l’historique',
+    limpiarConfirmar:
+      'Effacer les notifications de la liste ? Impossible d’annuler ; les nouvelles notifications continueront d’arriver.',
     ver: 'Voir',
     actualizar: 'Actualiser',
     verVersiones: 'Voir les versions',
@@ -9553,6 +9556,8 @@ export const fr: Textos = {
       texto:
         'Installez MySQL, MariaDB, PostgreSQL ou MongoDB depuis Services pour créer et gérer les bases de vos projets.',
       accion: 'Aller à Services',
+      externos: (n: string) =>
+        `Votre ordinateur a déjà ${n} d’un autre programme, mais WolfCore Dev ne gère pas les moteurs externes. Installez-en un depuis Services pour créer, sauvegarder et restaurer des bases ici.`,
     },
     serviciosVacio: {
       titulo: 'Aucun service installé pour le moment',

@@ -4148,6 +4148,8 @@ export const plExtra: TextosParciales = {
       texto:
         'Należy zainstalować MySQL, MariaDB, PostgreSQL lub MongoDB w Usługach, aby tworzyć bazy danych swoich projektów i nimi zarządzać.',
       accion: 'Przejdź do Usług',
+      externos: (n: string) =>
+        `Na komputerze jest już ${n} z innego programu, ale WolfCore Dev nie zarządza zewnętrznymi silnikami. Aby tworzyć, archiwizować i przywracać tu bazy, należy zainstalować własny silnik w sekcji Usługi.`,
     },
     serviciosVacio: {
       titulo: 'Nie zainstalowano jeszcze żadnych usług',

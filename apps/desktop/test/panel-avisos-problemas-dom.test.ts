@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { NMessageProvider } from 'naive-ui';
+import { NDialogProvider, NMessageProvider } from 'naive-ui';
 import { createApp, h, nextTick, ref, type App } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -67,11 +67,13 @@ async function montar() {
   const app = createApp({
     render: () =>
       h(NMessageProvider, null, () =>
-        h(PanelAvisos, {
-          visible: visible.value,
-          'onUpdate:visible': (v: boolean) => (visible.value = v),
-          onAbrir: abrir,
-        }),
+        h(NDialogProvider, null, () =>
+          h(PanelAvisos, {
+            visible: visible.value,
+            'onUpdate:visible': (v: boolean) => (visible.value = v),
+            onAbrir: abrir,
+          }),
+        ),
       ),
   });
   app.use(router);

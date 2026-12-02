@@ -4181,6 +4181,7 @@ export const ja: TextosParciales = {
     },
     mcpRegistrado: 'MCP 登録済み',
     mcpSinRegistrar: 'MCP 未登録',
+    conectadoSinPrograma: 'MCP は登録済みですが、このPCにプログラムがインストールされていません',
     mcpNoSoportado:
       '環境変数からトークンを読み取る方法が公式ドキュメントにないため MCP を登録しません（トークンをファイルに書き込むことはありません）。',
     instalar: 'インストール',
@@ -4586,6 +4587,7 @@ export const ja: TextosParciales = {
       '通知はありません。サービスの停止、ポート競合、証明書の期限通知などがここに表示されます。',
     marcarTodos: 'すべて既読にする',
     limpiar: '履歴をクリア',
+    limpiarConfirmar: '一覧の通知を消去しますか？元に戻せません。新しい通知は引き続き届きます。',
     ver: '表示',
     actualizar: '更新',
     verVersiones: 'バージョンを見る',
