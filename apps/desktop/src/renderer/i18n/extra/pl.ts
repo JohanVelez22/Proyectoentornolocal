@@ -2938,6 +2938,12 @@ export const plExtra: TextosParciales = {
           vencio: 'FTP zamknięty: czas minął.',
           tope: 'FTP zamknięty: osiągnięto limit odbioru.',
         },
+        finRed:
+          'FTP został zamknięty: komputer zmienił sieć (inny lokalny IP) i adres przestał być ważny. Udostępnij ponownie, aby otrzymać nowy.',
+        entradaBloqueada: 'Adres zablokowany na 15 min po zbyt wielu próbach',
+        intrusoPasv: 'Inny komputer próbował użyć kanału danych (odcięty)',
+        posibleIncompleto:
+          'FTP nie podaje całkowitego rozmiaru: jeśli drugi komputer przerwał przesyłanie, plik może być niekompletny. Porównaj jego rozmiar z oryginałem.',
         registroAyuda: 'Logowania, pobrania i wysyłki z komputerów w Twojej sieci (nigdy hasło).',
         registroVacio: 'Nikt się jeszcze nie połączył.',
         entrada: 'Logowanie',

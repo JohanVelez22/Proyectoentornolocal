@@ -216,6 +216,13 @@ async function abrirRecibidos(): Promise<void> {
       <NAlert v-else-if="estado?.fin === 'tope'" type="info" :show-icon="false">{{
         tf.fin.tope
       }}</NAlert>
+      <NAlert
+        v-else-if="estado?.fin === 'red'"
+        type="warning"
+        :show-icon="false"
+        data-testid="compartir-ftp-fin-red"
+        >{{ tf.finRed }}</NAlert
+      >
       <p class="herr-tenue">{{ tf.explicacion }}</p>
 
       <div class="herr-etiqueta">{{ t.eleccion }}</div>
@@ -458,6 +465,13 @@ async function abrirRecibidos(): Promise<void> {
           </tr>
         </tbody>
       </table>
+      <p
+        v-if="recibidos.some((a) => a.porFtp)"
+        class="herr-tenue"
+        data-testid="compartir-ftp-posible-incompleto"
+      >
+        {{ tf.posibleIncompleto }}
+      </p>
     </template>
 
     <template v-if="activa || recientes.length > 0">
@@ -478,8 +492,15 @@ async function abrirRecibidos(): Promise<void> {
             <td>{{ hora(a.hora) }}</td>
             <td class="mono">{{ a.ip }}</td>
             <td class="mono ruta">
-              {{ a.metodo === 'USER' ? (a.codigo === 230 ? tf.entrada : tf.entradaFallida) : '' }}
-              <template v-if="a.metodo !== 'USER'">{{ a.metodo }} {{ a.ruta }}</template>
+              <template v-if="a.metodo === 'USER'">{{
+                a.codigo === 230
+                  ? tf.entrada
+                  : a.codigo === 421
+                    ? tf.entradaBloqueada
+                    : tf.entradaFallida
+              }}</template>
+              <template v-else-if="a.metodo === 'PASV'">{{ tf.intrusoPasv }}</template>
+              <template v-else>{{ a.metodo }} {{ a.ruta }}</template>
             </td>
             <td class="num" :class="{ mal: a.codigo >= 400 }">{{ a.codigo }}</td>
           </tr>

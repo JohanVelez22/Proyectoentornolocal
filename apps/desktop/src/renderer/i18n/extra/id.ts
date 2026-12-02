@@ -2876,6 +2876,12 @@ export const idExtra: TextosParciales = {
           vencio: 'FTP ditutup: waktunya habis.',
           tope: 'FTP ditutup: batas penerimaan tercapai.',
         },
+        finRed:
+          'FTP ditutup: komputer berganti jaringan (IP lokal lain) dan alamatnya tidak berlaku lagi. Bagikan lagi untuk mendapatkan yang baru.',
+        entradaBloqueada: 'Alamat diblokir 15 menit karena terlalu banyak percobaan',
+        intrusoPasv: 'Komputer lain mencoba memakai kanal data (diputus)',
+        posibleIncompleto:
+          'FTP tidak memberi tahu ukuran total: jika komputer lain terputus di tengah jalan, berkas bisa tidak lengkap. Bandingkan ukurannya dengan aslinya.',
         registroAyuda:
           'Login, unduhan, dan unggahan dari komputer di jaringan Anda (kata sandi tidak pernah dicatat).',
         registroVacio: 'Belum ada yang terhubung.',

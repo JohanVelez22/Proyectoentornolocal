@@ -6611,6 +6611,12 @@ export const fr: Textos = {
           vencio: 'Le FTP s’est fermé : le délai a expiré.',
           tope: 'Le FTP s’est fermé : la limite de réception a été atteinte.',
         },
+        finRed:
+          'Le FTP a été fermé : l’ordinateur a changé de réseau (autre IP locale) et l’adresse n’était plus valable. Partagez à nouveau pour obtenir la nouvelle.',
+        entradaBloqueada: 'Adresse bloquée 15 min après trop de tentatives',
+        intrusoPasv: 'Un autre ordinateur a tenté d’utiliser le canal de données (coupé)',
+        posibleIncompleto:
+          'Le FTP n’indique pas la taille totale : si l’autre ordinateur s’est coupé en cours de route, le fichier peut être incomplet. Comparez sa taille avec celle de l’original.',
         registroAyuda:
           'Connexions, téléchargements et envois des ordinateurs de votre réseau (jamais le mot de passe).',
         registroVacio: 'Personne ne s’est encore connecté.',

@@ -68,6 +68,8 @@ function depsDe(extra: Partial<DepsCompartirFtp> = {}): DepsCompartirFtp {
     },
     puertos,
     espacioLibre: async () => ({ libre: 500 * 1024 ** 3, total: 1000 * 1024 ** 3 }),
+    // La espera tras una entrada fallida (B5) tiene su propia prueba.
+    retardoFalloMs: 0,
     ...extra,
   };
 }
@@ -124,7 +126,13 @@ async function conectar(
 ): Promise<Client> {
   const c = new Client(10_000);
   clientes.push(c);
-  await c.access({ host: '127.0.0.1', port: e.puerto!, user: usuario, password: clave });
+  try {
+    await c.access({ host: '127.0.0.1', port: e.puerto!, user: usuario, password: clave });
+  } catch (error) {
+    // Un intento fallido cierra su conexión (si no, cuenta para el tope de conexiones por IP).
+    c.close();
+    throw error;
+  }
   return c;
 }
 

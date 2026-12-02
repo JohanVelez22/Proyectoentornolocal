@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+import net from 'node:net';
 import ftpSrv from 'ftp-srv';
 import type { AlmacenCredenciales } from '../almacen';
 import { ipLocal } from '../red/lan';
@@ -53,6 +54,143 @@ export type ServidorBase = {
   disconnectClient(id: string): Promise<unknown>;
 };
 
+/** Conexiones abiertas a la vez como mucho en cada servidor (el `net.Server` interno). */
+export const MAX_CONEXIONES_FTP = 32;
+/** Conexiones de órdenes a la vez desde una misma IP; las de más se cortan al llegar. */
+export const MAX_CONEXIONES_POR_IP = 8;
+/** Plazo para entrar (USER/PASS): una conexión que no se autentica en este tiempo se corta. */
+export const PLAZO_AUTENTICAR_MS = 30_000;
+
+export interface LimitesFtp {
+  maxConexiones?: number;
+  maxPorIp?: number;
+  plazoAutenticarMs?: number;
+}
+
+/** IP sin el prefijo IPv4 mapeado a IPv6 (`::ffff:1.2.3.4` → `1.2.3.4`). */
+export function ipNormal(ip: string | undefined | null): string {
+  const t = String(ip ?? '').trim();
+  return t.toLowerCase().startsWith('::ffff:') && t.includes('.') ? t.slice(7) : t;
+}
+
+/** Lo que se toca de una conexión de ftp-srv (órdenes y, en pasivo, el canal de datos). */
+interface ConexionFtpSrv {
+  id: string;
+  ip?: string;
+  authenticated?: boolean;
+  commandSocket?: { once(e: 'close', fn: () => void): unknown };
+  connector?: ConectorFtpSrv;
+  close(codigo?: number, mensaje?: string): unknown;
+}
+
+interface ConectorFtpSrv {
+  type?: string;
+  dataSocket?: { destroy(): void } | null;
+  dataServer?: { close(): void } | null;
+}
+
+/** Quien recibe el aviso de un intruso en el puerto pasivo (se guarda en cada conector). */
+const AVISO_INTRUSO = Symbol.for('wolfcore.ftp.intruso');
+const PARCHEADO = Symbol.for('wolfcore.ftp.pasivo');
+/** Lo que ftp-srv espera a que el cliente abra el canal pasivo (igual que el original). */
+const PLAZO_PASIVO_MS = 30_000;
+
+interface ConectorPasivo {
+  closeServer(): void;
+  end(): void;
+  server: {
+    getNextPasvPort(): PromiseLike<number>;
+    url: { hostname: string };
+    emit(e: string, d: unknown): void;
+  } | null;
+  connection: { commandSocket: { remoteAddress?: string }; secure?: boolean };
+  dataSocket: (net.Socket & { connected?: boolean }) | null;
+  dataServer: net.Server | null;
+  [AVISO_INTRUSO]?: (ip: string) => void;
+}
+
+/**
+ * Canal pasivo endurecido (B2). El `setupServer` de ftp-srv 4.6.3 (`connector/passive.js`), si al
+ * puerto pasivo llega primero un equipo con OTRA IP, destruye ese socket pero además responde 550
+ * y CIERRA la sesión legítima: cualquiera de la red podía cortar transferencias ajenas probando
+ * puertos. Aquí se destruye solo el socket intruso y el puerto sigue esperando al cliente de
+ * verdad (el servidor de datos admite una conexión a la vez). Se reemplaza el método del
+ * prototipo del conector pasivo la primera vez que una sesión lo crea (sin tocar `node_modules`);
+ * el resto hace lo mismo que el original (sin TLS: estos servidores no lo usan).
+ */
+function endurecerPasivo(conector: ConectorFtpSrv): void {
+  if (conector.type !== 'passive') return;
+  const proto = Object.getPrototypeOf(conector) as Record<string | symbol, unknown>;
+  if (proto[PARCHEADO]) return;
+  proto[PARCHEADO] = true;
+  proto['setupServer'] = function (this: ConectorPasivo): Promise<net.Server> {
+    this.closeServer();
+    const avisar = this[AVISO_INTRUSO];
+    return Promise.resolve(this.server!.getNextPasvPort()).then((puerto) => {
+      this.dataSocket = null;
+      let espera: ReturnType<typeof setTimeout> | undefined;
+      const alConectar = (socket: net.Socket): void => {
+        const esperada = ipNormal(this.connection.commandSocket.remoteAddress);
+        const llega = ipNormal(socket.remoteAddress);
+        if (esperada !== llega) {
+          // Solo se corta al intruso: la sesión legítima y su puerto pasivo siguen.
+          socket.destroy();
+          try {
+            avisar?.(llega);
+          } catch {
+            /* el aviso no debe tumbar el servidor */
+          }
+          return;
+        }
+        if (espera) clearTimeout(espera);
+        const datos = socket as net.Socket & { connected?: boolean };
+        this.dataSocket = datos;
+        datos.on('error', (error) =>
+          this.server?.emit('client-error', {
+            connection: this.connection,
+            context: 'dataSocket',
+            error,
+          }),
+        );
+        datos.once('close', () => this.closeServer());
+        if (!this.connection.secure) datos.connected = true;
+      };
+      const servidor = net.createServer({ pauseOnConnect: true }, alConectar);
+      servidor.maxConnections = 1;
+      this.dataServer = servidor;
+      servidor.on('error', (error) =>
+        this.server?.emit('client-error', {
+          connection: this.connection,
+          context: 'dataServer',
+          error,
+        }),
+      );
+      servidor.once('close', () => this.end());
+      return new Promise<net.Server>((resolver, rechazar) => {
+        servidor.once('error', rechazar);
+        servidor.listen(puerto, this.server!.url.hostname, () => {
+          servidor.removeListener('error', rechazar);
+          espera = setTimeout(() => this.closeServer(), PLAZO_PASIVO_MS);
+          espera.unref?.();
+          resolver(servidor);
+        });
+      });
+    });
+  };
+}
+
+/** Corta los canales de datos abiertos de cada sesión (B3) antes de cerrar el servidor. */
+export function cortarDatos(servidor: ServidorBase): void {
+  for (const c of Object.values(servidor.connections) as ConexionFtpSrv[]) {
+    try {
+      c.connector?.dataSocket?.destroy();
+      c.connector?.dataServer?.close();
+    } catch {
+      /* ya cerrado */
+    }
+  }
+}
+
 /** Datos de un intento de entrada que da ftp-srv (la conexión trae su IP en `ip`). */
 export interface IntentoLogin {
   connection: { id: string; ip?: string; on?: (e: string, fn: (...a: unknown[]) => void) => void };
@@ -71,6 +209,9 @@ export function crearServidorFtp(o: {
   pasivos: readonly number[];
   autenticar: (d: IntentoLogin) => Promise<{ fs: unknown; root: string }>;
   alDesconectar?: (id: string) => void;
+  /** Una conexión al puerto pasivo desde otra IP (se cortó sin tocar la sesión legítima). */
+  alIntruso?: (ip: string) => void;
+  limites?: LimitesFtp;
 }): ServidorBase {
   const antes = new Map(
     (['SIGTERM', 'SIGINT', 'SIGQUIT'] as const).map((s) => [s, new Set(process.listeners(s))]),
@@ -91,6 +232,53 @@ export function crearServidorFtp(o: {
   for (const [s, previos] of antes) {
     for (const f of process.listeners(s)) if (!previos.has(f)) process.removeListener(s, f);
   }
+  // M1: topes de conexiones (en total y por IP) y plazo para autenticarse. No se usa la opción
+  // `timeout` de ftp-srv: también cortaría las transferencias largas.
+  const maxPorIp = o.limites?.maxPorIp ?? MAX_CONEXIONES_POR_IP;
+  const plazoEntrar = o.limites?.plazoAutenticarMs ?? PLAZO_AUTENTICAR_MS;
+  const interno = (servidor as unknown as { server?: net.Server }).server;
+  if (interno) interno.maxConnections = o.limites?.maxConexiones ?? MAX_CONEXIONES_FTP;
+  const porIp = new Map<string, number>();
+  servidor.on('connect', ((datos: { connection: ConexionFtpSrv }) => {
+    const c = datos.connection;
+    const ip = ipNormal(c.ip);
+    porIp.set(ip, (porIp.get(ip) ?? 0) + 1);
+    let soltada = false;
+    c.commandSocket?.once('close', () => {
+      if (soltada) return;
+      soltada = true;
+      const n = (porIp.get(ip) ?? 1) - 1;
+      if (n <= 0) porIp.delete(ip);
+      else porIp.set(ip, n);
+    });
+    if ((porIp.get(ip) ?? 0) > maxPorIp) {
+      void Promise.resolve(c.close(421, 'Demasiadas conexiones desde esta dirección')).catch(
+        () => undefined,
+      );
+      return;
+    }
+    const reloj = setTimeout(() => {
+      if (!c.authenticated) {
+        void Promise.resolve(c.close(421, 'Tiempo de entrada agotado')).catch(() => undefined);
+      }
+    }, plazoEntrar);
+    reloj.unref?.();
+    c.commandSocket?.once('close', () => clearTimeout(reloj));
+    // B2: el conector pasivo de esta sesión se endurece en cuanto se crea (PASV/EPSV).
+    let conector = c.connector;
+    Object.defineProperty(c, 'connector', {
+      configurable: true,
+      enumerable: true,
+      get: () => conector,
+      set: (v: ConectorFtpSrv) => {
+        conector = v;
+        if (v && typeof v === 'object') {
+          endurecerPasivo(v);
+          if (o.alIntruso) (v as unknown as ConectorPasivo)[AVISO_INTRUSO] = o.alIntruso;
+        }
+      },
+    });
+  }) as never);
   servidor.on('login', ((
     datos: IntentoLogin,
     resolver: (r: unknown) => void,

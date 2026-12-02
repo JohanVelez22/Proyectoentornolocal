@@ -2867,6 +2867,12 @@ export const trExtra: TextosParciales = {
           vencio: 'FTP kapandı: süre doldu.',
           tope: 'FTP kapandı: alınabilecek sınıra ulaşıldı.',
         },
+        finRed:
+          'FTP kapatıldı: bilgisayar ağ değiştirdi (başka bir yerel IP) ve adres artık geçerli değildi. Yenisini almak için yeniden paylaşın.',
+        entradaBloqueada: 'Çok fazla denemeden sonra adres 15 dk engellendi',
+        intrusoPasv: 'Başka bir bilgisayar veri kanalını kullanmaya çalıştı (kesildi)',
+        posibleIncompleto:
+          'FTP toplam boyutu bildirmez: diğer bilgisayar yarıda koptuysa dosya eksik olabilir. Boyutunu özgün dosyayla karşılaştırın.',
         registroAyuda:
           'Ağınızdaki bilgisayarların girişleri, indirmeleri ve yüklemeleri (parola asla kaydedilmez).',
         registroVacio: 'Henüz kimse bağlanmadı.',

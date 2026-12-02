@@ -2822,6 +2822,12 @@ export const koExtra: TextosParciales = {
           vencio: 'FTP가 닫혔습니다: 시간이 다 되었습니다.',
           tope: 'FTP가 닫혔습니다: 받을 수 있는 한도에 도달했습니다.',
         },
+        finRed:
+          'FTP가 닫혔습니다. 컴퓨터의 네트워크가 바뀌어(다른 로컬 IP) 주소가 더 이상 유효하지 않습니다. 새 주소를 받으려면 다시 공유하세요.',
+        entradaBloqueada: '시도가 너무 많아 주소를 15분 동안 차단함',
+        intrusoPasv: '다른 컴퓨터가 데이터 채널을 사용하려고 함(끊음)',
+        posibleIncompleto:
+          'FTP는 전체 크기를 알려 주지 않습니다. 상대 컴퓨터가 중간에 끊겼다면 파일이 불완전할 수 있습니다. 원본과 크기를 비교하세요.',
         registroAyuda: '네트워크 컴퓨터의 로그인, 다운로드, 업로드(암호는 기록하지 않음).',
         registroVacio: '아직 아무도 연결하지 않았습니다.',
         entrada: '로그인',

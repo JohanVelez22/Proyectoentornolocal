@@ -2947,6 +2947,12 @@ export const itExtra: TextosParciales = {
           vencio: 'L’FTP si è chiuso: il tempo è scaduto.',
           tope: 'L’FTP si è chiuso: è stato raggiunto il limite di ricezione.',
         },
+        finRed:
+          'L’FTP è stato chiuso: il computer ha cambiato rete (altro IP locale) e l’indirizzo non era più valido. Condivida di nuovo per ottenere quello nuovo.',
+        entradaBloqueada: 'Indirizzo bloccato per 15 min dopo troppi tentativi',
+        intrusoPasv: 'Un altro computer ha provato a usare il canale dati (interrotto)',
+        posibleIncompleto:
+          'L’FTP non indica la dimensione totale: se l’altro computer si è interrotto a metà, il file può essere incompleto. Confronti la dimensione con quella dell’originale.',
         registroAyuda:
           'Accessi, download e caricamenti dei computer della sua rete (mai la password).',
         registroVacio: 'Nessuno si è ancora collegato.',

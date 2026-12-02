@@ -3023,6 +3023,12 @@ export const deExtra: TextosParciales = {
           vencio: 'FTP geschlossen: Die Zeit ist abgelaufen.',
           tope: 'FTP geschlossen: Die Empfangsgrenze wurde erreicht.',
         },
+        finRed:
+          'Der FTP wurde geschlossen: Der Computer hat das Netzwerk gewechselt (andere lokale IP) und die Adresse war nicht mehr gültig. Teilen Sie erneut, um die neue zu erhalten.',
+        entradaBloqueada: 'Adresse nach zu vielen Versuchen 15 Min. gesperrt',
+        intrusoPasv: 'Ein anderer Computer wollte den Datenkanal nutzen (getrennt)',
+        posibleIncompleto:
+          'FTP meldet die Gesamtgröße nicht: Ist der andere Computer mittendrin abgebrochen, kann die Datei unvollständig sein. Vergleichen Sie die Größe mit dem Original.',
         registroAyuda:
           'Anmeldungen, Downloads und Uploads der Computer in Ihrem Netz (nie das Passwort).',
         registroVacio: 'Noch hat sich niemand verbunden.',

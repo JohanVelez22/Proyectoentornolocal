@@ -87,6 +87,15 @@ Para pasar archivos a otro equipo de su casa u oficina sin internet (un portáti
 
 El FTP escucha en `127.0.0.1` y en la IP de su red local **solo mientras está activo**, en un puerto propio (2122 y siguientes; nunca el del FTP de los sitios). Se apaga solo al vencer, al pulsar **Dejar de compartir** o al cerrar la app, y corta las sesiones abiertas. El registro muestra las entradas, descargas y subidas (nunca la contraseña).
 
+Protecciones del FTP de Compartir (y del de los sitios, que comparte servidor):
+
+- Como mucho **32 conexiones** a la vez y **8 desde una misma IP**; una conexión que no entra con usuario y contraseña en **30 segundos** se corta (las transferencias largas no tienen plazo).
+- Tras **10 intentos fallidos** desde una IP, esa IP queda **bloqueada 15 minutos** (en el registro se ve como «Dirección bloqueada»), y cada intento fallido tarda medio segundo en responder.
+- El canal de datos (modo pasivo) usa uno de **50 puertos** al azar; si otro equipo intenta colarse en él, se le corta solo a él (en el registro: «Otro equipo intentó usar el canal de datos») y la transferencia legítima sigue. Aun así, en una red con equipos hostiles el FTP no es seguro: va sin cifrar.
+- Si el equipo **cambia de red** (otra IP local) mientras comparte, se deja de compartir y la ventana lo explica.
+- Las rutas con `..`, unidades (`C:`), rutas de red (`\\servidor\recurso`), flujos (`archivo:flujo`), nombres reservados de Windows o más de 64 niveles se rechazan; `PORT`/`EPRT` (modo activo), `APPE` y continuar una subida con `REST` no se admiten.
+- Por FTP no se conoce el tamaño total de lo que se sube: si el otro equipo se corta a mitad, el archivo puede quedar **incompleto**. La lista de recibidos muestra el tamaño de cada uno y lo recuerda; compárelo con el original.
+
 > **El FTP va sin cifrar.** El usuario, la contraseña y los archivos viajan en claro: cualquiera en la misma red podría verlos. Úselo solo en redes de confianza. Para internet o una red pública (cafetería, hotel, aeropuerto) use el **Enlace (túnel)**, que va por HTTPS.
 
 WolfCore Dev no toca el cortafuegos: si Windows pregunta, permita solo las **redes privadas**.

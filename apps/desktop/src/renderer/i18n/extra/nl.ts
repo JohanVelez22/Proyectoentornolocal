@@ -2972,6 +2972,12 @@ export const nlExtra: TextosParciales = {
           vencio: 'FTP gesloten: de tijd is verstreken.',
           tope: 'FTP gesloten: de ontvangstlimiet is bereikt.',
         },
+        finRed:
+          'De FTP is gesloten: de computer is van netwerk gewisseld (ander lokaal IP) en het adres gold niet meer. Deel opnieuw om het nieuwe te krijgen.',
+        entradaBloqueada: 'Adres 15 min geblokkeerd na te veel pogingen',
+        intrusoPasv: 'Een andere computer probeerde het datakanaal te gebruiken (afgesloten)',
+        posibleIncompleto:
+          'FTP meldt de totale grootte niet: als de andere computer halverwege afbrak, kan het bestand onvolledig zijn. Vergelijk de grootte met het origineel.',
         registroAyuda:
           'Aanmeldingen, downloads en uploads van computers op uw netwerk (nooit het wachtwoord).',
         registroVacio: 'Nog niemand heeft verbinding gemaakt.',

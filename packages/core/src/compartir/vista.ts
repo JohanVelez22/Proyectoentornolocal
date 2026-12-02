@@ -85,6 +85,8 @@ export interface VistaCompartida {
    * llama cierra `fh` (o lo pasa a un stream que lo cierre).
    */
   abrirArchivo(destino: Destino, tramos: string[]): Promise<ArchivoAbierto | null>;
+  /** Solo por la ruta (sin abrir el archivo): ¿la veta el detector de lo sensible? */
+  vetadoPorRuta(destino: Destino, tramos: string[], nlink: number): boolean;
 }
 
 /** `raiz`: la carpeta o el archivo compartido, ya canónico (`realpath`). */
@@ -242,7 +244,12 @@ export function crearVista(o: {
     }
   }
 
-  return { resolver, listar, abrirArchivo };
+  function vetadoPorRuta(destino: Destino, tramos: string[], nlink: number): boolean {
+    const abs = path.join(raiz, ...(esArchivo ? [] : tramos));
+    return o.detector.porRuta(destino.real, nlink) || o.detector.porRuta(abs, nlink);
+  }
+
+  return { resolver, listar, abrirArchivo, vetadoPorRuta };
 }
 
 async function cerrarYNulo(fh: FileHandle): Promise<null> {

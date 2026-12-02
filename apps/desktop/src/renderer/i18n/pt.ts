@@ -6446,6 +6446,12 @@ export const pt: Textos = {
           vencio: 'O FTP foi fechado: o tempo acabou.',
           tope: 'O FTP foi fechado: o limite do que se podia receber foi atingido.',
         },
+        finRed:
+          'O FTP foi fechado: o computador mudou de rede (outro IP local) e o endereço deixou de valer. Compartilhe de novo para obter o novo.',
+        entradaBloqueada: 'Endereço bloqueado por 15 min por excesso de tentativas',
+        intrusoPasv: 'Outro computador tentou usar o canal de dados (cortado)',
+        posibleIncompleto:
+          'O FTP não informa o tamanho total: se o outro computador caiu no meio, o arquivo pode estar incompleto. Compare o tamanho com o do original.',
         registroAyuda: 'Entradas, downloads e envios dos computadores da sua rede (nunca a senha).',
         registroVacio: 'Ninguém se conectou ainda.',
         entrada: 'Entrada',

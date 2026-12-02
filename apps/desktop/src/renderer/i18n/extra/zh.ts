@@ -2599,6 +2599,11 @@ export const zhExtra: TextosParciales = {
           vencio: 'FTP 已关闭：时间已到。',
           tope: 'FTP 已关闭：已达到接收上限。',
         },
+        finRed: 'FTP 已关闭:本机更换了网络(本地 IP 变了),原地址已失效。请重新共享以获取新地址。',
+        entradaBloqueada: '尝试次数过多,该地址已被封锁 15 分钟',
+        intrusoPasv: '另一台计算机试图使用数据通道(已断开)',
+        posibleIncompleto:
+          'FTP 不提供总大小:如果对方在传输中途断开,文件可能不完整。请将其大小与原文件比较。',
         registroAyuda: '局域网中电脑的登录、下载和上传（从不记录密码）。',
         registroVacio: '还没有人连接。',
         entrada: '登录',

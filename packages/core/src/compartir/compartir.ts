@@ -70,6 +70,11 @@ export interface ArchivoRecibido {
   marca: 'si' | 'no_aplica' | 'fallo';
   /** Se le añadió `.txt` porque Windows lo activaría solo (desktop.ini, .lnk, .url…). */
   neutralizado: boolean;
+  /**
+   * Llegó por FTP (B1): el protocolo no dice el tamaño total, así que un cliente que se cortó a
+   * mitad (cerrando el canal de datos) deja un archivo más corto sin error. La ventana lo avisa.
+   */
+  porFtp?: true;
 }
 
 export interface EstadoRecepcion {

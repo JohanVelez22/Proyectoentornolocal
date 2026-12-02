@@ -6,7 +6,9 @@ import { PassThrough, Writable } from 'node:stream';
 import { ErrorWolf } from '../errores';
 import {
   clavesIguales,
+  cortarDatos,
   crearServidorFtp,
+  ipNormal,
   urlFtp,
   type IntentoLogin,
   type ServidorBase,
@@ -31,7 +33,7 @@ import {
   type DuracionCompartir,
   type EstadoRecepcion,
 } from './compartir';
-import { sinControles } from './contenido';
+import { nombreSeguro, sinControles } from './contenido';
 import {
   esEjecutable,
   guardarSubida,
@@ -66,18 +68,30 @@ export const PUERTOS_FTP_COMPARTIR: readonly number[] = Array.from(
   { length: 20 },
   (_, i) => 2122 + i,
 );
-/** Rangos pasivos candidatos: el primero que no pisa el rango del FTP de los sitios. */
+/**
+ * Rangos pasivos candidatos (50 puertos cada uno: adivinar el puerto de otra sesión es más
+ * difícil): el primero que no pisa el rango del FTP de los sitios.
+ */
 export const PASIVOS_FTP_COMPARTIR: readonly (readonly [number, number])[] = [
-  [30200, 30219],
-  [30300, 30319],
-  [40200, 40219],
+  [30200, 30249],
+  [30300, 30349],
+  [40200, 40249],
 ];
-/** Intentos de entrada fallidos que se aceptan por IP antes de rechazarla sin mirar la clave. */
+/** Intentos de entrada fallidos que se aceptan por IP antes de bloquearla (B5). */
 export const MAX_FALLOS_POR_IP = 10;
+/** Cuánto dura el bloqueo de una IP que agotó sus intentos (no toda la sesión). */
+export const BLOQUEO_IP_MS = 15 * 60_000;
+/** Espera antes de responder a una entrada fallida (frena las pruebas de claves). */
+export const RETARDO_FALLO_MS = 500;
+/** IPs con fallos que se recuerdan como mucho (las más viejas se olvidan). */
+export const MAX_IPS_CON_FALLOS = 1000;
+/** Tramos como mucho en una ruta pedida por FTP (B7). */
+export const MAX_TRAMOS_RUTA = 64;
 const REVISION_MS = 15_000;
 const MAX_ACCESOS = 200;
 
-export type FinCompartirFtp = 'usuario' | 'vencio' | 'cierre' | 'tope';
+/** `red`: cambió la IP de la red local mientras se compartía (B4). */
+export type FinCompartirFtp = 'usuario' | 'vencio' | 'cierre' | 'tope' | 'red';
 
 export interface EstadoCompartirFtp {
   fase: 'inactiva' | 'iniciando' | 'activa';
@@ -134,6 +148,9 @@ export interface DepsCompartirFtp {
   puertos?: readonly number[];
   /** Solo las pruebas: espacio libre del disco del destino. */
   espacioLibre?: (dir: string) => Promise<{ libre: number; total: number }>;
+  /** Solo las pruebas: la espera tras una entrada fallida y los topes de conexiones. */
+  retardoFalloMs?: number;
+  limites?: { maxPorIp?: number; plazoAutenticarMs?: number };
 }
 
 const INACTIVA: EstadoCompartirFtp = {
@@ -174,7 +191,10 @@ interface Sesion {
     enCurso: number;
     trabajos: Set<Promise<unknown>>;
   } | null;
-  fallos: Map<string, number>;
+  /** Entradas fallidas por IP y hasta cuándo está bloqueada (B5). */
+  fallos: Map<string, { n: number; hasta: number }>;
+  /** IP de la red local con la que se abrió: si cambia, se deja de compartir (B4). */
+  ip: string;
 }
 
 async function espacioLibreDe(dir: string): Promise<{ libre: number; total: number }> {
@@ -285,6 +305,7 @@ export class CompartirFtp {
               }
             : null,
         fallos: new Map(),
+        ip,
       };
       for (const host of hosts) {
         const s = crearServidorFtp({
@@ -292,6 +313,9 @@ export class CompartirFtp {
           puerto,
           pasivos,
           autenticar: (datos) => this.autenticar(sesion, datos, tipo, real),
+          alIntruso: (otra) =>
+            this.anotar(sesion, { ip: otra, metodo: 'PASV', ruta: null, codigo: 425 }),
+          ...(this.d.limites ? { limites: this.d.limites } : {}),
         });
         await s.listen();
         abiertos.push(s);
@@ -370,7 +394,8 @@ export class CompartirFtp {
     this.sesion = null;
     this.fijar({ ...INACTIVA, fin, recepcion: this.estadoActual.recepcion });
     if (s) {
-      // `close` de ftp-srv corta también las sesiones abiertas.
+      // Primero los canales de datos en curso (B3); después `close`, que corta las sesiones.
+      for (const x of s.servidores) cortarDatos(x);
       await Promise.allSettled(s.servidores.map((x) => x.close()));
       await Promise.allSettled([...(s.subida?.trabajos ?? [])]);
       // La subcarpeta de lo recibido se quita si quedó vacía (rmdir falla si tiene algo).
@@ -383,8 +408,17 @@ export class CompartirFtp {
     const espera = Math.max(1, Math.min(REVISION_MS, expira - this.ahora()));
     this.cancelarPlazo = (this.d.programar ?? programarPorDefecto)(() => {
       if (gen !== this.generacion) return;
-      if (this.ahora() >= expira) void this.parar('vencio');
-      else this.vigilar(gen, expira);
+      if (this.ahora() >= expira) {
+        void this.parar('vencio');
+        return;
+      }
+      // B4: si el equipo cambió de red (otra IP local), lo compartido ya no está donde se dijo.
+      const ip = this.sesion?.gen === gen ? this.sesion.ip : null;
+      if (ip !== null && this.d.ipLocal() !== ip) {
+        void this.parar('red');
+        return;
+      }
+      this.vigilar(gen, expira);
     }, espera);
   }
 
@@ -417,16 +451,32 @@ export class CompartirFtp {
     tipo: 'carpeta' | 'archivo',
     real: string,
   ): Promise<{ fs: unknown; root: string }> {
-    const ip = datos.connection.ip ?? '?';
-    const fallos = s.fallos.get(ip) ?? 0;
+    const ip = ipNormal(datos.connection.ip) || '?';
+    const ahora = this.ahora();
+    const previo = s.fallos.get(ip);
+    // Un bloqueo vencido se olvida: la IP vuelve a tener sus intentos.
+    const fallos = previo && previo.hasta > 0 && previo.hasta <= ahora ? null : previo;
+    const bloqueada = !!fallos && fallos.hasta > ahora;
     // Siempre se comparan las dos partes (tiempo constante) aunque ya se sepa que falla.
     const okUsuario = clavesIguales(String(datos.username ?? ''), s.usuario);
     const okClave = clavesIguales(String(datos.password ?? ''), s.clave);
-    if (!this.vigente(s) || fallos >= MAX_FALLOS_POR_IP || !okUsuario || !okClave) {
-      s.fallos.set(ip, fallos + 1);
-      this.anotar(s, { ip, metodo: 'USER', ruta: null, codigo: 530 });
+    if (!this.vigente(s) || bloqueada || !okUsuario || !okClave) {
+      const n = (fallos?.n ?? 0) + (bloqueada ? 0 : 1);
+      const hasta = bloqueada ? fallos!.hasta : n >= MAX_FALLOS_POR_IP ? ahora + BLOQUEO_IP_MS : 0;
+      s.fallos.delete(ip);
+      s.fallos.set(ip, { n, hasta });
+      // Tope del mapa: se olvidan las IPs más viejas (el orden de inserción es el de su último fallo).
+      while (s.fallos.size > MAX_IPS_CON_FALLOS) {
+        const vieja = s.fallos.keys().next().value;
+        if (vieja === undefined) break;
+        s.fallos.delete(vieja);
+      }
+      // 421: la IP está bloqueada (se ve así en el registro de accesos); 530: clave mala.
+      this.anotar(s, { ip, metodo: 'USER', ruta: null, codigo: hasta > ahora ? 421 : 530 });
+      await new Promise((r) => setTimeout(r, this.d.retardoFalloMs ?? RETARDO_FALLO_MS));
       throw new Error('login');
     }
+    s.fallos.delete(ip);
     this.anotar(s, { ip, metodo: 'USER', ruta: '/', codigo: 230 });
     datos.connection.on?.('RETR', (error: unknown, ruta: unknown) => {
       this.anotar(s, { ip, metodo: 'RETR', ruta: String(ruta ?? ''), codigo: error ? 550 : 226 });
@@ -479,6 +529,7 @@ export class CompartirFtp {
         hora: this.ahora(),
         marca: g.marca,
         neutralizado,
+        porFtp: true,
       });
       const lleno = sub.recibido >= sub.maxTotal || sub.archivos >= MAX_ARCHIVOS_RECIBIDOS;
       // Primero sale el 226 de esta subida; después se cierra todo.
@@ -609,8 +660,16 @@ export class SistemaArchivosCompartido extends BaseFileSystem {
     if (!this.o.vigente()) throw errorFs('La compartición venció', 421);
   }
 
+  /**
+   * Tramos de una ruta pedida, ya resuelta dentro de la raíz virtual. B7: cada tramo debe ser un
+   * nombre seguro (sin controles, `:` de flujos, nombres reservados de Windows…) y no más de 64.
+   */
   private tramos(ruta: string | undefined, ajustar = false): string[] {
-    return resolverRutaVirtual(this.cwd, ruta, ajustar).segmentos;
+    const tramos = resolverRutaVirtual(this.cwd, ruta, ajustar).segmentos;
+    if (tramos.length > MAX_TRAMOS_RUTA || !tramos.every((t) => nombreSeguro(t))) {
+      throw errorFs('Ruta no permitida');
+    }
+    return tramos;
   }
 
   async get(nombre: string): Promise<Entrada> {
@@ -620,13 +679,14 @@ export class SistemaArchivosCompartido extends BaseFileSystem {
       const destino = await this.o.vista.resolver(tramos);
       if (!destino) throw errorFs('No existe el archivo o la carpeta');
       const etiqueta = tramos[tramos.length - 1] ?? '/';
-      if (destino.tipo === 'carpeta') {
-        return Object.assign(await stat(destino.real), { name: etiqueta });
+      const info = await stat(destino.real);
+      if (destino.tipo === 'carpeta') return Object.assign(info, { name: etiqueta });
+      // B6: para los metadatos (SIZE, MDTM, STAT…) basta la ruta: resolver, `stat` y el detector
+      // por ruta. Abrir y analizar el contenido queda solo para RETR (`read`).
+      if (!info.isFile() || this.o.vista.vetadoPorRuta(destino, tramos, info.nlink)) {
+        throw errorFs('No existe el archivo o la carpeta');
       }
-      const abierto = await this.o.vista.abrirArchivo(destino, tramos);
-      if (!abierto) throw errorFs('No existe el archivo o la carpeta');
-      await abierto.fh.close().catch(() => undefined);
-      return Object.assign(abierto.info, { name: etiqueta });
+      return Object.assign(info, { name: etiqueta });
     } catch (e) {
       throw traducir(e);
     }

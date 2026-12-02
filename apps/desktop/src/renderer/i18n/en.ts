@@ -6388,6 +6388,12 @@ export const en: Textos = {
           vencio: 'FTP closed: the time ran out.',
           tope: 'FTP closed: the upload limit was reached.',
         },
+        finRed:
+          'The FTP was closed: this computer changed networks (a different local IP) and the address was no longer valid. Share again to get the new one.',
+        entradaBloqueada: 'Address blocked for 15 min after too many attempts',
+        intrusoPasv: 'Another computer tried to use the data channel (cut off)',
+        posibleIncompleto:
+          'FTP does not report the total size: if the other computer dropped mid-transfer, the file may be incomplete. Compare its size with the original.',
         registroAyuda:
           'Logins, downloads and uploads from computers on your network (never the password).',
         registroVacio: 'Nobody has connected yet.',

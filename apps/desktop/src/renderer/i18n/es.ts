@@ -6441,6 +6441,12 @@ export const es = {
           vencio: 'El FTP se cerró: venció el tiempo.',
           tope: 'El FTP se cerró: se llegó al tope de lo que se podía recibir.',
         },
+        finRed:
+          'El FTP se cerró: el equipo cambió de red (otra IP local) y la dirección ya no era válida. Vuelva a compartir para obtener la nueva.',
+        entradaBloqueada: 'Dirección bloqueada 15 min por demasiados intentos',
+        intrusoPasv: 'Otro equipo intentó usar el canal de datos (cortado)',
+        posibleIncompleto:
+          'Por FTP no se conoce el tamaño total: si el otro equipo se cortó a mitad, el archivo puede estar incompleto. Compare el tamaño con el del original.',
         registroAyuda:
           'Entradas, descargas y subidas de los equipos de su red (nunca la contraseña).',
         registroVacio: 'Nadie se conectó todavía.',
