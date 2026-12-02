@@ -294,7 +294,7 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
   overflow-x: auto;
 }
 .codigo li::marker {
-  color: var(--texto-tenue, inherit);
+  opacity: 0.7;
   font-size: var(--wc-texto-xs);
 }
 .codigo code {

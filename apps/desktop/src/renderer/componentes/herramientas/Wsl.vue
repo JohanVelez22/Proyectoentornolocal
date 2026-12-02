@@ -405,7 +405,7 @@ async function abrir(nombre: string): Promise<void> {
 
     <!-- Siempre a mano (ronda usuario): Características de Windows e instalar con PowerShell. -->
     <section class="wsl-paso" data-testid="wsl-windows">
-      <h3 class="wsl-titulo">{{ t.windowsTitulo }}</h3>
+      <h3 class="wsl-titulo-opciones">{{ t.windowsTitulo }}</h3>
       <p class="herr-tenue">{{ t.windowsTexto }}</p>
       <div class="herr-fila">
         <NButton
@@ -535,7 +535,8 @@ async function abrir(nombre: string): Promise<void> {
   padding-top: var(--wc-esp-3);
   border-top: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
 }
-.wsl-titulo {
+.wsl-titulo,
+.wsl-titulo-opciones {
   margin: 0;
   font-size: var(--wc-texto-md);
 }

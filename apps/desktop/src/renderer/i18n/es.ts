@@ -5025,7 +5025,7 @@ export const es = {
       detenerGrabar: 'Detener',
       tope: 'máximo {m} min; Esc también detiene',
       privacidad:
-        'El micrófono solo se usa desde que pulsa «Pulsar para grabar» hasta que pulsa «Detener» (o Esc). La grabación queda en la memoria de la ventana: no se guarda ni sale del equipo.',
+        'El micrófono solo se usa entre «Pulsar para grabar» y «Detener» (o la tecla Esc). La grabación queda en la memoria de la ventana: no se guarda ni sale del equipo.',
     },
     textoAVoz: {
       ayuda:

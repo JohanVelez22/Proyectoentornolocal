@@ -32,6 +32,7 @@ describe('Herramientas por secciones (D38a)', () => {
         'markdown',
         'areaJuego',
         'analizadorUrl',
+        'nit',
       ],
       red: ['clienteHttp', 'puertos', 'websocket', 'certificados', 'compartir', 'miRed', 'guias'],
       seguridad: ['contrasenas', 'cripto', 'entorno'],

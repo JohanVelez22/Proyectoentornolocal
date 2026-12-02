@@ -4987,7 +4987,7 @@ export const en: Textos = {
       detenerGrabar: 'Stop',
       tope: 'up to {m} min; Esc also stops',
       privacidad:
-        'The microphone is only used from when you click «Click to record» until you click «Stop» (or press Esc). The recording stays in the window’s memory: it is not saved and does not leave your computer.',
+        'The microphone is only used from when you click “Click to record” until you click “Stop” (or press Esc). The recording stays in the window’s memory: it is not saved and does not leave your computer.',
     },
     textoAVoz: {
       ayuda:
@@ -6730,7 +6730,7 @@ export const en: Textos = {
       },
       barras: {
         ayuda:
-          'Each row is a folder or file inside the current folder, largest first, with its percentage and size. Click a folder (marked ›) to open it and use «Up one level» or the path above to go back. The donut only summarises the split.',
+          'Each row is a folder or file inside the current folder, largest first, with its percentage and size. Click a folder (marked ›) to open it and use “Up one level” or the path above to go back. The donut only summarises the split.',
         resto: (n: string, total: string) => `And ${n} smaller items (${total} in total)`,
       },
     },
@@ -8372,7 +8372,7 @@ export const en: Textos = {
           'ngrok 3: needs a free account and its token; includes a request inspector and a file server.',
         expose: 'Expose (Beyond Code): made for PHP and Laravel .test sites; needs an account.',
         tailscale:
-          'Tailscale: «serve» shares only with devices on your private network; «funnel» publishes on the Internet.',
+          'Tailscale: “serve” shares only with devices on your private network; “funnel” publishes on the Internet.',
       },
       casos: {
         puerto: {
@@ -8424,9 +8424,9 @@ export const en: Textos = {
         ngrokArchivoPolitica: 'Save this in a .yml file (ngrok traffic policy):',
         ngrokPolitica:
           'And open the tunnel with that policy (ngrok 3 marks --host-header and --basic-auth as deprecated):',
-        ngrokArchivos: 'ngrok has a file server: absolute path with two slashes after «file:».',
+        ngrokArchivos: 'ngrok has a file server: absolute path with two slashes after “file:”.',
         ngrokInspector:
-          'Opens the ngrok web inspector: each request with its response, and «Replay» to repeat it.',
+          'Opens the ngrok web inspector: each request with its response, and “Replay” to repeat it.',
         exposeInstalar: 'Once: log in with your Expose account.',
         exposeSitio: 'Expose shares the .test site by its name.',
         exposeClave: 'Expose basic password (user:password):',
@@ -8678,13 +8678,13 @@ export const en: Textos = {
             'git add marks the conflict as resolved and the commit finishes the merge: the history shows both branches joined.',
           ],
           ordenes: 'Commands in this step',
-          escribe: (archivo, texto) => `Writes to ${archivo}: «${texto}»`,
+          escribe: (archivo, texto) => `Writes to ${archivo}: “${texto}”`,
           reinicia: 'Resets the lab (only deletes the practice folder)',
           eligeAntes: 'First pick a version of the line.',
           resultado: 'What git answered',
           sinResultado:
-            'Click «Run this step» and you will see here, next to the step, what git answers.',
-          fallo: 'A command failed unexpectedly: read the output and try «Start over».',
+            'Click “Run this step” and you will see here, next to the step, what git answers.',
+          fallo: 'A command failed unexpectedly: read the output and try “Start over”.',
           anterior: 'Previous',
           siguiente: 'Next',
         },
