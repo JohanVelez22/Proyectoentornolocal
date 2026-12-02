@@ -22,7 +22,16 @@ describe('Windows Sandbox: .wsb generado (G5c)', () => {
     expect(x).toContain(String.raw`<HostFolder>C:\Proyectos\mi-app</HostFolder>`);
     expect(x).toContain('<ReadOnly>true</ReadOnly>');
     expect(x).toContain(`<SandboxFolder>${CARPETA_EN_SANDBOX}</SandboxFolder>`);
-    for (const apagado of ['VGpu', 'AudioInput', 'VideoInput', 'PrinterRedirection']) {
+    // M1: sin portapapeles compartido y con el cliente protegido.
+    expect(x).toContain('<ProtectedClient>Enable</ProtectedClient>');
+    const apagados = [
+      'VGpu',
+      'AudioInput',
+      'VideoInput',
+      'PrinterRedirection',
+      'ClipboardRedirection',
+    ];
+    for (const apagado of apagados) {
       expect(x).toContain(`<${apagado}>Disable</${apagado}>`);
     }
     expect(x).not.toMatch(/LogonCommand|<Command>/);

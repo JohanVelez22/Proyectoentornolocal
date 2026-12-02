@@ -8,8 +8,8 @@ import { esRutaDeUnidad, rutaSistema32 } from './raizSistema';
  *   característica «Espacio aislado de Windows», que solo existe en Pro, Enterprise y Education).
  *   Nunca se ofrece activarla ni cambiar de edición desde aquí.
  * - El `.wsb` lo genera WolfCore Dev: la carpeta del proyecto mapeada en SOLO LECTURA, sin otras
- *   carpetas del usuario, la red desactivada salvo que se pida, y sin micrófono, cámara,
- *   impresoras ni GPU virtual.
+ *   carpetas del usuario, la red desactivada salvo que se pida, sin micrófono, cámara,
+ *   impresoras, GPU virtual ni portapapeles compartido, y con el cliente protegido.
  */
 export type MotivoSinSandbox = 'no-windows' | 'edicion-home' | 'no-activada';
 
@@ -59,6 +59,9 @@ export function generarWsb(carpeta: string, red: boolean): string {
     '  <AudioInput>Disable</AudioInput>',
     '  <VideoInput>Disable</VideoInput>',
     '  <PrinterRedirection>Disable</PrinterRedirection>',
+    // Sin portapapeles compartido y con el cliente protegido (AppContainer) de Windows Sandbox.
+    '  <ClipboardRedirection>Disable</ClipboardRedirection>',
+    '  <ProtectedClient>Enable</ProtectedClient>',
     '  <MappedFolders>',
     '    <MappedFolder>',
     `      <HostFolder>${escaparXml(carpeta)}</HostFolder>`,

@@ -55,7 +55,8 @@ export function defMeilisearch(): DefServicio {
 
     async proceso(c): Promise<DefProceso> {
       // En desarrollo Meilisearch arrancaría SIN autenticación si la clave faltara o fuese vacía.
-      if (c.credenciales.clave.length < LARGO_MINIMO_CLAVE_MEILI) {
+      const clave: unknown = c.credenciales.clave;
+      if (typeof clave !== 'string' || clave.trim().length < LARGO_MINIMO_CLAVE_MEILI) {
         throw new ErrorWolf(
           'servicios.clave_insuficiente',
           'La master key de Meilisearch es demasiado corta; no se arranca sin autenticación.',

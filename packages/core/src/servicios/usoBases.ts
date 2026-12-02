@@ -94,7 +94,9 @@ export function usosDeEnv(vars: Map<string, string>): UsoBase[] {
   const meili = vars.get('MEILISEARCH_HOST');
   if (meili !== undefined && meili.trim() !== '') {
     const url = desdeUrl(meili);
-    const u = url ? uso('meilisearch', url.host, url.puerto) : null;
+    // Sin puerto explícito vale el de la URL (80 en http, 443 en https), no el 7700 de Meilisearch.
+    const porEsquema = /^\s*https:/i.test(meili) ? 443 : 80;
+    const u = url ? uso('meilisearch', url.host, url.puerto ?? porEsquema) : null;
     if (u) res.push(u);
   }
   return res;

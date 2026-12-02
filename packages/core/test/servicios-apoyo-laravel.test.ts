@@ -123,7 +123,9 @@ describe('Meilisearch: arranque', () => {
   it('G5c: en desarrollo nunca arranca sin una master key suficiente; las nuevas tienen 48', async () => {
     const def = defMeilisearch();
     const c = ctx('meilisearch', '1.58.0', 7700, (v) => def.claveDatos!(v));
-    for (const clave of ['', 'corta']) {
+    // B1: también una de solo espacios o que no sea texto.
+    const malas = ['', 'corta', ' '.repeat(20), null, 12345678901234567890];
+    for (const clave of malas as unknown as string[]) {
       await expect(
         def.proceso({ ...c, credenciales: { ...c.credenciales, clave } }),
       ).rejects.toMatchObject({ codigo: 'servicios.clave_insuficiente' });

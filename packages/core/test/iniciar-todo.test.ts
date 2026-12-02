@@ -372,8 +372,12 @@ describe('usosDeEnv', () => {
     expect(usosDe('MEILISEARCH_HOST=http://127.0.0.1:7701\nMEILISEARCH_KEY=x\n')).toEqual([
       { servicio: 'meilisearch', puerto: 7701 },
     ]);
+    // B4: sin puerto, el del esquema (80/443), nunca el 7700 supuesto.
     expect(usosDe('MEILISEARCH_HOST=http://localhost\n')).toEqual([
-      { servicio: 'meilisearch', puerto: 7700 },
+      { servicio: 'meilisearch', puerto: 80 },
+    ]);
+    expect(usosDe('MEILISEARCH_HOST=https://127.0.0.1\n')).toEqual([
+      { servicio: 'meilisearch', puerto: 443 },
     ]);
     expect(usosDe('MEILISEARCH_HOST=https://busqueda.ejemplo.com:7700\n')).toEqual([]);
     expect(usosDe('MEILISEARCH_HOST=no es una url\n')).toEqual([]);
