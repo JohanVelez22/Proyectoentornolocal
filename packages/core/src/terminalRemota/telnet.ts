@@ -1,0 +1,218 @@
+/**
+ * Cliente Telnet sencillo. Telnet NO cifra nada (ni la contraseña): la interfaz lo avisa siempre.
+ * Uso típico: probar si un puerto responde o hablar con un equipo antiguo en una red de confianza.
+ *
+ * Negociación mínima de opciones (RFC 854/855): se acepta que el servidor haga ECHO y SGA, se
+ * ofrece SGA y el tamaño de la ventana (NAWS, RFC 1073) y se rechaza todo lo demás. Cada opción
+ * se contesta una sola vez por estado para no entrar en bucles de negociación.
+ */
+import { connect, type Socket } from 'node:net';
+
+export const IAC = 255;
+export const DONT = 254;
+export const DO = 253;
+export const WONT = 252;
+export const WILL = 251;
+export const SB = 250;
+export const SE = 240;
+export const OPC_ECHO = 1;
+export const OPC_SGA = 3;
+export const OPC_NAWS = 31;
+
+/** Tope de una subnegociación (las que se reciben se descartan). */
+const MAX_SB = 1024;
+
+/**
+ * Máquina de estados del protocolo: separa los datos de los comandos IAC y prepara las
+ * respuestas. Pura (sin sockets): la prueban las pruebas byte a byte.
+ */
+export class NegociadorTelnet {
+  private estado: 'datos' | 'iac' | 'opcion' | 'sb' | 'sb-iac' = 'datos';
+  private verbo = 0;
+  private sb = 0;
+  /** Opciones que el servidor hace (WILL aceptado) y las que hacemos nosotros (DO aceptado). */
+  private readonly remotas = new Set<number>();
+  private readonly locales = new Set<number>();
+  private columnas: number;
+  private filas: number;
+
+  constructor(columnas: number, filas: number) {
+    this.columnas = columnas;
+    this.filas = filas;
+  }
+
+  /** ¿El servidor hace eco? (si no, el que escribe no ve lo que teclea). */
+  get ecoRemoto(): boolean {
+    return this.remotas.has(OPC_ECHO);
+  }
+
+  get nawsActivo(): boolean {
+    return this.locales.has(OPC_NAWS);
+  }
+
+  /** Separa los datos de los comandos y devuelve lo que hay que contestar. */
+  recibir(trozo: Uint8Array): { datos: Buffer; respuesta: Buffer } {
+    const datos: number[] = [];
+    const respuesta: number[] = [];
+    for (const b of trozo) {
+      switch (this.estado) {
+        case 'datos':
+          if (b === IAC) this.estado = 'iac';
+          else datos.push(b);
+          break;
+        case 'iac':
+          if (b === IAC) {
+            datos.push(IAC);
+            this.estado = 'datos';
+          } else if (b === WILL || b === WONT || b === DO || b === DONT) {
+            this.verbo = b;
+            this.estado = 'opcion';
+          } else if (b === SB) {
+            this.sb = 0;
+            this.estado = 'sb';
+          } else this.estado = 'datos'; // NOP, GA, AYT…: se ignoran.
+          break;
+        case 'opcion':
+          respuesta.push(...this.opcion(this.verbo, b));
+          this.estado = 'datos';
+          break;
+        case 'sb':
+          if (b === IAC) this.estado = 'sb-iac';
+          else if (++this.sb > MAX_SB) this.estado = 'datos';
+          break;
+        case 'sb-iac':
+          this.estado = b === SE ? 'datos' : 'sb';
+          break;
+      }
+    }
+    return { datos: Buffer.from(datos), respuesta: Buffer.from(respuesta) };
+  }
+
+  private opcion(verbo: number, op: number): number[] {
+    if (verbo === WILL) {
+      if (op === OPC_ECHO || op === OPC_SGA) {
+        if (this.remotas.has(op)) return [];
+        this.remotas.add(op);
+        return [IAC, DO, op];
+      }
+      return [IAC, DONT, op];
+    }
+    if (verbo === WONT) {
+      if (!this.remotas.has(op)) return [];
+      this.remotas.delete(op);
+      return [IAC, DONT, op];
+    }
+    if (verbo === DO) {
+      if (op === OPC_SGA || op === OPC_NAWS) {
+        const ya = this.locales.has(op);
+        this.locales.add(op);
+        const r = ya ? [] : [IAC, WILL, op];
+        return op === OPC_NAWS ? [...r, ...this.naws()] : r;
+      }
+      return [IAC, WONT, op];
+    }
+    // DONT
+    if (!this.locales.has(op)) return [];
+    this.locales.delete(op);
+    return [IAC, WONT, op];
+  }
+
+  /** Subnegociación NAWS con el tamaño actual (los 0xFF van duplicados). */
+  private naws(): number[] {
+    const b = [
+      (this.columnas >> 8) & 0xff,
+      this.columnas & 0xff,
+      (this.filas >> 8) & 0xff,
+      this.filas & 0xff,
+    ].flatMap((x) => (x === IAC ? [IAC, IAC] : [x]));
+    return [IAC, SB, OPC_NAWS, ...b, IAC, SE];
+  }
+
+  /** Nuevo tamaño: lo que hay que mandar (vacío si el servidor no pidió NAWS). */
+  redimensionar(columnas: number, filas: number): Buffer {
+    this.columnas = columnas;
+    this.filas = filas;
+    return Buffer.from(this.nawsActivo ? this.naws() : []);
+  }
+}
+
+/**
+ * Prepara lo que escribe la persona: los 0xFF van duplicados (IAC IAC) y un Intro suelto (CR)
+ * viaja como CR LF, el fin de línea de Telnet.
+ */
+export function escaparSalida(texto: string): Buffer {
+  const bytes = Buffer.from(texto.replace(/\r(?!\n)/g, '\r\n'), 'utf8');
+  const res: number[] = [];
+  for (const b of bytes) {
+    res.push(b);
+    if (b === IAC) res.push(IAC);
+  }
+  return Buffer.from(res);
+}
+
+export interface ConexionTelnet {
+  escribir(texto: string): void;
+  redimensionar(columnas: number, filas: number): void;
+  cerrar(): void;
+}
+
+export interface OpcionesTelnet {
+  host: string;
+  puerto: number;
+  columnas: number;
+  filas: number;
+  plazoMs: number;
+  alConectar(): void;
+  alDatos(b: Buffer): void;
+  /** Se llama una sola vez: sin error al cerrarse normal, con el error si falló. */
+  alCerrar(error?: Error): void;
+}
+
+export function conectarTelnet(o: OpcionesTelnet): ConexionTelnet {
+  const neg = new NegociadorTelnet(o.columnas, o.filas);
+  let cerrado = false;
+  let conectado = false;
+  const socket: Socket = connect({ host: o.host, port: o.puerto });
+  const plazo = setTimeout(() => {
+    const e = Object.assign(new Error('plazo de conexión'), { code: 'ETIMEDOUT' });
+    terminar(e);
+  }, o.plazoMs);
+
+  const terminar = (error?: Error): void => {
+    if (cerrado) return;
+    cerrado = true;
+    clearTimeout(plazo);
+    socket.destroy();
+    o.alCerrar(error);
+  };
+
+  socket.setNoDelay(true);
+  socket.on('connect', () => {
+    clearTimeout(plazo);
+    conectado = true;
+    o.alConectar();
+  });
+  socket.on('data', (trozo: Buffer) => {
+    const { datos, respuesta } = neg.recibir(trozo);
+    if (respuesta.length) socket.write(respuesta);
+    if (datos.length) o.alDatos(datos);
+  });
+  socket.on('error', (e) => terminar(e));
+  socket.on('close', () => terminar());
+
+  return {
+    escribir(texto) {
+      if (!cerrado && conectado) socket.write(escaparSalida(texto));
+    },
+    redimensionar(columnas, filas) {
+      const b = neg.redimensionar(columnas, filas);
+      if (!cerrado && conectado && b.length) socket.write(b);
+    },
+    cerrar() {
+      if (cerrado) return;
+      socket.end();
+      // Si el otro lado no cierra, se corta a los 2 s.
+      setTimeout(() => terminar(), 2000).unref();
+    },
+  };
+}
