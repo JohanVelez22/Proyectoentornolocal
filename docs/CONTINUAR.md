@@ -1,6 +1,6 @@
 # Cómo continuar WolfCore Dev
 
-Este documento sirve para retomar el proyecto en otro equipo, con otra herramienta o con otra persona. Resume el estado al 2026-12-01, las reglas de trabajo y lo que falta.
+Este documento sirve para retomar el proyecto en otro equipo, con otra herramienta o con otra persona. Resume el estado al 2026-12-02, las reglas de trabajo y lo que falta.
 
 ## 1. Estado actual
 
@@ -10,6 +10,7 @@ Este documento sirve para retomar el proyecto en otro equipo, con otra herramien
   - CI en verde en los 6 trabajos (Windows, Linux y macOS × verificar y empaquetado) en el último commit de cada tanda.
   - Nota de diseño de la interfaz: 7,5/10 (segunda pasada, 2026-11-28), frente a 6,5 en la primera.
 - **Etapas F y G (hasta G5c) y el cierre del 2026-12-01:** también en `feat/etapa-c`. Lo hecho en G3b–G5c, lo que falta probar con el usuario y las decisiones abiertas están en §4.2c.
+- **Ronda del usuario del 2026-12-02:** también en `feat/etapa-c`, con CI en verde en `26caba3b`. Lo hecho y lo que quedó está en §4.2d. Las decisiones tomadas sin el usuario, con su motivo, están en `C:\Proyectos\instaladores\DECISIONES-ronda-2-dic.md`, que no está en el repositorio.
 - **Fusión a `main`:** pendiente. Solo la aprueba el usuario.
 - **Plataforma:** solo Windows. El CI corre en los 3 sistemas para que el código siga siendo portable, pero la app solo arranca en Windows (`crearPlataforma` lanza «Plataforma aún no soportada» en los demás).
 
@@ -507,6 +508,57 @@ Todo está en `feat/etapa-c`, sin fusionar a `main`. Cada tanda siguió el mismo
 6. Push y CI en verde en los 6 trabajos (Windows, Linux y macOS × verificar y empaquetado).
 
 Para capturas en la app real: compilar con `npx electron-vite build` en `apps/desktop`, arrancar Electron con `WOLFCORE_DATOS` en una carpeta temporal y `--wolfcore-humo`, y no correr las pruebas mientras se capturan pantallas.
+
+### 4.2d Hecho en la ronda del usuario (2026-12-02)
+
+- **Compartir:**
+  - FTP en la red local con usuario y contraseña de un solo uso por sesión. Por omisión solo deja descargar; la subida va a una subcarpeta «Recibidos».
+  - Límites de conexiones, bloqueo tras fallos y apagado al cambiar de red.
+- **Tarjetas de rendimiento:** las cuatro tienen el mismo tamaño fijo. CPU muestra velocidad, núcleos y tiempo encendido; Memoria, lo disponible.
+- **Versiones antiguas:**
+  - Entra PHP 7.4.33, con huella SHA-256 oficial.
+  - PHP 5.6 queda fuera porque solo publica SHA-1; MySQL 5.7 y 9, porque solo publican MD5 y GPG.
+  - Propuesta: verificar MySQL con la firma GPG fijando la clave de Oracle.
+- **Podman:** estados de la máquina, «Crear y encender la máquina» (`podman machine init --now`), encender y apagar.
+- **Diagrama de la base:** la tabla elegida se conserva al redibujar, y se abre un panel lateral con columnas, claves primarias y foráneas, índices y relaciones.
+- **IA:**
+  - Voces Kokoro (14) y 17 voces Piper nuevas, con insignia de calidad por color y texto.
+  - 20 modelos sugeridos con sus capacidades, tamaño y RAM.
+  - LM Studio como proveedor local en solo lectura.
+  - Combos a todo el ancho, Reglas más claras y Uso con una guía que sigue al ratón.
+- **Herramientas:**
+  - **Uso del disco:** barras y dona de resumen, con «C:\» al lado de su información.
+  - **Contraseñas:** sin «Auditar una base».
+  - **Nuevas:** «Dígito de verificación del NIT» y «Lista ↔ comas».
+  - **Voz a texto:** un clic para empezar y otro para detener.
+  - **Guía de túneles:** las órdenes completas de cada herramienta, saneadas, y «Volver» desde el Cliente HTTP.
+  - **Laboratorio de Git:** un ejercicio guiado paso a paso.
+  - **WSL:** abre las Características de Windows o instala con PowerShell elevado.
+  - **Personalizar terminal:** 72 Nerd Fonts con su huella, temas de Oh My Posh y el efecto acrílico de Windows Terminal, con Deshacer.
+  - **Retos:** 80 preguntas.
+- **Discos:**
+  - Aviso de temperatura alta, con el umbral del fabricante o 70 °C en SSD y 55 °C en HDD.
+  - Formato del disco (GPT, MBR o RAW) y de cada unidad (NTFS, exFAT…).
+- **Nitidez:**
+  - Se quitó el `backdrop-filter` del efecto de cristal porque hacía perder el suavizado ClearType del texto.
+  - El instalador NSIS declara que sabe dibujarse en pantallas con escala alta (`resources/installer.nsh`: `ManifestDPIAware` y `PerMonitorV2`).
+- **QA final de los 17 módulos y las 38 herramientas:** contraste AA en el tema claro, simetría y alineación, orden de los pasos y aviso de catálogo sin conexión en Instalar.
+- **CI:** el paso `npm test` tiene 20 min de plazo, porque en Windows ya tardaba 11.
+- **Instalador:** `C:\Proyectos\instaladores\WolfCore Dev Setup 0.1.0 (26caba3b).exe`.
+  - SHA-256: `D0E1ABB60518DB65FE87AA25EAA6313F357CD7D5929528E622FBA595DDA26232`.
+  - Se construyó desde una copia limpia de `26caba3b`.
+
+Queda por hacer:
+- **Guía HTTP:** las descripciones de los códigos de estado salen en inglés en los idiomas que no son es, en, pt ni fr.
+- **Retos:** sus preguntas solo existen en español e inglés.
+- **Lobo flotante:** solo hay una fuente de 128 px. Si aparece el logo en alta resolución, sustituir `src/renderer/assets/lobo/`.
+- **Auditoría de contraseñas:** el IPC `auditoriaClaves` sigue en el núcleo sin interfaz. Se puede quitar junto con sus pruebas.
+- **Probar con el usuario:**
+  - voces con audio real;
+  - una máquina y un contenedor de Podman (por ejemplo nginx en 127.0.0.1:8088);
+  - FTP desde otro equipo;
+  - el acrílico en su Windows Terminal;
+  - la instalación de WSL con UAC.
 
 ### 4.3 Etapa E (multiplataforma, al final)
 
