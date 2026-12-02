@@ -322,7 +322,7 @@ function confirmar(): void {
 }
 .lista-externas {
   margin: 0 0 var(--wc-esp-2);
-  padding-left: var(--wc-esp-5);
+  padding-left: var(--wc-esp-4);
   max-height: 160px;
   overflow: auto;
   font-size: var(--wc-texto-xs);
