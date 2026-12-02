@@ -2026,6 +2026,9 @@ export const deExtra: TextosParciales = {
       oficial: 'Offizielle Webseiten',
       aviso:
         'Die Befehle der Anleitung laufen in Ihrem Terminal, nicht in WolfCore Dev: Lesen Sie sie vor dem Einfügen, denn manche laden ein Skript des offiziellen Projekts herunter und führen es aus. Die Schaltflächen von WolfCore Dev (nur Windows) schreiben immer mit Vorschau und Ihrer Bestätigung.',
+      pasoFuente: '1. Schriftart (Nerd Font)',
+      pasoTema: '2. Oh-My-Posh-Design',
+      pasoApariencia: '3. Aussehen von Windows Terminal',
     },
     contrasenas: {
       pestanaGenerar: 'Erzeugen',
@@ -2034,7 +2037,6 @@ export const deExtra: TextosParciales = {
       titulo: 'Nerd Font wählen',
       ayuda:
         'Sie wird aus dem offiziellen Nerd-Fonts-Release geladen, ihr SHA-256-Fingerabdruck wird geprüft und sie wird nur für Ihren Benutzer installiert (ohne Administrator). Wählen Sie sie danach in den Einstellungen Ihres Terminals oder Editors.',
-      peso: 'Der Download umfasst je nach Schrift 16 bis 134 MB.',
       vistaPrevia: 'Vorschau',
       sinVistaPrevia:
         'Die echte Vorschau erscheint nach der Installation; bis dahin wird die Festbreitenschrift des Systems verwendet.',
@@ -2051,6 +2053,12 @@ export const deExtra: TextosParciales = {
         `${nombre} installiert. Wählen Sie sie in den Terminal-Einstellungen.`,
       quitadaOk: (nombre: string) => `${nombre} entfernt.`,
       soloUsuario: 'Systemweit installierte Schriften lassen sich hier nicht entfernen.',
+      buscar: 'Schriftart suchen…',
+      filtro: 'Welche Schriftarten anzeigen',
+      todas: (n) => `Alle (${n})`,
+      soloInstaladas: 'Installiert',
+      sinResultados: 'Keine Schriftart passt zur Suche.',
+      peso: 'Jede Schriftart zeigt ihre Downloadgröße.',
     },
     wsl: {
       comprobando: 'Wird geprüft …',
@@ -2718,9 +2726,9 @@ export const deExtra: TextosParciales = {
         descripcion: 'Windows-Edition und offizielle Anleitung für den Wechsel zu Pro.',
       },
       ohMyPosh: {
-        nombre: 'Terminal-Prompt',
+        nombre: 'Terminal anpassen',
         descripcion:
-          'Anleitung für Windows, Linux und macOS mit Oh My Posh, Oh My Zsh und Oh My Bash.',
+          'Nerd Font, Oh-My-Posh-Design und Aussehen von Windows Terminal; Anleitung für Linux und macOS.',
       },
       chmod: {
         nombre: 'chmod-Berechtigungen',
@@ -3670,6 +3678,24 @@ export const deExtra: TextosParciales = {
       cedula:
         'Die Prüfziffer gibt es nur für die NIT. Auch wenn eine Privatperson ihre Cédula-Nummer als NIT nutzt, gehört die Ziffer zur NIT (sie steht im RUT), nicht zur Cédula.',
       privacidad: 'Nichts von dem, was Sie eingeben, verlässt den Computer oder wird gespeichert.',
+    },
+    aparienciaTerm: {
+      titulo: 'Acryl-Effekt und Deckkraft',
+      ayuda:
+        'Wird in den Standardwerten aller Windows-Terminal-Profile geändert (useAcrylic und opacity). Sie sehen die Änderung vor dem Schreiben, eine datierte Kopie wird angelegt und nur diese zwei Schlüssel werden geändert.',
+      sinTerminal:
+        'Die Einstellungen von Windows Terminal wurden nicht gefunden: Es ist nicht installiert oder wurde nie geöffnet. Installieren Sie es aus dem Microsoft Store, öffnen Sie es einmal und kommen Sie zurück.',
+      acrilico: 'Acryl-Effekt (durchscheinender, unscharfer Hintergrund)',
+      opacidad: (n) => `Deckkraft: ${n} %`,
+      muestraNota:
+        'Ungefähre Vorschau: Das echte Terminal hängt von Windows und Ihrem Desktophintergrund ab.',
+      actual: (acrilico, opacidad) => `Jetzt: Acryl ${acrilico}, Deckkraft ${opacidad} %`,
+      si: 'ja',
+      no: 'nein',
+      sinArchivo: 'Nicht installiert oder nie geöffnet.',
+      noEditable:
+        'Seine settings.json lässt sich nicht sicher bearbeiten: Sie wird nicht geändert.',
+      aplicar: (nombre) => `In ${nombre} anwenden`,
     },
   },
   doctor: {

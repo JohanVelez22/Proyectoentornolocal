@@ -5235,12 +5235,14 @@ export const en: Textos = {
       oficial: 'Official websites',
       aviso:
         'The commands in the guide run in your terminal, not in WolfCore Dev: read them before pasting, because some download and run a script from the official project. WolfCore Dev’s buttons (Windows only) always write with a preview and your confirmation.',
+      pasoFuente: '1. Font (Nerd Font)',
+      pasoTema: '2. Oh My Posh theme',
+      pasoApariencia: '3. Windows Terminal appearance',
     },
     fuentesNerd: {
       titulo: 'Choose a Nerd Font',
       ayuda:
         'It is downloaded from the official Nerd Fonts release, its SHA-256 fingerprint is verified and it is installed only for your user (no administrator). Then pick it in your terminal or editor settings.',
-      peso: 'The download is between 16 and 134 MB depending on the font.',
       vistaPrevia: 'Preview',
       sinVistaPrevia:
         'The real preview appears once it is installed; until then it is shown in the system monospace font.',
@@ -5256,6 +5258,12 @@ export const en: Textos = {
       instaladaOk: (nombre: string) => `${nombre} installed. Pick it in your terminal settings.`,
       quitadaOk: (nombre: string) => `${nombre} removed.`,
       soloUsuario: 'System-wide fonts cannot be removed from here.',
+      buscar: 'Search a font…',
+      filtro: 'Which fonts to show',
+      todas: (n) => `All (${n})`,
+      soloInstaladas: 'Installed',
+      sinResultados: 'No font matches the search.',
+      peso: 'Each font shows its download size.',
     },
     descripcion: 'Everyday utilities. They work offline and without external services.',
     buscar: 'Search tools…',
@@ -5531,9 +5539,9 @@ export const en: Textos = {
         descripcion: 'Windows edition and the official guide to move to Pro.',
       },
       ohMyPosh: {
-        nombre: 'Terminal prompt',
+        nombre: 'Customise terminal',
         descripcion:
-          'Guide for Windows, Linux and macOS with Oh My Posh, Oh My Zsh and Oh My Bash.',
+          'Nerd Font, Oh My Posh theme and Windows Terminal appearance; guide for Linux and macOS.',
       },
       chmod: {
         nombre: 'chmod permissions',
@@ -7278,6 +7286,23 @@ export const en: Textos = {
       cedula:
         'The check digit only exists for the NIT. Even when an individual uses their ID card number as their NIT, the digit belongs to the NIT (it appears on the RUT), not to the ID card.',
       privacidad: 'Nothing you type leaves your computer or is stored.',
+    },
+    aparienciaTerm: {
+      titulo: 'Acrylic effect and opacity',
+      ayuda:
+        'It is changed in the defaults of all Windows Terminal profiles (useAcrylic and opacity). You see the change before it is written, a dated copy is kept and only those two keys are touched.',
+      sinTerminal:
+        'Windows Terminal settings were not found: install it from the Microsoft Store and open it once.',
+      acrilico: 'Acrylic effect (translucent, blurred background)',
+      opacidad: (n) => `Opacity: ${n}%`,
+      muestraNota:
+        'Approximate preview: the real terminal depends on Windows and your desktop background.',
+      actual: (acrilico, opacidad) => `Now: acrylic ${acrilico}, opacity ${opacidad}%`,
+      si: 'yes',
+      no: 'no',
+      sinArchivo: 'Not installed or never opened.',
+      noEditable: 'Its settings.json cannot be edited safely: it is not changed.',
+      aplicar: (nombre) => `Apply to ${nombre}`,
     },
   },
   doctor: {

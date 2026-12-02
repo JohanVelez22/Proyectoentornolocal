@@ -115,9 +115,9 @@ La misma insignia de color se usa en los modelos de IA (ligero, equilibrado, pes
 
 Transcribe un archivo de audio o una grabación del micrófono con un motor local (el audio no sale del equipo). Para grabar, pulse **Pulsar para grabar**: el botón se vuelve rojo, aparece **● GRABANDO** y un temporizador; pulse **Detener** (o la tecla **Esc**) para terminar. Una grabación dura como mucho 15 minutos; al llegar al tope se detiene sola. Luego pulse **Transcribir**.
 
-### Prompt de terminal (Sistema)
+### Personalizar terminal (Sistema)
 
-**Herramientas → Sistema → Prompt de terminal** es una guía con selector de sistema (**Windows**, **macOS** o **Linux**) para dejar el prompt de su terminal con colores, iconos y datos de Git:
+**Herramientas → Sistema → Personalizar terminal** (antes «Prompt de terminal») es una guía con selector de sistema (**Windows**, **macOS** o **Linux**) para dejar el prompt de su terminal con colores, iconos y datos de Git:
 
 - **Windows:** Oh My Posh, con el panel guiado de abajo (instala y escribe el perfil de PowerShell) y, plegados, los pasos con comandos para hacerlo a mano.
 - **macOS:** Oh My Zsh. **Linux:** Oh My Zsh u Oh My Bash (elija su shell; si no sabe cuál usa, ejecute `echo $SHELL`). Si usa WSL, elija Linux y siga los pasos dentro de su distribución.
@@ -131,7 +131,10 @@ Instala el prompt de Oh My Posh y lo conecta a su perfil de PowerShell.
 - **Qué descarga:** solo el programa del release oficial, con su huella SHA-256 comprobada. Si la huella no coincide, no se instala.
 - **Qué escribe:** un único bloque entre las marcas de WolfCore Dev en el perfil de PowerShell 7 o de Windows PowerShell, con vista previa, copia con fecha y escritura atómica. «Quitar el bloque» lo elimina. Lo demás del perfil no se toca.
 - **Qué debe saber:** una vez escrito, **cada terminal de PowerShell que abra ejecutará `oh-my-posh.exe`** al arrancar. WolfCore Dev nunca ejecuta su perfil, pero su PowerShell sí lo hará. Por eso, justo antes de escribir se vuelve a comprobar el programa; si cambió desde que se instaló, la pantalla muestra un aviso en rojo y no se escribe nada.
-- **Fuente:** los iconos necesitan una Nerd Font. La pantalla solo detecta si hay una y explica cómo instalarla por usuario; no instala fuentes.
+- **Orden de los pasos:** **1. Fuente (Nerd Font)**, **2. Tema de Oh My Posh** y **3. Apariencia de Windows Terminal**, de arriba abajo.
+- **1. Fuente:** los iconos necesitan una Nerd Font. La lista trae **todas** las fuentes del release oficial de Nerd Fonts (72), cada una con su peso de descarga, su nombre escrito en esa fuente cuando ya está instalada y una muestra; busque por nombre con **Buscar una fuente…** o vea solo las **Instaladas**. Cada zip se comprueba con el SHA-256 que publica GitHub para ese archivo (fijado en la aplicación) y se instala solo para su usuario, sin administrador. Después puede ponerla en Windows Terminal o VS Code con vista previa y **Deshacer**.
+- **2. Tema:** todos los temas oficiales de Oh My Posh (el `themes.zip` del mismo release, con su huella), con búsqueda y vista previa simulada.
+- **3. Apariencia:** **Efecto acrílico** (fondo translúcido y desenfocado) y **Opacidad** de Windows Terminal, con una muestra aproximada. Se escriben en los valores por defecto de todos los perfiles (`profiles.defaults.useAcrylic` y `profiles.defaults.opacity`) de Windows Terminal o de su versión Preview: primero ve el cambio, se guarda una copia con fecha, la escritura es atómica y solo se tocan esas dos claves; **Deshacer** las devuelve a como estaban. Si Windows Terminal no está instalado o nunca se abrió, lo explica y no crea nada.
 
 ### Mi red y equipos de la red (Red)
 

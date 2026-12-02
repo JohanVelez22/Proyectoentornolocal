@@ -1900,6 +1900,9 @@ export const trExtra: TextosParciales = {
       oficial: 'Resmî siteler',
       aviso:
         'Kılavuzdaki komutlar WolfCore Dev’de değil, sizin terminalinizde çalışır: yapıştırmadan önce okuyun, çünkü bazıları resmî projenin bir betiğini indirip çalıştırır. WolfCore Dev düğmeleri (yalnızca Windows) her zaman önizleme ve onayınızla yazar.',
+      pasoFuente: '1. Yazı tipi (Nerd Font)',
+      pasoTema: '2. Oh My Posh teması',
+      pasoApariencia: '3. Windows Terminal görünümü',
     },
     contrasenas: {
       pestanaGenerar: 'Oluştur',
@@ -1908,7 +1911,6 @@ export const trExtra: TextosParciales = {
       titulo: 'Nerd Font seç',
       ayuda:
         'Resmî Nerd Fonts sürümünden indirilir, SHA-256 parmak izi doğrulanır ve yalnızca kullanıcınız için kurulur (yönetici gerekmez). Sonra terminal veya düzenleyici ayarlarından seçin.',
-      peso: 'İndirme, yazı tipine göre 16 ile 134 MB arasındadır.',
       vistaPrevia: 'Önizleme',
       sinVistaPrevia:
         'Gerçek önizleme kurulumdan sonra görünür; o zamana kadar sistemin sabit genişlikli yazı tipiyle gösterilir.',
@@ -1924,6 +1926,12 @@ export const trExtra: TextosParciales = {
       instaladaOk: (nombre: string) => `${nombre} kuruldu. Terminal ayarlarınızdan seçin.`,
       quitadaOk: (nombre: string) => `${nombre} kaldırıldı.`,
       soloUsuario: 'Sistemde yüklü yazı tipleri buradan kaldırılamaz.',
+      buscar: 'Yazı tipi ara…',
+      filtro: 'Hangi yazı tipleri gösterilsin',
+      todas: (n) => `Tümü (${n})`,
+      soloInstaladas: 'Yüklü',
+      sinResultados: 'Aramayla eşleşen yazı tipi yok.',
+      peso: 'Her yazı tipi indirme boyutunu gösterir.',
     },
     wsl: {
       comprobando: 'Denetleniyor…',
@@ -2574,8 +2582,9 @@ export const trExtra: TextosParciales = {
         descripcion: "Windows sürümü ve Pro'ya geçiş için resmi kılavuz.",
       },
       ohMyPosh: {
-        nombre: 'Terminal istemi',
-        descripcion: 'Oh My Posh, Oh My Zsh ve Oh My Bash ile Windows, Linux ve macOS kılavuzu.',
+        nombre: 'Terminali özelleştir',
+        descripcion:
+          'Nerd Font yazı tipi, Oh My Posh teması ve Windows Terminal görünümü; Linux ve macOS rehberi.',
       },
       chmod: {
         nombre: 'chmod izinleri',
@@ -3487,6 +3496,23 @@ export const trExtra: TextosParciales = {
       cedula:
         'Kontrol hanesi yalnızca NIT için vardır. Bir kişi cédula numarasını NIT olarak kullansa bile bu hane NIT’e aittir (RUT’ta görünür), cédula’ya değil.',
       privacidad: 'Yazdığınız hiçbir şey bilgisayardan çıkmaz ve kaydedilmez.',
+    },
+    aparienciaTerm: {
+      titulo: 'Akrilik efekt ve opaklık',
+      ayuda:
+        'Tüm Windows Terminal profillerinin varsayılanlarında (useAcrylic ve opacity) değiştirilir. Yazmadan önce değişikliği görürsünüz, tarihli bir kopya saklanır ve yalnızca bu iki anahtar değişir.',
+      sinTerminal:
+        'Windows Terminal ayarları bulunamadı: yüklü değil ya da hiç açılmadı. Microsoft Store’dan yükleyin, bir kez açın ve buraya dönün.',
+      acrilico: 'Akrilik efekt (yarı saydam, bulanık arka plan)',
+      opacidad: (n) => `Opaklık: %${n}`,
+      muestraNota:
+        'Yaklaşık önizleme: gerçek terminal Windows’a ve masaüstü arka planınıza bağlıdır.',
+      actual: (acrilico, opacidad) => `Şu an: akrilik ${acrilico}, opaklık %${opacidad}`,
+      si: 'açık',
+      no: 'kapalı',
+      sinArchivo: 'Yüklü değil ya da hiç açılmadı.',
+      noEditable: 'settings.json dosyası güvenle düzenlenemiyor: değiştirilmez.',
+      aplicar: (nombre) => `${nombre} için uygula`,
     },
   },
   doctor: {

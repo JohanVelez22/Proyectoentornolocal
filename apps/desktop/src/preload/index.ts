@@ -738,6 +738,22 @@ const api: ApiEntorno = {
       invocar('herramientas.fuenteTerminalesVista', id, familia),
     fuenteTerminalesAplicar: (id, familia, huellaBase, huella, confirmado) =>
       invocar('herramientas.fuenteTerminalesAplicar', id, familia, huellaBase, huella, confirmado),
+    aparienciaTerminalEstado: () => invocar('herramientas.aparienciaTerminalEstado'),
+    aparienciaTerminalVista: (id, opciones) =>
+      invocar('herramientas.aparienciaTerminalVista', id, opciones),
+    aparienciaTerminalAplicar: (id, opciones, huellaBase, huella, confirmado) =>
+      invocar(
+        'herramientas.aparienciaTerminalAplicar',
+        id,
+        opciones,
+        huellaBase,
+        huella,
+        confirmado,
+      ),
+    aparienciaTerminalDeshacerVista: (id) =>
+      invocar('herramientas.aparienciaTerminalDeshacerVista', id),
+    aparienciaTerminalDeshacer: (id, huellaBase, huella, confirmado) =>
+      invocar('herramientas.aparienciaTerminalDeshacer', id, huellaBase, huella, confirmado),
     fuenteTerminalesDeshacerVista: (id) =>
       invocar('herramientas.fuenteTerminalesDeshacerVista', id),
     fuenteTerminalesDeshacer: (id, huellaBase, huella, confirmado) =>

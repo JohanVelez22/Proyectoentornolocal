@@ -281,6 +281,7 @@ export * from './herramientas/mejoraIa';
 export * from './herramientas/ohMyPosh';
 export * from './herramientas/temasOhMyPosh';
 export * from './herramientas/fuenteTerminales';
+export * from './herramientas/aparienciaTerminal';
 export * from './herramientas/promptWsl';
 export type { ProgramaShell } from './herramientas/bloqueShell';
 export type { LineaDiff, VistaAjena } from './herramientas/archivoAjeno';

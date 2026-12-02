@@ -1,0 +1,366 @@
+{
+  "tag": "v3.5.1",
+  "fuente": "https://api.github.com/repos/ryanoasis/nerd-fonts/releases/tags/v3.5.1",
+  "assets": [
+    {
+      "name": "0xProto.zip",
+      "size": 12361708,
+      "digest": "sha256:8951412356611266734e2e9904173d437b804af1ffce4fe1804feef4fe9c8c3b"
+    },
+    {
+      "name": "3270.zip",
+      "size": 13986937,
+      "digest": "sha256:6edb49851fbcc34326188529f36735913df40ab79784e00ab89db3aaa2e6ecbd"
+    },
+    {
+      "name": "AdwaitaMono.zip",
+      "size": 23305172,
+      "digest": "sha256:d8976269e3906654232ab17378bfd0262f7462ba578b56098fe47a32b8f763ce"
+    },
+    {
+      "name": "Agave.zip",
+      "size": 8901781,
+      "digest": "sha256:f53c8052bd117aded74055fedf41351f1cb61f0b26bccb8b901a170385170837"
+    },
+    {
+      "name": "AnnotationMono.zip",
+      "size": 62992429,
+      "digest": "sha256:cde432bc5c30723f2431ac655964ad8e4c09877a5fcd176c4ddc38ed71c79ffd"
+    },
+    {
+      "name": "AnonymousPro.zip",
+      "size": 17601286,
+      "digest": "sha256:cccf1dec8c50995b1c38db1975708d8f0cb5f738b8d31d5965decdff97527716"
+    },
+    {
+      "name": "Arimo.zip",
+      "size": 13179452,
+      "digest": "sha256:333d56a85fc66f691952417fefb06e04cf07558ed968b517fb91902656979e37"
+    },
+    {
+      "name": "AtkinsonHyperlegibleMono.zip",
+      "size": 35478410,
+      "digest": "sha256:e68f8183f4fc475c55d85a3be3260b24c6ffa423e4c4c0b4fa3ed2ff1f9bd69b"
+    },
+    {
+      "name": "AurulentSansMono.zip",
+      "size": 4400974,
+      "digest": "sha256:b3ead5de214175e67827280455bd4d354e2731a022ea60fb933baf063ff79694"
+    },
+    {
+      "name": "BigBlueTerminal.zip",
+      "size": 8052618,
+      "digest": "sha256:2120240b167228c8a032236ca87eba62ee33e39e1715559027387cb0d53fea19"
+    },
+    {
+      "name": "BitstreamVeraSansMono.zip",
+      "size": 17246159,
+      "digest": "sha256:ac8881393a262f53da48d9abe3c3a5aa86dffe581a556f94a09107532fdd62e1"
+    },
+    {
+      "name": "CascadiaCode.zip",
+      "size": 56585471,
+      "digest": "sha256:1298bf92698afa06185cf1d05e6ae05f2d8a1e8c3cb45ddf4c3035168ab342a1"
+    },
+    {
+      "name": "CascadiaMono.zip",
+      "size": 56240080,
+      "digest": "sha256:de0cf0969685720f958788400cce5a065d6bb49ff1f865c964341a604b01cbd8"
+    },
+    {
+      "name": "CodeNewRoman.zip",
+      "size": 26055338,
+      "digest": "sha256:878cb2e310cbc3b9b58d748e69280f141488c27806e86321657af2795d7207b4"
+    },
+    {
+      "name": "ComicShannsMono.zip",
+      "size": 9168183,
+      "digest": "sha256:3e746fc4393e1e6a72c2a311af6cc95ce66c3a39eb37216907ba28d7bf699bd2"
+    },
+    {
+      "name": "CommitMono.zip",
+      "size": 18004299,
+      "digest": "sha256:9f26650f142d69b33522b9b2c67e3f8ca21eafbde5e143d842dedbf2bb829bf5"
+    },
+    {
+      "name": "Cousine.zip",
+      "size": 18821101,
+      "digest": "sha256:860dbb1494a83b0ec2331b9683bfe65c4cc4f9916e74c98935c0247d734e82cd"
+    },
+    {
+      "name": "D2Coding.zip",
+      "size": 20845325,
+      "digest": "sha256:8d1597b1537afdc8f2f7c75036a8224bc837e6c248062b80013a13258258541d"
+    },
+    {
+      "name": "DaddyTimeMono.zip",
+      "size": 4196489,
+      "digest": "sha256:27916cd7a0c8452b131eefccdc78c1bebfc942f4628ed777e378bd46f77367b4"
+    },
+    {
+      "name": "DejaVuSansMono.zip",
+      "size": 18963912,
+      "digest": "sha256:45d26b54728e01a665de4a1899ec146c79ea0752f6a0b09e1335e49187d04652"
+    },
+    {
+      "name": "DepartureMono.zip",
+      "size": 4059166,
+      "digest": "sha256:a49e33d74093541c26f48cfb94f3db7bcf9f4d6c975cb0de34dd3a25bb4e4993"
+    },
+    {
+      "name": "DroidSansMono.zip",
+      "size": 4928857,
+      "digest": "sha256:e11ef953e84bfb85f9628383f4512675b0604c95d346b10c4d6f481dd47649cf"
+    },
+    {
+      "name": "EnvyCodeR.zip",
+      "size": 12920137,
+      "digest": "sha256:b0ba67c06d821871d557935c1f845d2572708dd0768aa1a05641a53c89f73b47"
+    },
+    {
+      "name": "FantasqueSansMono.zip",
+      "size": 17890697,
+      "digest": "sha256:083c543efbfbb1be47897c02c2285ad7f7b75bd74765fad38d8a04f9db45c6f4"
+    },
+    {
+      "name": "FiraCode.zip",
+      "size": 28602426,
+      "digest": "sha256:239395baf60c89b2eaf4862b6b09db0ef95605cd3e8eef51c00345822a81a665"
+    },
+    {
+      "name": "FiraMono.zip",
+      "size": 13703948,
+      "digest": "sha256:292f2f9160d76a6603a920d3813caa89233a9910d7eadf2832639ad1ddbf98b4"
+    },
+    {
+      "name": "GeistMono.zip",
+      "size": 81686855,
+      "digest": "sha256:4799a6c340f3993cea7f59c256c723afb3e70233471ea9042d92f153b87ef83e"
+    },
+    {
+      "name": "Go-Mono.zip",
+      "size": 17837542,
+      "digest": "sha256:7b507440809cec7221aa455cf03a289cd8754c34f994ca1cf7a595e4d8cdc42a"
+    },
+    {
+      "name": "Gohu.zip",
+      "size": 17171138,
+      "digest": "sha256:c7e22cdcb769f854b33add309c05eed136f724432d601ed85194028a148e11c1"
+    },
+    {
+      "name": "GoogleSansCode.zip",
+      "size": 52551209,
+      "digest": "sha256:b09b9a0410fe95d3720c48aa51bb34304af19a0a06cacefab042d2cc709e1a76"
+    },
+    {
+      "name": "Hack.zip",
+      "size": 18694868,
+      "digest": "sha256:fa24da7de7cefe7766614d27762570b20453c852fc1d5b657111666df9a5e449"
+    },
+    {
+      "name": "Hasklig.zip",
+      "size": 64264227,
+      "digest": "sha256:91189c708f2404f5f08c89daa4286e3c9bac12065880c4cd311573a70e11b2e4"
+    },
+    {
+      "name": "HeavyData.zip",
+      "size": 2756692,
+      "digest": "sha256:d8a15e63ebc3aa433fe4d11dfae10e06bd53060e2d9dec0f25043c0ee4507907"
+    },
+    {
+      "name": "Hermit.zip",
+      "size": 26518135,
+      "digest": "sha256:fd78d27e2a4f1b92182ae56d2a6833028bc1314f629d773790516c7489602f3e"
+    },
+    {
+      "name": "iA-Writer.zip",
+      "size": 37334792,
+      "digest": "sha256:f2b0e17f138b8d827c0dcd0fc58988bfc6f60bab8217fee5679c4840eed5cb2a"
+    },
+    {
+      "name": "IBMPlexMono.zip",
+      "size": 64854247,
+      "digest": "sha256:0d79b601877b33804cb633f466dea9527b5cd1df812f74d95e2d7417a0b1adf4"
+    },
+    {
+      "name": "Inconsolata.zip",
+      "size": 8032515,
+      "digest": "sha256:de7bf85382dad8c239696b7ccddd3e69c5a79b77c6d18c6abe9d6676d28a8764"
+    },
+    {
+      "name": "InconsolataGo.zip",
+      "size": 8305501,
+      "digest": "sha256:b98fc44aeb641b5d6272933d49144d9c6ddc9d37ef74273e5536851cff4112b2"
+    },
+    {
+      "name": "InconsolataLGC.zip",
+      "size": 16903838,
+      "digest": "sha256:5280db97e435288d4665f9a6ea556e1b684794caed248ba613e306734c95c998"
+    },
+    {
+      "name": "IntelOneMono.zip",
+      "size": 32279622,
+      "digest": "sha256:72258950f9338c41eb640db9d6f4117026b95c47afdf87a96baaf106b7904b41"
+    },
+    {
+      "name": "Iosevka.zip",
+      "size": 402877097,
+      "digest": "sha256:0512c8561fdcfed03c5cae130d1c01f279cfad19467337f9eab98a2b730ecc50"
+    },
+    {
+      "name": "IosevkaTerm.zip",
+      "size": 402313686,
+      "digest": "sha256:b0dfd98968b7c7743080431257bfd082c5ef7dd4d1c674d3ce16bc5520c10cdc"
+    },
+    {
+      "name": "IosevkaTermSlab.zip",
+      "size": 226260948,
+      "digest": "sha256:79e3e99e5f18e5e99ead7b305c9ac2cc40df1c3ae68495d518d6ca56b2732b03"
+    },
+    {
+      "name": "JetBrainsMono.zip",
+      "size": 133975870,
+      "digest": "sha256:fab782a66f7d3019da64f6572db9fc5d3a4bcb19f9fa13e2d8a62e3693d6396e"
+    },
+    {
+      "name": "Lekton.zip",
+      "size": 11859142,
+      "digest": "sha256:a128829f826f8692997943c1a19ab2db4a7d2aafcd3d05775990fcf2a89c70ac"
+    },
+    {
+      "name": "LiberationMono.zip",
+      "size": 44154573,
+      "digest": "sha256:ac948e1d68061cbf249ee20a42d5ee0140ca191935ac4b01cc1aa786752a76ee"
+    },
+    {
+      "name": "Lilex.zip",
+      "size": 41452475,
+      "digest": "sha256:07645c3a839fa8f74e8555c6c1c45187bf27d49fb27410992715f124311609e4"
+    },
+    {
+      "name": "MartianMono.zip",
+      "size": 24323140,
+      "digest": "sha256:bf873eaa04794d003961bfc0a1629d93207a5cb7abb5d7486e28ed6f316c5afe"
+    },
+    {
+      "name": "Meslo.zip",
+      "size": 116387026,
+      "digest": "sha256:fb104893ecd8f57e8afacbc0a7086b42657120448d056d6093c728a9afb8e237"
+    },
+    {
+      "name": "Monaspace.zip",
+      "size": 273954679,
+      "digest": "sha256:e6bd761230ce8ea44c9b5f7fbf12b0bf18754425b11a09c77ee873c151eb0d9a"
+    },
+    {
+      "name": "Monofur.zip",
+      "size": 13750231,
+      "digest": "sha256:96bbaef53e69dcd3286d3226336531322f2ae07095a4f866b515fb2620d7d282"
+    },
+    {
+      "name": "Monoid.zip",
+      "size": 16798088,
+      "digest": "sha256:32fc636878631c51bd8bf277a56b691466f43164f006409886d45e7ff425dc20"
+    },
+    {
+      "name": "Mononoki.zip",
+      "size": 16045527,
+      "digest": "sha256:6f091b7380eb6e22999d36d758a4c9495d16ae694284f8f718182b7b15ce1874"
+    },
+    {
+      "name": "MPlus.zip",
+      "size": 188487271,
+      "digest": "sha256:c0efad350173d02c439c8c384dbb18206dcfca4049c260a1e13879feb6ea4981"
+    },
+    {
+      "name": "NerdFontsSymbolsOnly.zip",
+      "size": 3055824,
+      "digest": "sha256:fdca3682534f6f65e1ccb2345b0362ccf67d9b8eca7c8025330946e93e2473bc"
+    },
+    {
+      "name": "Noto.zip",
+      "size": 620005730,
+      "digest": "sha256:3258ff3163691cf089cf4c0e4140ec7d564eeb918a7e67786145e94ed124e1e8"
+    },
+    {
+      "name": "OpenDyslexic.zip",
+      "size": 28061817,
+      "digest": "sha256:3b03b18b5c2436490d4f4df0d51f74cb0416ee74ddb189e3b698fd8b70807697"
+    },
+    {
+      "name": "Overpass.zip",
+      "size": 65103540,
+      "digest": "sha256:dd9abcbe80c68f51b6374bbbdb711be3b8f6eb7e2bfb9667c7ec7e5dbdcc8452"
+    },
+    {
+      "name": "ProFont.zip",
+      "size": 7960526,
+      "digest": "sha256:f32ffa773c067ae88e8d6c09b2a6fca52a3d343d160d4dd1070ff05fddc2aedb"
+    },
+    {
+      "name": "ProggyClean.zip",
+      "size": 13242123,
+      "digest": "sha256:156ba5da70c88ddab0151695f0d656f017a74d6663e7f54fda00c421618e2eb2"
+    },
+    {
+      "name": "Recursive.zip",
+      "size": 70043001,
+      "digest": "sha256:173f7231483b031adbebc540cf1a9aafa255a303d5cdef454ba75287c077245f"
+    },
+    {
+      "name": "RobotoMono.zip",
+      "size": 52709705,
+      "digest": "sha256:b5db570b0b2bf5a3a62911aeefd2c8df91a12dcb66261169e7353f984002d5b7"
+    },
+    {
+      "name": "ShareTechMono.zip",
+      "size": 3920793,
+      "digest": "sha256:463b55fc7a2a8c7d14ba18b269a9a1b5e160ff2135ebf519baf8f5d571e986da"
+    },
+    {
+      "name": "SourceCodePro.zip",
+      "size": 57672638,
+      "digest": "sha256:e0000bc77cd77279840d8613e98727548f81f291a571be0be8699c8e3be36fd3"
+    },
+    {
+      "name": "SpaceMono.zip",
+      "size": 16091707,
+      "digest": "sha256:975ad5965fadf3c82c34e93d7d9ae139534d1f6ec38b388e7b36e6e6414901e3"
+    },
+    {
+      "name": "Terminus.zip",
+      "size": 16894405,
+      "digest": "sha256:aa0df95c74be3732d5f75d01e973be3975ced6138e6e2144ce343973dd439cbb"
+    },
+    {
+      "name": "Tinos.zip",
+      "size": 12747677,
+      "digest": "sha256:9e418ce58a110a2915549981a5a4b86b830e12d44d597b2fe3cab9c93c2402de"
+    },
+    {
+      "name": "Ubuntu.zip",
+      "size": 25435869,
+      "digest": "sha256:57ee0d7b5e41853e8dabecf7b99129b250cea0b2e324dbcf4b4e088848ab221e"
+    },
+    {
+      "name": "UbuntuMono.zip",
+      "size": 16622660,
+      "digest": "sha256:e5eee9529ee538cf30cab268abc4e877e0a57142d10fbf170f715c4636a336d1"
+    },
+    {
+      "name": "UbuntuSans.zip",
+      "size": 55976725,
+      "digest": "sha256:2e7dc2d1e116d1f4fd9d2fc65071f5c6c5c95af0c1484379b06581161466ae0b"
+    },
+    {
+      "name": "VictorMono.zip",
+      "size": 90000697,
+      "digest": "sha256:81cf501f80581bc2e73f70264441cf96980736a4bbb07c090996af6ab8f19013"
+    },
+    {
+      "name": "ZedMono.zip",
+      "size": 279013859,
+      "digest": "sha256:f7b7dacca1d3b4d0548ce5fe0f97ff926b96f5af9944224cea8e6f0e36bfcf96"
+    }
+  ]
+}

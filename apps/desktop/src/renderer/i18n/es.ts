@@ -5275,12 +5275,14 @@ export const es = {
       oficial: 'Páginas oficiales',
       aviso:
         'Los comandos de la guía se ejecutan en su terminal, no en WolfCore Dev: léalos antes de pegarlos, porque algunos descargan y ejecutan un script del proyecto oficial. Los botones de WolfCore Dev (solo en Windows) escriben siempre con vista previa y su confirmación.',
+      pasoFuente: '1. Fuente (Nerd Font)',
+      pasoTema: '2. Tema de Oh My Posh',
+      pasoApariencia: '3. Apariencia de Windows Terminal',
     },
     fuentesNerd: {
       titulo: 'Elegir una Nerd Font',
       ayuda:
         'Se descarga del release oficial de Nerd Fonts, se verifica su huella SHA-256 y se instala solo para su usuario (sin administrador). Después, elíjala en la configuración de su terminal o de su editor.',
-      peso: 'La descarga pesa entre 16 y 134 MB según la fuente.',
       vistaPrevia: 'Vista previa',
       sinVistaPrevia:
         'La vista previa real aparece al instalarla; mientras tanto se muestra con la fuente monoespaciada del sistema.',
@@ -5297,6 +5299,12 @@ export const es = {
         `${nombre} instalada. Elíjala en la configuración de su terminal.`,
       quitadaOk: (nombre: string) => `${nombre} quitada.`,
       soloUsuario: 'Las instaladas en el sistema no se pueden quitar desde aquí.',
+      buscar: 'Buscar una fuente…',
+      filtro: 'Qué fuentes mostrar',
+      todas: (n: number) => `Todas (${n})`,
+      soloInstaladas: 'Instaladas',
+      sinResultados: 'Ninguna fuente coincide con la búsqueda.',
+      peso: 'Cada fuente indica cuánto pesa su descarga.',
     },
     descripcion: 'Utilidades para el día a día. Funcionan sin conexión y sin servicios externos.',
     buscar: 'Buscar herramienta…',
@@ -5578,8 +5586,9 @@ export const es = {
         descripcion: 'Edición de Windows y guía oficial para pasar a Pro.',
       },
       ohMyPosh: {
-        nombre: 'Prompt de terminal',
-        descripcion: 'Guía para Windows, Linux y macOS con Oh My Posh, Oh My Zsh y Oh My Bash.',
+        nombre: 'Personalizar terminal',
+        descripcion:
+          'Fuente Nerd Font, tema de Oh My Posh y apariencia de Windows Terminal; guía para Linux y macOS.',
       },
       chmod: {
         nombre: 'Permisos chmod',
@@ -7329,6 +7338,24 @@ export const es = {
       cedula:
         'El DV solo existe para el NIT. Aunque una persona natural use su número de cédula como NIT, el dígito es del NIT (se ve en el RUT), no de la cédula.',
       privacidad: 'Nada de lo que escribe sale del equipo ni se guarda.',
+    },
+    aparienciaTerm: {
+      titulo: 'Efecto acrílico y opacidad',
+      ayuda:
+        'Se cambia en los valores por defecto de todos los perfiles de Windows Terminal (useAcrylic y opacity). Verá el cambio antes de escribir, se guarda una copia con fecha y solo se tocan esas dos claves.',
+      sinTerminal:
+        'No se encontró la configuración de Windows Terminal: instálelo desde Microsoft Store y ábralo una vez.',
+      acrilico: 'Efecto acrílico (fondo translúcido y desenfocado)',
+      opacidad: (n: number) => `Opacidad: ${n} %`,
+      muestraNota:
+        'Muestra aproximada: la terminal real depende de Windows y de su fondo de escritorio.',
+      actual: (acrilico: string, opacidad: string) =>
+        `Ahora: acrílico ${acrilico}, opacidad ${opacidad} %`,
+      si: 'sí',
+      no: 'no',
+      sinArchivo: 'No está instalado o nunca se abrió.',
+      noEditable: 'Su settings.json no se puede editar con seguridad: no se modifica.',
+      aplicar: (nombre: string) => `Aplicar en ${nombre}`,
     },
   },
   doctor: {

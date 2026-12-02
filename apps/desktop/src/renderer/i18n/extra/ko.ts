@@ -1873,6 +1873,9 @@ export const koExtra: TextosParciales = {
       oficial: '공식 웹사이트',
       aviso:
         '안내의 명령은 WolfCore Dev가 아니라 사용자의 터미널에서 실행됩니다. 공식 프로젝트의 스크립트를 내려받아 실행하는 명령도 있으니 붙여 넣기 전에 읽어 보세요. WolfCore Dev의 버튼(Windows 전용)은 항상 미리보기와 사용자의 확인을 거쳐 기록합니다.',
+      pasoFuente: '1. 글꼴(Nerd Font)',
+      pasoTema: '2. Oh My Posh 테마',
+      pasoApariencia: '3. Windows Terminal 모양',
     },
     contrasenas: {
       pestanaGenerar: '생성',
@@ -1881,7 +1884,6 @@ export const koExtra: TextosParciales = {
       titulo: 'Nerd Font 선택',
       ayuda:
         'Nerd Fonts 공식 릴리스에서 내려받아 SHA-256 지문을 확인한 뒤 사용자에게만 설치합니다(관리자 권한 불필요). 이후 터미널이나 편집기 설정에서 선택하세요.',
-      peso: '다운로드 크기는 글꼴에 따라 16~134MB입니다.',
       vistaPrevia: '미리보기',
       sinVistaPrevia:
         '실제 미리보기는 설치 후에 나타납니다. 그 전에는 시스템 고정폭 글꼴로 표시됩니다.',
@@ -1897,6 +1899,12 @@ export const koExtra: TextosParciales = {
       instaladaOk: (nombre: string) => `${nombre}을(를) 설치했습니다. 터미널 설정에서 선택하세요.`,
       quitadaOk: (nombre: string) => `${nombre}을(를) 제거했습니다.`,
       soloUsuario: '시스템에 설치된 글꼴은 여기서 제거할 수 없습니다.',
+      buscar: '글꼴 검색…',
+      filtro: '표시할 글꼴',
+      todas: (n) => `전체(${n})`,
+      soloInstaladas: '설치됨',
+      sinResultados: '검색과 일치하는 글꼴이 없습니다.',
+      peso: '각 글꼴에 다운로드 크기가 표시됩니다.',
     },
     wsl: {
       comprobando: '확인하는 중…',
@@ -2538,8 +2546,9 @@ export const koExtra: TextosParciales = {
         descripcion: 'Windows 에디션과 Pro로 전환하는 공식 안내.',
       },
       ohMyPosh: {
-        nombre: '터미널 프롬프트',
-        descripcion: 'Oh My Posh, Oh My Zsh, Oh My Bash를 사용하는 Windows·Linux·macOS 안내.',
+        nombre: '터미널 꾸미기',
+        descripcion:
+          'Nerd Font 글꼴, Oh My Posh 테마, Windows Terminal 모양. Linux와 macOS 안내 포함.',
       },
       chmod: {
         nombre: 'chmod 권한',
@@ -3436,6 +3445,23 @@ export const koExtra: TextosParciales = {
       cedula:
         '검증 숫자는 NIT에만 있습니다. 개인이 세둘라 번호를 NIT로 쓰더라도 이 숫자는 NIT의 것(RUT에 표시)이지 세둘라의 것이 아닙니다.',
       privacidad: '입력한 내용은 컴퓨터 밖으로 나가지 않으며 저장되지 않습니다.',
+    },
+    aparienciaTerm: {
+      titulo: '아크릴 효과와 불투명도',
+      ayuda:
+        'Windows Terminal의 모든 프로필 기본값(useAcrylic, opacity)을 바꿉니다. 쓰기 전에 변경 내용을 보고, 날짜가 붙은 사본을 남기며, 이 두 키만 바꿉니다.',
+      sinTerminal:
+        'Windows Terminal 설정을 찾지 못했습니다. 설치되어 있지 않거나 한 번도 열지 않았습니다. Microsoft Store에서 설치하고 한 번 연 뒤 다시 오세요.',
+      acrilico: '아크릴 효과(반투명하고 흐린 배경)',
+      opacidad: (n) => `불투명도: ${n}%`,
+      muestraNota:
+        '대략적인 미리 보기입니다. 실제 터미널은 Windows와 바탕 화면 배경에 따라 다릅니다.',
+      actual: (acrilico, opacidad) => `현재: 아크릴 ${acrilico}, 불투명도 ${opacidad}%`,
+      si: '켜짐',
+      no: '꺼짐',
+      sinArchivo: '설치되지 않았거나 한 번도 열지 않았습니다.',
+      noEditable: 'settings.json을 안전하게 편집할 수 없어 바꾸지 않습니다.',
+      aplicar: (nombre) => `${nombre}에 적용`,
     },
   },
   doctor: {

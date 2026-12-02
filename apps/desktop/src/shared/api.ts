@@ -112,6 +112,11 @@ import type {
   ListaTemas,
   EstadoDestinoFuente,
   IdDestinoFuente,
+  EstadoDestinoApariencia,
+  IdDestinoApariencia,
+  OpcionesApariencia,
+  VistaApariencia,
+  VistaDeshacerApariencia,
   VistaFuente,
   VistaDeshacerFuente,
   EstadoPromptWsl,
@@ -2399,6 +2404,29 @@ export interface ApiEntorno {
       huella: string,
       confirmado: true,
     ): Promise<{ respaldo: string | null; cambiado: boolean }>;
+    /** Apariencia de Windows Terminal (acrílico y opacidad en profiles.defaults). Solo lee. */
+    aparienciaTerminalEstado(): Promise<EstadoDestinoApariencia[]>;
+    /** Vista previa (diff y huellas) del cambio de apariencia. No escribe nada. */
+    aparienciaTerminalVista(
+      id: IdDestinoApariencia,
+      opciones: OpcionesApariencia,
+    ): Promise<VistaApariencia>;
+    /** Escribe exactamente lo que mostró la vista previa (solo sus dos claves). */
+    aparienciaTerminalAplicar(
+      id: IdDestinoApariencia,
+      opciones: OpcionesApariencia,
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
+    /** Vista previa de devolver esas dos claves a la última copia con fecha. */
+    aparienciaTerminalDeshacerVista(id: IdDestinoApariencia): Promise<VistaDeshacerApariencia>;
+    aparienciaTerminalDeshacer(
+      id: IdDestinoApariencia,
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<{ respaldo: string | null; cambiado: boolean }>;
     /** Vista previa de volver a la última copia con fecha. */
     fuenteTerminalesDeshacerVista(id: IdDestinoFuente): Promise<VistaDeshacerFuente>;
     /** Vuelve a la última copia (solo si el archivo sigue como en la vista); otra copia del estado actual. */
@@ -3591,6 +3619,11 @@ export const RUTAS_IPC = [
   'herramientas.ohMyPoshCorregirPolitica',
   'herramientas.ohMyPoshInstalarFuente',
   'herramientas.ohMyPoshAbrirTerminal',
+  'herramientas.aparienciaTerminalEstado',
+  'herramientas.aparienciaTerminalVista',
+  'herramientas.aparienciaTerminalAplicar',
+  'herramientas.aparienciaTerminalDeshacerVista',
+  'herramientas.aparienciaTerminalDeshacer',
   'herramientas.fuenteTerminalesEstado',
   'herramientas.fuenteTerminalesVista',
   'herramientas.fuenteTerminalesAplicar',

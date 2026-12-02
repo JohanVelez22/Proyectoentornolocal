@@ -1933,6 +1933,9 @@ export const ruExtra: TextosParciales = {
       oficial: 'Официальные сайты',
       aviso:
         'Команды из руководства выполняются в вашем терминале, а не в WolfCore Dev: прочитайте их перед вставкой, ведь некоторые скачивают и запускают скрипт официального проекта. Кнопки WolfCore Dev (только в Windows) всегда записывают с предпросмотром и вашим подтверждением.',
+      pasoFuente: '1. Шрифт (Nerd Font)',
+      pasoTema: '2. Тема Oh My Posh',
+      pasoApariencia: '3. Внешний вид Windows Terminal',
     },
     contrasenas: {
       pestanaGenerar: 'Создать',
@@ -1941,7 +1944,6 @@ export const ruExtra: TextosParciales = {
       titulo: 'Выбрать Nerd Font',
       ayuda:
         'Шрифт скачивается из официального релиза Nerd Fonts, проверяется его отпечаток SHA-256, и он устанавливается только для вашего пользователя (без администратора). Затем выберите его в настройках терминала или редактора.',
-      peso: 'Загрузка занимает от 16 до 134 МБ в зависимости от шрифта.',
       vistaPrevia: 'Предпросмотр',
       sinVistaPrevia:
         'Настоящий предпросмотр появится после установки; пока используется системный моноширинный шрифт.',
@@ -1957,6 +1959,12 @@ export const ruExtra: TextosParciales = {
       instaladaOk: (nombre: string) => `${nombre} установлен. Выберите его в настройках терминала.`,
       quitadaOk: (nombre: string) => `${nombre} удалён.`,
       soloUsuario: 'Системные шрифты нельзя удалить отсюда.',
+      buscar: 'Найти шрифт…',
+      filtro: 'Какие шрифты показывать',
+      todas: (n) => `Все (${n})`,
+      soloInstaladas: 'Установленные',
+      sinResultados: 'Ни один шрифт не подходит под поиск.',
+      peso: 'Для каждого шрифта указан размер загрузки.',
     },
     wsl: {
       comprobando: 'Проверка…',
@@ -2609,8 +2617,9 @@ export const ruExtra: TextosParciales = {
         descripcion: 'Выпуск Windows и официальное руководство по переходу на Pro.',
       },
       ohMyPosh: {
-        nombre: 'Приглашение терминала',
-        descripcion: 'Руководство для Windows, Linux и macOS с Oh My Posh, Oh My Zsh и Oh My Bash.',
+        nombre: 'Настройка терминала',
+        descripcion:
+          'Шрифт Nerd Font, тема Oh My Posh и внешний вид Windows Terminal; руководство для Linux и macOS.',
       },
       chmod: {
         nombre: 'Права chmod',
@@ -3548,6 +3557,22 @@ export const ruExtra: TextosParciales = {
       cedula:
         'Контрольная цифра есть только у NIT. Даже если физическое лицо использует номер cédula как NIT, цифра относится к NIT (она указана в RUT), а не к cédula.',
       privacidad: 'Ничто из введённого не покидает компьютер и не сохраняется.',
+    },
+    aparienciaTerm: {
+      titulo: 'Эффект акрила и непрозрачность',
+      ayuda:
+        'Меняется в значениях по умолчанию для всех профилей Windows Terminal (useAcrylic и opacity). Вы видите изменение до записи, сохраняется копия с датой, и меняются только эти два ключа.',
+      sinTerminal:
+        'Настройки Windows Terminal не найдены: он не установлен или ни разу не открывался. Установите его из Microsoft Store, откройте один раз и вернитесь сюда.',
+      acrilico: 'Эффект акрила (полупрозрачный размытый фон)',
+      opacidad: (n) => `Непрозрачность: ${n} %`,
+      muestraNota: 'Примерный вид: настоящий терминал зависит от Windows и фона рабочего стола.',
+      actual: (acrilico, opacidad) => `Сейчас: акрил ${acrilico}, непрозрачность ${opacidad} %`,
+      si: 'да',
+      no: 'нет',
+      sinArchivo: 'Не установлен или ни разу не открывался.',
+      noEditable: 'Его settings.json нельзя безопасно изменить: он не меняется.',
+      aplicar: (nombre) => `Применить в ${nombre}`,
     },
   },
   doctor: {

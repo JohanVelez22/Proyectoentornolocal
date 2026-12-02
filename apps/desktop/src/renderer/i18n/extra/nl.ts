@@ -1989,6 +1989,9 @@ export const nlExtra: TextosParciales = {
       oficial: 'Officiële websites',
       aviso:
         'De opdrachten uit de gids draaien in uw terminal, niet in WolfCore Dev: lees ze voordat u ze plakt, want sommige downloaden en voeren een script van het officiële project uit. De knoppen van WolfCore Dev (alleen Windows) schrijven altijd met voorbeeld en uw bevestiging.',
+      pasoFuente: '1. Lettertype (Nerd Font)',
+      pasoTema: '2. Oh My Posh-thema',
+      pasoApariencia: '3. Uiterlijk van Windows Terminal',
     },
     contrasenas: {
       pestanaGenerar: 'Genereren',
@@ -1997,7 +2000,6 @@ export const nlExtra: TextosParciales = {
       titulo: 'Een Nerd Font kiezen',
       ayuda:
         'Het wordt gedownload van de officiële Nerd Fonts-release, de SHA-256-vingerafdruk wordt gecontroleerd en het wordt alleen voor uw gebruiker geïnstalleerd (zonder beheerder). Kies het daarna in de instellingen van uw terminal of editor.',
-      peso: 'De download is 16 tot 134 MB, afhankelijk van het lettertype.',
       vistaPrevia: 'Voorbeeld',
       sinVistaPrevia:
         'Het echte voorbeeld verschijnt na installatie; tot dan wordt het lettertype met vaste breedte van het systeem gebruikt.',
@@ -2014,6 +2016,12 @@ export const nlExtra: TextosParciales = {
         `${nombre} geïnstalleerd. Kies het in de instellingen van uw terminal.`,
       quitadaOk: (nombre: string) => `${nombre} verwijderd.`,
       soloUsuario: 'Systeembrede lettertypen kunnen hier niet worden verwijderd.',
+      buscar: 'Lettertype zoeken…',
+      filtro: 'Welke lettertypen tonen',
+      todas: (n) => `Alle (${n})`,
+      soloInstaladas: 'Geïnstalleerd',
+      sinResultados: 'Geen lettertype past bij de zoekopdracht.',
+      peso: 'Elk lettertype toont de grootte van de download.',
     },
     wsl: {
       comprobando: 'Controleren…',
@@ -2671,8 +2679,9 @@ export const nlExtra: TextosParciales = {
         descripcion: 'Windows-editie en officiële gids voor de overstap naar Pro.',
       },
       ohMyPosh: {
-        nombre: 'Terminalprompt',
-        descripcion: 'Gids voor Windows, Linux en macOS met Oh My Posh, Oh My Zsh en Oh My Bash.',
+        nombre: 'Terminal aanpassen',
+        descripcion:
+          'Nerd Font, Oh My Posh-thema en uiterlijk van Windows Terminal; handleiding voor Linux en macOS.',
       },
       chmod: {
         nombre: 'chmod-machtigingen',
@@ -3613,6 +3622,23 @@ export const nlExtra: TextosParciales = {
       cedula:
         'Het controlecijfer bestaat alleen voor het NIT. Ook als een particulier zijn cédulanummer als NIT gebruikt, hoort het cijfer bij het NIT (het staat op het RUT), niet bij de cédula.',
       privacidad: 'Niets van wat u typt verlaat de computer of wordt opgeslagen.',
+    },
+    aparienciaTerm: {
+      titulo: 'Acryleffect en dekking',
+      ayuda:
+        'Wordt gewijzigd in de standaardwaarden van alle Windows Terminal-profielen (useAcrylic en opacity). U ziet de wijziging vóór het schrijven, er blijft een kopie met datum en alleen die twee sleutels veranderen.',
+      sinTerminal:
+        'De instellingen van Windows Terminal zijn niet gevonden: het is niet geïnstalleerd of nooit geopend. Installeer het via de Microsoft Store, open het één keer en kom hier terug.',
+      acrilico: 'Acryleffect (doorschijnende, vervaagde achtergrond)',
+      opacidad: (n) => `Dekking: ${n}%`,
+      muestraNota:
+        'Benaderend voorbeeld: de echte terminal hangt af van Windows en uw bureaubladachtergrond.',
+      actual: (acrilico, opacidad) => `Nu: acryl ${acrilico}, dekking ${opacidad}%`,
+      si: 'aan',
+      no: 'uit',
+      sinArchivo: 'Niet geïnstalleerd of nooit geopend.',
+      noEditable: 'De settings.json kan niet veilig worden bewerkt: die wordt niet gewijzigd.',
+      aplicar: (nombre) => `Toepassen op ${nombre}`,
     },
   },
   doctor: {

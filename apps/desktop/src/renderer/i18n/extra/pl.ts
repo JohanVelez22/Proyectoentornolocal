@@ -1956,6 +1956,9 @@ export const plExtra: TextosParciales = {
       oficial: 'Oficjalne strony',
       aviso:
         'Polecenia z przewodnika uruchamiają się w Twoim terminalu, nie w WolfCore Dev: przeczytaj je przed wklejeniem, bo niektóre pobierają i uruchamiają skrypt z oficjalnego projektu. Przyciski WolfCore Dev (tylko Windows) zawsze zapisują z podglądem i Twoim potwierdzeniem.',
+      pasoFuente: '1. Czcionka (Nerd Font)',
+      pasoTema: '2. Motyw Oh My Posh',
+      pasoApariencia: '3. Wygląd Windows Terminal',
     },
     contrasenas: {
       pestanaGenerar: 'Generuj',
@@ -1964,7 +1967,6 @@ export const plExtra: TextosParciales = {
       titulo: 'Wybierz Nerd Font',
       ayuda:
         'Jest pobierana z oficjalnego wydania Nerd Fonts, jej odcisk SHA-256 jest sprawdzany i instaluje się tylko dla Twojego użytkownika (bez administratora). Potem wybierz ją w ustawieniach terminala lub edytora.',
-      peso: 'Pobieranie waży od 16 do 134 MB, zależnie od czcionki.',
       vistaPrevia: 'Podgląd',
       sinVistaPrevia:
         'Prawdziwy podgląd pojawia się po instalacji; do tego czasu używana jest systemowa czcionka o stałej szerokości.',
@@ -1981,6 +1983,12 @@ export const plExtra: TextosParciales = {
         `Zainstalowano ${nombre}. Wybierz ją w ustawieniach terminala.`,
       quitadaOk: (nombre: string) => `Usunięto ${nombre}.`,
       soloUsuario: 'Czcionek zainstalowanych w systemie nie można stąd usunąć.',
+      buscar: 'Szukaj czcionki…',
+      filtro: 'Które czcionki pokazać',
+      todas: (n) => `Wszystkie (${n})`,
+      soloInstaladas: 'Zainstalowane',
+      sinResultados: 'Żadna czcionka nie pasuje do wyszukiwania.',
+      peso: 'Każda czcionka pokazuje rozmiar pobierania.',
     },
     wsl: {
       comprobando: 'Sprawdzanie…',
@@ -2638,8 +2646,9 @@ export const plExtra: TextosParciales = {
         descripcion: 'Edycja systemu Windows i oficjalny przewodnik przejścia na Pro.',
       },
       ohMyPosh: {
-        nombre: 'Prompt terminala',
-        descripcion: 'Przewodnik dla Windows, Linux i macOS z Oh My Posh, Oh My Zsh i Oh My Bash.',
+        nombre: 'Dostosuj terminal',
+        descripcion:
+          'Czcionka Nerd Font, motyw Oh My Posh i wygląd Windows Terminal; przewodnik dla Linuksa i macOS.',
       },
       chmod: {
         nombre: 'Uprawnienia chmod',
@@ -3579,6 +3588,22 @@ export const plExtra: TextosParciales = {
       cedula:
         'Cyfra kontrolna istnieje tylko dla NIT. Nawet gdy osoba fizyczna używa numeru cédula jako NIT, cyfra należy do NIT (widnieje w RUT), a nie do cédula.',
       privacidad: 'Nic z tego, co wpiszesz, nie opuszcza komputera ani nie jest zapisywane.',
+    },
+    aparienciaTerm: {
+      titulo: 'Efekt akrylu i krycie',
+      ayuda:
+        'Zmienia się w ustawieniach domyślnych wszystkich profili Windows Terminal (useAcrylic i opacity). Zmianę widać przed zapisem, zostaje kopia z datą i zmieniane są tylko te dwa klucze.',
+      sinTerminal:
+        'Nie znaleziono ustawień Windows Terminal: nie jest zainstalowany lub nigdy nie był otwierany. Zainstaluj go ze sklepu Microsoft Store, otwórz raz i wróć tutaj.',
+      acrilico: 'Efekt akrylu (półprzezroczyste, rozmyte tło)',
+      opacidad: (n) => `Krycie: ${n}%`,
+      muestraNota: 'Przybliżony podgląd: prawdziwy terminal zależy od Windows i tła pulpitu.',
+      actual: (acrilico, opacidad) => `Teraz: akryl ${acrilico}, krycie ${opacidad}%`,
+      si: 'tak',
+      no: 'nie',
+      sinArchivo: 'Nie zainstalowany lub nigdy nie otwierany.',
+      noEditable: 'Jego settings.json nie da się bezpiecznie edytować: nie jest zmieniany.',
+      aplicar: (nombre) => `Zastosuj w ${nombre}`,
     },
   },
   doctor: {

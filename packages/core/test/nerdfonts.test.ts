@@ -15,7 +15,12 @@ import {
 import { huellaFuerte } from '../src/catalogo/huellas';
 import { Instalador } from '../src/catalogo/instalador';
 import { Eventos, type EventosNucleo } from '../src/eventos';
-import { FuentesNerd, esDeFuente, type DepsFuentesNerd } from '../src/herramientas/fuentesNerd';
+import {
+  FuentesNerd,
+  elegirEstilosNerd,
+  esDeFuente,
+  type DepsFuentesNerd,
+} from '../src/herramientas/fuentesNerd';
 import {
   carpetaFuentesUsuario,
   dentroDeCarpeta,
@@ -42,6 +47,73 @@ describe('catálogo de Nerd Fonts (G1d): release oficial con huella fijada', () 
     }
   });
 
+  it('están TODAS las fuentes del release y cada huella es el digest de GitHub (fixture)', () => {
+    const datos = JSON.parse(fixture('nerdfonts-digests-v3.5.1.json')) as {
+      tag: string;
+      assets: { name: string; size: number; digest: string }[];
+    };
+    expect(datos.tag).toBe(`v${VERSION_NERDFONTS}`);
+    const zips = datos.assets.map((a) => a.name.replace(/\.zip$/, '')).sort();
+    expect(FUENTES_NERD.map((f) => f.id).sort()).toEqual(zips);
+    expect(FUENTES_NERD.length).toBeGreaterThanOrEqual(70);
+    expect(new Set(FUENTES_NERD.map((f) => f.id)).size).toBe(FUENTES_NERD.length);
+    expect(new Set(FUENTES_NERD.map((f) => f.familia)).size).toBe(FUENTES_NERD.length);
+    for (const f of FUENTES_NERD) {
+      const a = datos.assets.find((x) => x.name === `${f.id}.zip`)!;
+      expect(a.digest, f.id).toBe(`sha256:${f.sha256}`);
+      expect(f.bytes, f.id).toBe(a.size);
+    }
+  });
+
+  it('elegirEstilosNerd: el prefijo propio (ttf u otf) o, si no está, el que traiga el paquete', () => {
+    const hack = FUENTES_NERD.find((f) => f.id === 'Hack')!;
+    expect(
+      elegirEstilosNerd(hack, [
+        'HackNerdFont-Regular.ttf',
+        'HackNerdFont-Bold.ttf',
+        'HackNerdFontMono-Regular.ttf',
+        'README.md',
+      ]),
+    ).toEqual({
+      prefijo: 'HackNerdFont',
+      archivos: ['HackNerdFont-Regular.ttf', 'HackNerdFont-Bold.ttf'],
+    });
+    const fira = FUENTES_NERD.find((f) => f.id === 'FiraMono')!;
+    expect(fira.extension).toBe('otf');
+    expect(elegirEstilosNerd(fira, ['FiraMonoNerdFont-Regular.otf'])?.archivos).toEqual([
+      'FiraMonoNerdFont-Regular.otf',
+    ]);
+    // Fuente sin nombres comprobados: se toma el prefijo que empiece por su raíz, nunca Mono/Propo.
+    const monaspace = FUENTES_NERD.find((f) => f.id === 'Monaspace')!;
+    expect(monaspace.verificada).toBe(false);
+    expect(
+      elegirEstilosNerd(monaspace, [
+        'MonaspiceXeNerdFontMono-Regular.otf',
+        'MonaspiceNeNerdFont-Regular.otf',
+        'MonaspiceNeNerdFont-Bold.otf',
+        'MonaspiceArNerdFont-Regular.otf',
+      ]),
+    ).toEqual({
+      prefijo: 'MonaspiceArNerdFont',
+      archivos: ['MonaspiceArNerdFont-Regular.otf'],
+    });
+    expect(elegirEstilosNerd(monaspace, ['README.md', 'LICENSE'])).toBeNull();
+    // Su raíz reconoce lo que se registró con otro prefijo; las verificadas, solo el suyo.
+    expect(esDeFuente(monaspace, 'C:\\F\\MonaspiceArNerdFont-Regular.otf')).toBe(true);
+    const iosevka = FUENTES_NERD.find((f) => f.id === 'IosevkaTerm')!;
+    expect(esDeFuente(iosevka, 'IosevkaTermSlabNerdFont-Regular.ttf')).toBe(false);
+  });
+
+  it('las no comprobadas confirman la extracción con README.md; las demás, con su Regular', async () => {
+    const v = await fuenteNerdFonts.listar(ctx);
+    for (const f of FUENTES_NERD) {
+      const x = v.find((y) => y.version === claveNerd(f.id))!;
+      expect(x.ejecutable, f.id).toBe(
+        f.verificada === false ? 'README.md' : `${f.prefijo}-Regular.${f.extension ?? 'ttf'}`,
+      );
+    }
+  });
+
   it('huellaOficialNerd: sin la línea, con otra forma o de otro archivo da null', () => {
     expect(huellaOficialNerd('', 'Hack.zip')).toBeNull();
     expect(huellaOficialNerd(`${'a'.repeat(63)}  Hack.zip`, 'Hack.zip')).toBeNull();
@@ -59,7 +131,7 @@ describe('catálogo de Nerd Fonts (G1d): release oficial con huella fijada', () 
       const id = x.version.slice(VERSION_NERDFONTS.length + 1);
       expect(x.url).toBe(`${RELEASE_NERDFONTS}v${VERSION_NERDFONTS}/${id}.zip`);
       expect(x.url).toMatch(
-        /^https:\/\/github\.com\/ryanoasis\/nerd-fonts\/releases\/download\/v[\d.]+\/\w+\.zip$/,
+        /^https:\/\/github\.com\/ryanoasis\/nerd-fonts\/releases\/download\/v[\d.]+\/[\w-]+\.zip$/,
       );
       expect(huellaFuerte(x.huella ?? null)).toBe(true);
       expect(claveValida(x.version), x.version).toBe(true);

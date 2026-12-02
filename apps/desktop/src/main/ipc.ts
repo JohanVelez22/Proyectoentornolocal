@@ -63,6 +63,8 @@ import {
   type OpcionesDeshacerPath,
   type OpcionesGuardarPath,
   DESTINOS_FUENTE,
+  DESTINOS_APARIENCIA,
+  validarOpcionesApariencia,
   PROGRAMAS_WSL,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
@@ -2850,6 +2852,53 @@ const TABLA: Record<RutaIpc, Manejador> = {
     return n.fuenteTerminalesAplicar(
       unoDe(id, DESTINOS_FUENTE, 'destino'),
       textoAcotado(familia, 1, 64, 'fuente'),
+      huellaDeTarea(huellaBase),
+      huellaDeTarea(huella),
+      true,
+    );
+  },
+  // Apariencia de Windows Terminal (ronda usuario): mismo trato de archivo ajeno; el núcleo valida
+  // las opciones (booleano y entero de 0 a 100) y solo escribe sus dos claves.
+  'herramientas.aparienciaTerminalEstado': (n) => n.aparienciaTerminalEstado(),
+  'herramientas.aparienciaTerminalVista': (n, _s, id, opciones) =>
+    n.aparienciaTerminalVista(
+      unoDe(id, DESTINOS_APARIENCIA, 'destino'),
+      validarOpcionesApariencia(opciones),
+    ),
+  'herramientas.aparienciaTerminalAplicar': (
+    n,
+    _s,
+    id,
+    opciones,
+    huellaBase,
+    huella,
+    confirmado,
+  ) => {
+    if (confirmado !== true) {
+      throw new ErrorWolf(
+        'herramientas.config_sin_confirmar',
+        'Confirme el cambio antes de continuar.',
+      );
+    }
+    return n.aparienciaTerminalAplicar(
+      unoDe(id, DESTINOS_APARIENCIA, 'destino'),
+      validarOpcionesApariencia(opciones),
+      huellaDeTarea(huellaBase),
+      huellaDeTarea(huella),
+      true,
+    );
+  },
+  'herramientas.aparienciaTerminalDeshacerVista': (n, _s, id) =>
+    n.aparienciaTerminalDeshacerVista(unoDe(id, DESTINOS_APARIENCIA, 'destino')),
+  'herramientas.aparienciaTerminalDeshacer': (n, _s, id, huellaBase, huella, confirmado) => {
+    if (confirmado !== true) {
+      throw new ErrorWolf(
+        'herramientas.config_sin_confirmar',
+        'Confirme el cambio antes de continuar.',
+      );
+    }
+    return n.aparienciaTerminalDeshacer(
+      unoDe(id, DESTINOS_APARIENCIA, 'destino'),
       huellaDeTarea(huellaBase),
       huellaDeTarea(huella),
       true,

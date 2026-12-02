@@ -1903,6 +1903,9 @@ export const idExtra: TextosParciales = {
       oficial: 'Situs resmi',
       aviso:
         'Perintah di panduan dijalankan di terminal Anda, bukan di WolfCore Dev: bacalah sebelum menempel, karena beberapa mengunduh dan menjalankan skrip dari proyek resmi. Tombol WolfCore Dev (hanya Windows) selalu menulis dengan pratinjau dan konfirmasi Anda.',
+      pasoFuente: '1. Font (Nerd Font)',
+      pasoTema: '2. Tema Oh My Posh',
+      pasoApariencia: '3. Tampilan Windows Terminal',
     },
     contrasenas: {
       pestanaGenerar: 'Buat',
@@ -1911,7 +1914,6 @@ export const idExtra: TextosParciales = {
       titulo: 'Pilih Nerd Font',
       ayuda:
         'Diunduh dari rilis resmi Nerd Fonts, sidik jari SHA-256-nya diverifikasi, dan dipasang hanya untuk pengguna Anda (tanpa administrator). Lalu pilih di pengaturan terminal atau editor Anda.',
-      peso: 'Ukuran unduhan antara 16 dan 134 MB tergantung font.',
       vistaPrevia: 'Pratinjau',
       sinVistaPrevia:
         'Pratinjau asli muncul setelah dipasang; sementara itu ditampilkan dengan font monospace sistem.',
@@ -1927,6 +1929,12 @@ export const idExtra: TextosParciales = {
       instaladaOk: (nombre: string) => `${nombre} terpasang. Pilih di pengaturan terminal Anda.`,
       quitadaOk: (nombre: string) => `${nombre} dihapus.`,
       soloUsuario: 'Font yang terpasang di sistem tidak dapat dihapus dari sini.',
+      buscar: 'Cari font…',
+      filtro: 'Font yang ditampilkan',
+      todas: (n) => `Semua (${n})`,
+      soloInstaladas: 'Terpasang',
+      sinResultados: 'Tidak ada font yang cocok dengan pencarian.',
+      peso: 'Setiap font menampilkan ukuran unduhannya.',
     },
     wsl: {
       comprobando: 'Memeriksa…',
@@ -2580,9 +2588,9 @@ export const idExtra: TextosParciales = {
         descripcion: 'Edisi Windows dan panduan resmi untuk beralih ke Pro.',
       },
       ohMyPosh: {
-        nombre: 'Prompt terminal',
+        nombre: 'Sesuaikan terminal',
         descripcion:
-          'Panduan Windows, Linux, dan macOS dengan Oh My Posh, Oh My Zsh, dan Oh My Bash.',
+          'Font Nerd Font, tema Oh My Posh, dan tampilan Windows Terminal; panduan untuk Linux dan macOS.',
       },
       chmod: {
         nombre: 'Izin chmod',
@@ -3504,6 +3512,23 @@ export const idExtra: TextosParciales = {
       cedula:
         'Digit pemeriksa hanya ada untuk NIT. Meskipun perorangan memakai nomor cédula sebagai NIT, digit itu milik NIT (tercantum di RUT), bukan milik cédula.',
       privacidad: 'Tidak ada yang Anda tulis keluar dari komputer atau disimpan.',
+    },
+    aparienciaTerm: {
+      titulo: 'Efek akrilik dan opasitas',
+      ayuda:
+        'Diubah pada nilai bawaan semua profil Windows Terminal (useAcrylic dan opacity). Anda melihat perubahannya sebelum ditulis, salinan bertanggal disimpan, dan hanya dua kunci itu yang diubah.',
+      sinTerminal:
+        'Pengaturan Windows Terminal tidak ditemukan: belum terpasang atau belum pernah dibuka. Pasang dari Microsoft Store, buka sekali, lalu kembali ke sini.',
+      acrilico: 'Efek akrilik (latar tembus pandang dan buram)',
+      opacidad: (n) => `Opasitas: ${n}%`,
+      muestraNota:
+        'Pratinjau perkiraan: terminal sebenarnya bergantung pada Windows dan latar desktop Anda.',
+      actual: (acrilico, opacidad) => `Sekarang: akrilik ${acrilico}, opasitas ${opacidad}%`,
+      si: 'ya',
+      no: 'tidak',
+      sinArchivo: 'Belum terpasang atau belum pernah dibuka.',
+      noEditable: 'settings.json-nya tidak bisa disunting dengan aman: tidak diubah.',
+      aplicar: (nombre) => `Terapkan di ${nombre}`,
     },
   },
   doctor: {

@@ -474,6 +474,12 @@ import {
   type VistaOhMyPosh,
 } from './herramientas/ohMyPosh';
 import {
+  AparienciaTerminal,
+  type EstadoDestinoApariencia,
+  type VistaApariencia,
+  type VistaDeshacerApariencia,
+} from './herramientas/aparienciaTerminal';
+import {
   FuenteTerminales,
   type EstadoDestinoFuente,
   type VistaDeshacerFuente,
@@ -3720,6 +3726,48 @@ export class Nucleo {
     confirmado: unknown,
   ): Promise<{ respaldo: string | null; cambiado: boolean }> {
     return this.fuenteTerminales().deshacer(id, huellaBase, huella, confirmado);
+  }
+
+  private aparienciaTerminalServ?: AparienciaTerminal;
+
+  /** Apariencia de Windows Terminal (ronda de usuario): acrílico y opacidad con vista previa y Deshacer. */
+  private aparienciaTerminal(): AparienciaTerminal {
+    this.aparienciaTerminalServ ??= new AparienciaTerminal({
+      destinos: () => destinosFuente(process.env),
+      inicio: process.env.USERPROFILE || homedir(),
+    });
+    return this.aparienciaTerminalServ;
+  }
+
+  aparienciaTerminalEstado(): Promise<EstadoDestinoApariencia[]> {
+    return this.aparienciaTerminal().estado();
+  }
+
+  aparienciaTerminalVista(id: unknown, opciones: unknown): Promise<VistaApariencia> {
+    return this.aparienciaTerminal().vista(id, opciones);
+  }
+
+  aparienciaTerminalAplicar(
+    id: unknown,
+    opciones: unknown,
+    huellaBase: string,
+    huella: string,
+    confirmado: unknown,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.aparienciaTerminal().aplicar(id, opciones, huellaBase, huella, confirmado);
+  }
+
+  aparienciaTerminalDeshacerVista(id: unknown): Promise<VistaDeshacerApariencia> {
+    return this.aparienciaTerminal().deshacerVista(id);
+  }
+
+  aparienciaTerminalDeshacer(
+    id: unknown,
+    huellaBase: string,
+    huella: string,
+    confirmado: unknown,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.aparienciaTerminal().deshacer(id, huellaBase, huella, confirmado);
   }
 
   private fuentesNerdServ?: FuentesNerd;

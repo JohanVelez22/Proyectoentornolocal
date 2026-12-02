@@ -16,6 +16,12 @@ import { ErrorWolf } from '../errores';
  */
 const BOM = String.fromCharCode(0xfeff);
 
+/** Valor que se puede poner: un texto, un número o un booleano (nunca un objeto ni una lista). */
+export type ValorJsonc = string | number | boolean;
+
+const valorAceptable = (v: unknown): v is ValorJsonc =>
+  typeof v === 'string' || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v));
+
 function ilegible(archivo: string): ErrorWolf {
   return new ErrorWolf(
     'agentes.config_ilegible',
@@ -37,7 +43,7 @@ function unidad(texto: string): string {
 const claveDe = (p: Node): unknown => p.children?.[0]?.value;
 
 /** `"a": { "b": "valor" }` en una sola línea. */
-function compacto(claves: readonly string[], valor: string): string {
+function compacto(claves: readonly string[], valor: ValorJsonc): string {
   const [k, ...resto] = claves;
   return resto.length === 0
     ? `${JSON.stringify(k)}: ${JSON.stringify(valor)}`
@@ -48,7 +54,7 @@ function compacto(claves: readonly string[], valor: string): string {
 function repartido(
   ind: string,
   claves: readonly string[],
-  valor: string,
+  valor: ValorJsonc,
   u: string,
   eol: string,
 ): string {
@@ -69,7 +75,7 @@ function insertarEn(
   cuerpo: string,
   nodo: Node,
   claves: readonly string[],
-  valor: string,
+  valor: ValorJsonc,
   u: string,
   eol: string,
 ): Edit[] {
@@ -115,14 +121,14 @@ function insertarEn(
   return [{ offset: finValor, length: 0, content: `, ${compacto(claves, valor)}` }];
 }
 
-/** Pone `valor` (un texto) en `camino` del JSONC `texto` (null o vacío: archivo nuevo). */
+/** Pone `valor` (un texto, un número o un booleano) en `camino` del JSONC `texto` (null o vacío: archivo nuevo). */
 export function ponerValorJsonc(
   texto: string | null,
   camino: readonly string[],
-  valor: string,
+  valor: ValorJsonc,
   o: { archivo: string },
 ): string {
-  if (typeof valor !== 'string' || camino.length === 0) throw ilegible(o.archivo);
+  if (!valorAceptable(valor) || camino.length === 0) throw ilegible(o.archivo);
   const nuevo = texto === null || texto.replace(BOM, '').trim() === '';
   if (nuevo) {
     const u = '  ';
@@ -136,7 +142,7 @@ export function ponerValorJsonc(
   if (errores.length > 0 || !objeto(raiz) || !arbol || arbol.type !== 'object') {
     throw ilegible(o.archivo);
   }
-  // El camino solo puede pasar por objetos; el último valor, si existe, debe ser un texto.
+  // El camino solo puede pasar por objetos; el último valor, si existe, debe ser del mismo tipo.
   let nodo: Node = arbol;
   let i = 0;
   let edits: Edit[] | null = null;
@@ -148,7 +154,7 @@ export function ponerValorJsonc(
     const val = prop.children?.[1];
     if (!val) throw ilegible(o.archivo);
     if (i === camino.length - 1) {
-      if (val.type !== 'string') throw ilegible(o.archivo);
+      if (val.type !== typeof valor) throw ilegible(o.archivo);
       if (val.value === valor) return texto;
       edits = [{ offset: val.offset, length: val.length, content: JSON.stringify(valor) }];
     } else if (val.type === 'object') {

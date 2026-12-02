@@ -1707,6 +1707,9 @@ export const zhExtra: TextosParciales = {
       oficial: '官方网站',
       aviso:
         '指南中的命令在您的终端中运行，而不是在 WolfCore Dev 中：粘贴前请先阅读，因为有些命令会下载并运行官方项目的脚本。WolfCore Dev 的按钮（仅限 Windows）写入时始终提供预览并需要您的确认。',
+      pasoFuente: '1. 字体（Nerd Font）',
+      pasoTema: '2. Oh My Posh 主题',
+      pasoApariencia: '3. Windows Terminal 外观',
     },
     contrasenas: {
       pestanaGenerar: '生成',
@@ -1715,7 +1718,6 @@ export const zhExtra: TextosParciales = {
       titulo: '选择 Nerd Font',
       ayuda:
         '从 Nerd Fonts 官方发布下载，校验其 SHA-256 指纹，并仅为你的用户安装（无需管理员）。之后在终端或编辑器设置中选用它。',
-      peso: '下载大小因字体而异，约 16 至 134 MB。',
       vistaPrevia: '预览',
       sinVistaPrevia: '安装后才会显示真实预览；在此之前使用系统等宽字体。',
       instalada: '已安装',
@@ -1730,6 +1732,12 @@ export const zhExtra: TextosParciales = {
       instaladaOk: (nombre: string) => `${nombre} 已安装。请在终端设置中选用。`,
       quitadaOk: (nombre: string) => `已移除 ${nombre}。`,
       soloUsuario: '系统级字体无法在此移除。',
+      buscar: '搜索字体…',
+      filtro: '显示哪些字体',
+      todas: (n) => `全部（${n}）`,
+      soloInstaladas: '已安装',
+      sinResultados: '没有与搜索匹配的字体。',
+      peso: '每种字体都标明了下载大小。',
     },
     wsl: {
       comprobando: '正在检查…',
@@ -2334,8 +2342,9 @@ export const zhExtra: TextosParciales = {
         descripcion: 'Windows 版本以及升级到专业版的官方指南。',
       },
       ohMyPosh: {
-        nombre: '终端提示符',
-        descripcion: '适用于 Windows、Linux 和 macOS 的 Oh My Posh、Oh My Zsh、Oh My Bash 指南。',
+        nombre: '自定义终端',
+        descripcion:
+          'Nerd Font 字体、Oh My Posh 主题和 Windows Terminal 外观；附 Linux 与 macOS 指南。',
       },
       chmod: {
         nombre: 'chmod 权限',
@@ -3181,6 +3190,22 @@ export const zhExtra: TextosParciales = {
       cedula:
         '校验位只属于 NIT。即使个人使用身份证号码作为 NIT，这个数字也属于 NIT（显示在 RUT 上），而不是身份证。',
       privacidad: '您输入的内容不会离开本机，也不会被保存。',
+    },
+    aparienciaTerm: {
+      titulo: '亚克力效果与不透明度',
+      ayuda:
+        '修改 Windows Terminal 所有配置文件的默认值（useAcrylic 和 opacity）。写入前可先查看更改，会保留带日期的副本，且只改这两个键。',
+      sinTerminal:
+        '未找到 Windows Terminal 的设置：它没有安装或从未打开过。请从 Microsoft Store 安装，打开一次后再回来。',
+      acrilico: '亚克力效果（半透明、模糊的背景）',
+      opacidad: (n) => `不透明度：${n}%`,
+      muestraNota: '近似预览：真实终端取决于 Windows 和您的桌面背景。',
+      actual: (acrilico, opacidad) => `当前：亚克力 ${acrilico}，不透明度 ${opacidad}%`,
+      si: '是',
+      no: '否',
+      sinArchivo: '未安装或从未打开。',
+      noEditable: '它的 settings.json 无法安全编辑：不会修改。',
+      aplicar: (nombre) => `应用到 ${nombre}`,
     },
   },
   doctor: {

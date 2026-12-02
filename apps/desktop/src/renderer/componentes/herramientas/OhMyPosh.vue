@@ -5,6 +5,7 @@ import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
+import AparienciaTerminal from './AparienciaTerminal.vue';
 import FuenteTerminales from './FuenteTerminales.vue';
 import SelectorFuentes from './SelectorFuentes.vue';
 import TemasOhMyPosh from './TemasOhMyPosh.vue';
@@ -15,6 +16,7 @@ import TemasOhMyPosh from './TemasOhMyPosh.vue';
  * No ejecuta el perfil. La fuente Nerd Font solo se detecta y se explica (no se instala).
  */
 const t = textos.herramientas.ohMyPosh;
+const tp = textos.herramientas.promptTerminal;
 /** Motivo de los botones desactivados, dicho junto a ellos y no solo lejos (F36). */
 const faltaPrograma = textos.errores.codigos['herramientas.ohmyposh_no_instalado'];
 const ta = textos.herramientas.archivoAjeno;
@@ -133,6 +135,51 @@ function copiarComando(): void {
 <template>
   <div class="herr omp">
     <p class="herr-tenue">{{ t.intro }}</p>
+
+    <!-- Ronda usuario: orden lógico 1) fuente, 2) tema de Oh My Posh, 3) apariencia. -->
+    <h3 class="omp-paso" data-paso-omp="fuente">{{ tp.pasoFuente }}</h3>
+    <section class="omp-bloque">
+      <div class="herr-etiqueta">{{ t.fuente }}</div>
+      <NAlert
+        v-if="estado?.fuenteNerd === 'detectada'"
+        type="success"
+        :show-icon="false"
+        :bordered="false"
+      >
+        {{ t.fuenteDetectada }}
+      </NAlert>
+      <NAlert v-else-if="estado" type="warning" :show-icon="false" :bordered="false">
+        {{ t.fuenteNo }}
+      </NAlert>
+      <p class="herr-tenue">{{ t.fuenteGuia }}</p>
+      <div class="herr-fila">
+        <NButton
+          type="primary"
+          :disabled="!listo || estado?.fuenteNerd === 'detectada'"
+          :loading="ocupado('fuente')"
+          data-testid="omp-fuente-instalar"
+          @click="instalarFuente"
+        >
+          {{ ocupado('fuente') ? t.fuenteInstalando : t.fuenteInstalar }}
+        </NButton>
+        <small v-if="estado && !listo" class="herr-tenue">{{ faltaPrograma }}</small>
+        <NButton secondary data-testid="omp-nerdfonts" @click="abrirNerdFonts">
+          {{ t.fuenteSitio }}
+        </NButton>
+        <NButton secondary data-testid="omp-terminal" @click="abrirTerminal">
+          {{ t.abrirTerminal }}
+        </NButton>
+      </div>
+      <p class="herr-tenue">{{ t.fuenteAviso }}</p>
+      <div class="herr-fila">
+        <code class="omp-comando">{{ COMANDO_FUENTE }}</code>
+        <NButton size="small" @click="copiarComando">{{ textos.acciones.copiar }}</NButton>
+      </div>
+      <SelectorFuentes @cambio="versionFuentes++" />
+      <FuenteTerminales :version="versionFuentes" />
+    </section>
+
+    <h3 class="omp-paso" data-paso-omp="tema">{{ tp.pasoTema }}</h3>
 
     <section class="omp-bloque">
       <div class="herr-etiqueta">{{ t.programa }}</div>
@@ -276,52 +323,20 @@ function copiarComando(): void {
       </div>
     </div>
 
-    <section class="omp-bloque">
-      <div class="herr-etiqueta">{{ t.fuente }}</div>
-      <NAlert
-        v-if="estado?.fuenteNerd === 'detectada'"
-        type="success"
-        :show-icon="false"
-        :bordered="false"
-      >
-        {{ t.fuenteDetectada }}
-      </NAlert>
-      <NAlert v-else-if="estado" type="warning" :show-icon="false" :bordered="false">
-        {{ t.fuenteNo }}
-      </NAlert>
-      <p class="herr-tenue">{{ t.fuenteGuia }}</p>
-      <div class="herr-fila">
-        <NButton
-          type="primary"
-          :disabled="!listo || estado?.fuenteNerd === 'detectada'"
-          :loading="ocupado('fuente')"
-          data-testid="omp-fuente-instalar"
-          @click="instalarFuente"
-        >
-          {{ ocupado('fuente') ? t.fuenteInstalando : t.fuenteInstalar }}
-        </NButton>
-        <small v-if="estado && !listo" class="herr-tenue">{{ faltaPrograma }}</small>
-        <NButton secondary data-testid="omp-nerdfonts" @click="abrirNerdFonts">
-          {{ t.fuenteSitio }}
-        </NButton>
-        <NButton secondary data-testid="omp-terminal" @click="abrirTerminal">
-          {{ t.abrirTerminal }}
-        </NButton>
-      </div>
-      <p class="herr-tenue">{{ t.fuenteAviso }}</p>
-      <div class="herr-fila">
-        <code class="omp-comando">{{ COMANDO_FUENTE }}</code>
-        <NButton size="small" @click="copiarComando">{{ textos.acciones.copiar }}</NButton>
-      </div>
-      <SelectorFuentes @cambio="versionFuentes++" />
-      <FuenteTerminales :version="versionFuentes" />
-    </section>
+    <h3 class="omp-paso" data-paso-omp="apariencia">{{ tp.pasoApariencia }}</h3>
+    <AparienciaTerminal />
 
     <p class="herr-tenue">{{ t.nota }}</p>
   </div>
 </template>
 
 <style scoped>
+.omp-paso {
+  margin: var(--wc-esp-4) 0 0;
+  padding-top: var(--wc-esp-3);
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  font-size: var(--wc-texto-md);
+}
 .omp {
   max-width: 720px;
 }

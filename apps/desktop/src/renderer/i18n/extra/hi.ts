@@ -1810,6 +1810,9 @@ export const hiExtra: TextosParciales = {
       oficial: 'आधिकारिक वेबसाइटें',
       aviso:
         'गाइड के कमांड आपके टर्मिनल में चलते हैं, WolfCore Dev में नहीं: चिपकाने से पहले उन्हें पढ़ें, क्योंकि कुछ आधिकारिक प्रोजेक्ट की स्क्रिप्ट डाउनलोड करके चलाते हैं। WolfCore Dev के बटन (केवल Windows) हमेशा पूर्वावलोकन और आपकी पुष्टि के साथ लिखते हैं।',
+      pasoFuente: '1. फ़ॉन्ट (Nerd Font)',
+      pasoTema: '2. Oh My Posh थीम',
+      pasoApariencia: '3. Windows Terminal का रूप',
     },
     contrasenas: {
       pestanaGenerar: 'बनाएँ',
@@ -1818,7 +1821,6 @@ export const hiExtra: TextosParciales = {
       titulo: 'Nerd Font चुनें',
       ayuda:
         'इसे Nerd Fonts के आधिकारिक रिलीज़ से डाउनलोड किया जाता है, इसका SHA-256 फ़िंगरप्रिंट जाँचा जाता है और यह केवल आपके उपयोगकर्ता के लिए इंस्टॉल होता है (एडमिनिस्ट्रेटर नहीं चाहिए)। फिर इसे अपने टर्मिनल या एडिटर की सेटिंग में चुनें।',
-      peso: 'डाउनलोड का आकार फ़ॉन्ट के अनुसार 16 से 134 MB के बीच है।',
       vistaPrevia: 'पूर्वावलोकन',
       sinVistaPrevia:
         'असली पूर्वावलोकन इंस्टॉल के बाद दिखता है; तब तक सिस्टम के मोनोस्पेस फ़ॉन्ट में दिखाया जाता है।',
@@ -1834,6 +1836,12 @@ export const hiExtra: TextosParciales = {
       instaladaOk: (nombre: string) => `${nombre} इंस्टॉल हो गया। अपने टर्मिनल की सेटिंग में इसे चुनें।`,
       quitadaOk: (nombre: string) => `${nombre} हटा दिया गया।`,
       soloUsuario: 'सिस्टम में इंस्टॉल फ़ॉन्ट यहाँ से नहीं हटाए जा सकते।',
+      buscar: 'फ़ॉन्ट खोजें…',
+      filtro: 'कौन-से फ़ॉन्ट दिखाएँ',
+      todas: (n) => `सभी (${n})`,
+      soloInstaladas: 'इंस्टॉल किए गए',
+      sinResultados: 'खोज से कोई फ़ॉन्ट मेल नहीं खाता।',
+      peso: 'हर फ़ॉन्ट अपने डाउनलोड का आकार दिखाता है।',
     },
     wsl: {
       comprobando: 'जाँच हो रही है…',
@@ -2464,9 +2472,9 @@ export const hiExtra: TextosParciales = {
         descripcion: 'Windows संस्करण और Pro पर जाने की आधिकारिक गाइड।',
       },
       ohMyPosh: {
-        nombre: 'टर्मिनल प्रॉम्प्ट',
+        nombre: 'टर्मिनल अनुकूलित करें',
         descripcion:
-          'Oh My Posh, Oh My Zsh और Oh My Bash के साथ Windows, Linux और macOS के लिए गाइड।',
+          'Nerd Font फ़ॉन्ट, Oh My Posh थीम और Windows Terminal का रूप; Linux और macOS के लिए गाइड।',
       },
       chmod: {
         nombre: 'chmod अनुमतियाँ',
@@ -3345,6 +3353,22 @@ export const hiExtra: TextosParciales = {
       cedula:
         'जाँच अंक केवल NIT का होता है। अगर कोई व्यक्ति अपना सेदुला नंबर NIT के रूप में इस्तेमाल करे, तब भी यह अंक NIT का है (RUT में दिखता है), सेदुला का नहीं।',
       privacidad: 'आप जो लिखते हैं वह कंप्यूटर से बाहर नहीं जाता और सहेजा नहीं जाता।',
+    },
+    aparienciaTerm: {
+      titulo: 'एक्रिलिक प्रभाव और अपारदर्शिता',
+      ayuda:
+        'Windows Terminal की सभी प्रोफ़ाइलों के डिफ़ॉल्ट (useAcrylic और opacity) बदलते हैं। लिखने से पहले बदलाव दिखता है, तारीख वाली प्रति रखी जाती है और केवल ये दो कुंजियाँ बदलती हैं।',
+      sinTerminal:
+        'Windows Terminal की सेटिंग्स नहीं मिलीं: यह इंस्टॉल नहीं है या कभी खोला नहीं गया। Microsoft Store से इंस्टॉल करें, एक बार खोलें और यहाँ लौटें।',
+      acrilico: 'एक्रिलिक प्रभाव (पारभासी, धुंधली पृष्ठभूमि)',
+      opacidad: (n) => `अपारदर्शिता: ${n}%`,
+      muestraNota: 'अनुमानित झलक: असली टर्मिनल Windows और आपकी डेस्कटॉप पृष्ठभूमि पर निर्भर करता है।',
+      actual: (acrilico, opacidad) => `अभी: एक्रिलिक ${acrilico}, अपारदर्शिता ${opacidad}%`,
+      si: 'हाँ',
+      no: 'नहीं',
+      sinArchivo: 'इंस्टॉल नहीं है या कभी खोला नहीं गया।',
+      noEditable: 'इसकी settings.json सुरक्षित रूप से संपादित नहीं हो सकती: बदली नहीं जाती।',
+      aplicar: (nombre) => `${nombre} में लागू करें`,
     },
   },
   doctor: {

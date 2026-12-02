@@ -1932,6 +1932,9 @@ export const jaExtra: TextosParciales = {
       oficial: '公式サイト',
       aviso:
         'ガイドのコマンドはお使いのターミナルで実行され、WolfCore Dev では実行されません。公式プロジェクトのスクリプトをダウンロードして実行するものもあるため、貼り付ける前にお読みください。WolfCore Dev のボタン（Windows のみ）は、常にプレビューとお客様の確認のうえで書き込みます。',
+      pasoFuente: '1. フォント（Nerd Font）',
+      pasoTema: '2. Oh My Posh のテーマ',
+      pasoApariencia: '3. Windows Terminal の外観',
     },
     contrasenas: {
       pestanaGenerar: '生成',
@@ -1940,7 +1943,6 @@ export const jaExtra: TextosParciales = {
       titulo: 'Nerd Font を選ぶ',
       ayuda:
         'Nerd Fonts の公式リリースからダウンロードし、SHA-256 のフィンガープリントを確認して、あなたのユーザーだけにインストールします（管理者権限は不要）。その後、ターミナルやエディターの設定で選んでください。',
-      peso: 'ダウンロードサイズはフォントにより 16～134 MB です。',
       vistaPrevia: 'プレビュー',
       sinVistaPrevia:
         '実際のプレビューはインストール後に表示されます。それまではシステムの等幅フォントで表示します。',
@@ -1957,6 +1959,12 @@ export const jaExtra: TextosParciales = {
         `${nombre} をインストールしました。ターミナルの設定で選んでください。`,
       quitadaOk: (nombre: string) => `${nombre} を削除しました。`,
       soloUsuario: 'システムにインストールされたフォントはここから削除できません。',
+      buscar: 'フォントを検索…',
+      filtro: '表示するフォント',
+      todas: (n) => `すべて（${n}）`,
+      soloInstaladas: 'インストール済み',
+      sinResultados: '検索に一致するフォントはありません。',
+      peso: '各フォントにダウンロードサイズを表示しています。',
     },
     wsl: {
       comprobando: '確認中…',
@@ -2609,8 +2617,9 @@ export const jaExtra: TextosParciales = {
         descripcion: 'Windows のエディションと、Pro への公式ガイド。',
       },
       ohMyPosh: {
-        nombre: 'ターミナルのプロンプト',
-        descripcion: 'Oh My Posh、Oh My Zsh、Oh My Bash を使う Windows・Linux・macOS 向けガイド。',
+        nombre: 'ターミナルのカスタマイズ',
+        descripcion:
+          'Nerd Font、Oh My Posh のテーマ、Windows Terminal の外観。Linux と macOS のガイド付き。',
       },
       chmod: {
         nombre: 'chmod パーミッション',
@@ -3528,6 +3537,23 @@ export const jaExtra: TextosParciales = {
       cedula:
         'チェックディジットは NIT にのみ存在します。個人がセドゥラ番号を NIT として使う場合でも、この数字は NIT のもの（RUT に記載）で、セドゥラのものではありません。',
       privacidad: '入力した内容はこのコンピューターの外に出ず、保存もされません。',
+    },
+    aparienciaTerm: {
+      titulo: 'アクリル効果と不透明度',
+      ayuda:
+        'Windows Terminal のすべてのプロファイルの既定値（useAcrylic と opacity）を変更します。書き込む前に変更を確認でき、日付付きのコピーを残し、この 2 つのキーだけを変更します。',
+      sinTerminal:
+        'Windows Terminal の設定が見つかりません。インストールされていないか、一度も開かれていません。Microsoft Store からインストールし、一度開いてから戻ってください。',
+      acrilico: 'アクリル効果（半透明でぼかした背景）',
+      opacidad: (n) => `不透明度: ${n}%`,
+      muestraNota:
+        'おおよそのプレビューです。実際のターミナルは Windows とデスクトップの背景によって変わります。',
+      actual: (acrilico, opacidad) => `現在: アクリル ${acrilico}、不透明度 ${opacidad}%`,
+      si: 'オン',
+      no: 'オフ',
+      sinArchivo: 'インストールされていないか、一度も開かれていません。',
+      noEditable: 'settings.json を安全に編集できないため、変更しません。',
+      aplicar: (nombre) => `${nombre} に適用`,
     },
   },
   doctor: {
