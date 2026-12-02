@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaId } from '../terminalRemota/id';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
 
@@ -49,6 +50,7 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      ...terminalRemotaId.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Sudah ada kontainer dengan nama proyek Compose ini yang dijalankan dari folder lain. Tidak ada yang diubah agar proyek tidak tercampur.',
       'contenedores.compose_proveedor':
@@ -2601,6 +2603,7 @@ export const idExtra: TextosParciales = {
         'Pengguna mana pun di server dapat mengubahnya: hindari memberi izin tulis kepada «lainnya».',
     },
     lista: {
+      terminalRemota: terminalRemotaId.lista,
       saludDiscos: {
         nombre: 'Kesehatan disk',
         descripcion: 'Status setiap disk, peristiwanya, dan cara putusan ditentukan.',
@@ -6093,4 +6096,5 @@ export const idExtra: TextosParciales = {
     ayudaRotas:
       'Penanda blok WolfCore Dev tidak lengkap atau berulang: perbaiki di editor sebelum menambah atau menghapus aturan.',
   },
+  terminalRemota: terminalRemotaId.ui,
 };

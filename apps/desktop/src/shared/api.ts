@@ -1,4 +1,15 @@
 import type {
+  CastLeido,
+  HostGuardado,
+  HuellaConocida,
+  OpcionesConexionTerminal,
+  ResultadoSubidaAsciinema,
+  ResumenGrabacion,
+  RevisionCast,
+  SesionPutty,
+  VisibilidadAsciinema,
+} from '@pel/core';
+import type {
   EstadoLmStudio,
   SugerenciaModeloPublica,
   AccionCompose,
@@ -2822,6 +2833,68 @@ export interface ApiEntorno {
      */
     abrirCarpeta(idAnalisis: string, idFila: number): Promise<void>;
   };
+  /**
+   * Terminal remota (SSH y Telnet). Las sesiones viven en el proceso principal con un id opaco; la
+   * salida llega por `terminal:datos` y los cambios de fase (huella por confirmar, conectada,
+   * cerrada con su error) por `terminal:estado`. Ningún método devuelve un secreto.
+   */
+  terminalRemota: {
+    /** Hosts guardados (sin secretos). */
+    hosts(): Promise<HostGuardado[]>;
+    /** Crea (sin `id`) o reemplaza un host guardado. */
+    guardarHost(h: Omit<HostGuardado, 'id'> & { id?: string | null }): Promise<HostGuardado>;
+    /** Borra el host y su contraseña recordada. `confirmado` solo vale `true`. */
+    borrarHost(id: string, confirmado: true): Promise<void>;
+    /** Sesiones SSH y Telnet guardadas en PuTTY (lectura del registro; [] si no hay). */
+    sesionesPutty(): Promise<SesionPutty[]>;
+    /** Diálogo para elegir la clave privada; la ruta queda registrada para conectar. */
+    elegirClave(): Promise<string | null>;
+    /**
+     * Abre una sesión. `contrasena` y `frase` se usan y se olvidan; `usarGuardada` lee la del
+     * host; `recordar` la guarda cifrada (solo si la persona lo pidió).
+     */
+    conectar(
+      o: OpcionesConexionTerminal,
+      secretos?: {
+        contrasena?: string | null;
+        frase?: string | null;
+        usarGuardada?: boolean;
+        recordar?: boolean;
+      },
+    ): Promise<{ id: string }>;
+    hayContrasena(hostId: string): Promise<boolean>;
+    olvidarContrasena(hostId: string): Promise<void>;
+    escribir(id: string, datos: string): Promise<void>;
+    redimensionar(id: string, columnas: number, filas: number): Promise<void>;
+    /** Cierra la sesión y descarta su grabación sin guardar. */
+    cerrar(id: string): Promise<void>;
+    /** Respuesta a «¿confía en esta huella?» (fase `huella`). */
+    confirmarHuella(id: string, aceptar: boolean): Promise<void>;
+    huellas(): Promise<HuellaConocida[]>;
+    /** Borra la huella guardada de un servidor (tras un cambio de huella). Solo con `true`. */
+    olvidarHuella(host: string, puerto: number, confirmado: true): Promise<boolean>;
+    /** Empieza a grabar; `entrada` graba también las teclas (puede capturar contraseñas). */
+    iniciarGrabacion(id: string, entrada: boolean): Promise<void>;
+    detenerGrabacion(id: string): Promise<ResumenGrabacion>;
+    /** Diálogo «Guardar como» y escritura en un archivo nuevo; null si se cancela. */
+    guardarGrabacion(id: string, nombreSugerido?: string): Promise<{ ruta: string } | null>;
+    descartarGrabacion(id: string): Promise<void>;
+    /** Diálogo para abrir un .cast. */
+    elegirCast(): Promise<string | null>;
+    abrirCast(ruta: string): Promise<CastLeido>;
+    /** Posibles secretos y teclas grabadas antes de subir. */
+    revisarCast(ruta: string): Promise<RevisionCast>;
+    servidorAsciinema(): Promise<string>;
+    guardarServidorAsciinema(servidor: string): Promise<string>;
+    /** Sube el .cast a asciinema (solo tras el diálogo de confirmación). */
+    subirAsciinema(
+      ruta: string,
+      o: { titulo?: string | null; visibilidad: VisibilidadAsciinema; servidor?: string | null },
+      confirmado: true,
+    ): Promise<ResultadoSubidaAsciinema>;
+    /** Abre en el navegador del sistema la página para vincular este equipo a su cuenta. */
+    vincularAsciinema(servidor: string | null, confirmado: true): Promise<void>;
+  };
   miRed: {
     /** Carpetas que este equipo comparte, con las administrativas marcadas. */
     carpetas(): Promise<CarpetaCompartida[]>;
@@ -3761,6 +3834,31 @@ export const RUTAS_IPC = [
   'discoUso.abrirCarpeta',
   'miRed.carpetas',
   'miRed.dejarDeCompartir',
+  'terminalRemota.hosts',
+  'terminalRemota.guardarHost',
+  'terminalRemota.borrarHost',
+  'terminalRemota.sesionesPutty',
+  'terminalRemota.elegirClave',
+  'terminalRemota.conectar',
+  'terminalRemota.hayContrasena',
+  'terminalRemota.olvidarContrasena',
+  'terminalRemota.escribir',
+  'terminalRemota.redimensionar',
+  'terminalRemota.cerrar',
+  'terminalRemota.confirmarHuella',
+  'terminalRemota.huellas',
+  'terminalRemota.olvidarHuella',
+  'terminalRemota.iniciarGrabacion',
+  'terminalRemota.detenerGrabacion',
+  'terminalRemota.guardarGrabacion',
+  'terminalRemota.descartarGrabacion',
+  'terminalRemota.elegirCast',
+  'terminalRemota.abrirCast',
+  'terminalRemota.revisarCast',
+  'terminalRemota.servidorAsciinema',
+  'terminalRemota.guardarServidorAsciinema',
+  'terminalRemota.subirAsciinema',
+  'terminalRemota.vincularAsciinema',
   'miRed.lectura',
   'miRed.conexion',
   'miRed.ipPublica',
@@ -3976,5 +4074,7 @@ export const EVENTOS_IPC = [
   'inspector:peticion',
   'captura:imagen',
   'grabacion:estado',
+  'terminal:datos',
+  'terminal:estado',
   'actualizador:estado',
 ] as const satisfies readonly (keyof EventosNucleo)[];

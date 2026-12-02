@@ -204,6 +204,11 @@ export class Rutas {
     return path.join(this.base, 'etc', 'uso-ia.json');
   }
 
+  /** known_hosts propio de la terminal remota (huellas SHA256 confirmadas): etc/ssh-huellas.json. */
+  huellasSsh(): string {
+    return path.join(this.base, 'etc', 'ssh-huellas.json');
+  }
+
   /** Secretos cifrados con safeStorage (token de GitHub, claves de IA): etc/secretos/. */
   secretos(): string {
     return path.join(this.base, 'etc', 'secretos');

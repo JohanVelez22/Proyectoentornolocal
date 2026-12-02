@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaHi } from '../terminalRemota/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
 
@@ -48,6 +49,7 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      ...terminalRemotaHi.codigos,
       'contenedores.compose_proyecto_ajeno':
         'इस Compose प्रोजेक्ट के नाम वाले कंटेनर पहले से किसी दूसरे फ़ोल्डर से शुरू किए गए हैं। प्रोजेक्ट मिल न जाएँ, इसलिए कुछ नहीं बदला जाएगा।',
       'contenedores.compose_proveedor':
@@ -2488,6 +2490,7 @@ export const hiExtra: TextosParciales = {
       avisoOtros: 'सर्वर का कोई भी उपयोगकर्ता इसे बदल सकता है: «अन्य» को लिखने की अनुमति देने से बचें।',
     },
     lista: {
+      terminalRemota: terminalRemotaHi.lista,
       saludDiscos: {
         nombre: 'डिस्क की सेहत',
         descripcion: 'हर डिस्क की स्थिति, उसकी घटनाएँ और निर्णय कैसे तय होता है।',
@@ -5842,4 +5845,5 @@ export const hiExtra: TextosParciales = {
     ayudaRotas:
       'WolfCore Dev ब्लॉक के चिह्न अधूरे या दोहराए गए हैं: नियम जोड़ने या हटाने से पहले उन्हें एडिटर में ठीक करें।',
   },
+  terminalRemota: terminalRemotaHi.ui,
 };

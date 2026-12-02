@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ConfigTerminalRemotaSchema } from './terminalRemota/tipos';
 import { IDIOMAS_UI } from './constantesUi';
 import { TIPOS_AVISO, type TipoAviso } from './avisos/tipos';
 import { ID_PROVEEDOR_SMTP, ListaProveedoresSmtpSchema } from './correo/proveedores';
@@ -1063,6 +1064,8 @@ export const ConfigSchema = z.object({
   captura: CapturaConfigSchema.catch(() => CapturaConfigSchema.parse({})),
   /** Grabación de pantalla (G2g): opciones, atajo para detener y topes. */
   grabacion: GrabacionConfigSchema.catch(() => GrabacionConfigSchema.parse({})),
+  /** Terminal remota (SSH y Telnet): hosts guardados SIN secretos y servidor de asciinema. */
+  terminalRemota: ConfigTerminalRemotaSchema.catch(() => ConfigTerminalRemotaSchema.parse({})),
 });
 export type Config = z.infer<typeof ConfigSchema>;
 

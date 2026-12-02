@@ -510,6 +510,30 @@
     "u": "https://github.com/xmldom/xmldom"
   },
   {
+    "n": "@xterm/addon-fit",
+    "v": "0.11.0",
+    "l": "MIT",
+    "u": "https://github.com/xtermjs/xterm.js/tree/master/addons/addon-fit"
+  },
+  {
+    "n": "@xterm/addon-search",
+    "v": "0.16.0",
+    "l": "MIT",
+    "u": "https://github.com/xtermjs/xterm.js/tree/master/addons/addon-search"
+  },
+  {
+    "n": "@xterm/addon-web-links",
+    "v": "0.12.0",
+    "l": "MIT",
+    "u": "https://github.com/xtermjs/xterm.js/tree/master/addons/addon-web-links"
+  },
+  {
+    "n": "@xterm/xterm",
+    "v": "6.0.0",
+    "l": "MIT",
+    "u": "https://github.com/xtermjs/xterm.js"
+  },
+  {
     "n": "@zxcvbn-ts/core",
     "v": "4.3.0",
     "l": "MIT",
@@ -612,6 +636,12 @@
     "u": "https://github.com/es-shims/ArrayBuffer.prototype.slice#readme"
   },
   {
+    "n": "asn1",
+    "v": "0.2.6",
+    "l": "MIT",
+    "u": "https://github.com/joyent/node-asn1"
+  },
+  {
     "n": "ast-kit",
     "v": "3.0.1",
     "l": "MIT",
@@ -670,6 +700,12 @@
     "v": "1.5.1",
     "l": "MIT",
     "u": "https://github.com/beatgammit/base64-js"
+  },
+  {
+    "n": "bcrypt-pbkdf",
+    "v": "1.0.2",
+    "l": "BSD-3-Clause",
+    "u": "https://github.com/joyent/node-bcrypt-pbkdf"
   },
   {
     "n": "bcryptjs",
@@ -765,6 +801,12 @@
     "n": "buffers",
     "v": "0.1.1",
     "l": "Ver el paquete",
+    "u": ""
+  },
+  {
+    "n": "buildcheck",
+    "v": "0.0.7",
+    "l": "MIT",
     "u": ""
   },
   {
@@ -904,6 +946,12 @@
     "v": "2.8.6",
     "l": "MIT",
     "u": ""
+  },
+  {
+    "n": "cpu-features",
+    "v": "0.0.10",
+    "l": "MIT",
+    "u": "https://github.com/mscdex/cpu-features"
   },
   {
     "n": "crc-32",
@@ -2730,6 +2778,12 @@
     "u": "https://github.com/mysqljs/sql-escaper"
   },
   {
+    "n": "ssh2",
+    "v": "1.17.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
     "n": "statuses",
     "v": "2.0.2",
     "l": "MIT",
@@ -2848,6 +2902,12 @@
     "v": "1.14.1",
     "l": "0BSD",
     "u": "https://www.typescriptlang.org/"
+  },
+  {
+    "n": "tweetnacl",
+    "v": "0.14.5",
+    "l": "Unlicense",
+    "u": "https://tweetnacl.js.org"
   },
   {
     "n": "type-is",

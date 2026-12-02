@@ -11,6 +11,7 @@ import { literalPowerShell } from './literalPowerShell';
 import { detectarVirtualizacion, type EntornoVirtualizado } from './virtualizacionWin';
 import { rutaBasePorDefecto } from './carpetas';
 import { detectarCarpetasNubeWin } from './carpetasNubeWin';
+import { leerSesionesPuttyWin } from './terminalRemota';
 import { crearDetectorSoloNubeWin } from './soloNubeWin';
 import { editoresPorRegistro } from './editoresRegistroWin';
 import { editoresWindows, NOMBRES_EDITOR } from './editoresWin';
@@ -2307,6 +2308,15 @@ export class PlataformaWindows implements PlataformaCompleta {
   /** Marcadores «solo en la nube» por sus atributos (GetFileAttributesW; nunca descarga). */
   detectorSoloNube(): Promise<((ruta: string) => boolean) | null> {
     return crearDetectorSoloNubeWin();
+  }
+
+  /** Sesiones guardadas de PuTTY (terminal remota): `reg.exe query`, solo lectura. */
+  sesionesPutty(): Promise<string> {
+    return leerSesionesPuttyWin(
+      this.entorno,
+      async (archivo, args, plazoMs) =>
+        (await this.ejecutar(archivo, args, { timeoutMs: plazoMs })).stdout,
+    );
   }
 
   /** OneDrive, Google Drive y Dropbox: solo lectura del entorno, del registro y de info.json. */

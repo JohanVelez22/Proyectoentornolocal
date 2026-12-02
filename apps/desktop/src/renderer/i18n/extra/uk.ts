@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaUk } from '../terminalRemota/uk';
 
 const pr = new Intl.PluralRules('uk');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -57,6 +58,7 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      ...terminalRemotaUk.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Уже є контейнери з назвою цього проєкту Compose, запущені з іншої папки. Нічого не змінюється, щоб не змішувати проєкти.',
       'contenedores.compose_proveedor':
@@ -2626,6 +2628,7 @@ export const ukExtra: TextosParciales = {
         'Будь-який користувач сервера зможе його змінити: не надавайте право запису групі «інші».',
     },
     lista: {
+      terminalRemota: terminalRemotaUk.lista,
       saludDiscos: {
         nombre: 'Стан дисків',
         descripcion: 'Стан кожного диска, його події та як ухвалюється вердикт.',
@@ -6159,4 +6162,5 @@ export const ukExtra: TextosParciales = {
     ayudaRotas:
       'Позначки блоку WolfCore Dev неповні або повторюються: виправте їх у редакторі, перш ніж додавати чи вилучати правила.',
   },
+  terminalRemota: terminalRemotaUk.ui,
 };

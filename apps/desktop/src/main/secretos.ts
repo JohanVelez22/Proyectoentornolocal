@@ -30,11 +30,14 @@ export interface CifradoSeguro {
  * (valor secreto del cliente HTTP de Herramientas: autenticación, cabeceras o variables) o
  * `telegram` (token del bot de Telegram, que viaja en la ruta de cada URL de su API) o
  * `copias:<s3-clave|s3-secreta|contrasena>` (claves de S3 y contraseña recordada de las copias
- * de seguridad, G3d).
+ * de seguridad, G3d) o `ssh:<16 hex>` (contraseña de un host de la terminal remota, solo si la
+ * persona pidió recordarla) o `asciinema` (install-id con el que se sube a asciinema.org).
  */
 export type IdSecreto =
   | 'github'
   | 'telegram'
+  | 'asciinema'
+  | `ssh:${string}`
   | `ia:${string}`
   | `bd:${string}`
   | `smtp:${string}`
@@ -79,6 +82,11 @@ const valorHttpValido = (v: string): boolean =>
   !/[\r\n\0]/.test(v) &&
   Buffer.byteLength(v, 'utf8') <= MAX_BYTES_HTTP;
 
+/** Ids de host de la terminal remota: 16 hex. */
+const ID_HOST_SSH = /^[a-f0-9]{16}$/;
+/** install-id de asciinema: un UUID (lo genera el proceso principal). */
+const VALOR_ASCIINEMA = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+
 /** Secretos de las copias de seguridad (G3d). */
 const IDS_COPIAS = new Set(['s3-clave', 's3-secreta', 'contrasena']);
 /** La contraseña de las copias: UTF-8 de 10 a 1024 caracteres, sin saltos de línea ni NUL. */
@@ -89,6 +97,10 @@ const contrasenaValida = (v: string): boolean =>
 function archivoDe(id: IdSecreto): string {
   if (id === 'github') return 'github.bin';
   if (id === 'telegram') return 'telegram.bin';
+  if (id === 'asciinema') return 'asciinema.bin';
+  if (typeof id === 'string' && id.startsWith('ssh:') && ID_HOST_SSH.test(id.slice(4))) {
+    return `ssh-${id.slice(4)}.bin`;
+  }
   if (typeof id === 'string' && id.startsWith('ia:') && ID_PROVEEDOR_IA.test(id.slice(3))) {
     return `ia-${id.slice(3)}.bin`;
   }
@@ -198,12 +210,15 @@ export class AlmacenSecretos {
     const destino = this.ruta(id);
     // Los valores del cliente HTTP se guardan tal cual (sin recortar): una cookie o una contraseña
     // pueden empezar o terminar con espacios.
-    const esHttp = id.startsWith('http:');
+    // La contraseña de SSH tampoco: los espacios del principio o del final son parte de ella.
+    const esHttp = id.startsWith('http:') || id.startsWith('ssh:');
     // La contraseña de las copias tampoco se recorta: un espacio al final es parte de ella.
     const esContrasena = id === 'copias:contrasena';
     const v = typeof valor === 'string' ? (esHttp || esContrasena ? valor : valor.trim()) : '';
     if (id === 'github') validarToken(v);
-    else if (id === 'telegram') {
+    else if (id === 'asciinema') {
+      if (!VALOR_ASCIINEMA.test(v)) throw new Error(MENSAJE_VALOR);
+    } else if (id === 'telegram') {
       if (!esTokenTelegram(v)) throw new Error(MENSAJE_VALOR);
     } else if (esHttp) {
       if (!valorHttpValido(v)) throw new Error(MENSAJE_VALOR);

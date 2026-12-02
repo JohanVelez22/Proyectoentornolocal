@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { terminalRemotaNl } from '../terminalRemota/nl';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -52,6 +53,7 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      ...terminalRemotaNl.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Er zijn al containers met de naam van dit Compose-project die vanuit een andere map zijn gestart. Er wordt niets aangeraakt, om projecten niet te mengen.',
       'contenedores.compose_proveedor':
@@ -2691,6 +2693,7 @@ export const nlExtra: TextosParciales = {
         'Elke gebruiker op de server kan het wijzigen: geef «anderen» liever geen schrijfrechten.',
     },
     lista: {
+      terminalRemota: terminalRemotaNl.lista,
       saludDiscos: {
         nombre: 'Schijfgezondheid',
         descripcion: 'Status van elke schijf, de gebeurtenissen en hoe het oordeel wordt bepaald.',
@@ -6252,4 +6255,5 @@ export const nlExtra: TextosParciales = {
     ayudaRotas:
       'De markeringen van het WolfCore Dev-blok zijn onvolledig of dubbel: herstel ze in de editor voordat u regels toevoegt of verwijdert.',
   },
+  terminalRemota: terminalRemotaNl.ui,
 };

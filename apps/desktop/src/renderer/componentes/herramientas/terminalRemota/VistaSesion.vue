@@ -1,0 +1,456 @@
+<script setup lang="ts">
+/**
+ * Una pestaña de la terminal remota: barra (estado, grabar, buscar, copiar, pegar, reconectar,
+ * cerrar), la terminal xterm y los avisos fijos (Telnet sin cifrar, huella cambiada, errores).
+ */
+import { NAlert, NButton, NCheckbox, NInput, NModal, NTag, useDialog, useMessage } from 'naive-ui';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import type { ResumenGrabacion } from '@pel/core';
+import { api } from '../../../api';
+import { textos } from '../../../i18n';
+import { mensajeDeError, traducirError } from '../../../utilidades/errores';
+import { formatoTiempo, nombreCast } from '../../../utilidades/terminalRemota';
+import {
+  ajustar,
+  cerrarSesion,
+  montar,
+  pegarDesdePortapapeles,
+  reconectar,
+  sesionPorClave,
+  terminalDe,
+} from './sesiones';
+
+const props = defineProps<{ clave: number }>();
+const emit = defineEmits<{ reproducir: [ruta: string]; subir: [ruta: string] }>();
+
+const t = textos.terminalRemota;
+const dialogo = useDialog();
+const mensaje = useMessage();
+const contenedor = ref<HTMLElement | null>(null);
+const sesion = computed(() => sesionPorClave(props.clave));
+const error = ref<string | null>(null);
+
+const busqueda = reactive({ visible: false, texto: '' });
+const grabar = reactive({ visible: false, entrada: false });
+const resultado = reactive({
+  visible: false,
+  resumen: null as ResumenGrabacion | null,
+  ruta: null as string | null,
+});
+const contrasena = reactive({ visible: false, valor: '' });
+
+let observador: ResizeObserver | null = null;
+
+function colgar(): void {
+  if (!contenedor.value) return;
+  montar(props.clave, contenedor.value);
+  terminalDe(props.clave)?.term.focus();
+}
+
+onMounted(() => {
+  colgar();
+  if (typeof ResizeObserver !== 'undefined' && contenedor.value) {
+    observador = new ResizeObserver(() => ajustar(props.clave));
+    observador.observe(contenedor.value);
+  }
+});
+onBeforeUnmount(() => observador?.disconnect());
+watch(
+  () => props.clave,
+  () => void nextTick(colgar),
+);
+
+const textoError = computed(() => {
+  const e = sesion.value?.error;
+  if (!e) return null;
+  return traducirError({ codigo: e.codigo, datos: e.datos, message: '' } as never);
+});
+const huellaCambiada = computed(() => sesion.value?.error?.codigo === 'ssh.huella_cambiada');
+const destino = computed(() => {
+  const c = sesion.value?.conexion;
+  if (!c) return '';
+  return `${c.usuario ? `${c.usuario}@` : ''}${c.host}:${c.puerto}`;
+});
+
+function buscar(adelante: boolean): void {
+  const x = terminalDe(props.clave);
+  if (!x || !busqueda.texto) return;
+  if (adelante) x.buscar.findNext(busqueda.texto);
+  else x.buscar.findPrevious(busqueda.texto);
+}
+
+async function copiar(): Promise<void> {
+  const sel = terminalDe(props.clave)?.term.getSelection() ?? '';
+  if (!sel) {
+    mensaje.info(t.sinSeleccion);
+    return;
+  }
+  await api().sistema.copiar(sel);
+  mensaje.success(t.copiado);
+}
+
+async function empezarGrabacion(): Promise<void> {
+  const s = sesion.value;
+  if (!s?.id) return;
+  grabar.visible = false;
+  try {
+    await api().terminalRemota.iniciarGrabacion(s.id, grabar.entrada);
+  } catch (e) {
+    error.value = mensajeDeError(e);
+  } finally {
+    grabar.entrada = false;
+  }
+}
+
+async function detenerGrabacion(): Promise<void> {
+  const s = sesion.value;
+  if (!s?.id) return;
+  try {
+    resultado.resumen = await api().terminalRemota.detenerGrabacion(s.id);
+    resultado.ruta = null;
+    resultado.visible = true;
+    s.grabacionPendiente = true;
+  } catch (e) {
+    error.value = mensajeDeError(e);
+  }
+}
+
+async function guardarGrabacion(): Promise<void> {
+  const s = sesion.value;
+  if (!s?.id) return;
+  try {
+    const r = await api().terminalRemota.guardarGrabacion(
+      s.id,
+      nombreCast(s.conexion.host, new Date()),
+    );
+    if (!r) return;
+    resultado.ruta = r.ruta;
+    s.grabacionPendiente = false;
+    s.grabacionLlena = false;
+  } catch (e) {
+    error.value = mensajeDeError(e);
+  }
+}
+
+async function descartarGrabacion(): Promise<void> {
+  const s = sesion.value;
+  resultado.visible = false;
+  if (!s?.id) return;
+  await api()
+    .terminalRemota.descartarGrabacion(s.id)
+    .catch(() => undefined);
+  s.grabacionPendiente = false;
+  s.grabacionLlena = false;
+}
+
+function borrarHuella(): void {
+  const c = sesion.value?.conexion;
+  if (!c) return;
+  dialogo.warning({
+    title: t.borrarHuellaTitulo,
+    content: t.borrarHuellaTexto,
+    positiveText: t.borrarHuella,
+    negativeText: t.cancelar,
+    onPositiveClick: async () => {
+      try {
+        await api().terminalRemota.olvidarHuella(c.host, c.puerto, true);
+        mensaje.success(t.huellaBorrada);
+      } catch (e) {
+        error.value = mensajeDeError(e);
+      }
+    },
+  });
+}
+
+async function volverAConectar(clave?: string): Promise<void> {
+  const s = sesion.value;
+  if (!s) return;
+  error.value = null;
+  const c = s.conexion;
+  // Con contraseña y sin una recordada, se vuelve a pedir (nunca se guardó en la ventana).
+  if (c.protocolo === 'ssh' && (c.auth ?? 'contrasena') === 'contrasena' && !s.usarGuardada) {
+    if (clave === undefined) {
+      contrasena.valor = '';
+      contrasena.visible = true;
+      return;
+    }
+  }
+  try {
+    await reconectar(props.clave, { contrasena: clave ?? null, usarGuardada: s.usarGuardada });
+  } catch (e) {
+    error.value = mensajeDeError(e);
+  }
+}
+
+function enviarContrasena(): void {
+  const v = contrasena.valor;
+  contrasena.visible = false;
+  contrasena.valor = '';
+  void volverAConectar(v);
+}
+
+function cerrar(): void {
+  void cerrarSesion(props.clave);
+}
+</script>
+
+<template>
+  <div v-if="sesion" class="vista" data-testid="tr-sesion">
+    <div class="barra">
+      <NTag
+        size="small"
+        round
+        :type="
+          sesion.fase === 'conectado' ? 'success' : sesion.fase === 'cerrado' ? 'default' : 'info'
+        "
+        data-testid="tr-fase"
+      >
+        {{ t.fases[sesion.fase] }}
+      </NTag>
+      <span class="destino herr-mono">{{ destino }}</span>
+      <NTag v-if="sesion.grabando" size="small" type="error" round data-testid="tr-grabando">
+        ● {{ t.grabando }}
+      </NTag>
+      <span class="hueco" />
+      <NButton
+        v-if="!sesion.grabando"
+        size="small"
+        secondary
+        :disabled="sesion.fase !== 'conectado'"
+        data-testid="tr-grabar"
+        @click="grabar.visible = true"
+      >
+        {{ t.grabar }}
+      </NButton>
+      <NButton
+        v-else
+        size="small"
+        type="error"
+        secondary
+        data-testid="tr-detener"
+        @click="detenerGrabacion"
+      >
+        {{ t.detener }}
+      </NButton>
+      <NButton size="small" quaternary @click="busqueda.visible = !busqueda.visible">
+        {{ t.buscar }}
+      </NButton>
+      <NButton size="small" quaternary @click="copiar">{{ t.copiar }}</NButton>
+      <NButton
+        size="small"
+        quaternary
+        :disabled="sesion.fase !== 'conectado'"
+        @click="pegarDesdePortapapeles(clave)"
+      >
+        {{ t.pegar }}
+      </NButton>
+      <NButton
+        v-if="sesion.fase === 'cerrado'"
+        size="small"
+        secondary
+        data-testid="tr-reconectar"
+        @click="volverAConectar()"
+      >
+        {{ t.reconectar }}
+      </NButton>
+      <NButton size="small" quaternary data-testid="tr-cerrar" @click="cerrar">
+        {{ t.cerrarSesion }}
+      </NButton>
+    </div>
+
+    <NAlert
+      v-if="sesion.protocolo === 'telnet'"
+      type="warning"
+      :title="t.avisoTelnetTitulo"
+      :bordered="false"
+      data-testid="tr-aviso-telnet-sesion"
+    >
+      {{ t.avisoTelnet }}
+    </NAlert>
+
+    <NAlert
+      v-if="huellaCambiada"
+      type="error"
+      :title="t.huellaCambiadaTitulo"
+      data-testid="tr-huella-cambiada"
+    >
+      <p>{{ t.huellaCambiadaTexto }}</p>
+      <dl class="herr-datos">
+        <dt>{{ t.huellaServidor }}</dt>
+        <dd>{{ destino }}</dd>
+        <dt>{{ t.huellaAnterior }}</dt>
+        <dd>{{ sesion.huellaAnterior }}</dd>
+        <dt>{{ t.huellaNueva }}</dt>
+        <dd>{{ sesion.huella?.huella }}</dd>
+      </dl>
+      <div class="herr-fila separado">
+        <NButton size="small" type="error" secondary @click="borrarHuella">
+          {{ t.borrarHuella }}
+        </NButton>
+      </div>
+    </NAlert>
+    <NAlert v-else-if="textoError" type="error" :bordered="false" data-testid="tr-error-sesion">
+      {{ textoError }}
+    </NAlert>
+    <p v-if="error" class="herr-error" role="alert">{{ error }}</p>
+
+    <div v-if="sesion.grabacionPendiente && !resultado.visible" class="herr-fila pendiente">
+      <span>{{ sesion.grabacionLlena ? t.grabacionLlena : t.grabacionPendiente }}</span>
+      <NButton size="small" secondary @click="detenerGrabacion">{{ t.guardarCast }}</NButton>
+    </div>
+
+    <div v-if="busqueda.visible" class="herr-fila">
+      <NInput
+        v-model:value="busqueda.texto"
+        size="small"
+        class="buscador"
+        :placeholder="t.buscarPlaceholder"
+        @keyup.enter="buscar(true)"
+      />
+      <NButton size="small" @click="buscar(false)">{{ t.anterior }}</NButton>
+      <NButton size="small" @click="buscar(true)">{{ t.siguiente }}</NButton>
+    </div>
+
+    <div ref="contenedor" class="terminal" data-testid="tr-terminal" />
+    <p class="herr-tenue">{{ t.atajos }}</p>
+
+    <NModal
+      v-model:show="grabar.visible"
+      preset="card"
+      style="width: min(520px, 92vw)"
+      :title="t.grabarTitulo"
+    >
+      <p>{{ t.grabarTexto }}</p>
+      <NCheckbox v-model:checked="grabar.entrada" data-testid="tr-grabar-entrada">
+        {{ t.grabarEntrada }}
+      </NCheckbox>
+      <p class="herr-tenue">{{ t.grabarEntradaAviso }}</p>
+      <template #footer>
+        <div class="herr-fila fin">
+          <NButton @click="grabar.visible = false">{{ t.cancelar }}</NButton>
+          <NButton type="primary" data-testid="tr-grabar-empezar" @click="empezarGrabacion">
+            {{ t.grabarEmpezar }}
+          </NButton>
+        </div>
+      </template>
+    </NModal>
+
+    <NModal
+      v-model:show="resultado.visible"
+      preset="card"
+      style="width: min(520px, 92vw)"
+      :title="t.grabacionTitulo"
+    >
+      <template v-if="resultado.resumen">
+        <p>
+          {{
+            t.grabacionResumen(
+              formatoTiempo(resultado.resumen.segundos),
+              Math.max(1, Math.round(resultado.resumen.bytes / 1024)),
+            )
+          }}
+        </p>
+        <p v-if="resultado.resumen.llena" class="herr-tenue">{{ t.grabacionLlena }}</p>
+        <p v-if="resultado.resumen.conEntrada" class="herr-tenue">{{ t.conEntrada }}</p>
+      </template>
+      <p v-if="resultado.ruta" class="herr-ok">{{ t.guardadaEn(resultado.ruta) }}</p>
+      <template #footer>
+        <div class="herr-fila fin">
+          <template v-if="!resultado.ruta">
+            <NButton @click="descartarGrabacion">{{ t.descartar }}</NButton>
+            <NButton type="success" data-testid="tr-guardar-cast" @click="guardarGrabacion">
+              {{ t.guardarCast }}
+            </NButton>
+          </template>
+          <template v-else>
+            <NButton
+              secondary
+              @click="
+                resultado.visible = false;
+                emit('subir', resultado.ruta);
+              "
+            >
+              {{ t.subir }}
+            </NButton>
+            <NButton
+              type="primary"
+              @click="
+                resultado.visible = false;
+                emit('reproducir', resultado.ruta);
+              "
+            >
+              {{ t.reproducir }}
+            </NButton>
+          </template>
+        </div>
+      </template>
+    </NModal>
+
+    <NModal
+      v-model:show="contrasena.visible"
+      preset="card"
+      style="width: min(520px, 92vw)"
+      :title="t.contrasenaTitulo(destino)"
+    >
+      <NInput
+        v-model:value="contrasena.valor"
+        type="password"
+        show-password-on="click"
+        :input-props="{ autocomplete: 'off' }"
+        @keyup.enter="enviarContrasena"
+      />
+      <template #footer>
+        <div class="herr-fila fin">
+          <NButton @click="contrasena.visible = false">{{ t.cancelar }}</NButton>
+          <NButton type="primary" :disabled="!contrasena.valor" @click="enviarContrasena">
+            {{ t.conectar }}
+          </NButton>
+        </div>
+      </template>
+    </NModal>
+  </div>
+</template>
+
+<style scoped>
+.vista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+}
+.barra {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+}
+.destino {
+  font-size: var(--wc-texto-xs);
+  color: var(--wc-texto-secundario);
+}
+.hueco {
+  flex: 1;
+}
+.terminal {
+  height: 460px;
+  padding: var(--wc-esp-2);
+  border-radius: var(--wc-radio-sm);
+  border: 1px solid var(--wc-borde);
+  background: var(--wc-superficie-hundida);
+  overflow: hidden;
+}
+.buscador {
+  flex: 1;
+  max-width: 320px;
+}
+.pendiente {
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-radius: var(--wc-radio-sm);
+  background: var(--wc-superficie-hundida);
+}
+.separado {
+  margin-top: var(--wc-esp-2);
+}
+.fin {
+  justify-content: flex-end;
+}
+</style>
