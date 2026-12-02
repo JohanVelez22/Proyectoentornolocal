@@ -60,7 +60,7 @@ import type {
   UnidadDisco,
 } from './tipos';
 import type { EdicionWindows } from './edicionWin';
-import type { DisponibilidadSandbox } from './sandboxWin';
+import type { CarpetasVetadasSandbox, DisponibilidadSandbox } from './sandboxWin';
 import type { ResultadoWsl } from './wslWin';
 import { CATALOGO_DISTROS_WSL, pasosInstalarWsl } from './wslGuiadoWin';
 import type { DiagnosticoWsl, DistroWslInstalable } from './wslGuiadoWin';
@@ -730,6 +730,12 @@ export class PlataformaFalsa implements PlataformaCompleta {
   sandboxFalso: DisponibilidadSandbox = { disponible: false, motivo: 'edicion-home' };
   /** Los `.wsb` que se pidieron abrir (nunca se abre nada de verdad). */
   sandboxAbiertos: string[] = [];
+
+  /** Carpetas vetadas del Sandbox (por defecto, ninguna). */
+  vetadasSandbox: CarpetasVetadasSandbox = { usuario: [], sistema: [] };
+  carpetasVetadasSandbox(): CarpetasVetadasSandbox {
+    return { usuario: [...this.vetadasSandbox.usuario], sistema: [...this.vetadasSandbox.sistema] };
+  }
 
   async windowsSandbox(): Promise<DisponibilidadSandbox> {
     return { ...this.sandboxFalso };

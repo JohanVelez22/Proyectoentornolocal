@@ -87,7 +87,9 @@ import {
 import { pasosHomeAPro, scriptPuntoRestauracion, SALIDA_PUNTO_RESTAURACION } from './edicionProWin';
 import { leerEdicionWindows, type EdicionWindows } from './edicionWin';
 import {
+  carpetasVetadasWindows,
   disponibilidadSandbox,
+  type CarpetasVetadasSandbox,
   rutaWindowsSandbox,
   type DisponibilidadSandbox,
 } from './sandboxWin';
@@ -1494,6 +1496,11 @@ export class PlataformaWindows implements PlataformaCompleta {
   async windowsSandbox(): Promise<DisponibilidadSandbox> {
     if (this.existeRuta(rutaWindowsSandbox(this.entorno))) return disponibilidadSandbox(true, null);
     return disponibilidadSandbox(false, await this.edicionWindows().catch(() => null));
+  }
+
+  /** Perfil, carpetas del usuario y del sistema que el Sandbox nunca mapea (B2). */
+  carpetasVetadasSandbox(): CarpetasVetadasSandbox {
+    return carpetasVetadasWindows(this.entorno, this.rutasProtegidas());
   }
 
   /** `WindowsSandbox.exe <archivo.wsb>` por ruta absoluta, ventana propia, sin elevar. */

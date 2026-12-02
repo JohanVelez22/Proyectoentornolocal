@@ -7,7 +7,7 @@ import type {
 import type { PerfilRed, ReglasEntrada } from './firewallWin';
 import type { Readable } from 'node:stream';
 import type { EdicionWindows } from './edicionWin';
-import type { DisponibilidadSandbox } from './sandboxWin';
+import type { CarpetasVetadasSandbox, DisponibilidadSandbox } from './sandboxWin';
 import type { ResultadoWsl } from './wslWin';
 import type { DiagnosticoWsl, DistroWslInstalable } from './wslGuiadoWin';
 import type { ResultadoPasosElevados } from './pasosElevadosWin';
@@ -462,6 +462,8 @@ export interface CapacidadesPlataforma {
    * ventana propia. Lanza `sandbox.no_disponible` si no existe.
    */
   abrirWindowsSandbox(archivoWsb: string): Promise<void>;
+  /** Carpetas que Windows Sandbox nunca mapea (perfil del usuario, sus carpetas y las del sistema). */
+  carpetasVetadasSandbox(): CarpetasVetadasSandbox;
   /** ¿Se ejecuta con permisos de administrador? Solo consulta; nunca pide elevación. */
   esAdministrador(): Promise<boolean>;
   /**

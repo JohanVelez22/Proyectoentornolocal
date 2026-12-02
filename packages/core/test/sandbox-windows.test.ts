@@ -1,4 +1,11 @@
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Nucleo } from '../src/nucleo';
@@ -7,11 +14,14 @@ import { completarPlataforma } from '../src/plataforma/index';
 import { RESPALDO_MEMORIA_NEUTRO } from '../src/plataforma/respaldoMemoria';
 import {
   CARPETA_EN_SANDBOX,
+  carpetasVetadasWindows,
+  carpetaVetada,
   disponibilidadSandbox,
   generarWsb,
   rutaWindowsSandbox,
 } from '../src/plataforma/sandboxWin';
 import { PlataformaWindows } from '../src/plataforma/win';
+import { enlacesFueraDe } from '../src/proyectos/enlacesExternos';
 import { carpetaTemporal } from './temporales';
 
 describe('Windows Sandbox: .wsb generado (G5c)', () => {
@@ -156,10 +166,12 @@ describe('Windows Sandbox: núcleo (G5c)', () => {
     return { n: nucleo, plataforma, base, proyecto };
   }
 
+  const win = process.platform === 'win32';
+
   it('Home (el equipo del usuario): explica el motivo y no escribe ni abre nada', async () => {
     const { n, plataforma, base } = await crear(false);
     expect(await n.sandboxDisponibilidad()).toEqual({ disponible: false, motivo: 'edicion-home' });
-    await expect(n.abrirEnSandbox('mi-app', false, true)).rejects.toMatchObject({
+    await expect(n.abrirEnSandbox('mi-app', false, 'x', true)).rejects.toMatchObject({
       codigo: 'sandbox.no_disponible',
     });
     expect(plataforma.sandboxAbiertos).toEqual([]);
@@ -169,7 +181,7 @@ describe('Windows Sandbox: núcleo (G5c)', () => {
   it('sin confirmado === true no hace nada', async () => {
     const { n, plataforma } = await crear(true);
     for (const c of [false, undefined, 'si', 1]) {
-      await expect(n.abrirEnSandbox('mi-app', false, c as never)).rejects.toMatchObject({
+      await expect(n.abrirEnSandbox('mi-app', false, 'x', c as never)).rejects.toMatchObject({
         codigo: 'sandbox.confirmacion_requerida',
       });
     }
@@ -177,25 +189,129 @@ describe('Windows Sandbox: núcleo (G5c)', () => {
   });
 
   // El .wsb solo admite rutas de unidad de Windows (en Linux/macOS la carpeta temporal no lo es).
-  it.skipIf(process.platform !== 'win32')(
-    'confirmado: escribe run/sandbox/<id>.wsb con la carpeta real y lo abre',
+  it.skipIf(!win)(
+    'confirmado con la huella mostrada: escribe el .wsb exacto y lo abre',
     async () => {
       const { n, plataforma, base, proyecto } = await crear(true);
-      const vista = await n.sandboxVistaPrevia('mi-app', true);
-      expect(vista).toContain('<Networking>Default</Networking>');
-      await n.abrirEnSandbox('mi-app', false, true);
+      const vista = await n.sandboxVistaPrevia('mi-app', false);
+      expect(vista).toMatchObject({ completo: true, externas: [] });
+      expect(vista.huella).toMatch(/^[0-9a-f]{64}$/);
+      await n.abrirEnSandbox('mi-app', false, vista.huella, true);
       const archivo = path.join(base, 'run', 'sandbox', 'mi-app.wsb');
       expect(plataforma.sandboxAbiertos).toEqual([archivo]);
       const wsb = readFileSync(archivo, 'utf8');
+      expect(wsb).toBe(vista.wsb);
       expect(wsb).toContain(`<HostFolder>${proyecto}</HostFolder>`);
-      expect(wsb).toContain('<Networking>Disable</Networking>');
       expect(wsb).toContain('<ReadOnly>true</ReadOnly>');
     },
   );
 
-  it('un proyecto inexistente o con la carpeta borrada no abre nada', async () => {
+  it.skipIf(!win)('B3: otra huella (red cambiada o vista vieja) no abre nada', async () => {
     const { n, plataforma } = await crear(true);
-    await expect(n.abrirEnSandbox('otro', false, true)).rejects.toThrow();
+    const sinRed = await n.sandboxVistaPrevia('mi-app', false);
+    for (const [red, huella] of [
+      [true, sinRed.huella],
+      [false, '0'.repeat(64)],
+      [false, ''],
+    ] as const) {
+      await expect(n.abrirEnSandbox('mi-app', red, huella, true)).rejects.toMatchObject({
+        codigo: 'sandbox.cambio',
+      });
+    }
     expect(plataforma.sandboxAbiertos).toEqual([]);
+  });
+
+  it.skipIf(!win)(
+    'M2: una unión del proyecto hacia fuera se muestra y exige confirmación aparte',
+    async () => {
+      const { n, plataforma, proyecto } = await crear(true);
+      const fuera = path.join(path.dirname(proyecto), 'fuera');
+      mkdirSync(fuera);
+      mkdirSync(path.join(proyecto, 'interna'));
+      symlinkSync(fuera, path.join(proyecto, 'enlace-fuera'), 'junction');
+      // Una unión que se queda dentro del proyecto no cuenta.
+      symlinkSync(path.join(proyecto, 'interna'), path.join(proyecto, 'enlace-dentro'), 'junction');
+      const vista = await n.sandboxVistaPrevia('mi-app', false);
+      expect(vista.externas).toEqual([{ ruta: 'enlace-fuera', destino: fuera }]);
+      await expect(n.abrirEnSandbox('mi-app', false, vista.huella, true)).rejects.toMatchObject({
+        codigo: 'sandbox.externas_sin_confirmar',
+      });
+      expect(plataforma.sandboxAbiertos).toEqual([]);
+      await n.abrirEnSandbox('mi-app', false, vista.huella, true, true);
+      expect(plataforma.sandboxAbiertos).toHaveLength(1);
+    },
+  );
+
+  it.skipIf(!win)(
+    'B2: el perfil del usuario, sus carpetas o las del sistema no se abren',
+    async () => {
+      const { n, plataforma, proyecto } = await crear(true);
+      for (const vetadas of [
+        { usuario: [proyecto], sistema: [] },
+        { usuario: [path.join(proyecto, 'Documents')], sistema: [] },
+        { usuario: [], sistema: [path.dirname(proyecto)] },
+      ]) {
+        plataforma.vetadasSandbox = vetadas;
+        await expect(n.sandboxVistaPrevia('mi-app', false)).rejects.toMatchObject({
+          codigo: 'sandbox.carpeta_protegida',
+        });
+        await expect(n.abrirEnSandbox('mi-app', false, 'x', true)).rejects.toMatchObject({
+          codigo: 'sandbox.carpeta_protegida',
+        });
+      }
+      expect(plataforma.sandboxAbiertos).toEqual([]);
+    },
+  );
+
+  it('un proyecto inexistente no abre nada', async () => {
+    const { n, plataforma } = await crear(true);
+    await expect(n.abrirEnSandbox('otro', false, 'x', true)).rejects.toThrow();
+    expect(plataforma.sandboxAbiertos).toEqual([]);
+  });
+});
+
+describe('Windows Sandbox: carpetas vetadas y enlaces (G5c, B2 y M2)', () => {
+  it('carpetasVetadasWindows: perfil, su padre, sus carpetas conocidas y las del sistema', () => {
+    const v = carpetasVetadasWindows(
+      { USERPROFILE: String.raw`C:\Users\ana`, ProgramData: String.raw`C:\ProgramData` },
+      [String.raw`C:\Windows`],
+    );
+    for (const r of [
+      String.raw`C:\Users\ana`,
+      String.raw`C:\Users`,
+      String.raw`C:\Users\ana\Documents`,
+      String.raw`C:\Users\ana\AppData\Local`,
+      String.raw`C:\Users\ana\.ssh`,
+    ]) {
+      expect(v.usuario).toContain(r);
+    }
+    expect(v.sistema).toContain(String.raw`C:\Windows`);
+    expect(v.sistema).toContain(String.raw`C:\ProgramData`);
+  });
+
+  it('carpetaVetada: ser o contener una vetada, o estar dentro del sistema', () => {
+    const v = {
+      usuario: [String.raw`C:\Users\ana`, String.raw`C:\Users\ana\Documents`],
+      sistema: [String.raw`C:\Windows`],
+    };
+    expect(carpetaVetada(String.raw`C:\Users\ana`, v)).toBe(true);
+    expect(carpetaVetada(String.raw`c:\users\ANA\documents`, v)).toBe(true);
+    expect(carpetaVetada(String.raw`C:\Users`, v)).toBe(true);
+    expect(carpetaVetada(String.raw`C:\Windows\Temp\x`, v)).toBe(true);
+    expect(carpetaVetada(String.raw`D:\datos`, v, [String.raw`D:\datos\WolfCoreDev`])).toBe(true);
+    // Un proyecto DENTRO de Documentos sí se puede abrir.
+    expect(carpetaVetada(String.raw`C:\Users\ana\Documents\mi-app`, v)).toBe(false);
+    expect(carpetaVetada(String.raw`C:\Proyectos\mi-app`, v)).toBe(false);
+  });
+
+  it('enlacesFueraDe: con el tope superado responde incompleto', async () => {
+    const raiz = realpathSync.native(await carpetaTemporal('pel-g5c-enlaces-'));
+    for (let i = 0; i < 30; i++) mkdirSync(path.join(raiz, `d${i}`));
+    expect(await enlacesFueraDe(raiz, { maxEntradas: 10 })).toMatchObject({ completo: false });
+    let t = 0;
+    expect(await enlacesFueraDe(raiz, { maxMs: 5, ahora: () => (t += 10) })).toMatchObject({
+      completo: false,
+    });
+    expect(await enlacesFueraDe(raiz)).toMatchObject({ completo: true, externos: [] });
   });
 });

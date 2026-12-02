@@ -1,5 +1,5 @@
 import type * as childProcess from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, realpathSync } from 'node:fs';
 import { mkdir, readdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { NOMBRE_EXE } from './plataforma/lanzadorWin';
@@ -506,7 +506,13 @@ import {
 } from './plataforma/ohMyPoshWin';
 import { detectarLocales } from './lobo/localesIa';
 import type { EdicionWindows } from './plataforma/edicionWin';
-import { generarWsb, type DisponibilidadSandbox } from './plataforma/sandboxWin';
+import { carpetaVetada, generarWsb, type DisponibilidadSandbox } from './plataforma/sandboxWin';
+import {
+  enlacesFueraDe,
+  MAX_ENTRADAS_ENLACES,
+  MAX_MS_ENLACES,
+  type EnlaceExterno,
+} from './proyectos/enlacesExternos';
 import type { ResultadoWsl } from './plataforma/wslWin';
 import { Wsl } from './wsl/wsl';
 import { WslGuiado, type EstadoWslGuiado, type ResultadoInstalacionWsl } from './wsl/guiado';
@@ -939,6 +945,16 @@ const AVISO_LANZADOR_BLOQUEADO =
 
 /** Lo más que el puente de `wolf mcp` lee de una respuesta del servidor MCP. */
 export const TOPE_RESPUESTA_MCP = 16 * 1024 * 1024;
+
+/** Vista previa de «Abrir en Windows Sandbox» (G5c). */
+export interface VistaSandbox {
+  wsb: string;
+  huella: string;
+  externas: EnlaceExterno[];
+  completo: boolean;
+  limiteEntradas: number;
+  limiteSegundos: number;
+}
 
 export class Nucleo {
   private temporizador: ReturnType<typeof setInterval> | null = null;
@@ -3458,18 +3474,41 @@ export class Nucleo {
   }
 
   /**
-   * `.wsb` que se escribiría para el proyecto (G5c), para mostrarlo antes de abrir: su carpeta
-   * real en SOLO LECTURA, ninguna otra carpeta y la red según `red`.
+   * Lo que se abriría en Windows Sandbox (G5c), para mostrarlo antes: el `.wsb` exacto (la carpeta
+   * real en SOLO LECTURA, ninguna otra y la red según `red`), los enlaces del proyecto que llevan
+   * FUERA de él (también serían visibles dentro) y la huella de todo ello, que `abrirEnSandbox`
+   * vuelve a calcular y compara. `completo: false` si el árbol era demasiado grande para revisarlo.
    */
-  async sandboxVistaPrevia(sitioId: string, red: boolean): Promise<string> {
-    return generarWsb(await this.carpetaParaSandbox(sitioId), red === true);
+  async sandboxVistaPrevia(sitioId: string, red: boolean): Promise<VistaSandbox> {
+    const carpeta = await this.carpetaParaSandbox(sitioId);
+    const wsb = generarWsb(carpeta, red === true);
+    const enlaces = await enlacesFueraDe(carpeta);
+    const externas = enlaces.externos;
+    const huella = createHash('sha256')
+      .update(JSON.stringify({ wsb, externas, completo: enlaces.completo }))
+      .digest('hex');
+    return {
+      wsb,
+      huella,
+      externas,
+      completo: enlaces.completo,
+      limiteEntradas: MAX_ENTRADAS_ENLACES,
+      limiteSegundos: MAX_MS_ENLACES / 1000,
+    };
   }
 
   /**
    * Escribe el `.wsb` en run/sandbox/<id>.wsb y lo abre con `WindowsSandbox.exe` (ruta absoluta).
-   * Exige `confirmado === true` y que Windows Sandbox esté disponible; no activa nada.
+   * Exige `confirmado === true`, la misma huella que se mostró (B3), una confirmación aparte si
+   * hay enlaces que llevan fuera del proyecto (M2) y que el árbol se haya revisado entero.
    */
-  async abrirEnSandbox(sitioId: string, red: boolean, confirmado: boolean): Promise<void> {
+  async abrirEnSandbox(
+    sitioId: string,
+    red: boolean,
+    huella: string,
+    confirmado: boolean,
+    confirmadoExternas = false,
+  ): Promise<void> {
     if (confirmado !== true) {
       throw new ErrorWolf(
         'sandbox.confirmacion_requerida',
@@ -3480,10 +3519,26 @@ export class Nucleo {
     if (!disp.disponible) {
       throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible.');
     }
-    const contenido = generarWsb(await this.carpetaParaSandbox(sitioId), red === true);
+    const vista = await this.sandboxVistaPrevia(sitioId, red);
+    if (!vista.completo) {
+      throw new ErrorWolf(
+        'sandbox.arbol_grande',
+        'La carpeta del proyecto es demasiado grande para revisar sus enlaces.',
+        { entradas: vista.limiteEntradas, segundos: vista.limiteSegundos },
+      );
+    }
+    if (huella !== vista.huella) {
+      throw new ErrorWolf('sandbox.cambio', 'La configuración cambió desde que se mostró.');
+    }
+    if (vista.externas.length > 0 && confirmadoExternas !== true) {
+      throw new ErrorWolf(
+        'sandbox.externas_sin_confirmar',
+        'Hay carpetas de fuera del proyecto que serían visibles: hay que confirmarlo aparte.',
+      );
+    }
     const archivo = this.rutas.sandboxWsb(sitioId);
     await mkdir(path.dirname(archivo), { recursive: true });
-    await writeFile(archivo, contenido, 'utf8');
+    await writeFile(archivo, vista.wsb, 'utf8');
     await this.plataforma.abrirWindowsSandbox(archivo);
   }
 
@@ -3498,7 +3553,21 @@ export class Nucleo {
       throw new ErrorWolf('proyectos.no_existe', 'La carpeta del proyecto no existe.');
     }
     if (path.parse(real).root === real || path.dirname(real) === real) {
-      throw new ErrorWolf('proyectos.no_existe', 'No se mapea la raíz de una unidad.');
+      throw new ErrorWolf('sandbox.carpeta_protegida', 'No se mapea la raíz de una unidad.');
+    }
+    // B2: nunca el perfil del usuario, sus carpetas, las del sistema ni algo que contenga la
+    // carpeta de datos de WolfCore Dev (con sus credenciales).
+    const datos = [this.rutas.base];
+    try {
+      datos.push(realpathSync.native(this.rutas.base));
+    } catch {
+      // Sin carpeta de datos real, basta la ruta tal cual.
+    }
+    if (carpetaVetada(real, this.plataforma.carpetasVetadasSandbox(), datos)) {
+      throw new ErrorWolf(
+        'sandbox.carpeta_protegida',
+        'Esa carpeta es del usuario o del sistema: no se abre en Windows Sandbox.',
+      );
     }
     return real;
   }

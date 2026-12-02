@@ -124,7 +124,7 @@ describe('Meilisearch: arranque', () => {
     const def = defMeilisearch();
     const c = ctx('meilisearch', '1.58.0', 7700, (v) => def.claveDatos!(v));
     // B1: también una de solo espacios o que no sea texto.
-    const malas = ['', 'corta', ' '.repeat(20), null, 12345678901234567890];
+    const malas = ['', 'corta', ' '.repeat(20), null, 1234567890123456];
     for (const clave of malas as unknown as string[]) {
       await expect(
         def.proceso({ ...c, credenciales: { ...c.credenciales, clave } }),

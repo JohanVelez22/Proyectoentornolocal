@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { EdicionWindows } from './edicionWin';
 import { esRutaDeUnidad, rutaSistema32 } from './raizSistema';
 
@@ -72,4 +73,73 @@ export function generarWsb(carpeta: string, red: boolean): string {
     '</Configuration>',
     '',
   ].join('\r\n');
+}
+
+/**
+ * Carpetas que nunca se mapean (B2): las del usuario (el perfil, su carpeta padre y sus carpetas
+ * conocidas) no pueden ser ni contener la carpeta mapeada; las del sistema, además, tampoco
+ * pueden contenerla.
+ */
+export interface CarpetasVetadasSandbox {
+  usuario: string[];
+  sistema: string[];
+}
+
+/** Listas de Windows a partir del entorno (más las rutas protegidas del sistema ya conocidas). */
+export function carpetasVetadasWindows(
+  e: NodeJS.ProcessEnv,
+  protegidas: readonly string[],
+): CarpetasVetadasSandbox {
+  const j = path.win32.join;
+  const usuario: string[] = [];
+  const perfil = e.USERPROFILE;
+  if (perfil && esRutaDeUnidad(perfil)) {
+    usuario.push(perfil, path.win32.dirname(perfil));
+    for (const c of [
+      'Desktop',
+      'Documents',
+      'Downloads',
+      'Pictures',
+      'Music',
+      'Videos',
+      'OneDrive',
+      'AppData',
+      j('AppData', 'Local'),
+      j('AppData', 'LocalLow'),
+      j('AppData', 'Roaming'),
+      '.ssh',
+    ]) {
+      usuario.push(j(perfil, c));
+    }
+  }
+  for (const v of [e.PUBLIC, e.OneDrive, e.LOCALAPPDATA, e.APPDATA]) {
+    if (v && esRutaDeUnidad(v)) usuario.push(v);
+  }
+  const sistema = [
+    ...protegidas,
+    e.ProgramFiles ?? String.raw`C:\Program Files`,
+    e['ProgramFiles(x86)'] ?? String.raw`C:\Program Files (x86)`,
+    e.ProgramData ?? String.raw`C:\ProgramData`,
+  ].filter((r) => esRutaDeUnidad(r));
+  return { usuario, sistema };
+}
+
+const relWin = (de: string, a: string): string => path.win32.relative(de, a);
+/** ¿`hija` es `madre` o está dentro? (rutas de Windows, sin distinguir mayúsculas). */
+export function contieneWin(madre: string, hija: string): boolean {
+  const r = relWin(madre, hija);
+  return r === '' || (!r.startsWith('..') && !path.win32.isAbsolute(r));
+}
+
+/**
+ * ¿Se puede mapear `carpeta`? No si es o contiene una carpeta vetada (del usuario, del sistema o
+ * `extra`, como la carpeta de datos de WolfCore Dev), ni si está dentro de una del sistema.
+ */
+export function carpetaVetada(
+  carpeta: string,
+  v: CarpetasVetadasSandbox,
+  extra: readonly string[] = [],
+): boolean {
+  for (const r of [...v.usuario, ...v.sistema, ...extra]) if (contieneWin(carpeta, r)) return true;
+  return v.sistema.some((s) => contieneWin(s, carpeta));
 }

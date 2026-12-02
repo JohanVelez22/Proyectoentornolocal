@@ -27,6 +27,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'edicionWindows'
   | 'windowsSandbox'
   | 'abrirWindowsSandbox'
+  | 'carpetasVetadasSandbox'
   | 'wslDistribuciones'
   | 'wslDiagnostico'
   | 'abrirCaracteristicasWindows'
@@ -79,6 +80,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   edicionWindows: async () => null,
   // Windows Sandbox (G5c) solo existe en Windows.
   windowsSandbox: async () => ({ disponible: false, motivo: 'no-windows' }),
+  carpetasVetadasSandbox: () => ({ usuario: [], sistema: [] }),
   abrirWindowsSandbox: async () => {
     throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible aquí.');
   },
