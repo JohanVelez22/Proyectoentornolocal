@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaIt } from '../terminalRemota/it';
+import { topologiaIt } from '../topologia/it';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -6216,4 +6217,5 @@ export const itExtra: TextosParciales = {
       'I marcatori del blocco di WolfCore Dev sono incompleti o ripetuti: correggili nell’editor prima di aggiungere o rimuovere regole.',
   },
   terminalRemota: terminalRemotaIt.ui,
+  topologia: topologiaIt,
 };

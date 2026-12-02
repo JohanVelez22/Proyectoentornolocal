@@ -4770,13 +4770,21 @@ export const id: TextosParciales = {
   },
   importar: {
     boton: 'Impor dari Laragon, XAMPP…',
-    titulo: 'Impor dari Laragon, XAMPP, atau Herd',
+    titulo: 'Impor dari program lain',
     intro:
       'Situs ditautkan di lokasinya saat ini: tidak ada folder yang dipindahkan, disalin, atau diubah. Jika mau, basis datanya juga dapat disalin. WolfCore Dev hanya membaca pemasangan program lain.',
     buscando: 'Mencari pemasangan…',
-    nada: 'Laragon, XAMPP, maupun Herd tidak ditemukan di folder yang umum.',
+    nada: 'Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay, maupun EnvKit tidak ditemukan di folder yang umum.',
     errorVista: 'Tidak dapat mencari item yang dapat diimpor',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'Situs',
       todos: 'Pilih semua',

@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaNl } from '../terminalRemota/nl';
+import { topologiaNl } from '../topologia/nl';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -6256,4 +6257,5 @@ export const nlExtra: TextosParciales = {
       'De markeringen van het WolfCore Dev-blok zijn onvolledig of dubbel: herstel ze in de editor voordat u regels toevoegt of verwijdert.',
   },
   terminalRemota: terminalRemotaNl.ui,
+  topologia: topologiaNl,
 };

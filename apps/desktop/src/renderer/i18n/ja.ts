@@ -4742,13 +4742,21 @@ export const ja: TextosParciales = {
   },
   importar: {
     boton: 'Laragon、XAMPP などからインポート…',
-    titulo: 'Laragon、XAMPP、Herd からインポート',
+    titulo: '他のプログラムからインポート',
     intro:
       'サイトは現在の場所のまま関連付けられます。フォルダの移動・コピー・変更は行いません。必要に応じてデータベースもコピーできます。他プログラムの環境は読み取りのみ行います。',
     buscando: 'インストールを検索中…',
-    nada: '通常のフォルダに Laragon、XAMPP、Herd は見つかりませんでした。',
+    nada: '通常のフォルダに Laragon、XAMPP、Herd、FlyEnv、WampServer、ServBay、EnvKit は見つかりませんでした。',
     errorVista: 'インポート対象を検索できませんでした',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'サイト',
       todos: 'すべて選択',

@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaZh } from '../terminalRemota/zh';
+import { topologiaZh } from '../topologia/zh';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -5601,4 +5602,5 @@ export const zhExtra: TextosParciales = {
     ayudaRotas: 'WolfCore Dev 块的标记不完整或重复：请先在编辑器中修复，再添加或移除规则。',
   },
   terminalRemota: terminalRemotaZh.ui,
+  topologia: topologiaZh,
 };

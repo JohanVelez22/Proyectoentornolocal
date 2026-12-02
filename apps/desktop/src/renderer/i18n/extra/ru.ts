@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaRu } from '../terminalRemota/ru';
+import { topologiaRu } from '../topologia/ru';
 
 const pr = new Intl.PluralRules('ru');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -6168,4 +6169,5 @@ export const ruExtra: TextosParciales = {
       'Метки блока WolfCore Dev неполные или повторяются: исправьте их в редакторе, прежде чем добавлять или удалять правила.',
   },
   terminalRemota: terminalRemotaRu.ui,
+  topologia: topologiaRu,
 };

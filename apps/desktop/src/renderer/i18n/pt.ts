@@ -5,6 +5,7 @@
  */
 import type { Textos } from './es';
 import { terminalRemotaPt } from './terminalRemota/pt';
+import { topologiaPt } from './topologia/pt';
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
 
@@ -9403,13 +9404,21 @@ export const pt: Textos = {
   },
   importar: {
     boton: 'Importar do Laragon, XAMPP…',
-    titulo: 'Importar do Laragon, XAMPP ou Herd',
+    titulo: 'Importar de outros programas',
     intro:
       'Os sites são vinculados onde estão: nenhuma pasta é movida, copiada ou modificada. Se quiser, seus bancos de dados também são copiados. O WolfCore Dev só lê as instalações dos outros programas.',
     buscando: 'Procurando instalações…',
-    nada: 'Laragon, XAMPP e Herd não foram encontrados nas pastas habituais.',
+    nada: 'Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay e EnvKit não foram encontrados nas pastas habituais.',
     errorVista: 'Não foi possível procurar o que pode ser importado',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'Sites',
       todos: 'Escolher todos',
@@ -11278,4 +11287,5 @@ export const pt: Textos = {
       'As marcas do bloco do WolfCore Dev estão incompletas ou repetidas: corrija-as no editor antes de adicionar ou remover regras.',
   },
   terminalRemota: terminalRemotaPt.ui,
+  topologia: topologiaPt,
 };

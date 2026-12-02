@@ -2,7 +2,7 @@
 
 ## Para qué sirve
 
-La pantalla **Proyectos** centraliza todos sus sitios locales `.test`: crear proyectos desde cero, importar o clonar repositorios, vincular instalaciones de Laragon, XAMPP o Herd, guardar plantillas reutilizables, configurar HTTPS, Xdebug, reglas de Nginx y acceso FTP.
+La pantalla **Proyectos** centraliza todos sus sitios locales `.test`: crear proyectos desde cero, importar o clonar repositorios, vincular instalaciones de Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay o EnvKit, ver sus proyectos como un diagrama de servicios, guardar plantillas reutilizables, configurar HTTPS, Xdebug, reglas de Nginx y acceso FTP.
 
 ## Paso a paso
 
@@ -76,13 +76,25 @@ Además:
 4. Puede usar **Traer cambios** en el panel Git de la tarjeta para hacer `git fetch` y avance rápido seguro (si hay cambios locales o ramas divergentes, no toca nada y avisa).
 5. En proyectos que no son PHP, el **runtime** (Node, Python, Java, .NET, Go, Rust, Bun, Deno, Zig, Kotlin, Dart, Ruby, Maven o Gradle) se elige en la tarjeta del proyecto y se instala desde **Servicios → Versiones**.
 
-### 4. Importar desde Laragon, XAMPP o Herd
+### 4. Importar desde Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay o EnvKit
 
 1. En **Proyectos**, pulse **Importar de Laragon, XAMPP…**.
-2. WolfCore Dev busca instalaciones conocidas de **Laragon**, **XAMPP** y **Herd** en modo de solo lectura.
-3. Marque los sitios que quiere vincular. **Ninguna carpeta se mueve, copia ni modifica**: los sitios se vinculan en su ubicación actual y nacen sin la marca de confianza hasta que usted los revise.
+2. WolfCore Dev busca instalaciones conocidas de **Laragon**, **XAMPP**, **Herd**, **FlyEnv**, **WampServer**, **ServBay** y **EnvKit** en modo de solo lectura: nunca escribe en sus carpetas, nunca detiene, cierra ni reconfigura sus programas (aunque estén abiertos) y no cambia nada hasta que usted confirme.
+3. Marque los sitios que quiere vincular. **Ninguna carpeta se mueve, copia ni modifica**: los sitios se vinculan en su ubicación actual y nacen sin la marca de confianza hasta que usted los revise. **Cancelar** cierra el asistente sin importar nada.
 4. Si también desea copiar sus bases de datos MySQL/MariaDB, marque **Importar también las bases de datos**, encienda antes el servidor de bases del otro programa, elija el **Servidor de destino** e indique puerto, usuario y clave de origen (la clave solo se usa durante la importación y no se guarda).
 5. Revise el resumen en el paso **Confirmar** y pulse **Importar**.
+
+Dónde busca cada programa (un archivo roto, enorme o que no es de texto se descarta y aparece en «cosas que se descartaron»; el resto sigue):
+
+| Programa | Carpeta que se lee | Qué se lee |
+| --- | --- | --- |
+| Laragon | `C:\laragon` | `usr\laragon.ini`, vhosts de `etc\nginx\sites-enabled` y `etc\apache2\sites-enabled`, carpetas de `www`. |
+| XAMPP | `C:\xampp` | `properties.ini`, `apache\conf\extra\httpd-vhosts.conf`, carpetas de `htdocs`. |
+| Herd | `%USERPROFILE%\Herd` y `%USERPROFILE%\.config\herd` | `config\valet\config.json` (carpetas de sitios y dominio). |
+| FlyEnv (antes PhpWebStudy) | Su carpeta de datos `FlyEnv-Data` (o `PhpWebStudy-Data`), junto a la del programa: `%LOCALAPPDATA%\Programs\FlyEnv-Data` o `C:\Program Files\FlyEnv-Data`; también la de la variable `FLYENV_DATA_ROOT` o la que indique el registro de Windows si lo instaló en otra carpeta. | Los vhosts que FlyEnv genera en `server\vhost\nginx` y `server\vhost\apache` (dominio, alias, carpeta y la versión de PHP de `enable-php-XX.conf`). Su lista `server\host.json` va cifrada en las versiones actuales y **no se descifra**: solo se lee si está en texto normal. |
+| WampServer | `C:\wamp64` (o `C:\wamp`) | `wampmanager.conf` (versiones activas de PHP, Apache, MySQL y MariaDB), `bin\apache\apache<versión>\conf\extra\httpd-vhosts.conf`, los alias de `alias\*.conf` (salvo las herramientas de `apps`) y las carpetas de `www` (salvo las de WampServer). |
+| ServBay | `C:\ServBay` | Los vhosts de Nginx y Apache bajo `etc` y las carpetas de `www`. ServBay no documenta su lista de sitios; en macOS (`/Applications/ServBay`) se detectará cuando WolfCore Dev llegue a ese sistema. |
+| EnvKit | `C:\ProgramData\envkit` | Los JSON de sitios de su carpeta de datos, los vhosts que genera (sin entrar en `services`, datos ni registros) y el `envkit.json` de cada proyecto (dominio y versión de PHP). |
 
 ### 5. Guardar un proyecto como plantilla
 
@@ -112,7 +124,20 @@ Cada tarjeta en **Proyectos** ofrece acciones rápidas y paneles desplegables:
 
 [CAPTURA: Tarjeta de un proyecto en Proyectos mostrando enlaces HTTPS, botones de Editor/Terminal/Base, interruptores de Túnel/Red local y menú de acciones]
 
-### 7. Windows Sandbox del proyecto
+### 7. Vista «Diagrama»: la topología de servicios
+
+Arriba de la lista, el selector **Tarjetas / Diagrama** cambia cómo se ven los proyectos (la elección se recuerda; la vista de tarjetas sigue igual).
+
+- **Diagrama** dibuja en columnas el camino de cada sitio: **Sitios** (agrupados por tipo, con su logo y cuántos hay; el candado indica HTTPS) → **Servidor web** (Nginx con los puertos 80/443 y, si un proyecto lo usa, Apache) → **Runtimes** (PHP por versión con su puerto FastCGI, Node.js, Python…) → **Bases de datos y servicios** (MySQL, MariaDB, PostgreSQL, Redis, el captador de correo…), con su estado y su puerto.
+- Lo que usa cada proyecto sale de su `.env` (o de su archivo de ejemplo si no tiene): WolfCore Dev solo lo lee y nunca muestra sus valores.
+- Un conector en **rojo** llega a algo con error; en **ámbar** (discontinuo), a algo apagado o sin instalar.
+- Al pasar el ratón (o el foco del teclado) por un sitio se resalta su camino completo; por un servicio, todos los sitios que lo usan.
+- Clic en un sitio abre su tarjeta; en un servicio, su tarjeta de **Servicios**; en Node.js, Python y similares, sus versiones.
+- La banda **Requiere atención** nombra lo que tiene error o un puerto ocupado por otro programa, con **Abrir registro** y **Abrir …**; los demás problemas del equipo se cuentan con un enlace a **Inicio**.
+- Encima de los runtimes está **PHP por defecto** (el mismo ajuste que **Ajustes → Herramientas**): la versión de `php` y `composer` de la terminal y los atajos.
+- En el detalle de cada tarjeta, **Topología → Ver topología** muestra solo el camino de ese proyecto.
+
+### 8. Windows Sandbox del proyecto
 
 **Abrir en Windows Sandbox** abre una máquina Windows desechable con la carpeta del proyecto en **solo lectura** (dentro, en el Escritorio, carpeta `Proyecto`) y ninguna otra carpeta suya; al cerrarla se borra todo lo que pasó dentro. La red está **desactivada** por omisión; puede activarla con **Permitir acceso a la red**, que avisa de que lo que ejecute dentro podrá conectarse a internet y a su red local. También quedan apagados el micrófono, la cámara, las impresoras, la GPU virtual y el portapapeles compartido, y se usa el cliente protegido de Windows Sandbox. Al pulsar **Abrir en Windows Sandbox**, la confirmación muestra el archivo `.wsb` exacto; si el proyecto o la configuración cambian antes de confirmar, no se abre nada y hay que volver a pulsar. WolfCore Dev guarda el archivo en su carpeta de datos (`run/sandbox/<proyecto>.wsb`) y lo abre con `WindowsSandbox.exe` de la carpeta de Windows.
 

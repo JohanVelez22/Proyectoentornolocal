@@ -1,6 +1,14 @@
 <script setup lang="ts">
-import { Add, Albums, DownloadOutline, FolderOpen, Search } from '@vicons/ionicons5';
-import { NButton, NIcon, NInput } from 'naive-ui';
+import {
+  Add,
+  Albums,
+  DownloadOutline,
+  FolderOpen,
+  GitNetworkOutline,
+  GridOutline,
+  Search,
+} from '@vicons/ionicons5';
+import { NButton, NIcon, NInput, NRadioButton, NRadioGroup } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { ResultadoAplicar, Sitio } from '../../shared/api';
 import AgregarProyecto from '../componentes/AgregarProyecto.vue';
@@ -8,6 +16,7 @@ import AsistenteImportar from '../componentes/AsistenteImportar.vue';
 import AsistenteNuevoProyecto from '../componentes/AsistenteNuevoProyecto.vue';
 import AsistenteReceta from '../componentes/AsistenteReceta.vue';
 import AvisoHosts from '../componentes/AvisoHosts.vue';
+import DiagramaTopologia from '../componentes/DiagramaTopologia.vue';
 import FormSitio from '../componentes/FormSitio.vue';
 import RegistrosProyecto from '../componentes/RegistrosProyecto.vue';
 import SugerenciasProyectos from '../componentes/SugerenciasProyectos.vue';
@@ -32,6 +41,10 @@ import {
   type ObjetivoForm,
 } from '../utilidades/sitios';
 import type { ObjetivoAsistente } from '../utilidades/proyectos';
+import { abiertaActual, guardarAbierta } from '../utilidades/proyectosPlegado';
+import { guardarVista, leerVista, type VistaProyectos } from '../utilidades/topologia';
+import { destinoSitio } from '../utilidades/foco';
+import { useRouter } from 'vue-router';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.sitios;
@@ -41,7 +54,29 @@ const proyectos = useProyectos();
 const servicios = useServicios();
 const https = useHttps();
 const { ejecutar } = useAccion();
+const router = useRouter();
 useFoco();
+
+/** Tarjetas o Diagrama (topología de servicios); se recuerda en esta ventana. */
+const almacen = (): Storage | undefined => {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+const vista = ref<VistaProyectos>(leerVista(almacen()));
+function cambiarVista(v: VistaProyectos): void {
+  vista.value = v;
+  guardarVista(almacen(), v);
+}
+/** Clic en un sitio del diagrama: su tarjeta, desplegada y resaltada. */
+function abrirDesdeDiagrama(id: string): void {
+  cambiarVista('tarjetas');
+  abiertaActual.value = id;
+  guardarAbierta(almacen(), id);
+  void router.push(destinoSitio(id));
+}
 
 /** El buscador solo aparece cuando la lista ya no se abarca de un vistazo. */
 const UMBRAL_BUSCADOR = 5;
@@ -211,6 +246,33 @@ onMounted(() => {
     </EstadoVacio>
 
     <template v-else>
+      <div class="selector-vista">
+        <NRadioGroup
+          size="small"
+          :value="vista"
+          :aria-label="textos.topologia.vista"
+          data-testid="selector-vista"
+          @update:value="cambiarVista"
+        >
+          <NRadioButton value="tarjetas">
+            <span class="opcion-vista"
+              ><NIcon aria-hidden="true"><GridOutline /></NIcon
+              >{{ textos.topologia.tarjetas }}</span
+            >
+          </NRadioButton>
+          <NRadioButton value="diagrama">
+            <span class="opcion-vista"
+              ><NIcon aria-hidden="true"><GitNetworkOutline /></NIcon
+              >{{ textos.topologia.diagrama }}</span
+            >
+          </NRadioButton>
+        </NRadioGroup>
+      </div>
+
+      <DiagramaTopologia v-if="vista === 'diagrama'" @abrir-sitio="abrirDesdeDiagrama" />
+    </template>
+
+    <template v-if="sitios.lista.length && vista === 'tarjetas'">
       <div v-if="conBuscador" class="buscador">
         <NInput v-model:value="busqueda" clearable :placeholder="t.buscar" :aria-label="t.buscar">
           <template #prefix
@@ -265,6 +327,16 @@ onMounted(() => {
 
 <style scoped>
 /* Cabecera y acciones: `.wc-cabecera-vista` y `.wc-acciones-vista` (estilos.css), con salto de fila. */
+.selector-vista {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--wc-esp-3);
+}
+.opcion-vista {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+}
 .buscador {
   display: flex;
   align-items: center;

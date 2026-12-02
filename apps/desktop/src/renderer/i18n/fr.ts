@@ -5,6 +5,7 @@
  */
 import type { Textos } from './es';
 import { terminalRemotaFr } from './terminalRemota/fr';
+import { topologiaFr } from './topologia/fr';
 
 const plural = (n: number, uno: string, varios: string): string =>
   `${n} ${Math.abs(n) < 2 ? uno : varios}`;
@@ -9633,13 +9634,21 @@ export const fr: Textos = {
   },
   importar: {
     boton: 'Importer depuis Laragon, XAMPP…',
-    titulo: 'Importer depuis Laragon, XAMPP ou Herd',
+    titulo: 'Importer depuis d’autres programmes',
     intro:
       "Les sites sont liés là où ils se trouvent : aucun dossier n'est déplacé, copié ni modifié. Si vous le souhaitez, leurs bases de données sont aussi copiées. WolfCore Dev se contente de lire les installations des autres programmes.",
     buscando: 'Recherche des installations…',
-    nada: "Laragon, XAMPP et Herd n'ont pas été trouvés dans les dossiers habituels.",
+    nada: 'Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay et EnvKit n’ont pas été trouvés dans les dossiers habituels.',
     errorVista: 'Impossible de chercher ce qui peut être importé',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'Sites',
       todos: 'Tout sélectionner',
@@ -11557,4 +11566,5 @@ export const fr: Textos = {
       'Les marqueurs du bloc WolfCore Dev sont incomplets ou répétés : corrigez-les dans l’éditeur avant d’ajouter ou de retirer des règles.',
   },
   terminalRemota: terminalRemotaFr.ui,
+  topologia: topologiaFr,
 };

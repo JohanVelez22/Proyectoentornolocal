@@ -4874,13 +4874,21 @@ export const de: TextosParciales = {
   },
   importar: {
     boton: 'Aus Laragon, XAMPP … importieren',
-    titulo: 'Aus Laragon, XAMPP oder Herd importieren',
+    titulo: 'Aus anderen Programmen importieren',
     intro:
       'Die Websites werden an ihrem aktuellen Speicherort verknüpft: Kein Ordner wird verschoben, kopiert oder geändert. Auf Wunsch werden auch die Datenbanken kopiert. WolfCore Dev liest die Installationen der anderen Programme ausschließlich.',
     buscando: 'Installationen werden gesucht…',
-    nada: 'In den üblichen Ordnern wurden weder Laragon, XAMPP noch Herd gefunden.',
+    nada: 'In den üblichen Ordnern wurden weder Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay noch EnvKit gefunden.',
     errorVista: 'Importierbare Elemente konnten nicht ermittelt werden',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'Websites',
       todos: 'Alle auswählen',

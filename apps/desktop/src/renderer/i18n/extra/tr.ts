@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaTr } from '../terminalRemota/tr';
+import { topologiaTr } from '../topologia/tr';
 
 const plural = (n: number, tekil: string, cogul: string): string =>
   `${n} ${n === 1 ? tekil : cogul}`;
@@ -6073,4 +6074,5 @@ export const trExtra: TextosParciales = {
       'WolfCore Dev bloğunun işaretleri eksik veya yinelenmiş: kural eklemeden ya da kaldırmadan önce düzenleyicide düzeltin.',
   },
   terminalRemota: terminalRemotaTr.ui,
+  topologia: topologiaTr,
 };

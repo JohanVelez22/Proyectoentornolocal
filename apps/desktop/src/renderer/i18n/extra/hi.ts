@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaHi } from '../terminalRemota/hi';
+import { topologiaHi } from '../topologia/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
 
@@ -5846,4 +5847,5 @@ export const hiExtra: TextosParciales = {
       'WolfCore Dev ब्लॉक के चिह्न अधूरे या दोहराए गए हैं: नियम जोड़ने या हटाने से पहले उन्हें एडिटर में ठीक करें।',
   },
   terminalRemota: terminalRemotaHi.ui,
+  topologia: topologiaHi,
 };

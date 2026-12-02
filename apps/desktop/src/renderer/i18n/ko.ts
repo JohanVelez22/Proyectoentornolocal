@@ -4715,13 +4715,21 @@ export const ko: TextosParciales = {
   },
   importar: {
     boton: 'Laragon, XAMPP 등에서 가져오기…',
-    titulo: 'Laragon, XAMPP 또는 Herd에서 가져오기',
+    titulo: '다른 프로그램에서 가져오기',
     intro:
       '사이트는 현재 위치 그대로 연결됩니다. 어떤 폴더도 이동, 복사 또는 수정하지 않습니다. 원하시면 데이터베이스도 함께 복사합니다. WolfCore Dev는 다른 프로그램의 설치 정보를 읽기만 합니다.',
     buscando: '설치 항목을 검색하는 중…',
-    nada: '기본 폴더에서 Laragon, XAMPP 또는 Herd를 찾지 못했습니다.',
+    nada: '기본 폴더에서 Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay 또는 EnvKit을 찾지 못했습니다.',
     errorVista: '가져올 수 있는 항목을 검색하지 못했습니다',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: '사이트',
       todos: '모두 선택',

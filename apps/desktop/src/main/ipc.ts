@@ -2589,6 +2589,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'importar.vistaPrevia': (n, _s, instancia) =>
     n.vistaPreviaImportar(instancia === undefined ? undefined : objetivoSql(instancia).objetivo),
   'importar.cancelar': (n) => n.cancelarImportacion(),
+  // Solo lectura: ids de los servicios que usa cada proyecto (nunca valores del .env).
+  'topologia.servicios': (n) => n.serviciosDeSitios(),
   'importar.ejecutar': (n, _s, seleccion, opciones) => {
     const ids = idsImportar(seleccion);
     const o = opcionesImportar(opciones);

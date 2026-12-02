@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaKo } from '../terminalRemota/ko';
+import { topologiaKo } from '../topologia/ko';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -5979,4 +5980,5 @@ export const koExtra: TextosParciales = {
       'WolfCore Dev 블록의 표시가 불완전하거나 중복되었습니다. 규칙을 추가하거나 제거하기 전에 편집기에서 고치세요.',
   },
   terminalRemota: terminalRemotaKo.ui,
+  topologia: topologiaKo,
 };

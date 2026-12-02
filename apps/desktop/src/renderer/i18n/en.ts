@@ -1,6 +1,7 @@
 /** English UI texts. Same keys and same function signatures as es.ts (a test checks it). */
 import type { Textos } from './es';
 import { terminalRemotaEn } from './terminalRemota/en';
+import { topologiaEn } from './topologia/en';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
@@ -9346,13 +9347,21 @@ export const en: Textos = {
   },
   importar: {
     boton: 'Import from Laragon, XAMPP…',
-    titulo: 'Import from Laragon, XAMPP or Herd',
+    titulo: 'Import from other programs',
     intro:
       'Sites are linked where they are: no folder is moved, copied or modified. If you want, their databases are copied too. WolfCore Dev only reads the other programs’ installations.',
     buscando: 'Looking for installations…',
-    nada: 'Laragon, XAMPP and Herd were not found in the usual folders.',
+    nada: 'Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay and EnvKit were not found in the usual folders.',
     errorVista: 'Could not look for what can be imported',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'Sites',
       todos: 'Select all',
@@ -11221,4 +11230,5 @@ export const en: Textos = {
       'The markers of the WolfCore Dev block are incomplete or repeated: fix them in the editor before adding or removing rules.',
   },
   terminalRemota: terminalRemotaEn.ui,
+  topologia: topologiaEn,
 };

@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaId } from '../terminalRemota/id';
+import { topologiaId } from '../topologia/id';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
 
@@ -6097,4 +6098,5 @@ export const idExtra: TextosParciales = {
       'Penanda blok WolfCore Dev tidak lengkap atau berulang: perbaiki di editor sebelum menambah atau menghapus aturan.',
   },
   terminalRemota: terminalRemotaId.ui,
+  topologia: topologiaId,
 };

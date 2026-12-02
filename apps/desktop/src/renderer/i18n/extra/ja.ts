@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaJa } from '../terminalRemota/ja';
+import { topologiaJa } from '../topologia/ja';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -6135,4 +6136,5 @@ export const jaExtra: TextosParciales = {
       'WolfCore Dev ブロックのマーカーが不完全か重複しています。ルールを追加・削除する前にエディターで修正してください。',
   },
   terminalRemota: terminalRemotaJa.ui,
+  topologia: topologiaJa,
 };

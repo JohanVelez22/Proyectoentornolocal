@@ -4381,13 +4381,21 @@ export const zh: TextosParciales = {
   },
   importar: {
     boton: '从 Laragon、XAMPP 等导入…',
-    titulo: '从 Laragon、XAMPP 或 Herd 导入',
+    titulo: '从其他程序导入',
     intro:
       '站点将就地关联：不会移动、复制或修改任何项目文件夹。如有需要也可复制数据库。WolfCore Dev 仅读取其他程序的安装信息。',
     buscando: '正在搜索安装…',
-    nada: '在常见目录中未找到 Laragon、XAMPP 或 Herd。',
+    nada: '在常见目录中未找到 Laragon、XAMPP、Herd、FlyEnv、WampServer、ServBay 或 EnvKit。',
     errorVista: '无法扫描可导入的内容',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: '站点',
       todos: '全选',
