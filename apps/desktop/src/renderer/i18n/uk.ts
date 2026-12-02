@@ -306,6 +306,9 @@ export const uk: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} уже є доменом сайту {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Підтвердьте зміну файлу hosts перед збереженням піддоменів.',
+      'sandbox.no_disponible': 'Пісочниця Windows недоступна на цьому комп’ютері.',
+      'sandbox.confirmacion_requerida':
+        'Відкриття в пісочниці Windows потрібно підтвердити у вікні WolfCore Dev. Нічого не відкрито.',
       'proyectos.no_confiado': 'Позначте "Я довіряю цьому репозиторію", щоб виконати рецепт.',
       'proyectos.receta_en_curso': 'Для цього проєкту вже виконується рецепт.',
       'proyectos.paso_no_omitible': 'Крок "Створити сайт" не можна пропустити.',
@@ -1163,6 +1166,17 @@ export const uk: TextosParciales = {
   inicio: {
     titulo: 'Головна',
     bienvenida: 'Ваше середовище розробки як на долоні.',
+    paneles: {
+      prototipo: 'Прототип',
+      nota: 'Головна у вигляді панелей, для порівняння. Звичайна головна не змінюється.',
+      verTodo: 'Показати все',
+      proyectosRecientes: 'Нещодавні проєкти',
+      sinProyectos: 'Проєктів поки немає.',
+      sinServicios: 'Служби ще не встановлено.',
+      copias: 'Резервні копії',
+      avisosRecientes: 'Нещодавні сповіщення',
+      sinAvisos: 'Сповіщень немає.',
+    },
     tiles: {
       servicios: 'Увімкнені служби',
       serviciosDe: (total: number) => `із ${total}`,
@@ -2065,6 +2079,36 @@ export const uk: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Сертифікат HTTPS: ${nombres}`,
     confirmar: 'Змінити hosts і зберегти',
+  },
+  sandbox: {
+    etiqueta: 'Пісочниця Windows',
+    resumen: 'Перевірте проєкт на одноразовій машині',
+    noDisponible: 'Недоступна на цьому комп’ютері',
+    mostrar: 'Параметри',
+    ocultar: 'Сховати',
+    explicacion:
+      'Відкриває одноразову машину Windows із папкою проєкту лише для читання і без інших ваших папок. Після закриття все, що відбувалося всередині, стирається.',
+    dondeEsta: 'Усередині проєкт на робочому столі, у папці «Proyecto».',
+    red: 'Дозволити доступ до мережі',
+    avisoRed:
+      'З мережею все, що ви запускаєте всередині, може підключатися до інтернету й вашої локальної мережі. Вмикайте лише за потреби.',
+    verConfiguracion: 'Показати конфігурацію (.wsb)',
+    ocultarConfiguracion: 'Сховати конфігурацію',
+    abrir: 'Відкрити в пісочниці Windows',
+    confirmarTitulo: 'Відкрити в пісочниці Windows?',
+    confirmarTexto: (proyecto: string) =>
+      `Пісочниця Windows відкриється з папкою «${proyecto}» лише для читання.`,
+    confirmarSinRed: 'Без доступу до мережі.',
+    confirmarConRed:
+      'З ДОСТУПОМ до мережі: усе, що ви запустите всередині, зможе підключатися до інтернету й вашої локальної мережі.',
+    abriendo: 'Відкривається пісочниця Windows…',
+    motivos: {
+      'edicion-home':
+        'Пісочниця Windows є лише у Windows Pro, Enterprise і Education. На вашому комп’ютері Windows Home, де вона недоступна.',
+      'no-activada':
+        'Пісочницю Windows не ввімкнено на цьому комп’ютері. Потрібні Windows Pro, Enterprise або Education, увімкнена віртуалізація та компонент «Пісочниця Windows», увімкнений у компонентах Windows.',
+      'no-windows': 'Пісочниця Windows є лише у Windows.',
+    },
   },
   bajoDemanda: {
     etiqueta: 'Запуск',

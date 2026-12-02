@@ -305,6 +305,9 @@ export const nl: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} is al een domein van de site {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Bevestig de wijziging van het hosts-bestand voordat u de subdomeinen opslaat.',
+      'sandbox.no_disponible': 'Windows Sandbox is niet beschikbaar op deze computer.',
+      'sandbox.confirmacion_requerida':
+        'Openen in Windows Sandbox moet in het venster van WolfCore Dev worden bevestigd. Er is niets geopend.',
       'proyectos.no_confiado':
         'Vink "Ik vertrouw deze repository" aan om het recept uit te voeren.',
       'proyectos.receta_en_curso': 'Er wordt al een recept uitgevoerd voor dit project.',
@@ -1211,6 +1214,17 @@ export const nl: TextosParciales = {
   inicio: {
     titulo: 'Start',
     bienvenida: 'Uw ontwikkelomgeving in één oogopslag.',
+    paneles: {
+      prototipo: 'Prototype',
+      nota: 'Start in panelen, ter vergelijking. De gewone Start verandert niet.',
+      verTodo: 'Alles bekijken',
+      proyectosRecientes: 'Recente projecten',
+      sinProyectos: 'Nog geen projecten.',
+      sinServicios: 'Nog geen diensten geïnstalleerd.',
+      copias: 'Back-ups',
+      avisosRecientes: 'Recente meldingen',
+      sinAvisos: 'Geen meldingen.',
+    },
     tiles: {
       servicios: 'Actieve diensten',
       serviciosDe: (total: number) => `van ${total}`,
@@ -2120,6 +2134,36 @@ export const nl: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS-certificaat: ${nombres}`,
     confirmar: 'Hosts wijzigen en opslaan',
+  },
+  sandbox: {
+    etiqueta: 'Windows Sandbox',
+    resumen: 'Test het project in een wegwerpmachine',
+    noDisponible: 'Niet beschikbaar op deze computer',
+    mostrar: 'Opties',
+    ocultar: 'Verbergen',
+    explicacion:
+      'Opent een wegwerp-Windowsmachine met de projectmap alleen-lezen en geen andere mappen van u. Bij het sluiten wordt alles wat erin gebeurde gewist.',
+    dondeEsta: 'Daarin staat het project op het bureaublad, map ‘Proyecto’.',
+    red: 'Netwerktoegang toestaan',
+    avisoRed:
+      'Met netwerk kan wat u erin uitvoert verbinding maken met internet en uw lokale netwerk. Zet het alleen aan als u het nodig hebt.',
+    verConfiguracion: 'Configuratie bekijken (.wsb)',
+    ocultarConfiguracion: 'Configuratie verbergen',
+    abrir: 'Openen in Windows Sandbox',
+    confirmarTitulo: 'Openen in Windows Sandbox?',
+    confirmarTexto: (proyecto: string) =>
+      `Windows Sandbox wordt geopend met de map van ‘${proyecto}’ alleen-lezen.`,
+    confirmarSinRed: 'Zonder netwerktoegang.',
+    confirmarConRed:
+      'MET netwerktoegang: wat u erin uitvoert kan verbinding maken met internet en uw lokale netwerk.',
+    abriendo: 'Windows Sandbox wordt geopend…',
+    motivos: {
+      'edicion-home':
+        'Windows Sandbox bestaat alleen in Windows Pro, Enterprise en Education. Uw computer heeft Windows Home, waar het niet beschikbaar is.',
+      'no-activada':
+        'Windows Sandbox is niet ingeschakeld op deze computer. Het vereist Windows Pro, Enterprise of Education, ingeschakelde virtualisatie en de functie ‘Windows Sandbox’ aan in Windows-onderdelen.',
+      'no-windows': 'Windows Sandbox bestaat alleen op Windows.',
+    },
   },
   bajoDemanda: {
     etiqueta: 'Starten',

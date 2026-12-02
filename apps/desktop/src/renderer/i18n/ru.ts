@@ -309,6 +309,9 @@ export const ru: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} уже является доменом сайта {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Подтвердите изменение файла hosts перед сохранением поддоменов.',
+      'sandbox.no_disponible': 'Песочница Windows недоступна на этом компьютере.',
+      'sandbox.confirmacion_requerida':
+        'Открытие в песочнице Windows нужно подтвердить в окне WolfCore Dev. Ничего не открыто.',
       'proyectos.no_confiado': 'Отметьте «Я доверяю этому репозиторию», чтобы выполнить рецепт.',
       'proyectos.receta_en_curso': 'Для этого проекта уже выполняется рецепт.',
       'proyectos.paso_no_omitible': 'Шаг «Создать сайт» нельзя пропустить.',
@@ -1177,6 +1180,17 @@ export const ru: TextosParciales = {
   inicio: {
     titulo: 'Главная',
     bienvenida: 'Ваша среда разработки — как на ладони.',
+    paneles: {
+      prototipo: 'Прототип',
+      nota: 'Главная в виде панелей, для сравнения. Обычная главная не меняется.',
+      verTodo: 'Показать всё',
+      proyectosRecientes: 'Недавние проекты',
+      sinProyectos: 'Проектов пока нет.',
+      sinServicios: 'Службы пока не установлены.',
+      copias: 'Резервные копии',
+      avisosRecientes: 'Недавние уведомления',
+      sinAvisos: 'Уведомлений нет.',
+    },
     tiles: {
       servicios: 'Запущенные службы',
       serviciosDe: (total: number) => `из ${total}`,
@@ -2075,6 +2089,36 @@ export const ru: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Сертификат HTTPS: ${nombres}`,
     confirmar: 'Изменить hosts и сохранить',
+  },
+  sandbox: {
+    etiqueta: 'Песочница Windows',
+    resumen: 'Проверьте проект на одноразовой машине',
+    noDisponible: 'Недоступна на этом компьютере',
+    mostrar: 'Параметры',
+    ocultar: 'Скрыть',
+    explicacion:
+      'Открывает одноразовую машину Windows с папкой проекта только для чтения и без других ваших папок. При закрытии всё, что происходило внутри, стирается.',
+    dondeEsta: 'Внутри проект находится на рабочем столе, в папке «Proyecto».',
+    red: 'Разрешить доступ к сети',
+    avisoRed:
+      'С сетью всё, что вы запускаете внутри, может подключаться к интернету и вашей локальной сети. Включайте только при необходимости.',
+    verConfiguracion: 'Показать конфигурацию (.wsb)',
+    ocultarConfiguracion: 'Скрыть конфигурацию',
+    abrir: 'Открыть в песочнице Windows',
+    confirmarTitulo: 'Открыть в песочнице Windows?',
+    confirmarTexto: (proyecto: string) =>
+      `Песочница Windows откроется с папкой «${proyecto}» только для чтения.`,
+    confirmarSinRed: 'Без доступа к сети.',
+    confirmarConRed:
+      'С ДОСТУПОМ к сети: всё, что вы запустите внутри, сможет подключаться к интернету и вашей локальной сети.',
+    abriendo: 'Открывается песочница Windows…',
+    motivos: {
+      'edicion-home':
+        'Песочница Windows есть только в Windows Pro, Enterprise и Education. На вашем компьютере Windows Home, где она недоступна.',
+      'no-activada':
+        'Песочница Windows не включена на этом компьютере. Нужны Windows Pro, Enterprise или Education, включённая виртуализация и компонент «Песочница Windows», включённый в компонентах Windows.',
+      'no-windows': 'Песочница Windows есть только в Windows.',
+    },
   },
   bajoDemanda: {
     etiqueta: 'Запуск',

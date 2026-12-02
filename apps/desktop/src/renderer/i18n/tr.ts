@@ -297,6 +297,9 @@ export const tr: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} zaten {sitio} sitesinin bir alan adı.',
       'sitios.subdominios_sin_confirmar':
         'Alt alan adlarını kaydetmeden önce hosts dosyası değişikliğini onaylayın.',
+      'sandbox.no_disponible': 'Windows Korumalı Alan bu bilgisayarda kullanılamıyor.',
+      'sandbox.confirmacion_requerida':
+        "Windows Korumalı Alan'da açmak için WolfCore Dev penceresinde onay gerekir. Hiçbir şey açılmadı.",
       'proyectos.no_confiado':
         'Reçeteyi çalıştırmak için "Bu depoya güveniyorum" seçeneğini işaretleyin.',
       'proyectos.receta_en_curso': 'Bu proje için zaten devam eden bir reçete var.',
@@ -1150,6 +1153,17 @@ export const tr: TextosParciales = {
   inicio: {
     titulo: 'Başlangıç',
     bienvenida: 'Geliştirme ortamınız tek bakışta.',
+    paneles: {
+      prototipo: 'Prototip',
+      nota: 'Karşılaştırma için paneller hâlinde ana sayfa. Her zamanki ana sayfa değişmez.',
+      verTodo: 'Tümünü gör',
+      proyectosRecientes: 'Son projeler',
+      sinProyectos: 'Henüz proje yok.',
+      sinServicios: 'Henüz kurulu hizmet yok.',
+      copias: 'Yedekler',
+      avisosRecientes: 'Son bildirimler',
+      sinAvisos: 'Bildirim yok.',
+    },
     tiles: {
       servicios: 'Çalışan hizmetler',
       serviciosDe: (total: number) => `/ ${total}`,
@@ -2046,6 +2060,36 @@ export const tr: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS sertifikası: ${nombres}`,
     confirmar: 'hosts dosyasını değiştir ve kaydet',
+  },
+  sandbox: {
+    etiqueta: 'Windows Korumalı Alan',
+    resumen: 'Projeyi tek kullanımlık bir makinede deneyin',
+    noDisponible: 'Bu bilgisayarda kullanılamıyor',
+    mostrar: 'Seçenekler',
+    ocultar: 'Gizle',
+    explicacion:
+      'Proje klasörü salt okunur olan ve başka hiçbir klasörünüzü içermeyen tek kullanımlık bir Windows makinesi açar. Kapatıldığında içeride olan her şey silinir.',
+    dondeEsta: 'İçeride proje, Masaüstündeki “Proyecto” klasöründedir.',
+    red: 'Ağ erişimine izin ver',
+    avisoRed:
+      'Ağ açıkken içeride çalıştırdığınız her şey internete ve yerel ağınıza bağlanabilir. Yalnızca gerekirse açın.',
+    verConfiguracion: 'Yapılandırmayı göster (.wsb)',
+    ocultarConfiguracion: 'Yapılandırmayı gizle',
+    abrir: "Windows Korumalı Alan'da aç",
+    confirmarTitulo: "Windows Korumalı Alan'da açılsın mı?",
+    confirmarTexto: (proyecto: string) =>
+      `Windows Korumalı Alan, “${proyecto}” klasörü salt okunur olarak açılacak.`,
+    confirmarSinRed: 'Ağ erişimi yok.',
+    confirmarConRed:
+      'Ağ erişimiyle: içeride çalıştırdığınız her şey internete ve yerel ağınıza bağlanabilecek.',
+    abriendo: 'Windows Korumalı Alan açılıyor…',
+    motivos: {
+      'edicion-home':
+        'Windows Korumalı Alan yalnızca Windows Pro, Enterprise ve Education sürümlerinde bulunur. Bilgisayarınızda Windows Home var; orada kullanılamaz.',
+      'no-activada':
+        "Bu bilgisayarda Windows Korumalı Alan açık değil. Windows Pro, Enterprise veya Education, etkin sanallaştırma ve Windows Özellikleri'nde “Windows Korumalı Alan” özelliğinin açılması gerekir.",
+      'no-windows': "Windows Korumalı Alan yalnızca Windows'ta bulunur.",
+    },
   },
   bajoDemanda: {
     etiqueta: 'Başlatma',

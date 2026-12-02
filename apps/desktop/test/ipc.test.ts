@@ -441,6 +441,30 @@ describe('registrarIpc', () => {
     });
   });
 
+  it('G5c: sandbox.abrir exige red booleana y confirmado === true antes de llegar al núcleo', async () => {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    const abrir = vi.fn(async () => undefined);
+    Object.assign(crudo, { abrirEnSandbox: abrir });
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema);
+    const llamar = (...a: unknown[]) => canales.get('entorno:sandbox.abrir')!({}, ...a);
+    for (const args of [
+      ['mi-app', 'si', true],
+      ['mi-app', undefined, true],
+      ['../x', false, true],
+    ]) {
+      expect(await llamar(...args), JSON.stringify(args)).toMatchObject({ ok: false });
+    }
+    expect(abrir).not.toHaveBeenCalled();
+    // Lo que no es `true` exacto llega como false (y el núcleo lo rechaza: sandbox-windows.test).
+    for (const c of [false, 'true', 1, undefined]) {
+      await llamar('mi-app', false, c);
+      expect(abrir).toHaveBeenLastCalledWith('mi-app', false, false);
+    }
+    expect(await llamar('mi-app', true, true)).toEqual({ ok: true, valor: undefined });
+    expect(abrir).toHaveBeenLastCalledWith('mi-app', true, true);
+  });
+
   it('solo registra los canales de la lista blanca', () => {
     const { ipcMain, canales } = ipcFalso();
     registrarIpc(nucleoFalso().nucleo, ipcMain, ventanaFalsa().ventana, sistema);
@@ -830,6 +854,9 @@ describe('registrarIpc', () => {
         'pruebas.estado',
         'pruebas.ejecutar',
         'pruebas.cancelar',
+        'sandbox.disponibilidad',
+        'sandbox.vistaPrevia',
+        'sandbox.abrir',
         'sitios.launchJsonVista',
         'sitios.launchJson',
         'nginx.vista',

@@ -762,6 +762,9 @@ export const fr: Textos = {
       'sitios.subdominio_ocupado': '{dominio} est déjà un domaine du site {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confirmez la modification du fichier hosts avant d’enregistrer les sous-domaines.',
+      'sandbox.no_disponible': 'Windows Sandbox n’est pas disponible sur cet ordinateur.',
+      'sandbox.confirmacion_requerida':
+        'L’ouverture dans Windows Sandbox doit être confirmée dans la fenêtre de WolfCore Dev. Rien n’a été ouvert.',
       'proyectos.no_confiado': 'Cochez "Je fais confiance à ce dépôt" pour exécuter la recette.',
       'proyectos.receta_en_curso': 'Une recette est déjà en cours pour ce projet.',
       'proyectos.paso_no_omitible': 'L’étape "Créer le site" ne peut pas être ignorée.',
@@ -1884,6 +1887,17 @@ export const fr: Textos = {
   inicio: {
     titulo: 'Accueil',
     bienvenida: 'Votre environnement de développement, en un coup d’œil.',
+    paneles: {
+      prototipo: 'Prototype',
+      nota: 'Accueil en panneaux, pour comparer. L’accueil habituel ne change pas.',
+      verTodo: 'Tout voir',
+      proyectosRecientes: 'Projets récents',
+      sinProyectos: 'Aucun projet pour l’instant.',
+      sinServicios: 'Aucun service installé pour l’instant.',
+      copias: 'Sauvegardes',
+      avisosRecientes: 'Notifications récentes',
+      sinAvisos: 'Aucune notification.',
+    },
     tiles: {
       hostsSinRegistrar: (n: number) =>
         n === 1 ? 'domaine non enregistré' : 'domaines non enregistrés',
@@ -3107,6 +3121,36 @@ export const fr: Textos = {
     ultimo: (fecha: string) => `Dernier : ${fecha}`,
     estado: { ok: 'Réussis', fallo: 'Échecs', cancelada: 'Annulé', error: 'Exécution impossible' },
     errorCargar: 'Impossible de lire l’état des tests',
+  },
+  sandbox: {
+    etiqueta: 'Windows Sandbox',
+    resumen: 'Testez le projet dans une machine jetable',
+    noDisponible: 'Non disponible sur cet ordinateur',
+    mostrar: 'Options',
+    ocultar: 'Masquer',
+    explicacion:
+      'Ouvre une machine Windows jetable avec le dossier du projet en lecture seule et aucun autre de vos dossiers. En la fermant, tout ce qui s’y est passé est effacé.',
+    dondeEsta: 'À l’intérieur, le projet se trouve sur le Bureau, dossier « Proyecto ».',
+    red: 'Autoriser l’accès au réseau',
+    avisoRed:
+      'Avec le réseau, ce que vous exécutez à l’intérieur peut se connecter à internet et à votre réseau local. Activez-le seulement si vous en avez besoin.',
+    verConfiguracion: 'Voir la configuration (.wsb)',
+    ocultarConfiguracion: 'Masquer la configuration',
+    abrir: 'Ouvrir dans Windows Sandbox',
+    confirmarTitulo: 'Ouvrir dans Windows Sandbox ?',
+    confirmarTexto: (proyecto: string) =>
+      `Windows Sandbox s’ouvrira avec le dossier de « ${proyecto} » en lecture seule.`,
+    confirmarSinRed: 'Sans accès au réseau.',
+    confirmarConRed:
+      'AVEC accès au réseau : ce que vous exécutez à l’intérieur pourra se connecter à internet et à votre réseau local.',
+    abriendo: 'Ouverture de Windows Sandbox…',
+    motivos: {
+      'edicion-home':
+        'Windows Sandbox n’existe que dans Windows Pro, Enterprise et Education. Votre ordinateur a Windows Famille, où il n’est pas disponible.',
+      'no-activada':
+        'Windows Sandbox n’est pas activé sur cet ordinateur. Il faut Windows Pro, Enterprise ou Education, la virtualisation activée et la fonctionnalité « Bac à sable Windows » activée dans les fonctionnalités de Windows.',
+      'no-windows': 'Windows Sandbox n’existe que sous Windows.',
+    },
   },
   bajoDemanda: {
     etiqueta: 'Démarrage',

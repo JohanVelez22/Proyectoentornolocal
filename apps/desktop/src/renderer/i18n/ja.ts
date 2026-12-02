@@ -310,6 +310,9 @@ export const ja: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} はすでにサイト {sitio} のドメインです。',
       'sitios.subdominios_sin_confirmar':
         'サブドメインを保存する前に hosts ファイルの変更を確認してください。',
+      'sandbox.no_disponible': 'このコンピューターでは Windows サンドボックスを利用できません。',
+      'sandbox.confirmacion_requerida':
+        'Windows サンドボックスで開くには WolfCore Dev のウィンドウで確認が必要です。何も開いていません。',
       'proyectos.no_confiado':
         'レシピを実行するには「このリポジトリを信頼する」にチェックを入れてください。',
       'proyectos.receta_en_curso': 'このプロジェクトではすでにレシピが実行中です。',
@@ -1199,6 +1202,17 @@ export const ja: TextosParciales = {
   inicio: {
     titulo: 'ホーム',
     bienvenida: '開発環境の状態を一目で確認できます。',
+    paneles: {
+      prototipo: '試作',
+      nota: '比較用のパネル表示のホームです。通常のホームは変わりません。',
+      verTodo: 'すべて表示',
+      proyectosRecientes: '最近のプロジェクト',
+      sinProyectos: 'まだプロジェクトがありません。',
+      sinServicios: 'まだサービスがインストールされていません。',
+      copias: 'バックアップ',
+      avisosRecientes: '最近の通知',
+      sinAvisos: '通知はありません。',
+    },
     tiles: {
       servicios: '起動中のサービス',
       serviciosDe: (total: number) => `/ ${total}`,
@@ -2091,6 +2105,36 @@ export const ja: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS 証明書: ${nombres}`,
     confirmar: 'hosts を変更して保存',
+  },
+  sandbox: {
+    etiqueta: 'Windows サンドボックス',
+    resumen: '使い捨てのマシンでプロジェクトを試す',
+    noDisponible: 'このコンピューターでは利用できません',
+    mostrar: 'オプション',
+    ocultar: '隠す',
+    explicacion:
+      'プロジェクト フォルダーを読み取り専用にし、ほかのフォルダーは含めない使い捨ての Windows マシンを開きます。閉じると中で起きたことはすべて消去されます。',
+    dondeEsta: '中では、プロジェクトはデスクトップの「Proyecto」フォルダーにあります。',
+    red: 'ネットワーク アクセスを許可',
+    avisoRed:
+      'ネットワークを有効にすると、中で実行したものがインターネットとローカル ネットワークに接続できます。必要なときだけ有効にしてください。',
+    verConfiguracion: '構成を表示 (.wsb)',
+    ocultarConfiguracion: '構成を隠す',
+    abrir: 'Windows サンドボックスで開く',
+    confirmarTitulo: 'Windows サンドボックスで開きますか？',
+    confirmarTexto: (proyecto: string) =>
+      `「${proyecto}」のフォルダーを読み取り専用にして Windows サンドボックスを開きます。`,
+    confirmarSinRed: 'ネットワーク アクセスなし。',
+    confirmarConRed:
+      'ネットワーク アクセスあり: 中で実行したものがインターネットとローカル ネットワークに接続できます。',
+    abriendo: 'Windows サンドボックスを開いています…',
+    motivos: {
+      'edicion-home':
+        'Windows サンドボックスは Windows Pro、Enterprise、Education にのみあります。このコンピューターは Windows Home のため利用できません。',
+      'no-activada':
+        'このコンピューターでは Windows サンドボックスが有効になっていません。Windows Pro、Enterprise、Education のいずれか、仮想化の有効化、および Windows の機能で「Windows サンドボックス」の有効化が必要です。',
+      'no-windows': 'Windows サンドボックスは Windows にのみあります。',
+    },
   },
   bajoDemanda: {
     etiqueta: '起動',

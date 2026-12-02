@@ -718,6 +718,9 @@ export const en: Textos = {
       'sitios.subdominio_ocupado': '{dominio} is already a domain of the site {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confirm the hosts file change before saving the subdomains.',
+      'sandbox.no_disponible': 'Windows Sandbox is not available on this computer.',
+      'sandbox.confirmacion_requerida':
+        'Opening in Windows Sandbox must be confirmed in the WolfCore Dev window. Nothing was opened.',
       'proyectos.no_confiado': 'Check "I trust this repository" to run the recipe.',
       'proyectos.receta_en_curso': 'A recipe is already running for this project.',
       'proyectos.paso_no_omitible': 'The "Create the site" step cannot be skipped.',
@@ -1780,6 +1783,17 @@ export const en: Textos = {
   inicio: {
     titulo: 'Home',
     bienvenida: 'Your development environment at a glance.',
+    paneles: {
+      prototipo: 'Prototype',
+      nota: 'Home in panels, for comparison. The usual Home does not change.',
+      verTodo: 'View all',
+      proyectosRecientes: 'Recent projects',
+      sinProyectos: 'No projects yet.',
+      sinServicios: 'No services installed yet.',
+      copias: 'Backups',
+      avisosRecientes: 'Recent notifications',
+      sinAvisos: 'No notifications.',
+    },
     tiles: {
       hostsSinRegistrar: (n: number) =>
         n === 1 ? 'domain not registered' : 'domains not registered',
@@ -2984,6 +2998,36 @@ export const en: Textos = {
     ultimo: (fecha: string) => `Last run: ${fecha}`,
     estado: { ok: 'Passed', fallo: 'Failures', cancelada: 'Cancelled', error: "Couldn't run" },
     errorCargar: "Couldn't read the test status",
+  },
+  sandbox: {
+    etiqueta: 'Windows Sandbox',
+    resumen: 'Try the project in a disposable machine',
+    noDisponible: 'Not available on this computer',
+    mostrar: 'Options',
+    ocultar: 'Hide',
+    explicacion:
+      'Opens a disposable Windows machine with the project folder read-only and none of your other folders. Closing it erases everything that happened inside.',
+    dondeEsta: 'Inside, the project is on the Desktop, in the “Proyecto” folder.',
+    red: 'Allow network access',
+    avisoRed:
+      'With the network on, whatever you run inside can connect to the internet and your local network. Turn it on only if you need it.',
+    verConfiguracion: 'View configuration (.wsb)',
+    ocultarConfiguracion: 'Hide configuration',
+    abrir: 'Open in Windows Sandbox',
+    confirmarTitulo: 'Open in Windows Sandbox?',
+    confirmarTexto: (proyecto: string) =>
+      `Windows Sandbox will open with the folder of “${proyecto}” read-only.`,
+    confirmarSinRed: 'No network access.',
+    confirmarConRed:
+      'WITH network access: whatever you run inside can connect to the internet and your local network.',
+    abriendo: 'Opening Windows Sandbox…',
+    motivos: {
+      'edicion-home':
+        'Windows Sandbox only exists in Windows Pro, Enterprise and Education. Your computer has Windows Home, where it is not available.',
+      'no-activada':
+        'Windows Sandbox is not turned on on this computer. It requires Windows Pro, Enterprise or Education, virtualization enabled and the “Windows Sandbox” feature turned on in Windows Features.',
+      'no-windows': 'Windows Sandbox only exists on Windows.',
+    },
   },
   bajoDemanda: {
     etiqueta: 'Start',

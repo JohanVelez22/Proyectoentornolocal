@@ -302,6 +302,9 @@ export const ko: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio}은(는) 이미 사이트 {sitio}의 도메인입니다.',
       'sitios.subdominios_sin_confirmar':
         '하위 도메인을 저장하기 전에 hosts 파일 변경을 확인하세요.',
+      'sandbox.no_disponible': '이 컴퓨터에서는 Windows 샌드박스를 사용할 수 없습니다.',
+      'sandbox.confirmacion_requerida':
+        'Windows 샌드박스에서 열려면 WolfCore Dev 창에서 확인해야 합니다. 아무것도 열지 않았습니다.',
       'proyectos.no_confiado': '레시피를 실행하려면 "이 저장소를 신뢰합니다"를 선택하십시오.',
       'proyectos.receta_en_curso': '이 프로젝트에 대해 이미 실행 중인 레시피가 있습니다.',
       'proyectos.paso_no_omitible': '"사이트 생성" 단계는 건너뛸 수 없습니다.',
@@ -1156,6 +1159,17 @@ export const ko: TextosParciales = {
   inicio: {
     titulo: '홈',
     bienvenida: '개발 환경을 한눈에 확인하십시오.',
+    paneles: {
+      prototipo: '시제품',
+      nota: '비교용 패널형 홈입니다. 기본 홈은 바뀌지 않습니다.',
+      verTodo: '모두 보기',
+      proyectosRecientes: '최근 프로젝트',
+      sinProyectos: '아직 프로젝트가 없습니다.',
+      sinServicios: '아직 설치된 서비스가 없습니다.',
+      copias: '백업',
+      avisosRecientes: '최근 알림',
+      sinAvisos: '알림이 없습니다.',
+    },
     tiles: {
       servicios: '실행 중인 서비스',
       serviciosDe: (total: number) => `전체 ${total}개 중`,
@@ -2049,6 +2063,36 @@ export const ko: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS 인증서: ${nombres}`,
     confirmar: 'hosts 변경 후 저장',
+  },
+  sandbox: {
+    etiqueta: 'Windows 샌드박스',
+    resumen: '일회용 컴퓨터에서 프로젝트 시험하기',
+    noDisponible: '이 컴퓨터에서는 사용할 수 없음',
+    mostrar: '옵션',
+    ocultar: '숨기기',
+    explicacion:
+      '프로젝트 폴더를 읽기 전용으로, 다른 폴더 없이 연결한 일회용 Windows 컴퓨터를 엽니다. 닫으면 안에서 일어난 모든 것이 지워집니다.',
+    dondeEsta: '안에서 프로젝트는 바탕 화면의 «Proyecto» 폴더에 있습니다.',
+    red: '네트워크 액세스 허용',
+    avisoRed:
+      '네트워크를 켜면 안에서 실행한 것이 인터넷과 로컬 네트워크에 연결할 수 있습니다. 필요할 때만 켜십시오.',
+    verConfiguracion: '구성 보기 (.wsb)',
+    ocultarConfiguracion: '구성 숨기기',
+    abrir: 'Windows 샌드박스에서 열기',
+    confirmarTitulo: 'Windows 샌드박스에서 여시겠습니까?',
+    confirmarTexto: (proyecto: string) =>
+      `«${proyecto}» 폴더를 읽기 전용으로 하여 Windows 샌드박스를 엽니다.`,
+    confirmarSinRed: '네트워크 액세스 없음.',
+    confirmarConRed:
+      '네트워크 액세스 있음: 안에서 실행한 것이 인터넷과 로컬 네트워크에 연결할 수 있습니다.',
+    abriendo: 'Windows 샌드박스를 여는 중…',
+    motivos: {
+      'edicion-home':
+        'Windows 샌드박스는 Windows Pro, Enterprise, Education에만 있습니다. 이 컴퓨터는 Windows Home이므로 사용할 수 없습니다.',
+      'no-activada':
+        '이 컴퓨터에서 Windows 샌드박스가 켜져 있지 않습니다. Windows Pro, Enterprise 또는 Education, 가상화 사용, Windows 기능에서 «Windows 샌드박스» 기능을 켜야 합니다.',
+      'no-windows': 'Windows 샌드박스는 Windows에만 있습니다.',
+    },
   },
   bajoDemanda: {
     etiqueta: '시작',

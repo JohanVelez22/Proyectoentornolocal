@@ -80,6 +80,7 @@ import SeccionSubdominiosSitio from './SeccionSubdominiosSitio.vue';
 import SeccionBajoDemandaSitio from './SeccionBajoDemandaSitio.vue';
 import SeccionServidorWebSitio from './SeccionServidorWebSitio.vue';
 import SeccionPruebasSitio from './SeccionPruebasSitio.vue';
+import SeccionSandboxSitio from './SeccionSandboxSitio.vue';
 import { destinoIa } from '../rutas';
 import { abiertaActual, alternarTarjeta } from '../utilidades/proyectosPlegado';
 
@@ -821,6 +822,7 @@ function abrirCarpeta(): void {
       <EditorVhost :sitio="sitio" />
       <SeccionSubdominiosSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionBajoDemandaSitio :sitio="sitio" />
+      <SeccionSandboxSitio :sitio="sitio" />
       <section class="compartir" :aria-label="textos.tarjetaProyecto.compartir">
         <span class="compartir-titulo">{{ textos.tarjetaProyecto.compartir }}</span>
         <InterruptorTunel :sitio="sitio" />

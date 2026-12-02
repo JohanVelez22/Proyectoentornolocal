@@ -267,6 +267,9 @@ export const zh: TextosParciales = {
       'sitios.subdominio_invalido': '子域名无效：请使用字母、数字和连字符，不含点或空格。',
       'sitios.subdominio_ocupado': '{dominio} 已是站点 {sitio} 的域名。',
       'sitios.subdominios_sin_confirmar': '保存子域名前，请先确认对 hosts 文件的更改。',
+      'sandbox.no_disponible': '此计算机上无法使用 Windows 沙盒。',
+      'sandbox.confirmacion_requerida':
+        '在 Windows 沙盒中打开需要在 WolfCore Dev 窗口中确认。未打开任何内容。',
       'proyectos.no_confiado': '请勾选“我信任此仓库”后再执行安装方案。',
       'proyectos.receta_en_curso': '此项目已有安装方案正在执行。',
       'proyectos.paso_no_omitible': '无法跳过“创建站点”步骤。',
@@ -997,6 +1000,17 @@ export const zh: TextosParciales = {
   inicio: {
     titulo: '首页',
     bienvenida: '您的开发环境一目了然。',
+    paneles: {
+      prototipo: '原型',
+      nota: '面板式首页，用于比较。常规首页保持不变。',
+      verTodo: '查看全部',
+      proyectosRecientes: '最近的项目',
+      sinProyectos: '还没有项目。',
+      sinServicios: '还没有安装服务。',
+      copias: '备份',
+      avisosRecientes: '最近的通知',
+      sinAvisos: '没有通知。',
+    },
     tiles: {
       servicios: '运行中的服务',
       serviciosDe: (total: number) => `共 ${total} 个`,
@@ -1846,6 +1860,33 @@ export const zh: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS 证书：${nombres}`,
     confirmar: '更改 hosts 并保存',
+  },
+  sandbox: {
+    etiqueta: 'Windows 沙盒',
+    resumen: '在一次性机器中试用项目',
+    noDisponible: '此计算机上不可用',
+    mostrar: '选项',
+    ocultar: '隐藏',
+    explicacion:
+      '打开一台一次性 Windows 机器，项目文件夹为只读，不含您的其他文件夹。关闭后，其中发生的一切都会被清除。',
+    dondeEsta: '在沙盒中，项目位于桌面的“Proyecto”文件夹。',
+    red: '允许网络访问',
+    avisoRed: '开启网络后，在其中运行的内容可以连接互联网和您的本地网络。仅在需要时开启。',
+    verConfiguracion: '查看配置 (.wsb)',
+    ocultarConfiguracion: '隐藏配置',
+    abrir: '在 Windows 沙盒中打开',
+    confirmarTitulo: '在 Windows 沙盒中打开？',
+    confirmarTexto: (proyecto: string) => `将以只读方式打开含“${proyecto}”文件夹的 Windows 沙盒。`,
+    confirmarSinRed: '无网络访问。',
+    confirmarConRed: '有网络访问：在其中运行的内容可以连接互联网和您的本地网络。',
+    abriendo: '正在打开 Windows 沙盒…',
+    motivos: {
+      'edicion-home':
+        'Windows 沙盒仅存在于 Windows 专业版、企业版和教育版。您的计算机是 Windows 家庭版，无法使用。',
+      'no-activada':
+        '此计算机上未启用 Windows 沙盒。需要 Windows 专业版、企业版或教育版，启用虚拟化，并在“Windows 功能”中启用“Windows 沙盒”功能。',
+      'no-windows': 'Windows 沙盒仅存在于 Windows。',
+    },
   },
   bajoDemanda: {
     etiqueta: '启动',

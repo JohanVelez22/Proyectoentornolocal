@@ -730,6 +730,9 @@ export const pt: Textos = {
       'sitios.subdominio_ocupado': '{dominio} já é um domínio do site {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confirme a alteração do arquivo hosts antes de salvar os subdomínios.',
+      'sandbox.no_disponible': 'O Windows Sandbox não está disponível neste computador.',
+      'sandbox.confirmacion_requerida':
+        'Abrir no Windows Sandbox exige confirmação na janela do WolfCore Dev. Nada foi aberto.',
       'proyectos.no_confiado': 'Marque "Confio neste repositório" para executar a receita.',
       'proyectos.receta_en_curso': 'Já há uma receita em andamento para este projeto.',
       'proyectos.paso_no_omitible': 'A etapa "Criar o site" não pode ser pulada.',
@@ -1800,6 +1803,17 @@ export const pt: Textos = {
   inicio: {
     titulo: 'Início',
     bienvenida: 'O seu ambiente de desenvolvimento, de relance.',
+    paneles: {
+      prototipo: 'Protótipo',
+      nota: 'Início em painéis, para comparar. O Início habitual não muda.',
+      verTodo: 'Ver tudo',
+      proyectosRecientes: 'Projetos recentes',
+      sinProyectos: 'Ainda não há projetos.',
+      sinServicios: 'Ainda não há serviços instalados.',
+      copias: 'Cópias de segurança',
+      avisosRecientes: 'Avisos recentes',
+      sinAvisos: 'Não há avisos.',
+    },
     tiles: {
       hostsSinRegistrar: (n: number) =>
         n === 1 ? 'domínio sem registro' : 'domínios sem registro',
@@ -3015,6 +3029,36 @@ export const pt: Textos = {
       error: 'Não foi possível executar',
     },
     errorCargar: 'Não foi possível ler o estado dos testes',
+  },
+  sandbox: {
+    etiqueta: 'Windows Sandbox',
+    resumen: 'Teste o projeto numa máquina descartável',
+    noDisponible: 'Não disponível neste computador',
+    mostrar: 'Opções',
+    ocultar: 'Ocultar',
+    explicacion:
+      'Abre uma máquina Windows descartável com a pasta do projeto só de leitura e nenhuma outra pasta sua. Ao fechá-la, tudo o que aconteceu lá dentro é apagado.',
+    dondeEsta: 'Lá dentro, o projeto está na Área de Trabalho, pasta «Proyecto».',
+    red: 'Permitir acesso à rede',
+    avisoRed:
+      'Com a rede ativada, o que executar lá dentro pode ligar-se à internet e à sua rede local. Ative-a só se precisar.',
+    verConfiguracion: 'Ver configuração (.wsb)',
+    ocultarConfiguracion: 'Ocultar configuração',
+    abrir: 'Abrir no Windows Sandbox',
+    confirmarTitulo: 'Abrir no Windows Sandbox?',
+    confirmarTexto: (proyecto: string) =>
+      `O Windows Sandbox vai abrir com a pasta de «${proyecto}» só de leitura.`,
+    confirmarSinRed: 'Sem acesso à rede.',
+    confirmarConRed:
+      'COM acesso à rede: o que executar lá dentro poderá ligar-se à internet e à sua rede local.',
+    abriendo: 'A abrir o Windows Sandbox…',
+    motivos: {
+      'edicion-home':
+        'O Windows Sandbox só existe no Windows Pro, Enterprise e Education. O seu computador tem Windows Home, onde não está disponível.',
+      'no-activada':
+        'O Windows Sandbox não está ativado neste computador. Requer Windows Pro, Enterprise ou Education, a virtualização ativada e a funcionalidade «Windows Sandbox» ativada nas Funcionalidades do Windows.',
+      'no-windows': 'O Windows Sandbox só existe no Windows.',
+    },
   },
   bajoDemanda: {
     etiqueta: 'Início',

@@ -728,6 +728,9 @@ export const es = {
       'sitios.subdominio_ocupado': '{dominio} ya es un dominio del sitio {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confirme el cambio del archivo hosts antes de guardar los subdominios.',
+      'sandbox.no_disponible': 'Windows Sandbox no está disponible en este equipo.',
+      'sandbox.confirmacion_requerida':
+        'Abrir en Windows Sandbox exige confirmarlo en la ventana de WolfCore Dev. No se abrió nada.',
       'proyectos.no_confiado': 'Marque "Confío en este repositorio" para ejecutar la receta.',
       'proyectos.receta_en_curso': 'Ya hay una receta en curso para este proyecto.',
       'proyectos.paso_no_omitible': 'El paso "Crear el sitio" no se puede omitir.',
@@ -1800,6 +1803,17 @@ export const es = {
   inicio: {
     titulo: 'Inicio',
     bienvenida: 'Su entorno de desarrollo, de un vistazo.',
+    paneles: {
+      prototipo: 'Prototipo',
+      nota: 'Inicio en paneles, para comparar. El Inicio habitual no cambia.',
+      verTodo: 'Ver todo',
+      proyectosRecientes: 'Proyectos recientes',
+      sinProyectos: 'Aún no hay proyectos.',
+      sinServicios: 'Aún no hay servicios instalados.',
+      copias: 'Copias de seguridad',
+      avisosRecientes: 'Avisos recientes',
+      sinAvisos: 'No hay avisos.',
+    },
     tiles: {
       hostsSinRegistrar: (n: number): string =>
         n === 1 ? 'dominio sin registrar' : 'dominios sin registrar',
@@ -3015,6 +3029,36 @@ export const es = {
       error: 'No se pudo ejecutar',
     },
     errorCargar: 'No se pudo leer el estado de las pruebas',
+  },
+  sandbox: {
+    etiqueta: 'Windows Sandbox',
+    resumen: 'Pruebe el proyecto en una máquina desechable',
+    noDisponible: 'No disponible en este equipo',
+    mostrar: 'Opciones',
+    ocultar: 'Ocultar',
+    explicacion:
+      'Abre una máquina Windows desechable con la carpeta del proyecto en solo lectura y ninguna otra carpeta suya. Al cerrarla se borra todo lo que pasó dentro.',
+    dondeEsta: 'Dentro, el proyecto está en el Escritorio, carpeta «Proyecto».',
+    red: 'Permitir acceso a la red',
+    avisoRed:
+      'Con la red activada, lo que ejecute dentro puede conectarse a internet y a su red local. Actívela solo si lo necesita.',
+    verConfiguracion: 'Ver configuración (.wsb)',
+    ocultarConfiguracion: 'Ocultar configuración',
+    abrir: 'Abrir en Windows Sandbox',
+    confirmarTitulo: '¿Abrir en Windows Sandbox?',
+    confirmarTexto: (proyecto: string) =>
+      `Se abrirá Windows Sandbox con la carpeta de «${proyecto}» en solo lectura.`,
+    confirmarSinRed: 'Sin acceso a la red.',
+    confirmarConRed:
+      'CON acceso a la red: lo que ejecute dentro podrá conectarse a internet y a su red local.',
+    abriendo: 'Abriendo Windows Sandbox…',
+    motivos: {
+      'edicion-home':
+        'Windows Sandbox solo existe en Windows Pro, Enterprise y Education. Su equipo tiene Windows Home, donde no está disponible.',
+      'no-activada':
+        'Windows Sandbox no está activado en este equipo. Requiere Windows Pro, Enterprise o Education, la virtualización habilitada y la característica «Espacio aislado de Windows» activada en Características de Windows.',
+      'no-windows': 'Windows Sandbox solo existe en Windows.',
+    },
   },
   bajoDemanda: {
     etiqueta: 'Arranque',

@@ -287,6 +287,9 @@ export const hi: TextosParciales = {
         'अमान्य सबडोमेन: अक्षर, अंक और हाइफ़न का उपयोग करें, बिना बिंदु या स्पेस के।',
       'sitios.subdominio_ocupado': '{dominio} पहले से साइट {sitio} का डोमेन है।',
       'sitios.subdominios_sin_confirmar': 'सबडोमेन सहेजने से पहले hosts फ़ाइल में बदलाव की पुष्टि करें।',
+      'sandbox.no_disponible': 'इस कंप्यूटर पर Windows Sandbox उपलब्ध नहीं है।',
+      'sandbox.confirmacion_requerida':
+        'Windows Sandbox में खोलने की पुष्टि WolfCore Dev की विंडो में करनी होगी। कुछ भी नहीं खोला गया।',
       'proyectos.no_confiado': 'रेसिपी चलाने के लिए "मैं इस रिपॉज़िटरी पर भरोसा करता हूँ" पर निशान लगाएँ।',
       'proyectos.receta_en_curso': 'इस प्रोजेक्ट के लिए पहले से एक रेसिपी चल रही है।',
       'proyectos.paso_no_omitible': '"साइट बनाएँ" चरण को छोड़ा नहीं जा सकता।',
@@ -1109,6 +1112,17 @@ export const hi: TextosParciales = {
   inicio: {
     titulo: 'होम',
     bienvenida: 'आपका डेवलपमेंट परिवेश, एक नज़र में।',
+    paneles: {
+      prototipo: 'प्रोटोटाइप',
+      nota: 'पैनलों में होम, तुलना के लिए। सामान्य होम नहीं बदलता।',
+      verTodo: 'सभी देखें',
+      proyectosRecientes: 'हाल के प्रोजेक्ट',
+      sinProyectos: 'अभी कोई प्रोजेक्ट नहीं है।',
+      sinServicios: 'अभी कोई सेवा इंस्टॉल नहीं है।',
+      copias: 'बैकअप',
+      avisosRecientes: 'हाल की सूचनाएँ',
+      sinAvisos: 'कोई सूचना नहीं।',
+    },
     tiles: {
       servicios: 'चालू सेवाएँ',
       serviciosDe: (total: number) => `${total} में से`,
@@ -1994,6 +2008,35 @@ export const hi: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS प्रमाणपत्र: ${nombres}`,
     confirmar: 'hosts बदलें और सहेजें',
+  },
+  sandbox: {
+    etiqueta: 'Windows Sandbox',
+    resumen: 'प्रोजेक्ट को एक अस्थायी मशीन में आज़माएँ',
+    noDisponible: 'इस कंप्यूटर पर उपलब्ध नहीं',
+    mostrar: 'विकल्प',
+    ocultar: 'छिपाएँ',
+    explicacion:
+      'एक अस्थायी Windows मशीन खोलता है जिसमें प्रोजेक्ट फ़ोल्डर केवल पढ़ने के लिए है और आपका कोई अन्य फ़ोल्डर नहीं। बंद करने पर अंदर का सब कुछ मिट जाता है।',
+    dondeEsta: 'अंदर, प्रोजेक्ट डेस्कटॉप पर «Proyecto» फ़ोल्डर में है।',
+    red: 'नेटवर्क एक्सेस की अनुमति दें',
+    avisoRed:
+      'नेटवर्क चालू होने पर अंदर चलाया गया कोड इंटरनेट और आपके स्थानीय नेटवर्क से जुड़ सकता है। केवल ज़रूरत हो तो चालू करें।',
+    verConfiguracion: 'कॉन्फ़िगरेशन देखें (.wsb)',
+    ocultarConfiguracion: 'कॉन्फ़िगरेशन छिपाएँ',
+    abrir: 'Windows Sandbox में खोलें',
+    confirmarTitulo: 'Windows Sandbox में खोलें?',
+    confirmarTexto: (proyecto: string) =>
+      `Windows Sandbox «${proyecto}» के फ़ोल्डर के साथ केवल पढ़ने के लिए खुलेगा।`,
+    confirmarSinRed: 'नेटवर्क एक्सेस के बिना।',
+    confirmarConRed: 'नेटवर्क एक्सेस के साथ: अंदर चलाया गया कोड इंटरनेट और आपके स्थानीय नेटवर्क से जुड़ सकेगा।',
+    abriendo: 'Windows Sandbox खुल रहा है…',
+    motivos: {
+      'edicion-home':
+        'Windows Sandbox केवल Windows Pro, Enterprise और Education में होता है। आपके कंप्यूटर में Windows Home है, जहाँ यह उपलब्ध नहीं है।',
+      'no-activada':
+        'इस कंप्यूटर पर Windows Sandbox चालू नहीं है। इसके लिए Windows Pro, Enterprise या Education, चालू वर्चुअलाइज़ेशन और Windows सुविधाओं में «Windows Sandbox» सुविधा चालू होनी चाहिए।',
+      'no-windows': 'Windows Sandbox केवल Windows पर होता है।',
+    },
   },
   bajoDemanda: {
     etiqueta: 'शुरुआत',

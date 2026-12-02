@@ -316,6 +316,9 @@ export const pl: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} jest już domeną witryny {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Proszę potwierdzić zmianę pliku hosts przed zapisaniem subdomen.',
+      'sandbox.no_disponible': 'Piaskownica systemu Windows nie jest dostępna na tym komputerze.',
+      'sandbox.confirmacion_requerida':
+        'Otwarcie w piaskownicy systemu Windows trzeba potwierdzić w oknie WolfCore Dev. Nic nie zostało otwarte.',
       'proyectos.no_confiado':
         'Aby uruchomić przepis, należy zaznaczyć opcję „Ufam temu repozytorium”.',
       'proyectos.receta_en_curso': 'Dla tego projektu trwa już wykonywanie przepisu.',
@@ -1214,6 +1217,17 @@ export const pl: TextosParciales = {
   inicio: {
     titulo: 'Start',
     bienvenida: 'Środowisko programistyczne w jednym miejscu.',
+    paneles: {
+      prototipo: 'Prototyp',
+      nota: 'Strona główna w panelach, do porównania. Zwykła strona główna się nie zmienia.',
+      verTodo: 'Pokaż wszystko',
+      proyectosRecientes: 'Ostatnie projekty',
+      sinProyectos: 'Brak projektów.',
+      sinServicios: 'Brak zainstalowanych usług.',
+      copias: 'Kopie zapasowe',
+      avisosRecientes: 'Ostatnie powiadomienia',
+      sinAvisos: 'Brak powiadomień.',
+    },
     tiles: {
       servicios: 'Uruchomione usługi',
       serviciosDe: (total: number) => `z ${total}`,
@@ -2127,6 +2141,36 @@ export const pl: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Certyfikat HTTPS: ${nombres}`,
     confirmar: 'Zmień hosts i zapisz',
+  },
+  sandbox: {
+    etiqueta: 'Piaskownica systemu Windows',
+    resumen: 'Wypróbuj projekt na jednorazowej maszynie',
+    noDisponible: 'Niedostępna na tym komputerze',
+    mostrar: 'Opcje',
+    ocultar: 'Ukryj',
+    explicacion:
+      'Otwiera jednorazową maszynę Windows z folderem projektu tylko do odczytu i bez innych folderów. Po zamknięciu wszystko, co działo się w środku, zostaje usunięte.',
+    dondeEsta: 'W środku projekt jest na pulpicie, w folderze „Proyecto”.',
+    red: 'Zezwól na dostęp do sieci',
+    avisoRed:
+      'Z włączoną siecią to, co zostanie uruchomione w środku, może łączyć się z internetem i siecią lokalną. Należy ją włączać tylko w razie potrzeby.',
+    verConfiguracion: 'Pokaż konfigurację (.wsb)',
+    ocultarConfiguracion: 'Ukryj konfigurację',
+    abrir: 'Otwórz w piaskownicy systemu Windows',
+    confirmarTitulo: 'Otworzyć w piaskownicy systemu Windows?',
+    confirmarTexto: (proyecto: string) =>
+      `Piaskownica systemu Windows otworzy się z folderem „${proyecto}” tylko do odczytu.`,
+    confirmarSinRed: 'Bez dostępu do sieci.',
+    confirmarConRed:
+      'Z DOSTĘPEM do sieci: to, co zostanie uruchomione w środku, będzie mogło łączyć się z internetem i siecią lokalną.',
+    abriendo: 'Otwieranie piaskownicy systemu Windows…',
+    motivos: {
+      'edicion-home':
+        'Piaskownica systemu Windows istnieje tylko w Windows Pro, Enterprise i Education. Ten komputer ma Windows Home, gdzie nie jest dostępna.',
+      'no-activada':
+        'Piaskownica systemu Windows nie jest włączona na tym komputerze. Wymaga Windows Pro, Enterprise lub Education, włączonej wirtualizacji i funkcji „Piaskownica systemu Windows” włączonej w Funkcjach systemu Windows.',
+      'no-windows': 'Piaskownica systemu Windows istnieje tylko w systemie Windows.',
+    },
   },
   bajoDemanda: {
     etiqueta: 'Uruchamianie',

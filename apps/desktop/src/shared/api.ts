@@ -34,6 +34,7 @@ import type {
   EstadoPhpSitio,
   EstadoServidorWebSitio,
   EstadoPruebas,
+  DisponibilidadSandbox,
   ResultadoPruebas,
   EjecutorPruebas,
   ResultadoPhpSitio,
@@ -484,6 +485,7 @@ export type {
   EstadoPhpSitio,
   EstadoServidorWebSitio,
   EstadoPruebas,
+  DisponibilidadSandbox,
   ResultadoPruebas,
   EjecutorPruebas,
   ResultadoPhpSitio,
@@ -1162,6 +1164,15 @@ export interface ApiEntorno {
       confirmado: boolean,
     ): Promise<ResultadoPruebas>;
     cancelar(sitioId: string): Promise<boolean>;
+  };
+  /**
+   * Windows Sandbox por proyecto (G5c): la carpeta del proyecto en SOLO LECTURA, sin otras
+   * carpetas, con la red apagada salvo que se pida. Nunca activa la característica.
+   */
+  sandbox: {
+    disponibilidad(): Promise<DisponibilidadSandbox>;
+    vistaPrevia(sitioId: string, red: boolean): Promise<string>;
+    abrir(sitioId: string, red: boolean, confirmado: boolean): Promise<void>;
   };
   /**
    * Tareas programadas por sitio (D29): un comando del proyecto (lista cerrada de programas, sin
@@ -3156,6 +3167,9 @@ export const RUTAS_IPC = [
   'pruebas.estado',
   'pruebas.ejecutar',
   'pruebas.cancelar',
+  'sandbox.disponibilidad',
+  'sandbox.vistaPrevia',
+  'sandbox.abrir',
   'sitios.launchJsonVista',
   'sitios.launchJson',
   'nginx.vista',

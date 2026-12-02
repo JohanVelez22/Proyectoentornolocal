@@ -1315,6 +1315,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
       confirmadoExacto(confirmado),
     ),
   'pruebas.cancelar': async (n, _s, sitioId) => n.pruebas.cancelar(idSitioTarea(sitioId)),
+  // Windows Sandbox (G5c): red y confirmado estrictamente booleanos; abrir exige confirmado === true.
+  'sandbox.disponibilidad': (n) => n.sandboxDisponibilidad(),
+  'sandbox.vistaPrevia': (n, _s, sitioId, red) =>
+    n.sandboxVistaPrevia(idSitioTarea(sitioId), booleano(red, 'red')),
+  'sandbox.abrir': (n, _s, sitioId, red, confirmado) =>
+    n.abrirEnSandbox(idSitioTarea(sitioId), booleano(red, 'red'), confirmadoExacto(confirmado)),
   'tareas.borrar': (n, _s, sitioId, tareaId) =>
     n.tareas.borrar(idSitioTarea(sitioId), idTarea(tareaId)),
   'tareas.ejecutarAhora': (n, _s, sitioId, tareaId) =>

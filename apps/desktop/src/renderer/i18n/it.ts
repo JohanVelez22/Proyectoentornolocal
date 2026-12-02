@@ -304,6 +304,9 @@ export const it: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} è già un dominio del sito {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confermi la modifica del file hosts prima di salvare i sottodomini.',
+      'sandbox.no_disponible': 'Windows Sandbox non è disponibile su questo computer.',
+      'sandbox.confirmacion_requerida':
+        "L'apertura in Windows Sandbox va confermata nella finestra di WolfCore Dev. Non è stato aperto nulla.",
       'proyectos.no_confiado': 'Selezioni "Mi fido di questo repository" per eseguire la ricetta.',
       'proyectos.receta_en_curso': 'È già in corso una ricetta per questo progetto.',
       'proyectos.paso_no_omitible': 'Il passaggio "Creare il sito" non può essere omesso.',
@@ -1201,6 +1204,17 @@ export const it: TextosParciales = {
   inicio: {
     titulo: 'Home',
     bienvenida: "Il Suo ambiente di sviluppo, a colpo d'occhio.",
+    paneles: {
+      prototipo: 'Prototipo',
+      nota: 'Home a pannelli, per confronto. La Home abituale non cambia.',
+      verTodo: 'Vedi tutto',
+      proyectosRecientes: 'Progetti recenti',
+      sinProyectos: 'Ancora nessun progetto.',
+      sinServicios: 'Ancora nessun servizio installato.',
+      copias: 'Backup',
+      avisosRecientes: 'Avvisi recenti',
+      sinAvisos: 'Nessun avviso.',
+    },
     tiles: {
       servicios: 'Servizi attivi',
       serviciosDe: (total: number) => `su ${total}`,
@@ -2102,6 +2116,36 @@ export const it: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Certificato HTTPS: ${nombres}`,
     confirmar: 'Modifica hosts e salva',
+  },
+  sandbox: {
+    etiqueta: 'Windows Sandbox',
+    resumen: 'Provi il progetto in una macchina usa e getta',
+    noDisponible: 'Non disponibile su questo computer',
+    mostrar: 'Opzioni',
+    ocultar: 'Nascondi',
+    explicacion:
+      "Apre una macchina Windows usa e getta con la cartella del progetto in sola lettura e nessun'altra Sua cartella. Chiudendola si cancella tutto ciò che è accaduto all'interno.",
+    dondeEsta: "All'interno, il progetto è sul Desktop, cartella «Proyecto».",
+    red: "Consenti l'accesso alla rete",
+    avisoRed:
+      "Con la rete attiva, ciò che esegue all'interno può collegarsi a internet e alla Sua rete locale. La attivi solo se serve.",
+    verConfiguracion: 'Vedi configurazione (.wsb)',
+    ocultarConfiguracion: 'Nascondi configurazione',
+    abrir: 'Apri in Windows Sandbox',
+    confirmarTitulo: 'Aprire in Windows Sandbox?',
+    confirmarTexto: (proyecto: string) =>
+      `Windows Sandbox si aprirà con la cartella di «${proyecto}» in sola lettura.`,
+    confirmarSinRed: 'Senza accesso alla rete.',
+    confirmarConRed:
+      "CON accesso alla rete: ciò che esegue all'interno potrà collegarsi a internet e alla Sua rete locale.",
+    abriendo: 'Apertura di Windows Sandbox…',
+    motivos: {
+      'edicion-home':
+        'Windows Sandbox esiste solo in Windows Pro, Enterprise ed Education. Il Suo computer ha Windows Home, dove non è disponibile.',
+      'no-activada':
+        'Windows Sandbox non è attivato su questo computer. Richiede Windows Pro, Enterprise o Education, la virtualizzazione abilitata e la funzionalità «Sandbox di Windows» attivata in Funzionalità di Windows.',
+      'no-windows': 'Windows Sandbox esiste solo su Windows.',
+    },
   },
   bajoDemanda: {
     etiqueta: 'Avvio',

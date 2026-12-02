@@ -317,6 +317,9 @@ export const de: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} ist bereits eine Domain der Website {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Bestätigen Sie die Änderung der hosts-Datei, bevor Sie die Subdomains speichern.',
+      'sandbox.no_disponible': 'Windows-Sandbox ist auf diesem Computer nicht verfügbar.',
+      'sandbox.confirmacion_requerida':
+        'Das Öffnen in der Windows-Sandbox muss im Fenster von WolfCore Dev bestätigt werden. Es wurde nichts geöffnet.',
       'proyectos.no_confiado':
         'Aktivieren Sie "Ich vertraue diesem Repository", um das Rezept auszuführen.',
       'proyectos.receta_en_curso': 'Für dieses Projekt wird bereits ein Rezept ausgeführt.',
@@ -1232,6 +1235,17 @@ export const de: TextosParciales = {
   inicio: {
     titulo: 'Start',
     bienvenida: 'Ihre Entwicklungsumgebung auf einen Blick.',
+    paneles: {
+      prototipo: 'Prototyp',
+      nota: 'Startseite in Feldern, zum Vergleich. Die übliche Startseite bleibt unverändert.',
+      verTodo: 'Alle anzeigen',
+      proyectosRecientes: 'Letzte Projekte',
+      sinProyectos: 'Noch keine Projekte.',
+      sinServicios: 'Noch keine Dienste installiert.',
+      copias: 'Sicherungen',
+      avisosRecientes: 'Letzte Hinweise',
+      sinAvisos: 'Keine Hinweise.',
+    },
     tiles: {
       servicios: 'Laufende Dienste',
       serviciosDe: (total: number) => `von ${total}`,
@@ -2145,6 +2159,36 @@ export const de: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `HTTPS-Zertifikat: ${nombres}`,
     confirmar: 'hosts ändern und speichern',
+  },
+  sandbox: {
+    etiqueta: 'Windows-Sandbox',
+    resumen: 'Projekt in einer Wegwerf-Maschine testen',
+    noDisponible: 'Auf diesem Computer nicht verfügbar',
+    mostrar: 'Optionen',
+    ocultar: 'Ausblenden',
+    explicacion:
+      'Öffnet eine Wegwerf-Windows-Maschine mit dem Projektordner schreibgeschützt und ohne Ihre anderen Ordner. Beim Schließen wird alles darin gelöscht.',
+    dondeEsta: 'Darin liegt das Projekt auf dem Desktop im Ordner „Proyecto“.',
+    red: 'Netzwerkzugriff erlauben',
+    avisoRed:
+      'Mit Netzwerk kann alles, was Sie darin ausführen, sich mit dem Internet und Ihrem lokalen Netz verbinden. Nur aktivieren, wenn Sie es brauchen.',
+    verConfiguracion: 'Konfiguration anzeigen (.wsb)',
+    ocultarConfiguracion: 'Konfiguration ausblenden',
+    abrir: 'In Windows-Sandbox öffnen',
+    confirmarTitulo: 'In Windows-Sandbox öffnen?',
+    confirmarTexto: (proyecto: string) =>
+      `Windows-Sandbox wird mit dem Ordner von „${proyecto}“ schreibgeschützt geöffnet.`,
+    confirmarSinRed: 'Ohne Netzwerkzugriff.',
+    confirmarConRed:
+      'MIT Netzwerkzugriff: Was Sie darin ausführen, kann sich mit dem Internet und Ihrem lokalen Netz verbinden.',
+    abriendo: 'Windows-Sandbox wird geöffnet…',
+    motivos: {
+      'edicion-home':
+        'Windows-Sandbox gibt es nur in Windows Pro, Enterprise und Education. Ihr Computer hat Windows Home, dort ist sie nicht verfügbar.',
+      'no-activada':
+        'Windows-Sandbox ist auf diesem Computer nicht aktiviert. Sie erfordert Windows Pro, Enterprise oder Education, aktivierte Virtualisierung und das Feature „Windows-Sandbox“ in den Windows-Features.',
+      'no-windows': 'Windows-Sandbox gibt es nur unter Windows.',
+    },
   },
   bajoDemanda: {
     etiqueta: 'Start',

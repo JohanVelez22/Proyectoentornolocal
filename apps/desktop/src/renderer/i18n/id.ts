@@ -299,6 +299,9 @@ export const id: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} sudah menjadi domain situs {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Konfirmasikan perubahan berkas hosts sebelum menyimpan subdomain.',
+      'sandbox.no_disponible': 'Windows Sandbox tidak tersedia di komputer ini.',
+      'sandbox.confirmacion_requerida':
+        'Membuka di Windows Sandbox harus dikonfirmasi di jendela WolfCore Dev. Tidak ada yang dibuka.',
       'proyectos.no_confiado': 'Centang "Saya memercayai repositori ini" untuk menjalankan resep.',
       'proyectos.receta_en_curso': 'Sudah ada resep yang sedang berjalan untuk proyek ini.',
       'proyectos.paso_no_omitible': 'Langkah "Buat situs" tidak dapat dilewati.',
@@ -1169,6 +1172,17 @@ export const id: TextosParciales = {
   inicio: {
     titulo: 'Beranda',
     bienvenida: 'Lingkungan pengembangan Anda, sekilas pandang.',
+    paneles: {
+      prototipo: 'Prototipe',
+      nota: 'Beranda dalam panel, untuk perbandingan. Beranda biasa tidak berubah.',
+      verTodo: 'Lihat semua',
+      proyectosRecientes: 'Proyek terbaru',
+      sinProyectos: 'Belum ada proyek.',
+      sinServicios: 'Belum ada layanan terpasang.',
+      copias: 'Cadangan',
+      avisosRecientes: 'Pemberitahuan terbaru',
+      sinAvisos: 'Tidak ada pemberitahuan.',
+    },
     tiles: {
       servicios: 'Layanan aktif',
       serviciosDe: (total: number) => `dari ${total}`,
@@ -2073,6 +2087,36 @@ export const id: TextosParciales = {
     nginx: 'Nginx',
     certificado: (nombres: string) => `Sertifikat HTTPS: ${nombres}`,
     confirmar: 'Ubah hosts dan simpan',
+  },
+  sandbox: {
+    etiqueta: 'Windows Sandbox',
+    resumen: 'Uji proyek di mesin sekali pakai',
+    noDisponible: 'Tidak tersedia di komputer ini',
+    mostrar: 'Opsi',
+    ocultar: 'Sembunyikan',
+    explicacion:
+      'Membuka mesin Windows sekali pakai dengan folder proyek hanya-baca dan tanpa folder Anda yang lain. Saat ditutup, semua yang terjadi di dalamnya dihapus.',
+    dondeEsta: 'Di dalamnya, proyek ada di Desktop, folder “Proyecto”.',
+    red: 'Izinkan akses jaringan',
+    avisoRed:
+      'Dengan jaringan aktif, apa pun yang Anda jalankan di dalamnya dapat terhubung ke internet dan jaringan lokal Anda. Aktifkan hanya jika perlu.',
+    verConfiguracion: 'Lihat konfigurasi (.wsb)',
+    ocultarConfiguracion: 'Sembunyikan konfigurasi',
+    abrir: 'Buka di Windows Sandbox',
+    confirmarTitulo: 'Buka di Windows Sandbox?',
+    confirmarTexto: (proyecto: string) =>
+      `Windows Sandbox akan dibuka dengan folder “${proyecto}” hanya-baca.`,
+    confirmarSinRed: 'Tanpa akses jaringan.',
+    confirmarConRed:
+      'DENGAN akses jaringan: apa pun yang Anda jalankan di dalamnya dapat terhubung ke internet dan jaringan lokal Anda.',
+    abriendo: 'Membuka Windows Sandbox…',
+    motivos: {
+      'edicion-home':
+        'Windows Sandbox hanya ada di Windows Pro, Enterprise, dan Education. Komputer Anda memakai Windows Home, yang tidak menyediakannya.',
+      'no-activada':
+        'Windows Sandbox belum aktif di komputer ini. Diperlukan Windows Pro, Enterprise, atau Education, virtualisasi aktif, dan fitur “Windows Sandbox” diaktifkan di Fitur Windows.',
+      'no-windows': 'Windows Sandbox hanya ada di Windows.',
+    },
   },
   bajoDemanda: {
     etiqueta: 'Mulai',

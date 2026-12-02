@@ -16,7 +16,8 @@ import {
 } from '@vicons/ionicons5';
 import { NAlert, NButton, NCard, NIcon, NSpace, NTag } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import InicioPaneles from '../componentes/InicioPaneles.vue';
 import { api } from '../api';
 import BloqueProblemas from '../componentes/BloqueProblemas.vue';
 import DialogoWorkspace from '../componentes/DialogoWorkspace.vue';
@@ -43,6 +44,9 @@ import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.inicio;
 const router = useRouter();
+const route = useRoute();
+/** Prototipo G5c: `#/?disposicion=paneles` muestra Inicio en paneles; sin él, el de siempre. */
+const enPaneles = computed(() => route.query['disposicion'] === 'paneles');
 useFoco();
 const servicios = useServicios();
 const sitios = useSitios();
@@ -233,7 +237,8 @@ function abrir(url: string): void {
 </script>
 
 <template>
-  <div class="inicio">
+  <InicioPaneles v-if="enPaneles" />
+  <div v-else class="inicio">
     <!-- Descripción a la izquierda y la acción principal a la derecha, como Proyectos y Doctor. -->
     <div class="wc-cabecera-vista">
       <p class="wc-descripcion-vista">{{ t.bienvenida }} <EnlaceManual /></p>

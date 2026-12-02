@@ -118,6 +118,11 @@ const api: ApiEntorno = {
       invocar('pruebas.ejecutar', sitioId, ejecutor, comando, huella, confirmado),
     cancelar: (sitioId) => invocar('pruebas.cancelar', sitioId),
   },
+  sandbox: {
+    disponibilidad: () => invocar('sandbox.disponibilidad'),
+    vistaPrevia: (sitioId, red) => invocar('sandbox.vistaPrevia', sitioId, red),
+    abrir: (sitioId, red, confirmado) => invocar('sandbox.abrir', sitioId, red, confirmado),
+  },
   workspaces: {
     lista: () => invocar('workspaces.lista'),
     estados: () => invocar('workspaces.estados'),
