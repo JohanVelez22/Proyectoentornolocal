@@ -77,6 +77,17 @@ describe('empaquetado del conversor', () => {
     expect(pkg.dependencies['tesseract.js']).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  it('zxing-wasm (QR y códigos de barras de la imagen a texto) y sus dependencias están en asarUnpack y con versión fija', () => {
+    const faltan = cierre(['zxing-wasm'])
+      .map((n) => `node_modules/${n}`)
+      .filter((n) => !desempaquetados.has(n));
+    expect(faltan).toEqual([]);
+    const pkg = JSON.parse(readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
+    expect(pkg.dependencies['zxing-wasm']).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
   it('las bibliotecas del conversor son dependencias de la aplicación (se empaquetan)', () => {
     const pkg = JSON.parse(readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')) as {
       dependencies: Record<string, string>;

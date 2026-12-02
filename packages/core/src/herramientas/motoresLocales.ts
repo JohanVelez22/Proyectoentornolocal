@@ -19,7 +19,13 @@ import { claveModeloWhisper, MODELOS_WHISPER } from '../catalogo/fuentes/whisper
 import type { CatalogoVivo } from '../catalogo/vivo';
 import type { Instalador } from '../catalogo/instalador';
 import type { Rutas } from '../rutas';
-import { carpetaTemporalOcr, Ocr, type EjecutorOcr, type ResultadoOcr } from './ocr';
+import {
+  carpetaTemporalOcr,
+  Ocr,
+  type EjecutorOcr,
+  type OpcionesLecturaOcr,
+  type ResultadoOcr,
+} from './ocr';
 import type { LanzarProceso } from './procesoLocal';
 import {
   FORMATOS_AUDIO,
@@ -352,8 +358,12 @@ export class MotoresLocales {
     );
   }
 
-  ocrReconocer(bytes: Uint8Array, idiomas: string[]): Promise<ResultadoOcr> {
-    return this.ocr.reconocer({ bytes, idiomas });
+  ocrReconocer(
+    bytes: Uint8Array,
+    idiomas: string[],
+    opciones: OpcionesLecturaOcr = {},
+  ): Promise<ResultadoOcr> {
+    return this.ocr.reconocer({ ...opciones, bytes, idiomas });
   }
 
   ocrCancelar(): void {

@@ -296,7 +296,32 @@ export type {
   PaqueteKokoroLocal,
 } from './herramientas/motoresLocales';
 export { LIMITES_OCR } from './herramientas/ocr';
-export type { EjecutorOcr, ResultadoOcr, RespuestaOcr, TrabajoOcr } from './herramientas/ocr';
+export type {
+  EjecutorOcr,
+  OpcionesLecturaOcr,
+  ResultadoOcr,
+  RespuestaOcr,
+  TrabajoOcr,
+} from './herramientas/ocr';
+export {
+  CONFIANZA_DUDOSA,
+  corregirConfundibles,
+  detectarEnlaces,
+  enlaceAbrible,
+  expandirListaBlanca,
+  LISTA_BLANCA_OCR,
+  LISTA_BLANCA_MAX,
+  MODOS_OCR,
+  PATRONES_OCR,
+} from './herramientas/ocrTexto';
+export type {
+  CodigoOcr,
+  EnlaceOcr,
+  ModoOcr,
+  PalabraOcr,
+  PatronOcr,
+  TipoEnlaceOcr,
+} from './herramientas/ocrTexto';
 export { LIMITES_VOZ } from './herramientas/vozSherpa';
 export {
   FORMATOS_AUDIO,

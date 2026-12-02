@@ -647,6 +647,11 @@ if (errorCarpetaDatos !== null) {
           n.eventos.emit('captura:imagen', info);
           mostrarVentana();
         },
+        // «Capturar y leer»: la región va a la imagen a texto, que se abre y la lee.
+        alOcr: (info) => {
+          n.eventos.emit('captura:imagen-ocr', info);
+          mostrarVentana();
+        },
         registrarError: (e) => console.error('Captura de pantalla:', e),
       }),
       // El selector de área de la captura (modo `area`) entrega el rectángulo a la grabación.
@@ -679,6 +684,8 @@ if (errorCarpetaDatos !== null) {
     try {
       const cfg = await n.capturaConfig();
       if (cfg.atajo) servicioCaptura.registrarAtajo(cfg.atajo, true);
+      // «Capturar y leer» (imagen a texto): solo si el usuario lo activó.
+      if (cfg.atajoTexto) servicioCaptura.registrarAtajo(cfg.atajoTexto, true, 'texto');
     } catch (e) {
       console.error('No se pudo registrar el atajo de captura:', e);
     }

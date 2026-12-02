@@ -12,16 +12,25 @@ import {
 
 describe('configuración de la captura (D35)', () => {
   it('por defecto no hay atajo global y el formato es PNG', () => {
-    expect(ConfigSchema.parse({}).captura).toEqual({ atajo: null, formato: 'png' });
+    expect(ConfigSchema.parse({}).captura).toEqual({
+      atajo: null,
+      atajoTexto: null,
+      formato: 'png',
+    });
   });
 
   it('un valor raro cae al por defecto sin dañar el resto del config', () => {
     const c = ConfigSchema.parse({ captura: { atajo: 'cualquier cosa', formato: 'bmp' } });
-    expect(c.captura).toEqual({ atajo: null, formato: 'png' });
+    expect(c.captura).toEqual({ atajo: null, atajoTexto: null, formato: 'png' });
     expect(CapturaConfigSchema.parse({ atajo: 'Ctrl+Alt+Shift+S', formato: 'jpg' })).toEqual({
       atajo: 'Ctrl+Alt+Shift+S',
+      atajoTexto: null,
       formato: 'jpg',
     });
+    // El atajo de «capturar y leer» raro también cae a null sin tocar el otro.
+    expect(
+      CapturaConfigSchema.parse({ atajo: 'Ctrl+Alt+Shift+S', atajoTexto: 'Ctrl+C' }).atajoTexto,
+    ).toBeNull();
   });
 
   it('el atajo necesita modificador y tecla, sin repetir ni aceptar otra cosa', () => {

@@ -16,7 +16,11 @@ function preparar(registrar: CapturaIpc['registrarAtajo']) {
   const ipcMain: IpcMainLike = {
     handle: (canal, fn) => void canales.set(canal, fn as Manejador),
   };
-  const config = { atajo: null as string | null, formato: 'png' as 'png' | 'jpg' };
+  const config = {
+    atajo: null as string | null,
+    atajoTexto: null as string | null,
+    formato: 'png' as 'png' | 'jpg',
+  };
   const nucleo = {
     eventos: { on: () => () => undefined },
     capturaConfig: vi.fn(async () => ({ ...config })),
@@ -32,6 +36,8 @@ function preparar(registrar: CapturaIpc['registrarAtajo']) {
       sistema: { disponible: true, permiso: 'no_aplica' as const },
       atajoActivo: false,
       atajoOcupado: false,
+      atajoTextoActivo: false,
+      atajoTextoOcupado: false,
     })),
     registrarAtajo: vi.fn(registrar),
     iniciar: vi.fn(async () => ({ ok: true })),
@@ -71,7 +77,10 @@ describe('rutas captura.*', () => {
     const r = await t.llamar('captura.guardarConfig', { atajo: 'Ctrl+Shift+S' });
     expect(r).toEqual({
       ok: true,
-      valor: { config: { atajo: 'Ctrl+Shift+S', formato: 'png' }, atajo: { ok: true } },
+      valor: {
+        config: { atajo: 'Ctrl+Shift+S', atajoTexto: null, formato: 'png' },
+        atajo: { ok: true },
+      },
     });
     expect(t.captura.registrarAtajo).toHaveBeenCalledWith('Ctrl+Shift+S');
   });
@@ -82,12 +91,32 @@ describe('rutas captura.*', () => {
     expect(r).toEqual({
       ok: true,
       valor: {
-        config: { atajo: null, formato: 'png' },
+        config: { atajo: null, atajoTexto: null, formato: 'png' },
         atajo: { ok: false, codigo: 'captura.atajo_ocupado' },
       },
     });
     expect(t.nucleo.guardarCapturaConfig).not.toHaveBeenCalled();
     expect(t.config.atajo).toBeNull();
+  });
+
+  it('el atajo de «capturar y leer» se registra como tipo texto y luego se guarda', async () => {
+    const t = preparar(() => ({ ok: true }));
+    const r = await t.llamar('captura.guardarConfig', { atajoTexto: 'Ctrl+Alt+Shift+T' });
+    expect(r).toEqual({
+      ok: true,
+      valor: {
+        config: { atajo: null, atajoTexto: 'Ctrl+Alt+Shift+T', formato: 'png' },
+        atajo: { ok: true },
+      },
+    });
+    expect(t.captura.registrarAtajo).toHaveBeenCalledWith('Ctrl+Alt+Shift+T', false, 'texto');
+  });
+
+  it('tomarPendiente solo admite los destinos conocidos', async () => {
+    const t = preparar(() => ({ ok: true }));
+    expect(await t.llamar('captura.tomarPendiente', 'ocr')).toEqual({ ok: true, valor: null });
+    expect(await t.llamar('captura.tomarPendiente')).toEqual({ ok: true, valor: null });
+    expect(await t.llamar('captura.tomarPendiente', 'otro')).toMatchObject({ ok: false });
   });
 
   it('cambiar solo el formato no toca el atajo del sistema', async () => {

@@ -1,9 +1,19 @@
 import { stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
-import { MODOS_CAPTURA, type ModoCaptura } from '../shared/captura';
+import {
+  DESTINOS_CAPTURA,
+  MODOS_CAPTURA,
+  type DestinoCaptura,
+  type ModoCaptura,
+} from '../shared/captura';
 import type { OrigenGrabacion } from '../shared/grabacion';
 import {
   CLAVES_RAPIDAS,
+  LIMITES_OCR,
+  LISTA_BLANCA_MAX,
+  MODOS_OCR,
+  PATRONES_OCR,
+  type OpcionesLecturaOcr,
   LIMITE_MANUAL,
   LIMITE_REGLAS,
   textoVhostValido,
@@ -212,6 +222,14 @@ export function modoCaptura(v: unknown): ModoCaptura {
     throw new Error('Argumento no válido: modo');
   }
   return v as ModoCaptura;
+}
+
+/** A quién va una captura pendiente: el conversor o la imagen a texto. */
+export function destinoCaptura(v: unknown): DestinoCaptura {
+  if (typeof v !== 'string' || !(DESTINOS_CAPTURA as readonly string[]).includes(v)) {
+    throw new Error('Argumento no válido: destino');
+  }
+  return v as DestinoCaptura;
 }
 
 /** Qué se graba (G2g): una pantalla o ventana de la lista ofrecida, o el área ya elegida. */
@@ -3205,4 +3223,36 @@ export function accesoCompartir(v: unknown): { usuario: string; clave: string } 
     usuario: textoAcotado(o.usuario, 1, 64, 'usuario'),
     clave: textoAcotado(o.clave, 1, 128, 'contraseña'),
   };
+}
+
+/**
+ * Opciones de la imagen a texto que manda la ventana: solo las claves conocidas, cada una con su
+ * tipo (listas cerradas, booleanos, la lista blanca acotada y las imágenes procesadas con tope).
+ * El núcleo vuelve a comprobar todo (y que las imágenes sean PNG de tamaño razonable).
+ */
+export function opcionesOcr(v: unknown): OpcionesLecturaOcr {
+  if (v === undefined || v === null) return {};
+  const o = objetoPlano<Record<string, unknown>>(v, 'opciones');
+  const r: OpcionesLecturaOcr = {};
+  for (const clave of Object.keys(o)) {
+    if (
+      !['modo', 'procesada', 'gris', 'listaBlanca', 'patron', 'corregir', 'codigos'].includes(clave)
+    ) {
+      throw new Error('Argumento no válido: opciones');
+    }
+  }
+  if (o['modo'] !== undefined) r.modo = unoDe(o['modo'], MODOS_OCR, 'modo');
+  if (o['patron'] !== undefined) r.patron = unoDe(o['patron'], PATRONES_OCR, 'patrón');
+  if (o['corregir'] !== undefined) r.corregir = booleano(o['corregir'], 'corregir');
+  if (o['codigos'] !== undefined) r.codigos = booleano(o['codigos'], 'códigos');
+  if (o['listaBlanca'] !== undefined) {
+    r.listaBlanca = textoAcotado(o['listaBlanca'], 0, LISTA_BLANCA_MAX, 'lista blanca');
+  }
+  if (o['procesada'] !== undefined) {
+    r.procesada = bytesAcotados(o['procesada'], LIMITES_OCR.bytesEntrada, 'imagen procesada');
+  }
+  if (o['gris'] !== undefined) {
+    r.gris = bytesAcotados(o['gris'], LIMITES_OCR.bytesEntrada, 'imagen en gris');
+  }
+  return r;
 }

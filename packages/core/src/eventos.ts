@@ -169,6 +169,8 @@ export type EventosNucleo = {
   'inspector:peticion': ResumenPeticionInspector;
   /** Una captura de pantalla espera en el proceso principal para el conversor de imágenes (D35). */
   'captura:imagen': { ancho: number; alto: number };
+  /** Una región capturada para la imagen a texto («capturar y leer»). */
+  'captura:imagen-ocr': { ancho: number; alto: number };
   /** Cambió el estado de la grabación de pantalla (fase, tiempo, tamaño o resultado; G2g). */
   'grabacion:estado': EstadoGrabacion;
 };

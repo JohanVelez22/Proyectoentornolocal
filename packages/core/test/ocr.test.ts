@@ -165,6 +165,115 @@ describe('Ocr', () => {
     expect(await readdir(base)).toEqual([]);
   });
 
+  it('modo código: pasa la lista blanca expandida y las imágenes procesadas, corrige confundibles y detecta enlaces', async () => {
+    let visto: { t: TrabajoOcr; procesada: number; gris: number } | null = null;
+    const ocr = crear(async (t) => {
+      visto = {
+        t,
+        procesada: (await readFile(t.archivoProcesada!)).length,
+        gris: (await readFile(t.archivoGris!)).length,
+      };
+      return {
+        ok: true,
+        texto: 'xk7q - 9m2p\nver https://example.com/a.',
+        confianza: 80,
+        palabras: [
+          { texto: 'XK7Q-9M2P', confianza: 91, linea: 0 },
+          { texto: 'roto', confianza: 'x', linea: 0 },
+          { texto: 'x'.repeat(500), confianza: 300, linea: 1 },
+        ],
+        codigos: [
+          { formato: 'QRCode', texto: 'https://example.org/q‮' },
+          { formato: 'EAN<13>', texto: '7501031311309' },
+          { formato: 'Vacio', texto: '\u0000' },
+        ],
+        pasada: 'votacion 7+7',
+      } as never;
+    });
+    const r = await ocr.reconocer({
+      bytes: png(),
+      idiomas: ['eng'],
+      modo: 'codigo',
+      listaBlanca: 'A-C0-2-',
+      patron: 'alfanumerico',
+      procesada: muestraPng(64),
+      gris: muestraPng(48),
+    });
+    expect(visto!.t.modo).toBe('codigo');
+    expect(visto!.t.listaBlanca).toBe('ABC012-');
+    expect(visto!.procesada).toBe(muestraPng(64).length);
+    expect(visto!.gris).toBe(muestraPng(48).length);
+    expect(r.texto).toBe('XK7Q-9M2P\nVER HTTPS://EXAMPLE.COM/A.');
+    expect(r.corregido).toBe(true);
+    expect(r.modo).toBe('codigo');
+    expect(r.pasada).toBe('votacion 7+7');
+    // Palabras con forma válida y acotadas; códigos sin controles y con formato limpio.
+    expect(r.palabras).toEqual([
+      { texto: 'XK7Q-9M2P', confianza: 91, linea: 0 },
+      { texto: 'x'.repeat(LIMITES_OCR.palabraMax), confianza: 100, linea: 1 },
+    ]);
+    expect(r.codigos).toEqual([
+      { formato: 'QRCode', texto: 'https://example.org/q' },
+      { formato: 'EAN13', texto: '7501031311309' },
+    ]);
+    expect(r.enlaces.map((e) => e.valor)).toEqual([
+      'HTTPS://EXAMPLE.COM/A',
+      'https://example.org/q',
+    ]);
+    expect(await readdir(base)).toEqual([]);
+  });
+
+  it('modo texto: no corrige, no manda la versión en gris y sin corrección pedida tampoco en código', async () => {
+    const vistos: TrabajoOcr[] = [];
+    const ocr = crear(async (t) => {
+      vistos.push(t);
+      return { ok: true, texto: 'Hola O1', confianza: 90 };
+    });
+    const r = await ocr.reconocer({ bytes: png(), idiomas: ['spa'], gris: muestraPng(40) });
+    expect(r.texto).toBe('Hola O1');
+    expect(r.modo).toBe('texto');
+    expect(r.palabras).toEqual([]);
+    expect(r.codigos).toEqual([]);
+    expect(vistos[0]!.archivoGris).toBeUndefined();
+    expect(vistos[0]!.listaBlanca).toBeUndefined();
+    expect(vistos[0]!.codigos).toBe(true);
+    const sin = await ocr.reconocer({
+      bytes: png(),
+      idiomas: ['spa'],
+      modo: 'codigo',
+      corregir: false,
+      codigos: false,
+    });
+    expect(sin.texto).toBe('Hola O1');
+    expect(sin.corregido).toBe(false);
+    expect(vistos[1]!.codigos).toBe(false);
+    expect(vistos[1]!.listaBlanca).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-');
+  });
+
+  it('rechaza opciones fuera de las listas y una imagen procesada que no es PNG', async () => {
+    const ocr = crear(async () => ({ ok: true, texto: 'x', confianza: 1 }));
+    for (const malas of [
+      { modo: 'magia' },
+      { patron: 'hex' },
+      { corregir: 'si' },
+      { codigos: 1 },
+      { listaBlanca: 5 },
+    ]) {
+      await expect(
+        ocr.reconocer({ bytes: png(), idiomas: ['spa'], ...(malas as object) }),
+        JSON.stringify(malas),
+      ).rejects.toMatchObject({ codigo: 'herramientas.ocr_opciones' });
+    }
+    await expect(
+      ocr.reconocer({
+        bytes: png(),
+        idiomas: ['spa'],
+        procesada: new TextEncoder().encode('no soy png'),
+      }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.imagen_tipo' });
+    expect(await readdir(base)).toEqual([]);
+  });
+
   it('limpiarTextoOcr unifica saltos de línea, quita NUL y acota el tamaño', () => {
     expect(limpiarTextoOcr('a\r\nb\rc\0d  \n\n')).toBe('a\nb\ncd');
     expect(limpiarTextoOcr('x'.repeat(LIMITES_OCR.textoMax + 10)).length).toBe(

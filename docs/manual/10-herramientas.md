@@ -119,6 +119,21 @@ La misma insignia de color se usa en los modelos de IA (ligero, equilibrado, pes
 
 Transcribe un archivo de audio o una grabación del micrófono con un motor local (el audio no sale del equipo). Para grabar, pulse **Pulsar para grabar**: el botón se vuelve rojo, aparece **● GRABANDO** y un temporizador; pulse **Detener** (o la tecla **Esc**) para terminar. Una grabación dura como mucho 15 minutos; al llegar al tope se detiene sola. Luego pulse **Transcribir**.
 
+### Imagen a texto (OCR) (Archivos y medios)
+
+Lee el texto de una imagen con Tesseract en este equipo: la imagen no sale de él. Antes de la primera lectura instale al menos un idioma en **Datos de idioma** (descargas opcionales de 7 a 14 MB, comprobadas con su huella oficial; los mismos en Windows, Linux y macOS). Puede marcar hasta tres idiomas a la vez (por ejemplo, español e inglés).
+
+- **De dónde sale la imagen:** **Capturar un área de la pantalla** (la ventana de WolfCore Dev se oculta, usted arrastra sobre el área y el texto se lee solo), **Elegir imagen…**, soltarla en la zona punteada o pegarla con **Ctrl+V** (o **Pegar del portapapeles**). Admite PNG, JPEG, WebP y BMP.
+- **Qué hay en la imagen** (modo): **Texto** (párrafos, documentos y capturas), **Código o serial** (claves de producto, números de serie y códigos: se lee sin diccionario y solo con los **Caracteres permitidos**, por omisión `A-Z0-9-`; en **Qué se espera** elija **Letras y números**, **Solo números** o **Solo letras**, y con **Corregir confusiones típicas** se arreglan 0/O, 1/I/l, 5/S y 8/B según lo que espera), **Tabla o columnas** (conserva las columnas alineadas con espacios) y **Una línea**. En el modo código la imagen se lee varias veces (mejorada, en gris y original) y cada carácter se decide por votación.
+- **Mejorar la imagen antes de leer** (activado por omisión): amplía el texto pequeño (×2 a ×4), lo endereza si está torcido, quita el ruido, mejora el bajo contraste e invierte el texto claro sobre fondo oscuro (modo oscuro, terminales). **Ver imagen procesada** muestra lo que de verdad lee Tesseract; si el resultado empeora, desmárquelo.
+- **Resultado:** el texto se puede corregir, **Copiar** o **Guardar como .txt…**. Las palabras con poca confianza aparecen **resaltadas** para revisarlas (mientras no edite el texto). Con **Copiar el texto al portapapeles al terminar** se copia solo.
+- **Códigos QR y de barras:** con **Leer también códigos QR y de barras** se leen QR, EAN, Code 128 y otros; cada uno se puede copiar y, si es un enlace, abrir.
+- **Enlaces y contactos:** los enlaces, correos y teléfonos del texto se listan con **Copiar** y, para enlaces y correos, **Abrir** (solo `http`, `https` y `mailto`).
+- **Últimas lecturas:** las diez últimas, solo en memoria (no se guardan en disco y se borran al cerrar la app o con **Borrar historial**).
+- **Atajo global «capturar y leer»:** desactivado por omisión; al activarlo, `Ctrl+Alt+Mayús+T` abre la selección de un área desde cualquier programa y la lee aquí. Si otro programa ya usa ese atajo, no se activa.
+
+Consejo: para un serial, use el modo **Código o serial** y, si sabe que solo lleva números o solo letras, elíjalo en **Qué se espera**. En fuentes donde el cero y la O mayúscula son casi iguales (Arial, Segoe UI), revise esos caracteres.
+
 ### Personalizar terminal (Sistema)
 
 **Herramientas → Sistema → Personalizar terminal** (antes «Prompt de terminal») es una guía con selector de sistema (**Windows**, **macOS** o **Linux**) para dejar el prompt de su terminal con colores, iconos y datos de Git:
@@ -202,3 +217,4 @@ Quiere probar un endpoint local, inspeccionar su JSON y capturar una pantalla pa
 - **Compartir carpeta o archivo rechaza una ruta:** elija una carpeta más específica; no se pueden compartir la raíz de una unidad, la carpeta de usuario entera, la carpeta de datos de WolfCore Dev ni archivos con secretos. Si dice que ya hay algo compartido, pulse **Dejar de compartir** primero: solo hay una compartición a la vez.
 - **Uso del disco avisa «No se pudo leer» en algunas carpetas:** son carpetas sin permiso (por ejemplo, del sistema); la herramienta solo lee y no pide administrador, así que esos tamaños no se cuentan.
 - **No funciona el atajo global de Captura de pantalla:** revise **Ajustes → Captura de pantalla**; el atajo está desactivado por defecto o podría estar ocupado por otro programa.
+- **Imagen a texto lee mal un serial o un texto pequeño:** elija el modo **Código o serial**, deje marcado **Mejorar la imagen antes de leer** y mire **Ver imagen procesada**; si la imagen es muy pequeña o borrosa, capture un área más grande (con más zoom en pantalla).

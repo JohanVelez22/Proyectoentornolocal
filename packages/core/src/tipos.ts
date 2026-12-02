@@ -517,7 +517,12 @@ export type ArchivoCredenciales = Partial<Record<ClaveCredencial, Credenciales>>
 /** Temas de la interfaz: 'sistema' sigue al de Windows. */
 export const TEMAS_UI = ['sistema', 'claro', 'oscuro'] as const;
 export type TemaUi = (typeof TEMAS_UI)[number];
-export { IDIOMAS_UI, ATAJO_CAPTURA_POR_DEFECTO, type IdiomaUi } from './constantesUi';
+export {
+  IDIOMAS_UI,
+  ATAJO_CAPTURA_POR_DEFECTO,
+  ATAJO_TEXTO_POR_DEFECTO,
+  type IdiomaUi,
+} from './constantesUi';
 /** Acento de la interfaz: un color #rrggbb. */
 export const ACENTO_UI = /^#[0-9a-f]{6}$/i;
 
@@ -633,6 +638,8 @@ export function esAtajoCaptura(v: unknown): v is string {
 export const CapturaConfigSchema = z
   .object({
     atajo: z.string().refine(esAtajoCaptura).nullable().default(null).catch(null),
+    /** «Capturar y leer» (imagen a texto): null hasta que el usuario lo activa. */
+    atajoTexto: z.string().refine(esAtajoCaptura).nullable().default(null).catch(null),
     formato: z.enum(FORMATOS_CAPTURA).default('png').catch('png'),
   })
   .prefault({});
@@ -641,6 +648,7 @@ export type CapturaConfig = z.infer<typeof CapturaConfigSchema>;
 /** Cambios que pide la interfaz: estrictos. */
 export const CambiosCapturaSchema = z.strictObject({
   atajo: z.string().refine(esAtajoCaptura).nullable().optional(),
+  atajoTexto: z.string().refine(esAtajoCaptura).nullable().optional(),
   formato: z.enum(FORMATOS_CAPTURA).optional(),
 });
 export type CambiosCaptura = z.infer<typeof CambiosCapturaSchema>;

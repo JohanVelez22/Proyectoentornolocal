@@ -115,7 +115,7 @@ function armar(sobre: Partial<DepsCaptura> = {}, ocupados: string[] = []): Prueb
     alConversor: () => void eventos.push('conversor'),
     explicarPermiso: async () => void eventos.push('explicar'),
     avisarAtajoOcupado: (a) => void avisos.push(a),
-    config: async () => ({ atajo: null, formato: 'png' }),
+    config: async () => ({ atajo: null, atajoTexto: null, formato: 'png' }),
     idioma: () => 'es',
     ...sobre,
   };
@@ -469,6 +469,55 @@ describe('salida de la captura', () => {
     expect(p.servicio.tomarPendiente()).toBeNull();
   });
 
+  it('«capturar y leer»: la región va en memoria SOLO a la imagen a texto (el conversor no se la lleva)', async () => {
+    const aOcr: unknown[] = [];
+    const p = armar({ alOcr: (i) => void aOcr.push(i) });
+    await p.servicio.iniciar('texto');
+    expect(p.servicio.datosSesion()?.modo).toBe('texto');
+    p.servicio.alOcr(PNG_1X1);
+    expect(aOcr).toEqual([{ ancho: 1, alto: 1 }]);
+    expect(p.ventanas[0]!.cerrada).toBe(true);
+    expect(p.servicio.tomarPendiente()).toBeNull();
+    expect(p.servicio.tomarPendiente('conversor')).toBeNull();
+    const x = p.servicio.tomarPendiente('ocr');
+    expect(x?.bytes).toEqual(PNG_1X1);
+    expect(x).not.toHaveProperty('destino');
+    expect(p.servicio.tomarPendiente('ocr')).toBeNull();
+  });
+
+  it('alOcr solo vale desde una captura abierta en modo texto y con un PNG', async () => {
+    const p = armar({ alOcr: () => undefined });
+    expect(() => p.servicio.alOcr(PNG_1X1)).toThrow();
+    await p.servicio.iniciar('region');
+    expect(() => p.servicio.alOcr(PNG_1X1)).toThrow();
+    p.servicio.cerrar();
+    await p.servicio.iniciar('texto');
+    expect(() => p.servicio.alOcr(new Uint8Array([1, 2, 3]))).toThrow();
+    // Y lo del conversor tampoco llega a la imagen a texto.
+    p.servicio.alConversor(PNG_1X1);
+    expect(p.servicio.tomarPendiente('ocr')).toBeNull();
+  });
+
+  it('el atajo de «capturar y leer» es independiente del de captura y abre el modo texto', async () => {
+    const p = armar();
+    expect(p.servicio.registrarAtajo('Ctrl+Alt+Shift+S')).toEqual({ ok: true });
+    expect(p.servicio.registrarAtajo('Ctrl+Alt+Shift+T', false, 'texto')).toEqual({ ok: true });
+    expect([...p.registrados.keys()].sort()).toEqual(['Ctrl+Alt+Shift+S', 'Ctrl+Alt+Shift+T']);
+    const ui = await p.servicio.estadoUi();
+    expect(ui.atajoActivo).toBe(true);
+    expect(ui.atajoTextoActivo).toBe(true);
+    p.registrados.get('Ctrl+Alt+Shift+T')!();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(p.servicio.datosSesion()?.modo).toBe('texto');
+    // El mismo atajo no se registra dos veces.
+    expect(p.servicio.registrarAtajo('Ctrl+Alt+Shift+S', false, 'texto').ok).toBe(false);
+    expect(p.servicio.registrarAtajo(null, false, 'texto')).toEqual({ ok: true });
+    expect([...p.registrados.keys()]).toEqual(['Ctrl+Alt+Shift+S']);
+    p.servicio.registrarAtajo('Ctrl+Alt+Shift+T', false, 'texto');
+    p.servicio.liberar();
+    expect(p.registrados.size).toBe(0);
+  });
+
   it('al liberar se descarta lo pendiente', async () => {
     const p = armar();
     await p.servicio.iniciar('pantalla');
@@ -657,10 +706,10 @@ describe('seguridad de la ventana de captura', () => {
     expect(html).not.toMatch(/https?:\/\//);
   });
 
-  it('el puente de la ventana solo expone sus ocho funciones, por sus canales', () => {
+  it('el puente de la ventana solo expone sus nueve funciones, por sus canales', () => {
     const src = readFileSync(join(RAIZ, 'preload/captura.ts'), 'utf8');
     expect(src).toContain("exposeInMainWorld('captura'");
-    expect(src.match(/ipcRenderer\.invoke\(/g)).toHaveLength(8);
+    expect(src.match(/ipcRenderer\.invoke\(/g)).toHaveLength(9);
     expect(src).not.toMatch(/ipcRenderer\.(send|on|sendSync)\(/);
     expect(src).not.toMatch(/require\(|process\./);
   });

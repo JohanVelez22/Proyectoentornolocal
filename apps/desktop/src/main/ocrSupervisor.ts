@@ -34,6 +34,8 @@ export interface OpcionesSupervisorOcr {
 export const LIMITE_MEMORIA_OCR = 2 * 1024 * 1024 * 1024;
 /** Texto máximo que se acepta del proceso (el núcleo lo acota otra vez). */
 const MAX_TEXTO_OCR = 1_000_000;
+const MAX_PALABRAS_OCR = 100_000;
+const MAX_CODIGOS_OCR = 50;
 
 function error(nombre: string): Error {
   const e = new Error(nombre);
@@ -46,10 +48,16 @@ export function respuestaOcrValida(r: unknown): r is RespuestaOcr {
   if (typeof r !== 'object' || r === null) return false;
   const o = r as Record<string, unknown>;
   if (o['ok'] === true) {
+    // Palabras y códigos: listas acotadas (su contenido lo limpia el núcleo, elemento a elemento).
+    const lista = (v: unknown, max: number): boolean =>
+      v === undefined || (Array.isArray(v) && v.length <= max);
     return (
       typeof o['texto'] === 'string' &&
       o['texto'].length <= MAX_TEXTO_OCR &&
-      typeof o['confianza'] === 'number'
+      typeof o['confianza'] === 'number' &&
+      lista(o['palabras'], MAX_PALABRAS_OCR) &&
+      lista(o['codigos'], MAX_CODIGOS_OCR) &&
+      (o['pasada'] === undefined || typeof o['pasada'] === 'string')
     );
   }
   return o['ok'] === false && typeof o['error'] === 'string';

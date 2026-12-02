@@ -366,6 +366,12 @@
     "u": "https://github.com/rolldown/plugins/tree/main/packages/pluginutils#readme"
   },
   {
+    "n": "@types/emscripten",
+    "v": "1.41.6",
+    "l": "MIT",
+    "u": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/emscripten"
+  },
+  {
     "n": "@types/estree",
     "v": "1.0.10",
     "l": "MIT",
@@ -2778,6 +2784,12 @@
     "u": "https://code.haverbeke.berlin/marijn/style-mod"
   },
   {
+    "n": "tagged-tag",
+    "v": "1.0.0",
+    "l": "MIT",
+    "u": ""
+  },
+  {
     "n": "tar-stream",
     "v": "2.2.0",
     "l": "MIT",
@@ -2842,6 +2854,12 @@
     "v": "1.14.1",
     "l": "0BSD",
     "u": "https://www.typescriptlang.org/"
+  },
+  {
+    "n": "type-fest",
+    "v": "5.10.0",
+    "l": "(MIT OR CC0-1.0)",
+    "u": ""
   },
   {
     "n": "type-is",
@@ -3148,5 +3166,11 @@
     "v": "3.25.2",
     "l": "ISC",
     "u": "https://github.com/StefanTerdell/zod-to-json-schema"
+  },
+  {
+    "n": "zxing-wasm",
+    "v": "3.1.7",
+    "l": "MIT",
+    "u": "https://github.com/Sec-ant/zxing-wasm"
   }
 ]

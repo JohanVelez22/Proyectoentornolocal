@@ -308,6 +308,7 @@ watch(
 
 let bajaAviso: (() => void) | null = null;
 let bajaCaptura: (() => void) | null = null;
+let bajaCapturaOcr: (() => void) | null = null;
 let vigilaPuertos: ReturnType<typeof setInterval> | null = null;
 
 /** Al cruzar el umbral se pliega o despliega solo; el usuario puede cambiarlo después. */
@@ -346,6 +347,11 @@ onMounted(() => {
   // Avisos que llegan después (p. ej. un servicio automático que no encendió).
   bajaAviso = api().on('aviso:inicio', () => void mostrarAvisoInicio());
   // Una captura de pantalla pasó al conversor de imágenes (D35): se abre esa herramienta.
+  // «Capturar y leer»: la región capturada va a la imagen a texto, que la recoge y la lee.
+  bajaCapturaOcr = api().on('captura:imagen-ocr', () => {
+    solicitudes.herramienta = 'imagenATexto';
+    void router.push({ name: 'herramientas' });
+  });
   bajaCaptura = api().on('captura:imagen', () => {
     solicitudes.herramienta = 'imagenes';
     void router.push({ name: 'herramientas' });
@@ -371,6 +377,7 @@ onBeforeUnmount(() => {
   consultaAncho?.removeEventListener('change', alCambiarAncho);
   bajaAviso?.();
   bajaCaptura?.();
+  bajaCapturaOcr?.();
   if (vigilaPuertos) clearInterval(vigilaPuertos);
   avisos.detener();
   telegram.detener();

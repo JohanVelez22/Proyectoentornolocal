@@ -62,7 +62,9 @@ const aBitmap = (png: Uint8Array): Promise<ImageBitmap> =>
 
 /** `area` (G2g) elige un rectángulo con el mismo selector, pero no abre el editor: lo entrega a la grabación. */
 const esArea = computed(() => datos.value?.modo === 'area');
-const esRegion = computed(() => datos.value?.modo === 'region' || esArea.value);
+/** `texto` («capturar y leer»): la región elegida va directa a la imagen a texto, sin editor. */
+const esTexto = computed(() => datos.value?.modo === 'texto');
+const esRegion = computed(() => datos.value?.modo === 'region' || esArea.value || esTexto.value);
 const hayImagen = computed(() => base.value !== null);
 
 /** Escala de la vista: región = toda la pantalla; ventana y pantalla = ajustada con margen. */
@@ -196,7 +198,10 @@ async function cargar(): Promise<void> {
       return;
     }
     if (!d.pantalla) throw new Error('sin imagen');
-    await usarImagen(await aBitmap(d.pantalla.png), d.modo === 'region' || d.modo === 'area');
+    await usarImagen(
+      await aBitmap(d.pantalla.png),
+      d.modo === 'region' || d.modo === 'area' || d.modo === 'texto',
+    );
   } catch {
     fase.value = 'error';
     aviso.value = t.errorCargar;
@@ -305,6 +310,7 @@ function alSoltar(e: PointerEvent): void {
     // Un clic sin arrastrar no elige nada.
     if (!s || s.ancho < 6 || s.alto < 6) seleccion.value = null;
     else if (esArea.value) void entregarArea(s);
+    else if (esTexto.value) void entregarTexto();
     else fase.value = 'edicion';
     pintar();
     return;
@@ -333,6 +339,13 @@ async function entregarArea(s: Rect): Promise<void> {
   } finally {
     ocupado.value = false;
   }
+}
+
+/** Modo `texto`: la región elegida (PNG, en memoria) va a la imagen a texto y esta ventana se cierra. */
+function entregarTexto(): Promise<void> {
+  return accion(async () => {
+    await window.captura.alOcr(await codificar('png'));
+  }, t.errorTexto);
 }
 
 /** Estado de la pila para los botones (la clase no es reactiva). */
@@ -556,7 +569,7 @@ onBeforeUnmount(() => {
         @pointercancel="alSoltar"
       ></canvas>
       <p v-if="fase === 'seleccion'" class="guia flotante">
-        {{ aviso ?? (esArea ? t.guiaArea : t.guiaRegion) }}
+        {{ aviso ?? (esArea ? t.guiaArea : esTexto ? t.guiaTexto : t.guiaRegion) }}
       </p>
       <input
         v-if="entrada"

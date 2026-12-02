@@ -212,14 +212,19 @@ describe('entradas del catálogo', () => {
     expect((await entradas()).whispermodelos!.every((x) => x.espejos === true)).toBe(true);
   });
 
-  it('en otro sistema no se ofrece nada', async () => {
-    for (const f of [
-      fuenteOcrDatos,
-      fuenteWhisperCpp,
-      fuenteWhisperModelos,
-      fuenteSherpa,
-      fuenteVocesSherpa,
-    ]) {
+  it('los idiomas de la imagen a texto se ofrecen en todos los sistemas (son datos, no programas)', async () => {
+    for (const id of ['linux-x64', 'linux-arm64', 'mac-x64', 'mac-arm64', 'win-arm64'] as const) {
+      const r = await fuenteOcrDatos.listar({ ...ctx, idCatalogo: id as never });
+      expect(
+        r.map((x) => x.version),
+        id,
+      ).toContain('1.0.0-spa');
+      expect(r.every((x) => x.huella?.algoritmo === 'sha512')).toBe(true);
+    }
+  });
+
+  it('en otro sistema no se ofrecen los programas ni los modelos de voz', async () => {
+    for (const f of [fuenteWhisperCpp, fuenteWhisperModelos, fuenteSherpa, fuenteVocesSherpa]) {
       expect(await f.listar({ ...ctx, idCatalogo: 'linux-x64' as never })).toEqual([]);
     }
   });

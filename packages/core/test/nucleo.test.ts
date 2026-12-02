@@ -1527,15 +1527,25 @@ describe('Nucleo (Etapa B)', () => {
 
   it('guarda la configuración de la captura (D35) validada y por campos', async () => {
     const n = await crear();
-    expect(await n.capturaConfig()).toEqual({ atajo: null, formato: 'png' });
+    expect(await n.capturaConfig()).toEqual({ atajo: null, atajoTexto: null, formato: 'png' });
     expect(await n.guardarCapturaConfig({ atajo: 'Ctrl+Alt+Shift+S' })).toEqual({
       atajo: 'Ctrl+Alt+Shift+S',
+      atajoTexto: null,
       formato: 'png',
     });
     expect(await n.guardarCapturaConfig({ formato: 'jpg' })).toEqual({
       atajo: 'Ctrl+Alt+Shift+S',
+      atajoTexto: null,
       formato: 'jpg',
     });
+    // «Capturar y leer» (imagen a texto): su propio atajo, con las mismas reglas.
+    expect((await n.guardarCapturaConfig({ atajoTexto: 'Ctrl+Alt+Shift+T' })).atajoTexto).toBe(
+      'Ctrl+Alt+Shift+T',
+    );
+    await expect(n.guardarCapturaConfig({ atajoTexto: 'Ctrl+Shift+S' })).rejects.toMatchObject({
+      codigo: 'captura.atajo_no_permitido',
+    });
+    expect((await n.guardarCapturaConfig({ atajoTexto: null })).atajoTexto).toBeNull();
     expect((await n.guardarCapturaConfig({ atajo: null })).atajo).toBeNull();
     await expect(n.guardarCapturaConfig({ atajo: 'S' })).rejects.toMatchObject({
       codigo: 'captura.atajo_invalido',
@@ -1543,7 +1553,7 @@ describe('Nucleo (Etapa B)', () => {
     await expect(n.guardarCapturaConfig({ atajo: 'Ctrl+Shift+S' })).rejects.toMatchObject({
       codigo: 'captura.atajo_no_permitido',
     });
-    expect(await n.capturaConfig()).toEqual({ atajo: null, formato: 'jpg' });
+    expect(await n.capturaConfig()).toEqual({ atajo: null, atajoTexto: null, formato: 'jpg' });
     expect(await n.capturaDisponible()).toHaveProperty('disponible');
   });
 

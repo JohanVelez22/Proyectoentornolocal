@@ -1,21 +1,57 @@
 <script setup lang="ts">
-import type { EstadoOcr, ResultadoOcr } from '@pel/core';
-import { NButton, NCheckbox, NInput, useMessage } from 'naive-ui';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import {
+  ATAJO_TEXTO_POR_DEFECTO,
+  CONFIANZA_DUDOSA,
+  enlaceAbrible,
+  LISTA_BLANCA_MAX,
+  type CodigoOcr,
+  type EnlaceOcr,
+  type EstadoOcr,
+  type ModoOcr,
+  type PalabraOcr,
+  type PatronOcr,
+  type ResultadoOcr,
+} from '@pel/core';
+import {
+  NButton,
+  NCheckbox,
+  NInput,
+  NRadioButton,
+  NRadioGroup,
+  NSwitch,
+  useMessage,
+} from 'naive-ui';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { InfoPreprocesado } from '../../../shared/ocrPreprocesado';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { rellenar } from '../../utilidades/equipo';
 import { abrirBitmapVerificado } from '../../utilidades/imagenCanvas';
 import { nombreIdioma } from '../../utilidades/nombresIdioma';
+import {
+  agregarHistorialOcr,
+  borrarHistorialOcr,
+  guardarPreferenciasOcr,
+  historialOcr,
+  leerPreferenciasOcr,
+  resumenOcr,
+  type EntradaHistorialOcr,
+} from '../../utilidades/ocrHistorial';
+import { prepararImagenOcr, type ImagenPreparada } from '../../utilidades/ocrImagen';
 import { ATRIBUTO_ZONA } from '../../utilidades/soltarGlobal';
+import Desplegable from '../Desplegable.vue';
 import MotorLocal from './MotorLocal.vue';
 
 /**
- * Imagen a texto (OCR, G2d) con Tesseract, todo LOCAL: la imagen nunca sale del equipo. Se elige,
- * se suelta o se pega una imagen (la captura de pantalla tiene su propio botón «Copiar texto»); el
- * texto leído se puede corregir, copiar o guardar. Los datos de cada idioma son descargas opcionales con huella
- * oficial. La lectura corre en un proceso aparte que se puede cancelar.
+ * Imagen a texto (OCR, G2d) con Tesseract, todo LOCAL: la imagen nunca sale del equipo. Al estilo
+ * de Frog: se captura un área de la pantalla, se suelta, se elige o se pega (Ctrl+V) una imagen;
+ * la imagen se mejora antes de leer (se puede ver y apagar); hay modos para texto, códigos y
+ * seriales (sin diccionario, con lista blanca y corrección de confundibles), tablas y una línea;
+ * las palabras dudosas se resaltan; se leen QR y códigos de barras; los enlaces, correos y
+ * teléfonos se pueden abrir o copiar; el resultado se puede corregir, copiar (también solo) o
+ * guardar; las últimas lecturas quedan en un historial en memoria. Los datos de cada idioma son
+ * descargas opcionales con huella oficial y la lectura corre en un proceso aparte cancelable.
  */
 const t = textos.herramientas.imagenATexto;
 const { ejecutar, ocupado } = useAccion();
@@ -29,13 +65,25 @@ interface Imagen {
   bytes: Uint8Array;
 }
 
+const prefs = ref(leerPreferenciasOcr());
+watch(prefs, (p) => guardarPreferenciasOcr(p), { deep: true });
+
 const estado = ref<EstadoOcr | null>(null);
 const imagen = ref<Imagen | null>(null);
 const miniatura = ref<HTMLCanvasElement | null>(null);
+const lienzoProcesada = ref<HTMLCanvasElement | null>(null);
 const sobre = ref(false);
 const elegidos = ref<string[]>([]);
 const resultado = ref<ResultadoOcr | null>(null);
 const texto = ref('');
+const preparada = ref<ImagenPreparada | null>(null);
+const verProcesada = ref(false);
+const resaltar = ref(true);
+const preparando = ref(false);
+/** Atajo global de «capturar y leer»: lo que dice el proceso principal. */
+const atajoTexto = ref<{ activo: boolean; atajo: string | null } | null>(null);
+/** Tras una captura con el atajo o el botón, se lee sola si se puede. */
+let leerAlLlegar = false;
 const interfaz = computed(() => document.documentElement.lang || 'es');
 
 const instalados = computed(() => estado.value?.idiomas.filter((i) => i.instalado) ?? []);
@@ -44,8 +92,39 @@ const puedeLeer = computed(
     !!imagen.value &&
     elegidos.value.length > 0 &&
     estado.value?.disponible === true &&
-    !ocupado('leer'),
+    !ocupado('leer') &&
+    !preparando.value,
 );
+
+const MODOS: ModoOcr[] = ['texto', 'codigo', 'tabla', 'linea'];
+const opcionesPatron = computed(() =>
+  (['alfanumerico', 'digitos', 'letras'] as PatronOcr[]).map((p) => ({
+    label: t.patrones[p],
+    value: p,
+  })),
+);
+
+const palabras = computed<PalabraOcr[]>(() => resultado.value?.palabras ?? []);
+const codigos = computed<CodigoOcr[]>(() => resultado.value?.codigos ?? []);
+const enlaces = computed<EnlaceOcr[]>(() => resultado.value?.enlaces ?? []);
+const dudosas = computed(() => palabras.value.filter((p) => p.confianza < CONFIANZA_DUDOSA));
+/** La vista con las palabras resaltadas solo vale mientras el texto no se ha corregido a mano. */
+const sinEditar = computed(() => !!resultado.value && texto.value === resultado.value.texto);
+const lineasPalabras = computed(() => {
+  const r: PalabraOcr[][] = [];
+  for (const p of palabras.value) (r[p.linea] ??= []).push(p);
+  return r.filter((l) => l.length > 0);
+});
+
+/** «Ampliada ×3 · invertida · enderezada 4°» */
+function describirProcesado(i: InfoPreprocesado): string {
+  const partes: string[] = [];
+  partes.push(i.escala > 1 ? rellenar(t.procesado.escala, { n: i.escala }) : t.procesado.sinEscala);
+  if (i.invertida) partes.push(t.procesado.invertida);
+  if (i.angulo !== 0) partes.push(rellenar(t.procesado.girada, { grados: i.angulo }));
+  if (i.sinRuido) partes.push(t.procesado.sinRuido);
+  return partes.join(' · ');
+}
 
 async function cargar(): Promise<void> {
   const e = await ejecutar('estado', () => api().herramientas.ocrEstado());
@@ -57,18 +136,19 @@ async function cargar(): Promise<void> {
   elegidos.value = vigentes.length > 0 ? vigentes : ids.slice(0, 1);
 }
 
-async function mostrar(i: Imagen): Promise<void> {
-  imagen.value = i;
-  resultado.value = null;
-  texto.value = '';
-  await nextTick();
-  const lienzo = miniatura.value;
+async function dibujar(
+  lienzo: HTMLCanvasElement | null,
+  bytes: Uint8Array,
+  tipo: string,
+  dim: { ancho: number; alto: number },
+  lado: number,
+): Promise<void> {
   if (!lienzo) return;
   try {
     // La política de contenido no admite blob: en las imágenes: se dibuja en un canvas.
-    const b = await abrirBitmapVerificado(i.bytes, i.tipo, i);
+    const b = await abrirBitmapVerificado(bytes, tipo, dim);
     try {
-      const f = Math.min(1, 260 / Math.max(b.width, b.height));
+      const f = Math.min(1, lado / Math.max(b.width, b.height));
       lienzo.width = Math.max(1, Math.round(b.width * f));
       lienzo.height = Math.max(1, Math.round(b.height * f));
       lienzo.getContext('2d')?.drawImage(b, 0, 0, lienzo.width, lienzo.height);
@@ -77,6 +157,19 @@ async function mostrar(i: Imagen): Promise<void> {
     }
   } catch {
     // Sin vista previa se puede leer igual: el proceso aparte decodifica por su cuenta.
+  }
+}
+
+async function mostrar(i: Imagen): Promise<void> {
+  imagen.value = i;
+  resultado.value = null;
+  preparada.value = null;
+  texto.value = '';
+  await nextTick();
+  await dibujar(miniatura.value, i.bytes, i.tipo, i, 260);
+  if (leerAlLlegar) {
+    leerAlLlegar = false;
+    if (puedeLeer.value) await leer();
   }
 }
 
@@ -138,6 +231,13 @@ async function alPegar(e: ClipboardEvent): Promise<void> {
   if (!(await desdeArchivo(archivo))) message.warning(t.sinImagenPortapapeles);
 }
 
+/** Ctrl+V en cualquier parte de la herramienta (salvo dentro de un campo de texto). */
+function alPegarGlobal(e: ClipboardEvent): void {
+  const destino = e.target as HTMLElement | null;
+  if (destino?.closest('input, textarea, [contenteditable="true"]')) return;
+  void alPegar(e);
+}
+
 async function pegarBoton(): Promise<void> {
   try {
     for (const item of await navigator.clipboard.read()) {
@@ -152,24 +252,136 @@ async function pegarBoton(): Promise<void> {
   message.warning(t.sinImagenPortapapeles);
 }
 
+/** «Capturar un área»: el selector de región de la captura; lo elegido llega por `captura:imagen-ocr`. */
+async function capturar(): Promise<void> {
+  const r = await ejecutar('capturar', () => api().captura.iniciar('texto'));
+  if (!r) return;
+  if (r.ok) {
+    leerAlLlegar = true;
+    return;
+  }
+  if (r.codigo === 'captura.permiso_denegado') message.warning(t.capturaPermiso);
+  else if (r.codigo === 'captura.ocupada') message.info(t.capturaOcupada);
+  else message.error(t.capturaNoDisponible);
+}
+
+/** La región capturada espera en memoria (no en disco) y se entrega una sola vez. */
+async function recogerCaptura(): Promise<void> {
+  let p;
+  try {
+    p = await api().captura.tomarPendiente('ocr');
+  } catch {
+    return;
+  }
+  if (!p) return;
+  leerAlLlegar = true;
+  await mostrar({
+    nombre: t.nombreCaptura,
+    tipo: 'png',
+    ancho: p.ancho,
+    alto: p.alto,
+    bytes: p.bytes,
+  });
+}
+
 async function leer(): Promise<void> {
   const i = imagen.value;
   if (!i || !puedeLeer.value) return;
   resultado.value = null;
-  // Una copia simple: un arreglo reactivo de Vue (un Proxy) no cruza el puente de Electron.
-  const idiomas = [...elegidos.value];
-  const r = await ejecutar('leer', () => api().herramientas.ocrReconocer(i.bytes, idiomas));
-  if (r) {
-    resultado.value = r;
-    texto.value = r.texto;
+  const p = { ...prefs.value };
+  // La imagen procesada se prepara una vez por imagen (y otra si cambia a modo código).
+  if (p.preprocesar && (!preparada.value || (p.modo === 'codigo' && !preparada.value.gris))) {
+    preparando.value = true;
+    try {
+      preparada.value = await prepararImagenOcr(i.bytes, i.tipo, i, p.modo === 'codigo');
+    } finally {
+      preparando.value = false;
+    }
   }
+  const prep = p.preprocesar ? preparada.value : null;
+  // Copias simples: un objeto reactivo de Vue (un Proxy) no cruza el puente de Electron.
+  const idiomas = [...elegidos.value];
+  const opciones = {
+    modo: p.modo,
+    codigos: p.codigos,
+    ...(prep ? { procesada: prep.procesada } : {}),
+    ...(prep?.gris && p.modo === 'codigo' ? { gris: prep.gris } : {}),
+    ...(p.modo === 'codigo'
+      ? { listaBlanca: p.listaBlanca, patron: p.patron, corregir: p.corregir }
+      : {}),
+  };
+  const r = await ejecutar('leer', () =>
+    api().herramientas.ocrReconocer(i.bytes, idiomas, opciones),
+  );
+  if (!r) return;
+  resultado.value = r;
+  texto.value = r.texto;
+  agregarHistorialOcr({
+    nombre: i.nombre,
+    texto: r.texto,
+    confianza: r.confianza,
+    modo: r.modo ?? p.modo,
+  });
+  if (p.copiarAuto && r.texto !== '') {
+    const ok = await ejecutar('copiar', async () => {
+      await api().sistema.copiar(r.texto);
+      return true;
+    });
+    if (ok) message.success(t.copiadoAuto);
+  }
+}
+
+watch(verProcesada, async (v) => {
+  const p = preparada.value;
+  if (!v || !p) return;
+  await nextTick();
+  await dibujar(lienzoProcesada.value, p.procesada, 'png', p, 520);
+});
+watch(preparada, async (p) => {
+  if (!p || !verProcesada.value) return;
+  await nextTick();
+  await dibujar(lienzoProcesada.value, p.procesada, 'png', p, 520);
+});
+// Otra imagen o apagar la mejora: la procesada anterior ya no vale.
+watch(
+  () => prefs.value.preprocesar,
+  (v) => {
+    if (!v) verProcesada.value = false;
+  },
+);
+
+/** Prepara la imagen procesada sin leer (para «Ver imagen procesada»). */
+async function alternarProcesada(): Promise<void> {
+  const i = imagen.value;
+  if (!verProcesada.value && i && !preparada.value) {
+    preparando.value = true;
+    try {
+      preparada.value = await prepararImagenOcr(i.bytes, i.tipo, i, prefs.value.modo === 'codigo');
+    } finally {
+      preparando.value = false;
+    }
+    if (!preparada.value) {
+      message.warning(t.procesado.noDisponible);
+      return;
+    }
+  }
+  verProcesada.value = !verProcesada.value;
 }
 
 const cancelar = (): void => void api().herramientas.ocrCancelar();
 
-async function copiar(): Promise<void> {
-  await ejecutar('copiar', () => api().sistema.copiar(texto.value), { exito: t.copiado });
+async function copiar(valor = texto.value): Promise<void> {
+  await ejecutar('copiar', () => api().sistema.copiar(valor), { exito: t.copiado });
 }
+
+async function abrir(e: EnlaceOcr): Promise<void> {
+  const url = enlaceAbrible(e);
+  if (!url) return;
+  await ejecutar('abrir-enlace', () => api().sistema.abrirUrl(url));
+}
+
+/** Un código leído que es una URL se puede abrir. */
+const urlDeCodigo = (c: CodigoOcr): string | null => enlaceAbrible({ tipo: 'url', valor: c.texto });
 
 async function guardar(): Promise<void> {
   const destino = await ejecutar('guardar', () => api().sistema.guardarArchivo('texto.txt'));
@@ -178,6 +390,12 @@ async function guardar(): Promise<void> {
     api().herramientas.guardarSalidaVoz(destino, texto.value, 'txt'),
   );
   if (r) message.success(rellenar(t.guardado, { ruta: r.archivo }));
+}
+
+function restaurar(h: EntradaHistorialOcr): void {
+  resultado.value = null;
+  texto.value = h.texto;
+  void copiar(h.texto);
 }
 
 async function instalar(id: string): Promise<void> {
@@ -208,16 +426,43 @@ async function quitar(id: string): Promise<void> {
   await cargar();
 }
 
+async function leerAtajo(): Promise<void> {
+  try {
+    const e = await api().captura.leer();
+    atajoTexto.value = { activo: e.atajoTextoActivo, atajo: e.config.atajoTexto };
+  } catch {
+    atajoTexto.value = null;
+  }
+}
+
+/** El atajo global solo se registra si el usuario lo activa aquí; si otro programa lo usa, no se pisa. */
+async function alternarAtajo(activo: boolean): Promise<void> {
+  const atajo = activo ? ATAJO_TEXTO_POR_DEFECTO : null;
+  const r = await ejecutar('atajo', () => api().captura.guardarConfig({ atajoTexto: atajo }));
+  if (!r) return;
+  if (!r.atajo.ok) message.warning(rellenar(t.atajoOcupado, { atajo: ATAJO_TEXTO_POR_DEFECTO }));
+  else message.success(activo ? t.atajoActivado : t.atajoDesactivado);
+  await leerAtajo();
+}
+
+let bajaCaptura: (() => void) | null = null;
 onMounted(async () => {
+  document.addEventListener('paste', alPegarGlobal);
+  bajaCaptura = api().on('captura:imagen-ocr', () => void recogerCaptura());
   await cargar();
+  void leerAtajo();
+  // Una captura con el atajo global abre esta herramienta: se recoge al montar.
+  await recogerCaptura();
 });
 onBeforeUnmount(() => {
+  document.removeEventListener('paste', alPegarGlobal);
+  bajaCaptura?.();
   if (ocupado('leer')) cancelar();
 });
 </script>
 
 <template>
-  <div class="herr" @paste="alPegar">
+  <div class="herr">
     <p class="herr-tenue">{{ t.ayuda }}</p>
 
     <div
@@ -235,12 +480,51 @@ onBeforeUnmount(() => {
         <span v-else>{{ t.zona }}</span>
         <span v-if="imagen" class="herr-tenue">{{ imagen.ancho }}×{{ imagen.alto }} px</span>
         <div class="herr-fila">
+          <NButton
+            secondary
+            :loading="ocupado('capturar')"
+            data-testid="ocr-capturar"
+            @click="capturar"
+          >
+            {{ t.capturar }}
+          </NButton>
           <NButton secondary :loading="ocupado('abrir')" @click="elegir">
             {{ imagen ? t.cambiar : t.elegir }}
           </NButton>
           <NButton secondary @click="pegarBoton">{{ t.pegar }}</NButton>
         </div>
       </div>
+    </div>
+
+    <div class="herr-etiqueta">{{ t.modo }}</div>
+    <NRadioGroup v-model:value="prefs.modo" :aria-label="t.modo" data-testid="ocr-modo">
+      <NRadioButton v-for="m in MODOS" :key="m" :value="m" :data-modo="m">
+        {{ t.modos[m] }}
+      </NRadioButton>
+    </NRadioGroup>
+    <p class="herr-tenue">{{ t.modosAyuda[prefs.modo] }}</p>
+
+    <div v-if="prefs.modo === 'codigo'" class="opciones-codigo" data-testid="ocr-opciones-codigo">
+      <label class="campo">
+        <span class="herr-etiqueta">{{ t.listaBlanca }}</span>
+        <NInput
+          v-model:value="prefs.listaBlanca"
+          :maxlength="LISTA_BLANCA_MAX"
+          :placeholder="'A-Z0-9-'"
+          class="herr-mono"
+          :aria-label="t.listaBlanca"
+        />
+        <small class="herr-tenue">{{ t.listaBlancaAyuda }}</small>
+      </label>
+      <label class="campo">
+        <span class="herr-etiqueta">{{ t.patron }}</span>
+        <Desplegable
+          v-model:value="prefs.patron"
+          :options="opcionesPatron"
+          :aria-label="t.patron"
+        />
+      </label>
+      <NCheckbox v-model:checked="prefs.corregir">{{ t.corregir }}</NCheckbox>
     </div>
 
     <div class="herr-etiqueta">{{ t.idiomas }}</div>
@@ -259,37 +543,167 @@ onBeforeUnmount(() => {
     </div>
     <p v-else class="aviso-local" data-testid="ocr-sin-idiomas">{{ t.sinIdiomas }}</p>
 
+    <div class="opciones">
+      <NCheckbox v-model:checked="prefs.preprocesar" data-testid="ocr-preprocesar">
+        {{ t.preprocesar }}
+      </NCheckbox>
+      <small class="herr-tenue ayuda-opcion">{{ t.preprocesarAyuda }}</small>
+      <NCheckbox v-model:checked="prefs.codigos">{{ t.codigos }}</NCheckbox>
+      <NCheckbox v-model:checked="prefs.copiarAuto">{{ t.copiarAuto }}</NCheckbox>
+    </div>
+
     <div class="herr-fila">
-      <NButton type="primary" :disabled="!puedeLeer" :loading="ocupado('leer')" @click="leer">
-        {{ ocupado('leer') ? t.leyendo : t.leer }}
+      <NButton
+        type="primary"
+        :disabled="!puedeLeer"
+        :loading="ocupado('leer') || preparando"
+        @click="leer"
+      >
+        {{ preparando ? t.preparando : ocupado('leer') ? t.leyendo : t.leer }}
       </NButton>
       <NButton v-if="ocupado('leer')" secondary @click="cancelar">{{ t.cancelar }}</NButton>
+      <NButton
+        v-if="imagen && prefs.preprocesar"
+        secondary
+        :disabled="preparando"
+        data-testid="ocr-ver-procesada"
+        @click="alternarProcesada"
+      >
+        {{ verProcesada ? t.ocultarProcesada : t.verProcesada }}
+      </NButton>
     </div>
     <p class="herr-tenue">{{ t.consejo }}</p>
 
-    <template v-if="resultado">
+    <figure v-if="verProcesada && preparada" class="procesada" data-testid="ocr-procesada">
+      <canvas ref="lienzoProcesada" class="lienzo-procesada" :aria-label="t.verProcesada"></canvas>
+      <figcaption class="herr-tenue">{{ describirProcesado(preparada.info) }}</figcaption>
+    </figure>
+
+    <template v-if="resultado || texto">
       <div class="herr-etiqueta">{{ t.resultado }}</div>
-      <p v-if="resultado.texto === ''" class="aviso-local" data-testid="ocr-vacio">{{ t.vacio }}</p>
+      <p v-if="resultado && resultado.texto === ''" class="aviso-local" data-testid="ocr-vacio">
+        {{ t.vacio }}
+      </p>
+      <template v-if="resultado && sinEditar && dudosas.length > 0">
+        <NCheckbox v-model:checked="resaltar">
+          {{ rellenar(t.dudosas, { n: dudosas.length }) }}
+        </NCheckbox>
+        <div
+          v-if="resaltar"
+          class="vista-confianza herr-mono"
+          data-testid="ocr-confianza"
+          :aria-label="t.resaltar"
+        >
+          <p v-for="(linea, n) in lineasPalabras" :key="n" class="linea-confianza">
+            <template v-for="(p, k) in linea" :key="k">
+              <mark
+                v-if="p.confianza < CONFIANZA_DUDOSA"
+                class="dudosa"
+                :title="rellenar(t.confianzaPalabra, { confianza: p.confianza })"
+                >{{ p.texto }}</mark><span v-else>{{ p.texto }}</span
+              >{{ ' ' }}
+            </template>
+          </p>
+        </div>
+      </template>
       <NInput
         v-model:value="texto"
         type="textarea"
         :autosize="{ minRows: 6, maxRows: 18 }"
         :aria-label="t.resultado"
         data-testid="ocr-texto"
+        :class="{ 'herr-mono': prefs.modo !== 'texto' }"
       />
-      <p class="herr-tenue">
+      <p v-if="resultado" class="herr-tenue">
         {{
           rellenar(t.info, {
             confianza: Math.round(resultado.confianza),
             segundos: resultado.segundos.toFixed(1),
           })
         }}
+        <template v-if="resultado.corregido"> · {{ t.corregido }}</template>
       </p>
       <div class="herr-fila">
-        <NButton secondary :disabled="texto === ''" @click="copiar">{{ t.copiar }}</NButton>
+        <NButton secondary :disabled="texto === ''" @click="copiar()">{{ t.copiar }}</NButton>
         <NButton secondary :disabled="texto === ''" @click="guardar">{{ t.guardar }}</NButton>
       </div>
     </template>
+
+    <template v-if="codigos.length > 0">
+      <div class="herr-etiqueta">{{ t.codigosTitulo }}</div>
+      <ul class="lista" data-testid="ocr-codigos">
+        <li v-for="(c, i) in codigos" :key="i" class="elemento">
+          <span class="etiqueta-tipo">{{ c.formato }}</span>
+          <span class="valor herr-mono" :title="c.texto">{{ c.texto }}</span>
+          <span class="acciones">
+            <NButton size="small" secondary @click="copiar(c.texto)">{{ t.copiar }}</NButton>
+            <NButton
+              v-if="urlDeCodigo(c)"
+              size="small"
+              secondary
+              @click="abrir({ tipo: 'url', valor: c.texto })"
+              >{{ t.abrir }}</NButton
+            >
+          </span>
+        </li>
+      </ul>
+    </template>
+
+    <template v-if="enlaces.length > 0">
+      <div class="herr-etiqueta">{{ t.enlacesTitulo }}</div>
+      <ul class="lista" data-testid="ocr-enlaces">
+        <li v-for="(e, i) in enlaces" :key="i" class="elemento" :data-tipo="e.tipo">
+          <span class="etiqueta-tipo">{{ t.tipos[e.tipo] }}</span>
+          <span class="valor" :title="e.valor">{{ e.valor }}</span>
+          <span class="acciones">
+            <NButton size="small" secondary @click="copiar(e.valor)">{{ t.copiar }}</NButton>
+            <NButton v-if="enlaceAbrible(e)" size="small" secondary @click="abrir(e)">{{
+              t.abrir
+            }}</NButton>
+          </span>
+        </li>
+      </ul>
+    </template>
+
+    <template v-if="historialOcr.length > 0">
+      <div class="cabeza-historial">
+        <span class="herr-etiqueta">{{ t.historial }}</span>
+        <NButton
+          size="small"
+          secondary
+          data-testid="ocr-borrar-historial"
+          @click="borrarHistorialOcr"
+        >
+          {{ t.borrarHistorial }}
+        </NButton>
+      </div>
+      <small class="herr-tenue">{{ t.historialAyuda }}</small>
+      <ul class="lista" data-testid="ocr-historial">
+        <li v-for="h in historialOcr" :key="h.id" class="elemento">
+          <span class="etiqueta-tipo">{{ h.fecha.toLocaleTimeString(interfaz) }}</span>
+          <span class="valor" :title="h.texto">{{ resumenOcr(h.texto) }}</span>
+          <span class="acciones">
+            <NButton size="small" secondary @click="restaurar(h)">{{ t.restaurar }}</NButton>
+          </span>
+        </li>
+      </ul>
+    </template>
+
+    <div v-if="atajoTexto" class="fila-atajo">
+      <span class="texto-atajo">
+        <strong>{{ t.atajo }}</strong>
+        <small class="herr-tenue">{{
+          rellenar(t.atajoAyuda, { atajo: atajoTexto.atajo ?? ATAJO_TEXTO_POR_DEFECTO })
+        }}</small>
+      </span>
+      <NSwitch
+        :value="atajoTexto.activo"
+        :loading="ocupado('atajo')"
+        :aria-label="t.atajo"
+        data-testid="ocr-atajo"
+        @update:value="alternarAtajo"
+      />
+    </div>
 
     <h3 class="titulo">{{ t.datosTitulo }}</h3>
     <p class="herr-tenue">{{ t.datosAyuda }}</p>
@@ -317,9 +731,9 @@ onBeforeUnmount(() => {
   margin: var(--wc-esp-2) 0;
   padding: var(--wc-esp-4) var(--wc-esp-3);
   border: 2px dashed rgba(var(--acento-rgb), 0.45);
-  border-radius: 10px;
+  border-radius: var(--wc-radio-md);
   background: rgba(var(--acento-rgb), 0.05);
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
 }
 .zona.sobre {
   background: rgba(var(--acento-rgb), 0.14);
@@ -337,11 +751,121 @@ onBeforeUnmount(() => {
 .miniatura {
   max-width: 260px;
   max-height: 180px;
-  border-radius: 6px;
-  border: 1px solid var(--borde, rgba(128, 128, 128, 0.25));
+  border-radius: var(--wc-radio-sm);
+  border: 1px solid var(--wc-borde);
 }
 .idiomas {
   flex-wrap: wrap;
+}
+.opciones,
+.opciones-codigo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  margin: var(--wc-esp-3) 0;
+}
+.opciones-codigo {
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
+}
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+}
+.ayuda-opcion {
+  margin-top: calc(var(--wc-esp-1) * -1);
+  padding-left: var(--wc-esp-6);
+}
+.procesada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  margin: var(--wc-esp-2) 0 var(--wc-esp-3);
+}
+.lienzo-procesada {
+  max-width: 100%;
+  align-self: flex-start;
+  border-radius: var(--wc-radio-sm);
+  border: 1px solid var(--wc-borde);
+  background: #ffffff;
+}
+.vista-confianza {
+  margin: var(--wc-esp-2) 0;
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
+  font-size: var(--wc-texto-sm);
+  line-height: var(--wc-interlineado);
+}
+.linea-confianza {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dudosa {
+  padding: 0 var(--wc-esp-1);
+  border-radius: var(--wc-radio-sm);
+  /* El color de aviso del tema (claro u oscuro), suave de fondo: se lee igual en los dos. */
+  background: color-mix(in srgb, var(--texto-aviso) 22%, transparent);
+  color: inherit;
+  text-decoration: underline dotted var(--texto-aviso);
+}
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  margin: var(--wc-esp-2) 0 var(--wc-esp-3);
+  padding: 0;
+  list-style: none;
+}
+.elemento {
+  display: grid;
+  grid-template-columns: minmax(80px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-md);
+}
+.etiqueta-tipo {
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-xs);
+}
+.valor {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acciones {
+  display: inline-flex;
+  gap: var(--wc-esp-2);
+}
+.cabeza-historial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-3);
+  margin-top: var(--wc-esp-4);
+}
+.fila-atajo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-4);
+  margin-top: var(--wc-esp-6);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-md);
+}
+.texto-atajo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
 }
 .lista-motores {
   display: flex;
