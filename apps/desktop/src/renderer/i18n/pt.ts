@@ -659,6 +659,8 @@ export const pt: Textos = {
         'Os limites não são válidos: o limite por arquivo vai de 1 a 4096 MB, o total de 1 a 16384 MB, e o limite por arquivo não pode ser maior que o total.',
       'compartir.destino_sitio':
         'A pasta de um site ou projeto (nem nada dentro dela) não serve para receber arquivos: escolha outra.',
+      'ia.ollama_ajeno':
+        'Ligue o Ollama do WolfCore Dev para baixar ou apagar modelos: este Ollama é gerido por outro programa.',
       'compartir.ocupado': 'Já há algo compartilhado: deixe de compartilhar primeiro.',
       'compartir.ruta_invalida': 'Escolha uma pasta ou um arquivo que exista.',
       'compartir.duracion_invalida': 'Escolha 15 minutos, 1 hora, 24 horas ou 7 dias.',
@@ -3909,7 +3911,7 @@ export const pt: Textos = {
     sinInstalar: 'Instale-o em Serviços para baixar e usar modelos no seu computador.',
     irAServicios: 'Ir para Serviços',
     externo:
-      'O Ollama já está em execução fora do WolfCore Dev (instalado à parte): os modelos dele são mostrados e usados. Para que o WolfCore Dev o ligue e desligue, instale-o em Serviços.',
+      'Este Ollama é gerido por outro programa (está em execução fora do WolfCore Dev): aqui os modelos dele são vistos, testados e usados, mas não baixados nem apagados. Para que o WolfCore Dev o administre, instale o Ollama em Serviços.',
     apagadoTitulo: 'O Ollama está desligado',
     apagado: 'Ligue-o para ver, baixar e testar modelos.',
     iniciando: 'O Ollama está ligando…',

@@ -2711,7 +2711,7 @@ export const ko: TextosParciales = {
     sinInstalar: '이 컴퓨터에서 모델을 다운로드하고 사용하려면 서비스에서 설치하십시오.',
     irAServicios: '서비스로 이동',
     externo:
-      'Ollama가 이미 WolfCore Dev 밖에서 실행 중입니다(별도 설치). 해당 모델을 표시하고 사용합니다. WolfCore Dev가 시작하고 중지하게 하려면 서비스에서 설치하십시오.',
+      '이 Ollama는 다른 프로그램이 관리합니다(WolfCore Dev 밖에서 실행 중). 여기서는 모델을 보고 테스트하고 사용할 수 있지만 다운로드하거나 삭제하지는 않습니다. WolfCore Dev가 관리하게 하려면 서비스에서 Ollama를 설치하십시오.',
     apagadoTitulo: 'Ollama가 꺼져 있습니다',
     apagado: '모델을 보고 다운로드하거나 테스트하려면 Ollama를 켜십시오.',
     iniciando: 'Ollama를 켜는 중…',

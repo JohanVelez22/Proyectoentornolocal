@@ -2767,7 +2767,7 @@ export const it: TextosParciales = {
     sinInstalar: 'Lo installi da Servizi per scaricare e usare modelli sul suo computer.',
     irAServicios: 'Andare a Servizi',
     externo:
-      'Ollama è già in esecuzione fuori da WolfCore Dev (installato a parte): i suoi modelli vengono mostrati e usati. Perché WolfCore Dev lo avvii e lo arresti, lo installi da Servizi.',
+      'Questo Ollama è gestito da un altro programma (è in esecuzione fuori da WolfCore Dev): qui i suoi modelli si vedono, si provano e si usano, ma non si scaricano né si eliminano. Perché WolfCore Dev lo gestisca, installi Ollama da Servizi.',
     apagadoTitulo: 'Ollama è spento',
     apagado: 'Lo avvii per vedere, scaricare e testare i modelli.',
     iniciando: 'Ollama si sta avviando…',

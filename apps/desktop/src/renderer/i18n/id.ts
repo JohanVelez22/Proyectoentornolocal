@@ -2740,7 +2740,7 @@ export const id: TextosParciales = {
     sinInstalar: 'Pasang dari Layanan untuk mengunduh dan menggunakan model di perangkat Anda.',
     irAServicios: 'Buka Layanan',
     externo:
-      'Ollama sudah berjalan di luar WolfCore Dev (dipasang terpisah): modelnya ditampilkan dan digunakan. Agar WolfCore Dev yang menyalakan dan mematikannya, pasang dari Layanan.',
+      'Ollama ini dikelola program lain (berjalan di luar WolfCore Dev): modelnya ditampilkan, diuji, dan digunakan di sini, tetapi tidak diunduh atau dihapus. Agar dikelola WolfCore Dev, pasang Ollama dari Layanan.',
     apagadoTitulo: 'Ollama sedang mati',
     apagado: 'Nyalakan untuk melihat, mengunduh, dan menguji model.',
     iniciando: 'Ollama sedang menyala…',

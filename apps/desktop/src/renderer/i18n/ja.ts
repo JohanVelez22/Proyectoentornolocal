@@ -2750,7 +2750,7 @@ export const ja: TextosParciales = {
       'このPCでモデルをダウンロードして使うには「サービス」からインストールしてください。',
     irAServicios: 'サービスへ移動',
     externo:
-      'Ollama は WolfCore Dev の外ですでに動いています（別途インストール）。そのモデルを表示して使います。WolfCore Dev で起動・停止するには「サービス」からインストールしてください。',
+      'この Ollama は別のプログラムが管理しています（WolfCore Dev の外で動作中）。ここではモデルの表示・テスト・利用はできますが、ダウンロードや削除はしません。WolfCore Dev で管理するには「サービス」から Ollama をインストールしてください。',
     apagadoTitulo: 'Ollama は停止中です',
     apagado: 'モデルの表示・ダウンロード・テストを行うには起動してください。',
     iniciando: 'Ollama を起動中…',

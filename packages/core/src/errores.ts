@@ -793,6 +793,7 @@ export const PARAMETROS_ERROR = {
   'confianza.node_variable_cambiada': [],
   // IA en la nube (nunca llevan la clave: `detalle` sale de sinSecretosIa)
   'ia.clave_invalida': [],
+  'ia.ollama_ajeno': [],
   'ia.sin_saldo': [],
   'ia.limite': [],
   'ia.region': [],

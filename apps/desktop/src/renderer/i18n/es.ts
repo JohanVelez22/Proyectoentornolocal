@@ -658,6 +658,8 @@ export const es = {
         'Los topes no son válidos: el tope por archivo va de 1 a 4096 MB, el total de 1 a 16384 MB y el de archivo no puede ser mayor que el total.',
       'compartir.destino_sitio':
         'La carpeta de un sitio o proyecto (ni nada dentro de ella) no sirve para recibir archivos: elija otra.',
+      'ia.ollama_ajeno':
+        'Encienda el Ollama de WolfCore Dev para descargar o borrar modelos: este Ollama lo gestiona otro programa.',
       'compartir.ocupado': 'Ya hay algo compartido: deje de compartir primero.',
       'compartir.ruta_invalida': 'Elija una carpeta o un archivo que exista.',
       'compartir.duracion_invalida': 'Elija 15 minutos, 1 hora, 24 horas o 7 días.',
@@ -3908,7 +3910,7 @@ export const es = {
     sinInstalar: 'Instálelo desde Servicios para descargar y usar modelos en su equipo.',
     irAServicios: 'Ir a Servicios',
     externo:
-      'Ollama ya está en marcha fuera de WolfCore Dev (instalado aparte): se muestran y se usan sus modelos. Para que WolfCore Dev lo encienda y lo apague, instálelo desde Servicios.',
+      'Este Ollama lo gestiona otro programa (está en marcha fuera de WolfCore Dev): aquí se ven, se prueban y se usan sus modelos, pero no se descargan ni se borran. Para que WolfCore Dev lo administre, instale Ollama desde Servicios.',
     apagadoTitulo: 'Ollama está apagado',
     apagado: 'Enciéndalo para ver, descargar y probar modelos.',
     iniciando: 'Ollama se está encendiendo…',

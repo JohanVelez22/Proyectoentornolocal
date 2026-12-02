@@ -2705,7 +2705,7 @@ export const tr: TextosParciales = {
     sinInstalar: 'Bilgisayarınızda model indirmek ve kullanmak için Hizmetler bölümünden yükleyin.',
     irAServicios: 'Hizmetlere git',
     externo:
-      'Ollama zaten WolfCore Dev dışında çalışıyor (ayrıca yüklenmiş): modelleri gösterilir ve kullanılır. WolfCore Dev’in onu başlatıp durdurması için Hizmetler bölümünden yükleyin.',
+      'Bu Ollama’yı başka bir program yönetiyor (WolfCore Dev dışında çalışıyor): modelleri burada gösterilir, denenir ve kullanılır, ancak indirilmez ve silinmez. WolfCore Dev’in yönetmesi için Ollama’yı Hizmetler bölümünden yükleyin.',
     apagadoTitulo: 'Ollama kapalı',
     apagado: 'Modelleri görmek, indirmek ve test etmek için başlatın.',
     iniciando: 'Ollama başlatılıyor…',

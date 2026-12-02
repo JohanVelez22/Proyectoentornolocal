@@ -501,6 +501,8 @@ export const trExtra: TextosParciales = {
         'Sınırlar geçersiz: dosya başına sınır 1–4096 MB, toplam 1–16384 MB ve dosya başına sınır toplamdan büyük olamaz.',
       'compartir.destino_sitio':
         'Bir sitenin veya projenin klasörü (ya da içindeki herhangi bir şey) dosya almak için kullanılamaz: başka birini seçin.',
+      'ia.ollama_ajeno':
+        'Model indirmek veya silmek için WolfCore Dev’in Ollama’sını başlatın: bu Ollama’yı başka bir program yönetiyor.',
       'compartir.ocupado': 'Zaten bir şey paylaşılıyor: önce paylaşımı durdurun.',
       'compartir.ruta_invalida': 'Var olan bir klasör veya dosya seçin.',
       'compartir.duracion_invalida': '15 dakika, 1 saat, 24 saat veya 7 gün seçin.',

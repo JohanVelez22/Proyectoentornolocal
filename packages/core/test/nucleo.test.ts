@@ -948,6 +948,18 @@ describe('Nucleo expone y cablea los módulos de la Etapa A', () => {
     expect(await n.modelosIa()).toEqual([{ nombre: 'llama3.2', tamanoBytes: 5, modificado: '' }]);
     expect(urls.at(-1)).toBe('http://127.0.0.1:12345/api/tags');
     expect(await n.bloqueEnvIa()).toContain('OLLAMA_BASE_URL=http://127.0.0.1:12345');
+    // Sin el Ollama propio encendido (el que responde sería de otro programa) no se descarga ni se
+    // borra nada (cierre, F49), y no llega ninguna petición a /api/pull ni /api/delete.
+    const antes = urls.length;
+    await expect(n.descargarModelo('llama3.2')).rejects.toMatchObject({
+      codigo: 'ia.ollama_ajeno',
+    });
+    await expect(n.borrarModelo('llama3.2')).rejects.toMatchObject({ codigo: 'ia.ollama_ajeno' });
+    expect(urls.length).toBe(antes);
+    // Con el servicio propio encendido, sí.
+    const sup = (n as unknown as { supervisor: { estado: (id: string) => string } }).supervisor;
+    const estado = sup.estado.bind(sup);
+    sup.estado = (id: string) => (id === 'ollama' ? 'encendido' : estado(id));
     const progreso: unknown[] = [];
     n.eventos.on('ia:progreso', (p) => progreso.push(p));
     await n.descargarModelo('llama3.2');

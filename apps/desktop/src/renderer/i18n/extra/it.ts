@@ -527,6 +527,8 @@ export const itExtra: TextosParciales = {
         'I limiti non sono validi: quello per file va da 1 a 4096 MB, quello totale da 1 a 16384 MB e quello per file non può superare il totale.',
       'compartir.destino_sitio':
         'La cartella di un sito o progetto (né nulla al suo interno) non può ricevere file: ne scelga un’altra.',
+      'ia.ollama_ajeno':
+        'Avvii l’Ollama di WolfCore Dev per scaricare o eliminare modelli: questo Ollama è gestito da un altro programma.',
       'compartir.ocupado': 'Qualcosa è già condiviso: interrompa prima la condivisione.',
       'compartir.ruta_invalida': 'Scelga una cartella o un file esistente.',
       'compartir.duracion_invalida': 'Scelga 15 minuti, 1 ora, 24 ore o 7 giorni.',

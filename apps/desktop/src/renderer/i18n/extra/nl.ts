@@ -533,6 +533,8 @@ export const nlExtra: TextosParciales = {
         'De limieten zijn ongeldig: per bestand van 1 tot 4096 MB, totaal van 1 tot 16384 MB, en de limiet per bestand mag niet groter zijn dan het totaal.',
       'compartir.destino_sitio':
         'De map van een site of project (of iets daarin) kan niet worden gebruikt om bestanden te ontvangen: kies een andere.',
+      'ia.ollama_ajeno':
+        'Start de Ollama van WolfCore Dev om modellen te downloaden of te verwijderen: deze Ollama wordt door een ander programma beheerd.',
       'compartir.ocupado': 'Er wordt al iets gedeeld: stop eerst met delen.',
       'compartir.ruta_invalida': 'Kies een bestaande map of een bestaand bestand.',
       'compartir.duracion_invalida': 'Kies 15 minuten, 1 uur, 24 uur of 7 dagen.',

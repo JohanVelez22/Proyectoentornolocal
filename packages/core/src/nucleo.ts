@@ -3192,8 +3192,23 @@ export class Nucleo {
     return this.ollama.modelos();
   }
 
+  /**
+   * Descargar o borrar modelos solo en el Ollama de WolfCore Dev, encendido por él (cierre, F49):
+   * un Ollama que responde en el puerto sin ser el servicio propio lo gestiona otro programa, y
+   * WolfCore Dev no administra servicios ajenos. Verlos, probarlos y usarlos en el Chat, sí.
+   */
+  private exigirOllamaPropio(): void {
+    if (this.supervisor.estado('ollama') !== 'encendido') {
+      throw new ErrorWolf(
+        'ia.ollama_ajeno',
+        'Encienda el Ollama de WolfCore Dev para descargar o borrar modelos: un Ollama que no es el suyo lo gestiona otro programa.',
+      );
+    }
+  }
+
   /** Descarga un modelo; el avance llega por el evento `ia:progreso`. */
   async descargarModelo(nombre: string): Promise<void> {
+    this.exigirOllamaPropio();
     await this.refrescarPuertoOllama();
     return this.ollama.descargar(nombre);
   }
@@ -3967,6 +3982,7 @@ export class Nucleo {
   }
 
   async borrarModelo(nombre: string): Promise<void> {
+    this.exigirOllamaPropio();
     await this.refrescarPuertoOllama();
     return this.ollama.borrar(nombre);
   }

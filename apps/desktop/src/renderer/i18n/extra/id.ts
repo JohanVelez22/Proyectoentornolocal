@@ -510,6 +510,8 @@ export const idExtra: TextosParciales = {
         'Batas tidak valid: batas per file 1 sampai 4096 MB, total 1 sampai 16384 MB, dan batas per file tidak boleh melebihi total.',
       'compartir.destino_sitio':
         'Folder situs atau proyek (atau apa pun di dalamnya) tidak dapat dipakai untuk menerima file: pilih yang lain.',
+      'ia.ollama_ajeno':
+        'Nyalakan Ollama milik WolfCore Dev untuk mengunduh atau menghapus model: Ollama ini dikelola program lain.',
       'compartir.ocupado': 'Sesuatu sedang dibagikan: hentikan dulu pembagiannya.',
       'compartir.ruta_invalida': 'Pilih folder atau berkas yang ada.',
       'compartir.duracion_invalida': 'Pilih 15 menit, 1 jam, 24 jam, atau 7 hari.',

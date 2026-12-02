@@ -501,6 +501,8 @@ export const koExtra: TextosParciales = {
         '한도가 올바르지 않습니다. 파일당 한도는 1~4096MB, 전체 한도는 1~16384MB이며 파일당 한도가 전체보다 클 수 없습니다.',
       'compartir.destino_sitio':
         '사이트나 프로젝트 폴더(및 그 안의 모든 것)는 파일 받기에 사용할 수 없습니다. 다른 폴더를 선택하십시오.',
+      'ia.ollama_ajeno':
+        '모델을 다운로드하거나 삭제하려면 WolfCore Dev의 Ollama를 시작하십시오. 이 Ollama는 다른 프로그램이 관리합니다.',
       'compartir.ocupado': '이미 공유 중인 항목이 있습니다. 먼저 공유를 중지하십시오.',
       'compartir.ruta_invalida': '존재하는 폴더 또는 파일을 선택하십시오.',
       'compartir.duracion_invalida': '15분, 1시간, 24시간 또는 7일 중에서 선택하십시오.',

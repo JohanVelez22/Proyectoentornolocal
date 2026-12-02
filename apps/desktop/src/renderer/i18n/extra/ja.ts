@@ -518,6 +518,8 @@ export const jaExtra: TextosParciales = {
         '上限が無効です。1 ファイルの上限は 1～4096 MB、合計は 1～16384 MB で、1 ファイルの上限は合計を超えられません。',
       'compartir.destino_sitio':
         'サイトやプロジェクトのフォルダー（およびその中）はファイルの受け取りに使えません。別のフォルダーを選んでください。',
+      'ia.ollama_ajeno':
+        'モデルをダウンロード・削除するには WolfCore Dev の Ollama を起動してください。この Ollama は別のプログラムが管理しています。',
       'compartir.ocupado': 'すでに何かを共有中です。先に共有を停止してください。',
       'compartir.ruta_invalida': '存在するフォルダーまたはファイルを選択してください。',
       'compartir.duracion_invalida': '15 分、1 時間、24 時間、7 日のいずれかを選択してください。',

@@ -418,6 +418,8 @@ export const zhExtra: TextosParciales = {
         '上限无效：单个文件上限为 1 到 4096 MB，总上限为 1 到 16384 MB，且单个文件上限不能大于总上限。',
       'compartir.destino_sitio':
         '站点或项目的文件夹（及其中的任何内容）不能用于接收文件：请选择其他文件夹。',
+      'ia.ollama_ajeno':
+        '请启动 WolfCore Dev 的 Ollama 后再下载或删除模型：当前的 Ollama 由其他程序管理。',
       'compartir.ocupado': '已有内容正在共享：请先停止共享。',
       'compartir.ruta_invalida': '请选择存在的文件夹或文件。',
       'compartir.duracion_invalida': '请选择 15 分钟、1 小时、24 小时或 7 天。',

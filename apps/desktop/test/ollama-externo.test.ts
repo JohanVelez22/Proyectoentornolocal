@@ -52,6 +52,21 @@ describe('Ollama externo en el store de IA', () => {
     expect(vista).toContain('v-else-if="externo"');
   });
 
+  it('con un Ollama ajeno la lista es de solo lectura: sin borrar ni descargar', () => {
+    const vista = fuente('vistas', 'Ia.vue');
+    expect(vista).toContain('<NTooltip v-if="!externo">');
+    expect(vista).toContain(
+      '<section v-if="servicioEncendido || descargas.length" class="bloque-ui">',
+    );
+    expect(vista).toContain('<form v-if="servicioEncendido" class="descargar"');
+    expect(vista).toMatch(
+      /function confirmarBorrar\(m: ModeloOllama\): void \{\s*if \(externo\.value\) return;/,
+    );
+    expect(vista).toMatch(
+      /async function pedirDescarga\(\): Promise<void> \{\s*if \(externo\.value\) return;/,
+    );
+  });
+
   it('los textos nuevos existen en los 16 idiomas', () => {
     for (const [id, d] of Object.entries(diccionarios)) {
       const x = d as unknown as {

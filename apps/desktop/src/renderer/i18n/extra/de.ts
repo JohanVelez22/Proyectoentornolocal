@@ -553,6 +553,8 @@ export const deExtra: TextosParciales = {
         'Die Grenzen sind ungültig: pro Datei 1 bis 4096 MB, gesamt 1 bis 16384 MB, und die Grenze pro Datei darf nicht größer als die Gesamtgrenze sein.',
       'compartir.destino_sitio':
         'Der Ordner einer Website oder eines Projekts (und nichts darin) eignet sich nicht zum Empfangen von Dateien: Wählen Sie einen anderen.',
+      'ia.ollama_ajeno':
+        'Starten Sie das Ollama von WolfCore Dev, um Modelle herunterzuladen oder zu löschen: Dieses Ollama wird von einem anderen Programm verwaltet.',
       'compartir.ocupado': 'Es ist bereits etwas freigegeben: Beenden Sie zuerst die Freigabe.',
       'compartir.ruta_invalida': 'Wählen Sie einen vorhandenen Ordner oder eine vorhandene Datei.',
       'compartir.duracion_invalida': 'Wählen Sie 15 Minuten, 1 Stunde, 24 Stunden oder 7 Tage.',

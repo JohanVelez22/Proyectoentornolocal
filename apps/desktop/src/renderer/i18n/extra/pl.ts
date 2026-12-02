@@ -532,6 +532,8 @@ export const plExtra: TextosParciales = {
         'Limity są nieprawidłowe: limit na plik wynosi od 1 do 4096 MB, łączny od 1 do 16384 MB, a limit na plik nie może przekraczać łącznego.',
       'compartir.destino_sitio':
         'Folder witryny lub projektu (ani nic w jego środku) nie może służyć do odbierania plików: należy wybrać inny.',
+      'ia.ollama_ajeno':
+        'Aby pobierać lub usuwać modele, należy uruchomić Ollamę z WolfCore Dev: tą Ollamą zarządza inny program.',
       'compartir.ocupado': 'Coś jest już udostępnione: najpierw zatrzymaj udostępnianie.',
       'compartir.ruta_invalida': 'Należy wybrać istniejący folder lub plik.',
       'compartir.duracion_invalida': 'Należy wybrać 15 minut, 1 godzinę, 24 godziny lub 7 dni.',

@@ -650,6 +650,8 @@ export const en: Textos = {
         'The limits are not valid: the per-file limit goes from 1 to 4096 MB, the total from 1 to 16384 MB, and the per-file limit cannot exceed the total.',
       'compartir.destino_sitio':
         'A site or project folder (or anything inside it) cannot be used to receive files: choose another one.',
+      'ia.ollama_ajeno':
+        'Start the WolfCore Dev Ollama to download or delete models: this Ollama is managed by another program.',
       'compartir.ocupado': 'Something is already shared: stop sharing first.',
       'compartir.ruta_invalida': 'Choose a folder or a file that exists.',
       'compartir.duracion_invalida': 'Choose 15 minutes, 1 hour, 24 hours or 7 days.',
@@ -3875,7 +3877,7 @@ export const en: Textos = {
     sinInstalar: 'Install it from Services to download and use models on your computer.',
     irAServicios: 'Go to Services',
     externo:
-      'Ollama is already running outside WolfCore Dev (installed separately): its models are shown and used. To have WolfCore Dev start and stop it, install it from Services.',
+      'This Ollama is managed by another program (it runs outside WolfCore Dev): its models are shown, tested and used here, but not downloaded or deleted. To have WolfCore Dev manage it, install Ollama from Services.',
     apagadoTitulo: 'Ollama is stopped',
     apagado: 'Start it to view, download and try models.',
     iniciando: 'Ollama is starting…',

@@ -2802,7 +2802,7 @@ export const pl: TextosParciales = {
       'Należy zainstalować ją w sekcji Usługi, aby pobierać i uruchamiać modele lokalnie.',
     irAServicios: 'Przejdź do Usług',
     externo:
-      'Ollama działa już poza WolfCore Dev (zainstalowana osobno): jej modele są wyświetlane i używane. Aby WolfCore Dev ją uruchamiał i zatrzymywał, należy zainstalować ją w sekcji Usługi.',
+      'Tą Ollamą zarządza inny program (działa poza WolfCore Dev): jej modele są tu wyświetlane, testowane i używane, ale nie są pobierane ani usuwane. Aby zarządzał nią WolfCore Dev, należy zainstalować Ollamę w sekcji Usługi.',
     apagadoTitulo: 'Ollama jest wyłączona',
     apagado: 'Należy ją uruchomić, aby przeglądać, pobierać i testować modele.',
     iniciando: 'Uruchamianie Ollama…',

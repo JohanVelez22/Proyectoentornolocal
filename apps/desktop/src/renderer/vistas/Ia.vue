@@ -324,6 +324,7 @@ const marcas = computed<Record<string, MarcaCompat>>(() => {
 });
 
 function confirmarBorrar(m: ModeloOllama): void {
+  if (externo.value) return;
   if (ocupado(`borrar-${m.nombre}`)) return;
   dialog.warning({
     title: t.borrarTitulo(m.nombre),
@@ -383,6 +384,7 @@ const consultando = ref(false);
 
 /** Antes de descargar se consulta el tamaño del modelo y el espacio libre, y se avisa. */
 async function pedirDescarga(): Promise<void> {
+  if (externo.value) return;
   intentado.value = true;
   if (!puedeDescargar.value || consultando.value) return;
   const n = nombreNuevo.value.trim();
@@ -801,7 +803,8 @@ const filasConexion = computed(() => [
                 </template>
                 {{ t.probarDe(m.nombre) }}
               </NTooltip>
-              <NTooltip>
+              <!-- Un Ollama ajeno es de solo lectura: no se borra nada (F49, cierre). -->
+              <NTooltip v-if="!externo">
                 <template #trigger>
                   <NButton
                     size="tiny"
@@ -824,11 +827,12 @@ const filasConexion = computed(() => [
       </section>
 
       <!-- Descargar -->
-      <section v-if="encendido || descargas.length" class="bloque-ui">
+      <!-- Descargar solo en el Ollama propio: el ajeno lo gestiona otro programa (F49, cierre). -->
+      <section v-if="servicioEncendido || descargas.length" class="bloque-ui">
         <header class="cabeza">
           <h2>{{ td.titulo }}</h2>
         </header>
-        <form v-if="encendido" class="descargar" @submit.prevent="pedirDescarga">
+        <form v-if="servicioEncendido" class="descargar" @submit.prevent="pedirDescarga">
           <label class="campo-etiqueta" for="ia-modelo-nuevo">{{ td.campo }}</label>
           <div class="fila-campo">
             <NInput

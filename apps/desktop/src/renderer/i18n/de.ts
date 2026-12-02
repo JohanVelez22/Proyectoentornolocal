@@ -2820,7 +2820,7 @@ export const de: TextosParciales = {
       'Installieren Sie es unter Dienste, um Modelle auf Ihrem Computer herunterzuladen und zu nutzen.',
     irAServicios: 'Zu den Diensten wechseln',
     externo:
-      'Ollama läuft bereits außerhalb von WolfCore Dev (separat installiert): Seine Modelle werden angezeigt und verwendet. Damit WolfCore Dev es startet und stoppt, installieren Sie es unter Dienste.',
+      'Dieses Ollama wird von einem anderen Programm verwaltet (es läuft außerhalb von WolfCore Dev): Seine Modelle werden hier angezeigt, getestet und verwendet, aber nicht heruntergeladen oder gelöscht. Damit WolfCore Dev es verwaltet, installieren Sie Ollama unter Dienste.',
     apagadoTitulo: 'Ollama ist ausgeschaltet',
     apagado: 'Schalten Sie es ein, um Modelle anzuzeigen, herunterzuladen und zu testen.',
     iniciando: 'Ollama wird gestartet…',
